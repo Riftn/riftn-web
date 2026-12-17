@@ -28,6 +28,7 @@ import type { AudioSpace } from '@/types/audio-spaces.types';
 import { formatCount } from '@/lib/format-count';
 import { stageDuration } from '@/lib/stage-recordings';
 import { stageRoomStyle } from '@/lib/stage-room-colour';
+import { PersonName } from '@/components/app/person/PersonName';
 export function PastStageCard({ space, className }: { space: AudioSpace; className?: string }) {
   const { t, i18n } = useTranslation();
   const { themeChoice } = useAppTheme();
@@ -97,7 +98,7 @@ export function PastStageCard({ space, className }: { space: AudioSpace; classNa
             lookupId={space.host_username || space.host_wallet_address}
             className="text-xs text-zinc-400"
           >
-            @{space.host_username || space.host_wallet_address?.slice(0, 6)}
+            <PersonName handle address={space.host_wallet_address} person={{ username: space.host_username }} />
           </BadgedName>
         </StageHostLink>
 

@@ -1,9 +1,74 @@
 {
-  "whySeeing": {"menu": "ስለምንታይ እዚ ይርኢ ኣለኹ?", "title": "ስለምንታይ እዚ ይርኢ ኣለኹ?", "subtitle": "እዚ ጽሑፍ ኣብ ፊድካ ዝኾነሉ ቀንዲ ምኽንያታት።", "reasonBoosted": "ተደፊኡ እዩ: ሓደ ሰብ ንብዙሓት ሰባት ንኽርአ ከፊሉ።", "reasonFollowing": "ን{{name}} ትስዕብ ኢኻ።", "reasonFollowedTag": "ን{{topic}} ትስዕብ ኢኻ።", "reasonTopic": "ብዛዕባ {{topic}} እዩ።", "reasonPopular": "ብዙሓት ሰባት ይፈትውዎን ርእይቶ ይህቡሉን ኣለዉ።", "reasonNewCreator": "ሰባት ክረኽብዎ ንሕግዞ ዘለና ሓድሽ ፈጣሪ እዩ።", "reasonRecent": "ኣብ ዝሓለፈ ሓደ መዓልቲ እዩ ተለጢፉ።", "reasonDiscover": "ካብቶም ትስዕቦም ወጻኢ ፈጠርቲ ንኽትረክብ ክሕግዘካ ኣብዚ ኣሎ።", "tuneTitle": "ፊድካ ኣስተኻኽል", "more": "ከምዚ ዝበለ ተወሳኺ", "moreTopicHint": "ጽሑፋቱ ናብ ዝስዕቦ ፊድካ ምእንቲ ክበጽሑ ን{{topic}} ስዓብ", "moreCreatorHint": "ን{{name}} ስዓብ", "moreDone": "ተረዲኡኒ። ብዛዕባ {{topic}} ዝያዳ ጽሑፋት ክትርኢ ኢኻ።", "fewer": "ከምዚ ዝበለ ውሑድ", "fewerHint": "ነዚ ጽሑፍ ሕባእ ከምኡ ዝበለ ድማ ውሑድ ርአ", "mute": "{{topic}} ኣጽቅጥ", "muteHint": "እዚ ታግ ዘለዎም ጽሑፋት ካብ ፊድካ ሕባእ። ኣብ ዝጸቐጡ ቃላት ኣብ ዝኾነ ግዜ ክትመልሶ ትኽእል።", "muteDone": "{{topic}} ጸቒጡ። ዘለዎ ጽሑፋት ካብ ፊድካ ተሓቢኦም።"},
-  "audienceWeeks": {"loadFailed": "ተዓዘብትኻ ክጽዕኑ ኣይከኣሉን", "empty": "ኣብዞም ሰሙናት ክሳብ ሕጂ ዝኣተወ ተዓዛቢ የለን።", "soonBody": "ሓደሽቲ፣ ዝተመልሱን ስሩዓትን ተዓዘብትን ሰዓብትን ኣብዚ ሰሙን ብሰሙን ክረኣዩ እዮም።", "soonTitle": "ተዓዘብቲ ብሰሙን ቀልጢፉ ይመጽእ ኣሎ", "howCounted": "ሓደሽቲ: ንመጀመርታ ግዜ ጽሑፋትካ ዝርእዩ። ዝተመልሱ: ቅድሚ ሕጂ ዝረኣዩ። ስሩዓት: ኣብ 3 ካብ ዝሓለፉ 4 ሰሙናት ዝረኣዩ። ሰዓብቲ: ዝስዕቡኻ ተዓዘብቲ። ዝኣተዉ ተዓዘብቲ ጥራይ።", "perWeek": "ተዓዘብቲ ብሰሙን", "followersShare": "{{pct}}% ካብ ተዓዘብቲ", "followers": "ሰዓብቲ", "regular": "ስሩዓት", "returning": "ዝተመልሱ", "new": "ሓደሽቲ", "last7": "ዝሓለፉ 7 መዓልታት", "title": "ተዓዘብቲ ብሰሙን"},
-  "charts": {"noPrevious": "ነዚ ግዜ ንምውድዳር እኹል ታሪኽ የለን", "total": "ጠቕላላ", "previous": "ዝሓለፈ ግዜ", "change": "{{abs}} ({{pct}}%) ምስ ዝሓለፈ ግዜ", "compare": "ምስ ዝሓለፈ ግዜ ኣወዳድር"},
-  "buildActivity": {"loadingSource": "ይጽዕን ኣሎ…", "sourceError": "ምንጪ ምጽዓን ኣይተኻእለን። እንደገና ፈትን", "parentFolder": "ወላዲ ፎልደር", "docsOnly": "ሰነዳት ጥራይ", "people": "ሰባት", "repositories": "ማእከላት ማከማቻ", "copyLink": "ናይ Riftn Git መራኸቢ ቅዳሕ", "linkCopied": "መራኸቢ ተቐዲሑ", "share": "ኣካፍል", "backToBuild": "← ህነጽ"},
-  "upload": {"editVideo": "ቪድዮ ኣርም"},
+  "chat": {
+    "invalidFile": "ዘይድገፍ ናይ ዕላል መተሓሓዝ።",
+    "emptyFile": "እዚ ፋይል ባዶ እዩ።",
+    "photoUploading": "ስእሊ ይጽዓን ኣሎ",
+    "fileTooBig": "እዚ ፋይል ካብ {{size}} MB ይዓቢ። ዝነኣሰ ምረጹ።"
+  },
+  "freeImages": {
+    "coverNote": "ካብ መርበብ ብነጻ ዝጥቀሙሎም ስእልታት። ዋናኡ ክጥቀስ ምስ ዝሓትት፡ ኣብ መወዳእታ ጽሑፍካ ይውሰኽ።",
+    "coverCredit": "ስእሊ ሽፋን: {{creator}}, {{license}}, ብመንገዲ {{source}}"
+  },
+  "whySeeing": {
+    "menu": "ስለምንታይ እዚ ይርኢ ኣለኹ?",
+    "title": "ስለምንታይ እዚ ይርኢ ኣለኹ?",
+    "subtitle": "እዚ ጽሑፍ ኣብ ፊድካ ዝኾነሉ ቀንዲ ምኽንያታት።",
+    "reasonBoosted": "ተደፊኡ እዩ: ሓደ ሰብ ንብዙሓት ሰባት ንኽርአ ከፊሉ።",
+    "reasonFollowing": "ን{{name}} ትስዕብ ኢኻ።",
+    "reasonFollowedTag": "ን{{topic}} ትስዕብ ኢኻ።",
+    "reasonTopic": "ብዛዕባ {{topic}} እዩ።",
+    "reasonPopular": "ብዙሓት ሰባት ይፈትውዎን ርእይቶ ይህቡሉን ኣለዉ።",
+    "reasonNewCreator": "ሰባት ክረኽብዎ ንሕግዞ ዘለና ሓድሽ ፈጣሪ እዩ።",
+    "reasonRecent": "ኣብ ዝሓለፈ ሓደ መዓልቲ እዩ ተለጢፉ።",
+    "reasonDiscover": "ካብቶም ትስዕቦም ወጻኢ ፈጠርቲ ንኽትረክብ ክሕግዘካ ኣብዚ ኣሎ።",
+    "tuneTitle": "ፊድካ ኣስተኻኽል",
+    "more": "ከምዚ ዝበለ ተወሳኺ",
+    "moreTopicHint": "ጽሑፋቱ ናብ ዝስዕቦ ፊድካ ምእንቲ ክበጽሑ ን{{topic}} ስዓብ",
+    "moreCreatorHint": "ን{{name}} ስዓብ",
+    "moreDone": "ተረዲኡኒ። ብዛዕባ {{topic}} ዝያዳ ጽሑፋት ክትርኢ ኢኻ።",
+    "fewer": "ከምዚ ዝበለ ውሑድ",
+    "fewerHint": "ነዚ ጽሑፍ ሕባእ ከምኡ ዝበለ ድማ ውሑድ ርአ",
+    "mute": "{{topic}} ኣጽቅጥ",
+    "muteHint": "እዚ ታግ ዘለዎም ጽሑፋት ካብ ፊድካ ሕባእ። ኣብ ዝጸቐጡ ቃላት ኣብ ዝኾነ ግዜ ክትመልሶ ትኽእል።",
+    "muteDone": "{{topic}} ጸቒጡ። ዘለዎ ጽሑፋት ካብ ፊድካ ተሓቢኦም።"
+  },
+  "audienceWeeks": {
+    "loadFailed": "ተዓዘብትኻ ክጽዕኑ ኣይከኣሉን",
+    "empty": "ኣብዞም ሰሙናት ክሳብ ሕጂ ዝኣተወ ተዓዛቢ የለን።",
+    "soonBody": "ሓደሽቲ፣ ዝተመልሱን ስሩዓትን ተዓዘብትን ሰዓብትን ኣብዚ ሰሙን ብሰሙን ክረኣዩ እዮም።",
+    "soonTitle": "ተዓዘብቲ ብሰሙን ቀልጢፉ ይመጽእ ኣሎ",
+    "howCounted": "ሓደሽቲ: ንመጀመርታ ግዜ ጽሑፋትካ ዝርእዩ። ዝተመልሱ: ቅድሚ ሕጂ ዝረኣዩ። ስሩዓት: ኣብ 3 ካብ ዝሓለፉ 4 ሰሙናት ዝረኣዩ። ሰዓብቲ: ዝስዕቡኻ ተዓዘብቲ። ዝኣተዉ ተዓዘብቲ ጥራይ።",
+    "perWeek": "ተዓዘብቲ ብሰሙን",
+    "followersShare": "{{pct}}% ካብ ተዓዘብቲ",
+    "followers": "ሰዓብቲ",
+    "regular": "ስሩዓት",
+    "returning": "ዝተመልሱ",
+    "new": "ሓደሽቲ",
+    "last7": "ዝሓለፉ 7 መዓልታት",
+    "title": "ተዓዘብቲ ብሰሙን"
+  },
+  "charts": {
+    "noPrevious": "ነዚ ግዜ ንምውድዳር እኹል ታሪኽ የለን",
+    "total": "ጠቕላላ",
+    "previous": "ዝሓለፈ ግዜ",
+    "change": "{{abs}} ({{pct}}%) ምስ ዝሓለፈ ግዜ",
+    "compare": "ምስ ዝሓለፈ ግዜ ኣወዳድር"
+  },
+  "buildActivity": {
+    "loadingSource": "ይጽዕን ኣሎ…",
+    "sourceError": "ምንጪ ምጽዓን ኣይተኻእለን። እንደገና ፈትን",
+    "parentFolder": "ወላዲ ፎልደር",
+    "docsOnly": "ሰነዳት ጥራይ",
+    "people": "ሰባት",
+    "repositories": "ማእከላት ማከማቻ",
+    "copyLink": "ናይ Riftn Git መራኸቢ ቅዳሕ",
+    "linkCopied": "መራኸቢ ተቐዲሑ",
+    "share": "ኣካፍል",
+    "backToBuild": "← ህነጽ"
+  },
+  "upload": {
+    "editVideo": "ቪድዮ ኣርም"
+  },
   "collected": {
     "removeShown": "{{name}} ካብ ቦርሳኻ ኣውጽእ",
     "oldestFirst": "እቲ ኣረጊት ቀዳምነት",
@@ -877,6 +942,10 @@
     "heading": "ሓጺርቲ Riftn"
   },
   "settings": {
+    "christmasDecor": "ናይ ልደት ኣስላሕታት",
+    "christmasDecorDesc": "ናይ በዓል ምልክታትን መብራህትን ክሳብ 6 ጃንዋሪ",
+    "doubleTapReactionDesc": "ኣብ ተሌፎን፡ እዚ ንምልኣኽ ኣብ ጽሑፍ ክልተ ግዜ ጠውቑ። ካልእ ግብረ-መልሲ ንምምራጽ ጠቒቕኩም ሓዙ።",
+    "doubleTapReaction": "ግብረ-መልሲ ክልተ ግዜ ምጥዋቕ",
     "notificationShowCount": "ቁጽሪ ኣብ ደወል ኣርኢ",
     "notificationShowCountDesc": "ብርሃን ጥራይ ዘይኮነስ ክንደይ ምልክታታት ከም ዘይተነበቡ ርአ",
     "messagesShowCount": "ቁጽሪ ኣብ መልእኽትታት ኣርኢ",
@@ -2375,7 +2444,34 @@
   },
   "features": {
     "videoEditFailed": "እዚ ቪድዮ ክልእኽ ኣይተኻእለን። እቲ ኦሪጅናል ንምሕላው ሰርዝ።",
-    "topBuilders": {"splitBreakdown": "{{shipped}} ዝተዘርግሑ ({{sp}}) · {{votes}} ደገፍቲ ድምጺ ({{vp}}) · {{comments}} ርእይቶታት ({{cp}}) · {{replies}} መልስታት Build ({{rp}})", "showEveryone_other": "ኩሎም {{count}} ሃነጽቲ ኣርኢ", "showEveryone_one": "{{count}} ሃናጺ ኣርኢ", "replyBreakdown": "{{shipped}} ተላኢኹ ({{sp}}) · {{votes}} ኣድምጾታት ደገፍ ({{vp}}) · {{comments}} ርእይቶታት + {{replies}} መልስታት ({{cp}})", "infoReply": "ኣብ ናትካ Build፣ ድሕሪ ነፍሲ ወከፍ መልእኽቲ ሓጋዚ እትህቦ ቀዳማይ ምላሽ (ክሳብ {{n}} ኣብ ነፍሲ ወከፍ Build)", "commentCap": "ርእይቶታት ኣብ ነፍሲ ወከፍ ግዜ ክሳብ {{n}} ነጥብታት የእትዉ። መልስታት Build ኣብ ልዕሊኡ ይቑጸሩ፣ ክሳብ {{r}} ነጥብታት ኣብ ነፍሲ ወከፍ Build።", "you": "ንስኻ/ኺ", "votes": "ድምጽታት", "viewProfile": "ገጽ ርኢ", "title": "ዝለዓሉ ሃነጽቲ", "showMore": "{{n}} ተወሳኺ ኣርኢ", "showLess": "ውሕድ ኣርኢ", "shipped": "ተዛዚሙ", "pts": "{{n}} ነጥቢ", "pt": "1 ነጥቢ", "points": "ነጥብታት", "month": "ኣብዚ ወርሒ", "join": "ናብ ሰሌዳ ንምጽንባር ዝዛዘም ፕሮምፕት ለጥፍ", "infoVote": "ኣብ ሕቶታትካ ንነፍሲ ወከፍ ድምጺ ደገፍ", "infoTitle": "ነጥብታት ከመይ ይሰርሑ", "infoShipped": "ንነፍሲ ወከፍ ዝተዛዘመ ሕቶ", "infoLabel": "ነጥብታት ከመይ ይሰርሑ", "infoComment": "ኣብ ሕቶ ካልእ ሰብ ንነፍሲ ወከፍ ርእይቶ", "gap": "ን{{name}} ንምሕላፍ {{n}} ነጥቢ", "comments": "ርእይቶታት", "allTime": "ኩሉ ግዜ"},
+    "topBuilders": {
+      "splitBreakdown": "{{shipped}} ዝተዘርግሑ ({{sp}}) · {{votes}} ደገፍቲ ድምጺ ({{vp}}) · {{comments}} ርእይቶታት ({{cp}}) · {{replies}} መልስታት Build ({{rp}})",
+      "showEveryone_other": "ኩሎም {{count}} ሃነጽቲ ኣርኢ",
+      "showEveryone_one": "{{count}} ሃናጺ ኣርኢ",
+      "replyBreakdown": "{{shipped}} ተላኢኹ ({{sp}}) · {{votes}} ኣድምጾታት ደገፍ ({{vp}}) · {{comments}} ርእይቶታት + {{replies}} መልስታት ({{cp}})",
+      "infoReply": "ኣብ ናትካ Build፣ ድሕሪ ነፍሲ ወከፍ መልእኽቲ ሓጋዚ እትህቦ ቀዳማይ ምላሽ (ክሳብ {{n}} ኣብ ነፍሲ ወከፍ Build)",
+      "commentCap": "ርእይቶታት ኣብ ነፍሲ ወከፍ ግዜ ክሳብ {{n}} ነጥብታት የእትዉ። መልስታት Build ኣብ ልዕሊኡ ይቑጸሩ፣ ክሳብ {{r}} ነጥብታት ኣብ ነፍሲ ወከፍ Build።",
+      "you": "ንስኻ/ኺ",
+      "votes": "ድምጽታት",
+      "viewProfile": "ገጽ ርኢ",
+      "title": "ዝለዓሉ ሃነጽቲ",
+      "showMore": "{{n}} ተወሳኺ ኣርኢ",
+      "showLess": "ውሕድ ኣርኢ",
+      "shipped": "ተዛዚሙ",
+      "pts": "{{n}} ነጥቢ",
+      "pt": "1 ነጥቢ",
+      "points": "ነጥብታት",
+      "month": "ኣብዚ ወርሒ",
+      "join": "ናብ ሰሌዳ ንምጽንባር ዝዛዘም ፕሮምፕት ለጥፍ",
+      "infoVote": "ኣብ ሕቶታትካ ንነፍሲ ወከፍ ድምጺ ደገፍ",
+      "infoTitle": "ነጥብታት ከመይ ይሰርሑ",
+      "infoShipped": "ንነፍሲ ወከፍ ዝተዛዘመ ሕቶ",
+      "infoLabel": "ነጥብታት ከመይ ይሰርሑ",
+      "infoComment": "ኣብ ሕቶ ካልእ ሰብ ንነፍሲ ወከፍ ርእይቶ",
+      "gap": "ን{{name}} ንምሕላፍ {{n}} ነጥቢ",
+      "comments": "ርእይቶታት",
+      "allTime": "ኩሉ ግዜ"
+    },
     "prompts": "መዘኻኸሪታት",
     "queued": "ኣብ መስርዕ ዘለዉ",
     "promptPageTitle": "ቀይጽ",
@@ -2717,6 +2813,16 @@
   "tv": {
     "filterCountries": "ሃገራት",
     "filterThemes": "ኣርእስትታት",
+    "filterMovies": "ፊልምታት",
+    "filterSports": "ስፖርት",
+    "themeBusiness": "ንግዲ",
+    "themeEntertainment": "መዘናግዒ",
+    "themeEducation": "ትምህርቲ",
+    "themeKids": "ቆልዑ",
+    "themeMusic": "ሙዚቃ",
+    "themeNews": "ዜና",
+    "themeReligious": "ሃይማኖት",
+    "themeOther": "ካልእ",
     "sortMostChannels": "ዝበዝሑ ቻነላት",
     "sortAZ": "ካብ A ክሳብ Z",
     "filterCountry": "ሃገር",
@@ -3442,6 +3548,7 @@
     "requestSeeIt": "ኣብ ቀይጽ ርኣዮ"
   },
   "comments": {
+    "attachUploadFailed": "እቲ ፋይል ክተሓሓዝ ኣይከኣለን። ርክብካ ኣረጋግጽን ደጊምካ ፈትንን።",
     "reportComment": "ርእይቶታት ኣቕርብ",
     "reportCommentTitle": "ነዚ ርእይቶ እዚ ኣመልኪቱ",
     "reportCommentDescription": "ብዛዕባ እዚ ርእይቶ እዚ እንታይ ጌጋ ኸም ዘሎ ንገረና ፣ ኣማሓደርትና ድማ ነዚ ኺግምግሙ እዮም ።",
@@ -4565,6 +4672,24 @@
     }
   },
   "superpowers": {
+    "flareNotified_other": "{{label}} ን{{count}} ሰባት ሓቢሩ",
+    "flareNotified_one": "{{label}} ን{{count}} ሰብ ሓቢሩ",
+    "errors": {
+      "flareFailed": "እቲ Signal Flare ክለኣኽ ኣይከኣለን",
+      "tooManyRunning": "ኣብ ሓደ እዋን {{max}} ምድራኽ ዝሰርሑ ወይ ኣብ መስርዕ ክህልዉኹም ይኽእሉ",
+      "matureBlocked": "ናይ ዓበይቲ ልጥፋት ናብ ህዝባዊ ፊድ ክድረኹ ኣይክእሉን",
+      "ownPostsOnly": "ናይ ገዛእ ርእስኹም ልጥፋት ጥራይ ክትደርኹ ትኽእሉ",
+      "publicOnly": "ህዝባዊ ልጥፋት ጥራይ እዮም ክድረኹ ዝኽእሉ",
+      "postUnavailable": "እቲ ልጥፍ ኣይርከብን",
+      "notAvailable": "እቲ ልዕለ ሓይሊ ገና ኣይተረኽበን",
+      "unlocksAt": "{{power}} ኣብ {{tier}} ይኽፈት",
+      "needsBadge": "SuperPowers ናይ staking ባጅ የድልዮም። ንምኽፋቶም ቶከናት stake ግበሩ።",
+      "notificationNoSchedule": "ሓይልታት መፍለጢ ብቕጽበት ይለኣኹ፣ መደብ ክግበረሎም ኣይክእልን",
+      "boostsUsedUp": "ኩሎም {{total}} ምድራኽ ናይዚ ዑደት ተጠቒምኩምሎም። ተወሳኺ ኣብ {{date}}።",
+      "flaresUsedUp": "ኩሎም {{total}} Signal Flares ናይዚ ዑደት ተጠቒምኩምሎም። ተወሳኺ ኣብ {{date}}።",
+      "flareAlreadySent": "ነዚ ልጥፍ ድሮ flare ሰዲድኩም ኢኹም",
+      "flareCooldown": "ኣብ ነፍሲ ወከፍ 24 ሰዓት ሓደ Signal Flare ክትሰዱ ትኽእሉ"
+    },
     "title": "ሱፐርፓወርስ",
     "intro": "ባጅ ካብቲ ጥቓ ስምካ ዘሎ ስእሊ ንላዕሊ ይገዝእ። ኣብ ነፍሲ ወከፍ ክልተ ሰሙን ደፍኢታት ይህብ — ነፍሲ ወከፉ ኣብቲ ናይ ላዕሊ ቦታ ናይ ገዛ ምግቢ ልጥፊ የቐምጥ። ዓሰርተ ሰለስተ ደረጃታት፡ ዓሰርተ ሰለስተ ሓይልታት፡ ኣብ ነፍሲ ወከፍ ደረጃ ሓደ ምኽፋት።",
     "boost": "ደፍኢት",
@@ -5088,7 +5213,13 @@
     "shopAllowanceUsed": "{{allowance}} ካብ {{allowance}} ተጠቒሙ። ንላዕሊ ባጅን ካልኣይ ቦታን ብምስላፍ Riftn ቶክን ብዝበለጸ ሰልፍ።"
   },
   "stages": {
-    "crowdEnergy": {"onFire": "ሓዊ", "buzzing": "ደማቕ", "warming": "ይውዕይ ኣሎ", "quiet": "ህዱእ", "title": "ሓይሊ ህዝቢ"},
+    "crowdEnergy": {
+      "onFire": "ሓዊ",
+      "buzzing": "ደማቕ",
+      "warming": "ይውዕይ ኣሎ",
+      "quiet": "ህዱእ",
+      "title": "ሓይሊ ህዝቢ"
+    },
     "lowerHand": "ኢድ ኣውርድ",
     "raiseHand": "ኢድ ኣልዕል",
     "show": "ኣርኢ",
@@ -8315,6 +8446,9 @@
     "notEnoughTokensForBounty": "ቶክን ኣይኣኽሉን። {{need}} ቶክን የድልየካ እዩ ግን {{have}} ኣሎካ።"
   },
   "events": {
+    "coverUploadFailed": "ስእሊ ክጽዓን ኣይከኣለን። ካልእ ፈትን ወይ ኣልግሶ።",
+    "removeCover": "ስእሊ ኣልግስ",
+    "changeCover": "ስእሊ ቀይር",
     "seoTitle": "ፍጻመታት: Meetups & Community Events on Riftn",
     "seoDescription": "ኣብ ዝመጽእ ናይ Riftn ማሕበረሰብ ፍጻመታት ፡ RSVP ንናይ ገዛእ ርእስኻ ፍጻመታት ኣብ ዝተማእከለ ፡ ናይ ተጠቀምቲ ዝብሎም ማሕበራዊ መድረኽ ንምእካብን ንምቕራብን ።",
     "defaultSeoDescription": "ማሕበረሰባዊ ፍጻመ ኣብ ደሆብ ።",
@@ -9317,6 +9451,8 @@
     "yourChannelHint": "ኣድራሻ ቻነልካ ኣጽዲቕካ — ነቲ ናይ ገዛእ ርእስኻ ስራሕ እውን ኣጽዲቕካ ።"
   },
   "calls": {
+    "reconnecting": "ዳግማይ ይራኸብ ኣሎ...",
+    "ringing": "ይድውል ኣሎ...",
     "voiceCall": "Riftn ናይ ድምጺ ጻውዒት",
     "videoCall": "Riftn ቪድዮ ጻውዒት",
     "incoming": "መእተዊ ጻውዒት",

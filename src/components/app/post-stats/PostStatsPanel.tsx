@@ -22,6 +22,7 @@ import { ReachSources, defaultCustomDays } from './ReachSources';
 import { AudienceWeeks } from './AudienceWeeks';
 import { rangeForDays, type StatsRange } from './range';
 import { asReaction, reactionMeta } from '@/lib/reactions';
+import { personName } from '@/lib/person-name';
 
 const DAY_KEYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'] as const;
 const DAY_DEFAULTS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
@@ -512,7 +513,7 @@ export function PostStatsPanel({ tokenId, views, post, part = 'all', range = '30
         <StatsSection title={t('postStats.topSupporters', 'Top supporters')} aside={`${fmt(money.tips)} ${tokenLabel()}`}>
           <ul className="flex flex-col gap-2">
             {money.topSupporters.map((s) => {
-              const name = s.displayName || s.username || `${s.address.slice(0, 6)}…`;
+              const name = personName(s);
               const avatar = buildAvatarUrl(s.address, s.avatarImageUrl || undefined);
               return (
                 <li key={s.address} className="flex items-center gap-2.5 text-sm">

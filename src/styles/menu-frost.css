@@ -1,0 +1,127 @@
+/* Frost-over material for the phone menu sheet ([data-menu-frost]) and the
+   desktop sidebar ([data-sidebar-glass-surface]) on the canvas themes.
+
+   The sheet itself goes clear: no fill, blur, border, rim or top highlight.
+   Its glass is the MenuFrost layer behind the content (blur + tint ramped in
+   JS, plus a canvas of the theme's material), so it starts clear and frosts
+   over. System, Light and Colourful keep their own looks.
+
+   Theme sheets style [data-vaul-drawer] and the side panel with many id
+   escalators; the :not(#_) run here outranks them. */
+
+/* ---- The sheet: clear shell, 34px top corners, bleeds to the edges. ---- */
+html[data-theme][data-theme]:is([data-theme='glass'], [data-theme='cosmic'], [data-theme='hazy'], [data-theme='swarms'], [data-theme='lavalamp'], [data-theme='winter'], [data-theme='war'], [data-theme='osaka'], [data-theme='jungle'], [data-theme='island'], [data-theme='hacker'], [data-theme='horror']):not([data-system-tone='light']):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_)
+  [data-vaul-drawer][data-menu-frost] {
+  background: transparent !important;
+  background-image: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  border: 0 !important;
+  outline: 0 !important;
+  box-shadow: none !important;
+  border-radius: 34px 34px 0 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  isolation: isolate;
+}
+html[data-theme][data-theme]:is([data-theme='glass'], [data-theme='cosmic'], [data-theme='hazy'], [data-theme='swarms'], [data-theme='lavalamp'], [data-theme='winter'], [data-theme='war'], [data-theme='osaka'], [data-theme='jungle'], [data-theme='island'], [data-theme='hacker'], [data-theme='horror']):not([data-system-tone='light']):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_)
+  [data-vaul-drawer][data-menu-frost]::before {
+  display: none !important;
+}
+/* vaul paints an ::after below the sheet (inherit background) for overscroll. */
+html[data-theme][data-theme]:is([data-theme='glass'], [data-theme='cosmic'], [data-theme='hazy'], [data-theme='swarms'], [data-theme='lavalamp'], [data-theme='winter'], [data-theme='war'], [data-theme='osaka'], [data-theme='jungle'], [data-theme='island'], [data-theme='hacker'], [data-theme='horror']):not([data-system-tone='light']):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_)
+  [data-vaul-drawer][data-menu-frost]::after {
+  background: transparent !important;
+  box-shadow: none !important;
+  border: 0 !important;
+}
+/* The page behind stays sharp while the sheet frosts: only a light veil. */
+html[data-theme][data-theme]:is([data-theme='glass'], [data-theme='cosmic'], [data-theme='hazy'], [data-theme='swarms'], [data-theme='lavalamp'], [data-theme='winter'], [data-theme='war'], [data-theme='osaka'], [data-theme='jungle'], [data-theme='island'], [data-theme='hacker'], [data-theme='horror']):not([data-system-tone='light']):has([data-vaul-drawer][data-menu-frost]):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_)
+  [data-vaul-overlay] {
+  background: rgb(0 0 0 / 0.12) !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+/* ---- The material layer (MenuFrost). ---- */
+[data-menu-frost-layer] {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  overflow: hidden;
+  pointer-events: none;
+}
+[data-menu-frost-layer][hidden] { display: none; }
+[data-menu-frost-layer] > * {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+}
+[data-menu-frost-blur] { transform: translateZ(0); }
+[data-menu-frost-tint] {
+  opacity: 0.12;
+  background: color-mix(in srgb, var(--tint-accent, rgb(160 170 190)) 12%, rgb(var(--glass-tint, 9 9 11)));
+}
+html[data-theme='winter'] [data-menu-frost-tint] { background: rgb(14 22 34); }
+html[data-theme='hazy'] [data-menu-frost-tint] { background: rgb(24 14 40); }
+html[data-theme='osaka'] [data-menu-frost-tint] { background: rgb(22 10 28); }
+html[data-theme='jungle'] [data-menu-frost-tint] { background: rgb(8 22 14); }
+@media (prefers-reduced-transparency: reduce) {
+  [data-menu-frost-tint] { opacity: 0.94 !important; }
+}
+
+/* ---- Borderless controls inside the sheet: soft fill, accent when on. ---- */
+html[data-theme][data-theme]:is([data-theme='glass'], [data-theme='cosmic'], [data-theme='hazy'], [data-theme='swarms'], [data-theme='lavalamp'], [data-theme='winter'], [data-theme='war'], [data-theme='osaka'], [data-theme='jungle'], [data-theme='island'], [data-theme='hacker'], [data-theme='horror']):not([data-system-tone='light']):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_)
+  :is([data-menu-frost], [data-menu-frost-preview]) :is([data-menu-tile], [data-menu-folder], [data-menu-folder-open], [data-menu-search-button], [data-menu-tabs], [data-menu-search], [data-menu-chip]) {
+  border-color: transparent !important;
+  box-shadow: none !important;
+  background: rgb(255 255 255 / 0.055) !important;
+  background-image: none !important;
+}
+html[data-theme][data-theme]:is([data-theme='glass'], [data-theme='cosmic'], [data-theme='hazy'], [data-theme='swarms'], [data-theme='lavalamp'], [data-theme='winter'], [data-theme='war'], [data-theme='osaka'], [data-theme='jungle'], [data-theme='island'], [data-theme='hacker'], [data-theme='horror']):not([data-system-tone='light']):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_)
+  :is([data-menu-frost], [data-menu-frost-preview]) :is([data-menu-tile='active'], [data-menu-folder][aria-expanded='true'], [data-menu-tabs] [data-glass-indicator]) {
+  border-color: transparent !important;
+  box-shadow: none !important;
+  background: color-mix(in srgb, var(--tint-accent, rgb(200 215 235)) 16%, transparent) !important;
+  background-image: none !important;
+}
+html[data-theme][data-theme]:is([data-theme='glass'], [data-theme='cosmic'], [data-theme='hazy'], [data-theme='swarms'], [data-theme='lavalamp'], [data-theme='winter'], [data-theme='war'], [data-theme='osaka'], [data-theme='jungle'], [data-theme='island'], [data-theme='hacker'], [data-theme='horror']):not([data-system-tone='light']):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_)
+  :is([data-menu-frost], [data-menu-frost-preview]) [data-menu-tabs] [data-glass-indicator]:is(::before, ::after),
+html[data-theme][data-theme]:is([data-theme='glass'], [data-theme='cosmic'], [data-theme='hazy'], [data-theme='swarms'], [data-theme='lavalamp'], [data-theme='winter'], [data-theme='war'], [data-theme='osaka'], [data-theme='jungle'], [data-theme='island'], [data-theme='hacker'], [data-theme='horror']):not([data-system-tone='light']):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_)
+  :is([data-menu-frost], [data-menu-frost-preview]) :is([data-menu-tile], [data-menu-folder])::before {
+  display: none !important;
+}
+/* The footer keeps its place but loses the hairline above it. */
+html[data-theme][data-theme]:is([data-theme='glass'], [data-theme='cosmic'], [data-theme='hazy'], [data-theme='swarms'], [data-theme='lavalamp'], [data-theme='winter'], [data-theme='war'], [data-theme='osaka'], [data-theme='jungle'], [data-theme='island'], [data-theme='hacker'], [data-theme='horror']):not([data-system-tone='light']):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_)
+  :is([data-menu-frost], [data-menu-frost-preview]) [data-menu-footer] {
+  border-top-color: transparent !important;
+}
+
+/* ---- Desktop sidebar: same material, no rim; the frost grows from its right edge. ---- */
+html[data-theme][data-theme]:is([data-theme='glass'], [data-theme='cosmic'], [data-theme='hazy'], [data-theme='swarms'], [data-theme='lavalamp'], [data-theme='winter'], [data-theme='war'], [data-theme='osaka'], [data-theme='jungle'], [data-theme='island'], [data-theme='hacker'], [data-theme='horror']):not([data-system-tone='light']):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_)
+  [data-sidebar-glass-surface]:has(> [data-menu-frost-layer]:not([hidden])) {
+  border-color: transparent !important;
+  box-shadow: none !important;
+  background: transparent !important;
+  background-image: none !important;
+  outline: 0 !important;
+}
+html[data-theme][data-theme]:is([data-theme='glass'], [data-theme='cosmic'], [data-theme='hazy'], [data-theme='swarms'], [data-theme='lavalamp'], [data-theme='winter'], [data-theme='war'], [data-theme='osaka'], [data-theme='jungle'], [data-theme='island'], [data-theme='hacker'], [data-theme='horror']):not([data-system-tone='light']):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_)
+  [data-sidebar-glass-surface]:has(> [data-menu-frost-layer]:not([hidden])) > [data-sidebar-glass-backdrop] {
+  display: none !important;
+}
+html[data-theme][data-theme]:is([data-theme='glass'], [data-theme='cosmic'], [data-theme='hazy'], [data-theme='swarms'], [data-theme='lavalamp'], [data-theme='winter'], [data-theme='war'], [data-theme='osaka'], [data-theme='jungle'], [data-theme='island'], [data-theme='hacker'], [data-theme='horror']):not([data-system-tone='light']):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_)
+  [data-sidebar-glass-surface]:has(> [data-menu-frost-layer]:not([hidden]))::before,
+html[data-theme][data-theme]:is([data-theme='glass'], [data-theme='cosmic'], [data-theme='hazy'], [data-theme='swarms'], [data-theme='lavalamp'], [data-theme='winter'], [data-theme='war'], [data-theme='osaka'], [data-theme='jungle'], [data-theme='island'], [data-theme='hacker'], [data-theme='horror']):not([data-system-tone='light']):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_)
+  [data-sidebar-glass-surface]:has(> [data-menu-frost-layer]:not([hidden]))::after {
+  display: none !important;
+}
+
+/* War keeps its square corners. */
+html[data-theme][data-theme][data-theme='war']:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_)
+  [data-vaul-drawer][data-menu-frost] {
+  border-radius: 0 !important;
+}

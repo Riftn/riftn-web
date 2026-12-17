@@ -42,6 +42,7 @@ import {
 import { joinCoStreamRtc, type CoStreamRtc, type RemoteMedia } from '@/lib/live/costream-rtc';
 import type { GuestMixer, GuestTile } from '@/lib/livepeer/guest-mixer';
 import { createLogger } from '@/lib/logger';
+import { personHandle, someone } from '@/lib/person-name';
 
 const logger = createLogger('CoStreamHost');
 
@@ -94,7 +95,7 @@ export interface UseCoStreamHost {
 }
 
 export const participantLabel = (username: string | null | undefined, wallet: string) =>
-  username ? `@${username.replace(/^@/, '')}` : `${wallet.slice(0, 6)}…${wallet.slice(-4)}`;
+  personHandle({ username }, someone());
 
 export function useCoStreamHost({
   wallet,

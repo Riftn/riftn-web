@@ -1,9 +1,74 @@
 {
-  "whySeeing": {"menu": "Nega buni ko‘ryapman?", "title": "Nega buni ko‘ryapman?", "subtitle": "Bu post lentangizda bo‘lishining asosiy sabablari.", "reasonBoosted": "U targ‘ib qilingan: kimdir uni ko‘proq odamga ko‘rsatish uchun to‘lagan.", "reasonFollowing": "Siz {{name}}ni kuzatasiz.", "reasonFollowedTag": "Siz {{topic}}ni kuzatasiz.", "reasonTopic": "U {{topic}} haqida.", "reasonPopular": "Ko‘pchilik uni yoqtirmoqda va izoh qoldirmoqda.", "reasonNewCreator": "U biz odamlarga kashf etishda yordam berayotgan yangi ijodkordan.", "reasonRecent": "U so‘nggi bir kun ichida joylangan.", "reasonDiscover": "U siz kuzatayotganlardan tashqari ijodkorlarni topishingizga yordam berish uchun bu yerda.", "tuneTitle": "Lentangizni sozlang", "more": "Shunga o‘xshashlar ko‘proq", "moreTopicHint": "Postlari Kuzatuvdagilar lentangizga kelishi uchun {{topic}}ni kuzating", "moreCreatorHint": "{{name}}ni kuzatish", "moreDone": "Tushunarli. {{topic}} haqida ko‘proq postlar ko‘rasiz.", "fewer": "Shunga o‘xshashlar kamroq", "fewerHint": "Bu postni yashiring va o‘xshashlarini kamroq ko‘ring", "mute": "{{topic}}ni ovozsiz qilish", "muteHint": "Bu tegli postlarni lentalaringizdan yashiring. Istalgan vaqtda Ovozsiz so‘zlar bo‘limida bekor qiling.", "muteDone": "{{topic}} ovozsiz qilindi. U bor postlar lentalaringizdan yashirildi."},
-  "audienceWeeks": {"loadFailed": "Auditoriyangizni yuklab bo'lmadi", "empty": "Bu haftalarda hali tizimga kirgan tomoshabin yo'q.", "soonBody": "Yangi, qaytgan va doimiy tomoshabinlar hamda obunachilar shu yerda haftama-hafta ko'rsatiladi.", "soonTitle": "Haftalar bo'yicha auditoriya tez orada", "howCounted": "Yangi: postlaringizni birinchi marta ko'rmoqda. Qaytgan: avval ko'rgan. Doimiy: so'nggi 4 haftaning 3 tasida ko'rgan. Obunachilar: sizni kuzatadigan tomoshabinlar. Faqat tizimga kirgan tomoshabinlar.", "perWeek": "Haftalik tomoshabinlar", "followersShare": "tomoshabinlarning {{pct}}%", "followers": "Obunachilar", "regular": "Doimiy", "returning": "Qaytgan", "new": "Yangi", "last7": "so'nggi 7 kun", "title": "Haftalar bo'yicha auditoriya"},
-  "charts": {"noPrevious": "Bu oraliqni solishtirish uchun tarix yetarli emas", "total": "Jami", "previous": "Oldingi davr", "change": "Oldingi davrga nisbatan {{abs}} ({{pct}}%)", "compare": "Oldingi davr bilan solishtirish"},
-  "buildActivity": {"loadingSource": "Yuklanmoqda…", "sourceError": "Manbani yuklab bo'lmadi. Qayta urinish", "parentFolder": "Yuqori papka", "docsOnly": "Faqat hujjatlar", "people": "Odamlar", "repositories": "Repozitoriylar", "copyLink": "Riftn Git havolasini nusxalash", "linkCopied": "Havola nusxalandi", "share": "Ulashish", "backToBuild": "← Build"},
-  "upload": {"editVideo": "Videoni tahrirlash"},
+  "chat": {
+    "invalidFile": "Chat ilovasi qo‘llab-quvvatlanmaydi.",
+    "emptyFile": "Bu fayl bo‘sh.",
+    "photoUploading": "Rasm yuklanmoqda",
+    "fileTooBig": "Bu fayl {{size}} MB dan katta. Kichikrog‘ini tanlang."
+  },
+  "freeImages": {
+    "coverNote": "Internetdan bepul foydalaniladigan suratlar. Egasi mualliflikni ko'rsatishni so'rasa, u maqolangiz oxiriga qo'shiladi.",
+    "coverCredit": "Muqova surati: {{creator}}, {{license}}, {{source}} orqali"
+  },
+  "whySeeing": {
+    "menu": "Nega buni ko‘ryapman?",
+    "title": "Nega buni ko‘ryapman?",
+    "subtitle": "Bu post lentangizda bo‘lishining asosiy sabablari.",
+    "reasonBoosted": "U targ‘ib qilingan: kimdir uni ko‘proq odamga ko‘rsatish uchun to‘lagan.",
+    "reasonFollowing": "Siz {{name}}ni kuzatasiz.",
+    "reasonFollowedTag": "Siz {{topic}}ni kuzatasiz.",
+    "reasonTopic": "U {{topic}} haqida.",
+    "reasonPopular": "Ko‘pchilik uni yoqtirmoqda va izoh qoldirmoqda.",
+    "reasonNewCreator": "U biz odamlarga kashf etishda yordam berayotgan yangi ijodkordan.",
+    "reasonRecent": "U so‘nggi bir kun ichida joylangan.",
+    "reasonDiscover": "U siz kuzatayotganlardan tashqari ijodkorlarni topishingizga yordam berish uchun bu yerda.",
+    "tuneTitle": "Lentangizni sozlang",
+    "more": "Shunga o‘xshashlar ko‘proq",
+    "moreTopicHint": "Postlari Kuzatuvdagilar lentangizga kelishi uchun {{topic}}ni kuzating",
+    "moreCreatorHint": "{{name}}ni kuzatish",
+    "moreDone": "Tushunarli. {{topic}} haqida ko‘proq postlar ko‘rasiz.",
+    "fewer": "Shunga o‘xshashlar kamroq",
+    "fewerHint": "Bu postni yashiring va o‘xshashlarini kamroq ko‘ring",
+    "mute": "{{topic}}ni ovozsiz qilish",
+    "muteHint": "Bu tegli postlarni lentalaringizdan yashiring. Istalgan vaqtda Ovozsiz so‘zlar bo‘limida bekor qiling.",
+    "muteDone": "{{topic}} ovozsiz qilindi. U bor postlar lentalaringizdan yashirildi."
+  },
+  "audienceWeeks": {
+    "loadFailed": "Auditoriyangizni yuklab bo'lmadi",
+    "empty": "Bu haftalarda hali tizimga kirgan tomoshabin yo'q.",
+    "soonBody": "Yangi, qaytgan va doimiy tomoshabinlar hamda obunachilar shu yerda haftama-hafta ko'rsatiladi.",
+    "soonTitle": "Haftalar bo'yicha auditoriya tez orada",
+    "howCounted": "Yangi: postlaringizni birinchi marta ko'rmoqda. Qaytgan: avval ko'rgan. Doimiy: so'nggi 4 haftaning 3 tasida ko'rgan. Obunachilar: sizni kuzatadigan tomoshabinlar. Faqat tizimga kirgan tomoshabinlar.",
+    "perWeek": "Haftalik tomoshabinlar",
+    "followersShare": "tomoshabinlarning {{pct}}%",
+    "followers": "Obunachilar",
+    "regular": "Doimiy",
+    "returning": "Qaytgan",
+    "new": "Yangi",
+    "last7": "so'nggi 7 kun",
+    "title": "Haftalar bo'yicha auditoriya"
+  },
+  "charts": {
+    "noPrevious": "Bu oraliqni solishtirish uchun tarix yetarli emas",
+    "total": "Jami",
+    "previous": "Oldingi davr",
+    "change": "Oldingi davrga nisbatan {{abs}} ({{pct}}%)",
+    "compare": "Oldingi davr bilan solishtirish"
+  },
+  "buildActivity": {
+    "loadingSource": "Yuklanmoqda…",
+    "sourceError": "Manbani yuklab bo'lmadi. Qayta urinish",
+    "parentFolder": "Yuqori papka",
+    "docsOnly": "Faqat hujjatlar",
+    "people": "Odamlar",
+    "repositories": "Repozitoriylar",
+    "copyLink": "Riftn Git havolasini nusxalash",
+    "linkCopied": "Havola nusxalandi",
+    "share": "Ulashish",
+    "backToBuild": "← Build"
+  },
+  "upload": {
+    "editVideo": "Videoni tahrirlash"
+  },
   "collected": {
     "removeShown": "Hamyoningizdan {{name}} ni olib tashlang",
     "oldestFirst": "Eng eskisi avval",
@@ -876,6 +941,10 @@
     "heading": "Riftn qisqa videolari"
   },
   "settings": {
+    "christmasDecor": "Rojdestvo bezaklari",
+    "christmasDecorDesc": "6-yanvargacha bayramona belgilar va chiroqlar",
+    "doubleTapReactionDesc": "Telefonda buni yuborish uchun postni ikki marta bosing. Boshqa reaksiya tanlash uchun bosib turing.",
+    "doubleTapReaction": "Ikki marta bosish reaksiyasi",
     "notificationShowCount": "Qo'ng'iroqchada sonni ko'rsatish",
     "notificationShowCountDesc": "Faqat yorug'lik o'rniga nechta bildirishnoma o'qilmaganini ko'ring",
     "messagesShowCount": "Xabarlarda sonni ko'rsatish",
@@ -2392,7 +2461,34 @@
   },
   "features": {
     "videoEditFailed": "Bu videoni eksport qilib bo'lmadi. Aslini saqlash uchun Bekor qiling.",
-    "topBuilders": {"splitBreakdown": "{{shipped}} chiqarildi ({{sp}}) · {{votes}} ijobiy ovoz ({{vp}}) · {{comments}} izoh ({{cp}}) · {{replies}} Build javobi ({{rp}})", "showEveryone_other": "Barcha {{count}} ta quruvchini ko'rsatish", "showEveryone_one": "{{count}} ta quruvchini ko'rsatish", "replyBreakdown": "{{shipped}} chiqarildi ({{sp}}) · {{votes}} ovoz ({{vp}}) · {{comments}} izoh + {{replies}} javob ({{cp}})", "infoReply": "o'z Build'ingizda har bir Yordamchi xabaridan keyingi birinchi javobingiz uchun (har bir Build uchun {{n}} tagacha)", "commentCap": "Izohlar har bir davrda {{n}} ballgacha beradi. Build javoblari bunga qo'shimcha, har bir Build uchun {{r}} ballgacha hisoblanadi.", "you": "Siz", "votes": "Ovozlar", "viewProfile": "Profilni ko&#39;rish", "title": "Eng yaxshi yaratuvchilar", "showMore": "Yana {{n}} tasini ko'rsatish", "showLess": "Kamroq ko&#39;rsatish", "shipped": "Chiqarilgan", "pts": "{{n}} ball", "pt": "1 ball", "points": "Ballar", "month": "Bu oy", "join": "Reytingga kirish uchun amalga oshadigan so'rov joylang", "infoVote": "so'rovlaringizga har bir ovoz uchun", "infoTitle": "Ballar qanday hisoblanadi", "infoShipped": "chiqarilgan har bir so'rov uchun", "infoLabel": "Ballar qanday hisoblanadi", "infoComment": "birovning so'roviga har bir izoh uchun", "gap": "{{name}}ni ortda qoldirish uchun {{n}} ball", "comments": "Izohlar", "allTime": "Hamma vaqt"},
+    "topBuilders": {
+      "splitBreakdown": "{{shipped}} chiqarildi ({{sp}}) · {{votes}} ijobiy ovoz ({{vp}}) · {{comments}} izoh ({{cp}}) · {{replies}} Build javobi ({{rp}})",
+      "showEveryone_other": "Barcha {{count}} ta quruvchini ko'rsatish",
+      "showEveryone_one": "{{count}} ta quruvchini ko'rsatish",
+      "replyBreakdown": "{{shipped}} chiqarildi ({{sp}}) · {{votes}} ovoz ({{vp}}) · {{comments}} izoh + {{replies}} javob ({{cp}})",
+      "infoReply": "o'z Build'ingizda har bir Yordamchi xabaridan keyingi birinchi javobingiz uchun (har bir Build uchun {{n}} tagacha)",
+      "commentCap": "Izohlar har bir davrda {{n}} ballgacha beradi. Build javoblari bunga qo'shimcha, har bir Build uchun {{r}} ballgacha hisoblanadi.",
+      "you": "Siz",
+      "votes": "Ovozlar",
+      "viewProfile": "Profilni ko&#39;rish",
+      "title": "Eng yaxshi yaratuvchilar",
+      "showMore": "Yana {{n}} tasini ko'rsatish",
+      "showLess": "Kamroq ko&#39;rsatish",
+      "shipped": "Chiqarilgan",
+      "pts": "{{n}} ball",
+      "pt": "1 ball",
+      "points": "Ballar",
+      "month": "Bu oy",
+      "join": "Reytingga kirish uchun amalga oshadigan so'rov joylang",
+      "infoVote": "so'rovlaringizga har bir ovoz uchun",
+      "infoTitle": "Ballar qanday hisoblanadi",
+      "infoShipped": "chiqarilgan har bir so'rov uchun",
+      "infoLabel": "Ballar qanday hisoblanadi",
+      "infoComment": "birovning so'roviga har bir izoh uchun",
+      "gap": "{{name}}ni ortda qoldirish uchun {{n}} ball",
+      "comments": "Izohlar",
+      "allTime": "Hamma vaqt"
+    },
     "prompts": "Tayyorlovlar",
     "queued": "Kuydirilgan",
     "promptPageTitle": "Qurish",
@@ -2734,6 +2830,16 @@
   "tv": {
     "filterCountries": "Davlatlar",
     "filterThemes": "Mavzular",
+    "filterMovies": "Filmlar",
+    "filterSports": "Sport",
+    "themeBusiness": "Biznes",
+    "themeEntertainment": "Koʻngilochar",
+    "themeEducation": "Taʼlim",
+    "themeKids": "Bolalar",
+    "themeMusic": "Musiqa",
+    "themeNews": "Yangiliklar",
+    "themeReligious": "Din",
+    "themeOther": "Boshqa",
     "sortMostChannels": "Eng koʻp kanal",
     "sortAZ": "A dan Z gacha",
     "filterCountry": "Mamlakat",
@@ -3459,6 +3565,7 @@
     "requestSeeIt": "Uni Qurishda ko‘ring"
   },
   "comments": {
+    "attachUploadFailed": "Faylni biriktirib bo‘lmadi. Ulanishni tekshirib, qayta urinib ko‘ring.",
     "reportComment": "Fikr haqida xabar berish",
     "reportCommentTitle": "Bu izoh haqida xabar bering",
     "reportCommentDescription": "Ushbu izohda nima noto'g'ri ekanligini bizga ayting, shunda moderatorlarimiz uni ko'rib chiqadilar.",
@@ -4582,6 +4689,24 @@
     }
   },
   "superpowers": {
+    "flareNotified_other": "{{label}} {{count}} kishiga xabar berdi",
+    "flareNotified_one": "{{label}} {{count}} kishiga xabar berdi",
+    "errors": {
+      "flareFailed": "Bu Signal Flare yuborilmadi",
+      "tooManyRunning": "Bir vaqtda {{max}} ta bust ishlayotgan yoki navbatda bo‘lishi mumkin",
+      "matureBlocked": "Kattalar uchun postlarni ommaviy lentaga bust qilib bo‘lmaydi",
+      "ownPostsOnly": "Faqat o‘z postlaringizni bust qila olasiz",
+      "publicOnly": "Faqat ommaviy postlarni bust qilish mumkin",
+      "postUnavailable": "Bu post mavjud emas",
+      "notAvailable": "Bu superkuch hali mavjud emas",
+      "unlocksAt": "{{power}} {{tier}} darajasida ochiladi",
+      "needsBadge": "SuperPowers uchun staking nishoni kerak. Ochish uchun tokenlarni stake qiling.",
+      "notificationNoSchedule": "Bildirishnoma kuchlari darhol yuboriladi va rejalashtirib bo‘lmaydi",
+      "boostsUsedUp": "Ushbu siklda barcha {{total}} ta bustdan foydalandingiz. Yangilari {{date}} kuni.",
+      "flaresUsedUp": "Ushbu siklda barcha {{total}} ta Signal Flare’dan foydalandingiz. Yangilari {{date}} kuni.",
+      "flareAlreadySent": "Bu post uchun allaqachon flare yuborgansiz",
+      "flareCooldown": "Har 24 soatda bitta Signal Flare yuborishingiz mumkin"
+    },
     "title": "Super Kuchlar",
     "intro": "Nishon ismingiz yonidagi rasmdan ko'proq narsani sotib oladi. Har ikki haftada u ko'tarishlar beradi — har biri postni bosh lentaning eng yuqori joyiga qo'yadi. O'n uch daraja, o'n uch kuch, har pog'onada bitta ochilish.",
     "boost": "Ko'tarish",
@@ -5105,7 +5230,13 @@
     "shopAllowanceUsed": "{{allowance}} dan {{allowance}} ishlatildi. Yuqori medal va boshqa o'rin uchun ko'proq Riftn tokenlarini stavka qiling."
   },
   "stages": {
-    "crowdEnergy": {"onFire": "Olovli", "buzzing": "Gavjum", "warming": "Qizimoqda", "quiet": "Sokin", "title": "Olomon energiyasi"},
+    "crowdEnergy": {
+      "onFire": "Olovli",
+      "buzzing": "Gavjum",
+      "warming": "Qizimoqda",
+      "quiet": "Sokin",
+      "title": "Olomon energiyasi"
+    },
     "lowerHand": "Qo‘lni tushiring",
     "raiseHand": "Qo‘lni ko‘taring",
     "show": "Ko‘rsat",
@@ -8340,6 +8471,9 @@
     "notEnoughTokensForBounty": "Tokenlar yetarli emas. {{need}} token kerak, lekin {{have}} bor."
   },
   "events": {
+    "coverUploadFailed": "Rasmni yuklab bo‘lmadi. Boshqasini sinab ko‘ring yoki uni olib tashlang.",
+    "removeCover": "Rasmni olib tashlash",
+    "changeCover": "Rasmni almashtirish",
     "seoTitle": "Voqealar: Riftnda Topshiriqlar va Jamiyat Voqealari",
     "seoDescription": "Riftn jamiyatining kelajakdagi voqealarini koʻring, topishirlarga roʻyxatdan oʻtish va foydalanuvchilar tomonidan boshqariladigan, foydalanuvchilar malikligidagi ijtimoiy platformada oʻz voqeangizni oʻtkazing.",
     "defaultSeoDescription": "Riftndagi jamiyat voqeasi.",
@@ -9342,6 +9476,8 @@
     "yourChannelHint": "Kanal manzilingizni joylashtiring — tutqich ham o'z-o'zidan ishlaydi."
   },
   "calls": {
+    "reconnecting": "Qayta ulanmoqda...",
+    "ringing": "Jiringlamoqda...",
     "voiceCall": "Riftn ovozli qo'ng'irog'i",
     "videoCall": "Riftn video qo'ng'irog'i",
     "incoming": "Kiruvchi qo'ng'iroq",

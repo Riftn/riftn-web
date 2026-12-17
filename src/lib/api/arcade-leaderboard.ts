@@ -19,6 +19,7 @@
 import { supabase } from '@/integrations/supabase/client';
 import { dehubAuthHeaders } from '@/lib/ai-invoke';
 import i18n from '@/i18n';
+import { someone } from '@/lib/person-name';
 
 /** One translatable fragment of a row's detail line: an i18n key and its values. */
 export interface ArcadeDetailPart {
@@ -181,5 +182,5 @@ export async function submitRun(runId: string, progress: number, life: number): 
 /** `0xabcd…1234`, for a player with no username. */
 export function shortWallet(address?: string | null): string {
   if (!address) return i18n.t('arcade.anon');
-  return address.length > 12 ? `${address.slice(0, 6)}…${address.slice(-4)}` : address;
+  return someone();
 }

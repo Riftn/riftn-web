@@ -26,6 +26,7 @@ import { decryptFromPeer, prepareOutgoing } from '@/lib/dm-e2ee/keys';
 import { buildAvatarUrl } from '@/lib/media-url';
 import type { DeHubConversation } from '@/lib/api/dehub';
 import { toast } from 'sonner';
+import { personName } from '@/lib/person-name';
 
 const SHOW_MS = 5000;
 const PULL_OPEN = 36;
@@ -122,7 +123,7 @@ export default function DmMessageBanner() {
       const paid = !!cached?.dmFee?.required && !cached?.dmFee?.hasFreeAccess;
       const name = isGroup
         ? cached?.groupInfo?.name || sender.displayName || sender.username || ''
-        : sender.displayName || sender.username || `${from.slice(0, 6)}…`;
+        : personName(sender);
       const raw = typeof msg?.content === 'string' ? msg.content : '';
       const kind = msg?.msgType && msg.msgType !== 'msg' ? t('quickReply.sentAttachment', { defaultValue: 'Sent an attachment' }) : '';
 

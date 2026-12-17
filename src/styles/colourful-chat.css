@@ -121,8 +121,8 @@ html[data-colourful]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not
 /* ---------- inside a chat ---------- */
 html[data-colourful]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-dm-bubble='me'] {
   border: 0 !important;
-  background: radial-gradient(120% 80% at 30% 0%, rgb(255 255 255 / 0.16), transparent 60%), var(--cfc-me) !important;
-  color: #fff !important;
+  background: var(--chat-bubble-me, radial-gradient(120% 80% at 30% 0%, rgb(255 255 255 / 0.16), transparent 60%), var(--cfc-me)) !important;
+  color: var(--chat-bubble-me-ink, #fff) !important;
   box-shadow: 0 4px 16px rgb(139 61 255 / 0.35);
 }
 html[data-colourful]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-dm-bubble='them'] {

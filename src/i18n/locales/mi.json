@@ -1,9 +1,74 @@
 {
-  "whySeeing": {"menu": "He aha au i kite ai i tēnei?", "title": "He aha au i kite ai i tēnei?", "subtitle": "Ngā take matua i tēnei pānui i tō whāngai.", "reasonBoosted": "Kua whakatairangatia: i utu tētahi kia kitea e te tokomaha atu.", "reasonFollowing": "Kei te whai koe i a {{name}}.", "reasonFollowedTag": "Kei te whai koe i a {{topic}}.", "reasonTopic": "Mō {{topic}} tēnei.", "reasonPopular": "He tokomaha e pai ana, e tākupu ana ki tēnei.", "reasonNewCreator": "Nō tētahi kaihanga hou e āwhina ana mātou kia kitea e te tangata.", "reasonRecent": "I whakairia i te rā kua hipa.", "reasonDiscover": "Kei konei hei āwhina i a koe ki te kimi kaihanga i tua atu i ō whāia.", "tuneTitle": "Whakaritea tō whāngai", "more": "Ētahi atu pēnei", "moreTopicHint": "Whāia a {{topic}} kia tae ōna pānui ki tō whāngai Whāia", "moreCreatorHint": "Whāia a {{name}}", "moreDone": "Kua mārama. Ka kite koe i ētahi atu pānui mō {{topic}}.", "fewer": "Kia iti iho ngā mea pēnei", "fewerHint": "Hunaia tēnei pānui, kia iti iho ngā mea pēnei", "mute": "Whakangū i a {{topic}}", "muteHint": "Hunaia ngā pānui me tēnei tūtohu i ō whāngai. Wetekina i ngā wā katoa i ngā Kupu whakangū.", "muteDone": "Kua whakangūngia a {{topic}}. Kua hunaia ngā pānui me tēnei i ō whāngai."},
-  "audienceWeeks": {"loadFailed": "Kāore i taea te uta i tō hunga mātakitaki", "empty": "Kāore anō kia puta he kaimātakitaki kua takiuru i ēnei wiki.", "soonBody": "Ka kitea ki konei ia wiki ngā kaimātakitaki hou, hoki mai, auau me ngā kaiwhai.", "soonTitle": "Ka tae mai te hunga mātakitaki ia wiki ā tōna wā", "howCounted": "Hou: ka kite i ō pānui mō te wā tuatahi. Hoki mai: kua kite kē. Auau: i mātakitaki i ngā wiki 3 o ngā wiki 4 whakamutunga. Kaiwhai: ngā kaimātakitaki e whai ana i a koe. Ko ngā kaimātakitaki kua takiuru anake.", "perWeek": "Kaimātakitaki ia wiki", "followersShare": "{{pct}}% o ngā kaimātakitaki", "followers": "Kaiwhai", "regular": "Auau", "returning": "Hoki mai", "new": "Hou", "last7": "7 rā whakamutunga", "title": "Te hunga mātakitaki ia wiki"},
-  "charts": {"noPrevious": "Kāore i te nui te hītori hei whakatairite i tēnei awhe", "total": "Tapeke", "previous": "Te wā o mua", "change": "{{abs}} ({{pct}}%) ki te wā o mua", "compare": "Whakatairite ki te wā o mua"},
-  "buildActivity": {"loadingSource": "E uta ana…", "sourceError": "Kāore i taea te uta te pūtake. Ngana anō", "parentFolder": "Kōpaki matua", "docsOnly": "He tuhinga anake", "people": "Tāngata", "repositories": "Ngā pātaka waehere", "copyLink": "Tāruatia te hononga Git a Riftn", "linkCopied": "Kua tāruatia te hononga", "share": "Tiri", "backToBuild": "← Hanga"},
-  "upload": {"editVideo": "Whakatika ataata"},
+  "chat": {
+    "invalidFile": "Kāore e tautokona tēnei tāpiritanga kōrerorero.",
+    "emptyFile": "Kei te piako tēnei kōnae.",
+    "photoUploading": "E tukuake ana te whakaahua",
+    "fileTooBig": "Neke atu i te {{size}} MB tēnā kōnae. Kōwhiria he mea iti ake."
+  },
+  "freeImages": {
+    "coverNote": "He whakaahua kore utu nō te ipurangi. Ki te tono te kaipupuri kia whakahuatia ia, ka tāpirihia ki te mutunga o tō tuhinga.",
+    "coverCredit": "Whakaahua uhi: {{creator}}, {{license}}, mā {{source}}"
+  },
+  "whySeeing": {
+    "menu": "He aha au i kite ai i tēnei?",
+    "title": "He aha au i kite ai i tēnei?",
+    "subtitle": "Ngā take matua i tēnei pānui i tō whāngai.",
+    "reasonBoosted": "Kua whakatairangatia: i utu tētahi kia kitea e te tokomaha atu.",
+    "reasonFollowing": "Kei te whai koe i a {{name}}.",
+    "reasonFollowedTag": "Kei te whai koe i a {{topic}}.",
+    "reasonTopic": "Mō {{topic}} tēnei.",
+    "reasonPopular": "He tokomaha e pai ana, e tākupu ana ki tēnei.",
+    "reasonNewCreator": "Nō tētahi kaihanga hou e āwhina ana mātou kia kitea e te tangata.",
+    "reasonRecent": "I whakairia i te rā kua hipa.",
+    "reasonDiscover": "Kei konei hei āwhina i a koe ki te kimi kaihanga i tua atu i ō whāia.",
+    "tuneTitle": "Whakaritea tō whāngai",
+    "more": "Ētahi atu pēnei",
+    "moreTopicHint": "Whāia a {{topic}} kia tae ōna pānui ki tō whāngai Whāia",
+    "moreCreatorHint": "Whāia a {{name}}",
+    "moreDone": "Kua mārama. Ka kite koe i ētahi atu pānui mō {{topic}}.",
+    "fewer": "Kia iti iho ngā mea pēnei",
+    "fewerHint": "Hunaia tēnei pānui, kia iti iho ngā mea pēnei",
+    "mute": "Whakangū i a {{topic}}",
+    "muteHint": "Hunaia ngā pānui me tēnei tūtohu i ō whāngai. Wetekina i ngā wā katoa i ngā Kupu whakangū.",
+    "muteDone": "Kua whakangūngia a {{topic}}. Kua hunaia ngā pānui me tēnei i ō whāngai."
+  },
+  "audienceWeeks": {
+    "loadFailed": "Kāore i taea te uta i tō hunga mātakitaki",
+    "empty": "Kāore anō kia puta he kaimātakitaki kua takiuru i ēnei wiki.",
+    "soonBody": "Ka kitea ki konei ia wiki ngā kaimātakitaki hou, hoki mai, auau me ngā kaiwhai.",
+    "soonTitle": "Ka tae mai te hunga mātakitaki ia wiki ā tōna wā",
+    "howCounted": "Hou: ka kite i ō pānui mō te wā tuatahi. Hoki mai: kua kite kē. Auau: i mātakitaki i ngā wiki 3 o ngā wiki 4 whakamutunga. Kaiwhai: ngā kaimātakitaki e whai ana i a koe. Ko ngā kaimātakitaki kua takiuru anake.",
+    "perWeek": "Kaimātakitaki ia wiki",
+    "followersShare": "{{pct}}% o ngā kaimātakitaki",
+    "followers": "Kaiwhai",
+    "regular": "Auau",
+    "returning": "Hoki mai",
+    "new": "Hou",
+    "last7": "7 rā whakamutunga",
+    "title": "Te hunga mātakitaki ia wiki"
+  },
+  "charts": {
+    "noPrevious": "Kāore i te nui te hītori hei whakatairite i tēnei awhe",
+    "total": "Tapeke",
+    "previous": "Te wā o mua",
+    "change": "{{abs}} ({{pct}}%) ki te wā o mua",
+    "compare": "Whakatairite ki te wā o mua"
+  },
+  "buildActivity": {
+    "loadingSource": "E uta ana…",
+    "sourceError": "Kāore i taea te uta te pūtake. Ngana anō",
+    "parentFolder": "Kōpaki matua",
+    "docsOnly": "He tuhinga anake",
+    "people": "Tāngata",
+    "repositories": "Ngā pātaka waehere",
+    "copyLink": "Tāruatia te hononga Git a Riftn",
+    "linkCopied": "Kua tāruatia te hononga",
+    "share": "Tiri",
+    "backToBuild": "← Hanga"
+  },
+  "upload": {
+    "editVideo": "Whakatika ataata"
+  },
   "collected": {
     "removeShown": "Tangohia a {{name}} i tō putea pūtea",
     "oldestFirst": "Ko ngā mea tawhito rawa i te tuatahi",
@@ -875,6 +940,10 @@
     "heading": "Riftn Poto"
   },
   "settings": {
+    "christmasDecor": "Ngā whakapaipai Kirihimete",
+    "christmasDecorDesc": "Ngā tohu me ngā rama hākari tae noa ki te 6 o Hānuere",
+    "doubleTapReactionDesc": "I ngā waea, pātohia rua tētahi pānui hei tuku i tēnei. Pupuritia kia kōwhiri i tētahi atu tauhohe.",
+    "doubleTapReaction": "Tauhohe pāto rua",
     "notificationShowCount": "Whakaatu te tau ki te pere",
     "notificationShowCountDesc": "Tirohia te maha o ngā whakamōhio kāore anō kia pānuitia, kaua ko te kānapanapa anake",
     "messagesShowCount": "Whakaatu te tau ki ngā Karere",
@@ -2373,7 +2442,34 @@
   },
   "features": {
     "videoEditFailed": "Kāore i taea te kaweake i tēnei ataata. Pāwhiria te Whakakore kia puritia ai te mea taketake.",
-    "topBuilders": {"splitBreakdown": "{{shipped}} kua tukuna ({{sp}}) · {{votes}} pōti tautoko ({{vp}}) · {{comments}} kōrero ({{cp}}) · {{replies}} whakautu Build ({{rp}})", "showEveryone_other": "Whakaaturia ngā kaihanga {{count}} katoa", "showEveryone_one": "Whakaaturia te kaihanga {{count}}", "replyBreakdown": "I tukuna {{shipped}} ({{sp}}) · Ngā pōti tautoko {{votes}} ({{vp}}) · Ngā kōrero {{comments}} + ngā whakautu {{replies}} ({{cp}})", "infoReply": "mō tō whakautu tuatahi i muri i ia karere a te Kaiāwhina i tō ake Hanga (tae atu ki te {{n}} mō ia Hanga)", "commentCap": "Ka whiwhi ngā kōrero i te {{n}} piro mō ia wā. Ka tāpirihia ngā whakautu ki te Hanga, tae atu ki te {{r}} piro mō ia Hanga.", "you": "Tō", "votes": "Ngā pōti", "viewProfile": "Tirohia te kōtaha", "title": "Kaihanga matua", "showMore": "Whakaatu {{n}} atu anō", "showLess": "Whakaatu iti iho", "shipped": "Kua tukuna", "pts": "{{n}} piro", "pt": "1 piro", "points": "Piro", "month": "Tēnei marama", "join": "Tukuna he kupu tohu ka puta hei uru ki te papa", "infoVote": "mō ia pōti tautoko i āu tono", "infoTitle": "Te mahi a ngā piro", "infoShipped": "mō ia tono kua puta", "infoLabel": "Te mahi a ngā piro", "infoComment": "mō ia kōrero i te tono a tētahi atu", "gap": "{{n}} piro hei hipa i a {{name}}", "comments": "Tākupu", "allTime": "Te wā katoa"},
+    "topBuilders": {
+      "splitBreakdown": "{{shipped}} kua tukuna ({{sp}}) · {{votes}} pōti tautoko ({{vp}}) · {{comments}} kōrero ({{cp}}) · {{replies}} whakautu Build ({{rp}})",
+      "showEveryone_other": "Whakaaturia ngā kaihanga {{count}} katoa",
+      "showEveryone_one": "Whakaaturia te kaihanga {{count}}",
+      "replyBreakdown": "I tukuna {{shipped}} ({{sp}}) · Ngā pōti tautoko {{votes}} ({{vp}}) · Ngā kōrero {{comments}} + ngā whakautu {{replies}} ({{cp}})",
+      "infoReply": "mō tō whakautu tuatahi i muri i ia karere a te Kaiāwhina i tō ake Hanga (tae atu ki te {{n}} mō ia Hanga)",
+      "commentCap": "Ka whiwhi ngā kōrero i te {{n}} piro mō ia wā. Ka tāpirihia ngā whakautu ki te Hanga, tae atu ki te {{r}} piro mō ia Hanga.",
+      "you": "Tō",
+      "votes": "Ngā pōti",
+      "viewProfile": "Tirohia te kōtaha",
+      "title": "Kaihanga matua",
+      "showMore": "Whakaatu {{n}} atu anō",
+      "showLess": "Whakaatu iti iho",
+      "shipped": "Kua tukuna",
+      "pts": "{{n}} piro",
+      "pt": "1 piro",
+      "points": "Piro",
+      "month": "Tēnei marama",
+      "join": "Tukuna he kupu tohu ka puta hei uru ki te papa",
+      "infoVote": "mō ia pōti tautoko i āu tono",
+      "infoTitle": "Te mahi a ngā piro",
+      "infoShipped": "mō ia tono kua puta",
+      "infoLabel": "Te mahi a ngā piro",
+      "infoComment": "mō ia kōrero i te tono a tētahi atu",
+      "gap": "{{n}} piro hei hipa i a {{name}}",
+      "comments": "Tākupu",
+      "allTime": "Te wā katoa"
+    },
     "prompts": "Ngā Hihiri",
     "queued": "Kei te rārangi tatari",
     "promptPageTitle": "Hanga",
@@ -2715,6 +2811,16 @@
   "tv": {
     "filterCountries": "Whenua",
     "filterThemes": "Kaupapa",
+    "filterMovies": "Kiriata",
+    "filterSports": "Hākinakina",
+    "themeBusiness": "Pakihi",
+    "themeEntertainment": "Whakangahau",
+    "themeEducation": "Mātauranga",
+    "themeKids": "Tamariki",
+    "themeMusic": "Waiata",
+    "themeNews": "Pūrongo",
+    "themeReligious": "Whakapono",
+    "themeOther": "Ētahi atu",
     "sortMostChannels": "Nui rawa ngā hongere",
     "sortAZ": "A ki Z",
     "filterCountry": "Whenua",
@@ -3440,6 +3546,7 @@
     "requestSeeIt": "Tirohia i runga i te Hanga"
   },
   "comments": {
+    "attachUploadFailed": "Kāore i taea te tāpiri i taua kōnae. Tirohia tō hononga, ka ngana anō.",
     "reportComment": "Ngā kōrero pūrongo",
     "reportCommentTitle": "Whakapuaki i tenei korero",
     "reportCommentDescription": "Korero mai ki a matou he aha te he ki tenei korero, a ka arotakehia e o maatau kaiwhakawhanake.",
@@ -4563,6 +4670,24 @@
     }
   },
   "superpowers": {
+    "flareNotified_other": "I whakamōhio a {{label}} ki ngā tāngata {{count}}",
+    "flareNotified_one": "I whakamōhio a {{label}} ki te tangata {{count}}",
+    "errors": {
+      "flareFailed": "Kāore i taea te tuku i taua Signal Flare",
+      "tooManyRunning": "Ka taea e koe te whai {{max}} boost e rere ana, e tatari ana rānei i te wā kotahi",
+      "matureBlocked": "Kāore e taea te boost i ngā pānui pakeke ki te whāngai tūmatanui",
+      "ownPostsOnly": "Ko ō ake pānui anake ka taea e koe te boost",
+      "publicOnly": "Ko ngā pānui tūmatanui anake ka taea te boost",
+      "postUnavailable": "Kāore taua pānui i te wātea",
+      "notAvailable": "Kāore anō taua mana nui kia wātea",
+      "unlocksAt": "Ka tuwhera a {{power}} ki {{tier}}",
+      "needsBadge": "Me whai tohu staking ngā SuperPowers. Me stake i ngā token hei whakatuwhera i a rātou.",
+      "notificationNoSchedule": "Ka tukuna tonutia ngā mana whakamōhio, ā, kāore e taea te whakarite wā",
+      "boostsUsedUp": "Kua pau i a koe ō boost {{total}} katoa i tēnei huringa. He mea anō hei te {{date}}.",
+      "flaresUsedUp": "Kua pau i a koe ō Signal Flares {{total}} katoa i tēnei huringa. He mea anō hei te {{date}}.",
+      "flareAlreadySent": "Kua tukuna kētia e koe he flare mō taua pānui",
+      "flareCooldown": "Ka taea e koe te tuku kotahi Signal Flare ia 24 haora"
+    },
     "title": "Māramatanga Nui",
     "intro": "He nui ake i te whakaahua i te taha o tō ingoa tā te pī e hoko ai. Ia rua wiki, ka whakawhiwhia ngā hikinga e ia — mā ia hikinga e tuku ai he pānui ki te wāhi runga rawa o te tahua kāinga. Tekau mā toru ngā taumata, tekau mā toru ngā mana, kotahi te mea ka wātea ia pikitanga.",
     "boost": "Hiki",
@@ -5086,7 +5211,13 @@
     "shopAllowanceUsed": "{{allowance}} o {{allowance}} kua whakamahia. Whakapau atu ngā tohu Riftn mō tētahi tohu teitei ake me tētahi atu mokowā."
   },
   "stages": {
-    "crowdEnergy": {"onFire": "E kā ana", "buzzing": "E hihiko ana", "warming": "E mahana haere ana", "quiet": "Mārie", "title": "Te kaha o te mano"},
+    "crowdEnergy": {
+      "onFire": "E kā ana",
+      "buzzing": "E hihiko ana",
+      "warming": "E mahana haere ana",
+      "quiet": "Mārie",
+      "title": "Te kaha o te mano"
+    },
     "lowerHand": "Whakahekea te ringa",
     "raiseHand": "Whakaarahia te ringa",
     "show": "Whakaatu",
@@ -8313,6 +8444,9 @@
     "notEnoughTokensForBounty": "Kāore e nui ngā tohu. Me {{need}} tohu engari kei a koe {{have}}."
   },
   "events": {
+    "coverUploadFailed": "Kāore i taea te tukuake i te pikitia. Whakamātauria tētahi atu, tangohia rānei.",
+    "removeCover": "Tango pikitia",
+    "changeCover": "Huri pikitia",
     "seoTitle": "Ngā huihuinga: Meetups & Community Events on Riftn",
     "seoDescription": "Browse ngā huihuinga hapori Riftn e haere mai ana, RSVP ki te hui me te manaaki i ō ake kaupapa i runga i te papaaho pāpori decentralized, e whai ana i te kaiwhakamahi.",
     "defaultSeoDescription": "He huihuinga hapori mo Riftn.",
@@ -9315,6 +9449,8 @@
     "yourChannelHint": "Tangohia tō wāhitau hongere — te whakahaere hoki i runga i ona ake mahi."
   },
   "calls": {
+    "reconnecting": "E hono anō ana...",
+    "ringing": "E tangi ana...",
     "voiceCall": "Te karanga reo o Riftn",
     "videoCall": "Te karanga ataata Riftn",
     "incoming": "Ko te karanga e haere mai ana",

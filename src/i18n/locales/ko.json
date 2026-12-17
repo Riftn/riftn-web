@@ -1,9 +1,74 @@
 {
-  "whySeeing": {"menu": "이 게시물이 표시되는 이유", "title": "이 게시물이 표시되는 이유", "subtitle": "이 게시물이 피드에 표시되는 주요 이유입니다.", "reasonBoosted": "홍보 게시물입니다: 누군가 더 많은 사람에게 보여주기 위해 비용을 지불했습니다.", "reasonFollowing": "{{name}}님을 팔로우하고 있습니다.", "reasonFollowedTag": "{{topic}}을(를) 팔로우하고 있습니다.", "reasonTopic": "{{topic}}에 관한 게시물입니다.", "reasonPopular": "많은 사람이 좋아요를 누르고 댓글을 달고 있습니다.", "reasonNewCreator": "더 많은 사람이 발견할 수 있도록 돕고 있는 새 크리에이터의 게시물입니다.", "reasonRecent": "최근 하루 이내에 게시되었습니다.", "reasonDiscover": "팔로우하는 크리에이터 외에 다른 크리에이터를 찾을 수 있도록 표시됩니다.", "tuneTitle": "피드 조정", "more": "이런 게시물 더 보기", "moreTopicHint": "{{topic}}을(를) 팔로우하면 게시물이 팔로잉 피드에 표시됩니다", "moreCreatorHint": "{{name}}님 팔로우", "moreDone": "알겠습니다. {{topic}}에 관한 게시물이 더 표시됩니다.", "fewer": "이런 게시물 덜 보기", "fewerHint": "이 게시물을 숨기고 비슷한 게시물을 덜 보기", "mute": "{{topic}} 뮤트", "muteHint": "이 태그가 있는 게시물을 피드에서 숨깁니다. 뮤트한 단어에서 언제든지 취소할 수 있습니다.", "muteDone": "{{topic}}을(를) 뮤트했습니다. 해당 게시물은 피드에서 숨겨집니다."},
-  "audienceWeeks": {"loadFailed": "시청자 정보를 불러오지 못했습니다", "empty": "이 기간에는 아직 로그인한 시청자가 없습니다.", "soonBody": "신규, 재방문, 단골 시청자와 팔로워가 여기에 주별로 표시됩니다.", "soonTitle": "주별 시청자 기능이 곧 제공됩니다", "howCounted": "신규: 내 게시물을 처음 본 사람. 재방문: 이전에 본 적 있는 사람. 단골: 최근 4주 중 3주 동안 시청한 사람. 팔로워: 나를 팔로우하는 시청자. 로그인한 시청자만 집계됩니다.", "perWeek": "주간 시청자", "followersShare": "시청자의 {{pct}}%", "followers": "팔로워", "regular": "단골", "returning": "재방문", "new": "신규", "last7": "최근 7일", "title": "주별 시청자"},
-  "charts": {"noPrevious": "이 기간을 비교할 기록이 충분하지 않습니다", "total": "합계", "previous": "이전 기간", "change": "이전 기간 대비 {{abs}} ({{pct}}%)", "compare": "이전 기간과 비교"},
-  "buildActivity": {"loadingSource": "불러오는 중…", "sourceError": "소스를 불러올 수 없습니다. 다시 시도", "parentFolder": "상위 폴더", "docsOnly": "문서만", "people": "사람", "repositories": "저장소", "copyLink": "Riftn Git 링크 복사", "linkCopied": "링크를 복사했습니다", "share": "공유", "backToBuild": "← Build"},
-  "upload": {"editVideo": "동영상 수정"},
+  "chat": {
+    "invalidFile": "지원되지 않는 채팅 첨부 파일입니다.",
+    "emptyFile": "빈 파일입니다.",
+    "photoUploading": "사진 업로드 중",
+    "fileTooBig": "파일이 {{size}}MB를 초과합니다. 더 작은 파일을 선택하세요."
+  },
+  "freeImages": {
+    "coverNote": "웹에서 무료로 사용할 수 있는 사진입니다. 소유자가 출처 표기를 요청하면 글 끝에 추가됩니다.",
+    "coverCredit": "커버 사진: {{creator}}, {{license}}, 출처 {{source}}"
+  },
+  "whySeeing": {
+    "menu": "이 게시물이 표시되는 이유",
+    "title": "이 게시물이 표시되는 이유",
+    "subtitle": "이 게시물이 피드에 표시되는 주요 이유입니다.",
+    "reasonBoosted": "홍보 게시물입니다: 누군가 더 많은 사람에게 보여주기 위해 비용을 지불했습니다.",
+    "reasonFollowing": "{{name}}님을 팔로우하고 있습니다.",
+    "reasonFollowedTag": "{{topic}}을(를) 팔로우하고 있습니다.",
+    "reasonTopic": "{{topic}}에 관한 게시물입니다.",
+    "reasonPopular": "많은 사람이 좋아요를 누르고 댓글을 달고 있습니다.",
+    "reasonNewCreator": "더 많은 사람이 발견할 수 있도록 돕고 있는 새 크리에이터의 게시물입니다.",
+    "reasonRecent": "최근 하루 이내에 게시되었습니다.",
+    "reasonDiscover": "팔로우하는 크리에이터 외에 다른 크리에이터를 찾을 수 있도록 표시됩니다.",
+    "tuneTitle": "피드 조정",
+    "more": "이런 게시물 더 보기",
+    "moreTopicHint": "{{topic}}을(를) 팔로우하면 게시물이 팔로잉 피드에 표시됩니다",
+    "moreCreatorHint": "{{name}}님 팔로우",
+    "moreDone": "알겠습니다. {{topic}}에 관한 게시물이 더 표시됩니다.",
+    "fewer": "이런 게시물 덜 보기",
+    "fewerHint": "이 게시물을 숨기고 비슷한 게시물을 덜 보기",
+    "mute": "{{topic}} 뮤트",
+    "muteHint": "이 태그가 있는 게시물을 피드에서 숨깁니다. 뮤트한 단어에서 언제든지 취소할 수 있습니다.",
+    "muteDone": "{{topic}}을(를) 뮤트했습니다. 해당 게시물은 피드에서 숨겨집니다."
+  },
+  "audienceWeeks": {
+    "loadFailed": "시청자 정보를 불러오지 못했습니다",
+    "empty": "이 기간에는 아직 로그인한 시청자가 없습니다.",
+    "soonBody": "신규, 재방문, 단골 시청자와 팔로워가 여기에 주별로 표시됩니다.",
+    "soonTitle": "주별 시청자 기능이 곧 제공됩니다",
+    "howCounted": "신규: 내 게시물을 처음 본 사람. 재방문: 이전에 본 적 있는 사람. 단골: 최근 4주 중 3주 동안 시청한 사람. 팔로워: 나를 팔로우하는 시청자. 로그인한 시청자만 집계됩니다.",
+    "perWeek": "주간 시청자",
+    "followersShare": "시청자의 {{pct}}%",
+    "followers": "팔로워",
+    "regular": "단골",
+    "returning": "재방문",
+    "new": "신규",
+    "last7": "최근 7일",
+    "title": "주별 시청자"
+  },
+  "charts": {
+    "noPrevious": "이 기간을 비교할 기록이 충분하지 않습니다",
+    "total": "합계",
+    "previous": "이전 기간",
+    "change": "이전 기간 대비 {{abs}} ({{pct}}%)",
+    "compare": "이전 기간과 비교"
+  },
+  "buildActivity": {
+    "loadingSource": "불러오는 중…",
+    "sourceError": "소스를 불러올 수 없습니다. 다시 시도",
+    "parentFolder": "상위 폴더",
+    "docsOnly": "문서만",
+    "people": "사람",
+    "repositories": "저장소",
+    "copyLink": "Riftn Git 링크 복사",
+    "linkCopied": "링크를 복사했습니다",
+    "share": "공유",
+    "backToBuild": "← Build"
+  },
+  "upload": {
+    "editVideo": "동영상 수정"
+  },
   "collected": {
     "removeShown": "지갑에서 {{name}} 빼기",
     "oldestFirst": "오래된 순",
@@ -877,6 +942,10 @@
     "heading": "Riftn 쇼츠"
   },
   "settings": {
+    "christmasDecor": "크리스마스 장식",
+    "christmasDecorDesc": "1월 6일까지 축제 아이콘과 조명",
+    "doubleTapReactionDesc": "휴대폰에서 게시물을 두 번 탭하면 이 반응을 보냅니다. 길게 눌러 다른 반응을 고르세요.",
+    "doubleTapReaction": "두 번 탭 반응",
     "notificationShowCount": "벨에 숫자 표시",
     "notificationShowCountDesc": "표시등 대신 읽지 않은 알림 수를 확인합니다",
     "messagesShowCount": "메시지에 숫자 표시",
@@ -2395,7 +2464,34 @@
   },
   "features": {
     "videoEditFailed": "이 동영상을 내보낼 수 없습니다. 원본을 유지하려면 취소하세요.",
-    "topBuilders": {"splitBreakdown": "{{shipped}}개 출시 ({{sp}}) · {{votes}}개 추천 ({{vp}}) · {{comments}}개 댓글 ({{cp}}) · {{replies}}개 Build 답글 ({{rp}})", "showEveryone_other": "빌더 {{count}}명 모두 보기", "showEveryone_one": "빌더 {{count}}명 보기", "replyBreakdown": "출시 {{shipped}}개 ({{sp}}) · 추천 {{votes}}개 ({{vp}}) · 댓글 {{comments}}개 + 답글 {{replies}}개 ({{cp}})", "infoReply": "내 Build에서 어시스턴트 메시지 이후 첫 답글마다 (Build당 최대 {{n}})", "commentCap": "댓글은 기간당 최대 {{n}}포인트를 얻습니다. Build 답글은 별도로 Build당 최대 {{r}}포인트까지 추가됩니다.", "you": "귀하", "votes": "투표", "viewProfile": "프로필 보기", "title": "상위 빌더", "showMore": "{{n}}개 더 보기", "showLess": "간단히 표시", "shipped": "출시됨", "pts": "{{n}}점", "pt": "1점", "points": "포인트", "month": "이번 달", "join": "배포되는 프롬프트를 게시하여 순위표에 참여하세요", "infoVote": "내 요청에 받은 추천당", "infoTitle": "포인트 산정 방식", "infoShipped": "배포된 요청당", "infoLabel": "포인트 산정 방식", "infoComment": "다른 사람의 요청에 단 댓글당", "gap": "{{name}}님을 앞지르려면 {{n}}점 필요", "comments": "댓글", "allTime": "모든 시간"},
+    "topBuilders": {
+      "splitBreakdown": "{{shipped}}개 출시 ({{sp}}) · {{votes}}개 추천 ({{vp}}) · {{comments}}개 댓글 ({{cp}}) · {{replies}}개 Build 답글 ({{rp}})",
+      "showEveryone_other": "빌더 {{count}}명 모두 보기",
+      "showEveryone_one": "빌더 {{count}}명 보기",
+      "replyBreakdown": "출시 {{shipped}}개 ({{sp}}) · 추천 {{votes}}개 ({{vp}}) · 댓글 {{comments}}개 + 답글 {{replies}}개 ({{cp}})",
+      "infoReply": "내 Build에서 어시스턴트 메시지 이후 첫 답글마다 (Build당 최대 {{n}})",
+      "commentCap": "댓글은 기간당 최대 {{n}}포인트를 얻습니다. Build 답글은 별도로 Build당 최대 {{r}}포인트까지 추가됩니다.",
+      "you": "귀하",
+      "votes": "투표",
+      "viewProfile": "프로필 보기",
+      "title": "상위 빌더",
+      "showMore": "{{n}}개 더 보기",
+      "showLess": "간단히 표시",
+      "shipped": "출시됨",
+      "pts": "{{n}}점",
+      "pt": "1점",
+      "points": "포인트",
+      "month": "이번 달",
+      "join": "배포되는 프롬프트를 게시하여 순위표에 참여하세요",
+      "infoVote": "내 요청에 받은 추천당",
+      "infoTitle": "포인트 산정 방식",
+      "infoShipped": "배포된 요청당",
+      "infoLabel": "포인트 산정 방식",
+      "infoComment": "다른 사람의 요청에 단 댓글당",
+      "gap": "{{name}}님을 앞지르려면 {{n}}점 필요",
+      "comments": "댓글",
+      "allTime": "모든 시간"
+    },
     "prompts": "프롬프트",
     "queued": "큐",
     "promptPageTitle": "빌드",
@@ -2737,6 +2833,16 @@
   "tv": {
     "filterCountries": "국가",
     "filterThemes": "테마",
+    "filterMovies": "영화",
+    "filterSports": "스포츠",
+    "themeBusiness": "비즈니스",
+    "themeEntertainment": "엔터테인먼트",
+    "themeEducation": "교육",
+    "themeKids": "키즈",
+    "themeMusic": "음악",
+    "themeNews": "뉴스",
+    "themeReligious": "종교",
+    "themeOther": "기타",
     "sortMostChannels": "채널 많은 순",
     "sortAZ": "가나다순",
     "filterCountry": "국가",
@@ -3466,6 +3572,7 @@
     "requestSeeIt": "빌드에서 보기"
   },
   "comments": {
+    "attachUploadFailed": "파일을 첨부하지 못했어요. 연결 상태를 확인하고 다시 시도해 주세요.",
     "reportComment": "댓글 신고",
     "reportCommentTitle": "이 댓글 신고하기",
     "reportCommentDescription": "이 댓글에 어떤 문제가 있는지 알려주시면 운영자가 검토할 것입니다.",
@@ -4589,6 +4696,24 @@
     }
   },
   "superpowers": {
+    "flareNotified_other": "{{label}}이(가) {{count}}명에게 알렸어요",
+    "flareNotified_one": "{{label}}이(가) {{count}}명에게 알렸어요",
+    "errors": {
+      "flareFailed": "Signal Flare를 보내지 못했어요",
+      "tooManyRunning": "동시에 실행 중이거나 대기 중인 부스트는 최대 {{max}}개예요",
+      "matureBlocked": "성인 게시물은 공개 피드에 부스트할 수 없어요",
+      "ownPostsOnly": "내 게시물만 부스트할 수 있어요",
+      "publicOnly": "공개 게시물만 부스트할 수 있어요",
+      "postUnavailable": "이 게시물을 사용할 수 없어요",
+      "notAvailable": "이 슈퍼파워는 아직 사용할 수 없어요",
+      "unlocksAt": "{{power}}은(는) {{tier}}에서 잠금 해제돼요",
+      "needsBadge": "SuperPowers를 사용하려면 스테이킹 배지가 필요해요. 토큰을 스테이킹해 잠금 해제하세요.",
+      "notificationNoSchedule": "알림 파워는 즉시 전송되며 예약할 수 없어요",
+      "boostsUsedUp": "이번 주기의 부스트 {{total}}개를 모두 사용했어요. {{date}}에 다시 충전돼요.",
+      "flaresUsedUp": "이번 주기의 Signal Flare {{total}}개를 모두 사용했어요. {{date}}에 다시 충전돼요.",
+      "flareAlreadySent": "이 게시물에는 이미 flare를 보냈어요",
+      "flareCooldown": "Signal Flare는 24시간마다 한 번 보낼 수 있어요"
+    },
     "title": "슈퍼파워",
     "intro": "배지는 이름 옆 그림만 사는 것이 아닙니다. 2주마다 부스트를 지급하며, 한 번마다 게시물을 홈 피드 맨 위 자리에 올립니다. 13개 등급, 13가지 능력, 한 단계에 하나씩 해제됩니다.",
     "boost": "부스트",
@@ -5112,7 +5237,13 @@
     "shopAllowanceUsed": "{{allowance}} / {{allowance}} 사용됨. 더 높은 뱃지와 추가 슬롯을 위해 Riftn 토큰을 더 스테이킹하세요."
   },
   "stages": {
-    "crowdEnergy": {"onFire": "불타는 중", "buzzing": "북적임", "warming": "달아오르는 중", "quiet": "조용함", "title": "관중 열기"},
+    "crowdEnergy": {
+      "onFire": "불타는 중",
+      "buzzing": "북적임",
+      "warming": "달아오르는 중",
+      "quiet": "조용함",
+      "title": "관중 열기"
+    },
     "lowerHand": "손 내리기",
     "raiseHand": "손 들기",
     "show": "표시하기",
@@ -8339,6 +8470,9 @@
     "notEnoughTokensForBounty": "토큰이 부족합니다. {{need}} 토큰이 필요하지만 {{have}} 개만 있습니다."
   },
   "events": {
+    "coverUploadFailed": "사진을 업로드하지 못했어요. 다른 사진을 시도하거나 삭제하세요.",
+    "removeCover": "사진 삭제",
+    "changeCover": "사진 변경",
     "seoTitle": "이벤트: Riftn의 밋업 및 커뮤니티 이벤트",
     "seoDescription": "Riftn 커뮤니티 이벤트를 둘러보고, 밋업에 참석 신청하고, 분산형 사용자 소유 소셜 플랫폼에서 자신의 이벤트를 호스팅하세요.",
     "defaultSeoDescription": "Riftn의 커뮤니티 이벤트입니다.",
@@ -9341,6 +9475,8 @@
     "yourChannelHint": "채널 주소를 붙여넣으세요. 채널 주소 자체의 핸들도 작동합니다."
   },
   "calls": {
+    "reconnecting": "다시 연결하는 중...",
+    "ringing": "신호가 가는 중...",
     "voiceCall": "Riftn 음성 통화",
     "videoCall": "Riftn 영상 통화",
     "incoming": "수신 전화",

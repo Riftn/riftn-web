@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { LiveStream } from '@/lib/api/dehub/livestream';
-import { liveSwipeDirection, liveSwipeRoomIds } from './room-swipe';
+import { liveSwipeDirection, liveSwipeNeighbour, liveSwipeRoomIds } from './room-swipe';
 
 const id = (n: number) => String(n).padStart(24, '0');
 const row = (n: number, extra: Partial<LiveStream> & Record<string, unknown> = {}) => ({
@@ -33,5 +33,14 @@ describe('live room swiping', () => {
     expect(liveSwipeDirection(8, 52)).toBe(-1);
     expect(liveSwipeDirection(0, 40)).toBeNull();
     expect(liveSwipeDirection(84, -52)).toBeNull();
+  });
+
+  it('stops at either end of the Live list instead of wrapping round', () => {
+    const rooms = ['a', 'b', 'c'];
+    expect(liveSwipeNeighbour(rooms, 1, 1)).toBe('c');
+    expect(liveSwipeNeighbour(rooms, 1, -1)).toBe('a');
+    expect(liveSwipeNeighbour(rooms, 2, 1)).toBeNull();
+    expect(liveSwipeNeighbour(rooms, 0, -1)).toBeNull();
+    expect(liveSwipeNeighbour(rooms, -1, 1)).toBeNull();
   });
 });

@@ -23,7 +23,7 @@ import { applyRenderOpMotion, computeRenderOps } from "./transitions";
 import { drawClip, clipBox, getTransform } from "./render";
 import { timelineDuration } from "./pages";
 import { loadBrandOutroArtwork } from "./brandOutroArtwork";
-import { BRAND_OUTRO_DURATION, drawBrandOutro, outroSoundSample, outroUsername } from "./brandOutro";
+import { BRAND_OUTRO_DURATION, BRAND_OUTRO_SETTLED, drawBrandOutro, outroSoundSample, outroUsername } from "./brandOutro";
 import { GIF_CONTENT_LIMIT, gifPlan, gifFrameDelay, gifWorkerSession } from "./gif";
 import { GIF_WORKER } from "./gifRuntime";
 import { exportTimeRange, exportAudioSegment, type ExportRange } from "./exportRanges";
@@ -49,6 +49,7 @@ export interface ExportOptions {
   range?: ExportRange;
   /** Creator identity for the automatic branded ending. */
   username?: string | null;
+  avatarUrl?: string;
   /** Progress 0..1. */
   onProgress?: (p: number, label: string) => void;
   signal?: AbortSignal;
@@ -334,7 +335,7 @@ export async function exportProject(opts: ExportOptions): Promise<ExportResult> 
   let audioEncoder: AudioEncoder | undefined;
   let encoderFailure: Error | undefined;
   try {
-  const artwork = await loadBrandOutroArtwork();
+  const artwork = await loadBrandOutroArtwork(opts.avatarUrl, signal);
   const logo = artwork.logo;
   checkAbort(signal);
 
@@ -481,7 +482,9 @@ export async function exportProject(opts: ExportOptions): Promise<ExportResult> 
     // Chrome leaves the encoded chunk's duration empty when the frame has none,
     // and the MP4 muxer rejects every such chunk, so the download never finishes.
     const frame = new VideoFrame(canvas, { timestamp: Math.round((f / fps) * 1_000_000), duration: frameDuration });
-    const keyFrame = f % Math.max(1, Math.round(fps * 2)) === 0;
+    const keyFrame = f % Math.max(1, Math.round(fps * 2)) === 0
+      || f === Math.ceil(contentDuration * fps)
+      || f === Math.ceil((contentDuration + BRAND_OUTRO_SETTLED) * fps);
     try { videoEncoder.encode(frame, { keyFrame }); } finally { frame.close(); }
     await waitForEncoderCapacity(videoEncoder, 8, checkEncoding);
 

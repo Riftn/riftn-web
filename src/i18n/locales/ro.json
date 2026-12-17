@@ -1,9 +1,74 @@
 {
-  "whySeeing": {"menu": "De ce văd asta?", "title": "De ce văd asta?", "subtitle": "Principalele motive pentru care această postare e în feedul tău.", "reasonBoosted": "Este promovată: cineva a plătit ca să fie arătată mai multor oameni.", "reasonFollowing": "Îl urmărești pe {{name}}.", "reasonFollowedTag": "Urmărești {{topic}}.", "reasonTopic": "Este despre {{topic}}.", "reasonPopular": "Mulți oameni o apreciază și o comentează.", "reasonNewCreator": "Este de la un creator mai nou pe care îi ajutăm pe oameni să-l descopere.", "reasonRecent": "A fost publicată în ultima zi.", "reasonDiscover": "Este aici ca să te ajute să găsești creatori dincolo de cei pe care îi urmărești.", "tuneTitle": "Ajustează-ți feedul", "more": "Mai multe ca asta", "moreTopicHint": "Urmărește {{topic}} ca postările să ajungă în feedul Urmăriți", "moreCreatorHint": "Urmărește-l pe {{name}}", "moreDone": "Am înțeles. Vei vedea mai multe postări despre {{topic}}.", "fewer": "Mai puține ca asta", "fewerHint": "Ascunde această postare și vezi mai puține similare", "mute": "Dezactivează {{topic}}", "muteHint": "Ascunde postările cu această etichetă din feeduri. Anulează oricând în Cuvinte dezactivate.", "muteDone": "{{topic}} a fost dezactivat. Postările cu el sunt ascunse din feedurile tale."},
-  "audienceWeeks": {"loadFailed": "Nu s-a putut încărca publicul", "empty": "Încă niciun spectator conectat în aceste săptămâni.", "soonBody": "Spectatorii noi, recurenți și fideli și urmăritorii vor apărea aici săptămână de săptămână.", "soonTitle": "Publicul pe săptămâni vine în curând", "howCounted": "Noi: îți văd postările prima dată. Recurenți: le-au mai văzut. Fideli: au vizionat în 3 din ultimele 4 săptămâni. Urmăritori: spectatori care te urmăresc. Doar spectatori conectați.", "perWeek": "Spectatori pe săptămână", "followersShare": "{{pct}}% dintre spectatori", "followers": "Urmăritori", "regular": "Fideli", "returning": "Recurenți", "new": "Noi", "last7": "ultimele 7 zile", "title": "Public pe săptămâni"},
-  "charts": {"noPrevious": "Istoric insuficient pentru a compara acest interval", "total": "Total", "previous": "Perioada anterioară", "change": "{{abs}} ({{pct}}%) față de perioada anterioară", "compare": "Compară cu perioada anterioară"},
-  "buildActivity": {"loadingSource": "Se încarcă…", "sourceError": "Sursa nu s-a putut încărca. Încearcă din nou", "parentFolder": "Dosar părinte", "docsOnly": "Doar documentație", "people": "Persoane", "repositories": "Depozite", "copyLink": "Copiază linkul Riftn", "linkCopied": "Link copiat", "share": "Distribuie", "backToBuild": "← Build"},
-  "upload": {"editVideo": "Editează videoclipul"},
+  "chat": {
+    "invalidFile": "Atașament de chat neacceptat.",
+    "emptyFile": "Acest fișier este gol.",
+    "photoUploading": "Se încarcă fotografia",
+    "fileTooBig": "Fișierul depășește {{size}} MB. Alege unul mai mic."
+  },
+  "freeImages": {
+    "coverNote": "Fotografii gratuite de pe web. Când proprietarul cere menționarea autorului, aceasta este adăugată la finalul articolului tău.",
+    "coverCredit": "Fotografie de copertă: {{creator}}, {{license}}, prin {{source}}"
+  },
+  "whySeeing": {
+    "menu": "De ce văd asta?",
+    "title": "De ce văd asta?",
+    "subtitle": "Principalele motive pentru care această postare e în feedul tău.",
+    "reasonBoosted": "Este promovată: cineva a plătit ca să fie arătată mai multor oameni.",
+    "reasonFollowing": "Îl urmărești pe {{name}}.",
+    "reasonFollowedTag": "Urmărești {{topic}}.",
+    "reasonTopic": "Este despre {{topic}}.",
+    "reasonPopular": "Mulți oameni o apreciază și o comentează.",
+    "reasonNewCreator": "Este de la un creator mai nou pe care îi ajutăm pe oameni să-l descopere.",
+    "reasonRecent": "A fost publicată în ultima zi.",
+    "reasonDiscover": "Este aici ca să te ajute să găsești creatori dincolo de cei pe care îi urmărești.",
+    "tuneTitle": "Ajustează-ți feedul",
+    "more": "Mai multe ca asta",
+    "moreTopicHint": "Urmărește {{topic}} ca postările să ajungă în feedul Urmăriți",
+    "moreCreatorHint": "Urmărește-l pe {{name}}",
+    "moreDone": "Am înțeles. Vei vedea mai multe postări despre {{topic}}.",
+    "fewer": "Mai puține ca asta",
+    "fewerHint": "Ascunde această postare și vezi mai puține similare",
+    "mute": "Dezactivează {{topic}}",
+    "muteHint": "Ascunde postările cu această etichetă din feeduri. Anulează oricând în Cuvinte dezactivate.",
+    "muteDone": "{{topic}} a fost dezactivat. Postările cu el sunt ascunse din feedurile tale."
+  },
+  "audienceWeeks": {
+    "loadFailed": "Nu s-a putut încărca publicul",
+    "empty": "Încă niciun spectator conectat în aceste săptămâni.",
+    "soonBody": "Spectatorii noi, recurenți și fideli și urmăritorii vor apărea aici săptămână de săptămână.",
+    "soonTitle": "Publicul pe săptămâni vine în curând",
+    "howCounted": "Noi: îți văd postările prima dată. Recurenți: le-au mai văzut. Fideli: au vizionat în 3 din ultimele 4 săptămâni. Urmăritori: spectatori care te urmăresc. Doar spectatori conectați.",
+    "perWeek": "Spectatori pe săptămână",
+    "followersShare": "{{pct}}% dintre spectatori",
+    "followers": "Urmăritori",
+    "regular": "Fideli",
+    "returning": "Recurenți",
+    "new": "Noi",
+    "last7": "ultimele 7 zile",
+    "title": "Public pe săptămâni"
+  },
+  "charts": {
+    "noPrevious": "Istoric insuficient pentru a compara acest interval",
+    "total": "Total",
+    "previous": "Perioada anterioară",
+    "change": "{{abs}} ({{pct}}%) față de perioada anterioară",
+    "compare": "Compară cu perioada anterioară"
+  },
+  "buildActivity": {
+    "loadingSource": "Se încarcă…",
+    "sourceError": "Sursa nu s-a putut încărca. Încearcă din nou",
+    "parentFolder": "Dosar părinte",
+    "docsOnly": "Doar documentație",
+    "people": "Persoane",
+    "repositories": "Depozite",
+    "copyLink": "Copiază linkul Riftn",
+    "linkCopied": "Link copiat",
+    "share": "Distribuie",
+    "backToBuild": "← Build"
+  },
+  "upload": {
+    "editVideo": "Editează videoclipul"
+  },
   "collected": {
     "removeShown": "Elimină {{name}} din portofel",
     "oldestFirst": "Cele mai vechi primele",
@@ -874,6 +939,10 @@
     "heading": "Shorts pe Riftn"
   },
   "settings": {
+    "christmasDecor": "Decorațiuni de Crăciun",
+    "christmasDecorDesc": "Pictograme și luminițe festive până pe 6 ianuarie",
+    "doubleTapReactionDesc": "Pe telefon, atinge de două ori o postare pentru a o trimite. Ține apăsat pentru a alege altă reacție.",
+    "doubleTapReaction": "Reacție cu atingere dublă",
     "notificationShowCount": "Arată numărul pe clopoțel",
     "notificationShowCountDesc": "Vezi câte notificări sunt necitite, nu doar strălucirea",
     "messagesShowCount": "Arată numărul pe Mesaje",
@@ -2392,7 +2461,34 @@
   },
   "features": {
     "videoEditFailed": "Nu s-a putut exporta acest videoclip. Anulează pentru a păstra originalul.",
-    "topBuilders": {"splitBreakdown": "{{shipped}} publicate ({{sp}}) · {{votes}} voturi pozitive ({{vp}}) · {{comments}} comentarii ({{cp}}) · {{replies}} răspunsuri Build ({{rp}})", "showEveryone_other": "Afișează toți cei {{count}} creatori", "showEveryone_one": "Afișează creatorul {{count}}", "replyBreakdown": "{{shipped}} lansări ({{sp}}) · {{votes}} voturi pozitive ({{vp}}) · {{comments}} comentarii + {{replies}} răspunsuri ({{cp}})", "infoReply": "pentru primul tău răspuns după fiecare mesaj al Asistentului pe propriul tău Build (până la {{n}} pentru fiecare Build)", "commentCap": "Comentariile aduc până la {{n}} puncte pe perioadă. Răspunsurile în Build se adaugă la acestea, până la {{r}} puncte pentru fiecare Build.", "you": "Tu", "votes": "Voturi", "viewProfile": "Afișează profilul", "title": "Top constructori", "showMore": "Arată încă {{n}}", "showLess": "Arată mai puțin", "shipped": "Expediat", "pts": "{{n}} pct.", "pt": "1 pct.", "points": "Puncte", "month": "Luna aceasta", "join": "Postează un prompt care e livrat pentru a intra în clasament", "infoVote": "pentru fiecare vot pozitiv la cererile tale", "infoTitle": "Cum funcționează punctele", "infoShipped": "pentru fiecare cerere livrată", "infoLabel": "Cum funcționează punctele", "infoComment": "pentru fiecare comentariu la cererea altcuiva", "gap": "{{n}} pct. până îl depășești pe {{name}}", "comments": "Comentarii", "allTime": "Toată perioada"},
+    "topBuilders": {
+      "splitBreakdown": "{{shipped}} publicate ({{sp}}) · {{votes}} voturi pozitive ({{vp}}) · {{comments}} comentarii ({{cp}}) · {{replies}} răspunsuri Build ({{rp}})",
+      "showEveryone_other": "Afișează toți cei {{count}} creatori",
+      "showEveryone_one": "Afișează creatorul {{count}}",
+      "replyBreakdown": "{{shipped}} lansări ({{sp}}) · {{votes}} voturi pozitive ({{vp}}) · {{comments}} comentarii + {{replies}} răspunsuri ({{cp}})",
+      "infoReply": "pentru primul tău răspuns după fiecare mesaj al Asistentului pe propriul tău Build (până la {{n}} pentru fiecare Build)",
+      "commentCap": "Comentariile aduc până la {{n}} puncte pe perioadă. Răspunsurile în Build se adaugă la acestea, până la {{r}} puncte pentru fiecare Build.",
+      "you": "Tu",
+      "votes": "Voturi",
+      "viewProfile": "Afișează profilul",
+      "title": "Top constructori",
+      "showMore": "Arată încă {{n}}",
+      "showLess": "Arată mai puțin",
+      "shipped": "Expediat",
+      "pts": "{{n}} pct.",
+      "pt": "1 pct.",
+      "points": "Puncte",
+      "month": "Luna aceasta",
+      "join": "Postează un prompt care e livrat pentru a intra în clasament",
+      "infoVote": "pentru fiecare vot pozitiv la cererile tale",
+      "infoTitle": "Cum funcționează punctele",
+      "infoShipped": "pentru fiecare cerere livrată",
+      "infoLabel": "Cum funcționează punctele",
+      "infoComment": "pentru fiecare comentariu la cererea altcuiva",
+      "gap": "{{n}} pct. până îl depășești pe {{name}}",
+      "comments": "Comentarii",
+      "allTime": "Toată perioada"
+    },
     "prompts": "Prompțiuni",
     "queued": "Programate",
     "promptPageTitle": "Construiește",
@@ -2734,6 +2830,16 @@
   "tv": {
     "filterCountries": "Țări",
     "filterThemes": "Teme",
+    "filterMovies": "Filme",
+    "filterSports": "Sport",
+    "themeBusiness": "Afaceri",
+    "themeEntertainment": "Divertisment",
+    "themeEducation": "Educație",
+    "themeKids": "Copii",
+    "themeMusic": "Muzică",
+    "themeNews": "Știri",
+    "themeReligious": "Religie",
+    "themeOther": "Altele",
     "sortMostChannels": "Cele mai multe canale",
     "sortAZ": "De la A la Z",
     "filterCountry": "Țară",
@@ -3459,6 +3565,7 @@
     "requestSeeIt": "Vezi pe Construire"
   },
   "comments": {
+    "attachUploadFailed": "Fișierul nu a putut fi atașat. Verifică-ți conexiunea și încearcă din nou.",
     "reportComment": "Raportează un comentariu",
     "reportCommentTitle": "Raportează acest comentariu",
     "reportCommentDescription": "Spune-ne ce este în neregulă cu acest comentariu și moderatorii noștri îl vor examina.",
@@ -4581,6 +4688,24 @@
     }
   },
   "superpowers": {
+    "flareNotified_other": "{{label}} a notificat {{count}} persoane",
+    "flareNotified_one": "{{label}} a notificat {{count}} persoană",
+    "errors": {
+      "flareFailed": "Nu s-a putut trimite acest Signal Flare",
+      "tooManyRunning": "Poți avea {{max}} boosturi active sau în coadă în același timp",
+      "matureBlocked": "Postările pentru adulți nu pot primi boost în feedul public",
+      "ownPostsOnly": "Poți da boost doar propriilor postări",
+      "publicOnly": "Doar postările publice pot primi boost",
+      "postUnavailable": "Această postare nu este disponibilă",
+      "notAvailable": "Această superputere nu este încă disponibilă",
+      "unlocksAt": "{{power}} se deblochează la {{tier}}",
+      "needsBadge": "SuperPowers necesită o insignă de staking. Pune tokenuri în staking pentru a le debloca.",
+      "notificationNoSchedule": "Puterile de notificare se trimit imediat și nu pot fi programate",
+      "boostsUsedUp": "Ai folosit toate cele {{total}} boosturi din acest ciclu. Altele pe {{date}}.",
+      "flaresUsedUp": "Ai folosit toate cele {{total}} Signal Flares din acest ciclu. Altele pe {{date}}.",
+      "flareAlreadySent": "Ai trimis deja un flare pentru această postare",
+      "flareCooldown": "Poți trimite un Signal Flare la fiecare 24 de ore"
+    },
     "title": "SuperPuteri",
     "intro": "O insignă cumpără mai mult decât desenul de lângă numele tău. La fiecare două săptămâni acordă promovări — fiecare pune o postare în locul din vârful fluxului principal. Treisprezece niveluri, treisprezece puteri, o deblocare pe treaptă.",
     "boost": "Promovează",
@@ -5104,7 +5229,13 @@
     "shopAllowanceUsed": "{{allowance}} din {{allowance}} utilizate. Mizează mai multe token-uri Riftn pentru o insignă superioară și un alt slot."
   },
   "stages": {
-    "crowdEnergy": {"onFire": "În flăcări", "buzzing": "Freamătă", "warming": "Se încălzește", "quiet": "Liniște", "title": "Energia publicului"},
+    "crowdEnergy": {
+      "onFire": "În flăcări",
+      "buzzing": "Freamătă",
+      "warming": "Se încălzește",
+      "quiet": "Liniște",
+      "title": "Energia publicului"
+    },
     "lowerHand": "Coboară mâna",
     "raiseHand": "Ridică mâna",
     "show": "Arată",
@@ -8331,6 +8462,9 @@
     "notEnoughTokensForBounty": "Nu sunt suficiente token-uri. Ai nevoie de {{need}} token-uri, dar ai {{have}}."
   },
   "events": {
+    "coverUploadFailed": "Imaginea nu a putut fi încărcată. Încearcă alta sau elimin-o.",
+    "removeCover": "Elimină imaginea",
+    "changeCover": "Schimbă imaginea",
     "seoTitle": "Evenimente: Întâlniri și evenimente comunitare pe Riftn",
     "seoDescription": "Răsfoiți evenimentele comunitare viitoare Riftn, RSVP la întâlniri și găzduiți-vă propriile evenimente pe platforma socială descentralizată, deținută de utilizatori.",
     "defaultSeoDescription": "Eveniment comunitar pe Riftn.",
@@ -9333,6 +9467,8 @@
     "yourChannelHint": "Inserați adresa canalului — mânerul funcționează și el."
   },
   "calls": {
+    "reconnecting": "Se reconectează...",
+    "ringing": "Sună...",
     "voiceCall": "Apel vocal Riftn",
     "videoCall": "Apel video Riftn",
     "incoming": "Apel primit",

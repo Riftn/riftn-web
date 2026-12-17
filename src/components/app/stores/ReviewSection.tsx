@@ -18,6 +18,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { useAuth } from '@/contexts/AuthContext';
 import { useListingReviews, useCreateReview, useHasPurchased } from '@/hooks/use-store-reviews';
 import { formatDistanceToNow } from 'date-fns';
+import { PersonName } from '@/components/app/person/PersonName';
 
 interface ReviewSectionProps {
   listingId: string;
@@ -177,7 +178,7 @@ export function ReviewSection({ listingId, sellerAddress }: ReviewSectionProps) 
                           {review.reviewer_address.slice(2, 4).toUpperCase()}
                         </div>
                         <span className="text-xs text-muted-foreground font-mono">
-                          {review.reviewer_address.slice(0, 6)}...{review.reviewer_address.slice(-4)}
+                          <PersonName address={review.reviewer_address} />
                         </span>
                       </div>
                       <span className="text-[10px] text-muted-foreground">

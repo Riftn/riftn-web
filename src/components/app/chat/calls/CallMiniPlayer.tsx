@@ -18,6 +18,8 @@ export function CallMiniPlayer() {
     isCallActive,
     isConnecting,
     isRinging,
+    peerReached,
+    isReconnecting,
     peerAddress,
     mediaRevision,
     currentCall,
@@ -41,8 +43,10 @@ export function CallMiniPlayer() {
   const isVideo = currentCall.call_type === 'video' && !isGroup;
   const name = isGroup ? currentCall.group_name || peer.name : peer.name;
   const statusText = isRinging
-    ? t('calls.calling')
-    : isConnecting
+    ? t(peerReached ? 'calls.ringing' : 'calls.calling')
+    : isReconnecting
+      ? t('calls.reconnecting')
+      : isConnecting
       ? t('calls.connecting')
       : <CallDuration fallback={t('calls.connected')} />;
 

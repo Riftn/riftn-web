@@ -1,9 +1,74 @@
 {
-  "whySeeing": {"menu": "Miért látom ezt?", "title": "Miért látom ezt?", "subtitle": "A fő okok, amiért ez a bejegyzés a hírfolyamodban van.", "reasonBoosted": "Kiemelt: valaki fizetett, hogy több embernek jelenjen meg.", "reasonFollowing": "Követed: {{name}}.", "reasonFollowedTag": "Követed: {{topic}}.", "reasonTopic": "A témája: {{topic}}.", "reasonPopular": "Sokan kedvelik és kommentelik.", "reasonNewCreator": "Egy újabb alkotótól származik, akit segítünk felfedezni.", "reasonRecent": "Az elmúlt egy napban tették közzé.", "reasonDiscover": "Azért van itt, hogy a követetteiden túl is találj alkotókat.", "tuneTitle": "Hírfolyam finomhangolása", "more": "Több ilyet", "moreTopicHint": "Kövesd ezt: {{topic}}, hogy a bejegyzései a Követett hírfolyamodba kerüljenek", "moreCreatorHint": "{{name}} követése", "moreDone": "Rendben. Több bejegyzést fogsz látni erről: {{topic}}.", "fewer": "Kevesebb ilyet", "fewerHint": "Bejegyzés elrejtése és kevesebb hasonló mutatása", "mute": "{{topic}} némítása", "muteHint": "Az ilyen címkéjű bejegyzések elrejtése a hírfolyamaidból. Bármikor visszavonhatod a Némított szavak között.", "muteDone": "{{topic}} némítva. Az ezt tartalmazó bejegyzések rejtve vannak a hírfolyamaidban."},
-  "audienceWeeks": {"loadFailed": "Nem sikerült betölteni a közönségedet", "empty": "Ezekben a hetekben még nincs bejelentkezett néző.", "soonBody": "Az új, visszatérő és rendszeres nézők, valamint a követők itt jelennek meg hétről hétre.", "soonTitle": "A heti közönség hamarosan érkezik", "howCounted": "Új: először látják a bejegyzéseidet. Visszatérő: már látták őket. Rendszeres: az utolsó 4 hétből 3-ban nézett. Követők: nézők, akik követnek. Csak bejelentkezett nézők.", "perWeek": "Nézők hetente", "followersShare": "a nézők {{pct}}%-a", "followers": "Követők", "regular": "Rendszeres", "returning": "Visszatérő", "new": "Új", "last7": "elmúlt 7 nap", "title": "Közönség hetente"},
-  "charts": {"noPrevious": "Nincs elég előzmény ennek az időszaknak az összehasonlításához", "total": "Összesen", "previous": "Előző időszak", "change": "{{abs}} ({{pct}}%) az előző időszakhoz képest", "compare": "Összehasonlítás az előző időszakkal"},
-  "buildActivity": {"loadingSource": "Betöltés…", "sourceError": "A forrás nem tölthető be. Próbáld újra", "parentFolder": "Szülőmappa", "docsOnly": "Csak dokumentáció", "people": "Személyek", "repositories": "Adattárak", "copyLink": "Riftn Git-hivatkozás másolása", "linkCopied": "Hivatkozás másolva", "share": "Megosztás", "backToBuild": "← Build"},
-  "upload": {"editVideo": "Videó szerkesztése"},
+  "chat": {
+    "invalidFile": "Nem támogatott csevegőmelléklet.",
+    "emptyFile": "Ez a fájl üres.",
+    "photoUploading": "Fotó feltöltése",
+    "fileTooBig": "A fájl nagyobb, mint {{size}} MB. Válassz kisebbet."
+  },
+  "freeImages": {
+    "coverNote": "Szabadon használható fotók a webről. Ha a tulajdonos feltüntetést kér, az a cikked végére kerül.",
+    "coverCredit": "Borítókép: {{creator}}, {{license}}, forrás: {{source}}"
+  },
+  "whySeeing": {
+    "menu": "Miért látom ezt?",
+    "title": "Miért látom ezt?",
+    "subtitle": "A fő okok, amiért ez a bejegyzés a hírfolyamodban van.",
+    "reasonBoosted": "Kiemelt: valaki fizetett, hogy több embernek jelenjen meg.",
+    "reasonFollowing": "Követed: {{name}}.",
+    "reasonFollowedTag": "Követed: {{topic}}.",
+    "reasonTopic": "A témája: {{topic}}.",
+    "reasonPopular": "Sokan kedvelik és kommentelik.",
+    "reasonNewCreator": "Egy újabb alkotótól származik, akit segítünk felfedezni.",
+    "reasonRecent": "Az elmúlt egy napban tették közzé.",
+    "reasonDiscover": "Azért van itt, hogy a követetteiden túl is találj alkotókat.",
+    "tuneTitle": "Hírfolyam finomhangolása",
+    "more": "Több ilyet",
+    "moreTopicHint": "Kövesd ezt: {{topic}}, hogy a bejegyzései a Követett hírfolyamodba kerüljenek",
+    "moreCreatorHint": "{{name}} követése",
+    "moreDone": "Rendben. Több bejegyzést fogsz látni erről: {{topic}}.",
+    "fewer": "Kevesebb ilyet",
+    "fewerHint": "Bejegyzés elrejtése és kevesebb hasonló mutatása",
+    "mute": "{{topic}} némítása",
+    "muteHint": "Az ilyen címkéjű bejegyzések elrejtése a hírfolyamaidból. Bármikor visszavonhatod a Némított szavak között.",
+    "muteDone": "{{topic}} némítva. Az ezt tartalmazó bejegyzések rejtve vannak a hírfolyamaidban."
+  },
+  "audienceWeeks": {
+    "loadFailed": "Nem sikerült betölteni a közönségedet",
+    "empty": "Ezekben a hetekben még nincs bejelentkezett néző.",
+    "soonBody": "Az új, visszatérő és rendszeres nézők, valamint a követők itt jelennek meg hétről hétre.",
+    "soonTitle": "A heti közönség hamarosan érkezik",
+    "howCounted": "Új: először látják a bejegyzéseidet. Visszatérő: már látták őket. Rendszeres: az utolsó 4 hétből 3-ban nézett. Követők: nézők, akik követnek. Csak bejelentkezett nézők.",
+    "perWeek": "Nézők hetente",
+    "followersShare": "a nézők {{pct}}%-a",
+    "followers": "Követők",
+    "regular": "Rendszeres",
+    "returning": "Visszatérő",
+    "new": "Új",
+    "last7": "elmúlt 7 nap",
+    "title": "Közönség hetente"
+  },
+  "charts": {
+    "noPrevious": "Nincs elég előzmény ennek az időszaknak az összehasonlításához",
+    "total": "Összesen",
+    "previous": "Előző időszak",
+    "change": "{{abs}} ({{pct}}%) az előző időszakhoz képest",
+    "compare": "Összehasonlítás az előző időszakkal"
+  },
+  "buildActivity": {
+    "loadingSource": "Betöltés…",
+    "sourceError": "A forrás nem tölthető be. Próbáld újra",
+    "parentFolder": "Szülőmappa",
+    "docsOnly": "Csak dokumentáció",
+    "people": "Személyek",
+    "repositories": "Adattárak",
+    "copyLink": "Riftn Git-hivatkozás másolása",
+    "linkCopied": "Hivatkozás másolva",
+    "share": "Megosztás",
+    "backToBuild": "← Build"
+  },
+  "upload": {
+    "editVideo": "Videó szerkesztése"
+  },
   "collected": {
     "removeShown": "Vedd le a tárcádról: {{name}}",
     "oldestFirst": "Legrégebbi elöl",
@@ -877,6 +942,10 @@
     "heading": "Riftn Shorts"
   },
   "settings": {
+    "christmasDecor": "Karácsonyi díszek",
+    "christmasDecorDesc": "Ünnepi ikonok és fények január 6-ig",
+    "doubleTapReactionDesc": "Telefonon koppints duplán egy bejegyzésre a küldéséhez. Tartsd lenyomva másik reakció választásához.",
+    "doubleTapReaction": "Dupla koppintásos reakció",
     "notificationShowCount": "Szám megjelenítése a csengőn",
     "notificationShowCountDesc": "Lásd, hány értesítés olvasatlan, ne csak a fényjelzést",
     "messagesShowCount": "Szám megjelenítése az Üzeneteken",
@@ -2375,7 +2444,34 @@
   },
   "features": {
     "videoEditFailed": "Nem sikerült exportálni ezt a videót. A Mégse gombra kattintva megtarthatod az eredetit.",
-    "topBuilders": {"splitBreakdown": "{{shipped}} kiadva ({{sp}}) · {{votes}} pozitív szavazat ({{vp}}) · {{comments}} hozzászólás ({{cp}}) · {{replies}} Build-válasz ({{rp}})", "showEveryone_other": "Mind a(z) {{count}} készítő megjelenítése", "showEveryone_one": "{{count}} készítő megjelenítése", "replyBreakdown": "{{shipped}} szállítva ({{sp}}) · {{votes}} pozitív értékelés ({{vp}}) · {{comments}} megjegyzés + {{replies}} válasz ({{cp}})", "infoReply": "az első válaszodért minden egyes Assistant-üzenet után a saját Buildeden (Buildenként legfeljebb {{n}})", "commentCap": "A megjegyzések időszakonként legfeljebb {{n}} pontot érnek. A Build-válaszok ezen felül számítanak, Buildenként legfeljebb {{r}} pontig.", "you": "Te", "votes": "Szavazatok", "viewProfile": "Profil megtekintése", "title": "Top építők", "showMore": "{{n}} további megjelenítése", "showLess": "Megmutatja kevesebbet", "shipped": "Kiszállítva", "pts": "{{n}} pont", "pt": "1 pont", "points": "Pontok", "month": "Ez a hónap", "join": "Posztolj egy megvalósuló promptot, hogy felkerülj a táblára", "infoVote": "szavazatonként a kéréseidre", "infoTitle": "Hogyan működnek a pontok", "infoShipped": "megvalósult kérésenként", "infoLabel": "Hogyan működnek a pontok", "infoComment": "hozzászólásonként más kérésére", "gap": "{{n}} pont kell, hogy megelőzd: {{name}}", "comments": "Hozzászólások", "allTime": "Az egész időtartam"},
+    "topBuilders": {
+      "splitBreakdown": "{{shipped}} kiadva ({{sp}}) · {{votes}} pozitív szavazat ({{vp}}) · {{comments}} hozzászólás ({{cp}}) · {{replies}} Build-válasz ({{rp}})",
+      "showEveryone_other": "Mind a(z) {{count}} készítő megjelenítése",
+      "showEveryone_one": "{{count}} készítő megjelenítése",
+      "replyBreakdown": "{{shipped}} szállítva ({{sp}}) · {{votes}} pozitív értékelés ({{vp}}) · {{comments}} megjegyzés + {{replies}} válasz ({{cp}})",
+      "infoReply": "az első válaszodért minden egyes Assistant-üzenet után a saját Buildeden (Buildenként legfeljebb {{n}})",
+      "commentCap": "A megjegyzések időszakonként legfeljebb {{n}} pontot érnek. A Build-válaszok ezen felül számítanak, Buildenként legfeljebb {{r}} pontig.",
+      "you": "Te",
+      "votes": "Szavazatok",
+      "viewProfile": "Profil megtekintése",
+      "title": "Top építők",
+      "showMore": "{{n}} további megjelenítése",
+      "showLess": "Megmutatja kevesebbet",
+      "shipped": "Kiszállítva",
+      "pts": "{{n}} pont",
+      "pt": "1 pont",
+      "points": "Pontok",
+      "month": "Ez a hónap",
+      "join": "Posztolj egy megvalósuló promptot, hogy felkerülj a táblára",
+      "infoVote": "szavazatonként a kéréseidre",
+      "infoTitle": "Hogyan működnek a pontok",
+      "infoShipped": "megvalósult kérésenként",
+      "infoLabel": "Hogyan működnek a pontok",
+      "infoComment": "hozzászólásonként más kérésére",
+      "gap": "{{n}} pont kell, hogy megelőzd: {{name}}",
+      "comments": "Hozzászólások",
+      "allTime": "Az egész időtartam"
+    },
     "prompts": "Utasítások",
     "queued": "Sorban",
     "promptPageTitle": "Build",
@@ -2717,6 +2813,16 @@
   "tv": {
     "filterCountries": "Országok",
     "filterThemes": "Témák",
+    "filterMovies": "Filmek",
+    "filterSports": "Sport",
+    "themeBusiness": "Üzlet",
+    "themeEntertainment": "Szórakozás",
+    "themeEducation": "Oktatás",
+    "themeKids": "Gyerekek",
+    "themeMusic": "Zene",
+    "themeNews": "Hírek",
+    "themeReligious": "Vallás",
+    "themeOther": "Egyéb",
     "sortMostChannels": "Legtöbb csatorna",
     "sortAZ": "A–Z",
     "filterCountry": "Ország",
@@ -3446,6 +3552,7 @@
     "requestSeeIt": "Lásd a Builden"
   },
   "comments": {
+    "attachUploadFailed": "Nem sikerült csatolni a fájlt. Ellenőrizd a kapcsolatot, és próbáld újra.",
     "reportComment": "Megjegyzés jelentése",
     "reportCommentTitle": "Hozzászólás jelentése",
     "reportCommentDescription": "Mondd el, mi a baj ezzel a hozzászólással, és moderátoraink átnézik.",
@@ -4579,6 +4686,24 @@
     }
   },
   "superpowers": {
+    "flareNotified_other": "{{label}} {{count}} embert értesített",
+    "flareNotified_one": "{{label}} {{count}} embert értesített",
+    "errors": {
+      "flareFailed": "Nem sikerült elküldeni ezt a Signal Flare-t",
+      "tooManyRunning": "Egyszerre {{max}} boost futhat vagy várakozhat",
+      "matureBlocked": "Felnőtt tartalmú bejegyzések nem boostolhatók a nyilvános hírfolyamba",
+      "ownPostsOnly": "Csak a saját bejegyzéseidet boostolhatod",
+      "publicOnly": "Csak nyilvános bejegyzések boostolhatók",
+      "postUnavailable": "Ez a bejegyzés nem érhető el",
+      "notAvailable": "Ez a szuperképesség még nem érhető el",
+      "unlocksAt": "{{power}} a(z) {{tier}} szinten nyílik meg",
+      "needsBadge": "A SuperPowers-hez staking jelvény kell. Stake-elj tokeneket a feloldásukhoz.",
+      "notificationNoSchedule": "Az értesítési képességek azonnal kimennek, és nem ütemezhetők",
+      "boostsUsedUp": "Ebben a ciklusban felhasználtad mind a(z) {{total}} boostodat. Újabbak: {{date}}.",
+      "flaresUsedUp": "Ebben a ciklusban felhasználtad mind a(z) {{total}} Signal Flare-edet. Újabbak: {{date}}.",
+      "flareAlreadySent": "Ehhez a bejegyzéshez már küldtél flare-t",
+      "flareCooldown": "24 óránként egy Signal Flare-t küldhetsz"
+    },
     "title": "Szuperhatalmak",
     "intro": "A jelvény többet ad, mint a név melletti díszítést. Kéthetente kiemeléseket biztosít — mindegyik a kezdőlap hírfolyam tetején lévő helyre teszi a bejegyzésedet. Tizenhárom szint, tizenhárom képesség, fokozatonként egy feloldás.",
     "boost": "Kiemelés",
@@ -5102,7 +5227,13 @@
     "shopAllowanceUsed": "{{allowance}} a {{allowance}} -ból használva. Stakeljen több Riftn tokent egy magasabb jelvényért és egy újabb slotért."
   },
   "stages": {
-    "crowdEnergy": {"onFire": "Lángol", "buzzing": "Pörög", "warming": "Melegszik", "quiet": "Csendes", "title": "Közönségenergia"},
+    "crowdEnergy": {
+      "onFire": "Lángol",
+      "buzzing": "Pörög",
+      "warming": "Melegszik",
+      "quiet": "Csendes",
+      "title": "Közönségenergia"
+    },
     "lowerHand": "Engedd le a kezed",
     "raiseHand": "Emeld fel a kezed",
     "show": "Mutasd meg",
@@ -8329,6 +8460,9 @@
     "notEnoughTokensForBounty": "Nincs elég token. {{need}} token szükséges, de {{have}} van."
   },
   "events": {
+    "coverUploadFailed": "Nem sikerült feltölteni a képet. Próbálj meg egy másikat, vagy távolítsd el.",
+    "removeCover": "Kép eltávolítása",
+    "changeCover": "Kép módosítása",
     "seoTitle": "Események: Találkozók és közösségi események a Riftn-on",
     "seoDescription": "Böngésszen a közelgő Riftn közösségi események között, jelentkezzen be a találkozókra, és szervezzen saját eseményeket a decentralizált, felhasználó által tulajdonolt közösségi platformon.",
     "defaultSeoDescription": "Közösségi esemény a Riftn-on.",
@@ -9331,6 +9465,8 @@
     "yourChannelHint": "Illessze be a csatorna címét — a fogantyú önmagában is működik."
   },
   "calls": {
+    "reconnecting": "Újracsatlakozás...",
+    "ringing": "Kicseng...",
     "voiceCall": "Riftn hanghívás",
     "videoCall": "Riftn videohívás",
     "incoming": "Bejövő hívás",

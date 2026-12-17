@@ -178,10 +178,12 @@ import { BrowserNotificationsSetting } from '@/components/app/settings/BrowserNo
 import { PostLandingSetting } from '@/components/app/settings/PostLandingSetting';
 import { FeedSeparatorSetting } from '@/components/app/settings/FeedSeparatorSetting';
 import { ShareIconSetting } from '@/components/app/settings/ShareIconSetting';
+import { DoubleTapReactionSetting } from '@/components/app/settings/DoubleTapReactionSetting';
 import { ChatTextSizeSetting } from '@/components/app/settings/ChatTextSizeSetting';
 import { setActivityBarHidden, useActivityShelfPreferences } from '@/lib/activity-shelf-preferences';
 import { ChatOwnBubbleSetting, MessagesPillsSetting } from '@/components/app/settings/ChatOwnBubbleSetting';
 import { ChristmasIntroSetting } from '@/components/app/settings/ChristmasIntroSetting';
+import { ChristmasDecorSetting } from '@/components/app/settings/ChristmasDecorSetting';
 import { NavBarColourSetting, NavCentreSetting, NavShrinkSetting } from '@/components/app/settings/NavBarSetting';
 import { LoginLookSetting } from '@/components/app/settings/LoginLookSetting';
 import { ArrivalLookSetting } from '@/components/app/settings/ArrivalLookSetting';
@@ -202,6 +204,7 @@ import { TapVibrationSetting } from '@/components/app/settings/TapVibrationSetti
 import { FeedPostBgSetting } from '@/components/app/settings/FeedPostBgSetting';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
+import { personName } from '@/lib/person-name';
 
 const TAB_KEYS: Record<string, string> = {
   profile: 'settings.profile',
@@ -487,9 +490,11 @@ export default function SettingsPage({ initialTab }: { initialTab?: string } = {
         subtitle={t('settings.manageAccount')}
         actions={
           <div className="flex items-center gap-1">
-            <IslandAction label={mode.label} onClick={mode.toggle}>
-              {mode.light ? <Moon className="size-[18px]" /> : <Sun className="size-[18px]" />}
-            </IslandAction>
+            {mode.available && (
+              <IslandAction label={mode.label} onClick={mode.toggle}>
+                {mode.light ? <Moon className="size-[18px]" /> : <Sun className="size-[18px]" />}
+              </IslandAction>
+            )}
             <div className="hidden md:flex">
             <IslandAction label={t('settings.logOut')} onClick={requestSignOut} disabled={isLoggingOut}>
               {isLoggingOut ? <ButtonLoader /> : <LogOut className="h-[18px] w-[18px]" />}
@@ -2450,7 +2455,7 @@ function BlockedUsersSection() {
     setUnblockingId(user.address);
     try {
       await apiUnblockUser(user.address);
-      toast.success(`Unblocked ${user.username || user.displayName || user.address.slice(0, 8)}`);
+      toast.success(`Unblocked ${personName(user)}`);
       queryClient.invalidateQueries({ queryKey: ['block-list-settings'] });
       queryClient.invalidateQueries({ queryKey: ['block-list'] });
     } catch {
@@ -2485,7 +2490,7 @@ function BlockedUsersSection() {
                 </Avatar>
                 <div className="min-w-0">
                   <p className="text-white text-sm font-medium truncate">
-                    {user.displayName || user.username || `${user.address.slice(0, 6)}...${user.address.slice(-4)}`}
+                    {personName(user)}
                   </p>
                   {user.username && (
                     <p className="text-zinc-500 text-xs truncate">@{user.username.replace('@', '')}</p>
@@ -2948,6 +2953,7 @@ const THEME_OPTIONS = [
   { value: 'horror', labelKey: 'settings.horror', available: true },
   { value: 'colourful', labelKey: 'settings.colourful', available: true },
   { value: 'scroller', labelKey: 'settings.scroller', available: true },
+  { value: 'scroller-light', labelKey: 'settings.scroller', available: true },
   { value: 'immersive', labelKey: 'settings.immersive', available: true },
 ];
 
@@ -2977,7 +2983,7 @@ function AppearanceSettings({ theme, themeChoice, setTheme }: { theme: string; t
               <ThemePreviewCard
                 key={option.value}
                 value={option.value}
-                label={option.value === 'scroller' ? 'Scroller' : t(option.labelKey)}
+                label={option.value === 'scroller' ? 'Scroller' : option.value === 'scroller-light' ? 'Scroller Light' : t(option.labelKey)}
                 active={themeChoice === option.value}
                 available={option.available}
                 onSelect={() => {
@@ -3073,6 +3079,7 @@ function AppearanceSettings({ theme, themeChoice, setTheme }: { theme: string; t
           <FeedSeparatorSetting />
           <FeedPostBgSetting />
           <PostHeartSetting />
+          <DoubleTapReactionSetting />
           <ShareIconSetting />
           <NavBarColourSetting />
           <NavCentreSetting />
@@ -3148,6 +3155,7 @@ function AppearanceSettings({ theme, themeChoice, setTheme }: { theme: string; t
           <DataSaverToggle />
           <ShowAnimationsToggle />
           <ChristmasIntroSetting />
+          <ChristmasDecorSetting />
           <WideVideoModeRow />
           <ShortsEnabledToggle />
           <LeftHandedToggle />
@@ -3422,7 +3430,7 @@ function FreeAccessListSection() {
       ) : (
         <div className="space-y-2">
           {users.map((u) => {
-            const name = u.displayName || u.username || `${u.address.slice(0, 6)}...${u.address.slice(-4)}`;
+            const name = personName(u);
             const avatarUrl = u.avatarImageUrl
               ? (u.avatarImageUrl.startsWith('http') ? u.avatarImageUrl : `https://cdn.dehub.io/${u.avatarImageUrl}`)
               : undefined;

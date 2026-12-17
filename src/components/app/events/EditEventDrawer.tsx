@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 /**
  * EditEventDrawer
  * ================
- * Allows event creators to edit name, dates, location, and description.
+ * Allows event creators to edit picture, name, dates, location, and description.
  */
 
 import { useState, useEffect } from 'react';
@@ -20,6 +20,9 @@ import { cn } from '@/lib/utils';
 import { GLASS_STYLES } from '@/constants/app.constants';
 import { useUpdateEvent } from '@/hooks/use-events';
 import type { CommunityEvent } from '@/hooks/use-events';
+import { toast } from 'sonner';
+import { EventCoverPicker } from './EventCoverPicker';
+import { uploadEventCover } from './event-cover';
 
 interface EditEventDrawerProps {
   event: CommunityEvent;
@@ -43,8 +46,15 @@ export function EditEventDrawer({ event, open, onOpenChange }: EditEventDrawerPr
     event.ends_at ? format(new Date(event.ends_at), 'HH:mm') : '21:00'
   );
 
+  // undefined = keep the saved picture, null = remove it.
+  const [coverFile, setCoverFile] = useState<File | null | undefined>(undefined);
+  const [coverPreview, setCoverPreview] = useState<string | null>(event.cover_image_url);
+  const [uploading, setUploading] = useState(false);
+
   // Reset form when event changes
   useEffect(() => {
+    setCoverFile(undefined);
+    setCoverPreview(event.cover_image_url);
     setTitle.initialize(event.title);
     setDescription.initialize(event.description || '');
     setLocation.initialize(event.location || '');
@@ -54,8 +64,23 @@ export function EditEventDrawer({ event, open, onOpenChange }: EditEventDrawerPr
     setEndTime.initialize(event.ends_at ? format(new Date(event.ends_at), 'HH:mm') : '21:00');
   }, [event, setDescription, setEndTime, setLocation, setStartTime, setTitle]);
 
-  const handleSubmit = () => {
+  const handleSubmit = async () => {
     if (!title.trim()) return;
+
+    let cover_image_url: string | null | undefined;
+    if (coverFile) {
+      setUploading(true);
+      try {
+        cover_image_url = await uploadEventCover(coverFile);
+      } catch {
+        toast.error(t('events.coverUploadFailed'));
+        return;
+      } finally {
+        setUploading(false);
+      }
+    } else if (coverFile === null) {
+      cover_image_url = null;
+    }
 
     const [sh, sm] = startTime.split(':').map(Number);
     const startsAt = new Date(startDate);
@@ -78,6 +103,7 @@ export function EditEventDrawer({ event, open, onOpenChange }: EditEventDrawerPr
           location: location.trim() || null,
           starts_at: startsAt.toISOString(),
           ends_at,
+          ...(cover_image_url !== undefined ? { cover_image_url } : {}),
         },
       },
       {
@@ -94,6 +120,13 @@ export function EditEventDrawer({ event, open, onOpenChange }: EditEventDrawerPr
         </DrawerHeader>
 
         <div className="px-4 pb-6 space-y-4 overflow-y-auto">
+          <EventCoverPicker
+            preview={coverPreview}
+            onPick={(file) => { setCoverFile(file); setCoverPreview(URL.createObjectURL(file)); }}
+            onRemove={() => { setCoverFile(null); setCoverPreview(null); }}
+            disabled={uploading || updateEvent.isPending}
+          />
+
           {/* Title */}
           <div>
             <Label className="text-zinc-400 text-xs">{t('events.eventName')}</Label>
@@ -214,10 +247,10 @@ export function EditEventDrawer({ event, open, onOpenChange }: EditEventDrawerPr
             </Button>
             <Button
               onClick={handleSubmit}
-              disabled={!title.trim() || updateEvent.isPending}
+              disabled={!title.trim() || updateEvent.isPending || uploading}
               className="flex-1 rounded-xl"
             >
-              {updateEvent.isPending && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
+              {(updateEvent.isPending || uploading) && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
               {t('events.saveChanges')}
             </Button>
           </div>

@@ -5,7 +5,7 @@ import type { NavItem } from '@/types/app.types';
 export const NAV_ICON_KEYS: Record<string, ThemeIconKey> = {
   Home: 'home', Profile: 'profile', Explore: 'search', Notifications: 'notifications',
   Messages: 'messages', Arcade: 'arcade', PlayCoins: 'wallet', Apps: 'stores', Communities: 'communities', Assistant: 'assistant',
-  Settings: 'settings', Stages: 'stages', Bookmarks: 'bookmarks', 'My Files': 'files', Command: 'command',
+  Settings: 'settings', Stages: 'stages', Bookmarks: 'bookmarks', 'My Files': 'files', Books: 'books', Command: 'command',
   Editor: 'videos', Creator: 'paint',
   Feedback: 'messages', Events: 'events', Leaderboard: 'trophy', 'Feature Requests': 'features', Staking: 'staking',
   SuperPowers: 'superpowers', Earnings: 'buy', Activity: 'live', Governance: 'governance', Moderation: 'moderation', DAO: 'dao', Bounties: 'bounties',

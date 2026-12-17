@@ -101,6 +101,17 @@ export default function ArcadeGamePage() {
   const { walletAddress, user, openLoginModal } = useAuth();
   const wallet = walletAddress?.toLowerCase() ?? null;
   const frameRef = useRef<HTMLIFrameElement>(null);
+  useEffect(() => {
+    if (slug !== 'kings-gambit') return;
+    const openLobby = (event: MessageEvent) => {
+      if (!frameRef.current || event.source !== frameRef.current.contentWindow) return;
+      if (event.data?.source === 'chess-game' && event.data.type === 'online') {
+        navigate('/arcade/kings-gambit/online');
+      }
+    };
+    window.addEventListener('message', openLobby);
+    return () => window.removeEventListener('message', openLobby);
+  }, [navigate, slug]);
 
   const configurePresenceFrame = useCallback(() => {
     if (!game?.socialPresence) return;

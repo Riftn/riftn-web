@@ -227,6 +227,8 @@ function scoreItem(item: NavItem, tokens: string[], t: TranslateFn): number {
   const translated = foldOnce(t(NAV_LABEL_KEYS[item.label] || item.label, item.label));
   const english = foldOnce(item.label);
   const labels = translated === english ? [english] : [translated, english];
+  // Keep the original title as an exact match for saved searches.
+  if (item.path === '/arcade/kings-gambit') labels.push('kings gambit');
   const keywords = (NAV_KEYWORDS[item.label] ?? []).map(foldOnce);
   for (const word of translatedFindWords(item.label, t)) {
     if (!keywords.includes(word)) keywords.push(word);
@@ -305,6 +307,7 @@ export const NAV_KEYWORDS: Record<string, string[]> = {
     'delete account', 'deactivate', 'options', 'config', 'setup',
   ],
   Leaderboard: ['ranking', 'rankings', 'rank', 'top', 'top creators', 'top users', 'best', 'points', 'scores', 'high score', 'league'],
+  Books: ['books', 'book', 'ebook', 'ebooks', 'read', 'reading', 'novel', 'novels', 'serial', 'chapters', 'library', 'kindle', 'epub', 'publish book', 'classics', 'stories'],
   'My Files': ['files', 'drive', 'storage', 'upload', 'folder', 'folders', 'documents', 'cloud', 'backup', 'share link', 'pdf', 'zip'],
   Bookmarks: ['saved', 'saves', 'bookmark', 'favourites', 'favorites', 'watch later', 'read later', 'saved posts', 'library', 'collection'],
   Command: ['command centre', 'command center', 'dashboard', 'creator studio', 'creator dashboard', 'analytics', 'earnings', 'revenue', 'income', 'payouts', 'insights', 'audience', 'growth', 'views', 'moderation', 'my stats'],
@@ -409,7 +412,7 @@ export const NAV_KEYWORDS: Record<string, string[]> = {
   // Games. Their titles are the labels, so these are only the ways in that the
   // title itself does not cover.
   "God's Eye": ['globe', 'world map', '3d map', 'community map', 'social map', 'earth', 'satellite'],
-  "King's Gambit": ['chess', '3d chess', 'play chess', 'online chess', 'board game', 'multiplayer'],
+  Crownfall: [ 'chess', '3d chess', 'play chess', 'online chess', 'board game', 'multiplayer'],
   'Riftoff': ['fps', 'shooter', 'first person', 'war', 'shooting game', 'call of duty'],
   'Jungle Trail': ['walk', 'rainforest', 'jungle', 'exploration', 'first person', 'nature'],
   'Street Slayer': ['beat em up', 'brawler', 'fighting', 'fighter', 'side scroller', 'arcade fighter'],
@@ -441,7 +444,7 @@ export const NAV_FIND_WORDS: Record<string, string> = {
   Advertising: 'advertising', Premium: 'premium', Pricing: 'pricing', Creators: 'creators',
   'Get the App': 'getTheApp', 'TV App': 'tvApp', Podcasters: 'podcasters', 'Connect AI': 'connectAi', Packs: 'packs', 'Public Chat': 'publicChat',
   Planned: 'planned', 'Live Studio': 'liveStudio', Launchpad: 'launchpad',
-  'NFT Market': 'fractions', 'My Files': 'myFiles',
+  'NFT Market': 'fractions', 'My Files': 'myFiles', Books: 'books',
 };
 
 /** Commas in every script a translation came back in, plus semicolons. */
@@ -505,7 +508,7 @@ export const SEARCH_ONLY_ITEMS: readonly NavItem[] = [
   { icon: Live, label: "Live Studio", path: '/live-studio' },
   { icon: Growing, label: "Launchpad", path: '/launchpad' },
   { icon: Gamepad2, label: "God's Eye", path: '/arcade/gods-eye' },
-  { icon: Gamepad2, label: "King's Gambit", path: '/arcade/kings-gambit' },
+  { icon: Gamepad2, label: 'Crownfall', path: '/arcade/kings-gambit' },
   { icon: Gamepad2, label: "Riftoff", path: '/arcade/claude-of-duty' },
   { icon: Gamepad2, label: "Jungle Trail", path: '/arcade/jungle-trail' },
   { icon: Gamepad2, label: "Street Slayer", path: '/arcade/street-slayer' },

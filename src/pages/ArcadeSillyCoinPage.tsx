@@ -39,6 +39,7 @@ import {
   SILLY_UPGRADES, sillyMine, sillySend, sillySetTransferNotifications, sillyState, sillyUpgrade,
   type GamePlayer, type SillyMe, type SillyState, type SillyUpgradeKind,
 } from '@/lib/api/dehub/games';
+import { personName, personHandle } from '@/lib/person-name';
 
 const PAGE_URL = 'https://riftn.com/arcade/sillycoin';
 const OG_IMAGE = 'https://riftn.com/og/arcade-sillycoin.jpg';
@@ -80,7 +81,7 @@ const SW = {
 };
 const neonButton = { background: SW.pink, color: SW.pinkInk, boxShadow: '0 0 10px rgba(255,43,214,0.65), inset 0 1px 0 rgba(255,255,255,0.35)' };
 const nameOf = (p: GamePlayer | null | undefined) =>
-  !p ? '' : p.username ? `@${p.username}` : p.displayName || `${p.address.slice(0, 6)}…`;
+  !p ? '' : personHandle(p, personName(p));
 
 const UPGRADE_ICONS: Record<SillyUpgradeKind, typeof Pickaxe> = {
   pick: Pickaxe, miner: Bot, rig: Drill, gpu: Cpu, excavator: Truck, farm: Server, quantum: Atom,

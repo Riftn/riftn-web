@@ -1,0 +1,86 @@
+/* Christmas decorations (XmasDecor.tsx). Overlays only: no layout, no taps. */
+.xmas-decor {
+  --x-red: #d61f2c;
+  --x-red-2: #a5121d;
+  --x-ribbon-edge: #7d0a10;
+  --x-trim: #fff;
+  --x-trim-o: 1;
+  --x-edge: rgb(0 0 0 / .2);
+  --x-wire: #2f7d46;
+  --x-b1: #ffd257;
+  --x-b2: #ff5a5a;
+  --x-b3: #7dff9a;
+  --x-b4: #7cc8ff;
+  pointer-events: none;
+}
+/* Light palettes: deeper bulbs and a visible rim on the white trim. */
+html[data-system-tone='light'] .xmas-decor {
+  --x-edge: rgb(0 0 0 / .38);
+  --x-wire: #2b8a3e;
+  --x-b1: #c98a00;
+  --x-b2: #d6336c;
+  --x-b3: #2f9e44;
+  --x-b4: #1c7ed6;
+}
+/* One-colour themes keep one colour: the decorations take the icon colour. */
+html:is([data-theme='minimal'], [data-theme='light'], [data-theme='scroller'], [data-theme='hacker'], [data-theme='war']) .xmas-decor {
+  --x-red: currentColor;
+  --x-red-2: transparent;
+  --x-ribbon-edge: transparent;
+  --x-trim: currentColor;
+  --x-trim-o: .55;
+  --x-edge: transparent;
+  --x-wire: currentColor;
+  --x-b1: currentColor;
+  --x-b2: currentColor;
+  --x-b3: currentColor;
+  --x-b4: currentColor;
+}
+
+.xmas-decor .x-red { fill: var(--x-red); }
+.xmas-decor .x-fold { stroke: var(--x-red-2); }
+.xmas-decor .x-trim { fill: var(--x-trim); fill-opacity: var(--x-trim-o); stroke: var(--x-edge); }
+.xmas-decor .x-ribbon { fill: var(--x-red); stroke: var(--x-ribbon-edge); }
+.xmas-decor .x-knot { fill: var(--x-red-2); stroke: var(--x-ribbon-edge); }
+html:is([data-theme='minimal'], [data-theme='light'], [data-theme='scroller'], [data-theme='hacker'], [data-theme='war']) .xmas-decor .x-knot { fill: currentColor; }
+.xmas-decor .x-wire { stroke: var(--x-wire); opacity: .8; }
+.xmas-decor .x-b1 { fill: var(--x-b1); }
+.xmas-decor .x-b2 { fill: var(--x-b2); }
+.xmas-decor .x-b3 { fill: var(--x-b3); }
+.xmas-decor .x-b4 { fill: var(--x-b4); }
+
+.xmas-hat {
+  position: absolute;
+  overflow: visible;
+  left: 30%;
+  top: -22%;
+  width: 72%;
+  height: 54%;
+  transform: rotate(15deg);
+}
+
+/* Fills the pill it sits in and clips to its corners. */
+.xmas-pill-decor {
+  position: absolute;
+  inset: 0;
+  z-index: 45;
+  border-radius: inherit;
+  overflow: hidden;
+}
+.xmas-lights {
+  position: absolute;
+  top: 1px;
+  left: 14px;
+  width: calc(100% - 28px);
+  height: 10px;
+}
+html:not([data-system-tone='light'], [data-theme='minimal'], [data-theme='light'], [data-theme='scroller'], [data-theme='hacker'], [data-theme='war']) .xmas-lights { filter: drop-shadow(0 0 2px rgb(255 214 120 / .55)); }
+.xmas-bow {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 26px;
+  height: 15px;
+  transform: translateX(-50%);
+}
+.xmas-bow-sm { width: 20px; height: 12px; }

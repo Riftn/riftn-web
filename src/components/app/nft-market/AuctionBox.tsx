@@ -28,6 +28,7 @@ import { cancelAuction, fetchAuctionForNft, settleAuction, startAuction, tellBid
 import { formatCount } from '@/lib/format-count';
 import { formatPrice } from './NftCard';
 import { errorText, type NftSheetTarget } from './NftSheet';
+import { PersonName } from '@/components/app/person/PersonName';
 
 const DURATIONS = [24, 72, 168];
 
@@ -301,7 +302,7 @@ export function AuctionBox({ target, me, isAuthenticated, held, standard, dhb, o
           {bids.slice(0, 5).map((b, i) => (
             <div key={b.orderHash} className="flex items-center justify-between gap-3 text-[13px]">
               <span className={i === 0 ? 'font-semibold text-white' : 'text-zinc-400'}>
-                {b.makerProfile?.username ? `@${b.makerProfile.username}` : `${b.maker.slice(0, 6)}…${b.maker.slice(-4)}`}
+                <PersonName handle address={b.maker} person={b.makerProfile} />
               </span>
               <span className="tabular-nums text-zinc-300">{fmt(b.price)}</span>
             </div>

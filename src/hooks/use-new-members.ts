@@ -35,6 +35,7 @@ import { getDiscoveryHidden } from '@/lib/api/dehub/users';
 import { buildAvatarUrl } from '@/lib/media-url';
 import { useAuth } from '@/contexts/AuthContext';
 import { translateCopy as _translateCopy } from '@/i18n/copy';
+import { personName } from '@/lib/person-name';
 
 /** How long an account counts as new. Mirrors WINDOW_DAYS in the edge function. */
 export const NEW_MEMBER_WINDOW_DAYS = 30;
@@ -88,7 +89,7 @@ function toNewMember(row: {
   return {
     address: row.wallet_address,
     username: row.username,
-    displayName: row.display_name || row.username || `${row.wallet_address.slice(0, 6)}…${row.wallet_address.slice(-4)}`,
+    displayName: personName(row),
     avatarUrl: buildAvatarUrl(row.wallet_address, row.avatar_url || undefined, 96),
     badgeBalance: row.badge_balance ?? 0,
     hideBadgeAndBalance: true,

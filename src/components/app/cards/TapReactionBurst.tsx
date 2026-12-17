@@ -37,6 +37,7 @@ import {
   type DoubleTapLikeEventDetail,
   type TapReaction,
 } from '@/lib/tap-reactions';
+import { reactionMeta } from '@/lib/reactions';
 
 interface Burst {
   id: number;
@@ -226,6 +227,15 @@ export function TapReactionBurst({ postId }: { postId?: string | number }) {
                   </motion.span>
                 ))}
               </>
+            ) : burst.reaction !== 'like' ? (
+              <motion.div
+                initial={reduceMotion ? { opacity: 1 } : { opacity: 1, scale: 0.76, y: 4 }}
+                animate={reduceMotion ? { opacity: 1 } : { opacity: [1, 1, 0.94, 0], scale: [0.76, 1.07, 1, 0.92], y: [4, 0, -2, -14] }}
+                transition={{ duration: 1.12, times: [0, 0.18, 0.68, 1], ease: [0.22, 1, 0.36, 1] }}
+                className="text-[56px] leading-none drop-shadow-[0_2px_5px_rgba(0,0,0,0.18)]"
+              >
+                {reactionMeta(burst.reaction).emoji}
+              </motion.div>
             ) : (
               <motion.div
                 initial={reduceMotion ? { opacity: 1 } : { opacity: 1, scale: 0.76, y: 4 }}

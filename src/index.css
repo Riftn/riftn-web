@@ -1573,7 +1573,7 @@ html[data-theme='minimal'] :is([data-comment-tabs-pin], [data-comment-composer-p
   }
 
   /* Clear the bento shadow above the viewport in light tones. */
-  html:where([data-theme='light'], [data-theme='system'][data-system-tone='light']):not([data-jungle-phase])[data-sticky-scroll-hidden='true']
+  html:where([data-theme='light'], :is([data-theme='system'], [data-theme='scroller'])[data-system-tone='light']):not([data-jungle-phase])[data-sticky-scroll-hidden='true']
     [data-feed-nav-outer][data-nav-hide-desktop]:not([data-nav-hide='off']) {
     transform: translateY(calc(-100% - 3rem));
   }
@@ -1666,13 +1666,16 @@ html[data-theme="winter"] :is(body, #root, #app-root, [data-main-panel], [data-g
 }
 html[data-theme="winter"] {
   background-color: #071423 !important;
-  --nav-glass-base: rgb(7 20 35 / .57);
-  --nav-glass: rgb(155 211 251 / .09);
+  /* One bento on Winter: clear frost (blur + rim) with no colour fill, as
+     the Build header card already looked. Side panels, page bentos, the
+     sidebar, the tab pill and the bottom bar all share it. */
+  --nav-glass-base: transparent;
+  --nav-glass: transparent;
   --tint-glass-blur: blur(5px) saturate(120%);
   --glass-blur: blur(5px);
-  --tint-card: .54;
-  --tint-bento: .62;
-  --tint-bento-raised: .74;
+  --tint-card: 0;
+  --tint-bento: 0;
+  --tint-bento-raised: .12;
   --muted-foreground: 205 29% 76%;
 }
 [data-winter-sky] {
@@ -1895,8 +1898,36 @@ html[data-theme="winter"] {
 html[data-theme="winter"] [data-feed-item] {
   --glass-blur: none;
   --tint-glass-blur: none;
-  --tint-card: .68;
+  /* No live blur on scrolling posts (it re-samples the snow every frame), so
+     a light veil stands in for the frost the other bentos get from blur. */
+  --tint-card: .42;
   --glass-thin: .68;
+}
+
+/* Docked Public chat composer: the bare transparent textarea vanished into
+   the bright snow behind the sidebar, so it reads as a frosted field here.
+   The rim is an inset shadow, not a border, so the auto-resize height
+   (scrollHeight) still fits the text without a scrollbar. */
+html[data-theme="winter"]:not(#_):not(#_):not(#_) [data-sidebar-chat-composer] textarea.chat-text-input {
+  min-height: 40px;
+  padding: 9px 12px !important;
+  border: 0 !important;
+  border-radius: 12px !important;
+  background: var(--glass-highlight), rgb(9 26 44 / .62) !important;
+  backdrop-filter: blur(6px) saturate(120%);
+  -webkit-backdrop-filter: blur(6px) saturate(120%);
+  box-shadow: inset 0 0 0 1px rgb(185 227 255 / .34), inset 0 1px 0 rgb(222 246 255 / .16) !important;
+  color: #fff !important;
+  -webkit-text-fill-color: #fff;
+  caret-color: #e0f2fe;
+}
+html[data-theme="winter"]:not(#_):not(#_):not(#_) [data-sidebar-chat-composer] textarea.chat-text-input:focus-visible {
+  box-shadow: inset 0 0 0 1px rgb(205 236 255 / .62), inset 0 1px 0 rgb(222 246 255 / .22) !important;
+}
+html[data-theme="winter"]:not(#_):not(#_):not(#_) [data-sidebar-chat-composer] textarea.chat-text-input::placeholder {
+  color: rgb(226 242 255 / .82) !important;
+  -webkit-text-fill-color: rgb(226 242 255 / .82) !important;
+  opacity: 1;
 }
 
 /* Post bentos — thin glass. */
@@ -7636,7 +7667,7 @@ html[data-chat-fx="grow"][data-chat-fx-dir="close"]::view-transition-new(root) {
 /* Menu account switcher: overlapping faces are cut apart by a ring in the
    sheet's own tone, so light sheets get a light ring. */
 html[data-theme='light'] [data-menu-account-switcher] > span > span,
-html[data-theme='system'][data-system-tone='light'] [data-menu-account-switcher] > span > span {
+html:is([data-theme='system'], [data-theme='scroller'])[data-system-tone='light'] [data-menu-account-switcher] > span > span {
   --tw-ring-color: rgb(255 255 255 / 0.9);
 }
 
@@ -7705,16 +7736,16 @@ html:is([data-theme="light"], [data-system-tone="light"]) :is(
     scrollbar-color: #ffffff #000000;
   }
   html[data-theme="light"],
-  html[data-theme="system"][data-system-tone="light"] {
+  html:is([data-theme="system"], [data-theme="scroller"])[data-system-tone="light"] {
     scrollbar-color: #0b0b0c #f2f2f3;
   }
   /* Safari only reads the -webkit- rules. */
   html::-webkit-scrollbar { display: block; width: 8px; background: #000000; }
   html::-webkit-scrollbar-thumb { background: #ffffff; border-radius: 8px; border: 2px solid #000000; }
   html[data-theme="light"]::-webkit-scrollbar,
-  html[data-theme="system"][data-system-tone="light"]::-webkit-scrollbar { background: #f2f2f3; }
+  html:is([data-theme="system"], [data-theme="scroller"])[data-system-tone="light"]::-webkit-scrollbar { background: #f2f2f3; }
   html[data-theme="light"]::-webkit-scrollbar-thumb,
-  html[data-theme="system"][data-system-tone="light"]::-webkit-scrollbar-thumb { background: #0b0b0c; border-color: #f2f2f3; }
+  html:is([data-theme="system"], [data-theme="scroller"])[data-system-tone="light"]::-webkit-scrollbar-thumb { background: #0b0b0c; border-color: #f2f2f3; }
   /* The page and feed overlay keep their own scroll positions. The overlay
      uses the global hidden scrollbar. Restore the feed bar on Back. */
   html:has(main[data-post-route], [data-post-page], [data-post-overlay], [data-post-loading]) { scrollbar-width: none; }
@@ -7799,4 +7830,30 @@ html[data-text-dir="rtl"] [data-explore-list-section] > header [data-explore-lis
     background: #101010 !important;
     box-shadow: none !important;
   }
+}
+
+/* Heart on posts, Shorts and comments (HeartIcon.tsx). The glow sits outside
+   the 24 box, so the icon never clips it. */
+.riftn-heart { overflow: visible; }
+.riftn-heart__line { transition: opacity 180ms ease-out; }
+.riftn-heart__fill {
+  transform-box: fill-box;
+  transform-origin: center;
+  opacity: 0;
+  transform: scale(0.85);
+  transition: opacity 180ms ease-in, transform 180ms ease-in;
+  filter: drop-shadow(0 0 4px rgba(255, 45, 85, 0.55));
+}
+html[data-system-tone="light"] .riftn-heart__fill,
+html[data-theme="light"] .riftn-heart__fill { filter: drop-shadow(0 0 4px rgba(255, 45, 85, 0.28)); }
+.riftn-heart[data-liked] .riftn-heart__line { opacity: 0; }
+.riftn-heart[data-liked] .riftn-heart__fill { opacity: 1; transform: scale(1); transition: none; }
+.riftn-heart[data-liked][data-grow] .riftn-heart__fill { animation: riftn-heart-grow 280ms ease-out; }
+@keyframes riftn-heart-grow {
+  from { opacity: 0; transform: scale(0.6); }
+  to { opacity: 1; transform: scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .riftn-heart__line, .riftn-heart__fill { transition: none; }
+  .riftn-heart[data-liked][data-grow] .riftn-heart__fill { animation: none; }
 }

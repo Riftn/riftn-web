@@ -24,6 +24,7 @@ import {
   emitTapReaction,
   emitTapReactionFeedback,
 } from '@/lib/tap-reactions';
+import { getDoubleTapReaction } from '@/lib/double-tap-reaction';
 
 /** How long after a tap another one still counts as part of the same gesture. */
 // Desktop browsers commonly deliver a deliberate click cadence around 300ms
@@ -137,7 +138,7 @@ export function useTapGestures({
   const holdTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const taps = useRef(0);
   /** Where and which pointer started the press, or null once it is disqualified. */
-  const origin = useRef<{ x: number; y: number; id: number; central: boolean; single: boolean } | null>(null);
+  const origin = useRef<{ x: number; y: number; id: number; central: boolean; single: boolean; finger?: boolean } | null>(null);
   /** A hold already acted, so the release that ends it must not also tap. */
   const held = useRef(false);
   /** A speed hold is running; lifting anywhere (even off the video) ends it. */
@@ -228,7 +229,7 @@ export function useTapGestures({
       // The middle-only rule is for a mouse: a finger can double tap anywhere.
       const rect = !single && !finger && reactionArea === 'center' ? event.currentTarget.getBoundingClientRect() : null;
       const central = !rect || isInTapReactionCenter(event.clientX - rect.left, event.clientY - rect.top, rect.width, rect.height);
-      origin.current = { x: event.clientX, y: event.clientY, id: event.pointerId, central, single };
+      origin.current = { x: event.clientX, y: event.clientY, id: event.pointerId, central, single, finger };
 
       if (!enableLongPress || holdCallbacks.current.onHoldStart) return;
       if (holdTimer.current) clearTimeout(holdTimer.current);
@@ -349,11 +350,14 @@ export function useTapGestures({
         // Put back whatever the first tap did, now that it turned out to be
         // half of a double tap rather than a tap of its own.
         onUndoSingleTap?.();
-        emitTapReactionFeedback(id, 'like', point);
+        // A finger sends the person's preferred reaction; a mouse keeps 👍.
+        const preferred = !!from.finger;
+        const reaction = preferred ? getDoubleTapReaction() : 'like';
+        emitTapReactionFeedback(id, reaction, point);
         tapTimer.current = setTimeout(() => {
           tapTimer.current = null;
           taps.current = 0;
-          emitTapReaction(id, 'like', point);
+          emitTapReaction(id, reaction, point, preferred);
         }, REACTION_RESOLUTION_MS);
         return;
       }

@@ -1,9 +1,74 @@
 {
-  "whySeeing": {"menu": "この投稿が表示される理由", "title": "この投稿が表示される理由", "subtitle": "この投稿があなたのフィードに表示されている主な理由です。", "reasonBoosted": "プロモーション中です：より多くの人に表示するために誰かが料金を支払いました。", "reasonFollowing": "{{name}}さんをフォローしています。", "reasonFollowedTag": "{{topic}}をフォローしています。", "reasonTopic": "{{topic}}に関する投稿です。", "reasonPopular": "多くの人がいいねやコメントをしています。", "reasonNewCreator": "より多くの人に知ってもらえるよう応援している新しいクリエイターの投稿です。", "reasonRecent": "過去1日以内に投稿されました。", "reasonDiscover": "フォロー中以外のクリエイターを見つけるお手伝いとして表示しています。", "tuneTitle": "フィードを調整", "more": "このような投稿を増やす", "moreTopicHint": "{{topic}}をフォローすると、その投稿がフォロー中フィードに届きます", "moreCreatorHint": "{{name}}さんをフォロー", "moreDone": "了解しました。{{topic}}に関する投稿が増えます。", "fewer": "このような投稿を減らす", "fewerHint": "この投稿を非表示にして、似た投稿を減らします", "mute": "{{topic}}をミュート", "muteHint": "このタグの投稿をフィードから非表示にします。ミュートしたワードからいつでも元に戻せます。", "muteDone": "{{topic}}をミュートしました。このタグの投稿はフィードに表示されません。"},
-  "audienceWeeks": {"loadFailed": "オーディエンスを読み込めませんでした", "empty": "この期間にログイン中の視聴者はまだいません。", "soonBody": "新規・リピーター・常連の視聴者とフォロワーがここに週ごとに表示されます。", "soonTitle": "週ごとのオーディエンスはまもなく公開", "howCounted": "新規：初めてあなたの投稿を見た人。リピーター：以前に見たことがある人。常連：直近4週のうち3週で視聴した人。フォロワー：あなたをフォローしている視聴者。ログイン中の視聴者のみ。", "perWeek": "週ごとの視聴者", "followersShare": "視聴者の{{pct}}%", "followers": "フォロワー", "regular": "常連", "returning": "リピーター", "new": "新規", "last7": "過去7日間", "title": "週ごとのオーディエンス"},
-  "charts": {"noPrevious": "この期間を比較するのに十分な履歴がありません", "total": "合計", "previous": "前の期間", "change": "前の期間比 {{abs}} ({{pct}}%)", "compare": "前の期間と比較"},
-  "buildActivity": {"loadingSource": "読み込み中…", "sourceError": "ソースを読み込めませんでした。再試行", "parentFolder": "親フォルダー", "docsOnly": "ドキュメントのみ", "people": "メンバー", "repositories": "リポジトリ", "copyLink": "Riftn Gitのリンクをコピー", "linkCopied": "リンクをコピーしました", "share": "共有", "backToBuild": "← Build"},
-  "upload": {"editVideo": "動画を編集"},
+  "chat": {
+    "invalidFile": "サポートされていない添付ファイルです。",
+    "emptyFile": "このファイルは空です。",
+    "photoUploading": "写真をアップロード中",
+    "fileTooBig": "ファイルが {{size}} MB を超えています。もっと小さいファイルを選んでください。"
+  },
+  "freeImages": {
+    "coverNote": "ウェブ上の無料で使える写真です。所有者がクレジット表記を求めている場合は、記事の末尾に追加されます。",
+    "coverCredit": "カバー写真: {{creator}}、{{license}}、{{source}} より"
+  },
+  "whySeeing": {
+    "menu": "この投稿が表示される理由",
+    "title": "この投稿が表示される理由",
+    "subtitle": "この投稿があなたのフィードに表示されている主な理由です。",
+    "reasonBoosted": "プロモーション中です：より多くの人に表示するために誰かが料金を支払いました。",
+    "reasonFollowing": "{{name}}さんをフォローしています。",
+    "reasonFollowedTag": "{{topic}}をフォローしています。",
+    "reasonTopic": "{{topic}}に関する投稿です。",
+    "reasonPopular": "多くの人がいいねやコメントをしています。",
+    "reasonNewCreator": "より多くの人に知ってもらえるよう応援している新しいクリエイターの投稿です。",
+    "reasonRecent": "過去1日以内に投稿されました。",
+    "reasonDiscover": "フォロー中以外のクリエイターを見つけるお手伝いとして表示しています。",
+    "tuneTitle": "フィードを調整",
+    "more": "このような投稿を増やす",
+    "moreTopicHint": "{{topic}}をフォローすると、その投稿がフォロー中フィードに届きます",
+    "moreCreatorHint": "{{name}}さんをフォロー",
+    "moreDone": "了解しました。{{topic}}に関する投稿が増えます。",
+    "fewer": "このような投稿を減らす",
+    "fewerHint": "この投稿を非表示にして、似た投稿を減らします",
+    "mute": "{{topic}}をミュート",
+    "muteHint": "このタグの投稿をフィードから非表示にします。ミュートしたワードからいつでも元に戻せます。",
+    "muteDone": "{{topic}}をミュートしました。このタグの投稿はフィードに表示されません。"
+  },
+  "audienceWeeks": {
+    "loadFailed": "オーディエンスを読み込めませんでした",
+    "empty": "この期間にログイン中の視聴者はまだいません。",
+    "soonBody": "新規・リピーター・常連の視聴者とフォロワーがここに週ごとに表示されます。",
+    "soonTitle": "週ごとのオーディエンスはまもなく公開",
+    "howCounted": "新規：初めてあなたの投稿を見た人。リピーター：以前に見たことがある人。常連：直近4週のうち3週で視聴した人。フォロワー：あなたをフォローしている視聴者。ログイン中の視聴者のみ。",
+    "perWeek": "週ごとの視聴者",
+    "followersShare": "視聴者の{{pct}}%",
+    "followers": "フォロワー",
+    "regular": "常連",
+    "returning": "リピーター",
+    "new": "新規",
+    "last7": "過去7日間",
+    "title": "週ごとのオーディエンス"
+  },
+  "charts": {
+    "noPrevious": "この期間を比較するのに十分な履歴がありません",
+    "total": "合計",
+    "previous": "前の期間",
+    "change": "前の期間比 {{abs}} ({{pct}}%)",
+    "compare": "前の期間と比較"
+  },
+  "buildActivity": {
+    "loadingSource": "読み込み中…",
+    "sourceError": "ソースを読み込めませんでした。再試行",
+    "parentFolder": "親フォルダー",
+    "docsOnly": "ドキュメントのみ",
+    "people": "メンバー",
+    "repositories": "リポジトリ",
+    "copyLink": "Riftn Gitのリンクをコピー",
+    "linkCopied": "リンクをコピーしました",
+    "share": "共有",
+    "backToBuild": "← Build"
+  },
+  "upload": {
+    "editVideo": "動画を編集"
+  },
   "collected": {
     "removeShown": "ウォレットから {{name}} を削除",
     "oldestFirst": "古い順",
@@ -877,6 +942,10 @@
     "heading": "Riftn ショート"
   },
   "settings": {
+    "christmasDecor": "クリスマスの飾り",
+    "christmasDecorDesc": "1月6日までお祝いのアイコンとライト",
+    "doubleTapReactionDesc": "スマホでは投稿をダブルタップするとこれを送信します。長押しで別のリアクションを選べます。",
+    "doubleTapReaction": "ダブルタップでリアクション",
     "notificationShowCount": "ベルに数字を表示",
     "notificationShowCountDesc": "通知の光だけでなく、未読数を確認できるようにします",
     "messagesShowCount": "メッセージに数字を表示",
@@ -2395,7 +2464,34 @@
   },
   "features": {
     "videoEditFailed": "この動画を書き出せませんでした。オリジナルを残すにはキャンセルしてください。",
-    "topBuilders": {"splitBreakdown": "{{shipped}}件公開 ({{sp}}) · {{votes}}件の高評価 ({{vp}}) · {{comments}}件のコメント ({{cp}}) · {{replies}}件のBuild返信 ({{rp}})", "showEveryone_other": "{{count}}人のビルダーをすべて表示", "showEveryone_one": "{{count}}人のビルダーを表示", "replyBreakdown": "{{shipped}}件リリース ({{sp}}) · {{votes}}件の高評価 ({{vp}}) · {{comments}}件のコメント + {{replies}}件の返信 ({{cp}})", "infoReply": "自分のBuildでアシスタントのメッセージの後に最初に返信するごと（Buildごとに最大{{n}}）", "commentCap": "コメントで獲得できるのは期間ごとに最大{{n}}ポイントです。Buildへの返信はそれとは別に、Buildごとに最大{{r}}ポイントまで加算されます。", "you": "あなた", "votes": "投票", "viewProfile": "プロフィールを表示", "title": "トップビルダー", "showMore": "あと{{n}}件表示", "showLess": "表示を少なく", "shipped": "リリース済み", "pts": "{{n}}ポイント", "pt": "1ポイント", "points": "ポイント", "month": "今月", "join": "出荷されるプロンプトを投稿してボードに参加しよう", "infoVote": "リクエストへのアップボート1件につき", "infoTitle": "ポイントの仕組み", "infoShipped": "出荷されたリクエスト1件につき", "infoLabel": "ポイントの仕組み", "infoComment": "他人のリクエストへのコメント1件につき", "gap": "{{name}}を追い抜くまであと{{n}}ポイント", "comments": "コメント", "allTime": "すべての時間"},
+    "topBuilders": {
+      "splitBreakdown": "{{shipped}}件公開 ({{sp}}) · {{votes}}件の高評価 ({{vp}}) · {{comments}}件のコメント ({{cp}}) · {{replies}}件のBuild返信 ({{rp}})",
+      "showEveryone_other": "{{count}}人のビルダーをすべて表示",
+      "showEveryone_one": "{{count}}人のビルダーを表示",
+      "replyBreakdown": "{{shipped}}件リリース ({{sp}}) · {{votes}}件の高評価 ({{vp}}) · {{comments}}件のコメント + {{replies}}件の返信 ({{cp}})",
+      "infoReply": "自分のBuildでアシスタントのメッセージの後に最初に返信するごと（Buildごとに最大{{n}}）",
+      "commentCap": "コメントで獲得できるのは期間ごとに最大{{n}}ポイントです。Buildへの返信はそれとは別に、Buildごとに最大{{r}}ポイントまで加算されます。",
+      "you": "あなた",
+      "votes": "投票",
+      "viewProfile": "プロフィールを表示",
+      "title": "トップビルダー",
+      "showMore": "あと{{n}}件表示",
+      "showLess": "表示を少なく",
+      "shipped": "リリース済み",
+      "pts": "{{n}}ポイント",
+      "pt": "1ポイント",
+      "points": "ポイント",
+      "month": "今月",
+      "join": "出荷されるプロンプトを投稿してボードに参加しよう",
+      "infoVote": "リクエストへのアップボート1件につき",
+      "infoTitle": "ポイントの仕組み",
+      "infoShipped": "出荷されたリクエスト1件につき",
+      "infoLabel": "ポイントの仕組み",
+      "infoComment": "他人のリクエストへのコメント1件につき",
+      "gap": "{{name}}を追い抜くまであと{{n}}ポイント",
+      "comments": "コメント",
+      "allTime": "すべての時間"
+    },
     "prompts": "プロンプト",
     "queued": "キュー",
     "promptPageTitle": "ビルド",
@@ -2737,6 +2833,16 @@
   "tv": {
     "filterCountries": "国",
     "filterThemes": "テーマ",
+    "filterMovies": "映画",
+    "filterSports": "スポーツ",
+    "themeBusiness": "ビジネス",
+    "themeEntertainment": "エンタメ",
+    "themeEducation": "教育",
+    "themeKids": "キッズ",
+    "themeMusic": "音楽",
+    "themeNews": "ニュース",
+    "themeReligious": "宗教",
+    "themeOther": "その他",
     "sortMostChannels": "チャンネル数順",
     "sortAZ": "A〜Z",
     "filterCountry": "国",
@@ -3464,6 +3570,7 @@
     "requestSeeIt": "ビルドで見る"
   },
   "comments": {
+    "attachUploadFailed": "ファイルを添付できませんでした。接続を確認して、もう一度お試しください。",
     "reportComment": "コメントを報告",
     "reportCommentTitle": "このコメントを報告する",
     "reportCommentDescription": "このコメントのどこに問題があるかを教えてください。モデレーターが確認します。",
@@ -4597,6 +4704,24 @@
     }
   },
   "superpowers": {
+    "flareNotified_other": "{{label}} が {{count}} 人に通知しました",
+    "flareNotified_one": "{{label}} が {{count}} 人に通知しました",
+    "errors": {
+      "flareFailed": "Signal Flare を送信できませんでした",
+      "tooManyRunning": "同時に実行中または待機中にできるブーストは {{max}} 件までです",
+      "matureBlocked": "成人向け投稿は公開フィードにブーストできません",
+      "ownPostsOnly": "ブーストできるのは自分の投稿のみです",
+      "publicOnly": "ブーストできるのは公開投稿のみです",
+      "postUnavailable": "この投稿は利用できません",
+      "notAvailable": "このスーパーパワーはまだ利用できません",
+      "unlocksAt": "{{power}} は {{tier}} でアンロックされます",
+      "needsBadge": "SuperPowers にはステーキングバッジが必要です。トークンをステーキングしてアンロックしてください。",
+      "notificationNoSchedule": "通知系パワーはすぐに送信され、予約できません",
+      "boostsUsedUp": "このサイクルのブースト {{total}} 回をすべて使い切りました。次は {{date}} です。",
+      "flaresUsedUp": "このサイクルの Signal Flare {{total}} 回をすべて使い切りました。次は {{date}} です。",
+      "flareAlreadySent": "この投稿にはすでに flare を送信しています",
+      "flareCooldown": "Signal Flare は 24 時間に 1 回送信できます"
+    },
     "title": "スーパーパワー",
     "intro": "バッジは名前の横の絵だけを買うものではありません。2週間ごとにブーストが付与され、そのたびに投稿をホームフィード最上部の枠へ置けます。13階層、13の力、1段ごとに1つ解放。",
     "boost": "ブースト",
@@ -5120,7 +5245,13 @@
     "shopAllowanceUsed": "{{allowance}} / {{allowance}} を使用しました。より高いバッジと別のスロットを得るには、Riftnトークンをさらにステークしてください。"
   },
   "stages": {
-    "crowdEnergy": {"onFire": "大盛況", "buzzing": "にぎやか", "warming": "盛り上がり中", "quiet": "静か", "title": "会場の熱気"},
+    "crowdEnergy": {
+      "onFire": "大盛況",
+      "buzzing": "にぎやか",
+      "warming": "盛り上がり中",
+      "quiet": "静か",
+      "title": "会場の熱気"
+    },
     "lowerHand": "手を下げる",
     "raiseHand": "手を挙げる",
     "show": "表示",
@@ -8347,6 +8478,9 @@
     "notEnoughTokensForBounty": "トークンが不足しています。{{need}} トークン必要ですが、{{have}} しかありません。"
   },
   "events": {
+    "coverUploadFailed": "画像をアップロードできませんでした。別の画像を試すか、削除してください。",
+    "removeCover": "画像を削除",
+    "changeCover": "画像を変更",
     "seoTitle": "イベント: Riftnのミートアップ＆コミュニティイベント",
     "seoDescription": "Riftnの今後のコミュニティイベントを閲覧し、ミートアップにRSVPして、分散型ユーザー所有のソーシャルプラットフォームで独自のイベントをホストしてください。",
     "defaultSeoDescription": "Riftn上のコミュニティイベント。",
@@ -9349,6 +9483,8 @@
     "yourChannelHint": "チャンネルアドレスを貼り付けます。ハンドル自体も機能します。"
   },
   "calls": {
+    "reconnecting": "再接続中…",
+    "ringing": "呼び出し中…",
     "voiceCall": "Riftn音声通話",
     "videoCall": "Riftnビデオ通話",
     "incoming": "着信コール",

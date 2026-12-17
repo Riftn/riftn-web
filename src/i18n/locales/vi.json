@@ -1,9 +1,74 @@
 {
-  "whySeeing": {"menu": "Vì sao tôi thấy nội dung này?", "title": "Vì sao tôi thấy nội dung này?", "subtitle": "Những lý do chính khiến bài viết này có trong bảng tin của bạn.", "reasonBoosted": "Bài được quảng bá: có người đã trả tiền để nhiều người thấy hơn.", "reasonFollowing": "Bạn theo dõi {{name}}.", "reasonFollowedTag": "Bạn theo dõi {{topic}}.", "reasonTopic": "Bài viết về {{topic}}.", "reasonPopular": "Nhiều người đang thích và bình luận.", "reasonNewCreator": "Bài đến từ một nhà sáng tạo mới mà chúng tôi đang giúp mọi người khám phá.", "reasonRecent": "Bài được đăng trong ngày qua.", "reasonDiscover": "Bài ở đây để giúp bạn tìm thêm nhà sáng tạo ngoài những người bạn theo dõi.", "tuneTitle": "Tinh chỉnh bảng tin", "more": "Thêm nội dung như này", "moreTopicHint": "Theo dõi {{topic}} để bài viết xuất hiện trong bảng tin Đang theo dõi", "moreCreatorHint": "Theo dõi {{name}}", "moreDone": "Đã hiểu. Bạn sẽ thấy thêm bài viết về {{topic}}.", "fewer": "Bớt nội dung như này", "fewerHint": "Ẩn bài viết này và bớt thấy nội dung tương tự", "mute": "Tắt tiếng {{topic}}", "muteHint": "Ẩn bài viết có thẻ này khỏi bảng tin. Hoàn tác bất cứ lúc nào trong Từ đã tắt tiếng.", "muteDone": "Đã tắt tiếng {{topic}}. Bài viết có thẻ này đã bị ẩn khỏi bảng tin của bạn."},
-  "audienceWeeks": {"loadFailed": "Không thể tải khán giả của bạn", "empty": "Chưa có người xem đã đăng nhập trong các tuần này.", "soonBody": "Người xem mới, quay lại, thường xuyên và người theo dõi sẽ hiển thị ở đây theo từng tuần.", "soonTitle": "Khán giả theo tuần sắp ra mắt", "howCounted": "Mới: lần đầu thấy bài đăng của bạn. Quay lại: đã thấy trước đây. Thường xuyên: xem trong 3 trên 4 tuần gần nhất. Người theo dõi: người xem đang theo dõi bạn. Chỉ tính người xem đã đăng nhập.", "perWeek": "Người xem mỗi tuần", "followersShare": "{{pct}}% người xem", "followers": "Người theo dõi", "regular": "Thường xuyên", "returning": "Quay lại", "new": "Mới", "last7": "7 ngày qua", "title": "Khán giả theo tuần"},
-  "charts": {"noPrevious": "Chưa đủ lịch sử để so sánh khoảng này", "total": "Tổng", "previous": "Kỳ trước", "change": "{{abs}} ({{pct}}%) so với kỳ trước", "compare": "So sánh với kỳ trước"},
-  "buildActivity": {"loadingSource": "Đang tải…", "sourceError": "Không thể tải mã nguồn. Thử lại", "parentFolder": "Thư mục cha", "docsOnly": "Chỉ tài liệu", "people": "Mọi người", "repositories": "Kho mã", "copyLink": "Sao chép liên kết Riftn Git", "linkCopied": "Đã sao chép liên kết", "share": "Chia sẻ", "backToBuild": "← Build"},
-  "upload": {"editVideo": "Sửa video"},
+  "chat": {
+    "invalidFile": "Tệp đính kèm không được hỗ trợ.",
+    "emptyFile": "Tệp này trống.",
+    "photoUploading": "Đang tải ảnh lên",
+    "fileTooBig": "Tệp vượt quá {{size}} MB. Hãy chọn tệp nhỏ hơn."
+  },
+  "freeImages": {
+    "coverNote": "Ảnh miễn phí từ web. Khi chủ sở hữu yêu cầu ghi nguồn, thông tin này sẽ được thêm vào cuối bài viết của bạn.",
+    "coverCredit": "Ảnh bìa: {{creator}}, {{license}}, qua {{source}}"
+  },
+  "whySeeing": {
+    "menu": "Vì sao tôi thấy nội dung này?",
+    "title": "Vì sao tôi thấy nội dung này?",
+    "subtitle": "Những lý do chính khiến bài viết này có trong bảng tin của bạn.",
+    "reasonBoosted": "Bài được quảng bá: có người đã trả tiền để nhiều người thấy hơn.",
+    "reasonFollowing": "Bạn theo dõi {{name}}.",
+    "reasonFollowedTag": "Bạn theo dõi {{topic}}.",
+    "reasonTopic": "Bài viết về {{topic}}.",
+    "reasonPopular": "Nhiều người đang thích và bình luận.",
+    "reasonNewCreator": "Bài đến từ một nhà sáng tạo mới mà chúng tôi đang giúp mọi người khám phá.",
+    "reasonRecent": "Bài được đăng trong ngày qua.",
+    "reasonDiscover": "Bài ở đây để giúp bạn tìm thêm nhà sáng tạo ngoài những người bạn theo dõi.",
+    "tuneTitle": "Tinh chỉnh bảng tin",
+    "more": "Thêm nội dung như này",
+    "moreTopicHint": "Theo dõi {{topic}} để bài viết xuất hiện trong bảng tin Đang theo dõi",
+    "moreCreatorHint": "Theo dõi {{name}}",
+    "moreDone": "Đã hiểu. Bạn sẽ thấy thêm bài viết về {{topic}}.",
+    "fewer": "Bớt nội dung như này",
+    "fewerHint": "Ẩn bài viết này và bớt thấy nội dung tương tự",
+    "mute": "Tắt tiếng {{topic}}",
+    "muteHint": "Ẩn bài viết có thẻ này khỏi bảng tin. Hoàn tác bất cứ lúc nào trong Từ đã tắt tiếng.",
+    "muteDone": "Đã tắt tiếng {{topic}}. Bài viết có thẻ này đã bị ẩn khỏi bảng tin của bạn."
+  },
+  "audienceWeeks": {
+    "loadFailed": "Không thể tải khán giả của bạn",
+    "empty": "Chưa có người xem đã đăng nhập trong các tuần này.",
+    "soonBody": "Người xem mới, quay lại, thường xuyên và người theo dõi sẽ hiển thị ở đây theo từng tuần.",
+    "soonTitle": "Khán giả theo tuần sắp ra mắt",
+    "howCounted": "Mới: lần đầu thấy bài đăng của bạn. Quay lại: đã thấy trước đây. Thường xuyên: xem trong 3 trên 4 tuần gần nhất. Người theo dõi: người xem đang theo dõi bạn. Chỉ tính người xem đã đăng nhập.",
+    "perWeek": "Người xem mỗi tuần",
+    "followersShare": "{{pct}}% người xem",
+    "followers": "Người theo dõi",
+    "regular": "Thường xuyên",
+    "returning": "Quay lại",
+    "new": "Mới",
+    "last7": "7 ngày qua",
+    "title": "Khán giả theo tuần"
+  },
+  "charts": {
+    "noPrevious": "Chưa đủ lịch sử để so sánh khoảng này",
+    "total": "Tổng",
+    "previous": "Kỳ trước",
+    "change": "{{abs}} ({{pct}}%) so với kỳ trước",
+    "compare": "So sánh với kỳ trước"
+  },
+  "buildActivity": {
+    "loadingSource": "Đang tải…",
+    "sourceError": "Không thể tải mã nguồn. Thử lại",
+    "parentFolder": "Thư mục cha",
+    "docsOnly": "Chỉ tài liệu",
+    "people": "Mọi người",
+    "repositories": "Kho mã",
+    "copyLink": "Sao chép liên kết Riftn Git",
+    "linkCopied": "Đã sao chép liên kết",
+    "share": "Chia sẻ",
+    "backToBuild": "← Build"
+  },
+  "upload": {
+    "editVideo": "Sửa video"
+  },
   "collected": {
     "removeShown": "Gỡ {{name}} khỏi ví của bạn",
     "oldestFirst": "Cũ nhất trước",
@@ -894,6 +959,10 @@
     "heading": "Video ngắn Riftn"
   },
   "settings": {
+    "christmasDecor": "Trang trí Giáng sinh",
+    "christmasDecorDesc": "Biểu tượng và đèn lễ hội đến hết ngày 6 tháng 1",
+    "doubleTapReactionDesc": "Trên điện thoại, chạm hai lần vào bài viết để gửi cảm xúc này. Nhấn giữ để chọn cảm xúc khác.",
+    "doubleTapReaction": "Bày tỏ cảm xúc bằng chạm hai lần",
     "notificationShowCount": "Hiện số trên chuông",
     "notificationShowCountDesc": "Xem có bao nhiêu thông báo chưa đọc thay vì chỉ có ánh sáng",
     "messagesShowCount": "Hiện số trên Tin nhắn",
@@ -2422,7 +2491,34 @@
   },
   "features": {
     "videoEditFailed": "Không thể xuất video này. Hủy để giữ bản gốc.",
-    "topBuilders": {"splitBreakdown": "{{shipped}} đã phát hành ({{sp}}) · {{votes}} lượt ủng hộ ({{vp}}) · {{comments}} bình luận ({{cp}}) · {{replies}} phản hồi Build ({{rp}})", "showEveryone_other": "Hiển thị tất cả {{count}} người xây dựng", "showEveryone_one": "Hiển thị {{count}} người xây dựng", "replyBreakdown": "{{shipped}} đã phát hành ({{sp}}) · {{votes}} lượt ủng hộ ({{vp}}) · {{comments}} bình luận + {{replies}} phản hồi ({{cp}})", "infoReply": "cho phản hồi đầu tiên của bạn sau mỗi tin nhắn của Trợ lý trong Build của chính bạn (tối đa {{n}} mỗi Build)", "commentCap": "Bình luận nhận tối đa {{n}} điểm mỗi kỳ. Phản hồi trong Build được tính thêm, tối đa {{r}} điểm mỗi Build.", "you": "Bạn", "votes": "Phiếu bầu", "viewProfile": "Xem hồ sơ", "title": "Top builders", "showMore": "Hiện thêm {{n}}", "showLess": "Hiển thị ít hơn", "shipped": "Đã ra mắt", "pts": "{{n}} điểm", "pt": "1 điểm", "points": "Điểm", "month": "Tháng này", "join": "Đăng một đề xuất được phát hành để vào bảng xếp hạng", "infoVote": "mỗi lượt ủng hộ cho yêu cầu của bạn", "infoTitle": "Cách tính điểm", "infoShipped": "mỗi yêu cầu đã phát hành", "infoLabel": "Cách tính điểm", "infoComment": "mỗi bình luận trên yêu cầu của người khác", "gap": "Còn {{n}} điểm để vượt {{name}}", "comments": "Bình luận", "allTime": "Tất cả thời gian"},
+    "topBuilders": {
+      "splitBreakdown": "{{shipped}} đã phát hành ({{sp}}) · {{votes}} lượt ủng hộ ({{vp}}) · {{comments}} bình luận ({{cp}}) · {{replies}} phản hồi Build ({{rp}})",
+      "showEveryone_other": "Hiển thị tất cả {{count}} người xây dựng",
+      "showEveryone_one": "Hiển thị {{count}} người xây dựng",
+      "replyBreakdown": "{{shipped}} đã phát hành ({{sp}}) · {{votes}} lượt ủng hộ ({{vp}}) · {{comments}} bình luận + {{replies}} phản hồi ({{cp}})",
+      "infoReply": "cho phản hồi đầu tiên của bạn sau mỗi tin nhắn của Trợ lý trong Build của chính bạn (tối đa {{n}} mỗi Build)",
+      "commentCap": "Bình luận nhận tối đa {{n}} điểm mỗi kỳ. Phản hồi trong Build được tính thêm, tối đa {{r}} điểm mỗi Build.",
+      "you": "Bạn",
+      "votes": "Phiếu bầu",
+      "viewProfile": "Xem hồ sơ",
+      "title": "Top builders",
+      "showMore": "Hiện thêm {{n}}",
+      "showLess": "Hiển thị ít hơn",
+      "shipped": "Đã ra mắt",
+      "pts": "{{n}} điểm",
+      "pt": "1 điểm",
+      "points": "Điểm",
+      "month": "Tháng này",
+      "join": "Đăng một đề xuất được phát hành để vào bảng xếp hạng",
+      "infoVote": "mỗi lượt ủng hộ cho yêu cầu của bạn",
+      "infoTitle": "Cách tính điểm",
+      "infoShipped": "mỗi yêu cầu đã phát hành",
+      "infoLabel": "Cách tính điểm",
+      "infoComment": "mỗi bình luận trên yêu cầu của người khác",
+      "gap": "Còn {{n}} điểm để vượt {{name}}",
+      "comments": "Bình luận",
+      "allTime": "Tất cả thời gian"
+    },
     "prompts": "Lời nhắc",
     "queued": "Đã xếp hàng",
     "promptPageTitle": "Xây dựng",
@@ -2764,6 +2860,16 @@
   "tv": {
     "filterCountries": "Quốc gia",
     "filterThemes": "Chủ đề",
+    "filterMovies": "Phim",
+    "filterSports": "Thể thao",
+    "themeBusiness": "Kinh doanh",
+    "themeEntertainment": "Giải trí",
+    "themeEducation": "Giáo dục",
+    "themeKids": "Thiếu nhi",
+    "themeMusic": "Âm nhạc",
+    "themeNews": "Tin tức",
+    "themeReligious": "Tôn giáo",
+    "themeOther": "Khác",
     "sortMostChannels": "Nhiều kênh nhất",
     "sortAZ": "A đến Z",
     "filterCountry": "Quốc gia",
@@ -3489,6 +3595,7 @@
     "requestSeeIt": "Xem trên Xây dựng"
   },
   "comments": {
+    "attachUploadFailed": "Không thể đính kèm tệp đó. Hãy kiểm tra kết nối và thử lại.",
     "reportComment": "Báo cáo bình luận",
     "reportCommentTitle": "Báo cáo nhận xét này",
     "reportCommentDescription": "Hãy cho chúng tôi biết nhận xét này có vấn đề gì và người kiểm duyệt của chúng tôi sẽ xem xét.",
@@ -4612,6 +4719,24 @@
     }
   },
   "superpowers": {
+    "flareNotified_other": "{{label}} đã thông báo cho {{count}} người",
+    "flareNotified_one": "{{label}} đã thông báo cho {{count}} người",
+    "errors": {
+      "flareFailed": "Không thể gửi Signal Flare đó",
+      "tooManyRunning": "Bạn có thể có {{max}} lượt đẩy đang chạy hoặc chờ cùng lúc",
+      "matureBlocked": "Bài viết người lớn không thể được đẩy lên bảng tin công khai",
+      "ownPostsOnly": "Bạn chỉ có thể đẩy bài viết của chính mình",
+      "publicOnly": "Chỉ bài viết công khai mới có thể được đẩy",
+      "postUnavailable": "Bài viết đó không khả dụng",
+      "notAvailable": "Siêu năng lực đó chưa khả dụng",
+      "unlocksAt": "{{power}} mở khóa ở {{tier}}",
+      "needsBadge": "SuperPowers cần huy hiệu staking. Hãy stake token để mở khóa.",
+      "notificationNoSchedule": "Sức mạnh thông báo được gửi ngay và không thể hẹn giờ",
+      "boostsUsedUp": "Bạn đã dùng hết {{total}} lượt đẩy bài trong chu kỳ này. Có thêm vào {{date}}.",
+      "flaresUsedUp": "Bạn đã dùng hết {{total}} Signal Flare trong chu kỳ này. Có thêm vào {{date}}.",
+      "flareAlreadySent": "Bạn đã gửi flare cho bài viết đó rồi",
+      "flareCooldown": "Bạn có thể gửi một Signal Flare mỗi 24 giờ"
+    },
     "title": "Cháu nghĩ cháu có... siêu năng lực.",
     "intro": "Huy hiệu mua được nhiều hơn cái hình bên cạnh tên bạn. Cứ hai tuần nó cấp lượt đẩy — mỗi lượt đưa một bài viết vào ô trên cùng của bảng tin chính. Mười ba hạng, mười ba năng lực, mỗi bậc mở một cái.",
     "boost": "Đẩy",
@@ -5135,7 +5260,13 @@
     "shopAllowanceUsed": "{{allowance}} trên {{allowance}} đã được sử dụng. Staking thêm token Riftn để có huy hiệu cao hơn và thêm một ô."
   },
   "stages": {
-    "crowdEnergy": {"onFire": "Bùng cháy", "buzzing": "Sôi động", "warming": "Đang nóng lên", "quiet": "Yên ắng", "title": "Năng lượng khán giả"},
+    "crowdEnergy": {
+      "onFire": "Bùng cháy",
+      "buzzing": "Sôi động",
+      "warming": "Đang nóng lên",
+      "quiet": "Yên ắng",
+      "title": "Năng lượng khán giả"
+    },
     "lowerHand": "Hạ tay",
     "raiseHand": "Giơ tay",
     "show": "Hiển thị",
@@ -8362,6 +8493,9 @@
     "notEnoughTokensForBounty": "Không đủ token. Cần {{need}} token nhưng chỉ có {{have}}."
   },
   "events": {
+    "coverUploadFailed": "Không thể tải ảnh lên. Hãy thử ảnh khác hoặc xóa nó.",
+    "removeCover": "Xóa ảnh",
+    "changeCover": "Đổi ảnh",
     "seoTitle": "Sự kiện: Các Cuộc Gặp Gỡ & Sự Kiện Cộng Đồng trên Riftn",
     "seoDescription": "Duyệt các sự kiện cộng đồng sắp tới của Riftn, RSVP để tham dự các cuộc gặp gỡ và tổ chức các sự kiện của riêng bạn trên nền tảng xã hội phi tập trung, do người dùng sở hữu.",
     "defaultSeoDescription": "Sự kiện cộng đồng trên Riftn.",
@@ -9364,6 +9498,8 @@
     "yourChannelHint": "Dán địa chỉ kênh của bạn — tay cầm trên các tác phẩm của riêng nó."
   },
   "calls": {
+    "reconnecting": "Đang kết nối lại...",
+    "ringing": "Đang đổ chuông...",
     "voiceCall": "Cuộc gọi thoại Riftn",
     "videoCall": "Cuộc gọi video Riftn",
     "incoming": "Cuộc gọi đến",

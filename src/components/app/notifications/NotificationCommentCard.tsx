@@ -17,7 +17,7 @@ import { TranslatableText } from '@/components/app/TranslatableText';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import { Loader2 } from 'lucide-react';
-import ThumbsUp from '@/components/ui/cut-icons/like';
+import { PostLikeIcon } from '@/components/app/cards/PostLikeIcon';
 import MessageSquare from '@/components/ui/cut-icons/messages';
 import Send from '@/components/ui/cut-icons/send';
 import OpenIcon from '@/components/ui/cut-icons/open-externally';
@@ -167,7 +167,7 @@ export function NotificationCommentCard({ notification, onEngaged }: Props) {
             className="flex h-8 items-center gap-1.5 rounded-full px-2 text-[13px]"
             aria-label={t('reactionInfo.labels.like', { defaultValue: 'Like' })}
           >
-            <ThumbsUp className={cn('h-[17px] w-[17px] shrink-0', liked && 'fill-current')} />
+            <PostLikeIcon liked={liked} className={cn('h-[17px] w-[17px] shrink-0', liked && 'fill-current')} />
             {likes > 0 && <span className="tabular-nums">{formatCount(likes)}</span>}
           </button>
           <button

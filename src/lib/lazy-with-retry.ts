@@ -42,6 +42,13 @@ const RECOVERY_DELAY_MS = 1_500;
  */
 const CHUNK_WAIT_MS = 12_000;
 const CHUNK_POLL_MS = 1_500;
+/**
+ * The longest a queued recovery takes to reload a tab whose file is really
+ * gone: the leave-check delay, then the full wait for the file. Anything that
+ * shows a fallback while recovery runs must wait at least this long, or the
+ * crash screen flashes up seconds before the reload it was waiting for.
+ */
+export const CHUNK_RECOVERY_MAX_MS = RECOVERY_DELAY_MS + CHUNK_WAIT_MS;
 /** A navigation that has not replaced the page after this long was cancelled. */
 const LEAVE_GRACE_MS = 4_000;
 

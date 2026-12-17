@@ -26,6 +26,7 @@ import {
   gratitudeAction, gratitudeCheck, gratitudeCreate, gratitudeGet, gratitudeList, gratitudeWrite,
   type GamePlayer, type GratitudeCheck, type GratitudeGame, type GratitudeLevel,
 } from '@/lib/api/dehub/games';
+import { personName } from '@/lib/person-name';
 
 const PAGE_URL = 'https://riftn.com/arcade/gratitude';
 const OG_IMAGE = 'https://riftn.com/og/arcade-gratitude.jpg';
@@ -34,7 +35,7 @@ const LEVELS: GratitudeLevel[] = ['easy', 'normal', 'hard'];
 const TURN_CHOICES = [60, 300, 86_400];
 const ACCENT = 'var(--tint-accent, rgb(161 161 170))';
 
-const nameOf = (p: GamePlayer | null | undefined) => (p ? p.displayName || (p.username ? `@${p.username}` : `${p.address.slice(0, 6)}…`) : '');
+const nameOf = (p: GamePlayer | null | undefined) => (p ? personName(p) : '');
 const initial = (p: GamePlayer | null | undefined) => nameOf(p).replace('@', '').charAt(0).toUpperCase() || '?';
 const errorText = (error: unknown) => (error instanceof Error ? error.message : String(error));
 

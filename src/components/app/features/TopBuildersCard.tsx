@@ -21,6 +21,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { COMMENT_CAP, REPLY_POINTS, REPLY_CAP, COMMENT_POINTS, SHIPPED_POINTS, VOTE_POINTS, type BuilderPeriod, type TopBuilder } from '@/lib/top-builders';
 
 import { formatCount } from '@/lib/format-count';
+import { personName } from '@/lib/person-name';
 const SHOWN = 8;
 /** Extra rows added per "Show more" tap once the full list is open. */
 const PAGE = 20;
@@ -29,7 +30,7 @@ const VOTES_COLOR = 'rgb(245 200 75)';
 const COMMENTS_COLOR = 'rgb(125 211 252)';
 
 function displayName(b: TopBuilder) {
-  return b.username || b.displayName || `${b.wallet.slice(0, 6)}…${b.wallet.slice(-4)}`;
+  return personName({ username: b.username, displayName: null }, '') || personName(b);
 }
 
 function BuilderAvatar({ builder, size = 30 }: { builder: TopBuilder; size?: number }) {

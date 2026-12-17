@@ -146,6 +146,7 @@ import { LiveReactionFlow, type SelfReaction } from '@/components/app/live/LiveR
 import { useEngagementWeight } from '@/hooks/use-engagement-weight';
 import type { PostReaction } from '@/lib/reactions';
 import { BASE_GIFT_TIER, GIFT_TIERS, tierFromAmount } from '@/lib/live/gift-tiers';
+import { PersonName } from '@/components/app/person/PersonName';
 
 const LiveGiftBuyDrawer = lazy(() => import('@/components/app/live/LiveGiftBuyDrawer').then(m => ({ default: m.LiveGiftBuyDrawer })));
 const GiftSubsDrawer = lazy(() => import('@/components/app/live/GiftSubsDrawer').then(m => ({ default: m.GiftSubsDrawer })));
@@ -163,6 +164,7 @@ import { speakTipMessage, warmTipTts, setTipTtsEnabled, MAX_TTS_CHARS } from '@/
 import { useAuth } from '@/contexts/AuthContext';
 import { useBookmarkPost } from '@/hooks/use-bookmarks';
 import { usePostTipCount } from '@/hooks/use-post-tip-count';
+import { addTipAmount } from '@/lib/tip-events';
 // The gift drawer's send is a REAL on-chain DHB tip (StreamController.sendTip
 // via useTipPayment — wallet modules load dynamically inside tip()); the
 // /api/live gift endpoint only records it afterwards for the activity feed.
@@ -183,11 +185,13 @@ import { formatDistanceToNow } from 'date-fns';
 // (scripts/check-entry-bundle.mjs fails the build if it leaks in).
 import { fromWei, DHB_TOKEN } from '@/lib/contracts/dhb-token';
 import { getAuthToken } from '@/lib/api/dehub/core';
+import { repostPost } from '@/lib/api/dehub/social';
 import { supabase } from '@/integrations/supabase/client';
 import dehubCoin from '@/assets/dehub-coin.png';
 import { DhbAmount } from '@/components/app/DhbAmount';
 import { dhbText } from '@/lib/dhb-toast';
-import { createLogger } from '@/lib/logger';
+import { createLogger, logToBackend } from '@/lib/logger';
+import { limitLiveWarnings, liveIncidents, liveRetry } from '@/lib/live/playback-recovery';
 import { EndStreamConfirmDialog } from '@/components/app/modals/EndStreamConfirmDialog';
 import type { LiveStream } from '@/types/feed.types';
 import { publicChatShareTokenId } from '@/lib/live-public-chat-share';
@@ -262,6 +266,8 @@ type PlaybackError = 'reconnecting' | 'alternateSource' | 'connecting' | 'unavai
 
 // Android's HLS path is the one used by the playing feed preview. Keep the
 // post on that path too: WHEP can attach a track without producing a frame.
+const LIVE_SWIPE_HINT_KEY = 'riftn.liveSwipeHint';
+
 const preferAndroidHls = () =>
   typeof navigator !== 'undefined' && /Android/i.test(navigator.userAgent);
 
@@ -567,6 +573,11 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
   useEffect(() => {
     setTransportVisible(false);
   }, [stream.streamId, stream.id, streamEnded, immersive]);
+  // Typing lifts the chat into the middle of the picture, where the pause
+  // button sits, so put the button away.
+  useEffect(() => {
+    if (keyboardOpen) setTransportVisible(false);
+  }, [keyboardOpen]);
   // The click that follows the touch which cleared the chrome would land on
   // the restore layer and bring it straight back.
   const chromeToggledAt = useRef(0);
@@ -722,11 +733,26 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
       stream.creatorId &&
       walletAddress.toLowerCase() === stream.creatorId.toLowerCase()
   );
-  const { canSwitchRoom, switchRoom } = useLiveRoomSwipe(
-    immersive && !swipeFeed && !!stream.isLive && !streamEnded && !isOwnStream,
+  const { canSwitchRoom, switchRoom, hasNextRoom } = useLiveRoomSwipe(
+    (immersive || !!postPage) && !swipeFeed && !!stream.isLive && !streamEnded && !isOwnStream,
     stream.streamId,
     isAuthenticated,
   );
+  // No live above or below: the picture gives a short bounce instead of wrapping round.
+  const bounceAtEdge = useCallback((direction: 1 | -1) => {
+    const frame = containerRef.current;
+    if (!frame?.animate || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+    frame.animate(
+      [{ transform: 'translateY(0)' }, { transform: `translateY(${direction * -28}px)` }, { transform: 'translateY(0)' }],
+      { duration: 360, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' },
+    );
+  }, []);
+  // Close the full-screen viewer the way Back does: to where it was opened from.
+  const closeLiveViewer = useCallback(() => {
+    if (swipeFeed?.onClose) return swipeFeed.onClose();
+    if (window.history.state?.idx > 0) navigate(-1);
+    else navigate('/app');
+  }, [navigate, swipeFeed]);
   const onSwipeEnd = useCallback((e: React.TouchEvent) => {
     const start = swipeStart.current;
     swipeStart.current = null;
@@ -735,11 +761,64 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
     const direction = liveSwipeDirection(touch.clientX - start.x, touch.clientY - start.y);
     if (!direction) return;
     if (canSwitchRoom && rotation === 'none') {
-      switchRoom(direction, chromeHidden);
+      const moved = switchRoom(direction, chromeHidden);
+      // Pulling down on the first live (nothing above it) closes the viewer.
+      if (moved === 'edge' && direction === -1 && immersive) closeLiveViewer();
+      else if (moved === 'edge') bounceAtEdge(direction);
+    } else if (direction === -1 && immersive && !chromeHidden && rotation === 'none' && stream.isLive && !streamEnded) {
+      // A single live closes on a pull down too.
+      closeLiveViewer();
     } else if (direction === (chromeHidden ? 1 : -1)) {
       setHidden(!chromeHidden);
     }
-  }, [canSwitchRoom, chromeHidden, keyboardOpen, rotation, setHidden, switchRoom]);
+  }, [bounceAtEdge, canSwitchRoom, chromeHidden, closeLiveViewer, immersive, keyboardOpen, rotation, setHidden, stream.isLive, streamEnded, switchRoom]);
+  // Desktop: the wheel and the up/down arrows over the player move between
+  // lives in the same order. One step per gesture, never while typing.
+  useEffect(() => {
+    const frame = containerRef.current;
+    if (!frame || immersive || !postPage || !canSwitchRoom) return;
+    let lastStep = 0;
+    let travel = 0;
+    const step = (direction: 1 | -1) => {
+      lastStep = Date.now();
+      travel = 0;
+      if (switchRoom(direction, false) === 'edge') bounceAtEdge(direction);
+    };
+    const onWheel = (e: WheelEvent) => {
+      if (Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
+      e.preventDefault();
+      if (Date.now() - lastStep < 700) return;
+      travel += e.deltaY;
+      if (Math.abs(travel) >= 60) step(travel > 0 ? 1 : -1);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+      if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || e.defaultPrevented) return;
+      const target = e.target as HTMLElement | null;
+      if (target?.closest('input, textarea, select, [contenteditable=""], [contenteditable="true"], [role="dialog"], [role="menu"], [role="listbox"]')) return;
+      if (!frame.matches(':hover') && !frame.contains(document.activeElement)) return;
+      e.preventDefault();
+      step(e.key === 'ArrowDown' ? 1 : -1);
+    };
+    frame.addEventListener('wheel', onWheel, { passive: false });
+    window.addEventListener('keydown', onKey);
+    return () => {
+      frame.removeEventListener('wheel', onWheel);
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [bounceAtEdge, canSwitchRoom, immersive, postPage, switchRoom]);
+  // A one-time pointer to the swipe, on phones, the first time there is a next live.
+  const [swipeHint, setSwipeHint] = useState(false);
+  useEffect(() => {
+    if (!immersive || !hasNextRoom || rotation !== 'none' || keyboardOpen) return;
+    try {
+      if (localStorage.getItem(LIVE_SWIPE_HINT_KEY)) return;
+      localStorage.setItem(LIVE_SWIPE_HINT_KEY, '1');
+    } catch { return; }
+    setSwipeHint(true);
+    const timer = window.setTimeout(() => setSwipeHint(false), 3500);
+    return () => window.clearTimeout(timer);
+  }, [hasNextRoom, immersive, keyboardOpen, rotation]);
   // Ask to join sits in the live's own controls (not on the picture); it
   // hides itself unless the host takes requests.
   const canAskToJoin = !!stream.streamId && !!stream.isLive && !streamEnded && !isOwnStream;
@@ -797,6 +876,9 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
     !!stream.isLive,
     (gift) => {
       if (isOwnGift(gift)) return;
+      // Someone else's gift: the tip counter moves with its celebration,
+      // not on the next fetch. The sender's own is added when it is sent.
+      queryClient.setQueryData(['post-tip-count', stream.id], (old: number | undefined) => addTipAmount(old, Number(gift.amount)));
       enqueueGift(gift);
     },
     // Read aloud only once PAID: the unpaid broadcast carries whatever any
@@ -814,6 +896,15 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
     if (stream.isLive && !streamEnded) warmTipTts();
   }, [stream.isLive, streamEnded]);
   const hlsRef = useRef<Hls | null>(null);
+  const incidents = useMemo(() => liveIncidents((event, detail) => {
+    void logToBackend({
+      component: 'LiveStreamCard',
+      message: 'Live playback ' + event,
+      level: event === 'recovered' ? 'info' : 'warn',
+      metadata: { ...detail, streamId: stream.streamId },
+    }, true);
+  }), [stream.streamId]);
+  useEffect(() => () => incidents.close(), [incidents, streamEnded]);
   // How long this viewer waited for a live's first picture, from the player
   // being asked for to the first frame: reported once per opened stream.
   // The clock starts over if the broadcast only comes on air later, and
@@ -1016,6 +1107,9 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
     // to the ladder as before.
     const failOver = async (reason: string) => {
       if (cancelled) return;
+      if (hasRealPicture(video) && playbackRequestedRef.current && !broadcastPausedRef.current) {
+        incidents.interrupt({ transport: 'webrtc', reason: reason === 'frozen picture' ? reason : 'connection lost' });
+      }
       stopWatch?.();
       // Whatever this attempt still has on the way is no longer wanted.
       const failedAttempt = ++attempts;
@@ -1114,7 +1208,11 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
         stopWatch = watchLiveProgress(video, {
           stallMs: 3500,
           preferVideoFrames: () => true,
-          shouldWatch: () => playbackRequestedRef.current && !broadcastPausedRef.current && video.videoWidth > 0,
+          watchInPictureInPicture: true,
+          watchWhilePaused: true,
+          onProgress: incidents.progress,
+          shouldWatch: () => playbackRequestedRef.current && !broadcastPausedRef.current &&
+            visualActivity.isLivePlaybackAllowed() && video.videoWidth > 0,
           onStall: () => void failOver('frozen picture'),
         });
         if (!hasRealPicture(video)) {
@@ -1215,7 +1313,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
     // urlsToTry is read for the standby only; a new list for the same stream
     // must not restart a WebRTC session that is playing.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [transport, whepPlaybackId, whepSource?.provider, streamEnded, videoId, stream.id, setPlaybackWanted]);
+  }, [transport, whepPlaybackId, whepSource?.provider, streamEnded, videoId, stream.id, setPlaybackWanted, incidents]);
 
   const autoQuality = useAutoLight(
     lightPick === 'auto' && liveNow && !streamEnded && (startSurface !== 'card' || immersive || isFullscreen)
@@ -1251,27 +1349,41 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
   useEffect(() => (lightOn && lightUrl ? keepLightCopy(lightUrl) : undefined), [lightOn, lightUrl]);
 
   useEffect(() => {
-    if (transport !== 'hls') return;
+    if (transport !== 'hls' || streamEnded) return;
     const video = videoRef.current;
     const shouldAttemptPlayback = stream.isLive || hasPlaybackUrl;
     if (!video || !shouldAttemptPlayback || hlsUrls.length === 0) return;
 
     let urlIndex = 0;
     const currentUrl = () => hlsUrls[urlIndex];
-    logger.info('Initializing player', {
-      streamId: stream.id,
-      isLive: stream.isLive,
-      hlsUrls: hlsUrls.length,
-      currentUrl: currentUrl(),
-    });
-    const resumePlayback = () => {
-      if (!playbackRequestedRef.current || !visualActivity.isLivePlaybackAllowed()) return;
-      setIsBuffering(true);
-      void video.play().catch(() => setIsBuffering(false));
+    let disposed = false;
+    const wanted = () => !disposed && playbackRequestedRef.current && !broadcastPausedRef.current &&
+      visualActivity.isLivePlaybackAllowed();
+    const canRetry = () => wanted() && navigator.onLine !== false;
+    const retry = liveRetry(canRetry);
+    const allowWarning = limitLiveWarnings();
+    const attachedAt = Date.now();
+    let started = false;
+    const onProgress = () => {
+      started = true;
+      if (retry.failures) setError(null);
+      retry.progress();
+      incidents.progress();
     };
-    // Where the viewer asked to be (a pause or a rewind that came from
-    // WebRTC, or a reload after a long freeze), applied once the playlist
-    // says where live is. Until then the element is left alone.
+    const resumePlayback = () => {
+      if (!wanted()) return;
+      setIsBuffering(true);
+      void video.play().catch((error: unknown) => {
+        if (disposed) return;
+        if (error instanceof DOMException && error.name === 'NotAllowedError') {
+          setPlaybackWanted(false);
+          setError(null);
+        }
+        setIsBuffering(false);
+      });
+    };
+    // Only restore an intentional rewind. At the edge the old segment may
+    // have disappeared while the network was down.
     let hlsForEdge: Hls | null = null;
     const applyResume = () => {
       const want = timeshiftRef.current.resume;
@@ -1292,6 +1404,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
     };
     /** Remember the spot before a reload, so the reload carries on from it. */
     const holdPlace = () => {
+      if (!timeshiftRef.current.active || timeshiftRef.current.resume) return;
       const edge = liveEdgeOf(video, hlsForEdge);
       if (edge == null) return;
       timeshiftRef.current.resume = { behind: Math.max(0, edge - video.currentTime), at: Date.now() };
@@ -1302,87 +1415,53 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
     // which a positive native probe does not promise to play — the server's
     // AAC copy, which is what such a browser is handed, is fine.
     if (playsNativeHls(video, currentUrl())) {
-      // Native playback has none of hls.js's built-in resilience, so re-create
-      // the essentials here: multi-CDN failover through hlsUrls, bounded
-      // reconnect attempts for live streams, and the error overlay.
-      let nativeUrlIndex = 0;
-      let nativeRetries = 0;
-      const nativeTimeouts = new Set<ReturnType<typeof setTimeout>>();
-      const scheduleNative = (fn: () => void, delay: number) => {
-        const id = setTimeout(() => {
-          nativeTimeouts.delete(id);
-          fn();
-        }, delay);
-        nativeTimeouts.add(id);
-      };
       const loadCurrent = () => {
-        video.src = hlsUrls[nativeUrlIndex];
+        holdPlace();
+        video.src = currentUrl();
         video.load();
         resumePlayback();
       };
-      const onNativeError = () => {
-        if (lightOn && !nativeUrlIndex) {
+      const retryNative = (reason: string) => {
+        if (!wanted() || retry.pending) return;
+        incidents.interrupt({ transport: 'native_hls', reason });
+        if (lightOn && !urlIndex) {
           failedLight.current = lightUrl ?? null;
           setReadyLight(null);
           return;
         }
-        if (nativeUrlIndex < hlsUrls.length - 1) {
-          nativeUrlIndex++;
-          setError('alternateSource');
+        const next = (urlIndex + 1) % hlsUrls.length;
+        setError(next ? 'alternateSource' : 'reconnecting');
+        retry.schedule(() => {
+          urlIndex = next;
           loadCurrent();
-        } else if (stream.isLive && nativeRetries < 5) {
-          nativeRetries++;
-          nativeUrlIndex = 0;
-          setError('reconnecting');
-          scheduleNative(loadCurrent, 3000 * nativeRetries);
-        } else {
-          setError('unavailable');
-          if (!stream.isLive) setStreamEnded(true);
-        }
+        }, next ? 0 : Math.min(500 * 2 ** Math.min(retry.failures, 3), 3000));
       };
-      const onNativePlaying = () => {
-        nativeRetries = 0;
-        setError(null);
+      const onNativeError = () => retryNative('media-error-' + (video.error?.code ?? 0));
+      const onNativeEnded = () => retryNative('playlist-ended');
+      const onOnline = () => {
+        if (!canRetry()) return;
+        if (retry.pending) retry.run();
+        else if (video.error || video.ended || retry.failures) loadCurrent();
       };
-      // Safari can fire `ended` on a live playlist that missed a refresh. The
-      // broadcast is still going (its status says when it really stops), so
-      // pick the playlist back up instead of showing "Stream ended".
-      const onNativeEnded = () => {
-        if (!stream.isLive) return;
-        nativeUrlIndex = 0;
-        scheduleNative(loadCurrent, 1500);
-      };
-      // Native HLS has no stall recovery of its own: a missed segment leaves
-      // the picture frozen on `waiting` forever. A slow connection should not
-      // cost the viewer what they were watching, so first step just past the
-      // hole, then reload the playlist and carry on from the same spot. Only
-      // a third freeze in a row jumps to live.
+      window.addEventListener('online', onOnline);
       const stopWatch = watchLiveProgress(video, {
         stallMs: bigEvent ? 8000 : 4000,
-        shouldWatch: () => playbackRequestedRef.current && !broadcastPausedRef.current,
+        watchInPictureInPicture: true,
+        watchWhilePaused: true,
+        preferVideoFrames: () => hasRealPicture(video),
+        shouldWatch: canRetry,
+        onProgress,
         onStall: (count) => {
-          logger.info('Live picture frozen', { streamId: stream.id, count, native: true });
-          if (count === 1) {
-            video.currentTime = video.currentTime + 0.25;
+          if (retry.pending || (!started && Date.now() - attachedAt < 12_000)) return;
+          if (count === 1 && !video.error && !video.ended && started) {
+            incidents.interrupt({ transport: 'native_hls', reason: 'frozen picture' });
+            const edge = nativeLiveEdge(video);
+            if (!timeshiftRef.current.active && edge != null && edge > video.currentTime + 1) video.currentTime = edge;
             resumePlayback();
-            return;
-          }
-          if (count === 2) {
-            holdPlace();
-            loadCurrent();
-            return;
-          }
-          const edge = nativeLiveEdge(video);
-          if (edge != null && edge > video.currentTime + 1) {
-            video.currentTime = edge;
-            resumePlayback();
-          } else {
-            loadCurrent();
-          }
+          } else retryNative('frozen picture');
         },
       });
       video.addEventListener('error', onNativeError);
-      video.addEventListener('playing', onNativePlaying);
       video.addEventListener('ended', onNativeEnded);
       video.src = hlsUrls[0];
       resumePlayback();
@@ -1392,32 +1471,19 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
         setIsPlaying(false);
       }, undefined, undefined, () => video, true);
       return () => {
-        nativeTimeouts.forEach(clearTimeout);
+        disposed = true;
+        retry.cancel();
         stopWatch();
         stopResumeListeners();
         video.removeEventListener('error', onNativeError);
-        video.removeEventListener('playing', onNativePlaying);
+        window.removeEventListener('online', onOnline);
         video.removeEventListener('ended', onNativeEnded);
         videoPlaybackManager.unregister(videoId);
       };
     }
 
-    let disposed = false;
     let stopHlsWatch: (() => void) | undefined;
-    let started = false;
-    let startupFailures = 0;
-    const markStarted = () => { started = true; };
-    // Retry timers must die with the effect — a timer firing after cleanup
-    // would call loadSource/startLoad on a destroyed hls instance.
-    const retryTimeouts = new Set<ReturnType<typeof setTimeout>>();
-    const scheduleRetry = (fn: () => void, delay: number) => {
-      const id = setTimeout(() => {
-        retryTimeouts.delete(id);
-        if (disposed) return;
-        fn();
-      }, delay);
-      retryTimeouts.add(id);
-    };
+    let removeHlsListeners: (() => void) | undefined;
     (async () => {
     // Made ready while WebRTC was trying: playlists and the first piece of
     // video are already here, so attaching the element is all that is left.
@@ -1436,134 +1502,79 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
 
       hlsForEdge = hls;
       hls.on(Hls.Events.LEVEL_LOADED, applyResume);
-      const tryLoad = () => {
-        const streamUrl = currentUrl();
-        logger.info('HLS loading source...', { urlIndex, streamUrl });
-        hls.loadSource(streamUrl);
+      const reload = () => {
+        if (!canRetry()) return;
+        holdPlace();
+        hls.loadSource(currentUrl());
+        resumePlayback();
       };
-
-      video.addEventListener('playing', markStarted, { once: true });
-      if (!warmed) tryLoad();
+      const retryHls = (reason: string, httpStatus?: number, media = false) => {
+        if (!wanted() || retry.pending) return;
+        incidents.interrupt({ transport: 'hls', reason, httpStatus });
+        if (lightOn && !urlIndex) {
+          failedLight.current = lightUrl ?? null;
+          setReadyLight(null);
+          return;
+        }
+        const failures = retry.failures;
+        const alternate = startupFailover(!!stream.isLive, started, hlsUrls.length, failures + 1);
+        setError(started ? 'reconnecting' : 'connecting');
+        retry.schedule(() => {
+          if (media && failures === 0) {
+            hls.recoverMediaError();
+            resumePlayback();
+            return;
+          }
+          // A dead audio track needs a new playlist too. After startup try
+          // the current source once, then rotate without a 20-retry wait.
+          if (alternate) urlIndex = alternate.next;
+          else if (failures > 0) urlIndex = (urlIndex + 1) % hlsUrls.length;
+          reload();
+        }, alternate?.delay);
+      };
+      const onEnded = () => retryHls('playlist-ended');
+      const onOnline = () => {
+        if (!canRetry()) return;
+        if (retry.pending) retry.run();
+        else if (video.error || video.ended || retry.failures) reload();
+      };
+      video.addEventListener('ended', onEnded);
+      window.addEventListener('online', onOnline);
+      removeHlsListeners = () => {
+        video.removeEventListener('ended', onEnded);
+        window.removeEventListener('online', onOnline);
+      };
+      hls.on(Hls.Events.ERROR, (_, data) => {
+        if (disposed) return;
+        if (data.fatal) {
+          if (wanted() && allowWarning('fatal:' + data.details)) {
+            logger.error('HLS Fatal Error', { type: data.type, details: data.details, httpStatus: data.response?.code });
+          }
+          retryHls(data.details, data.response?.code, data.type === Hls.ErrorTypes.MEDIA_ERROR);
+        } else if (allowWarning(data.details)) {
+          logger.warn('HLS Non-fatal error', { type: data.type, details: data.details, httpStatus: data.response?.code });
+        }
+      });
+      if (!warmed) hls.loadSource(currentUrl());
       hls.attachMedia(video);
       resumePlayback();
 
-      hls.on(Hls.Events.ERROR, (_, data) => {
-        if (data.fatal) {
-          if (lightOn && !urlIndex) {
-            failedLight.current = lightUrl ?? null;
-            setReadyLight(null);
-            return;
-          }
-          logger.error('HLS Fatal Error', { type: data.type, details: data.details }, data);
-
-          if (data.type === Hls.ErrorTypes.NETWORK_ERROR) {
-            const alternate = startupFailover(!!stream.isLive, started, hlsUrls.length, ++startupFailures);
-            if (alternate) {
-              setError(alternate.delay ? 'reconnecting' : 'alternateSource');
-              scheduleRetry(() => {
-                if (started) return;
-                urlIndex = alternate.next;
-                tryLoad();
-                resumePlayback();
-              }, alternate.delay);
-              return;
-            }
-            const retryCount = (hls as any)._networkRetryCount || 0;
-            // Live streams get many more retries — connection blips shouldn't kill the player
-            const maxRetriesPerUrl = stream.isLive ? 20 : 5;
-
-            if (retryCount < maxRetriesPerUrl) {
-              (hls as any)._networkRetryCount = retryCount + 1;
-              // Back off: 1s, 2s, 3s → 5s → 10s. A playlist that is not up yet is
-              // usually only a beat away; a flat 3s made every miss cost a full wait.
-              const delay = retryCount < 3 ? 1000 * (retryCount + 1) : retryCount < 10 ? 5000 : 10000;
-              logger.info(`Network error, retrying in ${delay / 1000}s... (${retryCount + 1}/${maxRetriesPerUrl})`);
-              setError('connecting');
-              scheduleRetry(() => {
-                // Any manifest/level error = full source reload (not just resume)
-                // manifestParsingError: server returned non-HLS content (stream not ready yet)
-                // manifestLoadError / levelLoadError: HTTP-level failure
-                const needsReload = (
-                  data.details === 'manifestLoadError' ||
-                  data.details === 'manifestParsingError' ||
-                  data.details === 'manifestLoadTimeOut' ||
-                  data.details === 'levelLoadError' ||
-                  data.details === 'levelLoadTimeOut'
-                );
-                if (needsReload) {
-                  hls.loadSource(currentUrl());
-                } else {
-                  hls.startLoad();
-                }
-              }, delay);
-            } else if (urlIndex < hlsUrls.length - 1) {
-              // Try next CDN URL
-              urlIndex++;
-              (hls as any)._networkRetryCount = 0;
-              logger.info('Trying alternate CDN URL...', { urlIndex, url: currentUrl() });
-              setError('alternateSource');
-              tryLoad();
-            } else if (stream.isLive) {
-              // Live stream: cycle back through all URLs and keep retrying — never give up
-              urlIndex = 0;
-              (hls as any)._networkRetryCount = 0;
-              logger.info('All URLs exhausted on live stream, cycling back in 15s...');
-              setError('reconnecting');
-              scheduleRetry(tryLoad, 15000);
-            } else {
-              // Ended/recording stream: give up
-              setError('unavailable');
-              setStreamEnded(true);
-            }
-          } else if (data.type === Hls.ErrorTypes.MEDIA_ERROR) {
-            logger.info('Attempting media error recovery...');
-            hls.recoverMediaError();
-          } else {
-            // Other fatal errors (e.g. internal): only end for non-live streams
-            if (!stream.isLive) {
-              hls.destroy();
-              setStreamEnded(true);
-            } else {
-              // For live streams, try reloading the source instead of ending
-              logger.warn('Non-network fatal error on live stream, reloading source...');
-              setError('reconnecting');
-              scheduleRetry(() => hls.loadSource(currentUrl()), 5000);
-            }
-          }
-        } else {
-          logger.warn('HLS Non-fatal error', { type: data.type, details: data.details });
-        }
-      });
-
-      // hls.js nudges small gaps itself. A longer freeze keeps the viewer's
-      // place: load again from where the picture stopped, then a fresh
-      // playlist that carries on from the same spot. Only a third freeze in
-      // a row gives up on it and jumps to live.
       stopHlsWatch = watchLiveProgress(video, {
         stallMs: bigEvent ? 10000 : 4000,
-        shouldWatch: () => playbackRequestedRef.current && stream.isLive && !broadcastPausedRef.current,
+        watchInPictureInPicture: true,
+        watchWhilePaused: true,
+        preferVideoFrames: () => hasRealPicture(video),
+        shouldWatch: canRetry,
+        onProgress,
         onStall: (count) => {
-          if (disposed) return;
-          logger.info('Live picture frozen', { streamId: stream.id, count, native: false });
-          if (count === 1) {
+          if (retry.pending || (!started && Date.now() - attachedAt < 12_000)) return;
+          if (count === 1 && started && !video.error && !video.ended && !retry.failures) {
+            incidents.interrupt({ transport: 'hls', reason: 'frozen picture' });
+            const sync = hls.liveSyncPosition;
+            if (!timeshiftRef.current.active && sync != null && sync > video.currentTime + 1) video.currentTime = sync;
             hls.startLoad(video.currentTime);
             resumePlayback();
-            return;
-          }
-          if (count === 2) {
-            holdPlace();
-            hls.loadSource(currentUrl());
-            hls.startLoad();
-            return;
-          }
-          const sync = hls.liveSyncPosition;
-          if (sync != null && sync > video.currentTime + 1) {
-            video.currentTime = sync;
-            resumePlayback();
-          } else {
-            hls.loadSource(currentUrl());
-            hls.startLoad();
-          }
+          } else retryHls('frozen picture');
         },
       });
 
@@ -1584,12 +1595,12 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
 
     return () => {
       disposed = true;
-      video.removeEventListener('playing', markStarted);
+      removeHlsListeners?.();
       stopHlsWatch?.();
       stopResumeListeners();
-      retryTimeouts.forEach(clearTimeout);
-      retryTimeouts.clear();
-      const hls = hlsRef.current;
+      retry.cancel();
+      const hls = hlsForEdge;
+      if (hlsRef.current === hls) hlsRef.current = null;
       releaseAfterPictureInPicture(video, () => hls?.destroy());
       videoPlaybackManager.unregister(videoId);
     };
@@ -1597,7 +1608,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
     // is false, and when the late-isLive resync clears the latch this effect
     // must run again on the re-render that mounts the element — the isLive
     // flip alone fires it one render too early, against a null videoRef.
-  }, [stream.isLive, videoId, hasPlaybackUrl, hlsUrls, streamEnded, transport, bigEvent, lightOn, lightUrl]);
+  }, [stream.isLive, videoId, hasPlaybackUrl, hlsUrls, streamEnded, transport, bigEvent, lightOn, lightUrl, incidents, setPlaybackWanted]);
 
   const togglePlay = useCallback(() => {
     if (!visualActivity.isLivePlaybackAllowed()) return;
@@ -1606,6 +1617,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
 
     if (isPlaying || isBuffering) {
       setPlaybackWanted(false);
+      setError(null);
       setIsBuffering(false);
       // A pause is a place to come back to. WebRTC keeps nothing behind the
       // edge, so the paused frame stays up while the HLS copy loads under it
@@ -1906,6 +1918,25 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
   // card a 24-hex Mongo _id as stream.id, which would throw mid-flow (after
   // a possible approval tx). Gate gifting on it instead.
   const numericTokenId = /^\d+$/.test(stream.id) ? stream.id : undefined;
+  // The post the action row works on. On the /api/live path stream.id is the
+  // stream's ObjectId, and parseInt of a hex id like "6b23..." reads 6, so
+  // reactions and reposts went to someone else's post (or nowhere).
+  const postTokenId = /^[1-9]\d*$/.test(stream.tokenId ?? '') ? Number(stream.tokenId) : numericTokenId ? Number(numericTokenId) : undefined;
+
+  // Repost from the live action row, same call a video post makes. Without
+  // it the share button's Repost said "not available" on every stream.
+  const handleRepost = useCallback(async () => {
+    if (!walletAddress) { openLoginModal(); throw new Error('signed out'); }
+    if (!postTokenId) throw new Error('no post');
+    try {
+      await repostPost(postTokenId);
+      queryClient.invalidateQueries({ queryKey: ['unified-feed'], refetchType: 'none' });
+      queryClient.invalidateQueries({ queryKey: ['user-reposts'], refetchType: 'none' });
+    } catch (err) {
+      toast.error(_copy("copy.7527dc6722fc", { defaultValue: "Failed to repost" }));
+      throw err;
+    }
+  }, [postTokenId, walletAddress, openLoginModal, queryClient, _copy]);
 
   // The real payment: an on-chain DHB tip to the streamer on Base, recorded
   // in tip_records under the NFT tokenId (feeding the post tip counter and
@@ -1920,7 +1951,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
       sendingGiftToken.current = null;
       // Tiers, celebrations and the stream total are all in DHB.
       const amount = paidToken ? Math.round(paid / DHB_PRELISTING_USD) : paid;
-      if (!paidToken) queryClient.setQueryData(['post-tip-count', stream.id], (old: number | undefined) => (old || 0) + amount);
+      if (!paidToken) queryClient.setQueryData(['post-tip-count', stream.id], (old: number | undefined) => addTipAmount(old, amount));
       if (!apiStreamId || !stream.creatorId) return;
       // Play the celebration the sender paid for straight away, before the
       // record round-trips.
@@ -1996,7 +2027,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
       });
       appGiftKey.current = null;
       const paid = Number(res.amount) || amount;
-      queryClient.setQueryData(['post-tip-count', stream.id], (old: number | undefined) => (old || 0) + paid);
+      queryClient.setQueryData(['post-tip-count', stream.id], (old: number | undefined) => addTipAmount(old, paid));
       queryClient.invalidateQueries({ queryKey: [APP_TOKENS_QUERY_KEY] });
       const spokenMessage = giftMessage.trim().slice(0, MAX_TTS_CHARS);
       enqueueGift({
@@ -2609,11 +2640,11 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
               muted={isMuted}
               poster={handoff?.poster || stream.thumbnail || undefined}
               onPlay={(e) => {
-                if (!visualActivity.isLivePlaybackAllowed() && !isVideoInPictureInPicture(e.currentTarget)) { e.currentTarget.pause(); return; }
+                if (!playbackRequestedRef.current || (!visualActivity.isLivePlaybackAllowed() && !isVideoInPictureInPicture(e.currentTarget))) { e.currentTarget.pause(); return; }
                 setIsPlaying(true); setIsBuffering(true);
               }}
               onPlaying={(e) => {
-                if (!visualActivity.isLivePlaybackAllowed() && !isVideoInPictureInPicture(e.currentTarget)) { e.currentTarget.pause(); return; }
+                if (!playbackRequestedRef.current || (!visualActivity.isLivePlaybackAllowed() && !isVideoInPictureInPicture(e.currentTarget))) { e.currentTarget.pause(); return; }
                 setIsPlaying(true); setIsBuffering(false); setError(null);
                 if (e.currentTarget.srcObject && hasRealPicture(e.currentTarget)) { forgetWhepSilent(whepPlaybackId); forgetWhepRouteBlocked(whepRouteRef.current); }
                 const clock = startClockRef.current;
@@ -2729,8 +2760,9 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
                       isOwnPost={isOwnStream}
                       quickRepost={isFullscreen}
                       onLiveReaction={stream.isLive && !streamEnded ? sendLiveReaction : undefined}
-                      postId={stream.id}
-                      tokenId={parseInt(stream.id, 10) || undefined}
+                      postId={postTokenId != null ? String(postTokenId) : stream.id}
+                      tokenId={postTokenId}
+                      onRepost={postTokenId ? handleRepost : undefined}
                       isLiked={stream.isLiked}
                       isDisliked={stream.isDisliked}
                       myReaction={stream.myReaction}
@@ -2819,7 +2851,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
             <ShopBoardLazy tokenId={stream.tokenId || stream.id} links={stream.shopLinks} listingCount={stream.shopListingCount} />
           </>
         )}
-        {immersive && transportVisible && !chromeHidden &&
+        {immersive && transportVisible && !chromeHidden && !keyboardOpen &&
           (streamEnded ? !!stream.replayUrl : hasPlaybackUrl && !broadcastPaused) && centerControls}
         </GatedMedia>
 
@@ -2941,6 +2973,13 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
             onClick={onPictureClick}
           />
         )}
+        {immersive && swipeHint && (
+          <div data-live-swipe-hint className="pointer-events-none absolute inset-x-0 top-[40%] z-[16] flex justify-center px-6">
+            <span className="rounded-full bg-black/65 px-4 py-2 text-sm font-medium text-white backdrop-blur-md">
+              {t('live.swipeHint')}
+            </span>
+          </div>
+        )}
         {immersive && chromeHidden && (
           <LiveClearedLayer
             onToggleChat={chatSlot && rotation !== 'css' ? () => setClearedChat(open => !open) : undefined}
@@ -3026,8 +3065,9 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
                 quotePolicy={stream.quotePolicy}
                 isOwnPost={isOwnStream}
                 onLiveReaction={stream.isLive && !streamEnded ? sendLiveReaction : undefined}
-                postId={stream.id}
-                tokenId={parseInt(stream.id, 10) || undefined}
+                postId={postTokenId != null ? String(postTokenId) : stream.id}
+                tokenId={postTokenId}
+                onRepost={postTokenId ? handleRepost : undefined}
                 isLiked={stream.isLiked}
                 isDisliked={stream.isDisliked}
                 myReaction={stream.myReaction}
@@ -3062,8 +3102,9 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
             isOwnPost={isOwnStream}
             onLiveReaction={stream.isLive && !streamEnded ? sendLiveReaction : undefined}
             onShareToPublicChat={shareToPublicChat}
-            postId={stream.id}
-            tokenId={parseInt(stream.id, 10) || undefined}
+            postId={postTokenId != null ? String(postTokenId) : stream.id}
+            tokenId={postTokenId}
+            onRepost={postTokenId ? handleRepost : undefined}
             isLiked={stream.isLiked}
             isDisliked={stream.isDisliked}
             myReaction={stream.myReaction}
@@ -3338,7 +3379,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
                   {getActivityIcon(activity.type)}
                   <div className="flex-1 min-w-0">
                     <span className="text-sm text-white font-medium">
-                      {activity.username || activity.address?.slice(0, 8)}
+                      <PersonName address={activity.address} person={{ displayName: activity.username }} />
                     </span>
                     <span className="text-sm text-zinc-400 ml-1.5">
                       {activity.type === 'gift'

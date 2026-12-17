@@ -7,9 +7,9 @@ import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import { NftArt } from '@/components/app/nft-market/NftCard';
-import { truncateAddress } from '@/lib/api/token-holders';
 import { priceText, tapeKindOf, unitText, useTape, type TapeKind } from '@/lib/market/proMarket';
 import type { MarketActivityEvent } from '@/hooks/use-market-activity';
+import { PersonName } from '@/components/app/person/PersonName';
 
 function ago(iso: string, t: TFunction): string {
   const mins = Math.floor((Date.now() - new Date(iso).getTime()) / 60_000);
@@ -78,7 +78,7 @@ export function LiveTape({ compact, active = true }: { compact?: boolean; active
                 <span className="nft-pro-muted2 block truncate text-[11px] font-semibold">
                   <span className={KIND_CLASS[k]}>{label[k]}</span>
                   {' · '}
-                  {e.actor.username ? `@${e.actor.username}` : truncateAddress(e.actor.address)}
+                  <PersonName handle address={e.actor.address} person={e.actor} />
                 </span>
               </span>
               <span className="shrink-0 text-right">

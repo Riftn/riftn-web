@@ -1,7 +1,8 @@
 import * as React from "react";
 import { cn } from "@/lib/utils";
 import { ShimmerHoverEffect } from "./shimmer-hover-effect";
-import { useAppTheme } from "@/contexts/ThemeContext";
+import { useAppTheme } from '@/contexts/ThemeContext';
+import { isLightChoice } from '@/lib/theme-light';
 
 export interface LiquidGlassBubbleProps extends React.HTMLAttributes<HTMLDivElement> {
   /** Chat tail direction: 'right' for user messages, 'left' for others, 'none' for no tail */
@@ -36,7 +37,7 @@ const LiquidGlassBubble = React.forwardRef<HTMLDivElement, LiquidGlassBubbleProp
     };
 
     const { theme, themeChoice } = useAppTheme();
-    const isLightTheme = (theme === 'light' || themeChoice === 'system-light');
+    const isLightTheme = isLightChoice(themeChoice);
 
     return (
       <div ref={ref} className={cn("relative group", className)} {...props}>

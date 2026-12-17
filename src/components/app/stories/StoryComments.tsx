@@ -10,6 +10,7 @@ import { addStoryComment, deleteStoryComment, getStoryComments, type StoryCommen
 import { localAge } from './story-utils';
 import { MomentComment } from './moment-icons';
 import { BoldText } from '@/lib/bold-markup';
+import { personName } from '@/lib/person-name';
 
 /** Public comments under a moment: everyone who can see it can read them. */
 export function StoryComments({ item, signedIn, onOpen, onClose, onSignIn, onCount }: {
@@ -92,7 +93,7 @@ export function StoryComments({ item, signedIn, onOpen, onClose, onSignIn, onCou
   const line = (c: StoryComment, reply: boolean) => {
     const a = c.author;
     const face = a.avatarImageUrl ? buildAvatarUrl(a.address, a.avatarImageUrl) : buildAvatarCdnFallbackUrl(a.address, undefined);
-    const name = a.displayName || a.username || a.address.slice(0, 8);
+    const name = personName(a);
     return (
       <div key={c.id} className={`grid grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-3 py-2 ${reply ? 'pl-11' : ''}`} data-sv-comment-reply={reply ? '' : undefined}>
         <button type="button" onClick={() => onOpen(a.address)} aria-label={name}>

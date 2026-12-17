@@ -169,11 +169,19 @@ export function usePostBgHold(enabled: boolean, onOpen: (held?: HTMLElement | nu
   }, []);
 
   const onPointerDown = useCallback((e: React.PointerEvent) => {
+    // A completed hold whose click never reached the host (the picker opened
+    // over it) must not swallow the next tap, such as Change cover.
+    state.current.fired = false;
     if (!enabled || (e.pointerType === 'mouse' && e.button !== 0)) return;
     // The profile picture and banner have their own hold menu.
     if ((e.target as Element).closest?.('[data-profile-image-target]')) return;
     const host = hostRef.current;
     if (!host) return;
+    if (!selector) {
+      // Buttons and links in the header keep their own press.
+      const hit = (e.target as Element).closest?.(HOLD_SKIP);
+      if (hit && host.contains(hit)) return;
+    }
     if (selector) {
       const target = e.target as HTMLElement;
       const item = target.closest(selector);

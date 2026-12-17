@@ -27,7 +27,7 @@ import Radio from "@/components/ui/cut-icons/live";
 import Coins from "@/components/ui/cut-icons/coins";
 
 import ArrowLeft from "@/components/ui/cut-icons/back";
-import ThumbsUp from "@/components/ui/cut-icons/like";
+import { PostLikeIcon } from '@/components/app/cards/PostLikeIcon';
 import MessageSquare from "@/components/ui/cut-icons/messages";
 import User from "@/components/ui/cut-icons/profile";
 import Plus from "@/components/ui/cut-icons/add";
@@ -46,6 +46,7 @@ import type { EditionChoice } from '@/lib/api/dehub/content';
 import { CollectorPanel } from '@/components/app/collect/CollectorPanel';
 import { useEdition } from '@/hooks/use-edition';
 import { getChainConfig } from '@/lib/contracts/dhb-token';
+import { personName, personHandle } from '@/lib/person-name';
 
 const collectionFor = (chainId: number) => {
   try {
@@ -405,7 +406,7 @@ export default function PostInfoPage() {
   const onTab = (...tabs: (StatsPart | 'ownership')[]) => !showStatsPanel || tabs.includes(infoTab);
   
   // Get creator info
-  const creatorName = nftInfo.minterDisplayName || nftInfo.mintername || truncateAddress(nftInfo.minter);
+  const creatorName = personName({ displayName: nftInfo.minterDisplayName, username: nftInfo.mintername });
   const creatorAvatar = buildAvatarUrl(nftInfo.minter, nftInfo.minterAvatarUrl);
 
   return (
@@ -618,8 +619,8 @@ export default function PostInfoPage() {
               </div>
               <div className="flex-1 min-w-0">
                 <p className="text-white font-medium truncate">{creatorName}</p>
-                <p className="text-sm font-mono text-white/60 truncate">
-                  {truncateAddress(nftInfo.minter)}
+                <p className="text-sm text-white/60 truncate">
+                  {personHandle({ username: nftInfo.mintername })}
                 </p>
               </div>
               <button
@@ -848,7 +849,7 @@ export default function PostInfoPage() {
               
               {/* Likes */}
               <div className="bg-white/5 rounded-lg p-3 flex items-center gap-3">
-                <ThumbsUp className="w-5 h-5 text-white" />
+                <PostLikeIcon className="w-5 h-5 text-white" />
                 <div>
                   <p className="text-lg font-bold text-white">{formatCount(likes)}</p>
                   <p className="text-xs text-white/60">{t('postInfo.likes')}</p>

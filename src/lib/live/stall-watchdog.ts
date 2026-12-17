@@ -19,6 +19,7 @@ export interface LiveStallWatchOptions {
   stallMs: number;
   /** Called on each freeze; `count` is 1 for the first in a row. */
   onStall: (count: number) => void;
+  onProgress?: () => void;
   /** Extra gate, e.g. "playback was requested". Defaults to always. */
   shouldWatch?: () => boolean;
   /** WebRTC can keep its audio clock moving while the picture is frozen. */
@@ -45,7 +46,7 @@ function presentedFrames(video: HTMLVideoElement): number | null {
 export function watchLiveProgress(
   video: HTMLVideoElement,
   {
-    stallMs, onStall, shouldWatch, preferVideoFrames,
+    stallMs, onStall, onProgress, shouldWatch, preferVideoFrames,
     watchInPictureInPicture = false, watchWhilePaused = false,
   }: LiveStallWatchOptions,
 ): () => void {
@@ -72,14 +73,17 @@ export function watchLiveProgress(
     }
     const time = video.currentTime;
     const frames = presentedFrames(video);
-    const framesMoved = frames !== lastFrames;
+    const framesMoved = frames != null && (lastFrames == null || frames > lastFrames);
     const useFrames = preferVideoFrames?.() && frames != null && lastFrames != null;
-    const moved = framesMoved || (!useFrames && time !== lastTime);
+    // A decoder reset or our own recovery seek is not proof of playback.
+    const moved = !video.paused && !video.seeking &&
+      (framesMoved || (!useFrames && time > lastTime));
     lastTime = time;
     lastFrames = frames;
     if (moved) {
       stillFor = 0;
       stalls = 0;
+      onProgress?.();
       return;
     }
     stillFor += CHECK_EVERY_MS;

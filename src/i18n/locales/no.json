@@ -1,9 +1,74 @@
 {
-  "whySeeing": {"menu": "Hvorfor ser jeg dette?", "title": "Hvorfor ser jeg dette?", "subtitle": "Hovedgrunnene til at dette innlegget er i feeden din.", "reasonBoosted": "Det er boostet: noen har betalt for å vise det til flere.", "reasonFollowing": "Du følger {{name}}.", "reasonFollowedTag": "Du følger {{topic}}.", "reasonTopic": "Det handler om {{topic}}.", "reasonPopular": "Mange liker og kommenterer det.", "reasonNewCreator": "Det er fra en nyere skaper vi hjelper folk med å oppdage.", "reasonRecent": "Det ble publisert det siste døgnet.", "reasonDiscover": "Det er her for å hjelpe deg å finne skapere utover dem du følger.", "tuneTitle": "Juster feeden din", "more": "Mer som dette", "moreTopicHint": "Følg {{topic}} så innleggene havner i Følger-feeden din", "moreCreatorHint": "Følg {{name}}", "moreDone": "Skjønner. Du får se flere innlegg om {{topic}}.", "fewer": "Mindre som dette", "fewerHint": "Skjul dette innlegget og se færre lignende", "mute": "Demp {{topic}}", "muteHint": "Skjul innlegg med denne taggen fra feedene dine. Angre når som helst under Dempede ord.", "muteDone": "{{topic}} er dempet. Innlegg med den er skjult fra feedene dine."},
-  "audienceWeeks": {"loadFailed": "Kunne ikke laste inn publikummet ditt", "empty": "Ingen innloggede seere i disse ukene ennå.", "soonBody": "Nye, tilbakevendende og faste seere og følgere vises her uke for uke.", "soonTitle": "Publikum per uke kommer snart", "howCounted": "Nye: ser innleggene dine for første gang. Tilbakevendende: har sett dem før. Faste: så i 3 av de siste 4 ukene. Følgere: seere som følger deg. Kun innloggede seere.", "perWeek": "Seere per uke", "followersShare": "{{pct}}% av seerne", "followers": "Følgere", "regular": "Faste", "returning": "Tilbakevendende", "new": "Nye", "last7": "siste 7 dager", "title": "Publikum per uke"},
-  "charts": {"noPrevious": "Ikke nok historikk til å sammenligne dette tidsrommet", "total": "Totalt", "previous": "Forrige periode", "change": "{{abs}} ({{pct}}%) mot forrige periode", "compare": "Sammenlign med forrige periode"},
-  "buildActivity": {"loadingSource": "Laster inn …", "sourceError": "Kunne ikke laste inn kilden. Prøv igjen", "parentFolder": "Overordnet mappe", "docsOnly": "Kun dokumentasjon", "people": "Personer", "repositories": "Repositorier", "copyLink": "Kopier Riftn Git-lenke", "linkCopied": "Lenke kopiert", "share": "Del", "backToBuild": "← Build"},
-  "upload": {"editVideo": "Rediger video"},
+  "chat": {
+    "invalidFile": "Chatvedlegget støttes ikke.",
+    "emptyFile": "Denne filen er tom.",
+    "photoUploading": "Laster opp bilde",
+    "fileTooBig": "Filen er over {{size}} MB. Velg en mindre."
+  },
+  "freeImages": {
+    "coverNote": "Gratis bilder fra nettet. Når eieren ber om kreditering, legges den til på slutten av artikkelen din.",
+    "coverCredit": "Forsidebilde: {{creator}}, {{license}}, via {{source}}"
+  },
+  "whySeeing": {
+    "menu": "Hvorfor ser jeg dette?",
+    "title": "Hvorfor ser jeg dette?",
+    "subtitle": "Hovedgrunnene til at dette innlegget er i feeden din.",
+    "reasonBoosted": "Det er boostet: noen har betalt for å vise det til flere.",
+    "reasonFollowing": "Du følger {{name}}.",
+    "reasonFollowedTag": "Du følger {{topic}}.",
+    "reasonTopic": "Det handler om {{topic}}.",
+    "reasonPopular": "Mange liker og kommenterer det.",
+    "reasonNewCreator": "Det er fra en nyere skaper vi hjelper folk med å oppdage.",
+    "reasonRecent": "Det ble publisert det siste døgnet.",
+    "reasonDiscover": "Det er her for å hjelpe deg å finne skapere utover dem du følger.",
+    "tuneTitle": "Juster feeden din",
+    "more": "Mer som dette",
+    "moreTopicHint": "Følg {{topic}} så innleggene havner i Følger-feeden din",
+    "moreCreatorHint": "Følg {{name}}",
+    "moreDone": "Skjønner. Du får se flere innlegg om {{topic}}.",
+    "fewer": "Mindre som dette",
+    "fewerHint": "Skjul dette innlegget og se færre lignende",
+    "mute": "Demp {{topic}}",
+    "muteHint": "Skjul innlegg med denne taggen fra feedene dine. Angre når som helst under Dempede ord.",
+    "muteDone": "{{topic}} er dempet. Innlegg med den er skjult fra feedene dine."
+  },
+  "audienceWeeks": {
+    "loadFailed": "Kunne ikke laste inn publikummet ditt",
+    "empty": "Ingen innloggede seere i disse ukene ennå.",
+    "soonBody": "Nye, tilbakevendende og faste seere og følgere vises her uke for uke.",
+    "soonTitle": "Publikum per uke kommer snart",
+    "howCounted": "Nye: ser innleggene dine for første gang. Tilbakevendende: har sett dem før. Faste: så i 3 av de siste 4 ukene. Følgere: seere som følger deg. Kun innloggede seere.",
+    "perWeek": "Seere per uke",
+    "followersShare": "{{pct}}% av seerne",
+    "followers": "Følgere",
+    "regular": "Faste",
+    "returning": "Tilbakevendende",
+    "new": "Nye",
+    "last7": "siste 7 dager",
+    "title": "Publikum per uke"
+  },
+  "charts": {
+    "noPrevious": "Ikke nok historikk til å sammenligne dette tidsrommet",
+    "total": "Totalt",
+    "previous": "Forrige periode",
+    "change": "{{abs}} ({{pct}}%) mot forrige periode",
+    "compare": "Sammenlign med forrige periode"
+  },
+  "buildActivity": {
+    "loadingSource": "Laster inn …",
+    "sourceError": "Kunne ikke laste inn kilden. Prøv igjen",
+    "parentFolder": "Overordnet mappe",
+    "docsOnly": "Kun dokumentasjon",
+    "people": "Personer",
+    "repositories": "Repositorier",
+    "copyLink": "Kopier Riftn Git-lenke",
+    "linkCopied": "Lenke kopiert",
+    "share": "Del",
+    "backToBuild": "← Build"
+  },
+  "upload": {
+    "editVideo": "Rediger video"
+  },
   "collected": {
     "removeShown": "Fjern {{name}} fra lommeboken din",
     "oldestFirst": "Eldste først",
@@ -875,6 +940,10 @@
     "heading": "Riftn Shorts"
   },
   "settings": {
+    "christmasDecor": "Julepynt",
+    "christmasDecorDesc": "Festlige ikoner og lys til 6. januar",
+    "doubleTapReactionDesc": "På telefoner dobbelttrykker du på et innlegg for å sende den. Hold inne for å velge en annen reaksjon.",
+    "doubleTapReaction": "Dobbelttrykk-reaksjon",
     "notificationShowCount": "Vis tallet på bjellen",
     "notificationShowCountDesc": "Se hvor mange varsler som er uleste i stedet for bare gløden",
     "messagesShowCount": "Vis tallet på Meldinger",
@@ -2373,7 +2442,34 @@
   },
   "features": {
     "videoEditFailed": "Kunne ikke eksportere denne videoen. Avbryt for å beholde originalen.",
-    "topBuilders": {"splitBreakdown": "{{shipped}} publisert ({{sp}}) · {{votes}} oppstemmer ({{vp}}) · {{comments}} kommentarer ({{cp}}) · {{replies}} Build-svar ({{rp}})", "showEveryone_other": "Vis alle {{count}} byggere", "showEveryone_one": "Vis {{count}} bygger", "replyBreakdown": "{{shipped}} sendt inn ({{sp}}) · {{votes}} stemmer ({{vp}}) · {{comments}} kommentarer + {{replies}} svar ({{cp}})", "infoReply": "for ditt første svar etter hver assistentmelding på ditt eget Build (opptil {{n}} per Build)", "commentCap": "Kommentarer gir opptil {{n}} poeng per periode. Svar på Build teller i tillegg, opptil {{r}} poeng per Build.", "you": "Du", "votes": "Stemmer", "viewProfile": "Se profil", "title": "Toppbyggere", "showMore": "Vis {{n}} til", "showLess": "Vis mindre", "shipped": "Levert", "pts": "{{n}} poeng", "pt": "1 poeng", "points": "Poeng", "month": "Denne måneden", "join": "Publiser en prompt som blir lansert for å komme på tavlen", "infoVote": "per oppstemme på forespørslene dine", "infoTitle": "Slik fungerer poeng", "infoShipped": "per lansert forespørsel", "infoLabel": "Slik fungerer poeng", "infoComment": "per kommentar på andres forespørsel", "gap": "{{n}} poeng for å gå forbi {{name}}", "comments": "Kommentarer", "allTime": "Hele tiden"},
+    "topBuilders": {
+      "splitBreakdown": "{{shipped}} publisert ({{sp}}) · {{votes}} oppstemmer ({{vp}}) · {{comments}} kommentarer ({{cp}}) · {{replies}} Build-svar ({{rp}})",
+      "showEveryone_other": "Vis alle {{count}} byggere",
+      "showEveryone_one": "Vis {{count}} bygger",
+      "replyBreakdown": "{{shipped}} sendt inn ({{sp}}) · {{votes}} stemmer ({{vp}}) · {{comments}} kommentarer + {{replies}} svar ({{cp}})",
+      "infoReply": "for ditt første svar etter hver assistentmelding på ditt eget Build (opptil {{n}} per Build)",
+      "commentCap": "Kommentarer gir opptil {{n}} poeng per periode. Svar på Build teller i tillegg, opptil {{r}} poeng per Build.",
+      "you": "Du",
+      "votes": "Stemmer",
+      "viewProfile": "Se profil",
+      "title": "Toppbyggere",
+      "showMore": "Vis {{n}} til",
+      "showLess": "Vis mindre",
+      "shipped": "Levert",
+      "pts": "{{n}} poeng",
+      "pt": "1 poeng",
+      "points": "Poeng",
+      "month": "Denne måneden",
+      "join": "Publiser en prompt som blir lansert for å komme på tavlen",
+      "infoVote": "per oppstemme på forespørslene dine",
+      "infoTitle": "Slik fungerer poeng",
+      "infoShipped": "per lansert forespørsel",
+      "infoLabel": "Slik fungerer poeng",
+      "infoComment": "per kommentar på andres forespørsel",
+      "gap": "{{n}} poeng for å gå forbi {{name}}",
+      "comments": "Kommentarer",
+      "allTime": "Hele tiden"
+    },
     "prompts": "Prompter",
     "queued": "I kø",
     "promptPageTitle": "Bygg",
@@ -2715,6 +2811,16 @@
   "tv": {
     "filterCountries": "Land",
     "filterThemes": "Temaer",
+    "filterMovies": "Filmer",
+    "filterSports": "Sport",
+    "themeBusiness": "Næringsliv",
+    "themeEntertainment": "Underholdning",
+    "themeEducation": "Utdanning",
+    "themeKids": "Barn",
+    "themeMusic": "Musikk",
+    "themeNews": "Nyheter",
+    "themeReligious": "Religion",
+    "themeOther": "Annet",
     "sortMostChannels": "Flest kanaler",
     "sortAZ": "A til Å",
     "filterCountry": "Land",
@@ -3440,6 +3546,7 @@
     "requestSeeIt": "Se det på Bygg"
   },
   "comments": {
+    "attachUploadFailed": "Kunne ikke legge ved filen. Sjekk tilkoblingen og prøv igjen.",
     "reportComment": "Rapportkommentar",
     "reportCommentTitle": "Rapporter denne kommentaren",
     "reportCommentDescription": "Fortell oss hva som er galt med denne kommentaren, så vil moderatorene våre gjennomgå den.",
@@ -4563,6 +4670,24 @@
     }
   },
   "superpowers": {
+    "flareNotified_other": "{{label}} varslet {{count}} personer",
+    "flareNotified_one": "{{label}} varslet {{count}} person",
+    "errors": {
+      "flareFailed": "Kunne ikke sende den Signal Flare",
+      "tooManyRunning": "Du kan ha {{max}} boosts aktive eller i kø samtidig",
+      "matureBlocked": "Innlegg for voksne kan ikke boostes til den offentlige feeden",
+      "ownPostsOnly": "Du kan bare booste dine egne innlegg",
+      "publicOnly": "Bare offentlige innlegg kan boostes",
+      "postUnavailable": "Det innlegget er ikke tilgjengelig",
+      "notAvailable": "Den superkraften er ikke tilgjengelig ennå",
+      "unlocksAt": "{{power}} låses opp ved {{tier}}",
+      "needsBadge": "SuperPowers krever et staking-merke. Stake tokens for å låse dem opp.",
+      "notificationNoSchedule": "Varslingskrefter sendes umiddelbart og kan ikke planlegges",
+      "boostsUsedUp": "Du har brukt alle {{total}} boosts i denne perioden. Flere {{date}}.",
+      "flaresUsedUp": "Du har brukt alle {{total}} Signal Flares i denne perioden. Flere {{date}}.",
+      "flareAlreadySent": "Du har allerede sendt en flare for det innlegget",
+      "flareCooldown": "Du kan sende én Signal Flare hver 24. time"
+    },
     "title": "Superkrefter",
     "intro": "Et merke kjøper mer enn ikonet ved siden av navnet ditt. Hver fjortende dag gir det boost — hver av dem setter et innlegg i slotten øverst i hjemmefeeden. Tretten nivåer, tretten krefter, én opplåsing per trinn.",
     "boost": "Boost",
@@ -5086,7 +5211,13 @@
     "shopAllowanceUsed": "{{allowance}} av {{allowance}} brukt. Stak mer Riftn-tokens for et høyere badge og en annen plass."
   },
   "stages": {
-    "crowdEnergy": {"onFire": "I brann", "buzzing": "Yrende", "warming": "Varmer opp", "quiet": "Stille", "title": "Publikumsenergi"},
+    "crowdEnergy": {
+      "onFire": "I brann",
+      "buzzing": "Yrende",
+      "warming": "Varmer opp",
+      "quiet": "Stille",
+      "title": "Publikumsenergi"
+    },
     "lowerHand": "Senk hånden",
     "raiseHand": "Løft hånden",
     "show": "Vis",
@@ -8313,6 +8444,9 @@
     "notEnoughTokensForBounty": "Ikke nok tokens. Trenger {{need}} tokens, men har {{have}}."
   },
   "events": {
+    "coverUploadFailed": "Kunne ikke laste opp bildet. Prøv et annet, eller fjern det.",
+    "removeCover": "Fjern bilde",
+    "changeCover": "Bytt bilde",
     "seoTitle": "Hendelser: Møter & Samfunnshendelser på Riftn",
     "seoDescription": "Gjennomgå kommende Riftn-samfunnshendelser, meld deg på møter og arrangér dine egne hendelser på den de sentraliserte, bruker-eide sosiale plattformen.",
     "defaultSeoDescription": "Samfunnshendelse på Riftn.",
@@ -9315,6 +9449,8 @@
     "yourChannelHint": "Lim inn kanaladressen din – brukernavnet i seg selv fungerer også."
   },
   "calls": {
+    "reconnecting": "Kobler til på nytt...",
+    "ringing": "Ringer...",
     "voiceCall": "Riftn-taleanrop",
     "videoCall": "Riftn-videosamtale",
     "incoming": "Innkommende anrop",

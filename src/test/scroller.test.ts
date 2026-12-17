@@ -5,6 +5,8 @@ import { toReelShort } from '@/lib/profile-reel';
 import { isVideoSlide } from '@/lib/short-video';
 import { isBuildingTheme } from '@/lib/building-theme';
 import { expect, it } from 'vitest';
+import { effectiveTheme } from '@/contexts/ThemeContext';
+import { LIGHT_PAIRS, SCROLLER_LIGHT, isLightChoice } from '@/lib/theme-light';
 
 const read = (path: string) => readFileSync(resolve(__dirname, '..', path), 'utf8');
 
@@ -26,8 +28,8 @@ it('keeps kids and pinned posts on the standard feed and restricts Following', (
 it('marks unfinished themes in Settings and excludes them from first-run choices', () => {
   const options = read('pages/app/SettingsPage.tsx').split('const THEME_OPTIONS = [')[1].split('];')[0];
   const names = [...options.matchAll(/value: '([^']+)'/g)].map(match => match[1]);
-  expect(names.slice(-2)).toEqual(['scroller', 'immersive']);
-  expect(names.filter(isBuildingTheme)).toEqual(['colourful', 'scroller', 'immersive']);
+  expect(names.slice(-3)).toEqual(['scroller', 'scroller-light', 'immersive']);
+  expect(names.filter(isBuildingTheme)).toEqual(['colourful', 'scroller', 'scroller-light', 'immersive']);
   expect(names.filter(value => !isBuildingTheme(value))).toContain('system');
   expect(read('components/app/login/LoginProfileStep.tsx')).toContain('!isBuildingTheme(value)');
   expect(read('components/app/settings/ThemePreviewCard.tsx')).toContain('isBuildingTheme(value) &&');
@@ -124,6 +126,17 @@ it('carries Scroller through page controls and portal surfaces', () => {
   }
 });
 
+it('gives Scroller its own light mode and keeps the light toggle inside a theme', () => {
+  expect(effectiveTheme(SCROLLER_LIGHT)).toBe('scroller');
+  expect(isLightChoice(SCROLLER_LIGHT)).toBe(true);
+  expect(LIGHT_PAIRS).toEqual({ system: 'system-light', minimal: 'light', scroller: 'scroller-light' });
+  expect(read('styles/scroller.css')).toContain('html[data-theme="scroller"][data-system-tone="light"]');
+  const toggle = read('hooks/use-theme-toggle.ts');
+  expect(toggle).toContain('available');
+  expect(toggle).not.toContain("'system-light'");
+  expect(read('pages/app/SettingsPage.tsx')).toContain('{mode.available && (');
+});
+
 it('keeps Scroller search focus, follow states and horizontal tabs distinct', () => {
   const css = read('styles/scroller.css');
   expect(read('components/ui/tabs.tsx')).toContain('data-page-tabs');
@@ -131,4 +144,40 @@ it('keeps Scroller search focus, follow states and horizontal tabs distinct', ()
   expect(css).toContain('--search-depth-focus: inset 0 0 0 1px var(--scroller-accent)');
   expect(css).toContain('&[data-fc-follow]:enabled');
   expect(css).toContain('[data-on-media] *, [data-keep-dark], [data-keep-white], [data-media-tile]');
+});
+
+it('applies the phone layout choice without reserving a column for bottom actions', () => {
+  const viewer = read('components/app/cards/ShortsViewer.tsx');
+  expect(viewer).toContain("localStorage.setItem('shorts-button-position', next)");
+  expect(viewer).toContain('data-scroller-rail={desktop || side ?');
+  expect(viewer).toContain('data-scroller-compact={scrollerPost && side && !desktop');
+  expect(read('styles/scroller.css')).toContain(':has([data-scroller-compact]) [data-scroller-caption]');
+});
+
+it('gives Scroller its own light mode and keeps the light toggle inside a theme', () => {
+  expect(effectiveTheme(SCROLLER_LIGHT)).toBe('scroller');
+  expect(isLightChoice(SCROLLER_LIGHT)).toBe(true);
+  expect(LIGHT_PAIRS).toEqual({ system: 'system-light', minimal: 'light', scroller: 'scroller-light' });
+  expect(read('styles/scroller.css')).toContain('html[data-theme="scroller"][data-system-tone="light"]');
+  const toggle = read('hooks/use-theme-toggle.ts');
+  expect(toggle).toContain('available');
+  expect(toggle).not.toContain("'system-light'");
+  expect(read('pages/app/SettingsPage.tsx')).toContain('{mode.available && (');
+});
+
+it('gives selectable preview themes the same localized badge and accessible status', () => {
+  const picker = read('components/app/settings/ThemePreviewCard.tsx');
+  expect(picker).toContain('isBuildingTheme(value) ? `${label}: ${previewLabel}` : label');
+  expect(picker).toContain('>{previewLabel}</span>');
+  expect(picker).not.toContain('settings.themeBuilding');
+});
+
+it('pairs selected filter ink with each chip and keeps Explore categories distinct', () => {
+  const css = read('styles/scroller.css');
+  const row = read('components/app/feeds/GlassFilterRow.tsx');
+  expect(row).toContain('aria-pressed={isActive}');
+  expect(row).toContain('data-filter-option');
+  expect(css).toContain('[data-filter-option][aria-pressed="true"]');
+  expect(css).toContain('[data-explore-category-underline]');
+  expect(css).toContain('[data-kit-pill]:has([data-explore-pill-search])');
 });

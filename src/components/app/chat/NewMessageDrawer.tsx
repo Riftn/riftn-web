@@ -30,6 +30,7 @@ import { getBlockList, getFollowList, type DeHubConversation, type DeHubUser } f
 import { rankNewMessageSuggestions } from '@/lib/new-message-suggestions';
 import { buildAvatarUrl, extractAvatarPath } from '@/lib/media-url';
 import { cn } from '@/lib/utils';
+import { personName } from '@/lib/person-name';
 
 export interface NewMessageDrawerHandle {
   /** Call inside the tap that opens the drawer: raises the keyboard right away (iOS only allows that during a tap). */
@@ -51,7 +52,7 @@ interface NewMessageDrawerProps {
 type Person = DeHubUser & { _followsYou?: boolean; followedAt?: string };
 
 const addrOf = (u: Partial<DeHubUser> | undefined | null) => (u?.address || '').toLowerCase();
-const nameOf = (u: Partial<DeHubUser>) => u.displayName || u.display_name || u.username || `${(u.address || '').slice(0, 6)}…`;
+const nameOf = (u: Partial<DeHubUser>) => personName(u);
 
 type Loose = Record<string, unknown>;
 type BadgeLockProp = React.ComponentProps<typeof BadgeIcon>['badgeLock'];

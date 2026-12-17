@@ -8,6 +8,7 @@
  */
 
 import { noteCoAuthors } from '@/lib/co-author-store';
+import { homeRecoveryDelay } from '@/lib/homeRecoveryDelay';
 import { isSignInWall, noteSignInWall } from '@/lib/sign-in-wall';
 import { useEffect, useMemo, useState } from 'react';
 import { useInfiniteQuery, useQuery, useQueryClient, keepPreviousData, type QueryClient } from '@tanstack/react-query';
@@ -784,6 +785,7 @@ async function fetchUnifiedFeedFromAPI(
 
 interface UseUnifiedFeedOptions extends Omit<UnifiedFeedParams, 'page'> {
   enabled?: boolean;
+  recoverHome?: boolean;
 }
 
 /**
@@ -820,6 +822,9 @@ async function loadUnifiedFeedPage(args: {
 
   // Filter out blocked creators and live posts that never aired.
   // Normalize timestamp fields so downstream mappers/cache always get a real ISO date.
+  if (!isSignInWall(response) && (response.status === false || !Array.isArray(response.result))) {
+    throw new Error('Invalid feed response');
+  }
   const filteredItems = (response.result || [])
     .map(item => ({
       ...item,
@@ -889,7 +894,7 @@ export function findCachedFeedPost(
  * hook, so the mounted hook adopts the prefetched page instead of refetching.
  */
 export function prefetchUnifiedFeed(queryClient: QueryClient, options: UseUnifiedFeedOptions = {}) {
-  const { enabled: _enabled = true, limit = 20, ...params } = options;
+  const { enabled: _enabled = true, recoverHome: _recoverHome, limit = 20, ...params } = options;
   // AuthProvider seeds walletAddress from this same localStorage key, so the
   // key computed here matches the one the mounted hook computes.
   const viewer = getFeedViewer();
@@ -911,7 +916,7 @@ export function prefetchUnifiedFeed(queryClient: QueryClient, options: UseUnifie
  */
 export function useUnifiedFeed(options: UseUnifiedFeedOptions = {}) {
   const queryClient = useQueryClient();
-  const { enabled = true, limit = 20, ...params } = options;
+  const { enabled = true, recoverHome = false, limit = 20, ...params } = options;
   const { isAuthenticated, walletAddress } = useAuth();
   
   // Fetch dynamic block list for authenticated users
@@ -984,6 +989,11 @@ export function useUnifiedFeed(options: UseUnifiedFeedOptions = {}) {
     refetchOnMount: true,
     refetchOnReconnect: true,
     retry: (failures, error) => error.name !== 'AbortError' && failures < 2,
+    refetchIntervalInBackground: false,
+    refetchInterval: recoverHome && enabled ? ({ state }) => homeRecoveryDelay(
+      state.status === 'error', !!state.data?.pages.some(page => page.items.length > 0),
+      state.errorUpdateCount,
+    ) : false,
     placeholderData: keepPreviousData,
   });
 }

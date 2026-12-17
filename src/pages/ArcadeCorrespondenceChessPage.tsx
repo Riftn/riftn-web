@@ -23,13 +23,14 @@ import {
   chessAction, chessComputer, chessCreate, chessDraw, chessGet, chessList, chessMove, fenBoard,
   type ChessGame, type ChessLevel, type ChessPickReveal, type GamePlayer,
 } from '@/lib/api/dehub/games';
+import { personName } from '@/lib/person-name';
 
 const PAGE_URL = 'https://riftn.com/arcade/correspondence-chess';
 const DAY_CHOICES = [1, 2, 3, 5, 7];
 const LEVELS: ChessLevel[] = ['easy', 'normal', 'strong'];
 const COMPUTER = 'computer';
 
-const nameOf = (p: GamePlayer | null | undefined) => (p ? p.displayName || (p.username ? `@${p.username}` : `${p.address.slice(0, 6)}…`) : '');
+const nameOf = (p: GamePlayer | null | undefined) => (p ? personName(p) : '');
 
 function errorText(error: unknown) {
   return error instanceof Error ? error.message : String(error);

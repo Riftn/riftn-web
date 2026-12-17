@@ -14,7 +14,7 @@ import { useCallback, useEffect, useState, type RefObject } from 'react';
 import ArrowLeft from "@/components/ui/cut-icons/back";
 import Pause from "@/components/ui/cut-icons/pause";
 import Play from "@/components/ui/cut-icons/play";
-import ThumbsUp from "@/components/ui/cut-icons/like";
+import { PostLikeIcon } from '@/components/app/cards/PostLikeIcon';
 import { Music2 } from 'lucide-react';
 
 import { useTranslation } from 'react-i18next';
@@ -202,7 +202,7 @@ export function StageMiniPlayer({ rootRef, kind, title, subtitle, thumbnail, onB
           data-engaged={liked ? 'like' : undefined}
           className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px]"
         >
-          <ThumbsUp className={cn('h-5 w-5', liked && 'fill-current')} />
+          <PostLikeIcon liked={liked} className={cn('h-5 w-5', liked && 'fill-current')} />
         </button>
       </div>
     </div>,

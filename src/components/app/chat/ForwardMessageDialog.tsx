@@ -43,7 +43,7 @@ function convName(conv: DeHubConversation): string {
     other?.displayName ||
     (other as any)?.display_name ||
     other?.username ||
-    (other?.address ? `${other.address.slice(0, 6)}...${other.address.slice(-4)}` : _translateCopy("copy.b512d97e7cbf", { defaultValue: "User" }))
+    _translateCopy("copy.b512d97e7cbf", { defaultValue: "User" })
   );
 }
 

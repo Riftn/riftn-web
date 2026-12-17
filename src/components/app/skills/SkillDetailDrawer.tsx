@@ -11,6 +11,7 @@ import { toast } from 'sonner';
 import { useAuth } from '@/contexts/AuthContext';
 import { useDeleteSkill, type UserSkill } from '@/hooks/use-user-skills';
 import { SkillShareButton } from './SkillShareButton';
+import { PersonName } from '@/components/app/person/PersonName';
 
 interface Props {
   skill: UserSkill | null;
@@ -56,7 +57,7 @@ export function SkillDetailDrawer({ skill, open, onOpenChange, onEdit }: Props) 
           <p className="text-sm text-zinc-300">{skill.description}</p>
           <div>
             <div className="text-xs text-zinc-500 mb-1">{t('skills.creator')}</div>
-            <div className="text-sm text-white">@{skill.creator_username || skill.creator_wallet_address.slice(0, 8)} · {t('skills.usesCount', { count: skill.usage_count })}</div>
+            <div className="text-sm text-white"><PersonName handle address={skill.creator_wallet_address} person={{ username: skill.creator_username }} /> · {t('skills.usesCount', { count: skill.usage_count })}</div>
           </div>
           <div>
             <div className="text-xs text-zinc-500 mb-1">{t('skills.triggerPhrases')}</div>

@@ -53,3 +53,9 @@ export function liveSwipeDirection(dx: number, dy: number): 1 | -1 | null {
   const distance = Math.abs(dy);
   return distance > 40 && distance > Math.abs(dx) ? (dy < 0 ? 1 : -1) : null;
 }
+
+/** The room a swipe lands on, in Live tab order. Null at either end: the list does not wrap. */
+export function liveSwipeNeighbour(rooms: readonly string[], index: number, direction: 1 | -1): string | null {
+  if (index < 0) return null;
+  return rooms[index + direction] ?? null;
+}

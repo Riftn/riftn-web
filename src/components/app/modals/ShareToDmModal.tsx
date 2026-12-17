@@ -332,7 +332,7 @@ export function ShareToDmModal({ open, onOpenChange, url, aboveMoment }: ShareTo
               const status = rowStatus[key] || "idle";
               const avatarUrl = buildAvatarUrl(u?.address || '', u?.avatarImageUrl || u?.avatarUrl);
               const name = u?.displayName || u?.username ||
-                (u?.address ? `${u.address.slice(0, 6)}...${u.address.slice(-4)}` : _copy("copy.b512d97e7cbf", { defaultValue: "User" }));
+                _copy("copy.b512d97e7cbf", { defaultValue: "User" });
               const fee = conversationFeeOf(conv);
               return (
                 <RecipientRow

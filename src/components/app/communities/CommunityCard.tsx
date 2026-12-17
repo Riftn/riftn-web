@@ -8,6 +8,7 @@ import { useTranslation } from 'react-i18next';
 import type { Community } from '@/hooks/use-communities';
 import { storageImage, deviceWidth } from '@/lib/media-url';
 import { useAppTheme } from '@/contexts/ThemeContext';
+import { isLightChoice } from '@/lib/theme-light';
 
 import { formatCount } from '@/lib/format-count';
 function formatRelativeTime(dateString: string): string {
@@ -34,7 +35,7 @@ export function CommunityCard({ community, isMember, role, unreadCount, onClick 
   const { t: _copy } = _useCopy();
   const { t } = useTranslation();
   const { theme, themeChoice } = useAppTheme();
-  const isLight = theme === 'light' || themeChoice === 'system-light';
+  const isLight = isLightChoice(themeChoice);
   const isOwner = role === 'owner';
   const description = community.description || '';
 

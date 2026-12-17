@@ -12,6 +12,8 @@ import { TradePanel } from '@/components/app/launchpad/TradePanel';
 import { BondingCurveProgress } from '@/components/app/launchpad/BondingCurveProgress';
 import { FeeBreakdown } from '@/components/app/launchpad/FeeBreakdown';
 import { ThemedIcon } from '@/components/app/war/WarHudIcon';
+import { PersonName } from '@/components/app/person/PersonName';
+import { usePersonName } from '@/hooks/use-person-name';
 
 /** Curve type and status are database slugs; the panel wants the reader's language. */
 const CURVE_KEYS: Record<string, string> = {
@@ -39,6 +41,7 @@ export default function LaunchpadCoinPage() {
   const base = getLaunchpadBase(location.pathname);
   const { data: token, isLoading, isError, refetch } = useLaunchpadToken(mintId);
   const { data: trades = [] } = useLaunchpadTrades(mintId);
+  const creatorName = usePersonName(token?.creator_address);
 
   if (isLoading) return <div className="p-6 text-white/60">{t('launchpad.loading')}</div>;
   if (isError) return (
@@ -79,7 +82,7 @@ export default function LaunchpadCoinPage() {
         </div>
         <div className="flex-1 min-w-0">
           <h1 className="text-white text-xl md:text-2xl font-bold truncate">{token.name} <span className="text-white/50 text-sm uppercase">${token.symbol}</span></h1>
-          <div className="text-white/60 text-xs mt-0.5">{t('launchpad.byCreator', { creator: `${token.creator_address.slice(0, 6)}…${token.creator_address.slice(-4)}` })} · {token.chain_id === 8453 ? 'Base' : 'BNB'}</div>
+          <div className="text-white/60 text-xs mt-0.5">{t('launchpad.byCreator', { creator: creatorName })} · {token.chain_id === 8453 ? 'Base' : 'BNB'}</div>
         </div>
         <BondingCurveProgress progressBps={token.progress_bps} size={64} />
       </div>
@@ -118,7 +121,7 @@ export default function LaunchpadCoinPage() {
               {trades.map(trade => (
                 <div key={trade.id} className="px-4 py-2 grid grid-cols-4 text-xs">
                   <span className={trade.side === 'buy' ? 'text-white' : 'text-white/60'}>{t(trade.side === 'buy' ? 'launchpad.sideBuy' : 'launchpad.sideSell')}</span>
-                  <span className="text-white/70 font-mono">{trade.trader_address.slice(0,6)}…{trade.trader_address.slice(-4)}</span>
+                  <span className="text-white/70"><PersonName address={trade.trader_address} /></span>
                   <span className="text-white tabular-nums text-right">{Number(trade.dhb_in).toFixed(2)} <DhbCoin /></span>
                   <span className="text-white/50 tabular-nums text-right">{new Date(trade.created_at).toLocaleTimeString()}</span>
                 </div>

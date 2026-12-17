@@ -1,4 +1,5 @@
 import { apiCall } from './core';
+import { personName as nameOfPerson } from '@/lib/person-name';
 
 /**
  * Channel points on the stream API: a creator's rewards, a viewer's balance
@@ -75,7 +76,7 @@ export function parseGift(raw: any): PointsGift | null {
   };
 }
 
-export const personName = (p: PointsPerson) => p.displayName || p.username || `${p.address.slice(0, 6)}…`;
+export const personName = (p: PointsPerson) => nameOfPerson(p);
 
 export interface Redemption {
   id: string;

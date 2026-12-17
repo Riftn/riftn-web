@@ -15,6 +15,7 @@ import { fractionImageFor } from '@/lib/fraction-thumb';
 import { CoAuthorFace } from '@/components/app/cards/CoAuthorByline';
 import { FractionThumb } from '@/components/app/fractions/FractionThumb';
 import type { CardPerson, CardRarity } from '@/lib/cards/cards';
+import { personName as nameOf, personHandle } from '@/lib/person-name';
 
 const PIPS: Record<CardRarity, number> = { common: 1, rare: 2, epic: 3, legendary: 4 };
 /** Chips sit on the picture: fixed dark glass with white words in every theme. */
@@ -29,7 +30,7 @@ export function rarityLabel(t: (k: string, o?: Record<string, unknown>) => strin
 
 export function personName(p: CardPerson | null | undefined): string {
   if (!p) return '';
-  return p.username ? `@${p.username}` : p.displayName || `${p.address.slice(0, 6)}…${p.address.slice(-4)}`;
+  return personHandle(p, nameOf(p));
 }
 
 interface TradingCardProps {

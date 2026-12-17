@@ -1,9 +1,74 @@
 {
-  "whySeeing": {"menu": "Kenapa aku ndeleng iki?", "title": "Kenapa aku ndeleng iki?", "subtitle": "Alesan utama kiriman iki ana ing feed sampeyan.", "reasonBoosted": "Iki dipromosekake: ana wong sing mbayar supaya ditampilake menyang luwih akeh wong.", "reasonFollowing": "Sampeyan ngetutake {{name}}.", "reasonFollowedTag": "Sampeyan ngetutake {{topic}}.", "reasonTopic": "Iki babagan {{topic}}.", "reasonPopular": "Akeh wong sing seneng lan menehi komentar.", "reasonNewCreator": "Iki saka kreator anyar sing lagi kita bantu supaya ditemokake wong.", "reasonRecent": "Iki dikirim ing sedina pungkasan.", "reasonDiscover": "Iki ana kanggo mbantu sampeyan nemokake kreator saliyane sing sampeyan tutake.", "tuneTitle": "Atur feed sampeyan", "more": "Luwih akeh kaya iki", "moreTopicHint": "Tutake {{topic}} supaya kirimane tekan feed Ditutake sampeyan", "moreCreatorHint": "Tutake {{name}}", "moreDone": "Oke. Sampeyan bakal ndeleng luwih akeh kiriman babagan {{topic}}.", "fewer": "Luwih sithik kaya iki", "fewerHint": "Delikake kiriman iki lan deleng luwih sithik sing padha", "mute": "Bisokake {{topic}}", "muteHint": "Delikake kiriman nganggo tag iki saka feed sampeyan. Batalake kapan wae ing Tembung sing dibisokake.", "muteDone": "{{topic}} dibisokake. Kiriman sing ana iku didelikake saka feed sampeyan."},
-  "audienceWeeks": {"loadFailed": "Ora bisa ngemot pamirsa sampeyan", "empty": "Durung ana pamirsa sing mlebu ing minggu-minggu iki.", "soonBody": "Pamirsa anyar, bali maneh lan rutin uga pandherek bakal katon ing kene saben minggu.", "soonTitle": "Pamirsa saben minggu bakal teka", "howCounted": "Anyar: pisanan ndeleng kiriman sampeyan. Bali maneh: wis tau ndeleng. Rutin: nonton ing 3 saka 4 minggu pungkasan. Pandherek: pamirsa sing ngetutake sampeyan. Mung pamirsa sing wis mlebu.", "perWeek": "Pamirsa per minggu", "followersShare": "{{pct}}% saka pamirsa", "followers": "Pandherek", "regular": "Rutin", "returning": "Bali maneh", "new": "Anyar", "last7": "7 dina pungkasan", "title": "Pamirsa saben minggu"},
-  "charts": {"noPrevious": "Riwayat durung cukup kanggo mbandhingake rentang iki", "total": "Gunggung", "previous": "Periode sadurunge", "change": "{{abs}} ({{pct}}%) dibandhingake periode sadurunge", "compare": "Bandhingake karo periode sadurunge"},
-  "buildActivity": {"loadingSource": "Lagi dimuat…", "sourceError": "Ora bisa mbukak sumber. Coba manèh", "parentFolder": "Folder induk", "docsOnly": "Mung dokumentasi", "people": "Wong", "repositories": "Repositori", "copyLink": "Salin tautan Git Riftn", "linkCopied": "Tautan wis disalin", "share": "Bagikaké", "backToBuild": "← Build"},
-  "upload": {"editVideo": "Sunting video"},
+  "chat": {
+    "invalidFile": "Lampiran obrolan ora didhukung.",
+    "emptyFile": "Berkas iki kosong.",
+    "photoUploading": "Ngunggah foto",
+    "fileTooBig": "Berkas iki luwih saka {{size}} MB. Pilih sing luwih cilik."
+  },
+  "freeImages": {
+    "coverNote": "Foto gratis saka web. Yen sing duwe njaluk kredit, kredit kasebut ditambahake ing pungkasan artikelmu.",
+    "coverCredit": "Foto sampul: {{creator}}, {{license}}, liwat {{source}}"
+  },
+  "whySeeing": {
+    "menu": "Kenapa aku ndeleng iki?",
+    "title": "Kenapa aku ndeleng iki?",
+    "subtitle": "Alesan utama kiriman iki ana ing feed sampeyan.",
+    "reasonBoosted": "Iki dipromosekake: ana wong sing mbayar supaya ditampilake menyang luwih akeh wong.",
+    "reasonFollowing": "Sampeyan ngetutake {{name}}.",
+    "reasonFollowedTag": "Sampeyan ngetutake {{topic}}.",
+    "reasonTopic": "Iki babagan {{topic}}.",
+    "reasonPopular": "Akeh wong sing seneng lan menehi komentar.",
+    "reasonNewCreator": "Iki saka kreator anyar sing lagi kita bantu supaya ditemokake wong.",
+    "reasonRecent": "Iki dikirim ing sedina pungkasan.",
+    "reasonDiscover": "Iki ana kanggo mbantu sampeyan nemokake kreator saliyane sing sampeyan tutake.",
+    "tuneTitle": "Atur feed sampeyan",
+    "more": "Luwih akeh kaya iki",
+    "moreTopicHint": "Tutake {{topic}} supaya kirimane tekan feed Ditutake sampeyan",
+    "moreCreatorHint": "Tutake {{name}}",
+    "moreDone": "Oke. Sampeyan bakal ndeleng luwih akeh kiriman babagan {{topic}}.",
+    "fewer": "Luwih sithik kaya iki",
+    "fewerHint": "Delikake kiriman iki lan deleng luwih sithik sing padha",
+    "mute": "Bisokake {{topic}}",
+    "muteHint": "Delikake kiriman nganggo tag iki saka feed sampeyan. Batalake kapan wae ing Tembung sing dibisokake.",
+    "muteDone": "{{topic}} dibisokake. Kiriman sing ana iku didelikake saka feed sampeyan."
+  },
+  "audienceWeeks": {
+    "loadFailed": "Ora bisa ngemot pamirsa sampeyan",
+    "empty": "Durung ana pamirsa sing mlebu ing minggu-minggu iki.",
+    "soonBody": "Pamirsa anyar, bali maneh lan rutin uga pandherek bakal katon ing kene saben minggu.",
+    "soonTitle": "Pamirsa saben minggu bakal teka",
+    "howCounted": "Anyar: pisanan ndeleng kiriman sampeyan. Bali maneh: wis tau ndeleng. Rutin: nonton ing 3 saka 4 minggu pungkasan. Pandherek: pamirsa sing ngetutake sampeyan. Mung pamirsa sing wis mlebu.",
+    "perWeek": "Pamirsa per minggu",
+    "followersShare": "{{pct}}% saka pamirsa",
+    "followers": "Pandherek",
+    "regular": "Rutin",
+    "returning": "Bali maneh",
+    "new": "Anyar",
+    "last7": "7 dina pungkasan",
+    "title": "Pamirsa saben minggu"
+  },
+  "charts": {
+    "noPrevious": "Riwayat durung cukup kanggo mbandhingake rentang iki",
+    "total": "Gunggung",
+    "previous": "Periode sadurunge",
+    "change": "{{abs}} ({{pct}}%) dibandhingake periode sadurunge",
+    "compare": "Bandhingake karo periode sadurunge"
+  },
+  "buildActivity": {
+    "loadingSource": "Lagi dimuat…",
+    "sourceError": "Ora bisa mbukak sumber. Coba manèh",
+    "parentFolder": "Folder induk",
+    "docsOnly": "Mung dokumentasi",
+    "people": "Wong",
+    "repositories": "Repositori",
+    "copyLink": "Salin tautan Git Riftn",
+    "linkCopied": "Tautan wis disalin",
+    "share": "Bagikaké",
+    "backToBuild": "← Build"
+  },
+  "upload": {
+    "editVideo": "Sunting video"
+  },
   "collected": {
     "removeShown": "Copot {{name}} saka dompetmu",
     "oldestFirst": "Paling lawas dhisik",
@@ -877,6 +942,10 @@
     "heading": "Riftn Cekak"
   },
   "settings": {
+    "christmasDecor": "Hiasan Natal",
+    "christmasDecorDesc": "Ikon lan lampu pesta nganti 6 Januari",
+    "doubleTapReactionDesc": "Ing HP, tutul kiriman ping pindho kanggo ngirim iki. Tahan kanggo milih reaksi liyane.",
+    "doubleTapReaction": "Reaksi tutul ping pindho",
     "notificationShowCount": "Tampilake angka ing lonceng",
     "notificationShowCountDesc": "Deleng pira notifikasi sing durung diwaca, ora mung cahyane",
     "messagesShowCount": "Tampilake angka ing Pesen",
@@ -2375,7 +2444,34 @@
   },
   "features": {
     "videoEditFailed": "Video iki ora bisa diekspor. Batal kanggo nyimpen sing asli.",
-    "topBuilders": {"splitBreakdown": "{{shipped}} dirilis ({{sp}}) · {{votes}} upvote ({{vp}}) · {{comments}} komentar ({{cp}}) · {{replies}} wangsulan Build ({{rp}})", "showEveryone_other": "Tampilaké kabèh pambangun {{count}}", "showEveryone_one": "Tampilaké pambangun {{count}}", "replyBreakdown": "Wis dikirim {{shipped}} ({{sp}}) · entuk upvote {{votes}} ({{vp}}) · komentar {{comments}} + balesan {{replies}} ({{cp}})", "infoReply": "kanggo tanggapan pisananmu sawisé saben pesen Assistant ing Build-mu dhéwé (nganti {{n}} saben Build)", "commentCap": "Komentar éntuk nganti {{n}} poin saben periode. Balesan Build diétung tambahan, nganti {{r}} poin saben Build.", "you": "Sampeyan", "votes": "Swara", "viewProfile": "Ngliwati profil", "title": "Top builders", "showMore": "Tampilake {{n}} maneh", "showLess": "Tampilake luwih sethithik", "shipped": "Wis Diluncurake", "pts": "{{n}} poin", "pt": "1 poin", "points": "Poin", "month": "Sasi Iki", "join": "Kirim prompt sing dirilis kanggo mlebu papan", "infoVote": "saben upvote ing panjalukmu", "infoTitle": "Carane poin mlaku", "infoShipped": "saben panjaluk sing dirilis", "infoLabel": "Carane poin mlaku", "infoComment": "saben komentar ing panjaluk wong liya", "gap": "{{n}} poin kanggo nglangkahi {{name}}", "comments": "Komentar", "allTime": "Saben wektu"},
+    "topBuilders": {
+      "splitBreakdown": "{{shipped}} dirilis ({{sp}}) · {{votes}} upvote ({{vp}}) · {{comments}} komentar ({{cp}}) · {{replies}} wangsulan Build ({{rp}})",
+      "showEveryone_other": "Tampilaké kabèh pambangun {{count}}",
+      "showEveryone_one": "Tampilaké pambangun {{count}}",
+      "replyBreakdown": "Wis dikirim {{shipped}} ({{sp}}) · entuk upvote {{votes}} ({{vp}}) · komentar {{comments}} + balesan {{replies}} ({{cp}})",
+      "infoReply": "kanggo tanggapan pisananmu sawisé saben pesen Assistant ing Build-mu dhéwé (nganti {{n}} saben Build)",
+      "commentCap": "Komentar éntuk nganti {{n}} poin saben periode. Balesan Build diétung tambahan, nganti {{r}} poin saben Build.",
+      "you": "Sampeyan",
+      "votes": "Swara",
+      "viewProfile": "Ngliwati profil",
+      "title": "Top builders",
+      "showMore": "Tampilake {{n}} maneh",
+      "showLess": "Tampilake luwih sethithik",
+      "shipped": "Wis Diluncurake",
+      "pts": "{{n}} poin",
+      "pt": "1 poin",
+      "points": "Poin",
+      "month": "Sasi Iki",
+      "join": "Kirim prompt sing dirilis kanggo mlebu papan",
+      "infoVote": "saben upvote ing panjalukmu",
+      "infoTitle": "Carane poin mlaku",
+      "infoShipped": "saben panjaluk sing dirilis",
+      "infoLabel": "Carane poin mlaku",
+      "infoComment": "saben komentar ing panjaluk wong liya",
+      "gap": "{{n}} poin kanggo nglangkahi {{name}}",
+      "comments": "Komentar",
+      "allTime": "Saben wektu"
+    },
     "prompts": "Prompt",
     "queued": "Antrean",
     "promptPageTitle": "Build",
@@ -2717,6 +2813,16 @@
   "tv": {
     "filterCountries": "Negara",
     "filterThemes": "Tema",
+    "filterMovies": "Film",
+    "filterSports": "Olahraga",
+    "themeBusiness": "Bisnis",
+    "themeEntertainment": "Hiburan",
+    "themeEducation": "Pendidikan",
+    "themeKids": "Bocah",
+    "themeMusic": "Musik",
+    "themeNews": "Berita",
+    "themeReligious": "Agama",
+    "themeOther": "Liyane",
     "sortMostChannels": "Kanal paling akeh",
     "sortAZ": "A nganti Z",
     "filterCountry": "Negara",
@@ -3442,6 +3548,7 @@
     "requestSeeIt": "Delengen ing Build"
   },
   "comments": {
+    "attachUploadFailed": "Ora bisa nglampirake berkas kuwi. Priksa sambunganmu lan coba maneh.",
     "reportComment": "Laporaen komentar",
     "reportCommentTitle": "Laporaen komentar iki",
     "reportCommentDescription": "Caturana apa sing salah saka komentar iki lan para moderator kita bakal mriksa.",
@@ -4574,6 +4681,24 @@
     }
   },
   "superpowers": {
+    "flareNotified_other": "{{label}} ngabari {{count}} wong",
+    "flareNotified_one": "{{label}} ngabari {{count}} wong",
+    "errors": {
+      "flareFailed": "Ora bisa ngirim Signal Flare kuwi",
+      "tooManyRunning": "Sampeyan bisa duwe {{max}} boost mlaku utawa antri bebarengan",
+      "matureBlocked": "Kiriman diwasa ora bisa di-boost menyang feed umum",
+      "ownPostsOnly": "Sampeyan mung bisa nge-boost kiriman dhewe",
+      "publicOnly": "Mung kiriman umum sing bisa di-boost",
+      "postUnavailable": "Kiriman kuwi ora kasedhiya",
+      "notAvailable": "Superpower kuwi durung kasedhiya",
+      "unlocksAt": "{{power}} kabukak ing {{tier}}",
+      "needsBadge": "SuperPowers butuh lencana staking. Stake token kanggo mbukak.",
+      "notificationNoSchedule": "Kekuwatan notifikasi dikirim langsung lan ora bisa dijadwal",
+      "boostsUsedUp": "Sampeyan wis nggunakake kabeh {{total}} boost ing siklus iki. Tambah maneh ing {{date}}.",
+      "flaresUsedUp": "Sampeyan wis nggunakake kabeh {{total}} Signal Flare ing siklus iki. Tambah maneh ing {{date}}.",
+      "flareAlreadySent": "Sampeyan wis ngirim flare kanggo kiriman kuwi",
+      "flareCooldown": "Sampeyan bisa ngirim siji Signal Flare saben 24 jam"
+    },
     "title": "SuperPowers",
     "intro": "Lencana menehi luwih akeh tinimbang mung gambar ing jejere jenengmu. Saben rong minggu, lencana menehi peningkatan — saben siji nglebokake kiriman ing slot ndhuwur umpan utama. Telulas tingkat, telulas kekuwatan, siji dibukak saben undhakan.",
     "boost": "Tingkatake",
@@ -5097,7 +5222,13 @@
     "shopAllowanceUsed": "{{allowance}} saka {{allowance}} digunakake. Stake token Riftn luwih akeh kanggo badge sing luwih dhuwur lan slot liyane."
   },
   "stages": {
-    "crowdEnergy": {"onFire": "Murub", "buzzing": "Rame", "warming": "Wiwit panas", "quiet": "Sepi", "title": "Energi penonton"},
+    "crowdEnergy": {
+      "onFire": "Murub",
+      "buzzing": "Rame",
+      "warming": "Wiwit panas",
+      "quiet": "Sepi",
+      "title": "Energi penonton"
+    },
     "lowerHand": "Mudhunake tangan",
     "raiseHand": "Angkat tangan",
     "show": "Tuduhake",
@@ -8325,6 +8456,9 @@
     "notEnoughTokensForBounty": "Token ora cukup. Butuh {{need}} token nanging duwe {{have}}."
   },
   "events": {
+    "coverUploadFailed": "Gambar ora bisa diunggah. Jajal liyane utawa busak.",
+    "removeCover": "Busak gambar",
+    "changeCover": "Ganti gambar",
     "seoTitle": "Kebajenan: Kumpul-Kumpulan & Acara Masyarakat di Riftn",
     "seoDescription": "Browse acara Riftn komunitas yang akan datang, daftar untuk pertemuan dan host acara sendiri di platform sosial yang dezentral dan dimiliki oleh pengguna.",
     "defaultSeoDescription": "Gemblèng komunitas di Riftn.",
@@ -9327,6 +9461,8 @@
     "yourChannelHint": "Tempel alamat saluran-mu — handle dhewe uga bisa."
   },
   "calls": {
+    "reconnecting": "Nyambung maneh...",
+    "ringing": "Muni...",
     "voiceCall": "Riftn panggilan swara",
     "videoCall": "Riftn panggilan video",
     "incoming": "Panggilan mlebu",

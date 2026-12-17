@@ -4,6 +4,7 @@ import { useAssistantPrefs } from '@/hooks/use-assistant-prefs';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useAccountDraftKey, useDraftState } from '@/hooks/use-draft-state';
 import { withWalletHeader } from '@/lib/supabase-wallet-client';
+import { buildAvatarUrl } from "@/lib/media-url";
 import { useVideoDownload } from "@/hooks/use-video-download";
 import { lockBodyScroll } from '@/lib/body-scroll-lock';
 /**
@@ -52,6 +53,7 @@ import { useUserLanguage } from '@/hooks/use-user-language';
 import { useMention } from '@/hooks/use-mention';
 import { useAuth } from '@/contexts/AuthContext';
 import { useAppTheme } from '@/contexts/ThemeContext';
+import { isLightChoice } from '@/lib/theme-light';
 import { cn } from '@/lib/utils';
 import dehubLogo from '@/assets/riftn-logo-white.png';
 import dehubLogoCompact from '@/assets/dehub-logo-compact.png';
@@ -422,7 +424,7 @@ function AssistantPageForAccount() {
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useDraftState(`assistant:${draftScope}:input`, '');
   const { theme, themeChoice } = useAppTheme();
-  const isLightTheme = (theme === 'light' || themeChoice === 'system-light');
+  const isLightTheme = isLightChoice(themeChoice);
   const actionBubbleClass = cn(
     "shrink-0 [&>div]:!py-1 [&>div]:!px-3 [&>div]:before:from-transparent [&>div]:after:from-transparent [&_span]:!text-xs",
     isLightTheme
@@ -3025,7 +3027,7 @@ function AssistantPageForAccount() {
                             <div className="absolute bottom-12 right-3 flex items-center gap-2">
                               {/* Download button */}
                               <button
-                                onClick={() => { if (message.videoUrl) void downloadVideo({ url: message.videoUrl, title: "dehub-video", username: user?.username }); }}
+                                onClick={() => { if (message.videoUrl) void downloadVideo({ url: message.videoUrl, title: "dehub-video", username: user?.username, avatarUrl: buildAvatarUrl(user?.address || "", user?.avatarImageUrl || user?.avatarUrl, 1024) }); }}
                                 aria-label={t("postOptions.download")}
                                 className="flex items-center justify-center w-10 h-10 rounded-xl text-white transition-all duration-300 hover:scale-110 active:scale-95
                                   bg-gradient-to-br from-white/25 via-white/15 to-white/5

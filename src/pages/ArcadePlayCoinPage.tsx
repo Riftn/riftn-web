@@ -29,6 +29,7 @@ import {
   SILLY_UPGRADES, playCoinArtUrl, playCoinMine, playCoinSend, playCoinState, playCoinUpgrade,
   type GamePlayer, type PlayCoinState, type SillyMe, type SillyUpgradeKind,
 } from '@/lib/api/dehub/games';
+import { personName, personHandle } from '@/lib/person-name';
 
 const MAX_TAPS_PER_SECOND = 15;
 const SYNC_MS = 3000;
@@ -38,7 +39,7 @@ const OG_IMAGE = 'https://riftn.com/og/arcade-playcoins.jpg';
 const errorText = (error: unknown) => (error instanceof Error ? error.message : String(error));
 const num = (n: number) => formatCount(Math.floor(n));
 const nameOf = (p: GamePlayer | null | undefined) =>
-  !p ? '' : p.username ? `@${p.username}` : p.displayName || `${p.address.slice(0, 6)}…`;
+  !p ? '' : personHandle(p, personName(p));
 
 const UPGRADE_ICONS: Record<SillyUpgradeKind, typeof Pickaxe> = {
   pick: Pickaxe, miner: Bot, rig: Drill, gpu: Cpu, excavator: Truck, farm: Server, quantum: Atom,

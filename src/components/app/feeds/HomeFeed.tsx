@@ -485,11 +485,11 @@ function RadioCarouselSection({ stations }: { stations: RadioStation[] }) {
 
 function EmptyState({ isFollowing, failed, onRetry }: { isFollowing: boolean; failed: boolean; onRetry: () => void }) {
   const { t } = useI18n();
-  let title = t('feed.emptyTitle');
+  let title = failed ? t('common.failedToLoad') : t('feed.emptyTitle');
   let description = failed ? t('feed.loadFailed') : t('feed.emptyDescription');
 
   // Custom message for Following feed
-  if (isFollowing) {
+  if (isFollowing && !failed) {
     title = t('feed.followingEmptyTitle');
     description = t('feed.followingEmptyDescription');
   }
@@ -1219,6 +1219,7 @@ function StandardHomeFeed({ active = true, shuffleKey, isRefreshing, showFilters
 
   // Fetch videos
   const videosFeed = useUnifiedFeed({
+    recoverHome: isHomeActive,
     ...commonParams,
     postType: 'video',
     enabled: useInterleavedFeed,
@@ -1226,6 +1227,7 @@ function StandardHomeFeed({ active = true, shuffleKey, isRefreshing, showFilters
 
   // Fetch images
   const imagesFeed = useUnifiedFeed({
+    recoverHome: isHomeActive,
     ...commonParams,
     postType: 'feed-images',
     enabled: useInterleavedFeed,
@@ -1233,6 +1235,7 @@ function StandardHomeFeed({ active = true, shuffleKey, isRefreshing, showFilters
 
   // Fetch text posts
   const textsFeed = useUnifiedFeed({
+    recoverHome: isHomeActive,
     ...commonParams,
     postType: 'feed-simple',
     enabled: useInterleavedFeed,
@@ -1240,6 +1243,7 @@ function StandardHomeFeed({ active = true, shuffleKey, isRefreshing, showFilters
 
   // Fallback: single unified feed when post type filter is active OR using global sort
   const singleFeed = useUnifiedFeed({
+    recoverHome: isHomeActive,
     ...commonParams,
     postType: homeApiPostType(deferredPostType),
     // Moderate shows Decentralized Moderation instead of posts.
@@ -2485,7 +2489,7 @@ function StandardHomeFeed({ active = true, shuffleKey, isRefreshing, showFilters
             post alone and nothing else turns an outage into a page that is
             just an advert, with no sign anything went wrong and no retry.
           */}
-          {items.length === 0 && !(pinnedItem && !isBoosted) && optimisticPosts.length === 0 && !hasQueryData ? (
+          {items.length === 0 && !(pinnedItem && !isBoosted) && optimisticPosts.length === 0 && (!hasQueryData || isError) ? (
             <EmptyState isFollowing={selectedSort.value === 'following'} failed={isError || retriesExhausted} onRetry={refetch} />
           ) : (
             <div key={`${selectedSort.value}-${selectedDate.value}-${selectedPostType}`}>

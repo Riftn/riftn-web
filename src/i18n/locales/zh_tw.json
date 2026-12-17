@@ -1,9 +1,74 @@
 {
-  "whySeeing": {"menu": "為什麼我會看到這個？", "title": "為什麼我會看到這個？", "subtitle": "這則貼文出現在你動態中的主要原因。", "reasonBoosted": "它經過推廣：有人付費讓更多人看到。", "reasonFollowing": "你追蹤了 {{name}}。", "reasonFollowedTag": "你追蹤了 {{topic}}。", "reasonTopic": "它與 {{topic}} 有關。", "reasonPopular": "很多人在按讚和留言。", "reasonNewCreator": "它來自一位我們正在幫助大家發掘的新創作者。", "reasonRecent": "它發佈於過去一天內。", "reasonDiscover": "它在這裡是為了幫你找到追蹤以外的創作者。", "tuneTitle": "調整你的動態", "more": "多顯示這類內容", "moreTopicHint": "追蹤 {{topic}}，讓相關貼文出現在你的追蹤中動態", "moreCreatorHint": "追蹤 {{name}}", "moreDone": "了解。你會看到更多關於 {{topic}} 的貼文。", "fewer": "少顯示這類內容", "fewerHint": "隱藏這則貼文，並減少類似內容", "mute": "靜音 {{topic}}", "muteHint": "在你的動態中隱藏含有此標籤的貼文。隨時可在已靜音字詞中復原。", "muteDone": "已靜音 {{topic}}。含有它的貼文已從你的動態中隱藏。"},
-  "audienceWeeks": {"loadFailed": "無法載入你的受眾", "empty": "這幾週還沒有已登入的觀眾。", "soonBody": "新觀眾、回訪觀眾、常客和追蹤者將按週顯示在這裡。", "soonTitle": "每週受眾即將推出", "howCounted": "新觀眾：首次看到你的貼文。回訪：以前看過。常客：最近 4 週中有 3 週觀看。追蹤者：追蹤你的觀眾。僅計算已登入觀眾。", "perWeek": "每週觀眾", "followersShare": "{{pct}}% 的觀眾", "followers": "追蹤者", "regular": "常客", "returning": "回訪", "new": "新觀眾", "last7": "過去 7 天", "title": "每週受眾"},
-  "charts": {"noPrevious": "歷史資料不足，無法比較此範圍", "total": "總計", "previous": "上一期間", "change": "較上一期間 {{abs}}（{{pct}}%）", "compare": "與上一期間比較"},
-  "buildActivity": {"loadingSource": "載入中…", "sourceError": "無法載入原始碼。重試", "parentFolder": "上層資料夾", "docsOnly": "僅文件", "people": "成員", "repositories": "程式庫", "copyLink": "複製 Riftn Git 連結", "linkCopied": "已複製連結", "share": "分享", "backToBuild": "← Build"},
-  "upload": {"editVideo": "編輯影片"},
+  "chat": {
+    "invalidFile": "不支援的聊天附件。",
+    "emptyFile": "此檔案是空的。",
+    "photoUploading": "正在上傳相片",
+    "fileTooBig": "檔案超過 {{size}} MB，請選擇較小的檔案。"
+  },
+  "freeImages": {
+    "coverNote": "來自網路的免費圖片。若所有者要求署名，署名會加到你的文章末尾。",
+    "coverCredit": "封面照片：{{creator}}，{{license}}，來自 {{source}}"
+  },
+  "whySeeing": {
+    "menu": "為什麼我會看到這個？",
+    "title": "為什麼我會看到這個？",
+    "subtitle": "這則貼文出現在你動態中的主要原因。",
+    "reasonBoosted": "它經過推廣：有人付費讓更多人看到。",
+    "reasonFollowing": "你追蹤了 {{name}}。",
+    "reasonFollowedTag": "你追蹤了 {{topic}}。",
+    "reasonTopic": "它與 {{topic}} 有關。",
+    "reasonPopular": "很多人在按讚和留言。",
+    "reasonNewCreator": "它來自一位我們正在幫助大家發掘的新創作者。",
+    "reasonRecent": "它發佈於過去一天內。",
+    "reasonDiscover": "它在這裡是為了幫你找到追蹤以外的創作者。",
+    "tuneTitle": "調整你的動態",
+    "more": "多顯示這類內容",
+    "moreTopicHint": "追蹤 {{topic}}，讓相關貼文出現在你的追蹤中動態",
+    "moreCreatorHint": "追蹤 {{name}}",
+    "moreDone": "了解。你會看到更多關於 {{topic}} 的貼文。",
+    "fewer": "少顯示這類內容",
+    "fewerHint": "隱藏這則貼文，並減少類似內容",
+    "mute": "靜音 {{topic}}",
+    "muteHint": "在你的動態中隱藏含有此標籤的貼文。隨時可在已靜音字詞中復原。",
+    "muteDone": "已靜音 {{topic}}。含有它的貼文已從你的動態中隱藏。"
+  },
+  "audienceWeeks": {
+    "loadFailed": "無法載入你的受眾",
+    "empty": "這幾週還沒有已登入的觀眾。",
+    "soonBody": "新觀眾、回訪觀眾、常客和追蹤者將按週顯示在這裡。",
+    "soonTitle": "每週受眾即將推出",
+    "howCounted": "新觀眾：首次看到你的貼文。回訪：以前看過。常客：最近 4 週中有 3 週觀看。追蹤者：追蹤你的觀眾。僅計算已登入觀眾。",
+    "perWeek": "每週觀眾",
+    "followersShare": "{{pct}}% 的觀眾",
+    "followers": "追蹤者",
+    "regular": "常客",
+    "returning": "回訪",
+    "new": "新觀眾",
+    "last7": "過去 7 天",
+    "title": "每週受眾"
+  },
+  "charts": {
+    "noPrevious": "歷史資料不足，無法比較此範圍",
+    "total": "總計",
+    "previous": "上一期間",
+    "change": "較上一期間 {{abs}}（{{pct}}%）",
+    "compare": "與上一期間比較"
+  },
+  "buildActivity": {
+    "loadingSource": "載入中…",
+    "sourceError": "無法載入原始碼。重試",
+    "parentFolder": "上層資料夾",
+    "docsOnly": "僅文件",
+    "people": "成員",
+    "repositories": "程式庫",
+    "copyLink": "複製 Riftn Git 連結",
+    "linkCopied": "已複製連結",
+    "share": "分享",
+    "backToBuild": "← Build"
+  },
+  "upload": {
+    "editVideo": "編輯影片"
+  },
   "collected": {
     "removeShown": "從你的錢包移除 {{name}}",
     "oldestFirst": "最舊在前",
@@ -877,6 +942,10 @@
     "heading": "Riftn 短影片"
   },
   "settings": {
+    "christmasDecor": "聖誕裝飾",
+    "christmasDecorDesc": "節日圖示與燈飾，持續到1月6日",
+    "doubleTapReactionDesc": "在手機上，點兩下貼文即可送出此回應。長按可選擇其他回應。",
+    "doubleTapReaction": "點兩下回應",
     "notificationShowCount": "在鈴鐺上顯示數字",
     "notificationShowCountDesc": "檢視未讀通知數量，而不是僅僅顯示光暈",
     "messagesShowCount": "在訊息中顯示數字",
@@ -2395,7 +2464,34 @@
   },
   "features": {
     "videoEditFailed": "無法匯出此影片。點按取消以保留原影片。",
-    "topBuilders": {"splitBreakdown": "{{shipped}} 個已發佈 ({{sp}}) · {{votes}} 個讚 ({{vp}}) · {{comments}} 則留言 ({{cp}}) · {{replies}} 則 Build 回覆 ({{rp}})", "showEveryone_other": "顯示全部 {{count}} 位建造者", "showEveryone_one": "顯示 {{count}} 位建造者", "replyBreakdown": "已發布 {{shipped}} ({{sp}}) · 按讚 {{votes}} ({{vp}}) · 留言 {{comments}} + 回覆 {{replies}} ({{cp}})", "infoReply": "在你自己的 Build 中，每則助理訊息之後你的第一則回覆（每個 Build 最多 {{n}}）", "commentCap": "留言每個週期最多可獲得 {{n}} 點。Build 回覆另外計算，每個 Build 最多 {{r}} 點。", "you": "您", "votes": "投票", "viewProfile": "檢視資料", "title": "頂級構建者", "showMore": "顯示更多 {{n}}", "showLess": "顯示更多", "shipped": "已釋出", "pts": "{{n}} 分", "pt": "1 分", "points": "積分", "month": "本月", "join": "釋出一個提示，傳送以加入董事會", "infoVote": "每次你請求獲得的投票", "infoTitle": "積分如何運作", "infoShipped": "每次發貨請求", "infoLabel": "積分如何運作", "infoComment": "每次對他人請求的評論", "gap": "{{n}} 分通過 {{name}}", "comments": "評論", "allTime": "全部時間"},
+    "topBuilders": {
+      "splitBreakdown": "{{shipped}} 個已發佈 ({{sp}}) · {{votes}} 個讚 ({{vp}}) · {{comments}} 則留言 ({{cp}}) · {{replies}} 則 Build 回覆 ({{rp}})",
+      "showEveryone_other": "顯示全部 {{count}} 位建造者",
+      "showEveryone_one": "顯示 {{count}} 位建造者",
+      "replyBreakdown": "已發布 {{shipped}} ({{sp}}) · 按讚 {{votes}} ({{vp}}) · 留言 {{comments}} + 回覆 {{replies}} ({{cp}})",
+      "infoReply": "在你自己的 Build 中，每則助理訊息之後你的第一則回覆（每個 Build 最多 {{n}}）",
+      "commentCap": "留言每個週期最多可獲得 {{n}} 點。Build 回覆另外計算，每個 Build 最多 {{r}} 點。",
+      "you": "您",
+      "votes": "投票",
+      "viewProfile": "檢視資料",
+      "title": "頂級構建者",
+      "showMore": "顯示更多 {{n}}",
+      "showLess": "顯示更多",
+      "shipped": "已釋出",
+      "pts": "{{n}} 分",
+      "pt": "1 分",
+      "points": "積分",
+      "month": "本月",
+      "join": "釋出一個提示，傳送以加入董事會",
+      "infoVote": "每次你請求獲得的投票",
+      "infoTitle": "積分如何運作",
+      "infoShipped": "每次發貨請求",
+      "infoLabel": "積分如何運作",
+      "infoComment": "每次對他人請求的評論",
+      "gap": "{{n}} 分通過 {{name}}",
+      "comments": "評論",
+      "allTime": "全部時間"
+    },
     "prompts": "提示",
     "queued": "已排隊",
     "promptPageTitle": "建構",
@@ -2737,6 +2833,16 @@
   "tv": {
     "filterCountries": "國家/地區",
     "filterThemes": "主題",
+    "filterMovies": "電影",
+    "filterSports": "體育",
+    "themeBusiness": "商業",
+    "themeEntertainment": "娛樂",
+    "themeEducation": "教育",
+    "themeKids": "兒童",
+    "themeMusic": "音樂",
+    "themeNews": "新聞",
+    "themeReligious": "宗教",
+    "themeOther": "其他",
     "sortMostChannels": "頻道最多",
     "sortAZ": "A 到 Z",
     "filterCountry": "國家",
@@ -3466,6 +3572,7 @@
     "requestSeeIt": "在「建構」中查看"
   },
   "comments": {
+    "attachUploadFailed": "無法附加這個檔案。請檢查網路連線後再試一次。",
     "reportComment": "報告評論",
     "reportCommentTitle": "舉報此評論",
     "reportCommentDescription": "告訴我們此評論有什麼問題，我們的主持人將對其進行稽核。",
@@ -4589,6 +4696,24 @@
     }
   },
   "superpowers": {
+    "flareNotified_other": "{{label}} 已通知 {{count}} 人",
+    "flareNotified_one": "{{label}} 已通知 {{count}} 人",
+    "errors": {
+      "flareFailed": "無法發送這個 Signal Flare",
+      "tooManyRunning": "你最多可同時執行或排隊 {{max}} 個推廣",
+      "matureBlocked": "成人內容貼文無法推廣到公開動態",
+      "ownPostsOnly": "你只能推廣自己的貼文",
+      "publicOnly": "只有公開貼文可以推廣",
+      "postUnavailable": "這則貼文無法使用",
+      "notAvailable": "這項超能力尚未開放",
+      "unlocksAt": "{{power}} 於 {{tier}} 解鎖",
+      "needsBadge": "SuperPowers 需要質押徽章。質押代幣即可解鎖。",
+      "notificationNoSchedule": "通知類能力會立即發送，無法排程",
+      "boostsUsedUp": "本週期的 {{total}} 次推廣已全部用完。{{date}} 恢復。",
+      "flaresUsedUp": "本週期的 {{total}} 次 Signal Flare 已全部用完。{{date}} 恢復。",
+      "flareAlreadySent": "你已為這則貼文發送過 flare",
+      "flareCooldown": "每 24 小時可發送一次 Signal Flare"
+    },
     "title": "超能力",
     "intro": "徽章買到的不只是名字旁邊那張圖。它每兩週發放加推次數 — 每次都能把一條貼文放進主頁資訊流頂部的位置。十三個等級，十三種能力，每一級解鎖一種。",
     "boost": "加推",
@@ -5112,7 +5237,13 @@
     "shopAllowanceUsed": "已使用 {{allowance}} / {{allowance}}。質押更多 Riftn 代幣以獲得更高徽章和另一個插槽。"
   },
   "stages": {
-    "crowdEnergy": {"onFire": "火爆", "buzzing": "熱鬧", "warming": "升溫中", "quiet": "安靜", "title": "現場熱度"},
+    "crowdEnergy": {
+      "onFire": "火爆",
+      "buzzing": "熱鬧",
+      "warming": "升溫中",
+      "quiet": "安靜",
+      "title": "現場熱度"
+    },
     "lowerHand": "放下手",
     "raiseHand": "舉手",
     "show": "顯示",
@@ -8339,6 +8470,9 @@
     "notEnoughTokensForBounty": "代幣不足。需要 {{need}} 個代幣，但只有 {{have}} 個。"
   },
   "events": {
+    "coverUploadFailed": "無法上傳圖片。請換一張或將其移除。",
+    "removeCover": "移除圖片",
+    "changeCover": "更換圖片",
     "seoTitle": "活動: Riftn 上的聚會與社區活動",
     "seoDescription": "瀏覽 Riftn 即將舉行的社區活動，報名參加聚會，或在這個去中心化、由使用者共同擁有的社交平臺上舉辦你自己的活動。",
     "defaultSeoDescription": "Riftn 上的社區活動。",
@@ -9341,6 +9475,8 @@
     "yourChannelHint": "貼上您的頻道地址—其本身的控制代碼也起作用。"
   },
   "calls": {
+    "reconnecting": "正在重新連線…",
+    "ringing": "正在響鈴…",
     "voiceCall": "Riftn語音通話",
     "videoCall": "Riftn視訊通話",
     "incoming": "來電",

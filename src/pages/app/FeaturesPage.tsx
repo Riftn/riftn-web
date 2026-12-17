@@ -16,7 +16,7 @@ import { useSurfaceDraft, draftIdentity } from '@/hooks/use-surface-draft';
  */
 
 import { BrandIcon, ThemedIcon } from '@/components/app/war/WarHudIcon';
-import { useState, useMemo, useCallback, useRef, useEffect } from 'react';
+import { lazy, Suspense, useState, useMemo, useCallback, useRef, useEffect } from 'react';
 import type { MutableRefObject } from 'react';
 import { useFormDraft } from '@/hooks/use-form-draft';
 import { useTranslation as useI18n } from 'react-i18next';
@@ -102,6 +102,7 @@ import { SEOHead } from '@/components/SEOHead';
 
 import { formatCount } from '@/lib/format-count';
 import { BuildPersonPicker } from '@/components/app/features/BuildPersonPicker';
+import { personHandle, someone } from '@/lib/person-name';
 // Built per use so its messages are read in the reader's language at the time.
 const featureSchema = () => z.object({
   title: z.string().trim().min(1, _translateCopy("copy.d5b06872b556", { defaultValue: "Title is required" })).max(100, _translateCopy("copy.8b4f83e9c989", { defaultValue: "Title must be under 100 characters" })),
@@ -368,7 +369,7 @@ function FeatureCard({
   const avatarUrl = walletAvatarUrl ?? usernameAvatarUrl ?? dbAvatarUrl ?? null;
 
   const displayName = authorDisplayName?.trim();
-  const handle = feature.author_username ? `@${feature.author_username}` : `${feature.author_wallet_address.slice(0, 6)}...${feature.author_wallet_address.slice(-4)}`;
+  const handle = personHandle({ username: feature.author_username }, someone());
 
   // Determine like/dislike state from currentVote
   const isLiked = currentVote === 1;
@@ -815,7 +816,7 @@ function RequestLoadError({ retry }: { retry: () => void }) {
   );
 }
 
-function PromptComposer({ initialCategory, focusRequest, onPosted }: { initialCategory?: FeatureCategory; focusRequest: number; onPosted: () => void }) {
+function PromptComposer({ receiveDraft, initialCategory, focusRequest, onPosted }: { receiveDraft: { current: ((value: string) => boolean) | null }; initialCategory?: FeatureCategory; focusRequest: number; onPosted: () => void }) {
   const { t } = useI18n();
   const { isAuthenticated, openLoginModal } = useAuth();
   const [title, setTitle] = useState('');
@@ -898,6 +899,14 @@ function PromptComposer({ initialCategory, focusRequest, onPosted }: { initialCa
       box.scrollTop = box.scrollHeight;
     });
   };
+  useEffect(() => {
+    receiveDraft.current = value => {
+      if (description.length + value.length + 1 > FEATURE_PROMPT_MAX_LENGTH || submitMutation.isPending || expansion.busy) return false;
+      addSpoken(value);
+      return true;
+    };
+    return () => { receiveDraft.current = null; };
+  });
   const handleSubmit = () => {
     if (!description.trim() || submitMutation.isPending || expansion.busy) return;
     if (!isAuthenticated) { openLoginModal(); return; }
@@ -1154,7 +1163,11 @@ export default function FeaturesPage() {
   return <BuildBoard />;
 }
 
+const NightOffice = lazy(() => import('./hq/Office'));
+
 function BuildBoard() {
+  const receiveDraft = useRef<((value: string) => boolean) | null>(null);
+  const [office, setOffice] = useState(false);
   const { t: _copy } = _useCopy();
   const { t } = useI18n();
   const { isAuthenticated, openLoginModal, walletAddress } = useAuth();
@@ -1164,6 +1177,15 @@ function BuildBoard() {
   const [person, setPerson] = useState<{ wallet: string; username: string | null } | null>(null);
   const authorWallet = person?.wallet ?? (mineOnly ? wallet : undefined);
   const [searchParams, setSearchParams] = useSearchParams();
+  const bridge = (window as Window & { ReactNativeWebView?: { postMessage: (message: string) => void } }).ReactNativeWebView;
+  const embedded = searchParams.get('hq') === 'app' && !!bridge;
+  const leaveOffice = () => {
+    if (embedded) bridge?.postMessage('hq:exit');
+    setOffice(false);
+    const next = new URLSearchParams(searchParams);
+    next.delete('hq');
+    if (searchParams.has('hq')) setSearchParams(next, { replace: true });
+  };
   const { pathname, hash, state, key: locationKey } = useLocation();
   const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState<PageTab>('requests');
@@ -1416,6 +1438,22 @@ function BuildBoard() {
     <div data-requests-page className="min-h-screen">
       <SEOHead title={_copy("copy.5d2d9bc248a3", { defaultValue: "Build Riftn by talking to it | Riftn" })} description={_copy("copy.2c94a53da07c", { defaultValue: "Build Riftn by talking to it. Post ideas and bug reports as prompts, vote on what others asked for, and follow them from Queued to Shipped." })} url="https://riftn.com/build" jsonLd={{ '@context': 'https://schema.org', '@type': 'WebPage', name: 'Build Riftn', url: 'https://riftn.com/build', description: _copy("copy.d2c76d7df46f", { defaultValue: "Build Riftn by talking to it. Post ideas and bug reports as prompts and vote on what gets built next." }), isPartOf: { '@type': 'WebSite', name: 'Riftn', url: 'https://riftn.com' } }} />
       <h1 className="sr-only">{_copy("copy.64ce9ca9f7d1", { defaultValue: "Build: shape Riftn by talking to it" })}</h1>
+      {(office || searchParams.has('hq')) && (
+        <Suspense fallback={<button type="button" onClick={leaveOffice}>{t('hq.cancel', 'Cancel loading HQ')}</button>}>
+          <NightOffice lists={[featuresData ? allFeatures : undefined, inProgressFeatures, shippedFeatures]}
+            errors={[isError, isErrorInProgress, isShippedLoadError]} close={leaveOffice} embedded={embedded}
+            open={id => { setOffice(false); setSearchParams({feature:id}); }}
+            draft={value => {
+              if (embedded) { bridge?.postMessage('hq:draft:' + value); return true; }
+              if (!receiveDraft.current?.(value)) return false;
+              leaveOffice();
+              setActiveTab('requests');
+              setCategory(current => current === NOT_FEASIBLE ? 'all' : current);
+              setComposerFocus(n => n + 1);
+              return true;
+            }} />
+        </Suspense>
+      )}
       {/* Sticky nav pill. `data-feed-nav-outer` already rides the scroll on
           mobile; `data-nav-hide-desktop` opts this one into the same thing on
           desktop too. Because this header is a full bento — title, search,
@@ -1432,6 +1470,9 @@ function BuildBoard() {
               <p className="text-zinc-500 text-sm">{t('features.promptSubtitle', 'Build Riftn by talking to it.')}</p>
             </div>
           </div>
+          <button type="button" className="ml-auto mr-2 shrink-0 rounded-full border border-white/20 px-3 py-2 text-sm text-white" onClick={() => setOffice(true)}>
+            {t('hq.enter', 'Enter HQ')}
+          </button>
           <Button
             onClick={handleSubmitClick}
             aria-label={t('features.promptNew', 'New prompt')}
@@ -1617,7 +1658,7 @@ function BuildBoard() {
 <div ref={contentRef} className="px-2 sm:px-3 pt-2 pb-3">
 <FeedSwallowMotion>
       <div hidden={activeTab !== 'requests' || showNotFeasible}>
-        <PromptComposer initialCategory={initialCategory} focusRequest={composerFocus} onPosted={() => { setPerson(null); setCategory('all'); setSearchInput(''); setSort('newest'); }} />
+        <PromptComposer receiveDraft={receiveDraft} initialCategory={initialCategory} focusRequest={composerFocus} onPosted={() => { setPerson(null); setCategory('all'); setSearchInput(''); setSort('newest'); }} />
         {!isFiltering && <TopBuildersCard compact />}
         {!isFiltering && <BuildActivity preview />}
       </div>

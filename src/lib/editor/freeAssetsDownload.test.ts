@@ -43,6 +43,24 @@ it('only offers supported Wikimedia photos explicitly marked CC0 and credit-free
   expect(new URL(String(vi.mocked(fetch).mock.calls[0][0])).searchParams.get('gsrsearch')).toBe('nature filetype:bitmap incategory:CC-Zero');
 });
 
+it('widens article covers to credited CC BY and BY-SA photos but never NC or ND', async () => {
+  const photo = (id: string, license: string, url: string, creator = 'Ana') => ({
+    id, width: 1600, height: 900, license, license_version: '2.0', license_url: url, creator,
+    url: 'https://media.example/' + id + '.jpg', foreign_landing_url: 'https://example.org/' + id,
+  });
+  vi.stubGlobal('fetch', vi.fn().mockRejectedValueOnce(new Error('offline'))
+    .mockResolvedValueOnce(Response.json({ results: [
+      photo('by', 'by', 'https://creativecommons.org/licenses/by/2.0/'),
+      photo('nc', 'by-nc', 'https://creativecommons.org/licenses/by-nc/2.0/'),
+      photo('anon', 'by-sa', 'https://creativecommons.org/licenses/by-sa/2.0/', ''),
+      photo('sa', 'by-sa', 'https://creativecommons.org/licenses/by-sa/2.0/'),
+    ] })));
+  const found = await searchFreeCoverPhotos('ocean', undefined, true);
+  expect(found.map(item => item.id)).toEqual(['openverse:by', 'openverse:sa']);
+  expect(found[0]).toMatchObject({ attributionRequired: true, creator: 'Ana', license: 'BY 2.0' });
+  expect(new URL(String(vi.mocked(fetch).mock.calls[1][0])).searchParams.get('license')).toBe('cc0,pdm,by,by-sa');
+});
+
 describe('stock media downloads', () => {
   it.each([['audio/x-wav; charset=binary', 'audio/wav', 'wav'], ['audio/mp4', 'audio/mp4', 'm4a'], ['audio/x-flac', 'audio/flac', 'flac'], ['application/ogg; codecs=vorbis', 'audio/ogg', 'ogg']])('imports the actual %s codec and its matching extension', async (reported, mime, extension) => {
     respond(new Response(new Uint8Array([1, 2, 3]), { headers: { 'Content-Type': reported } }));

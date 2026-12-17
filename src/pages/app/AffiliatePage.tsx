@@ -47,6 +47,7 @@ import { AffiliateGuideCard } from "@/components/app/affiliate/AffiliateGuideCar
 import { BulkInviteCard } from "@/components/app/affiliate/BulkInviteCard";
 
 import { formatCount } from '@/lib/format-count';
+import { personName, someone } from '@/lib/person-name';
 const SITE = typeof window !== "undefined" ? window.location.origin : "https://riftn.com";
 
 function formatMoney(cents: number, currency = "USD") {
@@ -103,7 +104,7 @@ function WalletAffiliatePage({ wallet }: { wallet: string | null }) {
     // visible while fresh numbers load in the background.
     if (!statsRef.current) setLoading(true);
     try {
-      const fallbackName = wallet ? `${wallet.slice(0, 6)}…${wallet.slice(-4)}` : null;
+      const fallbackName = wallet ? someone() : null;
       const s = await loadAffiliateStats(wallet, displayName ?? fallbackName);
       if (request !== requestId.current) return;
       setStats(s);
@@ -608,9 +609,6 @@ function Step({ n, title, body }: { n: number; title: string; body: string }) {
   );
 }
 
-const truncateAddress = (address: string) =>
-  address.length <= 10 ? address : `${address.slice(0, 6)}…${address.slice(-4)}`;
-
 function formatReferralDate(iso: string | null): string | null {
   if (!iso) return null;
   const d = new Date(iso);
@@ -738,7 +736,7 @@ function AffiliateRow({ entry, viewerWallet }: { entry: AffiliateReferralEntry; 
   const username = profile?.handle && profile.handle !== "@unknown"
     ? profile.handle.replace(/^@/, "")
     : null;
-  const name = profile?.name && profile.name !== "Unknown User" ? profile.name : truncateAddress(entry.address);
+  const name = personName(profile);
   const to = username ? `/${username}` : `/profile?id=${entry.address}`;
   const joined = formatReferralDate(entry.createdAt);
 
@@ -765,7 +763,7 @@ function AffiliateRow({ entry, viewerWallet }: { entry: AffiliateReferralEntry; 
           <BadgeIcon artworkSize={profile?.verified ? VERIFIED_BADGE_SIZE : undefined} badgeBalance={profile?.badgeBalance ?? undefined} username={username} className="w-[1em] h-[1em]" />
         </div>
         <div className="text-xs text-white/45 truncate">
-          {username ? `@${username}` : truncateAddress(entry.address)}
+          {username ? `@${username}` : ''}
           {joined ? <span className="text-white/30">{_copy("copy.80739712cd97", { defaultValue: " · joined " })}{joined}</span> : null}
         </div>
       </div>

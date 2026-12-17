@@ -10,6 +10,7 @@ import type { CommunityEvent } from '@/hooks/use-events';
 import dehubCoin from '@/assets/dehub-coin.png';
 import { cn } from '@/lib/utils';
 import { FriendsAtEvent } from './FriendsAtEvent';
+import { ThemedIcon } from '@/components/app/war/WarHudIcon';
 
 interface EventCardProps {
   event: CommunityEvent;
@@ -20,6 +21,19 @@ export function EventCard({ event, onClick }: EventCardProps) {
   const { t } = useTranslation();
   const startDate = new Date(event.starts_at);
   const isPast = event.ends_at ? Date.parse(event.ends_at) <= Date.now() : startDate < new Date();
+  const hasCover = !!event.cover_image_url;
+  const privateBadge = event.is_private && (
+    <div
+      data-keep-dark={hasCover || undefined}
+      className={cn(
+        'flex items-center gap-1 px-1.5 py-0.5 rounded-md',
+        hasCover ? 'absolute top-2 left-2 bg-black/60 backdrop-blur-sm' : 'bg-white/[0.06]',
+      )}
+    >
+      <Lock className={cn('w-2.5 h-2.5', hasCover ? 'text-zinc-300' : 'text-zinc-400')} />
+      <span className={cn('text-[9px] font-medium', hasCover ? 'text-zinc-300' : 'text-zinc-400')}>{t('events.private')}</span>
+    </div>
+  );
 
   return (
     <button
@@ -30,53 +44,61 @@ export function EventCard({ event, onClick }: EventCardProps) {
         isPast && 'opacity-60'
       )}
     >
-      {/* Cover image or gradient */}
-      <div className="relative h-32 bg-gradient-to-br from-white/5 to-white/10">
-        {event.cover_image_url && (
+      {/* Picture when there is one; otherwise a compact card with a themed tile */}
+      {hasCover && (
+        <div className="relative h-32">
           <img
-            src={event.cover_image_url}
+            src={event.cover_image_url!}
             alt={event.title}
             className="w-full h-full object-cover"
             loading="lazy"
           />
-        )}
-        {event.is_private && (
-          <div className="absolute top-2 left-2 flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-black/60 backdrop-blur-sm">
-            <Lock className="w-2.5 h-2.5 text-zinc-300" />
-            <span className="text-[9px] font-medium text-zinc-300">{t('events.private')}</span>
-          </div>
-        )}
-        <FriendsAtEvent eventId={event.id} mode="overlay" />
-      </div>
+          {privateBadge}
+          <FriendsAtEvent eventId={event.id} mode="overlay" />
+        </div>
+      )}
 
       {/* Info */}
-      <div className="p-3 space-y-1.5">
-        <p className="text-xs text-zinc-400 flex items-center gap-1">
-          <Calendar className="w-3 h-3" />
-          {format(startDate, 'EEE, MMM d · h:mm a')}
-          {event.ends_at && ` – ${format(new Date(event.ends_at), isSameDay(startDate, new Date(event.ends_at)) ? 'h:mm a' : 'MMM d, yyyy · h:mm a')}`}
-        </p>
-        <h3 className="font-semibold text-white text-sm line-clamp-2">{event.title}</h3>
-        {event.location && (
-          <p className="text-xs text-zinc-400 flex items-center gap-1 truncate">
-            <MapPin className="w-3 h-3 shrink-0" />
-            {event.location}
-          </p>
+      <div className={cn('p-3', !hasCover && 'flex items-start gap-3')}>
+        {!hasCover && (
+          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-white/[0.06]">
+            <ThemedIcon icon="events" alt="" className="h-7 w-7 object-contain" />
+          </div>
         )}
-        <div className="flex items-center gap-3 text-xs text-zinc-500 pt-1">
-          <span className="flex items-center gap-1">
-            <Users className="w-3 h-3" />
-            {t('events.goingCount', { count: event.going_count })}
-          </span>
-          <span className="flex items-center gap-1">
-            <Flame className="w-3 h-3" />
-            {t('events.interestedCount', { count: event.interested_count })}
-          </span>
-          {(event.gate_fee ?? 0) > 0 && (
-            <span className="flex items-center gap-1 ml-auto text-amber-400/80">
-              <img src={dehubCoin} alt="" className="w-3.5 h-3.5" />
-              {event.gate_fee}
+        <div className="min-w-0 flex-1 space-y-1.5">
+          <p className="text-xs text-zinc-400 flex items-center gap-1">
+            <Calendar className="w-3 h-3" />
+            {format(startDate, 'EEE, MMM d · h:mm a')}
+            {event.ends_at && ` – ${format(new Date(event.ends_at), isSameDay(startDate, new Date(event.ends_at)) ? 'h:mm a' : 'MMM d, yyyy · h:mm a')}`}
+          </p>
+          <h3 className="font-semibold text-white text-sm line-clamp-2">{event.title}</h3>
+          {event.location && (
+            <p className="text-xs text-zinc-400 flex items-center gap-1 truncate">
+              <MapPin className="w-3 h-3 shrink-0" />
+              {event.location}
+            </p>
+          )}
+          <div className="flex items-center gap-3 text-xs text-zinc-500 pt-1">
+            <span className="flex items-center gap-1">
+              <Users className="w-3 h-3" />
+              {t('events.goingCount', { count: event.going_count })}
             </span>
+            <span className="flex items-center gap-1">
+              <Flame className="w-3 h-3" />
+              {t('events.interestedCount', { count: event.interested_count })}
+            </span>
+            {(event.gate_fee ?? 0) > 0 && (
+              <span className="flex items-center gap-1 ml-auto text-amber-400/80">
+                <img src={dehubCoin} alt="" className="w-3.5 h-3.5" />
+                {event.gate_fee}
+              </span>
+            )}
+          </div>
+          {!hasCover && (
+            <div className="flex items-center gap-2 pt-0.5 empty:hidden">
+              {privateBadge}
+              <FriendsAtEvent eventId={event.id} mode="inline" />
+            </div>
           )}
         </div>
       </div>

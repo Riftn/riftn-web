@@ -5,6 +5,7 @@
  */
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiCall, type DeHubNFT } from '@/lib/api/dehub';
+import { personName as nameOf } from '@/lib/person-name';
 
 const BASE = '/api/decentralized-moderation';
 
@@ -166,5 +167,5 @@ export function moderationProfilePath(p: ModerationPerson): string {
 }
 
 export function personName(p: ModerationPerson): string {
-  return p.displayName || (p.username ? `@${p.username}` : `${p.address.slice(0, 6)}…${p.address.slice(-4)}`);
+  return nameOf(p);
 }

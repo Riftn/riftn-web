@@ -105,7 +105,9 @@ describe('the tap ladder', () => {
     act(() => { h.current!.onPointerDown(finger(52, 51)); h.current!.onPointerUp(finger(52, 51)); });
     act(() => void vi.advanceTimersByTime(500));
     expect(onSingleTap).not.toHaveBeenCalled();
-    expect(casts.map((c) => c.reaction ?? 'like')).toEqual(['like']);
+    // A finger sends the preferred reaction, the heart until one is picked.
+    expect(casts.map((c) => c.reaction)).toEqual(['love']);
+    expect(casts[0].preferred).toBe(true);
 
     // A single finger tap still opens, after the double-tap window.
     act(() => { h.current!.onPointerDown(finger(50, 50)); h.current!.onPointerUp(finger(50, 50)); });

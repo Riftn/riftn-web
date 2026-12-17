@@ -1,9 +1,74 @@
 {
-  "whySeeing": {"menu": "Gịnị kpatara m ji ahụ nke a?", "title": "Gịnị kpatara m ji ahụ nke a?", "subtitle": "Isi ihe kpatara post a ji dị na feed gị.", "reasonBoosted": "E bulitere ya: mmadụ kwụrụ ụgwọ ka e gosi ya ọtụtụ mmadụ.", "reasonFollowing": "Ị na-eso {{name}}.", "reasonFollowedTag": "Ị na-eso {{topic}}.", "reasonTopic": "Ọ bụ maka {{topic}}.", "reasonPopular": "Ọtụtụ mmadụ na-amasị ya ma na-ekwu okwu na ya.", "reasonNewCreator": "O si n'aka onye okike ọhụrụ anyị na-enyere ndị mmadụ aka ịchọpụta.", "reasonRecent": "E bipụtara ya n'ime otu ụbọchị gara aga.", "reasonDiscover": "Ọ nọ ebe a iji nyere gị aka ịchọta ndị okike karịa ndị ị na-eso.", "tuneTitle": "Hazie feed gị", "more": "Ndị ọzọ dị ka nke a", "moreTopicHint": "Soro {{topic}} ka post ya ruo na feed Ndị ị na-eso", "moreCreatorHint": "Soro {{name}}", "moreDone": "Ọ dị mma. Ị ga-ahụ ọtụtụ post gbasara {{topic}}.", "fewer": "Obere dị ka nke a", "fewerHint": "Zoo post a ma hụ obere ndị yiri ya", "mute": "Mechie ụda {{topic}}", "muteHint": "Zoo post nwere mkpado a na feed gị. Mee ka ọ laghachi mgbe ọ bụla na Okwu e mechiri ụda.", "muteDone": "E mechiri ụda {{topic}}. E zoro post nwere ya na feed gị."},
-  "audienceWeeks": {"loadFailed": "Enweghị ike ibudata ndị na-ekiri gị", "empty": "Enweghị ndị na-ekiri banyere n'izu ndị a ka.", "soonBody": "Ndị na-ekiri ọhụrụ, ndị na-alọghachi, ndị oge niile na ndị na-eso ga-apụta ebe a kwa izu.", "soonTitle": "Ndị na-ekiri kwa izu na-abịa n'oge na-adịghị anya", "howCounted": "Ọhụrụ: na-ahụ ihe ndị ị bipụtara na nke mbụ. Ndị na-alọghachi: ahụla ha na mbụ. Ndị oge niile: lere na izu 3 n'ime izu 4 gara aga. Ndị na-eso: ndị na-ekiri na-eso gị. Naanị ndị na-ekiri banyere.", "perWeek": "Ndị na-ekiri n'izu", "followersShare": "{{pct}}% nke ndị na-ekiri", "followers": "Ndị na-eso", "regular": "Ndị oge niile", "returning": "Ndị na-alọghachi", "new": "Ọhụrụ", "last7": "ụbọchị 7 gara aga", "title": "Ndị na-ekiri kwa izu"},
-  "charts": {"noPrevious": "Akụkọ ezughi oke iji tụnyere oge a", "total": "Ngụkọta", "previous": "Oge gara aga", "change": "{{abs}} ({{pct}}%) ma e jiri ya tụnyere oge gara aga", "compare": "Tụnyere ya na oge gara aga"},
-  "buildActivity": {"loadingSource": "Na-ebu…", "sourceError": "Enweghị ike ibu isi mmalite. Nwaa ọzọ", "parentFolder": "Nchekwa nne", "docsOnly": "Akwụkwọ naanị", "people": "Ndị mmadụ", "repositories": "Ebe nchekwa", "copyLink": "Detuo njikọ Riftn Git", "linkCopied": "E detuola njikọ", "share": "Kekọrịta", "backToBuild": "← Build"},
-  "upload": {"editVideo": "Dezie vidiyo"},
+  "chat": {
+    "invalidFile": "Anaghị akwado mgbakwunye nkata a.",
+    "emptyFile": "Faịlụ a tọgbọ chakoo.",
+    "photoUploading": "Na-ebugo foto",
+    "fileTooBig": "Faịlụ a karịrị {{size}} MB. Họrọ nke pere mpe."
+  },
+  "freeImages": {
+    "coverNote": "Foto n'efu sitere na web. Mgbe onye nwe ya rịọrọ ka a kpọọ aha ya, a na-etinye ya na njedebe edemede gị.",
+    "coverCredit": "Foto mkpuchi: {{creator}}, {{license}}, site na {{source}}"
+  },
+  "whySeeing": {
+    "menu": "Gịnị kpatara m ji ahụ nke a?",
+    "title": "Gịnị kpatara m ji ahụ nke a?",
+    "subtitle": "Isi ihe kpatara post a ji dị na feed gị.",
+    "reasonBoosted": "E bulitere ya: mmadụ kwụrụ ụgwọ ka e gosi ya ọtụtụ mmadụ.",
+    "reasonFollowing": "Ị na-eso {{name}}.",
+    "reasonFollowedTag": "Ị na-eso {{topic}}.",
+    "reasonTopic": "Ọ bụ maka {{topic}}.",
+    "reasonPopular": "Ọtụtụ mmadụ na-amasị ya ma na-ekwu okwu na ya.",
+    "reasonNewCreator": "O si n'aka onye okike ọhụrụ anyị na-enyere ndị mmadụ aka ịchọpụta.",
+    "reasonRecent": "E bipụtara ya n'ime otu ụbọchị gara aga.",
+    "reasonDiscover": "Ọ nọ ebe a iji nyere gị aka ịchọta ndị okike karịa ndị ị na-eso.",
+    "tuneTitle": "Hazie feed gị",
+    "more": "Ndị ọzọ dị ka nke a",
+    "moreTopicHint": "Soro {{topic}} ka post ya ruo na feed Ndị ị na-eso",
+    "moreCreatorHint": "Soro {{name}}",
+    "moreDone": "Ọ dị mma. Ị ga-ahụ ọtụtụ post gbasara {{topic}}.",
+    "fewer": "Obere dị ka nke a",
+    "fewerHint": "Zoo post a ma hụ obere ndị yiri ya",
+    "mute": "Mechie ụda {{topic}}",
+    "muteHint": "Zoo post nwere mkpado a na feed gị. Mee ka ọ laghachi mgbe ọ bụla na Okwu e mechiri ụda.",
+    "muteDone": "E mechiri ụda {{topic}}. E zoro post nwere ya na feed gị."
+  },
+  "audienceWeeks": {
+    "loadFailed": "Enweghị ike ibudata ndị na-ekiri gị",
+    "empty": "Enweghị ndị na-ekiri banyere n'izu ndị a ka.",
+    "soonBody": "Ndị na-ekiri ọhụrụ, ndị na-alọghachi, ndị oge niile na ndị na-eso ga-apụta ebe a kwa izu.",
+    "soonTitle": "Ndị na-ekiri kwa izu na-abịa n'oge na-adịghị anya",
+    "howCounted": "Ọhụrụ: na-ahụ ihe ndị ị bipụtara na nke mbụ. Ndị na-alọghachi: ahụla ha na mbụ. Ndị oge niile: lere na izu 3 n'ime izu 4 gara aga. Ndị na-eso: ndị na-ekiri na-eso gị. Naanị ndị na-ekiri banyere.",
+    "perWeek": "Ndị na-ekiri n'izu",
+    "followersShare": "{{pct}}% nke ndị na-ekiri",
+    "followers": "Ndị na-eso",
+    "regular": "Ndị oge niile",
+    "returning": "Ndị na-alọghachi",
+    "new": "Ọhụrụ",
+    "last7": "ụbọchị 7 gara aga",
+    "title": "Ndị na-ekiri kwa izu"
+  },
+  "charts": {
+    "noPrevious": "Akụkọ ezughi oke iji tụnyere oge a",
+    "total": "Ngụkọta",
+    "previous": "Oge gara aga",
+    "change": "{{abs}} ({{pct}}%) ma e jiri ya tụnyere oge gara aga",
+    "compare": "Tụnyere ya na oge gara aga"
+  },
+  "buildActivity": {
+    "loadingSource": "Na-ebu…",
+    "sourceError": "Enweghị ike ibu isi mmalite. Nwaa ọzọ",
+    "parentFolder": "Nchekwa nne",
+    "docsOnly": "Akwụkwọ naanị",
+    "people": "Ndị mmadụ",
+    "repositories": "Ebe nchekwa",
+    "copyLink": "Detuo njikọ Riftn Git",
+    "linkCopied": "E detuola njikọ",
+    "share": "Kekọrịta",
+    "backToBuild": "← Build"
+  },
+  "upload": {
+    "editVideo": "Dezie vidiyo"
+  },
   "collected": {
     "removeShown": "Wepụ {{name}} na obere akpa gị",
     "oldestFirst": "Nke kacha ochie n’elu",
@@ -874,6 +939,10 @@
     "heading": "Vidio dị mkpụmkpụ Riftn"
   },
   "settings": {
+    "christmasDecor": "Ihe ịchọ mma Krismas",
+    "christmasDecorDesc": "Akara ngosi na ọkụ ememe ruo 6 Jenụwarị",
+    "doubleTapReactionDesc": "Na ekwentị, pịa post ugboro abụọ iji zipu nke a. Jide ya iji họrọ mmeghachi ọzọ.",
+    "doubleTapReaction": "Mmeghachi omume pịa ugboro abụọ",
     "notificationShowCount": "Gosi ọnụọgụ na mgbịrịgba",
     "notificationShowCountDesc": "Hụ ọkwa ole agụbeghị kama naanị ìhè",
     "messagesShowCount": "Gosi ọnụọgụ na Ozi",
@@ -2372,7 +2441,34 @@
   },
   "features": {
     "videoEditFailed": "Enweghị ike ibupụ vidio a. Kaańchụọ ka i wee nwee nke mbụ ahụ.",
-    "topBuilders": {"splitBreakdown": "{{shipped}} ewepụtara ({{sp}}) · {{votes}} votu nkwado ({{vp}}) · {{comments}} nkọwa ({{cp}}) · {{replies}} azịza Build ({{rp}})", "showEveryone_other": "Gosi ndị na-ewu {{count}} niile", "showEveryone_one": "Gosi onye na-ewu {{count}}", "replyBreakdown": "{{shipped}} ebugoro ({{sp}}) · {{votes}} vootu elu ({{vp}}) · {{comments}} okwu + {{replies}} nzaghachi ({{cp}})", "infoReply": "maka nzaghachi mbụ gị mgbe ozi Onye enyemaka ọ bụla gachara na Build nke gị (ruo {{n}} kwa Build)", "commentCap": "Okwu na-enweta ruo {{n}} isi kwa oge. Nzaghachi Build na-agụkọ ọnụ, ruo {{r}} isi kwa Build.", "you": "Gị", "votes": "Ntuli aka", "viewProfile": "Lelee profaịlụ", "title": "Ndị na-ewu kacha elu", "showMore": "Gosi {{n}} ọzọ", "showLess": "Gosi obere", "shipped": "Ezipụla", "pts": "Akara {{n}}", "pt": "Akara 1", "points": "Akara", "month": "Ọnwa a", "join": "Biputa prompt nke e wepụtara ka ị banye na bọọdụ", "infoVote": "maka votu ọ bụla n'arịrịọ gị", "infoTitle": "Otú akara si arụ ọrụ", "infoShipped": "maka arịrịọ ọ bụla ewepụtara", "infoLabel": "Otú akara si arụ ọrụ", "infoComment": "maka nkwupụta ọ bụla n'arịrịọ onye ọzọ", "gap": "Akara {{n}} iji gafee {{name}}", "comments": "Okwu", "allTime": "Oge niile"},
+    "topBuilders": {
+      "splitBreakdown": "{{shipped}} ewepụtara ({{sp}}) · {{votes}} votu nkwado ({{vp}}) · {{comments}} nkọwa ({{cp}}) · {{replies}} azịza Build ({{rp}})",
+      "showEveryone_other": "Gosi ndị na-ewu {{count}} niile",
+      "showEveryone_one": "Gosi onye na-ewu {{count}}",
+      "replyBreakdown": "{{shipped}} ebugoro ({{sp}}) · {{votes}} vootu elu ({{vp}}) · {{comments}} okwu + {{replies}} nzaghachi ({{cp}})",
+      "infoReply": "maka nzaghachi mbụ gị mgbe ozi Onye enyemaka ọ bụla gachara na Build nke gị (ruo {{n}} kwa Build)",
+      "commentCap": "Okwu na-enweta ruo {{n}} isi kwa oge. Nzaghachi Build na-agụkọ ọnụ, ruo {{r}} isi kwa Build.",
+      "you": "Gị",
+      "votes": "Ntuli aka",
+      "viewProfile": "Lelee profaịlụ",
+      "title": "Ndị na-ewu kacha elu",
+      "showMore": "Gosi {{n}} ọzọ",
+      "showLess": "Gosi obere",
+      "shipped": "Ezipụla",
+      "pts": "Akara {{n}}",
+      "pt": "Akara 1",
+      "points": "Akara",
+      "month": "Ọnwa a",
+      "join": "Biputa prompt nke e wepụtara ka ị banye na bọọdụ",
+      "infoVote": "maka votu ọ bụla n'arịrịọ gị",
+      "infoTitle": "Otú akara si arụ ọrụ",
+      "infoShipped": "maka arịrịọ ọ bụla ewepụtara",
+      "infoLabel": "Otú akara si arụ ọrụ",
+      "infoComment": "maka nkwupụta ọ bụla n'arịrịọ onye ọzọ",
+      "gap": "Akara {{n}} iji gafee {{name}}",
+      "comments": "Okwu",
+      "allTime": "Oge niile"
+    },
     "prompts": "Ihe mkpali",
     "queued": "N'ahịrị",
     "promptPageTitle": "Mepụta",
@@ -2714,6 +2810,16 @@
   "tv": {
     "filterCountries": "Mba",
     "filterThemes": "Isiokwu",
+    "filterMovies": "Ihe nkiri",
+    "filterSports": "Egwuregwu",
+    "themeBusiness": "Azụmahịa",
+    "themeEntertainment": "Ntụrụndụ",
+    "themeEducation": "Mmụta",
+    "themeKids": "Ụmụaka",
+    "themeMusic": "Egwu",
+    "themeNews": "Akụkọ",
+    "themeReligious": "Okpukpe",
+    "themeOther": "Ndị ọzọ",
     "sortMostChannels": "Ọwa kachasị",
     "sortAZ": "A ruo Z",
     "filterCountry": "Obodo",
@@ -3439,6 +3545,7 @@
     "requestSeeIt": "Lee ya na Mepụta"
   },
   "comments": {
+    "attachUploadFailed": "Enweghị ike itinye faịlụ ahụ. Lelee njikọ gị ma nwaa ọzọ.",
     "reportComment": "Report okwu",
     "reportCommentTitle": "Kpesa okwu a",
     "reportCommentDescription": "Gwa anyị ihe dị njọ n 'okwu a ma ndị nhazi anyị ga-enyocha ya.",
@@ -4572,6 +4679,24 @@
     }
   },
   "superpowers": {
+    "flareNotified_other": "{{label}} gwara mmadụ {{count}}",
+    "flareNotified_one": "{{label}} gwara mmadụ {{count}}",
+    "errors": {
+      "flareFailed": "Enweghị ike iziga Signal Flare ahụ",
+      "tooManyRunning": "Ị nwere ike inwe boost {{max}} na-arụ ọrụ ma ọ bụ n'ahịrị n'otu oge",
+      "matureBlocked": "A pụghị ime boost post ndị okenye na feed ọha",
+      "ownPostsOnly": "Ị nwere ike ime boost naanị post nke gị",
+      "publicOnly": "Ọ bụ naanị post ọha ka a ga-eme boost",
+      "postUnavailable": "Post ahụ adịghị",
+      "notAvailable": "Ike pụrụ iche ahụ adịbeghị",
+      "unlocksAt": "{{power}} na-emeghe na {{tier}}",
+      "needsBadge": "SuperPowers chọrọ baajị staking. Stake token iji kpọghee ha.",
+      "notificationNoSchedule": "A na-eziga ike ọkwa ozugbo, a pụghị ịhazi oge ha",
+      "boostsUsedUp": "Ị jirila boost gị niile {{total}} n'okirikiri a. Ndị ọzọ na {{date}}.",
+      "flaresUsedUp": "Ị jirila Signal Flares gị niile {{total}} n'okirikiri a. Ndị ọzọ na {{date}}.",
+      "flareAlreadySent": "Ị ezigalarị flare maka post ahụ",
+      "flareCooldown": "Ị nwere ike iziga otu Signal Flare n'ime awa 24 ọ bụla"
+    },
     "title": "SuperPowers",
     "intro": "Akara na-azụta ihe karịrị nka dị n'akụkụ aha gị. Kwa izu abụọ, ọ na-enye nkwalite — nke ọ bụla na-etinye post n'oghere dị n'elu feed ụlọ. Ọkwa iri na atọ, SuperPowers iri na atọ, otu emeghe kwa nrịgo.",
     "boost": "Kwalite",
@@ -5095,7 +5220,13 @@
     "shopAllowanceUsed": "{{allowance}} nke {{allowance}} ejirila. Kwado tokenịị Riftn karịa maka akara ngosi dị elu na oghere ọzọ."
   },
   "stages": {
-    "crowdEnergy": {"onFire": "Ọ na-agba ọkụ", "buzzing": "Ọ na-ama jijiji", "warming": "Ọ na-ekpo ọkụ", "quiet": "Nwayọọ", "title": "Ike ìgwè mmadụ"},
+    "crowdEnergy": {
+      "onFire": "Ọ na-agba ọkụ",
+      "buzzing": "Ọ na-ama jijiji",
+      "warming": "Ọ na-ekpo ọkụ",
+      "quiet": "Nwayọọ",
+      "title": "Ike ìgwè mmadụ"
+    },
     "lowerHand": "Wetuo aka",
     "raiseHand": "Welie aka",
     "show": "Gosi",
@@ -8322,6 +8453,9 @@
     "notEnoughTokensForBounty": "Enweghị tokenịị zuru. Chọrọ {{need}} tokenịị mana nwere {{have}}."
   },
   "events": {
+    "coverUploadFailed": "Enweghị ike ibugo foto ahụ. Nwaa ọzọ ma ọ bụ wepụ ya.",
+    "removeCover": "Wepụ foto",
+    "changeCover": "Gbanwee foto",
     "seoTitle": "Ihe omume: Nzukọ & Ihe Omume Obodo na Riftn",
     "seoDescription": "Chọgharịa na-abịa Riftn obodo ihe, RSVP ka meetups na usu gị onwe gị ihe na decentralized, onye ọrụ-ekesịpde na-elekọta mmadụ n 'elu ikpo okwu.",
     "defaultSeoDescription": "Ihe omume obodo na Riftn.",
@@ -9324,6 +9458,8 @@
     "yourChannelHint": "Tapawa adreesị ọwa gị — aka ahụ n 'ọrụ nke ya kwa."
   },
   "calls": {
+    "reconnecting": "Na-ejikọ ọzọ...",
+    "ringing": "Ọ na-akụ...",
     "voiceCall": "Riftn olu oku",
     "videoCall": "Riftn video oku",
     "incoming": "Oku na-abata",

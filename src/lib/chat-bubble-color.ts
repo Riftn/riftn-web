@@ -1,0 +1,81 @@
+import { useSyncExternalStore } from 'react';
+import type { CSSProperties } from 'react';
+
+/**
+ * Bubble colour for your own messages, chosen per chat and kept on this
+ * device only (`riftn.chatBubbleColor.<chatId>`). Default leaves the theme's
+ * own bubble. The app stores the same choice under the same key.
+ */
+
+export const CHAT_BUBBLE_COLORS = ['violet', 'blue', 'teal', 'green', 'pink', 'orange'] as const;
+export type ChatBubbleColor = (typeof CHAT_BUBBLE_COLORS)[number];
+
+export const CHAT_BUBBLE_HEX: Record<ChatBubbleColor, string> = {
+  violet: '#7c3aed',
+  blue: '#2563eb',
+  teal: '#0f766e',
+  green: '#15803d',
+  pink: '#db2777',
+  orange: '#c2410c',
+};
+
+const PREFIX = 'riftn.chatBubbleColor.';
+const listeners = new Set<() => void>();
+
+function channel(hex: string, i: number) {
+  const v = parseInt(hex.slice(1 + i * 2, 3 + i * 2), 16) / 255;
+  return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+}
+
+/** White or near-black text, whichever reads better on the bubble. */
+export function bubbleInk(hex: string): '#ffffff' | '#0b0b0c' {
+  const l = 0.2126 * channel(hex, 0) + 0.7152 * channel(hex, 1) + 0.0722 * channel(hex, 2);
+  const onWhite = 1.05 / (l + 0.05);
+  const onBlack = (l + 0.05) / (0.0039 + 0.05);
+  return onWhite >= onBlack ? '#ffffff' : '#0b0b0c';
+}
+
+function isColor(v: unknown): v is ChatBubbleColor {
+  return typeof v === 'string' && (CHAT_BUBBLE_COLORS as readonly string[]).includes(v);
+}
+
+export function getChatBubbleColor(chatId: string | null | undefined): ChatBubbleColor | null {
+  if (!chatId) return null;
+  try {
+    const v = window.localStorage.getItem(PREFIX + chatId);
+    return isColor(v) ? v : null;
+  } catch {
+    return null;
+  }
+}
+
+export function setChatBubbleColor(chatId: string, color: ChatBubbleColor | null): void {
+  try {
+    if (color) window.localStorage.setItem(PREFIX + chatId, color);
+    else window.localStorage.removeItem(PREFIX + chatId);
+  } catch {
+    /* private mode: the choice lasts for this visit only */
+  }
+  listeners.forEach((fn) => fn());
+}
+
+function subscribe(fn: () => void) {
+  listeners.add(fn);
+  const onStorage = (e: StorageEvent) => { if (!e.key || e.key.startsWith(PREFIX)) fn(); };
+  window.addEventListener('storage', onStorage);
+  return () => {
+    listeners.delete(fn);
+    window.removeEventListener('storage', onStorage);
+  };
+}
+
+export function useChatBubbleColor(chatId: string | null | undefined): ChatBubbleColor | null {
+  return useSyncExternalStore(subscribe, () => getChatBubbleColor(chatId), () => null);
+}
+
+/** CSS variables the bubble styles read (styles/chat-bubble-look.css). */
+export function chatBubbleVars(color: ChatBubbleColor | null): CSSProperties | undefined {
+  if (!color) return undefined;
+  const hex = CHAT_BUBBLE_HEX[color];
+  return { '--chat-bubble-me': hex, '--chat-bubble-me-ink': bubbleInk(hex) } as CSSProperties;
+}

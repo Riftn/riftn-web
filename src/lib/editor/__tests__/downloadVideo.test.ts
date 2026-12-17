@@ -33,9 +33,9 @@ describe("feed export integration", () => {
   afterEach(() => vi.unstubAllGlobals());
   it("keeps all content, passes creator credit and releases the decoder and URL", async () => {
     const controller = new AbortController(), progress = vi.fn();
-    await renderVideoDownload({ url: "https://cdn/video.mp4", username: "creator" }, controller.signal, progress);
+    await renderVideoDownload({ url: "https://cdn/video.mp4", username: "creator", avatarUrl: "https://cdn/creator.png" }, controller.signal, progress);
     expect(mocks.render.mock.calls[0][0]).toMatchObject({
-      username: "creator", signal: controller.signal, format: "mp4",
+      username: "creator", avatarUrl: "https://cdn/creator.png", signal: controller.signal, format: "mp4",
       snapshot: { clips: [{ duration: 5, trimIn: 0, speed: 1 }], settings: { width: 1080, height: 1920 } },
     });
     mocks.render.mock.calls[0][0].onProgress(0.5);

@@ -48,6 +48,7 @@ import { AuthContext } from '@/contexts/AuthContext';
 import { isVideoAccessExpiring, useResumeAcrossRefresh, useVideoAccess } from '@/lib/api/dehub/video-access';
 import { useMediaLooping } from '@/lib/video-preferences';
 import { bindSoundWindow } from '@/lib/sound-window';
+import { useDirectStream } from '@/hooks/use-direct-stream';
 
 interface VideoSlideProps {
   short: ShortVideo;
@@ -194,7 +195,10 @@ const VideoSlideBody = memo(function VideoSlideBody({
   const thumbnail = useResolvedThumbnail(short.thumbnail);
   const [videoAspect, setVideoAspect] = useState<'portrait' | 'landscape' | 'square'>('portrait');
   const [videoRatio, setVideoRatio] = useState(0);
-  const playableSrc = short.soundtrackUrl || (playbackSrc !== undefined ? playbackSrc || undefined : short.videoUrl);
+  // A photo short's song loads from its direct link, skipping the redirect
+  // hops that held the first sound back by seconds.
+  const songSrc = useDirectStream(short.soundtrackUrl);
+  const playableSrc = short.soundtrackUrl ? songSrc : (playbackSrc !== undefined ? playbackSrc || undefined : short.videoUrl);
   // A photo short plays its song in this element: keep it to the part the
   // poster picked.
   useEffect(() => { if (short.soundtrackUrl) bindSoundWindow(videoRef.current); }, [short.soundtrackUrl]);
@@ -848,7 +852,8 @@ const VideoSlideBody = memo(function VideoSlideBody({
             initial={{ scale: 0, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
             exit={{ scale: 0, opacity: 0 }}
-            className="w-16 h-16 bg-black/40 backdrop-blur-[24px] backdrop-saturate-[180%] rounded-xl flex items-center justify-center border border-white/10"
+            data-keep-dark
+            className="w-16 h-16 bg-black/30 backdrop-blur-[24px] backdrop-saturate-[180%] rounded-full flex items-center justify-center border border-white/20"
           >
             {showPlayIndicator === 'play' ? (
               <Play className="w-8 h-8 text-white fill-white ml-1" />

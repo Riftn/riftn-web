@@ -1,9 +1,74 @@
 {
-  "whySeeing": {"menu": "Kodėl matau tai?", "title": "Kodėl matau tai?", "subtitle": "Pagrindinės priežastys, kodėl šis įrašas yra jūsų sraute.", "reasonBoosted": "Jis reklamuojamas: kažkas sumokėjo, kad jį pamatytų daugiau žmonių.", "reasonFollowing": "Sekate {{name}}.", "reasonFollowedTag": "Sekate {{topic}}.", "reasonTopic": "Jis apie {{topic}}.", "reasonPopular": "Daug žmonių jį pamėgo ir komentuoja.", "reasonNewCreator": "Jis iš naujesnio kūrėjo, kurį padedame žmonėms atrasti.", "reasonRecent": "Jis paskelbtas per pastarąją parą.", "reasonDiscover": "Jis čia, kad padėtų rasti kūrėjų, be tų, kuriuos sekate.", "tuneTitle": "Pritaikykite savo srautą", "more": "Daugiau tokių", "moreTopicHint": "Sekite {{topic}}, kad įrašai pasiektų jūsų Sekamų srautą", "moreCreatorHint": "Sekti {{name}}", "moreDone": "Supratau. Matysite daugiau įrašų apie {{topic}}.", "fewer": "Mažiau tokių", "fewerHint": "Paslėpti šį įrašą ir rodyti mažiau panašių", "mute": "Nutildyti {{topic}}", "muteHint": "Slėpti įrašus su šia žyma jūsų srautuose. Atšaukite bet kada skiltyje Nutildyti žodžiai.", "muteDone": "{{topic}} nutildyta. Įrašai su ja paslėpti jūsų srautuose."},
-  "audienceWeeks": {"loadFailed": "Nepavyko įkelti jūsų auditorijos", "empty": "Šiomis savaitėmis dar nėra prisijungusių žiūrovų.", "soonBody": "Nauji, grįžtantys ir nuolatiniai žiūrovai bei sekėjai čia bus rodomi kas savaitę.", "soonTitle": "Auditorija pagal savaites jau netrukus", "howCounted": "Nauji: jūsų įrašus mato pirmą kartą. Grįžtantys: juos jau matė. Nuolatiniai: žiūrėjo 3 iš paskutinių 4 savaičių. Sekėjai: žiūrovai, kurie jus seka. Tik prisijungę žiūrovai.", "perWeek": "Žiūrovai per savaitę", "followersShare": "{{pct}}% žiūrovų", "followers": "Sekėjai", "regular": "Nuolatiniai", "returning": "Grįžtantys", "new": "Nauji", "last7": "paskutinės 7 dienos", "title": "Auditorija pagal savaites"},
-  "charts": {"noPrevious": "Nepakanka istorijos šiam intervalui palyginti", "total": "Iš viso", "previous": "Ankstesnis laikotarpis", "change": "{{abs}} ({{pct}}%), palyginti su ankstesniu laikotarpiu", "compare": "Palyginti su ankstesniu laikotarpiu"},
-  "buildActivity": {"loadingSource": "Įkeliama…", "sourceError": "Nepavyko įkelti šaltinio. Bandykite dar kartą", "parentFolder": "Tėvinis aplankas", "docsOnly": "Tik dokumentacija", "people": "Žmonės", "repositories": "Saugyklos", "copyLink": "Kopijuoti „Riftn“ nuorodą į „Git“", "linkCopied": "Nuoroda nukopijuota", "share": "Bendrinti", "backToBuild": "← „Build“"},
-  "upload": {"editVideo": "Redaguoti vaizdo įrašą"},
+  "chat": {
+    "invalidFile": "Nepalaikomas pokalbio priedas.",
+    "emptyFile": "Šis failas tuščias.",
+    "photoUploading": "Įkeliama nuotrauka",
+    "fileTooBig": "Failas viršija {{size}} MB. Pasirinkite mažesnį."
+  },
+  "freeImages": {
+    "coverNote": "Nemokamos nuotraukos iš interneto. Kai savininkas prašo nurodyti autorių, tai pridedama jūsų straipsnio pabaigoje.",
+    "coverCredit": "Viršelio nuotrauka: {{creator}}, {{license}}, per {{source}}"
+  },
+  "whySeeing": {
+    "menu": "Kodėl matau tai?",
+    "title": "Kodėl matau tai?",
+    "subtitle": "Pagrindinės priežastys, kodėl šis įrašas yra jūsų sraute.",
+    "reasonBoosted": "Jis reklamuojamas: kažkas sumokėjo, kad jį pamatytų daugiau žmonių.",
+    "reasonFollowing": "Sekate {{name}}.",
+    "reasonFollowedTag": "Sekate {{topic}}.",
+    "reasonTopic": "Jis apie {{topic}}.",
+    "reasonPopular": "Daug žmonių jį pamėgo ir komentuoja.",
+    "reasonNewCreator": "Jis iš naujesnio kūrėjo, kurį padedame žmonėms atrasti.",
+    "reasonRecent": "Jis paskelbtas per pastarąją parą.",
+    "reasonDiscover": "Jis čia, kad padėtų rasti kūrėjų, be tų, kuriuos sekate.",
+    "tuneTitle": "Pritaikykite savo srautą",
+    "more": "Daugiau tokių",
+    "moreTopicHint": "Sekite {{topic}}, kad įrašai pasiektų jūsų Sekamų srautą",
+    "moreCreatorHint": "Sekti {{name}}",
+    "moreDone": "Supratau. Matysite daugiau įrašų apie {{topic}}.",
+    "fewer": "Mažiau tokių",
+    "fewerHint": "Paslėpti šį įrašą ir rodyti mažiau panašių",
+    "mute": "Nutildyti {{topic}}",
+    "muteHint": "Slėpti įrašus su šia žyma jūsų srautuose. Atšaukite bet kada skiltyje Nutildyti žodžiai.",
+    "muteDone": "{{topic}} nutildyta. Įrašai su ja paslėpti jūsų srautuose."
+  },
+  "audienceWeeks": {
+    "loadFailed": "Nepavyko įkelti jūsų auditorijos",
+    "empty": "Šiomis savaitėmis dar nėra prisijungusių žiūrovų.",
+    "soonBody": "Nauji, grįžtantys ir nuolatiniai žiūrovai bei sekėjai čia bus rodomi kas savaitę.",
+    "soonTitle": "Auditorija pagal savaites jau netrukus",
+    "howCounted": "Nauji: jūsų įrašus mato pirmą kartą. Grįžtantys: juos jau matė. Nuolatiniai: žiūrėjo 3 iš paskutinių 4 savaičių. Sekėjai: žiūrovai, kurie jus seka. Tik prisijungę žiūrovai.",
+    "perWeek": "Žiūrovai per savaitę",
+    "followersShare": "{{pct}}% žiūrovų",
+    "followers": "Sekėjai",
+    "regular": "Nuolatiniai",
+    "returning": "Grįžtantys",
+    "new": "Nauji",
+    "last7": "paskutinės 7 dienos",
+    "title": "Auditorija pagal savaites"
+  },
+  "charts": {
+    "noPrevious": "Nepakanka istorijos šiam intervalui palyginti",
+    "total": "Iš viso",
+    "previous": "Ankstesnis laikotarpis",
+    "change": "{{abs}} ({{pct}}%), palyginti su ankstesniu laikotarpiu",
+    "compare": "Palyginti su ankstesniu laikotarpiu"
+  },
+  "buildActivity": {
+    "loadingSource": "Įkeliama…",
+    "sourceError": "Nepavyko įkelti šaltinio. Bandykite dar kartą",
+    "parentFolder": "Tėvinis aplankas",
+    "docsOnly": "Tik dokumentacija",
+    "people": "Žmonės",
+    "repositories": "Saugyklos",
+    "copyLink": "Kopijuoti „Riftn“ nuorodą į „Git“",
+    "linkCopied": "Nuoroda nukopijuota",
+    "share": "Bendrinti",
+    "backToBuild": "← „Build“"
+  },
+  "upload": {
+    "editVideo": "Redaguoti vaizdo įrašą"
+  },
   "collected": {
     "removeShown": "Pašalinkite {{name}} iš savo piniginės",
     "oldestFirst": "Seniausi pirmiausia",
@@ -870,6 +935,10 @@
     "heading": "Riftn Trumpieji"
   },
   "settings": {
+    "christmasDecor": "Kalėdinės dekoracijos",
+    "christmasDecorDesc": "Šventinės piktogramos ir lemputės iki sausio 6 d.",
+    "doubleTapReactionDesc": "Telefone dukart bakstelėkite įrašą, kad tai išsiųstumėte. Palaikykite, kad pasirinktumėte kitą reakciją.",
+    "doubleTapReaction": "Reakcija dukart bakstelėjus",
     "notificationShowCount": "Rodyti skaičių ant varpelio",
     "notificationShowCountDesc": "Matykite, kiek pranešimų neperskaityta, o ne tik švytėjimą",
     "messagesShowCount": "Rodyti skaičių ant Žinučių",
@@ -2368,7 +2437,34 @@
   },
   "features": {
     "videoEditFailed": "Nepavyko eksportuoti šio vaizdo įrašo. Atšaukite, kad išsaugotumėte originalą.",
-    "topBuilders": {"splitBreakdown": "{{shipped}} išleista ({{sp}}) · {{votes}} teigiamų balsų ({{vp}}) · {{comments}} komentarų ({{cp}}) · {{replies}} Build atsakymų ({{rp}})", "showEveryone_other": "Rodyti visus {{count}} kūrėjus", "showEveryone_one": "Rodyti {{count}} kūrėją", "replyBreakdown": "Išsiųsta {{shipped}} ({{sp}}) · {{votes}} teigiamų įvertinimų ({{vp}}) · {{comments}} komentarų + {{replies}} atsakymų ({{cp}})", "infoReply": "už pirmąjį jūsų atsakymą po kiekvienos asistento žinutės savo „Build“ (iki {{n}} kiekviename „Build“)", "commentCap": "Už komentarus per laikotarpį galima gauti iki {{n}} taškų. Atsakymai „Build“ skaičiuojami papildomai – iki {{r}} taškų kiekviename „Build“.", "you": "Jūs", "votes": "Balsai", "viewProfile": "Peržiūrėti profilį", "title": "Geriausi kūrėjai", "showMore": "Rodyti dar {{n}}", "showLess": "Rodyti mažiau", "shipped": "Pristatyta", "pts": "{{n}} tšk.", "pt": "1 tšk.", "points": "Taškai", "month": "Šį mėnesį", "join": "Paskelbkite užklausą, kuri bus įgyvendinta, kad patektumėte į lentelę", "infoVote": "už balsą už jūsų užklausas", "infoTitle": "Kaip veikia taškai", "infoShipped": "už įgyvendintą užklausą", "infoLabel": "Kaip veikia taškai", "infoComment": "už komentarą prie kito žmogaus užklausos", "gap": "{{n}} tšk. iki {{name}} aplenkimo", "comments": "Komentarai", "allTime": "Visą laiką"},
+    "topBuilders": {
+      "splitBreakdown": "{{shipped}} išleista ({{sp}}) · {{votes}} teigiamų balsų ({{vp}}) · {{comments}} komentarų ({{cp}}) · {{replies}} Build atsakymų ({{rp}})",
+      "showEveryone_other": "Rodyti visus {{count}} kūrėjus",
+      "showEveryone_one": "Rodyti {{count}} kūrėją",
+      "replyBreakdown": "Išsiųsta {{shipped}} ({{sp}}) · {{votes}} teigiamų įvertinimų ({{vp}}) · {{comments}} komentarų + {{replies}} atsakymų ({{cp}})",
+      "infoReply": "už pirmąjį jūsų atsakymą po kiekvienos asistento žinutės savo „Build“ (iki {{n}} kiekviename „Build“)",
+      "commentCap": "Už komentarus per laikotarpį galima gauti iki {{n}} taškų. Atsakymai „Build“ skaičiuojami papildomai – iki {{r}} taškų kiekviename „Build“.",
+      "you": "Jūs",
+      "votes": "Balsai",
+      "viewProfile": "Peržiūrėti profilį",
+      "title": "Geriausi kūrėjai",
+      "showMore": "Rodyti dar {{n}}",
+      "showLess": "Rodyti mažiau",
+      "shipped": "Pristatyta",
+      "pts": "{{n}} tšk.",
+      "pt": "1 tšk.",
+      "points": "Taškai",
+      "month": "Šį mėnesį",
+      "join": "Paskelbkite užklausą, kuri bus įgyvendinta, kad patektumėte į lentelę",
+      "infoVote": "už balsą už jūsų užklausas",
+      "infoTitle": "Kaip veikia taškai",
+      "infoShipped": "už įgyvendintą užklausą",
+      "infoLabel": "Kaip veikia taškai",
+      "infoComment": "už komentarą prie kito žmogaus užklausos",
+      "gap": "{{n}} tšk. iki {{name}} aplenkimo",
+      "comments": "Komentarai",
+      "allTime": "Visą laiką"
+    },
     "prompts": "Užduotys",
     "queued": "Įeina į eilę",
     "promptPageTitle": "Kurti",
@@ -2710,6 +2806,16 @@
   "tv": {
     "filterCountries": "Šalys",
     "filterThemes": "Temos",
+    "filterMovies": "Filmai",
+    "filterSports": "Sportas",
+    "themeBusiness": "Verslas",
+    "themeEntertainment": "Pramogos",
+    "themeEducation": "Švietimas",
+    "themeKids": "Vaikams",
+    "themeMusic": "Muzika",
+    "themeNews": "Naujienos",
+    "themeReligious": "Religija",
+    "themeOther": "Kita",
     "sortMostChannels": "Daugiausia kanalų",
     "sortAZ": "Nuo A iki Ž",
     "filterCountry": "Šalis",
@@ -3435,6 +3541,7 @@
     "requestSeeIt": "Peržiūrėti „Build“"
   },
   "comments": {
+    "attachUploadFailed": "Nepavyko prisegti failo. Patikrink ryšį ir bandyk dar kartą.",
     "reportComment": "Pranešti apie komentarą",
     "reportCommentTitle": "Pranešti apie šį komentarą",
     "reportCommentDescription": "Papasakokite, kas negerai su šiuo komentaru, ir mūsų moderatoriai jį peržiūrės.",
@@ -4558,6 +4665,24 @@
     }
   },
   "superpowers": {
+    "flareNotified_other": "{{label}} pranešė {{count}} žmonėms",
+    "flareNotified_one": "{{label}} pranešė {{count}} žmogui",
+    "errors": {
+      "flareFailed": "Nepavyko išsiųsti šio Signal Flare",
+      "tooManyRunning": "Vienu metu galite turėti iki {{max}} veikiančių ar laukiančių paspartinimų",
+      "matureBlocked": "Suaugusiesiems skirtų įrašų negalima paspartinti viešame sraute",
+      "ownPostsOnly": "Galite paspartinti tik savo įrašus",
+      "publicOnly": "Paspartinti galima tik viešus įrašus",
+      "postUnavailable": "Šis įrašas neprieinamas",
+      "notAvailable": "Ši supergalia dar neprieinama",
+      "unlocksAt": "{{power}} atrakinama pasiekus {{tier}}",
+      "needsBadge": "SuperPowers reikalauja staking ženklelio. Užstatykite žetonus, kad juos atrakintumėte.",
+      "notificationNoSchedule": "Pranešimų galios siunčiamos iš karto ir negali būti suplanuotos",
+      "boostsUsedUp": "Šiame cikle išnaudojote visus {{total}} paspartinimus. Daugiau {{date}}.",
+      "flaresUsedUp": "Šiame cikle išnaudojote visus {{total}} Signal Flare. Daugiau {{date}}.",
+      "flareAlreadySent": "Šiam įrašui jau išsiuntėte flare",
+      "flareCooldown": "Vieną Signal Flare galite siųsti kas 24 valandas"
+    },
     "title": "Supergalios",
     "intro": "Ženklelis duoda daugiau nei tik paveikslėlį šalia tavo vardo. Kas dvi savaites jis suteikia pakėlimų — kiekvienas jų iškelia įrašą į pagrindinio srauto viršuje esančią vietą. Trylika lygių, trylika galių, po vieną atrakinimą kiekvienam laipteliui.",
     "boost": "Pakėlimas",
@@ -5081,7 +5206,13 @@
     "shopAllowanceUsed": "Naudota {{allowance}} iš {{allowance}}. Statykite daugiau Riftn žetonų, kad gautumėte aukštesnį ženklelį ir papildomą vietą."
   },
   "stages": {
-    "crowdEnergy": {"onFire": "Liepsnoja", "buzzing": "Šurmulys", "warming": "Įsibėgėja", "quiet": "Tylu", "title": "Minios energija"},
+    "crowdEnergy": {
+      "onFire": "Liepsnoja",
+      "buzzing": "Šurmulys",
+      "warming": "Įsibėgėja",
+      "quiet": "Tylu",
+      "title": "Minios energija"
+    },
     "lowerHand": "Nuleisti ranką",
     "raiseHand": "Pakelti ranką",
     "show": "Rodyti",
@@ -8308,6 +8439,9 @@
     "notEnoughTokensForBounty": "Nepakanka žetonų. Reikia {{need}} žetonų, bet turite {{have}}."
   },
   "events": {
+    "coverUploadFailed": "Nepavyko įkelti paveikslėlio. Bandykite kitą arba jį pašalinkite.",
+    "removeCover": "Pašalinti paveikslėlį",
+    "changeCover": "Keisti paveikslėlį",
     "seoTitle": "Renginiai: Susitikimai ir bendruomenės renginiai Riftn",
     "seoDescription": "Naršykite būsimus Riftn bendruomenės renginius, patvirtinkite dalyvavimą susitikimuose ir organizuokite savo renginius decentralizuotoje, vartotojui priklausančioje socialinėje platformoje.",
     "defaultSeoDescription": "Bendruomenės renginys Riftn.",
@@ -9310,6 +9444,8 @@
     "yourChannelHint": "Įklijuokite savo kanalo adresą — rankena taip pat veikia pati."
   },
   "calls": {
+    "reconnecting": "Jungiamasi iš naujo...",
+    "ringing": "Skambina...",
     "voiceCall": "Riftn balso skambutis",
     "videoCall": "Riftn vaizdo skambutis",
     "incoming": "Gautas skambutis",

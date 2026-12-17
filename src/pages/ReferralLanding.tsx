@@ -17,6 +17,7 @@ import { getAffiliateShareImageUrl } from "@/lib/affiliateShareImage";
 import { DEFAULT_AFFILIATE_LANDING, ownLandingCtaLabel, ownLandingHeadline, ownLandingMessage, parseLandingCtas, withAffiliateRef, type AffiliateLandingCustomization } from "@/lib/affiliate";
 import { API_ORIGIN } from '@/lib/api/api-origin';
 import { APP_STORE_URL, GOOGLE_PLAY_URL } from '@/lib/desktop-app';
+import { someone } from '@/lib/person-name';
 
 
 const SITE = typeof window !== "undefined" ? window.location.origin : "https://riftn.com";
@@ -128,7 +129,7 @@ export default function ReferralLanding() {
       if (!resolved) {
         const sn = data?.share_name?.trim();
         if (sn) resolved = sn;
-        else if (data?.owner_address) resolved = `${data.owner_address.slice(0, 6)}…${data.owner_address.slice(-4)}`;
+        else if (data?.owner_address) resolved = someone();
       }
       if (!cancelled && resolved) setInviter(resolved);
     })();

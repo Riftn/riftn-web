@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { Switch } from '@/components/ui/switch';
 import { getAgentWelcomeLog, getAgentWelcomes, setAgentWelcome, type AgentWelcome, type AgentWelcomeList } from '@/lib/api/dehub/agent-welcome';
 import { profilePath } from '@/lib/profile-path';
+import { someone } from '@/lib/person-name';
 
 const AGENT_WELCOMES_KEY = ['agent-welcomes'] as const;
 
@@ -84,7 +85,7 @@ export function AgentWelcomePanel({ agentName }: { agentName: string }) {
           {t(`agents.welcome.${entry.status === 'done' ? entry.kind === 'follow' ? 'followed' : 'messaged' : entry.status}`)}{' '}
           {entry.target.username
             ? <Link to={profilePath(encodeURIComponent(entry.target.username))} className="hover:underline">@{entry.target.username}</Link>
-            : entry.target.address.slice(0, 8)}
+            : someone()}
           {entry.reason && <span className="text-white/60"> · {entry.reason}</span>}
         </li>)}
       </ul>

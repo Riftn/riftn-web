@@ -1,9 +1,74 @@
 {
-  "whySeeing": {"menu": "Warum sehe ich das?", "title": "Warum sehe ich das?", "subtitle": "Die wichtigsten Gründe, warum dieser Beitrag in deinem Feed ist.", "reasonBoosted": "Er wird beworben: Jemand hat bezahlt, damit ihn mehr Leute sehen.", "reasonFollowing": "Du folgst {{name}}.", "reasonFollowedTag": "Du folgst {{topic}}.", "reasonTopic": "Es geht um {{topic}}.", "reasonPopular": "Viele Leute liken und kommentieren ihn.", "reasonNewCreator": "Er stammt von einem neuen Creator, den wir bekannter machen wollen.", "reasonRecent": "Er wurde in den letzten 24 Stunden gepostet.", "reasonDiscover": "Er hilft dir, Creator jenseits derer zu finden, denen du folgst.", "tuneTitle": "Feed anpassen", "more": "Mehr davon", "moreTopicHint": "Folge {{topic}}, damit die Beiträge in deinem Gefolgt-Feed landen", "moreCreatorHint": "{{name}} folgen", "moreDone": "Alles klar. Du siehst mehr Beiträge zu {{topic}}.", "fewer": "Weniger davon", "fewerHint": "Diesen Beitrag ausblenden und weniger ähnliche sehen", "mute": "{{topic}} stummschalten", "muteHint": "Beiträge mit diesem Tag in deinen Feeds ausblenden. Jederzeit unter Stummgeschaltete Wörter rückgängig machen.", "muteDone": "{{topic}} stummgeschaltet. Beiträge damit werden in deinen Feeds ausgeblendet."},
-  "audienceWeeks": {"loadFailed": "Dein Publikum konnte nicht geladen werden", "empty": "In diesen Wochen noch keine angemeldeten Zuschauer.", "soonBody": "Neue, wiederkehrende und regelmäßige Zuschauer sowie Follower werden hier Woche für Woche angezeigt.", "soonTitle": "Publikum nach Woche kommt in Kürze", "howCounted": "Neu: sehen deine Beiträge zum ersten Mal. Wiederkehrend: haben sie schon gesehen. Regelmäßig: in 3 der letzten 4 Wochen zugesehen. Follower: Zuschauer, die dir folgen. Nur angemeldete Zuschauer.", "perWeek": "Zuschauer pro Woche", "followersShare": "{{pct}}% der Zuschauer", "followers": "Follower", "regular": "Regelmäßig", "returning": "Wiederkehrend", "new": "Neu", "last7": "letzte 7 Tage", "title": "Publikum nach Woche"},
-  "charts": {"noPrevious": "Nicht genug Verlauf, um diesen Zeitraum zu vergleichen", "total": "Gesamt", "previous": "Vorheriger Zeitraum", "change": "{{abs}} ({{pct}}%) gegenüber dem vorherigen Zeitraum", "compare": "Mit vorherigem Zeitraum vergleichen"},
-  "buildActivity": {"loadingSource": "Wird glade …", "sourceError": "Quell cha nöd glade werde. Nomol probiere", "parentFolder": "Übergeordnete Ordner", "docsOnly": "Nur Dokumentation", "people": "Lüt", "repositories": "Repositories", "copyLink": "Riftn-Link kopiere", "linkCopied": "Link kopiert", "share": "Teile", "backToBuild": "← Build"},
-  "upload": {"editVideo": "Video bearbeite"},
+  "chat": {
+    "invalidFile": "Chat-Aahang wird nöd unterstützt.",
+    "emptyFile": "Die Datei isch leer.",
+    "photoUploading": "Foto wird uglade",
+    "fileTooBig": "Die Datei isch grösser als {{size}} MB. Nimm e chlineri."
+  },
+  "freeImages": {
+    "coverNote": "Kostenlos nutzbare Fotos aus dem Web. Wenn der Urheber eine Namensnennung wünscht, wird sie am Ende deines Artikels ergänzt.",
+    "coverCredit": "Titelbild: {{creator}}, {{license}}, über {{source}}"
+  },
+  "whySeeing": {
+    "menu": "Warum sehe ich das?",
+    "title": "Warum sehe ich das?",
+    "subtitle": "Die wichtigsten Gründe, warum dieser Beitrag in deinem Feed ist.",
+    "reasonBoosted": "Er wird beworben: Jemand hat bezahlt, damit ihn mehr Leute sehen.",
+    "reasonFollowing": "Du folgst {{name}}.",
+    "reasonFollowedTag": "Du folgst {{topic}}.",
+    "reasonTopic": "Es geht um {{topic}}.",
+    "reasonPopular": "Viele Leute liken und kommentieren ihn.",
+    "reasonNewCreator": "Er stammt von einem neuen Creator, den wir bekannter machen wollen.",
+    "reasonRecent": "Er wurde in den letzten 24 Stunden gepostet.",
+    "reasonDiscover": "Er hilft dir, Creator jenseits derer zu finden, denen du folgst.",
+    "tuneTitle": "Feed anpassen",
+    "more": "Mehr davon",
+    "moreTopicHint": "Folge {{topic}}, damit die Beiträge in deinem Gefolgt-Feed landen",
+    "moreCreatorHint": "{{name}} folgen",
+    "moreDone": "Alles klar. Du siehst mehr Beiträge zu {{topic}}.",
+    "fewer": "Weniger davon",
+    "fewerHint": "Diesen Beitrag ausblenden und weniger ähnliche sehen",
+    "mute": "{{topic}} stummschalten",
+    "muteHint": "Beiträge mit diesem Tag in deinen Feeds ausblenden. Jederzeit unter Stummgeschaltete Wörter rückgängig machen.",
+    "muteDone": "{{topic}} stummgeschaltet. Beiträge damit werden in deinen Feeds ausgeblendet."
+  },
+  "audienceWeeks": {
+    "loadFailed": "Dein Publikum konnte nicht geladen werden",
+    "empty": "In diesen Wochen noch keine angemeldeten Zuschauer.",
+    "soonBody": "Neue, wiederkehrende und regelmäßige Zuschauer sowie Follower werden hier Woche für Woche angezeigt.",
+    "soonTitle": "Publikum nach Woche kommt in Kürze",
+    "howCounted": "Neu: sehen deine Beiträge zum ersten Mal. Wiederkehrend: haben sie schon gesehen. Regelmäßig: in 3 der letzten 4 Wochen zugesehen. Follower: Zuschauer, die dir folgen. Nur angemeldete Zuschauer.",
+    "perWeek": "Zuschauer pro Woche",
+    "followersShare": "{{pct}}% der Zuschauer",
+    "followers": "Follower",
+    "regular": "Regelmäßig",
+    "returning": "Wiederkehrend",
+    "new": "Neu",
+    "last7": "letzte 7 Tage",
+    "title": "Publikum nach Woche"
+  },
+  "charts": {
+    "noPrevious": "Nicht genug Verlauf, um diesen Zeitraum zu vergleichen",
+    "total": "Gesamt",
+    "previous": "Vorheriger Zeitraum",
+    "change": "{{abs}} ({{pct}}%) gegenüber dem vorherigen Zeitraum",
+    "compare": "Mit vorherigem Zeitraum vergleichen"
+  },
+  "buildActivity": {
+    "loadingSource": "Wird glade …",
+    "sourceError": "Quell cha nöd glade werde. Nomol probiere",
+    "parentFolder": "Übergeordnete Ordner",
+    "docsOnly": "Nur Dokumentation",
+    "people": "Lüt",
+    "repositories": "Repositories",
+    "copyLink": "Riftn-Link kopiere",
+    "linkCopied": "Link kopiert",
+    "share": "Teile",
+    "backToBuild": "← Build"
+  },
+  "upload": {
+    "editVideo": "Video bearbeite"
+  },
   "collected": {
     "removeShown": "{{name}} us dim Portemonnaie näh",
     "oldestFirst": "S Ältischte zerscht",
@@ -875,6 +940,10 @@
     "heading": "Riftn Shorts"
   },
   "settings": {
+    "christmasDecor": "Wiehnachtsdeko",
+    "christmasDecorDesc": "Feschtlichi Symbol und Liechtli bis am 6. Januar",
+    "doubleTapReactionDesc": "Ufem Handy en Biitrag doppelt aatippe zum si schicke. Druckt halte zum e anderi Reaktion uswähle.",
+    "doubleTapReaction": "Reaktion mit Doppeltippe",
     "notificationShowCount": "D Zahl uf de Glogge zeige",
     "notificationShowCountDesc": "Gseh, wie vill Benachrichtigunge ungläse sind, statt nur em Lüüchte",
     "messagesShowCount": "D Zahl bi Nachrichte zeige",
@@ -2373,7 +2442,34 @@
   },
   "features": {
     "videoEditFailed": "Dieses Video chönnt nöd exportiert werde. Abbräche, zum s Original bhalte.",
-    "topBuilders": {"splitBreakdown": "{{shipped}} veröffentlicht ({{sp}}) · {{votes}} Upvotes ({{vp}}) · {{comments}} Kommentär ({{cp}}) · {{replies}} Build-Antworte ({{rp}})", "showEveryone_other": "Alli {{count}} Builder aazeige", "showEveryone_one": "{{count}} Builder aazeige", "replyBreakdown": "{{shipped}} verschickt ({{sp}}) · {{votes}} Upvotes ({{vp}}) · {{comments}} Kommentär + {{replies}} Antworte ({{cp}})", "infoReply": "für dini erscht Antwort nach jeder Assistant-Nachricht uf dim eigene Build (bis zu {{n}} pro Build)", "commentCap": "Mit Kommentär chasch pro Periode bis zu {{n}} Punkt verdiene. Build-Antworte zähled zusätzlich, bis zu {{r}} Punkt pro Build.", "you": "Du", "votes": "Stimmen", "viewProfile": "Profil aalue", "title": "Top-Builders", "showMore": "No {{n}} zeige", "showLess": "Zeig weniger", "shipped": "Useglieferet", "pts": "{{n}} Pkt", "pt": "1 Pkt", "points": "Pünkt", "month": "Dä Monet", "join": "Post en Prompt, wo umgsetzt wird, zum uf d Tabälle z cho", "infoVote": "pro Upvote uf dini Aafroge", "infoTitle": "Wie d Pünkt funktioniered", "infoShipped": "pro umgsetzti Aafrog", "infoLabel": "Wie d Pünkt funktioniered", "infoComment": "pro Kommentar uf d Aafrog vo öpper anderem", "gap": "{{n}} Pkt, zum {{name}} z überhole", "comments": "Kommentär", "allTime": "Gesamte Zeit"},
+    "topBuilders": {
+      "splitBreakdown": "{{shipped}} veröffentlicht ({{sp}}) · {{votes}} Upvotes ({{vp}}) · {{comments}} Kommentär ({{cp}}) · {{replies}} Build-Antworte ({{rp}})",
+      "showEveryone_other": "Alli {{count}} Builder aazeige",
+      "showEveryone_one": "{{count}} Builder aazeige",
+      "replyBreakdown": "{{shipped}} verschickt ({{sp}}) · {{votes}} Upvotes ({{vp}}) · {{comments}} Kommentär + {{replies}} Antworte ({{cp}})",
+      "infoReply": "für dini erscht Antwort nach jeder Assistant-Nachricht uf dim eigene Build (bis zu {{n}} pro Build)",
+      "commentCap": "Mit Kommentär chasch pro Periode bis zu {{n}} Punkt verdiene. Build-Antworte zähled zusätzlich, bis zu {{r}} Punkt pro Build.",
+      "you": "Du",
+      "votes": "Stimmen",
+      "viewProfile": "Profil aalue",
+      "title": "Top-Builders",
+      "showMore": "No {{n}} zeige",
+      "showLess": "Zeig weniger",
+      "shipped": "Useglieferet",
+      "pts": "{{n}} Pkt",
+      "pt": "1 Pkt",
+      "points": "Pünkt",
+      "month": "Dä Monet",
+      "join": "Post en Prompt, wo umgsetzt wird, zum uf d Tabälle z cho",
+      "infoVote": "pro Upvote uf dini Aafroge",
+      "infoTitle": "Wie d Pünkt funktioniered",
+      "infoShipped": "pro umgsetzti Aafrog",
+      "infoLabel": "Wie d Pünkt funktioniered",
+      "infoComment": "pro Kommentar uf d Aafrog vo öpper anderem",
+      "gap": "{{n}} Pkt, zum {{name}} z überhole",
+      "comments": "Kommentär",
+      "allTime": "Gesamte Zeit"
+    },
     "prompts": "Prompts",
     "queued": "In Warteschleef",
     "promptPageTitle": "Build",
@@ -2715,6 +2811,16 @@
   "tv": {
     "filterCountries": "Länder",
     "filterThemes": "Themen",
+    "filterMovies": "Film",
+    "filterSports": "Sport",
+    "themeBusiness": "Wirtschaft",
+    "themeEntertainment": "Unterhautig",
+    "themeEducation": "Bildig",
+    "themeKids": "Chind",
+    "themeMusic": "Musig",
+    "themeNews": "Nachrichte",
+    "themeReligious": "Religion",
+    "themeOther": "Anders",
     "sortMostChannels": "Meiste Kanäle",
     "sortAZ": "A bis Z",
     "filterCountry": "Land",
@@ -3470,6 +3576,7 @@
     "requestSeeIt": "Lueg das uf Build"
   },
   "comments": {
+    "attachUploadFailed": "D Datei het nöd chöne aaghänkt wärde. Prüef dini Verbindig und probier's nomal.",
     "reportComment": "Kommentar melde",
     "reportCommentTitle": "Melde disä Kommentar",
     "reportCommentDescription": "Säg üs, was a dim Kommentär falsch isch und üsi Moderatorä lueged druf.",
@@ -4603,6 +4710,24 @@
     }
   },
   "superpowers": {
+    "flareNotified_other": "{{label}} het {{count}} Persone benachrichtigt",
+    "flareNotified_one": "{{label}} het {{count}} Person benachrichtigt",
+    "errors": {
+      "flareFailed": "Dä Signal Flare het nöd chöne gschickt wärde",
+      "tooManyRunning": "Du chasch {{max}} Boosts glichzitig am Laufe oder i de Warteschlange ha",
+      "matureBlocked": "Biträg für Erwachseni chönd nöd in öffentliche Feed boostet wärde",
+      "ownPostsOnly": "Du chasch nur dini eigene Biträg booste",
+      "publicOnly": "Nur öffentlichi Biträg chönd boostet wärde",
+      "postUnavailable": "Dä Bitrag isch nöd verfüegbar",
+      "notAvailable": "Die Superpower isch no nöd verfüegbar",
+      "unlocksAt": "{{power}} wird bi {{tier}} freigschalte",
+      "needsBadge": "SuperPowers bruuched es Staking-Badge. Stake Token, zum sie freizschalte.",
+      "notificationNoSchedule": "Benachrichtigungs-Powers wärded sofort gschickt und chönd nöd plant wärde",
+      "boostsUsedUp": "Du hesch alli {{total}} Boosts i däm Zyklus bruucht. Neui am {{date}}.",
+      "flaresUsedUp": "Du hesch alli {{total}} Signal Flares i däm Zyklus bruucht. Neui am {{date}}.",
+      "flareAlreadySent": "Du hesch für dä Bitrag scho en Flare gschickt",
+      "flareCooldown": "Du chasch all 24 Stund ei Signal Flare schicke"
+    },
     "title": "SuperChrafte",
     "intro": "E Badge chauft meh als s'Bild näbe dim Name. Alli zwo Wuche git er Boosts — jede setzt en Byytrag uf de Platz zoberscht im Home-Feed. Drizäh Levels, drizäh Chräft, jede Stufe schaltet öppis Neus fry.",
     "boost": "Boost",
@@ -5126,7 +5251,13 @@
     "shopAllowanceUsed": "{{allowance}} von {{allowance}} verwendet. Setzen Sie mehr Riftn-Tokens für einen höheren Badge und einen weiteren Slot."
   },
   "stages": {
-    "crowdEnergy": {"onFire": "Füür und Flamme", "buzzing": "Läbhaft", "warming": "Wärmt sich uf", "quiet": "Ruhig", "title": "Publikumsenergie"},
+    "crowdEnergy": {
+      "onFire": "Füür und Flamme",
+      "buzzing": "Läbhaft",
+      "warming": "Wärmt sich uf",
+      "quiet": "Ruhig",
+      "title": "Publikumsenergie"
+    },
     "lowerHand": "Hand abe",
     "raiseHand": "Hand ufe",
     "show": "Aazeige",
@@ -8353,6 +8484,9 @@
     "notEnoughTokensForBounty": "Nicht genügend Tokens. Benötigt {{need}} Tokens, hat aber {{have}}."
   },
   "events": {
+    "coverUploadFailed": "S Bild het nöd chöne ufeglade werde. Probier es anders oder entfern s.",
+    "removeCover": "Bild entferne",
+    "changeCover": "Bild ändere",
     "seoTitle": "Ereignisse: Meetups & Gemeindschaftsereignisse auf Riftn",
     "seoDescription": "Bliid die naachkommende Riftn-Gemeenschdafts-Events durch, meld dich für Meetups an oder hoste deine eigne Events auf der dezentralisierte, nutzer-eigene Social-Plattform.",
     "defaultSeoDescription": "Gemeinschaftsereignis auf Riftn.",
@@ -9355,6 +9489,8 @@
     "yourChannelHint": "Gib dini Kanal-Adrässe ii — d'Handle funktioniert au alliine."
   },
   "calls": {
+    "reconnecting": "Verbindig wird wiederhergstellt...",
+    "ringing": "Es lüütet...",
     "voiceCall": "Riftn Spraacharuef",
     "videoCall": "Riftn Videochaall",
     "incoming": "Iichommender Aruef",

@@ -28,6 +28,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { AppState } from '@/components/app/AppState';
 import { profilePath } from '@/lib/profile-path';
+import { personName } from '@/lib/person-name';
 
 interface CommunityMembersProps {
   members: CommunityMember[];
@@ -50,7 +51,7 @@ function MemberRow({ member, anonymous, showPresence }: { member: CommunityMembe
     ? <Shield className="w-3.5 h-3.5 text-blue-400" />
     : null;
 
-  const displayName = profile?.name || `${member.wallet_address.slice(0, 6)}...${member.wallet_address.slice(-4)}`;
+  const displayName = personName(profile);
   const handle = profile?.handle;
   const avatarUrl = profile?.avatarUrl;
   const isMuted = !!member.muted_until && new Date(member.muted_until).getTime() > Date.now();

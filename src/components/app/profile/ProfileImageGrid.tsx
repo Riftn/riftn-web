@@ -2,7 +2,7 @@ import { useState, useRef, useMemo, memo, type CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Ticket } from "lucide-react";
 import X from "@/components/ui/cut-icons/close";
-import ThumbsUp from "@/components/ui/cut-icons/like";
+import { PostLikeIcon } from '@/components/app/cards/PostLikeIcon';
 import MessageSquare from "@/components/ui/cut-icons/messages";
 
 import { cn } from '@/lib/utils';
@@ -79,7 +79,7 @@ export const ProfileImageGrid = memo(function ProfileImageGrid({ images }: Profi
                 <div aria-hidden="true" className="pointer-events-none absolute inset-0 flex items-center justify-center opacity-0 transition-opacity group-hover:opacity-100 motion-reduce:transition-none">
                   <div className="flex max-w-full flex-wrap items-center justify-center gap-x-2 gap-y-1 rounded-xl bg-card px-2 py-1 text-card-foreground">
                     <div className="flex items-center gap-1 sm:gap-1.5">
-                      <ThumbsUp className="w-4 h-4 sm:w-5 sm:h-5" />
+                      <PostLikeIcon className="w-4 h-4 sm:w-5 sm:h-5" />
                       <span className="font-semibold text-xs sm:text-sm">{formatCount(post.likes)}</span>
                     </div>
                     <div className="flex items-center gap-1 sm:gap-1.5">

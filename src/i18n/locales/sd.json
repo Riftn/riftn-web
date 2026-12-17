@@ -1,9 +1,74 @@
 {
-  "whySeeing": {"menu": "مان هي ڇو ڏسي رهيو آهيان؟", "title": "مان هي ڇو ڏسي رهيو آهيان؟", "subtitle": "هي پوسٽ توهان جي فيڊ ۾ هجڻ جا مکيه سبب.", "reasonBoosted": "هي بوسٽ ٿيل آهي: ڪنهن وڌيڪ ماڻهن کي ڏيکارڻ لاءِ پئسا ڏنا آهن.", "reasonFollowing": "توهان {{name}} کي فالو ڪريو ٿا.", "reasonFollowedTag": "توهان {{topic}} کي فالو ڪريو ٿا.", "reasonTopic": "هي {{topic}} بابت آهي.", "reasonPopular": "گهڻا ماڻهو ان کي پسند ۽ تبصرو ڪري رهيا آهن.", "reasonNewCreator": "هي هڪ نئين تخليقڪار جي آهي جنهن کي ڳولڻ ۾ اسين ماڻهن جي مدد ڪري رهيا آهيون.", "reasonRecent": "هي گذريل هڪ ڏينهن ۾ پوسٽ ڪئي وئي.", "reasonDiscover": "هي هتي آهي ته جيئن توهان فالو ڪيلن کان سواءِ ٻيا تخليقڪار ڳولي سگهو.", "tuneTitle": "پنهنجي فيڊ ترتيب ڏيو", "more": "اهڙيون وڌيڪ", "moreTopicHint": "{{topic}} کي فالو ڪريو ته جيئن ان جون پوسٽون توهان جي فالوئنگ فيڊ تائين پهچن", "moreCreatorHint": "{{name}} کي فالو ڪريو", "moreDone": "سمجهي ويس. توهان {{topic}} بابت وڌيڪ پوسٽون ڏسندا.", "fewer": "اهڙيون گهٽ", "fewerHint": "هي پوسٽ لڪايو ۽ اهڙيون گهٽ ڏسو", "mute": "{{topic}} ميوٽ ڪريو", "muteHint": "هن ٽيگ واريون پوسٽون پنهنجي فيڊز مان لڪايو. ميوٽ ٿيل لفظن ۾ ڪنهن به وقت واپس ڪريو.", "muteDone": "{{topic}} ميوٽ ٿي ويو. ان واريون پوسٽون توهان جي فيڊز مان لڪيل آهن."},
-  "audienceWeeks": {"loadFailed": "توهان جا ناظرین لوڊ نه ٿي سگهيا", "empty": "انهن هفتن ۾ اڃا ڪو سائن اِن ناظر ناهي.", "soonBody": "نوان، واپس ايندڙ ۽ باقاعدي ناظرین ۽ فالوورز هتي هفتي وار ڏيکاريا ويندا.", "soonTitle": "هفتي وار ناظرین جلد اچي رهيا آهن", "howCounted": "نوان: پهريون ڀيرو توهان جون پوسٽون ڏسي رهيا آهن. واپس ايندڙ: اڳ ۾ ڏٺيون آهن. باقاعدي: گذريل 4 مان 3 هفتن ۾ ڏٺو. فالوورز: ناظرین جيڪي توهان کي فالو ڪن ٿا. صرف سائن اِن ناظرین.", "perWeek": "هفتي ۾ ناظرین", "followersShare": "{{pct}}% ناظرین", "followers": "فالوورز", "regular": "باقاعدي", "returning": "واپس ايندڙ", "new": "نوان", "last7": "گذريل 7 ڏينهن", "title": "هفتي وار ناظرین"},
-  "charts": {"noPrevious": "هن عرصي جي ڀيٽ لاءِ ڪافي تاريخ ناهي", "total": "ڪل", "previous": "پويون عرصو", "change": "{{abs}} ({{pct}}%) پوئين عرصي جي ڀيٽ ۾", "compare": "پوئين عرصي سان ڀيٽ ڪريو"},
-  "buildActivity": {"loadingSource": "لوڊ ٿي رهيو آهي…", "sourceError": "ذريعو لوڊ نه ٿي سگهيو. ٻيهر ڪوشش ڪريو", "parentFolder": "والدين فولڊر", "docsOnly": "صرف دستاويز", "people": "ماڻهو", "repositories": "ريپوزٽريون", "copyLink": "Riftn Git لنڪ ڪاپي ڪريو", "linkCopied": "لنڪ ڪاپي ٿي ويو", "share": "شيئر ڪريو", "backToBuild": "← ٺاهيو"},
-  "upload": {"editVideo": "وڊيو تدوين ڪريو"},
+  "chat": {
+    "invalidFile": "هي چيٽ اٽيچمينٽ سپورٽ ٿيل ناهي.",
+    "emptyFile": "هي فائل خالي آهي.",
+    "photoUploading": "تصوير اپلوڊ ٿي رهي آهي",
+    "fileTooBig": "هي فائل {{size}} MB کان وڏي آهي. ننڍي فائل چونڊيو."
+  },
+  "freeImages": {
+    "coverNote": "ويب تان مفت استعمال لاءِ فوٽو. جڏهن مالڪ ڪريڊٽ گهري ٿو، ته اهو توهان جي مضمون جي آخر ۾ شامل ڪيو ويندو آهي.",
+    "coverCredit": "ڪور فوٽو: {{creator}}، {{license}}، {{source}} ذريعي"
+  },
+  "whySeeing": {
+    "menu": "مان هي ڇو ڏسي رهيو آهيان؟",
+    "title": "مان هي ڇو ڏسي رهيو آهيان؟",
+    "subtitle": "هي پوسٽ توهان جي فيڊ ۾ هجڻ جا مکيه سبب.",
+    "reasonBoosted": "هي بوسٽ ٿيل آهي: ڪنهن وڌيڪ ماڻهن کي ڏيکارڻ لاءِ پئسا ڏنا آهن.",
+    "reasonFollowing": "توهان {{name}} کي فالو ڪريو ٿا.",
+    "reasonFollowedTag": "توهان {{topic}} کي فالو ڪريو ٿا.",
+    "reasonTopic": "هي {{topic}} بابت آهي.",
+    "reasonPopular": "گهڻا ماڻهو ان کي پسند ۽ تبصرو ڪري رهيا آهن.",
+    "reasonNewCreator": "هي هڪ نئين تخليقڪار جي آهي جنهن کي ڳولڻ ۾ اسين ماڻهن جي مدد ڪري رهيا آهيون.",
+    "reasonRecent": "هي گذريل هڪ ڏينهن ۾ پوسٽ ڪئي وئي.",
+    "reasonDiscover": "هي هتي آهي ته جيئن توهان فالو ڪيلن کان سواءِ ٻيا تخليقڪار ڳولي سگهو.",
+    "tuneTitle": "پنهنجي فيڊ ترتيب ڏيو",
+    "more": "اهڙيون وڌيڪ",
+    "moreTopicHint": "{{topic}} کي فالو ڪريو ته جيئن ان جون پوسٽون توهان جي فالوئنگ فيڊ تائين پهچن",
+    "moreCreatorHint": "{{name}} کي فالو ڪريو",
+    "moreDone": "سمجهي ويس. توهان {{topic}} بابت وڌيڪ پوسٽون ڏسندا.",
+    "fewer": "اهڙيون گهٽ",
+    "fewerHint": "هي پوسٽ لڪايو ۽ اهڙيون گهٽ ڏسو",
+    "mute": "{{topic}} ميوٽ ڪريو",
+    "muteHint": "هن ٽيگ واريون پوسٽون پنهنجي فيڊز مان لڪايو. ميوٽ ٿيل لفظن ۾ ڪنهن به وقت واپس ڪريو.",
+    "muteDone": "{{topic}} ميوٽ ٿي ويو. ان واريون پوسٽون توهان جي فيڊز مان لڪيل آهن."
+  },
+  "audienceWeeks": {
+    "loadFailed": "توهان جا ناظرین لوڊ نه ٿي سگهيا",
+    "empty": "انهن هفتن ۾ اڃا ڪو سائن اِن ناظر ناهي.",
+    "soonBody": "نوان، واپس ايندڙ ۽ باقاعدي ناظرین ۽ فالوورز هتي هفتي وار ڏيکاريا ويندا.",
+    "soonTitle": "هفتي وار ناظرین جلد اچي رهيا آهن",
+    "howCounted": "نوان: پهريون ڀيرو توهان جون پوسٽون ڏسي رهيا آهن. واپس ايندڙ: اڳ ۾ ڏٺيون آهن. باقاعدي: گذريل 4 مان 3 هفتن ۾ ڏٺو. فالوورز: ناظرین جيڪي توهان کي فالو ڪن ٿا. صرف سائن اِن ناظرین.",
+    "perWeek": "هفتي ۾ ناظرین",
+    "followersShare": "{{pct}}% ناظرین",
+    "followers": "فالوورز",
+    "regular": "باقاعدي",
+    "returning": "واپس ايندڙ",
+    "new": "نوان",
+    "last7": "گذريل 7 ڏينهن",
+    "title": "هفتي وار ناظرین"
+  },
+  "charts": {
+    "noPrevious": "هن عرصي جي ڀيٽ لاءِ ڪافي تاريخ ناهي",
+    "total": "ڪل",
+    "previous": "پويون عرصو",
+    "change": "{{abs}} ({{pct}}%) پوئين عرصي جي ڀيٽ ۾",
+    "compare": "پوئين عرصي سان ڀيٽ ڪريو"
+  },
+  "buildActivity": {
+    "loadingSource": "لوڊ ٿي رهيو آهي…",
+    "sourceError": "ذريعو لوڊ نه ٿي سگهيو. ٻيهر ڪوشش ڪريو",
+    "parentFolder": "والدين فولڊر",
+    "docsOnly": "صرف دستاويز",
+    "people": "ماڻهو",
+    "repositories": "ريپوزٽريون",
+    "copyLink": "Riftn Git لنڪ ڪاپي ڪريو",
+    "linkCopied": "لنڪ ڪاپي ٿي ويو",
+    "share": "شيئر ڪريو",
+    "backToBuild": "← ٺاهيو"
+  },
+  "upload": {
+    "editVideo": "وڊيو تدوين ڪريو"
+  },
   "collected": {
     "removeShown": "پنهنجي والٽ مان {{name}} ڪڍو",
     "oldestFirst": "پراڻو پهرين",
@@ -877,6 +942,10 @@
     "heading": "Riftn شارٽس"
   },
   "settings": {
+    "christmasDecor": "ڪرسمس جي سجاوٽ",
+    "christmasDecorDesc": "6 جنوري تائين ميلي جا آئڪن ۽ روشنيون",
+    "doubleTapReactionDesc": "فون تي، هي موڪلڻ لاءِ پوسٽ تي ٻه ڀيرا ٽيپ ڪريو. ٻيو ردعمل چونڊڻ لاءِ دٻائي رکو.",
+    "doubleTapReaction": "ڊبل ٽيپ ردعمل",
     "notificationShowCount": "گھنٽي تي انگ ڏيکاريو",
     "notificationShowCountDesc": "رڳو چمڪ بدران ڏسو ته ڪيترا اطلاع اڻ پڙهيل آهن",
     "messagesShowCount": "پيغامن تي انگ ڏيکاريو",
@@ -2375,7 +2444,34 @@
   },
   "features": {
     "videoEditFailed": "هي وڊيو برآمد نه ٿي سگهي. اصل کي برقرار رکڻ لاءِ منسوخ ڪريو.",
-    "topBuilders": {"splitBreakdown": "{{shipped}} شايع ٿيل ({{sp}}) · {{votes}} حمايتي ووٽ ({{vp}}) · {{comments}} تبصرا ({{cp}}) · {{replies}} Build جواب ({{rp}})", "showEveryone_other": "سڀ {{count}} ٺاھيندڙ ڏيکاريو", "showEveryone_one": "{{count}} ٺاھيندڙ ڏيکاريو", "replyBreakdown": "{{shipped}} موڪليل ({{sp}}) · {{votes}} اپ ووٽس ({{vp}}) · {{comments}} تبصرا + {{replies}} جواب ({{cp}})", "infoReply": "پنهنجي Build تي Assistant جي هر پيغام کان پوءِ پنهنجي پهرين جواب لاءِ (هر Build تي وڌ ۾ وڌ {{n}})", "commentCap": "تبصرن تي هر مدت ۾ وڌ ۾ وڌ {{n}} پوائنٽ ملن ٿا. Build جا جواب ان کان علاوه ڳڻيا ويندا، هر Build تي وڌ ۾ وڌ {{r}} پوائنٽ.", "you": "توهان", "votes": "ووٽ", "viewProfile": "پروفائل ڏسو", "title": "ٽاپ بلڊرز", "showMore": "{{n}} وڌيڪ ڏيکاريو", "showLess": "گھٽ ڏيکاريو", "shipped": "موڪليل", "pts": "{{n}} پوائنٽس", "pt": "1 پوائنٽ", "points": "پوائنٽس", "month": "هن مهيني", "join": "بورڊ ۾ شامل ٿيڻ لاءِ اهڙو پرامپٽ پوسٽ ڪريو جيڪو موڪليو وڃي", "infoVote": "توهان جي درخواستن تي هر اپ ووٽ تي", "infoTitle": "پوائنٽس ڪيئن ڪم ڪن ٿا", "infoShipped": "هر موڪليل درخواست تي", "infoLabel": "پوائنٽس ڪيئن ڪم ڪن ٿا", "infoComment": "ٻئي جي درخواست تي هر تبصري تي", "gap": "{{name}} کان اڳتي وڃڻ لاءِ {{n}} پوائنٽس", "comments": "رايا", "allTime": "سڀ ڪجهه وقت"},
+    "topBuilders": {
+      "splitBreakdown": "{{shipped}} شايع ٿيل ({{sp}}) · {{votes}} حمايتي ووٽ ({{vp}}) · {{comments}} تبصرا ({{cp}}) · {{replies}} Build جواب ({{rp}})",
+      "showEveryone_other": "سڀ {{count}} ٺاھيندڙ ڏيکاريو",
+      "showEveryone_one": "{{count}} ٺاھيندڙ ڏيکاريو",
+      "replyBreakdown": "{{shipped}} موڪليل ({{sp}}) · {{votes}} اپ ووٽس ({{vp}}) · {{comments}} تبصرا + {{replies}} جواب ({{cp}})",
+      "infoReply": "پنهنجي Build تي Assistant جي هر پيغام کان پوءِ پنهنجي پهرين جواب لاءِ (هر Build تي وڌ ۾ وڌ {{n}})",
+      "commentCap": "تبصرن تي هر مدت ۾ وڌ ۾ وڌ {{n}} پوائنٽ ملن ٿا. Build جا جواب ان کان علاوه ڳڻيا ويندا، هر Build تي وڌ ۾ وڌ {{r}} پوائنٽ.",
+      "you": "توهان",
+      "votes": "ووٽ",
+      "viewProfile": "پروفائل ڏسو",
+      "title": "ٽاپ بلڊرز",
+      "showMore": "{{n}} وڌيڪ ڏيکاريو",
+      "showLess": "گھٽ ڏيکاريو",
+      "shipped": "موڪليل",
+      "pts": "{{n}} پوائنٽس",
+      "pt": "1 پوائنٽ",
+      "points": "پوائنٽس",
+      "month": "هن مهيني",
+      "join": "بورڊ ۾ شامل ٿيڻ لاءِ اهڙو پرامپٽ پوسٽ ڪريو جيڪو موڪليو وڃي",
+      "infoVote": "توهان جي درخواستن تي هر اپ ووٽ تي",
+      "infoTitle": "پوائنٽس ڪيئن ڪم ڪن ٿا",
+      "infoShipped": "هر موڪليل درخواست تي",
+      "infoLabel": "پوائنٽس ڪيئن ڪم ڪن ٿا",
+      "infoComment": "ٻئي جي درخواست تي هر تبصري تي",
+      "gap": "{{name}} کان اڳتي وڃڻ لاءِ {{n}} پوائنٽس",
+      "comments": "رايا",
+      "allTime": "سڀ ڪجهه وقت"
+    },
     "prompts": "پرامپٽس (Prompts)",
     "queued": "ڪيوزڊ (Queued)",
     "promptPageTitle": "ٺاهيو",
@@ -2717,6 +2813,16 @@
   "tv": {
     "filterCountries": "ملڪ",
     "filterThemes": "موضوع",
+    "filterMovies": "فلمون",
+    "filterSports": "رانديون",
+    "themeBusiness": "ڪاروبار",
+    "themeEntertainment": "تفريح",
+    "themeEducation": "تعليم",
+    "themeKids": "ٻار",
+    "themeMusic": "موسيقي",
+    "themeNews": "خبرون",
+    "themeReligious": "مذهبي",
+    "themeOther": "ٻيا",
     "sortMostChannels": "سڀ کان وڌيڪ چينل",
     "sortAZ": "A کان Z",
     "filterCountry": "ملڪ",
@@ -3442,6 +3548,7 @@
     "requestSeeIt": "ان کي Build تي ڏسو"
   },
   "comments": {
+    "attachUploadFailed": "اها فائل ڳنڍي نه سگهي. پنهنجو ڪنيڪشن چيڪ ڪريو ۽ ٻيهر ڪوشش ڪريو.",
     "reportComment": "رپورٽ تبصرو",
     "reportCommentTitle": "ھي تبصرو رپورٽ ڪريو",
     "reportCommentDescription": "اسان کي ٻڌايو ته ھن تبصري ۾ ڇا غلط آھي ۽ اسان جا منتظم ان جو جائزو وٺندا.",
@@ -4565,6 +4672,24 @@
     }
   },
   "superpowers": {
+    "flareNotified_other": "{{label}} {{count}} ماڻهن کي اطلاع ڏنو",
+    "flareNotified_one": "{{label}} {{count}} ماڻهوءَ کي اطلاع ڏنو",
+    "errors": {
+      "flareFailed": "اهو Signal Flare موڪلي نه سگهيو",
+      "tooManyRunning": "توهان هڪ ئي وقت {{max}} بوسٽ هلندڙ يا قطار ۾ رکي سگهو ٿا",
+      "matureBlocked": "بالغن واريون پوسٽون عوامي فيڊ تي بوسٽ نٿيون ڪري سگهجن",
+      "ownPostsOnly": "توهان صرف پنهنجون پوسٽون بوسٽ ڪري سگهو ٿا",
+      "publicOnly": "صرف عوامي پوسٽون بوسٽ ڪري سگهجن ٿيون",
+      "postUnavailable": "اها پوسٽ موجود ناهي",
+      "notAvailable": "اها سپر پاور اڃا موجود ناهي",
+      "unlocksAt": "{{power}} {{tier}} تي کلي ٿو",
+      "needsBadge": "SuperPowers لاءِ اسٽيڪنگ بيج گهرجي. انهن کي کولڻ لاءِ ٽوڪن اسٽيڪ ڪريو.",
+      "notificationNoSchedule": "اطلاع واريون طاقتون فوري موڪليون وينديون آهن ۽ شيڊيول نٿيون ڪري سگهجن",
+      "boostsUsedUp": "توهان هن چڪر جا سڀ {{total}} بوسٽ استعمال ڪري ورتا. وڌيڪ {{date}} تي.",
+      "flaresUsedUp": "توهان هن چڪر جا سڀ {{total}} Signal Flares استعمال ڪري ورتا. وڌيڪ {{date}} تي.",
+      "flareAlreadySent": "توهان هن پوسٽ لاءِ اڳ ۾ ئي flare موڪلي چڪا آهيو",
+      "flareCooldown": "توهان هر 24 ڪلاڪن ۾ هڪ Signal Flare موڪلي سگهو ٿا"
+    },
     "title": "سپر پاورز",
     "intro": "هڪ بيج توهان جي نالي وٽ رکيل آرٽ کان وڌيڪ خريد ڪري ٿو. هر پکوڙيءَ ۾ اهو بوسٽ ڏئي ٿو — هرهڪ هوم فيڊ جي مٿئين اسپاٽ ۾ هڪ پوسٽ رکي ٿو. تيرهن درجا، تيرهن طاقتون، هر ڏاڪي تي هڪ کليل.",
     "boost": "بوسٽ",
@@ -5088,7 +5213,13 @@
     "shopAllowanceUsed": "{{allowance}} مان {{allowance}} استعمال ٿيو. اعليٰ بيج ۽ ٻئي سلاٽ لاءِ وڌيڪ Riftn ٽوڪن اسٽيڪ ڪريو."
   },
   "stages": {
-    "crowdEnergy": {"onFire": "باهه", "buzzing": "جوش ۾", "warming": "گرم ٿي رهيو آهي", "quiet": "خاموش", "title": "ميڙ جي توانائي"},
+    "crowdEnergy": {
+      "onFire": "باهه",
+      "buzzing": "جوش ۾",
+      "warming": "گرم ٿي رهيو آهي",
+      "quiet": "خاموش",
+      "title": "ميڙ جي توانائي"
+    },
     "lowerHand": "هٿ هيٺ ڪريو",
     "raiseHand": "هٿ مٿي ڪريو",
     "show": "ڏيکاريو",
@@ -8315,6 +8446,9 @@
     "notEnoughTokensForBounty": "ڪافي ٽوڪن ناهن. {{need}} ٽوڪن گهربل آهن پر {{have}} آهن."
   },
   "events": {
+    "coverUploadFailed": "تصوير اپلوڊ نه ٿي سگهي. ٻي آزمايو يا ان کي هٽايو.",
+    "removeCover": "تصوير هٽايو",
+    "changeCover": "تصوير مٽايو",
     "seoTitle": "واقعا: Riftn تي Meetups & ڪميونٽي واقعا",
     "seoDescription": "ايندڙ Riftn ڪميونٽي واقعن کي براؤز ڪريو، RSVP ملن ۽ پنهنجي واقعن کي غير مرڪزي، صارف جي ملڪيت واري سماجي پليٽ فارم تي ميزبان ڪرڻ.",
     "defaultSeoDescription": "Riftn تي ڪميونٽي واقعي.",
@@ -9317,6 +9451,8 @@
     "yourChannelHint": "پنھنجي چينل جو پتو پيسٽ ڪريو — ھينڊل پنھنجي ڪمن تي پڻ."
   },
   "calls": {
+    "reconnecting": "ٻيهر ڳنڍجي رهيو آهي...",
+    "ringing": "گھنٽي وڄي رهي آهي...",
     "voiceCall": "Riftn وائس ڪال",
     "videoCall": "Riftn وڊيو ڪال",
     "incoming": "آنڻ وارو ڪال",

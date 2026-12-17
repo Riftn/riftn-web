@@ -74,6 +74,7 @@ import { StageCaptionsButton, StageCaptionsOverlay } from '@/components/app/spac
 import { BadgedName } from '@/components/app/BadgedName';
 import { Button } from '@/components/ui/button';
 import { useAppTheme } from '@/contexts/ThemeContext';
+import { isLightChoice } from '@/lib/theme-light';
 import {
   closeStagePopout,
   popOutStageRecording,
@@ -92,6 +93,7 @@ import type { AudioSpace } from '@/types/audio-spaces.types';
 import { StageAvatar } from '@/components/app/stages/StageAvatar';
 
 import { formatCount } from '@/lib/format-count';
+import { PersonName } from '@/components/app/person/PersonName';
 export default function StageDeepLinkPage() {
   const { t: _copy } = _useCopy();
   const { t } = useTranslation();
@@ -154,7 +156,7 @@ export default function StageDeepLinkPage() {
   const playback = useStagePlayback();
   const { theme, themeChoice } = useAppTheme();
   // Light/minimal are paper themes: white waveform bars vanish on them.
-  const isPaper = (theme === 'light' || themeChoice === 'system-light') || theme === 'minimal';
+  const isPaper = isLightChoice(themeChoice) || theme === 'minimal';
   const [transcriptOpen, setTranscriptOpen] = useState(false);
   const queryClient = useQueryClient();
   const [deleting, setDeleting] = useState(false);
@@ -342,7 +344,7 @@ export default function StageDeepLinkPage() {
                 <BadgedName
                   lookupId={stage.host_username || stage.host_wallet_address}
                   className="text-sm text-zinc-400 group-hover/host:text-white transition-colors"
-                >{_copy("copy.ea6c575a126d", { defaultValue: "Hosted by @" })}{stage.host_username || stage.host_wallet_address?.slice(0, 6)}
+                >{_copy("copy.ea6c575a126d", { defaultValue: "Hosted by @" })}<PersonName address={stage.host_wallet_address} person={{ username: stage.host_username }} />
                 </BadgedName>
               </StageHostLink>
             </div>
@@ -514,7 +516,7 @@ export default function StageDeepLinkPage() {
                 <BadgedName
                   lookupId={stage.host_username || stage.host_wallet_address}
                   className="text-sm text-zinc-400 group-hover/host:text-white transition-colors"
-                >{_copy("copy.ea6c575a126d", { defaultValue: "Hosted by @" })}{stage.host_username || stage.host_wallet_address?.slice(0, 6)}
+                >{_copy("copy.ea6c575a126d", { defaultValue: "Hosted by @" })}<PersonName address={stage.host_wallet_address} person={{ username: stage.host_username }} />
                 </BadgedName>
               </StageHostLink>
             </div>
@@ -732,7 +734,7 @@ export default function StageDeepLinkPage() {
                 <BadgedName
                   lookupId={stage.host_username || stage.host_wallet_address}
                   className="text-sm text-zinc-400 group-hover/host:text-white transition-colors"
-                >{_copy("copy.ea6c575a126d", { defaultValue: "Hosted by @" })}{stage.host_username || stage.host_wallet_address?.slice(0, 6)}
+                >{_copy("copy.ea6c575a126d", { defaultValue: "Hosted by @" })}<PersonName address={stage.host_wallet_address} person={{ username: stage.host_username }} />
                 </BadgedName>
               </StageHostLink>
             </div>

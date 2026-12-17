@@ -19,6 +19,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useAuth } from '@/contexts/AuthContext';
 import { useAppTheme } from '@/contexts/ThemeContext';
+import { isLightChoice } from '@/lib/theme-light';
 import { cn } from '@/lib/utils';
 import { AuthGate } from '@/components/app/AuthGate';
 import { BadgeIcon } from '@/components/app/BadgeIcon';
@@ -127,7 +128,7 @@ function BuyCoinsCheckout() {
   const queryClient = useQueryClient();
   const { isAuthenticated, walletAddress } = useAuth();
   const { theme, themeChoice } = useAppTheme();
-  const isLightTheme = (theme === 'light' || themeChoice === 'system-light');
+  const isLightTheme = isLightChoice(themeChoice);
   const [selectedAmount, setSelectedAmount] = useState<number>(50);
   const [customAmount, setCustomAmount] = useSurfaceDraft("pages/app/BuyCoinsPage.tsx:customAmount", '');
   const [selectedToken] = useState<DPayToken | null>(null);

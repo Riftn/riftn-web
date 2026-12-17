@@ -1,9 +1,74 @@
 {
-  "whySeeing": {"menu": "Proč to vidím?", "title": "Proč to vidím?", "subtitle": "Hlavní důvody, proč je tento příspěvek ve vašem kanálu.", "reasonBoosted": "Je propagovaný: někdo zaplatil, aby se zobrazil více lidem.", "reasonFollowing": "Sledujete {{name}}.", "reasonFollowedTag": "Sledujete {{topic}}.", "reasonTopic": "Týká se tématu {{topic}}.", "reasonPopular": "Spousta lidí ho lajkuje a komentuje.", "reasonNewCreator": "Je od nového tvůrce, kterého pomáháme lidem objevit.", "reasonRecent": "Byl zveřejněn za poslední den.", "reasonDiscover": "Pomáhá vám najít tvůrce i mimo ty, které sledujete.", "tuneTitle": "Vylaďte svůj kanál", "more": "Více podobných", "moreTopicHint": "Sledujte {{topic}}, aby se jeho příspěvky dostaly do kanálu Sledované", "moreCreatorHint": "Sledovat {{name}}", "moreDone": "Rozumím. Uvidíte více příspěvků o {{topic}}.", "fewer": "Méně podobných", "fewerHint": "Skrýt tento příspěvek a zobrazovat méně podobných", "mute": "Ztlumit {{topic}}", "muteHint": "Skrýt příspěvky s tímto štítkem z vašich kanálů. Kdykoli to vrátíte v Ztlumených slovech.", "muteDone": "{{topic}} ztlumeno. Příspěvky s ním jsou skryté z vašich kanálů."},
-  "audienceWeeks": {"loadFailed": "Publikum se nepodařilo načíst", "empty": "V těchto týdnech zatím žádní přihlášení diváci.", "soonBody": "Noví, vracející se a pravidelní diváci a sledující se zde zobrazí týden po týdnu.", "soonTitle": "Publikum po týdnech už brzy", "howCounted": "Noví: vidí vaše příspěvky poprvé. Vracející se: už je viděli. Pravidelní: sledovali 3 z posledních 4 týdnů. Sledující: diváci, kteří vás sledují. Pouze přihlášení diváci.", "perWeek": "Diváci za týden", "followersShare": "{{pct}}% diváků", "followers": "Sledující", "regular": "Pravidelní", "returning": "Vracející se", "new": "Noví", "last7": "posledních 7 dní", "title": "Publikum po týdnech"},
-  "charts": {"noPrevious": "Pro porovnání tohoto rozsahu není dost historie", "total": "Celkem", "previous": "Předchozí období", "change": "{{abs}} ({{pct}}%) oproti předchozímu období", "compare": "Porovnat s předchozím obdobím"},
-  "buildActivity": {"loadingSource": "Načítání…", "sourceError": "Zdroj se nepodařilo načíst. Zkuste to znovu", "parentFolder": "Nadřazená složka", "docsOnly": "Pouze dokumentace", "people": "Lidé", "repositories": "Repozitáře", "copyLink": "Zkopírovat odkaz na Riftn", "linkCopied": "Odkaz zkopírován", "share": "Sdílet", "backToBuild": "← Sestavení"},
-  "upload": {"editVideo": "Upravit video"},
+  "chat": {
+    "invalidFile": "Nepodporovaná příloha chatu.",
+    "emptyFile": "Tento soubor je prázdný.",
+    "photoUploading": "Nahrávání fotky",
+    "fileTooBig": "Soubor má přes {{size}} MB. Vyberte menší."
+  },
+  "freeImages": {
+    "coverNote": "Fotky z webu k volnému použití. Pokud autor požaduje uvedení, přidá se na konec vašeho článku.",
+    "coverCredit": "Titulní fotka: {{creator}}, {{license}}, přes {{source}}"
+  },
+  "whySeeing": {
+    "menu": "Proč to vidím?",
+    "title": "Proč to vidím?",
+    "subtitle": "Hlavní důvody, proč je tento příspěvek ve vašem kanálu.",
+    "reasonBoosted": "Je propagovaný: někdo zaplatil, aby se zobrazil více lidem.",
+    "reasonFollowing": "Sledujete {{name}}.",
+    "reasonFollowedTag": "Sledujete {{topic}}.",
+    "reasonTopic": "Týká se tématu {{topic}}.",
+    "reasonPopular": "Spousta lidí ho lajkuje a komentuje.",
+    "reasonNewCreator": "Je od nového tvůrce, kterého pomáháme lidem objevit.",
+    "reasonRecent": "Byl zveřejněn za poslední den.",
+    "reasonDiscover": "Pomáhá vám najít tvůrce i mimo ty, které sledujete.",
+    "tuneTitle": "Vylaďte svůj kanál",
+    "more": "Více podobných",
+    "moreTopicHint": "Sledujte {{topic}}, aby se jeho příspěvky dostaly do kanálu Sledované",
+    "moreCreatorHint": "Sledovat {{name}}",
+    "moreDone": "Rozumím. Uvidíte více příspěvků o {{topic}}.",
+    "fewer": "Méně podobných",
+    "fewerHint": "Skrýt tento příspěvek a zobrazovat méně podobných",
+    "mute": "Ztlumit {{topic}}",
+    "muteHint": "Skrýt příspěvky s tímto štítkem z vašich kanálů. Kdykoli to vrátíte v Ztlumených slovech.",
+    "muteDone": "{{topic}} ztlumeno. Příspěvky s ním jsou skryté z vašich kanálů."
+  },
+  "audienceWeeks": {
+    "loadFailed": "Publikum se nepodařilo načíst",
+    "empty": "V těchto týdnech zatím žádní přihlášení diváci.",
+    "soonBody": "Noví, vracející se a pravidelní diváci a sledující se zde zobrazí týden po týdnu.",
+    "soonTitle": "Publikum po týdnech už brzy",
+    "howCounted": "Noví: vidí vaše příspěvky poprvé. Vracející se: už je viděli. Pravidelní: sledovali 3 z posledních 4 týdnů. Sledující: diváci, kteří vás sledují. Pouze přihlášení diváci.",
+    "perWeek": "Diváci za týden",
+    "followersShare": "{{pct}}% diváků",
+    "followers": "Sledující",
+    "regular": "Pravidelní",
+    "returning": "Vracející se",
+    "new": "Noví",
+    "last7": "posledních 7 dní",
+    "title": "Publikum po týdnech"
+  },
+  "charts": {
+    "noPrevious": "Pro porovnání tohoto rozsahu není dost historie",
+    "total": "Celkem",
+    "previous": "Předchozí období",
+    "change": "{{abs}} ({{pct}}%) oproti předchozímu období",
+    "compare": "Porovnat s předchozím obdobím"
+  },
+  "buildActivity": {
+    "loadingSource": "Načítání…",
+    "sourceError": "Zdroj se nepodařilo načíst. Zkuste to znovu",
+    "parentFolder": "Nadřazená složka",
+    "docsOnly": "Pouze dokumentace",
+    "people": "Lidé",
+    "repositories": "Repozitáře",
+    "copyLink": "Zkopírovat odkaz na Riftn",
+    "linkCopied": "Odkaz zkopírován",
+    "share": "Sdílet",
+    "backToBuild": "← Sestavení"
+  },
+  "upload": {
+    "editVideo": "Upravit video"
+  },
   "collected": {
     "removeShown": "Odeberte {{name}} ze své peněženky",
     "oldestFirst": "Nejstarší jako první",
@@ -875,6 +940,10 @@
     "heading": "Riftn Shorts"
   },
   "settings": {
+    "christmasDecor": "Vánoční výzdoba",
+    "christmasDecorDesc": "Sváteční ikony a světýlka do 6. ledna",
+    "doubleTapReactionDesc": "Na telefonu ji odešlete dvojitým klepnutím na příspěvek. Podržením vyberete jinou reakci.",
+    "doubleTapReaction": "Reakce dvojitým klepnutím",
     "notificationShowCount": "Zobrazit číslo na zvonku",
     "notificationShowCountDesc": "Zobrazit počet nepřečtených oznámení místo pouhého svícení",
     "messagesShowCount": "Zobrazit číslo u Zpráv",
@@ -2393,7 +2462,34 @@
   },
   "features": {
     "videoEditFailed": "Toto video se nepodařilo exportovat. Zrušte akci, aby zůstalo zachováno původní.",
-    "topBuilders": {"splitBreakdown": "{{shipped}} vydáno ({{sp}}) · {{votes}} hlasů pro ({{vp}}) · {{comments}} komentářů ({{cp}}) · {{replies}} odpovědí v Build ({{rp}})", "showEveryone_other": "Zobrazit všechny autory sestavení {{count}}", "showEveryone_one": "Zobrazit autora sestavení {{count}}", "replyBreakdown": "{{shipped}} vydáno ({{sp}}) · {{votes}} kladných hlasů ({{vp}}) · {{comments}} komentářů + {{replies}} odpovědí ({{cp}})", "infoReply": "za první odpověď po každé zprávě asistenta ve vlastním sestavení (až {{n}} za sestavení)", "commentCap": "Za komentáře získáte až {{n}} bodů za období. Odpovědi v sestaveních se počítají navíc, až do výše {{r}} bodů za sestavení.", "you": "Vy", "votes": "Hlasy", "viewProfile": "Zobrazit profil", "title": "Top tvůrci", "showMore": "Zobrazit dalších {{n}}", "showLess": "Zobrazit méně", "shipped": "Dodáno", "pts": "{{n}} b.", "pt": "1 b.", "points": "Body", "month": "Tento měsíc", "join": "Zveřejněte prompt, který se dokončí, a připojte se k žebříčku", "infoVote": "za hlas pro vaše žádosti", "infoTitle": "Jak fungují body", "infoShipped": "za dokončenou žádost", "infoLabel": "Jak fungují body", "infoComment": "za komentář u cizí žádosti", "gap": "{{n}} b. k předstižení {{name}}", "comments": "Komentáře", "allTime": "Všechny časy"},
+    "topBuilders": {
+      "splitBreakdown": "{{shipped}} vydáno ({{sp}}) · {{votes}} hlasů pro ({{vp}}) · {{comments}} komentářů ({{cp}}) · {{replies}} odpovědí v Build ({{rp}})",
+      "showEveryone_other": "Zobrazit všechny autory sestavení {{count}}",
+      "showEveryone_one": "Zobrazit autora sestavení {{count}}",
+      "replyBreakdown": "{{shipped}} vydáno ({{sp}}) · {{votes}} kladných hlasů ({{vp}}) · {{comments}} komentářů + {{replies}} odpovědí ({{cp}})",
+      "infoReply": "za první odpověď po každé zprávě asistenta ve vlastním sestavení (až {{n}} za sestavení)",
+      "commentCap": "Za komentáře získáte až {{n}} bodů za období. Odpovědi v sestaveních se počítají navíc, až do výše {{r}} bodů za sestavení.",
+      "you": "Vy",
+      "votes": "Hlasy",
+      "viewProfile": "Zobrazit profil",
+      "title": "Top tvůrci",
+      "showMore": "Zobrazit dalších {{n}}",
+      "showLess": "Zobrazit méně",
+      "shipped": "Dodáno",
+      "pts": "{{n}} b.",
+      "pt": "1 b.",
+      "points": "Body",
+      "month": "Tento měsíc",
+      "join": "Zveřejněte prompt, který se dokončí, a připojte se k žebříčku",
+      "infoVote": "za hlas pro vaše žádosti",
+      "infoTitle": "Jak fungují body",
+      "infoShipped": "za dokončenou žádost",
+      "infoLabel": "Jak fungují body",
+      "infoComment": "za komentář u cizí žádosti",
+      "gap": "{{n}} b. k předstižení {{name}}",
+      "comments": "Komentáře",
+      "allTime": "Všechny časy"
+    },
     "prompts": "Dotazy",
     "queued": "V čekací řadě",
     "promptPageTitle": "Verze",
@@ -2735,6 +2831,16 @@
   "tv": {
     "filterCountries": "Země",
     "filterThemes": "Témata",
+    "filterMovies": "Filmy",
+    "filterSports": "Sport",
+    "themeBusiness": "Byznys",
+    "themeEntertainment": "Zábava",
+    "themeEducation": "Vzdělávání",
+    "themeKids": "Děti",
+    "themeMusic": "Hudba",
+    "themeNews": "Zprávy",
+    "themeReligious": "Náboženství",
+    "themeOther": "Ostatní",
     "sortMostChannels": "Nejvíce kanálů",
     "sortAZ": "A až Z",
     "filterCountry": "Země",
@@ -3464,6 +3570,7 @@
     "requestSeeIt": "Podívejte se na to na Buildu"
   },
   "comments": {
+    "attachUploadFailed": "Soubor se nepodařilo připojit. Zkontroluj připojení a zkus to znovu.",
     "reportComment": "Nahlásit komentář",
     "reportCommentTitle": "Nahlásit tento komentář",
     "reportCommentDescription": "Řekněte nám, co je na tomto komentáři špatného, a naši moderátoři jej zkontrolují.",
@@ -4597,6 +4704,24 @@
     }
   },
   "superpowers": {
+    "flareNotified_other": "{{label}} upozornil {{count}} lidí",
+    "flareNotified_one": "{{label}} upozornil {{count}} osobu",
+    "errors": {
+      "flareFailed": "Tento Signal Flare se nepodařilo odeslat",
+      "tooManyRunning": "Najednou můžete mít spuštěno nebo ve frontě až {{max}} boostů",
+      "matureBlocked": "Příspěvky pro dospělé nelze boostovat do veřejného feedu",
+      "ownPostsOnly": "Boostovat můžete jen své vlastní příspěvky",
+      "publicOnly": "Boostovat lze pouze veřejné příspěvky",
+      "postUnavailable": "Tento příspěvek není dostupný",
+      "notAvailable": "Tato superschopnost zatím není dostupná",
+      "unlocksAt": "{{power}} se odemyká na úrovni {{tier}}",
+      "needsBadge": "SuperPowers vyžadují stakingový odznak. Odemkněte je stakováním tokenů.",
+      "notificationNoSchedule": "Notifikační schopnosti se odesílají okamžitě a nelze je naplánovat",
+      "boostsUsedUp": "V tomto cyklu jste vyčerpali všechny boosty ({{total}}). Další {{date}}.",
+      "flaresUsedUp": "V tomto cyklu jste vyčerpali všechny Signal Flares ({{total}}). Další {{date}}.",
+      "flareAlreadySent": "Pro tento příspěvek jste už flare poslali",
+      "flareCooldown": "Signal Flare můžete poslat jednou za 24 hodin"
+    },
     "title": "Supervelmoci",
     "intro": "Odznak kupuje víc než obrázek vedle tvého jména. Každých čtrnáct dní uděluje zvýraznění — každé umístí příspěvek na místo úplně nahoře v hlavním kanálu. Třináct úrovní, třináct schopností, jedno odemčení na příčku.",
     "boost": "Zvýraznit",
@@ -5120,7 +5245,13 @@
     "shopAllowanceUsed": "Použito {{allowance}} z {{allowance}}. Vsaďte více tokenů Riftn pro vyšší odznak a další slot."
   },
   "stages": {
-    "crowdEnergy": {"onFire": "Hoří to", "buzzing": "Bzučí to", "warming": "Rozehřívá se", "quiet": "Klid", "title": "Energie davu"},
+    "crowdEnergy": {
+      "onFire": "Hoří to",
+      "buzzing": "Bzučí to",
+      "warming": "Rozehřívá se",
+      "quiet": "Klid",
+      "title": "Energie davu"
+    },
     "lowerHand": "Spusťte ruku",
     "raiseHand": "Zvedněte ruku",
     "show": "Zobrazit",
@@ -8347,6 +8478,9 @@
     "notEnoughTokensForBounty": "Nedostatek tokenů. Potřebujete {{need}} tokenů, ale máte {{have}}."
   },
   "events": {
+    "coverUploadFailed": "Obrázek se nepodařilo nahrát. Zkuste jiný nebo ho odstraňte.",
+    "removeCover": "Odstranit obrázek",
+    "changeCover": "Změnit obrázek",
     "seoTitle": "Události: Setkání a komunitní akce na Riftn",
     "seoDescription": "Procházejte nadcházející komunitní akce Riftn, RSVP na setkání a pořádejte své vlastní akce na decentralizované, uživatelem vlastněné sociální platformě.",
     "defaultSeoDescription": "Komunitní akce na Riftn.",
@@ -9349,6 +9483,8 @@
     "yourChannelHint": "Vložte adresu kanálu — rukojeť také funguje."
   },
   "calls": {
+    "reconnecting": "Obnovování spojení...",
+    "ringing": "Vyzvání...",
     "voiceCall": "Riftn hlasový hovor",
     "videoCall": "Riftn videohovor",
     "incoming": "Příchozí hovor",

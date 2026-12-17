@@ -17,6 +17,7 @@ import { MODEL3D_MODELS, getModel3dCostUsd } from '@/constants/model3d-models.co
 import dehubCoin from '@/assets/dehub-coin.png';
 import { cn } from '@/lib/utils';
 import { useAppTheme } from '@/contexts/ThemeContext';
+import { isLightChoice } from '@/lib/theme-light';
 
 export type GalleryItem = { id: string; image_url: string | null; video_url: string | null; created_at: string };
 
@@ -28,7 +29,7 @@ export type GalleryItem = { id: string; image_url: string | null; video_url: str
  */
 export function CreatorHeroWall() {
   const { theme, themeChoice } = useAppTheme();
-  const isLightTheme = theme === 'light' || themeChoice === 'system-light';
+  const isLightTheme = isLightChoice(themeChoice);
   const [phone] = useState(() => typeof window !== 'undefined' && window.matchMedia('(max-width: 639px)').matches);
   const [still] = useState(() => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   const cut = phone ? '9x16' : '16x9';

@@ -112,5 +112,5 @@
    rail's search bar (8px from the top; System Light's pearl rail sits at 6px). */
 @media (min-width: 1024px) {
   html[data-theme='system'] [data-profile-pull-body] { padding-top: 8px; }
-  html[data-theme='system'][data-system-tone='light'] [data-profile-pull-body] { padding-top: 6px; }
+  html:is([data-theme='system'], [data-theme='scroller'])[data-system-tone='light'] [data-profile-pull-body] { padding-top: 6px; }
 }

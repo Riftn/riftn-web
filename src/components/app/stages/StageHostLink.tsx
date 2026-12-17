@@ -18,6 +18,7 @@ import { ProfileHoverCard } from '@/components/app/ProfileHoverCard';
 import { cn } from '@/lib/utils';
 import type { AudioSpace } from '@/types/audio-spaces.types';
 import { profilePath } from '@/lib/profile-path';
+import { someone } from '@/lib/person-name';
 
 interface StageHostLinkProps {
   space: Pick<AudioSpace, 'host_username' | 'host_wallet_address'>;
@@ -51,7 +52,7 @@ export function StageHostLink({
     else navigate(`/app/profile?id=${space.host_wallet_address}`);
   };
 
-  const label = _copy("copy.648c99c43631", { defaultValue: "View {{value1}}'s profile", value1: `@${handle || space.host_wallet_address?.slice(0, 6)}` });
+  const label = _copy("copy.648c99c43631", { defaultValue: "View {{value1}}'s profile", value1: handle ? `@${handle}` : someone() });
 
   return (
     <ProfileHoverCard

@@ -2,6 +2,7 @@ import { useCallback, useContext, useEffect, useId, useLayoutEffect, useRef, use
 import { CachedPageActiveContext } from '@/contexts/CachedPageActiveContext';
 import { videoPlaybackManager } from '@/lib/video-playback-manager';
 import { bindSoundWindow } from '@/lib/sound-window';
+import { canWarmMedia, directStreamUrl, forgetDirectStream, resolveStreamUrl } from '@/lib/stream-direct';
 import { claimHandoffAudio, getHandoffAudio, isHandoffAudioActive, raiseHandoffAudio, releaseHandoffAudio, setHandoffAudio, subscribeHandoffAudio } from '@/lib/audio-handoff';
 
 export function useImageSoundtrack(url: string | undefined, anchor: RefObject<HTMLElement>, enabled: boolean, postId?: string) {
@@ -83,11 +84,15 @@ export function useImageSoundtrack(url: string | undefined, anchor: RefObject<HT
     timeout.current = setTimeout(() => { pause(); setError(true); }, 15000);
     videoPlaybackManager.claimAudio(owner);
     videoPlaybackManager.play(owner);
-    // Attach only on intent: a feed of image posts must not download music.
-    if (audio.getAttribute('src') !== url || audio.error || error) {
-      audio.src = url;
+    // Warmed while the post came into view; otherwise attach now.
+    // The element belongs to this post + song (its key), so any src it holds
+    // is this song, possibly by its resolved direct link.
+    if (!audio.getAttribute('src') || audio.error || error) {
+      if (audio.error || error) forgetDirectStream(url);
+      audio.src = directStreamUrl(url) ?? url;
       audio.load();
     }
+    audio.preload = 'auto';
     audio.play().then(() => {
       if (isHandoffAudioActive(key, token.current) && generation.current === attempt && !wanted.current) audio.pause();
     }).catch(() => {
@@ -96,6 +101,33 @@ export function useImageSoundtrack(url: string | undefined, anchor: RefObject<HT
       setError(true);
     });
   }, [enabled, owner, pause, url, error, key]);
+
+  // Warm up as the post scrolls near: learn the song's direct link and its
+  // length while it is close, then buffer the start of its part once it is
+  // mostly on screen, so a tap plays at once. Only posts at the screen get
+  // this, so a feed of photos still downloads no music.
+  useEffect(() => {
+    const target = anchor.current;
+    if (!key || !url || !enabled || !surfaceActive || !target || typeof IntersectionObserver === 'undefined' || !canWarmMedia()) return;
+    let cancelled = false;
+    const warm = (level: 'metadata' | 'auto') => {
+      void resolveStreamUrl(url).then(direct => {
+        const audio = audioRef.current;
+        if (cancelled || !audio || !isHandoffAudioActive(key, token.current) || wanted.current || !audio.paused) return;
+        if (!audio.getAttribute('src')) {
+          audio.preload = level;
+          audio.src = direct;
+        } else if (level === 'auto' && audio.preload !== 'auto') {
+          audio.preload = 'auto';
+        }
+      });
+    };
+    const near = new IntersectionObserver(([entry]) => { if (entry?.isIntersecting) warm('metadata'); }, { rootMargin: '75% 0px' });
+    const onScreen = new IntersectionObserver(([entry]) => { if (entry && entry.intersectionRatio >= 0.6) warm('auto'); }, { threshold: [0.6] });
+    near.observe(target);
+    onScreen.observe(target);
+    return () => { cancelled = true; near.disconnect(); onScreen.disconnect(); };
+  }, [key, url, enabled, surfaceActive, anchor]);
 
   useEffect(() => {
     const audio = audioRef.current;
@@ -114,7 +146,12 @@ export function useImageSoundtrack(url: string | undefined, anchor: RefObject<HT
       setLoading(true);
       if (!timeout.current) timeout.current = setTimeout(() => { pause(); setError(true); }, 15000);
     };
-    const onError = () => { pause(); setError(true); };
+    const onError = () => {
+      forgetDirectStream(url);
+      // A warm-up that failed (an expired link) is not the listener's error.
+      if (!wanted.current) { audio.removeAttribute('src'); return; }
+      pause(); setError(true);
+    };
     const onHidden = () => { if (document.hidden) pause(); };
     const onOtherPlay = (event: Event) => {
       const other = event.target;

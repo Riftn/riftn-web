@@ -12,7 +12,7 @@
 
 import { useTranslation as _useCopy } from 'react-i18next';
 import Eye from "@/components/ui/cut-icons/visibility";
-import ThumbsUp from "@/components/ui/cut-icons/like";
+import { PostLikeIcon } from '@/components/app/cards/PostLikeIcon';
 import { AutoplayVideo } from '@/components/app/AutoplayVideo';
 import { LiveShortTile } from '@/components/app/feeds/LiveShortTile';
 import { cn } from '@/lib/utils';
@@ -116,7 +116,7 @@ export function ShortTile({ short, viewerOpen, onOpen, className, still }: TileP
                 <span>{short.views || '0'}</span>
               </span>
               <span className="inline-flex items-center gap-0.5" aria-label={_copy("copy.d4d4c7619589", { defaultValue: "{{value1}} likes", value1: short.likes })}>
-                <ThumbsUp className="w-[9px] h-[9px] shrink-0" strokeWidth={1.6} aria-hidden="true" />
+                <PostLikeIcon className="w-[9px] h-[9px] shrink-0" strokeWidth={1.6} aria-hidden="true" />
                 <span>{formatCount(short.likes)}</span>
               </span>
             </div>

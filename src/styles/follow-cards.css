@@ -206,7 +206,7 @@ html[data-theme='minimal'] [data-follow-cards] { --fc-radius: 0px; --fc-cover-ra
 html[data-theme='minimal'] :is([data-follow-card], [data-follow-row]) [data-fc-follow] { border-radius: 0; }
 
 /* Light: ink on white. System Light is System with data-system-tone. */
-html[data-theme='system'][data-system-tone='light'] [data-follow-cards],
+html:is([data-theme='system'], [data-theme='scroller'])[data-system-tone='light'] [data-follow-cards],
 html[data-theme='light'] [data-follow-cards] {
   --fc-ink: #0b0b0d;
   --fc-title: #0b0b0d;
