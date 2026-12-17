@@ -16,7 +16,7 @@ import Eye from "@/components/ui/cut-icons/visibility";
 
 import Play from "@/components/ui/cut-icons/play";
 import ChevronRight from "@/components/ui/cut-icons/next";
-import ThumbsUp from "@/components/ui/cut-icons/like";
+import { PostLikeIcon } from '@/components/app/cards/PostLikeIcon';
 
 import { AnimatePresence } from 'framer-motion';
 // Lazy for the same reason as the other call sites — see ShortsFeed.
@@ -226,7 +226,7 @@ export function ShortsReel({ shorts, pool, onLoadMore, hasMore, isLoadingMore }:
                     <span className="text-white text-xs font-medium">{short.views || '0'}</span>
                   </div>
                   <div className="flex items-center gap-1">
-                    <ThumbsUp className="w-3 h-3 text-white" />
+                    <PostLikeIcon className="w-3 h-3 text-white" />
                     <span className="text-white text-xs font-medium">{formatCount(short.likes)}</span>
                   </div>
                 </div>

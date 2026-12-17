@@ -32,6 +32,7 @@ import { CardHeader } from '@/components/app/cards/CardHeader';
 import { BadgedName } from '@/components/app/BadgedName';
 import { AppState } from '@/components/app/AppState';
 import { AdminRightsDialog } from './AdminRightsDialog';
+import { personName } from '@/lib/person-name';
 
 export interface AdministratorsTabProps {
   community: Community;
@@ -42,10 +43,6 @@ export interface AdministratorsTabProps {
 const SEARCH_POOL = 200;
 /** How many promote candidates are ever painted at once. */
 const MAX_RESULTS = 25;
-
-function shortAddress(address: string): string {
-  return `${address.slice(0, 6)}...${address.slice(-4)}`;
-}
 
 function Avatar({ url }: { url?: string }) {
   return (
@@ -65,7 +62,7 @@ function OwnerRow({ member, identity }: { member: CommunityMember; identity?: Ca
   const profile = identity
     ? { name: identity.name, handle: identity.username, avatarUrl: identity.avatarUrl, badgeBalance: identity.badgeBalance }
     : fetched;
-  const displayName = profile?.name || shortAddress(member.wallet_address);
+  const displayName = personName(profile);
 
   return (
     <div className="flex items-center gap-3 p-2.5 rounded-xl">
@@ -104,7 +101,7 @@ function AdminRow({
     ? { name: identity.name, handle: identity.username, avatarUrl: identity.avatarUrl, badgeBalance: identity.badgeBalance }
     : fetched;
 
-  const displayName = profile?.name || shortAddress(member.wallet_address);
+  const displayName = personName(profile);
   const badge = member.custom_title?.trim() || t('communities.manage.adminBadge', { defaultValue: 'Admin' });
   const granted = ADMIN_RIGHTS.filter((right) => member.permissions?.[right.key] === true).length;
 
@@ -167,7 +164,7 @@ function toIdentity(summary: AccountSummary): CandidateIdentity {
   const username = summary.username?.trim() || undefined;
   const avatarPath = summary.avatarImageUrl || undefined;
   return {
-    name: summary.displayName?.trim() || username || shortAddress(summary.address),
+    name: personName({ displayName: summary.displayName, username }),
     username,
     avatarUrl: avatarPath ? buildAvatarUrl(summary.address, avatarPath, deviceWidth(36)) : undefined,
     badgeBalance: summary.badgeBalance ?? undefined,
@@ -189,7 +186,7 @@ function CandidateRow({
   identity?: CandidateIdentity;
 }) {
   const { t } = useTranslation();
-  const displayName = identity?.name || shortAddress(member.wallet_address);
+  const displayName = personName(identity);
 
   return (
     <div className="flex items-center gap-2 p-2.5 rounded-xl hover:bg-white/[0.06] transition-colors">

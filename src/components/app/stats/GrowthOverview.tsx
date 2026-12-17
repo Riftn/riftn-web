@@ -6,6 +6,7 @@ import { USER_STATS_ENDPOINT, type UserStats } from '@/hooks/use-user-stats';
 import { useAgentStats } from '@/hooks/use-agent-stats';
 import { formatCount } from '@/lib/format-count';
 import { cn } from '@/lib/utils';
+import { ThemedIcon, type ThemeIconKey } from '@/components/app/war/WarHudIcon';
 import { missionBoard, type Mission } from './growthReport';
 
 
@@ -22,7 +23,17 @@ function download(stats: UserStats, csv: boolean) {
   setTimeout(() => URL.revokeObjectURL(link.href), 1000);
 }
 
-/** One open mission: where the count is, the bar to the next rung, and the whole ladder under it. */
+const MISSION_ICONS: Record<string, ThemeIconKey> = {
+  activeDaily: 'stats',
+  registered: 'subscriptions',
+  activeMonthly: 'communities',
+  agents: 'assistant',
+};
+
+/**
+ * One open mission as its own raised card: theme icon tile, title, the
+ * percent, and the bar to the next rung. The whole ladder sits under it.
+ */
 function MissionCard({ mission, label, period, formatDate }: {
   mission: Mission;
   label: string;
@@ -32,51 +43,62 @@ function MissionCard({ mission, label, period, formatDate }: {
   const { t } = useTranslation();
   const title = t('statsGrowth.roadTo', { target: formatCount(mission.target), label });
   const complete = mission.done || (mission.value != null && mission.value >= mission.target);
+  const percent = Math.min(100, mission.percent ?? 0);
+  const stage = mission.done
+    ? t('statsGrowth.allDone')
+    : t('statsGrowth.stage', { n: mission.stage, total: mission.steps.length });
+  // Light themes draw the lit parts in ink for contrast.
+  const ink = '[html[data-theme=light]_&]:text-[#111114] [html[data-system-tone=light]_&]:text-[#111114]';
   return (
     <article data-page-bento data-kit-section className="min-w-0 bg-zinc-900 border border-zinc-800 p-4">
-      <div className="flex items-baseline justify-between gap-3">
-        <h3 className="min-w-0 text-sm font-semibold text-white">{title}</h3>
-        <span className="shrink-0 text-[11px] text-zinc-500 tabular-nums">
-          {mission.done
-            ? t('statsGrowth.allDone')
-            : t('statsGrowth.stage', { n: mission.stage, total: mission.steps.length })}
-        </span>
-      </div>
-      <p className="mt-0.5 text-[11px] text-zinc-500">{period}</p>
+      <div data-mission-card className={cn(
+        'rounded-2xl border p-3',
+        'border-[color-mix(in_srgb,currentColor_12%,transparent)] bg-[color-mix(in_srgb,currentColor_6%,transparent)]',
+        complete && 'border-[color-mix(in_srgb,var(--tint-accent)_45%,transparent)]',
+      )}>
+        <div className="flex items-center gap-3">
+          <span aria-hidden className={cn(
+            'grid h-12 w-12 shrink-0 place-items-center rounded-xl',
+            'bg-[color-mix(in_srgb,currentColor_8%,transparent)]',
+          )}>
+            <ThemedIcon icon={MISSION_ICONS[mission.key] ?? 'stats'} alt="" className="h-7 w-7 object-contain" />
+          </span>
+          <div className="min-w-0 flex-1">
+            <h3 className="text-[15px] font-semibold leading-snug text-white">{title}</h3>
+            <p className="mt-0.5 text-xs leading-snug text-zinc-400 tabular-nums">{period} · {stage}</p>
+          </div>
+          {mission.value != null && (
+            <span className={cn('shrink-0 text-xl font-semibold tabular-nums text-[var(--tint-accent)]', ink)}>{percent}%</span>
+          )}
+        </div>
 
-      {mission.value == null ? (
-        <p className="mt-3 text-sm text-zinc-400">{t('statsGrowth.unavailable')}</p>
-      ) : (
-        <>
-          {/* Thin rail lit in the theme colour; light themes draw it in ink, unlit, for contrast. */}
-          <div className="mt-3 flex items-center gap-3 tabular-nums">
+        {mission.value == null ? (
+          <p className="mt-3 text-sm text-zinc-400">{t('statsGrowth.unavailable')}</p>
+        ) : (
+          <>
             <div role="progressbar" aria-label={title} aria-valuemin={0} aria-valuemax={mission.target}
               aria-valuenow={Math.min(mission.target, mission.value)} data-mission-bar
               className={cn(
-                'h-1.5 min-w-0 flex-1 rounded-full text-[var(--tint-accent)] bg-[color-mix(in_srgb,currentColor_16%,transparent)]',
-                '[html[data-theme=light]_&]:text-[#111114] [html[data-system-tone=light]_&]:text-[#111114]',
+                'mt-3 h-2 rounded-full text-[var(--tint-accent)] bg-[color-mix(in_srgb,currentColor_16%,transparent)]',
+                ink,
               )}>
               <div className={cn(
                 'h-full rounded-full bg-current shadow-[0_0_10px_currentColor,0_0_2px_currentColor]',
                 '[html[data-theme=light]_&]:shadow-none [html[data-system-tone=light]_&]:shadow-none',
-              )} style={{ width: `${Math.min(100, mission.percent ?? 0)}%` }} />
+              )} style={{ width: `${percent}%` }} />
             </div>
-            {complete && (
-              <Check aria-hidden className={cn(
-                'h-4 w-4 shrink-0 text-[var(--tint-accent)]',
-                '[html[data-theme=light]_&]:text-[#111114] [html[data-system-tone=light]_&]:text-[#111114]',
-              )} />
-            )}
-            <span className="shrink-0 text-xs font-semibold text-white">{Math.min(100, mission.percent ?? 0)}%</span>
-            <span className="shrink-0 text-xs text-zinc-400">{formatCount(mission.value)} / {formatCount(mission.target)}</span>
-          </div>
-          <p className="mt-2 text-[13px] text-zinc-300">
-            {mission.remaining ? t('statsGrowth.toGo', { remaining: formatCount(mission.remaining) }) : t('statsGrowth.targetMet')}
-          </p>
-        </>
-      )}
+            <div className="mt-2 flex items-baseline justify-between gap-3 text-xs tabular-nums">
+              <span className="text-zinc-300">
+                {mission.remaining ? t('statsGrowth.toGo', { remaining: formatCount(mission.remaining) }) : t('statsGrowth.targetMet')}
+              </span>
+              <span className="shrink-0 font-semibold text-white">{formatCount(mission.value)} / {formatCount(mission.target)}</span>
+            </div>
+          </>
+        )}
+      </div>
+
       {mission.best && (
-        <p className="mt-1 text-[11px] text-zinc-500">
+        <p className="mt-2 text-[11px] text-zinc-500">
           {t('statsGrowth.best', { value: formatCount(mission.best.value), date: formatDate(mission.best.date, false) })}
         </p>
       )}

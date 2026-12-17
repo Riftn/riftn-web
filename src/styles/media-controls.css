@@ -14,7 +14,8 @@ html[data-theme][data-theme] [data-audio-player] [data-audio-style] {
 html[data-theme] body [data-video-card] :is([data-video-topbar], [data-video-inline-tools]) button,
 html[data-theme] body [data-video-card] button[data-video-bare],
 html[data-theme] body [data-audio-player] button[data-audio-bare],
-html[data-theme] body [data-video-caption-control] {
+/* The Shorts player row's CC button wears the viewer control like its neighbours. */
+html[data-theme] body [data-video-caption-control]:not(.viewer-control) {
   color: #fff !important;
   background: transparent !important;
   border: 0 !important;
@@ -205,12 +206,12 @@ html:is([data-theme="light"], [data-system-tone="light"]):not(#_):not(#_):not(#_
 
 /* System Light paints the audio card as paper (the painters switch to dark
    ink), so the white style chips, play button and timer vanished there. */
-html[data-theme="system"][data-system-tone="light"]:not(#_):not(#_):not(#_):not(#_):not(#_) [data-audio-player] :is([data-audio-style], [data-audio-style] *, [data-audio-bare], [data-audio-bare] *) {
+html:is([data-theme="system"], [data-theme="scroller"])[data-system-tone="light"]:not(#_):not(#_):not(#_):not(#_):not(#_) [data-audio-player] :is([data-audio-style], [data-audio-style] *, [data-audio-bare], [data-audio-bare] *) {
   color: #0b0b0d !important;
   -webkit-text-stroke: 0 !important;
   text-shadow: none !important;
 }
-html[data-theme="system"][data-system-tone="light"]:not(#_):not(#_):not(#_):not(#_):not(#_) [data-audio-player] [data-audio-style] {
+html:is([data-theme="system"], [data-theme="scroller"])[data-system-tone="light"]:not(#_):not(#_):not(#_):not(#_):not(#_) [data-audio-player] [data-audio-style] {
   background-color: rgba(11, 11, 13, 0.06) !important;
 }
 

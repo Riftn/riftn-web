@@ -1,9 +1,74 @@
 {
-  "whySeeing": {"menu": "Zašto ovo vidim?", "title": "Zašto ovo vidim?", "subtitle": "Glavni razlozi zašto je ova objava u vašem feedu.", "reasonBoosted": "Promovirana je: netko je platio da je vidi više ljudi.", "reasonFollowing": "Pratite {{name}}.", "reasonFollowedTag": "Pratite {{topic}}.", "reasonTopic": "Riječ je o temi {{topic}}.", "reasonPopular": "Mnogi je lajkaju i komentiraju.", "reasonNewCreator": "Od novijeg je autora kojeg pomažemo ljudima otkriti.", "reasonRecent": "Objavljena je u posljednja 24 sata.", "reasonDiscover": "Tu je da vam pomogne pronaći autore izvan onih koje pratite.", "tuneTitle": "Prilagodite svoj feed", "more": "Više ovakvih", "moreTopicHint": "Pratite {{topic}} da njegove objave stižu u vaš feed Praćeno", "moreCreatorHint": "Prati {{name}}", "moreDone": "Razumijem. Vidjet ćete više objava o temi {{topic}}.", "fewer": "Manje ovakvih", "fewerHint": "Sakrij ovu objavu i prikazuj manje sličnih", "mute": "Utišaj {{topic}}", "muteHint": "Sakrijte objave s ovom oznakom iz svojih feedova. Poništite bilo kada u Utišanim riječima.", "muteDone": "{{topic}} utišano. Objave s njim skrivene su iz vaših feedova."},
-  "audienceWeeks": {"loadFailed": "Nije moguće učitati vašu publiku", "empty": "U ovim tjednima još nema prijavljenih gledatelja.", "soonBody": "Novi, povratni i redoviti gledatelji te pratitelji ovdje će se prikazivati tjedan po tjedan.", "soonTitle": "Publika po tjednima stiže uskoro", "howCounted": "Novi: prvi put vide vaše objave. Povratni: već su ih vidjeli. Redoviti: gledali su u 3 od zadnja 4 tjedna. Pratitelji: gledatelji koji vas prate. Samo prijavljeni gledatelji.", "perWeek": "Gledatelji po tjednu", "followersShare": "{{pct}}% gledatelja", "followers": "Pratitelji", "regular": "Redoviti", "returning": "Povratni", "new": "Novi", "last7": "zadnjih 7 dana", "title": "Publika po tjednima"},
-  "charts": {"noPrevious": "Nema dovoljno povijesti za usporedbu ovog raspona", "total": "Ukupno", "previous": "Prethodno razdoblje", "change": "{{abs}} ({{pct}}%) u odnosu na prethodno razdoblje", "compare": "Usporedi s prethodnim razdobljem"},
-  "buildActivity": {"loadingSource": "Učitavanje…", "sourceError": "Nije moguće učitati izvor. Pokušaj ponovno", "parentFolder": "Nadređena mapa", "docsOnly": "Samo dokumentacija", "people": "Osobe", "repositories": "Repozitoriji", "copyLink": "Kopiraj Riftn Git poveznicu", "linkCopied": "Poveznica je kopirana", "share": "Podijeli", "backToBuild": "← Izrada"},
-  "upload": {"editVideo": "Uredi video"},
+  "chat": {
+    "invalidFile": "Nepodržani privitak u chatu.",
+    "emptyFile": "Ova datoteka je prazna.",
+    "photoUploading": "Prijenos fotografije",
+    "fileTooBig": "Datoteka je veća od {{size}} MB. Odaberi manju."
+  },
+  "freeImages": {
+    "coverNote": "Besplatne fotografije s weba. Kada vlasnik zatraži navođenje autora, ono se dodaje na kraj tvog članka.",
+    "coverCredit": "Naslovna fotografija: {{creator}}, {{license}}, putem {{source}}"
+  },
+  "whySeeing": {
+    "menu": "Zašto ovo vidim?",
+    "title": "Zašto ovo vidim?",
+    "subtitle": "Glavni razlozi zašto je ova objava u vašem feedu.",
+    "reasonBoosted": "Promovirana je: netko je platio da je vidi više ljudi.",
+    "reasonFollowing": "Pratite {{name}}.",
+    "reasonFollowedTag": "Pratite {{topic}}.",
+    "reasonTopic": "Riječ je o temi {{topic}}.",
+    "reasonPopular": "Mnogi je lajkaju i komentiraju.",
+    "reasonNewCreator": "Od novijeg je autora kojeg pomažemo ljudima otkriti.",
+    "reasonRecent": "Objavljena je u posljednja 24 sata.",
+    "reasonDiscover": "Tu je da vam pomogne pronaći autore izvan onih koje pratite.",
+    "tuneTitle": "Prilagodite svoj feed",
+    "more": "Više ovakvih",
+    "moreTopicHint": "Pratite {{topic}} da njegove objave stižu u vaš feed Praćeno",
+    "moreCreatorHint": "Prati {{name}}",
+    "moreDone": "Razumijem. Vidjet ćete više objava o temi {{topic}}.",
+    "fewer": "Manje ovakvih",
+    "fewerHint": "Sakrij ovu objavu i prikazuj manje sličnih",
+    "mute": "Utišaj {{topic}}",
+    "muteHint": "Sakrijte objave s ovom oznakom iz svojih feedova. Poništite bilo kada u Utišanim riječima.",
+    "muteDone": "{{topic}} utišano. Objave s njim skrivene su iz vaših feedova."
+  },
+  "audienceWeeks": {
+    "loadFailed": "Nije moguće učitati vašu publiku",
+    "empty": "U ovim tjednima još nema prijavljenih gledatelja.",
+    "soonBody": "Novi, povratni i redoviti gledatelji te pratitelji ovdje će se prikazivati tjedan po tjedan.",
+    "soonTitle": "Publika po tjednima stiže uskoro",
+    "howCounted": "Novi: prvi put vide vaše objave. Povratni: već su ih vidjeli. Redoviti: gledali su u 3 od zadnja 4 tjedna. Pratitelji: gledatelji koji vas prate. Samo prijavljeni gledatelji.",
+    "perWeek": "Gledatelji po tjednu",
+    "followersShare": "{{pct}}% gledatelja",
+    "followers": "Pratitelji",
+    "regular": "Redoviti",
+    "returning": "Povratni",
+    "new": "Novi",
+    "last7": "zadnjih 7 dana",
+    "title": "Publika po tjednima"
+  },
+  "charts": {
+    "noPrevious": "Nema dovoljno povijesti za usporedbu ovog raspona",
+    "total": "Ukupno",
+    "previous": "Prethodno razdoblje",
+    "change": "{{abs}} ({{pct}}%) u odnosu na prethodno razdoblje",
+    "compare": "Usporedi s prethodnim razdobljem"
+  },
+  "buildActivity": {
+    "loadingSource": "Učitavanje…",
+    "sourceError": "Nije moguće učitati izvor. Pokušaj ponovno",
+    "parentFolder": "Nadređena mapa",
+    "docsOnly": "Samo dokumentacija",
+    "people": "Osobe",
+    "repositories": "Repozitoriji",
+    "copyLink": "Kopiraj Riftn Git poveznicu",
+    "linkCopied": "Poveznica je kopirana",
+    "share": "Podijeli",
+    "backToBuild": "← Izrada"
+  },
+  "upload": {
+    "editVideo": "Uredi video"
+  },
   "collected": {
     "removeShown": "Uklonite {{name}} iz novčanika",
     "oldestFirst": "Najstarije prvo",
@@ -875,6 +940,10 @@
     "heading": "Riftn kratki videozapisi"
   },
   "settings": {
+    "christmasDecor": "Božićni ukrasi",
+    "christmasDecorDesc": "Blagdanske ikone i lampice do 6. siječnja",
+    "doubleTapReactionDesc": "Na mobitelu dvaput dodirnite objavu da je pošaljete. Zadržite za odabir druge reakcije.",
+    "doubleTapReaction": "Reakcija dvostrukim dodirom",
     "notificationShowCount": "Prikaži broj na zvonu",
     "notificationShowCountDesc": "Pogledajte koliko je obavijesti nepročitano umjesto samo sjaja",
     "messagesShowCount": "Prikaži broj na Porukama",
@@ -2373,7 +2442,34 @@
   },
   "features": {
     "videoEditFailed": "Nije moguće izvesti ovaj videozapis. Odustani da bi sačuvao izvornik.",
-    "topBuilders": {"showEveryone_other": "Prikaži sve osobe koje izrađuju {{count}}", "showEveryone_one": "Prikaži osobu koja izrađuje {{count}}", "replyBreakdown": "{{shipped}} isporučeno ({{sp}}) · {{votes}} glasova za ({{vp}}) · {{comments}} komentara + {{replies}} odgovora ({{cp}})", "infoReply": "za tvoj prvi odgovor nakon svake poruke asistenta u vlastitoj izradi (do {{n}} po izradi)", "commentCap": "Komentari donose do {{n}} bodova po razdoblju. Odgovori u izradi računaju se povrh toga, do {{r}} bodova po izradi.", "you": "Vi", "votes": "Glasovi", "viewProfile": "Prikaži profil", "title": "Najbolji graditelji", "showMore": "Prikaži još {{n}}", "showLess": "Prikaži manje", "shipped": "Isporučeno", "pts": "{{n}} bod.", "pt": "1 bod", "points": "Bodovi", "month": "Ovaj mjesec", "join": "Objavite prijedlog koji bude isporučen i uđite na ljestvicu", "infoVote": "po glasu za vaše zahtjeve", "infoTitle": "Kako funkcioniraju bodovi", "infoShipped": "po isporučenom zahtjevu", "infoLabel": "Kako funkcioniraju bodovi", "infoComment": "po komentaru na tuđi zahtjev", "gap": "{{n}} bod. do prestizanja {{name}}", "comments": "Komentari", "allTime": "Sve vrijeme"},
+    "topBuilders": {
+      "splitBreakdown": "{{shipped}} objavljeno ({{sp}}) · {{votes}} glasova za ({{vp}}) · {{comments}} komentara ({{cp}}) · {{replies}} Build odgovora ({{rp}})",
+      "showEveryone_other": "Prikaži sve osobe koje izrađuju {{count}}",
+      "showEveryone_one": "Prikaži osobu koja izrađuje {{count}}",
+      "replyBreakdown": "{{shipped}} isporučeno ({{sp}}) · {{votes}} glasova za ({{vp}}) · {{comments}} komentara + {{replies}} odgovora ({{cp}})",
+      "infoReply": "za tvoj prvi odgovor nakon svake poruke asistenta u vlastitoj izradi (do {{n}} po izradi)",
+      "commentCap": "Komentari donose do {{n}} bodova po razdoblju. Odgovori u izradi računaju se povrh toga, do {{r}} bodova po izradi.",
+      "you": "Vi",
+      "votes": "Glasovi",
+      "viewProfile": "Prikaži profil",
+      "title": "Najbolji graditelji",
+      "showMore": "Prikaži još {{n}}",
+      "showLess": "Prikaži manje",
+      "shipped": "Isporučeno",
+      "pts": "{{n}} bod.",
+      "pt": "1 bod",
+      "points": "Bodovi",
+      "month": "Ovaj mjesec",
+      "join": "Objavite prijedlog koji bude isporučen i uđite na ljestvicu",
+      "infoVote": "po glasu za vaše zahtjeve",
+      "infoTitle": "Kako funkcioniraju bodovi",
+      "infoShipped": "po isporučenom zahtjevu",
+      "infoLabel": "Kako funkcioniraju bodovi",
+      "infoComment": "po komentaru na tuđi zahtjev",
+      "gap": "{{n}} bod. do prestizanja {{name}}",
+      "comments": "Komentari",
+      "allTime": "Sve vrijeme"
+    },
     "prompts": "Podstaci",
     "queued": "U redu",
     "promptPageTitle": "Build",
@@ -2715,6 +2811,16 @@
   "tv": {
     "filterCountries": "Države",
     "filterThemes": "Teme",
+    "filterMovies": "Filmovi",
+    "filterSports": "Sport",
+    "themeBusiness": "Biznis",
+    "themeEntertainment": "Zabava",
+    "themeEducation": "Obrazovanje",
+    "themeKids": "Djeca",
+    "themeMusic": "Glazba",
+    "themeNews": "Vijesti",
+    "themeReligious": "Religija",
+    "themeOther": "Ostalo",
     "sortMostChannels": "Najviše kanala",
     "sortAZ": "A do Ž",
     "filterCountry": "Država",
@@ -3440,6 +3546,7 @@
     "requestSeeIt": "Pogledajte ga na Build"
   },
   "comments": {
+    "attachUploadFailed": "Datoteku nije moguće priložiti. Provjeri vezu i pokušaj ponovno.",
     "reportComment": "Prijavi komentar",
     "reportCommentTitle": "Prijavi ovaj komentar",
     "reportCommentDescription": "Recite nam što nije u redu s ovim komentarom i naši će ga moderatori pregledati.",
@@ -4573,6 +4680,24 @@
     }
   },
   "superpowers": {
+    "flareNotified_other": "{{label}} je obavijestio {{count}} osoba",
+    "flareNotified_one": "{{label}} je obavijestio {{count}} osobu",
+    "errors": {
+      "flareFailed": "Slanje tog Signal Flarea nije uspjelo",
+      "tooManyRunning": "Istodobno možete imati do {{max}} aktivnih boostova ili boostova na čekanju",
+      "matureBlocked": "Objave za odrasle ne mogu se boostati u javni feed",
+      "ownPostsOnly": "Možete boostati samo svoje objave",
+      "publicOnly": "Samo javne objave mogu se boostati",
+      "postUnavailable": "Ta objava nije dostupna",
+      "notAvailable": "Ta supermoć još nije dostupna",
+      "unlocksAt": "{{power}} se otključava na razini {{tier}}",
+      "needsBadge": "SuperPowers zahtijevaju staking značku. Uložite tokene da ih otključate.",
+      "notificationNoSchedule": "Moći obavijesti šalju se odmah i ne mogu se zakazati",
+      "boostsUsedUp": "Iskoristili ste svih {{total}} boostova u ovom ciklusu. Novi {{date}}.",
+      "flaresUsedUp": "Iskoristili ste svih {{total}} Signal Flareova u ovom ciklusu. Novi {{date}}.",
+      "flareAlreadySent": "Već ste poslali flare za tu objavu",
+      "flareCooldown": "Možete poslati jedan Signal Flare svaka 24 sata"
+    },
     "title": "Supermoći",
     "intro": "Značka kupuje više od ikonice pored tvog imena. Svaka dva tjedna donosi promocije — svaka stavlja objavu na mjesto na vrhu početnog feeda. Trinaest razina, trinaest moći, jedno otključavanje po stepenici.",
     "boost": "Promoviraj",
@@ -5096,7 +5221,13 @@
     "shopAllowanceUsed": "Iskorišteno {{allowance}} od {{allowance}}. Uložite više Riftn tokena za višu značku i još jedno mjesto."
   },
   "stages": {
-    "crowdEnergy": {"onFire": "Gori", "buzzing": "Bruji", "warming": "Zagrijava se", "quiet": "Tiho", "title": "Energija publike"},
+    "crowdEnergy": {
+      "onFire": "Gori",
+      "buzzing": "Bruji",
+      "warming": "Zagrijava se",
+      "quiet": "Tiho",
+      "title": "Energija publike"
+    },
     "lowerHand": "Spustite ruku",
     "raiseHand": "Podignite ruku",
     "show": "Prikaži",
@@ -8323,6 +8454,9 @@
     "notEnoughTokensForBounty": "Nema dovoljno tokena. Potrebno {{need}} tokena, a imate {{have}}."
   },
   "events": {
+    "coverUploadFailed": "Slika se nije mogla prenijeti. Pokušaj s drugom ili je ukloni.",
+    "removeCover": "Ukloni sliku",
+    "changeCover": "Promijeni sliku",
     "seoTitle": "Događaji: Susreti i događaji zajednice na Riftnu",
     "seoDescription": "Pregledajte nadolazeće događaje zajednice Riftn, odgovorite na pozive za susrete i organizirajte svoje događaje na decentraliziranoj, korisnički vlaštenoj društvenoj platformi.",
     "defaultSeoDescription": "Događaj zajednice na Riftnu.",
@@ -9325,6 +9459,8 @@
     "yourChannelHint": "Zalijepite adresu kanala — ručka također radi sama po sebi."
   },
   "calls": {
+    "reconnecting": "Ponovno povezivanje...",
+    "ringing": "Zvoni...",
     "voiceCall": "Riftn glasovni poziv",
     "videoCall": "Riftn videopoziv",
     "incoming": "Dolazni poziv",

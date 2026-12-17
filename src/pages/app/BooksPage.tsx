@@ -1,0 +1,347 @@
+/**
+ * /app/books (and /books): the Books shelf.
+ *
+ * Phones: the page pill (back, search, publish), chips (For you, My library,
+ * Serials, Free classics), the book you're reading, Top this week and what
+ * friends read. Computers (lg+): search and Publish on top, chips with
+ * genres, the same shelf in the middle and the chosen book's details on the
+ * right.
+ */
+import { useCallback, useEffect, useState, type ReactNode } from 'react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
+import { BookOpen, Plus, Search, Upload } from 'lucide-react';
+import { SEOHead } from '@/components/SEOHead';
+import { IslandAction, PageBody, PageEmpty, PageIsland } from '@/components/app/page-kit/PageKit';
+import { useAuth } from '@/contexts/AuthContext';
+import { useIsTabletOrMobile } from '@/hooks/use-viewport-query';
+import { formatCount } from '@/lib/format-count';
+import { cn } from '@/lib/utils';
+import { booksApi, BOOK_COVER_URL, type Book, type BooksHome, type FeedChapter, type ShelfItem } from '@/lib/api/dehub/books';
+import {
+  BookChip, BookCover, PeopleStack, ProgressBar, RowButton, SERIF, bookByline, genreLabel, leftText, useAgo, useBookFonts, useBooksCopy,
+} from '@/components/app/books/BookParts';
+import { ChapterCard } from '@/components/app/books/ChapterCard';
+
+const PAGE_URL = 'https://riftn.com/app/books';
+type Tab = 'foryou' | 'library' | 'serials' | 'classics';
+const TABS: Tab[] = ['foryou', 'library', 'serials', 'classics'];
+const HAIRLINE = { borderColor: 'var(--kit-hairline)' } as const;
+
+function priceText(tx: ReturnType<typeof useBooksCopy>, b: Book): string {
+  if (b.classic || b.mode === 'free') return b.classic ? tx('freeClassic') : tx('free');
+  if (b.mode === 'book' && b.bookPrice) return tx('tokens', { n: formatCount(b.bookPrice) });
+  return b.freeChapters > 0 ? tx('free') + ` · ${tx('chaptersCount', { n: b.freeChapters })}` : tx('tokens', { n: formatCount(b.earlyPrice) });
+}
+
+export default function BooksPage() {
+  const tx = useBooksCopy();
+  const ago = useAgo();
+  useBookFonts();
+  const navigate = useNavigate();
+  const phone = useIsTabletOrMobile();
+  const { isAuthenticated, openLoginModal } = useAuth();
+  const [params, setParams] = useSearchParams();
+  const tab = (TABS.includes(params.get('tab') as Tab) ? params.get('tab') : 'foryou') as Tab;
+  const genre = params.get('genre') || '';
+  const [home, setHome] = useState<BooksHome | null>(null);
+  const [list, setList] = useState<ShelfItem[] | null>(null);
+  const [feed, setFeed] = useState<FeedChapter[] | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [query, setQuery] = useState('');
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [found, setFound] = useState<ShelfItem[] | null>(null);
+  const [picked, setPicked] = useState<Book | null>(null);
+
+  const setTab = (next: Tab, nextGenre = '') => {
+    const p = new URLSearchParams();
+    if (next !== 'foryou') p.set('tab', next);
+    if (nextGenre) p.set('genre', nextGenre);
+    setParams(p, { replace: true });
+  };
+
+  useEffect(() => {
+    let live = true;
+    booksApi.home().then((h) => live && setHome(h)).catch(() => live && setFailed(true));
+    return () => { live = false; };
+  }, [isAuthenticated]);
+
+  useEffect(() => {
+    let live = true;
+    setList(null);
+    if (tab === 'foryou' && !genre) return;
+    const apiTab = tab === 'foryou' ? undefined : tab;
+    booksApi.list({ tab: apiTab, genre: genre || undefined, limit: 48 }).then((r) => live && setList(r.items)).catch(() => live && setList([]));
+    if (tab === 'serials') booksApi.feed().then((r) => live && setFeed(r.items)).catch(() => live && setFeed([]));
+    return () => { live = false; };
+  }, [tab, genre, isAuthenticated]);
+
+  useEffect(() => {
+    const q = query.trim();
+    if (q.length < 2) { setFound(null); return; }
+    const t = window.setTimeout(() => {
+      booksApi.list({ q, limit: 30 }).then((r) => setFound(r.items)).catch(() => setFound([]));
+    }, 250);
+    return () => window.clearTimeout(t);
+  }, [query]);
+
+  const openBook = useCallback((b: Book) => navigate(`/app/book/${b.slug}`), [navigate]);
+  const sample = useCallback((b: Book) => navigate(`/app/book/${b.slug}/1`), [navigate]);
+  const publish = () => (isAuthenticated ? navigate('/app/books/new') : openLoginModal({ intent: 'login', path: '/app/books/new' }));
+
+  const current = home?.continue?.[0];
+  const sidePick = picked || current?.book || home?.top?.[0] || null;
+
+  const chips = (
+    <div className="no-scrollbar -mx-3 flex gap-2 overflow-x-auto px-3 pb-1">
+      {TABS.map((id) => (
+        <BookChip key={id} active={tab === id && !genre} onClick={() => setTab(id)}>
+          {tx(id === 'foryou' ? 'tabForYou' : id === 'library' ? 'tabLibrary' : id === 'serials' ? 'tabSerials' : 'tabClassics')}
+        </BookChip>
+      ))}
+      {!phone && (home?.genres || []).filter((g) => g !== 'classics').map((g) => (
+        <BookChip key={g} active={genre === g} onClick={() => setTab('foryou', genre === g ? '' : g)}>{genreLabel(tx, g)}</BookChip>
+      ))}
+    </div>
+  );
+
+  const hero = current ? (
+    <section data-books-hero className="mt-4">
+      <p className="mb-2 text-[13px] font-semibold text-zinc-400">{tx('continueReading')}</p>
+      <div className="flex gap-4">
+        <button type="button" onClick={() => openBook(current.book)} className="shrink-0">
+          <BookCover book={current.book} width={phone ? 100 : 112} />
+        </button>
+        <div className="flex min-w-0 flex-1 flex-col justify-center">
+          <p className="truncate text-[17px] font-semibold text-white">{current.book.title}</p>
+          <p className="mt-0.5 truncate text-[13px] text-zinc-400">
+            {bookByline(current.book)} · {tx('chapterOf', { n: current.progress?.chapterNo || 1, total: current.book.chapterCount })}
+          </p>
+          <ProgressBar value={current.progress?.overall || 0} className="mt-3 max-w-[220px]" />
+          <p className="mt-2 text-[12px] text-zinc-400">
+            {tx('progressLine', { pct: Math.round((current.progress?.overall || 0) * 100), left: leftText(tx, current.progress?.leftMinutes || 0) })}
+            {current.progress?.updatedAt ? ` · ${tx('syncedWhen', { when: ago(current.progress.updatedAt) })}` : ''}
+          </p>
+          <div className="mt-3 flex gap-2">
+            <button
+              type="button"
+              data-kit-button="primary"
+              onClick={() => navigate(`/app/book/${current.book.slug}/${current.progress?.chapterNo || 1}`)}
+              className="!h-9 !px-3.5 !text-[13px]"
+            >
+              <BookOpen className="mr-1.5 h-4 w-4" />{phone ? tx('read') : tx('keepReading')}
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+  ) : null;
+
+  const coverRow = (title: string, books: Book[], more?: () => void) => books.length ? (
+    <section className="mt-6">
+      <div className="mb-2 flex items-center justify-between">
+        <p className="text-[13px] font-semibold text-zinc-400">{title}</p>
+        {more ? <button type="button" onClick={more} className="text-[13px] font-semibold text-white">{tx('seeAll')}</button> : null}
+      </div>
+      <div className="no-scrollbar -mx-3 flex gap-3 overflow-x-auto px-3 pb-1">
+        {books.map((b) => (
+          <button
+            key={b.id}
+            type="button"
+            onClick={() => (phone ? openBook(b) : setPicked(b))}
+            onDoubleClick={() => openBook(b)}
+            className={cn('w-[84px] shrink-0 text-left lg:w-[92px]', !phone && sidePick?.id === b.id && 'opacity-100')}
+          >
+            <BookCover book={b} width={phone ? 84 : 92} />
+            <p className="mt-2 truncate text-[12px] font-semibold text-white">{b.title}</p>
+            <p className="truncate text-[11px] text-zinc-400">{priceText(tx, b)}</p>
+          </button>
+        ))}
+      </div>
+    </section>
+  ) : null;
+
+  const bookRow = (b: Book, sub: ReactNode, people?: ReactNode) => (
+    <div key={b.id} role="button" tabIndex={0} onClick={() => openBook(b)} onKeyDown={(e) => e.key === 'Enter' && openBook(b)}
+      className="flex cursor-pointer items-center gap-3 border-b py-3" style={HAIRLINE}>
+      <BookCover book={b} width={44} rounded={6} />
+      <div className="min-w-0 flex-1">
+        <p className="truncate text-[15px] font-semibold text-white">{b.title}</p>
+        <p className="mt-1 flex min-w-0 items-center gap-1.5 truncate text-[12px] text-zinc-400">{people}{sub}</p>
+      </div>
+      <RowButton onClick={() => sample(b)}>{tx('sample')}</RowButton>
+    </div>
+  );
+
+  const friendsBlock = home ? (
+    <section className="mt-6">
+      <p className="mb-1 text-[13px] font-semibold text-zinc-400">{home.friends.length ? tx('friendsReading') : tx('tabClassics')}</p>
+      {home.friends.length
+        ? home.friends.map((f) => bookRow(
+            f.book,
+            f.readerCount > 1
+              ? tx('friendsMore', { name: (f.readers[0]?.displayName || f.readers[0]?.username || '').split(' ')[0], n: f.readerCount - 1 })
+              : tx('friendsOne', { name: f.readers[0]?.displayName || f.readers[0]?.username || '', n: f.chapterNo }),
+            <PeopleStack people={f.readers} size={16} />,
+          ))
+        : home.classics.map((b) => bookRow(b, `${tx('freeClassic')} · ${tx('chaptersCount', { n: b.chapterCount })}`))}
+    </section>
+  ) : null;
+
+  const listBlock = list === null ? <ShelfSkeleton /> : list.length ? (
+    <div className="mt-2">
+      {list.map(({ book: b, progress }) => bookRow(
+        b,
+        progress
+          ? `${tx('chapterOf', { n: progress.chapterNo, total: b.chapterCount })} · ${Math.round(progress.overall * 100)}%`
+          : `${bookByline(b)} · ${priceText(tx, b)}`,
+      ))}
+    </div>
+  ) : tab === 'library' ? (
+    <PageEmpty icon="books" title={tx('emptyLibraryTitle')} body={tx('emptyLibraryBody')} action={<button type="button" data-kit-button="primary" onClick={() => setTab('foryou')}>{tx('browseBooks')}</button>} />
+  ) : (
+    <PageEmpty icon="books" title={tx('emptyShelfTitle')} body={tx('emptyShelfBody')} action={<button type="button" data-kit-button="primary" onClick={publish}>{tx('publish')}</button>} />
+  );
+
+  const body = failed && !home ? (
+    <PageEmpty icon="books" title={tx('errGeneric')} />
+  ) : found ? (
+    <div className="mt-2">
+      {found.length ? found.map(({ book: b }) => bookRow(b, `${bookByline(b)} · ${priceText(tx, b)}`)) : <PageEmpty icon="books" title={tx('nothingFound')} />}
+    </div>
+  ) : tab === 'foryou' && !genre ? (
+    home ? (
+      <>
+        {hero}
+        {coverRow(tx('topThisWeek'), home.top, () => setTab('serials'))}
+        {friendsBlock}
+        {coverRow(tx('freshBooks'), home.fresh.filter((b) => !b.classic))}
+      </>
+    ) : <ShelfSkeleton />
+  ) : tab === 'serials' ? (
+    <>
+      {feed && feed.length ? (
+        <section className="-mx-3 mt-2">
+          {feed.map((item) => <ChapterCard key={`${item.book.id}-${item.chapter.no}`} item={item} />)}
+        </section>
+      ) : null}
+      {listBlock}
+    </>
+  ) : listBlock;
+
+  const side = !phone && sidePick ? <BookSidePanel book={sidePick} onOpen={openBook} onSample={sample} /> : null;
+
+  return (
+    <>
+      <SEOHead
+        title={tx('metaTitle')}
+        description={tx('metaDescription')}
+        url={PAGE_URL}
+        image={home?.top?.[0] ? BOOK_COVER_URL(home.top[0].slug, true) : 'https://riftn.com/og/riftn-share.png'}
+        jsonLd={{
+          '@context': 'https://schema.org',
+          '@type': 'CollectionPage',
+          name: tx('title'),
+          url: PAGE_URL,
+          description: tx('metaDescription'),
+          mainEntity: { '@type': 'ItemList', itemListElement: (home?.top || []).slice(0, 10).map((b, i) => ({ '@type': 'ListItem', position: i + 1, url: `https://riftn.com/app/book/${b.slug}`, name: b.title })) },
+        }}
+      />
+      <div className={cn('mx-auto w-full', phone ? 'max-w-2xl' : 'flex max-w-[1180px] gap-6 px-4')}>
+        <div className="min-w-0 flex-1">
+          <PageIsland
+            className={phone ? 'mx-auto max-w-2xl' : undefined}
+            back
+            backFallback="/app"
+            icon="books"
+            title={tx('title')}
+            drawerOpen={searchOpen}
+            actions={
+              <>
+                <IslandAction label={tx('search')} onClick={() => setSearchOpen((o) => !o)} active={searchOpen}><Search className="h-4 w-4" /></IslandAction>
+                {phone ? <IslandAction label={tx('publish')} onClick={publish}><Plus className="h-4 w-4" /></IslandAction> : null}
+              </>
+            }
+          >
+            {searchOpen ? (
+              <input
+                autoFocus
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder={tx('search')}
+                className="h-10 w-full rounded-xl bg-transparent px-3 text-[16px] text-white outline-none placeholder:text-zinc-500 lg:text-[14px]"
+                style={{ background: 'var(--kit-chip-bg)', boxShadow: 'inset 0 0 0 1px var(--kit-hairline)' }}
+              />
+            ) : null}
+          </PageIsland>
+          <PageBody className={cn('px-3', phone && 'mx-auto max-w-2xl')}>
+            <div className="flex items-center gap-3">
+              <div className="min-w-0 flex-1">{chips}</div>
+              {!phone ? (
+                <button type="button" data-kit-button="quiet" onClick={publish} className="!h-9 shrink-0 !px-3 !text-[13px]">
+                  <Upload className="mr-1.5 h-4 w-4" />{tx('publish')}
+                </button>
+              ) : null}
+            </div>
+            {body}
+          </PageBody>
+        </div>
+        {side ? <aside className="sticky top-4 hidden h-fit w-[300px] shrink-0 pt-3 lg:block">{side}</aside> : null}
+      </div>
+    </>
+  );
+}
+
+function ShelfSkeleton() {
+  return (
+    <div className="mt-4 animate-pulse" aria-hidden>
+      <div className="flex gap-4">
+        <div className="h-[150px] w-[100px] rounded-lg" style={{ background: 'var(--kit-chip-bg)' }} />
+        <div className="flex-1 space-y-2 pt-6">
+          <div className="h-4 w-2/3 rounded" style={{ background: 'var(--kit-chip-bg)' }} />
+          <div className="h-3 w-1/2 rounded" style={{ background: 'var(--kit-chip-bg)' }} />
+        </div>
+      </div>
+      <div className="mt-6 flex gap-3">
+        {[0, 1, 2, 3].map((i) => <div key={i} className="h-[126px] w-[84px] rounded-lg" style={{ background: 'var(--kit-chip-bg)' }} />)}
+      </div>
+    </div>
+  );
+}
+
+function BookSidePanel({ book, onOpen, onSample }: { book: Book; onOpen: (b: Book) => void; onSample: (b: Book) => void }) {
+  const tx = useBooksCopy();
+  const rows: [string, string][] = [
+    [tx('chapters'), formatCount(book.chapterCount)],
+    [tx('freeToStart'), book.mode === 'free' || book.classic ? tx('free') : formatCount(book.freeChapters)],
+  ];
+  return (
+    <div data-books-side data-page-bento className="rounded-2xl p-4" style={{ background: 'var(--kit-chip-bg)', boxShadow: 'inset 0 0 0 1px var(--kit-hairline)' }}>
+      <div className="flex gap-3">
+        <BookCover book={book} width={72} />
+        <div className="min-w-0">
+          <p className="line-clamp-2 text-[15px] font-semibold leading-snug text-white">{book.title}</p>
+          <p className="mt-1 truncate text-[12px] text-zinc-400">{bookByline(book)} · {tx('chaptersCount', { n: book.chapterCount })}</p>
+          <div className="mt-2 flex flex-wrap gap-1.5">
+            <span className="rounded-md px-1.5 py-0.5 text-[11px] font-semibold text-white" style={{ boxShadow: 'inset 0 0 0 1px var(--kit-hairline)' }}>{tx('readersCount', { n: formatCount(book.readers) })}</span>
+            {book.genres.slice(0, 2).map((g) => (
+              <span key={g} className="rounded-md px-1.5 py-0.5 text-[11px] font-semibold text-white" style={{ boxShadow: 'inset 0 0 0 1px var(--kit-hairline)' }}>{genreLabel(tx, g)}</span>
+            ))}
+          </div>
+        </div>
+      </div>
+      <button type="button" data-kit-button="primary" onClick={() => onOpen(book)} className="mt-4 !h-10 w-full !text-[13px]">
+        {book.mode === 'book' && book.bookPrice ? tx('buyWhole', { n: formatCount(book.bookPrice) }) : tx('startReading')}
+      </button>
+      <button type="button" data-kit-button="quiet" onClick={() => onSample(book)} className="mt-2 !h-10 w-full !text-[13px]">{tx('sample')}</button>
+      <dl className="mt-3">
+        {rows.map(([k, v]) => (
+          <div key={k} className="flex items-center justify-between border-b py-2.5 text-[12px]" style={HAIRLINE}>
+            <dt className="text-zinc-400">{k}</dt>
+            <dd className="font-semibold text-white">{v}</dd>
+          </div>
+        ))}
+      </dl>
+      {book.description ? <p className="mt-3 line-clamp-4 text-[12px] leading-relaxed text-zinc-400" style={{ fontFamily: SERIF }}>{book.description}</p> : null}
+    </div>
+  );
+}

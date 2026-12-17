@@ -48,6 +48,7 @@ import { LiquidGlassBubble2 } from '@/components/ui/liquid-glass-bubble-2';
 import { ShowcaseShell, type ShowcaseApi, type ShowcaseEntry, type ShowcaseIntro } from './ShowcaseShell';
 import { BENTO, BENTO_IDLE, BENTO_LIT, tiltAt } from './showcase-ui';
 import type { StickerFinish } from './sticker-stage';
+import { personName } from '@/lib/person-name';
 
 
 interface BadgeShowcaseProps {
@@ -545,7 +546,7 @@ function BadgeSourceLine({ holder, api }: { holder: string; api: ShowcaseApi }) 
     );
   }
   if (data.source === 'lent' && data.grantor) {
-    const who = data.grantor.displayName || (data.grantor.username ? `@${data.grantor.username}` : `${data.grantor.address.slice(0, 6)}…`);
+    const who = personName(data.grantor);
     return <span data-badge-source="lent" className={chip}><span className="min-w-0 truncate">{t('badgeShowcase.sourceLent', { name: who })}</span></span>;
   }
   return <span data-badge-source="own" className={chip}>{t('badgeShowcase.sourceOwn')}</span>;

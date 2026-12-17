@@ -57,6 +57,7 @@ import '@/styles/live-audience.css';
 import { MomentComment, MomentHeart, MomentShare } from './moment-icons';
 import '@/styles/stories.css';
 import { lockBodyScroll } from '@/lib/body-scroll-lock';
+import { personName } from '@/lib/person-name';
 
 interface Props {
   entries: ShelfEntry[];
@@ -1158,7 +1159,7 @@ function ViewersList({
         <div className="flex flex-col">
           {rows.map(v => {
             const face = v.avatarImageUrl ? buildAvatarUrl(v.address, v.avatarImageUrl) : buildAvatarCdnFallbackUrl(v.address, undefined);
-            const name = v.displayName || v.username || v.address.slice(0, 8);
+            const name = personName(v);
             return (
               <Button key={v.address} type="button" variant="ghost" className="grid h-auto min-h-11 w-full min-w-0 grid-cols-[auto_minmax(0,1fr)_auto] justify-items-start gap-3 px-2 py-2 text-start focus-visible:ring-inset focus-visible:ring-white focus-visible:ring-offset-0" onClick={() => onOpen(v.address)}>
                 <Avatar className="size-9">

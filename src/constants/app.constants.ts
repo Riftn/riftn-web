@@ -34,7 +34,7 @@ import Vault from "@/components/ui/cut-icons/staking";
 import Map from "@/components/ui/cut-icons/guide";
 import BarChart3 from "@/components/ui/cut-icons/stats";
 import Gamepad2 from "@/components/ui/cut-icons/arcade";
-import { Gem, Gavel } from "lucide-react";
+import { Gem, Gavel, Folder, BookOpen as BooksIcon } from "lucide-react";
 import MarketBasket from "@/components/ui/cut-icons/market";
 import Megaphone from "@/components/ui/cut-icons/advertising";
 
@@ -71,6 +71,10 @@ export const NAV_ITEMS: NavItem[] = [
   { icon: Film, label: 'Editor', path: '/editor' },
   { icon: Creator, label: 'Creator', path: '/creator' },
   { icon: Bookmark, label: 'Bookmarks', path: '/app/bookmarks' },
+  // Personal drive: any file, folders, share links (pages/app/MyFilesPage).
+  { icon: Folder, label: 'My Files', path: '/app/files', themedIcon: 'files' },
+  // Books and serials: shelf, reader, publishing (pages/app/BooksPage).
+  { icon: BooksIcon, label: 'Books', path: '/app/books', themedIcon: 'books' },
   { icon: LayoutDashboard, label: 'Command', path: '/app/command-centre' },
   { icon: Wallet, label: 'Wallet', path: '/app/wallet' },
   { icon: CalendarDays, label: 'Events', path: '/app/events' },

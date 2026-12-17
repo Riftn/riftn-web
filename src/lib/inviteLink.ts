@@ -20,9 +20,14 @@ export function inviteLinkTag(name: string | null | undefined): string {
   return h.toString(36).padStart(4, "0").slice(-4);
 }
 
-/** `https://riftn.com/r/<CODE>?n=<tag>`, or the bare link when there is no name. */
-export function buildInviteUrl(origin: string, code: string, name?: string | null): string {
+/** Only a short revision travels with the link. The server resolves both images from the code. */
+export function inviteProfileTag(name: string | null | undefined, profile: unknown) {
+  const user = profile as { username?: string; avatarImageUrl?: string; coverImageUrl?: string; avatarUrl?: string; coverUrl?: string } | null;
+  return "g1" + inviteLinkTag(name) + inviteLinkTag([user?.username, user?.avatarImageUrl || user?.avatarUrl, user?.coverImageUrl || user?.coverUrl].join("|"));
+}
+
+export function buildInviteUrl(origin: string, code: string, name?: string | null, profile?: unknown): string {
   const base = `${origin.replace(/\/+$/, "")}/r/${code}`;
-  const tag = inviteLinkTag(name);
+  const tag = profile === undefined ? inviteLinkTag(name) : inviteProfileTag(name, profile);
   return tag ? `${base}?n=${tag}` : base;
 }

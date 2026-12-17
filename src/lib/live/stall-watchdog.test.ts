@@ -99,3 +99,30 @@ describe('watchLiveProgress', () => {
     stop();
   });
 });
+
+it('does not mistake a reset, a recovery seek or a frozen frame for resumed video', () => {
+  vi.useFakeTimers();
+  const video = Object.assign(fakeVideo(), { seeking: false });
+  let count = 20;
+  video.getVideoPlaybackQuality = () => ({ totalVideoFrames: count, droppedVideoFrames: 0 }) as VideoPlaybackQuality;
+  const onProgress = vi.fn();
+  const onStall = vi.fn();
+  const stop = watchLiveProgress(video, { stallMs: 4000, onStall, onProgress, preferVideoFrames: () => true });
+  try {
+    count = 10;
+    video.currentTime += 1;
+    vi.advanceTimersByTime(4000);
+    expect(onStall).toHaveBeenCalledWith(1);
+    video.seeking = true;
+    count++;
+    vi.advanceTimersByTime(2000);
+    expect(onProgress).not.toHaveBeenCalled();
+    video.seeking = false;
+    count++;
+    vi.advanceTimersByTime(2000);
+    expect(onProgress).toHaveBeenCalledOnce();
+  } finally {
+    stop();
+    vi.useRealTimers();
+  }
+});

@@ -26,7 +26,7 @@ describe('linkable pages', () => {
 
   it('cards an item as the page it sits on', () => {
     expect(appPageRow('/packs/starter')?.path).toBe('/packs');
-    expect(appPageRow('/arcade/kings-gambit')?.label).toBe("King's Gambit");
+    expect(appPageRow('/arcade/kings-gambit')?.label).toBe('Crownfall');
     expect(appPageRow('/arcade/not-listed')?.path).toBe('/arcade');
   });
 

@@ -31,6 +31,7 @@ import {
   type CommunityAdminLogEntry,
 } from '@/hooks/use-community-admin';
 import type { Community, CommunityMember } from '@/hooks/use-communities';
+import { personName } from '@/lib/person-name';
 
 // ─── Buckets ─────────────────────────────────────────────────────────────────
 
@@ -143,10 +144,6 @@ function formatDuration(fromIso: string, untilIso: string): Phrase | null {
   return { key: 'forWeeks', value: Math.round(days / 7), defaultValue: 'for {{value}}w' };
 }
 
-function shortAddress(address: string): string {
-  return `${address.slice(0, 6)}...${address.slice(-4)}`;
-}
-
 function asRecord(value: unknown): Record<string, unknown> {
   return value && typeof value === 'object' && !Array.isArray(value)
     ? (value as Record<string, unknown>)
@@ -190,7 +187,7 @@ const ProfileAvatar = memo(function ProfileAvatar({ address }: { address: string
 
 const ProfileName = memo(function ProfileName({ address }: { address: string }) {
   const { data: profile } = useDeHubProfile({ userId: address });
-  return <span className="text-white font-medium">{profile?.name || shortAddress(address)}</span>;
+  return <span className="text-white font-medium">{personName(profile)}</span>;
 });
 
 // ─── Row ─────────────────────────────────────────────────────────────────────

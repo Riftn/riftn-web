@@ -8,7 +8,7 @@ import Rewind from "@/components/ui/cut-icons/rewind";
 import PictureInPicture2 from "@/components/ui/cut-icons/picture-in-picture";
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useVideoDownload } from "@/hooks/use-video-download";
-import { cdnImageSrcSet } from '@/lib/media-url';
+import { cdnImageSource, cdnImageSrcSet } from '@/lib/media-url';
 import { applyVideoVolume } from '@/lib/dub-volume';
 import { VideoVolumeControl } from '@/components/app/video/VideoVolumeControl';
 import { MediaControlIcon } from '@/components/app/video/MediaControlIcon';
@@ -1306,7 +1306,7 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, postCre
     if (!video.isAudio) {
       if (!playableVideoUrl) return;
       videoRef.current?.pause();
-      await downloadVideo({ url: playableVideoUrl, title: video.title || String(video.id), username: video.creatorUsername, postId: video.id, thumbnail: video.thumbnail || null });
+      await downloadVideo({ url: playableVideoUrl, title: video.title || String(video.id), username: video.creatorUsername, avatarUrl: cdnImageSource(video.channelAvatar), postId: video.id, thumbnail: video.thumbnail || null });
       return;
     }
     try {
@@ -1318,7 +1318,7 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, postCre
       a.href = url; a.download = (video.title || String(video.id)) + (blob.type.includes("mpeg") ? ".mp3" : blob.type.includes("wav") ? ".wav" : blob.type.includes("ogg") ? ".ogg" : ".m4a"); a.click();
       setTimeout(() => URL.revokeObjectURL(url), 30000);
     } catch { toast.error(t("editor.export.failed")); }
-  }, [isContentGated, video.videoUrl, playableVideoUrl, video.isAudio, video.title, video.id, video.creatorUsername, video.thumbnail, downloadVideo, t]);
+  }, [isContentGated, video.videoUrl, playableVideoUrl, video.isAudio, video.title, video.id, video.creatorUsername, video.channelAvatar, video.thumbnail, downloadVideo, t]);
 
 
 
@@ -1892,7 +1892,12 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, postCre
   const fillVideo = fitsPost(intrinsicAspect ?? video.storedAspect);
   const fillPoster = fitsPost(posterShape && posterShape.url === thumbnail ? posterShape.ratio : getMeasuredMediaAspect(thumbnail));
   // The base poster, loading effects and moving picture share the same fit.
-  const pictureFit = isFullscreen || showWholePhoneVideo ? 'object-contain'
+  // Square or Widescreen feed frames are wider than a tall clip. The picture
+  // sits in the middle with the blurred cover beside it, not on the left of a
+  // black slab.
+  const letterboxedFeed = !isFullscreen && !isImmersive && !video.isAudio && !wideCentered
+    && (desktopFeedHug || showWholePhoneVideo) && feedFrameAspect > mediaAspect * 1.02;
+  const pictureFit = isFullscreen || showWholePhoneVideo || letterboxedFeed ? 'object-contain'
     : isPhone ? 'object-cover' : wideCentered ? 'object-contain' : 'object-contain object-left';
   const posterFit = fillPoster || posterOffShape ? 'object-cover' : pictureFit;
 
@@ -2641,6 +2646,7 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, postCre
       data-video-card
       data-stats-token={video.isAd ? undefined : video.id}
       onContextMenu={video.isAd ? undefined : onPostContextMenu}
+      data-feed-video={!postPage && !video.isAudio && !video.isLivePost && !video.isAd ? '' : undefined}
       data-video-header-above={headerAboveMedia ? '' : undefined}
       onClick={isImmersive || stage ? undefined : handleCardClick}
       className={isImmersive || stage
@@ -2852,7 +2858,7 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, postCre
         onBlur={() => setIsFocused(false)}
       >
         <div data-video-picture className={splitControls ? "absolute inset-x-0 top-0 bottom-[47px]" : "contents"}>
-        {wideAmbient && <WideAmbientFill videoRef={videoRef} thumbnail={thumbnail || undefined} live={ownsVideoElement} />}
+        {(wideAmbient || letterboxedFeed) && <WideAmbientFill videoRef={videoRef} thumbnail={thumbnail || undefined} live={ownsVideoElement} />}
         {/* Mature warning sits outermost: revealing it falls through to
             whatever gate the post actually has, rather than replacing it. */}
         {contentWarning.hidden ? (
@@ -3759,7 +3765,7 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, postCre
                 {!stage && <PostHeaderOptionsButton iconSize={20} corner={false} aria-label={t('postStage.more', 'Post options')} onClick={(event) => { event.stopPropagation(); if (!walletAddress) { openLoginModal(); return; } setShowOptionsDrawer(true); }} />}
               </div>
             )}
-            {parseInt(video.id, 10) > 0 && <PollCard tokenId={parseInt(video.id, 10)} />}
+            {parseInt(video.id, 10) > 0 && <PollCard tokenId={parseInt(video.id, 10)} postTranslated={isVideoTranslated} />}
             {video.hasQuiz && parseInt(video.id, 10) > 0 && <LazyQuizCard tokenId={parseInt(video.id, 10)} />}
             {/* The creator's Shop board. Inline rather than over the player:
                 this card runs an immersive mode that reflows the video, and an

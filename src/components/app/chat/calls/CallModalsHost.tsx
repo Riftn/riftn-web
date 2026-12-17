@@ -12,7 +12,7 @@ const CallMiniPlayer = lazy(() => import('./CallMiniPlayer').then(m => ({ defaul
 
 /** Keep incoming coordination mounted; download call surfaces only for a call. */
 export function CallModalsHost() {
-  const { currentCall, isMinimized, callSummary, isIncoming, isRinging, captionRoom } = useCall();
+  const { currentCall, isMinimized, callSummary, isIncoming, isRinging, peerReached, captionRoom } = useCall();
   const { t } = useTranslation();
   const incomingLine = t('calls.incoming', 'Incoming call');
   // Ring for as long as a call is waiting; answering, declining or the caller
@@ -22,12 +22,15 @@ export function CallModalsHost() {
     startCallRingtone(`📞 ${incomingLine}`);
     return stopCallRingtone;
   }, [isIncoming, incomingLine]);
-  // The caller hears a ringback until the other side answers or it gives up.
+  // The caller hears "calling" until the other device has the call, then a
+  // ring until it is answered or given up. A group ring has no per-phone
+  // receipt, so it rings straight away.
+  const ringbackKind = peerReached || currentCall?.group_id ? 'ringing' : 'calling';
   useEffect(() => {
     if (!isRinging) return;
-    startCallRingback();
+    startCallRingback(ringbackKind);
     return stopCallRingback;
-  }, [isRinging]);
+  }, [isRinging, ringbackKind]);
   if (!currentCall) return callSummary ? <Suspense fallback={null}><CallEndedScreen /></Suspense> : null;
   return <Suspense fallback={null}>
     {/* Outside the screens so minimising the call keeps subtitles going. */}

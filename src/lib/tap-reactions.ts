@@ -23,8 +23,14 @@
  * creating two notifications.
  */
 
-/** Reactions the tap ladder can cast. Both are positive; see lib/reactions. */
-export type TapReaction = 'like' | 'love';
+import { reactionMeta, type PostReaction } from './reactions';
+
+/**
+ * Reactions the tap ladder can cast. A mouse double click casts 'like', a
+ * finger's double tap casts the person's preferred reaction (see
+ * lib/double-tap-reaction), and the third tap casts 'love'.
+ */
+export type TapReaction = PostReaction;
 
 /**
  * Kept under the old name so the surfaces already listening for it keep
@@ -54,6 +60,8 @@ export interface DoubleTapLikeEventDetail {
   y?: number;
   /** The synchronous root painter already drew this acknowledgement. */
   painted?: boolean;
+  /** A finger's double tap casting the preferred reaction: it only adds, never replaces. */
+  preferred?: boolean;
 }
 
 export interface OpenReactionsEventDetail {
@@ -103,6 +111,7 @@ function ensureTapReactionStyles() {
     .dehub-tap-reaction-main{position:absolute;left:-36px;top:-36px;width:72px;height:72px;display:block;transform-origin:50% 50%;animation:dehub-tap-main 1.46s cubic-bezier(.22,1,.36,1) both}
     .dehub-tap-reaction-burst--love .dehub-tap-reaction-main{color:#f43f5e;filter:drop-shadow(0 2px 5px rgba(190,18,60,.20))}
     .dehub-tap-reaction-burst--like .dehub-tap-reaction-main{width:64px;height:64px;left:-32px;top:-32px;color:#0ea5e9;filter:drop-shadow(0 2px 5px rgba(2,132,199,.18));animation-duration:1.16s}
+    .dehub-tap-reaction-burst--emoji .dehub-tap-reaction-main{display:flex;align-items:center;justify-content:center;font-size:56px;line-height:1;filter:drop-shadow(0 2px 5px rgba(0,0,0,.18));animation-duration:1.16s}
     .dehub-tap-reaction-spark{position:absolute;display:block;color:#fb7185;animation:dehub-tap-spark .68s cubic-bezier(.22,1,.36,1) both;animation-delay:var(--delay)}
     .dehub-tap-reaction-spark svg{display:block;width:100%;height:100%}
     @keyframes dehub-tap-main{0%{opacity:1;transform:translateY(5px) scale(.72) rotate(-5deg)}17%{opacity:1;transform:translateY(0) scale(1.1) rotate(0)}70%{opacity:.96;transform:translateY(-2px) scale(1)}100%{opacity:0;transform:translateY(-14px) scale(.92) rotate(2deg)}}
@@ -147,8 +156,14 @@ function paintTapReactionFeedback(detail: DoubleTapLikeEventDetail) {
       spark.innerHTML = heartSvg('');
       burst.appendChild(spark);
     });
-  } else {
+  } else if (reaction === 'like') {
     burst.innerHTML = thumbSvg;
+  } else {
+    burst.classList.add('dehub-tap-reaction-burst--emoji');
+    const glyph = document.createElement('span');
+    glyph.className = 'dehub-tap-reaction-main';
+    glyph.textContent = reactionMeta(reaction).emoji;
+    burst.appendChild(glyph);
   }
 
   document.body.appendChild(burst);
@@ -180,6 +195,7 @@ export function emitTapReaction(
   postId: string,
   reaction: TapReaction,
   point?: { x: number; y: number },
+  preferred?: boolean,
 ) {
   if (!postId) return;
   dispatch<DoubleTapLikeEventDetail>(DOUBLE_TAP_LIKE_EVENT, {
@@ -187,6 +203,7 @@ export function emitTapReaction(
     reaction,
     x: point?.x,
     y: point?.y,
+    preferred: preferred || undefined,
   });
 }
 

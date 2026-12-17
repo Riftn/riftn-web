@@ -51,12 +51,14 @@ import { EditEventDrawer } from './EditEventDrawer';
 import { ShareEntityDrawer } from '@/components/app/ShareEntityDrawer';
 import { dehubLinkFor } from '@/lib/dehub-links';
 import { profilePath } from '@/lib/profile-path';
+import { personName } from '@/lib/person-name';
+import { PersonName } from '@/components/app/person/PersonName';
 
 function CreatorInfo({ event }: { event: CommunityEvent }) {
   const { t: _copy } = _useCopy();
   const navigate = useNavigate();
   const avatarUrl = buildAvatarUrl(event.creator_wallet_address, event.creator_avatar);
-  const displayName = event.creator_username || `${event.creator_wallet_address.slice(0, 6)}...`;
+  const displayName = personName({ username: event.creator_username });
   const handle = event.creator_username;
 
   return (
@@ -89,7 +91,7 @@ function PendingRequestItem({ rsvp, eventId, onManage }: { rsvp: EventRsvp; even
           <AvatarImage src={buildAvatarUrl(addr, undefined)} />
           <AvatarFallback className="bg-zinc-700 text-white text-[9px]">{addr.slice(2, 4).toUpperCase()}</AvatarFallback>
         </Avatar>
-        <span className="text-xs text-zinc-300 truncate">{`${addr.slice(0, 6)}...${addr.slice(-4)}`}</span>
+        <span className="text-xs text-zinc-300 truncate"><PersonName address={addr} /></span>
       </div>
       <div className="flex items-center gap-1.5 shrink-0">
         <button
@@ -237,6 +239,7 @@ export function EventDetailDrawer({ event, open, onOpenChange }: EventDetailDraw
 
           <div className="overflow-y-auto">
             {/* Cover */}
+            {event.cover_image_url && (
             <div className="h-48 lg:h-56 bg-gradient-to-br from-white/5 to-white/10 relative">
               {event.cover_image_url ? (
                 <img
@@ -265,8 +268,15 @@ export function EventDetailDrawer({ event, open, onOpenChange }: EventDetailDraw
                 </div>
               )}
             </div>
+            )}
 
             <div className="px-4 py-4 space-y-4">
+              {isPrivate && !event.cover_image_url && (
+                <div className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-white/[0.06]">
+                  <Lock className="w-3 h-3 text-zinc-400" />
+                  <span className="text-[10px] font-medium text-zinc-400">{t('events.private')}</span>
+                </div>
+              )}
               {/* Date/time + share */}
               <div className="flex items-start gap-3">
                 <div className="bg-white/10 rounded-lg px-3 py-2 text-center shrink-0">

@@ -24,6 +24,7 @@ import {
   isPairTiles, meldPoints, okeyAct, okeyCreate, okeyGet, okeyJoin, okeyLeave, okeyLobby, okeyNext, okeyOf, okeyStart,
   sortTiles, type OkeyAction, type OkeyLobbyRow, type OkeySeatView, type OkeyTable,
 } from '@/lib/api/dehub/games';
+import { personHandle } from '@/lib/person-name';
 
 const PAGE_URL = 'https://riftn.com/arcade/okey';
 const OPEN_POINTS = 101;
@@ -41,7 +42,7 @@ function share(url: string, title: string, copied: string) {
 }
 
 const seatName = (s: OkeySeatView | undefined, empty: string) =>
-  !s ? empty : s.bot ? `${s.name ?? 'Bot'}` : s.name || (s.username ? `@${s.username}` : s.address ? `${s.address.slice(0, 6)}…` : empty);
+  !s ? empty : s.bot ? `${s.name ?? 'Bot'}` : s.name || personHandle(s, empty);
 
 // ------------------------------------------------------------------ seats
 

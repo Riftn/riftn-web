@@ -28,6 +28,7 @@ import {
   type FractionEarning,
   type FractionEarningsRole,
 } from '@/lib/api/dehub/fraction-earnings';
+import { personName as nameOf } from '@/lib/person-name';
 
 /** Money keeps exact numbers: grouped, never shortened. */
 export function exactTokens(amount: string, locale: string): string {
@@ -51,7 +52,7 @@ function sourceLabel(t: TFunction, source: string): string {
 
 function personName(p: FractionEarning['counterparty']): string {
   if (p.username) return `@${p.username}`;
-  return p.displayName || truncateAddress(p.address);
+  return nameOf(p, truncateAddress(p.address));
 }
 
 function shortDate(iso: string, locale: string): string {

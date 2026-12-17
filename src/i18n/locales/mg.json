@@ -1,9 +1,74 @@
 {
-  "whySeeing": {"menu": "Nahoana aho no mahita ity?", "title": "Nahoana aho no mahita ity?", "subtitle": "Ireo antony lehibe mahatonga ity lahatsoratra ity ho ao amin'ny feed-nao.", "reasonBoosted": "Natosika izy: nisy nandoa vola mba hasehoana olona maro kokoa.", "reasonFollowing": "Manaraka an'i {{name}} ianao.", "reasonFollowedTag": "Manaraka ny {{topic}} ianao.", "reasonTopic": "Momba ny {{topic}} izy.", "reasonPopular": "Olona maro no tia sy maneho hevitra momba azy.", "reasonNewCreator": "Avy amin'ny mpamorona vaovao ampianay ho fantatry ny olona izy.", "reasonRecent": "Navoaka tao anatin'ny andro farany izy.", "reasonDiscover": "Eto izy hanampy anao hahita mpamorona ankoatra ireo arahinao.", "tuneTitle": "Amboary ny feed-nao", "more": "Bebe kokoa toy izao", "moreTopicHint": "Araho ny {{topic}} mba hahatongavan'ny lahatsorany ao amin'ny feed Arahina", "moreCreatorHint": "Araho i {{name}}", "moreDone": "Azoko. Hahita lahatsoratra bebe kokoa momba ny {{topic}} ianao.", "fewer": "Vitsy kokoa toy izao", "fewerHint": "Afeno ity lahatsoratra ity ary hahita vitsy kokoa mitovy aminy", "mute": "Ampangino ny {{topic}}", "muteHint": "Afeno amin'ny feed-nao ny lahatsoratra misy ity tag ity. Foano amin'ny fotoana rehetra ao amin'ny Teny nampanginina.", "muteDone": "Nampanginina ny {{topic}}. Nafenina amin'ny feed-nao ny lahatsoratra misy azy."},
-  "audienceWeeks": {"loadFailed": "Tsy nety nalaina ny mpijerinao", "empty": "Mbola tsy misy mpijery tafiditra tamin'ireo herinandro ireo.", "soonBody": "Hiseho eto isan-kerinandro ny mpijery vaovao, miverina sy mahazatra ary ny mpanaraka.", "soonTitle": "Ho avy tsy ho ela ny mpijery isan-kerinandro", "howCounted": "Vaovao: vao sambany mahita ny lahatsoratrao. Miverina: efa nahita azy ireo teo aloha. Mahazatra: nijery tao anatin'ny 3 amin'ny herinandro 4 farany. Mpanaraka: mpijery manaraka anao. Mpijery tafiditra ihany.", "perWeek": "Mpijery isaky ny herinandro", "followersShare": "{{pct}}% amin'ny mpijery", "followers": "Mpanaraka", "regular": "Mahazatra", "returning": "Miverina", "new": "Vaovao", "last7": "7 andro farany", "title": "Mpijery isan-kerinandro"},
-  "charts": {"noPrevious": "Tsy ampy ny tantara hampitahana ity elanelana ity", "total": "Totaliny", "previous": "Vanim-potoana teo aloha", "change": "{{abs}} ({{pct}}%) raha oharina amin'ny vanim-potoana teo aloha", "compare": "Ampitahao amin'ny vanim-potoana teo aloha"},
-  "buildActivity": {"loadingSource": "Eo am-pampidirana…", "sourceError": "Tsy afaka nampidirina ny loharano. Andramo indray", "parentFolder": "Lahatahiry ray", "docsOnly": "Tahirin-kevitra ihany", "people": "Olona", "repositories": "Tahiry kaody", "copyLink": "Adikao ny rohy Riftn Git", "linkCopied": "Voakopia ny rohy", "share": "Zarao", "backToBuild": "← Build"},
-  "upload": {"editVideo": "Ovay ny horonan-tsary"},
+  "chat": {
+    "invalidFile": "Tsy tohanana ity fanampin-dresaka ity.",
+    "emptyFile": "Foana ity rakitra ity.",
+    "photoUploading": "Mampiakatra sary",
+    "fileTooBig": "Mihoatra ny {{size}} MB io rakitra io. Misafidiana kely kokoa."
+  },
+  "freeImages": {
+    "coverNote": "Sary maimaim-poana avy amin'ny tranonkala. Rehefa mangataka ny hanononana azy ny tompony, dia ampiana eo amin'ny faran'ny lahatsoratrao izany.",
+    "coverCredit": "Sary fonony: {{creator}}, {{license}}, avy amin'ny {{source}}"
+  },
+  "whySeeing": {
+    "menu": "Nahoana aho no mahita ity?",
+    "title": "Nahoana aho no mahita ity?",
+    "subtitle": "Ireo antony lehibe mahatonga ity lahatsoratra ity ho ao amin'ny feed-nao.",
+    "reasonBoosted": "Natosika izy: nisy nandoa vola mba hasehoana olona maro kokoa.",
+    "reasonFollowing": "Manaraka an'i {{name}} ianao.",
+    "reasonFollowedTag": "Manaraka ny {{topic}} ianao.",
+    "reasonTopic": "Momba ny {{topic}} izy.",
+    "reasonPopular": "Olona maro no tia sy maneho hevitra momba azy.",
+    "reasonNewCreator": "Avy amin'ny mpamorona vaovao ampianay ho fantatry ny olona izy.",
+    "reasonRecent": "Navoaka tao anatin'ny andro farany izy.",
+    "reasonDiscover": "Eto izy hanampy anao hahita mpamorona ankoatra ireo arahinao.",
+    "tuneTitle": "Amboary ny feed-nao",
+    "more": "Bebe kokoa toy izao",
+    "moreTopicHint": "Araho ny {{topic}} mba hahatongavan'ny lahatsorany ao amin'ny feed Arahina",
+    "moreCreatorHint": "Araho i {{name}}",
+    "moreDone": "Azoko. Hahita lahatsoratra bebe kokoa momba ny {{topic}} ianao.",
+    "fewer": "Vitsy kokoa toy izao",
+    "fewerHint": "Afeno ity lahatsoratra ity ary hahita vitsy kokoa mitovy aminy",
+    "mute": "Ampangino ny {{topic}}",
+    "muteHint": "Afeno amin'ny feed-nao ny lahatsoratra misy ity tag ity. Foano amin'ny fotoana rehetra ao amin'ny Teny nampanginina.",
+    "muteDone": "Nampanginina ny {{topic}}. Nafenina amin'ny feed-nao ny lahatsoratra misy azy."
+  },
+  "audienceWeeks": {
+    "loadFailed": "Tsy nety nalaina ny mpijerinao",
+    "empty": "Mbola tsy misy mpijery tafiditra tamin'ireo herinandro ireo.",
+    "soonBody": "Hiseho eto isan-kerinandro ny mpijery vaovao, miverina sy mahazatra ary ny mpanaraka.",
+    "soonTitle": "Ho avy tsy ho ela ny mpijery isan-kerinandro",
+    "howCounted": "Vaovao: vao sambany mahita ny lahatsoratrao. Miverina: efa nahita azy ireo teo aloha. Mahazatra: nijery tao anatin'ny 3 amin'ny herinandro 4 farany. Mpanaraka: mpijery manaraka anao. Mpijery tafiditra ihany.",
+    "perWeek": "Mpijery isaky ny herinandro",
+    "followersShare": "{{pct}}% amin'ny mpijery",
+    "followers": "Mpanaraka",
+    "regular": "Mahazatra",
+    "returning": "Miverina",
+    "new": "Vaovao",
+    "last7": "7 andro farany",
+    "title": "Mpijery isan-kerinandro"
+  },
+  "charts": {
+    "noPrevious": "Tsy ampy ny tantara hampitahana ity elanelana ity",
+    "total": "Totaliny",
+    "previous": "Vanim-potoana teo aloha",
+    "change": "{{abs}} ({{pct}}%) raha oharina amin'ny vanim-potoana teo aloha",
+    "compare": "Ampitahao amin'ny vanim-potoana teo aloha"
+  },
+  "buildActivity": {
+    "loadingSource": "Eo am-pampidirana…",
+    "sourceError": "Tsy afaka nampidirina ny loharano. Andramo indray",
+    "parentFolder": "Lahatahiry ray",
+    "docsOnly": "Tahirin-kevitra ihany",
+    "people": "Olona",
+    "repositories": "Tahiry kaody",
+    "copyLink": "Adikao ny rohy Riftn Git",
+    "linkCopied": "Voakopia ny rohy",
+    "share": "Zarao",
+    "backToBuild": "← Build"
+  },
+  "upload": {
+    "editVideo": "Ovay ny horonan-tsary"
+  },
   "collected": {
     "removeShown": "Esory ao amin’ny poketrao ny {{name}}",
     "oldestFirst": "Ny tranainy indrindra aloha",
@@ -876,6 +941,10 @@
     "heading": "Riftn Fohy"
   },
   "settings": {
+    "christmasDecor": "Haingon'ny Krismasy",
+    "christmasDecorDesc": "Kisary sy jiro fety hatramin'ny 6 Janoary",
+    "doubleTapReactionDesc": "Amin'ny finday, kitiho indroa ny lahatsoratra hanandefasana ity. Tazony hisafidianana fihetseham-po hafa.",
+    "doubleTapReaction": "Fihetseham-po amin'ny fikitihana indroa",
     "notificationShowCount": "Asehoy ny isa eo amin'ny lakolosy",
     "notificationShowCountDesc": "Jereo hoe firy ny fampandrenesana tsy voavaky fa tsy ny famirapiratana fotsiny",
     "messagesShowCount": "Asehoy ny isa eo amin'ny Hafatra",
@@ -2397,7 +2466,34 @@
   },
   "features": {
     "videoEditFailed": "Tsy afaka nanondrana ity lahatsary ity. Safidio ny «Atsaharo» mba hitazonana ny tany am-boalohany.",
-    "topBuilders": {"showEveryone_other": "Asehoy ny mpanorina {{count}} rehetra", "showEveryone_one": "Asehoy ny mpanorina {{count}}", "replyBreakdown": "Nalefa ny {{shipped}} ({{sp}}) · vato fanohanana {{votes}} ({{vp}}) · fanehoan-kevitra {{comments}} + valiny {{replies}} ({{cp}})", "infoReply": "ho an’ny valinteninao voalohany aorian’ny hafatra tsirairay avy amin’ny Assistant ao amin’ny Build-nao (hatramin’ny {{n}} isaky ny Build)", "commentCap": "Mahazo hatramin’ny isa {{n}} isaky ny fe-potoana ny fanehoan-kevitra. Isaina ho fanampiny ny valin-teny ao amin’ny Build, hatramin’ny isa {{r}} isaky ny Build.", "you": "Nareo?", "votes": "Vatofidy", "viewProfile": "Jereo ny profily", "title": "Mpanamboatra ambony", "showMore": "Asehoy {{n}} fanampiny", "showLess": "Asehoy tsy", "shipped": "Vita", "pts": "Isa {{n}}", "pt": "Isa 1", "points": "Isa", "month": "Ity volana ity", "join": "Mamoaha prompt izay ho vita mba hidirana ao amin'ny tabilao", "infoVote": "isaky ny upvote amin'ny fangatahanao", "infoTitle": "Ahoana no fiasan'ny isa", "infoShipped": "isaky ny fangatahana vita", "infoLabel": "Ahoana no fiasan'ny isa", "infoComment": "isaky ny fanehoan-kevitra amin'ny fangatahan'olon-kafa", "gap": "Isa {{n}} vao mihoatra an'i {{name}}", "comments": "Fanehoan-kevitra", "allTime": "Fotoana rehetra"},
+    "topBuilders": {
+      "splitBreakdown": "{{shipped}} navoaka ({{sp}}) · {{votes}} vato fanohanana ({{vp}}) · {{comments}} fanehoan-kevitra ({{cp}}) · {{replies}} valiny Build ({{rp}})",
+      "showEveryone_other": "Asehoy ny mpanorina {{count}} rehetra",
+      "showEveryone_one": "Asehoy ny mpanorina {{count}}",
+      "replyBreakdown": "Nalefa ny {{shipped}} ({{sp}}) · vato fanohanana {{votes}} ({{vp}}) · fanehoan-kevitra {{comments}} + valiny {{replies}} ({{cp}})",
+      "infoReply": "ho an’ny valinteninao voalohany aorian’ny hafatra tsirairay avy amin’ny Assistant ao amin’ny Build-nao (hatramin’ny {{n}} isaky ny Build)",
+      "commentCap": "Mahazo hatramin’ny isa {{n}} isaky ny fe-potoana ny fanehoan-kevitra. Isaina ho fanampiny ny valin-teny ao amin’ny Build, hatramin’ny isa {{r}} isaky ny Build.",
+      "you": "Nareo?",
+      "votes": "Vatofidy",
+      "viewProfile": "Jereo ny profily",
+      "title": "Mpanamboatra ambony",
+      "showMore": "Asehoy {{n}} fanampiny",
+      "showLess": "Asehoy tsy",
+      "shipped": "Vita",
+      "pts": "Isa {{n}}",
+      "pt": "Isa 1",
+      "points": "Isa",
+      "month": "Ity volana ity",
+      "join": "Mamoaha prompt izay ho vita mba hidirana ao amin'ny tabilao",
+      "infoVote": "isaky ny upvote amin'ny fangatahanao",
+      "infoTitle": "Ahoana no fiasan'ny isa",
+      "infoShipped": "isaky ny fangatahana vita",
+      "infoLabel": "Ahoana no fiasan'ny isa",
+      "infoComment": "isaky ny fanehoan-kevitra amin'ny fangatahan'olon-kafa",
+      "gap": "Isa {{n}} vao mihoatra an'i {{name}}",
+      "comments": "Fanehoan-kevitra",
+      "allTime": "Fotoana rehetra"
+    },
     "prompts": "Fangatahana",
     "queued": "Najanona",
     "promptPageTitle": "Manangana",
@@ -2739,6 +2835,16 @@
   "tv": {
     "filterCountries": "Firenena",
     "filterThemes": "Lohahevitra",
+    "filterMovies": "Sarimihetsika",
+    "filterSports": "Fanatanjahantena",
+    "themeBusiness": "Raharaham-barotra",
+    "themeEntertainment": "Fialam-boly",
+    "themeEducation": "Fanabeazana",
+    "themeKids": "Ankizy",
+    "themeMusic": "Mozika",
+    "themeNews": "Vaovao",
+    "themeReligious": "Fivavahana",
+    "themeOther": "Hafa",
     "sortMostChannels": "Fantsona betsaka indrindra",
     "sortAZ": "A hatramin'ny Z",
     "filterCountry": "Firenena",
@@ -3464,6 +3570,7 @@
     "requestSeeIt": "Jereo ao amin'ny Manangana"
   },
   "comments": {
+    "attachUploadFailed": "Tsy voapiraka ilay rakitra. Hamarino ny fifandraisanao ary andramo indray.",
     "reportComment": "Tatitra momba ny tatitra",
     "reportCommentTitle": "Tatitra ity fanehoan-kevitra ity",
     "reportCommentDescription": "Lazao anay izay tsy mety amin'ity fanehoan-kevitra ity ary handinika izany ny mpandrindra.",
@@ -4587,6 +4694,24 @@
     }
   },
   "superpowers": {
+    "flareNotified_other": "Nampandre olona {{count}} i {{label}}",
+    "flareNotified_one": "Nampandre olona {{count}} i {{label}}",
+    "errors": {
+      "flareFailed": "Tsy afaka nandefa io Signal Flare io",
+      "tooManyRunning": "Afaka manana boost {{max}} mandeha na miandry miaraka ianao",
+      "matureBlocked": "Tsy azo atao boost any amin'ny feed ho an'ny besinimaro ny lahatsoratra ho an'ny olon-dehibe",
+      "ownPostsOnly": "Ny lahatsoratrao ihany no azonao atao boost",
+      "publicOnly": "Ny lahatsoratra ho an'ny besinimaro ihany no azo atao boost",
+      "postUnavailable": "Tsy misy io lahatsoratra io",
+      "notAvailable": "Mbola tsy misy io hery manokana io",
+      "unlocksAt": "Misokatra amin'ny {{tier}} ny {{power}}",
+      "needsBadge": "Mila mari-pamantarana staking ny SuperPowers. Manaova stake token hamohana azy ireo.",
+      "notificationNoSchedule": "Alefa avy hatrany ny herin'ny fampandrenesana ary tsy azo omanina mialoha",
+      "boostsUsedUp": "Efa nampiasainao avokoa ireo boost {{total}} anao tamin'ity tsingerina ity. Hafa indray amin'ny {{date}}.",
+      "flaresUsedUp": "Efa nampiasainao avokoa ireo Signal Flare {{total}} anao tamin'ity tsingerina ity. Hafa indray amin'ny {{date}}.",
+      "flareAlreadySent": "Efa nandefa flare ho an'io lahatsoratra io ianao",
+      "flareCooldown": "Afaka mandefa Signal Flare iray isaky ny 24 ora ianao"
+    },
     "title": "SuperPowers",
     "intro": "Tsy sary ihany no vidin'ny mari-pankasitrahana iray eo akaikin'ny anaranao. Isaky ny herinandro roa dia manome fanondrotana izy — ny tsirairay dia mametraka lahatsoratra eo amin'ny toerana ambony indrindra amin'ny fantsona fandraisana. Ambaratonga telo ambin'ny folo, hery telo ambin'ny folo, iray voavaha isaky ny ambaratonga.",
     "boost": "Manondrotra",
@@ -5110,7 +5235,13 @@
     "shopAllowanceUsed": "{{allowance}} amin'ny {{allowance}} nampiasaina. Ampiakaro ny tapaho Riftn mba hahazoana mari-pahaizana ambony kokoa sy toerana hafa."
   },
   "stages": {
-    "crowdEnergy": {"onFire": "Mirehitra", "buzzing": "Mientanentana", "warming": "Mafana tsikelikely", "quiet": "Mangina", "title": "Herin'ny vahoaka"},
+    "crowdEnergy": {
+      "onFire": "Mirehitra",
+      "buzzing": "Mientanentana",
+      "warming": "Mafana tsikelikely",
+      "quiet": "Mangina",
+      "title": "Herin'ny vahoaka"
+    },
     "lowerHand": "Ampidino ny tanana",
     "raiseHand": "Asandrato ny tanana",
     "show": "Asehoy",
@@ -8337,6 +8468,9 @@
     "notEnoughTokensForBounty": "Tsy ampy ny tapaho. Mila tapaho {{need}} fa manana {{have}}."
   },
   "events": {
+    "coverUploadFailed": "Tsy afaka nampakatra ny sary. Andramo sary hafa na esory izy.",
+    "removeCover": "Esory ny sary",
+    "changeCover": "Ovay ny sary",
     "seoTitle": "Fampisehoana Ã¢Â Meetups & Famoriam-bahoaka ao amin'ny Riftn",
     "seoDescription": "Tsidiho ny hetsika ho an'ny fikambanana Riftn atsy ho atsy, RSVP mba hihaonana sy hampiantrano ny hetsika manokana ao amin'ny sehatra sosialy tsy mialonjafy sy an'ny mpampiasa.",
     "defaultSeoDescription": "Hetsiky ny fiarahamonina tao amin'ny Riftn.",
@@ -9339,6 +9473,8 @@
     "yourChannelHint": "Apetaho ny adiresin'ny fantsona — ny famolahana amin'ny asa manokana ihany koa."
   },
   "calls": {
+    "reconnecting": "Mifandray indray...",
+    "ringing": "Maneno...",
     "voiceCall": "Antso an-tariby Riftn",
     "videoCall": "Antso horonan-tsary Riftn",
     "incoming": "Antso an-telefaona",

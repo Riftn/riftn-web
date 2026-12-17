@@ -8,18 +8,20 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Calendar } from '@/components/ui/calendar';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { CalendarIcon, ImagePlus, Loader2, Globe } from "lucide-react";
+import { CalendarIcon, Loader2, Globe } from "lucide-react";
 import Lock from "@/components/ui/cut-icons/privacy";
 
 import { format } from 'date-fns';
 import { cn } from '@/lib/utils';
 import { useCreateEvent } from '@/hooks/use-events';
 import { useAuth } from '@/contexts/AuthContext';
-import { supabase } from '@/integrations/supabase/client';
 import { GLASS_STYLES } from '@/constants/app.constants';
 import { useTranslation } from 'react-i18next';
 import { Switch } from '@/components/ui/switch';
 import dehubCoin from '@/assets/dehub-coin.png';
+import { toast } from 'sonner';
+import { EventCoverPicker } from './EventCoverPicker';
+import { uploadEventCover } from './event-cover';
 
 interface CreateEventDrawerProps {
   open: boolean;
@@ -47,11 +49,14 @@ export function CreateEventDrawer({ open, onOpenChange, communityId }: CreateEve
   const [gateFee, setGateFee] = useSurfaceDraft("components/app/events/CreateEventDrawer.tsx:gateFee", '', communityId ?? "global");
   const [isPrivate, setIsPrivate] = useState(false);
 
-  const handleCoverChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
+  const handleCoverPick = (file: File) => {
     setCoverFile(file);
     setCoverPreview(URL.createObjectURL(file));
+  };
+
+  const handleCoverRemove = () => {
+    setCoverFile(null);
+    setCoverPreview(null);
   };
 
   const handleSubmit = async () => {
@@ -61,16 +66,15 @@ export function CreateEventDrawer({ open, onOpenChange, communityId }: CreateEve
 
     if (coverFile) {
       setUploading(true);
-      const ext = coverFile.name.split('.').pop();
-      const path = `events/${Date.now()}.${ext}`;
-      const { error: uploadErr } = await supabase.storage
-        .from('community-media')
-        .upload(path, coverFile, { cacheControl: '31536000' });
-      if (!uploadErr) {
-        const { data: urlData } = supabase.storage.from('community-media').getPublicUrl(path);
-        cover_image_url = urlData.publicUrl;
+      try {
+        cover_image_url = await uploadEventCover(coverFile);
+      } catch {
+        // Keep the form open with the picture, so it can be swapped or removed.
+        toast.error(t('events.coverUploadFailed'));
+        return;
+      } finally {
+        setUploading(false);
       }
-      setUploading(false);
     }
 
     const [sh, sm] = startTime.split(':').map(Number);
@@ -130,20 +134,12 @@ export function CreateEventDrawer({ open, onOpenChange, communityId }: CreateEve
 
         <div className="px-4 pb-6 space-y-4 overflow-y-auto">
           {/* Cover Image */}
-          <div>
-            <Label className="text-zinc-400 text-xs">{t('events.coverImage')}</Label>
-            <label className="mt-1 flex items-center justify-center h-32 rounded-xl border border-dashed border-white/10 cursor-pointer hover:bg-white/[0.03] transition-colors overflow-hidden">
-              {coverPreview ? (
-                <img src={coverPreview} alt={_copy("copy.fa8d84566676", { defaultValue: "Cover" })} className="w-full h-full object-cover" />
-              ) : (
-                <div className="flex flex-col items-center text-zinc-500">
-                  <ImagePlus className="w-6 h-6 mb-1" />
-                  <span className="text-xs">{t('events.addCoverPhoto')}</span>
-                </div>
-              )}
-              <input type="file" accept="image/*" className="hidden" onChange={handleCoverChange} />
-            </label>
-          </div>
+          <EventCoverPicker
+            preview={coverPreview}
+            onPick={handleCoverPick}
+            onRemove={handleCoverRemove}
+            disabled={uploading || createEvent.isPending}
+          />
 
           {/* Title */}
           <div>

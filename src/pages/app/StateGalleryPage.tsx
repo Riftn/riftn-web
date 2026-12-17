@@ -63,6 +63,7 @@ import { DmLockedState, DmUndecryptableRun } from '@/components/app/chat/DmLocke
 import { DmSafetyBanner } from '@/components/app/chat/DmSafetyBanner';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { lazy, Suspense, useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
+import { Drawer, DrawerContent, DrawerTitle } from '@/components/ui/drawer';
 import type { ChatReactionSummary } from '@/lib/api/dehub/chat-prefs';
 import { POST_LOOK_EVENT, type PostLook } from '@/lib/post-menu';
 import { PostMenuGate } from '@/components/app/post-menu/PostMenuGate';
@@ -1497,6 +1498,8 @@ function LiveAvatarsGallery() {
  * new spot (hooks/use-drag-reorder). Uses this browser's saved order, so
  * Reset under the grid puts the default back.
  */
+const MenuFrostLazy = lazy(() => import('@/components/app/navigation/MenuFrost'));
+
 function MenuReorderGallery() {
   const { t } = useTranslation();
   // Type here to see the menu search exactly as the phone menu runs it.
@@ -1524,8 +1527,11 @@ function MenuReorderGallery() {
     const at = applyMenuGroupOrder(groups, writeMenuGroupOrder(ids)).findIndex((group) => group.id === activeId);
     if (at >= 0) setTab(at);
   };
-  return (
-    <section data-page-bento data-menu-reorder-gallery className="mb-5 max-w-md rounded-3xl border border-white/10 bg-zinc-950 p-4">
+  // ?menuSheet=1 also opens the same menu in the real phone sheet, with its
+  // frost-over material, so the sheet can be checked on every theme.
+  const [sheetOpen, setSheetOpen] = useState(() => new URLSearchParams(window.location.search).get('menuSheet') === '1');
+  const body = (
+    <>
       {/* The menu header: who is signed in, and the quick account switcher. */}
       <div data-menu-header-gallery className="mb-3 flex items-center gap-3 px-1">
         <div className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-xl bg-zinc-700 text-sm font-medium text-white">M</div>
@@ -1580,6 +1586,20 @@ function MenuReorderGallery() {
           <span className="col-start-3 flex h-12 w-12 items-center justify-center justify-self-end text-white"><PenSquare className="h-5 w-5" /></span>
         </div>
       </div>
+    </>
+  );
+  return (
+    <section data-page-bento data-menu-reorder-gallery className="mb-5 max-w-md rounded-3xl border border-white/10 bg-zinc-950 p-4">
+      {body}
+      {sheetOpen && (
+        <Drawer open onOpenChange={setSheetOpen} repositionInputs={false}>
+          <DrawerContent glass data-menu-frost className="h-[85dvh] max-h-[85dvh]" aria-describedby={undefined}>
+            <Suspense fallback={null}><MenuFrostLazy edge="sheet" /></Suspense>
+            <DrawerTitle className="sr-only">{t('sidebar.searchMenu')}</DrawerTitle>
+            <div className="flex min-h-0 flex-1 flex-col overflow-y-auto px-4 pt-4 pb-[max(0.625rem,env(safe-area-inset-bottom))]">{body}</div>
+          </DrawerContent>
+        </Drawer>
+      )}
     </section>
   );
 }
@@ -3027,7 +3047,7 @@ function VideoProcessingGallery({ docked }: { docked: PostProcessingPhase | null
 
 const THEMES = [
   'system', 'system-light', 'colourful', 'minimal', 'light', 'glass', 'cosmic', 'hazy', 'swarms',
-  'scroller', 'lavalamp', 'winter', 'war', 'osaka', 'jungle', 'island', 'hacker', 'horror',
+  'scroller', 'scroller-light', 'lavalamp', 'winter', 'war', 'osaka', 'jungle', 'island', 'hacker', 'horror',
 ] as const;
 
 const ICONS: ThemeIconKey[] = [

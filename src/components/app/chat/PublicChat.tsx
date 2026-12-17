@@ -82,6 +82,7 @@ import { formatCount } from '@/lib/format-count';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { dehubLinkFor } from '@/lib/dehub-links';
 import { copyChatEmbedCode } from '@/lib/chat-embed-code';
+import { personName } from '@/lib/person-name';
 
 /** A row in the phone + menu, same as the Messages list menu's rows. */
 const PC_ROW = 'flex cursor-pointer items-center gap-3 rounded-xl px-2.5 py-2 text-[14px] text-zinc-100 outline-none focus:bg-white/10 data-[highlighted]:bg-white/10 data-[disabled]:opacity-40 [&>svg]:h-[17px] [&>svg]:w-[17px] [&>svg]:text-zinc-400';
@@ -117,7 +118,7 @@ function toLocalMessage(msg: SupabaseLiveChatMessage): Message {
   return {
     id: msg.id,
     userId: msg.sender_address || 'unknown',
-    userName: msg.sender_display_name || msg.sender_username || msg.sender_address?.slice(0, 8) || _translateCopy("copy.90395d452a30", { defaultValue: "Anon" }),
+    userName: personName({ displayName: msg.sender_display_name, username: msg.sender_username }, _translateCopy("copy.90395d452a30", { defaultValue: "Anon" })),
     userHandle: msg.sender_username || undefined,
     userAvatar: buildAvatarUrl(msg.sender_address || '', msg.sender_avatar_url) || undefined,
     badgeBalance: msg.sender_badge_balance,
@@ -1313,6 +1314,7 @@ export function PublicChat({ onBack, embedded = false, phoneB = false, headerAct
         voiceMaxDuration={29}
           onSendMessage={handleSendMessage}
           canSend={canSendPublic}
+          quickPhotos
           allowTimer={false}
           replyTo={replyTo}
           onCancelReply={handleCancelReply}

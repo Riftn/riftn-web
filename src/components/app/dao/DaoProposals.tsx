@@ -40,6 +40,7 @@ import {
 import { shortAddress } from '@/lib/dao-treasury';
 import { CHAIN_CONFIGS } from '@/lib/contracts/dhb-token';
 import { isWalletLockedError } from '@/lib/contracts/aa-utils';
+import { PersonName } from '@/components/app/person/PersonName';
 
 const money = { format: (value: number) => new Intl.NumberFormat(i18n.language, { style: 'currency', currency: 'USD' }).format(value) };
 const number = { format: (value: number) => new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 4 }).format(value) };
@@ -120,7 +121,7 @@ function ProposalCard({ proposal, focused, onPay, ownVote, ownWeight }: {
             )}
           </div>
           <h3 className="font-semibold text-white leading-snug">{proposal.title}</h3>
-          <p className="mt-1 text-xs text-zinc-500">{_copy("copy.9155f2107df0", { defaultValue: "by " })}{proposal.proposer_username ? `@${proposal.proposer_username}` : shortAddress(proposal.proposer_address)}
+          <p className="mt-1 text-xs text-zinc-500">{_copy("copy.9155f2107df0", { defaultValue: "by " })}<PersonName handle address={proposal.proposer_address} person={{ username: proposal.proposer_username }} />
           </p>
         </div>
         <div className="shrink-0 text-right">

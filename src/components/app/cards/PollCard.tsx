@@ -15,6 +15,8 @@ interface PollCardProps {
   tokenId: number;
   /** Translate the question and options into the reader's language. Off for private (direct message) polls. */
   autoTranslate?: boolean;
+  /** Whether the post around the poll is showing its translation; the poll follows it. */
+  postTranslated?: boolean;
 }
 
 export function PollCard(props: PollCardProps) {
@@ -23,7 +25,7 @@ export function PollCard(props: PollCardProps) {
   return <ViewerPollCard key={`${viewer}:${props.tokenId}`} {...props} viewer={viewer} />;
 }
 
-function ViewerPollCard({ tokenId, autoTranslate = true, viewer }: PollCardProps & { viewer: string }) {
+function ViewerPollCard({ tokenId, autoTranslate = true, postTranslated, viewer }: PollCardProps & { viewer: string }) {
   const { t: _copy, i18n } = _useCopy();
   // Defer the poll probe until the card nears the viewport — the feed API has
   // no "has poll" flag, so without this every card fires a request on mount.
@@ -53,7 +55,7 @@ function ViewerPollCard({ tokenId, autoTranslate = true, viewer }: PollCardProps
   const voteMutation = useVoteOnPoll();
   const removeVoteMutation = useRemovePollVote();
   const closePollMutation = useClosePoll();
-  const translatedPoll = usePollTranslation(poll?.question, poll?.options, autoTranslate && !!poll);
+  const translatedPoll = usePollTranslation(poll?.question, poll?.options, autoTranslate && !!poll, postTranslated);
 
   const [selectedIndexes, setSelectedIndexes] = useState<number[]>([]);
   // Zero-height sentinel keeps the IntersectionObserver anchored while the

@@ -1,9 +1,74 @@
 {
-  "whySeeing": {"menu": "Miksi näen tämän?", "title": "Miksi näen tämän?", "subtitle": "Tärkeimmät syyt siihen, miksi tämä julkaisu on syötteessäsi.", "reasonBoosted": "Sitä on nostettu: joku maksoi näyttääkseen sen useammille.", "reasonFollowing": "Seuraat käyttäjää {{name}}.", "reasonFollowedTag": "Seuraat aihetta {{topic}}.", "reasonTopic": "Se käsittelee aihetta {{topic}}.", "reasonPopular": "Moni tykkää siitä ja kommentoi sitä.", "reasonNewCreator": "Se on uudemmalta tekijältä, jota autamme ihmisiä löytämään.", "reasonRecent": "Se julkaistiin viimeisen vuorokauden aikana.", "reasonDiscover": "Se auttaa sinua löytämään tekijöitä seuraamiesi ulkopuolelta.", "tuneTitle": "Säädä syötettäsi", "more": "Lisää tällaisia", "moreTopicHint": "Seuraa aihetta {{topic}}, niin sen julkaisut näkyvät Seuratut-syötteessäsi", "moreCreatorHint": "Seuraa käyttäjää {{name}}", "moreDone": "Selvä. Näet enemmän julkaisuja aiheesta {{topic}}.", "fewer": "Vähemmän tällaisia", "fewerHint": "Piilota tämä julkaisu ja näytä vähemmän samanlaisia", "mute": "Mykistä {{topic}}", "muteHint": "Piilota tämän tunnisteen julkaisut syötteistäsi. Peru milloin tahansa kohdassa Mykistetyt sanat.", "muteDone": "{{topic}} mykistetty. Sitä sisältävät julkaisut on piilotettu syötteistäsi."},
-  "audienceWeeks": {"loadFailed": "Yleisön lataaminen epäonnistui", "empty": "Näillä viikoilla ei vielä ole kirjautuneita katsojia.", "soonBody": "Uudet, palaavat ja vakituiset katsojat sekä seuraajat näkyvät täällä viikko viikolta.", "soonTitle": "Yleisö viikoittain tulossa pian", "howCounted": "Uudet: näkevät julkaisusi ensimmäistä kertaa. Palaavat: ovat nähneet ne aiemmin. Vakituiset: katsoivat 3 viimeisestä 4 viikosta. Seuraajat: katsojat, jotka seuraavat sinua. Vain kirjautuneet katsojat.", "perWeek": "Katsojia viikossa", "followersShare": "{{pct}}% katsojista", "followers": "Seuraajat", "regular": "Vakituiset", "returning": "Palaavat", "new": "Uudet", "last7": "viimeiset 7 päivää", "title": "Yleisö viikoittain"},
-  "charts": {"noPrevious": "Historiaa ei ole tarpeeksi tämän aikavälin vertailuun", "total": "Yhteensä", "previous": "Edellinen jakso", "change": "{{abs}} ({{pct}}%) edelliseen jaksoon verrattuna", "compare": "Vertaa edelliseen jaksoon"},
-  "buildActivity": {"loadingSource": "Ladataan…", "sourceError": "Lähdettä ei voitu ladata. Yritä uudelleen", "parentFolder": "Yläkansio", "docsOnly": "Vain dokumentaatio", "people": "Henkilöt", "repositories": "Tietovarastot", "copyLink": "Kopioi Riftnin Git-linkki", "linkCopied": "Linkki kopioitu", "share": "Jaa", "backToBuild": "← Build"},
-  "upload": {"editVideo": "Muokkaa videota"},
+  "chat": {
+    "invalidFile": "Chatin liitettä ei tueta.",
+    "emptyFile": "Tämä tiedosto on tyhjä.",
+    "photoUploading": "Ladataan kuvaa",
+    "fileTooBig": "Tiedosto on yli {{size}} Mt. Valitse pienempi."
+  },
+  "freeImages": {
+    "coverNote": "Vapaasti käytettäviä kuvia verkosta. Kun omistaja pyytää mainintaa, se lisätään artikkelisi loppuun.",
+    "coverCredit": "Kansikuva: {{creator}}, {{license}}, lähde {{source}}"
+  },
+  "whySeeing": {
+    "menu": "Miksi näen tämän?",
+    "title": "Miksi näen tämän?",
+    "subtitle": "Tärkeimmät syyt siihen, miksi tämä julkaisu on syötteessäsi.",
+    "reasonBoosted": "Sitä on nostettu: joku maksoi näyttääkseen sen useammille.",
+    "reasonFollowing": "Seuraat käyttäjää {{name}}.",
+    "reasonFollowedTag": "Seuraat aihetta {{topic}}.",
+    "reasonTopic": "Se käsittelee aihetta {{topic}}.",
+    "reasonPopular": "Moni tykkää siitä ja kommentoi sitä.",
+    "reasonNewCreator": "Se on uudemmalta tekijältä, jota autamme ihmisiä löytämään.",
+    "reasonRecent": "Se julkaistiin viimeisen vuorokauden aikana.",
+    "reasonDiscover": "Se auttaa sinua löytämään tekijöitä seuraamiesi ulkopuolelta.",
+    "tuneTitle": "Säädä syötettäsi",
+    "more": "Lisää tällaisia",
+    "moreTopicHint": "Seuraa aihetta {{topic}}, niin sen julkaisut näkyvät Seuratut-syötteessäsi",
+    "moreCreatorHint": "Seuraa käyttäjää {{name}}",
+    "moreDone": "Selvä. Näet enemmän julkaisuja aiheesta {{topic}}.",
+    "fewer": "Vähemmän tällaisia",
+    "fewerHint": "Piilota tämä julkaisu ja näytä vähemmän samanlaisia",
+    "mute": "Mykistä {{topic}}",
+    "muteHint": "Piilota tämän tunnisteen julkaisut syötteistäsi. Peru milloin tahansa kohdassa Mykistetyt sanat.",
+    "muteDone": "{{topic}} mykistetty. Sitä sisältävät julkaisut on piilotettu syötteistäsi."
+  },
+  "audienceWeeks": {
+    "loadFailed": "Yleisön lataaminen epäonnistui",
+    "empty": "Näillä viikoilla ei vielä ole kirjautuneita katsojia.",
+    "soonBody": "Uudet, palaavat ja vakituiset katsojat sekä seuraajat näkyvät täällä viikko viikolta.",
+    "soonTitle": "Yleisö viikoittain tulossa pian",
+    "howCounted": "Uudet: näkevät julkaisusi ensimmäistä kertaa. Palaavat: ovat nähneet ne aiemmin. Vakituiset: katsoivat 3 viimeisestä 4 viikosta. Seuraajat: katsojat, jotka seuraavat sinua. Vain kirjautuneet katsojat.",
+    "perWeek": "Katsojia viikossa",
+    "followersShare": "{{pct}}% katsojista",
+    "followers": "Seuraajat",
+    "regular": "Vakituiset",
+    "returning": "Palaavat",
+    "new": "Uudet",
+    "last7": "viimeiset 7 päivää",
+    "title": "Yleisö viikoittain"
+  },
+  "charts": {
+    "noPrevious": "Historiaa ei ole tarpeeksi tämän aikavälin vertailuun",
+    "total": "Yhteensä",
+    "previous": "Edellinen jakso",
+    "change": "{{abs}} ({{pct}}%) edelliseen jaksoon verrattuna",
+    "compare": "Vertaa edelliseen jaksoon"
+  },
+  "buildActivity": {
+    "loadingSource": "Ladataan…",
+    "sourceError": "Lähdettä ei voitu ladata. Yritä uudelleen",
+    "parentFolder": "Yläkansio",
+    "docsOnly": "Vain dokumentaatio",
+    "people": "Henkilöt",
+    "repositories": "Tietovarastot",
+    "copyLink": "Kopioi Riftnin Git-linkki",
+    "linkCopied": "Linkki kopioitu",
+    "share": "Jaa",
+    "backToBuild": "← Build"
+  },
+  "upload": {
+    "editVideo": "Muokkaa videota"
+  },
   "collected": {
     "removeShown": "Poista {{name}} lompakostasi",
     "oldestFirst": "Vanhimmat ensin",
@@ -875,6 +940,10 @@
     "heading": "Riftn Lyhyet"
   },
   "settings": {
+    "christmasDecor": "Joulukoristeet",
+    "christmasDecorDesc": "Juhlavat kuvakkeet ja valot 6. tammikuuta asti",
+    "doubleTapReactionDesc": "Puhelimella lähetä tämä napauttamalla julkaisua kahdesti. Valitse toinen reaktio painamalla pitkään.",
+    "doubleTapReaction": "Kaksoisnapautusreaktio",
     "notificationShowCount": "Näytä määrä kellossa",
     "notificationShowCountDesc": "Näe lukemattomien ilmoitusten määrä pelkän hehkun sijaan",
     "messagesShowCount": "Näytä määrä Viesteissä",
@@ -2373,7 +2442,34 @@
   },
   "features": {
     "videoEditFailed": "Videon vienti epäonnistui. Peruuta, jos haluat säilyttää alkuperäisen.",
-    "topBuilders": {"showEveryone_other": "Näytä kaikki {{count}} rakentajaa", "showEveryone_one": "Näytä {{count}} rakentaja", "replyBreakdown": "{{shipped}} toimitusta ({{sp}}) · {{votes}} myönteistä ääntä ({{vp}}) · {{comments}} kommenttia + {{replies}} vastausta ({{cp}})", "infoReply": "ensimmäisestä vastauksestasi kuhunkin Assistant-viestiin omassa Buildissasi (enintään {{n}} per Build)", "commentCap": "Kommentit ansaitsevat enintään {{n}} pistettä jaksoa kohden. Build-vastaukset lasketaan lisäksi, enintään {{r}} pistettä per Build.", "you": "Sinä", "votes": "Äänet", "viewProfile": "Profiili", "title": "Top builders", "showMore": "Näytä {{n}} lisää", "showLess": "Näytä vähemmän", "shipped": "Toimitettu", "pts": "{{n}} p", "pt": "1 p", "points": "Pisteet", "month": "Tässä kuussa", "join": "Julkaise toteutuva ehdotus päästäksesi listalle", "infoVote": "jokaisesta äänestä pyyntöihisi", "infoTitle": "Miten pisteet toimivat", "infoShipped": "jokaisesta toteutetusta pyynnöstä", "infoLabel": "Miten pisteet toimivat", "infoComment": "jokaisesta kommentista toisen pyyntöön", "gap": "{{n}} p ohittaaksesi käyttäjän {{name}}", "comments": "Kommentit", "allTime": "Kaikki aika"},
+    "topBuilders": {
+      "splitBreakdown": "{{shipped}} julkaistu ({{sp}}) · {{votes}} positiivista ääntä ({{vp}}) · {{comments}} kommenttia ({{cp}}) · {{replies}} Build-vastausta ({{rp}})",
+      "showEveryone_other": "Näytä kaikki {{count}} rakentajaa",
+      "showEveryone_one": "Näytä {{count}} rakentaja",
+      "replyBreakdown": "{{shipped}} toimitusta ({{sp}}) · {{votes}} myönteistä ääntä ({{vp}}) · {{comments}} kommenttia + {{replies}} vastausta ({{cp}})",
+      "infoReply": "ensimmäisestä vastauksestasi kuhunkin Assistant-viestiin omassa Buildissasi (enintään {{n}} per Build)",
+      "commentCap": "Kommentit ansaitsevat enintään {{n}} pistettä jaksoa kohden. Build-vastaukset lasketaan lisäksi, enintään {{r}} pistettä per Build.",
+      "you": "Sinä",
+      "votes": "Äänet",
+      "viewProfile": "Profiili",
+      "title": "Top builders",
+      "showMore": "Näytä {{n}} lisää",
+      "showLess": "Näytä vähemmän",
+      "shipped": "Toimitettu",
+      "pts": "{{n}} p",
+      "pt": "1 p",
+      "points": "Pisteet",
+      "month": "Tässä kuussa",
+      "join": "Julkaise toteutuva ehdotus päästäksesi listalle",
+      "infoVote": "jokaisesta äänestä pyyntöihisi",
+      "infoTitle": "Miten pisteet toimivat",
+      "infoShipped": "jokaisesta toteutetusta pyynnöstä",
+      "infoLabel": "Miten pisteet toimivat",
+      "infoComment": "jokaisesta kommentista toisen pyyntöön",
+      "gap": "{{n}} p ohittaaksesi käyttäjän {{name}}",
+      "comments": "Kommentit",
+      "allTime": "Kaikki aika"
+    },
     "prompts": "Kehotteet",
     "queued": "Jonossa",
     "promptPageTitle": "Rakenne",
@@ -2715,6 +2811,16 @@
   "tv": {
     "filterCountries": "Maat",
     "filterThemes": "Teemat",
+    "filterMovies": "Elokuvat",
+    "filterSports": "Urheilu",
+    "themeBusiness": "Talous",
+    "themeEntertainment": "Viihde",
+    "themeEducation": "Koulutus",
+    "themeKids": "Lapset",
+    "themeMusic": "Musiikki",
+    "themeNews": "Uutiset",
+    "themeReligious": "Uskonto",
+    "themeOther": "Muut",
     "sortMostChannels": "Eniten kanavia",
     "sortAZ": "A–Ö",
     "filterCountry": "Maa",
@@ -3440,6 +3546,7 @@
     "requestSeeIt": "Katso se Buildissa"
   },
   "comments": {
+    "attachUploadFailed": "Tiedoston liittäminen epäonnistui. Tarkista yhteys ja yritä uudelleen.",
     "reportComment": "Ilmoita kommentista",
     "reportCommentTitle": "Ilmoita tästä kommentista",
     "reportCommentDescription": "Kerro meille, mikä tässä kommentissa on vikana, ja moderaattorimme tarkistavat sen.",
@@ -4573,6 +4680,24 @@
     }
   },
   "superpowers": {
+    "flareNotified_other": "{{label}} ilmoitti {{count}} henkilölle",
+    "flareNotified_one": "{{label}} ilmoitti {{count}} henkilölle",
+    "errors": {
+      "flareFailed": "Signal Flarea ei voitu lähettää",
+      "tooManyRunning": "Sinulla voi olla kerralla {{max}} tehostusta käynnissä tai jonossa",
+      "matureBlocked": "Aikuisille tarkoitettuja julkaisuja ei voi tehostaa julkiseen syötteeseen",
+      "ownPostsOnly": "Voit tehostaa vain omia julkaisujasi",
+      "publicOnly": "Vain julkisia julkaisuja voi tehostaa",
+      "postUnavailable": "Tämä julkaisu ei ole saatavilla",
+      "notAvailable": "Tämä supervoima ei ole vielä saatavilla",
+      "unlocksAt": "{{power}} avautuu tasolla {{tier}}",
+      "needsBadge": "SuperPowers vaativat staking-merkin. Avaa ne stakeamalla tokeneita.",
+      "notificationNoSchedule": "Ilmoitusvoimat lähetetään heti, eikä niitä voi ajastaa",
+      "boostsUsedUp": "Olet käyttänyt kaikki {{total}} tehostusta tällä jaksolla. Lisää {{date}}.",
+      "flaresUsedUp": "Olet käyttänyt kaikki {{total}} Signal Flarea tällä jaksolla. Lisää {{date}}.",
+      "flareAlreadySent": "Olet jo lähettänyt flaren tälle julkaisulle",
+      "flareCooldown": "Voit lähettää yhden Signal Flaren 24 tunnin välein"
+    },
     "title": "Supervoimat",
     "intro": "Merkki ostaa muutakin kuin kuvakkeen nimesi vierestä. Se myöntää joka toinen viikko nostoja — jokainen nostaa yhden postauksen kotisyötteen kärkipaikalle. Kolmetoista tasoa, kolmetoista voimaa — yksi avautuu jokaisella portaalla.",
     "boost": "Nosta",
@@ -5096,7 +5221,13 @@
     "shopAllowanceUsed": "{{allowance}} / {{allowance}} käytetty. Panosta lisää Riftn-tokeneita saadaksesi korkeamman merkin ja toisen paikan."
   },
   "stages": {
-    "crowdEnergy": {"onFire": "Liekeissä", "buzzing": "Kuhisee", "warming": "Lämpenee", "quiet": "Hiljaista", "title": "Yleisön energia"},
+    "crowdEnergy": {
+      "onFire": "Liekeissä",
+      "buzzing": "Kuhisee",
+      "warming": "Lämpenee",
+      "quiet": "Hiljaista",
+      "title": "Yleisön energia"
+    },
     "lowerHand": "Laske käsi",
     "raiseHand": "Nosta käsi",
     "show": "Näytä",
@@ -8323,6 +8454,9 @@
     "notEnoughTokensForBounty": "Ei tarpeeksi tokeneita. Tarvitaan {{need}} tokenia, mutta sinulla on {{have}}."
   },
   "events": {
+    "coverUploadFailed": "Kuvan lataaminen epäonnistui. Kokeile toista tai poista se.",
+    "removeCover": "Poista kuva",
+    "changeCover": "Vaihda kuva",
     "seoTitle": "Tapahtumat: Tapaamiset ja yhteisötapahtumat Riftnissa",
     "seoDescription": "Selaa tulevia Riftn-yhteisötapahtumia, vastaa tapaamisiin ja järjestä omia tapahtumia hajautetussa, käyttäjien omistamassa sosiaalisessa alustassa.",
     "defaultSeoDescription": "Yhteisötapahtuma Riftnissa.",
@@ -9325,6 +9459,8 @@
     "yourChannelHint": "Liitä kanavan osoite — myös kahva toimii omalla tavallaan."
   },
   "calls": {
+    "reconnecting": "Yhdistetään uudelleen...",
+    "ringing": "Soi...",
     "voiceCall": "Riftn-äänipuhelu",
     "videoCall": "Riftn-videopuhelu",
     "incoming": "Saapuva puhelu",

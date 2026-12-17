@@ -1,15 +1,5 @@
-const FUNCTIONS_BASE = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/affiliate-share-image`;
+export type InviteLayout = "wide" | "square" | "story";
 
-export function getAffiliateShareImageUrl(
-  code: string | null | undefined,
-  width = 1200,
-  height = 630,
-  format: "png" | "svg" = "png",
-): string {
-  const params = new URLSearchParams();
-  if (code) params.set("code", code);
-  params.set("width", String(width));
-  params.set("height", String(height));
-  params.set("format", format);
-  return `${FUNCTIONS_BASE}?${params.toString()}`;
+export function getAffiliateShareImageUrl(code: string, layout: InviteLayout | "welcome" = "wide", version = "1"): string {
+  return `https://riftn.com/_og/invite/v1/${encodeURIComponent(code.toUpperCase())}/${layout}.png?v=${encodeURIComponent(version)}`;
 }

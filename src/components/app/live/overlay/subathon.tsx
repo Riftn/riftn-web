@@ -16,6 +16,7 @@ import type { OverlaySubathon } from '@/lib/live-overlay/types';
 
 
 import { formatCount } from '@/lib/format-count';
+import { personName } from '@/lib/person-name';
 export interface SubathonState {
   running: boolean;
   endsAt: string | null;
@@ -121,7 +122,7 @@ export function PointsBoard({ settings }: { settings: Record<string, unknown> })
       {rows.map((r, i) => (
         <div key={r.address} data-ow-list-row>
           <span data-ow-rank data-place={i + 1}>{i + 1}</span>
-          <span data-ow-name>{r.displayName || r.username || `${r.address.slice(0, 6)}…`}</span>
+          <span data-ow-name>{personName(r)}</span>
           <span data-ow-amount>{t('liveOverlay.points', { count: r.points, formatted: formatCount(r.points) })}</span>
         </div>
       ))}

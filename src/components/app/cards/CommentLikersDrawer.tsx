@@ -23,7 +23,7 @@ import { useInfiniteQuery } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Loader2 } from "lucide-react";
-import ThumbsUp from "@/components/ui/cut-icons/like";
+import { PostLikeIcon } from '@/components/app/cards/PostLikeIcon';
 
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from '@/components/ui/drawer';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -34,6 +34,7 @@ import { AppState } from '@/components/app/AppState';
 
 import { formatCount } from '@/lib/format-count';
 import { profilePath } from '@/lib/profile-path';
+import { personName } from '@/lib/person-name';
 const PAGE_SIZE = 50;
 
 interface CommentLikersDrawerProps {
@@ -90,7 +91,7 @@ export function CommentLikersDrawer({ open, onOpenChange, commentId, loadPage = 
       >
         <DrawerHeader className="px-5 pt-4 pb-3 shrink-0">
           <DrawerTitle className="text-base font-medium text-white text-center flex items-center justify-center gap-2">
-            <ThumbsUp aria-hidden="true" className="w-4 h-4" />
+            <PostLikeIcon aria-hidden="true" className="w-4 h-4" />
             {t('postInfo.likes')}
             <span className="text-white/40 font-normal">· {formatCount(totalCount)}</span>
           </DrawerTitle>
@@ -114,7 +115,7 @@ export function CommentLikersDrawer({ open, onOpenChange, commentId, loadPage = 
               ) : null}
               {rows.map((person) => {
                 const displayName =
-                  person.displayName || person.username || person.address?.slice(0, 8) || t('comments.unknownUser');
+                  personName(person);
                 const avatarUrl = buildAvatarUrl(person.address, extractAvatarPath(person));
                 return (
                   <button

@@ -7,7 +7,7 @@
  * Safari. The motion lives in index.css (.dehub-thumb-nod).
  */
 
-import { Heart } from 'lucide-react';
+import { HeartIcon } from './HeartIcon';
 import ThumbsDown from '@/components/ui/cut-icons/dislike';
 import ThumbsUp from '@/components/ui/cut-icons/like';
 import { cn } from '@/lib/utils';
@@ -21,7 +21,7 @@ interface ThumbIconProps {
 }
 
 export function ThumbIcon({ heart = false, down = false, nod = false, className }: ThumbIconProps) {
-  if (heart) return <Heart className={className} />;
+  if (heart) return <HeartIcon liked={nod} className={className} />;
   const Icon = down ? ThumbsDown : ThumbsUp;
   return <Icon className={cn(className, nod && 'dehub-thumb-nod', nod && down && 'dehub-thumb-nod--down')} />;
 }

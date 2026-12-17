@@ -9,7 +9,8 @@ import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { lazy, Suspense, useState, type ReactNode } from 'react';
 import Images from '@/components/ui/cut-icons/images';
-import { ExternalLink, Image as ImageIcon } from 'lucide-react';
+import { ExternalLink, Image as ImageIcon, Palette } from 'lucide-react';
+import { ChatBubbleColorDrawer } from '@/components/app/chat/ChatBubbleColorDrawer';
 import ArrowLeft from '@/components/ui/cut-icons/back';
 import Users from '@/components/ui/cut-icons/communities';
 import Megaphone from '@/components/ui/cut-icons/advertising';
@@ -49,6 +50,7 @@ export function RoomChatPane({ community, onBack, headerActions }: {
   const prefId = roomChatId(community.id);
   const background = chatPrefs.get(prefId)?.background ?? null;
   const [editingBackground, setEditingBackground] = useState(false);
+  const [bubbleColorOpen, setBubbleColorOpen] = useState(false);
   const [mediaOpen, setMediaOpen] = useState(false);
   // Stays mounted after the first open so closing slides out.
   const [mediaMounted, setMediaMounted] = useState(false);
@@ -96,6 +98,18 @@ export function RoomChatPane({ community, onBack, headerActions }: {
         {isAuthenticated && !headerActions && (
           <button
             type="button"
+            data-room-chat-bubble-color
+            onClick={() => setBubbleColorOpen(true)}
+            title={t('chatBubble.title')}
+            aria-label={t('chatBubble.title')}
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-zinc-400 hover:bg-white/[0.06] hover:text-white"
+          >
+            <Palette className="h-4 w-4" />
+          </button>
+        )}
+        {isAuthenticated && (
+          <button
+            type="button"
             data-room-chat-media
             onClick={() => { setMediaMounted(true); setMediaOpen(true); }}
             title={t('chatMedia.title', 'Chat media')}
@@ -137,6 +151,7 @@ export function RoomChatPane({ community, onBack, headerActions }: {
         current={background}
         onSave={(patch) => updateChatPref(prefId, patch)}
       />
+      <ChatBubbleColorDrawer chatId={prefId} open={bubbleColorOpen} onOpenChange={setBubbleColorOpen} />
       {mediaMounted && (
         <Suspense fallback={null}>
           <ChatMediaSheet open={mediaOpen} onOpenChange={setMediaOpen} communityId={community.id} />

@@ -47,7 +47,7 @@ export function LiveReactionFlow({ streamId, enabled, bottom = 24, self }: {
         // Already played locally on tap — this is the same reaction coming
         // back round, not a second one.
         if (event.isOwnReaction) return;
-        addReaction(event.reactionType, event.weight);
+        addReaction(event.reactionType, event.weight, event.taps);
       });
     }).catch(() => undefined);
     return () => { cancelled = true; subscription?.leave(); clearReactions(); };

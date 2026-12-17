@@ -6,7 +6,7 @@ import { useDownloadStore } from "@/lib/downloads/store";
 const mocks = vi.hoisted(() => ({ render: vi.fn(), copy: vi.fn() }));
 vi.mock("@/lib/editor/downloadVideo", () => ({ renderVideoDownload: mocks.render }));
 vi.mock("@/lib/api/dehub/post-stats", () => ({ requestDownloadCopy: mocks.copy }));
-const request = { url: "https://example.com/video.mp4", username: "creator", title: "Clip" };
+const request = { url: "https://example.com/video.mp4", username: "creator", avatarUrl: "https://example.com/creator.jpg", title: "Clip" };
 const output = () => ({ blob: new Blob(["video"], { type: "video/mp4" }), filename: "Clip.mp4" });
 const item = () => useDownloadStore.getState().items[0];
 
@@ -42,6 +42,7 @@ describe("video downloads", () => {
     await act(async () => { await result.current({ ...request, postId: "42" }); });
     await vi.waitFor(() => expect(item()?.state).toBe("done"));
     expect(mocks.copy).toHaveBeenCalledWith("42", expect.any(AbortSignal));
+    expect(mocks.render.mock.calls[0][0]).toMatchObject({ avatarUrl: request.avatarUrl, username: "creator", postId: "42" });
     expect(mocks.render).toHaveBeenCalledTimes(1);
   });
 

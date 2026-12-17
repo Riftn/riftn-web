@@ -3,7 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useDeHubLive } from '@/hooks/use-dehub-feed';
 import { getBlockList } from '@/lib/api/dehub';
-import { liveSwipeRoomIds } from '@/lib/live/room-swipe';
+import { liveSwipeNeighbour, liveSwipeRoomIds } from '@/lib/live/room-swipe';
 
 export function useLiveRoomSwipe(enabled: boolean, streamId: string | undefined, signedIn: boolean) {
   const navigate = useNavigate();
@@ -23,14 +23,18 @@ export function useLiveRoomSwipe(enabled: boolean, streamId: string | undefined,
   const roomIndex = streamId ? rooms.indexOf(streamId) : -1;
   const canSwitchRoom = roomIndex >= 0 && rooms.length > 1;
   const switching = useRef(false);
-  const switchRoom = useCallback((direction: 1 | -1, controlsHidden: boolean) => {
-    if (!canSwitchRoom || switching.current) return;
-    const destination = rooms[(roomIndex + direction + rooms.length) % rooms.length];
+  /** 'edge' when there is no live above or below: the viewer bounces instead of wrapping round. */
+  const switchRoom = useCallback((direction: 1 | -1, controlsHidden: boolean): 'moved' | 'edge' | 'none' => {
+    if (!canSwitchRoom || switching.current) return 'none';
+    const destination = liveSwipeNeighbour(rooms, roomIndex, direction);
+    if (!destination) return 'edge';
     switching.current = true;
     navigate(`/app/post/${destination}`, {
       replace: true,
       state: { fromFeed: state?.fromFeed === true, liveControlsHidden: controlsHidden },
     });
+    return 'moved';
   }, [canSwitchRoom, navigate, roomIndex, rooms, state]);
-  return { canSwitchRoom, switchRoom };
+  const hasNextRoom = canSwitchRoom && roomIndex < rooms.length - 1;
+  return { canSwitchRoom, switchRoom, hasNextRoom };
 }

@@ -14,6 +14,7 @@ import ChevronRight from "@/components/ui/cut-icons/next";
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAppTheme } from '@/contexts/ThemeContext';
+import { isLightChoice } from '@/lib/theme-light';
 import { cn } from '@/lib/utils';
 import { getLeaderboard, type LeaderboardEntry } from '@/lib/api/dehub';
 import { buildAvatarUrl } from '@/lib/media-url';
@@ -33,6 +34,7 @@ import medal8 from '@/assets/medal-8.png';
 import medal9 from '@/assets/medal-9.png';
 import medal10 from '@/assets/medal-10.png';
 import { profilePath } from '@/lib/profile-path';
+import { personName } from '@/lib/person-name';
 
 const MEDALS = [medal1, medal2, medal3, medal4, medal5, medal6, medal7, medal8, medal9, medal10];
 
@@ -47,11 +49,11 @@ const LeaderboardCard = memo(function LeaderboardCard({
 }) {
   const { t } = useTranslation();
   const { theme, themeChoice } = useAppTheme();
-  const isLightTheme = (theme === 'light' || themeChoice === 'system-light');
+  const isLightTheme = isLightChoice(themeChoice);
   const avatarUrl = entry.avatarUrl && entry.account
     ? buildAvatarUrl(entry.account, entry.avatarUrl)
     : null;
-  const displayName = entry.userDisplayName || entry.username || `${entry.account.slice(0, 6)}...`;
+  const displayName = personName(entry);
   const hidden = isHidden(entry);
 
   return (

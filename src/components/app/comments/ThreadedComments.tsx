@@ -64,6 +64,7 @@ import {
   type ThreadedComment,
 } from '@/lib/comment-threads';
 import { profilePath } from '@/lib/profile-path';
+import { personName, personHandle } from '@/lib/person-name';
 
 /** The Requests reply box's own Translate language (English unless changed). */
 const REQUESTS_TRANSLATE_TO_KEY = 'riftn.requests.translateTo';
@@ -412,7 +413,7 @@ export function ThreadedComments<C extends ThreadedComment>({
         ...(kind === 'image' && !voice && file.type !== 'image/gif' ? { photo: { original: file } } : {}),
       });
     } catch {
-      toast.error(t('governance.uploadFailed'));
+      toast.error(t('comments.attachUploadFailed'));
     } finally {
       setUploading(false);
     }
@@ -452,7 +453,7 @@ export function ThreadedComments<C extends ThreadedComment>({
       if (first) setAttachment(first);
       if (rest.length) setExtraImages((current) => [...current, ...rest as PendingMedia[]].slice(0, maxImages - 1));
     } catch {
-      toast.error(t('governance.uploadFailed'));
+      toast.error(t('comments.attachUploadFailed'));
     } finally {
       setUploading(false);
     }
@@ -470,7 +471,7 @@ export function ThreadedComments<C extends ThreadedComment>({
       // The old preview is let go by the cleanup effect above.
       setAttachment({ url, type: 'image', preview: URL.createObjectURL(edit.file), photo: { original: edit.original, edits: edit.edits } });
     } catch {
-      toast.error(t('governance.uploadFailed'));
+      toast.error(t('comments.attachUploadFailed'));
     } finally {
       setUploading(false);
     }
@@ -663,7 +664,7 @@ export function ThreadedComments<C extends ThreadedComment>({
             className="flex items-center justify-between text-xs text-zinc-400 pb-1.5 overflow-hidden"
           >
             <span className="truncate">
-              {labels.replyingTo(replyTo.username ? `@${replyTo.username}` : replyTo.wallet_address.slice(0, 8))}
+              {labels.replyingTo(personHandle(replyTo, personName(replyTo)))}
             </span>
             <button
               type="button"

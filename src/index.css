@@ -1573,7 +1573,7 @@ html[data-theme='minimal'] :is([data-comment-tabs-pin], [data-comment-composer-p
   }
 
   /* Clear the bento shadow above the viewport in light tones. */
-  html:where([data-theme='light'], [data-theme='system'][data-system-tone='light']):not([data-jungle-phase])[data-sticky-scroll-hidden='true']
+  html:where([data-theme='light'], :is([data-theme='system'], [data-theme='scroller'])[data-system-tone='light']):not([data-jungle-phase])[data-sticky-scroll-hidden='true']
     [data-feed-nav-outer][data-nav-hide-desktop]:not([data-nav-hide='off']) {
     transform: translateY(calc(-100% - 3rem));
   }
@@ -1666,13 +1666,16 @@ html[data-theme="winter"] :is(body, #root, #app-root, [data-main-panel], [data-g
 }
 html[data-theme="winter"] {
   background-color: #071423 !important;
-  --nav-glass-base: rgb(7 20 35 / .57);
-  --nav-glass: rgb(155 211 251 / .09);
+  /* One bento on Winter: clear frost (blur + rim) with no colour fill, as
+     the Build header card already looked. Side panels, page bentos, the
+     sidebar, the tab pill and the bottom bar all share it. */
+  --nav-glass-base: transparent;
+  --nav-glass: transparent;
   --tint-glass-blur: blur(5px) saturate(120%);
   --glass-blur: blur(5px);
-  --tint-card: .54;
-  --tint-bento: .62;
-  --tint-bento-raised: .74;
+  --tint-card: 0;
+  --tint-bento: 0;
+  --tint-bento-raised: .12;
   --muted-foreground: 205 29% 76%;
 }
 [data-winter-sky] {
@@ -1809,8 +1812,9 @@ html[data-theme="horror"] {
 html[data-theme="hacker"] :is([data-feed-item], [data-side-panel], [data-page-bento], [data-feed-nav], [data-bottom-nav] > nav, [data-search-bento], [data-theme-option]) {
   border-radius: 0 !important;
 }
-html[data-theme="hacker"] :is([role="tab"][aria-selected="true"], [data-state="active"][role="tab"]),
-html[data-theme="hacker"] :is([role="tab"][aria-selected="true"], [data-state="active"][role="tab"]) svg {
+/* Kit chips fill green when picked, so they keep their own dark ink. */
+html[data-theme="hacker"] :is([role="tab"][aria-selected="true"], [data-state="active"][role="tab"]):not([data-kit-chip]),
+html[data-theme="hacker"] :is([role="tab"][aria-selected="true"], [data-state="active"][role="tab"]):not([data-kit-chip]) svg {
   color: rgb(57 255 136) !important;
 }
 /* Filled shared controls use the same material tokens as the active panels.
@@ -1859,7 +1863,7 @@ html:is([data-theme="glass"], [data-theme="cosmic"], [data-theme="hazy"], [data-
 html[data-theme="hacker"] { --theme-control-foreground: rgb(57 255 136); }
 html:is([data-theme="glass"], [data-theme="cosmic"], [data-theme="hazy"], [data-theme="swarms"], [data-theme="lavalamp"], [data-theme="winter"], [data-theme="island"], [data-theme="hacker"], [data-theme="horror"])
   :is([data-theme-button], button:is([class^="bg-white"], [class*=" bg-white"], [class^="bg-black"], [class*=" bg-black"], [class^="bg-zinc-"], [class*=" bg-zinc-"])):not([data-keep-dark]):not([data-keep-white]):not([class*="aspect-"])
-  :is(.text-black, .text-zinc-900, .text-zinc-800, .text-zinc-700) {
+  :is(.text-black, .text-zinc-900, .text-zinc-800, .text-zinc-700):not(:is(span, div, p, i, b, strong, small).bg-white, :is(span, div, p, i, b, strong, small).bg-white *) {
   color: var(--theme-control-foreground, #fff) !important;
 }
 
@@ -1887,6 +1891,43 @@ html[data-theme="winter"] {
   --glass-highlight: linear-gradient(155deg, rgb(196 232 255 / .10), rgb(179 224 255 / .015) 46%, rgb(155 211 251 / .05));
   --glass-edge-flat: inset 0 0 0 1px rgb(185 227 255 / .19), inset 0 1px 0 rgb(222 246 255 / .19);
   --glass-edge: var(--glass-edge-flat), 0 8px 28px rgb(0 10 24 / .26);
+}
+
+/* Use a tinted pane over moving snow so each scrolling post does not
+   sample the full background again on every paint. */
+html[data-theme="winter"] [data-feed-item] {
+  --glass-blur: none;
+  --tint-glass-blur: none;
+  /* No live blur on scrolling posts (it re-samples the snow every frame), so
+     a light veil stands in for the frost the other bentos get from blur. */
+  --tint-card: .42;
+  --glass-thin: .68;
+}
+
+/* Docked Public chat composer: the bare transparent textarea vanished into
+   the bright snow behind the sidebar, so it reads as a frosted field here.
+   The rim is an inset shadow, not a border, so the auto-resize height
+   (scrollHeight) still fits the text without a scrollbar. */
+html[data-theme="winter"]:not(#_):not(#_):not(#_) [data-sidebar-chat-composer] textarea.chat-text-input {
+  min-height: 40px;
+  padding: 9px 12px !important;
+  border: 0 !important;
+  border-radius: 12px !important;
+  background: var(--glass-highlight), rgb(9 26 44 / .62) !important;
+  backdrop-filter: blur(6px) saturate(120%);
+  -webkit-backdrop-filter: blur(6px) saturate(120%);
+  box-shadow: inset 0 0 0 1px rgb(185 227 255 / .34), inset 0 1px 0 rgb(222 246 255 / .16) !important;
+  color: #fff !important;
+  -webkit-text-fill-color: #fff;
+  caret-color: #e0f2fe;
+}
+html[data-theme="winter"]:not(#_):not(#_):not(#_) [data-sidebar-chat-composer] textarea.chat-text-input:focus-visible {
+  box-shadow: inset 0 0 0 1px rgb(205 236 255 / .62), inset 0 1px 0 rgb(222 246 255 / .22) !important;
+}
+html[data-theme="winter"]:not(#_):not(#_):not(#_) [data-sidebar-chat-composer] textarea.chat-text-input::placeholder {
+  color: rgb(226 242 255 / .82) !important;
+  -webkit-text-fill-color: rgb(226 242 255 / .82) !important;
+  opacity: 1;
 }
 
 /* Post bentos — thin glass. */
@@ -7031,6 +7072,39 @@ html body [data-video-card] [data-video-inline-tools] button {
   html[data-theme="immersive"] [data-cinematic]:not([data-cinematic-first]) [data-video-card] [data-card-head]:not([data-card-head="plain"]) { right: 3.5rem; }
 }
 
+/* Phone videos keep identity and actions in flow, outside playback.
+   Leave warnings, ads, live and audio cards on their own layouts. */
+@media (max-width: 639px) {
+  html[data-theme="immersive"] [data-cinematic] [data-video-card][data-feed-video]:has(> [data-media-full]):has(> [data-card-head]) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+
+    & > [data-media-full] {
+      grid-area: 1 / 1;
+    }
+    & > [data-media-full]::after {
+      content: none;
+    }
+    & > [data-card-head] {
+      grid-area: 2 / 1;
+      position: relative;
+      inset: auto;
+      align-items: center;
+      margin: 0.625rem 0.875rem 0;
+    }
+    & [data-head-options],
+    & [data-head-boost] {
+      display: flex !important;
+    }
+    & [data-card-info] > [data-caption-options] {
+      display: none;
+    }
+    & [data-card-info] > [data-caption-options] + .relative {
+      padding-right: 0;
+    }
+  }
+}
+
 /* Suppress theme glass frames while preserving keyboard focus outlines. */
 html body [data-video-card] [data-video-inline-tools] button::before,
 html body [data-video-card] [data-video-inline-tools] button::after {
@@ -7593,7 +7667,7 @@ html[data-chat-fx="grow"][data-chat-fx-dir="close"]::view-transition-new(root) {
 /* Menu account switcher: overlapping faces are cut apart by a ring in the
    sheet's own tone, so light sheets get a light ring. */
 html[data-theme='light'] [data-menu-account-switcher] > span > span,
-html[data-theme='system'][data-system-tone='light'] [data-menu-account-switcher] > span > span {
+html:is([data-theme='system'], [data-theme='scroller'])[data-system-tone='light'] [data-menu-account-switcher] > span > span {
   --tw-ring-color: rgb(255 255 255 / 0.9);
 }
 
@@ -7662,16 +7736,16 @@ html:is([data-theme="light"], [data-system-tone="light"]) :is(
     scrollbar-color: #ffffff #000000;
   }
   html[data-theme="light"],
-  html[data-theme="system"][data-system-tone="light"] {
+  html:is([data-theme="system"], [data-theme="scroller"])[data-system-tone="light"] {
     scrollbar-color: #0b0b0c #f2f2f3;
   }
   /* Safari only reads the -webkit- rules. */
   html::-webkit-scrollbar { display: block; width: 8px; background: #000000; }
   html::-webkit-scrollbar-thumb { background: #ffffff; border-radius: 8px; border: 2px solid #000000; }
   html[data-theme="light"]::-webkit-scrollbar,
-  html[data-theme="system"][data-system-tone="light"]::-webkit-scrollbar { background: #f2f2f3; }
+  html:is([data-theme="system"], [data-theme="scroller"])[data-system-tone="light"]::-webkit-scrollbar { background: #f2f2f3; }
   html[data-theme="light"]::-webkit-scrollbar-thumb,
-  html[data-theme="system"][data-system-tone="light"]::-webkit-scrollbar-thumb { background: #0b0b0c; border-color: #f2f2f3; }
+  html:is([data-theme="system"], [data-theme="scroller"])[data-system-tone="light"]::-webkit-scrollbar-thumb { background: #0b0b0c; border-color: #f2f2f3; }
   /* The page and feed overlay keep their own scroll positions. The overlay
      uses the global hidden scrollbar. Restore the feed bar on Back. */
   html:has(main[data-post-route], [data-post-page], [data-post-overlay], [data-post-loading]) { scrollbar-width: none; }
@@ -7728,4 +7802,58 @@ html[data-text-dir="rtl"] [data-explore-list-section] > header [data-explore-lis
 }
 html[data-text-dir="rtl"] [data-explore-list-section] > header [data-explore-list-action] svg {
   transform: scaleX(-1);
+}
+
+@media (max-width: 639px) {
+  html[data-theme="immersive"] [data-feed-island][data-phone-home] {
+    top: env(safe-area-inset-top, 0px) !important;
+    width: 100%;
+    height: 96px;
+  }
+  html[data-theme="immersive"] [data-phone-home] > [data-feed-island-surface] { display: none; }
+  html[data-theme="immersive"] [data-phone-home] > .absolute { top: 52px; }
+  html[data-theme="immersive"] [data-phone-home] [data-feed-island-menu] {
+    width: min(18rem, 96vw);
+    margin-inline: auto;
+  }
+  html[data-theme="immersive"]:has([data-phone-home]) #app-root [data-feed-root] [data-feed-item][data-cinematic-first] {
+    padding-top: calc(env(safe-area-inset-top, 0px) + 96px) !important;
+  }
+  html[data-theme="immersive"] #app-root [data-bottom-nav] {
+    padding: 0 0 env(safe-area-inset-bottom, 0px);
+    background: #101010;
+  }
+  html[data-theme="immersive"] #app-root [data-bottom-nav] > nav:not(#_):not(#_) {
+    max-width: 100% !important;
+    border-radius: 0 !important;
+    border: 0 !important;
+    background: #101010 !important;
+    box-shadow: none !important;
+  }
+}
+
+/* Heart on posts, Shorts and comments (HeartIcon.tsx). The glow sits outside
+   the 24 box, so the icon never clips it. */
+.riftn-heart { overflow: visible; }
+.riftn-heart__line { transition: opacity 180ms ease-out; }
+.riftn-heart__fill {
+  transform-box: fill-box;
+  transform-origin: center;
+  opacity: 0;
+  transform: scale(0.85);
+  transition: opacity 180ms ease-in, transform 180ms ease-in;
+  filter: drop-shadow(0 0 4px rgba(255, 45, 85, 0.55));
+}
+html[data-system-tone="light"] .riftn-heart__fill,
+html[data-theme="light"] .riftn-heart__fill { filter: drop-shadow(0 0 4px rgba(255, 45, 85, 0.28)); }
+.riftn-heart[data-liked] .riftn-heart__line { opacity: 0; }
+.riftn-heart[data-liked] .riftn-heart__fill { opacity: 1; transform: scale(1); transition: none; }
+.riftn-heart[data-liked][data-grow] .riftn-heart__fill { animation: riftn-heart-grow 280ms ease-out; }
+@keyframes riftn-heart-grow {
+  from { opacity: 0; transform: scale(0.6); }
+  to { opacity: 1; transform: scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .riftn-heart__line, .riftn-heart__fill { transition: none; }
+  .riftn-heart[data-liked][data-grow] .riftn-heart__fill { animation: none; }
 }

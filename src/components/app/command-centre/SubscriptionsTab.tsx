@@ -21,6 +21,7 @@ import {
 import { format, isPast, differenceInDays } from 'date-fns';
 import { cn } from '@/lib/utils';
 import { useTokenPrices } from '@/hooks/use-token-prices';
+import { PersonName } from '@/components/app/person/PersonName';
 
 const cardClass = "rounded-2xl p-5 bg-zinc-900 border border-zinc-800";
 
@@ -53,8 +54,9 @@ function SubscriptionRow({ sub, index }: { sub: Subscription; index: number }) {
   const currency = (planChain?.currency || sub.plan?.currency || 'DHB').toUpperCase();
   const creatorAddress = sub.creatorAddress || sub.plan?.address;
   const creatorShort = creatorAddress
-    ? `${creatorAddress.slice(0, 6)}...${creatorAddress.slice(-4)}`
+    ? <PersonName address={creatorAddress} />
     : t('subscriptions.unknown');
+  const creatorInitials = (creatorAddress || '').slice(2, 4).toUpperCase();
 
   return (
     <tr className="text-zinc-400 transition-colors hover:bg-white/[0.02]">
@@ -63,7 +65,7 @@ function SubscriptionRow({ sub, index }: { sub: Subscription; index: number }) {
         <div className="flex items-center gap-3">
           <Avatar className="w-8 h-8">
             <AvatarFallback className="bg-zinc-700 text-white text-xs">
-              {creatorShort.slice(2, 4).toUpperCase()}
+              {creatorInitials}
             </AvatarFallback>
           </Avatar>
           <span className="text-white text-sm font-medium">{creatorShort}</span>

@@ -24,6 +24,7 @@ import {
 } from '@/hooks/use-community-admin';
 import { useDeHubProfile } from '@/hooks/use-dehub-profile';
 import type { Community, CommunityMember } from '@/hooks/use-communities';
+import { personName } from '@/lib/person-name';
 
 const REASON_MAX = 200;
 
@@ -65,7 +66,7 @@ export function RestrictionDialog({ community, membership, target, mode, open, o
   }, [open, mode, wallet, setReason]);
 
   const displayName =
-    profile?.name || (wallet ? `${wallet.slice(0, 6)}...${wallet.slice(-4)}` : '');
+    personName(profile);
 
   const isBan = mode === 'ban';
   const isPending = isBan

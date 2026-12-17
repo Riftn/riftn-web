@@ -6,6 +6,7 @@ import { useStableNavigate } from '@/hooks/use-stable-navigate';
 import { useTranslation } from 'react-i18next';
 import { motion } from 'framer-motion';
 import { useAppTheme } from '@/contexts/ThemeContext';
+import { isLightChoice } from '@/lib/theme-light';
 import { cn } from '@/lib/utils';
 import { preloadRoute } from '@/lib/route-preload';
 import { isHomePath } from '@/lib/home-path';
@@ -18,6 +19,8 @@ import { menuIconKey } from './nav-icon-keys';
 import AssistantNavIcon from '@/components/ui/AssistantNavIcon';
 import { NotificationBell } from './NotificationBell';
 import { MessagesNavGlyph } from './MessagesNavGlyph';
+import { useChristmasDecor } from '@/lib/christmas-decor';
+import { LazyXmasHat, LazyXmasHomeIcon } from '@/components/app/christmas/xmas-decor-lazy';
 
 import { formatCount } from '@/lib/format-count';
 // Map nav item labels to i18n keys. Exported because the menu-search filter
@@ -33,7 +36,7 @@ export const NAV_LABEL_KEYS: Record<string, string> = {
   Home: 'nav.home', Explore: 'nav.explore', Prompt: 'nav.prompt', Notifications: 'nav.notifications',
   Messages: 'nav.messages', Assistant: 'nav.assistant', Leaderboard: 'nav.leaderboard',
   Editor: 'creator.editor', Creator: 'commandCentre.creator',
-  Bookmarks: 'nav.bookmarks', Settings: 'nav.settings', Profile: 'nav.profile', Blog: 'nav.blog',
+  Bookmarks: 'nav.bookmarks', 'My Files': 'myFiles.navTile', Books: 'books.navTile', Settings: 'nav.settings', Profile: 'nav.profile', Blog: 'nav.blog',
   Friends: 'chatTabs.sFriends', Feedback: 'stats.feedback.title', 'Command': 'nav.command', 'Command Centre': 'nav.commandCentre', Wallet: 'nav.wallet', Docs: 'nav.docs', 'Feature Requests': 'nav.featureRequests', Staking: 'nav.staking', SuperPowers: 'superpowers.title', Earnings: 'nav.earnings', Activity: 'nav.activity', Governance: 'nav.governance', Moderation: 'nav.moderation', DAO: 'nav.dao', Communities: 'nav.communities', Events: 'nav.events', Careers: 'nav.careers', Converter: 'nav.converter', Migrate: 'migrate.title', Fractions: 'nav.market', Glossary: 'nav.glossary', Guide: 'nav.guide', Stats: 'nav.stats', Arcade: 'nav.arcade', PlayCoins: 'nav.playcoins', Apps: 'miniApps.store.title',
   // Search-only destinations (nav-search.ts). The three feed surfaces reuse the
   // keys the feed tabs already ship, so they arrive translated for free.
@@ -51,7 +54,7 @@ export const NAV_LABEL_KEYS: Record<string, string> = {
   // Page titles where the page has one, so the menu row reads the same as the
   // heading it opens.
   Bounties: 'work.title', Affiliate: 'nav.affiliate', Stores: 'stores.title',
-  Usernames: 'usernames.title', 'NFT Market': 'nftMarket.title', Accounts: 'accounts.title',
+  Usernames: 'usernames.title', 'NFT Market': 'fractions.tabCollect', Accounts: 'accounts.title',
   // Borrows the drawer's key rather than minting a `nav.` twin: `sidebar.logOut`
   // is already translated in all 110 locales, and the two controls should not be
   // able to drift into saying different things.
@@ -78,6 +81,17 @@ interface SidebarNavItemProps {
   layoutId?: string;
   /** Optional callback to register the active desktop nav item DOM node for an overlay indicator */
   registerActiveRef?: (el: HTMLElement | null) => void;
+}
+
+/** Christmas decorations: the avatar in a box of its own size, with the hat on top. */
+function XmasAvatarHat({ on, children }: { on: boolean; children: React.ReactNode }) {
+  if (!on) return <>{children}</>;
+  return (
+    <span className="relative z-10 inline-flex flex-shrink-0">
+      {children}
+      <LazyXmasHat style={{ zIndex: 11 }} />
+    </span>
+  );
 }
 
 function getDesktopTextColor(theme?: string) {
@@ -112,11 +126,13 @@ function SidebarNavItemInner({
   const hasRegister = !!registerActiveRefProp;
   const { t } = useTranslation();
   const { theme, themeChoice } = useAppTheme();
+  // Christmas decorations: snowy Home and a hat on your avatar (the bell wears its own).
+  const xmas = useChristmasDecor() && variant === 'desktop';
   const translatedLabel = t(NAV_LABEL_KEYS[item.label] || item.label, item.label);
   const itemRef = useRef<HTMLAnchorElement | HTMLButtonElement | null>(null);
   const isDesktop = variant === 'desktop';
-  const desktopTextColor = getDesktopTextColor(themeChoice === 'system-light' ? themeChoice : theme);
-  const isLightTheme = (theme === 'light' || themeChoice === 'system-light');
+  const desktopTextColor = getDesktopTextColor(isLightChoice(themeChoice) ? 'light' : theme);
+  const isLightTheme = isLightChoice(themeChoice);
   const desktopHoverClass = isLightTheme ? 'hover:font-semibold' : 'hover:bg-zinc-800/50';
 
   // Layout effect so the sidebar learns about the new active row before the
@@ -170,6 +186,8 @@ function SidebarNavItemInner({
     <MessagesNavGlyph unread={notificationCount ?? 0} className={className} />
   ) : isDesktop && item.path === '/app/assistant' ? (
     <AssistantNavIcon className={className} />
+  ) : xmas && isHome ? (
+    <LazyXmasHomeIcon className={className} fallback={<item.icon className={className} />} />
   ) : !isDesktop && item.path !== '/app/messages' && item.themedIcon ? (
     <ThemedIcon icon={item.themedIcon} alt="" className={cn(className, 'object-contain')} />
   ) : (
@@ -295,6 +313,7 @@ function SidebarNavItemInner({
     >
       {glassIndicator}
       {showAvatar ? (
+        <XmasAvatarHat on={xmas}>
         <Avatar data-own-avatar className={cn(
           "relative z-10 flex-shrink-0 ",
           isDesktop ? "w-9 h-9" : "w-10 h-10"
@@ -306,6 +325,7 @@ function SidebarNavItemInner({
             {avatarFallback || 'U'}
           </AvatarFallback>
         </Avatar>
+        </XmasAvatarHat>
       ) : (
         <div className={cn(
           theme === 'glass' && "!bg-transparent",

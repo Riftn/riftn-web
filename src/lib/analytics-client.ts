@@ -62,6 +62,8 @@ function load(): void {
           };
         },
         autocapture: false,
+        // Automatic scroll depth reads layout on every captured feed scroll.
+        disable_scroll_properties: true,
         disable_session_recording: true,
         disable_surveys: true,
         respect_dnt: true,

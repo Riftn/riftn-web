@@ -1,4 +1,5 @@
 import { useTranslation as _useCopy } from 'react-i18next';
+import { buildAvatarUrl } from "@/lib/media-url";
 import { useVideoDownload } from "@/hooks/use-video-download";
 import { LibraryManager } from './LibraryManager';
 import { useAuth } from "@/contexts/AuthContext";
@@ -441,7 +442,7 @@ function ResultViewer({
     }
     if (!job.url) return;
     if (job.kind === "video") {
-      await downloadVideo({ url: job.url, title: "dehub-video-" + job.id, username: user?.username });
+      await downloadVideo({ url: job.url, title: "dehub-video-" + job.id, username: user?.username, avatarUrl: buildAvatarUrl(user?.address || "", user?.avatarImageUrl || user?.avatarUrl, 1024) });
       return;
     }
     const filename = `dehub-${job.kind}-${job.id}.${extensionFor(job)}`;
@@ -465,7 +466,7 @@ function ResultViewer({
     a.click();
     a.remove();
     if (objectUrl) setTimeout(() => URL.revokeObjectURL(objectUrl!), 30_000);
-  }, [job, downloadVideo, user?.username]);
+  }, [job, downloadVideo, user?.username, user?.address, user?.avatarImageUrl, user?.avatarUrl]);
 
   const failed = job.status === 'failed' || job.status === 'cancelled';
 

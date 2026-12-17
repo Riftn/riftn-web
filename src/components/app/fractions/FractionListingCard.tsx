@@ -16,11 +16,11 @@ import { DhbCoin } from '@/components/app/DhbAmount';
 import Users from "@/components/ui/cut-icons/communities";
 
 import { FractionThumb } from './FractionThumb';
-import { truncateAddress } from '@/lib/api/token-holders';
 import { useTokenPrices } from '@/hooks/use-token-prices';
 import { SellerTrustBadge } from './SellerTrustBadge';
 import { TOTAL_FRACTIONS, type FractionListing, type FractionSellerStats } from '@/hooks/use-fraction-marketplace';
 import dehubCoin from '@/assets/dehub-coin.png';
+import { PersonName } from '@/components/app/person/PersonName';
 
 interface FractionListingCardProps {
   listing: FractionListing;
@@ -80,7 +80,7 @@ export const FractionListingCard = memo(function FractionListingCard({
         </h3>
         <p className="text-xs text-zinc-400 truncate flex items-center gap-1">
           <Users className="w-3 h-3 shrink-0" />
-          {listing.creator_username || truncateAddress(listing.seller_address)}
+          <PersonName address={listing.seller_address} person={{ username: listing.creator_username }} />
         </p>
 
         {free ? (

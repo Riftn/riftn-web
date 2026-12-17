@@ -1,5 +1,6 @@
 import type { ShelfEntry, StoryItem } from '@/lib/api/dehub/stories';
 import { formatRelativeTime } from '@/i18n/date-locale';
+import { personName } from '@/lib/person-name';
 
 /** "now", "12m", "5h": how long ago a moment went up. */
 export function ageLabel(iso: string | null | undefined, now = Date.now()): string {
@@ -30,5 +31,5 @@ export function playable(items: StoryItem[]): StoryItem[] {
   return items.filter(it => it.status === 'ready' && (it.mediaUrl || it.posterUrl));
 }
 
-export const handleOf = (a: { username: string | null; address: string }) => a.username || a.address.slice(0, 6);
+export const handleOf = (a: { username: string | null; address: string }) => personName({ username: a.username });
 export const nameOf = (a: { displayName: string | null; username: string | null; address: string }) => a.displayName || handleOf(a);

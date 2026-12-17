@@ -13,6 +13,8 @@ import { Star } from 'lucide-react';
 import { useGroupDirectory, type GroupSort } from '@/hooks/use-group-directory';
 import Plus from "@/components/ui/cut-icons/add";
 import Search from "@/components/ui/cut-icons/search";
+import Diamond from "@/components/ui/cut-icons/diamond";
+import Trending from "@/components/ui/cut-icons/trending";
 
 import { IslandAction, PageBody, PageIsland, PageTabs, usePhonePill } from '@/components/app/page-kit/PageKit';
 import { CleanWords } from '@/components/app/clean/CleanKit';
@@ -193,10 +195,10 @@ export default function CommunitiesPage() {
             </div>
             {!phone && tab === 'communities' && (<>
             <IslandAction label={_copy("copy.18fdd549b2ed", { defaultValue: "New" })} active={sortMode === 'new'} onClick={() => setSortMode(sortMode === 'new' ? 'top' : 'new')}>
-              <span className="text-base leading-none">💎</span>
+              <Diamond className="h-[18px] w-[18px]" />
             </IslandAction>
             <IslandAction label={_copy("copy.0ec53894d032", { defaultValue: "Hot" })} active={sortMode === 'hot'} onClick={() => setSortMode(sortMode === 'hot' ? 'top' : 'hot')}>
-              <span className="text-base leading-none">🔥</span>
+              <Trending className="h-[18px] w-[18px]" />
             </IslandAction>
             </>)}
           </div>

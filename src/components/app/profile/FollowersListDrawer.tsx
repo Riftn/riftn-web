@@ -58,6 +58,7 @@ import { playFollowBackChime } from '@/lib/follow-back-chime';
 import { BadgedName } from '@/components/app/BadgedName';
 import { formatCount } from '@/lib/format-count';
 import { profilePath } from '@/lib/profile-path';
+import { personName, personHandle } from '@/lib/person-name';
 
 const PAGE_SIZE = 30;
 const LIST_CHUNK = 100;
@@ -96,11 +97,6 @@ function readSavedSort(): NetworkSort | null {
   } catch {
     return null;
   }
-}
-
-function truncateAddress(address: string): string {
-  if (address.length <= 10) return address;
-  return `${address.slice(0, 6)}…${address.slice(-4)}`;
 }
 
 function getErrorMessage(error: unknown): string {
@@ -159,7 +155,7 @@ function mapFollowListItem(item: FollowListItem): UserListItem {
 }
 
 function nameOf(user: UserListItem) {
-  return user.displayName || user.username || truncateAddress(user.address);
+  return personName(user);
 }
 
 /** Client order for a list's members, which are all loaded at once. */
@@ -230,7 +226,7 @@ const NetworkRow = memo(function NetworkRow({ user, isNew, isSelf, showFollowsYo
           </BadgedName>
           <span className="flex min-w-0 items-center gap-1 text-[13px] leading-5 text-zinc-400">
             <span className="truncate">
-              {user.username ? `@${user.username.replace('@', '')}` : truncateAddress(user.address)}
+              {personHandle(user)}
             </span>
             {isNew && (
               <span className="shrink-0 rounded border border-current px-1 text-[11px] font-semibold text-white">{t('follow.new', 'New')}</span>

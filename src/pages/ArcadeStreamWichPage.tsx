@@ -35,6 +35,7 @@ import {
   type GamePlayer, type StreamWichMe, type StreamWichSkin, type StreamWichState, type StreamWichUpgradeKind,
 } from '@/lib/api/dehub/games';
 import { getMyPet } from '@/lib/api/dehub/stream-pet';
+import { personName, personHandle } from '@/lib/person-name';
 
 const PAGE_URL = 'https://riftn.com/arcade/streamwich';
 const OG_IMAGE = 'https://riftn.com/og/arcade-streamwich.jpg';
@@ -43,7 +44,7 @@ const NOTE_MAX = 80;
 const errorText = (error: unknown) => (error instanceof Error ? error.message : String(error));
 const short = (n: number) => formatCount(Math.floor(n));
 const nameOf = (p: GamePlayer | null | undefined) =>
-  !p ? '' : p.username ? `@${p.username}` : p.displayName || `${p.address.slice(0, 6)}…`;
+  !p ? '' : personHandle(p, personName(p));
 
 const UPGRADE_ICONS: Record<StreamWichUpgradeKind, typeof Mic> = { mic: Mic, light: Lightbulb, cam: Camera, crew: Users, studio: Clapperboard };
 const UPGRADE_NAMES: Record<StreamWichUpgradeKind, string> = { mic: 'Better mic', light: 'Ring light', cam: '4K camera', crew: 'Snack crew', studio: 'Studio' };

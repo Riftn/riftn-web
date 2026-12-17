@@ -17,6 +17,7 @@ import { getAffiliateShareImageUrl } from "@/lib/affiliateShareImage";
 import { DEFAULT_AFFILIATE_LANDING, ownLandingCtaLabel, ownLandingHeadline, ownLandingMessage, parseLandingCtas, withAffiliateRef, type AffiliateLandingCustomization } from "@/lib/affiliate";
 import { API_ORIGIN } from '@/lib/api/api-origin';
 import { APP_STORE_URL, GOOGLE_PLAY_URL } from '@/lib/desktop-app';
+import { someone } from '@/lib/person-name';
 
 
 const SITE = typeof window !== "undefined" ? window.location.origin : "https://riftn.com";
@@ -40,11 +41,8 @@ export default function ReferralLanding() {
   const [landing, setLanding] = useState<AffiliateLandingCustomization>(DEFAULT_AFFILIATE_LANDING);
   const [hasCustomHeadline, setHasCustomHeadline] = useState(false);
 
-  // PNG for OG/social meta (cached cross-platform), SVG for the fast in-page preview.
-  // Bump `v` whenever the share-image renderer changes so social platforms and browsers refetch.
-  const SHARE_IMG_VERSION = "6";
-  const ogImage = `${getAffiliateShareImageUrl(code, 1200, 630, "png")}&v=${SHARE_IMG_VERSION}`;
-  const baseShareImage = `${getAffiliateShareImageUrl(code, 1200, 630, "svg")}&v=${SHARE_IMG_VERSION}`;
+  const ogImage = getAffiliateShareImageUrl(code);
+  const baseShareImage = getAffiliateShareImageUrl(code, "welcome");
   const shareImage = imgRetry > 0 ? `${baseShareImage}&r=${imgRetry}` : baseShareImage;
   const pageUrl = `${SITE}/r/${code}`;
   const shareUrl = subId ? `${pageUrl}?sub=${encodeURIComponent(subId)}` : pageUrl;
@@ -131,7 +129,7 @@ export default function ReferralLanding() {
       if (!resolved) {
         const sn = data?.share_name?.trim();
         if (sn) resolved = sn;
-        else if (data?.owner_address) resolved = `${data.owner_address.slice(0, 6)}…${data.owner_address.slice(-4)}`;
+        else if (data?.owner_address) resolved = someone();
       }
       if (!cancelled && resolved) setInviter(resolved);
     })();
@@ -149,17 +147,19 @@ export default function ReferralLanding() {
     recordAffiliateClick(code, getPersistedViewerAddress());
   }, [code, valid]);
 
+  useEffect(() => { setImgRetry(0); setImgLoaded(false); }, [code]);
+
   // Preload the share image immediately — its URL only depends on the code,
   // so it downloads in parallel with the inviter lookup instead of after it.
   useEffect(() => {
-    if (!valid || deepLink) return;
+    if (!valid || deepLink || imgRetry > 3) return;
     let cancelled = false;
     const img = new Image();
     img.onload = () => { if (!cancelled) setImgLoaded(true); };
     img.onerror = () => {
       if (cancelled) return;
       if (imgRetry < 3) setTimeout(() => setImgRetry((n) => n + 1), 600 * (imgRetry + 1));
-      else setImgLoaded(true);
+      else setImgRetry(4);
     };
     img.src = shareImage;
     return () => { cancelled = true; };
@@ -200,37 +200,36 @@ export default function ReferralLanding() {
       {/* No loading gate — the page shell (headline, code, CTAs) paints
           instantly; the inviter's name and share image fade in as their
           fetches resolve. This is a new user's first touch of Riftn. */}
-      <main data-glass-page className="min-h-screen bg-black text-white flex items-center justify-center px-6 py-16">
-        <div className="max-w-3xl w-full text-center space-y-8 animate-in fade-in duration-500">
+      <main data-glass-page className="min-h-screen bg-black text-white flex items-center justify-center px-4 py-8">
+        <div className="max-w-2xl w-full text-center space-y-5 animate-in fade-in duration-500">
           {valid ? (
             <>
-              <p className="text-sm uppercase tracking-[0.3em] text-white/50">{t('referral.youveBeenInvited')}</p>
-              <h1 className="text-4xl md:text-6xl font-bold leading-tight flex flex-col items-center gap-4">
+              {imgRetry <= 3 && <div className="mx-auto max-w-2xl overflow-hidden rounded-2xl border border-white/10 bg-white/[0.02] aspect-[5/2] relative">
+                {!imgLoaded && <div className="absolute inset-0 animate-pulse bg-white/[0.04]" aria-hidden="true" />}
+                <img
+                  src={shareImage}
+                  alt={inviter ? t('referral.inviterInvitedYou', { inviter }) : t('referral.dehubInvite')}
+                  width={1200}
+                  height={480}
+                  className={`absolute inset-0 w-full h-full block transition-opacity duration-500 ${imgLoaded ? "opacity-100" : "opacity-0"}`}
+                />
+              </div>}
+              <h1 className="text-3xl md:text-4xl font-bold leading-tight text-balance break-words">
                 {hasCustomHeadline ? (
                   <span>{landing.headline}</span>
                 ) : inviter ? (
                   <>
-                    <span>{inviter}</span>
+                    <span>{inviter}</span>{" "}
                     <span>{t('referral.invitedYouToDehub')}</span>
                   </>
                 ) : (
                   <span>{t('referral.youveBeenInvitedToDehub')}</span>
                 )}
               </h1>
-              <p className="mx-auto max-w-2xl text-lg text-white/70 whitespace-pre-line">{landing.message}</p>
+              <p className="mx-auto max-w-2xl text-base text-white/70 whitespace-pre-line">{landing.message}</p>
               <p className="text-lg text-white/70">
                 {t('referral.joinWithCode')} <span className="font-mono font-bold tracking-[0.3em] text-white">{code}</span>
               </p>
-              <div className="mx-auto max-w-2xl overflow-hidden rounded-2xl border border-white/10 bg-white/[0.02] aspect-[1200/630] relative">
-                {!imgLoaded && <div className="absolute inset-0 animate-pulse bg-white/[0.04]" aria-hidden="true" />}
-                <img
-                  src={shareImage}
-                  alt={inviter ? t('referral.inviterInvitedYou', { inviter }) : t('referral.dehubInvite')}
-                  width={1200}
-                  height={630}
-                  className={`absolute inset-0 w-full h-full block transition-opacity duration-500 ${imgLoaded ? "opacity-100" : "opacity-0"}`}
-                />
-              </div>
               {landing.ctas.length > 0 && (
                 <nav aria-label={t('referral.moreDestinations')} className="mx-auto grid max-w-2xl grid-cols-2 gap-3 sm:grid-cols-3">
                   {landing.ctas.map((cta, i) => (

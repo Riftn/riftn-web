@@ -6,6 +6,7 @@ import { Input } from '@/components/ui/input';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { formatCount } from '@/lib/format-count';
 import type { FeatureRequest } from '@/hooks/use-feature-requests';
+import { personHandle, someone } from '@/lib/person-name';
 
 type Person = { wallet: string; username: string | null };
 
@@ -38,7 +39,7 @@ export function BuildPersonPicker({ person, onPick, rows }: {
   }, [rows]);
   const q = query.trim().replace(/^@/, '').toLowerCase();
   const shown = (q ? people.filter(p => (p.username || p.wallet).toLowerCase().includes(q)) : people).slice(0, 60);
-  const label = (p: { wallet: string; username: string | null }) => p.username ? `@${p.username}` : `${p.wallet.slice(0, 6)}…${p.wallet.slice(-4)}`;
+  const label = (p: { wallet: string; username: string | null }) => personHandle(p, someone());
 
   if (person) {
     return (

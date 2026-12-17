@@ -808,6 +808,9 @@ export function ActionBar({
       // The third tap upgrades to ❤️ even though the second tap's 👍 already
       // set isLiked, so only the plain like defers to an existing positive vote.
       if (reaction === 'like' && isLiked) return;
+      // A phone double tap sends the preferred reaction only when you have no
+      // positive reaction yet; it never swaps one you already chose.
+      if (detail.preferred && isLiked) return;
       // Past the guards, so this one is really happening: tell the burst to
       // draw. It listens here rather than to the gesture so a refused tap
       // stays silent instead of replaying a like that never moved.
@@ -943,6 +946,9 @@ export function ActionBar({
       return;
     }
     if (onRepost) {
+      // Signed out: the card's call can only fail, so ask for sign-in instead
+      // of flashing "Reposted!" and a +1 that rolls straight back.
+      if (!isAuthenticated) { setSheetOpen(false); openLoginModal(); return; }
       setRepostDelta(prev => prev + 1);
       setIsReposted(true);
       if (postId) markReposted(postId);
@@ -962,6 +968,7 @@ export function ActionBar({
 
   const handleUndoRepost = () => {
     if (onRepost) {
+      if (!isAuthenticated) { setSheetOpen(false); openLoginModal(); return; }
       setRepostDelta(prev => prev - 1);
       setIsReposted(false);
       if (postId) unmarkReposted(postId);
@@ -1331,7 +1338,7 @@ export function ActionBar({
               <ReactionEmoji reaction={thumbGlyph} animate={thumbGlyph === myReaction} />
             </span>
           ) : (
-            <ThumbIcon heart={showHeart} down={thumbDown} nod={thumbMine} className={cn(FEED_ICON_CLASS.like, showHeart && "scale-[0.92]", thumbMine && "fill-current", showHeart && thumbMine && LIKED_HEART_CLASS)} />
+            <ThumbIcon heart={showHeart} down={thumbDown} nod={thumbMine} className={cn(FEED_ICON_CLASS.like, thumbMine && "fill-current", showHeart && thumbMine && LIKED_HEART_CLASS)} />
           )}
           {!compact && (
             <span className="text-xs text-zinc-400">{formatCount(thumbCount)}</span>

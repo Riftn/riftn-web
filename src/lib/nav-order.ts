@@ -53,8 +53,13 @@ export const RETIRED_NAV_IDS: Readonly<Record<string, string>> = {
   'nav.activity': 'fractions.title',
 };
 
-// The renamed Market keeps its original shared id, including in hidden lists.
-const sharedId = (id: string) => id === 'nav.market' ? 'fractions.title' : id;
+// Renamed rows keep their original shared id, including in hidden lists:
+// the Market (once Fractions) and NFTs & Fractions (once NFT Market).
+const SHARED_IDS: Readonly<Record<string, string>> = {
+  'nav.market': 'fractions.title',
+  'fractions.tabCollect': 'nftMarket.title',
+};
+const sharedId = (id: string) => SHARED_IDS[id] ?? id;
 
 /** The id to keep for a saved id: its new home if the row was retired. */
 export const liveNavId = (id: string): string =>

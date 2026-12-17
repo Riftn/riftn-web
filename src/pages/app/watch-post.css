@@ -83,6 +83,23 @@
     border-radius: inherit;
   }
 
+  /* Glass themes: comments open beside the video sit on the card's own glass.
+     Only the picture keeps its black; the frame behind the discussion and the
+     control strip under both stay clear. The id beats the canvas themes'
+     untagged-slab nets, which would otherwise repaint the frame. */
+  html:is([data-theme="glass"], [data-theme="cosmic"], [data-theme="hazy"], [data-theme="swarms"], [data-theme="lavalamp"], [data-theme="winter"], [data-theme="war"], [data-theme="osaka"], [data-theme="jungle"], [data-theme="island"], [data-theme="hacker"], [data-theme="horror"]) :is(#app-root, #root) [data-watch-inline] [data-watch-aspect] {
+    background-color: transparent !important;
+    background-image: none !important;
+  }
+
+  html:is([data-theme="glass"], [data-theme="cosmic"], [data-theme="hazy"], [data-theme="swarms"], [data-theme="lavalamp"], [data-theme="winter"], [data-theme="war"], [data-theme="osaka"], [data-theme="jungle"], [data-theme="island"], [data-theme="hacker"], [data-theme="horror"]) :is(#app-root, #root) [data-watch-inline] [data-watch-aspect] > [data-video-picture] {
+    background-color: #000;
+  }
+
+  html:is([data-theme="glass"], [data-theme="cosmic"], [data-theme="hazy"], [data-theme="swarms"], [data-theme="lavalamp"], [data-theme="winter"], [data-theme="war"], [data-theme="osaka"], [data-theme="jungle"], [data-theme="island"], [data-theme="hacker"], [data-theme="horror"]) :is(#app-root, #root) [data-watch-inline] [data-watch-aspect] [data-video-control-strip] {
+    background-color: transparent !important;
+  }
+
   [data-watch-inline] > [data-watch-anchor]:has(> :not([hidden])),
   [data-watch-split] > [data-watch-anchor]:has(> :not([hidden])),
   [data-watch-anchor][data-rail-discussion]:has(> :not([hidden])) {

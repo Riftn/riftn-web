@@ -11,6 +11,7 @@ import type { SavedMessage } from '@/lib/api/dehub/saved-messages';
 import { isEncryptedContent } from '@/lib/dm-e2ee/crypto';
 import { buildAvatarUrl } from '@/lib/media-url';
 import { cn } from '@/lib/utils';
+import { personName } from '@/lib/person-name';
 
 const ICON_BTN = 'flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-zinc-400 [@media(hover:hover)]:hover:bg-white/10 [@media(hover:hover)]:hover:text-white';
 
@@ -107,7 +108,7 @@ export function SavedMessageLine({ item, pinned = false, onOpen, onPin, onMove, 
   const mine = message?.author === 'me';
   const sender = message?.sender;
   const name = mine ? t('savedFolders.you', { defaultValue: 'You' })
-    : sender?.displayName || sender?.username || (sender?.address ? `${sender.address.slice(0, 6)}…${sender.address.slice(-4)}` : '');
+    : personName(sender);
   const text = message && !message.undecryptable ? message.content?.trim() || '' : '';
   const copy = async () => {
     try { await navigator.clipboard.writeText(text); toast.success(t('common.copied', { defaultValue: 'Copied' })); }

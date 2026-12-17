@@ -1,9 +1,74 @@
 {
-  "whySeeing": {"menu": "Pse po e shoh këtë?", "title": "Pse po e shoh këtë?", "subtitle": "Arsyet kryesore pse ky postim është në furnizimin tënd.", "reasonBoosted": "Është promovuar: dikush pagoi për ta shfaqur te më shumë njerëz.", "reasonFollowing": "Ti ndjek {{name}}.", "reasonFollowedTag": "Ti ndjek {{topic}}.", "reasonTopic": "Bën fjalë për {{topic}}.", "reasonPopular": "Shumë njerëz po e pëlqejnë dhe komentojnë.", "reasonNewCreator": "Është nga një krijues më i ri që po i ndihmojmë njerëzit ta zbulojnë.", "reasonRecent": "U postua gjatë ditës së fundit.", "reasonDiscover": "Është këtu për të të ndihmuar të gjesh krijues përtej atyre që ndjek.", "tuneTitle": "Përshtat furnizimin tënd", "more": "Më shumë si ky", "moreTopicHint": "Ndiq {{topic}} që postimet të arrijnë te furnizimi Ndjekur", "moreCreatorHint": "Ndiq {{name}}", "moreDone": "U kuptua. Do të shohësh më shumë postime për {{topic}}.", "fewer": "Më pak si ky", "fewerHint": "Fshih këtë postim dhe shih më pak të ngjashëm", "mute": "Hesht {{topic}}", "muteHint": "Fshih postimet me këtë etiketë nga furnizimet. Zhbëje kurdo te Fjalët e heshtura.", "muteDone": "{{topic}} u heshtua. Postimet me të janë fshehur nga furnizimet e tua."},
-  "audienceWeeks": {"loadFailed": "Audienca nuk u ngarkua", "empty": "Ende nuk ka shikues të identifikuar në këto javë.", "soonBody": "Shikuesit e rinj, të rikthyer dhe të rregullt dhe ndjekësit do të shfaqen këtu javë pas jave.", "soonTitle": "Audienca sipas javëve vjen së shpejti", "howCounted": "Të rinj: shohin postimet e tua për herë të parë. Të rikthyer: i kanë parë më parë. Të rregullt: kanë parë në 3 nga 4 javët e fundit. Ndjekës: shikues që të ndjekin. Vetëm shikues të identifikuar.", "perWeek": "Shikues në javë", "followersShare": "{{pct}}% e shikuesve", "followers": "Ndjekës", "regular": "Të rregullt", "returning": "Të rikthyer", "new": "Të rinj", "last7": "7 ditët e fundit", "title": "Audienca sipas javëve"},
-  "charts": {"noPrevious": "Nuk ka histori të mjaftueshme për të krahasuar këtë interval", "total": "Gjithsej", "previous": "Periudha e mëparshme", "change": "{{abs}} ({{pct}}%) ndaj periudhës së mëparshme", "compare": "Krahaso me periudhën e mëparshme"},
-  "buildActivity": {"loadingSource": "Po ngarkohet…", "sourceError": "Nuk mund të ngarkohej burimi. Provo sërish", "parentFolder": "Dosja mëmë", "docsOnly": "Vetëm dokumentacion", "people": "Njerëz", "repositories": "Depo", "copyLink": "Kopjo lidhjen e Riftn Build", "linkCopied": "Lidhja u kopjua", "share": "Shpërndaje", "backToBuild": "← Build"},
-  "upload": {"editVideo": "Modifiko videon"},
+  "chat": {
+    "invalidFile": "Bashkëngjitje bisede e pambështetur.",
+    "emptyFile": "Ky skedar është bosh.",
+    "photoUploading": "Po ngarkohet fotoja",
+    "fileTooBig": "Skedari kalon {{size}} MB. Zgjidh një më të vogël."
+  },
+  "freeImages": {
+    "coverNote": "Foto falas nga uebi. Kur pronari kërkon përmendje, ajo shtohet në fund të artikullit tënd.",
+    "coverCredit": "Foto e kopertinës: {{creator}}, {{license}}, nëpërmjet {{source}}"
+  },
+  "whySeeing": {
+    "menu": "Pse po e shoh këtë?",
+    "title": "Pse po e shoh këtë?",
+    "subtitle": "Arsyet kryesore pse ky postim është në furnizimin tënd.",
+    "reasonBoosted": "Është promovuar: dikush pagoi për ta shfaqur te më shumë njerëz.",
+    "reasonFollowing": "Ti ndjek {{name}}.",
+    "reasonFollowedTag": "Ti ndjek {{topic}}.",
+    "reasonTopic": "Bën fjalë për {{topic}}.",
+    "reasonPopular": "Shumë njerëz po e pëlqejnë dhe komentojnë.",
+    "reasonNewCreator": "Është nga një krijues më i ri që po i ndihmojmë njerëzit ta zbulojnë.",
+    "reasonRecent": "U postua gjatë ditës së fundit.",
+    "reasonDiscover": "Është këtu për të të ndihmuar të gjesh krijues përtej atyre që ndjek.",
+    "tuneTitle": "Përshtat furnizimin tënd",
+    "more": "Më shumë si ky",
+    "moreTopicHint": "Ndiq {{topic}} që postimet të arrijnë te furnizimi Ndjekur",
+    "moreCreatorHint": "Ndiq {{name}}",
+    "moreDone": "U kuptua. Do të shohësh më shumë postime për {{topic}}.",
+    "fewer": "Më pak si ky",
+    "fewerHint": "Fshih këtë postim dhe shih më pak të ngjashëm",
+    "mute": "Hesht {{topic}}",
+    "muteHint": "Fshih postimet me këtë etiketë nga furnizimet. Zhbëje kurdo te Fjalët e heshtura.",
+    "muteDone": "{{topic}} u heshtua. Postimet me të janë fshehur nga furnizimet e tua."
+  },
+  "audienceWeeks": {
+    "loadFailed": "Audienca nuk u ngarkua",
+    "empty": "Ende nuk ka shikues të identifikuar në këto javë.",
+    "soonBody": "Shikuesit e rinj, të rikthyer dhe të rregullt dhe ndjekësit do të shfaqen këtu javë pas jave.",
+    "soonTitle": "Audienca sipas javëve vjen së shpejti",
+    "howCounted": "Të rinj: shohin postimet e tua për herë të parë. Të rikthyer: i kanë parë më parë. Të rregullt: kanë parë në 3 nga 4 javët e fundit. Ndjekës: shikues që të ndjekin. Vetëm shikues të identifikuar.",
+    "perWeek": "Shikues në javë",
+    "followersShare": "{{pct}}% e shikuesve",
+    "followers": "Ndjekës",
+    "regular": "Të rregullt",
+    "returning": "Të rikthyer",
+    "new": "Të rinj",
+    "last7": "7 ditët e fundit",
+    "title": "Audienca sipas javëve"
+  },
+  "charts": {
+    "noPrevious": "Nuk ka histori të mjaftueshme për të krahasuar këtë interval",
+    "total": "Gjithsej",
+    "previous": "Periudha e mëparshme",
+    "change": "{{abs}} ({{pct}}%) ndaj periudhës së mëparshme",
+    "compare": "Krahaso me periudhën e mëparshme"
+  },
+  "buildActivity": {
+    "loadingSource": "Po ngarkohet…",
+    "sourceError": "Nuk mund të ngarkohej burimi. Provo sërish",
+    "parentFolder": "Dosja mëmë",
+    "docsOnly": "Vetëm dokumentacion",
+    "people": "Njerëz",
+    "repositories": "Depo",
+    "copyLink": "Kopjo lidhjen e Riftn Build",
+    "linkCopied": "Lidhja u kopjua",
+    "share": "Shpërndaje",
+    "backToBuild": "← Build"
+  },
+  "upload": {
+    "editVideo": "Modifiko videon"
+  },
   "collected": {
     "removeShown": "Hiq {{name}} nga portofoli yt",
     "oldestFirst": "Më të vjetrat në fillim",
@@ -875,6 +940,10 @@
     "heading": "Shkurtimëtra Riftn"
   },
   "settings": {
+    "christmasDecor": "Dekorime Krishtlindjesh",
+    "christmasDecorDesc": "Ikona dhe drita festive deri më 6 janar",
+    "doubleTapReactionDesc": "Në telefon, prek dy herë një postim për ta dërguar. Mbaje të shtypur për të zgjedhur një reagim tjetër.",
+    "doubleTapReaction": "Reagim me prekje të dyfishtë",
     "notificationShowCount": "Shfaq numrin te zilja",
     "notificationShowCountDesc": "Shiko sa njoftime janë të palexuara në vend të vetëm shkëlqimit",
     "messagesShowCount": "Shfaq numrin te Mesazhet",
@@ -2373,7 +2442,34 @@
   },
   "features": {
     "videoEditFailed": "Nuk u eksportua dot kjo video. Anulo për ta mbajtur origjinalin.",
-    "topBuilders": {"showEveryone_other": "Shfaq të gjithë {{count}} ndërtuesit", "showEveryone_one": "Shfaq {{count}} ndërtuesin", "replyBreakdown": "{{shipped}} u publikuan ({{sp}}) · {{votes}} vota pro ({{vp}}) · {{comments}} komente + {{replies}} përgjigje ({{cp}})", "infoReply": "për përgjigjen tënde të parë pas çdo mesazhi të Asistentit në Build-in tënd (deri në {{n}} për çdo Build)", "commentCap": "Komentet fitojnë deri në {{n}} pikë për periudhë. Përgjigjet në Build numërohen veçmas, deri në {{r}} pikë për çdo Build.", "you": "Ju", "votes": "Votat", "viewProfile": "Shfaq profilin", "title": "Ndërtuesit kryesorë", "showMore": "Shfaq edhe {{n}}", "showLess": "Shfaq më pak", "shipped": "Realizuara", "pts": "{{n}} pikë", "pt": "1 pikë", "points": "Pikët", "month": "Këtë muaj", "join": "Posto një ide që realizohet për t'u futur në renditje", "infoVote": "për çdo votë pro te kërkesat e tua", "infoTitle": "Si funksionojnë pikët", "infoShipped": "për çdo kërkesë të realizuar", "infoLabel": "Si funksionojnë pikët", "infoComment": "për çdo koment te kërkesa e dikujt tjetër", "gap": "{{n}} pikë për të kaluar {{name}}", "comments": "Komente", "allTime": "Gjatë gjithë kohës"},
+    "topBuilders": {
+      "splitBreakdown": "{{shipped}} publikuar ({{sp}}) · {{votes}} vota pro ({{vp}}) · {{comments}} komente ({{cp}}) · {{replies}} përgjigje në Build ({{rp}})",
+      "showEveryone_other": "Shfaq të gjithë {{count}} ndërtuesit",
+      "showEveryone_one": "Shfaq {{count}} ndërtuesin",
+      "replyBreakdown": "{{shipped}} u publikuan ({{sp}}) · {{votes}} vota pro ({{vp}}) · {{comments}} komente + {{replies}} përgjigje ({{cp}})",
+      "infoReply": "për përgjigjen tënde të parë pas çdo mesazhi të Asistentit në Build-in tënd (deri në {{n}} për çdo Build)",
+      "commentCap": "Komentet fitojnë deri në {{n}} pikë për periudhë. Përgjigjet në Build numërohen veçmas, deri në {{r}} pikë për çdo Build.",
+      "you": "Ju",
+      "votes": "Votat",
+      "viewProfile": "Shfaq profilin",
+      "title": "Ndërtuesit kryesorë",
+      "showMore": "Shfaq edhe {{n}}",
+      "showLess": "Shfaq më pak",
+      "shipped": "Realizuara",
+      "pts": "{{n}} pikë",
+      "pt": "1 pikë",
+      "points": "Pikët",
+      "month": "Këtë muaj",
+      "join": "Posto një ide që realizohet për t'u futur në renditje",
+      "infoVote": "për çdo votë pro te kërkesat e tua",
+      "infoTitle": "Si funksionojnë pikët",
+      "infoShipped": "për çdo kërkesë të realizuar",
+      "infoLabel": "Si funksionojnë pikët",
+      "infoComment": "për çdo koment te kërkesa e dikujt tjetër",
+      "gap": "{{n}} pikë për të kaluar {{name}}",
+      "comments": "Komente",
+      "allTime": "Gjatë gjithë kohës"
+    },
     "prompts": "Përshëritës",
     "queued": "Në listë",
     "promptPageTitle": "Ndërto",
@@ -2715,6 +2811,16 @@
   "tv": {
     "filterCountries": "Vende",
     "filterThemes": "Tema",
+    "filterMovies": "Filma",
+    "filterSports": "Sport",
+    "themeBusiness": "Biznes",
+    "themeEntertainment": "Argëtim",
+    "themeEducation": "Arsim",
+    "themeKids": "Fëmijë",
+    "themeMusic": "Muzikë",
+    "themeNews": "Lajme",
+    "themeReligious": "Fe",
+    "themeOther": "Të tjera",
     "sortMostChannels": "Më shumë kanale",
     "sortAZ": "Nga A në Z",
     "filterCountry": "Shteti",
@@ -3440,6 +3546,7 @@
     "requestSeeIt": "Shihe te Ndërtimi"
   },
   "comments": {
+    "attachUploadFailed": "Skedari nuk u bashkëngjit dot. Kontrollo lidhjen dhe provo përsëri.",
     "reportComment": "Raporto komentin",
     "reportCommentTitle": "Raporto këtë koment",
     "reportCommentDescription": "Na thuaj se çfarë nuk shkon me këtë koment dhe moderatorët tanë do ta shqyrtojnë atë.",
@@ -4563,6 +4670,24 @@
     }
   },
   "superpowers": {
+    "flareNotified_other": "{{label}} njoftoi {{count}} persona",
+    "flareNotified_one": "{{label}} njoftoi {{count}} person",
+    "errors": {
+      "flareFailed": "Nuk u dërgua dot ai Signal Flare",
+      "tooManyRunning": "Mund të kesh {{max}} boost aktive ose në radhë njëkohësisht",
+      "matureBlocked": "Postimet për të rritur nuk mund të marrin boost në rrjedhën publike",
+      "ownPostsOnly": "Mund t'u japësh boost vetëm postimeve të tua",
+      "publicOnly": "Vetëm postimet publike mund të marrin boost",
+      "postUnavailable": "Ai postim nuk është i disponueshëm",
+      "notAvailable": "Ajo superfuqi nuk është ende e disponueshme",
+      "unlocksAt": "{{power}} zhbllokohet në {{tier}}",
+      "needsBadge": "SuperPowers kërkojnë një distinktiv staking. Bëj stake tokena për t'i zhbllokuar.",
+      "notificationNoSchedule": "Fuqitë e njoftimit dërgohen menjëherë dhe nuk mund të planifikohen",
+      "boostsUsedUp": "Ke përdorur të gjitha {{total}} boost-et e këtij cikli. Të tjera më {{date}}.",
+      "flaresUsedUp": "Ke përdorur të gjitha {{total}} Signal Flares të këtij cikli. Të tjera më {{date}}.",
+      "flareAlreadySent": "Ke dërguar tashmë një flare për atë postim",
+      "flareCooldown": "Mund të dërgosh një Signal Flare çdo 24 orë"
+    },
     "title": "SuperFuqi",
     "intro": "Një distinktiv blen më shumë se artin pranë emrit tënd. Çdo dy javë jep nxitje — secila vendos një postim në vendin në krye të rrjedhës kryesore. Trembëdhjetë nivele, trembëdhjetë fuqi, një zhbllokim për çdo shkallë.",
     "boost": "Nxitje",
@@ -5086,7 +5211,13 @@
     "shopAllowanceUsed": "{{allowance}} nga {{allowance}} të përdorura. Stakoni më shumë tokena Riftn për një medalje më të lartë dhe një slot tjetër."
   },
   "stages": {
-    "crowdEnergy": {"onFire": "Në flakë", "buzzing": "Gumëzhin", "warming": "Po ngrohet", "quiet": "Qetë", "title": "Energjia e turmës"},
+    "crowdEnergy": {
+      "onFire": "Në flakë",
+      "buzzing": "Gumëzhin",
+      "warming": "Po ngrohet",
+      "quiet": "Qetë",
+      "title": "Energjia e turmës"
+    },
     "lowerHand": "Ule dorën",
     "raiseHand": "Ngrije dorën",
     "show": "Shfaq",
@@ -8313,6 +8444,9 @@
     "notEnoughTokensForBounty": "Nuk ka tokena të mjaftueshëm. Nevojiten {{need}} tokena por keni {{have}}."
   },
   "events": {
+    "coverUploadFailed": "Fotoja nuk u ngarkua dot. Provo një tjetër ose hiqe.",
+    "removeCover": "Hiq foton",
+    "changeCover": "Ndrysho foton",
     "seoTitle": "Ngjarje: Takime & Ngjarje Komuniteti në Riftn",
     "seoDescription": "Shiko ngjarjet e ardhshme të komunitetit në Riftn, shprehi interes për takime dhe organizo shenjat tuaja në platformën sociale decentralizuar dhe e pronuar nga përdoruesi.",
     "defaultSeoDescription": "Ngjarje komuniteti në Riftn.",
@@ -9315,6 +9449,8 @@
     "yourChannelHint": "Ngjite adresën e kanalit. Doreza gjithashtu funksionon vetë."
   },
   "calls": {
+    "reconnecting": "Po rilidhet...",
+    "ringing": "Po bie zilja...",
     "voiceCall": "Telefonatë zanore nga Riftn",
     "videoCall": "Telefonatë me video nga Riftn",
     "incoming": "Telefonatë në hyrje",

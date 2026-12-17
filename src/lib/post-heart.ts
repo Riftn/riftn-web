@@ -4,11 +4,12 @@ import type { PostReaction } from './reactions';
 const key = 'riftn.posts.heart';
 const listeners = new Set<() => void>();
 
-// Off by default for everyone: 👍 is the standard one-tap reaction. The heart is
-// a personal preference (Settings > Appearance), never a platform-wide default.
+// The heart is the platform's one-tap reaction on posts, Shorts and comments.
+// Thumbs is a personal opt-out (Settings > Appearance): only an explicit 'false'
+// keeps it. The Build page keeps its own thumbs and never reads this.
 function read() {
-  try { return localStorage.getItem(key) === 'true'; }
-  catch { return false; }
+  try { return localStorage.getItem(key) !== 'false'; }
+  catch { return true; }
 }
 
 let enabled = read();
@@ -37,7 +38,7 @@ export function setPostHeart(value: boolean) {
 }
 
 export function usePostHeart() {
-  return useSyncExternalStore(subscribe, () => enabled, () => false);
+  return useSyncExternalStore(subscribe, () => enabled, () => true);
 }
 
 // Preserve the exact reaction for undo, including older boolean-only likes.

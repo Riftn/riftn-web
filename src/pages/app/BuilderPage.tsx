@@ -29,6 +29,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import dehubIcon from '@/assets/dehub-logo-compact.png';
 import { ASSISTANT_ADDRESS, ASSISTANT_USERNAME } from '@/lib/assistant';
 import { useAppTheme } from '@/contexts/ThemeContext';
+import { isLightChoice } from '@/lib/theme-light';
 import { Button } from '@/components/ui/button';
 import { BuilderModelPicker } from '@/components/builder/BuilderModelPicker';
 import { builderPricingApi, formatMicrosUsd } from '@/lib/builder/api';
@@ -63,7 +64,7 @@ export default function BuilderPage() {
   const { t: _copy } = _useCopy();
   const { t } = useTranslation();
   const { theme, themeChoice } = useAppTheme();
-  const isLight = (theme === 'light' || themeChoice === 'system-light');
+  const isLight = isLightChoice(themeChoice);
   const ink = isLight ? 'text-[#1a1a1a]' : 'text-[#fff]';
   const dim = isLight ? 'text-[#5a5a5a]' : TEXT_DIM;
   const stroke = isLight ? 'border-[rgba(0,0,0,0.12)]' : STROKE;

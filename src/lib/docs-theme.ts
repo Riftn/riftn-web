@@ -25,7 +25,7 @@ export function isDocsCanvasTheme(appTheme: string | undefined): boolean {
 }
 
 export function getDocsForcedTheme(appTheme: string | undefined, themeChoice?: string): 'dark' | 'light' | undefined {
-  if (themeChoice === 'system-light') return 'light';
+  if (themeChoice === 'system-light' || themeChoice === 'scroller-light') return 'light';
   if (isDocsCanvasTheme(appTheme)) return 'dark';
   if (appTheme === 'scroller' || appTheme === 'minimal' || appTheme === 'immersive') return 'dark';
   if (appTheme === 'light') return 'light';

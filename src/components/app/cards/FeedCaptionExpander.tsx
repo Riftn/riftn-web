@@ -111,7 +111,12 @@ export function FeedCaptionExpander({ children, preview, textKey, className, lin
     // A web font landing can rewrap the text without changing the clamped
     // box's size, so the observer never hears of it: the caption then fits
     // but kept the "Show more" it was given in the fallback font.
-    const stopFonts = onFontsSettled(measure);
+    // A font promise can resolve in the middle of a React commit. Re-arm
+    // the observer so even an unchanged clamp is checked after layout.
+    const stopFonts = onFontsSettled(() => {
+      ro.unobserve(el);
+      ro.observe(el);
+    });
     return () => { ro.disconnect(); stopFonts(); };
   }, [open, showFull, textKey, verdictKey]);
 

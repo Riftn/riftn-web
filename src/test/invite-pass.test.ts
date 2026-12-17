@@ -1,0 +1,55 @@
+import { describe, expect, it, vi } from "vitest";
+import { inviteMediaUrl, resolveInviteProfile } from "../../server/invite-share-card.js";
+import { renderInviteSvg } from "../../server/invite-pass.js";
+import { getAffiliateShareImageUrl } from "../lib/affiliateShareImage";
+import { buildInviteUrl } from "../lib/inviteLink";
+
+const cdn = "https://dehubcdn.ams3.cdn.digitaloceanspaces.com";
+const lookup = async () => [{ owner_address: "0xAA" }];
+const account = {
+  address: "0xaa", displayName: "Kim & Co", username: "kim",
+  avatarImageUrl: "statics/avatars/current.png", coverImageUrl: cdn + "/covers/new-photo.jpg",
+};
+
+describe("Personal invite artwork", () => {
+  it("uses the active owner's stored photo and cover, including the upload suffix", async () => {
+    const rows = vi.fn(lookup);
+    const profile = await resolveInviteProfile("ABCD", rows, async () => account);
+    expect(rows).toHaveBeenCalledWith(expect.stringContaining("code=eq.ABCD&active=eq.true"));
+    expect(profile).toMatchObject({ avatar: cdn + "/avatars/current.png", banner: account.coverImageUrl });
+    expect(inviteMediaUrl("https://elsewhere.example/avatars/current.png", "avatars")).toBe("");
+    expect(inviteMediaUrl("covers/not-an-avatar.jpg", "avatars")).toBe("");
+  });
+
+  it("rejects inactive codes, mismatched accounts and restricted owners", async () => {
+    const fetchAccount = vi.fn(async () => account);
+    expect(await resolveInviteProfile("ABCD", async () => [], fetchAccount)).toBeNull();
+    expect(fetchAccount).not.toHaveBeenCalled();
+    for (const change of [{ address: "0xbb" }, { isBanned: true }, { isDeleted: "1" }]) {
+      expect(await resolveInviteProfile("ABCD", lookup, async () => ({ ...account, ...change }))).toBeNull();
+    }
+  });
+
+  it("changes the shared link when either photo changes without disclosing media paths", () => {
+    const link = (user: typeof account) => buildInviteUrl("https://riftn.com", "ABCD", "Kim", user);
+    const url = link(account);
+    expect(url).toMatch(/^https:\/\/riftn\.com\/r\/ABCD\?n=g1[a-z0-9]{8}$/);
+    expect(link({ ...account, avatarImageUrl: "avatars/updated.png" })).not.toEqual(url);
+    expect(link({ ...account, coverImageUrl: "" })).not.toEqual(url);
+    expect(getAffiliateShareImageUrl("abcd", "story")).toBe("https://riftn.com/_og/invite/v1/ABCD/story.png?v=1");
+  });
+
+  it("keeps both photos and the identity in every layout and omits the ticket on arrival", async () => {
+    const profile = await resolveInviteProfile("ABCD", lookup, async () => account);
+    for (const [layout, width, height] of [["wide", 1200, 630], ["square", 1080, 1080], ["story", 1080, 1920], ["welcome", 1200, 480]]) {
+      const svg = renderInviteSvg(profile, layout, { logo: "mark", avatar: "portrait.png", banner: "cover.jpg" });
+      expect(svg).toContain(`viewBox="0 0 ${width} ${height}"`);
+      expect(svg).toContain('xlink:href="portrait.png"');
+      expect(svg).toContain('xlink:href="cover.jpg"');
+      expect(svg).toContain("Kim &amp; Co");
+      expect(svg).toContain("@kim");
+      expect(svg.includes("GUEST PASS")).toBe(layout !== "welcome");
+      expect(svg.includes("ABCD")).toBe(layout !== "welcome");
+    }
+  });
+});

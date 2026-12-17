@@ -1,9 +1,74 @@
 {
-  "whySeeing": {"menu": "Varför ser jag det här?", "title": "Varför ser jag det här?", "subtitle": "De främsta skälen till att inlägget finns i ditt flöde.", "reasonBoosted": "Det är boostat: någon har betalat för att visa det för fler.", "reasonFollowing": "Du följer {{name}}.", "reasonFollowedTag": "Du följer {{topic}}.", "reasonTopic": "Det handlar om {{topic}}.", "reasonPopular": "Många gillar och kommenterar det.", "reasonNewCreator": "Det är från en nyare kreatör som vi hjälper folk att upptäcka.", "reasonRecent": "Det publicerades det senaste dygnet.", "reasonDiscover": "Det finns här för att hjälpa dig hitta kreatörer utöver dem du följer.", "tuneTitle": "Finjustera ditt flöde", "more": "Mer sånt här", "moreTopicHint": "Följ {{topic}} så hamnar inläggen i ditt Följer-flöde", "moreCreatorHint": "Följ {{name}}", "moreDone": "Uppfattat. Du kommer att se fler inlägg om {{topic}}.", "fewer": "Mindre sånt här", "fewerHint": "Dölj inlägget och se färre liknande", "mute": "Tysta {{topic}}", "muteHint": "Dölj inlägg med den här taggen i dina flöden. Ångra när som helst under Tystade ord.", "muteDone": "{{topic}} tystades. Inlägg med den döljs i dina flöden."},
-  "audienceWeeks": {"loadFailed": "Det gick inte att läsa in din publik", "empty": "Inga inloggade tittare under dessa veckor än.", "soonBody": "Nya, återkommande och regelbundna tittare och följare visas här vecka för vecka.", "soonTitle": "Publik per vecka kommer snart", "howCounted": "Nya: ser dina inlägg för första gången. Återkommande: har sett dem förut. Regelbundna: tittade 3 av de senaste 4 veckorna. Följare: tittare som följer dig. Endast inloggade tittare.", "perWeek": "Tittare per vecka", "followersShare": "{{pct}}% av tittarna", "followers": "Följare", "regular": "Regelbundna", "returning": "Återkommande", "new": "Nya", "last7": "senaste 7 dagarna", "title": "Publik per vecka"},
-  "charts": {"noPrevious": "Inte tillräckligt med historik för att jämföra det här intervallet", "total": "Totalt", "previous": "Föregående period", "change": "{{abs}} ({{pct}}%) jämfört med föregående period", "compare": "Jämför med föregående period"},
-  "buildActivity": {"loadingSource": "Laddar…", "sourceError": "Det gick inte att läsa in källan. Försök igen", "parentFolder": "Överordnad mapp", "docsOnly": "Endast dokumentation", "people": "Personer", "repositories": "Arkiv", "copyLink": "Kopiera Riftn Git-länk", "linkCopied": "Länk kopierad", "share": "Dela", "backToBuild": "← Bygge"},
-  "upload": {"editVideo": "Redigera video"},
+  "chat": {
+    "invalidFile": "Chattbilagan stöds inte.",
+    "emptyFile": "Filen är tom.",
+    "photoUploading": "Laddar upp foto",
+    "fileTooBig": "Filen är större än {{size}} MB. Välj en mindre."
+  },
+  "freeImages": {
+    "coverNote": "Fria bilder från webben. När ägaren ber om erkännande läggs det till i slutet av din artikel.",
+    "coverCredit": "Omslagsbild: {{creator}}, {{license}}, via {{source}}"
+  },
+  "whySeeing": {
+    "menu": "Varför ser jag det här?",
+    "title": "Varför ser jag det här?",
+    "subtitle": "De främsta skälen till att inlägget finns i ditt flöde.",
+    "reasonBoosted": "Det är boostat: någon har betalat för att visa det för fler.",
+    "reasonFollowing": "Du följer {{name}}.",
+    "reasonFollowedTag": "Du följer {{topic}}.",
+    "reasonTopic": "Det handlar om {{topic}}.",
+    "reasonPopular": "Många gillar och kommenterar det.",
+    "reasonNewCreator": "Det är från en nyare kreatör som vi hjälper folk att upptäcka.",
+    "reasonRecent": "Det publicerades det senaste dygnet.",
+    "reasonDiscover": "Det finns här för att hjälpa dig hitta kreatörer utöver dem du följer.",
+    "tuneTitle": "Finjustera ditt flöde",
+    "more": "Mer sånt här",
+    "moreTopicHint": "Följ {{topic}} så hamnar inläggen i ditt Följer-flöde",
+    "moreCreatorHint": "Följ {{name}}",
+    "moreDone": "Uppfattat. Du kommer att se fler inlägg om {{topic}}.",
+    "fewer": "Mindre sånt här",
+    "fewerHint": "Dölj inlägget och se färre liknande",
+    "mute": "Tysta {{topic}}",
+    "muteHint": "Dölj inlägg med den här taggen i dina flöden. Ångra när som helst under Tystade ord.",
+    "muteDone": "{{topic}} tystades. Inlägg med den döljs i dina flöden."
+  },
+  "audienceWeeks": {
+    "loadFailed": "Det gick inte att läsa in din publik",
+    "empty": "Inga inloggade tittare under dessa veckor än.",
+    "soonBody": "Nya, återkommande och regelbundna tittare och följare visas här vecka för vecka.",
+    "soonTitle": "Publik per vecka kommer snart",
+    "howCounted": "Nya: ser dina inlägg för första gången. Återkommande: har sett dem förut. Regelbundna: tittade 3 av de senaste 4 veckorna. Följare: tittare som följer dig. Endast inloggade tittare.",
+    "perWeek": "Tittare per vecka",
+    "followersShare": "{{pct}}% av tittarna",
+    "followers": "Följare",
+    "regular": "Regelbundna",
+    "returning": "Återkommande",
+    "new": "Nya",
+    "last7": "senaste 7 dagarna",
+    "title": "Publik per vecka"
+  },
+  "charts": {
+    "noPrevious": "Inte tillräckligt med historik för att jämföra det här intervallet",
+    "total": "Totalt",
+    "previous": "Föregående period",
+    "change": "{{abs}} ({{pct}}%) jämfört med föregående period",
+    "compare": "Jämför med föregående period"
+  },
+  "buildActivity": {
+    "loadingSource": "Laddar…",
+    "sourceError": "Det gick inte att läsa in källan. Försök igen",
+    "parentFolder": "Överordnad mapp",
+    "docsOnly": "Endast dokumentation",
+    "people": "Personer",
+    "repositories": "Arkiv",
+    "copyLink": "Kopiera Riftn Git-länk",
+    "linkCopied": "Länk kopierad",
+    "share": "Dela",
+    "backToBuild": "← Bygge"
+  },
+  "upload": {
+    "editVideo": "Redigera video"
+  },
   "collected": {
     "removeShown": "Ta bort {{name}} från din plånbok",
     "oldestFirst": "Äldsta först",
@@ -875,6 +940,10 @@
     "heading": "Shorts på Riftn"
   },
   "settings": {
+    "christmasDecor": "Juldekorationer",
+    "christmasDecorDesc": "Festliga ikoner och ljus till och med 6 januari",
+    "doubleTapReactionDesc": "På mobilen dubbeltrycker du på ett inlägg för att skicka den. Håll ned för att välja en annan reaktion.",
+    "doubleTapReaction": "Dubbeltryck-reaktion",
     "notificationShowCount": "Visa antalet på klockan",
     "notificationShowCountDesc": "Se hur många aviseringar som är olästa i stället för bara ljuspunkten",
     "messagesShowCount": "Visa antalet på Meddelanden",
@@ -2393,7 +2462,34 @@
   },
   "features": {
     "videoEditFailed": "Det gick inte att exportera den här videon. Avbryt för att behålla originalet.",
-    "topBuilders": {"showEveryone_other": "Visa alla {{count}} byggare", "showEveryone_one": "Visa {{count}} byggare", "replyBreakdown": "{{shipped}} levererade ({{sp}}) · {{votes}} uppröster ({{vp}}) · {{comments}} kommentarer + {{replies}} svar ({{cp}})", "infoReply": "för ditt första svar efter varje assistentmeddelande i ditt eget bygge (upp till {{n}} per bygge)", "commentCap": "Kommentarer ger upp till {{n}} poäng per period. Svar i bygget räknas utöver det, upp till {{r}} poäng per bygge.", "you": "Du", "votes": "Röster", "viewProfile": "Visa profil", "title": "Toppbyggare", "showMore": "Visa {{n}} till", "showLess": "Visa mindre", "shipped": "Levererad", "pts": "{{n}} p", "pt": "1 p", "points": "Poäng", "month": "Denna månad", "join": "Publicera en prompt som levereras för att komma med på tavlan", "infoVote": "per uppröst på dina förfrågningar", "infoTitle": "Så fungerar poängen", "infoShipped": "per levererad förfrågan", "infoLabel": "Så fungerar poängen", "infoComment": "per kommentar på någon annans förfrågan", "gap": "{{n}} p för att passera {{name}}", "comments": "Kommentarer", "allTime": "All tid"},
+    "topBuilders": {
+      "splitBreakdown": "{{shipped}} publicerade ({{sp}}) · {{votes}} uppröster ({{vp}}) · {{comments}} kommentarer ({{cp}}) · {{replies}} Build-svar ({{rp}})",
+      "showEveryone_other": "Visa alla {{count}} byggare",
+      "showEveryone_one": "Visa {{count}} byggare",
+      "replyBreakdown": "{{shipped}} levererade ({{sp}}) · {{votes}} uppröster ({{vp}}) · {{comments}} kommentarer + {{replies}} svar ({{cp}})",
+      "infoReply": "för ditt första svar efter varje assistentmeddelande i ditt eget bygge (upp till {{n}} per bygge)",
+      "commentCap": "Kommentarer ger upp till {{n}} poäng per period. Svar i bygget räknas utöver det, upp till {{r}} poäng per bygge.",
+      "you": "Du",
+      "votes": "Röster",
+      "viewProfile": "Visa profil",
+      "title": "Toppbyggare",
+      "showMore": "Visa {{n}} till",
+      "showLess": "Visa mindre",
+      "shipped": "Levererad",
+      "pts": "{{n}} p",
+      "pt": "1 p",
+      "points": "Poäng",
+      "month": "Denna månad",
+      "join": "Publicera en prompt som levereras för att komma med på tavlan",
+      "infoVote": "per uppröst på dina förfrågningar",
+      "infoTitle": "Så fungerar poängen",
+      "infoShipped": "per levererad förfrågan",
+      "infoLabel": "Så fungerar poängen",
+      "infoComment": "per kommentar på någon annans förfrågan",
+      "gap": "{{n}} p för att passera {{name}}",
+      "comments": "Kommentarer",
+      "allTime": "All tid"
+    },
     "prompts": "Promptar",
     "queued": "I kö",
     "promptPageTitle": "Bygg",
@@ -2735,6 +2831,16 @@
   "tv": {
     "filterCountries": "Länder",
     "filterThemes": "Teman",
+    "filterMovies": "Filmer",
+    "filterSports": "Sport",
+    "themeBusiness": "Ekonomi",
+    "themeEntertainment": "Underhållning",
+    "themeEducation": "Utbildning",
+    "themeKids": "Barn",
+    "themeMusic": "Musik",
+    "themeNews": "Nyheter",
+    "themeReligious": "Religion",
+    "themeOther": "Övrigt",
     "sortMostChannels": "Flest kanaler",
     "sortAZ": "A till Ö",
     "filterCountry": "Land",
@@ -3464,6 +3570,7 @@
     "requestSeeIt": "Se det på Bygg"
   },
   "comments": {
+    "attachUploadFailed": "Det gick inte att bifoga filen. Kontrollera anslutningen och försök igen.",
     "reportComment": "Rapportera kommentar",
     "reportCommentTitle": "Rapportera denna kommentar",
     "reportCommentDescription": "Berätta vad som är fel med den här kommentaren och våra moderatorer kommer att granska den.",
@@ -4587,6 +4694,24 @@
     }
   },
   "superpowers": {
+    "flareNotified_other": "{{label}} meddelade {{count}} personer",
+    "flareNotified_one": "{{label}} meddelade {{count}} person",
+    "errors": {
+      "flareFailed": "Kunde inte skicka den Signal Flare",
+      "tooManyRunning": "Du kan ha {{max}} boostar igång eller i kö samtidigt",
+      "matureBlocked": "Inlägg för vuxna kan inte boostas till det offentliga flödet",
+      "ownPostsOnly": "Du kan bara boosta dina egna inlägg",
+      "publicOnly": "Bara offentliga inlägg kan boostas",
+      "postUnavailable": "Det inlägget är inte tillgängligt",
+      "notAvailable": "Den superkraften är inte tillgänglig än",
+      "unlocksAt": "{{power}} låses upp vid {{tier}}",
+      "needsBadge": "SuperPowers kräver ett staking-märke. Staka tokens för att låsa upp dem.",
+      "notificationNoSchedule": "Aviseringskrafter skickas direkt och kan inte schemaläggas",
+      "boostsUsedUp": "Du har använt alla {{total}} boostar den här perioden. Fler den {{date}}.",
+      "flaresUsedUp": "Du har använt alla {{total}} Signal Flares den här perioden. Fler den {{date}}.",
+      "flareAlreadySent": "Du har redan skickat en flare för det inlägget",
+      "flareCooldown": "Du kan skicka en Signal Flare var 24:e timme"
+    },
     "title": "Superkrafter",
     "intro": "En badge köper mer än bilden bredvid ditt namn. Varannan vecka ger den boostar — var och en placerar ett inlägg på platsen högst upp i hemflödet. Tretton nivåer, tretton krafter, en upplåsning per steg.",
     "boost": "Boosta",
@@ -5109,7 +5234,13 @@
     "shopAllowanceUsed": "{{allowance}} av {{allowance}} använda. Staka fler Riftn-tokens för en högre badge och en plats till."
   },
   "stages": {
-    "crowdEnergy": {"onFire": "I lågor", "buzzing": "Sprudlande", "warming": "Värms upp", "quiet": "Lugnt", "title": "Publikenergi"},
+    "crowdEnergy": {
+      "onFire": "I lågor",
+      "buzzing": "Sprudlande",
+      "warming": "Värms upp",
+      "quiet": "Lugnt",
+      "title": "Publikenergi"
+    },
     "lowerHand": "Sänk handen",
     "raiseHand": "Räck upp handen",
     "show": "Visa",
@@ -8336,6 +8467,9 @@
     "notEnoughTokensForBounty": "Inte tillräckligt med tokens. Behöver {{need}} tokens men har {{have}}."
   },
   "events": {
+    "coverUploadFailed": "Bilden kunde inte laddas upp. Prova en annan eller ta bort den.",
+    "removeCover": "Ta bort bild",
+    "changeCover": "Byt bild",
     "seoTitle": "Evenemang: Träffar och Community-evenemang på Riftn",
     "seoDescription": "Bläddra bland kommande Riftn-gemenskapsevenemang, RSVP till meetups och arrangera dina egna evenemang på den decentraliserade, användarägda sociala plattformen.",
     "defaultSeoDescription": "Gemenskapsevenemang på Riftn.",
@@ -9338,6 +9472,8 @@
     "yourChannelHint": "Klistra in din kanaladress — handtaget fungerar också på egen hand."
   },
   "calls": {
+    "reconnecting": "Återansluter...",
+    "ringing": "Ringer...",
     "voiceCall": "Riftn-röstsamtal",
     "videoCall": "Riftn videosamtal",
     "incoming": "Inkommande samtal",

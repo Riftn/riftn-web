@@ -1,9 +1,74 @@
 {
-  "whySeeing": {"menu": "Kenapa saya melihat ini?", "title": "Kenapa saya melihat ini?", "subtitle": "Alasan utama postingan ini ada di feed kamu.", "reasonBoosted": "Ini dipromosikan: seseorang membayar agar ditampilkan ke lebih banyak orang.", "reasonFollowing": "Kamu mengikuti {{name}}.", "reasonFollowedTag": "Kamu mengikuti {{topic}}.", "reasonTopic": "Ini tentang {{topic}}.", "reasonPopular": "Banyak orang menyukai dan mengomentarinya.", "reasonNewCreator": "Ini dari kreator baru yang sedang kami bantu agar ditemukan orang.", "reasonRecent": "Ini diposting dalam sehari terakhir.", "reasonDiscover": "Ini ada untuk membantumu menemukan kreator selain yang kamu ikuti.", "tuneTitle": "Atur feed kamu", "more": "Lebih banyak seperti ini", "moreTopicHint": "Ikuti {{topic}} agar postingannya masuk ke feed Mengikuti kamu", "moreCreatorHint": "Ikuti {{name}}", "moreDone": "Oke. Kamu akan melihat lebih banyak postingan tentang {{topic}}.", "fewer": "Lebih sedikit seperti ini", "fewerHint": "Sembunyikan postingan ini dan lihat lebih sedikit yang serupa", "mute": "Bisukan {{topic}}", "muteHint": "Sembunyikan postingan dengan tag ini dari feed kamu. Batalkan kapan saja di Kata yang dibisukan.", "muteDone": "{{topic}} dibisukan. Postingan dengannya disembunyikan dari feed kamu."},
-  "audienceWeeks": {"loadFailed": "Tidak dapat memuat audiensmu", "empty": "Belum ada penonton yang masuk di minggu-minggu ini.", "soonBody": "Penonton baru, kembali, dan rutin serta pengikut akan tampil di sini minggu demi minggu.", "soonTitle": "Audiens per minggu segera hadir", "howCounted": "Baru: pertama kali melihat postinganmu. Kembali: pernah melihatnya. Rutin: menonton di 3 dari 4 minggu terakhir. Pengikut: penonton yang mengikutimu. Hanya penonton yang masuk.", "perWeek": "Penonton per minggu", "followersShare": "{{pct}}% penonton", "followers": "Pengikut", "regular": "Rutin", "returning": "Kembali", "new": "Baru", "last7": "7 hari terakhir", "title": "Audiens per minggu"},
-  "charts": {"noPrevious": "Riwayat belum cukup untuk membandingkan rentang ini", "total": "Total", "previous": "Periode sebelumnya", "change": "{{abs}} ({{pct}}%) dibanding periode sebelumnya", "compare": "Bandingkan dengan periode sebelumnya"},
-  "buildActivity": {"loadingSource": "Memuat…", "sourceError": "Tidak dapat memuat sumber. Coba lagi", "parentFolder": "Folder induk", "docsOnly": "Hanya dokumentasi", "people": "Orang", "repositories": "Repositori", "copyLink": "Salin tautan Riftn Build", "linkCopied": "Tautan disalin", "share": "Bagikan", "backToBuild": "← Build"},
-  "upload": {"editVideo": "Edit video"},
+  "chat": {
+    "invalidFile": "Lampiran chat tidak didukung.",
+    "emptyFile": "File ini kosong.",
+    "photoUploading": "Mengunggah foto",
+    "fileTooBig": "File melebihi {{size}} MB. Pilih yang lebih kecil."
+  },
+  "freeImages": {
+    "coverNote": "Foto gratis dari web. Jika pemilik meminta kredit, kredit itu ditambahkan di akhir artikelmu.",
+    "coverCredit": "Foto sampul: {{creator}}, {{license}}, via {{source}}"
+  },
+  "whySeeing": {
+    "menu": "Kenapa saya melihat ini?",
+    "title": "Kenapa saya melihat ini?",
+    "subtitle": "Alasan utama postingan ini ada di feed kamu.",
+    "reasonBoosted": "Ini dipromosikan: seseorang membayar agar ditampilkan ke lebih banyak orang.",
+    "reasonFollowing": "Kamu mengikuti {{name}}.",
+    "reasonFollowedTag": "Kamu mengikuti {{topic}}.",
+    "reasonTopic": "Ini tentang {{topic}}.",
+    "reasonPopular": "Banyak orang menyukai dan mengomentarinya.",
+    "reasonNewCreator": "Ini dari kreator baru yang sedang kami bantu agar ditemukan orang.",
+    "reasonRecent": "Ini diposting dalam sehari terakhir.",
+    "reasonDiscover": "Ini ada untuk membantumu menemukan kreator selain yang kamu ikuti.",
+    "tuneTitle": "Atur feed kamu",
+    "more": "Lebih banyak seperti ini",
+    "moreTopicHint": "Ikuti {{topic}} agar postingannya masuk ke feed Mengikuti kamu",
+    "moreCreatorHint": "Ikuti {{name}}",
+    "moreDone": "Oke. Kamu akan melihat lebih banyak postingan tentang {{topic}}.",
+    "fewer": "Lebih sedikit seperti ini",
+    "fewerHint": "Sembunyikan postingan ini dan lihat lebih sedikit yang serupa",
+    "mute": "Bisukan {{topic}}",
+    "muteHint": "Sembunyikan postingan dengan tag ini dari feed kamu. Batalkan kapan saja di Kata yang dibisukan.",
+    "muteDone": "{{topic}} dibisukan. Postingan dengannya disembunyikan dari feed kamu."
+  },
+  "audienceWeeks": {
+    "loadFailed": "Tidak dapat memuat audiensmu",
+    "empty": "Belum ada penonton yang masuk di minggu-minggu ini.",
+    "soonBody": "Penonton baru, kembali, dan rutin serta pengikut akan tampil di sini minggu demi minggu.",
+    "soonTitle": "Audiens per minggu segera hadir",
+    "howCounted": "Baru: pertama kali melihat postinganmu. Kembali: pernah melihatnya. Rutin: menonton di 3 dari 4 minggu terakhir. Pengikut: penonton yang mengikutimu. Hanya penonton yang masuk.",
+    "perWeek": "Penonton per minggu",
+    "followersShare": "{{pct}}% penonton",
+    "followers": "Pengikut",
+    "regular": "Rutin",
+    "returning": "Kembali",
+    "new": "Baru",
+    "last7": "7 hari terakhir",
+    "title": "Audiens per minggu"
+  },
+  "charts": {
+    "noPrevious": "Riwayat belum cukup untuk membandingkan rentang ini",
+    "total": "Total",
+    "previous": "Periode sebelumnya",
+    "change": "{{abs}} ({{pct}}%) dibanding periode sebelumnya",
+    "compare": "Bandingkan dengan periode sebelumnya"
+  },
+  "buildActivity": {
+    "loadingSource": "Memuat…",
+    "sourceError": "Tidak dapat memuat sumber. Coba lagi",
+    "parentFolder": "Folder induk",
+    "docsOnly": "Hanya dokumentasi",
+    "people": "Orang",
+    "repositories": "Repositori",
+    "copyLink": "Salin tautan Riftn Build",
+    "linkCopied": "Tautan disalin",
+    "share": "Bagikan",
+    "backToBuild": "← Build"
+  },
+  "upload": {
+    "editVideo": "Edit video"
+  },
   "collected": {
     "removeShown": "Hapus {{name}} dari dompet Anda",
     "oldestFirst": "Terlama dahulu",
@@ -893,6 +958,10 @@
     "heading": "Riftn Shorts"
   },
   "settings": {
+    "christmasDecor": "Dekorasi Natal",
+    "christmasDecorDesc": "Ikon dan lampu meriah sampai 6 Januari",
+    "doubleTapReactionDesc": "Di ponsel, ketuk dua kali postingan untuk mengirim ini. Tahan untuk memilih reaksi lain.",
+    "doubleTapReaction": "Reaksi ketuk dua kali",
     "notificationShowCount": "Tampilkan angka di lonceng",
     "notificationShowCountDesc": "Lihat berapa banyak notifikasi yang belum dibaca, bukan hanya cahayanya",
     "messagesShowCount": "Tampilkan angka di Pesan",
@@ -2411,7 +2480,34 @@
   },
   "features": {
     "videoEditFailed": "Tidak dapat mengekspor video ini. Batalkan untuk mempertahankan yang asli.",
-    "topBuilders": {"showEveryone_other": "Tampilkan semua builder {{count}}", "showEveryone_one": "Tampilkan builder {{count}}", "replyBreakdown": "{{shipped}} terkirim ({{sp}}) · {{votes}} suara positif ({{vp}}) · {{comments}} komentar + {{replies}} balasan ({{cp}})", "infoReply": "untuk respons pertamamu setelah setiap pesan Asisten pada Build milikmu sendiri (maks. {{n}} per Build)", "commentCap": "Komentar menghasilkan hingga {{n}} poin per periode. Balasan Build dihitung terpisah, hingga {{r}} poin per Build.", "you": "Anda", "votes": "Suara", "viewProfile": "Lihat profil", "title": "Top builder", "showMore": "Tampilkan {{n}} lagi", "showLess": "Tampilkan lebih sedikit", "shipped": "Dikirim", "pts": "{{n}} poin", "pt": "1 poin", "points": "Poin", "month": "Bulan ini", "join": "Posting prompt yang dirilis untuk masuk papan", "infoVote": "per upvote di permintaan Anda", "infoTitle": "Cara kerja poin", "infoShipped": "per permintaan yang dirilis", "infoLabel": "Cara kerja poin", "infoComment": "per komentar di permintaan orang lain", "gap": "{{n}} poin untuk menyalip {{name}}", "comments": "Komentar", "allTime": "Seluruh waktu"},
+    "topBuilders": {
+      "splitBreakdown": "{{shipped}} dirilis ({{sp}}) · {{votes}} upvote ({{vp}}) · {{comments}} komentar ({{cp}}) · {{replies}} balasan Build ({{rp}})",
+      "showEveryone_other": "Tampilkan semua builder {{count}}",
+      "showEveryone_one": "Tampilkan builder {{count}}",
+      "replyBreakdown": "{{shipped}} terkirim ({{sp}}) · {{votes}} suara positif ({{vp}}) · {{comments}} komentar + {{replies}} balasan ({{cp}})",
+      "infoReply": "untuk respons pertamamu setelah setiap pesan Asisten pada Build milikmu sendiri (maks. {{n}} per Build)",
+      "commentCap": "Komentar menghasilkan hingga {{n}} poin per periode. Balasan Build dihitung terpisah, hingga {{r}} poin per Build.",
+      "you": "Anda",
+      "votes": "Suara",
+      "viewProfile": "Lihat profil",
+      "title": "Top builder",
+      "showMore": "Tampilkan {{n}} lagi",
+      "showLess": "Tampilkan lebih sedikit",
+      "shipped": "Dikirim",
+      "pts": "{{n}} poin",
+      "pt": "1 poin",
+      "points": "Poin",
+      "month": "Bulan ini",
+      "join": "Posting prompt yang dirilis untuk masuk papan",
+      "infoVote": "per upvote di permintaan Anda",
+      "infoTitle": "Cara kerja poin",
+      "infoShipped": "per permintaan yang dirilis",
+      "infoLabel": "Cara kerja poin",
+      "infoComment": "per komentar di permintaan orang lain",
+      "gap": "{{n}} poin untuk menyalip {{name}}",
+      "comments": "Komentar",
+      "allTime": "Seluruh waktu"
+    },
     "prompts": "Prompt",
     "queued": "Antrian",
     "promptPageTitle": "Bangun",
@@ -2753,6 +2849,16 @@
   "tv": {
     "filterCountries": "Negara",
     "filterThemes": "Tema",
+    "filterMovies": "Film",
+    "filterSports": "Olahraga",
+    "themeBusiness": "Bisnis",
+    "themeEntertainment": "Hiburan",
+    "themeEducation": "Pendidikan",
+    "themeKids": "Anak-anak",
+    "themeMusic": "Musik",
+    "themeNews": "Berita",
+    "themeReligious": "Religi",
+    "themeOther": "Lainnya",
     "sortMostChannels": "Kanal terbanyak",
     "sortAZ": "A sampai Z",
     "filterCountry": "Negara",
@@ -3478,6 +3584,7 @@
     "requestSeeIt": "Lihat di Bangun"
   },
   "comments": {
+    "attachUploadFailed": "Gagal melampirkan file. Periksa koneksimu dan coba lagi.",
     "reportComment": "Laporkan komentar",
     "reportCommentTitle": "Laporkan komentar ini",
     "reportCommentDescription": "Beri tahu kami apa yang salah dengan komentar ini dan moderator kami akan meninjaunya.",
@@ -4611,6 +4718,24 @@
     }
   },
   "superpowers": {
+    "flareNotified_other": "{{label}} memberi tahu {{count}} orang",
+    "flareNotified_one": "{{label}} memberi tahu {{count}} orang",
+    "errors": {
+      "flareFailed": "Tidak bisa mengirim Signal Flare itu",
+      "tooManyRunning": "Kamu bisa punya {{max}} boost berjalan atau antre sekaligus",
+      "matureBlocked": "Postingan dewasa tidak bisa di-boost ke feed publik",
+      "ownPostsOnly": "Kamu hanya bisa mem-boost postinganmu sendiri",
+      "publicOnly": "Hanya postingan publik yang bisa di-boost",
+      "postUnavailable": "Postingan itu tidak tersedia",
+      "notAvailable": "Superpower itu belum tersedia",
+      "unlocksAt": "{{power}} terbuka di {{tier}}",
+      "needsBadge": "SuperPowers butuh lencana staking. Stake token untuk membukanya.",
+      "notificationNoSchedule": "Kekuatan notifikasi dikirim langsung dan tidak bisa dijadwalkan",
+      "boostsUsedUp": "Kamu sudah memakai semua {{total}} boost siklus ini. Tambahan pada {{date}}.",
+      "flaresUsedUp": "Kamu sudah memakai semua {{total}} Signal Flare siklus ini. Tambahan pada {{date}}.",
+      "flareAlreadySent": "Kamu sudah mengirim flare untuk postingan itu",
+      "flareCooldown": "Kamu bisa mengirim satu Signal Flare setiap 24 jam"
+    },
     "title": "SuperPowers",
     "intro": "Lencana membeli lebih dari sekadar gambar di sebelah namamu. Setiap dua minggu ia memberi boost — masing-masing menempatkan satu postingan di slot teratas feed beranda. Tiga belas tingkat, tiga belas kekuatan, satu terbuka per anak tangga.",
     "boost": "Boost",
@@ -5134,7 +5259,13 @@
     "shopAllowanceUsed": "{{allowance}} dari {{allowance}} terpakai. Staking lebih banyak token Riftn untuk lencana yang lebih tinggi dan slot lainnya."
   },
   "stages": {
-    "crowdEnergy": {"onFire": "Membara", "buzzing": "Ramai", "warming": "Mulai panas", "quiet": "Tenang", "title": "Energi penonton"},
+    "crowdEnergy": {
+      "onFire": "Membara",
+      "buzzing": "Ramai",
+      "warming": "Mulai panas",
+      "quiet": "Tenang",
+      "title": "Energi penonton"
+    },
     "lowerHand": "Turunkan tangan",
     "raiseHand": "Angkat tangan",
     "show": "Tampilkan",
@@ -8361,6 +8492,9 @@
     "notEnoughTokensForBounty": "Token tidak cukup. Membutuhkan {{need}} token tetapi memiliki {{have}}."
   },
   "events": {
+    "coverUploadFailed": "Gambar gagal diunggah. Coba gambar lain atau hapus.",
+    "removeCover": "Hapus gambar",
+    "changeCover": "Ganti gambar",
     "seoTitle": "Acara: Meetup dan acara komunitas di Riftn",
     "seoDescription": "Jelajahi acara komunitas Riftn yang akan datang, konfirmasi kehadiran di meetup, dan adakan acara Anda sendiri di platform sosial terdesentralisasi yang dimiliki penggunanya.",
     "defaultSeoDescription": "Acara komunitas di Riftn.",
@@ -9363,6 +9497,8 @@
     "yourChannelHint": "Tempel alamat saluran Anda — pegangannya juga berfungsi."
   },
   "calls": {
+    "reconnecting": "Menyambungkan ulang...",
+    "ringing": "Berdering...",
     "voiceCall": "Panggilan suara Riftn",
     "videoCall": "Panggilan video Riftn",
     "incoming": "Panggilan masuk",

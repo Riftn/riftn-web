@@ -42,7 +42,7 @@ export async function renderVideoDownload(request: VideoDownloadRequest, signal:
     const snapshot = downloadProject("download-source", { duration, width: video.videoWidth, height: video.videoHeight }, request.title, contentDuration);
     return await exportProject({
       snapshot, media: [{ id: "download-source", name: request.title || "video", kind: "video", url, mimeType: blob.type || "video/mp4", size: blob.size, duration, createdAt: Date.now() }],
-      format: "mp4", scale: 1, videoBitrate: 8_000_000, username: request.username, signal,
+      format: "mp4", scale: 1, videoBitrate: 8_000_000, username: request.username, avatarUrl: request.avatarUrl, signal,
       onProgress: (p, label) => {
         if (label === undefined) onProgress?.(p);
         else onProgress?.(p, label);

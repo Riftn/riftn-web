@@ -7,6 +7,7 @@ import { useStableNavigate } from '@/hooks/use-stable-navigate';
 import { LeaderboardUserAvatar } from '@/components/app/LeaderboardUserAvatar';
 import { LiquidGlassBubble2 } from '@/components/ui/liquid-glass-bubble-2';
 import { useAppTheme } from '@/contexts/ThemeContext';
+import { isLightChoice } from '@/lib/theme-light';
 import { cn } from '@/lib/utils';
 import { getLeaderboard, type LeaderboardEntry, type LeaderboardPeriod } from '@/lib/api/dehub';
 import { buildAvatarUrl } from '@/lib/media-url';
@@ -31,6 +32,7 @@ import medal8 from '@/assets/medal-8.png';
 import medal9 from '@/assets/medal-9.png';
 import medal10 from '@/assets/medal-10.png';
 import { profilePath } from '@/lib/profile-path';
+import { personName, personHandle } from '@/lib/person-name';
 
 const PERIODS = ['1D', '1W', '1M', '1Y', 'All'] as const;
 type PeriodLabel = typeof PERIODS[number];
@@ -58,7 +60,7 @@ export interface SidebarLeaderboardHandle {
 const PeriodList = memo(function PeriodList({ period, isActive }: { period: PeriodLabel; isActive: boolean }) {
   const { t } = useTranslation();
   const { theme, themeChoice } = useAppTheme();
-  const isLightTheme = (theme === 'light' || themeChoice === 'system-light');
+  const isLightTheme = isLightChoice(themeChoice);
   const apiPeriod = PERIOD_MAP[period] || 'all';
   const isTimeDelta = apiPeriod !== 'all';
 
@@ -105,12 +107,11 @@ const PeriodList = memo(function PeriodList({ period, isActive }: { period: Peri
   };
 
   const getDisplayName = (entry: LeaderboardEntry) => {
-    return entry.userDisplayName || entry.username || `${entry.account.slice(0, 6)}...${entry.account.slice(-4)}`;
+    return personName(entry);
   };
 
   const getHandle = (entry: LeaderboardEntry) => {
-    if (entry.username) return `@${entry.username}`;
-    return `${entry.account.slice(0, 6)}...${entry.account.slice(-4)}`;
+    return personHandle(entry);
   };
 
   const formatValue = (entry: LeaderboardEntry): string => {

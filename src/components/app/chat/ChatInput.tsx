@@ -17,6 +17,7 @@ import Images from "@/components/ui/cut-icons/images";
 
 import Send from "@/components/ui/cut-icons/send";
 import X from "@/components/ui/cut-icons/close";
+import Pencil from "@/components/ui/cut-icons/edit";
 import Gem from "@/components/ui/cut-icons/diamond";
 import Clock from "@/components/ui/cut-icons/clock";
 
@@ -49,6 +50,8 @@ import {
   validateAttachment,
 } from '@/lib/attachments';
 import { dragHasFiles } from '@/lib/comment-attachments';
+import { DM_MEDIA_LIMITS, fileTooBigMessage } from '@/lib/chat-file-limits';
+import { PHOTO_SHRINK_OVER, shrinkPhotoForUpload } from '@/lib/photo-upload-prep';
 import { cleanVideoOptions, type DmVideoOptions } from '@/lib/dm-video-options';
 import { withReplay, type DmDestructChoice } from '@/lib/dm-destruct';
 import type { DmStudioItem } from './DmVideoStudio';
@@ -63,8 +66,9 @@ const DmMediaStudio = lazyWithRetry(() =>
   import('./DmVideoStudio').then(({ DmMediaStudio }) => ({ default: DmMediaStudio })),
 );
 
-/** Per-kind caps, matching the backend's DM limits. */
-const DM_MEDIA_LIMITS = { image: 10 * 1024 * 1024, video: 50 * 1024 * 1024, audio: 20 * 1024 * 1024 } as const;
+const ImageMarkupDialog = lazyWithRetry(() =>
+  import('@/components/app/features/ImageMarkupDialog').then(({ ImageMarkupDialog }) => ({ default: ImageMarkupDialog })),
+);
 
 export interface ChatInputSendArgs {
   content: string;
@@ -165,9 +169,16 @@ interface ChatInputProps {
   allowLock?: boolean;
   /** The mic also records round video notes: tap to switch, hold to record, slide up to lock. */
   videoNotes?: boolean;
+  /**
+   * Photos work like "Attach images" on Build: a pick lands as a thumbnail
+   * with remove and crop & draw instead of opening the edit screen, big
+   * photos are shrunk first, and the thumbnails stay with a spinner until
+   * the upload is done.
+   */
+  quickPhotos?: boolean;
 }
 
-export function ChatInput({ onSendMessage, onTypingActivity, groupPhotos = false, onTipClick, onScheduleClick, scheduledCount = 0, onPollClick, onNoteClick, sendDisabled, sendDisabledReason, isSendingFee, feeAmount, confirmBeforeSend, canSend, replyTo, onCancelReply, incomingFile, initialText, incomingLink, onIncomingLinkApplied, thread, peerName, draftKey, allowDocuments = true, allowTimer = allowDocuments, voiceMaxDuration = 59, allowLock = false, videoNotes = false, autoFocus = false, phoneB = false, voiceAsPrimaryAction = phoneB }: ChatInputProps) {
+export function ChatInput({ onSendMessage, onTypingActivity, groupPhotos = false, onTipClick, onScheduleClick, scheduledCount = 0, onPollClick, onNoteClick, sendDisabled, sendDisabledReason, isSendingFee, feeAmount, confirmBeforeSend, canSend, replyTo, onCancelReply, incomingFile, initialText, incomingLink, onIncomingLinkApplied, thread, peerName, draftKey, allowDocuments = true, allowTimer = allowDocuments, voiceMaxDuration = 59, allowLock = false, videoNotes = false, quickPhotos = false, autoFocus = false, phoneB = false, voiceAsPrimaryAction = phoneB }: ChatInputProps) {
   const { t: _copy } = _useCopy();
   const { t } = useTranslation();
   const [message, setMessage] = useDraft(draftKey, initialText ?? '');
@@ -197,6 +208,9 @@ export function ChatInput({ onSendMessage, onTypingActivity, groupPhotos = false
   const [studioItems, setStudioItems] = useState<DmStudioItem[]>([]);
   // Index of the photo open in the full photo editor, or null.
   const [photoEditAt, setPhotoEditAt] = useState<number | null>(null);
+  // quickPhotos: the photo open in crop & draw, and whether the row is uploading.
+  const [markupAt, setMarkupAt] = useState<number | null>(null);
+  const [mediaSending, setMediaSending] = useState(false);
   const [studioActive, setStudioActive] = useState(0);
   const studioUrls = useRef<string[]>([]);
   // The edit screen opens on a pick; Confirm brings the picks back here as a
@@ -388,12 +402,18 @@ export function ChatInput({ onSendMessage, onTypingActivity, groupPhotos = false
       // Preserve order and put the caption on the first message.
       const queue = [...studioItems];
       const caption = message;
-      // Back to the chat at once; the uploads show there as they go.
-      setStudioOpen(false);
-      setStudioItems([]);
-      setStudioActive(0);
+      if (quickPhotos) {
+        // The thumbnails stay, under a spinner, until each one is up.
+        setMediaSending(true);
+      } else {
+        // Back to the chat at once; the uploads show there as they go.
+        setStudioOpen(false);
+        setStudioItems([]);
+        setStudioActive(0);
+      }
       setMessage.complete(caption, '');
       resetComposerHeight();
+      try {
       const ordinaryPhoto = (item: DmStudioItem) => item.kind === 'image' && !item.destruct && !item.lockPrice;
       for (let i = 0; i < queue.length;) {
         const it = queue[i];
@@ -424,7 +444,11 @@ export function ChatInput({ onSendMessage, onTypingActivity, groupPhotos = false
           URL.revokeObjectURL(item.url);
           studioUrls.current = studioUrls.current.filter((u) => u !== item.url);
         }
+        if (quickPhotos) setStudioItems((prev) => prev.filter((x) => !batch.includes(x)));
         i = end;
+      }
+      } finally {
+        if (quickPhotos) setMediaSending(false);
       }
       return;
     }
@@ -538,10 +562,18 @@ export function ChatInput({ onSendMessage, onTypingActivity, groupPhotos = false
     const top = (file.type || '').split('/')[0];
     const kind = top === 'image' || top === 'video' || top === 'audio' ? top : null;
     if (kind && (kind === 'image' || allowDocuments)) {
-      if (file.size > DM_MEDIA_LIMITS[kind]) {
-        toast.error(kind === 'image'
-          ? _copy("copy.61247515dbaa", { defaultValue: "Image must be less than 10MB" })
-          : _copy("dm.attachTooLarge", { defaultValue: "\"{{name}}\" is over the {{size}} MB limit.", name: file.name, size: DM_MEDIA_LIMITS[kind] / 1024 / 1024 }));
+      const limit = DM_MEDIA_LIMITS[kind];
+      // A big still is redrawn at 2048px rather than refused; only one that
+      // is still over the cap after that gets the "too big" message.
+      if (kind === 'image' && file.type !== 'image/gif' && (file.size > limit || (quickPhotos && file.size > PHOTO_SHRINK_OVER))) {
+        void shrinkPhotoForUpload(file).then((small) => {
+          if (small.size > limit) toast.error(fileTooBigMessage(limit));
+          else addToStudio(small, 'image');
+        });
+        return;
+      }
+      if (file.size > limit) {
+        toast.error(fileTooBigMessage(limit));
         return;
       }
       if (kind === 'image' || kind === 'video') {
@@ -590,6 +622,11 @@ export function ChatInput({ onSendMessage, onTypingActivity, groupPhotos = false
       id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
       file, url, kind, options: {}, destruct: null, lockPrice: null,
     };
+    if (quickPhotos && kind === 'image') {
+      setStudioItems((prev) => [...prev, item]);
+      requestAnimationFrame(() => textareaRef.current?.focus());
+      return;
+    }
     setStudioItems((prev) => {
       if (!studioOpenRef.current) { studioBase.current = prev.length; studioOpenRef.current = true; }
       setStudioActive(prev.length);
@@ -599,6 +636,11 @@ export function ChatInput({ onSendMessage, onTypingActivity, groupPhotos = false
   };
 
   const openStudioAt = (i: number) => {
+    if (mediaSending) return;
+    if (quickPhotos && studioItems[i]?.kind === 'image') {
+      setMarkupAt(i);
+      return;
+    }
     studioBase.current = studioItems.length;
     setStudioActive(i);
     setStudioOpen(true);
@@ -615,6 +657,20 @@ export function ChatInput({ onSendMessage, onTypingActivity, groupPhotos = false
       return prev.slice(0, studioBase.current);
     });
     setStudioActive(0);
+  };
+
+  const saveMarkup = (i: number, edited: File) => {
+    setMarkupAt(null);
+    void shrinkPhotoForUpload(edited).then((file) => {
+      const url = URL.createObjectURL(file);
+      studioUrls.current.push(url);
+      setStudioItems((prev) => prev.map((it, j) => {
+        if (j !== i) return it;
+        URL.revokeObjectURL(it.url);
+        studioUrls.current = studioUrls.current.filter((u) => u !== it.url);
+        return { ...it, file, url };
+      }));
+    });
   };
 
   const clearStudio = () => {
@@ -986,7 +1042,25 @@ export function ChatInput({ onSendMessage, onTypingActivity, groupPhotos = false
                   {it.options.hidden === 'reveal' && <EyeOff className="h-3 w-3 text-white drop-shadow" />}
                   {it.destruct && <Timer className="h-3 w-3 text-white drop-shadow" />}
                 </span>
+                {mediaSending && (
+                  <span data-keep-dark role="status" aria-label={t('chat.photoUploading')} className="absolute inset-0 flex items-center justify-center bg-black/55">
+                    <Loader2 className="h-5 w-5 animate-spin text-white" />
+                  </span>
+                )}
               </button>
+              {quickPhotos && it.kind === 'image' && it.file.type !== 'image/gif' && !mediaSending && (
+                <button
+                  type="button"
+                  onClick={() => setMarkupAt(i)}
+                  aria-label={t('features.cropDraw')}
+                  title={t('features.cropDraw')}
+                  data-keep-dark
+                  className="absolute left-1 top-1 flex h-6 w-6 items-center justify-center rounded-full bg-black/80 text-white ring-1 ring-white/50"
+                >
+                  <Pencil className="h-3.5 w-3.5" />
+                </button>
+              )}
+              {!mediaSending && (
               <button
                 type="button"
                 onClick={() => removeStudioItem(i)}
@@ -995,8 +1069,19 @@ export function ChatInput({ onSendMessage, onTypingActivity, groupPhotos = false
               >
                 <X className="h-3 w-3 text-white" />
               </button>
+              )}
             </div>
           ))}
+          {quickPhotos && markupAt != null && studioItems[markupAt] && (
+            <Suspense fallback={null}>
+              <ImageMarkupDialog
+                file={studioItems[markupAt].file}
+                onClose={() => setMarkupAt(null)}
+                onSave={(edited) => saveMarkup(markupAt, edited)}
+              />
+            </Suspense>
+          )}
+          {!mediaSending && (
           <button
             type="button"
             onClick={() => fileInputRef.current?.click()}
@@ -1005,6 +1090,7 @@ export function ChatInput({ onSendMessage, onTypingActivity, groupPhotos = false
           >
             <Plus className="h-5 w-5" />
           </button>
+          )}
         </div>
       )}
       {imagePreviewUrl && (
@@ -1227,11 +1313,11 @@ export function ChatInput({ onSendMessage, onTypingActivity, groupPhotos = false
                 aria-label={_copy('dm.sendMessage', { defaultValue: 'Send message' })}
                 onMouseDown={(e) => e.preventDefault()}
                 onClick={handleSend}
-                disabled={sendDisabled || isSendingFee || !hasSomethingToSend}
+                disabled={sendDisabled || isSendingFee || mediaSending || !hasSomethingToSend}
                 title={sendDisabled ? sendDisabledReason : feeAmount ? t('messages.feePerMessage', { amount: feeAmount.toLocaleString() }) : undefined}
                 className={cn(ROW_A_BUTTON, 'gap-1 [&>svg]:h-[22px] [&>svg]:w-[22px]', feeAmount ? 'flex w-auto px-2' : '', hasSomethingToSend && !sendDisabled ? 'text-white' : 'text-zinc-600')}
               >
-                {isSendingFee ? <Loader2 className="animate-spin" /> : (
+                {isSendingFee || mediaSending ? <Loader2 className="animate-spin" /> : (
                   <>
                     {!!feeAmount && <span className="text-[11px] font-semibold leading-none">{feeAmount.toLocaleString()}</span>}
                     <Send />
@@ -1546,11 +1632,11 @@ export function ChatInput({ onSendMessage, onTypingActivity, groupPhotos = false
               // keyboard open across sends instead of collapsing every tap.
               onMouseDown={(e) => e.preventDefault()}
               onClick={handleSend}
-              disabled={sendDisabled || isSendingFee || !hasSomethingToSend}
+              disabled={sendDisabled || isSendingFee || mediaSending || !hasSomethingToSend}
               aria-label={_copy('dm.sendMessage', { defaultValue: 'Send message' })}
               title={sendDisabled ? sendDisabledReason : feeAmount ? t('messages.feePerMessage', { amount: feeAmount.toLocaleString() }) : undefined}
             >
-              {isSendingFee ? (
+              {isSendingFee || mediaSending ? (
                 <Loader2 className="w-5 h-5 animate-spin" />
               ) : (
                 <>

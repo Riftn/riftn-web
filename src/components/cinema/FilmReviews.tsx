@@ -13,12 +13,9 @@ import {
   FilmReviewsUnavailableError,
 } from '@/hooks/use-film-reviews';
 import type { JustWatchTitleDetail, ObjectType } from '@/lib/api/justwatch';
+import { PersonName } from '@/components/app/person/PersonName';
 
 const MAX_BODY = 4000;
-
-function shortAddress(address: string) {
-  return `${address.slice(0, 6)}…${address.slice(-4)}`;
-}
 
 /** Stars. Interactive when `onRate` is given, otherwise a read-only meter. */
 function Stars({
@@ -216,7 +213,7 @@ export function FilmReviews({
             <li key={review.id} className="border-t border-white/5 pt-4 first:border-0 first:pt-0">
               <div className="flex items-center gap-2">
                 <span className="font-mono text-xs text-zinc-500">
-                  {shortAddress(review.address)}
+                  <PersonName address={review.address} />
                 </span>
                 <Stars value={review.rating} />
               </div>

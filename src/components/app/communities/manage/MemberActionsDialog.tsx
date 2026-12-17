@@ -44,6 +44,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import type { Community, CommunityMember } from '@/hooks/use-communities';
 import { RestrictionDialog } from './RestrictionDialog';
 import { profilePath } from '@/lib/profile-path';
+import { personName } from '@/lib/person-name';
 
 export interface MemberActionsDialogProps {
   community: Community;
@@ -125,7 +126,7 @@ export function MemberActionsDialog({
 
   const wallet = target?.wallet_address ?? '';
   const displayName =
-    profile?.name || (wallet ? `${wallet.slice(0, 6)}...${wallet.slice(-4)}` : '');
+    personName(profile);
   const handle = profile?.handle;
   const avatarUrl = profile?.avatarUrl;
 

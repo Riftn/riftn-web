@@ -1,9 +1,74 @@
 {
-  "whySeeing": {"menu": "Perché vedo questo?", "title": "Perché vedo questo?", "subtitle": "I motivi principali per cui questo post è nel tuo feed.", "reasonBoosted": "È in evidenza a pagamento: qualcuno ha pagato per mostrarlo a più persone.", "reasonFollowing": "Segui {{name}}.", "reasonFollowedTag": "Segui {{topic}}.", "reasonTopic": "Parla di {{topic}}.", "reasonPopular": "Molte persone lo apprezzano e lo commentano.", "reasonNewCreator": "È di un creator emergente che aiutiamo a farsi scoprire.", "reasonRecent": "È stato pubblicato nell'ultimo giorno.", "reasonDiscover": "È qui per aiutarti a trovare creator oltre a quelli che segui.", "tuneTitle": "Personalizza il tuo feed", "more": "Più contenuti simili", "moreTopicHint": "Segui {{topic}} per vedere i suoi post nel feed Seguiti", "moreCreatorHint": "Segui {{name}}", "moreDone": "Ok. Vedrai più post su {{topic}}.", "fewer": "Meno contenuti simili", "fewerHint": "Nascondi questo post e mostra meno contenuti simili", "mute": "Silenzia {{topic}}", "muteHint": "Nascondi dai tuoi feed i post con questo tag. Annulla quando vuoi in Parole silenziate.", "muteDone": "{{topic}} silenziato. I post che lo contengono sono nascosti dai tuoi feed."},
-  "audienceWeeks": {"loadFailed": "Impossibile caricare il tuo pubblico", "empty": "Ancora nessuno spettatore con accesso in queste settimane.", "soonBody": "Qui vedrai settimana per settimana spettatori nuovi, di ritorno e abituali e follower.", "soonTitle": "Il pubblico per settimana arriva a breve", "howCounted": "Nuovi: vedono i tuoi post per la prima volta. Di ritorno: li hanno già visti. Abituali: hanno guardato in 3 delle ultime 4 settimane. Follower: spettatori che ti seguono. Solo spettatori che hanno effettuato l'accesso.", "perWeek": "Spettatori a settimana", "followersShare": "{{pct}}% degli spettatori", "followers": "Follower", "regular": "Abituali", "returning": "Di ritorno", "new": "Nuovi", "last7": "ultimi 7 giorni", "title": "Pubblico per settimana"},
-  "charts": {"noPrevious": "Cronologia insufficiente per confrontare questo intervallo", "total": "Totale", "previous": "Periodo precedente", "change": "{{abs}} ({{pct}}%) rispetto al periodo precedente", "compare": "Confronta con il periodo precedente"},
-  "buildActivity": {"loadingSource": "Caricamento…", "sourceError": "Impossibile caricare la sorgente. Riprova", "parentFolder": "Cartella superiore", "docsOnly": "Solo documentazione", "people": "Persone", "repositories": "Repository", "copyLink": "Copia il link Git di Riftn", "linkCopied": "Link copiato", "share": "Condividi", "backToBuild": "← Build"},
-  "upload": {"editVideo": "Modifica video"},
+  "chat": {
+    "invalidFile": "Allegato chat non supportato.",
+    "emptyFile": "Questo file è vuoto.",
+    "photoUploading": "Caricamento foto",
+    "fileTooBig": "Il file supera {{size}} MB. Scegline uno più piccolo."
+  },
+  "freeImages": {
+    "coverNote": "Foto gratuite dal web. Quando il proprietario chiede di essere citato, il credito viene aggiunto alla fine del tuo articolo.",
+    "coverCredit": "Foto di copertina: {{creator}}, {{license}}, tramite {{source}}"
+  },
+  "whySeeing": {
+    "menu": "Perché vedo questo?",
+    "title": "Perché vedo questo?",
+    "subtitle": "I motivi principali per cui questo post è nel tuo feed.",
+    "reasonBoosted": "È in evidenza a pagamento: qualcuno ha pagato per mostrarlo a più persone.",
+    "reasonFollowing": "Segui {{name}}.",
+    "reasonFollowedTag": "Segui {{topic}}.",
+    "reasonTopic": "Parla di {{topic}}.",
+    "reasonPopular": "Molte persone lo apprezzano e lo commentano.",
+    "reasonNewCreator": "È di un creator emergente che aiutiamo a farsi scoprire.",
+    "reasonRecent": "È stato pubblicato nell'ultimo giorno.",
+    "reasonDiscover": "È qui per aiutarti a trovare creator oltre a quelli che segui.",
+    "tuneTitle": "Personalizza il tuo feed",
+    "more": "Più contenuti simili",
+    "moreTopicHint": "Segui {{topic}} per vedere i suoi post nel feed Seguiti",
+    "moreCreatorHint": "Segui {{name}}",
+    "moreDone": "Ok. Vedrai più post su {{topic}}.",
+    "fewer": "Meno contenuti simili",
+    "fewerHint": "Nascondi questo post e mostra meno contenuti simili",
+    "mute": "Silenzia {{topic}}",
+    "muteHint": "Nascondi dai tuoi feed i post con questo tag. Annulla quando vuoi in Parole silenziate.",
+    "muteDone": "{{topic}} silenziato. I post che lo contengono sono nascosti dai tuoi feed."
+  },
+  "audienceWeeks": {
+    "loadFailed": "Impossibile caricare il tuo pubblico",
+    "empty": "Ancora nessuno spettatore con accesso in queste settimane.",
+    "soonBody": "Qui vedrai settimana per settimana spettatori nuovi, di ritorno e abituali e follower.",
+    "soonTitle": "Il pubblico per settimana arriva a breve",
+    "howCounted": "Nuovi: vedono i tuoi post per la prima volta. Di ritorno: li hanno già visti. Abituali: hanno guardato in 3 delle ultime 4 settimane. Follower: spettatori che ti seguono. Solo spettatori che hanno effettuato l'accesso.",
+    "perWeek": "Spettatori a settimana",
+    "followersShare": "{{pct}}% degli spettatori",
+    "followers": "Follower",
+    "regular": "Abituali",
+    "returning": "Di ritorno",
+    "new": "Nuovi",
+    "last7": "ultimi 7 giorni",
+    "title": "Pubblico per settimana"
+  },
+  "charts": {
+    "noPrevious": "Cronologia insufficiente per confrontare questo intervallo",
+    "total": "Totale",
+    "previous": "Periodo precedente",
+    "change": "{{abs}} ({{pct}}%) rispetto al periodo precedente",
+    "compare": "Confronta con il periodo precedente"
+  },
+  "buildActivity": {
+    "loadingSource": "Caricamento…",
+    "sourceError": "Impossibile caricare la sorgente. Riprova",
+    "parentFolder": "Cartella superiore",
+    "docsOnly": "Solo documentazione",
+    "people": "Persone",
+    "repositories": "Repository",
+    "copyLink": "Copia il link Git di Riftn",
+    "linkCopied": "Link copiato",
+    "share": "Condividi",
+    "backToBuild": "← Build"
+  },
+  "upload": {
+    "editVideo": "Modifica video"
+  },
   "collected": {
     "removeShown": "Togli {{name}} dal tuo portafoglio",
     "oldestFirst": "Dal più vecchio al più recente",
@@ -890,6 +955,10 @@
     "heading": "Riftn Shorts"
   },
   "settings": {
+    "christmasDecor": "Decorazioni natalizie",
+    "christmasDecorDesc": "Icone e luci di festa fino al 6 gennaio",
+    "doubleTapReactionDesc": "Sul telefono, tocca due volte un post per inviarla. Tieni premuto per scegliere un'altra reazione.",
+    "doubleTapReaction": "Reazione con doppio tocco",
     "notificationShowCount": "Mostra il numero sulla campanella",
     "notificationShowCountDesc": "Vedi quante notifiche non hai letto invece del solo bagliore",
     "messagesShowCount": "Mostra il numero su Messaggi",
@@ -2408,7 +2477,34 @@
   },
   "features": {
     "videoEditFailed": "Impossibile esportare questo video. Annulla per conservare l’originale.",
-    "topBuilders": {"showEveryone_other": "Mostra tutti gli sviluppatori {{count}}", "showEveryone_one": "Mostra lo sviluppatore {{count}}", "replyBreakdown": "{{shipped}} spediti ({{sp}}) · {{votes}} voti positivi ({{vp}}) · {{comments}} commenti + {{replies}} risposte ({{cp}})", "infoReply": "per la tua prima risposta dopo ogni messaggio dell’Assistente nel tuo Build (fino a {{n}} per Build)", "commentCap": "I commenti valgono fino a {{n}} punti per periodo. Le risposte nei Build si sommano, fino a {{r}} punti per Build.", "you": "Tu", "votes": "Voti", "viewProfile": "Visualizza profilo", "title": "Top builder", "showMore": "Mostra altri {{n}}", "showLess": "Mostra meno", "shipped": "Completate", "pts": "{{n}} pt", "pt": "1 pt", "points": "Punti", "month": "Questo mese", "join": "Pubblica un prompt che viene rilasciato per entrare in classifica", "infoVote": "per voto positivo sulle tue richieste", "infoTitle": "Come funzionano i punti", "infoShipped": "per richiesta rilasciata", "infoLabel": "Come funzionano i punti", "infoComment": "per commento sulla richiesta di qualcun altro", "gap": "{{n}} pt per superare {{name}}", "comments": "Commenti", "allTime": "Tutto il tempo"},
+    "topBuilders": {
+      "splitBreakdown": "{{shipped}} pubblicate ({{sp}}) · {{votes}} voti positivi ({{vp}}) · {{comments}} commenti ({{cp}}) · {{replies}} risposte su Build ({{rp}})",
+      "showEveryone_other": "Mostra tutti gli sviluppatori {{count}}",
+      "showEveryone_one": "Mostra lo sviluppatore {{count}}",
+      "replyBreakdown": "{{shipped}} spediti ({{sp}}) · {{votes}} voti positivi ({{vp}}) · {{comments}} commenti + {{replies}} risposte ({{cp}})",
+      "infoReply": "per la tua prima risposta dopo ogni messaggio dell’Assistente nel tuo Build (fino a {{n}} per Build)",
+      "commentCap": "I commenti valgono fino a {{n}} punti per periodo. Le risposte nei Build si sommano, fino a {{r}} punti per Build.",
+      "you": "Tu",
+      "votes": "Voti",
+      "viewProfile": "Visualizza profilo",
+      "title": "Top builder",
+      "showMore": "Mostra altri {{n}}",
+      "showLess": "Mostra meno",
+      "shipped": "Completate",
+      "pts": "{{n}} pt",
+      "pt": "1 pt",
+      "points": "Punti",
+      "month": "Questo mese",
+      "join": "Pubblica un prompt che viene rilasciato per entrare in classifica",
+      "infoVote": "per voto positivo sulle tue richieste",
+      "infoTitle": "Come funzionano i punti",
+      "infoShipped": "per richiesta rilasciata",
+      "infoLabel": "Come funzionano i punti",
+      "infoComment": "per commento sulla richiesta di qualcun altro",
+      "gap": "{{n}} pt per superare {{name}}",
+      "comments": "Commenti",
+      "allTime": "Tutto il tempo"
+    },
     "prompts": "Promemoria",
     "queued": "In coda",
     "promptPageTitle": "Costruisci",
@@ -2750,6 +2846,16 @@
   "tv": {
     "filterCountries": "Paesi",
     "filterThemes": "Temi",
+    "filterMovies": "Film",
+    "filterSports": "Sport",
+    "themeBusiness": "Economia",
+    "themeEntertainment": "Intrattenimento",
+    "themeEducation": "Istruzione",
+    "themeKids": "Bambini",
+    "themeMusic": "Musica",
+    "themeNews": "Notizie",
+    "themeReligious": "Religione",
+    "themeOther": "Altro",
     "sortMostChannels": "Più canali",
     "sortAZ": "Dalla A alla Z",
     "filterCountry": "Paese",
@@ -3475,6 +3581,7 @@
     "requestSeeIt": "Vedilo in Costruisci"
   },
   "comments": {
+    "attachUploadFailed": "Impossibile allegare il file. Controlla la connessione e riprova.",
     "reportComment": "Commento report",
     "reportCommentTitle": "Segnala questo commento",
     "reportCommentDescription": "Dicci cosa c'è di sbagliato in questo commento e i nostri moderatori lo esamineranno.",
@@ -4608,6 +4715,24 @@
     }
   },
   "superpowers": {
+    "flareNotified_other": "{{label}} ha avvisato {{count}} persone",
+    "flareNotified_one": "{{label}} ha avvisato {{count}} persona",
+    "errors": {
+      "flareFailed": "Impossibile inviare quel Signal Flare",
+      "tooManyRunning": "Puoi avere {{max}} boost attivi o in coda contemporaneamente",
+      "matureBlocked": "I post per adulti non possono essere boostati nel feed pubblico",
+      "ownPostsOnly": "Puoi boostare solo i tuoi post",
+      "publicOnly": "Solo i post pubblici possono essere boostati",
+      "postUnavailable": "Quel post non è disponibile",
+      "notAvailable": "Questo superpotere non è ancora disponibile",
+      "unlocksAt": "{{power}} si sblocca a {{tier}}",
+      "needsBadge": "I SuperPowers richiedono un badge di staking. Metti in staking dei token per sbloccarli.",
+      "notificationNoSchedule": "I poteri di notifica vengono inviati subito e non possono essere programmati",
+      "boostsUsedUp": "Hai usato tutti i tuoi {{total}} boost di questo ciclo. Altri il {{date}}.",
+      "flaresUsedUp": "Hai usato tutti i tuoi {{total}} Signal Flare di questo ciclo. Altri il {{date}}.",
+      "flareAlreadySent": "Hai già inviato un flare per quel post",
+      "flareCooldown": "Puoi inviare un Signal Flare ogni 24 ore"
+    },
     "title": "SuperPoteri",
     "intro": "Un badge compra più del disegno accanto al tuo nome. Ogni due settimane concede potenziamenti — ognuno mette un post nello spazio in cima al feed principale. Tredici livelli, tredici poteri, uno sblocco per gradino.",
     "boost": "Potenzia",
@@ -5131,7 +5256,13 @@
     "shopAllowanceUsed": "{{allowance}} di {{allowance}} utilizzati. Metti in staking più token Riftn per un badge superiore e un altro slot."
   },
   "stages": {
-    "crowdEnergy": {"onFire": "In fiamme", "buzzing": "In fermento", "warming": "Si scalda", "quiet": "Tranquillo", "title": "Energia del pubblico"},
+    "crowdEnergy": {
+      "onFire": "In fiamme",
+      "buzzing": "In fermento",
+      "warming": "Si scalda",
+      "quiet": "Tranquillo",
+      "title": "Energia del pubblico"
+    },
     "lowerHand": "Abbassa la mano",
     "raiseHand": "Alza la mano",
     "show": "Mostra",
@@ -8199,6 +8330,8 @@
       "rule": "Solo gli stream di almeno dieci minuti con almeno uno spettatore contano per il tuo livello.",
       "streak": "Striscia di {{count}} settimane",
       "bestStreak": "Miglior striscia {{count}} settimane",
+      "bestStreak_one": "Miglior striscia {{count}} settimana",
+      "bestStreak_other": "Miglior striscia {{count}} settimane",
       "hours": "{{hours}} ore qualificanti",
       "minutes": "{{count}} minuti",
       "viewers": "{{count}} spettatori",
@@ -8358,6 +8491,9 @@
     "notEnoughTokensForBounty": "Token insufficienti. Necessari {{need}} token ma ne hai {{have}}."
   },
   "events": {
+    "coverUploadFailed": "Impossibile caricare l'immagine. Provane un'altra o rimuovila.",
+    "removeCover": "Rimuovi immagine",
+    "changeCover": "Cambia immagine",
     "seoTitle": "Eventi: Meetup ed eventi della comunità su Riftn",
     "seoDescription": "Sfoglia i prossimi eventi della comunità Riftn, rispondi ai meetup e ospita i tuoi eventi sulla piattaforma social decentralizzata e di proprietà degli utenti.",
     "defaultSeoDescription": "Evento della comunità su Riftn.",
@@ -9360,6 +9496,8 @@
     "yourChannelHint": "Incolla l'indirizzo del tuo canale: anche la maniglia funziona da sola."
   },
   "calls": {
+    "reconnecting": "Riconnessione...",
+    "ringing": "Squilla...",
     "voiceCall": "Chiamata vocale Riftn",
     "videoCall": "Videochiamata Riftn",
     "incoming": "Chiamata in arrivo",

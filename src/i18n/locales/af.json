@@ -1,9 +1,74 @@
 {
-  "whySeeing": {"menu": "Hoekom sien ek dit?", "title": "Hoekom sien ek dit?", "subtitle": "Die hoofredes waarom hierdie plasing in jou voer is.", "reasonBoosted": "Dit is ’n hupstoot gegee: iemand het betaal om dit aan meer mense te wys.", "reasonFollowing": "Jy volg {{name}}.", "reasonFollowedTag": "Jy volg {{topic}}.", "reasonTopic": "Dit gaan oor {{topic}}.", "reasonPopular": "Baie mense hou daarvan en lewer kommentaar daarop.", "reasonNewCreator": "Dit is van ’n nuwer skepper wat ons mense help ontdek.", "reasonRecent": "Dit is in die afgelope dag geplaas.", "reasonDiscover": "Dit is hier om jou te help om skeppers buiten dié wat jy volg te vind.", "tuneTitle": "Pas jou voer aan", "more": "Meer soos dié", "moreTopicHint": "Volg {{topic}} sodat sy plasings jou Volg-voer bereik", "moreCreatorHint": "Volg {{name}}", "moreDone": "Reg so. Jy sal meer plasings oor {{topic}} sien.", "fewer": "Minder soos dié", "fewerHint": "Versteek hierdie plasing en sien minder soortgelykes", "mute": "Demp {{topic}}", "muteHint": "Versteek plasings met hierdie etiket uit jou voere. Ontdoen enige tyd in Gedempte woorde.", "muteDone": "{{topic}} gedemp. Plasings daarmee word uit jou voere versteek."},
-  "audienceWeeks": {"loadFailed": "Kon nie jou gehoor laai nie", "empty": "Nog geen aangemelde kykers in hierdie weke nie.", "soonBody": "Nuwe, terugkerende en gereelde kykers en volgers sal hier week vir week verskyn.", "soonTitle": "Gehoor per week kom binnekort", "howCounted": "Nuut: sien jou plasings vir die eerste keer. Terugkerend: het dit al gesien. Gereeld: het in 3 van die laaste 4 weke gekyk. Volgers: kykers wat jou volg. Slegs aangemelde kykers.", "perWeek": "Kykers per week", "followersShare": "{{pct}}% van kykers", "followers": "Volgers", "regular": "Gereeld", "returning": "Terugkerend", "new": "Nuut", "last7": "laaste 7 dae", "title": "Gehoor per week"},
-  "charts": {"noPrevious": "Nie genoeg geskiedenis om hierdie tydperk te vergelyk nie", "total": "Totaal", "previous": "Vorige tydperk", "change": "{{abs}} ({{pct}}%) teenoor vorige tydperk", "compare": "Vergelyk met vorige tydperk"},
-  "buildActivity": {"loadingSource": "Laai tans…", "sourceError": "Kan nie bron laai nie. Probeer weer", "parentFolder": "Ouerlêergids", "docsOnly": "Slegs dokumentasie", "people": "Mense", "repositories": "Bewaarplekke", "copyLink": "Kopieer Riftn-Git-skakel", "linkCopied": "Skakel gekopieer", "share": "Deel", "backToBuild": "← Bou"},
-  "upload": {"editVideo": "Wysig video"},
+  "chat": {
+    "invalidFile": "Kletsaanhegsel word nie ondersteun nie.",
+    "emptyFile": "Hierdie lêer is leeg.",
+    "photoUploading": "Foto word opgelaai",
+    "fileTooBig": "Daardie lêer is groter as {{size}} MB. Kies 'n kleiner een."
+  },
+  "freeImages": {
+    "coverNote": "Gratis foto's van die web. Wanneer die eienaar erkenning vra, word dit aan die einde van jou artikel bygevoeg.",
+    "coverCredit": "Voorbladfoto: {{creator}}, {{license}}, via {{source}}"
+  },
+  "whySeeing": {
+    "menu": "Hoekom sien ek dit?",
+    "title": "Hoekom sien ek dit?",
+    "subtitle": "Die hoofredes waarom hierdie plasing in jou voer is.",
+    "reasonBoosted": "Dit is ’n hupstoot gegee: iemand het betaal om dit aan meer mense te wys.",
+    "reasonFollowing": "Jy volg {{name}}.",
+    "reasonFollowedTag": "Jy volg {{topic}}.",
+    "reasonTopic": "Dit gaan oor {{topic}}.",
+    "reasonPopular": "Baie mense hou daarvan en lewer kommentaar daarop.",
+    "reasonNewCreator": "Dit is van ’n nuwer skepper wat ons mense help ontdek.",
+    "reasonRecent": "Dit is in die afgelope dag geplaas.",
+    "reasonDiscover": "Dit is hier om jou te help om skeppers buiten dié wat jy volg te vind.",
+    "tuneTitle": "Pas jou voer aan",
+    "more": "Meer soos dié",
+    "moreTopicHint": "Volg {{topic}} sodat sy plasings jou Volg-voer bereik",
+    "moreCreatorHint": "Volg {{name}}",
+    "moreDone": "Reg so. Jy sal meer plasings oor {{topic}} sien.",
+    "fewer": "Minder soos dié",
+    "fewerHint": "Versteek hierdie plasing en sien minder soortgelykes",
+    "mute": "Demp {{topic}}",
+    "muteHint": "Versteek plasings met hierdie etiket uit jou voere. Ontdoen enige tyd in Gedempte woorde.",
+    "muteDone": "{{topic}} gedemp. Plasings daarmee word uit jou voere versteek."
+  },
+  "audienceWeeks": {
+    "loadFailed": "Kon nie jou gehoor laai nie",
+    "empty": "Nog geen aangemelde kykers in hierdie weke nie.",
+    "soonBody": "Nuwe, terugkerende en gereelde kykers en volgers sal hier week vir week verskyn.",
+    "soonTitle": "Gehoor per week kom binnekort",
+    "howCounted": "Nuut: sien jou plasings vir die eerste keer. Terugkerend: het dit al gesien. Gereeld: het in 3 van die laaste 4 weke gekyk. Volgers: kykers wat jou volg. Slegs aangemelde kykers.",
+    "perWeek": "Kykers per week",
+    "followersShare": "{{pct}}% van kykers",
+    "followers": "Volgers",
+    "regular": "Gereeld",
+    "returning": "Terugkerend",
+    "new": "Nuut",
+    "last7": "laaste 7 dae",
+    "title": "Gehoor per week"
+  },
+  "charts": {
+    "noPrevious": "Nie genoeg geskiedenis om hierdie tydperk te vergelyk nie",
+    "total": "Totaal",
+    "previous": "Vorige tydperk",
+    "change": "{{abs}} ({{pct}}%) teenoor vorige tydperk",
+    "compare": "Vergelyk met vorige tydperk"
+  },
+  "buildActivity": {
+    "loadingSource": "Laai tans…",
+    "sourceError": "Kan nie bron laai nie. Probeer weer",
+    "parentFolder": "Ouerlêergids",
+    "docsOnly": "Slegs dokumentasie",
+    "people": "Mense",
+    "repositories": "Bewaarplekke",
+    "copyLink": "Kopieer Riftn-Git-skakel",
+    "linkCopied": "Skakel gekopieer",
+    "share": "Deel",
+    "backToBuild": "← Bou"
+  },
+  "upload": {
+    "editVideo": "Wysig video"
+  },
   "collected": {
     "removeShown": "Haal {{name}} uit jou beursie",
     "oldestFirst": "Oudste eerste",
@@ -874,6 +939,10 @@
     "heading": "Riftn Shorts"
   },
   "settings": {
+    "christmasDecor": "Kersversierings",
+    "christmasDecorDesc": "Feestelike ikone en liggies tot 6 Januarie",
+    "doubleTapReactionDesc": "Op fone, dubbeltik 'n plasing om dit te stuur. Hou in om 'n ander reaksie te kies.",
+    "doubleTapReaction": "Dubbeltik-reaksie",
     "notificationShowCount": "Wys die getal op die klokkie",
     "notificationShowCountDesc": "Sien hoeveel kennisgewings ongelees is in plaas van net die gloed",
     "messagesShowCount": "Wys die getal op Boodskappe",
@@ -2396,7 +2465,34 @@
   },
   "features": {
     "videoEditFailed": "Kon nie hierdie video uitvoer nie. Kanselleer om die oorspronklike te behou.",
-    "topBuilders": {"showEveryone_other": "Wys alle {{count}} bouers", "showEveryone_one": "Wys {{count}} bouer", "replyBreakdown": "{{shipped}} versend ({{sp}}) · {{votes}} opstemme ({{vp}}) · {{comments}} opmerkings + {{replies}} antwoorde ({{cp}})", "infoReply": "vir jou eerste reaksie ná elke Assistent-boodskap op jou eie Bou (tot {{n}} per Bou)", "commentCap": "Opmerkings verdien tot {{n}} punte per tydperk. Bou-antwoorde tel daarby, tot {{r}} punte per Bou.", "you": "Jy", "votes": "Stemme", "viewProfile": "Profiel kyk", "title": "Topbouers", "showMore": "Wys nog {{n}}", "showLess": "Toon minder", "shipped": "Gestuur", "pts": "{{n}} pte", "pt": "1 pt", "points": "Punte", "month": "Hierdie maand", "join": "Plaas 'n opdrag wat afgehandel word om by die bord aan te sluit", "infoVote": "per opstem op jou versoeke", "infoTitle": "Hoe punte werk", "infoShipped": "per afgehandelde versoek", "infoLabel": "Hoe punte werk", "infoComment": "per kommentaar op iemand anders se versoek", "gap": "{{n}} pte om {{name}} verby te steek", "comments": "Kommentaar", "allTime": "Alle tye"},
+    "topBuilders": {
+      "splitBreakdown": "{{shipped}} gepubliseer ({{sp}}) · {{votes}} opstemme ({{vp}}) · {{comments}} kommentaar ({{cp}}) · {{replies}} Build-antwoorde ({{rp}})",
+      "showEveryone_other": "Wys alle {{count}} bouers",
+      "showEveryone_one": "Wys {{count}} bouer",
+      "replyBreakdown": "{{shipped}} versend ({{sp}}) · {{votes}} opstemme ({{vp}}) · {{comments}} opmerkings + {{replies}} antwoorde ({{cp}})",
+      "infoReply": "vir jou eerste reaksie ná elke Assistent-boodskap op jou eie Bou (tot {{n}} per Bou)",
+      "commentCap": "Opmerkings verdien tot {{n}} punte per tydperk. Bou-antwoorde tel daarby, tot {{r}} punte per Bou.",
+      "you": "Jy",
+      "votes": "Stemme",
+      "viewProfile": "Profiel kyk",
+      "title": "Topbouers",
+      "showMore": "Wys nog {{n}}",
+      "showLess": "Toon minder",
+      "shipped": "Gestuur",
+      "pts": "{{n}} pte",
+      "pt": "1 pt",
+      "points": "Punte",
+      "month": "Hierdie maand",
+      "join": "Plaas 'n opdrag wat afgehandel word om by die bord aan te sluit",
+      "infoVote": "per opstem op jou versoeke",
+      "infoTitle": "Hoe punte werk",
+      "infoShipped": "per afgehandelde versoek",
+      "infoLabel": "Hoe punte werk",
+      "infoComment": "per kommentaar op iemand anders se versoek",
+      "gap": "{{n}} pte om {{name}} verby te steek",
+      "comments": "Kommentaar",
+      "allTime": "Alle tye"
+    },
     "prompts": "Aanvrae",
     "queued": "Wagtou",
     "promptPageTitle": "Bou",
@@ -2744,6 +2840,16 @@
   "tv": {
     "filterCountries": "Lande",
     "filterThemes": "Temas",
+    "filterMovies": "Flieks",
+    "filterSports": "Sport",
+    "themeBusiness": "Besigheid",
+    "themeEntertainment": "Vermaak",
+    "themeEducation": "Onderwys",
+    "themeKids": "Kinders",
+    "themeMusic": "Musiek",
+    "themeNews": "Nuus",
+    "themeReligious": "Godsdiens",
+    "themeOther": "Ander",
     "sortMostChannels": "Meeste kanale",
     "sortAZ": "A tot Z",
     "filterCountry": "Land",
@@ -3473,6 +3579,7 @@
     "requestSeeIt": "Sien dit op Build"
   },
   "comments": {
+    "attachUploadFailed": "Kon nie daardie lêer aanheg nie. Gaan jou verbinding na en probeer weer.",
     "reportComment": "Rapporteer kommentaar",
     "reportCommentTitle": "Rapporteer hierdie kommentaar",
     "reportCommentDescription": "Vertel ons wat fout is met hierdie kommentaar en ons moderators sal dit hersien.",
@@ -4606,6 +4713,24 @@
     }
   },
   "superpowers": {
+    "flareNotified_other": "{{label}} het {{count}} mense in kennis gestel",
+    "flareNotified_one": "{{label}} het {{count}} persoon in kennis gestel",
+    "errors": {
+      "flareFailed": "Kon nie daardie Signal Flare stuur nie",
+      "tooManyRunning": "Jy kan {{max}} boosts gelyktydig aan die gang of in die tou hê",
+      "matureBlocked": "Volwasse plasings kan nie na die openbare stroom geboost word nie",
+      "ownPostsOnly": "Jy kan slegs jou eie plasings boost",
+      "publicOnly": "Slegs openbare plasings kan geboost word",
+      "postUnavailable": "Daardie plasing is nie beskikbaar nie",
+      "notAvailable": "Daardie superkrag is nog nie beskikbaar nie",
+      "unlocksAt": "{{power}} word ontsluit by {{tier}}",
+      "needsBadge": "SuperPowers benodig 'n staking-kenteken. Stake tokens om hulle te ontsluit.",
+      "notificationNoSchedule": "Kennisgewingkragte word onmiddellik gestuur en kan nie geskeduleer word nie",
+      "boostsUsedUp": "Jy het al {{total}} van jou boosts hierdie siklus gebruik. Meer op {{date}}.",
+      "flaresUsedUp": "Jy het al {{total}} van jou Signal Flares hierdie siklus gebruik. Meer op {{date}}.",
+      "flareAlreadySent": "Jy het reeds 'n flare vir daardie plasing gestuur",
+      "flareCooldown": "Jy kan elke 24 uur een Signal Flare stuur"
+    },
     "title": "SuperPowers",
     "intro": "'n Kenteken koop meer as net die kunswerk langs jou naam. Elke twee weke ken dit boosts toe — elkeen plaas 'n plasing in die gleuf bo-aan die tuisstroom. Dertien vlakke, dertien kragte, een ontsluiting per sport.",
     "boost": "Boost",
@@ -5129,7 +5254,13 @@
     "shopAllowanceUsed": "{{allowance}} van {{allowance}} gebruik. Staking meer Riftn tokens vir 'n hoër badge en nog 'n gleuf."
   },
   "stages": {
-    "crowdEnergy": {"onFire": "Op dreef", "buzzing": "Gons", "warming": "Word warm", "quiet": "Stil", "title": "Skare-energie"},
+    "crowdEnergy": {
+      "onFire": "Op dreef",
+      "buzzing": "Gons",
+      "warming": "Word warm",
+      "quiet": "Stil",
+      "title": "Skare-energie"
+    },
     "lowerHand": "Laer hand",
     "raiseHand": "Lig hand op",
     "show": "Wys",
@@ -8356,6 +8487,9 @@
     "notEnoughTokensForBounty": "Nie genoeg tokens nie. Benodig {{need}} tokens maar het {{have}}."
   },
   "events": {
+    "coverUploadFailed": "Kon nie die prent oplaai nie. Probeer 'n ander een of verwyder dit.",
+    "removeCover": "Verwyder prent",
+    "changeCover": "Verander prent",
     "seoTitle": "Gebeurtenisse: Byeenkomste & Gemeenskapsevenementen op Riftn",
     "seoDescription": "Blaai deur komende Riftn-gemeenskapsevenementen, RSVP tot byeenkomste en gasheer jou eie gebeurtenisse op die desentraliseerde, gebruiker-eiendom sosiale platform.",
     "defaultSeoDescription": "Gemeenskapsevenement op Riftn.",
@@ -9358,6 +9492,8 @@
     "yourChannelHint": "Plak jou kanaaladres — die handvatsel op sy eie werke ook."
   },
   "calls": {
+    "reconnecting": "Herkoppel...",
+    "ringing": "Lui...",
     "voiceCall": "Riftn-stemoproep",
     "videoCall": "Riftn-video-oproep",
     "incoming": "Inkomende oproep",

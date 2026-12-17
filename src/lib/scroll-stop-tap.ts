@@ -47,7 +47,15 @@ function scrollTopOf(target: EventTarget | null): [object, number] | null {
 
 const verticalScrollers = new WeakMap<Element, boolean>();
 
+function onWheel(): void {
+  if (fingers) return;
+  lastLiftAt = lastScrollAt = -Infinity;
+  glider = null;
+}
+
 function onScroll(e: Event): void {
+  // Wheel and keyboard scrolling before a touch cannot be finger momentum.
+  if (!fingers && lastLiftAt === -Infinity) return;
   const entry = scrollTopOf(e.target);
   if (!entry) return;
   const [key, top] = entry;
@@ -143,6 +151,7 @@ export function installScrollStopTap(): () => void {
   if (typeof window === 'undefined' || nativeGlideStop()) return () => {};
   const passive = { capture: true, passive: true } as const;
   const active = { capture: true, passive: false } as const;
+  window.addEventListener('wheel', onWheel, passive);
   window.addEventListener('scroll', onScroll, passive);
   window.addEventListener('pointerdown', onPointerDown, passive);
   window.addEventListener('pointermove', onPointer, passive);
@@ -154,6 +163,7 @@ export function installScrollStopTap(): () => void {
   window.addEventListener('touchcancel', onTouchEnd, active);
   window.addEventListener('click', onClick, active);
   return () => {
+    window.removeEventListener('wheel', onWheel, passive);
     window.removeEventListener('scroll', onScroll, passive);
     window.removeEventListener('pointerdown', onPointerDown, passive);
     window.removeEventListener('pointermove', onPointer, passive);
@@ -168,5 +178,6 @@ export function installScrollStopTap(): () => void {
     holding = false;
     glider = null;
     fingers = 0;
+    lastLiftAt = lastScrollAt = -Infinity;
   };
 }

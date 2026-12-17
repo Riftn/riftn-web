@@ -59,6 +59,7 @@ import type { AudioSpace } from '@/types/audio-spaces.types';
 
 import { formatCount } from '@/lib/format-count';
 import { isRadioShow } from '@/lib/stage-radio-show';
+import { PersonName } from '@/components/app/person/PersonName';
 type StagesTab = 'live' | 'upcoming' | 'recorded' | 'hosting';
 
 type StagesTabDef = { icon: typeof Radio; labelKey: string; value: StagesTab };
@@ -181,7 +182,7 @@ function ScheduledStageCard({
                 lookupId={space.host_username || space.host_wallet_address}
                 className="text-white text-xs font-medium group-hover/host:underline"
               >
-                @{space.host_username || space.host_wallet_address?.slice(0, 6)}
+                <PersonName handle address={space.host_wallet_address} person={{ username: space.host_username }} />
               </BadgedName>
             </div>
           </StageHostLink>
@@ -279,7 +280,7 @@ function LiveStageCard({
   const { t } = useTranslation();
   const total = Math.max(1, (space.speaker_count || 1) + (space.listener_count || 0));
   const isRadio = isRadioShow(space);
-  const host = space.host_username || space.host_wallet_address?.slice(0, 6);
+  const host = space.host_username || '';
   const action = isCurrent ? stageRoomLabel(t, 'returnToStage') : t('stages.join');
 
   const { data: participants = [] } = useQuery({

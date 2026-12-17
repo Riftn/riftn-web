@@ -9,6 +9,7 @@ vi.mock("./endingFile", () => ({ stampEnding: (blob: Blob) => blob }));
 const muxers = vi.hoisted(() => ({ options: [] as Array<{ video: { codec: string }; audio?: { codec: string } }> }));
 vi.mock("mp4-muxer", () => ({ ArrayBufferTarget: class { buffer = new ArrayBuffer(4); }, Muxer: class { constructor(options: { video: { codec: string }; audio?: { codec: string } }) { muxers.options.push(options); } addVideoChunk() {} addAudioChunk() {} finalize() {} } }));
 const snapshot = { title: "4K queue", settings: { width: 3840, height: 2160, fps: 30, background: "black" }, tracks: [{ id: "visual", kind: "video" }], clips: [{ id: "shape", trackId: "visual", kind: "shape", start: 0, duration: 1, trimIn: 0 }] } as unknown as ProjectSnapshot;
+const keyFrames: number[] = [];
 type Input = { timestamp: number; duration?: number; close(): void };
 type Init = { output(chunk: unknown, meta?: unknown): void; error(error: Error): void };
 type Codec = { encodeQueueSize: number; state: string; config: Record<string, unknown>; close(): void };
@@ -25,7 +26,8 @@ function codec(kind: "video" | "audio") {
     encodeQueueSize = 0; state = "configured"; config: Record<string, unknown> = {}; init: Init;
     constructor(init: Init) { this.init = init; (kind === "video" ? videos : audios).push(this); }
     configure(config: Record<string, unknown>) { this.config = config; }
-    encode(input: Input) {
+    encode(input: Input, options?: { keyFrame: boolean }) {
+      if (kind === "video" && options?.keyFrame) keyFrames.push(input.timestamp);
       this.encodeQueueSize++;
       if (kind === "video") videoPeak = Math.max(videoPeak, this.encodeQueueSize); else audioPeak = Math.max(audioPeak, this.encodeQueueSize);
       const timestamp = input.timestamp;
@@ -40,7 +42,7 @@ function codec(kind: "video" | "audio") {
   };
 }
 beforeEach(() => {
-  vi.useFakeTimers(); vi.clearAllMocks(); muxers.options = []; videos = []; audios = []; timestamps = []; audioTimes = []; frameCloses = 0; audioCloses = 0; videoPeak = 0; audioPeak = 0; stalled = false; failure = undefined; unsupported = [];
+  vi.useFakeTimers(); vi.clearAllMocks(); muxers.options = []; keyFrames.length = 0; videos = []; audios = []; timestamps = []; audioTimes = []; frameCloses = 0; audioCloses = 0; videoPeak = 0; audioPeak = 0; stalled = false; failure = undefined; unsupported = [];
   vi.stubGlobal("VideoEncoder", codec("video")); vi.stubGlobal("AudioEncoder", codec("audio"));
   vi.stubGlobal("VideoFrame", class { timestamp: number; duration?: number; constructor(_: unknown, options: { timestamp: number; duration?: number }) { this.timestamp = options.timestamp; this.duration = options.duration; } close() { frameCloses++; } });
   vi.stubGlobal("AudioData", class { timestamp: number; constructor(options: { timestamp: number }) { this.timestamp = options.timestamp; } close() { audioCloses++; } });
@@ -60,6 +62,8 @@ function run(signal?: AbortSignal) { return exportProject({ snapshot, media: [],
 it("keeps the full-resolution video and audio pipelines bounded without losing timestamps or ending frames", async () => {
   const result = run(); await vi.runAllTimersAsync(); await result;
   expect(videos[0].config).toMatchObject({ width: 3840, height: 2160, framerate: 30, bitrate: 8000000 });
+  // Fresh frames at the cut to black and the first frame with the settled credit.
+  expect(keyFrames).toEqual(expect.arrayContaining([1_000_000, 2_400_000]));
   expect(videoPeak).toBe(8); expect(audioPeak).toBe(8);
   expect(timestamps).toEqual(Array.from({ length: 96 }, (_, i) => Math.round(i / 30 * 1000000)));
   expect(audioTimes).toEqual(Array.from({ length: 150 }, (_, i) => Math.round(i * 1024 / 48000 * 1000000)));

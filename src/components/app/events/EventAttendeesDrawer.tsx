@@ -19,6 +19,7 @@ import { formatTimeAgo } from '@/lib/feed-utils';
 import { getAccountSummaries } from '@/lib/api/dehub/users';
 import { BadgeIcon } from '@/components/app/BadgeIcon';
 import { profilePath } from '@/lib/profile-path';
+import { personName } from '@/lib/person-name';
 
 interface Attendee {
   id: string;
@@ -139,7 +140,7 @@ export function EventAttendeesDrawer({ eventId, type, open, onOpenChange }: Even
 
           {attendees.map((a) => {
             const avatarUrl = buildAvatarUrl(a.wallet_address, a.avatar_url);
-            const displayName = a.display_name || a.username || `${a.wallet_address.slice(0, 6)}...${a.wallet_address.slice(-4)}`;
+            const displayName = personName(a);
             const handle = a.username;
             return (
               <button
