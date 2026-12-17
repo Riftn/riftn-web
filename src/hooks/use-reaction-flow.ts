@@ -33,8 +33,8 @@ export function useReactionFlow() {
     };
     step();
   }, [publish]);
-  const addReaction = useCallback((type: unknown, weight = 1) => {
-    queue.current.enqueue(type, weight);
+  const addReaction = useCallback((type: unknown, weight = 1, taps = 1) => {
+    queue.current.enqueue(type, weight, taps);
     run();
   }, [run]);
   /** The viewer's own tap: up at once, one per tap (see ReactionFlowQueue.launch). */

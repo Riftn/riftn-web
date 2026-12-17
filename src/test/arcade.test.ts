@@ -80,7 +80,7 @@ describe('arcade registry', () => {
   });
 
   it('resolves a game by slug and nothing by a slug that is not there', () => {
-    expect(getArcadeGame('kings-gambit')?.title).toBe("King's Gambit");
+    expect(getArcadeGame('kings-gambit')?.title).toBe('Crownfall');
     expect(getArcadeGame('not-a-game')).toBeUndefined();
     expect(getArcadeGame(undefined)).toBeUndefined();
   });

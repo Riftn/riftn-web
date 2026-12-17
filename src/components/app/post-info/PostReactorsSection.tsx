@@ -21,6 +21,7 @@ import { ReactionInfoDrawer } from '@/components/app/cards/ReactionInfoDrawer';
 
 import { formatCount } from '@/lib/format-count';
 import { profilePath } from '@/lib/profile-path';
+import { personName } from '@/lib/person-name';
 const PREVIEW_COUNT = 5;
 const EMOJI = new Map(REACTION_LIST.map((meta) => [meta.key, meta.emoji]));
 
@@ -63,7 +64,7 @@ export function PostReactorsSection({ tokenId }: { tokenId: string | number }) {
       ) : (
         <div className="space-y-2">
           {people.map((person) => {
-            const displayName = person.displayName || person.username || person.address?.slice(0, 8) || '?';
+            const displayName = personName(person);
             const avatarUrl = buildAvatarUrl(person.address, extractAvatarPath(person));
             const hasBadge = engagementWeight(person.badgeBalance, person.username) > NO_BADGE_ENGAGEMENT_WEIGHT;
             return (

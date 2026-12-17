@@ -24,6 +24,7 @@ import { POST_REACTIONS, reactionMeta, type PostReaction } from '@/lib/reactions
 import { cn } from '@/lib/utils';
 import { profilePath } from '@/lib/profile-path';
 import { gapLabel } from '@/features/post/lib/post-spacing';
+import { personName, personHandle } from '@/lib/person-name';
 
 type Choice = PostReaction | 'fitting';
 
@@ -37,7 +38,7 @@ const REQUEST_CATEGORY_KEYS = {
 } as const;
 
 function Person({ person }: { person: AssistantActionPerson }) {
-  const name = person.username ? `@${person.username}` : `${person.address.slice(0, 6)}…`;
+  const name = personHandle(person, personName(person));
   return (
     <Link to={person.username ? profilePath(person.username) : '#'} className="flex items-center gap-2 min-w-0">
       <Avatar className="h-7 w-7 shrink-0">

@@ -50,6 +50,7 @@ import "./styles/go-live.css";
 import "./styles/system-immersive.css";
 import "./styles/system-light.css";
 import "./styles/system-rim.css";
+import "./styles/menu-frost.css";
 import "./styles/side-icon-tiles.css";
 import "./styles/light-desktop-panels.css";
 import "./styles/text-readability.css";

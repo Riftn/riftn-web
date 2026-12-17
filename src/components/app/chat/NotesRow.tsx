@@ -32,6 +32,7 @@ import {
 import { BoldText, stripBold } from '@/lib/bold-markup';
 import { activityMenuEvents, useActivityMenu } from '@/hooks/use-activity-menu';
 import { getActivityShelfPreferences, useActivityShelfPreferences } from '@/lib/activity-shelf-preferences';
+import { personName } from '@/lib/person-name';
 
 const StatusMenu = lazy(() => import('../stories/ActivityShelfMenu').then(module => ({ default: module.ActivityShelfMenu })));
 const statusKey = (entry: NoteEntry) => `status:${entry.note.id}`;
@@ -80,7 +81,7 @@ export function useNotes({ enabled = true, refreshOnStart = false } = {}): Notes
   return useMemo(() => data ? { ...data, notes: visibleNotes(data.notes, dismissed) } : null, [data, dismissed]);
 }
 
-const nameOf = (a: StoryAuthor) => a.displayName || a.username || `${a.address.slice(0, 6)}…`;
+const nameOf = (a: StoryAuthor) => personName(a);
 
 function songFrom(sound: AttachedSound): StorySong | null {
   const raw = sound.url.split('#')[0];

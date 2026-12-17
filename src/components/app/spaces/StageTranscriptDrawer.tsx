@@ -70,6 +70,7 @@ import { usePendingAction } from '@/hooks/use-pending-action';
 import { viewerShareUrl } from '@/lib/share-url';
 import { trackShare } from '@/lib/analytics';
 import { profilePath } from '@/lib/profile-path';
+import { personName, someone } from '@/lib/person-name';
 
 interface Segment { speaker: string; text: string; start: number; end: number }
 interface Chapter { title: string; start: number; end: number }
@@ -247,7 +248,7 @@ function SpeakerHeader({
   }
 
   if (isUser) {
-    const name = profile?.name || profile?.handle || `${entry!.wallet!.slice(0, 6)}…${entry!.wallet!.slice(-4)}`;
+    const name = personName(profile);
     const handle = profile?.handle;
     return (
       <div className="flex items-center gap-2 mb-2">
@@ -478,7 +479,7 @@ export function StageTranscriptDrawer({ space, open, onOpenChange }: Props) {
     if (ov?.username) return `@${ov.username}`;
     const entry = transcript?.speaker_map?.[speakerId];
     if (entry?.type === 'ai') return entry.label || t("copy.11fb682be0a0", { defaultValue: "AI" });
-    if (entry?.type === 'user' && entry.wallet) return `${entry.wallet.slice(0, 6)}…${entry.wallet.slice(-4)}`;
+    if (entry?.type === 'user' && entry.wallet) return someone();
     const idx = fallbackIndexMap.get(speakerId) ?? 0;
     return t('stages.speakerN', { n: idx + 1 });
   };

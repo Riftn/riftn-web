@@ -72,6 +72,7 @@ import { ASSISTANT_PROFILE_PATH, profilePath } from '@/lib/profile-path';
 import { usePublicChatDelete } from '@/components/app/chat/PublicChatDeleteDialog';
 import { useHiddenLines } from '@/lib/public-chat-hidden';
 import { stripBold } from '@/lib/bold-markup';
+import { personName } from '@/lib/person-name';
 
 /**
  * A text message in the side panel, with the same cards every other chat
@@ -641,7 +642,7 @@ export function SidebarChat({ isActive }: SidebarChatProps) {
                 && Math.abs(new Date(msg.created_at).getTime() - new Date(prev.data.created_at).getTime()) < 5 * 60_000;
               const showSendState = !!msg.client_key && msg.send_state === 'failed';
               const avatarUrl = buildAvatarUrl(msg.sender_address || '', msg.sender_avatar_url);
-              const name = msg.sender_display_name || msg.sender_username || msg.sender_address?.slice(0, 8) || _copy("copy.90395d452a30", { defaultValue: "Anon" });
+              const name = personName({ displayName: msg.sender_display_name, username: msg.sender_username }, _copy("copy.90395d452a30", { defaultValue: "Anon" }));
               const handle = msg.sender_username;
               const goToProfile = handle ? () => {
                 // Seed what the row already shows, so the profile opens with

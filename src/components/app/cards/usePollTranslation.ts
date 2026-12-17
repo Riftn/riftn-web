@@ -12,20 +12,36 @@ import { SharedTranslationContext, useTranslation } from '@/components/app/Trans
  * wrong option.
  *
  * Follows the post's own Translate / Show original control when the poll sits
- * inside one. Off for private polls (direct messages): those are not ours to
+ * inside one, or the post's translated state when the card passes
+ * `postTranslated`. Off for private polls (direct messages): those are not ours to
  * send to a translator unasked.
  */
 export function usePollTranslation(
   question: string | undefined,
   options: { index: number; text: string }[] | undefined,
   enabled: boolean,
+  postTranslated?: boolean,
 ) {
   const lines = useMemo(
     () => (question || options?.length ? [question ?? '', ...(options ?? []).map(o => o.text)] : []),
     [question, options],
   );
   const joined = enabled && lines.length > 1 ? lines.map(l => l.replace(/\s+/g, ' ').trim()).join('\n') : '';
-  const { isTranslated, translatedText, handleTranslate, handleShowOriginal } = useTranslation(joined, enabled, undefined, true);
+  const { isTranslated, translatedText, handleTranslate, handleTranslateSilently, handleShowOriginal } =
+    useTranslation(joined, enabled, undefined, true);
+
+  // The card's own translation (auto or the Translate button) carries the poll.
+  const followedRef = useRef(false);
+  useEffect(() => {
+    if (postTranslated === undefined || !joined) return;
+    if (postTranslated && !followedRef.current) {
+      followedRef.current = true;
+      if (!isTranslated) void handleTranslateSilently();
+    } else if (!postTranslated && followedRef.current) {
+      followedRef.current = false;
+      if (isTranslated) handleShowOriginal();
+    }
+  }, [postTranslated, joined]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // The post's Translate / Show original control drives the poll too.
   const shared = useContext(SharedTranslationContext);

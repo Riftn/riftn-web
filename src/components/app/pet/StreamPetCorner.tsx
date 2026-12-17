@@ -18,6 +18,7 @@ import { cn } from '@/lib/utils';
 import { PointsIcon } from '@/components/app/live/points/PointsIcon';
 import { PetSprite } from './PetSprite';
 import { petMoodLine } from './PetCard';
+import { personName } from '@/lib/person-name';
 
 interface Props {
   streamId: string;
@@ -28,7 +29,7 @@ interface Props {
   initiallyOpen?: boolean;
 }
 
-const who = (f: PetFeeder) => f.displayName || (f.username ? `@${f.username}` : `${f.address.slice(0, 6)}…`);
+const who = (f: PetFeeder) => personName(f);
 
 export default function StreamPetCorner({ streamId, own = false, signedIn = false, className, initiallyOpen = false }: Props) {
   const { t } = useTranslation();

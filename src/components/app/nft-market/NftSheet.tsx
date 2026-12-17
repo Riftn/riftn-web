@@ -44,6 +44,7 @@ import { AuctionBox } from './AuctionBox';
 import { CollectorPanel } from '@/components/app/collect/CollectorPanel';
 import { useEdition } from '@/hooks/use-edition';
 import type { Auction } from '@/lib/api/dehub/collect';
+import { PersonName } from '@/components/app/person/PersonName';
 
 export interface NftSheetTarget {
   chainId: number;
@@ -458,7 +459,7 @@ export function NftSheet({
                       <div className="min-w-0 text-[13px]">
                         <span className="tabular-nums text-white"><TokenAmount amount={formatPrice(o.price, o.currencyDecimals)} currency={o.currencySymbol} /></span>
                         {o.isCollection ? <span className="ml-2 text-zinc-400">{t('nftMarket.anyInCollection', { defaultValue: 'Any in collection' })}</span> : null}
-                        <span className="ml-2 text-zinc-500">{o.makerProfile?.username ? `@${o.makerProfile.username}` : `${o.maker.slice(0, 6)}…${o.maker.slice(-4)}`}</span>
+                        <span className="ml-2 text-zinc-500"><PersonName handle address={o.maker} person={o.makerProfile} /></span>
                       </div>
                       {o.maker === me ? (
                         <KitButton variant="quiet" disabled={!!busy} onClick={() => cancel(o)}>

@@ -36,7 +36,6 @@ import {
 import { useOfferResponse, type PostSnapshot } from '@/hooks/use-fraction-checkout';
 import { useFractionBalance } from '@/hooks/use-fraction-balance';
 import { useAuth } from '@/contexts/AuthContext';
-import { truncateAddress } from '@/lib/api/token-holders';
 import { toast } from 'sonner';
 import { BuyFractionDrawer } from './BuyFractionDrawer';
 import { MakeOfferDrawer } from './MakeOfferDrawer';
@@ -44,6 +43,7 @@ import { SellFractionsDrawer } from './SellFractionsDrawer';
 import { SellerTrustBadge } from './SellerTrustBadge';
 import { SettlementRail } from './SettlementRail';
 import dehubCoin from '@/assets/dehub-coin.png';
+import { PersonName } from '@/components/app/person/PersonName';
 
 interface FractionMarketPanelProps {
   tokenId: string;
@@ -174,7 +174,7 @@ export function FractionMarketPanel({ tokenId, chainId = 8453, post }: FractionM
                     >
                       <div className="flex items-center justify-between mb-2 gap-2">
                         <span className="text-xs font-mono text-white/60 flex items-center gap-2 min-w-0">
-                          <span className="truncate">{truncateAddress(listing.seller_address)}</span>
+                          <span className="truncate"><PersonName address={listing.seller_address} /></span>
                           {isMine && <span className="text-primary shrink-0">{t('fractions.you')}</span>}
                         </span>
                         <SellerTrustBadge
@@ -287,7 +287,7 @@ export function FractionMarketPanel({ tokenId, chainId = 8453, post }: FractionM
                     <div key={offer.id} className="bg-white/5 rounded-xl p-3 border border-white/10">
                       <div className="flex items-center justify-between mb-2">
                         <span className="text-xs font-mono text-white/60">
-                          {truncateAddress(offer.buyer_address)}
+                          <PersonName address={offer.buyer_address} />
                           {isBuyer && <span className="text-primary ml-1">{t('fractions.you')}</span>}
                         </span>
                         {offer.target_seller && (
@@ -416,7 +416,7 @@ function BuyerRow({ trade, me }: { trade: FractionTrade; me?: string | null }) {
     <div className="bg-white/5 rounded-xl p-3 border border-white/10 flex items-center justify-between gap-3">
       <div className="min-w-0">
         <p className="text-xs font-mono text-white/70 truncate">
-          {truncateAddress(trade.buyer_address)}
+          <PersonName address={trade.buyer_address} />
           {boughtByMe && <span className="text-primary ml-1">{t('fractions.you')}</span>}
         </p>
         <p className="text-white text-sm font-medium">

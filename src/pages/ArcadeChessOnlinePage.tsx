@@ -57,7 +57,7 @@ import type { DeHubUser } from '@/lib/api/dehub/types';
 import { setBackgroundPaused, scheduleBackgroundResume } from '@/lib/background-gate';
 import { ARCADE_SANDBOX } from '@/config/arcade-games';
 
-const CHESS_URL = (import.meta.env.VITE_CHESS_GAME_URL as string | undefined) || '/chess-game/index.html';
+const CHESS_URL = (import.meta.env.VITE_CHESS_GAME_URL as string | undefined) || '/chess-game/crown.html';
 /** `#online` holds the game's own menu back — the lobby out here is the menu. */
 const FRAME_URL = `${CHESS_URL}#online`;
 
@@ -283,7 +283,7 @@ export default function ArcadeChessOnlinePage() {
   const [variant, setVariant] = useState<'standard' | 'kings-gambit'>('kings-gambit');
 
   const frameRef = useRef<HTMLIFrameElement | null>(null);
-  const [frameReady, setFrameReady] = useState(false);
+  const [frameEpoch, setFrameEpoch] = useState(0);
   /** Ply the frame was last `start`ed at, or null before the first start.
    * A re-start is only worth a board reset when the server has moved on. */
   const startedAtPly = useRef<number | null>(null);
@@ -455,7 +455,8 @@ export default function ArcadeChessOnlinePage() {
       if (event.source !== frameRef.current?.contentWindow) return;
 
       if (data.type === 'bridge-ready') {
-        setFrameReady(true);
+        startedAtPly.current = null;
+        setFrameEpoch(n => n + 1);
         return;
       }
       if (data.type === 'exit') {
@@ -518,10 +519,13 @@ export default function ArcadeChessOnlinePage() {
 
   // Hand the board over once both sides are ready.
   useEffect(() => {
-    if (!frameReady || !match || match.status !== 'active') return;
+    if (!frameEpoch || !match || (match.status !== 'active' && match.status !== 'finished')) return;
     if (startedAtPly.current !== null) return;
     startFrame(match);
-  }, [frameReady, match, startFrame]);
+    if (match.status === 'finished') {
+      postToFrame({ type: 'result', winner: match.winner, reason: match.end_reason });
+    }
+  }, [frameEpoch, match, startFrame, postToFrame]);
 
   // The match feed: the opponent's moves and the server's verdicts.
   useEffect(() => {
@@ -552,7 +556,7 @@ export default function ArcadeChessOnlinePage() {
           const next = payload.new as ChessMatch;
           setMatch((current) => (current && current.id === next.id ? next : current));
           if (next.status === 'finished') {
-            postToFrame({ type: 'result', winner: next.winner, reason: next.end_reason });
+            postToFrame({ type: 'result', winner: next.winner, fen: next.fen, reason: next.end_reason });
           }
         },
       )
@@ -596,7 +600,7 @@ export default function ArcadeChessOnlinePage() {
   }
 
   const enterMatch = useCallback((next: ChessMatch) => {
-    setFrameReady(false);
+    setFrameEpoch(0);
     startedAtPly.current = null;
     relayedPly.current = -1;
     setMatch(next);
@@ -642,11 +646,11 @@ export default function ArcadeChessOnlinePage() {
     const finished = match.status === 'finished';
     return (
       <div className="fixed inset-0 z-[100] bg-black">
-        <SEOHead title={_copy("copy.1b21e44c944d", { defaultValue: "Online match | King's Gambit | Riftn Arcade" })} noindex />
+        <SEOHead title={"Online match | Crownfall | Riftn Arcade"} noindex />
         <iframe
           ref={frameRef}
           src={FRAME_URL}
-          title={_copy("copy.623fddd8b12d", { defaultValue: "King's Gambit — online match" })}
+          title={"Crownfall — online match"}
           className="h-full w-full border-0"
           allow="fullscreen; autoplay"
           sandbox={ARCADE_SANDBOX}
@@ -684,16 +688,17 @@ export default function ArcadeChessOnlinePage() {
   return (
     <div data-glass-page data-theme-page-surface className="relative z-[1] min-h-screen bg-black">
       <SEOHead
-        title={_copy("copy.7596c44092d2", { defaultValue: "Play online | King's Gambit | Riftn Arcade" })}
+        title={"Play online | Crownfall | Riftn Arcade"}
         description={_copy("copy.f627491c1ceb", { defaultValue: "Challenge another player to cinematic 3D chess. Open a challenge or accept one from the lobby." })}
         noindex
       />
       <div className="mx-auto max-w-2xl px-4 pb-24 pt-8">
-        <div className="mb-6 flex items-center justify-between">
+        <div className="mb-6 flex min-h-40 items-end justify-between gap-4 rounded-2xl bg-cover bg-center p-5"
+          style={{ backgroundImage: "linear-gradient(transparent, #030712 98%), url('/arcade/crownfall.svg')" }}>
           <div>
             <h1 className="flex items-center gap-2 text-xl font-bold text-white">
-              <Crown className="h-5 w-5" />{_copy("copy.a8389d07e77b", { defaultValue: " King's Gambit online" })}</h1>
-            <p className="mt-1 text-xs text-zinc-500">{t('arcade.chessOnlineIntro')}</p>
+              <Crown className="h-5 w-5" />{" Crownfall online"}</h1>
+            <p className="mt-1 text-xs text-zinc-300">{t('arcade.chessOnlineIntro')}</p>
           </div>
           <Link to="/arcade/kings-gambit" className="text-xs text-zinc-400 underline-offset-2 hover:text-white hover:underline">{_copy("copy.c1cb588cc55c", { defaultValue: "Play the computer instead" })}</Link>
         </div>
@@ -701,7 +706,7 @@ export default function ArcadeChessOnlinePage() {
         {!wallet ? (
           <div className="rounded-2xl bg-zinc-900 px-5 py-8 text-center ring-1 ring-white/[0.06]">
             <p className="text-sm text-zinc-300">{_copy("copy.c3f04ec9417c", { defaultValue: "Sign in to challenge another player." })}</p>
-            <p className="mt-1 text-xs text-zinc-500">{_copy("copy.3538df545e54", { defaultValue: "The lobby needs to know whose banner you fly." })}</p>
+            <p className="mt-1 text-xs text-zinc-300">{_copy("copy.3538df545e54", { defaultValue: "The lobby needs to know whose banner you fly." })}</p>
           </div>
         ) : (
           <>
@@ -745,7 +750,7 @@ export default function ArcadeChessOnlinePage() {
                   className={`rounded-lg px-3 py-2 text-xs font-semibold transition-colors ${
                     variant === 'kings-gambit' ? 'bg-white text-black' : 'bg-zinc-800 text-zinc-300 hover:bg-zinc-700'
                   }`}
-                  title={_copy("copy.c72fc4eba330", { defaultValue: "Every duel opens 1.e4 e5 2.f4: the gambit the game is named for" })}
+                  title={_copy("copy.c72fc4eba330", { defaultValue: "Start with 1.e4 e5 2.f4" })}
                 >{_copy("copy.d8548d6fc0b9", { defaultValue: "King's Gambit opening" })}</button>
               </div>
               <button

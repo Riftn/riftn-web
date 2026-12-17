@@ -13,6 +13,7 @@ import { buildAvatarUrl, buildAvatarCdnFallbackUrl } from '@/lib/media-url';
 import { getStoryComments, type StoryComment } from '@/lib/api/dehub/stories';
 import { localAge } from './story-utils';
 import { BoldText } from '@/lib/bold-markup';
+import { personName } from '@/lib/person-name';
 
 const FLOATING = 4;
 
@@ -33,7 +34,7 @@ function faceOf(c: StoryComment) {
 }
 function nameOfComment(c: StoryComment) {
   const a = c.author;
-  return a.displayName || a.username || a.address.slice(0, 8);
+  return personName(a);
 }
 
 /** A face, or its first letter while the picture is missing or broken. */

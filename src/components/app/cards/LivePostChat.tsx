@@ -90,6 +90,8 @@ import { sendPublicChatImage } from '@/lib/public-chat-attachment';
 import { ImagePlus, Link2 } from 'lucide-react';
 import { dblClickReply } from '@/lib/dblclick-reply';
 import { stripBold } from '@/lib/bold-markup';
+import { personName } from '@/lib/person-name';
+import { PersonName } from '@/components/app/person/PersonName';
 
 /** Avatar with cascading fallback: primary → CDN → initials */
 function LiveChatAvatar({ src, address, name }: { src?: string | null; address?: string; name: string }) {
@@ -989,14 +991,13 @@ export function LivePostChat({ tokenId, streamId: liveStreamId, isOffline = fals
           shownMessages.map((msg) => {
             if (msg.message_type === 'system') {
               const moment = momentById.get(msg.id);
-              const who = msg.sender_username
-                || (msg.sender_address ? `${msg.sender_address.slice(0, 6)}…${msg.sender_address.slice(-4)}` : _copy("copy.f541591bfa86", { defaultValue: "A viewer" }));
+              const who = personName({ displayName: msg.sender_display_name, username: msg.sender_username }, _copy("copy.f541591bfa86", { defaultValue: "A viewer" }));
               const face = msg.sender_avatar_url ? buildAvatarUrl(msg.sender_address, msg.sender_avatar_url) : undefined;
               return (
                 <div key={msg.id} className={`flex items-start gap-2 py-1 px-1 rounded-lg${landClass(msg)}`}>
                   <LiveChatAvatar src={face} address={msg.sender_address || undefined} name={who} />
                   <div className="flex-1 min-w-0 text-xs">
-                    <span className="font-semibold text-white">{who}</span>
+                    <span className="font-semibold text-white"><PersonName address={msg.sender_address} person={{ displayName: msg.sender_display_name, username: msg.sender_username }} fallback={who} /></span>
                     {moment?.type === 'gift' ? (
                       <>
                         <span className="text-zinc-400 ml-1.5">
@@ -1033,7 +1034,7 @@ export function LivePostChat({ tokenId, streamId: liveStreamId, isOffline = fals
             const avatarUrl = msg.sender_avatar_url
               ? buildAvatarUrl(msg.sender_address, msg.sender_avatar_url)
               : undefined;
-            const displayName = msg.sender_display_name || msg.sender_username || msg.sender_address.slice(0, 8);
+            const displayName = personName({ displayName: msg.sender_display_name, username: msg.sender_username });
             const isPinned = msg.id === pinnedMessageId;
 
             return (
@@ -1070,11 +1071,11 @@ export function LivePostChat({ tokenId, streamId: liveStreamId, isOffline = fals
                             title={t('livePoints.give.titleTo', { name: displayName })}
                             className="text-xs font-semibold text-white truncate max-w-[120px] hover:underline"
                           >
-                            {displayName}
+                            <PersonName address={msg.sender_address} person={{ displayName: msg.sender_display_name, username: msg.sender_username }} />
                           </button>
                         ) : (
                           <span className="text-xs font-semibold text-white truncate max-w-[120px]">
-                            {displayName}
+                            <PersonName address={msg.sender_address} person={{ displayName: msg.sender_display_name, username: msg.sender_username }} />
                           </span>
                         )}
                         <LiveChatBadge badgeBalance={msg.sender_badge_balance} badgeLock={msg.sender_badge_lock} username={msg.sender_username} />
@@ -1201,7 +1202,7 @@ export function LivePostChat({ tokenId, streamId: liveStreamId, isOffline = fals
       <ChatHoldSheet
         open={!!held}
         onOpenChange={(open) => { if (!open) setHeld(null); }}
-        preview={{ sender: heldMsg?.sender_display_name || heldMsg?.sender_username || heldMsg?.sender_address?.slice(0, 8), text: heldMsg?.message_type && heldMsg.message_type !== 'text' ? heldMsg.message_type : heldMsg?.content }}
+        preview={{ sender: heldMsg ? personName({ displayName: heldMsg.sender_display_name, username: heldMsg.sender_username }) : undefined, text: heldMsg?.message_type && heldMsg.message_type !== 'text' ? heldMsg.message_type : heldMsg?.content }}
         quickReactions={isAuthenticated ? QUICK_CHAT_REACTIONS.slice(0, 6) : null}
         mine={heldMsg ? reactedBy(heldMsg) : []}
         onReact={(emoji) => { if (heldMsg) toggleReaction(heldMsg, emoji); }}
@@ -1261,7 +1262,7 @@ export function LivePostChat({ tokenId, streamId: liveStreamId, isOffline = fals
               ))}
               <div className="min-w-0 flex-1 truncate">
                 <span className={cn('font-semibold', overlay ? 'text-white' : 'text-foreground')}>
-                  {t('features.replyingTo', { defaultValue: 'Replying to {{name}}', name: replyTo.sender_display_name || replyTo.sender_username || replyTo.sender_address.slice(0, 8) })}
+                  {t('features.replyingTo', { defaultValue: 'Replying to {{name}}', name: personName({ displayName: replyTo.sender_display_name, username: replyTo.sender_username }) })}
                 </span>
                 <span className={cn('ml-1.5', overlay ? 'text-white/70' : 'text-muted-foreground')}>{(!replyTo.message_type || replyTo.message_type === 'text') && replyTo.content ? replyTo.content : _copy('copy.d357175cfe89', { defaultValue: 'Media' })}</span>
               </div>
@@ -1296,7 +1297,7 @@ export function LivePostChat({ tokenId, streamId: liveStreamId, isOffline = fals
             onFocus={() => setBoxFocused(true)}
             onBlur={() => setBoxFocused(false)}
             readOnly={!isAuthenticated}
-            placeholder={isOffline ? _copy("copy.17529a437b97", { defaultValue: "Chat is offline" }) : !isAuthenticated ? _copy("copy.048ff525a56b", { defaultValue: "Sign in to chat" }) : bannedHere ? t('liveChatModeration.youAreBanned') : muted ? t('liveChatModeration.youAreTimedOut') : replyTo ? t('stories.replyTo', { defaultValue: 'Reply to {{name}}', name: replyTo.sender_display_name || replyTo.sender_username || replyTo.sender_address.slice(0, 8) }) : _copy("copy.71cbad2cda40", { defaultValue: "Type…" })}
+            placeholder={isOffline ? _copy("copy.17529a437b97", { defaultValue: "Chat is offline" }) : !isAuthenticated ? _copy("copy.048ff525a56b", { defaultValue: "Sign in to chat" }) : bannedHere ? t('liveChatModeration.youAreBanned') : muted ? t('liveChatModeration.youAreTimedOut') : replyTo ? t('stories.replyTo', { defaultValue: 'Reply to {{name}}', name: personName({ displayName: replyTo.sender_display_name, username: replyTo.sender_username }) }) : _copy("copy.71cbad2cda40", { defaultValue: "Type…" })}
             disabled={isOffline || bannedHere || muted}
             data-live-chat-box
             className={cn(

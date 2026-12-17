@@ -29,6 +29,7 @@ import {
 import { getMyPosts } from '@/lib/api/dehub/feed';
 import { formatCount } from '@/lib/format-count';
 import { cn } from '@/lib/utils';
+import { PersonName } from '@/components/app/person/PersonName';
 
 const money = (amount: number) => amount.toLocaleString(undefined, { maximumFractionDigits: amount >= 100 ? 0 : 2 });
 
@@ -252,7 +253,7 @@ export function DropsTab({ preview }: { preview?: { drop: Drop; stats: MarketSta
               <div key={seller.address} className="flex items-center gap-3 text-[13px]">
                 <span className="w-4 text-zinc-500 tabular-nums">{i + 1}</span>
                 <span className="min-w-0 flex-1 truncate text-white">
-                  {seller.profile?.username ? `@${seller.profile.username}` : `${seller.address.slice(0, 6)}…${seller.address.slice(-4)}`}
+                  <PersonName handle address={seller.address} person={seller.profile} />
                 </span>
                 <span className="text-zinc-400">{t('collect.nSales', { defaultValue: '{{n}} sales', n: formatCount(seller.sales) })}</span>
               </div>

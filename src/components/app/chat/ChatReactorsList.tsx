@@ -28,6 +28,7 @@ import '@/styles/chat-hold.css';
 
 import { formatCount } from '@/lib/format-count';
 import { profilePath } from '@/lib/profile-path';
+import { personName } from '@/lib/person-name';
 const PAGE_SIZE = 50;
 /** A DM line can't realistically carry more, and the lookup is one request per hundred. */
 const LOCAL_CAP = 300;
@@ -192,7 +193,7 @@ export function ChatReactorsList({ reactions, remoteMessageId, onNavigate, compa
           <div className={compact ? 'space-y-0.5' : 'space-y-2'}>
             {rows.map((person) => {
               const displayName =
-                person.displayName || person.username || person.address?.slice(0, 8) || t('comments.unknownUser');
+                personName(person);
               const avatarUrl = buildAvatarUrl(person.address, extractAvatarPath(person));
               return (
                 <button

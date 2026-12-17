@@ -74,20 +74,20 @@ describe('menu search — the query someone actually types', () => {
 
   it('takes "kings gambit" to the game itself, with the Arcade behind it', () => {
     const results = search('kings gambit');
-    expect(results[0]).toBe("King's Gambit");
+    expect(results[0]).toBe('Crownfall');
     expect(results).toContain('Arcade');
-    expect(pathFor("King's Gambit")).toBe('/arcade/kings-gambit');
+    expect(pathFor('Crownfall')).toBe('/arcade/kings-gambit');
   });
 
   it('does not need the apostrophe, the capitals or the space', () => {
     for (const query of ["King's Gambit", 'kings gambit', 'KINGS GAMBIT', 'kingsgambit']) {
-      expect(search(query), query).toContain("King's Gambit");
+      expect(search(query), query).toContain('Crownfall');
     }
   });
 
   it('finds the chess game from "chess", which appears in no label anywhere', () => {
     const results = search('chess');
-    expect(results).toContain("King's Gambit");
+    expect(results).toContain('Crownfall');
     expect(results).toContain('Arcade');
   });
 

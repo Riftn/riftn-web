@@ -3,6 +3,7 @@ import { buildAvatarUrl } from '@/lib/media-url';
 import { cn } from '@/lib/utils';
 import type { DeHubConversation } from '@/lib/api/dehub';
 import { ChatRowContextMenu, type ChatOptionsHandlers } from './ChatOptionsMenu';
+import { personName } from '@/lib/person-name';
 
 /*
  * Pinned chats as round bubbles above the list (Glass theme, full-screen chat
@@ -19,7 +20,7 @@ export function ChatPinStrip({ conversations, selectedId, optionsFor, onOpen }: 
     <div data-chat-pin-strip className="hidden gap-2.5 overflow-x-auto px-3 pb-2.5 pt-1">
       {conversations.map((c) => {
         const user = c.otherUser || c.participants?.[0];
-        const name = user?.displayName || user?.display_name || user?.username || user?.address?.slice(0, 6) || '';
+        const name = personName(user);
         const first = name.split(/\s+/)[0];
         const src = buildAvatarUrl(user?.address || '', user?.avatarImageUrl || user?.avatarUrl);
         const opts = optionsFor(c);

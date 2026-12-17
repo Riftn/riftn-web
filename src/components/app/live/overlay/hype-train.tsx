@@ -11,6 +11,7 @@ import { useTranslation } from 'react-i18next';
 import { getHypeTrain, type HypeTrain } from '@/lib/api/dehub/live-hype';
 import { setting } from '@/lib/live-overlay/registry';
 import { cn } from '@/lib/utils';
+import { personName } from '@/lib/person-name';
 
 const ENDED_HOLD_MS = 8000;
 const HEX = /^#[0-9a-f]{6}$/i;
@@ -137,7 +138,7 @@ function HypeBarBody({ train, className }: { train: HypeTrain; className?: strin
       </div>
       {top && !train.ended && (
         <p className="mt-1 truncate text-[11px] text-zinc-300">
-          {t('liveHype.train.top', { name: top.displayName || top.username || `${(top.address || '').slice(0, 6)}…` })}
+          {t('liveHype.train.top', { name: personName(top) })}
         </p>
       )}
     </div>

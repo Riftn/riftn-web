@@ -2,6 +2,7 @@ import { LIVE_REACTION_EMOJI, liveReactionType } from '@/lib/live/reaction-flow'
 import { useEffect, useState } from 'react';
 import { getStreamActivities, type StreamActivity } from '@/lib/api/dehub/livestream';
 import { watchLiveRoomEvents, watchStreamGifts, watchStreamJoins } from '@/lib/api/dehub/stream-presence';
+import { personName } from '@/lib/person-name';
 
 /**
  * Keep the FIRST arrival per identified viewer; reconnects are not new people.
@@ -134,7 +135,7 @@ export function useStreamChatJoins(streamId?: string, offline = false) {
           username: event.user.displayName || event.user.username,
           avatarUrl: event.user.avatarImageUrl || undefined,
           pointsAmount: event.amount,
-          recipientName: event.to.displayName || event.to.username || (event.to.address ? `${event.to.address.slice(0, 6)}…` : ''),
+          recipientName: personName(event.to),
           timestamp: new Date().toISOString(),
         });
         return;

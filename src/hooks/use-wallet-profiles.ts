@@ -18,6 +18,7 @@ import { getAccountSummaries, type AccountSummary } from '@/lib/api/dehub';
 import type { DeHubUser } from '@/lib/api/dehub/types';
 import { buildAvatarUrl } from '@/lib/media-url';
 import i18n from '@/i18n';
+import { hasPersonName, personName, someone } from '@/lib/person-name';
 
 /** The identity fields a board row draws, in the shape the rest of the app reads. */
 function toProfile(summary: AccountSummary): DeHubUser {
@@ -78,9 +79,9 @@ export function useWalletProfiles(wallets: string[]): Record<string, DeHubUser> 
 
 /** Display name, falling back through username to a shortened address. */
 export function profileName(profile: DeHubUser | undefined, wallet: string | null | undefined): string {
-  if (profile?.displayName || profile?.username) return profile.displayName || profile.username!;
+  if (hasPersonName(profile)) return personName(profile);
   if (!wallet) return i18n.t('arcade.anon');
-  return wallet.length > 12 ? `${wallet.slice(0, 6)}…${wallet.slice(-4)}` : wallet;
+  return someone();
 }
 
 /** Avatar URL, or undefined so the caller draws its own fallback. */

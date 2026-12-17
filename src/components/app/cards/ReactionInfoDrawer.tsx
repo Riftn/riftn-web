@@ -39,6 +39,7 @@ import { AppState } from '@/components/app/AppState';
 
 import { formatCount } from '@/lib/format-count';
 import { profilePath } from '@/lib/profile-path';
+import { personName } from '@/lib/person-name';
 const PAGE_SIZE = 50;
 
 interface ReactionInfoDrawerProps {
@@ -154,7 +155,7 @@ export function ReactionInfoDrawer({ open, onOpenChange, tokenId }: ReactionInfo
                   <div className="space-y-2">
                     {people.map((person) => {
                       const displayName =
-                        person.displayName || person.username || person.address?.slice(0, 8) || _copy("copy.b764cdc0eab7", { defaultValue: "Unknown" });
+                        personName(person);
                       const avatarUrl = buildAvatarUrl(person.address, extractAvatarPath(person));
                       // A badge holder's reaction is worth more than one — see the
                       // weightedTotalCount note above. Only draw the multiplier when

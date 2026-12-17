@@ -11,6 +11,7 @@ import {
   type NotificationMutedAccount,
 } from '@/lib/notification-mute';
 import { SETTINGS_HEADING_CLASS } from './SettingsRow';
+import { personName, personHandle } from '@/lib/person-name';
 
 /**
  * Settings > Notifications > Muted accounts: everyone muted with "Mute
@@ -59,7 +60,7 @@ export function MutedNotificationAccounts() {
       )}
       <ul className="space-y-2">
         {items.map((a) => {
-          const name = a.username ? `@${a.username}` : `${a.address.slice(0, 6)}…${a.address.slice(-4)}`;
+          const name = personHandle(a, personName(a));
           const picture = a.avatarImageUrl ? buildAvatarUrl(a.address, a.avatarImageUrl, 80) : undefined;
           return (
             <li key={a.address} className="flex items-center justify-between gap-3">

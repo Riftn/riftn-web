@@ -38,6 +38,7 @@ import type { AccountListing } from '@/lib/api/dehub/account-market';
 import { buildAvatarUrl, deviceWidth } from '@/lib/media-url';
 import { formatCount } from '@/lib/format-count';
 import { useBrowseListings } from '@/hooks/use-stores';
+import { PersonName } from '@/components/app/person/PersonName';
 
 // The buy sheet carries the payment code; load it on the first tap.
 const BuyAccountDrawer = lazyWithRetry(() =>
@@ -429,7 +430,7 @@ function UsernamesRow() {
                 </span>
               }
               title={`$${l.priceUsd.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`}
-              sub={l.seller.displayName || `${l.seller.address.slice(0, 6)}…${l.seller.address.slice(-4)}`}
+              sub={<PersonName address={l.seller.address} person={l.seller} />}
             />
           ))}
         </div>

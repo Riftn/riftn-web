@@ -20,6 +20,7 @@ import {
 } from '@/lib/api/dehub';
 import { buildAvatarUrl, extractAvatarPath } from '@/lib/media-url';
 import { translateCopy as _translateCopy } from '@/i18n/copy';
+import { personHandle } from '@/lib/person-name';
 
 export interface SearchCreator {
   id: string;
@@ -120,7 +121,7 @@ export function mapAccountToCreator(account: SearchAccount): SearchCreator {
   return {
     id: account.address || account.id,
     name: account.displayName || account.username || _translateCopy("copy.b512d97e7cbf", { defaultValue: "User" }),
-    handle: `@${account.username || account.address?.slice(0, 8)}`,
+    handle: personHandle(account),
     avatar: rawAvatarPath 
       ? buildAvatarUrl(account.address, rawAvatarPath) 
       : undefined,

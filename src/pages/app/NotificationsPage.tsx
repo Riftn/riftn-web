@@ -105,6 +105,7 @@ import { reactionMeta, type PostReaction } from '@/lib/reactions';
 import { getNotificationFilterLabel, type NotificationTypeFilter } from '@/lib/notification-filter-labels';
 import { orderNotificationTabKeys } from '@/lib/notification-tab-order';
 import { profilePath } from '@/lib/profile-path';
+import { personName } from '@/lib/person-name';
 
 // ============================================================================
 // NotificationPostCards — fetches full NFT data and renders real feed cards
@@ -758,10 +759,7 @@ function getNotificationContent(
   // correctly-resolved face. The page already resolves the address to a
   // profile for the avatar and feeds it into canonicalActors, so read the
   // handle back off that rather than fetching it twice.
-  const actorAddressFallback = notification.actorAddress
-    ? `${notification.actorAddress.slice(0, 6)}…${notification.actorAddress.slice(-4)}`
-    : tr('digest.someone');
-  const actorName = notification.actor?.displayName || canonicalActors?.[0]?.display || notification.actorUsername || actorAddressFallback;
+  const actorName = personName(notification.actor, '') || personName({ name: canonicalActors?.[0]?.display }, '') || personName({ username: notification.actorUsername }, tr('digest.someone'));
   
   // Aggregated web rows retain their interactive list of other actors below.
   if (!(notification.aggregatedCount && notification.aggregatedCount > 1) && !(bundle && bundle.postCount > 1)) {

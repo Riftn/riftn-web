@@ -38,7 +38,7 @@ beforeEach(() => {
 
 afterEach(() => {
   cleanup();
-  setPostHeart(false);
+  setPostHeart(true);
   vi.clearAllMocks();
   try { localStorage.clear(); } catch { /* storage may be unavailable */ }
 });
@@ -83,15 +83,14 @@ describe('a post action bar with reactions on', () => {
     expect(screen.getByRole('button', { name: /Dislike/ })).toHaveTextContent('1');
   });
 
-  it('sends Love on a plain tap when the viewer chose the heart', () => {
-    setPostHeart(true);
+  it('sends Love on a plain tap by default — the heart is the base reaction', () => {
     render(wrap(<ActionBar postId="105" likeCount={0} />));
     fireEvent.click(screen.getByRole('button', { name: /hold to react/ }));
     expect(reactToPost).toHaveBeenCalledExactlyOnceWith({ tokenId: 105, reaction: 'love' });
     expect(voteOnPost).not.toHaveBeenCalled();
   });
 
-  it('likes on a plain tap with the standard thumb', () => {
+  it('likes on a plain tap for a viewer who switched the heart off', () => {
     setPostHeart(false);
     render(wrap(<ActionBar postId="103" likeCount={0} />));
     fireEvent.click(screen.getByRole('button', { name: /hold to react/ }));

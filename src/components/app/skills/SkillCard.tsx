@@ -5,6 +5,7 @@ import Trash2 from "@/components/ui/cut-icons/delete";
 
 import type { UserSkill } from '@/hooks/use-user-skills';
 import { SkillShareButton } from './SkillShareButton';
+import { PersonName } from '@/components/app/person/PersonName';
 
 interface Props {
   skill: UserSkill;
@@ -37,7 +38,7 @@ export function SkillCard({ skill, onClick, onDelete }: Props) {
         </div>
         <p className="text-xs text-zinc-400 line-clamp-3">{skill.description || t('skills.noDescription')}</p>
         <div className="flex items-center justify-between mt-auto pt-2">
-          <span className="text-[11px] text-zinc-500 truncate">@{skill.creator_username || skill.creator_wallet_address.slice(0, 6)}</span>
+          <span className="text-[11px] text-zinc-500 truncate"><PersonName handle address={skill.creator_wallet_address} person={{ username: skill.creator_username }} /></span>
           <span className="text-[10px] uppercase tracking-wider text-zinc-500">{t('skills.usesCount', { count: skill.usage_count })}</span>
         </div>
       </div>

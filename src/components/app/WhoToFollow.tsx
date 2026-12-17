@@ -14,6 +14,7 @@ import { useFollowedSuggestions } from '@/hooks/use-followed-suggestions';
 import { useFollowOverrides, toggleFollowFor } from '@/hooks/use-follow';
 import { openFollowAllOffer } from '@/lib/follow-all-streak';
 import { profilePath } from '@/lib/profile-path';
+import { personName } from '@/lib/person-name';
 
 const BATCH_SIZE = 10;
 const MAX_PAGES = 10;
@@ -128,7 +129,7 @@ export function WhoToFollow() {
   };
 
   const getDisplayName = (user: SuggestedAccount) => {
-    return user.displayName || user.username || `${user.address.slice(0, 6)}...${user.address.slice(-4)}`;
+    return personName(user);
   };
 
   const handleUserClick = (user: SuggestedAccount) => {

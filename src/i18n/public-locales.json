@@ -1,5 +1,5 @@
 {
-  "version": "0b30f9cc2f63a8ca",
+  "version": "2b89f5d192937724",
   "routes": {
     "/": [
       "ar",
@@ -1233,6 +1233,13 @@
       "tr"
     ],
     "/guides/films-huren-online-2026": [
+      "ar",
+      "es",
+      "fr",
+      "nl",
+      "tr"
+    ],
+    "/guides/first-user-owned-social-network": [
       "ar",
       "es",
       "fr",

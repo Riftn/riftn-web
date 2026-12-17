@@ -15,6 +15,15 @@ export function subscribePostTipped(fn: Listener): () => void {
   return () => { listeners.delete(fn); };
 }
 
+/**
+ * A post's cached tip total after a tip of `amount` lands. Shared by every
+ * place that moves the counter before the server is asked again.
+ */
+export function addTipAmount(total: number | undefined, amount: number): number {
+  const base = Number(total) || 0;
+  return Number.isFinite(amount) && amount > 0 ? base + amount : base;
+}
+
 /** Comment tips share the channel under a prefixed key, so they never light a post's gem. */
 export const commentTipKey = (commentId: string | number) => `comment:${commentId}`;
 

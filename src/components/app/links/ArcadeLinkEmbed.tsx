@@ -17,6 +17,7 @@ import { appPageLabel, appPageRow } from '@/components/app/navigation/app-page-r
 import { arcadeCard } from '@/lib/api/dehub/arcade-card';
 import { formatCount } from '@/lib/format-count';
 import { buildAvatarUrl } from '@/lib/media-url';
+import { personName, personHandle } from '@/lib/person-name';
 
 /** First-party games: their names live under games.* */
 const GAME_TITLES: Record<string, [string, string]> = {
@@ -76,7 +77,7 @@ export function ArcadeLinkEmbed({ slug, pagePath, path }: ArcadeLinkEmbedProps) 
   const Icon = row?.icon;
 
   const player = card?.player ?? null;
-  const name = player ? (player.username ? `@${player.username}` : player.displayName || `${player.address.slice(0, 6)}…`) : null;
+  const name = player ? personHandle(player, personName(player)) : null;
   const avatar = player ? buildAvatarUrl(player.address, player.avatarImageUrl) : null;
   const hasScore = card?.best != null && card.best > 0;
   const scoreLabel = card?.unit === 'coins'
