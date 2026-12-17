@@ -841,6 +841,9 @@ export function ShortsViewer({ scrollerHeader, onFeedMenu, feedOptions, menuOpen
   const postId = isLiveSlide ? undefined : currentShort?.id;
   // A wide video held upright on the clean stage.
   const wideRatio = slideRatio && currentShort && slideRatio.id === currentShort.id && slideRatio.ratio > 1.1 ? slideRatio.ratio : 0;
+  const watch = theme === 'immersive' && isMobile && !scrollerHeader && !isLiveSlide && !currentShort?.reelPost
+    && !currentShort?.imageUrls?.length && !isFullscreen && !showComments && !mini.minimized
+    && slideRatio?.id === currentShort?.id && (slideRatio?.ratio ?? 0) > 1;
   const cleanWide = isMobile && phoneStage === 'clean' && wideRatio > 0 && !isLiveSlide && !currentShort?.imageUrls?.length && !isFullscreen;
   const downloadVideo = useVideoDownload();
   const downloadGate = useMatureGate(currentShort?.contentRating);
@@ -2289,6 +2292,7 @@ export function ShortsViewer({ scrollerHeader, onFeedMenu, feedOptions, menuOpen
       data-no-quick-actions={scrollerHeader ? "" : undefined}
       data-scroller-dock={scrollerHeader && isMobile && !isLiveSlide && !mini.minimized && !isFullscreen && !showComments && !chromeHidden ? "" : undefined}
       data-shorts-viewer
+      data-immersive-watch={watch || undefined}
       data-shorts-mini={mini.minimized || undefined}
       data-shorts-mini-drag={mini.dragging || undefined}
       layout
@@ -2505,7 +2509,7 @@ export function ShortsViewer({ scrollerHeader, onFeedMenu, feedOptions, menuOpen
                       // Phones fill the screen with upright clips; only wide ones
                       // keep their stage. Desktop shows the whole frame.
                       letterbox={!phoneStage}
-                      phoneStage={phoneStage}
+                      phoneStage={isActive && watch ? 'watch' : phoneStage}
                       stageInsetTop={0}
                       onRatio={isActive ? (ratio: number) => setSlideRatio({ id: short.id, ratio }) : undefined}
                       isFullscreen={isFullscreen}
@@ -3111,11 +3115,19 @@ export function ShortsViewer({ scrollerHeader, onFeedMenu, feedOptions, menuOpen
               full 44px touch target. */}
           <button
             onClick={onClose}
+            style={watch ? { top: 'calc(env(safe-area-inset-top, 0px) + 6px)' } : undefined}
             className="absolute top-3 left-3 z-20 flex h-11 w-11 items-center justify-center text-white"
             aria-label={_copy('copy.7d9eb7acb13e', { defaultValue: 'Close' })}
           >
-            <ArrowLeft className="w-6 h-6 text-white drop-shadow-lg" />
+            {watch ? <X className="size-6" /> : <ArrowLeft className="w-6 h-6 text-white drop-shadow-lg" />}
           </button>
+          {watch && !currentShort?.gated && (
+            <button className="absolute left-16 top-3 z-20 grid size-11 place-items-center text-white"
+              style={{ top: 'calc(env(safe-area-inset-top, 0px) + 6px)' }}
+              aria-label={t('copy.3fbf2e193b76')} onClick={mini.minimize}>
+              <ChevronDown className="size-6" />
+            </button>
+          )}
           
           {/* The player's own buttons live in the bottom stack (see `phoneStack`). */}
         </motion.div>

@@ -284,6 +284,13 @@ export function DesktopSidebar({ onPostClick, onSignOut }: DesktopSidebarProps) 
     }
   };
 
+  // Immersive's top-left logo: Home, or on Home back to the top with a fresh feed.
+  const handleImmersiveHome = (e: React.MouseEvent) => {
+    e.preventDefault();
+    if (isHomePath(location.pathname)) window.dispatchEvent(new CustomEvent('home-refresh'));
+    else navigate('/app');
+  };
+
   const handlePostClick = async () => {
     if (!isAuthenticated) {
       try {
@@ -619,7 +626,7 @@ export function DesktopSidebar({ onPostClick, onSignOut }: DesktopSidebarProps) 
       {immersive && <ImmersiveHeader
         post={immersive.post}
         logo={christmas ? <ChristmasLogo wordmark width={108} height={36} /> : undefined}
-        onHome={handleLogoClick}
+        onHome={handleImmersiveHome}
         onCreate={handlePostClick}
         onWarm={warmSheetForLogin}
         signedIn={isAuthenticated}

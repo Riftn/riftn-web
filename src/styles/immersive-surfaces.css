@@ -1,0 +1,76 @@
+html[data-theme='immersive'] {
+  --immersive-hairline: rgb(255 255 255 / 0.08);
+}
+
+/* Page bentos: no box, no radius, no glow. */
+html[data-theme='immersive']
+  :is([data-page-bento], [data-kit-section]):not([data-feed-nav-outer] > *):not([data-classic-feed-layout] *):not([data-keep-bento]):not([role='dialog']):not([role='dialog'] *):not([data-vaul-drawer] *):not(#_):not(#_) {
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+}
+html[data-theme='immersive']
+  :is([data-page-bento], [data-kit-section]):not([data-feed-nav-outer] > *):not([data-classic-feed-layout] *):not([data-keep-bento]):not([role='dialog'] *):not([data-vaul-drawer] *):not(#_):not(#_)::before,
+html[data-theme='immersive']
+  :is([data-page-bento], [data-kit-section]):not([data-feed-nav-outer] > *):not([data-classic-feed-layout] *):not([data-keep-bento]):not([role='dialog'] *):not([data-vaul-drawer] *):not(#_):not(#_)::after {
+  display: none !important;
+}
+
+/* Match the specificity of the two-attribute light panel rules. */
+html[data-theme='immersive'][data-theme] [data-side-panel]:not([data-search-bento]):not([data-keep-bento]):not(#_):not(#_) {
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+}
+html[data-theme='immersive'][data-theme] [data-side-panel] :is([data-side-panel-tabs], [data-side-panel-tabs] *, [data-view-all], [data-view-all] > *):not(#_) {
+  background: transparent !important;
+  background-image: none !important;
+  box-shadow: none !important;
+}
+html[data-theme='immersive'][data-theme] [data-search-bento] ~ * [data-side-panel]:not(#_):not(#_) {
+  border-top: 1px solid var(--immersive-hairline) !important;
+}
+
+/* The menu column's bottom fade blends into black, not the old panel grey. */
+html[data-theme='immersive'][data-theme] [data-sidebar-fade] {
+  background: linear-gradient(to top, #000 0%, rgb(0 0 0 / 0.6) 40%, transparent 100%) !important;
+}
+
+/* Page kit: sections run edge to edge between hairlines at every width. */
+html[data-theme='immersive'] [data-kit-body] {
+  padding-left: 0;
+  padding-right: 0;
+}
+html[data-theme='immersive'] :is([data-kit-body], [data-kit-body] [data-feed-swallow-content]) > * + * {
+  margin-top: 0;
+}
+html[data-theme='immersive'] :is([data-kit-body], [data-kit-body] [data-feed-swallow-content]) > :not([data-kit-section]):not([data-kit-flat-skip]) {
+  padding-left: 1rem;
+  padding-right: 1rem;
+}
+html[data-theme='immersive'] [data-kit-section][data-kit-section]:not(#_):not(#_):not(#_) {
+  border-bottom: 1px solid var(--immersive-hairline) !important;
+  padding: 1.125rem 1rem !important;
+}
+html[data-theme='immersive'] [data-kit-section] [data-page-bento]:not(#_):not(#_) {
+  border-bottom: 0 !important;
+}
+
+/* Desktop posts lose their card and split with a hairline, like the phone
+   feed (phones already run the cinematic layout in index.css). */
+@media (min-width: 640px) {
+  html[data-theme='immersive'] [data-feed-item]:not(#_):not(#_) {
+    background: transparent !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    border-bottom: 1px solid var(--immersive-hairline) !important;
+    box-shadow: none !important;
+  }
+  html[data-theme='immersive'] [data-feed-item]:last-child:not(#_):not(#_) {
+    border-bottom: 0 !important;
+  }
+}

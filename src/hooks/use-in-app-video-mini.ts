@@ -97,9 +97,16 @@ export function useInAppVideoMini(root: RefObject<HTMLElement | null>, index: nu
     reset();
     return pictureDrag;
   }, [reset, scale, y, reveal]);
+  const minimize = useCallback(() => {
+    if (!enabled || minimized || draggingRef.current) return;
+    const video = root.current?.querySelector<HTMLVideoElement>(`[data-shorts-slide="${index}"] video`);
+    if (!video?.videoHeight || video.videoWidth <= video.videoHeight) return;
+    reset();
+    setAspect(video.videoWidth / video.videoHeight);
+  }, [enabled, minimized, root, index, reset]);
   const restore = useCallback(() => setAspect(null), []);
   const width = Math.min(240, window.innerWidth * 0.5, 240 * (aspect ?? 1));
-  return { minimized, dragging, backdropOpacity, chromeOpacity, reducedMotion, scale, y, start, drag, finish, cancel: reset, restore,
+  return { minimize, minimized, dragging, backdropOpacity, chromeOpacity, reducedMotion, scale, y, start, drag, finish, cancel: reset, restore,
     frame: aspect === null ? undefined : {
       top: 'auto', left: 'auto', right: 12, bottom: 'calc(84px + env(safe-area-inset-bottom))',
       width, height: width / aspect, borderRadius: 12, overflow: 'hidden' as const,
