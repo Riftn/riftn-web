@@ -1,0 +1,53 @@
+import { describe, expect, it } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { immersiveDestination, immersivePath } from '@/lib/immersive-destinations';
+
+const source = (name: string) => readFileSync(resolve(__dirname, '..', name), 'utf8');
+
+describe('Immersive desktop paths', () => {
+  it.each(['/', '/app', '/app/', '/auth/confirm', '/overlay/key', '/app/state-gallery', '/r/code/video/42'])(
+    'keeps the existing surface at %s', path => expect(immersiveDestination(path)).toBeNull(),
+  );
+
+  it.each([
+    ['/app/settings/', 'settings', '/profile'],
+    ['/app/messages', 'inbox', '/app'],
+    ['/messages', 'inbox', '/app'],
+    ['/communities/room', 'thread', '/communities'],
+    ['/app/communities/join/invite', 'feature', '/communities'],
+    ['/app/book/slug/2', 'reader', '/book/slug'],
+    ['/post/34/reactions', 'people', '/post/34'],
+    ['/app/post/34/duets', 'grid', '/post/34'],
+    ['/posts/42/b/7', 'thread', '/posts/42/b'],
+    ['/work/post', 'form', '/work'],
+    ['/bounty/16/edit', 'form', '/bounty/16'],
+    ['/stages/18', 'player', '/stages'],
+    ['/app/video/99', 'player', '/videos'],
+    ['/app/wallet', 'wallet', '/profile'],
+    ['/docs/developers/mini-apps', 'reader', '/docs'],
+    ['/arcade/kings-gambit/online', 'stage', '/arcade'],
+    ['/apps/dev', 'editor', '/apps'],
+    ['/apps/dev/run', 'stage', '/apps/dev'],
+    ['/alex', 'channel', '/explore'],
+  ])('resolves %s without losing identifiers', (path, layout, parent) => {
+    expect(immersiveDestination(path)).toMatchObject({ layout, parent });
+  });
+
+  it('only strips complete app segments', () => {
+    expect(immersivePath('/apps/dev/')).toBe('/apps/dev');
+    expect(immersivePath('/app/explore')).toBe('/explore');
+  });
+
+  it('keeps desktop controls separate from the synced rail and the Home inbox', () => {
+    const guide = source('components/app/navigation/ImmersiveNavigation.tsx');
+    expect(guide).not.toContain('useSidebarCollapse');
+    expect(guide).not.toContain('useNavOrderEditor');
+    expect(guide).toContain('filterNavItems(');
+    expect(guide).toContain('immersive.desktop.pins.');
+    expect(source('components/app/navigation/ImmersiveHeader.tsx')).toContain('to="/app/messages"');
+    expect(source('components/app/AppSidebar.tsx')).toContain("immersivePath(location.pathname) !== '/'");
+    expect(source('pages/app/SettingsPage.tsx')).toContain('<select data-im-categories');
+    expect(source('pages/app/MessagesPage.tsx')).toContain('data-fsc-list hidden={inThread}');
+  });
+});

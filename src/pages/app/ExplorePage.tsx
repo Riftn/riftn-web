@@ -1,3 +1,5 @@
+import { PageSearch } from '@/components/app/navigation/ImmersiveSearch';
+import { useImmersiveDesktop } from '@/lib/feed-view-mode';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useSurfaceDraft, draftIdentity } from '@/hooks/use-surface-draft';
@@ -729,6 +731,7 @@ export default function ExplorePage() {
   }, []);
 
   const phonePill = usePhonePill();
+  const immersive = useImmersiveDesktop();
   // On a cold phone visit wait for the lists above the videos. Once the
   // videos are visible, keep their sort, player and measured slots on resize.
   const [trendingReady, setTrendingReady] = useState(!phonePill);
@@ -745,7 +748,7 @@ export default function ExplorePage() {
       onChange={setActiveTab}
       tabs={EXPLORE_TABS.map((tab) => ({
         id: tab.value,
-        label: <span className="sr-only">{t(`explore.${tab.value}`)}</span>,
+        label: <span className={immersive ? undefined : 'sr-only'}>{t(`explore.${tab.value}`)}</span>,
         icon: <tab.icon className="h-4 w-4" aria-hidden="true" />,
       }))}
       className="[&>button]:flex-1 [&>button]:justify-center"
@@ -856,12 +859,14 @@ export default function ExplorePage() {
             <>
               {/* The filter toggle is a plain icon inside the search field, the
                   same quiet treatment as the messages search. */}
-              <ExploreSearchInput
-                value={searchQuery}
-                onChange={setSearchQuery}
-                placeholder={t('explorePage.searchPlaceholder')}
-                trailing={filterToggle}
-              />
+          <PageSearch path="/explore">
+                <ExploreSearchInput
+                  value={searchQuery}
+                  onChange={setSearchQuery}
+                  placeholder={t('explorePage.searchPlaceholder')}
+                  trailing={filterToggle}
+                />
+          </PageSearch>
             <AnimatePresence initial={false}>
               {showFilters && (
                 <motion.div

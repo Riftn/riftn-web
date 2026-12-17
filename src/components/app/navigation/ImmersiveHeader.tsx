@@ -1,3 +1,4 @@
+import { SearchHost } from './ImmersiveSearch';
 import { Suspense, useRef, type MouseEventHandler, type ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -16,6 +17,7 @@ import { useChatInboxToggle } from '@/hooks/use-chat-inbox-dock';
 
 interface Props {
   post: boolean;
+  guide?: { collapsed: boolean; toggle: () => void; parent: string; kids: boolean };
   logo?: ReactNode;
   onHome: MouseEventHandler<HTMLButtonElement>;
   onCreate: () => void;
@@ -26,27 +28,38 @@ interface Props {
   account?: { name: string; avatar: string | null; unread: number; messages?: number };
 }
 
-export function ImmersiveHeader({ post, logo, onHome, onCreate, onWarm, actionLabel, connecting, signedIn, account }: Props) {
-  const { t } = useTranslation();
+export function ImmersiveHeader(props: Props) {
+  return props.guide ? <Toolbar {...props} rail={props.guide} /> : <FeedToolbar {...props} />;
+}
+
+function FeedToolbar(props: Props) {
   const { toggleCollapse, isCollapsed } = useSidebarCollapse();
+  const inbox = useChatInboxToggle();
+  return <Toolbar {...props} rail={{ toggle: toggleCollapse, collapsed: isCollapsed }} inbox={inbox} />;
+}
+
+function Toolbar({ rail, inbox, post, guide, logo, onHome, onCreate, onWarm, actionLabel, connecting, signedIn, account }: Props & {
+  rail: { toggle: () => void; collapsed: boolean };
+  inbox?: ReturnType<typeof useChatInboxToggle>;
+}) {
+  const { t } = useTranslation();
   const { addToHistory } = useSearchHistory();
   const navigate = useNavigate();
   const input = useRef<HTMLInputElement>(null);
   const overlay = useAnyOverlayOpen();
-  const inbox = useChatInboxToggle();
   const messages = account?.messages ?? 0;
   const defaultLogo = <img src={wordmark} alt="Riftn" width={108} height={36} />;
 
   function goBack() {
     if (closeCommentsSplit()) return;
     if (window.history.state?.idx > 0) navigate(-1);
-    else navigate('/app', { replace: true });
+    else navigate(guide?.parent ?? '/app', { replace: true });
   }
 
   return (
     <header data-immersive-header style={{ zIndex: overlay ? 40 : 115 }}>
       <div className="flex min-w-0 items-center gap-2">
-        <button type="button" className="im-icon" onClick={toggleCollapse} aria-expanded={!isCollapsed}
+        <button type="button" className="im-icon" onClick={rail.toggle} aria-expanded={!rail.collapsed}
           aria-label={t('copy.041aefc44394', { defaultValue: 'Toggle sidebar' })}>
           <Menu className="size-6" />
         </button>
@@ -54,11 +67,12 @@ export function ImmersiveHeader({ post, logo, onHome, onCreate, onWarm, actionLa
           <Suspense fallback={defaultLogo}>{logo ?? defaultLogo}</Suspense>
         </button>
         {post && <button type="button" className="im-icon" onClick={goBack} data-post-nav-back
-          aria-label={t('copy.34c445f7d739', { defaultValue: 'Back to feed' })}>
+          aria-label={guide ? t('copy.6aadac2f2b7a', { defaultValue: 'Go back' }) : t('copy.34c445f7d739', { defaultValue: 'Back to feed' })}>
           <ArrowLeft className="size-5" />
         </button>}
       </div>
-      <form role="search" onSubmit={event => {
+      {guide && !guide.kids && <SearchHost />}
+      {guide?.kids ? <div /> : <form role="search" onSubmit={event => {
         event.preventDefault();
         const query = input.current?.value.trim();
         if (!query) return input.current?.focus();
@@ -68,20 +82,22 @@ export function ImmersiveHeader({ post, logo, onHome, onCreate, onWarm, actionLa
         <input ref={input} type="search" name="q" autoComplete="off"
           aria-label={t('common.search')} placeholder={t('common.search')} />
         <button type="submit" aria-label={t('common.search')}><Search className="size-[22px]" /></button>
-      </form>
+      </form>}
       <div className="flex min-w-0 items-center justify-end gap-3">
-        <button type="button" className="im-action" onClick={onCreate} onMouseEnter={onWarm}
+        {!guide?.kids && <button type="button" className="im-action" onClick={onCreate} onMouseEnter={onWarm}
           onFocus={onWarm} onPointerDown={onWarm} disabled={connecting}>
           {signedIn && <Plus className="size-5 shrink-0" />}
           <span className="truncate">{actionLabel}</span>
-        </button>
+        </button>}
         {account && <>
-          {/* Opens the bottom-corner Messages window: every chat without leaving the page. */}
-          <button type="button" className="im-icon" data-chat-inbox-toggle onClick={inbox.toggle}
-            aria-label={t('nav.messages')} aria-pressed={inbox.open}>
+          {guide ? <Link className="im-icon" to="/app/messages" aria-label={t('nav.messages')}>
             <MessageEnvelope className="size-[22px]" />
             {messages > 0 && <span className="im-unread">{messages > 99 ? '99+' : messages}</span>}
-          </button>
+          </Link> : <button type="button" className="im-icon" data-chat-inbox-toggle onClick={inbox?.toggle}
+            aria-label={t('nav.messages')} aria-pressed={inbox?.open}>
+            <MessageEnvelope className="size-[22px]" />
+            {messages > 0 && <span className="im-unread">{messages > 99 ? '99+' : messages}</span>}
+          </button>}
           <Link className="im-icon" to="/app/notifications" aria-label={t('nav.notifications')}>
             <Bell className="size-[22px]" />
             {account.unread > 0 && <span className="im-unread">{account.unread > 99 ? '99+' : account.unread}</span>}
