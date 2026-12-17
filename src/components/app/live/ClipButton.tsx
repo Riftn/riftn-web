@@ -7,7 +7,6 @@
  */
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { toast } from 'sonner';
 import Scissors from '@/components/ui/cut-icons/trim';
 import { cn } from '@/lib/utils';
 import { useAuth } from '@/contexts/AuthContext';
@@ -35,6 +34,7 @@ export function useLiveClip(tokenId: string | number, getReplayTime?: () => numb
   const [open, setOpen] = useState(false);
   const [clip, setClip] = useState<LiveClip | null>(null);
   const [busy, setBusy] = useState(false);
+  const [startError, setStartError] = useState<string | null>(null);
 
   const start = async () => {
     if (!isAuthenticated) {
@@ -44,18 +44,22 @@ export function useLiveClip(tokenId: string | number, getReplayTime?: () => numb
     if (busy) return;
     setBusy(true);
     setClip(null);
+    setStartError(null);
     setOpen(true);
     try {
       setClip(await captureLiveClip(tokenId, getReplayTime?.()));
     } catch (e) {
-      setOpen(false);
-      toast.error((e as Error).message || t('liveClips.failed', 'This clip could not be made.'));
+      // The sheet stays open on the reason, with Retry, instead of spinning.
+      setStartError((e as Error).message || t('liveClips.failed', 'This clip could not be made.'));
     } finally {
       setBusy(false);
     }
   };
 
-  return { start, sheet: <ClipEditorSheet clip={clip} open={open} onOpenChange={setOpen} /> };
+  return {
+    start,
+    sheet: <ClipEditorSheet clip={clip} open={open} onOpenChange={setOpen} startError={startError} onRetry={start} />,
+  };
 }
 
 export function ClipButton({ tokenId, getReplayTime, className, iconClassName, withLabel }: Props) {

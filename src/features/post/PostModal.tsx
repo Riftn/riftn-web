@@ -143,9 +143,17 @@ function PostModalForAccount({ lyricSongFile, isOpen, onClose, initialFiles, onF
   const [planDrawerOpen, setPlanDrawerOpen] = useState(false);
   const [mediaFullscreenOpen, setMediaFullscreenOpen] = useState(false);
   const [articleImagePreview, setArticleImagePreview] = useState('');
-  const changeArticleCover = (file: File | null) => {
+  // Credit line a free cover photo added to the body, dropped again when the cover changes.
+  const articleCoverCredit = useRef<string | null>(null);
+  const changeArticleCover = (file: File | null, credit: string | null = null) => {
     articleCoverEdited.current = true;
     setArticleImage(file);
+    const previous = articleCoverCredit.current;
+    articleCoverCredit.current = credit;
+    if (!previous && !credit) return;
+    let body = previous ? articleBody.replace(`\n\n${previous}`, '').replace(previous, '') : articleBody;
+    if (credit) body = body.trim() ? `${body.trimEnd()}\n\n${credit}` : credit;
+    if (body !== articleBody) setArticleBody(body);
   };
   const saveArticleDraft = (replaceId?: string) => {
     const done = () => { actions.resetForm(); finishPost(); };
@@ -732,11 +740,11 @@ function PostModalForAccount({ lyricSongFile, isOpen, onClose, initialFiles, onF
               setFreeImagesTarget(null);
               if (freeImagesTarget === 'article-cover') afterNextFrame(() => articleFreeImagesButton.current?.focus());
             }}
-            initialQuery={freeImagesTarget === 'post' ? state.text : undefined}
+            initialQuery={freeImagesTarget === 'post' ? state.text : state.titleText}
             forArticleCover={freeImagesTarget === 'article-cover'}
             onPick={(file, credit) => {
               if (freeImagesTarget === 'article-cover') {
-                changeArticleCover(file);
+                changeArticleCover(file, credit);
                 return;
               }
               actions.addImageFiles([file]);

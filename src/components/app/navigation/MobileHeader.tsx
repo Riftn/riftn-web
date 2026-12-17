@@ -11,6 +11,8 @@ import Search from "@/components/ui/cut-icons/search";
 import compactMark from '@/assets/dehub-mark-tight.png';
 import Menu from "@/components/ui/cut-icons/menu";
 import { NotificationBell } from './NotificationBell';
+import { useChristmasDecor } from '@/lib/christmas-decor';
+import { LazyXmasHat } from '@/components/app/christmas/xmas-decor-lazy';
 
 import { Drawer, DrawerContent, DrawerTitle, DrawerTrigger } from '@/components/ui/drawer';
 import { useTranslation } from 'react-i18next';
@@ -180,7 +182,9 @@ export function MobileHeader({ isOpen, onOpenChange, children }: MobileHeaderPro
     ? buildAvatarUrl(user.address, user.avatarImageUrl)
     : null;
   const menuIcon = <Menu className="h-[26px] w-[26px] text-white" aria-hidden="true" />;
-  const menuFace = menuPhoto ? (
+  // Christmas decorations: a Santa hat on your own avatar, inside the button.
+  const xmas = useChristmasDecor();
+  const avatarFace = menuPhoto ? (
     <Avatar key={menuPhoto} data-own-avatar className={islandBar ? 'h-7 w-7' : 'h-[30px] w-[30px]'}>
       <AvatarImage src={menuPhoto} alt="" className="object-cover" loading="eager" />
       {/* Unlike feed initials, the control must stay visible during loading. */}
@@ -188,6 +192,9 @@ export function MobileHeader({ isOpen, onOpenChange, children }: MobileHeaderPro
         {menuIcon}
       </MenuFallback>
     </Avatar>
+  ) : null;
+  const menuFace = avatarFace ? (
+    xmas ? <span className="relative inline-flex">{avatarFace}<LazyXmasHat /></span> : avatarFace
   ) : menuIcon;
 
   // The centre logo opens the login drawer for guests. Warm it on touch-start

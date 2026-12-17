@@ -412,7 +412,7 @@ export function ThreadedComments<C extends ThreadedComment>({
         ...(kind === 'image' && !voice && file.type !== 'image/gif' ? { photo: { original: file } } : {}),
       });
     } catch {
-      toast.error(t('governance.uploadFailed'));
+      toast.error(t('comments.attachUploadFailed'));
     } finally {
       setUploading(false);
     }
@@ -452,7 +452,7 @@ export function ThreadedComments<C extends ThreadedComment>({
       if (first) setAttachment(first);
       if (rest.length) setExtraImages((current) => [...current, ...rest as PendingMedia[]].slice(0, maxImages - 1));
     } catch {
-      toast.error(t('governance.uploadFailed'));
+      toast.error(t('comments.attachUploadFailed'));
     } finally {
       setUploading(false);
     }
@@ -470,7 +470,7 @@ export function ThreadedComments<C extends ThreadedComment>({
       // The old preview is let go by the cleanup effect above.
       setAttachment({ url, type: 'image', preview: URL.createObjectURL(edit.file), photo: { original: edit.original, edits: edit.edits } });
     } catch {
-      toast.error(t('governance.uploadFailed'));
+      toast.error(t('comments.attachUploadFailed'));
     } finally {
       setUploading(false);
     }
