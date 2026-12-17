@@ -27,6 +27,7 @@ import { useShortsPhotos } from '@/lib/shorts-photos-pref';
  * @module components/app/feeds/HomeFeed
  */
 
+import { subscribeFeedScrollSettled } from '@/lib/feed-scroll-activity';
 import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useMemo, useCallback, useState, useDeferredValue, startTransition, type ReactNode, type ReactElement } from 'react';
 import { createPortal } from 'react-dom';
 import { getDeletedPostIds } from '@/lib/deleted-posts-store';
@@ -1439,15 +1440,25 @@ function StandardHomeFeed({ active = true, shuffleKey, isRefreshing, showFilters
   const [radioWanted, setRadioWanted] = useState(() => typeof window !== 'undefined' && window.scrollY > 0);
   useEffect(() => {
     if (radioWanted) return;
+    let scroller: Document | HTMLElement | undefined;
     const want = (event: Event) => {
       const target = event.target;
-      if (target === document ? window.scrollY > 0 :
-          target instanceof HTMLElement && target.scrollTop > 0 && loaderRef.current && target.contains(loaderRef.current)) {
-        setRadioWanted(true);
+      if (target === document) scroller = document;
+      else if (target instanceof HTMLElement && loaderRef.current && target.contains(loaderRef.current)) {
+        scroller = target;
       }
     };
+    const unsubscribe = subscribeFeedScrollSettled(() => {
+      if (!scroller) return;
+      const top = scroller instanceof HTMLElement ? scroller.scrollTop : window.scrollY;
+      scroller = undefined;
+      if (top > 0) startTransition(() => setRadioWanted(true));
+    });
     document.addEventListener('scroll', want, { capture: true, passive: true });
-    return () => document.removeEventListener('scroll', want, { capture: true });
+    return () => {
+      unsubscribe();
+      document.removeEventListener('scroll', want, { capture: true });
+    };
   }, [radioWanted]);
   const { data: radioStations = [] } = useQuery({
     queryKey: ['radio-stations-curated'],
