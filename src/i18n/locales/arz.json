@@ -2374,7 +2374,7 @@
   },
   "features": {
     "videoEditFailed": "تعذر تصدير هذا الفيديو. إلغاء للاحتفاظ بالأصل.",
-    "topBuilders": {"showEveryone_other": "عرض كل بناة {{count}}", "showEveryone_one": "عرض باني {{count}}", "replyBreakdown": "تم شحن {{shipped}} ({{sp}}) · {{votes}} تصويت إيجابي ({{vp}}) · {{comments}} تعليق + {{replies}} رد ({{cp}})", "infoReply": "لأول رد لك بعد كل رسالة من المساعد على مشروعك (حتى {{n}} لكل مشروع)", "commentCap": "التعليقات تكسب حتى {{n}} نقطة في الفترة الواحدة. ردود المشروع تُحسب بالإضافة إلى ذلك، بحد أقصى {{r}} نقطة لكل مشروع.", "you": "أنت", "votes": "الأصوات", "viewProfile": "عرض الملف الشخصي", "title": "أحسن البُناة", "showMore": "اعرض {{n}} كمان", "showLess": "إخفاء الكل", "shipped": "اتنفذت", "pts": "{{n}} نقطة", "pt": "نقطة واحدة", "points": "النقط", "month": "الشهر ده", "join": "انشر طلب يتنفذ علشان تدخل اللوحة", "infoVote": "لكل تصويت على طلباتك", "infoTitle": "النقط بتتحسب إزاي", "infoShipped": "لكل طلب اتنفذ", "infoLabel": "النقط بتتحسب إزاي", "infoComment": "لكل تعليق على طلب حد تاني", "gap": "{{n}} نقطة علشان تعدّي {{name}}", "comments": "تعليقات", "allTime": "كل الوقت"},
+    "topBuilders": {"splitBreakdown": "{{shipped}} إطلاق ({{sp}}) · {{votes}} تصويت إيجابي ({{vp}}) · {{comments}} تعليق ({{cp}}) · {{replies}} رد على Build ({{rp}})", "showEveryone_other": "عرض كل بناة {{count}}", "showEveryone_one": "عرض باني {{count}}", "replyBreakdown": "تم شحن {{shipped}} ({{sp}}) · {{votes}} تصويت إيجابي ({{vp}}) · {{comments}} تعليق + {{replies}} رد ({{cp}})", "infoReply": "لأول رد لك بعد كل رسالة من المساعد على مشروعك (حتى {{n}} لكل مشروع)", "commentCap": "التعليقات تكسب حتى {{n}} نقطة في الفترة الواحدة. ردود المشروع تُحسب بالإضافة إلى ذلك، بحد أقصى {{r}} نقطة لكل مشروع.", "you": "أنت", "votes": "الأصوات", "viewProfile": "عرض الملف الشخصي", "title": "أحسن البُناة", "showMore": "اعرض {{n}} كمان", "showLess": "إخفاء الكل", "shipped": "اتنفذت", "pts": "{{n}} نقطة", "pt": "نقطة واحدة", "points": "النقط", "month": "الشهر ده", "join": "انشر طلب يتنفذ علشان تدخل اللوحة", "infoVote": "لكل تصويت على طلباتك", "infoTitle": "النقط بتتحسب إزاي", "infoShipped": "لكل طلب اتنفذ", "infoLabel": "النقط بتتحسب إزاي", "infoComment": "لكل تعليق على طلب حد تاني", "gap": "{{n}} نقطة علشان تعدّي {{name}}", "comments": "تعليقات", "allTime": "كل الوقت"},
     "prompts": "المطالبات",
     "queued": "في قائمة الانتظار",
     "promptPageTitle": "ابني",
@@ -3441,6 +3441,7 @@
     "requestSeeIt": "شاهده على Build"
   },
   "comments": {
+    "attachUploadFailed": "تعذّر إرفاق هذا الملف. تحقّق من اتصالك وحاول مرة أخرى.",
     "reportComment": "الإبلاغ عن التعليق",
     "reportCommentTitle": "الإبلاغ عن هذا التعليق",
     "reportCommentDescription": "أخبرنا ما هو الخطأ في هذا التعليق وسيقوم المشرفون لدينا بمراجعته.",
@@ -8324,6 +8325,9 @@
     "notEnoughTokensForBounty": "لا توجد توكنات كافية. تحتاج إلى {{need}} توكن ولديك {{have}}."
   },
   "events": {
+    "coverUploadFailed": "تعذّر رفع الصورة. جرّب صورة أخرى أو أزِلها.",
+    "removeCover": "إزالة الصورة",
+    "changeCover": "تغيير الصورة",
     "seoTitle": "الحدث: اجتماعات & أحداث المجتمع على Riftn",
     "seoDescription": "تصفح أحداث المجتمع القادمة على Riftn، سجل حضورك في الاجتماعات وأقيم أحداثك الخاصة على المنصة الاجتماعية اللامركزية، ملكية المستخدم.",
     "defaultSeoDescription": "حدث المجتمع على Riftn.",
@@ -9326,6 +9330,8 @@
     "yourChannelHint": "الصق عنوان قناتك — المقبض يعمل من تلقاء نفسه أيضًا."
   },
   "calls": {
+    "reconnecting": "جارٍ إعادة الاتصال...",
+    "ringing": "جارٍ الرنين...",
     "voiceCall": "مكالمة صوتية من Riftn",
     "videoCall": "مكالمة فيديو من Riftn",
     "incoming": "مكالمة واردة",

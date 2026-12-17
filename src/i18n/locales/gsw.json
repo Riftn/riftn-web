@@ -2373,7 +2373,7 @@
   },
   "features": {
     "videoEditFailed": "Dieses Video chönnt nöd exportiert werde. Abbräche, zum s Original bhalte.",
-    "topBuilders": {"showEveryone_other": "Alli {{count}} Builder aazeige", "showEveryone_one": "{{count}} Builder aazeige", "replyBreakdown": "{{shipped}} verschickt ({{sp}}) · {{votes}} Upvotes ({{vp}}) · {{comments}} Kommentär + {{replies}} Antworte ({{cp}})", "infoReply": "für dini erscht Antwort nach jeder Assistant-Nachricht uf dim eigene Build (bis zu {{n}} pro Build)", "commentCap": "Mit Kommentär chasch pro Periode bis zu {{n}} Punkt verdiene. Build-Antworte zähled zusätzlich, bis zu {{r}} Punkt pro Build.", "you": "Du", "votes": "Stimmen", "viewProfile": "Profil aalue", "title": "Top-Builders", "showMore": "No {{n}} zeige", "showLess": "Zeig weniger", "shipped": "Useglieferet", "pts": "{{n}} Pkt", "pt": "1 Pkt", "points": "Pünkt", "month": "Dä Monet", "join": "Post en Prompt, wo umgsetzt wird, zum uf d Tabälle z cho", "infoVote": "pro Upvote uf dini Aafroge", "infoTitle": "Wie d Pünkt funktioniered", "infoShipped": "pro umgsetzti Aafrog", "infoLabel": "Wie d Pünkt funktioniered", "infoComment": "pro Kommentar uf d Aafrog vo öpper anderem", "gap": "{{n}} Pkt, zum {{name}} z überhole", "comments": "Kommentär", "allTime": "Gesamte Zeit"},
+    "topBuilders": {"splitBreakdown": "{{shipped}} veröffentlicht ({{sp}}) · {{votes}} Upvotes ({{vp}}) · {{comments}} Kommentär ({{cp}}) · {{replies}} Build-Antworte ({{rp}})", "showEveryone_other": "Alli {{count}} Builder aazeige", "showEveryone_one": "{{count}} Builder aazeige", "replyBreakdown": "{{shipped}} verschickt ({{sp}}) · {{votes}} Upvotes ({{vp}}) · {{comments}} Kommentär + {{replies}} Antworte ({{cp}})", "infoReply": "für dini erscht Antwort nach jeder Assistant-Nachricht uf dim eigene Build (bis zu {{n}} pro Build)", "commentCap": "Mit Kommentär chasch pro Periode bis zu {{n}} Punkt verdiene. Build-Antworte zähled zusätzlich, bis zu {{r}} Punkt pro Build.", "you": "Du", "votes": "Stimmen", "viewProfile": "Profil aalue", "title": "Top-Builders", "showMore": "No {{n}} zeige", "showLess": "Zeig weniger", "shipped": "Useglieferet", "pts": "{{n}} Pkt", "pt": "1 Pkt", "points": "Pünkt", "month": "Dä Monet", "join": "Post en Prompt, wo umgsetzt wird, zum uf d Tabälle z cho", "infoVote": "pro Upvote uf dini Aafroge", "infoTitle": "Wie d Pünkt funktioniered", "infoShipped": "pro umgsetzti Aafrog", "infoLabel": "Wie d Pünkt funktioniered", "infoComment": "pro Kommentar uf d Aafrog vo öpper anderem", "gap": "{{n}} Pkt, zum {{name}} z überhole", "comments": "Kommentär", "allTime": "Gesamte Zeit"},
     "prompts": "Prompts",
     "queued": "In Warteschleef",
     "promptPageTitle": "Build",
@@ -3470,6 +3470,7 @@
     "requestSeeIt": "Lueg das uf Build"
   },
   "comments": {
+    "attachUploadFailed": "D Datei het nöd chöne aaghänkt wärde. Prüef dini Verbindig und probier's nomal.",
     "reportComment": "Kommentar melde",
     "reportCommentTitle": "Melde disä Kommentar",
     "reportCommentDescription": "Säg üs, was a dim Kommentär falsch isch und üsi Moderatorä lueged druf.",
@@ -8353,6 +8354,9 @@
     "notEnoughTokensForBounty": "Nicht genügend Tokens. Benötigt {{need}} Tokens, hat aber {{have}}."
   },
   "events": {
+    "coverUploadFailed": "S Bild het nöd chöne ufeglade werde. Probier es anders oder entfern s.",
+    "removeCover": "Bild entferne",
+    "changeCover": "Bild ändere",
     "seoTitle": "Ereignisse: Meetups & Gemeindschaftsereignisse auf Riftn",
     "seoDescription": "Bliid die naachkommende Riftn-Gemeenschdafts-Events durch, meld dich für Meetups an oder hoste deine eigne Events auf der dezentralisierte, nutzer-eigene Social-Plattform.",
     "defaultSeoDescription": "Gemeinschaftsereignis auf Riftn.",
@@ -9355,6 +9359,8 @@
     "yourChannelHint": "Gib dini Kanal-Adrässe ii — d'Handle funktioniert au alliine."
   },
   "calls": {
+    "reconnecting": "Verbindig wird wiederhergstellt...",
+    "ringing": "Es lüütet...",
     "voiceCall": "Riftn Spraacharuef",
     "videoCall": "Riftn Videochaall",
     "incoming": "Iichommender Aruef",

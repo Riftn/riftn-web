@@ -2370,7 +2370,7 @@
   },
   "features": {
     "videoEditFailed": "An kasa fitar da wannan bidiyon. Soke don kiyaye na asali.",
-    "topBuilders": {"showEveryone_other": "Nuna duk {{count}} masu gini", "showEveryone_one": "Nuna mai gini {{count}}", "replyBreakdown": "An tura {{shipped}} ({{sp}}) · masu ƙuri’ar goyon baya {{votes}} ({{vp}}) · sharhi {{comments}} + amsoshi {{replies}} ({{cp}})", "infoReply": "don amsarka ta farko bayan kowane saƙon Mataimaki a kan Gina naka (har zuwa {{n}} a kowane Gina)", "commentCap": "Ana samun har zuwa maki {{n}} a kowane lokaci daga sharhi. Amsoshin Gina suna ƙaruwa a kai, har zuwa maki {{r}} a kowane Gina.", "you": "Kai", "votes": "Kuri'u", "viewProfile": "Duba bayanin martaba", "title": "Manyan masu gini", "showMore": "Nuna ƙarin {{n}}", "showLess": "Nuna ƙasa da ƙasa", "shipped": "An aika", "pts": "Maki {{n}}", "pt": "Maki 1", "points": "Maki", "month": "Wannan wata", "join": "Buga fadakarwa da aka kammala don shiga allon", "infoVote": "ga kowane goyon baya a kan buƙatunka", "infoTitle": "Yadda maki ke aiki", "infoShipped": "ga kowace buƙata da aka kammala", "infoLabel": "Yadda maki ke aiki", "infoComment": "ga kowane sharhi a kan buƙatar wani", "gap": "Maki {{n}} don wuce {{name}}", "comments": "Sharhi", "allTime": "Duk lokacin"},
+    "topBuilders": {"splitBreakdown": "{{shipped}} an fitar ({{sp}}) · {{votes}} ƙuri'un goyon baya ({{vp}}) · {{comments}} sharhi ({{cp}}) · {{replies}} amsoshin Build ({{rp}})", "showEveryone_other": "Nuna duk {{count}} masu gini", "showEveryone_one": "Nuna mai gini {{count}}", "replyBreakdown": "An tura {{shipped}} ({{sp}}) · masu ƙuri’ar goyon baya {{votes}} ({{vp}}) · sharhi {{comments}} + amsoshi {{replies}} ({{cp}})", "infoReply": "don amsarka ta farko bayan kowane saƙon Mataimaki a kan Gina naka (har zuwa {{n}} a kowane Gina)", "commentCap": "Ana samun har zuwa maki {{n}} a kowane lokaci daga sharhi. Amsoshin Gina suna ƙaruwa a kai, har zuwa maki {{r}} a kowane Gina.", "you": "Kai", "votes": "Kuri'u", "viewProfile": "Duba bayanin martaba", "title": "Manyan masu gini", "showMore": "Nuna ƙarin {{n}}", "showLess": "Nuna ƙasa da ƙasa", "shipped": "An aika", "pts": "Maki {{n}}", "pt": "Maki 1", "points": "Maki", "month": "Wannan wata", "join": "Buga fadakarwa da aka kammala don shiga allon", "infoVote": "ga kowane goyon baya a kan buƙatunka", "infoTitle": "Yadda maki ke aiki", "infoShipped": "ga kowace buƙata da aka kammala", "infoLabel": "Yadda maki ke aiki", "infoComment": "ga kowane sharhi a kan buƙatar wani", "gap": "Maki {{n}} don wuce {{name}}", "comments": "Sharhi", "allTime": "Duk lokacin"},
     "prompts": "Ƙaddamarwa",
     "queued": "An saka a jerin gwano",
     "promptPageTitle": "Build",
@@ -3437,6 +3437,7 @@
     "requestSeeIt": "Kalli shi a Build"
   },
   "comments": {
+    "attachUploadFailed": "Ba a iya haɗa wannan fayil ba. Duba haɗin ka ka sake gwadawa.",
     "reportComment": "Rahoto sharhi",
     "reportCommentTitle": "Rahoto wannan sharhi",
     "reportCommentDescription": "Faɗa mana abin da ba daidai ba ne tare da wannan sharhi kuma masu daidaita mu za su sake duba shi.",
@@ -8320,6 +8321,9 @@
     "notEnoughTokensForBounty": "Ba isassun tokens. Ana buƙatar tokens {{need}} amma kuna da {{have}}."
   },
   "events": {
+    "coverUploadFailed": "Ba a iya loda hoton ba. Gwada wani ko ka cire shi.",
+    "removeCover": "Cire hoto",
+    "changeCover": "Canza hoto",
     "seoTitle": "Abubuwan da suka faru: Meetups & Abubuwan Al'umma akan Riftn",
     "seoDescription": "Browse mai zuwa Riftn al'umma events, RSVP zuwa tarups da kuma dauki bakuncin your own events a kan decentralized, mai amfani mallakar zamantakewa dandali.",
     "defaultSeoDescription": "Taron al'umma a Riftn.",
@@ -9322,6 +9326,8 @@
     "yourChannelHint": "Manna adireshin tashar ku — rike a kan ayyukansa ma."
   },
   "calls": {
+    "reconnecting": "Ana sake haɗawa...",
+    "ringing": "Yana ƙara...",
     "voiceCall": "Riftn kiran murya",
     "videoCall": "Riftn kiran bidiyo",
     "incoming": "Kira mai shigowa",

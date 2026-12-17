@@ -2422,7 +2422,7 @@
   },
   "features": {
     "videoEditFailed": "Không thể xuất video này. Hủy để giữ bản gốc.",
-    "topBuilders": {"showEveryone_other": "Hiển thị tất cả {{count}} người xây dựng", "showEveryone_one": "Hiển thị {{count}} người xây dựng", "replyBreakdown": "{{shipped}} đã phát hành ({{sp}}) · {{votes}} lượt ủng hộ ({{vp}}) · {{comments}} bình luận + {{replies}} phản hồi ({{cp}})", "infoReply": "cho phản hồi đầu tiên của bạn sau mỗi tin nhắn của Trợ lý trong Build của chính bạn (tối đa {{n}} mỗi Build)", "commentCap": "Bình luận nhận tối đa {{n}} điểm mỗi kỳ. Phản hồi trong Build được tính thêm, tối đa {{r}} điểm mỗi Build.", "you": "Bạn", "votes": "Phiếu bầu", "viewProfile": "Xem hồ sơ", "title": "Top builders", "showMore": "Hiện thêm {{n}}", "showLess": "Hiển thị ít hơn", "shipped": "Đã ra mắt", "pts": "{{n}} điểm", "pt": "1 điểm", "points": "Điểm", "month": "Tháng này", "join": "Đăng một đề xuất được phát hành để vào bảng xếp hạng", "infoVote": "mỗi lượt ủng hộ cho yêu cầu của bạn", "infoTitle": "Cách tính điểm", "infoShipped": "mỗi yêu cầu đã phát hành", "infoLabel": "Cách tính điểm", "infoComment": "mỗi bình luận trên yêu cầu của người khác", "gap": "Còn {{n}} điểm để vượt {{name}}", "comments": "Bình luận", "allTime": "Tất cả thời gian"},
+    "topBuilders": {"splitBreakdown": "{{shipped}} đã phát hành ({{sp}}) · {{votes}} lượt ủng hộ ({{vp}}) · {{comments}} bình luận ({{cp}}) · {{replies}} phản hồi Build ({{rp}})", "showEveryone_other": "Hiển thị tất cả {{count}} người xây dựng", "showEveryone_one": "Hiển thị {{count}} người xây dựng", "replyBreakdown": "{{shipped}} đã phát hành ({{sp}}) · {{votes}} lượt ủng hộ ({{vp}}) · {{comments}} bình luận + {{replies}} phản hồi ({{cp}})", "infoReply": "cho phản hồi đầu tiên của bạn sau mỗi tin nhắn của Trợ lý trong Build của chính bạn (tối đa {{n}} mỗi Build)", "commentCap": "Bình luận nhận tối đa {{n}} điểm mỗi kỳ. Phản hồi trong Build được tính thêm, tối đa {{r}} điểm mỗi Build.", "you": "Bạn", "votes": "Phiếu bầu", "viewProfile": "Xem hồ sơ", "title": "Top builders", "showMore": "Hiện thêm {{n}}", "showLess": "Hiển thị ít hơn", "shipped": "Đã ra mắt", "pts": "{{n}} điểm", "pt": "1 điểm", "points": "Điểm", "month": "Tháng này", "join": "Đăng một đề xuất được phát hành để vào bảng xếp hạng", "infoVote": "mỗi lượt ủng hộ cho yêu cầu của bạn", "infoTitle": "Cách tính điểm", "infoShipped": "mỗi yêu cầu đã phát hành", "infoLabel": "Cách tính điểm", "infoComment": "mỗi bình luận trên yêu cầu của người khác", "gap": "Còn {{n}} điểm để vượt {{name}}", "comments": "Bình luận", "allTime": "Tất cả thời gian"},
     "prompts": "Lời nhắc",
     "queued": "Đã xếp hàng",
     "promptPageTitle": "Xây dựng",
@@ -3489,6 +3489,7 @@
     "requestSeeIt": "Xem trên Xây dựng"
   },
   "comments": {
+    "attachUploadFailed": "Không thể đính kèm tệp đó. Hãy kiểm tra kết nối và thử lại.",
     "reportComment": "Báo cáo bình luận",
     "reportCommentTitle": "Báo cáo nhận xét này",
     "reportCommentDescription": "Hãy cho chúng tôi biết nhận xét này có vấn đề gì và người kiểm duyệt của chúng tôi sẽ xem xét.",
@@ -8362,6 +8363,9 @@
     "notEnoughTokensForBounty": "Không đủ token. Cần {{need}} token nhưng chỉ có {{have}}."
   },
   "events": {
+    "coverUploadFailed": "Không thể tải ảnh lên. Hãy thử ảnh khác hoặc xóa nó.",
+    "removeCover": "Xóa ảnh",
+    "changeCover": "Đổi ảnh",
     "seoTitle": "Sự kiện: Các Cuộc Gặp Gỡ & Sự Kiện Cộng Đồng trên Riftn",
     "seoDescription": "Duyệt các sự kiện cộng đồng sắp tới của Riftn, RSVP để tham dự các cuộc gặp gỡ và tổ chức các sự kiện của riêng bạn trên nền tảng xã hội phi tập trung, do người dùng sở hữu.",
     "defaultSeoDescription": "Sự kiện cộng đồng trên Riftn.",
@@ -9364,6 +9368,8 @@
     "yourChannelHint": "Dán địa chỉ kênh của bạn — tay cầm trên các tác phẩm của riêng nó."
   },
   "calls": {
+    "reconnecting": "Đang kết nối lại...",
+    "ringing": "Đang đổ chuông...",
     "voiceCall": "Cuộc gọi thoại Riftn",
     "videoCall": "Cuộc gọi video Riftn",
     "incoming": "Cuộc gọi đến",

@@ -2411,7 +2411,7 @@
   },
   "features": {
     "videoEditFailed": "Tidak dapat mengekspor video ini. Batalkan untuk mempertahankan yang asli.",
-    "topBuilders": {"showEveryone_other": "Tampilkan semua builder {{count}}", "showEveryone_one": "Tampilkan builder {{count}}", "replyBreakdown": "{{shipped}} terkirim ({{sp}}) · {{votes}} suara positif ({{vp}}) · {{comments}} komentar + {{replies}} balasan ({{cp}})", "infoReply": "untuk respons pertamamu setelah setiap pesan Asisten pada Build milikmu sendiri (maks. {{n}} per Build)", "commentCap": "Komentar menghasilkan hingga {{n}} poin per periode. Balasan Build dihitung terpisah, hingga {{r}} poin per Build.", "you": "Anda", "votes": "Suara", "viewProfile": "Lihat profil", "title": "Top builder", "showMore": "Tampilkan {{n}} lagi", "showLess": "Tampilkan lebih sedikit", "shipped": "Dikirim", "pts": "{{n}} poin", "pt": "1 poin", "points": "Poin", "month": "Bulan ini", "join": "Posting prompt yang dirilis untuk masuk papan", "infoVote": "per upvote di permintaan Anda", "infoTitle": "Cara kerja poin", "infoShipped": "per permintaan yang dirilis", "infoLabel": "Cara kerja poin", "infoComment": "per komentar di permintaan orang lain", "gap": "{{n}} poin untuk menyalip {{name}}", "comments": "Komentar", "allTime": "Seluruh waktu"},
+    "topBuilders": {"splitBreakdown": "{{shipped}} dirilis ({{sp}}) · {{votes}} upvote ({{vp}}) · {{comments}} komentar ({{cp}}) · {{replies}} balasan Build ({{rp}})", "showEveryone_other": "Tampilkan semua builder {{count}}", "showEveryone_one": "Tampilkan builder {{count}}", "replyBreakdown": "{{shipped}} terkirim ({{sp}}) · {{votes}} suara positif ({{vp}}) · {{comments}} komentar + {{replies}} balasan ({{cp}})", "infoReply": "untuk respons pertamamu setelah setiap pesan Asisten pada Build milikmu sendiri (maks. {{n}} per Build)", "commentCap": "Komentar menghasilkan hingga {{n}} poin per periode. Balasan Build dihitung terpisah, hingga {{r}} poin per Build.", "you": "Anda", "votes": "Suara", "viewProfile": "Lihat profil", "title": "Top builder", "showMore": "Tampilkan {{n}} lagi", "showLess": "Tampilkan lebih sedikit", "shipped": "Dikirim", "pts": "{{n}} poin", "pt": "1 poin", "points": "Poin", "month": "Bulan ini", "join": "Posting prompt yang dirilis untuk masuk papan", "infoVote": "per upvote di permintaan Anda", "infoTitle": "Cara kerja poin", "infoShipped": "per permintaan yang dirilis", "infoLabel": "Cara kerja poin", "infoComment": "per komentar di permintaan orang lain", "gap": "{{n}} poin untuk menyalip {{name}}", "comments": "Komentar", "allTime": "Seluruh waktu"},
     "prompts": "Prompt",
     "queued": "Antrian",
     "promptPageTitle": "Bangun",
@@ -3478,6 +3478,7 @@
     "requestSeeIt": "Lihat di Bangun"
   },
   "comments": {
+    "attachUploadFailed": "Gagal melampirkan file. Periksa koneksimu dan coba lagi.",
     "reportComment": "Laporkan komentar",
     "reportCommentTitle": "Laporkan komentar ini",
     "reportCommentDescription": "Beri tahu kami apa yang salah dengan komentar ini dan moderator kami akan meninjaunya.",
@@ -8361,6 +8362,9 @@
     "notEnoughTokensForBounty": "Token tidak cukup. Membutuhkan {{need}} token tetapi memiliki {{have}}."
   },
   "events": {
+    "coverUploadFailed": "Gambar gagal diunggah. Coba gambar lain atau hapus.",
+    "removeCover": "Hapus gambar",
+    "changeCover": "Ganti gambar",
     "seoTitle": "Acara: Meetup dan acara komunitas di Riftn",
     "seoDescription": "Jelajahi acara komunitas Riftn yang akan datang, konfirmasi kehadiran di meetup, dan adakan acara Anda sendiri di platform sosial terdesentralisasi yang dimiliki penggunanya.",
     "defaultSeoDescription": "Acara komunitas di Riftn.",
@@ -9363,6 +9367,8 @@
     "yourChannelHint": "Tempel alamat saluran Anda — pegangannya juga berfungsi."
   },
   "calls": {
+    "reconnecting": "Menyambungkan ulang...",
+    "ringing": "Berdering...",
     "voiceCall": "Panggilan suara Riftn",
     "videoCall": "Panggilan video Riftn",
     "incoming": "Panggilan masuk",

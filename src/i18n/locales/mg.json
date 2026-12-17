@@ -2397,7 +2397,7 @@
   },
   "features": {
     "videoEditFailed": "Tsy afaka nanondrana ity lahatsary ity. Safidio ny «Atsaharo» mba hitazonana ny tany am-boalohany.",
-    "topBuilders": {"showEveryone_other": "Asehoy ny mpanorina {{count}} rehetra", "showEveryone_one": "Asehoy ny mpanorina {{count}}", "replyBreakdown": "Nalefa ny {{shipped}} ({{sp}}) · vato fanohanana {{votes}} ({{vp}}) · fanehoan-kevitra {{comments}} + valiny {{replies}} ({{cp}})", "infoReply": "ho an’ny valinteninao voalohany aorian’ny hafatra tsirairay avy amin’ny Assistant ao amin’ny Build-nao (hatramin’ny {{n}} isaky ny Build)", "commentCap": "Mahazo hatramin’ny isa {{n}} isaky ny fe-potoana ny fanehoan-kevitra. Isaina ho fanampiny ny valin-teny ao amin’ny Build, hatramin’ny isa {{r}} isaky ny Build.", "you": "Nareo?", "votes": "Vatofidy", "viewProfile": "Jereo ny profily", "title": "Mpanamboatra ambony", "showMore": "Asehoy {{n}} fanampiny", "showLess": "Asehoy tsy", "shipped": "Vita", "pts": "Isa {{n}}", "pt": "Isa 1", "points": "Isa", "month": "Ity volana ity", "join": "Mamoaha prompt izay ho vita mba hidirana ao amin'ny tabilao", "infoVote": "isaky ny upvote amin'ny fangatahanao", "infoTitle": "Ahoana no fiasan'ny isa", "infoShipped": "isaky ny fangatahana vita", "infoLabel": "Ahoana no fiasan'ny isa", "infoComment": "isaky ny fanehoan-kevitra amin'ny fangatahan'olon-kafa", "gap": "Isa {{n}} vao mihoatra an'i {{name}}", "comments": "Fanehoan-kevitra", "allTime": "Fotoana rehetra"},
+    "topBuilders": {"splitBreakdown": "{{shipped}} navoaka ({{sp}}) · {{votes}} vato fanohanana ({{vp}}) · {{comments}} fanehoan-kevitra ({{cp}}) · {{replies}} valiny Build ({{rp}})", "showEveryone_other": "Asehoy ny mpanorina {{count}} rehetra", "showEveryone_one": "Asehoy ny mpanorina {{count}}", "replyBreakdown": "Nalefa ny {{shipped}} ({{sp}}) · vato fanohanana {{votes}} ({{vp}}) · fanehoan-kevitra {{comments}} + valiny {{replies}} ({{cp}})", "infoReply": "ho an’ny valinteninao voalohany aorian’ny hafatra tsirairay avy amin’ny Assistant ao amin’ny Build-nao (hatramin’ny {{n}} isaky ny Build)", "commentCap": "Mahazo hatramin’ny isa {{n}} isaky ny fe-potoana ny fanehoan-kevitra. Isaina ho fanampiny ny valin-teny ao amin’ny Build, hatramin’ny isa {{r}} isaky ny Build.", "you": "Nareo?", "votes": "Vatofidy", "viewProfile": "Jereo ny profily", "title": "Mpanamboatra ambony", "showMore": "Asehoy {{n}} fanampiny", "showLess": "Asehoy tsy", "shipped": "Vita", "pts": "Isa {{n}}", "pt": "Isa 1", "points": "Isa", "month": "Ity volana ity", "join": "Mamoaha prompt izay ho vita mba hidirana ao amin'ny tabilao", "infoVote": "isaky ny upvote amin'ny fangatahanao", "infoTitle": "Ahoana no fiasan'ny isa", "infoShipped": "isaky ny fangatahana vita", "infoLabel": "Ahoana no fiasan'ny isa", "infoComment": "isaky ny fanehoan-kevitra amin'ny fangatahan'olon-kafa", "gap": "Isa {{n}} vao mihoatra an'i {{name}}", "comments": "Fanehoan-kevitra", "allTime": "Fotoana rehetra"},
     "prompts": "Fangatahana",
     "queued": "Najanona",
     "promptPageTitle": "Manangana",
@@ -3464,6 +3464,7 @@
     "requestSeeIt": "Jereo ao amin'ny Manangana"
   },
   "comments": {
+    "attachUploadFailed": "Tsy voapiraka ilay rakitra. Hamarino ny fifandraisanao ary andramo indray.",
     "reportComment": "Tatitra momba ny tatitra",
     "reportCommentTitle": "Tatitra ity fanehoan-kevitra ity",
     "reportCommentDescription": "Lazao anay izay tsy mety amin'ity fanehoan-kevitra ity ary handinika izany ny mpandrindra.",
@@ -8337,6 +8338,9 @@
     "notEnoughTokensForBounty": "Tsy ampy ny tapaho. Mila tapaho {{need}} fa manana {{have}}."
   },
   "events": {
+    "coverUploadFailed": "Tsy afaka nampakatra ny sary. Andramo sary hafa na esory izy.",
+    "removeCover": "Esory ny sary",
+    "changeCover": "Ovay ny sary",
     "seoTitle": "Fampisehoana Ã¢Â Meetups & Famoriam-bahoaka ao amin'ny Riftn",
     "seoDescription": "Tsidiho ny hetsika ho an'ny fikambanana Riftn atsy ho atsy, RSVP mba hihaonana sy hampiantrano ny hetsika manokana ao amin'ny sehatra sosialy tsy mialonjafy sy an'ny mpampiasa.",
     "defaultSeoDescription": "Hetsiky ny fiarahamonina tao amin'ny Riftn.",
@@ -9339,6 +9343,8 @@
     "yourChannelHint": "Apetaho ny adiresin'ny fantsona — ny famolahana amin'ny asa manokana ihany koa."
   },
   "calls": {
+    "reconnecting": "Mifandray indray...",
+    "ringing": "Maneno...",
     "voiceCall": "Antso an-tariby Riftn",
     "videoCall": "Antso horonan-tsary Riftn",
     "incoming": "Antso an-telefaona",

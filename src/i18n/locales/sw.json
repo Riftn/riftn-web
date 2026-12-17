@@ -2394,7 +2394,7 @@
   },
   "features": {
     "videoEditFailed": "Haikuweza kuhamisha video hii. Ghairi ili kuhifadhi ya awali.",
-    "topBuilders": {"showEveryone_other": "Onyesha wajenzi wote {{count}}", "showEveryone_one": "Onyesha mjenzi {{count}}", "replyBreakdown": "{{shipped}} amesafirishwa ({{sp}}) · {{votes}} kura za kuunga mkono ({{vp}}) · {{comments}} maoni + {{replies}} majibu ({{cp}})", "infoReply": "kwa jibu lako la kwanza baada ya kila ujumbe wa Msaidizi kwenye Build yako mwenyewe (hadi {{n}} kwa kila Build)", "commentCap": "Maoni yanaweza kupata hadi pointi {{n}} kwa kipindi. Majibu kwenye Build huhesabiwa juu ya hizo, hadi pointi {{r}} kwa kila Build.", "you": "Wewe", "votes": "Kura", "viewProfile": "Onyesha profaili", "title": "Wajenzi bora", "showMore": "Onyesha {{n}} zaidi", "showLess": "Onyesha chache", "shipped": "Imetumwa", "pts": "Pointi {{n}}", "pt": "Pointi 1", "points": "Pointi", "month": "Mwezi huu", "join": "Chapisha kidokezi kinachotolewa ili ujiunge na ubao", "infoVote": "kwa kila kura ya juu kwenye maombi yako", "infoTitle": "Jinsi pointi zinavyofanya kazi", "infoShipped": "kwa kila ombi lililotolewa", "infoLabel": "Jinsi pointi zinavyofanya kazi", "infoComment": "kwa kila maoni kwenye ombi la mtu mwingine", "gap": "Pointi {{n}} kumpita {{name}}", "comments": "Maoni", "allTime": "Wakati wote"},
+    "topBuilders": {"splitBreakdown": "{{shipped}} zimetolewa ({{sp}}) · {{votes}} kura za kuunga ({{vp}}) · {{comments}} maoni ({{cp}}) · {{replies}} majibu ya Build ({{rp}})", "showEveryone_other": "Onyesha wajenzi wote {{count}}", "showEveryone_one": "Onyesha mjenzi {{count}}", "replyBreakdown": "{{shipped}} amesafirishwa ({{sp}}) · {{votes}} kura za kuunga mkono ({{vp}}) · {{comments}} maoni + {{replies}} majibu ({{cp}})", "infoReply": "kwa jibu lako la kwanza baada ya kila ujumbe wa Msaidizi kwenye Build yako mwenyewe (hadi {{n}} kwa kila Build)", "commentCap": "Maoni yanaweza kupata hadi pointi {{n}} kwa kipindi. Majibu kwenye Build huhesabiwa juu ya hizo, hadi pointi {{r}} kwa kila Build.", "you": "Wewe", "votes": "Kura", "viewProfile": "Onyesha profaili", "title": "Wajenzi bora", "showMore": "Onyesha {{n}} zaidi", "showLess": "Onyesha chache", "shipped": "Imetumwa", "pts": "Pointi {{n}}", "pt": "Pointi 1", "points": "Pointi", "month": "Mwezi huu", "join": "Chapisha kidokezi kinachotolewa ili ujiunge na ubao", "infoVote": "kwa kila kura ya juu kwenye maombi yako", "infoTitle": "Jinsi pointi zinavyofanya kazi", "infoShipped": "kwa kila ombi lililotolewa", "infoLabel": "Jinsi pointi zinavyofanya kazi", "infoComment": "kwa kila maoni kwenye ombi la mtu mwingine", "gap": "Pointi {{n}} kumpita {{name}}", "comments": "Maoni", "allTime": "Wakati wote"},
     "prompts": "Vidokezi",
     "queued": "Imezungushwa",
     "promptPageTitle": "Jenga",
@@ -3461,6 +3461,7 @@
     "requestSeeIt": "Tazama hapo juu kwenye Jenga"
   },
   "comments": {
+    "attachUploadFailed": "Imeshindikana kuambatisha faili hilo. Angalia muunganisho wako kisha ujaribu tena.",
     "reportComment": "Ripoti maoni",
     "reportCommentTitle": "Ripoti maoni haya",
     "reportCommentDescription": "Tuambie ni nini kibaya na maoni haya na wasimamizi wetu watayatathmini.",
@@ -8334,6 +8335,9 @@
     "notEnoughTokensForBounty": "Tokeni hazitoshi. Unahitaji tokeni {{need}} lakini una {{have}}."
   },
   "events": {
+    "coverUploadFailed": "Imeshindwa kupakia picha. Jaribu nyingine au uiondoe.",
+    "removeCover": "Ondoa picha",
+    "changeCover": "Badilisha picha",
     "seoTitle": "Matukio: Mikutano & Matukio ya Jamii kwenye Riftn",
     "seoDescription": "Tembelea matukio yajayo ya jamii ya Riftn, RSVP kwa mikutano na jifanyie matukio yako kwenye jukwaa la kijamii linalomilikiwa na watumiaji, linalosambazwa.",
     "defaultSeoDescription": "Matukio ya jamii kwenye Riftn.",
@@ -9336,6 +9340,8 @@
     "yourChannelHint": "Bandika anwani yako ya chaneli — kishikio kwenye kazi zake pia."
   },
   "calls": {
+    "reconnecting": "Inaunganisha upya...",
+    "ringing": "Inaita...",
     "voiceCall": "Simu ya sauti ya Riftn",
     "videoCall": "Simu ya video ya Riftn",
     "incoming": "Simu inayoingia",

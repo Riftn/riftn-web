@@ -2408,7 +2408,7 @@
   },
   "features": {
     "videoEditFailed": "Impossibile esportare questo video. Annulla per conservare l’originale.",
-    "topBuilders": {"showEveryone_other": "Mostra tutti gli sviluppatori {{count}}", "showEveryone_one": "Mostra lo sviluppatore {{count}}", "replyBreakdown": "{{shipped}} spediti ({{sp}}) · {{votes}} voti positivi ({{vp}}) · {{comments}} commenti + {{replies}} risposte ({{cp}})", "infoReply": "per la tua prima risposta dopo ogni messaggio dell’Assistente nel tuo Build (fino a {{n}} per Build)", "commentCap": "I commenti valgono fino a {{n}} punti per periodo. Le risposte nei Build si sommano, fino a {{r}} punti per Build.", "you": "Tu", "votes": "Voti", "viewProfile": "Visualizza profilo", "title": "Top builder", "showMore": "Mostra altri {{n}}", "showLess": "Mostra meno", "shipped": "Completate", "pts": "{{n}} pt", "pt": "1 pt", "points": "Punti", "month": "Questo mese", "join": "Pubblica un prompt che viene rilasciato per entrare in classifica", "infoVote": "per voto positivo sulle tue richieste", "infoTitle": "Come funzionano i punti", "infoShipped": "per richiesta rilasciata", "infoLabel": "Come funzionano i punti", "infoComment": "per commento sulla richiesta di qualcun altro", "gap": "{{n}} pt per superare {{name}}", "comments": "Commenti", "allTime": "Tutto il tempo"},
+    "topBuilders": {"splitBreakdown": "{{shipped}} pubblicate ({{sp}}) · {{votes}} voti positivi ({{vp}}) · {{comments}} commenti ({{cp}}) · {{replies}} risposte su Build ({{rp}})", "showEveryone_other": "Mostra tutti gli sviluppatori {{count}}", "showEveryone_one": "Mostra lo sviluppatore {{count}}", "replyBreakdown": "{{shipped}} spediti ({{sp}}) · {{votes}} voti positivi ({{vp}}) · {{comments}} commenti + {{replies}} risposte ({{cp}})", "infoReply": "per la tua prima risposta dopo ogni messaggio dell’Assistente nel tuo Build (fino a {{n}} per Build)", "commentCap": "I commenti valgono fino a {{n}} punti per periodo. Le risposte nei Build si sommano, fino a {{r}} punti per Build.", "you": "Tu", "votes": "Voti", "viewProfile": "Visualizza profilo", "title": "Top builder", "showMore": "Mostra altri {{n}}", "showLess": "Mostra meno", "shipped": "Completate", "pts": "{{n}} pt", "pt": "1 pt", "points": "Punti", "month": "Questo mese", "join": "Pubblica un prompt che viene rilasciato per entrare in classifica", "infoVote": "per voto positivo sulle tue richieste", "infoTitle": "Come funzionano i punti", "infoShipped": "per richiesta rilasciata", "infoLabel": "Come funzionano i punti", "infoComment": "per commento sulla richiesta di qualcun altro", "gap": "{{n}} pt per superare {{name}}", "comments": "Commenti", "allTime": "Tutto il tempo"},
     "prompts": "Promemoria",
     "queued": "In coda",
     "promptPageTitle": "Costruisci",
@@ -3475,6 +3475,7 @@
     "requestSeeIt": "Vedilo in Costruisci"
   },
   "comments": {
+    "attachUploadFailed": "Impossibile allegare il file. Controlla la connessione e riprova.",
     "reportComment": "Commento report",
     "reportCommentTitle": "Segnala questo commento",
     "reportCommentDescription": "Dicci cosa c'è di sbagliato in questo commento e i nostri moderatori lo esamineranno.",
@@ -8358,6 +8359,9 @@
     "notEnoughTokensForBounty": "Token insufficienti. Necessari {{need}} token ma ne hai {{have}}."
   },
   "events": {
+    "coverUploadFailed": "Impossibile caricare l'immagine. Provane un'altra o rimuovila.",
+    "removeCover": "Rimuovi immagine",
+    "changeCover": "Cambia immagine",
     "seoTitle": "Eventi: Meetup ed eventi della comunità su Riftn",
     "seoDescription": "Sfoglia i prossimi eventi della comunità Riftn, rispondi ai meetup e ospita i tuoi eventi sulla piattaforma social decentralizzata e di proprietà degli utenti.",
     "defaultSeoDescription": "Evento della comunità su Riftn.",
@@ -9360,6 +9364,8 @@
     "yourChannelHint": "Incolla l'indirizzo del tuo canale: anche la maniglia funziona da sola."
   },
   "calls": {
+    "reconnecting": "Riconnessione...",
+    "ringing": "Squilla...",
     "voiceCall": "Chiamata vocale Riftn",
     "videoCall": "Videochiamata Riftn",
     "incoming": "Chiamata in arrivo",

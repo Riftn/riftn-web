@@ -2395,7 +2395,7 @@
   },
   "features": {
     "videoEditFailed": "이 동영상을 내보낼 수 없습니다. 원본을 유지하려면 취소하세요.",
-    "topBuilders": {"showEveryone_other": "빌더 {{count}}명 모두 보기", "showEveryone_one": "빌더 {{count}}명 보기", "replyBreakdown": "출시 {{shipped}}개 ({{sp}}) · 추천 {{votes}}개 ({{vp}}) · 댓글 {{comments}}개 + 답글 {{replies}}개 ({{cp}})", "infoReply": "내 Build에서 어시스턴트 메시지 이후 첫 답글마다 (Build당 최대 {{n}})", "commentCap": "댓글은 기간당 최대 {{n}}포인트를 얻습니다. Build 답글은 별도로 Build당 최대 {{r}}포인트까지 추가됩니다.", "you": "귀하", "votes": "투표", "viewProfile": "프로필 보기", "title": "상위 빌더", "showMore": "{{n}}개 더 보기", "showLess": "간단히 표시", "shipped": "출시됨", "pts": "{{n}}점", "pt": "1점", "points": "포인트", "month": "이번 달", "join": "배포되는 프롬프트를 게시하여 순위표에 참여하세요", "infoVote": "내 요청에 받은 추천당", "infoTitle": "포인트 산정 방식", "infoShipped": "배포된 요청당", "infoLabel": "포인트 산정 방식", "infoComment": "다른 사람의 요청에 단 댓글당", "gap": "{{name}}님을 앞지르려면 {{n}}점 필요", "comments": "댓글", "allTime": "모든 시간"},
+    "topBuilders": {"splitBreakdown": "{{shipped}}개 출시 ({{sp}}) · {{votes}}개 추천 ({{vp}}) · {{comments}}개 댓글 ({{cp}}) · {{replies}}개 Build 답글 ({{rp}})", "showEveryone_other": "빌더 {{count}}명 모두 보기", "showEveryone_one": "빌더 {{count}}명 보기", "replyBreakdown": "출시 {{shipped}}개 ({{sp}}) · 추천 {{votes}}개 ({{vp}}) · 댓글 {{comments}}개 + 답글 {{replies}}개 ({{cp}})", "infoReply": "내 Build에서 어시스턴트 메시지 이후 첫 답글마다 (Build당 최대 {{n}})", "commentCap": "댓글은 기간당 최대 {{n}}포인트를 얻습니다. Build 답글은 별도로 Build당 최대 {{r}}포인트까지 추가됩니다.", "you": "귀하", "votes": "투표", "viewProfile": "프로필 보기", "title": "상위 빌더", "showMore": "{{n}}개 더 보기", "showLess": "간단히 표시", "shipped": "출시됨", "pts": "{{n}}점", "pt": "1점", "points": "포인트", "month": "이번 달", "join": "배포되는 프롬프트를 게시하여 순위표에 참여하세요", "infoVote": "내 요청에 받은 추천당", "infoTitle": "포인트 산정 방식", "infoShipped": "배포된 요청당", "infoLabel": "포인트 산정 방식", "infoComment": "다른 사람의 요청에 단 댓글당", "gap": "{{name}}님을 앞지르려면 {{n}}점 필요", "comments": "댓글", "allTime": "모든 시간"},
     "prompts": "프롬프트",
     "queued": "큐",
     "promptPageTitle": "빌드",
@@ -3466,6 +3466,7 @@
     "requestSeeIt": "빌드에서 보기"
   },
   "comments": {
+    "attachUploadFailed": "파일을 첨부하지 못했어요. 연결 상태를 확인하고 다시 시도해 주세요.",
     "reportComment": "댓글 신고",
     "reportCommentTitle": "이 댓글 신고하기",
     "reportCommentDescription": "이 댓글에 어떤 문제가 있는지 알려주시면 운영자가 검토할 것입니다.",
@@ -8339,6 +8340,9 @@
     "notEnoughTokensForBounty": "토큰이 부족합니다. {{need}} 토큰이 필요하지만 {{have}} 개만 있습니다."
   },
   "events": {
+    "coverUploadFailed": "사진을 업로드하지 못했어요. 다른 사진을 시도하거나 삭제하세요.",
+    "removeCover": "사진 삭제",
+    "changeCover": "사진 변경",
     "seoTitle": "이벤트: Riftn의 밋업 및 커뮤니티 이벤트",
     "seoDescription": "Riftn 커뮤니티 이벤트를 둘러보고, 밋업에 참석 신청하고, 분산형 사용자 소유 소셜 플랫폼에서 자신의 이벤트를 호스팅하세요.",
     "defaultSeoDescription": "Riftn의 커뮤니티 이벤트입니다.",
@@ -9341,6 +9345,8 @@
     "yourChannelHint": "채널 주소를 붙여넣으세요. 채널 주소 자체의 핸들도 작동합니다."
   },
   "calls": {
+    "reconnecting": "다시 연결하는 중...",
+    "ringing": "신호가 가는 중...",
     "voiceCall": "Riftn 음성 통화",
     "videoCall": "Riftn 영상 통화",
     "incoming": "수신 전화",

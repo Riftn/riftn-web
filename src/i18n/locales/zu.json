@@ -2375,7 +2375,7 @@
   },
   "features": {
     "videoEditFailed": "Ayikwazanga ukukhipha le vidiyo. Khansela ukugcina okwangempela.",
-    "topBuilders": {"showEveryone_other": "Bonisa bonke abakhi abangu-{{count}}", "showEveryone_one": "Bonisa umakhi o-{{count}}", "replyBreakdown": "{{shipped}} okukhishiwe ({{sp}}) · {{votes}} amavoti ({{vp}}) · {{comments}} amazwana + {{replies}} izimpendulo ({{cp}})", "infoReply": "ngempendulo yakho yokuqala ngemuva komlayezo ngamunye we-Assistant ku-Build yakho (afika ku-{{n}} nge-Build ngayinye)", "commentCap": "Amazwana athola amaphuzu afika ku-{{n}} ngesikhathi ngasinye. Izimpendulo ze-Build zibalwa ngaphezulu, amaphuzu afika ku-{{r}} nge-Build ngayinye.", "you": "Wena", "votes": "Amavoti", "viewProfile": "Buka iphrofayili", "title": "Abakhi abaphezulu", "showMore": "Bonisa abanye abangu-{{n}}", "showLess": "Bonisa okuncane", "shipped": "Ithunyelwe", "pts": "Amaphuzu angu-{{n}}", "pt": "Iphuzu eli-1", "points": "Amaphuzu", "month": "Le nyanga", "join": "Thumela umyalo oqediwayo ukuze ujoyine ibhodi", "infoVote": "ngevoti ngalinye ezicelweni zakho", "infoTitle": "Indlela amaphuzu asebenza ngayo", "infoShipped": "esicelweni ngasinye esiqediwe", "infoLabel": "Indlela amaphuzu asebenza ngayo", "infoComment": "ngamazwana ngalinye esicelweni somunye umuntu", "gap": "Amaphuzu angu-{{n}} ukudlula u-{{name}}", "comments": "Amazwana", "allTime": "Sonke isikhathi"},
+    "topBuilders": {"splitBreakdown": "{{shipped}} kukhishiwe ({{sp}}) · {{votes}} amavoti okweseka ({{vp}}) · {{comments}} amazwana ({{cp}}) · {{replies}} izimpendulo ze-Build ({{rp}})", "showEveryone_other": "Bonisa bonke abakhi abangu-{{count}}", "showEveryone_one": "Bonisa umakhi o-{{count}}", "replyBreakdown": "{{shipped}} okukhishiwe ({{sp}}) · {{votes}} amavoti ({{vp}}) · {{comments}} amazwana + {{replies}} izimpendulo ({{cp}})", "infoReply": "ngempendulo yakho yokuqala ngemuva komlayezo ngamunye we-Assistant ku-Build yakho (afika ku-{{n}} nge-Build ngayinye)", "commentCap": "Amazwana athola amaphuzu afika ku-{{n}} ngesikhathi ngasinye. Izimpendulo ze-Build zibalwa ngaphezulu, amaphuzu afika ku-{{r}} nge-Build ngayinye.", "you": "Wena", "votes": "Amavoti", "viewProfile": "Buka iphrofayili", "title": "Abakhi abaphezulu", "showMore": "Bonisa abanye abangu-{{n}}", "showLess": "Bonisa okuncane", "shipped": "Ithunyelwe", "pts": "Amaphuzu angu-{{n}}", "pt": "Iphuzu eli-1", "points": "Amaphuzu", "month": "Le nyanga", "join": "Thumela umyalo oqediwayo ukuze ujoyine ibhodi", "infoVote": "ngevoti ngalinye ezicelweni zakho", "infoTitle": "Indlela amaphuzu asebenza ngayo", "infoShipped": "esicelweni ngasinye esiqediwe", "infoLabel": "Indlela amaphuzu asebenza ngayo", "infoComment": "ngamazwana ngalinye esicelweni somunye umuntu", "gap": "Amaphuzu angu-{{n}} ukudlula u-{{name}}", "comments": "Amazwana", "allTime": "Sonke isikhathi"},
     "prompts": "Imibuzo",
     "queued": "Ilindile",
     "promptPageTitle": "Yakha",
@@ -3472,6 +3472,7 @@
     "requestSeeIt": "Bheka kuyo kuYakha"
   },
   "comments": {
+    "attachUploadFailed": "Ayikwazanga ukunamathisela lelo fayela. Hlola ukuxhumana kwakho bese uzama futhi.",
     "reportComment": "Bika ukuphawula",
     "reportCommentTitle": "Bika lokhu kuphawula",
     "reportCommentDescription": "Sitshele ukuthi yini engalungile ngalokhu kuphawula futhi abamenenja bethu bazoyibuyekeza.",
@@ -8345,6 +8346,9 @@
     "notEnoughTokensForBounty": "Awekho amathuluzi anele. Udinga amathuluzi angama-{{need}} kodwa unama-{{have}}."
   },
   "events": {
+    "coverUploadFailed": "Asikwazanga ukulayisha isithombe. Zama esinye noma usisuse.",
+    "removeCover": "Susa isithombe",
+    "changeCover": "Shintsha isithombe",
     "seoTitle": "Imicimbi: Imihlangano Nemicimbi Yomphakathi ku-Riftn",
     "seoDescription": "Bhrawuza imicimbi yomphakathi ye-Riftn ezayo, i-RSVP ukuze uhlangane futhi ubungaze imicimbi yakho enkundleni yezenhlalo ehlukanisiwe, ephethwe ngumsebenzisi.",
     "defaultSeoDescription": "Umcimbi womphakathi ku-Riftn.",
@@ -9347,6 +9351,8 @@
     "yourChannelHint": "Namathisela ikheli lakho lesiteshi — isibambo emisebenzini yaso futhi."
   },
   "calls": {
+    "reconnecting": "Ixhuma kabusha...",
+    "ringing": "Iyakhala...",
     "voiceCall": "Ucingo lwezwi lwe-Riftn",
     "videoCall": "Ucingo lwevidiyo lwe-Riftn",
     "incoming": "Ucingo olungenayo",

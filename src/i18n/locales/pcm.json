@@ -2340,7 +2340,7 @@
   },
   "features": {
     "videoEditFailed": "No fit export this video. Cancel to keep the original.",
-    "topBuilders": {"showEveryone_other": "Show all {{count}} builders", "showEveryone_one": "Show {{count}} builder", "replyBreakdown": "{{shipped}} don ship ({{sp}}) · {{votes}} upvotes ({{vp}}) · {{comments}} comments + {{replies}} replies ({{cp}})", "infoReply": "for your first response afta each Assistant message for your own Build (up to {{n}} per Build)", "commentCap": "Comments fit earn up to {{n}} points per period. Build replies dey count on top, up to {{r}} points per Build.", "you": "You", "votes": "Votes", "viewProfile": "See profile", "title": "Top builders", "showMore": "Show {{n}} more", "showLess": "Show small", "shipped": "Don land", "pts": "{{n}} pts", "pt": "1 pt", "points": "Points", "month": "Dis month", "join": "Post prompt wey go ship to join the board", "infoVote": "for every upvote for your requests", "infoTitle": "How points dey work", "infoShipped": "for every request wey ship", "infoLabel": "How points dey work", "infoComment": "for every comment for another person request", "gap": "{{n}} pts to pass {{name}}", "comments": "Comment Dem", "allTime": "All time"},
+    "topBuilders": {"splitBreakdown": "{{shipped}} don ship ({{sp}}) · {{votes}} upvote ({{vp}}) · {{comments}} comment ({{cp}}) · {{replies}} Build reply ({{rp}})", "showEveryone_other": "Show all {{count}} builders", "showEveryone_one": "Show {{count}} builder", "replyBreakdown": "{{shipped}} don ship ({{sp}}) · {{votes}} upvotes ({{vp}}) · {{comments}} comments + {{replies}} replies ({{cp}})", "infoReply": "for your first response afta each Assistant message for your own Build (up to {{n}} per Build)", "commentCap": "Comments fit earn up to {{n}} points per period. Build replies dey count on top, up to {{r}} points per Build.", "you": "You", "votes": "Votes", "viewProfile": "See profile", "title": "Top builders", "showMore": "Show {{n}} more", "showLess": "Show small", "shipped": "Don land", "pts": "{{n}} pts", "pt": "1 pt", "points": "Points", "month": "Dis month", "join": "Post prompt wey go ship to join the board", "infoVote": "for every upvote for your requests", "infoTitle": "How points dey work", "infoShipped": "for every request wey ship", "infoLabel": "How points dey work", "infoComment": "for every comment for another person request", "gap": "{{n}} pts to pass {{name}}", "comments": "Comment Dem", "allTime": "All time"},
     "prompts": "Prompts",
     "queued": "E don join line",
     "promptPageTitle": "Build",
@@ -3407,6 +3407,7 @@
     "requestSeeIt": "See it on Build"
   },
   "comments": {
+    "attachUploadFailed": "We no fit attach dat file. Check your connection come try again.",
     "reportComment": "Report comment",
     "reportCommentTitle": "Report dis comment",
     "reportCommentDescription": "Tell us what wrong wit dis comment, we go check for you.",
@@ -8265,6 +8266,9 @@
     "notEnoughTokensForBounty": "Token no dey enough. Need {{need}} token but only have {{have}}."
   },
   "events": {
+    "coverUploadFailed": "We no fit upload the picture. Try another one or comot am.",
+    "removeCover": "Comot picture",
+    "changeCover": "Change picture",
     "seoTitle": "Events: Meetups & Community Events for Riftn",
     "seoDescription": "Browse Riftn community events wey dey come, RSVP to meetups and host your own events for the decentralized social platform wey users own.",
     "defaultSeoDescription": "Community event for Riftn.",
@@ -9267,6 +9271,8 @@
     "yourChannelHint": "Paste your channel address — only the handle go work too."
   },
   "calls": {
+    "reconnecting": "E dey connect again...",
+    "ringing": "E dey ring...",
     "voiceCall": "Riftn voice call",
     "videoCall": "Riftn video call",
     "incoming": "Call dey enter",

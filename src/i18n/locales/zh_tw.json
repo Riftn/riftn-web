@@ -2395,7 +2395,7 @@
   },
   "features": {
     "videoEditFailed": "無法匯出此影片。點按取消以保留原影片。",
-    "topBuilders": {"showEveryone_other": "顯示全部 {{count}} 位建造者", "showEveryone_one": "顯示 {{count}} 位建造者", "replyBreakdown": "已發布 {{shipped}} ({{sp}}) · 按讚 {{votes}} ({{vp}}) · 留言 {{comments}} + 回覆 {{replies}} ({{cp}})", "infoReply": "在你自己的 Build 中，每則助理訊息之後你的第一則回覆（每個 Build 最多 {{n}}）", "commentCap": "留言每個週期最多可獲得 {{n}} 點。Build 回覆另外計算，每個 Build 最多 {{r}} 點。", "you": "您", "votes": "投票", "viewProfile": "檢視資料", "title": "頂級構建者", "showMore": "顯示更多 {{n}}", "showLess": "顯示更多", "shipped": "已釋出", "pts": "{{n}} 分", "pt": "1 分", "points": "積分", "month": "本月", "join": "釋出一個提示，傳送以加入董事會", "infoVote": "每次你請求獲得的投票", "infoTitle": "積分如何運作", "infoShipped": "每次發貨請求", "infoLabel": "積分如何運作", "infoComment": "每次對他人請求的評論", "gap": "{{n}} 分通過 {{name}}", "comments": "評論", "allTime": "全部時間"},
+    "topBuilders": {"splitBreakdown": "{{shipped}} 個已發佈 ({{sp}}) · {{votes}} 個讚 ({{vp}}) · {{comments}} 則留言 ({{cp}}) · {{replies}} 則 Build 回覆 ({{rp}})", "showEveryone_other": "顯示全部 {{count}} 位建造者", "showEveryone_one": "顯示 {{count}} 位建造者", "replyBreakdown": "已發布 {{shipped}} ({{sp}}) · 按讚 {{votes}} ({{vp}}) · 留言 {{comments}} + 回覆 {{replies}} ({{cp}})", "infoReply": "在你自己的 Build 中，每則助理訊息之後你的第一則回覆（每個 Build 最多 {{n}}）", "commentCap": "留言每個週期最多可獲得 {{n}} 點。Build 回覆另外計算，每個 Build 最多 {{r}} 點。", "you": "您", "votes": "投票", "viewProfile": "檢視資料", "title": "頂級構建者", "showMore": "顯示更多 {{n}}", "showLess": "顯示更多", "shipped": "已釋出", "pts": "{{n}} 分", "pt": "1 分", "points": "積分", "month": "本月", "join": "釋出一個提示，傳送以加入董事會", "infoVote": "每次你請求獲得的投票", "infoTitle": "積分如何運作", "infoShipped": "每次發貨請求", "infoLabel": "積分如何運作", "infoComment": "每次對他人請求的評論", "gap": "{{n}} 分通過 {{name}}", "comments": "評論", "allTime": "全部時間"},
     "prompts": "提示",
     "queued": "已排隊",
     "promptPageTitle": "建構",
@@ -3466,6 +3466,7 @@
     "requestSeeIt": "在「建構」中查看"
   },
   "comments": {
+    "attachUploadFailed": "無法附加這個檔案。請檢查網路連線後再試一次。",
     "reportComment": "報告評論",
     "reportCommentTitle": "舉報此評論",
     "reportCommentDescription": "告訴我們此評論有什麼問題，我們的主持人將對其進行稽核。",
@@ -8339,6 +8340,9 @@
     "notEnoughTokensForBounty": "代幣不足。需要 {{need}} 個代幣，但只有 {{have}} 個。"
   },
   "events": {
+    "coverUploadFailed": "無法上傳圖片。請換一張或將其移除。",
+    "removeCover": "移除圖片",
+    "changeCover": "更換圖片",
     "seoTitle": "活動: Riftn 上的聚會與社區活動",
     "seoDescription": "瀏覽 Riftn 即將舉行的社區活動，報名參加聚會，或在這個去中心化、由使用者共同擁有的社交平臺上舉辦你自己的活動。",
     "defaultSeoDescription": "Riftn 上的社區活動。",
@@ -9341,6 +9345,8 @@
     "yourChannelHint": "貼上您的頻道地址—其本身的控制代碼也起作用。"
   },
   "calls": {
+    "reconnecting": "正在重新連線…",
+    "ringing": "正在響鈴…",
     "voiceCall": "Riftn語音通話",
     "videoCall": "Riftn視訊通話",
     "incoming": "來電",

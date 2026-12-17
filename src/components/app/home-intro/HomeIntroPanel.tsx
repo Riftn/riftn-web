@@ -328,7 +328,10 @@ export function HomeIntroPanel({
               type="button"
               onClick={onDismiss}
               aria-label={_copy("copy.3e3d1516d18f", { defaultValue: "Dismiss welcome" })}
-              className="rounded-xl p-1.5 text-zinc-400 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-400"
+              data-on-media
+              /* Same dark glass as the "// type" tag beside it: the hero art
+                 runs light on its right side, where a bare grey X vanished. */
+              className="rounded-xl border border-white/[0.22] bg-[rgba(10,10,12,.35)] p-1.5 text-white/80 transition-colors [@media(hover:hover)]:hover:bg-[rgba(10,10,12,.55)] [@media(hover:hover)]:hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-400"
             >
               <X className="h-4 w-4" />
             </button>
@@ -368,8 +371,8 @@ export function HomeIntroPanel({
               key={s.title}
               aria-hidden={i === active ? undefined : 'true'}
               className={cn(
-                'col-start-1 row-start-1 transition-[opacity,transform] duration-300 ease-out',
-                i === active ? 'translate-y-0 opacity-100' : 'pointer-events-none translate-y-5 opacity-0'
+                'col-start-1 row-start-1',
+                i === active ? 'visible' : 'invisible pointer-events-none'
               )}
             >
               <p

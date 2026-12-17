@@ -2372,7 +2372,7 @@
   },
   "features": {
     "videoEditFailed": "Enweghị ike ibupụ vidio a. Kaańchụọ ka i wee nwee nke mbụ ahụ.",
-    "topBuilders": {"showEveryone_other": "Gosi ndị na-ewu {{count}} niile", "showEveryone_one": "Gosi onye na-ewu {{count}}", "replyBreakdown": "{{shipped}} ebugoro ({{sp}}) · {{votes}} vootu elu ({{vp}}) · {{comments}} okwu + {{replies}} nzaghachi ({{cp}})", "infoReply": "maka nzaghachi mbụ gị mgbe ozi Onye enyemaka ọ bụla gachara na Build nke gị (ruo {{n}} kwa Build)", "commentCap": "Okwu na-enweta ruo {{n}} isi kwa oge. Nzaghachi Build na-agụkọ ọnụ, ruo {{r}} isi kwa Build.", "you": "Gị", "votes": "Ntuli aka", "viewProfile": "Lelee profaịlụ", "title": "Ndị na-ewu kacha elu", "showMore": "Gosi {{n}} ọzọ", "showLess": "Gosi obere", "shipped": "Ezipụla", "pts": "Akara {{n}}", "pt": "Akara 1", "points": "Akara", "month": "Ọnwa a", "join": "Biputa prompt nke e wepụtara ka ị banye na bọọdụ", "infoVote": "maka votu ọ bụla n'arịrịọ gị", "infoTitle": "Otú akara si arụ ọrụ", "infoShipped": "maka arịrịọ ọ bụla ewepụtara", "infoLabel": "Otú akara si arụ ọrụ", "infoComment": "maka nkwupụta ọ bụla n'arịrịọ onye ọzọ", "gap": "Akara {{n}} iji gafee {{name}}", "comments": "Okwu", "allTime": "Oge niile"},
+    "topBuilders": {"splitBreakdown": "{{shipped}} ewepụtara ({{sp}}) · {{votes}} votu nkwado ({{vp}}) · {{comments}} nkọwa ({{cp}}) · {{replies}} azịza Build ({{rp}})", "showEveryone_other": "Gosi ndị na-ewu {{count}} niile", "showEveryone_one": "Gosi onye na-ewu {{count}}", "replyBreakdown": "{{shipped}} ebugoro ({{sp}}) · {{votes}} vootu elu ({{vp}}) · {{comments}} okwu + {{replies}} nzaghachi ({{cp}})", "infoReply": "maka nzaghachi mbụ gị mgbe ozi Onye enyemaka ọ bụla gachara na Build nke gị (ruo {{n}} kwa Build)", "commentCap": "Okwu na-enweta ruo {{n}} isi kwa oge. Nzaghachi Build na-agụkọ ọnụ, ruo {{r}} isi kwa Build.", "you": "Gị", "votes": "Ntuli aka", "viewProfile": "Lelee profaịlụ", "title": "Ndị na-ewu kacha elu", "showMore": "Gosi {{n}} ọzọ", "showLess": "Gosi obere", "shipped": "Ezipụla", "pts": "Akara {{n}}", "pt": "Akara 1", "points": "Akara", "month": "Ọnwa a", "join": "Biputa prompt nke e wepụtara ka ị banye na bọọdụ", "infoVote": "maka votu ọ bụla n'arịrịọ gị", "infoTitle": "Otú akara si arụ ọrụ", "infoShipped": "maka arịrịọ ọ bụla ewepụtara", "infoLabel": "Otú akara si arụ ọrụ", "infoComment": "maka nkwupụta ọ bụla n'arịrịọ onye ọzọ", "gap": "Akara {{n}} iji gafee {{name}}", "comments": "Okwu", "allTime": "Oge niile"},
     "prompts": "Ihe mkpali",
     "queued": "N'ahịrị",
     "promptPageTitle": "Mepụta",
@@ -3439,6 +3439,7 @@
     "requestSeeIt": "Lee ya na Mepụta"
   },
   "comments": {
+    "attachUploadFailed": "Enweghị ike itinye faịlụ ahụ. Lelee njikọ gị ma nwaa ọzọ.",
     "reportComment": "Report okwu",
     "reportCommentTitle": "Kpesa okwu a",
     "reportCommentDescription": "Gwa anyị ihe dị njọ n 'okwu a ma ndị nhazi anyị ga-enyocha ya.",
@@ -8322,6 +8323,9 @@
     "notEnoughTokensForBounty": "Enweghị tokenịị zuru. Chọrọ {{need}} tokenịị mana nwere {{have}}."
   },
   "events": {
+    "coverUploadFailed": "Enweghị ike ibugo foto ahụ. Nwaa ọzọ ma ọ bụ wepụ ya.",
+    "removeCover": "Wepụ foto",
+    "changeCover": "Gbanwee foto",
     "seoTitle": "Ihe omume: Nzukọ & Ihe Omume Obodo na Riftn",
     "seoDescription": "Chọgharịa na-abịa Riftn obodo ihe, RSVP ka meetups na usu gị onwe gị ihe na decentralized, onye ọrụ-ekesịpde na-elekọta mmadụ n 'elu ikpo okwu.",
     "defaultSeoDescription": "Ihe omume obodo na Riftn.",
@@ -9324,6 +9328,8 @@
     "yourChannelHint": "Tapawa adreesị ọwa gị — aka ahụ n 'ọrụ nke ya kwa."
   },
   "calls": {
+    "reconnecting": "Na-ejikọ ọzọ...",
+    "ringing": "Ọ na-akụ...",
     "voiceCall": "Riftn olu oku",
     "videoCall": "Riftn video oku",
     "incoming": "Oku na-abata",

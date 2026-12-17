@@ -2375,7 +2375,7 @@
   },
   "features": {
     "videoEditFailed": "Kay video nisqa apachiyta atikunchu. Ñawpaq kaqta waqaychanaykipaq Sayachiy.",
-    "topBuilders": {"showEveryone_other": "Tukuy {{count}} ruwaqkunata rikuchiy", "showEveryone_one": "{{count}} ruwaqta rikuchiy", "replyBreakdown": "{{shipped}} apachisqa ({{sp}}) · {{votes}} upvote ({{vp}}) · {{comments}} rimaykuna + {{replies}} kutichiykuna ({{cp}})", "infoReply": "sapa Assistant willañiqimanta qhipaman ñawpaq kutichiykipaq, kikiykipaq Buildniykipi (sapa Buildpi {{n}} kama)", "commentCap": "Rimaykuna sapa pachapim {{n}} puntukama qun. Build kutichiykunaqa yapakun, sapa Buildpi {{r}} puntukama.", "you": "Qan", "votes": "Votos nisqa", "viewProfile": "Perfil qhaparichiy", "title": "Aswan allin ruraqkuna", "showMore": "{{n}} aswanta rikuchiy", "showLess": "Asllata qaway", "shipped": "Apachisqa", "pts": "{{n}} pts", "pt": "1 pt", "points": "Puntokuna", "month": "Kay killa", "join": "Ruwakuq prompt churay tablaman yaykunaykipaq", "infoVote": "sapa upvote mañakuyniykikunapi", "infoTitle": "Imaynatam puntokuna llamk'an", "infoShipped": "sapa ruwasqa mañakuymanta", "infoLabel": "Imaynatam puntokuna llamk'an", "infoComment": "sapa willay qillqay huk runap mañakuyninpi", "gap": "{{n}} pts {{name}} nisqata atipanaykipaq", "comments": "Rimaykuna", "allTime": "Llapallan pacha"},
+    "topBuilders": {"splitBreakdown": "{{shipped}} lluqsisqa ({{sp}}) · {{votes}} allin kunkakuna ({{vp}}) · {{comments}} rimaykunakuna ({{cp}}) · {{replies}} Build kutichiykuna ({{rp}})", "showEveryone_other": "Tukuy {{count}} ruwaqkunata rikuchiy", "showEveryone_one": "{{count}} ruwaqta rikuchiy", "replyBreakdown": "{{shipped}} apachisqa ({{sp}}) · {{votes}} upvote ({{vp}}) · {{comments}} rimaykuna + {{replies}} kutichiykuna ({{cp}})", "infoReply": "sapa Assistant willañiqimanta qhipaman ñawpaq kutichiykipaq, kikiykipaq Buildniykipi (sapa Buildpi {{n}} kama)", "commentCap": "Rimaykuna sapa pachapim {{n}} puntukama qun. Build kutichiykunaqa yapakun, sapa Buildpi {{r}} puntukama.", "you": "Qan", "votes": "Votos nisqa", "viewProfile": "Perfil qhaparichiy", "title": "Aswan allin ruraqkuna", "showMore": "{{n}} aswanta rikuchiy", "showLess": "Asllata qaway", "shipped": "Apachisqa", "pts": "{{n}} pts", "pt": "1 pt", "points": "Puntokuna", "month": "Kay killa", "join": "Ruwakuq prompt churay tablaman yaykunaykipaq", "infoVote": "sapa upvote mañakuyniykikunapi", "infoTitle": "Imaynatam puntokuna llamk'an", "infoShipped": "sapa ruwasqa mañakuymanta", "infoLabel": "Imaynatam puntokuna llamk'an", "infoComment": "sapa willay qillqay huk runap mañakuyninpi", "gap": "{{n}} pts {{name}} nisqata atipanaykipaq", "comments": "Rimaykuna", "allTime": "Llapallan pacha"},
     "prompts": "Imaymana mañakuykuna",
     "queued": "Churanapi kachkan",
     "promptPageTitle": "Ruway",
@@ -3472,6 +3472,7 @@
     "requestSeeIt": "Ruwanapi qaway"
   },
   "comments": {
+    "attachUploadFailed": "Manam chay willañiqita yapayta atikurqanchu. Tinkiyniykita qhawariy, hukmanta kallpachakuy.",
     "reportComment": "Commentario nisqamanta willakuy",
     "reportCommentTitle": "Kay rimayta willay",
     "reportCommentDescription": "Willawayku ima mana allin kasqanmanta kay comentario nisqapi, chaymantataq moderadorniyku qhawarinqaku.",
@@ -8345,6 +8346,9 @@
     "notEnoughTokensForBounty": "Mana suficiente tokenkunachu. Necesita {{need}} fichas ichaqa {{have}} nisqayuq."
   },
   "events": {
+    "coverUploadFailed": "Manam siq'itaqa churakuyta atikurqanchu. Huktawan pruebay utaq qichuy.",
+    "removeCover": "Siq'ita qichuy",
+    "changeCover": "Siq'ita tikray",
     "seoTitle": "Ruwaykuna: Huñunakuykuna & Ayllu Ruwaykuna Riftn kaqpi",
     "seoDescription": "Hamuq Riftn ayllu ruwaykunata maskay, RSVP huñunakuykunaman chaymanta kikiyki ruwaykunata descentralizada, usuariopa kaqnin social plataforma kaqpi quy.",
     "defaultSeoDescription": "Riftn nisqapi ayllu llaqtapi ruway.",
@@ -9347,6 +9351,8 @@
     "yourChannelHint": "Kanal direccionniyki k'askachiy — hap'ina kikinpi llamk'anpas."
   },
   "calls": {
+    "reconnecting": "Hukmanta tinkichkan...",
+    "ringing": "Waqachkan...",
     "voiceCall": "Riftn kunkawan waqyay",
     "videoCall": "Riftn videollamada nisqa",
     "incoming": "Llamada yaykuq",

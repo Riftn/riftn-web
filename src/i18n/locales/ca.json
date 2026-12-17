@@ -2214,7 +2214,7 @@
   },
   "features": {
     "videoEditFailed": "No s'ha pogut exportar aquest vídeo. Cancel·la per conservar l'original.",
-    "topBuilders": {"showEveryone_other": "Mostra tots els {{count}} creadors", "showEveryone_one": "Mostra el creador {{count}}", "replyBreakdown": "{{shipped}} enviats ({{sp}}) · {{votes}} vots a favor ({{vp}}) · {{comments}} comentaris + {{replies}} respostes ({{cp}})", "infoReply": "per a la teva primera resposta després de cada missatge de l'Assistent al teu propi Build (fins a {{n}} per Build)", "commentCap": "Els comentaris sumen fins a {{n}} punts per període. Les respostes a Build compten a part, fins a {{r}} punts per Build.", "you": "Tu", "votes": "Vots", "viewProfile": "Mostra el perfil", "title": "Millors creadors", "showMore": "Mostra'n {{n}} més", "showLess": "Mostra'n menys", "shipped": "Lliurat", "pts": "{{n}} pts", "pt": "1 pt", "points": "Punts", "month": "Aquest mes", "join": "Publica una proposta que s'implementi per entrar a la classificació", "infoVote": "per vot a favor a les teves peticions", "infoTitle": "Com funcionen els punts", "infoShipped": "per petició implementada", "infoLabel": "Com funcionen els punts", "infoComment": "per comentari a la petició d'una altra persona", "gap": "{{n}} pts per superar {{name}}", "comments": "Comentaris", "allTime": "Tota la història"},
+    "topBuilders": {"splitBreakdown": "{{shipped}} publicades ({{sp}}) · {{votes}} vots positius ({{vp}}) · {{comments}} comentaris ({{cp}}) · {{replies}} respostes a Build ({{rp}})", "showEveryone_other": "Mostra tots els {{count}} creadors", "showEveryone_one": "Mostra el creador {{count}}", "replyBreakdown": "{{shipped}} enviats ({{sp}}) · {{votes}} vots a favor ({{vp}}) · {{comments}} comentaris + {{replies}} respostes ({{cp}})", "infoReply": "per a la teva primera resposta després de cada missatge de l'Assistent al teu propi Build (fins a {{n}} per Build)", "commentCap": "Els comentaris sumen fins a {{n}} punts per període. Les respostes a Build compten a part, fins a {{r}} punts per Build.", "you": "Tu", "votes": "Vots", "viewProfile": "Mostra el perfil", "title": "Millors creadors", "showMore": "Mostra'n {{n}} més", "showLess": "Mostra'n menys", "shipped": "Lliurat", "pts": "{{n}} pts", "pt": "1 pt", "points": "Punts", "month": "Aquest mes", "join": "Publica una proposta que s'implementi per entrar a la classificació", "infoVote": "per vot a favor a les teves peticions", "infoTitle": "Com funcionen els punts", "infoShipped": "per petició implementada", "infoLabel": "Com funcionen els punts", "infoComment": "per comentari a la petició d'una altra persona", "gap": "{{n}} pts per superar {{name}}", "comments": "Comentaris", "allTime": "Tota la història"},
     "prompts": "Prompts",
     "queued": "En col·la",
     "promptPageTitle": "Construcció",
@@ -3281,6 +3281,7 @@
     "requestSeeIt": "Consulta-ho a Build"
   },
   "comments": {
+    "attachUploadFailed": "No s'ha pogut adjuntar el fitxer. Comprova la connexió i torna-ho a provar.",
     "reportComment": "Denuncia el comentari",
     "reportCommentTitle": "Denuncia aquest comentari",
     "reportCommentDescription": "Explica'ns què passa amb aquest comentari i els nostres moderadors ho revisaran.",
@@ -8116,6 +8117,9 @@
     "screenInAppCta": "Baixa't l'app de Riftn"
   },
   "events": {
+    "coverUploadFailed": "No s'ha pogut pujar la imatge. Prova'n una altra o elimina-la.",
+    "removeCover": "Elimina la imatge",
+    "changeCover": "Canvia la imatge",
     "seoTitle": "Esdeveniments: Trobades i esdeveniments comunitaris a Riftn",
     "seoDescription": "Exploreu els propers esdeveniments comunitaris de Riftn, confirmeu l'assistència a trobades i organitzeu els vostres propis esdeveniments a la plataforma social descentralitzada i de propietat dels usuaris.",
     "defaultSeoDescription": "Esdeveniment comunitari a Riftn.",
@@ -9118,6 +9122,8 @@
     "yourChannelHint": "Enganxa l'adreça del canal, el gestor de les seves pròpies obres també."
   },
   "calls": {
+    "reconnecting": "Reconnectant...",
+    "ringing": "Trucant...",
     "voiceCall": "Trucada de veu Riftn",
     "videoCall": "Videoconferència Riftn",
     "incoming": "Trucada entrant",

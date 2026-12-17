@@ -2373,7 +2373,7 @@
   },
   "features": {
     "videoEditFailed": "Nuk u eksportua dot kjo video. Anulo për ta mbajtur origjinalin.",
-    "topBuilders": {"showEveryone_other": "Shfaq të gjithë {{count}} ndërtuesit", "showEveryone_one": "Shfaq {{count}} ndërtuesin", "replyBreakdown": "{{shipped}} u publikuan ({{sp}}) · {{votes}} vota pro ({{vp}}) · {{comments}} komente + {{replies}} përgjigje ({{cp}})", "infoReply": "për përgjigjen tënde të parë pas çdo mesazhi të Asistentit në Build-in tënd (deri në {{n}} për çdo Build)", "commentCap": "Komentet fitojnë deri në {{n}} pikë për periudhë. Përgjigjet në Build numërohen veçmas, deri në {{r}} pikë për çdo Build.", "you": "Ju", "votes": "Votat", "viewProfile": "Shfaq profilin", "title": "Ndërtuesit kryesorë", "showMore": "Shfaq edhe {{n}}", "showLess": "Shfaq më pak", "shipped": "Realizuara", "pts": "{{n}} pikë", "pt": "1 pikë", "points": "Pikët", "month": "Këtë muaj", "join": "Posto një ide që realizohet për t'u futur në renditje", "infoVote": "për çdo votë pro te kërkesat e tua", "infoTitle": "Si funksionojnë pikët", "infoShipped": "për çdo kërkesë të realizuar", "infoLabel": "Si funksionojnë pikët", "infoComment": "për çdo koment te kërkesa e dikujt tjetër", "gap": "{{n}} pikë për të kaluar {{name}}", "comments": "Komente", "allTime": "Gjatë gjithë kohës"},
+    "topBuilders": {"splitBreakdown": "{{shipped}} publikuar ({{sp}}) · {{votes}} vota pro ({{vp}}) · {{comments}} komente ({{cp}}) · {{replies}} përgjigje në Build ({{rp}})", "showEveryone_other": "Shfaq të gjithë {{count}} ndërtuesit", "showEveryone_one": "Shfaq {{count}} ndërtuesin", "replyBreakdown": "{{shipped}} u publikuan ({{sp}}) · {{votes}} vota pro ({{vp}}) · {{comments}} komente + {{replies}} përgjigje ({{cp}})", "infoReply": "për përgjigjen tënde të parë pas çdo mesazhi të Asistentit në Build-in tënd (deri në {{n}} për çdo Build)", "commentCap": "Komentet fitojnë deri në {{n}} pikë për periudhë. Përgjigjet në Build numërohen veçmas, deri në {{r}} pikë për çdo Build.", "you": "Ju", "votes": "Votat", "viewProfile": "Shfaq profilin", "title": "Ndërtuesit kryesorë", "showMore": "Shfaq edhe {{n}}", "showLess": "Shfaq më pak", "shipped": "Realizuara", "pts": "{{n}} pikë", "pt": "1 pikë", "points": "Pikët", "month": "Këtë muaj", "join": "Posto një ide që realizohet për t'u futur në renditje", "infoVote": "për çdo votë pro te kërkesat e tua", "infoTitle": "Si funksionojnë pikët", "infoShipped": "për çdo kërkesë të realizuar", "infoLabel": "Si funksionojnë pikët", "infoComment": "për çdo koment te kërkesa e dikujt tjetër", "gap": "{{n}} pikë për të kaluar {{name}}", "comments": "Komente", "allTime": "Gjatë gjithë kohës"},
     "prompts": "Përshëritës",
     "queued": "Në listë",
     "promptPageTitle": "Ndërto",
@@ -3440,6 +3440,7 @@
     "requestSeeIt": "Shihe te Ndërtimi"
   },
   "comments": {
+    "attachUploadFailed": "Skedari nuk u bashkëngjit dot. Kontrollo lidhjen dhe provo përsëri.",
     "reportComment": "Raporto komentin",
     "reportCommentTitle": "Raporto këtë koment",
     "reportCommentDescription": "Na thuaj se çfarë nuk shkon me këtë koment dhe moderatorët tanë do ta shqyrtojnë atë.",
@@ -8313,6 +8314,9 @@
     "notEnoughTokensForBounty": "Nuk ka tokena të mjaftueshëm. Nevojiten {{need}} tokena por keni {{have}}."
   },
   "events": {
+    "coverUploadFailed": "Fotoja nuk u ngarkua dot. Provo një tjetër ose hiqe.",
+    "removeCover": "Hiq foton",
+    "changeCover": "Ndrysho foton",
     "seoTitle": "Ngjarje: Takime & Ngjarje Komuniteti në Riftn",
     "seoDescription": "Shiko ngjarjet e ardhshme të komunitetit në Riftn, shprehi interes për takime dhe organizo shenjat tuaja në platformën sociale decentralizuar dhe e pronuar nga përdoruesi.",
     "defaultSeoDescription": "Ngjarje komuniteti në Riftn.",
@@ -9315,6 +9319,8 @@
     "yourChannelHint": "Ngjite adresën e kanalit. Doreza gjithashtu funksionon vetë."
   },
   "calls": {
+    "reconnecting": "Po rilidhet...",
+    "ringing": "Po bie zilja...",
     "voiceCall": "Telefonatë zanore nga Riftn",
     "videoCall": "Telefonatë me video nga Riftn",
     "incoming": "Telefonatë në hyrje",

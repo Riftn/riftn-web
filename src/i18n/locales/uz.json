@@ -2392,7 +2392,7 @@
   },
   "features": {
     "videoEditFailed": "Bu videoni eksport qilib bo'lmadi. Aslini saqlash uchun Bekor qiling.",
-    "topBuilders": {"showEveryone_other": "Barcha {{count}} ta quruvchini ko'rsatish", "showEveryone_one": "{{count}} ta quruvchini ko'rsatish", "replyBreakdown": "{{shipped}} chiqarildi ({{sp}}) · {{votes}} ovoz ({{vp}}) · {{comments}} izoh + {{replies}} javob ({{cp}})", "infoReply": "o'z Build'ingizda har bir Yordamchi xabaridan keyingi birinchi javobingiz uchun (har bir Build uchun {{n}} tagacha)", "commentCap": "Izohlar har bir davrda {{n}} ballgacha beradi. Build javoblari bunga qo'shimcha, har bir Build uchun {{r}} ballgacha hisoblanadi.", "you": "Siz", "votes": "Ovozlar", "viewProfile": "Profilni ko&#39;rish", "title": "Eng yaxshi yaratuvchilar", "showMore": "Yana {{n}} tasini ko'rsatish", "showLess": "Kamroq ko&#39;rsatish", "shipped": "Chiqarilgan", "pts": "{{n}} ball", "pt": "1 ball", "points": "Ballar", "month": "Bu oy", "join": "Reytingga kirish uchun amalga oshadigan so'rov joylang", "infoVote": "so'rovlaringizga har bir ovoz uchun", "infoTitle": "Ballar qanday hisoblanadi", "infoShipped": "chiqarilgan har bir so'rov uchun", "infoLabel": "Ballar qanday hisoblanadi", "infoComment": "birovning so'roviga har bir izoh uchun", "gap": "{{name}}ni ortda qoldirish uchun {{n}} ball", "comments": "Izohlar", "allTime": "Hamma vaqt"},
+    "topBuilders": {"splitBreakdown": "{{shipped}} chiqarildi ({{sp}}) · {{votes}} ijobiy ovoz ({{vp}}) · {{comments}} izoh ({{cp}}) · {{replies}} Build javobi ({{rp}})", "showEveryone_other": "Barcha {{count}} ta quruvchini ko'rsatish", "showEveryone_one": "{{count}} ta quruvchini ko'rsatish", "replyBreakdown": "{{shipped}} chiqarildi ({{sp}}) · {{votes}} ovoz ({{vp}}) · {{comments}} izoh + {{replies}} javob ({{cp}})", "infoReply": "o'z Build'ingizda har bir Yordamchi xabaridan keyingi birinchi javobingiz uchun (har bir Build uchun {{n}} tagacha)", "commentCap": "Izohlar har bir davrda {{n}} ballgacha beradi. Build javoblari bunga qo'shimcha, har bir Build uchun {{r}} ballgacha hisoblanadi.", "you": "Siz", "votes": "Ovozlar", "viewProfile": "Profilni ko&#39;rish", "title": "Eng yaxshi yaratuvchilar", "showMore": "Yana {{n}} tasini ko'rsatish", "showLess": "Kamroq ko&#39;rsatish", "shipped": "Chiqarilgan", "pts": "{{n}} ball", "pt": "1 ball", "points": "Ballar", "month": "Bu oy", "join": "Reytingga kirish uchun amalga oshadigan so'rov joylang", "infoVote": "so'rovlaringizga har bir ovoz uchun", "infoTitle": "Ballar qanday hisoblanadi", "infoShipped": "chiqarilgan har bir so'rov uchun", "infoLabel": "Ballar qanday hisoblanadi", "infoComment": "birovning so'roviga har bir izoh uchun", "gap": "{{name}}ni ortda qoldirish uchun {{n}} ball", "comments": "Izohlar", "allTime": "Hamma vaqt"},
     "prompts": "Tayyorlovlar",
     "queued": "Kuydirilgan",
     "promptPageTitle": "Qurish",
@@ -3459,6 +3459,7 @@
     "requestSeeIt": "Uni Qurishda ko‘ring"
   },
   "comments": {
+    "attachUploadFailed": "Faylni biriktirib bo‘lmadi. Ulanishni tekshirib, qayta urinib ko‘ring.",
     "reportComment": "Fikr haqida xabar berish",
     "reportCommentTitle": "Bu izoh haqida xabar bering",
     "reportCommentDescription": "Ushbu izohda nima noto'g'ri ekanligini bizga ayting, shunda moderatorlarimiz uni ko'rib chiqadilar.",
@@ -8340,6 +8341,9 @@
     "notEnoughTokensForBounty": "Tokenlar yetarli emas. {{need}} token kerak, lekin {{have}} bor."
   },
   "events": {
+    "coverUploadFailed": "Rasmni yuklab bo‘lmadi. Boshqasini sinab ko‘ring yoki uni olib tashlang.",
+    "removeCover": "Rasmni olib tashlash",
+    "changeCover": "Rasmni almashtirish",
     "seoTitle": "Voqealar: Riftnda Topshiriqlar va Jamiyat Voqealari",
     "seoDescription": "Riftn jamiyatining kelajakdagi voqealarini koʻring, topishirlarga roʻyxatdan oʻtish va foydalanuvchilar tomonidan boshqariladigan, foydalanuvchilar malikligidagi ijtimoiy platformada oʻz voqeangizni oʻtkazing.",
     "defaultSeoDescription": "Riftndagi jamiyat voqeasi.",
@@ -9342,6 +9346,8 @@
     "yourChannelHint": "Kanal manzilingizni joylashtiring — tutqich ham o'z-o'zidan ishlaydi."
   },
   "calls": {
+    "reconnecting": "Qayta ulanmoqda...",
+    "ringing": "Jiringlamoqda...",
     "voiceCall": "Riftn ovozli qo'ng'irog'i",
     "videoCall": "Riftn video qo'ng'irog'i",
     "incoming": "Kiruvchi qo'ng'iroq",

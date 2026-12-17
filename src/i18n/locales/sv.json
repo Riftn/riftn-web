@@ -2393,7 +2393,7 @@
   },
   "features": {
     "videoEditFailed": "Det gick inte att exportera den här videon. Avbryt för att behålla originalet.",
-    "topBuilders": {"showEveryone_other": "Visa alla {{count}} byggare", "showEveryone_one": "Visa {{count}} byggare", "replyBreakdown": "{{shipped}} levererade ({{sp}}) · {{votes}} uppröster ({{vp}}) · {{comments}} kommentarer + {{replies}} svar ({{cp}})", "infoReply": "för ditt första svar efter varje assistentmeddelande i ditt eget bygge (upp till {{n}} per bygge)", "commentCap": "Kommentarer ger upp till {{n}} poäng per period. Svar i bygget räknas utöver det, upp till {{r}} poäng per bygge.", "you": "Du", "votes": "Röster", "viewProfile": "Visa profil", "title": "Toppbyggare", "showMore": "Visa {{n}} till", "showLess": "Visa mindre", "shipped": "Levererad", "pts": "{{n}} p", "pt": "1 p", "points": "Poäng", "month": "Denna månad", "join": "Publicera en prompt som levereras för att komma med på tavlan", "infoVote": "per uppröst på dina förfrågningar", "infoTitle": "Så fungerar poängen", "infoShipped": "per levererad förfrågan", "infoLabel": "Så fungerar poängen", "infoComment": "per kommentar på någon annans förfrågan", "gap": "{{n}} p för att passera {{name}}", "comments": "Kommentarer", "allTime": "All tid"},
+    "topBuilders": {"splitBreakdown": "{{shipped}} publicerade ({{sp}}) · {{votes}} uppröster ({{vp}}) · {{comments}} kommentarer ({{cp}}) · {{replies}} Build-svar ({{rp}})", "showEveryone_other": "Visa alla {{count}} byggare", "showEveryone_one": "Visa {{count}} byggare", "replyBreakdown": "{{shipped}} levererade ({{sp}}) · {{votes}} uppröster ({{vp}}) · {{comments}} kommentarer + {{replies}} svar ({{cp}})", "infoReply": "för ditt första svar efter varje assistentmeddelande i ditt eget bygge (upp till {{n}} per bygge)", "commentCap": "Kommentarer ger upp till {{n}} poäng per period. Svar i bygget räknas utöver det, upp till {{r}} poäng per bygge.", "you": "Du", "votes": "Röster", "viewProfile": "Visa profil", "title": "Toppbyggare", "showMore": "Visa {{n}} till", "showLess": "Visa mindre", "shipped": "Levererad", "pts": "{{n}} p", "pt": "1 p", "points": "Poäng", "month": "Denna månad", "join": "Publicera en prompt som levereras för att komma med på tavlan", "infoVote": "per uppröst på dina förfrågningar", "infoTitle": "Så fungerar poängen", "infoShipped": "per levererad förfrågan", "infoLabel": "Så fungerar poängen", "infoComment": "per kommentar på någon annans förfrågan", "gap": "{{n}} p för att passera {{name}}", "comments": "Kommentarer", "allTime": "All tid"},
     "prompts": "Promptar",
     "queued": "I kö",
     "promptPageTitle": "Bygg",
@@ -3464,6 +3464,7 @@
     "requestSeeIt": "Se det på Bygg"
   },
   "comments": {
+    "attachUploadFailed": "Det gick inte att bifoga filen. Kontrollera anslutningen och försök igen.",
     "reportComment": "Rapportera kommentar",
     "reportCommentTitle": "Rapportera denna kommentar",
     "reportCommentDescription": "Berätta vad som är fel med den här kommentaren och våra moderatorer kommer att granska den.",
@@ -8336,6 +8337,9 @@
     "notEnoughTokensForBounty": "Inte tillräckligt med tokens. Behöver {{need}} tokens men har {{have}}."
   },
   "events": {
+    "coverUploadFailed": "Bilden kunde inte laddas upp. Prova en annan eller ta bort den.",
+    "removeCover": "Ta bort bild",
+    "changeCover": "Byt bild",
     "seoTitle": "Evenemang: Träffar och Community-evenemang på Riftn",
     "seoDescription": "Bläddra bland kommande Riftn-gemenskapsevenemang, RSVP till meetups och arrangera dina egna evenemang på den decentraliserade, användarägda sociala plattformen.",
     "defaultSeoDescription": "Gemenskapsevenemang på Riftn.",
@@ -9338,6 +9342,8 @@
     "yourChannelHint": "Klistra in din kanaladress — handtaget fungerar också på egen hand."
   },
   "calls": {
+    "reconnecting": "Återansluter...",
+    "ringing": "Ringer...",
     "voiceCall": "Riftn-röstsamtal",
     "videoCall": "Riftn videosamtal",
     "incoming": "Inkommande samtal",

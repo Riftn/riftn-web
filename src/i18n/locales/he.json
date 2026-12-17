@@ -2395,7 +2395,7 @@
   },
   "features": {
     "videoEditFailed": "לא ניתן היה לייצא סרטון זה. בטל כדי לשמור את המקור.",
-    "topBuilders": {"showEveryone_other": "הצג את כל ה-{{count}} בונים", "showEveryone_one": "הצג בונה {{count}}", "replyBreakdown": "{{shipped}} נשלח ({{sp}}) · {{votes}} הצבעות בעד ({{vp}}) · {{comments}} תגובות + {{replies}} תשובות ({{cp}})", "infoReply": "עבור התגובה הראשונה שלך לאחר כל הודעת עוזר ב-Build שלך (עד {{n}} לכל Build)", "commentCap": "תגובות מזכות בעד {{n}} נקודות לתקופה. תשובות ל-Build נספרות בנוסף, עד {{r}} נקודות לכל Build.", "you": "אתה", "votes": "הצבעות", "viewProfile": "צפייה בפרופיל", "title": "הבונים המובילים", "showMore": "הצג עוד {{n}}", "showLess": "הצג פחות", "shipped": "נשלח", "pts": "{{n}} נק׳", "pt": "נק׳ 1", "points": "נקודות", "month": "החודש", "join": "פרסם הנחיה שמושקת כדי להצטרף לטבלה", "infoVote": "לכל הצבעה בעד על הבקשות שלך", "infoTitle": "איך הנקודות עובדות", "infoShipped": "לכל בקשה שהושקה", "infoLabel": "איך הנקודות עובדות", "infoComment": "לכל תגובה על בקשה של מישהו אחר", "gap": "{{n}} נק׳ כדי לעקוף את {{name}}", "comments": "תגובות", "allTime": "כל הזמן"},
+    "topBuilders": {"splitBreakdown": "{{shipped}} פורסמו ({{sp}}) · {{votes}} הצבעות בעד ({{vp}}) · {{comments}} תגובות ({{cp}}) · {{replies}} תשובות ב-Build ({{rp}})", "showEveryone_other": "הצג את כל ה-{{count}} בונים", "showEveryone_one": "הצג בונה {{count}}", "replyBreakdown": "{{shipped}} נשלח ({{sp}}) · {{votes}} הצבעות בעד ({{vp}}) · {{comments}} תגובות + {{replies}} תשובות ({{cp}})", "infoReply": "עבור התגובה הראשונה שלך לאחר כל הודעת עוזר ב-Build שלך (עד {{n}} לכל Build)", "commentCap": "תגובות מזכות בעד {{n}} נקודות לתקופה. תשובות ל-Build נספרות בנוסף, עד {{r}} נקודות לכל Build.", "you": "אתה", "votes": "הצבעות", "viewProfile": "צפייה בפרופיל", "title": "הבונים המובילים", "showMore": "הצג עוד {{n}}", "showLess": "הצג פחות", "shipped": "נשלח", "pts": "{{n}} נק׳", "pt": "נק׳ 1", "points": "נקודות", "month": "החודש", "join": "פרסם הנחיה שמושקת כדי להצטרף לטבלה", "infoVote": "לכל הצבעה בעד על הבקשות שלך", "infoTitle": "איך הנקודות עובדות", "infoShipped": "לכל בקשה שהושקה", "infoLabel": "איך הנקודות עובדות", "infoComment": "לכל תגובה על בקשה של מישהו אחר", "gap": "{{n}} נק׳ כדי לעקוף את {{name}}", "comments": "תגובות", "allTime": "כל הזמן"},
     "prompts": "אוצרות",
     "queued": "בתור",
     "promptPageTitle": "בנה",
@@ -3466,6 +3466,7 @@
     "requestSeeIt": "ראה זאת ב‑בנה"
   },
   "comments": {
+    "attachUploadFailed": "לא ניתן היה לצרף את הקובץ. בדקו את החיבור ונסו שוב.",
     "reportComment": "דווח על תגובה",
     "reportCommentTitle": "דיווח על תגובה זו",
     "reportCommentDescription": "ספרו לנו מה לא בסדר בתגובה הזו והמנהלים שלנו יבדקו אותה.",
@@ -8349,6 +8350,9 @@
     "notEnoughTokensForBounty": "אין מספיק אסימונים. נדרשים {{need}} אסימונים אך יש {{have}}."
   },
   "events": {
+    "coverUploadFailed": "לא ניתן היה להעלות את התמונה. נסו תמונה אחרת או הסירו אותה.",
+    "removeCover": "הסרת תמונה",
+    "changeCover": "החלפת תמונה",
     "seoTitle": "אירועים: מפגשים ואירועים קהילתיים בדהאב",
     "seoDescription": "עיין בקרוב באירועי קהילה של Riftn, RSVP למפגשים והנח את האירועים שלך בפלטפורמה חברתית מבוזרת ובבעלות משתמשים.",
     "defaultSeoDescription": "אירוע קהילתי ב - Riftn.",
@@ -9351,6 +9355,8 @@
     "yourChannelHint": "הדבק את כתובת הערוץ שלך — גם הידית פועלת מעצמה."
   },
   "calls": {
+    "reconnecting": "מתחבר מחדש...",
+    "ringing": "מצלצל...",
     "voiceCall": "שיחה קולית של Riftn",
     "videoCall": "שיחת וידאו עם Riftn",
     "incoming": "שיחה נכנסת",

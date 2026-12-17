@@ -2384,7 +2384,7 @@
   },
   "features": {
     "videoEditFailed": "Viidiyoo kana al-erguun hin dandeenye. Kan jalqabaa tursiisuuf Dhiisi filadhu.",
-    "topBuilders": {"showEveryone_other": "Ijaartota {{count}} hunda agarsiisi", "showEveryone_one": "Ijaaraa {{count}} agarsiisi", "replyBreakdown": "{{shipped}} ergame ({{sp}}) · sagalee deeggersaa {{votes}} ({{vp}}) · yaada {{comments}} + deebii {{replies}} ({{cp}})", "infoReply": "Deebii kee jalqabaa ergaa Gargaaraa hundaa booda Build kee irratti kennituuf (Build tokkoof hanga {{n}})", "commentCap": "Yaadonni yeroo tokko keessatti hanga qabxii {{n}} argamsiisu. Deebiin Build irratti kennamu dabalataan lakkaa’ama, Build tokkoof hanga qabxii {{r}}.", "you": "Ati", "votes": "Sagalee", "viewProfile": "Porofiila ilaaluu", "title": "Ijaartota olaanoo", "showMore": "Kan {{n}} dabalataa agarsiisi", "showLess": "Xiqqeessi", "shipped": "Ergame", "pts": "Qabxii {{n}}", "pt": "Qabxii 1", "points": "Qabxiiwwan", "month": "Ji'a kana keessa", "join": "Gabatee irratti makamuuf prompt ba'u maxxansi", "infoVote": "sagalee ol gaaffii kee irratti tokkoof", "infoTitle": "Qabxiin akkamitti hojjeta", "infoShipped": "gaaffii ba'e tokkoof", "infoLabel": "Qabxiin akkamitti hojjeta", "infoComment": "yaada gaaffii nama biraa irratti tokkoof", "gap": "{{name}} darbuuf qabxii {{n}}", "comments": "Yaada", "allTime": "Yeroo hunda"},
+    "topBuilders": {"splitBreakdown": "{{shipped}} gadhiifame ({{sp}}) · {{votes}} sagalee deeggarsaa ({{vp}}) · {{comments}} yaada ({{cp}}) · {{replies}} deebii Build ({{rp}})", "showEveryone_other": "Ijaartota {{count}} hunda agarsiisi", "showEveryone_one": "Ijaaraa {{count}} agarsiisi", "replyBreakdown": "{{shipped}} ergame ({{sp}}) · sagalee deeggersaa {{votes}} ({{vp}}) · yaada {{comments}} + deebii {{replies}} ({{cp}})", "infoReply": "Deebii kee jalqabaa ergaa Gargaaraa hundaa booda Build kee irratti kennituuf (Build tokkoof hanga {{n}})", "commentCap": "Yaadonni yeroo tokko keessatti hanga qabxii {{n}} argamsiisu. Deebiin Build irratti kennamu dabalataan lakkaa’ama, Build tokkoof hanga qabxii {{r}}.", "you": "Ati", "votes": "Sagalee", "viewProfile": "Porofiila ilaaluu", "title": "Ijaartota olaanoo", "showMore": "Kan {{n}} dabalataa agarsiisi", "showLess": "Xiqqeessi", "shipped": "Ergame", "pts": "Qabxii {{n}}", "pt": "Qabxii 1", "points": "Qabxiiwwan", "month": "Ji'a kana keessa", "join": "Gabatee irratti makamuuf prompt ba'u maxxansi", "infoVote": "sagalee ol gaaffii kee irratti tokkoof", "infoTitle": "Qabxiin akkamitti hojjeta", "infoShipped": "gaaffii ba'e tokkoof", "infoLabel": "Qabxiin akkamitti hojjeta", "infoComment": "yaada gaaffii nama biraa irratti tokkoof", "gap": "{{name}} darbuuf qabxii {{n}}", "comments": "Yaada", "allTime": "Yeroo hunda"},
     "prompts": "Qajeelfamoota",
     "queued": "Tarree keessa jiru",
     "promptPageTitle": "Build",
@@ -3451,6 +3451,7 @@
     "requestSeeIt": "See it on Build"
   },
   "comments": {
+    "attachUploadFailed": "Faayilii sana maxxansuun hin danda'amne. Walqunnamtii kee mirkaneessiitii irra deebi'ii yaali.",
     "reportComment": "Yaada gabaasaa",
     "reportCommentTitle": "Yaada kana gabaasi",
     "reportCommentDescription": "Yaada kana irratti maaltu akka dogoggora ta'e nuuf himaa moderators keenyas ni gamaaggamu.",
@@ -8332,6 +8333,9 @@
     "notEnoughTokensForBounty": "Token gahaa miti. Token {{need}} barbaachisa garuu {{have}} qabaadhu."
   },
   "events": {
+    "coverUploadFailed": "Suuraa olkaa'uun hin danda'amne. Kan biraa yaali ykn haqi.",
+    "removeCover": "Suuraa haqi",
+    "changeCover": "Suuraa jijjiiri",
     "seoTitle": "Taateewwan: Meetups & Taateewwan Hawaasaa Riftn irratti",
     "seoDescription": "Taateewwan hawaasaa Riftn dhufan daawwadhaa, walgahiidhaaf RSVP godhaa fi taateewwan mataa keessanii waltajjii hawaasummaa giddugaleessa hin taane, fayyadamtootaan qabame irratti keessummeessaa.",
     "defaultSeoDescription": "Taatee hawaasaa Riftn irratti.",
@@ -9334,6 +9338,8 @@
     "yourChannelHint": "Teessoo chaannelii kee maali — haandil isaa qofaan ni hojjata."
   },
   "calls": {
+    "reconnecting": "Irra deebi'ee walqunnamaa jira...",
+    "ringing": "Bilbilaa jira...",
     "voiceCall": "Bilbila sagalee Riftn",
     "videoCall": "Bilbila viidiyoo Riftn",
     "incoming": "Bilbila dhufu",

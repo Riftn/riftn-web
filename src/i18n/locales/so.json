@@ -2373,7 +2373,7 @@
   },
   "features": {
     "videoEditFailed": "Fiidyowgan lama dhoofin karin. Jooji si aad kan asalka ah u haysato.",
-    "topBuilders": {"showEveryone_other": "Tus dhammaan {{count}} dhisayaasha", "showEveryone_one": "Tus {{count}} dhise", "replyBreakdown": "{{shipped}} la diray ({{sp}}) · {{votes}} cod oo taageero ah ({{vp}}) · {{comments}} faallooyin + {{replies}} jawaabood ({{cp}})", "infoReply": "jawaabtaada ugu horreysa ka dib farriin kasta oo Assistant ah ee Dhismahaaga (ilaa {{n}} Dhisme kasta)", "commentCap": "Faallooyinku waxay kasban karaan ilaa {{n}} dhibcood muddadiiba. Jawaabaha Dhismuhu intaas ayay ku darsamaan, ilaa {{r}} dhibcood Dhisme kasta.", "you": "Adiga", "votes": "Codadka", "viewProfile": "Eeg astaanta", "title": "Dhisayaasha ugu sarreeya", "showMore": "Muuji {{n}} kale", "showLess": "Muuji wax yar", "shipped": "La Diray", "pts": "{{n}} dhibcood", "pt": "1 dhibic", "points": "Dhibcaha", "month": "Bishan", "join": "Soo dhig codsi la sii daayo si aad ugu biirto liiska", "infoVote": "cod kasta oo codsiyadaada ah", "infoTitle": "Sida dhibcuhu u shaqeeyaan", "infoShipped": "codsi kasta oo la sii daayay", "infoLabel": "Sida dhibcuhu u shaqeeyaan", "infoComment": "faallo kasta oo ku saabsan codsi qof kale", "gap": "{{n}} dhibcood si aad uga gudubto {{name}}", "comments": "Faallooyinka", "allTime": "Waqtiga oo dhan"},
+    "topBuilders": {"splitBreakdown": "{{shipped}} la sii daayay ({{sp}}) · {{votes}} codad taageero ({{vp}}) · {{comments}} faallooyin ({{cp}}) · {{replies}} jawaabaha Build ({{rp}})", "showEveryone_other": "Tus dhammaan {{count}} dhisayaasha", "showEveryone_one": "Tus {{count}} dhise", "replyBreakdown": "{{shipped}} la diray ({{sp}}) · {{votes}} cod oo taageero ah ({{vp}}) · {{comments}} faallooyin + {{replies}} jawaabood ({{cp}})", "infoReply": "jawaabtaada ugu horreysa ka dib farriin kasta oo Assistant ah ee Dhismahaaga (ilaa {{n}} Dhisme kasta)", "commentCap": "Faallooyinku waxay kasban karaan ilaa {{n}} dhibcood muddadiiba. Jawaabaha Dhismuhu intaas ayay ku darsamaan, ilaa {{r}} dhibcood Dhisme kasta.", "you": "Adiga", "votes": "Codadka", "viewProfile": "Eeg astaanta", "title": "Dhisayaasha ugu sarreeya", "showMore": "Muuji {{n}} kale", "showLess": "Muuji wax yar", "shipped": "La Diray", "pts": "{{n}} dhibcood", "pt": "1 dhibic", "points": "Dhibcaha", "month": "Bishan", "join": "Soo dhig codsi la sii daayo si aad ugu biirto liiska", "infoVote": "cod kasta oo codsiyadaada ah", "infoTitle": "Sida dhibcuhu u shaqeeyaan", "infoShipped": "codsi kasta oo la sii daayay", "infoLabel": "Sida dhibcuhu u shaqeeyaan", "infoComment": "faallo kasta oo ku saabsan codsi qof kale", "gap": "{{n}} dhibcood si aad uga gudubto {{name}}", "comments": "Faallooyinka", "allTime": "Waqtiga oo dhan"},
     "prompts": "Dhiirigelin",
     "queued": "La safay",
     "promptPageTitle": "Dhiso",
@@ -3440,6 +3440,7 @@
     "requestSeeIt": "Aragtaada ku saabsan Dhisidda"
   },
   "comments": {
+    "attachUploadFailed": "Faylkaas lama lifaaqi karin. Hubi xiriirkaaga oo isku day mar kale.",
     "reportComment": "Faallo ka soo sheeg",
     "reportCommentTitle": "Ka warbixi faalladan",
     "reportCommentDescription": "Noo sheeg waxa ka qaldan faalladan iyo moderators our dib u eegi doonaa.",
@@ -8313,6 +8314,9 @@
     "notEnoughTokensForBounty": "Kama filna tokens. Waxaad u baahan tahay {{need}} tokens laakiin waxaad haysataa {{have}}."
   },
   "events": {
+    "coverUploadFailed": "Sawirka lama soo gelin karin. Isku day mid kale ama ka saar.",
+    "removeCover": "Ka saar sawirka",
+    "changeCover": "Beddel sawirka",
     "seoTitle": "Dhacdooyinka: Kulamada & Dhacdooyinka Bulshada ee Riftn",
     "seoDescription": "Browse dhacdooyinka bulshada Riftn ee soo socda, RSVP si aad ula kulanto oo aad u martigeliso dhacdooyinkaaga madal bulsho oo ay leedahay isticmaale.",
     "defaultSeoDescription": "Munaasabadda Jaaliyadda ee Riftn.",
@@ -9315,6 +9319,8 @@
     "yourChannelHint": "Ku dheji cinwaankaaga kanaalka — qabashada shaqooyinkeeda sidoo kale."
   },
   "calls": {
+    "reconnecting": "Dib ayaa loo xidhiidhinayaa...",
+    "ringing": "Wuu dhacayaa...",
     "voiceCall": "Riftn codka wicitaanka",
     "videoCall": "Riftn wicitaanka fiidiyowga",
     "incoming": "Wicitaanka soo socda",

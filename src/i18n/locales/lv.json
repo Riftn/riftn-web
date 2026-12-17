@@ -2368,7 +2368,7 @@
   },
   "features": {
     "videoEditFailed": "Neizdevās eksportēt šo video. Nospiediet “Atcelt”, lai saglabātu oriģinālu.",
-    "topBuilders": {"showEveryone_other": "Rādīt visus {{count}} veidotājus", "showEveryone_one": "Rādīt {{count}} veidotāju", "replyBreakdown": "{{shipped}} nosūtīts ({{sp}}) · {{votes}} pozitīvie vērtējumi ({{vp}}) · {{comments}} komentāri + {{replies}} atbildes ({{cp}})", "infoReply": "par tavu pirmo atbildi pēc katra Asistenta ziņojuma tavā Build (līdz {{n}} par katru Build)", "commentCap": "Komentāri katrā periodā var nopelnīt līdz {{n}} punktiem. Build atbildes tiek pieskaitītas papildus — līdz {{r}} punktiem par katru Build.", "you": "Jūs", "votes": "Balsis", "viewProfile": "Skatīt profilu", "title": "Top būvētāji", "showMore": "Rādīt vēl {{n}}", "showLess": "Rādīt mazāk", "shipped": "Piegādāts", "pts": "{{n}} p.", "pt": "1 p.", "points": "Punkti", "month": "Šomēnes", "join": "Publicējiet ideju, kas tiek ieviesta, lai iekļūtu tabulā", "infoVote": "par katru balsi par jūsu pieprasījumiem", "infoTitle": "Kā darbojas punkti", "infoShipped": "par katru ieviesto pieprasījumu", "infoLabel": "Kā darbojas punkti", "infoComment": "par katru komentāru pie cita pieprasījuma", "gap": "{{n}} p., lai apsteigtu {{name}}", "comments": "Komentāri", "allTime": "Vislaikā"},
+    "topBuilders": {"splitBreakdown": "{{shipped}} publicēti ({{sp}}) · {{votes}} balsis par ({{vp}}) · {{comments}} komentāri ({{cp}}) · {{replies}} Build atbildes ({{rp}})", "showEveryone_other": "Rādīt visus {{count}} veidotājus", "showEveryone_one": "Rādīt {{count}} veidotāju", "replyBreakdown": "{{shipped}} nosūtīts ({{sp}}) · {{votes}} pozitīvie vērtējumi ({{vp}}) · {{comments}} komentāri + {{replies}} atbildes ({{cp}})", "infoReply": "par tavu pirmo atbildi pēc katra Asistenta ziņojuma tavā Build (līdz {{n}} par katru Build)", "commentCap": "Komentāri katrā periodā var nopelnīt līdz {{n}} punktiem. Build atbildes tiek pieskaitītas papildus — līdz {{r}} punktiem par katru Build.", "you": "Jūs", "votes": "Balsis", "viewProfile": "Skatīt profilu", "title": "Top būvētāji", "showMore": "Rādīt vēl {{n}}", "showLess": "Rādīt mazāk", "shipped": "Piegādāts", "pts": "{{n}} p.", "pt": "1 p.", "points": "Punkti", "month": "Šomēnes", "join": "Publicējiet ideju, kas tiek ieviesta, lai iekļūtu tabulā", "infoVote": "par katru balsi par jūsu pieprasījumiem", "infoTitle": "Kā darbojas punkti", "infoShipped": "par katru ieviesto pieprasījumu", "infoLabel": "Kā darbojas punkti", "infoComment": "par katru komentāru pie cita pieprasījuma", "gap": "{{n}} p., lai apsteigtu {{name}}", "comments": "Komentāri", "allTime": "Vislaikā"},
     "prompts": "Ieteikumi",
     "queued": "Iekārtots",
     "promptPageTitle": "Izveido",
@@ -3435,6 +3435,7 @@
     "requestSeeIt": "Skatīt sadaļā Izveidot"
   },
   "comments": {
+    "attachUploadFailed": "Neizdevās pievienot failu. Pārbaudi savienojumu un mēģini vēlreiz.",
     "reportComment": "Ziņot par komentāru",
     "reportCommentTitle": "Ziņot par šo komentāru",
     "reportCommentDescription": "Pastāstiet mums, kas nav kārtībā ar šo komentāru, un mūsu moderatori to pārskatīs.",
@@ -8308,6 +8309,9 @@
     "notEnoughTokensForBounty": "Nepietiek žetonu. Nepieciešami {{need}} žetoni, bet ir {{have}}."
   },
   "events": {
+    "coverUploadFailed": "Neizdevās augšupielādēt attēlu. Izmēģiniet citu vai noņemiet to.",
+    "removeCover": "Noņemt attēlu",
+    "changeCover": "Mainīt attēlu",
     "seoTitle": "Pasākumi: tikšanās un kopienas pasākumi Riftn",
     "seoDescription": "Apskatiet gaidāmos Riftn kopienas pasākumus, atzīmējiet dalību tikšanās reizēs un rīkojiet savus pasākumus decentralizētajā, lietotāju pārvaldītajā sociālajā platformā.",
     "defaultSeoDescription": "Kopienas pasākums Riftn.",
@@ -9310,6 +9314,8 @@
     "yourChannelHint": "Ielīmējiet savu kanāla adresi — rokturis darbojas arī pats."
   },
   "calls": {
+    "reconnecting": "Atkārtoti savienojas...",
+    "ringing": "Zvana...",
     "voiceCall": "Riftn balss zvans",
     "videoCall": "Riftn videozvans",
     "incoming": "Ienākošais zvans",
