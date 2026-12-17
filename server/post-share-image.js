@@ -6,13 +6,13 @@ import { loadPostShareDetails, streamerShareSvg } from './post-share-details.js'
 const SHARE_IMAGE = 'https://riftn.com/og/riftn-share.png';
 let assets;
 const RENDER_REVISION = 11;
-const bytesToUri = (bytes, type) => {
+export const bytesToUri = (bytes, type) => {
   let binary = '';
   for (let i = 0; i < bytes.length; i += 8192) binary += String.fromCharCode(...bytes.subarray(i, i + 8192));
   return `data:${type};base64,${btoa(binary)}`;
 };
 
-async function loadAssets(env) {
+export async function loadAssets(env) {
   if (!assets) assets = Promise.all(['/brand-kit/font/manrope-500.ttf', '/brand-kit/brand/riftn-logo-white.png', '/brand-kit/font/manrope-700.ttf', '/brand-kit/font/mono.ttf', '/brand-kit/bg/bg-12.jpg', '/brand-kit/bg/bg-10.jpg'].map(async (path) => {
     const response = await env.ASSETS.fetch(new Request(`https://riftn.com${path}`));
     if (!response.ok || response.headers.get('Content-Type')?.includes('text/html')) throw new Error('Share card asset unavailable');
@@ -21,7 +21,7 @@ async function loadAssets(env) {
   return assets;
 }
 
-async function loadCdnImage(url, { folder, limit, timeout, resize }) {
+export async function loadCdnImage(url, { folder, limit, timeout, resize }) {
   if (!url) return '';
   try {
     const source = new URL(url);
@@ -74,7 +74,7 @@ async function brandCard(request, env, headers, reason) {
   } });
 }
 
-function renderPng(svg, fonts) {
+export function renderPng(svg, fonts) {
   const renderer = new Resvg(svg, { font: { fontBuffers: fonts, defaultFontFamily: 'Manrope' } });
   let rendered;
   try { rendered = renderer.render(); return rendered.asPng(); }

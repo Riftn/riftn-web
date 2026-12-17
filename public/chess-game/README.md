@@ -1,4 +1,20 @@
-# chess-game (vendored build)
+# Crownfall
+
+The arcade opens crown.html on both clients. The online lobby uses the same
+file with #online. Keep the kings-gambit slug and chess-game message source
+for existing links, match history and ratings. Only the host contacts the
+match service. A start replaces local state with the server position.
+
+The shared board uses original geometry in crown/sculpt.js and the eclipse
+illustration in /arcade/crownfall.svg. The view renders on resize, input and
+during moves. No external art or audio downloads are needed for Crownfall.
+
+The rules script is chess.js 1.4.0 from npm (dist/esm/chess.js with the export
+replaced by window.CrownRules for classic script loading). Three.js 0.160.1
+is the npm build/three.min.js distribution. Both licenses are alongside the
+scripts. Preserve them on upgrades.
+
+# Classic mode (vendored build)
 
 This directory holds a **prebuilt** copy of King's Gambit, a cinematic 3D chess
 game built on Three.js and chess.js, with a negamax engine in a Web Worker. It

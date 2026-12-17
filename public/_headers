@@ -161,6 +161,14 @@ https://riftn.com/*
   Access-Control-Allow-Origin: *
   Cache-Control: public, max-age=0, must-revalidate
 
+/chess-game/crown.html
+  Access-Control-Allow-Origin: *
+  Cache-Control: public, max-age=0, must-revalidate
+
+/chess-game/crown/*
+  Access-Control-Allow-Origin: *
+  Cache-Control: public, max-age=0, must-revalidate
+
 /chess-game/favicon.png
   Access-Control-Allow-Origin: *
   Cache-Control: public, max-age=604800

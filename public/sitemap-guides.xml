@@ -1,6 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
+    <loc>https://riftn.com/guides/first-user-owned-social-network</loc>
+    <lastmod>2026-12-16T14:00:00.000Z</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://riftn.com/guides/riftn-vs-hive-blog-vs-3speak-creator-rewards</loc>
     <lastmod>2026-12-16T01:26:00.000Z</lastmod>
     <changefreq>monthly</changefreq>
