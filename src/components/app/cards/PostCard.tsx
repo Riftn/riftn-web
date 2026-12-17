@@ -919,7 +919,7 @@ const PostCardBody = memo(function PostCard({ post, postPage, threadSlot, onOpen
           }}
         />
 
-        {!isLocked && !isSubGated && parseInt(post.id, 10) > 0 && <PollCard tokenId={parseInt(post.id, 10)} />}
+        {!isLocked && !isSubGated && parseInt(post.id, 10) > 0 && <PollCard tokenId={parseInt(post.id, 10)} postTranslated={isTranslated} />}
         {!isLocked && !isSubGated && post.hasQuiz && parseInt(post.id, 10) > 0 && <LazyQuizCard tokenId={parseInt(post.id, 10)} />}
 
         {/* The creator's Shop board — affiliate links, opened in place. */}

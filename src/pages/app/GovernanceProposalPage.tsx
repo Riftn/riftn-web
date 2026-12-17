@@ -31,6 +31,7 @@ import { ProposalMedia } from '@/components/app/governance/ProposalMedia';
 import { ProposalOptions, isMultipleChoice } from '@/components/app/governance/ProposalOptions';
 import { useProposalRepost } from '@/hooks/use-proposal-repost';
 import { dehubLinkFor, proposalPath } from '@/lib/dehub-links';
+import { personName, personHandle } from '@/lib/person-name';
 
 // Quoting a proposal is posting its link: the composer cards it up, and the
 // post carries the proposal card into followers' feeds.
@@ -164,8 +165,8 @@ export default function GovernanceProposalPage() {
     );
   }
   const username_raw = proposal.author_username || '';
-  const displayName = username_raw || proposal.author_wallet_address.slice(0, 6);
-  const handle = username_raw ? `@${username_raw}` : `${proposal.author_wallet_address.slice(0, 6)}...${proposal.author_wallet_address.slice(-4)}`;
+  const displayName = personName({ username: username_raw });
+  const handle = personHandle({ username: username_raw });
 
   const isLiked = currentVote === 1;
   const isDisliked = currentVote === -1;

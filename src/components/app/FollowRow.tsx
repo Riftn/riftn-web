@@ -18,6 +18,7 @@ import { buildAvatarUrl, deviceWidth } from '@/lib/media-url';
 import type { SuggestedAccount } from '@/lib/api/dehub';
 import { suggestionName } from '@/components/app/FollowCoverCard';
 import '@/styles/follow-cards.css';
+import { personHandle } from '@/lib/person-name';
 
 interface FollowRowProps {
   user: SuggestedAccount;
@@ -35,7 +36,7 @@ function FollowRowInner({ user, phase, onOpen, onFollow, meta, followedLabel }: 
   const name = suggestionName(user);
   const avatarPath = user.avatarImageUrl || user.avatarUrl;
   const avatar = avatarPath ? buildAvatarUrl(user.address, avatarPath, deviceWidth(40)) : undefined;
-  const handle = user.username ? `@${user.username}` : `${user.address.slice(0, 6)}...${user.address.slice(-4)}`;
+  const handle = personHandle(user);
   const followsYou = user.followsYou || user.reason === 'follows_you';
 
   return (

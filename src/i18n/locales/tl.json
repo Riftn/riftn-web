@@ -1,9 +1,74 @@
 {
-  "whySeeing": {"menu": "Bakit ko ito nakikita?", "title": "Bakit ko ito nakikita?", "subtitle": "Ang mga pangunahing dahilan kung bakit nasa feed mo ang post na ito.", "reasonBoosted": "Naka-boost ito: may nagbayad para maipakita ito sa mas maraming tao.", "reasonFollowing": "Sinusundan mo si {{name}}.", "reasonFollowedTag": "Sinusundan mo ang {{topic}}.", "reasonTopic": "Tungkol ito sa {{topic}}.", "reasonPopular": "Maraming tao ang nagla-like at nagkokomento rito.", "reasonNewCreator": "Galing ito sa isang bagong creator na tinutulungan naming matuklasan ng mga tao.", "reasonRecent": "Na-post ito sa nakaraang araw.", "reasonDiscover": "Narito ito para tulungan kang makahanap ng mga creator bukod sa mga sinusundan mo.", "tuneTitle": "I-tune ang iyong feed", "more": "Higit pa na tulad nito", "moreTopicHint": "Sundan ang {{topic}} para makarating ang mga post nito sa iyong Following feed", "moreCreatorHint": "Sundan si {{name}}", "moreDone": "Sige. Makakakita ka ng mas maraming post tungkol sa {{topic}}.", "fewer": "Mas kaunti na tulad nito", "fewerHint": "Itago ang post na ito at makakita ng mas kaunting katulad nito", "mute": "I-mute ang {{topic}}", "muteHint": "Itago sa iyong mga feed ang mga post na may tag na ito. I-undo anumang oras sa Mga naka-mute na salita.", "muteDone": "Na-mute ang {{topic}}. Nakatago na sa iyong mga feed ang mga post na may ganito."},
-  "audienceWeeks": {"loadFailed": "Hindi ma-load ang iyong audience", "empty": "Wala pang naka-sign in na manonood sa mga linggong ito.", "soonBody": "Ang bago, bumabalik at regular na manonood at followers ay makikita rito linggo-linggo.", "soonTitle": "Malapit nang dumating ang audience kada linggo", "howCounted": "Bago: unang beses makita ang mga post mo. Bumabalik: nakita na dati. Regular: nanood sa 3 sa huling 4 na linggo. Followers: mga manonood na nagfo-follow sa iyo. Naka-sign in na manonood lang.", "perWeek": "Manonood kada linggo", "followersShare": "{{pct}}% ng mga manonood", "followers": "Followers", "regular": "Regular", "returning": "Bumabalik", "new": "Bago", "last7": "nakaraang 7 araw", "title": "Audience kada linggo"},
-  "charts": {"noPrevious": "Kulang ang history para ikumpara ang saklaw na ito", "total": "Kabuuan", "previous": "Nakaraang panahon", "change": "{{abs}} ({{pct}}%) kumpara sa nakaraang panahon", "compare": "Ikumpara sa nakaraang panahon"},
-  "buildActivity": {"loadingSource": "Naglo-load…", "sourceError": "Hindi ma-load ang source. Subukang muli", "parentFolder": "Parent folder", "docsOnly": "Dokumentasyon lang", "people": "Mga tao", "repositories": "Mga repository", "copyLink": "Kopyahin ang link ng Riftn Git", "linkCopied": "Nakopya ang link", "share": "Ibahagi", "backToBuild": "← Build"},
-  "upload": {"editVideo": "I-edit ang video"},
+  "chat": {
+    "invalidFile": "Hindi suportadong attachment sa chat.",
+    "emptyFile": "Walang laman ang file na ito.",
+    "photoUploading": "Ina-upload ang larawan",
+    "fileTooBig": "Lampas sa {{size}} MB ang file. Pumili ng mas maliit."
+  },
+  "freeImages": {
+    "coverNote": "Mga libreng larawan mula sa web. Kapag humingi ng kredito ang may-ari, idinadagdag ito sa dulo ng iyong artikulo.",
+    "coverCredit": "Cover photo: {{creator}}, {{license}}, sa pamamagitan ng {{source}}"
+  },
+  "whySeeing": {
+    "menu": "Bakit ko ito nakikita?",
+    "title": "Bakit ko ito nakikita?",
+    "subtitle": "Ang mga pangunahing dahilan kung bakit nasa feed mo ang post na ito.",
+    "reasonBoosted": "Naka-boost ito: may nagbayad para maipakita ito sa mas maraming tao.",
+    "reasonFollowing": "Sinusundan mo si {{name}}.",
+    "reasonFollowedTag": "Sinusundan mo ang {{topic}}.",
+    "reasonTopic": "Tungkol ito sa {{topic}}.",
+    "reasonPopular": "Maraming tao ang nagla-like at nagkokomento rito.",
+    "reasonNewCreator": "Galing ito sa isang bagong creator na tinutulungan naming matuklasan ng mga tao.",
+    "reasonRecent": "Na-post ito sa nakaraang araw.",
+    "reasonDiscover": "Narito ito para tulungan kang makahanap ng mga creator bukod sa mga sinusundan mo.",
+    "tuneTitle": "I-tune ang iyong feed",
+    "more": "Higit pa na tulad nito",
+    "moreTopicHint": "Sundan ang {{topic}} para makarating ang mga post nito sa iyong Following feed",
+    "moreCreatorHint": "Sundan si {{name}}",
+    "moreDone": "Sige. Makakakita ka ng mas maraming post tungkol sa {{topic}}.",
+    "fewer": "Mas kaunti na tulad nito",
+    "fewerHint": "Itago ang post na ito at makakita ng mas kaunting katulad nito",
+    "mute": "I-mute ang {{topic}}",
+    "muteHint": "Itago sa iyong mga feed ang mga post na may tag na ito. I-undo anumang oras sa Mga naka-mute na salita.",
+    "muteDone": "Na-mute ang {{topic}}. Nakatago na sa iyong mga feed ang mga post na may ganito."
+  },
+  "audienceWeeks": {
+    "loadFailed": "Hindi ma-load ang iyong audience",
+    "empty": "Wala pang naka-sign in na manonood sa mga linggong ito.",
+    "soonBody": "Ang bago, bumabalik at regular na manonood at followers ay makikita rito linggo-linggo.",
+    "soonTitle": "Malapit nang dumating ang audience kada linggo",
+    "howCounted": "Bago: unang beses makita ang mga post mo. Bumabalik: nakita na dati. Regular: nanood sa 3 sa huling 4 na linggo. Followers: mga manonood na nagfo-follow sa iyo. Naka-sign in na manonood lang.",
+    "perWeek": "Manonood kada linggo",
+    "followersShare": "{{pct}}% ng mga manonood",
+    "followers": "Followers",
+    "regular": "Regular",
+    "returning": "Bumabalik",
+    "new": "Bago",
+    "last7": "nakaraang 7 araw",
+    "title": "Audience kada linggo"
+  },
+  "charts": {
+    "noPrevious": "Kulang ang history para ikumpara ang saklaw na ito",
+    "total": "Kabuuan",
+    "previous": "Nakaraang panahon",
+    "change": "{{abs}} ({{pct}}%) kumpara sa nakaraang panahon",
+    "compare": "Ikumpara sa nakaraang panahon"
+  },
+  "buildActivity": {
+    "loadingSource": "Naglo-load…",
+    "sourceError": "Hindi ma-load ang source. Subukang muli",
+    "parentFolder": "Parent folder",
+    "docsOnly": "Dokumentasyon lang",
+    "people": "Mga tao",
+    "repositories": "Mga repository",
+    "copyLink": "Kopyahin ang link ng Riftn Git",
+    "linkCopied": "Nakopya ang link",
+    "share": "Ibahagi",
+    "backToBuild": "← Build"
+  },
+  "upload": {
+    "editVideo": "I-edit ang video"
+  },
   "collected": {
     "removeShown": "Alisin ang {{name}} sa iyong wallet",
     "oldestFirst": "Pinakaluma muna",
@@ -871,6 +936,10 @@
     "heading": "Shorts ng Riftn"
   },
   "settings": {
+    "christmasDecor": "Mga dekorasyong pamasko",
+    "christmasDecorDesc": "Mga pampaskong icon at ilaw hanggang 6 Enero",
+    "doubleTapReactionDesc": "Sa phone, i-double tap ang post para ipadala ito. Pindutin nang matagal para pumili ng ibang reaksyon.",
+    "doubleTapReaction": "Reaksyon sa double tap",
     "notificationShowCount": "Ipakita ang bilang sa kampana",
     "notificationShowCountDesc": "Tingnan kung ilang notification ang hindi pa nababasa sa halip na ilaw lang",
     "messagesShowCount": "Ipakita ang bilang sa Messages",
@@ -2433,7 +2502,34 @@
   },
   "features": {
     "videoEditFailed": "Hindi ma-export ang video na ito. I-cancel para panatilihin ang orihinal.",
-    "topBuilders": {"showEveryone_other": "Ipakita ang lahat ng {{count}} builder", "showEveryone_one": "Ipakita ang {{count}} builder", "replyBreakdown": "{{shipped}} na-ship ({{sp}}) · {{votes}} upvote ({{vp}}) · {{comments}} komento + {{replies}} sagot ({{cp}})", "infoReply": "para sa una mong sagot pagkatapos ng bawat mensahe ng Assistant sa sarili mong Build (hanggang {{n}} bawat Build)", "commentCap": "Ang mga komento ay kumikita ng hanggang {{n}} puntos bawat panahon. Dagdag pa ang mga sagot sa Build, hanggang {{r}} puntos bawat Build.", "you": "Ikaw", "votes": "Boto", "viewProfile": "Tingnan ang profile", "title": "Mga nangungunang builder", "showMore": "Ipakita ang {{n}} pa", "showLess": "Magpakita ng mas kaunti", "shipped": "Ipinadala", "pts": "{{n}} pts", "pt": "1 pt", "points": "Puntos", "month": "Ngayong buwan", "join": "Mag-post ng prompt na mai-ship para makasali sa board", "infoVote": "bawat upvote sa mga request mo", "infoTitle": "Paano gumagana ang puntos", "infoShipped": "bawat na-ship na request", "infoLabel": "Paano gumagana ang puntos", "infoComment": "bawat komento sa request ng iba", "gap": "{{n}} pts para malampasan si {{name}}", "comments": "Mga Komento", "allTime": "Lahat ng oras"},
+    "topBuilders": {
+      "splitBreakdown": "{{shipped}} na-ship ({{sp}}) · {{votes}} upvote ({{vp}}) · {{comments}} komento ({{cp}}) · {{replies}} sagot sa Build ({{rp}})",
+      "showEveryone_other": "Ipakita ang lahat ng {{count}} builder",
+      "showEveryone_one": "Ipakita ang {{count}} builder",
+      "replyBreakdown": "{{shipped}} na-ship ({{sp}}) · {{votes}} upvote ({{vp}}) · {{comments}} komento + {{replies}} sagot ({{cp}})",
+      "infoReply": "para sa una mong sagot pagkatapos ng bawat mensahe ng Assistant sa sarili mong Build (hanggang {{n}} bawat Build)",
+      "commentCap": "Ang mga komento ay kumikita ng hanggang {{n}} puntos bawat panahon. Dagdag pa ang mga sagot sa Build, hanggang {{r}} puntos bawat Build.",
+      "you": "Ikaw",
+      "votes": "Boto",
+      "viewProfile": "Tingnan ang profile",
+      "title": "Mga nangungunang builder",
+      "showMore": "Ipakita ang {{n}} pa",
+      "showLess": "Magpakita ng mas kaunti",
+      "shipped": "Ipinadala",
+      "pts": "{{n}} pts",
+      "pt": "1 pt",
+      "points": "Puntos",
+      "month": "Ngayong buwan",
+      "join": "Mag-post ng prompt na mai-ship para makasali sa board",
+      "infoVote": "bawat upvote sa mga request mo",
+      "infoTitle": "Paano gumagana ang puntos",
+      "infoShipped": "bawat na-ship na request",
+      "infoLabel": "Paano gumagana ang puntos",
+      "infoComment": "bawat komento sa request ng iba",
+      "gap": "{{n}} pts para malampasan si {{name}}",
+      "comments": "Mga Komento",
+      "allTime": "Lahat ng oras"
+    },
     "prompts": "Mga Prompt",
     "queued": "Naka-antay",
     "promptPageTitle": "Bumuo",
@@ -2775,6 +2871,16 @@
   "tv": {
     "filterCountries": "Mga bansa",
     "filterThemes": "Mga tema",
+    "filterMovies": "Pelikula",
+    "filterSports": "Palakasan",
+    "themeBusiness": "Negosyo",
+    "themeEntertainment": "Libangan",
+    "themeEducation": "Edukasyon",
+    "themeKids": "Pambata",
+    "themeMusic": "Musika",
+    "themeNews": "Balita",
+    "themeReligious": "Relihiyon",
+    "themeOther": "Iba pa",
     "sortMostChannels": "Pinakamaraming channel",
     "sortAZ": "A hanggang Z",
     "filterCountry": "Bansa",
@@ -3500,6 +3606,7 @@
     "requestSeeIt": "Tingnan ito sa Build"
   },
   "comments": {
+    "attachUploadFailed": "Hindi ma-attach ang file na iyan. Tingnan ang iyong koneksyon at subukan ulit.",
     "reportComment": "Mag - ulat ng komento",
     "reportCommentTitle": "Iulat ang komentong ito",
     "reportCommentDescription": "Sabihin sa amin kung ano ang mali sa komentong ito at susuriin ito ng aming mga moderator.",
@@ -4623,6 +4730,24 @@
     }
   },
   "superpowers": {
+    "flareNotified_other": "Naabisuhan ng {{label}} ang {{count}} tao",
+    "flareNotified_one": "Naabisuhan ng {{label}} ang {{count}} tao",
+    "errors": {
+      "flareFailed": "Hindi maipadala ang Signal Flare na iyon",
+      "tooManyRunning": "Maaari kang magkaroon ng {{max}} boost na tumatakbo o nakapila nang sabay",
+      "matureBlocked": "Hindi maaaring i-boost sa pampublikong feed ang mga post para sa mature",
+      "ownPostsOnly": "Sarili mong mga post lang ang maaari mong i-boost",
+      "publicOnly": "Mga pampublikong post lang ang maaaring i-boost",
+      "postUnavailable": "Hindi available ang post na iyon",
+      "notAvailable": "Hindi pa available ang superpower na iyon",
+      "unlocksAt": "Mau-unlock ang {{power}} sa {{tier}}",
+      "needsBadge": "Kailangan ng SuperPowers ng staking badge. Mag-stake ng tokens para ma-unlock ang mga ito.",
+      "notificationNoSchedule": "Agad ipinapadala ang notification powers at hindi maaaring i-schedule",
+      "boostsUsedUp": "Nagamit mo na ang lahat ng {{total}} boost mo ngayong cycle. Madadagdagan sa {{date}}.",
+      "flaresUsedUp": "Nagamit mo na ang lahat ng {{total}} Signal Flare mo ngayong cycle. Madadagdagan sa {{date}}.",
+      "flareAlreadySent": "Nakapagpadala ka na ng flare para sa post na iyon",
+      "flareCooldown": "Maaari kang magpadala ng isang Signal Flare bawat 24 oras"
+    },
     "title": "SuperPower",
     "intro": "Higit pa sa art sa tabi ng pangalan mo ang binibili ng badge. Tuwing dalawang linggo, nagbibigay ito ng mga boost — inilalagay ng bawat isa ang isang post sa slot sa itaas ng home feed. Labintatlong tier, labintatlong power, isang unlock kada baitang.",
     "boost": "I-boost",
@@ -5146,7 +5271,13 @@
     "shopAllowanceUsed": "{{allowance}} sa {{allowance}} ang nagamit. Mag-stake ng mas maraming Riftn tokens para sa mas mataas na badge at isa pang slot."
   },
   "stages": {
-    "crowdEnergy": {"onFire": "Nag-aapoy", "buzzing": "Masigla", "warming": "Umiinit", "quiet": "Tahimik", "title": "Enerhiya ng madla"},
+    "crowdEnergy": {
+      "onFire": "Nag-aapoy",
+      "buzzing": "Masigla",
+      "warming": "Umiinit",
+      "quiet": "Tahimik",
+      "title": "Enerhiya ng madla"
+    },
     "lowerHand": "Ibaba ang kamay",
     "raiseHand": "Itaas ang kamay",
     "show": "Ipakita",
@@ -8373,6 +8504,9 @@
     "notEnoughTokensForBounty": "Hindi sapat ang mga tokens. Kailangan ng {{need}} tokens ngunit mayroon kang {{have}}."
   },
   "events": {
+    "coverUploadFailed": "Hindi ma-upload ang larawan. Sumubok ng iba o alisin ito.",
+    "removeCover": "Alisin ang larawan",
+    "changeCover": "Palitan ang larawan",
     "seoTitle": "Kaganapan: Meetups at mga Kaganapan ng Komunidad sa Riftn",
     "seoDescription": "Tuklasin ang mga paparating na Riftn community events, RSVP sa meetups at mag-host ng iyong sariling events sa decentralized, user-owned social platform.",
     "defaultSeoDescription": "Kaganapan ng komunidad sa Riftn.",
@@ -9375,6 +9509,8 @@
     "yourChannelHint": "I - paste ang iyong address ng channel — ang hawakan sa sarili nitong mga gawa rin."
   },
   "calls": {
+    "reconnecting": "Kumokonekta ulit...",
+    "ringing": "Nagri-ring...",
     "voiceCall": "Voice call sa Riftn",
     "videoCall": "Video call sa Riftn",
     "incoming": "Papasok na tawag",

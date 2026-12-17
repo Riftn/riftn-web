@@ -10,6 +10,7 @@ import { StageNavChip } from './spaces/StageNavChip';
 import { useStage } from '@/contexts/StageContext';
 import { revealNavChrome, useScrollDirection } from '@/hooks/use-scroll-direction';
 import { useKeyboardOpen } from '@/hooks/use-keyboard-open';
+import { useCinematicPhone } from '@/hooks/use-cinematic-phone';
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { isHomePath, isOnLiveFeed } from '@/lib/home-path';
 import { isHomeFeedRoute } from '@/lib/home-routes';
@@ -55,6 +56,8 @@ import Camera from "@/components/ui/cut-icons/camera";
 import { useNavBarColour, useNavCentre, useNavShrink } from "@/lib/nav-bar-style";
 import riftnMark from '@/assets/dehub-mark-tight.png';
 import { useAppTheme } from '@/contexts/ThemeContext';
+import { useChristmasDecor } from '@/lib/christmas-decor';
+import { LazyXmasGiftIcon, LazyXmasHat, LazyXmasHomeIcon, LazyXmasPillDecor } from '@/components/app/christmas/xmas-decor-lazy';
 // "My badge colour" only: reads your badge tier, so it loads when picked.
 const NavBadgeTint = lazy(() => import("@/components/app/NavBadgeTint"));
 import "@/styles/nav-gold.css";
@@ -90,6 +93,16 @@ import { useKidsModeLock } from '@/hooks/use-kids-mode';
 import { applyNavOrder, liveNavId } from '@/lib/nav-order';
 import { useNavOrderEditor } from '@/hooks/use-nav-order';
 import { useDragReorder } from '@/hooks/use-drag-reorder';
+
+// Tapped tab: a quick press-in and settle on the icon only, skipped under reduced motion.
+function popNavGlyph(tab: HTMLElement) {
+  const glyph = tab.querySelector<HTMLElement>('[data-nav-glyph]');
+  if (!glyph?.animate || window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches) return;
+  glyph.animate(
+    [{ transform: 'scale(1)' }, { transform: 'scale(0.82)', offset: 0.35 }, { transform: 'scale(1.06)', offset: 0.7 }, { transform: 'scale(1)' }],
+    { duration: 320, easing: 'cubic-bezier(0.25,0.8,0.25,1)' },
+  );
+}
 
 // Every link in this bar is an icon and nothing else, so without a name each
 // one reads to a screen reader as "link" — 25 of them on the 2026-09-02
@@ -222,6 +235,8 @@ const barItemId = (item: MobileNavItem) => item.label === 'Compare Riftn'
   : liveNavId(NAV_LABEL_KEYS[item.label] ?? item.label);
 /** The bar's default order. */
 export const DEFAULT_BAR_IDS = BAR_ITEMS.map(barItemId);
+const EXPLORE_ID = liveNavId('nav.explore');
+const PROFILE_ID = liveNavId('nav.profile');
 
 /**
  * Drop everything off the Kids Mode allowlist. Explore stays, as it always
@@ -258,6 +273,9 @@ export function MobileBottomNav() {
   const { t } = useTranslation();
   const { theme, themeChoice } = useAppTheme();
   const scroller = theme === 'scroller';
+  // Christmas decorations (Settings > Appearance): snowy Home, a gift on
+  // Create, a hat on the bell, a bow and lights on the bar. Off by default.
+  const xmas = useChristmasDecor();
   const navCentre = useNavCentre(themeChoice === 'colourful');
   const navColour = useNavBarColour();
   const { currentSpace, isConnected, isModalOpen } = useStage();
@@ -274,7 +292,17 @@ export function MobileBottomNav() {
     () => applyNavOrder(kidsBar(BAR_ITEMS, kidsLocked), savedBarOrder, barItemId),
     [savedBarOrder, kidsLocked],
   );
-  const barById = useMemo(() => new globalThis.Map(barItems.map(item => [barItemId(item), item])), [barItems]);
+  // Immersive phones: the top bar already carries Search, so the slot Explore
+  // holds shows Profile instead (and Profile leaves the scrolled part). Ids
+  // stay as saved, so the order is the same on every other theme.
+  const cinematicPhone = useCinematicPhone();
+  const profileInExploreSlot = cinematicPhone && barItems.some(item => barItemId(item) === EXPLORE_ID)
+    && barItems.some(item => barItemId(item) === PROFILE_ID);
+  const barById = useMemo(() => {
+    const map = new globalThis.Map(barItems.map(item => [barItemId(item), item]));
+    if (profileInExploreSlot) map.set(EXPLORE_ID, map.get(PROFILE_ID)!);
+    return map;
+  }, [barItems, profileInExploreSlot]);
   const barIds = useMemo(() => barItems.map(barItemId), [barItems]);
   const onBarCommit = useCallback((next: string[]) => saveBarOrder(next), [saveBarOrder]);
   const { order: liveBarOrder, draggingId: barDraggingId, itemProps: barDragProps } = useDragReorder({
@@ -284,7 +312,7 @@ export function MobileBottomNav() {
     axis: 'x',
   });
   const barOrder = useMemo(() => {
-    const out = [...liveBarOrder];
+    const out = profileInExploreSlot ? liveBarOrder.filter(id => id !== PROFILE_ID) : [...liveBarOrder];
     if (scroller) {
       const labels = ['Home', 'Explore', 'Messages', 'Profile'];
       const rank = (id: string) => {
@@ -295,7 +323,7 @@ export function MobileBottomNav() {
     }
     out.splice(Math.min(CREATE_SLOT, out.length), 0, CREATE_ID);
     return out;
-  }, [liveBarOrder, barById, scroller]);
+  }, [liveBarOrder, barById, scroller, profileInExploreSlot]);
 
   const dmUnread = useTotalUnreadCount();
   const publicChatUnread = usePublicChatUnreadCount();
@@ -513,7 +541,13 @@ export function MobileBottomNav() {
                             backgroundColor: 'rgba(255,255,255,0.18)',
                           }}
                         />
-                        {!scroller && navCentre === 'riftn' ? (
+                        {xmas ? (
+                          <LazyXmasGiftIcon
+                            className="w-6 h-6 md:w-7 md:h-7 relative"
+                            style={{ color: '#ffffff', zIndex: 10 }}
+                            fallback={<Plus className="w-7 h-7 md:w-8 md:h-8 relative" style={{ color: '#ffffff', zIndex: 10 }} />}
+                          />
+                        ) : !scroller && navCentre === 'riftn' ? (
                           <span
                             aria-hidden="true"
                             data-nav-mark
@@ -576,7 +610,7 @@ export function MobileBottomNav() {
                   // State as well as the query: a second tap after leaving the
                   // room has the same URL, and only fresh state reopens it.
                   state={item.path === LIVE_CHAT_PATH ? { openPublicChat: true } : undefined}
-                  onClick={(e) => handleProtectedNavClick(e, item.path, item.requiresAuth)}
+                  onClick={(e) => { popNavGlyph(e.currentTarget); handleProtectedNavClick(e, item.path, item.requiresAuth); }}
                   onTouchStart={() => preloadRoute(item.path)}
                   onPointerEnter={() => preloadRoute(item.path)}
                   aria-label={item.label === 'Explore' ? t('nav.explore') : navLabel(item.label)}
@@ -589,13 +623,15 @@ export function MobileBottomNav() {
                   )}
                   style={{ ...drag.style, width: '20%' }}
                 >
-                  <div className="relative w-5 h-5 md:w-6 md:h-6">
+                  <div data-nav-glyph className="relative w-5 h-5 md:w-6 md:h-6">
                     {item.label === 'Home' && isHomeRefreshing ? (
                       <Loader2 className="w-5 h-5 md:w-6 md:h-6 animate-spin drop-shadow-[0_0_12px_rgba(255,255,255,0.9)]" />
                     ) : item.label === 'Messages' ? (
                       <MessagesNavGlyph unread={messagesUnread} data-messages-nav-glyph className={glyphClass} />
                     ) : item.themedIcon ? (
                       <ThemedIcon icon={item.themedIcon} alt="" className={cn(glyphClass, 'object-contain')} />
+                    ) : xmas && item.label === 'Home' ? (
+                      <LazyXmasHomeIcon data-home-nav-glyph className={glyphClass} fallback={<item.icon data-home-nav-glyph className={glyphClass} />} />
                     ) : (
                       <item.icon
                         data-home-nav-glyph={item.label === 'Home' || undefined}
@@ -603,6 +639,7 @@ export function MobileBottomNav() {
                         className={glyphClass}
                       />
                     )}
+                    {xmas && item.label === 'Notifications' && <LazyXmasHat />}
                     {badge > 0 && item.label !== 'Messages' && (
                       <span data-unread-chip className={cn("absolute -top-1.5 -right-2.5 min-w-[16px] h-[16px] px-[3px] bg-red-500 text-white text-[9px] font-bold rounded-full flex items-center justify-center leading-none whitespace-nowrap")}>
                         {badge > 99 ? '99+' : badge}
@@ -629,10 +666,13 @@ export function MobileBottomNav() {
               onClick={revealNavChrome}
               className="absolute inset-y-0 left-0 flex w-12 md:w-14 touch-manipulation items-center justify-center text-white motion-safe:animate-in motion-safe:fade-in duration-300 active:scale-90 motion-safe:transition-transform"
             >
-              <Home data-home-nav-glyph className="w-5 h-5 md:w-6 md:h-6 drop-shadow-[0_0_12px_rgba(255,255,255,0.9)]" />
+              {xmas ? (
+                <LazyXmasHomeIcon data-home-nav-glyph className="w-5 h-5 md:w-6 md:h-6 drop-shadow-[0_0_12px_rgba(255,255,255,0.9)]" fallback={<Home data-home-nav-glyph className="w-5 h-5 md:w-6 md:h-6 drop-shadow-[0_0_12px_rgba(255,255,255,0.9)]" />} />
+              ) : <Home data-home-nav-glyph className="w-5 h-5 md:w-6 md:h-6 drop-shadow-[0_0_12px_rgba(255,255,255,0.9)]" />}
             </button>
           )}
           {hasStageChip && <StageNavChip />}
+          {xmas && <LazyXmasPillDecor />}
         </nav>
       </div>
 

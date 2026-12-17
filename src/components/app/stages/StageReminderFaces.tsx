@@ -30,6 +30,7 @@ import { cn } from '@/lib/utils';
 import { useStageReminderFaces } from '@/hooks/use-stage-reminders';
 import { StageAvatar } from './StageAvatar';
 import { profilePath } from '@/lib/profile-path';
+import { someone } from '@/lib/person-name';
 
 export function StageReminderFaces({
   spaceId,
@@ -73,7 +74,7 @@ export function StageReminderFaces({
                 key={face.address}
                 role="link"
                 tabIndex={0}
-                aria-label={_copy("copy.648c99c43631", { defaultValue: "View {{value1}}'s profile", value1: `@${handle || face.address.slice(0, 6)}` })}
+                aria-label={_copy("copy.648c99c43631", { defaultValue: "View {{value1}}'s profile", value1: handle ? `@${handle}` : someone() })}
                 title={handle ? `@${handle}` : undefined}
                 onClick={openProfile}
                 onKeyDown={(e) => {

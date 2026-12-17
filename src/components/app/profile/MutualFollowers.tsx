@@ -4,6 +4,7 @@ import { useMutualFollowers } from '@/hooks/use-mutual-followers';
 import { buildAvatarUrl } from '@/lib/media-url';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { profilePath } from '@/lib/profile-path';
+import { personName, personHandle } from '@/lib/person-name';
 
 interface MutualFollowersProps {
   profileAddress: string | undefined;
@@ -20,7 +21,7 @@ export function MutualFollowers({ profileAddress }: MutualFollowersProps) {
   const displayed = mutuals.slice(0, 5);
 
   const getDisplayName = (item: typeof mutuals[0]) =>
-    item.username ? `@${item.username}` : item.displayName || `${item.address.slice(0, 6)}...`;
+    personHandle(item, personName(item));
 
   const getAvatarUrl = (item: typeof mutuals[0]) =>
     buildAvatarUrl(item.address, item.avatarImageUrl || item.avatarUrl);

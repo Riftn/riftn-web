@@ -12,6 +12,7 @@ import type { PostEarnings, PostEarningsMove } from '@/lib/api/dehub/post-stats'
 import { TokenAmount } from '@/components/app/DhbAmount';
 import { cn } from '@/lib/utils';
 import { StatTile, StatsSection, fmt } from './stats-parts';
+import { personName } from '@/lib/person-name';
 
 export type EarningsRange = '7' | '30' | '90' | 'all';
 
@@ -41,7 +42,7 @@ const SHADES = ['bg-white', 'bg-white opacity-65', 'bg-white opacity-40', 'bg-wh
 
 function MoveRow({ move }: { move: PostEarningsMove }) {
   const { t, i18n } = useTranslation();
-  const name = move.displayName || move.username || (move.from ? `${move.from.slice(0, 6)}…` : '');
+  const name = personName(move);
   const what = (() => {
     switch (move.kind) {
       case 'tip': return t('postStats.moveTip', { defaultValue: '{{name}} tipped', name });

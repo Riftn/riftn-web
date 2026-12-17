@@ -1,4 +1,5 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { SkillCard } from './SkillCard';
 import type { UserSkill } from '@/hooks/use-user-skills';
@@ -15,13 +16,22 @@ const skill = {
   creator_username: 'maker', creator_wallet_address: '0x123456', usage_count: 3,
 } as UserSkill;
 
+function renderCard(onClick: () => void) {
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  return render(
+    <QueryClientProvider client={client}>
+      <SkillCard skill={skill} onClick={onClick} />
+    </QueryClientProvider>,
+  );
+}
+
 afterEach(cleanup);
 beforeEach(() => { auth.isAuthenticated = true; auth.openLoginModal.mockClear(); });
 
 describe('sharing a skill', () => {
   it('opens a composer with the skill link without activating the skill', async () => {
     const useSkill = vi.fn();
-    render(<SkillCard skill={skill} onClick={useSkill} />);
+    renderCard(useSkill);
     fireEvent.click(screen.getByRole('button', { name: 'postOptions.share' }));
     expect((await screen.findByRole('dialog')).textContent).toContain('/app/assistant?skill=the-riftn-logo');
     expect(useSkill).not.toHaveBeenCalled();
@@ -29,14 +39,14 @@ describe('sharing a skill', () => {
 
   it('does not activate the card when a share button receives keyboard input', () => {
     const useSkill = vi.fn();
-    render(<SkillCard skill={skill} onClick={useSkill} />);
+    renderCard(useSkill);
     fireEvent.keyDown(screen.getByRole('button', { name: 'postOptions.share' }), { key: 'Enter' });
     expect(useSkill).not.toHaveBeenCalled();
   });
 
   it('asks guests to sign in before composing a post', () => {
     auth.isAuthenticated = false;
-    render(<SkillCard skill={skill} onClick={vi.fn()} />);
+    renderCard(vi.fn());
     fireEvent.click(screen.getByRole('button', { name: 'postOptions.share' }));
     expect(auth.openLoginModal).toHaveBeenCalledOnce();
     expect(screen.queryByRole('dialog')).toBeNull();

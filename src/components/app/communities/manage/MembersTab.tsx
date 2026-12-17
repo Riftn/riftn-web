@@ -41,13 +41,10 @@ import { MemberActionsDialog } from './MemberActionsDialog';
 import { AdminRightsDialog } from './AdminRightsDialog';
 
 import { formatCount } from '@/lib/format-count';
+import { personName } from '@/lib/person-name';
 const PAGE_SIZE = 30;
 
 const ROLE_ORDER: Record<string, number> = { owner: 0, admin: 1, member: 2 };
-
-function shortAddress(address: string): string {
-  return `${address.slice(0, 6)}...${address.slice(-4)}`;
-}
 
 function formatDate(iso: string | null): string {
   if (!iso) return '';
@@ -104,7 +101,7 @@ function PendingRow({
   const approveMutation = useApproveMember();
   const rejectMutation = useRejectMember();
 
-  const displayName = profile?.name || shortAddress(member.wallet_address);
+  const displayName = personName(profile);
   const vars = { communityId: community.id, wallet: member.wallet_address, displayName };
   const busy = approveMutation.isPending || rejectMutation.isPending;
 
@@ -160,7 +157,7 @@ function MemberRow({
   const { t } = useTranslation();
   const profile = useIndexedProfile(member, onIndex);
 
-  const displayName = profile?.name || shortAddress(member.wallet_address);
+  const displayName = personName(profile);
   const isMuted = !!member.muted_until && new Date(member.muted_until).getTime() > Date.now();
 
   const roleIcon =
@@ -199,7 +196,7 @@ function MemberRow({
           )}
         </div>
         <span className="text-zinc-500 text-xs truncate block">
-          {profile?.handle || shortAddress(member.wallet_address)}
+          {profile?.handle || ''}
         </span>
       </div>
     </button>
@@ -221,7 +218,7 @@ function BannedRow({
   const profile = useIndexedProfile(member, onIndex);
   const unbanMutation = useUnbanMember();
 
-  const displayName = profile?.name || shortAddress(member.wallet_address);
+  const displayName = personName(profile);
   const vars = { communityId: community.id, wallet: member.wallet_address, displayName };
   const until = formatDate(member.banned_until);
 

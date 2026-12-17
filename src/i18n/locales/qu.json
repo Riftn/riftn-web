@@ -1,9 +1,74 @@
 {
-  "whySeeing": {"menu": "¿Imaraq kayta rikuchkani?", "title": "¿Imaraq kayta rikuchkani?", "subtitle": "Kay qillqa feed-niykipi kasqanpa hatun imarayku.", "reasonBoosted": "Kallpachasqam: pipas qullqita qurqa aswan runakunaman rikuchinanpaq.", "reasonFollowing": "{{name}}-ta qatikunki.", "reasonFollowedTag": "{{topic}}-ta qatikunki.", "reasonTopic": "{{topic}}-manta rimachkan.", "reasonPopular": "Achka runakunam munanku hinaspa rimarinku.", "reasonNewCreator": "Musuq ruraqmantam, paytaqa runakunata tarinankupaq yanapachkanchik.", "reasonRecent": "Qayna p'unchawpi churasqa karqa.", "reasonDiscover": "Kaypim kachkan qatikusqaykikuna hawa ruraqkunata tarinaykipaq.", "tuneTitle": "Feed-niykita allichay", "more": "Kay hinata aswan", "moreTopicHint": "{{topic}}-ta qatikuy qillqankuna Qatikusqayki feed-man chayananpaq", "moreCreatorHint": "{{name}}-ta qatikuy", "moreDone": "Allinmi. {{topic}}-manta aswan qillqakunata rikunki.", "fewer": "Kay hinata pisi", "fewerHint": "Kay qillqata pakay hinaspa kay hinakunata pisita rikuy", "mute": "{{topic}}-ta upallachiy", "muteHint": "Kay tag-niyuq qillqakunata feed-niykikunamanta pakay. Upallachisqa simikunapi ima pachapas kutichiy.", "muteDone": "{{topic}} upallachisqa. Paywan qillqakunaqa feed-niykikunamanta pakasqa kachkan."},
-  "audienceWeeks": {"loadFailed": "Mana qhawaqkunaykita cargayta atikunchu", "empty": "Kay semanakunapi manaraq yaykusqa qhawaq kanchu.", "soonBody": "Musuq, kutimuq, sapa kuti qhawaqkuna qatiqkunapas kaypi semana semana rikhurinqa.", "soonTitle": "Qhawaqkuna semana hina pisi ratullamanta", "howCounted": "Musuq: ñawpaq kutita qillqasqaykita rikun. Kutimuq: ñawpaqta rikurqanña. Sapa kuti: qhipa 4 semanamanta 3-pi qhawarqan. Qatiqkuna: qatisuqniyki qhawaqkuna. Yaykusqa qhawaqkunalla.", "perWeek": "Semanapi qhawaqkuna", "followersShare": "qhawaqkunamanta {{pct}}%", "followers": "Qatiqkuna", "regular": "Sapa kuti", "returning": "Kutimuq", "new": "Musuq", "last7": "qhipa 7 p'unchaw", "title": "Qhawaqkuna semana hina"},
-  "charts": {"noPrevious": "Kay pachata tupachinapaq mana aswan willakuy kanchu", "total": "Llapan", "previous": "Ñawpaq pacha", "change": "{{abs}} ({{pct}}%) ñawpaq pachawan", "compare": "Ñawpaq pachawan tupachiy"},
-  "buildActivity": {"loadingSource": "Churachkan…", "sourceError": "Fuente nisqata kichayta manam atikunchu. Musuqmanta ruway", "parentFolder": "Tayta willañiqi", "docsOnly": "Qillqaykunalla", "people": "Runakuna", "repositories": "Repositorio-kuna", "copyLink": "Riftn Git tupanata kopiy", "linkCopied": "Tupanakuyqa kopiasqañam", "share": "Rakiy", "backToBuild": "← Build"},
-  "upload": {"editVideo": "Videota tikray"},
+  "chat": {
+    "invalidFile": "Kay chat yapasqataqa mana yanapakunchu.",
+    "emptyFile": "Kay willañiqiqa ch'usaqmi.",
+    "photoUploading": "Siq'ita churachkan",
+    "fileTooBig": "Kay willañiqiqa {{size}} MB-manta aswan hatunmi. Aswan huchuyta akllay."
+  },
+  "freeImages": {
+    "coverNote": "Webmanta mana qullqiyuq siq'ikuna. Dueño sutinta churanata mañakuptinqa, qillqaykiq tukukuyninpi yapakun.",
+    "coverCredit": "Qata siq'i: {{creator}}, {{license}}, {{source}} nisqawan"
+  },
+  "whySeeing": {
+    "menu": "¿Imaraq kayta rikuchkani?",
+    "title": "¿Imaraq kayta rikuchkani?",
+    "subtitle": "Kay qillqa feed-niykipi kasqanpa hatun imarayku.",
+    "reasonBoosted": "Kallpachasqam: pipas qullqita qurqa aswan runakunaman rikuchinanpaq.",
+    "reasonFollowing": "{{name}}-ta qatikunki.",
+    "reasonFollowedTag": "{{topic}}-ta qatikunki.",
+    "reasonTopic": "{{topic}}-manta rimachkan.",
+    "reasonPopular": "Achka runakunam munanku hinaspa rimarinku.",
+    "reasonNewCreator": "Musuq ruraqmantam, paytaqa runakunata tarinankupaq yanapachkanchik.",
+    "reasonRecent": "Qayna p'unchawpi churasqa karqa.",
+    "reasonDiscover": "Kaypim kachkan qatikusqaykikuna hawa ruraqkunata tarinaykipaq.",
+    "tuneTitle": "Feed-niykita allichay",
+    "more": "Kay hinata aswan",
+    "moreTopicHint": "{{topic}}-ta qatikuy qillqankuna Qatikusqayki feed-man chayananpaq",
+    "moreCreatorHint": "{{name}}-ta qatikuy",
+    "moreDone": "Allinmi. {{topic}}-manta aswan qillqakunata rikunki.",
+    "fewer": "Kay hinata pisi",
+    "fewerHint": "Kay qillqata pakay hinaspa kay hinakunata pisita rikuy",
+    "mute": "{{topic}}-ta upallachiy",
+    "muteHint": "Kay tag-niyuq qillqakunata feed-niykikunamanta pakay. Upallachisqa simikunapi ima pachapas kutichiy.",
+    "muteDone": "{{topic}} upallachisqa. Paywan qillqakunaqa feed-niykikunamanta pakasqa kachkan."
+  },
+  "audienceWeeks": {
+    "loadFailed": "Mana qhawaqkunaykita cargayta atikunchu",
+    "empty": "Kay semanakunapi manaraq yaykusqa qhawaq kanchu.",
+    "soonBody": "Musuq, kutimuq, sapa kuti qhawaqkuna qatiqkunapas kaypi semana semana rikhurinqa.",
+    "soonTitle": "Qhawaqkuna semana hina pisi ratullamanta",
+    "howCounted": "Musuq: ñawpaq kutita qillqasqaykita rikun. Kutimuq: ñawpaqta rikurqanña. Sapa kuti: qhipa 4 semanamanta 3-pi qhawarqan. Qatiqkuna: qatisuqniyki qhawaqkuna. Yaykusqa qhawaqkunalla.",
+    "perWeek": "Semanapi qhawaqkuna",
+    "followersShare": "qhawaqkunamanta {{pct}}%",
+    "followers": "Qatiqkuna",
+    "regular": "Sapa kuti",
+    "returning": "Kutimuq",
+    "new": "Musuq",
+    "last7": "qhipa 7 p'unchaw",
+    "title": "Qhawaqkuna semana hina"
+  },
+  "charts": {
+    "noPrevious": "Kay pachata tupachinapaq mana aswan willakuy kanchu",
+    "total": "Llapan",
+    "previous": "Ñawpaq pacha",
+    "change": "{{abs}} ({{pct}}%) ñawpaq pachawan",
+    "compare": "Ñawpaq pachawan tupachiy"
+  },
+  "buildActivity": {
+    "loadingSource": "Churachkan…",
+    "sourceError": "Fuente nisqata kichayta manam atikunchu. Musuqmanta ruway",
+    "parentFolder": "Tayta willañiqi",
+    "docsOnly": "Qillqaykunalla",
+    "people": "Runakuna",
+    "repositories": "Repositorio-kuna",
+    "copyLink": "Riftn Git tupanata kopiy",
+    "linkCopied": "Tupanakuyqa kopiasqañam",
+    "share": "Rakiy",
+    "backToBuild": "← Build"
+  },
+  "upload": {
+    "editVideo": "Videota tikray"
+  },
   "collected": {
     "removeShown": "{{name}}-ta billeteraykimanta hurquy",
     "oldestFirst": "Ñawpaq kaqkunata ñawpaqpi",
@@ -876,6 +941,10 @@
     "heading": "Riftn Uchuy videokuna"
   },
   "settings": {
+    "christmasDecor": "Navidad sumachiykuna",
+    "christmasDecorDesc": "Raymi unanchakuna k'anchaykunapas qhulla puquy 6 kama",
+    "doubleTapReactionDesc": "Celularkunapi, kayta kachanapaq huk willakuyta iskay kutita llamiy. Huk kutichiyta akllanapaq ñit'iykuy.",
+    "doubleTapReaction": "Iskay kuti llamiy kutichiy",
     "notificationShowCount": "Campanapi yupayta rikuchiy",
     "notificationShowCountDesc": "Hayk'a willakuykuna mana leesqa kasqanta rikuy, mana k'anchaylla",
     "messagesShowCount": "Willakuykunapi yupayta rikuchiy",
@@ -2375,7 +2444,34 @@
   },
   "features": {
     "videoEditFailed": "Kay video nisqa apachiyta atikunchu. Ñawpaq kaqta waqaychanaykipaq Sayachiy.",
-    "topBuilders": {"showEveryone_other": "Tukuy {{count}} ruwaqkunata rikuchiy", "showEveryone_one": "{{count}} ruwaqta rikuchiy", "replyBreakdown": "{{shipped}} apachisqa ({{sp}}) · {{votes}} upvote ({{vp}}) · {{comments}} rimaykuna + {{replies}} kutichiykuna ({{cp}})", "infoReply": "sapa Assistant willañiqimanta qhipaman ñawpaq kutichiykipaq, kikiykipaq Buildniykipi (sapa Buildpi {{n}} kama)", "commentCap": "Rimaykuna sapa pachapim {{n}} puntukama qun. Build kutichiykunaqa yapakun, sapa Buildpi {{r}} puntukama.", "you": "Qan", "votes": "Votos nisqa", "viewProfile": "Perfil qhaparichiy", "title": "Aswan allin ruraqkuna", "showMore": "{{n}} aswanta rikuchiy", "showLess": "Asllata qaway", "shipped": "Apachisqa", "pts": "{{n}} pts", "pt": "1 pt", "points": "Puntokuna", "month": "Kay killa", "join": "Ruwakuq prompt churay tablaman yaykunaykipaq", "infoVote": "sapa upvote mañakuyniykikunapi", "infoTitle": "Imaynatam puntokuna llamk'an", "infoShipped": "sapa ruwasqa mañakuymanta", "infoLabel": "Imaynatam puntokuna llamk'an", "infoComment": "sapa willay qillqay huk runap mañakuyninpi", "gap": "{{n}} pts {{name}} nisqata atipanaykipaq", "comments": "Rimaykuna", "allTime": "Llapallan pacha"},
+    "topBuilders": {
+      "splitBreakdown": "{{shipped}} lluqsisqa ({{sp}}) · {{votes}} allin kunkakuna ({{vp}}) · {{comments}} rimaykunakuna ({{cp}}) · {{replies}} Build kutichiykuna ({{rp}})",
+      "showEveryone_other": "Tukuy {{count}} ruwaqkunata rikuchiy",
+      "showEveryone_one": "{{count}} ruwaqta rikuchiy",
+      "replyBreakdown": "{{shipped}} apachisqa ({{sp}}) · {{votes}} upvote ({{vp}}) · {{comments}} rimaykuna + {{replies}} kutichiykuna ({{cp}})",
+      "infoReply": "sapa Assistant willañiqimanta qhipaman ñawpaq kutichiykipaq, kikiykipaq Buildniykipi (sapa Buildpi {{n}} kama)",
+      "commentCap": "Rimaykuna sapa pachapim {{n}} puntukama qun. Build kutichiykunaqa yapakun, sapa Buildpi {{r}} puntukama.",
+      "you": "Qan",
+      "votes": "Votos nisqa",
+      "viewProfile": "Perfil qhaparichiy",
+      "title": "Aswan allin ruraqkuna",
+      "showMore": "{{n}} aswanta rikuchiy",
+      "showLess": "Asllata qaway",
+      "shipped": "Apachisqa",
+      "pts": "{{n}} pts",
+      "pt": "1 pt",
+      "points": "Puntokuna",
+      "month": "Kay killa",
+      "join": "Ruwakuq prompt churay tablaman yaykunaykipaq",
+      "infoVote": "sapa upvote mañakuyniykikunapi",
+      "infoTitle": "Imaynatam puntokuna llamk'an",
+      "infoShipped": "sapa ruwasqa mañakuymanta",
+      "infoLabel": "Imaynatam puntokuna llamk'an",
+      "infoComment": "sapa willay qillqay huk runap mañakuyninpi",
+      "gap": "{{n}} pts {{name}} nisqata atipanaykipaq",
+      "comments": "Rimaykuna",
+      "allTime": "Llapallan pacha"
+    },
     "prompts": "Imaymana mañakuykuna",
     "queued": "Churanapi kachkan",
     "promptPageTitle": "Ruway",
@@ -2717,6 +2813,16 @@
   "tv": {
     "filterCountries": "Suyukuna",
     "filterThemes": "Yachaykuna",
+    "filterMovies": "Películakuna",
+    "filterSports": "Pukllaykuna",
+    "themeBusiness": "Qhatuy",
+    "themeEntertainment": "Kusikuy",
+    "themeEducation": "Yachay",
+    "themeKids": "Warmakuna",
+    "themeMusic": "Takiy",
+    "themeNews": "Willakuykuna",
+    "themeReligious": "Iñiy",
+    "themeOther": "Huk",
     "sortMostChannels": "Aswan kanalkuna",
     "sortAZ": "A manta Z kama",
     "filterCountry": "Suyu",
@@ -3472,6 +3578,7 @@
     "requestSeeIt": "Ruwanapi qaway"
   },
   "comments": {
+    "attachUploadFailed": "Manam chay willañiqita yapayta atikurqanchu. Tinkiyniykita qhawariy, hukmanta kallpachakuy.",
     "reportComment": "Commentario nisqamanta willakuy",
     "reportCommentTitle": "Kay rimayta willay",
     "reportCommentDescription": "Willawayku ima mana allin kasqanmanta kay comentario nisqapi, chaymantataq moderadorniyku qhawarinqaku.",
@@ -4595,6 +4702,24 @@
     }
   },
   "superpowers": {
+    "flareNotified_other": "{{label}} {{count}} runaman willarqan",
+    "flareNotified_one": "{{label}} {{count}} runaman willarqan",
+    "errors": {
+      "flareFailed": "Manam chay Signal Flare-ta kachayta atikurqanchu",
+      "tooManyRunning": "Huk kutilla {{max}} boost-kunata purichkaqta utaq suyachkaqta hapiyta atinki",
+      "matureBlocked": "Kuraqkunapaq willakuykunaqa manam llaqta feed-man boost ruwakuyta atinchu",
+      "ownPostsOnly": "Kikiykipa willakuykunallatam boost ruwayta atinki",
+      "publicOnly": "Llaqtapaq willakuykunallam boost ruwakuyta atin",
+      "postUnavailable": "Chay willakuyqa manam kanchu",
+      "notAvailable": "Chay sinchi atiyqa manaraq kanchu",
+      "unlocksAt": "{{power}} {{tier}}-pi kichakun",
+      "needsBadge": "SuperPowers staking unanchata munan. Kichanaykipaq token-kunata stake ruway.",
+      "notificationNoSchedule": "Willakuy atiykunaqa chaylla kachakun, manam pachanpi churakuyta atinchu",
+      "boostsUsedUp": "Kay muyupi llapan {{total}} boost-ykita ña llamk'achirqanki. Astawan {{date}} p'unchawpi.",
+      "flaresUsedUp": "Kay muyupi llapan {{total}} Signal Flares-ykita ña llamk'achirqanki. Astawan {{date}} p'unchawpi.",
+      "flareAlreadySent": "Ña chay willakuypaq flare-ta kacharqanki",
+      "flareCooldown": "Sapa 24 horas huk Signal Flare-ta kachayta atinki"
+    },
     "title": "SuperPoderes nisqakuna",
     "intro": "Huk unanchaqa sutiyki patapi rikchaymantaqa aswantam rantin. Sapa iskay simanamanta kallpachaykunata qun — sapa hukmi willakuyta wasi mikhuypa patanman churan. Chunka kimsayuq hawakuna, chunka kimsayuq kallpakuna, sapa hawapi hukta kichan.",
     "boost": "Kallpachay",
@@ -5118,7 +5243,13 @@
     "shopAllowanceUsed": "{{allowance}} de {{allowance}} llamk'achisqa. Aswan Riftn tokenkunata apuesta huk aswan hatun insigniapaq chaymanta huk ranurapaq."
   },
   "stages": {
-    "crowdEnergy": {"onFire": "Ninapi", "buzzing": "Kusikuypi", "warming": "Q'uñirichkan", "quiet": "Upallalla", "title": "Runakunap kallpan"},
+    "crowdEnergy": {
+      "onFire": "Ninapi",
+      "buzzing": "Kusikuypi",
+      "warming": "Q'uñirichkan",
+      "quiet": "Upallalla",
+      "title": "Runakunap kallpan"
+    },
     "lowerHand": "Makiyki urayachiy",
     "raiseHand": "Makiyki wichachiy",
     "show": "Rikuchiy",
@@ -8345,6 +8476,9 @@
     "notEnoughTokensForBounty": "Mana suficiente tokenkunachu. Necesita {{need}} fichas ichaqa {{have}} nisqayuq."
   },
   "events": {
+    "coverUploadFailed": "Manam siq'itaqa churakuyta atikurqanchu. Huktawan pruebay utaq qichuy.",
+    "removeCover": "Siq'ita qichuy",
+    "changeCover": "Siq'ita tikray",
     "seoTitle": "Ruwaykuna: Huñunakuykuna & Ayllu Ruwaykuna Riftn kaqpi",
     "seoDescription": "Hamuq Riftn ayllu ruwaykunata maskay, RSVP huñunakuykunaman chaymanta kikiyki ruwaykunata descentralizada, usuariopa kaqnin social plataforma kaqpi quy.",
     "defaultSeoDescription": "Riftn nisqapi ayllu llaqtapi ruway.",
@@ -9347,6 +9481,8 @@
     "yourChannelHint": "Kanal direccionniyki k'askachiy — hap'ina kikinpi llamk'anpas."
   },
   "calls": {
+    "reconnecting": "Hukmanta tinkichkan...",
+    "ringing": "Waqachkan...",
     "voiceCall": "Riftn kunkawan waqyay",
     "videoCall": "Riftn videollamada nisqa",
     "incoming": "Llamada yaykuq",

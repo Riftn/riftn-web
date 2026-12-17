@@ -53,6 +53,7 @@ import { toast } from 'sonner';
 import { profilePath } from '@/lib/profile-path';
 import { stripBold } from '@/lib/bold-markup';
 import { ChatPetBadge } from '@/components/app/pet/ChatPetBadge';
+import { personName } from '@/lib/person-name';
 
 /**
  * One row of any of the chat tables. The columns are the same across all of
@@ -419,7 +420,7 @@ export function RealtimeChatPanel({
             ) : (
               messages.map((msg) => {
                 const avatarUrl = buildAvatarUrl(msg.wallet_address, msg.avatar_url);
-                const name = msg.display_name || msg.username || msg.wallet_address?.slice(0, 8) || _copy("copy.90395d452a30", { defaultValue: "Anon" });
+                const name = personName(msg, _copy("copy.90395d452a30", { defaultValue: "Anon" }));
                 const handle = msg.username;
                 const goToProfile = handle ? () => navigate(profilePath(handle)) : undefined;
                 const isMine = !!walletAddress && msg.wallet_address.toLowerCase() === walletAddress.toLowerCase();
@@ -538,7 +539,7 @@ export function RealtimeChatPanel({
       <ChatHoldSheet
         open={!!held}
         onOpenChange={(open) => { if (!open) setHeld(null); }}
-        preview={{ sender: heldMsg?.display_name || heldMsg?.username || heldMsg?.wallet_address?.slice(0, 8), text: heldMsg?.content }}
+        preview={{ sender: heldMsg ? personName(heldMsg) : undefined, text: heldMsg?.content }}
         quickReactions={isAuthenticated ? QUICK_CHAT_REACTIONS.slice(0, 6) : null}
         mine={heldMineReactions}
         onReact={(emoji) => { if (heldMsg) handleReact(heldMsg.id, emoji); }}

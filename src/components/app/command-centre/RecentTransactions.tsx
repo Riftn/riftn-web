@@ -17,6 +17,7 @@ import { getGiveawayPrizeFor, formatPrizeAmount } from '@/lib/worldCupGiveaway';
 import { cn } from '@/lib/utils';
 import { isDhb } from '@/components/app/DhbAmount';
 import { AppState } from '@/components/app/AppState';
+import { personName, personHandle } from '@/lib/person-name';
 
 const timeFilters = ['1h', '1d', '1w', '1m', 'Max'];
 const cardClass = "rounded-2xl p-5 max-h-[420px] overflow-y-auto bg-zinc-900 border border-zinc-800";
@@ -209,9 +210,7 @@ export function RecentTransactions() {
       const counterpartyAddr = isSender
         ? tip.receiver_address?.toLowerCase()
         : tip.sender_address?.toLowerCase();
-      const counterpartyName = usernameMap[counterpartyAddr]
-        ? `@${usernameMap[counterpartyAddr]}`
-        : `${counterpartyAddr?.slice(0, 6)}...${counterpartyAddr?.slice(-4)}`;
+      const counterpartyName = personHandle({ username: usernameMap[counterpartyAddr] }, _copy("copy.864c855e3d64", { defaultValue: "Someone" }));
 
       unified.push({
         id: tip.id,
@@ -286,8 +285,7 @@ export function RecentTransactions() {
     const existingTipKeys = new Set(unified.filter(u => u.type === 'tip' || u.type === 'transfer').map(u => `${Math.round(u.amount)}`));
     tipNotifications.forEach(noti => {
       const amount = noti.amount || 0;
-      const actorName = noti.actorUsername || noti.actor?.username || 
-        (noti.actorAddress ? `${noti.actorAddress.slice(0, 6)}...${noti.actorAddress.slice(-4)}` : _copy("copy.864c855e3d64", { defaultValue: "Someone" }));
+      const actorName = personName({ username: noti.actorUsername || noti.actor?.username }, _copy("copy.864c855e3d64", { defaultValue: "Someone" }));
       const amountStr = amount > 0 ? amount.toLocaleString(undefined, { maximumFractionDigits: 0 }) : '';
       
       // Deduplicate: skip if we already have a tip_record or on-chain entry with same amount at ~same time

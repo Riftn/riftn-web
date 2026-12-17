@@ -21,7 +21,7 @@ import { useAutoRetryFeed } from '@/hooks/use-auto-retry-feed';
 import { Loader2, Ticket } from "lucide-react";
 import RefreshCw from "@/components/ui/cut-icons/refresh";
 
-import ThumbsUp from "@/components/ui/cut-icons/like";
+import { PostLikeIcon } from '@/components/app/cards/PostLikeIcon';
 import MessageSquare from "@/components/ui/cut-icons/messages";
 
 import { ThemedIcon } from '@/components/app/war/WarHudIcon';
@@ -41,6 +41,7 @@ import { SponsoredAdCard } from '@/components/app/cards/SponsoredAdCard';
 import { useServedAds } from '@/hooks/use-ad-serving';
 import { useAuth } from '@/contexts/AuthContext';
 import { useAppTheme } from '@/contexts/ThemeContext';
+import { isLightChoice } from '@/lib/theme-light';
 import { SORT_OPTIONS, DEFAULT_FEED_SORT, DATE_FILTER_OPTIONS, CONTENT_TYPE_FILTERS, type SortOption, type DateFilterOption, type ContentTypeFilters } from '@/lib/feed-utils';
 import { usePersistedFeedFilter, usePersistedContentFilters } from '@/hooks/use-persisted-feed-filter';
 
@@ -182,7 +183,7 @@ function ContentTypeFilterSection({
 }) {
   const { t } = useI18n();
   const { theme, themeChoice } = useAppTheme();
-  const isLightTheme = (theme === 'light' || themeChoice === 'system-light');
+  const isLightTheme = isLightChoice(themeChoice);
   const { ref: fadeRef, style: fadeStyle } = useScrollFadeMask<HTMLDivElement>();
   return (
     <div className="flex flex-col gap-2">
@@ -316,7 +317,7 @@ function CollageView({ posts, onImageClick, loaderRef, isFetchingNextPage, hasNe
               )}
               <div data-grid-hover className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-3 sm:gap-5">
                 <div className="flex items-center gap-1 sm:gap-1.5 text-white">
-                  <ThumbsUp className="w-4 h-4 sm:w-5 sm:h-5" />
+                  <PostLikeIcon className="w-4 h-4 sm:w-5 sm:h-5" />
                   <span className="font-semibold text-xs sm:text-sm">{formatCount(post.likes)}</span>
                 </div>
                 <div className="flex items-center gap-1 sm:gap-1.5 text-white">
@@ -491,7 +492,7 @@ export function ImagesFeed({
   const { t: _copy } = _useCopy();
   const { t } = useI18n();
   const { theme, themeChoice } = useAppTheme();
-  const isLightTheme = (theme === 'light' || themeChoice === 'system-light');
+  const isLightTheme = isLightChoice(themeChoice);
   const hasAnimated = useRef(false);
   const isFetchingRef = useRef(false); // Synchronous fetch guard to prevent race conditions
   

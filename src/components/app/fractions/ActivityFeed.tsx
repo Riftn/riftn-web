@@ -22,6 +22,7 @@ import { ppvTokenLabel } from '@/lib/token-label';
 import { formatCount } from '@/lib/format-count';
 import { cn } from '@/lib/utils';
 import type { MarketActivityEvent, MarketActivityItem, MarketActivityPerson } from '@/hooks/use-market-activity';
+import { personName } from '@/lib/person-name';
 
 export interface ActivityNftTarget {
   chainId: number;
@@ -32,7 +33,7 @@ export interface ActivityNftTarget {
 /** Row height in px: avatar + two text lines + the item picture. */
 const ACTIVITY_ROW_H = 80;
 
-const nameOf = (p: MarketActivityPerson) => p.displayName || p.username || truncateAddress(p.address);
+const nameOf = (p: MarketActivityPerson) => personName(p, truncateAddress(p.address));
 const handleOf = (p: MarketActivityPerson) => p.username || p.address;
 
 function ago(iso: string, t: TFunction): string {

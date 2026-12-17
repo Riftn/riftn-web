@@ -1,9 +1,74 @@
 {
-  "whySeeing": {"menu": "لماذا أرى هذا؟", "title": "لماذا أرى هذا؟", "subtitle": "الأسباب الرئيسية لظهور هذا المنشور في خلاصتك.", "reasonBoosted": "إنه مُروَّج: دفع شخص ما لعرضه على عدد أكبر من الناس.", "reasonFollowing": "أنت تتابع {{name}}.", "reasonFollowedTag": "أنت تتابع {{topic}}.", "reasonTopic": "إنه عن {{topic}}.", "reasonPopular": "كثير من الناس يعجبون به ويعلّقون عليه.", "reasonNewCreator": "إنه من صانع محتوى جديد نساعد الناس على اكتشافه.", "reasonRecent": "نُشر خلال اليوم الماضي.", "reasonDiscover": "إنه هنا لمساعدتك على اكتشاف صنّاع محتوى غير الذين تتابعهم.", "tuneTitle": "خصّص خلاصتك", "more": "المزيد مثل هذا", "moreTopicHint": "تابع {{topic}} لتصل منشوراته إلى خلاصة المتابَعين", "moreCreatorHint": "تابع {{name}}", "moreDone": "حسنًا. سترى المزيد من المنشورات عن {{topic}}.", "fewer": "أقل مثل هذا", "fewerHint": "أخفِ هذا المنشور وشاهد أقل مما يشبهه", "mute": "كتم {{topic}}", "muteHint": "أخفِ المنشورات التي تحمل هذا الوسم من خلاصاتك. يمكنك التراجع في أي وقت من الكلمات المكتومة.", "muteDone": "تم كتم {{topic}}. المنشورات التي تحمله مخفية من خلاصاتك."},
-  "audienceWeeks": {"loadFailed": "تعذر تحميل جمهورك", "empty": "لا يوجد مشاهدون مسجلون في هذه الأسابيع بعد.", "soonBody": "سيظهر هنا المشاهدون الجدد والعائدون والمنتظمون والمتابعون أسبوعًا بأسبوع.", "soonTitle": "الجمهور حسب الأسبوع قادم قريبًا", "howCounted": "جدد: يرون منشوراتك لأول مرة. عائدون: رأوها من قبل. منتظمون: شاهدوا في 3 من آخر 4 أسابيع. المتابعون: مشاهدون يتابعونك. المشاهدون المسجلون فقط.", "perWeek": "المشاهدون أسبوعيًا", "followersShare": "{{pct}}% من المشاهدين", "followers": "المتابعون", "regular": "منتظمون", "returning": "عائدون", "new": "جدد", "last7": "آخر 7 أيام", "title": "الجمهور حسب الأسبوع"},
-  "charts": {"noPrevious": "لا يوجد سجل كافٍ لمقارنة هذا النطاق", "total": "الإجمالي", "previous": "الفترة السابقة", "change": "{{abs}} ({{pct}}%) مقارنة بالفترة السابقة", "compare": "قارن بالفترة السابقة"},
-  "buildActivity": {"loadingSource": "كايتحمل…", "sourceError": "ما قدرناش نحملو المصدر. عاود المحاولة", "parentFolder": "المجلد الرئيسي", "docsOnly": "توثيق فقط", "people": "ناس", "repositories": "مستودعات (Repositories)", "copyLink": "نسخ رابط Riftn Git", "linkCopied": "تنسخ الرابط", "share": "بارطاجي", "backToBuild": "← بناء"},
-  "upload": {"editVideo": "عدّل الفيديو"},
+  "chat": {
+    "invalidFile": "مرفق دردشة غير مدعوم.",
+    "emptyFile": "هذا الملف فارغ.",
+    "photoUploading": "جارٍ رفع الصورة",
+    "fileTooBig": "هذا الملف أكبر من {{size}} ميغابايت. اختر ملفًا أصغر."
+  },
+  "freeImages": {
+    "coverNote": "صور مجانية الاستخدام من الويب. عندما يطلب المالك نسب العمل إليه، تُضاف الإشارة إلى نهاية مقالك.",
+    "coverCredit": "صورة الغلاف: {{creator}}، {{license}}، عبر {{source}}"
+  },
+  "whySeeing": {
+    "menu": "لماذا أرى هذا؟",
+    "title": "لماذا أرى هذا؟",
+    "subtitle": "الأسباب الرئيسية لظهور هذا المنشور في خلاصتك.",
+    "reasonBoosted": "إنه مُروَّج: دفع شخص ما لعرضه على عدد أكبر من الناس.",
+    "reasonFollowing": "أنت تتابع {{name}}.",
+    "reasonFollowedTag": "أنت تتابع {{topic}}.",
+    "reasonTopic": "إنه عن {{topic}}.",
+    "reasonPopular": "كثير من الناس يعجبون به ويعلّقون عليه.",
+    "reasonNewCreator": "إنه من صانع محتوى جديد نساعد الناس على اكتشافه.",
+    "reasonRecent": "نُشر خلال اليوم الماضي.",
+    "reasonDiscover": "إنه هنا لمساعدتك على اكتشاف صنّاع محتوى غير الذين تتابعهم.",
+    "tuneTitle": "خصّص خلاصتك",
+    "more": "المزيد مثل هذا",
+    "moreTopicHint": "تابع {{topic}} لتصل منشوراته إلى خلاصة المتابَعين",
+    "moreCreatorHint": "تابع {{name}}",
+    "moreDone": "حسنًا. سترى المزيد من المنشورات عن {{topic}}.",
+    "fewer": "أقل مثل هذا",
+    "fewerHint": "أخفِ هذا المنشور وشاهد أقل مما يشبهه",
+    "mute": "كتم {{topic}}",
+    "muteHint": "أخفِ المنشورات التي تحمل هذا الوسم من خلاصاتك. يمكنك التراجع في أي وقت من الكلمات المكتومة.",
+    "muteDone": "تم كتم {{topic}}. المنشورات التي تحمله مخفية من خلاصاتك."
+  },
+  "audienceWeeks": {
+    "loadFailed": "تعذر تحميل جمهورك",
+    "empty": "لا يوجد مشاهدون مسجلون في هذه الأسابيع بعد.",
+    "soonBody": "سيظهر هنا المشاهدون الجدد والعائدون والمنتظمون والمتابعون أسبوعًا بأسبوع.",
+    "soonTitle": "الجمهور حسب الأسبوع قادم قريبًا",
+    "howCounted": "جدد: يرون منشوراتك لأول مرة. عائدون: رأوها من قبل. منتظمون: شاهدوا في 3 من آخر 4 أسابيع. المتابعون: مشاهدون يتابعونك. المشاهدون المسجلون فقط.",
+    "perWeek": "المشاهدون أسبوعيًا",
+    "followersShare": "{{pct}}% من المشاهدين",
+    "followers": "المتابعون",
+    "regular": "منتظمون",
+    "returning": "عائدون",
+    "new": "جدد",
+    "last7": "آخر 7 أيام",
+    "title": "الجمهور حسب الأسبوع"
+  },
+  "charts": {
+    "noPrevious": "لا يوجد سجل كافٍ لمقارنة هذا النطاق",
+    "total": "الإجمالي",
+    "previous": "الفترة السابقة",
+    "change": "{{abs}} ({{pct}}%) مقارنة بالفترة السابقة",
+    "compare": "قارن بالفترة السابقة"
+  },
+  "buildActivity": {
+    "loadingSource": "كايتحمل…",
+    "sourceError": "ما قدرناش نحملو المصدر. عاود المحاولة",
+    "parentFolder": "المجلد الرئيسي",
+    "docsOnly": "توثيق فقط",
+    "people": "ناس",
+    "repositories": "مستودعات (Repositories)",
+    "copyLink": "نسخ رابط Riftn Git",
+    "linkCopied": "تنسخ الرابط",
+    "share": "بارطاجي",
+    "backToBuild": "← بناء"
+  },
+  "upload": {
+    "editVideo": "عدّل الفيديو"
+  },
   "collected": {
     "removeShown": "حيد {{name}} من المحفظة ديالك",
     "oldestFirst": "القديم اللول",
@@ -875,6 +940,10 @@
     "heading": "شورتس Riftn"
   },
   "settings": {
+    "christmasDecor": "زينة النويل",
+    "christmasDecorDesc": "إيكونات وضواو ديال العيد حتى 6 يناير",
+    "doubleTapReactionDesc": "على الهواتف، انقر مرتين على منشور لإرسال هذا التفاعل. اضغط مطولًا لاختيار تفاعل آخر.",
+    "doubleTapReaction": "التفاعل بالنقر المزدوج",
     "notificationShowCount": "بيّن العدد على الناقوس",
     "notificationShowCountDesc": "شوف شحال من إشعار ما تقراش بلاصة غير الضو",
     "messagesShowCount": "بيّن العدد على الرسائل",
@@ -2373,7 +2442,34 @@
   },
   "features": {
     "videoEditFailed": "ما قدرناش نصيفطو هاد الفيديو. دير إلغاء باش تخلي الفيديو الأصلي.",
-    "topBuilders": {"showEveryone_other": "ورّي كاع {{count}} اللي بناو", "showEveryone_one": "ورّي {{count}} اللي بنا", "replyBreakdown": "{{shipped}} تصيفط ({{sp}}) · {{votes}} ديال التصويتات ({{vp}}) · {{comments}} ديال التعليقات + {{replies}} ديال الردود ({{cp}})", "infoReply": "على أول رد ديالك من بعد كل ميساج ديال المساعد فالبناء ديالك (حتى لـ {{n}} لكل بناء)", "commentCap": "التعليقات كتربح حتى لـ {{n}} نقطة فكل فترة. الردود على البناء كتحسب زيادة، حتى لـ {{r}} نقطة لكل بناء.", "you": "أنت", "votes": "الأصوات", "viewProfile": "عرض الملف الشخصي", "title": "أحسن البنايين", "showMore": "بيّن {{n}} كثر", "showLess": "عرض أقل", "shipped": "تنجزو", "pts": "{{n}} نقطة", "pt": "1 نقطة", "points": "النقط", "month": "هاد الشهر", "join": "نشر prompt يتطلق باش تدخل للترتيب", "infoVote": "على كل تصويت على الطلبات ديالك", "infoTitle": "كيفاش خدامين النقط", "infoShipped": "على كل طلب تطلق", "infoLabel": "كيفاش خدامين النقط", "infoComment": "على كل تعليق على طلب ديال شي واحد آخر", "gap": "{{n}} نقطة باش تفوت {{name}}", "comments": "التعليقات", "allTime": "كل الوقت"},
+    "topBuilders": {
+      "splitBreakdown": "{{shipped}} إطلاق ({{sp}}) · {{votes}} تصويت إيجابي ({{vp}}) · {{comments}} تعليق ({{cp}}) · {{replies}} رد على Build ({{rp}})",
+      "showEveryone_other": "ورّي كاع {{count}} اللي بناو",
+      "showEveryone_one": "ورّي {{count}} اللي بنا",
+      "replyBreakdown": "{{shipped}} تصيفط ({{sp}}) · {{votes}} ديال التصويتات ({{vp}}) · {{comments}} ديال التعليقات + {{replies}} ديال الردود ({{cp}})",
+      "infoReply": "على أول رد ديالك من بعد كل ميساج ديال المساعد فالبناء ديالك (حتى لـ {{n}} لكل بناء)",
+      "commentCap": "التعليقات كتربح حتى لـ {{n}} نقطة فكل فترة. الردود على البناء كتحسب زيادة، حتى لـ {{r}} نقطة لكل بناء.",
+      "you": "أنت",
+      "votes": "الأصوات",
+      "viewProfile": "عرض الملف الشخصي",
+      "title": "أحسن البنايين",
+      "showMore": "بيّن {{n}} كثر",
+      "showLess": "عرض أقل",
+      "shipped": "تنجزو",
+      "pts": "{{n}} نقطة",
+      "pt": "1 نقطة",
+      "points": "النقط",
+      "month": "هاد الشهر",
+      "join": "نشر prompt يتطلق باش تدخل للترتيب",
+      "infoVote": "على كل تصويت على الطلبات ديالك",
+      "infoTitle": "كيفاش خدامين النقط",
+      "infoShipped": "على كل طلب تطلق",
+      "infoLabel": "كيفاش خدامين النقط",
+      "infoComment": "على كل تعليق على طلب ديال شي واحد آخر",
+      "gap": "{{n}} نقطة باش تفوت {{name}}",
+      "comments": "التعليقات",
+      "allTime": "كل الوقت"
+    },
     "prompts": "المطالبات",
     "queued": "في قائمة الانتظار",
     "promptPageTitle": "ابني",
@@ -2715,6 +2811,16 @@
   "tv": {
     "filterCountries": "الدول",
     "filterThemes": "المواضيع",
+    "filterMovies": "أفلام",
+    "filterSports": "رياضة",
+    "themeBusiness": "أعمال",
+    "themeEntertainment": "ترفيه",
+    "themeEducation": "تعليم",
+    "themeKids": "أطفال",
+    "themeMusic": "موسيقى",
+    "themeNews": "أخبار",
+    "themeReligious": "ديني",
+    "themeOther": "أخرى",
     "sortMostChannels": "الأكثر قنوات",
     "sortAZ": "من أ إلى ي",
     "filterCountry": "البلاد",
@@ -3470,6 +3576,7 @@
     "requestSeeIt": "شاهده على Build"
   },
   "comments": {
+    "attachUploadFailed": "تعذّر إرفاق هذا الملف. تحقّق من اتصالك وحاول مرة أخرى.",
     "reportComment": "الإبلاغ عن التعليق",
     "reportCommentTitle": "الإبلاغ عن هذا التعليق",
     "reportCommentDescription": "أخبرنا ما هو الخطأ في هذا التعليق وسيقوم المشرفون لدينا بمراجعته.",
@@ -4603,6 +4710,24 @@
     }
   },
   "superpowers": {
+    "flareNotified_other": "{{label}} أبلغ {{count}} أشخاص",
+    "flareNotified_one": "{{label}} أبلغ {{count}} شخص",
+    "errors": {
+      "flareFailed": "تعذر إرسال Signal Flare",
+      "tooManyRunning": "يمكنك تشغيل أو جدولة {{max}} تعزيزات في وقت واحد",
+      "matureBlocked": "لا يمكن تعزيز منشورات البالغين إلى الخلاصة العامة",
+      "ownPostsOnly": "يمكنك تعزيز منشوراتك فقط",
+      "publicOnly": "يمكن تعزيز المنشورات العامة فقط",
+      "postUnavailable": "هذا المنشور غير متاح",
+      "notAvailable": "هذه القدرة الخارقة غير متاحة بعد",
+      "unlocksAt": "يُفتح {{power}} عند {{tier}}",
+      "needsBadge": "تحتاج SuperPowers إلى شارة تخزين. قم بتخزين الرموز لفتحها.",
+      "notificationNoSchedule": "تُرسل قدرات الإشعارات فورًا ولا يمكن جدولتها",
+      "boostsUsedUp": "لقد استخدمت كل التعزيزات الخاصة بك ({{total}}) في هذه الدورة. المزيد في {{date}}.",
+      "flaresUsedUp": "لقد استخدمت كل Signal Flares الخاصة بك ({{total}}) في هذه الدورة. المزيد في {{date}}.",
+      "flareAlreadySent": "لقد أرسلت بالفعل flare لهذا المنشور",
+      "flareCooldown": "يمكنك إرسال Signal Flare واحد كل 24 ساعة"
+    },
     "title": "القوى الخارقة",
     "intro": "الشارة كتشري أكثر من الرسمة اللي حدا سميتك. كل جوج سيمانات كتمنح تعزيزات — كل وحدة كتحط بوست فالبلاصة اللي فوق الفيد الرئيسي. تلطاش مستوى، تلطاش قوة، فتح وحد فكل درجة.",
     "boost": "تعزيز",
@@ -5126,7 +5251,13 @@
     "shopAllowanceUsed": "{{allowance}} من {{allowance}} مستعملة. دير ستيكينغ لتوكنز Riftn أكثر باش تاخد شارة أعلى و بلاصة أخرى."
   },
   "stages": {
-    "crowdEnergy": {"onFire": "مشتعل", "buzzing": "متحمس", "warming": "يسخن", "quiet": "هادئ", "title": "طاقة الجمهور"},
+    "crowdEnergy": {
+      "onFire": "مشتعل",
+      "buzzing": "متحمس",
+      "warming": "يسخن",
+      "quiet": "هادئ",
+      "title": "طاقة الجمهور"
+    },
     "lowerHand": "هبّط يدك",
     "raiseHand": "طلّع يدك",
     "show": "ورّي",
@@ -8353,6 +8484,9 @@
     "notEnoughTokensForBounty": "ما كافيينش التوكنز. محتاج {{need}} توكنز ولكن عندك {{have}}."
   },
   "events": {
+    "coverUploadFailed": "تعذّر رفع الصورة. جرّب صورة أخرى أو أزِلها.",
+    "removeCover": "إزالة الصورة",
+    "changeCover": "تغيير الصورة",
     "seoTitle": "الأحداث: اللقاءات والفعاليات المجتمعية على Riftn",
     "seoDescription": "تصفح فعاليات مجتمع Riftn القادمة، ورد على الدعوة للقاء واستضافة فعالياتك الخاصة على المنصة الاجتماعية اللامركزية المملوكة للمستخدم.",
     "defaultSeoDescription": "حدث مجتمعي على Riftn.",
@@ -9355,6 +9489,8 @@
     "yourChannelHint": "الصق عنوان قناتك — المقبض يعمل من تلقاء نفسه أيضًا."
   },
   "calls": {
+    "reconnecting": "جارٍ إعادة الاتصال...",
+    "ringing": "جارٍ الرنين...",
     "voiceCall": "مكالمة صوتية من Riftn",
     "videoCall": "مكالمة فيديو من Riftn",
     "incoming": "مكالمة واردة",

@@ -10,6 +10,7 @@ import { getMuteList, unmuteUser, type MutedUser } from '@/lib/api/dehub/mutes';
 import { buildAvatarUrl } from '@/lib/media-url';
 import { cn } from '@/lib/utils';
 import { SETTINGS_CONTROL_CLASS, SETTINGS_HEADING_CLASS } from './SettingsRow';
+import { personName } from '@/lib/person-name';
 
 /**
  * Settings > Privacy > Muted Accounts: everyone muted from a profile, post or
@@ -40,7 +41,7 @@ export function MutedUsersSection() {
       for (const group of ['mute-list', 'unified-feed', 'dehub-feed']) {
         void queryClient.invalidateQueries({ queryKey: [group] });
       }
-      const name = user.displayName || (user.username ? `@${user.username}` : `${user.address.slice(0, 6)}…`);
+      const name = personName(user);
       toast.success(t('mutedPosts.unmuted', { name, defaultValue: 'Unmuted {{name}}' }));
     } catch {
       toast.error(t('mutedPosts.failed', 'Couldn’t unmute. Try again.'));
@@ -63,7 +64,7 @@ export function MutedUsersSection() {
       ) : (
         <div className="space-y-2">
           {items.map((user) => {
-            const label = user.displayName || user.username || `${user.address.slice(0, 6)}…${user.address.slice(-4)}`;
+            const label = personName(user);
             const picture = user.avatarImageUrl ? buildAvatarUrl(user.address, user.avatarImageUrl, 80) : undefined;
             return (
               <div

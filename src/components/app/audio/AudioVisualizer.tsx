@@ -33,6 +33,7 @@ import Pause from "@/components/ui/cut-icons/pause";
 import { MediaControlIcon } from '@/components/app/video/MediaControlIcon';
 import { useVideoScrubZone } from '@/hooks/use-video-scrub-zone';
 import { useAppTheme } from '@/contexts/ThemeContext';
+import { isLightChoice } from '@/lib/theme-light';
 import { isCanvasTheme } from '@/lib/canvas-themes';
 import { cn } from '@/lib/utils';
 import { registerOffDocumentMedia } from '@/lib/pause-media-in';
@@ -255,6 +256,7 @@ const HUE_GRADIENT =
 
 const STATIC_BAR_COUNT = 100;
 const MAX_WAVEFORM_DECODE_SECONDS = 120;
+const WAVEFORM_AFTER_PLAY_MS = 2500;
 /** CSS px of the studio animation that runs on under the deck (audio-studio.css). */
 const STUDIO_BLEED = 44;
 /** Matches `fftSize: 256` below — an idle frame has to be the analyser's size. */
@@ -390,7 +392,7 @@ export function AudioVisualizer({
   const adoptionPendingRef = useRef<boolean | null>(null);
 
   const { theme, themeChoice } = useAppTheme();
-  const isLightTheme = (theme === 'light' || themeChoice === 'system-light');
+  const isLightTheme = isLightChoice(themeChoice);
   const studioLayout = isCanvasTheme(theme) || theme === 'system' || isLightTheme;
   const visualizerLight = isLightTheme && !studioLayout;
   // Themes without the studio deck keep the card's own shape, so the loading
@@ -465,10 +467,12 @@ export function AudioVisualizer({
     if (!isActiveClaim || !Number.isFinite(duration) || duration <= 0 || duration > MAX_WAVEFORM_DECODE_SECONDS) return;
     if (!isPlaying && (waveformOnPlay || !decodeEnabled)) return;
     let stale = false;
-    decodeAudioWaveform(audioUrl, STATIC_BAR_COUNT, (peaks) => {
+    // A tap's waveform waits for the song to get going: fetching the whole
+    // file beside the first buffer split the line and held the first sound back.
+    const timer = setTimeout(() => decodeAudioWaveform(audioUrl, STATIC_BAR_COUNT, (peaks) => {
       if (!stale) setWaveformPeaks(peaks);
-    });
-    return () => { stale = true; };
+    }), waveformOnPlay && isPlaying ? WAVEFORM_AFTER_PLAY_MS : 0);
+    return () => { stale = true; clearTimeout(timer); };
   }, [audioUrl, decodeEnabled, duration, isActiveClaim, waveformOnPlay, isPlaying]);
 
   /**

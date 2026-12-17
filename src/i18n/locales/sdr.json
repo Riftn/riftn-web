@@ -1,9 +1,74 @@
 {
-  "whySeeing": {"menu": "मुझे यह क्यों दिख रहा है?", "title": "मुझे यह क्यों दिख रहा है?", "subtitle": "यह पोस्ट आपकी फ़ीड में होने के मुख्य कारण।", "reasonBoosted": "यह बूस्ट की गई है: किसी ने इसे ज़्यादा लोगों को दिखाने के लिए भुगतान किया है।", "reasonFollowing": "आप {{name}} को फ़ॉलो करते हैं।", "reasonFollowedTag": "आप {{topic}} को फ़ॉलो करते हैं।", "reasonTopic": "यह {{topic}} के बारे में है।", "reasonPopular": "बहुत से लोग इसे लाइक कर रहे हैं और इस पर कमेंट कर रहे हैं।", "reasonNewCreator": "यह एक नए क्रिएटर की है, जिन्हें खोजने में हम लोगों की मदद कर रहे हैं।", "reasonRecent": "यह पिछले एक दिन में पोस्ट की गई थी।", "reasonDiscover": "यह आपको फ़ॉलो किए गए क्रिएटर के अलावा दूसरे क्रिएटर खोजने में मदद के लिए है।", "tuneTitle": "अपनी फ़ीड ट्यून करें", "more": "ऐसी और", "moreTopicHint": "{{topic}} को फ़ॉलो करें ताकि इसकी पोस्ट आपकी फ़ॉलोइंग फ़ीड में आएँ", "moreCreatorHint": "{{name}} को फ़ॉलो करें", "moreDone": "ठीक है। आपको {{topic}} के बारे में और पोस्ट दिखेंगी।", "fewer": "ऐसी कम", "fewerHint": "यह पोस्ट छिपाएँ और ऐसी कम देखें", "mute": "{{topic}} म्यूट करें", "muteHint": "इस टैग वाली पोस्ट अपनी फ़ीड से छिपाएँ। म्यूट किए गए शब्द में कभी भी पहले जैसा करें।", "muteDone": "{{topic}} म्यूट किया गया। इसके साथ वाली पोस्ट आपकी फ़ीड से छिपा दी गई हैं।"},
-  "audienceWeeks": {"loadFailed": "आपके दर्शक लोड नहीं हो सके", "empty": "इन सप्ताहों में अभी कोई साइन-इन दर्शक नहीं।", "soonBody": "नए, लौटने वाले और नियमित दर्शक और फ़ॉलोअर यहाँ हर सप्ताह दिखेंगे।", "soonTitle": "सप्ताह के अनुसार दर्शक जल्द आ रहा है", "howCounted": "नए: पहली बार आपकी पोस्ट देख रहे हैं। लौटने वाले: पहले देख चुके हैं। नियमित: पिछले 4 में से 3 सप्ताह देखा। फ़ॉलोअर: दर्शक जो आपको फ़ॉलो करते हैं। केवल साइन-इन दर्शक।", "perWeek": "प्रति सप्ताह दर्शक", "followersShare": "{{pct}}% दर्शक", "followers": "फ़ॉलोअर", "regular": "नियमित", "returning": "लौटने वाले", "new": "नए", "last7": "पिछले 7 दिन", "title": "सप्ताह के अनुसार दर्शक"},
-  "charts": {"noPrevious": "इस अवधि की तुलना के लिए पर्याप्त इतिहास नहीं है", "total": "कुल", "previous": "पिछली अवधि", "change": "पिछली अवधि की तुलना में {{abs}} ({{pct}}%)", "compare": "पिछली अवधि से तुलना करें"},
-  "buildActivity": {"loadingSource": "लोड होवत हे…", "sourceError": "स्रोत लोड नई हो पाइलक। फेर कोशिश करा", "parentFolder": "मूल फोल्डर", "docsOnly": "खाली दस्तावेजीकरण", "people": "मनखे", "repositories": "रिपॉजिटरी", "copyLink": "Riftn Git लिंक कॉपी करा", "linkCopied": "लिंक कॉपी हो गेल", "share": "साझा करा", "backToBuild": "← Build"},
-  "upload": {"editVideo": "वीडियो बदला"},
+  "chat": {
+    "invalidFile": "यह चैट अटैचमेंट समर्थित नहीं है।",
+    "emptyFile": "यह फ़ाइल खाली है।",
+    "photoUploading": "फ़ोटो अपलोड हो रही है",
+    "fileTooBig": "यह फ़ाइल {{size}} MB से बड़ी है। कोई छोटी फ़ाइल चुनें।"
+  },
+  "freeImages": {
+    "coverNote": "वेब से मुफ़्त में इस्तेमाल होने वाली फ़ोटो। जब मालिक श्रेय मांगता है, तो वह आपके लेख के अंत में जोड़ दिया जाता है।",
+    "coverCredit": "कवर फ़ोटो: {{creator}}, {{license}}, {{source}} के माध्यम से"
+  },
+  "whySeeing": {
+    "menu": "मुझे यह क्यों दिख रहा है?",
+    "title": "मुझे यह क्यों दिख रहा है?",
+    "subtitle": "यह पोस्ट आपकी फ़ीड में होने के मुख्य कारण।",
+    "reasonBoosted": "यह बूस्ट की गई है: किसी ने इसे ज़्यादा लोगों को दिखाने के लिए भुगतान किया है।",
+    "reasonFollowing": "आप {{name}} को फ़ॉलो करते हैं।",
+    "reasonFollowedTag": "आप {{topic}} को फ़ॉलो करते हैं।",
+    "reasonTopic": "यह {{topic}} के बारे में है।",
+    "reasonPopular": "बहुत से लोग इसे लाइक कर रहे हैं और इस पर कमेंट कर रहे हैं।",
+    "reasonNewCreator": "यह एक नए क्रिएटर की है, जिन्हें खोजने में हम लोगों की मदद कर रहे हैं।",
+    "reasonRecent": "यह पिछले एक दिन में पोस्ट की गई थी।",
+    "reasonDiscover": "यह आपको फ़ॉलो किए गए क्रिएटर के अलावा दूसरे क्रिएटर खोजने में मदद के लिए है।",
+    "tuneTitle": "अपनी फ़ीड ट्यून करें",
+    "more": "ऐसी और",
+    "moreTopicHint": "{{topic}} को फ़ॉलो करें ताकि इसकी पोस्ट आपकी फ़ॉलोइंग फ़ीड में आएँ",
+    "moreCreatorHint": "{{name}} को फ़ॉलो करें",
+    "moreDone": "ठीक है। आपको {{topic}} के बारे में और पोस्ट दिखेंगी।",
+    "fewer": "ऐसी कम",
+    "fewerHint": "यह पोस्ट छिपाएँ और ऐसी कम देखें",
+    "mute": "{{topic}} म्यूट करें",
+    "muteHint": "इस टैग वाली पोस्ट अपनी फ़ीड से छिपाएँ। म्यूट किए गए शब्द में कभी भी पहले जैसा करें।",
+    "muteDone": "{{topic}} म्यूट किया गया। इसके साथ वाली पोस्ट आपकी फ़ीड से छिपा दी गई हैं।"
+  },
+  "audienceWeeks": {
+    "loadFailed": "आपके दर्शक लोड नहीं हो सके",
+    "empty": "इन सप्ताहों में अभी कोई साइन-इन दर्शक नहीं।",
+    "soonBody": "नए, लौटने वाले और नियमित दर्शक और फ़ॉलोअर यहाँ हर सप्ताह दिखेंगे।",
+    "soonTitle": "सप्ताह के अनुसार दर्शक जल्द आ रहा है",
+    "howCounted": "नए: पहली बार आपकी पोस्ट देख रहे हैं। लौटने वाले: पहले देख चुके हैं। नियमित: पिछले 4 में से 3 सप्ताह देखा। फ़ॉलोअर: दर्शक जो आपको फ़ॉलो करते हैं। केवल साइन-इन दर्शक।",
+    "perWeek": "प्रति सप्ताह दर्शक",
+    "followersShare": "{{pct}}% दर्शक",
+    "followers": "फ़ॉलोअर",
+    "regular": "नियमित",
+    "returning": "लौटने वाले",
+    "new": "नए",
+    "last7": "पिछले 7 दिन",
+    "title": "सप्ताह के अनुसार दर्शक"
+  },
+  "charts": {
+    "noPrevious": "इस अवधि की तुलना के लिए पर्याप्त इतिहास नहीं है",
+    "total": "कुल",
+    "previous": "पिछली अवधि",
+    "change": "पिछली अवधि की तुलना में {{abs}} ({{pct}}%)",
+    "compare": "पिछली अवधि से तुलना करें"
+  },
+  "buildActivity": {
+    "loadingSource": "लोड होवत हे…",
+    "sourceError": "स्रोत लोड नई हो पाइलक। फेर कोशिश करा",
+    "parentFolder": "मूल फोल्डर",
+    "docsOnly": "खाली दस्तावेजीकरण",
+    "people": "मनखे",
+    "repositories": "रिपॉजिटरी",
+    "copyLink": "Riftn Git लिंक कॉपी करा",
+    "linkCopied": "लिंक कॉपी हो गेल",
+    "share": "साझा करा",
+    "backToBuild": "← Build"
+  },
+  "upload": {
+    "editVideo": "वीडियो बदला"
+  },
   "collected": {
     "removeShown": "अपन बटुआ से {{name}} हटाव",
     "oldestFirst": "सबसे पुराना पहिले",
@@ -948,6 +1013,10 @@
     "heading": "Riftn शॉर्ट्स"
   },
   "settings": {
+    "christmasDecor": "क्रिसमस कर सजावट",
+    "christmasDecorDesc": "6 जनवरी तक परब कर आइकन आउर रोसनी",
+    "doubleTapReactionDesc": "फ़ोन पर, यह भेजने के लिए किसी पोस्ट पर डबल टैप करें। दूसरा रिएक्शन चुनने के लिए दबाकर रखें।",
+    "doubleTapReaction": "डबल टैप रिएक्शन",
     "notificationShowCount": "घंटी में संख्या देखावा",
     "notificationShowCountDesc": "खाली चमक कर बदले केतना नोटिफिकेसन बिना पढ़ल हे ऊ देखा",
     "messagesShowCount": "मैसेज में संख्या देखावा",
@@ -2446,7 +2515,34 @@
   },
   "features": {
     "videoEditFailed": "ई वीडियो बाहर निर्यात नई हो पाइलक। असली वाला रखे खातिर रद्द करा।",
-    "topBuilders": {"showEveryone_other": "सब {{count}} बनावे वाला मनखे देखावा", "showEveryone_one": "{{count}} बनावे वाला मनखे देखावा", "replyBreakdown": "{{shipped}} भेजल गेल ({{sp}}) · {{votes}} अपवोट ({{vp}}) · {{comments}} टिप्पणी + {{replies}} जवाब ({{cp}})", "infoReply": "अपन Build में हर Assistant संदेश के बाद पहिल जवाब बर ({{n}} प्रति Build तक)", "commentCap": "टिप्पणी से हर अवधि में {{n}} अंक तक मिलथे। Build के जवाब एकर ऊपर गिनल जाथे, हर Build में {{r}} अंक तक।", "you": "आप", "votes": "Oylar", "viewProfile": "प्रोफाइल देखें", "title": "टॉप बिल्डर", "showMore": "आउर {{n}} देखावा", "showLess": "Kam gatividhi dekho", "shipped": "भेज देल गेलक", "pts": "{{n}} अंक", "pt": "1 अंक", "points": "अंक", "month": "ई महीना", "join": "बोर्ड में आवे ले अइसन प्रॉम्प्ट डाला जे पूरा होय", "infoVote": "तोहर अनुरोध में हर अपवोट ले", "infoTitle": "अंक कइसे मिलेला", "infoShipped": "हर पूरा अनुरोध ले", "infoLabel": "अंक कइसे मिलेला", "infoComment": "दोसर कर अनुरोध में हर कमेंट ले", "gap": "{{name}} से आगे जाए ले {{n}} अंक", "comments": "कमेन्ट", "allTime": "Tüm zamanlar"},
+    "topBuilders": {
+      "splitBreakdown": "{{shipped}} प्रकाशित ({{sp}}) · {{votes}} अपवोट ({{vp}}) · {{comments}} टिप्पणियाँ ({{cp}}) · {{replies}} Build जवाब ({{rp}})",
+      "showEveryone_other": "सब {{count}} बनावे वाला मनखे देखावा",
+      "showEveryone_one": "{{count}} बनावे वाला मनखे देखावा",
+      "replyBreakdown": "{{shipped}} भेजल गेल ({{sp}}) · {{votes}} अपवोट ({{vp}}) · {{comments}} टिप्पणी + {{replies}} जवाब ({{cp}})",
+      "infoReply": "अपन Build में हर Assistant संदेश के बाद पहिल जवाब बर ({{n}} प्रति Build तक)",
+      "commentCap": "टिप्पणी से हर अवधि में {{n}} अंक तक मिलथे। Build के जवाब एकर ऊपर गिनल जाथे, हर Build में {{r}} अंक तक।",
+      "you": "आप",
+      "votes": "Oylar",
+      "viewProfile": "प्रोफाइल देखें",
+      "title": "टॉप बिल्डर",
+      "showMore": "आउर {{n}} देखावा",
+      "showLess": "Kam gatividhi dekho",
+      "shipped": "भेज देल गेलक",
+      "pts": "{{n}} अंक",
+      "pt": "1 अंक",
+      "points": "अंक",
+      "month": "ई महीना",
+      "join": "बोर्ड में आवे ले अइसन प्रॉम्प्ट डाला जे पूरा होय",
+      "infoVote": "तोहर अनुरोध में हर अपवोट ले",
+      "infoTitle": "अंक कइसे मिलेला",
+      "infoShipped": "हर पूरा अनुरोध ले",
+      "infoLabel": "अंक कइसे मिलेला",
+      "infoComment": "दोसर कर अनुरोध में हर कमेंट ले",
+      "gap": "{{name}} से आगे जाए ले {{n}} अंक",
+      "comments": "कमेन्ट",
+      "allTime": "Tüm zamanlar"
+    },
     "prompts": "Prompts",
     "queued": "क्यूमा राखिएको",
     "promptPageTitle": "बनावा",
@@ -2788,6 +2884,16 @@
   "tv": {
     "filterCountries": "देश",
     "filterThemes": "थीम",
+    "filterMovies": "फिलिम",
+    "filterSports": "खेल-कूद",
+    "themeBusiness": "बिजनेस",
+    "themeEntertainment": "मनोरंजन",
+    "themeEducation": "शिक्षा",
+    "themeKids": "बच्चा",
+    "themeMusic": "संगीत",
+    "themeNews": "खबर",
+    "themeReligious": "धार्मिक",
+    "themeOther": "अन्य",
     "sortMostChannels": "सबसे ज़्यादा चैनल",
     "sortAZ": "A से Z",
     "filterCountry": "देश",
@@ -3434,6 +3540,7 @@
     "requestSeeIt": "बनावे में देखू"
   },
   "comments": {
+    "attachUploadFailed": "वह फ़ाइल अटैच नहीं हो सकी। अपना कनेक्शन जाँचें और फिर से कोशिश करें।",
     "reportComment": "टिप्पणी कर सिकायत करा",
     "reportCommentTitle": "ई टिप्पणी कर सिकायत करा",
     "reportCommentDescription": "हमरे के बतावा कि ई टिप्पणी में का गलत हे, हमरे कर मॉडरेटर एके जाँचबयँ।",
@@ -4557,6 +4664,24 @@
     }
   },
   "superpowers": {
+    "flareNotified_other": "{{label}} ने {{count}} लोगों को सूचित किया",
+    "flareNotified_one": "{{label}} ने {{count}} व्यक्ति को सूचित किया",
+    "errors": {
+      "flareFailed": "यह Signal Flare नहीं भेजा जा सका",
+      "tooManyRunning": "आप एक साथ {{max}} बूस्ट चालू या कतार में रख सकते हैं",
+      "matureBlocked": "वयस्क पोस्ट सार्वजनिक फ़ीड पर बूस्ट नहीं की जा सकतीं",
+      "ownPostsOnly": "आप केवल अपनी पोस्ट बूस्ट कर सकते हैं",
+      "publicOnly": "केवल सार्वजनिक पोस्ट ही बूस्ट की जा सकती हैं",
+      "postUnavailable": "यह पोस्ट उपलब्ध नहीं है",
+      "notAvailable": "यह सुपरपावर अभी उपलब्ध नहीं है",
+      "unlocksAt": "{{power}} {{tier}} पर अनलॉक होता है",
+      "needsBadge": "SuperPowers के लिए स्टेकिंग बैज चाहिए। इन्हें अनलॉक करने के लिए टोकन स्टेक करें।",
+      "notificationNoSchedule": "नोटिफ़िकेशन पावर तुरंत भेजी जाती हैं और शेड्यूल नहीं की जा सकतीं",
+      "boostsUsedUp": "आपने इस चक्र में अपने सभी {{total}} बूस्ट इस्तेमाल कर लिए हैं। और {{date}} को।",
+      "flaresUsedUp": "आपने इस चक्र में अपने सभी {{total}} Signal Flares इस्तेमाल कर लिए हैं। और {{date}} को।",
+      "flareAlreadySent": "आप इस पोस्ट के लिए पहले ही flare भेज चुके हैं",
+      "flareCooldown": "आप हर 24 घंटे में एक Signal Flare भेज सकते हैं"
+    },
     "title": "सुपरपावर",
     "intro": "बैज तोहर नाम बगल के कला से बेसी देवेला। हर पखवाड़ा ई बूस्ट देवेला जे पोस्ट के होम फीड के सबले ऊपर रखेला। तेरह स्तर, बारह ताकत, आउर हर सीढ़ी में बेसी हिस्सा।",
     "boost": "बूस्ट",
@@ -5079,7 +5204,13 @@
     "shopAllowanceUsed": "{{allowance}} में से {{allowance}} उपयोग होलक। ऊँचा बैज आउर दोसर जगह ले आउर Riftn टोकन स्टेक करा।"
   },
   "stages": {
-    "crowdEnergy": {"onFire": "धमाकेदार", "buzzing": "जोश में", "warming": "गरमा रहा है", "quiet": "शांत", "title": "भीड़ की ऊर्जा"},
+    "crowdEnergy": {
+      "onFire": "धमाकेदार",
+      "buzzing": "जोश में",
+      "warming": "गरमा रहा है",
+      "quiet": "शांत",
+      "title": "भीड़ की ऊर्जा"
+    },
     "lowerHand": "हाथ नीचे करऽ",
     "raiseHand": "हाथ ऊपर करऽ",
     "show": "देखाव",
@@ -8306,6 +8437,9 @@
     "notEnoughTokensForBounty": "पूरा टोकन नखे। {{need}} टोकन चाही मगर {{have}} हे।"
   },
   "events": {
+    "coverUploadFailed": "तस्वीर अपलोड नहीं हो सकी। कोई दूसरी आज़माएँ या इसे हटा दें।",
+    "removeCover": "तस्वीर हटाएँ",
+    "changeCover": "तस्वीर बदलें",
     "seoTitle": "इवेंट: Riftn पर मीटअप आउर समुदाय इवेंट",
     "seoDescription": "आवेवाला Riftn समुदाय इवेंट देखा, मीटअप ले RSVP करा आउर विकेंद्रीकृत, यूजर के आपन सोसल प्लेटफॉर्म पर आपन इवेंट करा।",
     "defaultSeoDescription": "Riftn पर समुदाय इवेंट।",
@@ -9308,6 +9442,8 @@
     "yourChannelHint": "अपन चैनल एड्रेस पेस्ट करो — हैंडल अकेले भी काम करत आछे।"
   },
   "calls": {
+    "reconnecting": "फिर से कनेक्ट हो रहा है...",
+    "ringing": "घंटी जा रही है...",
     "voiceCall": "Riftn आवाज कॉल",
     "videoCall": "Riftn वीडियो कॉल",
     "incoming": "आने वाली कॉल",

@@ -32,6 +32,7 @@ import { getDefaultBanner } from '@/components/app/profile/ProfileConstants';
 import { formatCount } from '@/lib/feed-utils';
 import type { SuggestedAccount } from '@/lib/api/dehub';
 import '@/styles/follow-cards.css';
+import { personName, personHandle } from '@/lib/person-name';
 
 interface FollowCoverCardProps {
   user: SuggestedAccount;
@@ -48,7 +49,7 @@ interface FollowCoverCardProps {
 }
 
 export function suggestionName(user: SuggestedAccount) {
-  return user.displayName || user.username || `${user.address.slice(0, 6)}...`;
+  return personName(user);
 }
 
 function FollowCoverCardInner({ user, phase, onOpen, onFollow, onDismiss, meta, followedLabel }: FollowCoverCardProps) {
@@ -65,7 +66,7 @@ function FollowCoverCardInner({ user, phase, onOpen, onFollow, onDismiss, meta, 
 
   let reason: string | null = null;
   if (mutuals.length) {
-    const names = mutuals.map((m) => m.displayName || m.username || `${m.address.slice(0, 6)}...`).join(', ');
+    const names = mutuals.map((m) => personName(m)).join(', ');
     reason = _copy('copy.fef6a1a97127', { defaultValue: 'Followed by {{value1}}', value1: names });
   }
 
@@ -116,7 +117,7 @@ function FollowCoverCardInner({ user, phase, onOpen, onFollow, onDismiss, meta, 
         >
           <span data-fc-name>{name}</span>
         </BadgedName>
-        <span data-fc-handle>{user.username ? `@${user.username}` : `${user.address.slice(0, 6)}...${user.address.slice(-4)}`}</span>
+        <span data-fc-handle>{personHandle(user)}</span>
         <p data-fc-bio data-empty={bio ? undefined : true}>
           {bio || _copy('copy.0c820caf16c0', { defaultValue: 'No bio yet' })}
         </p>

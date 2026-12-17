@@ -17,7 +17,7 @@ import { useContext, useState, useRef, useEffect, useLayoutEffect, useCallback, 
 import { DhbAmount, DhbCoin } from '@/components/app/DhbAmount';
 import { useQueryClient } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
-import { ChevronLeft, MoreVertical, Loader2, ArrowDown, ShieldBan, AlertCircle, RotateCcw, Pin, FileText, Unlock, LockOpen, Hourglass, Video, Image as ImageIcon } from "lucide-react";
+import { ChevronLeft, MoreVertical, Loader2, ArrowDown, ShieldBan, AlertCircle, RotateCcw, Pin, FileText, Unlock, LockOpen, Hourglass, Video, Image as ImageIcon, Palette } from "lucide-react";
 import Trash2 from "@/components/ui/cut-icons/delete";
 import ShieldCheck from "@/components/ui/cut-icons/security";
 import RefreshCw from "@/components/ui/cut-icons/refresh";
@@ -65,6 +65,9 @@ import { OpenedBubble } from './OpenedMarker';
 import { DmUndecryptableMessages } from './DmLockedState';
 import { useChatPrefs } from '@/hooks/use-chat-prefs';
 import { ChatBackgroundEditor, ChatBackgroundLayer } from '@/components/app/chat/ChatBackground';
+import { ChatBubbleColorDrawer } from '@/components/app/chat/ChatBubbleColorDrawer';
+import { chatBubbleVars, useChatBubbleColor } from '@/lib/chat-bubble-color';
+import '@/styles/chat-bubble-look.css';
 import { DehubLinkEmbed } from '@/components/app/cards/DehubLinkEmbed';
 import { AssetRefCards, useAssetRefsInText } from '@/components/app/cards/AssetRefCards';
 import { MomentReplyPreview } from './MomentReplyPreview';
@@ -138,6 +141,7 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
 import { toast } from 'sonner';
+import { dmLimitFor, fileTooBigMessage } from '@/lib/chat-file-limits';
 import { downloadMedia, messageImageDownloadName } from '@/lib/download-media';
 import { dhbText } from '@/lib/dhb-toast';
 import {
@@ -184,6 +188,7 @@ import { assistantActionIds, withoutAssistantActionLinks } from '@/lib/assistant
 import { AssistantActionCard } from '@/components/app/assistant/AssistantActionCard';
 import { AssistantDmMenu } from './AssistantDmMenu';
 import { BuilderSpaceButton } from './BuilderSpaceSheet';
+import { personName } from '@/lib/person-name';
 
 // Picking messages: only the ticked rows are shaded, the rest stay clear and
 // only hint on hover. Mixed from the text colour rather than bg-white/..., which
@@ -736,10 +741,7 @@ const MessageBubble = memo(function MessageBubble({
   const isCallMessage = message.msgType === 'msg' && isDmCallNotice(message.content);
 
   const avatarUrl = buildAvatarUrl(message.sender?.address || '', message.sender?.avatarImageUrl);
-  const displayName = message.sender?.displayName || message.sender?.username ||
-    (message.sender?.address
-      ? `${message.sender.address.slice(0, 6)}...${message.sender.address.slice(-4)}`
-      : _copy("copy.b512d97e7cbf", { defaultValue: "User" }));
+  const displayName = personName(message.sender, _copy("copy.b512d97e7cbf", { defaultValue: "User" }));
   const senderProfilePath = message.sender?.username
     ? profilePath(message.sender.username)
     : message.sender?.address
@@ -2146,7 +2148,7 @@ export function DirectMessageChat({ conversation, onBack, fullscreen = false, in
 
   const avatarUrl = buildAvatarUrl(otherUser?.address || '', otherUser?.avatarImageUrl || otherUser?.avatarUrl);
   const displayName = otherUser?.displayName || otherUser?.display_name || otherUser?.username ||
-    (otherUser?.address ? `${otherUser.address.slice(0, 6)}...${otherUser.address.slice(-4)}` : _copy("copy.b512d97e7cbf", { defaultValue: "User" }));
+    _copy("copy.b512d97e7cbf", { defaultValue: "User" });
   const profileLink = otherUser?.username ? profilePath(otherUser.username) : otherUser?.address ? profilePath(otherUser.address) : '#';
   const { data: peerProfile } = useDeHubProfile({ userId: otherUser?.address, address: walletAddress || undefined, enabled: !isGroupChat && !!otherUser?.address });
   const peerLocalTime = useProfileLocalTime(isGroupChat ? undefined : peerProfile?.customs?.publicTimeZone);
@@ -2355,6 +2357,8 @@ export function DirectMessageChat({ conversation, onBack, fullscreen = false, in
   // Your own photo behind this chat (Chat options > Background). Only you see it.
   const chatBackground = chatPrefsById.get(conversation.id)?.background ?? null;
   const [showBackgroundEditor, setShowBackgroundEditor] = useState(false);
+  const [showBubbleColor, setShowBubbleColor] = useState(false);
+  const bubbleColor = useChatBubbleColor(conversation.id);
   const canToggleEncryption = !isGroupChat && /^[0-9a-f]{24}$/i.test(conversation.id || '');
   const chatEncrypted = canToggleEncryption && !!chatPrefsById.get(conversation.id)?.encryptedAt;
   // "Send in their language": your lines go out translated into the language
@@ -2870,7 +2874,7 @@ export function DirectMessageChat({ conversation, onBack, fullscreen = false, in
       id: replyTarget._id,
       userId: sender?.address || sender?._id || '',
       userName: sender?.displayName || sender?.username
-        || (sender?.address ? `${sender.address.slice(0, 6)}...${sender.address.slice(-4)}` : _copy("copy.b512d97e7cbf", { defaultValue: "User" })),
+        || _copy("copy.b512d97e7cbf", { defaultValue: "User" }),
       content: isSeenOnce(replyTarget.destruct)
         ? (replyTarget.destruct?.kind === 'video' || replyTarget.encMedia?.kind === 'video'
           ? tr('dm.opened.quoteVideo', { defaultValue: 'Video · Opened' })
@@ -3488,7 +3492,11 @@ export function DirectMessageChat({ conversation, onBack, fullscreen = false, in
            * any fee already paid included), so nothing goes back in the box
            * and nothing is charged twice.
            */
-          const reason = err instanceof Error && err.message ? err.message : '';
+          const sentFile = mediaFile ?? photoBatch?.files[0];
+          // The server's 413 is English; say it in the reader's language with the cap.
+          const reason = sentFile && (err as { status?: number } | null)?.status === 413
+            ? fileTooBigMessage(dmLimitFor(sentFile))
+            : err instanceof Error && err.message ? err.message : '';
           toast.error(reason || _copy("copy.66b8e077d85f", { defaultValue: "Failed to send message" }), { id: 'dm-send-failed' });
           // The composer already let go of the text; it lives on the bubble now.
           return true;
@@ -3728,6 +3736,7 @@ export function DirectMessageChat({ conversation, onBack, fullscreen = false, in
               onToggleEncryption={canToggleEncryption ? toggleEncryption : undefined}
               onToggleTranslateOut={canTranslateOut ? toggleTranslateOut : undefined}
               onBackground={() => setShowBackgroundEditor(true)}
+              onBubbleColor={() => setShowBubbleColor(true)}
               isBlocked={isBlocked}
               onBlock={handleToggleBlock}
               onDelete={() => setShowDeleteDialog(true)}
@@ -3751,6 +3760,13 @@ export function DirectMessageChat({ conversation, onBack, fullscreen = false, in
           data-chat-menu-background
         >
           <ImageIcon className="w-4 h-4 mr-2" />{tr('chatBackground.menu', { defaultValue: 'Background' })}
+        </DropdownMenuItem>
+        <DropdownMenuItem
+          className="text-zinc-300 focus:text-white focus:bg-zinc-700 cursor-pointer"
+          onClick={() => setShowBubbleColor(true)}
+          data-chat-menu-bubble-color
+        >
+          <Palette className="w-4 h-4 mr-2" />{tr('chatBubble.title')}
         </DropdownMenuItem>
         <DropdownMenuItem
           className="text-zinc-300 focus:text-white focus:bg-zinc-700 cursor-pointer"
@@ -3807,7 +3823,7 @@ export function DirectMessageChat({ conversation, onBack, fullscreen = false, in
   );
 
   return (
-    <div data-page-bento data-bento-flat className="h-full flex flex-col overflow-hidden relative">
+    <div data-page-bento data-bento-flat className="h-full flex flex-col overflow-hidden relative" style={chatBubbleVars(bubbleColor)}>
       {/* Header. The shell carries no fill now, so the bar is separated by a
           hairline instead of sitting on its own slightly-lighter slab. */}
       {phoneB ? (
@@ -4273,6 +4289,7 @@ export function DirectMessageChat({ conversation, onBack, fullscreen = false, in
         current={chatBackground}
         onSave={(patch) => updateChatPref(conversation.id, patch)}
       />
+      <ChatBubbleColorDrawer chatId={conversation.id} open={showBubbleColor} onOpenChange={setShowBubbleColor} />
 
 
       {/* DM Tip Dialog */}

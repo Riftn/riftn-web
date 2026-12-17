@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import ChatIcon from '@/components/ui/cut-icons/chat';
 import { getAccountSummaries } from '@/lib/api/dehub/users';
 import '@/styles/call-stage.css';
+import { personName, someone } from '@/lib/person-name';
 
 /**
  * The shared chrome for every call surface: ringing, connecting, in-call and
@@ -46,7 +47,7 @@ export function usePeerIdentity(peerAddress: string): PeerIdentity {
         if (!summary) return;
         const name = summary.username
           ? `@${summary.username}`
-          : summary.displayName || shortenAddress(address);
+          : personName(summary);
         setIdentity({ address, name, avatarUrl: summary.avatarImageUrl === 'default-avatar' ? null : summary.avatarImageUrl || null });
       })
       .catch(() => {
@@ -58,7 +59,7 @@ export function usePeerIdentity(peerAddress: string): PeerIdentity {
     };
   }, [address]);
 
-  return identity?.address === address ? identity : { name: shortenAddress(peerAddress), avatarUrl: null };
+  return identity?.address === address ? identity : { name: someone(), avatarUrl: null };
 }
 
 export function peerInitial(name: string): string {

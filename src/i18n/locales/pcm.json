@@ -1,9 +1,74 @@
 {
-  "whySeeing": {"menu": "Why I dey see dis?", "title": "Why I dey see dis?", "subtitle": "Di main reasons why dis post dey your feed.", "reasonBoosted": "Dem boost am: person pay make more people see am.", "reasonFollowing": "You dey follow {{name}}.", "reasonFollowedTag": "You dey follow {{topic}}.", "reasonTopic": "E dey about {{topic}}.", "reasonPopular": "Plenty people dey like am and dey comment.", "reasonNewCreator": "E come from new creator wey we dey help people find.", "reasonRecent": "Dem post am inside di last one day.", "reasonDiscover": "E dey here to help you find creators wey pass di ones you dey follow.", "tuneTitle": "Arrange your feed", "more": "More like dis", "moreTopicHint": "Follow {{topic}} make im posts reach your Following feed", "moreCreatorHint": "Follow {{name}}", "moreDone": "I don hear. You go see more posts about {{topic}}.", "fewer": "Less like dis", "fewerHint": "Hide dis post and see less like am", "mute": "Mute {{topic}}", "muteHint": "Hide posts wey get dis tag from your feeds. You fit undo am anytime for Muted words.", "muteDone": "{{topic}} don mute. Posts wey get am don hide from your feeds."},
-  "audienceWeeks": {"loadFailed": "We no fit load your audience", "empty": "No viewer wey sign in for these weeks yet.", "soonBody": "New, dey-come-back and regular viewers and followers go show here week by week.", "soonTitle": "Audience by week dey come soon", "howCounted": "New: first time wey dem see your posts. Dey come back: don see dem before. Regular: watch for 3 of the last 4 weeks. Followers: viewers wey follow you. Na only viewers wey sign in.", "perWeek": "Viewers every week", "followersShare": "{{pct}}% of viewers", "followers": "Followers", "regular": "Regular", "returning": "Dey come back", "new": "New", "last7": "last 7 days", "title": "Audience by week"},
-  "charts": {"noPrevious": "History no reach to compare dis range", "total": "Total", "previous": "Last period", "change": "{{abs}} ({{pct}}%) vs di last period", "compare": "Compare wit di last period"},
-  "buildActivity": {"loadingSource": "E dey load…", "sourceError": "No fit load source. Try again", "parentFolder": "Parent folder", "docsOnly": "Na documentation only", "people": "People", "repositories": "Repositories", "copyLink": "Copy Riftn Git link", "linkCopied": "Dem don copy link", "share": "Share", "backToBuild": "← Build"},
-  "upload": {"editVideo": "Edit video"},
+  "chat": {
+    "invalidFile": "We no fit take dis chat attachment.",
+    "emptyFile": "Dis file empty.",
+    "photoUploading": "Photo dey upload",
+    "fileTooBig": "Dis file pass {{size}} MB. Pick smaller one."
+  },
+  "freeImages": {
+    "coverNote": "Free foto dem from di web. If di owner wan make una credit am, e go dey added for di end of your article.",
+    "coverCredit": "Cover foto: {{creator}}, {{license}}, from {{source}}"
+  },
+  "whySeeing": {
+    "menu": "Why I dey see dis?",
+    "title": "Why I dey see dis?",
+    "subtitle": "Di main reasons why dis post dey your feed.",
+    "reasonBoosted": "Dem boost am: person pay make more people see am.",
+    "reasonFollowing": "You dey follow {{name}}.",
+    "reasonFollowedTag": "You dey follow {{topic}}.",
+    "reasonTopic": "E dey about {{topic}}.",
+    "reasonPopular": "Plenty people dey like am and dey comment.",
+    "reasonNewCreator": "E come from new creator wey we dey help people find.",
+    "reasonRecent": "Dem post am inside di last one day.",
+    "reasonDiscover": "E dey here to help you find creators wey pass di ones you dey follow.",
+    "tuneTitle": "Arrange your feed",
+    "more": "More like dis",
+    "moreTopicHint": "Follow {{topic}} make im posts reach your Following feed",
+    "moreCreatorHint": "Follow {{name}}",
+    "moreDone": "I don hear. You go see more posts about {{topic}}.",
+    "fewer": "Less like dis",
+    "fewerHint": "Hide dis post and see less like am",
+    "mute": "Mute {{topic}}",
+    "muteHint": "Hide posts wey get dis tag from your feeds. You fit undo am anytime for Muted words.",
+    "muteDone": "{{topic}} don mute. Posts wey get am don hide from your feeds."
+  },
+  "audienceWeeks": {
+    "loadFailed": "We no fit load your audience",
+    "empty": "No viewer wey sign in for these weeks yet.",
+    "soonBody": "New, dey-come-back and regular viewers and followers go show here week by week.",
+    "soonTitle": "Audience by week dey come soon",
+    "howCounted": "New: first time wey dem see your posts. Dey come back: don see dem before. Regular: watch for 3 of the last 4 weeks. Followers: viewers wey follow you. Na only viewers wey sign in.",
+    "perWeek": "Viewers every week",
+    "followersShare": "{{pct}}% of viewers",
+    "followers": "Followers",
+    "regular": "Regular",
+    "returning": "Dey come back",
+    "new": "New",
+    "last7": "last 7 days",
+    "title": "Audience by week"
+  },
+  "charts": {
+    "noPrevious": "History no reach to compare dis range",
+    "total": "Total",
+    "previous": "Last period",
+    "change": "{{abs}} ({{pct}}%) vs di last period",
+    "compare": "Compare wit di last period"
+  },
+  "buildActivity": {
+    "loadingSource": "E dey load…",
+    "sourceError": "No fit load source. Try again",
+    "parentFolder": "Parent folder",
+    "docsOnly": "Na documentation only",
+    "people": "People",
+    "repositories": "Repositories",
+    "copyLink": "Copy Riftn Git link",
+    "linkCopied": "Dem don copy link",
+    "share": "Share",
+    "backToBuild": "← Build"
+  },
+  "upload": {
+    "editVideo": "Edit video"
+  },
   "collected": {
     "removeShown": "Comot {{name}} from your wallet",
     "oldestFirst": "Wetin Oldest first",
@@ -843,6 +908,10 @@
     "heading": "Di Riftn Shorts"
   },
   "settings": {
+    "christmasDecor": "Christmas decoration dem",
+    "christmasDecorDesc": "Festive icon and light dem until 6 January",
+    "doubleTapReactionDesc": "For phone, double tap post to send dis one. Hold am to pick another reaction.",
+    "doubleTapReaction": "Double tap reaction",
     "notificationShowCount": "Show the number for the bell",
     "notificationShowCountDesc": "See how many notifications you never read, no be only the glow",
     "messagesShowCount": "Show the number for Messages",
@@ -2340,7 +2409,34 @@
   },
   "features": {
     "videoEditFailed": "No fit export this video. Cancel to keep the original.",
-    "topBuilders": {"showEveryone_other": "Show all {{count}} builders", "showEveryone_one": "Show {{count}} builder", "replyBreakdown": "{{shipped}} don ship ({{sp}}) · {{votes}} upvotes ({{vp}}) · {{comments}} comments + {{replies}} replies ({{cp}})", "infoReply": "for your first response afta each Assistant message for your own Build (up to {{n}} per Build)", "commentCap": "Comments fit earn up to {{n}} points per period. Build replies dey count on top, up to {{r}} points per Build.", "you": "You", "votes": "Votes", "viewProfile": "See profile", "title": "Top builders", "showMore": "Show {{n}} more", "showLess": "Show small", "shipped": "Don land", "pts": "{{n}} pts", "pt": "1 pt", "points": "Points", "month": "Dis month", "join": "Post prompt wey go ship to join the board", "infoVote": "for every upvote for your requests", "infoTitle": "How points dey work", "infoShipped": "for every request wey ship", "infoLabel": "How points dey work", "infoComment": "for every comment for another person request", "gap": "{{n}} pts to pass {{name}}", "comments": "Comment Dem", "allTime": "All time"},
+    "topBuilders": {
+      "splitBreakdown": "{{shipped}} don ship ({{sp}}) · {{votes}} upvote ({{vp}}) · {{comments}} comment ({{cp}}) · {{replies}} Build reply ({{rp}})",
+      "showEveryone_other": "Show all {{count}} builders",
+      "showEveryone_one": "Show {{count}} builder",
+      "replyBreakdown": "{{shipped}} don ship ({{sp}}) · {{votes}} upvotes ({{vp}}) · {{comments}} comments + {{replies}} replies ({{cp}})",
+      "infoReply": "for your first response afta each Assistant message for your own Build (up to {{n}} per Build)",
+      "commentCap": "Comments fit earn up to {{n}} points per period. Build replies dey count on top, up to {{r}} points per Build.",
+      "you": "You",
+      "votes": "Votes",
+      "viewProfile": "See profile",
+      "title": "Top builders",
+      "showMore": "Show {{n}} more",
+      "showLess": "Show small",
+      "shipped": "Don land",
+      "pts": "{{n}} pts",
+      "pt": "1 pt",
+      "points": "Points",
+      "month": "Dis month",
+      "join": "Post prompt wey go ship to join the board",
+      "infoVote": "for every upvote for your requests",
+      "infoTitle": "How points dey work",
+      "infoShipped": "for every request wey ship",
+      "infoLabel": "How points dey work",
+      "infoComment": "for every comment for another person request",
+      "gap": "{{n}} pts to pass {{name}}",
+      "comments": "Comment Dem",
+      "allTime": "All time"
+    },
     "prompts": "Prompts",
     "queued": "E don join line",
     "promptPageTitle": "Build",
@@ -2682,6 +2778,16 @@
   "tv": {
     "filterCountries": "Kontris",
     "filterThemes": "Themes",
+    "filterMovies": "Movies",
+    "filterSports": "Sports",
+    "themeBusiness": "Business",
+    "themeEntertainment": "Entertainment",
+    "themeEducation": "Education",
+    "themeKids": "Pikin",
+    "themeMusic": "Music",
+    "themeNews": "News",
+    "themeReligious": "Religion",
+    "themeOther": "Oda",
     "sortMostChannels": "Plenty channels pass",
     "sortAZ": "A to Z",
     "filterCountry": "Country",
@@ -3407,6 +3513,7 @@
     "requestSeeIt": "See it on Build"
   },
   "comments": {
+    "attachUploadFailed": "We no fit attach dat file. Check your connection come try again.",
     "reportComment": "Report comment",
     "reportCommentTitle": "Report dis comment",
     "reportCommentDescription": "Tell us what wrong wit dis comment, we go check for you.",
@@ -4516,6 +4623,24 @@
     }
   },
   "superpowers": {
+    "flareNotified_other": "{{label}} don tell {{count}} people",
+    "flareNotified_one": "{{label}} don tell {{count}} person",
+    "errors": {
+      "flareFailed": "E no fit send that Signal Flare",
+      "tooManyRunning": "You fit get {{max}} boosts wey dey run or dey wait for line at once",
+      "matureBlocked": "Mature posts no fit get boost enter public feed",
+      "ownPostsOnly": "Na only your own posts you fit boost",
+      "publicOnly": "Na only public posts fit get boost",
+      "postUnavailable": "That post no dey available",
+      "notAvailable": "That superpower never ready yet",
+      "unlocksAt": "{{power}} go unlock for {{tier}}",
+      "needsBadge": "SuperPowers need staking badge. Stake tokens to unlock dem.",
+      "notificationNoSchedule": "Notification powers dey send sharp sharp, you no fit schedule dem",
+      "boostsUsedUp": "You don use all {{total}} of your boosts this cycle. More go come on {{date}}.",
+      "flaresUsedUp": "You don use all {{total}} of your Signal Flares this cycle. More go come on {{date}}.",
+      "flareAlreadySent": "You don already send flare for that post",
+      "flareCooldown": "You fit send one Signal Flare every 24 hours"
+    },
     "title": "SuperPowers",
     "intro": "Badge dey buy pass di art wey dey beside your name. Every two weeks e dey grant boosts — each one dey put post for di slot for top of di home feed. Thirteen tiers, thirteen powers, one unlock per rung.",
     "boost": "Boost",
@@ -5038,7 +5163,13 @@
     "shopAllowanceUsed": "You don use {{allowance}} of {{allowance}}. Stake more Riftn tokens for higher badge and another slot."
   },
   "stages": {
-    "crowdEnergy": {"onFire": "E dey burn", "buzzing": "E dey buzz", "warming": "E dey warm up", "quiet": "E quiet", "title": "Crowd energy"},
+    "crowdEnergy": {
+      "onFire": "E dey burn",
+      "buzzing": "E dey buzz",
+      "warming": "E dey warm up",
+      "quiet": "E quiet",
+      "title": "Crowd energy"
+    },
     "lowerHand": "Lower hand",
     "raiseHand": "Raise hand",
     "show": "Show",
@@ -8265,6 +8396,9 @@
     "notEnoughTokensForBounty": "Token no dey enough. Need {{need}} token but only have {{have}}."
   },
   "events": {
+    "coverUploadFailed": "We no fit upload the picture. Try another one or comot am.",
+    "removeCover": "Comot picture",
+    "changeCover": "Change picture",
     "seoTitle": "Events: Meetups & Community Events for Riftn",
     "seoDescription": "Browse Riftn community events wey dey come, RSVP to meetups and host your own events for the decentralized social platform wey users own.",
     "defaultSeoDescription": "Community event for Riftn.",
@@ -9267,6 +9401,8 @@
     "yourChannelHint": "Paste your channel address — only the handle go work too."
   },
   "calls": {
+    "reconnecting": "E dey connect again...",
+    "ringing": "E dey ring...",
     "voiceCall": "Riftn voice call",
     "videoCall": "Riftn video call",
     "incoming": "Call dey enter",

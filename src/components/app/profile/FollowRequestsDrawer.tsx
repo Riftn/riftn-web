@@ -25,6 +25,7 @@ import { formatDistanceToNow } from 'date-fns';
 import { AppState } from '@/components/app/AppState';
 import { BadgedName } from '@/components/app/BadgedName';
 import { profilePath } from '@/lib/profile-path';
+import { personName } from '@/lib/person-name';
 
 interface FollowRequestsDrawerProps {
   open: boolean;
@@ -200,7 +201,7 @@ export function FollowRequestsDrawer({ open, onOpenChange }: FollowRequestsDrawe
               const requestId = request.id || request.address;
               const isProcessing = processingIds.has(requestId) || isBulkProcessing;
               const avatarUrl = buildAvatarUrl(request.address, request.avatarImageUrl || request.avatarUrl);
-              const displayName = request.displayName || request.username || request.address.slice(0, 8);
+              const displayName = personName(request);
 
               return (
                 <div

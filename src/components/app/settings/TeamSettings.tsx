@@ -49,6 +49,7 @@ import {
   type TeamRole,
 } from '@/lib/api/dehub/team';
 import { SETTINGS_CONTROL_CLASS, SETTINGS_FIELD_CLASS, SETTINGS_HEADING_CLASS, SETTINGS_INLINE_ACTION_CLASS } from './SettingsRow';
+import { personName, personHandle } from '@/lib/person-name';
 
 export const TEAM_QUERY_KEY = ['team-overview'] as const;
 const ROLES: TeamRole[] = ['admin', 'editor', 'contributor', 'custom'];
@@ -98,7 +99,7 @@ function Face({ person, size = 40 }: { person: TeamPerson; size?: number }) {
 function PersonLine({ person, extra }: { person: TeamPerson; extra?: ReactNode }) {
   return (
     <span className="min-w-0 flex-1">
-      <span className="block truncate text-sm font-medium text-white">{person.displayName || person.username || person.address.slice(0, 8)}</span>
+      <span className="block truncate text-sm font-medium text-white">{personName(person)}</span>
       <span className="block truncate text-[13px] text-zinc-400">
         {[person.username && `@${person.username}`, extra].filter(Boolean).map((part, i) => (
           <span key={i}>{i > 0 && ' · '}{part}</span>
@@ -408,7 +409,7 @@ function DraftsSection({ canApprove, canWrite }: { canApprove: boolean; canWrite
               <div className="mb-2 flex items-center gap-2">
                 <Face person={draft.author} size={24} />
                 <span className="truncate text-[13px] text-zinc-400">
-                  {t('teamAccess.draftBy', 'by @{{name}}', { name: draft.author.username || draft.author.address.slice(0, 8) })}
+                  {t('teamAccess.draftBy', 'by @{{name}}', { name: personName({ username: draft.author.username }) })}
                 </span>
               </div>
               <p className="whitespace-pre-wrap break-words text-sm text-white">{draft.text}</p>
@@ -459,7 +460,7 @@ function ActivitySection() {
               <li key={i} className="flex items-center gap-3 py-2">
                 <Face person={item.actor} size={28} />
                 <span className="min-w-0 flex-1 text-[13px] text-zinc-300">
-                  <span className="font-medium text-white">@{item.actor.username || item.actor.address.slice(0, 8)}</span>
+                  <span className="font-medium text-white">{personHandle(item.actor, personName(item.actor))}</span>
                   {' · '}{teamPermCopy(t, item.perm).title}
                 </span>
                 <time className="flex-shrink-0 text-[12px] text-zinc-500">{new Date(item.at).toLocaleString(undefined, { dateStyle: 'short', timeStyle: 'short' })}</time>

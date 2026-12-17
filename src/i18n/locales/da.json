@@ -1,9 +1,74 @@
 {
-  "whySeeing": {"menu": "Hvorfor ser jeg dette?", "title": "Hvorfor ser jeg dette?", "subtitle": "De vigtigste grunde til, at dette opslag er i dit feed.", "reasonBoosted": "Det er boostet: nogen har betalt for at vise det til flere.", "reasonFollowing": "Du følger {{name}}.", "reasonFollowedTag": "Du følger {{topic}}.", "reasonTopic": "Det handler om {{topic}}.", "reasonPopular": "Mange synes godt om og kommenterer det.", "reasonNewCreator": "Det er fra en nyere skaber, som vi hjælper folk med at opdage.", "reasonRecent": "Det blev slået op inden for det seneste døgn.", "reasonDiscover": "Det er her for at hjælpe dig med at finde skabere ud over dem, du følger.", "tuneTitle": "Tilpas dit feed", "more": "Mere som dette", "moreTopicHint": "Følg {{topic}}, så opslagene når dit Følger-feed", "moreCreatorHint": "Følg {{name}}", "moreDone": "Forstået. Du vil se flere opslag om {{topic}}.", "fewer": "Mindre som dette", "fewerHint": "Skjul dette opslag, og se færre lignende", "mute": "Ignorer {{topic}}", "muteHint": "Skjul opslag med dette tag fra dine feeds. Fortryd når som helst under Ignorerede ord.", "muteDone": "{{topic}} ignoreres. Opslag med det er skjult fra dine feeds."},
-  "audienceWeeks": {"loadFailed": "Kunne ikke indlæse dit publikum", "empty": "Ingen seere, der er logget ind, i disse uger endnu.", "soonBody": "Nye, tilbagevendende og faste seere og følgere vises her uge for uge.", "soonTitle": "Publikum pr. uge kommer snart", "howCounted": "Nye: ser dine opslag for første gang. Tilbagevendende: har set dem før. Faste: har set med i 3 af de sidste 4 uger. Følgere: seere, der følger dig. Kun seere, der er logget ind.", "perWeek": "Seere pr. uge", "followersShare": "{{pct}}% af seerne", "followers": "Følgere", "regular": "Faste", "returning": "Tilbagevendende", "new": "Nye", "last7": "sidste 7 dage", "title": "Publikum pr. uge"},
-  "charts": {"noPrevious": "Ikke nok historik til at sammenligne dette interval", "total": "I alt", "previous": "Forrige periode", "change": "{{abs}} ({{pct}}%) i forhold til forrige periode", "compare": "Sammenlign med forrige periode"},
-  "buildActivity": {"loadingSource": "Indlæser…", "sourceError": "Kilden kunne ikke indlæses. Prøv igen", "parentFolder": "Overordnet mappe", "docsOnly": "Kun dokumentation", "people": "Personer", "repositories": "Arkiver", "copyLink": "Kopiér Riftn Git-link", "linkCopied": "Link kopieret", "share": "Del", "backToBuild": "← Build"},
-  "upload": {"editVideo": "Rediger video"},
+  "chat": {
+    "invalidFile": "Chatvedhæftning understøttes ikke.",
+    "emptyFile": "Filen er tom.",
+    "photoUploading": "Uploader foto",
+    "fileTooBig": "Filen er over {{size}} MB. Vælg en mindre."
+  },
+  "freeImages": {
+    "coverNote": "Gratis billeder fra nettet. Når ejeren beder om kreditering, tilføjes den i slutningen af din artikel.",
+    "coverCredit": "Forsidefoto: {{creator}}, {{license}}, via {{source}}"
+  },
+  "whySeeing": {
+    "menu": "Hvorfor ser jeg dette?",
+    "title": "Hvorfor ser jeg dette?",
+    "subtitle": "De vigtigste grunde til, at dette opslag er i dit feed.",
+    "reasonBoosted": "Det er boostet: nogen har betalt for at vise det til flere.",
+    "reasonFollowing": "Du følger {{name}}.",
+    "reasonFollowedTag": "Du følger {{topic}}.",
+    "reasonTopic": "Det handler om {{topic}}.",
+    "reasonPopular": "Mange synes godt om og kommenterer det.",
+    "reasonNewCreator": "Det er fra en nyere skaber, som vi hjælper folk med at opdage.",
+    "reasonRecent": "Det blev slået op inden for det seneste døgn.",
+    "reasonDiscover": "Det er her for at hjælpe dig med at finde skabere ud over dem, du følger.",
+    "tuneTitle": "Tilpas dit feed",
+    "more": "Mere som dette",
+    "moreTopicHint": "Følg {{topic}}, så opslagene når dit Følger-feed",
+    "moreCreatorHint": "Følg {{name}}",
+    "moreDone": "Forstået. Du vil se flere opslag om {{topic}}.",
+    "fewer": "Mindre som dette",
+    "fewerHint": "Skjul dette opslag, og se færre lignende",
+    "mute": "Ignorer {{topic}}",
+    "muteHint": "Skjul opslag med dette tag fra dine feeds. Fortryd når som helst under Ignorerede ord.",
+    "muteDone": "{{topic}} ignoreres. Opslag med det er skjult fra dine feeds."
+  },
+  "audienceWeeks": {
+    "loadFailed": "Kunne ikke indlæse dit publikum",
+    "empty": "Ingen seere, der er logget ind, i disse uger endnu.",
+    "soonBody": "Nye, tilbagevendende og faste seere og følgere vises her uge for uge.",
+    "soonTitle": "Publikum pr. uge kommer snart",
+    "howCounted": "Nye: ser dine opslag for første gang. Tilbagevendende: har set dem før. Faste: har set med i 3 af de sidste 4 uger. Følgere: seere, der følger dig. Kun seere, der er logget ind.",
+    "perWeek": "Seere pr. uge",
+    "followersShare": "{{pct}}% af seerne",
+    "followers": "Følgere",
+    "regular": "Faste",
+    "returning": "Tilbagevendende",
+    "new": "Nye",
+    "last7": "sidste 7 dage",
+    "title": "Publikum pr. uge"
+  },
+  "charts": {
+    "noPrevious": "Ikke nok historik til at sammenligne dette interval",
+    "total": "I alt",
+    "previous": "Forrige periode",
+    "change": "{{abs}} ({{pct}}%) i forhold til forrige periode",
+    "compare": "Sammenlign med forrige periode"
+  },
+  "buildActivity": {
+    "loadingSource": "Indlæser…",
+    "sourceError": "Kilden kunne ikke indlæses. Prøv igen",
+    "parentFolder": "Overordnet mappe",
+    "docsOnly": "Kun dokumentation",
+    "people": "Personer",
+    "repositories": "Arkiver",
+    "copyLink": "Kopiér Riftn Git-link",
+    "linkCopied": "Link kopieret",
+    "share": "Del",
+    "backToBuild": "← Build"
+  },
+  "upload": {
+    "editVideo": "Rediger video"
+  },
   "collected": {
     "removeShown": "Fjern {{name}} fra din tegnebog",
     "oldestFirst": "Ældste først",
@@ -875,6 +940,10 @@
     "heading": "Riftn Shorts"
   },
   "settings": {
+    "christmasDecor": "Julepynt",
+    "christmasDecorDesc": "Festlige ikoner og lys indtil 6. januar",
+    "doubleTapReactionDesc": "På telefoner kan du dobbelttrykke på et opslag for at sende den. Hold nede for at vælge en anden reaktion.",
+    "doubleTapReaction": "Dobbelttryk-reaktion",
     "notificationShowCount": "Vis tallet på klokken",
     "notificationShowCountDesc": "Se hvor mange notifikationer der er ulæste i stedet for bare lyset",
     "messagesShowCount": "Vis tallet på Beskeder",
@@ -2373,7 +2442,34 @@
   },
   "features": {
     "videoEditFailed": "Denne video kunne ikke eksporteres. Annuller for at beholde originalen.",
-    "topBuilders": {"showEveryone_other": "Vis alle {{count}} byggere", "showEveryone_one": "Vis {{count}} bygger", "replyBreakdown": "{{shipped}} lanceret ({{sp}}) · {{votes}} opstemmer ({{vp}}) · {{comments}} kommentarer + {{replies}} svar ({{cp}})", "infoReply": "for dit første svar efter hver assistentbesked på dit eget Build (op til {{n}} pr. Build)", "commentCap": "Kommentarer giver op til {{n}} point pr. periode. Svar i Build tæller oveni, op til {{r}} point pr. Build.", "you": "Du", "votes": "Stemmer", "viewProfile": "Vis profil", "title": "Topbyggere", "showMore": "Vis {{n}} mere", "showLess": "Vis mindre", "shipped": "Leveret", "pts": "{{n}} point", "pt": "1 point", "points": "Point", "month": "Denne måned", "join": "Slå en prompt op, der bliver gennemført, for at komme på tavlen", "infoVote": "pr. op-stemme på dine ønsker", "infoTitle": "Sådan fungerer point", "infoShipped": "pr. gennemført ønske", "infoLabel": "Sådan fungerer point", "infoComment": "pr. kommentar på en andens ønske", "gap": "{{n}} point for at overhale {{name}}", "comments": "Kommentarer", "allTime": "Hele tiden"},
+    "topBuilders": {
+      "splitBreakdown": "{{shipped}} udgivet ({{sp}}) · {{votes}} op-stemmer ({{vp}}) · {{comments}} kommentarer ({{cp}}) · {{replies}} Build-svar ({{rp}})",
+      "showEveryone_other": "Vis alle {{count}} byggere",
+      "showEveryone_one": "Vis {{count}} bygger",
+      "replyBreakdown": "{{shipped}} lanceret ({{sp}}) · {{votes}} opstemmer ({{vp}}) · {{comments}} kommentarer + {{replies}} svar ({{cp}})",
+      "infoReply": "for dit første svar efter hver assistentbesked på dit eget Build (op til {{n}} pr. Build)",
+      "commentCap": "Kommentarer giver op til {{n}} point pr. periode. Svar i Build tæller oveni, op til {{r}} point pr. Build.",
+      "you": "Du",
+      "votes": "Stemmer",
+      "viewProfile": "Vis profil",
+      "title": "Topbyggere",
+      "showMore": "Vis {{n}} mere",
+      "showLess": "Vis mindre",
+      "shipped": "Leveret",
+      "pts": "{{n}} point",
+      "pt": "1 point",
+      "points": "Point",
+      "month": "Denne måned",
+      "join": "Slå en prompt op, der bliver gennemført, for at komme på tavlen",
+      "infoVote": "pr. op-stemme på dine ønsker",
+      "infoTitle": "Sådan fungerer point",
+      "infoShipped": "pr. gennemført ønske",
+      "infoLabel": "Sådan fungerer point",
+      "infoComment": "pr. kommentar på en andens ønske",
+      "gap": "{{n}} point for at overhale {{name}}",
+      "comments": "Kommentarer",
+      "allTime": "Hele tiden"
+    },
     "prompts": "Prompt",
     "queued": "Afventer",
     "promptPageTitle": "Byg",
@@ -2715,6 +2811,16 @@
   "tv": {
     "filterCountries": "Lande",
     "filterThemes": "Temaer",
+    "filterMovies": "Film",
+    "filterSports": "Sport",
+    "themeBusiness": "Erhverv",
+    "themeEntertainment": "Underholdning",
+    "themeEducation": "Uddannelse",
+    "themeKids": "Børn",
+    "themeMusic": "Musik",
+    "themeNews": "Nyheder",
+    "themeReligious": "Religion",
+    "themeOther": "Andet",
     "sortMostChannels": "Flest kanaler",
     "sortAZ": "A til Å",
     "filterCountry": "Land",
@@ -3444,6 +3550,7 @@
     "requestSeeIt": "Se det på Build"
   },
   "comments": {
+    "attachUploadFailed": "Filen kunne ikke vedhæftes. Tjek din forbindelse, og prøv igen.",
     "reportComment": "Indberet kommentar",
     "reportCommentTitle": "Indberet denne kommentar",
     "reportCommentDescription": "Fortæl os, hvad der er galt med denne kommentar, så gennemgår vores moderatorer den.",
@@ -4577,6 +4684,24 @@
     }
   },
   "superpowers": {
+    "flareNotified_other": "{{label}} gav besked til {{count}} personer",
+    "flareNotified_one": "{{label}} gav besked til {{count}} person",
+    "errors": {
+      "flareFailed": "Kunne ikke sende den Signal Flare",
+      "tooManyRunning": "Du kan have {{max}} boosts kørende eller i kø på én gang",
+      "matureBlocked": "Opslag for voksne kan ikke boostes til det offentlige feed",
+      "ownPostsOnly": "Du kan kun booste dine egne opslag",
+      "publicOnly": "Kun offentlige opslag kan boostes",
+      "postUnavailable": "Det opslag er ikke tilgængeligt",
+      "notAvailable": "Den superkraft er ikke tilgængelig endnu",
+      "unlocksAt": "{{power}} låses op ved {{tier}}",
+      "needsBadge": "SuperPowers kræver et staking-badge. Stake tokens for at låse dem op.",
+      "notificationNoSchedule": "Notifikationskræfter sendes med det samme og kan ikke planlægges",
+      "boostsUsedUp": "Du har brugt alle dine {{total}} boosts i denne periode. Flere den {{date}}.",
+      "flaresUsedUp": "Du har brugt alle dine {{total}} Signal Flares i denne periode. Flere den {{date}}.",
+      "flareAlreadySent": "Du har allerede sendt en flare for det opslag",
+      "flareCooldown": "Du kan sende én Signal Flare hver 24. time"
+    },
     "title": "Superkræfter",
     "intro": "Et badge køber mere end kunsten ved siden af dit navn. Hver anden uge udløser det boosts — hver især sætter et opslag i pladsen øverst i hjemmefeedet. Tretten niveauer, tretten kræfter, én oplåsning pr. trin.",
     "boost": "Boost",
@@ -5100,7 +5225,13 @@
     "shopAllowanceUsed": "{{allowance}} af {{allowance}} brugt. Stak flere Riftn tokens for en højere badge og en ekstra plads."
   },
   "stages": {
-    "crowdEnergy": {"onFire": "I brand", "buzzing": "Summer", "warming": "Varmer op", "quiet": "Stille", "title": "Publikumsenergi"},
+    "crowdEnergy": {
+      "onFire": "I brand",
+      "buzzing": "Summer",
+      "warming": "Varmer op",
+      "quiet": "Stille",
+      "title": "Publikumsenergi"
+    },
     "lowerHand": "Sænk hånden",
     "raiseHand": "Ræk hånden op",
     "show": "Vis",
@@ -8327,6 +8458,9 @@
     "notEnoughTokensForBounty": "Ikke nok tokens. Behøver {{need}} tokens, men har {{have}}."
   },
   "events": {
+    "coverUploadFailed": "Billedet kunne ikke uploades. Prøv et andet, eller fjern det.",
+    "removeCover": "Fjern billede",
+    "changeCover": "Skift billede",
     "seoTitle": "Events: Meetups & Community Events på Riftn",
     "seoDescription": "Gennemse kommende Riftn-fællesskabsbegivenheder, RSVP til meetups og host dine egne begivenheder på den decentraliserede, brugerejede sociale platform.",
     "defaultSeoDescription": "Fællesskabsbegivenhed på Riftn.",
@@ -9329,6 +9463,8 @@
     "yourChannelHint": "Indsæt din kanaladresse — håndtaget på sine egne værker også."
   },
   "calls": {
+    "reconnecting": "Genopretter forbindelse...",
+    "ringing": "Ringer...",
     "voiceCall": "Riftn-taleopkald",
     "videoCall": "Riftn videoopkald",
     "incoming": "Indgående opkald",

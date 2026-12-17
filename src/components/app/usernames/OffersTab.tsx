@@ -43,6 +43,7 @@ import {
 import type { UsernameOffer } from '@/lib/api/dehub/username-offers';
 import type { UsernameListing } from '@/lib/api/dehub/username-market';
 import { BuyUsernameDrawer } from './BuyUsernameDrawer';
+import { PersonName } from '@/components/app/person/PersonName';
 
 export function OffersTab() {
   const { t } = useTranslation();
@@ -154,7 +155,7 @@ function Who({ offer }: { offer: UsernameOffer }) {
   const name = offer.counterparty?.username || offer.counterparty?.displayName;
   return (
     <span className="text-zinc-400">
-      {name ? `@${name}` : `${offer.counterparty?.address.slice(0, 6)}…${offer.counterparty?.address.slice(-4)}`}
+      {name ? `@${name}` : <PersonName handle address={offer.counterparty?.address} />}
     </span>
   );
 }

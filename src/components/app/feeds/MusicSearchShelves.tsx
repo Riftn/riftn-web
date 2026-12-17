@@ -19,6 +19,7 @@ import { searchRadio } from '@/lib/music-search';
 import { getPrimaryTags, type RadioStation } from '@/lib/api/radio-browser';
 import { cn } from '@/lib/utils';
 import type { AudioSpace } from '@/types/audio-spaces.types';
+import { PersonName } from '@/components/app/person/PersonName';
 
 const STATION_LIMIT = 24;
 const STATUS_ORDER: Record<string, number> = { live: 0, scheduled: 1 };
@@ -107,7 +108,7 @@ export function MusicSearchShelves({ stages, stations, showMusicTitle }: { stage
                   ) : null}
                 </span>
                 <span className="block truncate px-2 pt-1.5 text-xs font-semibold text-white">{space.title}</span>
-                <span className="block truncate px-2 pb-2 text-[11px] text-zinc-500">@{space.host_username || String(space.host_wallet_address || '').slice(0, 6)}</span>
+                <span className="block truncate px-2 pb-2 text-[11px] text-zinc-500"><PersonName handle address={space.host_wallet_address} person={{ username: space.host_username }} /></span>
               </button>
             ))}
           </div>

@@ -9,6 +9,7 @@ import { useTranslation as _useCopy } from 'react-i18next';
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
 import { CachedPageActiveContext } from '@/contexts/CachedPageActiveContext';
 import React, { Suspense, memo, useState, useRef, useCallback, useEffect } from 'react';
+import { PersonName } from '@/components/app/person/PersonName';
 // Lazy: GoLiveModal imports minting/wallet contract code, and WhatsHappening
 // is eager via RightSidebar/AppLayout — a static import here would pull the
 // wallet stack into the entry bundle (scripts/check-entry-bundle.mjs fails
@@ -373,7 +374,7 @@ export const WhatsHappening = memo(function WhatsHappening({ showCountrySelector
                     </p>
                     <div className="flex items-center gap-2 text-[11px] text-zinc-500">
                       <BadgedName lookupId={stage.host_username || stage.host_wallet_address}>
-                        @{stage.host_username || stage.host_wallet_address?.slice(0, 6)}
+                        <PersonName handle address={stage.host_wallet_address} person={{ username: stage.host_username }} />
                       </BadgedName>
                       <span className="flex items-center gap-0.5">
                         <Users className="w-3 h-3" />

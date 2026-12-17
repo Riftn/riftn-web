@@ -17,7 +17,7 @@ import Trash2 from "@/components/ui/cut-icons/delete";
 
 import Plus from "@/components/ui/cut-icons/add";
 import MessageCircle from "@/components/ui/cut-icons/messages";
-import ThumbsUp from "@/components/ui/cut-icons/like";
+import { PostLikeIcon } from '@/components/app/cards/PostLikeIcon';
 import MessageSquare from "@/components/ui/cut-icons/messages";
 import Share2 from "@/components/ui/cut-icons/feedshare";
 import Bookmark from "@/components/ui/cut-icons/save";
@@ -72,6 +72,7 @@ import { mapToTextPost, type UnifiedFeedItem } from '@/hooks/use-unified-feed';
 import { QuotedPostMedia } from '@/components/app/cards/QuotedPostEmbed';
 
 import { ProfileFractionsPanel } from '@/components/app/fractions/ProfileFractionsPanel';
+import { personName } from '@/lib/person-name';
 
 // NFTs held on every chain; lazy so profiles that never open the tab skip it.
 const CollectedNfts = lazy(() => import('@/components/app/wallet/CollectedNfts'));
@@ -1466,11 +1467,6 @@ function stopIfButton(e: React.MouseEvent) {
   if ((e.target as HTMLElement).closest('button, a')) e.stopPropagation();
 }
 
-function shortAddress(address?: string): string {
-  if (!address) return '';
-  return `${address.slice(0, 6)}…${address.slice(-4)}`;
-}
-
 function ThreadSkeletonRow() {
   return (
     <div className="flex items-center gap-3 pb-4 animate-pulse" aria-hidden>
@@ -1518,7 +1514,7 @@ function lookupFewAtATime<T>(run: () => Promise<T>): Promise<T> {
 function ThreadPostRow({ post }: { post: DeHubNFT }) {
   const minterUser = post.minterUser;
   const handle = minterUser?.username || post.minterUsername || post.mintername;
-  const name = minterUser?.displayName || post.minterDisplayName || handle || shortAddress(post.minter);
+  const name = personName({ displayName: minterUser?.displayName || post.minterDisplayName, username: handle });
   const avatarPath = extractAvatarPath(post) || extractAvatarPath(minterUser);
   const avatarSeed = buildAvatarUrl(post.minter, avatarPath) || post.minter;
   const hideBadge = minterUser?.hideBadgeAndBalance === true;
@@ -1560,7 +1556,7 @@ function ThreadParentCommentRow({ parent }: { parent: UserCommentParent }) {
   const author = parent.author;
   const address = author?.address || parent.address || '';
   const handle = author?.username;
-  const name = author?.displayName || handle || shortAddress(address);
+  const name = personName({ displayName: author?.displayName, username: handle });
   const avatarSeed = buildAvatarUrl(address, author?.avatarImageUrl) || address;
   const hideBadge = author?.hideBadgeAndBalance === true;
   const image = resolveCommentMediaUrl(parent.imageUrl || parent.gifUrl);
@@ -1621,7 +1617,7 @@ const CommentCard = React.memo(function CommentCard({ comment, parentPost, paren
   // shows no handle.
   const author = comment.author;
   const resolvedHandle = author?.username || comment.writor?.username;
-  const resolvedName = author?.displayName || comment.writor?.displayName || resolvedHandle || shortAddress(comment.address);
+  const resolvedName = personName({ displayName: author?.displayName || comment.writor?.displayName, username: resolvedHandle });
   const rawAvatarPath = author?.avatarImageUrl || comment.writor?.avatarUrl;
   const avatarSeed = buildAvatarUrl(comment.address, rawAvatarPath) || comment.address;
   const hideBadge = author?.hideBadgeAndBalance === true;
@@ -1736,7 +1732,7 @@ const CommentCard = React.memo(function CommentCard({ comment, parentPost, paren
           <div className="pt-1 flex items-center justify-between">
             <div className="flex items-center gap-0">
               <span className="flex items-center gap-1.5 text-zinc-400 text-xs px-2 py-1.5 rounded-xl">
-                <ThumbsUp className="w-4 h-4" />
+                <PostLikeIcon className="w-4 h-4" />
                 {formatCount(comment.likeCount ?? 0)}
               </span>
               <span className="flex items-center gap-1.5 text-zinc-400 text-xs px-2 py-1.5 rounded-xl">

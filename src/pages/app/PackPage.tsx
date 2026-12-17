@@ -51,16 +51,13 @@ import { packErrorMessage } from '@/components/app/packs/PackGate';
 import { IslandAction, PageBody, PageEmpty, PageIsland } from '@/components/app/page-kit/PageKit';
 import { viewerShareUrl } from '@/lib/share-url';
 import { trackShare } from '@/lib/analytics';
+import { usePersonName } from '@/hooks/use-person-name';
 
 const KIND_LABEL: Record<PackKind, string> = {
   emoji: 'creatorPacks.kind.emoji',
   sticker: 'creatorPacks.kind.sticker',
   gif: 'creatorPacks.kind.gif',
 };
-
-function shortAddress(a: string) {
-  return `${a.slice(0, 6)}…${a.slice(-4)}`;
-}
 
 export default function PackPage() {
   const { slug = '' } = useParams<{ slug: string }>();
@@ -74,6 +71,7 @@ export default function PackPage() {
     queryFn: () => fetchPackBySlug(slug),
     enabled: !!slug,
   });
+  const ownerName = usePersonName(pack?.owner);
   const items = usePackItems(pack ? [pack] : undefined);
   const saved = useSavedPacks(walletAddress);
   const isOwner = !!pack && !!walletAddress && pack.owner === walletAddress.toLowerCase();
@@ -231,7 +229,7 @@ export default function PackPage() {
         title={pack.name}
         subtitle={
           <>
-            {kindLabel} · {t('creatorPacks.itemCount', { count: pack.item_count })} · {t('creatorPacks.saveCount', { count: pack.save_count })} · {t('creatorPacks.by', { owner: shortAddress(pack.owner) })}
+            {kindLabel} · {t('creatorPacks.itemCount', { count: pack.item_count })} · {t('creatorPacks.saveCount', { count: pack.save_count })} · {t('creatorPacks.by', { owner: ownerName })}
           </>
         }
         actions={
