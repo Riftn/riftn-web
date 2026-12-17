@@ -2375,7 +2375,7 @@
   },
   "features": {
     "videoEditFailed": "A kò lè gbé fídíò yìí jáde. Fagilé láti pa ojúlówó mọ́.",
-    "topBuilders": {"showEveryone_other": "Fi gbogbo olùkọ́ {{count}} hàn", "showEveryone_one": "Fi olùkọ́ {{count}} hàn", "replyBreakdown": "{{shipped}} tí a tẹ̀jáde ({{sp}}) · {{votes}} ìbò ({{vp}}) · {{comments}} àsọyé + {{replies}} ìdáhùn ({{cp}})", "infoReply": "fún ìdáhùn àkọ́kọ́ rẹ lẹ́yìn ìfiránṣẹ́ Olùrànlọ́wọ́ kọ̀ọ̀kan lórí Build tìrẹ (tó {{n}} fún Build kọ̀ọ̀kan)", "commentCap": "Àwọn àsọyé ń gba tó {{n}} àmì ní àkókò kọ̀ọ̀kan. Àwọn ìdáhùn Build ni a ń kà lékè, tó {{r}} àmì fún Build kọ̀ọ̀kan.", "you": "Iwọ", "votes": "Àwọn ìbò", "viewProfile": "Wo àkọọlẹ", "title": "Top builders", "showMore": "Fi {{n}} sí i hàn", "showLess": "Fihan diẹ", "shipped": "Ti ránṣẹ́", "pts": "{{n}} pts", "pt": "1 pt", "points": "Pọ́ọ̀nù", "month": "Oṣù yìí", "join": "Fi prompt kan tó parí ránṣẹ́ láti wọ inú àtẹ", "infoVote": "fún ìdìbò sókè kọ̀ọ̀kan lórí àwọn ìbéèrè rẹ", "infoTitle": "Bí pọ́ọ̀nù ṣe ń ṣiṣẹ́", "infoShipped": "fún ìbéèrè kọ̀ọ̀kan tí a parí", "infoLabel": "Bí pọ́ọ̀nù ṣe ń ṣiṣẹ́", "infoComment": "fún àsọyé kọ̀ọ̀kan lórí ìbéèrè ẹlòmíràn", "gap": "{{n}} pts láti kọjá {{name}}", "comments": "Àsọyé", "allTime": "Gbogbo àkókò"},
+    "topBuilders": {"splitBreakdown": "{{shipped}} ti jáde ({{sp}}) · {{votes}} ìbò àtìlẹ́yìn ({{vp}}) · {{comments}} àsọyé ({{cp}}) · {{replies}} èsì Build ({{rp}})", "showEveryone_other": "Fi gbogbo olùkọ́ {{count}} hàn", "showEveryone_one": "Fi olùkọ́ {{count}} hàn", "replyBreakdown": "{{shipped}} tí a tẹ̀jáde ({{sp}}) · {{votes}} ìbò ({{vp}}) · {{comments}} àsọyé + {{replies}} ìdáhùn ({{cp}})", "infoReply": "fún ìdáhùn àkọ́kọ́ rẹ lẹ́yìn ìfiránṣẹ́ Olùrànlọ́wọ́ kọ̀ọ̀kan lórí Build tìrẹ (tó {{n}} fún Build kọ̀ọ̀kan)", "commentCap": "Àwọn àsọyé ń gba tó {{n}} àmì ní àkókò kọ̀ọ̀kan. Àwọn ìdáhùn Build ni a ń kà lékè, tó {{r}} àmì fún Build kọ̀ọ̀kan.", "you": "Iwọ", "votes": "Àwọn ìbò", "viewProfile": "Wo àkọọlẹ", "title": "Top builders", "showMore": "Fi {{n}} sí i hàn", "showLess": "Fihan diẹ", "shipped": "Ti ránṣẹ́", "pts": "{{n}} pts", "pt": "1 pt", "points": "Pọ́ọ̀nù", "month": "Oṣù yìí", "join": "Fi prompt kan tó parí ránṣẹ́ láti wọ inú àtẹ", "infoVote": "fún ìdìbò sókè kọ̀ọ̀kan lórí àwọn ìbéèrè rẹ", "infoTitle": "Bí pọ́ọ̀nù ṣe ń ṣiṣẹ́", "infoShipped": "fún ìbéèrè kọ̀ọ̀kan tí a parí", "infoLabel": "Bí pọ́ọ̀nù ṣe ń ṣiṣẹ́", "infoComment": "fún àsọyé kọ̀ọ̀kan lórí ìbéèrè ẹlòmíràn", "gap": "{{n}} pts láti kọjá {{name}}", "comments": "Àsọyé", "allTime": "Gbogbo àkókò"},
     "prompts": "Àwọn ìpolówó",
     "queued": "Ó ti wà nínú ìlà",
     "promptPageTitle": "Kọ́",
@@ -3442,6 +3442,7 @@
     "requestSeeIt": "Rí i lórí Kíkọ́"
   },
   "comments": {
+    "attachUploadFailed": "A kò lè so fáìlì yẹn mọ́. Ṣàyẹ̀wò ìsopọ̀ rẹ kí o sì tún gbìyànjú.",
     "reportComment": "Iroyin asọye",
     "reportCommentTitle": "Sọ asọye yii",
     "reportCommentDescription": "Sọ fún wa ohun tí kò dára pẹ̀lú àlàyé yìí àti pé àwọn olùṣàkóso wa yóò ṣe àgbéyẹ̀wò rẹ̀.",
@@ -9317,6 +9318,8 @@
     "yourChannelHint": "Fún àdírẹ̀sì ikanni rẹ — àmúlò lórí àwọn iṣẹ́ tirẹ̀ náà."
   },
   "calls": {
+    "reconnecting": "Ń tún so pọ̀...",
+    "ringing": "Ó ń dún...",
     "voiceCall": "Ìpè ohùn Riftn",
     "videoCall": "Fídíò Riftn",
     "incoming": "Ipe ti n bọ",

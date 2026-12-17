@@ -2373,7 +2373,7 @@
   },
   "features": {
     "videoEditFailed": "Nije moguće izvesti ovaj videozapis. Odustani da bi sačuvao izvornik.",
-    "topBuilders": {"showEveryone_other": "Prikaži sve osobe koje izrađuju {{count}}", "showEveryone_one": "Prikaži osobu koja izrađuje {{count}}", "replyBreakdown": "{{shipped}} isporučeno ({{sp}}) · {{votes}} glasova za ({{vp}}) · {{comments}} komentara + {{replies}} odgovora ({{cp}})", "infoReply": "za tvoj prvi odgovor nakon svake poruke asistenta u vlastitoj izradi (do {{n}} po izradi)", "commentCap": "Komentari donose do {{n}} bodova po razdoblju. Odgovori u izradi računaju se povrh toga, do {{r}} bodova po izradi.", "you": "Vi", "votes": "Glasovi", "viewProfile": "Prikaži profil", "title": "Najbolji graditelji", "showMore": "Prikaži još {{n}}", "showLess": "Prikaži manje", "shipped": "Isporučeno", "pts": "{{n}} bod.", "pt": "1 bod", "points": "Bodovi", "month": "Ovaj mjesec", "join": "Objavite prijedlog koji bude isporučen i uđite na ljestvicu", "infoVote": "po glasu za vaše zahtjeve", "infoTitle": "Kako funkcioniraju bodovi", "infoShipped": "po isporučenom zahtjevu", "infoLabel": "Kako funkcioniraju bodovi", "infoComment": "po komentaru na tuđi zahtjev", "gap": "{{n}} bod. do prestizanja {{name}}", "comments": "Komentari", "allTime": "Sve vrijeme"},
+    "topBuilders": {"splitBreakdown": "{{shipped}} objavljeno ({{sp}}) · {{votes}} glasova za ({{vp}}) · {{comments}} komentara ({{cp}}) · {{replies}} Build odgovora ({{rp}})", "showEveryone_other": "Prikaži sve osobe koje izrađuju {{count}}", "showEveryone_one": "Prikaži osobu koja izrađuje {{count}}", "replyBreakdown": "{{shipped}} isporučeno ({{sp}}) · {{votes}} glasova za ({{vp}}) · {{comments}} komentara + {{replies}} odgovora ({{cp}})", "infoReply": "za tvoj prvi odgovor nakon svake poruke asistenta u vlastitoj izradi (do {{n}} po izradi)", "commentCap": "Komentari donose do {{n}} bodova po razdoblju. Odgovori u izradi računaju se povrh toga, do {{r}} bodova po izradi.", "you": "Vi", "votes": "Glasovi", "viewProfile": "Prikaži profil", "title": "Najbolji graditelji", "showMore": "Prikaži još {{n}}", "showLess": "Prikaži manje", "shipped": "Isporučeno", "pts": "{{n}} bod.", "pt": "1 bod", "points": "Bodovi", "month": "Ovaj mjesec", "join": "Objavite prijedlog koji bude isporučen i uđite na ljestvicu", "infoVote": "po glasu za vaše zahtjeve", "infoTitle": "Kako funkcioniraju bodovi", "infoShipped": "po isporučenom zahtjevu", "infoLabel": "Kako funkcioniraju bodovi", "infoComment": "po komentaru na tuđi zahtjev", "gap": "{{n}} bod. do prestizanja {{name}}", "comments": "Komentari", "allTime": "Sve vrijeme"},
     "prompts": "Podstaci",
     "queued": "U redu",
     "promptPageTitle": "Build",
@@ -3440,6 +3440,7 @@
     "requestSeeIt": "Pogledajte ga na Build"
   },
   "comments": {
+    "attachUploadFailed": "Datoteku nije moguće priložiti. Provjeri vezu i pokušaj ponovno.",
     "reportComment": "Prijavi komentar",
     "reportCommentTitle": "Prijavi ovaj komentar",
     "reportCommentDescription": "Recite nam što nije u redu s ovim komentarom i naši će ga moderatori pregledati.",
@@ -9325,6 +9326,8 @@
     "yourChannelHint": "Zalijepite adresu kanala — ručka također radi sama po sebi."
   },
   "calls": {
+    "reconnecting": "Ponovno povezivanje...",
+    "ringing": "Zvoni...",
     "voiceCall": "Riftn glasovni poziv",
     "videoCall": "Riftn videopoziv",
     "incoming": "Dolazni poziv",
