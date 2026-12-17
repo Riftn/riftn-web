@@ -39,6 +39,17 @@ describe('scroll-stop-tap', () => {
     vi.restoreAllMocks();
   });
 
+  it('does not measure scrollers on wheel input', () => {
+    const height = vi.fn(() => 800);
+    Object.defineProperty(card, 'scrollHeight', { get: height });
+    card.dispatchEvent(new Event('scroll'));
+    fling();
+    window.dispatchEvent(new Event('wheel'));
+    card.dispatchEvent(new Event('scroll'));
+    expect(height).not.toHaveBeenCalled();
+    expect(isPageGliding()).toBe(false);
+  });
+
   function fling() {
     touch('touchstart', document.body, 1);
     now += 16; scrollTo(200);

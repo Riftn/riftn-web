@@ -1,3 +1,4 @@
+import { isFeedScrolling, subscribeFeedScrollSettled } from '@/lib/feed-scroll-activity';
 import { isBackgroundPaused, subscribeBackgroundPaused } from '@/lib/background-gate';
 import { snowCount } from '@/lib/winterSky';
 import preview from '@/assets/winter/preview.json';
@@ -176,13 +177,12 @@ function WinterScene({ pathname }: { pathname: string }) {
     window.addEventListener('pointercancel', onPointerLeave);
     window.addEventListener('blur', onPointerLeave);
 
-    let scrolling = false;
     let lastNow = 0;
     let elapsed = 0;
     const tick = (now: number) => {
       rafRef.current = null;
       if (document.hidden) return;
-      const still = scrolling || reduced.matches || isBackgroundPaused();
+      const still = isFeedScrolling() || reduced.matches || isBackgroundPaused();
       // Ambient snow needs only 30 paints per second. Measure elapsed time
       // separately so 60, 90 and 120 Hz screens have the same weather.
       if (!still && lastNow && now - lastNow < 1000 / 30 - 1) {
@@ -347,27 +347,19 @@ function WinterScene({ pathname }: { pathname: string }) {
     const sync = () => {
       if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
       lastNow = 0;
-      rafRef.current = document.hidden ? null : requestAnimationFrame(tick);
+      rafRef.current = document.hidden || isFeedScrolling() ? null : requestAnimationFrame(tick);
     };
-    let resumeTimer: number | undefined;
-    const onScroll = () => {
-      if (!scrolling) {
-        scrolling = true;
-        if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
-        rafRef.current = null;
-      }
-      window.clearTimeout(resumeTimer);
-      resumeTimer = window.setTimeout(() => {
-        scrolling = false;
-        sync();
-      }, 180);
-    };
+    // Mobile browser chrome can resize the viewport throughout a swipe.
+    // Keep the last frame intact until the viewport has settled.
     const onResize = () => {
-      if (width === window.innerWidth && height === window.innerHeight) return;
+      if (isFeedScrolling() || (width === window.innerWidth && height === window.innerHeight)) return;
       resize();
       sync();
     };
-    window.addEventListener('scroll', onScroll, { capture: true, passive: true });
+    const stopWatching = subscribeFeedScrollSettled(() => {
+      if (width !== window.innerWidth || height !== window.innerHeight) resize();
+      sync();
+    }, sync);
     onResize();
     const unsubscribe = subscribeBackgroundPaused(sync);
     reduced.addEventListener('change', sync);
@@ -376,8 +368,7 @@ function WinterScene({ pathname }: { pathname: string }) {
 
     return () => {
       unsubscribe();
-      window.clearTimeout(resumeTimer);
-      window.removeEventListener('scroll', onScroll, true);
+      stopWatching();
       reduced.removeEventListener('change', sync);
       document.removeEventListener('visibilitychange', sync);
       window.removeEventListener('resize', onResize);

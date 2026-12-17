@@ -63,7 +63,13 @@ describe('Winter', () => {
     expect(scene).toContain('subscribeBackgroundPaused(sync)');
     expect(scene).not.toContain('getBoundingClientRect');
     expect(scene).not.toContain("addEventListener('keydown'");
-    for (const event of ['touchend', 'touchcancel', 'pointercancel', 'scroll']) {
+    expect(scene).toContain('subscribeFeedScrollSettled(');
+    const activity = source('lib/feed-scroll-activity.ts');
+    for (const event of ['wheel', 'scroll', 'touchstart', 'touchend', 'touchcancel', 'blur']) {
+      expect(activity).toContain(`addEventListener('${event}'`);
+      expect(activity).toContain(`removeEventListener('${event}'`);
+    }
+    for (const event of ['touchend', 'touchcancel', 'pointercancel']) {
       expect(scene).toContain(`addEventListener('${event}'`);
       expect(scene).toContain(`removeEventListener('${event}'`);
     }
