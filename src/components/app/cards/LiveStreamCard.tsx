@@ -183,6 +183,7 @@ import { formatDistanceToNow } from 'date-fns';
 // (scripts/check-entry-bundle.mjs fails the build if it leaks in).
 import { fromWei, DHB_TOKEN } from '@/lib/contracts/dhb-token';
 import { getAuthToken } from '@/lib/api/dehub/core';
+import { repostPost } from '@/lib/api/dehub/social';
 import { supabase } from '@/integrations/supabase/client';
 import dehubCoin from '@/assets/dehub-coin.png';
 import { DhbAmount } from '@/components/app/DhbAmount';
@@ -262,6 +263,8 @@ type PlaybackError = 'reconnecting' | 'alternateSource' | 'connecting' | 'unavai
 
 // Android's HLS path is the one used by the playing feed preview. Keep the
 // post on that path too: WHEP can attach a track without producing a frame.
+const LIVE_SWIPE_HINT_KEY = 'riftn.liveSwipeHint';
+
 const preferAndroidHls = () =>
   typeof navigator !== 'undefined' && /Android/i.test(navigator.userAgent);
 
@@ -567,6 +570,11 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
   useEffect(() => {
     setTransportVisible(false);
   }, [stream.streamId, stream.id, streamEnded, immersive]);
+  // Typing lifts the chat into the middle of the picture, where the pause
+  // button sits, so put the button away.
+  useEffect(() => {
+    if (keyboardOpen) setTransportVisible(false);
+  }, [keyboardOpen]);
   // The click that follows the touch which cleared the chrome would land on
   // the restore layer and bring it straight back.
   const chromeToggledAt = useRef(0);
@@ -722,11 +730,20 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
       stream.creatorId &&
       walletAddress.toLowerCase() === stream.creatorId.toLowerCase()
   );
-  const { canSwitchRoom, switchRoom } = useLiveRoomSwipe(
-    immersive && !swipeFeed && !!stream.isLive && !streamEnded && !isOwnStream,
+  const { canSwitchRoom, switchRoom, hasNextRoom } = useLiveRoomSwipe(
+    (immersive || !!postPage) && !swipeFeed && !!stream.isLive && !streamEnded && !isOwnStream,
     stream.streamId,
     isAuthenticated,
   );
+  // No live above or below: the picture gives a short bounce instead of wrapping round.
+  const bounceAtEdge = useCallback((direction: 1 | -1) => {
+    const frame = containerRef.current;
+    if (!frame?.animate || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+    frame.animate(
+      [{ transform: 'translateY(0)' }, { transform: `translateY(${direction * -28}px)` }, { transform: 'translateY(0)' }],
+      { duration: 360, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' },
+    );
+  }, []);
   const onSwipeEnd = useCallback((e: React.TouchEvent) => {
     const start = swipeStart.current;
     swipeStart.current = null;
@@ -735,11 +752,58 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
     const direction = liveSwipeDirection(touch.clientX - start.x, touch.clientY - start.y);
     if (!direction) return;
     if (canSwitchRoom && rotation === 'none') {
-      switchRoom(direction, chromeHidden);
+      if (switchRoom(direction, chromeHidden) === 'edge') bounceAtEdge(direction);
     } else if (direction === (chromeHidden ? 1 : -1)) {
       setHidden(!chromeHidden);
     }
-  }, [canSwitchRoom, chromeHidden, keyboardOpen, rotation, setHidden, switchRoom]);
+  }, [bounceAtEdge, canSwitchRoom, chromeHidden, keyboardOpen, rotation, setHidden, switchRoom]);
+  // Desktop: the wheel and the up/down arrows over the player move between
+  // lives in the same order. One step per gesture, never while typing.
+  useEffect(() => {
+    const frame = containerRef.current;
+    if (!frame || immersive || !postPage || !canSwitchRoom) return;
+    let lastStep = 0;
+    let travel = 0;
+    const step = (direction: 1 | -1) => {
+      lastStep = Date.now();
+      travel = 0;
+      if (switchRoom(direction, false) === 'edge') bounceAtEdge(direction);
+    };
+    const onWheel = (e: WheelEvent) => {
+      if (Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
+      e.preventDefault();
+      if (Date.now() - lastStep < 700) return;
+      travel += e.deltaY;
+      if (Math.abs(travel) >= 60) step(travel > 0 ? 1 : -1);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+      if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || e.defaultPrevented) return;
+      const target = e.target as HTMLElement | null;
+      if (target?.closest('input, textarea, select, [contenteditable=""], [contenteditable="true"], [role="dialog"], [role="menu"], [role="listbox"]')) return;
+      if (!frame.matches(':hover') && !frame.contains(document.activeElement)) return;
+      e.preventDefault();
+      step(e.key === 'ArrowDown' ? 1 : -1);
+    };
+    frame.addEventListener('wheel', onWheel, { passive: false });
+    window.addEventListener('keydown', onKey);
+    return () => {
+      frame.removeEventListener('wheel', onWheel);
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [bounceAtEdge, canSwitchRoom, immersive, postPage, switchRoom]);
+  // A one-time pointer to the swipe, on phones, the first time there is a next live.
+  const [swipeHint, setSwipeHint] = useState(false);
+  useEffect(() => {
+    if (!immersive || !hasNextRoom || rotation !== 'none' || keyboardOpen) return;
+    try {
+      if (localStorage.getItem(LIVE_SWIPE_HINT_KEY)) return;
+      localStorage.setItem(LIVE_SWIPE_HINT_KEY, '1');
+    } catch { return; }
+    setSwipeHint(true);
+    const timer = window.setTimeout(() => setSwipeHint(false), 3500);
+    return () => window.clearTimeout(timer);
+  }, [hasNextRoom, immersive, keyboardOpen, rotation]);
   // Ask to join sits in the live's own controls (not on the picture); it
   // hides itself unless the host takes requests.
   const canAskToJoin = !!stream.streamId && !!stream.isLive && !streamEnded && !isOwnStream;
@@ -1906,6 +1970,25 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
   // card a 24-hex Mongo _id as stream.id, which would throw mid-flow (after
   // a possible approval tx). Gate gifting on it instead.
   const numericTokenId = /^\d+$/.test(stream.id) ? stream.id : undefined;
+  // The post the action row works on. On the /api/live path stream.id is the
+  // stream's ObjectId, and parseInt of a hex id like "6b23..." reads 6, so
+  // reactions and reposts went to someone else's post (or nowhere).
+  const postTokenId = /^[1-9]\d*$/.test(stream.tokenId ?? '') ? Number(stream.tokenId) : numericTokenId ? Number(numericTokenId) : undefined;
+
+  // Repost from the live action row, same call a video post makes. Without
+  // it the share button's Repost said "not available" on every stream.
+  const handleRepost = useCallback(async () => {
+    if (!walletAddress) { openLoginModal(); throw new Error('signed out'); }
+    if (!postTokenId) throw new Error('no post');
+    try {
+      await repostPost(postTokenId);
+      queryClient.invalidateQueries({ queryKey: ['unified-feed'], refetchType: 'none' });
+      queryClient.invalidateQueries({ queryKey: ['user-reposts'], refetchType: 'none' });
+    } catch (err) {
+      toast.error(_copy("copy.7527dc6722fc", { defaultValue: "Failed to repost" }));
+      throw err;
+    }
+  }, [postTokenId, walletAddress, openLoginModal, queryClient, _copy]);
 
   // The real payment: an on-chain DHB tip to the streamer on Base, recorded
   // in tip_records under the NFT tokenId (feeding the post tip counter and
@@ -2729,8 +2812,9 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
                       isOwnPost={isOwnStream}
                       quickRepost={isFullscreen}
                       onLiveReaction={stream.isLive && !streamEnded ? sendLiveReaction : undefined}
-                      postId={stream.id}
-                      tokenId={parseInt(stream.id, 10) || undefined}
+                      postId={postTokenId != null ? String(postTokenId) : stream.id}
+                      tokenId={postTokenId}
+                      onRepost={postTokenId ? handleRepost : undefined}
                       isLiked={stream.isLiked}
                       isDisliked={stream.isDisliked}
                       myReaction={stream.myReaction}
@@ -2819,7 +2903,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
             <ShopBoardLazy tokenId={stream.tokenId || stream.id} links={stream.shopLinks} listingCount={stream.shopListingCount} />
           </>
         )}
-        {immersive && transportVisible && !chromeHidden &&
+        {immersive && transportVisible && !chromeHidden && !keyboardOpen &&
           (streamEnded ? !!stream.replayUrl : hasPlaybackUrl && !broadcastPaused) && centerControls}
         </GatedMedia>
 
@@ -2941,6 +3025,13 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
             onClick={onPictureClick}
           />
         )}
+        {immersive && swipeHint && (
+          <div data-live-swipe-hint className="pointer-events-none absolute inset-x-0 top-[40%] z-[16] flex justify-center px-6">
+            <span className="rounded-full bg-black/65 px-4 py-2 text-sm font-medium text-white backdrop-blur-md">
+              {t('live.swipeHint')}
+            </span>
+          </div>
+        )}
         {immersive && chromeHidden && (
           <LiveClearedLayer
             onToggleChat={chatSlot && rotation !== 'css' ? () => setClearedChat(open => !open) : undefined}
@@ -3026,8 +3117,9 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
                 quotePolicy={stream.quotePolicy}
                 isOwnPost={isOwnStream}
                 onLiveReaction={stream.isLive && !streamEnded ? sendLiveReaction : undefined}
-                postId={stream.id}
-                tokenId={parseInt(stream.id, 10) || undefined}
+                postId={postTokenId != null ? String(postTokenId) : stream.id}
+                tokenId={postTokenId}
+                onRepost={postTokenId ? handleRepost : undefined}
                 isLiked={stream.isLiked}
                 isDisliked={stream.isDisliked}
                 myReaction={stream.myReaction}
@@ -3062,8 +3154,9 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
             isOwnPost={isOwnStream}
             onLiveReaction={stream.isLive && !streamEnded ? sendLiveReaction : undefined}
             onShareToPublicChat={shareToPublicChat}
-            postId={stream.id}
-            tokenId={parseInt(stream.id, 10) || undefined}
+            postId={postTokenId != null ? String(postTokenId) : stream.id}
+            tokenId={postTokenId}
+            onRepost={postTokenId ? handleRepost : undefined}
             isLiked={stream.isLiked}
             isDisliked={stream.isDisliked}
             myReaction={stream.myReaction}
