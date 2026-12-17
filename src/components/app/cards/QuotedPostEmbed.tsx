@@ -18,7 +18,7 @@ import { useShortsEnabled } from '@/contexts/ShortsEnabledContext';
 import { openBrainrotFeed } from '@/lib/brainrot-feed';
 import { quotedPostShort } from '@/lib/quoted-post-short';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { CheckCircle, Ticket, BarChart2 } from "lucide-react";
+import { Ticket, BarChart2 } from "lucide-react";
 import Images from "@/components/ui/cut-icons/images";
 import Lock from "@/components/ui/cut-icons/privacy";
 
@@ -52,16 +52,6 @@ function closeCutSoundtrackTag(text: string): string {
   return /\[soundtrack:[^\]]*$/.test(text) ? `${text}]` : text;
 }
 
-/** The quoted post's song as the same play capsule its own card shows. */
-function QuotedSoundtrack({ tokenId, url, title, creator }: { tokenId: string | number; url: string; title?: string; creator?: string }) {
-  const anchor = useRef<HTMLDivElement>(null);
-  const sound = useImageSoundtrack(url, anchor, true, `quote-${tokenId}`);
-  return (
-    <div ref={anchor} className="mt-2 flex" data-no-navigate>
-      <SoundtrackControl title={title} creator={creator} url={url} {...sound} layout="inline" />
-    </div>
-  );
-}
 /**
  * What a post's media looks like in an embed: which kind it is, the one
  * thumbnail to show, and whether it has to stay behind a gate. Shared with the
@@ -116,7 +106,7 @@ export function resolveQuotedPostMedia(post: DeHubNFT) {
 }
 
 /** The media block of an embedded post — thumbnail, play glyph, image count, gate. */
-export function QuotedPostMedia({ post, className, prominent = false }: { post: DeHubNFT; className?: string; prominent?: boolean }) {
+export function QuotedPostMedia({ post, className, prominent = false, overlay }: { post: DeHubNFT; className?: string; prominent?: boolean; overlay?: React.ReactNode }) {
   const { t: _copy } = _useCopy();
   const { hasVideo, hasImage, thumbnailUrl: firstUrl, fallbackUrl, isLive, imageCount, gated, isPPV } = resolveQuotedPostMedia(post);
   const [failed, setFailed] = useState<string[]>([]);
@@ -137,7 +127,7 @@ export function QuotedPostMedia({ post, className, prominent = false }: { post: 
   const srcSet = showPhoto && thumbnailUrl === preferredUrl ? cdnImageSrcSet(thumbnailUrl, [640, 1080, 1440]) : undefined;
   return (
     <div
-      className={`relative w-full overflow-hidden ${showPhoto ? 'max-h-[420px] bg-black/5 dark:bg-white/5' : 'aspect-video max-h-[200px] bg-zinc-900 sm:max-h-[240px]'} ${className || ''}`}
+      className={`relative w-full overflow-hidden ${showPhoto ? 'max-h-[420px]' : 'aspect-video max-h-[200px] bg-zinc-900 sm:max-h-[240px]'} ${className || ''}`}
       style={{ aspectRatio: photoRatio }}
     >
       {thumbnailUrl && (
@@ -146,7 +136,7 @@ export function QuotedPostMedia({ post, className, prominent = false }: { post: 
           srcSet={srcSet}
           sizes={srcSet ? 'auto, (max-width: 640px) 100vw, 600px' : undefined}
           alt=""
-          className={`w-full h-full ${showPhoto ? 'absolute inset-0 object-contain' : 'object-cover rounded-lg'} ${gated ? 'blur-2xl scale-110 select-none pointer-events-none' : ''}`}
+          className={`w-full h-full ${showPhoto ? 'absolute inset-0 object-cover' : 'object-cover rounded-lg'} ${gated ? 'blur-2xl scale-110 select-none pointer-events-none' : ''}`}
           loading="lazy"
           onLoad={showPhoto && !hintedImageRatio(thumbnailUrl) ? (event) => {
             const { naturalWidth, naturalHeight } = event.currentTarget;
@@ -178,6 +168,7 @@ export function QuotedPostMedia({ post, className, prominent = false }: { post: 
           <span className="text-xs text-white font-medium">{formatCount(imageCount)}</span>
         </div>
       )}
+      {!gated && overlay && <div className="absolute bottom-0 left-0 max-w-full">{overlay}</div>}
     </div>
   );
 }
@@ -253,6 +244,12 @@ export const QuotedPostEmbed = memo(function QuotedPostEmbed({ quotedPost, class
   const { walletAddress } = useAuth();
   const [removed, setRemoved] = useState(false);
   const [removing, setRemoving] = useState(false);
+  // The song is read here, before any early return, so its hook always runs.
+  const soundAnchor = useRef<HTMLDivElement>(null);
+  const soundtrack = parseSoundtrackTag(closeCutSoundtrackTag(quotedPost.description || ''));
+  const quotedMedia = resolveQuotedPostMedia(quotedPost);
+  const soundUrl = soundtrack.soundtrackUrl && !quotedMedia.gated ? soundtrack.soundtrackUrl : undefined;
+  const sound = useImageSoundtrack(soundUrl, soundAnchor, !!soundUrl, `quote-${quotedPost.tokenId}`);
   const isQuotedAuthor =
     !!walletAddress && !!quoteTokenId &&
     (quotedPost.minter || quotedPost.minterUser?.address || '').toLowerCase() === walletAddress.toLowerCase();
@@ -307,9 +304,14 @@ export const QuotedPostEmbed = memo(function QuotedPostEmbed({ quotedPost, class
   // A photo post with a song carries it as a [soundtrack:…] tag in its
   // description. The feed strips it and shows a play capsule; the quote showed
   // the raw tag, a long code-like link, instead.
-  const soundtrack = parseSoundtrackTag(closeCutSoundtrackTag(quotedPost.description || ''));
   const content = stripSoundtrackTag(quotedPost.description || '') || quotedPost.name || '';
-  const soundGated = resolveQuotedPostMedia(quotedPost).gated;
+  // Like a feed card: on the media the song is a capsule on its bottom-left
+  // corner, and while it plays its player docks under the media instead.
+  const soundOnMedia = !!soundUrl && (!!quotedMedia.thumbnailUrl || quotedMedia.hasVideo);
+  const soundOpen = sound.playing || sound.loading;
+  const songControl = (layout: 'overlay' | 'bar' | 'inline') => soundUrl ? (
+    <SoundtrackControl title={soundtrack.soundtrackTitle} creator={soundtrack.soundtrackCreator} url={soundUrl} {...sound} layout={layout} />
+  ) : null;
 
   const handleClick = (e: React.MouseEvent) => {
     e.stopPropagation();
@@ -329,25 +331,28 @@ export const QuotedPostEmbed = memo(function QuotedPostEmbed({ quotedPost, class
       className={`border border-foreground/20 rounded-2xl overflow-hidden cursor-pointer hover:bg-foreground/[0.04] transition-colors ${className || ''}`}
     >
       {/* Content area */}
-      <div className="p-3 sm:p-4">
+      <div ref={soundAnchor} className="p-3 sm:p-4">
         {/* Author row */}
-        <div className="flex items-center gap-2 mb-2 min-w-0">
-          <Avatar className="w-8 h-8 shrink-0">
+        <div className="flex items-center gap-2.5 mb-2 min-w-0">
+          <Avatar className="w-10 h-10 shrink-0">
             <AvatarImage src={resolvedAvatar || undefined} />
             <AvatarFallback className="text-xs bg-zinc-700 text-zinc-300">
               {displayName.charAt(0).toUpperCase()}
             </AvatarFallback>
           </Avatar>
-          <BadgedName
-            badgeBalance={quotedPost.minterUser?.hideBadgeAndBalance ? 0 : quotedPost.minterUser?.badgeBalance}
-            username={handle}
-            className="text-[15px] leading-5 font-semibold text-white"
-          >
-            {displayName}
-          </BadgedName>
-          <NewMemberChip address={avatarAddress || undefined} />
-          <CheckCircle className="w-3.5 h-3.5 text-white shrink-0 hidden" />
-          {handle && <span className="text-[13px] leading-5 text-muted-foreground truncate">@{handle}</span>}
+          <div className="flex min-w-0 flex-col">
+            <div className="flex min-w-0 items-center gap-1.5">
+              <BadgedName
+                badgeBalance={quotedPost.minterUser?.hideBadgeAndBalance ? 0 : quotedPost.minterUser?.badgeBalance}
+                username={handle}
+                className="text-[15px] leading-5 font-semibold text-white"
+              >
+                {displayName}
+              </BadgedName>
+              <NewMemberChip address={avatarAddress || undefined} />
+            </div>
+            {handle && <span className="text-[13px] leading-5 text-muted-foreground truncate">@{handle}</span>}
+          </div>
           {isQuotedAuthor && (
             <button
               type="button"
@@ -368,19 +373,13 @@ export const QuotedPostEmbed = memo(function QuotedPostEmbed({ quotedPost, class
           <p className={`text-base leading-6 text-foreground whitespace-pre-wrap break-words${compact ? ' line-clamp-3' : ''}`}>{content}</p>
         )}
 
-        {soundtrack.soundtrackUrl && !soundGated && (
-          <QuotedSoundtrack
-            tokenId={quotedPost.tokenId}
-            url={soundtrack.soundtrackUrl}
-            title={soundtrack.soundtrackTitle}
-            creator={soundtrack.soundtrackCreator}
-          />
-        )}
+        {soundUrl && !soundOnMedia && <div className="mt-2 flex" data-no-navigate>{songControl('inline')}</div>}
 
         {/* Poll attached to the quoted post */}
         <QuotedPollPreview tokenId={Number(quotedPost.tokenId) || 0} />
       </div>
-      <QuotedPostMedia post={quotedPost} prominent={!compact} className={compact ? "!max-h-36" : undefined} />
+      <QuotedPostMedia post={quotedPost} prominent={!compact} className={compact ? "!max-h-36" : undefined} overlay={soundOnMedia && !soundOpen ? songControl('overlay') : undefined} />
+      {soundOnMedia && soundOpen && <div className="p-3" data-no-navigate>{songControl('bar')}</div>}
     </div>
   );
 });
