@@ -23,6 +23,7 @@ describe('public chat attachment delivery', () => {
     const send = vi.fn().mockResolvedValue(undefined);
     const file = new File(['gif'], 'test.gif', { type: 'image/gif' });
     const result = sendPublicChatImage(file, 'caption', 'reply', upload, send);
+    await vi.waitFor(() => expect(upload).toHaveBeenCalled());
     expect(send).not.toHaveBeenCalled();
     finish({ url: 'https://cdn.example/test.gif' });
     await result;
