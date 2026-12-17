@@ -60,7 +60,7 @@ export default function Office({lists,errors,close,draft,open,embedded}: Props) 
       game.current?.dispose();game.current=null;root.close();
     };
   },[]);
-  useEffect(()=>game.current?.pause(desk>=0||failed),[desk,failed]);
+  useEffect(()=>game.current?.pause(desk>=0||failed,desk),[desk,failed]);
   const names=[t('hq.requests','Requests'),t('hq.queue','Queued'),t('hq.done','Shipped'),t('hq.code','Code'),t('hq.summary','Overview')];
   const waiting=t('hq.loading','Loading…'), unavailable=t('hq.unavailable','Unavailable');
   const items=lists.map(list=>list?.filter(row=>!row.is_private).slice(0,16));
@@ -124,18 +124,34 @@ export default function Office({lists,errors,close,draft,open,embedded}: Props) 
   return createPortal(<dialog ref={modal} className="night-hq" aria-label="Riftn HQ"
     onCancel={e=>{e.preventDefault();if(desk>=0)select(-1);else close();}}>
     <div className="hq-world" ref={host}/>
-    <header><strong>Riftn HQ</strong><button onClick={close}>{t('hq.leave','Exit HQ')} ×</button></header>
+    <header><strong><i aria-hidden="true"/>Riftn HQ</strong><button onClick={close}>{t('hq.leave','Exit HQ')} ×</button></header>
     {desk<0 && <>
       <nav aria-label={t('hq.travel','Visit a desk')}>{desks.map((d,i)=>
         <button key={d.name} aria-pressed={near===i} onClick={()=>visit(i)}>{d.name}</button>)}</nav>
       {failed ? <p className="hq-help">{t('hq.no3d','3D unavailable. Choose a name to open their desk.')}</p> :
-        <div className="hq-pad">{['KeyW','KeyA','KeyS','KeyD'].map((key,i)=>
-          <button key={key} aria-label={['W','A','S','D'][i]}
-            onPointerDown={e=>{e.currentTarget.setPointerCapture(e.pointerId);game.current?.keys.add(key);}}
-            onLostPointerCapture={()=>game.current?.keys.delete(key)}>{['↑','←','↓','→'][i]}</button>)}</div>}
+        <button className="hq-stick" aria-label={t('hq.move','Drag to look · Move with arrows or WASD')}
+          onPointerDown={e=>{e.currentTarget.setPointerCapture(e.pointerId);}}
+          onPointerMove={e=>{
+            const el=e.currentTarget;
+            if(!el.hasPointerCapture(e.pointerId))return;
+            const r=el.getBoundingClientRect();
+            const x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2;
+            const scale=Math.max(32,Math.hypot(x,y));
+            game.current?.analog.set(x/scale,y/scale);
+            el.style.setProperty('--dx',32*x/scale+'px');
+            el.style.setProperty('--dy',32*y/scale+'px');
+          }}
+          onLostPointerCapture={e=>{
+            game.current?.analog.set(0,0);
+            e.currentTarget.style.removeProperty('--dx');
+            e.currentTarget.style.removeProperty('--dy');
+          }}><span/></button>}
       {!failed && <footer>
         <small>{t('hq.move','Drag to look · Move with arrows or WASD')}</small>
-        {near>=0 && <button onClick={()=>inspect(near)}>{t('hq.talk','Talk to')} {desks[near].name} · E</button>}
+        {near>=0 && <button onClick={()=>inspect(near)}>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true">
+            <path d="M3 10v4m4-8v12m5-15v18m5-14v10m4-7v4"/>
+          </svg>{t('hq.talk','Talk to')} {desks[near].name} <kbd>E</kbd></button>}
       </footer>}
     </>}
     {person && <section>
