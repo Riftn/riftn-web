@@ -41,6 +41,7 @@ import { SponsoredAdCard } from '@/components/app/cards/SponsoredAdCard';
 import { useServedAds } from '@/hooks/use-ad-serving';
 import { useAuth } from '@/contexts/AuthContext';
 import { useAppTheme } from '@/contexts/ThemeContext';
+import { isLightChoice } from '@/lib/theme-light';
 import { SORT_OPTIONS, DEFAULT_FEED_SORT, DATE_FILTER_OPTIONS, CONTENT_TYPE_FILTERS, type SortOption, type DateFilterOption, type ContentTypeFilters } from '@/lib/feed-utils';
 import { usePersistedFeedFilter, usePersistedContentFilters } from '@/hooks/use-persisted-feed-filter';
 
@@ -182,7 +183,7 @@ function ContentTypeFilterSection({
 }) {
   const { t } = useI18n();
   const { theme, themeChoice } = useAppTheme();
-  const isLightTheme = (theme === 'light' || themeChoice === 'system-light');
+  const isLightTheme = isLightChoice(themeChoice);
   const { ref: fadeRef, style: fadeStyle } = useScrollFadeMask<HTMLDivElement>();
   return (
     <div className="flex flex-col gap-2">
@@ -491,7 +492,7 @@ export function ImagesFeed({
   const { t: _copy } = _useCopy();
   const { t } = useI18n();
   const { theme, themeChoice } = useAppTheme();
-  const isLightTheme = (theme === 'light' || themeChoice === 'system-light');
+  const isLightTheme = isLightChoice(themeChoice);
   const hasAnimated = useRef(false);
   const isFetchingRef = useRef(false); // Synchronous fetch guard to prevent race conditions
   

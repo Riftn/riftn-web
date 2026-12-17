@@ -1,4 +1,6 @@
 {
+  "chat": {"invalidFile": "یہ چیٹ اٹیچمنٹ معاون نہیں ہے۔", "emptyFile": "یہ فائل خالی ہے۔", "photoUploading": "تصویر اپ لوڈ ہو رہی ہے", "fileTooBig": "یہ فائل {{size}} MB سے بڑی ہے۔ کوئی چھوٹی فائل منتخب کریں۔"},
+  "freeImages": {"coverNote": "ویب سے مفت استعمال کی تصاویر۔ جب مالک کریڈٹ مانگتا ہے تو وہ آپ کے مضمون کے آخر میں شامل کر دیا جاتا ہے۔", "coverCredit": "کور فوٹو: {{creator}}، {{license}}، بذریعہ {{source}}"},
   "whySeeing": {"menu": "مجھے یہ کیوں نظر آ رہا ہے؟", "title": "مجھے یہ کیوں نظر آ رہا ہے؟", "subtitle": "یہ پوسٹ آپ کی فیڈ میں ہونے کی اہم وجوہات۔", "reasonBoosted": "یہ بوسٹ کی گئی ہے: کسی نے اسے زیادہ لوگوں کو دکھانے کے لیے ادائیگی کی ہے۔", "reasonFollowing": "آپ {{name}} کو فالو کرتے ہیں۔", "reasonFollowedTag": "آپ {{topic}} کو فالو کرتے ہیں۔", "reasonTopic": "یہ {{topic}} کے بارے میں ہے۔", "reasonPopular": "بہت سے لوگ اسے پسند کر رہے ہیں اور اس پر تبصرے کر رہے ہیں۔", "reasonNewCreator": "یہ ایک نئے کریئیٹر کی ہے جسے دریافت کرنے میں ہم لوگوں کی مدد کر رہے ہیں۔", "reasonRecent": "اسے پچھلے ایک دن میں پوسٹ کیا گیا تھا۔", "reasonDiscover": "یہ آپ کو فالو کیے گئے کریئیٹرز کے علاوہ دوسرے کریئیٹرز تلاش کرنے میں مدد کے لیے ہے۔", "tuneTitle": "اپنی فیڈ ترتیب دیں", "more": "ایسی مزید", "moreTopicHint": "{{topic}} کو فالو کریں تاکہ اس کی پوسٹس آپ کی فالوئنگ فیڈ تک پہنچیں", "moreCreatorHint": "{{name}} کو فالو کریں", "moreDone": "ٹھیک ہے۔ آپ کو {{topic}} کے بارے میں مزید پوسٹس نظر آئیں گی۔", "fewer": "ایسی کم", "fewerHint": "یہ پوسٹ چھپائیں اور ایسی کم دیکھیں", "mute": "{{topic}} کو میوٹ کریں", "muteHint": "اس ٹیگ والی پوسٹس اپنی فیڈز سے چھپائیں۔ میوٹ کیے گئے الفاظ میں کسی بھی وقت واپس لیں۔", "muteDone": "{{topic}} میوٹ کر دیا گیا۔ اس والی پوسٹس آپ کی فیڈز سے چھپی ہیں۔"},
   "audienceWeeks": {"loadFailed": "آپ کے ناظرین لوڈ نہیں ہو سکے", "empty": "ان ہفتوں میں ابھی تک کوئی سائن ان ناظر نہیں۔", "soonBody": "نئے، واپس آنے والے اور باقاعدہ ناظرین اور فالوورز یہاں ہفتہ بہ ہفتہ دکھائی دیں گے۔", "soonTitle": "ہفتہ وار ناظرین جلد آ رہا ہے", "howCounted": "نئے: پہلی بار آپ کی پوسٹس دیکھ رہے ہیں۔ واپس آنے والے: پہلے دیکھ چکے ہیں۔ باقاعدہ: پچھلے 4 میں سے 3 ہفتوں میں دیکھا۔ فالوورز: ناظرین جو آپ کو فالو کرتے ہیں۔ صرف سائن ان ناظرین۔", "perWeek": "فی ہفتہ ناظرین", "followersShare": "ناظرین کا {{pct}}%", "followers": "فالوورز", "regular": "باقاعدہ", "returning": "واپس آنے والے", "new": "نئے", "last7": "پچھلے 7 دن", "title": "ہفتہ وار ناظرین"},
   "charts": {"noPrevious": "اس مدت کا موازنہ کرنے کے لیے کافی ہسٹری نہیں ہے", "total": "کل", "previous": "پچھلی مدت", "change": "پچھلی مدت کے مقابلے میں {{abs}} ({{pct}}%)", "compare": "پچھلی مدت سے موازنہ کریں"},
@@ -724,6 +726,10 @@
     "heading": "Riftn شارٹس"
   },
   "settings": {
+    "christmasDecor": "کرسمس کی سجاوٹ",
+    "christmasDecorDesc": "6 جنوری تک تہوار کے آئیکن اور روشنیاں",
+    "doubleTapReactionDesc": "فون پر، یہ بھیجنے کے لیے کسی پوسٹ پر ڈبل ٹیپ کریں۔ کوئی اور ری ایکشن چننے کے لیے دبا کر رکھیں۔",
+    "doubleTapReaction": "ڈبل ٹیپ ری ایکشن",
     "sessionsRevokedMany": "{{count}} اُتھیں اُٹھی گئیں",
     "usernameTaken": "یوزرنیم لیا جا چکا ہے",
     "postingChain": "پوسٹ کی بلاک چین",
@@ -2222,7 +2228,7 @@
   },
   "features": {
     "videoEditFailed": "یہ ویڈیو ایکسپورٹ نہیں ہو پایا۔ اصل ویڈیو رکھنے کو منسوخ کرو۔",
-    "topBuilders": {"showEveryone_other": "{{count}} معماروں کو دکھاؤ", "showEveryone_one": "{{count}} معمار کو دکھاؤ", "replyBreakdown": "{{shipped}} بھیجا ({{sp}}) · {{votes}} اپ ووٹس ({{vp}}) · {{comments}} تبصرے + {{replies}} جوابات ({{cp}})", "infoReply": "اپنے Build پر ہر Assistant میسج کے بعد تمہارے پہلے جواب کے لیے (ہر Build میں {{n}} تک)", "commentCap": "تبصروں پر ہر مدت میں {{n}} پوائنٹس تک ملتے۔ Build کے جواب اوپر سے گنے جاتے، ہر Build میں {{r}} پوائنٹس تک۔", "you": "تم", "votes": "ووٹ", "viewProfile": "پروفائل دیکھیں", "title": "ٹاپ بلڈرز", "showMore": "{{n}} اور دکھاؤ", "showLess": "کم دکھا", "shipped": "شپ ہو گیا", "pts": "{{n}} پوائنٹس", "pt": "1 پوائنٹ", "points": "پوائنٹس", "month": "اس مہینے", "join": "بورڈ میں آنے کے لیے ایسا پرامپٹ پوسٹ کرو جو شپ ہو", "infoVote": "آپ کی درخواستوں پر ہر اپ ووٹ پر", "infoTitle": "پوائنٹس کیسے ملتے", "infoShipped": "ہر شپ ہوئی درخواست پر", "infoLabel": "پوائنٹس کیسے ملتے", "infoComment": "کسی اور کی درخواست پر ہر تبصرے پر", "gap": "{{name}} سے آگے نکلنے کو {{n}} پوائنٹس", "comments": "تبصرہ", "allTime": "ہمیشہ"},
+    "topBuilders": {"splitBreakdown": "{{shipped}} شائع شدہ ({{sp}}) · {{votes}} اپ ووٹ ({{vp}}) · {{comments}} تبصرے ({{cp}}) · {{replies}} Build جوابات ({{rp}})", "showEveryone_other": "{{count}} معماروں کو دکھاؤ", "showEveryone_one": "{{count}} معمار کو دکھاؤ", "replyBreakdown": "{{shipped}} بھیجا ({{sp}}) · {{votes}} اپ ووٹس ({{vp}}) · {{comments}} تبصرے + {{replies}} جوابات ({{cp}})", "infoReply": "اپنے Build پر ہر Assistant میسج کے بعد تمہارے پہلے جواب کے لیے (ہر Build میں {{n}} تک)", "commentCap": "تبصروں پر ہر مدت میں {{n}} پوائنٹس تک ملتے۔ Build کے جواب اوپر سے گنے جاتے، ہر Build میں {{r}} پوائنٹس تک۔", "you": "تم", "votes": "ووٹ", "viewProfile": "پروفائل دیکھیں", "title": "ٹاپ بلڈرز", "showMore": "{{n}} اور دکھاؤ", "showLess": "کم دکھا", "shipped": "شپ ہو گیا", "pts": "{{n}} پوائنٹس", "pt": "1 پوائنٹ", "points": "پوائنٹس", "month": "اس مہینے", "join": "بورڈ میں آنے کے لیے ایسا پرامپٹ پوسٹ کرو جو شپ ہو", "infoVote": "آپ کی درخواستوں پر ہر اپ ووٹ پر", "infoTitle": "پوائنٹس کیسے ملتے", "infoShipped": "ہر شپ ہوئی درخواست پر", "infoLabel": "پوائنٹس کیسے ملتے", "infoComment": "کسی اور کی درخواست پر ہر تبصرے پر", "gap": "{{name}} سے آگے نکلنے کو {{n}} پوائنٹس", "comments": "تبصرہ", "allTime": "ہمیشہ"},
     "prompts": "مہم",
     "queued": "کوئید ہے",
     "promptPageTitle": "بِلڈ",
@@ -2564,6 +2570,16 @@
   "tv": {
     "filterCountries": "ممالک",
     "filterThemes": "تھیمز",
+    "filterMovies": "فلمیں",
+    "filterSports": "کھیل",
+    "themeBusiness": "بزنس",
+    "themeEntertainment": "تفریح",
+    "themeEducation": "تعلیم",
+    "themeKids": "بچے",
+    "themeMusic": "گانا",
+    "themeNews": "خبریں",
+    "themeReligious": "مذہبی",
+    "themeOther": "دیگر",
     "sortMostChannels": "سب سے زیادہ چینلز",
     "sortAZ": "A سے Z",
     "filterCountry": "ملک",
@@ -3289,6 +3305,7 @@
     "requestSeeIt": "دیکھو اس کو بِلڈ پر"
   },
   "comments": {
+    "attachUploadFailed": "یہ فائل منسلک نہیں ہو سکی۔ اپنا کنکشن چیک کریں اور دوبارہ کوشش کریں۔",
     "reportComment": "یہ کمانٹ رپورٹ کرو",
     "reportCommentTitle": "یہ کمانٹ رپورٹ کرو",
     "reportCommentDescription": "یہ کومینٹ میں کیا غلط ہے؟ ہمارے میڈریٹرز اس کا جائزہ لیں گے۔",
@@ -4384,6 +4401,9 @@
     }
   },
   "superpowers": {
+    "flareNotified_other": "{{label}} نے {{count}} لوگوں کو مطلع کیا",
+    "flareNotified_one": "{{label}} نے {{count}} شخص کو مطلع کیا",
+    "errors": {"flareFailed": "یہ Signal Flare نہیں بھیجا جا سکا", "tooManyRunning": "آپ ایک وقت میں {{max}} بوسٹ چلتے ہوئے یا قطار میں رکھ سکتے ہیں", "matureBlocked": "بالغ پوسٹس عوامی فیڈ پر بوسٹ نہیں کی جا سکتیں", "ownPostsOnly": "آپ صرف اپنی پوسٹس بوسٹ کر سکتے ہیں", "publicOnly": "صرف عوامی پوسٹس بوسٹ کی جا سکتی ہیں", "postUnavailable": "یہ پوسٹ دستیاب نہیں ہے", "notAvailable": "یہ سپر پاور ابھی دستیاب نہیں ہے", "unlocksAt": "{{power}} {{tier}} پر ان لاک ہوتا ہے", "needsBadge": "SuperPowers کے لیے اسٹیکنگ بیج ضروری ہے۔ انہیں ان لاک کرنے کے لیے ٹوکن اسٹیک کریں۔", "notificationNoSchedule": "نوٹیفکیشن پاورز فوراً بھیجی جاتی ہیں اور شیڈول نہیں کی جا سکتیں", "boostsUsedUp": "آپ اس سائیکل کے اپنے تمام {{total}} بوسٹ استعمال کر چکے ہیں۔ مزید {{date}} کو۔", "flaresUsedUp": "آپ اس سائیکل کے اپنے تمام {{total}} Signal Flares استعمال کر چکے ہیں۔ مزید {{date}} کو۔", "flareAlreadySent": "آپ اس پوسٹ کے لیے پہلے ہی flare بھیج چکے ہیں", "flareCooldown": "آپ ہر 24 گھنٹے میں ایک Signal Flare بھیج سکتے ہیں"},
     "title": "سوپر پاورز",
     "intro": "بیج تمہارے نام کے پاس کی تصویر سے زیادہ دیتا۔ ہر پندرہ دن یہ بوسٹ دیتا — ہر ایک پوسٹ کو ہوم فیڈ کے اوپر والی جگہ میں ڈالتا۔ تیرہ درجے، تیرہ طاقتیں، ہر سیڑھی پر ایک کھلتی۔",
     "boost": "بوسٹ",
@@ -8133,6 +8153,9 @@
     "screenInAppCta": "Riftn ایپ لو"
   },
   "events": {
+    "coverUploadFailed": "تصویر اپ لوڈ نہیں ہو سکی۔ کوئی دوسری آزمائیں یا اسے ہٹا دیں۔",
+    "removeCover": "تصویر ہٹائیں",
+    "changeCover": "تصویر تبدیل کریں",
     "seoTitle": "ایونٹس: میٹ اپس اور کمیونٹی ایونٹس ڈے ہب پر",
     "seoDescription": "Riftn کمیونٹی کے آنے والے ایونٹس براؤز کرو، میٹ اپس کے لیے RSVP کرو اور ڈی سینٹرلائزڈ، یوزر اونڈ سوشل پلیٹ فارم پر اپنے ایونٹس ہوسٹ کرو۔",
     "defaultSeoDescription": "Riftn پر کمیونٹی ایونٹ۔",
@@ -9135,6 +9158,8 @@
     "yourChannelHint": "آپ کا چینل ایڈریس پیسٹ کریں — ہینڈل ایکلونہ بھی کام کرتا ہے۔"
   },
   "calls": {
+    "reconnecting": "دوبارہ جڑ رہا ہے...",
+    "ringing": "گھنٹی جا رہی ہے...",
     "voiceCall": "ڈے ہب وائس کال",
     "videoCall": "ڈے ہب ویڈیو کال",
     "incoming": "آئی نینگ کال",

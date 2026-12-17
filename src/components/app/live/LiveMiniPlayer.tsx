@@ -42,6 +42,7 @@ import {
 } from '@/lib/live-mini';
 import { LIVE_HLS_CONFIG, playsNativeHls, takeWarmLiveHls } from '@/lib/live/hls-standby';
 import { startOnKeyframe } from '@/lib/live/keyframe-start';
+import { hasStreamEnded } from '@/lib/live-status';
 import { nativeLiveEdge, watchLiveProgress } from '@/lib/live/stall-watchdog';
 import { BIG_EVENT_HLS_CONFIG, isBigEventPlayback } from '@/lib/live-ingest';
 import { canPictureInPicture, catchUpToLiveEdge, onReturnToTab, togglePictureInPicture, useAutoPictureInPicture } from '@/lib/live-background';
@@ -104,6 +105,7 @@ function LiveMiniSession({ mini }: { mini: LiveMini }) {
   const livePlaybackAllowed = useLivePlaybackAllowed();
   const hlsRef = useRef<Hls | null>(null);
   const streamId = mini.streamId;
+  const broadcastPaused = useRef(false);
 
   // Signing out or switching account closes it: the seat belongs to whoever
   // minimised it.
@@ -174,13 +176,23 @@ function LiveMiniSession({ mini }: { mini: LiveMini }) {
       closeLiveMini();
     };
 
-    /** A failed load is either the live ending or the network: ask which. */
-    const probe = async (url: string) => {
-      try {
-        const res = await fetch(url, { cache: 'no-store' });
-        if (res.status === 404 || res.status === 410) { ended(); return true; }
-      } catch { /* offline: keep retrying */ }
-      return false;
+    const canRetry = () => !disposed && wantPlayRef.current && !broadcastPaused.current &&
+      visualActivity.isLivePlaybackAllowed() && navigator.onLine !== false;
+    let progress = 0;
+    let nextStatusCheck = 0;
+    const confirmEnd = () => {
+      if (Date.now() < nextStatusCheck) return;
+      nextStatusCheck = Date.now() + 30_000;
+      const ticket = progress;
+      void import('@/lib/api/dehub/livestream').then(({ getLiveStream }) => getLiveStream(streamId))
+        .then((room) => {
+          if (canRetry() && ticket === progress && hasStreamEnded(room.result ?? room)) ended();
+        }).catch(() => undefined);
+    };
+    const onProgress = () => {
+      progress++;
+      clearTimeout(retry);
+      retry = undefined;
     };
 
     let urlIndex = 0;
@@ -213,35 +225,27 @@ function LiveMiniSession({ mini }: { mini: LiveMini }) {
         hls.on(HlsCtor.Events.ERROR, (_e, data) => {
           if (!data.fatal || disposed) return;
           if (data.type === HlsCtor.ErrorTypes.MEDIA_ERROR) { hls.recoverMediaError(); return; }
-          retrySource(url);
+          retrySource();
         });
         if (!warm) hls.loadSource(url);
         hls.attachMedia(video);
       } catch {
-        retrySource(url);
+        retrySource();
       } finally {
         attaching = false;
       }
     };
 
-    const retrySource = (url: string) => {
-      clearTimeout(retry);
+    const retrySource = () => {
+      if (retry || disposed) return;
       retry = setTimeout(() => {
-        if (disposed || !wantPlayRef.current) return;
-        if (urlIndex + 1 < mini.urls.length) {
-          hlsRef.current?.destroy();
-          hlsRef.current = null;
-          urlIndex += 1;
-          void startHls();
-        } else if (mini.urls.length === 1) {
-          void probe(url).then((gone) => {
-            if (!gone && !disposed && wantPlayRef.current) void startHlsAgain();
-          });
-        } else {
-          // A single CDN's missing playlist does not mean the broadcast ended.
-          urlIndex = 0;
-          void startHlsAgain();
-        }
+        retry = undefined;
+        if (!canRetry()) return;
+        // A 404 on the last playlist is also possible during a reconnect.
+        // Confirm with the room without blocking the next playback attempt.
+        urlIndex = (urlIndex + 1) % mini.urls.length;
+        if (!urlIndex) confirmEnd();
+        void startHlsAgain();
       }, 3000);
     };
     const startHlsAgain = () => {
@@ -252,7 +256,7 @@ function LiveMiniSession({ mini }: { mini: LiveMini }) {
     };
     const onNativeError = () => {
       const url = mini.urls[urlIndex];
-      if (!video.srcObject && !hlsRef.current && url) retrySource(url);
+      if (!video.srcObject && url && (!hlsRef.current || video.ended)) retrySource();
     };
     video.addEventListener('error', onNativeError);
     video.addEventListener('ended', onNativeError);
@@ -279,19 +283,21 @@ function LiveMiniSession({ mini }: { mini: LiveMini }) {
       preferVideoFrames: () => !!video.srcObject,
       watchInPictureInPicture: true,
       watchWhilePaused: true,
-      shouldWatch: () => wantPlayRef.current && visualActivity.isLivePlaybackAllowed(),
+      shouldWatch: canRetry,
+      onProgress,
       onStall: (count) => {
         if (video.paused && count === 1 && (video.srcObject || video.currentSrc)) {
           play();
           return;
         }
         if (video.srcObject) { fallBack(); return; }
-        if (attaching) return;
+        if (attaching || retry) return;
+        confirmEnd();
         const hls = hlsRef.current;
         const edge = hls?.liveSyncPosition ?? nativeLiveEdge(video);
         if (count === 1 && edge != null && Number.isFinite(edge) && edge > video.currentTime + 0.25) {
           video.currentTime = edge;
-        } else if (hls) {
+        } else if (hls && count === 1) {
           hls.recoverMediaError();
         } else void startHlsAgain();
       },
@@ -372,7 +378,7 @@ function LiveMiniSession({ mini }: { mini: LiveMini }) {
     let cancelled = false;
     void import('@/lib/api/dehub/stream-presence').then(({ watchStreamPlayback }) => {
       if (cancelled) return;
-      watch = watchStreamPlayback(streamId, () => undefined, () => {
+      watch = watchStreamPlayback(streamId, (paused) => { broadcastPaused.current = paused; }, () => {
         toast(t('liveMini.ended', 'This live has ended'));
         closeLiveMini();
       });

@@ -33,6 +33,7 @@ import Pause from "@/components/ui/cut-icons/pause";
 import { MediaControlIcon } from '@/components/app/video/MediaControlIcon';
 import { useVideoScrubZone } from '@/hooks/use-video-scrub-zone';
 import { useAppTheme } from '@/contexts/ThemeContext';
+import { isLightChoice } from '@/lib/theme-light';
 import { isCanvasTheme } from '@/lib/canvas-themes';
 import { cn } from '@/lib/utils';
 import { registerOffDocumentMedia } from '@/lib/pause-media-in';
@@ -390,7 +391,7 @@ export function AudioVisualizer({
   const adoptionPendingRef = useRef<boolean | null>(null);
 
   const { theme, themeChoice } = useAppTheme();
-  const isLightTheme = (theme === 'light' || themeChoice === 'system-light');
+  const isLightTheme = isLightChoice(themeChoice);
   const studioLayout = isCanvasTheme(theme) || theme === 'system' || isLightTheme;
   const visualizerLight = isLightTheme && !studioLayout;
   // Themes without the studio deck keep the card's own shape, so the loading

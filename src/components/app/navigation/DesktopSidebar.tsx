@@ -39,6 +39,9 @@ import { useAuth } from '@/contexts/AuthContext';
 import { isOwnProfilePath } from '@/lib/own-profile-path';
 import { openStageModal } from '@/contexts/StageContext';
 import { useAppTheme } from '@/contexts/ThemeContext';
+import { useChristmasDecor } from '@/lib/christmas-decor';
+import { LazyXmasGiftIcon } from '@/components/app/christmas/xmas-decor-lazy';
+import { isLightChoice } from '@/lib/theme-light';
 
 import { useUnreadNotificationCount } from '@/hooks/use-notifications';
 import { useSelfBadge } from '@/hooks/use-self-badge-balance';
@@ -122,7 +125,9 @@ export function DesktopSidebar({ onPostClick, onSignOut }: DesktopSidebarProps) 
   
   const { isCollapsed, toggleCollapse } = useSidebarCollapse();
   const { theme, themeChoice } = useAppTheme();
-  const isLightTheme = (theme === 'light' || themeChoice === 'system-light');
+  // Christmas decorations: Create carries a gift.
+  const xmas = useChristmasDecor();
+  const isLightTheme = isLightChoice(themeChoice);
   const isWarTheme = theme === 'war';
   const christmas = useChristmasDay() && isHomeFeedRoute(location.pathname);
   const isMinimal = theme === 'minimal';
@@ -1113,7 +1118,9 @@ export function DesktopSidebar({ onPostClick, onSignOut }: DesktopSidebarProps) 
             )}>
               {isAuthenticated ? (
                  <>
-                    <PenSquare className="w-[18px] h-[18px] flex-shrink-0" />
+                    {xmas
+                      ? <LazyXmasGiftIcon className="w-[18px] h-[18px] flex-shrink-0" fallback={<PenSquare className="w-[18px] h-[18px] flex-shrink-0" />} />
+                      : <PenSquare className="w-[18px] h-[18px] flex-shrink-0" />}
                     <span className={cn(isCollapsed ? "hidden" : "hidden lg:inline")}>{t('nav.create')}</span>
                  </>
               ) : isConnecting ? (

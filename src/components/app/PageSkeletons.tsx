@@ -3,6 +3,7 @@ import { cdnImageSrcSet } from '@/lib/media-url';
 import { Skeleton } from '@/components/ui/skeleton';
 import '@/styles/home-skeleton.css';
 import { useAppTheme } from '@/contexts/ThemeContext';
+import { isLightChoice } from '@/lib/theme-light';
 import { cn } from '@/lib/utils';
 import { DeHubPageLoader } from '@/components/app/DeHubLoader';
 import { FeedCardSkeletonList } from '@/components/app/cards/FeedCardSkeleton';
@@ -452,7 +453,7 @@ export function NotificationsSkeleton() {
 /** Leaderboard skeleton — header bento with trophy + filter pills + search + table rows */
 export function LeaderboardSkeleton() {
   const { theme, themeChoice } = useAppTheme();
-  const isLight = (theme === 'light' || themeChoice === 'system-light');
+  const isLight = isLightChoice(themeChoice);
   const bentoClass = isLight ? 'bg-zinc-50 border border-zinc-200' : 'bg-zinc-900';
   const sk = isLight ? 'bg-zinc-200' : SK;
 

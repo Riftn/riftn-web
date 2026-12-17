@@ -27,6 +27,7 @@ import { useShortsPhotos } from '@/lib/shorts-photos-pref';
  * @module components/app/feeds/HomeFeed
  */
 
+import { subscribeFeedScrollSettled } from '@/lib/feed-scroll-activity';
 import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useMemo, useCallback, useState, useDeferredValue, startTransition, type ReactNode, type ReactElement } from 'react';
 import { createPortal } from 'react-dom';
 import { getDeletedPostIds } from '@/lib/deleted-posts-store';
@@ -484,11 +485,11 @@ function RadioCarouselSection({ stations }: { stations: RadioStation[] }) {
 
 function EmptyState({ isFollowing, failed, onRetry }: { isFollowing: boolean; failed: boolean; onRetry: () => void }) {
   const { t } = useI18n();
-  let title = t('feed.emptyTitle');
+  let title = failed ? t('common.failedToLoad') : t('feed.emptyTitle');
   let description = failed ? t('feed.loadFailed') : t('feed.emptyDescription');
 
   // Custom message for Following feed
-  if (isFollowing) {
+  if (isFollowing && !failed) {
     title = t('feed.followingEmptyTitle');
     description = t('feed.followingEmptyDescription');
   }
@@ -1218,6 +1219,7 @@ function StandardHomeFeed({ active = true, shuffleKey, isRefreshing, showFilters
 
   // Fetch videos
   const videosFeed = useUnifiedFeed({
+    recoverHome: isHomeActive,
     ...commonParams,
     postType: 'video',
     enabled: useInterleavedFeed,
@@ -1225,6 +1227,7 @@ function StandardHomeFeed({ active = true, shuffleKey, isRefreshing, showFilters
 
   // Fetch images
   const imagesFeed = useUnifiedFeed({
+    recoverHome: isHomeActive,
     ...commonParams,
     postType: 'feed-images',
     enabled: useInterleavedFeed,
@@ -1232,6 +1235,7 @@ function StandardHomeFeed({ active = true, shuffleKey, isRefreshing, showFilters
 
   // Fetch text posts
   const textsFeed = useUnifiedFeed({
+    recoverHome: isHomeActive,
     ...commonParams,
     postType: 'feed-simple',
     enabled: useInterleavedFeed,
@@ -1239,6 +1243,7 @@ function StandardHomeFeed({ active = true, shuffleKey, isRefreshing, showFilters
 
   // Fallback: single unified feed when post type filter is active OR using global sort
   const singleFeed = useUnifiedFeed({
+    recoverHome: isHomeActive,
     ...commonParams,
     postType: homeApiPostType(deferredPostType),
     // Moderate shows Decentralized Moderation instead of posts.
@@ -1439,15 +1444,25 @@ function StandardHomeFeed({ active = true, shuffleKey, isRefreshing, showFilters
   const [radioWanted, setRadioWanted] = useState(() => typeof window !== 'undefined' && window.scrollY > 0);
   useEffect(() => {
     if (radioWanted) return;
+    let scroller: Document | HTMLElement | undefined;
     const want = (event: Event) => {
       const target = event.target;
-      if (target === document ? window.scrollY > 0 :
-          target instanceof HTMLElement && target.scrollTop > 0 && loaderRef.current && target.contains(loaderRef.current)) {
-        setRadioWanted(true);
+      if (target === document) scroller = document;
+      else if (target instanceof HTMLElement && loaderRef.current && target.contains(loaderRef.current)) {
+        scroller = target;
       }
     };
+    const unsubscribe = subscribeFeedScrollSettled(() => {
+      if (!scroller) return;
+      const top = scroller instanceof HTMLElement ? scroller.scrollTop : window.scrollY;
+      scroller = undefined;
+      if (top > 0) startTransition(() => setRadioWanted(true));
+    });
     document.addEventListener('scroll', want, { capture: true, passive: true });
-    return () => document.removeEventListener('scroll', want, { capture: true });
+    return () => {
+      unsubscribe();
+      document.removeEventListener('scroll', want, { capture: true });
+    };
   }, [radioWanted]);
   const { data: radioStations = [] } = useQuery({
     queryKey: ['radio-stations-curated'],
@@ -2474,7 +2489,7 @@ function StandardHomeFeed({ active = true, shuffleKey, isRefreshing, showFilters
             post alone and nothing else turns an outage into a page that is
             just an advert, with no sign anything went wrong and no retry.
           */}
-          {items.length === 0 && !(pinnedItem && !isBoosted) && optimisticPosts.length === 0 && !hasQueryData ? (
+          {items.length === 0 && !(pinnedItem && !isBoosted) && optimisticPosts.length === 0 && (!hasQueryData || isError) ? (
             <EmptyState isFollowing={selectedSort.value === 'following'} failed={isError || retriesExhausted} onRetry={refetch} />
           ) : (
             <div key={`${selectedSort.value}-${selectedDate.value}-${selectedPostType}`}>
