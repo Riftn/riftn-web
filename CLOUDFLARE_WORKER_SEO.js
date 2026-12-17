@@ -209,6 +209,8 @@ const OG_CARD_ROUTES = new Set([
   // the edge did not, so crawlers got the shell under a noindex.
   'dex', 'ads', 'buy',
   'live-studio', 'chat',
+  // My Files: /app/files and its /f/<slug> share links (rendered by hand below).
+  'files',
 ]);
 
 /** Bump when the cards in public/og are re-rendered: X, Facebook, LinkedIn and
