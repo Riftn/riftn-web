@@ -28,7 +28,9 @@ function errorResponse(message: string): Response {
 }
 
 const E164 = /^\+[1-9]\d{6,14}$/;
-const OTP_TTL_MS = 60_000; // matches the dashboard's SMS OTP expiry setting
+// SMS can take well over a minute to arrive on some carriers; a 60 s code
+// was often dead on arrival. Six digits with 5 tries is still safe at 5 min.
+const OTP_TTL_MS = 5 * 60_000;
 const PER_PHONE_LIMIT = { limit: 3, windowMs: 10 * 60 * 1000 };
 const PER_IP_LIMIT = { limit: 10, windowMs: 10 * 60 * 1000 };
 

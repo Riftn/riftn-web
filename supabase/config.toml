@@ -491,3 +491,6 @@ verify_jwt = false
 
 [functions.official-crosspost-relay]
 verify_jwt = false
+
+[functions.affiliate-invite-send]
+  verify_jwt = false

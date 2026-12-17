@@ -58,6 +58,11 @@ const DIRECT_MODELS: Record<string, string[]> = {
   'google/gemini-2.5-flash-lite': ['gemini-2.5-flash-lite', ...KNOWN_GOOD],
   'google/gemini-2.5-pro': ['gemini-2.5-pro'],
   'google/gemini-3-flash-preview': ['gemini-3-flash-preview', ...KNOWN_GOOD],
+  // The assistant picker's Gemini choices. The gateway may not know these
+  // ids yet, so the ladder ends on models this key is known to serve.
+  'google/gemini-4-hydrogen': ['gemini-4-hydrogen', 'gemini-3.8-flash', ...KNOWN_GOOD],
+  'google/gemini-4-neon': ['gemini-4-neon', 'gemini-3.8-flash', ...KNOWN_GOOD],
+  'google/gemini-4-carbon': ['gemini-4-carbon', 'gemini-4-neon', 'gemini-3.8-flash', ...KNOWN_GOOD],
   // KNOWN_GOOD's own head, asked for by name. Direct-only: the gateway has no
   // such id, so there is nothing to fall back to beyond the ladder.
   'google/gemini-3.5-flash-lite': [...KNOWN_GOOD],
