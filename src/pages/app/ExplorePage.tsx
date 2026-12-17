@@ -43,6 +43,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useAuth } from '@/contexts/AuthContext';
 import { CachedPageActiveContext } from '@/contexts/CachedPageActiveContext';
 import { useAppTheme } from '@/contexts/ThemeContext';
+import { isLightChoice } from '@/lib/theme-light';
 import { AuthGate } from '@/components/app/AuthGate';
 import { 
   useDeHubSearch, 
@@ -179,7 +180,7 @@ export default function ExplorePage() {
   const { t: _copy } = _useCopy();
   const { t } = useTranslation();
   const { theme, themeChoice } = useAppTheme();
-  const isLightTheme = (theme === 'light' || themeChoice === 'system-light');
+  const isLightTheme = isLightChoice(themeChoice);
   const [searchParams, setSearchParams] = useSearchParams();
   const { walletAddress, isAuthenticated } = useAuth();
   const navigate = useNavigate();

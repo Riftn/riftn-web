@@ -22,6 +22,8 @@ import { useIsMobile } from '@/hooks/use-mobile';
 import { useShortsEnabled } from '@/contexts/ShortsEnabledContext';
 import { useGlobalFeedNav } from '@/contexts/GlobalFeedNavContext';
 import { useAppTheme } from '@/contexts/ThemeContext';
+import { useChristmasDecor } from '@/lib/christmas-decor';
+import { LazyXmasHomeIcon, LazyXmasPillDecor } from '@/components/app/christmas/xmas-decor-lazy';
 import { FeedFilterAnchor } from '@/components/app/navigation/FeedFilterAnchor';
 import { cn } from '@/lib/utils';
 import { useTabIndicator } from '@/hooks/use-tab-indicator';
@@ -63,6 +65,8 @@ function getPersistedTab(): string {
 export function GlobalFeedNav({ postPage = false, profilePage = false, compactProfileContent }: { postPage?: boolean; profilePage?: boolean; compactProfileContent?: ReactNode } = {}) {
   const { t: _copy } = _useCopy();
   const { theme } = useAppTheme();
+  // Christmas decorations (Settings > Appearance): snowy Home, lights and a bow on the pill.
+  const xmas = useChristmasDecor();
   const location = useLocation();
   const navigate = useNavigate();
   const navVisible = useScrollDirection();
@@ -366,7 +370,9 @@ export function GlobalFeedNav({ postPage = false, profilePage = false, compactPr
                     isActive ? 'text-white' : 'text-zinc-400 hover:text-white'
                   )}
                 >
-                  <tab.icon data-home-nav-glyph={tab.value === 'home' || undefined} className="relative z-10 w-4 h-4 origin-center" style={{ transform: feedTabIconTransform(tab.value) }} />
+                  {(xmas && tab.value === 'home'
+                    ? <LazyXmasHomeIcon data-home-nav-glyph className="relative z-10 w-4 h-4 origin-center" style={{ transform: feedTabIconTransform(tab.value) }} fallback={<tab.icon data-home-nav-glyph={tab.value === 'home' || undefined} className="relative z-10 w-4 h-4 origin-center" style={{ transform: feedTabIconTransform(tab.value) }} />} />
+                    : <tab.icon data-home-nav-glyph={tab.value === 'home' || undefined} className="relative z-10 w-4 h-4 origin-center" style={{ transform: feedTabIconTransform(tab.value) }} />)}
                 </button>
               );
             })}
@@ -394,6 +400,7 @@ export function GlobalFeedNav({ postPage = false, profilePage = false, compactPr
         {/* Filter panel portal target — rendered here so the dropdown stays
             visible below the global nav even when the home page tab bar is
             hidden (collapsed desktop mode). */}
+        {xmas && <LazyXmasPillDecor bow="sm" />}
         {theme !== 'system' && <div ref={setFiltersPortalElement} className="contents" data-global-feed-filters-portal />}
       </div>
       {theme === 'system' && <div ref={setFiltersPortalElement} className="absolute inset-x-0 top-0 z-0 pointer-events-none" data-global-feed-filters-portal />}

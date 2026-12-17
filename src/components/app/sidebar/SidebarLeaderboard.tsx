@@ -7,6 +7,7 @@ import { useStableNavigate } from '@/hooks/use-stable-navigate';
 import { LeaderboardUserAvatar } from '@/components/app/LeaderboardUserAvatar';
 import { LiquidGlassBubble2 } from '@/components/ui/liquid-glass-bubble-2';
 import { useAppTheme } from '@/contexts/ThemeContext';
+import { isLightChoice } from '@/lib/theme-light';
 import { cn } from '@/lib/utils';
 import { getLeaderboard, type LeaderboardEntry, type LeaderboardPeriod } from '@/lib/api/dehub';
 import { buildAvatarUrl } from '@/lib/media-url';
@@ -58,7 +59,7 @@ export interface SidebarLeaderboardHandle {
 const PeriodList = memo(function PeriodList({ period, isActive }: { period: PeriodLabel; isActive: boolean }) {
   const { t } = useTranslation();
   const { theme, themeChoice } = useAppTheme();
-  const isLightTheme = (theme === 'light' || themeChoice === 'system-light');
+  const isLightTheme = isLightChoice(themeChoice);
   const apiPeriod = PERIOD_MAP[period] || 'all';
   const isTimeDelta = apiPeriod !== 'all';
 

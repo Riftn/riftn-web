@@ -39,6 +39,9 @@ import { useAuth } from '@/contexts/AuthContext';
 import { isOwnProfilePath } from '@/lib/own-profile-path';
 import { openStageModal } from '@/contexts/StageContext';
 import { useAppTheme } from '@/contexts/ThemeContext';
+import { useChristmasDecor } from '@/lib/christmas-decor';
+import { LazyXmasGiftIcon } from '@/components/app/christmas/xmas-decor-lazy';
+import { isLightChoice } from '@/lib/theme-light';
 
 import { useUnreadNotificationCount } from '@/hooks/use-notifications';
 import { useSelfBadge } from '@/hooks/use-self-badge-balance';
@@ -83,6 +86,8 @@ const SWITCH_ITEM: NavItem = { icon: SwitchAccounts, label: "Switch account", pa
 const ChristmasLogo = lazy(() => import('../christmas/ChristmasLogo'));
 // Lazy for the same reason as in AppSidebar: @/lib/profiles reaches the wallet vault.
 const ColourfulRail = lazy(() => import('./ColourfulRail'));
+// Frost material for the sidebar on canvas themes (no rim; frost from the right edge).
+const MenuFrost = lazy(() => import('./MenuFrost'));
 const MenuAccountSwitcher = lazy(() => import('./MenuAccountSwitcher').then((m) => ({ default: m.MenuAccountSwitcher })));
 
 /**
@@ -122,7 +127,9 @@ export function DesktopSidebar({ onPostClick, onSignOut }: DesktopSidebarProps) 
   
   const { isCollapsed, toggleCollapse } = useSidebarCollapse();
   const { theme, themeChoice } = useAppTheme();
-  const isLightTheme = (theme === 'light' || themeChoice === 'system-light');
+  // Christmas decorations: Create carries a gift.
+  const xmas = useChristmasDecor();
+  const isLightTheme = isLightChoice(themeChoice);
   const isWarTheme = theme === 'war';
   const christmas = useChristmasDay() && isHomeFeedRoute(location.pathname);
   const isMinimal = theme === 'minimal';
@@ -732,6 +739,7 @@ export function DesktopSidebar({ onPostClick, onSignOut }: DesktopSidebarProps) 
             lets index.css drop the cast for the collapsed rail only. */}
         <motion.div ref={sidePanelRef} data-side-panel data-sidebar-glass-surface data-rail-collapsed={isCollapsed ? 'true' : undefined} layoutRoot className="relative -mt-[9px] bg-zinc-900 rounded-2xl flex-1 min-h-0 overflow-hidden flex flex-col">
           <div data-sidebar-glass-backdrop aria-hidden="true" />
+          <Suspense fallback={null}><MenuFrost edge="rail" /></Suspense>
           {/* Menu search — revealed by scrolling the list, retracted when it
               returns to the top. Animated through grid-template-rows so the
               row's own height decides the travel; no hardcoded pixel value to
@@ -1113,7 +1121,9 @@ export function DesktopSidebar({ onPostClick, onSignOut }: DesktopSidebarProps) 
             )}>
               {isAuthenticated ? (
                  <>
-                    <PenSquare className="w-[18px] h-[18px] flex-shrink-0" />
+                    {xmas
+                      ? <LazyXmasGiftIcon className="w-[18px] h-[18px] flex-shrink-0" fallback={<PenSquare className="w-[18px] h-[18px] flex-shrink-0" />} />
+                      : <PenSquare className="w-[18px] h-[18px] flex-shrink-0" />}
                     <span className={cn(isCollapsed ? "hidden" : "hidden lg:inline")}>{t('nav.create')}</span>
                  </>
               ) : isConnecting ? (

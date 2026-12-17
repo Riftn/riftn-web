@@ -40,6 +40,8 @@ export interface StreamActivity {
   message?: string;
   reactionEmoji?: string;
   taps?: number;
+  /** Last tap of a like burst; the line keeps the time of its first tap. */
+  lastAt?: string;
   giftAmount?: number;
   giftCurrency?: string;
   /** Subscriptions bought for others, on a `giftSub` moment. */

@@ -487,6 +487,17 @@
     "saturation": "Têrî",
     "brightness": "Ronahî"
   },
+  "chatBubble": {
+    "orange": "Porteqalî",
+    "pink": "Pembe",
+    "green": "Kesk",
+    "teal": "Şînkesk",
+    "blue": "Şîn",
+    "violet": "Mor",
+    "default": "Standard",
+    "onlyYou": "Peyamên te di vê sohbetê de reng dike. Tenê tu li ser vê cîhazê dibînî.",
+    "title": "Rengê balonê"
+  },
   "ownKeys": {
     "showProviders": "Peyderên AI nîşan bide ({{count}})",
     "hideProviders": "Peyderên AI veşêre",
@@ -1736,6 +1747,8 @@
     "heading": "Kurte vîdyoyên Riftn"
   },
   "settings": {
+    "doubleTapReactionDesc": "Li ser telefonan, du caran li postekê bixe da ku vê bişînî. Bigire da ku reaksiyoneke din hilbijêrî.",
+    "doubleTapReaction": "Reaksiyona du caran lêxistin",
     "phoneEmailDesc": "E-nameyek zêde bike da ku bi telefon an jî bi e-nameya xwe têkevî.",
     "failedUpdateSetting": "Nikare ku mîhengên nepenîtiyê nû bikim",
     "activityPrivacy": "Danûstendinan ji Çalakiyê veşêre",
@@ -1746,6 +1759,8 @@
     "christmasIntroDesc": "Daxuyaniyeke kurt a berfîn dema ku di Kanûnê de Riftn vedikî",
     "christmasIntroCountdown": "Sersal nêzîk dibe...",
     "christmasIntroGreeting": "Cejnên we pîroz",
+    "christmasDecor": "Xemlên Sersalê",
+    "christmasDecorDesc": "Îkon û ronahiyên cejnê heta 6ê Çileya Paşîn",
     "todayBar": "«Îro çi heye?» nîşan bide?",
     "todayBarDesc": "Ji bo guhertina paşxaneya wê, barê bikişîne. Pê bigire da ku şêwazekê hilbijêrî an wê veşêrî.",
     "notifyLikedRequestCompletion": "Dema daxwazeke ku min ecibandiya temam bibe, min agahdar bike.",
@@ -3526,7 +3541,7 @@
   },
   "features": {
     "videoEditFailed": "Nekarî vî vîdyoyê derxe. Ji bo ku ya orîjînal bimîne, betal bike.",
-    "topBuilders": {"showEveryone_other": "Hemû avakerên {{count}} nîşan bide", "showEveryone_one": "Avakerê {{count}} nîşan bide", "commentCap": "Ji bo her heyamekê şîroveyan heta {{n}} xal tê dayîn. Bersivên çêkirinê jî lê zêde dibin, heta {{r}} xal ji bo her Çêkirinê.", "you": "Tu", "votes": "Deng", "viewProfile": "Profîlê bibîne", "title": "Avakerên herî jor", "showMore": "{{n}} zêdetir nîşan bide", "showLess": "Kêmtir nîşan bide", "shipped": "Hat şandin", "replyBreakdown": "{{shipped}} hat şandin ({{sp}}) · {{votes}} dengên erê ({{vp}}) · {{comments}} şîrove + {{replies}} bersiv ({{cp}})", "pts": "{{n}} xal", "pt": "1 xal", "points": "Xal", "month": "Vê mehê", "join": "Promptekê ku derdikeve biweşîne da ku tevlî tabloyê bibî", "infoVote": "ji bo her dengê erênî li ser daxwazên te", "infoTitle": "Xal çawa dixebitin", "infoShipped": "ji bo her daxwaza derketî", "infoReply": "ji bo bersiva te ya yekem piştî her peyama Assistant-ê di Build-a xwe de (heta {{n}} ji bo her Build-ê)", "infoLabel": "Xal çawa dixebitin", "infoComment": "ji bo her şîroveyê li ser daxwaza kesekî din", "gap": "{{n}} xal heta derbaskirina {{name}}", "comments": "Şîrove", "allTime": "Her dem"},
+    "topBuilders": {"splitBreakdown": "{{shipped}} hatin weşandin ({{sp}}) · {{votes}} dengên erênî ({{vp}}) · {{comments}} şîrove ({{cp}}) · {{replies}} bersivên Build ({{rp}})", "showEveryone_other": "Hemû avakerên {{count}} nîşan bide", "showEveryone_one": "Avakerê {{count}} nîşan bide", "commentCap": "Ji bo her heyamekê şîroveyan heta {{n}} xal tê dayîn. Bersivên çêkirinê jî lê zêde dibin, heta {{r}} xal ji bo her Çêkirinê.", "you": "Tu", "votes": "Deng", "viewProfile": "Profîlê bibîne", "title": "Avakerên herî jor", "showMore": "{{n}} zêdetir nîşan bide", "showLess": "Kêmtir nîşan bide", "shipped": "Hat şandin", "replyBreakdown": "{{shipped}} hat şandin ({{sp}}) · {{votes}} dengên erê ({{vp}}) · {{comments}} şîrove + {{replies}} bersiv ({{cp}})", "pts": "{{n}} xal", "pt": "1 xal", "points": "Xal", "month": "Vê mehê", "join": "Promptekê ku derdikeve biweşîne da ku tevlî tabloyê bibî", "infoVote": "ji bo her dengê erênî li ser daxwazên te", "infoTitle": "Xal çawa dixebitin", "infoShipped": "ji bo her daxwaza derketî", "infoReply": "ji bo bersiva te ya yekem piştî her peyama Assistant-ê di Build-a xwe de (heta {{n}} ji bo her Build-ê)", "infoLabel": "Xal çawa dixebitin", "infoComment": "ji bo her şîroveyê li ser daxwaza kesekî din", "gap": "{{n}} xal heta derbaskirina {{name}}", "comments": "Şîrove", "allTime": "Her dem"},
     "private": {
       "posted": "Bi taybetî hate şandin. Tenê tu û tîm dikarin wê bibînin.",
       "madePrivate": "Taybet. Tenê tu û tîm dikarin wê bibînin.",
@@ -3972,6 +3987,14 @@
     "filterYourChannels": "Kanala te",
     "filterMovies": "Fîlm",
     "filterSports": "Werzîş",
+    "themeBusiness": "Karsazî",
+    "themeEntertainment": "Şahî",
+    "themeEducation": "Perwerde",
+    "themeKids": "Zarok",
+    "themeMusic": "Muzîk",
+    "themeNews": "Nûçe",
+    "themeReligious": "Olî",
+    "themeOther": "Yên din",
     "pip": "Wêne di hundirê wêneyê de",
     "starChannel": "{{name}} zêde bike li Kanalên te",
     "unstarChannel": "{{name}} rake ji Kanalên te",
@@ -4806,6 +4829,7 @@
     "requestSeeIt": "Li ser Buildê bibîne"
   },
   "comments": {
+    "attachUploadFailed": "Ev pel nehat pêvekirin. Girêdana xwe kontrol bike û dîsa biceribîne.",
     "reportComment": "Şîroveyê ragihîne",
     "reportCommentTitle": "Vê şîroveyê ragihîne",
     "reportCommentDescription": "Ji me re bêje çi xeletî bi vê şîroveyê heye û moderatorên me dê wê binirxînin.",
@@ -6096,6 +6120,9 @@
     }
   },
   "superpowers": {
+    "flareNotified_other": "{{label}} {{count}} kes agahdar kir",
+    "flareNotified_one": "{{label}} {{count}} kes agahdar kir",
+    "errors": {"flareFailed": "Ev Signal Flare nehat şandin", "tooManyRunning": "Di heman demê de herî zêde {{max}} boost dikarin çalak an li rêzê bin", "matureBlocked": "Şandiyên mezinan nikarin li ser feeda giştî bên boostkirin", "ownPostsOnly": "Tu tenê dikarî şandiyên xwe boost bikî", "publicOnly": "Tenê şandiyên giştî dikarin bên boostkirin", "postUnavailable": "Ev şandî ne berdest e", "notAvailable": "Ev superhêz hîn ne berdest e", "unlocksAt": "{{power}} di {{tier}} de vedibe", "needsBadge": "SuperPowers nîşaneke staking hewce dikin. Ji bo vekirina wan tokenan stake bike.", "notificationNoSchedule": "Hêzên agahdariyê yekser têne şandin û nayên plankirin", "boostsUsedUp": "Te hemû {{total}} boostên xwe di vê çerxê de bi kar anîn. Yên din di {{date}} de.", "flaresUsedUp": "Te hemû {{total}} Signal Flareyên xwe di vê çerxê de bi kar anîn. Yên din di {{date}} de.", "flareAlreadySent": "Te berê ji bo vê şandiyê flare şandiye", "flareCooldown": "Tu dikarî her 24 saetan carekê Signal Flare bişînî"},
     "title": "Hêzên Super",
     "intro": "Nîşanek ji wêneyê li tenişta navê te bêtir dide te. Her du hefteyan carekê boostan dide ku şandiyan dixin jora herika destpêkê. Sêzdeh ast, diwanzdeh hêz û di her pileyê de pareke bihêztir.",
     "boost": "Boost",
@@ -10155,6 +10182,7 @@
     }
   },
   "live": {
+    "swipeHint": "Ji bo weşana zindî ya din ber bi jor ve bikişîne",
     "chatJoined": "tevlî bû",
     "chatSentGift": "şand",
     "shop": "Firoşgeh",
@@ -10371,6 +10399,9 @@
     "notEnoughTokensForBounty": "Token têr nakin. {{need}} token hewce ne lê li cem te {{have}} hene."
   },
   "events": {
+    "coverUploadFailed": "Wêne nehat barkirin. Yekî din biceribîne an wê rake.",
+    "removeCover": "Wêneyê rake",
+    "changeCover": "Wêneyê biguherîne",
     "seoTitle": "Bûyer: Hevdîtin û bûyerên civakê li ser Riftn",
     "seoDescription": "Li bûyerên civaka Riftn ên pêşerojê bigere, beşdariya xwe ya li hevdîtinan ragihîne û bûyerên xwe li ser platforma civakî ya nenavendî ku bikarhêner xwediyê wê ne li dar bixe.",
     "defaultSeoDescription": "Bûyera civakê li ser Riftn.",
@@ -11475,6 +11506,8 @@
     "yourChannelHint": "Navnîşana kanala xwe bizeliqîne — tenê navê bikarhêner jî dixebite."
   },
   "calls": {
+    "reconnecting": "Ji nû ve tê girêdan...",
+    "ringing": "Lê dixe...",
     "removedByMod": "Moderator te ji vê telefonê derxist",
     "removedFor": "Tu dikarî di nav {{count}} de dîsan beşdar bibî.",
     "mutedByMod": "Moderator dengê te bêdeng kir",
@@ -24945,6 +24978,10 @@
     "translateOutOff": "Her ku ez dinivîsim bişîne"
   },
   "chat": {
+    "invalidFile": "Pêveka sohbetê nayê piştgirîkirin.",
+    "emptyFile": "Ev pel vala ye.",
+    "photoUploading": "Wêne tê barkirin",
+    "fileTooBig": "Ev pel ji {{size}} MB mezintir e. Yekî biçûktir hilbijêre.",
     "groupTyping": {
       "many": "{{name}} û {{others}} kesên din dinivîsin…",
       "one": "{{name}} dinivîse…",
@@ -26238,6 +26275,8 @@
     }
   },
   "freeImages": {
+    "coverNote": "Wêneyên belaş ji webê. Dema xwedî bixwaze navê wî were nivîsandin, ew li dawiya gotara te tê zêdekirin.",
+    "coverCredit": "Wêneyê bergê: {{creator}}, {{license}}, bi rêya {{source}}",
     "title": "Wêneyên belaş",
     "search": "Li wêneyên belaş bigere",
     "note": "Wêneyên ku dikarî belaş bikar bînî. Dema xwediyê wê bixwaze, nasnameya wî/ê tê zêdekirin.",

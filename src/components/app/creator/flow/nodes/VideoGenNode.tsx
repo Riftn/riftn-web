@@ -1,3 +1,4 @@
+import { buildAvatarUrl } from "@/lib/media-url";
 import { useVideoDownload } from "@/hooks/use-video-download";
 import { useAuth } from "@/contexts/AuthContext";
 /**
@@ -148,7 +149,7 @@ export default function VideoGenNode({ id, data, selected }: NodeProps<FlowNode>
   };
 
   const download = async () => {
-    if (shownUrl) await downloadVideo({ url: shownUrl, title: "dehub-flow-" + id, username: user?.username });
+    if (shownUrl) await downloadVideo({ url: shownUrl, title: "dehub-flow-" + id, username: user?.username, avatarUrl: buildAvatarUrl(user?.address || "", user?.avatarImageUrl || user?.avatarUrl, 1024) });
   };
 
   const durationOptions: number[] = cfg?.allowedDurations?.length

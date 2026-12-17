@@ -1,8 +1,9 @@
+import { isFeedScrolling, subscribeFeedScrollSettled } from '@/lib/feed-scroll-activity';
 import { isBackgroundPaused, subscribeBackgroundPaused } from '@/lib/background-gate';
 import { snowCount } from '@/lib/winterSky';
 import preview from '@/assets/winter/preview.json';
 import { useEffect, useRef, useState } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useLocation } from 'react-router-dom';
 import { useAppTheme } from '@/contexts/ThemeContext';
 
 // Share the small picker image until the matching full-size composition arrives.
@@ -44,7 +45,6 @@ export function WinterSnow() {
 }
 
 function WinterScene({ pathname }: { pathname: string }) {
-  const navigate = useNavigate();
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const heightsRef = useRef<Float32Array | null>(null);
   const flakesRef = useRef<
@@ -55,23 +55,6 @@ function WinterScene({ pathname }: { pathname: string }) {
   >([]);
   const rafRef = useRef<number | null>(null);
   const isFirstNav = useRef(true);
-  useEffect(() => {
-    if (pathname.startsWith('/arcade/')) return;
-    // Only unclaimed arrows on the page itself belong to Winter.
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.defaultPrevented || e.isComposing || e.repeat || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
-      if (!/^Arrow(Up|Down|Left|Right)$/.test(e.key)) return;
-      const target = e.target;
-      if (target !== document.body && target !== document.documentElement && target !== window) return;
-      if (target instanceof HTMLElement && target.isContentEditable) return;
-      if (isBackgroundPaused() || document.querySelector('[aria-modal="true"], [role="dialog"], [data-shorts-viewer]')) return;
-      e.preventDefault();
-      navigate('/arcade/santa-dash', { state: { santaDirection: e.key, fromWinter: true } });
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [navigate, pathname]);
-
   // On navigation: blow the built-up ground drift away in style. Falling flakes keep falling.
   useEffect(() => {
     if (isFirstNav.current) {
@@ -189,6 +172,9 @@ function WinterScene({ pathname }: { pathname: string }) {
     window.addEventListener('pointermove', onPointerMove, { passive: true });
     window.addEventListener('touchmove', onTouchMove, { passive: true });
     window.addEventListener('pointerleave', onPointerLeave);
+    window.addEventListener('touchend', onPointerLeave);
+    window.addEventListener('touchcancel', onPointerLeave);
+    window.addEventListener('pointercancel', onPointerLeave);
     window.addEventListener('blur', onPointerLeave);
 
     let lastNow = 0;
@@ -196,7 +182,7 @@ function WinterScene({ pathname }: { pathname: string }) {
     const tick = (now: number) => {
       rafRef.current = null;
       if (document.hidden) return;
-      const still = reduced.matches || isBackgroundPaused();
+      const still = isFeedScrolling() || reduced.matches || isBackgroundPaused();
       // Ambient snow needs only 30 paints per second. Measure elapsed time
       // separately so 60, 90 and 120 Hz screens have the same weather.
       if (!still && lastNow && now - lastNow < 1000 / 30 - 1) {
@@ -361,9 +347,19 @@ function WinterScene({ pathname }: { pathname: string }) {
     const sync = () => {
       if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
       lastNow = 0;
-      rafRef.current = document.hidden ? null : requestAnimationFrame(tick);
+      rafRef.current = document.hidden || isFeedScrolling() ? null : requestAnimationFrame(tick);
     };
-    const onResize = () => { resize(); sync(); };
+    // Mobile browser chrome can resize the viewport throughout a swipe.
+    // Keep the last frame intact until the viewport has settled.
+    const onResize = () => {
+      if (isFeedScrolling() || (width === window.innerWidth && height === window.innerHeight)) return;
+      resize();
+      sync();
+    };
+    const stopWatching = subscribeFeedScrollSettled(() => {
+      if (width !== window.innerWidth || height !== window.innerHeight) resize();
+      sync();
+    }, sync);
     onResize();
     const unsubscribe = subscribeBackgroundPaused(sync);
     reduced.addEventListener('change', sync);
@@ -372,12 +368,16 @@ function WinterScene({ pathname }: { pathname: string }) {
 
     return () => {
       unsubscribe();
+      stopWatching();
       reduced.removeEventListener('change', sync);
       document.removeEventListener('visibilitychange', sync);
       window.removeEventListener('resize', onResize);
       window.removeEventListener('pointermove', onPointerMove);
       window.removeEventListener('touchmove', onTouchMove);
       window.removeEventListener('pointerleave', onPointerLeave);
+      window.removeEventListener('touchend', onPointerLeave);
+      window.removeEventListener('touchcancel', onPointerLeave);
+      window.removeEventListener('pointercancel', onPointerLeave);
       window.removeEventListener('blur', onPointerLeave);
       if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
       rafRef.current = null;
