@@ -350,6 +350,7 @@ const DocsLayoutContent = () => {
   const { t, dir } = useLanguage();
   const { theme: appTheme, themeChoice } = useAppTheme();
   const isDesktop = useIsDesktop();
+  const imDocs = isDesktop && appTheme === 'immersive';
   // Stable across inner docs navigation so the panel doesn't re-slide when only
   // the reading content changes (it re-slides only on app↔docs surface changes).
   const asideVariants = useMemo(() => docsAsideVariants(isDesktop), [isDesktop]);
@@ -444,7 +445,7 @@ const DocsLayoutContent = () => {
         <motion.aside
           id="docs-navigation"
           data-docs-sidebar
-          aria-hidden={!isDesktop && !sidebarOpen}
+          aria-hidden={(!isDesktop || imDocs) && !sidebarOpen} data-im-open={imDocs && sidebarOpen || undefined}
           variants={asideVariants}
           className={`
           fixed inset-y-0 lg:sticky lg:top-0 left-0 z-50 lg:z-30 w-[min(20rem,86vw)] lg:w-64 h-[100dvh] lg:h-screen bg-card/95 backdrop-blur-sm border-r border-border
@@ -523,7 +524,7 @@ const DocsLayoutContent = () => {
         </motion.aside>
 
         {/* Overlay for mobile */}
-        {sidebarOpen && <div className="fixed inset-0 bg-background/80 backdrop-blur-sm z-40 lg:hidden" onClick={closeSidebar} />}
+        {sidebarOpen && <div data-im-scrim className="fixed inset-0 bg-background/80 backdrop-blur-sm z-40 lg:hidden" onClick={closeSidebar} />}
 
         {/* Main content — soft fade-up as the docs surface arrives. */}
         <main className="flex-1 min-w-0">

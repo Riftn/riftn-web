@@ -1,3 +1,6 @@
+import { PageSearch } from '@/components/app/navigation/ImmersiveSearch';
+import { useImmersiveDesktop } from '@/lib/feed-view-mode';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
 import { BrandIcon, ThemedIcon } from '@/components/app/war/WarHudIcon';
@@ -101,6 +104,20 @@ export default function BookmarksPage() {
   const { t: _copy } = _useCopy();
   const { t } = useTranslation();
   const [activeTab, setActiveTab] = useState<BookmarkType>('all');
+  const immersive = useImmersiveDesktop();
+  const location = useLocation();
+  const navigate = useNavigate();
+  const params = new URLSearchParams(location.search);
+  const order = immersive && params.get('order') === 'oldest' ? 'oldest' : 'newest';
+  function changeView(next: BookmarkType, sort: string = order) {
+    params.set('tab', next);
+    params.set('order', sort);
+    navigate({ pathname: location.pathname, search: params.toString() });
+  }
+  useEffect(() => {
+    if (!immersive) return;
+    setActiveTab(tabKeys.find(tab => tab.value === new URLSearchParams(location.search).get('tab'))?.value ?? 'all');
+  }, [immersive, location.search]);
   const swipeStart = useRef<{ id: number; x: number; y: number; rtl: boolean; horizontal: boolean } | null>(null);
   const clearHistory = useClearWatchHistory();
   const [searchQuery, setSearchQuery] = useSurfaceDraft("pages/app/BookmarksPage.tsx:searchQuery", '');
@@ -114,7 +131,7 @@ export default function BookmarksPage() {
     fetchNextPage,
     hasNextPage,
     isFetchingNextPage,
-  } = useBookmarks(activeTab, searchQuery);
+  } = useBookmarks(activeTab, searchQuery, immersive && !['history', 'liked', 'folders', 'ppv'].includes(activeTab) ? order : undefined);
 
   // Infinite scroll observer
   const loadMoreRef = useRef<HTMLDivElement>(null);
@@ -218,7 +235,23 @@ export default function BookmarksPage() {
           </>
         }
         tabs={
-          <PageTabs
+          immersive ? (
+            <div data-im-library-controls>
+              <PageTabs value={activeTab} onChange={id => changeView(id)}
+                tabs={tabKeys.filter(tab => ['all', 'liked', 'history', 'folders', 'ppv'].includes(tab.value))
+                  .map(tab => ({ id: tab.value, label: t(tab.labelKey) }))} />
+              <select aria-label={t('bookmarks.title')} value={['images', 'videos', 'music', 'text'].includes(activeTab) ? activeTab : 'all'}
+                onChange={event => changeView(event.target.value as BookmarkType)}>
+                {tabKeys.filter(tab => ['all', 'images', 'videos', 'music', 'text'].includes(tab.value))
+                  .map(tab => <option key={tab.value} value={tab.value}>{t(tab.labelKey)}</option>)}
+              </select>
+              {['all', 'images', 'videos', 'music', 'text'].includes(activeTab) &&
+                <select aria-label={t('profile.sortNewest')} value={order} onChange={event => changeView(activeTab, event.target.value)}>
+                  <option value="newest">{t('profile.sortNewest')}</option>
+                  <option value="oldest">{t('profile.sortOldest')}</option>
+                </select>}
+            </div>
+          ) : <PageTabs
             value={activeTab}
             onChange={setActiveTab}
             followSelection
@@ -233,16 +266,18 @@ export default function BookmarksPage() {
         }
       >
         {/* Search */}
-        <div className="relative">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-500" />
-          <Input
-            type="search"
-            placeholder={t('bookmarks.searchPlaceholder')}
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className="pl-10 bg-zinc-800 border-zinc-700 text-white placeholder:text-zinc-500 rounded-xl"
-          />
-        </div>
+          <PageSearch path="/bookmarks">
+          <div className="relative">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-500" />
+            <Input
+              type="search"
+              placeholder={t('bookmarks.searchPlaceholder')}
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="pl-10 bg-zinc-800 border-zinc-700 text-white placeholder:text-zinc-500 rounded-xl"
+            />
+          </div>
+          </PageSearch>
       </PageIsland>
 
       {/* Content Area */}

@@ -1,5 +1,7 @@
 import { FeedSwallowMotion } from '@/components/app/feeds/FeedSwallowMotion';
 import { useTranslation as _useCopy } from 'react-i18next';
+import { useImmersivePage } from '../navigation/ImmersiveSearch';
+import { immersivePath } from '@/lib/immersive-destinations';
 /**
  * Page kit
  * ========
@@ -154,6 +156,26 @@ export function PageIsland({
 
   const phone = usePhonePill();
   const showBack = back ?? (phone && !isPhoneRootPath(location.pathname));
+  const immersive = useImmersivePage();
+  if (immersive && !phone && immersivePath(location.pathname) !== '/') {
+    return (
+      <div data-im-heading>
+        <div data-im-title>
+          <h1>{title}</h1>
+          {subtitle && <div data-im-subtitle>{subtitle}</div>}
+          <div data-im-actions>
+            {actions}
+            {showBack && onBack && <button type="button" onClick={handleBack}
+              aria-label={_copy('copy.6aadac2f2b7a', { defaultValue: 'Go back' })}>
+              <ArrowLeft className="size-5" />
+            </button>}
+          </div>
+        </div>
+        {tabs}
+        {children}
+      </div>
+    );
+  }
   if (phone) {
     return (
       <div data-feed-nav-outer data-kit-pill-outer className={cn('sticky top-11 z-50 px-2 pt-1 pb-2 sm:px-3', className)}>
@@ -416,6 +438,24 @@ export function PageTabs<T extends string>({
     const stop = window.setTimeout(() => window.clearInterval(id), 6000);
     return () => { window.clearInterval(id); window.clearTimeout(stop); };
   }, [inPill, rect.ready, onScroll]);
+  const immersive = useImmersivePage();
+  if (immersive && !inPill) {
+    return (
+      <div data-im-tabs>
+        {beforeTabs}
+        {tabs.map(tab => (
+          <button key={tab.id} type="button" aria-pressed={tab.id === value} title={tab.hint}
+            onClick={event => {
+              event.currentTarget.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+              onChange(tab.id);
+            }}>
+            {tab.label}
+            {typeof tab.count === 'number' && <span>{formatCount(tab.count)}</span>}
+          </button>
+        ))}
+      </div>
+    );
+  }
   if (inPill) {
     return (
       <div className="flex min-w-0 items-center">
@@ -582,7 +622,13 @@ export function PageBody({
   frameClip?: boolean;
 } & HTMLAttributes<HTMLDivElement>) {
   const ref = useRef<HTMLDivElement>(null);
-  useFeedSwallowClip(ref, KIT_TOP_CUT, [], { allThemes: true, frameOnly: frameClip });
+  const immersive = useImmersivePage();
+  useFeedSwallowClip(ref, KIT_TOP_CUT, [], { allThemes: !immersive, frameOnly: frameClip });
+  if (immersive) return (
+    <div {...bodyProps} data-im-body data-kit-body data-measure={measure || undefined} className={className}>
+      {children}
+    </div>
+  );
   return (
     <div data-feed-swallow-bounds className="w-full">
       <div {...bodyProps} ref={ref} data-kit-body className={cn('w-full pb-28 pt-3', measure && 'max-w-2xl', className)}>

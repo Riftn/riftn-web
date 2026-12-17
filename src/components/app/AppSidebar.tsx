@@ -15,6 +15,9 @@ import { useKidsModeLock } from '@/hooks/use-kids-mode';
 import { MobileHeader } from './navigation/MobileHeader';
 import { useSidebarCollapse } from '@/contexts/SidebarCollapseContext';
 import { DesktopSidebar } from './navigation/DesktopSidebar';
+import { ImmersiveNavigation } from './navigation/ImmersiveNavigation';
+import { useImmersiveDesktop } from '@/lib/feed-view-mode';
+import { immersivePath } from '@/lib/immersive-destinations';
 import { favoritesGroup, groupMenuItems } from './navigation/menu-groups';
 import { useMenuFavorites } from '@/lib/menu-favorites';
 import { useMenuGroupMoves } from '@/lib/menu-group-moves';
@@ -96,6 +99,7 @@ export function AppSidebar({ isOpen, onOpenChange }: AppSidebarProps) {
   // Same rule as the bottom bar's envelope: once Public Chat has its own icon
   // on the bar, Messages counts direct messages only.
   const isDesktop = useIsDesktopViewport();
+  const independent = !!useImmersiveDesktop() && immersivePath(location.pathname) !== '/';
   const { isCollapsed } = useSidebarCollapse();
   const dmUnread = useTotalUnreadCount();
   const publicChatUnread = usePublicChatUnreadCount();
@@ -463,9 +467,9 @@ export function AppSidebar({ isOpen, onOpenChange }: AppSidebarProps) {
     <>
       {signOutDialog}
       {/* Mobile Header with Drawer */}
-      <MobileHeader isOpen={isOpen} onOpenChange={onOpenChange}>
+      {!independent && <MobileHeader isOpen={isOpen} onOpenChange={onOpenChange}>
         {mobileNavContent}
-      </MobileHeader>
+      </MobileHeader>}
 
       {/* Desktop Sidebar. Its root is `hidden lg:flex`, so below lg it was a
           fully rendered, fully hidden tree: on a phone 563 of the home page's
@@ -474,7 +478,9 @@ export function AppSidebar({ isOpen, onOpenChange }: AppSidebarProps) {
           skips that work; the hook is live, so a rotation or resize past lg
           mounts it at that moment, exactly where the CSS would have revealed
           it. Same gate the right rail uses. */}
-      {isDesktop ? <DesktopSidebar onPostClick={openPostModal} onSignOut={requestSignOut} /> : (
+      {independent ? <ImmersiveNavigation onCreate={openPostModal} onSignOut={requestSignOut}
+        unread={notificationCount} messages={messagesUnread} />
+        : isDesktop ? <DesktopSidebar onPostClick={openPostModal} onSignOut={requestSignOut} /> : (
         <div aria-hidden="true" className={isCollapsed ? 'hidden lg:block w-[68px] shrink-0' : 'hidden lg:block w-[231px] shrink-0'} />
       )}
 

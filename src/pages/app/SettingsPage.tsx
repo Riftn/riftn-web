@@ -12,7 +12,8 @@ import { cn } from '@/lib/utils';
 import { useDragTabIndicator } from '@/hooks/use-drag-tab-indicator';
 import { IslandAction, PageBody, PageIsland, usePhonePill } from '@/components/app/page-kit/PageKit';
 import { useGlobalDropZone } from '@/hooks/use-global-drop-zone';
-import { useNavigate } from 'react-router-dom';
+import { PageSearch } from '@/components/app/navigation/ImmersiveSearch';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { useTabIndicator } from '@/hooks/use-tab-indicator';
 import { GlassIndicator } from '@/components/app/feeds/GlassIndicator';
@@ -363,6 +364,27 @@ export default function SettingsPage({ initialTab }: { initialTab?: string } = {
   const { theme, themeChoice, setTheme } = useAppTheme();
   const mode = useThemeToggle();
   const immersiveSettings = !!useImmersiveDesktop() && !initialTab;
+  const settingsLocation = useLocation();
+  const goToSettings = useNavigate();
+  const selectCategory = useCallback((value: string, anchor?: string) => {
+    setActiveTab(value);
+    if (!immersiveSettings) return;
+    const params = new URLSearchParams(settingsLocation.search);
+    params.set('tab', value);
+    if (anchor) params.set('highlight', anchor);
+    else params.delete('highlight');
+    goToSettings({ pathname: settingsLocation.pathname, search: params.toString() });
+    if (!anchor) window.scrollTo({ top: 0, behavior: 'instant' });
+  }, [goToSettings, immersiveSettings, settingsLocation.pathname, settingsLocation.search]);
+  useEffect(() => {
+    if (!immersiveSettings) return;
+    const params = new URLSearchParams(settingsLocation.search);
+    const anchor = params.get('highlight');
+    const requested = params.get('tab');
+    const linked = SETTINGS_SEARCH_INDEX.find(entry => entry.anchor === anchor);
+    setActiveTab(tabs.find(tab => tab.value === requested)?.value ?? linked?.tab ?? 'profile');
+    if (anchor) revealSettingAnchor(anchor);
+  }, [immersiveSettings, settingsLocation.search]);
   const { isAuthenticated } = useAuth();
 
   const { t } = useTranslation();
@@ -381,19 +403,19 @@ export default function SettingsPage({ initialTab }: { initialTab?: string } = {
   // belongs to only mounting after this render — and with tabs that fetch
   // before they render anything at all.
   const openSearchResult = useCallback((result: SettingsSearchHit) => {
-    setActiveTab(result.tab);
+    selectCategory(result.tab, result.anchor);
     setSettingsSearch.complete(settingsSearch, '');
     setSettingsSearchFocused(false);
     setSearchCursor(0);
-    revealSettingAnchor(result.anchor);
-  }, [setSettingsSearch, settingsSearch]);
+    if (!immersiveSettings) revealSettingAnchor(result.anchor);
+  }, [immersiveSettings, selectCategory, setSettingsSearch, settingsSearch]);
 
   // `?highlight=geo-blocking` opens one specific setting — the same jump
   // search makes, reusable from a toast or a support reply. The tab it lives
   // in is looked up above, so the link only needs the one parameter.
   useEffect(() => {
     const anchor = new URLSearchParams(window.location.search).get('highlight');
-    if (anchor) revealSettingAnchor(anchor);
+    if (anchor && !immersiveSettings) revealSettingAnchor(anchor);
   }, []);
 
   const { pending: isLoggingOut, requestSignOut, signOutDialog } = useAccountSignOut({
@@ -486,8 +508,13 @@ export default function SettingsPage({ initialTab }: { initialTab?: string } = {
       <PageIsland
         // Inside the full-screen chat the page keeps that page's 2D icons.
         icon={initialTab ? <SettingsCog className="h-6 w-6 text-zinc-200" /> : 'settings'}
-        title={t('settings.title')}
-        subtitle={t('settings.manageAccount')}
+        title={<>{t('settings.title')}{immersiveSettings && (
+          <select data-im-categories aria-label={t('settings.title')} value={activeTab}
+            onChange={event => selectCategory(event.target.value)}>
+            {tabs.map(({ value, label }) => <option key={value} value={value}>{t(label)}</option>)}
+          </select>
+        )}</>}
+        subtitle={immersiveSettings ? undefined : t('settings.manageAccount')}
         actions={
           <div className="flex items-center gap-1">
             {mode.available && (
@@ -508,79 +535,81 @@ export default function SettingsPage({ initialTab }: { initialTab?: string } = {
             Results open inline and push the tab row down, as the app does: a
             floating list hung over the tabs and the page below, half under the
             island's glass, and read as no results at all. */}
-        <div>
-          <div className="relative">
-            <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-500" />
-            <Input
-              data-search-surface
-              value={settingsSearch}
-              onChange={(e) => { setSettingsSearch(e.target.value); setSearchCursor(0); }}
-              onFocus={() => setSettingsSearchFocused(true)}
-              onBlur={(e) => {
-                // Moving into the request box under "no results" keeps the list open.
-                if ((e.relatedTarget as HTMLElement | null)?.closest('#settings-search-results')) return;
-                setTimeout(() => setSettingsSearchFocused(false), 150);
-              }}
-              onKeyDown={(e) => {
-                const count = settingsSearchResults.length;
-                if (e.key === 'Escape') { setSettingsSearch.complete(settingsSearch, ''); setSettingsSearchFocused(false); return; }
-                if (!count) return;
-                if (e.key === 'ArrowDown') { e.preventDefault(); setSearchCursor((c) => (c + 1) % count); }
-                else if (e.key === 'ArrowUp') { e.preventDefault(); setSearchCursor((c) => (c - 1 + count) % count); }
-                else if (e.key === 'Enter') {
-                  e.preventDefault();
-                  openSearchResult(settingsSearchResults[Math.min(searchCursor, count - 1)]);
-                  e.currentTarget.blur();
-                }
-              }}
-              placeholder={t('settings.searchPlaceholder', 'Search settings')}
-              className="h-10 rounded-xl pl-9 bg-white/5 border-white/10"
-              role="combobox"
-              aria-expanded={settingsSearchFocused && settingsSearchResults.length > 0}
-              aria-controls="settings-search-results"
-            />
-          </div>
-          {settingsSearchFocused && settingsSearch.trim() && (
-            <div
-              id="settings-search-results"
-              role="listbox"
-              onBlur={(e) => {
-                const next = e.relatedTarget as HTMLElement | null;
-                if (next?.closest('#settings-search-results') || next?.matches('[data-search-surface]')) return;
-                setTimeout(() => setSettingsSearchFocused(false), 150);
-              }}
-              className="mt-2 max-h-[min(352px,50dvh)] overflow-y-auto overscroll-contain bg-white/5 border border-white/10 rounded-xl">
-              {settingsSearchResults.length > 0 ? (
-                settingsSearchResults.map((result, i) => (
-                  <button
-                    key={result.tab + ':' + result.anchor}
-                    type="button"
-                    role="option"
-                    aria-selected={i === searchCursor}
-                    // onMouseDown, not onClick: the input blurs first, and the
-                    // blur handler closes this list before a click can land.
-                    onMouseDown={(e) => { e.preventDefault(); openSearchResult(result); }}
-                    onMouseEnter={() => setSearchCursor(i)}
-                    className={cn(
-                      'w-full flex items-center justify-between gap-3 px-4 py-3 text-left transition-colors',
-                      i === searchCursor ? 'bg-white/10' : 'hover:bg-white/5',
-                    )}
-                  >
-                    <span className="text-white text-sm">{result.displayLabel}</span>
-                    <span className="text-zinc-500 text-xs">{t(TAB_KEYS[result.tab] ?? '', result.tab)}</span>
-                  </button>
-                ))
-              ) : settingsSearch.trim().length >= 2 ? (
-                // onMouseDown keeps the input focused: its blur closes this list.
-                <div className="p-2.5" onMouseDown={(e) => { if (!(e.target instanceof HTMLInputElement)) e.preventDefault(); }}>
-                  <SearchRequestPrompt query={settingsSearch} source="settings" />
-                </div>
-              ) : (
-                <div className="px-4 py-3 text-zinc-500 text-sm">{t('settings.noSearchResults', 'No matching settings')}</div>
-              )}
+          <PageSearch path="/settings">
+          <div>
+            <div className="relative">
+              <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-500" />
+              <Input
+                data-search-surface
+                value={settingsSearch}
+                onChange={(e) => { setSettingsSearch(e.target.value); setSearchCursor(0); }}
+                onFocus={() => setSettingsSearchFocused(true)}
+                onBlur={(e) => {
+                  // Moving into the request box under "no results" keeps the list open.
+                  if ((e.relatedTarget as HTMLElement | null)?.closest('#settings-search-results')) return;
+                  setTimeout(() => setSettingsSearchFocused(false), 150);
+                }}
+                onKeyDown={(e) => {
+                  const count = settingsSearchResults.length;
+                  if (e.key === 'Escape') { setSettingsSearch.complete(settingsSearch, ''); setSettingsSearchFocused(false); return; }
+                  if (!count) return;
+                  if (e.key === 'ArrowDown') { e.preventDefault(); setSearchCursor((c) => (c + 1) % count); }
+                  else if (e.key === 'ArrowUp') { e.preventDefault(); setSearchCursor((c) => (c - 1 + count) % count); }
+                  else if (e.key === 'Enter') {
+                    e.preventDefault();
+                    openSearchResult(settingsSearchResults[Math.min(searchCursor, count - 1)]);
+                    e.currentTarget.blur();
+                  }
+                }}
+                placeholder={t('settings.searchPlaceholder', 'Search settings')}
+                className="h-10 rounded-xl pl-9 bg-white/5 border-white/10"
+                role="combobox"
+                aria-expanded={settingsSearchFocused && settingsSearchResults.length > 0}
+                aria-controls="settings-search-results"
+              />
             </div>
-          )}
-        </div>
+            {settingsSearchFocused && settingsSearch.trim() && (
+              <div
+                id="settings-search-results"
+                role="listbox"
+                onBlur={(e) => {
+                  const next = e.relatedTarget as HTMLElement | null;
+                  if (next?.closest('#settings-search-results') || next?.matches('[data-search-surface]')) return;
+                  setTimeout(() => setSettingsSearchFocused(false), 150);
+                }}
+                className="mt-2 max-h-[min(352px,50dvh)] overflow-y-auto overscroll-contain bg-white/5 border border-white/10 rounded-xl">
+                {settingsSearchResults.length > 0 ? (
+                  settingsSearchResults.map((result, i) => (
+                    <button
+                      key={result.tab + ':' + result.anchor}
+                      type="button"
+                      role="option"
+                      aria-selected={i === searchCursor}
+                      // onMouseDown, not onClick: the input blurs first, and the
+                      // blur handler closes this list before a click can land.
+                      onMouseDown={(e) => { e.preventDefault(); openSearchResult(result); }}
+                      onMouseEnter={() => setSearchCursor(i)}
+                      className={cn(
+                        'w-full flex items-center justify-between gap-3 px-4 py-3 text-left transition-colors',
+                        i === searchCursor ? 'bg-white/10' : 'hover:bg-white/5',
+                      )}
+                    >
+                      <span className="text-white text-sm">{result.displayLabel}</span>
+                      <span className="text-zinc-500 text-xs">{t(TAB_KEYS[result.tab] ?? '', result.tab)}</span>
+                    </button>
+                  ))
+                ) : settingsSearch.trim().length >= 2 ? (
+                  // onMouseDown keeps the input focused: its blur closes this list.
+                  <div className="p-2.5" onMouseDown={(e) => { if (!(e.target instanceof HTMLInputElement)) e.preventDefault(); }}>
+                    <SearchRequestPrompt query={settingsSearch} source="settings" />
+                  </div>
+                ) : (
+                  <div className="px-4 py-3 text-zinc-500 text-sm">{t('settings.noSearchResults', 'No matching settings')}</div>
+                )}
+              </div>
+            )}
+          </div>
+          </PageSearch>
 
         {!phonePill && !immersiveSettings && settingsTabRow}
       </PageIsland>
@@ -590,22 +619,6 @@ export default function SettingsPage({ initialTab }: { initialTab?: string } = {
           Settings looking like just Profile. The row sits under the pill. */}
       {phonePill && <div data-settings-phone-tabs className="px-2 pb-2">{settingsTabRow}</div>}
 
-      {/* Content — scrolls under the anchored header and is swallowed at its
-          top edge (clip logic in PageBody). */}
-      {immersiveSettings && (
-        <nav aria-label={t('settings.title')} data-im-categories>
-          {tabs.map(({ value, icon: Icon, label }) => (
-            <button key={value} type="button" aria-current={activeTab === value ? 'page' : undefined}
-              onClick={() => {
-                setActiveTab(value);
-                window.scrollTo({ top: 0, behavior: 'instant' });
-              }}>
-              <Icon className="size-[18px] shrink-0" aria-hidden />
-              <span>{t(label)}</span>
-            </button>
-          ))}
-        </nav>
-      )}
       <PageBody>
       <div data-page-bento data-kit-section className="bg-zinc-900 p-4 sm:p-6">
         {activeTab === 'profile' && <ProfileSettings />}

@@ -250,12 +250,12 @@ function mapNFTToFeedItem(nft: DeHubNFT): FeedItem {
 // MAIN HOOK
 // ============================================================================
 
-export function useBookmarks(type: BookmarkType = 'all', searchQuery: string = '') {
+export function useBookmarks(type: BookmarkType = 'all', searchQuery: string = '', sort?: 'oldest' | 'newest') {
   const { isAuthenticated, walletAddress } = useAuth();
   const queryClient = useQueryClient();
 
   // Saved posts query with infinite scroll
-  const postOrder = type === 'recent' ? 'newest' : type === 'oldest' ? 'oldest' : undefined;
+  const postOrder = sort ?? (type === 'recent' ? 'newest' : type === 'oldest' ? 'oldest' : undefined);
   const savedQuery = useInfiniteQuery({
     queryKey: ['bookmarks', 'saved', postOrder ?? 'all'],
     queryFn: async ({ pageParam = 1 }) => {
