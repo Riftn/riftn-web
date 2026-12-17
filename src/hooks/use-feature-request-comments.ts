@@ -428,14 +428,68 @@ export function useReactToComment() {
  * Put one comment attachment in the shared `feature-media` bucket, under the
  * commenter's own folder — the same bucket and layout request attachments use.
  */
-export async function uploadFeatureCommentMedia(file: File, walletAddress: string): Promise<string> {
+export async function uploadFeatureCommentMedia(original: File, walletAddress: string): Promise<string> {
+  const file = await shrinkCommentPhoto(original);
   const ext = file.name.split('.').pop()?.toLowerCase().replace(/[^a-z0-9]/g, '') || 'bin';
   const path = `${walletAddress.toLowerCase()}/comment-${Date.now()}.${ext}`;
-  const { error } = await supabase.storage
+  const send = () => supabase.storage
     .from('feature-media')
     .upload(path, file, { contentType: file.type || undefined, upsert: false, cacheControl: '31536000' });
+  let { error } = await send();
+  // Storage answers a dropped or slow body with a bare 500; one retry clears
+  // most. If the first try landed after all, the retry finds it already there.
+  if (error && storageStatus(error) >= 500) {
+    await new Promise((resolve) => setTimeout(resolve, 1200));
+    ({ error } = await send());
+    if (error && storageStatus(error) === 409) error = null;
+  }
   if (error) throw error;
   return supabase.storage.from('feature-media').getPublicUrl(path).data.publicUrl;
+}
+
+function storageStatus(error: unknown): number {
+  const e = error as { status?: number | string; statusCode?: number | string; message?: string } | null;
+  const status = Number(e?.status ?? e?.statusCode);
+  if (Number.isFinite(status) && status > 0) return status;
+  return /duplicate|already exists/i.test(e?.message ?? '') ? 409 : 0;
+}
+
+/** Longest side a comment photo is sent at; matches post photos in the app. */
+const COMMENT_PHOTO_MAX_SIDE = 2048;
+/** Photos under this go as picked. */
+const COMMENT_PHOTO_SHRINK_OVER = 1.5 * 1024 * 1024;
+
+/**
+ * Full-size phone screenshots run to several MB, which is where storage
+ * starts answering 500. Big stills are redrawn at 2048px as JPEG; GIFs,
+ * small photos and anything the browser cannot decode go as picked.
+ */
+async function shrinkCommentPhoto(file: File): Promise<File> {
+  if (!file.type.startsWith('image/') || file.type === 'image/gif' || file.size <= COMMENT_PHOTO_SHRINK_OVER) return file;
+  const url = URL.createObjectURL(file);
+  try {
+    const img = new Image();
+    img.decoding = 'async';
+    img.src = url;
+    await img.decode();
+    const scale = Math.min(1, COMMENT_PHOTO_MAX_SIDE / Math.max(img.naturalWidth, img.naturalHeight));
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.max(1, Math.round(img.naturalWidth * scale));
+    canvas.height = Math.max(1, Math.round(img.naturalHeight * scale));
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return file;
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+    const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.85));
+    if (!blob || blob.size >= file.size) return file;
+    const base = file.name.replace(/\.[^.]+$/, '') || 'photo';
+    return new File([blob], `${base}.jpg`, { type: 'image/jpeg' });
+  } catch {
+    return file;
+  } finally {
+    URL.revokeObjectURL(url);
+  }
 }
 
 /**

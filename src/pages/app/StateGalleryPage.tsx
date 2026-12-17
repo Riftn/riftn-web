@@ -3027,7 +3027,7 @@ function VideoProcessingGallery({ docked }: { docked: PostProcessingPhase | null
 
 const THEMES = [
   'system', 'system-light', 'colourful', 'minimal', 'light', 'glass', 'cosmic', 'hazy', 'swarms',
-  'scroller', 'lavalamp', 'winter', 'war', 'osaka', 'jungle', 'island', 'hacker', 'horror',
+  'scroller', 'scroller-light', 'lavalamp', 'winter', 'war', 'osaka', 'jungle', 'island', 'hacker', 'horror',
 ] as const;
 
 const ICONS: ThemeIconKey[] = [
