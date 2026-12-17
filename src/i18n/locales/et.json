@@ -1,9 +1,74 @@
 {
-  "whySeeing": {"menu": "Miks ma seda näen?", "title": "Miks ma seda näen?", "subtitle": "Peamised põhjused, miks see postitus sinu voos on.", "reasonBoosted": "See on võimendatud: keegi maksis, et seda rohkematele inimestele näidata.", "reasonFollowing": "Sa jälgid kasutajat {{name}}.", "reasonFollowedTag": "Sa jälgid teemat {{topic}}.", "reasonTopic": "See räägib teemast {{topic}}.", "reasonPopular": "Paljud inimesed märgivad selle meeldivaks ja kommenteerivad.", "reasonNewCreator": "See on uuemalt loojalt, keda aitame inimestel avastada.", "reasonRecent": "See postitati viimase päeva jooksul.", "reasonDiscover": "See aitab sul leida loojaid peale nende, keda jälgid.", "tuneTitle": "Häälesta oma voogu", "more": "Rohkem selliseid", "moreTopicHint": "Jälgi teemat {{topic}}, et selle postitused jõuaksid sinu Jälgitavate voogu", "moreCreatorHint": "Jälgi kasutajat {{name}}", "moreDone": "Selge. Näed rohkem postitusi teemal {{topic}}.", "fewer": "Vähem selliseid", "fewerHint": "Peida see postitus ja näita vähem sarnaseid", "mute": "Vaigista {{topic}}", "muteHint": "Peida selle sildiga postitused oma voogudest. Saad selle igal ajal tagasi võtta jaotises Vaigistatud sõnad.", "muteDone": "{{topic}} vaigistatud. Seda sisaldavad postitused on sinu voogudest peidetud."},
-  "audienceWeeks": {"loadFailed": "Sinu publikut ei õnnestunud laadida", "empty": "Nendel nädalatel pole veel sisselogitud vaatajaid.", "soonBody": "Uued, naasvad ja püsivad vaatajad ning jälgijad kuvatakse siin nädala kaupa.", "soonTitle": "Publik nädalate kaupa tuleb peagi", "howCounted": "Uued: näevad sinu postitusi esimest korda. Naasvad: on neid varem näinud. Püsivad: vaatasid 3 viimasest 4 nädalast. Jälgijad: vaatajad, kes sind jälgivad. Ainult sisselogitud vaatajad.", "perWeek": "Vaatajaid nädalas", "followersShare": "{{pct}}% vaatajatest", "followers": "Jälgijad", "regular": "Püsivad", "returning": "Naasvad", "new": "Uued", "last7": "viimased 7 päeva", "title": "Publik nädalate kaupa"},
-  "charts": {"noPrevious": "Selle vahemiku võrdlemiseks pole piisavalt ajalugu", "total": "Kokku", "previous": "Eelmine periood", "change": "{{abs}} ({{pct}}%) võrreldes eelmise perioodiga", "compare": "Võrdle eelmise perioodiga"},
-  "buildActivity": {"loadingSource": "Laadimine…", "sourceError": "Lähtefaili ei õnnestunud laadida. Proovi uuesti", "parentFolder": "Vanemkaust", "docsOnly": "Ainult dokumentatsioon", "people": "Inimesed", "repositories": "Hoidlad", "copyLink": "Kopeeri Riftn Giti link", "linkCopied": "Link kopeeritud", "share": "Jaga", "backToBuild": "← Build"},
-  "upload": {"editVideo": "Muuda videot"},
+  "chat": {
+    "invalidFile": "Toetamata vestluse manus.",
+    "emptyFile": "See fail on tühi.",
+    "photoUploading": "Foto üleslaadimine",
+    "fileTooBig": "See fail on üle {{size}} MB. Vali väiksem."
+  },
+  "freeImages": {
+    "coverNote": "Tasuta kasutatavad fotod veebist. Kui omanik soovib autori äramärkimist, lisatakse see sinu artikli lõppu.",
+    "coverCredit": "Kaanefoto: {{creator}}, {{license}}, allikas {{source}}"
+  },
+  "whySeeing": {
+    "menu": "Miks ma seda näen?",
+    "title": "Miks ma seda näen?",
+    "subtitle": "Peamised põhjused, miks see postitus sinu voos on.",
+    "reasonBoosted": "See on võimendatud: keegi maksis, et seda rohkematele inimestele näidata.",
+    "reasonFollowing": "Sa jälgid kasutajat {{name}}.",
+    "reasonFollowedTag": "Sa jälgid teemat {{topic}}.",
+    "reasonTopic": "See räägib teemast {{topic}}.",
+    "reasonPopular": "Paljud inimesed märgivad selle meeldivaks ja kommenteerivad.",
+    "reasonNewCreator": "See on uuemalt loojalt, keda aitame inimestel avastada.",
+    "reasonRecent": "See postitati viimase päeva jooksul.",
+    "reasonDiscover": "See aitab sul leida loojaid peale nende, keda jälgid.",
+    "tuneTitle": "Häälesta oma voogu",
+    "more": "Rohkem selliseid",
+    "moreTopicHint": "Jälgi teemat {{topic}}, et selle postitused jõuaksid sinu Jälgitavate voogu",
+    "moreCreatorHint": "Jälgi kasutajat {{name}}",
+    "moreDone": "Selge. Näed rohkem postitusi teemal {{topic}}.",
+    "fewer": "Vähem selliseid",
+    "fewerHint": "Peida see postitus ja näita vähem sarnaseid",
+    "mute": "Vaigista {{topic}}",
+    "muteHint": "Peida selle sildiga postitused oma voogudest. Saad selle igal ajal tagasi võtta jaotises Vaigistatud sõnad.",
+    "muteDone": "{{topic}} vaigistatud. Seda sisaldavad postitused on sinu voogudest peidetud."
+  },
+  "audienceWeeks": {
+    "loadFailed": "Sinu publikut ei õnnestunud laadida",
+    "empty": "Nendel nädalatel pole veel sisselogitud vaatajaid.",
+    "soonBody": "Uued, naasvad ja püsivad vaatajad ning jälgijad kuvatakse siin nädala kaupa.",
+    "soonTitle": "Publik nädalate kaupa tuleb peagi",
+    "howCounted": "Uued: näevad sinu postitusi esimest korda. Naasvad: on neid varem näinud. Püsivad: vaatasid 3 viimasest 4 nädalast. Jälgijad: vaatajad, kes sind jälgivad. Ainult sisselogitud vaatajad.",
+    "perWeek": "Vaatajaid nädalas",
+    "followersShare": "{{pct}}% vaatajatest",
+    "followers": "Jälgijad",
+    "regular": "Püsivad",
+    "returning": "Naasvad",
+    "new": "Uued",
+    "last7": "viimased 7 päeva",
+    "title": "Publik nädalate kaupa"
+  },
+  "charts": {
+    "noPrevious": "Selle vahemiku võrdlemiseks pole piisavalt ajalugu",
+    "total": "Kokku",
+    "previous": "Eelmine periood",
+    "change": "{{abs}} ({{pct}}%) võrreldes eelmise perioodiga",
+    "compare": "Võrdle eelmise perioodiga"
+  },
+  "buildActivity": {
+    "loadingSource": "Laadimine…",
+    "sourceError": "Lähtefaili ei õnnestunud laadida. Proovi uuesti",
+    "parentFolder": "Vanemkaust",
+    "docsOnly": "Ainult dokumentatsioon",
+    "people": "Inimesed",
+    "repositories": "Hoidlad",
+    "copyLink": "Kopeeri Riftn Giti link",
+    "linkCopied": "Link kopeeritud",
+    "share": "Jaga",
+    "backToBuild": "← Build"
+  },
+  "upload": {
+    "editVideo": "Muuda videot"
+  },
   "collected": {
     "removeShown": "Eemalda {{name}} oma rahakotist",
     "oldestFirst": "Vanemad eespool",
@@ -875,6 +940,10 @@
     "heading": "Riftni lühivideod"
   },
   "settings": {
+    "christmasDecor": "Jõulukaunistused",
+    "christmasDecorDesc": "Pidulikud ikoonid ja tuled kuni 6. jaanuarini",
+    "doubleTapReactionDesc": "Telefonis puuduta postitust kaks korda, et see saata. Hoia all, et valida muu reaktsioon.",
+    "doubleTapReaction": "Topeltpuudutuse reaktsioon",
     "notificationShowCount": "Näita numbrit kellal",
     "notificationShowCountDesc": "Vaata, mitu teavitust on lugemata, mitte ainult helendust",
     "messagesShowCount": "Näita numbrit Sõnumitel",
@@ -2373,7 +2442,34 @@
   },
   "features": {
     "videoEditFailed": "Selle video eksportimine ebaõnnestus. Tühista, et originaal säiliks.",
-    "topBuilders": {"showEveryone_other": "Kuva kõik {{count}} ehitajat", "showEveryone_one": "Kuva {{count}} ehitaja", "replyBreakdown": "{{shipped}} saadetud ({{sp}}) · {{votes}} poolthäält ({{vp}}) · {{comments}} kommentaari + {{replies}} vastust ({{cp}})", "infoReply": "esimese vastuse eest pärast iga assistendi sõnumit sinu enda Buildis (kuni {{n}} Buildi kohta)", "commentCap": "Kommentaaride eest saab perioodi jooksul kuni {{n}} punkti. Buildi vastused annavad lisaks kuni {{r}} punkti Buildi kohta.", "you": "Sina", "votes": "Hääled", "viewProfile": "Vaata profiili", "title": "Parimad ehitajad", "showMore": "Näita veel {{n}}", "showLess": "Näita vähem", "shipped": "Tarnitud", "pts": "{{n}} p", "pt": "1 p", "points": "Punktid", "month": "Sel kuul", "join": "Tabelisse pääsemiseks postita viip, mis valmib", "infoVote": "iga poolthääle eest sinu taotlustel", "infoTitle": "Kuidas punktid toimivad", "infoShipped": "iga valmis taotluse eest", "infoLabel": "Kuidas punktid toimivad", "infoComment": "iga kommentaari eest kellegi teise taotlusel", "gap": "{{n}} p, et mööduda kasutajast {{name}}", "comments": "Kommentaarid", "allTime": "Kogu aeg"},
+    "topBuilders": {
+      "splitBreakdown": "{{shipped}} avaldatud ({{sp}}) · {{votes}} poolthäält ({{vp}}) · {{comments}} kommentaari ({{cp}}) · {{replies}} Build-vastust ({{rp}})",
+      "showEveryone_other": "Kuva kõik {{count}} ehitajat",
+      "showEveryone_one": "Kuva {{count}} ehitaja",
+      "replyBreakdown": "{{shipped}} saadetud ({{sp}}) · {{votes}} poolthäält ({{vp}}) · {{comments}} kommentaari + {{replies}} vastust ({{cp}})",
+      "infoReply": "esimese vastuse eest pärast iga assistendi sõnumit sinu enda Buildis (kuni {{n}} Buildi kohta)",
+      "commentCap": "Kommentaaride eest saab perioodi jooksul kuni {{n}} punkti. Buildi vastused annavad lisaks kuni {{r}} punkti Buildi kohta.",
+      "you": "Sina",
+      "votes": "Hääled",
+      "viewProfile": "Vaata profiili",
+      "title": "Parimad ehitajad",
+      "showMore": "Näita veel {{n}}",
+      "showLess": "Näita vähem",
+      "shipped": "Tarnitud",
+      "pts": "{{n}} p",
+      "pt": "1 p",
+      "points": "Punktid",
+      "month": "Sel kuul",
+      "join": "Tabelisse pääsemiseks postita viip, mis valmib",
+      "infoVote": "iga poolthääle eest sinu taotlustel",
+      "infoTitle": "Kuidas punktid toimivad",
+      "infoShipped": "iga valmis taotluse eest",
+      "infoLabel": "Kuidas punktid toimivad",
+      "infoComment": "iga kommentaari eest kellegi teise taotlusel",
+      "gap": "{{n}} p, et mööduda kasutajast {{name}}",
+      "comments": "Kommentaarid",
+      "allTime": "Kogu aeg"
+    },
     "prompts": "Viibad",
     "queued": "Järjekorras",
     "promptPageTitle": "Ehita",
@@ -2715,6 +2811,16 @@
   "tv": {
     "filterCountries": "Riigid",
     "filterThemes": "Teemad",
+    "filterMovies": "Filmid",
+    "filterSports": "Sport",
+    "themeBusiness": "Äri",
+    "themeEntertainment": "Meelelahutus",
+    "themeEducation": "Haridus",
+    "themeKids": "Lapsed",
+    "themeMusic": "Muusika",
+    "themeNews": "Uudised",
+    "themeReligious": "Religioon",
+    "themeOther": "Muu",
     "sortMostChannels": "Enim kanaleid",
     "sortAZ": "A–Z",
     "filterCountry": "Riik",
@@ -3440,6 +3546,7 @@
     "requestSeeIt": "Vaadake seda Buildis"
   },
   "comments": {
+    "attachUploadFailed": "Faili ei õnnestunud lisada. Kontrolli ühendust ja proovi uuesti.",
     "reportComment": "Teata kommentaarist",
     "reportCommentTitle": "Teata sellest kommentaarist",
     "reportCommentDescription": "Ütle meile, mis selle kommentaariga valesti on, ja meie moderaatorid vaatavad selle üle.",
@@ -4573,6 +4680,24 @@
     }
   },
   "superpowers": {
+    "flareNotified_other": "{{label}} teavitas {{count}} inimest",
+    "flareNotified_one": "{{label}} teavitas {{count}} inimest",
+    "errors": {
+      "flareFailed": "Seda Signal Flare'i ei õnnestunud saata",
+      "tooManyRunning": "Sul võib korraga olla {{max}} võimendust käimas või järjekorras",
+      "matureBlocked": "Täiskasvanutele mõeldud postitusi ei saa avalikku voogu võimendada",
+      "ownPostsOnly": "Saad võimendada ainult oma postitusi",
+      "publicOnly": "Võimendada saab ainult avalikke postitusi",
+      "postUnavailable": "See postitus pole saadaval",
+      "notAvailable": "See supervõime pole veel saadaval",
+      "unlocksAt": "{{power}} avaneb tasemel {{tier}}",
+      "needsBadge": "SuperPowers vajavad panustamismärki. Ava need tokenite panustamisega.",
+      "notificationNoSchedule": "Teavitusvõimed saadetakse kohe ja neid ei saa ajastada",
+      "boostsUsedUp": "Oled selles tsüklis kasutanud kõik oma {{total}} võimendust. Uued {{date}}.",
+      "flaresUsedUp": "Oled selles tsüklis kasutanud kõik oma {{total}} Signal Flare'i. Uued {{date}}.",
+      "flareAlreadySent": "Oled sellele postitusele juba flare'i saatnud",
+      "flareCooldown": "Saad saata ühe Signal Flare'i iga 24 tunni järel"
+    },
     "title": "SuperVõimed",
     "intro": "Märk annab enamat kui pilt sinu nime kõrval. Iga kahe nädala tagant annab see võimendusi — igaüks paigutab postituse avavoo ülaossa. Kolmteist taset, kolmteist võimet, üks avanemine astme kohta.",
     "boost": "Võimenda",
@@ -5096,7 +5221,13 @@
     "shopAllowanceUsed": "Kasutatud {{allowance}} {{allowance}}-st. Panustage rohkem Riftn märke, et saada kõrgem märk ja veel üks koht."
   },
   "stages": {
-    "crowdEnergy": {"onFire": "Leekides", "buzzing": "Sumiseb", "warming": "Soojeneb", "quiet": "Vaikne", "title": "Rahva energia"},
+    "crowdEnergy": {
+      "onFire": "Leekides",
+      "buzzing": "Sumiseb",
+      "warming": "Soojeneb",
+      "quiet": "Vaikne",
+      "title": "Rahva energia"
+    },
     "lowerHand": "Langeta käsi",
     "raiseHand": "Tõsta käsi",
     "show": "Näita",
@@ -8323,6 +8454,9 @@
     "notEnoughTokensForBounty": "Märke pole piisavalt. Vajalik {{need}} märk, kuid teil on {{have}}."
   },
   "events": {
+    "coverUploadFailed": "Pildi üleslaadimine ebaõnnestus. Proovi mõnda teist või eemalda see.",
+    "removeCover": "Eemalda pilt",
+    "changeCover": "Muuda pilti",
     "seoTitle": "Sündmused: Riftni kogukonnaüritused ja kohtumised",
     "seoDescription": "Sirvige Riftni tulevasi kogukonnaüritusi, registreeruge kohtumistele ja korraldage oma üritusi detsentraliseeritud, kasutajate omandatud sotsiaalplatvormil.",
     "defaultSeoDescription": "Kogukonnaüritus Riftnis.",
@@ -9325,6 +9459,8 @@
     "yourChannelHint": "Kleebi oma kanali aadress — ka käepide ise töötab."
   },
   "calls": {
+    "reconnecting": "Ühendan uuesti...",
+    "ringing": "Heliseb...",
     "voiceCall": "Riftni häälkõne",
     "videoCall": "Riftni videokõne",
     "incoming": "Sissetulev kõne",

@@ -34,6 +34,7 @@ import { GLASS_STYLES } from '@/constants/app.constants';
 import { formatDistanceToNow } from 'date-fns';
 import dehubCoin from '@/assets/dehub-coin.png';
 import { cn } from '@/lib/utils';
+import { PersonName } from '@/components/app/person/PersonName';
 
 interface Props {
   tokenId: string | null;
@@ -154,7 +155,7 @@ function LiveOrders({ tokenId }: { tokenId: string | null }) {
           <div className="min-w-0 flex-1">
             <p className="text-xs text-white truncate">{order.store_listings?.title || t('live.item')}</p>
             <p className="text-[10px] text-zinc-500">
-              {order.buyer_address.slice(0, 6)}…{order.buyer_address.slice(-4)} ·{' '}
+              <PersonName address={order.buyer_address} /> ·{' '}
               {formatDistanceToNow(new Date(order.created_at), { addSuffix: true })}
             </p>
           </div>

@@ -2,6 +2,7 @@ import { useLaunchpadTrades } from '@/hooks/use-launchpad-trades';
 import { DhbCoin } from '@/components/app/DhbAmount';
 import { ArrowUpRight, ArrowDownRight } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { PersonName } from '@/components/app/person/PersonName';
 
 export function LiveActivityTicker() {
   const { t } = useTranslation();
@@ -21,7 +22,7 @@ export function LiveActivityTicker() {
             {trade.side === 'buy'
               ? <ArrowUpRight className="h-3.5 w-3.5 text-white" />
               : <ArrowDownRight className="h-3.5 w-3.5 text-white/60" />}
-            <span className="text-white/80 font-mono truncate">{trade.trader_address.slice(0,6)}…{trade.trader_address.slice(-4)}</span>
+            <span className="text-white/80 truncate"><PersonName address={trade.trader_address} /></span>
             <span className="text-white/50">{t(trade.side === 'buy' ? 'launchpad.bought' : 'launchpad.sold')}</span>
             <span className="text-white font-semibold tabular-nums ml-auto">{Number(trade.dhb_in).toFixed(2)} <DhbCoin /></span>
           </div>

@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { Bell, BellOff } from 'lucide-react';
 import { toast } from 'sonner';
 import { setPushAccountMuted, useMutedPushAccounts } from '@/lib/push-device-accounts';
+import { personName, personHandle } from '@/lib/person-name';
 
 /**
  * Bell beside an account in the switcher: every signed-in account sends its
@@ -13,7 +14,7 @@ export function MuteAccountAlertsButton({ profile, disabled }: {
 }) {
   const { t } = useTranslation();
   const muted = useMutedPushAccounts().includes(profile.address.toLowerCase());
-  const name = profile.username ? `@${profile.username}` : profile.name || profile.address.slice(0, 8);
+  const name = personHandle(profile, personName(profile));
   const label = muted
     ? t('settings.unmuteAccountAlerts', 'Turn on alerts for {{name}}', { name })
     : t('settings.muteAccountAlerts', 'Mute alerts for {{name}}', { name });

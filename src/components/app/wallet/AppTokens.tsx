@@ -22,6 +22,7 @@ import {
 import dehubCoin from '@/assets/dehub-coin.png';
 import { BankTopupDialog, useBankTopupPacks } from './BankTopup';
 import { CryptoTokenBuyDialog, useCryptoTopupEnabled } from './CryptoTokenBuy';
+import { personHandle as nameHandle, personName as nameOf } from '@/lib/person-name';
 
 /**
  * App tokens in the wallet: DHB held on Riftn, not on a chain. The row opens
@@ -34,7 +35,7 @@ const fmt = (amount: string | number) =>
 
 function personName(p?: AppTokenPerson) {
   if (!p) return '';
-  return p.username ? `@${p.username}` : `${p.address.slice(0, 6)}…${p.address.slice(-4)}`;
+  return nameHandle(p, nameOf(p));
 }
 
 function EntryRow({ entry }: { entry: AppTokenEntry }) {

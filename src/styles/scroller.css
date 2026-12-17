@@ -33,6 +33,10 @@ html[data-theme="scroller"] {
   --control-raised: #303034;
   --control-ink: #fff;
   --control-edge: #333;
+  --search-fill: var(--scroller-raised);
+  --search-fill-focus: #303035;
+  --search-depth: none;
+  --search-depth-focus: inset 0 0 0 1px var(--scroller-accent);
   --control-sheen: none;
   --control-shadow: none;
   background: black;
@@ -87,7 +91,6 @@ html[data-theme="scroller"] [data-nav-create] > div { display: none; }
 html[data-theme="scroller"] [data-nav-create] svg { color: black !important; }
 html[data-theme="scroller"] [data-comment-sheet] { height: 59%; background: #1c1c1e; border-radius: 18px 18px 0 0; }
 html[data-theme="scroller"] [data-comment-sheet] button[type=submit]:enabled { background: var(--scroller-accent); color: black; border-radius: 50%; }
-html[data-theme="scroller"] [data-slide-author] > button:first-child { display: none; }
 html[data-theme="scroller"] [data-slide-author] button > span:last-child { color: white; font-size: 16px; font-weight: 700; }
 html[data-theme="scroller"] [data-scroller-rail] svg:not([data-lucide]) { width: 26px; height: 26px; }
 html[data-theme="scroller"] [data-shorts-seek-slot] .origin-left { background-color: var(--scroller-accent); }
@@ -110,14 +113,6 @@ html[data-theme="scroller"] :is([data-main-panel], [data-theme-page-surface], [d
 html[data-theme="scroller"] :is([data-kit-section], [data-kit-pill], [data-kit-search-drawer]) {
   background-color: #1c1c1e;
   color: #fff;
-}
-html[data-theme="scroller"] [data-theme-button]:is([data-button-variant="secondary"], [data-button-variant="glass"]):not([data-on-media]) {
-  background: var(--control-raised);
-  color: var(--control-ink);
-}
-html[data-theme="scroller"] [data-theme-button][data-button-variant="default"]:not([data-on-media], [data-keep-dark], [data-keep-white], :disabled) {
-  background: var(--scroller-accent);
-  color: #000;
 }
 @media (max-height: 700px) {
   html[data-theme="scroller"] [data-scroller-rail] {
@@ -142,9 +137,11 @@ html[data-theme="scroller"] [data-scroller-rail] > span > button {
 /* Keep the caption and the action rail in separate columns, even when expanded. */
 html[data-theme="scroller"] [data-scroller-stack] { padding-bottom: 14px; }
 html[data-theme="scroller"] [data-scroller-stack]:has([data-shorts-seek-slot]:not(:empty)) { padding-bottom: 0; }
-html[data-theme="scroller"] [data-scroller-caption] {
+html[data-theme="scroller"] [data-scroller-stack]:has([data-scroller-compact]) [data-scroller-caption] {
   margin-right: 64px;
   padding-right: 4px;
+}
+html[data-theme="scroller"] [data-scroller-caption] {
   text-shadow: 0 1px 4px #000a;
   overflow-wrap: anywhere;
 }
@@ -431,4 +428,261 @@ html[data-theme="scroller"] :is([data-glass-menu], [data-glass-tooltip], [data-c
   background-color: #1d1d20;
   color: #fafafa;
   border-color: var(--scroller-line);
+}
+
+/* Use the same action hierarchy in page content and portalled sheets. */
+html[data-theme="scroller"] {
+  & [data-theme-button]:is([data-button-variant="default"], [data-button-variant="secondary"], [data-button-variant="glass"], [data-button-variant="outline"]):not([data-on-media], [data-on-media] *, [data-keep-dark], [data-keep-white], [data-media-tile]),
+  & :is([data-follow-card], [data-follow-row]) [data-fc-follow] {
+    background: var(--scroller-raised);
+    color: hsl(var(--foreground));
+    border-color: transparent;
+    box-shadow: none;
+    text-shadow: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    font-weight: 700;
+    &:not(.rounded-full) { border-radius: 6px; }
+    &[data-button-variant="outline"] {
+      background: transparent;
+      border-color: var(--scroller-line);
+    }
+    &[data-button-variant="default"]:not(:disabled, [aria-disabled="true"]),
+    &[data-fc-follow]:enabled {
+      background: var(--scroller-accent);
+      color: #000;
+    }
+    &:active:not(:disabled) { filter: brightness(.85); }
+  }
+
+  /* The shared chat row supplies its own beam. Keep just one indicator. */
+  & [data-chat-tabs] [data-chat-tab][aria-selected="true"] {
+    box-shadow: none;
+    font-weight: 700;
+    &::after {
+      height: 3px;
+      bottom: 0;
+      background: var(--scroller-accent);
+      box-shadow: none;
+    }
+  }
+  & [data-search-surface]:not(.rounded-full) { border-radius: 8px; }
+  & [data-page-tabs][data-orientation="horizontal"] {
+    background: transparent;
+    border-radius: 0;
+    padding-block: 0;
+    box-shadow: inset 0 -1px var(--scroller-line);
+    & > [role="tab"] {
+      height: 100%;
+      background: transparent;
+      border-radius: 0;
+      color: hsl(var(--muted-foreground));
+      font-weight: 600;
+      &[aria-selected="true"] {
+        color: hsl(var(--foreground));
+        font-weight: 700;
+        box-shadow: inset 0 -3px var(--scroller-accent);
+      }
+    }
+  }
+}
+
+/* Scroller Light (ThemeContext SCROLLER_LIGHT): the same flat panels and
+   accent on white. Runs as Scroller with <html data-system-tone="light">, so
+   the shared light rules (system-light.css) flip the older utility-class
+   screens to ink on white first; this block then puts Scroller's own look
+   back: solid pale panels instead of frosted glass, square-ish chips, and the
+   accent as a fill. The accent is far too pale to read as text on white, so
+   text, icons and underlines that used it take --scroller-accent-ink, the
+   same hue darkened to 7:1. Home's slides stay dark (they are video). */
+html[data-theme="scroller"][data-system-tone="light"] {
+  --background: 0 0% 100%;
+  --foreground: 240 8% 5%;
+  --card: 0 0% 100%;
+  --card-foreground: 240 8% 5%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 240 8% 5%;
+  --secondary: 240 6% 95%;
+  --secondary-foreground: 240 8% 5%;
+  --muted: 240 6% 95%;
+  --muted-foreground: 240 4% 30%;
+  --border: 240 6% 89%;
+  --input: 240 6% 86%;
+  --accent: 240 6% 93%;
+  --accent-foreground: 240 8% 5%;
+  --scroller-panel: #f4f4f6;
+  --scroller-raised: #eaeaed;
+  --scroller-line: #e0e0e5;
+  --scroller-ink: #0b0b0d;
+  --scroller-ink-2: #4b4b53;
+  --scroller-accent-ink: color-mix(in srgb, var(--scroller-accent) 38%, #000);
+  --scroller-selection: color-mix(in srgb, var(--scroller-accent) 22%, #fff);
+  --kit-chip-ink: #0b0b0d;
+  --kit-chip-bg: #efeff2;
+  --kit-square-bg: #e8e8ec;
+  --control-fill: #efeff2;
+  --control-raised: #e6e6ea;
+  --control-ink: #0b0b0d;
+  --control-edge: #dcdce1;
+  background: #fff;
+  color-scheme: light;
+}
+html[data-theme="scroller"][data-system-tone="light"]:not(#_):not(#_):not(#_):not(#_):not(#_) {
+  & :is([data-main-panel], [data-theme-page-surface], [data-post-overlay-backdrop]) { background-color: #fff; color: var(--scroller-ink); }
+  & :is([data-kit-section], [data-kit-island], [data-page-bento], [data-kit-search-drawer]) {
+    background-color: var(--scroller-panel) !important;
+    border-color: var(--scroller-line) !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+    color: var(--scroller-ink);
+  }
+  & :is([data-kit-pill], [data-kit-square], [data-menu-tile], [data-menu-chip], [data-chat-search-pill], [data-comment-field]) {
+    background-color: var(--scroller-raised) !important;
+    border-color: var(--scroller-line) !important;
+    box-shadow: none !important;
+    color: var(--scroller-ink);
+  }
+  & :is([data-sidebar-glass-surface], [data-menu-account-list], [data-menu-folder-open], [data-chat-options-menu], [data-chat-hold-sheet], [data-chat-tab-sheet], [data-comment-sheet], [data-theme-overlay]) {
+    background-color: #fff !important;
+    border-color: var(--scroller-line) !important;
+    color: var(--scroller-ink) !important;
+    backdrop-filter: none !important;
+  }
+  & [data-vaul-drawer]:not([data-keep-dark]):not(.scroller-drawer) {
+    background-color: #fff !important;
+    backdrop-filter: none !important;
+    border-color: var(--scroller-line) !important;
+    color: var(--scroller-ink) !important;
+  }
+  & :is([role="menu"], [role="listbox"], [role="alertdialog"], [data-radix-popper-content-wrapper] > [role="dialog"], [data-glass-menu], [data-glass-tooltip], [data-chat-tray], [data-chat-search-panel]):not([data-keep-dark]) {
+    background: #fff !important;
+    color: var(--scroller-ink) !important;
+    border-color: var(--scroller-line) !important;
+    box-shadow: 0 12px 40px rgb(0 0 0 / 0.12) !important;
+    backdrop-filter: none !important;
+  }
+  & [data-drawer-handle] { background: #c4c4cb; }
+  & [data-radix-dialog-overlay] { background-color: rgb(0 0 0 / 0.4); }
+  & [data-kit-eyebrow] { color: var(--scroller-accent-ink); }
+  & :is([data-kit-subtitle], [data-kit-empty]) { color: var(--scroller-ink-2); }
+  & :is([role="menuitem"], [role="option"])[data-highlighted],
+  & :is([role="option"], [data-chat-list-row])[aria-selected="true"],
+  & :is([data-menu-tile], [data-menu-tab], [data-chat-tab])[aria-pressed="true"] {
+    background-color: var(--scroller-selection) !important;
+    box-shadow: inset 0 -2px var(--scroller-accent-ink);
+  }
+  & :is([data-kit-tabs], [data-comment-tabs], [data-menu-tabs], [data-chat-tabs], [role="tablist"]) :is([aria-selected="true"], [data-state="active"]) {
+    box-shadow: inset 0 -3px var(--scroller-accent-ink);
+    color: var(--scroller-ink);
+  }
+  & :is(button, a, input, textarea, select, [role="tab"], [role="menuitem"]):focus-visible { outline-color: var(--scroller-accent-ink); }
+  & :is([data-theme-page-surface], [role="dialog"], [data-main-panel]) :is(input, textarea, [contenteditable="true"]) { caret-color: var(--scroller-ink); }
+  & :is([data-theme-overlay], [data-vaul-drawer], [data-glass-page], [data-main-panel], [data-theme-page-surface]) :is(input:not([type]), input[type="text"], input[type="search"], input[type="email"], textarea):not(.bg-transparent):not([data-on-media] *) {
+    background-color: var(--scroller-raised);
+    border-color: var(--scroller-line);
+    color: var(--scroller-ink);
+  }
+  & :is(input, textarea)::placeholder { color: #6b6b73; }
+  & [data-theme-button]:is([data-button-variant="secondary"], [data-button-variant="glass"]):not([data-on-media]) { background: var(--control-raised); color: var(--control-ink); }
+  & [data-points-gift-line] { color: var(--scroller-accent-ink); }
+  @media (hover: hover) {
+    & :is([data-menu-tile], [data-menu-chip], [data-chat-list-row], [data-kit-pill-action]):hover { background-color: #e2e2e7 !important; }
+  }
+
+  /* Bottom bar: white, ink labels, the accent Create key. */
+  & [data-bottom-nav], & [data-bottom-nav] nav {
+    background: #fff !important;
+    backdrop-filter: none !important;
+    box-shadow: none !important;
+  }
+  & [data-bottom-nav] { border-top: 1px solid rgb(11 11 13 / 0.09) !important; }
+  & [data-bottom-nav] nav { border: none !important; }
+  & [data-bottom-nav] a:not([data-nav-active]) :is(.scroller-label, svg) { color: #55555d !important; }
+  & [data-bottom-nav] [data-nav-active] :is(.scroller-label, svg) { color: var(--scroller-ink) !important; }
+  & [data-bottom-nav] [data-nav-create] svg { color: #000 !important; }
+  & [data-bottom-nav] :is([data-glass-indicator], [data-active="true"], [aria-current="page"]):not([data-nav-create]) { background: transparent !important; box-shadow: none !important; border-color: transparent !important; }
+
+  /* Desktop Scroller shell. */
+  & :is([data-scroller-desktop], .scroller-empty:not(.ssk)) { background: #fff !important; backdrop-filter: none !important; }
+  & .scroller-menu { background: #fff; color: var(--scroller-ink); border-right-color: var(--scroller-line); }
+  & .scroller-menu .scroller-brand img { filter: invert(1); }
+  & .scroller-menu form { background: #f1f1f3; }
+  & .scroller-menu form input { background: transparent !important; border: 0 !important; }
+  & .scroller-menu > :is(a,button):hover { background: #f1f1f3; }
+  & .scroller-menu > [aria-pressed=true] { color: var(--scroller-accent-ink); background: var(--scroller-selection); }
+  & .scroller-menu > button.scroller-login { color: #000; }
+  /* The rail sits beside the video on white here, not over it. */
+  & [data-scroller-desktop] .scroller-side-actions :is(button, span):not([data-live-follow], .scroller-follow, .scroller-follow *) { color: var(--scroller-ink) !important; text-shadow: none !important; }
+  & [data-scroller-desktop] .scroller-side-actions svg { filter: none !important; }
+  & [data-scroller-desktop] .scroller-side-actions svg:not([class*="text-red"], [class*="fill-red"], [class*="text-rose"]),
+  & [data-scroller-desktop] .scroller-side-actions svg:not([class*="text-red"], [class*="fill-red"], [class*="text-rose"]) * { color: var(--scroller-ink) !important; }
+  & [data-scroller-desktop] .scroller-side-actions [data-scroller-save][aria-pressed=true] svg { color: var(--scroller-accent-ink) !important; }
+  & .scroller-side-actions > button > svg, & .scroller-side-actions > span > button > svg { background: #f1f1f3; }
+  & .scroller-side-actions :is(button:hover,button:focus-visible,button[aria-expanded=true]) > svg { background: #e4e4e8; }
+  & .scroller-side-actions .scroller-count { color: var(--scroller-ink-2); }
+  & .scroller-thread { background: #f6f6f8; color: var(--scroller-ink); }
+  & [data-scroller-desktop] [data-scroller-pager] button { background: #f1f1f3 !important; color: var(--scroller-ink) !important; }
+  & [data-desktop-left-rail] [data-side-panel] { background: #fff; }
+  & [data-desktop-left-rail] [data-search-surface] { background: #f1f1f3; }
+  & [data-desktop-left-rail] [aria-current=page] { color: var(--scroller-accent-ink); }
+
+  /* Player options drawer. */
+  & .scroller-drawer { background: #fff; color: var(--scroller-ink); border-color: var(--scroller-line); }
+  & .scroller-drawer .scroller-drawer-head { background: #fff; border-bottom-color: var(--scroller-line); }
+  & .scroller-drawer-head button { color: #55555d; }
+  & .scroller-drawer-head [aria-pressed=true] { color: var(--scroller-ink); box-shadow: inset 0 -3px var(--scroller-accent-ink); }
+  & :is(.scroller-options :is(button, a), .scroller-shortcuts button) { background: #f1f1f3; color: var(--scroller-ink); }
+  & .scroller-options a { background: transparent; }
+  & .scroller-options [aria-pressed=true] { background: var(--scroller-accent); color: #000; }
+  & .scroller-shortcuts button[aria-pressed=true] { color: var(--scroller-accent-ink); }
+  & :is(.scroller-options .scroller-links, .scroller-volume) { border-color: var(--scroller-line); }
+}
+
+/* Scroller uses solid header surfaces and paints every selected choice,
+   including multiple selections and chips clipped at either edge. */
+html[data-theme="scroller"] {
+  & :is([data-kit-pill], [data-kit-search-drawer]) > [data-nav-glass-backdrop],
+  & [data-kit-search-drawer] [data-feed-new-posts-shade],
+  & [data-explore-filter-glow],
+  & [data-filter-indicator] {
+    display: none !important;
+  }
+
+  & [data-kit-pill]:has([data-explore-pill-search]) {
+    background: var(--scroller-raised) !important;
+    border-radius: 8px !important;
+  }
+  & [data-kit-pill]:has([data-explore-pill-search] input:focus) {
+    outline: 1px solid var(--scroller-accent);
+    outline-offset: -1px;
+  }
+  & [data-explore-pill-search] input {
+    font-size: 16px;
+    color: hsl(var(--foreground)) !important;
+    caret-color: currentColor;
+  }
+  & [data-explore-pill-search] input::placeholder,
+  & [data-explore-category-words] button:not([data-active]),
+  & [data-filter-option]:not([aria-pressed="true"]) {
+    color: hsl(var(--muted-foreground)) !important;
+  }
+  & [data-explore-category-words] button[data-active] {
+    color: hsl(var(--foreground)) !important;
+    font-weight: 700;
+  }
+  & [data-explore-category-underline] {
+    background: var(--scroller-accent-ink, var(--scroller-accent)) !important;
+  }
+  & [data-filter-option] {
+    min-height: 32px;
+    border-radius: 8px !important;
+  }
+  & [data-filter-option][aria-pressed="true"] {
+    background: var(--kit-chip-active-bg) !important;
+    color: var(--kit-chip-active-ink) !important;
+  }
+  & [data-filter-option]:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: -3px;
+  }
 }

@@ -29,6 +29,7 @@ import {
   playCoinArtUrl, playCoinCreate, playCoinDraw, playCoinSetLook, playCoinsOverview, randomPlayCoinSeed,
   type GamePlayer, type PlayCoin, type PlayCoinsOverview,
 } from '@/lib/api/dehub/games';
+import { personName, personHandle } from '@/lib/person-name';
 
 // Shared as the Arcade address: the SEO worker draws its card there.
 const PAGE_URL = 'https://riftn.com/arcade/playcoins';
@@ -37,7 +38,7 @@ const OG_IMAGE = 'https://riftn.com/og/arcade-playcoins.jpg';
 const num = (n: number) => formatCount(Math.floor(n));
 const errorText = (error: unknown) => (error instanceof Error ? error.message : String(error));
 const nameOf = (p: GamePlayer | null | undefined) =>
-  !p ? '' : p.username ? `@${p.username}` : p.displayName || `${p.address.slice(0, 6)}…`;
+  !p ? '' : personHandle(p, personName(p));
 
 /** SillyCoin and StreamWich: round cuts of their Arcade art. */
 const GAME_ART: Record<string, { art: string; href: string }> = {

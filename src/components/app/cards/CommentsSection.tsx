@@ -128,6 +128,8 @@ import {
 } from '@/lib/reactions';
 import { ReactionEmoji } from './ReactionEmoji';
 import { ThumbIcon } from './ThumbIcon';
+import { useHeartTap } from '@/lib/post-heart';
+import { LIKED_HEART_CLASS } from '@/lib/liked-heart';
 import { ReactionPicker } from './ReactionPicker';
 import { useReactionTray } from '@/hooks/use-reaction-tray';
 import { dehubLinkFor } from '@/lib/dehub-links';
@@ -164,6 +166,7 @@ import { trackShare } from '@/lib/analytics';
 import type { ReplyPolicy } from '@/lib/api/dehub/types';
 import { KeywordFilterGate } from './KeywordFilterGate';
 import { profilePath } from '@/lib/profile-path';
+import { personName } from '@/lib/person-name';
 
 // The comment data shape and its API mapper live in @/lib/comment-mapper so
 // non-component consumers can share them. Re-exported here for the surfaces
@@ -600,6 +603,8 @@ const CommentItemBody = memo(function CommentItem({ comment, tokenId, onLike, on
   /** A 👍 or 👎 stays the plain thumb icon; your own fills and nods. */
   const thumbDown = leadReaction === 'dislike';
   const thumbMine = !isOwnComment && (thumbDown ? myHeldReaction === 'dislike' : !!comment.isLiked);
+  /** Same heart as a post's action bar: what a tap casts, or null for the thumb. */
+  const heartTap = useHeartTap(myHeldReaction, !!comment.isLiked, myHeldReaction === 'dislike');
 
   // Translate lives in the row's menu, not on the row. Holding the comment on
   // a phone, or right-clicking it on desktop, opens that same menu.
@@ -1046,7 +1051,8 @@ const CommentItemBody = memo(function CommentItem({ comment, tokenId, onLike, on
                 onClick={() => {
                   if (likeTray.consumePress()) return;
                   if (isOwnComment) { onShowLikers(comment.id); return; }
-                  onLike(comment.id);
+                  if (heartTap) onReact(comment.id, heartTap);
+                  else onLike(comment.id);
                 }}
                 {...likeTray.buttonProps}
                 className={cn(
@@ -1056,16 +1062,16 @@ const CommentItemBody = memo(function CommentItem({ comment, tokenId, onLike, on
                 )}
                 aria-label={isOwnComment
                   ? i18n.t('comments.seeWhoLiked')
-                  : i18n.t('comments.holdToReact', { reaction: reactionMeta(reactionForThumbTap(myHeldReaction, comment.reactionCounts)).label })}
+                  : i18n.t('comments.holdToReact', { reaction: reactionMeta(heartTap ?? reactionForThumbTap(myHeldReaction, comment.reactionCounts)).label })}
                 aria-haspopup={isOwnComment ? undefined : 'menu'}
                 aria-expanded={isOwnComment ? undefined : likeTray.open}
               >
-                {leadReaction && !thumbDown ? (
+                {leadReaction && !thumbDown && !heartTap ? (
                   <span data-engaged-glyph className="w-[18px] h-[18px] flex items-center justify-center text-base leading-none" aria-hidden="true">
                     <ReactionEmoji reaction={leadReaction} animate={leadReaction === myHeldReaction} />
                   </span>
                 ) : (
-                  <ThumbIcon down={thumbDown} nod={thumbMine} className={cn(COMMENT_ICON_CLASS.like, thumbMine && "fill-current")} />
+                  <ThumbIcon heart={!!heartTap} down={thumbDown} nod={thumbMine} className={cn(COMMENT_ICON_CLASS.like, thumbMine && "fill-current", heartTap && thumbMine && LIKED_HEART_CLASS)} />
                 )}
                 {(thumbCount > 0 || isOwnComment) && <span className="text-xs">{formatCount(thumbCount)}</span>}
               </button>
@@ -3353,7 +3359,6 @@ function CommentsSectionForAccount({ tokenId, onClose, initialTab, onSelectionCh
                     post.minterUser?.username ||
                     post.minterUsername ||
                     post.mintername ||
-                    post.minter?.slice(0, 8) ||
                     t('comments.unknownUser');
                   const avatarPath = extractAvatarPath(post) || extractAvatarPath(post.minterUser);
                   const avatarUrl = buildAvatarUrl(post.minter || post.minterUser?.address || '', avatarPath);
@@ -3404,7 +3409,7 @@ function CommentsSectionForAccount({ tokenId, onClose, initialTab, onSelectionCh
             ) : repostersData?.items && repostersData.items.length > 0 ? (
               <div className="space-y-2">
                 {repostersData.items.map((user) => {
-                  const displayName = user.displayName || user.username || user.address?.slice(0, 8) || t('comments.unknownUser');
+                  const displayName = personName(user);
                   const avatarUrl = buildAvatarUrl(user.address, extractAvatarPath(user));
                   return (
                     <button

@@ -103,6 +103,7 @@ import { MessageMenu, type MessageMenuAction } from '@/components/app/chat/Messa
 import { menuIcons, messageMenuMeta, keepBrowserMenu } from '@/components/app/chat/message-menu-kit';
 import { useHoldMenu } from '@/hooks/use-hold-menu';
 import { canLinkMessage, copyChatMessageLink, copyLinkLabel, useLinkedMessage } from '@/lib/chat-message-link';
+import { personName } from '@/lib/person-name';
 
 /** "Forever" mutes are stored as a date far in the future rather than as null. */
 const FOREVER_YEAR = 9000;
@@ -152,6 +153,8 @@ import { SendStatus } from '@/components/app/chat/SendStatus';
 import { profilePath } from '@/lib/profile-path';
 import { typingLine, useAnnounceTyping, useRoomTypers } from '@/lib/community-typing';
 import { BoldText, stripBold } from '@/lib/bold-markup';
+import { chatBubbleVars, useChatBubbleColor } from '@/lib/chat-bubble-color';
+import '@/styles/chat-bubble-look.css';
 
 function ChatAvatar({ src, address, name }: { src?: string | null; address?: string; name: string }) {
   const [failed, setFailed] = useState(false);
@@ -246,6 +249,7 @@ const MAX_READ_SPOT_PAGES = 10;
 
 export function CommunityChat({ communityId, community, membership, isMember, membershipLoading = false, active = true, onJoin, joining, fill = false, onLeave, typingInHeader = false }: CommunityChatProps) {
   const { t: _copy, i18n } = _useCopy();
+  const bubbleColor = useChatBubbleColor(roomChatId(communityId));
   const [newMessage, setNewMessage] = useSurfaceDraft("components/app/communities/CommunityChat.tsx:newMessage", '', communityId);
   const [replyTo, setReplyTo] = useDraftState<CommunityChatMessage | null>(`community:${communityId}:reply`, null);
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -339,7 +343,7 @@ export function CommunityChat({ communityId, community, membership, isMember, me
   const typingText = typingLine(typers, _copy);
   const announce = useAnnounceTyping(
     active && isMember && walletAddress ? communityId : null,
-    walletAddress ? { address: walletAddress.toLowerCase(), name: profileData?.name || profileData?.handle || walletAddress.slice(0, 6) } : null,
+    walletAddress ? { address: walletAddress.toLowerCase(), name: personName(profileData) } : null,
   );
   const typedOnce = useRef(false);
   useEffect(() => {
@@ -1159,11 +1163,7 @@ export function CommunityChat({ communityId, community, membership, isMember, me
   );
 
   const pinnedSenderName = pinnedMessage
-    ? pinnedMessage.display_name
-      || pinnedMessage.username
-      || (pinnedMessage.wallet_address
-        ? `${pinnedMessage.wallet_address.slice(0, 6)}...${pinnedMessage.wallet_address.slice(-4)}`
-        : _copy("copy.90395d452a30", { defaultValue: "Anon" }))
+    ? personName(pinnedMessage, _copy("copy.90395d452a30", { defaultValue: "Anon" }))
     : '';
   const pinnedPreview = pinnedMessage
     ? (pinnedMessage.content
@@ -1181,7 +1181,7 @@ export function CommunityChat({ communityId, community, membership, isMember, me
   const originalSignal = 0;
 
   return (
-    <div data-room-chat={fill ? 'pane' : 'tab'} className={fill ? 'flex h-full min-h-0 flex-col' : 'flex flex-col'} style={fill ? undefined : { height: 'calc(100vh - 340px)', minHeight: '300px' }}>
+    <div data-room-chat={fill ? 'pane' : 'tab'} className={fill ? 'flex h-full min-h-0 flex-col' : 'flex flex-col'} style={{ ...(fill ? null : { height: 'calc(100vh - 340px)', minHeight: '300px' }), ...chatBubbleVars(bubbleColor) }}>
       <SharedTranslationContext.Provider value={{ translateSignal, originalSignal, requestTranslate: () => {}, requestOriginal: () => {} }}>
         {/* Search bar */}
         <div data-live-chat-toolbar className="px-1 pb-1 flex items-center justify-end gap-1">
@@ -1385,7 +1385,7 @@ export function CommunityChat({ communityId, community, membership, isMember, me
 
 
                 const avatarUrl = buildAvatarUrl(msg.wallet_address, msg.avatar_url);
-                const name = msg.display_name || msg.username || msg.wallet_address?.slice(0, 8) || _copy("copy.90395d452a30", { defaultValue: "Anon" });
+                const name = personName(msg, _copy("copy.90395d452a30", { defaultValue: "Anon" }));
                 const handle = msg.username;
                 const openProfile = handle ? () => navigate(profilePath(handle)) : undefined;
                 // Owners and admins who may restrict members get the member's
@@ -1870,7 +1870,7 @@ export function CommunityChat({ communityId, community, membership, isMember, me
       <ChatHoldSheet
         open={!!held}
         onOpenChange={(open) => { if (!open) setHeld(null); }}
-        preview={{ sender: held?.msg.display_name || held?.msg.username || held?.msg.wallet_address?.slice(0, 8),
+        preview={{ sender: held ? personName(held.msg) : undefined,
           text: held?.msg.message_type === 'gif' ? 'GIF' : held?.msg.content,
           image: held?.msg.message_type !== 'gif' ? held?.msg.image_url : undefined }}
         quickReactions={isAuthenticated && isMember ? QUICK_CHAT_REACTIONS.slice(0, 6) : null}

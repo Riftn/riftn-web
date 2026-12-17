@@ -44,6 +44,7 @@ import {
   useSetMemberRole,
   type AdminRight,
 } from '@/hooks/use-community-admin';
+import { personName } from '@/lib/person-name';
 
 export interface AdminRightsDialogProps {
   community: Community;
@@ -54,10 +55,6 @@ export interface AdminRightsDialogProps {
 }
 
 const MAX_CUSTOM_TITLE = 16;
-
-function shortAddress(address: string): string {
-  return `${address.slice(0, 6)}...${address.slice(-4)}`;
-}
 
 interface AdminRightsFormProps {
   community: Community;
@@ -91,8 +88,8 @@ function AdminRightsForm({ community, membership, target, onOpenChange }: AdminR
   });
   const [customTitle, setCustomTitle] = useSurfaceDraft<string>("components/app/communities/manage/AdminRightsDialog.tsx:customTitle", target.custom_title ?? '', draftIdentity([community, target]));
 
-  const displayName = profile?.name || shortAddress(target.wallet_address);
-  const subtitle = profile?.handle || shortAddress(target.wallet_address);
+  const displayName = personName(profile);
+  const subtitle = profile?.handle || '';
   const avatarUrl = profile?.avatarUrl;
 
   /** The owner holds everything; anyone else can only pass on what they hold. */

@@ -27,7 +27,7 @@ import { EllipsisVertical, Lock, Pin } from 'lucide-react';
 import Play from '@/components/ui/cut-icons/play';
 import Music from '@/components/ui/cut-icons/music';
 import MessageSquare from '@/components/ui/cut-icons/messages';
-import ThumbsUp from '@/components/ui/cut-icons/like';
+import { PostLikeIcon } from '@/components/app/cards/PostLikeIcon';
 import Repeat2 from '@/components/ui/cut-icons/repost';
 import { ProposalLinkEmbed } from '@/components/app/governance/ProposalLinkEmbed';
 import type { ProfileContentItem } from '@/hooks/use-profile-page';
@@ -175,7 +175,7 @@ function TextGridTile({ post, entry, bg, chip, grip, tileProps, onOpen }: {
       <span className="pmg-words">{locked ? <><Lock className="pmg-inline-lock" />{t('profile.lockedPost', 'Locked post')}</> : words}</span>
       <span className="pmg-meta pmg-stats">
         <span><MessageSquare />{compact(post.stats?.comments)}</span>
-        <span><ThumbsUp />{compact(post.stats?.likes)}</span>
+        <span><PostLikeIcon />{compact(post.stats?.likes)}</span>
       </span>
     </>
   );

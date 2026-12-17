@@ -44,7 +44,7 @@ export const ROUTE_SEGMENTS = [
   'debates', 'dehub-app', 'delete-account', 'depin', 'desktop-logo-preview', 'developer', 'developers', 'dex', 'docs', 'editor', 'events', 'explore', 'features', 'feedback',
   'governance', 'dao', 'guide', 'guides', 'jobs', 'launchpad', 'leaderboard', 'link', 'live-studio',
   'maintenance', 'mcp', 'mobile-preview', 'music', 'newpost', 'nftmarket', 'overlay', 'packs', 'posts', 'premium', 'pricing',
-  'prompt', 'feedbuilder', 'r',
+  'prompt', 'feedbuilder', 'r', 'f', 'books', 'book',
   'radio', 'raffle', 'requests', 'shorts', 'stage', 'stages', 'stake', 'stats', 'stream', 'top-100',
   'tv', 'tv-app', 'tvapk', 'tv-apk', 'podcasters', 'moderation', 'download', 'desktop',
   'accounts', 'usernames', 'nfts', 'videos', 'images', 'work', 'yt-dlp', 'playcoins', 'week', 'earnings', 'fraction-earnings', 'activity',
@@ -52,7 +52,7 @@ export const ROUTE_SEGMENTS = [
   // --- /app children. Not top-level routes, but the worker canonicalises
   // /app/<x> onto /<x>, so they resolve into the same space. Several were
   // already in the worker's list for exactly this reason. ---
-  'ads', 'bookmarks', 'buy', 'chat', 'command-centre', 'fractions', 'friends', 'glossary', 'messages',
+  'ads', 'bookmarks', 'buy', 'chat', 'command-centre', 'files', 'fractions', 'friends', 'glossary', 'messages',
   'migrate-youtube', 'moment', 'notifications', 'planned', 'post', 'profile', 'settings', 'stores', 'superpowers',
   'upload', 'video', 'wallet',
 

@@ -183,7 +183,7 @@ export function ConversationItem({
   const displayName = otherUser?.displayName || otherUser?.display_name || '';
   const username = otherUser?.username || '';
   const fallbackName = displayName || username ||
-    (otherUser?.address ? `${otherUser.address.slice(0, 6)}...${otherUser.address.slice(-4)}` : 'User');
+    'User';
   const lastMessage = conversation.lastMessage;
   const lastMessagePreview = lastMessage?.undecryptable
     ? `🔒 ${t('messages.encryptedPreview')}`

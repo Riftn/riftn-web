@@ -13,6 +13,7 @@ import { GenerationMosaic } from '@/components/app/creator/GenerationMosaic';
 import { GenerationDiscussion } from '@/components/app/creator/GenerationDiscussion';
 import { generationPath, readGenerations, writeGeneration } from '@/lib/creator/gallery';
 import { downloadMedia } from '@/lib/download-media';
+import { personName } from '@/lib/person-name';
 
 export default function CreatorGalleryPage() {
   const { id } = useParams();
@@ -49,7 +50,7 @@ export default function CreatorGalleryPage() {
     try { if (navigator.share) await navigator.share({ url, title: item?.title }); else { await navigator.clipboard.writeText(url); toast.success(t('common.copied', { defaultValue: 'Link copied' })); } }
     catch (error) { if (!(error instanceof DOMException && error.name === 'AbortError')) toast.error(t('common.somethingWentWrong')); }
   };
-  const authorName = item?.owner_wallet ? author?.displayName || author?.username || item.owner_wallet.slice(0, 6) + '…' + item.owner_wallet.slice(-4) : null;
+  const authorName = item?.owner_wallet ? personName(author) : null;
   const prevDisabled = index <= 0;
   const nextDisabled = index < 0 || index >= items.length - 1;
   return <main data-gallery-look data-gallery-page data-creator-gallery data-glass-page>

@@ -16,6 +16,7 @@ import { ProposalVerdictLabel, verdictOf, votingTimeLeft } from '@/components/ap
 import { ProposalOptions, isMultipleChoice } from '@/components/app/governance/ProposalOptions';
 import { buildAvatarUrl } from '@/lib/media-url';
 import { proposalPath } from '@/lib/dehub-links';
+import { someone } from '@/lib/person-name';
 
 interface ProposalLinkEmbedProps {
   proposalId: string;
@@ -44,7 +45,7 @@ export function ProposalLinkEmbed({ proposalId, path, fallback = null }: Proposa
   const timeLeft = votingTimeLeft(proposal, (k, d, o) => t(k, d, o));
   const author = proposal.author_username
     ? `@${proposal.author_username}`
-    : `${proposal.author_wallet_address.slice(0, 6)}...${proposal.author_wallet_address.slice(-4)}`;
+    : someone();
   const avatar = proposal.author_avatar
     ? buildAvatarUrl(proposal.author_wallet_address, proposal.author_avatar)
     : null;

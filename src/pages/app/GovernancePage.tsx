@@ -64,6 +64,7 @@ import { ProposalMedia } from '@/components/app/governance/ProposalMedia';
 import { ProposalOptions, isMultipleChoice } from '@/components/app/governance/ProposalOptions';
 import { ProposalAnswersEditor } from '@/components/app/governance/ProposalAnswersEditor';
 import { z } from 'zod';
+import { personName, personHandle } from '@/lib/person-name';
 
 type PageTab = 'proposals' | 'passed' | 'rejected';
 
@@ -119,8 +120,8 @@ function GovernanceCard({
     : cachedAvatar || null;
 
   const username_raw = proposal.author_username || '';
-  const displayName = username_raw || proposal.author_wallet_address.slice(0, 6);
-  const handle = username_raw ? `@${username_raw}` : `${proposal.author_wallet_address.slice(0, 6)}...${proposal.author_wallet_address.slice(-4)}`;
+  const displayName = personName({ username: username_raw });
+  const handle = personHandle({ username: username_raw });
 
   const isLiked = currentVote === 1;
   const isDisliked = currentVote === -1;

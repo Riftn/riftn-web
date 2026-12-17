@@ -1,5 +1,5 @@
 import type React from 'react';
-import { AudioLines, AtSign, Crosshair, Gem, Film, Layers, Mail, Rocket, Star, Wand2, Palette, Clapperboard, Flame, Lamp, Ticket, Tv, type LucideIcon, Zap, Anchor, Armchair, Bomb, Handshake, Hourglass, Shield, Siren, TrendingUp, Waves, Target, MessagesSquare, CandlestickChart, Podcast, Gavel } from "lucide-react";
+import { AudioLines, AtSign, Crosshair, Gem, Film, Layers, Mail, Rocket, Star, Wand2, Palette, Clapperboard, Flame, Lamp, Ticket, Tv, type LucideIcon, Zap, Anchor, Armchair, Bomb, Handshake, Hourglass, Shield, Siren, TrendingUp, Waves, Target, MessagesSquare, LibraryBig, CandlestickChart, Podcast, Gavel, Folder } from "lucide-react";
 import BarChart3 from "@/components/ui/cut-icons/stats";
 import CalendarDays from "@/components/ui/cut-icons/events";
 import Coins from "@/components/ui/cut-icons/coins";
@@ -132,7 +132,7 @@ export type ThemeIconKey =
   | 'governance' | 'trophy' | 'notifications' | 'settings' | 'stages'
   | 'assistant' | 'lock' | 'profile' | 'arcade' | 'stores' | 'bounties'
   | 'events' | 'stats' | 'ads' | 'command' | 'email' | 'accounts'
-  | 'usernames' | 'tv' | 'superpowers' | 'boost' | 'dao' | 'debates' | 'moderation' | 'podcasters' | 'staking' | 'bridge' | 'buy' | 'nfts' | 'nftmarket' | 'market' | 'wallet'
+  | 'usernames' | 'tv' | 'superpowers' | 'boost' | 'dao' | 'debates' | 'moderation' | 'podcasters' | 'staking' | 'bridge' | 'buy' | 'nfts' | 'nftmarket' | 'market' | 'wallet' | 'files' | 'books'
   | 'second-wind' | 'comment-anchor' | 'trend-jacker' | 'timeline-bomber'
   | 'signal-flare' | 'flak-jacket' | 'precision-strike' | 'harpoon'
   | 'team-up' | 'front-row' | 'deep-current';
@@ -203,7 +203,7 @@ const SYSTEM_REFRESHED_KEYS = new Set<ThemeIconKey>([
   'trophy', 'notifications', 'settings', 'stages', 'assistant', 'lock', 'profile',
   'arcade', 'stores', 'bounties', 'events', 'stats', 'ads', 'command',
   'email', 'accounts', 'usernames', 'tv', 'superpowers', 'boost',
-  'dao', 'debates', 'moderation', 'podcasters', 'staking', 'bridge', 'buy', 'nfts', 'nftmarket', 'market', 'wallet',
+  'dao', 'debates', 'moderation', 'podcasters', 'staking', 'bridge', 'buy', 'nfts', 'nftmarket', 'market', 'wallet', 'files', 'books',
   'second-wind', 'comment-anchor', 'trend-jacker', 'timeline-bomber',
   'signal-flare', 'flak-jacket', 'precision-strike', 'harpoon',
   'team-up', 'front-row', 'deep-current',
@@ -280,6 +280,8 @@ const THEME_KEY_GLYPHS: Record<ThemeIconKey, LucideIcon> = {
   nftmarket: CandlestickChart,
   market: MarketBasket,
   wallet: WalletGlyph,
+  files: Folder,
+  books: LibraryBig,
 };
 
 /** Colourful's own glossy pack (one colour per menu group). Keys it lacks use System's. */
@@ -305,7 +307,8 @@ export function resolveThemeIconKey(src: string): ThemeIconKey | null {
 
 /** Return a public, cacheable WebP URL when this theme owns the icon. */
 export function resolveThemeIconAsset(src: string, requestedTheme: string): string | null {
-  const theme = requestedTheme === 'scroller' ? 'minimal' : requestedTheme;
+  // Scroller borrows Minimal's monochrome pack; Scroller Light its ink twin.
+  const theme = requestedTheme === 'scroller' ? 'minimal' : requestedTheme === 'scroller-light' ? 'light' : requestedTheme;
   const key = resolveThemeIconKey(src);
   if (!key) return null;
   if (theme === 'glass') return `/theme-icons/glass/${key}.svg`;
@@ -410,7 +413,7 @@ export function BrandIcon({ src, alt = '', className, ...imgProps }: BrandIconPr
   }
 
   const key = themeChoice === 'colourful' ? resolveThemeIconKey(src) : null;
-  const asset = (key && colourfulAsset(key)) || resolveThemeIconAsset(src, theme);
+  const asset = (key && colourfulAsset(key)) || resolveThemeIconAsset(src, themeChoice === 'scroller-light' ? themeChoice : theme);
   const themedSrc = asset ? `${asset}?v=${THEME_ICON_REVISION}` : src;
   return <img src={themedSrc} alt={alt} className={className} data-theme-icon-family={theme} {...imgProps} />;
 }
@@ -443,7 +446,7 @@ export function ThemedIcon({ icon, alt = '', className, ...imgProps }: ThemedIco
     );
   }
 
-  const rasterTheme = FULL_RASTER_THEMES.has(theme) ? theme : 'system';
+  const rasterTheme = themeChoice === 'scroller-light' ? 'light' : FULL_RASTER_THEMES.has(theme) ? theme : 'system';
   const extension = TRANSPARENT_PNG_KEYS.has(icon) ? 'png' : 'webp';
   return (
     <img

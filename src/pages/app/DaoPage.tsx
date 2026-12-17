@@ -34,9 +34,10 @@ import { useProfileAvatar } from '@/hooks/use-profile-avatar-cache';
 import { useWalletLocked } from '@/hooks/use-wallet-locked';
 import { useDaoTreasury, useContributeToDao, useOwnDhbBalance } from '@/hooks/use-dao-treasury';
 import { getAccountInfo } from '@/lib/api/dehub';
-import { DAO_TREASURY_ADDRESS, daoTxUrl, shortAddress, type DaoContributor, type DaoContribution } from '@/lib/dao-treasury';
+import { DAO_TREASURY_ADDRESS, daoTxUrl, type DaoContributor, type DaoContribution } from '@/lib/dao-treasury';
 import { isWalletLockedError } from '@/lib/contracts/aa-utils';
 import { toastTxError } from '@/lib/tx-error-toast';
+import { personName, personHandle } from '@/lib/person-name';
 
 const QUICK_AMOUNTS = [100, 1_000, 10_000];
 
@@ -64,8 +65,8 @@ function useContributorProfile(address: string) {
   const username = user?.username || null;
   return {
     avatar,
-    name: user?.displayName || username || shortAddress(address),
-    handle: username ? `@${username}` : shortAddress(address),
+    name: personName({ displayName: user?.displayName, username }),
+    handle: personHandle({ username }),
   };
 }
 

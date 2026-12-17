@@ -68,6 +68,8 @@ const EVENT = {
 export interface StreamReactionBroadcast {
   reactionType: LiveReactionType;
   weight: number;
+  /** How many taps this message stands for (a fast thumb's arrive a few at a time). */
+  taps: number;
   isOwnReaction: boolean;
   /** Who reacted, lower-cased, when the gateway resolved them. */
   address: string | null;
@@ -114,14 +116,15 @@ export function watchStreamReactions(streamId: string, onReaction: (event: Strea
   const likes = (data: { streamId?: string; likeCount?: unknown }) => {
     if (data?.streamId === streamId && data.likeCount != null) setLiveLikes(streamId, data.likeCount);
   };
-  const receive = (data: { streamId?: string; sourceSocketId?: string; reactionType?: unknown; weight?: number; likeCount?: unknown; user?: { address?: unknown } }) => {
+  const receive = (data: { streamId?: string; sourceSocketId?: string; reactionType?: unknown; weight?: number; taps?: unknown; likeCount?: unknown; user?: { address?: unknown } }) => {
     // One connection can watch several cards. Never leak applause into another room.
     if (data?.streamId !== streamId) return;
     likes(data);
     const reactionType = liveReactionType(data.reactionType);
     const raw = data.user?.address;
     const address = typeof raw === 'string' && raw ? raw.toLowerCase() : null;
-    if (reactionType) onReaction({ reactionType, weight: data.weight ?? 1, address,
+    const taps = Math.floor(Number(data.taps)) || 1;
+    if (reactionType) onReaction({ reactionType, weight: data.weight ?? 1, taps, address,
       isOwnReaction: !!data.sourceSocketId && data.sourceSocketId === socket.id });
   };
   socket.on('connect', join);

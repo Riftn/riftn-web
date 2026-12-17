@@ -33,6 +33,7 @@ import { StageRecordingPlayer } from '@/components/app/stages/StageRecordingPlay
 import type { AudioSpace } from '@/types/audio-spaces.types';
 
 import { formatCount } from '@/lib/format-count';
+import { PersonName } from '@/components/app/person/PersonName';
 interface StageLinkEmbedProps {
   /** The uuid form (/stage/:id). One of the two ids must be present. */
   stageId?: string;
@@ -171,7 +172,7 @@ export function StageLinkEmbed({ stageId, stageShortId, fallback = null }: Stage
               lookupId={stage.host_username || stage.host_wallet_address}
               className="text-xs text-zinc-400"
             >
-              @{stage.host_username || stage.host_wallet_address?.slice(0, 6)}
+              <PersonName handle address={stage.host_wallet_address} person={{ username: stage.host_username }} />
             </BadgedName>
           </div>
 

@@ -1,9 +1,74 @@
 {
-  "whySeeing": {"menu": "Maaliif kana arguun?", "title": "Maaliif kana arguun?", "subtitle": "Sababoota ijoo maxxansi kun feed kee keessa jiruuf.", "reasonBoosted": "Kun guddifameera: namni tokko namoota dabalataaf akka mul'atu kaffaleera.", "reasonFollowing": "{{name}} hordoftee jirta.", "reasonFollowedTag": "{{topic}} hordoftee jirta.", "reasonTopic": "Kun waa'ee {{topic}} ti.", "reasonPopular": "Namoonni baay'een jaallachaa fi yaada itti kennaa jiru.", "reasonNewCreator": "Kun uumaa haaraa namoonni akka argatan gargaaraa jirru irraayi.", "reasonRecent": "Kun guyyaa darbe keessa maxxanfame.", "reasonDiscover": "Kun uumtoota ati hordoftu ala jiran akka argattu si gargaaruuf asi jira.", "tuneTitle": "Feed kee sirreessi", "more": "Kana fakkaatu dabalataan", "moreTopicHint": "Maxxansi isaa feed Hordofaa kee akka ga'uuf {{topic}} hordofi", "moreCreatorHint": "{{name}} hordofi", "moreDone": "Tole. Maxxansoota waa'ee {{topic}} dabalataan ni argita.", "fewer": "Kana fakkaatu xiqqeessi", "fewerHint": "Maxxansa kana dhoksii kan fakkaatu xiqqeessi", "mute": "{{topic}} callisi", "muteHint": "Maxxansoota tagii kana qaban feed kee irraa dhoksi. Yeroo kamiyyuu Jechoota callifaman keessatti deebisi.", "muteDone": "{{topic}} callifameera. Maxxansoonni isa qaban feed kee irraa dhokfamaniiru."},
-  "audienceWeeks": {"loadFailed": "Daawwattoota kee fe'uu hin dandeenye", "empty": "Torbanoota kana keessa ammallee daawwataan seene hin jiru.", "soonBody": "Daawwattoonni haaraa, kan deebi'anii fi idilee akkasumas hordoftoonni torbaan torbaaniin asitti mul'atu.", "soonTitle": "Daawwattoota torbaniin dhiyootti dhufa", "howCounted": "Haaraa: yeroo jalqabaaf maxxansa kee arguu. Kan deebi'an: kanaan dura arganii. Idilee: torban 4 darban keessaa 3 keessatti ilaalan. Hordoftoota: daawwattoota si hordofan. Daawwattoota seenan qofa.", "perWeek": "Daawwattoota torbanitti", "followersShare": "daawwattoota keessaa {{pct}}%", "followers": "Hordoftoota", "regular": "Idilee", "returning": "Kan deebi'an", "new": "Haaraa", "last7": "guyyaa 7 darban", "title": "Daawwattoota torbaniin"},
-  "charts": {"noPrevious": "Yeroo kana wal bira qabuuf seenaan gahaan hin jiru", "total": "Waliigala", "previous": "Yeroo darbe", "change": "{{abs}} ({{pct}}%) yeroo darbee waliin", "compare": "Yeroo darbee waliin wal bira qabi"},
-  "buildActivity": {"loadingSource": "Fe’amaa jira…", "sourceError": "Madda fe’uu hin dandeenye. Irra deebi’i yaali", "parentFolder": "Galmee gubbaa", "docsOnly": "Sanada qofa", "people": "Namoota", "repositories": "Kuusdeetaa", "copyLink": "Geessituu Git Riftn waraabi", "linkCopied": "Geessituun waraabame", "share": "Qoodi", "backToBuild": "← Build"},
-  "upload": {"editVideo": "Viidiyoo gulaali"},
+  "chat": {
+    "invalidFile": "Maxxansi haasawaa kun hin deeggaramu.",
+    "emptyFile": "Faayiloon kun duwwaa dha.",
+    "photoUploading": "Suuraan olkaa'amaa jira",
+    "fileTooBig": "Faayiloon kun {{size}} MB caala. Kan xiqqaa filadhu."
+  },
+  "freeImages": {
+    "coverNote": "Suuraalee interneetii irraa bilisaan itti fayyadamuu dandeessan. Abbaan isaa akka maqaan isaa caqasamu yoo gaafate, dhuma barreeffama keetii irratti ida'ama.",
+    "coverCredit": "Suuraa haguugaa: {{creator}}, {{license}}, karaa {{source}}"
+  },
+  "whySeeing": {
+    "menu": "Maaliif kana arguun?",
+    "title": "Maaliif kana arguun?",
+    "subtitle": "Sababoota ijoo maxxansi kun feed kee keessa jiruuf.",
+    "reasonBoosted": "Kun guddifameera: namni tokko namoota dabalataaf akka mul'atu kaffaleera.",
+    "reasonFollowing": "{{name}} hordoftee jirta.",
+    "reasonFollowedTag": "{{topic}} hordoftee jirta.",
+    "reasonTopic": "Kun waa'ee {{topic}} ti.",
+    "reasonPopular": "Namoonni baay'een jaallachaa fi yaada itti kennaa jiru.",
+    "reasonNewCreator": "Kun uumaa haaraa namoonni akka argatan gargaaraa jirru irraayi.",
+    "reasonRecent": "Kun guyyaa darbe keessa maxxanfame.",
+    "reasonDiscover": "Kun uumtoota ati hordoftu ala jiran akka argattu si gargaaruuf asi jira.",
+    "tuneTitle": "Feed kee sirreessi",
+    "more": "Kana fakkaatu dabalataan",
+    "moreTopicHint": "Maxxansi isaa feed Hordofaa kee akka ga'uuf {{topic}} hordofi",
+    "moreCreatorHint": "{{name}} hordofi",
+    "moreDone": "Tole. Maxxansoota waa'ee {{topic}} dabalataan ni argita.",
+    "fewer": "Kana fakkaatu xiqqeessi",
+    "fewerHint": "Maxxansa kana dhoksii kan fakkaatu xiqqeessi",
+    "mute": "{{topic}} callisi",
+    "muteHint": "Maxxansoota tagii kana qaban feed kee irraa dhoksi. Yeroo kamiyyuu Jechoota callifaman keessatti deebisi.",
+    "muteDone": "{{topic}} callifameera. Maxxansoonni isa qaban feed kee irraa dhokfamaniiru."
+  },
+  "audienceWeeks": {
+    "loadFailed": "Daawwattoota kee fe'uu hin dandeenye",
+    "empty": "Torbanoota kana keessa ammallee daawwataan seene hin jiru.",
+    "soonBody": "Daawwattoonni haaraa, kan deebi'anii fi idilee akkasumas hordoftoonni torbaan torbaaniin asitti mul'atu.",
+    "soonTitle": "Daawwattoota torbaniin dhiyootti dhufa",
+    "howCounted": "Haaraa: yeroo jalqabaaf maxxansa kee arguu. Kan deebi'an: kanaan dura arganii. Idilee: torban 4 darban keessaa 3 keessatti ilaalan. Hordoftoota: daawwattoota si hordofan. Daawwattoota seenan qofa.",
+    "perWeek": "Daawwattoota torbanitti",
+    "followersShare": "daawwattoota keessaa {{pct}}%",
+    "followers": "Hordoftoota",
+    "regular": "Idilee",
+    "returning": "Kan deebi'an",
+    "new": "Haaraa",
+    "last7": "guyyaa 7 darban",
+    "title": "Daawwattoota torbaniin"
+  },
+  "charts": {
+    "noPrevious": "Yeroo kana wal bira qabuuf seenaan gahaan hin jiru",
+    "total": "Waliigala",
+    "previous": "Yeroo darbe",
+    "change": "{{abs}} ({{pct}}%) yeroo darbee waliin",
+    "compare": "Yeroo darbee waliin wal bira qabi"
+  },
+  "buildActivity": {
+    "loadingSource": "Fe’amaa jira…",
+    "sourceError": "Madda fe’uu hin dandeenye. Irra deebi’i yaali",
+    "parentFolder": "Galmee gubbaa",
+    "docsOnly": "Sanada qofa",
+    "people": "Namoota",
+    "repositories": "Kuusdeetaa",
+    "copyLink": "Geessituu Git Riftn waraabi",
+    "linkCopied": "Geessituun waraabame",
+    "share": "Qoodi",
+    "backToBuild": "← Build"
+  },
+  "upload": {
+    "editVideo": "Viidiyoo gulaali"
+  },
   "collected": {
     "removeShown": "Walleetii kee irraa {{name}} baasi",
     "oldestFirst": "Moofaa dura",
@@ -873,6 +938,10 @@
     "heading": "Riftn Gabaabduu"
   },
   "settings": {
+    "christmasDecor": "Miidhagina Ayyaana Dhalootaa",
+    "christmasDecorDesc": "Mallattoo fi ibsaa ayyaanaa hanga Amajjii 6",
+    "doubleTapReactionDesc": "Bilbila irratti, kana erguuf maxxansa irratti lama tuqi. Deebii biraa filachuuf qabadhu.",
+    "doubleTapReaction": "Deebii lama tuquu",
     "notificationShowCount": "Lakkoofsa bilbila irratti agarsiisi",
     "notificationShowCountDesc": "Ifa qofa osoo hin taane beeksisa hammam akka hin dubbifamne ilaali",
     "messagesShowCount": "Lakkoofsa Ergaawwan irratti agarsiisi",
@@ -2384,7 +2453,34 @@
   },
   "features": {
     "videoEditFailed": "Viidiyoo kana al-erguun hin dandeenye. Kan jalqabaa tursiisuuf Dhiisi filadhu.",
-    "topBuilders": {"showEveryone_other": "Ijaartota {{count}} hunda agarsiisi", "showEveryone_one": "Ijaaraa {{count}} agarsiisi", "replyBreakdown": "{{shipped}} ergame ({{sp}}) · sagalee deeggersaa {{votes}} ({{vp}}) · yaada {{comments}} + deebii {{replies}} ({{cp}})", "infoReply": "Deebii kee jalqabaa ergaa Gargaaraa hundaa booda Build kee irratti kennituuf (Build tokkoof hanga {{n}})", "commentCap": "Yaadonni yeroo tokko keessatti hanga qabxii {{n}} argamsiisu. Deebiin Build irratti kennamu dabalataan lakkaa’ama, Build tokkoof hanga qabxii {{r}}.", "you": "Ati", "votes": "Sagalee", "viewProfile": "Porofiila ilaaluu", "title": "Ijaartota olaanoo", "showMore": "Kan {{n}} dabalataa agarsiisi", "showLess": "Xiqqeessi", "shipped": "Ergame", "pts": "Qabxii {{n}}", "pt": "Qabxii 1", "points": "Qabxiiwwan", "month": "Ji'a kana keessa", "join": "Gabatee irratti makamuuf prompt ba'u maxxansi", "infoVote": "sagalee ol gaaffii kee irratti tokkoof", "infoTitle": "Qabxiin akkamitti hojjeta", "infoShipped": "gaaffii ba'e tokkoof", "infoLabel": "Qabxiin akkamitti hojjeta", "infoComment": "yaada gaaffii nama biraa irratti tokkoof", "gap": "{{name}} darbuuf qabxii {{n}}", "comments": "Yaada", "allTime": "Yeroo hunda"},
+    "topBuilders": {
+      "splitBreakdown": "{{shipped}} gadhiifame ({{sp}}) · {{votes}} sagalee deeggarsaa ({{vp}}) · {{comments}} yaada ({{cp}}) · {{replies}} deebii Build ({{rp}})",
+      "showEveryone_other": "Ijaartota {{count}} hunda agarsiisi",
+      "showEveryone_one": "Ijaaraa {{count}} agarsiisi",
+      "replyBreakdown": "{{shipped}} ergame ({{sp}}) · sagalee deeggersaa {{votes}} ({{vp}}) · yaada {{comments}} + deebii {{replies}} ({{cp}})",
+      "infoReply": "Deebii kee jalqabaa ergaa Gargaaraa hundaa booda Build kee irratti kennituuf (Build tokkoof hanga {{n}})",
+      "commentCap": "Yaadonni yeroo tokko keessatti hanga qabxii {{n}} argamsiisu. Deebiin Build irratti kennamu dabalataan lakkaa’ama, Build tokkoof hanga qabxii {{r}}.",
+      "you": "Ati",
+      "votes": "Sagalee",
+      "viewProfile": "Porofiila ilaaluu",
+      "title": "Ijaartota olaanoo",
+      "showMore": "Kan {{n}} dabalataa agarsiisi",
+      "showLess": "Xiqqeessi",
+      "shipped": "Ergame",
+      "pts": "Qabxii {{n}}",
+      "pt": "Qabxii 1",
+      "points": "Qabxiiwwan",
+      "month": "Ji'a kana keessa",
+      "join": "Gabatee irratti makamuuf prompt ba'u maxxansi",
+      "infoVote": "sagalee ol gaaffii kee irratti tokkoof",
+      "infoTitle": "Qabxiin akkamitti hojjeta",
+      "infoShipped": "gaaffii ba'e tokkoof",
+      "infoLabel": "Qabxiin akkamitti hojjeta",
+      "infoComment": "yaada gaaffii nama biraa irratti tokkoof",
+      "gap": "{{name}} darbuuf qabxii {{n}}",
+      "comments": "Yaada",
+      "allTime": "Yeroo hunda"
+    },
     "prompts": "Qajeelfamoota",
     "queued": "Tarree keessa jiru",
     "promptPageTitle": "Build",
@@ -2726,6 +2822,16 @@
   "tv": {
     "filterCountries": "Biyyoota",
     "filterThemes": "Mata dureewwan",
+    "filterMovies": "Fiilmii",
+    "filterSports": "Ispoortii",
+    "themeBusiness": "Daldala",
+    "themeEntertainment": "Bohaaruu",
+    "themeEducation": "Barumsa",
+    "themeKids": "Daa'imman",
+    "themeMusic": "Muuziqaa",
+    "themeNews": "Oduu",
+    "themeReligious": "Amantaa",
+    "themeOther": "Kan biraa",
     "sortMostChannels": "Chaanaalota baay'ee",
     "sortAZ": "A hanga Z",
     "filterCountry": "Biyya",
@@ -3451,6 +3557,7 @@
     "requestSeeIt": "See it on Build"
   },
   "comments": {
+    "attachUploadFailed": "Faayilii sana maxxansuun hin danda'amne. Walqunnamtii kee mirkaneessiitii irra deebi'ii yaali.",
     "reportComment": "Yaada gabaasaa",
     "reportCommentTitle": "Yaada kana gabaasi",
     "reportCommentDescription": "Yaada kana irratti maaltu akka dogoggora ta'e nuuf himaa moderators keenyas ni gamaaggamu.",
@@ -4574,6 +4681,24 @@
     }
   },
   "superpowers": {
+    "flareNotified_other": "{{label}} nama {{count}} beeksise",
+    "flareNotified_one": "{{label}} nama {{count}} beeksise",
+    "errors": {
+      "flareFailed": "Signal Flare sana erguun hin danda'amne",
+      "tooManyRunning": "Yeroo tokkotti boost {{max}} hojii irra ykn tarree irra qabaachuu dandeessa",
+      "matureBlocked": "Maxxansoota ga'eessotaa gara feed ummataatti boost gochuun hin danda'amu",
+      "ownPostsOnly": "Maxxansoota kee qofa boost gochuu dandeessa",
+      "publicOnly": "Maxxansoota ummataa qofatu boost ta'uu danda'a",
+      "postUnavailable": "Maxxansi sun hin argamu",
+      "notAvailable": "Humni addaa sun ammallee hin argamu",
+      "unlocksAt": "{{power}} {{tier}} irratti bana",
+      "needsBadge": "SuperPowers mallattoo staking barbaadu. Banuuf token stake godhi.",
+      "notificationNoSchedule": "Humnoonni beeksisaa battalumatti ergamu, sagantaan itti qabamuu hin danda'u",
+      "boostsUsedUp": "Boost kee {{total}} hunda marsaa kana keessatti fayyadamteetta. Kan biraa {{date}}.",
+      "flaresUsedUp": "Signal Flares kee {{total}} hunda marsaa kana keessatti fayyadamteetta. Kan biraa {{date}}.",
+      "flareAlreadySent": "Maxxansa sanaaf duraan flare ergiteetta",
+      "flareCooldown": "Sa'aatii 24 hundaatti Signal Flare tokko erguu dandeessa"
+    },
     "title": "Aangoolee Guddaa",
     "intro": "Asxaan maqaa kee bira jiru qofa hin bitu. Torban lama lamaan Boostota siif kenna — tokkoon tokkoon isaanii maxxansa bakka gubbaa fiidii manaa keessatti kaa'u. Sadarkaa kudha sadii, humna kudha sadii, tarkaanfii tokkoon tokkoon irratti banamaa tokko.",
     "boost": "Boost",
@@ -5097,7 +5222,13 @@
     "shopAllowanceUsed": "{{allowance}} kan {{allowance}} fayyadame. Baajii ol'aanaa fi bakka biraatiif mallattoolee Riftn dabalataa kaa'i."
   },
   "stages": {
-    "crowdEnergy": {"onFire": "Ibiddaan", "buzzing": "Gammachuu", "warming": "Ho'aa jira", "quiet": "Callisaa", "title": "Humna namootaa"},
+    "crowdEnergy": {
+      "onFire": "Ibiddaan",
+      "buzzing": "Gammachuu",
+      "warming": "Ho'aa jira",
+      "quiet": "Callisaa",
+      "title": "Humna namootaa"
+    },
     "lowerHand": "Harka gadi buusi",
     "raiseHand": "Harka ol kaasi",
     "show": "Agarsiisi",
@@ -8332,6 +8463,9 @@
     "notEnoughTokensForBounty": "Token gahaa miti. Token {{need}} barbaachisa garuu {{have}} qabaadhu."
   },
   "events": {
+    "coverUploadFailed": "Suuraa olkaa'uun hin danda'amne. Kan biraa yaali ykn haqi.",
+    "removeCover": "Suuraa haqi",
+    "changeCover": "Suuraa jijjiiri",
     "seoTitle": "Taateewwan: Meetups & Taateewwan Hawaasaa Riftn irratti",
     "seoDescription": "Taateewwan hawaasaa Riftn dhufan daawwadhaa, walgahiidhaaf RSVP godhaa fi taateewwan mataa keessanii waltajjii hawaasummaa giddugaleessa hin taane, fayyadamtootaan qabame irratti keessummeessaa.",
     "defaultSeoDescription": "Taatee hawaasaa Riftn irratti.",
@@ -9334,6 +9468,8 @@
     "yourChannelHint": "Teessoo chaannelii kee maali — haandil isaa qofaan ni hojjata."
   },
   "calls": {
+    "reconnecting": "Irra deebi'ee walqunnamaa jira...",
+    "ringing": "Bilbilaa jira...",
     "voiceCall": "Bilbila sagalee Riftn",
     "videoCall": "Bilbila viidiyoo Riftn",
     "incoming": "Bilbila dhufu",

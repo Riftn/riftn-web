@@ -1,9 +1,74 @@
 {
-  "whySeeing": {"menu": "Bunu niyə görürəm?", "title": "Bunu niyə görürəm?", "subtitle": "Bu paylaşımın lentinizdə olmasının əsas səbəbləri.", "reasonBoosted": "Təşviq edilib: kimsə onu daha çox insana göstərmək üçün ödəyib.", "reasonFollowing": "{{name}} istifadəçisini izləyirsiniz.", "reasonFollowedTag": "{{topic}} mövzusunu izləyirsiniz.", "reasonTopic": "{{topic}} haqqındadır.", "reasonPopular": "Çox insan onu bəyənir və şərh yazır.", "reasonNewCreator": "İnsanların kəşf etməsinə kömək etdiyimiz yeni yaradıcıdandır.", "reasonRecent": "Son bir gündə paylaşılıb.", "reasonDiscover": "İzlədiklərinizdən başqa yaradıcılar tapmağınıza kömək üçün buradadır.", "tuneTitle": "Lentinizi tənzimləyin", "more": "Buna bənzər daha çox", "moreTopicHint": "Paylaşımları İzlədiklərim lentinizə çatsın deyə {{topic}} mövzusunu izləyin", "moreCreatorHint": "{{name}} istifadəçisini izləyin", "moreDone": "Aydındır. {{topic}} haqqında daha çox paylaşım görəcəksiniz.", "fewer": "Buna bənzər daha az", "fewerHint": "Bu paylaşımı gizlət və bənzərlərini daha az gör", "mute": "{{topic}} səssizə al", "muteHint": "Bu teqli paylaşımları lentlərinizdən gizlədin. İstənilən vaxt Səssiz sözlər bölməsində geri qaytarın.", "muteDone": "{{topic}} səssizə alındı. Onu daşıyan paylaşımlar lentlərinizdən gizlədilir."},
-  "audienceWeeks": {"loadFailed": "Auditoriyanızı yükləmək alınmadı", "empty": "Bu həftələrdə hələ daxil olmuş tamaşaçı yoxdur.", "soonBody": "Yeni, qayıdan və daimi tamaşaçılar və izləyicilər burada həftə-həftə görünəcək.", "soonTitle": "Həftələr üzrə auditoriya tezliklə gəlir", "howCounted": "Yeni: paylaşımlarınızı ilk dəfə görür. Qayıdan: əvvəl görüb. Daimi: son 4 həftənin 3-ündə baxıb. İzləyicilər: sizi izləyən tamaşaçılar. Yalnız daxil olmuş tamaşaçılar.", "perWeek": "Həftəlik tamaşaçılar", "followersShare": "tamaşaçıların {{pct}}%", "followers": "İzləyicilər", "regular": "Daimi", "returning": "Qayıdan", "new": "Yeni", "last7": "son 7 gün", "title": "Həftələr üzrə auditoriya"},
-  "charts": {"noPrevious": "Bu aralığı müqayisə etmək üçün kifayət qədər tarixçə yoxdur", "total": "Cəmi", "previous": "Əvvəlki dövr", "change": "Əvvəlki dövrlə müqayisədə {{abs}} ({{pct}}%)", "compare": "Əvvəlki dövrlə müqayisə et"},
-  "buildActivity": {"loadingSource": "Yüklənir…", "sourceError": "Mənbə yüklənə bilmir. Yenidən cəhd edin", "parentFolder": "Ana qovluq", "docsOnly": "Yalnız sənədləşmə", "people": "İnsanlar", "repositories": "Repozitoriyalar", "copyLink": "Riftn Git linkini kopyala", "linkCopied": "Link kopyalandı", "share": "Paylaş", "backToBuild": "← Build"},
-  "upload": {"editVideo": "Videonu redaktə et"},
+  "chat": {
+    "invalidFile": "Dəstəklənməyən çat qoşması.",
+    "emptyFile": "Bu fayl boşdur.",
+    "photoUploading": "Foto yüklənir",
+    "fileTooBig": "Bu fayl {{size}} MB-dan böyükdür. Daha kiçik birini seçin."
+  },
+  "freeImages": {
+    "coverNote": "İnternetdən pulsuz istifadə olunan fotolar. Sahibi müəllifliyin göstərilməsini istədikdə, bu, məqalənizin sonuna əlavə olunur.",
+    "coverCredit": "Örtük fotosu: {{creator}}, {{license}}, {{source}} vasitəsilə"
+  },
+  "whySeeing": {
+    "menu": "Bunu niyə görürəm?",
+    "title": "Bunu niyə görürəm?",
+    "subtitle": "Bu paylaşımın lentinizdə olmasının əsas səbəbləri.",
+    "reasonBoosted": "Təşviq edilib: kimsə onu daha çox insana göstərmək üçün ödəyib.",
+    "reasonFollowing": "{{name}} istifadəçisini izləyirsiniz.",
+    "reasonFollowedTag": "{{topic}} mövzusunu izləyirsiniz.",
+    "reasonTopic": "{{topic}} haqqındadır.",
+    "reasonPopular": "Çox insan onu bəyənir və şərh yazır.",
+    "reasonNewCreator": "İnsanların kəşf etməsinə kömək etdiyimiz yeni yaradıcıdandır.",
+    "reasonRecent": "Son bir gündə paylaşılıb.",
+    "reasonDiscover": "İzlədiklərinizdən başqa yaradıcılar tapmağınıza kömək üçün buradadır.",
+    "tuneTitle": "Lentinizi tənzimləyin",
+    "more": "Buna bənzər daha çox",
+    "moreTopicHint": "Paylaşımları İzlədiklərim lentinizə çatsın deyə {{topic}} mövzusunu izləyin",
+    "moreCreatorHint": "{{name}} istifadəçisini izləyin",
+    "moreDone": "Aydındır. {{topic}} haqqında daha çox paylaşım görəcəksiniz.",
+    "fewer": "Buna bənzər daha az",
+    "fewerHint": "Bu paylaşımı gizlət və bənzərlərini daha az gör",
+    "mute": "{{topic}} səssizə al",
+    "muteHint": "Bu teqli paylaşımları lentlərinizdən gizlədin. İstənilən vaxt Səssiz sözlər bölməsində geri qaytarın.",
+    "muteDone": "{{topic}} səssizə alındı. Onu daşıyan paylaşımlar lentlərinizdən gizlədilir."
+  },
+  "audienceWeeks": {
+    "loadFailed": "Auditoriyanızı yükləmək alınmadı",
+    "empty": "Bu həftələrdə hələ daxil olmuş tamaşaçı yoxdur.",
+    "soonBody": "Yeni, qayıdan və daimi tamaşaçılar və izləyicilər burada həftə-həftə görünəcək.",
+    "soonTitle": "Həftələr üzrə auditoriya tezliklə gəlir",
+    "howCounted": "Yeni: paylaşımlarınızı ilk dəfə görür. Qayıdan: əvvəl görüb. Daimi: son 4 həftənin 3-ündə baxıb. İzləyicilər: sizi izləyən tamaşaçılar. Yalnız daxil olmuş tamaşaçılar.",
+    "perWeek": "Həftəlik tamaşaçılar",
+    "followersShare": "tamaşaçıların {{pct}}%",
+    "followers": "İzləyicilər",
+    "regular": "Daimi",
+    "returning": "Qayıdan",
+    "new": "Yeni",
+    "last7": "son 7 gün",
+    "title": "Həftələr üzrə auditoriya"
+  },
+  "charts": {
+    "noPrevious": "Bu aralığı müqayisə etmək üçün kifayət qədər tarixçə yoxdur",
+    "total": "Cəmi",
+    "previous": "Əvvəlki dövr",
+    "change": "Əvvəlki dövrlə müqayisədə {{abs}} ({{pct}}%)",
+    "compare": "Əvvəlki dövrlə müqayisə et"
+  },
+  "buildActivity": {
+    "loadingSource": "Yüklənir…",
+    "sourceError": "Mənbə yüklənə bilmir. Yenidən cəhd edin",
+    "parentFolder": "Ana qovluq",
+    "docsOnly": "Yalnız sənədləşmə",
+    "people": "İnsanlar",
+    "repositories": "Repozitoriyalar",
+    "copyLink": "Riftn Git linkini kopyala",
+    "linkCopied": "Link kopyalandı",
+    "share": "Paylaş",
+    "backToBuild": "← Build"
+  },
+  "upload": {
+    "editVideo": "Videonu redaktə et"
+  },
   "collected": {
     "removeShown": "{{name}}-ı pul kisəndən çıxar",
     "oldestFirst": "Ən köhnələr əvvəl",
@@ -876,6 +941,10 @@
     "heading": "Riftn Qısalar"
   },
   "settings": {
+    "christmasDecor": "Milad bəzəkləri",
+    "christmasDecorDesc": "6 yanvaradək bayram ikonları və işıqları",
+    "doubleTapReactionDesc": "Telefonlarda bunu göndərmək üçün paylaşıma iki dəfə toxunun. Başqa reaksiya seçmək üçün basıb saxlayın.",
+    "doubleTapReaction": "İkiqat toxunma reaksiyası",
     "notificationShowCount": "Zəng işarəsində sayı göstər",
     "notificationShowCountDesc": "Sadəcə işıqlanma əvəzinə neçə oxunmamış bildiriş olduğunu görün",
     "messagesShowCount": "Mesajlarda sayı göstər",
@@ -2374,7 +2443,34 @@
   },
   "features": {
     "videoEditFailed": "Bu videonu ixrac etmək mümkün olmadı. Orijinalı saxlamaq üçün ləğv edin.",
-    "topBuilders": {"showEveryone_other": "Bütün {{count}} qurucunu göstər", "showEveryone_one": "{{count}} qurucunu göstər", "replyBreakdown": "{{shipped}} göndərilib ({{sp}}) · {{votes}} bəyənmə ({{vp}}) · {{comments}} şərh + {{replies}} cavab ({{cp}})", "infoReply": "öz Build-inizdə hər Assistant mesajından sonra verdiyiniz ilk cavaba görə ({{n}}-ə qədər hər Build üçün)", "commentCap": "Şərhlər hər dövr ərzində {{n}}-ə qədər xal qazandırır. Build cavabları bunun üzərinə əlavə olunur, hər Build üçün {{r}}-ə qədər.", "you": "Siz", "votes": "Səsvermə", "viewProfile": "Profilini görüntülə", "title": "Top qurucular", "showMore": "Daha {{n}} göstər", "showLess": "Daha az göstər", "shipped": "Göndərildi", "pts": "{{n}} xal", "pt": "1 xal", "points": "Xallar", "month": "Bu ay", "join": "Lövhəyə qoşulmaq üçün göndərilən bir prompt paylaşın", "infoVote": "sorğularınıza hər səs üçün", "infoTitle": "Xallar necə işləyir", "infoShipped": "hər göndərilmiş sorğu üçün", "infoLabel": "Xallar necə işləyir", "infoComment": "başqasının sorğusuna hər şərh üçün", "gap": "{{name}} istifadəçisini keçmək üçün {{n}} xal", "comments": "Şərhlər", "allTime": "Hər zaman"},
+    "topBuilders": {
+      "splitBreakdown": "{{shipped}} yayımlandı ({{sp}}) · {{votes}} müsbət səs ({{vp}}) · {{comments}} şərh ({{cp}}) · {{replies}} Build cavabı ({{rp}})",
+      "showEveryone_other": "Bütün {{count}} qurucunu göstər",
+      "showEveryone_one": "{{count}} qurucunu göstər",
+      "replyBreakdown": "{{shipped}} göndərilib ({{sp}}) · {{votes}} bəyənmə ({{vp}}) · {{comments}} şərh + {{replies}} cavab ({{cp}})",
+      "infoReply": "öz Build-inizdə hər Assistant mesajından sonra verdiyiniz ilk cavaba görə ({{n}}-ə qədər hər Build üçün)",
+      "commentCap": "Şərhlər hər dövr ərzində {{n}}-ə qədər xal qazandırır. Build cavabları bunun üzərinə əlavə olunur, hər Build üçün {{r}}-ə qədər.",
+      "you": "Siz",
+      "votes": "Səsvermə",
+      "viewProfile": "Profilini görüntülə",
+      "title": "Top qurucular",
+      "showMore": "Daha {{n}} göstər",
+      "showLess": "Daha az göstər",
+      "shipped": "Göndərildi",
+      "pts": "{{n}} xal",
+      "pt": "1 xal",
+      "points": "Xallar",
+      "month": "Bu ay",
+      "join": "Lövhəyə qoşulmaq üçün göndərilən bir prompt paylaşın",
+      "infoVote": "sorğularınıza hər səs üçün",
+      "infoTitle": "Xallar necə işləyir",
+      "infoShipped": "hər göndərilmiş sorğu üçün",
+      "infoLabel": "Xallar necə işləyir",
+      "infoComment": "başqasının sorğusuna hər şərh üçün",
+      "gap": "{{name}} istifadəçisini keçmək üçün {{n}} xal",
+      "comments": "Şərhlər",
+      "allTime": "Hər zaman"
+    },
     "prompts": "Sorğular",
     "queued": "Növbəli",
     "promptPageTitle": "Seçənəklər",
@@ -2716,6 +2812,16 @@
   "tv": {
     "filterCountries": "Ölkələr",
     "filterThemes": "Mövzular",
+    "filterMovies": "Filmlər",
+    "filterSports": "İdman",
+    "themeBusiness": "Biznes",
+    "themeEntertainment": "Əyləncə",
+    "themeEducation": "Təhsil",
+    "themeKids": "Uşaqlar",
+    "themeMusic": "Musiqi",
+    "themeNews": "Xəbərlər",
+    "themeReligious": "Din",
+    "themeOther": "Digər",
     "sortMostChannels": "Ən çox kanal",
     "sortAZ": "A-dan Z-yə",
     "filterCountry": "Ölkə",
@@ -3441,6 +3547,7 @@
     "requestSeeIt": "Bunu Build-də görün"
   },
   "comments": {
+    "attachUploadFailed": "Bu faylı əlavə etmək mümkün olmadı. Bağlantını yoxla və yenidən cəhd et.",
     "reportComment": "Şərh bildir",
     "reportCommentTitle": "Bu şərh haqqında məlumat verin",
     "reportCommentDescription": "Bu şərhin səhv olduğunu bizə bildirin. Moderatorlarımız onu nəzərdən keçirəcək.",
@@ -4574,6 +4681,24 @@
     }
   },
   "superpowers": {
+    "flareNotified_other": "{{label}} {{count}} nəfərə bildiriş göndərdi",
+    "flareNotified_one": "{{label}} {{count}} nəfərə bildiriş göndərdi",
+    "errors": {
+      "flareFailed": "Bu Signal Flare göndərilə bilmədi",
+      "tooManyRunning": "Eyni anda {{max}} gücləndirmə işləyə və ya növbədə ola bilər",
+      "matureBlocked": "Yetkin paylaşımlar ictimai lentə gücləndirilə bilməz",
+      "ownPostsOnly": "Yalnız öz paylaşımlarınızı gücləndirə bilərsiniz",
+      "publicOnly": "Yalnız açıq paylaşımlar gücləndirilə bilər",
+      "postUnavailable": "Bu paylaşım mövcud deyil",
+      "notAvailable": "Bu supergüc hələ mövcud deyil",
+      "unlocksAt": "{{power}} {{tier}} səviyyəsində açılır",
+      "needsBadge": "SuperPowers üçün staking nişanı lazımdır. Onları açmaq üçün token stake edin.",
+      "notificationNoSchedule": "Bildiriş gücləri dərhal göndərilir və planlaşdırıla bilməz",
+      "boostsUsedUp": "Bu dövrdə bütün {{total}} gücləndirmənizi istifadə etdiniz. Yeniləri {{date}} tarixində.",
+      "flaresUsedUp": "Bu dövrdə bütün {{total}} Signal Flare-inizi istifadə etdiniz. Yeniləri {{date}} tarixində.",
+      "flareAlreadySent": "Bu paylaşım üçün artıq flare göndərmisiniz",
+      "flareCooldown": "Hər 24 saatda bir Signal Flare göndərə bilərsiniz"
+    },
     "title": "Super Güclər",
     "intro": "Nişan adının yanındakı işarədən çox şey alır. Hər iki həftədən bir gücləndirmələr verir — hər biri paylaşımı əsas lentin başındakı yerə qoyur. On üç səviyyə, on üç güc, hər pillədə bir açılış.",
     "boost": "Gücləndir",
@@ -5097,7 +5222,13 @@
     "shopAllowanceUsed": "{{allowance}} / {{allowance}} istifadə edildi. Daha yüksək nişan və başqa bir yer üçün daha çox Riftn tokeni steykinq edin."
   },
   "stages": {
-    "crowdEnergy": {"onFire": "Alovlanır", "buzzing": "Coşqulu", "warming": "Qızışır", "quiet": "Sakit", "title": "İzdiham enerjisi"},
+    "crowdEnergy": {
+      "onFire": "Alovlanır",
+      "buzzing": "Coşqulu",
+      "warming": "Qızışır",
+      "quiet": "Sakit",
+      "title": "İzdiham enerjisi"
+    },
     "lowerHand": "Əlini aşağı sal",
     "raiseHand": "Əlini qaldır",
     "show": "Göstər",
@@ -8324,6 +8455,9 @@
     "notEnoughTokensForBounty": "Kifayət qədər token yoxdur. {{need}} token lazımdır, lakin {{have}} var."
   },
   "events": {
+    "coverUploadFailed": "Şəkil yüklənmədi. Başqasını sınayın və ya onu silin.",
+    "removeCover": "Şəkli sil",
+    "changeCover": "Şəkli dəyiş",
     "seoTitle": "Tədbirlər: Riftn-da Görüşlər və Cəmiyyət Tədbirləri",
     "seoDescription": "Riftn cəmiyyət tədbirlərini araşdırın, görüşlərə cavab verin və mərkəzləşdirilməmiş, istifadəçiyə məxsus sosial platformada öz tədbirlərinizi keçirin.",
     "defaultSeoDescription": "Riftn-da cəmiyyət tədbirləri.",
@@ -9326,6 +9460,8 @@
     "yourChannelHint": "Kanal ünvanınızı yapışdırın — dəstək də öz işindədir."
   },
   "calls": {
+    "reconnecting": "Yenidən qoşulur...",
+    "ringing": "Zəng çalır...",
     "voiceCall": "Riftn səsli zəng",
     "videoCall": "Riftn video zəngi",
     "incoming": "Gələn zəng",

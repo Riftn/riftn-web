@@ -6,7 +6,7 @@ import { useTranslation as _useCopy } from 'react-i18next';
  * Shows inside a bordered card with author info, content preview, and optional media thumbnail.
  */
 
-import { memo, useState } from 'react';
+import { memo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { useAuth } from '@/contexts/AuthContext';
@@ -36,6 +36,32 @@ import type { DeHubNFT } from '@/lib/api/dehub/types';
 
 import { formatCount } from '@/lib/format-count';
 import { warmPostData } from '@/lib/post-warm';
+import { parseSoundtrackTag } from '@/lib/soundtrack';
+import { useImageSoundtrack } from '@/hooks/use-image-soundtrack';
+import { SoundtrackControl } from './SoundtrackControl';
+
+/** Removes the post's song tag ([soundtrack:…]) so the quote shows the caption, not the tag. */
+function stripSoundtrackTag(text: string): string {
+  // The API cuts a quoted post's description short, often inside the tag's
+  // song link, so an unclosed tag at the end goes too.
+  return text.replace(/\[soundtrack:[^\]]*(?:\]|$)/g, '').trim();
+}
+
+/** Closes a song tag the API cut off, so the song can still be read from it. */
+function closeCutSoundtrackTag(text: string): string {
+  return /\[soundtrack:[^\]]*$/.test(text) ? `${text}]` : text;
+}
+
+/** The quoted post's song as the same play capsule its own card shows. */
+function QuotedSoundtrack({ tokenId, url, title, creator }: { tokenId: string | number; url: string; title?: string; creator?: string }) {
+  const anchor = useRef<HTMLDivElement>(null);
+  const sound = useImageSoundtrack(url, anchor, true, `quote-${tokenId}`);
+  return (
+    <div ref={anchor} className="mt-2 flex" data-no-navigate>
+      <SoundtrackControl title={title} creator={creator} url={url} {...sound} layout="inline" />
+    </div>
+  );
+}
 /**
  * What a post's media looks like in an embed: which kind it is, the one
  * thumbnail to show, and whether it has to stay behind a gate. Shared with the
@@ -277,8 +303,13 @@ export const QuotedPostEmbed = memo(function QuotedPostEmbed({ quotedPost, class
     quotedPost.minterUser?.username ||
     quotedPost.minterUsername ||
     quotedPost.mintername ||
-    quotedPost.minter?.slice(0, 8);
-  const content = quotedPost.description || quotedPost.name || '';
+    '';
+  // A photo post with a song carries it as a [soundtrack:…] tag in its
+  // description. The feed strips it and shows a play capsule; the quote showed
+  // the raw tag, a long code-like link, instead.
+  const soundtrack = parseSoundtrackTag(closeCutSoundtrackTag(quotedPost.description || ''));
+  const content = stripSoundtrackTag(quotedPost.description || '') || quotedPost.name || '';
+  const soundGated = resolveQuotedPostMedia(quotedPost).gated;
 
   const handleClick = (e: React.MouseEvent) => {
     e.stopPropagation();
@@ -295,7 +326,7 @@ export const QuotedPostEmbed = memo(function QuotedPostEmbed({ quotedPost, class
     <div
       onClick={compact ? undefined : handleClick}
       data-glass-embed
-      className={`border border-foreground/20 rounded-2xl overflow-hidden cursor-pointer bg-foreground/[0.04] hover:bg-foreground/[0.07] transition-colors ${className || ''}`}
+      className={`border border-foreground/20 rounded-2xl overflow-hidden cursor-pointer hover:bg-foreground/[0.04] transition-colors ${className || ''}`}
     >
       {/* Content area */}
       <div className="p-3 sm:p-4">
@@ -335,6 +366,15 @@ export const QuotedPostEmbed = memo(function QuotedPostEmbed({ quotedPost, class
         {quotedPost.articleBody && quotedPost.name?.trim() && <h3 className="text-lg font-semibold text-white">{quotedPost.name}</h3>}
         {content && (
           <p className={`text-base leading-6 text-foreground whitespace-pre-wrap break-words${compact ? ' line-clamp-3' : ''}`}>{content}</p>
+        )}
+
+        {soundtrack.soundtrackUrl && !soundGated && (
+          <QuotedSoundtrack
+            tokenId={quotedPost.tokenId}
+            url={soundtrack.soundtrackUrl}
+            title={soundtrack.soundtrackTitle}
+            creator={soundtrack.soundtrackCreator}
+          />
         )}
 
         {/* Poll attached to the quoted post */}

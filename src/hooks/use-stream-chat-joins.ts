@@ -2,6 +2,7 @@ import { LIVE_REACTION_EMOJI, liveReactionType } from '@/lib/live/reaction-flow'
 import { useEffect, useState } from 'react';
 import { getStreamActivities, type StreamActivity } from '@/lib/api/dehub/livestream';
 import { watchLiveRoomEvents, watchStreamGifts, watchStreamJoins } from '@/lib/api/dehub/stream-presence';
+import { personName } from '@/lib/person-name';
 
 /**
  * Keep the FIRST arrival per identified viewer; reconnects are not new people.
@@ -26,20 +27,35 @@ export function uniqueStreamJoins(joins: StreamActivity[]): StreamActivity[] {
   });
 }
 
-function appendMoment(rows: StreamActivity[], event: StreamActivity): StreamActivity[] {
+const MOMENT_CAP = 300;
+
+/** Trim without letting like bursts push arrivals and gifts out: the oldest likes go first. */
+export function capMoments(rows: StreamActivity[], cap = MOMENT_CAP): StreamActivity[] {
+  if (rows.length <= cap) return rows;
+  let excess = rows.length - cap;
+  const kept = rows.filter((row) => {
+    if (excess > 0 && row.type === 'reaction') { excess -= 1; return false; }
+    return true;
+  });
+  return kept.length > cap ? kept.slice(-cap) : kept;
+}
+
+export function appendMoment(rows: StreamActivity[], event: StreamActivity): StreamActivity[] {
   if (event.type === 'reaction') {
+    // A burst grows the line where it already is, so the lines around it never shift.
     const previous = rows.slice().reverse().find(row => row.type === 'reaction' && row.address === event.address &&
-      row.reactionEmoji === event.reactionEmoji && Date.parse(event.timestamp) - Date.parse(row.timestamp) <= 3000);
-    if (previous) return [...rows.filter(row => row !== previous),
-      { ...event, id: previous.id, taps: (previous.taps ?? 1) + (event.taps ?? 1) }];
-    return [...rows, event];
+      row.reactionEmoji === event.reactionEmoji &&
+      Date.parse(event.timestamp) - Date.parse(row.lastAt ?? row.timestamp) <= 3000);
+    if (previous) return rows.map(row => row === previous
+      ? { ...row, taps: (row.taps ?? 1) + (event.taps ?? 1), lastAt: event.timestamp } : row);
+    return capMoments([...rows, event]);
   }
   if (event.type === 'gift') {
     const existing = rows.find(row => row.id === event.id);
     if (existing) return rows.map(row => row === existing ? { ...row, giftAmount: event.giftAmount,
       username: event.username || row.username, message: event.message || row.message } : row);
   }
-  return uniqueStreamJoins([...rows, event]);
+  return capMoments(uniqueStreamJoins([...rows, event]));
 }
 
 const isMoment = (a: StreamActivity) => a.type === 'join' || a.type === 'gift';
@@ -70,7 +86,7 @@ export function useStreamChatJoins(streamId?: string, offline = false) {
     let loaded = false;
     const push = (event: StreamActivity) => {
       if (!loaded) pending.push(event);
-      else setState((prev) => ({ streamId, joins: appendMoment(prev.joins, event).slice(-300) }));
+      else setState((prev) => ({ streamId, joins: appendMoment(prev.joins, event) }));
     };
     const joins = offline ? null : watchStreamJoins(streamId, (user) => {
       push({
@@ -134,7 +150,7 @@ export function useStreamChatJoins(streamId?: string, offline = false) {
           username: event.user.displayName || event.user.username,
           avatarUrl: event.user.avatarImageUrl || undefined,
           pointsAmount: event.amount,
-          recipientName: event.to.displayName || event.to.username || (event.to.address ? `${event.to.address.slice(0, 6)}…` : ''),
+          recipientName: personName(event.to),
           timestamp: new Date().toISOString(),
         });
         return;
@@ -153,9 +169,9 @@ export function useStreamChatJoins(streamId?: string, offline = false) {
       if (cancelled) return;
       const history = result.filter(isMoment);
       const fresh = pending.filter((event) => !alreadyRecorded(history, event));
-      setState({ streamId, joins: fresh.reduce(appendMoment, uniqueStreamJoins(history)).slice(-300) });
+      setState({ streamId, joins: capMoments(fresh.reduce(appendMoment, uniqueStreamJoins(history))) });
     }).catch(() => {
-      if (!cancelled) setState({ streamId, joins: pending.reduce<StreamActivity[]>(appendMoment, []).slice(-300) });
+      if (!cancelled) setState({ streamId, joins: capMoments(pending.reduce<StreamActivity[]>(appendMoment, [])) });
     }).finally(() => { loaded = true; });
     return () => { cancelled = true; joins?.leave(); gifts?.leave(); giftSubs?.leave(); };
   }, [streamId, offline]);

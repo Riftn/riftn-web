@@ -22,7 +22,7 @@ import RefreshCw from "@/components/ui/cut-icons/refresh";
 import Home from "@/components/ui/cut-icons/home";
 
 import { Button } from '@/components/ui/button';
-import { isChunkLoadError, recoverFromChunkError } from '@/lib/lazy-with-retry';
+import { CHUNK_RECOVERY_MAX_MS, isChunkLoadError, recoverFromChunkError } from '@/lib/lazy-with-retry';
 // The shared assistant avatar is a square photo on solid black; inside round
 // avatar frames that never shows, but on this page it drew a black box around
 // the figure. This copy is cut out on a clear background.
@@ -81,10 +81,11 @@ function reportError(error: Error, errorInfo: ErrorInfo, label?: string): void {
 /**
  * How long a page may sit on the quiet loading state waiting for a recovery
  * reload before the crash screen (with its manual buttons) takes over. The
- * reload itself is queued ~1.5s after the failure; anything past this means the
+ * reload waits out the leave check and then for the missing file (up to
+ * CHUNK_RECOVERY_MAX_MS), so this must outlast that; anything past it means the
  * browser never navigated.
  */
-const RECOVERY_FALLBACK_MS = 10_000;
+const RECOVERY_FALLBACK_MS = CHUNK_RECOVERY_MAX_MS + 6_000;
 
 /**
  * What a page shows while it reloads onto the new version: the same skeleton
