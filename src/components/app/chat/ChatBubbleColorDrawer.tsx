@@ -1,0 +1,76 @@
+import { useTranslation } from 'react-i18next';
+import { Check } from 'lucide-react';
+import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from '@/components/ui/drawer';
+import {
+  CHAT_BUBBLE_COLORS,
+  CHAT_BUBBLE_HEX,
+  bubbleInk,
+  setChatBubbleColor,
+  useChatBubbleColor,
+  type ChatBubbleColor,
+} from '@/lib/chat-bubble-color';
+
+interface Props {
+  chatId: string;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+}
+
+/** Chat menu > Bubble colour: Default or one of six colours for your own bubbles in this chat. */
+export function ChatBubbleColorDrawer({ chatId, open, onOpenChange }: Props) {
+  const { t } = useTranslation();
+  const current = useChatBubbleColor(chatId);
+  const choose = (color: ChatBubbleColor | null) => {
+    setChatBubbleColor(chatId, color);
+    onOpenChange(false);
+  };
+  const names: Record<ChatBubbleColor, string> = {
+    violet: t('chatBubble.violet'),
+    blue: t('chatBubble.blue'),
+    teal: t('chatBubble.teal'),
+    green: t('chatBubble.green'),
+    pink: t('chatBubble.pink'),
+    orange: t('chatBubble.orange'),
+  };
+  const options: Array<{ id: ChatBubbleColor | null; label: string }> = [
+    { id: null, label: t('chatBubble.default') },
+    ...CHAT_BUBBLE_COLORS.map((id) => ({ id, label: names[id] })),
+  ];
+  return (
+    <Drawer open={open} onOpenChange={onOpenChange}>
+      <DrawerContent column glass data-chat-bubble-color className="px-4 pb-6">
+        <DrawerHeader className="px-0 pb-2">
+          <DrawerTitle className="text-left text-lg text-white">{t('chatBubble.title')}</DrawerTitle>
+          <p className="text-left text-sm text-white/70">{t('chatBubble.onlyYou')}</p>
+        </DrawerHeader>
+        <div role="radiogroup" aria-label={t('chatBubble.title')} className="grid grid-cols-4 gap-2 sm:grid-cols-7">
+          {options.map(({ id, label }) => {
+            const selected = current === id;
+            const hex = id ? CHAT_BUBBLE_HEX[id] : null;
+            return (
+              <button
+                key={id ?? 'default'}
+                type="button"
+                role="radio"
+                aria-checked={selected}
+                data-bubble-swatch={id ?? 'default'}
+                onClick={() => choose(id)}
+                className="flex min-h-[72px] flex-col items-center justify-center gap-1.5 rounded-xl px-1 py-2 text-xs text-white/80 [@media(hover:hover)]:hover:bg-white/[0.06]"
+              >
+                <span
+                  className="flex h-9 w-9 items-center justify-center rounded-full"
+                  style={hex
+                    ? { background: hex, color: bubbleInk(hex) }
+                    : { background: 'rgb(255 255 255 / 0.08)', boxShadow: 'inset 0 0 0 1px rgb(255 255 255 / 0.24)', color: '#fff' }}
+                >
+                  {selected && <Check className="h-4 w-4" aria-hidden />}
+                </span>
+                <span className="max-w-full truncate">{label}</span>
+              </button>
+            );
+          })}
+        </div>
+      </DrawerContent>
+    </Drawer>
+  );
+}
