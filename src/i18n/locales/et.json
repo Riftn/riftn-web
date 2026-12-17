@@ -2373,7 +2373,7 @@
   },
   "features": {
     "videoEditFailed": "Selle video eksportimine ebaõnnestus. Tühista, et originaal säiliks.",
-    "topBuilders": {"showEveryone_other": "Kuva kõik {{count}} ehitajat", "showEveryone_one": "Kuva {{count}} ehitaja", "replyBreakdown": "{{shipped}} saadetud ({{sp}}) · {{votes}} poolthäält ({{vp}}) · {{comments}} kommentaari + {{replies}} vastust ({{cp}})", "infoReply": "esimese vastuse eest pärast iga assistendi sõnumit sinu enda Buildis (kuni {{n}} Buildi kohta)", "commentCap": "Kommentaaride eest saab perioodi jooksul kuni {{n}} punkti. Buildi vastused annavad lisaks kuni {{r}} punkti Buildi kohta.", "you": "Sina", "votes": "Hääled", "viewProfile": "Vaata profiili", "title": "Parimad ehitajad", "showMore": "Näita veel {{n}}", "showLess": "Näita vähem", "shipped": "Tarnitud", "pts": "{{n}} p", "pt": "1 p", "points": "Punktid", "month": "Sel kuul", "join": "Tabelisse pääsemiseks postita viip, mis valmib", "infoVote": "iga poolthääle eest sinu taotlustel", "infoTitle": "Kuidas punktid toimivad", "infoShipped": "iga valmis taotluse eest", "infoLabel": "Kuidas punktid toimivad", "infoComment": "iga kommentaari eest kellegi teise taotlusel", "gap": "{{n}} p, et mööduda kasutajast {{name}}", "comments": "Kommentaarid", "allTime": "Kogu aeg"},
+    "topBuilders": {"splitBreakdown": "{{shipped}} avaldatud ({{sp}}) · {{votes}} poolthäält ({{vp}}) · {{comments}} kommentaari ({{cp}}) · {{replies}} Build-vastust ({{rp}})", "showEveryone_other": "Kuva kõik {{count}} ehitajat", "showEveryone_one": "Kuva {{count}} ehitaja", "replyBreakdown": "{{shipped}} saadetud ({{sp}}) · {{votes}} poolthäält ({{vp}}) · {{comments}} kommentaari + {{replies}} vastust ({{cp}})", "infoReply": "esimese vastuse eest pärast iga assistendi sõnumit sinu enda Buildis (kuni {{n}} Buildi kohta)", "commentCap": "Kommentaaride eest saab perioodi jooksul kuni {{n}} punkti. Buildi vastused annavad lisaks kuni {{r}} punkti Buildi kohta.", "you": "Sina", "votes": "Hääled", "viewProfile": "Vaata profiili", "title": "Parimad ehitajad", "showMore": "Näita veel {{n}}", "showLess": "Näita vähem", "shipped": "Tarnitud", "pts": "{{n}} p", "pt": "1 p", "points": "Punktid", "month": "Sel kuul", "join": "Tabelisse pääsemiseks postita viip, mis valmib", "infoVote": "iga poolthääle eest sinu taotlustel", "infoTitle": "Kuidas punktid toimivad", "infoShipped": "iga valmis taotluse eest", "infoLabel": "Kuidas punktid toimivad", "infoComment": "iga kommentaari eest kellegi teise taotlusel", "gap": "{{n}} p, et mööduda kasutajast {{name}}", "comments": "Kommentaarid", "allTime": "Kogu aeg"},
     "prompts": "Viibad",
     "queued": "Järjekorras",
     "promptPageTitle": "Ehita",
@@ -3440,6 +3440,7 @@
     "requestSeeIt": "Vaadake seda Buildis"
   },
   "comments": {
+    "attachUploadFailed": "Faili ei õnnestunud lisada. Kontrolli ühendust ja proovi uuesti.",
     "reportComment": "Teata kommentaarist",
     "reportCommentTitle": "Teata sellest kommentaarist",
     "reportCommentDescription": "Ütle meile, mis selle kommentaariga valesti on, ja meie moderaatorid vaatavad selle üle.",
@@ -9325,6 +9326,8 @@
     "yourChannelHint": "Kleebi oma kanali aadress — ka käepide ise töötab."
   },
   "calls": {
+    "reconnecting": "Ühendan uuesti...",
+    "ringing": "Heliseb...",
     "voiceCall": "Riftni häälkõne",
     "videoCall": "Riftni videokõne",
     "incoming": "Sissetulev kõne",

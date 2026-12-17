@@ -26,44 +26,27 @@ export function useAutoRetryFeed({
   maxRetries?: number;
   retryDelay?: number;
 }) {
-  const retryCount = useRef(0);
-  const retryTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const [isAutoRetrying, setIsAutoRetrying] = useState(false);
+  const [attempts, setAttempts] = useState(0);
+  // Query result objects change on renders. Keep the deadline independent
+  // of callback identity, but always retry the current query.
+  const latest = useRef(refetch);
+  useEffect(() => { latest.current = refetch; }, [refetch]);
 
-  // Reset retry count when items appear
   useEffect(() => {
     if (itemCount > 0) {
-      retryCount.current = 0;
-      setIsAutoRetrying(false);
-    }
-  }, [itemCount]);
-
-  // Auto-retry when empty and not loading
-  useEffect(() => {
-    if (isLoading || isError || itemCount > 0) {
+      setAttempts(0);
       return;
     }
-
-    // Retries exhausted — stop retrying and show empty/error state
-    if (retryCount.current >= maxRetries) {
-      setIsAutoRetrying(false);
-      return;
-    }
-
-    setIsAutoRetrying(true);
-    retryTimer.current = setTimeout(() => {
-      retryCount.current += 1;
-      console.log(`[AutoRetry] Attempt ${retryCount.current}/${maxRetries}`);
-      refetch();
+    if (isLoading || isError || attempts >= maxRetries) return;
+    const timer = setTimeout(() => {
+      setAttempts(count => count + 1);
+      latest.current();
     }, retryDelay);
-
-    return () => {
-      if (retryTimer.current) clearTimeout(retryTimer.current);
-    };
-  }, [itemCount, isLoading, isError, refetch, maxRetries, retryDelay]);
+    return () => clearTimeout(timer);
+  }, [itemCount, isLoading, isError, attempts, maxRetries, retryDelay]);
 
   return {
-    isAutoRetrying: isAutoRetrying && itemCount === 0 && !isError,
-    retriesExhausted: retryCount.current >= maxRetries && itemCount === 0,
+    isAutoRetrying: !isLoading && !isError && itemCount === 0 && attempts < maxRetries,
+    retriesExhausted: attempts >= maxRetries && itemCount === 0,
   };
 }
