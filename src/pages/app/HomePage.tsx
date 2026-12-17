@@ -29,6 +29,7 @@ import { FEED_TAB_ICON_SCALE, feedTabIconTransform, feedTabsFor } from '@/consta
 import { useIsMobile } from '@/hooks/use-mobile';
 import { useShortsEnabled } from '@/contexts/ShortsEnabledContext';
 import { useAppTheme } from '@/contexts/ThemeContext';
+import { isLightChoice } from '@/lib/theme-light';
 import { FeedFilterAnchor } from '@/components/app/navigation/FeedFilterAnchor';
 import { FeedPillGlow } from '@/components/app/navigation/FeedPillGlow';
 import { setFeedTabsOpen } from '@/lib/feed-tabs-reveal';
@@ -150,7 +151,7 @@ export default function HomePage() {
   const { isCollapsed: sidebarCollapsed } = useSidebarCollapse();
   const isCollapsed = sidebarCollapsed && !immersive;
   const { theme, themeChoice } = useAppTheme();
-  const isLightTheme = (theme === 'light' || themeChoice === 'system-light');
+  const isLightTheme = isLightChoice(themeChoice);
   // Immersive theme on phones: the tab pill rests hidden and the island capsule
   // (FeedIslandCapsule) opens it.
   const islandTopBar = theme === 'immersive';

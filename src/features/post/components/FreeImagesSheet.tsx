@@ -13,7 +13,7 @@ interface FreeImagesSheetProps {
   onOpenChange: (open: boolean) => void;
   /** Starting search, usually the first words of the caption. */
   initialQuery?: string;
-  /** Article covers and their link previews have no credit field. */
+  /** Article covers: JPEG/PNG/WebP only; the credit comes back as a markdown line for the body. */
   forArticleCover?: boolean;
   /** The picked photo, ready to join the post, plus its credit line. */
   onPick: (file: File, credit: string | null) => void;
@@ -47,7 +47,7 @@ export function FreeImagesSheet({ open, onOpenChange, initialQuery, forArticleCo
     const controller = new AbortController();
     setLoading(true);
     const results = forArticleCover
-      ? searchFreeCoverPhotos(submitted, controller.signal)
+      ? searchFreeCoverPhotos(submitted, controller.signal, true)
       : searchFreeAssets({ kind: 'photo', query: submitted, signal: controller.signal }).then(result => result.items);
     results
       .then((photos) => { if (!controller.signal.aborted) setItems(photos); })
@@ -65,9 +65,15 @@ export function FreeImagesSheet({ open, onOpenChange, initialQuery, forArticleCo
       const file = await downloadFreeAsset(asset, controller.signal);
       if (controller.signal.aborted) return;
       if (forArticleCover && !/^image\/(?:jpeg|png|webp)$/.test(file.type)) throw new Error('Unsupported cover image type');
-      const credit = asset.attributionRequired && asset.creator
-        ? t('freeImages.credit', { defaultValue: 'Photo: {{creator}} ({{license}})', creator: asset.creator, license: asset.license })
-        : null;
+      const credit = !asset.attributionRequired || !asset.creator ? null
+        : forArticleCover
+          ? `_${t('freeImages.coverCredit', {
+            creator: asset.creator.replace(/[[\]_*]/g, ''),
+            license: asset.license,
+            source: `[${asset.source}](${asset.landingUrl})`,
+            interpolation: { escapeValue: false },
+          })}_`
+          : t('freeImages.credit', { defaultValue: 'Photo: {{creator}} ({{license}})', creator: asset.creator, license: asset.license });
       onPick(file, credit);
       onOpenChange(false);
     } catch {
@@ -80,7 +86,7 @@ export function FreeImagesSheet({ open, onOpenChange, initialQuery, forArticleCo
 
   return (
     <Drawer open={open} onOpenChange={onOpenChange}>
-      <DrawerContent column glass className="max-h-[85dvh] text-white" {...(forArticleCover && { 'aria-describedby': undefined })}>
+      <DrawerContent column glass className="max-h-[85dvh] text-white">
         <DrawerHeader className="shrink-0 border-b border-white/10">
           <DrawerTitle className="text-start">{t('freeImages.title', { defaultValue: 'Free images' })}</DrawerTitle>
         </DrawerHeader>
@@ -100,11 +106,11 @@ export function FreeImagesSheet({ open, onOpenChange, initialQuery, forArticleCo
               className="h-11 rounded-xl border-0 bg-transparent pl-9 text-white placeholder:text-white/60 rtl:pl-3 rtl:pr-9"
             />
           </div>
-          {!forArticleCover && (
-            <DrawerDescription className="ps-9 text-[13px] leading-[18px]">
-              {t('freeImages.note', { defaultValue: 'Free to use photos. A credit is added when the owner asks for one.' })}
-            </DrawerDescription>
-          )}
+          <DrawerDescription className="ps-9 text-[13px] leading-[18px]">
+            {forArticleCover
+              ? t('freeImages.coverNote')
+              : t('freeImages.note', { defaultValue: 'Free to use photos. A credit is added when the owner asks for one.' })}
+          </DrawerDescription>
         </form>
         <div className="min-h-[12rem] overflow-y-auto p-4">
           {loading ? (
