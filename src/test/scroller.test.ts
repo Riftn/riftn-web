@@ -123,3 +123,20 @@ it('carries Scroller through page controls and portal surfaces', () => {
     expect(read('components/ui/' + name + '.tsx')).toContain('data-theme-overlay="' + name + '"');
   }
 });
+
+it('keeps Scroller search focus, follow states and horizontal tabs distinct', () => {
+  const css = read('styles/scroller.css');
+  expect(read('components/ui/tabs.tsx')).toContain('data-page-tabs');
+  expect(css).toContain('[data-page-tabs][data-orientation="horizontal"]');
+  expect(css).toContain('--search-depth-focus: inset 0 0 0 1px var(--scroller-accent)');
+  expect(css).toContain('&[data-fc-follow]:enabled');
+  expect(css).toContain('[data-on-media] *, [data-keep-dark], [data-keep-white], [data-media-tile]');
+});
+
+it('applies the phone layout choice without reserving a column for bottom actions', () => {
+  const viewer = read('components/app/cards/ShortsViewer.tsx');
+  expect(viewer).toContain("localStorage.setItem('shorts-button-position', next)");
+  expect(viewer).toContain('data-scroller-rail={desktop || side ?');
+  expect(viewer).toContain('data-scroller-compact={scrollerPost && side && !desktop');
+  expect(read('styles/scroller.css')).toContain(':has([data-scroller-compact]) [data-scroller-caption]');
+});

@@ -62,8 +62,9 @@ function Breakdown({ b }: { b: TopBuilder }) {
   const { t } = useTranslation();
   return (
     <span className="mt-1.5 block text-[11.5px] text-zinc-400">
-      {t('features.topBuilders.replyBreakdown', '{{shipped}} shipped ({{sp}}) · {{votes}} upvotes ({{vp}}) · {{comments}} comments + {{replies}} replies ({{cp}})', {
-        shipped: b.shipped, sp: b.shippedPoints, votes: b.votes, vp: b.votePoints, comments: b.comments, replies: b.replies, cp: b.commentPoints,
+      {t('features.topBuilders.splitBreakdown', {
+        shipped: b.shipped, sp: b.shippedPoints, votes: b.votes, vp: b.votePoints, comments: b.comments, replies: b.replies,
+        cp: b.commentPoints - b.replies * REPLY_POINTS, rp: b.replies * REPLY_POINTS,
       })}
     </span>
   );

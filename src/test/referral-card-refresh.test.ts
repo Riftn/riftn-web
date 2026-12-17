@@ -59,16 +59,22 @@ describe('refreshReferralCard', () => {
   it('versions every card image URL by the profile, and a new name is a new URL', async () => {
     stubLookups(MART);
     const out = await refreshReferralCard(FN_HTML, '/r/YWXRY67Q', 'https://riftn.com/r/YWXRY67Q');
-    const urls = [...out.matchAll(/affiliate-share-image\?[^"]*/g)].map((m) => m[0]);
+    const urls = [...out.matchAll(/_og\/invite\/v1\/YWXRY67Q\/wide\.png\?[^"]*/g)].map((m) => m[0]);
     expect(urls).toHaveLength(4);
-    for (const url of urls) expect(url).toMatch(/&v=8-[0-9a-z]+$/);
+    for (const url of urls) expect(url).toMatch(/\?v=[0-9a-z]+$/);
     expect(new Set(urls).size).toBe(1);
 
     stubLookups({ ...MART, displayName: 'Mart' });
     const renamed = await refreshReferralCard(FN_HTML, '/r/YWXRY67Q', 'https://riftn.com/r/YWXRY67Q');
-    const renamedUrl = renamed.match(/affiliate-share-image\?[^"]*/)?.[0];
-    expect(renamedUrl).toMatch(/&v=8-/);
+    const renamedUrl = renamed.match(/_og\/invite\/v1\/YWXRY67Q\/wide\.png\?[^"]*/)?.[0];
+    expect(renamedUrl).toMatch(/\?v=/);
     expect(renamedUrl).not.toBe(urls[0]);
+    stubLookups({ ...MART, coverImageUrl: 'covers/fresh.jpg' });
+    const changed = await refreshReferralCard(FN_HTML, '/r/YWXRY67Q', 'https://riftn.com/r/YWXRY67Q');
+    expect(changed).not.toContain(urls[0]);
+    expect(changed).not.toContain('earn, post & build');
+    expect(changed).not.toContain('affiliate-share-image?');
+    expect(changed).toContain('https://riftn.com/_og/invite/v1/YWXRY67Q/wide.png');
   });
 
   it('keeps a shared name tag on og:url so the platforms treat it as a new page', async () => {
