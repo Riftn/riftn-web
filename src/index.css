@@ -1893,14 +1893,11 @@ html[data-theme="winter"] {
   --glass-edge: var(--glass-edge-flat), 0 8px 28px rgb(0 10 24 / .26);
 }
 
-/* Use a tinted pane over moving snow so each scrolling post does not
-   sample the full background again on every paint. */
+/* Keep scrolling posts clear without sampling the falling snow on every frame. */
 html[data-theme="winter"] [data-feed-item] {
   --glass-blur: none;
   --tint-glass-blur: none;
-  /* No live blur on scrolling posts (it re-samples the snow every frame), so
-     a light veil stands in for the frost the other bentos get from blur. */
-  --tint-card: .42;
+  --tint-card: 0;
   --glass-thin: .68;
 }
 
