@@ -39,6 +39,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { isOwnProfilePath } from '@/lib/own-profile-path';
 import { openStageModal } from '@/contexts/StageContext';
 import { useAppTheme } from '@/contexts/ThemeContext';
+import { isLightChoice } from '@/lib/theme-light';
 
 import { useUnreadNotificationCount } from '@/hooks/use-notifications';
 import { useSelfBadge } from '@/hooks/use-self-badge-balance';
@@ -122,7 +123,7 @@ export function DesktopSidebar({ onPostClick, onSignOut }: DesktopSidebarProps) 
   
   const { isCollapsed, toggleCollapse } = useSidebarCollapse();
   const { theme, themeChoice } = useAppTheme();
-  const isLightTheme = (theme === 'light' || themeChoice === 'system-light');
+  const isLightTheme = isLightChoice(themeChoice);
   const isWarTheme = theme === 'war';
   const christmas = useChristmasDay() && isHomeFeedRoute(location.pathname);
   const isMinimal = theme === 'minimal';
