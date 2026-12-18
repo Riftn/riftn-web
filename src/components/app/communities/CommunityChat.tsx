@@ -67,6 +67,7 @@ import Plus from '@/components/ui/cut-icons/add';
 import { ChatTextSizeButton } from '@/components/app/chat/ChatTextSizeButton';
 import { ChatSearchBar, ChatSearchPanel, ChatSearchPill, rememberChatSearch, useChatSearch, type ChatSearchPerson, type ChatSearchSource } from '@/components/app/chat/ChatSearch';
 import { searchCommunityChat } from '@/lib/community-chat-search';
+import { SEARCH_FILTERS } from '@/lib/community-search-filters';
 import { ChatLinkTextarea } from '@/components/app/chat/ChatLinkTextarea';
 import { Tooltip, TooltipTrigger, TooltipContent } from '@/components/ui/tooltip';
 import { AppState } from '@/components/app/AppState';
@@ -1250,6 +1251,7 @@ export function CommunityChat({ communityId, community, membership, isMember, me
           {/* The same search as the public chat: people, words, and stepping through results. */}
           {showSearchList && (
             <ChatSearchPanel
+              filters={SEARCH_FILTERS}
               text={searchText}
               person={searchPerson}
               search={search}
