@@ -1,4 +1,10 @@
 {
+  "chatBubble": {
+    "title": "吹き出しの色",
+    "allTitle": "すべてのチャットの吹き出しの色",
+    "allHint": "すべてのチャットで自分のメッセージに色を付けます。チャットごとに設定した色が優先されます。",
+    "resetTheme": "テーマのデフォルトに戻す"
+  },
   "chat": {
     "invalidFile": "サポートされていない添付ファイルです。",
     "emptyFile": "このファイルは空です。",
@@ -780,6 +786,7 @@
     "gasSponsorshipFailed": "この取引の手数料を負担できませんでした。しばらくしてからお試しください。"
   },
   "nav": {
+    "nftMarket": "NFTと分割所有",
     "launchpad": "ランチパッド",
     "findWords": {
       "home": "ホーム、フィード、タイムライン、最新の投稿、おすすめ、フォロー中",
@@ -901,6 +908,7 @@
     "affiliate": "アフィリエイト"
   },
   "feed": {
+    "repostedBy": "{{name}}さんがリポスト",
     "viewProfile": "{{name}}のプロフィールを表示",
     "home": "ホーム",
     "videos": "動画",
@@ -2463,6 +2471,9 @@
     "followBack": "フォローする"
   },
   "features": {
+    "savedFilter": "保存済み",
+    "savedEmptyTitle": "保存したものはまだありません",
+    "savedEmptyBody": "リクエストのブックマークをタップすると、ここに保存されます。",
     "videoEditFailed": "この動画を書き出せませんでした。オリジナルを残すにはキャンセルしてください。",
     "topBuilders": {
       "splitBreakdown": "{{shipped}}件公開 ({{sp}}) · {{votes}}件の高評価 ({{vp}}) · {{comments}}件のコメント ({{cp}}) · {{replies}}件のBuild返信 ({{rp}})",
@@ -3570,6 +3581,8 @@
     "requestSeeIt": "ビルドで見る"
   },
   "comments": {
+    "daysAgo_one": "{{count}} 日前",
+    "daysAgo_other": "{{count}} 日前",
     "attachUploadFailed": "ファイルを添付できませんでした。接続を確認して、もう一度お試しください。",
     "reportComment": "コメントを報告",
     "reportCommentTitle": "このコメントを報告する",
@@ -4862,6 +4875,13 @@
     "goldenHourStarted": "ゴールデンアワーが {{minutes}} 分間実行中 — 今投稿するすべてが2倍になります"
   },
   "work": {
+    "deadlinePresets": {
+      "h6": "6時間",
+      "h12": "12時間",
+      "d1": "1日",
+      "d2": "2日",
+      "w1": "1週間"
+    },
     "integrity": {
       "totalBudget": "総予算",
       "reputationNotice": "評判がこの懸賞金を支えている。ポスターは受け入れられた作品に直接支払いを行います。支払いは転送が確認された後に記録されます。",
@@ -10371,6 +10391,33 @@
       "resetGeometry": "形状の幾何学をリセット"
     },
     "elements": {
+      "category": {
+        "lines": "線",
+        "arrows": "矢印",
+        "frames": "フレーム",
+        "bubbles": "吹き出し",
+        "badges": "バッジ",
+        "stickers": "ステッカー"
+      },
+      "preset": {
+        "rectangle": "長方形",
+        "circle": "円",
+        "triangle": "三角形",
+        "diamond": "ひし形",
+        "polygon": "多角形",
+        "star": "星",
+        "heart": "ハート",
+        "cross": "十字",
+        "line": "線",
+        "connector": "コネクタ",
+        "arrow": "矢印",
+        "frame": "フレーム",
+        "speechBubble": "吹き出し",
+        "burst": "バースト",
+        "seal": "シール",
+        "ribbon": "リボン",
+        "sticker": "ステッカー"
+      },
       "shapes": "シェイプ",
       "hint": "シェイプをクリックするとページに追加されます。側面のハンドルをドラッグで伸縮、角のハンドルでサイズを変更できます。",
       "downloadFile": "要素ファイルをダウンロード",
@@ -21475,5 +21522,13 @@
     "addQuestion": "質問を追加",
     "pointsLabel": "正解ごとのポイント",
     "attachFailed": "投稿は完了しましたが、クイズを追加できませんでした"
+  },
+  "hiddenAccounts": {
+    "title": "ミュート、ブロック、興味なし",
+    "desc": "ミュートまたはブロックした人と、投稿を少なく表示している人",
+    "notInterested": "興味なし",
+    "notInterestedHint": "これらの人の投稿は少なく表示されます。相手に通知されることはありません。",
+    "notInterestedEmpty": "まだ誰もいません。",
+    "showAgain": "再表示する"
   }
 }

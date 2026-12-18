@@ -1,4 +1,10 @@
 {
+  "chatBubble": {
+    "title": "Kulay ng bubble",
+    "allTitle": "Kulay ng bubble para sa lahat ng chat",
+    "allHint": "Kinukulayan ang sarili mong mga mensahe sa bawat chat. Ang sariling kulay ng isang chat pa rin ang masusunod.",
+    "resetTheme": "I-reset sa default ng tema"
+  },
   "chat": {
     "invalidFile": "Hindi suportadong attachment sa chat.",
     "emptyFile": "Walang laman ang file na ito.",
@@ -774,6 +780,7 @@
     "gasSponsorshipFailed": "Hindi nasagot ang bayad para sa transaksyong ito. Pakisubukan ulit mamaya."
   },
   "nav": {
+    "nftMarket": "Mga NFT at Fraction",
     "launchpad": "Launchpad",
     "findWords": {
       "home": "feed, timeline, pinakabagong post, para sa iyo, fina-follow, home, front page",
@@ -895,6 +902,7 @@
     "affiliate": "Affiliate"
   },
   "feed": {
+    "repostedBy": "Ni-repost ni {{name}}",
     "viewProfile": "Tingnan ang profile ni {{name}}",
     "home": "Tahanan",
     "videos": "Mga Video",
@@ -1183,12 +1191,12 @@
     "systemLight": "System Maliwanag",
     "colourful": "Colourful",
     "immersive": "Immersive",
-    "cosmic": "Cosmic Pixels",
+    "cosmic": "Kosmikong Pixel",
     "glass": "Salamin",
     "hazy": "Mahamog na Gabi",
     "swarms": "Mga kuyog",
     "lavalamp": "Lava lamp",
-    "winter": "Winter Drops",
+    "winter": "Patak ng Taglamig",
     "war": "Digmaan",
     "osaka": "Osaka",
     "jungle": "Gubat",
@@ -2501,6 +2509,9 @@
     "followBack": "Sumunod sa Pagbabalik"
   },
   "features": {
+    "savedFilter": "Naka-save",
+    "savedEmptyTitle": "Wala pang naka-save",
+    "savedEmptyBody": "I-tap ang bookmark sa isang request para manatili ito rito.",
     "videoEditFailed": "Hindi ma-export ang video na ito. I-cancel para panatilihin ang orihinal.",
     "topBuilders": {
       "splitBreakdown": "{{shipped}} na-ship ({{sp}}) · {{votes}} upvote ({{vp}}) · {{comments}} komento ({{cp}}) · {{replies}} sagot sa Build ({{rp}})",
@@ -3606,6 +3617,8 @@
     "requestSeeIt": "Tingnan ito sa Build"
   },
   "comments": {
+    "daysAgo_one": "{{count}} araw na ang nakalipas",
+    "daysAgo_other": "{{count}} araw na ang nakalipas",
     "attachUploadFailed": "Hindi ma-attach ang file na iyan. Tingnan ang iyong koneksyon at subukan ulit.",
     "reportComment": "Mag - ulat ng komento",
     "reportCommentTitle": "Iulat ang komentong ito",
@@ -4888,6 +4901,13 @@
     "goldenHourStarted": "Golden Hour ay tumatakbo sa {{minutes}} minuto — lahat ng iyong ipo-post ngayon ay doble ang bilang"
   },
   "work": {
+    "deadlinePresets": {
+      "h6": "6 oras",
+      "h12": "12 oras",
+      "d1": "1 araw",
+      "d2": "2 araw",
+      "w1": "1 linggo"
+    },
     "integrity": {
       "totalBudget": "Kabuuang budget",
       "reputationNotice": "Sinusuportahan ng reputasyon ang bounty na ito. Ang poster ay nagbabayad ng tinatanggap na trabaho nang direkta; ang pagbabayad ay naitala pagkatapos na makumpirma ang paglipat.",
@@ -10397,6 +10417,33 @@
       "resetGeometry": "I - reset ang geometry ng hugis"
     },
     "elements": {
+      "category": {
+        "lines": "Mga linya",
+        "arrows": "Mga arrow",
+        "frames": "Mga frame",
+        "bubbles": "Mga speech bubble",
+        "badges": "Mga badge",
+        "stickers": "Mga sticker"
+      },
+      "preset": {
+        "rectangle": "Parihaba",
+        "circle": "Bilog",
+        "triangle": "Tatsulok",
+        "diamond": "Diyamante",
+        "polygon": "Polygon",
+        "star": "Bituin",
+        "heart": "Puso",
+        "cross": "Ekis",
+        "line": "Linya",
+        "connector": "Connector",
+        "arrow": "Arrow",
+        "frame": "Frame",
+        "speechBubble": "Speech bubble",
+        "burst": "Pagsabog",
+        "seal": "Selyo",
+        "ribbon": "Laso",
+        "sticker": "Sticker"
+      },
       "shapes": "Mga hugis",
       "hint": "I-click ang isang hugis para idagdag ito sa page. I-drag ang mga handle sa gilid para iunat ito, ang mga sulok para baguhin ang laki.",
       "downloadFile": "I - download ang file ng elemento",
@@ -21536,5 +21583,13 @@
   "notification": {
     "noNotifications": "Walang mga abiso",
     "loadMore": "Mag-load ng higit pa"
+  },
+  "hiddenAccounts": {
+    "title": "Naka-mute, naka-block at hindi interesado",
+    "desc": "Mga taong mina-mute o bina-block mo, at mga taong mas kaunti ang post na nakikita mo",
+    "notInterested": "Hindi interesado",
+    "notInterestedHint": "Mas kaunti ang post na nakikita mo mula sa mga taong ito. Hindi sila kailanman sinasabihan.",
+    "notInterestedEmpty": "Wala pang tao rito.",
+    "showAgain": "Ipakita ulit"
   }
 }

@@ -186,7 +186,33 @@ export function formatRate(rate: number): string {
   return rate.toFixed(2);
 }
 
-export const PLAYBACK_RATES = [0.5, 1, 1.25, 1.5, 2] as const;
+/**
+ * Speeds the players step through. 3x and 4x are for skimming; the browser
+ * plays the same file faster, so nothing extra is streamed.
+ *
+ * Apple browsers play our HLS ladders natively (lib/hls-vod), and their engine
+ * only plays a stream past 2x when it carries an I-frame playlist, which ours
+ * do not: there it stutters or stops. Those browsers stop at 2x.
+ */
+export const PLAYBACK_RATES = [0.5, 1, 1.25, 1.5, 2, 3, 4] as const;
+export type PlaybackRate = (typeof PLAYBACK_RATES)[number];
+const APPLE_TOP_RATE = 2;
+
+function isAppleEngine(): boolean {
+  return typeof navigator !== 'undefined' && /apple/i.test(navigator.vendor || '');
+}
+
+/** The speeds this browser can really play. */
+export function playbackRates(): readonly PlaybackRate[] {
+  return isAppleEngine() ? PLAYBACK_RATES.filter((r) => r <= APPLE_TOP_RATE) : PLAYBACK_RATES;
+}
+
+/** The speed after `current`, wrapping back to the slowest. */
+export function nextPlaybackRate(current: number): PlaybackRate {
+  const rates = playbackRates();
+  const idx = rates.indexOf(current as PlaybackRate);
+  return rates[(idx + 1) % rates.length];
+}
 
 export const subscribeMedia = (fn: () => void) => { mediaListeners.add(fn); return () => mediaListeners.delete(fn); };
 export function getMediaVolume(): number {

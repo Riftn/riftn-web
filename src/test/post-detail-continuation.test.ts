@@ -40,7 +40,7 @@ describe('dedicated post continuation', () => {
     expect(css).toContain("html:not([data-nav-hidden='true']) [data-comment-composer-pin]:not(:focus-within)");
   });
 
-  it('renders comments before each related feed, whose first slot is an ad', () => {
+  it('renders comments before each related feed, with no ad slot on post pages', () => {
     for (const feed of ['RelatedVideosFeed', 'RelatedImagesFeed', 'RelatedPostsFeed']) {
       const firstFeed = detail.indexOf(`<${feed}`);
       expect(firstFeed).toBeGreaterThan(detail.indexOf('{pageComments}'));
@@ -48,7 +48,8 @@ describe('dedicated post continuation', () => {
 
     for (const file of ['RelatedVideosFeed.tsx', 'RelatedImagesFeed.tsx', 'RelatedPostsFeed.tsx']) {
       const source = readSource(`components/app/feeds/${file}`);
-      expect(source.indexOf('<SponsoredAdCard')).toBeLessThan(source.lastIndexOf('.map(('));
+      expect(source).not.toContain('SponsoredAdCard');
+      expect(source).not.toContain('useServedAds');
     }
   });
 });

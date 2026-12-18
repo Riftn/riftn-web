@@ -583,6 +583,8 @@ export interface ShortVideo extends BaseFeedItem {
   shares?: string;
   /** Number of reposts + quotes (raw count from the API) */
   repostCount?: number;
+  /** Whether the current user has reposted this short */
+  isReposted?: boolean;
   /** Formatted view count string (e.g., "1.2K") */
   views?: string;
   /** Creator's user ID for navigation */

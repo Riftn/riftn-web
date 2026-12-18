@@ -433,7 +433,7 @@ function ResultViewer({
       const objectUrl = URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.href = objectUrl;
-      link.download = `dehub-transcript-${job.id}.txt`;
+      link.download = `riftn-transcript-${job.id}.txt`;
       document.body.appendChild(link);
       link.click();
       link.remove();
@@ -442,10 +442,10 @@ function ResultViewer({
     }
     if (!job.url) return;
     if (job.kind === "video") {
-      await downloadVideo({ url: job.url, title: "dehub-video-" + job.id, username: user?.username, avatarUrl: buildAvatarUrl(user?.address || "", user?.avatarImageUrl || user?.avatarUrl, 1024) });
+      await downloadVideo({ url: job.url, title: "riftn-video-" + job.id, username: user?.username, avatarUrl: buildAvatarUrl(user?.address || "", user?.avatarImageUrl || user?.avatarUrl, 1024) });
       return;
     }
-    const filename = `dehub-${job.kind}-${job.id}.${extensionFor(job)}`;
+    const filename = `riftn-${job.kind}-${job.id}.${extensionFor(job)}`;
     let href = job.url;
     let objectUrl: string | null = null;
     try {

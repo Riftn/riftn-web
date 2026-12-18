@@ -87,7 +87,10 @@ import {
   type FeatureSort,
   type FeatureStatus,
   type FeatureRequest,
+  useFeatureRequestsByIds,
 } from '@/hooks/use-feature-requests';
+import { toggleSavedRequest, useSavedRequests } from '@/lib/build-saved';
+import Bookmark from "@/components/ui/cut-icons/save";
 import {
   featureAttachments,
   isVideoAttachment,
@@ -284,6 +287,29 @@ function formatTimeAgo(dateStr: string): string {
 // Feature Card Component (PostCard-style UI)
 // ──────────────────────────────────────────────────
 
+/** Bookmark a request so it shows under the Saved chip. Kept on this device. */
+function SaveRequestButton({ id }: { id: string }) {
+  const { t } = useI18n();
+  const saved = useSavedRequests().includes(id);
+  const label = saved ? t('postOptions.removeBookmark') : t('postOptions.bookmark');
+  return (
+    <button
+      type="button"
+      data-request-save=""
+      aria-pressed={saved}
+      aria-label={label}
+      title={label}
+      onClick={() => toggleSavedRequest(id)}
+      className={cn(
+        'w-8 h-8 shrink-0 flex items-center justify-center rounded-lg transition-colors hover:bg-white/10',
+        saved ? 'text-white' : 'text-zinc-500 hover:text-white',
+      )}
+    >
+      <Bookmark className={cn('w-4 h-4', saved && 'fill-current')} />
+    </button>
+  );
+}
+
 function FeatureCard({
   feature,
   authorDisplayName,
@@ -477,6 +503,7 @@ function FeatureCard({
           // shows that time; the posting date stays in the footer.
           timestamp={formatTimeAgo(feature.status === 'in_progress' ? feature.updated_at || feature.created_at : feature.created_at)}
         />
+        <SaveRequestButton id={feature.id} />
         {(isAuthor || canSetStatus) && (
           <div className="relative shrink-0" ref={menuRef}>
             <button
@@ -1174,6 +1201,12 @@ function BuildBoard() {
   const { isAuthenticated, openLoginModal, walletAddress } = useAuth();
   const wallet = isAuthenticated ? walletAddress?.toLowerCase() : undefined;
   const [mineOnly, setMineOnly] = useState(false);
+  // Saved: the requests this reader bookmarked, whatever tab or page they sit on.
+  const [savedOnly, setSavedOnly] = useState(false);
+  const savedIds = useSavedRequests();
+  const { data: savedRows = [], isLoading: isLoadingSaved, isError: isSavedError, refetch: refetchSaved } = useFeatureRequestsByIds(savedIds, savedOnly);
+  // Unsaving takes the card off at once, before the refetch lands.
+  const visibleSaved = useMemo(() => savedRows.filter((row) => savedIds.includes(row.id)), [savedRows, savedIds]);
   // "By person": one poster's prompts on every tab. Wins over My prompts.
   const [person, setPerson] = useState<{ wallet: string; username: string | null } | null>(null);
   const authorWallet = person?.wallet ?? (mineOnly ? wallet : undefined);
@@ -1298,6 +1331,7 @@ function BuildBoard() {
     if (!focusedRequestId) return;
     setPerson(null);
     setMineOnly(false);
+    setSavedOnly(false);
   }, [focusedRequestId, locationKey]);
   useEffect(() => {
     if (!focusedRequestId || !focusedStatus) return;
@@ -1388,6 +1422,7 @@ function BuildBoard() {
   const authorWallets = visibleRequests.map((feature) => feature.author_wallet_address);
   authorWallets.push(...privateRequests.map(row => row.author_wallet_address));
   if (focusedId && focusedRequest) authorWallets.push(focusedRequest.author_wallet_address);
+  if (savedOnly) authorWallets.push(...visibleSaved.map(row => row.author_wallet_address));
   const authorProfiles = useWalletProfiles(authorWallets);
   const showMoreShipped = useCallback(() => setShippedLimit((limit) => limit + SHIPPED_PAGE_SIZE), []);
 
@@ -1504,11 +1539,17 @@ function BuildBoard() {
           </div>
           {wallet && (
             <Button type="button" variant="glass" aria-pressed={mineOnly}
-              onClick={() => { setPerson(null); setMineOnly(previous => !previous); }}
-              className={cn("max-w-[48%] rounded-xl", mineOnly && "bg-white/20 border-white/30")}>
+              onClick={() => { setPerson(null); setSavedOnly(false); setMineOnly(previous => !previous); }}
+              className={cn("max-w-[40%] rounded-xl", mineOnly && "bg-white/20 border-white/30")}>
               <span className="truncate">{t('features.myRequests', 'My prompts')}</span>
             </Button>
           )}
+          <Button type="button" variant="glass" aria-pressed={savedOnly} data-build-saved-chip=""
+            onClick={() => { setPerson(null); setMineOnly(false); setSavedOnly(previous => !previous); }}
+            className={cn("max-w-[32%] gap-1.5 rounded-xl", savedOnly && "bg-white/20 border-white/30")}>
+            <Bookmark aria-hidden="true" className={cn("h-4 w-4 shrink-0", savedOnly && "fill-current")} />
+            <span className="truncate">{t('features.savedFilter')}</span>
+          </Button>
         </div>
 
         {/* Page Tabs: Requests / Shipping / Shipped */}
@@ -1581,7 +1622,7 @@ function BuildBoard() {
             {!showNotFeasible && (
               <BuildPersonPicker
                 person={person}
-                onPick={(next) => { setPerson(next); if (next) setMineOnly(false); }}
+                onPick={(next) => { setPerson(next); if (next) { setMineOnly(false); setSavedOnly(false); } }}
                 rows={[...(shippedFeatures ?? []), ...(inProgressFeatures ?? []), ...allFeatures]}
               />
             )}
@@ -1662,11 +1703,43 @@ function BuildBoard() {
       <div data-feed-swallow-bounds>
 <div ref={contentRef} className="px-2 sm:px-3 pt-2 pb-3">
 <FeedSwallowMotion>
-      <div hidden={activeTab !== 'requests' || showNotFeasible}>
-        <PromptComposer receiveDraft={receiveDraft} initialCategory={initialCategory} focusRequest={composerFocus} onPosted={() => { setPerson(null); setCategory('all'); setSearchInput(''); setSort('newest'); }} />
+      <div hidden={activeTab !== 'requests' || showNotFeasible || savedOnly}>
+        <PromptComposer receiveDraft={receiveDraft} initialCategory={initialCategory} focusRequest={composerFocus} onPosted={() => { setPerson(null); setSavedOnly(false); setCategory('all'); setSearchInput(''); setSort('newest'); }} />
         {!isFiltering && <TopBuildersCard compact />}
         {!isFiltering && <BuildActivity preview />}
       </div>
+      {/* Saved: the bookmarked requests, fetched by id so each shows whatever
+          tab or page it is on. Unsaving one takes it off the list. */}
+      {savedOnly ? (
+        <section data-build-saved aria-label={t('features.savedFilter')}>
+          {savedIds.length === 0 ? (
+            <div data-page-bento className="bg-zinc-900 rounded-2xl p-8 text-center">
+              <ThemedIcon icon="features" alt="" className="w-16 h-16 object-contain mx-auto mb-4 opacity-65" />
+              <h3 className="text-white font-semibold mb-1">{t('features.savedEmptyTitle')}</h3>
+              <p className="text-zinc-500 text-sm">{t('features.savedEmptyBody')}</p>
+            </div>
+          ) : isLoadingSaved && visibleSaved.length === 0 ? (
+            <FeatureSkeletons />
+          ) : isSavedError && visibleSaved.length === 0 ? (
+            <RequestLoadError retry={() => refetchSaved()} />
+          ) : (
+            <div className="space-y-3">
+              {visibleSaved.map((feature) => (
+                <SharedTranslationProvider key={feature.id}>
+                  <FeatureCard
+                    feature={feature}
+                    authorDisplayName={authorProfiles[feature.author_wallet_address]?.displayName}
+                    currentVote={userVotes?.[feature.id]}
+                    onVote={handleVote}
+                    voteDisabled={voteMutation.isPending}
+                  />
+                </SharedTranslationProvider>
+              ))}
+            </div>
+          )}
+        </section>
+      ) : (
+      <>
       {privateRequests.length > 0 && (
         <section data-private-requests aria-label={t('features.private.sectionTitle', 'Private')} className="mb-3 space-y-3">
           <h2 className="flex items-center gap-2 px-1 text-sm font-semibold text-white">
@@ -1875,6 +1948,8 @@ function BuildBoard() {
             </div>
           )}
         </>
+      )}
+      </>
       )}
       </FeedSwallowMotion>
 </div>

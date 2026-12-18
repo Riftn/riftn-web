@@ -3,6 +3,7 @@ import { isDesktopPointer } from '@/lib/desktop-pointer';
 import { namedFeedLabel } from '@/i18n/named-feed-label';
 import { topicLabel } from '@/lib/topic-label';
 import { BoostedPostContext } from '@/components/app/cards/boosted-post';
+import { FeedRepostLineContext } from '@/components/app/cards/FeedRepostedLine';
 import { shouldSkipInlineAutoplay } from '@/lib/embedded-browser';
 import { renamedCategory } from '@/lib/category-names';
 import { WindowedFeedItem } from '@/components/app/feeds/WindowedFeedItem';
@@ -2094,9 +2095,11 @@ function StandardHomeFeed({ active = true, shuffleKey, isRefreshing, showFilters
         vanishOnDislike={item.type === 'ad' ? undefined : (item.data as any)?.id}
       >
         <BoostedPostContext.Provider value={boosted}>
-          {retained
-            ? <RetainedPostSurface id={String(item.data.id)} frameProps={frameProps}>{card}</RetainedPostSurface>
-            : card}
+          <FeedRepostLineContext.Provider value={item.type !== 'ad'}>
+            {retained
+              ? <RetainedPostSurface id={String(item.data.id)} frameProps={frameProps}>{card}</RetainedPostSurface>
+              : card}
+          </FeedRepostLineContext.Provider>
         </BoostedPostContext.Provider>
       </WindowedFeedItem>
     );

@@ -1,4 +1,10 @@
 {
+  "chatBubble": {
+    "title": "Bubbelfärg",
+    "allTitle": "Bubbelfärg för alla chattar",
+    "allHint": "Färgar dina egna meddelanden i varje chatt. En chatts egen färg går fortfarande före.",
+    "resetTheme": "Återställ till temats standard"
+  },
   "chat": {
     "invalidFile": "Chattbilagan stöds inte.",
     "emptyFile": "Filen är tom.",
@@ -778,6 +784,7 @@
     "gasSponsorshipFailed": "Den här transaktionen kunde inte bekostas. Försök igen om en stund."
   },
   "nav": {
+    "nftMarket": "NFT:er och andelar",
     "launchpad": "Launchpad",
     "findWords": {
       "home": "flöde, tidslinje, senaste inlägg, för dig, följer, startsida",
@@ -899,6 +906,7 @@
     "affiliate": "Partner"
   },
   "feed": {
+    "repostedBy": "{{name}} delade vidare",
     "viewProfile": "Visa profilen för {{name}}",
     "home": "Hem",
     "videos": "Videor",
@@ -1187,12 +1195,12 @@
     "systemLight": "System Ljust",
     "colourful": "Colourful",
     "immersive": "Immersive",
-    "cosmic": "Cosmic Pixels",
+    "cosmic": "Kosmiska pixlar",
     "glass": "Glasartad",
     "hazy": "Disiga nätter",
     "swarms": "Svärmar",
     "lavalamp": "Lavalampa",
-    "winter": "Winter Drops",
+    "winter": "Vinterdroppar",
     "war": "Krig",
     "osaka": "Osaka",
     "jungle": "Djungel",
@@ -2461,6 +2469,9 @@
     "followBack": "Följ tillbaka"
   },
   "features": {
+    "savedFilter": "Sparade",
+    "savedEmptyTitle": "Inget sparat än",
+    "savedEmptyBody": "Tryck på bokmärket på en förfrågan för att behålla den här.",
     "videoEditFailed": "Det gick inte att exportera den här videon. Avbryt för att behålla originalet.",
     "topBuilders": {
       "splitBreakdown": "{{shipped}} publicerade ({{sp}}) · {{votes}} uppröster ({{vp}}) · {{comments}} kommentarer ({{cp}}) · {{replies}} Build-svar ({{rp}})",
@@ -3570,6 +3581,8 @@
     "requestSeeIt": "Se det på Bygg"
   },
   "comments": {
+    "daysAgo_one": "{{count}} dagar sedan",
+    "daysAgo_other": "{{count}} dagar sedan",
     "attachUploadFailed": "Det gick inte att bifoga filen. Kontrollera anslutningen och försök igen.",
     "reportComment": "Rapportera kommentar",
     "reportCommentTitle": "Rapportera denna kommentar",
@@ -4851,6 +4864,13 @@
     "signalFlareTo": "Signalutbrott till {{people}} personer"
   },
   "work": {
+    "deadlinePresets": {
+      "h6": "6 timmar",
+      "h12": "12 timmar",
+      "d1": "1 dag",
+      "d2": "2 dagar",
+      "w1": "1 vecka"
+    },
     "integrity": {
       "totalBudget": "Total budget",
       "reputationNotice": "Reputation stödjer detta belöningssystem. Postaren betalar accepterat arbete direkt; betalningen registreras efter att överföringen bekräftats.",
@@ -10360,6 +10380,33 @@
       "resetGeometry": "Återställ formgeometri"
     },
     "elements": {
+      "category": {
+        "lines": "Linjer",
+        "arrows": "Pilar",
+        "frames": "Ramar",
+        "bubbles": "Pratbubblor",
+        "badges": "Märken",
+        "stickers": "Klistermärken"
+      },
+      "preset": {
+        "rectangle": "Rektangel",
+        "circle": "Cirkel",
+        "triangle": "Triangel",
+        "diamond": "Romb",
+        "polygon": "Polygon",
+        "star": "Stjärna",
+        "heart": "Hjärta",
+        "cross": "Kors",
+        "line": "Linje",
+        "connector": "Koppling",
+        "arrow": "Pil",
+        "frame": "Ram",
+        "speechBubble": "Pratbubbla",
+        "burst": "Explosion",
+        "seal": "Sigill",
+        "ribbon": "Band",
+        "sticker": "Klistermärke"
+      },
       "shapes": "Former",
       "hint": "Klicka på en form för att lägga till den på sidan. Dra i sidohandtagen för att sträcka den och i hörnen för att ändra storlek.",
       "downloadFile": "Ladda ner elementfil",
@@ -21370,5 +21417,13 @@
   "chatReactions": {
     "oneNamed": "{{name}} reagerade med {{emoji}} på ditt meddelande",
     "one": "Reagerade med {{emoji}} på ditt meddelande"
+  },
+  "hiddenAccounts": {
+    "title": "Ignorerade, blockerade och inte intresserad",
+    "desc": "Personer du har ignorerat eller blockerat, och de du ser färre inlägg från",
+    "notInterested": "Inte intresserad",
+    "notInterestedHint": "Du ser färre inlägg från dessa personer. De får aldrig veta det.",
+    "notInterestedEmpty": "Ingen här än.",
+    "showAgain": "Visa igen"
   }
 }

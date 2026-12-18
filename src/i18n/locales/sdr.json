@@ -1,4 +1,10 @@
 {
+  "chatBubble": {
+    "title": "बबल का रंग",
+    "allTitle": "सभी चैट के लिए बबल का रंग",
+    "allHint": "हर चैट में आपके अपने संदेशों को रंग देता है। किसी चैट का अपना रंग फिर भी प्राथमिक रहता है।",
+    "resetTheme": "थीम के डिफ़ॉल्ट पर रीसेट करें"
+  },
   "chat": {
     "invalidFile": "यह चैट अटैचमेंट समर्थित नहीं है।",
     "emptyFile": "यह फ़ाइल खाली है।",
@@ -851,6 +857,7 @@
     "gasSponsorshipFailed": "ई लेनदेन के स्पॉन्सर नी करल जाय पारलक। एक पल में फिर से कोसिस करा।"
   },
   "nav": {
+    "nftMarket": "NFT आउर फ्रैक्शन",
     "launchpad": "लॉन्चपैड",
     "findWords": {
       "home": "फीड, टाइमलाइन, नावा पोस्ट, तोर ले, फॉलो करल, पहिला पन्ना",
@@ -972,6 +979,7 @@
     "affiliate": "एफिलिएट"
   },
   "feed": {
+    "repostedBy": "{{name}} फिर से पोस्ट करलक",
     "viewProfile": "{{name}} के प्रोफाइल को देखें",
     "home": "होम",
     "videos": "Videolar",
@@ -1240,12 +1248,12 @@
     "systemLight": "सिस्टम उजर",
     "colourful": "Colourful",
     "immersive": "Immersive",
-    "cosmic": "Cosmic Pixels",
+    "cosmic": "ब्रह्मांड पिक्सेल",
     "glass": "Glass",
     "hazy": "Hazy Nights",
     "swarms": "Swarms",
     "lavalamp": "लावा लैंप",
-    "winter": "Winter Drops",
+    "winter": "जाड़ा कर बूंद",
     "war": "War",
     "osaka": "Osaka",
     "jungle": "Jungle",
@@ -2514,6 +2522,9 @@
     "followBack": "Follow Back"
   },
   "features": {
+    "savedFilter": "सेव करल",
+    "savedEmptyTitle": "अभी तक कुछ सेव नी करल हय",
+    "savedEmptyBody": "कोनो अनुरोध के इहाँ रखेक ले ओकर बुकमार्क के दबावा।",
     "videoEditFailed": "ई वीडियो बाहर निर्यात नई हो पाइलक। असली वाला रखे खातिर रद्द करा।",
     "topBuilders": {
       "splitBreakdown": "{{shipped}} प्रकाशित ({{sp}}) · {{votes}} अपवोट ({{vp}}) · {{comments}} टिप्पणियाँ ({{cp}}) · {{replies}} Build जवाब ({{rp}})",
@@ -3540,6 +3551,8 @@
     "requestSeeIt": "बनावे में देखू"
   },
   "comments": {
+    "daysAgo_one": "{{count}} din pahile",
+    "daysAgo_other": "{{count}} din pahile",
     "attachUploadFailed": "वह फ़ाइल अटैच नहीं हो सकी। अपना कनेक्शन जाँचें और फिर से कोशिश करें।",
     "reportComment": "टिप्पणी कर सिकायत करा",
     "reportCommentTitle": "ई टिप्पणी कर सिकायत करा",
@@ -4821,6 +4834,13 @@
     "signalFlareTo": "{{people}} लोग के सिग्नल फ्लेयर"
   },
   "work": {
+    "deadlinePresets": {
+      "h6": "६ घंटा",
+      "h12": "१२ घंटा",
+      "d1": "१ दिन",
+      "d2": "२ दिन",
+      "w1": "१ हफ्ता"
+    },
     "integrity": {
       "totalBudget": "कुल बजट",
       "reputationNotice": "Reputation backs this bounty. The poster pays accepted work directly; payment is recorded after the transfer confirms.",
@@ -10330,6 +10350,33 @@
       "resetGeometry": "Shape geometry reset kare"
     },
     "elements": {
+      "category": {
+        "lines": "रेखा मन",
+        "arrows": "तीर",
+        "frames": "फ्रेम",
+        "bubbles": "बात कर बुलबुला",
+        "badges": "बैज",
+        "stickers": "स्टिकर"
+      },
+      "preset": {
+        "rectangle": "आयत",
+        "circle": "गोला",
+        "triangle": "त्रिभुज",
+        "diamond": "हीरा",
+        "polygon": "बहुभुज",
+        "star": "तारा",
+        "heart": "दिल",
+        "cross": "क्रॉस",
+        "line": "रेखा",
+        "connector": "कनेक्टर",
+        "arrow": "तीर",
+        "frame": "फ्रेम",
+        "speechBubble": "बात कर बुलबुला",
+        "burst": "धमाका",
+        "seal": "मोहर",
+        "ribbon": "रिबन",
+        "sticker": "स्टिकर"
+      },
       "shapes": "आकार",
       "hint": "पेज में जोड़ेक ले आकार पर क्लिक करा। खींचेक ले बगल के हैंडल, साइज बदलेक ले कोना खींचा।",
       "downloadFile": "Element file download kare",
@@ -21340,5 +21387,13 @@
   "chatReactions": {
     "oneNamed": "{{name}} तोहर मैसेज में {{emoji}} रिएक्ट करलक",
     "one": "तोहर मैसेज में {{emoji}} रिएक्ट करलक"
+  },
+  "hiddenAccounts": {
+    "title": "म्यूट, ब्लॉक और रुचि नहीं",
+    "desc": "जिन्हें आपने म्यूट या ब्लॉक किया, और जिनकी पोस्ट आप कम देखते हैं",
+    "notInterested": "रुचि नहीं",
+    "notInterestedHint": "आप इन लोगों की पोस्ट कम देखते हैं। उन्हें कभी नहीं बताया जाता।",
+    "notInterestedEmpty": "अभी यहाँ कोई नहीं है।",
+    "showAgain": "फिर से दिखाएँ"
   }
 }

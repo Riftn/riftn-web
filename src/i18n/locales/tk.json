@@ -1,4 +1,10 @@
 {
+  "chatBubble": {
+    "title": "Köpürjik reňki",
+    "allTitle": "Ähli söhbetdeşlikler üçin köpürjik reňki",
+    "allHint": "Her söhbetdeşlikde öz habarlaryňyzy reňkleýär. Söhbetdeşligiň öz reňki henizem öňde durýar.",
+    "resetTheme": "Temanyň adaty reňkine gaýtar"
+  },
   "chat": {
     "invalidFile": "Goldanylmaýan çat goşundysy.",
     "emptyFile": "Bu faýl boş.",
@@ -776,6 +782,7 @@
     "gasSponsorshipFailed": "Bu amalyň çykdajysy tölenip bilinmedi. Haýyş, biraz wagtdan synanyşyň."
   },
   "nav": {
+    "nftMarket": "NFT-ler we paýlar",
     "launchpad": "Launchpad",
     "findWords": {
       "home": "lenta, wagt çyzgysy, soňky ýazgylar, siziň üçin, yzarlanýanlar, baş sahypa",
@@ -897,6 +904,7 @@
     "affiliate": "Hyzmatdaş"
   },
   "feed": {
+    "repostedBy": "{{name}} gaýtadan paýlaşdy",
     "viewProfile": "Açylýan profily: {{name}}",
     "home": "Baş sahypa",
     "videos": "Wideolar",
@@ -1165,12 +1173,12 @@
     "systemLight": "Ulgam Ýagty",
     "colourful": "Colourful",
     "immersive": "Immersive",
-    "cosmic": "Cosmic Pixels",
+    "cosmic": "Kosmik pikseller",
     "glass": "Glassy",
     "hazy": "Dumanly gijeler",
     "swarms": "Sürüler",
     "lavalamp": "Lava çyrasy",
-    "winter": "Winter Drops",
+    "winter": "Gyş damjalary",
     "war": "Uruş",
     "osaka": "Osaka",
     "jungle": "Jeňňel",
@@ -2439,6 +2447,9 @@
     "followBack": "Arkadan takip et"
   },
   "features": {
+    "savedFilter": "Saklananlar",
+    "savedEmptyTitle": "Entek hiç zat saklanmady",
+    "savedEmptyBody": "Haýyşy şu ýerde saklamak üçin onuň bellik belgisine basyň.",
     "videoEditFailed": "Bu wideony eksport edip bolmady. Asyl nusgasyny saklamak üçin «Ýatyr» düwmesine basyň.",
     "topBuilders": {
       "splitBreakdown": "{{shipped}} çykaryldy ({{sp}}) · {{votes}} goldaw sesi ({{vp}}) · {{comments}} teswir ({{cp}}) · {{replies}} Build jogaby ({{rp}})",
@@ -3544,6 +3555,8 @@
     "requestSeeIt": "Ony Gurnamak sahypasynda görüň"
   },
   "comments": {
+    "daysAgo_one": "{{count}} gün ozal",
+    "daysAgo_other": "{{count}} gün ozal",
     "attachUploadFailed": "Bu faýly goşup bolmady. Baglanyşygyňy barla we täzeden synan.",
     "reportComment": "Komentary habar beriň",
     "reportCommentTitle": "Bu barada gürrüň beriň",
@@ -4826,6 +4839,13 @@
     "goldenHourStarted": "Altyn sagat {{minutes}} minut dowam edýär — indi goýýan her zadyňyz iki esse artar"
   },
   "work": {
+    "deadlinePresets": {
+      "h6": "6 sagat",
+      "h12": "12 sagat",
+      "d1": "1 gün",
+      "d2": "2 gün",
+      "w1": "1 hepde"
+    },
     "integrity": {
       "totalBudget": "Umumy býujet",
       "reputationNotice": "Onuň abraýy bu merhemeti tassyklaýar. Poster kabul edilen işi derrew töleýär; pul köçürme tassyklanandan soň ýazylypdyr.",
@@ -10335,6 +10355,33 @@
       "resetGeometry": "Şekil geometriýasyny gaýd et"
     },
     "elements": {
+      "category": {
+        "lines": "Çyzyklar",
+        "arrows": "Oklar",
+        "frames": "Çarçuwalar",
+        "bubbles": "Gürrüň köpürjikleri",
+        "badges": "Nyşanlar",
+        "stickers": "Stikerler"
+      },
+      "preset": {
+        "rectangle": "Gönüburçluk",
+        "circle": "Tegelek",
+        "triangle": "Üçburçluk",
+        "diamond": "Romb",
+        "polygon": "Köpburçluk",
+        "star": "Ýyldyz",
+        "heart": "Ýürek",
+        "cross": "Haç",
+        "line": "Çyzyk",
+        "connector": "Birikdiriji",
+        "arrow": "Ok",
+        "frame": "Çarçuwa",
+        "speechBubble": "Gürrüň köpürjigi",
+        "burst": "Partlama",
+        "seal": "Möhür",
+        "ribbon": "Lenta",
+        "sticker": "Stiker"
+      },
       "shapes": "Şekiller",
       "hint": "Sahypa goşmak üçin şekile basyň. Uzaltmak üçin gapdal tutawaçlary, ölçegini üýtgetmek üçin burçlary süýşüriň.",
       "downloadFile": "Element faýlyny indir",
@@ -21345,5 +21392,13 @@
   "chatReactions": {
     "oneNamed": "{{name}} habaryňyza {{emoji}} reaksiýa berdi",
     "one": "Habaryňyza {{emoji}} reaksiýa berdi"
+  },
+  "hiddenAccounts": {
+    "title": "Sessiz, petiklenen we gyzyklanmaýaryn",
+    "desc": "Sessiz eden ýa-da petiklän adamlaryňyz we ýazgylaryny azrak görýän adamlaryňyz",
+    "notInterested": "Gyzyklanmaýaryn",
+    "notInterestedHint": "Bu adamlaryň ýazgylaryny azrak görýärsiňiz. Olara hiç haçan habar berilmeýär.",
+    "notInterestedEmpty": "Bu ýerde entek hiç kim ýok.",
+    "showAgain": "Ýene görkez"
   }
 }

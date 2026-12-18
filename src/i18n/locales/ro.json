@@ -1,4 +1,10 @@
 {
+  "chatBubble": {
+    "title": "Culoarea bulei",
+    "allTitle": "Culoarea bulei pentru toate conversațiile",
+    "allHint": "Colorează propriile mesaje în fiecare conversație. Culoarea proprie a unei conversații are în continuare prioritate.",
+    "resetTheme": "Resetează la culoarea implicită a temei"
+  },
   "chat": {
     "invalidFile": "Atașament de chat neacceptat.",
     "emptyFile": "Acest fișier este gol.",
@@ -777,6 +783,7 @@
     "gasSponsorshipFailed": "Această tranzacție nu a putut fi acoperită. Încearcă din nou peste un moment."
   },
   "nav": {
+    "nftMarket": "NFT-uri și fracțiuni",
     "launchpad": "Platformă de lansare",
     "findWords": {
       "home": "flux, cronologie, ultimele postări, pentru tine, urmăriți, prima pagină",
@@ -898,6 +905,7 @@
     "affiliate": "Afiliere"
   },
   "feed": {
+    "repostedBy": "{{name}} a repostat",
     "viewProfile": "Afișează profilul lui {{name}}",
     "home": "Acasă",
     "videos": "Videoclipuri",
@@ -2460,6 +2468,9 @@
     "followBack": "Urmăriți înapoi"
   },
   "features": {
+    "savedFilter": "Salvate",
+    "savedEmptyTitle": "Nimic salvat încă",
+    "savedEmptyBody": "Atinge marcajul unei solicitări pentru a o păstra aici.",
     "videoEditFailed": "Nu s-a putut exporta acest videoclip. Anulează pentru a păstra originalul.",
     "topBuilders": {
       "splitBreakdown": "{{shipped}} publicate ({{sp}}) · {{votes}} voturi pozitive ({{vp}}) · {{comments}} comentarii ({{cp}}) · {{replies}} răspunsuri Build ({{rp}})",
@@ -3565,6 +3576,8 @@
     "requestSeeIt": "Vezi pe Construire"
   },
   "comments": {
+    "daysAgo_one": "{{count}} zi înainte",
+    "daysAgo_other": "{{count}} zile în urmă",
     "attachUploadFailed": "Fișierul nu a putut fi atașat. Verifică-ți conexiunea și încearcă din nou.",
     "reportComment": "Raportează un comentariu",
     "reportCommentTitle": "Raportează acest comentariu",
@@ -4846,6 +4859,13 @@
     "goldenHourStarted": "Golden Hour rulează timp de {{minutes}} minute — tot ce postezi acum contează dublu"
   },
   "work": {
+    "deadlinePresets": {
+      "h6": "6 ore",
+      "h12": "12 ore",
+      "d1": "1 zi",
+      "d2": "2 zile",
+      "w1": "1 săptămână"
+    },
     "integrity": {
       "totalBudget": "Buget total",
       "reputationNotice": "Reputația sprijină această ofertă. Postatorul plătește munca acceptată direct; plata este înregistrată după ce transferul confirmă.",
@@ -10355,6 +10375,33 @@
       "resetGeometry": "Resetați geometria formei"
     },
     "elements": {
+      "category": {
+        "lines": "Linii",
+        "arrows": "Săgeți",
+        "frames": "Rame",
+        "bubbles": "Baloane de dialog",
+        "badges": "Insigne",
+        "stickers": "Autocolante"
+      },
+      "preset": {
+        "rectangle": "Dreptunghi",
+        "circle": "Cerc",
+        "triangle": "Triunghi",
+        "diamond": "Romb",
+        "polygon": "Poligon",
+        "star": "Stea",
+        "heart": "Inimă",
+        "cross": "Cruce",
+        "line": "Linie",
+        "connector": "Conector",
+        "arrow": "Săgeată",
+        "frame": "Ramă",
+        "speechBubble": "Balon de dialog",
+        "burst": "Explozie",
+        "seal": "Sigiliu",
+        "ribbon": "Panglică",
+        "sticker": "Autocolant"
+      },
       "shapes": "Forme",
       "hint": "Dă clic pe o formă ca s-o adaugi în pagină. Trage de mânerele laterale ca s-o întinzi și de colțuri ca s-o redimensionezi.",
       "downloadFile": "Descarcă fișierul elementului",
@@ -21375,5 +21422,13 @@
     "contact": "Contact",
     "privacy": "Politica de confidențialitate",
     "terms": "Termeni și condiții"
+  },
+  "hiddenAccounts": {
+    "title": "Ignorați, blocați și neinteresant",
+    "desc": "Persoanele pe care le-ai ignorat sau blocat și cele de la care vezi mai puține postări",
+    "notInterested": "Nu mă interesează",
+    "notInterestedHint": "Vezi mai puține postări de la aceste persoane. Nu li se spune niciodată.",
+    "notInterestedEmpty": "Încă nu este nimeni aici.",
+    "showAgain": "Arată din nou"
   }
 }

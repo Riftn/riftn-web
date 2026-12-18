@@ -1,4 +1,10 @@
 {
+  "chatBubble": {
+    "title": "Colore della bolla",
+    "allTitle": "Colore della bolla per tutte le chat",
+    "allHint": "Colora i tuoi messaggi in ogni chat. Il colore proprio di una chat ha comunque la precedenza.",
+    "resetTheme": "Ripristina il colore del tema"
+  },
   "chat": {
     "invalidFile": "Allegato chat non supportato.",
     "emptyFile": "Questo file è vuoto.",
@@ -793,6 +799,7 @@
     "gasSponsorshipFailed": "Non è stato possibile coprire questa transazione. Riprova tra un momento."
   },
   "nav": {
+    "nftMarket": "NFT e frazioni",
     "launchpad": "Launchpad",
     "findWords": {
       "home": "home, feed, post recenti, per te, seguiti, prima pagina",
@@ -914,6 +921,7 @@
     "affiliate": "Affiliazione"
   },
   "feed": {
+    "repostedBy": "{{name}} ha ripubblicato",
     "viewProfile": "Visualizza il profilo di {{name}}",
     "home": "Casa",
     "videos": "Video",
@@ -1202,12 +1210,12 @@
     "systemLight": "Sistema Chiaro",
     "colourful": "Colorato",
     "immersive": "Immersive",
-    "cosmic": "Cosmic Pixels",
+    "cosmic": "Pixel Cosmici",
     "glass": "Glassy",
     "hazy": "Notti Nebbiose",
     "swarms": "Sciami",
     "lavalamp": "Lampada di lava",
-    "winter": "Winter Drops",
+    "winter": "Gocce d'Inverno",
     "war": "Guerra",
     "osaka": "Osaka",
     "jungle": "Giungla",
@@ -2476,6 +2484,9 @@
     "followBack": "Segui indietro"
   },
   "features": {
+    "savedFilter": "Salvati",
+    "savedEmptyTitle": "Ancora nessun salvataggio",
+    "savedEmptyBody": "Tocca il segnalibro su una richiesta per tenerla qui.",
     "videoEditFailed": "Impossibile esportare questo video. Annulla per conservare l’originale.",
     "topBuilders": {
       "splitBreakdown": "{{shipped}} pubblicate ({{sp}}) · {{votes}} voti positivi ({{vp}}) · {{comments}} commenti ({{cp}}) · {{replies}} risposte su Build ({{rp}})",
@@ -3581,6 +3592,8 @@
     "requestSeeIt": "Vedilo in Costruisci"
   },
   "comments": {
+    "daysAgo_one": "{{count}} giorno fa",
+    "daysAgo_other": "{{count}} giorni fa",
     "attachUploadFailed": "Impossibile allegare il file. Controlla la connessione e riprova.",
     "reportComment": "Commento report",
     "reportCommentTitle": "Segnala questo commento",
@@ -4873,6 +4886,13 @@
     "goldenHourStarted": "Golden Hour in corso per {{minutes}} minuti — tutto ciò che pubblichi ora conta doppio"
   },
   "work": {
+    "deadlinePresets": {
+      "h6": "6 ore",
+      "h12": "12 ore",
+      "d1": "1 giorno",
+      "d2": "2 giorni",
+      "w1": "1 settimana"
+    },
     "integrity": {
       "totalBudget": "Budget totale",
       "reputationNotice": "La reputazione sostiene questa taglia. Il poster paga direttamente il lavoro accettato; il pagamento viene registrato dopo la conferma del trasferimento.",
@@ -10384,6 +10404,33 @@
       "resetGeometry": "Reimposta la geometria della forma"
     },
     "elements": {
+      "category": {
+        "lines": "Linee",
+        "arrows": "Frecce",
+        "frames": "Cornici",
+        "bubbles": "Fumetti",
+        "badges": "Badge",
+        "stickers": "Adesivi"
+      },
+      "preset": {
+        "rectangle": "Rettangolo",
+        "circle": "Cerchio",
+        "triangle": "Triangolo",
+        "diamond": "Rombo",
+        "polygon": "Poligono",
+        "star": "Stella",
+        "heart": "Cuore",
+        "cross": "Croce",
+        "line": "Linea",
+        "connector": "Connettore",
+        "arrow": "Freccia",
+        "frame": "Cornice",
+        "speechBubble": "Fumetto",
+        "burst": "Esplosione",
+        "seal": "Sigillo",
+        "ribbon": "Nastro",
+        "sticker": "Adesivo"
+      },
       "shapes": "Forme",
       "hint": "Fai clic su una forma per aggiungerla alla pagina. Trascina le maniglie laterali per allungarla, gli angoli per ridimensionarla.",
       "downloadFile": "Scarica il file dell'elemento",
@@ -21490,5 +21537,13 @@
     "addQuestion": "Aggiungi domanda",
     "pointsLabel": "Punti per risposta corretta",
     "attachFailed": "Il tuo post è online, ma non è stato possibile aggiungere il quiz"
+  },
+  "hiddenAccounts": {
+    "title": "Silenziati, bloccati e non mi interessa",
+    "desc": "Persone che hai silenziato o bloccato, e quelle di cui vedi meno post",
+    "notInterested": "Non mi interessa",
+    "notInterestedHint": "Vedi meno post di queste persone. Non viene mai detto loro.",
+    "notInterestedEmpty": "Ancora nessuno qui.",
+    "showAgain": "Mostra di nuovo"
   }
 }

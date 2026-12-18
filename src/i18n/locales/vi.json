@@ -1,4 +1,10 @@
 {
+  "chatBubble": {
+    "title": "Màu bong bóng",
+    "allTitle": "Màu bong bóng cho mọi cuộc trò chuyện",
+    "allHint": "Tô màu tin nhắn của bạn trong mọi cuộc trò chuyện. Màu riêng của một cuộc trò chuyện vẫn được ưu tiên.",
+    "resetTheme": "Đặt lại về mặc định của giao diện"
+  },
   "chat": {
     "invalidFile": "Tệp đính kèm không được hỗ trợ.",
     "emptyFile": "Tệp này trống.",
@@ -797,6 +803,7 @@
     "gasSponsorshipFailed": "Không thể tài trợ cho giao dịch này. Vui lòng thử lại sau giây lát."
   },
   "nav": {
+    "nftMarket": "NFT & Phân đoạn",
     "launchpad": "Bệ phóng",
     "findWords": {
       "home": "trang chủ, bảng tin, bài mới nhất, dành cho bạn, đang theo dõi, trang nhất",
@@ -918,6 +925,7 @@
     "affiliate": "Tiếp thị liên kết"
   },
   "feed": {
+    "repostedBy": "{{name}} đã đăng lại",
     "viewProfile": "Xem hồ sơ của {{name}}",
     "home": "Trang chủ",
     "videos": "Video",
@@ -1206,12 +1214,12 @@
     "systemLight": "Hệ thống sáng",
     "colourful": "Đầy màu sắc",
     "immersive": "Immersive",
-    "cosmic": "Cosmic Pixels",
+    "cosmic": "Điểm ảnh Vũ trụ",
     "glass": "Thủy tinh",
     "hazy": "Đêm mờ sương",
     "swarms": "Swarms",
     "lavalamp": "Đèn dung nham",
-    "winter": "Winter Drops",
+    "winter": "Giọt Mùa Đông",
     "war": "Chiến tranh",
     "osaka": "Osaka",
     "jungle": "Rừng rậm",
@@ -2490,6 +2498,9 @@
     "followBack": "Theo dõi lại"
   },
   "features": {
+    "savedFilter": "Đã lưu",
+    "savedEmptyTitle": "Chưa lưu gì",
+    "savedEmptyBody": "Nhấn vào dấu trang trên một yêu cầu để giữ nó ở đây.",
     "videoEditFailed": "Không thể xuất video này. Hủy để giữ bản gốc.",
     "topBuilders": {
       "splitBreakdown": "{{shipped}} đã phát hành ({{sp}}) · {{votes}} lượt ủng hộ ({{vp}}) · {{comments}} bình luận ({{cp}}) · {{replies}} phản hồi Build ({{rp}})",
@@ -3595,6 +3606,8 @@
     "requestSeeIt": "Xem trên Xây dựng"
   },
   "comments": {
+    "daysAgo_one": "{{count}} ngày trước",
+    "daysAgo_other": "{{count}} ngày trước",
     "attachUploadFailed": "Không thể đính kèm tệp đó. Hãy kiểm tra kết nối và thử lại.",
     "reportComment": "Báo cáo bình luận",
     "reportCommentTitle": "Báo cáo nhận xét này",
@@ -4877,6 +4890,13 @@
     "goldenHourStarted": "Golden Hour đang chạy trong {{minutes}} phút — mọi thứ bạn đăng bây giờ đều được tính gấp đôi"
   },
   "work": {
+    "deadlinePresets": {
+      "h6": "6 giờ",
+      "h12": "12 giờ",
+      "d1": "1 ngày",
+      "d2": "2 ngày",
+      "w1": "1 tuần"
+    },
     "integrity": {
       "totalBudget": "Tổng ngân sách",
       "reputationNotice": "Tín nhiệm này dựa trên bổng. Người đăng bài trả tiền cho công việc được chấp nhận trực tiếp; thanh toán được ghi lại sau khi chuyển tiền xác nhận.",
@@ -10386,6 +10406,33 @@
       "resetGeometry": "Reset hình học"
     },
     "elements": {
+      "category": {
+        "lines": "Đường kẻ",
+        "arrows": "Mũi tên",
+        "frames": "Khung",
+        "bubbles": "Bong bóng thoại",
+        "badges": "Huy hiệu",
+        "stickers": "Nhãn dán"
+      },
+      "preset": {
+        "rectangle": "Hình chữ nhật",
+        "circle": "Hình tròn",
+        "triangle": "Hình tam giác",
+        "diamond": "Hình thoi",
+        "polygon": "Đa giác",
+        "star": "Ngôi sao",
+        "heart": "Trái tim",
+        "cross": "Dấu chéo",
+        "line": "Đường kẻ",
+        "connector": "Đường nối",
+        "arrow": "Mũi tên",
+        "frame": "Khung",
+        "speechBubble": "Bong bóng thoại",
+        "burst": "Vụ nổ",
+        "seal": "Con dấu",
+        "ribbon": "Ruy băng",
+        "sticker": "Nhãn dán"
+      },
       "shapes": "Hình dạng",
       "hint": "Nhấp vào một hình để thêm vào trang. Kéo các tay cầm bên cạnh để kéo giãn, kéo các góc để đổi kích thước.",
       "downloadFile": "Tải xuống tệp phần tử",
@@ -21468,5 +21515,13 @@
   "chatReactions": {
     "oneNamed": "{{name}} đã bày tỏ {{emoji}} với tin nhắn của bạn",
     "one": "Đã bày tỏ {{emoji}} với tin nhắn của bạn"
+  },
+  "hiddenAccounts": {
+    "title": "Đã tắt tiếng, đã chặn và không quan tâm",
+    "desc": "Những người bạn đã tắt tiếng hoặc chặn, và những người bạn ít thấy bài đăng hơn",
+    "notInterested": "Không quan tâm",
+    "notInterestedHint": "Bạn sẽ thấy ít bài đăng hơn từ những người này. Họ không bao giờ được thông báo.",
+    "notInterestedEmpty": "Chưa có ai ở đây.",
+    "showAgain": "Hiển thị lại"
   }
 }

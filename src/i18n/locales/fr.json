@@ -7,6 +7,9 @@
   "charts": {"noPrevious": "Historique insuffisant pour comparer cette période", "total": "Total", "previous": "Période précédente", "change": "{{abs}} ({{pct}}%) par rapport à la période précédente", "compare": "Comparer avec la période précédente"},
   "upload": {"editVideo": "Modifier la vidéo"},
   "chatBubble": {
+    "allTitle": "Couleur des bulles pour toutes les discussions",
+    "allHint": "Colore vos propres messages dans toutes les discussions. La couleur propre à une discussion reste prioritaire.",
+    "resetTheme": "Rétablir la couleur du thème",
     "orange": "Orange",
     "pink": "Rose",
     "green": "Vert",
@@ -1589,6 +1592,7 @@
     "seoDescription": "Vois les vues, j’aime et pourboires de tes publications Riftn cette semaine, jour par jour, par rapport à la semaine dernière."
   },
   "nav": {
+    "nftMarket": "NFT et fractions",
     "dropToPinHome": "Déposez ici pour épingler à l'accueil",
     "dropToUnpinHome": "Déposez ici pour retirer de l'accueil",
     "market": "Marché",
@@ -1740,6 +1744,7 @@
     "compareRiftn": "Comparer Riftn"
   },
   "feed": {
+    "repostedBy": "{{name}} a republié",
     "viewProfile": "Afficher le profil de {{name}}",
     "home": "Accueil",
     "videos": "Vidéos",
@@ -2110,12 +2115,12 @@
     "systemLight": "Système Clair",
     "colourful": "Coloré",
     "immersive": "Immersif",
-    "cosmic": "Cosmic Pixels",
+    "cosmic": "Pixels Cosmiques",
     "glass": "Glassy",
     "hazy": "Nuits Brumeuses",
     "swarms": "Essaims",
     "lavalamp": "Lampe à lave",
-    "winter": "Winter Drops",
+    "winter": "Gouttes d'hiver",
     "war": "Guerre",
     "osaka": "Osaka",
     "jungle": "Jungle",
@@ -3572,6 +3577,9 @@
     "followBack": "Suivre en retour"
   },
   "features": {
+    "savedFilter": "Enregistrés",
+    "savedEmptyTitle": "Rien d'enregistré pour l'instant",
+    "savedEmptyBody": "Touchez le signet d'une demande pour la garder ici.",
     "videoEditFailed": "Exportation impossible. Annulez pour conserver la vidéo originale.",
     "topBuilders": {"splitBreakdown": "{{shipped}} publiées ({{sp}}) · {{votes}} votes positifs ({{vp}}) · {{comments}} commentaires ({{cp}}) · {{replies}} réponses Build ({{rp}})", "showEveryone_other": "Afficher tous les développeurs {{count}}", "showEveryone_one": "Afficher le développeur {{count}}", "you": "Vous", "votes": "Votes", "viewProfile": "Voir le profil", "title": "Top bâtisseurs", "showMore": "Voir {{n}} de plus", "showLess": "Voir moins", "shipped": "Livrées", "replyBreakdown": "{{shipped}} livraisons ({{sp}}) · {{votes}} votes positifs ({{vp}}) · {{comments}} commentaires + {{replies}} réponses ({{cp}})", "pts": "{{n}} pts", "pt": "1 pt", "points": "Points", "month": "Ce mois-ci", "join": "Publiez une idée qui sera livrée pour entrer au classement", "infoVote": "par vote sur vos demandes", "infoTitle": "Comment fonctionnent les points", "infoShipped": "par demande livrée", "infoReply": "pour votre première réponse à chaque message de l’assistant sur votre proposition (jusqu’à {{n}} par proposition)", "infoLabel": "Comment fonctionnent les points", "infoComment": "par commentaire sur la demande de quelqu'un d'autre", "gap": "{{n}} pts pour dépasser {{name}}", "comments": "Commentaires", "commentCap": "Les commentaires rapportent jusqu’à {{n}} points par période. Les réponses sur votre proposition comptent en plus, jusqu’à {{r}} points par proposition.", "allTime": "Depuis toujours"},
     "private": {"posted": "Publié en privé. Seuls vous et l'équipe pouvez le voir.", "madePrivate": "Privé. Seuls vous et l'équipe pouvez le voir.", "madePublic": "Public sur Build", "changeFailed": "Impossible de changer qui peut le voir", "bannerMine": "Privé. Seuls vous et l'équipe pouvez voir ceci.", "bannerTeam": "Privé. Seuls l'auteur et l'équipe peuvent voir ceci.", "makePublic": "Rendre public", "switch": "Privé", "switchLabel": "Privé : seuls vous et l'équipe le voyez", "hint": "Seuls vous et l'équipe le verrez. Rendez-le public sur Build quand vous voulez.", "sectionTitle": "Privé"},
@@ -4741,6 +4749,8 @@
     "requestSeeIt": "Voir dans Construire"
   },
   "comments": {
+    "daysAgo_one": "{{count}} jour avant",
+    "daysAgo_other": "{{count}} jours avant",
     "attachUploadFailed": "Impossible de joindre ce fichier. Vérifie ta connexion et réessaie.",
     "reportComment": "Signaler un commentaire",
     "reportCommentTitle": "Signaler ce commentaire",
@@ -4826,6 +4836,8 @@
     "replyPlaceholder": "Répondre à @{{name}}...",
     "composerPlaceholder": "Écrivez ici",
     "shortsPlaceholder": "Dites quelque chose...",
+    "panelCount_one": "{{formatted}} commentaire",
+    "panelCount_other": "{{formatted}} commentaires",
     "threadParts": {
       "reorder": "Réorganiser",
       "reorderHint": "Faites glisser les parties ou utilisez les flèches, puis enregistrez.",
@@ -6167,6 +6179,13 @@
     "goldenHourStarted": "Golden Hour en cours depuis {{minutes}} minutes — tout ce que vous publiez compte désormais double"
   },
   "work": {
+    "deadlinePresets": {
+      "h6": "6 heures",
+      "h12": "12 heures",
+      "d1": "1 jour",
+      "d2": "2 jours",
+      "w1": "1 semaine"
+    },
     "integrity": {
       "totalBudget": "Budget total",
       "reputationNotice": "La réputation soutient cette prime. Le poster paie le travail accepté directement ; le paiement est enregistré après que le transfert soit confirmé.",
@@ -12330,6 +12349,33 @@
       "resetGeometry": "Réinitialiser la géométrie des formes"
     },
     "elements": {
+      "category": {
+        "lines": "Lignes",
+        "arrows": "Flèches",
+        "frames": "Cadres",
+        "bubbles": "Bulles de dialogue",
+        "badges": "Badges",
+        "stickers": "Autocollants"
+      },
+      "preset": {
+        "rectangle": "Rectangle",
+        "circle": "Cercle",
+        "triangle": "Triangle",
+        "diamond": "Losange",
+        "polygon": "Polygone",
+        "star": "Étoile",
+        "heart": "Cœur",
+        "cross": "Croix",
+        "line": "Ligne",
+        "connector": "Connecteur",
+        "arrow": "Flèche",
+        "frame": "Cadre",
+        "speechBubble": "Bulle de dialogue",
+        "burst": "Éclat",
+        "seal": "Sceau",
+        "ribbon": "Ruban",
+        "sticker": "Autocollant"
+      },
       "shapes": "Formes",
       "hint": "Cliquez sur une forme pour l'ajouter à la page. Faites glisser les poignées latérales pour l'étirer, les coins pour la redimensionner.",
       "downloadFile": "Télécharger le fichier d'élément",
@@ -26971,5 +27017,13 @@
     "wholeBookPrice": "Livre entier",
     "you": "Vous",
     "yourBook": "Votre livre"
+  },
+  "hiddenAccounts": {
+    "title": "Masqués, bloqués et pas intéressé",
+    "desc": "Les personnes que vous avez masquées ou bloquées, et celles dont vous voyez moins de publications",
+    "notInterested": "Pas intéressé",
+    "notInterestedHint": "Vous voyez moins de publications de ces personnes. Elles n'en sont jamais informées.",
+    "notInterestedEmpty": "Personne pour l'instant.",
+    "showAgain": "Afficher à nouveau"
   }
 }

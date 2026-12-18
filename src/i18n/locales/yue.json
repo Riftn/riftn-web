@@ -1,4 +1,10 @@
 {
+  "chatBubble": {
+    "title": "泡泡顏色",
+    "allTitle": "所有傾偈嘅泡泡顏色",
+    "allHint": "幫你喺每個傾偈入面嘅訊息上色。個別傾偈自己揀嘅顏色仍然優先。",
+    "resetTheme": "還原做主題預設"
+  },
   "chat": {
     "invalidFile": "唔支援呢個聊天附件。",
     "emptyFile": "呢個檔案係空嘅。",
@@ -779,6 +785,7 @@
     "gasSponsorshipFailed": "呢筆交易嘅費用付唔到。請稍後再試。"
   },
   "nav": {
+    "nftMarket": "NFT 同碎片",
     "launchpad": "啟動板",
     "findWords": {
       "home": "動態, 時間線, 最新帖子, 為你推薦, 追蹤緊, 首頁",
@@ -900,6 +907,7 @@
     "affiliate": "推廣聯盟"
   },
   "feed": {
+    "repostedBy": "{{name}} 轉發咗",
     "viewProfile": "睇下 {{name}} 嘅個人檔案",
     "home": "主頁",
     "videos": "影片",
@@ -2462,6 +2470,9 @@
     "followBack": "追隨返"
   },
   "features": {
+    "savedFilter": "已收藏",
+    "savedEmptyTitle": "仲未收藏任何嘢",
+    "savedEmptyBody": "撳請求上面嘅書籤，就可以留喺呢度。",
     "videoEditFailed": "匯出唔到呢條片。撳取消保留原本嗰條。",
     "topBuilders": {
       "splitBreakdown": "{{shipped}} 個已推出 ({{sp}}) · {{votes}} 個讚好 ({{vp}}) · {{comments}} 個留言 ({{cp}}) · {{replies}} 個 Build 回覆 ({{rp}})",
@@ -3567,6 +3578,8 @@
     "requestSeeIt": "喺建立睇吓佢"
   },
   "comments": {
+    "daysAgo_one": "{{count}} 天前",
+    "daysAgo_other": "{{count}} 天前",
     "attachUploadFailed": "附加唔到呢個檔案。請檢查網絡連線再試一次。",
     "reportComment": "舉報留言",
     "reportCommentTitle": "舉報此留言",
@@ -4848,6 +4861,13 @@
     "goldenHourStarted": "Golden Hour 進行緊 {{minutes}} 分鐘 — 你而家發佈嘅所有內容都會計雙倍"
   },
   "work": {
+    "deadlinePresets": {
+      "h6": "6 個鐘",
+      "h12": "12 個鐘",
+      "d1": "1 日",
+      "d2": "2 日",
+      "w1": "1 星期"
+    },
     "integrity": {
       "totalBudget": "總預算",
       "reputationNotice": "名聲支持這個獎金。發佈者直接支付接受的工作；支付記錄在轉帳確認後。",
@@ -10357,6 +10377,33 @@
       "resetGeometry": "重設形狀幾何"
     },
     "elements": {
+      "category": {
+        "lines": "線條",
+        "arrows": "箭咀",
+        "frames": "邊框",
+        "bubbles": "對話氣泡",
+        "badges": "徽章",
+        "stickers": "貼紙"
+      },
+      "preset": {
+        "rectangle": "長方形",
+        "circle": "圓形",
+        "triangle": "三角形",
+        "diamond": "菱形",
+        "polygon": "多邊形",
+        "star": "星形",
+        "heart": "心形",
+        "cross": "十字",
+        "line": "線條",
+        "connector": "連接線",
+        "arrow": "箭咀",
+        "frame": "邊框",
+        "speechBubble": "對話氣泡",
+        "burst": "爆炸",
+        "seal": "印章",
+        "ribbon": "絲帶",
+        "sticker": "貼紙"
+      },
       "shapes": "形狀",
       "hint": "撳一下形狀就可以加入頁面。拖曳兩側控點拉闊，拖曳四角調整大小。",
       "downloadFile": "下載元素檔案",
@@ -21367,5 +21414,13 @@
   "chatReactions": {
     "oneNamed": "{{name}} 對你嘅訊息回應咗 {{emoji}}",
     "one": "對你嘅訊息回應咗 {{emoji}}"
+  },
+  "hiddenAccounts": {
+    "title": "已靜音、已封鎖同唔感興趣",
+    "desc": "你靜音或者封鎖咗嘅人，同埋你少睇佢哋帖文嘅人",
+    "notInterested": "唔感興趣",
+    "notInterestedHint": "你會少睇到呢啲人嘅帖文。佢哋唔會收到通知。",
+    "notInterestedEmpty": "暫時未有人。",
+    "showAgain": "再顯示"
   }
 }

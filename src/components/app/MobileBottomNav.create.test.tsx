@@ -60,7 +60,7 @@ vi.mock('@/hooks/use-wallet-profiles', () => ({ useWalletProfiles: () => ({}) })
 vi.mock('@/hooks/use-feature-requests', () => ({
   useFeatureRequests: () => ({}), useShippedFeatures: () => ({}), useInProgressFeatures: () => ({}),
   useNotFeasibleFeatures: () => ({}), useFeatureRequest: () => ({}), useUserVotes: () => ({}),
-  useVoteFeatureRequest: () => ({}), useFeatureCounts: () => ({}), useSubmitFeatureRequest: () => ({}), usePrivateFeatureRequests: () => ({}),
+  useVoteFeatureRequest: () => ({}), useFeatureCounts: () => ({}), useSubmitFeatureRequest: () => ({}), usePrivateFeatureRequests: () => ({}), useFeatureRequestsByIds: () => ({}),
 }));
 
 it('takes a queued-board reader to the existing request field on every tap', () => {

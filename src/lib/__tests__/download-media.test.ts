@@ -25,5 +25,5 @@ it('reports a failed HTTP response instead of saving an error page as a photo', 
 });
 
 it('uses the original image extension even with signed URL parameters', () => {
-  expect(imageDownloadName('https://cdn.example/photo.webp?token=1', '123', 1)).toBe('dehub-123-2.webp');
+  expect(imageDownloadName('https://cdn.example/photo.webp?token=1', '123', 1)).toBe('riftn-123-2.webp');
 });

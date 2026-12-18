@@ -6,7 +6,7 @@ vi.mock('sonner', () => ({ toast: { error: toastError, info: vi.fn() } }));
 vi.mock('@/lib/stage-recording-source', () => ({ playableStageRecording: async (_id: string, url: string) => url }));
 vi.mock('@/lib/audio-session', () => ({ requestPlaybackAudioSession: vi.fn() }));
 vi.mock('@/lib/media-session', () => ({ claimMediaSession: vi.fn(), releaseMediaSession: vi.fn(), setMediaSessionPlaying: vi.fn(), setMediaSessionPosition: vi.fn() }));
-vi.mock('@/lib/video-preferences', () => ({ PLAYBACK_RATES: [1, 1.5, 2] }));
+vi.mock('@/lib/video-preferences', () => ({ playbackRates: () => [1, 1.5, 2], nextPlaybackRate: (r: number) => (r === 1 ? 1.5 : r === 1.5 ? 2 : 1) }));
 vi.mock('@/i18n/copy', () => ({ translateCopy: (_key: string, options: { defaultValue: string }) => options.defaultValue }));
 
 afterEach(() => { vi.unstubAllGlobals(); vi.restoreAllMocks(); });

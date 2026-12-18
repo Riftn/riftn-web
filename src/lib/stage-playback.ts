@@ -40,7 +40,7 @@
 import { supabase } from '@/integrations/supabase/client';
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
-import { PLAYBACK_RATES } from '@/lib/video-preferences';
+import { nextPlaybackRate, playbackRates, type PlaybackRate } from '@/lib/video-preferences';
 import { requestPlaybackAudioSession } from '@/lib/audio-session';
 import { playableStageRecording } from '@/lib/stage-recording-source';
 import {
@@ -143,7 +143,7 @@ const RATE_KEY = 'stage-recording-rate';
 function readStoredRate(): number {
   try {
     const n = Number(localStorage.getItem(RATE_KEY));
-    if (PLAYBACK_RATES.includes(n as (typeof PLAYBACK_RATES)[number])) return n;
+    if (playbackRates().includes(n as PlaybackRate)) return n;
   } catch {}
   return 1;
 }
@@ -162,10 +162,9 @@ export function setStageRecordingRate(rate: number) {
   applyRateToElement();
 }
 
-/** Step through PLAYBACK_RATES and land on the new rate. */
+/** Step through the player speeds and land on the new rate. */
 export function cycleStageRecordingRate(): number {
-  const idx = PLAYBACK_RATES.indexOf(state.rate as (typeof PLAYBACK_RATES)[number]);
-  const next = PLAYBACK_RATES[(idx + 1) % PLAYBACK_RATES.length];
+  const next = nextPlaybackRate(state.rate);
   setStageRecordingRate(next);
   return next;
 }

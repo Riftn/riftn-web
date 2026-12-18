@@ -5,6 +5,7 @@ import ChatIcon from '@/components/ui/cut-icons/chat';
 import MicOff from '@/components/ui/cut-icons/mic-off';
 import Volume2 from '@/components/ui/cut-icons/volume';
 import Mic from '@/components/ui/cut-icons/mic';
+import Video from '@/components/ui/cut-icons/video';
 import { useTranslation } from 'react-i18next';
 import { useCall } from '@/contexts/CallContext';
 import { useMessageCallPeer } from './useMessageCallPeer';
@@ -37,6 +38,7 @@ const VoiceCallModal: React.FC = () => {
     acceptCall,
     rejectCall,
     toggleMute,
+    toggleCamera,
     isMinimized,
     minimizeCall,
     peerScreenOn,
@@ -142,6 +144,10 @@ const VoiceCallModal: React.FC = () => {
             }}
             active={isMuted}
           />
+          {/* Turn this into a video call, while it rings or once answered. */}
+          {isCallActive || (isRinging && !isIncoming) ? (
+            <CallControl icon={Video} label={t('calls.camera')} onClick={toggleCamera} />
+          ) : null}
           {isCallActive ? <ScreenShareControl /> : null}
           {isCallActive ? <CallCaptionsControl /> : null}
         </CallDock>

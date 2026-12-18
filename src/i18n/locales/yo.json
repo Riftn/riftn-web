@@ -1,4 +1,10 @@
 {
+  "chatBubble": {
+    "title": "Àwọ̀ àfọ́",
+    "allTitle": "Àwọ̀ àfọ́ fún gbogbo ìjíròrò",
+    "allHint": "Ó ń fi àwọ̀ sí àwọn ìfiránṣẹ́ rẹ ní gbogbo ìjíròrò. Àwọ̀ ìjíròrò fúnra rẹ̀ ṣì ń borí.",
+    "resetTheme": "Dá padà sí àwọ̀ àkọ́kọ́ àkòrí"
+  },
   "chat": {
     "invalidFile": "A kò ṣe àtìlẹ́yìn fún àsomọ́ ìwíregbè yìí.",
     "emptyFile": "Fáìlì yìí ṣófo.",
@@ -779,6 +785,7 @@
     "gasSponsorshipFailed": "A ko le san owo idunaadura yii. Jowo gbiyanju leekansi laipe."
   },
   "nav": {
+    "nftMarket": "NFT àti Ìpín",
     "launchpad": "Launchpad",
     "findWords": {
       "home": "àkójọ, ìlà àkókò, ìfiweránṣẹ́ tuntun, fún ọ, ń tẹ̀lé, ojú-ìwé àkọ́kọ́, feed",
@@ -900,6 +907,7 @@
     "affiliate": "Alábàáṣiṣẹ́"
   },
   "feed": {
+    "repostedBy": "{{name}} tún un fi ránṣẹ́",
     "viewProfile": "Wo fáìlì {{name}}",
     "home": "Ilé",
     "videos": "Fídíò",
@@ -1168,12 +1176,12 @@
     "systemLight": "Ètò ẹ̀rọ Ìmọ́lẹ̀",
     "colourful": "Colourful",
     "immersive": "Immersive",
-    "cosmic": "Cosmic Pixels",
+    "cosmic": "Àwọn Píksẹ́lì Àgbáyé",
     "glass": "Gilasi",
     "hazy": "Òru Kùrukùru",
     "swarms": "Swarms",
     "lavalamp": "Àtùpà lava",
-    "winter": "Winter Drops",
+    "winter": "Ìkán Ìgbà Òtútù",
     "war": "Ogun",
     "osaka": "Osaka",
     "jungle": "Igbó",
@@ -2443,6 +2451,9 @@
     "followBack": "Tẹle Back"
   },
   "features": {
+    "savedFilter": "Tí a fipamọ́",
+    "savedEmptyTitle": "Kò sí ohun tí a fipamọ́ síbẹ̀",
+    "savedEmptyBody": "Tẹ àmì-ìwé lórí ìbéèrè kan láti tọ́jú rẹ̀ síbí.",
     "videoEditFailed": "A kò lè gbé fídíò yìí jáde. Fagilé láti pa ojúlówó mọ́.",
     "topBuilders": {
       "splitBreakdown": "{{shipped}} ti jáde ({{sp}}) · {{votes}} ìbò àtìlẹ́yìn ({{vp}}) · {{comments}} àsọyé ({{cp}}) · {{replies}} èsì Build ({{rp}})",
@@ -3548,6 +3559,8 @@
     "requestSeeIt": "Rí i lórí Kíkọ́"
   },
   "comments": {
+    "daysAgo_one": "{{count}} ọjọ́ sẹ́yìn",
+    "daysAgo_other": "{{count}} ọjọ́ sẹ́yìn",
     "attachUploadFailed": "A kò lè so fáìlì yẹn mọ́. Ṣàyẹ̀wò ìsopọ̀ rẹ kí o sì tún gbìyànjú.",
     "reportComment": "Iroyin asọye",
     "reportCommentTitle": "Sọ asọye yii",
@@ -4830,6 +4843,13 @@
     "goldenHourStarted": "Golden Hour ń ṣiṣẹ́ fún ìṣẹ́jú {{minutes}} — ohun gbogbo tí o bá kọ̀wé báyì yóò wá ní ẹ̀ẹ́ méjì"
   },
   "work": {
+    "deadlinePresets": {
+      "h6": "Wákàtí 6",
+      "h12": "Wákàtí 12",
+      "d1": "Ọjọ́ 1",
+      "d2": "Ọjọ́ 2",
+      "w1": "Ọ̀sẹ̀ 1"
+    },
     "integrity": {
       "totalBudget": "Àpapọ̀ ìnáwó",
       "reputationNotice": "Orúkọ rere ni ó ṣe àtìlẹ́yìn fún ẹ̀bùn yìí. Olùfìwéránṣẹ́ náà máa ń san owó iṣẹ́ tí wọ́n tẹ́wọ́ gbà tààrà; a máa ń gba ìsanwó náà sílẹ̀ lẹ́yìn tí ìgbéwọlé náà bá ti fìdí rẹ̀ múlẹ̀.",
@@ -10339,6 +10359,33 @@
       "resetGeometry": "Tún ìrísí apẹ́rẹ́ ṣe"
     },
     "elements": {
+      "category": {
+        "lines": "Àwọn ìlà",
+        "arrows": "Àwọn ọfà",
+        "frames": "Àwọn férémù",
+        "bubbles": "Àwọn àfọ́ ọ̀rọ̀",
+        "badges": "Àwọn àmì",
+        "stickers": "Àwọn sítíkà"
+      },
+      "preset": {
+        "rectangle": "Onígun mẹ́rin gígùn",
+        "circle": "Òbìrí",
+        "triangle": "Onígun mẹ́ta",
+        "diamond": "Dáyámọ́ǹdì",
+        "polygon": "Onígun púpọ̀",
+        "star": "Ìràwọ̀",
+        "heart": "Ọkàn",
+        "cross": "Àgbélébùú",
+        "line": "Ìlà",
+        "connector": "Àsopọ̀",
+        "arrow": "Ọfà",
+        "frame": "Férémù",
+        "speechBubble": "Àfọ́ ọ̀rọ̀",
+        "burst": "Ìbúgbàù",
+        "seal": "Èdìdì",
+        "ribbon": "Rìbọ́ọ̀nù",
+        "sticker": "Sítíkà"
+      },
       "shapes": "Àwọn ìrísí",
       "hint": "Tẹ ìrísí kan láti fi kún ojú-ìwé. Fa àwọn ìmúdání ẹ̀gbẹ́ láti nà án, àwọn igun láti yí ìwọ̀n rẹ̀ padà.",
       "downloadFile": "Ṣe àwọn fáìlì èròjà sílẹ̀",
@@ -21349,5 +21396,13 @@
   "chatReactions": {
     "oneNamed": "{{name}} hùwà {{emoji}} sí ìfiránṣẹ́ rẹ",
     "one": "Hùwà {{emoji}} sí ìfiránṣẹ́ rẹ"
+  },
+  "hiddenAccounts": {
+    "title": "Àwọn tí a pa lẹ́nu mọ́, tí a dí, àti tí kò wù mí",
+    "desc": "Àwọn tí o pa lẹ́nu mọ́ tàbí tí o dí, àti àwọn tí o ń rí díẹ̀ nínú àwọn ìfiránṣẹ́ wọn",
+    "notInterested": "Kò wù mí",
+    "notInterestedHint": "O ń rí àwọn ìfiránṣẹ́ díẹ̀ láti ọ̀dọ̀ àwọn ènìyàn wọ̀nyí. A kì í sọ fún wọn rárá.",
+    "notInterestedEmpty": "Kò sí ẹnìkan níbí síbẹ̀.",
+    "showAgain": "Tún fihàn"
   }
 }

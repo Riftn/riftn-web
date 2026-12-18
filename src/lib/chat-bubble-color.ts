@@ -3,8 +3,8 @@ import type { CSSProperties } from 'react';
 
 /**
  * Bubble colour for your own messages, chosen per chat and kept on this
- * device only (`riftn.chatBubbleColor.<chatId>`). Default leaves the theme's
- * own bubble. The app stores the same choice under the same key.
+ * device only (`riftn.chatBubbleColor.<chatId>`), plus one for every chat
+ * (`riftn.chatBubbleColor.*`). Default leaves the theme's own bubble. The app stores the same choice under the same key.
  */
 
 export const CHAT_BUBBLE_COLORS = ['violet', 'blue', 'teal', 'green', 'pink', 'orange'] as const;
@@ -39,7 +39,11 @@ function isColor(v: unknown): v is ChatBubbleColor {
   return typeof v === 'string' && (CHAT_BUBBLE_COLORS as readonly string[]).includes(v);
 }
 
-export function getChatBubbleColor(chatId: string | null | undefined): ChatBubbleColor | null {
+/** The Messages menu choice for every chat. A chat's own colour still wins. */
+export const ALL_CHATS_BUBBLE = '*';
+
+/** The colour set for exactly this id, without the all-chats fallback. */
+export function getOwnChatBubbleColor(chatId: string | null | undefined): ChatBubbleColor | null {
   if (!chatId) return null;
   try {
     const v = window.localStorage.getItem(PREFIX + chatId);
@@ -47,6 +51,12 @@ export function getChatBubbleColor(chatId: string | null | undefined): ChatBubbl
   } catch {
     return null;
   }
+}
+
+/** The colour a chat shows: its own, else the all-chats one, else the theme's (null). */
+export function getChatBubbleColor(chatId: string | null | undefined): ChatBubbleColor | null {
+  if (!chatId) return null;
+  return getOwnChatBubbleColor(chatId) ?? (chatId === ALL_CHATS_BUBBLE ? null : getOwnChatBubbleColor(ALL_CHATS_BUBBLE));
 }
 
 export function setChatBubbleColor(chatId: string, color: ChatBubbleColor | null): void {
@@ -71,6 +81,11 @@ function subscribe(fn: () => void) {
 
 export function useChatBubbleColor(chatId: string | null | undefined): ChatBubbleColor | null {
   return useSyncExternalStore(subscribe, () => getChatBubbleColor(chatId), () => null);
+}
+
+/** For the picker: shows Default when this chat follows the all-chats colour. */
+export function useOwnChatBubbleColor(chatId: string | null | undefined): ChatBubbleColor | null {
+  return useSyncExternalStore(subscribe, () => getOwnChatBubbleColor(chatId), () => null);
 }
 
 /** CSS variables the bubble styles read (styles/chat-bubble-look.css). */

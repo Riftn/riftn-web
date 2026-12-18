@@ -104,6 +104,12 @@ export const POSITIVE_REACTION_LIST: ReactionMeta[] = REACTION_LIST.filter((r) =
 export const NEGATIVE_REACTION_LIST: ReactionMeta[] = REACTION_LIST.filter((r) => !r.positive);
 
 /**
+ * What the tray offers on the positive side. The heart is the base reaction,
+ * so the 👍 is no longer offered; likes cast before stay counted and undoable.
+ */
+export const TRAY_POSITIVE_REACTIONS: ReactionMeta[] = POSITIVE_REACTION_LIST.filter((r) => r.key !== 'like');
+
+/**
  * Whether the thumbs-DOWN has a tray worth opening.
  *
  * It has held a single 👎 since poo crossed to the positive side, and a

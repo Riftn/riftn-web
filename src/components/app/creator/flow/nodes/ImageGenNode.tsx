@@ -103,7 +103,7 @@ export default function ImageGenNode({ id, data, selected }: NodeProps<FlowNode>
       const href = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = href;
-      a.download = `dehub-flow-${id}.png`;
+      a.download = `riftn-flow-${id}.png`;
       a.click();
       setTimeout(() => URL.revokeObjectURL(href), 30_000);
     } catch {

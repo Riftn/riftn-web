@@ -1,4 +1,10 @@
 {
+  "chatBubble": {
+    "title": "Blasenfarbe",
+    "allTitle": "Blasenfarbe für alle Chats",
+    "allHint": "Färbt deine eigenen Nachrichten in jedem Chat. Die eigene Farbe eines Chats hat weiterhin Vorrang.",
+    "resetTheme": "Auf Standard des Designs zurücksetzen"
+  },
   "chat": {
     "invalidFile": "Nicht unterstützter Chat-Anhang.",
     "emptyFile": "Diese Datei ist leer.",
@@ -796,6 +802,7 @@
     "gasSponsorshipFailed": "Diese Transaktion konnte nicht übernommen werden. Bitte versuche es gleich noch einmal."
   },
   "nav": {
+    "nftMarket": "NFTs & Bruchteile",
     "launchpad": "Launchpad",
     "findWords": {
       "home": "Startseite, Feed, neueste Beiträge, für dich, folge ich, Titelseite",
@@ -917,6 +924,7 @@
     "affiliate": "Partnerprogramm"
   },
   "feed": {
+    "repostedBy": "{{name}} hat erneut gepostet",
     "viewProfile": "Profil von {{name}} anzeigen",
     "home": "Startseite",
     "videos": "Videos",
@@ -1205,12 +1213,12 @@
     "systemLight": "System Hell",
     "colourful": "Bunt",
     "immersive": "Immersive",
-    "cosmic": "Cosmic Pixels",
+    "cosmic": "Kosmische Pixel",
     "glass": "Glasig",
     "hazy": "Dunstige Nächte",
     "swarms": "Swarms",
     "lavalamp": "Lavalampe",
-    "winter": "Winter Drops",
+    "winter": "Wintertropfen",
     "war": "Krieg",
     "osaka": "Osaka",
     "jungle": "Dschungel",
@@ -2482,6 +2490,9 @@
     "followBack": "Zurück folgen"
   },
   "features": {
+    "savedFilter": "Gespeichert",
+    "savedEmptyTitle": "Noch nichts gespeichert",
+    "savedEmptyBody": "Tippe bei einer Anfrage auf das Lesezeichen, um sie hier zu behalten.",
     "videoEditFailed": "Dieses Video konnte nicht exportiert werden. Abbrechen, um das Original beizubehalten.",
     "topBuilders": {
       "splitBreakdown": "{{shipped}} veröffentlicht ({{sp}}) · {{votes}} Upvotes ({{vp}}) · {{comments}} Kommentare ({{cp}}) · {{replies}} Build-Antworten ({{rp}})",
@@ -3587,6 +3598,8 @@
     "requestSeeIt": "In Bauen ansehen"
   },
   "comments": {
+    "daysAgo_one": "{{count}} Tag her",
+    "daysAgo_other": "{{count}} Tage her",
     "attachUploadFailed": "Die Datei konnte nicht angehängt werden. Prüfe deine Verbindung und versuche es erneut.",
     "reportComment": "Berichtskommentar",
     "reportCommentTitle": "Diesen Kommentar melden",
@@ -4881,6 +4894,13 @@
     "goldenHourStarted": "Golden Hour läuft für {{minutes}} Minuten – alles, was du jetzt postest, zählt doppelt"
   },
   "work": {
+    "deadlinePresets": {
+      "h6": "6 Stunden",
+      "h12": "12 Stunden",
+      "d1": "1 Tag",
+      "d2": "2 Tage",
+      "w1": "1 Woche"
+    },
     "integrity": {
       "totalBudget": "Gesamtbudget",
       "reputationNotice": "Reputation unterstützt diese Bounties. Der Poster zahlt die Arbeit direkt; die Zahlung wird nach der Bestätigung des Transfers aufgezeichnet.",
@@ -10404,6 +10424,33 @@
       "resetGeometry": "Formgeometrie zurücksetzen"
     },
     "elements": {
+      "category": {
+        "lines": "Linien",
+        "arrows": "Pfeile",
+        "frames": "Rahmen",
+        "bubbles": "Sprechblasen",
+        "badges": "Abzeichen",
+        "stickers": "Sticker"
+      },
+      "preset": {
+        "rectangle": "Rechteck",
+        "circle": "Kreis",
+        "triangle": "Dreieck",
+        "diamond": "Raute",
+        "polygon": "Vieleck",
+        "star": "Stern",
+        "heart": "Herz",
+        "cross": "Kreuz",
+        "line": "Linie",
+        "connector": "Verbinder",
+        "arrow": "Pfeil",
+        "frame": "Rahmen",
+        "speechBubble": "Sprechblase",
+        "burst": "Explosion",
+        "seal": "Siegel",
+        "ribbon": "Band",
+        "sticker": "Sticker"
+      },
       "shapes": "Formen",
       "hint": "Klicke auf eine Form, um sie zur Seite hinzuzufügen. Ziehe die seitlichen Griffe zum Strecken, die Ecken zum Skalieren.",
       "downloadFile": "Elementdatei herunterladen",
@@ -21510,5 +21557,13 @@
     "addQuestion": "Frage hinzufügen",
     "pointsLabel": "Punkte pro richtige Antwort",
     "attachFailed": "Dein Beitrag ist online, aber das Quiz konnte nicht hinzugefügt werden"
+  },
+  "hiddenAccounts": {
+    "title": "Stummgeschaltet, blockiert und kein Interesse",
+    "desc": "Personen, die du stummgeschaltet oder blockiert hast, und solche, von denen du weniger Beiträge siehst",
+    "notInterested": "Kein Interesse",
+    "notInterestedHint": "Du siehst weniger Beiträge von diesen Personen. Sie erfahren es nie.",
+    "notInterestedEmpty": "Noch niemand hier.",
+    "showAgain": "Wieder anzeigen"
   }
 }

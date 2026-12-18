@@ -237,7 +237,7 @@ function ReactionParticleView({ item, lane, still }: { item: ReactionParticle; l
         // text-shadow, not a drop-shadow filter: a filter on a moving glyph is
         // an offscreen repaint every frame in Safari, over a playing video.
         textShadow: '0 2px 6px rgba(0,0,0,.45)' }}
-    >{item.type === 'HEART' ? <LiveHeartGlyph size={size} /> : LIVE_REACTION_EMOJI[item.type]}</span>
+    >{item.type === 'HEART' || item.type === 'LIKE' ? <LiveHeartGlyph size={size} /> : LIVE_REACTION_EMOJI[item.type]}</span>
     {item.value ? <ValueTag item={item} size={size} lane={lane} still={still} /> : null}
   </>;
 }

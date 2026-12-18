@@ -1,4 +1,10 @@
 {
+  "chatBubble": {
+    "title": "Couleur des bulles",
+    "allTitle": "Couleur des bulles pour toutes les discussions",
+    "allHint": "Colore vos propres messages dans toutes les discussions. La couleur propre à une discussion reste prioritaire.",
+    "resetTheme": "Rétablir la couleur du thème"
+  },
   "chat": {
     "invalidFile": "Nin chat fɛn tɛ se ka ta.",
     "emptyFile": "Nin fichiye ye lankolon ye.",
@@ -680,6 +686,7 @@
     "gasSponsorshipFailed": "An ma se ka nin baara sara. I ka segin ka a lajɛ dɔɔnin kɔfɛ."
   },
   "nav": {
+    "nftMarket": "NFT ni tilayɔrɔw",
     "launchpad": "Fanga be mɔgɔ minw na, olu ka kan ka kɛ ten.",
     "reorderHint": "Bɛɛ kɔ kɔkɔ kɔ kɔkɔ",
     "reorderReset": "Ka segi ka na",
@@ -801,6 +808,7 @@
     "reorderHintGroups": "Ikon o bɛɛ minɛ ka sɔgɔ walasa ka u labɛn, walima ka u bila tab wɛrɛ kan walasa ka u feere."
   },
   "feed": {
+    "repostedBy": "{{name}} ye a lase kokura",
     "viewProfile": "{{name}} ka profil kɔrɔbɔ",
     "home": "Kɛnɛ",
     "videos": "Video",
@@ -1031,12 +1039,12 @@
     "systemLight": "Kɔrɔbɔ Kɔrɔbɔ",
     "colourful": "Colourful",
     "immersive": "Immersive",
-    "cosmic": "Cosmic Pixels",
+    "cosmic": "Sankolo pikseliw",
     "glass": "Gɛlɛya",
     "hazy": "Su fiɲɛmanw",
     "swarms": "Jama caman",
     "lavalamp": "Lava Lampu",
-    "winter": "Winter Drops",
+    "winter": "Nɛnɛ waati ji tɔniw",
     "war": "Kɛlɛ",
     "osaka": "Osaka",
     "jungle": "Kungo",
@@ -2343,6 +2351,9 @@
     "followBack": "Follow Back"
   },
   "features": {
+    "savedFilter": "Maralenw",
+    "savedEmptyTitle": "Foyi ma mara fɔlɔ",
+    "savedEmptyBody": "Ɲinini kan taamasiyɛn digi walasa k'a mara yan.",
     "videoEditFailed": "A ye ka videyo in ka fanga don. Dabila walasa i ka original mara.",
     "topBuilders": {
       "splitBreakdown": "{{shipped}} bɔra ({{sp}}) · {{votes}} sɔn kalata ({{vp}}) · {{comments}} kuma ({{cp}}) · {{replies}} Build jaabiw ({{rp}})",
@@ -3448,6 +3459,8 @@
     "requestSeeIt": "A filɛ Build kan"
   },
   "comments": {
+    "daysAgo_one": "{{count}} 1 day ago",
+    "daysAgo_other": "{{count}} 2 weeks ago",
     "attachUploadFailed": "Dosiye nin ma se ka fara a kan. I ka ɛntɛrinɛti lajɛ ka segin a kan.",
     "reportComment": "Kɔrɔbɔli kumaw",
     "reportCommentTitle": "N'i be to ka kuma dɔ fara a kan",
@@ -4730,6 +4743,13 @@
     "goldenHourStarted": "Golden Hour 跑 {{minutes}} 分钟 — 你现在发布的每一条内容都将获得双倍计数"
   },
   "work": {
+    "deadlinePresets": {
+      "h6": "lɛrɛ 6",
+      "h12": "lɛrɛ 12",
+      "d1": "tile kelen",
+      "d2": "tile fila",
+      "w1": "karan kelen"
+    },
     "integrity": {
       "totalBudget": "Wari bɛɛ lajɛlen",
       "reputationNotice": "Reputation bɛ bounty in dɛmɛ. Poster bɛ baara min sɔnna, o sarali kɛ a yɛrɛ fɛ; sarali bɛ sɛbɛn ni transfer bɛɛ bɔra.",
@@ -10212,6 +10232,33 @@
       "resetGeometry": "Jagofɛndɛɛrɛ"
     },
     "elements": {
+      "category": {
+        "lines": "Siraw",
+        "arrows": "Bìnniw",
+        "frames": "Kɛrɛw",
+        "bubbles": "Kuma bilanw",
+        "badges": "Taamasiyɛnw",
+        "stickers": "Sitikɛw"
+      },
+      "preset": {
+        "rectangle": "Kɛrɛnaani janya",
+        "circle": "Kurukuruni",
+        "triangle": "Kɛrɛsaba",
+        "diamond": "Diyamanu",
+        "polygon": "Kɛrɛcaman",
+        "star": "Dolo",
+        "heart": "Dusukun",
+        "cross": "Kurusi",
+        "line": "Sira",
+        "connector": "Ɲɔgɔnsirilan",
+        "arrow": "Bìnni",
+        "frame": "Kɛrɛ",
+        "speechBubble": "Kuma bilan",
+        "burst": "Pɛrɛnni",
+        "seal": "Taamasiyɛn fɛnɛ",
+        "ribbon": "Ruban",
+        "sticker": "Sitikɛ"
+      },
       "shapes": "Cogoyaw",
       "hint": "Cogoya dɔ digi ka a fara sɛbɛnbu kan. Kɛrɛfɛ minɛnw sama ka a janya, a kɛrɛw ka a hakɛ yɛlɛma.",
       "downloadFile": "Ka fɛɛn dɔ bila a kan",
@@ -21435,5 +21482,13 @@
   "chatReactions": {
     "oneNamed": "{{name}} ye {{emoji}} réaction kɛ i ka bataki kan",
     "one": "{{emoji}} réaction kɛra i ka bataki kan"
+  },
+  "hiddenAccounts": {
+    "title": "Mankan bɔra, sɔgɔlen ani n tɛ a fɛ",
+    "desc": "Mɔgɔ minnu i ye u mankan bɔ walima ka u sɔgɔ, ani minnu ka sɛbɛnw i bɛ ye dɔɔni",
+    "notInterested": "N tɛ a fɛ",
+    "notInterestedHint": "I bɛ nin mɔgɔw ka sɛbɛnw ye dɔɔni. U tɛ a dɔn abada.",
+    "notInterestedEmpty": "Mɔgɔ si tɛ yan fɔlɔ.",
+    "showAgain": "A jira tugun"
   }
 }

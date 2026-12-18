@@ -1,4 +1,10 @@
 {
+  "chatBubble": {
+    "title": "የአረፋ ቀለም",
+    "allTitle": "ለሁሉም ውይይቶች የአረፋ ቀለም",
+    "allHint": "በእያንዳንዱ ውይይት ውስጥ የራስዎን መልዕክቶች ቀለም ይሰጣል። የውይይቱ የራሱ ቀለም አሁንም ያሸንፋል።",
+    "resetTheme": "ወደ ገጽታው ነባሪ መልስ"
+  },
   "chat": {
     "invalidFile": "የማይደገፍ የውይይት አባሪ።",
     "emptyFile": "ይህ ፋይል ባዶ ነው።",
@@ -777,6 +783,7 @@
     "gasSponsorshipFailed": "ይህ ግብይት መደገፍ አልተቻለም። እባክዎ ከጥቂት ጊዜ በኋላ ይሞክሩ።"
   },
   "nav": {
+    "nftMarket": "NFTዎች እና ክፍልፋዮች",
     "launchpad": "ላውንችፓድ",
     "findWords": {
       "home": "ምግብ፣ የጊዜ መስመር፣ የቅርብ ልጥፎች፣ ለእርስዎ፣ የሚከተሏቸው፣ የፊት ገጽ",
@@ -898,6 +905,7 @@
     "affiliate": "አጋር"
   },
   "feed": {
+    "repostedBy": "{{name}} እንደገና አጋርቷል",
     "viewProfile": "የ {{name}} መገለጫ ይመልከቱ",
     "home": "መነሻ",
     "videos": "ቪዲዮዎች",
@@ -2440,6 +2448,9 @@
     "followBack": "ተመልሰው ይከተሉ"
   },
   "features": {
+    "savedFilter": "የተቀመጡ",
+    "savedEmptyTitle": "እስካሁን ምንም አልተቀመጠም",
+    "savedEmptyBody": "እዚህ ለማቆየት በጥያቄው ላይ ያለውን ዕልባት ይንኩ።",
     "videoEditFailed": "ይህን ቪዲዮ ወደ ውጭ መላክ አልተቻለም። ዋናውን ለማቆየት ሰርዝ።",
     "topBuilders": {
       "splitBreakdown": "{{shipped}} የተለቀቁ ({{sp}}) · {{votes}} ድጋፍ ድምጾች ({{vp}}) · {{comments}} አስተያየቶች ({{cp}}) · {{replies}} የBuild ምላሾች ({{rp}})",
@@ -3575,6 +3586,8 @@
     "requestSeeIt": "በBuild ላይ ይመልከቱት"
   },
   "comments": {
+    "daysAgo_one": "ከ{{count}} ቀን በፊት",
+    "daysAgo_other": "ከ{{count}} ቀናት በፊት",
     "attachUploadFailed": "ያንን ፋይል ማያያዝ አልተቻለም። ግንኙነትዎን ያረጋግጡና እንደገና ይሞክሩ።",
     "reportComment": "አስተያየት ሪፖርት ያድርጉ",
     "reportCommentTitle": "ይህንን አስተያየት ሪፖርት ያድርጉ",
@@ -4867,6 +4880,13 @@
     "goldenHourStarted": "Golden Hour ለ {{minutes}} ደቂቃዎች እየሮጠ ነው — የምትለጥፈው ሁሉ አሁን በእጥፍ ይቆጠራል"
   },
   "work": {
+    "deadlinePresets": {
+      "h6": "6 ሰዓት",
+      "h12": "12 ሰዓት",
+      "d1": "1 ቀን",
+      "d2": "2 ቀን",
+      "w1": "1 ሳምንት"
+    },
     "integrity": {
       "totalBudget": "ጠቅላላ በጀት",
       "reputationNotice": "አማካንቱን አማካኝነት እንደሚከተለት ነው። የተገኘበት የምርምር ድርጊት በተሳካበት የምርምር ድርጊት ተሳካበት በማለዳት የምርምር ድርጊት ተሳካበት በማለዳት",
@@ -10376,6 +10396,33 @@
       "resetGeometry": "የጂኦሜትሪ ቅርጽ ዳግም ያስጀምሩ"
     },
     "elements": {
+      "category": {
+        "lines": "መስመሮች",
+        "arrows": "ቀስቶች",
+        "frames": "ክፈፎች",
+        "bubbles": "የንግግር አረፋዎች",
+        "badges": "ባጆች",
+        "stickers": "ተለጣፊዎች"
+      },
+      "preset": {
+        "rectangle": "አራት ማዕዘን",
+        "circle": "ክብ",
+        "triangle": "ሶስት ማዕዘን",
+        "diamond": "አልማዝ",
+        "polygon": "ባለብዙ ጎን",
+        "star": "ኮከብ",
+        "heart": "ልብ",
+        "cross": "መስቀል",
+        "line": "መስመር",
+        "connector": "ማገናኛ",
+        "arrow": "ቀስት",
+        "frame": "ክፈፍ",
+        "speechBubble": "የንግግር አረፋ",
+        "burst": "ፍንዳታ",
+        "seal": "ማኅተም",
+        "ribbon": "ሪባን",
+        "sticker": "ተለጣፊ"
+      },
       "shapes": "ቅርጾች",
       "hint": "ቅርጹን ወደ ገጹ ለመጨመር ጠቅ ያድርጉ። ለመዘርጋት የጎን መያዣዎችን፣ መጠኑን ለመቀየር ማዕዘኖቹን ይጎትቱ።",
       "downloadFile": "ንጥረ ነገር ፋይል ያውርዱ",
@@ -21484,5 +21531,13 @@
     "addQuestion": "ጥያቄ ያክሉ",
     "pointsLabel": "ለአንድ ትክክለኛ መልስ የሚሰጥ ነጥብ",
     "attachFailed": "ልጥፍዎ ተለጥፏል፣ ነገር ግን ጥያቄውን መጨመር አልተቻለም"
+  },
+  "hiddenAccounts": {
+    "title": "ድምጸ-ከል፣ የታገዱ እና ፍላጎት የሌለኝ",
+    "desc": "ድምጸ-ከል ያደረጓቸው ወይም ያገዷቸው፣ እና ልጥፎቻቸውን ያነሰ የሚያዩአቸው ሰዎች",
+    "notInterested": "ፍላጎት የለኝም",
+    "notInterestedHint": "ከእነዚህ ሰዎች ያነሱ ልጥፎችን ያያሉ። በፍጹም አይነገራቸውም።",
+    "notInterestedEmpty": "እስካሁን ማንም የለም።",
+    "showAgain": "እንደገና አሳይ"
   }
 }

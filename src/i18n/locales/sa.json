@@ -1,4 +1,10 @@
 {
+  "chatBubble": {
+    "title": "बुद्बुदवर्णः",
+    "allTitle": "सर्वेषां संवादानां कृते बुद्बुदवर्णः",
+    "allHint": "प्रत्येकस्मिन् संवादे भवतः सन्देशान् वर्णयति। संवादस्य स्वीयः वर्णः अद्यापि प्रधानः।",
+    "resetTheme": "विषयस्य मूलवर्णं प्रति पुनः स्थापयतु"
+  },
   "chat": {
     "invalidFile": "असमर्थितं वार्तालाप-संलग्नकम्।",
     "emptyFile": "एषा सञ्चिका रिक्ता अस्ति।",
@@ -779,6 +785,7 @@
     "gasSponsorshipFailed": "अस्य व्यवहारस्य व्ययः वोढुं न शक्तः। कृपया अल्पकालानन्तरं प्रयत्नं कुर्वन्तु।"
   },
   "nav": {
+    "nftMarket": "NFT तथा अंशाः",
     "launchpad": "प्रक्षेपितम्",
     "findWords": {
       "home": "फीड्, समयरेखा, नूतनप्रेषणानि, भवदर्थम्, अनुसृताः, मुखपृष्ठम्",
@@ -900,6 +907,7 @@
     "affiliate": "सहयोगी"
   },
   "feed": {
+    "repostedBy": "{{name}} पुनः प्रकाशितवान्",
     "viewProfile": "{{name}} इत्यस्य प्रोफाइलं पश्यतु",
     "home": "गृहम्",
     "videos": "चलच्चित्राणि",
@@ -1168,12 +1176,12 @@
     "systemLight": "तन्त्रम् प्रकाशः",
     "colourful": "Colourful",
     "immersive": "Immersive",
-    "cosmic": "Cosmic Pixels",
+    "cosmic": "ब्रह्माण्डपिक्सेलाः",
     "glass": "शीतोष्णम्",
     "hazy": "Hazy Nights",
     "swarms": "Swarms",
     "lavalamp": "LAVA LAMP",
-    "winter": "Winter Drops",
+    "winter": "शिशिरबिन्दवः",
     "war": "War",
     "osaka": "Osaka",
     "jungle": "Jungle",
@@ -2442,6 +2450,9 @@
     "followBack": "पुनः अनुसरण करें"
   },
   "features": {
+    "savedFilter": "रक्षितानि",
+    "savedEmptyTitle": "अद्यापि किमपि न रक्षितम्",
+    "savedEmptyBody": "अनुरोधम् अत्र स्थापयितुं तस्य पुस्तकचिह्नं स्पृशतु।",
     "videoEditFailed": "एतत् चलचित्रं निर्यातयितुं न शक्यते। मूलं रक्षितुं 'रद्द' (Cancel) इति नुदतु।",
     "topBuilders": {
       "splitBreakdown": "{{shipped}} प्रकाशितानि ({{sp}}) · {{votes}} समर्थनमतानि ({{vp}}) · {{comments}} टिप्पण्यः ({{cp}}) · {{replies}} Build-उत्तराणि ({{rp}})",
@@ -3547,6 +3558,8 @@
     "requestSeeIt": "निर्मातुं पश्यतु"
   },
   "comments": {
+    "daysAgo_one": "{{count}} दिन पहले",
+    "daysAgo_other": "{{count}} दिन पहले",
     "attachUploadFailed": "तत् सञ्चिकां संलग्नं कर्तुं न शक्यते। संयोजनं परीक्ष्य पुनः प्रयतस्व।",
     "reportComment": "अहवाल टिप्पणी",
     "reportCommentTitle": "एतत् टिप्पणीं प्रेषयतु",
@@ -4829,6 +4842,13 @@
     "goldenHourStarted": "Golden Hour {{minutes}} मिनट् पर्यन्तं धावति — यत् किञ्चित् त्वं पोस्ट् करोषि इदानीं द्विगुणितं गण्यते"
   },
   "work": {
+    "deadlinePresets": {
+      "h6": "6 होराः",
+      "h12": "12 होराः",
+      "d1": "1 दिनम्",
+      "d2": "2 दिने",
+      "w1": "1 सप्ताहः"
+    },
     "integrity": {
       "totalBudget": "समग्रं धनव्ययसीमा",
       "reputationNotice": "Reputation backs this bounty. The poster pays accepted work directly; payment is recorded after the transfer confirms.",
@@ -10338,6 +10358,33 @@
       "resetGeometry": "स्वरूपाणि ज्यामिति परत करण्यासाठी"
     },
     "elements": {
+      "category": {
+        "lines": "रेखाः",
+        "arrows": "बाणाः",
+        "frames": "चौकटाः",
+        "bubbles": "संवादबुद्बुदाः",
+        "badges": "चिह्नानि",
+        "stickers": "अङ्कनपत्राणि"
+      },
+      "preset": {
+        "rectangle": "आयतः",
+        "circle": "वृत्तम्",
+        "triangle": "त्रिकोणः",
+        "diamond": "वज्रम्",
+        "polygon": "बहुभुजः",
+        "star": "तारा",
+        "heart": "हृदयम्",
+        "cross": "गुणनचिह्नम्",
+        "line": "रेखा",
+        "connector": "संयोजकः",
+        "arrow": "बाणः",
+        "frame": "चौकटः",
+        "speechBubble": "संवादबुद्बुदः",
+        "burst": "विस्फोटः",
+        "seal": "मुद्रा",
+        "ribbon": "पट्टिका",
+        "sticker": "अङ्कनपत्रम्"
+      },
       "shapes": "आकाराः",
       "hint": "पृष्ठे योजयितुम् आकारं नुदतु। विस्तारयितुं पार्श्वधारकान्, आकारं परिवर्तयितुं कोणान् कर्षतु।",
       "downloadFile": "अवयवफाईल डाउनलोड करा",
@@ -21348,5 +21395,13 @@
   "chatReactions": {
     "oneNamed": "{{name}} भवतः सन्देशे {{emoji}} इति प्रतिक्रियां कृतवान्",
     "one": "भवतः सन्देशे {{emoji}} इति प्रतिक्रिया कृता"
+  },
+  "hiddenAccounts": {
+    "title": "मौनीकृताः, अवरुद्धाः, अरुचिकराः च",
+    "desc": "ये त्वया मौनीकृताः अवरुद्धाः वा, ये च येषां प्रकाशनानि त्वं न्यूनं पश्यसि",
+    "notInterested": "रुचिः नास्ति",
+    "notInterestedHint": "एतेषां जनानां प्रकाशनानि त्वं न्यूनं पश्यसि। तेभ्यः कदापि न सूच्यते।",
+    "notInterestedEmpty": "अत्र अद्यापि कोऽपि नास्ति।",
+    "showAgain": "पुनः दर्शय"
   }
 }

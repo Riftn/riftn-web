@@ -137,6 +137,8 @@ export function useTapGestures({
   const tapTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const holdTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const taps = useRef(0);
+  /** What tap two is showing, so tap three does not draw a second heart over it. */
+  const pendingReaction = useRef<string | null>(null);
   /** Where and which pointer started the press, or null once it is disqualified. */
   const origin = useRef<{ x: number; y: number; id: number; central: boolean; single: boolean; finger?: boolean } | null>(null);
   /** A hold already acted, so the release that ends it must not also tap. */
@@ -350,9 +352,11 @@ export function useTapGestures({
         // Put back whatever the first tap did, now that it turned out to be
         // half of a double tap rather than a tap of its own.
         onUndoSingleTap?.();
-        // A finger sends the person's preferred reaction; a mouse keeps 👍.
+        // Finger or mouse, a double tap sends the person's pick (the heart
+        // unless they chose another in Settings).
         const preferred = !!from.finger;
-        const reaction = preferred ? getDoubleTapReaction() : 'like';
+        const reaction = getDoubleTapReaction();
+        pendingReaction.current = reaction;
         emitTapReactionFeedback(id, reaction, point);
         tapTimer.current = setTimeout(() => {
           tapTimer.current = null;
@@ -366,8 +370,10 @@ export function useTapGestures({
       if (tapTimer.current) clearTimeout(tapTimer.current);
       tapTimer.current = null;
       taps.current = 0;
-      // The Love feedback replaces the in-flight thumb in the renderer.
-      emitTapReactionFeedback(id, 'love', point);
+      // The Love feedback replaces the in-flight one in the renderer; when tap
+      // two already drew the heart there is nothing to replace.
+      if (pendingReaction.current !== 'love') emitTapReactionFeedback(id, 'love', point);
+      pendingReaction.current = null;
       emitTapReaction(id, 'love', point);
     },
     [disabled, id, singleTapOnly, onSingleTap, onUndoSingleTap, reset, endSpeedHold],

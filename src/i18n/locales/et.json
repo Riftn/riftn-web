@@ -1,4 +1,10 @@
 {
+  "chatBubble": {
+    "title": "Mullivärv",
+    "allTitle": "Mullivärv kõigile vestlustele",
+    "allHint": "Värvib sinu sõnumid igas vestluses. Vestluse enda värv jääb ikka peale.",
+    "resetTheme": "Lähtesta teema vaikeväärtusele"
+  },
   "chat": {
     "invalidFile": "Toetamata vestluse manus.",
     "emptyFile": "See fail on tühi.",
@@ -778,6 +784,7 @@
     "gasSponsorshipFailed": "Seda tehingut ei õnnestunud katta. Proovige hetke pärast uuesti."
   },
   "nav": {
+    "nftMarket": "NFT-d ja murdosad",
     "launchpad": "Launchpad",
     "findWords": {
       "home": "voog, ajajoon, viimased postitused, sinu jaoks, jälgitavad, avaleht",
@@ -899,6 +906,7 @@
     "affiliate": "Partnerid"
   },
   "feed": {
+    "repostedBy": "{{name}} jagas uuesti",
     "viewProfile": "Vaata kasutaja {{name}} profiili",
     "home": "Avaleht",
     "videos": "Videod",
@@ -1167,12 +1175,12 @@
     "systemLight": "Süsteem Hele",
     "colourful": "Colourful",
     "immersive": "Immersive",
-    "cosmic": "Cosmic Pixels",
+    "cosmic": "Kosmilised pikslid",
     "glass": "Klaasjas",
     "hazy": "Udused ööd",
     "swarms": "Parved",
     "lavalamp": "Laavalamp",
-    "winter": "Winter Drops",
+    "winter": "Talvetilgad",
     "war": "Sõda",
     "osaka": "Osaka",
     "jungle": "Džungel",
@@ -2441,6 +2449,9 @@
     "followBack": "Jälgi tagasi"
   },
   "features": {
+    "savedFilter": "Salvestatud",
+    "savedEmptyTitle": "Veel pole midagi salvestatud",
+    "savedEmptyBody": "Puuduta taotluse järjehoidjat, et see siia alles jätta.",
     "videoEditFailed": "Selle video eksportimine ebaõnnestus. Tühista, et originaal säiliks.",
     "topBuilders": {
       "splitBreakdown": "{{shipped}} avaldatud ({{sp}}) · {{votes}} poolthäält ({{vp}}) · {{comments}} kommentaari ({{cp}}) · {{replies}} Build-vastust ({{rp}})",
@@ -3546,6 +3557,8 @@
     "requestSeeIt": "Vaadake seda Buildis"
   },
   "comments": {
+    "daysAgo_one": "{{count}} päeva tagasi",
+    "daysAgo_other": "{{count}} päeva tagasi",
     "attachUploadFailed": "Faili ei õnnestunud lisada. Kontrolli ühendust ja proovi uuesti.",
     "reportComment": "Teata kommentaarist",
     "reportCommentTitle": "Teata sellest kommentaarist",
@@ -4838,6 +4851,13 @@
     "goldenHourStarted": "Kuldne tund kestab {{minutes}} minutit – kõik, mida praegu postitate, loendatakse kahekordselt"
   },
   "work": {
+    "deadlinePresets": {
+      "h6": "6 tundi",
+      "h12": "12 tundi",
+      "d1": "1 päev",
+      "d2": "2 päeva",
+      "w1": "1 nädal"
+    },
     "integrity": {
       "totalBudget": "Kogueelarve",
       "reputationNotice": "Reputatsioon toetab selle auhind. Postija makstab tööd otse; makse registreeritakse pärast ülekanne kinnitab.",
@@ -10347,6 +10367,33 @@
       "resetGeometry": "Taasta kujunduse geomeetria"
     },
     "elements": {
+      "category": {
+        "lines": "Jooned",
+        "arrows": "Nooled",
+        "frames": "Raamid",
+        "bubbles": "Jutumullid",
+        "badges": "Märgid",
+        "stickers": "Kleebised"
+      },
+      "preset": {
+        "rectangle": "Ristkülik",
+        "circle": "Ring",
+        "triangle": "Kolmnurk",
+        "diamond": "Romb",
+        "polygon": "Hulknurk",
+        "star": "Täht",
+        "heart": "Süda",
+        "cross": "Rist",
+        "line": "Joon",
+        "connector": "Ühendaja",
+        "arrow": "Nool",
+        "frame": "Raam",
+        "speechBubble": "Jutumull",
+        "burst": "Plahvatus",
+        "seal": "Pitser",
+        "ribbon": "Pael",
+        "sticker": "Kleebis"
+      },
       "shapes": "Kujundid",
       "hint": "Klõpsa kujundil, et see lehele lisada. Venitamiseks lohista külgmisi pidemeid, suuruse muutmiseks nurki.",
       "downloadFile": "Laadi alla elementi fail",
@@ -21456,5 +21503,13 @@
     "addQuestion": "Lisa küsimus",
     "pointsLabel": "Punktid õige vastuse eest",
     "attachFailed": "Sinu postitus on üleval, kuid viktoriini ei õnnestunud lisada"
+  },
+  "hiddenAccounts": {
+    "title": "Vaigistatud, blokeeritud ja ei huvita",
+    "desc": "Inimesed, kelle oled vaigistanud või blokeerinud, ja need, kelle postitusi näed vähem",
+    "notInterested": "Ei huvita",
+    "notInterestedHint": "Näed nende inimeste postitusi vähem. Neile ei öelda seda kunagi.",
+    "notInterestedEmpty": "Siin pole veel kedagi.",
+    "showAgain": "Näita uuesti"
   }
 }
