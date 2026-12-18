@@ -133,7 +133,21 @@ function TradeRow({
           </Button>
           </div>
         ) : (
-          <span className="text-[11px] text-white/40 shrink-0">{actionLabel}</span>
+          <div className="flex items-center gap-2 shrink-0">
+            <span className="text-[11px] text-white/40">{actionLabel}</span>
+            {secondaryLabel && (
+              <Button
+                size="sm"
+                variant="ghost"
+                onClick={onSecondary}
+                disabled={secondaryPending}
+                data-cancel-claim
+                className="text-white/60 hover:text-white text-xs h-8 px-2.5"
+              >
+                {secondaryPending ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : secondaryLabel}
+              </Button>
+            )}
+          </div>
         )}
       </div>
     </div>
@@ -218,6 +232,10 @@ export function SettlementRail({ tokenId, className }: SettlementRailProps) {
               ? t('fractions.waitingOnOwner')
               : t(trade.status === 'awaiting_delivery' ? 'fractions.waitingOnSeller' : 'fractions.waitingOnBuyer')
           }
+          // Your own free claim: you can take it back while the owner hasn't answered.
+          secondaryLabel={isFreeClaim(trade) && trade.status === 'awaiting_delivery' ? t('fractions.cancelClaim') : undefined}
+          onSecondary={() => decline.mutate(trade)}
+          secondaryPending={decline.isPending && decline.variables?.id === trade.id}
         />
       ))}
     </section>
