@@ -51,6 +51,10 @@ import { muteUser } from '@/lib/api/dehub/mutes';
 import { unfollowUser } from '@/lib/api/dehub/social';
 import { StoryComments } from './StoryComments';
 import { MomentCaption } from './MomentCaption';
+import { translateMoment, type MomentTranslation } from './moment-translate';
+import { ImageTranslationSheet } from '@/components/app/cards/ImageTranslationSheet';
+import { useUserLanguage } from '@/hooks/use-user-language';
+import Languages from '@/components/ui/cut-icons/language';
 import { StoryRoomChat, StoryRoomRows, useMomentComments } from './StoryRoomChat';
 import { toggleFollowFor } from '@/hooks/use-follow';
 import '@/styles/live-audience.css';
@@ -146,7 +150,9 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
   const [progress, setProgress] = useState(0);
   const [held, setHeld] = useState(false);
   const [typing, setTyping] = useState(false);
-  const [sheet, setSheet] = useState<null | 'viewers' | 'comments' | 'more' | 'report' | 'delete' | 'share' | 'share-dm'>(openComments ? 'comments' : null);
+  const [sheet, setSheet] = useState<null | 'viewers' | 'comments' | 'more' | 'report' | 'delete' | 'share' | 'share-dm' | 'translate'>(openComments ? 'comments' : null);
+  const { language } = useUserLanguage();
+  const [translation, setTranslation] = useState<{ id: string; loading: boolean; error: string | null; result: MomentTranslation | null } | null>(null);
   // The same sound switch as feed and post videos: a viewer who turned video
   // sound off there gets silent Moments too, until they unmute one, and that
   // choice carries back. Nobody who never touched it starts muted. A browser
@@ -628,6 +634,20 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
     if (isAuthenticated) openComposer();
     else openLoginModal({ then: openComposer });
   };
+  // Caption + words drawn on the picture, in the viewer's language.
+  const translateItem = async () => {
+    const id = item.id;
+    setTranslation({ id, loading: true, error: null, result: null });
+    setSheet('translate');
+    try {
+      const result = await translateMoment(item, language);
+      setTranslation(cur => (cur?.id === id ? { id, loading: false, error: null, result } : cur));
+    } catch {
+      setTranslation(cur => (cur?.id === id
+        ? { id, loading: false, error: t('copy.037091068590', { defaultValue: 'Translation failed' }), result: null }
+        : cur));
+    }
+  };
   const copyLink = async () => {
     try {
       await navigator.clipboard.writeText(momentUrl);
@@ -989,7 +1009,17 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
             <ShareToDmModal open url={momentUrl} aboveMoment onOpenChange={open => { if (!open) setSheet('share'); }} />
           </Suspense>
         )}
-        {sheet && sheet !== 'share-dm' && (
+        {sheet === 'translate' && translation?.id === item.id && (
+          <ImageTranslationSheet
+            isOpen
+            aboveMoment
+            onClose={() => { setSheet(null); setTranslation(null); }}
+            isLoading={translation.loading}
+            error={translation.error}
+            result={translation.result}
+          />
+        )}
+        {sheet && sheet !== 'share-dm' && sheet !== 'translate' && (
           <div data-sv-sheet-backdrop onClick={dismissSheet}>
             <div ref={sheetRef} data-sv-sheet onClick={e => e.stopPropagation()}>
               {sheet === 'viewers' && own && <ViewersList item={item} audience={audience} viewsLabel={viewsLabel} onOpen={openProfile} onClose={dismissSheet} />}
@@ -1024,6 +1054,7 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
                       <SheetButton onClick={copyLink}><Link2 className="w-[18px] h-[18px]" />{t('postOptions.copyLink', { defaultValue: 'Copy link' })}</SheetButton>
                     </>
                   )}
+                  <SheetButton onClick={() => void translateItem()}><Languages className="size-[18px]" />{t('stories.translate', { defaultValue: 'Translate' })}</SheetButton>
                   {own ? (
                     <>
                       <SheetButton onClick={() => setSheet('viewers')}>{t('stories.whoWatched', { defaultValue: 'Who watched' })}</SheetButton>
