@@ -318,6 +318,20 @@ export default function JackpotPage() {
 
         {inviting && open && isAuthenticated ? <JackpotInvite onClose={() => setInviting(false)} /> : null}
 
+        {data?.nfts ? (
+          <PageSection title={tx('nftTitle')} className="mt-3" data-jackpot-nfts>
+            <p className="text-[13px] leading-snug opacity-80">{tx('nftBody')}</p>
+            <div className="mt-3 grid grid-cols-2 gap-3">
+              {([['nftWinner', data.nfts.winner], ['nftEntry', data.nfts.entry]] as const).map(([label, art]) => (
+                <figure key={label} className="m-0 min-w-0">
+                  <img src={art.image} alt={art.name} loading="lazy" className="aspect-square w-full rounded-[10px] object-cover" />
+                  <figcaption className="mt-1.5 truncate text-[12px] font-semibold">{tx(label)}</figcaption>
+                </figure>
+              ))}
+            </div>
+          </PageSection>
+        ) : null}
+
         <PageSection title={tx('treeTitle')} className="mt-3" data-jackpot-tree-section>
           <p className="mb-3 text-[13px] leading-snug opacity-75">{tx('treeHint')}</p>
           <div ref={treeSection}>
