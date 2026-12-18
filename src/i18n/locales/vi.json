@@ -1,4 +1,10 @@
 {
+  "chatBubble": {
+    "title": "Màu bong bóng",
+    "allTitle": "Màu bong bóng cho mọi cuộc trò chuyện",
+    "allHint": "Tô màu tin nhắn của bạn trong mọi cuộc trò chuyện. Màu riêng của một cuộc trò chuyện vẫn được ưu tiên.",
+    "resetTheme": "Đặt lại về mặc định của giao diện"
+  },
   "chat": {
     "invalidFile": "Tệp đính kèm không được hỗ trợ.",
     "emptyFile": "Tệp này trống.",
@@ -797,6 +803,7 @@
     "gasSponsorshipFailed": "Không thể tài trợ cho giao dịch này. Vui lòng thử lại sau giây lát."
   },
   "nav": {
+    "nftMarket": "NFT & Phân đoạn",
     "launchpad": "Bệ phóng",
     "findWords": {
       "home": "trang chủ, bảng tin, bài mới nhất, dành cho bạn, đang theo dõi, trang nhất",
@@ -918,6 +925,7 @@
     "affiliate": "Tiếp thị liên kết"
   },
   "feed": {
+    "repostedBy": "{{name}} đã đăng lại",
     "viewProfile": "Xem hồ sơ của {{name}}",
     "home": "Trang chủ",
     "videos": "Video",
@@ -1206,12 +1214,12 @@
     "systemLight": "Hệ thống sáng",
     "colourful": "Đầy màu sắc",
     "immersive": "Immersive",
-    "cosmic": "Cosmic Pixels",
+    "cosmic": "Điểm ảnh Vũ trụ",
     "glass": "Thủy tinh",
     "hazy": "Đêm mờ sương",
     "swarms": "Swarms",
     "lavalamp": "Đèn dung nham",
-    "winter": "Winter Drops",
+    "winter": "Giọt Mùa Đông",
     "war": "Chiến tranh",
     "osaka": "Osaka",
     "jungle": "Rừng rậm",
@@ -2490,6 +2498,9 @@
     "followBack": "Theo dõi lại"
   },
   "features": {
+    "savedFilter": "Đã lưu",
+    "savedEmptyTitle": "Chưa lưu gì",
+    "savedEmptyBody": "Nhấn vào dấu trang trên một yêu cầu để giữ nó ở đây.",
     "videoEditFailed": "Không thể xuất video này. Hủy để giữ bản gốc.",
     "topBuilders": {
       "splitBreakdown": "{{shipped}} đã phát hành ({{sp}}) · {{votes}} lượt ủng hộ ({{vp}}) · {{comments}} bình luận ({{cp}}) · {{replies}} phản hồi Build ({{rp}})",
@@ -3595,6 +3606,8 @@
     "requestSeeIt": "Xem trên Xây dựng"
   },
   "comments": {
+    "daysAgo_one": "{{count}} ngày trước",
+    "daysAgo_other": "{{count}} ngày trước",
     "attachUploadFailed": "Không thể đính kèm tệp đó. Hãy kiểm tra kết nối và thử lại.",
     "reportComment": "Báo cáo bình luận",
     "reportCommentTitle": "Báo cáo nhận xét này",
@@ -21468,5 +21481,13 @@
   "chatReactions": {
     "oneNamed": "{{name}} đã bày tỏ {{emoji}} với tin nhắn của bạn",
     "one": "Đã bày tỏ {{emoji}} với tin nhắn của bạn"
+  },
+  "hiddenAccounts": {
+    "title": "Đã tắt tiếng, đã chặn và không quan tâm",
+    "desc": "Những người bạn đã tắt tiếng hoặc chặn, và những người bạn ít thấy bài đăng hơn",
+    "notInterested": "Không quan tâm",
+    "notInterestedHint": "Bạn sẽ thấy ít bài đăng hơn từ những người này. Họ không bao giờ được thông báo.",
+    "notInterestedEmpty": "Chưa có ai ở đây.",
+    "showAgain": "Hiển thị lại"
   }
 }

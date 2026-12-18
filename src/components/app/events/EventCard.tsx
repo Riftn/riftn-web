@@ -1,5 +1,7 @@
+import { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { format, isSameDay } from 'date-fns';
+import { EventTranslateControl, useEventTranslation } from './EventTranslation';
 import { Flame } from "lucide-react";
 import MapPin from "@/components/ui/cut-icons/location";
 import Users from "@/components/ui/cut-icons/communities";
@@ -19,6 +21,9 @@ interface EventCardProps {
 
 export function EventCard({ event, onClick }: EventCardProps) {
   const { t } = useTranslation();
+  const cardRef = useRef<HTMLButtonElement>(null);
+  // The card shows the title only, so only the title is translated here.
+  const translation = useEventTranslation(event.title, null, cardRef);
   const startDate = new Date(event.starts_at);
   const isPast = event.ends_at ? Date.parse(event.ends_at) <= Date.now() : startDate < new Date();
   const hasCover = !!event.cover_image_url;
@@ -37,6 +42,7 @@ export function EventCard({ event, onClick }: EventCardProps) {
 
   return (
     <button
+      ref={cardRef}
       onClick={onClick}
       className={cn(
         'w-full text-left rounded-xl border border-white/[0.08] overflow-hidden',
@@ -71,7 +77,8 @@ export function EventCard({ event, onClick }: EventCardProps) {
             {format(startDate, 'EEE, MMM d · h:mm a')}
             {event.ends_at && ` – ${format(new Date(event.ends_at), isSameDay(startDate, new Date(event.ends_at)) ? 'h:mm a' : 'MMM d, yyyy · h:mm a')}`}
           </p>
-          <h3 className="font-semibold text-white text-sm line-clamp-2">{event.title}</h3>
+          <h3 className="font-semibold text-white text-sm line-clamp-2">{translation.title}</h3>
+          <EventTranslateControl translation={translation} nested />
           {event.location && (
             <p className="text-xs text-zinc-400 flex items-center gap-1 truncate">
               <MapPin className="w-3 h-3 shrink-0" />

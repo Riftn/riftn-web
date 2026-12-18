@@ -99,6 +99,7 @@ import { ReactionOfChip, ReactionsLink } from '../remix/LazyReactionChips';
 import { StitchAttribution } from './StitchAttribution';
 import { useFollowOverrides, toggleFollowFor } from '@/hooks/use-follow';
 import { toast } from 'sonner';
+import { isPostReposted, markReposted, unmarkReposted } from '@/lib/repost-cache';
 import { CommentsSection } from './CommentsSection';
 import { TipModalLazy as TipModal } from '../modals/TipModalLazy';
 import { ReportModal } from '../modals/ReportModal';
@@ -130,7 +131,7 @@ import { useVideoFullscreen } from '@/hooks/use-video-fullscreen';
 import { useInAppVideoMini } from '@/hooks/use-in-app-video-mini';
 import '@/styles/shorts-mini.css';
 import { setVoteCache, getVoteCache } from '@/lib/vote-cache';
-import { getVideoPreferences, getPlaybackRateFor, setPlaybackRate as vpSetPlaybackRate, PLAYBACK_RATES, formatRate, useMediaMuted, useMediaLooping, setIsLooping as vpSetIsLooping, useMediaVolume, setVolume as vpSetVolume } from '@/lib/video-preferences';
+import { getVideoPreferences, getPlaybackRateFor, setPlaybackRate as vpSetPlaybackRate, nextPlaybackRate, formatRate, useMediaMuted, useMediaLooping, setIsLooping as vpSetIsLooping, useMediaVolume, setVolume as vpSetVolume } from '@/lib/video-preferences';
 import { VideoVolumeControl } from '@/components/app/video/VideoVolumeControl';
 import { videoPlaybackManager } from '@/lib/video-playback-manager';
 import { createWheelPager } from '@/lib/wheel-pager';
@@ -1917,8 +1918,7 @@ export function ShortsViewer({ scrollerHeader, onFeedMenu, feedOptions, menuOpen
   /** The playing short's <video>, for the player rows in the options menu. */
   const activePlayer = () => containerRef.current?.querySelector<HTMLVideoElement>(`[data-shorts-slide="${currentIndex}"] video`) ?? null;
   const cycleSpeed = () => {
-    const currentIdx = PLAYBACK_RATES.indexOf(getPlaybackRateFor(currentShort?.creatorId) as (typeof PLAYBACK_RATES)[number]);
-    const nextRate = PLAYBACK_RATES[(currentIdx + 1) % PLAYBACK_RATES.length];
+    const nextRate = nextPlaybackRate(getPlaybackRateFor(currentShort?.creatorId));
     // Apply to the current slide before rerendering its neighbours.
     const player = activePlayer();
     if (player) player.playbackRate = nextRate;
@@ -1935,21 +1935,38 @@ export function ShortsViewer({ scrollerHeader, onFeedMenu, feedOptions, menuOpen
     setShareSheetOpen(false);
   };
 
+  // The server's repost is a toggle, so this panel has to know which side of
+  // it the viewer is on. It used to offer "Repost" every time: a second tap
+  // quietly took the repost back off while the toast said "Reposted!" again.
+  const [repostOverride, setRepostOverride] = useState<Record<string, boolean>>({});
+  const isReposted = !!currentShort?.id && (
+    repostOverride[currentShort.id] ?? (!!currentShort.isReposted || isPostReposted(currentShort.id))
+  );
   const handleRepost = async () => {
     if (!walletAddress) { setShareSheetOpen(false); openLoginModal(); return; }
     const id = currentShort?.id;
     if (!id) return;
     const numericId = parseInt(id, 10);
     if (isNaN(numericId)) return;
-    // Optimistic: bump the counter + toast instantly, revert on failure.
-    setShareDelta(prev => prev + 1);
-    toast.success(_copy("copy.5f39b8b65253", { defaultValue: "Reposted!" }));
+    const undo = isReposted;
+    const setState = (on: boolean) => {
+      setRepostOverride(prev => ({ ...prev, [id]: on }));
+      if (on) markReposted(id); else unmarkReposted(id);
+    };
+    // Optimistic: flip the state, move the counter and toast instantly,
+    // revert on failure.
+    setState(!undo);
+    setShareDelta(prev => prev + (undo ? -1 : 1));
+    toast.success(undo
+      ? _copy("copy.6a629ab80468", { defaultValue: "Repost removed" })
+      : _copy("copy.5f39b8b65253", { defaultValue: "Reposted!" }));
     setShareSheetOpen(false);
     try {
       const { repostPost } = await import('@/lib/api/dehub');
       await repostPost(numericId);
     } catch {
-      setShareDelta(prev => prev - 1);
+      setState(undo);
+      setShareDelta(prev => prev + (undo ? 1 : -1));
       toast.error(_copy("copy.7527dc6722fc", { defaultValue: "Failed to repost" }));
     }
   };
@@ -3444,9 +3461,9 @@ export function ShortsViewer({ scrollerHeader, onFeedMenu, feedOptions, menuOpen
             <DrawerTitle className="text-white text-lg">{t('postOptions.share')}</DrawerTitle>
           </DrawerHeader>
           <div data-shorts-share-panel className="flex flex-col gap-1">
-            {shortIsPublic ? (
-              <button onClick={() => { setSharePanelOpen(false); if (!walletAddress) { openLoginModal(); return; } void handleRepost(); }} className={SHARE_ROW}>
-                <Repeat2 className="w-5 h-5" />{t('copy.f4fd9adb8f2d')}
+            {isReposted || shortIsPublic ? (
+              <button data-shorts-repost={isReposted ? 'undo' : 'repost'} onClick={() => { setSharePanelOpen(false); if (!walletAddress) { openLoginModal(); return; } void handleRepost(); }} className={SHARE_ROW}>
+                <Repeat2 className="w-5 h-5" />{isReposted ? t('postStage.undoRepost') : t('copy.f4fd9adb8f2d')}
               </button>
             ) : (
               <p className="px-4 py-3 text-sm text-white/70">{t('postVisibility.noRepost')}</p>

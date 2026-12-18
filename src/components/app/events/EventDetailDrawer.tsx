@@ -48,6 +48,7 @@ import { useNavigate } from 'react-router-dom';
 import dehubCoin from '@/assets/dehub-coin.png';
 import { FriendsAtEvent } from './FriendsAtEvent';
 import { EditEventDrawer } from './EditEventDrawer';
+import { EventTranslateControl, useEventTranslation } from './EventTranslation';
 import { ShareEntityDrawer } from '@/components/app/ShareEntityDrawer';
 import { dehubLinkFor } from '@/lib/dehub-links';
 import { profilePath } from '@/lib/profile-path';
@@ -178,6 +179,9 @@ export function EventDetailDrawer({ event, open, onOpenChange }: EventDetailDraw
     onSuccess: () => {},
   });
 
+  // Title and description in the reader's language, like a post.
+  const translation = useEventTranslation(open ? event?.title ?? '' : '', open ? event?.description : null);
+
   if (!event) return null;
 
   const startDate = new Date(event.starts_at);
@@ -284,7 +288,8 @@ export function EventDetailDrawer({ event, open, onOpenChange }: EventDetailDraw
                   <div className="text-xl font-bold text-white">{format(startDate, 'd')}</div>
                 </div>
                 <div className="flex-1 min-w-0">
-                  <h2 className="text-lg font-bold text-white">{event.title}</h2>
+                  <h2 className="text-lg font-bold text-white">{translation.title}</h2>
+                  <EventTranslateControl translation={translation} className="mt-0.5" />
                   <p className="text-sm text-zinc-400 flex items-center gap-1 mt-0.5">
                     <Calendar className="w-3.5 h-3.5" />
                     {format(startDate, 'EEEE, MMMM d · h:mm a')}
@@ -455,7 +460,7 @@ export function EventDetailDrawer({ event, open, onOpenChange }: EventDetailDraw
               {event.description && (
                 <div>
                   <h3 className="text-sm font-medium text-white mb-1">{t('events.details')}</h3>
-                  <p className="text-sm text-zinc-400 whitespace-pre-wrap">{event.description}</p>
+                  <p className="text-sm text-zinc-400 whitespace-pre-wrap">{translation.description ?? event.description}</p>
                 </div>
               )}
 

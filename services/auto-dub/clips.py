@@ -73,10 +73,14 @@ def filter_graph(clip_s: float, video: bool, image: bool, audio: bool = True) ->
     parts: list[str] = []
     if video:
         parts += [
-            "[0:v]split=2[src_bg][src_fg]",
-            f"[src_bg]scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},boxblur=24:2,eq=brightness=-0.15[bg]",
+            # Drop to the output rate before any scaling, and blur the backdrop
+            # at a quarter size: a 1080p60 stream otherwise spends minutes
+            # blurring frames that are thrown away.
+            f"[0:v]fps={FPS},split=2[src_bg][src_fg]",
+            f"[src_bg]scale={W // 4}:{H // 4}:force_original_aspect_ratio=increase,crop={W // 4}:{H // 4},"
+            f"boxblur=6:2,eq=brightness=-0.15,scale={W}:{H}[bg]",
             f"[src_fg]scale={W}:{H}:force_original_aspect_ratio=decrease[fg]",
-            f"[bg][fg]overlay=(W-w)/2:(H-h)/2,fps={FPS}[base]",
+            "[bg][fg]overlay=(W-w)/2:(H-h)/2[base]",
             "[0:a]anull[speech]" if audio else f"anullsrc=r=44100:cl=stereo:d={clip_s:.3f}[speech]",
         ]
     else:

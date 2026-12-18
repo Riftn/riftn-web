@@ -26,7 +26,7 @@ import { useTranslation as _useCopy } from 'react-i18next';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useInfiniteQuery } from '@tanstack/react-query';
-import { useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { Loader2 } from 'lucide-react';
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from '@/components/ui/drawer';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -50,7 +50,6 @@ interface ReactionInfoDrawerProps {
 
 export function ReactionInfoDrawer({ open, onOpenChange, tokenId }: ReactionInfoDrawerProps) {
   const { t: _copy } = _useCopy();
-  const navigate = useNavigate();
   const { t } = useTranslation();
 
   const {
@@ -109,11 +108,8 @@ export function ReactionInfoDrawer({ open, onOpenChange, tokenId }: ReactionInfo
       .filter((group) => group.total > 0 || group.people.length > 0);
   }, [rows, firstPage]);
 
-  const goToProfile = (person: PostLiker) => {
-    onOpenChange(false);
-    if (person.username) navigate(profilePath(person.username.replace('@', '')));
-    else if (person.address) navigate(`/app/profile?id=${person.address}`);
-  };
+  const profileHref = (person: PostLiker) =>
+    person.username ? profilePath(person.username.replace('@', '')) : `/app/profile?id=${person.address}`;
 
   return (
     <Drawer open={open} onOpenChange={onOpenChange}>
@@ -163,10 +159,11 @@ export function ReactionInfoDrawer({ open, onOpenChange, tokenId }: ReactionInfo
                       const weight = engagementWeight(person.badgeBalance, person.username);
                       const hasBadge = weight > NO_BADGE_ENGAGEMENT_WEIGHT;
                       return (
-                        <button
+                        <Link
                           key={`${meta.key}-${person.address}`}
-                          onClick={() => goToProfile(person)}
-                          className="w-full flex items-center gap-3 p-3 rounded-xl bg-white/5 backdrop-blur-md border border-white/10 hover:bg-white/10 transition-colors text-left"
+                          to={profileHref(person)}
+                          onClick={() => onOpenChange(false)}
+                          className="w-full flex items-center gap-3 p-3 rounded-xl bg-white/5 backdrop-blur-md border border-white/10 hover:bg-white/10 transition-colors text-left no-underline"
                         >
                           <Avatar className="w-10 h-10">
                             {avatarUrl ? <AvatarImage src={avatarUrl} alt={displayName} /> : null}
@@ -190,7 +187,7 @@ export function ReactionInfoDrawer({ open, onOpenChange, tokenId }: ReactionInfo
                               <span className="font-mono text-xs text-white/60">{formatEngagementWeight(weight)}</span>
                             </div>
                           )}
-                        </button>
+                        </Link>
                       );
                     })}
                   </div>

@@ -1,4 +1,10 @@
 {
+  "chatBubble": {
+    "title": "ሕብሪ ፊኛ",
+    "allTitle": "ሕብሪ ፊኛ ንኹሉ ዕላላት",
+    "allHint": "ኣብ ነፍሲ ወከፍ ዕላል ንመልእኽትታትካ ሕብሪ ይህብ። ናይቲ ዕላል ናይ ገዛእ ርእሱ ሕብሪ ገና ይዕወት።",
+    "resetTheme": "ናብ ናይ ቴማ ነባሪ ምለስ"
+  },
   "chat": {
     "invalidFile": "ዘይድገፍ ናይ ዕላል መተሓሓዝ።",
     "emptyFile": "እዚ ፋይል ባዶ እዩ።",
@@ -780,6 +786,7 @@
     "gasSponsorshipFailed": "ወጻኢ እዚ ልውውጥ ክኽፈል ኣይተኻእለን። በጃኻ ድሕሪ ቁሩብ ፈትን።"
   },
   "nav": {
+    "nftMarket": "NFTታትን ክፍልታትን",
     "launchpad": "መእተዊ",
     "findWords": {
       "home": "ምግቢ, ታይምላይን, ሓደሽቲ ጽሑፋት, ንዓኻ, ትስዕቦም, ቀዳማይ ገጽ",
@@ -901,6 +908,7 @@
     "affiliate": "ሽርክና"
   },
   "feed": {
+    "repostedBy": "{{name}} ደጊሙ ኣካፊሉ",
     "viewProfile": "መገለጺ {{name}} ርአ",
     "home": "ገዛ",
     "videos": "ቪድዮታት",
@@ -2443,6 +2451,9 @@
     "followBack": "ተመሊስካ ስዓብ"
   },
   "features": {
+    "savedFilter": "ዝተዓቀቡ",
+    "savedEmptyTitle": "ክሳብ ሕጂ ዝተዓቀበ የለን",
+    "savedEmptyBody": "ሕቶ ኣብዚ ንምሓዝ ኣብ ምልክቱ ጠውቑ።",
     "videoEditFailed": "እዚ ቪድዮ ክልእኽ ኣይተኻእለን። እቲ ኦሪጅናል ንምሕላው ሰርዝ።",
     "topBuilders": {
       "splitBreakdown": "{{shipped}} ዝተዘርግሑ ({{sp}}) · {{votes}} ደገፍቲ ድምጺ ({{vp}}) · {{comments}} ርእይቶታት ({{cp}}) · {{replies}} መልስታት Build ({{rp}})",
@@ -3548,6 +3559,8 @@
     "requestSeeIt": "ኣብ ቀይጽ ርኣዮ"
   },
   "comments": {
+    "daysAgo_one": "ቅድሚ {{count}} መዓልቲ",
+    "daysAgo_other": "ቅድሚ {{count}} መዓልታት",
     "attachUploadFailed": "እቲ ፋይል ክተሓሓዝ ኣይከኣለን። ርክብካ ኣረጋግጽን ደጊምካ ፈትንን።",
     "reportComment": "ርእይቶታት ኣቕርብ",
     "reportCommentTitle": "ነዚ ርእይቶ እዚ ኣመልኪቱ",
@@ -21349,5 +21362,13 @@
   "chatReactions": {
     "oneNamed": "{{name}} ንመልእኽትኻ {{emoji}} ግብረ-መልሲ ሂቡ",
     "one": "ንመልእኽትኻ {{emoji}} ግብረ-መልሲ ሂቡ"
+  },
+  "hiddenAccounts": {
+    "title": "ድምጺ ዝተዓጽወ፣ ዝተዓገተ ከምኡ'ውን ተገዳስነት ዘይብሉ",
+    "desc": "ድምጾም ዝዓጸኹምዎም ወይ ዝዓገትኩምዎም፣ ከምኡ'ውን ሒደት ልጥፋቶም እትርእዩ ሰባት",
+    "notInterested": "ተገዳስነት የብለይን",
+    "notInterestedHint": "ካብዞም ሰባት ሒደት ልጥፋት ትርእዩ። ፈጺሞም ኣይንገሮምን።",
+    "notInterestedEmpty": "ክሳብ ሕጂ ኣብዚ ዝኾነ ሰብ የለን።",
+    "showAgain": "ደጊምካ ኣርኢ"
   }
 }

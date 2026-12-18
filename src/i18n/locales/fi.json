@@ -1,4 +1,10 @@
 {
+  "chatBubble": {
+    "title": "Kuplan väri",
+    "allTitle": "Kuplan väri kaikille keskusteluille",
+    "allHint": "Värittää omat viestisi jokaisessa keskustelussa. Keskustelun oma väri menee silti edelle.",
+    "resetTheme": "Palauta teeman oletus"
+  },
   "chat": {
     "invalidFile": "Chatin liitettä ei tueta.",
     "emptyFile": "Tämä tiedosto on tyhjä.",
@@ -778,6 +784,7 @@
     "gasSponsorshipFailed": "Tätä tapahtumaa ei voitu kustantaa. Yritä hetken kuluttua uudelleen."
   },
   "nav": {
+    "nftMarket": "NFT:t ja osuudet",
     "launchpad": "Laukaisualusta",
     "findWords": {
       "home": "syöte, aikajana, uusimmat julkaisut, sinulle, seuratut, etusivu",
@@ -899,6 +906,7 @@
     "affiliate": "Kumppanuus"
   },
   "feed": {
+    "repostedBy": "{{name}} jakoi uudelleen",
     "viewProfile": "Näytä henkilön {{name}} profiili",
     "home": "Koti",
     "videos": "Videot",
@@ -1167,12 +1175,12 @@
     "systemLight": "Järjestelmä Vaalea",
     "colourful": "Colourful",
     "immersive": "Immersive",
-    "cosmic": "Cosmic Pixels",
+    "cosmic": "Kosmiset pikselit",
     "glass": "Lasimainen",
     "hazy": "Usvaiset yöt",
     "swarms": "Parvet",
     "lavalamp": "Laavalamppu",
-    "winter": "Winter Drops",
+    "winter": "Talvipisarat",
     "war": "Sota",
     "osaka": "Osaka",
     "jungle": "Viidakko",
@@ -2441,6 +2449,9 @@
     "followBack": "Seuraa takaisin"
   },
   "features": {
+    "savedFilter": "Tallennetut",
+    "savedEmptyTitle": "Ei vielä tallennettuja",
+    "savedEmptyBody": "Napauta pyynnön kirjanmerkkiä, niin se pysyy täällä.",
     "videoEditFailed": "Videon vienti epäonnistui. Peruuta, jos haluat säilyttää alkuperäisen.",
     "topBuilders": {
       "splitBreakdown": "{{shipped}} julkaistu ({{sp}}) · {{votes}} positiivista ääntä ({{vp}}) · {{comments}} kommenttia ({{cp}}) · {{replies}} Build-vastausta ({{rp}})",
@@ -3546,6 +3557,8 @@
     "requestSeeIt": "Katso se Buildissa"
   },
   "comments": {
+    "daysAgo_one": "{{count}} päivää sitten",
+    "daysAgo_other": "{{count}} päivää sitten",
     "attachUploadFailed": "Tiedoston liittäminen epäonnistui. Tarkista yhteys ja yritä uudelleen.",
     "reportComment": "Ilmoita kommentista",
     "reportCommentTitle": "Ilmoita tästä kommentista",
@@ -21456,5 +21469,13 @@
     "addQuestion": "Lisää kysymys",
     "pointsLabel": "Pisteitä per oikea vastaus",
     "attachFailed": "Julkaisusi on näkyvillä, mutta tietovisaa ei voitu lisätä"
+  },
+  "hiddenAccounts": {
+    "title": "Mykistetyt, estetyt ja ei kiinnosta",
+    "desc": "Ihmiset, jotka olet mykistänyt tai estänyt, ja ne, joilta näet vähemmän julkaisuja",
+    "notInterested": "Ei kiinnosta",
+    "notInterestedHint": "Näet näiltä ihmisiltä vähemmän julkaisuja. Heille ei koskaan kerrota.",
+    "notInterestedEmpty": "Täällä ei ole vielä ketään.",
+    "showAgain": "Näytä uudelleen"
   }
 }

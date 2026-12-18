@@ -1,4 +1,10 @@
 {
+  "chatBubble": {
+    "title": "气泡颜色",
+    "allTitle": "所有聊天个气泡颜色",
+    "allHint": "帮侬勒拉每只聊天里向个消息上色。单只聊天自家设个颜色还是优先。",
+    "resetTheme": "恢复成主题默认"
+  },
   "chat": {
     "invalidFile": "不支持的聊天附件。",
     "emptyFile": "此文件为空。",
@@ -685,6 +691,7 @@
     "gasSponsorshipFailed": "搿笔交易垫勿出。歇歇再试。"
   },
   "nav": {
+    "nftMarket": "NFT 搭碎片",
     "launchpad": "发射台",
     "findWords": {
       "getTheApp": "下载应用，Android，iPhone，移动应用，安装，APK，桌面应用，安装在电脑上，Windows，Mac",
@@ -806,6 +813,7 @@
     "reorderHintGroups": "按住图标拖动好重新排列，或者拖到别个标签页里向移动。"
   },
   "feed": {
+    "repostedBy": "{{name}} 转发了",
     "viewProfile": "看 {{name}} 的资料",
     "home": "主页",
     "videos": "视频",
@@ -2348,6 +2356,9 @@
     "followBack": "追蹤回應"
   },
   "features": {
+    "savedFilter": "已收藏",
+    "savedEmptyTitle": "还呒没收藏",
+    "savedEmptyBody": "点请求浪个书签，就好摆辣此地。",
     "videoEditFailed": "无法导出此视频。点按取消以保留原视频。",
     "topBuilders": {
       "splitBreakdown": "{{shipped}} 个已发布 ({{sp}}) · {{votes}} 个点赞 ({{vp}}) · {{comments}} 条评论 ({{cp}}) · {{replies}} 条 Build 回复 ({{rp}})",
@@ -3453,6 +3464,8 @@
     "requestSeeIt": "勒“造”里向查看"
   },
   "comments": {
+    "daysAgo_one": "{{count}} 天前",
+    "daysAgo_other": "{{count}} 天前",
     "attachUploadFailed": "无法附加该文件。请检查网络连接后重试。",
     "reportComment": "举报评论",
     "reportCommentTitle": "举报此评论",
@@ -21338,5 +21351,13 @@
   "chatReactions": {
     "oneNamed": "{{name}} 对你个消息反应了 {{emoji}}",
     "one": "对你个消息反应了 {{emoji}}"
+  },
+  "hiddenAccounts": {
+    "title": "已静音、已屏蔽和不感兴趣",
+    "desc": "你静音或屏蔽的人，以及你少看其帖子的人",
+    "notInterested": "不感兴趣",
+    "notInterestedHint": "你会少看到这些人的帖子。他们不会收到通知。",
+    "notInterestedEmpty": "这里还没有人。",
+    "showAgain": "重新显示"
   }
 }
