@@ -175,6 +175,7 @@ export function useCreatePoll() {
 }
 
 export function useVoteOnPoll() {
+  const { t } = _useCopy();
   const queryClient = useQueryClient();
 
   const { walletAddress } = useAuth();
@@ -214,7 +215,9 @@ export function useVoteOnPoll() {
       }
       // Usually "Poll has expired" — refetch so the card flips to final results.
       queryClient.invalidateQueries({ queryKey: [POLLS_KEY, variables.tokenId] });
-      toast.error(err?.message || _translateCopy("copy.b1ae867aaa75", { defaultValue: "Failed to vote" }));
+      if (err?.errorCode === 'POLL_DEVICE_USED') toast.error(t('liveOverlay.poll.deviceUsed'));
+      else if (err?.errorCode === 'POLL_DEVICE_REQUIRED') toast.error(t('liveOverlay.poll.deviceRequired'));
+      else toast.error(err?.message || _translateCopy("copy.b1ae867aaa75", { defaultValue: "Failed to vote" }));
     },
   });
 }
