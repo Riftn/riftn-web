@@ -19,6 +19,7 @@ export function ExploreListSection({
   onAction,
   chevron = true,
   boxed = false,
+  extra,
   children,
   id,
   className,
@@ -32,6 +33,8 @@ export function ExploreListSection({
   /** Draw the small arrow after the action text. */
   chevron?: boolean;
   boxed?: boolean;
+  /** A button for the whole section (Follow all), before the action. */
+  extra?: ReactNode;
   children: ReactNode;
   id?: string;
   className?: string;
@@ -53,6 +56,7 @@ export function ExploreListSection({
         <header className="mb-1.5 flex items-center gap-2.5">
           <ThemedIcon icon={icon} className="h-6 w-6 shrink-0 object-contain" />
           <h2 className="min-w-0 flex-1 truncate text-[17px] font-bold leading-tight text-white">{title}</h2>
+          {extra}
           {action && onAction ? (
             <button
               type="button"
