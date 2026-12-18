@@ -81,6 +81,7 @@ export const APP_PAGE_PATHS: readonly string[] = [
   '/tv-app',
   '/podcasters',
   '/moderation',
+  '/jackpot',
   '/connect',
   '/packs',
   '/chat',

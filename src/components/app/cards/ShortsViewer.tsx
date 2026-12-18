@@ -2037,6 +2037,7 @@ export function ShortsViewer({ scrollerHeader, onFeedMenu, onPullRefresh, feedOp
         <button data-scroller-save onClick={() => toggleBookmark()} disabled={isBookmarkLoading}
           aria-pressed={isBookmarked} aria-label={_copy("copy.1bac4007880b", { defaultValue: "Bookmark" })}>
           <Bookmark className={isBookmarked ? "fill-yellow-500 text-yellow-500" : "text-white"} />
+          <span>{formatCount(saveCount)}</span>
         </button>
       )}
       {/* Views */}
@@ -2070,6 +2071,13 @@ export function ShortsViewer({ scrollerHeader, onFeedMenu, onPullRefresh, feedOp
           <Bookmark className={cn("w-5 h-5 drop-shadow-lg", isBookmarked ? "fill-yellow-500 text-yellow-500" : "text-white")} />
           <span className="text-xs font-medium text-white/70 [text-shadow:0_10px_8px_rgb(0_0_0/0.04),0_4px_3px_rgb(0_0_0/0.1)]">{formatCount(saveCount)}</span>
         </button>
+      )}
+      {/* On the side rail the view count sits straight under the bookmark. */}
+      {side && !desktop && (
+        <div data-scroller-views data-shorts-views className="flex min-h-11 w-12 flex-col items-center justify-center gap-1">
+          <Eye className="w-5 h-5 text-white drop-shadow-lg" />
+          <span className="text-xs font-medium text-white/70 [text-shadow:0_10px_8px_rgb(0_0_0/0.04),0_4px_3px_rgb(0_0_0/0.1)]">{formatCount(Number(currentShort.views) || 0)}</span>
+        </div>
       )}
 
       {/* Share */}
@@ -2195,7 +2203,7 @@ export function ShortsViewer({ scrollerHeader, onFeedMenu, onPullRefresh, feedOp
                       )}
                       <span className="text-white/70 text-sm [text-shadow:0_10px_8px_rgb(0_0_0/0.04),0_4px_3px_rgb(0_0_0/0.1)] truncate leading-tight">@{currentShort.creatorUsername || currentShort.username}</span>
                     </button>
-                    {(scrollerPost || side) && (
+                    {scrollerPost && !side && (
                       <span className="scroller-count inline-flex shrink-0 items-center gap-1 text-xs text-white/80" data-scroller-views>
                         <Eye className="h-4 w-4" />{currentShort.views || '0'}
                       </span>
@@ -2320,13 +2328,14 @@ export function ShortsViewer({ scrollerHeader, onFeedMenu, onPullRefresh, feedOp
                     </button>
                   )}
 
-                  {/* More options button */}
-                  <button
+                  {/* More options button (top right instead on the side layout) */}
+                  {!(side && isMobile && !scrollerHeader) && <button
                     onClick={() => setShareSheetOpen(true)}
                     className={VIEWER_CONTROL}
+                    aria-label={t('feedView.more')}
                   >
                     <MoreHorizontal className="w-5 h-5 text-white" />
-                  </button>
+                  </button>}
                 </div>
                 )}
                 </div>
@@ -3205,6 +3214,16 @@ export function ShortsViewer({ scrollerHeader, onFeedMenu, onPullRefresh, feedOp
             </button>
           )}
           
+          {side && !watch && (
+            <button
+              onClick={() => setShareSheetOpen(true)}
+              className="absolute top-3 right-3 z-20 flex h-11 w-11 items-center justify-center text-white"
+              aria-label={t('feedView.more')}
+              data-shorts-more-top
+            >
+              <MoreHorizontal className="w-6 h-6 text-white drop-shadow-lg" />
+            </button>
+          )}
           {/* The player's own buttons live in the bottom stack (see `phoneStack`). */}
         </motion.div>
       )}

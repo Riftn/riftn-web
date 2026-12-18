@@ -109,17 +109,15 @@ it('labels moments and live hosts with their display name and visible badge', ()
   expect(screen.queryByAltText('Dolphin')).toBeNull();
 });
 
-it('gives every tile a face and a name, and a Moment tile no time or count', () => {
+it('gives every pill a face, a name and a line', () => {
   prefs.storiesEnabled = true;
   const { container } = render(<StoryShelf />);
   for (const kind of ['live', 'person']) {
     const tile = container.querySelector(`[data-kind="${kind}"]`);
+    expect(tile?.querySelector('[data-st-line]')).toBeTruthy();
     expect(tile?.querySelector('[data-st-avatar]')).toBeTruthy();
     expect(tile?.querySelector('[data-st-label]')).toBeTruthy();
   }
-  expect(container.querySelector('[data-kind="live"] [data-st-line]')).toBeTruthy();
-  expect(container.querySelector('[data-kind="person"] [data-st-line]')).toBeNull();
-  expect(screen.queryByText(/Moments?$/)).toBeNull();
   const liveAvatar = screen.getByRole('img', { name: 'LIVE' });
   expect(liveAvatar.querySelector('[data-st-avatar]')).toBeTruthy();
   expect(liveAvatar).toHaveAttribute('data-live-orbit', 'shelf');
