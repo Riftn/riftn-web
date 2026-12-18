@@ -18,6 +18,7 @@
  */
 import { createLogger } from '@/lib/logger';
 import { tuneDisplayAudio } from '@/lib/livepeer/display-capture';
+import { keepAudioRunning } from './keep-audio-running';
 
 const logger = createLogger('AudioDesk');
 
@@ -133,10 +134,11 @@ export async function createAudioDesk(): Promise<AudioDesk> {
     (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
   if (!Ctor) throw new Error('Web Audio is unavailable');
 
-  // Nothing here is heard live by the creator, so the desk can take bigger
-  // buffers: the default call-sized ones underrun whenever the page is busy
-  // encoding a share, and every underrun is an audible skip in the music.
-  const ctx = new Ctor({ latencyHint: 'playback' });
+  // Default latency, and kept running. The larger 'playback' buffers went
+  // silent in Chromium whenever the creator left the tab or window mid-share,
+  // and a suspended context was never resumed.
+  const ctx = new Ctor();
+  keepAudioRunning(ctx);
   const destination = ctx.createMediaStreamDestination();
 
   // The gate sits on the mic strip only: game audio and clips are music, and

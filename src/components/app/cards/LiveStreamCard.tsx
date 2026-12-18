@@ -151,6 +151,7 @@ import { PersonName } from '@/components/app/person/PersonName';
 const LiveGiftBuyDrawer = lazy(() => import('@/components/app/live/LiveGiftBuyDrawer').then(m => ({ default: m.LiveGiftBuyDrawer })));
 const GiftSubsDrawer = lazy(() => import('@/components/app/live/GiftSubsDrawer').then(m => ({ default: m.GiftSubsDrawer })));
 const TipPayWith = lazy(() => import('@/components/app/tips/TipPayWith'));
+const EditPostModal = lazy(() => import('@/components/app/modals/EditPostModal').then(m => ({ default: m.EditPostModal })));
 // The creator's overlay; lazy, most streams have none.
 const LiveOverlayLayer = lazy(() => import('@/components/app/live/overlay/LiveOverlayLayer'));
 const StreamPetCorner = lazy(() => import('@/components/app/pet/StreamPetCorner'));
@@ -198,6 +199,8 @@ import { publicChatShareTokenId } from '@/lib/live-public-chat-share';
 import '@/styles/live-frame-ios.css';
 
 import { formatCount } from '@/lib/format-count';
+import Pencil from "@/components/ui/cut-icons/edit";
+import { applyOptimisticEdit } from '@/lib/optimistic-edit';
 const logger = createLogger('LiveStreamCard');
 /** Width the picture keeps beside the fullscreen chat column (w-[min(380px,40%)]). */
 const CHAT_BESIDE_STYLE: React.CSSProperties = { width: 'calc(100% - min(380px, 40%))' };
@@ -733,6 +736,9 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
       stream.creatorId &&
       walletAddress.toLowerCase() === stream.creatorId.toLowerCase()
   );
+  const [editOpen, setEditOpen] = useState(false);
+  // The post's id: on the /api/live path `id` is the stream's ObjectId.
+  const editTokenId = stream.tokenId || (/^\d+$/.test(String(stream.id)) ? String(stream.id) : undefined);
   const { canSwitchRoom, switchRoom, hasNextRoom } = useLiveRoomSwipe(
     (immersive || !!postPage) && !swipeFeed && !!stream.isLive && !streamEnded && !isOwnStream,
     stream.streamId,
@@ -2259,6 +2265,15 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
             <DropdownMenuContent align="end" className={optionsClassName}>
               {chatOverlayOption}
               {lightOption}
+              {/* The host renames the live, while it runs or on the saved replay. */}
+              {isOwnStream && editTokenId && (
+                <DropdownMenuItem
+                  onClick={() => setEditOpen(true)}
+                  className="text-white hover:bg-zinc-700 cursor-pointer gap-2"
+                >
+                  <Pencil className="w-4 h-4" /> {t('postOptions.editPost')}
+                </DropdownMenuItem>
+              )}
               {/* Bookmark / Post info. Also on the action bar as icons on desktop —
                   the menu carries them at every width so there is one
                   reliable place to look. */}
@@ -3332,6 +3347,20 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
           </div>
         </DrawerContent>
       </Drawer>
+
+      {editOpen && editTokenId && (
+        <Suspense fallback={null}>
+          <EditPostModal
+            open={editOpen}
+            onOpenChange={setEditOpen}
+            tokenId={editTokenId!}
+            canReplaceVideo={false}
+            currentTitle={stream.title}
+            currentDescription={stream.game ?? ''}
+            onSuccess={(edited) => applyOptimisticEdit(queryClient, editTokenId!, edited)}
+          />
+        </Suspense>
+      )}
 
       {showGiftSubs && stream.creatorId && (
         <Suspense fallback={null}>
