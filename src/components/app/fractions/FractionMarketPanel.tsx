@@ -40,6 +40,7 @@ import { toast } from 'sonner';
 import { BuyFractionDrawer } from './BuyFractionDrawer';
 import { MakeOfferDrawer } from './MakeOfferDrawer';
 import { SellFractionsDrawer } from './SellFractionsDrawer';
+import { WholeSaleBanner } from './WholeSaleBanner';
 import { SellerTrustBadge } from './SellerTrustBadge';
 import { SettlementRail } from './SettlementRail';
 import dehubCoin from '@/assets/dehub-coin.png';
@@ -122,6 +123,7 @@ export function FractionMarketPanel({ tokenId, chainId = 8453, post }: FractionM
   return (
     <div className="space-y-4">
       <SettlementRail tokenId={tokenId} />
+      <WholeSaleBanner tokenId={tokenId} />
 
       <section className="bg-white/5 rounded-xl border border-white/10 overflow-hidden">
         <SellFractionsDrawer
