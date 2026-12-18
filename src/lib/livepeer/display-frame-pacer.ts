@@ -24,6 +24,8 @@ export function displayPacerStats(): DisplayPacerStats | null {
 }
 
 export interface DisplayFramePacer {
+  /** The capture the frames come from. */
+  source: MediaStreamTrack;
   track: MediaStreamTrack;
   syncEnabled: () => void;
   stop: () => void;
@@ -91,5 +93,5 @@ export function paceDisplayFrames(
   source.addEventListener('mute', syncEnabled);
   source.addEventListener('unmute', syncEnabled);
   source.addEventListener('ended', syncEnabled);
-  return { track: output, stop, syncEnabled };
+  return { source, track: output, stop, syncEnabled };
 }
