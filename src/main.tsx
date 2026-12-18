@@ -32,6 +32,7 @@ import "./lib/toast-i18n-interceptor";
 import App, { preloadArcadePlayer, preloadSantaDash, preloadAppLayout, preloadDocsSurface, preloadFullScreenChat, preloadPostPage, preloadWalletProviders } from "./App.tsx";
 import { opensWithoutHome } from "./lib/home-code-route";
 import { preloadHomePage } from "./lib/home-page-code";
+import { preloadHomeRoute } from "./lib/preload-home-route";
 import { loadThemeCss } from "./lib/theme-css";
 import { installThemeGatedStyles } from "./lib/theme-gated-styles";
 import "./i18n";
@@ -208,7 +209,8 @@ const preloadRoute = santaPlayer ? preloadSantaDash
     // (Messages, Explore, Settings…): wait for it wherever it will be drawn, so
     // the first render never shows a placeholder for code that is on its way.
     : opensWithoutHome(location.pathname) ? preloadAppLayout
-      : () => Promise.all([preloadAppLayout(), preloadHomePage()]);
+      : () => preloadHomeRoute(preloadAppLayout, preloadHomePage,
+          !SAVE_DATA && '__preloadRouteCode' in window && /^\/(?:app\/?)?$/.test(location.pathname));
 const routeReady = preloadRoute();
 if (!globePlayer && !santaPlayer && opensWithoutHome(location.pathname) && !SAVE_DATA) {
   // Fetched once this page has settled, so a tap on Home finds it ready.
