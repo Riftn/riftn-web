@@ -1,0 +1,84 @@
+import { useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { ChevronRight, Menu } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
+import { Sheet, SheetContent, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
+import { useAuth } from '@/contexts/AuthContext';
+import { openStageModal } from '@/contexts/StageContext';
+import { NAV_ITEMS } from '@/constants/app.constants';
+import { useKidsModeLock } from '@/hooks/use-kids-mode';
+import { canManageAgents } from '@/lib/agent-access';
+import { groupMenuItems } from '../navigation/menu-groups';
+import { filterNavItems } from '../navigation/nav-search';
+import { NAV_LABEL_KEYS } from '../navigation/SidebarNavItem';
+
+export function ScrollerProfileMenu() {
+  const { t } = useTranslation();
+  const [open, setOpen] = useState(false);
+  return (
+    <Sheet open={open} onOpenChange={setOpen}>
+      <SheetTrigger asChild>
+        <button type="button" aria-label={t('profileDrawer.profileMenu')}
+          className="pointer-events-auto absolute right-2 top-1 z-10 grid size-12 place-items-center text-foreground">
+          <Menu className="size-6" />
+        </button>
+      </SheetTrigger>
+      {open && <DrawerRows close={() => setOpen(false)} />}
+    </Sheet>
+  );
+}
+
+function DrawerRows({ close }: { close: () => void }) {
+  const { t } = useTranslation();
+  const { walletAddress } = useAuth();
+  const start = useRef<{ x: number; y: number } | null>(null);
+  useKidsModeLock();
+  const rows = filterNavItems(NAV_ITEMS, '', t, canManageAgents(walletAddress));
+  const groups = groupMenuItems(rows.filter(item => item.label !== 'Wallet' && item.label !== 'Settings'));
+  const sections = [
+    { id: 'assets', title: t('settings.assets'), items: rows.filter(item => item.label === 'Wallet') },
+    ...groups.map(group => ({
+      id: group.id,
+      title: group.id === 'main' ? t('profileDrawer.personalTools') : group.id === 'create' ? t('profileDrawer.creationTools') : t(group.labelKey, group.fallback),
+      items: group.items,
+    })),
+  ];
+  sections.splice(3, 0, { id: 'settings', title: '', items: rows.filter(item => item.label === 'Settings') });
+  const row = 'flex min-h-12 w-full items-center gap-3 py-2 text-start text-base font-semibold leading-5 text-foreground hover:text-primary active:opacity-60';
+  return (
+    <SheetContent side="right" aria-describedby={undefined} data-scroller-drawer
+      className="!w-[85vw] !max-w-[420px] overflow-y-auto overscroll-contain !rounded-none !border-0 !bg-background px-6 pb-[calc(env(safe-area-inset-bottom)+24px)] pt-[calc(env(safe-area-inset-top)+14px)] !shadow-none !backdrop-blur-none motion-reduce:!animate-none"
+      onTouchStart={e => {
+        const point = e.touches[0];
+        start.current = e.touches.length === 1 ? { x: point.clientX, y: point.clientY } : null;
+      }}
+      onTouchEnd={e => {
+        const point = e.changedTouches[0];
+        const from = start.current;
+        start.current = null;
+        if (from && point && point.clientX - from.x > Math.max(70, 2 * Math.abs(point.clientY - from.y))) close();
+      }}>
+      <SheetTitle className="sr-only">{t('profileDrawer.profileMenu')}</SheetTitle>
+      <nav aria-label={t('profileDrawer.profileMenu')} className="divide-y divide-border">
+        {sections.filter(section => section.items.length > 0).map(section => (
+          <section key={section.id} className="pb-2 pt-4 first:pt-0">
+            {section.title && <h2 className="mb-1 text-[13px] font-semibold text-muted-foreground">{section.title}</h2>}
+            {section.items.map(item => {
+              const body = <>
+                <item.icon className="size-[21px] shrink-0" />
+                <span className="min-w-0 flex-1">{item.label === 'Settings' ? t('profileDrawer.settingsPrivacy') : t(NAV_LABEL_KEYS[item.label] || item.label, item.label)}</span>
+                <ChevronRight className="size-[17px] shrink-0 text-muted-foreground" />
+              </>;
+              if (item.external) return <a className={row} key={item.label} href={item.path} target="_blank" rel="noopener noreferrer" onClick={close}>{body}</a>;
+              if (item.action) return <button className={row} type="button" key={item.label} onClick={() => {
+                close();
+                if (item.action === 'open-stages') openStageModal();
+              }}>{body}</button>;
+              return <Link className={row} key={item.label} to={item.path} onClick={close}>{body}</Link>;
+            })}
+          </section>
+        ))}
+      </nav>
+    </SheetContent>
+  );
+}

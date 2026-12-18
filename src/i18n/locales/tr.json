@@ -1596,6 +1596,12 @@
     "seoTitle": "Haftan: görüntülenme, beğeni ve bahşiş | Riftn",
     "seoDescription": "Riftn gönderilerinin bu hafta aldığı görüntülenme, beğeni ve bahşişleri gün gün, geçen haftayla karşılaştırarak gör."
   },
+  "profileDrawer": {
+    "profileMenu": "Profil menüsü",
+    "personalTools": "Kişisel araçlar",
+    "creationTools": "İçerik üreticisi ve işletme araçları",
+    "settingsPrivacy": "Ayarlar ve gizlilik"
+  },
   "nav": {
     "nftMarket": "NFT'ler ve Parçalar",
     "dropToPinHome": "Ana sayfaya sabitlemek için buraya bırak",

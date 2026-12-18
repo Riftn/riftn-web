@@ -127,17 +127,19 @@ function show(goToSettings: () => void, pushState: WebPushState): void {
 export function PushBlockedToast() {
   const { isAuthenticated } = useAuth();
   const isMobile = useIsMobile();
+  const firedRef = useRef(false);
+  // Keep the once-per-load flag across resizes and account changes. Only
+  // eligible readers need permission queries and a push subscription check.
+  return isAuthenticated && !isMobile ? <PushHealthNotice firedRef={firedRef} /> : null;
+}
+
+function PushHealthNotice({ firedRef }: { firedRef: { current: boolean } }) {
   const permission = useNotificationPermission();
   const pushState = useWebPushState();
-  const firedRef = useRef(false);
   const navigate = useNavigate();
 
   useEffect(() => {
     if (firedRef.current) return;
-    // Desktop and signed-in, matching the soft-ask: the remedy names a
-    // desktop OS's notification settings, and a signed-out visitor has no
-    // notification stream to miss.
-    if (isMobile || !isAuthenticated) return;
     // 'granted' plus a stored on: this reader believes notifications work.
     // A denied permission is a different fault with its own copy in Settings.
     if (permission !== 'granted' || !getStoredEnabled()) return;
@@ -171,7 +173,7 @@ export function PushBlockedToast() {
     }, 5_000);
 
     return () => window.clearInterval(timer);
-  }, [isAuthenticated, isMobile, permission, pushState, navigate]);
+  }, [firedRef, permission, pushState, navigate]);
 
   return null;
 }
