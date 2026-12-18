@@ -1541,7 +1541,9 @@ function CommentsSectionForAccount({ tokenId, onClose, initialTab, onSelectionCh
   // A GIF is already hosted (GIPHY), so unlike commentImage it needs no
   // upload step — just the URL, carried straight through to comment_image.
   const [commentGifUrl, setCommentGifUrl] = useState<string | null>(restoredDraft?.gifUrl ?? null);
-  const stageComposerHidden = stage && !stageComposerOpen && !replyTo && !newComment.trim()
+  // Arriving on a comment (a notification tap) shows the composer straight
+  // away: the post's own Comment button is off screen by then.
+  const stageComposerHidden = stage && !stageComposerOpen && !focusCommentId && !replyTo && !newComment.trim()
     && !voiceNote && !isRecording && !commentImage && !commentGifUrl;
   const imageInputRef = useRef<HTMLInputElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);

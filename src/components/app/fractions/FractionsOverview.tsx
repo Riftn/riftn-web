@@ -21,6 +21,9 @@ import { AuthContext } from '@/contexts/AuthContext';
 import { PageSection } from '@/components/app/page-kit/PageKit';
 import { FractionThumb } from './FractionThumb';
 import { BuyFractionDrawer } from './BuyFractionDrawer';
+import { WholeSaleDrawer, wholeSalePrice, fmtTokens } from './WholeSaleDrawer';
+import { useWholeSales, shortLeft } from '@/hooks/use-whole-sales';
+import type { WholeSale } from '@/lib/api/dehub/whole-sales';
 import { NftArt, formatPrice } from '@/components/app/nft-market/NftCard';
 import { fetchAuctions, fetchCurrentDrop } from '@/lib/api/dehub/collect';
 import { fetchOrders, fetchShowcase, listingPostTokenId } from '@/lib/market/market';
@@ -190,16 +193,30 @@ function FractionsRow() {
   // Same query as the full Fractions view's default sort, so both share it.
   const { data: listings = [], isLoading } = useMarketListings('newest', '');
   const [selected, setSelected] = useState<FractionListing | null>(null);
-  const rows = listings.slice(0, ROW_MAX);
+  // Whole posts (all 1,000 fractions, fixed price or auction) lead the row.
+  const { data: wholes = [] } = useWholeSales('live');
+  const [wholeSel, setWholeSel] = useState<WholeSale | null>(null);
+  const rows = listings.slice(0, Math.max(0, ROW_MAX - wholes.length));
   return (
     <>
       <BuyFractionDrawer listing={selected} open={!!selected} onOpenChange={(v) => { if (!v) setSelected(null); }} />
-      {isLoading ? (
+      <WholeSaleDrawer sale={wholeSel} open={!!wholeSel} onOpenChange={(v) => { if (!v) setWholeSel(null); }} />
+      {isLoading && !wholes.length ? (
         <RowFrame loading />
-      ) : !rows.length ? (
+      ) : !rows.length && !wholes.length ? (
         <RowFrame empty={<Empty icon={<Tag />} text={t('fractions.noneForSale')} />} />
       ) : (
         <div className={ROW_CLASS}>
+          {wholes.slice(0, ROW_MAX).map((w) => (
+            <Tile
+              key={`whole-${w.id}`}
+              onClick={() => setWholeSel(w)}
+              art={<FractionThumb tokenId={w.tokenId} imageUrl={w.post?.imageUrl} title={w.post?.title} postType={w.post?.postType} />}
+              chip={w.seller.toLowerCase() === mine ? t('fractions.yours') : w.mode === 'auction' ? t('wholeSale.chipAuction', 'Auction · whole post') : t('wholeSale.tab', 'Whole post')}
+              title={w.post?.title || t('fractions.postNumber', { id: w.tokenId })}
+              sub={`${fmtTokens(wholeSalePrice(w))} ${t('wholeSale.tokens', 'tokens')}${w.mode === 'auction' ? ` · ${shortLeft(w.endsAt)}` : ''}`}
+            />
+          ))}
           {rows.map((l) => {
             const left = l.quantity - l.filled_quantity;
             const free = Number(l.price_per_fraction) === 0;
