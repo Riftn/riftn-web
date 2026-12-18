@@ -1793,6 +1793,9 @@
     "heading": "Feed de vídeos de Riftn"
   },
   "shorts": {
+    "pollKicker": "Encuesta",
+    "openLink": "Abrir enlace",
+    "quoted": "citó",
     "seoTitle": "Cortos: Vídeos cortos en Riftn",
     "seoDescription": "Desliza por los últimos vídeos cortos de Riftn: un feed vertical de cortos en la plataforma social de código abierto y propiedad de sus usuarios, donde los creadores son dueños de su contenido.",
     "heading": "Cortos de Riftn"

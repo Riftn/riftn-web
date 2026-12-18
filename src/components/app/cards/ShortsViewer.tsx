@@ -450,8 +450,10 @@ const BoostModal = lazy(() =>
   import('../modals/BoostModal').then((m) => ({ default: m.BoostModal }))
 );
 
+/** Desktop corner tools over the video: plain icons with a soft shadow, no box. */
+const VIEWER_ICON = 'w-10 h-10 flex items-center justify-center text-white/90 hover:text-white [filter:drop-shadow(0_1px_3px_rgba(0,0,0,0.6))]';
 const CORNER_CONTROL =
-  `absolute top-3 z-10 ${VIEWER_CONTROL} transition-opacity duration-300`;
+  `absolute top-3 z-10 ${VIEWER_ICON} transition-[opacity,color] duration-300`;
 
 /** Sound button: a round glass transport control, white glyph. Same size and place as before. */
 const ROUND_GLASS = 'rounded-full border-white/20 bg-black/30 bg-none backdrop-blur-[24px] backdrop-saturate-[180%]';
@@ -2696,7 +2698,6 @@ export function ShortsViewer({ scrollerHeader, onFeedMenu, onPullRefresh, feedOp
                 // The corner look sits on the wrapper so the slider can hang below it.
                 className={cn(
                   CORNER_CONTROL,
-                  ROUND_GLASS,
                   desktopFeed ? "left-3" : "right-3",
                   chromeHidden && "opacity-0", chromeInert && "pointer-events-none",
                 )}

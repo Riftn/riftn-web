@@ -1793,6 +1793,9 @@
     "heading": "Riftn Video Feed"
   },
   "shorts": {
+    "pollKicker": "Poll",
+    "openLink": "Open link",
+    "quoted": "quoted",
     "seoTitle": "Shorts: Short-Form Videos on Riftn",
     "seoDescription": "Scroll the latest short-form videos on Riftn: a vertical, swipeable shorts feed on the open-source, user-owned social platform where creators own their content.",
     "heading": "Riftn Shorts"
