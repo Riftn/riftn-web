@@ -23,6 +23,8 @@ import { ArrowLeftRight, Award, Loader2, Tag } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { AuthContext } from '@/contexts/AuthContext';
 import { useCardBinder } from '@/hooks/use-card-binder';
+import { useHiddenCards } from '@/hooks/use-hidden-cards';
+import { cardKey } from '@/lib/hidden-cards';
 import { formatCount } from '@/lib/format-count';
 import { CoAuthorFace } from '@/components/app/cards/CoAuthorByline';
 import { TradingCard, personName } from '@/components/app/cards-game/TradingCard';
@@ -107,7 +109,16 @@ export function ProfileFractionsPanel({ profileAddress, profileName, preview }: 
   const data = preview?.binder ?? live.data;
   const { isLoading, isError, refetch } = preview ? { isLoading: false, isError: false, refetch: () => undefined } : live;
   const isOwnProfile = preview ? preview.own : !!profileAddress && profileAddress.toLowerCase() === walletAddress?.toLowerCase();
-  const everything = useMemo(() => data?.cards ?? [], [data]);
+  // Cards the owner took off this list stay owned, just not shown. The owner
+  // can show them again (and bring each back from its menu).
+  const { hidden, setHidden } = useHiddenCards(preview ? null : profileAddress);
+  const [showHidden, setShowHidden] = useState(false);
+  const allCards = useMemo(() => data?.cards ?? [], [data]);
+  const hiddenCount = useMemo(() => allCards.filter((c) => hidden.has(cardKey(c))).length, [allCards, hidden]);
+  const everything = useMemo(
+    () => (isOwnProfile && showHidden ? allCards : allCards.filter((c) => !hidden.has(cardKey(c)))),
+    [allCards, hidden, isOwnProfile, showHidden],
+  );
   const created = everything.filter((c) => c.isCreator);
   const collected = everything.filter((c) => !c.isCreator);
   const shelved = shelf === 'created' ? created : shelf === 'collected' ? collected : everything;
@@ -186,6 +197,8 @@ export function ProfileFractionsPanel({ profileAddress, profileName, preview }: 
           onList={(c) => { setActing(null); setSelling(c); }}
           onTransfer={(c) => { setActing(null); setSending(c); }}
           onOpenPost={(c) => { setActing(null); navigate(`/app/post/${c.tokenId}/info`); }}
+          hidden={!!acting && hidden.has(cardKey(acting))}
+          onToggleHidden={(c, hide) => { setActing(null); void setHidden(c, hide); }}
         />
       )}
       <CardTradeDrawer want={trading} owner={profileAddress || ''} ownerName={profileName} onClose={() => setTrading(null)} />
@@ -255,9 +268,22 @@ export function ProfileFractionsPanel({ profileAddress, profileName, preview }: 
         </div>
       )}
 
+      {isOwnProfile && hiddenCount > 0 && (
+        <button
+          type="button"
+          onClick={() => setShowHidden((v) => !v)}
+          data-hidden-cards-toggle
+          className="text-xs font-medium text-zinc-400 transition-colors [@media(hover:hover)]:hover:text-white"
+        >
+          {showHidden
+            ? t('cards.hideRemoved', { defaultValue: 'Hide removed cards' })
+            : t('cards.showRemoved', { count: hiddenCount, value: formatCount(hiddenCount), defaultValue: 'Show {{value}} removed' })}
+        </button>
+      )}
+
       <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
         {cards.map((card) => (
-          <div key={`${card.chainId}-${card.tokenId}`} className="flex flex-col gap-2">
+          <div key={`${card.chainId}-${card.tokenId}`} className={hidden.has(cardKey(card)) ? 'flex flex-col gap-2 opacity-50' : 'flex flex-col gap-2'} data-card-removed={hidden.has(cardKey(card)) ? true : undefined}>
             <button
               type="button"
               onClick={() => (isOwnProfile ? setActing(card) : navigate(`/app/post/${card.tokenId}/info`))}
