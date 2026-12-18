@@ -1,4 +1,3 @@
-import '@/styles/immersive-pages.css';
 import MessagesPage from '@/pages/app/MessagesPage';
 import { useAppTheme } from '@/contexts/ThemeContext';
 import { useIsDesktopViewport } from '@/hooks/use-is-desktop';

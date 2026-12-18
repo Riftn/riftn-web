@@ -20,6 +20,7 @@
  * lives in index.css.
  */
 const loaders: Record<string, () => Promise<unknown>> = {
+  immersive: () => import('@/styles/immersive.css'),
   scroller: () => import('@/styles/scroller.css'),
   glass: () => import('@/styles/glass.css'),
   war: () => import('@/styles/war.css'),
