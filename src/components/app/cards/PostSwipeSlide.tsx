@@ -16,7 +16,7 @@
 import { lazy, memo, Suspense, useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
-import { EyeOff, Languages, Loader2, Lock, RotateCcw } from 'lucide-react';
+import { ExternalLink, EyeOff, Languages, Loader2, Lock, RotateCcw } from 'lucide-react';
 import { useKidsModeLock } from '@/hooks/use-kids-mode';
 import type { ShortVideo } from '@/types/feed.types';
 import { PostBgLayer, postBgHostProps } from '@/components/app/profile/PostBackground';
@@ -25,6 +25,13 @@ import { closeBrainrotFeed } from '@/lib/brainrot-feed';
 import { cn } from '@/lib/utils';
 import { createLinkScanRegex, isOwnLanguage, renderTextWithLinks, splitLeadingUrlBoundary, useTranslation as useContentTranslation } from '@/components/app/TranslatableText';
 import { PollCard } from './PollCard';
+import { QuotedPostMedia, resolveQuotedPostMedia } from './QuotedPostEmbed';
+import { buildAvatarUrl, extractAvatarPath } from '@/lib/media-url';
+import { formatTimeAgo } from '@/lib/feed-utils';
+import { extractUrlsFromText, fetchLinkPreview, getLinkPreviewFavicon, peekLinkPreview, type LinkPreviewData } from '@/lib/api/link-preview';
+import { parseDehubLink } from '@/lib/dehub-links';
+import { outsideImage } from '@/lib/outside-image';
+import type { DeHubNFT } from '@/lib/api/dehub/types';
 import { VIEWER_CONTROL, VIEWER_PILL } from '@/lib/viewer-chrome';
 import { warmPostData } from '@/lib/post-warm';
 
@@ -82,6 +89,115 @@ function posterSize(length: number): string {
   return 'text-[17px] leading-[1.45]';
 }
 
+/** Words with one address taken out, for a slide that shows that link as a card. */
+function withoutLink(text: string, url: string): string {
+  const bare = url.replace(/^https?:\/\/(www\.)?/i, '').replace(/\/$/, '');
+  return text
+    .split(url).join('')
+    .split(bare).join('')
+    .replace(/<\s*>/g, '')
+    .replace(/[ \t]+\n/g, '\n')
+    .replace(/[ \t]{2,}/g, ' ')
+    .trim();
+}
+
+/** The first outside link in the words whose card the poster did not close. */
+function firstOutsideLink(text: string, hidden?: string[]): string | undefined {
+  return extractUrlsFromText(text).find((url) => !parseDehubLink(url) && !hidden?.includes(url));
+}
+
+/** The link's preview, from this session's cache at once, else fetched. */
+function useSlidePreview(url: string | undefined): LinkPreviewData | null {
+  const [preview, setPreview] = useState<LinkPreviewData | null>(() => (url ? peekLinkPreview(url) : null));
+  useLayoutEffect(() => {
+    let cancelled = false;
+    if (!url) { setPreview(null); return; }
+    const known = peekLinkPreview(url);
+    setPreview(known);
+    if (!known) void fetchLinkPreview(url).then((data) => { if (!cancelled) setPreview(data); });
+    return () => { cancelled = true; };
+  }, [url]);
+  return preview && !preview.prediction && (preview.title || preview.image) ? preview : null;
+}
+
+function hostOf(url: string): string {
+  try { return new URL(url).hostname.replace(/^www\./, ''); } catch { return url; }
+}
+
+/** Preview card: the page picture, its site and title, then Open link. */
+function SlideLinkCard({ url, preview }: { url: string; preview: LinkPreviewData }) {
+  const { t } = useTranslation();
+  const image = preview.image ? outsideImage(preview.image) : undefined;
+  const favicon = getLinkPreviewFavicon(url);
+  const [broken, setBroken] = useState(false);
+  return (
+    <div data-reel-link-card data-no-swipe className="flex flex-col gap-4">
+      <a href={url} target="_blank" rel="noopener noreferrer nofollow" className="block overflow-hidden rounded-2xl border border-white/[0.16] transition-transform active:scale-[0.98]">
+        {image && !broken && <img src={image} alt="" onError={() => setBroken(true)} className="block aspect-[1.91/1] w-full object-cover" />}
+        <span className="block px-3.5 pb-3.5 pt-3">
+          <span className="flex items-center gap-2 text-[13px] text-white/65">
+            {favicon && <img src={favicon} alt="" className="h-3.5 w-3.5 rounded-[3px]" />}
+            {preview.siteName || hostOf(url)}
+          </span>
+          {preview.title && <span className="mt-1.5 line-clamp-2 block text-[17px] font-bold leading-snug text-white">{preview.title}</span>}
+          {preview.description && <span className="mt-1 line-clamp-2 block text-[13px] leading-snug text-white/65">{preview.description}</span>}
+        </span>
+      </a>
+      <a href={url} target="_blank" rel="noopener noreferrer nofollow" className={cn(VIEWER_PILL, 'h-[52px] w-full rounded-[10px]')}>
+        <ExternalLink className="h-4 w-4" />
+        {t('shorts.openLink', { defaultValue: 'Open link' })}
+      </a>
+    </div>
+  );
+}
+
+/** A quote as a reply chain: the quoted post first, a thread line down to the quoter's words. */
+function QuoteChain({ short, quoted, words }: { short: ShortVideo; quoted: DeHubNFT; words: React.ReactNode }) {
+  const { t } = useTranslation();
+  const navigate = useNavigate();
+  const name = quoted.minterUser?.displayName || quoted.minterUser?.username || quoted.minterDisplayName || quoted.minterUsername || quoted.mintername || '';
+  const handle = quoted.minterUser?.username || quoted.minterUsername || quoted.mintername || '';
+  const avatar = buildAvatarUrl(
+    quoted.minter || quoted.minterUser?.address || '',
+    extractAvatarPath(quoted) || extractAvatarPath(quoted.minterUser) || extractAvatarPath(quoted.creator),
+  );
+  const text = readable(String(quoted.description || '').replace(/\[soundtrack:[^\]]*\]/g, '') || quoted.name || '');
+  const media = resolveQuotedPostMedia(quoted);
+  const when = (quoted as { createdAt?: string; created_at?: string }).createdAt || (quoted as { created_at?: string }).created_at;
+  const open = () => { warmPostData(String(quoted.tokenId)); closeBrainrotFeed(); navigate(`/app/post/${quoted.tokenId}`, { state: { fromFeed: true } }); };
+  return (
+    <div data-reel-quote className="flex flex-col">
+      <button type="button" data-no-swipe onClick={open} className="flex gap-3 text-left opacity-[0.72] transition-opacity [@media(hover:hover)]:hover:opacity-100">
+        <span className="flex shrink-0 flex-col items-center">
+          {avatar ? <img src={avatar} alt="" className="h-9 w-9 rounded-lg object-cover" /> : <span className="h-9 w-9 rounded-lg bg-white/15" />}
+          <span aria-hidden className="mt-1.5 w-0.5 flex-1 rounded-full bg-white/25" />
+        </span>
+        <span className="min-w-0 flex-1 pb-4">
+          <span className="flex min-w-0 items-center gap-1.5 text-[13px]">
+            <b className="truncate font-semibold">{name}</b>
+            <span className="shrink-0 text-white/65">{handle ? `@${handle}` : ''}{when ? ` · ${formatTimeAgo(when)}` : ''}</span>
+          </span>
+          {text && <span className="mt-1.5 line-clamp-4 block whitespace-pre-line text-[15px] leading-snug">{text}</span>}
+          {(media.thumbnailUrl || media.hasVideo) && (
+            <span className="mt-2.5 block overflow-hidden rounded-[10px]">
+              <QuotedPostMedia post={quoted} className="aspect-[2/1] w-full" />
+            </span>
+          )}
+        </span>
+      </button>
+      <div className="flex gap-3">
+        {short.avatar ? <img src={short.avatar} alt="" className="h-9 w-9 shrink-0 rounded-lg object-cover" /> : <span className="h-9 w-9 shrink-0 rounded-lg bg-white/15" />}
+        <div className="min-w-0 flex-1">
+          <p className="text-[13px] text-white/65">
+            <b className="font-semibold text-white">{short.username}</b> {t('shorts.quoted', { defaultValue: 'quoted' })}
+          </p>
+          <div className="mt-1.5">{words}</div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function TextPoster({ short }: { short: ShortVideo }) {
   const { t } = useTranslation();
   const post = short.reelPost!;
@@ -94,7 +210,18 @@ function TextPoster({ short }: { short: ShortVideo }) {
     && !!translation.textLang && !isOwnLanguage(translation.textLang, translation.userLang);
   const words = useMemo(() => posterText(shownText), [shownText]);
   const body = useMemo(() => renderTextWithLinks(words), [words]);
-  const bg = postBgFromToken(post.bgId);
+  const quoted = post.quoted;
+  const linkUrl = quoted ? undefined : firstOutsideLink(post.text || '', post.hiddenLinks);
+  const linkPreview = useSlidePreview(linkUrl);
+  const tokenId = parseInt(short.id, 10);
+  const [hasPoll, setHasPoll] = useState(false);
+  const onPollState = useCallback((has: boolean) => setHasPoll(has), []);
+  // Quotes, polls and link cards sit on the plain Shorts black: their cards
+  // and buttons are drawn for it, and a light post background would hide them.
+  const mode: 'poster' | 'quote' | 'poll' | 'link' = quoted ? 'quote' : hasPoll ? 'poll' : linkPreview && linkUrl ? 'link' : 'poster';
+  const linkText = useMemo(() => (mode === 'link' && linkUrl ? posterText(withoutLink(shownText, linkUrl)) : ''), [mode, linkUrl, shownText]);
+  const cardWords = useMemo(() => renderTextWithLinks(linkText), [linkText]);
+  const bg = mode === 'poster' ? postBgFromToken(post.bgId) : null;
   const bodyRef = useRef<HTMLDivElement>(null);
   // Which edges still have words past them. Drives both whether the box
   // scrolls and where it fades.
@@ -128,18 +255,60 @@ function TextPoster({ short }: { short: ShortVideo }) {
         ? 'linear-gradient(to bottom, transparent, #000 18%)'
         : undefined;
 
+  const translateLine = (
+    translation.isLoading ? (
+          <span className="mt-3 flex items-center gap-1 text-[12px] opacity-70">
+            <Loader2 className="h-3.5 w-3.5 animate-spin" />
+            {t('common.translating')}
+          </span>
+        ) : translation.isTranslated ? (
+          <button type="button" data-no-swipe onClick={translation.handleShowOriginal}
+            className="mt-3 flex w-fit items-center gap-1 text-[12px] opacity-70 transition-opacity hover:opacity-100">
+            <RotateCcw className="h-3.5 w-3.5" />
+            {t('common.showOriginal')}
+          </button>
+        ) : offerTranslate ? (
+          <button type="button" data-no-swipe onClick={() => { void translation.handleTranslate(); }}
+            className="mt-3 flex w-fit items-center gap-1 text-[12px] opacity-70 transition-opacity hover:opacity-100">
+            <Languages className="h-3.5 w-3.5" />
+            {t('comments.translate')}
+          </button>
+        ) : null
+  );
+
   return (
     <div
       data-reel-text
       data-keep-dark={bg ? undefined : ''}
       className="absolute inset-0 flex flex-col justify-center"
       {...postBgHostProps(bg)}
-      style={bg ? undefined : { color: '#fff', background: PLAIN_POSTER }}
+      data-reel-mode={mode}
+      style={bg ? undefined : { color: '#fff', background: mode === 'poster' ? PLAIN_POSTER : '#000' }}
     >
       <PostBgLayer bg={bg} />
       {/* The shorts frame: 16px sides like the caption, clear of the top row
           and of the creator row + action row at the foot. */}
       <div className="relative flex flex-col px-4 pb-[170px] pt-[84px]">
+        {mode === 'quote' && quoted ? (
+          <QuoteChain
+            short={short}
+            quoted={quoted}
+            words={words ? <><p className="line-clamp-6 whitespace-pre-line break-words text-[24px] font-bold leading-[1.28] tracking-[-0.01em] [text-wrap:pretty]">{body}</p>{translateLine}</> : null}
+          />
+        ) : mode === 'link' && linkUrl && linkPreview ? (
+          <div className="flex flex-col gap-4">
+            {linkText.length > 0 && (
+              <div>
+                <p className="line-clamp-5 whitespace-pre-line break-words text-[24px] font-bold leading-[1.28] tracking-[-0.01em] [text-wrap:pretty]">{cardWords}</p>
+                {translateLine}
+              </div>
+            )}
+            <SlideLinkCard url={linkUrl} preview={linkPreview} />
+          </div>
+        ) : mode === 'poll' ? (
+          words ? <div className="mb-5"><p className="line-clamp-3 whitespace-pre-line break-words text-[15px] leading-snug text-white/70">{body}</p>{translateLine}</div> : null
+        ) : null}
+        {mode === 'poster' && <>
         <span aria-hidden className="mb-2 select-none font-serif text-[64px] leading-[0.6] opacity-40">“</span>
         {/* A long post scrolls in place, with no "more" to press and no
             scrollbar. `data-shorts-scrollable` hands the wheel and the swipe to
@@ -161,29 +330,13 @@ function TextPoster({ short }: { short: ShortVideo }) {
             {body}
           </p>
         </div>
-        {translation.isLoading ? (
-          <span className="mt-3 flex items-center gap-1 text-[12px] opacity-70">
-            <Loader2 className="h-3.5 w-3.5 animate-spin" />
-            {t('common.translating')}
-          </span>
-        ) : translation.isTranslated ? (
-          <button type="button" data-no-swipe onClick={translation.handleShowOriginal}
-            className="mt-3 flex w-fit items-center gap-1 text-[12px] opacity-70 transition-opacity hover:opacity-100">
-            <RotateCcw className="h-3.5 w-3.5" />
-            {t('common.showOriginal')}
-          </button>
-        ) : offerTranslate ? (
-          <button type="button" data-no-swipe onClick={() => { void translation.handleTranslate(); }}
-            className="mt-3 flex w-fit items-center gap-1 text-[12px] opacity-70 transition-opacity hover:opacity-100">
-            <Languages className="h-3.5 w-3.5" />
-            {t('comments.translate')}
-          </button>
-        ) : null}
-{parseInt(short.id, 10) > 0 && (
-<div data-no-swipe className="mt-4 w-full max-w-[420px]">
-<PollCard tokenId={parseInt(short.id, 10)} />
-</div>
-)}
+        </>}
+        {mode === 'poster' && translateLine}
+        {tokenId > 0 && !quoted && (
+          <div data-no-swipe className={cn('w-full max-w-[420px]', mode === 'poll' ? '' : 'mt-4')}>
+            <PollCard tokenId={tokenId} variant="shorts" onPollState={onPollState} postTranslated={translation.isTranslated} />
+          </div>
+        )}
       </div>
     </div>
   );
