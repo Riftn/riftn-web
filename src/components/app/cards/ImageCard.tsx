@@ -68,6 +68,7 @@ import { CardHeader } from './CardHeader';
 import { FeedCaptionExpander, squeezeBlankLines } from './FeedCaptionExpander';
 import { PostHeaderBoostButton, PostHeaderOptionsButton } from './PostHeaderOptionsButton';
 import { useBoostedPost } from './boosted-post';
+import { FeedRepostedLine } from './FeedRepostedLine';
 import { MatureContentGate, useMatureGate } from './MatureContentGate';
 import { ContentWarningGate, useContentWarning } from './ContentWarningGate';
 import { ActionBar } from './ActionBar';
@@ -1487,6 +1488,7 @@ const ImageCardBody = memo(function ImageCard({ post, aboveFold = false, onOpenC
       onPointerDownCapture={warmPostPage}
       className={isImmersive ? 'overflow-hidden isolate' : 'overflow-visible cursor-pointer isolate'}
     >
+      {!isImmersive && !stage && !postPage && <FeedRepostedLine tokenId={postTokenId} repostCount={post.repostCount} />}
       {/* Header with AI and menu buttons. Immersive draws it under the image. */}
       {!isImmersive && headerRow}
 

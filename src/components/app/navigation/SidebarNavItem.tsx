@@ -54,7 +54,9 @@ export const NAV_LABEL_KEYS: Record<string, string> = {
   // Page titles where the page has one, so the menu row reads the same as the
   // heading it opens.
   Bounties: 'work.title', Affiliate: 'nav.affiliate', Stores: 'stores.title',
-  Usernames: 'usernames.title', 'NFT Market': 'fractions.tabCollect', Accounts: 'accounts.title',
+  // A `nav.` key, not `fractions.tabCollect`: the fractions namespace loads
+  // lazily, so the menu read "NFT Market" until that pack arrived.
+  Usernames: 'usernames.title', 'NFT Market': 'nav.nftMarket', Accounts: 'accounts.title',
   // Borrows the drawer's key rather than minting a `nav.` twin: `sidebar.logOut`
   // is already translated in all 110 locales, and the two controls should not be
   // able to drift into saying different things.

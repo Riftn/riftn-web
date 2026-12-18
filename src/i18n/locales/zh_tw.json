@@ -1,4 +1,10 @@
 {
+  "chatBubble": {
+    "title": "泡泡顏色",
+    "allTitle": "所有聊天的泡泡顏色",
+    "allHint": "為你在每個聊天中的訊息上色。單一聊天自己設定的顏色仍然優先。",
+    "resetTheme": "恢復為主題預設"
+  },
   "chat": {
     "invalidFile": "不支援的聊天附件。",
     "emptyFile": "此檔案是空的。",
@@ -780,6 +786,7 @@
     "gasSponsorshipFailed": "這筆交易的費用無法代付。請稍後再試。"
   },
   "nav": {
+    "nftMarket": "NFT 與碎片",
     "launchpad": "發射臺",
     "findWords": {
       "home": "首頁、動態、最新貼文、為你推薦、關注、頭版",
@@ -901,6 +908,7 @@
     "affiliate": "推廣聯盟"
   },
   "feed": {
+    "repostedBy": "{{name}} 轉發了",
     "viewProfile": "檢視{{name}}的個人資料",
     "home": "首頁",
     "videos": "影片",
@@ -2463,6 +2471,9 @@
     "followBack": "後退"
   },
   "features": {
+    "savedFilter": "已收藏",
+    "savedEmptyTitle": "還沒有收藏任何內容",
+    "savedEmptyBody": "點按請求上的書籤，即可將其保留在這裡。",
     "videoEditFailed": "無法匯出此影片。點按取消以保留原影片。",
     "topBuilders": {
       "splitBreakdown": "{{shipped}} 個已發佈 ({{sp}}) · {{votes}} 個讚 ({{vp}}) · {{comments}} 則留言 ({{cp}}) · {{replies}} 則 Build 回覆 ({{rp}})",
@@ -3572,6 +3583,8 @@
     "requestSeeIt": "在「建構」中查看"
   },
   "comments": {
+    "daysAgo_one": "{{count}} 天前",
+    "daysAgo_other": "{{count}} 天前",
     "attachUploadFailed": "無法附加這個檔案。請檢查網路連線後再試一次。",
     "reportComment": "報告評論",
     "reportCommentTitle": "舉報此評論",
@@ -21373,5 +21386,13 @@
   "chatReactions": {
     "oneNamed": "{{name}} 對你的訊息回應了 {{emoji}}",
     "one": "對你的訊息回應了 {{emoji}}"
+  },
+  "hiddenAccounts": {
+    "title": "已靜音、已封鎖和不感興趣",
+    "desc": "你靜音或封鎖的人，以及你少看其貼文的人",
+    "notInterested": "不感興趣",
+    "notInterestedHint": "你會少看到這些人的貼文。他們不會收到通知。",
+    "notInterestedEmpty": "這裡還沒有人。",
+    "showAgain": "重新顯示"
   }
 }

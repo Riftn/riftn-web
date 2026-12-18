@@ -491,6 +491,9 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
   const { broadcastPaused, broadcastEnded, waitingTooLong } = useLivePlaybackFeedback(stream.streamId, isBuffering, liveNow && !streamEnded, stream.liveStatus);
   const broadcastPausedRef = useRef(broadcastPaused);
   broadcastPausedRef.current = broadcastPaused;
+  const mediaUnavailable = broadcastPaused || broadcastEnded || streamEnded;
+  const mediaUnavailableRef = useRef(mediaUnavailable);
+  mediaUnavailableRef.current = mediaUnavailable;
   // The room says it is over: show the ended state now, not on the next refetch.
   useEffect(() => { if (broadcastEnded) setStreamEnded(true); }, [broadcastEnded]);
   const replayTokenId = stream.tokenId;
@@ -1065,7 +1068,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
    * WebRTC fails, the picture comes from something already loaded.
    */
   useEffect(() => {
-    if (transport !== 'whep' || streamEnded || !whepPlaybackId) return;
+    if (transport !== 'whep' || mediaUnavailable || !whepPlaybackId) return;
     const video = videoRef.current;
     if (!video) return;
 
@@ -1300,6 +1303,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
       clearTimeout(timer);
       stopWatch?.();
       stopNativeStandby?.();
+      if (mediaUnavailableRef.current) dropWarmLiveHls(standbyUrl);
       video.removeEventListener('resize', onPicture);
       video.removeEventListener('loadeddata', onPicture);
       videoPlaybackManager.unregister(videoId);
@@ -1309,17 +1313,19 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
         if (video.srcObject === session.stream) video.srcObject = null;
         return;
       }
-      releaseAfterPictureInPicture(video, () => {
+      const releaseSession = () => {
         void session?.stop();
         // Leaving a dead srcObject attached stops the HLS path from ever
         // getting a picture onto this element.
         if (session && video.srcObject === session.stream) video.srcObject = null;
-      });
+      };
+      if (mediaUnavailableRef.current) releaseSession();
+      else releaseAfterPictureInPicture(video, releaseSession);
     };
     // urlsToTry is read for the standby only; a new list for the same stream
     // must not restart a WebRTC session that is playing.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [transport, whepPlaybackId, whepSource?.provider, streamEnded, videoId, stream.id, setPlaybackWanted, incidents]);
+  }, [transport, whepPlaybackId, whepSource?.provider, mediaUnavailable, videoId, stream.id, setPlaybackWanted, incidents]);
 
   const autoQuality = useAutoLight(
     lightPick === 'auto' && liveNow && !streamEnded && (startSurface !== 'card' || immersive || isFullscreen)
@@ -1352,10 +1358,12 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
     return () => controller.abort();
   }, [wantLight, lightUrl, streamEnded, lightOn, stream.id, playbackWanted, broadcastPaused]);
   // The server runs the copy only while someone keeps asking for it.
-  useEffect(() => (lightOn && lightUrl ? keepLightCopy(lightUrl) : undefined), [lightOn, lightUrl]);
+  useEffect(() => (lightOn && lightUrl && !broadcastPaused && !streamEnded ? keepLightCopy(lightUrl) : undefined), [lightOn, lightUrl, broadcastPaused, streamEnded]);
 
   useEffect(() => {
-    if (transport !== 'hls' || streamEnded) return;
+    // The room survives a publisher disconnect but its HLS session does not.
+    // Re-enter through the master playlist when the room resumes.
+    if (transport !== 'hls' || mediaUnavailable) return;
     const video = videoRef.current;
     const shouldAttemptPlayback = stream.isLive || hasPlaybackUrl;
     if (!video || !shouldAttemptPlayback || hlsUrls.length === 0) return;
@@ -1484,6 +1492,10 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
         video.removeEventListener('error', onNativeError);
         window.removeEventListener('online', onOnline);
         video.removeEventListener('ended', onNativeEnded);
+        if (mediaUnavailableRef.current) {
+          video.removeAttribute('src');
+          video.load();
+        }
         videoPlaybackManager.unregister(videoId);
       };
     }
@@ -1607,14 +1619,16 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
       retry.cancel();
       const hls = hlsForEdge;
       if (hlsRef.current === hls) hlsRef.current = null;
-      releaseAfterPictureInPicture(video, () => hls?.destroy());
+      if (mediaUnavailableRef.current) {
+        hls?.destroy();
+        video.removeAttribute('src');
+        video.load();
+      } else releaseAfterPictureInPicture(video, () => hls?.destroy());
       videoPlaybackManager.unregister(videoId);
     };
-    // streamEnded is a dependency on purpose: the <video> only mounts when it
-    // is false, and when the late-isLive resync clears the latch this effect
-    // must run again on the re-render that mounts the element — the isLive
-    // flip alone fires it one render too early, against a null videoRef.
-  }, [stream.isLive, videoId, hasPlaybackUrl, hlsUrls, streamEnded, transport, bigEvent, lightOn, lightUrl, incidents, setPlaybackWanted]);
+    // Include the end latch in mediaUnavailable so a late live update runs
+    // this effect again once the video element has actually mounted.
+  }, [stream.isLive, videoId, hasPlaybackUrl, hlsUrls, mediaUnavailable, transport, bigEvent, lightOn, lightUrl, incidents, setPlaybackWanted]);
 
   const togglePlay = useCallback(() => {
     if (!visualActivity.isLivePlaybackAllowed()) return;

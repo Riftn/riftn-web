@@ -1,4 +1,10 @@
 {
+  "chatBubble": {
+    "title": "Tae mirumiru",
+    "allTitle": "Tae mirumiru mō ngā kōrerorero katoa",
+    "allHint": "Ka tae ō karere ake i ia kōrerorero. Ko te tae ake o tētahi kōrerorero tonu te toa.",
+    "resetTheme": "Tautuhi anō ki te tae taunoa o te kaupapa"
+  },
   "chat": {
     "invalidFile": "Kāore e tautokona tēnei tāpiritanga kōrerorero.",
     "emptyFile": "Kei te piako tēnei kōnae.",
@@ -778,6 +784,7 @@
     "gasSponsorshipFailed": "Kāore i taea te utu i tēnei whakawhitinga. Ngana anō ā tōna wā."
   },
   "nav": {
+    "nftMarket": "Ngā NFT me ngā Hautanga",
     "launchpad": "Whakatuwherahia",
     "findWords": {
       "home": "whāngai, rārangi wā, pānui hou, mōu, e whai ana, whārangi matua",
@@ -899,6 +906,7 @@
     "affiliate": "Hoa Piri"
   },
   "feed": {
+    "repostedBy": "I tukuna anōtia e {{name}}",
     "viewProfile": "Mātakitaki i a {{name}}'s profile",
     "home": "Kāinga",
     "videos": "Ataata",
@@ -1167,12 +1175,12 @@
     "systemLight": "Pūnaha Mārama",
     "colourful": "Colourful",
     "immersive": "Immersive",
-    "cosmic": "Cosmic Pixels",
+    "cosmic": "Ngā Pika o te Ātea",
     "glass": "Glassy",
     "hazy": "Pō Kohu",
     "swarms": "Ngā Pōkai",
     "lavalamp": "Rama rangitoto",
-    "winter": "Winter Drops",
+    "winter": "Ngā Pata Hōtoke",
     "war": "Pakanga",
     "osaka": "Osaka",
     "jungle": "Ngahere",
@@ -2441,6 +2449,9 @@
     "followBack": "Whai Anō"
   },
   "features": {
+    "savedFilter": "Kua tiakina",
+    "savedEmptyTitle": "Kāore anō kia tiakina tētahi mea",
+    "savedEmptyBody": "Pātōtōhia te tohuwāhi i runga i tētahi tono kia mau tonu ki konei.",
     "videoEditFailed": "Kāore i taea te kaweake i tēnei ataata. Pāwhiria te Whakakore kia puritia ai te mea taketake.",
     "topBuilders": {
       "splitBreakdown": "{{shipped}} kua tukuna ({{sp}}) · {{votes}} pōti tautoko ({{vp}}) · {{comments}} kōrero ({{cp}}) · {{replies}} whakautu Build ({{rp}})",
@@ -3546,6 +3557,8 @@
     "requestSeeIt": "Tirohia i runga i te Hanga"
   },
   "comments": {
+    "daysAgo_one": "{{count}} ra i mua",
+    "daysAgo_other": "{{count}} ra i mua",
     "attachUploadFailed": "Kāore i taea te tāpiri i taua kōnae. Tirohia tō hononga, ka ngana anō.",
     "reportComment": "Ngā kōrero pūrongo",
     "reportCommentTitle": "Whakapuaki i tenei korero",
@@ -21347,5 +21360,13 @@
   "chatReactions": {
     "oneNamed": "I tauhohe a {{name}} {{emoji}} ki tō karere",
     "one": "I tauhohe {{emoji}} ki tō karere"
+  },
+  "hiddenAccounts": {
+    "title": "Kua whakangūngūtia, kua aukatia, kāore e aro",
+    "desc": "Ngā tāngata kua whakangūngūtia, kua aukatia rānei e koe, me te hunga he iti ake ā rātou pou ka kitea e koe",
+    "notInterested": "Kāore au e aro",
+    "notInterestedHint": "He iti ake ngā pou ka kite koe i ēnei tāngata. Kāore rātou e mōhio.",
+    "notInterestedEmpty": "Kāore anō he tangata i konei.",
+    "showAgain": "Whakaaturia anō"
   }
 }

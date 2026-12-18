@@ -225,7 +225,9 @@ export function MobileHeader({ isOpen, onOpenChange, children }: MobileHeaderPro
                 className="flex h-11 w-11 shrink-0 items-center justify-start rounded-lg hover:opacity-80 transition-opacity"
                 aria-label={_copy("copy.c02651240c87", { defaultValue: "Toggle menu" })}
               >
-                {colourful ? menuIcon : menuFace}
+                {/* Colourful shows the menu icon to guests only; signed in it
+                    shows the user's own picture like every other theme. */}
+                {colourful && !isAuthenticated ? menuIcon : menuFace}
               </button>
             </DrawerTrigger>
             {/* 85dvh, not 85vh: `vh` is the LARGE viewport, measured as if the

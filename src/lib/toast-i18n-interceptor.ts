@@ -27,6 +27,31 @@
 
 import { toast } from 'sonner';
 import i18n from '@/i18n';
+import { rawErrorKind } from '@/lib/network-error';
+
+/**
+ * A browser's network failure or a raw runtime error never reaches the
+ * reader: "TypeError: Failed to fetch" becomes one translated line asking
+ * them to check their connection, and any other raw error name becomes the
+ * plain "Something went wrong". Works on whole messages, so a caller's
+ * "Couldn't save: Failed to fetch" is covered too.
+ */
+export function friendlyToastText(text: string): string {
+  const kind = rawErrorKind(text);
+  if (kind === 'network') return i18n.t('copy.481859b689b0', { defaultValue: 'Check your connection and try again.' });
+  if (kind === 'system') return i18n.t('common.somethingWentWrong', { defaultValue: 'Something went wrong' });
+  return text;
+}
+
+function friendlyDescription(opts?: Record<string, unknown>): Record<string, unknown> | undefined {
+  if (!opts || typeof opts.description !== 'string') return opts;
+  const description = opts.description as string;
+  if (!rawErrorKind(description)) return opts;
+  // The title already says what failed; the raw reason under it is dropped.
+  const rest = { ...opts };
+  delete rest.description;
+  return rest;
+}
 
 /**
  * Normalize an English toast string into a flat i18n key.
@@ -142,10 +167,16 @@ for (const method of methodNames) {
 // Patch all sonner toast methods
 for (const method of methodNames) {
   const original = originalMethods[method];
-  (toast as any)[method] = (msg: unknown, opts?: Record<string, unknown>) => {
-    if (typeof msg !== 'string') {
-      return original(msg, opts);
+  (toast as any)[method] = (rawMsg: unknown, rawOpts?: Record<string, unknown>) => {
+    const opts = friendlyDescription(rawOpts);
+    if (typeof rawMsg !== 'string') {
+      return original(rawMsg, opts);
     }
+
+    // A raw network or runtime error is swapped for its friendly, already
+    // translated line before anything else looks at it.
+    const msg = friendlyToastText(rawMsg);
+    if (msg !== rawMsg) return original(msg, opts);
 
     // Translate immediately — synchronous, no flash
     const { text: translated, wasTranslated } = translateToast(msg);
