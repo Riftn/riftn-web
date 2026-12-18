@@ -3,6 +3,7 @@ import { useBottomNavHeld } from '@/lib/bottom-nav-hold';
 import { setPublicChatOnBar } from '@/lib/public-chat-on-bar';
 import { getFeedSearchState, parkFeedSearch } from '@/lib/feed-search';
 import Film from "@/components/ui/cut-icons/editor";
+import Shorts from "@/components/ui/cut-icons/shorts";
 import Zap from "@/components/ui/cut-icons/superpowers";
 import { useTranslation as _useCopy } from 'react-i18next';
 import React, { Suspense, lazy, useState, useRef, useEffect, useMemo, useCallback } from 'react';
@@ -94,21 +95,6 @@ import { useKidsModeLock } from '@/hooks/use-kids-mode';
 import { applyNavOrder, liveNavId } from '@/lib/nav-order';
 import { useNavOrderEditor } from '@/hooks/use-nav-order';
 import { useDragReorder } from '@/hooks/use-drag-reorder';
-
-function MediaGlyph({ label, selected }: { label: string; selected: boolean }) {
-  const fill = selected ? 'currentColor' : 'none';
-  return (
-    <svg aria-hidden viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor"
-      strokeWidth="1.9" strokeLinejoin="round" strokeLinecap="round">
-      {label === 'Home' ? <path fill={fill} d="M3 10 12 3l9 7v11h-6v-7H9v7H3z" />
-        : label === 'Profile' ? <><circle fill={fill} cx="12" cy="7" r="4" /><path fill={fill} d="M4 21a8 7 0 0 1 16 0z" /></>
-        : label === 'Messages' ? <path fill={fill} d="M21 11a9 8 0 0 1-9 8H9l-5 3 1-6a9 8 0 1 1 16-5Z" />
-        : label === 'Shorts' ? <><circle cx="12" cy="12" r="9" /><path fill={fill} d="M10 8v8l6-4z" /></>
-        : label === 'Explore' ? <><circle cx="10" cy="10" r="7" /><path d="m15 15 6 6" /></>
-        : <path d="M12 4v16M4 12h16" />}
-    </svg>
-  );
-}
 
 // Tapped tab: a quick press-in and settle on the icon only, skipped under reduced motion.
 function popNavGlyph(tab: HTMLElement) {
@@ -316,11 +302,11 @@ export function MobileBottomNav() {
     () => applyNavOrder(kidsBar(BAR_ITEMS, kidsLocked), savedBarOrder, barItemId),
     [savedBarOrder, kidsLocked],
   );
-  // Primary slots are independent of saved shortcuts and account artwork.
+  // Keep the fixed primary order while using each destination's artwork.
   const barById = useMemo(() => {
     const map = new globalThis.Map(barItems.map(item => [barItemId(item), item]));
     if (media && !scroller && shortsEnabled) {
-      map.set(EXPLORE_ID, { icon: Film, label: 'Shorts', path: '/shorts' });
+      map.set(EXPLORE_ID, { icon: Shorts, label: 'Shorts', path: '/shorts' });
     }
     return map;
   }, [barItems, media, scroller, shortsEnabled]);
@@ -555,7 +541,7 @@ export function MobileBottomNav() {
                     className="relative z-10 flex-shrink-0 w-1/5 h-12 md:h-14 flex items-center justify-center text-white"
                   >
                       <div data-nav-create className="w-9 h-9 md:w-10 md:h-10 rounded-xl flex items-center justify-center relative transition-transform duration-300 active:scale-95">
-                        {media ? <MediaGlyph label="Create" selected={false} /> : <>
+                        {media ? <Plus size={23} /> : <>
                         <div
                           aria-hidden="true"
                           className="pointer-events-none absolute inset-0 rounded-xl border border-white/30 shadow-[inset_0_1px_1px_rgba(255,255,255,0.2),0_2px_8px_rgba(0,0,0,0.3)]"
@@ -653,10 +639,8 @@ export function MobileBottomNav() {
                   <div data-nav-glyph className="relative w-5 h-5 md:w-6 md:h-6">
                     {item.label === 'Home' && isHomeRefreshing ? (
                       <Loader2 className="w-5 h-5 md:w-6 md:h-6 animate-spin drop-shadow-[0_0_12px_rgba(255,255,255,0.9)]" />
-                    ) : media && index < 5 ? (
-                      <MediaGlyph label={item.label} selected={isActive} />
                     ) : media ? (
-                      <item.icon className="size-[22px]" />
+                      <item.icon className={index < 5 ? "size-[23px]" : "size-[22px]"} />
                     ) : item.label === 'Messages' ? (
                       <MessagesNavGlyph unread={messagesUnread} data-messages-nav-glyph className={glyphClass} />
                     ) : item.themedIcon ? (

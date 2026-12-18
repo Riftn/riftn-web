@@ -39,8 +39,7 @@
 
     /* One uninterrupted backdrop from the global search bar to the page title. */
     [data-immersive-desktop] [data-feed-nav-outer]::before,
-    [data-immersive-page] :is([data-kit-island], [data-profile-single-row]) > [data-nav-glass-backdrop],
-    [data-immersive-page] [data-kit-island-icon] {
+    [data-immersive-page] :is([data-kit-island], [data-profile-single-row]) > [data-nav-glass-backdrop] {
       display: none !important;
     }
     [data-immersive-page] [data-feed-nav-outer] {
