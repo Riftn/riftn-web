@@ -26,6 +26,8 @@ it('keeps the profile drawer on filtered destinations and flat page tabs', () =>
   expect(drawer).toContain("filterNavItems(NAV_ITEMS, '', t, canManageAgents(walletAddress))");
   expect(drawer).toContain('useKidsModeLock()');
   expect(drawer).toContain('side="right"');
+  expect(drawer).toContain('!w-[85vw]');
+  expect(drawer).toContain('data-on-media data-keep-dark');
   expect(read('styles/scroller.css')).toContain('[data-kit-tabs] [role="tab"][aria-selected="true"]');
 });
 
