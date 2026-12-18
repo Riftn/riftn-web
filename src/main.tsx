@@ -113,6 +113,10 @@ const postPageReady = POST_LINK && !SAVE_DATA
     ])
   : undefined;
 void import("./lib/first-touch").then((m) => m.captureFirstTouch(landing)).catch(() => undefined);
+// Riftn desktop app: "Ask where to save" for downloads (off the boot path).
+if ((window as unknown as { __RIFTN_DESKTOP__?: unknown }).__RIFTN_DESKTOP__) {
+  void import('./lib/desktop-save-as').then((m) => m.installDesktopSaveAs()).catch(() => undefined);
+}
 if (new URLSearchParams(landing.search).has('live_ref')) {
   void import('./lib/affiliateRef').then((m) => m.captureAffiliateRefFromUrl(null, landing.search));
 }
