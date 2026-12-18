@@ -302,6 +302,7 @@ interface LiveStreamCardProps {
    * creator's Vertical view box instead of letterboxed.
    */
   swipeFeed?: { onClose: () => void; verticalCrop: VerticalCrop | null };
+  roomPreview?: boolean;
 }
 
 /** What a gift of `dhb` costs in a dollar stablecoin, at the DHB sale peg. */
@@ -310,7 +311,7 @@ const giftCostIn = (dhb: number) => Math.round(dhb * DHB_PRELISTING_USD * 1e6) /
 /** A tip stays for as long as its coins take to fly. */
 const coinFlightDuration = (amount: number) => coinFlightPlan(amount).totalMs;
 
-export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersive = false, swipeFeed }: LiveStreamCardProps) {
+export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersive = false, swipeFeed, roomPreview }: LiveStreamCardProps) {
   const { t: _copy } = _useCopy();
   // A replay is saved a minute or so after the End button. A card loaded in
   // that gap (the creator's own profile, straight after ending) used to sit on
@@ -2990,7 +2991,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
             of the close button. */}
         {/* The open picture handles room swipes and the tap to clear or
             restore controls. Chat and playback controls sit above it. */}
-        {immersive && !chromeHidden && (
+        {immersive && !roomPreview && !chromeHidden && (
           <div
             aria-hidden
             data-no-navigate
@@ -3022,7 +3023,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
             swipeRooms={canSwitchRoom && rotation === 'none'}
           />
         )}
-        {immersive && (
+        {immersive && !roomPreview && (
           <ImmersiveLiveChrome
             streamerName={stream.streamer}
             creatorUsername={stream.creatorUsername}
@@ -3074,7 +3075,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
             keyboardOpen ? 'pb-2' : streamEnded && replayClock
               ? 'pb-[var(--replay-room-pb)]'
               : 'pb-[var(--live-room-pb)]',
-            chromeHidden && !(clearedChat && rotation !== 'css') && 'invisible pointer-events-none opacity-0',
+            (roomPreview || (chromeHidden && !(clearedChat && rotation !== 'css'))) && 'invisible pointer-events-none opacity-0',
             chromeHidden && clearedChat && rotation !== 'css' && 'z-[45] right-16'
           )}
         >

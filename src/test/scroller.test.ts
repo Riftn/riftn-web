@@ -21,9 +21,21 @@ it('keeps LIVE to rooms that are on air right now', () => {
   expect(scrollerRooms([replay, old])).toEqual([]);
 });
 
-it('keeps the first half-step separate from later full-height rooms', () => {
+it('places Scroller identity and counts beside the avatar', () => {
+  const css = read('styles/media-layouts.css');
+  expect(css).toContain('grid-area: 1 / 2 / 3 / 3');
+  expect(css).toContain('[data-profile-body] > [data-profile-counts]');
+  expect(css).toContain('grid-area: 2 / 1');
+});
+
+it('keeps one live player across discovery and the first full room', () => {
   const css = read('styles/scroller.css');
-  expect(css).toMatch(/\.scroller-live-intro \{\s*height: 50%/);
+  expect(css).toContain('height: var(--discovery-height)');
+  const live = read('components/app/feeds/ScrollerLive.tsx');
+  expect(live).toContain('intro.current?.offsetHeight');
+  expect(live).toContain('isActive preview={!expanded}');
+  expect(live).not.toContain('room.replayUrl');
+  expect(read('components/app/cards/LiveSwipeSlide.tsx')).toContain('roomPreview={preview}');
   expect(css).toContain('scroll-snap-stop: always');
   expect(read('components/app/feeds/ScrollerLive.tsx')).toContain('expanded ? rooms : rooms.slice(0, 1)');
   expect(read('components/app/feeds/ScrollerFeed.tsx')).toContain('className="scroller-categories"');
