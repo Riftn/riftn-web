@@ -19,7 +19,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { formatCount } from '@/lib/format-count';
 import { cn } from '@/lib/utils';
 import { booksApi, bookErrorText, BOOK_COVER_URL, type ChapterRead, type Highlight, type HighlightColor } from '@/lib/api/dehub/books';
-import { BookCover, BooksSheet, COVER_PALETTES, SERIF, bookByline, useAhead, useBookFonts, useBooksCopy } from '@/components/app/books/BookParts';
+import { BookCover, BooksSheet, COVER_PALETTES, FIT_BUTTON, SERIF, bookByline, useAhead, useBookFonts, useBooksCopy } from '@/components/app/books/BookParts';
 import { UnlockSheet, type UnlockTarget } from '@/components/app/books/UnlockSheet';
 
 type Look = 'night' | 'paper' | 'day' | 'theme';
@@ -350,12 +350,12 @@ export default function BookReaderPage() {
                       {ch.access === 'early' ? (ch.freeAt ? tx('lockedEarly', { when: ahead(ch.freeAt) }) : tx('lockedEarlyNoFree')) : tx('lockedBook')}
                     </p>
                     {ch.access === 'early' ? (
-                      <button type="button" data-kit-button="primary" className="mt-3 !h-[42px] w-full" onClick={() => setUnlock({ book, chapterNo: no, chapterTitle: ch.title, freeAt: ch.freeAt })}>
+                      <button type="button" data-kit-button="primary" className="mt-3 !h-auto min-h-[42px] w-full !py-2 leading-tight" onClick={() => setUnlock({ book, chapterNo: no, chapterTitle: ch.title, freeAt: ch.freeAt })}>
                         {tx('unlockChapter', { n: formatCount(ch.price || book.earlyPrice) })}
                       </button>
                     ) : null}
                     {book.bookPrice ? (
-                      <button type="button" data-kit-button={ch.access === 'early' ? 'quiet' : 'primary'} className="mt-2 !h-[42px] w-full" onClick={() => setUnlock({ book, chapterNo: 0 })}>
+                      <button type="button" data-kit-button={ch.access === 'early' ? 'quiet' : 'primary'} className="mt-2 !h-auto min-h-[42px] w-full !py-2 leading-tight" onClick={() => setUnlock({ book, chapterNo: 0 })}>
                         {tx('buyWhole', { n: formatCount(book.bookPrice) })}
                       </button>
                     ) : null}
@@ -388,7 +388,7 @@ export default function BookReaderPage() {
         <div
           data-book-select-menu
           data-glass-menu
-          className="fixed z-[80] flex -translate-x-1/2 items-center gap-1 rounded-xl px-2 py-1.5 text-[13px] font-semibold text-white"
+          className="fixed z-[80] flex max-w-[calc(100vw-16px)] -translate-x-1/2 flex-wrap items-center justify-center gap-1 rounded-xl px-2 py-1.5 text-[13px] font-semibold text-white"
           style={{ left: picked.x, top: picked.y, transform: `translate(-50%, ${picked.below ? '0' : '-100%'})`, background: 'rgba(24,24,28,.92)', boxShadow: '0 8px 30px rgba(0,0,0,.35), inset 0 0 0 1px rgba(255,255,255,.1)' }}
           onMouseDown={(e) => e.preventDefault()}
         >
@@ -423,8 +423,8 @@ export default function BookReaderPage() {
           <span className="text-[18px] text-zinc-200">A</span>
         </div>
         <div className="mt-4 flex items-center gap-3">
-          <span className="flex-1 text-[13px] text-zinc-300">{tx('font')}</span>
-          <div className="flex gap-1.5">
+          <span className="min-w-0 flex-1 text-[13px] text-zinc-300">{tx('font')}</span>
+          <div className="flex min-w-0 flex-wrap justify-end gap-1.5">
             {(['serif', 'sans', 'easy'] as FontKey[]).map((f) => (
               <button key={f} type="button" onClick={() => setPrefs((p) => ({ ...p, font: f }))} data-book-chip data-active={prefs.font === f ? 'true' : undefined}
                 className={cn('h-8 rounded-lg px-2.5 text-[13px] font-semibold', prefs.font === f ? 'bg-white text-black' : 'text-white')}
@@ -513,15 +513,17 @@ function EndCard({ no, isLast, title, nextTitle, nextLocked, muted, onNext, onPr
       <p className="text-[13px] font-semibold uppercase tracking-wide" style={muted ?? { color: 'rgb(161 161 170)' }}>{isLast ? tx('theEnd') : tx('endOfChapter', { n: no })}</p>
       {isLast ? <p className="mt-1 text-[17px] font-semibold" style={{ fontFamily: SERIF }}>{tx('finishedBook', { title })}</p> : null}
       {!isLast ? (
-        <button type="button" data-kit-button="primary" className="mt-4 !h-[42px] w-full" onClick={onNext}>
-          {nextLocked ? <Lock className="mr-1.5 h-4 w-4" /> : null}{tx('nextChapter')}{nextTitle ? ` · ${nextTitle}` : ''}<ChevronRight className="ml-1 h-4 w-4" />
+        <button type="button" data-kit-button="primary" className="mt-4 !h-auto min-h-[42px] w-full min-w-0 !py-2" onClick={onNext}>
+          {nextLocked ? <Lock className="h-4 w-4 shrink-0" /> : null}
+          <span className="min-w-0 truncate">{tx('nextChapter')}{nextTitle ? ` · ${nextTitle}` : ''}</span>
+          <ChevronRight className="h-4 w-4 shrink-0" />
         </button>
       ) : null}
       <div className="mt-2 grid grid-cols-2 gap-2">
-        {onPrev ? <button type="button" data-kit-button="quiet" className="!h-10 !text-[13px]" onClick={onPrev}><ChevronLeft className="mr-1 h-4 w-4" />{tx('prevChapter')}</button> : <button type="button" data-kit-button="quiet" className="!h-10 !text-[13px]" onClick={onBook}>{tx('backToBook')}</button>}
-        <button type="button" data-kit-button="quiet" className="!h-10 !text-[13px]" onClick={onPrev ? onBook : onShare}>{onPrev ? tx('backToBook') : <><Share2 className="mr-1 h-4 w-4" />{tx('share')}</>}</button>
-        <button type="button" data-kit-button="quiet" className="!h-10 !text-[13px]" onClick={onAsk}><MessageCircle className="mr-1 h-4 w-4" />{tx('recapSoFar')}</button>
-        {onPrev ? <button type="button" data-kit-button="quiet" className="!h-10 !text-[13px]" onClick={onShare}><Share2 className="mr-1 h-4 w-4" />{tx('share')}</button> : null}
+        {onPrev ? <button type="button" data-kit-button="quiet" className={cn(FIT_BUTTON, 'min-h-10')} onClick={onPrev}><ChevronLeft className="h-4 w-4 shrink-0" />{tx('prevChapter')}</button> : <button type="button" data-kit-button="quiet" className={cn(FIT_BUTTON, 'min-h-10')} onClick={onBook}>{tx('backToBook')}</button>}
+        <button type="button" data-kit-button="quiet" className={cn(FIT_BUTTON, 'min-h-10')} onClick={onPrev ? onBook : onShare}>{onPrev ? tx('backToBook') : <><Share2 className="h-4 w-4 shrink-0" />{tx('share')}</>}</button>
+        <button type="button" data-kit-button="quiet" className={cn(FIT_BUTTON, 'min-h-10')} onClick={onAsk}><MessageCircle className="h-4 w-4 shrink-0" />{tx('recapSoFar')}</button>
+        {onPrev ? <button type="button" data-kit-button="quiet" className={cn(FIT_BUTTON, 'min-h-10')} onClick={onShare}><Share2 className="h-4 w-4 shrink-0" />{tx('share')}</button> : null}
       </div>
     </section>
   );

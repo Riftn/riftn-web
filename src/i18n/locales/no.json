@@ -5,6 +5,11 @@
     "allHint": "Farger dine egne meldinger i alle chatter. En chats egen farge går fortsatt foran.",
     "resetTheme": "Tilbakestill til temaets standard"
   },
+  "composerKit": {
+    "discardMoment": "Forkaste dette øyeblikket?",
+    "days": "Dager",
+    "hours": "Timer"
+  },
   "chat": {
     "invalidFile": "Chatvedlegget støttes ikke.",
     "emptyFile": "Denne filen er tom.",
@@ -1187,6 +1192,7 @@
     "themeColor": "Temafarge",
     "themeColorDesc": "Velg en egen farge til dette temaet",
     "themeColorReset": "Tilbakestill",
+    "scrollerMono": "Svart-hvitt",
     "themeColorWhite": "Hvit",
     "themeColorBlack": "Svart",
     "themeColorRainbow": "Regnbue",
@@ -21361,6 +21367,7 @@
     "kindGroup": "Gruppér",
     "kindCommunity": "Fellesskap",
     "kindDirect": "Direkte",
+    "unread": "Uleste",
     "tooMany": "Du kan ha opptil 10 faner",
     "deleted": "Slettet {{name}}"
   },

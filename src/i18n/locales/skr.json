@@ -5,6 +5,11 @@
     "allHint": "ہر چیٹ میں آپ کے اپنے پیغامات کو رنگ دیتا ہے۔ کسی چیٹ کا اپنا رنگ پھر بھی ترجیح رکھتا ہے۔",
     "resetTheme": "تھیم کے ڈیفالٹ پر واپس کریں"
   },
+  "composerKit": {
+    "discardMoment": "ایہ لمحہ چھوڑ ڈیوو؟",
+    "days": "ݙینہہ",
+    "hours": "گھنٹے"
+  },
   "chat": {
     "invalidFile": "یہ چیٹ اٹیچمنٹ معاون نہیں ہے۔",
     "emptyFile": "یہ فائل خالی ہے۔",
@@ -1188,6 +1193,7 @@
     "themeColor": "تھیم رنگ",
     "themeColorDesc": "ایں تھیم کیتے اپݨا رنگ چݨو",
     "themeColorReset": "ری سیٹ",
+    "scrollerMono": "کالا تے چٹا",
     "themeColorWhite": "چٹا",
     "themeColorBlack": "کالا",
     "themeColorRainbow": "قوس قزح",
@@ -21361,6 +21367,7 @@
     "kindGroup": "گروپ ڪريو",
     "kindCommunity": "کمیونٹی",
     "kindDirect": "براہ راست",
+    "unread": "اݨ پڑھے",
     "tooMany": "تساں 10 ٹیباں تئیں رکھ سڳدے ہو",
     "deleted": "{{name}} مٹ ڳیا"
   },

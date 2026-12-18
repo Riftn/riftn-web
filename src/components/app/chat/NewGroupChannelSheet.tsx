@@ -219,7 +219,6 @@ export function NewGroupChannelSheet({ kind, open, onOpenChange }: { kind: NewCh
                       aria-label={t('communities.newChat.price', { defaultValue: 'Price in tokens' })}
                       className="flex-1 min-w-0 bg-transparent text-sm text-white outline-none"
                     />
-                    <span className="text-xs text-zinc-500">{t('buyCoins.tokensUnit', { defaultValue: 'tokens' })}</span>
                   </div>
                   <div className="mt-2 flex gap-2">
                     {QUICK_PRICES.map(p => (

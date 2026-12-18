@@ -1982,7 +1982,7 @@ function AppTokensGallery() {
   );
 }
 
-/** Our token after an amount: "100 [coin] Tokens", in a sentence, on a button and in a price row. */
+/** Our token after an amount: "100 [coin]", in a sentence, on a button and in a price row. */
 function TokenAmountsGallery() {
   const { t } = useTranslation();
   return (

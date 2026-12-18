@@ -5,6 +5,11 @@
     "allHint": "Mewarnakan mesej anda sendiri dalam setiap sembang. Warna sembang itu sendiri tetap diutamakan.",
     "resetTheme": "Tetapkan semula kepada lalai tema"
   },
+  "composerKit": {
+    "discardMoment": "Buang momen ini?",
+    "days": "Hari",
+    "hours": "Jam"
+  },
   "chat": {
     "invalidFile": "Lampiran sembang tidak disokong.",
     "emptyFile": "Fail ini kosong.",
@@ -1088,6 +1093,7 @@
     "themeColor": "Warna Tema",
     "themeColorDesc": "Pilih warna tersuai untuk tema ini",
     "themeColorReset": "Tetap semula",
+    "scrollerMono": "Hitam putih",
     "themeColorWhite": "Putih",
     "themeColorBlack": "Hitam",
     "themeColorRainbow": "Pelangi",
@@ -21626,6 +21632,7 @@
     "kindGroup": "Kumpulan",
     "kindCommunity": "Komuniti",
     "kindDirect": "Langsung",
+    "unread": "Belum dibaca",
     "tooMany": "Anda boleh mempunyai sehingga 10 tab",
     "deleted": "{{name}} dipadam"
   },

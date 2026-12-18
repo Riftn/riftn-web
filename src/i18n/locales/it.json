@@ -5,6 +5,11 @@
     "allHint": "Colora i tuoi messaggi in ogni chat. Il colore proprio di una chat ha comunque la precedenza.",
     "resetTheme": "Ripristina il colore del tema"
   },
+  "composerKit": {
+    "discardMoment": "Scartare questo momento?",
+    "days": "Giorni",
+    "hours": "Ore"
+  },
   "chat": {
     "invalidFile": "Allegato chat non supportato.",
     "emptyFile": "Questo file è vuoto.",
@@ -1222,6 +1227,7 @@
     "themeColor": "Colore del tema",
     "themeColorDesc": "Scegli un colore personalizzato per questo tema",
     "themeColorReset": "Reimposta",
+    "scrollerMono": "Bianco e nero",
     "themeColorWhite": "Bianco",
     "themeColorBlack": "Nero",
     "themeColorRainbow": "Arcobaleno",
@@ -21409,6 +21415,7 @@
     "kindChannel": "Canale",
     "kindGroup": "Gruppo",
     "kindDirect": "Diretta",
+    "unread": "Non letti",
     "tooMany": "Puoi avere fino a 10 schede",
     "deleted": "{{name}} eliminata"
   },

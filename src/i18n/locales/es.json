@@ -1,4 +1,9 @@
 {
+  "composerKit": {
+    "discardMoment": "¿Descartar este momento?",
+    "days": "Días",
+    "hours": "Horas"
+  },
   "hq": {"back": "Volver", "cancel": "Cancelar la carga de la sede", "code": "Código", "commits": "cambios", "done": "Publicado", "empty": "No hay solicitudes coincidentes", "enter": "Entrar en la sede", "full": "Build está ocupado o el borrador es demasiado largo. Acorta el mensaje o inténtalo de nuevo.", "leave": "Salir de la sede", "loaded": "Resultados públicos de Build · Hasta 16 por lista", "loading": "Cargando…", "mirror": "Réplica de GitHub · Cambios recientes, sin estado de despliegue", "move": "Arrastra para mirar y usa las flechas o WASD para moverte", "native": "Crear un borrador de voz o texto", "no3d": "3D no disponible. Elige un nombre para abrir su escritorio.", "prompt": "Describe un cambio para el equipo…", "queue": "En cola", "requests": "Solicitudes", "review": "Revisar en Build", "summary": "Resumen", "talk": "Hablar con", "travel": "Visitar un escritorio", "unavailable": "No disponible"},
   "market": {"rankings": "Clasificaciones"},
   "shortsLayout": {"side": "Botones de Shorts en el lateral"},
@@ -2127,6 +2132,7 @@
     "themeColor": "Color del tema",
     "themeColorDesc": "Elige un color personalizado para este tema",
     "themeColorReset": "Restablecer",
+    "scrollerMono": "Blanco y negro",
     "themeColorWhite": "Blanco",
     "themeColorBlack": "Negro",
     "themeColorRainbow": "Arcoíris",
@@ -25004,6 +25010,7 @@
     "kindGroup": "Grupo",
     "kindCommunity": "Comunidad",
     "kindDirect": "Directo",
+    "unread": "No leídos",
     "tooMany": "Puedes tener hasta 10 pestañas",
     "deleted": "{{name}} eliminado"
   },
@@ -26426,6 +26433,7 @@
     "from": "Del chat público",
     "sent": "Reenviado"
   },
+  "inviteClaim": {"title": "¿Tienes un código de invitación?", "body": "Si alguien te invitó, añade su código o enlace para que reciba el crédito. Puedes hacerlo en tus primeros 7 días.", "placeholder": "Código o enlace de invitación", "add": "Añadir", "done": "Listo. Quien te invitó ya recibe el crédito.", "unknown": "Ese código no existe. Revísalo e inténtalo de nuevo.", "tooOld": "Los códigos de invitación solo se pueden añadir en tus primeros 7 días.", "already": "Ya tienes a alguien que te invitó.", "own": "Ese es tu propio código.", "failed": "No se pudo añadir el código. Inténtalo de nuevo.", "hide": "Ocultar"},
   "affiliateGuide": {
     "title": "¿Eres nuevo? Mira la guía de 2 minutos",
     "body": "Dónde está tu enlace de invitación, cómo copiarlo y compartirlo, y cuánto ganas.",

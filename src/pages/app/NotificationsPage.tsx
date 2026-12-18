@@ -8,7 +8,7 @@ import { useTranslation as _useCopy } from 'react-i18next';
 import { likedPostCount, likedPostTokenIds, localizedNotificationContent } from "@/lib/notification-content";
 import appI18n from '@/i18n';
 import { ThemedIcon } from '@/components/app/war/WarHudIcon';
-import { memo, useContext, useState, useEffect, useLayoutEffect, useRef, useCallback, useMemo } from 'react';
+import { lazy, memo, Suspense, useContext, useState, useEffect, useLayoutEffect, useRef, useCallback, useMemo } from 'react';
 import { CachedPageActiveContext } from '@/contexts/CachedPageActiveContext';
 import { toast } from 'sonner';
 import { isDhb } from '@/components/app/DhbAmount';
@@ -106,6 +106,8 @@ import { getNotificationFilterLabel, type NotificationTypeFilter } from '@/lib/n
 import { orderNotificationTabKeys } from '@/lib/notification-tab-order';
 import { profilePath } from '@/lib/profile-path';
 import { personName } from '@/lib/person-name';
+
+const InviteCodeClaimCard = lazy(() => import('@/components/app/affiliate/InviteCodeClaimCard').then(m => ({ default: m.InviteCodeClaimCard })));
 
 // ============================================================================
 // NotificationPostCards — fetches full NFT data and renders real feed cards
@@ -3130,6 +3132,9 @@ export default function NotificationsPage({ inDrawer = false }: { inDrawer?: boo
               }
               if (path) navigate(path);
             }} />
+        )}
+        {!selection && !inDrawer && isAuthenticated && (
+          <Suspense fallback={null}><InviteCodeClaimCard className="mb-3" /></Suspense>
         )}
         <div data-page-bento data-kit-section data-notification-list className="overflow-hidden">
           {loadingRows || (notifications.length === 0 && !isRequestsTab && (customLoading || isPlaceholderData)) ? (

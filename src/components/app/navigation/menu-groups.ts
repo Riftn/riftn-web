@@ -29,7 +29,7 @@ export const MENU_GROUPS: readonly (MenuGroupDef & { id: Exclude<MenuGroupId, 'f
   { id: 'main', labelKey: 'nav.groups.main', fallback: 'Main', labels: ['Profile', 'Explore', 'Notifications', 'Messages', 'Communities', 'Bookmarks', 'Assistant', 'Wallet', 'Settings'] },
   { id: 'create', labelKey: 'nav.groups.create', fallback: 'Create', labels: ['My Files', 'Books', 'Creator', 'Editor', 'Live TV', 'Music', 'Command', 'Converter', 'Migrate', 'Packs'] },
   { id: 'discover', labelKey: 'nav.groups.discover', fallback: 'Discover', labels: ['Friends', 'Events', 'Arcade', 'PlayCoins', 'Apps', 'Leaderboard', 'Stats', 'AI Agents', 'Creators'] },
-  { id: 'money', labelKey: 'nav.groups.money', fallback: 'Money', labels: ['Earnings', 'Staking', 'SuperPowers', 'Fractions', 'NFT Market', 'Usernames', 'Accounts', 'Bounties', 'Affiliate', 'Advertising', 'Stores'] },
+  { id: 'money', labelKey: 'nav.groups.money', fallback: 'Money', labels: ['Earnings', 'Staking', 'SuperPowers', 'NFT Market', 'Usernames', 'Accounts', 'Bounties', 'Affiliate', 'Advertising', 'Stores'] },
   { id: 'riftn', labelKey: 'nav.groups.riftn', fallback: 'Riftn', labels: ['Feature Requests', 'Feedback', 'Governance', 'Moderation', 'DAO', 'Careers', 'Guide', 'Compare Riftn', 'Docs', 'Blog', 'Connect AI'] },
 ];
 
@@ -56,12 +56,14 @@ export const MENU_UNGROUPED = new Set(['Home']);
 /**
  * Pages that are off by default: no tile in their group (and hidden on
  * the desktop rail) until the person adds them. They stay in Edit favorites,
- * the menu search, and the group they are moved to. NFT Market, Usernames and
- * Accounts live on the Market page (its NFTs, Usernames and Accounts parts),
- * so none of them needs a button of its own.
+ * the menu search, and the group they are moved to.
+ *
+ * Empty on purpose: NFTs & Fractions, Usernames and Accounts are on by
+ * default, side by side in Money, so Reset menu order brings them back
+ * instead of hiding them (Requests e7e520d0).
  * Same list in the app (riftn-mobile libs/menuGroups.ts MENU_OFF_BY_DEFAULT).
  */
-export const MENU_OFF_BY_DEFAULT = new Set(['NFT Market', 'Usernames', 'Accounts']);
+export const MENU_OFF_BY_DEFAULT: ReadonlySet<string> = new Set<string>();
 
 export interface MenuGroup extends MenuGroupDef {
   items: NavItem[];

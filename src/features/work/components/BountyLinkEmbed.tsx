@@ -64,7 +64,7 @@ export function BountyLinkEmbed({ jobKey, path, fallback = null }: BountyLinkEmb
             {job.currency === 'DHB' ? (
               <>
                 <img src={dehubCoin} alt={tokenLabel()} className="w-4 h-4" />
-                {budget.toLocaleString(undefined, { maximumFractionDigits: 2 })} {tokenLabel(job.currency)}
+                {budget.toLocaleString(undefined, { maximumFractionDigits: 2 })}
               </>
             ) : (
               `${budget.toLocaleString(undefined, { maximumFractionDigits: 2 })} ${job.currency}`

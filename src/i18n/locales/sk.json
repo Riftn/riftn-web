@@ -5,6 +5,11 @@
     "allHint": "Zafarbí vaše správy v každom chate. Vlastná farba chatu má stále prednosť.",
     "resetTheme": "Obnoviť predvolenú farbu motívu"
   },
+  "composerKit": {
+    "discardMoment": "Zahodiť tento moment?",
+    "days": "Dni",
+    "hours": "Hodiny"
+  },
   "chat": {
     "invalidFile": "Nepodporovaná príloha chatu.",
     "emptyFile": "Tento súbor je prázdny.",
@@ -1191,6 +1196,7 @@
     "themeColor": "Farba témy",
     "themeColorDesc": "Vyber vlastnú farbu pre túto tému",
     "themeColorReset": "Obnoviť",
+    "scrollerMono": "Čiernobiela",
     "themeColorWhite": "Biela",
     "themeColorBlack": "Čierna",
     "themeColorRainbow": "Dúha",
@@ -21471,6 +21477,7 @@
     "kindGroup": "Zoskupiť",
     "kindCommunity": "Komunita",
     "kindDirect": "Priame",
+    "unread": "Neprečítané",
     "tooMany": "Môžete mať najviac 10 kariet",
     "deleted": "{{name}} vymazané"
   },

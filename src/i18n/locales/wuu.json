@@ -5,6 +5,11 @@
     "allHint": "帮侬勒拉每只聊天里向个消息上色。单只聊天自家设个颜色还是优先。",
     "resetTheme": "恢复成主题默认"
   },
+  "composerKit": {
+    "discardMoment": "放弃搿个瞬间？",
+    "days": "天",
+    "hours": "钟头"
+  },
   "chat": {
     "invalidFile": "不支持的聊天附件。",
     "emptyFile": "此文件为空。",
@@ -1057,6 +1062,7 @@
     "themeColor": "主题颜色",
     "themeColorDesc": "帮搿只主题拣只自定义颜色",
     "themeColorReset": "重置",
+    "scrollerMono": "黑白",
     "themeColorWhite": "白色",
     "themeColorBlack": "黑色",
     "themeColorRainbow": "彩虹",
@@ -21351,7 +21357,8 @@
     "kindChannel": "频道",
     "kindGroup": "分组",
     "kindCommunity": "社区",
-    "kindDirect": "直接推荐",
+    "kindDirect": "私信",
+    "unread": "未读",
     "tooMany": "最多好有 10 个标签页",
     "deleted": "已删除 {{name}}"
   },

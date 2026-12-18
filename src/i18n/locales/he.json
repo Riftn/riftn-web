@@ -5,6 +5,11 @@
     "allHint": "צובע את ההודעות שלך בכל צ'אט. צבע שהוגדר בצ'אט עצמו עדיין קובע.",
     "resetTheme": "איפוס לברירת המחדל של ערכת הנושא"
   },
+  "composerKit": {
+    "discardMoment": "לבטל את הרגע הזה?",
+    "days": "ימים",
+    "hours": "שעות"
+  },
   "chat": {
     "invalidFile": "קובץ מצורף לא נתמך בצ'אט.",
     "emptyFile": "הקובץ ריק.",
@@ -1209,6 +1214,7 @@
     "themeColor": "צבע ערכת נושא",
     "themeColorDesc": "בחרו צבע מותאם לערכת הנושא הזו",
     "themeColorReset": "איפוס",
+    "scrollerMono": "שחור-לבן",
     "themeColorWhite": "לבן",
     "themeColorBlack": "שחור",
     "themeColorRainbow": "קשת בענן",
@@ -21401,6 +21407,7 @@
     "kindGroup": "קבץ",
     "kindCommunity": "קהילה",
     "kindDirect": "ישירה",
+    "unread": "לא נקראו",
     "tooMany": "אפשר ליצור עד 10 לשוניות",
     "deleted": "{{name}} נמחקה"
   },

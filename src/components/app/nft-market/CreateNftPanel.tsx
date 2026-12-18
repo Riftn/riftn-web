@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import { ChevronLeft, ImagePlus, Loader2, Wand2 } from 'lucide-react';
+import X from '@/components/ui/cut-icons/close';
 import Check from '@/components/ui/cut-icons/check';
 import ChevronRight from '@/components/ui/cut-icons/next';
 import { AuthContext } from '@/contexts/AuthContext';
@@ -536,7 +537,7 @@ export function CreateNftPanel({ onOpen, start = null, startEarn = false, onEarn
     <div data-nft-create data-nft-create-making data-step="form" data-kind={kind} className="mx-auto w-full max-w-[920px]">
       {backLink}
       <div className="grid gap-5 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] md:gap-8">
-        <div>
+        <div className="relative">
           <button
             type="button"
             data-nft-create-art
@@ -558,18 +559,23 @@ export function CreateNftPanel({ onOpen, start = null, startEarn = false, onEarn
                 className="absolute right-3 top-3 rounded-lg px-3 py-1.5 text-[12px] font-semibold backdrop-blur-md"
                 style={{ background: 'rgba(0,0,0,0.5)', color: '#fff' }}
               >
-                {art ? t('nftCreate.changeArt', { defaultValue: 'Change' }) : t('nftCreate.addPicture', { defaultValue: 'Add picture' })}
+                {art ? t('launchpad.replaceImage', { defaultValue: 'Replace image' }) : t('nftCreate.addPicture', { defaultValue: 'Add picture' })}
               </span>
             ) : null}
           </button>
-          {art && file && !pending ? (
+          {/* The chosen picture: X takes it off (back to the words or the empty tile); the tile replaces it. */}
+          {art && !pending ? (
             <button
               type="button"
+              data-on-media
+              data-nft-remove-art
               disabled={busy}
-              onClick={() => setFile(null)}
-              className="mt-2 px-1 text-[13px] font-medium text-white/60"
+              onClick={() => { setFile(null); setArt(null); }}
+              className="absolute left-3 top-3 flex h-8 w-8 items-center justify-center rounded-full backdrop-blur-md"
+              style={{ background: 'rgba(0,0,0,0.55)', color: '#fff', border: '1px solid rgba(255,255,255,0.25)' }}
+              aria-label={t('comments.removeImage', { defaultValue: 'Remove image' })}
             >
-              {t('nftCreate.removePicture', { defaultValue: 'Remove picture' })}
+              <X className="h-4 w-4" />
             </button>
           ) : null}
           <input ref={fileInput} type="file" accept="image/*" className="hidden" onChange={(e) => { pick(e.target.files?.[0]); e.target.value = ''; }} />

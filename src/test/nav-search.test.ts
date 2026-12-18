@@ -61,9 +61,12 @@ describe('menu search — the query someone actually types', () => {
     expect(filterNavItems(NAV_ITEMS, '   ', t, true)).toBe(NAV_ITEMS);
     expect(filterNavItems(NAV_ITEMS, '', t)).toBe(filterNavItems(NAV_ITEMS, '', t));
   });
-  it('finds the NFT market, now the Fractions page NFTs tab, from "nft"', () => {
+  it('finds the one NFTs & Fractions row from "nft", "fractions" and "market"', () => {
     expect(filterNavItems(NAV_ITEMS, '', t).some(item => item.path === '/nfts')).toBe(false);
-    expect(filterNavItems(NAV_ITEMS, 'nft', t).some(item => item.path === '/app/fractions')).toBe(true);
+    expect(NAV_ITEMS.some(item => item.path === '/app/fractions')).toBe(false);
+    for (const q of ['nft', 'fractions', 'market']) {
+      expect(filterNavItems(NAV_ITEMS, q, t).some(item => item.path === '/fractions')).toBe(true);
+    }
   });
 
   it('finds the Arcade from "games", which is the word the row does not use', () => {

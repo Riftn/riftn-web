@@ -1,4 +1,9 @@
 {
+  "composerKit": {
+    "discardMoment": "Bu an silinsin mi?",
+    "days": "Gün",
+    "hours": "Saat"
+  },
   "hq": {"back": "Geri", "cancel": "Merkez yüklemesini iptal et", "code": "Kod", "commits": "değişiklik", "done": "Yayımlandı", "empty": "Eşleşen istek yok", "enter": "Merkeze gir", "full": "Build meşgul veya taslak çok uzun. Mesajı kısaltın veya tekrar deneyin.", "leave": "Merkezden çık", "loaded": "Herkese açık Build sonuçları · Liste başına en fazla 16", "loading": "Yükleniyor…", "mirror": "GitHub kopyası · Son değişiklikler, dağıtım durumunu göstermez", "move": "Bakmak için sürükleyin, hareket için okları veya WASD tuşlarını kullanın", "native": "Sesli veya yazılı taslak başlat", "no3d": "3D kullanılamıyor. Masayı açmak için bir ad seçin.", "prompt": "Ekip için bir değişiklik tarif edin…", "queue": "Sırada", "requests": "İstekler", "review": "Build içinde incele", "summary": "Genel bakış", "talk": "Konuş", "travel": "Masaya git", "unavailable": "Kullanılamıyor"},
   "market": {"rankings": "Sıralamalar"},
   "shortsLayout": {"side": "Shorts düğmeleri yanda"},
@@ -2127,6 +2132,7 @@
     "themeColor": "Tema Rengi",
     "themeColorDesc": "Bu tema için özel bir renk seçin",
     "themeColorReset": "Sıfırla",
+    "scrollerMono": "Siyah beyaz",
     "themeColorWhite": "Beyaz",
     "themeColorBlack": "Siyah",
     "themeColorRainbow": "Gökkuşağı",
@@ -25011,6 +25017,7 @@
     "kindGroup": "Grup",
     "kindCommunity": "Topluluk",
     "kindDirect": "Doğrudan",
+    "unread": "Okunmamış",
     "tooMany": "En fazla 10 sekme kullanabilirsin",
     "deleted": "{{name}} silindi"
   },
@@ -26433,6 +26440,7 @@
     "from": "Genel Sohbet'ten",
     "sent": "İletildi"
   },
+  "inviteClaim": {"title": "Davet kodun var mı?", "body": "Seni biri davet ettiyse, kredi ona gitsin diye kodunu veya bağlantısını ekle. Bunu ilk 7 gününde yapabilirsin.", "placeholder": "Kod veya davet bağlantısı", "add": "Ekle", "done": "Tamam. Seni davet eden kişi artık krediyi alıyor.", "unknown": "Bu kod yok. Kontrol edip tekrar dene.", "tooOld": "Davet kodları yalnızca ilk 7 gününde eklenebilir.", "already": "Zaten seni davet eden biri var.", "own": "Bu senin kendi kodun.", "failed": "Kod eklenemedi. Tekrar dene.", "hide": "Gizle"},
   "affiliateGuide": {
     "title": "Yeni misin? 2 dakikalık rehberi izle",
     "body": "Davet bağlantın nerede, nasıl kopyalanıp paylaşılır ve ne kazanırsın.",

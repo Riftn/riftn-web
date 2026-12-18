@@ -5,6 +5,11 @@
     "allHint": "Färgar dina egna meddelanden i varje chatt. En chatts egen färg går fortfarande före.",
     "resetTheme": "Återställ till temats standard"
   },
+  "composerKit": {
+    "discardMoment": "Släng det här ögonblicket?",
+    "days": "Dagar",
+    "hours": "Timmar"
+  },
   "chat": {
     "invalidFile": "Chattbilagan stöds inte.",
     "emptyFile": "Filen är tom.",
@@ -1207,6 +1212,7 @@
     "themeColor": "Temafärg",
     "themeColorDesc": "Välj en egen färg till det här temat",
     "themeColorReset": "Återställ",
+    "scrollerMono": "Svartvitt",
     "themeColorWhite": "Vit",
     "themeColorBlack": "Svart",
     "themeColorRainbow": "Regnbåge",
@@ -21384,6 +21390,7 @@
     "kindGroup": "Gruppera",
     "kindCommunity": "Gemenskap",
     "kindDirect": "Direkt",
+    "unread": "Olästa",
     "tooMany": "Du kan ha upp till 10 flikar",
     "deleted": "Raderade {{name}}"
   },
