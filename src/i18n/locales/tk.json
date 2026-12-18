@@ -5,6 +5,11 @@
     "allHint": "Her söhbetdeşlikde öz habarlaryňyzy reňkleýär. Söhbetdeşligiň öz reňki henizem öňde durýar.",
     "resetTheme": "Temanyň adaty reňkine gaýtar"
   },
+  "composerKit": {
+    "discardMoment": "Bu pursaty taşlamalymy?",
+    "days": "Gün",
+    "hours": "Sagat"
+  },
   "chat": {
     "invalidFile": "Goldanylmaýan çat goşundysy.",
     "emptyFile": "Bu faýl boş.",
@@ -1185,6 +1190,7 @@
     "themeColor": "Tema reňki",
     "themeColorDesc": "Bu tema üçin özbaşdak reňk saýlaň",
     "themeColorReset": "Arassala",
+    "scrollerMono": "Ak-gara",
     "themeColorWhite": "Ak",
     "themeColorBlack": "Gara",
     "themeColorRainbow": "Älemgoşar",
@@ -21358,7 +21364,8 @@
     "kindChannel": "Kanal",
     "kindGroup": "Toparla",
     "kindCommunity": "Jemgyýet",
-    "kindDirect": "DIREKT",
+    "kindDirect": "Göni",
+    "unread": "Okalmadyk",
     "tooMany": "10 taba çenli bolup biler",
     "deleted": "{{name}} pozuldy"
   },

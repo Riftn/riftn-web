@@ -5,6 +5,11 @@
     "allHint": "દરેક ચેટમાં તમારા પોતાના સંદેશાઓને રંગ આપે છે. ચેટનો પોતાનો રંગ હજુ પણ પ્રાથમિકતા લે છે.",
     "resetTheme": "થીમના ડિફૉલ્ટ પર પાછું સેટ કરો"
   },
+  "composerKit": {
+    "discardMoment": "આ ક્ષણ રદ કરીએ?",
+    "days": "દિવસ",
+    "hours": "કલાક"
+  },
   "chat": {
     "invalidFile": "આ ચેટ જોડાણ સમર્થિત નથી.",
     "emptyFile": "આ ફાઇલ ખાલી છે.",
@@ -1189,6 +1194,7 @@
     "themeColor": "થીમ રંગ",
     "themeColorDesc": "આ થીમ માટે કસ્ટમ રંગ પસંદ કરો",
     "themeColorReset": "રીસેટ",
+    "scrollerMono": "કાળું અને સફેદ",
     "themeColorWhite": "સફેદ",
     "themeColorBlack": "કાળો",
     "themeColorRainbow": "મેઘધનુષ",
@@ -21377,6 +21383,7 @@
     "kindGroup": "જૂથ",
     "kindCommunity": "કોમ્યુનિટી",
     "kindDirect": "સીધું",
+    "unread": "ન વાંચેલા",
     "tooMany": "તમે 10 ટેબ્સ સુધી રાખી શકો છો",
     "deleted": "{{name}} કાઢી નાખ્યું"
   },

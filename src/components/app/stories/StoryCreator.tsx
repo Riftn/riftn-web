@@ -28,6 +28,7 @@ import { getCloseFriends, getStoryShelf, setCloseFriends, STORY_LIFETIMES, type 
 import { getMediaUrl } from '@/lib/api/dehub/core';
 import { useRefreshStoryShelf } from '@/hooks/use-story-shelf';
 import { useQuery } from '@tanstack/react-query';
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 import type { StoryRemixSource } from '@/store/storiesStore';
 import { backdropCss, composeOverlay, composePhoto, grabFrame, mentionBoxes, OUT_H, OUT_W, PHOTO_BACKDROPS, PHOTO_LOOKS, TEXT_COLORS, type PhotoBackdrop, type PhotoLook, type TextLayer } from './story-compose';
 import { CAPTION_FONTS, captionFonts, captionFontStyle, type CaptionFont } from "./caption-fonts";
@@ -62,7 +63,7 @@ const STICKER_SHAPES = ['→', '←', '↑', '↓', '↗', '↘', '➜', '○', 
 
 const uid = () => Math.random().toString(36).slice(2, 9);
 
-export function StoryCreator({ onClose, remixSource, postTokenId }: { onClose: () => void; remixSource?: StoryRemixSource; postTokenId?: number }) {
+export function StoryCreator({ onClose, remixSource, postTokenId, postImageIndex }: { onClose: () => void; remixSource?: StoryRemixSource; postTokenId?: number; postImageIndex?: number }) {
   const { t } = useTranslation();
   const refreshShelf = useRefreshStoryShelf();
   const { data: storyCapabilities } = useQuery({
@@ -74,13 +75,15 @@ export function StoryCreator({ onClose, remixSource, postTokenId }: { onClose: (
   const [media, setMedia] = useState<Media | null>(null);
   const remixLabel = remixSource
     ? t('stories.remixing', { name: remixSource.name, defaultValue: "Remixing {{name}}'s moment" })
-    : postTokenId != null ? t('stories.fromAPost', { defaultValue: 'From a post' }) : undefined;
+    : undefined;
+  // Shared from a post: Back asks before throwing the moment away, and there is no X.
+  const [confirmDiscard, setConfirmDiscard] = useState(false);
 
   // "Share to Moment": start in the editor with the post already in it.
   useEffect(() => {
     if (postTokenId == null) return;
     let alive = true;
-    loadPostMoment(postTokenId)
+    loadPostMoment(postTokenId, postImageIndex)
       .then(m => { if (alive) setMedia(m); else if (m.blob) URL.revokeObjectURL(m.url); })
       .catch(err => {
         if (!alive) return;
@@ -101,7 +104,7 @@ export function StoryCreator({ onClose, remixSource, postTokenId }: { onClose: (
   }, []);
 
   const body = (
-    <div data-stories data-story-creator data-keep-dark role="dialog" aria-modal="true" aria-label={remixLabel ?? t('stories.newMoment', { defaultValue: 'New moment' })}>
+    <div data-stories data-story-creator data-keep-dark role="dialog" aria-modal="true" aria-label={remixLabel ?? (postTokenId != null ? t('stories.shareToMoment', { defaultValue: 'Share to Moment' }) : t('stories.newMoment', { defaultValue: 'New moment' }))}>
       {media ? (
         <Editor
           media={media}
@@ -109,10 +112,12 @@ export function StoryCreator({ onClose, remixSource, postTokenId }: { onClose: (
           remixLabel={remixLabel}
           customLifetime={!!storyCapabilities?.supportsCustomLifetime} customAudience={!!storyCapabilities?.supportsCustomAudience} customPhotoDuration={!!storyCapabilities?.supportsPhotoDuration}
           onBack={() => {
+            if (media.postTokenId != null) { setConfirmDiscard(true); return; }
             if (media.blob) URL.revokeObjectURL(media.url);
-            if (media.postTokenId != null) onClose(); else setMedia(null);
+            setMedia(null);
           }}
           onClose={onClose}
+          showClose={media.postTokenId == null}
           onShared={() => refreshShelf()}
         />
       ) : postTokenId != null ? (
@@ -125,6 +130,26 @@ export function StoryCreator({ onClose, remixSource, postTokenId }: { onClose: (
       ) : (
         <Capture onPicked={setMedia} onClose={onClose} remixLabel={remixLabel} />
       )}
+      <AlertDialog open={confirmDiscard} onOpenChange={setConfirmDiscard}>
+        <AlertDialogContent className="z-[2147482300]" overlayClassName="z-[2147482200]" data-moment-discard>
+          <AlertDialogHeader>
+            <AlertDialogTitle>{t('composerKit.discardMoment', { defaultValue: 'Discard this moment?' })}</AlertDialogTitle>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>{t('profile.ownerQueue.keepEditing', { defaultValue: 'Keep editing' })}</AlertDialogCancel>
+            <AlertDialogAction
+              className="bg-red-600 text-white hover:bg-red-700"
+              onClick={() => {
+                setConfirmDiscard(false);
+                if (media?.blob) URL.revokeObjectURL(media.url);
+                onClose();
+              }}
+            >
+              {t('painting.discard', { defaultValue: 'Discard' })}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
   return createPortal(body, document.body);
@@ -313,10 +338,12 @@ function useStageBox(ref: React.RefObject<HTMLDivElement>) {
   return box;
 }
 
-function Editor({ media, onBack, onClose, onShared, remixSourceId, remixLabel, customLifetime, customAudience, customPhotoDuration }: {
+function Editor({ media, onBack, onClose, showClose = true, onShared, remixSourceId, remixLabel, customLifetime, customAudience, customPhotoDuration }: {
   media: Media;
   onBack: () => void;
   onClose: () => void;
+  /** Off for a moment shared from a post: Back is the only way out there. */
+  showClose?: boolean;
   onShared: () => void;
   remixSourceId?: string;
   remixLabel?: string;
@@ -704,7 +731,7 @@ function Editor({ media, onBack, onClose, onShared, remixSourceId, remixLabel, c
 
       <div data-sc-top>
         <button type="button" data-sc-btn data-st-dark-glass onClick={onBack} aria-label={t('common.back', { defaultValue: 'Back' })}><Back className="w-5 h-5" /></button>
-        <button type="button" data-sc-btn data-sc-close onClick={() => { URL.revokeObjectURL(media.url); onClose(); }} aria-label={t('common.close', { defaultValue: 'Close' })}><Close className="w-5 h-5" /></button>
+        {showClose && <button type="button" data-sc-btn data-sc-close onClick={() => { URL.revokeObjectURL(media.url); onClose(); }} aria-label={t('common.close', { defaultValue: 'Close' })}><Close className="w-5 h-5" /></button>}
         {remixLabel && <span data-sc-chip data-st-dark-glass className="min-w-0"><span className="truncate">{remixLabel}</span></span>}
         <span className="flex-1" />
       </div>

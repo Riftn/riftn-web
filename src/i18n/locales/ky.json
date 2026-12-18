@@ -5,6 +5,11 @@
     "allHint": "Ар бир чатта өз билдирүүлөрүңүздү боёйт. Чаттын өз түсү баары бир артыкчылыктуу.",
     "resetTheme": "Теманын демейкисине кайтаруу"
   },
+  "composerKit": {
+    "discardMoment": "Бул учурду жокко чыгарасызбы?",
+    "days": "Күн",
+    "hours": "Саат"
+  },
   "chat": {
     "invalidFile": "Колдоого алынбаган чат тиркемеси.",
     "emptyFile": "Бул файл бош.",
@@ -1189,6 +1194,7 @@
     "themeColor": "Тема түсү",
     "themeColorDesc": "Бул тема үчүн өз түсүңүздү тандаңыз",
     "themeColorReset": "Баштапкы абалга кайтаруу",
+    "scrollerMono": "Ак-кара",
     "themeColorWhite": "Ак",
     "themeColorBlack": "Кара",
     "themeColorRainbow": "Асан-үсөн",
@@ -21363,6 +21369,7 @@
     "kindGroup": "Топ",
     "kindCommunity": "Коомчулук",
     "kindDirect": "Түз",
+    "unread": "Окулбаган",
     "tooMany": "10го чейин өтмөк кошо аласыз",
     "deleted": "{{name}} өчүрүлдү"
   },

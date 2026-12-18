@@ -5,6 +5,11 @@
     "allHint": "Wuxuu midabeeyaa fariimahaaga sheeko kasta. Midabka sheekada laftigeeda ayaa weli guuleysta.",
     "resetTheme": "Dib ugu celi midabka caadiga ah ee mawduuca"
   },
+  "composerKit": {
+    "discardMoment": "Ma tuuraysaa daqiiqaddan?",
+    "days": "Maalmo",
+    "hours": "Saacado"
+  },
   "chat": {
     "invalidFile": "Lifaaqa sheekadan lama taageero.",
     "emptyFile": "Faylkani waa madhan yahay.",
@@ -1187,6 +1192,7 @@
     "themeColor": "Midabka mawduuca",
     "themeColorDesc": "Dooro midab gaar ah mawduucan",
     "themeColorReset": "Dib u deji",
+    "scrollerMono": "Madow iyo cad",
     "themeColorWhite": "Caddaan",
     "themeColorBlack": "Madow",
     "themeColorRainbow": "Qaanso roobaad",
@@ -21358,6 +21364,7 @@
     "kindGroup": "Koox",
     "kindCommunity": "Bulsho",
     "kindDirect": "Toos",
+    "unread": "Aan la akhrin",
     "tooMany": "Waxaad yeelan kartaa ilaa 10 tab",
     "deleted": "Waa la tirtiray {{name}}"
   },

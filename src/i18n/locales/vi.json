@@ -5,6 +5,11 @@
     "allHint": "Tô màu tin nhắn của bạn trong mọi cuộc trò chuyện. Màu riêng của một cuộc trò chuyện vẫn được ưu tiên.",
     "resetTheme": "Đặt lại về mặc định của giao diện"
   },
+  "composerKit": {
+    "discardMoment": "Hủy khoảnh khắc này?",
+    "days": "Ngày",
+    "hours": "Giờ"
+  },
   "chat": {
     "invalidFile": "Tệp đính kèm không được hỗ trợ.",
     "emptyFile": "Tệp này trống.",
@@ -1226,6 +1231,7 @@
     "themeColor": "Màu chủ đề",
     "themeColorDesc": "Chọn màu riêng cho chủ đề này",
     "themeColorReset": "Đặt lại",
+    "scrollerMono": "Đen trắng",
     "themeColorWhite": "Trắng",
     "themeColorBlack": "Đen",
     "themeColorRainbow": "Cầu vồng",
@@ -21482,6 +21488,7 @@
     "kindGroup": "Nhóm",
     "kindCommunity": "Cộng đồng",
     "kindDirect": "Trực tiếp",
+    "unread": "Chưa đọc",
     "tooMany": "Bạn có thể có tối đa 10 thẻ",
     "deleted": "Đã xóa {{name}}"
   },

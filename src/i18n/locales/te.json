@@ -5,6 +5,11 @@
     "allHint": "ప్రతి చాట్‌లో మీ సొంత సందేశాలకు రంగు ఇస్తుంది. చాట్ సొంత రంగుకే ఇప్పటికీ ప్రాధాన్యం.",
     "resetTheme": "థీమ్ డిఫాల్ట్‌కు రీసెట్ చేయండి"
   },
+  "composerKit": {
+    "discardMoment": "ఈ క్షణాన్ని విస్మరించాలా?",
+    "days": "రోజులు",
+    "hours": "గంటలు"
+  },
   "chat": {
     "invalidFile": "మద్దతు లేని చాట్ అటాచ్‌మెంట్.",
     "emptyFile": "ఈ ఫైల్ ఖాళీగా ఉంది.",
@@ -1189,6 +1194,7 @@
     "themeColor": "థీమ్ రంగు",
     "themeColorDesc": "ఈ థీమ్ కోసం మీ ఇష్టమైన రంగు ఎంచుకోండి",
     "themeColorReset": "రీసెట్",
+    "scrollerMono": "నలుపు తెలుపు",
     "themeColorWhite": "తెలుపు",
     "themeColorBlack": "నలుపు",
     "themeColorRainbow": "ఇంద్రధనుస్సు",
@@ -21367,6 +21373,7 @@
     "kindGroup": "సమూహం",
     "kindCommunity": "కమ్యూనిటీ",
     "kindDirect": "ప్రత్యక్ష",
+    "unread": "చదవనివి",
     "tooMany": "మీరు గరిష్ఠంగా 10 ట్యాబ్‌లు కలిగి ఉండవచ్చు",
     "deleted": "{{name}} తొలగించబడింది"
   },

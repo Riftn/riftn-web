@@ -5,6 +5,11 @@
     "allHint": "Koloruje twoje wiadomości w każdym czacie. Własny kolor czatu nadal ma pierwszeństwo.",
     "resetTheme": "Przywróć domyślny kolor motywu"
   },
+  "composerKit": {
+    "discardMoment": "Odrzucić tę chwilę?",
+    "days": "Dni",
+    "hours": "Godziny"
+  },
   "chat": {
     "invalidFile": "Nieobsługiwany załącznik czatu.",
     "emptyFile": "Ten plik jest pusty.",
@@ -1207,6 +1212,7 @@
     "themeColor": "Kolor motywu",
     "themeColorDesc": "Wybierz własny kolor dla tego motywu",
     "themeColorReset": "Resetuj",
+    "scrollerMono": "Czarno-biały",
     "themeColorWhite": "Biały",
     "themeColorBlack": "Czarny",
     "themeColorRainbow": "Tęcza",
@@ -21447,6 +21453,7 @@
     "kindGroup": "Grupa",
     "kindCommunity": "Społeczność",
     "kindDirect": "Bezpośredni",
+    "unread": "Nieprzeczytane",
     "tooMany": "Możesz mieć do 10 kart",
     "deleted": "Usunięto {{name}}"
   },

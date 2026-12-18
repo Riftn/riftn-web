@@ -5,6 +5,11 @@
     "allHint": "Boja vaše poruke u svakom chatu. Vlastita boja chata i dalje ima prednost.",
     "resetTheme": "Vrati na zadanu boju teme"
   },
+  "composerKit": {
+    "discardMoment": "Odbaciti ovaj trenutak?",
+    "days": "Dani",
+    "hours": "Sati"
+  },
   "chat": {
     "invalidFile": "Nepodržani privitak u chatu.",
     "emptyFile": "Ova datoteka je prazna.",
@@ -1187,6 +1192,7 @@
     "themeColor": "Boja teme",
     "themeColorDesc": "Odaberite prilagođenu boju za ovu temu",
     "themeColorReset": "Poništi",
+    "scrollerMono": "Crno-bijelo",
     "themeColorWhite": "Bijela",
     "themeColorBlack": "Crna",
     "themeColorRainbow": "Duga",
@@ -21374,7 +21380,8 @@
     "kindChannel": "Kanal",
     "kindGroup": "Grupiraj",
     "kindCommunity": "Zajednica",
-    "kindDirect": "Direkt",
+    "kindDirect": "Izravno",
+    "unread": "Nepročitano",
     "tooMany": "Možete imati najviše 10 kartica",
     "deleted": "Izbrisano: {{name}}"
   },

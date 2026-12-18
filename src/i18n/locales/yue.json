@@ -5,6 +5,11 @@
     "allHint": "幫你喺每個傾偈入面嘅訊息上色。個別傾偈自己揀嘅顏色仍然優先。",
     "resetTheme": "還原做主題預設"
   },
+  "composerKit": {
+    "discardMoment": "放棄呢個瞬間？",
+    "days": "日",
+    "hours": "鐘頭"
+  },
   "chat": {
     "invalidFile": "唔支援呢個聊天附件。",
     "emptyFile": "呢個檔案係空嘅。",
@@ -1208,6 +1213,7 @@
     "themeColor": "主題顏色",
     "themeColorDesc": "為呢個主題揀個自訂顏色",
     "themeColorReset": "重設",
+    "scrollerMono": "黑白",
     "themeColorWhite": "白色",
     "themeColorBlack": "黑色",
     "themeColorRainbow": "彩虹",
@@ -21380,7 +21386,8 @@
     "kindChannel": "頻道",
     "kindGroup": "分組",
     "kindCommunity": "社區",
-    "kindDirect": "直接",
+    "kindDirect": "私訊",
+    "unread": "未讀",
     "tooMany": "你最多可以有 10 個分頁",
     "deleted": "已刪除 {{name}}"
   },

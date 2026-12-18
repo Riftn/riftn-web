@@ -5,6 +5,11 @@
     "allHint": "Ọ na-acha ozi gị n'ime mkparịta ụka ọ bụla. Agba nke mkparịta ụka ka na-emeri.",
     "resetTheme": "Laghachi na ndabara isiokwu"
   },
+  "composerKit": {
+    "discardMoment": "Hapụ oge a?",
+    "days": "Ụbọchị",
+    "hours": "Awa"
+  },
   "chat": {
     "invalidFile": "Anaghị akwado mgbakwunye nkata a.",
     "emptyFile": "Faịlụ a tọgbọ chakoo.",
@@ -1186,6 +1191,7 @@
     "themeColor": "Agba Theme",
     "themeColorDesc": "Họrọ agba nke gị maka theme a",
     "themeColorReset": "Tọghata",
+    "scrollerMono": "Oji na ọcha",
     "themeColorWhite": "Ọcha",
     "themeColorBlack": "Oji",
     "themeColorRainbow": "Egwurugwu",
@@ -21373,6 +21379,7 @@
     "kindGroup": "Ìgwè",
     "kindCommunity": "Ụmụmụba",
     "kindDirect": "Nche",
+    "unread": "Agụbeghị",
     "tooMany": "Ị nwere ike inwe ruo taabụ 10",
     "deleted": "Ehichapụla {{name}}"
   },

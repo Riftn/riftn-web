@@ -5,7 +5,7 @@
  * the canvas is set up. Before this the editor opened on an empty black
  * timeline with no indication of where to begin.
  */
-import { useCallback, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Film, Instagram, Loader2, Monitor, Smartphone, Square } from 'lucide-react';
 import { useEditorQuota } from '@/hooks/use-editor-quota';
@@ -13,6 +13,7 @@ import { TEMPLATES, applyTemplate, type EditorTemplate } from '@/lib/editor/temp
 import { loadGoogleFont } from '@/lib/editor/googleFonts';
 import { VIDEO_TEMPLATE_FORMATS, videoTemplatePageStarts, type VideoTemplateAspect } from '@/lib/editor/videoTemplates';
 import { BrandSection } from './BrandSection';
+import { TemplateMiniature } from './TemplateMiniature';
 import { FilmProjectPanel } from '../FilmProjectPanel';
 import {
   AlertDialog,
@@ -45,19 +46,11 @@ const FORMATS: {
 
 const BACKGROUNDS = ['#000000', '#0b0b0d', '#18181b', '#3f3f46', '#a1a1aa', '#f4f4f5', '#ffffff'];
 
-/** Preview box for a template tile, in the template's own proportions. */
-const TILE_BOX: Record<string, string> = {
-  '16:9': 'aspect-video',
-  '9:16': 'aspect-[9/16]',
-  '1:1': 'aspect-square',
-  '4:5': 'aspect-[4/5]',
-};
-
 function TemplateTile({ template, aspect = template.aspect, busy, disabled, onPick }: { template: EditorTemplate; aspect?: AspectPreset; busy: boolean; disabled: boolean; onPick: () => void }) {
   const { t } = useTranslation();
   const title = t(template.titleKey, { defaultValue: template.titleDefault ?? template.titleKey });
   const screens = videoTemplatePageStarts(template.id);
-  const previewWords = template.kind === "video" ? template.ops(t, aspect as VideoTemplateAspect).filter(op => op.op === "add_text").slice(0, 3) : [];
+  const ops = useMemo(() => template.ops(t, template.kind === "video" ? aspect as VideoTemplateAspect : undefined), [template, t, aspect]);
   return (
     <button
       type="button"
@@ -68,16 +61,10 @@ function TemplateTile({ template, aspect = template.aspect, busy, disabled, onPi
       title={title}
       className="group flex h-full flex-col gap-1 text-left disabled:opacity-60"
     >
-      <span
-        className={cn(
-          'relative flex w-full items-center justify-center overflow-hidden rounded-lg border border-white/10 p-2 transition group-hover:border-white/40',
-          TILE_BOX[aspect] ?? 'aspect-square',
-        )}
-        style={{ background: template.preview.bg }}
-      >
-        <span className="flex w-full flex-col items-center justify-center gap-3 text-center" style={{ color: template.preview.fg, fontFamily: `'${template.preview.font}', sans-serif` }}>
-          {previewWords.length ? previewWords.map((word, index) => <span key={index} className={cn("line-clamp-3 max-w-full", index === 1 ? "text-[13px] font-bold leading-tight" : "text-[8px] leading-relaxed opacity-65")}>{String(word.text ?? "")}</span>) : <span className="line-clamp-3 text-[13px] font-black uppercase leading-tight">{title}</span>}
-        </span>
+      {/* Every tile shares one frame shape so the grid lines up; the miniature
+          inside keeps the template's own proportions. */}
+      <span className="relative flex aspect-[4/3] w-full items-center justify-center overflow-hidden rounded-lg border border-white/10 bg-white/[0.03] p-2 transition group-hover:border-white/30 group-hover:bg-white/[0.06]">
+        <TemplateMiniature ops={ops} aspect={aspect} />
         {busy && (
           <span className="absolute inset-0 flex items-center justify-center bg-black/50">
             <Loader2 className="h-4 w-4 animate-spin text-white" />

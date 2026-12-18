@@ -5,6 +5,11 @@
     "allHint": "پیام‌های خودتان را در همه گفتگوها رنگی می‌کند. رنگ خود هر گفتگو همچنان اولویت دارد.",
     "resetTheme": "بازگشت به پیش‌فرض پوسته"
   },
+  "composerKit": {
+    "discardMoment": "این لحظه کنار گذاشته شود؟",
+    "days": "روز",
+    "hours": "ساعت"
+  },
   "chat": {
     "invalidFile": "پیوست گفتگو پشتیبانی نمی‌شود.",
     "emptyFile": "این فایل خالی است.",
@@ -1208,6 +1213,7 @@
     "themeColor": "رنگ پوسته",
     "themeColorDesc": "یک رنگ دلخواه برای این پوسته انتخاب کنید",
     "themeColorReset": "بازنشانی",
+    "scrollerMono": "سیاه و سفید",
     "themeColorWhite": "سفید",
     "themeColorBlack": "سیاه",
     "themeColorRainbow": "رنگین‌کمان",
@@ -21426,6 +21432,7 @@
     "kindGroup": "گروه",
     "kindCommunity": "انجمن",
     "kindDirect": "مستقیم",
+    "unread": "خوانده‌نشده",
     "tooMany": "حداکثر ۱۰ زبانه می‌توانید داشته باشید",
     "deleted": "{{name}} حذف شد"
   },

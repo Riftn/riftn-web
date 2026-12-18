@@ -5,6 +5,11 @@
     "allHint": "Nuspalvina jūsų žinutes visuose pokalbiuose. Paties pokalbio spalva vis tiek turi pirmenybę.",
     "resetTheme": "Atkurti temos numatytąją"
   },
+  "composerKit": {
+    "discardMoment": "Atmesti šią akimirką?",
+    "days": "Dienos",
+    "hours": "Valandos"
+  },
   "chat": {
     "invalidFile": "Nepalaikomas pokalbio priedas.",
     "emptyFile": "Šis failas tuščias.",
@@ -1182,6 +1187,7 @@
     "themeColor": "Temos spalva",
     "themeColorDesc": "Pasirinkite šiai temai savo spalvą",
     "themeColorReset": "Atstatyti",
+    "scrollerMono": "Juoda ir balta",
     "themeColorWhite": "Balta",
     "themeColorBlack": "Juoda",
     "themeColorRainbow": "Vaivorykštė",
@@ -21355,7 +21361,8 @@
     "kindChannel": "Kanalas",
     "kindGroup": "Grupuoti",
     "kindCommunity": "Bendruomenė",
-    "kindDirect": "Direktyva",
+    "kindDirect": "Tiesioginiai",
+    "unread": "Neskaityti",
     "tooMany": "Galite turėti iki 10 skirtukų",
     "deleted": "Ištrinta {{name}}"
   },

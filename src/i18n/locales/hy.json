@@ -5,6 +5,11 @@
     "allHint": "Գունավորում է ձեր հաղորդագրությունները բոլոր զրույցներում։ Զրույցի սեփական գույնը դեռ գերակա է։",
     "resetTheme": "Վերադարձնել թեմայի լռելյայնին"
   },
+  "composerKit": {
+    "discardMoment": "Չեղարկե՞լ այս պահը",
+    "days": "Օրեր",
+    "hours": "Ժամեր"
+  },
   "chat": {
     "invalidFile": "Չաջակցվող չաթի կցորդ։",
     "emptyFile": "Այս ֆայլը դատարկ է։",
@@ -1189,6 +1194,7 @@
     "themeColor": "Թեմայի գույն",
     "themeColorDesc": "Ընտրեք սեփական գույն այս թեմայի համար",
     "themeColorReset": "Վերականգնել",
+    "scrollerMono": "Սև-սպիտակ",
     "themeColorWhite": "Սպիտակ",
     "themeColorBlack": "Սև",
     "themeColorRainbow": "Ծիածան",
@@ -21376,7 +21382,8 @@
     "kindChannel": "Ալիք",
     "kindGroup": "Խմբավորել",
     "kindCommunity": "Համայնք",
-    "kindDirect": "Հասարակ",
+    "kindDirect": "Անձնական",
+    "unread": "Չկարդացված",
     "tooMany": "Կարող եք ունենալ մինչև 10 ներդիր",
     "deleted": "{{name}}-ը ջնջված է"
   },

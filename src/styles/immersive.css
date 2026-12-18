@@ -1,4 +1,5 @@
 /* Keep the frame layer ahead of page overrides, including direct chat visits. */
+@import './media-layouts.css';
 @import './immersive-shell.css';
 @import './immersive-surfaces.css';
 @import './immersive-desktop.css';

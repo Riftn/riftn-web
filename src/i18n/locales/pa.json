@@ -5,6 +5,11 @@
     "allHint": "ਹਰ ਚੈਟ ਵਿੱਚ ਤੁਹਾਡੇ ਆਪਣੇ ਸੁਨੇਹਿਆਂ ਨੂੰ ਰੰਗ ਦਿੰਦਾ ਹੈ। ਚੈਟ ਦਾ ਆਪਣਾ ਰੰਗ ਫਿਰ ਵੀ ਪਹਿਲਾਂ ਆਉਂਦਾ ਹੈ।",
     "resetTheme": "ਥੀਮ ਦੇ ਡਿਫੌਲਟ 'ਤੇ ਰੀਸੈਟ ਕਰੋ"
   },
+  "composerKit": {
+    "discardMoment": "ਇਹ ਪਲ ਰੱਦ ਕਰੀਏ?",
+    "days": "ਦਿਨ",
+    "hours": "ਘੰਟੇ"
+  },
   "chat": {
     "invalidFile": "ਇਹ ਚੈਟ ਅਟੈਚਮੈਂਟ ਸਮਰਥਿਤ ਨਹੀਂ ਹੈ।",
     "emptyFile": "ਇਹ ਫ਼ਾਈਲ ਖਾਲੀ ਹੈ।",
@@ -1189,6 +1194,7 @@
     "themeColor": "ਥੀਮ ਰੰਗ",
     "themeColorDesc": "ਇਸ ਥੀਮ ਲਈ ਇੱਕ ਕਸਟਮ ਰੰਗ ਚੁਣੋ",
     "themeColorReset": "ਰੀਸੈੱਟ",
+    "scrollerMono": "ਕਾਲਾ ਅਤੇ ਚਿੱਟਾ",
     "themeColorWhite": "ਚਿੱਟਾ",
     "themeColorBlack": "ਕਾਲਾ",
     "themeColorRainbow": "ਰੇਨਬੋ",
@@ -21367,6 +21373,7 @@
     "kindGroup": "ਗਰੁੱਪ",
     "kindCommunity": "ਕਮਿਊਨਿਟੀ",
     "kindDirect": "ਸਿੱਧਾ",
+    "unread": "ਨਾ ਪੜ੍ਹੇ",
     "tooMany": "ਤੁਸੀਂ ਵੱਧ ਤੋਂ ਵੱਧ 10 ਟੈਬਾਂ ਰੱਖ ਸਕਦੇ ਹੋ",
     "deleted": "{{name}} ਮਿਟਾਈ ਗਈ"
   },

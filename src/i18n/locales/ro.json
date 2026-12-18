@@ -5,6 +5,11 @@
     "allHint": "Colorează propriile mesaje în fiecare conversație. Culoarea proprie a unei conversații are în continuare prioritate.",
     "resetTheme": "Resetează la culoarea implicită a temei"
   },
+  "composerKit": {
+    "discardMoment": "Renunți la acest moment?",
+    "days": "Zile",
+    "hours": "Ore"
+  },
   "chat": {
     "invalidFile": "Atașament de chat neacceptat.",
     "emptyFile": "Acest fișier este gol.",
@@ -1206,6 +1211,7 @@
     "themeColor": "Culoarea temei",
     "themeColorDesc": "Alege o culoare personalizată pentru această temă",
     "themeColorReset": "Resetează",
+    "scrollerMono": "Alb-negru",
     "themeColorWhite": "Alb",
     "themeColorBlack": "Negru",
     "themeColorRainbow": "Curcubeu",
@@ -21383,6 +21389,7 @@
     "kindGroup": "Grupează",
     "kindCommunity": "Comunitate",
     "kindDirect": "Directe",
+    "unread": "Necitite",
     "tooMany": "Poți avea până la 10 file",
     "deleted": "{{name}} a fost ștearsă"
   },

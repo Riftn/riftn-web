@@ -32,6 +32,9 @@ export const COVER_PALETTES: readonly { top: string; bottom: string; ink: string
 
 export const SERIF = "'Literata', 'Iowan Old Style', Georgia, serif";
 
+/** Kit button in a grid cell: a long label wraps inside the button and the button grows, instead of spilling into its neighbour. */
+export const FIT_BUTTON = '!h-auto min-h-9 min-w-0 !px-2 !py-1.5 !text-[13px] leading-tight text-center [overflow-wrap:anywhere]';
+
 let fontsAsked = false;
 /** Literata (reading) and OpenDyslexic, loaded the first time a book surface opens. */
 export function useBookFonts() {

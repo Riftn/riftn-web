@@ -49,8 +49,11 @@ const MAX_IDS = 200;
  * Same list in riftn-mobile libs/navOrder.ts (with the app's own ids).
  */
 export const RETIRED_NAV_IDS: Readonly<Record<string, string>> = {
-  // Activity became the Market's Activity tab.
-  'nav.activity': 'fractions.title',
+  // Activity became the market page's Activity tab.
+  'nav.activity': 'nftMarket.title',
+  // The separate Market row (once Fractions) folded into NFTs & Fractions,
+  // which opens the same page.
+  'fractions.title': 'nftMarket.title',
 };
 
 // Renamed rows keep their original shared id, including in hidden lists:
@@ -64,8 +67,12 @@ const SHARED_IDS: Readonly<Record<string, string>> = {
 const sharedId = (id: string) => SHARED_IDS[id] ?? id;
 
 /** The id to keep for a saved id: its new home if the row was retired. */
-export const liveNavId = (id: string): string =>
-  Object.prototype.hasOwnProperty.call(RETIRED_NAV_IDS, id) ? RETIRED_NAV_IDS[id] : sharedId(id);
+const isRetired = (id: string) => Object.prototype.hasOwnProperty.call(RETIRED_NAV_IDS, id);
+export const liveNavId = (id: string): string => {
+  if (isRetired(id)) return RETIRED_NAV_IDS[id];
+  const shared = sharedId(id);
+  return isRetired(shared) ? RETIRED_NAV_IDS[shared] : shared;
+};
 
 /**
  * `retire`: swap retired ids for the page that took them over. Off for

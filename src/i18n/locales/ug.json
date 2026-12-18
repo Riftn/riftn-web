@@ -5,6 +5,11 @@
     "allHint": "ھەر بىر پاراڭدا ئۆز ئۇچۇرلىرىڭىزنى رەڭلەيدۇ. پاراڭنىڭ ئۆز رەڭگى يەنىلا ئالدىن ئورۇندا.",
     "resetTheme": "تېمىنىڭ كۆڭۈلدىكىسىگە قايتۇرۇش"
   },
+  "composerKit": {
+    "discardMoment": "بۇ پەيتتىن ۋاز كېچەمسىز؟",
+    "days": "كۈن",
+    "hours": "سائەت"
+  },
   "chat": {
     "invalidFile": "قوللىمايدىغان سۆھبەت قوشۇمچىسى.",
     "emptyFile": "بۇ ھۆججەت قۇرۇق.",
@@ -1189,6 +1194,7 @@
     "themeColor": "ئۇسلۇب رەڭگى",
     "themeColorDesc": "بۇ ئۇسلۇب ئۈچۈن ئىختىيارى رەڭ تاللاڭ",
     "themeColorReset": "ئەسلىگە قايتۇرۇش",
+    "scrollerMono": "قارا-ئاق",
     "themeColorWhite": "ئاق",
     "themeColorBlack": "قارا",
     "themeColorRainbow": "ھەسەن-ھۆسەن",
@@ -21363,6 +21369,7 @@
     "kindGroup": "گۇرۇپپا",
     "kindCommunity": "جەمئىيەت",
     "kindDirect": "بىۋاستە",
+    "unread": "ئوقۇلمىغان",
     "tooMany": "ئەڭ كۆپ 10 بەتكۈچ بولالايدۇ",
     "deleted": "{{name}} ئۆچۈرۈلدى"
   },

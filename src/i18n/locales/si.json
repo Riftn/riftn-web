@@ -5,6 +5,11 @@
     "allHint": "සෑම කතාබසකම ඔබේම පණිවිඩ වර්ණ ගන්වයි. කතාබසක තමන්ගේම වර්ණයට තවමත් ප්‍රමුඛතාව ලැබේ.",
     "resetTheme": "තේමාවේ පෙරනිමියට යළි සකසන්න"
   },
+  "composerKit": {
+    "discardMoment": "මෙම මොහොත ඉවත ලන්නද?",
+    "days": "දින",
+    "hours": "පැය"
+  },
   "chat": {
     "invalidFile": "සහාය නොදක්වන කතාබහ ඇමුණුමකි.",
     "emptyFile": "මෙම ගොනුව හිස්ය.",
@@ -1189,6 +1194,7 @@
     "themeColor": "තේමා වර්ණය",
     "themeColorDesc": "මෙම තේමාව සඳහා අභිරුචි වර්ණයක් තෝරන්න",
     "themeColorReset": "යළි සකසන්න",
+    "scrollerMono": "කළු සුදු",
     "themeColorWhite": "සුදු",
     "themeColorBlack": "කළු",
     "themeColorRainbow": "දේදුන්න",
@@ -21380,6 +21386,7 @@
     "kindGroup": "කණ්ඩායම් කරන්න",
     "kindCommunity": "ප්‍රජාව",
     "kindDirect": "සෘජු",
+    "unread": "නොකියවූ",
     "tooMany": "ඔබට ටැබ 10 ක් දක්වා තිබිය හැක",
     "deleted": "{{name}} මකා දැමුවා"
   },

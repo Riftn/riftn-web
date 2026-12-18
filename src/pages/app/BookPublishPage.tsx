@@ -18,6 +18,8 @@ import { useAuth } from '@/contexts/AuthContext';
 import { cn } from '@/lib/utils';
 import { booksApi, bookErrorText, type Book, type BookInput, type BookMode, type SplitChapter } from '@/lib/api/dehub/books';
 import { BookChip, BookCover, COVER_PALETTES, genreLabel, useBookFonts, useBooksCopy } from '@/components/app/books/BookParts';
+import { manuscriptFromBytes, manuscriptFromMarkdown, manuscriptKind, manuscriptTextName } from '@/lib/manuscript-text';
+import { splitManuscriptText } from '@/lib/manuscript-split';
 
 const GENRES = ['fantasy', 'romance', 'scifi', 'mystery', 'thriller', 'horror', 'literary', 'nonfiction', 'poetry', 'kids'];
 const HAIRLINE = { borderColor: 'var(--kit-hairline)' } as const;
@@ -50,6 +52,24 @@ const EMPTY: Draft = {
   badgeFree: true, holdersFree: true, coverPostId: '',
 };
 
+/**
+ * EPUB, DOCX and Markdown are read here and sent as plain chapter text, so the
+ * importer and the reader only ever see clean paragraphs with "# " chapter
+ * lines. A file that can't be read on the device goes up as it is.
+ */
+async function prepareManuscript(file: File): Promise<{ file: File; title: string }> {
+  const kind = manuscriptKind(file.name);
+  if (!kind || kind === 'txt') return { file, title: '' };
+  try {
+    const m = kind === 'md'
+      ? manuscriptFromMarkdown(await file.text())
+      : manuscriptFromBytes(kind, new Uint8Array(await file.arrayBuffer()));
+    return { file: new File([m.text], manuscriptTextName(m.title, file.name), { type: 'text/plain' }), title: m.title };
+  } catch {
+    return { file, title: '' };
+  }
+}
+
 function postIdOf(v: string): number | null {
   const m = v.trim().match(/(\d+)\s*$/) || v.match(/post\/(\d+)/);
   return m ? Number(m[1]) : null;
@@ -68,6 +88,7 @@ export default function BookPublishPage() {
   const [fileName, setFileName] = useState('');
   const [found, setFound] = useState<{ words: number; images: number } | null>(null);
   const [paste, setPaste] = useState('');
+  const [pasteOpen, setPasteOpen] = useState(false);
   const [reading, setReading] = useState(false);
   const [saving, setSaving] = useState<{ done: number; total: number } | null>(null);
   const [editing, setEditing] = useState<Book | null>(null);
@@ -99,21 +120,54 @@ export default function BookPublishPage() {
 
   const pickFile = async (file: File | undefined) => {
     if (!file) return;
+    if (!manuscriptKind(file.name)) { toast.error(tx('unreadable')); return; }
     if (file.size > MAX_BYTES) { toast.error(tx('fileTooBig')); return; }
     setFileName(file.name);
     setReading(true);
     try {
-      takeResult(await booksApi.importFile(file));
+      const prepared = await prepareManuscript(file);
+      let r = await booksApi.importFile(prepared.file).catch((err: unknown) => {
+        if (!/\.(txt|md|markdown)$/i.test(prepared.file.name)) throw err;
+        return null;
+      });
+      if (!r?.chapters?.length && /\.(txt|md|markdown)$/i.test(prepared.file.name)) r = localResult(await prepared.file.text(), prepared.title || '') ?? r;
+      if (!r?.chapters?.length) throw new Error('empty');
+      takeResult(prepared.title ? { ...r, title: prepared.title } : r);
     } catch (err) {
       setFileName('');
       toast.error(bookErrorText(err) || tx('unreadable'));
     } finally { setReading(false); }
   };
 
-  const splitPaste = async () => {
-    if (!paste.trim()) return;
+  /** Text split in the browser, used whenever the import service fails or finds nothing. */
+  const localResult = (text: string, title = '') => {
+    const r = splitManuscriptText(text, title);
+    return r.chapters.length ? r : null;
+  };
+
+  const splitPaste = async (): Promise<boolean> => {
+    if (!paste.trim()) return false;
     setReading(true);
-    try { setFileName(''); takeResult(await booksApi.importFile(new File([paste], 'pasted.txt', { type: 'text/plain' }))); } catch (err) { toast.error(bookErrorText(err) || tx('unreadable')); } finally { setReading(false); }
+    setFileName('');
+    try {
+      const r = await booksApi.importFile(new File([paste], 'pasted.txt', { type: 'text/plain' }));
+      if (r?.chapters?.length) { takeResult(r); return true; }
+    } catch { /* fall back to the local split below */ }
+    finally { setReading(false); }
+    const local = localResult(paste);
+    if (local) { takeResult(local); return true; }
+    toast.error(tx('unreadable'));
+    return false;
+  };
+
+  const goNext = async () => {
+    if (step === 1 && !editing && !chapters.length) {
+      if (!paste.trim()) { toast.error(tx('needChapters')); return; }
+      if (!(await splitPaste())) return;
+    }
+    if (step === 1 && !draft.title.trim()) { toast.error(tx('needTitle')); return; }
+    setStep((s) => (Math.min(3, s + 1)) as Step);
+    window.scrollTo({ top: 0 });
   };
 
   const move = (i: number, by: -1 | 1) => setChapters((list) => {
@@ -187,8 +241,8 @@ export default function BookPublishPage() {
 
   const row = (label: string, control: ReactElement) => (
     <div className="flex min-h-[48px] items-center justify-between gap-3 border-b py-2" style={HAIRLINE}>
-      <span className="text-[14px] text-zinc-300">{label}</span>
-      <div className="flex shrink-0 items-center gap-1.5">{control}</div>
+      <span className="min-w-0 flex-1 text-[14px] text-zinc-300">{label}</span>
+      <div className="flex max-w-[70%] shrink-0 flex-wrap items-center justify-end gap-1.5">{control}</div>
     </div>
   );
   const num = (v: number, onChange: (n: number) => void, min = 0, max = 100000, width = 'w-20') => (
@@ -218,7 +272,7 @@ export default function BookPublishPage() {
             <span className="mt-3 text-[15px] font-semibold text-white">{reading ? tx('readingFile') : tx('dropManuscript')}</span>
             <span className="mt-1 text-[13px] text-zinc-400">{tx('dropHint')}</span>
           </button>
-          <input ref={fileRef} type="file" hidden accept=".epub,.docx,.md,.markdown,.txt,application/epub+zip,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain,text/markdown" onChange={(e) => { pickFile(e.target.files?.[0]); e.target.value = ''; }} />
+          <input ref={fileRef} type="file" hidden accept=".epub,.docx,.md,.markdown,.txt,application/epub+zip,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain,text/markdown,text/x-markdown,application/octet-stream" onChange={(e) => { pickFile(e.target.files?.[0]); e.target.value = ''; }} />
           {found ? (
             <div className="mt-3 flex items-center gap-3 border-b pb-3" style={HAIRLINE}>
               <BookCover book={coverPreview} width={44} rounded={6} />
@@ -228,11 +282,15 @@ export default function BookPublishPage() {
               </div>
             </div>
           ) : (
-            <details className="mt-3">
-              <summary className="cursor-pointer text-[14px] font-semibold text-zinc-300">{tx('orPaste')}</summary>
-              <textarea value={paste} onChange={(e) => setPaste(e.target.value)} rows={8} placeholder={tx('pastePlaceholder')} className="mt-2 w-full rounded-[10px] bg-transparent p-3 text-[16px] text-white outline-none" style={CHIP} />
-              <button type="button" data-kit-button="quiet" disabled={reading || !paste.trim()} onClick={splitPaste} className="mt-2 !h-10 w-full">{tx('findChapters')}</button>
-            </details>
+            <div className="mt-3">
+              <button type="button" aria-expanded={pasteOpen} onClick={() => setPasteOpen((o) => !o)} className="flex min-h-[40px] w-full items-center text-left text-[14px] font-semibold text-zinc-300">{tx('orPaste')}</button>
+              {pasteOpen ? (
+                <>
+                  <textarea value={paste} onChange={(e) => setPaste(e.target.value)} rows={8} placeholder={tx('pastePlaceholder')} className="mt-2 w-full rounded-[10px] bg-transparent p-3 text-[16px] text-white outline-none" style={CHIP} />
+                  <button type="button" data-kit-button="quiet" disabled={reading || !paste.trim()} onClick={() => { void splitPaste(); }} className="mt-2 !h-10 w-full">{reading ? tx('readingFile') : tx('findChapters')}</button>
+                </>
+              ) : null}
+            </div>
           )}
           {chapters.length ? (
             <section className="mt-4">
@@ -299,7 +357,7 @@ export default function BookPublishPage() {
       <div className="grid grid-cols-3 gap-1 rounded-xl p-1" style={CHIP} role="tablist">
         {(['book', 'serial', 'free'] as BookMode[]).map((m) => (
           <button key={m} type="button" role="tab" aria-selected={draft.mode === m} onClick={() => set('mode', m)}
-            className={cn('h-9 rounded-lg text-[14px] font-semibold transition-colors', draft.mode === m ? 'bg-white text-black' : 'text-zinc-300')}>
+            className={cn('min-h-9 min-w-0 rounded-lg px-1 py-1 text-[14px] font-semibold leading-tight transition-colors [overflow-wrap:anywhere]', draft.mode === m ? 'bg-white text-black' : 'text-zinc-300')}>
             {tx(m === 'book' ? 'modeBook' : m === 'serial' ? 'modeSerial' : 'modeFree')}
           </button>
         ))}
@@ -341,9 +399,9 @@ export default function BookPublishPage() {
       <p className="mt-1 text-[12px] text-zinc-500">{tx('fractionsLater')}</p>
       <p className="mt-5 text-[13px] font-semibold text-zinc-300">{tx('everyHundred')}</p>
       <div className="mt-2 flex h-9 overflow-hidden rounded-lg text-[12px] font-semibold" data-book-split>
-        <span className="flex items-center justify-center bg-white text-black" style={{ width: '72%' }}>{tx('you')} 72</span>
-        <span className="flex items-center justify-center bg-zinc-500 text-white" style={{ width: '18%' }}>{tx('holdersShare')} 18</span>
-        <span className="flex items-center justify-center text-zinc-300" style={{ width: '10%', ...CHIP }}>10</span>
+        <span className="flex min-w-0 items-center justify-center overflow-hidden bg-white px-1 text-black" style={{ width: '72%' }}><span className="truncate">{tx('you')} 72</span></span>
+        <span className="flex min-w-0 items-center justify-center overflow-hidden bg-zinc-500 px-1 text-white" style={{ width: '18%' }}><span className="truncate">{tx('holdersShare')} 18</span></span>
+        <span className="flex min-w-0 items-center justify-center overflow-hidden px-1 text-zinc-300" style={{ width: '10%', ...CHIP }}><span className="truncate">10</span></span>
       </div>
       <p className="mt-1 text-[12px] text-zinc-500">{tx('feeLine')}</p>
     </>
@@ -358,17 +416,17 @@ export default function BookPublishPage() {
         onBack={step > 1 ? () => setStep((s) => (s - 1) as Step) : undefined}
         icon="books"
         title={title}
-        actions={step < 3 ? <IslandAction label={tx('next')} onClick={() => nextOk && setStep((s) => (s + 1) as Step)} disabled={!nextOk}><span className="px-1 text-[13px] font-semibold">{tx('next')}</span></IslandAction> : undefined}
+        actions={step < 3 ? <IslandAction label={tx('next')} onClick={() => { void goNext(); }} disabled={reading}><span className="px-1 text-[13px] font-semibold">{tx('next')}</span></IslandAction> : undefined}
       />
       <PageBody className="px-3 pb-28">
         <div className="mb-3 flex gap-1" aria-hidden>{[1, 2, 3].map((s) => <span key={s} className={cn('h-1 flex-1 rounded-full', s <= step ? 'bg-white' : 'bg-white/15')} />)}</div>
         {step === 1 ? step1 : step === 2 ? step2 : step3}
         <div className="mt-6 flex flex-col gap-2">
           {step < 3 ? (
-            <button type="button" data-kit-button="primary" className="!h-[42px] w-full" disabled={!nextOk} onClick={() => setStep((s) => (s + 1) as Step)}>{tx('next')}</button>
+            <button type="button" data-kit-button="primary" className="!h-[42px] w-full" disabled={reading} aria-disabled={!nextOk} onClick={() => { void goNext(); }}>{tx('next')}</button>
           ) : (
             <>
-              <button type="button" data-kit-button="primary" className="!h-[42px] w-full" disabled={!!saving} onClick={() => save(true)}>
+              <button type="button" data-kit-button="primary" className="!h-auto min-h-[42px] w-full !py-2 leading-tight" disabled={!!saving} onClick={() => save(true)}>
                 {saving ? tx('publishing', { done: saving.done, total: saving.total }) : editing && editing.status === 'published' ? tx('save') : tx('publishBook')}
               </button>
               {!editing || editing.status !== 'published' ? <button type="button" data-kit-button="quiet" className="!h-[42px] w-full" disabled={!!saving} onClick={() => save(false)}>{tx('saveDraft')}</button> : null}

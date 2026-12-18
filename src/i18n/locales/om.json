@@ -5,6 +5,11 @@
     "allHint": "Ergaawwan kee haasaa hundumaa keessatti halluu kenna. Halluun haasaa sanaa ammas dursa qaba.",
     "resetTheme": "Gara durtii dhimmichaatti deebisi"
   },
+  "composerKit": {
+    "discardMoment": "Yeroo kana gatuu?",
+    "days": "Guyyoota",
+    "hours": "Sa'aatii"
+  },
   "chat": {
     "invalidFile": "Maxxansi haasawaa kun hin deeggaramu.",
     "emptyFile": "Faayiloon kun duwwaa dha.",
@@ -1185,6 +1190,7 @@
     "themeColor": "Halluu mata duree",
     "themeColorDesc": "Mata duree kanaaf halluu mataa keetii filadhu",
     "themeColorReset": "Haaromsi",
+    "scrollerMono": "Gurraacha fi adii",
     "themeColorWhite": "Adii",
     "themeColorBlack": "Gurraacha",
     "themeColorRainbow": "Sabbata Waaqaa",
@@ -21380,6 +21386,7 @@
     "kindGroup": "Walitti qabi",
     "kindCommunity": "Hawaasa",
     "kindDirect": "Kallattii",
+    "unread": "Hin dubbifamne",
     "tooMany": "Taabiiwwan hanga 10 qabaachuu dandeessa",
     "deleted": "{{name}} haqameera"
   },

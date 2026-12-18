@@ -5,6 +5,11 @@
     "allHint": "يلوّن رسائلك في كل المحادثات. يبقى لون المحادثة الخاص هو الغالب.",
     "resetTheme": "إعادة إلى لون المظهر الافتراضي"
   },
+  "composerKit": {
+    "discardMoment": "تحيد هاد اللحظة؟",
+    "days": "أيام",
+    "hours": "سوايع"
+  },
   "chat": {
     "invalidFile": "مرفق دردشة غير مدعوم.",
     "emptyFile": "هذا الملف فارغ.",
@@ -1187,6 +1192,7 @@
     "themeColor": "لون الثيم",
     "themeColorDesc": "اختار لون خاص لهاد الثيم",
     "themeColorReset": "إعادة ضبط",
+    "scrollerMono": "أبيض وأسود",
     "themeColorWhite": "بيض",
     "themeColorBlack": "كحل",
     "themeColorRainbow": "قوس قزح",
@@ -21405,6 +21411,7 @@
     "kindGroup": "تجميع",
     "kindCommunity": "مجتمع",
     "kindDirect": "مباشر",
+    "unread": "مامقروياش",
     "tooMany": "تقدر يكون عندك حتى لـ 10 تابات",
     "deleted": "تمسح {{name}}"
   },

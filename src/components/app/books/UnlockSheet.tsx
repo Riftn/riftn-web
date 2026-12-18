@@ -81,8 +81,8 @@ export function UnlockSheet({ target, onClose, onDone }: { target: UnlockTarget 
               <button type="button" data-kit-button="quiet" onClick={() => navigate('/buy')} className="mt-2 !h-9 w-full !text-[13px]">{tx('getTokens')}</button>
             </div>
           ) : null}
-          <button type="button" data-kit-button="primary" disabled={busy} onClick={pay} className="mt-4 !h-[42px] w-full">
-            <Lock className="mr-1.5 h-4 w-4" />
+          <button type="button" data-kit-button="primary" disabled={busy} onClick={pay} className="mt-4 !h-auto min-h-[42px] w-full !py-2 leading-tight">
+            <Lock className="h-4 w-4 shrink-0" />
             {!isAuthenticated ? tx('signInToUnlock') : whole ? tx('buyWhole', { n: formatCount(price) }) : tx('unlockChapter', { n: formatCount(price) })}
           </button>
         </div>

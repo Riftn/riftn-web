@@ -5,6 +5,11 @@
     "allHint": "Kleur jou eie boodskappe in elke klets. 'n Klets se eie kleur wen steeds.",
     "resetTheme": "Herstel na tema-verstek"
   },
+  "composerKit": {
+    "discardMoment": "Gooi hierdie oomblik weg?",
+    "days": "Dae",
+    "hours": "Ure"
+  },
   "chat": {
     "invalidFile": "Kletsaanhegsel word nie ondersteun nie.",
     "emptyFile": "Hierdie lêer is leeg.",
@@ -1186,6 +1191,7 @@
     "themeColor": "Temakleur",
     "themeColorDesc": "Kies 'n eie kleur vir hierdie tema",
     "themeColorReset": "Herstel",
+    "scrollerMono": "Swart en wit",
     "themeColorWhite": "Wit",
     "themeColorBlack": "Swart",
     "themeColorRainbow": "Reënboog",
@@ -21459,6 +21465,7 @@
     "kindGroup": "Groepeer",
     "kindCommunity": "Gemeenskap",
     "kindDirect": "Direk",
+    "unread": "Ongelees",
     "tooMany": "Jy kan tot 10 oortjies hê",
     "deleted": "{{name}} uitgevee"
   },

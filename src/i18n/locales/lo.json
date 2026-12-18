@@ -5,6 +5,11 @@
     "allHint": "ໃສ່ສີໃຫ້ຂໍ້ຄວາມຂອງທ່ານໃນທຸກການສົນທະນາ. ສີຂອງການສົນທະນາເອງຍັງມີຄວາມສຳຄັນກວ່າ.",
     "resetTheme": "ຕັ້ງຄືນເປັນຄ່າເລີ່ມຕົ້ນຂອງຮູບແບບ"
   },
+  "composerKit": {
+    "discardMoment": "ຍົກເລີກຊ່ວງເວລານີ້ບໍ?",
+    "days": "ມື້",
+    "hours": "ຊົ່ວໂມງ"
+  },
   "chat": {
     "invalidFile": "ບໍ່ຮອງຮັບໄຟລ໌ແນບນີ້ໃນແຊັດ.",
     "emptyFile": "ໄຟລ໌ນີ້ຫວ່າງເປົ່າ.",
@@ -1187,6 +1192,7 @@
     "themeColor": "ສີຂອງຮູບແບບ",
     "themeColorDesc": "ເລືອກສີເອງສຳລັບຮູບແບບນີ້",
     "themeColorReset": "ຣີເຊັດ",
+    "scrollerMono": "ຂາວດຳ",
     "themeColorWhite": "ຂາວ",
     "themeColorBlack": "ດຳ",
     "themeColorRainbow": "ຮຸ້ງ",
@@ -21361,6 +21367,7 @@
     "kindGroup": "ຈັດ​ກຸ່ມ",
     "kindCommunity": "ຊຸມຊົນ",
     "kindDirect": "ໂດຍ​ກົງ",
+    "unread": "ຍັງບໍ່ໄດ້ອ່ານ",
     "tooMany": "ທ່ານມີແຖບໄດ້ສູງສຸດ 10 ແຖບ",
     "deleted": "ລຶບ {{name}} ແລ້ວ"
   },

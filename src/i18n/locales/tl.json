@@ -5,6 +5,11 @@
     "allHint": "Kinukulayan ang sarili mong mga mensahe sa bawat chat. Ang sariling kulay ng isang chat pa rin ang masusunod.",
     "resetTheme": "I-reset sa default ng tema"
   },
+  "composerKit": {
+    "discardMoment": "Itapon ang moment na ito?",
+    "days": "Araw",
+    "hours": "Oras"
+  },
   "chat": {
     "invalidFile": "Hindi suportadong attachment sa chat.",
     "emptyFile": "Walang laman ang file na ito.",
@@ -1203,6 +1208,7 @@
     "themeColor": "Kulay ng tema",
     "themeColorDesc": "Pumili ng sariling kulay para sa temang ito",
     "themeColorReset": "I-reset",
+    "scrollerMono": "Itim at puti",
     "themeColorWhite": "Puti",
     "themeColorBlack": "Itim",
     "themeColorRainbow": "Bahaghari",
@@ -21498,6 +21504,7 @@
     "kindGroup": "Pangkatin",
     "kindCommunity": "Komunidad",
     "kindDirect": "Direkta",
+    "unread": "Hindi pa nababasa",
     "tooMany": "Hanggang 10 tab lang ang puwede mo",
     "deleted": "Nabura ang {{name}}"
   },

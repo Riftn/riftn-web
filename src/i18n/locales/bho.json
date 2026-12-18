@@ -5,6 +5,11 @@
     "allHint": "हर चैट में आपके अपने संदेशों को रंग देता है। किसी चैट का अपना रंग फिर भी प्राथमिक रहता है।",
     "resetTheme": "थीम के डिफ़ॉल्ट पर रीसेट करें"
   },
+  "composerKit": {
+    "discardMoment": "ई पल के छोड़ दीं?",
+    "days": "दिन",
+    "hours": "घंटा"
+  },
   "chat": {
     "invalidFile": "यह चैट अटैचमेंट समर्थित नहीं है।",
     "emptyFile": "यह फ़ाइल खाली है।",
@@ -1189,6 +1194,7 @@
     "themeColor": "थीम रंग",
     "themeColorDesc": "ई थीम खातिर कस्टम रंग चुनीं",
     "themeColorReset": "रीसेट करीं",
+    "scrollerMono": "करिया आ उज्जर",
     "themeColorWhite": "सफेद",
     "themeColorBlack": "काला",
     "themeColorRainbow": "इंद्रधनुष",
@@ -21376,7 +21382,8 @@
     "kindChannel": "चैनल",
     "kindGroup": "समूह",
     "kindCommunity": "समुदाय",
-    "kindDirect": "सीधा दिखने वाला",
+    "kindDirect": "सीधा",
+    "unread": "बिना पढ़ल",
     "tooMany": "रउआ 10 टैब ले रख सकीले",
     "deleted": "{{name}} मिटावल गइल"
   },

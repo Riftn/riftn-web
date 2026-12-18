@@ -5,6 +5,11 @@
     "allHint": "प्रत्येक चॅटमध्ये तुमच्या संदेशांना रंग देतो. चॅटचा स्वतःचा रंग तरीही प्राधान्य घेतो.",
     "resetTheme": "थीमच्या डीफॉल्टवर रीसेट करा"
   },
+  "composerKit": {
+    "discardMoment": "हा क्षण रद्द करायचा?",
+    "days": "दिवस",
+    "hours": "तास"
+  },
   "chat": {
     "invalidFile": "हे चॅट संलग्नक समर्थित नाही.",
     "emptyFile": "ही फाइल रिकामी आहे.",
@@ -1188,6 +1193,7 @@
     "themeColor": "थीम रंग",
     "themeColorDesc": "या थीमसाठी स्वतःचा रंग निवडा",
     "themeColorReset": "रीसेट करा",
+    "scrollerMono": "कृष्णधवल",
     "themeColorWhite": "पांढरा",
     "themeColorBlack": "काळा",
     "themeColorRainbow": "इंद्रधनुष्य",
@@ -21366,6 +21372,7 @@
     "kindGroup": "गट करा",
     "kindCommunity": "कम्युनिटी",
     "kindDirect": "थेट",
+    "unread": "न वाचलेले",
     "tooMany": "तुम्ही जास्तीत जास्त 10 टॅब ठेवू शकता",
     "deleted": "{{name}} हटवला"
   },

@@ -5,6 +5,11 @@
     "allHint": "为你在每个聊天中的消息上色。单个聊天自己设置的颜色仍然优先。",
     "resetTheme": "恢复为主题默认"
   },
+  "composerKit": {
+    "discardMoment": "放弃这个瞬间？",
+    "days": "天",
+    "hours": "小时"
+  },
   "chat": {
     "invalidFile": "不支持的聊天附件。",
     "emptyFile": "此文件为空。",
@@ -1058,6 +1063,7 @@
     "themeColor": "主题色",
     "themeColorDesc": "给这个主题挑个自定义颜色",
     "themeColorReset": "重置",
+    "scrollerMono": "黑白",
     "themeColorWhite": "白",
     "themeColorBlack": "黑",
     "themeColorRainbow": "彩虹",
@@ -21505,7 +21511,8 @@
     "kindChannel": "频道",
     "kindGroup": "分组",
     "kindCommunity": "社區",
-    "kindDirect": "直接推荐",
+    "kindDirect": "私信",
+    "unread": "未读",
     "tooMany": "最多可以有 10 个标签页",
     "deleted": "已删除 {{name}}"
   },

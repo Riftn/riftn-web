@@ -6,7 +6,7 @@ import type { Community } from '@/hooks/use-communities';
 import { communityKindOf, entryPriceOf } from '@/lib/community-kinds';
 import { tokenLabel } from '@/lib/token-label';
 
-/** "Channel · 1,000 tokens to join" under a group's or channel's member count. */
+/** "Channel · [coin] 1,000 to join" under a group's or channel's member count. */
 export function CommunityKindChip({ community }: { community: Community }) {
   const { t } = useTranslation();
   const kind = communityKindOf(community);
@@ -23,8 +23,9 @@ export function CommunityKindChip({ community }: { community: Community }) {
       {price > 0 && (
         <>
           <span aria-hidden>·</span>
-          <img src={dehubCoin} alt="" className="w-3.5 h-3.5 shrink-0" />
-          {t('communities.entry.chip', { defaultValue: '{{amount}} to join', amount: `${price.toLocaleString()} ${tokenLabel('DHB') || 'tokens'}` })}
+          {/* The coin says what the amount is in; the word stays for screen readers. */}
+          <img src={dehubCoin} alt={tokenLabel()} className="w-3.5 h-3.5 shrink-0" />
+          {t('communities.entry.chip', { defaultValue: '{{amount}} to join', amount: price.toLocaleString() })}
         </>
       )}
     </p>

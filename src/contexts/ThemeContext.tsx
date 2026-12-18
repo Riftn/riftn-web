@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useState, type ReactNode } from 'react';
-import { scrollerColor } from '@/lib/scroller-colors';
+import { scrollerAccent } from '@/lib/scroller-colors';
 import { LIGHT_PAIRS, SCROLLER_LIGHT, isLightChoice } from '@/lib/theme-light';
 import { loadThemeCss } from '@/lib/theme-css';
 import { badgeLightArtworkCss } from '@/lib/badge-light-artwork';
@@ -343,15 +343,25 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
 
   // Glass on the customisable themes is tinted with the picked Theme Color
   // (glass-surfaces.css). Every other theme keeps the fixed tint its sheet sets.
-  const scroller = effectiveTheme(theme) === 'scroller' ? scrollerColor(themeHues.scroller) : null;
+  // Labels on the accent take black or white from its brightness
+  // (--scroller-on-accent), so every pick, black and white included, reads.
+  const scroller = useMemo(() => effectiveTheme(theme) === 'scroller'
+    ? scrollerAccent(themeHues.scroller, theme === SCROLLER_LIGHT)
+    : null, [theme, themeHues.scroller]);
   useLayoutEffect(() => {
     if (!scroller) return;
     const root = document.documentElement.style;
     root.setProperty('--scroller-color', scroller.hex);
     root.setProperty('--scroller-hsl', scroller.hsl);
+    root.setProperty('--scroller-on-accent', scroller.ink);
+    root.setProperty('--scroller-on-accent-hsl', scroller.ink === '#000000' ? '0 0% 0%' : '0 0% 100%');
+    if (scroller.mono) document.documentElement.dataset.scrollerMono = '';
     return () => {
       root.removeProperty('--scroller-color');
       root.removeProperty('--scroller-hsl');
+      root.removeProperty('--scroller-on-accent');
+      root.removeProperty('--scroller-on-accent-hsl');
+      delete document.documentElement.dataset.scrollerMono;
     };
   }, [scroller]);
 

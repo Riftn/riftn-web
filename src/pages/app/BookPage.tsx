@@ -15,7 +15,7 @@ import { formatCount } from '@/lib/format-count';
 import { cn } from '@/lib/utils';
 import { booksApi, bookErrorText, BOOK_COVER_URL, type BookDetail, type BookStats, type ChapterRow } from '@/lib/api/dehub/books';
 import {
-  BookCover, BooksSheet, PeopleStack, PersonDot, ProgressBar, RowButton, SERIF, authorName, bookByline, genreLabel, useAhead, useBookFonts, useBooksCopy,
+  BookCover, BooksSheet, FIT_BUTTON, PeopleStack, PersonDot, ProgressBar, RowButton, SERIF, authorName, bookByline, genreLabel, useAhead, useBookFonts, useBooksCopy,
 } from '@/components/app/books/BookParts';
 import { UnlockSheet, type UnlockTarget } from '@/components/app/books/UnlockSheet';
 
@@ -179,8 +179,8 @@ export default function BookPage() {
             {data?.progress?.chapterNo ? tx('continueChapter', { n: data.progress.chapterNo }) : book.freeChapters > 0 || book.mode === 'free' ? tx('startFree') : tx('startReading')}
           </button>
           {!v?.isAuthor ? (
-            <button type="button" data-kit-button="quiet" className="!h-[42px] w-full" onClick={follow}>
-              {data?.inLibrary ? <BellRing className="mr-1.5 h-4 w-4" /> : <Bell className="mr-1.5 h-4 w-4" />}
+            <button type="button" data-kit-button="quiet" className="!h-auto min-h-[42px] w-full !py-2 leading-tight" onClick={follow}>
+              {data?.inLibrary ? <BellRing className="h-4 w-4 shrink-0" /> : <Bell className="h-4 w-4 shrink-0" />}
               {data?.inLibrary ? (book.mode === 'serial' ? tx('gettingChapters') : tx('inLibrary')) : book.mode === 'serial' ? tx('getNewChapters') : tx('inLibrary')}
             </button>
           ) : null}
@@ -203,10 +203,10 @@ export default function BookPage() {
     <section className="mt-5 rounded-xl p-3" style={CHIP} data-book-author-tools>
       <p className="text-[12px] font-semibold uppercase tracking-wide text-zinc-400">{tx('yourBook')}</p>
       <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
-        <button type="button" data-kit-button="primary" className="!h-9 !text-[13px]" onClick={() => setAdding(true)}><Plus className="mr-1 h-4 w-4" />{tx('addChapter')}</button>
-        <button type="button" data-kit-button="quiet" className="!h-9 !text-[13px]" onClick={() => navigate(`/app/books/new?edit=${book.slug}`)}><Pencil className="mr-1 h-4 w-4" />{tx('editBook')}</button>
-        {book.status !== 'published' ? <button type="button" data-kit-button="quiet" className="!h-9 !text-[13px]" onClick={publishNow}>{tx('publishNow')}</button> : null}
-        <button type="button" data-kit-button="quiet" className="!h-9 !text-[13px]" onClick={() => setConfirmDelete(true)}><Trash2 className="mr-1 h-4 w-4" />{tx('delete')}</button>
+        <button type="button" data-kit-button="primary" className={FIT_BUTTON} onClick={() => setAdding(true)}><Plus className="h-4 w-4 shrink-0" />{tx('addChapter')}</button>
+        <button type="button" data-kit-button="quiet" className={FIT_BUTTON} onClick={() => navigate(`/app/books/new?edit=${book.slug}`)}><Pencil className="h-4 w-4 shrink-0" />{tx('editBook')}</button>
+        {book.status !== 'published' ? <button type="button" data-kit-button="quiet" className={FIT_BUTTON} onClick={publishNow}>{tx('publishNow')}</button> : null}
+        <button type="button" data-kit-button="quiet" className={FIT_BUTTON} onClick={() => setConfirmDelete(true)}><Trash2 className="h-4 w-4 shrink-0" />{tx('delete')}</button>
       </div>
     </section>
   ) : null;
@@ -317,8 +317,8 @@ export default function BookPage() {
       {book ? <AddChapterSheet open={adding} bookId={book.id} onClose={() => setAdding(false)} onAdded={() => { setAdding(false); load(); }} /> : null}
       <BooksSheet open={confirmDelete} onOpenChange={setConfirmDelete} title={tx('deleteBook')} subtitle={tx('deleteBookBody')}>
         <div className="mt-2 flex gap-2">
-          <button type="button" data-kit-button="quiet" className="!h-[42px] flex-1" onClick={() => setConfirmDelete(false)}>{tx('cancel')}</button>
-          <button type="button" className="h-[42px] flex-1 rounded-[10px] bg-red-500/15 text-[14px] font-semibold text-red-400" onClick={removeBook}>{tx('delete')}</button>
+          <button type="button" data-kit-button="quiet" className="!h-[42px] min-w-0 flex-1" onClick={() => setConfirmDelete(false)}>{tx('cancel')}</button>
+          <button type="button" className="h-[42px] min-w-0 flex-1 rounded-[10px] bg-red-500/15 text-[14px] font-semibold text-red-400" onClick={removeBook}>{tx('delete')}</button>
         </div>
       </BooksSheet>
     </>
@@ -365,8 +365,8 @@ export function BookEarnings({ stats }: { stats: BookStats }) {
   return (
     <section className="mt-5 rounded-xl p-3" style={CHIP} data-book-earnings>
       <div className="flex items-baseline justify-between gap-2">
-        <h2 className="text-[15px] font-semibold text-white">{tx('earningsTitle')}</h2>
-        <span className="text-[12px] text-zinc-400">{tx('last30')}</span>
+        <h2 className="min-w-0 text-[15px] font-semibold text-white">{tx('earningsTitle')}</h2>
+        <span className="min-w-0 truncate text-[12px] text-zinc-400">{tx('last30')}</span>
       </div>
       <p className="mt-1 text-[26px] font-bold tabular-nums text-white">{tx('tokens', { n: stats.month.toLocaleString() })}</p>
       <p className="text-[12px] text-zinc-400">{tx('earnedLine')}</p>
