@@ -304,6 +304,7 @@ const RafflePage = React.lazy(() => import("./pages/RafflePage"));
 const ConnectPage = React.lazy(() => import("./pages/ConnectPage"));
 const ConnectChatGPTPage = React.lazy(() => import("./pages/ConnectChatGPTPage"));
 const ConnectClaudePage = React.lazy(() => import("./pages/ConnectClaudePage"));
+const AdvertisePage = lazyWithRetry(() => import('./pages/AdvertisePage'));
 const DownloadPage = React.lazy(() => import("./pages/DownloadPage"));
 const FullScreenChatPage = lazyWithRetry(() => import("./pages/app/FullScreenChatPage"));
 export const preloadFullScreenChat = () => FullScreenChatPage.preload();
@@ -851,6 +852,7 @@ function AppContent() {
               Standalone (no AppLayout): a single non-scrolling screen that owns
               the viewport, reached from outside the app far more often than
               from inside it. */}
+          <Route path="/advertise" element={<Suspense fallback={<PageLoader />}><AdvertisePage /></Suspense>} />
           <Route path="/download" element={<Suspense fallback={<PageLoader />}><DownloadPage /></Suspense>} />
           <Route path="/app/download" element={<Navigate to="/download" replace />} />
           <Route path="/desktop" element={<Navigate to="/download?for=desktop" replace />} />

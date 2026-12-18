@@ -25,6 +25,7 @@ import {
   canonicalTierName,
   impressionPriceUsd,
   jsonResponse,
+  POVR_TIERS,
   signServeToken,
   tierForBalance,
 } from '../_shared/povr.ts';
@@ -60,7 +61,18 @@ interface Targeting {
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: adsCorsHeaders });
 
-  // Every call mints signed billing tokens, so an unguarded loop here is a
+  // Quote the same unit price that goes into a serve token. A price lookup
+  // never reads a viewer, consumes a serving slot or creates an impression.
+  if (req.method === 'GET' && new URL(req.url).searchParams.get('action') === 'rates') {
+    const rates = [{ name: 'none', min: 0 }, ...POVR_TIERS].map(({ name, min }) => ({
+      name, min, cpmUsd: Number((impressionPriceUsd(name) * 1000).toFixed(6)),
+    }));
+    return Response.json(rates, {
+      headers: { ...adsCorsHeaders, 'Cache-Control': 'no-store' },
+    });
+  }
+
+  // Serving calls mint signed billing tokens, so an unguarded loop here is a
   // token harvester. A real viewer sees a handful of ads per hour; this cap is
   // orders of magnitude above that and only bites scripted traffic.
   const limited = await rateLimitByIp(req, 'ads-serve', { limit: 120, windowMs: 60 * 60 * 1000 });
