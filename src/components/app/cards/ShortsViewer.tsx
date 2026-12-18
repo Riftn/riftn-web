@@ -691,6 +691,28 @@ export function ShortsViewer({ scrollerHeader, onFeedMenu, feedOptions, menuOpen
     fullscreenTargetRef.current = node;
     setVideoContainer(node);
   }, []);
+  // The phone caption/creator/actions stack's height, published as
+  // --shorts-info-h on the viewer so the active slide's subtitles sit just
+  // above it instead of at a fixed share of the screen.
+  const infoStackWatch = useRef<{ observer: ResizeObserver; host: HTMLElement } | null>(null);
+  const measureInfoStack = useCallback((node: HTMLDivElement | null) => {
+    const previous = infoStackWatch.current;
+    if (previous) {
+      previous.observer.disconnect();
+      previous.host.style.removeProperty('--shorts-info-h');
+      infoStackWatch.current = null;
+    }
+    if (!node || typeof ResizeObserver === 'undefined') return;
+    const host = node.closest<HTMLElement>('[data-shorts-viewer]');
+    if (!host) return;
+    const observer = new ResizeObserver(() => {
+      const height = node.offsetHeight;
+      if (height > 0) host.style.setProperty('--shorts-info-h', `${height}px`);
+      else host.style.removeProperty('--shorts-info-h');
+    });
+    observer.observe(node);
+    infoStackWatch.current = { observer, host };
+  }, []);
   // The player clips its slides, but a clipped box can still be scrolled by
   // code: a chat scrolling to its newest line, or focus moving into the slide
   // parked below. Scrolled, it showed the next short, paused, while the one
@@ -2108,7 +2130,7 @@ export function ShortsViewer({ scrollerHeader, onFeedMenu, feedOptions, menuOpen
     </div>
   );
   const phoneStack = (inInfo: boolean) => (
-      <div data-scroller-stack={scrollerPost ? "" : undefined} className={inInfo ? "relative flex-shrink-0 pt-3 pb-3" : "absolute inset-x-0 bottom-0 pb-[max(1.25rem,calc(env(safe-area-inset-bottom)+0.5rem))] pointer-events-none"}>
+      <div ref={inInfo ? undefined : measureInfoStack} data-scroller-stack={scrollerPost ? "" : undefined} className={inInfo ? "relative flex-shrink-0 pt-3 pb-3" : "absolute inset-x-0 bottom-0 pb-[max(1.25rem,calc(env(safe-area-inset-bottom)+0.5rem))] pointer-events-none"}>
                 {/* Creator Info & Description */}
                 <div
                   data-scroller-caption={scrollerPost ? "" : undefined}

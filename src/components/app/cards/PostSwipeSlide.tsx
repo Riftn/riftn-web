@@ -16,14 +16,14 @@
 import { lazy, memo, Suspense, useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
-import { EyeOff, Lock } from 'lucide-react';
+import { EyeOff, Languages, Loader2, Lock, RotateCcw } from 'lucide-react';
 import { useKidsModeLock } from '@/hooks/use-kids-mode';
 import type { ShortVideo } from '@/types/feed.types';
 import { PostBgLayer, postBgHostProps } from '@/components/app/profile/PostBackground';
 import { postBgFromToken } from '@/lib/post-backgrounds';
 import { closeBrainrotFeed } from '@/lib/brainrot-feed';
 import { cn } from '@/lib/utils';
-import { createLinkScanRegex, renderTextWithLinks, splitLeadingUrlBoundary } from '@/components/app/TranslatableText';
+import { createLinkScanRegex, isOwnLanguage, renderTextWithLinks, splitLeadingUrlBoundary, useTranslation as useContentTranslation } from '@/components/app/TranslatableText';
 import { PollCard } from './PollCard';
 import { VIEWER_CONTROL, VIEWER_PILL } from '@/lib/viewer-chrome';
 import { warmPostData } from '@/lib/post-warm';
@@ -83,8 +83,16 @@ function posterSize(length: number): string {
 }
 
 function TextPoster({ short }: { short: ShortVideo }) {
+  const { t } = useTranslation();
   const post = short.reelPost!;
-  const words = useMemo(() => posterText(post.text || ''), [post.text]);
+  // The same Translate / Show original a feed card gives the post, following
+  // the reader's auto-translate setting. The slide is keyed per post, so a
+  // translation never carries onto the next one.
+  const translation = useContentTranslation(post.text || '', true, undefined, true);
+  const shownText = translation.isTranslated && translation.translatedText ? translation.translatedText : post.text || '';
+  const offerTranslate = !translation.isTranslated && !translation.isTooShort
+    && !!translation.textLang && !isOwnLanguage(translation.textLang, translation.userLang);
+  const words = useMemo(() => posterText(shownText), [shownText]);
   const body = useMemo(() => renderTextWithLinks(words), [words]);
   const bg = postBgFromToken(post.bgId);
   const bodyRef = useRef<HTMLDivElement>(null);
@@ -153,6 +161,24 @@ function TextPoster({ short }: { short: ShortVideo }) {
             {body}
           </p>
         </div>
+        {translation.isLoading ? (
+          <span className="mt-3 flex items-center gap-1 text-[12px] opacity-70">
+            <Loader2 className="h-3.5 w-3.5 animate-spin" />
+            {t('common.translating')}
+          </span>
+        ) : translation.isTranslated ? (
+          <button type="button" data-no-swipe onClick={translation.handleShowOriginal}
+            className="mt-3 flex w-fit items-center gap-1 text-[12px] opacity-70 transition-opacity hover:opacity-100">
+            <RotateCcw className="h-3.5 w-3.5" />
+            {t('common.showOriginal')}
+          </button>
+        ) : offerTranslate ? (
+          <button type="button" data-no-swipe onClick={() => { void translation.handleTranslate(); }}
+            className="mt-3 flex w-fit items-center gap-1 text-[12px] opacity-70 transition-opacity hover:opacity-100">
+            <Languages className="h-3.5 w-3.5" />
+            {t('comments.translate')}
+          </button>
+        ) : null}
 {parseInt(short.id, 10) > 0 && (
 <div data-no-swipe className="mt-4 w-full max-w-[420px]">
 <PollCard tokenId={parseInt(short.id, 10)} />

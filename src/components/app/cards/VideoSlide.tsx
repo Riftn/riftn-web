@@ -811,12 +811,15 @@ const VideoSlideBody = memo(function VideoSlideBody({
         )}
       </div>
 
-      {/* Subtitles for the playing short. They sit in the top part of the
-          slide so the caption, creator row and buttons below stay clear. */}
+      {/* Subtitles for the playing short. Their box ends just above the
+          caption, creator row and buttons (ShortsViewer measures that stack
+          into --shorts-info-h), so the lines sit low on the video and never
+          cover the chrome below. */}
       {isActive && captionSlot && !!short.videoUrl && !short.imageUrls?.length && (
-        <div className="absolute inset-x-0 top-0 bottom-[34%] z-20 pointer-events-none">
+        <div className="absolute inset-x-0 top-0 z-20 pointer-events-none"
+          style={{ bottom: 'calc(var(--shorts-info-h, calc(34% + env(safe-area-inset-bottom, 0px))) + 4px)' }}>
           <Suspense fallback={null}>
-            <VideoSubtitleOverlay tokenId={short.id} videoRef={videoRef} buttonPortalTarget={captionSlot} plainButton
+            <VideoSubtitleOverlay tokenId={short.id} videoRef={videoRef} buttonPortalTarget={captionSlot} plainButton captionBottom={8}
               // On phones the CC button sits in the player row and wears the
               // same control as speed, full screen and sound (and their theme tints).
               buttonClassName={phoneStage ? VIEWER_CONTROL : undefined} />

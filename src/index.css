@@ -7749,13 +7749,15 @@ html:is([data-theme="light"], [data-system-tone="light"]) :is(
   html:has(main[data-post-route], [data-post-page], [data-post-overlay], [data-post-loading])::-webkit-scrollbar { display: none; width: 0; }
 }
 
-/* Phones: a very tall single feed photo fills the column at the height cap,
-   cropped to the middle, instead of a thin strip beside an empty panel.
-   ImageCard sets data-tall-crop; desktop and the post page are unchanged. */
+/* Phones: a very tall single feed photo sits whole in the middle of the
+   column at the height cap, over its own blurred copy, instead of a thin
+   strip beside an empty panel or a crop of its middle. ImageCard sets
+   data-tall-crop and draws the blurred copy; desktop and the post page are
+   unchanged. */
 @media (max-width: 767px) {
-  [data-tall-crop] img {
-    width: 100% !important;
-    object-fit: cover !important;
+  [data-tall-crop] { justify-content: center; }
+  [data-tall-crop] img:not([data-image-backdrop]) {
+    object-fit: contain !important;
   }
 }
 
