@@ -555,6 +555,24 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const [portraitLive, setPortraitLive] = useState(false);
   const [liveRatio, setLiveRatio] = useState(0);
+  const [soundOnly, setSoundOnly] = useState(false);
+  const checkLiveAudio = immersive && liveNow && !streamEnded && isPlaying && !playbackStatusUp && !liveRatio;
+  useEffect(() => {
+    setSoundOnly(false);
+    const video = videoRef.current;
+    if (!checkLiveAudio || !video || video.videoWidth) return;
+    const start = video.currentTime;
+    // A live audio playlist advances normally without a picture. Leave
+    // stalled streams and WebRTC tracks awaiting a keyframe to recovery.
+    const timer = window.setTimeout(() => {
+      if (video !== videoRef.current || video.paused || video.ended || video.videoWidth ||
+          video.readyState < 2 || video.currentTime <= start) return;
+      if (video.srcObject && (typeof MediaStream === 'undefined' || !(video.srcObject instanceof MediaStream) ||
+          video.srcObject.getVideoTracks().length || !video.srcObject.getAudioTracks().length)) return;
+      setSoundOnly(true);
+    }, 1200);
+    return () => window.clearTimeout(timer);
+  }, [checkLiveAudio, stream.streamId]);
   const updatePortrait = useCallback(() => {
     const video = videoRef.current;
     setPortraitLive(!!video && video.videoWidth > 0 && video.videoHeight > video.videoWidth);
@@ -2742,6 +2760,14 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
             {/* No separate "Unmute" pill: the speaker in the control bar is
                 the one sound control, and it showed muted already. */}
             {/* Playback feedback stays visible even when the controls are hidden. */}
+            {checkLiveAudio && soundOnly && (
+              <div role="status" className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center">
+                <div className="flex flex-col items-center gap-3 rounded-3xl bg-black/65 p-5 text-base font-semibold text-white">
+                  <Headphones className="size-10" aria-hidden />
+                  {t('liveMini.soundOnly', 'Sound only')}
+                </div>
+              </div>
+            )}
             {/* Always mounted, so the buffering ring can leave with motion. */}
             <div role={playbackStatusUp ? 'status' : undefined} aria-label={playbackStatusUp ? (error ? playbackErrorText(error) : t('common.loading', 'Loading')) : undefined} className="absolute inset-0 z-10 pointer-events-none flex items-center justify-center">
               <div className="flex flex-col items-center gap-2 text-center px-4">

@@ -5,6 +5,13 @@ import { describe, expect, it } from 'vitest';
 const source = readFileSync(resolve(__dirname, '../components/app/cards/LiveStreamCard.tsx'), 'utf8');
 
 describe('live post HLS startup', () => {
+  it('only labels advancing live audio while no picture is present', () => {
+    expect(source).toContain('immersive && liveNow && !streamEnded && isPlaying && !playbackStatusUp && !liveRatio');
+    expect(source).toContain('video.readyState < 2 || video.currentTime <= start');
+    expect(source).toContain('video.srcObject.getVideoTracks().length');
+    expect(source).toContain('checkLiveAudio && soundOnly');
+  });
+
   it('starts the live element muted and requests playback when media arrives', () => {
     const liveVideo = source.match(/<video\s+ref=\{setLiveVideoRef\}[\s\S]*?\/>/)?.[0];
     expect(liveVideo).toBeDefined();
