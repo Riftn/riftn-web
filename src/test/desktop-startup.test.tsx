@@ -3,6 +3,7 @@ import { afterEach, expect, it, vi } from 'vitest';
 import { RadioPlayerProvider, useRadioPlayer } from '@/hooks/use-radio-player';
 import type { RadioStation } from '@/lib/api/radio-browser';
 import { captureAffiliateRefFromUrl } from '@/lib/affiliateRef';
+import { prepareThemeGatedStyles, syncThemeGatedStyles } from '@/lib/theme-gated-styles';
 
 vi.mock('@/lib/api/radio-browser', () => ({ registerStationClick: vi.fn() }));
 vi.mock('@/lib/api/dehub/core', () => ({ apiCall: vi.fn(), getAuthToken: () => null }));
@@ -14,8 +15,37 @@ vi.mock('@/i18n/copy', () => ({ translateCopy: (key: string) => key }));
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 
 afterEach(() => {
+  vi.useRealTimers();
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
+});
+
+it('yields during a large theme scan and applies the latest theme in one pass', async () => {
+  class Media {
+    media = { mediaText: '(min-width:0)' };
+    cssRules = [{ selectorText: 'html[data-theme="war"] .panel' }];
+  }
+  const first = new Media();
+  const last = new Media();
+  const sheet = { cssRules: [first, ...Array(256).fill({}), last] };
+  vi.stubGlobal('CSSMediaRule', Media);
+  vi.spyOn(document, 'styleSheets', 'get').mockReturnValue([sheet] as unknown as StyleSheetList);
+  const matches = vi.spyOn(document.documentElement, 'matches').mockReturnValue(true);
+  vi.useFakeTimers({ toFake: ['setTimeout'] });
+  let time = 0;
+  vi.spyOn(performance, 'now').mockImplementation(() => time += 10);
+  const scan = prepareThemeGatedStyles();
+  expect(vi.getTimerCount()).toBeGreaterThan(0);
+  expect(matches).not.toHaveBeenCalled();
+  matches.mockReturnValue(false);
+  await vi.runAllTimersAsync();
+  await scan;
+  syncThemeGatedStyles();
+  expect(first.media.mediaText).toBe('not all');
+  expect(last.media.mediaText).toBe('not all');
+  matches.mockReturnValue(true);
+  syncThemeGatedStyles();
+  expect(last.media.mediaText).toBe('(min-width:0)');
 });
 
 it('avoids guest cookie reads but still reconciles wallet sessions and referral parameters', () => {

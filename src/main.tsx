@@ -34,7 +34,7 @@ import { opensWithoutHome } from "./lib/home-code-route";
 import { preloadHomePage } from "./lib/home-page-code";
 import { preloadHomeRoute } from "./lib/preload-home-route";
 import { loadThemeCss } from "./lib/theme-css";
-import { installThemeGatedStyles } from "./lib/theme-gated-styles";
+import { installThemeGatedStyles, prepareThemeGatedStyles } from "./lib/theme-gated-styles";
 import "./i18n";
 import "./index.css";
 import "./styles/app-route-motion.css";
@@ -76,13 +76,12 @@ import "./lib/chat-own-bubble";
 
 // A multi-post sign-in window started from the composer reports back and closes.
 finishMultipostPopup();
+const desktopHome = /^\/(?:app\/?)?$/.test(location.pathname) && window.matchMedia('(min-width: 1024px)').matches;
 // Scan the stylesheet in its own task, while the route chunks load. The
 // browser can handle input between entry evaluation and the CSSOM walk.
-const themeGatesReady = new Promise<void>((resolve) => {
-  setTimeout(() => {
-    try { installThemeGatedStyles(); } finally { resolve(); }
-  }, 0);
-});
+const themeGatesReady = new Promise<void>(resolve => setTimeout(resolve, 0))
+  .then(() => desktopHome ? prepareThemeGatedStyles() : undefined)
+  .then(installThemeGatedStyles, installThemeGatedStyles);
 installSupabaseInterceptor();
 // Serve original images on networks that cannot reach the dehub.io transforms.
 installImageOriginFallback();
@@ -193,7 +192,6 @@ applyChatTextSize();
 
 // The build preloads the application graph alongside the entry. Evaluate it
 // in its own task, after the storage, fetch and chunk recovery guards exist.
-const desktopHome = /^\/(?:app\/?)?$/.test(location.pathname) && window.matchMedia('(min-width: 1024px)').matches;
 const App = lazyWithRetry(async () => {
   if (desktopHome) {
     await new Promise<void>(resolve => setTimeout(resolve, 0));

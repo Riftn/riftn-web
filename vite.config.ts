@@ -795,6 +795,23 @@ function startEntryAfterFirstPaintPlugin() {
           if (path) imports.add(path[1]);
         }
         const libraries = [...imports].filter(file => file.startsWith('assets/vendor-') && independent(file));
+        // Walk only the entry's static imports, in evaluation order. Stop at
+        // the first unknown dependency. In particular, never enter an app
+        // cycle or execute a route just because it has a preload hint.
+        const stages: string[] = [];
+        const visited = new Set<string>();
+        const visitStage = (file: string): boolean => {
+          if (visited.has(file) || independent(file)) return true;
+          if (!/^assets\/startup-(?:guards|locale|session|boundary)-[\w-]+\.js$/.test(file)) return false;
+          const chunk = bundle?.[file];
+          if (chunk?.type !== 'chunk') return false;
+          visited.add(file);
+          if (!chunk.imports.every(visitStage)) return false;
+          stages.push(file);
+          return true;
+        };
+        bundle?.[entry.slice(1)]?.imports.every(visitStage);
+        console.log('[startup] ordered entry dependencies', stages);
         // Every modulepreload (the entry's vendor chunks and the low-priority
         // wallet set) moves into an inert <template>: nothing in it is fetched
         // or compiled until the starter copies it into <head>. The tags keep
@@ -811,10 +828,14 @@ function startEntryAfterFirstPaintPlugin() {
           // Give each library its own evaluation opportunity while the entry
           // downloads. Standard imports reuse the same browser module map.
           'function routes(){if(window.__preloadRouteCode)window.__preloadRouteCode();add("link[data-prefetch-only]");}',
-          'if(/^\\/(?:app\\/?)?$/.test(location.pathname)&&matchMedia("(min-width:1024px)").matches){',
+          'var stages=[],i=0;if(/^\\/(?:app\\/?)?$/.test(location.pathname)&&matchMedia("(min-width:1024px)").matches){',
+          'stages=' + JSON.stringify(stages) + ';',
           JSON.stringify(libraries) + '.forEach(function(f){import("/"+f).catch(function(){});});',
           'setTimeout(routes,0);}else routes();',
-          'function run(){mark("entry-import");import(e).catch(function(){});}',
+          // All files are already downloading. A task between imports lets
+          // the browser paint and process input even on a warm cache.
+          'function run(){if(i<stages.length){var f=stages[i++];mark("entry-stage:"+f);import("/"+f).then(function(){setTimeout(run,0);},entry);return;}entry();}',
+          'function entry(){mark("entry-import");import(e).catch(function(){});}',
           'if(css)css.then(run);else run();}',
           'function afterPaint(){var p=0,sup=0;function f(r){if(p)return;p=1;setTimeout(function(){go(r);},0);}',
           'try{sup=PerformanceObserver.supportedEntryTypes.indexOf("paint")>=0;if(sup)new PerformanceObserver(function(l,o){o.disconnect();f("paint");}).observe({type:"paint",buffered:true});}catch(x){sup=0;}',
@@ -937,6 +958,12 @@ export default defineConfig(({ mode }) => ({
         codeSplitting: {
           groups: [
             { name: vendorChunkName, debugName: 'vendor', priority: 10 },
+            // These are static on every boot. Keep them on the eager budget
+            // while giving desktop Home task boundaries before the main entry.
+            { name: 'startup-guards', test: /[\\/]src[\\/]lib[\\/](storage-quota-guard|oauth-return|canvas-polyfills)\.ts$/, priority: 5 },
+            { name: 'startup-locale', test: /[\\/]src[\\/]i18n[\\/]index\.ts$/, priority: 4 },
+            { name: 'startup-session', test: /[\\/]src[\\/]integrations[\\/]supabase[\\/]client\.ts$/, priority: 3 },
+            { name: 'startup-boundary', test: /[\\/]src[\\/]components[\\/]ErrorBoundary\.tsx$/, priority: 2 },
             { name: 'boot', tags: ['$initial'], priority: 1 },
             // Keep App's previously static dependencies together. Routes
             // reached through dynamic imports retain their own boundaries.
