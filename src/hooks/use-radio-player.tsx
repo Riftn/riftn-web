@@ -141,13 +141,15 @@ export function RadioPlayerProvider({ children }: RadioPlayerProviderProps) {
     return analyserRef.current;
   }, [setupAnalyser]);
   
-  // Initialize audio element
-  useEffect(() => {
-    audioRef.current = new Audio();
-    audioRef.current.volume = state.volume;
-    audioRef.current.crossOrigin = 'anonymous'; // Required for CORS audio streams
-    
-    const audio = audioRef.current;
+  // Create the player on the first valid play request, still synchronously
+  // inside the user gesture. Subsequent station changes reuse the element.
+  const disposeAudio = useRef<(() => void) | null>(null);
+  const ensureAudio = useCallback(() => {
+    if (audioRef.current) return audioRef.current;
+    const audio = new Audio();
+    audioRef.current = audio;
+    audio.volume = state.volume;
+    audio.crossOrigin = 'anonymous';
     let session = '';
     let nextBeat = 0;
     const resetMeal = () => {
@@ -210,7 +212,7 @@ export function RadioPlayerProvider({ children }: RadioPlayerProviderProps) {
       audio.addEventListener(event, resetMeal);
     }
     
-    return () => {
+    disposeAudio.current = () => {
       audio.removeEventListener('canplay', handleCanPlay);
       audio.removeEventListener('playing', handlePlaying);
       audio.removeEventListener('pause', handlePause);
@@ -222,7 +224,14 @@ export function RadioPlayerProvider({ children }: RadioPlayerProviderProps) {
       }
       audio.pause();
       audio.src = '';
+      audioRef.current = null;
     };
+    return audio;
+  }, [state.volume, resumeAudioContext, _copy]);
+
+  useEffect(() => () => {
+    disposeAudio.current?.();
+    disposeAudio.current = null;
   }, []);
   
   // Update volume when state changes
@@ -233,9 +242,6 @@ export function RadioPlayerProvider({ children }: RadioPlayerProviderProps) {
   }, [state.volume]);
   
   const play = useCallback((station: RadioStation) => {
-    const audio = audioRef.current;
-    if (!audio) return;
-    
     const streamUrl = station.url_resolved || station.url;
     
     if (!streamUrl) {
@@ -252,6 +258,7 @@ export function RadioPlayerProvider({ children }: RadioPlayerProviderProps) {
       error: null,
     }));
     
+    const audio = ensureAudio();
     audio.src = streamUrl;
     audio.load();
     // Un-park a context parked by a previous pause() before audio produces sound
@@ -266,7 +273,7 @@ export function RadioPlayerProvider({ children }: RadioPlayerProviderProps) {
 
     // Register click for station analytics
     registerStationClick(station.stationuuid);
-  }, [setupAnalyser, resumeAudioContext, _copy]);
+  }, [setupAnalyser, resumeAudioContext, _copy, ensureAudio]);
 
   const pause = useCallback(() => {
     audioRef.current?.pause();
