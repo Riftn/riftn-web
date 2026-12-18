@@ -32,6 +32,32 @@
 }
 [data-media-nav="immersive"] [data-nav-create] { border-radius: 50%; background: #292929; }
 
+/* A cached Settings or Explore page should switch materials with Home. */
+html:is([data-theme="scroller"], [data-theme="immersive"]) :is([data-kit-pill], [data-kit-search-drawer], [data-feed-nav]) {
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  background: hsl(var(--background)) !important;
+}
+html:is([data-theme="scroller"], [data-theme="immersive"]) :is([data-kit-pill], [data-kit-search-drawer], [data-feed-nav]) > [data-nav-glass-backdrop],
+html[data-theme="immersive"] [data-kit-search-drawer] [data-feed-new-posts-shade] {
+  display: none !important;
+}
+html[data-theme="immersive"] [data-phone-home-bar] [aria-pressed] > span {
+  border-radius: 8px;
+  margin-inline: 3px;
+  background: #272727;
+  font-size: 14px;
+}
+html[data-theme="immersive"] [data-phone-home-bar] [aria-pressed="true"] > span {
+  background: white;
+  color: #0f0f0f;
+}
+html[data-theme="immersive"] [data-phone-home-bar] button img:not([alt="Riftn"]) {
+  border-radius: 50%;
+}
+
 html [data-media-profile],
 html [data-media-tabs] [data-profile-single-row] {
   border: none !important;

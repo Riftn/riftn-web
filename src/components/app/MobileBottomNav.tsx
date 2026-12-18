@@ -647,6 +647,8 @@ export function MobileBottomNav() {
                       <Loader2 className="w-5 h-5 md:w-6 md:h-6 animate-spin drop-shadow-[0_0_12px_rgba(255,255,255,0.9)]" />
                     ) : media && index < 5 ? (
                       <MediaGlyph label={item.label} selected={isActive} />
+                    ) : media ? (
+                      <item.icon className="size-[22px]" />
                     ) : item.label === 'Messages' ? (
                       <MessagesNavGlyph unread={messagesUnread} data-messages-nav-glyph className={glyphClass} />
                     ) : item.themedIcon ? (
