@@ -27,6 +27,14 @@ it('the home capsule and bottom nav match the same liquid-glass rule', () => {
   expect(readFileSync('src/components/app/navigation/FeedIslandCapsule.tsx', 'utf8')).not.toContain('rounded-[15px]');
 });
 
+it('keeps media navigation out of shared glass rules even without a backdrop child', () => {
+  const sheet = postcss.parse(readFileSync('src/styles/glass-surfaces.css', 'utf8'));
+  sheet.walkRules(rule => {
+    if (!/data-(feed-nav|bottom-nav|feed-island-surface|feed-new-posts|nav-glass-backdrop)/.test(rule.selector)) return;
+    expect(rule.selector).not.toMatch(/data-theme=['"](?:immersive|scroller)['"]/);
+  });
+});
+
 it('keeps the dark feed fill through shared glass and desktop overrides', () => {
   const css = readFileSync('src/index.css', 'utf8');
   expect(css).toContain('--feed-nav-fill: #18181b');
