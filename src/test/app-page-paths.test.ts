@@ -4,6 +4,15 @@ import { appPageFor } from '@/lib/app-page-paths';
 import { findDehubLinks, parseDehubLink, mentionLinkFor } from '@/lib/dehub-links';
 
 describe('linkable pages', () => {
+  it('distinguishes the Christmas Jackpot page from the jackpot account', () => {
+    expect(parseDehubLink('https://riftn.com/christmasjackpot')).toMatchObject({
+      kind: 'page', pagePath: '/christmasjackpot',
+    });
+    for (const handle of ['jackpot', '@jackpot']) {
+      expect(parseDehubLink(`https://riftn.com/${handle}`)).toMatchObject({ kind: 'profile', username: 'jackpot' });
+    }
+  });
+
   it('opens the Git directory from a page mention or pasted link', () => {
     for (const raw of ['https://git.riftn.com/build', 'https://riftn.com/build?tab=git', 'https://riftn.com/build/git']) {
       expect(findDehubLinks('See ' + raw + ' today')).toEqual([

@@ -1218,7 +1218,7 @@ const SECTION_PAGES = {
 <li><a href="${APP_URL}/music/binary-metal">Binary Metal: Text to Metal Riff</a></li>
 <li><a href="${APP_URL}/podcasters">Bring your podcast to Riftn</a></li>
 <li><a href="${APP_URL}/moderation">Decentralized moderation</a></li>
-<li><a href="${APP_URL}/jackpot">The Christmas Jackpot</a></li>
+<li><a href="${APP_URL}/christmasjackpot">The Christmas Jackpot</a></li>
 <li><a href="${APP_URL}/tv-app">Riftn on your TV</a></li>
 <li><a href="${APP_URL}/raffle">Riftn Prize Draws</a></li>
 <li><a href="${APP_URL}/nftmarket">Riftn NFT Market</a></li>
@@ -2033,7 +2033,8 @@ ${DEHUB_APP_PAGE.faq.map(({ q, a }) => `<h3>${q}</h3>\n<p>${a}</p>`).join('\n')}
   },
   // The Christmas Jackpot: 1,000 token entry, one winner, provably fair draw.
   // Copy mirrors en.json jackpotPage.
-  'jackpot': {
+  'christmasjackpot': {
+    og: 'jackpot',
     title: "The Christmas Jackpot: one winner takes it all | Riftn",
     description: "Enter the Riftn Christmas Jackpot for 1,000 tokens. One entry per account, one winner takes the whole pot at midnight on Christmas Day (CET). Provably fair draw, paid out automatically.",
     heading: "The Christmas Jackpot",
@@ -2046,7 +2047,7 @@ ${DEHUB_APP_PAGE.faq.map(({ q, a }) => `<h3>${q}</h3>\n<p>${a}</p>`).join('\n')}
 <li>If the event is called off, every entry is paid back.</li></ul>
 <h2>Provably fair</h2>
 <p>Before anyone joined, a secret number was locked in and its sha256 fingerprint published. At the draw the player list is locked and its fingerprint published, then a public random number from the drand League of Entropy beacon, which nobody can know in advance, picks the winner. Anyone can redo the maths on the page.</p>
-<p><a href="${APP_URL}/jackpot">Open the Christmas Jackpot</a></p>`,
+<p><a href="${APP_URL}/christmasjackpot">Open the Christmas Jackpot</a></p>`,
   },
   // Decentralized moderation: downvoted posts, hidden chat lines, bans and
   // community ban appeals. Copy mirrors en.json moderationPage.
@@ -5777,7 +5778,7 @@ const SSR_STATIC_ROUTES = new Set([
   // router did not have. The router has it now: every /app child answers at the
   // bare path as well, so they canonicalize the same way as everything above
   // and their `path` overrides are gone.
-  'stores', 'fractions', 'superpowers', 'glossary',
+  'stores', 'fractions', 'superpowers', 'glossary', 'christmasjackpot',
   'ads', 'buy',
   // /guides/* is handled entirely at the edge (GUIDE_PAGES + blog manifest),
   // never proxied to the Supabase fn — its STATIC_ROUTES allowlist is stale.

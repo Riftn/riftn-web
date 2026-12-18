@@ -1200,7 +1200,10 @@ function AppContent() {
             <Route path="/f/:slug" element={<Suspense fallback={<PageLoader />}><FileSharePage /></Suspense>} />
             <Route path="/moderation" element={<Suspense fallback={<PageLoader />}><ModerationPage /></Suspense>} />
             {/* The Christmas Jackpot: one entry, one winner, provably fair draw. */}
-            <Route path="/jackpot" element={<Suspense fallback={<PageLoader />}><JackpotPage /></Suspense>} />
+            <Route path="/christmasjackpot" element={<Suspense fallback={<PageLoader />}><JackpotPage /></Suspense>} />
+            <Route path="/app/christmasjackpot" element={<Navigate to="/christmasjackpot" replace />} />
+            {/* Existing game invitations used this app path. /jackpot is a profile. */}
+            <Route path="/app/jackpot" element={<Navigate to="/christmasjackpot" replace />} />
             <Route path="/music/binary-metal" element={<Suspense fallback={<PageLoader />}><BinaryMetalPage /></Suspense>} />
             <Route path="/bridge" element={null} />
             <Route path="/agents" element={null} />

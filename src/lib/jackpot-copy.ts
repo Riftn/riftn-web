@@ -1,5 +1,5 @@
 /**
- * English copy for /jackpot (the Christmas Jackpot). en.json `jackpotPage`
+ * English copy for /christmasjackpot (the Christmas Jackpot). en.json `jackpotPage`
  * holds the same strings for translation; these are the defaultValue so
  * nothing shows a raw key.
  */
