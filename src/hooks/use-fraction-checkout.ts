@@ -289,6 +289,34 @@ function rememberedSend(tradeId: string): string | null {
 }
 
 /**
+ * One delivery per trade at a time, across every Approve button. The rail and
+ * the notification each own a mutation, so their own pending state never saw
+ * the other: two taps a few seconds apart sent a 50 claim twice (post 7489).
+ * A send that started on this device in the last few minutes also blocks a new
+ * one until it lands, unless the wallet said no.
+ */
+const deliveriesInFlight = new Map<string, Promise<{ success: boolean; trade: FractionTrade }>>();
+const PENDING_KEY = (tradeId: string) => `riftn.fractionDelivery.pending.${tradeId}`;
+const PENDING_MS = 5 * 60_000;
+function markSending(tradeId: string) {
+  try { localStorage.setItem(PENDING_KEY(tradeId), String(Date.now())); } catch { /* private mode */ }
+}
+function clearSending(tradeId: string) {
+  try { localStorage.removeItem(PENDING_KEY(tradeId)); } catch { /* private mode */ }
+}
+function sendingRecently(tradeId: string): boolean {
+  try {
+    const at = Number(localStorage.getItem(PENDING_KEY(tradeId)) || 0);
+    return at > 0 && Date.now() - at < PENDING_MS;
+  } catch { return false; }
+}
+function walletRefused(error: unknown): boolean {
+  const e = error as { code?: number | string; cause?: { code?: number | string }; message?: string } | null;
+  const code = e?.code ?? e?.cause?.code;
+  return code === 4001 || code === 'ACTION_REJECTED' || /reject|denied|cancel/i.test(e?.message || '');
+}
+
+/**
  * The send that already delivered this trade. Checked before EVERY send, not
  * only when the seller ran short: a second approve after a slow or failed
  * read-back sent the fractions twice (post 9621, 300 went out two times).
@@ -315,6 +343,48 @@ async function earlierDelivery(trade: FractionTrade, seller: string): Promise<st
   });
 }
 
+/** Send (or find the earlier send of) one trade's fractions, then have the server read it back. */
+async function deliverOnce(trade: FractionTrade, walletAddress: string): Promise<{ success: boolean; trade: FractionTrade }> {
+  const earlier = await earlierDelivery(trade, walletAddress);
+  if (earlier) {
+    return confirmWithRetry<{ success: boolean; trade: FractionTrade }>(
+      { action: 'deliver', tradeId: trade.id },
+      walletAddress,
+      earlier,
+      'sent',
+    );
+  }
+  if (sendingRecently(trade.id)) {
+    throw new Error(_translateCopy('fractions.sendStillOnItsWay', { defaultValue: 'This send is still on its way. Give it a few minutes, then try again.' }));
+  }
+  const { transferFractions } = await import('@/lib/contracts/fraction-transfer');
+  markSending(trade.id);
+  let result;
+  try {
+    result = await transferFractions(
+      trade.token_id,
+      walletAddress,
+      trade.buyer_address,
+      trade.quantity,
+      (trade.chain_id || 8453) as ChainId,
+    );
+  } catch (error) {
+    // A refusal in the wallet sent nothing. Anything else may have gone out: keep the hold.
+    if (walletRefused(error)) clearSending(trade.id);
+    throw error;
+  }
+  if (!result?.hash) throw new Error(_translateCopy("copy.1f204df4182c", { defaultValue: "Transaction was not submitted" }));
+  // Recorded before the read-back, so a retry confirms this send instead of sending again.
+  rememberSend(trade.id, result.hash);
+
+  return confirmWithRetry<{ success: boolean; trade: FractionTrade }>(
+    { action: 'deliver', tradeId: trade.id },
+    walletAddress,
+    result.hash,
+    'sent',
+  );
+}
+
 /**
  * Settle the leg you owe.
  *
@@ -329,35 +399,13 @@ export function useSettleTrade() {
 
   /** Seller side: send the fractions a buyer has already paid for. */
   const deliver = useMutation({
-    mutationFn: async (trade: FractionTrade) => {
-      if (!walletAddress) throw new Error(_translateCopy("copy.f18cf7e132aa", { defaultValue: "Sign in to settle this trade" }));
-      const earlier = await earlierDelivery(trade, walletAddress);
-      if (earlier) {
-        return confirmWithRetry<{ success: boolean; trade: FractionTrade }>(
-          { action: 'deliver', tradeId: trade.id },
-          walletAddress,
-          earlier,
-          'sent',
-        );
-      }
-      const { transferFractions } = await import('@/lib/contracts/fraction-transfer');
-      const result = await transferFractions(
-        trade.token_id,
-        walletAddress,
-        trade.buyer_address,
-        trade.quantity,
-        (trade.chain_id || 8453) as ChainId,
-      );
-      if (!result?.hash) throw new Error(_translateCopy("copy.1f204df4182c", { defaultValue: "Transaction was not submitted" }));
-      // Recorded before the read-back, so a retry confirms this send instead of sending again.
-      rememberSend(trade.id, result.hash);
-
-      return confirmWithRetry<{ success: boolean; trade: FractionTrade }>(
-        { action: 'deliver', tradeId: trade.id },
-        walletAddress,
-        result.hash,
-        'sent',
-      );
+    mutationFn: (trade: FractionTrade) => {
+      if (!walletAddress) return Promise.reject(new Error(_translateCopy("copy.f18cf7e132aa", { defaultValue: "Sign in to settle this trade" })));
+      const running = deliveriesInFlight.get(trade.id);
+      if (running) return running;
+      const run = deliverOnce(trade, walletAddress).finally(() => deliveriesInFlight.delete(trade.id));
+      deliveriesInFlight.set(trade.id, run);
+      return run;
     },
     onSuccess: (data) => {
       invalidateFractionQueries(queryClient, data.trade?.token_id);

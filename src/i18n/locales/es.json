@@ -7301,6 +7301,7 @@
     "watchlist": "Seguimiento"
   },
   "fractions": {
+    "sendStillOnItsWay": "Este envío todavía está en camino. Espera unos minutos y vuelve a intentarlo.",
     "feed": {
       "tipped": "dio propina a",
       "sentTokens": "envió tokens a",
