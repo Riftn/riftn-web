@@ -48,6 +48,15 @@ it('previews three bio lines until More reveals the banner and full text', () =>
   expect(read('components/app/cards/VideoSlide.tsx')).toContain('absolute left-0 bottom-1/2 mb-2');
 });
 
+  it('keeps the media menu solid and the footer above the device inset', () => {
+    const header = read('components/app/navigation/MobileHeader.tsx');
+    expect(header).toContain("const mediaMenu = islandBar || theme === 'scroller'");
+    expect(header).toContain('glass={!mediaMenu}');
+    expect(header).toContain('data-media-menu={mediaMenu ? theme : undefined}');
+    expect(header).toContain('0.625rem_+_env(safe-area-inset-bottom,0px)');
+    expect(read('styles/media-layouts.css')).toMatch(/\[data-media-menu\]\s*\{[^}]*backdrop-filter: none/);
+  });
+
 it('places Scroller identity and counts beside the avatar', () => {
   const css = read('styles/media-layouts.css');
   expect(css).toContain('grid-area: 1 / 2 / 3 / 3');
