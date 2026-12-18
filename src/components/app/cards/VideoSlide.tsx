@@ -687,7 +687,7 @@ const VideoSlideBody = memo(function VideoSlideBody({
       {!lensUp && clipDuration > 0 && (
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute right-0 bottom-1/2 mb-2 text-[11px] font-semibold tabular-nums text-white/85 [text-shadow:0_1px_3px_rgba(0,0,0,0.6)]"
+          className="pointer-events-none absolute left-0 bottom-1/2 mb-2 text-[11px] font-semibold tabular-nums text-white/85 [text-shadow:0_1px_3px_rgba(0,0,0,0.6)]"
         >
           {formatDuration(Math.floor(fraction * clipDuration))} / {formatDuration(Math.floor(clipDuration))}
         </span>
