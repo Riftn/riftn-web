@@ -31,11 +31,19 @@ const parse = (raw: string | null | undefined): FirstTouch | null => {
   } catch { return null; }
 };
 
+function localTouch(): FirstTouch | null {
+  try { return parse(localStorage.getItem(KEY)); } catch { return null; }
+}
+
+let finishPending: (() => void) | undefined;
+
 export function getFirstTouch(): FirstTouch | null {
-  let stored: FirstTouch | null = null;
-  try { stored = parse(localStorage.getItem(KEY)); } catch { /* storage blocked */ }
-  const row = stored ? null : document.cookie.split('; ').find((r) => r.startsWith(`${COOKIE}=`));
-  return stored ?? (row ? parse(decodeURIComponent(row.slice(COOKIE.length + 1))) : null);
+  // A sign-in that wins the race with the async read needs the landing now.
+  finishPending?.();
+  const stored = localTouch();
+  if (stored) return stored;
+  const row = document.cookie.split('; ').find((r) => r.startsWith(`${COOKIE}=`));
+  return row ? parse(decodeURIComponent(row.slice(COOKIE.length + 1))) : null;
 }
 
 export type Landing = { path: string; search: string; referrer: string };
@@ -44,6 +52,39 @@ export type Landing = { path: string; search: string; referrer: string };
 export function captureFirstTouch(landing: Landing): void {
   try {
     if (getFirstTouch()) return;
+    recordLanding(landing);
+  } catch { /* attribution must never block a landing */ }
+}
+
+/** Avoid a synchronous cookie IPC during startup, including on a first visit. */
+export async function captureLanding(landing: Landing): Promise<void> {
+  if (finishPending || localTouch()) return;
+  const flush = () => {
+    if (finishPending !== flush) return;
+    finishPending = undefined;
+    captureFirstTouch(landing);
+  };
+  finishPending = flush;
+  window.addEventListener('pagehide', flush, { once: true });
+  try {
+    const store = (window as Window & {
+      cookieStore?: { get(name: string): Promise<{ value?: string } | null> };
+    }).cookieStore;
+    if (!store) return flush();
+    const cookie = await store.get(COOKIE);
+    if (finishPending !== flush) return;
+    const previous = cookie?.value && parse(decodeURIComponent(cookie.value));
+    if (!previous && !localTouch()) recordLanding(landing);
+  } catch {
+    flush();
+  } finally {
+    window.removeEventListener('pagehide', flush);
+    if (finishPending === flush) finishPending = undefined;
+  }
+}
+
+function recordLanding(landing: Landing): void {
+  try {
     const touch: FirstTouch = { ...readUtm(landing.search), landing_path: landing.path.slice(0, 200) || '/', at: new Date().toISOString() };
     let host = '';
     try { host = landing.referrer ? new URL(landing.referrer).host : ''; } catch { /* malformed referrer */ }

@@ -94,6 +94,11 @@
           // Ordinary app routes still fetch the feed layout alongside the
           // shared entry, even though full-screen chat can now skip it.
           var appLayoutCode = "__APP_LAYOUT_CODE__";
+          var bottomNavCode = "__BOTTOM_NAV_CODE__";
+          if (Array.isArray(appLayoutCode) && Array.isArray(bottomNavCode) &&
+              !window.matchMedia('(min-width: 1024px)').matches) {
+            appLayoutCode = appLayoutCode.concat(bottomNavCode);
+          }
           // Docs and guides draw their own surface without the feed layout,
           // so they ask for their own code here and leave the layout alone.
           var routeCode = "__ROUTE_CODE__", own = [];
