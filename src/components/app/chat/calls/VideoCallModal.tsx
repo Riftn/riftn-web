@@ -115,7 +115,7 @@ const VideoCallModal: React.FC = () => {
       ) : (
         <CallIdentity
           kindIcon={Video}
-          kindLabel={t(isIncoming ? 'calls.incoming' : 'calls.videoCall')}
+          kindLabel={t(isIncoming ? 'calls.incomingVideo' : 'calls.videoCall')}
           peer={peer}
           status={isIncoming ? undefined : statusText}
           ringing={isIncoming || isRinging}

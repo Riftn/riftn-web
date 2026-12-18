@@ -14,7 +14,7 @@ const CallMiniPlayer = lazy(() => import('./CallMiniPlayer').then(m => ({ defaul
 export function CallModalsHost() {
   const { currentCall, isMinimized, callSummary, isIncoming, isRinging, peerReached, captionRoom } = useCall();
   const { t } = useTranslation();
-  const incomingLine = t('calls.incoming', 'Incoming call');
+  const incomingLine = currentCall?.call_type === 'video' && !currentCall.group_id ? t('calls.incomingVideo') : t('calls.incoming');
   // Ring for as long as a call is waiting; answering, declining or the caller
   // giving up all clear isIncoming, which stops it.
   useEffect(() => {
