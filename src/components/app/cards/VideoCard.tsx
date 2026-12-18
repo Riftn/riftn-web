@@ -158,7 +158,7 @@ const LiveFeedPreview = lazy(() => import('./LiveFeedPreview').then(m => ({ defa
 import { useImpressionRef, useVideoViewTracking } from '@/hooks/use-view-tracking';
 import { usePostTipCount } from '@/hooks/use-post-tip-count';
 import { videoPlaybackManager } from '@/lib/video-playback-manager';
-import { getVideoPreferences, openedVideoMuted, useMediaVolume, getPlaybackRateFor, setPlaybackRate as vpSetPlaybackRate, setIsLooping as vpSetIsLooping, setVolume as vpSetVolume, PLAYBACK_RATES } from '@/lib/video-preferences';
+import { getVideoPreferences, openedVideoMuted, useMediaVolume, getPlaybackRateFor, setPlaybackRate as vpSetPlaybackRate, setIsLooping as vpSetIsLooping, setVolume as vpSetVolume, nextPlaybackRate } from '@/lib/video-preferences';
 import { useAuth } from '@/contexts/AuthContext';
 import { usePostLinkCopyCount, useTrackPostLinkCopy } from '@/hooks/use-link-copy-count';
 import { useAutoplay } from '@/contexts/AutoplayContext';
@@ -1691,8 +1691,7 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, postCre
 
   const cyclePlaybackRate = useCallback((e: React.MouseEvent) => {
     e.stopPropagation();
-    const currentIdx = PLAYBACK_RATES.indexOf(getPlaybackRateFor(video.creatorId) as any);
-    const nextRate = PLAYBACK_RATES[(currentIdx + 1) % PLAYBACK_RATES.length];
+    const nextRate = nextPlaybackRate(getPlaybackRateFor(video.creatorId));
     if (videoRef.current) videoRef.current.playbackRate = nextRate;
     setPlaybackRate(nextRate);
     // Pins the rate to this creator as well as moving the global default, so

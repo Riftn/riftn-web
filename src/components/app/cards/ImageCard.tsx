@@ -230,9 +230,13 @@ function ImageSlide({
   fill = false,
   centered = false,
   cropTall = false,
+  backdrop = false,
 }: {
-  /** A framed gallery's shorter photo: cropped to fill the whole frame. */
+  /** A framed gallery's shorter photo: shown whole across the whole frame. */
   fill?: boolean;
+  /** The photo's own blurred copy fills the frame around it, so a photo of
+   *  another shape is letterboxed whole rather than cropped. */
+  backdrop?: boolean;
   /** A single feed photo: on phones a very tall one fills the column at the
    *  height cap, cropped to the middle, instead of a thin strip beside an
    *  empty panel (index.css, data-tall-crop). The post page shows it whole. */
@@ -262,7 +266,7 @@ function ImageSlide({
       // it. Report whether it landed on the picture itself. The tap can resolve
       // after a double-tap window, when React has already cleared
       // event.currentTarget, so read the frame from its ref.
-      const rect = slideRef.current?.querySelector('img')?.getBoundingClientRect();
+      const rect = slideRef.current?.querySelector('img:not([data-image-backdrop])')?.getBoundingClientRect();
       const onPicture = !rect
         || (event.clientX >= rect.left && event.clientX <= rect.right && event.clientY >= rect.top && event.clientY <= rect.bottom);
       onImageClick(idx, onPicture);
@@ -326,18 +330,26 @@ function ImageSlide({
     };
   }, [aboveFold, img]);
 
+  const tallCrop = cropTall && !fill && !immersive && !centered;
   return (
     <div
       ref={slideRef}
       className={cn('relative flex cursor-pointer select-none', immersive || centered ? 'justify-center' : 'justify-start', fill && 'h-full w-full')}
       data-feed-image-frame={!immersive || undefined}
-      data-tall-crop={cropTall && !fill && !immersive && !centered ? true : undefined}
+      data-tall-crop={tallCrop ? true : undefined}
       data-media-frame-key={!immersive ? `image:${postId ?? img}:${idx}` : undefined}
       // Still stops the click reaching the card's navigate handler; the ladder
       // itself now runs off pointer events, which embla's drag does not consume.
       onClick={(e) => e.stopPropagation()}
       {...tapGestures}
     >
+      {(backdrop || (tallCrop && !!ratio && ratio < 0.95)) && retainBitmap && (
+        // A single tall photo only letterboxes on phones (index.css,
+        // data-tall-crop); on wider screens it keeps hugging the left.
+        <div aria-hidden="true" data-keep-dark className={cn('pointer-events-none absolute inset-0 overflow-hidden rounded-2xl bg-black', !backdrop && 'md:hidden')}>
+          <img data-image-backdrop src={cdnImage(img, { width: 160 })} alt="" decoding="async" className="h-full w-full scale-125 object-cover opacity-60 blur-[40px] saturate-150" />
+        </div>
+      )}
       <TapReactionBurst postId={postId} />
       <AltTextBadge text={description} className="absolute left-2 top-2" />
       {/* The image sizes itself: fills the card width when it's wide enough,
@@ -355,7 +367,7 @@ function ImageSlide({
         sizes={FEED_IMAGE_SIZES}
         width={ratio ? Math.round(ratio * 1000) : undefined}
         height={ratio ? 1000 : undefined}
-        className={cn('block w-auto h-auto max-w-full', fill ? 'object-cover' : 'object-contain', immersive ? 'rounded-none' : 'rounded-2xl')}
+        className={cn('block w-auto h-auto max-w-full object-contain', immersive ? 'rounded-none' : 'rounded-2xl')}
         // Keep the slide's geometry when its offscreen bitmap is released.
         // An img without src otherwise collapses and changes the feed height.
         // On the post page (immersive) the photo follows the post page video
@@ -505,7 +517,7 @@ function ImageCarousel({
     selectedRef.current = idx;
     rememberGalleryIndex(galleryKey, idx);
     // The slot, not the img: the img is scaled while its soundtrack plays.
-    const photo = (slides[idx].querySelector('[data-image-slot]') ?? slides[idx].querySelector('img'))?.getBoundingClientRect();
+    const photo = (slides[idx].querySelector('[data-image-slot]') ?? slides[idx].querySelector('img:not([data-image-backdrop])'))?.getBoundingClientRect();
     const height = photo?.height;
     setActiveHeight(height && height > 0 ? height : undefined);
     // A portrait photo is narrower than the card, and in a gallery a short one
@@ -557,7 +569,7 @@ function ImageCarousel({
     observer.observe(viewport);
     Array.from(viewport.children).forEach((slide) => {
       observer.observe(slide);
-      const image = slide.querySelector("img");
+      const image = slide.querySelector('img:not([data-image-backdrop])');
       if (image) observer.observe(image);
     });
     return () => observer.disconnect();
@@ -595,8 +607,9 @@ function ImageCarousel({
   }, [measuredAspects]);
   // Centre the arrows on the photo in view, not on the strip: a lazy neighbour
   // can make the strip taller than a wide photo and leave them in the gap.
-  // Shorter photos are cropped to fill the frame, so no post shows blank
-  // space inside its outline. Unmeasured ones wait for their shape.
+  // Shorter photos span the whole frame, shown whole over their own blurred
+  // copy, so no post shows blank space inside its outline and none is
+  // cropped. Unmeasured ones wait for their shape.
   const fillsFrame = (idx: number) => {
     const ratio = measuredAspects[idx];
     return framed && !!ratio && !!tallestAspect && ratio > tallestAspect * 1.01;
@@ -623,16 +636,18 @@ function ImageCarousel({
         ref={scrollRef}
         onScroll={updateCurrentIndex}
         style={{ height: immersive ? activeHeight : undefined }}
-        className={cn("flex gap-2 scrollbar-hide", wideAmbient && "relative", framed ? 'items-stretch' : 'items-start', hasMultiple ? "overflow-x-auto overscroll-x-contain touch-auto" : "overflow-x-hidden touch-pan-y")}
+        className={cn("flex gap-2 scrollbar-hide", wideAmbient && "relative", framed ? 'items-stretch' : 'items-start', hasMultiple ? "snap-x snap-mandatory overflow-x-auto overscroll-x-contain touch-auto" : "overflow-x-hidden touch-pan-y")}
       >
         {images.map((img, idx) => (
           <div
             key={idx}
             className={cn(
               'relative min-w-0',
-              hasMultiple ? 'flex-none max-w-full' : 'flex-[0_0_100%]',
+              // Every photo of a gallery gets the full width and snaps to the
+              // middle, so a swipe always lands on a centred photo whatever
+              // the mix of sizes.
+              hasMultiple ? 'flex-[0_0_100%] snap-center snap-always' : 'flex-[0_0_100%]',
               framed && 'flex flex-col justify-center',
-              fillsFrame(idx) && 'flex-[0_0_100%]',
             )}
           >
             <ImageSlide
@@ -647,8 +662,9 @@ function ImageCarousel({
               pinned={images.length <= 1 || (idx >= currentIndex - 1 && idx <= currentIndex + 2)}
               knownRatio={measuredAspects[idx] ?? tallestAspect}
               fill={fillsFrame(idx)}
-              centered={wideAmbient || wideRails}
+              centered={wideAmbient || wideRails || hasMultiple}
               cropTall={!hasMultiple}
+              backdrop={framed}
             />
             <PhotoTagsOverlay tags={imageTags} index={idx} />
           </div>

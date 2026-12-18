@@ -9,7 +9,15 @@ const light = read('styles/system-light.css');
 
 describe('Immersive surface ownership', () => {
   it('scopes the page kit, panels and feed to Immersive', () => {
-    expect(read('main.tsx')).toContain('./styles/immersive-surfaces.css');
+    expect(read('lib/theme-css.ts')).toContain("immersive: () => import('@/styles/immersive.css')");
+    const bundle = read('styles/immersive.css');
+    for (const part of ['shell', 'surfaces', 'desktop', 'pages']) {
+      expect(bundle).toContain(`@import './immersive-${part}.css'`);
+    }
+    for (const entry of ['main.tsx', 'components/app/AppLayout.tsx',
+      'components/app/navigation/ImmersiveStandalone.tsx', 'pages/app/FullScreenChatPage.tsx']) {
+      expect(read(entry)).not.toMatch(/import ['"][^'"]*\/styles\/immersive[^'"]*\.css['"]/);
+    }
     for (const surface of ['[data-kit-body]', '[data-side-panel]', '[data-feed-item]']) {
       expect(immersive).toContain(surface);
     }
