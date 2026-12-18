@@ -8,7 +8,9 @@ import { SHARE_IMAGE, SITE_URL } from "@/lib/seo/route-meta";
 import {
   DEHUB_APP_LINKS,
   DEHUB_APP_PAGE,
+  RIFTN_APP_IDENTITY,
   dehubAppFaqLd,
+  riftnStoreGuide,
 } from "@/lib/dehub-app-page.js";
 import riftnWordmark from "@/assets/riftn-wordmark-flat-white.png";
 
@@ -24,7 +26,7 @@ const JSON_LD = {
       name: DEHUB_APP_PAGE.title,
       description: DEHUB_APP_PAGE.description,
       url: PAGE_URL,
-      about: { "@type": "Thing", name: "Riftn", sameAs: [DEHUB_APP_LINKS.googlePlay, DEHUB_APP_LINKS.appStore] },
+      ...RIFTN_APP_IDENTITY,
       publisher: { "@type": "Organization", name: "Riftn", url: SITE_URL },
     },
     dehubAppFaqLd(),
@@ -43,7 +45,8 @@ const STORES = [
  * module by src/test/landing-pages-i18n.test.ts).
  */
 export default function DehubAppPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const guide = riftnStoreGuide(i18n.language);
   const intro = [t("dehubAppPage.intro1"), t("dehubAppPage.intro2")];
   const faq = DEHUB_APP_PAGE.faq.map((_, i) => ({
     q: t(`dehubAppPage.faq.q${i + 1}`),
@@ -75,11 +78,7 @@ export default function DehubAppPage() {
           {t("dehubAppPage.heading")}
         </h1>
 
-        {intro.map((p) => (
-          <p key={p} className="mt-5 text-base leading-relaxed text-white/70">
-            {p}
-          </p>
-        ))}
+        <p className="mt-5 text-base leading-relaxed text-white/85">{guide.lookup}</p>
 
         <h2 className="mt-12 text-xl font-bold">{t("dehubAppPage.downloadTitle")}</h2>
         <div className="mt-5 grid gap-3 sm:grid-cols-2">
@@ -107,6 +106,17 @@ export default function DehubAppPage() {
             {t("dehubAppPage.downloadApk")}
           </Link>
         </div>
+
+        <section className="mt-10">
+          <h2 className="text-xl font-bold">{guide.question}</h2>
+          <p className="mt-3 text-base leading-relaxed text-white/75">{guide.answer}</p>
+        </section>
+
+        {intro.map((p) => (
+          <p key={p} className="mt-5 text-base leading-relaxed text-white/70">
+            {p}
+          </p>
+        ))}
 
         <h2 className="mt-14 text-xl font-bold">{t("dehubAppPage.faqTitle")}</h2>
         <div className="mt-2 divide-y divide-white/10">

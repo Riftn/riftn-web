@@ -53,7 +53,7 @@ import { FEATURES, PLATFORMS, SOURCES, STATUS_LABELS, entryFor } from './src/dat
 import { edgeMaintenanceResponse } from './server/edge-maintenance.mjs';
 import { CONSOLIDATED_GUIDES, MILESTONE_REDIRECTS, RETIRED_GUIDES, cleanBlogSlug, localizedGuideRedirect } from './src/lib/blog-redirects.js';
 import { STREAM_LINKS, STREAM_PAGE, streamFaqLd } from './src/lib/streamer-page.js';
-import { DEHUB_APP_LINKS, DEHUB_APP_PAGE, dehubAppFaqLd } from './src/lib/dehub-app-page.js';
+import { DEHUB_APP_LINKS, DEHUB_APP_PAGE, RIFTN_APP_IDENTITY, dehubAppFaqLd, riftnStoreGuide } from './src/lib/dehub-app-page.js';
 
 /**
  * `/mal.eth` — a verified ENS handle standing in for a username.
@@ -1795,9 +1795,7 @@ ${STREAM_PAGE.faq.map(({ q, a }) => `<h3>${q}</h3>\n<p>${a}</p>`).join('\n')}
     description: DEHUB_APP_PAGE.description,
     heading: DEHUB_APP_PAGE.heading,
     og: 'brand',
-    jsonLdExtra: {
-      about: { '@type': 'Thing', name: 'Riftn', sameAs: [DEHUB_APP_LINKS.googlePlay, DEHUB_APP_LINKS.appStore] },
-    },
+    jsonLdExtra: RIFTN_APP_IDENTITY,
     extraJsonLd: [dehubAppFaqLd()],
     // The copy is fixed text from the shared module, so it goes in unescaped
     // like every other bodyHtml here; build-public-locales.mjs evaluates this
@@ -7817,6 +7815,12 @@ async function handleRequest(request, env, ctx) {
     if (resp.status === 200 && !NOINDEX_META.test(html) && !pageHeaders.get('X-Robots-Tag')?.includes('noindex')) {
       const language = html.match(/<html[^>]* lang="([^"]+)"/i)?.[1] || 'en';
       html = searchDocument(html, route, language, searchPost, searchHandle, stream, catalogPage);
+      if (route === DEHUB_APP_PAGE.path) {
+        const guide = riftnStoreGuide(language);
+        html = html
+          .replace('</h1>', () => `</h1><p>${escHtml(guide.lookup)}</p>`)
+          .replace('</ul>', () => `</ul><h2>${escHtml(guide.question)}</h2><p>${escHtml(guide.answer)}</p>`);
+      }
       if (replyPreview) {
         html = html.replace(/<title>[^<]*<\/title>/i, () => '<title>' + escHtml(replyPreview.title) + '</title>');
         html = html.replace(/(<meta (?:property|name)="(?:og|twitter):(title|description|url)" content=")[^"]*"/gi,
