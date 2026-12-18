@@ -7402,6 +7402,7 @@
     "watchlist": "Lîsteya temaşeyê"
   },
   "fractions": {
+    "sendStillOnItsWay": "This send is still on its way. Give it a few minutes, then try again.",
     "feed": {
       "tipped": "qertîlk daye",
       "sentTokens": "token şandiye",
