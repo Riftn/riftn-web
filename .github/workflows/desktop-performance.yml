@@ -11,6 +11,10 @@ permissions:
 jobs:
   desktop:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        sample: [1, 2, 3]
     timeout-minutes: 8
     steps:
       - uses: actions/setup-node@v4
@@ -20,9 +24,12 @@ jobs:
         run: |
           curl --fail --silent --show-error https://riftn.com/version.json > version.json
           npx --yes lighthouse@13.7.0 https://riftn.com/ --preset=desktop --only-categories=performance --chrome-flags="--headless --no-sandbox" --output=json --output-path=report.json --quiet
+          curl --fail --silent --show-error https://riftn.com/version.json > end.json
           node <<'NODE' | tee -a "$GITHUB_STEP_SUMMARY"
           const report = require('./report.json')
           console.log('Production revision', require('./version.json').id)
+          console.log('Runner benchmark', report.environment.benchmarkIndex)
+          if (require('./end.json').id !== require('./version.json').id) throw new Error('Production changed during measurement')
           console.log('Desktop performance', Math.round(report.categories.performance.score * 100))
           for (const id of ['first-contentful-paint','largest-contentful-paint','speed-index','total-blocking-time','cumulative-layout-shift','interactive']) {
             console.log('-', id, report.audits[id].displayValue)
@@ -36,8 +43,9 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: desktop-performance
+          name: desktop-performance-${{ matrix.sample }}
           path: |
             report.json
             version.json
+            end.json
           retention-days: 7
