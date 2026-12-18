@@ -15,6 +15,18 @@ afterEach(() => { cleanup(); vi.useRealTimers(); vi.unstubAllGlobals(); });
 const visible = (value: boolean) => act(() => deliver([{ target: element.current, isIntersecting: value }]));
 
 describe('visible feed media frames', () => {
+  it('keeps a desktop broadcast in its original row when a portrait frame arrives at rest', () => {
+    const view = renderHook(({ ratio }) => useFeedFrameAspect('replay:late-portrait', ratio, element),
+      { initialProps: { ratio: 16 / 9 } });
+    visible(true);
+    act(() => vi.advanceTimersByTime(1800));
+    view.rerender({ ratio: 9 / 16 });
+    expect(view.result.current).toBe(16 / 9);
+    view.unmount();
+    const watch = renderHook(() => useFeedFrameAspect('replay:late-portrait', 9 / 16, element, false));
+    expect(watch.result.current).toBe(9 / 16);
+  });
+
   it('keeps a visible desktop replay steady through wheel stops, adoption and remount', () => {
     const renders = vi.fn();
     const view = renderHook(({ ratio, inline }) => {
