@@ -1,5 +1,8 @@
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
+import { useDraftState } from '@/hooks/use-draft-state';
+import { nextWeek, roomLabels } from '@/lib/community-extras';
+import { datedTime, eventPreset, eventTime, restoreEvent, savePreset, type EventPreset } from '@/lib/event-presets';
 import { useState } from 'react';
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from '@/components/ui/drawer';
 import { Button } from '@/components/ui/button';
@@ -33,7 +36,9 @@ export function CreateEventDrawer({ open, onOpenChange, communityId }: CreateEve
   const { t: _copy } = _useCopy();
   const { walletAddress, user } = useAuth();
   const createEvent = useCreateEvent();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const labels = roomLabels(i18n.language);
+  const [presets, setPresets] = useDraftState<EventPreset[]>('event-presets:' + (communityId ?? 'global'), []);
 
   const [title, setTitle] = useSurfaceDraft("components/app/events/CreateEventDrawer.tsx:title", '', communityId ?? "global");
   const [description, setDescription] = useSurfaceDraft("components/app/events/CreateEventDrawer.tsx:description", '', communityId ?? "global");
@@ -48,6 +53,23 @@ export function CreateEventDrawer({ open, onOpenChange, communityId }: CreateEve
   const [hasGateFee, setHasGateFee] = useState(false);
   const [gateFee, setGateFee] = useSurfaceDraft("components/app/events/CreateEventDrawer.tsx:gateFee", '', communityId ?? "global");
   const [isPrivate, setIsPrivate] = useState(false);
+  const localStart = datedTime(startDate, startTime);
+  const localEnd = datedTime(endDate, endTime);
+  const preset = localStart && (!endDate || localEnd) && !isPrivate && !hasGateFee
+    ? eventPreset(title, description, location, localStart, localEnd) : null;
+  const busy = uploading || createEvent.isPending;
+  const canLoad = !title && !location && !description && !busy;
+  const loadPreset = (item: EventPreset) => {
+    if (!canLoad) return;
+    const when = restoreEvent(item, startDate);
+    setTitle(item.title);
+    setLocation(item.location);
+    setDescription(item.description);
+    setStartDate(when.start);
+    setStartTime(eventTime(when.start));
+    setEndDate(when.end ?? undefined);
+    if (when.end) setEndTime(eventTime(when.end));
+  };
 
   const handleCoverPick = (file: File) => {
     setCoverFile(file);
@@ -60,7 +82,7 @@ export function CreateEventDrawer({ open, onOpenChange, communityId }: CreateEve
   };
 
   const handleSubmit = async () => {
-    if (!title.trim() || !startDate || !walletAddress) return;
+    if (!title.trim() || !startDate || !walletAddress || !localStart || (endDate && (!localEnd || localEnd <= localStart))) return;
 
     let cover_image_url: string | undefined;
 
@@ -123,7 +145,7 @@ export function CreateEventDrawer({ open, onOpenChange, communityId }: CreateEve
     );
   };
 
-  const isValid = title.trim().length > 0 && !!startDate;
+  const isValid = title.trim().length > 0 && !!localStart && (!endDate || (!!localEnd && localEnd > localStart));
 
   return (
     <Drawer open={open} onOpenChange={onOpenChange}>
@@ -133,6 +155,23 @@ export function CreateEventDrawer({ open, onOpenChange, communityId }: CreateEve
         </DrawerHeader>
 
         <div className="px-4 pb-6 space-y-4 overflow-y-auto">
+          <div className="flex flex-wrap gap-2 items-center">
+            {presets.length > 0 && <span className="w-full text-xs text-zinc-400">{labels.local}</span>}
+            {presets.map(item => (
+              <div key={item.title} className="inline-flex max-w-full items-center rounded-xl bg-white/5">
+                <button type="button" className="truncate py-2 px-3 text-xs text-white disabled:opacity-50"
+                  disabled={!canLoad} onClick={() => loadPreset(item)} title={labels.use}>{item.title}</button>
+                <button type="button" className="py-2 px-3 text-zinc-400" aria-label={labels.remove + ' ' + item.title}
+                  onClick={() => setPresets(rows => rows.filter(row => row.title !== item.title))}>×</button>
+              </div>
+            ))}
+            {preset && <Button type="button" variant="outline" size="sm" disabled={busy || (presets.length >= 8 && !presets.some(p => p.title === preset.title))}
+              onClick={() => setPresets(rows => savePreset(rows, preset))}>{labels.save}</Button>}
+            {startDate && <Button type="button" variant="outline" size="sm" disabled={busy} onClick={() => {
+              setStartDate(nextWeek(startDate));
+              if (endDate) setEndDate(nextWeek(endDate));
+            }}>{labels.week}</Button>}
+          </div>
           {/* Cover Image */}
           <EventCoverPicker
             preview={coverPreview}
