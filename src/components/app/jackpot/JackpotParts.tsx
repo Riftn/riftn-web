@@ -3,11 +3,9 @@
  * players, the draw reel and the confetti burst. The draw animation only
  * ever shows the winner the server already drew; it never picks anything.
  */
-import type React from 'react';
 import { memo, useEffect, useId, useMemo, useRef, useState } from 'react';
-import { formatCount } from '@/lib/format-count';
-import { ChevronLeft, ChevronRight, Minus, Plus } from 'lucide-react';
-import { branches, type useJackpotTree } from '@/lib/useJackpotTree';
+import { Minus, Plus } from 'lucide-react';
+import { focusPoint, frame, overview, zoomAt, type Viewport, type useJackpotTree } from '@/lib/useJackpotTree';
 import { buildAvatarUrl } from '@/lib/media-url';
 import { personName, personUsername } from '@/lib/person-name';
 import type { JackpotPerson } from '@/lib/jackpot';
@@ -192,100 +190,165 @@ export function JackpotTree({ tree, me, winner, labels, emptyText }: {
   labels: { zoomIn: string; zoomOut: string; title: string };
   emptyText: string;
 }) {
-  const { page, count, visible, selected, go, select } = tree;
-  const [zoom, setZoom] = useState(1);
+  const { visible, selected, select, diameter, points, maxZoom, focus, selectedIndex } = tree;
+  const [view, setView] = useState(overview);
+  const { zoom } = view;
   const box = useRef<HTMLDivElement>(null);
-  const focused = useRef<HTMLButtonElement>(null);
-  const adjust = (factor: number) => setZoom(z => Math.min(5, Math.max(1, z * factor)));
+  const drag = useRef<{ x: number; y: number; view: Viewport } | null>(null);
+  const moved = useRef(false);
 
   useEffect(() => {
-    const wrap = box.current;
-    if (!wrap || zoom === 1) return;
-    const ornament = focused.current;
-    wrap.scrollTo({
-      left: (ornament?.offsetLeft ?? wrap.scrollWidth / 2) - wrap.clientWidth / 2,
-      top: (ornament?.offsetTop ?? wrap.scrollHeight / 2) - wrap.clientHeight / 2,
-      behavior: 'instant',
-    });
-  }, [selected?.address, page, zoom]);
+    const point = points[selectedIndex];
+    if (!point) return;
+    setView(v => focusPoint(point, Math.min(maxZoom, Math.max(v.zoom, focus ? 16 / diameter : 1))));
+  }, [focus, selectedIndex, points, diameter, maxZoom]);
 
+  const adjust = (factor: number) => setView(v => zoomAt(v, factor, maxZoom));
   useEffect(() => {
     const el = box.current;
     if (!el) return;
     const onWheel = (e: WheelEvent) => {
-      if (!e.ctrlKey) return;
+      if (!e.deltaY || (e.deltaY > 0 && el.dataset.zoom === '1' && !e.ctrlKey)) return;
       e.preventDefault();
-      adjust(e.deltaY < 0 ? 1.12 : 0.89);
+      const bounds = el.getBoundingClientRect();
+      const pixels = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? bounds.height : 1);
+      const factor = Math.exp(Math.max(-0.45, Math.min(0.45, -pixels * 0.003)));
+      setView(v => zoomAt(v, factor, maxZoom, (e.clientX - bounds.left) / bounds.width, (e.clientY - bounds.top) / bounds.height));
+    };
+    // Two-finger movement also pans. A single swipe at overview scrolls the page.
+    const measure = (t: TouchList) => {
+      const b = el.getBoundingClientRect();
+      const a = t[0], c = t[1] ?? a;
+      return {
+        x: ((a.clientX + c.clientX) / 2 - b.left) / b.width,
+        y: ((a.clientY + c.clientY) / 2 - b.top) / b.height,
+        distance: Math.max(1, Math.hypot(a.clientX - c.clientX, a.clientY - c.clientY)),
+      };
+    };
+    let last: ReturnType<typeof measure> | undefined;
+    const start = (e: TouchEvent) => {
+      last = e.touches.length ? measure(e.touches) : undefined;
+      if (e.touches.length > 1) moved.current = true;
+    };
+    const move = (e: TouchEvent) => {
+      const from = last;
+      if (!from || !e.touches.length || (e.touches.length === 1 && el.dataset.zoom === '1')) return;
+      if (e.cancelable) e.preventDefault();
+      moved.current = true;
+      const to = measure(e.touches);
+      last = to;
+      setView(v => zoomAt(v, to.distance / from.distance, maxZoom, from.x, from.y, to.x - from.x, to.y - from.y));
     };
     el.addEventListener('wheel', onWheel, { passive: false });
-    return () => el.removeEventListener('wheel', onWheel);
-  }, []);
+    el.addEventListener('touchstart', start);
+    el.addEventListener('touchmove', move, { passive: false });
+    el.addEventListener('touchend', start);
+    el.addEventListener('touchcancel', start);
+    return () => {
+      el.removeEventListener('wheel', onWheel);
+      el.removeEventListener('touchstart', start);
+      el.removeEventListener('touchmove', move);
+      el.removeEventListener('touchend', start);
+      el.removeEventListener('touchcancel', start);
+    };
+  }, [maxZoom]);
 
-  const pinch = useRef<{ d: number; z: number } | null>(null);
-  const dist = (t: React.TouchList) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
   const control = "flex size-11 shrink-0 items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/20 disabled:opacity-40";
-  const turn = (step: number) => { setZoom(1); go(step); };
+  const detailed = diameter * zoom >= 4;
+  const enlarged = diameter * zoom > 23;
+  const ornaments = useMemo(() => visible.map((p, i) => {
+    const [x, y] = points[i];
+    const mine = p.address.toLowerCase() === me;
+    const lit = selected === p;
+    const won = p.address.toLowerCase() === winner?.toLowerCase();
+    const name = personName(p);
+    const color = mine || won ? '#ffd65e' : ['#fa3653', '#0edac6', '#589bff'][i % 3];
+    return (
+      <button
+        key={p.address}
+        type="button"
+        data-ornament={p.address}
+        data-on-media
+        title={personUsername(p) ? `@${personUsername(p)}` : name}
+        aria-label={name}
+        aria-pressed={lit}
+        onClick={() => select(p)}
+        onFocus={e => {
+          if (e.currentTarget.matches(':focus-visible')) setView(v => focusPoint(points[i], v.zoom));
+        }}
+        className="absolute aspect-square -translate-x-1/2 -translate-y-1/2 rounded-full transition-transform hover:z-10 hover:scale-105 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 motion-reduce:transition-none"
+        style={{ left: `${x}%`, top: `${y}%`, width: `${diameter}%`, zIndex: lit ? 2 : undefined }}
+      >
+        <span className="relative block size-full overflow-hidden rounded-full" style={{
+          background: detailed ? '#11233b' : `radial-gradient(circle at 30% 25%, white, ${color} 32%, #11233b 110%)`,
+          boxShadow: lit ? '0 0 0 0.06em white, 0 0 0.6em #ffbd46' : detailed ? '0 0.12em 0.25em #000b' : undefined,
+        }}>
+          {detailed && <OrnamentFace person={p} enlarged={enlarged} />}
+        </span>
+        {detailed && <GlassBauble gold={mine || won} index={i} />}
+        {won && <span aria-hidden className="absolute -bottom-1 right-0 text-amber-300 drop-shadow-lg">★</span>}
+      </button>
+    );
+  }), [visible, points, diameter, me, winner, selected, select, detailed, enlarged]);
 
   return (
     <div className="mx-auto max-w-[500px] overflow-hidden rounded-2xl bg-[#09172e] text-white" data-keep-dark data-media-scrim>
       <div
         ref={box}
-        className="relative overflow-auto"
-        style={{ aspectRatio: '4 / 5', touchAction: zoom > 1 ? 'pan-x pan-y' : 'pan-y' }}
-        onTouchStart={e => { if (e.touches.length === 2) pinch.current = { d: Math.max(1, dist(e.touches)), z: zoom }; }}
-        onTouchMove={e => {
-          if (e.touches.length === 2 && pinch.current) setZoom(Math.min(5, Math.max(1, pinch.current.z * dist(e.touches) / pinch.current.d)));
-        }}
-        onTouchEnd={() => { pinch.current = null; }}
-        onTouchCancel={() => { pinch.current = null; }}
+        className="relative overflow-clip select-none focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2"
+        style={{ aspectRatio: '4 / 5', touchAction: zoom > 1 ? 'none' : 'pan-y', cursor: zoom > 1 ? 'grab' : undefined }}
         data-jackpot-tree
+        data-zoom={zoom}
+        role="group"
+        aria-label={labels.title}
+        tabIndex={0}
+        onKeyDown={e => {
+          if (e.ctrlKey || e.metaKey || e.altKey) return;
+          const step = 0.12;
+          switch (e.key) {
+            case '+': case '=': adjust(1.4); break;
+            case '-': case '_': adjust(1 / 1.4); break;
+            case '0': case 'Home': setView(overview); break;
+            case 'ArrowLeft': setView(v => frame(v.zoom, v.x + step, v.y)); break;
+            case 'ArrowRight': setView(v => frame(v.zoom, v.x - step, v.y)); break;
+            case 'ArrowUp': setView(v => frame(v.zoom, v.x, v.y + step)); break;
+            case 'ArrowDown': setView(v => frame(v.zoom, v.x, v.y - step)); break;
+            default: return;
+          }
+          e.preventDefault();
+        }}
+        onPointerDown={e => {
+          if (!e.isPrimary) return;
+          moved.current = false;
+          if (e.pointerType !== 'touch' && zoom > 1 && e.button === 0) drag.current = { x: e.clientX, y: e.clientY, view };
+        }}
+        onPointerMove={e => {
+          const start = drag.current;
+          if (!start || e.pointerType === 'touch' || !(e.buttons & 1)) return;
+          const dx = e.clientX - start.x, dy = e.clientY - start.y;
+          if (!moved.current && Math.hypot(dx, dy) < 4) return;
+          e.currentTarget.setPointerCapture(e.pointerId);
+          moved.current = true;
+          setView(frame(start.view.zoom, start.view.x + dx / e.currentTarget.clientWidth, start.view.y + dy / e.currentTarget.clientHeight));
+        }}
+        onPointerUp={() => { drag.current = null; }}
+        onPointerCancel={() => { drag.current = null; }}
+        onClickCapture={e => { if (moved.current && e.detail) e.stopPropagation(); }}
       >
-        <div className="relative" style={{ width: `${zoom * 100}%`, aspectRatio: '4 / 5' }}>
+        <div className="absolute inset-0 origin-top-left" style={{ fontSize: Math.min(16, 1.5 * diameter), transform: `translate(${view.x * 100}%, ${view.y * 100}%) scale(${zoom})` }}>
           <WinterScene />
           <span aria-hidden className="pointer-events-none absolute left-1/2 top-[8%] aspect-square w-1/4 -translate-x-1/2 -translate-y-1/2 motion-safe:animate-pulse" style={{ background: 'radial-gradient(#fff9be99, transparent 70%)' }} />
           {!visible.length && <p className="absolute inset-x-6 top-1/2 -translate-y-1/2 rounded-xl bg-black/70 p-3 text-center text-sm font-semibold">{emptyText}</p>}
-          {visible.map((p, i) => {
-            const [x, y] = branches[i];
-            const mine = p.address.toLowerCase() === me;
-            const lit = selected === p;
-            const won = p.address.toLowerCase() === winner?.toLowerCase();
-            const name = personName(p);
-            return (
-              <button
-                key={p.address}
-                type="button"
-                ref={lit ? focused : undefined}
-                data-ornament={p.address}
-                data-on-media
-                title={personUsername(p) ? `@${personUsername(p)}` : name}
-                aria-label={name}
-                aria-pressed={lit}
-                onClick={() => select(p)}
-                className="absolute aspect-square w-[13%] -translate-x-1/2 -translate-y-1/2 rounded-full transition-transform hover:z-10 hover:scale-105 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 motion-reduce:transition-none"
-                style={{ left: `${x}%`, top: `${y}%` }}
-              >
-                <span className="relative block size-full overflow-hidden rounded-full bg-[#11233b]" style={{
-                  boxShadow: lit ? '0 0 0 2px white, 0 0 16px 4px #ffbd46' : '0 3px 7px #000b',
-                }}>
-                  <OrnamentFace person={p} enlarged={zoom > 1.5} />
-                </span>
-                <GlassBauble gold={mine || won} index={i} />
-                {won && <span aria-hidden className="absolute -bottom-1 right-0 text-xl text-amber-300 drop-shadow-lg">★</span>}
-              </button>
-            );
-          })}
+          {ornaments}
         </div>
       </div>
       <div className="flex items-center gap-1 p-2" dir="ltr">
-        {count > 1 && <button type="button" className={control} aria-label={`${labels.title} ${formatCount(page || count)} / ${formatCount(count)}`} onClick={() => turn(-1)}><ChevronLeft size={18} /></button>}
-        <div className="min-w-0 flex-1 text-center text-sm font-semibold" aria-live="polite">
-          {selected && <p dir="auto" className="truncate text-[#ffe3a0]">{personName(selected)}</p>}
-          {count > 1 && <p className="text-xs tabular-nums text-white/80">{formatCount(page + 1)} / {formatCount(count)}</p>}
-          {!selected && count === 1 && labels.title}
+        <div className="min-w-0 flex-1 truncate text-center text-sm font-semibold" aria-live="polite" dir="auto">
+          {selected ? personName(selected) : labels.title}
         </div>
-        {count > 1 && <button type="button" className={control} aria-label={`${labels.title} ${formatCount((page + 1) % count + 1)} / ${formatCount(count)}`} onClick={() => turn(1)}><ChevronRight size={18} /></button>}
         <button type="button" className={control} disabled={zoom <= 1} aria-label={labels.zoomOut} onClick={() => adjust(1 / 1.4)}><Minus size={16} /></button>
-        <button type="button" className={control} disabled={zoom >= 5} aria-label={labels.zoomIn} onClick={() => adjust(1.4)}><Plus size={16} /></button>
+        <button type="button" className="min-w-14 h-11 rounded-full text-sm tabular-nums hover:bg-white/10" aria-label={`${labels.title} · 100%`} onClick={() => setView(overview)}>{Math.round(zoom * 100)}%</button>
+        <button type="button" className={control} disabled={zoom >= maxZoom} aria-label={labels.zoomIn} onClick={() => adjust(1.4)}><Plus size={16} /></button>
       </div>
     </div>
   );
@@ -295,7 +358,7 @@ const OrnamentFace = memo(function OrnamentFace({ person, enlarged }: { person: 
   const src = buildAvatarUrl(person.address, person.avatar ?? undefined, enlarged ? 480 : 160);
   const [failed, setFailed] = useState<string | null>(null);
   if (src && src !== failed) return <img src={src} alt="" draggable={false} loading="lazy" onError={() => setFailed(src)} className="h-full w-full object-cover" />;
-  return <span className="flex h-full w-full items-center justify-center text-sm font-bold text-white">{personName(person).replace(/^@/, '').slice(0, 1).toUpperCase()}</span>;
+  return <span className="flex h-full w-full items-center justify-center font-bold text-white">{personName(person).replace(/^@/, '').slice(0, 1).toUpperCase()}</span>;
 });
 
 /** Gold confetti burst for the reveal. Skipped when motion is reduced. */
