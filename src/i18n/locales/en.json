@@ -3524,6 +3524,7 @@
   },
   "explorePage": {
     "searchPlaceholder": "Search for people, posts, or content...",
+    "searchType": "Search {{type}}",
     "filters": "Filters",
     "clearAll": "Clear all",
     "category": "Category",

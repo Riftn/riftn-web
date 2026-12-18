@@ -383,8 +383,9 @@ export function CommunityHeader({ community, isMember, isPendingMember, membersh
         <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
           <Button
             size="sm"
-            disabled={isPending || isOwner || holdJoin}
-            onClick={onJoinLeave}
+            // The owner's pill opens Manage, where Danger zone holds Delete.
+            disabled={isPending || holdJoin}
+            onClick={isOwner ? onManage : onJoinLeave}
             aria-hidden={holdJoin || undefined}
             className={`rounded-xl gap-1.5 h-9 ${holdJoin ? 'invisible ' : ''}${
               joinPrimary

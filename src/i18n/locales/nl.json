@@ -3713,6 +3713,7 @@
   },
   "explorePage": {
     "searchPlaceholder": "Zoek mensen, berichten of inhoud...",
+    "searchType": "Zoeken: {{type}}",
     "filters": "Filters",
     "clearAll": "Alles wissen",
     "category": "Categorie",

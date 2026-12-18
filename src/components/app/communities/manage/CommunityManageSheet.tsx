@@ -7,7 +7,7 @@
  * showing an empty shell.
  */
 
-import { useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Shield, ScrollText, AlertTriangle, Bot, type LucideIcon } from "lucide-react";
 import Users from "@/components/ui/cut-icons/communities";
@@ -45,6 +45,8 @@ export interface CommunityManageSheetProps {
   membership: CommunityMember | null | undefined;
   open: boolean;
   onOpenChange: (v: boolean) => void;
+  /** Tab to land on when opened, e.g. 'members' from a join request. */
+  initialTab?: string | null;
 }
 
 type ManageTabValue =
@@ -71,10 +73,14 @@ export function CommunityManageSheet({
   membership,
   open,
   onOpenChange,
+  initialTab = null,
 }: CommunityManageSheetProps) {
   const { t } = useTranslation();
   const abilities = useCommunityAbilities(community, membership);
   const [requested, setRequested] = useState<string>('');
+  useEffect(() => {
+    if (open && initialTab) setRequested(initialTab);
+  }, [open, initialTab]);
 
   const closePanel = () => onOpenChange(false);
 
