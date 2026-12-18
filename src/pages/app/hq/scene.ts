@@ -1,5 +1,5 @@
 import * as T from 'three';
-import { desks, nearby, walkable } from './floor';
+import { desks, nearby, walkable, route } from './floor';
 import { fitOut, surface } from './atrium';
 import { colleague } from './tailor';
 import skyline from './night.webp';
@@ -13,8 +13,8 @@ export function enter(host: HTMLElement, proximity: (index: number) => void, ins
   const scene = new T.Scene();
   const camera = new T.PerspectiveCamera(60,1,.04,86);
   camera.rotation.order='YXZ';
-  camera.position.set(-.62,1.56,6.52);
-  camera.rotation.set(-.102,compact ? .37 : .088,0);
+  camera.position.set(0,1.56,7.45);
+  camera.rotation.set(-.064,0,0);
   scene.background=new T.Color(0x05101a);
   const sky=new T.TextureLoader().load(skyline);
   sky.colorSpace=T.SRGBColorSpace;
@@ -29,16 +29,16 @@ export function enter(host: HTMLElement, proximity: (index: number) => void, ins
   g.fillStyle='white';g.fillRect(30,40,705,18);
   env.map.mapping=T.EquirectangularReflectionMapping;
   scene.environment=env.map;scene.environmentIntensity=.52;
-  scene.add(new T.HemisphereLight(0xffeed9,0x40516a,1.08));
-  for(const [x,y,z,tint,power] of [[-5,4,2,0xffcf9a,2.1],[4,2,-3,0x71ddff,2.4]]){
+  scene.add(new T.HemisphereLight(0xceddff,0x40516a,1.08));
+  for(const [x,y,z,tint,power] of [[-5,4,2,0xbeaaff,2.1],[4,2,-3,0x71ddff,2.4]]){
     const sun=new T.DirectionalLight(tint,power);
     sun.position.set(x,y,z);scene.add(sun);
   }
-  const lamp=new T.PointLight(0xffb36e,6,5,2);
+  const lamp=new T.PointLight(0xb9dbff,6,5,2);
   scene.add(lamp);
-  const mirror=fitOut(scene,sky,compact);
+  const {mirror,orbit}=fitOut(scene,sky,compact);
   const people=desks.map(({x,z},i)=>{
-    const actor=colleague(i,x<0?0xffc48a:0x83efff);
+    const actor=colleague(i,x<0?0xc096ff:0x83efff);
     actor.root.position.set(x-Math.sign(x)*.56,0,z-.609);
     scene.add(actor.root);
     return actor;
@@ -49,17 +49,9 @@ export function enter(host: HTMLElement, proximity: (index: number) => void, ins
     screen.position.set(x+Math.sign(x)*.54,1.38,z+.039);scene.add(screen);
     return display;
   });
-  const labels=desks.map(({x,z,name,role},i)=>{
-    const badge=surface(512,100),c=badge.ctx;
-    c.fillStyle='#061017e6';c.beginPath();c.roundRect(2,2,508,96,46);c.fill();
-    c.strokeStyle='#b8ffff99';c.lineWidth=2;c.stroke();
-    c.fillStyle='#8effed';c.beginPath();c.arc(40,50,7,0,2*Math.PI);c.fill();
-    c.fillStyle='#f6fafb';c.font='600 39px system-ui';c.fillText(name,68,64);
-    c.fillStyle='#b1c6d5';c.font='32px system-ui';c.fillText(role,211,62,264);
-    const label=new T.Sprite(new T.SpriteMaterial({map:badge.map,depthWrite:false,transparent:true}));
-    label.position.set(people[i].root.position.x,2.13,z-.593);
-    label.scale.set(1.01,.197,1);scene.add(label);return label;
-  });
+  const marker=new T.Mesh(new T.RingGeometry(.19,.225,40),new T.MeshBasicMaterial({color:0x70ffff}));
+  marker.rotation.x=-Math.PI/2;marker.visible=false;scene.add(marker);
+  let path:ReturnType<typeof route>=[];
   const targets=desks.map(({x,z},i)=>{
     const shape=new T.Mesh(new T.BoxGeometry(2.72,2.17,1.44),new T.MeshBasicMaterial({visible:false}));
     shape.position.set(x,1.085,z-.18);shape.userData.index=i;
@@ -67,7 +59,7 @@ export function enter(host: HTMLElement, proximity: (index: number) => void, ins
   });
   const keys=new Set<string>();
   const analog=new T.Vector2(),velocity=new T.Vector2();
-  const stop=()=>{ keys.clear();analog.set(0,0);velocity.set(0,0); };
+  const stop=()=>{ path=[];marker.visible=false;keys.clear();analog.set(0,0);velocity.set(0,0); };
   const controls=new AbortController();
   const options={signal:controls.signal};
   let paused=false, last=-1, previous=0, step=0;
@@ -86,17 +78,23 @@ export function enter(host: HTMLElement, proximity: (index: number) => void, ins
     canvas.setPointerCapture(e.pointerId);px=startX=e.clientX;py=startY=e.clientY;
   },options);
   canvas.addEventListener('pointermove',e=>{
-    if(!canvas.hasPointerCapture(e.pointerId))return;
+    if(paused||!canvas.hasPointerCapture(e.pointerId))return;
     camera.rotation.y-=(e.clientX-px)*.0042;
     camera.rotation.x=T.MathUtils.clamp(camera.rotation.x-(e.clientY-py)*.0037,-1.1,1);
     px=e.clientX;py=e.clientY;
   },options);
   canvas.addEventListener('pointerup',e=>{
-    if(Math.hypot(e.clientX-startX,e.clientY-startY)>6)return;
+    if(paused||Math.hypot(e.clientX-startX,e.clientY-startY)>6)return;
     const r=canvas.getBoundingClientRect(), ray=new T.Raycaster();
     ray.setFromCamera(new T.Vector2(2*(e.clientX-r.left)/r.width-1,1-2*(e.clientY-r.top)/r.height),camera);
     const hit=ray.intersectObjects(targets,false)[0];
-    if(hit)inspect(hit.object.userData.index);
+    if(hit){inspect(hit.object.userData.index);return;}
+    const ground=ray.ray.intersectPlane(new T.Plane(new T.Vector3(0,1,0),0),new T.Vector3());
+    if(!ground)return;
+    const steps=route(camera.position,ground);
+    if(!steps.length)return;
+    stop();path=steps;
+    marker.position.set(ground.x,.026,ground.z);marker.visible=true;
   },options);
   const observer=new ResizeObserver(()=>{
     const {clientWidth:w,clientHeight:h}=host;
@@ -109,7 +107,7 @@ export function enter(host: HTMLElement, proximity: (index: number) => void, ins
   let frameCount=0, measuredAt=0;
   function frame(time:number) {
     if(document.hidden || time-previous<(compact?29:14))return;
-    if(time-previous>500 || !measuredAt){measuredAt=time;frameCount=0;}
+    if(!measuredAt){measuredAt=time;frameCount=0;}
     frameCount++;
     if(time-measuredAt>3000){
       const fps=1000*frameCount/(time-measuredAt);
@@ -117,7 +115,7 @@ export function enter(host: HTMLElement, proximity: (index: number) => void, ins
       else if(fps<22 && renderer.getPixelRatio()>.9) renderer.setPixelRatio(Math.max(.9,renderer.getPixelRatio()*.8));
       measuredAt=time;frameCount=0;
     }
-    const dt=Math.min(.06,(time-previous)/1000);previous=time;
+    const dt=Math.min(.095,(time-previous)/1000);previous=time;
     const held=(code:string)=>Number(keys.has(code));
     const p=camera.position;
     if(!paused){
@@ -125,8 +123,17 @@ export function enter(host: HTMLElement, proximity: (index: number) => void, ins
       const f=Math.max(held('KeyW'),held('ArrowUp'))-Math.max(held('KeyS'),held('ArrowDown'))-analog.y;
       const s=held('KeyD')-held('KeyA')+analog.x, a=camera.rotation.y;
       moving.set(s*Math.cos(a)-f*Math.sin(a),-f*Math.cos(a)-s*Math.sin(a)).clampLength(0,1);
-      velocity.lerp(moving,still?1:1-Math.exp(-15*dt));
+      if(moving.lengthSq()>0){path=[];marker.visible=false;}
+      if(!path.length)velocity.lerp(moving,still?1:1-Math.exp(-20*dt));
       const speed=dt*(keys.has('ShiftLeft')?4.8:2.9);
+      const goal=path[0];
+      if(goal){
+        velocity.set(goal.x-p.x,goal.z-p.z);
+        if(velocity.length()<=speed){
+          p.x=goal.x;p.z=goal.z;velocity.set(0,0);path.shift();
+          marker.visible=path.length>0;
+        }else velocity.normalize();
+      }
       const x=p.x+velocity.x*speed,z=p.z+velocity.y*speed;
       if(walkable(x,p.z))p.x=x;
       if(walkable(p.x,z))p.z=z;
@@ -135,6 +142,7 @@ export function enter(host: HTMLElement, proximity: (index: number) => void, ins
       const next=nearby(p.x,p.z);
       if(last!==next){last=next;proximity(next);}
     }
+    if(!still)orbit.rotation.y=time*.00018;
     const active=focus>=0?focus:last;
     const current=desks[active];
     if(current)lamp.position.set(current.x+Math.sign(current.x)*1.145,2.02,current.z+.32);
@@ -150,8 +158,6 @@ export function enter(host: HTMLElement, proximity: (index: number) => void, ins
       arms.forEach((arm,j)=>{
         arm.rotation.x=still?0:subject ? .03 : Math.sin(tick*13+j*3)*.035;
       });
-      labels[i].visible=!paused&&subject;
-      labels[i].material.opacity=subject?1:.66;
     });
     renderer.render(scene,camera);
   }
@@ -171,11 +177,11 @@ export function enter(host: HTMLElement, proximity: (index: number) => void, ins
       }
     },
     visit(i:number){
-      stop();const d=desks[i];camera.position.set(d.x,1.56,d.z+2.45);camera.rotation.set(-.09,0,0);
+      stop();const d=desks[i];camera.position.set(d.x,1.56,d.z+2.45);camera.rotation.set(-.09,0,0);last=i;proximity(i);
     },
     update(rows:string[][]){
       displays.forEach(({ctx:c,map},i)=>{
-        const accent=desks[i].x<0?'#ffc486':'#78e0ef';
+        const accent=desks[i].x<0?'#d3acff':'#78e0ef';
         const grad=c.createLinearGradient(0,0,875,440);
         grad.addColorStop(0,'#142d39');grad.addColorStop(1,'#060d16');c.fillStyle=grad;c.fillRect(0,0,896,448);
         c.fillStyle=accent;c.font='600 24px system-ui';c.fillText('R I F T N    /    0'+(i+1),42,53);
@@ -195,7 +201,7 @@ export function enter(host: HTMLElement, proximity: (index: number) => void, ins
       const resources=new Set<{dispose():void}>([sky,env.map]);
       scene.traverse(o=>{
         if(o instanceof T.InstancedMesh)resources.add(o);
-        if(o instanceof T.Mesh||o instanceof T.Sprite){
+        if(o instanceof T.Mesh||o instanceof T.Sprite||o instanceof T.Points){
           resources.add(o.geometry);resources.add(o.material);
           if(o.material.map)resources.add(o.material.map);
         }
