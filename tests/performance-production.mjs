@@ -7,6 +7,61 @@ const browser = await chromium.launch();
 await fs.mkdir('performance-results', { recursive: true });
 const results = [];
 try {
+  // Attribute CPU samples during cold desktop startup separately from scroll.
+  const cold = await browser.newContext({ viewport: { width: 1350, height: 940 } });
+  const tab = await cold.newPage();
+  const session = await cold.newCDPSession(tab);
+  const version = await (await cold.request.get('https://riftn.com/version.json')).json();
+  await tab.addInitScript(() => {
+    window.startupTasks = [];
+    new PerformanceObserver(entries => {
+      for (const {startTime, duration} of entries.getEntries()) {
+        window.startupTasks.push([Math.round(startTime), Math.round(duration)]);
+      }
+    }).observe({type:'longtask', buffered:true});
+  });
+  await session.send('Profiler.enable');
+  await session.send('Profiler.start');
+  await tab.goto('https://riftn.com/', {waitUntil:'domcontentloaded'});
+  await tab.waitForTimeout(5000);
+  const {profile: startup} = await session.send('Profiler.stop');
+  const meta = await tab.evaluate(() => ({
+    tasks: window.startupTasks,
+    timings: performance.getEntriesByType('mark').filter(e => /^(home-|entry-|locale-pack)/.test(e.name))
+      .map(e => [e.name, Math.round(e.startTime)]),
+  }));
+  console.log('Cold homepage', version.id, JSON.stringify(meta));
+  const nodes = new Map(startup.nodes.map(n => [n.id, n]));
+  const parents = new Map();
+  for (const n of startup.nodes) for (const id of n.children || []) parents.set(id, n.id);
+  const hot = new Map(), owners = new Map(), stacks = new Map();
+  const add = (map, key, time) => map.set(key, (map.get(key) || 0) + time);
+  function label({functionName, url, lineNumber, columnNumber}) {
+    const file = url.startsWith('https://riftn.com/assets/') ? url.split('/').pop().split('?')[0] : 'other';
+    return file + ':' + (lineNumber + 1) + ':' + columnNumber + ' ' + (functionName || '-');
+  }
+  for (const [i, id] of startup.samples.entries()) {
+    const ms = startup.timeDeltas[i] / 1000;
+    if (ms > 12) continue;
+    const frame = nodes.get(id).callFrame;
+    if (/^\((idle|root|program)\)$/.test(frame.functionName)) continue;
+    add(hot, label(frame), ms);
+    const app = [];
+    for (let p = id; p; p = parents.get(p)) {
+      const f = nodes.get(p).callFrame;
+      if (f.url.startsWith('https://riftn.com/assets/') && !f.url.includes('/vendor-react-')) app.push(label(f));
+    }
+    if (app.length) {
+      add(owners, app[0], ms);
+      add(stacks, app.slice(-3).join(' <- '), ms);
+    }
+  }
+  for (const [name, map] of Object.entries({hot,owners,stacks})) {
+    for (const [key, ms] of [...map].sort((a,b) => b[1] - a[1]).slice(0,20)) {
+      console.log('Startup CPU', name, Math.round(ms * 10) / 10, key);
+    }
+  }
+  await cold.close();
   for (const device of ['desktop', 'phone']) {
     const context = await browser.newContext({
       viewport: device === 'phone' ? { width: 393, height: 852 } : { width: 1440, height: 900 },
