@@ -7,6 +7,7 @@ import { seedDefaultFeedTab } from "./lib/feed-defaults";
 import { applyChatTextSize } from "./lib/chat-text-size";
 import { beginMobileBootWait } from "./lib/mobile-boot-cover";
 import { capturePublicThreadHead } from "./lib/head-meta";
+import { startTransition } from "react";
 import { createRoot } from "react-dom/client";
 import { ErrorBoundary } from "./components/ErrorBoundary";
 import { isChunkLoadError, recoverFromChunkError } from "./lib/lazy-with-retry";
@@ -227,7 +228,17 @@ if (!globePlayer && !santaPlayer && opensWithoutHome(location.pathname) && !SAVE
 const bootDependencies = import.meta.env.DEV && location.pathname === '/app/state-gallery'
   ? [bootThemeCss]
   : [bootThemeCss, preloadWalletProviders(), routeReady, postPageReady];
-const renderReadyApp = () => { finishMobileBootWait(); render(); };
+const renderReadyApp = () => {
+  finishMobileBootWait();
+  // The desktop Home shell and feed mount together. A transition lets React
+  // yield between components while keeping the first DOM commit atomic.
+  if (/^\/(?:app\/?)?$/.test(location.pathname) && window.matchMedia('(min-width: 1024px)').matches) {
+    performance.mark?.('home-render-start');
+    startTransition(render);
+  } else {
+    render();
+  }
+};
 // A failed route import must not skip theme setup on the fallback screen.
 void Promise.all(bootDependencies).catch(() => undefined)
   .then(() => themeGatesReady)
