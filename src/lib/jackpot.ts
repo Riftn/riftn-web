@@ -6,6 +6,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { apiCall } from '@/lib/api/dehub';
+import { collectPlayers } from './useJackpotTree';
 import { JACKPOT_COPY, type JackpotCopyKey } from '@/lib/jackpot-copy';
 
 export const JACKPOT_SLUG = 'xmas-2026';
@@ -114,9 +115,9 @@ export function useJackpotStatus(signedIn: boolean) {
 export function useJackpotPeople(q: string) {
   return useQuery({
     queryKey: ['jackpot', JACKPOT_SLUG, 'people', q],
-    queryFn: async () => unwrap<{ total: number; people: JackpotPerson[] }>(
-      await apiCall(`${BASE}/participants`, { params: { q: q || undefined, limit: 2000 } }),
-    ),
+    queryFn: () => collectPlayers(async offset => unwrap<{ total: number; people: JackpotPerson[] }>(
+      await apiCall(`${BASE}/participants`, { params: { q: q || undefined, limit: 2000, offset } }),
+    )),
     refetchInterval: 15_000,
     staleTime: 5000,
   });
