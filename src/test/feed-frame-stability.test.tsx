@@ -112,6 +112,27 @@ describe('visible feed media frames', () => {
     expect(view.result.current).toBe(2.27);
   });
 
+  it('keeps a recycled row steady when a wheel gesture outruns visibility delivery', () => {
+    const first = renderHook(() => useFeedFrameAspect('video:fast-return', 16 / 9, element));
+    visible(false);
+    act(() => window.dispatchEvent(new Event('wheel')));
+    const next = renderHook(() => useFeedFrameAspect('video:fast-return', 9 / 16, element));
+    expect(next.result.current).toBe(16 / 9);
+    first.unmount();
+    act(() => vi.advanceTimersByTime(750));
+    expect(next.result.current).toBe(16 / 9);
+  });
+
+  it('retains the last prepared size if the original card left before its first intersection', () => {
+    const first = renderHook(({ ratio }) => useFeedFrameAspect('video:offscreen-return', ratio, element),
+      { initialProps: { ratio: 1 } });
+    visible(false);
+    first.rerender({ ratio: 16 / 9 });
+    first.unmount();
+    const next = renderHook(() => useFeedFrameAspect('video:offscreen-return', 9 / 16, element));
+    expect(next.result.current).toBe(16 / 9);
+  });
+
   it('keeps a cold visible image frame steady when decoding finishes before visibility delivery', () => {
     const view = renderHook(({ ratio }) => useFeedFrameAspect('cold-image', ratio, element), { initialProps: { ratio: 1 } });
     view.rerender({ ratio: 0.5 });
