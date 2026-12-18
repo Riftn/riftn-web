@@ -5,7 +5,7 @@
  */
 
 import { useTranslation } from 'react-i18next';
-import ThumbsUp from '@/components/ui/cut-icons/like';
+import { Heart } from 'lucide-react';
 
 import { SettingsRow } from '@/components/app/settings/SettingsRow';
 import { SettingDrawerSelect } from '@/components/app/settings/SettingDrawerSelect';
@@ -21,7 +21,7 @@ export function DoubleTapReactionSetting() {
 
   return (
     <SettingsRow
-      icon={<ThumbsUp />}
+      icon={<Heart />}
       anchor="double-tap-reaction"
       title={title}
       description={t('settings.doubleTapReactionDesc')}

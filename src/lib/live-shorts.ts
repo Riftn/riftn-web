@@ -10,14 +10,29 @@ export const LIVE_SLIDE_EVERY = 6;
 
 /** Open to anyone and safe, like the shorts around it. Gated streams stay on the Live tab. */
 export function isVerticalFeedLive(stream: LiveStream): boolean {
+  return stream.isLive && isOpenStream(stream) && !!(stream.playbackUrl || stream.playbackUrls?.length);
+}
+
+function isOpenStream(stream: LiveStream): boolean {
   return (
-    stream.isLive &&
     !stream.isPPV &&
     !stream.isLocked &&
     !stream.subscriberPlans?.length &&
-    (!stream.contentRating || stream.contentRating === 'safe') &&
-    !!(stream.playbackUrl || stream.playbackUrls?.length)
+    (!stream.contentRating || stream.contentRating === 'safe')
   );
+}
+
+/** The live endpoint already sorts recent first. Keep each room once. */
+export function scrollerRooms(streams: LiveStream[]) {
+  const seen = new Set<string>();
+  const rooms = streams.filter(stream => {
+    const id = stream.streamId || stream.id;
+    if (!id || seen.has(id) || !(stream.isLive ? isVerticalFeedLive(stream) : isOpenStream(stream) && stream.replayUrl)) return false;
+    seen.add(id);
+    return true;
+  });
+  const live = rooms.filter(stream => stream.isLive);
+  return live.length ? live : rooms;
 }
 
 /** A live stream as a slide. The id is prefixed so it can never collide with a post's. */

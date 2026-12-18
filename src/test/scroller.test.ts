@@ -1,4 +1,6 @@
 import { SCROLLER_COLORS, scrollerColor } from '@/lib/scroller-colors';
+import { scrollerRooms } from '@/lib/live-shorts';
+import type { LiveStream } from '@/types/feed.types';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { toReelShort } from '@/lib/profile-reel';
@@ -9,6 +11,23 @@ import { effectiveTheme } from '@/contexts/ThemeContext';
 import { LIGHT_PAIRS, SCROLLER_LIGHT, isLightChoice } from '@/lib/theme-light';
 
 const read = (path: string) => readFileSync(resolve(__dirname, '..', path), 'utf8');
+
+it('keeps LIVE on air or pages through the recent replay list, never both', () => {
+  const room = { id: 'room', isLive: true, playbackUrl: 'room.m3u8' } as LiveStream;
+  const replay = { id: 'new', isLive: false, replayUrl: 'new.mp4' } as LiveStream;
+  const old = { ...replay, id: 'old', replayUrl: 'old.mp4' };
+  expect(scrollerRooms([room, replay, room])).toEqual([room]);
+  expect(scrollerRooms([{ ...room, isLocked: true }, replay, old, replay])).toEqual([replay, old]);
+  expect(scrollerRooms([{ ...replay, isPPV: true }, { ...old, replayUrl: undefined }])).toEqual([]);
+});
+
+it('keeps the first half-step separate from later full-height rooms', () => {
+  const css = read('styles/scroller.css');
+  expect(css).toMatch(/\.scroller-live-intro \{\s*height: 50%/);
+  expect(css).toContain('scroll-snap-stop: always');
+  expect(read('components/app/feeds/ScrollerLive.tsx')).toContain('expanded ? rooms : rooms.slice(0, 1)');
+  expect(read('components/app/feeds/ScrollerFeed.tsx')).toContain('className="scroller-categories"');
+});
 
 it('offers Scroller and loads its own theme sheet', () => {
   expect(read('pages/app/SettingsPage.tsx')).toContain("value: 'scroller'");
