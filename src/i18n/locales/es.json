@@ -1596,6 +1596,12 @@
     "seoTitle": "Tu semana: vistas, me gusta y propinas | Riftn",
     "seoDescription": "Mira las vistas, me gusta y propinas que recibieron tus publicaciones en Riftn esta semana, día a día, frente a la semana pasada."
   },
+  "profileDrawer": {
+    "profileMenu": "Menú del perfil",
+    "personalTools": "Herramientas personales",
+    "creationTools": "Herramientas de creación y negocios",
+    "settingsPrivacy": "Ajustes y privacidad"
+  },
   "nav": {
     "nftMarket": "NFTs y fracciones",
     "dropToPinHome": "Suelta aquí para fijar en Inicio",

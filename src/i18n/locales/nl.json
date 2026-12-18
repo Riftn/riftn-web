@@ -1596,6 +1596,12 @@
     "seoTitle": "Jouw week: weergaven, likes en fooien | Riftn",
     "seoDescription": "Bekijk de weergaven, likes en fooien die je Riftn-posts deze week kregen, per dag, vergeleken met vorige week."
   },
+  "profileDrawer": {
+    "profileMenu": "Profielmenu",
+    "personalTools": "Persoonlijke tools",
+    "creationTools": "Creatieve en zakelijke tools",
+    "settingsPrivacy": "Instellingen en privacy"
+  },
   "nav": {
     "nftMarket": "NFT's en fracties",
     "dropToPinHome": "Sleep hierheen om aan Home vast te pinnen",
