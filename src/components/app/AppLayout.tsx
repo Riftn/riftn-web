@@ -134,8 +134,6 @@ import { ErrorBoundary } from '@/components/ErrorBoundary';
 import { isHomeFeedRoute } from '@/lib/home-routes';
 import { useFeedWide, ImmersiveDesktopContext, type FeedViewMode } from '@/lib/feed-view-mode';
 import { useAppTheme } from '@/contexts/ThemeContext';
-import '@/styles/immersive-desktop.css';
-import '@/styles/immersive-pages.css';
 import { immersiveDestination, immersivePath } from '@/lib/immersive-destinations';
 import { ImmersiveSearchProvider } from './navigation/ImmersiveSearch';
 import { useRetainedPost, type RetainedPostEntry } from '@/lib/retained-post-surface';
