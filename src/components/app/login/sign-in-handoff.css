@@ -38,6 +38,17 @@ html[data-theme="glass"] .signin-rift { --rift-a: #6ad8ff; --rift-b: #e2f7ff; }
   }
 }
 .signin-rift__stage > * { position: absolute; }
+.signin-rift__status {
+  transform: translate(-50%, -50%);
+  width: max-content;
+  max-width: 85vw;
+  text-align: center;
+  color: #fff;
+  background: #15181e;
+  padding: 10px 16px;
+  border-radius: 12px;
+  font-weight: 600;
+}
 
 /* The intro: the Riftn mark pops in and spins fast (2.75 turns), slowing and
    stopping edge-on, which is the line. Two fainter copies trail it while it
@@ -117,7 +128,7 @@ html[data-theme="glass"] .signin-rift { --rift-a: #6ad8ff; --rift-b: #e2f7ff; }
   transition:
     transform 520ms cubic-bezier(0.2, 0.8, 0.2, 1),
     border-radius 520ms ease,
-    opacity 160ms ease 440ms,
+    opacity 120ms ease 540ms,
     box-shadow 300ms ease;
   will-change: transform, opacity;
 }
@@ -181,8 +192,7 @@ html[data-theme="glass"] .signin-rift { --rift-a: #6ad8ff; --rift-b: #e2f7ff; }
   translate: -50% 0;
   animation: signin-rift-name 260ms ease-out 200ms both;
 }
-/* On the sheet's dark veil the name is white on every theme. */
-.signin-rift .signin-rift__name[data-on-veil] { color: #fff; text-shadow: 0 1px 12px rgba(0, 0, 0, 0.45); }
+.signin-rift .signin-rift__name { color: #fff; text-shadow: 0 1px 12px rgba(0, 0, 0, 0.45); }
 .signin-rift__nametext { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .signin-rift__badge { display: inline-flex; flex: none; align-self: baseline; }
 
@@ -192,60 +202,34 @@ html[data-theme="glass"] .signin-rift { --rift-a: #6ad8ff; --rift-b: #e2f7ff; }
   transition:
     transform 520ms cubic-bezier(0.2, 0.8, 0.2, 1),
     border-radius 520ms ease,
-    opacity 160ms ease 440ms,
+    opacity 120ms ease 540ms,
     box-shadow 300ms ease;
 }
 .signin-rift[data-phase="leaving"] { opacity: 0; transition: opacity 240ms ease; }
 .signin-rift[data-phase="leaving"] .signin-rift__frame { transform: scale(0.92); transition: transform 240ms ease; }
 
-/* Phones: the arrival's own veil, from the wait until the picture flies home.
-   The sheet's veil (below) gives way to it there, so the two never stack and
-   the dark never drops away when the sheet closes early. */
-.signin-rift__veil { display: none; }
-@media (max-width: 767px) {
-  .signin-rift__veil {
-    display: block;
-    position: absolute;
-    inset: 0;
-    background: rgba(6, 7, 9, 0.88);
-    -webkit-backdrop-filter: blur(18px);
-    backdrop-filter: blur(18px);
-    animation: signin-rift-veil-in 240ms ease both;
-  }
-  .signin-rift[data-phase="flying"] .signin-rift__veil {
-    animation: none;
-    opacity: 0;
-    transition: opacity 260ms ease;
-  }
-  .signin-handoff-veil {
-    background: transparent;
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-  }
-  /* Always on the veil there, so always white. */
-  .signin-rift .signin-rift__name { color: #fff; text-shadow: 0 1px 12px rgba(0, 0, 0, 0.45); }
+/* The portal outlives the login sheet. Start fully opaque, even on a direct return. */
+.signin-rift__veil {
+  position: absolute;
+  inset: 0;
+  background: #000;
+  pointer-events: auto;
+  touch-action: none;
 }
-@keyframes signin-rift-veil-in {
-  from { opacity: 0; }
-  to { opacity: 1; }
+.signin-rift[data-phase="leaving"] .signin-rift__veil,
+.signin-rift[data-phase="flying"] .signin-rift__veil { pointer-events: none; }
+.signin-rift[data-phase="flying"] .signin-rift__veil {
+  transition: opacity 260ms ease-out;
 }
 
-/* The veil the sheet wears while it waits (rendered by LoginModal). */
+/* The sheet only needs to intercept taps while the portal covers it. */
 .signin-handoff-veil {
   position: absolute;
   inset: 0;
   z-index: 30;
-  background: rgba(6, 7, 9, 0.88);
-  -webkit-backdrop-filter: blur(18px);
-  backdrop-filter: blur(18px);
-  opacity: 0;
   pointer-events: none;
-  transition: opacity 240ms ease;
 }
-.signin-handoff-veil[data-on] {
-  opacity: 1;
-  pointer-events: auto;
-}
+.signin-handoff-veil[data-on] { pointer-events: auto; }
 
 @keyframes signin-rift-spin {
   0% { opacity: 0; transform: rotateY(0deg) scale(0.85); }
@@ -389,8 +373,6 @@ html[data-theme="glass"] .signin-rift { --rift-a: #6ad8ff; --rift-b: #e2f7ff; }
   background: rgba(255, 255, 255, 0.12);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6), inset 0 0 0 1px rgba(255, 255, 255, 0.25);
 }
-/* The glass wants the clips behind the sheet to light it: a lighter veil. */
-html[data-arrival-glass] .signin-handoff-veil { background: rgba(6, 7, 9, 0.72); }
 
 /* The shared frame waits, unseen, until the arrival has put the picture in its
    place, then takes over without a seam and flies home. */
@@ -410,7 +392,7 @@ html[data-arrival-glass] .signin-handoff-veil { background: rgba(6, 7, 9, 0.72);
   transition:
     transform 520ms cubic-bezier(0.2, 0.8, 0.2, 1),
     border-radius 520ms ease,
-    opacity 160ms ease 440ms,
+    opacity 120ms ease 540ms,
     box-shadow 300ms ease;
 }
 .signin-rift[data-concept] .signin-rift__name { animation-delay: var(--concept-name-delay, 600ms); }
@@ -453,34 +435,7 @@ html[data-arrival-glass] .signin-handoff-veil { background: rgba(6, 7, 9, 0.72);
   .arrival-look-preview { height: 118px; }
 }
 
-/* Looping previews that scrolled off screen stand still (both pickers). */
+/* Looping previews that scrolled off screen stand still. */
 .look-previews-paused *,
 .look-previews-paused *::before,
 .look-previews-paused *::after { animation-play-state: paused !important; }
-
-/* Light themes: the sign-in page is light there, and a near-black veil swept
-   over it like a dark wave. A pale veil instead, and none of the rift. */
-html:is([data-theme='light'], [data-system-tone='light']) .signin-rift__veil {
-  background: rgba(247, 248, 250, 0.96);
-}
-html:is([data-theme='light'], [data-system-tone='light']) .signin-rift__stage {
-  visibility: hidden;
-}
-@media (min-width: 768px) {
-  html:is([data-theme='light'], [data-system-tone='light']) .signin-handoff-veil {
-    background: rgba(247, 248, 250, 0.96);
-  }
-}
-
-/* Phones: the picture stays whole until it sits on the page's own, which
-   shows from then (SignInHandoff), and only then lets go. */
-@media (max-width: 767px) {
-  .signin-rift[data-phase="flying"] .signin-rift__frame,
-  .signin-rift[data-concept][data-revealed][data-phase="flying"] .signin-rift__frame {
-    transition:
-      transform 520ms cubic-bezier(0.2, 0.8, 0.2, 1),
-      border-radius 520ms ease,
-      opacity 120ms ease 540ms,
-      box-shadow 300ms ease;
-  }
-}
