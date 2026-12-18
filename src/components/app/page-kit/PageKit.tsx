@@ -329,6 +329,15 @@ export function IslandAction({
   disabled?: boolean;
 }) {
   const inPill = useContext(PillContext);
+  const immersiveAction = useImmersivePage();
+  if (immersiveAction && !inPill) {
+    return (
+      <button type="button" data-im-action aria-label={label} title={label}
+        aria-pressed={active} onClick={onClick} disabled={disabled}>
+        {children}
+      </button>
+    );
+  }
   if (inPill) {
     return (
       <button
@@ -371,17 +380,7 @@ export interface PageTab<T extends string = string> {
   hint?: string;
 }
 
-export function PageTabs<T extends string>({
-  tabs,
-  value,
-  onChange,
-  className,
-  size = 'md',
-  beforeTabs,
-  pillUnderline = false,
-  followSelection = false,
-  variant = 'chip',
-}: {
+interface PageTabsProps<T extends string> {
   tabs: PageTab<NoInfer<T>>[];
   value: T;
   onChange: (id: NoInfer<T>) => void;
@@ -394,7 +393,54 @@ export function PageTabs<T extends string>({
   followSelection?: boolean;
   /** Outside a pill: 'underline' marks the open tab with the glowing line (GlowTabs) instead of a filled chip. */
   variant?: 'chip' | 'underline' | 'glass';
-}) {
+}
+
+export function PageTabs<T extends string>(props: PageTabsProps<T>) {
+  const immersive = useImmersivePage();
+  const inPill = useContext(PillContext);
+  return immersive && !inPill ? <ImmersiveTabs {...props} /> : <DefaultTabs {...props} />;
+}
+
+function ImmersiveTabs<T extends string>({ tabs, value, onChange, beforeTabs }: PageTabsProps<T>) {
+  const strip = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const row = strip.current;
+    const active = row?.querySelector<HTMLElement>('[data-im-tab][aria-pressed=true]');
+    if (!active || !row || !row.clientWidth) return;
+    const box = active.getBoundingClientRect();
+    const bounds = row.getBoundingClientRect();
+    if (box.left < bounds.left || box.right > bounds.right) {
+      row.scrollBy({ left: (box.left + box.right - bounds.left - bounds.right) / 2 });
+    }
+  }, [value, tabs.length]);
+  return (
+    <div data-im-tabs ref={strip}>
+      {beforeTabs}
+      {tabs.map((tab, index) => (
+        <button key={tab.id} data-im-tab type="button" aria-pressed={tab.id === value} title={tab.hint}
+          onKeyDown={event => {
+            const buttons = strip.current?.querySelectorAll<HTMLButtonElement>('[data-im-tab]');
+            if (!buttons?.length || event.altKey || event.metaKey || event.ctrlKey) return;
+            const step = getComputedStyle(event.currentTarget).direction === 'rtl' ? -1 : 1;
+            const next = event.key === 'Home' ? 0 : event.key === 'End' ? buttons.length - 1
+              : event.key === 'ArrowRight' ? index + step : event.key === 'ArrowLeft' ? index - step : null;
+            if (next === null) return;
+            event.preventDefault();
+            buttons[(next + buttons.length) % buttons.length].focus();
+          }}
+          onClick={() => onChange(tab.id)}>
+          {tab.label}
+          {typeof tab.count === 'number' && <span>{formatCount(tab.count)}</span>}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function DefaultTabs<T extends string>({
+  tabs, value, onChange, className, size = 'md', beforeTabs,
+  pillUnderline = false, followSelection = false, variant = 'chip',
+}: PageTabsProps<T>) {
   const inPill = useContext(PillContext);
   const layoutId = useId();
   const { layerRef, setRef, rect, onScroll } = useTabIndicator(value, inPill, undefined, 5);
@@ -438,24 +484,6 @@ export function PageTabs<T extends string>({
     const stop = window.setTimeout(() => window.clearInterval(id), 6000);
     return () => { window.clearInterval(id); window.clearTimeout(stop); };
   }, [inPill, rect.ready, onScroll]);
-  const immersive = useImmersivePage();
-  if (immersive && !inPill) {
-    return (
-      <div data-im-tabs>
-        {beforeTabs}
-        {tabs.map(tab => (
-          <button key={tab.id} type="button" aria-pressed={tab.id === value} title={tab.hint}
-            onClick={event => {
-              event.currentTarget.scrollIntoView({ block: 'nearest', inline: 'nearest' });
-              onChange(tab.id);
-            }}>
-            {tab.label}
-            {typeof tab.count === 'number' && <span>{formatCount(tab.count)}</span>}
-          </button>
-        ))}
-      </div>
-    );
-  }
   if (inPill) {
     return (
       <div className="flex min-w-0 items-center">
@@ -625,7 +653,7 @@ export function PageBody({
   const immersive = useImmersivePage();
   useFeedSwallowClip(ref, KIT_TOP_CUT, [], { allThemes: !immersive, frameOnly: frameClip });
   if (immersive) return (
-    <div {...bodyProps} data-im-body data-kit-body data-measure={measure || undefined} className={className}>
+    <div {...bodyProps} data-im-body data-measure={measure || undefined} className={className}>
       {children}
     </div>
   );
@@ -658,6 +686,22 @@ export function PageSection({
   flush?: boolean;
   as?: 'section' | 'div';
 }) {
+  if (useImmersivePage()) {
+    return (
+      <Tag data-im-section data-flush={flush || undefined} className={className}>
+        {(title || eyebrow || action) && (
+          <header>
+            <div className="min-w-0">
+              {eyebrow && <p>{eyebrow}</p>}
+              {title && <h2>{title}</h2>}
+            </div>
+            {action}
+          </header>
+        )}
+        {children}
+      </Tag>
+    );
+  }
   return (
     <Tag data-page-bento data-kit-section className={cn('rounded-xl bg-zinc-900', !flush && 'p-4', className)}>
       {title || eyebrow || action ? (
@@ -687,6 +731,17 @@ export function PageEmpty({
   action?: ReactNode;
   className?: string;
 }) {
+  if (useImmersivePage()) {
+    return (
+      <div data-im-empty className={className}>
+        <div>
+          <h2>{title}</h2>
+          {body && <p>{body}</p>}
+        </div>
+        {action}
+      </div>
+    );
+  }
   return (
     <div data-kit-empty className={cn('flex flex-col items-center px-6 py-14 text-center', className)}>
       {icon ? (
@@ -715,6 +770,9 @@ export function KitButton({
   children: ReactNode;
   variant?: 'primary' | 'quiet';
 }) {
+  if (useImmersivePage()) {
+    return <button {...buttonProps} type={type} data-im-button={variant}>{children}</button>;
+  }
   return (
     <button {...buttonProps} type={type} data-kit-button={variant}>
       {children}

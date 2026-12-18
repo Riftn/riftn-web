@@ -18,7 +18,11 @@ describe('guide tables', () => {
       'protect-your-live-community',
       'riftn-vs-discord-vs-telegram',
     ];
-    const expected = expanded.includes(slug) ? 3 : slug === 'riftn-vs-nostr-censorship-resistance-token-incentives' ? 2 : 1;
+    const paired = [
+      'riftn-vs-nostr-censorship-resistance-token-incentives',
+      'riftn-vs-lens-protocol-dao-token-gated-content',
+    ];
+    const expected = expanded.includes(slug) ? 3 : paired.includes(slug) ? 2 : 1;
     expect(blocks).toHaveLength(expected);
     for (const block of blocks) {
       expect(guideTable(block.split('\n'))?.body.length).toBeGreaterThanOrEqual(3);

@@ -257,7 +257,7 @@ export default function BestDecentralizedStreaming() {
           <header className="mb-10">
             <p className="text-xs uppercase tracking-widest text-zinc-500 mb-3">{_copy("copy.f16b04db6570", { defaultValue: "Guide · Updated September 2026" })}</p>
             <h1 className="text-3xl sm:text-5xl font-bold leading-tight mb-4">{_copy("copy.181e94e04115", { defaultValue: "Best Decentralized Streaming Apps in 2026" })}</h1>
-            <p className="text-lg text-zinc-400">{_copy("copy.16e0c145ae0e", { defaultValue: "Choose Riftn for live chat and funded viewer rewards, or zap.stream for Bitcoin tips over Lightning. Check the rules of your streaming host and keep a backup link for viewers." })}</p>
+            <p className="text-lg text-zinc-400">{_copy("copy.16e0c145ae0e", { defaultValue: "Why stream on Riftn? Choose open-source Riftn for live chat and funded watch rewards, or zap.stream for Bitcoin tips over Lightning. If censorship is a concern, check who can remove a stream and share a backup link. Open source alone cannot keep a broadcast online." })}</p>
           </header>
 
           <section className="prose prose-invert max-w-none mb-12">

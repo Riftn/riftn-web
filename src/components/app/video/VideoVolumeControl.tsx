@@ -34,6 +34,10 @@ const TOUCH_IDLE_CLOSE_MS = 2200;
 /** The mouse can cross the gap between speaker and slider in this time. */
 const HOVER_CLOSE_MS = 350;
 const KEY_STEP = 0.05;
+/** Slider colours: white on a dark chip in every theme, light ones included. */
+const TRACK_REST = 'rgba(255, 255, 255, 0.35)';
+const TRACK_FILL = '#fff';
+const CHIP_FILL = 'rgba(0, 0, 0, 0.8)';
 
 const clamp = (value: number) => Math.max(0, Math.min(1, value));
 
@@ -246,13 +250,17 @@ export function VideoVolumeControl({
       onClick={(event) => event.stopPropagation()}
       onKeyDown={onTrackKey}
     >
-      <span aria-hidden="true" className={cn('absolute rounded-full bg-white/30', vertical ? 'left-1/2 -translate-x-1/2 top-0 bottom-0 w-1' : 'top-1/2 -translate-y-1/2 left-0 right-0 h-1')} />
-      <span aria-hidden="true" className={cn('absolute rounded-full bg-white', vertical ? 'left-1/2 -translate-x-1/2 bottom-0 w-1' : 'top-1/2 -translate-y-1/2 left-0 h-1')}
-        style={vertical ? { height: `${percent}%` } : { width: `${percent}%` }} />
-      <span aria-hidden="true" className="absolute h-3 w-3 rounded-full bg-white shadow-md"
-        style={vertical
+      {/* The slider always sits on a dark chip over the video, so its
+          colours are inline rather than bg-white utilities: the light themes
+          repaint those utilities as ink, which went dark-on-dark here. */}
+      <span aria-hidden="true" data-keep-white className={cn('absolute rounded-full', vertical ? 'left-1/2 -translate-x-1/2 top-0 bottom-0 w-1' : 'top-1/2 -translate-y-1/2 left-0 right-0 h-1')}
+        style={{ backgroundColor: TRACK_REST }} />
+      <span aria-hidden="true" data-keep-white className={cn('absolute rounded-full', vertical ? 'left-1/2 -translate-x-1/2 bottom-0 w-1' : 'top-1/2 -translate-y-1/2 left-0 h-1')}
+        style={{ backgroundColor: TRACK_FILL, ...(vertical ? { height: `${percent}%` } : { width: `${percent}%` }) }} />
+      <span aria-hidden="true" data-keep-white className="absolute h-3 w-3 rounded-full shadow-md"
+        style={{ backgroundColor: TRACK_FILL, ...(vertical
           ? { left: '50%', bottom: `calc(${percent}% - 6px)`, transform: 'translateX(-50%)' }
-          : { top: '50%', left: `calc(${percent}% - 6px)`, transform: 'translateY(-50%)' }} />
+          : { top: '50%', left: `calc(${percent}% - 6px)`, transform: 'translateY(-50%)' }) }} />
     </div>
   );
 
@@ -299,23 +307,26 @@ export function VideoVolumeControl({
       {layout === 'beside' ? (
         <div
           data-volume-pop
+          data-on-media
+          data-keep-dark
           data-volume-open={open || undefined}
           aria-hidden={!open || undefined}
           className="absolute bottom-full left-0 z-30 pb-1 transition-opacity duration-150"
           style={{ visibility: open ? 'visible' : 'hidden', opacity: open ? 1 : 0 }}
           onClick={(event) => event.stopPropagation()}
         >
-          <div className="flex h-10 items-center rounded-full bg-black/80 px-3">{track}</div>
+          <div className="flex h-10 items-center rounded-full px-3" style={{ backgroundColor: CHIP_FILL }}>{track}</div>
         </div>
       ) : open ? (
         <div
           data-volume-pop
           data-on-media
+          data-keep-dark
           // Eases in rather than appearing in one frame.
           className={cn('absolute left-1/2 z-30 -translate-x-1/2 animate-in fade-in-0 duration-150', layout === 'below' ? 'top-full pt-1.5 slide-in-from-top-1' : 'bottom-full pb-1.5 slide-in-from-bottom-1')}
           onClick={(event) => event.stopPropagation()}
         >
-          <div className="flex h-[104px] w-8 items-center justify-center rounded-xl border border-white/10 bg-black/40 backdrop-blur-[24px] backdrop-saturate-[180%]">
+          <div className="flex h-[104px] w-8 items-center justify-center rounded-xl border border-white/10 backdrop-blur-[24px] backdrop-saturate-[180%]" style={{ backgroundColor: 'rgba(0, 0, 0, 0.45)' }}>
             {track}
           </div>
         </div>
