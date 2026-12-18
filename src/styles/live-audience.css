@@ -76,6 +76,14 @@ html[data-theme='system'] [data-live-audience-section] [data-live-audience-row] 
   border-radius: 14px;
 }
 [data-live-overlay] [data-live-chat-box] { font-size: 16px; }
+[data-live-composer] { container-type: inline-size; }
+/* Leave room for the prompt beside the balance on compact phones. */
+@container (max-width: 230px) {
+  [data-live-composer] [data-live-points] > span,
+  [data-live-composer]:has([data-live-points]) [data-live-emoji] { display: none; }
+  [data-live-composer]:has([data-live-emoji]):not(:has([data-live-points], .live-send-key)) [data-live-chat-box],
+  [data-live-composer]:has([data-live-points]) [data-live-chat-box] { padding-right: 2.75rem; }
+}
 [data-live-overlay] .live-row-actions button:is([data-room-tip], .backdrop-blur-md) {
   border-radius: 999px;
   background-color: rgb(15 15 18 / 0.68);
