@@ -32,6 +32,17 @@ export default function BountyClaimActions({ tokenId, open }: { tokenId: string;
           {auto[type].mine ? ` · ${t('appTokens.bountyYouGotPaid')}` : ''}
         </p>
       ))}
+      {(['liker', 'follower'] as const).map(type => {
+        const slot = auto[type];
+        if (!slot || slot.seats <= 0) return null;
+        return <p key={type} className="text-zinc-400">
+          {t(type === 'liker' ? 'appTokens.bountyLikesPaid' : 'appTokens.bountyFollowsPaid', {
+            paid: formatCount(slot.paid), seats: formatCount(slot.seats),
+          })}
+          {slot.held > 0 ? ` · ${t('appTokens.bountyOnHold', { held: formatCount(slot.held) })}` : ''}
+          {slot.mine ? ` · ${t('appTokens.bountyYouGotPaid')}` : slot.myReleaseAt ? ` · ${t('appTokens.bountyYoursOnHold')}` : ''}
+        </p>;
+      })}
       {auto.ended && <p className="text-zinc-400">{t('appTokens.bountyEnded')}</p>}
     </div>;
   }

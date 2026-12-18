@@ -8,7 +8,7 @@ import { useState, useEffect, useId, useMemo, type ReactNode } from 'react';
 import { DhbAmount, DhbCoin } from '@/components/app/DhbAmount';
 import { ppvTokenLabel } from '@/lib/token-label';
 import { useTranslation as useI18n } from 'react-i18next';
-import { Ticket, Shield, Hash, Save, Type, ShoppingBag, Baby, Quote, MessageSquareReply, Scissors, CreativeCommons } from "lucide-react";
+import { Ticket, Shield, Hash, Save, Type, ShoppingBag, Baby, Quote, MessageSquareReply, Scissors, CreativeCommons, Heart } from "lucide-react";
 import { CC_LICENSE_NAMES, type CcLicense, type PostLicense } from "@/lib/post-license";
 import type { RemixPolicy } from "@/lib/remix-links";
 import type { PostVisibility, QuotePolicy, ReplyPolicy } from "@/lib/api/dehub/types";
@@ -24,6 +24,7 @@ import MessageCircle from "@/components/ui/cut-icons/messages";
 import Search from "@/components/ui/cut-icons/search";
 import X from "@/components/ui/cut-icons/close";
 import Plus from "@/components/ui/cut-icons/add";
+import UserPlus from "@/components/ui/cut-icons/add-account";
 
 import { Switch } from '@/components/ui/switch';
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle, DrawerFooter } from '@/components/ui/drawer';
@@ -74,6 +75,11 @@ interface PostAccessTogglesProps {
   setW2eViews: (value: string) => void;
   w2eComments: string;
   setW2eComments: (value: string) => void;
+  /** First likes / new followers to pay. Optional: surfaces without them (Go Live) keep the old drawer. */
+  w2eLikes?: string;
+  setW2eLikes?: (value: string) => void;
+  w2eFollows?: string;
+  setW2eFollows?: (value: string) => void;
   w2eTotal: string;
   setW2eTotal: (value: string) => void;
   w2eCurrency: Currency;
@@ -173,6 +179,10 @@ export function PostAccessToggles({
   setW2eViews,
   w2eComments,
   setW2eComments,
+  w2eLikes = '',
+  setW2eLikes,
+  w2eFollows = '',
+  setW2eFollows,
   w2eTotal,
   setW2eTotal,
   setW2eCurrency,
@@ -260,6 +270,8 @@ export function PostAccessToggles({
   const [tempW2eViews, setTempW2eViews] = useSurfaceDraft("src/features/post/components/PostAccessToggles.tsx:tempW2eViews", w2eViews, draftScope);
   const [tempW2eComments, setTempW2eComments] = useSurfaceDraft("src/features/post/components/PostAccessToggles.tsx:tempW2eComments", w2eComments, draftScope);
   const [tempW2eTotal, setTempW2eTotal] = useSurfaceDraft("src/features/post/components/PostAccessToggles.tsx:tempW2eTotal", w2eTotal, draftScope);
+  const [tempW2eLikes, setTempW2eLikes] = useSurfaceDraft("src/features/post/components/PostAccessToggles.tsx:tempW2eLikes", w2eLikes, draftScope);
+  const [tempW2eFollows, setTempW2eFollows] = useSurfaceDraft("src/features/post/components/PostAccessToggles.tsx:tempW2eFollows", w2eFollows, draftScope);
   const [tempTokenAmount, setTempTokenAmount] = useSurfaceDraft("src/features/post/components/PostAccessToggles.tsx:tempTokenAmount", tokenAmount, draftScope);
   const [tempTokenSymbol, setTempTokenSymbol] = useSurfaceDraft("src/features/post/components/PostAccessToggles.tsx:tempTokenSymbol", tokenSymbol || 'DHB', draftScope);
   const [tempTokenContract, setTempTokenContract] = useSurfaceDraft("src/features/post/components/PostAccessToggles.tsx:tempTokenContract", tokenContract, draftScope);
@@ -375,6 +387,8 @@ export function PostAccessToggles({
       setTempW2eViews.initialize(w2eViews);
       setTempW2eComments.initialize(w2eComments);
       setTempW2eTotal.initialize(w2eTotal);
+      setTempW2eLikes.initialize(w2eLikes);
+      setTempW2eFollows.initialize(w2eFollows);
       setBountyDrawerOpen(true);
     } else {
       setIsWatch2Earn(false);
@@ -416,6 +430,8 @@ export function PostAccessToggles({
     setW2eViews(tempW2eViews || '0');
     setW2eComments(tempW2eComments);
     setW2eTotal(tempW2eTotal);
+    setW2eLikes?.(engagementBounty ? tempW2eLikes : '');
+    setW2eFollows?.(engagementBounty ? tempW2eFollows : '');
     setW2eCurrency('DHB'); // Always DHB
     setIsWatch2Earn(true);
     setBountyDrawerOpen(false);
@@ -478,11 +494,15 @@ export function PostAccessToggles({
     },
   });
 
+  // Likes and follows are paid from the token balance only (the on-chain bounty has no slot for them).
+  const engagementBounty = appBounty && !!setW2eLikes && !!setW2eFollows;
   // Calculate total bounty for preview
   const viewers = Number(tempW2eViews);
   const commenters = Number(tempW2eComments);
-  const totalBounty = Number(tempW2eTotal) * (viewers + commenters);
-  const validBounty = [viewers, commenters].every(n => Number.isInteger(n) && n >= 0 && n <= 0xffffffff)
+  const likes = engagementBounty ? Number(tempW2eLikes) : 0;
+  const follows = engagementBounty ? Number(tempW2eFollows) : 0;
+  const totalBounty = Number(tempW2eTotal) * (viewers + commenters + likes + follows);
+  const validBounty = [viewers, commenters, likes, follows].every(n => Number.isInteger(n) && n >= 0 && n <= 0xffffffff)
     && Number(tempW2eTotal) >= 1e-18 && Number.isFinite(totalBounty) && totalBounty > 0;
 
   const inputClass = "w-full h-12 px-4 text-base bg-zinc-800/50 border border-white/20 rounded-xl text-white placeholder:text-zinc-500 outline-none focus:border-white/50";
@@ -1244,6 +1264,40 @@ export function PostAccessToggles({
                 className={cn(inputClass, "[appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none")}
               />
             </div>
+            {engagementBounty && (<>
+            <div className="space-y-2">
+              <label className="flex items-center gap-2 text-sm text-white/70">
+                <Heart className="w-4 h-4" aria-hidden="true" />
+                {t('appTokens.bountyLikesToReward')}
+              </label>
+              <input
+                type="number"
+                inputMode="numeric"
+                step="1"
+                min="0"
+                value={tempW2eLikes}
+                onChange={(e) => setTempW2eLikes(e.target.value.replace(/\.\d*$/, ''))}
+                placeholder={t('appTokens.bountyNumberOfLikes')}
+                className={cn(inputClass, "[appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none")}
+              />
+            </div>
+            <div className="space-y-2">
+              <label className="flex items-center gap-2 text-sm text-white/70">
+                <UserPlus className="w-4 h-4" aria-hidden="true" />
+                {t('appTokens.bountyFollowsToReward')}
+              </label>
+              <input
+                type="number"
+                inputMode="numeric"
+                step="1"
+                min="0"
+                value={tempW2eFollows}
+                onChange={(e) => setTempW2eFollows(e.target.value.replace(/\.\d*$/, ''))}
+                placeholder={t('appTokens.bountyNumberOfFollows')}
+                className={cn(inputClass, "[appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none")}
+              />
+            </div>
+            </>)}
             <div className="space-y-2">
               <label className="text-sm text-white/70">{t('drawers.rewardPerPerson')}</label>
               <input
@@ -1271,6 +1325,7 @@ export function PostAccessToggles({
                 <p className="text-white">{t('appTokens.errorInsufficient')}</p>
               )}
               <p>{_copy("appTokens.bountyAutoPay", { defaultValue: "The first viewers and commenters are paid automatically. Anything unpaid comes back to you after 30 days." })}</p>
+              {engagementBounty && (likes > 0 || follows > 0) && <p>{t('appTokens.bountyHoldNote')}</p>}
             </div>
             ) : (
             <div className="space-y-1 text-xs text-white/75" aria-live="polite">

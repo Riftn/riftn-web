@@ -572,7 +572,7 @@ function MobileCreatorInfo({
             </DrawerHeader>
             <div className="flex flex-col gap-4">
               <div className="space-y-3">
-              {bountyViews && bountyViews > 0 && (
+              {!!(bountyViews && bountyViews > 0) && (
                   <div className="flex items-center gap-3 px-4 py-3 bg-white/5 rounded-xl border border-white/10">
                     <div className="w-8 h-8 rounded-xl bg-white/10 flex items-center justify-center">
                       <Eye className="w-4 h-4 text-white" />
@@ -583,7 +583,7 @@ function MobileCreatorInfo({
                     </div>
                   </div>
                 )}
-                {bountyComments && bountyComments > 0 && (
+                {!!(bountyComments && bountyComments > 0) && (
                   <div className="flex items-center gap-3 px-4 py-3 bg-white/5 rounded-xl border border-white/10">
                     <div className="w-8 h-8 rounded-xl bg-white/10 flex items-center justify-center">
                       <MessageCircle className="w-4 h-4 text-white" />
@@ -4173,7 +4173,7 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, postCre
             </DrawerHeader>
             <div className="flex flex-col gap-4">
               <div className="space-y-3">
-                {video.bountyViews && video.bountyViews > 0 && (
+                {!!(video.bountyViews && video.bountyViews > 0) && (
                   <div className="flex items-center gap-3 px-4 py-3 bg-white/5 rounded-xl border border-white/10">
                     <div className="w-8 h-8 rounded-xl bg-white/10 flex items-center justify-center">
                       <Eye className="w-4 h-4 text-white" />
@@ -4184,7 +4184,7 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, postCre
                     </div>
                   </div>
                 )}
-                {video.bountyComments && video.bountyComments > 0 && (
+                {!!(video.bountyComments && video.bountyComments > 0) && (
                   <div className="flex items-center gap-3 px-4 py-3 bg-white/5 rounded-xl border border-white/10">
                     <div className="w-8 h-8 rounded-xl bg-white/10 flex items-center justify-center">
                       <MessageCircle className="w-4 h-4 text-white" />

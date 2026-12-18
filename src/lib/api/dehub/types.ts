@@ -255,6 +255,8 @@ export interface DeHubNFT {
     isAddBounty?: boolean;
     addBountyFirstXViewers?: number | string;
     addBountyFirstXComments?: number | string;
+    addBountyFirstXLikes?: number | string;
+    addBountyFirstXFollows?: number | string;
     addBountyAmount?: number;
     addBountyTokenSymbol?: string;
     addBountyChainId?: number;
