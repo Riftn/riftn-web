@@ -1,5 +1,5 @@
 import type React from 'react';
-import { AudioLines, AtSign, Crosshair, Gem, Film, Layers, Mail, Rocket, Star, Wand2, Palette, Clapperboard, Flame, Lamp, Ticket, Tv, type LucideIcon, Zap, Anchor, Armchair, Bomb, Handshake, Hourglass, Shield, Siren, TrendingUp, Waves, Target, MessagesSquare, LibraryBig, CandlestickChart, Podcast, Gavel, Folder } from "lucide-react";
+import { AudioLines, AtSign, Crosshair, Gem, Film, Layers, Mail, Rocket, Star, Wand2, Palette, Clapperboard, Flame, Lamp, Ticket, Tv, type LucideIcon, Zap, Anchor, Armchair, Bomb, Handshake, Hourglass, Shield, Siren, TrendingUp, Waves, Target, MessagesSquare, LibraryBig, CandlestickChart, Podcast, Gavel, Folder, Gift } from "lucide-react";
 import BarChart3 from "@/components/ui/cut-icons/stats";
 import CalendarDays from "@/components/ui/cut-icons/events";
 import Coins from "@/components/ui/cut-icons/coins";
@@ -132,7 +132,7 @@ export type ThemeIconKey =
   | 'governance' | 'trophy' | 'notifications' | 'settings' | 'stages'
   | 'assistant' | 'lock' | 'profile' | 'arcade' | 'stores' | 'bounties'
   | 'events' | 'stats' | 'ads' | 'command' | 'email' | 'accounts'
-  | 'usernames' | 'tv' | 'superpowers' | 'boost' | 'dao' | 'debates' | 'moderation' | 'podcasters' | 'staking' | 'bridge' | 'buy' | 'nfts' | 'nftmarket' | 'market' | 'wallet' | 'files' | 'books'
+  | 'usernames' | 'tv' | 'superpowers' | 'boost' | 'dao' | 'debates' | 'moderation' | 'podcasters' | 'staking' | 'bridge' | 'buy' | 'nfts' | 'nftmarket' | 'market' | 'wallet' | 'files' | 'books' | 'jackpot'
   | 'second-wind' | 'comment-anchor' | 'trend-jacker' | 'timeline-bomber'
   | 'signal-flare' | 'flak-jacket' | 'precision-strike' | 'harpoon'
   | 'team-up' | 'front-row' | 'deep-current';
@@ -203,7 +203,7 @@ const SYSTEM_REFRESHED_KEYS = new Set<ThemeIconKey>([
   'trophy', 'notifications', 'settings', 'stages', 'assistant', 'lock', 'profile',
   'arcade', 'stores', 'bounties', 'events', 'stats', 'ads', 'command',
   'email', 'accounts', 'usernames', 'tv', 'superpowers', 'boost',
-  'dao', 'debates', 'moderation', 'podcasters', 'staking', 'bridge', 'buy', 'nfts', 'nftmarket', 'market', 'wallet', 'files', 'books',
+  'dao', 'debates', 'moderation', 'podcasters', 'staking', 'bridge', 'buy', 'nfts', 'nftmarket', 'market', 'wallet', 'files', 'books', 'jackpot',
   'second-wind', 'comment-anchor', 'trend-jacker', 'timeline-bomber',
   'signal-flare', 'flak-jacket', 'precision-strike', 'harpoon',
   'team-up', 'front-row', 'deep-current',
@@ -282,6 +282,7 @@ const THEME_KEY_GLYPHS: Record<ThemeIconKey, LucideIcon> = {
   wallet: WalletGlyph,
   files: Folder,
   books: LibraryBig,
+  jackpot: Gift,
 };
 
 /** Colourful's own glossy pack (one colour per menu group). Keys it lacks use System's. */

@@ -189,7 +189,7 @@ const OG_CARD_ROUTES = new Set([
   'connect', 'connect/chatgpt', 'connect/claude', 'communities',
   'stages', 'guide', 'build', 'pricing', 'depin',
   'builder', 'creator', 'editor', 'feedbuilder', 'work',
-  'affiliate', 'premium', 'governance', 'leaderboard', 'dao', 'packs', 'filters', 'debates', 'nftmarket', 'tv-app', 'podcasters', 'moderation',
+  'affiliate', 'premium', 'governance', 'leaderboard', 'dao', 'packs', 'filters', 'debates', 'nftmarket', 'tv-app', 'podcasters', 'moderation', 'jackpot',
   'top-100', 'music', 'tv', 'cinema',
   'glossary', 'bridge', 'agents', 'assistant',
   'creators', 'jobs', 'apk', 'download', 'admin-manual',
@@ -1218,6 +1218,7 @@ const SECTION_PAGES = {
 <li><a href="${APP_URL}/music/binary-metal">Binary Metal: Text to Metal Riff</a></li>
 <li><a href="${APP_URL}/podcasters">Bring your podcast to Riftn</a></li>
 <li><a href="${APP_URL}/moderation">Decentralized moderation</a></li>
+<li><a href="${APP_URL}/jackpot">The Christmas Jackpot</a></li>
 <li><a href="${APP_URL}/tv-app">Riftn on your TV</a></li>
 <li><a href="${APP_URL}/raffle">Riftn Prize Draws</a></li>
 <li><a href="${APP_URL}/nftmarket">Riftn NFT Market</a></li>
@@ -2031,6 +2032,23 @@ ${DEHUB_APP_PAGE.faq.map(({ q, a }) => `<h3>${q}</h3>\n<p>${a}</p>`).join('\n')}
 <p><a href="${APP_URL}/podcasters">Make your free profile</a></p>
 <p><a href="${APP_URL}/affiliate">See your invite stats</a></p>
 <p><a href="${APP_URL}/build">Send us feedback</a></p>`,
+  },
+  // The Christmas Jackpot: 1,000 token entry, one winner, provably fair draw.
+  // Copy mirrors en.json jackpotPage.
+  'jackpot': {
+    title: "The Christmas Jackpot: one winner takes it all | Riftn",
+    description: "Enter the Riftn Christmas Jackpot for 1,000 tokens. One entry per account, one winner takes the whole pot at midnight on Christmas Day (CET). Provably fair draw, paid out automatically.",
+    heading: "The Christmas Jackpot",
+    bodyHtml: `<p>Everyone pays the same entry. At midnight on Christmas Day (CET) one person is drawn and takes the whole pot. No fees, nothing taken off.</p>
+<h2>How it works</h2>
+<ul><li>Entry is 1,000 tokens. One entry per account, and every player has the same chance.</li>
+<li>100% of the pot goes to one winner. No fees.</li>
+<li>Entries close at the draw time: 25 December, 00:00 CET.</li>
+<li>The winner is paid automatically into their balance, and everyone gets a notification.</li>
+<li>If the event is called off, every entry is paid back.</li></ul>
+<h2>Provably fair</h2>
+<p>Before anyone joined, a secret number was locked in and its sha256 fingerprint published. At the draw the player list is locked and its fingerprint published, then a public random number from the drand League of Entropy beacon, which nobody can know in advance, picks the winner. Anyone can redo the maths on the page.</p>
+<p><a href="${APP_URL}/jackpot">Open the Christmas Jackpot</a></p>`,
   },
   // Decentralized moderation: downvoted posts, hidden chat lines, bans and
   // community ban appeals. Copy mirrors en.json moderationPage.

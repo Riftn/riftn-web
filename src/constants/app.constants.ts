@@ -34,7 +34,7 @@ import Vault from "@/components/ui/cut-icons/staking";
 import Map from "@/components/ui/cut-icons/guide";
 import BarChart3 from "@/components/ui/cut-icons/stats";
 import Gamepad2 from "@/components/ui/cut-icons/arcade";
-import { Gavel, Folder, BookOpen as BooksIcon } from "lucide-react";
+import { Gavel, Folder, Gift, BookOpen as BooksIcon } from "lucide-react";
 import MarketBasket from "@/components/ui/cut-icons/market";
 import Megaphone from "@/components/ui/cut-icons/advertising";
 
@@ -92,6 +92,8 @@ export const NAV_ITEMS: NavItem[] = [
   { icon: Vote, label: 'Governance', path: '/governance' },
   // Decentralized Moderation: community downvotes, bans and ban appeals.
   { icon: Gavel, label: 'Moderation', path: '/moderation' },
+  // The Christmas Jackpot: 1,000 token entry, one winner (pages/app/JackpotPage).
+  { icon: Gift, label: 'Christmas Jackpot', path: '/jackpot', themedIcon: 'jackpot' },
   { icon: Landmark, label: 'DAO', path: '/dao' },
   { icon: Target, label: 'Bounties', path: '/work' },
   { icon: Handshake, label: 'Affiliate', path: '/affiliate' },
