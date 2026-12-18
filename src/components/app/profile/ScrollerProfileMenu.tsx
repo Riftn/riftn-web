@@ -20,7 +20,9 @@ export function ScrollerProfileMenu() {
       <SheetTrigger asChild>
         <button type="button" aria-label={t('profileDrawer.profileMenu')}
           className="pointer-events-auto absolute right-2 top-1 z-10 grid size-12 place-items-center text-foreground">
-          <Menu className="size-6" />
+          <span data-on-media data-keep-dark className="grid size-9 place-items-center rounded-full bg-black/65 text-white">
+            <Menu className="size-6" />
+          </span>
         </button>
       </SheetTrigger>
       {open && <DrawerRows close={() => setOpen(false)} />}
