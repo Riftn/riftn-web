@@ -18,7 +18,7 @@ type RGB = [number, number, number];
 
 export function frostKind(theme: string | undefined): FrostKind | null {
   if (!theme || !(MENU_FROST_THEMES as readonly string[]).includes(theme)) return null;
-  return theme === 'winter' || theme === 'hazy' || theme === 'osaka' || theme === 'jungle' ? theme : 'plain';
+  return theme === 'hazy' || theme === 'osaka' || theme === 'jungle' ? theme : 'plain';
 }
 
 const ACCENT: Record<Exclude<FrostKind, 'plain'>, [RGB, RGB]> = {
