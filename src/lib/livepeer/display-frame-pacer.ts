@@ -7,6 +7,22 @@ type FrameGenerator = new (options: { kind: 'video' }) => MediaStreamTrack & {
   writable: WritableStream<VideoFrame>;
 };
 
+/** The frame pump's latest five-second reading, for the host's health reports. */
+export interface DisplayPacerStats {
+  inFps: number;
+  outFps: number;
+  repeats: number;
+  avgWriteMs: number;
+  maxWriteMs: number;
+}
+
+let latestStats: DisplayPacerStats | null = null;
+
+/** The running screen share's pump reading, or null when none is running. */
+export function displayPacerStats(): DisplayPacerStats | null {
+  return latestStats;
+}
+
 export interface DisplayFramePacer {
   track: MediaStreamTrack;
   syncEnabled: () => void;
@@ -61,9 +77,17 @@ export function paceDisplayFrames(
     source.removeEventListener('ended', syncEnabled);
     frameWorker.terminate();
     output.stop();
+    latestStats = null;
   };
   frameWorker.onerror = onFailure;
-  frameWorker.onmessage = onFailure;
+  frameWorker.onmessage = ({ data }: MessageEvent) => {
+    if (data && typeof data === 'object' && data.type === 'stats') {
+      const { inFps, outFps, repeats, avgWriteMs, maxWriteMs } = data as DisplayPacerStats & { type: string };
+      latestStats = { inFps, outFps, repeats, avgWriteMs, maxWriteMs };
+      return;
+    }
+    onFailure();
+  };
   source.addEventListener('mute', syncEnabled);
   source.addEventListener('unmute', syncEnabled);
   source.addEventListener('ended', syncEnabled);

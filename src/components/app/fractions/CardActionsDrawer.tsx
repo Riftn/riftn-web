@@ -10,7 +10,7 @@
  */
 
 import { useTranslation } from 'react-i18next';
-import { ChevronRight, ExternalLink, Tag } from 'lucide-react';
+import { ChevronRight, Eye, EyeOff, ExternalLink, Tag } from 'lucide-react';
 import Send from '@/components/ui/cut-icons/send';
 import { Drawer, DrawerContent, DrawerDescription, DrawerHeader, DrawerTitle } from '@/components/ui/drawer';
 import { formatCount } from '@/lib/format-count';
@@ -24,6 +24,10 @@ interface CardActionsDrawerProps {
   onList: (card: TradingCardData) => void;
   onTransfer: (card: TradingCardData) => void;
   onOpenPost: (card: TradingCardData) => void;
+  /** This card is off the profile list right now. */
+  hidden?: boolean;
+  /** Take the card off the profile list (you keep it), or put it back. */
+  onToggleHidden?: (card: TradingCardData, hide: boolean) => void;
 }
 
 function ActionRow({
@@ -65,7 +69,7 @@ function ActionRow({
   );
 }
 
-export function CardActionsDrawer({ card, onClose, onList, onTransfer, onOpenPost }: CardActionsDrawerProps) {
+export function CardActionsDrawer({ card, onClose, onList, onTransfer, onOpenPost, hidden = false, onToggleHidden }: CardActionsDrawerProps) {
   const { t } = useTranslation();
   const title = card?.title?.trim() || (card ? t('fractions.postNumber', { id: card.tokenId }) : '');
 
@@ -108,6 +112,19 @@ export function CardActionsDrawer({ card, onClose, onList, onTransfer, onOpenPos
                 hint={t('fractions.giftHint', { defaultValue: 'They go straight from your wallet to theirs.' })}
                 onClick={() => onTransfer(card)}
               />
+              {onToggleHidden && (
+                <ActionRow
+                  data-card-action={hidden ? 'show' : 'remove'}
+                  icon={hidden ? <Eye className="h-5 w-5" /> : <EyeOff className="h-5 w-5" />}
+                  title={hidden
+                    ? t('cards.showOnList', { defaultValue: 'Show on my list' })
+                    : t('cards.removeFromList', { defaultValue: 'Remove from list' })}
+                  hint={hidden
+                    ? t('cards.showOnListHint', { defaultValue: 'Visitors see this card on your profile again.' })
+                    : t('cards.removeFromListHint', { defaultValue: 'Hides it from your profile. You still own it.' })}
+                  onClick={() => onToggleHidden(card, !hidden)}
+                />
+              )}
               <button
                 type="button"
                 onClick={() => onOpenPost(card)}

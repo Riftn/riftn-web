@@ -18,7 +18,7 @@ import { DhbCoin } from '@/components/app/DhbAmount';
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from '@/components/ui/drawer';
 import { Button } from '@/components/ui/button';
 import { Slider } from '@/components/ui/slider';
-import { Loader2, Tag, AlertTriangle } from 'lucide-react';
+import { Loader2, Tag, AlertTriangle, Gavel } from 'lucide-react';
 import Gift from '@/components/ui/cut-icons/gifts';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
@@ -28,6 +28,7 @@ import { useFractionListings, TOTAL_FRACTIONS } from '@/hooks/use-fraction-marke
 import { useTokenPrices } from '@/hooks/use-token-prices';
 import { useAuth } from '@/contexts/AuthContext';
 import dehubCoin from '@/assets/dehub-coin.png';
+import { WholeSaleForm } from './WholeSaleDrawer';
 
 interface SellFractionsDrawerProps {
   tokenId: string;
@@ -53,6 +54,8 @@ export function SellFractionsDrawer({
   const createListing = useCreateListing();
   // "Give away free" lists at price 0: people claim, you approve each one.
   const [free, setFree] = useState(false);
+  // "Whole post": all 1,000 fractions as one lot, fixed price or auction.
+  const [whole, setWhole] = useState(false);
 
   const { data: balance, isLoading: loadingBalance } = useFractionBalance(tokenId, chainId);
   const { data: listings = [] } = useFractionListings(tokenId);
@@ -72,6 +75,7 @@ export function SellFractionsDrawer({
 
   const held = balance ?? 0;
   const sellable = Math.max(0, held - alreadyListed);
+  const canWhole = held >= TOTAL_FRACTIONS && alreadyListed === 0;
 
   // The cheapest ask on the book — the number a seller is actually pricing
   // against, and the closest thing this market has to a spot price.
@@ -89,6 +93,7 @@ export function SellFractionsDrawer({
     setQuantity.initialize(sellable > 0 ? Math.max(1, Math.floor(sellable / 10)) : 0);
     setPrice.initialize(floorPrice ? String(floorPrice) : '');
     setFree(false);
+    setWhole(false);
     // Only when the drawer opens; re-running on every balance tick would fight
     // the user's own edits.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -147,6 +152,7 @@ export function SellFractionsDrawer({
           ) : (
             <>
               {/* Quantity */}
+              {!whole && (
               <div className="space-y-3">
                 <div className="flex items-baseline justify-between">
                   <label className="text-sm text-white/60">{t('fractions.howMany')}</label>
@@ -187,26 +193,47 @@ export function SellFractionsDrawer({
                   ))}
                 </div>
               </div>
+              )}
 
-              {/* Sell or give away */}
-              <div className="grid grid-cols-2 gap-1 p-1 rounded-xl bg-white/5 border border-white/10" role="tablist">
+              {/* Sell, give away, or sell the whole post */}
+              <div className={cn('grid gap-1 p-1 rounded-xl bg-white/5 border border-white/10', canWhole ? 'grid-cols-3' : 'grid-cols-2')} role="tablist">
                 {[false, true].map((isFree) => (
                   <button
                     key={String(isFree)}
                     type="button"
                     role="tab"
-                    aria-selected={free === isFree}
-                    onClick={() => setFree(isFree)}
+                    aria-selected={!whole && free === isFree}
+                    onClick={() => { setWhole(false); setFree(isFree); }}
                     className={cn(
                       'h-9 rounded-lg text-sm font-medium flex items-center justify-center gap-1.5 transition-colors',
-                      free === isFree ? 'bg-white/15 text-white' : 'text-white/50 hover:text-white/80',
+                      !whole && free === isFree ? 'bg-white/15 text-white' : 'text-white/50 hover:text-white/80',
                     )}
                   >
                     {isFree ? <Gift className="w-4 h-4" /> : <Tag className="w-4 h-4" />}
                     {isFree ? t('fractions.modeFree') : t('fractions.modeSell')}
                   </button>
                 ))}
+                {canWhole && (
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={whole}
+                    onClick={() => { setWhole(true); setFree(false); }}
+                    className={cn(
+                      'h-9 rounded-lg text-sm font-medium flex items-center justify-center gap-1.5 transition-colors',
+                      whole ? 'bg-white/15 text-white' : 'text-white/50 hover:text-white/80',
+                    )}
+                  >
+                    <Gavel className="w-4 h-4" />
+                    {t('wholeSale.tab', 'Whole post')}
+                  </button>
+                )}
               </div>
+
+              {whole ? (
+                <WholeSaleForm tokenId={tokenId} chainId={chainId} post={post} onDone={() => { onOpenChange(false); onSuccess?.(); }} />
+              ) : (
+              <>
 
               {/* Price */}
               {!free && (
@@ -280,6 +307,8 @@ export function SellFractionsDrawer({
                     : <><Tag className="w-4 h-4 mr-2" />{t('fractions.listNFractions', { count: quantity })}</>
                 )}
               </Button>
+              </>
+              )}
             </>
           )}
         </div>

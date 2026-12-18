@@ -13,6 +13,7 @@ import { useTranslation as _useCopy } from 'react-i18next';
  */
 
 import { LiveDot } from '@/components/app/live/LiveDot';
+import { displayPacerStats } from '@/lib/livepeer/display-frame-pacer';
 import { useState, useRef, useEffect, useCallback, lazy, Suspense } from 'react';
 import { useTranslation } from 'react-i18next';
 import { SwitchCamera, Cable, ScreenShare, ScreenShareOff, PictureInPicture2, Move, Wand2, Palette, Heart, Loader2, AlertTriangle, SignalLow, LayoutTemplate, Layers, SlidersHorizontal, ChevronLeft } from "lucide-react";
@@ -680,6 +681,7 @@ export function GoLiveBroadcaster({
         limitation: sample.limitation,
         rttMs: sample.rttMs,
         visibility: document.visibilityState,
+        ...(screenTrack && { pump: displayPacerStats() }),
         ...(screenTrack && {
           displaySurface: displaySurfaceOf(screenTrack),
           displayMuted: screenTrack.muted,
