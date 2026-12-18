@@ -100,7 +100,7 @@ function WinterScene({ pathname }: { pathname: string }) {
         x: Math.random() * width,
         y: initial ? Math.random() * height : -5,
         r: .75 + depth * 2.15,
-        vy: .36 + depth * .9,
+        vy: .2 + depth * .5,
         vx: 0,
         o: .38 + depth * .5,
         phase: Math.random() * Math.PI * 2,
@@ -225,11 +225,11 @@ function WinterScene({ pathname }: { pathname: string }) {
         }
         f.vx *= drag;
         if (f.vy > 1.6) f.vy *= settle;
-        const minFall = .36 + (f.r - .75) * .42;
+        const minFall = .2 + (f.r - .75) * .23;
         if (f.vy < minFall) f.vy = minFall;
 
         f.y += f.vy * step;
-        f.x += (f.vx + wind + Math.sin(f.phase + elapsed * .00086) * .21) * step;
+        f.x += (f.vx + wind + Math.sin(f.phase + elapsed * .00055) * .2) * step;
         if (f.x < -10) f.x = width + 10;
         if (f.x > width + 10) f.x = -10;
 
@@ -344,11 +344,27 @@ function WinterScene({ pathname }: { pathname: string }) {
     };
 
     // Also repaint once on resize or a live change to Reduce Motion.
+    // The first paint draws one still frame; falling starts once the page has
+    // loaded and gone idle, so the snow never competes with the first content.
+    let started = false;
     const sync = () => {
       if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
       lastNow = 0;
-      rafRef.current = document.hidden || isFeedScrolling() ? null : requestAnimationFrame(tick);
+      rafRef.current = document.hidden || isFeedScrolling() ? null : requestAnimationFrame(started ? tick : paintOnce);
     };
+    const paintOnce = (now: number) => {
+      tick(now);
+      if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
+      rafRef.current = null;
+    };
+    let idleHandle = 0;
+    const begin = () => {
+      const idle = (window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number }).requestIdleCallback;
+      const go = () => { started = true; sync(); };
+      idleHandle = idle ? idle(go, { timeout: 2500 }) : window.setTimeout(go, 1200);
+    };
+    if (document.readyState === 'complete') begin();
+    else window.addEventListener('load', begin, { once: true });
     // Mobile browser chrome can resize the viewport throughout a swipe.
     // Keep the last frame intact until the viewport has settled.
     const onResize = () => {
@@ -367,6 +383,9 @@ function WinterScene({ pathname }: { pathname: string }) {
     window.addEventListener('resize', onResize);
 
     return () => {
+      window.removeEventListener('load', begin);
+      const cancelIdle = (window as Window & { cancelIdleCallback?: (h: number) => void }).cancelIdleCallback;
+      if (cancelIdle) cancelIdle(idleHandle); else window.clearTimeout(idleHandle);
       unsubscribe();
       stopWatching();
       reduced.removeEventListener('change', sync);
