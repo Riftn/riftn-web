@@ -114,6 +114,9 @@ html [data-media-tabs] {
   background: currentColor;
 }
 
+[data-media-profile="scroller"]:not(:has([data-profile-cover])) [data-channel-info] {
+  padding-top: 58px;
+}
 [data-media-profile="scroller"] [data-channel-info] {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
@@ -152,19 +155,19 @@ html [data-media-tabs] {
   overflow-wrap: anywhere;
 }
 [data-media-profile="scroller"] [data-channel-controls] > [data-profile-actions] {
-  order: -2;
-  grid-column: 1;
+  order: -3;
+  grid-column: 1 / -1;
   margin: 0;
   align-self: center;
   justify-content: flex-start;
 }
 [data-media-profile="scroller"] [data-profile-body] > [data-profile-expand] {
-  order: -2;
-  grid-column: 2;
-  justify-self: end;
+  order: -1;
+  grid-column: 1 / -1;
+  justify-self: stretch;
 }
 [data-media-profile="scroller"] [data-profile-actions] button { border-radius: 9px; }
-[data-media-profile="scroller"] .profile-summary-bio { order: -1; margin-top: 0; text-align: start; }
+[data-media-profile="scroller"] .profile-summary-bio { order: -2; margin-top: 0; text-align: start; }
 html[data-theme="scroller"] [data-profile-image-grid] { --profile-photo-radius: 0px; gap: 1px; }
 html[data-theme="scroller"] [data-profile-pull-body] [data-profile-content] { padding-inline: 0; }
 

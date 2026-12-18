@@ -1597,6 +1597,10 @@
     "seoDescription": "Vois les vues, j’aime et pourboires de tes publications Riftn cette semaine, jour par jour, par rapport à la semaine dernière."
   },
   "nav": {
+    "profileMenu": "Menu du profil",
+    "personalTools": "Outils personnels",
+    "creationTools": "Outils de création et d’entreprise",
+    "settingsPrivacy": "Paramètres et confidentialité",
     "nftMarket": "NFT et fractions",
     "dropToPinHome": "Déposez ici pour épingler à l'accueil",
     "dropToUnpinHome": "Déposez ici pour retirer de l'accueil",
