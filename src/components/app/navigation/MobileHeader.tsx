@@ -104,6 +104,7 @@ export function MobileHeader({ isOpen, onOpenChange, children }: MobileHeaderPro
   // home feed's only top chrome; the header stays mounted, hidden, for its menu
   // drawer.
   const islandBar = theme === 'immersive';
+  const mediaMenu = islandBar || theme === 'scroller';
   const { data: unreadCount } = useUnreadNotificationCount();
   const { data: customUnread } = useCustomUnreadCount();
   const totalNotifUnread = (unreadCount?.total ?? 0) + (customUnread ?? 0);
@@ -235,13 +236,17 @@ export function MobileHeader({ isOpen, onOpenChange, children }: MobileHeaderPro
                 the bottom of what is actually on screen. On iOS Safari that
                 pushed the top of the menu — the search field — off the top of
                 the screen, with no way to scroll it back into view. */}
-            <DrawerContent glass data-menu-frost className="h-[85dvh] max-h-[85dvh]" style={keyboardStyle ?? undefined} aria-describedby={undefined}>
-              <Suspense fallback={null}><MenuFrost edge="sheet" /></Suspense>
+            <DrawerContent
+              glass={!mediaMenu}
+              data-menu-frost={mediaMenu ? undefined : ''}
+              data-media-menu={mediaMenu ? theme : undefined}
+              className="h-[85dvh] max-h-[85dvh]" style={keyboardStyle ?? undefined} aria-describedby={undefined}>
+              {!mediaMenu && <Suspense fallback={null}><MenuFrost edge="sheet" /></Suspense>}
               <DrawerTitle className="sr-only">{t('sidebar.searchMenu')}</DrawerTitle>
               {/* Column, not a scroller: the menu pins its profile + search to
                   the top and its account actions to the bottom, and scrolls
                   only the tiles between them — same as the app. */}
-              <div className="flex min-h-0 flex-1 flex-col px-4 pt-4 pb-[max(0.625rem,env(safe-area-inset-bottom))]">
+              <div className="flex min-h-0 flex-1 flex-col px-4 pt-4 pb-[calc(0.625rem_+_env(safe-area-inset-bottom,0px))]">
                 {children}
               </div>
             </DrawerContent>
