@@ -24,6 +24,37 @@ describe('useStickyNavVisibility', () => {
     vi.unstubAllGlobals();
   });
 
+  it('reads the initial scroll position after layout and ignores detached observers', async () => {
+    const callbacks: (() => void)[] = [];
+    const disconnect = vi.fn();
+    vi.stubGlobal('ResizeObserver', class {
+      constructor(callback: () => void) { callbacks.push(callback); }
+      observe() {}
+      disconnect = disconnect;
+    });
+    const read = vi.fn(() => scrollY);
+    Object.defineProperty(window, 'scrollY', { configurable: true, get: read });
+    const { useScrollDirection } = await import('../use-scroll-direction');
+    const view = renderHook(() => useScrollDirection());
+    expect(read).not.toHaveBeenCalled();
+    scrollY = 500;
+    act(() => callbacks[callbacks.length - 1]());
+    expect(read).toHaveBeenCalledOnce();
+    expect(disconnect).toHaveBeenCalled();
+    act(() => {
+      scrollY = 400;
+      window.dispatchEvent(new Event('scroll'));
+      flushFrame();
+    });
+    expect(view.result.current).toBe(true);
+    view.unmount();
+    const next = renderHook(() => useScrollDirection());
+    next.unmount();
+    read.mockClear();
+    callbacks[callbacks.length - 1]();
+    expect(read).not.toHaveBeenCalled();
+  });
+
   it('waits for content to cover the pill gap and only returns at the top', async () => {
     const nav = document.createElement('div');
     nav.dataset.feedNavOuter = '';

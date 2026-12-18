@@ -65,6 +65,7 @@ import { GlobalDropZoneProvider, useGlobalDropZone } from '@/hooks/use-global-dr
 // (TV player, etc.), so importing it here would drag all of them — and their
 // dependencies — into the eager entry bundle. This once cost 540 kB of hls.js.
 import { RadioPlayerProvider } from '@/hooks/use-radio-player';
+import { ActiveRadio, ActiveUpload, SignedInSession } from './SessionSurfaces';
 import { CoinPlacementProvider } from '@/hooks/use-coin-placement';
 import { SidebarCollapseProvider, useSidebarCollapse } from '@/contexts/SidebarCollapseContext';
 import { AutoplayProvider } from '@/contexts/AutoplayContext';
@@ -751,16 +752,14 @@ function AppLayoutContent({ children }: AppLayoutContentProps) {
       <StickyNavHideSync />
       <PillRouteMotion />
 
-      <Suspense fallback={null}>
+      <ActiveRadio>
         <RadioMiniPlayer />
-      </Suspense>
+      </ActiveRadio>
       <StageMiniPlayer />
       <StageRecordingMiniPlayer />
-      {/* Mounted always but lazily: it renders nothing until a video post is
-          being prepared, and keeps its store off the boot path. */}
-      <Suspense fallback={null}>
+      <ActiveUpload>
         <PostProcessingDock />
-      </Suspense>
+      </ActiveUpload>
       {hasPoppedOutAudio && (
         <Suspense fallback={null}>
           <AudioPostMiniPlayer />
@@ -781,9 +780,9 @@ function AppLayoutContent({ children }: AppLayoutContentProps) {
       {/* DMs opened from a profile, a listing or a share sheet dock here
           instead of navigating the reader off the page. */}
       <DmDockMount />
-      <Suspense fallback={null}>
+      <SignedInSession>
         <OnlinePresenceHost />
-      </Suspense>
+      </SignedInSession>
       {teamSessionLive && (
         <Suspense fallback={null}>
           <TeamSessionPill />
@@ -848,13 +847,13 @@ export function AppLayout({ children }: AppLayoutProps) {
                       </KidsModeGate>
                       <FloatingPiPOverlay />
                       <FloatingChartPiPOverlay />
-                      <Suspense fallback={null}>
+                      <SignedInSession>
                         <UserFeedbackSurvey />
-                      </Suspense>
+                      </SignedInSession>
                       <NewMemberRegistrar />
-                      <Suspense fallback={null}>
+                      <SignedInSession>
                         <ShippedFeatureNotificationModal />
-                      </Suspense>
+                      </SignedInSession>
                       {/* December: a short snowy intro, once per person. */}
                       <ChristmasIntroGate />
                      </OnboardingChecklistProvider>
