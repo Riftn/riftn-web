@@ -88,7 +88,9 @@ export function tipVoiceLang(text: string, viewerLang: string | null | undefined
   return SCRIPT_OF_LANG[base] ? 'en' : viewer;
 }
 
-const queue: string[] = [];
+type Line = { text: string; host?: symbol };
+const queue: Line[] = [];
+let current: Line | undefined;
 let draining = false;
 /** Viewers who have turned tip readings off. Also honoured by a muted player. */
 let enabled = true;
@@ -98,7 +100,7 @@ let cutCurrent: (() => void) | null = null;
 /** Turn tip readings on or off for this tab. Stops anything mid-sentence. */
 export function setTipTtsEnabled(on: boolean): void {
   enabled = on;
-  if (!on) stopTipTts();
+  if (!on) cancelLines(undefined);
 }
 
 export function isTipTtsEnabled(): boolean {
@@ -107,6 +109,7 @@ export function isTipTtsEnabled(): boolean {
 
 /** Cut the current reading and drop anything waiting. */
 export function stopTipTts(): void {
+  current = undefined;
   queue.length = 0;
   if (cutCurrent) {
     synth()?.cancel();
@@ -122,15 +125,18 @@ async function drain(): Promise<void> {
   if (draining) return;
   draining = true;
   try {
-    while (queue.length > 0 && enabled) {
-      const text = queue.shift();
-      if (!text) break;
+    while (queue.length > 0) {
+      const line = queue.shift();
+      if (!line) break;
+      if (!line.host && !enabled) continue;
+      current = line;
+      const { text } = line;
       try {
         const s = synth();
         if (!s) continue;
         const lang = tipVoiceLang(text, viewerLanguage());
         const voice = pickVoice(await loadVoices(), lang);
-        if (!voice || !enabled) continue;
+        if (!voice || current !== line) continue;
         await speakLine(s, text, voice);
       } catch {
         // One unreadable message must not stall the ones behind it, and a
@@ -138,6 +144,7 @@ async function drain(): Promise<void> {
       }
     }
   } finally {
+    current = undefined;
     draining = false;
   }
 }
@@ -177,9 +184,52 @@ export function speakTipMessage(message: string | undefined | null): void {
   if (!enabled) return;
   const text = sanitiseTtsText(message);
   if (!text) return;
-  queue.push(text);
+  enqueueLine({ text });
+}
+
+function enqueueLine(line: Line) {
+  queue.push(line);
   while (queue.length > MAX_QUEUE) queue.shift();
   void drain();
+}
+
+// A feed player can mute itself behind the studio. It must not mute the host.
+function cancelLines(host: symbol | undefined) {
+  for (let i = queue.length - 1; i >= 0; i--) {
+    if (queue[i].host === host) queue.splice(i, 1);
+  }
+  if (!current || current.host !== host) return;
+  current = undefined;
+  if (cutCurrent) {
+    const done = cutCurrent;
+    synth()?.cancel();
+    done();
+  }
+}
+
+/** One reader per broadcast. Only the payment confirmation may feed it. */
+export function createHostTipReader() {
+  const host = Symbol();
+  const recent = new Set<string>();
+  return {
+    stop: () => cancelLines(host),
+    confirmed(payment: { paidAmount?: unknown; transactionHash?: unknown; message?: unknown }) {
+      const amount = Number(payment?.paidAmount);
+      if (!Number.isFinite(amount) || amount <= 0 || typeof payment?.message !== "string") return;
+      const text = sanitiseTtsText(payment.message);
+      if (!text) return;
+      const hash = typeof payment.transactionHash === "string" ? payment.transactionHash.trim().toLowerCase() : "";
+      if (hash) {
+        if (recent.has(hash)) return;
+        recent.add(hash);
+        if (recent.size > 256) {
+          const first = recent.values().next();
+          if (!first.done) recent.delete(first.value);
+        }
+      }
+      enqueueLine({ text, host });
+    },
+  };
 }
 
 let primeArmed = false;

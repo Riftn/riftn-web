@@ -1,5 +1,44 @@
-import { describe, it, expect } from 'vitest';
-import { sanitiseTtsText, tipVoiceLang, MAX_TTS_CHARS } from '@/lib/live/tip-tts';
+import { describe, it, expect, vi, afterEach } from 'vitest';
+import { sanitiseTtsText, tipVoiceLang, MAX_TTS_CHARS, createHostTipReader, setTipTtsEnabled } from '@/lib/live/tip-tts';
+
+const speak = vi.hoisted(() => vi.fn((line: SpeechSynthesisUtterance) => line.onend?.call(line, {} as SpeechSynthesisEvent)));
+vi.mock('@/hooks/dub-preference', () => ({
+  synth: () => ({ speak, cancel: vi.fn() }),
+  loadVoices: async () => [],
+  pickVoice: () => ({ lang: 'en' }),
+  primeSpeech: vi.fn(),
+}));
+
+describe('host tip speech', () => {
+  afterEach(() => {
+    setTipTtsEnabled(true);
+    vi.unstubAllGlobals();
+    speak.mockClear();
+  });
+  it('only reads paid, nonempty lines once despite a muted background player', async () => {
+    vi.stubGlobal('SpeechSynthesisUtterance', class { constructor(public text: string) {} });
+    setTipTtsEnabled(false);
+    const host = createHostTipReader();
+    host.confirmed({ message: 'unpaid' });
+    host.confirmed({ paidAmount: 0, message: 'zero' });
+    host.confirmed({ paidAmount: Infinity, message: 'invalid' });
+    host.confirmed({ paidAmount: 2, message: 'https://example.com' });
+    host.confirmed({ paidAmount: '42', transactionHash: '0xABC', message: 'Hi https://example.com Mike' });
+    host.confirmed({ paidAmount: 42, transactionHash: '0xabc', message: 'duplicate' });
+    await new Promise(resolve => setTimeout(resolve, 0));
+    expect(speak.mock.calls.map(([line]) => line.text)).toEqual(['Hi Mike']);
+    host.stop();
+  });
+  it('drops pending lines during voice selection when the host leaves', async () => {
+    vi.stubGlobal('SpeechSynthesisUtterance', class { constructor(public text: string) {} });
+    const host = createHostTipReader();
+    host.confirmed({ paidAmount: 1, message: 'first' });
+    host.confirmed({ paidAmount: 2, message: 'second' });
+    host.stop();
+    await new Promise(resolve => setTimeout(resolve, 0));
+    expect(speak).not.toHaveBeenCalled();
+  });
+});
 
 describe('sanitiseTtsText', () => {
   it('keeps an ordinary message intact', () => {

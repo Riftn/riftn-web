@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next';
 import i18n from '@/i18n';
 import { useFormDraft } from '@/hooks/use-form-draft';
 import { Loader2, ImagePlus, MonitorPlay, ScreenShare, Cable, Users } from "lucide-react";
+import { primeSpeech } from '@/hooks/dub-preference';
 import { Switch } from "@/components/ui/switch";
 import Radio from "@/components/ui/cut-icons/live";
 import Copy from "@/components/ui/cut-icons/copy";
@@ -71,6 +72,7 @@ import { requestDisplayCapture } from '@/lib/livepeer/display-capture';
 
 // The host's view of the room while streaming from an encoder. Lazy: it is
 // heavy and only needed once the stream exists.
+const EncoderEffects = React.lazy(() => import('@/components/app/live/EncoderEffects'));
 const LivePostChat = React.lazy(() =>
   import('@/components/app/cards/LivePostChat').then((m) => ({ default: m.LivePostChat }))
 );
@@ -784,6 +786,7 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream, ini
 
   const handleStartStream = async () => {
     if (screenInApp) return;
+    primeSpeech();
     if (!title.trim()) {
       toast.error(t('goLive.enterTitle'));
       return;
@@ -1342,7 +1345,9 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream, ini
           // of the broadcast off the top of the screen.
           liveFullScreen
             ? 'h-[100dvh] max-h-[100dvh] mt-0 rounded-none px-0 pb-0'
-            : 'max-h-[90dvh] px-4 pb-8',
+            : isMobile
+              ? 'mt-0 h-[100dvh] max-h-[100dvh] rounded-none px-4 pt-[env(safe-area-inset-top)] pb-[max(1rem,env(safe-area-inset-bottom))]'
+              : 'max-h-[90dvh] px-4 pb-8',
           // Tucked away, not closed: the broadcaster underneath holds the
           // live connection, so it stays mounted and only stops being seen.
           docked && 'invisible pointer-events-none'
@@ -1392,7 +1397,7 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream, ini
 
         <div
           className={cn(
-            'flex-1 custom-scrollbar',
+            'min-h-0 flex-1 custom-scrollbar',
             // The broadcaster positions itself against this box, and a
             // scrolling parent would let the floating controls drift off the
             // bottom of a portrait video.
@@ -1808,7 +1813,12 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream, ini
                   {/* The same room viewers chat in, so a host streaming from
                       OBS sees chat here instead of opening the post in a tab. */}
                   {streamData.tokenId != null && (
-                    <div className="flex h-[420px] min-h-0 flex-col [&>div]:mt-0 [&>div]:border-t-0 [&>div]:pt-0">
+                    <div className="relative flex h-[420px] min-h-0 flex-col [&>div]:mt-0 [&>div]:border-t-0 [&>div]:pt-0">
+                      {streamData.streamId && (
+                        <Suspense fallback={null}>
+                          <EncoderEffects key={streamData.streamId} streamId={streamData.streamId} />
+                        </Suspense>
+                      )}
                       <Suspense fallback={<div className="flex flex-1 items-center justify-center"><Loader2 className="h-5 w-5 animate-spin text-white/60" /></div>}>
                         <LivePostChat tokenId={String(streamData.tokenId)} streamId={streamData.streamId ?? undefined} isHost menuInDrawer />
                       </Suspense>
