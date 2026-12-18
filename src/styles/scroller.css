@@ -259,11 +259,11 @@ html[data-theme="scroller"] [data-shorts-seek-slot] .origin-left { background-co
   html[data-theme="scroller"] [data-scroller-rail] { gap: 0; bottom: 42px; }
 }
 
-html[data-theme="scroller"] [data-room-tip] {
+html[data-theme="scroller"] [data-room-tip]:not([data-live-overlay] *) {
   order: 3; width: auto; min-width: 64px; padding: 0 10px; border-radius: 24px;
   background: var(--scroller-accent); color: var(--scroller-ink-on); gap: 4px; font-size: 13px; font-weight: 700;
 }
-html[data-theme="scroller"] [data-room-tip]::after { content: attr(aria-label); }
+html[data-theme="scroller"] [data-room-tip]:not([data-live-overlay] *)::after { content: attr(aria-label); }
 html[data-theme="scroller"] [data-live-chat-box] { border-radius: 24px; background: #15151588; }
 html[data-theme="scroller"] [data-points-gift-line] { color: var(--scroller-accent); }
 
