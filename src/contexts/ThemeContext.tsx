@@ -131,7 +131,7 @@ function readStoredHues(): Record<string, number> {
 
 const ThemeContext = createContext<ThemeContextValue | undefined>(undefined);
 
-export function ThemeProvider({ children }: { children: ReactNode }) {
+export function ThemeProvider({ children, preview }: { children: ReactNode; preview?: 'scroller' | 'immersive' }) {
   const [savedTheme, setThemeState] = useState<string>(() => {
     if (typeof window === 'undefined') return 'system';
     const stored = window.localStorage.getItem(THEME_STORAGE_KEY) || 'system';
@@ -168,7 +168,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
       window.removeEventListener('focus', recheck);
     };
   }, [halloween]);
-  const baseTheme = halloween ? HALLOWEEN_THEME : savedTheme;
+  const baseTheme = preview ?? (halloween ? HALLOWEEN_THEME : savedTheme);
 
   // What paints the app: the chosen look, or its dark twin while a live room is open.
   const theme = darkHolds > 0 ? DARK_TWIN[baseTheme] ?? baseTheme : baseTheme;

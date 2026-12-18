@@ -55,6 +55,7 @@ import { ClientNavigateBridge } from "@/components/app/ClientNavigateBridge";
 import { HomeShellSkeleton, SeededProfileSkeleton } from "@/components/app/PageSkeletons";
 import { DocsLoadingSkeleton } from "@/components/DocsLoadingSkeleton";
 import { ThemePreviewProvider, ThemeProvider, useAppTheme } from "@/contexts/ThemeContext";
+import { isReservedUsername } from "@/lib/reserved-usernames";
 import { UserPreferencesProvider } from "@/contexts/UserPreferencesContext";
 import { lazyWithRetry } from "@/lib/lazy-with-retry";
 
@@ -1275,6 +1276,18 @@ function RouteErrorBoundary({ children }: { children: ReactNode }) {
   return <ErrorBoundary resetKey={location.pathname}>{children}</ErrorBoundary>;
 }
 
+// A public profile can be previewed in either media layout without changing
+// the visitor's preferences. Account themes always win after sign-in.
+function RouteTheme({ children }: { children: ReactNode }) {
+  const { pathname, search } = useLocation();
+  const { isAuthenticated, isLoading } = useAuth();
+  const handle = /^\/([\w.-]+)\/?$/.exec(pathname)?.[1];
+  const choice = !isAuthenticated && !isLoading && handle && search.includes('previewTheme=') && !isReservedUsername(handle)
+    ? new URLSearchParams(search).get('previewTheme') : null;
+  const preview = choice === 'scroller' || choice === 'immersive' ? choice : undefined;
+  return <ThemeProvider preview={preview}>{children}</ThemeProvider>;
+}
+
 const App = () => (
   <HelmetProvider>
     <I18nextProvider i18n={i18nInstance}>
@@ -1349,7 +1362,7 @@ const App = () => (
                 <Suspense fallback={<WalletLoader />}>
                   <WalletProviders>
                     <UserPreferencesProvider>
-                    <ThemeProvider>
+                    <RouteTheme>
                       <OptimisticPostsProvider>
                         <TooltipProvider>
                           {/* The animated canvas is purely decorative — a WebGL
@@ -1388,7 +1401,7 @@ const App = () => (
                           <AppContent />
                         </TooltipProvider>
                       </OptimisticPostsProvider>
-                    </ThemeProvider>
+                    </RouteTheme>
                     </UserPreferencesProvider>
                   </WalletProviders>
                 </Suspense>
