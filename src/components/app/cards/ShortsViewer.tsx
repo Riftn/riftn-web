@@ -2238,8 +2238,9 @@ export function ShortsViewer({ scrollerHeader, onFeedMenu, onPullRefresh, feedOp
                   className={cn("relative z-10 mx-4 mt-1 h-11 empty:hidden pointer-events-auto", autoFade(inInfo), (showComments || chromeInert) && "pointer-events-none")}
                 />
 
-                {/* The CC overlay needs a persistent portal while its menu is closed. */}
-                {scrollerPost ? (
+                {/* The CC overlay needs a persistent portal while its menu is closed.
+                    The phone side layout has no tool row under the scrubber either. */}
+                {scrollerPost || (side && isMobile) ? (
                   playableVideo && <div ref={setCaptionSlot} data-shorts-caption-slot hidden />
                 ) : (
                 <div
@@ -3215,14 +3216,25 @@ export function ShortsViewer({ scrollerHeader, onFeedMenu, onPullRefresh, feedOp
           )}
           
           {side && !watch && (
-            <button
-              onClick={() => setShareSheetOpen(true)}
-              className="absolute top-3 right-3 z-20 flex h-11 w-11 items-center justify-center text-white"
-              aria-label={t('feedView.more')}
-              data-shorts-more-top
-            >
-              <MoreHorizontal className="w-6 h-6 text-white drop-shadow-lg" />
-            </button>
+            <div className="absolute top-3 right-3 z-20 flex items-center">
+              {/* Sound stays one tap away now the tool row is gone. */}
+              <button
+                onClick={handleSpeakerClick}
+                className="flex h-11 w-11 items-center justify-center text-white"
+                aria-label={speakerSilent ? _copy("copy.ce4ee4efc5e3", { defaultValue: "Unmute" }) : _copy("copy.8dd6857baf02", { defaultValue: "Mute" })}
+                data-shorts-sound-top
+              >
+                {speakerSilent ? <VolumeX className="w-6 h-6 text-white drop-shadow-lg" /> : <Volume2 className="w-6 h-6 text-white drop-shadow-lg" />}
+              </button>
+              <button
+                onClick={() => setShareSheetOpen(true)}
+                className="flex h-11 w-11 items-center justify-center text-white"
+                aria-label={t('feedView.more')}
+                data-shorts-more-top
+              >
+                <MoreHorizontal className="w-6 h-6 rotate-90 text-white drop-shadow-lg" />
+              </button>
+            </div>
           )}
           {/* The player's own buttons live in the bottom stack (see `phoneStack`). */}
         </motion.div>

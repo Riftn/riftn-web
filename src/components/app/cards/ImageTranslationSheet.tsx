@@ -33,6 +33,8 @@ interface ImageTranslationSheetProps {
     sourceLang: string;
     hasText: boolean;
   } | null;
+  /** Opened from the Moments viewer, which sits above every other layer. */
+  aboveMoment?: boolean;
 }
 
 export function ImageTranslationSheet({
@@ -41,6 +43,7 @@ export function ImageTranslationSheet({
   isLoading,
   error,
   result,
+  aboveMoment,
 }: ImageTranslationSheetProps) {
   const { t: _copy } = _useCopy();
   const [showOriginal, setShowOriginal] = useState(false);
@@ -51,7 +54,7 @@ export function ImageTranslationSheet({
 
   return (
     <Drawer open={isOpen} onOpenChange={(open) => !open && onClose()}>
-      <DrawerContent column glass className="max-h-[70dvh] overflow-hidden">
+      <DrawerContent column glass className={aboveMoment ? "max-h-[70dvh] overflow-hidden z-[2147482010]" : "max-h-[70dvh] overflow-hidden"} overlayClassName={aboveMoment ? "z-[2147482009]" : undefined}>
         <DrawerHeader className="border-b border-white/10 pb-3">
           <div className="flex items-center justify-between">
             <DrawerTitle className="text-white font-semibold flex items-center gap-2">
