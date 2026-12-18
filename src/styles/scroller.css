@@ -70,40 +70,79 @@ html[data-theme="scroller"] {
   scroll-snap-align: start;
   scroll-snap-stop: always;
 }
+.scroller-live-pager {
+  --discovery-height: min(50%, max(calc(168px + env(safe-area-inset-top)), 26%));
+}
 .scroller-live-intro {
-  height: 50%;
-  background: radial-gradient(ellipse at center, #301720, #09090b 80%);
+  height: var(--discovery-height);
+  padding: env(safe-area-inset-top) 12px 0;
+  background: #000;
+  color: #fff;
+}
+.scroller-live-intro h1 {
+  margin: 0 44px;
+  font-family: inherit;
+  font-weight: 700;
+  font-size: 17px;
+  line-height: 44px;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.scroller-live-start {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: 16px;
+  width: 88px;
+  padding-top: 10px;
+  gap: 9px;
+  font-size: 13px;
+  font-weight: 500;
 }
-.scroller-live-start {
-  background: var(--scroller-accent);
-  color: #000;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-size: 17px;
-  font-weight: 700;
-  min-height: 48px;
-  padding: 0 36px;
-  border-radius: 12px;
-}
-.scroller-live-back {
+.scroller-live-camera, .scroller-live-back, .scroller-live-grip {
   position: absolute;
-  top: calc(env(safe-area-inset-top) + 8px);
-  left: 10px;
   display: grid;
   place-items: center;
+}
+.scroller-live-camera {
+  right: -2px;
+  bottom: -2px;
+  width: 21px;
+  height: 21px;
+  background: #ff1765;
+  border-radius: 50%;
+  border: 2px solid #000;
+}
+.scroller-live-back {
+  top: env(safe-area-inset-top);
+  right: 6px;
   width: 44px;
   height: 44px;
-  background: #0006;
-  border-radius: 50%;
 }
-@media (max-height: 440px) {
-  .scroller-live-intro > svg { display: none; }
+.scroller-live-grip {
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 76px;
+  height: 44px;
+  color: #bbb;
+}
+.scroller-live-grip svg {
+  background: #222;
+  width: 64px;
+  height: 19px;
+  border-radius: 10px;
+}
+.scroller-live-empty {
+  height: calc(100% - var(--discovery-height));
+  display: grid;
+  place-items: center;
+  color: #ccc;
+}
+@media (max-height: 340px) {
+  .scroller-live-start { flex-direction: row; width: auto; padding-top: 0; }
+  .scroller-live-grip { display: none; }
 }
 .scroller-head {
   position: absolute;

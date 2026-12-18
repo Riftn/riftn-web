@@ -23,6 +23,7 @@ interface Props {
   stream: LiveStream;
   /** On screen: the viewer is in the room. */
   isActive: boolean;
+  preview?: boolean;
   /** Close the Shorts viewer (the room's close button). */
   onClose: () => void;
 }
@@ -52,7 +53,7 @@ function useKeepChatGestures(active: boolean) {
   return ref;
 }
 
-export const LiveSwipeSlide = memo(function LiveSwipeSlide({ stream, isActive, onClose }: Props) {
+export const LiveSwipeSlide = memo(function LiveSwipeSlide({ stream, isActive, onClose, preview }: Props) {
   const { t } = useTranslation();
   const { data: overlay } = useStreamOverlay(stream.streamId, true);
   const crop = overlay?.verticalCrop?.enabled ? overlay.verticalCrop : null;
@@ -64,6 +65,7 @@ export const LiveSwipeSlide = memo(function LiveSwipeSlide({ stream, isActive, o
         <LiveStreamCard
           stream={stream}
           immersive
+          roomPreview={preview}
           swipeFeed={{ onClose, verticalCrop: crop }}
           chatSlot={
             <Suspense fallback={null}>
