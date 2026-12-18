@@ -25,7 +25,7 @@ import { useTranslation as _useCopy } from 'react-i18next';
  * seller said they would send them" into a tracked obligation with a deadline.
  */
 
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQueryClient, type QueryClient } from '@tanstack/react-query';
 import i18n from 'i18next';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
@@ -478,6 +478,58 @@ export function useSettleTrade() {
   return { deliver, pay, decline };
 }
 
+type AcceptedOffer = { success: boolean; trade: FractionTrade; tokens?: boolean };
+
+/**
+ * One send per accepted offer, same guard as deliveries: a second tap (or a
+ * second screen showing the offer) joins the running send, a send recorded on
+ * this device is confirmed instead of repeated, and a send that started in the
+ * last few minutes blocks a new one unless the wallet said no.
+ */
+const acceptsInFlight = new Map<string, Promise<AcceptedOffer>>();
+async function acceptOnce(offer: FractionOffer, walletAddress: string, queryClient: QueryClient): Promise<AcceptedOffer> {
+  const key = `offer:${offer.id}`;
+  // Paid in tokens: hold the buyer's tokens BEFORE sending anything, so a
+  // seller never hands over fractions to someone who can't pay.
+  const tokens = Number(offer.price_per_fraction) > 0 && (await fractionTokensOn(queryClient));
+  let hash = rememberedSend(key);
+  if (!hash) {
+    if (sendingRecently(key)) {
+      throw new Error(_translateCopy('fractions.sendStillOnItsWay', { defaultValue: 'This send is still on its way. Give it a few minutes, then try again.' }));
+    }
+    if (tokens) await holdFractionOffer(offer.id);
+    const { transferFractions } = await import('@/lib/contracts/fraction-transfer');
+    markSending(key);
+    let result;
+    try {
+      result = await transferFractions(
+        offer.token_id,
+        walletAddress,
+        offer.buyer_address,
+        offer.quantity,
+        (offer.chain_id || 8453) as ChainId,
+      );
+    } catch (error) {
+      if (walletRefused(error)) clearSending(key);
+      throw error;
+    }
+    if (!result?.hash) throw new Error(_translateCopy("copy.1f204df4182c", { defaultValue: "Transaction was not submitted" }));
+    hash = result.hash;
+    rememberSend(key, hash);
+  }
+
+  const accepted = await confirmWithRetry<{ success: boolean; trade: FractionTrade }>(
+    { action: 'accept-offer', offerId: offer.id },
+    walletAddress,
+    hash,
+    'sent',
+  );
+  // Release the hold to the seller now; the server's settle job does it
+  // within a minute anyway if this call is missed.
+  if (tokens && accepted.trade?.id) await payFractionTradeWithAppTokens(accepted.trade.id).catch(() => undefined);
+  return { ...accepted, tokens };
+}
+
 /**
  * Respond to an offer.
  *
@@ -491,32 +543,13 @@ export function useOfferResponse() {
   const { walletAddress } = useAuth();
 
   const accept = useMutation({
-    mutationFn: async (offer: FractionOffer): Promise<{ success: boolean; trade: FractionTrade; tokens?: boolean }> => {
-      if (!walletAddress) throw new Error(_translateCopy("copy.c8f4628f861e", { defaultValue: "Sign in to accept this offer" }));
-      // Paid in tokens: hold the buyer's tokens BEFORE sending anything, so a
-      // seller never hands over fractions to someone who can't pay.
-      const tokens = Number(offer.price_per_fraction) > 0 && (await fractionTokensOn(queryClient));
-      if (tokens) await holdFractionOffer(offer.id);
-      const { transferFractions } = await import('@/lib/contracts/fraction-transfer');
-      const result = await transferFractions(
-        offer.token_id,
-        walletAddress,
-        offer.buyer_address,
-        offer.quantity,
-        (offer.chain_id || 8453) as ChainId,
-      );
-      if (!result?.hash) throw new Error(_translateCopy("copy.1f204df4182c", { defaultValue: "Transaction was not submitted" }));
-
-      const accepted = await confirmWithRetry<{ success: boolean; trade: FractionTrade }>(
-        { action: 'accept-offer', offerId: offer.id },
-        walletAddress,
-        result.hash,
-        'sent',
-      );
-      // Release the hold to the seller now; the server's settle job does it
-      // within a minute anyway if this call is missed.
-      if (tokens && accepted.trade?.id) await payFractionTradeWithAppTokens(accepted.trade.id).catch(() => undefined);
-      return { ...accepted, tokens };
+    mutationFn: (offer: FractionOffer): Promise<AcceptedOffer> => {
+      if (!walletAddress) return Promise.reject(new Error(_translateCopy("copy.c8f4628f861e", { defaultValue: "Sign in to accept this offer" })));
+      const running = acceptsInFlight.get(offer.id);
+      if (running) return running;
+      const run = acceptOnce(offer, walletAddress, queryClient).finally(() => acceptsInFlight.delete(offer.id));
+      acceptsInFlight.set(offer.id, run);
+      return run;
     },
     onSuccess: (data) => {
       invalidateFractionQueries(queryClient, data.trade?.token_id);

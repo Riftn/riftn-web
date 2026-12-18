@@ -198,9 +198,15 @@ import type { LiveStream } from '@/types/feed.types';
 import { publicChatShareTokenId } from '@/lib/live-public-chat-share';
 import '@/styles/live-frame-ios.css';
 
+
 import { formatCount } from '@/lib/format-count';
 import Pencil from "@/components/ui/cut-icons/edit";
 import { applyOptimisticEdit } from '@/lib/optimistic-edit';
+
+/** Height of the band above the live action row where a tap counts as a missed heart. */
+const HEART_SAFE_ZONE = 72;
+/** For this long after a tap on the action row, a picture tap is a missed heart too. */
+const HEART_SAFE_MS = 900;
 const logger = createLogger('LiveStreamCard');
 /** Width the picture keeps beside the fullscreen chat column (w-[min(380px,40%)]). */
 const CHAT_BESIDE_STYLE: React.CSSProperties = { width: 'calc(100% - min(380px, 40%))' };
@@ -614,9 +620,19 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
     if (hidden) setTransportVisible(false);
     setChromeHidden(hidden);
   }, []);
+  // A thumb hammering the heart drifts up off the button. A tap in the band
+  // just above the action row, or right after a tap on it, is a missed heart,
+  // not a request to clear the screen.
+  const heartRowRef = useRef<HTMLDivElement | null>(null);
+  const heartTappedAt = useRef(0);
   const onPictureClick = (e: React.MouseEvent<HTMLDivElement>) => {
     e.stopPropagation();
     if (keyboardOpen || Date.now() - chromeToggledAt.current < 400) return;
+    if (!chromeHidden) {
+      if (Date.now() - heartTappedAt.current < HEART_SAFE_MS) return;
+      const row = heartRowRef.current?.getBoundingClientRect();
+      if (row && row.height > 0 && e.clientY >= row.top - HEART_SAFE_ZONE && e.clientY <= row.bottom) return;
+    }
     const box = e.currentTarget.getBoundingClientRect();
     const center = Math.abs(e.clientX - box.left - box.width / 2) <= box.width / 4
       && Math.abs(e.clientY - box.top - box.height / 2) <= box.height / 6;
@@ -3128,7 +3144,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
               // rotate buttons: the gift/share/thumb row would squeeze the
               // message box to a few letters there, so it is left out.
               chromeHidden && clearedChat ? null : (
-              <div className="flex items-center gap-2">
+              <div ref={heartRowRef} onPointerDown={() => { heartTappedAt.current = Date.now(); }} className="flex items-center gap-2">
               <ActionBar
                 compact
                 onShareToPublicChat={shareToPublicChat}
