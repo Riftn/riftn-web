@@ -330,7 +330,7 @@ export function LivePostChat({ tokenId, streamId: liveStreamId, isOffline: offli
   // The send key stays mounted while it folds away.
   const [keyLeaving, setKeyLeaving] = useState(false);
   useEffect(() => { setPhoto(null); }, [streamId, replyTo?.id]);
-  const showSend = typing || !!newMessage.trim() || !!photo;
+  const showSend = !isOffline && (typing || !!newMessage.trim() || !!photo);
   const wasShowingSendRef = useRef(showSend);
   useEffect(() => {
     if (wasShowingSendRef.current && !showSend) {
@@ -1246,9 +1246,9 @@ export function LivePostChat({ tokenId, streamId: liveStreamId, isOffline: offli
             what you type. Nothing is ever on this row that the viewer is not
             about to use. */}
         <div ref={composeRowRef} className="flex items-end gap-2">
-        <div className="relative flex-1 min-w-0">
+        <div className="relative flex-1 min-w-0" data-live-composer={overlay ? '' : undefined}>
 
-          {replyTo && (
+          {!isOffline && replyTo && (
             <div
               data-keep-dark={overlay ? '' : undefined}
               data-live-reply-quote
@@ -1290,7 +1290,7 @@ export function LivePostChat({ tokenId, streamId: liveStreamId, isOffline: offli
           )}
           <ChatLinkTextarea
             ref={textareaRef}
-            value={newMessage}
+            value={isOffline ? '' : newMessage}
             onChange={(e) => {
               const cursorPos = e.target.selectionStart;
               const val = e.target.value;
@@ -1350,14 +1350,16 @@ export function LivePostChat({ tokenId, streamId: liveStreamId, isOffline: offli
               />
             )}
             {canPickEmoji && (
-              <EmojiPicker
-                label={t('emojiPicker.tabEmoji', { defaultValue: 'Emoji' })}
-                overVideo={overlay}
-                onEmojiSelect={(emoji) => {
-                  setNewMessage((draft) => draft + emoji);
-                  mention.handleClose();
-                }}
-              />
+              <div data-live-emoji className="contents">
+                <EmojiPicker
+                  label={t('emojiPicker.tabEmoji', { defaultValue: 'Emoji' })}
+                  overVideo={overlay}
+                  onEmojiSelect={(emoji) => {
+                    setNewMessage((draft) => draft + emoji);
+                    mention.handleClose();
+                  }}
+                />
+              </div>
             )}
             {/* No voice notes over a broadcast. The row is the stream's and
                 it is already three buttons and a message box wide; holding
