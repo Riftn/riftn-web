@@ -56,6 +56,23 @@ it.each(['missing', 'broken', 'slow'] as const)('shows the initial for a %s avat
   }
 });
 
+it('ends reduced-motion sign-in without a reveal timer or avatar flight', () => {
+  const match = window.matchMedia;
+  window.matchMedia = (query) => ({ ...match(query), matches: true });
+  try {
+    const view = render(<SignInHandoff />);
+    act(() => setSignInSheetState(sheet, 'waiting'));
+    expect(screen.getByRole('status')).toHaveTextContent('loginModal.signingIn');
+    auth.isAuthenticated = true;
+    auth.user = { address: 'alice', username: 'alice' };
+    act(() => setSignInSheetState(sheet, 'closed'));
+    view.rerender(<SignInHandoff />);
+    expect(screen.queryByRole('status')).toBeNull();
+  } finally {
+    window.matchMedia = match;
+  }
+});
+
 it('clears the waiting animation after closing a signed-in wallet sheet', () => {
   auth.isAuthenticated = true;
   auth.user = { address: 'alice', username: 'alice' };

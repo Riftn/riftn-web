@@ -343,6 +343,7 @@ export function LoginModal({ open, onOpenChange }: LoginModalProps) {
 
       <div className={`login-stack-scroll flex flex-col flex-1 min-h-0 overflow-y-auto overflow-x-hidden overscroll-contain px-2.5 ${stackSheet ? '' : 'pb-4'}`}>
         <LoginShortsStack
+          active={open && !waitingForSession}
           headline={step === 'two-factor' ? {
             top: t('twoFactor.stackTop', 'One more step'),
             accent: t('twoFactor.stackAccent', 'Enter your app code.'),

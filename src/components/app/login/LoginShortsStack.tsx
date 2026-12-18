@@ -8,7 +8,7 @@ import { shouldSkipInlineAutoplay } from '@/lib/embedded-browser';
 import { loginClipLanes } from '@/lib/login-clip-lanes';
 import { LOGIN_CLIP_IDS } from './login-clip-assets';
 import { useIsMobile } from '@/hooks/use-mobile';
-import { useLoginLook, type LoginLook } from '@/lib/login-look';
+import { useMediaQuery } from '@/hooks/use-media-query';
 import '@/styles/login-stack.css';
 
 type ClipName = typeof LOGIN_CLIP_IDS[number];
@@ -22,9 +22,7 @@ type ClipName = typeof LOGIN_CLIP_IDS[number];
  * opening frame were most of the delay between tap and sheet. Until its first
  * frame is ready the tile stays plain; the clip then fades in over it. Once built, a clip stays so drifting back does not refetch.
  *
- * In browsers that support inline autoplay, reduced motion only stops the lanes drifting
- * (login-stack.css): it used to swap every clip for its still frame, which is
- * what people with Reduce Motion or Windows' "Animation effects" off saw.
+ * Reduced motion keeps the stills and stops the lanes.
  * The wall is decoration behind the sign-in form, never a player: a clip only
  * shows once it is actually playing, it never takes taps, and when the
  * browser refuses to start it on its own (iPhone Low Power Mode, in-app
@@ -78,6 +76,7 @@ function stillSettled() {
 
 const Clip = memo(function Clip({ name, blur, postersOnly }: { name: ClipName; blur?: string; postersOnly: boolean }) {
   const tileRef = useRef<HTMLDivElement>(null);
+  const posterRef = useRef<HTMLImageElement>(null);
   const ref = useRef<HTMLVideoElement>(null);
   const [loaded, setLoaded] = useState(false);
   const [visible, setVisible] = useState(false);
@@ -91,13 +90,21 @@ const Clip = memo(function Clip({ name, blur, postersOnly }: { name: ClipName; b
     stillSettled();
   };
   useEffect(() => {
-    if (postersOnly) return;
+    if (postersOnly) {
+      setReady(false);
+      setVisible(false);
+      return;
+    }
     let live = true;
     void whenLogoReady().then(() => { if (live) setLogoIn(true); });
-    stillCounted.current = true;
-    stillStarted();
+    // A cached poster can finish before effects run or while motion is off.
+    if (!posterRef.current?.complete) {
+      stillCounted.current = true;
+      stillStarted();
+    }
     const allIn = () => { if (live) setStillIn(true); };
     stillsListeners.add(allIn);
+    queueMicrotask(() => { if (!stillsPending) allIn(); });
     // A still that never arrives must not hold the clips back for good.
     const t = setTimeout(allIn, 5000);
     return () => { live = false; clearTimeout(t); stillsListeners.delete(allIn); settleStill(); };
@@ -145,6 +152,7 @@ const Clip = memo(function Clip({ name, blur, postersOnly }: { name: ClipName; b
       style={blur ? { backgroundImage: `url(${blur})` } : undefined}
     >
       <img
+        ref={posterRef}
         src={`/login-stack/${name}.jpg`}
         alt=""
         aria-hidden="true"
@@ -181,7 +189,7 @@ const Clip = memo(function Clip({ name, blur, postersOnly }: { name: ClipName; b
 function Lane({ clips, reverse, blurs, postersOnly }: { clips: ClipName[]; reverse?: boolean; blurs: Record<string, string> | null; postersOnly: boolean }) {
   return (
     <div className={reverse ? 'login-stack__lane login-stack__lane--down' : 'login-stack__lane'}>
-      {[...clips, ...clips].map((name, i) => <Clip key={i} name={name} blur={blurs?.[name]} postersOnly={postersOnly} />)}
+      {[...clips, ...clips].map((name, i) => <Clip key={`${i}-${name}`} name={name} blur={blurs?.[name]} postersOnly={postersOnly} />)}
     </div>
   );
 }
@@ -196,46 +204,33 @@ export interface LoginStackHeadline {
 }
 
 
-/**
- * The Riftn wordmark and the headline as one lit sign, in the look picked in
- * Settings → Appearance (Tube TV, VHS tape, LED wall or Hologram). VHS draws a
- * second copy that its tracking tear drags sideways.
- */
-export function LoginSign({ headline, look: forced, className }: { headline?: LoginStackHeadline; look?: LoginLook; className?: string }) {
+function LoginSign({ headline }: { headline?: LoginStackHeadline }) {
   const { t } = useTranslation();
-  const picked = useLoginLook();
-  const look = forced ?? picked;
-  const top = headline?.top ?? t('loginStack.headlineTop', 'You will own everything');
-  const accent = headline?.accent ?? t('loginStack.headlineAccent', 'and be happy.');
-  const sign = (copy: boolean) => (
-    <div className={copy ? 'login-stack__sign login-stack__sign--tear' : 'login-stack__sign'} aria-hidden={copy || undefined}>
-      <div className="login-stack__logo" role={copy ? undefined : 'img'} aria-label={copy ? undefined : 'Riftn'}>
+  return (
+    <div className="login-stack__title">
+      <div className="login-stack__logo" role="img" aria-label="Riftn">
         <span className="login-stack__logo-mark" />
       </div>
-      {copy ? (
-        <div className="login-stack__headline text-white">
-          {top}
-          <span className="login-stack__accent">{accent}</span>
-        </div>
-      ) : (
-        <h2 className="login-stack__headline text-white">
-          {top}
-          <span className="login-stack__accent">{accent}</span>
-        </h2>
-      )}
-    </div>
-  );
-  return (
-    <div className={className ? `login-stack__title ${className}` : 'login-stack__title'} data-look={look}>
-      {sign(false)}
-      {look === 'vhs' && sign(true)}
+      <h2 className="login-stack__headline">
+        {headline?.top ?? t('loginStack.headlineTop', 'You will own everything')}
+        <span>{headline?.accent ?? t('loginStack.headlineAccent', 'and be happy.')}</span>
+      </h2>
     </div>
   );
 }
 
-export function LoginShortsStack({ headline }: { headline?: LoginStackHeadline } = {}) {
+export function LoginShortsStack({ headline, active = true }: { headline?: LoginStackHeadline; active?: boolean } = {}) {
   const isMobile = useIsMobile();
-  const postersOnly = shouldSkipInlineAutoplay();
+  const reduced = useMediaQuery('(prefers-reduced-motion: reduce)');
+  const [hidden, setHidden] = useState(() => typeof document !== 'undefined' && document.hidden);
+  useEffect(() => {
+    const sync = () => setHidden(document.hidden);
+    document.addEventListener('visibilitychange', sync);
+    sync();
+    return () => document.removeEventListener('visibilitychange', sync);
+  }, []);
+  const paused = !active || hidden || reduced;
+  const postersOnly = paused || shouldSkipInlineAutoplay();
   const count = DESKTOP_LANES;
   const [lanes] = useState(() => loginClipLanes(LOGIN_CLIP_IDS, Math.random, 12));
   // The blurred frames (about 15 KB) and the wordmark load with the sheet, not with every page.
@@ -252,7 +247,7 @@ export function LoginShortsStack({ headline }: { headline?: LoginStackHeadline }
     ? [selected.slice(0, 4), selected.slice(4, 8)]
     : Array.from({ length: count }, (_, i) => selected.slice(i * perLane, (i + 1) * perLane));
   return (
-    <div className="login-stack" data-login-stack>
+    <div className="login-stack" data-login-stack data-paused={paused || undefined}>
       <div className="login-stack__lanes" aria-hidden="true">
         {columns.map((clips, index) => <Lane key={index} clips={clips} reverse={index % 2 === 1} blurs={blurs} postersOnly={postersOnly} />)}
       </div>

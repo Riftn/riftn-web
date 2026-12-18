@@ -33,6 +33,7 @@ import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/contexts/AuthContext';
 import { useSignInSheetState } from '@/lib/sign-in-handoff';
+import { useMediaQuery } from '@/hooks/use-media-query';
 import { buildAvatarUrl } from '@/lib/media-url';
 import { BadgeIcon } from '@/components/app/BadgeIcon';
 import { ARRIVAL_INTRO_MS, useArrivalLook, type ArrivalLook } from '@/lib/arrival-look';
@@ -210,11 +211,12 @@ export function SignInHandoff() {
   const { isAuthenticated, user, requiresUsername } = useAuth();
   const { t } = useTranslation();
   const preferredLook = useArrivalLook();
+  const reduced = useMediaQuery('(prefers-reduced-motion: reduce)');
   // Warm the drawn look while the sheet is up. If it is still unavailable when
   // the handoff starts, keep the Rift for this run so reveal and flight stay in sync.
   useEffect(() => {
-    if (sheet !== 'closed' && isConceptLook(preferredLook)) void loadConcepts();
-  }, [sheet, preferredLook]);
+    if (!reduced && sheet !== 'closed' && isConceptLook(preferredLook)) void loadConcepts();
+  }, [sheet, preferredLook, reduced]);
   const [phase, setPhase] = useState<Phase>('idle');
   const [look, setLook] = useState<ArrivalLook>('rift');
   const idle = phase === 'idle';
@@ -258,7 +260,12 @@ export function SignInHandoff() {
       armed.current = !signedIn;
       if (!signedIn) arrived.current = false;
     }
-    if (sheet === 'waiting') {
+    if (reduced) {
+      armed.current = false;
+      setPhase('idle');
+      setFlight(undefined);
+      setPhoto(undefined);
+    } else if (sheet === 'waiting') {
       setFlight(undefined);
       setPhase((p) => (p === 'idle' || p === 'leaving' ? 'waiting' : p));
     } else if (sheet === 'open') {
@@ -270,7 +277,7 @@ export function SignInHandoff() {
     }
     // `signedIn` is read, not followed: only the sheet moving matters here.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [sheet]);
+  }, [sheet, reduced]);
 
   // A sign-up, not a log-in: the arrival is only for accounts that exist.
   useEffect(() => {
@@ -385,13 +392,12 @@ export function SignInHandoff() {
     const fly = (startedAt: number) => {
       const from = frameRef.current?.getBoundingClientRect();
       const target = sheetGone ? findOwnPicture() : null;
-      const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-      if (!target && phone && sheetGone && !reduced && Date.now() - startedAt < 700) {
+      if (!target && phone && sheetGone && Date.now() - startedAt < 700) {
         retry = window.setTimeout(() => fly(startedAt), 100);
         return;
       }
-      if (!from || !target || reduced) { setPhase('leaving'); return; }
-      const to = target.getBoundingClientRect();
+      const to = target?.getBoundingClientRect();
+      if (!from?.width || !target || !to?.width) { setPhase('leaving'); return; }
       const scale = to.width / from.width;
       const dx = to.left + to.width / 2 - (from.left + from.width / 2);
       const dy = to.top + to.height / 2 - (from.top + from.height / 2);
@@ -425,6 +431,18 @@ export function SignInHandoff() {
     return () => window.clearTimeout(timer);
   }, [phase]);
 
+  if (reduced) {
+    if (sheet !== 'waiting') return null;
+    return createPortal(
+      <div className="signin-rift" role="status" aria-live="polite">
+        <div className="signin-rift__veil" aria-hidden />
+        <div className="signin-rift__stage">
+          <span className="signin-rift__status">{t('loginModal.signingIn', 'Signing you in…')}</span>
+        </div>
+      </div>,
+      document.body,
+    );
+  }
   if (phase === 'idle') return null;
 
   const opened = phase === 'open' || phase === 'flying' || (phase === 'leaving' && arrived.current);
