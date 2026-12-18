@@ -23,7 +23,10 @@ it.each([
       __DEHUB_FEED__: { then: (fn: (data: unknown) => void) => fn({ result: [{ postType: 'video', imageUrl }] }) },
     },
     sessionStorage: { getItem: () => null },
+    navigator: { connection: { saveData: false } },
     document: {
+      hidden: false,
+      documentElement: { dataset: {} },
       createElement: () => ({ setAttribute: () => undefined }),
       head: { appendChild: (link: { href: string }) => hints.push(link.href) },
     },

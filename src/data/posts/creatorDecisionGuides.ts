@@ -26,7 +26,7 @@ Imagine a music producer asking listeners to choose the next track. The most imp
 | --- | --- | --- |
 | Announce a show | Publish a post for followers | Share a cast with an embedded Mini App |
 | Run the session | Go live from a camera or OBS and read chat | Pick a compatible app or build the experience with the SDK |
-| Ask for support | For built-in tips, a host keeps 90 of 100 units at standard or 99 at Megalodon before other costs | For a custom checkout, verify app fees and wallet prompts in the Mini App |
+| Where Riftn fits for creator payments | Choose Riftn for a tip during the show, a subscription for regulars or pay-per-view access to a single release. A 100-unit tip leaves 90 at standard or 99 at Megalodon before other costs | Choose a Farcaster Mini App when you want to design your own checkout. Check its fees and wallet requirements |
 | Bring people back | Post the next date to followers | A saved Mini App can request notification permission |
 
 Farcaster’s [Mini Apps documentation](https://miniapps.farcaster.xyz/) describes how developers distribute and re-engage users. A feature in one Mini App tells you little about the fees or moderation policies of another. Check the product your audience will open.
@@ -119,7 +119,17 @@ A DAO selling access to a workshop and a DAO building its own membership app hav
 
 The [Lens V3 repository](https://github.com/lens-protocol/lens-v3) describes separate Group, Graph, Feed and Namespace primitives. Group membership is one part of the design. Your application still needs to enforce access to the media itself.
 
-## Set up a DAO workshop
+## DAO setup for token-gated channels, member rewards and governance
+
+Choose Riftn if a holder group and a gated replay meet your needs. Choose Lens if your developers need to build custom membership rules into an app. Before announcing a start time, allow for a test with two accounts and a full voting period under your DAO’s rules.
+
+| Role | Decision before launch | Test |
+| --- | --- | --- |
+| Channel moderator | Which token qualifies a member? | Try joining with a qualifying wallet and one below the minimum |
+| Treasurer | Who earns a reward for watching? | Budget 40 tokens for 20 eligible viewers at 2 each, plus any quoted fees |
+| Voting member | Who can change the channel policy? | Publish the motion, voting deadline and quorum. Record the result before changing access |
+
+### Set up a DAO workshop
 
 1. Choose a channel for announcements. Publish the membership rule, support contact and date of the next vote there. A private discussion and a gated recording need separate checks.
 2. For a token-gated session, specify the asset, network and minimum balance. Only use a gate that verifies those conditions. A subscription is an alternative if the group agrees to it.
@@ -172,13 +182,16 @@ Open **Go live** and choose your video source. Set the title, check the preview 
 
 Riftn requests a quote for the selected network. A sponsored transaction can have a different out-of-pocket cost from an external wallet transaction. Read the displayed total, including whether it covers gas. If you change networks, check the new quote. A bounty budget is an additional commitment.
 
-| Publishing route | What you pay | What you can verify |
-| --- | --- | --- |
-| Publish without a mint | No mint fee or network gas for a mint | The post URL, without a new token |
-| Sponsored mint, where offered | The quoted total after sponsorship. Check whether any mint fee remains | The receiving address on the transaction, even if another account paid gas |
-| External wallet mint | The quoted mint fee plus any gas shown separately by the wallet | The recipient, network and token ID on the receipt |
+Compare two quotes for the same recording on the same network. For example, suppose a Base mint costs 2 units and gas costs another 0.1 in the same currency. These are sample numbers. Use the live quote for Base or BNB Chain when offered, since network fees change.
 
-The recipient holds the token. Copyright and permission to reuse the file require separate terms.
+| Cost or right | Sponsored mint with full gas coverage | External wallet paying gas |
+| --- | --- | --- |
+| Gas paid by you in this example | 0 | 0.1 |
+| Total including the mint fee | 2 | 2.1 |
+| Token ownership | Check the recipient address even when a sponsor pays | Verify the recipient and token ID on the wallet receipt |
+| Media backup | Keep your own copy of the recording | Keep your own copy of the recording |
+
+Publishing without minting costs zero in mint fees and gas. For a pay-per-view release, test the access rule separately. Holding the token alone does not grant permission to republish the recording. See the [content ownership terms](/docs/terms-of-service).
 
 ## Verify the result
 

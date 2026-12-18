@@ -81,6 +81,9 @@ export function DubVolumeControl({ open, onOpenChange, muted, onToggleMute, onUn
         </button>
       </PopoverTrigger>
       <PopoverContent align="end" side="bottom" sideOffset={6}
+        // Opens over the video: stays a dark chip with white sliders in the
+        // light themes too.
+        data-keep-dark data-on-media
         className="w-60 rounded-xl border-white/15 bg-black/90 p-4 text-white backdrop-blur-xl"
         onOpenAutoFocus={(event) => event.preventDefault()}
         onPointerEnter={hoverOpen} onPointerLeave={hoverLeave}
