@@ -117,18 +117,34 @@ async function repository(k,path,history,id){
  $('#copy').onclick=async e=>{const b=e.currentTarget;try{await navigator.clipboard.writeText(clone);b.textContent='Copied'}catch{$('#url input').select()}};
  const source=$('#source');
  if(history){
-  source.innerHTML='<h2>Commit history</h2><p>Original dates and author totals from the client history. The public clone starts at the snapshot.</p><div id="graph"></div><div class="box log" id="events"></div>';
-  const entries=await get('/directory/'+k+'-history.json?v=14');
+  source.innerHTML='<h2>Commit history</h2><p>Topics are estimated from changed files. Dates are in UTC.</p><div id="graph"></div><input type="search" id="filter-history" aria-label="Search commit history" placeholder="Search topic, author or commit ID" style="width:100%;margin:12px 0;padding:12px"><div class="box log" id="events"></div>';
+  const entries=await get('/directory/'+k+'-history.json?v=22');
   if(id!==serial)return;
   calendar(r.days,'commits',(d,y)=>{
-   const matches=entries.filter(e=>d?e[0]===d:!y||e[0].startsWith(y));
+   const search=$('#filter-history');
+   const people=new Map(authors.map(a=>[a.id,a.name]));
+   const subset=entries.filter(e=>d?e[0]===d:!y||e[0].startsWith(y));
+   function display(){
+   const term=search.value.trim().toLowerCase();
+   const matches=subset.filter(([when,slug,hash,topic])=>
+    [when,people.get(slug)||'Anonymous contributor',hash,topic].join(' ').toLowerCase().includes(term));
    let n=0;const el=$('#events');el.innerHTML='';
    function more(){
     el.querySelector('button')?.remove();
-    el.insertAdjacentHTML('beforeend',matches.slice(n,n+75).map(([when,slug,hash])=>!authors.some(a=>a.id===slug)?'<div class="item">'+icon('history')+'Anonymous contributor<small>'+date(when)+' · <code>'+esc(hash)+'</code></small></div>':link('author/'+slug,icon('history')+esc(authors.find(a=>a.id===slug).name)+'<small>'+date(when)+' · <code>'+esc(hash)+'</code></small>','item')).join(''));
+    el.insertAdjacentHTML('beforeend',matches.slice(n,n+75).map(([when,slug,hash,topic,count])=>{
+     const by=people.has(slug)?link('author/'+encodeURIComponent(slug),esc(people.get(slug))):'Anonymous contributor';
+     const files=Number.isInteger(count)?' &middot; '+fmt(count)+(count===1?' file':' files'):'';
+     return '<div class="item" style="display:block;white-space:normal;overflow-wrap:anywhere">'+
+      '<strong>'+esc(topic||'Project update')+'</strong>'+files+
+      '<div class="mini" style="margin-top:4px">'+by+' &middot; '+date(when)+
+      ' &middot; <code>ID '+esc(hash)+'</code></div></div>';
+    }).join(''));
     n+=75;if(n<matches.length){const b=document.createElement('button');b.textContent='Show more';b.onclick=more;el.append(b)}
    }
-   more();if(!matches.length)el.textContent='No commits on this date.';
+   more();if(!matches.length)el.textContent=term?'No matching commits.':'No commits on this date.';
+   }
+   search.oninput=display;
+   display();
   });
   return;
  }

@@ -72,6 +72,9 @@ it('keeps one live player across discovery and the first full room', () => {
   const live = read('components/app/feeds/ScrollerLive.tsx');
   expect(live).toContain('intro.current?.offsetHeight');
   expect(live).toContain('isActive preview={!expanded}');
+  expect(live).toContain('className="scroller-live-create" onClick={openSetup}');
+  expect(live).toContain('disabled={query.isFetching}');
+  expect(read('features/post/components/ScheduleSheet.tsx')).toContain("compact={kind === 'live'}");
   expect(live).not.toContain('room.replayUrl');
   expect(read('components/app/cards/LiveSwipeSlide.tsx')).toContain('roomPreview={preview}');
   expect(css).toContain('scroll-snap-stop: always');
