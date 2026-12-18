@@ -7,6 +7,7 @@ import { CHAIN_LABEL, listingPostTokenId, type MarketCollection, type MarketOrde
 import { assetKey, quote, type MarketBook } from '@/lib/market/useMarketBook';
 import { ppvTokenLabel } from '@/lib/token-label';
 import { NftArt, formatPrice } from './NftCard';
+import { OrderSeller } from './OrderSeller';
 import { GlowTabs } from '@/components/app/page-kit/GlowTabs';
 import { KitButton } from '@/components/app/page-kit/PageKit';
 
@@ -161,7 +162,7 @@ export function MarketBoard({ book, collection, collections, onCollection, listi
                   {pick && <input type="checkbox" aria-label={label} checked={selected} onChange={() => toggle(o)} className="h-4 w-4 shrink-0 accent-blue-600" />}
                   <button type="button" className="flex min-w-0 flex-1 items-center gap-2 text-left" disabled={o.isCollection} onClick={() => onOpen(o)}>
                     <NftArt src={o.nftImage} postTokenId={listingPostTokenId(o)} alt="" className="h-9 w-9 shrink-0 rounded-lg" />
-                    <span className="min-w-0"><span title={label} className="line-clamp-2 break-words text-sm font-semibold">{label}</span><span className="block truncate text-xs text-zinc-400">{badge} {o.collectionName || CHAIN_LABEL[o.chainId]}</span></span>
+                    <span className="min-w-0"><span title={label} className="line-clamp-2 break-words text-sm font-semibold">{label}</span>{section === 'sales' ? <OrderSeller address={o.maker} profile={o.makerProfile} /> : <span className="block truncate text-xs text-zinc-400">{badge} {o.collectionName || CHAIN_LABEL[o.chainId]}</span>}</span>
                   </button>
                   <span className="w-[22%] text-right text-xs font-semibold tabular-nums">{section === 'sales' && o.endPrice && o.endPrice !== o.price ? '—' : price(o)}</span>
                   <span className="w-[22%] text-right text-xs tabular-nums">{section === 'items' ? price(stats.best(o)) : CHAIN_LABEL[o.chainId]}</span>
@@ -173,6 +174,7 @@ export function MarketBoard({ book, collection, collections, onCollection, listi
                   <button type="button" aria-pressed={pick ? selected : undefined} onClick={() => pick ? toggle(o) : onOpen(o)} className="block w-full text-left">
                     <NftArt src={o.nftImage} postTokenId={listingPostTokenId(o)} alt="" className="aspect-square w-full" />
                     <span className="block truncate px-2.5 pt-2 text-sm font-semibold">{nameOf(o)}</span>
+                    {section === 'sales' ? <span className="block px-2.5"><OrderSeller address={o.maker} profile={o.makerProfile} /></span> : null}
                     <span className="flex flex-wrap items-center justify-between gap-1 p-2.5 pt-1 text-sm font-bold tabular-nums">{price(o)}
                       {!cartMode && !own && <span data-kit-chip data-size="sm" data-static>{t('nftMarket.buy', { defaultValue: 'Buy' })}</span>}
                     </span>

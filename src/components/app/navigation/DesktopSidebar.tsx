@@ -86,8 +86,6 @@ const SWITCH_ITEM: NavItem = { icon: SwitchAccounts, label: "Switch account", pa
 const ChristmasLogo = lazy(() => import('../christmas/ChristmasLogo'));
 // Lazy for the same reason as in AppSidebar: @/lib/profiles reaches the wallet vault.
 const ColourfulRail = lazy(() => import('./ColourfulRail'));
-// Frost material for the sidebar on canvas themes (no rim; frost from the right edge).
-const MenuFrost = lazy(() => import('./MenuFrost'));
 const MenuAccountSwitcher = lazy(() => import('./MenuAccountSwitcher').then((m) => ({ default: m.MenuAccountSwitcher })));
 
 /**
@@ -746,7 +744,6 @@ export function DesktopSidebar({ onPostClick, onSignOut }: DesktopSidebarProps) 
             lets index.css drop the cast for the collapsed rail only. */}
         <motion.div ref={sidePanelRef} data-side-panel data-sidebar-glass-surface data-rail-collapsed={isCollapsed ? 'true' : undefined} layoutRoot className="relative -mt-[9px] bg-zinc-900 rounded-2xl flex-1 min-h-0 overflow-hidden flex flex-col">
           <div data-sidebar-glass-backdrop aria-hidden="true" />
-          <Suspense fallback={null}><MenuFrost edge="rail" /></Suspense>
           {/* Menu search — revealed by scrolling the list, retracted when it
               returns to the top. Animated through grid-template-rows so the
               row's own height decides the travel; no hardcoded pixel value to

@@ -167,6 +167,7 @@ import type { ReplyPolicy } from '@/lib/api/dehub/types';
 import { KeywordFilterGate } from './KeywordFilterGate';
 import { profilePath } from '@/lib/profile-path';
 import { personName } from '@/lib/person-name';
+import { dropReplyMention } from '@/lib/reply-mention';
 
 // The comment data shape and its API mapper live in @/lib/comment-mapper so
 // non-component consumers can share them. Re-exported here for the surfaces
@@ -2664,6 +2665,9 @@ function CommentsSectionForAccount({ tokenId, onClose, initialTab, onSelectionCh
    * post now, so the text simply stays.
    */
   const handleClearReply = () => {
+    // The "@name " the reply put in goes too, while it is still untouched.
+    const name = replyTo?.username;
+    if (name) setNewComment(current => dropReplyMention(current, name));
     setReplyTo(null);
   };
 

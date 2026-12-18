@@ -2,6 +2,8 @@ import { outsideImage } from '@/lib/outside-image';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useHoldBottomNav } from '@/lib/bottom-nav-hold';
 import { useSwipeReply } from '@/hooks/use-swipe-reply';
+import { useDoubleTap } from '@/hooks/use-double-tap';
+import { chatDoubleTapEmoji } from '@/lib/double-tap-reaction';
 import { CachedPageActiveContext } from '@/contexts/CachedPageActiveContext';
 import { useDraftState } from '@/hooks/use-draft-state';
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
@@ -114,10 +116,12 @@ const FOREVER_YEAR = 9000;
  * the channel printed an invite as a lone 🔗 with nothing behind it.
  */
 /** Phone: drag a line left to reply to it, like Public Chat and DMs. */
-function SwipeReplyRow({ onReply, children }: { onReply?: () => void; children: React.ReactNode }) {
+function SwipeReplyRow({ onReply, onDoubleTap, children }: { onReply?: () => void; onDoubleTap?: () => void; children: React.ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
   useSwipeReply(ref, onReply);
-  return <div ref={ref}>{children}</div>;
+  // Phone double tap: the reaction picked in Settings > Appearance.
+  const doubleTap = useDoubleTap(onDoubleTap);
+  return <div ref={ref} {...doubleTap} style={onDoubleTap ? { touchAction: 'manipulation' } : undefined}>{children}</div>;
 }
 
 function CommunityMessageBody({ content }: { content: string }) {
@@ -1401,7 +1405,14 @@ export function CommunityChat({ communityId, community, membership, isMember, me
                 const isHighlighted = highlight?.id === msg.id;
 
                 return (
-                  <SwipeReplyRow key={msg.client_key ?? msg.id} onReply={isMember && !msg.send_state ? () => setReplyTo(msg) : undefined}>
+                  <SwipeReplyRow
+                    key={msg.client_key ?? msg.id}
+                    onReply={isMember && !msg.send_state ? () => setReplyTo(msg) : undefined}
+                    onDoubleTap={isMember && !isMine && !!walletAddress && !msg.send_state ? () => {
+                      const emoji = chatDoubleTapEmoji();
+                      if (!msg.reactions?.[emoji]?.some((a) => a.toLowerCase() === (walletAddress ?? '').toLowerCase())) addReaction(msg.id, emoji);
+                    } : undefined}
+                  >
                   <div
                     ref={(node) => { messageRefs.current[msg.id] = node; }}
                     data-cc-msg={msg.id}

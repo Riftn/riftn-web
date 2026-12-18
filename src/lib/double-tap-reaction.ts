@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react';
-import { asReaction, isPositiveReaction, type PostReaction } from './reactions';
+import { asReaction, isPositiveReaction, reactionMeta, type PostReaction } from './reactions';
 
 /**
  * The reaction a phone double tap on a post sends (Settings > Appearance).
@@ -48,6 +48,11 @@ export function setDoubleTapReaction(value: PostReaction) {
   update(value);
   try { localStorage.setItem(key, value); }
   catch { /* Keep the choice for this session. */ }
+}
+
+/** What a phone double tap on a chat message sends: the same pick, as its emoji. */
+export function chatDoubleTapEmoji(): string {
+  return reactionMeta(getDoubleTapReaction()).emoji;
 }
 
 export function useDoubleTapReaction(): PostReaction {

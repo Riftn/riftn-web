@@ -1,4 +1,10 @@
 {
+  "chatBubble": {
+    "title": "Color de la bombolla",
+    "allTitle": "Color de la bombolla per a tots els xats",
+    "allHint": "Acoloreix els teus missatges a tots els xats. El color propi d'un xat continua tenint prioritat.",
+    "resetTheme": "Restableix el valor per defecte del tema"
+  },
   "chat": {
     "invalidFile": "Adjunt de xat no compatible.",
     "emptyFile": "Aquest fitxer és buit.",
@@ -676,6 +682,7 @@
     "gasSponsorshipFailed": "No s'ha pogut patrocinar aquesta transacció. Torna-ho a provar d'aquí a un moment."
   },
   "nav": {
+    "nftMarket": "NFT i fraccions",
     "launchpad": "Launchpad",
     "findWords": {
       "getTheApp": "descarrega l'aplicació, Android, iPhone, aplicació mòbil, instal·la, APK, aplicació d'escriptori, instal·la a l'ordinador, Windows, Mac",
@@ -797,6 +804,7 @@
     "reorderHintGroups": "Mantén premuda i arrossega qualsevol icona per reordenar-la, o bé porta-la a una altra pestanya per moure-la"
   },
   "feed": {
+    "repostedBy": "{{name}} ho ha republicat",
     "viewProfile": "Veure el perfil de {{name}}",
     "home": "Inici",
     "videos": "Vídeos",
@@ -1040,12 +1048,12 @@
     "systemLight": "Sistema Clar",
     "colourful": "Colourful",
     "immersive": "Immersive",
-    "cosmic": "Cosmic Pixels",
+    "cosmic": "Píxels Còsmics",
     "glass": "Glassat",
     "hazy": "Nits Boiroses",
     "swarms": "Eixams",
     "lavalamp": "Llum de lava",
-    "winter": "Winter Drops",
+    "winter": "Gotes d'Hivern",
     "war": "Guerra",
     "osaka": "Osaka",
     "jungle": "Jungla",
@@ -2339,6 +2347,9 @@
     "followBack": "Segueix en retorn"
   },
   "features": {
+    "savedFilter": "Desats",
+    "savedEmptyTitle": "Encara no hi ha res desat",
+    "savedEmptyBody": "Toca el marcador d'una sol·licitud per guardar-la aquí.",
     "videoEditFailed": "No s'ha pogut exportar aquest vídeo. Cancel·la per conservar l'original.",
     "topBuilders": {
       "splitBreakdown": "{{shipped}} publicades ({{sp}}) · {{votes}} vots positius ({{vp}}) · {{comments}} comentaris ({{cp}}) · {{replies}} respostes a Build ({{rp}})",
@@ -3444,6 +3455,8 @@
     "requestSeeIt": "Consulta-ho a Build"
   },
   "comments": {
+    "daysAgo_one": "{{count}} dia fa",
+    "daysAgo_other": "{{count}} dies fa",
     "attachUploadFailed": "No s'ha pogut adjuntar el fitxer. Comprova la connexió i torna-ho a provar.",
     "reportComment": "Denuncia el comentari",
     "reportCommentTitle": "Denuncia aquest comentari",
@@ -21446,5 +21459,13 @@
   "chatReactions": {
     "oneNamed": "{{name}} ha reaccionat amb {{emoji}} al teu missatge",
     "one": "Ha reaccionat amb {{emoji}} al teu missatge"
+  },
+  "hiddenAccounts": {
+    "title": "Silenciats, bloquejats i sense interès",
+    "desc": "Persones que has silenciat o bloquejat, i aquelles de qui veus menys publicacions",
+    "notInterested": "No m'interessa",
+    "notInterestedHint": "Veus menys publicacions d'aquestes persones. Mai no se'ls avisa.",
+    "notInterestedEmpty": "Encara no hi ha ningú.",
+    "showAgain": "Torna a mostrar"
   }
 }

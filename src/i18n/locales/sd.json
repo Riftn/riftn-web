@@ -1,4 +1,10 @@
 {
+  "chatBubble": {
+    "title": "بلبلي جو رنگ",
+    "allTitle": "سڀني چيٽن لاءِ بلبلي جو رنگ",
+    "allHint": "هر چيٽ ۾ توهان جي پنهنجن پيغامن کي رنگ ڏئي ٿو. چيٽ جو پنهنجو رنگ اڃا به ترجيح رکي ٿو.",
+    "resetTheme": "ٿيم جي ڊفالٽ تي واپس آڻيو"
+  },
   "chat": {
     "invalidFile": "هي چيٽ اٽيچمينٽ سپورٽ ٿيل ناهي.",
     "emptyFile": "هي فائل خالي آهي.",
@@ -780,6 +786,7 @@
     "gasSponsorshipFailed": "هن وهڪڙي جو خرچ نه کڻي سگهياسين. مهرباني ڪري ٿوري دير کان پوءِ ڪوشش ڪريو."
   },
   "nav": {
+    "nftMarket": "NFT ۽ حصا",
     "launchpad": "لانچ پيڊ",
     "findWords": {
       "home": "فيڊ، ٽائيم لائين، تازيون پوسٽون، توهان لاءِ، فالو ڪيل، مکيه صفحو",
@@ -901,6 +908,7 @@
     "affiliate": "ايفيليٽ"
   },
   "feed": {
+    "repostedBy": "{{name}} ٻيهر پوسٽ ڪيو",
     "viewProfile": "{{name}} جو پروفائل ڏسو",
     "home": "گھر",
     "videos": "وڊيو",
@@ -2443,6 +2451,9 @@
     "followBack": "پٺيان"
   },
   "features": {
+    "savedFilter": "محفوظ ٿيل",
+    "savedEmptyTitle": "اڃا ڪجهه به محفوظ ناهي",
+    "savedEmptyBody": "درخواست کي هتي رکڻ لاءِ ان جي بُڪ مارڪ تي ٽيپ ڪريو.",
     "videoEditFailed": "هي وڊيو برآمد نه ٿي سگهي. اصل کي برقرار رکڻ لاءِ منسوخ ڪريو.",
     "topBuilders": {
       "splitBreakdown": "{{shipped}} شايع ٿيل ({{sp}}) · {{votes}} حمايتي ووٽ ({{vp}}) · {{comments}} تبصرا ({{cp}}) · {{replies}} Build جواب ({{rp}})",
@@ -3548,6 +3559,8 @@
     "requestSeeIt": "ان کي Build تي ڏسو"
   },
   "comments": {
+    "daysAgo_one": "{{count}} ڏينهن اڳ",
+    "daysAgo_other": "{{count}} ڏينھن پھريان",
     "attachUploadFailed": "اها فائل ڳنڍي نه سگهي. پنهنجو ڪنيڪشن چيڪ ڪريو ۽ ٻيهر ڪوشش ڪريو.",
     "reportComment": "رپورٽ تبصرو",
     "reportCommentTitle": "ھي تبصرو رپورٽ ڪريو",
@@ -21349,5 +21362,13 @@
   "chatReactions": {
     "oneNamed": "{{name}} توهان جي پيغام تي {{emoji}} ردعمل ڏنو",
     "one": "توهان جي پيغام تي {{emoji}} ردعمل ڏنو"
+  },
+  "hiddenAccounts": {
+    "title": "ميوٽ، بلاڪ ۽ دلچسپي ناهي",
+    "desc": "جن کي توهان ميوٽ يا بلاڪ ڪيو، ۽ جن جون پوسٽون توهان گهٽ ڏسو ٿا",
+    "notInterested": "دلچسپي ناهي",
+    "notInterestedHint": "توهان انهن ماڻهن جون پوسٽون گهٽ ڏسو ٿا. انهن کي ڪڏهن به نه ٻڌايو ويندو.",
+    "notInterestedEmpty": "اڃا هتي ڪو به ناهي.",
+    "showAgain": "وري ڏيکاريو"
   }
 }

@@ -23,6 +23,8 @@ import { useSurfaceDraft } from '@/hooks/use-surface-draft';
  */
 
 import { useState, useEffect, useMemo } from 'react';
+import { useNavigate } from 'react-router-dom';
+import dehubLogo from '@/assets/dehub-logo.png';
 import { DhbCoin } from '@/components/app/DhbAmount';
 import { openDmDock } from '@/hooks/use-dm-dock';
 import { Loader2 } from "lucide-react";
@@ -96,6 +98,7 @@ export function ShareToDmModal({ open, onOpenChange, url, aboveMoment }: ShareTo
   const { walletAddress, user } = useAuth();
   const { data: memberships } = useUserCommunities();
   const { byId: chatPrefs } = useChatPrefs();
+  const navigate = useNavigate();
 
   // Reset transient state whenever the modal opens.
   useEffect(() => {
@@ -245,7 +248,18 @@ export function ShareToDmModal({ open, onOpenChange, url, aboveMoment }: ShareTo
     }
   };
 
-  const hasResults = groups.length > 0 || filteredConversations.length > 0 || newUserResults.length > 0;
+  /**
+   * Public chat sits first: it opens the room with the link typed in the
+   * composer (caption above it), and the sender posts it from there.
+   */
+  const publicChatName = _copy('publicChat.title', { defaultValue: 'Public Chat' });
+  const showPublicChat = !search.trim() || publicChatName.toLowerCase().includes(search.trim().toLowerCase());
+  const sendToPublicChat = () => {
+    onOpenChange(false);
+    navigate('/app/messages?chat=public', { state: { shareText: buildContent() } });
+  };
+
+  const hasResults = showPublicChat || groups.length > 0 || filteredConversations.length > 0 || newUserResults.length > 0;
 
   return (
     <Drawer open={open} onOpenChange={onOpenChange}>
@@ -300,8 +314,19 @@ export function ShareToDmModal({ open, onOpenChange, url, aboveMoment }: ShareTo
               </div>
             )}
 
+            {showPublicChat && (
+              <RecipientRow
+                avatarUrl={dehubLogo}
+                name={publicChatName}
+                subtitle={_copy('publicChat.subtitle', { defaultValue: 'Join the community conversation' })}
+                fee={0}
+                status="idle"
+                actionLabel={_copy("copy.0600175af842", { defaultValue: "Open chat" })}
+                onSend={sendToPublicChat}
+              />
+            )}
             {groups.length > 0 && (
-              <p className="text-zinc-500 text-[11px] uppercase tracking-wider font-medium px-1 pb-1">{_copy('dm.shareGroups', { defaultValue: 'Groups' })}</p>
+              <p className="text-zinc-500 text-[11px] uppercase tracking-wider font-medium px-1 pb-1 pt-2">{_copy('dm.shareGroups', { defaultValue: 'Groups' })}</p>
             )}
             {groups.map((group) => {
               const key = `group:${group.id}`;
@@ -322,7 +347,7 @@ export function ShareToDmModal({ open, onOpenChange, url, aboveMoment }: ShareTo
                 />
               );
             })}
-            {groups.length > 0 && filteredConversations.length > 0 && (
+            {(groups.length > 0 || showPublicChat) && filteredConversations.length > 0 && (
               <p className="text-zinc-500 text-[11px] uppercase tracking-wider font-medium px-1 pt-3 pb-1">{_copy('explore.people', { defaultValue: 'People' })}</p>
             )}
 
@@ -401,8 +426,11 @@ function RecipientRow({
   verified,
   fee,
   status,
+  actionLabel,
   onSend,
 }: {
+  /** Replaces "Send" on the button, for rows that open a chat instead. */
+  actionLabel?: string;
   avatarUrl?: string;
   name: string;
   username?: string;
@@ -459,6 +487,8 @@ function RecipientRow({
           <Loader2 className="w-3.5 h-3.5 animate-spin" />
         ) : status === 'sent' ? (
           <><Check className="w-3.5 h-3.5" />{_copy("copy.55e8d6528d42", { defaultValue: " Sent" })}</>
+        ) : actionLabel ? (
+          actionLabel
         ) : fee > 0 ? (
           _copy("copy.0600175af842", { defaultValue: "Open chat" })
         ) : (
