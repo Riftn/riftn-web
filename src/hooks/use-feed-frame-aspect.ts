@@ -22,17 +22,20 @@ export function useFeedFrameAspect(key: string, candidate: number, element: RefO
     displayed.set(key, measured);
     if (displayed.size > 1000) displayed.delete(displayed.keys().next().value!);
   }
-  if (enabled && frame.current.preparing && !displayed.has(key)) frame.current.ratio = valid;
+  if (enabled && frame.current.preparing && !displayed.has(key) && !isFeedScrolling()) frame.current.ratio = valid;
   const [, update] = useReducer(value => value + 1, 0);
   const pendingMeasurement = useRef(measured);
   pendingMeasurement.current = measured;
   useEffect(() => {
-    if (!allowCorrection) return;
+    // Track motion for fixed frames too. A late poster can arrive between
+    // crossing the viewport and the next IntersectionObserver delivery.
+    if (!enabled) return;
     return subscribeFeedScrollSettled(() => {
+      if (!allowCorrection) return;
       const ratio = pendingMeasurement.current;
       if (ratio != null && Number.isFinite(ratio) && ratio > 0 && displayed.get(key) !== ratio) update();
     });
-  }, [key, allowCorrection]);
+  }, [key, enabled, allowCorrection]);
 
   useEffect(() => {
     if (!enabled) return;
@@ -51,13 +54,13 @@ export function useFeedFrameAspect(key: string, candidate: number, element: RefO
         // Before the first observer delivery, conservatively retain the initial
         // frame. A cached bitmap may decode before visibility is reported.
         if (!displayed.has(key)) {
-          displayed.set(key, next.preparing ? latest.current.candidate : next.ratio);
+          displayed.set(key, next.preparing && !isFeedScrolling() ? latest.current.candidate : next.ratio);
           if (displayed.size > 1000) displayed.delete(displayed.keys().next().value!);
         }
         next.preparing = false;
       } else {
         next.preparing = true;
-        if (!displayed.has(key)) next.ratio = latest.current.candidate;
+        if (!displayed.has(key) && !isFeedScrolling()) next.ratio = latest.current.candidate;
       }
       // Crossing the observer boundary usually only changes a ref. Avoid
       // rendering the whole card again when the layout is already right.

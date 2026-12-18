@@ -99,6 +99,19 @@ describe('visible feed media frames', () => {
     expect(returned.result.current).toBe(9 / 16);
   });
 
+  it('holds a prepared grid frame when metadata arrives during the wheel gesture that reveals it', () => {
+    const view = renderHook(({ ratio }) => useFeedFrameAspect('grid-motion', ratio, element),
+      { initialProps: { ratio: 2.27 } });
+    visible(false);
+    act(() => window.dispatchEvent(new Event('wheel')));
+    view.rerender({ ratio: 2.09 });
+    expect(view.result.current).toBe(2.27);
+    visible(true);
+    act(() => vi.advanceTimersByTime(750));
+    view.rerender({ ratio: 2.09 });
+    expect(view.result.current).toBe(2.27);
+  });
+
   it('keeps a cold visible image frame steady when decoding finishes before visibility delivery', () => {
     const view = renderHook(({ ratio }) => useFeedFrameAspect('cold-image', ratio, element), { initialProps: { ratio: 1 } });
     view.rerender({ ratio: 0.5 });
