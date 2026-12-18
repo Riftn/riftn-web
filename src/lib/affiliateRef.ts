@@ -166,6 +166,10 @@ export const getAffiliateSubRef = (): string | null => {
 
 export const captureAffiliateRefFromUrl = (viewerAddress?: string | null, search = window.location.search) => {
   try {
+    const params = new URLSearchParams(search);
+    // A guest without a referral has nothing to record or reconcile. A
+    // restored wallet still checks the existing first touch after sign-in.
+    if (!viewerAddress && !params.has('ref') && !params.has('aff') && !params.has('live_ref')) return;
     const existingRef = readTouch();
     // A page can arrive before the wallet session restores. Once it does, send
     // the existing first-touch referral again so the RPC can remove a self-view.
@@ -174,7 +178,6 @@ export const captureAffiliateRefFromUrl = (viewerAddress?: string | null, search
       return;
     }
 
-    const params = new URLSearchParams(search);
     const raw = params.get("ref") || params.get("aff");
     if (!raw) {
       const liveCode = params.get('live_ref')?.trim().toUpperCase();
