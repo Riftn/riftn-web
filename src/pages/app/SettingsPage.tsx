@@ -59,7 +59,6 @@ import SettingsIcon from "@/components/ui/cut-icons/settings";
 import User from "@/components/ui/cut-icons/profile";
 import Bell from "@/components/ui/cut-icons/alerts";
 import { setShowMessagesCount, setShowNotificationCount, useShowMessagesCount, useShowNotificationCount } from "@/lib/notification-count-pref";
-import ThumbsUp from "@/components/ui/cut-icons/like";
 import MessageSquare from "@/components/ui/cut-icons/messages";
 import MessageCircle from "@/components/ui/cut-icons/messages";
 import Repeat2 from "@/components/ui/cut-icons/repost";
@@ -118,7 +117,7 @@ import { useAuth as useAuthContext } from '@/contexts/AuthContext';
 import { useMatureContent } from '@/hooks/use-mature-content';
 import { useKidsMode } from '@/hooks/use-kids-mode';
 import { KidsModeDrawer } from '@/components/app/settings/KidsModeDrawer';
-import { Baby, RectangleHorizontal, ThumbsDown, UserCheck, Hash, PawPrint, Images, CreativeCommons } from 'lucide-react';
+import { Baby, Heart, RectangleHorizontal, ThumbsDown, UserCheck, Hash, PawPrint, Images, CreativeCommons } from 'lucide-react';
 import { CC_LICENSE_NAMES, POST_LICENSES, type PostLicense } from '@/lib/post-license';
 import { useShortsPhotos } from '@/lib/shorts-photos-pref';
 import { getMyPet, saveMyPet } from '@/lib/api/dehub/stream-pet';
@@ -328,7 +327,7 @@ import { KeywordFiltersSection } from '@/components/app/settings/KeywordFiltersS
 import { AccountAllowReactions } from '@/components/app/remix/AllowReactionsSwitch';
 import { NotificationFiltersSetting } from '@/components/app/settings/NotificationFiltersSetting';
 import { MutedNotificationAccounts } from '@/components/app/settings/MutedNotificationAccounts';
-import { MutedUsersSection } from '@/components/app/settings/MutedUsersSection';
+import { HiddenAccountsSetting } from '@/components/app/settings/HiddenAccountsSetting';
 import { AccountTypeSetting } from '@/components/app/settings/AccountTypeSetting';
 import { ProfileFieldsSetting } from '@/components/app/settings/ProfileFieldsSetting';
 import { ProfileExperienceSetting } from '@/components/app/settings/ProfileExperienceSetting';
@@ -1709,7 +1708,7 @@ function NotificationSettings() {
         <h3 className="font-medium text-zinc-400 text-sm mb-4">{t('settings.activity')}</h3>
         <div className="space-y-4">
           <SettingToggle
-            icon={ThumbsUp}
+            icon={Heart}
             anchor="notify-likes"
             title={t('settings.likes')}
             description={t('settings.likesDesc')}
@@ -2180,7 +2179,7 @@ function PrivacySettings() {
             disabled={isUpdating || isLoading}
           />
           <SettingToggle
-            icon={ThumbsUp}
+            icon={Heart}
             anchor="show-likes"
             title={t('settings.showLikes')}
             description={t('settings.showLikesDesc')}
@@ -2386,15 +2385,8 @@ function PrivacySettings() {
         </div>
       </div>
 
-      {/* Blocked Users */}
-      <div data-setting-anchor="blocked-users">
-        <BlockedUsersSection />
-      </div>
-
-      {/* Muted accounts (posts hidden from feeds) */}
-      <div data-setting-anchor="muted-users">
-        <MutedUsersSection />
-      </div>
+      {/* Muted, blocked and not interested: one entry that opens all three lists */}
+      <HiddenAccountsSetting blocked={<BlockedUsersSection />} />
 
       {/* Muted words — keyword filters */}
       <div data-setting-anchor="muted-words">

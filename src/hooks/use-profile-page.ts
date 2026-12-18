@@ -2,7 +2,7 @@ import { useTranslation as _useCopy } from 'react-i18next';
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
 import { useMemo, useEffect, useLayoutEffect, useRef, useCallback, useState } from 'react';
 import { useSearchParams, useParams, useNavigate } from 'react-router-dom';
-import { Film, Star, Pin, ListVideo, ThumbsDown, ThumbsUp } from "lucide-react";
+import { Film, Star, Pin, ListVideo, ThumbsDown, Heart } from "lucide-react";
 import Image from "@/components/ui/cut-icons/images";
 import Radio from "@/components/ui/cut-icons/live";
 import PieChart from "@/components/ui/cut-icons/fractions";
@@ -620,7 +620,7 @@ export function useProfilePage({ activeTab = 'home' }: UseProfilePageOptions = {
     ].sort((a, b) => (b.count ?? 0) - (a.count ?? 0));
     // Last, not sorted in: it is about what you turned away, not what you made.
     const likesTab = showLikesTab
-      ? [{ icon: ThumbsUp as unknown as typeof Home, label: _copy("profile.tabs.likes", { defaultValue: "Likes" }), value: 'likes' as TabValue, count: likesCount }]
+      ? [{ icon: Heart as unknown as typeof Home, label: _copy("profile.tabs.likes", { defaultValue: "Likes" }), value: 'likes' as TabValue, count: likesCount }]
       : [];
     const dislikesTab = showDislikesTab
       ? [{ icon: ThumbsDown as unknown as typeof Home, label: _copy("profile.tabs.dislikes", { defaultValue: "Dislikes" }), value: 'dislikes' as TabValue, count: dislikesCount }]

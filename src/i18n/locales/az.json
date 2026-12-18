@@ -1,4 +1,10 @@
 {
+  "chatBubble": {
+    "title": "Qabarcıq rəngi",
+    "allTitle": "Bütün söhbətlər üçün qabarcıq rəngi",
+    "allHint": "Hər söhbətdə öz mesajlarınızı rəngləyir. Söhbətin öz rəngi yenə üstündür.",
+    "resetTheme": "Mövzunun standartına qaytar"
+  },
   "chat": {
     "invalidFile": "Dəstəklənməyən çat qoşması.",
     "emptyFile": "Bu fayl boşdur.",
@@ -779,6 +785,7 @@
     "gasSponsorshipFailed": "Bu əməliyyat sponsorluq edilə bilmədi. Bir azdan yenidən cəhd edin."
   },
   "nav": {
+    "nftMarket": "NFT-lər və fraksiyalar",
     "launchpad": "İşəsalma paneli",
     "findWords": {
       "home": "lent, xronologiya, son paylaşımlar, sizin üçün, izlədiklərim, əsas səhifə",
@@ -900,6 +907,7 @@
     "affiliate": "Tərəfdaş"
   },
   "feed": {
+    "repostedBy": "{{name}} yenidən paylaşdı",
     "viewProfile": "{{name}} adlı şəxsin profilinə baxın",
     "home": "Ana səhifə",
     "videos": "Videolar",
@@ -1168,12 +1176,12 @@
     "systemLight": "Sistem İşıqlı",
     "colourful": "Colourful",
     "immersive": "Immersive",
-    "cosmic": "Cosmic Pixels",
+    "cosmic": "Kosmik Piksellər",
     "glass": "Şüşəli",
     "hazy": "Dumanlı gecələr",
     "swarms": "Swarms",
     "lavalamp": "Lava lampası",
-    "winter": "Winter Drops",
+    "winter": "Qış Damcıları",
     "war": "Müharibə",
     "osaka": "Osaka",
     "jungle": "Cəngəllik",
@@ -2442,6 +2450,9 @@
     "followBack": "İzləyə qayıt"
   },
   "features": {
+    "savedFilter": "Saxlanılanlar",
+    "savedEmptyTitle": "Hələ heç nə saxlanılmayıb",
+    "savedEmptyBody": "Sorğunu burada saxlamaq üçün onun əlfəcininə toxunun.",
     "videoEditFailed": "Bu videonu ixrac etmək mümkün olmadı. Orijinalı saxlamaq üçün ləğv edin.",
     "topBuilders": {
       "splitBreakdown": "{{shipped}} yayımlandı ({{sp}}) · {{votes}} müsbət səs ({{vp}}) · {{comments}} şərh ({{cp}}) · {{replies}} Build cavabı ({{rp}})",
@@ -3547,6 +3558,8 @@
     "requestSeeIt": "Bunu Build-də görün"
   },
   "comments": {
+    "daysAgo_one": "{{count}} gün əvvəl",
+    "daysAgo_other": "{{count}} gün əvvəl",
     "attachUploadFailed": "Bu faylı əlavə etmək mümkün olmadı. Bağlantını yoxla və yenidən cəhd et.",
     "reportComment": "Şərh bildir",
     "reportCommentTitle": "Bu şərh haqqında məlumat verin",
@@ -4839,6 +4852,13 @@
     "goldenHourStarted": "Golden Hour {{minutes}} dəqiqə davam edir — indi yazdığınız hər şey ikiqat sayılır"
   },
   "work": {
+    "deadlinePresets": {
+      "h6": "6 saat",
+      "h12": "12 saat",
+      "d1": "1 gün",
+      "d2": "2 gün",
+      "w1": "1 həftə"
+    },
     "integrity": {
       "totalBudget": "Ümumi büdcə",
       "reputationNotice": "Nüfuz bu lütfü dəstəkləyir. Afişa qəbul edilmiş işi birbaşa ödəyir; ödəniş köçürmə təsdiqləndikdən sonra qeydə alınır.",
@@ -10348,6 +10368,33 @@
       "resetGeometry": "Forma həndəsəsini sıfırla"
     },
     "elements": {
+      "category": {
+        "lines": "Xətlər",
+        "arrows": "Oxlar",
+        "frames": "Çərçivələr",
+        "bubbles": "Danışıq balonları",
+        "badges": "Nişanlar",
+        "stickers": "Stikerlər"
+      },
+      "preset": {
+        "rectangle": "Düzbucaqlı",
+        "circle": "Dairə",
+        "triangle": "Üçbucaq",
+        "diamond": "Romb",
+        "polygon": "Çoxbucaqlı",
+        "star": "Ulduz",
+        "heart": "Ürək",
+        "cross": "Xaç",
+        "line": "Xətt",
+        "connector": "Birləşdirici",
+        "arrow": "Ox",
+        "frame": "Çərçivə",
+        "speechBubble": "Danışıq balonu",
+        "burst": "Partlayış",
+        "seal": "Möhür",
+        "ribbon": "Lent",
+        "sticker": "Stiker"
+      },
       "shapes": "Fiqurlar",
       "hint": "Fiquru səhifəyə əlavə etmək üçün üzərinə klikləyin. Uzatmaq üçün yan tutacaqları, ölçünü dəyişmək üçün küncləri sürüşdürün.",
       "downloadFile": "Element faylını endir",
@@ -21456,5 +21503,13 @@
     "addQuestion": "Sual əlavə et",
     "pointsLabel": "Düzgün cavab üçün xallar",
     "attachFailed": "Paylaşımınız yerləşdirilib, lakin viktorinanı əlavə etmək mümkün olmadı"
+  },
+  "hiddenAccounts": {
+    "title": "Səssiz, bloklanmış və maraqlanmıram",
+    "desc": "Səssizə aldığın və ya blokladığın, həmçinin daha az paylaşımını gördüyün insanlar",
+    "notInterested": "Maraqlanmıram",
+    "notInterestedHint": "Bu insanların paylaşımlarını daha az görürsən. Onlara heç vaxt bildirilmir.",
+    "notInterestedEmpty": "Hələ heç kim yoxdur.",
+    "showAgain": "Yenidən göstər"
   }
 }

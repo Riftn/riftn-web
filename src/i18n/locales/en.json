@@ -7,6 +7,9 @@
   "charts": {"noPrevious": "Not enough history to compare this range", "total": "Total", "previous": "Previous period", "change": "{{abs}} ({{pct}}%) vs previous period", "compare": "Compare with previous period"},
   "upload": {"editVideo": "Edit video"},
   "chatBubble": {
+    "allTitle": "Bubble colour for all chats",
+    "allHint": "Colours your own messages in every chat. A chat's own colour still wins.",
+    "resetTheme": "Reset to theme default",
     "orange": "Orange",
     "pink": "Pink",
     "green": "Green",
@@ -1589,6 +1592,7 @@
     "seoDescription": "See the views, likes and tips your Riftn posts got this week, day by day, against last week."
   },
   "nav": {
+    "nftMarket": "NFTs & Fractions",
     "dropToPinHome": "Drop here to pin to Home",
     "dropToUnpinHome": "Drop here to remove from Home",
     "market": "Market",
@@ -1740,6 +1744,7 @@
     "compareRiftn": "Compare Riftn"
   },
   "feed": {
+    "repostedBy": "{{name}} reposted",
     "viewProfile": "View {{name}}'s profile",
     "home": "Home",
     "videos": "Videos",
@@ -3572,6 +3577,9 @@
     "followBack": "Follow Back"
   },
   "features": {
+    "savedFilter": "Saved",
+    "savedEmptyTitle": "Nothing saved yet",
+    "savedEmptyBody": "Tap the bookmark on a request to keep it here.",
     "videoEditFailed": "Could not export this video. Cancel to keep the original.",
     "topBuilders": {"splitBreakdown": "{{shipped}} shipped ({{sp}}) · {{votes}} upvotes ({{vp}}) · {{comments}} comments ({{cp}}) · {{replies}} Build replies ({{rp}})", "showEveryone_other": "Show all {{count}} builders", "showEveryone_one": "Show {{count}} builder", "you": "You", "votes": "Votes", "viewProfile": "View profile", "title": "Top builders", "showMore": "Show {{n}} more", "showLess": "Show less", "shipped": "Shipped", "replyBreakdown": "{{shipped}} shipped ({{sp}}) · {{votes}} upvotes ({{vp}}) · {{comments}} comments + {{replies}} replies ({{cp}})", "pts": "{{n}} pts", "pt": "1 pt", "points": "Points", "month": "This month", "join": "Post a prompt that ships to join the board", "infoVote": "per upvote on your requests", "infoTitle": "How points work", "infoShipped": "per shipped request", "infoReply": "for your first response after each Assistant message on your own Build (up to {{n}} per Build)", "infoLabel": "How points work", "infoComment": "per comment on someone else's request", "gap": "{{n}} pts to pass {{name}}", "comments": "Comments", "commentCap": "Comments earn up to {{n}} points per period. Build replies count on top, up to {{r}} points per Build.", "allTime": "All time"},
     "private": {"posted": "Posted privately. Only you and the team can see it.", "madePrivate": "Private. Only you and the team can see it.", "madePublic": "Public on Build", "changeFailed": "Couldn't change who sees it", "bannerMine": "Private. Only you and the team can see this.", "bannerTeam": "Private. Only the poster and the team can see this.", "makePublic": "Make public", "switch": "Private", "switchLabel": "Private: only you and the team see it", "hint": "Only you and the team will see it. Make it public on Build whenever you want.", "sectionTitle": "Private"},
@@ -4737,6 +4745,8 @@
     "requestSeeIt": "See it on Build"
   },
   "comments": {
+    "daysAgo_one": "{{count}} day ago",
+    "daysAgo_other": "{{count}} days ago",
     "attachUploadFailed": "Couldn't attach that file. Check your connection and try again.",
     "reportComment": "Report comment",
     "reportCommentTitle": "Report this comment",
@@ -4822,6 +4832,8 @@
     "replyPlaceholder": "Reply to @{{name}}...",
     "composerPlaceholder": "Type here",
     "shortsPlaceholder": "Say something...",
+    "panelCount_one": "{{formatted}} comment",
+    "panelCount_other": "{{formatted}} comments",
     "threadParts": {
       "reorder": "Reorder",
       "reorderHint": "Drag the parts, or use the arrows, then save.",
@@ -6162,6 +6174,13 @@
     "signalFlareTo": "Signal Flare to {{people}} people"
   },
   "work": {
+    "deadlinePresets": {
+      "h6": "6 hours",
+      "h12": "12 hours",
+      "d1": "1 day",
+      "d2": "2 days",
+      "w1": "1 week"
+    },
     "integrity": {
       "totalBudget": "Total budget",
       "reputationNotice": "Reputation backs this bounty. The poster pays accepted work directly; payment is recorded after the transfer confirms.",
@@ -12324,6 +12343,33 @@
       "resetGeometry": "Reset shape geometry"
     },
     "elements": {
+      "category": {
+        "lines": "Lines",
+        "arrows": "Arrows",
+        "frames": "Frames",
+        "bubbles": "Speech bubbles",
+        "badges": "Badges",
+        "stickers": "Stickers"
+      },
+      "preset": {
+        "rectangle": "Rectangle",
+        "circle": "Circle",
+        "triangle": "Triangle",
+        "diamond": "Diamond",
+        "polygon": "Polygon",
+        "star": "Star",
+        "heart": "Heart",
+        "cross": "Cross",
+        "line": "Line",
+        "connector": "Connector",
+        "arrow": "Arrow",
+        "frame": "Frame",
+        "speechBubble": "Speech bubble",
+        "burst": "Burst",
+        "seal": "Seal",
+        "ribbon": "Ribbon",
+        "sticker": "Sticker"
+      },
       "shapes": "Shapes",
       "hint": "Click a shape to add it to the page. Drag the side handles to stretch it, the corners to resize.",
       "downloadFile": "Download element file",
@@ -26938,5 +26984,13 @@
     "wholeBookPrice": "Whole book",
     "you": "You",
     "yourBook": "Your book"
+  },
+  "hiddenAccounts": {
+    "title": "Muted, blocked and not interested",
+    "desc": "People you've muted or blocked, and those you see fewer posts from",
+    "notInterested": "Not interested",
+    "notInterestedHint": "You see fewer posts from these people. They are never told.",
+    "notInterestedEmpty": "Nobody here yet.",
+    "showAgain": "Show again"
   }
 }

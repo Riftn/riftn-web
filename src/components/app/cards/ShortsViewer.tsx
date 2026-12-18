@@ -22,7 +22,7 @@ import {
 import { createPortal } from 'react-dom';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { openPostInfo } from '@/lib/preload-post-page';
-import { ChevronUp, ChevronDown, UserCheck, Loader2, Globe, RotateCcw, Code } from "lucide-react";
+import { ChevronUp, ChevronDown, UserCheck, Loader2, Globe, RotateCcw, Code, Music2 } from "lucide-react";
 import Minimize from "@/components/ui/cut-icons/exit-fullscreen";
 import Volume2 from "@/components/ui/cut-icons/volume";
 import ArrowLeft from "@/components/ui/cut-icons/back";
@@ -99,6 +99,7 @@ import { ReactionOfChip, ReactionsLink } from '../remix/LazyReactionChips';
 import { StitchAttribution } from './StitchAttribution';
 import { useFollowOverrides, toggleFollowFor } from '@/hooks/use-follow';
 import { toast } from 'sonner';
+import { isPostReposted, markReposted, unmarkReposted } from '@/lib/repost-cache';
 import { CommentsSection } from './CommentsSection';
 import { TipModalLazy as TipModal } from '../modals/TipModalLazy';
 import { ReportModal } from '../modals/ReportModal';
@@ -130,7 +131,7 @@ import { useVideoFullscreen } from '@/hooks/use-video-fullscreen';
 import { useInAppVideoMini } from '@/hooks/use-in-app-video-mini';
 import '@/styles/shorts-mini.css';
 import { setVoteCache, getVoteCache } from '@/lib/vote-cache';
-import { getVideoPreferences, getPlaybackRateFor, setPlaybackRate as vpSetPlaybackRate, PLAYBACK_RATES, formatRate, useMediaMuted, useMediaLooping, setIsLooping as vpSetIsLooping, useMediaVolume, setVolume as vpSetVolume } from '@/lib/video-preferences';
+import { getVideoPreferences, getPlaybackRateFor, setPlaybackRate as vpSetPlaybackRate, nextPlaybackRate, formatRate, useMediaMuted, useMediaLooping, setIsLooping as vpSetIsLooping, useMediaVolume, setVolume as vpSetVolume } from '@/lib/video-preferences';
 import { VideoVolumeControl } from '@/components/app/video/VideoVolumeControl';
 import { videoPlaybackManager } from '@/lib/video-playback-manager';
 import { createWheelPager } from '@/lib/wheel-pager';
@@ -532,6 +533,8 @@ export function ShortsViewer({ scrollerHeader, onFeedMenu, feedOptions, menuOpen
   }, [isTransitioning]);
   const [showPlayIndicator, setShowPlayIndicator] = useState<'play' | 'pause' | null>(null);
   const [showComments, setShowComments] = useState(false);
+  // The desktop Scroller panel stays open while you page, loading each post's thread.
+  const keepCommentsRef = useRef(false);
   const commentsPullDismiss = useCommentsPullDismiss(() => setShowComments(false));
   // The phone split mounts the comment list only once its slide has landed.
   // Mounting it on the opening frame blocked the main thread for the first
@@ -1019,7 +1022,7 @@ export function ShortsViewer({ scrollerHeader, onFeedMenu, feedOptions, menuOpen
       setLocalReactionCounts(reconcileReactionCounts(likes, dislikes, (currentShort as never as { reactionCounts?: ReactionCounts })?.reactionCounts));
     }
     closeTrays.current();
-    setShowComments(false);
+    if (!keepCommentsRef.current) setShowComments(false);
     setCommentsInitialTab(undefined);
     setIsDescriptionExpanded(false);
     setIsPaused(false);
@@ -1419,12 +1422,12 @@ export function ShortsViewer({ scrollerHeader, onFeedMenu, feedOptions, menuOpen
       if (tag === 'INPUT' || tag === 'TEXTAREA' || (e.target as HTMLElement)?.isContentEditable) return;
       // A held arrow pages at the transition's pace instead of queueing a
       // step behind every auto-repeat.
-      if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && e.repeat && transitioningRef.current) {
+      if ((e.key === 'ArrowDown' || e.key === 'ArrowUp' || e.key === 'PageDown' || e.key === 'PageUp') && e.repeat && transitioningRef.current) {
         e.preventDefault();
         return;
       }
-      if (e.key === 'ArrowDown' || e.key === 'j') { e.preventDefault(); goToNext(); }
-      else if (e.key === 'ArrowUp' || e.key === 'k') { e.preventDefault(); goToPrev(); }
+      if (e.key === 'ArrowDown' || e.key === 'PageDown' || e.key === 'j') { e.preventDefault(); goToNext(); }
+      else if (e.key === 'ArrowUp' || e.key === 'PageUp' || e.key === 'k') { e.preventDefault(); goToPrev(); }
       else if (e.key === 'Escape') {
         // A sheet or dialog open over the viewer (options, share, report)
         // closes on its own; Esc must not also close the player under it.
@@ -1438,7 +1441,7 @@ export function ShortsViewer({ scrollerHeader, onFeedMenu, feedOptions, menuOpen
         else onClose();
       }
       else if (e.key === 'f') toggleFullscreen();
-      else if (e.key === 'm') toggleMute();
+      else if (e.key === 'm' || e.key === 'M') toggleMute();
       else if (e.key === ' ') {
         e.preventDefault();
         togglePlayPause();
@@ -1917,8 +1920,7 @@ export function ShortsViewer({ scrollerHeader, onFeedMenu, feedOptions, menuOpen
   /** The playing short's <video>, for the player rows in the options menu. */
   const activePlayer = () => containerRef.current?.querySelector<HTMLVideoElement>(`[data-shorts-slide="${currentIndex}"] video`) ?? null;
   const cycleSpeed = () => {
-    const currentIdx = PLAYBACK_RATES.indexOf(getPlaybackRateFor(currentShort?.creatorId) as (typeof PLAYBACK_RATES)[number]);
-    const nextRate = PLAYBACK_RATES[(currentIdx + 1) % PLAYBACK_RATES.length];
+    const nextRate = nextPlaybackRate(getPlaybackRateFor(currentShort?.creatorId));
     // Apply to the current slide before rerendering its neighbours.
     const player = activePlayer();
     if (player) player.playbackRate = nextRate;
@@ -1935,21 +1937,38 @@ export function ShortsViewer({ scrollerHeader, onFeedMenu, feedOptions, menuOpen
     setShareSheetOpen(false);
   };
 
+  // The server's repost is a toggle, so this panel has to know which side of
+  // it the viewer is on. It used to offer "Repost" every time: a second tap
+  // quietly took the repost back off while the toast said "Reposted!" again.
+  const [repostOverride, setRepostOverride] = useState<Record<string, boolean>>({});
+  const isReposted = !!currentShort?.id && (
+    repostOverride[currentShort.id] ?? (!!currentShort.isReposted || isPostReposted(currentShort.id))
+  );
   const handleRepost = async () => {
     if (!walletAddress) { setShareSheetOpen(false); openLoginModal(); return; }
     const id = currentShort?.id;
     if (!id) return;
     const numericId = parseInt(id, 10);
     if (isNaN(numericId)) return;
-    // Optimistic: bump the counter + toast instantly, revert on failure.
-    setShareDelta(prev => prev + 1);
-    toast.success(_copy("copy.5f39b8b65253", { defaultValue: "Reposted!" }));
+    const undo = isReposted;
+    const setState = (on: boolean) => {
+      setRepostOverride(prev => ({ ...prev, [id]: on }));
+      if (on) markReposted(id); else unmarkReposted(id);
+    };
+    // Optimistic: flip the state, move the counter and toast instantly,
+    // revert on failure.
+    setState(!undo);
+    setShareDelta(prev => prev + (undo ? -1 : 1));
+    toast.success(undo
+      ? _copy("copy.6a629ab80468", { defaultValue: "Repost removed" })
+      : _copy("copy.5f39b8b65253", { defaultValue: "Reposted!" }));
     setShareSheetOpen(false);
     try {
       const { repostPost } = await import('@/lib/api/dehub');
       await repostPost(numericId);
     } catch {
-      setShareDelta(prev => prev - 1);
+      setState(undo);
+      setShareDelta(prev => prev + (undo ? 1 : -1));
       toast.error(_copy("copy.7527dc6722fc", { defaultValue: "Failed to repost" }));
     }
   };
@@ -1981,6 +2000,7 @@ export function ShortsViewer({ scrollerHeader, onFeedMenu, feedOptions, menuOpen
   const autoFade = (inInfo: boolean) => cn("transition-opacity duration-[250ms] ease-out", !inInfo && autoHidden && "opacity-0");
   const scrollerPost = !!scrollerHeader && !isLiveSlide && !isFullscreen;
   const desktopFeed = !!scrollerHeader && !isMobile && !isFullscreen && !mini.minimized;
+  keepCommentsRef.current = desktopFeed;
   const scrollerAvatar = theme === 'scroller' && side;
   const followBadge = !isOwnShort && !!currentShort?.creatorId && !followCheckingCreators.has(currentShort.creatorId) &&
     !isCreatorFollowed(currentShort.creatorId) &&
@@ -2325,6 +2345,7 @@ export function ShortsViewer({ scrollerHeader, onFeedMenu, feedOptions, menuOpen
       // becomes the white page instead of letting the feed show through.
       data-media-full={isMobile ? '' : undefined}
       data-scroller-desktop={desktopFeed ? "" : undefined}
+      data-scroller-thread-open={desktopFeed && showComments && !!postId && !isLiveSlide ? "" : undefined}
       data-scroller-home={scrollerHeader ? "" : undefined}
       data-no-quick-actions={scrollerHeader ? "" : undefined}
       data-scroller-dock={scrollerHeader && isMobile && !isLiveSlide && !mini.minimized && !isFullscreen && !showComments && !chromeHidden ? "" : undefined}
@@ -2594,7 +2615,7 @@ export function ShortsViewer({ scrollerHeader, onFeedMenu, feedOptions, menuOpen
                   CORNER_CONTROL,
                   // Fullscreen sits at `right-[3.75rem]` and is `w-10`, so it
                   // ends 6.25rem in; 0.5rem gap after that.
-                  "right-[6.75rem]",
+                  desktopFeed ? "right-3" : "right-[6.75rem]",
                   chromeHidden && "opacity-0", chromeInert && "pointer-events-none",
                 )}
                 aria-label={t('postOptions.options')}
@@ -2609,7 +2630,7 @@ export function ShortsViewer({ scrollerHeader, onFeedMenu, feedOptions, menuOpen
                   data-shorts-caption-slot
                   className={cn(
                     CORNER_CONTROL,
-                    "right-[9.75rem] empty:hidden",
+                    desktopFeed ? "right-[6.75rem] empty:hidden" : "right-[9.75rem] empty:hidden",
                     chromeHidden && "opacity-0", chromeInert && "pointer-events-none",
                   )}
                 />
@@ -2624,7 +2645,7 @@ export function ShortsViewer({ scrollerHeader, onFeedMenu, feedOptions, menuOpen
                   }}
                   className={cn(
                     CORNER_CONTROL,
-                    hasDesktopCaptions ? "right-[12.75rem]" : "right-[9.75rem]",
+                    desktopFeed ? (hasDesktopCaptions ? "right-[9.75rem]" : "right-[6.75rem]") : hasDesktopCaptions ? "right-[12.75rem]" : "right-[9.75rem]",
                     chromeHidden && "opacity-0", chromeInert && "pointer-events-none",
                   )}
                   aria-label={t('postOptions.boostPost')}
@@ -2663,7 +2684,7 @@ export function ShortsViewer({ scrollerHeader, onFeedMenu, feedOptions, menuOpen
                 className={cn(
                   CORNER_CONTROL,
                   ROUND_GLASS,
-                  "right-3",
+                  desktopFeed ? "left-3" : "right-3",
                   chromeHidden && "opacity-0", chromeInert && "pointer-events-none",
                 )}
                 wrapperData={{ 'data-keep-dark': true }}
@@ -2698,12 +2719,13 @@ export function ShortsViewer({ scrollerHeader, onFeedMenu, feedOptions, menuOpen
                     chromeInert ? "pointer-events-none" : "pointer-events-auto",
                   )}>
                     <div className="flex items-center gap-3 mb-2">
-                      <button onClick={() => handleNavigateToProfile()} className="flex-shrink-0">
+                      {/* The desktop feed keeps the face in the action column. */}
+                      {!desktopFeed && <button onClick={() => handleNavigateToProfile()} className="flex-shrink-0">
                         <Avatar className="w-11 h-11 border-2 border-white/20" key={currentShort.avatar || currentShort.id}>
                           <AvatarImage src={currentShort.avatar} alt={currentShort.creatorUsername || currentShort.username} />
                           <AvatarFallback data-keep-dark className="bg-zinc-700 text-white font-medium">{(currentShort.creatorUsername || currentShort.username)[0]?.toUpperCase()}</AvatarFallback>
                         </Avatar>
-                      </button>
+                      </button>}
                       <button onClick={() => handleNavigateToProfile()} className="flex flex-col items-start text-left min-w-0">
                         {currentShort.displayName && (
                           <BadgedName
@@ -2720,6 +2742,9 @@ export function ShortsViewer({ scrollerHeader, onFeedMenu, feedOptions, menuOpen
                     </div>
                     <DuetCredit duetOf={currentShort.duetOf} className="mb-1.5" />
                     <ShortCaption key={currentShort.id} short={currentShort} variant="stacked" />
+                    {desktopFeed && (currentShort as { soundtrackTitle?: string }).soundtrackTitle && (
+                      <p className="scroller-sound"><Music2 aria-hidden="true" /><span>{(currentShort as { soundtrackTitle?: string }).soundtrackTitle}</span></p>
+                    )}
                     <StitchAttribution key={`stitch-${currentShort.id}`} tokenId={currentShort.id} onNavigate={onClose} className="mt-2" />
                   </div>
                 )}
@@ -3016,16 +3041,27 @@ export function ShortsViewer({ scrollerHeader, onFeedMenu, feedOptions, menuOpen
           isLiveSlide ? null : desktopFeed ? (
             <>
               {actionRail(false, true)}
-              {showComments && postId && (
-                <section className="scroller-thread" data-shorts-scrollable>
-                  <button className="scroller-dismiss" onClick={() => setShowComments(false)} aria-label={t('common.close')}><X /></button>
-                  <div className="min-h-0 flex-1 [&>div]:h-full [&>div]:max-h-none">
-                    <CommentsSection key={currentShort.id} tokenId={currentShort.id}
-                      onClose={() => setShowComments(false)} initialTab={commentsInitialTab}
-                      placeholder={t('comments.shortsPlaceholder', 'Say something...')} embedded />
-                  </div>
-                </section>
-              )}
+              {/* Docked to the right edge, full height; the video and its
+                  actions slide left to stay centred in what is left. */}
+              <AnimatePresence initial={false}>
+                {showComments && postId && (
+                  <motion.section key="scroller-thread" className="scroller-thread" data-shorts-scrollable
+                    aria-label={_copy("copy.355f79f29d7d", { defaultValue: "Comments" })}
+                    initial={{ x: '100%' }} animate={{ x: 0 }} exit={{ x: '100%' }}
+                    transition={{ duration: 0.2, ease: [0.25, 0.8, 0.25, 1] }}>
+                    <header className="scroller-thread-head">
+                      <h2>{t('comments.panelCount', { count: currentShort.comments || 0, formatted: formatCount(currentShort.comments || 0) })}</h2>
+                      <button className="scroller-dismiss" onClick={() => setShowComments(false)}
+                        aria-label={_copy("copy.3530ee6dc03c", { defaultValue: "Close comments" })}><X /></button>
+                    </header>
+                    <div className="min-h-0 flex-1 [&>div]:h-full [&>div]:max-h-none">
+                      <CommentsSection key={currentShort.id} tokenId={currentShort.id}
+                        onClose={() => setShowComments(false)} initialTab={commentsInitialTab}
+                        placeholder={t('comments.shortsPlaceholder', 'Say something...')} embedded />
+                    </div>
+                  </motion.section>
+                )}
+              </AnimatePresence>
             </>
           ) : <div className="w-[268px] lg:w-[320px] h-full py-4 flex flex-col">
             {/* Creator Info - Top */}
@@ -3444,9 +3480,9 @@ export function ShortsViewer({ scrollerHeader, onFeedMenu, feedOptions, menuOpen
             <DrawerTitle className="text-white text-lg">{t('postOptions.share')}</DrawerTitle>
           </DrawerHeader>
           <div data-shorts-share-panel className="flex flex-col gap-1">
-            {shortIsPublic ? (
-              <button onClick={() => { setSharePanelOpen(false); if (!walletAddress) { openLoginModal(); return; } void handleRepost(); }} className={SHARE_ROW}>
-                <Repeat2 className="w-5 h-5" />{t('copy.f4fd9adb8f2d')}
+            {isReposted || shortIsPublic ? (
+              <button data-shorts-repost={isReposted ? 'undo' : 'repost'} onClick={() => { setSharePanelOpen(false); if (!walletAddress) { openLoginModal(); return; } void handleRepost(); }} className={SHARE_ROW}>
+                <Repeat2 className="w-5 h-5" />{isReposted ? t('postStage.undoRepost') : t('copy.f4fd9adb8f2d')}
               </button>
             ) : (
               <p className="px-4 py-3 text-sm text-white/70">{t('postVisibility.noRepost')}</p>

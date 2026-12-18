@@ -8,7 +8,15 @@ export function ageLabel(iso: string | null | undefined, now = Date.now()): stri
   const mins = Math.max(0, Math.floor((now - new Date(iso).getTime()) / 60000));
   if (mins < 1) return 'now';
   if (mins < 60) return `${mins}m`;
-  return `${Math.floor(mins / 60)}h`;
+  if (mins < 1440) return `${Math.floor(mins / 60)}h`;
+  return `${Math.floor(mins / 1440)}d`;
+}
+
+/** Whole days since a moment went up, once it is a day old; else null. */
+export function ageDays(iso: string | null | undefined, now = Date.now()): number | null {
+  if (!iso) return null;
+  const days = Math.floor((now - new Date(iso).getTime()) / 86_400_000);
+  return days >= 1 ? days : null;
 }
 
 /**

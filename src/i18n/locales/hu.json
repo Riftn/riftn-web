@@ -1,4 +1,10 @@
 {
+  "chatBubble": {
+    "title": "Buborék színe",
+    "allTitle": "Buborék színe minden csevegéshez",
+    "allHint": "Minden csevegésben kiszínezi a saját üzeneteidet. Egy csevegés saját színe továbbra is elsőbbséget élvez.",
+    "resetTheme": "Visszaállítás a téma alapértelmezésére"
+  },
   "chat": {
     "invalidFile": "Nem támogatott csevegőmelléklet.",
     "emptyFile": "Ez a fájl üres.",
@@ -780,6 +786,7 @@
     "gasSponsorshipFailed": "Ezt a tranzakciót nem sikerült átvállalni. Próbáld újra egy pillanat múlva."
   },
   "nav": {
+    "nftMarket": "NFT-k és részesedések",
     "launchpad": "Launchpad",
     "findWords": {
       "home": "hírfolyam, idővonal, legújabb bejegyzések, neked, követett, címlap, feed",
@@ -901,6 +908,7 @@
     "affiliate": "Partnerprogram"
   },
   "feed": {
+    "repostedBy": "{{name}} újraosztotta",
     "viewProfile": "{{name}} profiljának megtekintése",
     "home": "Kezdőlap",
     "videos": "Videók",
@@ -1169,12 +1177,12 @@
     "systemLight": "Rendszer Világos",
     "colourful": "Colourful",
     "immersive": "Immersive",
-    "cosmic": "Cosmic Pixels",
+    "cosmic": "Kozmikus pixelek",
     "glass": "Üveges",
     "hazy": "Ködös éjszakák",
     "swarms": "Rajok",
     "lavalamp": "Lávalámpa",
-    "winter": "Winter Drops",
+    "winter": "Téli cseppek",
     "war": "Háború",
     "osaka": "Oszaka",
     "jungle": "Dzsungel",
@@ -2443,6 +2451,9 @@
     "followBack": "Követés Vissza"
   },
   "features": {
+    "savedFilter": "Mentett",
+    "savedEmptyTitle": "Még nincs semmi mentve",
+    "savedEmptyBody": "Koppints egy kérés könyvjelzőjére, hogy itt maradjon.",
     "videoEditFailed": "Nem sikerült exportálni ezt a videót. A Mégse gombra kattintva megtarthatod az eredetit.",
     "topBuilders": {
       "splitBreakdown": "{{shipped}} kiadva ({{sp}}) · {{votes}} pozitív szavazat ({{vp}}) · {{comments}} hozzászólás ({{cp}}) · {{replies}} Build-válasz ({{rp}})",
@@ -3552,6 +3563,8 @@
     "requestSeeIt": "Lásd a Builden"
   },
   "comments": {
+    "daysAgo_one": "{{count}} napja",
+    "daysAgo_other": "{{count}} napja",
     "attachUploadFailed": "Nem sikerült csatolni a fájlt. Ellenőrizd a kapcsolatot, és próbáld újra.",
     "reportComment": "Megjegyzés jelentése",
     "reportCommentTitle": "Hozzászólás jelentése",
@@ -4844,6 +4857,13 @@
     "goldenHourStarted": "Golden Hour futtatása {{minutes}} percig — minden, amit most posztolsz, duplán számít"
   },
   "work": {
+    "deadlinePresets": {
+      "h6": "6 óra",
+      "h12": "12 óra",
+      "d1": "1 nap",
+      "d2": "2 nap",
+      "w1": "1 hét"
+    },
     "integrity": {
       "totalBudget": "Teljes keret",
       "reputationNotice": "A hírnév alátámasztja ezt a jutalmat. A plakát közvetlenül az elfogadott munkát fizeti ki; a fizetés az átutalás visszaigazolása után kerül rögzítésre.",
@@ -10353,6 +10373,33 @@
       "resetGeometry": "Forma geometriája visszaállítása"
     },
     "elements": {
+      "category": {
+        "lines": "Vonalak",
+        "arrows": "Nyilak",
+        "frames": "Keretek",
+        "bubbles": "Szövegbuborékok",
+        "badges": "Jelvények",
+        "stickers": "Matricák"
+      },
+      "preset": {
+        "rectangle": "Téglalap",
+        "circle": "Kör",
+        "triangle": "Háromszög",
+        "diamond": "Rombusz",
+        "polygon": "Sokszög",
+        "star": "Csillag",
+        "heart": "Szív",
+        "cross": "Kereszt",
+        "line": "Vonal",
+        "connector": "Összekötő",
+        "arrow": "Nyíl",
+        "frame": "Keret",
+        "speechBubble": "Szövegbuborék",
+        "burst": "Robbanás",
+        "seal": "Pecsét",
+        "ribbon": "Szalag",
+        "sticker": "Matrica"
+      },
       "shapes": "Alakzatok",
       "hint": "Kattints egy alakzatra, hogy hozzáadd az oldalhoz. Az oldalsó fogantyúkkal nyújthatod, a sarkokkal átméretezheted.",
       "downloadFile": "Elemet fájlként letölt",
@@ -21462,5 +21509,13 @@
     "addQuestion": "Kérdés hozzáadása",
     "pointsLabel": "Pontok helyes válaszonként",
     "attachFailed": "A bejegyzésed kint van, de a kvízt nem sikerült hozzáadni"
+  },
+  "hiddenAccounts": {
+    "title": "Némított, letiltott és nem érdekel",
+    "desc": "Akiket némítottál vagy letiltottál, és akiktől kevesebb bejegyzést látsz",
+    "notInterested": "Nem érdekel",
+    "notInterestedHint": "Kevesebb bejegyzést látsz ezektől az emberektől. Ők erről soha nem értesülnek.",
+    "notInterestedEmpty": "Még nincs itt senki.",
+    "showAgain": "Újra mutasd"
   }
 }
