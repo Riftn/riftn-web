@@ -950,7 +950,7 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, postCre
   const intrinsicAspect = videoShape?.id === video.id ? videoShape.ratio : null;
   const setIntrinsicAspect = useCallback((ratio: number) => {
     rememberVideoAspect(video.id, ratio);
-    setVideoShape({ id: video.id, ratio });
+    setVideoShape(previous => previous?.id === video.id && previous.ratio === ratio ? previous : { id: video.id, ratio });
   }, [video.id]);
   const volume = useMediaVolume();
   /**
@@ -1588,7 +1588,9 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, postCre
   // speed instead of alone in the top corner. Phones never reach this: their
   // feed previews keep the corner mute.
   const volumeInRow = splitControls || (bareControls && !isContentGated && overlayControls);
-  const showCenterPlay = !feedPreview && !splitControls && !isLoading && !!video.videoUrl && !video.isAudio && !isVideoNotReady && !(video.isLivePost && video.isLiveNow);
+  const isDesktopViewport = useIsDesktopViewport();
+  const desktopStream = isDesktopViewport && video.isLivePost;
+  const showCenterPlay = !feedPreview && !splitControls && !isLoading && !!video.videoUrl && !video.isAudio && !isVideoNotReady && !(video.isLivePost && video.isLiveNow) && (!desktopStream || hasError);
   const controlsVisible = splitControls || !isPlaying || showControls || subsMenuOpen || volumeOpen;
   useEffect(() => {
     if (controlsVisible && videoRef.current) setCurrentTime(videoRef.current.currentTime);
@@ -1814,33 +1816,34 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, postCre
   const measuredAspect = useMediaAspect(
     video.isAudio ? null : thumbnail,
     intrinsicAspect,
-    isImmersive ? THIN_MIN_RATIO : undefined,
+    isImmersive || video.isLivePost ? THIN_MIN_RATIO : undefined,
     video.id,
     video.storedAspect,
     video.storedAspectShown,
   );
   const resolvedVideoAspect = intrinsicAspect ?? (video.storedAspectShown ? video.storedAspect : null) ?? getMeasuredMediaAspect(thumbnail) ?? video.storedAspect ?? null;
-  // A desktop frame may learn its size ahead of the viewport. Once it
-  // reaches the reader, a late cover, replay or new rendition must fit
-  // inside that reservation, even after wheel momentum stops.
-  const phoneCorrection = isPhone && !video.isAudio
-    ? (resolvedVideoAspect == null ? null : measuredAspect)
-    : undefined;
+  // Streams often start with a landscape placeholder. Allow playback to
+  // correct it after scrolling settles, including on the desktop feed.
+  const frameCorrection = desktopStream
+    ? (intrinsicAspect ? measuredAspect : null)
+    : isPhone && !video.isAudio
+      ? (resolvedVideoAspect == null ? null : measuredAspect)
+      : undefined;
   const mediaAspect = useFeedFrameAspect(`video:${video.id}`, video.isAudio ? DEFAULT_ASPECT : measuredAspect,
-    containerRef, !postPage && !isImmersive && !isFullscreen, phoneCorrection);
+    containerRef, !postPage && !isImmersive && !isFullscreen, frameCorrection);
   const headerAboveMedia = firstFeedPost && !video.isAudio && !video.isLivePost && mediaAspect >= 1;
   const cropFeedVideo = !isImmersive && !isFullscreen && !video.isAudio;
   // Settings > Video size in your feed: a tall clip letterboxes inside a
   // square or 16:9 frame instead of filling the screen. Feed frame only.
   const feedVideoShape = useFeedVideoShape();
   const showWholePhoneVideo = isPhone && !video.isAudio && !video.isLivePost && (measuredAspect < 1 || feedVideoShape !== 'original');
-  const feedFrameAspect = Math.max(mediaAspect, FEED_VIDEO_MIN_ASPECT[feedVideoShape]);
+  const portraitStream = desktopStream && mediaAspect < 1;
+  const feedFrameAspect = portraitStream ? mediaAspect : Math.max(mediaAspect, FEED_VIDEO_MIN_ASPECT[feedVideoShape]);
 
   // Long form media on wide screens (Settings > Appearance > Media). Desktop
   // only: the feed card and the post page player. Ambient runs the frame full
   // width with the blurred picture beside it; rails hug the picture between
   // two glass pills, and only where there is room beside it.
-  const isDesktopViewport = useIsDesktopViewport();
   const wideVideoMode = useWideVideoMode();
   const inMasonryColumn = useInMasonryColumn();
   const wideViewport = isDesktopViewport && !isPhone && !inMasonryColumn;
@@ -1849,7 +1852,7 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, postCre
   const wideSlot = wideViewport && !video.isAudio && !stage && !hideActions
     && !(video.isLivePost && video.isLiveNow) && ((!isPhone && !isImmersive) || (isImmersive && !showComments));
   const wideEligible = wideSlot && !isFullscreen;
-  const wideAmbient = wideEligible && wideVideoMode === 'ambient';
+  const wideAmbient = wideEligible && !portraitStream && wideVideoMode === 'ambient';
   // The row and its panel stay mounted while the player is full screen: the
   // panel keeps a half-written comment and the page keeps its height, so
   // leaving full screen lands on the same spot instead of a rebuilt card.
@@ -3148,6 +3151,7 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, postCre
               !homeMediaReady ? livePreviewPoster : <Suspense fallback={livePreviewPoster}>
                 <LiveFeedPreview
                   eager={aboveFold}
+                  onAspectChange={setIntrinsicAspect}
                   streamId={video.liveStreamId}
                   streamStatus={video.liveStatus}
                   creatorId={video.creatorId}
@@ -3186,7 +3190,7 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, postCre
           >
             {/* The centre control already draws a play glyph; a second one
                 here stacked two triangles on top of each other. */}
-            {!showCenterPlay && (
+            {!showCenterPlay && !desktopStream && (
               <div data-keep-dark className="w-16 h-16 rounded-2xl bg-black/40 backdrop-blur-[24px] backdrop-saturate-[180%] border border-white/10 flex items-center justify-center">
                 <Play className="w-7 h-7 text-white fill-current ml-1" />
               </div>

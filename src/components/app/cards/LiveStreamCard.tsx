@@ -18,7 +18,7 @@ import { lazy, Suspense, useState, useCallback, useRef, useEffect, useMemo } fro
 import { getNFTInfo } from '@/lib/api/dehub/feed';
 import { useFeedFrameAspect } from '@/hooks/use-feed-frame-aspect';
 import { useIsDesktopViewport } from '@/hooks/use-is-desktop';
-import { rememberVideoAspect, useMediaAspect } from '@/hooks/use-media-aspect';
+import { rememberVideoAspect, THIN_MIN_RATIO, useMediaAspect } from '@/hooks/use-media-aspect';
 import { extractReplayUrl, formatReplayTime } from '@/lib/live-replay';
 import { SEEK_JUMP_SECONDS } from '@/lib/video-hold-gestures';
 import { useFeedPlaybackAllowed, useLivePlaybackAllowed, visualActivity } from '@/lib/visual-activity';
@@ -653,7 +653,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
   const replayKey = streamEnded && stream.replayUrl ? `replay:${stream.replayUrl}` : undefined;
   const [replaySize, setReplaySize] = useState<{ key: string; ratio: number }>();
   const measuredReplayAspect = useMediaAspect(replayKey ? stream.thumbnail : undefined,
-    replaySize && replaySize.key === replayKey ? replaySize.ratio : undefined, undefined, replayKey);
+    replaySize && replaySize.key === replayKey ? replaySize.ratio : undefined, THIN_MIN_RATIO, replayKey);
   const replayRef = useRef<HTMLVideoElement>(null);
   useEffect(() => {
     const video = replayRef.current;
@@ -723,7 +723,8 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
   const { isFullscreen, toggleFullscreen } = useVideoFullscreen(videoRef, containerRef, { escapeAncestors: true });
   const desktop = useIsDesktopViewport();
   const inlineReplay = desktop && !!replayKey && !postPage && !immersive && !isFullscreen;
-  const replayAspect = useFeedFrameAspect(`replay:${stream.id}`, measuredReplayAspect, containerRef, inlineReplay);
+  const replayAspect = useFeedFrameAspect(`replay:${stream.id}`, measuredReplayAspect, containerRef, inlineReplay,
+    replaySize && replaySize.key === replayKey ? measuredReplayAspect : null);
   // Fullscreen chat open: the picture steps left to sit beside the chat
   // column instead of running under it.
   const chatBeside = !immersive && isFullscreen && fullscreenChat && !!chatSlot;
@@ -2525,7 +2526,9 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
               }
             // On post pages the picture and chat share the same layout.
             // The feed keeps its independent replay aspect.
-            : replayKey && !watchRoom && !immersive && !isFullscreen ? { aspectRatio: replayAspect } : undefined
+            : inlineReplay && replayAspect < 1
+              ? { aspectRatio: replayAspect, width: `min(100%, calc(75svh * ${replayAspect}))` }
+              : replayKey && !watchRoom && !immersive && !isFullscreen ? { aspectRatio: replayAspect } : undefined
         }
       >
 
@@ -2623,7 +2626,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
                 <LiveBufferRing show={replayBuffering} />
               </div>
             )}
-            {!immersive && centerControls}
+            {!desktop && !immersive && centerControls}
 
             {/* PARTIAL when the capture was cut to the creator's daily
                 allowance — presenting the opening stretch as the whole
@@ -2748,7 +2751,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
                 any status is up (connecting, reconnecting, waiting) there is
                 nothing to pause yet, so Pause stays hidden even on hover;
                 Play still shows when playback actually stopped. */}
-            {!immersive && <div className={cn('absolute inset-0 flex items-center justify-center transition-opacity',
+            {!desktop && !immersive && <div className={cn('absolute inset-0 flex items-center justify-center transition-opacity',
               (isBuffering && !error && !broadcastPaused) || ((isBuffering || error || broadcastPaused) && isPlaying)
                 ? 'opacity-0'
                 : isPlaying ? 'bg-black/30 opacity-0 hover:opacity-100 focus-within:opacity-100' : 'bg-black/30 opacity-100',

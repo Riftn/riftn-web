@@ -66,7 +66,7 @@ export function WatchDiscussion({ open, label, streamKey, children }: Props) {
       const rect = frame?.getBoundingClientRect();
       if (rect && (inline || split || joined)) {
         const left = inline ? rect.left - origin.left + width + gap
-          : split ? (origin.width + extra + gap) / 2 : origin.width + gap;
+          : split ? rect.right - origin.left + gap : origin.width + gap;
         slot.style.top = rect.top - origin.top + 'px';
         slot.style.left = left + 'px';
         slot.style.width = Math.max(0, origin.width + extra - left) + 'px';
