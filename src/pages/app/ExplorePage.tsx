@@ -142,6 +142,7 @@ const ExploreSearchInput = memo(function ExploreSearchInput({
     return (
       <div data-explore-pill-search className="flex min-w-0 flex-1 items-center">
         <input
+          data-explore-input
           type="text"
           inputMode="search"
           enterKeyHint="search"
@@ -160,6 +161,7 @@ const ExploreSearchInput = memo(function ExploreSearchInput({
     <div className="relative flex-1">
       <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-zinc-500" />
       <Input
+        data-explore-input
         data-search-surface
         value={local}
         onChange={(e) => push(e.target.value)}
@@ -741,11 +743,21 @@ export default function ExplorePage() {
   }, [phonePill, showTrending]);
   // On phones the type tabs sit behind the sliders button with the filters,
   // so a lit button also counts a type other than All.
+  const searchPlaceholder = activeTab === 'all'
+    ? t('explorePage.searchPlaceholder')
+    : t('explorePage.searchType', { type: t(`explore.${activeTab}`), defaultValue: 'Search {{type}}' });
   const optionCount = activeFilterCount + (phonePill && activeTab !== 'all' ? 1 : 0);
   const exploreTabs = (
     <PageTabs
       value={activeTab}
-      onChange={setActiveTab}
+      onChange={(next) => {
+        setActiveTab(next);
+        // With nothing typed yet a type tab only says what to search for, so
+        // it puts the cursor in the box, whose hint names the type.
+        if (!searchQuery.trim()) {
+          requestAnimationFrame(() => document.querySelector<HTMLInputElement>('input[data-explore-input]')?.focus());
+        }
+      }}
       tabs={EXPLORE_TABS.map((tab) => ({
         id: tab.value,
         label: <span className={immersive ? undefined : 'sr-only'}>{t(`explore.${tab.value}`)}</span>,
@@ -841,7 +853,7 @@ export default function ExplorePage() {
               bare
               value={searchQuery}
               onChange={setSearchQuery}
-              placeholder={t('explorePage.searchPlaceholder')}
+              placeholder={searchPlaceholder}
               trailing={filterToggle}
             />
           ) : undefined}
@@ -863,7 +875,7 @@ export default function ExplorePage() {
                 <ExploreSearchInput
                   value={searchQuery}
                   onChange={setSearchQuery}
-                  placeholder={t('explorePage.searchPlaceholder')}
+                  placeholder={searchPlaceholder}
                   trailing={filterToggle}
                 />
           </PageSearch>
@@ -1138,10 +1150,22 @@ export default function ExplorePage() {
                   className={phonePill ? 'pt-2' : 'bg-zinc-900 rounded-2xl p-4 sm:p-6'}
                 >
                   {/* Phones name the category in the lit word above already. */}
+                  {/* The picked topic replaces the suggestions below with its
+                      newest posts; the heading says so and X goes back. */}
                   {!phonePill && exploreCategoryId && (
-                  <h2 className="text-lg sm:text-xl font-bold text-white mb-4">
-                    {exploreCategories.find(c => c.id === exploreCategoryId)?.name || exploreCategoryId}
-                  </h2>
+                  <div className="mb-4 flex items-center justify-between gap-3">
+                    <h2 className="text-lg sm:text-xl font-bold text-white">
+                      {topicLabel(exploreCategories.find(c => c.id === exploreCategoryId)?.name || exploreCategoryId, _copy)}
+                    </h2>
+                    <button
+                      type="button"
+                      onClick={() => setExploreCategoryId(null)}
+                      aria-label={_copy("copy.a52ace420f21", { defaultValue: "All" })}
+                      className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-zinc-400 [@media(hover:hover)]:hover:text-white"
+                    >
+                      <X className="h-4 w-4" />
+                    </button>
+                  </div>
                   )}
                   
                   {categoryBrowseFeed.isLoading ? (

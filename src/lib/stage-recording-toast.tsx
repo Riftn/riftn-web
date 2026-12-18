@@ -43,9 +43,13 @@ export function showRecordingUploading(): void {
 
 /** Upload done and recording_url written — safe to close the tab. */
 export function showRecordingSaved(): void {
+  // A fresh card, not an update of the never-ending loading one: updated in
+  // place it kept the loader's Infinity hold and X did not take it down.
+  toast.dismiss(TOAST_ID);
   toast.message(_translateCopy('copy.b81274bafb79', { defaultValue: 'Recording saved' }), {
-    id: TOAST_ID,
+    id: `${TOAST_ID}-saved`,
     duration: 6_000,
+    closeButton: true,
     ...corner(),
     description: _translateCopy("copy.e3873af3dfb9", { defaultValue: "It's safe to close this tab." }),
   });
@@ -53,8 +57,9 @@ export function showRecordingSaved(): void {
 
 /** Both upload attempts failed. Held longest of any toast: this is the host's only witness. */
 export function showRecordingFailed(): void {
+  toast.dismiss(TOAST_ID);
   toast.message(_translateCopy('copy.051a9db4009d', { defaultValue: 'Recording could not be saved' }), {
-    id: TOAST_ID,
+    id: `${TOAST_ID}-failed`,
     duration: 15_000,
     closeButton: true,
     ...corner(),
@@ -65,4 +70,6 @@ export function showRecordingFailed(): void {
 /** Nothing was recorded after all (no chunks) — take the card down. */
 export function dismissRecordingToast(): void {
   toast.dismiss(TOAST_ID);
+  toast.dismiss(`${TOAST_ID}-saved`);
+  toast.dismiss(`${TOAST_ID}-failed`);
 }

@@ -3524,6 +3524,7 @@
   },
   "explorePage": {
     "searchPlaceholder": "Kişi, gönderi veya içerik ara...",
+    "searchType": "Ara: {{type}}",
     "filters": "Filtreler",
     "clearAll": "Tümünü temizle",
     "category": "Kategori",

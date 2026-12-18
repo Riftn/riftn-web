@@ -3528,6 +3528,7 @@
   },
   "explorePage": {
     "searchPlaceholder": "ابحث عن أشخاص أو منشورات أو محتوى...",
+    "searchType": "ابحث: {{type}}",
     "filters": "تصفية",
     "clearAll": "مسح الكل",
     "category": "فئة",
