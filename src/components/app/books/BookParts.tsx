@@ -70,7 +70,11 @@ export function BookCover({ book, width, className, style, rounded = 8 }: {
 }) {
   const p = COVER_PALETTES[Math.abs(book.coverStyle || 0) % COVER_PALETTES.length];
   const height = Math.round(width * 1.5);
-  const titleSize = Math.max(9, Math.round(width * (book.title.length > 24 ? 0.12 : 0.15)));
+  // Shrink so the longest word fits the 78% text column (serif bold is about
+  // 0.6em a letter); a small list cover goes below 9 rather than clip a word.
+  const longest = book.title.split(/\s+/).reduce((a, b) => (b.length > a.length ? b : a), '');
+  const fit = Math.floor((width * 0.78) / (Math.max(1, longest.length) * 0.6));
+  const titleSize = Math.max(width < 56 ? 5 : 9, Math.min(Math.round(width * (book.title.length > 24 ? 0.12 : 0.15)), fit));
   const byline = (book.byline || authorName(book.author || null)).toUpperCase();
   return (
     <span

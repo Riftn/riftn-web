@@ -46,7 +46,8 @@ export default function ExploreFollowRows({
   /** Shown under the open list while the server has more. */
   onLoadMore?: () => void;
   loadingMore?: boolean;
-  /** One quiet action under the rows (Follow suggestions: "Follow all"). */
+  /** One action for the whole list (Follow suggestions: "Follow all"),
+   *  drawn as a Follow button in the header so it reads as a button. */
   footer?: { label: string; onClick: () => void };
 } & Record<`data-${string}`, string | boolean | undefined>) {
   const { t } = useTranslation();
@@ -61,6 +62,22 @@ export default function ExploreFollowRows({
       action={items.length > ROWS_COLLAPSED ? (expanded ? t('settings.showLess', { defaultValue: 'Show less' }) : t('feed.seeAll', { defaultValue: 'See all' })) : undefined}
       onAction={() => setExpanded((v) => !v)}
       chevron={!expanded}
+      extra={footer ? (
+        // data-follow-row: the Follow buttons' own look comes from that scope.
+        <span data-follow-row className="shrink-0">
+          <button
+            type="button"
+            data-fc-follow
+            data-discovery-follow
+            data-follow-rows-footer
+            onClick={footer.onClick}
+            // A size down from the row buttons so the header title keeps its room.
+            className="!h-8 !min-w-0 !px-3 !text-[13px]"
+          >
+            {footer.label}
+          </button>
+        </span>
+      ) : undefined}
       data-follow-cards
       data-follow-surface="explore-rows"
       {...data}
@@ -85,16 +102,6 @@ export default function ExploreFollowRows({
         >
           {loadingMore && <Loader2 className="h-4 w-4 animate-spin" />}
           {t('common.loadMore', { defaultValue: 'Load more' })}
-        </button>
-      )}
-      {footer && (
-        <button
-          type="button"
-          data-follow-rows-footer
-          onClick={footer.onClick}
-          className="mt-1 flex h-11 w-full items-center justify-center rounded-[10px] text-[13px] font-semibold text-zinc-400 transition-colors [@media(hover:hover)]:hover:text-white active:scale-[0.97]"
-        >
-          {footer.label}
         </button>
       )}
     </ExploreListSection>
