@@ -2065,17 +2065,18 @@ export function ShortsViewer({ scrollerHeader, onFeedMenu, onPullRefresh, feedOp
           <span>{formatCount(saveCount)}</span>
         </button>
       )}
-      {/* Views */}
-      {((!scrollerPost && !side) || desktop) && <div data-scroller-views className="flex min-w-10 items-center justify-center gap-1">
+      {/* Views. On the phone row (owner 12-18): tips far left, then save,
+          share, views in the old three-dot seat, messages, heart far right. */}
+      {((!scrollerPost && !side) || desktop) && <div data-scroller-views className={cn("flex min-w-10 items-center justify-center gap-1", !desktop && "order-4")}>
         <Eye className="w-5 h-5 text-white drop-shadow-lg" />
-        <span className="text-xs font-medium text-white/70 [text-shadow:0_10px_8px_rgb(0_0_0/0.04),0_4px_3px_rgb(0_0_0/0.1)]">{currentShort.views || '0'}</span>
+        <span className="text-xs font-medium text-white/70 [text-shadow:0_10px_8px_rgb(0_0_0/0.04),0_4px_3px_rgb(0_0_0/0.1)]">{formatCount(Number(currentShort.views) || 0)}</span>
       </div>}
 
       {/* Tip */}
       <button
         data-scroller-tip
         onClick={() => setShowTipModal(true)}
-        className="flex min-w-10 items-center justify-center gap-1"
+        className={cn("flex min-w-10 items-center justify-center gap-1", !side && !desktop && "order-1")}
         aria-label={_copy("copy.a4245a3c4f56", { defaultValue: "Tip" })}
       >
         <Gem className="w-5 h-5 text-white drop-shadow-lg" />
@@ -2089,7 +2090,7 @@ export function ShortsViewer({ scrollerHeader, onFeedMenu, onPullRefresh, feedOp
           data-scroller-save={side ? "" : undefined}
           onClick={() => toggleBookmark()}
           disabled={isBookmarkLoading}
-          className="flex min-w-10 items-center justify-center gap-1"
+          className={cn("flex min-w-10 items-center justify-center gap-1", !side && "order-2")}
           aria-pressed={isBookmarked}
           aria-label={_copy("copy.1bac4007880b", { defaultValue: "Bookmark" })}
         >
@@ -2109,7 +2110,7 @@ export function ShortsViewer({ scrollerHeader, onFeedMenu, onPullRefresh, feedOp
       <button
         data-scroller-share
         onClick={() => setSharePanelOpen(true)}
-        className="flex min-w-10 items-center justify-center gap-1"
+        className={cn("flex min-w-10 items-center justify-center gap-1", !side && !desktop && "order-3")}
         aria-label={_copy("copy.29887a5ff984", { defaultValue: "Share" })}
       >
         <PostShareIcon className="w-5 h-5 text-white drop-shadow-lg" />
@@ -2120,7 +2121,7 @@ export function ShortsViewer({ scrollerHeader, onFeedMenu, onPullRefresh, feedOp
       <button
         aria-expanded={desktop ? showComments : undefined}
         onClick={() => { if (desktop) setCommentsInitialTab("replies"); setShowComments(v => desktop ? !v : true); }}
-        className="flex min-w-10 items-center justify-center gap-1"
+        className={cn("flex min-w-10 items-center justify-center gap-1", !side && !desktop && "order-5")}
         aria-label={_copy("copy.355f79f29d7d", { defaultValue: "Comments" })}
       >
         <MessageSquare className="w-5 h-5 text-white drop-shadow-lg" />
@@ -2128,7 +2129,7 @@ export function ShortsViewer({ scrollerHeader, onFeedMenu, onPullRefresh, feedOp
       </button>
 
       {/* Like — furthest right for easy thumb reach, like feed cards */}
-      <span className="relative flex items-center" {...likeTray.areaProps}>
+      <span className={cn("relative flex items-center", !side && !desktop && "order-6")} {...likeTray.areaProps}>
         <ReactionPicker
           open={likeTray.open}
           current={myReaction}
@@ -2354,8 +2355,8 @@ export function ShortsViewer({ scrollerHeader, onFeedMenu, onPullRefresh, feedOp
                     </button>
                   )}
 
-                  {/* More options button (top right instead on the side layout) */}
-                  {!(side && isMobile && !scrollerHeader) && <button
+                  {/* More options button (top right instead on phones) */}
+                  {!(isMobile && !scrollerHeader) && <button
                     onClick={() => setShareSheetOpen(true)}
                     className={VIEWER_CONTROL}
                     aria-label={t('feedView.more')}
@@ -3239,17 +3240,17 @@ export function ShortsViewer({ scrollerHeader, onFeedMenu, onPullRefresh, feedOp
             </button>
           )}
           
-          {side && !watch && (
+          {!watch && (
             <div className="absolute top-3 right-3 z-20 flex items-center">
-              {/* Sound stays one tap away now the tool row is gone. */}
-              <button
+              {/* Sound stays one tap away on the side layout, where the tool row is gone. */}
+              {side && <button
                 onClick={handleSpeakerClick}
                 className="flex h-11 w-11 items-center justify-center text-white"
                 aria-label={speakerSilent ? _copy("copy.ce4ee4efc5e3", { defaultValue: "Unmute" }) : _copy("copy.8dd6857baf02", { defaultValue: "Mute" })}
                 data-shorts-sound-top
               >
                 {speakerSilent ? <VolumeX className="w-6 h-6 text-white drop-shadow-lg" /> : <Volume2 className="w-6 h-6 text-white drop-shadow-lg" />}
-              </button>
+              </button>}
               <button
                 onClick={() => setShareSheetOpen(true)}
                 className="flex h-11 w-11 items-center justify-center text-white"
