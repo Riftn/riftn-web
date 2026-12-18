@@ -70,7 +70,7 @@ export function ScrollerLive({ onClose }: { onClose: () => void }) {
         </div>
         {rooms.length === 0 && <div className="flex h-1/2 items-center justify-center">
           {query.isFetching ? <span role="status">{t('common.loading')}</span> :
-            <button onClick={() => void query.refetch()} className="flex items-center gap-2 p-4"><RefreshCw size={18} />{t('common.retry')}</button>}
+            <button onClick={() => void query.refetch()} className="flex items-center gap-2 p-4"><RefreshCw size={18} />{query.isError ? t('common.retry') : t('copy.d8c1b1fc3a37')}</button>}
         </div>}
         {visibleRooms.map((room, i) => (
           <section key={room.id} aria-label={room.title || room.streamer} className="scroller-live-room">

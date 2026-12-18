@@ -148,8 +148,8 @@ function ViewerPollCard({ tokenId, autoTranslate = true, postTranslated, viewer 
                 canClick ? 'cursor-pointer hover:bg-white/5' : 'cursor-default',
               )}
             >
-              <div className="relative z-10 flex items-center justify-between px-3 py-2">
-                <div className="flex items-center gap-2 min-w-0">
+              <div data-poll-option-row className="relative z-10 flex items-center justify-between gap-3 px-3 py-2">
+                <div className="flex flex-1 items-center gap-2 min-w-0">
                   {poll.isMultipleChoice && !hasVoted && isOpen && (
                     <span className={cn(
                       'w-4 h-4 shrink-0 rounded border flex items-center justify-center',
@@ -166,13 +166,13 @@ function ViewerPollCard({ tokenId, autoTranslate = true, postTranslated, viewer 
                       <span className="block w-2 h-2 rounded-full bg-transparent" />
                     </span>
                   )}
-                  <span className={cn('text-sm truncate', isVoted || won ? 'text-white font-medium' : 'text-zinc-300')}>
+                  <span data-poll-option-text className={cn('min-w-0 text-sm leading-snug break-words [overflow-wrap:anywhere]', isVoted || won ? 'text-white font-medium' : 'text-zinc-300')}>
                     {translatedPoll ? translatedPoll.option(option.index, option.text) : option.text}
                   </span>
                   {won && <Check className="w-3.5 h-3.5 shrink-0 text-white" aria-label={_copy("copy.105dc74a45e3", { defaultValue: "Winner" })} />}
                 </div>
                 {showResults && (
-                  <span className={cn('text-xs shrink-0 ml-2', won ? 'text-white font-medium' : 'text-zinc-400')}>{pct}%</span>
+                  <span data-poll-percent className={cn('text-xs shrink-0 tabular-nums font-medium', won ? 'text-white' : 'text-zinc-300')}>{pct}%</span>
                 )}
               </div>
               <div className="absolute inset-0 rounded-lg bg-white/10" />

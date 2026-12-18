@@ -63,14 +63,27 @@ function ScrollerSource({ following, postType, choose, showFilters, openLive }: 
     .map(mapApiLiveStreamToLocal).filter(isVerticalFeedLive).slice(0, 8), [live.data]);
   const ids = useMemo(() => candidates.map(s => s.streamId).filter((id): id is string => !!id), [candidates]);
   const off = useVerticalOptOuts(ids);
+  // Pull down on the first slide: fetch again and move what was just on top
+  // to the back, so the refreshed feed opens on posts not seen a moment ago.
+  const [round, setRound] = useState(0);
+  const seenTop = useRef(new Set<string>());
   const slides = useMemo(() => {
     const rows = feed.data?.pages.flatMap(page => page.items || []) ?? [];
-    const posts = toReelShorts(rows.filter(item => item.postType !== 'live'));
+    const fresh = toReelShorts(rows.filter(item => item.postType !== 'live'));
+    const posts = seenTop.current.size
+      ? [...fresh.filter(post => !seenTop.current.has(post.id)), ...fresh.filter(post => seenTop.current.has(post.id))]
+      : fresh;
     if (following) return posts;
     if (postType !== 'all') return posts;
     const rooms = candidates.filter(s => !s.streamId || !off.has(s.streamId)).map(liveToShort);
     return interleaveLive(posts, rooms);
-  }, [feed.data, following, postType, candidates, off]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [feed.data, following, postType, candidates, off, round]);
+  const pullRefresh = useCallback(() => {
+    for (const slide of slides.slice(0, 10)) if (!slide.live) seenTop.current.add(slide.id);
+    setRound(n => n + 1);
+    void feed.refetch();
+  }, [slides, feed]);
   const { hasNextPage, isFetching, isError, fetchNextPage } = feed;
   useEffect(() => {
     if (!slides.length && hasNextPage && !isFetching && !isError) void fetchNextPage();
@@ -195,7 +208,7 @@ function ScrollerSource({ following, postType, choose, showFilters, openLive }: 
         t(following ? 'feed.followingEmptyTitle' : 'feed.emptyTitle', 'No posts yet')}</button>
     </div>, document.body);
   }
-  return <ShortsViewer onFeedMenu={openMenu} feedOptions={options} menuOpen={menu} scrollerHeader={header} shorts={slides}
+  return <ShortsViewer key={round} onPullRefresh={pullRefresh} onFeedMenu={openMenu} feedOptions={options} menuOpen={menu} scrollerHeader={header} shorts={slides}
     initialIndex={0} onClose={onClose} hasMore={!!hasNextPage && !isError}
     isLoadingMore={isFetching} onLoadMore={() => void fetchNextPage()} />;
 }

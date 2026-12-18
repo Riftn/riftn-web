@@ -154,6 +154,8 @@ import { BoldText } from '@/lib/bold-markup';
 
 interface ShortsViewerProps {
   onFeedMenu?: () => void;
+  /** Scroller Home: pulling down on the first slide loads a fresh set. */
+  onPullRefresh?: () => void;
   menuOpen?: boolean;
   feedOptions?: import('react').ReactNode;
   scrollerHeader?: import('react').ReactNode;
@@ -465,7 +467,7 @@ const SHARE_ROW =
  */
 const followAnswers = new Map<string, boolean>();
 
-export function ShortsViewer({ scrollerHeader, onFeedMenu, feedOptions, menuOpen: filtersOpen, shorts: entries, initialIndex, onClose, onLoadMore, hasMore, isLoadingMore, reuseInitialVideo = false }: ShortsViewerProps) {
+export function ShortsViewer({ scrollerHeader, onFeedMenu, onPullRefresh, feedOptions, menuOpen: filtersOpen, shorts: entries, initialIndex, onClose, onLoadMore, hasMore, isLoadingMore, reuseInitialVideo = false }: ShortsViewerProps) {
   const shorts = useMemo(() => entries.map(asViewerSlide), [entries]);
   const { t: _copy } = _useCopy();
   const { t } = useI18n();
@@ -1546,6 +1548,7 @@ export function ShortsViewer({ scrollerHeader, onFeedMenu, feedOptions, menuOpen
     if (_.type !== 'pointercancel' && _.type !== 'touchcancel' && !holdOwnsGesture.current &&
         Math.abs(info.offset.y) >= Math.abs(info.offset.x) && !(leaveY.get() > 0 || dragLeaves(info))) {
       if (info.offset.y < -80 || info.velocity.y < -300) pagesTo(1);
+      else if (currentIndex === 0 && onPullRefresh && info.offset.y > 90) { stopPeek(); onPullRefresh(); }
       else if (info.offset.y > 80 || info.velocity.y > 300) pagesTo(-1);
       else stopPeek();
     } else stopPeek();
@@ -1582,7 +1585,7 @@ export function ShortsViewer({ scrollerHeader, onFeedMenu, feedOptions, menuOpen
     } else if (info.offset.y > swipeThreshold || info.velocity.y > velocityThreshold) {
       goToPrev();
     }
-  }, [goToNext, goToPrev, isRestoreDrag, resetDragOffset, mini.finish, mini.cancel, dragLeaves, leaveY, leaveViewer, currentIndex, isMobile, showComments, shorts.length, promotePeek, stopPeek]);
+  }, [goToNext, goToPrev, isRestoreDrag, resetDragOffset, mini.finish, mini.cancel, dragLeaves, leaveY, leaveViewer, currentIndex, isMobile, showComments, shorts.length, promotePeek, stopPeek, onPullRefresh]);
 
   // Toggle play/pause - only shows indicator on explicit tap
   /**

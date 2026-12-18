@@ -1510,9 +1510,9 @@ function BuildBoard() {
               <p className="text-zinc-500 text-sm">{t('features.promptSubtitle', 'Build Riftn by talking to it.')}</p>
             </div>
           </div>
-          <button type="button" className="ml-auto mr-2 shrink-0 rounded-full border border-white/20 px-3 py-2 text-sm text-white" onPointerEnter={() => void loadOffice().catch(() => {})} onFocus={() => void loadOffice().catch(() => {})} onClick={() => setOffice(true)}>
+          <Button type="button" variant="glass" size="sm" data-hq-enter className="ml-auto mr-2 shrink-0 text-sm" onPointerEnter={() => void loadOffice().catch(() => {})} onFocus={() => void loadOffice().catch(() => {})} onClick={() => setOffice(true)}>
             {t('hq.enter', 'Enter HQ')}
-          </button>
+          </Button>
           <Button
             onClick={handleSubmitClick}
             aria-label={t('features.promptNew', 'New prompt')}
