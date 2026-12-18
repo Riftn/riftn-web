@@ -15,6 +15,19 @@ afterEach(() => { cleanup(); vi.useRealTimers(); vi.unstubAllGlobals(); });
 const visible = (value: boolean) => act(() => deliver([{ target: element.current, isIntersecting: value }]));
 
 describe('visible feed media frames', () => {
+  it('keeps an unknown phone preview steady when a portrait arrives during a pause', () => {
+    const view = renderHook(({ ratio, feed }) => useFeedFrameAspect('video:phone-pause', ratio, element, feed),
+      { initialProps: { ratio: 1, feed: true } });
+    visible(true);
+    act(() => window.dispatchEvent(new Event('touchstart')));
+    act(() => window.dispatchEvent(new Event('touchend')));
+    act(() => vi.advanceTimersByTime(900));
+    view.rerender({ ratio: 9 / 16, feed: true });
+    expect(view.result.current).toBe(1);
+    view.rerender({ ratio: 9 / 16, feed: false });
+    expect(view.result.current).toBe(9 / 16);
+  });
+
   it('keeps a desktop broadcast in its original row when a portrait frame arrives at rest', () => {
     const view = renderHook(({ ratio }) => useFeedFrameAspect('replay:late-portrait', ratio, element),
       { initialProps: { ratio: 16 / 9 } });
