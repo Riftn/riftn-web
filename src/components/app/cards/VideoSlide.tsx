@@ -740,8 +740,8 @@ const VideoSlideBody = memo(function VideoSlideBody({
           for centre-double-tap fullscreen; fullscreen kept its button and gave
           the gesture up, because one gesture cannot mean two things. */}
       <div data-shorts-media-slot className="absolute inset-0 z-[2]" style={watch ? {
-        top: 'calc(env(safe-area-inset-top, 0px) + 56px)', bottom: 'auto', aspectRatio: String(videoRatio),
-        maxHeight: 'calc(100% - 56px - env(safe-area-inset-top, 0px))',
+        top: 'env(safe-area-inset-top, 0px)', bottom: 'auto', aspectRatio: String(videoRatio),
+        maxHeight: 'calc(100% - env(safe-area-inset-top, 0px))',
       } : cardClip || glowFeather ? { containerType: 'size', top: stageInsetTop || undefined } : undefined} {...tapGestures} {...side.handlers} {...pinch.handlers}>
         {/* A hold's speed-up shows nothing: the picture speeding up is the
             feedback. A double-tap jump shows a soft count on its side. */}

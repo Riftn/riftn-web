@@ -311,10 +311,10 @@ export function resolveThemeIconAsset(src: string, requestedTheme: string): stri
   const theme = requestedTheme === 'scroller' ? 'minimal' : requestedTheme === 'scroller-light' ? 'light' : requestedTheme;
   const key = resolveThemeIconKey(src);
   if (!key) return null;
-  if (theme === 'glass') return `/theme-icons/glass/${key}.svg`;
+  if (theme === 'immersive' || theme === 'glass') return `/theme-icons/${theme}/${key}.svg`;
   const extension = TRANSPARENT_PNG_KEYS.has(key) ? 'png' : 'webp';
   if (FULL_RASTER_THEMES.has(theme)) return `/theme-icons/${theme}/${key}.${extension}`;
-  if ((theme === 'system' || theme === 'immersive') && SYSTEM_REFRESHED_KEYS.has(key)) {
+  if (theme === 'system' && SYSTEM_REFRESHED_KEYS.has(key)) {
     return `/theme-icons/system/${key}.${extension}`;
   }
   return null;
@@ -434,7 +434,7 @@ export function ThemedIcon({ icon, alt = '', className, ...imgProps }: ThemedIco
   const colourful = themeChoice === 'colourful' ? colourfulAsset(icon) : null;
   if (colourful) return <img src={`${colourful}?v=${THEME_ICON_REVISION}`} alt={alt} className={className} data-theme-icon-family="colourful" {...imgProps} />;
 
-  if (theme === 'glass') return <img src={`/theme-icons/glass/${icon}.svg?v=${THEME_ICON_REVISION}`} alt={alt} className={className} data-theme-icon-family="glass" {...imgProps} />;
+  if (theme === 'immersive' || theme === 'glass') return <img src={`/theme-icons/${theme}/${icon}.svg?v=${THEME_ICON_REVISION}`} alt={alt} className={className} data-theme-icon-family={theme} {...imgProps} />;
 
   if (theme === 'war') {
     return (
