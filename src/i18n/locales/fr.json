@@ -3524,6 +3524,7 @@
   },
   "explorePage": {
     "searchPlaceholder": "Rechercher des personnes, publications ou contenus...",
+    "searchType": "Rechercher : {{type}}",
     "filters": "Filtres",
     "clearAll": "Tout effacer",
     "category": "Catégorie",
@@ -7561,6 +7562,8 @@
     "approveClaim": "Approuver",
     "declineClaim": "Refuser",
     "claimDeclined": "Demande refusée",
+    "cancelClaim": "Annuler",
+    "claimCancelled": "Demande annulée",
     "claimApproved": "Approuvé. Les fractions arrivent.",
     "waitingOnOwner": "En attente du propriétaire",
     "freeClaim": "Demande gratuite"

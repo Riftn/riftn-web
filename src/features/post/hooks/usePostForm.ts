@@ -1602,11 +1602,9 @@ export function usePostForm(
      */
     if (liveMode === 'townhall') {
       try {
-        const stageTitle = (titleText.trim() || text.trim().split('\n')[0] || '').slice(0, 100);
-        if (!stageTitle) {
-          toast.error(_copy("copy.8856ffa71a21", { defaultValue: "Give the stage a title first" }));
-          return;
-        }
+        // Title is optional (the composer's Title switch can be off): an empty
+        // stage opens under the plain word "Stage" instead of refusing to start.
+        const stageTitle = (titleText.trim() || text.trim().split('\n')[0] || _copy("copy.de838855e4a6", { defaultValue: "Stage" })).slice(0, 100);
         const stageDescription = titleText.trim() ? text.trim() : '';
 
         // The attached image or clip becomes the room's cover. A failed upload

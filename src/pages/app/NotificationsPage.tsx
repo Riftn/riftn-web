@@ -71,8 +71,12 @@ import {
   communityNotificationRef,
   communityNotificationPreview,
   communityNotificationSentence,
+  isCommunityJoinRequest,
   isCommunityNotificationType,
 } from '@/lib/community-notifications';
+import { callRpc } from '@/hooks/use-community-admin';
+import { translateCopy as _translateCopy } from '@/i18n/copy';
+import { supabase } from '@/integrations/supabase/client';
 import { formatTimeAgo } from '@/lib/feed-utils';
 import { BadgeIcon } from '@/components/app/BadgeIcon';
 import { Link, useNavigate } from 'react-router-dom';
@@ -1991,6 +1995,11 @@ export const NotificationItem = memo(function NotificationItem({
           tokenId={customReferenceId}
         />
 
+        {/* A private community join request: answer it here, like a follow request. */}
+        {isCommunityJoinRequest(notification) && !!customReferenceId && !!walletAddress && (
+          <CommunityRequestButtons slug={customReferenceId} target={notification.actorAddress} wallet={walletAddress} />
+        )}
+
         {/* Follow request accept/reject buttons — inline under text on mobile */}
         {isFollowRequest && !followRequestAction && (
           <div className="flex flex-wrap items-center gap-2 mt-2.5" onClick={(e) => e.stopPropagation()}>
@@ -3225,6 +3234,44 @@ export default function NotificationsPage({ inDrawer = false }: { inDrawer?: boo
           newUsernames={newFollowers.usernames}
         />
       )}
+    </div>
+  );
+}
+
+/**
+ * Accept / Decline on an "asked to join your community" row. The row carries
+ * the community's slug, so its id is looked up on the first click.
+ */
+function CommunityRequestButtons({ slug, target, wallet }: { slug: string; target?: string | null; wallet: string }) {
+  const [state, setState] = useState<'idle' | 'accept' | 'reject' | 'accepted' | 'rejected'>('idle');
+  const answer = async (accept: boolean) => {
+    if (!target || state !== 'idle') return;
+    setState(accept ? 'accept' : 'reject');
+    try {
+      const { data, error } = await supabase.from('communities').select('id').eq('slug', slug).maybeSingle();
+      if (error || !data) throw error || new Error('community_not_found');
+      await callRpc(accept ? 'community_approve_member' : 'community_reject_member', { _community_id: (data as { id: string }).id, _target: target.toLowerCase() }, wallet);
+      setState(accept ? 'accepted' : 'rejected');
+    } catch {
+      setState('idle');
+      toast.error(_translateCopy("copy.2a14c0b8505d", { defaultValue: "Request already handled" }));
+    }
+  };
+  if (state === 'accepted' || state === 'rejected') {
+    return (
+      <span className={`text-xs font-medium mt-2 inline-block px-2 py-1 rounded-lg ${state === 'accepted' ? 'text-green-400 bg-green-500/10' : 'text-zinc-500 bg-zinc-800/50'}`}>
+        {state === 'accepted' ? _translateCopy("copy.9d93faae179b", { defaultValue: "✓ Accepted" }) : _translateCopy("copy.5bf903ccf3b7", { defaultValue: "✗ Rejected" })}
+      </span>
+    );
+  }
+  return (
+    <div className="flex flex-wrap items-center gap-2 mt-2.5" onClick={(e) => e.stopPropagation()}>
+      <button onClick={() => void answer(true)} disabled={state !== 'idle'} data-feed-pill="primary"
+        className="relative h-[30px] px-3.5 rounded-[10px] after:absolute after:-inset-y-[7px] after:-inset-x-1 text-[13px] font-semibold flex items-center gap-1 transition-opacity disabled:opacity-50">
+        {state === 'accept' ? <Loader2 className="w-3 h-3 animate-spin" /> : <Check className="w-3 h-3" />}{_translateCopy("copy.89713b9c9c1b", { defaultValue: "Accept" })}</button>
+      <button onClick={() => void answer(false)} disabled={state !== 'idle'} data-feed-pill="ghost"
+        className="relative h-[30px] px-3.5 rounded-[10px] after:absolute after:-inset-y-[7px] after:-inset-x-1 border border-white/20 text-white text-[13px] font-semibold flex items-center gap-1 transition-colors disabled:opacity-50">
+        {state === 'reject' ? <Loader2 className="w-3 h-3 animate-spin" /> : <XIcon className="w-3 h-3" />}{_translateCopy("copy.ab604a360777", { defaultValue: "Reject" })}</button>
     </div>
   );
 }

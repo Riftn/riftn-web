@@ -90,10 +90,16 @@ export default function CommunityPage() {
   const chatMuted = isMuted(preferences.byId.get(chatId));
   const askedTab = searchParams.get('tab');
   useEffect(() => {
-    if (kind !== 'community' && !askedTab) activateTab('chat');
+    if (kind !== 'community' && !askedTab && !searchParams.get('manage')) activateTab('chat');
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [kind, askedTab, community?.id]);
   const autoInvite = searchParams.get('invite') === '1';
+  // A join request notification lands here with ?manage=members: open Manage
+  // on Members, where requests wait (a group would otherwise open on its chat).
+  const askedManage = searchParams.get('manage');
+  useEffect(() => {
+    if (askedManage && abilities.canManage) setManageOpen(true);
+  }, [askedManage, abilities.canManage]);
 
   if (isLoading) {
     return (
@@ -218,6 +224,7 @@ export default function CommunityPage() {
           membership={membership}
           open={manageOpen}
           onOpenChange={setManageOpen}
+          initialTab={askedManage}
         />
       )}
 

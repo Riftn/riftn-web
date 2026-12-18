@@ -3713,6 +3713,7 @@
   },
   "explorePage": {
     "searchPlaceholder": "Zoek mensen, berichten of inhoud...",
+    "searchType": "Zoeken: {{type}}",
     "filters": "Filters",
     "clearAll": "Alles wissen",
     "category": "Categorie",
@@ -7746,6 +7747,8 @@
     "approveClaim": "Goedkeuren",
     "declineClaim": "Afwijzen",
     "claimDeclined": "Claim afgewezen",
+    "cancelClaim": "Annuleren",
+    "claimCancelled": "Claim geannuleerd",
     "claimApproved": "Goedgekeurd. De fracties zijn onderweg.",
     "waitingOnOwner": "Wacht op de eigenaar",
     "freeClaim": "Gratis claim"

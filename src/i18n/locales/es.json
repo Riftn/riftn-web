@@ -3524,6 +3524,7 @@
   },
   "explorePage": {
     "searchPlaceholder": "Buscar personas, publicaciones o contenido...",
+    "searchType": "Buscar: {{type}}",
     "filters": "Filtros",
     "clearAll": "Limpiar todo",
     "category": "Categoría",
@@ -7557,6 +7558,8 @@
     "approveClaim": "Aprobar",
     "declineClaim": "Rechazar",
     "claimDeclined": "Reclamo rechazado",
+    "cancelClaim": "Cancelar",
+    "claimCancelled": "Reclamo cancelado",
     "claimApproved": "Aprobado. Las fracciones van en camino.",
     "waitingOnOwner": "Esperando al dueño",
     "freeClaim": "Reclamo gratis"

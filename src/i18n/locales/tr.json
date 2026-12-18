@@ -3524,6 +3524,7 @@
   },
   "explorePage": {
     "searchPlaceholder": "Kişi, gönderi veya içerik ara...",
+    "searchType": "Ara: {{type}}",
     "filters": "Filtreler",
     "clearAll": "Tümünü temizle",
     "category": "Kategori",
@@ -7560,6 +7561,8 @@
     "approveClaim": "Onayla",
     "declineClaim": "Reddet",
     "claimDeclined": "Talep reddedildi",
+    "cancelClaim": "İptal et",
+    "claimCancelled": "Talep iptal edildi",
     "claimApproved": "Onaylandı. Kesirler yolda.",
     "waitingOnOwner": "Sahibi bekleniyor",
     "freeClaim": "Ücretsiz talep"

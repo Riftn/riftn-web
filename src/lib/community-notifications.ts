@@ -119,7 +119,8 @@ export function communityNotificationRefs(community: CommunityRef | null | undef
 export function communityNotificationPath(referenceId: string | null | undefined, type?: string): string {
   if (!referenceId) return '/app/communities';
   // Chat rows open straight on the chat tab, where the conversation is.
-  return `/app/communities/${referenceId}${type === 'community_chat' ? '?tab=chat' : ''}`;
+  // Joins (and join requests) open Manage on Members, where requests wait.
+  return `/app/communities/${referenceId}${type === 'community_chat' ? '?tab=chat' : type === 'community_join' ? '?manage=members' : ''}`;
 }
 
 /** The glyph on the row, shared so the bell and the Activity tab cannot disagree. */
