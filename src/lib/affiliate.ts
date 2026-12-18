@@ -1,6 +1,6 @@
 import { normalizeSubReferral } from './affiliate-subref';
 import { supabase } from "@/integrations/supabase/client";
-import { getEligibleAffiliateRef, getAffiliateSubRef } from "@/lib/affiliateRef";
+import { getAffiliateRef, getEligibleAffiliateRef, getAffiliateSubRef } from "@/lib/affiliateRef";
 import { withWalletHeader } from "@/lib/supabase-wallet-client";
 import { ensureWalletSession } from '@/lib/wallet-session';
 import { translateCopy as _translateCopy } from '@/i18n/copy';
@@ -165,20 +165,92 @@ export async function getOrCreateAffiliateCode(
   return null;
 }
 
+const MISS_SENT_KEY = 'dehub_aff_miss_sent';
+const NEW_MEMBER_MS = 7 * 86400_000;
+
+type AffiliateMissReason = 'client_no_session' | 'client_created_before_link' | 'client_no_created_at' | 'client_call_failed';
+
+/**
+ * Tell the server a new member had an invite code on this browser but no
+ * referral was written, so a lost join can be found and credited. Once per
+ * wallet, code and reason on this browser; older accounts are skipped here
+ * and again on the server.
+ */
+export function reportAffiliateMiss(wallet: string, code: string, reason: AffiliateMissReason, accountCreatedAt?: string | null) {
+  const created = Date.parse(accountCreatedAt ?? '');
+  if (Number.isFinite(created) && Date.now() - created > NEW_MEMBER_MS) return;
+  const key = `${wallet.toLowerCase()}:${code}:${reason}`;
+  try {
+    const sent = window.localStorage.getItem(MISS_SENT_KEY)?.split(',') ?? [];
+    if (sent.includes(key)) return;
+    window.localStorage.setItem(MISS_SENT_KEY, [...sent, key].slice(-20).join(','));
+  } catch { /* the server keeps one row per wallet, code and reason anyway */ }
+  void Promise.resolve(
+    supabase.rpc('report_affiliate_miss' as never, { p_wallet: wallet.toLowerCase(), p_code: code, p_reason: reason, p_platform: 'web' } as never),
+  ).catch(() => { /* a log line must never get in the way */ });
+}
+
 /**
  * Self-attribute the currently signed-in wallet to a cookie-stored referral code.
  * First-touch wins via UNIQUE(referred_address). Safe to call multiple times.
  */
 export async function attributeReferralIfPending(referredAddress: string, accountCreatedAt?: string | null) {
   const code = getEligibleAffiliateRef(accountCreatedAt);
-  if (!code) return;
-  if (!await ensureWalletSession(referredAddress)) throw new Error('Sign in to attribute a referral');
+  if (!code) {
+    const held = getAffiliateRef();
+    if (held) {
+      const reason = Number.isFinite(Date.parse(accountCreatedAt ?? '')) ? 'client_created_before_link' : 'client_no_created_at';
+      reportAffiliateMiss(referredAddress, held, reason, accountCreatedAt);
+    }
+    return;
+  }
+  if (!await ensureWalletSession(referredAddress)) {
+    reportAffiliateMiss(referredAddress, code, 'client_no_session', accountCreatedAt);
+    throw new Error('Sign in to attribute a referral');
+  }
   const { error } = await withWalletHeader(
     supabase.rpc('attribute_affiliate_referral' as never, { p_code: code, p_sub_id: getAffiliateSubRef() } as never),
     referredAddress.toLowerCase(),
   );
-  if (error) throw error;
+  if (error) {
+    reportAffiliateMiss(referredAddress, code, 'client_call_failed', accountCreatedAt);
+    throw error;
+  }
 }
+
+export type InviteClaimResult = 'ok' | 'unknown_code' | 'account_too_old' | 'already_referred' | 'own_code' | 'failed';
+
+/** Whether this wallet already has an inviter. Null when it could not be checked. */
+export async function hasInviter(wallet: string): Promise<boolean | null> {
+  const { data, error } = await supabase
+    .from('affiliate_referrals' as never)
+    .select('code')
+    .eq('referred_address' as never, wallet.toLowerCase() as never)
+    .limit(1);
+  if (error) return null;
+  return Array.isArray(data) && data.length > 0;
+}
+
+/** A new member types the code (or pastes the link) of whoever invited them. */
+export async function claimInviteCode(wallet: string, input: string): Promise<InviteClaimResult> {
+  if (!await ensureWalletSession(wallet)) return 'failed';
+  const { data, error } = await withWalletHeader(
+    supabase.rpc('claim_affiliate_invite_code' as never, { p_code: input.trim() } as never),
+    wallet.toLowerCase(),
+  ) as unknown as { data: string | null; error: unknown };
+  if (error) return 'failed';
+  switch (data) {
+    case 'ok':
+    case 'already_this_code': return 'ok';
+    case 'unknown_code': return 'unknown_code';
+    case 'account_too_old':
+    case 'existing_affiliate': return 'account_too_old';
+    case 'already_referred': return 'already_referred';
+    case 'own_code': return 'own_code';
+    default: return 'failed';
+  }
+}
+
 /** A single account you referred — the "who", not just the count. */
 export type AffiliateReferralEntry = {
   subId?: string | null;

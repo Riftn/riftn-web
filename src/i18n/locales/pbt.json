@@ -5,6 +5,11 @@
     "allHint": "په هر چیټ کې ستاسو خپلو پیغامونو ته رنګ ورکوي. د چیټ خپل رنګ لا هم لومړیتوب لري.",
     "resetTheme": "د موضوع اصلي رنګ ته بیرته راګرځول"
   },
+  "composerKit": {
+    "discardMoment": "دا شېبه پرېږدئ؟",
+    "days": "ورځې",
+    "hours": "ساعتونه"
+  },
   "chat": {
     "invalidFile": "د چټ دا ضمیمه نه ملاتړ کېږي.",
     "emptyFile": "دا فایل تش دی.",
@@ -1189,6 +1194,7 @@
     "themeColor": "د تیم رنګ",
     "themeColorDesc": "د دې تیم لپاره یو دودیز رنګ وټاکئ",
     "themeColorReset": "بیا تنظیم",
+    "scrollerMono": "تور او سپین",
     "themeColorWhite": "سپین",
     "themeColorBlack": "تور",
     "themeColorRainbow": "رنګین کمان",
@@ -21362,7 +21368,8 @@
     "kindChannel": "چینل",
     "kindGroup": "د ډلې",
     "kindCommunity": "ټولنه",
-    "kindDirect": "په مستقیم ډول",
+    "kindDirect": "مستقیم",
+    "unread": "نالوستي",
     "tooMany": "تاسو تر 10 ټبونو پورې لرلی شئ",
     "deleted": "{{name}} حذف شو"
   },

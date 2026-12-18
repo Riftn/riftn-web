@@ -58,11 +58,13 @@ export function useChatTabs() {
   }, [queryClient, t]);
 
   const builtinName = useCallback((id: string) => ({
-    all: t('chatTabs.all', 'All'),
-    unread: t('chatTabs.unread', 'Unread'),
-    direct: t('chatTabs.direct', 'Direct'),
-    communities: t('messagesTabs.groups', 'Groups'),
-    requests: t('chatTabs.requests', 'Requests'),
+    // Keys every locale has; the old chatTabs.all/direct/requests and
+    // messagesTabs.groups were never added on web, so these showed English.
+    all: t('filters.all'),
+    unread: t('chatTabs.unread'),
+    direct: t('chatTabs.kindDirect'),
+    communities: t('dm.shareGroups'),
+    requests: t('dmRequests.title'),
   } as Record<string, string>)[id] ?? id, [t]);
 
   const tabs = useMemo(() => orderedTabs(state, builtinName), [state, builtinName]);

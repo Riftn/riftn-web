@@ -5,6 +5,11 @@
     "allHint": "Әр чатта өз хабарламаларыңызды бояйды. Чаттың өз түсі бәрібір басым.",
     "resetTheme": "Тақырыптың әдепкі түсіне қайтару"
   },
+  "composerKit": {
+    "discardMoment": "Бұл сәтті тастау керек пе?",
+    "days": "Күн",
+    "hours": "Сағат"
+  },
   "chat": {
     "invalidFile": "Чат тіркемесіне қолдау көрсетілмейді.",
     "emptyFile": "Бұл файл бос.",
@@ -1189,6 +1194,7 @@
     "themeColor": "Тема түсі",
     "themeColorDesc": "Осы тема үшін таңдаулы түс таңдаңыз",
     "themeColorReset": "Бастапқы қалпына келтіру",
+    "scrollerMono": "Ақ-қара",
     "themeColorWhite": "Ақ",
     "themeColorBlack": "Қара",
     "themeColorRainbow": "Кемпірқосақ",
@@ -21399,6 +21405,7 @@
     "kindGroup": "Топтау",
     "kindCommunity": "Қоғамдастық",
     "kindDirect": "Тікелей",
+    "unread": "Оқылмаған",
     "tooMany": "Ең көбі 10 қойынды болуы мүмкін",
     "deleted": "{{name}} жойылды"
   },

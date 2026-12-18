@@ -5,6 +5,11 @@
     "allHint": "Värvib sinu sõnumid igas vestluses. Vestluse enda värv jääb ikka peale.",
     "resetTheme": "Lähtesta teema vaikeväärtusele"
   },
+  "composerKit": {
+    "discardMoment": "Kas loobuda sellest hetkest?",
+    "days": "Päevad",
+    "hours": "Tunnid"
+  },
   "chat": {
     "invalidFile": "Toetamata vestluse manus.",
     "emptyFile": "See fail on tühi.",
@@ -1187,6 +1192,7 @@
     "themeColor": "Teema värv",
     "themeColorDesc": "Vali sellele teemale oma värv",
     "themeColorReset": "Lähtesta",
+    "scrollerMono": "Mustvalge",
     "themeColorWhite": "Valge",
     "themeColorBlack": "Must",
     "themeColorRainbow": "Vikerkaar",
@@ -21375,6 +21381,7 @@
     "kindGroup": "Grupeeri",
     "kindCommunity": "Kogukond",
     "kindDirect": "Direkt",
+    "unread": "Lugemata",
     "tooMany": "Sul võib olla kuni 10 vahekaarti",
     "deleted": "Kustutatud: {{name}}"
   },

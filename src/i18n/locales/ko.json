@@ -5,6 +5,11 @@
     "allHint": "모든 채팅에서 내 메시지에 색을 입힙니다. 채팅별로 정한 색상이 우선합니다.",
     "resetTheme": "테마 기본값으로 재설정"
   },
+  "composerKit": {
+    "discardMoment": "이 모먼트를 삭제할까요?",
+    "days": "일",
+    "hours": "시간"
+  },
   "chat": {
     "invalidFile": "지원되지 않는 채팅 첨부 파일입니다.",
     "emptyFile": "빈 파일입니다.",
@@ -1209,6 +1214,7 @@
     "themeColor": "테마 색상",
     "themeColorDesc": "이 테마에 사용할 색상을 직접 고르세요",
     "themeColorReset": "초기화",
+    "scrollerMono": "흑백",
     "themeColorWhite": "흰색",
     "themeColorBlack": "검정",
     "themeColorRainbow": "무지개",
@@ -21387,6 +21393,7 @@
     "kindGroup": "그룹",
     "kindCommunity": "커뮤니티",
     "kindDirect": "다이렉트",
+    "unread": "읽지 않음",
     "tooMany": "탭은 최대 10개까지 만들 수 있어요",
     "deleted": "{{name}} 삭제됨"
   },

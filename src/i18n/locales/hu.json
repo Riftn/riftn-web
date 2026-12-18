@@ -5,6 +5,11 @@
     "allHint": "Minden csevegésben kiszínezi a saját üzeneteidet. Egy csevegés saját színe továbbra is elsőbbséget élvez.",
     "resetTheme": "Visszaállítás a téma alapértelmezésére"
   },
+  "composerKit": {
+    "discardMoment": "Elveted ezt a pillanatot?",
+    "days": "Napok",
+    "hours": "Órák"
+  },
   "chat": {
     "invalidFile": "Nem támogatott csevegőmelléklet.",
     "emptyFile": "Ez a fájl üres.",
@@ -1189,6 +1194,7 @@
     "themeColor": "Téma színe",
     "themeColorDesc": "Válassz egyéni színt ehhez a témához",
     "themeColorReset": "Visszaállítás",
+    "scrollerMono": "Fekete-fehér",
     "themeColorWhite": "Fehér",
     "themeColorBlack": "Fekete",
     "themeColorRainbow": "Szivárvány",
@@ -21381,6 +21387,7 @@
     "kindGroup": "Csoportosítás",
     "kindCommunity": "Közösség",
     "kindDirect": "Közvetlen",
+    "unread": "Olvasatlan",
     "tooMany": "Legfeljebb 10 lapod lehet",
     "deleted": "{{name}} törölve"
   },

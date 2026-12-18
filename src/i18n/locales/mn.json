@@ -5,6 +5,11 @@
     "allHint": "Бүх чатад өөрийн мессежийг будна. Чатын өөрийн өнгө давуу хэвээр байна.",
     "resetTheme": "Загварын үндсэн өнгө рүү буцаах"
   },
+  "composerKit": {
+    "discardMoment": "Энэ агшинг хаях уу?",
+    "days": "Өдөр",
+    "hours": "Цаг"
+  },
   "chat": {
     "invalidFile": "Дэмжигдээгүй чатын хавсралт.",
     "emptyFile": "Энэ файл хоосон байна.",
@@ -1189,6 +1194,7 @@
     "themeColor": "Загварын өнгө",
     "themeColorDesc": "Энэ загварт зориулж өөрийн өнгө сонгоно уу",
     "themeColorReset": "Дахин тохируулах",
+    "scrollerMono": "Хар цагаан",
     "themeColorWhite": "Цагаан",
     "themeColorBlack": "Хар",
     "themeColorRainbow": "Солонго",
@@ -21363,6 +21369,7 @@
     "kindGroup": "Бүлэглэх",
     "kindCommunity": "Олон нийт",
     "kindDirect": "Шууд",
+    "unread": "Уншаагүй",
     "tooMany": "Та 10 хүртэл таб үүсгэж болно",
     "deleted": "{{name}}-г устгалаа"
   },

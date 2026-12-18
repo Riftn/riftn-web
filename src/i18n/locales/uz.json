@@ -5,6 +5,11 @@
     "allHint": "Har bir chatda o‘z xabarlaringizni bo‘yaydi. Chatning o‘z rangi baribir ustun turadi.",
     "resetTheme": "Mavzu standartiga qaytarish"
   },
+  "composerKit": {
+    "discardMoment": "Bu lahzadan voz kechasizmi?",
+    "days": "Kun",
+    "hours": "Soat"
+  },
   "chat": {
     "invalidFile": "Chat ilovasi qo‘llab-quvvatlanmaydi.",
     "emptyFile": "Bu fayl bo‘sh.",
@@ -1188,6 +1193,7 @@
     "themeColor": "Mavzu rangi",
     "themeColorDesc": "Bu mavzu uchun o'zingiz rang tanlang",
     "themeColorReset": "Tiklash",
+    "scrollerMono": "Oq-qora",
     "themeColorWhite": "Oq",
     "themeColorBlack": "Qora",
     "themeColorRainbow": "Kamalak",
@@ -21387,7 +21393,8 @@
     "kindChannel": "Kanal",
     "kindGroup": "Guruhlash",
     "kindCommunity": "Hamjamiyat",
-    "kindDirect": "To&#39;g&#39;ridan-to&#39;g&#39;ri",
+    "kindDirect": "To'g'ridan-to'g'ri",
+    "unread": "O'qilmagan",
     "tooMany": "Ko'pi bilan 10 ta tab bo'lishi mumkin",
     "deleted": "{{name}} o'chirildi"
   },
