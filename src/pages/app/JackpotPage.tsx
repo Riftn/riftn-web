@@ -9,7 +9,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
-import { Search } from 'lucide-react';
+import { Search, TreePine } from 'lucide-react';
+import { useJackpotTree } from '@/lib/useJackpotTree';
 import { SEOHead } from '@/components/SEOHead';
 import { IslandAction, KitButton, PageBody, PageIsland, PageSection } from '@/components/app/page-kit/PageKit';
 import { ThemedIcon } from '@/components/app/war/WarHudIcon';
@@ -83,7 +84,7 @@ function PersonRow({ person, me, sub }: { person: JackpotPerson; me?: string | n
 
 export default function JackpotPage() {
   const { tx, lang } = useJackpotCopy();
-  const { isAuthenticated, openLoginModal, walletAddress } = useAuth();
+  const { isAuthenticated, openLoginModal, walletAddress, user } = useAuth();
   const navigate = useNavigate();
   const status = useJackpotStatus(isAuthenticated);
   const data = status.data;
@@ -93,7 +94,7 @@ export default function JackpotPage() {
   const searched = useJackpotPeople(query.trim());
   const [shown, setShown] = useState(20);
   const [confirming, setConfirming] = useState(false);
-  const [highlight, setHighlight] = useState<string | null>(null);
+  const treeSection = useRef<HTMLDivElement>(null);
   const enter = useEnterJackpot();
   const clock = useCountdown(data?.drawAt, data?.offset ?? 0);
   const drawn = data?.status === 'drawn' || data?.status === 'paid';
@@ -123,12 +124,21 @@ export default function JackpotPage() {
     void navigator.clipboard?.writeText(PAGE_URL).then(() => toast.success(tx('copied')));
   };
 
+  const treePeople = people.data?.people ?? [];
+  const winner = drawn && revealed ? data?.result?.winner : undefined;
+  const tree = useJackpotTree(treePeople, me, winner);
+  const myPortrait = me && { address: me, username: user?.username, displayName: user?.displayName, avatar: user?.avatarImageUrl };
+  const locate = (person: JackpotPerson) => {
+    tree.select(person);
+    treeSection.current?.scrollIntoView({ block: 'center', behavior: window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+  };
+
   const doEnter = () => {
     enter.mutate(undefined, {
       onSuccess: () => {
         setConfirming(false);
         toast.success(tx('entered'));
-        if (me) setHighlight(me);
+        if (myPortrait) tree.select(myPortrait);
       },
       onError: (err) => {
         const code = errorCode(err);
@@ -145,7 +155,6 @@ export default function JackpotPage() {
   const balance = Number(data?.you?.balance ?? 0);
   const short = !!data?.you && balance < Number(data?.entry ?? 1000);
   const open = data?.status === 'open' && clock.left > 0;
-  const treePeople = people.data?.people ?? [];
   const list = query.trim() ? searched.data?.people ?? [] : treePeople;
   const drawDate = useMemo(() => {
     if (!data?.drawAt) return '';
@@ -177,7 +186,7 @@ export default function JackpotPage() {
         <div className="rounded-[10px] px-3 py-2.5" style={{ background: 'rgba(243,201,105,0.12)', boxShadow: `inset 0 0 0 1px ${GOLD}55` }} data-jackpot-in>
           <p className="text-[14px] font-semibold text-white">{tx('youreIn')}</p>
           <p className="mt-0.5 text-[13px] leading-snug text-white/75">{tx('youreInBody')}</p>
-          <button type="button" className="mt-2 text-[13px] font-semibold underline underline-offset-2" style={{ color: GOLD }} onClick={() => setHighlight(me)}>
+          <button type="button" className="mt-2 text-[13px] font-semibold underline underline-offset-2" style={{ color: GOLD }} onClick={() => myPortrait && locate(myPortrait)}>
             {tx('findMe')}
           </button>
         </div>
@@ -302,21 +311,22 @@ export default function JackpotPage() {
 
         <PageSection title={tx('treeTitle')} className="mt-3" data-jackpot-tree-section>
           <p className="mb-3 text-[13px] leading-snug opacity-75">{tx('treeHint')}</p>
-          <JackpotTree
-            people={treePeople}
-            me={me}
-            highlight={highlight ?? (drawn ? data?.result?.winner.address : null)}
-            labels={{ zoomIn: tx('zoomIn'), zoomOut: tx('zoomOut') }}
-            emptyText={tx('emptyTree')}
-            glow={drawn}
-          />
+          <div ref={treeSection}>
+            <JackpotTree
+              tree={tree}
+              me={me}
+              winner={winner?.address}
+              labels={{ zoomIn: tx('zoomIn'), zoomOut: tx('zoomOut'), title: tx('treeTitle') }}
+              emptyText={tx('emptyTree')}
+            />
+          </div>
         </PageSection>
 
         {data?.recent?.length ? (
           <PageSection title={tx('recentTitle')} className="mt-3">
             <div className="flex gap-3 overflow-x-auto pb-1" data-jackpot-recent>
               {data.recent.map((p) => (
-                <button key={p.address} type="button" onClick={() => setHighlight(p.address)} className="flex w-16 shrink-0 flex-col items-center gap-1.5">
+                <button key={p.address} type="button" onClick={() => locate(p)} className="flex w-16 shrink-0 flex-col items-center gap-1.5">
                   <PersonAvatar person={p} size={44} ring={me === p.address ? GOLD : undefined} />
                   <span className="w-full truncate text-center text-[11px] font-semibold">{personName(p)}</span>
                 </button>
@@ -337,7 +347,14 @@ export default function JackpotPage() {
             />
           </label>
           <div className="mt-2 divide-y divide-[var(--kit-hairline)]">
-            {list.slice(0, shown).map((p) => <PersonRow key={p.address} person={p} me={me} sub={p.index != null ? `#${p.index + 1}` : undefined} />)}
+            {list.slice(0, shown).map(p => (
+              <div key={p.address} className="flex items-center gap-2">
+                <div className="min-w-0 flex-1"><PersonRow person={p} me={me} sub={p.index != null ? `#${p.index + 1}` : undefined} /></div>
+                <button type="button" className="flex size-11 shrink-0 items-center justify-center rounded-full hover:bg-white/10" aria-label={`${tx('treeTitle')} · ${personName(p)}`} onClick={() => locate(p)}>
+                  <TreePine size={18} />
+                </button>
+              </div>
+            ))}
           </div>
           {query.trim() && searched.data && list.length === 0 ? <p className="py-3 text-[13px] opacity-70">{tx('noMatch')}</p> : null}
           {list.length > shown ? (
