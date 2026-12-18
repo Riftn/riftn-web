@@ -193,7 +193,7 @@ export async function getTokenHolders(
       console.log(`[TokenHolders] Using RPC: ${rpcUrl.includes('alchemy') ? 'Alchemy' : 'Public'} for chain ${chainId}`);
       
       // Create client with the appropriate RPC
-      const { createChainClient, TRANSFER_SINGLE_ABI, encodeFunctionData, decodeFunctionResult } =
+      const { createChainClient, TRANSFER_SINGLE_ABI, TRANSFER_BATCH_ABI, encodeFunctionData, decodeFunctionResult } =
         await import('./token-holders-rpc');
       const client = createChainClient(chainId, rpcUrl);
       
@@ -209,17 +209,25 @@ export async function getTokenHolders(
       // market. Best effort: a node that refuses the range still leaves the
       // addresses above.
       let singleLogs: { args?: unknown }[] = [];
+      let batchLogs: { args?: unknown }[] = [];
       try {
         const currentBlock = await client.getBlockNumber();
         const fromBlock = currentBlock > RECENT_BLOCKS ? currentBlock - RECENT_BLOCKS : 0n;
-        singleLogs = await client.getLogs({
-          address: contractAddress,
-          event: TRANSFER_SINGLE_ABI,
-          fromBlock,
-          toBlock: 'latest',
-        });
+        [singleLogs, batchLogs] = await Promise.all([
+          client.getLogs({ address: contractAddress, event: TRANSFER_SINGLE_ABI, fromBlock, toBlock: 'latest' }),
+          client.getLogs({ address: contractAddress, event: TRANSFER_BATCH_ABI, fromBlock, toBlock: 'latest' })
+            .catch(() => []),
+        ]);
       } catch (err) {
         console.warn('[TokenHolders] transfer scan failed, using known addresses', err);
+      }
+
+      for (const log of batchLogs) {
+        const args = (log.args ?? {}) as { ids?: readonly bigint[]; from?: string; to?: string };
+        if (!args.ids?.includes(tokenIdBigInt)) continue;
+        for (const addr of [args.from, args.to]) {
+          if (addr && addr !== ZERO_ADDRESS) addresses.add(addr.toLowerCase());
+        }
       }
       
       for (const log of singleLogs) {
@@ -312,6 +320,58 @@ export async function getTokenHolders(
   } catch (error) {
     console.warn('Token holders query failed or timed out:', error);
     return [];
+  }
+}
+
+/**
+ * A send of these fractions from `from` to `to` that already happened.
+ *
+ * Approving a claim or delivering a sale is two steps: the transfer on-chain,
+ * then the server reading it back. When the second step fails (the node was
+ * slow, the app closed) the fractions have moved but the trade still waits,
+ * and pressing the button again tries to send fractions that are no longer
+ * there. This finds the earlier send so it can be confirmed instead.
+ * Newest first; null when there is none or the read fails.
+ */
+export async function findEarlierSend(
+  tokenId: number | string,
+  from: string,
+  to: string,
+  quantity: number,
+  chainId: number = 8453,
+): Promise<string | null> {
+  const contractAddress = DEHUB_CONTRACTS[chainId];
+  if (!contractAddress) return null;
+  try {
+    const id = BigInt(tokenId);
+    const endpoints = await getRpcEndpoints();
+    const { createChainClient, TRANSFER_SINGLE_ABI, TRANSFER_BATCH_ABI } = await import('./token-holders-rpc');
+    const client = createChainClient(chainId, chainId === 8453 ? endpoints.base : endpoints.bsc);
+    const latest = await client.getBlockNumber();
+    const fromBlock = latest > RECENT_BLOCKS ? latest - RECENT_BLOCKS : 0n;
+    const args = { from: from as Address, to: to as Address };
+    const [single, batch] = await Promise.all([
+      client.getLogs({ address: contractAddress, event: TRANSFER_SINGLE_ABI, args, fromBlock, toBlock: 'latest' }),
+      client.getLogs({ address: contractAddress, event: TRANSFER_BATCH_ABI, args, fromBlock, toBlock: 'latest' }),
+    ]);
+    const sends: { block: bigint; hash: string; moved: bigint }[] = [];
+    for (const log of single) {
+      if (log.args.id === id && log.transactionHash) {
+        sends.push({ block: log.blockNumber ?? 0n, hash: log.transactionHash, moved: log.args.value ?? 0n });
+      }
+    }
+    for (const log of batch) {
+      const ids = log.args.ids ?? [];
+      let moved = 0n;
+      ids.forEach((each, i) => { if (each === id) moved += log.args.values?.[i] ?? 0n; });
+      if (moved > 0n && log.transactionHash) {
+        sends.push({ block: log.blockNumber ?? 0n, hash: log.transactionHash, moved });
+      }
+    }
+    sends.sort((a, b) => (a.block > b.block ? -1 : a.block < b.block ? 1 : 0));
+    return sends.find((s) => s.moved >= BigInt(quantity))?.hash ?? null;
+  } catch {
+    return null;
   }
 }
 

@@ -17,6 +17,7 @@
  */
 
 import { getSubscriptionCredits } from '@/lib/api/dehub/credits';
+import { getAppTokensConfig, getMyAppTokens } from '@/lib/api/dehub/app-tokens';
 import { largestJobReceipt } from './job-payment-balance';
 import { Interface } from 'ethers';
 import { useQuery } from '@tanstack/react-query';
@@ -218,6 +219,43 @@ async function creditsCover(priceDhb: number, wallet: string): Promise<boolean> 
   }
 }
 
+/**
+ * The in-app token balance, when in-app tokens are on. One app token is one
+ * DHB, so it prices a job the same way. 0 when off or unreadable.
+ */
+async function appTokenBalance(): Promise<number> {
+  try {
+    const config = await getAppTokensConfig();
+    if (!config?.enabled) return 0;
+    const balance = Number((await getMyAppTokens()).balance);
+    return Number.isFinite(balance) ? balance : 0;
+  } catch {
+    return 0;
+  }
+}
+
+/**
+ * Pay a job from the in-app balance. The token contract is paused, so for
+ * most people this is the only balance they have: the tokens become Studio
+ * credits at the paywall's price and the job pays with credits. False when the
+ * balance can't cover it, so the caller tries the next way to pay.
+ */
+async function payWithAppTokens(priceDhb: number): Promise<boolean> {
+  const tokens = Math.ceil(priceDhb);
+  if ((await appTokenBalance()) < tokens) return false;
+  try {
+    await apiCall('/api/subscription-credits/from-app-tokens', {
+      method: 'POST',
+      body: { tokens, key: crypto.randomUUID() },
+      requiresAuth: true,
+    });
+    return true;
+  } catch (err) {
+    if (/not enough tokens/i.test(String((err as Error)?.message))) return false;
+    throw err;
+  }
+}
+
 export function useSpendableDhb() {
   const { walletAddress, isAuthenticated } = useAuth();
 
@@ -242,7 +280,8 @@ export function useSpendableDhb() {
       // address is enough to match receipts; the unlock waits for payForJob.
       const receiptAccount = await getWalletAddress({ silent: true }).catch(() => null);
       const bankedDhb = largestJobReceipt(walletAddress, receiptAccount, banked.map(payment => ({ remainingDhb: payment.dhb })));
-      return Math.max(onChain, creditsDhb, bankedDhb);
+      const appDhb = await appTokenBalance();
+      return Math.max(onChain, creditsDhb, bankedDhb, appDhb);
     },
     enabled: !!walletAddress && isAuthenticated,
     staleTime: 60_000,
@@ -286,6 +325,9 @@ export async function payForJob(
   // no transfer. The generation function debits the balance and refunds it if
   // the job fails. Anything short falls through to paying with DHB as before.
   if (await creditsCover(priceDhb, payer)) return CREDITS_PAYMENT;
+  // Then the in-app balance: no signature, no transfer, works while the token
+  // contract is paused.
+  if (await payWithAppTokens(priceDhb)) return CREDITS_PAYMENT;
 
   // Money already sent for a job that never ran is spent before asking for
   // more. This is what stops a generation that failed after payment from
