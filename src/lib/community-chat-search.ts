@@ -6,6 +6,7 @@
  * community's history stays members-only.
  */
 import { supabase } from '@/integrations/supabase/client';
+import { communityFilters } from './community-search-filters';
 import { withWalletHeader } from '@/lib/supabase-wallet-client';
 import type { LiveChatMessage, LiveChatSearchPerson } from '@/lib/api/dehub/livechat';
 
@@ -84,7 +85,8 @@ export async function searchCommunityChat(
   params: { q?: string; from?: string; before?: string },
   walletAddress: string | null | undefined,
 ): Promise<CommunitySearchPage> {
-  const q = (params.q ?? '').trim();
+  const filters = communityFilters(params.q ?? '');
+  const q = filters.text;
   let query = supabase
     .from('community_chat_messages')
     .select('id,wallet_address,username,display_name,avatar_url,badge_balance,content,message_type,image_url,created_at', { count: params.before ? undefined : 'exact' })
@@ -93,11 +95,17 @@ export async function searchCommunityChat(
     .order('id', { ascending: false })
     .limit(PAGE + 1);
   if (q) query = query.ilike('content', `%${likeEscape(q)}%`);
+  if (filters.pinned) query = query.not('pinned_at', 'is', null);
+  if (filters.reply) query = query.not('reply_to_id', 'is', null);
+  if (filters.type) query = query.eq('message_type', filters.type);
+  if (filters.link) query = query.or('content.ilike.*https://*,content.ilike.*http://*');
+  if (filters.after) query = query.gte('created_at', filters.after);
+  if (filters.before) query = query.lt('created_at', filters.before);
   if (params.from) query = query.eq('wallet_address', params.from.toLowerCase());
   const at = params.before ? cursorAt.get(params.before) : undefined;
   if (params.before && at) query = query.lt('created_at', at);
 
-  const peopleQuery = !params.before && !params.from
+  const peopleQuery = !params.before && !params.from && q === (params.q ?? '').trim()
     ? withWalletHeader(
         supabase
           .from('community_chat_messages')
