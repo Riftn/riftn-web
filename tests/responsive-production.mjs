@@ -26,7 +26,36 @@ async function audit() {
     const indicator = rail?.querySelector('[data-sidebar-active-indicator]')?.getBoundingClientRect();
     return active?.width && indicator?.width && Math.abs(active.y - indicator.y) < 3
       && Math.abs(active.width - indicator.width) < 3;
-  }, null, { timeout: 10000 });
+  }, null, { timeout: 10000 }).catch(async error => {
+    report.alignment = await page.evaluate(() => {
+      const box = el => {
+        if (!el) return null;
+        const { x, y, width, height } = el.getBoundingClientRect();
+        const css = getComputedStyle(el);
+        return {
+          tag: el.tagName, path: el.getAttribute('href')?.split('?')[0], x, y, width, height,
+          layout: [el.offsetLeft, el.offsetTop, el.offsetWidth, el.offsetHeight],
+          transform: css.transform, translate: css.translate, position: css.position,
+          visibility: css.visibility, display: css.display, scroll: el.scrollTop, style: el.getAttribute('style')?.slice(0, 170),
+        };
+      };
+      const chain = el => {
+        const out = [];
+        for (; el && out.length < 6; el = el.offsetParent) out.push(box(el));
+        return out;
+      };
+      return {
+        path: location.pathname, width: innerWidth, theme: document.documentElement.dataset.theme,
+        rails: [...document.querySelectorAll('[data-desktop-left-rail]')].map(rail => ({
+          rail: box(rail), current: [...rail.querySelectorAll('[aria-current=page]')].map(box),
+          explore: chain(rail.querySelector('a[href="/app/explore"]')),
+          indicator: chain(rail.querySelector('[data-sidebar-active-indicator]')),
+          rows: [...rail.querySelectorAll('a[href]')].slice(0, 6).map(box),
+        })),
+      };
+    });
+    throw error;
+  });
   await page.goto(origin + '/app/explore', { waitUntil: 'domcontentloaded' });
   const sort = page.locator('[data-trending-sort] [role=tab]').nth(1);
   await sort.click({ timeout: 45000 });
