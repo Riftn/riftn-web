@@ -21,6 +21,13 @@ it('keeps LIVE to rooms that are on air right now', () => {
   expect(scrollerRooms([replay, old])).toEqual([]);
 });
 
+it('places Scroller identity and counts beside the avatar', () => {
+  const css = read('styles/media-layouts.css');
+  expect(css).toContain('grid-area: 1 / 2 / 3 / 3');
+  expect(css).toContain('[data-profile-body] > [data-profile-counts]');
+  expect(css).toContain('grid-area: 2 / 1');
+});
+
 it('keeps one live player across discovery and the first full room', () => {
   const css = read('styles/scroller.css');
   expect(css).toContain('height: var(--discovery-height)');
