@@ -92,6 +92,7 @@ import { TranslatableText, SharedTranslationContext } from '../TranslatableText'
 import { useTranslation } from 'react-i18next';
 import { motion } from 'framer-motion';
 import { MarkdownText } from '@/lib/markdown';
+import { CommunityBlock } from './CommunityBlock';
 import { ASSISTANT_AVATAR as assistantAvatar } from '@/lib/assistant';
 import Sparkles from "@/components/ui/cut-icons/assistant";
 
@@ -1517,7 +1518,9 @@ export function CommunityChat({ communityId, community, membership, isMember, me
                             </button>
                           </div>
                         ) : (
-                          <CommunityMessageBody content={msg.content} />
+                          <CommunityBlock text={msg.content}>
+                            <CommunityMessageBody content={msg.content} />
+                          </CommunityBlock>
                         )}
                         {msg.reactions && Object.keys(msg.reactions).length > 0 && (
                           <ChatReactions
