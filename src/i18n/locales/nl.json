@@ -7490,6 +7490,7 @@
     "watchlist": "Volglijst"
   },
   "fractions": {
+    "sendStillOnItsWay": "Deze verzending is nog onderweg. Wacht een paar minuten en probeer het opnieuw.",
     "feed": {
       "tipped": "gaf een fooi aan",
       "sentTokens": "stuurde tokens naar",
