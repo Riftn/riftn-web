@@ -238,9 +238,14 @@ function preloadApplicationPlugin() {
           files.add(file);
           for (const dep of chunk.imports) visit(dep);
         };
+        // A named Rolldown group can own App.tsx without a facade. Match
+        // its source membership as well, just as the post-link hints do.
+        const isApp = (id: string) => id.replace(/\\/g, '/').endsWith('src/App.tsx');
         for (const [file, chunk] of Object.entries(bundle)) {
-          if (chunk.type === 'chunk' && chunk.facadeModuleId?.replace(/\\/g, '/').endsWith('/src/App.tsx')) visit(file);
+          if (chunk.type !== 'chunk') continue;
+          if (isApp(chunk.facadeModuleId ?? '') || chunk.moduleIds?.some(isApp)) visit(file);
         }
+        if (!files.size) throw new Error('Missing application module in the startup graph');
         for (const tag of html.matchAll(/<(?:link|script)\b[^>]*>/g)) {
           if (!/\brel="modulepreload"|\btype="module"/.test(tag[0])) continue;
           const path = tag[0].match(/\b(?:href|src)="\/([^"]+)"/);
