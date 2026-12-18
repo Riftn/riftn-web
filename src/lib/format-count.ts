@@ -10,6 +10,14 @@
 // Copy and translation setup import this module even on screens with no counts.
 let compact: Intl.NumberFormat | undefined;
 
+// Account menu counts follow the device locale. A signed-out visitor can
+// load the entire sidebar without ever opening a menu with these numbers.
+let localCompact: Intl.NumberFormat | undefined;
+export function formatLocalCompactCount(value: number): string {
+  localCompact ??= new Intl.NumberFormat(undefined, { notation: 'compact', maximumFractionDigits: 1 });
+  return localCompact.format(value);
+}
+
 /** A plain number: "1200", "1,200", "1 200", "12.5". Anything else is left as it is. */
 const NUMERIC = /^-?\d{1,3}(?:[,\s  ]\d{3})+$|^-?\d+(?:\.\d+)?$/;
 
