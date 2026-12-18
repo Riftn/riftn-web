@@ -142,6 +142,7 @@ jobs:
         with:
           node-version: '22'
       - run: node --test scripts/cloudflare-credentials.test.mjs
+      - run: node --test scripts/site-snapshot.test.mjs
 
   wallet-storage:
     name: Wallet archive storage

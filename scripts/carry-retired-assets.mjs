@@ -148,6 +148,15 @@ async function crawlLiveBuild() {
 }
 
 async function main() {
+  if (LIVE === 'https://riftn.com') {
+    try {
+      const { writeSnapshot } = await import('./site-snapshot.mjs');
+      log('standby files:', writeSnapshot(DIST));
+    } catch (error) {
+      // The independent copy stays on its last complete release.
+      log('snapshot unavailable:', error.message);
+    }
+  }
   const built = listFiles(path.join(DIST, 'assets')).map((f) => `assets/${f}`);
   const builtSet = new Set(built);
   const totalBuilt = listFiles(DIST).length;

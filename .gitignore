@@ -91,6 +91,8 @@ scripts/*
 !scripts/standby-switch.mjs
 !scripts/indexnow-submit.mjs
 !scripts/carry-retired-assets.mjs
+!scripts/site-snapshot.mjs
+!scripts/site-snapshot.test.mjs
 !scripts/patch-vaul-scroll.mjs
 !scripts/patch-radix-focus-guards.mjs
 !scripts/patch-remove-scroll-bar.mjs
