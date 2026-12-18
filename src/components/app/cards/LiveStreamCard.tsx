@@ -723,8 +723,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
   const { isFullscreen, toggleFullscreen } = useVideoFullscreen(videoRef, containerRef, { escapeAncestors: true });
   const desktop = useIsDesktopViewport();
   const inlineReplay = desktop && !!replayKey && !postPage && !immersive && !isFullscreen;
-  const replayAspect = useFeedFrameAspect(`replay:${stream.id}`, measuredReplayAspect, containerRef, inlineReplay,
-    replaySize && replaySize.key === replayKey ? measuredReplayAspect : null);
+  const replayAspect = useFeedFrameAspect(`replay:${stream.id}`, measuredReplayAspect, containerRef, inlineReplay);
   // Fullscreen chat open: the picture steps left to sit beside the chat
   // column instead of running under it.
   const chatBeside = !immersive && isFullscreen && fullscreenChat && !!chatSlot;
