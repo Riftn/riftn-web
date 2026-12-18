@@ -57,7 +57,7 @@ export default function AdvertisePage() {
   }
 
   const action = <button className="ap-action" disabled={!impressions} onClick={openManager}>Open Ads Manager ↗</button>;
-  const amountField = <label className="ap-amount">$<input aria-label="Campaign budget in USD" type="number" inputMode="numeric"
+  const amountField = <label className="ap-amount">$<input className="text-3xl" aria-label="Campaign budget in USD" type="number" inputMode="numeric"
     min={1} max={9999} step={1} value={amount} aria-invalid={!budget}
     onChange={event => {
       const next = event.target.value;
