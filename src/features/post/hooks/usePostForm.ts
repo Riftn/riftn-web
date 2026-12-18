@@ -1,4 +1,5 @@
 import { useTranslation as _useCopy } from 'react-i18next';
+import { emojiTarget, titleCaret, titleWithEmoji } from '@/features/post/lib/emoji-target';
 import type { StudioEdits } from '../lib/studioPaint';
 import { useDraftState } from '@/hooks/use-draft-state';
 import { draftIdentity } from '@/hooks/use-surface-draft';
@@ -1193,6 +1194,19 @@ export function usePostForm(
   }, []);
 
   const insertEmoji = useCallback((emoji: string) => {
+    // The reader was in the title: put it there, at the caret.
+    const titleInput = typeof document !== 'undefined' ? document.querySelector<HTMLInputElement>('input[data-post-title]') : null;
+    if (emojiTarget.current === 'title' && titleInput) {
+      const next = titleWithEmoji(titleInput.value, emoji);
+      if (!next) return;
+      setTitleText(next.text);
+      titleCaret.current = next.caret;
+      requestAnimationFrame(() => {
+        titleInput.focus();
+        titleInput.setSelectionRange(next.caret, next.caret);
+      });
+      return;
+    }
     const editor = editorRef.current;
     if (!editor) {
       // Fallback: just append to text
@@ -1204,7 +1218,7 @@ export function usePostForm(
     // the new text; innerText here would save each 🔗 chip as "🔗".
     editor.focus();
     if (!document.execCommand('insertText', false, emoji)) setText(prev => prev + emoji);
-  }, [setText]);
+  }, [setText, setTitleText]);
 
   const insertGif = useCallback((gifUrl: string) => {
     // For now, GIFs can be added as media attachments
