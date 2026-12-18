@@ -77,7 +77,17 @@ export function FeedIslandCapsule({
   // feed at its top; the Home feed itself scrolls up and refreshes.
   const goHome = () => {
     setFeedTabsOpen(false);
-    if (!home) { navigate('/app'); return; }
+    if (!home) {
+      // Land on the Home feed, not whichever feed Home last showed.
+      try {
+        const saved = JSON.parse(sessionStorage.getItem(HOME_STATE_STORAGE_KEY) || '{}');
+        sessionStorage.setItem(HOME_STATE_STORAGE_KEY, JSON.stringify({ ...saved, tab: 'home' }));
+      } catch { /* ignore */ }
+      navigate('/app');
+      // Home stays mounted behind feed pages like /images: switch its feed too.
+      setTimeout(() => window.dispatchEvent(new CustomEvent('home-feed-select', { detail: 'home' })), 0);
+      return;
+    }
     if (tabValue !== 'home') {
       window.dispatchEvent(new CustomEvent('home-feed-select', { detail: 'home' }));
       scrollDocumentToSmooth();
