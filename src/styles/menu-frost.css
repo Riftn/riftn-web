@@ -1,12 +1,12 @@
-/* Frost-over material for the phone menu sheet ([data-menu-frost]) and the
-   desktop sidebar ([data-sidebar-glass-surface]) on the canvas themes.
+/* Frost-over material for the phone menu sheet ([data-menu-frost]) on the
+   canvas themes.
 
    The sheet itself goes clear: no fill, blur, border, rim or top highlight.
    Its glass is the MenuFrost layer behind the content (blur + tint ramped in
    JS, plus a canvas of the theme's material), so it starts clear and frosts
    over. System, Light and Colourful keep their own looks.
 
-   Theme sheets style [data-vaul-drawer] and the side panel with many id
+   Theme sheets style [data-vaul-drawer] with many id
    escalators; the :not(#_) run here outranks them. */
 
 /* ---- The sheet: clear shell, 34px top corners, bleeds to the edges. ---- */
@@ -65,7 +65,6 @@ html[data-theme][data-theme]:is([data-theme='glass'], [data-theme='cosmic'], [da
   opacity: 0.12;
   background: color-mix(in srgb, var(--tint-accent, rgb(160 170 190)) 12%, rgb(var(--glass-tint, 9 9 11)));
 }
-html[data-theme='winter'] [data-menu-frost-tint] { background: rgb(14 22 34); }
 html[data-theme='hazy'] [data-menu-frost-tint] { background: rgb(24 14 40); }
 html[data-theme='osaka'] [data-menu-frost-tint] { background: rgb(22 10 28); }
 html[data-theme='jungle'] [data-menu-frost-tint] { background: rgb(8 22 14); }
@@ -98,26 +97,6 @@ html[data-theme][data-theme]:is([data-theme='glass'], [data-theme='cosmic'], [da
 html[data-theme][data-theme]:is([data-theme='glass'], [data-theme='cosmic'], [data-theme='hazy'], [data-theme='swarms'], [data-theme='lavalamp'], [data-theme='winter'], [data-theme='war'], [data-theme='osaka'], [data-theme='jungle'], [data-theme='island'], [data-theme='hacker'], [data-theme='horror']):not([data-system-tone='light']):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_)
   :is([data-menu-frost], [data-menu-frost-preview]) [data-menu-footer] {
   border-top-color: transparent !important;
-}
-
-/* ---- Desktop sidebar: same material, no rim; the frost grows from its right edge. ---- */
-html[data-theme][data-theme]:is([data-theme='glass'], [data-theme='cosmic'], [data-theme='hazy'], [data-theme='swarms'], [data-theme='lavalamp'], [data-theme='winter'], [data-theme='war'], [data-theme='osaka'], [data-theme='jungle'], [data-theme='island'], [data-theme='hacker'], [data-theme='horror']):not([data-system-tone='light']):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_)
-  [data-sidebar-glass-surface]:has(> [data-menu-frost-layer]:not([hidden])) {
-  border-color: transparent !important;
-  box-shadow: none !important;
-  background: transparent !important;
-  background-image: none !important;
-  outline: 0 !important;
-}
-html[data-theme][data-theme]:is([data-theme='glass'], [data-theme='cosmic'], [data-theme='hazy'], [data-theme='swarms'], [data-theme='lavalamp'], [data-theme='winter'], [data-theme='war'], [data-theme='osaka'], [data-theme='jungle'], [data-theme='island'], [data-theme='hacker'], [data-theme='horror']):not([data-system-tone='light']):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_)
-  [data-sidebar-glass-surface]:has(> [data-menu-frost-layer]:not([hidden])) > [data-sidebar-glass-backdrop] {
-  display: none !important;
-}
-html[data-theme][data-theme]:is([data-theme='glass'], [data-theme='cosmic'], [data-theme='hazy'], [data-theme='swarms'], [data-theme='lavalamp'], [data-theme='winter'], [data-theme='war'], [data-theme='osaka'], [data-theme='jungle'], [data-theme='island'], [data-theme='hacker'], [data-theme='horror']):not([data-system-tone='light']):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_)
-  [data-sidebar-glass-surface]:has(> [data-menu-frost-layer]:not([hidden]))::before,
-html[data-theme][data-theme]:is([data-theme='glass'], [data-theme='cosmic'], [data-theme='hazy'], [data-theme='swarms'], [data-theme='lavalamp'], [data-theme='winter'], [data-theme='war'], [data-theme='osaka'], [data-theme='jungle'], [data-theme='island'], [data-theme='hacker'], [data-theme='horror']):not([data-system-tone='light']):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_)
-  [data-sidebar-glass-surface]:has(> [data-menu-frost-layer]:not([hidden]))::after {
-  display: none !important;
 }
 
 /* War keeps its square corners. */
