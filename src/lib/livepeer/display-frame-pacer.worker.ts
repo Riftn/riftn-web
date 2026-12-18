@@ -1,4 +1,6 @@
 const FRAME_GAP_MS = 200;
+/** How often the main thread hears how the pump is doing (see display-frame-pacer). */
+const STATS_EVERY_MS = 5000;
 // Leave room for delivery jitter so a repeat stays behind live capture.
 const REPEAT_HEADROOM_MS = 50;
 
@@ -34,15 +36,26 @@ async function forwardFrames(readable: ReadableStream<VideoFrame>, writable: Wri
   // as that write lands instead of being dropped: dropping every frame that
   // overlapped a slow write turned a steady 30 or 60 fps into uneven judder.
   let waiting: VideoFrame | undefined;
+  // What the pump did since the last report: frames in from the capture,
+  // frames out to the sender, repeats of a held frame, and how long each
+  // hand-over to the sender took. A host's "starved" report carries these, so
+  // a slow capture and a slow hand-over can be told apart.
+  let stats = { captured: 0, sent: 0, repeats: 0, writeMs: 0, writeMaxMs: 0 };
+  let statsSince = performance.now();
 
   function send(frame: VideoFrame) {
     writing = true;
     lastSentAt = performance.now();
+    const startedAt = lastSentAt;
     lastTimestamp = frame.timestamp;
     void writer.write(frame).catch(() => {
       failed = true;
       void reader.cancel().catch(() => undefined);
     }).finally(() => {
+      const took = performance.now() - startedAt;
+      stats.sent++;
+      stats.writeMs += took;
+      stats.writeMaxMs = Math.max(stats.writeMaxMs, took);
       frame.close();
       writing = false;
       const next = waiting;
@@ -54,9 +67,25 @@ async function forwardFrames(readable: ReadableStream<VideoFrame>, writable: Wri
 
   const repeat = setInterval(() => {
     const now = performance.now();
+    if (now - statsSince >= STATS_EVERY_MS) {
+      const seconds = (now - statsSince) / 1000;
+      self.postMessage({
+        type: 'stats',
+        inFps: Math.round((stats.captured / seconds) * 10) / 10,
+        outFps: Math.round((stats.sent / seconds) * 10) / 10,
+        repeats: stats.repeats,
+        avgWriteMs: stats.sent ? Math.round(stats.writeMs / stats.sent) : 0,
+        maxWriteMs: Math.round(stats.writeMaxMs),
+      });
+      stats = { captured: 0, sent: 0, repeats: 0, writeMs: 0, writeMaxMs: 0 };
+      statsSince = now;
+    }
     if (!lastFrame || writing || failed || now - Math.max(lastSentAt, lastCaptureAt) < FRAME_GAP_MS) return;
     const timestamp = lastCaptureTimestamp + Math.round((now - lastCaptureAt - REPEAT_HEADROOM_MS) * 1000);
-    if (timestamp > lastTimestamp) send(new VideoFrame(lastFrame, { timestamp }));
+    if (timestamp > lastTimestamp) {
+      stats.repeats++;
+      send(new VideoFrame(lastFrame, { timestamp }));
+    }
   }, FRAME_GAP_MS);
 
   try {
@@ -64,6 +93,7 @@ async function forwardFrames(readable: ReadableStream<VideoFrame>, writable: Wri
       const { done, value } = await reader.read();
       if (done) break;
       let frame = value;
+      stats.captured++;
       if (!enabled) {
         frame.close();
         continue;

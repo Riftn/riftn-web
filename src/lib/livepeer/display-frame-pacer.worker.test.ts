@@ -85,3 +85,23 @@ it('fills a quiet interval, clears the hold when muted, and resumes with fresh v
   await vi.advanceTimersByTimeAsync(0);
   expect(worker.postMessage).toHaveBeenCalledWith('closed');
 });
+
+it('reports how many frames came in and went out every few seconds', async () => {
+  vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval', 'performance'] });
+  const worker = { onmessage: vi.fn(), postMessage: vi.fn() };
+  vi.stubGlobal('self', worker);
+  vi.stubGlobal('VideoFrame', TestFrame);
+  await import('./display-frame-pacer.worker');
+
+  let source!: ReadableStreamDefaultController<TestFrame>;
+  const readable = new ReadableStream<TestFrame>({ start: (controller) => { source = controller; } });
+  const writable = new WritableStream<TestFrame>({ write: () => undefined });
+  worker.onmessage({ data: { type: 'start', readable, writable, enabled: true } });
+  source.enqueue(new TestFrame({ label: 'only frame' }, { timestamp: 1000 }));
+  await vi.advanceTimersByTimeAsync(5200);
+
+  const report = worker.postMessage.mock.calls.map(([message]) => message).find((message) => message?.type === 'stats');
+  expect(report).toMatchObject({ type: 'stats', inFps: 0.2 });
+  expect(report.repeats).toBeGreaterThan(10);
+  expect(report.outFps).toBeGreaterThan(report.inFps);
+});
