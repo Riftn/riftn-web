@@ -1826,13 +1826,12 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, postCre
     video.storedAspectShown,
   );
   const resolvedVideoAspect = intrinsicAspect ?? (video.storedAspectShown ? video.storedAspect : null) ?? getMeasuredMediaAspect(thumbnail) ?? video.storedAspect ?? null;
-  // Streams often start with a landscape placeholder. Allow playback to
-  // correct it after scrolling settles, including on the desktop feed.
-  const frameCorrection = desktopStream
-    ? (intrinsicAspect ? measuredAspect : null)
-    : isPhone && !video.isAudio
-      ? (resolvedVideoAspect == null ? null : measuredAspect)
-      : undefined;
+  // A desktop stream can report its portrait dimensions well after it
+  // starts playing. Fit that picture inside the reserved feed row. Phone
+  // cards can still adopt their measured size once scrolling has stopped.
+  const frameCorrection = isPhone && !video.isAudio
+    ? (resolvedVideoAspect == null ? null : measuredAspect)
+    : undefined;
   const mediaAspect = useFeedFrameAspect(`video:${video.id}`, video.isAudio ? DEFAULT_ASPECT : measuredAspect,
     containerRef, !postPage && !isImmersive && !isFullscreen, frameCorrection);
   const headerAboveMedia = firstFeedPost && !video.isAudio && !video.isLivePost && mediaAspect >= 1;
@@ -1904,7 +1903,7 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, postCre
   // black slab.
   const letterboxedFeed = !isFullscreen && !isImmersive && !video.isAudio && !wideCentered
     && (desktopFeedHug || showWholePhoneVideo) && feedFrameAspect > mediaAspect * 1.02;
-  const pictureFit = isFullscreen || showWholePhoneVideo || letterboxedFeed ? 'object-contain'
+  const pictureFit = isFullscreen || showWholePhoneVideo || letterboxedFeed || desktopStream ? 'object-contain'
     : isPhone ? 'object-cover' : wideCentered ? 'object-contain' : 'object-contain object-left';
   const posterFit = fillPoster || posterOffShape ? 'object-cover' : pictureFit;
 
