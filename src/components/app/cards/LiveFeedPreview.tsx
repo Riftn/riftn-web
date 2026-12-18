@@ -77,6 +77,7 @@ interface LiveFeedPreviewProps {
   isOwner?: boolean;
   selfReaction?: SelfReaction | null;
   onViewerCount?: (count: number) => void;
+  onAspectChange?: (ratio: number) => void;
   /** HLS ladder for the stream. First playable URL wins. */
   urls: (string | undefined)[];
   /** Poster frame, shown until the first video frame lands. */
@@ -126,7 +127,7 @@ function mayPlayNow(el: HTMLVideoElement, muted: boolean): boolean {
   return visualActivity.isFeedPlaybackAllowed() || isVideoInPictureInPicture(el) || (!muted && visualActivity.isLivePlaybackAllowed());
 }
 
-export function LiveFeedPreview({ eager = false, urls, thumbnail, className, fallbackLabel, muted = true, controlsVisible = false, onToggleMute, streamId, streamStatus, creatorId, isOwner, selfReaction, onViewerCount, audienceHandoff }: LiveFeedPreviewProps) {
+export function LiveFeedPreview({ eager = false, urls, thumbnail, className, fallbackLabel, muted = true, controlsVisible = false, onToggleMute, streamId, streamStatus, creatorId, isOwner, selfReaction, onViewerCount, audienceHandoff, onAspectChange }: LiveFeedPreviewProps) {
   const { t: _copy } = _useCopy();
   const { pathname } = useLocation();
   const videoRef = useRef<HTMLVideoElement | null>(null);
@@ -206,6 +207,22 @@ export function LiveFeedPreview({ eager = false, urls, thumbnail, className, fal
     // media, the ladder shows a picture without the wait.
     !bigEvent && typeof RTCPeerConnection !== 'undefined' && !!source && !whepRecentlySilent(source.playbackId) && !(selfHosted && whepRouteBlocked('direct')) ? 'whep' : 'hls',
   );
+
+  // The host can rotate without starting a new broadcast.
+  useEffect(() => {
+    const el = videoRef.current;
+    if (!el || !onAspectChange) return;
+    const measure = () => {
+      if (el.videoWidth && el.videoHeight) onAspectChange(el.videoWidth / el.videoHeight);
+    };
+    measure();
+    el.addEventListener('loadedmetadata', measure);
+    el.addEventListener('resize', measure);
+    return () => {
+      el.removeEventListener('loadedmetadata', measure);
+      el.removeEventListener('resize', measure);
+    };
+  }, [src, onAspectChange, broadcastEnded]);
 
   // Only attach while the card is on screen. A feed can hold dozens of live
   // cards; each attached session is a rolling download either way.
