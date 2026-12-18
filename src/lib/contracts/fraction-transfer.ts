@@ -1,7 +1,14 @@
 /**
  * Fraction Transfer Logic
  * =======================
- * Handles ERC-1155 safeTransferFrom for fraction trading.
+ * Handles ERC-1155 fraction transfers for fraction trading.
+ *
+ * Every send goes through safeBatchTransferFrom, even for one post. The
+ * deployed collection's safeTransferFrom writes the receiver's new balance as
+ * `amount - balance` instead of `amount + balance`: sending 300 to someone who
+ * already held 100 left them with 200, while the event still says 300, and
+ * sending less than they already hold reverts. The batch function adds
+ * correctly, so a one-item batch is the safe way to move fractions.
  *
  * The collection address is resolved from the chain, not hardcoded. Both
  * functions here take a chainId and used to send to `STREAM_COLLECTION_ADDRESS`
@@ -23,7 +30,7 @@ import type { ChainId } from '@/components/app/ChainSelector';
 import { translateCopy as _translateCopy } from '@/i18n/copy';
 
 const ERC1155_TRANSFER_ABI = [
-  'function safeTransferFrom(address from, address to, uint256 id, uint256 amount, bytes data)',
+  'function safeBatchTransferFrom(address from, address to, uint256[] ids, uint256[] amounts, bytes data)',
   'function setApprovalForAll(address operator, bool approved)',
   'function isApprovedForAll(address account, address operator) view returns (bool)',
 ];
@@ -59,8 +66,8 @@ export async function transferFractions(
   return writeContractAA(
     collectionFor(chainId),
     erc1155Interface,
-    'safeTransferFrom',
-    [from, to, BigInt(tokenId), BigInt(amount), '0x'],
+    'safeBatchTransferFrom',
+    [from, to, [BigInt(tokenId)], [BigInt(amount)], '0x'],
     { context: 'fraction transfer', chainId }
   );
 }

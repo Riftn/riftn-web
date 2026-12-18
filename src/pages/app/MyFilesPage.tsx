@@ -14,9 +14,10 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { toast } from 'sonner';
 import {
   Check, ChevronRight, Clock, Download, Folder, FolderPlus, FolderUp, Info, LayoutGrid, List as ListIcon,
-  MoreHorizontal, Plus, RotateCcw, Search, Share2, Shield, Star, Trash2, Upload, Users, X, Link2, Lock, FolderInput, Network,
+  MoreHorizontal, Pencil, Plus, RotateCcw, Search, Share2, Shield, Star, Trash2, Upload, Users, X, Link2, Lock, FolderInput, Network,
 } from 'lucide-react';
 import { SEOHead } from '@/components/SEOHead';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { isFilesPreview, previewListing, previewSummary } from '@/components/app/files/files-preview';
 import { IslandAction, PageBody, PageEmpty, PageIsland } from '@/components/app/page-kit/PageKit';
 import { ThemedIcon } from '@/components/app/war/WarHudIcon';
@@ -329,14 +330,14 @@ export default function MyFilesPage() {
       <h2 className="mb-2 text-[13px] font-semibold text-zinc-400">{tx('folders')}</h2>
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
         {folders.map((f) => (
+          <div key={f.id} className="relative">
           <button
-            key={f.id}
             type="button"
             data-files-folder
             data-selected={selected.has(f.id) ? 'true' : undefined}
             onClick={() => (selectMode ? toggle(f.id) : filter === 'trash' ? toggle(f.id) : setView('all', f.id))}
             {...longPress(() => { setSelectMode(true); toggle(f.id); })}
-            className={cn('relative flex flex-col items-start gap-3 rounded-xl p-3 text-left', selected.has(f.id) && 'ring-2 ring-white/70')}
+            className={cn('relative flex w-full flex-col items-start gap-3 rounded-xl p-3 text-left', selected.has(f.id) && 'ring-2 ring-white/70')}
             style={CHIP}
           >
             <ThemedIcon icon="files" alt="" className="h-8 w-8 object-contain" />
@@ -345,6 +346,22 @@ export default function MyFilesPage() {
               <span className="mt-0.5 flex items-center gap-1 text-[12px] text-zinc-400">{f.shared ? <Users className="h-3 w-3" /> : null}{when(f.createdAt)}</span>
             </span>
           </button>
+          {/* Rename, move and delete a folder without long-pressing it first. */}
+          {filter !== 'trash' && !selectMode ? (
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <button type="button" data-files-folder-menu aria-label={tx('more')} className="absolute right-1.5 top-1.5 flex h-8 w-8 items-center justify-center rounded-full text-zinc-400 [@media(hover:hover)]:hover:text-white">
+                  <MoreHorizontal className="h-[18px] w-[18px]" />
+                </button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="min-w-[160px]">
+                <DropdownMenuItem onSelect={() => setRenameTarget({ kind: 'folder', id: f.id, name: f.name })}><Pencil className="mr-2 h-4 w-4" />{tx('rename')}</DropdownMenuItem>
+                <DropdownMenuItem onSelect={() => { setSelected(new Set([f.id])); setMoveOpen(true); }}><FolderInput className="mr-2 h-4 w-4" />{tx('move')}</DropdownMenuItem>
+                <DropdownMenuItem onSelect={() => void bulk('trash', [], [f.id])} className="text-red-400 focus:text-red-400"><Trash2 className="mr-2 h-4 w-4" />{tx('delete')}</DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          ) : null}
+          </div>
         ))}
       </div>
     </section>
@@ -481,7 +498,7 @@ export default function MyFilesPage() {
 
       <MoveSheet
         open={moveOpen}
-        onOpenChange={setMoveOpen}
+        onOpenChange={(o) => { setMoveOpen(o); if (!o && !selectMode) setSelected(new Set()); }}
         exclude={selectedFolders.map((f) => f.id).join(',')}
         onPick={async (target) => {
           try {
