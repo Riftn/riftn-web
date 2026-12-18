@@ -1596,6 +1596,12 @@
     "seoTitle": "Your week: views, likes and tips | Riftn",
     "seoDescription": "See the views, likes and tips your Riftn posts got this week, day by day, against last week."
   },
+  "profileDrawer": {
+    "profileMenu": "Profile menu",
+    "personalTools": "Personal tools",
+    "creationTools": "Creation and business tools",
+    "settingsPrivacy": "Settings and privacy"
+  },
   "nav": {
     "nftMarket": "NFTs & Fractions",
     "dropToPinHome": "Drop here to pin to Home",
