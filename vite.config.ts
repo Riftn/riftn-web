@@ -458,10 +458,12 @@ function postLinkCodePlugin() {
         const fullScreenChat = chunkOf('pages/app/FullScreenChatPage.tsx');
         const appLayout = chunkOf('components/app/AppLayout.tsx');
         const layoutCode = closure([appLayout], linked);
+        const bottomNavCode = closure([chunkOf('components/app/MobileBottomNav.tsx')], new Set([...linked, ...layoutCode]));
         // Home's feed, less what the layout already brings.
         const homeCode = closure([chunkOf('pages/app/HomePage.tsx')], new Set([...linked, ...layoutCode]));
         html = html.replace(CHAT_MARKER, () => JSON.stringify(closure([fullScreenChat], linked)))
           .replace(APP_LAYOUT_MARKER, () => JSON.stringify(layoutCode))
+          .replace('"__BOTTOM_NAV_CODE__"', () => JSON.stringify(bottomNavCode))
           .replace(HOME_MARKER, () => JSON.stringify(homeCode))
           .replace(NO_HOME_MARKER, () => JSON.stringify(PAGES_WITHOUT_HOME_PATTERN));
         console.log(`[post-link-code] layout ${layoutCode.length} files, home feed ${homeCode.length} more`);

@@ -71,9 +71,13 @@ import { isPostPagePath } from "@/lib/post-page-path";
 import { PostPageLoading } from "@/components/app/QuietPostLoading";
 import { loadPostPage } from "@/lib/preload-post-page";
 import { SurfaceTransition } from "@/components/transitions/SurfaceTransition";
+import { loadAppLayout } from "@/lib/bottom-nav-code";
 
 const AppLayout = lazyWithRetry(() =>
-  import("./components/app/AppLayout").then(({ AppLayout }) => ({ default: AppLayout })),
+  loadAppLayout(
+    () => import("./components/app/AppLayout"),
+    typeof window !== 'undefined' && !window.matchMedia?.('(min-width: 1024px)').matches,
+  ).then(({ AppLayout }) => ({ default: AppLayout })),
 );
 export const preloadAppLayout = () => AppLayout.preload();
 
