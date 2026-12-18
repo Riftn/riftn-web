@@ -7304,6 +7304,7 @@
     "watchlist": "Takip listesi"
   },
   "fractions": {
+    "sendStillOnItsWay": "Bu gönderim hâlâ yolda. Birkaç dakika bekleyip tekrar dene.",
     "feed": {
       "tipped": "bahşiş gönderdi:",
       "sentTokens": "token gönderdi:",

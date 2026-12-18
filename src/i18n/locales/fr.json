@@ -7305,6 +7305,7 @@
     "watchlist": "Liste de suivi"
   },
   "fractions": {
+    "sendStillOnItsWay": "Cet envoi est encore en cours. Attendez quelques minutes, puis réessayez.",
     "feed": {
       "tipped": "a donné un pourboire à",
       "sentTokens": "a envoyé des jetons à",
