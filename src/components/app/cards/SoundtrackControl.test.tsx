@@ -4,6 +4,21 @@ import { SoundtrackControl } from './SoundtrackControl';
 
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 
+it('keeps five bars in the same corner button through play and pause', () => {
+  const toggle = vi.fn();
+  const control = (playing: boolean) => <SoundtrackControl layout="corner" title="Song"
+    playing={playing} loading={false} error={false} toggle={toggle} />;
+  const view = render(control(false));
+  const button = screen.getByRole('button');
+  expect(button.querySelectorAll('.photo-bars b')).toHaveLength(5);
+  fireEvent.click(button);
+  expect(toggle).toHaveBeenCalledOnce();
+  view.rerender(control(true));
+  expect(button.querySelector('[data-active="true"]')).toBeTruthy();
+  view.rerender(control(false));
+  expect(button.querySelector('[data-active="false"]')).toBeTruthy();
+});
+
 beforeEach(() => { vi.stubGlobal('PointerEvent', MouseEvent); });
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 

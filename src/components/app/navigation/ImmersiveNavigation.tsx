@@ -11,12 +11,15 @@ import { buildAvatarUrl } from '@/lib/media-url';
 import { warmPostComposer } from '@/lib/preload-post-composer';
 import { warmLoginSheet } from '../LoginModal';
 import { NAV_LABEL_KEYS } from './SidebarNavItem';
-import { filterNavItems, exploreSearchHref } from './nav-search';
+import { filterNavItems, exploreSearchHref, SEARCH_ONLY_ITEMS } from './nav-search';
 import { ImmersiveHeader } from './ImmersiveHeader';
 import { immersiveDestination, immersivePath } from '@/lib/immersive-destinations';
 
 const initialPaths = ['/app', '/app/explore', '/app/communities', '/app/messages', '/app/bookmarks',
   '/music', '/arcade', '/creator', '/app/profile', '/app/wallet', '/app/settings'];
+
+const directory = [...NAV_ITEMS, ...SEARCH_ONLY_ITEMS.filter(item =>
+  item.path !== '/live-studio' && !NAV_ITEMS.some(nav => nav.path === item.path))];
 
 interface Props {
   onCreate: () => void;
@@ -55,9 +58,9 @@ function Guide({ storage, onCreate, onSignOut, unread, messages }: Props & { sto
   const parent = immersiveDestination(pathname)?.parent;
   const collapsed = compact ?? (narrow || (path === '/messages' && new URLSearchParams(search).has('chat')));
   const allowed = canManageAgents(walletAddress);
-  const items = filterNavItems(NAV_ITEMS, '', t, allowed);
+  const items = filterNavItems(directory, '', t, allowed);
   const results = query.trim() ? filterNavItems(NAV_ITEMS, query, t, allowed)
-    .filter(item => item.path !== '/live-studio' && item.path !== '/launchpad') : items;
+    .filter(item => item.path !== '/live-studio') : items;
   const pinned = pins.map(p => items.find(i => i.path === p)).filter((i): i is NavItem => !!i);
   const active = pinned.find(i => i.path.includes('?') && i.path === path + search)
     ?? pinned.find(i => immersivePath(i.path) === path)
@@ -132,7 +135,7 @@ function Guide({ storage, onCreate, onSignOut, unread, messages }: Props & { sto
       {!kids && <button type="button" onClick={() => dialog.current?.showModal()} title={t('sidebar.searchMenu')} aria-label={t('sidebar.searchMenu')}>
         <LayoutGrid size={21} /><span>{t('sidebar.searchMenu')}</span>
       </button>}
-      {(kids ? items : pinned).map(item => link(item, true))}
+      {(kids ? filterNavItems(NAV_ITEMS, '', t, allowed) : pinned).map(item => link(item, true))}
     </nav>
     {!kids && <dialog data-im-directory ref={dialog} aria-label={t('sidebar.searchMenu')} onClose={() => setQuery('')}>
       <form onSubmit={event => {
