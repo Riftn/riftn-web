@@ -76,12 +76,19 @@ html[data-theme="immersive"] [data-phone-home-bar] button img:not([alt="Riftn"])
 }
 
 html [data-media-profile],
-html [data-media-tabs] [data-profile-single-row] {
+html[data-theme] [data-profile-tabs][data-media-tabs] > [data-feed-nav][data-profile-single-row] {
   border: none !important;
   border-radius: 0 !important;
   box-shadow: none !important;
   backdrop-filter: none !important;
   background: transparent !important;
+}
+html[data-theme] [data-profile-tabs][data-media-tabs] > [data-profile-single-row]::before,
+html[data-theme] [data-profile-tabs][data-media-tabs] > [data-profile-single-row]::after {
+  content: none !important;
+}
+html[data-theme] [data-profile-tabs][data-media-tabs][data-joined="true"] {
+  background: hsl(var(--background)) !important;
 }
 html [data-media-profile] [data-profile-avatar] {
   --profile-avatar-radius: 50% !important;
