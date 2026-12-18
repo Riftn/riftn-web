@@ -24,7 +24,6 @@ import { ExportDialog } from "@/components/editor/ExportDialog";
 import { PostToDeHub } from "@/components/editor/PostToDeHub";
 import { AboutDialog } from "@/components/editor/AboutDialog";
 import { AppState } from "@/components/app/AppState";
-import { LiveProjectSession } from "./LiveProjectSession";
 import { CloudProjectsDialog } from "./CloudProjectsDialog";
 
 export function EditorTopBar() {
@@ -187,7 +186,6 @@ export function EditorTopBar() {
       <AboutDialog key={`about-${surfaceEpoch}`} open={aboutOpen} onOpenChange={setAboutOpen} />
       <CloudProjectsDialog key={`cloud-${surfaceEpoch}`} open={cloudOpen} onOpenChange={setCloudOpen} />
     </header>
-    <LiveProjectSession key={`live-${surfaceEpoch}`} projectId={projectId} />
     </>
   );
 }
