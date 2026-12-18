@@ -11,6 +11,10 @@ permissions:
 jobs:
   desktop:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        sample: [1, 2, 3]
     timeout-minutes: 8
     steps:
       - uses: actions/setup-node@v4
@@ -19,10 +23,39 @@ jobs:
       - name: Measure the published homepage
         run: |
           curl --fail --silent --show-error https://riftn.com/version.json > version.json
-          npx --yes lighthouse@13.7.0 https://riftn.com/ --preset=desktop --only-categories=performance --chrome-flags="--headless --no-sandbox" --output=json --output-path=report.json --quiet
+          npx --yes lighthouse@13.7.0 https://riftn.com/ --preset=desktop --only-categories=performance --chrome-flags="--headless --no-sandbox" --output=json --output-path=report.json --quiet --save-assets
+          curl --fail --silent --show-error https://riftn.com/version.json > end.json
           node <<'NODE' | tee -a "$GITHUB_STEP_SUMMARY"
           const report = require('./report.json')
+          // Retain event timings from this navigation without adding a sampling profiler.
+          const fs = require('node:fs')
+          const trace = JSON.parse(fs.readFileSync(fs.readdirSync('.').find(f=>f.endsWith('.trace.json'))))
+          const mark = trace.traceEvents.find(e=>e.name.startsWith('entry-start:'))
+          const events = trace.traceEvents.filter(e=>e.pid===mark.pid && e.tid===mark.tid).sort((a,b)=>a.ts-b.ts)
+          const epoch = events.find(e=>e.name==='navigationStart').ts
+          const ms = time=>Math.round(time)/1000
+          const tasks = []
+          const script = url=>typeof url==='string' && /^https:\/\/riftn\.com\/assets\/[\w.-]+\.js$/.test(url) ? url.split('/').pop() : ''
+          for (const [i,t] of events.entries()) {
+            if(t.name!=='RunTask' || t.dur<15000) continue
+            const details=[], marks=[], phases=new Map()
+            for(let j=i+1;j<events.length && events[j].ts<t.ts+t.dur;j++){
+              const e=events[j], a=e.args?.data || {}
+              if (/^(home-|entry-|locale-pack|firstContentfulPaint|boot-vis|first-raf)/.test(e.name)) marks.push(e.name)
+              if(!e.dur) continue
+              phases.set(e.name,(phases.get(e.name)||0)+e.dur)
+              const file=script(a.url || a.fileName || e.args?.fileName)
+              if(e.dur>=2000 || file) details.push([ms(e.ts-t.ts),ms(e.dur),e.name,file,a.lineNumber,a.columnNumber,e.tdur==null?null:ms(e.tdur)])
+            }
+            const top=[...phases].sort((a,b)=>b[1]-a[1]).slice(0,8).map(([k,v])=>[k,ms(v)])
+            const task={start:ms(t.ts-epoch),duration:ms(t.dur),cpu:t.tdur==null?null:ms(t.tdur),marks,top,details}
+            tasks.push(task)
+            if(t.dur>=50000) console.log(task.start,task.duration,task.cpu,marks,top.slice(0,3))
+          }
+          fs.writeFileSync('tasks.json',JSON.stringify({revision:require('./version.json').id,tasks}))
           console.log('Production revision', require('./version.json').id)
+          console.log('Runner benchmark', report.environment.benchmarkIndex)
+          if (require('./end.json').id !== require('./version.json').id) throw new Error('Production changed during measurement')
           console.log('Desktop performance', Math.round(report.categories.performance.score * 100))
           for (const id of ['first-contentful-paint','largest-contentful-paint','speed-index','total-blocking-time','cumulative-layout-shift','interactive']) {
             console.log('-', id, report.audits[id].displayValue)
@@ -36,8 +69,10 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: desktop-performance
+          name: desktop-performance-${{ matrix.sample }}
           path: |
             report.json
             version.json
+            end.json
+            tasks.json
           retention-days: 7
