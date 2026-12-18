@@ -430,16 +430,18 @@ export function useOfferResponse() {
   });
 
   const reject = useMutation({
-    mutationFn: (params: { offerId: string; tokenId: string }) =>
+    // quiet: closing an offer on its own (aimed at you, you hold none now),
+    // with no toast either way.
+    mutationFn: (params: { offerId: string; tokenId: string; quiet?: boolean }) =>
       callFraction<{ success: boolean }>(
         { action: 'reject-offer', offerId: params.offerId },
         walletAddress,
       ).then(() => params),
     onSuccess: (params) => {
       invalidateFractionQueries(queryClient, params.tokenId);
-      toast.success(_copy("copy.83d7538eeb56", { defaultValue: "Offer rejected" }));
+      if (!params.quiet) toast.success(_copy("copy.83d7538eeb56", { defaultValue: "Offer rejected" }));
     },
-    onError: (e: Error) => toast.error(e.message),
+    onError: (e: Error, params) => { if (!params.quiet) toast.error(e.message); },
   });
 
   return { accept, reject };

@@ -6,8 +6,10 @@
  * your wallet), Created (what you minted), For sale (your open fraction asks
  * and NFT listings) and On auction (your live auctions).
  *
- * Open trades with a clock on them sit above every part, so a delivery
- * window cannot run out while you look at another one.
+ * Open trades with a clock on them sit above Created, For sale and On
+ * auction, so a delivery window cannot run out while you look at another
+ * one. On Owned they sit under the wallet and earnings rows, next to the
+ * offers you've made, so those two rows always lead the tab.
  */
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -151,7 +153,7 @@ export function MineTab({
 
   return (
     <div className="space-y-4" data-market-mine={part}>
-      <SettlementRail />
+      {part !== 'owned' ? <SettlementRail /> : null}
       <PageTabs
         size="sm"
         value={part}

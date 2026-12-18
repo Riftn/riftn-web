@@ -131,6 +131,10 @@ function SidebarNavItemInner({
   // Christmas decorations: snowy Home and a hat on your avatar (the bell wears its own).
   const xmas = useChristmasDecor() && variant === 'desktop';
   const translatedLabel = t(NAV_LABEL_KEYS[item.label] || item.label, item.label);
+  // The desktop rail leaves about 109px for a label, and a bold active label
+  // like "NFTs & Fractions" (115px) lost its last letter. Long labels step
+  // down one size (108px) so they fit whole.
+  const longLabel = translatedLabel.length >= 15;
   const itemRef = useRef<HTMLAnchorElement | HTMLButtonElement | null>(null);
   const isDesktop = variant === 'desktop';
   const desktopTextColor = getDesktopTextColor(isLightChoice(themeChoice) ? 'light' : theme);
@@ -309,6 +313,7 @@ function SidebarNavItemInner({
         isLightTheme ? 'transition-[font-weight]' : 'transition-colors',
         isDesktop ? desktopTextColor : 'text-white',
         isDesktop ? collapsedItemClass : 'gap-3.5 px-3 py-3',
+        isDesktop && longLabel && !isForceCollapsed && 'text-[14px]',
         isActive ? 'font-semibold active' : '',
         !isActive && isDesktop && desktopHoverClass
       )}

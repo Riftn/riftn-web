@@ -11,6 +11,7 @@
  * cancelling your own listing and withdrawing your own offer.
  */
 
+import { forgetTokenHolders } from '@/lib/api/token-holders';
 import { useQuery, useMutation, useQueryClient, keepPreviousData } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
@@ -155,6 +156,10 @@ export function invalidateFractionQueries(
   tokenId?: string,
 ) {
   if (tokenId) {
+    // Who owns the post changes with every trade: drop the holder cache so
+    // the owner list on Post info reads the chain again.
+    forgetTokenHolders(tokenId);
+    queryClient.invalidateQueries({ queryKey: ['token-holders', tokenId] });
     queryClient.invalidateQueries({ queryKey: fractionKeys.listings(tokenId) });
     queryClient.invalidateQueries({ queryKey: fractionKeys.offers(tokenId) });
     queryClient.invalidateQueries({ queryKey: fractionKeys.trades(tokenId) });
