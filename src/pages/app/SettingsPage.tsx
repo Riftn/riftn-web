@@ -328,7 +328,7 @@ import { KeywordFiltersSection } from '@/components/app/settings/KeywordFiltersS
 import { AccountAllowReactions } from '@/components/app/remix/AllowReactionsSwitch';
 import { NotificationFiltersSetting } from '@/components/app/settings/NotificationFiltersSetting';
 import { MutedNotificationAccounts } from '@/components/app/settings/MutedNotificationAccounts';
-import { MutedUsersSection } from '@/components/app/settings/MutedUsersSection';
+import { HiddenAccountsSetting } from '@/components/app/settings/HiddenAccountsSetting';
 import { AccountTypeSetting } from '@/components/app/settings/AccountTypeSetting';
 import { ProfileFieldsSetting } from '@/components/app/settings/ProfileFieldsSetting';
 import { ProfileExperienceSetting } from '@/components/app/settings/ProfileExperienceSetting';
@@ -2386,15 +2386,8 @@ function PrivacySettings() {
         </div>
       </div>
 
-      {/* Blocked Users */}
-      <div data-setting-anchor="blocked-users">
-        <BlockedUsersSection />
-      </div>
-
-      {/* Muted accounts (posts hidden from feeds) */}
-      <div data-setting-anchor="muted-users">
-        <MutedUsersSection />
-      </div>
+      {/* Muted, blocked and not interested: one entry that opens all three lists */}
+      <HiddenAccountsSetting blocked={<BlockedUsersSection />} />
 
       {/* Muted words — keyword filters */}
       <div data-setting-anchor="muted-words">

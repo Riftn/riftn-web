@@ -9,7 +9,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
-import { useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { Loader2 } from 'lucide-react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { BadgeIcon } from '@/components/app/BadgeIcon';
@@ -27,7 +27,6 @@ const EMOJI = new Map(REACTION_LIST.map((meta) => [meta.key, meta.emoji]));
 
 export function PostReactorsSection({ tokenId }: { tokenId: string | number }) {
   const { t } = useTranslation();
-  const navigate = useNavigate();
   const [showAll, setShowAll] = useState(false);
 
   const { data, isLoading } = useQuery({
@@ -43,10 +42,8 @@ export function PostReactorsSection({ tokenId }: { tokenId: string | number }) {
   const totalCount = data?.weightedTotalCount ?? data?.pagination?.totalCount ?? 0;
   const hasMore = !!data?.pagination?.hasMore || anonymousCount > 0;
 
-  const goToProfile = (person: PostLiker) => {
-    if (person.username) navigate(profilePath(person.username.replace('@', '')));
-    else if (person.address) navigate(`/app/profile?id=${person.address}`);
-  };
+  const profileHref = (person: PostLiker) =>
+    person.username ? profilePath(person.username.replace('@', '')) : `/app/profile?id=${person.address}`;
 
   return (
     <section data-post-reactors className="bg-white/5 rounded-xl p-4 border border-white/10">
@@ -68,20 +65,16 @@ export function PostReactorsSection({ tokenId }: { tokenId: string | number }) {
             const avatarUrl = buildAvatarUrl(person.address, extractAvatarPath(person));
             const hasBadge = engagementWeight(person.badgeBalance, person.username) > NO_BADGE_ENGAGEMENT_WEIGHT;
             return (
-              // A div, not a button, so themes paint it like the Engagement
-              // tiles above rather than as a control.
-              <div
+              // A real link to the profile, not a click handler on a div: the
+              // row opens the person whatever swallows the click on the way
+              // (the stage pager, a theme layer), and long-press/middle-click
+              // open it in a new tab. Not a button, so themes paint it like
+              // the Engagement tiles above rather than as a control.
+              <Link
                 key={person.address}
-                role="button"
-                tabIndex={0}
-                onClick={() => goToProfile(person)}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault();
-                    goToProfile(person);
-                  }
-                }}
-                className="w-full flex items-center gap-3 p-2.5 rounded-lg bg-white/5 hover:bg-white/10 transition-colors text-left cursor-pointer"
+                to={profileHref(person)}
+                data-post-reactor-row=""
+                className="relative z-[1] w-full flex items-center gap-3 p-2.5 rounded-lg bg-white/5 hover:bg-white/10 transition-colors text-left cursor-pointer no-underline"
               >
                 <Avatar className="w-9 h-9">
                   {avatarUrl ? <AvatarImage src={avatarUrl} alt={displayName} /> : null}
@@ -103,7 +96,7 @@ export function PostReactorsSection({ tokenId }: { tokenId: string | number }) {
                 <span aria-hidden="true" className="text-lg leading-none shrink-0">
                   {EMOJI.get(person.reaction ?? 'like') ?? EMOJI.get('like')}
                 </span>
-              </div>
+              </Link>
             );
           })}
 

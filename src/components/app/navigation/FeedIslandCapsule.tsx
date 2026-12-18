@@ -126,7 +126,11 @@ export function FeedIslandCapsule({
           {tabs.map(({ value, label }) => (
             <button key={value} aria-pressed={tabValue === value} className="h-11 shrink-0 text-[15px] font-semibold"
               onClick={event => {
-                event.currentTarget.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+                // Home is the first tab: tapping it brings the whole strip back
+                // to its start, so the tabs after it read from the beginning
+                // again. Home itself stays a normal tab in the row (not pinned).
+                if (value === 'home') event.currentTarget.parentElement?.scrollTo({ left: 0, behavior: 'smooth' });
+                else event.currentTarget.scrollIntoView({ block: 'nearest', inline: 'nearest' });
                 window.dispatchEvent(new CustomEvent('home-feed-select', { detail: value }));
               }}>
               <span className={`rounded-full px-3 py-2 ${tabValue === value ? 'bg-white/10' : ''}`}>{label}</span>

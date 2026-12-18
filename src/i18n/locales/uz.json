@@ -1,4 +1,10 @@
 {
+  "chatBubble": {
+    "title": "Pufakcha rangi",
+    "allTitle": "Barcha chatlar uchun pufakcha rangi",
+    "allHint": "Har bir chatda o‘z xabarlaringizni bo‘yaydi. Chatning o‘z rangi baribir ustun turadi.",
+    "resetTheme": "Mavzu standartiga qaytarish"
+  },
   "chat": {
     "invalidFile": "Chat ilovasi qo‘llab-quvvatlanmaydi.",
     "emptyFile": "Bu fayl bo‘sh.",
@@ -779,6 +785,7 @@
     "gasSponsorshipFailed": "Bu tranzaksiya xarajati qoplanmadi. Iltimos, birozdan keyin urinib koring."
   },
   "nav": {
+    "nftMarket": "NFT va ulushlar",
     "launchpad": "Ishga tushirish paneli",
     "findWords": {
       "home": "lenta, xronologiya, so'nggi postlar, siz uchun, kuzatilayotganlar, bosh sahifa",
@@ -900,6 +907,7 @@
     "affiliate": "Hamkorlik"
   },
   "feed": {
+    "repostedBy": "{{name}} qayta joyladi",
     "viewProfile": "{{name}} profilini ko'rish",
     "home": "Bosh sahifa",
     "videos": "Videolar",
@@ -1168,12 +1176,12 @@
     "systemLight": "Tizim Yorugʻ",
     "colourful": "Colourful",
     "immersive": "Immersive",
-    "cosmic": "Cosmic Pixels",
+    "cosmic": "Kosmik piksellar",
     "glass": "Shishasimon",
     "hazy": "Tumanli tunlar",
     "swarms": "Swarms",
     "lavalamp": "Lava chirog'i",
-    "winter": "Winter Drops",
+    "winter": "Qishki tomchilar",
     "war": "Urush",
     "osaka": "Osaka",
     "jungle": "Jangal",
@@ -2460,6 +2468,9 @@
     "followBack": "Orqaga qaytish"
   },
   "features": {
+    "savedFilter": "Saqlanganlar",
+    "savedEmptyTitle": "Hali hech narsa saqlanmagan",
+    "savedEmptyBody": "So‘rovni shu yerda saqlash uchun uning xatcho‘pini bosing.",
     "videoEditFailed": "Bu videoni eksport qilib bo'lmadi. Aslini saqlash uchun Bekor qiling.",
     "topBuilders": {
       "splitBreakdown": "{{shipped}} chiqarildi ({{sp}}) · {{votes}} ijobiy ovoz ({{vp}}) · {{comments}} izoh ({{cp}}) · {{replies}} Build javobi ({{rp}})",
@@ -3565,6 +3576,8 @@
     "requestSeeIt": "Uni Qurishda ko‘ring"
   },
   "comments": {
+    "daysAgo_one": "{{count}} kun oldin",
+    "daysAgo_other": "{{count}} kun oldin",
     "attachUploadFailed": "Faylni biriktirib bo‘lmadi. Ulanishni tekshirib, qayta urinib ko‘ring.",
     "reportComment": "Fikr haqida xabar berish",
     "reportCommentTitle": "Bu izoh haqida xabar bering",
@@ -21400,5 +21413,13 @@
     "backToBlog": "Blogga qaytish",
     "sharePost": "Postni ulashish",
     "relatedPosts": "Bogʻliq postlar"
+  },
+  "hiddenAccounts": {
+    "title": "Ovozi o‘chirilgan, bloklangan va qiziq emas",
+    "desc": "Siz ovozini o‘chirgan yoki bloklagan odamlar va postlarini kamroq ko‘radiganlaringiz",
+    "notInterested": "Qiziq emas",
+    "notInterestedHint": "Bu odamlarning postlarini kamroq ko‘rasiz. Ularga hech qachon aytilmaydi.",
+    "notInterestedEmpty": "Hozircha bu yerda hech kim yo‘q.",
+    "showAgain": "Yana ko‘rsatish"
   }
 }

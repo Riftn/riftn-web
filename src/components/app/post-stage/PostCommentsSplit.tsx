@@ -115,8 +115,12 @@ export function PostCommentsSplit({ onClose, children, closeOnTapAbove = false }
     // stylesheet eases. Safari draws the keyboard over the page and pans:
     // place it from the visible area instead.
     const overlaid = window.innerHeight - viewport.height > 80 || viewport.offsetTop > 0;
+    // No easing here. Safari moves the visible area in one jump each time it
+    // pans to the caret (on focus, and again on every new line), so an eased
+    // `top` trailed 0.32s behind the pan and the box slid down and back up
+    // while typing. Following the pan in the same frame keeps it still.
     return overlaid
-      ? { top: viewport.offsetTop + viewport.height - height, bottom: 'auto', height }
+      ? { top: viewport.offsetTop + viewport.height - height, bottom: 'auto', height, transition: 'none' }
       : { top: chromeBottom };
   })() : holdTall || linger ? { top: chromeBottom } : undefined;
   // Portalled: the post page's rise-in animation leaves a transform on an

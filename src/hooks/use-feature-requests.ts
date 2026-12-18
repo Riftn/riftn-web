@@ -16,6 +16,7 @@ import { extractAvatarPath } from '@/lib/media-url';
 import { escapeFilterValue } from '@/lib/postgrest-filter';
 import { MAX_FEATURE_ATTACHMENTS } from '@/lib/feature-attachments';
 import { collectWebDeviceInfo } from '@/lib/device-info';
+import { isNetworkError } from '@/lib/network-error';
 import i18n from '@/i18n';
 import { translateCopy as _translateCopy } from '@/i18n/copy';
 
@@ -290,6 +291,37 @@ export function useFeatureRequest(id: string | null) {
   });
 }
 
+/**
+ * The requests behind a list of ids, whatever their status, tab or page: the
+ * Build board's Saved list. Kept in the order the ids were saved (newest
+ * first); ids that no longer resolve simply drop out.
+ */
+export function useFeatureRequestsByIds(ids: string[], enabled = true) {
+  const { walletAddress } = useAuth();
+  const wallet = walletAddress?.toLowerCase() ?? null;
+  return useQuery({
+    queryKey: ['feature-requests-by-id', ids, wallet],
+    queryFn: async () => {
+      if (!ids.length) return [] as FeatureRequest[];
+      const read = () => supabase.from('feature_requests').select('*').in('id', ids);
+      const first = await read();
+      if (first.error) throw first.error;
+      let rows = (first.data ?? []) as FeatureRequest[];
+      // Private requests only come back as their poster or the team.
+      if (wallet && rows.length < ids.length) {
+        const signed = await read().setHeader('x-wallet-address', wallet);
+        if (!signed.error && signed.data) rows = signed.data as FeatureRequest[];
+      }
+      const byId = new Map(normalizeRows(rows).map((row) => [row.id, row]));
+      return ids.map((id) => byId.get(id)).filter((row): row is FeatureRequest => !!row);
+    },
+    enabled: enabled && ids.length > 0,
+    staleTime: 60_000,
+    // Unsaving one changes the id list; keep the rows on screen meanwhile.
+    placeholderData: (previous) => previous,
+  });
+}
+
 // `total` is every idea ever submitted (the header line); `open` is what the
 // Requests tab actually lists, counted with the same status filter the list
 // uses so the badge can't drift from the rows below it.
@@ -538,6 +570,35 @@ function attachDeviceInfo(id: string | undefined, walletAddress: string, usernam
   }
 }
 
+/** A repeat of the same request inside this window is the same request. */
+const DUPLICATE_WINDOW_MS = 2 * 60_000;
+
+/**
+ * The request this person already posted with these same words in the last
+ * two minutes, if any. Matched on the body: an untitled request gets its title
+ * written by the server a moment later, so the title can differ from what was
+ * typed. A request with no body is matched on its title instead.
+ */
+async function findRecentDuplicate(walletAddress: string, title: string, description: string) {
+  const body = description.trim();
+  const heading = title.trim();
+  if (!body && !heading) return null;
+  const wallet = walletAddress.toLowerCase();
+  let query = supabase
+    .from('feature_requests')
+    .select()
+    .eq('author_wallet_address', wallet)
+    .gte('created_at', new Date(Date.now() - DUPLICATE_WINDOW_MS).toISOString());
+  query = body ? query.eq('description', body) : query.eq('title', heading);
+  const { data, error } = await query
+    .order('created_at', { ascending: false })
+    .limit(1)
+    .maybeSingle()
+    .setHeader('x-wallet-address', wallet);
+  if (error) return null;
+  return data;
+}
+
 /** When to look again for the title the server writes for an untitled request. */
 const TITLE_REFRESH_DELAYS_MS = [4_000, 12_000];
 
@@ -549,6 +610,12 @@ export function useSubmitFeatureRequest() {
   return useMutation({
     mutationFn: async ({ title, description, category, mediaFiles, isPrivate = false }: { title: string; description: string; category: FeatureCategory; mediaFiles?: File[] | null; isPrivate?: boolean }) => {
       if (!walletAddress) throw new Error(_translateCopy("copy.76d1efbeed2d", { defaultValue: "Not authenticated" }));
+
+      // Safe to send twice: the same words from the same person within two
+      // minutes are the same request, so a second tap (or a retry after the
+      // first send's answer was lost) returns the row already posted.
+      const already = await findRecentDuplicate(walletAddress, title, description);
+      if (already) return already;
 
       const files = (mediaFiles ?? []).slice(0, MAX_FEATURE_ATTACHMENTS);
       const imageUrls = await uploadFeatureFiles(files, walletAddress);
@@ -600,6 +667,17 @@ export function useSubmitFeatureRequest() {
         imageUrls.length > 0 ? { ...row, image_urls: imageUrls } : row,
       );
 
+      // A dropped connection says nothing about whether the row was written:
+      // the insert may have landed and only its answer been lost. Ask the
+      // server before calling it a failure.
+      if (error && isNetworkError(error)) {
+        const landed = await findRecentDuplicate(walletAddress, title, description).catch(() => null);
+        if (landed) {
+          attachDeviceInfo(landed.id, walletAddress, user?.username);
+          return landed;
+        }
+      }
+
       // The board must keep accepting reports even where image_urls has not been
       // migrated in yet: retry on the single-attachment shape rather than losing
       // the submission. image_url already holds the first upload, so only the
@@ -635,7 +713,10 @@ export function useSubmitFeatureRequest() {
     },
     onError: (error) => {
       console.error('Submit feature request failed:', error);
-      toast.error(_copy("copy.c7ea1b9c02fb", { defaultValue: "Failed to submit feature request" }));
+      // The server was asked and has no copy, so it truly did not go through.
+      toast.error(_copy("copy.c7ea1b9c02fb", { defaultValue: "Failed to submit feature request" }), isNetworkError(error)
+        ? { description: _copy('copy.481859b689b0', { defaultValue: 'Check your connection and try again.' }) }
+        : undefined);
     },
   });
 }

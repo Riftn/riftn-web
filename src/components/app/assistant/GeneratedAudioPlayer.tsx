@@ -195,7 +195,7 @@ export function GeneratedAudioPlayer({ audioUrl, className }: GeneratedAudioPlay
           </button>
           <a
             href={audioUrl}
-            download="dehub-audio.mp3"
+            download="riftn-audio.mp3"
             target="_blank"
             rel="noopener noreferrer"
             className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/10 bg-white/5 text-white/60 transition-colors hover:text-white hover:bg-white/10"
