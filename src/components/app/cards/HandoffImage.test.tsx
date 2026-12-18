@@ -4,6 +4,22 @@ import { HandoffImage } from './HandoffImage';
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 
 describe('image recovery', () => {
+  it('uses the original once when the selected responsive copy fails', () => {
+    const src = 'https://dehubcdn.ams3.cdn.digitaloceanspaces.com/feed-images/7.jpg';
+    const props = { mediaKey: 'responsive-copy', src, srcSet: src + '.w800.webp 800w, ' + src + ' 1440w', sizes: '640px' };
+    const { container, rerender, unmount } = render(<HandoffImage {...props} />);
+    const img = container.querySelector('img')!;
+    Object.defineProperty(img, 'currentSrc', { value: src + '.w800.webp' });
+    fireEvent.error(img);
+    rerender(<HandoffImage {...props} />);
+    expect(img.getAttribute('srcset')).toBeNull();
+    expect(img.getAttribute('src')).toBe(src);
+    expect(container.querySelector('button')).toBeNull();
+    fireEvent.error(img);
+    expect(container.querySelector('button')).toBeTruthy();
+    unmount();
+  });
+
   it('does not measure or rewrite a cached image on unrelated feed updates', () => {
     const props = { mediaKey: 'layout-budget', src: '/photo.jpg', style: { width: '100%' }, onImageLoad: vi.fn() };
     const { container, rerender, unmount } = render(<HandoffImage {...props} />);

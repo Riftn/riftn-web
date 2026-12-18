@@ -41,7 +41,6 @@ import {
 import { applyCorrections, useTranscriptCorrections } from '@/hooks/use-transcript-corrections';
 import { SUBTITLE_LANGUAGES } from '@/lib/subtitle-languages';
 import { splitSegmentsIntoLines, rechunkVtt } from '@/lib/transcript-format';
-import { containedPicture } from '@/lib/live-overlay/layout';
 import { useIsTouchDevice } from '@/hooks/use-touch-device';
 import { useMediaVolume } from '@/lib/video-preferences';
 import { useDubPreference, useSpeechVoices, pickVoice, primeSpeech } from '@/hooks/dub-preference';
@@ -90,6 +89,12 @@ interface Props {
   /** Fires when the language menu opens or closes, so the player can hold its controls up. */
   onMenuOpenChange?: (open: boolean) => void;
   onDubAvailableChange?: (available: boolean) => void;
+  /**
+   * Gap in px between the caption and the bottom of the overlay's box. The
+   * default clears a player's bottom control row; a host whose box already
+   * ends above its own chrome (Shorts) passes a small one.
+   */
+  captionBottom?: number;
 }
 
 function readEnabled(): boolean {
@@ -108,7 +113,7 @@ function readSize(): SizeKey {
   return 'xs';
 }
 
-export function VideoSubtitleOverlay({ tokenId, videoRef, buttonClassName, buttonVisible = true, plainButton = false, buttonPortalTarget, onMenuOpenChange, onDubAvailableChange }: Props) {
+export function VideoSubtitleOverlay({ tokenId, videoRef, buttonClassName, buttonVisible = true, plainButton = false, buttonPortalTarget, onMenuOpenChange, onDubAvailableChange, captionBottom }: Props) {
   const { i18n } = useTranslation();
   const { t: _copy } = _useCopy();
   const numericId = useMemo(() => {
@@ -363,54 +368,12 @@ export function VideoSubtitleOverlay({ tokenId, videoRef, buttonClassName, butto
     };
   }, [videoRef, useNativeTrack, vttBlobUrl, sourceLang]);
 
-  // A wide clip in a tall desktop viewer can have hundreds of pixels of
-  // letterboxing. Put both renderers just under the picture when there is
-  // room for two lines plus the player's bottom controls.
+  // Captions always sit in the lower part of the player, above its controls
+  // and clear of the phone's home indicator. They used to move just under the
+  // picture of a letterboxed clip, which put them in the middle of the player.
   const isTouch = useIsTouchDevice();
   const sizePx = SIZE_PRESETS.find((s) => s.key === size)?.px ?? 15;
-  const [captionTop, setCaptionTop] = useState<number | null>(null);
-  useEffect(() => {
-    const video = videoRef.current;
-    if (!enabled || !video) {
-      setCaptionTop(null);
-      return;
-    }
-    const track = video.querySelector<HTMLTrackElement>('track[data-dh-subtitle]');
-    const position = () => {
-      const { clientWidth, clientHeight, videoWidth, videoHeight } = video;
-      const picture = containedPicture(clientWidth, clientHeight, videoWidth, videoHeight);
-      const top = Math.round(picture.top + picture.height + sizePx);
-      const fits = !isTouch && getComputedStyle(video).objectFit === 'contain'
-        && top + Math.ceil(2 * sizePx * 1.3) + 56 <= clientHeight;
-      setCaptionTop(fits ? top : null);
-
-      // WebVTT uses a percentage of the video element's height. Restore
-      // automatic placement when rotating or expanding removes the bars.
-      const cues = track?.track?.cues;
-      if (!cues) return;
-      const line = fits ? 100 * top / clientHeight : 'auto';
-      for (let i = 0; i < cues.length; i++) {
-        const cue = cues[i];
-        if (!('snapToLines' in cue) || !('line' in cue)) continue;
-        if (cue.line === line && cue.snapToLines === !fits) continue;
-        cue.snapToLines = !fits;
-        cue.line = line;
-      }
-    };
-    position();
-    if (isTouch) return;
-    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(position);
-    observer?.observe(video);
-    video.addEventListener('loadedmetadata', position);
-    video.addEventListener('resize', position);
-    track?.addEventListener('load', position);
-    return () => {
-      observer?.disconnect();
-      video.removeEventListener('loadedmetadata', position);
-      video.removeEventListener('resize', position);
-      track?.removeEventListener('load', position);
-    };
-  }, [videoRef, enabled, isTouch, sizePx, useNativeTrack, vttBlobUrl, sourceLang]);
+  const captionGap = captionBottom ?? 48 + Math.max(0, sizePx - 11) * 2;
 
   // Custom overlay timing — only used when NOT using native track (translations)
   const indexRef = useRef(0);
@@ -557,7 +520,7 @@ export function VideoSubtitleOverlay({ tokenId, videoRef, buttonClassName, butto
       {enabled && currentText && (
         <div
           className="absolute left-0 right-0 z-20 pointer-events-none px-3 text-center"
-          style={captionTop === null ? { bottom: 48 + Math.max(0, sizePx - 11) * 2 } : { top: captionTop }}
+          style={{ bottom: `max(${captionGap}px, calc(env(safe-area-inset-bottom, 0px) + ${captionGap}px - 8px))` }}
         >
           <span
             className="inline-block max-w-[90%] bg-black/40 backdrop-blur-[24px] backdrop-saturate-[180%] border border-white/10 text-white px-1.5 py-0.5 rounded"

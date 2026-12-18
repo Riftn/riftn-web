@@ -5,7 +5,6 @@ import Back from '@/components/ui/cut-icons/back';
 import { useAppTheme } from '@/contexts/ThemeContext';
 import { useIsDesktopViewport } from '@/hooks/use-is-desktop';
 import { immersiveDestination } from '@/lib/immersive-destinations';
-import '@/styles/immersive-shell.css';
 
 // Standalone routes don't mount AppLayout. Keep their viewport, focus
 // traps and provider boundaries intact, including direct entry and reload.
