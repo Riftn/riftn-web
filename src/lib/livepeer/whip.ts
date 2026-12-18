@@ -88,6 +88,11 @@ export interface WhipSession {
   replaceTrack: (kind: 'video' | 'audio', track: MediaStreamTrack | null) => Promise<void>;
   /** Updates the paced screen track after the capture's enabled state changes. */
   syncVideoEnabled: () => void;
+  /**
+   * The paced copy of a shared screen that is actually on the sender, with the
+   * capture it is fed from. Null when the video is not a screen share.
+   */
+  pacedVideo?: () => { source: MediaStreamTrack; track: MediaStreamTrack } | null;
 }
 
 /**
@@ -347,6 +352,10 @@ export async function publishToWhip({
   };
 
   const syncVideoEnabled = () => displayPacer?.syncEnabled();
+  const pacedVideo = () =>
+    displayPacer && displayPacer.track.readyState === 'live'
+      ? { source: displayPacer.source, track: displayPacer.track }
+      : null;
 
   const emit = (state: WhipState, detail?: string) => {
     if (stopped && state !== 'closed') return;
@@ -574,7 +583,7 @@ export async function publishToWhip({
     logger.info('WHIP negotiation complete', { hasResource: !!resourceUrl });
     await tuneVideoSender(transceivers.video?.sender, videoTrack, videoEncoding);
 
-    return { stop, replaceTrack, syncVideoEnabled };
+    return { stop, replaceTrack, syncVideoEnabled, pacedVideo };
   } catch (error) {
     // Never leak a half-open peer connection or a live server-side session.
     await stop();

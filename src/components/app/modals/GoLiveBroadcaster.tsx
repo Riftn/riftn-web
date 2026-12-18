@@ -2086,6 +2086,36 @@ export function GoLiveBroadcaster({
     return () => document.removeEventListener('visibilitychange', onVisibility);
   }, [phase, acquireWakeLock]);
 
+  // A shared screen previews through its paced copy, the same frames the
+  // viewers get. The raw capture sits black in the preview for seconds after
+  // the creator comes back from the tab they share (Chrome hands a returning
+  // page no frame until the capture paints a new one); the paced copy repeats
+  // the newest frame every 200 ms, so the picture is back at once.
+  useEffect(() => {
+    if (phase !== 'live' && phase !== 'reconnecting') return;
+    const syncPreview = () => {
+      const el = videoRef.current;
+      if (!el || document.hidden) return;
+      const raw = program.unwrap(guestMixer.unwrap(sessionRef.current));
+      const paced = raw?.pacedVideo?.() ?? null;
+      const shown = (el.srcObject as MediaStream | null)?.getVideoTracks()[0] ?? null;
+      if (paced && shown !== paced.track && shown === paced.source) {
+        el.srcObject = new MediaStream([paced.track]);
+      } else if (shown && shown.readyState === 'ended' && streamRef.current) {
+        // The paced copy was replaced or stopped: back to the stream itself.
+        el.srcObject = streamRef.current;
+      }
+      if (el.paused) void el.play().catch(() => undefined);
+    };
+    syncPreview();
+    const id = window.setInterval(syncPreview, 1000);
+    document.addEventListener('visibilitychange', syncPreview);
+    return () => {
+      window.clearInterval(id);
+      document.removeEventListener('visibilitychange', syncPreview);
+    };
+  }, [phase, program, guestMixer]);
+
   // Closing the tab must end the stream, not strand it until Livepeer's
   // ingest timeout. pagehide fires on iOS where beforeunload does not.
   useEffect(() => {
