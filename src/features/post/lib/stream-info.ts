@@ -39,6 +39,9 @@ export interface BuildStreamInfoInput {
   w2eTotal: string;
   w2eViews: string;
   w2eComments: string;
+  /** First X likes / new followers to pay. Token-balance bounties only, held 24 h by the server. */
+  w2eLikes?: string;
+  w2eFollows?: string;
   isSubscribersOnly: boolean;
   /** The creator's PUBLISHED plan ids. An unpublished plan gates against nothing. */
   myPlanIds: string[];
@@ -49,6 +52,8 @@ export interface BountyTerms {
   amount: number;
   viewers: number;
   commenters: number;
+  likes: number;
+  follows: number;
 }
 
 /**
@@ -81,6 +86,8 @@ export function buildStreamInfo(input: BuildStreamInfoInput): BuildStreamInfoRes
     w2eTotal,
     w2eViews,
     w2eComments,
+    w2eLikes = '',
+    w2eFollows = '',
     isSubscribersOnly,
     myPlanIds,
   } = input;
@@ -172,19 +179,24 @@ export function buildStreamInfo(input: BuildStreamInfoInput): BuildStreamInfoRes
 
   // Bounty (watch-to-earn) — DHB on the selected EVM chain.
   let bounty: BountyTerms | null = null;
-  if (!onSolana && isWatch2Earn && w2eTotal && w2eViews && evmChainConfig) {
+  const count = (value: string) => (value.trim() !== '' ? parseInt(value) || 0 : 0);
+  const likeCount = Math.max(0, count(w2eLikes));
+  const followCount = Math.max(0, count(w2eFollows));
+  if (!onSolana && isWatch2Earn && w2eTotal && (w2eViews || likeCount || followCount) && evmChainConfig) {
     const bountyAmount = parseFloat(w2eTotal);
-    const viewerCount = w2eViews.trim() !== '' ? parseInt(w2eViews) : 10;
-    const commentCount = w2eComments.trim() !== '' ? parseInt(w2eComments) : 0;
+    const viewerCount = w2eViews.trim() !== '' ? parseInt(w2eViews) : (likeCount || followCount ? 0 : 10);
+    const commentCount = count(w2eComments);
 
-    if (bountyAmount > 0 && (viewerCount > 0 || commentCount > 0)) {
+    if (bountyAmount > 0 && (viewerCount > 0 || commentCount > 0 || likeCount > 0 || followCount > 0)) {
       streamInfo.isAddBounty = true;
       streamInfo.addBountyTokenSymbol = 'DHB';
       streamInfo.addBountyAmount = bountyAmount;
       streamInfo.addBountyFirstXViewers = viewerCount;
       streamInfo.addBountyFirstXComments = commentCount;
+      if (likeCount) streamInfo.addBountyFirstXLikes = likeCount;
+      if (followCount) streamInfo.addBountyFirstXFollows = followCount;
       streamInfo.addBountyChainId = chainId;
-      bounty = { amount: bountyAmount, viewers: viewerCount, commenters: commentCount };
+      bounty = { amount: bountyAmount, viewers: viewerCount, commenters: commentCount, likes: likeCount, follows: followCount };
     }
   }
 

@@ -130,6 +130,8 @@ interface ActiveDraft {
   isWatch2Earn: boolean;
   w2eViews: string;
   w2eComments: string;
+  w2eLikes: string;
+  w2eFollows: string;
   w2eTotal: string;
   w2eCurrency: Currency;
   isTokenGated: boolean;
@@ -263,6 +265,8 @@ export function usePostForm(
   const [isWatch2Earn, setIsWatch2Earn] = useState(d?.isWatch2Earn ?? false);
   const [w2eViews, setW2eViews] = useDraftState(draftScope + ":w2eViews", d?.w2eViews ?? '');
   const [w2eComments, setW2eComments] = useDraftState(draftScope + ":w2eComments", d?.w2eComments ?? '');
+  const [w2eLikes, setW2eLikes] = useDraftState(draftScope + ":w2eLikes", d?.w2eLikes ?? '');
+  const [w2eFollows, setW2eFollows] = useDraftState(draftScope + ":w2eFollows", d?.w2eFollows ?? '');
   const [w2eTotal, setW2eTotal] = useDraftState(draftScope + ":w2eTotal", d?.w2eTotal ?? '');
   const [w2eCurrency, setW2eCurrency] = useState<Currency>(d?.w2eCurrency ?? 'USD');
   const [isTokenGated, setIsTokenGated] = useState(d?.isTokenGated ?? false);
@@ -555,7 +559,7 @@ export function usePostForm(
   const activeSnapshotJson = JSON.stringify({
     text, titleText, showTitle, isMature, isForKids, shopLinks, shopListingIds,
     selectedCategory, isSubscribersOnly, isPPV, ppvAmount, ppvPreviewSeconds, ppvCurrency,
-    isWatch2Earn, w2eViews, w2eComments, w2eTotal, w2eCurrency,
+    isWatch2Earn, w2eViews, w2eComments, w2eLikes, w2eFollows, w2eTotal, w2eCurrency,
     isTokenGated, tokenContract, tokenSymbol, tokenAmount,
     poll, scheduledDate: scheduledDate ? scheduledDate.toISOString() : null,
   });
@@ -567,7 +571,7 @@ export function usePostForm(
       const draft: ActiveDraft = {
         text, titleText, showTitle, isMature, isForKids, shopLinks, shopListingIds,
         selectedCategory, isSubscribersOnly, isPPV, ppvAmount, ppvPreviewSeconds, ppvCurrency,
-        isWatch2Earn, w2eViews, w2eComments, w2eTotal, w2eCurrency,
+        isWatch2Earn, w2eViews, w2eComments, w2eLikes, w2eFollows, w2eTotal, w2eCurrency,
         isTokenGated, tokenContract, tokenSymbol, tokenAmount,
         poll,
         scheduledDate: scheduledDate ? scheduledDate.toISOString() : null,
@@ -590,7 +594,7 @@ export function usePostForm(
     return () => clearTimeout(timer);
   }, [text, titleText, showTitle, isMature, isForKids, shopLinks, shopListingIds,
     selectedCategory, isSubscribersOnly, isPPV, ppvAmount, ppvPreviewSeconds, ppvCurrency,
-    isWatch2Earn, w2eViews, w2eComments, w2eTotal, w2eCurrency,
+    isWatch2Earn, w2eViews, w2eComments, w2eLikes, w2eFollows, w2eTotal, w2eCurrency,
     isTokenGated, tokenContract, tokenSymbol, tokenAmount, poll, scheduledDate]);
 
   // Page exits do not always unmount React before the browser stops work.
@@ -1253,6 +1257,8 @@ export function usePostForm(
     setIsWatch2Earn(false);
     setW2eViews.complete(w2eViews, '');
     setW2eComments.complete(w2eComments, '');
+    setW2eLikes.complete(w2eLikes, '');
+    setW2eFollows.complete(w2eFollows, '');
     setW2eTotal.complete(w2eTotal, '');
     setW2eCurrency('USD');
     setIsTokenGated(false);
@@ -1299,7 +1305,7 @@ export function usePostForm(
     persistDraftRef.current = null;
     // Compare fresh disk state as another tab may have continued this draft.
     if (activeKey && readCurrentDraft(activeKey) === activeSnapshotJson) clearActiveDraft(activeKey);
-  }, [activeSnapshotJson, activeKey, setPoll, setPpvAmount, setPpvPreviewSeconds, setSelectedCategory, setShopLinks, setText, setTitleText, setTokenAmount, setTokenContract, setTokenSymbol, setW2eComments, setW2eTotal, setW2eViews, poll, ppvAmount, ppvPreviewSeconds, selectedCategory, text, titleText, tokenAmount, tokenContract, w2eComments, w2eTotal, w2eViews, shopLinks, tokenSymbol]);
+  }, [activeSnapshotJson, activeKey, setPoll, setPpvAmount, setPpvPreviewSeconds, setSelectedCategory, setShopLinks, setText, setTitleText, setTokenAmount, setTokenContract, setTokenSymbol, setW2eComments, setW2eLikes, setW2eFollows, setW2eTotal, setW2eViews, poll, ppvAmount, ppvPreviewSeconds, selectedCategory, text, titleText, tokenAmount, tokenContract, w2eComments, w2eLikes, w2eFollows, w2eTotal, w2eViews, shopLinks, tokenSymbol]);
 
   // Load drafts from DB on mount
   useEffect(() => {
@@ -1338,7 +1344,7 @@ export function usePostForm(
         ...(quotedPost ? { quotedTokenId: Number(quotedPost.tokenId) } : {}),
         titleText, showTitle, selectedCategory, isMature, isForKids, isSubscribersOnly,
         isPPV, ppvAmount, ppvPreviewSeconds, ppvCurrency,
-        isWatch2Earn, w2eViews, w2eComments, w2eTotal, w2eCurrency,
+        isWatch2Earn, w2eViews, w2eComments, w2eLikes, w2eFollows, w2eTotal, w2eCurrency,
         isTokenGated, tokenContract, tokenSymbol, tokenAmount,
         poll,
         scheduledDate: scheduledDate ? scheduledDate.toISOString() : null,
@@ -1375,7 +1381,7 @@ export function usePostForm(
     }
   }, [text, hasImage, hasVideo, hasAudio, drafts, draftsKey, user?.address,
     titleText, showTitle, selectedCategory, isMature, isForKids, isSubscribersOnly,
-    isPPV, ppvAmount, ppvPreviewSeconds, ppvCurrency, isWatch2Earn, w2eViews, w2eComments, w2eTotal,
+    isPPV, ppvAmount, ppvPreviewSeconds, ppvCurrency, isWatch2Earn, w2eViews, w2eComments, w2eLikes, w2eFollows, w2eTotal,
     w2eCurrency, isTokenGated, tokenContract, tokenSymbol, tokenAmount, poll,
     scheduledDate, chainId, shopLinks, shopListingIds,
     visibility, contentWarning, quotePolicy, replyPolicy, licenseChoice, quotedPost]);
@@ -1404,6 +1410,8 @@ export function usePostForm(
     if (p.isWatch2Earn !== undefined) setIsWatch2Earn(p.isWatch2Earn);
     if (p.w2eViews !== undefined) setW2eViews(p.w2eViews);
     if (p.w2eComments !== undefined) setW2eComments(p.w2eComments);
+    if (p.w2eLikes !== undefined) setW2eLikes(p.w2eLikes);
+    if (p.w2eFollows !== undefined) setW2eFollows(p.w2eFollows);
     if (p.w2eTotal !== undefined) setW2eTotal(p.w2eTotal);
     if (p.w2eCurrency !== undefined) setW2eCurrency(p.w2eCurrency);
     if (p.isTokenGated !== undefined) setIsTokenGated(p.isTokenGated);
@@ -1424,7 +1432,7 @@ export function usePostForm(
       const when = p.scheduledDate ? new Date(p.scheduledDate) : null;
       setScheduledDate(when && !Number.isNaN(when.getTime()) && when.getTime() > Date.now() ? when : null);
     }
-  }, [setPoll, setPpvAmount, setPpvPreviewSeconds, setSelectedCategory, setShopLinks, setText, setTitleText, setTokenAmount, setTokenContract, setTokenSymbol, setW2eComments, setW2eTotal, setW2eViews]);
+  }, [setPoll, setPpvAmount, setPpvPreviewSeconds, setSelectedCategory, setShopLinks, setText, setTitleText, setTokenAmount, setTokenContract, setTokenSymbol, setW2eComments, setW2eLikes, setW2eFollows, setW2eTotal, setW2eViews]);
 
   const deleteDraft = useCallback((id: string) => {
     const updatedDrafts = drafts.filter(d => d.id !== id);
@@ -1715,6 +1723,9 @@ export function usePostForm(
         w2eTotal,
         w2eViews,
         w2eComments,
+        // Likes and follows are paid from the token balance only; the on-chain bounty has no slot for them.
+        w2eLikes: appBounty ? w2eLikes : '',
+        w2eFollows: appBounty ? w2eFollows : '',
         isSubscribersOnly,
         myPlanIds,
       });
@@ -3008,7 +3019,7 @@ export function usePostForm(
     // `undefined`: the post went up with an empty board and nothing said so.
     // Add the dependency when you read new state in here.
     text, media, isSubscribersOnly, isPPV, ppvAmount, ppvPreviewSeconds, ppvCurrency, canConfigurePpvPreview,
-    isWatch2Earn, w2eViews, w2eComments, w2eTotal,
+    isWatch2Earn, w2eViews, w2eComments, w2eLikes, w2eFollows, w2eTotal,
     isTokenGated, tokenContract, tokenSymbol, tokenAmount, liveMode, scheduledDate, dripGap,
     hasVideo, hasImage, hasAudio, isPosting, resetForm, onClose, navigate, addOptimisticPost, user,
     showTitle, titleText, connectionSource, poll, pollIsValid, quiz, quizIsValid, photoTags, chainId,
@@ -3043,6 +3054,8 @@ export function usePostForm(
       isWatch2Earn,
       w2eViews,
       w2eComments,
+      w2eLikes,
+      w2eFollows,
       w2eTotal,
       w2eCurrency,
       isTokenGated,
@@ -3097,6 +3110,8 @@ export function usePostForm(
       setIsWatch2Earn,
       setW2eViews,
       setW2eComments,
+      setW2eLikes,
+      setW2eFollows,
       setW2eTotal,
       setW2eCurrency,
       setIsTokenGated,

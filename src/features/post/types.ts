@@ -88,6 +88,8 @@ export interface PostFormState {
   isWatch2Earn: boolean;
   w2eViews: string;
   w2eComments: string;
+  w2eLikes: string;
+  w2eFollows: string;
   w2eTotal: string;
   w2eCurrency: Currency;
   isTokenGated: boolean;
@@ -140,6 +142,8 @@ export interface PostFormActions {
   setIsWatch2Earn: (value: boolean) => void;
   setW2eViews: (value: string) => void;
   setW2eComments: (value: string) => void;
+  setW2eLikes: (value: string) => void;
+  setW2eFollows: (value: string) => void;
   setW2eTotal: (value: string) => void;
   setW2eCurrency: (value: Currency) => void;
   setIsTokenGated: (value: boolean) => void;
@@ -260,6 +264,8 @@ export interface DraftPayload {
   isWatch2Earn?: boolean;
   w2eViews?: string;
   w2eComments?: string;
+  w2eLikes?: string;
+  w2eFollows?: string;
   w2eTotal?: string;
   w2eCurrency?: Currency;
   isTokenGated?: boolean;
