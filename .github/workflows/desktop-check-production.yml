@@ -1,0 +1,138 @@
+name: Published desktop navigation
+on:
+  push:
+    branches: [checks/desktop-browser-34cd663b0141-appearance]
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - name: Check production in Chrome
+        run: |
+          npm install --ignore-scripts --no-audit --no-fund playwright-core@1.55.0
+          node <<'NODE'
+          const {chromium}=require('playwright-core')
+          const assert=require('node:assert/strict')
+          const fs=require('node:fs')
+          fs.mkdirSync('screens')
+          async function run(){
+            const version=await (await fetch('https://riftn.com/version.json?im=34cd663b')).json()
+            console.log('Production',version.id)
+            assert.equal(version.id,'34cd663b')
+            const browser=await chromium.launch({channel:'chrome',headless:true})
+            const failures=[]
+            for (const [theme,width,paths] of [
+              ['immersive',1440,['/explore','/communities','/settings','/messages','/bookmarks','/arcade','/music','/tv','/app/wallet','/work','/books','/app/notifications','/governance','/stats','/apps','/stores','/command-centre','/app/files','/fractions','/events','/app/friends','/assistant','/docs/overview','/chat','/pricing','/download','/premium','/creator','/editor','/app']],
+              ['immersive',1024,['/explore']],
+              ['immersive',1023,['/explore']],
+              ['system',1440,['/explore']]
+            ]) {
+              const ctx=await browser.newContext({viewport:{width,height:900},serviceWorkers:'block'})
+              const p=await ctx.newPage()
+              p.setDefaultTimeout(9000)
+              for(const path of paths){
+                const id=[theme,width,path.replaceAll('/','-')].join('_')
+                const im=theme==='immersive' && width>=1024
+                try {
+                  await p.goto('https://riftn.com'+path,{waitUntil:'domcontentloaded',timeout:30000})
+                  if(theme==='immersive'){
+                    // Sign-out restores the default skin. Set only the local appearance
+                    // through the mounted provider after the anonymous session settles.
+                    await p.waitForFunction(()=>localStorage.getItem('dehub.theme')==='system')
+                    await p.waitForFunction(()=>{
+                      const root=document.getElementById('root')
+                      const key=root&&Object.keys(root).find(k=>k.startsWith('__reactContainer$'))
+                      const current=key&&root[key]?.stateNode?.current
+                      if(!current)return false
+                      const queue=[current]
+                      while(queue.length){
+                        const node=queue.shift()
+                        const prefs=node.memoizedProps?.value
+                        if(typeof prefs?.setTheme==='function'&&typeof prefs?.setDimLights==='function'){
+                          prefs.setTheme('immersive')
+                          return true
+                        }
+                        if(node.child)queue.push(node.child)
+                        if(node.sibling)queue.push(node.sibling)
+                      }
+                      return false
+                    })
+                    await p.waitForFunction(()=>document.documentElement.dataset.theme==='immersive')
+                  }
+                  const docs=path.startsWith('/docs/')
+                  const full=['/chat','/pricing','/download','/premium','/creator','/editor'].includes(path)
+                  const home=path==='/app'
+                  const guide=im&&!docs&&!home&&!full
+                  await p.locator(full?'[data-im-return]':docs?'[data-docs-header]':guide?'[data-im-guide]':home?'[data-immersive-header]':'[data-main-panel]').first().waitFor({state:'visible'})
+                  if(guide) await p.locator('[data-immersive-header] input:visible').first().waitFor()
+                  if(path==='/explore'&&guide)await p.locator('[data-im-search] input').first().waitFor()
+                  await p.waitForTimeout(1000)
+                  const state=await p.evaluate(()=>{
+                    const box=s=>{const el=document.querySelector(s);if(!el)return null;const {x,y,width,height}=el.getBoundingClientRect();return [x,y,width,height].map(Math.round)}
+                    return {path:location.pathname,full:document.documentElement.dataset.imStandalone,theme:document.documentElement.dataset.theme,layout:document.querySelector('[data-im-layout]')?.dataset.imLayout, rail:box('[data-im-guide]'), legacy:box('[data-desktop-left-rail]'), title:box('[data-page-visible] [data-im-title] h1'), docMenu:box('[data-docs-sidebar]'), overflow:document.documentElement.scrollWidth-window.innerWidth, fields:[...document.querySelectorAll('[data-immersive-header] input')].filter(e=>e.getBoundingClientRect().width>0).length}
+                  })
+                  console.log(id,JSON.stringify(state))
+                  assert.equal(state.theme,theme)
+                  await p.screenshot({path:'screens/'+id+'.jpg',quality:72,timeout:6000})
+                  assert.equal(!!state.rail,guide)
+                  if(full)assert.ok(state.full)
+                  if(!im)assert.equal(state.layout,undefined)
+                  if(guide){
+                    assert.equal(state.legacy,null)
+                    assert.equal(state.rail[2],width<1200?72:240)
+                    if(state.title)assert.equal(state.title[0],state.rail[2]+24)
+                    assert.equal(state.fields,1)
+                    assert.ok(state.overflow<=1)
+                  }
+                  if(home)assert.ok(state.legacy)
+                  if(docs){assert.ok(!state.docMenu?.[2]);await p.locator('[data-docs-header] button').first().click();await p.locator('[data-docs-sidebar]').waitFor({state:'visible'})}
+                  if(guide&&path==='/explore'){
+                    await p.locator('[data-im-guide] > button').click()
+                    await p.locator('[data-im-directory] input').fill('music')
+                    await p.locator('[data-im-directory] a[href="/music"]').first().waitFor()
+                    await p.keyboard.press('Escape')
+                    await p.locator('[data-im-directory]').waitFor({state:'hidden'})
+                    await p.locator('[data-im-guide] a[href="/app/communities"]').click()
+                    await p.locator('[data-im-layout="community"]').waitFor()
+                    await p.locator('[data-im-search] input').first().waitFor()
+                    await p.goBack()
+                    await p.locator('[data-im-layout="grid"] [data-im-search] input').first().waitFor()
+                  }
+                }catch(e){failures.push(id);console.log(id,String(e).slice(0,320));await p.screenshot({path:'screens/'+id+'-error.jpg',quality:60,timeout:5000}).catch(()=>{});if(failures.length>=3&&!await p.evaluate(()=>document.documentElement.dataset.theme==='immersive'))break}
+              }
+              await ctx.close()
+            }
+            await browser.close()
+            console.log('Failed',failures)
+            assert.equal(failures.length,0)
+          }
+          run().catch(e=>{console.error(e);process.exit(1)})
+          NODE
+      - name: Make desktop contact sheet
+        if: always()
+        run: |
+          python -m pip install --quiet Pillow
+          python <<'PY'
+          import glob,os
+          from PIL import Image,ImageDraw
+          files=sorted(glob.glob('screens/*.jpg'))
+          for i in range(0,len(files),9):
+              batch=files[i:i+9]
+              out=Image.new('RGB',(1260,285*((len(batch)+2)//3)),(36,36,36))
+              draw=ImageDraw.Draw(out)
+              for index,f in enumerate(batch):
+                  pic=Image.open(f)
+                  pic.thumbnail((416,258))
+                  x,y=index%3*420,index//3*285
+                  out.paste(pic,(x,y+20))
+                  draw.text((x+4,y+2),os.path.basename(f),fill='white')
+              out.save('screens/sheet-%d.jpg'%(i//9),quality=86)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: desktop-screens
+          path: screens
+          retention-days: 1
