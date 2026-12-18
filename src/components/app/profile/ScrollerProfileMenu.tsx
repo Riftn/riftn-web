@@ -36,7 +36,7 @@ export function ScrollerProfileMenu() {
 function DrawerRows({ close }: { close: () => void }) {
   const { t } = useTranslation();
   const { walletAddress } = useAuth();
-  const start = useRef<{ x: number; y: number; dx: number } | null>(null);
+  const start = useRef<{ x: number; y: number; dx: number; active: boolean } | null>(null);
   const release = (panel: HTMLElement, cancel = false) => {
     const drag = start.current;
     start.current = null;
@@ -68,7 +68,7 @@ function DrawerRows({ close }: { close: () => void }) {
       className="touch-pan-y data-[state=open]:!duration-[280ms] data-[state=closed]:!duration-[215ms] !ease-out !w-[85vw] !max-w-[420px] overflow-y-auto overscroll-contain !rounded-none !border-0 !bg-background px-6 pb-[calc(env(safe-area-inset-bottom)+24px)] pt-[calc(env(safe-area-inset-top)+14px)] !shadow-none !backdrop-blur-none motion-reduce:!animate-none"
       onTouchStart={e => {
         const point = e.touches[0];
-        start.current = e.touches.length === 1 ? { x: point.clientX, y: point.clientY, dx: 0 } : null;
+        start.current = e.touches.length === 1 ? { x: point.clientX, y: point.clientY, dx: 0, active: false } : null;
       }}
       onTouchMove={e => {
         const drag = start.current;
@@ -77,8 +77,13 @@ function DrawerRows({ close }: { close: () => void }) {
         const point = e.touches[0];
         const dx = point.clientX - drag.x;
         const dy = Math.abs(point.clientY - drag.y);
-        if (!drag.dx && dy > 10 && dy > dx) return release(e.currentTarget, true);
-        if (!drag.dx && dx < Math.max(12, dy * 2)) return;
+        if (!drag.active) {
+          if (dy > 10 && dy > dx) return release(e.currentTarget, true);
+          if (dx < Math.max(12, dy * 2)) return;
+          drag.active = true;
+          drag.x = point.clientX;
+          return;
+        }
         drag.dx = Math.max(0, dx);
         e.currentTarget.style.translate = drag.dx + 'px';
       }}
