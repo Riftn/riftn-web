@@ -97,6 +97,13 @@ try {
       await fs.writeFile(`performance-results/${device}-${visit}.cpuprofile`, JSON.stringify(profile));
       await fs.writeFile(`performance-results/${device}-${visit}-timeline.json`, JSON.stringify(timeline));
       await page.screenshot({ path: `performance-results/${device}-${visit}-scroll.png` });
+      // Scrolling as a guest can open the dismissible sign-in sheet. Wait
+      // for its exit before timing navigation, including the phone layout.
+      const login = page.locator('[data-login-modal]:visible').first();
+      if (await login.isVisible()) {
+        await page.keyboard.press('Escape');
+        await login.waitFor({ state: 'hidden', timeout: 5000 });
+      }
       await page.evaluate(() => { window.scrollTo(0, 0); document.body.scrollTop = 0; });
       // A concurrent production release can announce itself over the first
       // author's button. Dismiss the notice as a reader would before navigating.

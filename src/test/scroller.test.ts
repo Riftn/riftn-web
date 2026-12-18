@@ -30,6 +30,7 @@ it('keeps the profile drawer on filtered destinations and flat page tabs', () =>
   expect(drawer).toContain('data-on-media data-keep-dark');
   expect(drawer).not.toContain('open && <DrawerRows');
   expect(drawer).toContain('onTouchCancel=');
+  expect(drawer).toContain('drag.x = point.clientX');
   expect(read('styles/scroller.css')).toContain('[data-kit-tabs] [role="tab"][aria-selected="true"]');
 });
 
@@ -39,6 +40,8 @@ it('previews three bio lines until More reveals the banner and full text', () =>
   expect(header).toContain("theme !== 'scroller' || expanded");
   expect(header).toContain('prefers-reduced-motion: reduce');
   expect(header).toContain('node.animate([{ height: before.height');
+  expect(header).toContain('exit.animate([current ?? visible, hidden]');
+  expect(header).toContain('exit?.remove()');
   expect(read('components/app/cards/VideoSlide.tsx')).toContain('absolute left-0 bottom-1/2 mb-2');
 });
 

@@ -162,13 +162,29 @@ export function ProfileHeader({
   const media = theme === 'scroller' || theme === 'immersive';
   const [expanded, setExpanded] = useState(false);
   const header = useRef<HTMLDivElement>(null);
-  const previous = useRef<{ height: number; top: number } | null>(null);
+  const previous = useRef<{
+    height: number;
+    top: number;
+    banner?: HTMLImageElement;
+    opacity?: string;
+    crop?: string;
+  } | null>(null);
   const toggleDetails = () => {
     const node = header.current;
     const info = node?.querySelector<HTMLElement>('[data-channel-info]');
     if (media && node && info && typeof node.animate === 'function' && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       const box = node.getBoundingClientRect();
-      previous.current = { height: box.height, top: info.getBoundingClientRect().top - box.top };
+      // Capture the current frame before React removes the cover on Less.
+      const cover = theme === 'scroller' ? node.querySelector<HTMLElement>('[data-profile-cover], [data-cover-exit]') : null;
+      const style = cover ? getComputedStyle(cover) : null;
+      const image = cover?.querySelector('img');
+      previous.current = {
+        height: box.height,
+        top: info.getBoundingClientRect().top - box.top,
+        banner: image?.cloneNode(false) as HTMLImageElement | undefined,
+        opacity: style?.opacity,
+        crop: style?.clipPath,
+      };
     }
     setExpanded(value => !value);
   };
@@ -186,10 +202,30 @@ export function ProfileHeader({
       info.animate([{ translate: '0 ' + offset + 'px' }, { translate: '0 0' }], timing),
     ];
     const cover = node.querySelector<HTMLElement>('[data-profile-cover]');
+    const hidden = { opacity: 0, clipPath: 'inset(0 0 100%)' };
+    const visible = { opacity: 1, clipPath: 'inset(0)' };
+    const current = before.opacity != null
+      ? { opacity: before.opacity, clipPath: before.crop === 'none' ? 'inset(0)' : before.crop }
+      : undefined;
+    let exit: HTMLImageElement | undefined;
     if (expanded && cover && theme === 'scroller') {
-      clips.push(cover.animate([{ opacity: 0, clipPath: 'inset(0 0 100%)' }, { opacity: 1, clipPath: 'inset(0)' }], timing));
+      clips.push(cover.animate([current ?? hidden, visible], timing));
+    } else if (!expanded && before.banner && theme === 'scroller') {
+      // Only a decorative picture survives the collapse. The old button
+      // cannot receive taps or keyboard focus while the content moves up.
+      exit = before.banner;
+      exit.alt = '';
+      exit.dataset.coverExit = '';
+      exit.className = 'pointer-events-none absolute inset-x-0 top-0 aspect-[3/1] w-full object-cover';
+      node.prepend(exit);
+      const fade = exit.animate([current ?? visible, hidden], { ...timing, fill: 'forwards' });
+      fade.onfinish = () => exit?.remove();
+      clips.push(fade);
     }
-    return () => clips.forEach(clip => clip.cancel());
+    return () => {
+      clips.forEach(clip => clip.cancel());
+      exit?.remove();
+    };
   }, [expanded, theme]);
   useEffect(() => setExpanded(false), [profile.walletAddress, theme]);
   const showDetails = !media || expanded;
