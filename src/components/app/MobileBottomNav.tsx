@@ -158,6 +158,7 @@ const NAV_LABEL_KEYS: Record<string, string> = {
   Communities: 'nav.communities',
   'Live chat': 'publicChat.title',
   'Moderation': 'nav.moderation',
+  'Christmas Jackpot': 'nav.jackpot',
   'Connect AI': 'nav.connectAi',
   'Creators': 'nav.creators',
   'Converter': 'nav.converter',
