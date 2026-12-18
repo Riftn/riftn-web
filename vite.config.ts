@@ -738,7 +738,7 @@ function startEntryAfterFirstPaintPlugin() {
     apply: 'build' as const,
     transformIndexHtml: {
       order: 'post' as const,
-      handler(html: string) {
+      handler(html: string, ctx: { bundle?: Record<string, any> }) {
         const tag = /<script type="module" crossorigin src="(\/assets\/index-[^"]+\.js)"><\/script>/;
         const m = html.match(tag);
         if (!m) {
@@ -746,6 +746,19 @@ function startEntryAfterFirstPaintPlugin() {
           return html;
         }
         const entry = m[1];
+        // Only evaluate static dependencies already required by this entry.
+        // Reject any graph leading back into the app (including via a cycle).
+        const bundle = ctx.bundle;
+        const independent = (file: string, seen = new Set<string>()): boolean => {
+          if (seen.has(file)) return true;
+          if (!/^assets\/(?:vendor-(?:react|animation|icons|supabase|locale)|rolldown-runtime)-[\w-]+\.js$/.test(file)) return false;
+          const chunk = bundle?.[file];
+          if (chunk?.type !== 'chunk') return false;
+          seen.add(file);
+          return chunk.imports.every((dep: string) => independent(dep, seen));
+        };
+        const imports: string[] = bundle?.[entry.slice(1)]?.imports ?? [];
+        const libraries = imports.filter(file => file.startsWith('assets/vendor-') && independent(file));
         // Every modulepreload (the entry's vendor chunks and the low-priority
         // wallet set) moves into an inert <template>: nothing in it is fetched
         // or compiled until the starter copies it into <head>. The tags keep
@@ -758,10 +771,14 @@ function startEntryAfterFirstPaintPlugin() {
           'function mark(n){try{performance.mark(n);}catch(x){}}',
           'mark("boot-vis:"+d.visibilityState);',
           'function add(q){var t=d.getElementById("boot-preloads");if(!t||!t.content)return;var frag=d.createDocumentFragment(),l=t.content.querySelectorAll(q);for(var i=0;i<l.length;i++)frag.appendChild(l[i].cloneNode(true));d.head.appendChild(frag);}',
-          'function go(r){if(s)return;s=1;mark("entry-start:"+r);var css=window.__mainCss&&window.__mainCss();add("link:not([data-prefetch-only])");if(window.__preloadRouteCode)window.__preloadRouteCode();',
-          // main.tsx waits for WalletProviders. Start its low-priority static
-          // dependencies alongside the entry, after route hints and first paint.
-          'add("link[data-prefetch-only]");function run(){import(e).catch(function(){});}',
+          'function go(r){if(s)return;s=1;mark("entry-start:"+r);var css=window.__mainCss&&window.__mainCss();add("link:not([data-prefetch-only])");',
+          // Give each library its own evaluation opportunity while the entry
+          // downloads. Standard imports reuse the same browser module map.
+          'function routes(){if(window.__preloadRouteCode)window.__preloadRouteCode();add("link[data-prefetch-only]");}',
+          'if(/^\\/(?:app\\/?)?$/.test(location.pathname)&&matchMedia("(min-width:1024px)").matches){',
+          JSON.stringify(libraries) + '.forEach(function(f){import("/"+f).catch(function(){});});',
+          'setTimeout(routes,0);}else routes();',
+          'function run(){mark("entry-import");import(e).catch(function(){});}',
           'if(css)css.then(run);else run();}',
           'function afterPaint(){var p=0,sup=0;function f(r){if(p)return;p=1;setTimeout(function(){go(r);},0);}',
           'try{sup=PerformanceObserver.supportedEntryTypes.indexOf("paint")>=0;if(sup)new PerformanceObserver(function(l,o){o.disconnect();f("paint");}).observe({type:"paint",buffered:true});}catch(x){sup=0;}',
@@ -894,6 +911,11 @@ export default defineConfig(({ mode }) => ({
 // Named vendor chunks (was output.manualChunks, which Rolldown ignores once
 // codeSplitting is set).
 function vendorChunkName(id: string): string | null {
+  // The default strings and the translation engine are on every boot path.
+  // Leave the app's language choice and the lazy locale packs in place.
+  if (id.includes('/node_modules/i18next/') || id.endsWith('/src/i18n/core-en.json')) {
+    return 'vendor-locale';
+  }
   // Shared icon modules otherwise create a separate request per icon.
   // Keep the used Lucide exports together; tree shaking still drops
   // unused icons before this chunk is emitted.
