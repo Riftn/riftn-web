@@ -10,7 +10,7 @@ import { tokenLabel } from '@/lib/token-label';
  * did not mean to take.
  */
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { Loader2, ImageIcon, HandCoins } from "lucide-react";
@@ -31,7 +31,10 @@ import {
   useCancelListing,
   useCancelOffer,
   TOTAL_FRACTIONS,
+  type FractionOffer,
 } from '@/hooks/use-fraction-marketplace';
+import { useOfferResponse } from '@/hooks/use-fraction-checkout';
+import { getFractionBalance } from '@/lib/api/token-holders';
 import { SellFractionsDrawer } from './SellFractionsDrawer';
 import { SendFractionsDrawer } from './SendFractionsDrawer';
 import { SettlementRail } from './SettlementRail';
@@ -97,6 +100,34 @@ function PositionCard({
  * (and offers on it), 'listed' only your open asks. Both leave the settlement
  * rail to the Mine tab, which keeps it above every piece.
  */
+/**
+ * An offer aimed at you is dead once you hold none of that post (you sold or
+ * sent them all): close it on the market and drop it from the list. Only a
+ * real zero read from the chain counts; an unknown balance leaves it open.
+ */
+function useCloseDeadOffers(wallet: string | null | undefined, received: FractionOffer[] | undefined): Set<string> {
+  const { reject } = useOfferResponse();
+  const [closed, setClosed] = useState<Set<string>>(() => new Set());
+  const checked = useRef(new Set<string>());
+  const rejectRef = useRef(reject);
+  rejectRef.current = reject;
+  useEffect(() => {
+    if (!wallet || !received?.length) return;
+    let live = true;
+    for (const o of received) {
+      if (checked.current.has(o.id)) continue;
+      checked.current.add(o.id);
+      void getFractionBalance(wallet, o.token_id, o.chain_id || 8453).then((balance) => {
+        if (!live || balance !== 0) return;
+        setClosed((prev) => new Set(prev).add(o.id));
+        rejectRef.current.mutate({ offerId: o.id, tokenId: o.token_id, quiet: true });
+      });
+    }
+    return () => { live = false; };
+  }, [wallet, received]);
+  return closed;
+}
+
 export function PortfolioTab({ part = 'all' }: { part?: 'all' | 'owned' | 'listed' } = {}) {
   const { t } = useTranslation();
   const { walletAddress, isAuthenticated } = useAuth();
@@ -115,6 +146,8 @@ export function PortfolioTab({ part = 'all' }: { part?: 'all' | 'owned' | 'liste
   const { data: offers } = useMyOffers(walletAddress);
   const cancelListing = useCancelListing();
   const cancelOffer = useCancelOffer();
+  const deadOffers = useCloseDeadOffers(walletAddress, offers?.received);
+  const receivedOffers = (offers?.received ?? []).filter((o) => !deadOffers.has(o.id));
 
   // Fractions of a deleted post stay on-chain, but the post is gone, so the
   // portfolio leaves them out entirely.
@@ -283,6 +316,10 @@ export function PortfolioTab({ part = 'all' }: { part?: 'all' | 'owned' | 'liste
         </section>
       )}
 
+      {/* Mine > Owned: open trades sit under the wallet and earnings rows,
+          right above the offers you've made. */}
+      {part === 'owned' ? <SettlementRail /> : null}
+
       {/* Your bids */}
       {showOwned && !!offers?.made.length && (
         <section className="space-y-3">
@@ -328,11 +365,11 @@ export function PortfolioTab({ part = 'all' }: { part?: 'all' | 'owned' | 'liste
       )}
 
       {/* Bids aimed at you */}
-      {showOwned && !!offers?.received.length && (
+      {showOwned && !!receivedOffers.length && (
         <section className="space-y-3">
           <h2 className="text-sm font-medium text-white/60">{t('fractions.offersForYourFractions')}</h2>
           <div className="space-y-2">
-            {offers.received.map((offer) => (
+            {receivedOffers.map((offer) => (
               <button
                 key={offer.id}
                 onClick={() => navigate(`/app/post/${offer.token_id}/info`)}

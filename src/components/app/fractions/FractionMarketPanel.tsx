@@ -13,7 +13,7 @@ import { tokenLabel } from '@/lib/token-label';
  * cache) would have had to be got wrong twice.
  */
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { DhbCoin } from '@/components/app/DhbAmount';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
@@ -44,6 +44,7 @@ import { SellerTrustBadge } from './SellerTrustBadge';
 import { SettlementRail } from './SettlementRail';
 import dehubCoin from '@/assets/dehub-coin.png';
 import { PersonName } from '@/components/app/person/PersonName';
+import { hiddenOfferIds, hideOfferForMe } from '@/lib/fraction-offer-hide';
 
 interface FractionMarketPanelProps {
   tokenId: string;
@@ -73,6 +74,30 @@ export function FractionMarketPanel({ tokenId, chainId = 8453, post }: FractionM
 
   const held = balance ?? 0;
   const holdsFractions = held > 0;
+  const me = walletAddress?.toLowerCase() ?? '';
+  // Offers someone hid for themselves (an open offer they can't fill).
+  const [hidden, setHidden] = useState<Set<string>>(() => hiddenOfferIds(me));
+  useEffect(() => setHidden(hiddenOfferIds(me)), [me]);
+  const shownOffers = offers.filter((o) => !hidden.has(o.id));
+
+  // An offer aimed at you is dead once you hold none of this post: close it
+  // so it stops showing as something you could still answer. Only once the
+  // balance read has come back as a real zero (null means unknown).
+  const closedRef = useRef(new Set<string>());
+  useEffect(() => {
+    if (!me || balance !== 0) return;
+    for (const o of offers) {
+      if (o.target_seller?.toLowerCase() !== me || closedRef.current.has(o.id)) continue;
+      closedRef.current.add(o.id);
+      reject.mutate({ offerId: o.id, tokenId: o.token_id, quiet: true });
+    }
+  }, [me, balance, offers, reject]);
+
+  const hideOffer = (offer: FractionOffer) => {
+    hideOfferForMe(me, offer.id);
+    setHidden(hiddenOfferIds(me));
+    toast.success(t('fractions.offerHidden', { defaultValue: 'Offer hidden' }));
+  };
   const totalCopies = edition?.supply ?? TOTAL_FRACTIONS;
   const holdsEverything = held >= totalCopies;
 
@@ -137,7 +162,7 @@ export function FractionMarketPanel({ tokenId, chainId = 8453, post }: FractionM
               className="flex-1 rounded-none border-b-2 border-transparent data-[state=active]:border-white data-[state=active]:bg-transparent bg-transparent py-3 px-1 text-xs sm:text-sm text-white/60 data-[state=active]:text-white"
             >
               <HandCoins className="w-4 h-4 mr-1.5 shrink-0" />
-              {t('fractions.offersTab')} {offers.length > 0 && `(${offers.length})`}
+              {t('fractions.offersTab')} {shownOffers.length > 0 && `(${shownOffers.length})`}
             </TabsTrigger>
             <TabsTrigger
               value="buyers"
@@ -268,16 +293,21 @@ export function FractionMarketPanel({ tokenId, chainId = 8453, post }: FractionM
               <div className="flex justify-center py-6">
                 <Loader2 className="w-5 h-5 text-white/40 animate-spin" />
               </div>
-            ) : offers.length === 0 ? (
+            ) : shownOffers.length === 0 ? (
               <div className="text-center py-8">
                 <HandCoins className="w-8 h-8 text-white/20 mx-auto mb-2" />
                 <p className="text-white/40 text-sm">{t('fractions.noOffersYet')}</p>
               </div>
             ) : (
               <div className="space-y-3 mb-4">
-                {offers.map((offer) => {
+                {shownOffers.map((offer) => {
                   const isBuyer =
                     walletAddress?.toLowerCase() === offer.buyer_address.toLowerCase();
+                  const aimedAtMe = !!me && offer.target_seller?.toLowerCase() === me;
+                  // Anyone the offer is aimed at, or any holder of an open
+                  // offer, can turn it down, even holding fewer than it asks.
+                  const canDecline = !isBuyer && (aimedAtMe || (!offer.target_seller && holdsFractions));
+                  const isRejecting = reject.isPending && reject.variables?.offerId === offer.id;
                   // Only a holder can fill a bid, and only for as much as they
                   // hold — the old panel offered Accept to anyone with any
                   // balance and let the transfer revert.
@@ -341,13 +371,44 @@ export function FractionMarketPanel({ tokenId, chainId = 8453, post }: FractionM
                                 }
                                 disabled={isAccepting || reject.isPending}
                               >
-                                {t('fractions.reject')}
+                                {isRejecting ? <Loader2 className="w-3 h-3 animate-spin" /> : t('fractions.declineOffer', { defaultValue: 'Decline' })}
                               </Button>
                             </div>
-                          ) : holdsFractions && !isBuyer ? (
-                            <p className="text-[10px] text-white/30 mt-1">
-                              {t('fractions.needsYouHold', { needed: offer.quantity, held })}
-                            </p>
+                          ) : canDecline ? (
+                            <div className="flex items-center gap-2 mt-1 justify-end">
+                              {holdsFractions ? (
+                                <span className="text-[10px] text-white/30">
+                                  {t('fractions.needsYouHold', { needed: offer.quantity, held })}
+                                </span>
+                              ) : null}
+                              <Button
+                                size="sm"
+                                variant="ghost"
+                                className="text-red-400 hover:text-red-300 text-xs h-7 px-2"
+                                onClick={() => reject.mutate({ offerId: offer.id, tokenId: offer.token_id })}
+                                disabled={reject.isPending}
+                                data-decline-offer
+                              >
+                                {isRejecting ? <Loader2 className="w-3 h-3 animate-spin" /> : t('fractions.declineOffer', { defaultValue: 'Decline' })}
+                              </Button>
+                            </div>
+                          ) : !isBuyer && me ? (
+                            // Holding none of this post: an open offer is for
+                            // the people who do. Say so, and let you hide it.
+                            <div className="flex items-center gap-2 mt-1 justify-end">
+                              <span className="text-[10px] text-white/30 max-w-[11rem] text-right">
+                                {t('fractions.openToHolders', { defaultValue: 'Open to anyone who holds fractions of this post' })}
+                              </span>
+                              <Button
+                                size="sm"
+                                variant="ghost"
+                                className="text-white/60 hover:text-white text-xs h-7 px-2"
+                                onClick={() => hideOffer(offer)}
+                                data-hide-offer
+                              >
+                                {t('fractions.hideOffer', { defaultValue: 'Hide' })}
+                              </Button>
+                            </div>
                           ) : null}
                         </div>
                       </div>

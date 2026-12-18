@@ -157,7 +157,7 @@ import { ActiveSessions } from '@/components/app/settings/ActiveSessions';
 import { ProfilesSection } from '@/components/app/settings/ProfilesSection';
 import { CollapsibleStack } from '@/components/app/settings/CollapsibleStack';
 import { GettingStartedSetting } from '@/components/app/settings/GettingStartedSetting';
-import { DesktopAppSetting } from '@/components/app/settings/DesktopAppSetting';
+import { DesktopAppSetting, DesktopSaveAsSetting } from '@/components/app/settings/DesktopAppSetting';
 import { TvAppSetting } from '@/components/app/settings/TvAppSetting';
 import { BadgeDelegationSection } from '@/components/app/settings/BadgeDelegationSection';
 import type { SocialPlatform, VerifiedSocialAccount } from '@/lib/social-reach';
@@ -3063,6 +3063,7 @@ function AppearanceSettings({ theme, themeChoice, setTheme }: { theme: string; t
           <ReadLanguagesSetting />
           <GettingStartedSetting />
           <DesktopAppSetting />
+          <DesktopSaveAsSetting />
           <TvAppSetting />
         </div>
       </div>
