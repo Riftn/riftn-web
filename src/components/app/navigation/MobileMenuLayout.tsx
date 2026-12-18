@@ -616,6 +616,9 @@ export function MenuTabs({ groups, activeTab, onTabChange, onReorder, className 
   const { t } = useTranslation();
   const { themeChoice } = useAppTheme();
   const colourful = themeChoice === 'colourful';
+  // System (dark and light): the lit word gets a thin underline on the row's
+  // bottom edge, like the profile tabs, instead of the glass box.
+  const beam = themeChoice === 'system' || themeChoice === 'system-light';
   const movableIds = groups.filter((group) => group.id !== 'favorites').map((group) => group.id);
   const movableKey = movableIds.join(',');
   // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -697,7 +700,14 @@ export function MenuTabs({ groups, activeTab, onTabChange, onReorder, className 
       className={cn('relative flex min-w-0 flex-1 items-stretch rounded-xl border border-white/10 bg-white/5 p-[3px]', className)}
     >
       {/* While a word is held the glass waits; it lands on the lit word once the row settles. */}
-      <GlassIndicator ref={indicatorRef} rect={rect} borderRadius="9px" enableTransition={glide} className={cn('left-0 top-0 transition-opacity duration-200', rearranging && 'opacity-0')} />
+      {beam ? (
+        <div ref={indicatorRef} aria-hidden data-menu-tab-beam className={cn('pointer-events-none absolute left-0 top-0 z-20 transition-opacity duration-200', rearranging && 'opacity-0')} style={rect.ready ? { transform: `translate(${rect.x}px, ${rect.y}px)`, width: rect.width, height: rect.height, transition: glide ? 'transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), width 0.4s cubic-bezier(0.16, 1, 0.3, 1)' : 'none' } : { opacity: 0 }}>
+          {/* Same 2px line as the profile tabs' TabBeam, 1px above the row's bottom edge. */}
+          <span className="absolute bottom-[-2px] left-[30%] h-[2px] w-[40%] min-w-4 rounded-full bg-current text-white shadow-[0_0_10px_var(--profile-tab-glow,currentColor),0_0_2px_var(--profile-tab-glow,currentColor)] [html[data-system-tone=light]_&]:[--profile-tab-glow:color-mix(in_srgb,currentColor_31%,transparent)]" />
+        </div>
+      ) : (
+        <GlassIndicator ref={indicatorRef} rect={rect} borderRadius="9px" enableTransition={glide} className={cn('left-0 top-0 transition-opacity duration-200', rearranging && 'opacity-0')} />
+      )}
       {shown.map((group) => {
         const i = groups.indexOf(group);
         const CategoryIcon = group.id === 'favorites' || group.id === 'riftn' ? null : categoryIcons[group.id];

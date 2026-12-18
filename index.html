@@ -30,26 +30,34 @@
           var conn = navigator.connection;
           if (typeof code !== 'object' || (conn && conn.saveData)) code = null;
           // Fetched and compiled only: nothing runs early.
-          var want = function (files) {
+          var want = function (files, batchSize) {
             if (!files.length) return;
             // One pass per batch, even when the route shares hundreds of chunks
             // with the entry or a post that has already started loading.
-            var seen = new Set(), links = document.head.querySelectorAll('link[href]');
-            for (var k = 0; k < links.length; k++) seen.add(links[k].href);
-            var fragment = document.createDocumentFragment();
-            for (var i = 0; i < files.length; i++) {
-              var href = '/' + files[i], css = /\.css$/.test(href);
-              var absolute = location.origin + href;
-              if (seen.has(absolute)) continue;
-              seen.add(absolute);
-              var l = document.createElement('link');
-              l.rel = css ? 'preload' : 'modulepreload';
-              if (css) l.as = 'style';
-              l.crossOrigin = '';
-              l.href = href;
-              fragment.appendChild(l);
+            var seen = new Set(), links = document.head.getElementsByTagName('link');
+            var i = 0, k = 0;
+            function batch() {
+              // Route imports can add their own links while this task yields.
+              if (k > links.length) k = 0;
+              for (; k < links.length; k++) seen.add(links[k].href);
+              var fragment = document.createDocumentFragment();
+              var end = batchSize ? Math.min(i + batchSize, files.length) : files.length;
+              for (; i < end; i++) {
+                var href = '/' + files[i], css = /\.css$/.test(href);
+                var absolute = location.origin + href;
+                if (seen.has(absolute)) continue;
+                seen.add(absolute);
+                var l = document.createElement('link');
+                l.rel = css ? 'preload' : 'modulepreload';
+                if (css) l.as = 'style';
+                l.crossOrigin = '';
+                l.href = href;
+                fragment.appendChild(l);
+              }
+              document.head.appendChild(fragment);
+              if (i < files.length) setTimeout(batch, 0);
             }
-            document.head.appendChild(fragment);
+            batch();
           };
           if (chat) {
             // The starter runs this after the HTML chat skeleton has painted.
@@ -110,10 +118,8 @@
               if (!/^\/(?:app\/?)?$/.test(location.pathname) || !window.matchMedia('(min-width:1024px)').matches) {
                 return want(appLayoutCode.concat(homeCode));
               }
-              // Keep link insertion for the layout and feed in separate tasks.
-              // Recheck the live links in case a cached route started first.
-              want(appLayoutCode);
-              setTimeout(function () { want(homeCode); }, 0);
+              // Prioritize layout and bound the work of each preload burst.
+              want(appLayoutCode.concat(homeCode), 32);
             };
           }
           var slug = location.pathname.match(/^\/app\/post\/([a-z0-9-]+)\/?$/i);
