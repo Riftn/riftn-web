@@ -272,7 +272,9 @@ export function LivePostChat({ tokenId, streamId: liveStreamId, isOffline: offli
   const streamId = tokenId ? streamChatRoomId(tokenId) : '';
   // The card unmounts every time the post scrolls out of the feed, so without
   // this a line typed under a stream is gone the moment you look away.
-  const [newMessage, setNewMessage] = useDraft(streamId ? `live:${streamId}` : null);
+  // Detach the stored draft on end so the composer also remeasures at its
+  // empty height. Keep the saved words if the host resumes the same room.
+  const [newMessage, setNewMessage] = useDraft(streamId && !isOffline ? `live:${streamId}` : null);
   const bottomRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   // The box grows with the message (up to 128px, like the other chat boxes)
@@ -313,6 +315,12 @@ export function LivePostChat({ tokenId, streamId: liveStreamId, isOffline: offli
   // Only focus counts: a saved draft used to keep the buttons folded away
   // after you clicked off the box, with no way to get them back.
   const [boxFocused, setBoxFocused] = useState(false);
+  useEffect(() => {
+    if (!isOffline) return;
+    setBoxFocused(false);
+    setReplyTo(null);
+    setPhoto(null);
+  }, [isOffline]);
   const typing = boxFocused;
   // Clicking anywhere off the row puts the box down, even on a player
   // that keeps focus where it is when pressed.
@@ -1290,7 +1298,7 @@ export function LivePostChat({ tokenId, streamId: liveStreamId, isOffline: offli
           )}
           <ChatLinkTextarea
             ref={textareaRef}
-            value={isOffline ? '' : newMessage}
+            value={newMessage}
             onChange={(e) => {
               const cursorPos = e.target.selectionStart;
               const val = e.target.value;
@@ -1301,7 +1309,7 @@ export function LivePostChat({ tokenId, streamId: liveStreamId, isOffline: offli
             onPointerDown={(e) => {
               // Signed out, the box used to sit there disabled and a click
               // did nothing. Now the click opens sign-in instead.
-              if (isAuthenticated) return;
+              if (isOffline || isAuthenticated) return;
               e.preventDefault();
               openLoginModal();
             }}
@@ -1316,7 +1324,7 @@ export function LivePostChat({ tokenId, streamId: liveStreamId, isOffline: offli
               canPickEmoji
                 ? (showInlinePoints ? 'pr-28' : !overlay ? 'pr-[7.5rem]' : showSend ? 'pr-24' : 'pr-14')
                 : (showInlinePoints ? 'pr-20' : showSend || !overlay ? 'pr-14' : 'pr-4'),
-              replyTo && '!pt-9',
+              !isOffline && replyTo && '!pt-9',
               overlay
                 ? 'min-h-[46px] rounded-[24px] border-white/15 bg-black/60 py-3 pl-4 backdrop-blur-md placeholder:text-white/80'
                 : 'min-h-[46px] rounded-xl border-white/10 bg-white/5 py-3 placeholder:text-zinc-500'
