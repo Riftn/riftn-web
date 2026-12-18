@@ -13,6 +13,7 @@ import { template as supportTicketTemplate } from './support-ticket.tsx'
 import { template as adminInviteTemplate } from './admin-invite.tsx'
 import { template as emailLinkCodeTemplate } from './email-link-code.tsx'
 import { template as notificationTemplate } from './notification.tsx'
+import { template as affiliateInviteTemplate } from './affiliate-invite.tsx'
 
 /**
  * Template registry — maps template names to their React Email components.
@@ -23,4 +24,5 @@ export const TEMPLATES: Record<string, TemplateEntry> = {
   'admin-invite': adminInviteTemplate,
   'email-link-code': emailLinkCodeTemplate,
   'notification': notificationTemplate,
+  'affiliate-invite': affiliateInviteTemplate,
 }
