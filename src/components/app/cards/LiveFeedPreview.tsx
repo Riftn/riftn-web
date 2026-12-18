@@ -159,7 +159,7 @@ export function LiveFeedPreview({ eager = false, urls, thumbnail, className, fal
   const statusText = Boolean(broadcastPaused || (paused && playing) || waitingTooLong || failed);
   const statusUp = Boolean(loading || statusText);
   const broadcastPausedRef = useRef(broadcastPaused);
-  broadcastPausedRef.current = broadcastPaused;
+  broadcastPausedRef.current = broadcastPaused || broadcastEnded;
   const wasBroadcastPaused = useRef(broadcastPaused);
   useEffect(() => {
     if (wasBroadcastPaused.current && !broadcastPaused) setFailed(false);
@@ -222,7 +222,7 @@ export function LiveFeedPreview({ eager = false, urls, thumbnail, className, fal
 
   // ── WebRTC ────────────────────────────────────────────────────────────────
   useEffect(() => {
-    if (transport !== 'whep' || !visible || postOpen || failed || !source || broadcastEnded) return;
+    if (transport !== 'whep' || !visible || postOpen || failed || !source || broadcastEnded || broadcastPaused) return;
     const el = videoRef.current;
     if (!el) return;
     if (whepSessionsOpen >= MAX_CONCURRENT_WHEP) {
@@ -349,6 +349,12 @@ export function LiveFeedPreview({ eager = false, urls, thumbnail, className, fal
       // Leaving for the post page while the picture is up: hand the running
       // session over instead of hanging up, so the post page carries on from
       // this frame rather than reconnecting from black.
+      if (broadcastPausedRef.current) {
+        dropWarmLiveHls(src);
+        void session?.stop();
+        if (session && el.srcObject === session.stream) el.srcObject = null;
+        return;
+      }
       releaseAfterPictureInPicture(el, () => {
       if (session && el.videoWidth && /^\/app\/post\//.test(window.location.pathname)) {
         stashLiveSession(source.playbackId, session, el);
@@ -362,12 +368,12 @@ export function LiveFeedPreview({ eager = false, urls, thumbnail, className, fal
     };
     // src and selfHosted follow `source`; listing them would only restart a playing session.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [transport, visible, postOpen, failed, source, broadcastEnded]);
+  }, [transport, visible, postOpen, failed, source, broadcastEnded, broadcastPaused]);
 
   // ── HLS ───────────────────────────────────────────────────────────────────
   useEffect(() => {
     const el = videoRef.current;
-    if (transport !== 'hls' || !el || !src || !visible || postOpen || failed || broadcastEnded) return;
+    if (transport !== 'hls' || !el || !src || !visible || postOpen || failed || broadcastEnded || broadcastPaused) return;
     let cancelled = false;
     let stopWatch: (() => void) | undefined;
     let retryTimer: ReturnType<typeof setTimeout> | undefined;
@@ -448,13 +454,15 @@ export function LiveFeedPreview({ eager = false, urls, thumbnail, className, fal
       clearTimeout(retryTimer);
       const hls = hlsRef.current;
       hlsRef.current = null;
-      releaseAfterPictureInPicture(el, () => {
+      const detach = () => {
         hls?.destroy();
         el.removeAttribute('src');
         el.load();
-      });
+      };
+      if (broadcastPausedRef.current) detach();
+      else releaseAfterPictureInPicture(el, detach);
     };
-  }, [transport, src, visible, postOpen, failed, selfHosted, bigEvent, broadcastEnded]);
+  }, [transport, src, visible, postOpen, failed, selfHosted, bigEvent, broadcastEnded, broadcastPaused]);
 
   if (broadcastEnded) return <LiveEndedMedia thumbnail={thumbnail} />;
 

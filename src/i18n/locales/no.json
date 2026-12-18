@@ -1,4 +1,10 @@
 {
+  "chatBubble": {
+    "title": "Boblefarge",
+    "allTitle": "Boblefarge for alle chatter",
+    "allHint": "Farger dine egne meldinger i alle chatter. En chats egen farge går fortsatt foran.",
+    "resetTheme": "Tilbakestill til temaets standard"
+  },
   "chat": {
     "invalidFile": "Chatvedlegget støttes ikke.",
     "emptyFile": "Denne filen er tom.",
@@ -778,6 +784,7 @@
     "gasSponsorshipFailed": "Denne transaksjonen kunne ikke dekkes. Prøv igjen om et øyeblikk."
   },
   "nav": {
+    "nftMarket": "NFT-er og andeler",
     "launchpad": "Lanseringsplattform",
     "findWords": {
       "home": "feed, tidslinje, siste innlegg, for deg, følger, forside",
@@ -899,6 +906,7 @@
     "affiliate": "Partner"
   },
   "feed": {
+    "repostedBy": "{{name}} delte på nytt",
     "viewProfile": "Vis profilen til {{name}}",
     "home": "Hjem",
     "videos": "Videoer",
@@ -1167,12 +1175,12 @@
     "systemLight": "System Lys",
     "colourful": "Colourful",
     "immersive": "Immersive",
-    "cosmic": "Cosmic Pixels",
+    "cosmic": "Kosmiske piksler",
     "glass": "Glassaktig",
     "hazy": "Disige netter",
     "swarms": "Svermer",
     "lavalamp": "Lavalampe",
-    "winter": "Winter Drops",
+    "winter": "Vinterdråper",
     "war": "Krig",
     "osaka": "Osaka",
     "jungle": "Jungel",
@@ -2441,6 +2449,9 @@
     "followBack": "Følg tilbake"
   },
   "features": {
+    "savedFilter": "Lagret",
+    "savedEmptyTitle": "Ingenting lagret ennå",
+    "savedEmptyBody": "Trykk på bokmerket på en forespørsel for å beholde den her.",
     "videoEditFailed": "Kunne ikke eksportere denne videoen. Avbryt for å beholde originalen.",
     "topBuilders": {
       "splitBreakdown": "{{shipped}} publisert ({{sp}}) · {{votes}} oppstemmer ({{vp}}) · {{comments}} kommentarer ({{cp}}) · {{replies}} Build-svar ({{rp}})",
@@ -3546,6 +3557,8 @@
     "requestSeeIt": "Se det på Bygg"
   },
   "comments": {
+    "daysAgo_one": "{{count}} dag siden",
+    "daysAgo_other": "{{count}} dager siden",
     "attachUploadFailed": "Kunne ikke legge ved filen. Sjekk tilkoblingen og prøv igjen.",
     "reportComment": "Rapportkommentar",
     "reportCommentTitle": "Rapporter denne kommentaren",
@@ -4828,6 +4841,13 @@
     "goldenHourStarted": "Golden Hour kjører i {{minutes}} minutter — alt du poster teller nå dobbelt"
   },
   "work": {
+    "deadlinePresets": {
+      "h6": "6 timer",
+      "h12": "12 timer",
+      "d1": "1 dag",
+      "d2": "2 dager",
+      "w1": "1 uke"
+    },
     "integrity": {
       "totalBudget": "Totalbudsjett",
       "reputationNotice": "Reputasjonen bak denne prisen. Oppdragsgiver betaler aksepterte arbeid direkte; betalingen registreres etter overføringen bekrefter.",
@@ -10337,6 +10357,33 @@
       "resetGeometry": "Tilbakestill formgeometri"
     },
     "elements": {
+      "category": {
+        "lines": "Linjer",
+        "arrows": "Piler",
+        "frames": "Rammer",
+        "bubbles": "Snakkebobler",
+        "badges": "Merker",
+        "stickers": "Klistremerker"
+      },
+      "preset": {
+        "rectangle": "Rektangel",
+        "circle": "Sirkel",
+        "triangle": "Trekant",
+        "diamond": "Rombe",
+        "polygon": "Polygon",
+        "star": "Stjerne",
+        "heart": "Hjerte",
+        "cross": "Kryss",
+        "line": "Linje",
+        "connector": "Kobling",
+        "arrow": "Pil",
+        "frame": "Ramme",
+        "speechBubble": "Snakkeboble",
+        "burst": "Eksplosjon",
+        "seal": "Segl",
+        "ribbon": "Bånd",
+        "sticker": "Klistremerke"
+      },
       "shapes": "Former",
       "hint": "Klikk på en form for å legge den til på siden. Dra i sidehåndtakene for å strekke den, og i hjørnene for å endre størrelsen.",
       "downloadFile": "Last ned elementfilen",
@@ -21347,5 +21394,13 @@
   "chatReactions": {
     "oneNamed": "{{name}} reagerte {{emoji}} på meldingen din",
     "one": "Reagerte {{emoji}} på meldingen din"
+  },
+  "hiddenAccounts": {
+    "title": "Dempet, blokkert og ikke interessert",
+    "desc": "Folk du har dempet eller blokkert, og de du ser færre innlegg fra",
+    "notInterested": "Ikke interessert",
+    "notInterestedHint": "Du ser færre innlegg fra disse personene. De får aldri vite det.",
+    "notInterestedEmpty": "Ingen her ennå.",
+    "showAgain": "Vis igjen"
   }
 }

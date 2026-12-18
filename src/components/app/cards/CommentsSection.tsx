@@ -167,6 +167,7 @@ import type { ReplyPolicy } from '@/lib/api/dehub/types';
 import { KeywordFilterGate } from './KeywordFilterGate';
 import { profilePath } from '@/lib/profile-path';
 import { personName } from '@/lib/person-name';
+import { dropReplyMention } from '@/lib/reply-mention';
 
 // The comment data shape and its API mapper live in @/lib/comment-mapper so
 // non-component consumers can share them. Re-exported here for the surfaces
@@ -471,7 +472,7 @@ function caretOffsetAt(root: HTMLElement, x: number, y: number): number | null {
 }
 
 /** The reactions a held comment offers on a phone: the common faces, then 👎. */
-const HOLD_REACTIONS: HoldReaction[] = ['like', 'love', 'hot', 'lol', 'hundred', 'sad', 'dislike'];
+const HOLD_REACTIONS: HoldReaction[] = ['love', 'hot', 'lol', 'hundred', 'sad', 'dislike'];
 
 const CommentItemBody = memo(function CommentItem({ comment, tokenId, onLike, onShowLikers, onReact, onReply, onShare, onEdit, onDelete, onTip, permalink, tipTotal, viewerTipped, onUserPress, isReply, threadLineAbove, threadLineBelow, isOwnComment, isThreadEntry, onAnchor, onPin, onHide, onReport }: CommentItemProps) {
   const [isEditing, setIsEditing] = useState(false);
@@ -2664,6 +2665,9 @@ function CommentsSectionForAccount({ tokenId, onClose, initialTab, onSelectionCh
    * post now, so the text simply stays.
    */
   const handleClearReply = () => {
+    // The "@name " the reply put in goes too, while it is still untouched.
+    const name = replyTo?.username;
+    if (name) setNewComment(current => dropReplyMention(current, name));
     setReplyTo(null);
   };
 

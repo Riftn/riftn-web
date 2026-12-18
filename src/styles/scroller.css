@@ -322,7 +322,7 @@ html[data-theme="scroller"]:has([data-scroller-dock]) [data-bottom-nav] {
     background: #000;
     backdrop-filter: none;
   }
-  :is([data-scroller-desktop], .scroller-empty):has(.scroller-menu[data-compact]) { --menu-width: 76px; }
+  :is([data-scroller-desktop], .scroller-empty):has(.scroller-menu[data-compact]) { --menu-width: 72px; }
   .scroller-menu {
     position: absolute;
     inset: 0 auto 0 0;
@@ -346,8 +346,9 @@ html[data-theme="scroller"]:has([data-scroller-dock]) [data-bottom-nav] {
   .scroller-menu input { background: transparent; outline: none; font-size: 14px; min-width: 0; width: 100%; }
   .scroller-menu svg { flex-shrink: 0; }
   .scroller-menu span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .scroller-menu > :is(a,button):hover { background: #202020; }
-  .scroller-menu > [aria-pressed=true] { color: var(--scroller-accent); background: color-mix(in srgb, var(--scroller-accent) 10%, transparent); }
+  .scroller-menu > :is(a,button):hover { background: rgb(255 255 255 / 0.06); }
+  /* The current feed reads by colour and weight alone: no box. */
+  .scroller-menu > [aria-pressed=true] { color: var(--scroller-accent); font-weight: 700; }
   .scroller-menu > :is(a,button) { margin-block: 3px; }
   .scroller-menu > :is(a,button) svg { width: 21px; height: 21px; }
   .scroller-menu { border-right: 1px solid #ffffff14; }
@@ -355,24 +356,46 @@ html[data-theme="scroller"]:has([data-scroller-dock]) [data-bottom-nav] {
   .scroller-menu:not([data-compact]) .scroller-login svg { display: none; }
   .scroller-menu[data-compact] :is(span,input) { display: none; }
   .scroller-menu[data-compact] .scroller-brand { height: auto; flex-direction: column; gap: 0; }
-  [data-scroller-desktop] [data-shorts-layout] { padding: 14px 0; width: 100%; min-width: 0; gap: 14px; }
+  [data-scroller-desktop], .scroller-empty { --thread-width: clamp(360px, 30vw, 440px); transition: padding-right .2s cubic-bezier(0.25, 0.8, 0.25, 1); }
+  /* Comments open: the panel takes the right edge and the video, its actions
+     and the pager move left so the video stays centred in what is left. */
+  [data-scroller-desktop][data-scroller-thread-open] { padding-right: calc(var(--pager-width) + var(--thread-width)); }
+  [data-scroller-desktop] [data-shorts-layout] { padding: 20px 0; width: 100%; min-width: 0; gap: 16px; }
   [data-scroller-desktop] [data-shorts-player] {
     height: 100%; min-width: 0; max-width: 100%; flex-shrink: 1; border-radius: 16px;
   }
   [data-scroller-desktop] [data-scroller-pager] { position: absolute; left: 100%; width: var(--pager-width); top: 0; }
-  [data-scroller-desktop] [data-scroller-pager] button { border-radius: 50%; width: 46px; height: 46px; }
+  [data-scroller-desktop] [data-scroller-pager] button { border-radius: 50%; width: 48px; height: 48px; background: rgb(255 255 255 / 0.1); }
+  [data-scroller-desktop] [data-scroller-pager] button:disabled { opacity: .45; }
+  @media (hover: hover) { [data-scroller-desktop] [data-scroller-pager] button:enabled:hover { background: rgb(255 255 255 / 0.18); } }
   html[data-theme="scroller"] [data-scroller-desktop] .scroller-side-actions {
     display: flex; flex-direction: column; align-items: center; align-self: flex-end;
     gap: 12px; max-height: 100%; overflow-y: auto; scrollbar-width: none;
     flex: 0 0 54px; padding-block: 4px 10px; color: white;
   }
-  .scroller-side-actions > button > svg, .scroller-side-actions > span > button > svg {
-    box-sizing: content-box; padding: 10px; border-radius: 50%; background: #252525;
+  .scroller-side-actions > :is(button, [data-scroller-views]) > svg, .scroller-side-actions > span > button > svg {
+    box-sizing: content-box; width: 20px; height: 20px; padding: 14px; border-radius: 50%; background: rgb(255 255 255 / 0.1);
   }
-  .scroller-side-actions :is(button:hover,button:focus-visible,button[aria-expanded=true]) > svg { background: #414141; }
+  .scroller-side-actions > [data-scroller-views] { flex-direction: column; gap: 2px; }
+  .scroller-side-actions :is(button, [data-scroller-views]) > span:last-child { font-size: 12px; font-weight: 600; color: #fff; }
+  .scroller-side-actions :is(button:hover,button:focus-visible,button[aria-expanded=true]) > svg { background: rgb(255 255 255 / 0.18); }
   .scroller-side-actions > button:last-of-type { order: 5; }
-  .scroller-thread { display: flex; flex-direction: column; background: #181818; height: 100%; flex: 0 0 clamp(300px,28vw,420px); border-radius: 16px; padding: 12px; }
-  .scroller-dismiss { align-self: flex-end; padding: 8px; }
+  .scroller-thread {
+    position: absolute; z-index: 2; top: 0; bottom: 0; left: calc(100% + var(--pager-width)); width: var(--thread-width);
+    display: flex; flex-direction: column; padding: 0 12px 12px;
+    background: var(--scroller-panel); border-left: 1px solid rgb(255 255 255 / 0.08); color: #fff;
+  }
+  .scroller-thread-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 56px;
+    margin: 0 -12px 8px; padding: 0 6px 0 16px; border-bottom: 1px solid rgb(255 255 255 / 0.08);
+  }
+  .scroller-thread-head h2 { font-size: 16px; font-weight: 700; }
+  .scroller-dismiss { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 10px; }
+  .scroller-dismiss svg { width: 20px; height: 20px; }
+  @media (hover: hover) { .scroller-dismiss:hover { background: rgb(255 255 255 / 0.08); } }
+  .scroller-sound { display: flex; align-items: center; gap: 6px; margin-top: 8px; max-width: 100%; font-size: 13px; font-weight: 600; color: #fff; text-shadow: 0 1px 3px #0009; }
+  .scroller-sound svg { flex-shrink: 0; width: 14px; height: 14px; }
+  .scroller-sound span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   html[data-theme="scroller"] [data-desktop-left-rail] [data-side-panel] { background: black; box-shadow: none; }
   html[data-theme="scroller"] [data-desktop-left-rail] [data-search-surface] { background: #222; border-radius: 22px; }
   html[data-theme="scroller"] [data-desktop-left-rail] [aria-current=page] { color: var(--scroller-accent); }
@@ -381,12 +404,12 @@ html[data-theme="scroller"]:has([data-scroller-dock]) [data-bottom-nav] {
   .scroller-explore-grid > div { min-width: 0; }
   .scroller-explore-grid > [data-category-loader] { grid-column: 1 / -1; }
 }
-@media (min-width: 768px) and (max-width: 1099px) {
-  [data-scroller-desktop], .scroller-empty { --menu-width: 76px; --pager-width: 58px; }
+/* Icon-only rail below 1280px, so the video keeps its height. */
+@media (min-width: 768px) and (max-width: 1279px) {
+  [data-scroller-desktop], .scroller-empty { --menu-width: 72px; --pager-width: 64px; }
   .scroller-menu :is(span,input), .scroller-menu .scroller-brand .scroller-collapse { display: none; }
   .scroller-menu:not([data-compact]) .scroller-login svg { display: block; }
   .scroller-menu .scroller-brand { flex-direction: row; }
-  .scroller-thread { flex-basis: 290px; }
 }
 
 /* Page kit controls share the same hit targets and ink as the Home sheet. */
@@ -734,8 +757,8 @@ html[data-theme="scroller"][data-system-tone="light"]:not(#_):not(#_):not(#_):no
   & .scroller-menu .scroller-brand img { filter: invert(1); }
   & .scroller-menu form { background: #f1f1f3; }
   & .scroller-menu form input { background: transparent !important; border: 0 !important; }
-  & .scroller-menu > :is(a,button):hover { background: #f1f1f3; }
-  & .scroller-menu > [aria-pressed=true] { color: var(--scroller-accent-ink); background: var(--scroller-selection); }
+  & .scroller-menu > :is(a,button):hover { background: rgb(0 0 0 / 0.05); }
+  & .scroller-menu > [aria-pressed=true] { color: var(--scroller-accent-ink); background: transparent; }
   & .scroller-menu > button.scroller-login { color: #000; }
   /* The rail sits beside the video on white here, not over it. */
   & [data-scroller-desktop] .scroller-side-actions :is(button, span):not([data-live-follow], .scroller-follow, .scroller-follow *) { color: var(--scroller-ink) !important; text-shadow: none !important; }
@@ -743,11 +766,14 @@ html[data-theme="scroller"][data-system-tone="light"]:not(#_):not(#_):not(#_):no
   & [data-scroller-desktop] .scroller-side-actions svg:not([class*="text-red"], [class*="fill-red"], [class*="text-rose"]),
   & [data-scroller-desktop] .scroller-side-actions svg:not([class*="text-red"], [class*="fill-red"], [class*="text-rose"]) * { color: var(--scroller-ink) !important; }
   & [data-scroller-desktop] .scroller-side-actions [data-scroller-save][aria-pressed=true] svg { color: var(--scroller-accent-ink) !important; }
-  & .scroller-side-actions > button > svg, & .scroller-side-actions > span > button > svg { background: #f1f1f3; }
-  & .scroller-side-actions :is(button:hover,button:focus-visible,button[aria-expanded=true]) > svg { background: #e4e4e8; }
-  & .scroller-side-actions .scroller-count { color: var(--scroller-ink-2); }
-  & .scroller-thread { background: #f6f6f8; color: var(--scroller-ink); }
-  & [data-scroller-desktop] [data-scroller-pager] button { background: #f1f1f3 !important; color: var(--scroller-ink) !important; }
+  & .scroller-side-actions > :is(button, [data-scroller-views]) > svg, & .scroller-side-actions > span > button > svg { background: rgb(0 0 0 / 0.06); }
+  & .scroller-side-actions :is(button:hover,button:focus-visible,button[aria-expanded=true]) > svg { background: rgb(0 0 0 / 0.1); }
+  & .scroller-side-actions :is(.scroller-count, button > span:last-child, [data-scroller-views] > span:last-child) { color: var(--scroller-ink-2) !important; }
+  & .scroller-thread { background: #fff; color: var(--scroller-ink); border-left-color: var(--scroller-line); }
+  & .scroller-thread-head { border-bottom-color: var(--scroller-line); }
+  & .scroller-dismiss:hover { background: rgb(0 0 0 / 0.05); }
+  & [data-scroller-desktop] [data-scroller-pager] button { background: rgb(0 0 0 / 0.06) !important; color: var(--scroller-ink) !important; }
+  & [data-scroller-desktop] [data-scroller-pager] button svg { color: var(--scroller-ink) !important; }
   & [data-desktop-left-rail] [data-side-panel] { background: #fff; }
   & [data-desktop-left-rail] [data-search-surface] { background: #f1f1f3; }
   & [data-desktop-left-rail] [aria-current=page] { color: var(--scroller-accent-ink); }
@@ -811,4 +837,8 @@ html[data-theme="scroller"] {
     outline: 2px solid currentColor;
     outline-offset: -3px;
   }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-scroller-desktop], .scroller-empty { transition: none; }
 }

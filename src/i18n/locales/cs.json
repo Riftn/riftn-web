@@ -1,4 +1,10 @@
 {
+  "chatBubble": {
+    "title": "Barva bubliny",
+    "allTitle": "Barva bubliny pro všechny chaty",
+    "allHint": "Obarví vaše zprávy ve všech chatech. Vlastní barva chatu má stále přednost.",
+    "resetTheme": "Obnovit výchozí barvu motivu"
+  },
   "chat": {
     "invalidFile": "Nepodporovaná příloha chatu.",
     "emptyFile": "Tento soubor je prázdný.",
@@ -778,6 +784,7 @@
     "gasSponsorshipFailed": "Tuto transakci se nepodařilo uhradit. Zkuste to prosím za chvíli."
   },
   "nav": {
+    "nftMarket": "NFT a frakce",
     "launchpad": "Launchpad",
     "findWords": {
       "home": "feed, časová osa, nejnovější příspěvky, pro vás, sledované, hlavní stránka",
@@ -899,6 +906,7 @@
     "affiliate": "Partnerský program"
   },
   "feed": {
+    "repostedBy": "{{name}} přesdílel(a)",
     "viewProfile": "Zobrazit profil uživatele {{name}}",
     "home": "Domů",
     "videos": "Videa",
@@ -1187,12 +1195,12 @@
     "systemLight": "Systém Světlý",
     "colourful": "Colourful",
     "immersive": "Immersive",
-    "cosmic": "Cosmic Pixels",
+    "cosmic": "Kosmické pixely",
     "glass": "Sklovité",
     "hazy": "Mlhavé noci",
     "swarms": "Roje",
     "lavalamp": "Lávová lampa",
-    "winter": "Winter Drops",
+    "winter": "Zimní kapky",
     "war": "Válka",
     "osaka": "Ósaka",
     "jungle": "Džungle",
@@ -2461,6 +2469,9 @@
     "followBack": "Vzájemně sledovat"
   },
   "features": {
+    "savedFilter": "Uložené",
+    "savedEmptyTitle": "Zatím nic uloženo",
+    "savedEmptyBody": "Klepnutím na záložku u požadavku si ho tu ponecháte.",
     "videoEditFailed": "Toto video se nepodařilo exportovat. Zrušte akci, aby zůstalo zachováno původní.",
     "topBuilders": {
       "splitBreakdown": "{{shipped}} vydáno ({{sp}}) · {{votes}} hlasů pro ({{vp}}) · {{comments}} komentářů ({{cp}}) · {{replies}} odpovědí v Build ({{rp}})",
@@ -3570,6 +3581,8 @@
     "requestSeeIt": "Podívejte se na to na Buildu"
   },
   "comments": {
+    "daysAgo_one": "{{count}} den zpět",
+    "daysAgo_other": "{{count}} dní zpět",
     "attachUploadFailed": "Soubor se nepodařilo připojit. Zkontroluj připojení a zkus to znovu.",
     "reportComment": "Nahlásit komentář",
     "reportCommentTitle": "Nahlásit tento komentář",
@@ -4862,6 +4875,13 @@
     "goldenHourStarted": "Golden Hour běží {{minutes}} minut — vše, co nyní zveřejníte, se počítá dvakrát"
   },
   "work": {
+    "deadlinePresets": {
+      "h6": "6 hodin",
+      "h12": "12 hodin",
+      "d1": "1 den",
+      "d2": "2 dny",
+      "w1": "1 týden"
+    },
     "integrity": {
       "totalBudget": "Celkový rozpočet",
       "reputationNotice": "Pověst tuto odměnu podporuje. Plakát platí přijatou práci přímo; platba je zaznamenána po potvrzení převodu.",
@@ -10371,6 +10391,33 @@
       "resetGeometry": "Obnovit geometrii tvaru"
     },
     "elements": {
+      "category": {
+        "lines": "Čáry",
+        "arrows": "Šipky",
+        "frames": "Rámečky",
+        "bubbles": "Bubliny",
+        "badges": "Odznaky",
+        "stickers": "Samolepky"
+      },
+      "preset": {
+        "rectangle": "Obdélník",
+        "circle": "Kruh",
+        "triangle": "Trojúhelník",
+        "diamond": "Kosočtverec",
+        "polygon": "Mnohoúhelník",
+        "star": "Hvězda",
+        "heart": "Srdce",
+        "cross": "Kříž",
+        "line": "Čára",
+        "connector": "Spojnice",
+        "arrow": "Šipka",
+        "frame": "Rámeček",
+        "speechBubble": "Bublina",
+        "burst": "Výbuch",
+        "seal": "Pečeť",
+        "ribbon": "Stuha",
+        "sticker": "Samolepka"
+      },
       "shapes": "Tvary",
       "hint": "Kliknutím na tvar ho přidáte na stránku. Tažením bočních úchytů ho roztáhnete, tažením rohů změníte velikost.",
       "downloadFile": "Stáhnout soubor prvku",
@@ -21480,5 +21527,13 @@
     "addQuestion": "Přidat otázku",
     "pointsLabel": "Bodů za správnou odpověď",
     "attachFailed": "Tvůj příspěvek je zveřejněn, ale kvíz se nepodařilo přidat"
+  },
+  "hiddenAccounts": {
+    "title": "Ztlumení, zablokovaní a nezajímá mě",
+    "desc": "Lidé, které jste ztlumili nebo zablokovali, a ti, od kterých vidíte méně příspěvků",
+    "notInterested": "Nezajímá mě",
+    "notInterestedHint": "Od těchto lidí vidíte méně příspěvků. Nikdy se to nedozví.",
+    "notInterestedEmpty": "Zatím tu nikdo není.",
+    "showAgain": "Znovu zobrazovat"
   }
 }

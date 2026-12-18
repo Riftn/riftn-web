@@ -58,7 +58,7 @@ import { cn } from '@/lib/utils';
 import { useIsMobile } from '@/hooks/use-mobile';
 import {
   NEGATIVE_REACTION_LIST,
-  POSITIVE_REACTION_LIST,
+  TRAY_POSITIVE_REACTIONS,
   type PostReaction,
   type ReactionCounts,
 } from '@/lib/reactions';
@@ -128,7 +128,7 @@ export function ReactionPicker({
 }: ReactionPickerProps) {
   const { t: _copy } = _useCopy();
   const { t } = useTranslation();
-  const positives = polarity === 'negative' ? [] : POSITIVE_REACTION_LIST;
+  const positives = polarity === 'negative' ? [] : TRAY_POSITIVE_REACTIONS;
   const negatives = polarity === 'positive' ? [] : NEGATIVE_REACTION_LIST;
   const reactions = [...positives, ...negatives];
   const isDrawer = useIsMobile(open);

@@ -352,7 +352,7 @@ export function bundleNotifications(notifications: DeHubNotification[], enriched
 // Notification type tabs
 const tabs: { value: NotificationTypeFilter; icon: React.ElementType }[] = [
   { value: 'all', icon: Bell },
-  { value: 'likes', icon: ThumbsUp },
+  { value: 'likes', icon: Heart },
   { value: 'follows', icon: UserPlus },
   { value: 'comments', icon: MessageSquareText },
   { value: 'reposts', icon: Repeat2 },
@@ -462,19 +462,20 @@ function getNotificationIcon(type: string, reaction?: PostReaction) {
   switch (type) {
     case 'like':
       // Every positive reaction arrives as a `like`; show which one it was.
-      // No reaction means either a plain thumbs-up or an aggregated row whose
-      // actors disagreed — the thumb is right for both.
-      if (reaction && reaction !== 'like') {
+      // No reaction means either an older like or an aggregated row whose
+      // actors disagreed — the heart is right for both.
+      if (reaction && reaction !== 'like' && reaction !== 'love') {
         return <span className="text-sm leading-none" aria-hidden="true">{reactionMeta(reaction).emoji}</span>;
       }
-      return <ThumbsUp className="w-4 h-4 text-white/70" />;
+      return <Heart className="w-4 h-4 text-white/70" />;
     case 'story_like':
       return <Heart className="w-4 h-4 text-white/70" />;
     case 'comment_like':
-    case 'feature_request_like':
-    case 'feature_request_comment_like':
     case 'generation_like':
     case 'generation_comment_like':
+      return <Heart className="w-4 h-4 text-white/70" />;
+    case 'feature_request_like':
+    case 'feature_request_comment_like':
     case 'governance_comment_like':
       return <ThumbsUp className="w-4 h-4 text-white/70" />;
     case 'comment':

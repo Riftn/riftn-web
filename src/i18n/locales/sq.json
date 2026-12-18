@@ -1,4 +1,10 @@
 {
+  "chatBubble": {
+    "title": "Ngjyra e flluskës",
+    "allTitle": "Ngjyra e flluskës për të gjitha bisedat",
+    "allHint": "Ngjyros mesazhet e tua në çdo bisedë. Ngjyra e vetë bisedës ka ende përparësi.",
+    "resetTheme": "Rikthe në parazgjedhjen e temës"
+  },
   "chat": {
     "invalidFile": "Bashkëngjitje bisede e pambështetur.",
     "emptyFile": "Ky skedar është bosh.",
@@ -778,6 +784,7 @@
     "gasSponsorshipFailed": "Ky transaksion nuk mund të mbulohej. Ju lutemi provoni sërish pas pak."
   },
   "nav": {
+    "nftMarket": "NFT dhe fraksione",
     "launchpad": "Launchpad",
     "findWords": {
       "home": "rrjedha, kronologjia, postimet e fundit, për ty, ndjekjet, faqja kryesore",
@@ -899,6 +906,7 @@
     "affiliate": "Bashkëpunëtor"
   },
   "feed": {
+    "repostedBy": "{{name}} e ripostoi",
     "viewProfile": "Shfaq profilin e {{name}}",
     "home": "Kryefaqja",
     "videos": "Video",
@@ -1167,12 +1175,12 @@
     "systemLight": "Sistemi E ndritshme",
     "colourful": "Colourful",
     "immersive": "Immersive",
-    "cosmic": "Cosmic Pixels",
+    "cosmic": "Pikselë Kozmikë",
     "glass": "Me shkëlqim",
     "hazy": "Netë të Mjegullta",
     "swarms": "Tufa",
     "lavalamp": "Llambë llave",
-    "winter": "Winter Drops",
+    "winter": "Pika Dimri",
     "war": "Luftë",
     "osaka": "Osaka",
     "jungle": "Xhungla",
@@ -2441,6 +2449,9 @@
     "followBack": "Kthehu në prapavijë"
   },
   "features": {
+    "savedFilter": "Të ruajturat",
+    "savedEmptyTitle": "Ende asgjë e ruajtur",
+    "savedEmptyBody": "Prek faqeshënuesin në një kërkesë për ta mbajtur këtu.",
     "videoEditFailed": "Nuk u eksportua dot kjo video. Anulo për ta mbajtur origjinalin.",
     "topBuilders": {
       "splitBreakdown": "{{shipped}} publikuar ({{sp}}) · {{votes}} vota pro ({{vp}}) · {{comments}} komente ({{cp}}) · {{replies}} përgjigje në Build ({{rp}})",
@@ -3546,6 +3557,8 @@
     "requestSeeIt": "Shihe te Ndërtimi"
   },
   "comments": {
+    "daysAgo_one": "{{count}} ditë më parë",
+    "daysAgo_other": "{{count}} ditë më parë",
     "attachUploadFailed": "Skedari nuk u bashkëngjit dot. Kontrollo lidhjen dhe provo përsëri.",
     "reportComment": "Raporto komentin",
     "reportCommentTitle": "Raporto këtë koment",
@@ -4828,6 +4841,13 @@
     "goldenHourStarted": "Golden Hour po zgjat {{minutes}} minuta — çdo gjë që postoni tani numërohet dyfish"
   },
   "work": {
+    "deadlinePresets": {
+      "h6": "6 orë",
+      "h12": "12 orë",
+      "d1": "1 ditë",
+      "d2": "2 ditë",
+      "w1": "1 javë"
+    },
     "integrity": {
       "totalBudget": "Buxheti total",
       "reputationNotice": "Kredita e reputacionit mbështet këtë shpërblim. Posterja paguan punën e pranuar direkt; pagimi regjistruhet pasi transferimi konfirmohet.",
@@ -10337,6 +10357,33 @@
       "resetGeometry": "Rivizito gjeometri të formës"
     },
     "elements": {
+      "category": {
+        "lines": "Vija",
+        "arrows": "Shigjeta",
+        "frames": "Korniza",
+        "bubbles": "Flluska fjalësh",
+        "badges": "Distinktivë",
+        "stickers": "Ngjitëse"
+      },
+      "preset": {
+        "rectangle": "Drejtkëndësh",
+        "circle": "Rreth",
+        "triangle": "Trekëndësh",
+        "diamond": "Romb",
+        "polygon": "Shumëkëndësh",
+        "star": "Yll",
+        "heart": "Zemër",
+        "cross": "Kryq",
+        "line": "Vijë",
+        "connector": "Lidhës",
+        "arrow": "Shigjetë",
+        "frame": "Kornizë",
+        "speechBubble": "Flluskë fjalësh",
+        "burst": "Shpërthim",
+        "seal": "Vulë",
+        "ribbon": "Shirit",
+        "sticker": "Ngjitëse"
+      },
       "shapes": "Format",
       "hint": "Kliko një formë për ta shtuar në faqe. Tërhiq dorezat anësore për ta zgjatur dhe qoshet për të ndryshuar madhësinë.",
       "downloadFile": "Shkarko file të elementit",
@@ -21347,5 +21394,13 @@
   "chatReactions": {
     "oneNamed": "{{name}} reagoi me {{emoji}} ndaj mesazhit tënd",
     "one": "Reagoi me {{emoji}} ndaj mesazhit tënd"
+  },
+  "hiddenAccounts": {
+    "title": "Të heshtur, të bllokuar dhe pa interes",
+    "desc": "Njerëzit që i ke heshtur ose bllokuar, dhe ata nga të cilët sheh më pak postime",
+    "notInterested": "Nuk më intereson",
+    "notInterestedHint": "Sheh më pak postime nga këta njerëz. Atyre nuk u thuhet kurrë.",
+    "notInterestedEmpty": "Ende nuk ka njeri këtu.",
+    "showAgain": "Shfaq përsëri"
   }
 }

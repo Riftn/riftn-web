@@ -1,4 +1,10 @@
 {
+  "chatBubble": {
+    "title": "Pufakcha rangi",
+    "allTitle": "Barcha chatlar uchun pufakcha rangi",
+    "allHint": "Har bir chatda o‘z xabarlaringizni bo‘yaydi. Chatning o‘z rangi baribir ustun turadi.",
+    "resetTheme": "Mavzu standartiga qaytarish"
+  },
   "chat": {
     "invalidFile": "Chat ilovasi qo‘llab-quvvatlanmaydi.",
     "emptyFile": "Bu fayl bo‘sh.",
@@ -779,6 +785,7 @@
     "gasSponsorshipFailed": "Bu tranzaksiya xarajati qoplanmadi. Iltimos, birozdan keyin urinib koring."
   },
   "nav": {
+    "nftMarket": "NFT va ulushlar",
     "launchpad": "Ishga tushirish paneli",
     "findWords": {
       "home": "lenta, xronologiya, so'nggi postlar, siz uchun, kuzatilayotganlar, bosh sahifa",
@@ -900,6 +907,7 @@
     "affiliate": "Hamkorlik"
   },
   "feed": {
+    "repostedBy": "{{name}} qayta joyladi",
     "viewProfile": "{{name}} profilini ko'rish",
     "home": "Bosh sahifa",
     "videos": "Videolar",
@@ -1168,12 +1176,12 @@
     "systemLight": "Tizim Yorugʻ",
     "colourful": "Colourful",
     "immersive": "Immersive",
-    "cosmic": "Cosmic Pixels",
+    "cosmic": "Kosmik piksellar",
     "glass": "Shishasimon",
     "hazy": "Tumanli tunlar",
     "swarms": "Swarms",
     "lavalamp": "Lava chirog'i",
-    "winter": "Winter Drops",
+    "winter": "Qishki tomchilar",
     "war": "Urush",
     "osaka": "Osaka",
     "jungle": "Jangal",
@@ -2460,6 +2468,9 @@
     "followBack": "Orqaga qaytish"
   },
   "features": {
+    "savedFilter": "Saqlanganlar",
+    "savedEmptyTitle": "Hali hech narsa saqlanmagan",
+    "savedEmptyBody": "So‘rovni shu yerda saqlash uchun uning xatcho‘pini bosing.",
     "videoEditFailed": "Bu videoni eksport qilib bo'lmadi. Aslini saqlash uchun Bekor qiling.",
     "topBuilders": {
       "splitBreakdown": "{{shipped}} chiqarildi ({{sp}}) · {{votes}} ijobiy ovoz ({{vp}}) · {{comments}} izoh ({{cp}}) · {{replies}} Build javobi ({{rp}})",
@@ -3565,6 +3576,8 @@
     "requestSeeIt": "Uni Qurishda ko‘ring"
   },
   "comments": {
+    "daysAgo_one": "{{count}} kun oldin",
+    "daysAgo_other": "{{count}} kun oldin",
     "attachUploadFailed": "Faylni biriktirib bo‘lmadi. Ulanishni tekshirib, qayta urinib ko‘ring.",
     "reportComment": "Fikr haqida xabar berish",
     "reportCommentTitle": "Bu izoh haqida xabar bering",
@@ -4847,6 +4860,13 @@
     "goldenHourStarted": "Golden Hour {{minutes}} daqiqa davom etmoqda — hozirgi har bir postingiz ikki hisoblanadi"
   },
   "work": {
+    "deadlinePresets": {
+      "h6": "6 soat",
+      "h12": "12 soat",
+      "d1": "1 kun",
+      "d2": "2 kun",
+      "w1": "1 hafta"
+    },
     "integrity": {
       "totalBudget": "Umumiy byudjet",
       "reputationNotice": "Shuhrat bu mukofotni qo'llab-quvvatlaydi. Poster to'lovni qabul qilgan ishni o'z-o'zidan to'lovni o'tkazgandan keyin yozib qo'yadi.",
@@ -10364,6 +10384,33 @@
       "resetGeometry": "Shakl geometriyasini tiklash"
     },
     "elements": {
+      "category": {
+        "lines": "Chiziqlar",
+        "arrows": "Strelkalar",
+        "frames": "Ramkalar",
+        "bubbles": "Nutq pufakchalari",
+        "badges": "Nishonlar",
+        "stickers": "Stikerlar"
+      },
+      "preset": {
+        "rectangle": "To'rtburchak",
+        "circle": "Doira",
+        "triangle": "Uchburchak",
+        "diamond": "Romb",
+        "polygon": "Ko'pburchak",
+        "star": "Yulduz",
+        "heart": "Yurak",
+        "cross": "Xoch",
+        "line": "Chiziq",
+        "connector": "Ulagich",
+        "arrow": "Strelka",
+        "frame": "Ramka",
+        "speechBubble": "Nutq pufakchasi",
+        "burst": "Portlash",
+        "seal": "Muhr",
+        "ribbon": "Lenta",
+        "sticker": "Stiker"
+      },
       "shapes": "Shakllar",
       "hint": "Sahifaga qo'shish uchun shaklni bosing. Cho'zish uchun yon tutqichlarni, o'lchamini o'zgartirish uchun burchaklarni torting.",
       "downloadFile": "Element faylini yuklab oling",
@@ -21400,5 +21447,13 @@
     "backToBlog": "Blogga qaytish",
     "sharePost": "Postni ulashish",
     "relatedPosts": "Bogʻliq postlar"
+  },
+  "hiddenAccounts": {
+    "title": "Ovozi o‘chirilgan, bloklangan va qiziq emas",
+    "desc": "Siz ovozini o‘chirgan yoki bloklagan odamlar va postlarini kamroq ko‘radiganlaringiz",
+    "notInterested": "Qiziq emas",
+    "notInterestedHint": "Bu odamlarning postlarini kamroq ko‘rasiz. Ularga hech qachon aytilmaydi.",
+    "notInterestedEmpty": "Hozircha bu yerda hech kim yo‘q.",
+    "showAgain": "Yana ko‘rsatish"
   }
 }

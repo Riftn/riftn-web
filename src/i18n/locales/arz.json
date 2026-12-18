@@ -1,4 +1,10 @@
 {
+  "chatBubble": {
+    "title": "لون الفقاعة",
+    "allTitle": "لون الفقاعة لكل المحادثات",
+    "allHint": "يلوّن رسائلك في كل المحادثات. يبقى لون المحادثة الخاص هو الغالب.",
+    "resetTheme": "إعادة إلى لون المظهر الافتراضي"
+  },
   "chat": {
     "invalidFile": "مرفق دردشة غير مدعوم.",
     "emptyFile": "هذا الملف فارغ.",
@@ -779,6 +785,7 @@
     "gasSponsorshipFailed": "ماقدرناش نغطى المعامله دى. جرب تانى بعد شويه."
   },
   "nav": {
+    "nftMarket": "NFT والأجزاء",
     "launchpad": "منصة الإطلاق",
     "findWords": {
       "home": "فيد، تايملاين، آخر البوستات، ليك، المتابَعين، الصفحة الرئيسية",
@@ -900,6 +907,7 @@
     "affiliate": "التسويق بالعمولة"
   },
   "feed": {
+    "repostedBy": "{{name}} عمل إعادة نشر",
     "viewProfile": "عرض ملف {{name}} الشخصي",
     "home": "الرئيسية",
     "videos": "فيديوهات",
@@ -2442,6 +2450,9 @@
     "followBack": "متابعة مرة أخرى"
   },
   "features": {
+    "savedFilter": "المحفوظة",
+    "savedEmptyTitle": "مفيش حاجة محفوظة لسه",
+    "savedEmptyBody": "دوس على علامة الحفظ في الطلب عشان يفضل هنا",
     "videoEditFailed": "تعذر تصدير هذا الفيديو. إلغاء للاحتفاظ بالأصل.",
     "topBuilders": {
       "splitBreakdown": "{{shipped}} إطلاق ({{sp}}) · {{votes}} تصويت إيجابي ({{vp}}) · {{comments}} تعليق ({{cp}}) · {{replies}} رد على Build ({{rp}})",
@@ -3547,6 +3558,8 @@
     "requestSeeIt": "شاهده على Build"
   },
   "comments": {
+    "daysAgo_one": "{{count}} يوم قبل كده",
+    "daysAgo_other": "منذ {{count}} أيام",
     "attachUploadFailed": "تعذّر إرفاق هذا الملف. تحقّق من اتصالك وحاول مرة أخرى.",
     "reportComment": "الإبلاغ عن التعليق",
     "reportCommentTitle": "الإبلاغ عن هذا التعليق",
@@ -4839,6 +4852,13 @@
     "goldenHourStarted": "الساعة الذهبية تعمل لمدة {{minutes}} دقيقة — كل ما تنشره الآن يُحتسب مضاعفًا"
   },
   "work": {
+    "deadlinePresets": {
+      "h6": "6 ساعات",
+      "h12": "12 ساعة",
+      "d1": "يوم واحد",
+      "d2": "يومين",
+      "w1": "أسبوع"
+    },
     "integrity": {
       "totalBudget": "الميزانية الكلية",
       "reputationNotice": "تؤيد هذه البounty. يؤمن المعلن العمل المعتمد مباشرة; يتم تسجيل الدفع بعد تأكيد التحويل.",
@@ -10348,6 +10368,33 @@
       "resetGeometry": "إعادة ضبط هندسة الشكل"
     },
     "elements": {
+      "category": {
+        "lines": "خطوط",
+        "arrows": "أسهم",
+        "frames": "إطارات",
+        "bubbles": "فقاعات كلام",
+        "badges": "شارات",
+        "stickers": "ملصقات"
+      },
+      "preset": {
+        "rectangle": "مستطيل",
+        "circle": "دايرة",
+        "triangle": "مثلث",
+        "diamond": "معيّن",
+        "polygon": "مضلّع",
+        "star": "نجمة",
+        "heart": "قلب",
+        "cross": "صليب",
+        "line": "خط",
+        "connector": "موصّل",
+        "arrow": "سهم",
+        "frame": "إطار",
+        "speechBubble": "فقاعة كلام",
+        "burst": "انفجار",
+        "seal": "ختم",
+        "ribbon": "شريط",
+        "sticker": "ملصق"
+      },
       "shapes": "الأشكال",
       "hint": "اضغط على شكل لإضافته إلى الصفحة. اسحب المقابض الجانبية لتمديده، والزوايا لتغيير حجمه.",
       "downloadFile": "تنزيل ملف العنصر",
@@ -21456,5 +21503,13 @@
     "addQuestion": "إضافة سؤال",
     "pointsLabel": "النقاط لكل إجابة صح",
     "attachFailed": "البوست بتاعك اتنشر، بس الكويز متضافش"
+  },
+  "hiddenAccounts": {
+    "title": "المكتومون والمحظورون وغير المهتم بهم",
+    "desc": "من كتمتهم أو حظرتهم، ومن ترى منشورات أقل منهم",
+    "notInterested": "غير مهتم",
+    "notInterestedHint": "ترى منشورات أقل من هؤلاء الأشخاص. لن يتم إخبارهم أبدًا.",
+    "notInterestedEmpty": "لا أحد هنا بعد.",
+    "showAgain": "إظهار مجددًا"
   }
 }

@@ -200,3 +200,28 @@ it('pairs selected filter ink with each chip and keeps Explore categories distin
   expect(css).toContain('[data-explore-category-underline]');
   expect(css).toContain('[data-kit-pill]:has([data-explore-pill-search])');
 });
+
+it('pages the desktop feed by keyboard and keeps the docked comments open between posts', () => {
+  const viewer = read('components/app/cards/ShortsViewer.tsx');
+  expect(viewer).toContain("e.key === 'ArrowDown' || e.key === 'PageDown'");
+  expect(viewer).toContain("e.key === 'ArrowUp' || e.key === 'PageUp'");
+  expect(viewer).toContain("e.key === 'm' || e.key === 'M'");
+  expect(viewer).toContain("if (tag === 'INPUT' || tag === 'TEXTAREA' || (e.target as HTMLElement)?.isContentEditable) return;");
+  expect(viewer).toContain('if (!keepCommentsRef.current) setShowComments(false);');
+  expect(viewer).toContain('keepCommentsRef.current = desktopFeed;');
+  expect(viewer).toContain('data-scroller-thread-open={desktopFeed && showComments');
+  expect(viewer).toContain("t('comments.panelCount'");
+  const css = read('styles/scroller.css');
+  expect(css).toContain('[data-scroller-desktop][data-scroller-thread-open] { padding-right: calc(var(--pager-width) + var(--thread-width)); }');
+  expect(css).toMatch(/\.scroller-thread \{\s+position: absolute;[^}]*left: calc\(100% \+ var\(--pager-width\)\)/);
+  expect(css).toContain('@media (min-width: 768px) and (max-width: 1279px)');
+  const en = JSON.parse(read('i18n/locales/en.json'));
+  expect(en.comments.panelCount_other).toContain('{{formatted}}');
+});
+
+it('keeps one Live entry on desktop: the brand button, not a second rail link', () => {
+  const feed = read('components/app/feeds/ScrollerFeed.tsx');
+  expect(feed).toContain('{liveButton}');
+  expect(feed).not.toContain('railLinks');
+  expect(feed).toContain("{links.map(([path, Icon, label]) => <Link key={path} to={'/app/' + path} onClick={onClose}>");
+});

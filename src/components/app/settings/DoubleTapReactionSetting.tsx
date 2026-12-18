@@ -9,7 +9,7 @@ import { Heart } from 'lucide-react';
 
 import { SettingsRow } from '@/components/app/settings/SettingsRow';
 import { SettingDrawerSelect } from '@/components/app/settings/SettingDrawerSelect';
-import { asReaction, POSITIVE_REACTION_LIST } from '@/lib/reactions';
+import { asReaction, TRAY_POSITIVE_REACTIONS } from '@/lib/reactions';
 import { setDoubleTapReaction, useDoubleTapReaction } from '@/lib/double-tap-reaction';
 
 export function DoubleTapReactionSetting() {
@@ -17,7 +17,7 @@ export function DoubleTapReactionSetting() {
   const value = useDoubleTapReaction();
   const title = t('settings.doubleTapReaction');
 
-  const options = POSITIVE_REACTION_LIST.map((r) => ({ value: r.key, label: r.label }));
+  const options = TRAY_POSITIVE_REACTIONS.map((r) => ({ value: r.key, label: r.label }));
 
   return (
     <SettingsRow

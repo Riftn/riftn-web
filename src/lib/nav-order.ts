@@ -58,6 +58,8 @@ export const RETIRED_NAV_IDS: Readonly<Record<string, string>> = {
 const SHARED_IDS: Readonly<Record<string, string>> = {
   'nav.market': 'fractions.title',
   'fractions.tabCollect': 'nftMarket.title',
+  // Same row; its label moved to a key that ships in the first paint.
+  'nav.nftMarket': 'nftMarket.title',
 };
 const sharedId = (id: string) => SHARED_IDS[id] ?? id;
 

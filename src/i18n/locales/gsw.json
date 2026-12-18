@@ -1,4 +1,10 @@
 {
+  "chatBubble": {
+    "title": "Blasenfarbe",
+    "allTitle": "Blasenfarbe für alle Chats",
+    "allHint": "Färbt deine eigenen Nachrichten in jedem Chat. Die eigene Farbe eines Chats hat weiterhin Vorrang.",
+    "resetTheme": "Auf Standard des Designs zurücksetzen"
+  },
   "chat": {
     "invalidFile": "Chat-Aahang wird nöd unterstützt.",
     "emptyFile": "Die Datei isch leer.",
@@ -778,6 +784,7 @@
     "gasSponsorshipFailed": "Die Transaktion het nid chöne übernoh werde. Probier s glii nomol."
   },
   "nav": {
+    "nftMarket": "NFTs & Bruchteil",
     "launchpad": "Launchpad",
     "findWords": {
       "home": "Feed, Timeline, neusti Biiträg, für dich, folge, Startsiite",
@@ -899,6 +906,7 @@
     "affiliate": "Partnerprogramm"
   },
   "feed": {
+    "repostedBy": "{{name}} hät's wiitergteilt",
     "viewProfile": "Lueg {{name}}'s Profil aa",
     "home": "Hei",
     "videos": "Videos",
@@ -1167,12 +1175,12 @@
     "systemLight": "System Hell",
     "colourful": "Colourful",
     "immersive": "Immersive",
-    "cosmic": "Cosmic Pixels",
+    "cosmic": "Kosmischi Pixel",
     "glass": "Glässe",
     "hazy": "Hazy Nights",
     "swarms": "Swarms",
     "lavalamp": "Lava-Lampe",
-    "winter": "Winter Drops",
+    "winter": "Wintertröpfli",
     "war": "War",
     "osaka": "Osaka",
     "jungle": "Jungle",
@@ -2441,6 +2449,9 @@
     "followBack": "Folge zrück"
   },
   "features": {
+    "savedFilter": "Gspeicheret",
+    "savedEmptyTitle": "No nüt gspeicheret",
+    "savedEmptyBody": "Tipp bi ere Aafrog uf s Läsezeiche, dass si do blibt.",
     "videoEditFailed": "Dieses Video chönnt nöd exportiert werde. Abbräche, zum s Original bhalte.",
     "topBuilders": {
       "splitBreakdown": "{{shipped}} veröffentlicht ({{sp}}) · {{votes}} Upvotes ({{vp}}) · {{comments}} Kommentär ({{cp}}) · {{replies}} Build-Antworte ({{rp}})",
@@ -3576,6 +3587,8 @@
     "requestSeeIt": "Lueg das uf Build"
   },
   "comments": {
+    "daysAgo_one": "{{count}} Tag her",
+    "daysAgo_other": "{{count}} Tage her",
     "attachUploadFailed": "D Datei het nöd chöne aaghänkt wärde. Prüef dini Verbindig und probier's nomal.",
     "reportComment": "Kommentar melde",
     "reportCommentTitle": "Melde disä Kommentar",
@@ -4868,6 +4881,13 @@
     "goldenHourStarted": "Golden Hour lauft für {{minutes}} Minute — alles, wo du jetzt postisch, zählt dopplet"
   },
   "work": {
+    "deadlinePresets": {
+      "h6": "6 Stund",
+      "h12": "12 Stund",
+      "d1": "1 Tag",
+      "d2": "2 Täg",
+      "w1": "1 Wuche"
+    },
     "integrity": {
       "totalBudget": "Gsamtbudget",
       "reputationNotice": "Reputazioon stützt däse Aaspruch. Dä Poster zahlt dä Aaspruch direkt; d Aaspruch wird nach dä Transfer bestätigt.",
@@ -10377,6 +10397,33 @@
       "resetGeometry": "Forme vo de Chalchbueb resetiere"
     },
     "elements": {
+      "category": {
+        "lines": "Linie",
+        "arrows": "Pfiil",
+        "frames": "Rahme",
+        "bubbles": "Sprächblase",
+        "badges": "Abzeiche",
+        "stickers": "Sticker"
+      },
+      "preset": {
+        "rectangle": "Rächteck",
+        "circle": "Kreis",
+        "triangle": "Drüeck",
+        "diamond": "Rute",
+        "polygon": "Vieleck",
+        "star": "Stärn",
+        "heart": "Härz",
+        "cross": "Chrüz",
+        "line": "Linie",
+        "connector": "Verbinder",
+        "arrow": "Pfiil",
+        "frame": "Rahme",
+        "speechBubble": "Sprächblase",
+        "burst": "Explosion",
+        "seal": "Siegel",
+        "ribbon": "Band",
+        "sticker": "Sticker"
+      },
       "shapes": "Forme",
       "hint": "Klick uf e Form, zum si uf d Siite z tue. Zie a de siitliche Griff zum si z strecke, a de Egge zum d Gröössi z ändere.",
       "downloadFile": "Lade Element-Datei herunter",
@@ -21484,5 +21531,13 @@
     "addQuestion": "Frag dezue tue",
     "pointsLabel": "Pünkt pro richtigi Antwort",
     "attachFailed": "Dis Post isch online, aber s'Quiz hät nöd chöne dezue gfüegt werde"
+  },
+  "hiddenAccounts": {
+    "title": "Stummgschaltet, blockiert und kei Interässe",
+    "desc": "Lüüt, wo du stummgschaltet oder blockiert hesch, und die, vo dene du weniger Biiträg gsehsch",
+    "notInterested": "Kei Interässe",
+    "notInterestedHint": "Du gsehsch weniger Biiträg vo dene Lüüt. Si erfahred s nie.",
+    "notInterestedEmpty": "No niemer da.",
+    "showAgain": "Wieder aazeige"
   }
 }

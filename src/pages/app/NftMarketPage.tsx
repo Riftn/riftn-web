@@ -26,6 +26,7 @@ import { NftSheet, errorText, type NftSheetTarget } from '@/components/app/nft-m
 import { toast } from 'sonner';
 import { MarketBoard, SweepReview } from '@/components/app/nft-market/MarketBoard';
 import { Discovery } from '@/components/app/nft-market/Discovery';
+import { OrderSeller } from '@/components/app/nft-market/OrderSeller';
 import { OpenSeaSheet } from '@/components/app/nft-market/OpenSeaSheet';
 import { CreateNftPanel, type NftMakeStart } from '@/components/app/nft-market/CreateNftPanel';
 import { EarnTab } from '@/components/app/earn/EarnNft';
@@ -787,6 +788,7 @@ export default function NftMarketPage({ embedded = false, islandSlot = null }: {
                       <NftArt src={o.nftImage} postTokenId={listingPostTokenId(o)} alt="" className="h-11 w-11 shrink-0 rounded-lg" />
                       <div className="min-w-0">
                         <p className="truncate text-[13.5px] font-semibold text-white">{o.isCollection ? (o.collectionName || t('nftMarket.anyInCollection', { defaultValue: 'Any in collection' })) : titleOf(o.nftName, o.tokenId)}</p>
+                        {type === 'sale' ? <OrderSeller address={o.maker} profile={o.makerProfile} /> : null}
                         <p className="truncate text-[12px] text-zinc-400">
                           <span data-nft-activity-kind={type} className="font-semibold text-zinc-200">
                             {type === 'sale'
@@ -799,7 +801,7 @@ export default function NftMarketPage({ embedded = false, islandSlot = null }: {
                           </span>
                           {' · '}
                           {CHAIN_LABEL[o.chainId]}
-                          {o.makerProfile?.username ? ` · @${o.makerProfile.username}` : ''}
+                          {type !== 'sale' && o.makerProfile?.username ? ` · @${o.makerProfile.username}` : ''}
                         </p>
                       </div>
                     </button>

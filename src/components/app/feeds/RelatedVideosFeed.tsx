@@ -1,30 +1,22 @@
-import { translateCopy as _translateCopy } from '@/i18n/copy';
 /**
  * Related Videos Feed Component
  * =============================
  * Displays an infinite scroll feed of related videos below the main video.
- * First item is always an ad slot, followed by latest videos with pagination.
+ * Latest videos with pagination (no ad slot on post pages).
  * 
  * @module components/app/feeds/RelatedVideosFeed
  */
 
 import { useRef, useEffect, useCallback } from 'react';
-import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
+import { useInfiniteQuery } from '@tanstack/react-query';
 import { Loader2 } from 'lucide-react';
-import { searchNFTs, getNFTInfo, getMediaUrl } from '@/lib/api/dehub';
-import { buildAvatarUrl, buildHlsUrl, extractAvatarPath } from '@/lib/media-url';
+import { searchNFTs } from '@/lib/api/dehub';
 import { mapNFTToVideoItem } from '@/hooks/use-dehub-feed';
 import { VideoCard } from '@/components/app/cards/VideoCard';
 import { FeedListCard } from './FeedListCard';
 import { useImmersiveDesktop } from '@/lib/feed-view-mode';
-import { SponsoredAdCard } from '@/components/app/cards/SponsoredAdCard';
-import { useServedAds } from '@/hooks/use-ad-serving';
 import { ProfileFormatFeed } from './ProfileFormatFeed';
 import { usePostProfileFeedOrigin } from '@/lib/profile-feed-origin';
-import { formatDuration, formatTimeAgo, formatViews } from '@/lib/feed-utils';
-import { storedVideoAspect, storedVideoSizeShown } from '@/lib/video-aspect';
-import { resolveViewCount } from '@/lib/engagement';
-import type { VideoItem } from '@/types/feed.types';
 
 const AD_POST_ID = '2008';
 const ITEMS_PER_PAGE = 10;
@@ -34,42 +26,6 @@ interface RelatedVideosFeedProps {
   currentVideoId: string;
   /** Optional scroll container ref for IntersectionObserver root (needed for fixed containers) */
   scrollContainerRef?: React.RefObject<HTMLElement>;
-}
-
-/**
- * Transform API NFT data to VideoItem format for the ad
- */
-function toVideoItem(nft: any): VideoItem {
-  const durationSeconds = nft.videoDuration || nft.duration || 0;
-  const timestamp = nft.createdAt || nft.created_at || nft.mintedAt || nft.minted_at;
-  
-  return {
-    id: String(nft.tokenId),
-    type: 'video',
-    thumbnail: getMediaUrl(nft.imageUrl) || '/placeholder.svg',
-    videoUrl: nft.tokenId
-      ? `https://dehubcdn.ams3.cdn.digitaloceanspaces.com/videos/${nft.tokenId}.mp4`
-      : undefined,
-    hlsUrl: buildHlsUrl(nft.hlsUrl),
-    storedAspect: storedVideoAspect(nft.videoInfo),
-    storedAspectShown: storedVideoSizeShown(nft.videoInfo),
-    duration: formatDuration(durationSeconds),
-    durationSeconds: typeof durationSeconds === 'number' ? durationSeconds : 0,
-    title: nft.title || nft.name || '',
-    channel: nft.minterDisplayName || nft.mintername || _translateCopy("copy.b764cdc0eab7", { defaultValue: "Unknown" }),
-    channelAvatar: buildAvatarUrl(nft.minter, extractAvatarPath(nft)) || '/placeholder.svg',
-    verified: false,
-    views: formatViews(resolveViewCount(nft)),
-    uploadedAgo: formatTimeAgo(timestamp),
-    creatorId: nft.minter,
-    creatorUsername: nft.mintername,
-    isLiked: nft.isLiked,
-    isDisliked: nft.isDisliked,
-    likeCount: nft.totalVotes?.for || 0,
-    dislikeCount: nft.totalVotes?.against || 0,
-    commentCount: nft.commentCount || nft.comment_count || 0,
-    totalTips: nft.totalTips ?? 0,
-  };
 }
 
 
@@ -85,16 +41,6 @@ function LatestVideosFeed({ currentVideoId, scrollContainerRef }: RelatedVideosF
   const loadMoreRef = useRef<HTMLDivElement>(null);
   const isFetchingRef = useRef(false);
 
-  // Served POVR ad for the first slot (house ad NFT below is the fallback)
-  const { data: servedAdList = [] } = useServedAds('related', { count: 1 });
-  const servedAd = servedAdList[0] ?? null;
-
-  // Fetch the fallback house ad video
-  const { data: adVideo, isLoading: adLoading } = useQuery({
-    queryKey: ['ad-video', AD_POST_ID],
-    queryFn: () => getNFTInfo(AD_POST_ID),
-    staleTime: 1000 * 60 * 30, // 30 minutes
-  });
 
   // Fetch latest videos with pagination
   const {
@@ -115,7 +61,7 @@ function LatestVideosFeed({ currentVideoId, scrollContainerRef }: RelatedVideosF
       
       const rawData = (response as any).result || response.data || [];
       
-      // Filter out current video and ad video
+      // Filter out the current video and the old house ad post
       const filtered = rawData.filter((nft: any) => {
         const id = String(nft.tokenId || nft.id);
         return id !== currentVideoId && id !== AD_POST_ID;
@@ -183,7 +129,7 @@ function LatestVideosFeed({ currentVideoId, scrollContainerRef }: RelatedVideosF
     return () => observer.disconnect();
   }, [handleLoadMore, scrollContainerRef, videosLoading, videos.length]);
 
-  const isLoading = adLoading || videosLoading;
+  const isLoading = videosLoading;
 
   if (isLoading && videos.length === 0) {
     return (
@@ -195,17 +141,6 @@ function LatestVideosFeed({ currentVideoId, scrollContainerRef }: RelatedVideosF
 
   return (
     <div data-feed-root className="flex flex-col gap-4 pt-[30px]">
-      {/* First slot: served POVR ad; falls back to the house ad NFT */}
-      {servedAd ? (
-        <div className="relative rounded-xl border border-white/[0.12] bg-white/[0.03] p-3">
-          <SponsoredAdCard ad={servedAd} />
-        </div>
-      ) : adVideo ? (
-        <div className="relative rounded-xl border border-white/[0.12] bg-white/[0.03] p-3">
-          <VideoCard video={{ ...toVideoItem(adVideo), isAd: true }} disableAutoplay />
-        </div>
-      ) : null}
-
       {/* Latest Videos */}
       {videos.map((video) => compact ? (
         <FeedListCard key={video.id} entry={{ type: 'video', data: video }} />
