@@ -1,9 +1,14 @@
-import { useEffect, useReducer, useRef, type RefObject } from 'react';
+import { useEffect, useLayoutEffect, useReducer, useRef, type RefObject } from 'react';
 import { isFeedScrolling, subscribeFeedScrollSettled } from '@/lib/feed-scroll-activity';
 
 const displayed = new Map<string, number>();
 const subscriptions = new Map<Element, Set<(visible: boolean) => void>>();
 let observer: IntersectionObserver | undefined;
+
+function remember(key: string, ratio: number) {
+  displayed.set(key, ratio);
+  if (displayed.size > 1000) displayed.delete(displayed.keys().next().value!);
+}
 
 /**
  * Reserve a frame as it approaches the screen and reuse it on scroll-back.
@@ -19,22 +24,30 @@ export function useFeedFrameAspect(key: string, candidate: number, element: RefO
   const allowCorrection = enabled && measured !== undefined;
   if (allowCorrection && measured != null && Number.isFinite(measured) && measured > 0 && !isFeedScrolling()) {
     frame.current.ratio = measured;
-    displayed.set(key, measured);
-    if (displayed.size > 1000) displayed.delete(displayed.keys().next().value!);
+    remember(key, measured);
   }
   if (enabled && frame.current.preparing && !displayed.has(key) && !isFeedScrolling()) frame.current.ratio = valid;
   const [, update] = useReducer(value => value + 1, 0);
   const pendingMeasurement = useRef(measured);
   pendingMeasurement.current = measured;
-  useEffect(() => {
-    // Track motion for fixed frames too. A late poster can arrive between
-    // crossing the viewport and the next IntersectionObserver delivery.
+  useLayoutEffect(() => {
     if (!enabled) return;
-    return subscribeFeedScrollSettled(() => {
+    // Virtualization can remove the card before the visibility callback.
+    // Keep its prepared size across recycled rows, even during a fast fling.
+    const mounted = frame.current;
+    const reserve = () => {
+      if (!displayed.has(key)) remember(key, mounted.ratio);
+    };
+    if (isFeedScrolling()) reserve();
+    const unsubscribe = subscribeFeedScrollSettled(() => {
       if (!allowCorrection) return;
       const ratio = pendingMeasurement.current;
       if (ratio != null && Number.isFinite(ratio) && ratio > 0 && displayed.get(key) !== ratio) update();
-    });
+    }, reserve);
+    return () => {
+      reserve();
+      unsubscribe();
+    };
   }, [key, enabled, allowCorrection]);
 
   useEffect(() => {
@@ -54,8 +67,7 @@ export function useFeedFrameAspect(key: string, candidate: number, element: RefO
         // Before the first observer delivery, conservatively retain the initial
         // frame. A cached bitmap may decode before visibility is reported.
         if (!displayed.has(key)) {
-          displayed.set(key, next.preparing && !isFeedScrolling() ? latest.current.candidate : next.ratio);
-          if (displayed.size > 1000) displayed.delete(displayed.keys().next().value!);
+          remember(key, next.preparing && !isFeedScrolling() ? latest.current.candidate : next.ratio);
         }
         next.preparing = false;
       } else {
