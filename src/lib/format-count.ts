@@ -7,7 +7,8 @@
  * The K / M / B form is the same in every language on purpose: feed items keep
  * their counts as these strings and parseFormattedCount reads them back.
  */
-const compact = new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 });
+// Copy and translation setup import this module even on screens with no counts.
+let compact: Intl.NumberFormat | undefined;
 
 /** A plain number: "1200", "1,200", "1 200", "12.5". Anything else is left as it is. */
 const NUMERIC = /^-?\d{1,3}(?:[,\s  ]\d{3})+$|^-?\d+(?:\.\d+)?$/;
@@ -24,6 +25,7 @@ export function formatCount(value: number | string | null | undefined): string {
   }
   if (!Number.isFinite(n)) return '0';
   if (Math.abs(n) < 1000) return String(Number.isInteger(n) ? n : Math.round(n * 100) / 100);
+  compact ??= new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 });
   return compact.format(n);
 }
 

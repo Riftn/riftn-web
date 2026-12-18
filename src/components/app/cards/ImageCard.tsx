@@ -49,6 +49,7 @@ import BookOpen from "@/components/ui/cut-icons/docs";
 
 import Download from "@/components/ui/cut-icons/download";
 import ChevronRight from "@/components/ui/cut-icons/next";
+import { MediaControlIcon } from "@/components/app/video/MediaControlIcon";
 import MessageSquare from "@/components/ui/cut-icons/messages";
 import MessageCircle from "@/components/ui/cut-icons/messages";
 import Gem from "@/components/ui/cut-icons/diamond";
@@ -681,10 +682,11 @@ function ImageCarousel({
               data-on-media
               data-keep-dark
               style={arrowTop}
-              className="hidden lg:flex absolute left-2 top-1/2 -translate-y-1/2 w-10 h-10 rounded-xl bg-black/55 backdrop-blur-[24px] backdrop-saturate-[180%] border border-white/25 shadow-[0_2px_12px_rgba(0,0,0,0.35)] items-center justify-center text-white hover:bg-black/70 transition-colors"
+              data-media-icon
+              className="hidden lg:flex absolute left-2 top-1/2 -translate-y-1/2 w-10 h-10 items-center justify-center text-white"
               aria-label={_copy("copy.f0a859a7ecd7", { defaultValue: "Previous image" })}
             >
-              <ChevronLeft className="w-5 h-5" />
+              <MediaControlIcon icon={ChevronLeft} size={26} />
             </button>
           )}
           {currentIndex < images.length - 1 && (
@@ -693,10 +695,11 @@ function ImageCarousel({
               data-on-media
               data-keep-dark
               style={arrowTop}
-              className="hidden lg:flex absolute right-2 top-1/2 -translate-y-1/2 w-10 h-10 rounded-xl bg-black/55 backdrop-blur-[24px] backdrop-saturate-[180%] border border-white/25 shadow-[0_2px_12px_rgba(0,0,0,0.35)] items-center justify-center text-white hover:bg-black/70 transition-colors"
+              data-media-icon
+              className="hidden lg:flex absolute right-2 top-1/2 -translate-y-1/2 w-10 h-10 items-center justify-center text-white"
               aria-label={_copy("copy.a4903f732746", { defaultValue: "Next image" })}
             >
-              <ChevronRight className="w-5 h-5" />
+              <MediaControlIcon icon={ChevronRight} size={26} />
             </button>
           )}
         </>

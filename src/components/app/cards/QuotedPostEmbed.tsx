@@ -6,6 +6,7 @@ import { useTranslation as _useCopy } from 'react-i18next';
  * Shows inside a bordered card with author info, content preview, and optional media thumbnail.
  */
 
+import { MediaControlIcon } from '@/components/app/video/MediaControlIcon';
 import { memo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
@@ -164,15 +165,15 @@ export function QuotedPostMedia({ post, className, prominent = false, overlay }:
       )}
       {!gated && showPlay && (
         <div className="absolute inset-0 flex items-center justify-center">
-          <div className="w-10 h-10 rounded-full bg-black/60 backdrop-blur-sm flex items-center justify-center">
-            <Play className="w-5 h-5 text-white fill-white ml-0.5" />
-          </div>
+          <span data-on-media className="flex items-center justify-center text-white">
+            <MediaControlIcon icon={Play} size={28} />
+          </span>
         </div>
       )}
       {!gated && hasImage && imageCount > 1 && (
-        <div className="absolute top-2 right-2 bg-black/60 backdrop-blur-sm rounded-lg px-2 py-1 flex items-center gap-1">
-          <Images className="w-3.5 h-3.5 text-white" />
-          <span className="text-xs text-white font-medium">{formatCount(imageCount)}</span>
+        <div data-on-media className="absolute top-2 right-2 px-1 py-0.5 flex items-center gap-1">
+          <MediaControlIcon icon={Images} size={14} />
+          <span data-media-label className="text-xs text-white font-semibold">{formatCount(imageCount)}</span>
         </div>
       )}
       {!gated && overlay && <div className="absolute bottom-0 left-0 max-w-full">{overlay}</div>}

@@ -494,13 +494,15 @@ function MobileCreatorInfo({
               {/* PPV Badge - icon only on mobile */}
               {isPPV && ppvPrice && (
                 <button 
-                  className="flex items-center justify-center bg-black/40 backdrop-blur-[24px] backdrop-saturate-[180%] w-7 h-7 rounded-lg border border-white/10 hover:bg-black/60 transition-colors"
+                  data-media-icon
+                  data-on-media
+                  className="flex items-center justify-center w-8 h-8"
                   onClick={(e) => {
                     e.stopPropagation();
                     setShowPPVDrawer(true);
                   }}
                 >
-                  <Ticket className="w-4 h-4 text-white" />
+                  <MediaControlIcon icon={Ticket} size={18} />
                 </button>
               )}
               
@@ -525,13 +527,15 @@ function MobileCreatorInfo({
               {/* Locked Badge - icon only on mobile */}
               {isLocked && (
                 <button 
-                  className="flex items-center justify-center bg-black/40 backdrop-blur-[24px] backdrop-saturate-[180%] w-7 h-7 rounded-lg border border-white/10 hover:bg-black/60 transition-colors"
+                  data-media-icon
+                  data-on-media
+                  className="flex items-center justify-center w-8 h-8"
                   onClick={(e) => {
                     e.stopPropagation();
                     setShowLockedDrawer(true);
                   }}
                 >
-                  <Lock className="w-4 h-4 text-white" />
+                  <MediaControlIcon icon={Lock} size={18} />
                 </button>
               )}
             </div>
