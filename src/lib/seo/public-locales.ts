@@ -1,5 +1,6 @@
 import manifest from '@/i18n/public-locales.json';
 import { canonicalPath, SITE_URL } from './route-meta';
+import { localeDocumentPath } from './locale-routes.js';
 
 export interface PublicPageLocale {
   title: string;
@@ -24,7 +25,8 @@ export function localizedPageUrl(pathname: string, lang: string): string {
 export function publicPageAsset(pathname: string, lang: string): string | null {
   const route = publicPagePath(pathname);
   if (!publicPageLanguages(route).includes(lang)) return null;
-  return `/locale-pages/${manifest.version}/${lang}/${route === '/' ? 'index' : route.slice(1)}.json`;
+  const id = localeDocumentPath(route);
+  return `/locale-pages/${manifest.version}/${lang}/${id === '/' ? 'index' : id.slice(1)}.json`;
 }
 export function writeLanguageAlternates(pathname: string, lang: string, indexable: boolean): void {
   document.head.querySelectorAll('link[rel="alternate"][hreflang]').forEach(node => node.remove());
