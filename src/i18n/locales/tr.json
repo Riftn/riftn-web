@@ -1597,6 +1597,10 @@
     "seoDescription": "Riftn gönderilerinin bu hafta aldığı görüntülenme, beğeni ve bahşişleri gün gün, geçen haftayla karşılaştırarak gör."
   },
   "nav": {
+    "profileMenu": "Profil menüsü",
+    "personalTools": "Kişisel araçlar",
+    "creationTools": "İçerik üreticisi ve işletme araçları",
+    "settingsPrivacy": "Ayarlar ve gizlilik",
     "nftMarket": "NFT'ler ve Parçalar",
     "dropToPinHome": "Ana sayfaya sabitlemek için buraya bırak",
     "dropToUnpinHome": "Ana sayfadan kaldırmak için buraya bırak",

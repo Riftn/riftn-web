@@ -608,7 +608,9 @@ export function ProfileHeader({
           {showDetails && !colourful && walletButton}
           
           {profile.bio && (
-            <TranslatableText publicContent text={translatedBio || profile.bio} className="profile-summary-bio mt-3 text-white/90 text-base leading-6 block" as="p" />
+            <TranslatableText publicContent text={translatedBio || profile.bio} as="p"
+              className={cn("profile-summary-bio mt-3 text-white/90 text-base leading-6",
+                theme === 'scroller' && !expanded ? 'line-clamp-3' : 'block')} />
           )}
           {showDetails && <>
           {/* The song under the bio: tap to play; may start by itself for visitors. */}
