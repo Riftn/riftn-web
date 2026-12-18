@@ -175,7 +175,8 @@ describe('video tap zones', () => {
       videoContainer: { getBoundingClientRect: () => ({ left: 0, top: 0, width: 400, height: 800 }) },
       lastVideoTap: { current: null }, undoPlayPause: vi.fn(),
       setOverlaysHidden: vi.fn(), setAutoHidden: vi.fn(), setIsPaused: vi.fn(),
-      setIsDescriptionExpanded: vi.fn(), setShowPlayIndicator: vi.fn(), setTimeout: () => 1, ...overrides,
+      setIsDescriptionExpanded: vi.fn(), setShowPlayIndicator: vi.fn(), setTimeout: () => 1,
+      clearTimeout: () => undefined, pendingPause: { current: null }, PAUSE_TAP_DELAY_MS: 250, isPaused: false, ...overrides,
     };
     const toggle = source.slice(source.indexOf('  const lastToggleTookEffect ='), source.indexOf('  const undoPlayPause ='));
     const tap = source.slice(source.indexOf('  const handleVideoTap ='), source.indexOf('  /**\n   * Clear the chrome once'));
@@ -186,10 +187,26 @@ describe('video tap zones', () => {
   }
 
   it.each([{ overlaysHidden: true }, { overlaysHidden: false }])('a centre tap plays/pauses and leaves the buttons alone: %o', (state) => {
-    const v = taps(state);
+    const v = taps({ ...state, setTimeout: (run: () => void) => { run(); return 1; } });
     v.handleVideoTap({ clientX: 200, clientY: 400 });
     expect(v.setIsPaused).toHaveBeenCalledTimes(1);
     expect(v.setOverlaysHidden).not.toHaveBeenCalled();
+  });
+
+  it('a centre double tap never pauses: the pause waits and tap two drops it', () => {
+    const pending: Array<() => void> = [];
+    const v = taps({ setTimeout: (run: () => void) => { pending.push(run); return 1; } });
+    v.handleVideoTap({ clientX: 200, clientY: 400 });
+    expect(v.setIsPaused).not.toHaveBeenCalled();
+    v.undoVideoTap();
+    expect(v.undoPlayPause).not.toHaveBeenCalled();
+    expect(v.pendingPause.current).toBeNull();
+  });
+
+  it('a centre tap on a paused short plays at once', () => {
+    const v = taps({ isPaused: true });
+    v.handleVideoTap({ clientX: 200, clientY: 400 });
+    expect(v.setIsPaused).toHaveBeenCalledTimes(1);
   });
 
   it('a tap outside the centre hides every button without pausing', () => {

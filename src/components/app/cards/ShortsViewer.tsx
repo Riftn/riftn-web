@@ -407,6 +407,8 @@ const SNAP_BACK_SPRING = { type: 'spring', stiffness: 520, damping: 28, mass: 1 
 const RESTORE_ZONE_TOP = 0.61; // 30% -> 24% of the frame: 20% smaller.
 const RESTORE_ZONE_BOTTOM = 0.85;
 
+/** How long a pause tap waits for a second tap (a like) before it pauses. */
+const PAUSE_TAP_DELAY_MS = 250;
 // The play/pause target: the middle third of the frame on both axes. A tap
 // outside it hides or shows the buttons instead.
 const PAUSE_ZONE_START = 1 / 3;
@@ -1784,6 +1786,12 @@ export function ShortsViewer({ scrollerHeader, onFeedMenu, onPullRefresh, feedOp
    * plays and pauses. Anywhere else clears every button off the video for an
    * immersive view, and the next tap there brings them all back.
    */
+  // A tap that would pause waits a moment: a second tap inside it is a like,
+  // and the short should never stop for a like. Resuming stays instant.
+  const pendingPause = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => {
+    if (pendingPause.current) clearTimeout(pendingPause.current);
+  }, []);
   const handleVideoTap = useCallback((event?: React.PointerEvent) => {
     const frame = videoContainer?.getBoundingClientRect();
     const x = event && frame?.width ? (event.clientX - frame.left) / frame.width : 0.5;
@@ -1793,7 +1801,16 @@ export function ShortsViewer({ scrollerHeader, onFeedMenu, onPullRefresh, feedOp
       y >= PAUSE_ZONE_START && y <= PAUSE_ZONE_END;
     if (inPauseZone) {
       lastVideoTap.current = { kind: 'pause' };
-      togglePlayPause();
+      if (pendingPause.current) clearTimeout(pendingPause.current);
+      pendingPause.current = null;
+      if (isPaused) {
+        togglePlayPause();
+        return;
+      }
+      pendingPause.current = setTimeout(() => {
+        pendingPause.current = null;
+        togglePlayPause();
+      }, PAUSE_TAP_DELAY_MS);
       return;
     }
     lastVideoTap.current = { kind: 'chrome', overlaysHidden, autoHidden };
@@ -1801,7 +1818,7 @@ export function ShortsViewer({ scrollerHeader, onFeedMenu, onPullRefresh, feedOp
     setOverlaysHidden(hide);
     setAutoHidden(false);
     if (hide) setIsDescriptionExpanded(false);
-  }, [videoContainer, overlaysHidden, autoHidden, togglePlayPause]);
+  }, [videoContainer, overlaysHidden, autoHidden, togglePlayPause, isPaused]);
 
   /** The second tap of a double tap turned the first into a like: undo it. */
   const undoVideoTap = useCallback(() => {
@@ -1809,6 +1826,12 @@ export function ShortsViewer({ scrollerHeader, onFeedMenu, onPullRefresh, feedOp
     lastVideoTap.current = null;
     if (!last) return;
     if (last.kind === 'pause') {
+      if (pendingPause.current) {
+        // The pause had not happened yet: drop it, nothing to put back.
+        clearTimeout(pendingPause.current);
+        pendingPause.current = null;
+        return;
+      }
       undoPlayPause();
       return;
     }
