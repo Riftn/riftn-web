@@ -20,6 +20,58 @@ export const DEHUB_APP_LINKS = {
   whatIsDehub: `${APP_URL}/guides/what-is-dehub`,
 };
 
+const stores = [DEHUB_APP_LINKS.googlePlay, DEHUB_APP_LINKS.appStore];
+
+export const RIFTN_APP_IDENTITY = {
+  significantLink: stores,
+  about: {
+    '@type': 'Thing',
+    name: 'Riftn',
+    alternateName: ['Riftn app', 'DeHub'],
+    url: APP_URL,
+    sameAs: stores,
+  },
+};
+
+// Keep the publisher names exactly as they appear in each storefront.
+const storeGuides = {
+  en: {
+    lookup: 'The official Riftn app ends in “n”. Look for DeLabs LTD on the App Store and Riftn as the developer on Google Play.',
+    question: 'Riftn vs Rift Chat — which app do I need?',
+    answer: 'Choose Riftn to follow creators, watch live video and join voice rooms with the same account you use on riftn.com. If you used DeHub, sign in with that account. Rift Chat by Rift Communications LLC is a separate app for chat and voice in groups called Shards.',
+  },
+  ar: {
+    lookup: 'للعثور على تطبيق Riftn الرسمي، تأكّد من وجود حرف n في نهاية الاسم. يظهر اسم المطوّر DeLabs LTD في App Store وRiftn في Google Play.',
+    question: 'أيّ تطبيق أختار، Riftn أم Rift Chat؟',
+    answer: 'اختر Riftn لمتابعة صنّاع المحتوى ومشاهدة البث المباشر والانضمام إلى الغرف الصوتية بحسابك على riftn.com. إذا كنت تستخدم DeHub، فسجّل الدخول بالحساب نفسه. أما Rift Chat من Rift Communications LLC فهو تطبيق منفصل للمحادثات النصية والصوتية في مجموعات تُسمّى Shards.',
+  },
+  es: {
+    lookup: 'Para encontrar la aplicación oficial de Riftn, fíjate en la «n» final. En el App Store, el desarrollador es DeLabs LTD. En Google Play aparece Riftn debajo del nombre de la aplicación.',
+    question: '¿Qué aplicación necesito, Riftn o Rift Chat?',
+    answer: 'Elige Riftn para seguir a creadores, ver vídeos en directo y entrar en salas de voz con tu cuenta de riftn.com. Si usabas DeHub, inicia sesión con esa misma cuenta. Rift Chat, de Rift Communications LLC, es otra aplicación para chatear y hablar en grupos llamados Shards.',
+  },
+  fr: {
+    lookup: 'Pour trouver l’application officielle Riftn, repérez le « n » final. L’App Store indique DeLabs LTD comme développeur. Sur Google Play, cherchez Riftn sous le nom de l’application.',
+    question: 'Quelle application choisir entre Riftn et Rift Chat ?',
+    answer: 'Choisissez Riftn pour suivre des créateurs, regarder des vidéos en direct et rejoindre des salons vocaux avec votre compte riftn.com. Si vous utilisiez DeHub, connectez-vous avec le même compte. Rift Chat, de Rift Communications LLC, est une autre application de discussion écrite et vocale dans des groupes appelés Shards.',
+  },
+  nl: {
+    lookup: 'Je herkent de officiële Riftn-app aan de laatste ‘n’. In de App Store staat DeLabs LTD als ontwikkelaar. Op Google Play staat Riftn onder de appnaam.',
+    question: 'Welke app heb ik nodig, Riftn of Rift Chat?',
+    answer: 'Kies Riftn om makers te volgen, livevideo’s te bekijken en mee te praten in audioruimtes met je account van riftn.com. Gebruikte je DeHub? Log dan in met datzelfde account. Rift Chat van Rift Communications LLC is een aparte app om te chatten en te praten in groepen die Shards heten.',
+  },
+  tr: {
+    lookup: 'Resmî Riftn uygulamasını bulmak için sondaki “n” harfine dikkat edin. App Store’da geliştirici olarak DeLabs LTD, Google Play’de ise uygulama adının altında Riftn yazar.',
+    question: 'Hangi uygulamayı seçmeliyim, Riftn mi Rift Chat mi?',
+    answer: 'İçerik üreticilerini takip etmek, canlı yayınları izlemek ve sesli odalara katılmak için riftn.com hesabınızla Riftn’i kullanın. Daha önce DeHub kullandıysanız aynı hesapla giriş yapın. Rift Communications LLC tarafından sunulan Rift Chat, Shards adlı gruplarda yazılı ve sesli sohbet için ayrı bir uygulamadır.',
+  },
+};
+
+export function riftnStoreGuide(language = 'en') {
+  const code = language.toLowerCase().split(/[-_]/)[0];
+  return Object.hasOwn(storeGuides, code) ? storeGuides[code] : storeGuides.en;
+}
+
 export const DEHUB_APP_PAGE = {
   path: '/dehub-app',
   title: 'Riftn App | Download for Android, iPhone & Web',
