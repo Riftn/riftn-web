@@ -285,12 +285,13 @@ html[data-theme="scroller"] :is([data-kit-section], [data-kit-pill], [data-kit-s
 }
 html[data-theme="scroller"] [data-scroller-rail] > * { flex-shrink: 0; }
 html[data-theme="scroller"] [data-scroller-rail] > [data-scroller-save] { order: 1; }
-html[data-theme="scroller"] [data-scroller-rail] > [data-scroller-share] { order: 2; }
-html[data-theme="scroller"] [data-scroller-rail] > [data-scroller-tip] { order: 3; }
-html[data-theme="scroller"] [data-scroller-rail] > [data-scroller-views] { order: 4; }
+html[data-theme="scroller"] [data-scroller-rail] > [data-scroller-views] { order: 2; }
+html[data-theme="scroller"] [data-scroller-rail] > [data-scroller-share] { order: 3; }
+html[data-theme="scroller"] [data-scroller-rail] > [data-scroller-tip] { order: 4; }
 html[data-theme="scroller"] [data-scroller-rail] > span { order: -1; }
 html[data-theme="scroller"] [data-scroller-rail] > div:first-child { order: -2; }
 html[data-theme="scroller"] [data-scroller-rail] > button,
+html[data-theme="scroller"] [data-scroller-rail] > [data-shorts-views],
 html[data-theme="scroller"] [data-scroller-rail] > span > button {
   display: flex; align-items: center; justify-content: center;
   flex-direction: column; width: 48px; min-height: 44px; gap: 2px;
@@ -299,6 +300,7 @@ html[data-theme="scroller"] [data-scroller-rail] > span > button {
 @media (max-width: 767px) {
   html[data-theme="scroller"] [data-scroller-rail] svg:not([data-lucide]) { width: 31px; height: 31px; }
   html[data-theme="scroller"] [data-scroller-rail] > button,
+  html[data-theme="scroller"] [data-scroller-rail] > [data-shorts-views],
   html[data-theme="scroller"] [data-scroller-rail] > span > button { width: 56px; min-height: 52px; gap: 3px; }
   html[data-theme="scroller"] [data-scroller-rail] .scroller-count { font-size: 13px; }
 }
@@ -339,7 +341,7 @@ html[data-theme="scroller"] [data-scroller-compact] {
   font-variant-numeric: tabular-nums;
 }
 html[data-theme="scroller"] [data-scroller-compact] :is(button, span) > svg { filter: drop-shadow(0 1px 3px #0009); }
-html[data-theme="scroller"] [data-scroller-compact] button > span { color: #fff; font-weight: 600; }
+html[data-theme="scroller"] [data-scroller-compact] :is(button, [data-shorts-views]) > span { color: #fff; font-weight: 600; }
 html[data-theme="scroller"] [data-scroller-compact] [data-scroller-save][aria-pressed=true] svg {
   color: var(--scroller-accent);
   fill: currentColor;
