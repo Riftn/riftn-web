@@ -39,28 +39,20 @@ html[data-theme='system'] [data-live-audience-section] [data-live-audience-row] 
   border-top: 1px solid rgb(255 255 255 / 0.08);
 }
 
-/* Follow on the live frame: a small + on the creator's face. Solid chrome
-   glass (an opaque fill under a glass sheen and rim), so the picture never
-   shows through it and it needs no backdrop blur, which iPhone Safari can't
-   afford over a playing live. Same on every theme: the live frame stays dark. */
+/* Keep Follow distinct from the white transport controls. */
 [data-live-follow] {
   position: absolute;
   right: -6px;
   bottom: -6px;
   width: 20px;
   height: 20px;
-  border-radius: 7px;
+  border-radius: 50%;
   display: grid;
   place-items: center;
   color: #fff;
-  background:
-    linear-gradient(180deg, rgb(255 255 255 / 0.32), rgb(255 255 255 / 0.06) 55%, rgb(255 255 255 / 0.16)),
-    rgb(39 39 42);
-  border: 1px solid rgb(255 255 255 / 0.5);
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.6),
-    inset 0 -1px 0 rgb(0 0 0 / 0.35),
-    0 1px 4px rgb(0 0 0 / 0.55);
+  background: #e51950;
+  border: 1px solid rgb(255 255 255 / 0.65);
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.45);
   transition: transform 150ms ease;
 }
 /* A finger-sized target around a 20px badge. */
@@ -70,3 +62,21 @@ html[data-theme='system'] [data-live-audience-section] [data-live-audience-row] 
   inset: -10px;
 }
 [data-live-follow]:active { transform: scale(0.9); }
+
+[data-live-overlay] .live-message-body {
+  font-size: max(15px, 0.9375rem);
+  line-height: 1.4;
+  color: #fff;
+}
+[data-live-overlay] [data-chat-row] {
+  width: fit-content;
+  max-width: 100%;
+  padding: 4px 8px;
+  background-color: rgb(0 0 0 / 0.34);
+  border-radius: 14px;
+}
+[data-live-overlay] [data-live-chat-box] { font-size: 16px; }
+[data-live-overlay] .live-row-actions button:is([data-room-tip], .backdrop-blur-md) {
+  border-radius: 999px;
+  background-color: rgb(15 15 18 / 0.68);
+}

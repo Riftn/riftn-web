@@ -110,6 +110,16 @@ export function useStreamChatJoins(streamId?: string, offline = false) {
     });
     // Gifted subscriptions: one line per checkout, however many it bought.
     const giftSubs = offline ? null : watchLiveRoomEvents(streamId, (event) => {
+      if (event.type === 'follow') {
+        const { address, displayName, username, avatarImageUrl } = event.user;
+        if (!displayName && !username) return;
+        push({
+          id: `follow:${streamId}:${address || username || displayName}`, type: 'follow',
+          address: address || '', username: displayName || username,
+          avatarUrl: avatarImageUrl || undefined, timestamp: new Date().toISOString(),
+        });
+        return;
+      }
       if (event.type === 'reaction') {
         const type = liveReactionType(event.reactionType);
         if (!type || !event.user.address) return;
