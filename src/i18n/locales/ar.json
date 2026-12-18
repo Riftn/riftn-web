@@ -1793,6 +1793,9 @@
     "heading": "خلاصة فيديو Riftn"
   },
   "shorts": {
+    "pollKicker": "استطلاع",
+    "openLink": "افتح الرابط",
+    "quoted": "اقتبس",
     "seoTitle": "مقاطع قصيرة: فيديوهات قصيرة على Riftn",
     "seoDescription": "تصفّح أحدث الفيديوهات القصيرة على Riftn: خلاصة عمودية قابلة للتمرير بالسحب على المنصة الاجتماعية مفتوحة المصدر التي يملكها مستخدموها، حيث يملك صنّاع المحتوى محتواهم.",
     "heading": "مقاطع Riftn القصيرة"
@@ -26509,6 +26512,16 @@
     "emptyOther": "تظهر البطاقات هنا عندما يملك هذا الحساب أجزاءً من منشور.",
     "cardCount_one": "{{value}} بطاقة",
     "cardCount_other": "{{value}} بطاقات",
+    "removeFromList": "إزالة من القائمة",
+    "removeFromListHint": "تخفيها من ملفك الشخصي. ستبقى ملكك.",
+    "showOnList": "إظهار في قائمتي",
+    "showOnListHint": "سيرى الزوار هذه البطاقة في ملفك الشخصي مجددًا.",
+    "removedFromList": "أُزيلت من قائمتك",
+    "backOnList": "عادت إلى قائمتك",
+    "listSaveFailed": "تعذّر الحفظ. حاول مرة أخرى.",
+    "hideRemoved": "إخفاء البطاقات المُزالة",
+    "showRemoved_one": "إظهار {{value}} مُزالة",
+    "showRemoved_other": "إظهار {{value}} مُزالة",
     "setsComplete_one": "{{value}} مجموعة مكتملة",
     "setsComplete_other": "{{value}} مجموعات مكتملة",
     "badgeTitle": "أكمل مجموعة {{name}}",

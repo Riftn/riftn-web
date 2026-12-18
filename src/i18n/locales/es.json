@@ -1793,6 +1793,9 @@
     "heading": "Feed de vídeos de Riftn"
   },
   "shorts": {
+    "pollKicker": "Encuesta",
+    "openLink": "Abrir enlace",
+    "quoted": "citó",
     "seoTitle": "Cortos: Vídeos cortos en Riftn",
     "seoDescription": "Desliza por los últimos vídeos cortos de Riftn: un feed vertical de cortos en la plataforma social de código abierto y propiedad de sus usuarios, donde los creadores son dueños de su contenido.",
     "heading": "Cortos de Riftn"
@@ -26431,6 +26434,16 @@
     "emptyOther": "Las cartas aparecen aquí cuando tiene fracciones de una publicación.",
     "cardCount_one": "{{value}} carta",
     "cardCount_other": "{{value}} cartas",
+    "removeFromList": "Quitar de la lista",
+    "removeFromListHint": "Lo oculta de tu perfil. Sigue siendo tuyo.",
+    "showOnList": "Mostrar en mi lista",
+    "showOnListHint": "Los visitantes vuelven a ver esta carta en tu perfil.",
+    "removedFromList": "Quitada de tu lista",
+    "backOnList": "De vuelta en tu lista",
+    "listSaveFailed": "No se pudo guardar. Inténtalo de nuevo.",
+    "hideRemoved": "Ocultar cartas quitadas",
+    "showRemoved_one": "Mostrar {{value}} quitada",
+    "showRemoved_other": "Mostrar {{value}} quitadas",
     "setsComplete_one": "{{value}} colección completa",
     "setsComplete_other": "{{value}} colecciones completas",
     "badgeTitle": "Completó la colección de {{name}}",

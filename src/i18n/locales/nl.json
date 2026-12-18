@@ -1793,6 +1793,9 @@
     "heading": "Riftn Videofeed"
   },
   "shorts": {
+    "pollKicker": "Peiling",
+    "openLink": "Link openen",
+    "quoted": "citeerde",
     "seoTitle": "Shorts: Korte video's op Riftn",
     "seoDescription": "Scrol door de nieuwste korte video's op Riftn: een verticale, swipebare Shorts-feed op het opensource sociale platform in handen van gebruikers, waar makers hun eigen content bezitten.",
     "heading": "Riftn-shorts"
@@ -26679,6 +26682,16 @@
     "emptyOther": "Kaarten verschijnen hier zodra dit account fracties van een post heeft.",
     "cardCount_one": "{{value}} kaart",
     "cardCount_other": "{{value}} kaarten",
+    "removeFromList": "Verwijderen uit lijst",
+    "removeFromListHint": "Verbergt hem op je profiel. Je bezit hem nog steeds.",
+    "showOnList": "Tonen in mijn lijst",
+    "showOnListHint": "Bezoekers zien deze kaart weer op je profiel.",
+    "removedFromList": "Verwijderd uit je lijst",
+    "backOnList": "Terug in je lijst",
+    "listSaveFailed": "Opslaan mislukt. Probeer het opnieuw.",
+    "hideRemoved": "Verwijderde kaarten verbergen",
+    "showRemoved_one": "{{value}} verwijderde tonen",
+    "showRemoved_other": "{{value}} verwijderde tonen",
     "setsComplete_one": "{{value}} set compleet",
     "setsComplete_other": "{{value}} sets compleet",
     "badgeTitle": "Set van {{name}} voltooid",
