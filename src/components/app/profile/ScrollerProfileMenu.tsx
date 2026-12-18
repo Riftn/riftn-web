@@ -4,6 +4,7 @@ import { ChevronRight, Menu } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { useAuth } from '@/contexts/AuthContext';
+import { OverlayContentPresent } from '@/hooks/use-overlay-lifetime';
 import { openStageModal } from '@/contexts/StageContext';
 import { NAV_ITEMS } from '@/constants/app.constants';
 import { useKidsModeLock } from '@/hooks/use-kids-mode';
@@ -20,10 +21,14 @@ export function ScrollerProfileMenu() {
       <SheetTrigger asChild>
         <button type="button" aria-label={t('profileDrawer.profileMenu')}
           className="pointer-events-auto absolute right-2 top-1 z-10 grid size-12 place-items-center text-foreground">
-          <Menu className="size-6" />
+          <span data-on-media data-keep-dark className="grid size-9 place-items-center rounded-full bg-black/65 text-white">
+            <Menu className="size-6" />
+          </span>
         </button>
       </SheetTrigger>
-      {open && <DrawerRows close={() => setOpen(false)} />}
+      <OverlayContentPresent.Consumer>
+        {present => present ? <DrawerRows close={() => setOpen(false)} /> : null}
+      </OverlayContentPresent.Consumer>
     </Sheet>
   );
 }
@@ -31,7 +36,20 @@ export function ScrollerProfileMenu() {
 function DrawerRows({ close }: { close: () => void }) {
   const { t } = useTranslation();
   const { walletAddress } = useAuth();
-  const start = useRef<{ x: number; y: number } | null>(null);
+  const start = useRef<{ x: number; y: number; dx: number } | null>(null);
+  const release = (panel: HTMLElement, cancel = false) => {
+    const drag = start.current;
+    start.current = null;
+    if (!drag?.dx) return;
+    if (!cancel && drag.dx > Math.min(90, panel.clientWidth / 4)) {
+      close();
+      return;
+    }
+    panel.style.removeProperty('translate');
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches && typeof panel.animate === 'function') {
+      panel.animate([{ translate: drag.dx + 'px' }, { translate: '0px' }], { duration: 180, easing: 'ease-out' });
+    }
+  };
   useKidsModeLock();
   const rows = filterNavItems(NAV_ITEMS, '', t, canManageAgents(walletAddress));
   const groups = groupMenuItems(rows.filter(item => item.label !== 'Wallet' && item.label !== 'Settings'));
@@ -47,17 +65,25 @@ function DrawerRows({ close }: { close: () => void }) {
   const row = 'flex min-h-12 w-full items-center gap-3 py-2 text-start text-base font-semibold leading-5 text-foreground hover:text-primary active:opacity-60';
   return (
     <SheetContent side="right" aria-describedby={undefined} data-scroller-drawer
-      className="!w-[85vw] !max-w-[420px] overflow-y-auto overscroll-contain !rounded-none !border-0 !bg-background px-6 pb-[calc(env(safe-area-inset-bottom)+24px)] pt-[calc(env(safe-area-inset-top)+14px)] !shadow-none !backdrop-blur-none motion-reduce:!animate-none"
+      className="touch-pan-y data-[state=open]:!duration-[280ms] data-[state=closed]:!duration-[215ms] !ease-out !w-[85vw] !max-w-[420px] overflow-y-auto overscroll-contain !rounded-none !border-0 !bg-background px-6 pb-[calc(env(safe-area-inset-bottom)+24px)] pt-[calc(env(safe-area-inset-top)+14px)] !shadow-none !backdrop-blur-none motion-reduce:!animate-none"
       onTouchStart={e => {
         const point = e.touches[0];
-        start.current = e.touches.length === 1 ? { x: point.clientX, y: point.clientY } : null;
+        start.current = e.touches.length === 1 ? { x: point.clientX, y: point.clientY, dx: 0 } : null;
       }}
-      onTouchEnd={e => {
-        const point = e.changedTouches[0];
-        const from = start.current;
-        start.current = null;
-        if (from && point && point.clientX - from.x > Math.max(70, 2 * Math.abs(point.clientY - from.y))) close();
-      }}>
+      onTouchMove={e => {
+        const drag = start.current;
+        if (!drag) return;
+        if (e.touches.length !== 1) return release(e.currentTarget, true);
+        const point = e.touches[0];
+        const dx = point.clientX - drag.x;
+        const dy = Math.abs(point.clientY - drag.y);
+        if (!drag.dx && dy > 10 && dy > dx) return release(e.currentTarget, true);
+        if (!drag.dx && dx < Math.max(12, dy * 2)) return;
+        drag.dx = Math.max(0, dx);
+        e.currentTarget.style.translate = drag.dx + 'px';
+      }}
+      onTouchCancel={e => release(e.currentTarget, true)}
+      onTouchEnd={e => release(e.currentTarget)}>
       <SheetTitle className="sr-only">{t('profileDrawer.profileMenu')}</SheetTitle>
       <nav aria-label={t('profileDrawer.profileMenu')} className="divide-y divide-border">
         {sections.filter(section => section.items.length > 0).map(section => (
