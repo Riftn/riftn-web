@@ -5,6 +5,11 @@
     "allHint": "Sapa rimanakuypi kikiykiq willakuyniykikunata llimpin. Rimanakuypa kikin llimpinmi aswan atipan.",
     "resetTheme": "Temapa ñawpaq llimpinman kutichiy"
   },
+  "composerKit": {
+    "discardMoment": "¿Kay pachata wikch'uykuchu?",
+    "days": "P'unchawkuna",
+    "hours": "Horakuna"
+  },
   "chat": {
     "invalidFile": "Kay chat yapasqataqa mana yanapakunchu.",
     "emptyFile": "Kay willañiqiqa ch'usaqmi.",
@@ -1188,6 +1193,7 @@
     "themeColor": "Unancha llimpi",
     "themeColorDesc": "Kay unanchapaq kikin llimpita akllay",
     "themeColorReset": "Kutichiy",
+    "scrollerMono": "Yana yuraq",
     "themeColorWhite": "Yuraq",
     "themeColorBlack": "Yana",
     "themeColorRainbow": "K'uychi",
@@ -21392,7 +21398,8 @@
     "kindChannel": "Kanal",
     "kindGroup": "Huñu...",
     "kindCommunity": "Ayllu",
-    "kindDirect": "Mana pantasqa",
+    "kindDirect": "Chiqan",
+    "unread": "Mana leesqa",
     "tooMany": "10 tabkama kayta atinki",
     "deleted": "{{name}} pichasqa"
   },

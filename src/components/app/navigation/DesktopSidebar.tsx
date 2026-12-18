@@ -6,6 +6,7 @@ import { useSessionText } from '@/hooks/use-session-text';
 import React, { Suspense, lazy, useState, useRef, useEffect, useLayoutEffect, useCallback, useMemo } from 'react';
 import { useLocation, useNavigate, NavLink } from 'react-router-dom';
 import { isHomePath } from '@/lib/home-path';
+import { menuPath } from '@/lib/menu-path';
 import { isHomeFeedRoute } from '@/lib/home-routes';
 import { useChristmasDay } from '../christmas/useChristmasDay';
 import { useTranslation } from 'react-i18next';
@@ -470,7 +471,7 @@ export function DesktopSidebar({ onPostClick, onSignOut }: DesktopSidebarProps) 
       setClickedPath((prev) => (prev === path ? prev : path));
     }, 0);
   }, []);
-  const activePath = clickedPath ?? location.pathname;
+  const activePath = menuPath(clickedPath ?? location.pathname);
   const isAIActive = activePath === '/app/assistant';
 
   const runFullSearch = useCallback(() => {
@@ -886,7 +887,7 @@ export function DesktopSidebar({ onPostClick, onSignOut }: DesktopSidebarProps) 
               <Suspense fallback={null}>
                 <ColourfulRail
                   walletAddress={walletAddress}
-                  currentPath={location.pathname}
+                  currentPath={activePath}
                   notificationCount={totalNotifUnread}
                   messageCount={messagesUnread}
                 />

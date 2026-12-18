@@ -5,6 +5,11 @@
     "allHint": "በእያንዳንዱ ውይይት ውስጥ የራስዎን መልዕክቶች ቀለም ይሰጣል። የውይይቱ የራሱ ቀለም አሁንም ያሸንፋል።",
     "resetTheme": "ወደ ገጽታው ነባሪ መልስ"
   },
+  "composerKit": {
+    "discardMoment": "ይህን አፍታ ይጣሉት?",
+    "days": "ቀናት",
+    "hours": "ሰዓታት"
+  },
   "chat": {
     "invalidFile": "የማይደገፍ የውይይት አባሪ።",
     "emptyFile": "ይህ ፋይል ባዶ ነው።",
@@ -1186,6 +1191,7 @@
     "themeColor": "የገጽታ ቀለም",
     "themeColorDesc": "ለዚህ ገጽታ ብጁ ቀለም ይምረጡ",
     "themeColorReset": "ዳግም አስጀምር",
+    "scrollerMono": "ጥቁር እና ነጭ",
     "themeColorWhite": "ነጭ",
     "themeColorBlack": "ጥቁር",
     "themeColorRainbow": "ቀስተ ደመና",
@@ -21404,6 +21410,7 @@
     "kindGroup": "ቡድን",
     "kindCommunity": "ማህበረሰብ",
     "kindDirect": "ቀጥታ",
+    "unread": "ያልተነበቡ",
     "tooMany": "እስከ 10 ትሮች ሊኖሩዎት ይችላሉ",
     "deleted": "{{name}} ተሰርዟል"
   },

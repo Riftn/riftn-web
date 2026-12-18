@@ -5,6 +5,11 @@
     "allHint": "Menehi werna pesenmu dhewe ing saben obrolan. Werna obrolan dhewe tetep diutamakake.",
     "resetTheme": "Balekake menyang gawan tema"
   },
+  "composerKit": {
+    "discardMoment": "Buwang momen iki?",
+    "days": "Dina",
+    "hours": "Jam"
+  },
   "chat": {
     "invalidFile": "Lampiran obrolan ora didhukung.",
     "emptyFile": "Berkas iki kosong.",
@@ -1189,6 +1194,7 @@
     "themeColor": "Warna tema",
     "themeColorDesc": "Pilih warna dhewe kanggo tema iki",
     "themeColorReset": "Balekake",
+    "scrollerMono": "Ireng putih",
     "themeColorWhite": "Putih",
     "themeColorBlack": "Ireng",
     "themeColorRainbow": "Kluwung",
@@ -21372,7 +21378,8 @@
     "kindChannel": "Kanal",
     "kindGroup": "Golongan",
     "kindCommunity": "Komunitas",
-    "kindDirect": "langsung",
+    "kindDirect": "Langsung",
+    "unread": "Durung diwaca",
     "tooMany": "Sampeyan bisa duwe nganti 10 tab",
     "deleted": "{{name}} wis dibusak"
   },

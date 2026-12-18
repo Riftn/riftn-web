@@ -5,6 +5,11 @@
     "allHint": "Ó ń fi àwọ̀ sí àwọn ìfiránṣẹ́ rẹ ní gbogbo ìjíròrò. Àwọ̀ ìjíròrò fúnra rẹ̀ ṣì ń borí.",
     "resetTheme": "Dá padà sí àwọ̀ àkọ́kọ́ àkòrí"
   },
+  "composerKit": {
+    "discardMoment": "Ṣé kí a jù àkókò yìí nù?",
+    "days": "Ọjọ́",
+    "hours": "Wákàtí"
+  },
   "chat": {
     "invalidFile": "A kò ṣe àtìlẹ́yìn fún àsomọ́ ìwíregbè yìí.",
     "emptyFile": "Fáìlì yìí ṣófo.",
@@ -1188,6 +1193,7 @@
     "themeColor": "Àwọ̀ àkòrí",
     "themeColorDesc": "Yan àwọ̀ àkànṣe fún àkòrí yìí",
     "themeColorReset": "Tún ṣe",
+    "scrollerMono": "Dúdú àti funfun",
     "themeColorWhite": "Funfun",
     "themeColorBlack": "Dúdú",
     "themeColorRainbow": "Òṣùmàrè",
@@ -21363,6 +21369,7 @@
     "kindGroup": "Ikọ̀",
     "kindCommunity": "Àwùjọ",
     "kindDirect": "Tààrà",
+    "unread": "Tí a kò kà",
     "tooMany": "O lè ní táàbù tó tó 10",
     "deleted": "A ti pa {{name}} rẹ́"
   },

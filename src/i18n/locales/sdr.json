@@ -5,6 +5,11 @@
     "allHint": "हर चैट में आपके अपने संदेशों को रंग देता है। किसी चैट का अपना रंग फिर भी प्राथमिक रहता है।",
     "resetTheme": "थीम के डिफ़ॉल्ट पर रीसेट करें"
   },
+  "composerKit": {
+    "discardMoment": "ई पल के छोइड़ देबा?",
+    "days": "दिन",
+    "hours": "घंटा"
+  },
   "chat": {
     "invalidFile": "यह चैट अटैचमेंट समर्थित नहीं है।",
     "emptyFile": "यह फ़ाइल खाली है।",
@@ -1260,6 +1265,7 @@
     "themeColor": "थीम कर रंग",
     "themeColorDesc": "ई थीम ले आपन पसंद कर रंग चुना",
     "themeColorReset": "assistant",
+    "scrollerMono": "करिया आउर उजर",
     "themeColorWhite": "उजर",
     "themeColorBlack": "करिया",
     "themeColorRainbow": "इंद्रधनुस",
@@ -21354,6 +21360,7 @@
     "kindGroup": "ग्रुप",
     "kindCommunity": "समुदाय",
     "kindDirect": "सीधा",
+    "unread": "बिना पढ़ल",
     "tooMany": "तोंय 10 टैब तक रख सकथिस",
     "deleted": "{{name}} मेटाल गेलक"
   },

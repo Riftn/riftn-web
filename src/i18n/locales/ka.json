@@ -5,6 +5,11 @@
     "allHint": "აფერადებს თქვენს შეტყობინებებს ყველა ჩატში. ჩატის საკუთარი ფერი მაინც უპირატესია.",
     "resetTheme": "თემის ნაგულისხმევზე დაბრუნება"
   },
+  "composerKit": {
+    "discardMoment": "გავაუქმოთ ეს მომენტი?",
+    "days": "დღეები",
+    "hours": "საათები"
+  },
   "chat": {
     "invalidFile": "ჩატის დანართი არ არის მხარდაჭერილი.",
     "emptyFile": "ეს ფაილი ცარიელია.",
@@ -1189,6 +1194,7 @@
     "themeColor": "თემის ფერი",
     "themeColorDesc": "აირჩიეთ საკუთარი ფერი ამ თემისთვის",
     "themeColorReset": "გადატვირთვა",
+    "scrollerMono": "შავ-თეთრი",
     "themeColorWhite": "თეთრი",
     "themeColorBlack": "შავი",
     "themeColorRainbow": "ცისარტყელა",
@@ -21399,6 +21405,7 @@
     "kindGroup": "დაჯგუფება",
     "kindCommunity": "საზოგადოება",
     "kindDirect": "პირდაპირი",
+    "unread": "წაუკითხავი",
     "tooMany": "შეგიძლიათ გქონდეთ 10-მდე ჩანართი",
     "deleted": "{{name}} წაიშალა"
   },

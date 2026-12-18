@@ -5,6 +5,11 @@
     "allHint": "প্রতিটি চ্যাটে আপনার নিজের বার্তার রং দেয়। কোনো চ্যাটের নিজস্ব রং তবুও প্রাধান্য পায়।",
     "resetTheme": "থিমের ডিফল্টে ফিরিয়ে দিন"
   },
+  "composerKit": {
+    "discardMoment": "ই মুহূর্ত বাদ দিতায়নি?",
+    "days": "দিন",
+    "hours": "ঘণ্টা"
+  },
   "chat": {
     "invalidFile": "এই চ্যাট সংযুক্তি সমর্থিত নয়।",
     "emptyFile": "এই ফাইলটি খালি।",
@@ -1192,6 +1197,7 @@
     "themeColor": "থিমর রঙ",
     "themeColorDesc": "এই থিমর লাগি একটা নিজস্ব রঙ বাছউক্কা",
     "themeColorReset": "রিসেট",
+    "scrollerMono": "সাদা-কালা",
     "themeColorWhite": "সাদা",
     "themeColorBlack": "কালা",
     "themeColorRainbow": "রংধনু",
@@ -21530,6 +21536,7 @@
     "kindGroup": "গ্রুপ করুন",
     "kindCommunity": "কমিউনিটি",
     "kindDirect": "সরাসরি",
+    "unread": "না পড়া",
     "tooMany": "তুমি সর্বোচ্চ 10টা ট্যাব রাখতে পারবায়",
     "deleted": "{{name}} মুছা অইছে"
   },

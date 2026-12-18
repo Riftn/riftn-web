@@ -5,6 +5,11 @@
     "allHint": "Hər söhbətdə öz mesajlarınızı rəngləyir. Söhbətin öz rəngi yenə üstündür.",
     "resetTheme": "Mövzunun standartına qaytar"
   },
+  "composerKit": {
+    "discardMoment": "Bu anı ləğv edək?",
+    "days": "Gün",
+    "hours": "Saat"
+  },
   "chat": {
     "invalidFile": "Dəstəklənməyən çat qoşması.",
     "emptyFile": "Bu fayl boşdur.",
@@ -1188,6 +1193,7 @@
     "themeColor": "Mövzu rəngi",
     "themeColorDesc": "Bu mövzu üçün fərdi rəng seçin",
     "themeColorReset": "Sıfırla",
+    "scrollerMono": "Ağ-qara",
     "themeColorWhite": "Ağ",
     "themeColorBlack": "Qara",
     "themeColorRainbow": "Göy qurşağı",
@@ -21375,6 +21381,7 @@
     "kindGroup": "Qruplaşdır",
     "kindCommunity": "İcma",
     "kindDirect": "Birbaşa",
+    "unread": "Oxunmamış",
     "tooMany": "Ən çox 10 tabınız ola bilər",
     "deleted": "{{name}} silindi"
   },

@@ -5,6 +5,11 @@
     "allHint": "為你在每個聊天中的訊息上色。單一聊天自己設定的顏色仍然優先。",
     "resetTheme": "恢復為主題預設"
   },
+  "composerKit": {
+    "discardMoment": "要捨棄這個瞬間嗎？",
+    "days": "天",
+    "hours": "小時"
+  },
   "chat": {
     "invalidFile": "不支援的聊天附件。",
     "emptyFile": "此檔案是空的。",
@@ -1209,6 +1214,7 @@
     "themeColor": "主題顏色",
     "themeColorDesc": "為此主題挑選自定義顏色",
     "themeColorReset": "重置",
+    "scrollerMono": "黑白",
     "themeColorWhite": "白色",
     "themeColorBlack": "黑色",
     "themeColorRainbow": "彩虹",
@@ -21386,7 +21392,8 @@
     "kindChannel": "頻道",
     "kindGroup": "群組",
     "kindCommunity": "社群",
-    "kindDirect": "私信",
+    "kindDirect": "私訊",
+    "unread": "未讀",
     "tooMany": "最多可以有 10 個標籤",
     "deleted": "已刪除 {{name}}"
   },

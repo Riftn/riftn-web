@@ -5,6 +5,11 @@
     "allHint": "Окрашивает ваши сообщения во всех чатах. Собственный цвет чата по-прежнему в приоритете.",
     "resetTheme": "Сбросить к цвету темы"
   },
+  "composerKit": {
+    "discardMoment": "Отменить этот момент?",
+    "days": "Дни",
+    "hours": "Часы"
+  },
   "chat": {
     "invalidFile": "Неподдерживаемое вложение в чате.",
     "emptyFile": "Этот файл пуст.",
@@ -1225,6 +1230,7 @@
     "themeColor": "Цвет темы",
     "themeColorDesc": "Выберите свой цвет для этой темы",
     "themeColorReset": "Сбросить",
+    "scrollerMono": "Чёрно-белый",
     "themeColorWhite": "Белый",
     "themeColorBlack": "Чёрный",
     "themeColorRainbow": "Радуга",
@@ -21409,6 +21415,7 @@
     "kindGroup": "Группа",
     "kindCommunity": "Сообщество",
     "kindDirect": "Личный",
+    "unread": "Непрочитанные",
     "tooMany": "Можно создать до 10 вкладок",
     "deleted": "{{name}} удалена"
   },

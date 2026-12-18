@@ -138,9 +138,9 @@ export default function BooksPage() {
 
   const coverRow = (title: string, books: Book[], more?: () => void) => books.length ? (
     <section className="mt-6">
-      <div className="mb-2 flex items-center justify-between">
-        <p className="text-[13px] font-semibold text-zinc-400">{title}</p>
-        {more ? <button type="button" onClick={more} className="text-[13px] font-semibold text-white">{tx('seeAll')}</button> : null}
+      <div className="mb-2 flex items-center justify-between gap-3">
+        <p className="min-w-0 truncate text-[13px] font-semibold text-zinc-400">{title}</p>
+        {more ? <button type="button" onClick={more} className="shrink-0 text-[13px] font-semibold text-white">{tx('seeAll')}</button> : null}
       </div>
       <div className="no-scrollbar -mx-3 flex gap-3 overflow-x-auto px-3 pb-1">
         {books.map((b) => (

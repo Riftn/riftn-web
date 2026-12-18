@@ -5,6 +5,11 @@
     "allHint": "Афарбоўвае вашы паведамленні ва ўсіх чатах. Уласны колер чата ўсё роўна мае перавагу.",
     "resetTheme": "Скінуць да стандартнага колеру тэмы"
   },
+  "composerKit": {
+    "discardMoment": "Адхіліць гэты момант?",
+    "days": "Дні",
+    "hours": "Гадзіны"
+  },
   "chat": {
     "invalidFile": "Непадтрымоўванае ўкладанне ў чат.",
     "emptyFile": "Гэты файл пусты.",
@@ -1189,6 +1194,7 @@
     "themeColor": "Колер тэмы",
     "themeColorDesc": "Выберыце ўласны колер для гэтай тэмы",
     "themeColorReset": "Скінуць",
+    "scrollerMono": "Чорна-белы",
     "themeColorWhite": "Белы",
     "themeColorBlack": "Чорны",
     "themeColorRainbow": "Вясёлка",
@@ -21394,6 +21400,7 @@
     "kindGroup": "Згрупаваць",
     "kindCommunity": "Супольнасць",
     "kindDirect": "Прамая",
+    "unread": "Непрачытаныя",
     "tooMany": "Можна мець да 10 укладак",
     "deleted": "{{name}} выдалена"
   },

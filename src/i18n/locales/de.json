@@ -5,6 +5,11 @@
     "allHint": "Färbt deine eigenen Nachrichten in jedem Chat. Die eigene Farbe eines Chats hat weiterhin Vorrang.",
     "resetTheme": "Auf Standard des Designs zurücksetzen"
   },
+  "composerKit": {
+    "discardMoment": "Diesen Moment verwerfen?",
+    "days": "Tage",
+    "hours": "Stunden"
+  },
   "chat": {
     "invalidFile": "Nicht unterstützter Chat-Anhang.",
     "emptyFile": "Diese Datei ist leer.",
@@ -1225,6 +1230,7 @@
     "themeColor": "Themenfarbe",
     "themeColorDesc": "Wähle eine eigene Farbe für dieses Thema",
     "themeColorReset": "Zurücksetzen",
+    "scrollerMono": "Schwarz-Weiß",
     "themeColorWhite": "Weiß",
     "themeColorBlack": "Schwarz",
     "themeColorRainbow": "Regenbogen",
@@ -21429,6 +21435,7 @@
     "kindChannel": "Kanal",
     "kindGroup": "Gruppe",
     "kindDirect": "Direkt",
+    "unread": "Ungelesen",
     "tooMany": "Du kannst bis zu 10 Tabs haben",
     "deleted": "{{name}} gelöscht"
   },

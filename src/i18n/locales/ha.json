@@ -5,6 +5,11 @@
     "allHint": "Yana canza launin saƙonninka a kowace hira. Launin hirar kanta har yanzu shi ke rinjaye.",
     "resetTheme": "Mayar da tsohon launin jigo"
   },
+  "composerKit": {
+    "discardMoment": "A watsar da wannan lokacin?",
+    "days": "Kwanaki",
+    "hours": "Awanni"
+  },
   "chat": {
     "invalidFile": "Ba a tallafa wa wannan haɗe-haɗen hira ba.",
     "emptyFile": "Wannan fayil ba komai a ciki.",
@@ -1184,6 +1189,7 @@
     "themeColor": "Launin jigo",
     "themeColorDesc": "Zaɓi launi na musamman don wannan jigon",
     "themeColorReset": "Sake saita",
+    "scrollerMono": "Baƙi da fari",
     "themeColorWhite": "Fari",
     "themeColorBlack": "Baƙi",
     "themeColorRainbow": "Bakan gizo",
@@ -21372,6 +21378,7 @@
     "kindGroup": "Rukunin",
     "kindCommunity": "Al'umma",
     "kindDirect": "Kai tsaye",
+    "unread": "Ba a karanta ba",
     "tooMany": "Za ka iya samun har zuwa shafuka 10",
     "deleted": "An share {{name}}"
   },

@@ -157,7 +157,12 @@ export function ProfileHeader({
   const { t } = useTranslation();
   // Colourful (karincatraders' profile, Requests 58430b4a): the wallet joins
   // the @handle line; colourful-profile.css does the rest of the look.
-  const colourful = useAppTheme().themeChoice === 'colourful';
+  const { theme, themeChoice } = useAppTheme();
+  const colourful = themeChoice === 'colourful';
+  const media = theme === 'scroller' || theme === 'immersive';
+  const [expanded, setExpanded] = useState(false);
+  useEffect(() => setExpanded(false), [profile.walletAddress, theme]);
+  const showDetails = !media || expanded;
   // The links pill sits in the card's bottom corner: on the mutuals row when
   // one shows, otherwise at the end of the Following/Followers line.
   const mutualFollowers = useMutualFollowers({ profileAddress: apiProfile?.walletAddress, enabled: !isViewingOwnProfile });
@@ -252,7 +257,7 @@ export function ProfileHeader({
   // On desktop the first pinned community with art dresses the header
   // instead of sitting in it as a card.
   const { data: pinnedCommunities = [] } = usePinnedCommunities(profile.walletAddress);
-  const featuredCommunity = featuredPinnedCommunity(pinnedCommunities);
+  const featuredCommunity = media ? null : featuredPinnedCommunity(pinnedCommunities);
   const [pinPickerOpen, setPinPickerOpen] = useState(false);
   const [pinMoreOpen, setPinMoreOpen] = useState(false);
   const hasMorePins = pinnedCommunities.filter(pin => pin.communities).length > 1;
@@ -336,9 +341,9 @@ export function ProfileHeader({
   })() : null;
 
   return (
-    <div data-profile-header data-profile-art={featuredCommunity ? true : undefined} data-keep-dark={featuredCommunity ? true : undefined} className="rounded-xl border border-white/[0.12] bg-white/[0.03] backdrop-blur-[24px] overflow-hidden relative">
+    <div data-profile-header data-media-profile={media ? theme : undefined} data-profile-art={featuredCommunity ? true : undefined} data-keep-dark={featuredCommunity ? true : undefined} className="rounded-xl border border-white/[0.12] bg-white/[0.03] backdrop-blur-[24px] overflow-hidden relative">
       {/* Cover Photo */}
-      {isFetchingProfile && !profile.coverUrl ? (
+      {(theme !== 'scroller' || expanded) && (isFetchingProfile && !profile.coverUrl ? (
         <Skeleton data-profile-cover className="aspect-[3/1] w-full bg-white/[0.06] rounded-none" />
       ) : (
         <button 
@@ -362,7 +367,7 @@ export function ProfileHeader({
           <span data-profile-cover-blur="deep" aria-hidden style={{ backgroundImage: `url("${coverSrc}")` }} />
           {savingImage === 'cover' && savingSpinner}
         </button>
-      )}
+      ))}
       {coverMenu.menu}
       {details}
       {avatarMenu.menu}
@@ -374,7 +379,7 @@ export function ProfileHeader({
         <div data-channel-controls className="relative -mt-12 sm:-mt-14 mb-1.5 flex items-end justify-between">
           <div className="relative [--profile-avatar-size:6rem] sm:[--profile-avatar-size:7rem] [--profile-avatar-radius:calc(var(--profile-avatar-size)/5)]" data-profile-avatar>
               <svg data-profile-pull-ring aria-hidden viewBox="0 0 100 100" preserveAspectRatio="none">
-                <rect x="2" y="2" width="96" height="96" rx="20%" pathLength="100" />
+                <rect x="2" y="2" width="96" height="96" rx={media ? "50%" : "20%"} pathLength="100" />
               </svg>
               <MomentFace address={apiProfile?.walletAddress ?? profile.walletAddress} name={profile.name} orbit className="rounded-avatar">
                 <span className="inline-flex align-top" data-live-orbit={lobby ? 'lg' : undefined} data-game-lobby>
@@ -520,8 +525,8 @@ export function ProfileHeader({
         </div>
 
         {/* Profile Info */}
-        <div>
-          <div className="flex flex-col">
+        <div data-profile-body>
+          <div data-profile-name className="flex flex-col">
             {/* The name owns the full width and may take two lines. Social
                 links used to share this row, so a long name was cut or
                 crushed beside them; they now sit as small icons at the
@@ -576,7 +581,7 @@ export function ProfileHeader({
                 {profile.handle}
               </button>
               {profile.verified && <VerifiedBadge className="w-5 h-5" />}
-              {profile.ensName && (
+              {showDetails && profile.ensName && (
                 /* Beside the handle, never instead of it: the username is what
                    this account is called, while the .eth name is a claim on
                    something that can be sold or left to expire. Copying gives
@@ -600,11 +605,12 @@ export function ProfileHeader({
             </div>
           </div>
           
-          {!colourful && walletButton}
+          {showDetails && !colourful && walletButton}
           
           {profile.bio && (
-            <TranslatableText publicContent text={translatedBio || profile.bio} className="mt-3 text-white/90 text-base leading-6 block" as="p" />
+            <TranslatableText publicContent text={translatedBio || profile.bio} className="profile-summary-bio mt-3 text-white/90 text-base leading-6 block" as="p" />
           )}
+          {showDetails && <>
           {/* The song under the bio: tap to play; may start by itself for visitors. */}
           <ProfileSong customs={profile.customs as Record<string, unknown> | undefined} isOwn={!!isViewingOwnProfile} profileKey={profile.walletAddress} />
           {/* What they're playing on Riftn right now, with Listen along. */}
@@ -631,6 +637,7 @@ export function ProfileHeader({
               onMoreOpenChange={setPinMoreOpen}
             />
           )}
+          </>}
           
           
 
@@ -686,12 +693,27 @@ export function ProfileHeader({
               {/* Riftn followers plus the counts of the creator's linked
                   socials (verified, else entered in the app). Absent until
                   one carries a count. */}
-              <TotalReachPill wallet={apiProfile?.walletAddress ?? profile.walletAddress} followers={profile.followers} customs={profile.customs} />
+              {media && apiProfile?.likesReceived != null && (
+                <div>
+                  <span className="font-bold text-white">{formatCount(apiProfile.likesReceived)}</span>
+                  <span className="text-zinc-500 ml-1">{t('profile.tabs.likes')}</span>
+                </div>
+              )}
+              {showDetails && <TotalReachPill wallet={apiProfile?.walletAddress ?? profile.walletAddress} followers={profile.followers} customs={profile.customs} />}
               {/* Colourful: the joined date joins the counts as one slim line (still plain text). */}
               {colourful && <span className="text-[13px] text-zinc-500"><JoinedInfo date={profile.joinedDate} /></span>}
             </div>
           ) : null}
 
+          {media && (
+            <button type="button" data-profile-expand aria-expanded={expanded} onClick={() => setExpanded(value => !value)}>
+              {expanded ? t('copy.4fdd3b6201a2', { defaultValue: 'less' }) : t('copy.187897ce0afc', { defaultValue: 'more' })}
+              <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden>
+                <path d={expanded ? 'm2 8 4-4 4 4' : 'm2 4 4 4 4-4'} stroke="currentColor" fill="none" strokeWidth="1.5" />
+              </svg>
+            </button>
+          )}
+          {showDetails && <>
           {/* Under the counts: the joined date, bio translate and the social links. */}
           <div data-profile-joined-row className="flex flex-wrap items-center gap-x-3 gap-y-2 mt-2 text-zinc-500 text-sm">
             {!(colourful && (!hideFollowerCounts || isViewingOwnProfile)) && <JoinedInfo date={profile.joinedDate} />}
@@ -741,6 +763,7 @@ export function ProfileHeader({
               <ProfilePetCard address={profile.walletAddress} own={!!isViewingOwnProfile} className="mt-4" />
             </Suspense>
           )}
+          </>}
         </div>
       </div>
 

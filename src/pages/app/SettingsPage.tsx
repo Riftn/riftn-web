@@ -315,7 +315,7 @@ import {
   type SettingsSearchHit,
 } from '@/lib/settings-search';
 import { useThemeToggle } from '@/hooks/use-theme-toggle';
-import { SCROLLER_COLORS, scrollerColor } from '@/lib/scroller-colors';
+import { SCROLLER_COLORS, SCROLLER_MONO_HUE, scrollerColor } from '@/lib/scroller-colors';
 import { useAppTheme, DEFAULT_THEME_HUES } from '@/contexts/ThemeContext';
 import { THEME_COLOR, isSpecialThemeColor } from '@/lib/theme-color';
 import { extractBrandColors } from '@/lib/brand-colors';
@@ -411,10 +411,20 @@ export default function SettingsPage({ initialTab }: { initialTab?: string } = {
   // `?highlight=geo-blocking` opens one specific setting — the same jump
   // search makes, reusable from a toast or a support reply. The tab it lives
   // in is looked up above, so the link only needs the one parameter.
+  // Settings can stay mounted between visits, so a later link (Edit Profile
+  // on a profile) has to move the tab too, not only the first one: it used to
+  // reopen whatever tab was left open, Appearance after a theme change.
+  const { search: locationSearch } = useLocation();
   useEffect(() => {
-    const anchor = new URLSearchParams(window.location.search).get('highlight');
+    const params = new URLSearchParams(locationSearch);
+    const requested = params.get('tab');
+    const anchor = params.get('highlight');
+    const tab = requested && tabs.some((entry) => entry.value === requested)
+      ? requested
+      : SETTINGS_SEARCH_INDEX.find((entry) => entry.anchor === anchor)?.tab;
+    if (tab && !initialTab) setActiveTab(tab);
     if (anchor && !immersiveSettings) revealSettingAnchor(anchor);
-  }, []);
+  }, [locationSearch, initialTab, immersiveSettings]);
 
   const { pending: isLoggingOut, requestSignOut, signOutDialog } = useAccountSignOut({
     onComplete: () => toast.success(t('settings.loggedOut')),
@@ -458,7 +468,7 @@ export default function SettingsPage({ initialTab }: { initialTab?: string } = {
             onPointerCancel={handleSettingsDragEnd}
           />
         )}
-        <div role="tablist" className="relative z-20 flex gap-[6px] overflow-x-auto scrollbar-hide sm:gap-2" onScroll={onSettingsTabScroll}>
+        <div role="tablist" data-settings-tabs="" className="relative z-20 flex gap-[6px] overflow-x-auto scrollbar-hide sm:gap-2" onScroll={onSettingsTabScroll}>
           {tabs.map((tab) => {
             const Icon = tab.icon;
             return (
@@ -2727,17 +2737,28 @@ function ScrollerColors() {
         </button>
       </div>
       <div role="group" aria-label={t('settings.themeColor')} className="mt-3 flex flex-wrap gap-2">
-        {SCROLLER_COLORS.map(color => (
-          <button key={color.hue} type="button" title={t(color.label, color.name)} aria-label={t(color.label, color.name)}
-            aria-pressed={color === selected} onClick={() => setThemeHue('scroller', color.hue)}
-            className="grid h-11 w-11 place-items-center rounded-full focus-visible:outline focus-visible:outline-offset-2 focus-visible:outline-white">
-            <span className="grid h-9 w-9 place-items-center rounded-full text-black" style={{ backgroundColor: color.hex }}>
-              {color === selected && <Check className="h-5 w-5" />}
-            </span>
-          </button>
-        ))}
+        {SCROLLER_COLORS.map(color => {
+          // Black and white (the default) is half of each, so it reads as its
+          // own choice on both Scroller and Scroller Light.
+          const mono = color.hue === SCROLLER_MONO_HUE;
+          return (
+            <button key={color.hue} type="button" title={t(color.label, color.name)} aria-label={t(color.label, color.name)}
+              aria-pressed={color === selected} onClick={() => setThemeHue('scroller', color.hue)}
+              className="grid h-11 w-11 place-items-center rounded-full focus-visible:outline focus-visible:outline-offset-2 focus-visible:outline-current">
+              <span data-keep-white={mono || undefined}
+                className={cn('grid h-9 w-9 place-items-center rounded-full text-black', mono && 'border border-zinc-500')}
+                style={{ background: mono ? 'linear-gradient(90deg, #fff 50%, #000 50%)' : color.hex }}>
+                {color === selected && (mono
+                  ? <span data-keep-white="" className="grid h-6 w-6 place-items-center rounded-full bg-white text-black"><Check className="h-4 w-4" /></span>
+                  : <Check className="h-5 w-5" />)}
+              </span>
+            </button>
+          );
+        })}
       </div>
-      <p className="mt-2 text-sm" style={{ color: selected.hex }}>{t(selected.label, selected.name)} · {selected.hex}</p>
+      <p className="mt-2 text-sm" style={selected.hue === SCROLLER_MONO_HUE ? undefined : { color: `var(--scroller-accent-ink, ${selected.hex})` }}>
+        {t(selected.label, selected.name)}{selected.hue === SCROLLER_MONO_HUE ? '' : ` · ${selected.hex}`}
+      </p>
     </div>
   );
 }
