@@ -32,6 +32,23 @@
 }
 [data-media-nav="immersive"] [data-nav-create] { border-radius: 50%; background: #292929; }
 
+[data-media-menu] {
+  border: 0;
+  border-radius: 16px 16px 0 0;
+  background-color: hsl(var(--background));
+  box-shadow: none;
+  backdrop-filter: none;
+}
+[data-media-menu] :is([data-menu-tile], [data-menu-folder], [data-menu-tabs], [data-menu-search-button], [data-menu-search], [data-menu-chip]) {
+  background-color: rgb(128 128 128 / 13%);
+  border-color: transparent;
+  box-shadow: none;
+  border-radius: 12px;
+}
+[data-media-menu] :is([data-menu-tile="active"], [data-menu-folder][aria-expanded="true"], [data-menu-tabs] [data-glass-indicator]) {
+  background-color: rgb(128 128 128 / 28%);
+}
+
 /* A cached Settings or Explore page should switch materials with Home. */
 html:is([data-theme="scroller"], [data-theme="immersive"]) :is([data-kit-pill], [data-kit-search-drawer], [data-feed-nav]) {
   border: 0 !important;
