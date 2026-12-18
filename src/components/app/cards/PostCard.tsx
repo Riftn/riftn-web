@@ -46,6 +46,7 @@ import { cn } from '@/lib/utils';
 import { CardHeader } from './CardHeader';
 import { PostHeaderBoostButton, PostHeaderOptionsButton } from './PostHeaderOptionsButton';
 import { useBoostedPost } from './boosted-post';
+import { FeedRepostedLine } from './FeedRepostedLine';
 import { MatureContentGate, useMatureGate } from './MatureContentGate';
 import { ContentWarningGate, useContentWarning } from './ContentWarningGate';
 import { ActionBar } from './ActionBar';
@@ -426,7 +427,7 @@ const PostCardBody = memo(function PostCard({ post, postPage, threadSlot, onOpen
         postId: post.id,
       });
 
-      const file = new File([blob], 'dehub-post.png', { type: 'image/png' });
+      const file = new File([blob], 'riftn-post.png', { type: 'image/png' });
       const postUrl = viewerShareUrl(`https://riftn.com${postOwnPath(post)}`);
 
       if (navigator.canShare?.({ files: [file] })) {
@@ -440,7 +441,7 @@ const PostCardBody = memo(function PostCard({ post, postPage, threadSlot, onOpen
       } else {
         const a = document.createElement('a');
         a.href = URL.createObjectURL(blob);
-        a.download = 'dehub-post.png';
+        a.download = 'riftn-post.png';
         a.click();
         URL.revokeObjectURL(a.href);
         toast.success(_copy("copy.c37f27200a86", { defaultValue: "Image downloaded" }));
@@ -502,6 +503,7 @@ const PostCardBody = memo(function PostCard({ post, postPage, threadSlot, onOpen
       onPointerDownCapture={warmPostPage}
       className="overflow-visible relative cursor-pointer isolate"
     >
+      {!stage && !postPage && <FeedRepostedLine tokenId={postTokenId} repostCount={post.stats.reposts} />}
       <div className={stage ? 'contents' : 'flex items-start min-w-0'}>
       {stage ? (
         /* Phone post page: no media to float on, so back / boost

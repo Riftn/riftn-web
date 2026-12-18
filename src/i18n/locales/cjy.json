@@ -1,4 +1,10 @@
 {
+  "chatBubble": {
+    "title": "气泡颜色",
+    "allTitle": "所有聊天的气泡颜色",
+    "allHint": "为你在每个聊天中的消息上色。单个聊天自己设置的颜色仍然优先。",
+    "resetTheme": "恢复为主题默认"
+  },
   "chat": {
     "invalidFile": "不支持的聊天附件。",
     "emptyFile": "此文件为空。",
@@ -686,6 +692,7 @@
     "gasSponsorshipFailed": "箇笔交易垫勿了。过歇再试试。"
   },
   "nav": {
+    "nftMarket": "NFT 和碎片",
     "launchpad": "发射台",
     "findWords": {
       "getTheApp": "下载应用，Android，iPhone，移动应用，安装，APK，桌面应用，电脑上安装，Windows，Mac",
@@ -807,6 +814,7 @@
     "reorderHintGroups": "按住并拖动任意图标即可重新排列，或者将其拖到另一个标签页上以进行移动"
   },
   "feed": {
+    "repostedBy": "{{name}} 转发了",
     "viewProfile": "查看 {{name}} 的个人资料",
     "home": "首页",
     "videos": "视频",
@@ -2349,6 +2357,9 @@
     "followBack": "回关"
   },
   "features": {
+    "savedFilter": "已收藏",
+    "savedEmptyTitle": "还没有收藏",
+    "savedEmptyBody": "点请求上的书签，把它留在这里。",
     "videoEditFailed": "无法导出此视频。点按取消以保留原视频。",
     "topBuilders": {
       "splitBreakdown": "{{shipped}} 个已发布 ({{sp}}) · {{votes}} 个点赞 ({{vp}}) · {{comments}} 条评论 ({{cp}}) · {{replies}} 条 Build 回复 ({{rp}})",
@@ -3454,6 +3465,8 @@
     "requestSeeIt": "在构建中查看"
   },
   "comments": {
+    "daysAgo_one": "{{count}} 天前",
+    "daysAgo_other": "{{count}} 天前",
     "attachUploadFailed": "无法附加该文件。请检查网络连接后重试。",
     "reportComment": "举报评论",
     "reportCommentTitle": "举报此评论",
@@ -4736,6 +4749,13 @@
     "goldenHourStarted": "Golden Hour 正在运行 {{minutes}} 分钟 — 你现在发布的任何内容都算双倍"
   },
   "work": {
+    "deadlinePresets": {
+      "h6": "6 小时",
+      "h12": "12 小时",
+      "d1": "1 天",
+      "d2": "2 天",
+      "w1": "1 周"
+    },
     "integrity": {
       "totalBudget": "总预算",
       "reputationNotice": "声誉支持此赏金。发布者直接支付接受的工作；支付记录在转账确认后。",
@@ -10221,6 +10241,33 @@
       "resetGeometry": "重置形状几何"
     },
     "elements": {
+      "category": {
+        "lines": "线条",
+        "arrows": "箭头",
+        "frames": "边框",
+        "bubbles": "对话气泡",
+        "badges": "徽章",
+        "stickers": "贴纸"
+      },
+      "preset": {
+        "rectangle": "矩形",
+        "circle": "圆形",
+        "triangle": "三角形",
+        "diamond": "菱形",
+        "polygon": "多边形",
+        "star": "星形",
+        "heart": "心形",
+        "cross": "十字",
+        "line": "线条",
+        "connector": "连接线",
+        "arrow": "箭头",
+        "frame": "边框",
+        "speechBubble": "对话气泡",
+        "burst": "爆炸",
+        "seal": "印章",
+        "ribbon": "丝带",
+        "sticker": "贴纸"
+      },
       "shapes": "形状",
       "hint": "点一下形状就能添加到页面。拖动两侧手柄能拉伸，拖动角能调整大小。",
       "downloadFile": "下载元素文件",
@@ -21486,5 +21533,13 @@
   "chatReactions": {
     "oneNamed": "{{name}} 对你的消息回应了 {{emoji}}",
     "one": "对你的消息回应了 {{emoji}}"
+  },
+  "hiddenAccounts": {
+    "title": "已静音、已屏蔽和不感兴趣",
+    "desc": "你静音或屏蔽的人，以及你少看其帖子的人",
+    "notInterested": "不感兴趣",
+    "notInterestedHint": "你会少看到这些人的帖子。他们不会收到通知。",
+    "notInterestedEmpty": "这里还没有人。",
+    "showAgain": "重新显示"
   }
 }

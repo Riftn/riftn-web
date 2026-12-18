@@ -1,4 +1,10 @@
 {
+  "chatBubble": {
+    "title": "말풍선 색상",
+    "allTitle": "모든 채팅의 말풍선 색상",
+    "allHint": "모든 채팅에서 내 메시지에 색을 입힙니다. 채팅별로 정한 색상이 우선합니다.",
+    "resetTheme": "테마 기본값으로 재설정"
+  },
   "chat": {
     "invalidFile": "지원되지 않는 채팅 첨부 파일입니다.",
     "emptyFile": "빈 파일입니다.",
@@ -780,6 +786,7 @@
     "gasSponsorshipFailed": "이 거래의 수수료를 대신 낼 수 없었습니다. 잠시 후 다시 시도해 주세요."
   },
   "nav": {
+    "nftMarket": "NFT 및 조각",
     "launchpad": "런치패드",
     "findWords": {
       "home": "홈, 피드, 타임라인, 최신 게시물, 추천, 팔로잉",
@@ -901,6 +908,7 @@
     "affiliate": "제휴"
   },
   "feed": {
+    "repostedBy": "{{name}}님이 재게시함",
     "viewProfile": "{{name}} 님의 프로필 보기",
     "home": "홈",
     "videos": "동영상",
@@ -2463,6 +2471,9 @@
     "followBack": "팔로우백"
   },
   "features": {
+    "savedFilter": "저장됨",
+    "savedEmptyTitle": "아직 저장한 항목이 없어요",
+    "savedEmptyBody": "요청의 북마크를 탭하면 여기에 보관돼요.",
     "videoEditFailed": "이 동영상을 내보낼 수 없습니다. 원본을 유지하려면 취소하세요.",
     "topBuilders": {
       "splitBreakdown": "{{shipped}}개 출시 ({{sp}}) · {{votes}}개 추천 ({{vp}}) · {{comments}}개 댓글 ({{cp}}) · {{replies}}개 Build 답글 ({{rp}})",
@@ -3572,6 +3583,8 @@
     "requestSeeIt": "빌드에서 보기"
   },
   "comments": {
+    "daysAgo_one": "{{count}}일 전",
+    "daysAgo_other": "{{count}}일 전",
     "attachUploadFailed": "파일을 첨부하지 못했어요. 연결 상태를 확인하고 다시 시도해 주세요.",
     "reportComment": "댓글 신고",
     "reportCommentTitle": "이 댓글 신고하기",
@@ -4854,6 +4867,13 @@
     "goldenHourStarted": "골든 아워 {{minutes}}분 동안 진행 중 — 지금 게시하는 모든 내용은 두 배로 계산됩니다."
   },
   "work": {
+    "deadlinePresets": {
+      "h6": "6시간",
+      "h12": "12시간",
+      "d1": "1일",
+      "d2": "2일",
+      "w1": "1주"
+    },
     "integrity": {
       "totalBudget": "총 예산",
       "reputationNotice": "이 보너스는 신뢰도에 의해 뒷받침됩니다. 게시자는 작업을 직접 지불합니다; 이체 확인 후 지불이 기록됩니다.",
@@ -10363,6 +10383,33 @@
       "resetGeometry": "도형 형상 재설정"
     },
     "elements": {
+      "category": {
+        "lines": "선",
+        "arrows": "화살표",
+        "frames": "프레임",
+        "bubbles": "말풍선",
+        "badges": "배지",
+        "stickers": "스티커"
+      },
+      "preset": {
+        "rectangle": "직사각형",
+        "circle": "원",
+        "triangle": "삼각형",
+        "diamond": "마름모",
+        "polygon": "다각형",
+        "star": "별",
+        "heart": "하트",
+        "cross": "십자",
+        "line": "선",
+        "connector": "연결선",
+        "arrow": "화살표",
+        "frame": "프레임",
+        "speechBubble": "말풍선",
+        "burst": "폭발",
+        "seal": "인장",
+        "ribbon": "리본",
+        "sticker": "스티커"
+      },
       "shapes": "도형",
       "hint": "도형을 클릭하면 페이지에 추가됩니다. 옆 핸들을 드래그하면 늘어나고, 모서리를 드래그하면 크기가 바뀝니다.",
       "downloadFile": "요소 파일 다운로드",
@@ -21373,5 +21420,13 @@
   "chatReactions": {
     "oneNamed": "{{name}}님이 내 메시지에 {{emoji}} 리액션을 남겼습니다",
     "one": "내 메시지에 {{emoji}} 리액션을 남겼습니다"
+  },
+  "hiddenAccounts": {
+    "title": "뮤트, 차단 및 관심 없음",
+    "desc": "뮤트하거나 차단한 사람과 게시물을 덜 보는 사람",
+    "notInterested": "관심 없음",
+    "notInterestedHint": "이 사람들의 게시물이 덜 표시됩니다. 상대방에게는 알리지 않습니다.",
+    "notInterestedEmpty": "아직 아무도 없습니다.",
+    "showAgain": "다시 표시"
   }
 }

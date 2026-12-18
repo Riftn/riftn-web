@@ -52,8 +52,8 @@ describe('error toasts reach the reader in their language', async () => {
   });
 
   it('leaves a dismissed toast alone', async () => {
-    invoke.mockResolvedValue({ data: { translatedText: 'Fallo de red' }, error: null });
-    const id = toast.error('Network request failed badly');
+    invoke.mockResolvedValue({ data: { translatedText: 'No se pudo guardar' }, error: null });
+    const id = toast.error('Could not save the draft');
     active.delete(id);
     await flush();
     expect(shown).toHaveLength(1);
@@ -70,6 +70,18 @@ describe('error toasts reach the reader in their language', async () => {
     expect(invoke).toHaveBeenCalledTimes(1);
     expect(shown).toHaveLength(3);
     expect(shown[1].msg).toBe('Guardado');
+  });
+
+  it('never shows a raw network or runtime error', async () => {
+    lang.current = 'en';
+    toast.error('TypeError: Failed to fetch');
+    toast.error('Network request failed');
+    toast.error('Load failed');
+    toast.error('Saved', { description: 'TypeError: Failed to fetch' });
+    await flush();
+    expect(invoke).not.toHaveBeenCalled();
+    expect(shown.slice(0, 3).map((s) => s.msg)).toEqual(['Guardado', 'Guardado', 'Guardado']);
+    expect(shown[3].opts?.description).toBeUndefined();
   });
 
   it('skips codes and numbers', () => {

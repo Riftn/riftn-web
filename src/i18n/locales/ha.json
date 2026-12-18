@@ -1,4 +1,10 @@
 {
+  "chatBubble": {
+    "title": "Launin kumfa",
+    "allTitle": "Launin kumfa ga duk hirarraki",
+    "allHint": "Yana canza launin saƙonninka a kowace hira. Launin hirar kanta har yanzu shi ke rinjaye.",
+    "resetTheme": "Mayar da tsohon launin jigo"
+  },
   "chat": {
     "invalidFile": "Ba a tallafa wa wannan haɗe-haɗen hira ba.",
     "emptyFile": "Wannan fayil ba komai a ciki.",
@@ -775,6 +781,7 @@
     "gasSponsorshipFailed": "Ba a iya ɗaukar nauyin wannan hada-hada ba. Ka sake gwadawa nan da ɗan lokaci."
   },
   "nav": {
+    "nftMarket": "NFT da Rabe-rabe",
     "launchpad": "Launchpad",
     "findWords": {
       "home": "ciyarwa, jadawalin lokaci, sabbin rubuce-rubuce, naka, waɗanda kake bi, shafin farko",
@@ -896,6 +903,7 @@
     "affiliate": "Abokin Haɗi"
   },
   "feed": {
+    "repostedBy": "{{name}} ya sake wallafawa",
     "viewProfile": "Duba bayanan {{name}}",
     "home": "Gida",
     "videos": "Bidiyo",
@@ -1164,12 +1172,12 @@
     "systemLight": "Na'ura Haske",
     "colourful": "Colourful",
     "immersive": "Immersive",
-    "cosmic": "Cosmic Pixels",
+    "cosmic": "Pikselolin Sararin Samaniya",
     "glass": "Kamar gilashi",
     "hazy": "Dararen Hazo",
     "swarms": "Swarms",
     "lavalamp": "Fitilar lava",
-    "winter": "Winter Drops",
+    "winter": "Ɗigon Hunturu",
     "war": "Yaƙi",
     "osaka": "Osaka",
     "jungle": "Daji",
@@ -2438,6 +2446,9 @@
     "followBack": "Bi Baya"
   },
   "features": {
+    "savedFilter": "Adanannu",
+    "savedEmptyTitle": "Babu abin da aka adana tukuna",
+    "savedEmptyBody": "Danna alamar shafi a kan buƙata don ajiye ta a nan.",
     "videoEditFailed": "An kasa fitar da wannan bidiyon. Soke don kiyaye na asali.",
     "topBuilders": {
       "splitBreakdown": "{{shipped}} an fitar ({{sp}}) · {{votes}} ƙuri'un goyon baya ({{vp}}) · {{comments}} sharhi ({{cp}}) · {{replies}} amsoshin Build ({{rp}})",
@@ -3543,6 +3554,8 @@
     "requestSeeIt": "Kalli shi a Build"
   },
   "comments": {
+    "daysAgo_one": "{{count}} day ago",
+    "daysAgo_other": "{{count}} days ago",
     "attachUploadFailed": "Ba a iya haɗa wannan fayil ba. Duba haɗin ka ka sake gwadawa.",
     "reportComment": "Rahoto sharhi",
     "reportCommentTitle": "Rahoto wannan sharhi",
@@ -4835,6 +4848,13 @@
     "goldenHourStarted": "Golden Hour yana gudana na tsawon mintuna {{minutes}} — duk abin da ka aika yanzu yana ƙididdigewa sau biyu"
   },
   "work": {
+    "deadlinePresets": {
+      "h6": "Awa 6",
+      "h12": "Awa 12",
+      "d1": "Kwana 1",
+      "d2": "Kwana 2",
+      "w1": "Mako 1"
+    },
     "integrity": {
       "totalBudget": "Jimlar kasafin kuɗi",
       "reputationNotice": "Suna ne ke tabbatar da wannan ladan. Mai tallatawa yana biyan aikin da aka amince da shi kai tsaye; ana yin rikodin biyan kuɗi bayan an tabbatar da canja wurin.",
@@ -10344,6 +10364,33 @@
       "resetGeometry": "Sake saita siffar geometry"
     },
     "elements": {
+      "category": {
+        "lines": "Layuka",
+        "arrows": "Kibiyoyi",
+        "frames": "Firam",
+        "bubbles": "Kumfar magana",
+        "badges": "Lambobi",
+        "stickers": "Sitika"
+      },
+      "preset": {
+        "rectangle": "Murabba'i mai tsawo",
+        "circle": "Da'ira",
+        "triangle": "Alwatika",
+        "diamond": "Lu'u-lu'u",
+        "polygon": "Mai kusurwoyi da yawa",
+        "star": "Tauraro",
+        "heart": "Zuciya",
+        "cross": "Giciye",
+        "line": "Layi",
+        "connector": "Mahaɗi",
+        "arrow": "Kibiya",
+        "frame": "Firam",
+        "speechBubble": "Kumfar magana",
+        "burst": "Fashewa",
+        "seal": "Hatimi",
+        "ribbon": "Ribbon",
+        "sticker": "Sitika"
+      },
       "shapes": "Siffofi",
       "hint": "Danna siffa don ƙara ta a shafin. Ja maƙallan gefe don miƙa ta, kusurwoyi kuma don canja girmanta.",
       "downloadFile": "Zazzage fayil ɗin kashi",
@@ -21453,5 +21500,13 @@
     "addQuestion": "Kara tambaya",
     "pointsLabel": "Maki ga kowace amsa daidai",
     "attachFailed": "An tura sakonka, amma ba a iya kara tambayar ba"
+  },
+  "hiddenAccounts": {
+    "title": "Wanda aka yi shiru, aka toshe da ba sha'awa",
+    "desc": "Mutanen da ka yi musu shiru ko ka toshe, da waɗanda kake ganin ƙananan rubuce-rubucensu",
+    "notInterested": "Ba na sha'awa",
+    "notInterestedHint": "Kana ganin ƙananan rubuce-rubuce daga waɗannan mutane. Ba a taɓa gaya musu ba.",
+    "notInterestedEmpty": "Babu kowa a nan tukuna.",
+    "showAgain": "Sake nunawa"
   }
 }

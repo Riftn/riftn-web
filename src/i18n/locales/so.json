@@ -1,4 +1,10 @@
 {
+  "chatBubble": {
+    "title": "Midabka xumbada",
+    "allTitle": "Midabka xumbada dhammaan sheekooyinka",
+    "allHint": "Wuxuu midabeeyaa fariimahaaga sheeko kasta. Midabka sheekada laftigeeda ayaa weli guuleysta.",
+    "resetTheme": "Dib ugu celi midabka caadiga ah ee mawduuca"
+  },
   "chat": {
     "invalidFile": "Lifaaqa sheekadan lama taageero.",
     "emptyFile": "Faylkani waa madhan yahay.",
@@ -778,6 +784,7 @@
     "gasSponsorshipFailed": "Kharashka macaamilkan lama bixin karin. Fadlan wax yar ka dib isku day."
   },
   "nav": {
+    "nftMarket": "NFT-yada iyo Qaybaha",
     "launchpad": "Launchpad",
     "findWords": {
       "home": "quudin, jadwalka, qoraallada ugu dambeeyay, adiga kuu gaar ah, kuwa aad raacdo, bogga hore",
@@ -899,6 +906,7 @@
     "affiliate": "Iskaashi"
   },
   "feed": {
+    "repostedBy": "{{name}} ayaa dib u daabacay",
     "viewProfile": "Eeg astaanta {{name}}",
     "home": "Guriga",
     "videos": "Fiidiyowyada",
@@ -1167,12 +1175,12 @@
     "systemLight": "Nidaamka Iftiinka",
     "colourful": "Colourful",
     "immersive": "Immersive",
-    "cosmic": "Cosmic Pixels",
+    "cosmic": "Pixelada Koonka",
     "glass": "Sida muraayad",
     "hazy": "Habeenno Ciiryaan ah",
     "swarms": "Raxan",
     "lavalamp": "Nalka lava",
-    "winter": "Winter Drops",
+    "winter": "Dhibcaha Jiilaalka",
     "war": "Dagaal",
     "osaka": "Osaka",
     "jungle": "Kayn",
@@ -2441,6 +2449,9 @@
     "followBack": "Raac dib"
   },
   "features": {
+    "savedFilter": "La keydiyay",
+    "savedEmptyTitle": "Weli waxba lama keydin",
+    "savedEmptyBody": "Taabo calaamadda codsiga si aad halkan ugu haysato.",
     "videoEditFailed": "Fiidyowgan lama dhoofin karin. Jooji si aad kan asalka ah u haysato.",
     "topBuilders": {
       "splitBreakdown": "{{shipped}} la sii daayay ({{sp}}) · {{votes}} codad taageero ({{vp}}) · {{comments}} faallooyin ({{cp}}) · {{replies}} jawaabaha Build ({{rp}})",
@@ -3546,6 +3557,8 @@
     "requestSeeIt": "Aragtaada ku saabsan Dhisidda"
   },
   "comments": {
+    "daysAgo_one": "{{count}} maalin ka hor",
+    "daysAgo_other": "{{count}} maalmood ka hor",
     "attachUploadFailed": "Faylkaas lama lifaaqi karin. Hubi xiriirkaaga oo isku day mar kale.",
     "reportComment": "Faallo ka soo sheeg",
     "reportCommentTitle": "Ka warbixi faalladan",
@@ -4828,6 +4841,13 @@
     "goldenHourStarted": "Saacadda Dahabka ah oo socota {{minutes}} daqiiqo — wax kasta oo aad hadda qorto labanlaab bay u dhigantaa"
   },
   "work": {
+    "deadlinePresets": {
+      "h6": "6 saacadood",
+      "h12": "12 saacadood",
+      "d1": "1 maalin",
+      "d2": "2 maalmood",
+      "w1": "1 toddobaad"
+    },
     "integrity": {
       "totalBudget": "Miisaaniyadda guud",
       "reputationNotice": "Sumcadda ayaa taageerta abaalmarintan. Qofka soo dhigay shaqada ayaa si toos ah u bixiya lacagta shaqada la aqbalay; lacag bixinta waxaa la diiwaangeliyaa ka dib marka xawaaladdu xaqiijiso.",
@@ -10337,6 +10357,33 @@
       "resetGeometry": "Dib u deji qaabka joomatari"
     },
     "elements": {
+      "category": {
+        "lines": "Xariiqyo",
+        "arrows": "Fallaarro",
+        "frames": "Looxyo",
+        "bubbles": "Hadal-buufin",
+        "badges": "Calaamado",
+        "stickers": "Istiikaro"
+      },
+      "preset": {
+        "rectangle": "Leydi",
+        "circle": "Goobo",
+        "triangle": "Saddex-xagal",
+        "diamond": "Dheeman",
+        "polygon": "Xagal-badan",
+        "star": "Xiddig",
+        "heart": "Wadne",
+        "cross": "Iskutallaab",
+        "line": "Xariiq",
+        "connector": "Isku-xire",
+        "arrow": "Fallaar",
+        "frame": "Looxa",
+        "speechBubble": "Hadal-buufin",
+        "burst": "Qarax",
+        "seal": "Shaabad",
+        "ribbon": "Xarig",
+        "sticker": "Istiikar"
+      },
       "shapes": "Qaababka",
       "hint": "Guji qaab si aad ugu darto bogga. Jiid gacan-qabsiyada dhinacyada si aad u kala fidiso, geesaha si aad u beddesho cabbirka.",
       "downloadFile": "Soo deji faylka curiyaha",
@@ -21344,5 +21391,13 @@
   "chatReactions": {
     "oneNamed": "{{name}} wuxuu {{emoji}} uga falceliyay fariintaada",
     "one": "Wuxuu {{emoji}} uga falceliyay fariintaada"
+  },
+  "hiddenAccounts": {
+    "title": "La aamusiyey, la xannibay iyo xiiso la'aan",
+    "desc": "Dadka aad aamusisay ama xannibtay, iyo kuwa aad aragto qoraalladooda oo yar",
+    "notInterested": "Xiiso uma lihi",
+    "notInterestedHint": "Waxaad arkaysaa qoraallo yar oo dadkan ka yimid. Weligood looma sheego.",
+    "notInterestedEmpty": "Weli cidna halkan ma joogto.",
+    "showAgain": "Mar kale tus"
   }
 }

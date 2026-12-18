@@ -1,4 +1,10 @@
 {
+  "chatBubble": {
+    "title": "Boja oblačića",
+    "allTitle": "Boja oblačića za sve chatove",
+    "allHint": "Boja vaše poruke u svakom chatu. Vlastita boja chata i dalje ima prednost.",
+    "resetTheme": "Vrati na zadanu boju teme"
+  },
   "chat": {
     "invalidFile": "Nepodržani privitak u chatu.",
     "emptyFile": "Ova datoteka je prazna.",
@@ -778,6 +784,7 @@
     "gasSponsorshipFailed": "Ovu transakciju nije bilo moguće pokriti. Pokušajte ponovno za trenutak."
   },
   "nav": {
+    "nftMarket": "NFT-ovi i frakcije",
     "launchpad": "Launchpad",
     "findWords": {
       "home": "feed, vremenska crta, najnovije objave, za vas, praćeno, naslovnica",
@@ -899,6 +906,7 @@
     "affiliate": "Partneri"
   },
   "feed": {
+    "repostedBy": "{{name}} je ponovno objavio/la",
     "viewProfile": "Pogledaj profil korisnika {{name}}",
     "home": "Početna",
     "videos": "Videozapisi",
@@ -1167,12 +1175,12 @@
     "systemLight": "Sustav Svijetlo",
     "colourful": "Colourful",
     "immersive": "Immersive",
-    "cosmic": "Cosmic Pixels",
+    "cosmic": "Kozmički pikseli",
     "glass": "Staklena",
     "hazy": "Maglovite noći",
     "swarms": "Rojevi",
     "lavalamp": "Lava lampa",
-    "winter": "Winter Drops",
+    "winter": "Zimske kapi",
     "war": "Rat",
     "osaka": "Osaka",
     "jungle": "Džungla",
@@ -2441,6 +2449,9 @@
     "followBack": "Slijedi nazad"
   },
   "features": {
+    "savedFilter": "Spremljeno",
+    "savedEmptyTitle": "Još ništa nije spremljeno",
+    "savedEmptyBody": "Dodirnite oznaku na zahtjevu da ga zadržite ovdje.",
     "videoEditFailed": "Nije moguće izvesti ovaj videozapis. Odustani da bi sačuvao izvornik.",
     "topBuilders": {
       "splitBreakdown": "{{shipped}} objavljeno ({{sp}}) · {{votes}} glasova za ({{vp}}) · {{comments}} komentara ({{cp}}) · {{replies}} Build odgovora ({{rp}})",
@@ -3546,6 +3557,8 @@
     "requestSeeIt": "Pogledajte ga na Build"
   },
   "comments": {
+    "daysAgo_one": "{{count}} dan prije",
+    "daysAgo_other": "{{count}} dana prije",
     "attachUploadFailed": "Datoteku nije moguće priložiti. Provjeri vezu i pokušaj ponovno.",
     "reportComment": "Prijavi komentar",
     "reportCommentTitle": "Prijavi ovaj komentar",
@@ -4838,6 +4851,13 @@
     "goldenHourStarted": "Zlatni sat traje {{minutes}} minuta — sve što sada objavite broji se dvostruko"
   },
   "work": {
+    "deadlinePresets": {
+      "h6": "6 sati",
+      "h12": "12 sati",
+      "d1": "1 dan",
+      "d2": "2 dana",
+      "w1": "1 tjedan"
+    },
     "integrity": {
       "totalBudget": "Ukupni proračun",
       "reputationNotice": "Reputacija podupire ovu nagradu. Plakat izravno plaća prihvaćeni rad; plaćanje se bilježi nakon potvrde prijenosa.",
@@ -10347,6 +10367,33 @@
       "resetGeometry": "Resetira geometriju oblika"
     },
     "elements": {
+      "category": {
+        "lines": "Linije",
+        "arrows": "Strelice",
+        "frames": "Okviri",
+        "bubbles": "Oblačići",
+        "badges": "Značke",
+        "stickers": "Naljepnice"
+      },
+      "preset": {
+        "rectangle": "Pravokutnik",
+        "circle": "Krug",
+        "triangle": "Trokut",
+        "diamond": "Romb",
+        "polygon": "Mnogokut",
+        "star": "Zvijezda",
+        "heart": "Srce",
+        "cross": "Križ",
+        "line": "Linija",
+        "connector": "Spojnica",
+        "arrow": "Strelica",
+        "frame": "Okvir",
+        "speechBubble": "Oblačić",
+        "burst": "Prasak",
+        "seal": "Pečat",
+        "ribbon": "Vrpca",
+        "sticker": "Naljepnica"
+      },
       "shapes": "Oblici",
       "hint": "Klikni oblik da ga dodaš na stranicu. Povuci bočne ručice da ga razvučeš, a kutove da promijeniš veličinu.",
       "downloadFile": "Preuzmi datoteku elementa",
@@ -21456,5 +21503,13 @@
     "addQuestion": "Dodaj pitanje",
     "pointsLabel": "Bodova po točnom odgovoru",
     "attachFailed": "Tvoja objava je postavljena, ali kviz nije bilo moguće dodati"
+  },
+  "hiddenAccounts": {
+    "title": "Utišani, blokirani i nezanimljivi",
+    "desc": "Osobe koje ste utišali ili blokirali te one od kojih vidite manje objava",
+    "notInterested": "Ne zanima me",
+    "notInterestedHint": "Od tih osoba vidite manje objava. Nikad im se ne javlja.",
+    "notInterestedEmpty": "Ovdje još nema nikoga.",
+    "showAgain": "Ponovno prikaži"
   }
 }

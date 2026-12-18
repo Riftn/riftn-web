@@ -1,4 +1,10 @@
 {
+  "chatBubble": {
+    "title": "Burbuļa krāsa",
+    "allTitle": "Burbuļa krāsa visām tērzēšanām",
+    "allHint": "Iekrāso jūsu ziņas katrā tērzēšanā. Tērzēšanas pašas krāsai joprojām ir priekšroka.",
+    "resetTheme": "Atiestatīt uz motīva noklusējumu"
+  },
   "chat": {
     "invalidFile": "Neatbalstīts tērzēšanas pielikums.",
     "emptyFile": "Šis fails ir tukšs.",
@@ -773,6 +779,7 @@
     "gasSponsorshipFailed": "Šo darījumu neizdevās segt. Lūdzu, pēc brīža mēģiniet vēlreiz."
   },
   "nav": {
+    "nftMarket": "NFT un daļas",
     "launchpad": "Palaišanas panelis",
     "findWords": {
       "home": "plūsma, laika josla, jaunākie ieraksti, jums, sekotie, sākumlapa",
@@ -894,6 +901,7 @@
     "affiliate": "Partneri"
   },
   "feed": {
+    "repostedBy": "{{name}} atkārtoti publicēja",
     "viewProfile": "Skatīt lietotāja {{name}} profilu",
     "home": "Sākums",
     "videos": "Video",
@@ -1162,12 +1170,12 @@
     "systemLight": "Sistēma Gaišs",
     "colourful": "Colourful",
     "immersive": "Immersive",
-    "cosmic": "Cosmic Pixels",
+    "cosmic": "Kosmiskie pikseļi",
     "glass": "Stiklains",
     "hazy": "Miglainās naktis",
     "swarms": "Spieti",
     "lavalamp": "Lavas lampa",
-    "winter": "Winter Drops",
+    "winter": "Ziemas lāses",
     "war": "Karš",
     "osaka": "Osaka",
     "jungle": "Džungļi",
@@ -2436,6 +2444,9 @@
     "followBack": "Atgriezties"
   },
   "features": {
+    "savedFilter": "Saglabātie",
+    "savedEmptyTitle": "Vēl nekas nav saglabāts",
+    "savedEmptyBody": "Pieskarieties pieprasījuma grāmatzīmei, lai to paturētu šeit.",
     "videoEditFailed": "Neizdevās eksportēt šo video. Nospiediet “Atcelt”, lai saglabātu oriģinālu.",
     "topBuilders": {
       "splitBreakdown": "{{shipped}} publicēti ({{sp}}) · {{votes}} balsis par ({{vp}}) · {{comments}} komentāri ({{cp}}) · {{replies}} Build atbildes ({{rp}})",
@@ -3541,6 +3552,8 @@
     "requestSeeIt": "Skatīt sadaļā Izveidot"
   },
   "comments": {
+    "daysAgo_one": "{{count}} dienu pirms tam",
+    "daysAgo_other": "{{count}} dienas pirms tam",
     "attachUploadFailed": "Neizdevās pievienot failu. Pārbaudi savienojumu un mēģini vēlreiz.",
     "reportComment": "Ziņot par komentāru",
     "reportCommentTitle": "Ziņot par šo komentāru",
@@ -4823,6 +4836,13 @@
     "goldenHourStarted": "Zelta stunda norit {{minutes}} minūtes — viss, ko tagad publicē, skaitās dubultā"
   },
   "work": {
+    "deadlinePresets": {
+      "h6": "6 stundas",
+      "h12": "12 stundas",
+      "d1": "1 diena",
+      "d2": "2 dienas",
+      "w1": "1 nedēļa"
+    },
     "integrity": {
       "totalBudget": "Kopējais budžets",
       "reputationNotice": "Reputācija atbalsta šo apbalvojumu. Plakāts apmaksā pieņemto darbu tieši; apmaksa tiek reģistrēta pēc pārskaitījuma apstiprināšanas.",
@@ -10332,6 +10352,33 @@
       "resetGeometry": "Atjaunot formas ģeometriju"
     },
     "elements": {
+      "category": {
+        "lines": "Līnijas",
+        "arrows": "Bultas",
+        "frames": "Rāmji",
+        "bubbles": "Runas burbuļi",
+        "badges": "Nozīmītes",
+        "stickers": "Uzlīmes"
+      },
+      "preset": {
+        "rectangle": "Taisnstūris",
+        "circle": "Aplis",
+        "triangle": "Trijstūris",
+        "diamond": "Rombs",
+        "polygon": "Daudzstūris",
+        "star": "Zvaigzne",
+        "heart": "Sirds",
+        "cross": "Krusts",
+        "line": "Līnija",
+        "connector": "Savienotājs",
+        "arrow": "Bulta",
+        "frame": "Rāmis",
+        "speechBubble": "Runas burbulis",
+        "burst": "Sprādziens",
+        "seal": "Zīmogs",
+        "ribbon": "Lente",
+        "sticker": "Uzlīme"
+      },
       "shapes": "Formas",
       "hint": "Noklikšķiniet uz formas, lai pievienotu to lapai. Velciet sānu turus, lai to izstieptu, stūrus — lai mainītu izmēru.",
       "downloadFile": "Lejupielādēt elementa failu",
@@ -21342,5 +21389,13 @@
   "chatReactions": {
     "oneNamed": "{{name}} reaģēja ar {{emoji}} uz jūsu ziņu",
     "one": "Reaģēja ar {{emoji}} uz jūsu ziņu"
+  },
+  "hiddenAccounts": {
+    "title": "Apklusināti, bloķēti un neinteresē",
+    "desc": "Cilvēki, kurus esat apklusinājis vai bloķējis, un tie, kuru ierakstus redzat mazāk",
+    "notInterested": "Neinteresē",
+    "notInterestedHint": "Jūs redzat mazāk šo cilvēku ierakstu. Viņiem par to nekad netiek paziņots.",
+    "notInterestedEmpty": "Šeit vēl neviena nav.",
+    "showAgain": "Rādīt atkal"
   }
 }

@@ -1673,7 +1673,6 @@ html[data-theme="winter"] {
   --nav-glass: transparent;
   --tint-glass-blur: blur(5px) saturate(120%);
   --glass-blur: blur(5px);
-  --tint-card: 0;
   --tint-bento: 0;
   --tint-bento-raised: .12;
   --muted-foreground: 205 29% 76%;
@@ -1893,11 +1892,11 @@ html[data-theme="winter"] {
   --glass-edge: var(--glass-edge-flat), 0 8px 28px rgb(0 10 24 / .26);
 }
 
-/* Keep scrolling posts clear without sampling the falling snow on every frame. */
+/* Posts take the same smoked fill as the other canvas themes, without
+   sampling the falling snow on every frame. */
 html[data-theme="winter"] [data-feed-item] {
   --glass-blur: none;
   --tint-glass-blur: none;
-  --tint-card: 0;
   --glass-thin: .68;
 }
 

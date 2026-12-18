@@ -170,9 +170,9 @@ describe('the tap ladder', () => {
     tapAt(h);
 
     expect(casts).toEqual([]);
-    expect(feedback.map((item) => item.reaction)).toEqual(['like']);
+    expect(feedback.map((item) => item.reaction)).toEqual(['love']);
     act(() => void vi.advanceTimersByTime(360));
-    expect(casts.map((c) => c.reaction)).toEqual(['like']);
+    expect(casts.map((c) => c.reaction)).toEqual(['love']);
     act(() => void vi.advanceTimersByTime(500));
     expect(onSingleTap).not.toHaveBeenCalled();
   });
@@ -183,7 +183,7 @@ describe('the tap ladder', () => {
     act(() => void vi.advanceTimersByTime(80));
     tapAt(h);
     expect(casts).toHaveLength(0);
-    expect(feedback.map((item) => item.reaction)).toEqual(['like']);
+    expect(feedback.map((item) => item.reaction)).toEqual(['love']);
     act(() => void vi.advanceTimersByTime(359));
     expect(casts).toHaveLength(0);
     act(() => void vi.advanceTimersByTime(1));
@@ -200,7 +200,7 @@ describe('the tap ladder', () => {
     tapAt(h);
 
     expect(casts.map((c) => c.reaction)).toEqual(['love']);
-    expect(feedback.map((item) => item.reaction)).toEqual(['like', 'love']);
+    expect(feedback.map((item) => item.reaction)).toEqual(['love']);
     act(() => void vi.advanceTimersByTime(500));
     expect(casts.map((c) => c.reaction)).toEqual(['love']);
   });
@@ -214,7 +214,7 @@ describe('the tap ladder', () => {
     act(() => void vi.advanceTimersByTime(315));
     tapAt(h);
 
-    expect(feedback.map((item) => item.reaction)).toEqual(['like', 'love']);
+    expect(feedback.map((item) => item.reaction)).toEqual(['love']);
     expect(casts.map((item) => item.reaction)).toEqual(['love']);
   });
 
@@ -230,7 +230,7 @@ describe('the tap ladder', () => {
     tapAt(h);
 
     expect(casts).toEqual([]);
-    expect(document.querySelector('[data-tap-reaction-burst="like"] .dehub-tap-reaction-main')).not.toBeNull();
+    expect(document.querySelector('[data-tap-reaction-burst="love"] .dehub-tap-reaction-main')).not.toBeNull();
 
     act(() => void vi.advanceTimersByTime(80));
     tapAt(h);
@@ -301,7 +301,7 @@ describe('the tap ladder', () => {
     expect(onUndoSingleTap).toHaveBeenCalledTimes(1);
     expect(casts).toEqual([]);
     act(() => void vi.advanceTimersByTime(360));
-    expect(casts.map((c) => c.reaction)).toEqual(['like']);
+    expect(casts.map((c) => c.reaction)).toEqual(['love']);
   });
 
   it('does not undo twice when the gesture runs on to a third tap', () => {
@@ -661,9 +661,9 @@ describe('central feed reaction area', () => {
     expect(onSingleTap).toHaveBeenCalledTimes(1);
     tap(h); tap(h);
     act(() => void vi.advanceTimersByTime(360));
-    expect(casts.map(c => c.reaction)).toEqual(['like']);
+    expect(casts.map(c => c.reaction)).toEqual(['love']);
     tap(h); tap(h); tap(h);
-    expect(casts.map(c => c.reaction)).toEqual(['like', 'love']);
+    expect(casts.map(c => c.reaction)).toEqual(['love', 'love']);
     expect(onSingleTap).toHaveBeenCalledTimes(1);
   });
 

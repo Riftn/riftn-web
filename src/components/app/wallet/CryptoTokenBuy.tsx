@@ -58,7 +58,7 @@ export function CryptoTokenBuy({ onDelivered, active = true }: { onDelivered?: (
                 <button key={tokens} type="button" disabled={locked} aria-pressed={picked === tokens}
                   onClick={() => setPicked(tokens)}
                   className="flex min-h-16 flex-col items-center justify-center gap-1 rounded-[10px] border border-white/15 text-zinc-400 hover:text-white aria-pressed:text-white token-pack-option">
-                  <span className="font-semibold tabular-nums">{tokens.toLocaleString()}</span>
+                  <span className="flex items-center gap-1.5 font-semibold tabular-nums">{tokens.toLocaleString()}<DhbCoin /></span>
                   <span className={picked === tokens ? 'text-sm token-gold' : 'text-sm'}>{usd(tokens)}</span>
                 </button>
               ))}

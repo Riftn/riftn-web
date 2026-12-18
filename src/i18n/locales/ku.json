@@ -488,6 +488,9 @@
     "brightness": "Ronahî"
   },
   "chatBubble": {
+    "allTitle": "Rengê bilqê ji bo hemû sohbetan",
+    "allHint": "Peyamên te di her sohbetê de reng dike. Rengê taybet ê sohbetekê hîn jî serdest e.",
+    "resetTheme": "Vegerîne rengê bingehîn ê temayê",
     "orange": "Porteqalî",
     "pink": "Pembe",
     "green": "Kesk",
@@ -1557,6 +1560,7 @@
     "seoDescription": "Binihêre ka postên te yên Riftn vê hefteyê roj bi roj çend temaşekirin, hezderketin û bexşîş wergirtine, li hemberî hefteya borî."
   },
   "nav": {
+    "nftMarket": "NFT û beş",
     "dropToPinHome": "Li vir berde da ku li Malê were girêdan",
     "dropToUnpinHome": "Li vir berde da ku ji Malê were rakirin",
     "market": "Bazar",
@@ -1706,6 +1710,7 @@
     "compareRiftn": "Riftn berhev bike"
   },
   "feed": {
+    "repostedBy": "{{name}} ji nû ve parve kir",
     "viewProfile": "Profîla {{name}} bibîne",
     "home": "Destpêk",
     "videos": "Vîdyo",
@@ -2076,12 +2081,12 @@
     "systemLight": "Pergal ronî",
     "colourful": "Colourful",
     "immersive": "Tevlêker",
-    "cosmic": "Cosmic Pixels",
+    "cosmic": "Pîkselên Gerdûnî",
     "glass": "Camî",
     "hazy": "Şevên Mijî",
     "swarms": "Swarms",
     "lavalamp": "Lampaya lavayê",
-    "winter": "Winter Drops",
+    "winter": "Dilopên Zivistanê",
     "war": "War",
     "osaka": "Osaka",
     "jungle": "Jungle",
@@ -3540,6 +3545,9 @@
     "followBack": "Tu jî bişopîne"
   },
   "features": {
+    "savedFilter": "Tomarkirî",
+    "savedEmptyTitle": "Hîn tiştek nehatiye tomarkirin",
+    "savedEmptyBody": "Ji bo ku daxwazek li vir bimîne, li ser nîşana wê bitikîne.",
     "videoEditFailed": "Nekarî vî vîdyoyê derxe. Ji bo ku ya orîjînal bimîne, betal bike.",
     "topBuilders": {"splitBreakdown": "{{shipped}} hatin weşandin ({{sp}}) · {{votes}} dengên erênî ({{vp}}) · {{comments}} şîrove ({{cp}}) · {{replies}} bersivên Build ({{rp}})", "showEveryone_other": "Hemû avakerên {{count}} nîşan bide", "showEveryone_one": "Avakerê {{count}} nîşan bide", "commentCap": "Ji bo her heyamekê şîroveyan heta {{n}} xal tê dayîn. Bersivên çêkirinê jî lê zêde dibin, heta {{r}} xal ji bo her Çêkirinê.", "you": "Tu", "votes": "Deng", "viewProfile": "Profîlê bibîne", "title": "Avakerên herî jor", "showMore": "{{n}} zêdetir nîşan bide", "showLess": "Kêmtir nîşan bide", "shipped": "Hat şandin", "replyBreakdown": "{{shipped}} hat şandin ({{sp}}) · {{votes}} dengên erê ({{vp}}) · {{comments}} şîrove + {{replies}} bersiv ({{cp}})", "pts": "{{n}} xal", "pt": "1 xal", "points": "Xal", "month": "Vê mehê", "join": "Promptekê ku derdikeve biweşîne da ku tevlî tabloyê bibî", "infoVote": "ji bo her dengê erênî li ser daxwazên te", "infoTitle": "Xal çawa dixebitin", "infoShipped": "ji bo her daxwaza derketî", "infoReply": "ji bo bersiva te ya yekem piştî her peyama Assistant-ê di Build-a xwe de (heta {{n}} ji bo her Build-ê)", "infoLabel": "Xal çawa dixebitin", "infoComment": "ji bo her şîroveyê li ser daxwaza kesekî din", "gap": "{{n}} xal heta derbaskirina {{name}}", "comments": "Şîrove", "allTime": "Her dem"},
     "private": {
@@ -4829,6 +4837,8 @@
     "requestSeeIt": "Li ser Buildê bibîne"
   },
   "comments": {
+    "daysAgo_one": "{{count}} roj berê",
+    "daysAgo_other": "{{count}} roj berê",
     "attachUploadFailed": "Ev pel nehat pêvekirin. Girêdana xwe kontrol bike û dîsa biceribîne.",
     "reportComment": "Şîroveyê ragihîne",
     "reportCommentTitle": "Vê şîroveyê ragihîne",
@@ -6282,6 +6292,13 @@
     "goldenHourStarted": "Golden Hour {{minutes}} xulekan didome — her tiştê ku tu niha diweşînî du qat tê hesibandin"
   },
   "work": {
+    "deadlinePresets": {
+      "h6": "6 saet",
+      "h12": "12 saet",
+      "d1": "1 roj",
+      "d2": "2 roj",
+      "w1": "1 hefte"
+    },
     "integrity": {
       "totalBudget": "Budceya giştî",
       "reputationNotice": "Navûdeng piştgiriyê dide vê xelatê. Weşîner pereyê karê pejirandî rasterast dide; dravdan piştî ku veguhastin piştrast bibe tê tomarkirin.",
@@ -12464,6 +12481,33 @@
       "resetGeometry": "Geometriya şeklê ji nû ve saz bike"
     },
     "elements": {
+      "category": {
+        "lines": "Xêz",
+        "arrows": "Tîr",
+        "frames": "Çarçove",
+        "bubbles": "Balonên axaftinê",
+        "badges": "Nîşan",
+        "stickers": "Stîker"
+      },
+      "preset": {
+        "rectangle": "Çargoşe",
+        "circle": "Xelek",
+        "triangle": "Sêgoşe",
+        "diamond": "Elmas",
+        "polygon": "Pirgoşe",
+        "star": "Stêrk",
+        "heart": "Dil",
+        "cross": "Xaç",
+        "line": "Xêz",
+        "connector": "Girêdêr",
+        "arrow": "Tîr",
+        "frame": "Çarçove",
+        "speechBubble": "Balona axaftinê",
+        "burst": "Teqîn",
+        "seal": "Mor",
+        "ribbon": "Rîbon",
+        "sticker": "Stîker"
+      },
       "shapes": "Şekl",
       "hint": "Li şeklekî bitikîne da ku li rûpelê zêde bikî. Destikên aliyan bikişîne da ku dirêj bikî, goşeyan jî da ku mezinahiyê biguherînî.",
       "downloadFile": "Pelê hêmanê daxe",
@@ -26658,5 +26702,13 @@
     "top": "Astê herî bilind gihîşt",
     "total": "Hemû",
     "with": "Bi vê pakêtê"
+  },
+  "hiddenAccounts": {
+    "title": "Bêdengkirî, astengkirî û ne eleqedar",
+    "desc": "Kesên ku te bêdeng kirine an asteng kirine, û yên ku tu kêmtir şandiyên wan dibînî",
+    "notInterested": "Eleqedar nînim",
+    "notInterestedHint": "Tu kêmtir şandiyên van kesan dibînî. Qet ji wan re nayê gotin.",
+    "notInterestedEmpty": "Hêj kes li vir nîne.",
+    "showAgain": "Dîsa nîşan bide"
   }
 }

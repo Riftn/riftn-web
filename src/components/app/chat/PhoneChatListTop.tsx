@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ListChecks, Plus as PlusLine, SlidersHorizontal } from 'lucide-react';
 import { setDmMuted, useDmMute } from '@/hooks/use-dm-mute';
-import { Check, Moon, Settings } from 'lucide-react';
+import { Check, Moon, Palette, Settings } from 'lucide-react';
 import Search from '@/components/ui/cut-icons/search';
 import Plus from '@/components/ui/cut-icons/add';
 import CloseIcon from '@/components/ui/cut-icons/close';
@@ -28,7 +28,7 @@ import { cn } from '@/lib/utils';
  * a field. Computers keep their own header.
  */
 
-const ROW = 'flex cursor-pointer items-center gap-3 rounded-xl px-2.5 py-2 text-[14px] text-zinc-100 outline-none focus:bg-white/10 data-[highlighted]:bg-white/10 data-[disabled]:opacity-40 [&>svg]:h-[17px] [&>svg]:w-[17px] [&>svg]:text-zinc-400';
+const ROW = 'flex cursor-pointer items-center gap-3 rounded-xl px-2.5 py-2 text-[14px] text-zinc-100 outline-none focus:bg-white/10 data-[highlighted]:bg-white/10 data-[disabled]:opacity-40 [&>svg]:h-[17px] [&>svg]:w-[17px]';
 const TOOL = 'relative flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white/[0.08] text-zinc-300 transition-colors active:bg-white/15 [@media(hover:hover)]:hover:bg-white/10 after:absolute after:-inset-y-1 after:-inset-x-[3px] [&>svg]:h-[18px] [&>svg]:w-[18px]';
 
 export function PhoneChatListTop({
@@ -46,6 +46,7 @@ export function PhoneChatListTop({
   onTogglePicking,
   onNewTab,
   onEditTabs,
+  onBubbleColor,
   big,
   className,
 }: {
@@ -71,6 +72,8 @@ export function PhoneChatListTop({
   onTogglePicking?: () => void;
   onNewTab?: () => void;
   onEditTabs?: () => void;
+  /** Opens the all-chats bubble colour picker. Signed-in only. */
+  onBubbleColor?: () => void;
   className?: string;
 }) {
   const { t } = useTranslation();
@@ -115,6 +118,11 @@ export function PhoneChatListTop({
         <DropdownMenuItem className={ROW} disabled={refreshing} onSelect={onRefresh}>
           <RefreshCw className={refreshing ? 'animate-spin' : undefined} />{t('copy.0e9161011702', 'Refresh')}
         </DropdownMenuItem>
+        {onBubbleColor && (
+          <DropdownMenuItem className={ROW} onSelect={onBubbleColor}>
+            <Palette />{t('chatBubble.title')}
+          </DropdownMenuItem>
+        )}
         {onOpenSettings && (
           <>
             <DropdownMenuItem className={ROW} onSelect={onOpenSettings}>

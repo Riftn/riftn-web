@@ -1,4 +1,10 @@
 {
+  "chatBubble": {
+    "title": "Lokon'ny bobongoka",
+    "allTitle": "Lokon'ny bobongoka ho an'ny resaka rehetra",
+    "allHint": "Manome loko ny hafatrao amin'ny resaka rehetra. Ny lokon'ny resaka manokana no mbola manan-danja.",
+    "resetTheme": "Avereno amin'ny lokon'ny lohahevitra"
+  },
   "chat": {
     "invalidFile": "Tsy tohanana ity fanampin-dresaka ity.",
     "emptyFile": "Foana ity rakitra ity.",
@@ -779,6 +785,7 @@
     "gasSponsorshipFailed": "Tsy afaka nandoa ity fifanakalozana ity izahay. Andramo indray afaka kelikely."
   },
   "nav": {
+    "nftMarket": "NFT sy Ampahany",
     "launchpad": "Launchpad",
     "findWords": {
       "home": "famahanana, fizotran-javatra, lahatsoratra farany, ho anao, arahina, pejy fandraisana",
@@ -900,6 +907,7 @@
     "affiliate": "Mpiara-miasa"
   },
   "feed": {
+    "repostedBy": "Namerina nizara i {{name}}",
     "viewProfile": "Hijery ny mombamomba an'i {{name}}",
     "home": "Fandraisana",
     "videos": "Horonan-tsary",
@@ -1168,12 +1176,12 @@
     "systemLight": "Rafitra Mazava",
     "colourful": "Colourful",
     "immersive": "Immersive",
-    "cosmic": "Cosmic Pixels",
+    "cosmic": "Piksely Kosmika",
     "glass": "MiaLouisAmy",
     "hazy": "Alina Manjavozavo",
     "swarms": "Swarms",
     "lavalamp": "Jiro lava",
-    "winter": "Winter Drops",
+    "winter": "Rano Mitete Ririnina",
     "war": "Ady",
     "osaka": "Osaka",
     "jungle": "Ala",
@@ -2465,6 +2473,9 @@
     "followBack": "Hanaraka Indray"
   },
   "features": {
+    "savedFilter": "Voatahiry",
+    "savedEmptyTitle": "Mbola tsy misy voatahiry",
+    "savedEmptyBody": "Tsindrio ny tsoratadidy amin'ny fangatahana mba hitazomana azy eto.",
     "videoEditFailed": "Tsy afaka nanondrana ity lahatsary ity. Safidio ny «Atsaharo» mba hitazonana ny tany am-boalohany.",
     "topBuilders": {
       "splitBreakdown": "{{shipped}} navoaka ({{sp}}) · {{votes}} vato fanohanana ({{vp}}) · {{comments}} fanehoan-kevitra ({{cp}}) · {{replies}} valiny Build ({{rp}})",
@@ -3570,6 +3581,8 @@
     "requestSeeIt": "Jereo ao amin'ny Manangana"
   },
   "comments": {
+    "daysAgo_one": "{{count}} day lasa izay",
+    "daysAgo_other": "{{count}} days lasa izay",
     "attachUploadFailed": "Tsy voapiraka ilay rakitra. Hamarino ny fifandraisanao ary andramo indray.",
     "reportComment": "Tatitra momba ny tatitra",
     "reportCommentTitle": "Tatitra ity fanehoan-kevitra ity",
@@ -4852,6 +4865,13 @@
     "goldenHourStarted": "Golden Hour mihazakazaka mandritra ny {{minutes}} minitra — izay rehetra alefanao ankehitriny dia ho avo roa heny"
   },
   "work": {
+    "deadlinePresets": {
+      "h6": "6 ora",
+      "h12": "12 ora",
+      "d1": "1 andro",
+      "d2": "2 andro",
+      "w1": "1 herinandro"
+    },
     "integrity": {
       "totalBudget": "Tetibola totaly",
       "reputationNotice": "Ny fitsipika dia manohana ity bounty ity. Ny mpanao plaka dia mandoa ny asa voarakitra mivantana; ny fandoavam-bola dia voarakitra aorian'ny fanamafisana ny famindrana.",
@@ -10361,6 +10381,33 @@
       "resetGeometry": "Mamerina ny rafitsary maneho ny endriky ny endritsoratra"
     },
     "elements": {
+      "category": {
+        "lines": "Tsipika",
+        "arrows": "Zana tsipìka",
+        "frames": "Sokitra",
+        "bubbles": "Balaonina resaka",
+        "badges": "Mari-pamantarana",
+        "stickers": "Takelaka"
+      },
+      "preset": {
+        "rectangle": "Efa-joro mahitsy",
+        "circle": "Faribolana",
+        "triangle": "Telozoro",
+        "diamond": "Diamondra",
+        "polygon": "Maro zoro",
+        "star": "Kintana",
+        "heart": "Fo",
+        "cross": "Lakroa",
+        "line": "Tsipika",
+        "connector": "Mpampitohy",
+        "arrow": "Zana tsipìka",
+        "frame": "Sokitra",
+        "speechBubble": "Balaonina resaka",
+        "burst": "Fipoahana",
+        "seal": "Tombo-kase",
+        "ribbon": "Kofehy",
+        "sticker": "Takelaka"
+      },
       "shapes": "Bika",
       "hint": "Tsindrio ny bika iray hampidirana azy ao amin'ny pejy. Sintony ny tahony amin'ny sisiny hanitarana azy, ary ny zorony hanovana ny habeny.",
       "downloadFile": "Download singantaharo rakitra",
@@ -21447,5 +21494,13 @@
     "txPpvSale": "Fivarotana PPV — {{amount}} tokens",
     "txTipSent": "Fanomezana ho an'i {{name}} — {{amount}} tokens",
     "txTipReceived": "{{name}} nanome fanomezana anao — {{amount}} tokens"
+  },
+  "hiddenAccounts": {
+    "title": "Nampanginina, voasakana ary tsy liana",
+    "desc": "Olona nampangininao na nosakananao, sy ireo izay vitsy kokoa ny lahatsorany hitanao",
+    "notInterested": "Tsy liana",
+    "notInterestedHint": "Vitsy kokoa ny lahatsoratra hitanao avy amin'ireo olona ireo. Tsy lazaina amin'izy ireo mihitsy izany.",
+    "notInterestedEmpty": "Mbola tsy misy olona eto.",
+    "showAgain": "Asehoy indray"
   }
 }

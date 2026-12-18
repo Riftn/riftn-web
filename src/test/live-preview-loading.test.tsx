@@ -35,15 +35,19 @@ function mount(streamId?: string, isOwner = false) {
 }
 
 describe('live preview loading feedback', () => {
-  it('shows a paused broadcast over the picture and resumes on its room event', async () => {
-    mount('stream-a');
+  it('releases the old playlist during a broadcast pause and reopens the master on resume', async () => {
+    const video = mount('stream-a');
     await waitFor(() => expect(presence.playback).toHaveBeenCalled());
     const playback = presence.playback.mock.calls[0][1];
+    await waitFor(() => expect(video.getAttribute('src')).toBe('https://example.com/live.m3u8'));
     expect(screen.getByText('LIVE').querySelector('[data-live-dot]')).toBeVisible();
     act(() => playback(true));
+    expect(video.hasAttribute('src')).toBe(false);
+    expect(video.load).toHaveBeenCalled();
     expect(screen.getByRole('status', { name: 'Live paused' })).toBeVisible();
     expect(screen.queryByText('LIVE')).toBeNull();
     act(() => playback(false));
+    await waitFor(() => expect(video.getAttribute('src')).toBe('https://example.com/live.m3u8'));
     expect(screen.queryByRole('status', { name: 'Live paused' })).toBeNull();
     expect(screen.getByText('LIVE').querySelector('[data-live-dot]')).toBeVisible();
   });

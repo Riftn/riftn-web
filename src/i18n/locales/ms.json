@@ -1,4 +1,10 @@
 {
+  "chatBubble": {
+    "title": "Warna gelembung",
+    "allTitle": "Warna gelembung untuk semua sembang",
+    "allHint": "Mewarnakan mesej anda sendiri dalam setiap sembang. Warna sembang itu sendiri tetap diutamakan.",
+    "resetTheme": "Tetapkan semula kepada lalai tema"
+  },
   "chat": {
     "invalidFile": "Lampiran sembang tidak disokong.",
     "emptyFile": "Fail ini kosong.",
@@ -684,6 +690,7 @@
     "gasSponsorshipFailed": "Transaksi ini tidak dapat ditaja. Sila cuba lagi sebentar lagi."
   },
   "nav": {
+    "nftMarket": "NFT & Pecahan",
     "launchpad": "Launchpad",
     "findWords": {
       "getTheApp": "muat turun aplikasi, Android, iPhone, aplikasi mudah alih, pasang, APK, aplikasi desktop, pasang di komputer, Windows, Mac",
@@ -805,6 +812,7 @@
     "reorderHintGroups": "Tahan dan seret mana-mana ikon untuk menyusun semula, atau ke tab lain untuk mengalihkannya"
   },
   "feed": {
+    "repostedBy": "{{name}} menyiarkan semula",
     "viewProfile": "Lihat profil {{name}}",
     "home": "Laman Utama",
     "videos": "Video",
@@ -2622,6 +2630,9 @@
     "followBack": "Ikuti Balik"
   },
   "features": {
+    "savedFilter": "Disimpan",
+    "savedEmptyTitle": "Belum ada yang disimpan",
+    "savedEmptyBody": "Ketik penanda buku pada permintaan untuk menyimpannya di sini.",
     "videoEditFailed": "Tidak dapat mengeksport video ini. Batal untuk mengekalkan yang asal.",
     "topBuilders": {
       "splitBreakdown": "{{shipped}} dilancarkan ({{sp}}) · {{votes}} undian naik ({{vp}}) · {{comments}} komen ({{cp}}) · {{replies}} balasan Build ({{rp}})",
@@ -3727,6 +3738,8 @@
     "requestSeeIt": "Lihat ia di Bina"
   },
   "comments": {
+    "daysAgo_one": "{{count}} hari yang lalu",
+    "daysAgo_other": "{{count}} hari yang lalu",
     "attachUploadFailed": "Tidak dapat melampirkan fail itu. Semak sambungan anda dan cuba lagi.",
     "reportComment": "Laporkan komen",
     "reportCommentTitle": "Laporkan komen ini",
@@ -4999,6 +5012,13 @@
     "goldenHourStarted": "Golden Hour berjalan selama {{minutes}} minit — semua yang anda siarkan kini dikira berganda"
   },
   "work": {
+    "deadlinePresets": {
+      "h6": "6 jam",
+      "h12": "12 jam",
+      "d1": "1 hari",
+      "d2": "2 hari",
+      "w1": "1 minggu"
+    },
     "integrity": {
       "totalBudget": "Jumlah bajet",
       "reputationNotice": "Kemuliaan ini membantu bantuan. Penerbit membayar kerja yang diterima secara langsung; pembayaran direkodkan selepas pemindahan mengesahkan.",
@@ -10481,6 +10501,33 @@
       "resetGeometry": "Tetapkan semula geometri bentuk"
     },
     "elements": {
+      "category": {
+        "lines": "Garisan",
+        "arrows": "Anak panah",
+        "frames": "Bingkai",
+        "bubbles": "Belon pertuturan",
+        "badges": "Lencana",
+        "stickers": "Pelekat"
+      },
+      "preset": {
+        "rectangle": "Segi empat tepat",
+        "circle": "Bulatan",
+        "triangle": "Segi tiga",
+        "diamond": "Rombus",
+        "polygon": "Poligon",
+        "star": "Bintang",
+        "heart": "Hati",
+        "cross": "Pangkah",
+        "line": "Garisan",
+        "connector": "Penyambung",
+        "arrow": "Anak panah",
+        "frame": "Bingkai",
+        "speechBubble": "Belon pertuturan",
+        "burst": "Letupan",
+        "seal": "Mohor",
+        "ribbon": "Reben",
+        "sticker": "Pelekat"
+      },
       "shapes": "Bentuk",
       "hint": "Klik bentuk untuk menambahkannya pada halaman. Seret pemegang sisi untuk meregangkannya, dan penjuru untuk mengubah saiz.",
       "downloadFile": "Muat turun fail elemen",
@@ -21612,5 +21659,13 @@
   "chatReactions": {
     "oneNamed": "{{name}} memberi reaksi {{emoji}} kepada mesej anda",
     "one": "Memberi reaksi {{emoji}} kepada mesej anda"
+  },
+  "hiddenAccounts": {
+    "title": "Disenyapkan, disekat dan tidak berminat",
+    "desc": "Orang yang anda senyapkan atau sekat, dan mereka yang hantarannya kurang anda lihat",
+    "notInterested": "Tidak berminat",
+    "notInterestedHint": "Anda melihat kurang hantaran daripada orang ini. Mereka tidak pernah diberitahu.",
+    "notInterestedEmpty": "Belum ada sesiapa di sini.",
+    "showAgain": "Tunjukkan semula"
   }
 }

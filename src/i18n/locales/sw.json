@@ -1,4 +1,10 @@
 {
+  "chatBubble": {
+    "title": "Rangi ya kiputo",
+    "allTitle": "Rangi ya kiputo kwa gumzo zote",
+    "allHint": "Hupaka rangi ujumbe wako katika kila gumzo. Rangi ya gumzo yenyewe bado ndiyo inayoshinda.",
+    "resetTheme": "Rejesha kwenye chaguo-msingi la mandhari"
+  },
   "chat": {
     "invalidFile": "Kiambatisho cha gumzo hakitumiki.",
     "emptyFile": "Faili hili ni tupu.",
@@ -778,6 +784,7 @@
     "gasSponsorshipFailed": "Muamala huu haukuweza kugharimiwa. Tafadhali jaribu tena baada ya muda mfupi."
   },
   "nav": {
+    "nftMarket": "NFT na Sehemu",
     "launchpad": "Launchpad",
     "findWords": {
       "home": "mlisho, ratiba, machapisho mapya, kwa ajili yako, unaowafuata, ukurasa wa mbele",
@@ -899,6 +906,7 @@
     "affiliate": "Ushirika"
   },
   "feed": {
+    "repostedBy": "{{name}} amechapisha tena",
     "viewProfile": "Angalia wasifu wa {{name}}",
     "home": "Nyumbani",
     "videos": "Video",
@@ -1187,12 +1195,12 @@
     "systemLight": "Mfumo Mwanga",
     "colourful": "Colourful",
     "immersive": "Immersive",
-    "cosmic": "Cosmic Pixels",
+    "cosmic": "Pikseli za Anga",
     "glass": "Kioo",
     "hazy": "Usiku wa Ukungu",
     "swarms": "Makundi",
     "lavalamp": "Taa ya Lava",
-    "winter": "Winter Drops",
+    "winter": "Matone ya Baridi",
     "war": "Vita",
     "osaka": "Osaka",
     "jungle": "Msitu",
@@ -2462,6 +2470,9 @@
     "followBack": "Fuatilia Nyuma"
   },
   "features": {
+    "savedFilter": "Zilizohifadhiwa",
+    "savedEmptyTitle": "Bado hakuna kilichohifadhiwa",
+    "savedEmptyBody": "Gusa alamisho kwenye ombi ili kulibakiza hapa.",
     "videoEditFailed": "Haikuweza kuhamisha video hii. Ghairi ili kuhifadhi ya awali.",
     "topBuilders": {
       "splitBreakdown": "{{shipped}} zimetolewa ({{sp}}) · {{votes}} kura za kuunga ({{vp}}) · {{comments}} maoni ({{cp}}) · {{replies}} majibu ya Build ({{rp}})",
@@ -3567,6 +3578,8 @@
     "requestSeeIt": "Tazama hapo juu kwenye Jenga"
   },
   "comments": {
+    "daysAgo_one": "{{count}} siku iliyopita",
+    "daysAgo_other": "{{count}} siku iliyopita",
     "attachUploadFailed": "Imeshindikana kuambatisha faili hilo. Angalia muunganisho wako kisha ujaribu tena.",
     "reportComment": "Ripoti maoni",
     "reportCommentTitle": "Ripoti maoni haya",
@@ -4849,6 +4862,13 @@
     "goldenHourStarted": "Saa ya Dhahabu inaendelea kwa dakika {{minutes}} — kila kitu unachochapisha sasa kinahesabiwa mara mbili"
   },
   "work": {
+    "deadlinePresets": {
+      "h6": "Saa 6",
+      "h12": "Saa 12",
+      "d1": "Siku 1",
+      "d2": "Siku 2",
+      "w1": "Wiki 1"
+    },
     "integrity": {
       "totalBudget": "Bajeti jumla",
       "reputationNotice": "Uaminifu wa kihesabu unawakilisha hii. Msimamizi anapata kazi iliyochukuliwa kwa mpango huo; kiasi kinachotolewa kwa mpango huo kinatolewa baada ya kuhakikishwa kwa mabadiliko.",
@@ -10358,6 +10378,33 @@
       "resetGeometry": "Weka upya jiometri ya umbo"
     },
     "elements": {
+      "category": {
+        "lines": "Mistari",
+        "arrows": "Mishale",
+        "frames": "Fremu",
+        "bubbles": "Viputo vya maneno",
+        "badges": "Beji",
+        "stickers": "Vibandiko"
+      },
+      "preset": {
+        "rectangle": "Mstatili",
+        "circle": "Duara",
+        "triangle": "Pembetatu",
+        "diamond": "Almasi",
+        "polygon": "Poligoni",
+        "star": "Nyota",
+        "heart": "Moyo",
+        "cross": "Msalaba",
+        "line": "Mstari",
+        "connector": "Kiunganishi",
+        "arrow": "Mshale",
+        "frame": "Fremu",
+        "speechBubble": "Kiputo cha maneno",
+        "burst": "Mlipuko",
+        "seal": "Muhuri",
+        "ribbon": "Utepe",
+        "sticker": "Kibandiko"
+      },
       "shapes": "Maumbo",
       "hint": "Bofya umbo ili kuliongeza kwenye ukurasa. Buruta vishikio vya pembeni kulinyoosha, na kona kubadilisha ukubwa.",
       "downloadFile": "Pakua faili ya kipengele",
@@ -21368,5 +21415,13 @@
   "chatReactions": {
     "oneNamed": "{{name}} ameitikia {{emoji}} kwenye ujumbe wako",
     "one": "Ameitikia {{emoji}} kwenye ujumbe wako"
+  },
+  "hiddenAccounts": {
+    "title": "Walionyamazishwa, waliozuiwa na sivutiwi",
+    "desc": "Watu uliowanyamazisha au kuwazuia, na wale unaoona machapisho yao machache",
+    "notInterested": "Sivutiwi",
+    "notInterestedHint": "Unaona machapisho machache kutoka kwa watu hawa. Hawaambiwi kamwe.",
+    "notInterestedEmpty": "Bado hakuna mtu hapa.",
+    "showAgain": "Onyesha tena"
   }
 }

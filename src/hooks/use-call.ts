@@ -688,6 +688,13 @@ export const useCall = (): UseCallReturn => {
             track?.play();
           } else {
             ownedMedia.remoteVideo = remoteUser.videoTrack;
+            // The other person turned their camera on in a voice call: show it
+            // as a video call, with this side's camera off until asked.
+            const live = currentCallRef.current;
+            if (live && live.call_type === 'audio' && !live.group_id) {
+              if (!ownedMedia.video) setIsCameraOff(true);
+              publishCall({ ...live, call_type: 'video' });
+            }
             setMediaRevision(revision => revision + 1);
           }
           markLive();
@@ -1327,10 +1334,32 @@ export const useCall = (): UseCallReturn => {
     refreshModeration(media, groupId);
     return true;
   }, [_copy, refreshModeration]);
-  const toggleCamera = useCallback(() => {
+  const toggleCamera = useCallback(async () => {
     const media = mediaRef.current;
-    const video = media?.video;
-    if (!media || media.closed || !video) return;
+    if (!media || media.closed) return;
+    const live = currentCallRef.current;
+    if (!media.video && live && !live.group_id) {
+      // A voice call turning into a video call, while it rings or once
+      // answered: start the camera and send it. The other side switches to
+      // the video screen when the picture arrives.
+      try {
+        const AgoraRTC = (await import('agora-rtc-sdk-ng')).default;
+        const video = await AgoraRTC.createCameraVideoTrack();
+        if (mediaRef.current !== media || media.closed || media.video) { video.close(); return; }
+        media.video = video;
+        localVideoTrack.current = video;
+        media.camOn = true;
+        setIsCameraOff(false);
+        // Joined already: publish now. Otherwise the join publishes it with the microphone.
+        if (media.audioReady) await media.client.publish([video]);
+        const now = currentCallRef.current;
+        if (now && now.call_type === 'audio' && !now.group_id) publishCall({ ...now, call_type: 'video' });
+        setMediaRevision(revision => revision + 1);
+      } catch (error) { console.warn('Camera start failed', error); }
+      return;
+    }
+    const video = media.video;
+    if (!video) return;
     const on = !(media.camOn ?? true);
     // A group call with every camera slot taken: say why instead of doing nothing.
     if (on && media.announce && camerasFullRef.current) {
@@ -1343,7 +1372,7 @@ export const useCall = (): UseCallReturn => {
     setIsCameraOff(!on);
     void video.setMuted(!on);
     media.announce?.();
-  }, [_copy]);
+  }, [_copy, publishCall]);
   const switchCamera = useCallback(async () => {
     const media = mediaRef.current;
     const video = media?.video;

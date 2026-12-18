@@ -1,4 +1,10 @@
 {
+  "chatBubble": {
+    "title": "Kolor dymka",
+    "allTitle": "Kolor dymka we wszystkich czatach",
+    "allHint": "Koloruje twoje wiadomości w każdym czacie. Własny kolor czatu nadal ma pierwszeństwo.",
+    "resetTheme": "Przywróć domyślny kolor motywu"
+  },
   "chat": {
     "invalidFile": "Nieobsługiwany załącznik czatu.",
     "emptyFile": "Ten plik jest pusty.",
@@ -778,6 +784,7 @@
     "gasSponsorshipFailed": "Nie udało się pokryć tej transakcji. Spróbuj ponownie za chwilę."
   },
   "nav": {
+    "nftMarket": "NFT i udziały",
     "launchpad": "Launchpad",
     "findWords": {
       "home": "kanał, oś czasu, najnowsze posty, dla Ciebie, obserwowani, strona główna",
@@ -899,6 +906,7 @@
     "affiliate": "Program partnerski"
   },
   "feed": {
+    "repostedBy": "{{name}} udostępnił(a) ponownie",
     "viewProfile": "Wyświetl profil użytkownika {{name}}",
     "home": "Strona główna",
     "videos": "Filmy",
@@ -1187,12 +1195,12 @@
     "systemLight": "Systemowy Jasny",
     "colourful": "Kolorowy",
     "immersive": "Immersive",
-    "cosmic": "Cosmic Pixels",
+    "cosmic": "Kosmiczne piksele",
     "glass": "Szklisty",
     "hazy": "Mgliste noce",
     "swarms": "Roje",
     "lavalamp": "Lampa lawowa",
-    "winter": "Winter Drops",
+    "winter": "Zimowe krople",
     "war": "Wojna",
     "osaka": "Osaka",
     "jungle": "Dżungla",
@@ -2463,6 +2471,9 @@
     "followBack": "Zwróć się wstecz"
   },
   "features": {
+    "savedFilter": "Zapisane",
+    "savedEmptyTitle": "Nic jeszcze nie zapisano",
+    "savedEmptyBody": "Dotknij zakładki przy prośbie, aby zachować ją tutaj.",
     "videoEditFailed": "Nie udało się wyeksportować tego filmu. Anuluj, aby zachować oryginał.",
     "topBuilders": {
       "splitBreakdown": "{{shipped}} opublikowane ({{sp}}) · {{votes}} głosów za ({{vp}}) · {{comments}} komentarzy ({{cp}}) · {{replies}} odpowiedzi w Build ({{rp}})",
@@ -3568,6 +3579,8 @@
     "requestSeeIt": "Zobacz w Buduj"
   },
   "comments": {
+    "daysAgo_one": "{{count}} dzień temu",
+    "daysAgo_other": "{{count}} dni temu",
     "attachUploadFailed": "Nie udało się załączyć pliku. Sprawdź połączenie i spróbuj ponownie.",
     "reportComment": "Zgłoś komentarz",
     "reportCommentTitle": "Zgłoś ten komentarz",
@@ -4850,6 +4863,13 @@
     "goldenHourStarted": "Golden Hour trwa {{minutes}} minut — wszystko, co teraz opublikujesz, liczy się podwójnie"
   },
   "work": {
+    "deadlinePresets": {
+      "h6": "6 godzin",
+      "h12": "12 godzin",
+      "d1": "1 dzień",
+      "d2": "2 dni",
+      "w1": "1 tydzień"
+    },
     "integrity": {
       "totalBudget": "Budżet całkowity",
       "reputationNotice": "Reputacja wspiera tę nagrodę. Autor nagrody płaci pracownikowi bezpośrednio; płatność jest zarejestrowana po potwierdzeniu transferu.",
@@ -10359,6 +10379,33 @@
       "resetGeometry": "Resetuj geometrię kształtu"
     },
     "elements": {
+      "category": {
+        "lines": "Linie",
+        "arrows": "Strzałki",
+        "frames": "Ramki",
+        "bubbles": "Dymki",
+        "badges": "Odznaki",
+        "stickers": "Naklejki"
+      },
+      "preset": {
+        "rectangle": "Prostokąt",
+        "circle": "Koło",
+        "triangle": "Trójkąt",
+        "diamond": "Romb",
+        "polygon": "Wielokąt",
+        "star": "Gwiazda",
+        "heart": "Serce",
+        "cross": "Krzyż",
+        "line": "Linia",
+        "connector": "Łącznik",
+        "arrow": "Strzałka",
+        "frame": "Ramka",
+        "speechBubble": "Dymek",
+        "burst": "Wybuch",
+        "seal": "Pieczęć",
+        "ribbon": "Wstęga",
+        "sticker": "Naklejka"
+      },
       "shapes": "Kształty",
       "hint": "Kliknij kształt, aby dodać go do strony. Przeciągnij uchwyty boczne, aby go rozciągnąć, a narożniki, aby zmienić rozmiar.",
       "downloadFile": "Pobierz plik elementu",
@@ -21433,5 +21480,13 @@
   "chatReactions": {
     "oneNamed": "{{name}} zareagował(a) {{emoji}} na Twoją wiadomość",
     "one": "Reakcja {{emoji}} na Twoją wiadomość"
+  },
+  "hiddenAccounts": {
+    "title": "Wyciszeni, zablokowani i niezainteresowany",
+    "desc": "Osoby, które wyciszyłeś lub zablokowałeś, oraz te, których posty widzisz rzadziej",
+    "notInterested": "Nie interesuje mnie",
+    "notInterestedHint": "Widzisz mniej postów od tych osób. Nigdy się o tym nie dowiedzą.",
+    "notInterestedEmpty": "Na razie nikogo tu nie ma.",
+    "showAgain": "Pokazuj znowu"
   }
 }

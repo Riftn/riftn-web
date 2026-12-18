@@ -3,6 +3,7 @@ import { openNotesSheet, useNotesSheetAvailable } from './NotesRow';
 import { outsideImage } from '@/lib/outside-image';
 import { useSwipeReply } from '@/hooks/use-swipe-reply';
 import { useDoubleTap } from '@/hooks/use-double-tap';
+import { chatDoubleTapEmoji } from '@/lib/double-tap-reaction';
 import { dblClickReply } from '@/lib/dblclick-reply';
 import { useTranslation as _useCopy, Trans } from 'react-i18next';
 import { useDraftState } from '@/hooks/use-draft-state';
@@ -782,7 +783,7 @@ const MessageBubble = memo(function MessageBubble({
     const name = isFileMedia
       ? (primaryMedia?.name || 'file')
       : primaryMedia?.type === 'video' || primaryMedia?.mimeType?.startsWith('video/')
-        ? `dehub-chat-${message._id}.mp4`
+        ? `riftn_chat_${message._id}.mp4`
         : messageImageDownloadName(url);
     return { url, name };
   }, [message.msgType, message.lock, message._id, ownPrivatePhoto, encMedia, isLockedMedia, primaryMediaUrl, isFileMedia, primaryMedia?.name, primaryMedia?.type, primaryMedia?.mimeType]);
@@ -968,8 +969,10 @@ const MessageBubble = memo(function MessageBubble({
     : [];
   const canDoubleTap = allowDoubleTapLike && !!viewer && !!onReact && menuable && !selecting && !isOwnMessage
     && message.msgType === 'msg' && !message.undecryptable && !!textContent.trim();
+  // Phones: the reaction picked in Settings > Appearance (the heart by default).
   const doubleTap = useDoubleTap(canDoubleTap ? () => {
-    if (!myReactions.includes('❤️')) onReact(message._id, '❤️');
+    const emoji = chatDoubleTapEmoji();
+    if (!myReactions.includes(emoji)) onReact(message._id, emoji);
   } : undefined);
   const toggleReact = (emoji: string) => {
     if (myReactions.includes(emoji)) onRemoveReaction?.(message._id, emoji);
@@ -2410,10 +2413,11 @@ export function DirectMessageChat({ conversation, onBack, fullscreen = false, in
       toast.info(tr('dm.screenshotReceived', { defaultValue: 'The other device reported a screenshot in this chat.' }));
     });
   }, [typingChatId, typingUserId, tr]);
+  // Sits just above the composer, where Public chat shows who is typing.
   const typingStatus = remoteTyping && (
-    <span role="status" className="block truncate text-xs text-zinc-400">
+    <p role="status" data-dm-typing className="truncate px-4 pb-1 text-xs text-zinc-400" aria-live="polite">
       {dmTypingLabel(i18n.languages)}
-    </span>
+    </p>
   );
   const readSpot = useChatReadPosition(readChatId);
   // History pages pulled in at open to reach the spot (30 lines a page).
@@ -3677,7 +3681,6 @@ export function DirectMessageChat({ conversation, onBack, fullscreen = false, in
         onDiscardSend={handleDiscardSend}
         callPeerAddress={isGroupChat ? undefined : otherUser?.address}
         showPet={isGroupChat}
-        allowDoubleTapLike={!isGroupChat}
         selecting={pickedMsgs !== null}
         picked={!!pickedMsgs?.has(message._id)}
         onTogglePick={togglePick}
@@ -3862,7 +3865,7 @@ export function DirectMessageChat({ conversation, onBack, fullscreen = false, in
               </span>
               <OnlineDot address={otherUser?.address} />
             </span>
-            {!isGroupChat && (typingStatus || <span className="max-w-full truncate text-[11px] [&_p]:truncate [&_p]:text-[11px]"><LastSeenLine address={otherUser?.address} customs={peerProfile?.customs} /></span>)}
+            {!isGroupChat && (<span className="max-w-full truncate text-[11px] [&_p]:truncate [&_p]:text-[11px]"><LastSeenLine address={otherUser?.address} customs={peerProfile?.customs} /></span>)}
           </Link>
           <div className="absolute end-2 top-1 z-10 flex h-10 items-center justify-end gap-1 [&_button]:h-9 [&_button]:w-9 [&_button]:rounded-xl">
             {!isGroupChat && isAssistantAddress(otherUser?.address) && (
@@ -3923,7 +3926,7 @@ export function DirectMessageChat({ conversation, onBack, fullscreen = false, in
               {otherUser?.username && (
                 <p className="text-xs text-zinc-500">@{otherUser.username}</p>
               )}
-              {!isGroupChat && (typingStatus || <LastSeenLine address={otherUser?.address} customs={peerProfile?.customs} />)}
+              {!isGroupChat && <LastSeenLine address={otherUser?.address} customs={peerProfile?.customs} />}
               {peerLocalTime && (
                 <p className="truncate text-xs text-zinc-400" title={String(peerProfile?.customs?.publicTimeZone)}>
                   {localTimeLine(_copy as never, peerLocalTime, peerProfile?.customs?.publicTimeZone)}
@@ -4165,6 +4168,7 @@ export function DirectMessageChat({ conversation, onBack, fullscreen = false, in
 
       {/* Chat Input — disabled send when insufficient balance; hidden while
           the thread is locked, since anything typed would go out in the clear */}
+      {pickedMsgs === null && typingStatus}
       {canSchedule && pickedMsgs === null && (
         <ScheduledStrip items={scheduled.items} onOpen={() => setShowScheduled(true)} />
       )}

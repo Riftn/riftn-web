@@ -429,7 +429,7 @@ export function PostStatsPanel({ tokenId, views, post, part = 'all', range = '30
       <>
       <StatsSection title={t('postStats.engagement', 'Engagement')}>
         <div className="grid grid-cols-3 gap-2">
-          <StatTile icon={<span aria-hidden className="text-sm leading-none">👍</span>}
+          <StatTile icon={<span aria-hidden className="text-sm leading-none">❤️</span>}
             label={t('postInfo.likes')}
             value={fmt(engagement.likes)}
             sub={likers != null ? (

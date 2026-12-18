@@ -1,4 +1,10 @@
 {
+  "chatBubble": {
+    "title": "Warna gelembung",
+    "allTitle": "Warna gelembung untuk semua obrolan",
+    "allHint": "Mewarnai pesanmu sendiri di setiap obrolan. Warna khusus sebuah obrolan tetap diutamakan.",
+    "resetTheme": "Kembalikan ke bawaan tema"
+  },
   "chat": {
     "invalidFile": "Lampiran chat tidak didukung.",
     "emptyFile": "File ini kosong.",
@@ -796,6 +802,7 @@
     "gasSponsorshipFailed": "Transaksi ini tidak dapat disponsori. Silakan coba lagi sebentar."
   },
   "nav": {
+    "nftMarket": "NFT & Fraksi",
     "launchpad": "Launchpad",
     "findWords": {
       "home": "beranda, linimasa, postingan terbaru, untukmu, mengikuti, halaman depan",
@@ -917,6 +924,7 @@
     "affiliate": "Afiliasi"
   },
   "feed": {
+    "repostedBy": "{{name}} memposting ulang",
     "viewProfile": "Lihat profil {{name}}",
     "home": "Beranda",
     "videos": "Video",
@@ -1205,12 +1213,12 @@
     "systemLight": "Sistem Terang",
     "colourful": "Warna-warni",
     "immersive": "Immersive",
-    "cosmic": "Cosmic Pixels",
+    "cosmic": "Piksel Kosmik",
     "glass": "Berkaca - kaca",
     "hazy": "Hazy Nights",
     "swarms": "Swarms",
     "lavalamp": "Lampu Lava",
-    "winter": "Winter Drops",
+    "winter": "Tetes Musim Dingin",
     "war": "Perang",
     "osaka": "Osaka",
     "jungle": "Rimba",
@@ -2479,6 +2487,9 @@
     "followBack": "Ikuti Balik"
   },
   "features": {
+    "savedFilter": "Disimpan",
+    "savedEmptyTitle": "Belum ada yang disimpan",
+    "savedEmptyBody": "Ketuk penanda pada permintaan untuk menyimpannya di sini.",
     "videoEditFailed": "Tidak dapat mengekspor video ini. Batalkan untuk mempertahankan yang asli.",
     "topBuilders": {
       "splitBreakdown": "{{shipped}} dirilis ({{sp}}) · {{votes}} upvote ({{vp}}) · {{comments}} komentar ({{cp}}) · {{replies}} balasan Build ({{rp}})",
@@ -3584,6 +3595,8 @@
     "requestSeeIt": "Lihat di Bangun"
   },
   "comments": {
+    "daysAgo_one": "{{count}} hari yang lalu",
+    "daysAgo_other": "{{count}} hari yang lalu",
     "attachUploadFailed": "Gagal melampirkan file. Periksa koneksimu dan coba lagi.",
     "reportComment": "Laporkan komentar",
     "reportCommentTitle": "Laporkan komentar ini",
@@ -4876,6 +4889,13 @@
     "goldenHourStarted": "Golden Hour berjalan selama {{minutes}} menit — semua yang Anda posting sekarang dihitung ganda"
   },
   "work": {
+    "deadlinePresets": {
+      "h6": "6 jam",
+      "h12": "12 jam",
+      "d1": "1 hari",
+      "d2": "2 hari",
+      "w1": "1 minggu"
+    },
     "integrity": {
       "totalBudget": "Anggaran total",
       "reputationNotice": "Reputasi mendukung karunia ini. Poster membayar pekerjaan yang diterima secara langsung; pembayaran dicatat setelah transfer dikonfirmasi.",
@@ -10385,6 +10405,33 @@
       "resetGeometry": "Reset geometri bentuk"
     },
     "elements": {
+      "category": {
+        "lines": "Garis",
+        "arrows": "Panah",
+        "frames": "Bingkai",
+        "bubbles": "Balon percakapan",
+        "badges": "Lencana",
+        "stickers": "Stiker"
+      },
+      "preset": {
+        "rectangle": "Persegi panjang",
+        "circle": "Lingkaran",
+        "triangle": "Segitiga",
+        "diamond": "Belah ketupat",
+        "polygon": "Poligon",
+        "star": "Bintang",
+        "heart": "Hati",
+        "cross": "Silang",
+        "line": "Garis",
+        "connector": "Penghubung",
+        "arrow": "Panah",
+        "frame": "Bingkai",
+        "speechBubble": "Balon percakapan",
+        "burst": "Ledakan",
+        "seal": "Segel",
+        "ribbon": "Pita",
+        "sticker": "Stiker"
+      },
       "shapes": "Bentuk",
       "hint": "Klik sebuah bentuk untuk menambahkannya ke halaman. Seret pegangan samping untuk meregangkannya, sudut untuk mengubah ukurannya.",
       "downloadFile": "Unduh file elemen",
@@ -21491,5 +21538,13 @@
     "addQuestion": "Tambahkan pertanyaan",
     "pointsLabel": "Poin per jawaban benar",
     "attachFailed": "Postingan Anda sudah terbit, tetapi kuis tidak dapat ditambahkan"
+  },
+  "hiddenAccounts": {
+    "title": "Dibisukan, diblokir, dan tidak tertarik",
+    "desc": "Orang yang kamu bisukan atau blokir, dan yang postingannya lebih jarang kamu lihat",
+    "notInterested": "Tidak tertarik",
+    "notInterestedHint": "Kamu melihat lebih sedikit postingan dari orang-orang ini. Mereka tidak pernah diberi tahu.",
+    "notInterestedEmpty": "Belum ada siapa pun.",
+    "showAgain": "Tampilkan lagi"
   }
 }

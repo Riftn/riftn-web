@@ -1,4 +1,10 @@
 {
+  "chatBubble": {
+    "title": "Cor do balão",
+    "allTitle": "Cor do balão para todas as conversas",
+    "allHint": "Colore as suas mensagens em todas as conversas. A cor própria de uma conversa continua a ter prioridade.",
+    "resetTheme": "Repor o padrão do tema"
+  },
   "chat": {
     "invalidFile": "Anexo de chat não suportado.",
     "emptyFile": "Este arquivo está vazio.",
@@ -795,6 +801,7 @@
     "gasSponsorshipFailed": "Não foi possível patrocinar esta transação. Tente novamente daqui a pouco."
   },
   "nav": {
+    "nftMarket": "NFTs e frações",
     "launchpad": "Launchpad",
     "findWords": {
       "home": "início, feed, publicações recentes, para você, seguindo, página inicial",
@@ -916,6 +923,7 @@
     "affiliate": "Afiliados"
   },
   "feed": {
+    "repostedBy": "{{name}} republicou",
     "viewProfile": "Ver o perfil de {{name}}",
     "home": "Início",
     "videos": "Vídeos",
@@ -1204,12 +1212,12 @@
     "systemLight": "Sistema Claro",
     "colourful": "Colorido",
     "immersive": "Immersive",
-    "cosmic": "Cosmic Pixels",
+    "cosmic": "Pixels Cósmicos",
     "glass": "Vidrado",
     "hazy": "Noites Nebulosas",
     "swarms": "Enxames",
     "lavalamp": "Lâmpada de lava",
-    "winter": "Winter Drops",
+    "winter": "Gotas de Inverno",
     "war": "Guerra",
     "osaka": "Osaka",
     "jungle": "Selva",
@@ -2483,6 +2491,9 @@
     "followBack": "Seguir de volta"
   },
   "features": {
+    "savedFilter": "Salvos",
+    "savedEmptyTitle": "Nada salvo ainda",
+    "savedEmptyBody": "Toque no marcador de um pedido para mantê-lo aqui.",
     "videoEditFailed": "Não foi possível exportar este vídeo. Cancele para manter o original.",
     "topBuilders": {
       "splitBreakdown": "{{shipped}} publicados ({{sp}}) · {{votes}} votos positivos ({{vp}}) · {{comments}} comentários ({{cp}}) · {{replies}} respostas no Build ({{rp}})",
@@ -3592,6 +3603,8 @@
     "requestSeeIt": "Ver em Construir"
   },
   "comments": {
+    "daysAgo_one": "{{count}} dia atrás",
+    "daysAgo_other": "{{count}} dias atrás",
     "attachUploadFailed": "Não foi possível anexar o arquivo. Verifique sua conexão e tente de novo.",
     "reportComment": "Denunciar comentário",
     "reportCommentTitle": "Denunciar este comentário",
@@ -4876,6 +4889,13 @@
     "goldenHourStarted": "Golden Hour a decorrer durante {{minutes}} minutos — tudo o que publicar agora conta a dobrar"
   },
   "work": {
+    "deadlinePresets": {
+      "h6": "6 horas",
+      "h12": "12 horas",
+      "d1": "1 dia",
+      "d2": "2 dias",
+      "w1": "1 semana"
+    },
     "integrity": {
       "totalBudget": "Orçamento total",
       "reputationNotice": "A reputação respalda esta recompensa. O cartaz paga o trabalho aceito diretamente; o pagamento é registrado após a confirmação da transferência.",
@@ -10399,6 +10419,33 @@
       "resetGeometry": "Redefinir geometria de forma"
     },
     "elements": {
+      "category": {
+        "lines": "Linhas",
+        "arrows": "Setas",
+        "frames": "Molduras",
+        "bubbles": "Balões de fala",
+        "badges": "Emblemas",
+        "stickers": "Adesivos"
+      },
+      "preset": {
+        "rectangle": "Retângulo",
+        "circle": "Círculo",
+        "triangle": "Triângulo",
+        "diamond": "Losango",
+        "polygon": "Polígono",
+        "star": "Estrela",
+        "heart": "Coração",
+        "cross": "Cruz",
+        "line": "Linha",
+        "connector": "Conector",
+        "arrow": "Seta",
+        "frame": "Moldura",
+        "speechBubble": "Balão de fala",
+        "burst": "Explosão",
+        "seal": "Selo",
+        "ribbon": "Faixa",
+        "sticker": "Adesivo"
+      },
       "shapes": "Formas",
       "hint": "Clique em uma forma para adicioná-la à página. Arraste as alças laterais para esticá-la e os cantos para redimensionar.",
       "downloadFile": "Faz download do arquivo de elemento",
@@ -21407,5 +21454,13 @@
   "chatReactions": {
     "oneNamed": "{{name}} reagiu com {{emoji}} à sua mensagem",
     "one": "Reagiu com {{emoji}} à sua mensagem"
+  },
+  "hiddenAccounts": {
+    "title": "Silenciados, bloqueados e sem interesse",
+    "desc": "Pessoas que você silenciou ou bloqueou, e aquelas de quem vê menos publicações",
+    "notInterested": "Não tenho interesse",
+    "notInterestedHint": "Você vê menos publicações dessas pessoas. Elas nunca são avisadas.",
+    "notInterestedEmpty": "Ninguém aqui ainda.",
+    "showAgain": "Mostrar de novo"
   }
 }
