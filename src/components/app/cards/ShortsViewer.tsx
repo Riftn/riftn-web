@@ -120,6 +120,7 @@ import type { ShortVideo } from '@/types/feed.types';
 import { useQueryClient } from '@tanstack/react-query';
 import { asViewerSlide, isVideoSlide } from '@/lib/short-video';
 import { VideoSlide } from './VideoSlide';
+import { RailBars } from './PhotoBars';
 import { postTileMenuProps } from '@/lib/post-menu';
 import { shortMenuTarget } from '@/lib/post-menu-targets';
 import { LiveSwipeSlide } from './LiveSwipeSlide';
@@ -2090,6 +2091,20 @@ export function ShortsViewer({ scrollerHeader, onFeedMenu, feedOptions, menuOpen
       </span>
       {desktop && <button onClick={() => { openPostInfo(navigate, currentShort.id); onClose(); }}
         aria-label={_copy("copy.8ec595494efe", { defaultValue: "Post info" })}><Info /></button>}
+      {theme === 'scroller' && !!currentShort.soundtrackUrl && !!currentShort.imageUrls?.length && (
+        <div className="order-last">
+          <button type="button" className="grid h-11 w-11 place-items-center"
+            aria-label={speakerSilent || isPaused ? t('audioPost.play') : t('audioPost.pause')}
+            aria-pressed={!speakerSilent && !isPaused}
+            onClick={event => {
+              event.stopPropagation();
+              if (speakerSilent) handleSpeakerClick();
+              if (!speakerSilent || isPaused) togglePlayPause();
+            }}>
+            <RailBars key={currentShort.id} player={activePlayer} enabled={!speakerSilent && !isPaused} />
+          </button>
+        </div>
+      )}
     </div>
   );
   const phoneStack = (inInfo: boolean) => (

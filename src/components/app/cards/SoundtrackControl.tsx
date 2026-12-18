@@ -9,6 +9,7 @@ import Play from "@/components/ui/cut-icons/play";
 import { useTranslation } from 'react-i18next';
 import { cn } from '@/lib/utils';
 import { SoundCreditLink } from './SoundCreditLink';
+import { PhotoBars } from './PhotoBars';
 import { releaseSoundWindow, soundCredit } from '@/lib/sound-window';
 
 interface Props {
@@ -21,10 +22,7 @@ interface Props {
   error: boolean;
   toggle: () => void;
   audioRef?: RefObject<HTMLAudioElement | null>;
-  /** overlay: the idle capsule on the photo.
-   *  bar: the player docked under the photo while the song plays.
-   *  inline: the capsule alone, for places with no photo edge to run along. */
-  layout?: 'overlay' | 'bar' | 'inline';
+  layout?: 'overlay' | 'corner' | 'bar' | 'inline';
 }
 
 function useProgress(audioRef: RefObject<HTMLAudioElement | null> | undefined, active: boolean) {
@@ -53,7 +51,15 @@ export function SoundtrackControl({ title, creator, url, playing, loading, error
   const name = title || t('feed.music');
   const label = `${action}: ${name}${creator ? ` — ${creator}` : ''}`;
   const open = playing || loading;
-  const { current, duration, read } = useProgress(audioRef, open && layout === 'bar');
+  const corner = layout === 'corner';
+  const { current, duration, read } = useProgress(audioRef, open && (corner || layout === 'bar'));
+  const [reveal, setReveal] = useState(false);
+  useEffect(() => {
+    if (!corner) return;
+    setReveal(playing);
+    const timer = window.setTimeout(() => setReveal(false), 2500);
+    return () => window.clearTimeout(timer);
+  }, [corner, playing, url]);
   const onClick = (event: React.MouseEvent) => { event.stopPropagation(); toggle(); };
 
   // The seek bar has to catch its own pointer: left click-through, a drag
@@ -107,15 +113,17 @@ export function SoundtrackControl({ title, creator, url, playing, loading, error
     : playing ? <Pause className="h-4 w-4 fill-current" aria-hidden="true" />
     : <Play className="h-4 w-4 translate-x-px fill-current" aria-hidden="true" />;
 
-  if (layout === 'bar') {
+  if (layout === 'bar' || corner) {
     const shown = scrub === null ? current : scrub * duration;
     const hasCredit = !!soundCredit(url);
     return (
-      <div data-glass-embed className="dh-soundbar flex items-center gap-3 rounded-xl border border-white/10 bg-white/5 px-3 py-2.5 text-white">
-        <div className="grid h-11 w-11 shrink-0 place-items-center rounded-lg bg-white/10 text-white/70" aria-hidden="true">
+      <div data-glass-embed data-reveal={corner && (reveal || scrub !== null) ? '' : undefined}
+        className={corner ? 'photo-song' : 'dh-soundbar flex items-center gap-3 rounded-xl border border-white/10 bg-white/5 px-3 py-2.5 text-white'}>
+        {!corner && <div className="grid h-11 w-11 shrink-0 place-items-center rounded-lg bg-white/10 text-white/70" aria-hidden="true">
           <span className={cn('dh-sound-eq', playing && 'is-playing')}><i /><i /><i /><i /></span>
-        </div>
-        <div className="min-w-0 flex-1">
+        </div>}
+        <div className={cn('min-w-0 flex-1', corner && 'photo-song-details pointer-events-auto text-white')}
+          onClick={event => event.stopPropagation()} data-no-navigate data-no-swipe>
           <span className="block truncate text-sm font-semibold leading-tight">{name}</span>
           {hasCredit
             ? <SoundCreditLink url={url} creator={creator} className="block truncate text-xs text-white/50" />
@@ -157,9 +165,18 @@ export function SoundtrackControl({ title, creator, url, playing, loading, error
           aria-label={label}
           aria-pressed={playing}
           onClick={onClick}
-          className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-white text-black transition-transform active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-black"
+          data-no-swipe
+          onPointerDown={event => event.stopPropagation()}
+          onContextMenu={event => {
+            if (!corner) return;
+            event.preventDefault();
+            event.stopPropagation();
+            setReveal(value => !value);
+          }}
+          className={corner ? 'pointer-events-auto grid h-12 w-12 shrink-0 place-items-center rounded-full bg-transparent text-white active:scale-95' :
+            "grid h-10 w-10 shrink-0 place-items-center rounded-full bg-white text-black transition-transform active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-black"}
         >
-          {icon}
+          {corner && !loading && !error ? <PhotoBars playing={playing} progress={progress} /> : icon}
         </button>
       </div>
     );
