@@ -15,6 +15,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { NativeTitleTooltips } from "@/components/app/NativeTitleTooltips";
 import { MutationCache, QueryClient, QueryClientProvider, useQueryClient } from "@tanstack/react-query";
 import { AuthenticationError } from "@/lib/api/dehub";
+import { ImmersiveStandalone } from '@/components/app/navigation/ImmersiveStandalone';
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-router-dom";
 import { useSwipeBack } from '@/hooks/use-swipe-back';
 import { OptimisticPostsProvider } from "@/hooks/use-optimistic-posts";
@@ -700,6 +701,8 @@ function AppContent() {
       <Suspense fallback={<PageLoader />}>
         <SurfaceTransition>
           {(loc) => (
+        <>
+        <ImmersiveStandalone pathname={loc.pathname} />
         <Routes location={loc}>
           <Route path="/mobile-preview" element={<MobilePreview />} />
         <Route path="/desktop-logo-preview" element={<Suspense fallback={<PageLoader />}><DesktopWordmarkPreview /></Suspense>} />
@@ -1208,6 +1211,7 @@ function AppContent() {
 
           <Route path="*" element={<Suspense fallback={<PageLoader />}><NotFound /></Suspense>} />
         </Routes>
+        </>
           )}
         </SurfaceTransition>
       </Suspense>

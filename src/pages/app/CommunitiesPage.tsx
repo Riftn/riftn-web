@@ -1,3 +1,4 @@
+import { PageSearch } from '@/components/app/navigation/ImmersiveSearch';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
 /**
@@ -183,16 +184,18 @@ export default function CommunitiesPage() {
       >
         {tab !== 'activity' ? (
           <div className="flex items-center gap-1.5">
-            <div className="relative flex-1 min-w-0">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-500" />
-              <input
-                type="search"
-                value={search}
-                onChange={e => setSearch(e.target.value)}
-                placeholder={tab === 'groups' ? t('dm.shareGroups') : t('communities.searchPlaceholder')}
-                className="w-full h-10 pl-10 pr-4 bg-white/[0.04] border border-white/[0.08] rounded-xl text-white placeholder:text-zinc-600 outline-none focus:border-white/20 text-sm"
-              />
-            </div>
+          <PageSearch path="/communities">
+              <div className="relative flex-1 min-w-0">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-500" />
+                <input
+                  type="search"
+                  value={search}
+                  onChange={e => setSearch(e.target.value)}
+                  placeholder={tab === 'groups' ? t('dm.shareGroups') : t('communities.searchPlaceholder')}
+                  className="w-full h-10 pl-10 pr-4 bg-white/[0.04] border border-white/[0.08] rounded-xl text-white placeholder:text-zinc-600 outline-none focus:border-white/20 text-sm"
+                />
+              </div>
+          </PageSearch>
             {!phone && tab === 'communities' && (<>
             <IslandAction label={_copy("copy.18fdd549b2ed", { defaultValue: "New" })} active={sortMode === 'new'} onClick={() => setSortMode(sortMode === 'new' ? 'top' : 'new')}>
               <Diamond className="h-[18px] w-[18px]" />
