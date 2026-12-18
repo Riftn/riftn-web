@@ -253,8 +253,9 @@ export function claimMediaSession(
  */
 export function setMediaSessionPlaying(ownerId: string, playing: boolean): void {
   listenPlaying(ownerId, playing);
+  if (owner !== ownerId) return;
   const ms = session();
-  if (!ms || owner !== ownerId) return;
+  if (!ms) return;
   try {
     ms.playbackState = playing ? 'playing' : 'paused';
   } catch {
@@ -306,8 +307,9 @@ export function setMediaSessionPosition(
 export function releaseMediaSession(ownerId: string): void {
   playbackHandlers.delete(ownerId);
   listenStop(ownerId);
+  if (owner !== ownerId) return;
   const ms = session();
-  if (!ms || owner !== ownerId) return;
+  if (!ms) return;
 
   owner = null;
   clearHandlers(ms);

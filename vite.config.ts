@@ -220,16 +220,47 @@ function tvLiteAssetsPlugin() {
   };
 }
 
-/**
- * Every route's first paint waits on the WalletProviders chunk (it wraps the
- * whole tree), but its download only starts after the entry bundle has
- * downloaded AND executed (the module-eval dynamic-import kick in App.tsx).
- * Inject modulepreload links for the wallet chunk graph into index.html so the
- * browser fetches it in parallel with the entry instead of serialized after
- * it. modulepreload fetches at script priority by default — fetchpriority=low
- * is set explicitly so the wallet graph yields bandwidth to the entry bundle
- * and LCP media on slow connections.
- */
+// App still runs on every page. Fetch its static graph in parallel and keep
+// the same eager bundle checks even though evaluation now has a task boundary.
+function preloadApplicationPlugin() {
+  return {
+    name: 'preload-application',
+    apply: 'build' as const,
+    transformIndexHtml: {
+      order: 'post' as const,
+      handler(html: string, ctx: { bundle?: Record<string, any> }) {
+        const bundle = ctx.bundle;
+        if (!bundle) return html;
+        const files = new Set<string>();
+        const visit = (file: string) => {
+          const chunk = bundle[file];
+          if (files.has(file) || chunk?.type !== 'chunk') return;
+          files.add(file);
+          for (const dep of chunk.imports) visit(dep);
+        };
+        // A named Rolldown group can own App.tsx without a facade. Match
+        // its source membership as well, just as the post-link hints do.
+        const isApp = (id: string) => id.replace(/\\/g, '/').endsWith('src/App.tsx');
+        for (const [file, chunk] of Object.entries(bundle)) {
+          if (chunk.type !== 'chunk') continue;
+          if (isApp(chunk.facadeModuleId ?? '') || chunk.moduleIds?.some(isApp)) visit(file);
+        }
+        if (!files.size) throw new Error('Missing application module in the startup graph');
+        for (const tag of html.matchAll(/<(?:link|script)\b[^>]*>/g)) {
+          if (!/\brel="modulepreload"|\btype="module"/.test(tag[0])) continue;
+          const path = tag[0].match(/\b(?:href|src)="\/([^"]+)"/);
+          if (path) files.delete(path[1]);
+        }
+        const hints = [...files].map(file => `<link rel="modulepreload" crossorigin href="/${file}">`).join('');
+        console.log(`[preload-application] ${files.size} additional eager modules`);
+        return html.replace('</head>', hints + '</head>');
+      },
+    },
+  };
+}
+
+// WalletProviders wraps the tree. Fetch its graph alongside the entry at
+// low priority so it yields bandwidth to the entry and LCP media.
 function preloadWalletChunkPlugin() {
   return {
     name: 'preload-wallet-chunk',
@@ -757,8 +788,13 @@ function startEntryAfterFirstPaintPlugin() {
           seen.add(file);
           return chunk.imports.every((dep: string) => independent(dep, seen));
         };
-        const imports: string[] = bundle?.[entry.slice(1)]?.imports ?? [];
-        const libraries = imports.filter(file => file.startsWith('assets/vendor-') && independent(file));
+        const imports = new Set<string>(bundle?.[entry.slice(1)]?.imports ?? []);
+        for (const tag of html.matchAll(/<link\b[^>]*rel="modulepreload"[^>]*>/g)) {
+          if (tag[0].includes('data-prefetch-only')) continue;
+          const path = tag[0].match(/href="\/([^"]+)"/);
+          if (path) imports.add(path[1]);
+        }
+        const libraries = [...imports].filter(file => file.startsWith('assets/vendor-') && independent(file));
         // Every modulepreload (the entry's vendor chunks and the low-priority
         // wallet set) moves into an inert <template>: nothing in it is fetched
         // or compiled until the starter copies it into <head>. The tags keep
@@ -817,6 +853,7 @@ export default defineConfig(({ mode }) => ({
     react(),
     blogManifestPlugin(),
     buildVersionPlugin(),
+    preloadApplicationPlugin(),
     preloadWalletChunkPlugin(),
     postLinkCodePlugin(),
     bootProfileRoutesPlugin(),
@@ -901,6 +938,9 @@ export default defineConfig(({ mode }) => ({
           groups: [
             { name: vendorChunkName, debugName: 'vendor', priority: 10 },
             { name: 'boot', tags: ['$initial'], priority: 1 },
+            // Keep App's previously static dependencies together. Routes
+            // reached through dynamic imports retain their own boundaries.
+            { name: 'application', test: /[\\/]src[\\/]App\.tsx$/, priority: 0 },
           ],
         },
       },

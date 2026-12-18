@@ -2878,8 +2878,6 @@ export function StageProvider({ children }: { children: ReactNode }) {
   // one moves it from scheduled to live — and a second subscription on the same
   // table would just double the traffic to learn the same thing.
   useEffect(() => {
-    void refreshSpaces();
-    void refreshScheduledSpaces();
     const mountedAt = Date.now();
     let joinedOnce = false;
     const scheduleLiveSpacesRefresh = () => {
@@ -2947,10 +2945,18 @@ export function StageProvider({ children }: { children: ReactNode }) {
       if (firstJoin && Date.now() - mountedAt < 5000) return;
       scheduleLiveSpacesRefresh();
     };
-    const stopWatching = watchStages(onSpaceChange, onJoin);
+    // Keep the list requests and subscription together, outside the initial
+    // React commit. A provider removed before this task needs no connection.
+    let stopWatching: (() => void) | undefined;
+    const start = setTimeout(() => {
+      void refreshSpaces();
+      void refreshScheduledSpaces();
+      stopWatching = watchStages(onSpaceChange, onJoin);
+    }, 0);
     return () => {
+      clearTimeout(start);
       if (liveSpacesRefreshDebounceRef.current) clearTimeout(liveSpacesRefreshDebounceRef.current);
-      stopWatching();
+      stopWatching?.();
     };
   }, [refreshSpaces, refreshScheduledSpaces]);
 
