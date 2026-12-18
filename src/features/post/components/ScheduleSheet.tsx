@@ -60,8 +60,9 @@ export function ScheduleSheet({ isOpen, onClose, scheduledDate, onSchedule, titl
   const { t, i18n } = useTranslation();
   const title = titleProp ?? t('whenSheet.title', { defaultValue: 'When?' });
   const locale = i18n.language || undefined;
-  const [day, setDay] = useState<Date>(() => startOfDay(new Date()));
-  const [minutes, setMinutes] = useState(19 * 60 + 30);
+  const [initialSlot] = useState(() => scheduledDate ?? firstSlot(Math.max(minimumMinutes, 60)));
+  const [day, setDay] = useState<Date>(() => startOfDay(initialSlot));
+  const [minutes, setMinutes] = useState(() => initialSlot.getHours() * 60 + initialSlot.getMinutes());
   const [typed, setTyped] = useState('');
   const stripRef = useRef<HTMLDivElement>(null);
   const [showFans, setShowFans] = useState(false);
@@ -201,7 +202,7 @@ export function ScheduleSheet({ isOpen, onClose, scheduledDate, onSchedule, titl
           </div>
         </DrawerHeader>
 
-        <div className="mx-auto w-full max-w-[440px] space-y-4">
+        <div className={kind === 'live' ? 'mx-auto w-full max-w-[440px] space-y-2.5' : 'mx-auto w-full max-w-[440px] space-y-4'}>
           {kind === 'post' && !moving && (
             <>
               <PostSpacingSection />
@@ -348,7 +349,7 @@ export function ScheduleSheet({ isOpen, onClose, scheduledDate, onSchedule, titl
           </div>
 
           {/* Spin the hour and the minutes, like the iPhone clock. */}
-          <TimeWheel minutes={minutes} onChange={pickClock} locale={locale} />
+          <TimeWheel minutes={minutes} onChange={pickClock} locale={locale} compact={kind === 'live'} />
 
           <div className="space-y-1 text-center text-xs text-white/60">
             {!validTime ? (
