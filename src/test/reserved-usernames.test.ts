@@ -125,7 +125,15 @@ describe('/app children answer at the bare path too', () => {
   // profile away from its owner, so /app/wallet keeps its one spelling. Any
   // other name added here needs the same kind of reason.
   // A signed-in tool with no public page of its own; share links live at /f/<slug>.
-  const APP_ONLY = new Set(['wallet', 'files']);
+  // Existing game invites use /app/jackpot. The player owns the bare path.
+  const APP_ONLY = new Set(['wallet', 'files', 'jackpot']);
+
+  it('reserves the Christmas game without claiming the jackpot profile', () => {
+    expect(isReservedUsername('jackpot')).toBe(false);
+    expect(routerTopLevelSegments()).not.toContain('jackpot');
+    expect(isReservedUsername('christmasjackpot')).toBe(true);
+    expect(routerTopLevelSegments()).toContain('christmasjackpot');
+  });
 
   it('gives every /app child a top-level twin', () => {
     const topLevel = new Set(routerTopLevelSegments());

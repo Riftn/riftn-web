@@ -78,6 +78,7 @@ describe('per-route OG cards', () => {
    *  must name that card with `og: '<key>'` in its entry; 'brand' is the
    *  shared brand card (SHARE_IMAGE). */
   const SHARED_CARD: Record<string, [string, string]> = {
+    christmasjackpot: ['jackpot', 'the original Christmas artwork keeps its asset name after the route moved'],
     stream: ['creators', 'the streamer landing page: "Become a creator" is the right picture'],
     'dehub-app': ['brand', 'the brand-query landing page: the brand card is the right picture'],
   };

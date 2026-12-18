@@ -1,5 +1,5 @@
 /**
- * /jackpot: The Christmas Jackpot.
+ * /christmasjackpot: The Christmas Jackpot.
  *
  * 1,000 tokens to enter, one entry per account, one winner takes the whole
  * pot at 25 Dec 00:00 CET. The server (riftn-backend src/jackpot) owns the
@@ -27,7 +27,7 @@ import {
 import { JackpotInvite } from '@/components/app/jackpot/JackpotInvite';
 import { Confetti, Countdown, DrawReel, JackpotTree, PersonAvatar, Snowfall, useCountdown } from '@/components/app/jackpot/JackpotParts';
 
-const PAGE_URL = 'https://riftn.com/jackpot';
+const PAGE_URL = 'https://riftn.com/christmasjackpot';
 const OG_IMAGE = 'https://riftn.com/og/jackpot.jpg';
 const GOLD = '#f3c969';
 const CHIP_STYLE = { background: 'var(--kit-chip-bg)', boxShadow: 'inset 0 0 0 1px var(--kit-hairline)' };
@@ -196,7 +196,7 @@ export default function JackpotPage() {
     }
     if (!open) return <p className="text-[14px] font-semibold text-white/80">{tx('closed')}</p>;
     if (!isAuthenticated) {
-      return <KitButton className="w-full" onClick={() => openLoginModal({ intent: 'login', path: '/app/jackpot' })}>{tx('signIn')}</KitButton>;
+      return <KitButton className="w-full" onClick={() => openLoginModal({ intent: 'login', path: '/app/christmasjackpot' })}>{tx('signIn')}</KitButton>;
     }
     if (data.you?.reason === 'KIDS') return <p className="text-[13px] text-white/80">{tx('kids')}</p>;
     if (data.you?.reason) return <p className="text-[13px] text-white/80">{tx('notEligible')}</p>;

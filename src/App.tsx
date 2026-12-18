@@ -999,7 +999,9 @@ function AppContent() {
               <Route path="book/:slug" element={<Suspense fallback={<PageLoader />}><BookPage /></Suspense>} />
               <Route path="book/:slug/:no" element={<Suspense fallback={<PageLoader />}><BookReaderPage /></Suspense>} />
               <Route path="moderation" element={<Suspense fallback={<PageLoader />}><ModerationPage /></Suspense>} />
-              <Route path="jackpot" element={<Suspense fallback={<PageLoader />}><JackpotPage /></Suspense>} />
+              {/* Invitations sent before the game moved use /app/jackpot. */}
+              <Route path="jackpot" element={<Navigate to="/christmasjackpot" replace />} />
+              <Route path="christmasjackpot" element={<Navigate to="/christmasjackpot" replace />} />
               <Route path="feedback" element={null} />
               <Route path="planned" element={null} />
               <Route path="governance" element={null} />
@@ -1203,7 +1205,7 @@ function AppContent() {
             <Route path="/f/:slug" element={<Suspense fallback={<PageLoader />}><FileSharePage /></Suspense>} />
             <Route path="/moderation" element={<Suspense fallback={<PageLoader />}><ModerationPage /></Suspense>} />
             {/* The Christmas Jackpot: one entry, one winner, provably fair draw. */}
-            <Route path="/jackpot" element={<Suspense fallback={<PageLoader />}><JackpotPage /></Suspense>} />
+            <Route path="/christmasjackpot" element={<Suspense fallback={<PageLoader />}><JackpotPage /></Suspense>} />
             <Route path="/music/binary-metal" element={<Suspense fallback={<PageLoader />}><BinaryMetalPage /></Suspense>} />
             <Route path="/bridge" element={null} />
             <Route path="/agents" element={null} />

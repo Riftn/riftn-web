@@ -5,6 +5,7 @@ import { createHash } from 'node:crypto';
 import ts from 'typescript';
 import { mdToHtml } from './markdown-html.mjs';
 import { pruneLocaleVersions } from './locale-retention.mjs';
+import { localeDocumentPath, localeTemplate, publicLocaleRoute } from '../src/lib/seo/locale-routes.js';
 import { garbled } from './i18n-guards.mjs';
 import * as streamerPage from '../src/lib/streamer-page.js';
 import * as dehubAppPage from '../src/lib/dehub-app-page.js';
@@ -305,7 +306,12 @@ export function buildDocsPageCopy(root, sources) {
 }
 
 export function buildPublicLocales(root) {
-  const sources = collectPublicSources(root);
+  const documents = Object.entries(collectPublicSources(root)).map(([route, source]) => {
+    const id = localeDocumentPath(route);
+    if (publicLocaleRoute(id) !== route) throw new Error('Public locale document collision: ' + route);
+    return [id, { ...source, body: localeTemplate(route, source.body) }];
+  });
+  const sources = Object.fromEntries(documents.sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0));
   const dictionaryFile = lang => path.join(root, 'scripts/public-page-translations', lang + '.json');
   const editorialFile = lang => path.join(root, 'scripts/public-page-translations/editorial', lang + '.json');
   const docsCopy = buildDocsPageCopy(root, sources);
@@ -320,7 +326,8 @@ export function buildPublicLocales(root) {
   const version = digest({ sources, dictionaries, editorial, docsCopy });
   const table = {}, assets = {}, routes = {};
   const errors = [];
-  for (const [route, source] of Object.entries(sources)) {
+  for (const [id, source] of Object.entries(sources)) {
+    const route = publicLocaleRoute(id);
     table[route] = { en: { title: source.title, description: source.description, h1: source.h1 } };
     routes[route] = [...PRIORITY_LOCALES];
     for (const lang of languages) {
@@ -373,7 +380,7 @@ export function buildPublicLocales(root) {
         const page = { title: translate(source.title), description: translate(source.description), h1: translate(source.h1), body, ...(md ? { md } : {}), ...(source.lede ? { lede: translate(source.lede) } : {}) };
         const bodyHeading = body.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i)?.[1];
         if (bodyHeading) page.h1 = bodyHeading.replace(/<[^>]*>/g, '').replaceAll('&amp;', '&').replaceAll('&quot;', '"').replaceAll('&#39;', "'");
-        const asset = `/locale-pages/${version}/${lang}/${route === '/' ? 'index' : route.slice(1)}.json`;
+        const asset = `/locale-pages/${version}/${lang}/${id === '/' ? 'index' : id.slice(1)}.json`;
         assets[asset] = page;
         table[route][lang] = { title: page.title, description: page.description, h1: page.h1, asset };
         if (extra) routes[route].push(lang);
