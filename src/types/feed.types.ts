@@ -532,6 +532,10 @@ export interface ReelPost {
   cover?: string;
   /** The creator's profile post background (lib/post-backgrounds). */
   bgId?: string;
+  /** A quote post's quoted post, drawn above the quoter's words as a reply chain. */
+  quoted?: import('@/lib/api/dehub/types').DeHubNFT;
+  /** Links in the words whose preview card the poster closed. */
+  hiddenLinks?: string[];
 }
 
 export interface ShortVideo extends BaseFeedItem {

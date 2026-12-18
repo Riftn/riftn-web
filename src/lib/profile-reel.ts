@@ -49,6 +49,11 @@ export function isReelVideo(row: Row): boolean {
   return !type && !!(row.videoUrl || row.videoExt);
 }
 
+/** The post a quote row quotes, unless its author took it back out. */
+function quotedOf(row: Row): ReelPost['quoted'] {
+  return !row.quoteRevoked && row.quotedPost && typeof row.quotedPost === 'object' ? row.quotedPost : undefined;
+}
+
 /** One feed row as a viewer slide, or null when it has nothing to show. */
 export function toReelShort(row: Row, index: number, bgId?: string | null): ShortVideo | null {
   const base = mapToShortVideo(row, index) as ShortVideo;
@@ -79,7 +84,7 @@ export function toReelShort(row: Row, index: number, bgId?: string | null): Shor
 
   if (row.postType === 'feed-images') {
     const images = imagesOf(row);
-    if (!images.length) return { ...base, title: '', description: '', reelPost: { kind: 'text', text: text || title, bgId: bgId || undefined } };
+    if (!images.length) return { ...base, title: '', description: '', reelPost: { kind: 'text', text: text || title, bgId: bgId || undefined, quoted: quotedOf(row), hiddenLinks: listOf(row.hiddenLinkPreviews) } };
     if (row.layout === 'comic') {
       return {
         ...base,
@@ -98,8 +103,9 @@ export function toReelShort(row: Row, index: number, bgId?: string | null): Shor
 
   // Text post: the words are the slide, so the caption under it stays empty.
   const words = text || title;
-  if (!words) return null;
-  return { ...base, title: '', description: '', reelPost: { kind: 'text', text: words, bgId: bgId || undefined } };
+  const quoted = quotedOf(row);
+  if (!words && !quoted) return null;
+  return { ...base, title: '', description: '', reelPost: { kind: 'text', text: words, bgId: bgId || undefined, quoted, hiddenLinks: listOf(row.hiddenLinkPreviews) } };
 }
 
 /** The whole list as slides, keeping the tapped row's position. */
