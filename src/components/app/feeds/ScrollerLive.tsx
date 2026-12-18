@@ -1,7 +1,9 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
-import { ArrowLeft, ChevronDown, Radio, RefreshCw, Video } from 'lucide-react';
+import { ChevronUp, RefreshCw, UserRound, Video, X } from 'lucide-react';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { buildAvatarUrl } from '@/lib/media-url';
 import { useAuth } from '@/contexts/AuthContext';
 import { useDeHubLive, mapApiLiveStreamToLocal } from '@/hooks/use-dehub-feed';
 import { useVerticalOptOuts } from '@/hooks/use-stream-overlay';
@@ -12,7 +14,9 @@ const GoLiveModal = lazy(() => import('../modals/GoLiveModal').then(m => ({ defa
 
 export function ScrollerLive({ onClose }: { onClose: () => void }) {
   const { t } = useTranslation();
-  const { isAuthenticated, openLoginModal } = useAuth();
+  const { isAuthenticated, openLoginModal, user } = useAuth();
+  const avatar = buildAvatarUrl(user?.address || '', user?.avatarImageUrl || user?.avatarUrl);
+  const intro = useRef<HTMLDivElement>(null);
   const [composer, setComposer] = useState(false);
   const [index, setIndex] = useState(0);
   const [expanded, setExpanded] = useState(false);
@@ -24,8 +28,7 @@ export function ScrollerLive({ onClose }: { onClose: () => void }) {
     .filter((id): id is string => !!id), [streams]);
   const off = useVerticalOptOuts(ids);
   const rooms = useMemo(() => scrollerRooms(streams.filter(s => !s.isLive || !s.streamId || !off.has(s.streamId))), [streams, off]);
-  // Keep the first drag bounded even when the finger travels beyond half
-  // the viewport. Only expose later rooms after the preview has settled.
+  // Keep the first swipe on the playing room until its controls have appeared.
   const visibleRooms = expanded ? rooms : rooms.slice(0, 1);
 
   useEffect(() => {
@@ -36,11 +39,19 @@ export function ScrollerLive({ onClose }: { onClose: () => void }) {
     const settle = () => {
       if (!el) return;
       if (el.scrollTop <= 1) setExpanded(false);
-      else if (el.scrollTop >= el.clientHeight / 2 - 1) setExpanded(true);
+      else if (el.scrollTop >= (intro.current?.offsetHeight ?? el.clientHeight) - 1) setExpanded(true);
     };
     const events = ['scrollend', 'pointerdown', 'wheel', 'keydown'];
+    let timer: ReturnType<typeof setTimeout>;
+    const afterScroll = () => {
+      clearTimeout(timer);
+      timer = setTimeout(settle, 120);
+    };
+    el?.addEventListener('scroll', afterScroll, { passive: true });
     events.forEach(event => el?.addEventListener(event, settle, { passive: true }));
     return () => {
+      clearTimeout(timer);
+      el?.removeEventListener('scroll', afterScroll);
       events.forEach(event => el?.removeEventListener(event, settle));
       document.body.style.overflow = previous;
     };
@@ -55,43 +66,39 @@ export function ScrollerLive({ onClose }: { onClose: () => void }) {
         }}
         onScroll={e => {
           const el = e.currentTarget;
-          setIndex(Math.max(0, Math.floor(el.scrollTop / Math.max(1, el.clientHeight))));
+          setIndex(Math.max(0, Math.round((el.scrollTop - (intro.current?.offsetHeight ?? 0)) / Math.max(1, el.clientHeight))));
         }}>
-        <div className="scroller-live-intro">
-          <Radio aria-hidden size={40} className="rounded-full bg-rose-500/10 p-4 text-rose-500 ring-1 ring-rose-500/30 box-content" />
-          <button className="scroller-live-start" onClick={() => isAuthenticated ? setComposer(true) : openLoginModal()}>
-            <Video size={21} />{t('goLive.goLive')}
+        <div ref={intro} className="scroller-live-intro">
+          <h1>{t('nav.groups.discover')} {t('feed.live').toUpperCase()}</h1>
+          <button type="button" className="scroller-live-start" onClick={() => isAuthenticated ? setComposer(true) : openLoginModal()}>
+            <span className="relative">
+              <Avatar className="h-14 w-14 overflow-hidden rounded-full">
+                <AvatarImage src={avatar || undefined} alt="" className="object-cover" />
+                <AvatarFallback className="bg-white/15 text-white"><UserRound size={25} /></AvatarFallback>
+              </Avatar>
+              <span className="scroller-live-camera"><Video size={11} fill="currentColor" /></span>
+            </span>
+            {t('goLive.goLive')}
           </button>
-          {rooms.length > 0 && <button className="absolute bottom-0 flex h-11 w-14 items-center justify-center"
+          {rooms.length > 0 && <button type="button" className="scroller-live-grip"
             aria-label={rooms[0].title || rooms[0].streamer}
-            onClick={() => pager.current?.scrollTo({ top: pager.current.clientHeight / 2, behavior: 'smooth' })}>
-            <ChevronDown />
+            onClick={() => pager.current?.scrollTo({ top: intro.current?.offsetHeight, behavior: 'smooth' })}>
+            <ChevronUp size={18} />
           </button>}
+          <button type="button" aria-label={t('common.close')} className="scroller-live-back" onClick={onClose}><X /></button>
         </div>
-        {rooms.length === 0 && <div className="flex h-1/2 items-center justify-center">
+        {rooms.length === 0 && <div className="scroller-live-empty">
           {query.isFetching ? <span role="status">{t('common.loading')}</span> :
             <button onClick={() => void query.refetch()} className="flex items-center gap-2 p-4"><RefreshCw size={18} />{query.isError ? t('common.retry') : t('copy.d8c1b1fc3a37')}</button>}
         </div>}
         {visibleRooms.map((room, i) => (
           <section key={room.id} aria-label={room.title || room.streamer} className="scroller-live-room">
-            {i !== index || composer ? (
-              room.thumbnail && <img className="h-full w-full object-cover" alt="" loading="lazy" src={room.thumbnail} />
-            ) : room.isLive ? (
-              <LiveSwipeSlide stream={room} isActive onClose={onClose} />
-            ) : (
-              <>
-                <video src={room.replayUrl} poster={room.thumbnail} aria-label={room.title || room.streamer}
-                  autoPlay controls muted playsInline loop className="h-full w-full object-contain" />
-                <div className="pointer-events-none absolute inset-x-0 top-20 flex items-center gap-3 px-4 drop-shadow-md">
-                  <span className="rounded-md bg-black/70 px-2 py-1 text-xs font-bold uppercase">{t('stageCover.replay')}</span>
-                  <span className="truncate font-semibold">{room.title || room.streamer}</span>
-                </div>
-              </>
-            )}
+            {i === Math.min(index, visibleRooms.length - 1) && !composer ? (
+              <LiveSwipeSlide stream={room} isActive preview={!expanded} onClose={onClose} />
+            ) : room.thumbnail && <img className="h-full w-full object-contain" alt="" loading="lazy" src={room.thumbnail} />}
           </section>
         ))}
       </div>
-      <button aria-label={t('common.close')} className="scroller-live-back" onClick={onClose}><ArrowLeft /></button>
       {composer && <Suspense fallback={<span role="status">{t('common.loading')}</span>}>
         <GoLiveModal isOpen onClose={() => setComposer(false)} />
       </Suspense>}
