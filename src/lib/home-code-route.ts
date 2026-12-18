@@ -18,12 +18,12 @@ export const PAGES_WITHOUT_HOME = [
   'command-centre', 'wallet', 'music', 'stages', 'tv', 'agents', 'governance', 'dao', 'jobs',
   'glossary', 'stats', 'live-studio', 'planned', 'feedback', 'stake',
   'bridge', 'top-100', 'communities', 'events', 'stores', 'fractions', 'usernames', 'accounts',
-  'work', 'affiliate', 'advertise', 'ads', 'arcade',
+  'work', 'affiliate', 'ads', 'arcade',
 ] as const;
 
 /** `/app/messages`, `/messages`, `/app/settings/privacy`; never `/wallet`, which is a member's handle. */
 export const PAGES_WITHOUT_HOME_PATTERN =
-  `^/(?:app/(?:${PAGES_WITHOUT_HOME.join('|')})|(?:${PAGES_WITHOUT_HOME.filter((page) => page !== 'wallet').join('|')})|build)(?:/|$)`;
+  `^/(?:app/(?:${PAGES_WITHOUT_HOME.join('|')})|(?:${PAGES_WITHOUT_HOME.filter((page) => page !== 'wallet').join('|')})|build|advertise)(?:/|$)`;
 
 export function opensWithoutHome(pathname: string): boolean {
   return new RegExp(PAGES_WITHOUT_HOME_PATTERN).test(pathname);

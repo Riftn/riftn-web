@@ -6,11 +6,15 @@ import { useUserStats } from '@/hooks/use-user-stats';
 import { tierLabel, tierCpmUsd } from '@/lib/ads/povr';
 import { budgetUsd, maximum, planParams } from '@/lib/ads/plan';
 import { useFeedRates } from '@/lib/ads/use-feed-rates';
+import { formatCount } from '@/lib/format-count';
 import './advertise.css';
+
+// A rounded-up estimate could exceed the chosen budget.
+const exactImpressions = new Intl.NumberFormat();
 
 function badge(name: string) {
   return name === 'none' ? '/brand-kit/icons/globe-480.webp' :
-    '/brand/share-badges/' + name.toLowerCase().replaceAll(' ', '-') + '.png';
+    '/brand/share-badges/' + name.toLowerCase().replace(/ /g, '-') + '.png';
 }
 
 function AudienceStats() {
@@ -24,7 +28,7 @@ function AudienceStats() {
   return <section className="ap-stats">
     <div className="ap-row"><h2>Who’s on Riftn?</h2><a href="/stats">Platform stats ↗</a></div>
     {ready && <dl>{metrics.map(([label, count]) =>
-      <div key={label}><dt>{label}</dt><dd>{count?.toLocaleString()}</dd></div>)}</dl>}
+      <div key={label}><dt>{label}</dt><dd>{formatCount(count)}</dd></div>)}</dl>}
     {ready && <small>{new Date(data.fetchedAt).toLocaleString()} · Distinct accounts with recorded activity. Ad eligibility varies.</small>}
     {isError || (data && !ready) ? <button onClick={() => void refetch()}>Activity unavailable · Retry</button>
       : !ready && <p role="status">Loading account activity…</p>}
@@ -107,7 +111,7 @@ export default function AdvertisePage() {
             {impressions === 0 && <p role="alert">Increase your budget to cover an impression.</p>}
           </div>
           <div className="ap-result">
-            <div><small>Max. impressions</small><output aria-live="polite">{impressions?.toLocaleString() ?? '—'}</output></div>
+            <div><small>Max. impressions</small><output aria-live="polite">{impressions === null ? '—' : exactImpressions.format(impressions)}</output></div>
             <div><small>Per impression</small><b>{rate ? '$' + (rate.cpmUsd / 1000).toFixed(rate.cpmUsd % 10 ? 3 : 2) : '—'}</b></div>
             {action}
           </div>
@@ -123,7 +127,7 @@ export default function AdvertisePage() {
             <div className="ap-tier"><span>Audience</span><span>CPM</span><span>Max. impressions</span></div>
             {rows?.map(row => <button className="ap-tier" key={row.name} aria-pressed={tier === row.name} onClick={() => setTier(row.name)}>
               <span><img src={badge(row.name)} alt="" />{tierLabel(row.name)}</span><span>${row.cpmUsd.toLocaleString()}</span>
-              <strong>{budget ? maximum(budget, row.cpmUsd).toLocaleString() : '—'}</strong>
+              <strong>{budget ? exactImpressions.format(maximum(budget, row.cpmUsd)) : '—'}</strong>
               <span aria-hidden="true">{tier === row.name ? '✓' : '○'}</span>
             </button>)}
             {!rows && <a href="#plan">{rates.isPending ? 'Loading rates…' : 'Check rates above ↑'}</a>}
