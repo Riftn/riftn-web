@@ -891,7 +891,7 @@ return () => rail.removeEventListener('wheel', onWheel);
           data-nav-hide="off"
           className="sticky z-50 -mx-2 sm:-mx-3 -mb-2 sm:-mb-3 px-2 sm:px-3 pt-1 pb-1"
         >
-        <div data-page-bento data-feed-nav data-profile-single-row className={cn('bg-zinc-900 rounded-xl relative p-1', isTabsStuck && 'flex items-center gap-1')} style={{ overflowX: 'clip', overflowClipMargin: '8px' }}>
+        <div data-page-bento={mediaProfile ? undefined : true} data-feed-nav data-profile-single-row className={cn('relative p-1', !mediaProfile && 'bg-zinc-900 rounded-xl', isTabsStuck && 'flex items-center gap-1')} style={{ overflowX: 'clip', overflowClipMargin: '8px' }}>
           {!mediaProfile && <div data-nav-glass-backdrop aria-hidden />}
           {isTabsStuck && <>
             <div className="relative shrink-0 w-9 h-11">

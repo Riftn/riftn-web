@@ -57,6 +57,11 @@ it('previews three bio lines until More reveals the banner and full text', () =>
     expect(read('styles/media-layouts.css')).toMatch(/\[data-media-menu\]\s*\{[^}]*backdrop-filter: none/);
   });
 
+it('keeps both media profile tab bars out of the glass panel surface', () => {
+  expect(read('pages/app/ProfilePage.tsx')).toContain('data-page-bento={mediaProfile ? undefined : true} data-feed-nav data-profile-single-row');
+  expect(read('styles/media-layouts.css')).toContain('[data-profile-tabs][data-media-tabs] > [data-profile-single-row]::before');
+});
+
 it('places Scroller identity and counts beside the avatar', () => {
   const css = read('styles/media-layouts.css');
   expect(css).toContain('grid-area: 1 / 2 / 3 / 3');
