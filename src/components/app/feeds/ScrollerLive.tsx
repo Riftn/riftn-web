@@ -18,6 +18,7 @@ export function ScrollerLive({ onClose }: { onClose: () => void }) {
   const avatar = buildAvatarUrl(user?.address || '', user?.avatarImageUrl || user?.avatarUrl);
   const intro = useRef<HTMLDivElement>(null);
   const [composer, setComposer] = useState(false);
+  const openSetup = () => isAuthenticated ? setComposer(true) : openLoginModal();
   const [index, setIndex] = useState(0);
   const [expanded, setExpanded] = useState(false);
   const pager = useRef<HTMLDivElement>(null);
@@ -70,9 +71,9 @@ export function ScrollerLive({ onClose }: { onClose: () => void }) {
           el.style.setProperty('--room-scroll', Math.max(0, el.scrollTop) + 'px');
           setIndex(Math.max(0, Math.round((el.scrollTop - introHeight) / Math.max(1, el.clientHeight))));
         }}>
-        <div ref={intro} className="scroller-live-intro">
+        <div ref={intro} className="scroller-live-intro" data-empty={!rooms.length}>
           <h1>{t('nav.groups.discover')} {t('feed.live').toUpperCase()}</h1>
-          <button type="button" className="scroller-live-start" onClick={() => isAuthenticated ? setComposer(true) : openLoginModal()}>
+          {rooms.length > 0 && <button type="button" className="scroller-live-start" onClick={openSetup}>
             <span className="relative">
               <Avatar className="h-[34px] w-[34px] overflow-hidden rounded-full">
                 <AvatarImage src={avatar || undefined} alt="" className="object-cover" />
@@ -81,7 +82,7 @@ export function ScrollerLive({ onClose }: { onClose: () => void }) {
               <span className="scroller-live-camera"><Video size={11} fill="currentColor" /></span>
             </span>
             <span className="truncate">{t('goLive.goLive')}</span>
-          </button>
+          </button>}
           {rooms.length > 0 && <button type="button" className="scroller-live-grip"
             aria-label={rooms[0].title || rooms[0].streamer}
             onClick={() => pager.current?.scrollTo({ top: intro.current?.offsetHeight, behavior: 'smooth' })}>
@@ -94,8 +95,24 @@ export function ScrollerLive({ onClose }: { onClose: () => void }) {
           <button type="button" aria-label={t('common.close')} className="scroller-live-back" onClick={onClose}><X /></button>
         </div>
         {rooms.length === 0 && <div className="scroller-live-empty">
-          {query.isFetching ? <span role="status">{t('common.loading')}</span> :
-            <button onClick={() => void query.refetch()} className="flex items-center gap-2 p-4"><RefreshCw size={18} />{query.isError ? t('common.retry') : t('copy.d8c1b1fc3a37')}</button>}
+          <div className="scroller-live-orbit" aria-hidden="true">
+            <Avatar className="h-[76px] w-[76px] rounded-full">
+              <AvatarImage src={avatar || undefined} alt="" className="object-cover" />
+              <AvatarFallback className="bg-white/15 text-white"><UserRound size={36} /></AvatarFallback>
+            </Avatar>
+          </div>
+          <div role="status" className="text-center text-xl font-bold">
+            {query.isPending ? t('common.loading') : query.isError ? t('common.retry') : t('copy.d8c1b1fc3a37')}
+          </div>
+          <div className="flex max-w-full items-center gap-2.5">
+            <button type="button" className="scroller-live-create" onClick={openSetup}>
+              <Video size={20} />{t('goLive.goLive')}
+            </button>
+            <button type="button" aria-label={t('common.refresh', 'Refresh')} disabled={query.isFetching}
+              onClick={() => void query.refetch()} className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-[#232327]">
+              <RefreshCw size={19} className={query.isFetching ? 'motion-safe:animate-spin' : undefined} />
+            </button>
+          </div>
         </div>}
         {visibleRooms.map((room, i) => (
           <section key={room.id} aria-label={room.title || room.streamer} className="scroller-live-room">

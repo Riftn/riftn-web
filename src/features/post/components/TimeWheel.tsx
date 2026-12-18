@@ -6,6 +6,7 @@ const ITEM = 40;
 const VISIBLE = 5;
 
 interface WheelProps {
+  rows: number;
   items: string[];
   value: number;
   onChange: (index: number) => void;
@@ -18,7 +19,7 @@ interface WheelProps {
  * trackpad, mouse wheel), tap a number, or use the arrow keys. It settles on
  * the row in the middle band.
  */
-function Wheel({ items, value, onChange, label, className }: WheelProps) {
+function Wheel({ items, value, onChange, label, className, rows }: WheelProps) {
   const ref = useRef<HTMLDivElement>(null);
   const settle = useRef<number | undefined>(undefined);
   const [live, setLive] = useState(value);
@@ -31,6 +32,7 @@ function Wheel({ items, value, onChange, label, className }: WheelProps) {
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
+    window.clearTimeout(settle.current);
     setLive(value);
     if (Math.round(el.scrollTop / ITEM) !== value) el.scrollTo({ top: value * ITEM, behavior: el.scrollTop === 0 && value > 0 ? 'auto' : 'smooth' });
   }, [value]);
@@ -50,7 +52,7 @@ function Wheel({ items, value, onChange, label, className }: WheelProps) {
   };
 
   return (
-    <div className={cn('relative', className)} style={{ height: ITEM * VISIBLE }}>
+    <div className={cn('relative', className)} style={{ height: ITEM * rows }}>
       <div
         ref={ref}
         role="spinbutton"
@@ -69,7 +71,7 @@ function Wheel({ items, value, onChange, label, className }: WheelProps) {
           if (next !== value) onChange(next);
         }}
         className="scrollbar-hide h-full snap-y snap-mandatory overflow-y-auto overscroll-contain outline-none [mask-image:linear-gradient(180deg,transparent,#000_30%,#000_70%,transparent)] focus-visible:ring-2 focus-visible:ring-white/40 rounded-xl"
-        style={{ paddingBlock: ITEM * ((VISIBLE - 1) / 2), touchAction: 'pan-y' }}
+        style={{ paddingBlock: ITEM * ((rows - 1) / 2), touchAction: 'pan-y' }}
       >
         {items.map((text, i) => {
           const away = Math.abs(i - live);
@@ -98,6 +100,7 @@ function Wheel({ items, value, onChange, label, className }: WheelProps) {
 }
 
 interface TimeWheelProps {
+  compact?: boolean;
   /** Minutes after midnight. */
   minutes: number;
   onChange: (minutes: number) => void;
@@ -105,7 +108,8 @@ interface TimeWheelProps {
 }
 
 /** Hours, minutes and (for 12-hour clocks) AM/PM, side by side over one highlight band. */
-export function TimeWheel({ minutes, onChange, locale }: TimeWheelProps) {
+export function TimeWheel({ minutes, onChange, locale, compact = false }: TimeWheelProps) {
+  const rows = compact ? 3 : VISIBLE;
   const cols = useMemo(() => wheelColumns(locale), [locale]);
   const twelve = useMemo(() => uses12Hour(locale), [locale]);
   const labels = useMemo(() => wheelLabels(locale), [locale]);
@@ -116,11 +120,11 @@ export function TimeWheel({ minutes, onChange, locale }: TimeWheelProps) {
     <div data-time-wheels className="relative mx-auto flex w-full max-w-[280px] items-stretch justify-center gap-1">
       {/* The band the picked row sits in. A kit chip, so every theme draws it. */}
       <div aria-hidden data-kit-chip className="pointer-events-none absolute inset-x-0 top-1/2 -translate-y-1/2 !rounded-xl !p-0" style={{ height: ITEM }} />
-      <Wheel items={cols.hours} value={idx.hour} onChange={hour => set({ hour })} label={labels.hour} className="flex-1" />
+      <Wheel rows={rows} items={cols.hours} value={idx.hour} onChange={hour => set({ hour })} label={labels.hour} className="flex-1" />
       <div aria-hidden className="relative flex items-center text-[22px] font-bold text-white">:</div>
-      <Wheel items={cols.minutes} value={idx.minute} onChange={minute => set({ minute })} label={labels.minute} className="flex-1" />
+      <Wheel rows={rows} items={cols.minutes} value={idx.minute} onChange={minute => set({ minute })} label={labels.minute} className="flex-1" />
       {cols.periods && (
-        <Wheel items={cols.periods} value={idx.period} onChange={period => set({ period })} label={labels.period} className="flex-1" />
+        <Wheel rows={rows} items={cols.periods} value={idx.period} onChange={period => set({ period })} label={labels.period} className="flex-1" />
       )}
     </div>
   );
