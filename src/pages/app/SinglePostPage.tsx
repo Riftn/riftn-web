@@ -1903,7 +1903,7 @@ function SinglePostPageContent({ inOverlay = false, overrideId, detailsOnly = fa
                   </div>
                 </div>
                 {/* Related Videos Feed */}
-                <div>
+                <div data-watch-related>
                   {showRelated && id && <NoFocusComment><RelatedVideosFeed currentVideoId={id} /></NoFocusComment>}
                 </div>
               </div>

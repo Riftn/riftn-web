@@ -36,6 +36,12 @@
     max-width: none;
   }
 
+  /* The related posts under a joined card take its full width, so the
+     page reads as one column instead of a wide card over a narrow list. */
+  [data-post-page]:has([data-watch-joined]) [data-watch-related] {
+    width: calc(100% + var(--watch-extension, 0px));
+  }
+
   /* Only the media column is narrow. The creator row reaches the far
      corner of the shared card, including when chat sits under search. */
   [data-feed-item][data-watch-joined] > :is([data-watch-body], [data-read-body]) {

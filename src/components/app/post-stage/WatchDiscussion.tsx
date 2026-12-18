@@ -18,6 +18,9 @@ export function WatchDiscussion({ open, label, streamKey, children }: Props) {
     const body = slot.closest<HTMLElement>('[data-watch-body]')!;
     const card = body.closest<HTMLElement>('[data-feed-item]') ?? body;
     const overlay = card.closest<HTMLElement>('[data-post-overlay]');
+    // The related list under the card reads the same width, so it lines up
+    // with the joined card instead of stopping at the middle column.
+    const page = card.closest<HTMLElement>('[data-post-page]');
     const columns = body.closest('[data-app-columns]');
     const picture = body.querySelector<HTMLElement>('[data-video-picture]');
     const frame = picture?.closest<HTMLElement>('[data-media-full]')
@@ -54,6 +57,7 @@ export function WatchDiscussion({ open, label, streamKey, children }: Props) {
       card.toggleAttribute('data-watch-joined', joined);
       card.style.setProperty('--watch-extension', extra + 'px');
       overlay?.style.setProperty('--watch-extension', extra + 'px');
+      page?.style.setProperty('--watch-extension', extra + 'px');
       body.toggleAttribute('data-watch-inline', inline);
       body.toggleAttribute('data-watch-split', split);
       body.toggleAttribute('data-watch-cover', split && !measured);
@@ -97,6 +101,7 @@ export function WatchDiscussion({ open, label, streamKey, children }: Props) {
       card.removeAttribute('data-watch-joined');
       card.style.removeProperty('--watch-extension');
       overlay?.style.removeProperty('--watch-extension');
+      page?.style.removeProperty('--watch-extension');
       body.removeAttribute('data-watch-inline');
       body.removeAttribute('data-watch-split');
       body.removeAttribute('data-watch-cover');
