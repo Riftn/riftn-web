@@ -83,7 +83,8 @@ it('tracks live and replay frames without a picture wrapper or a new chat mount'
     const frame = this.hasAttribute('data-media-full');
     const top = frame ? 116 : 56;
     const h = frame ? height : 540;
-    const width = this.hasAttribute('data-desktop-right-rail') ? 320 : 681;
+    const width = this.hasAttribute('data-desktop-right-rail') ? 320
+      : frame && this.closest('[data-watch-split]') ? Math.min(332.5, height * 9 / 16) : 681;
     return { top, left: 0, width, height: h, right: width, bottom: top + h, x: 0, y: top, toJSON: () => ({}) };
   });
   const { container } = render(
@@ -117,9 +118,13 @@ it('tracks live and replay frames without a picture wrapper or a new chat mount'
   fireEvent.loadedMetadata(video);
   expect(card.hasAttribute('data-watch-joined')).toBe(false);
   expect(slot.closest('[data-watch-split]')).toBeTruthy();
+  expect(slot.style.left).toBe('300.0625px');
+  expect(slot.style.width).toBe('380.9375px');
+  expect(slot.style.height).toBe('505px');
+  height = 640;
+  refresh();
   expect(slot.style.left).toBe('348.5px');
   expect(slot.style.width).toBe('332.5px');
-  expect(slot.style.height).toBe('505px');
 
   Object.defineProperty(video, 'videoWidth', { value: 1280 });
   fireEvent.resize(video);
