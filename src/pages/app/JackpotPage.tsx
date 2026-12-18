@@ -13,6 +13,8 @@ import { Search, TreePine } from 'lucide-react';
 import { useJackpotTree } from '@/lib/useJackpotTree';
 import { SEOHead } from '@/components/SEOHead';
 import { IslandAction, KitButton, PageBody, PageIsland, PageSection } from '@/components/app/page-kit/PageKit';
+import { useAppTheme } from '@/contexts/ThemeContext';
+import { isCanvasTheme } from '@/lib/canvas-themes';
 import { ThemedIcon } from '@/components/app/war/WarHudIcon';
 import { DhbAmount } from '@/components/app/DhbAmount';
 import Share from '@/components/ui/cut-icons/share';
@@ -31,6 +33,14 @@ const PAGE_URL = 'https://riftn.com/christmasjackpot';
 const OG_IMAGE = 'https://riftn.com/og/jackpot.jpg';
 const GOLD = '#f3c969';
 const CHIP_STYLE = { background: 'var(--kit-chip-bg)', boxShadow: 'inset 0 0 0 1px var(--kit-hairline)' };
+// Canvas themes (Winter, Hazy...) frost the hero like their other panels so the
+// live background shows through (Requests 2d4c3075); a warm tint keeps it festive.
+const HERO_GLASS_STYLE = {
+  background: 'radial-gradient(130% 90% at 50% 0%, rgba(58,14,20,0.42) 0%, rgba(18,9,11,0.34) 50%, rgba(8,9,10,0.26) 100%)',
+  backdropFilter: 'blur(22px) saturate(1.2)',
+  boxShadow: 'inset 0 0 0 1px rgba(243,201,105,0.22)',
+};
+
 const HERO_STYLE = {
   background: 'radial-gradient(130% 90% at 50% 0%, #2a0f14 0%, #12090b 45%, #08090a 100%)',
   boxShadow: 'inset 0 0 0 1px rgba(243,201,105,0.18)',
@@ -86,6 +96,7 @@ function PersonRow({ person, me, sub }: { person: JackpotPerson; me?: string | n
 export default function JackpotPage() {
   const { tx, lang } = useJackpotCopy();
   const { isAuthenticated, openLoginModal, walletAddress, user } = useAuth();
+  const { theme } = useAppTheme();
   const navigate = useNavigate();
   const status = useJackpotStatus(isAuthenticated);
   const data = status.data;
@@ -224,7 +235,7 @@ export default function JackpotPage() {
         actions={<IslandAction label={tx('share')} onClick={share}><Share className="h-4 w-4" /></IslandAction>}
       />
       <PageBody measure className="mx-auto">
-        <section className="relative overflow-hidden rounded-[16px] px-4 pb-4 pt-5" style={HERO_STYLE} data-keep-dark data-jackpot-hero>
+        <section className="relative overflow-hidden rounded-[16px] px-4 pb-4 pt-5" style={isCanvasTheme(theme) ? HERO_GLASS_STYLE : HERO_STYLE} data-keep-dark data-jackpot-hero>
           <Snowfall heavy={data?.status === 'locked'} />
           <Confetti run={revealed && drawn && spin} />
           <div className="relative" data-media-scrim>

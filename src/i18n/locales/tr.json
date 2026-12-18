@@ -7560,6 +7560,8 @@
     "approveClaim": "Onayla",
     "declineClaim": "Reddet",
     "claimDeclined": "Talep reddedildi",
+    "cancelClaim": "İptal et",
+    "claimCancelled": "Talep iptal edildi",
     "claimApproved": "Onaylandı. Kesirler yolda.",
     "waitingOnOwner": "Sahibi bekleniyor",
     "freeClaim": "Ücretsiz talep"

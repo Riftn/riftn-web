@@ -7655,6 +7655,8 @@
     "approveClaim": "Pejirîne",
     "declineClaim": "Red bike",
     "claimDeclined": "Daxwaz hat redkirin",
+    "cancelClaim": "Betal bike",
+    "claimCancelled": "Daxwaz hat betalkirin",
     "claimApproved": "Hat pejirandin. Perçe li ser rê ne.",
     "waitingOnOwner": "Li benda xwedî ye",
     "freeClaim": "Daxwaza belaş"
