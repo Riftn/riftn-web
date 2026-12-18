@@ -67,6 +67,8 @@ it('places Scroller identity and counts beside the avatar', () => {
 it('keeps one live player across discovery and the first full room', () => {
   const css = read('styles/scroller.css');
   expect(css).toContain('height: var(--discovery-height)');
+    expect(css).toContain('var(--room-scroll, 0px) - var(--discovery-height)');
+    expect(css).toContain('.scroller-live-intro + .scroller-live-room .scroller-live-picture');
   const live = read('components/app/feeds/ScrollerLive.tsx');
   expect(live).toContain('intro.current?.offsetHeight');
   expect(live).toContain('isActive preview={!expanded}');

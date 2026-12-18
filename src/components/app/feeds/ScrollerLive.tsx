@@ -66,23 +66,29 @@ export function ScrollerLive({ onClose }: { onClose: () => void }) {
         }}
         onScroll={e => {
           const el = e.currentTarget;
-          setIndex(Math.max(0, Math.round((el.scrollTop - (intro.current?.offsetHeight ?? 0)) / Math.max(1, el.clientHeight))));
+          const introHeight = intro.current?.offsetHeight ?? 0;
+          el.style.setProperty('--room-scroll', Math.max(0, el.scrollTop) + 'px');
+          setIndex(Math.max(0, Math.round((el.scrollTop - introHeight) / Math.max(1, el.clientHeight))));
         }}>
         <div ref={intro} className="scroller-live-intro">
           <h1>{t('nav.groups.discover')} {t('feed.live').toUpperCase()}</h1>
           <button type="button" className="scroller-live-start" onClick={() => isAuthenticated ? setComposer(true) : openLoginModal()}>
             <span className="relative">
-              <Avatar className="h-14 w-14 overflow-hidden rounded-full">
+              <Avatar className="h-[34px] w-[34px] overflow-hidden rounded-full">
                 <AvatarImage src={avatar || undefined} alt="" className="object-cover" />
                 <AvatarFallback className="bg-white/15 text-white"><UserRound size={25} /></AvatarFallback>
               </Avatar>
               <span className="scroller-live-camera"><Video size={11} fill="currentColor" /></span>
             </span>
-            {t('goLive.goLive')}
+            <span className="truncate">{t('goLive.goLive')}</span>
           </button>
           {rooms.length > 0 && <button type="button" className="scroller-live-grip"
             aria-label={rooms[0].title || rooms[0].streamer}
             onClick={() => pager.current?.scrollTo({ top: intro.current?.offsetHeight, behavior: 'smooth' })}>
+            <span className="flex min-w-0 flex-1 flex-col items-start gap-[3px]">
+              <span className="rounded bg-[#db1250] px-1.5 text-[10px] font-extrabold text-white">{t('feed.live').toUpperCase()}</span>
+              <span className="max-w-full truncate text-[13px] font-semibold text-white">{rooms[0].title || rooms[0].streamer}</span>
+            </span>
             <ChevronUp size={18} />
           </button>}
           <button type="button" aria-label={t('common.close')} className="scroller-live-back" onClick={onClose}><X /></button>
@@ -93,9 +99,11 @@ export function ScrollerLive({ onClose }: { onClose: () => void }) {
         </div>}
         {visibleRooms.map((room, i) => (
           <section key={room.id} aria-label={room.title || room.streamer} className="scroller-live-room">
+            <div className="scroller-live-picture">
             {i === Math.min(index, visibleRooms.length - 1) && !composer ? (
               <LiveSwipeSlide stream={room} isActive preview={!expanded} onClose={onClose} />
             ) : room.thumbnail && <img className="h-full w-full object-contain" alt="" loading="lazy" src={room.thumbnail} />}
+            </div>
           </section>
         ))}
       </div>
