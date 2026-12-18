@@ -53,6 +53,9 @@ project_id = "aigxuutjaqsywioxjefr"
     verify_jwt = false
   [functions.affiliate-share-image]
     verify_jwt = false
+  # Called by the NestJS backend with the EMAIL_LINK_SERVICE_SECRET shared secret.
+  [functions.affiliate-invite-send]
+    verify_jwt = false
   [functions.agora-token]
     verify_jwt = false
   # Auth is the DeHub token in x-dehub-token, not a Supabase JWT, so the
