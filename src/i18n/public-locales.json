@@ -1,5 +1,5 @@
 {
-  "version": "915f8c9e02474fd4",
+  "version": "6329c57d2b54e23f",
   "routes": {
     "/": [
       "ar",
@@ -2332,6 +2332,13 @@
       "tr"
     ],
     "/images": [
+      "ar",
+      "es",
+      "fr",
+      "nl",
+      "tr"
+    ],
+    "/jackpot": [
       "ar",
       "es",
       "fr",
