@@ -18,7 +18,10 @@ export function canUseMyMemory(isPublic: boolean, text: string, source: string, 
     && MEMORY_LANGUAGES.has(target.toLowerCase()) && new TextEncoder().encode(text).length <= 500;
 }
 
-const PROTECTED_TEXT = /(?:https?:\/\/|www\.)[^\s<>]+|[@#$][\p{L}\p{M}\p{N}_]+(?:[.-][\p{L}\p{M}\p{N}_]+)*/giu;
+// A cashtag starts with a letter. "$10" is an amount, and a translation may
+// rightly write it "10 $" or "10 dolar"; holding it fixed made every provider
+// answer count as broken, so the whole message failed to translate.
+const PROTECTED_TEXT = /(?:https?:\/\/|www\.)[^\s<>]+|[@#][\p{L}\p{M}\p{N}_]+(?:[.-][\p{L}\p{M}\p{N}_]+)*|\$[\p{L}_][\p{L}\p{M}\p{N}_]*(?:[.-][\p{L}\p{M}\p{N}_]+)*/giu;
 
 export function translationProse(text: string): string {
   return text.replace(PROTECTED_TEXT, ' ');

@@ -285,10 +285,18 @@ export async function resolveMedia(
     return { url: mediaUrl(String(rel)), visibility, durationSeconds: duration };
   }
 
-  // video and the recording an ended live room leaves behind
-  const rel = post?.videoUrl;
+  // video and the recording an ended live room leaves behind. A live post
+  // has no videoUrl: its replay is the stream's capture, which only exists
+  // once that reports ready. Reading videoUrl alone left every live replay
+  // waiting on "no video yet" for good, so its subtitles never came.
+  const recording = post?.stream?.recording;
+  const replay = recording?.status === 'ready' && recording?.url ? String(recording.url) : '';
+  const rel = post?.videoUrl || replay;
   if (!rel) {
     return { url: '', visibility, durationSeconds: duration, notReady: 'post has no video yet' };
+  }
+  if (!post?.videoUrl) {
+    return { url: mediaUrl(rel), visibility, durationSeconds: Number(recording?.durationSec) || duration };
   }
   const transcoding = String(post?.transcodingStatus ?? '').toLowerCase();
   if (transcoding && transcoding !== 'done' && transcoding !== 'completed') {
