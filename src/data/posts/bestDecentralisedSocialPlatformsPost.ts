@@ -15,7 +15,7 @@ export const bestDecentralisedSocialPlatformsPost: BlogPostType = {
 | Build a custom social app | Lens or Farcaster | Your developers can design the audience experience and checkout |
 | Run a community server | Mastodon | Your team sets the local rules |
 
-**What does the host keep?** On a 100-unit tip, Riftn takes the standard 10% fee and the host keeps 90. At Megalodon, Riftn takes 1% and the host keeps 99. Both examples are before other costs. The [affiliate programme](/docs/dapps) rewards referrals separately.
+**What does the host keep?** On a 100-unit tip, the host keeps 90 at the standard tier and 99 at Megalodon, before other costs. A host who refers a new viewer can also earn a [referral reward](/docs/dapps) on qualifying activity. The reward does not change the tip split.
 
 ## How Mastodon and Bluesky followers can support a Riftn creator
 
@@ -132,7 +132,7 @@ Content can be minted on-chain, so ownership is provable and yours from the mome
 
 Most "Web3 social" platforms have one monetisation mechanic, usually tipping. Riftn has a stack, and each layer is designed to work with the others.
 
-1. **Tips** on eligible posts and streams carry a standard 10% platform fee, falling to 1% at Megalodon. [Check the tier schedule](/docs/dapps).
+1. **Tips** on eligible posts and streams leave the creator 90% after the standard 10% platform fee, or 99% after the 1% Megalodon fee, before other costs. [Check the tier schedule](/docs/dapps).
 2. **Pay-per-view.** Charge a one-time unlock on any upload or live stream, priced in any supported token. The creator is paid **on unlock, not thirty days later**.
 3. **Token-gated content.** Lock a post behind "hold N of token X", your own token, DHB, or any supported asset. Anyone can satisfy it by acquiring the token, which turns your content into demand for it.
 4. **Subscriber-gated posts.** Tie a post to your subscription plan so only your paying members see it.
@@ -186,7 +186,7 @@ Now the honest part, because this comparison is only useful if it is fair: **Rif
 
 Fourteen earning mechanics, and which of the five networks actually has them. "Partial" means it exists through third-party apps or modules rather than as a native feature.
 
-- **Native tips**: Riftn: 10% standard fee, down to 1% at Megalodon. Bluesky: no. Mastodon: no. Farcaster: partial, through apps. Lens: partial, through collect modules.
+- **Native tips** on Riftn leave creators 90% at the standard tier (10% fee) or 99% at Megalodon (1% fee) before other costs. Bluesky and Mastodon have no native tips. Some Farcaster apps and Lens collect modules support payments.
 - **Pay-per-view unlocks**: Riftn: yes. Bluesky: no. Mastodon: no. Farcaster: no. Lens: partial.
 - **Token-gated content**: Riftn: yes. Bluesky: no. Mastodon: no. Farcaster: no. Lens: partial.
 - **Creator subscriptions**: Riftn: yes, fully on-chain. Bluesky: announced, never shipped. Mastodon, Farcaster and Lens: no.
