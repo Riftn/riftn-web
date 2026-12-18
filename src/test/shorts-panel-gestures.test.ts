@@ -24,7 +24,7 @@ function viewer(overrides: Record<string, unknown> = {}) {
     goToNext: vi.fn(), goToPrev: vi.fn(), currentIndex: 3, holdOwnsGesture: { current: false },
     leaveY: motionValue(), animate: vi.fn(), leaveViewer: vi.fn(), DISMISS_SPRING: {}, commitsDismiss,
     shorts: { length: 10 }, PEEK_START_PX: 8, startPeek: vi.fn(), stopPeek: vi.fn(), promotePeek: vi.fn(),
-    minimizedRef: { current: false }, transitioningRef: { current: false }, ...overrides,
+    minimizedRef: { current: false }, transitioningRef: { current: false }, onPullRefresh: undefined, ...overrides,
   };
   const callbacks = source.slice(source.indexOf('  const isRestoreDrag ='), source.indexOf('  // Toggle play/pause'));
   const code = ts.transpileModule(callbacks + '\n({ handleDrag, handleDragEnd })', {
@@ -109,6 +109,17 @@ describe('shorts panel swipe arbitration', () => {
     expect(v.leaveY.get()).toBe(0);
     v.handleDragEnd({ type: 'pointerup' }, info);
     expect(v.leaveViewer).not.toHaveBeenCalled();
+  });
+
+  it('refreshes Scroller Home when the first post is pulled down far enough', () => {
+    const onPullRefresh = vi.fn();
+    const v = viewer({ currentIndex: 0, scrollerHeader: true, onPullRefresh });
+    v.handleDragEnd({ type: 'pointerup' }, drag(310, 40));
+    expect(onPullRefresh).not.toHaveBeenCalled();
+    v.handleDragEnd({ type: 'pointerup' }, drag(310, 140));
+    expect(onPullRefresh).toHaveBeenCalledTimes(1);
+    expect(v.leaveViewer).not.toHaveBeenCalled();
+    expect(v.promotePeek).not.toHaveBeenCalled();
   });
 
   it('drags the first short down to leave, following the finger', () => {

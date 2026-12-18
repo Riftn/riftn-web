@@ -186,16 +186,6 @@ html[data-theme="scroller"] {
   padding-inline: 2px;
   filter: drop-shadow(0 1px 3px #0008);
 }
-.scroller-live-entry > span::before {
-  content: "";
-  width: 9px;
-  height: 9px;
-  border: solid currentColor;
-  border-width: 0 2px 2px 0;
-  position: absolute;
-  top: -10px;
-  transform: rotate(45deg);
-}
 .scroller-head [aria-pressed=false] { color: rgb(255 255 255 / 68%); font-weight: 500; }
 .scroller-head [aria-pressed=true] { color: #fff; font-weight: 700; }
 .scroller-head [aria-pressed] { overflow-wrap: anywhere; }
@@ -265,6 +255,13 @@ html[data-theme="scroller"] [data-scroller-rail] > button,
 html[data-theme="scroller"] [data-scroller-rail] > span > button {
   display: flex; align-items: center; justify-content: center;
   flex-direction: column; width: 48px; min-height: 44px; gap: 2px;
+}
+/* Phones: larger rail icons that stand out over any video, spaced evenly. */
+@media (max-width: 767px) {
+  html[data-theme="scroller"] [data-scroller-rail] svg:not([data-lucide]) { width: 31px; height: 31px; }
+  html[data-theme="scroller"] [data-scroller-rail] > button,
+  html[data-theme="scroller"] [data-scroller-rail] > span > button { width: 56px; min-height: 52px; gap: 3px; }
+  html[data-theme="scroller"] [data-scroller-rail] .scroller-count { font-size: 13px; }
 }
 /* Keep the caption and the action rail in separate columns, even when expanded. */
 html[data-theme="scroller"] [data-scroller-stack] { padding-bottom: 14px; }

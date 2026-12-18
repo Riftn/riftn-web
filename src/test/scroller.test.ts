@@ -12,13 +12,13 @@ import { LIGHT_PAIRS, SCROLLER_LIGHT, isLightChoice } from '@/lib/theme-light';
 
 const read = (path: string) => readFileSync(resolve(__dirname, '..', path), 'utf8');
 
-it('keeps LIVE on air or pages through the recent replay list, never both', () => {
+it('keeps LIVE to rooms that are on air right now', () => {
   const room = { id: 'room', isLive: true, playbackUrl: 'room.m3u8' } as LiveStream;
   const replay = { id: 'new', isLive: false, replayUrl: 'new.mp4' } as LiveStream;
   const old = { ...replay, id: 'old', replayUrl: 'old.mp4' };
   expect(scrollerRooms([room, replay, room])).toEqual([room]);
-  expect(scrollerRooms([{ ...room, isLocked: true }, replay, old, replay])).toEqual([replay, old]);
-  expect(scrollerRooms([{ ...replay, isPPV: true }, { ...old, replayUrl: undefined }])).toEqual([]);
+  expect(scrollerRooms([{ ...room, isLocked: true }, replay, old, replay])).toEqual([]);
+  expect(scrollerRooms([replay, old])).toEqual([]);
 });
 
 it('keeps the first half-step separate from later full-height rooms', () => {
