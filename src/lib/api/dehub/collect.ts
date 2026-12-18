@@ -20,6 +20,8 @@ export interface EditionInfo {
   chainId: number | null;
   /** Made in the NFT market's Create tab, not a post. */
   nftOnly?: boolean;
+  madeInCreate?: boolean;
+  creationKind?: 'nft' | 'fraction';
 }
 
 /** Copies a post mints when the creator does not choose. */
@@ -197,6 +199,7 @@ export function bpsLabel(bps: number): string {
 
 /** An NFT you made in the market's Create tab. */
 export interface Creation {
+  creationKind?: 'nft' | 'fraction';
   tokenId: number;
   chainId: number;
   contract: string | null;
