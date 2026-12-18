@@ -25,6 +25,7 @@ const gatesBySheet = new WeakMap<CSSStyleSheet, Gate[]>();
 
 /** Splits a selector list at its top-level commas. */
 function splitSelectors(text: string): string[] {
+  if (!text.includes(',')) return [text];
   const out: string[] = [];
   let depth = 0;
   let quote = '';
@@ -69,9 +70,10 @@ function conditionsOf(rule: CSSMediaRule): string[] | null {
   return conditions.every((condition) => IS_GATE.test(condition)) ? conditions : null;
 }
 
-function collect(container: CSSStyleSheet | CSSGroupingRule, into: Gate[]): void {
+function* collect(container: CSSStyleSheet | CSSGroupingRule, into: Gate[]): Generator<void> {
   const rules = container.cssRules;
   for (let i = 0; i < rules.length; i++) {
+    if (i && i % 128 === 0) yield;
     const rule = rules[i];
     if (rule instanceof CSSMediaRule) {
       const conditions = conditionsOf(rule);
@@ -79,23 +81,42 @@ function collect(container: CSSStyleSheet | CSSGroupingRule, into: Gate[]): void
     }
     // Style rules can nest too, but the build never puts a wrapper inside one.
     if ('cssRules' in rule && !(rule instanceof CSSStyleRule) && !(rule instanceof CSSKeyframesRule)) {
-      collect(rule as CSSGroupingRule, into);
+      yield* collect(rule as CSSGroupingRule, into);
     }
   }
+}
+
+function* scan(sheet: CSSStyleSheet): Generator<void> {
+  if (gatesBySheet.has(sheet)) return;
+  const gates: Gate[] = [];
+  try {
+    yield* collect(sheet, gates);
+  } catch {
+    // Another origin's sheet, or one still loading: nothing to do with it yet.
+    return;
+  }
+  if (!gatesBySheet.has(sheet)) gatesBySheet.set(sheet, gates);
 }
 
 function gatesOf(sheet: CSSStyleSheet): Gate[] {
   const known = gatesBySheet.get(sheet);
   if (known) return known;
-  const gates: Gate[] = [];
-  try {
-    collect(sheet, gates);
-  } catch {
-    // Another origin's sheet, or one still loading: nothing to do with it yet.
-    return gates;
+  const iterator = scan(sheet);
+  while (!iterator.next().done) { /* Theme switches must remain synchronous. */ }
+  return gatesBySheet.get(sheet) ?? [];
+}
+
+/** Prime only complete sheets. Install still applies the current theme in one pass. */
+export async function prepareThemeGatedStyles(): Promise<void> {
+  let start = performance.now();
+  for (const sheet of Array.from(document.styleSheets)) {
+    const iterator = scan(sheet);
+    while (!iterator.next().done) {
+      if (performance.now() - start < 8) continue;
+      await new Promise<void>(resolve => setTimeout(resolve, 0));
+      start = performance.now();
+    }
   }
-  gatesBySheet.set(sheet, gates);
-  return gates;
 }
 
 /** Switches every wrapper to match the look `<html>` has now. */
