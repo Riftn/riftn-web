@@ -3,7 +3,26 @@ import { preloadHomeRoute } from './preload-home-route';
 
 afterEach(() => {
   vi.useRealTimers();
+  vi.restoreAllMocks();
   vi.unstubAllGlobals();
+});
+
+it('evaluates a hinted sidebar in its own turn and lets the layout handle failed warmups', async () => {
+  const calls: string[] = [];
+  vi.stubGlobal('scheduler', { yield: async () => { calls.push('yield'); } });
+  const sidebar = async () => { calls.push('sidebar'); throw new Error('warmup'); };
+  await preloadHomeRoute(async () => calls.push('layout'), async () => calls.push('feed'), true, sidebar);
+  expect(calls).toEqual(['sidebar', 'yield', 'layout', 'yield', 'feed']);
+});
+
+it('only waits for the bottom bar on narrow screens', async () => {
+  const { loadAppLayout, MobileBottomNav } = await import('./bottom-nav-code');
+  const bar = vi.spyOn(MobileBottomNav, 'preload').mockResolvedValue({ default: vi.fn() });
+  const layout = vi.fn(async () => 'ready');
+  expect(await loadAppLayout(layout, false)).toBe('ready');
+  expect(bar).not.toHaveBeenCalled();
+  expect(await loadAppLayout(layout, true)).toBe('ready');
+  expect(bar).toHaveBeenCalledOnce();
 });
 
 it('yields between evaluating preloaded modules and waits for the feed', async () => {

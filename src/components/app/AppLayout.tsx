@@ -4,7 +4,8 @@ import { MagneticDockEntry } from './MagneticDockEntry';
 import React, { Suspense, useState, useEffect, useRef, useLayoutEffect, type ReactNode } from 'react';
 import { Outlet, useLocation, useMatch, useNavigationType } from 'react-router-dom';
 import { AppSidebar } from './AppSidebar';
-import { MobileBottomNav } from './MobileBottomNav';
+import { MobileBottomNav } from '@/lib/bottom-nav-code';
+import '@/styles/nav-gold.css';
 import { useIsDesktopViewport } from '@/hooks/use-is-desktop';
 
 // The right rail (search, chat, trending, suggestions) renders only from lg up
@@ -40,7 +41,7 @@ function BottomNavigation() {
   // Keep a composer opened on a narrow window alive when it is resized.
   const [mounted, setMounted] = useState(!desktop);
   useEffect(() => { if (!desktop) setMounted(true); }, [desktop]);
-  return !desktop || mounted ? <MobileBottomNav /> : null;
+  return !desktop || mounted ? <Suspense fallback={null}><MobileBottomNav /></Suspense> : null;
 }
 
 function DesktopRightRail() {
