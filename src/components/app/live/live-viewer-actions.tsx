@@ -31,3 +31,6 @@ export function useLiveViewerActions(): React.ReactNode {
 
 /** Only the side-by-side desktop room fills the discussion column. */
 export const LiveWatchPanelContext = createContext(false);
+
+/** The player sees broadcast endings before the post cache refreshes. */
+export const LiveRoomOfflineContext = createContext<boolean | null>(null);
