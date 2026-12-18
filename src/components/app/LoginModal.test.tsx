@@ -31,6 +31,25 @@ beforeEach(() => {
 });
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 
+it('keeps the flat logo and stills under reduced motion even with a legacy preference', async () => {
+  const match = window.matchMedia;
+  window.matchMedia = (query: string) => ({
+    ...match(query), matches: query === '(prefers-reduced-motion: reduce)',
+  });
+  localStorage.setItem('riftn.login.look', 'vhs');
+  try {
+    const { container } = render(<LoginModal open onOpenChange={vi.fn()} />);
+    await screen.findByRole('button', { name: 'Sign in with Apple' });
+    expect(container.querySelector('[data-login-stack]')).toHaveAttribute('data-paused');
+    expect(container.querySelectorAll('.login-stack__logo-mark')).toHaveLength(1);
+    expect(container.querySelector('.login-stack__still')).toBeTruthy();
+    expect(container.querySelector('video')).toBeNull();
+  } finally {
+    window.matchMedia = match;
+    localStorage.removeItem('riftn.login.look');
+  }
+});
+
 it('opens the full-height sign-in sheet on phones without a Cancel footer', async () => {
   vi.stubGlobal('innerWidth', 390);
   const close = vi.fn();
