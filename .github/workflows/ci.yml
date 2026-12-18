@@ -234,7 +234,7 @@ jobs:
   typecheck:
     name: Typecheck
     env:
-      NODE_OPTIONS: --max-old-space-size=6144
+      NODE_OPTIONS: --max-old-space-size=10240
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:

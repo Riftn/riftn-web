@@ -86,7 +86,13 @@ function show(entry: Entry) {
   if (props.imageRef) props.imageRef.current = image;
   if (image.loading !== (props.loading ?? 'lazy')) image.loading = props.loading ?? 'lazy';
   if (image.getAttribute('fetchpriority') !== (props.fetchPriority ?? 'auto')) image.setAttribute('fetchpriority', props.fetchPriority ?? 'auto');
-  for (const [attribute, value] of Object.entries({ src: props.src ? entry.fallback ?? props.src : undefined, srcset: entry.fallback ? undefined : props.srcSet, sizes: props.sizes, width: props.width, height: props.height })) {
+  // Give the browser the slot and candidates before the fallback URL. Assigning
+  // src first can start a full-size download before it selects a smaller copy.
+  for (const [attribute, value] of Object.entries({
+    width: props.width, height: props.height, sizes: props.sizes,
+    srcset: entry.fallback ? undefined : props.srcSet,
+    src: props.src ? entry.fallback ?? props.src : undefined,
+  })) {
     if (value == null) image.removeAttribute(attribute);
     else if (image.getAttribute(attribute) !== String(value)) image.setAttribute(attribute, String(value));
   }
@@ -127,7 +133,11 @@ function show(entry: Entry) {
     const source = entry.source;
     if (!source) return;
     const original = cdnImageSource(source);
-    if (!entry.fallback && original !== source) {
+    // At 1080px the feed stores the original in src, but the browser can
+    // still have selected a missing 400/800px WebP from srcset.
+    const selected = image.currentSrc;
+    const failedCopy = props.srcSet && selected && selected !== original && cdnImageSource(selected) === original;
+    if (!entry.fallback && (original !== source || failedCopy)) {
       entry.fallback = original;
       show(entry);
       return;

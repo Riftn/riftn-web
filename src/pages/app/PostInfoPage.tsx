@@ -56,7 +56,8 @@ const collectionFor = (chainId: number) => {
   }
 };
 import { buildAvatarUrl } from '@/lib/media-url';
-import { getTokenHolders, TOTAL_FRACTIONS, truncateAddress as truncateAddr } from '@/lib/api/token-holders';
+import { getTokenHolders, TOTAL_FRACTIONS } from '@/lib/api/token-holders';
+import { PersonName } from '@/components/app/person/PersonName';
 import { Progress } from '@/components/ui/progress';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
@@ -796,8 +797,8 @@ export default function PostInfoPage() {
                         </div>
                       )}
                       <div className="flex-1 min-w-0">
-                        <p className="text-white font-medium truncate font-mono text-sm">
-                          {truncateAddr(holder.address)}
+                        <p className="text-white font-medium truncate text-sm">
+                          <PersonName address={holder.address} />
                         </p>
                         <p className="text-xs text-white/60">
                           {holder.balance}/{editionSupply}{_copy("copy.854cbbb4f34f", { defaultValue: " fractions (" })}{Math.round((Number(holder.balance) / editionSupply) * 100)}%)

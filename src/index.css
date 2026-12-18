@@ -2088,12 +2088,12 @@ html:is([data-theme="glass"], [data-theme="cosmic"], [data-theme="hazy"], [data-
     transition-timing-function: cubic-bezier(0.25, 1, 0.5, 1);
   }
 }
-html:is([data-theme="system"], [data-theme="immersive"]) [data-feed-nav-outer] {
+html[data-theme="system"] [data-feed-nav-outer] {
   background-color: transparent !important;
 }
 /* Transparent page headers need a sticky cover above their glass. Dark feed
    headers cover the entire wrapper separately below. */
-html:is([data-theme="system"], [data-theme="immersive"]) [data-feed-nav-outer]::before {
+html[data-theme="system"] [data-feed-nav-outer]::before {
   content: '';
   position: absolute;
   top: 0;
@@ -2105,7 +2105,7 @@ html:is([data-theme="system"], [data-theme="immersive"]) [data-feed-nav-outer]::
   pointer-events: none;
 }
 @media (min-width: 1024px) {
-  html:is([data-theme="system"], [data-theme="immersive"]) [data-feed-nav-outer]::before {
+  html[data-theme="system"] [data-feed-nav-outer]::before {
     height: var(--feed-nav-gap, 0.5rem);
   }
 }
@@ -2137,15 +2137,15 @@ html[data-docs-open]:not([data-theme="cosmic"]):not([data-theme="hazy"]):not([da
   pointer-events: none;
 }
 /* Cover the sticky gutters too, even when a fling outruns the feed clip. */
-html:is([data-theme="system"]:not([data-system-tone="light"]), [data-theme="immersive"]) [data-feed-nav-outer]:has([data-feed-nav]) {
+html[data-theme="system"]:not([data-system-tone="light"]) [data-feed-nav-outer]:has([data-feed-nav]) {
   background-color: #000 !important;
 }
-html:is([data-theme="system"]:not([data-system-tone="light"]), [data-theme="immersive"]) [data-feed-nav] {
+html[data-theme="system"]:not([data-system-tone="light"]) [data-feed-nav] {
   --feed-nav-fill: #18181b;
   background: var(--feed-nav-fill) !important;
 }
-html:is([data-theme="system"]:not([data-system-tone="light"]), [data-theme="immersive"]) [data-feed-nav] > [data-nav-glass-backdrop]::before,
-html:is([data-theme="system"]:not([data-system-tone="light"]), [data-theme="immersive"]) [data-feed-nav] > [data-nav-glass-backdrop]::after {
+html[data-theme="system"]:not([data-system-tone="light"]) [data-feed-nav] > [data-nav-glass-backdrop]::before,
+html[data-theme="system"]:not([data-system-tone="light"]) [data-feed-nav] > [data-nav-glass-backdrop]::after {
   content: none !important;
 }
 
@@ -2187,8 +2187,8 @@ html:is([data-theme="glass"], [data-theme="cosmic"], [data-theme="hazy"], [data-
    Scoped to the six themes that inherit the raw component tint. Osaka,
    jungle and war are excluded on purpose: each already paints both
    surfaces at 0.72–0.9 in its own sheet, and those load after this file. */
-html:is([data-theme="system"], [data-theme="immersive"], [data-theme="glass"], [data-theme="cosmic"], [data-theme="hazy"], [data-theme="swarms"], [data-theme="lavalamp"], [data-theme="winter"], [data-theme="island"], [data-theme="hacker"], [data-theme="horror"]) [data-bottom-nav] > nav,
-html:is([data-theme="system"], [data-theme="immersive"], [data-theme="glass"], [data-theme="cosmic"], [data-theme="hazy"], [data-theme="swarms"], [data-theme="lavalamp"], [data-theme="winter"], [data-theme="island"], [data-theme="hacker"], [data-theme="horror"]) [data-sonner-toaster] [data-sonner-toast] {
+html:is([data-theme="system"], [data-theme="glass"], [data-theme="cosmic"], [data-theme="hazy"], [data-theme="swarms"], [data-theme="lavalamp"], [data-theme="winter"], [data-theme="island"], [data-theme="hacker"], [data-theme="horror"]) [data-bottom-nav] > nav,
+html:is([data-theme="system"], [data-theme="glass"], [data-theme="cosmic"], [data-theme="hazy"], [data-theme="swarms"], [data-theme="lavalamp"], [data-theme="winter"], [data-theme="island"], [data-theme="hacker"], [data-theme="horror"]) [data-sonner-toaster] [data-sonner-toast] {
   /* `system` never joins the canvas-theme block that defines --glass-tint,
      so the fallback is what actually paints there. Both resolve to zinc-950. */
   background: rgb(var(--glass-tint, 9 9 11) / 0.55) !important;
@@ -2474,7 +2474,7 @@ html:is([data-theme="glass"], [data-theme="cosmic"], [data-theme="hazy"], [data-
   html:is([data-theme="glass"], [data-theme="cosmic"], [data-theme="hazy"], [data-theme="swarms"], [data-theme="lavalamp"], [data-theme="winter"], [data-theme="war"], [data-theme="osaka"], [data-theme="jungle"], [data-theme="island"], [data-theme="hacker"], [data-theme="horror"]) :is([data-feed-item], [data-side-panel], [data-page-bento], [data-feed-nav], [data-mobile-header][data-scrolled="true"]) {
     background: rgb(24 24 27 / 0.94) !important;
   }
-  html:is([data-theme="system"], [data-theme="immersive"]) [data-mobile-header][data-scrolled="true"] {
+  html[data-theme="system"] [data-mobile-header][data-scrolled="true"] {
     background: rgb(24 24 27 / 0.94) !important;
   }
 }
@@ -2485,7 +2485,7 @@ html:is([data-theme="glass"], [data-theme="cosmic"], [data-theme="hazy"], [data-
     background: rgb(24 24 27) !important;
     backdrop-filter: none !important;
   }
-  html:is([data-theme="system"], [data-theme="immersive"]) [data-mobile-header][data-scrolled="true"] {
+  html[data-theme="system"] [data-mobile-header][data-scrolled="true"] {
     background: rgb(24 24 27) !important;
     backdrop-filter: none !important;
   }
@@ -7749,13 +7749,15 @@ html:is([data-theme="light"], [data-system-tone="light"]) :is(
   html:has(main[data-post-route], [data-post-page], [data-post-overlay], [data-post-loading])::-webkit-scrollbar { display: none; width: 0; }
 }
 
-/* Phones: a very tall single feed photo fills the column at the height cap,
-   cropped to the middle, instead of a thin strip beside an empty panel.
-   ImageCard sets data-tall-crop; desktop and the post page are unchanged. */
+/* Phones: a very tall single feed photo sits whole in the middle of the
+   column at the height cap, over its own blurred copy, instead of a thin
+   strip beside an empty panel or a crop of its middle. ImageCard sets
+   data-tall-crop and draws the blurred copy; desktop and the post page are
+   unchanged. */
 @media (max-width: 767px) {
-  [data-tall-crop] img {
-    width: 100% !important;
-    object-fit: cover !important;
+  [data-tall-crop] { justify-content: center; }
+  [data-tall-crop] img:not([data-image-backdrop]) {
+    object-fit: contain !important;
   }
 }
 

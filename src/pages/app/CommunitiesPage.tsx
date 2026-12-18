@@ -298,7 +298,7 @@ export default function CommunitiesPage() {
       ) : (
         <div>
           {isAuthenticated && filteredMine.length > 0 && (
-            <div className="space-y-2">
+            <div data-community-directory className="space-y-2">
               {filteredMine.map(community => (
                 <CommunityCard
                   key={community.id}
@@ -317,7 +317,7 @@ export default function CommunitiesPage() {
           )}
 
           {filteredOthers.length > 0 ? (
-            <div className="space-y-2">
+            <div data-community-directory className="space-y-2">
               {filteredOthers.map(community => (
                 <CommunityCard
                   key={community.id}

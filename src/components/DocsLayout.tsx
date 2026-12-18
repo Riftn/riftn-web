@@ -364,18 +364,18 @@ const DocsLayoutContent = () => {
 
   // Closed sidebars must not release another overlay's lock.
   useEffect(() => {
-    if (!sidebarOpen || isDesktop) return;
+    if (!sidebarOpen || (isDesktop && !imDocs)) return;
     return lockBodyScroll('docs-sidebar');
-  }, [sidebarOpen, isDesktop]);
+  }, [sidebarOpen, isDesktop, imDocs]);
 
   useEffect(() => {
-    if (!sidebarOpen || isDesktop) return;
+    if (!sidebarOpen || (isDesktop && !imDocs)) return;
     const closeOnEscape = (event: KeyboardEvent) => {
       if (event.key === 'Escape') setSidebarOpen(false);
     };
     window.addEventListener('keydown', closeOnEscape);
     return () => window.removeEventListener('keydown', closeOnEscape);
-  }, [sidebarOpen, isDesktop]);
+  }, [sidebarOpen, isDesktop, imDocs]);
 
   useEffect(() => {
     if (window.parent !== window) {

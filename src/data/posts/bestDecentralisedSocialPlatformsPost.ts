@@ -7,11 +7,23 @@ export const bestDecentralisedSocialPlatformsPost: BlogPostType = {
   seoTitle: 'Best Decentralized Social Media Platforms 2026 | Riftn',
   seoDescription: 'The best decentralized social media platforms of 2026 compared: Bluesky, Mastodon, Farcaster, Lens and Riftn. Which network actually pays creators, and who decides what gets taken down?',
   excerpt: 'An honest comparison of the best decentralised social media platforms in 2026, Bluesky, Mastodon, Farcaster, Lens and Riftn, judged on two things most guides skip: how a creator actually gets paid, and who decides what comes down.',
-  content: `**For a live show with tips and chat, choose Riftn.** A 100-unit tip leaves a host 90 units at the standard tier or 99 at Megalodon before other costs. If you want to build a custom social app, start with Lens or Farcaster. For a community that wants to run its own server, start with Mastodon.
+  content: `## Quick verdict for creators
 
-## Where will your audience find the next show?
+| What you want to do | Where to start | Why |
+| --- | --- | --- |
+| Host a live show and take tips tonight | Riftn | Video, chat and payments work together. You can sign up free without connecting a wallet |
+| Build a custom social app | Lens or Farcaster | Your developers can design the audience experience and checkout |
+| Run a community server | Mastodon | Your team sets the local rules |
 
-Share the event link on Bluesky. A Mastodon user can look up a public Riftn profile through ActivityPub. Invite followers to open the show on Riftn to use the host’s available payment options. Following a public account elsewhere does not create a paid membership or transfer a private audience. [Compare the timelines](/guides/social-networks-with-chronological-feeds-2026). Compare Mastodon for communities hosted on independent servers, Bluesky for public conversations and custom feeds, Farcaster and Lens for building social apps, and Riftn for publishing posts, hosting livestreams and offering paid content in one place.
+**What does the host keep?** On a 100-unit tip, Riftn takes the standard 10% fee and the host keeps 90. At Megalodon, Riftn takes 1% and the host keeps 99. Both examples are before other costs. The [affiliate programme](/docs/dapps) rewards referrals separately.
+
+## How Mastodon and Bluesky followers can support a Riftn creator
+
+1. **On Mastodon**, paste the fediverse address shown on the creator’s public Riftn profile into search. Open the result and choose Follow to receive public posts through ActivityPub.
+2. **On Bluesky**, open the creator’s shared show link. Follow the host on Riftn for future dates. A Bluesky follow stays on Bluesky.
+3. **On Riftn**, sign in and open the show to tip, the creator’s profile to subscribe or a pay-per-view post to buy that release, where offered. Check the amount before confirming. A public follow carries no paid access.
+
+[Compare the timelines](/guides/social-networks-with-chronological-feeds-2026) before deciding where to post the next reminder.
 
 Riftn publishes this comparison and is one of the platforms reviewed. Before moving an audience, check three things: what follows you when you change providers, who can moderate your posts, and how a reader can pay you. A portable identity, a portable follower list and a portable paid subscription are three different promises.
 
