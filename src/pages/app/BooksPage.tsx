@@ -152,7 +152,7 @@ export default function BooksPage() {
             className={cn('w-[84px] shrink-0 text-left lg:w-[92px]', !phone && sidePick?.id === b.id && 'opacity-100')}
           >
             <BookCover book={b} width={phone ? 84 : 92} />
-            <p className="mt-2 truncate text-[12px] font-semibold text-white">{b.title}</p>
+            <p className="mt-2 line-clamp-2 min-h-[32px] text-[12px] font-semibold leading-4 text-white">{b.title}</p>
             <p className="truncate text-[11px] text-zinc-400">{priceText(tx, b)}</p>
           </button>
         ))}
@@ -162,7 +162,7 @@ export default function BooksPage() {
 
   const bookRow = (b: Book, sub: ReactNode, people?: ReactNode) => (
     <div key={b.id} role="button" tabIndex={0} onClick={() => openBook(b)} onKeyDown={(e) => e.key === 'Enter' && openBook(b)}
-      className="flex cursor-pointer items-center gap-3 border-b py-3" style={HAIRLINE}>
+      className="flex cursor-pointer items-center gap-3 border-b py-3 last:border-b-0 last:pb-0" style={HAIRLINE}>
       <BookCover book={b} width={44} rounded={6} />
       <div className="min-w-0 flex-1">
         <p className="truncate text-[15px] font-semibold text-white">{b.title}</p>
