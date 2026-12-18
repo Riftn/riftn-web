@@ -1,5 +1,41 @@
 html[data-theme='immersive'] {
+  --immersive-nav: #0f0f0f;
   --immersive-hairline: rgb(255 255 255 / 0.08);
+}
+
+html[data-theme='immersive'] [data-feed-nav-outer] {
+  background-color: transparent !important;
+}
+html[data-theme='immersive'] [data-feed-nav-outer]::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: var(--feed-nav-gap, 0.25rem);
+  background: #000;
+  z-index: -1;
+  pointer-events: none;
+}
+@media (min-width: 1024px) {
+  html[data-theme='immersive'] [data-feed-nav-outer]::before {
+    height: var(--feed-nav-gap, 0.5rem);
+  }
+}
+html[data-theme='immersive'] [data-feed-nav-outer]:has([data-feed-nav]) {
+  background-color: #000 !important;
+}
+html[data-theme='immersive'] [data-feed-nav] {
+  --feed-nav-fill: var(--immersive-nav);
+  background: var(--feed-nav-fill) !important;
+}
+html[data-theme='immersive'] [data-feed-nav] > [data-nav-glass-backdrop]::before,
+html[data-theme='immersive'] [data-feed-nav] > [data-nav-glass-backdrop]::after {
+  content: none !important;
+}
+html[data-theme='immersive'] [data-mobile-header][data-scrolled='true'],
+html[data-theme='immersive'] [data-bottom-nav] > nav,
+html[data-theme='immersive'] [data-sonner-toaster] [data-sonner-toast] {
+  background: var(--immersive-nav) !important;
+  backdrop-filter: none !important;
 }
 
 /* Page bentos: no box, no radius, no glow. */
