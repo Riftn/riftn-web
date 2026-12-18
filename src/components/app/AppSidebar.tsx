@@ -15,6 +15,9 @@ import { useKidsModeLock } from '@/hooks/use-kids-mode';
 import { MobileHeader } from './navigation/MobileHeader';
 import { useSidebarCollapse } from '@/contexts/SidebarCollapseContext';
 import { DesktopSidebar } from './navigation/DesktopSidebar';
+import { ImmersiveNavigation } from './navigation/ImmersiveNavigation';
+import { useImmersiveDesktop } from '@/lib/feed-view-mode';
+import { immersivePath } from '@/lib/immersive-destinations';
 import { favoritesGroup, groupMenuItems } from './navigation/menu-groups';
 import { useMenuFavorites } from '@/lib/menu-favorites';
 import { useMenuGroupMoves } from '@/lib/menu-group-moves';
@@ -79,7 +82,53 @@ interface AppSidebarProps {
 // Keep this outside the layout because pages such as Guide unmount the sidebar.
 const menuReturns = new Map<string, { account: string | undefined; tab: string | undefined; query: string; top: number }>();
 
-export function AppSidebar({ isOpen, onOpenChange }: AppSidebarProps) {
+export function AppSidebar(props: AppSidebarProps) {
+  const location = useLocation();
+  const independent = !!useImmersiveDesktop() && immersivePath(location.pathname) !== '/';
+  return independent ? <ImmersiveSidebar /> : <DefaultSidebar {...props} />;
+}
+
+function usePostComposer() {
+  const location = useLocation();
+  const navigate = useNavigate();
+  const [isPostModalOpen, setIsPostModalOpen] = useState(false);
+  const [postLiveMode, setPostLiveMode] = useState<'video' | undefined>();
+  // From the Live feed, the post button opens the composer on Livestream.
+  const openPostModal = useCallback(() => {
+    if (/^\/(?:app\/)?(?:work|bounty)(?:\/|$)/.test(location.pathname)) {
+      navigate('/work/post');
+      return;
+    }
+    setPostLiveMode(isOnLiveFeed(location.pathname) ? 'video' : undefined);
+    setIsPostModalOpen(true);
+  }, [location.pathname, navigate]);
+  // Mount on first open, keep mounted afterwards (close animation).
+  const [postModalMounted, setPostModalMounted] = useState(false);
+  useEffect(() => {
+    if (isPostModalOpen) setPostModalMounted(true);
+  }, [isPostModalOpen]);
+  return { openPostModal, isPostModalOpen, setIsPostModalOpen, postLiveMode, postModalMounted };
+}
+
+function ImmersiveSidebar() {
+  const { requestSignOut, signOutDialog } = useAccountSignOut();
+  const { data: unreadCount } = useUnreadNotificationCount();
+  const { data: customUnread } = useCustomUnreadCount();
+  const notificationCount = (unreadCount?.total ?? 0) + (customUnread ?? 0);
+  const dmUnread = useTotalUnreadCount();
+  const publicChatUnread = usePublicChatUnreadCount();
+  const { openPostModal, isPostModalOpen, setIsPostModalOpen, postLiveMode, postModalMounted } = usePostComposer();
+  return <>
+    <ImmersiveNavigation onCreate={openPostModal} onSignOut={requestSignOut}
+      unread={notificationCount} messages={dmUnread + publicChatUnread} />
+    {signOutDialog}
+    {postModalMounted && <Suspense fallback={null}>
+      <PostModal isOpen={isPostModalOpen} onClose={() => setIsPostModalOpen(false)} initialLiveMode={postLiveMode} />
+    </Suspense>}
+  </>;
+}
+
+function DefaultSidebar({ isOpen, onOpenChange }: AppSidebarProps) {
   const closeMenu = useCallback(() => onOpenChange(false), [onOpenChange]);
   const location = useLocation();
   const navigate = useNavigate();
@@ -212,22 +261,7 @@ export function AppSidebar({ isOpen, onOpenChange }: AppSidebarProps) {
     closeSearch();
     closeMenu();
   }, [menuQuery, addToHistory, navigate, closeSearch, closeMenu]);
-  const [isPostModalOpen, setIsPostModalOpen] = useState(false);
-  const [postLiveMode, setPostLiveMode] = useState<'video' | undefined>();
-  // From the Live feed, the post button opens the composer on Livestream.
-  const openPostModal = useCallback(() => {
-    if (/^\/(?:app\/)?(?:work|bounty)(?:\/|$)/.test(location.pathname)) {
-      navigate('/work/post');
-      return;
-    }
-    setPostLiveMode(isOnLiveFeed(location.pathname) ? 'video' : undefined);
-    setIsPostModalOpen(true);
-  }, [location.pathname, navigate]);
-  // Mount on first open, keep mounted afterwards (close animation).
-  const [postModalMounted, setPostModalMounted] = useState(false);
-  useEffect(() => {
-    if (isPostModalOpen) setPostModalMounted(true);
-  }, [isPostModalOpen]);
+  const { openPostModal, isPostModalOpen, setIsPostModalOpen, postLiveMode, postModalMounted } = usePostComposer();
 
   // Follower and following numbers under your name in the phone menu, like
   // the app's menu header. Falls back to the @handle when the counts are not

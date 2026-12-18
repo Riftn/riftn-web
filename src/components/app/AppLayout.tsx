@@ -136,6 +136,8 @@ import { useFeedWide, ImmersiveDesktopContext, type FeedViewMode } from '@/lib/f
 import { useAppTheme } from '@/contexts/ThemeContext';
 import '@/styles/immersive-desktop.css';
 import '@/styles/immersive-pages.css';
+import { immersiveDestination, immersivePath } from '@/lib/immersive-destinations';
+import { ImmersiveSearchProvider } from './navigation/ImmersiveSearch';
 import { useRetainedPost, type RetainedPostEntry } from '@/lib/retained-post-surface';
 import { RetainedPostDock } from '@/components/app/feeds/RetainedPostSurface';
 import { QuietPostLoading } from '@/components/app/QuietPostLoading';
@@ -372,9 +374,15 @@ function AppLayoutContent({ children }: AppLayoutContentProps) {
   }, [isCollapsed]);
   
   // Track if we're on a post overlay route
+  const { theme } = useAppTheme();
+  const desktop = useIsDesktopViewport(theme === 'immersive');
+  const imPath = theme === 'immersive' && desktop ? immersivePath(location.pathname) : '/';
+  const destination = React.useMemo(() => immersiveDestination(imPath), [imPath]);
   const postMatch = useMatch('/app/post/:postId');
   const videoMatch = useMatch('/app/video/:tokenId');
-  const isPostRoute = !!(postMatch || videoMatch);
+  const shortPost = useMatch('/post/:postId');
+  const shortVideo = useMatch('/video/:tokenId');
+  const isPostRoute = !!(postMatch || videoMatch || (destination && (shortPost || shortVideo || /^\/posts\/[^/]+$/.test(imPath))));
   
   // Detect if this post was opened from the feed (overlay mode)
   const routeState = location.state as { fromFeed?: boolean } | null;
@@ -500,13 +508,11 @@ function AppLayoutContent({ children }: AppLayoutContentProps) {
   // Only persist home behind the post when navigation actually originated from home.
   // Posts opened from communities/profiles/explore must not stack home underneath.
   const cameFromHomeOverlay = sessionStorage.getItem(POST_OVERLAY_ORIGIN_KEY) === 'home';
-  const showHomePagePersisted = isPostRoute && isFromFeed && (navigatingFromHomeToPost || cameFromHomeOverlay || cameFromHome);
+  const showHomePagePersisted = isPostRoute && !!(postMatch || videoMatch) && isFromFeed && (navigatingFromHomeToPost || cameFromHomeOverlay || cameFromHome);
   // The feed drawn Wide or Grid (any tab) reads like a video site: the right
   // rail steps aside and the shell opens to the full width. Kept while a post
   // opened from that feed sits on top, so the feed behind it never re-lays out.
   const feedWide = useFeedWide();
-  const { theme } = useAppTheme();
-  const desktop = useIsDesktopViewport(theme === 'immersive');
   const [desktopMode, setDesktopMode] = useState<FeedViewMode>('list');
   // The guide and toolbar belong to the entire desktop app, including cached pages.
   const immersive = React.useMemo(() => theme === 'immersive' && desktop
@@ -572,22 +578,25 @@ function AppLayoutContent({ children }: AppLayoutContentProps) {
   // construction — no scroll-to-top race, and the feed's own scroll offset is
   // never touched. Post → post (a related video, a quoted post) reuses the same
   // layer, so reset it explicitly there, before paint.
-  const overlayPostId = postMatch?.params.postId ?? videoMatch?.params.tokenId ?? null;
+  const overlayPostId = postMatch?.params.postId ?? videoMatch?.params.tokenId ?? shortPost?.params.postId ?? shortVideo?.params.tokenId ?? null;
   const retainedPost = useRetainedPost(overlayPostId);
 
   const isCached = isCachedPageRoute(location.pathname);
   // Messages owns its viewport and scrollable nav clearance, both for the
   // inbox and open chats. Outer padding would add a dead band below it.
-  const isMessagesRoute = location.pathname === '/app/messages';
+  const isMessagesRoute = location.pathname === '/app/messages' || imPath === '/messages';
   // Dynamic routes: post overlay, single post, post info, or username profiles
   const isDynamicRoute = !isCached && !showHomePagePersisted;
 
   return (
     <div id="app-root" className="min-h-screen bg-black text-white overflow-x-clip" style={{ touchAction: 'manipulation', overscrollBehavior: 'none' }}>
       <ImmersiveDesktopContext.Provider value={immersive}>
+      <ImmersiveSearchProvider path={destination ? imPath : undefined}>
       <div
         data-app-columns
         data-immersive-desktop={immersive?.mode}
+        data-im-layout={destination?.layout}
+        data-im-path={destination ? imPath.split('/')[1] : undefined}
         data-no-right-rail={isWideMainRoute || feedWideShell || undefined}
         className="flex w-full relative min-h-screen mx-auto"
         style={{
@@ -733,6 +742,7 @@ function AppLayoutContent({ children }: AppLayoutContentProps) {
 
         {!isWideMainRoute && !feedWideShell && <DesktopRightRail />}
       </div>
+      </ImmersiveSearchProvider>
       </ImmersiveDesktopContext.Provider>
       
       <NotificationsDrawer />

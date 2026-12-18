@@ -24,6 +24,7 @@ import Plus from "@/components/ui/cut-icons/add";
 import MessageCircle from "@/components/ui/cut-icons/message-envelope";
 import { useImmersiveDesktop } from '@/lib/feed-view-mode';
 import Fullscreen from "@/components/ui/cut-icons/fullscreen";
+import BackToInbox from '@/components/ui/cut-icons/back';
 import { FullScreenChatShell } from '@/components/app/chat/FullScreenChatShell';
 import { ChatTextSizeButton } from '@/components/app/chat/ChatTextSizeButton';
 import { PhoneChatListTop } from '@/components/app/chat/PhoneChatListTop';
@@ -338,11 +339,10 @@ function groupMatchesSearch(c: { name: string; slug?: string | null }, query: st
   return c.name.toLowerCase().includes(q) || (c.slug || '').toLowerCase().includes(q);
 }
 
-export default function MessagesPage({ fullscreen: standalone = false }: { fullscreen?: boolean } = {}) {
+export default function MessagesPage({ fullscreen: standalone = false, immersiveWindow = false }: { fullscreen?: boolean; immersiveWindow?: boolean } = {}) {
   const { t: _copy } = _useCopy();
   const { t } = useTranslation();
   const location = useLocation();
-  // Reuse the two-pane inbox without changing the route, auth gate or document shell.
   const embedded = !!useImmersiveDesktop() && !standalone;
   const fullscreen = standalone || embedded;
   const [selectedConversation, setSelectedConversation] = useState<DeHubConversation | null>(null);
@@ -1073,7 +1073,7 @@ export default function MessagesPage({ fullscreen: standalone = false }: { fulls
   // The route this instance answers on. /chat mounts its own copy outside the
   // app layout, so each copy only polls and pushes history while it is shown.
   const routeBase = standalone ? '/chat' : '/app/messages';
-  const isMessagesRouteActive = location.pathname === routeBase;
+  const isMessagesRouteActive = location.pathname === routeBase || (embedded && location.pathname === '/messages');
   const publicUnread = usePublicChatUnreadCount();
   usePublicChatReading(isMessagesRouteActive && showPublicChat);
   // An open chat's reactions are seen: clear them, including ones that land
@@ -2105,6 +2105,29 @@ export default function MessagesPage({ fullscreen: standalone = false }: { fulls
       {newMessageDrawer}
     </>
   );
+
+  if (embedded || (standalone && immersiveWindow)) {
+    const thread = settingsPane ?? savedView ?? publicChatPane ?? roomPane ?? dmPane;
+    const inThread = !!settingsPane || (chatOpen && !!thread);
+    return (
+      <div data-im-inbox data-fullscreen-chat id={standalone ? 'app-root' : undefined}>
+        {chatSeo}
+        <div data-fsc-list hidden={inThread}>{listColumn}</div>
+        {inThread && (
+          <section data-fsc-chat data-fsc-chat-open="">
+            {!settingsPane && <button type="button" data-im-chat-back onClick={() => {
+              if (savedOpen) setSavedOpen(false);
+              closeChat();
+            }}>
+              <BackToInbox className="size-5" />{t('nav.messages')}
+            </button>}
+            <div data-im-thread>{thread}</div>
+          </section>
+        )}
+        {dialogs}
+      </div>
+    );
+  }
 
   if (fullscreen) {
     return (

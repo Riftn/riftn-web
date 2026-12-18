@@ -98,6 +98,22 @@ describe('opening a chat from a notification link', () => {
     expect(screen.getByRole('button', { name: /Aaron/ })).toBeInTheDocument();
   });
 
+  it('replaces the Immersive inbox with a thread and restores the list on Back', async () => {
+    source.isAuthenticated = false;
+    const { container } = render(
+      <MemoryRouter initialEntries={['/chat?chat=public']}>
+        <MessagesPage fullscreen immersiveWindow />
+        <CurrentSearch />
+      </MemoryRouter>,
+    );
+    expect(await screen.findByRole('button', { name: 'Public room is open' })).toBeInTheDocument();
+    const list = container.querySelector('[data-im-inbox] > [data-fsc-list]');
+    expect(list).toHaveAttribute('hidden');
+    fireEvent.click(screen.getByRole('button', { name: 'nav.messages' }));
+    expect(list).not.toHaveAttribute('hidden');
+    expect(screen.queryByText('?chat=public')).toBeNull();
+  });
+
   it('keeps a Public Chat deep link reloadable and can close it to the inbox', async () => {
     source.isAuthenticated = false;
     source.phone = true;

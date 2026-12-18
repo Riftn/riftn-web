@@ -118,6 +118,7 @@ import {
 } from '@/lib/live-ingest';
 
 import { formatCount } from '@/lib/format-count';
+import { keepAudioRunning } from '@/lib/studio/keep-audio-running';
 // The chat is a heavy component (mentions, voice notes, realtime) and most
 // broadcasts never open it, so it stays out of the broadcaster chunk.
 const LivePostChat = lazy(() =>
@@ -419,9 +420,9 @@ function mixAudio(tracks: MediaStreamTrack[]): AudioMix | null {
   if (!Ctor || tracks.length < 2) return null;
 
   try {
-    // Larger buffers than a call needs: this mix is only sent, never monitored,
-    // and the small default ones skip under load (see audio-desk).
-    const ctx = new Ctor({ latencyHint: 'playback' });
+    // Default latency, kept running: see audio-desk.
+    const ctx = new Ctor();
+    keepAudioRunning(ctx);
     const destination = ctx.createMediaStreamDestination();
     tracks.forEach((track) => {
       ctx.createMediaStreamSource(new MediaStream([track])).connect(destination);
