@@ -7,7 +7,7 @@
  * enter, plays the reveal and lets anyone redo the draw maths.
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import { Search, TreePine } from 'lucide-react';
 import { useJackpotTree } from '@/lib/useJackpotTree';
@@ -22,6 +22,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { formatCount } from '@/lib/format-count';
 import { tokensWord } from '@/lib/token-label';
 import { personName, personUsername } from '@/lib/person-name';
+import { profilePath } from '@/lib/profile-path';
 import {
   formatChance, formatTokens, useEnterJackpot, useJackpotCopy, useJackpotPeople, useJackpotProof, useJackpotStatus, verifyJackpotProof,
   type JackpotPerson,
@@ -78,8 +79,8 @@ function ProofRow({ label, value, href }: { label: string; value?: string | numb
 function PersonRow({ person, me, sub }: { person: JackpotPerson; me?: string | null; sub?: string }) {
   const handle = personUsername(person);
   return (
-    <a
-      href={handle ? `/app/profile/${handle}` : undefined}
+    <Link
+      to={profilePath(handle || person.address)}
       className="flex min-w-0 items-center gap-3 rounded-[10px] px-1 py-2"
       data-person-row
     >
@@ -89,7 +90,7 @@ function PersonRow({ person, me, sub }: { person: JackpotPerson; me?: string | n
         {handle ? <span className="block truncate text-[12px] leading-tight opacity-70">@{handle}</span> : null}
       </span>
       {sub ? <span className="shrink-0 text-[12px] opacity-60">{sub}</span> : null}
-    </a>
+    </Link>
   );
 }
 
