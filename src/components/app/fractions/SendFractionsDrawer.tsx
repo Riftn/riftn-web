@@ -5,7 +5,7 @@
  * person, pick how many, send.
  *
  * The fractions move straight from your wallet to theirs (ERC-1155
- * safeTransferFrom). Afterwards the server reads the transfer back and tells
+ * safeBatchTransferFrom). Afterwards the server reads the transfer back and tells
  * the receiver. What you have listed for sale is held back, so a send can
  * never leave a live listing without the fractions behind it.
  */

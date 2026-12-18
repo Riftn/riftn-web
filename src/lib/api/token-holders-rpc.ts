@@ -16,6 +16,12 @@ export const TRANSFER_SINGLE_ABI = parseAbiItem(
   'event TransferSingle(address indexed operator, address indexed from, address indexed to, uint256 id, uint256 value)'
 );
 
+// Batch sends carry several ids per event. Fraction sends use the batch
+// function now (see lib/contracts/fraction-transfer), so both are read.
+export const TRANSFER_BATCH_ABI = parseAbiItem(
+  'event TransferBatch(address indexed operator, address indexed from, address indexed to, uint256[] ids, uint256[] values)'
+);
+
 export function createChainClient(chainId: number, rpcUrl: string) {
   return createPublicClient({
     chain: chainId === 8453 ? base : bsc,

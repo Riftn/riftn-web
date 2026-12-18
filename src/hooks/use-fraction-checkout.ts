@@ -281,6 +281,19 @@ export function isFreeClaim(trade: Pick<FractionTrade, 'price_per_fraction' | 't
 }
 
 /**
+ * The send that already delivered this trade, when the seller no longer holds
+ * enough to send it again. Covers a send whose read-back failed: approving a
+ * second time used to try the transfer again and fail on an empty balance.
+ */
+async function earlierDelivery(trade: FractionTrade, seller: string): Promise<string | null> {
+  const chainId = trade.chain_id || 8453;
+  const { getFractionBalance, findEarlierSend } = await import('@/lib/api/token-holders');
+  const balance = await getFractionBalance(seller, trade.token_id, chainId);
+  if (balance === null || balance >= Number(trade.quantity)) return null;
+  return findEarlierSend(trade.token_id, seller, trade.buyer_address, Number(trade.quantity), chainId);
+}
+
+/**
  * Settle the leg you owe.
  *
  * Both directions land here because they are the same shape: move the thing
@@ -296,6 +309,15 @@ export function useSettleTrade() {
   const deliver = useMutation({
     mutationFn: async (trade: FractionTrade) => {
       if (!walletAddress) throw new Error(_translateCopy("copy.f18cf7e132aa", { defaultValue: "Sign in to settle this trade" }));
+      const earlier = await earlierDelivery(trade, walletAddress);
+      if (earlier) {
+        return confirmWithRetry<{ success: boolean; trade: FractionTrade }>(
+          { action: 'deliver', tradeId: trade.id },
+          walletAddress,
+          earlier,
+          'sent',
+        );
+      }
       const { transferFractions } = await import('@/lib/contracts/fraction-transfer');
       const result = await transferFractions(
         trade.token_id,
