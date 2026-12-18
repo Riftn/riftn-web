@@ -7564,6 +7564,11 @@
     "freeClaim": "Ücretsiz talep"
   },
   "creator": {
+    "startFromLook": "Bir görünümle başla",
+    "tapToUseLook": "Bu görünümü kullanmak için dokun",
+    "useThisLook": "Bu görünümü kullan",
+    "trendingLooks": "Trend",
+    "looksCount": "{{formatted}} klip",
     "gallery": {
       "browse": "Üretimlere göz at",
       "create": "Oluştur",
@@ -25971,6 +25976,8 @@
     "category": "İçerik üreticisi veya işletme"
   },
   "badgeMuseum": {
+    "trophiesTitle": "Koleksiyonlar",
+    "trophyPending": "Yolda",
     "earlySupporterSetting": "Erken destekçi rozetimi göster",
     "earlySupporterSettingHint": "Rozet Müzesi kapalıyken bile adının yanında.",
     "title": "Rozet Müzesi",
@@ -26488,6 +26495,8 @@
   "exploreTopics": {"humor": "Mizah", "life": "Hayat"},
   "profileCards": {"title": "Profilimde", "level": "Yayıncı seviyemi göster", "levelHint": "XP, seri ve koleksiyon kartlarının olduğu seviye kartı. Sadece sen görürsün.", "pet": "Yayın evcil hayvanımı göster", "petHint": "Evcil hayvanının kartı profilinin altında, ziyaret eden herkese görünür.", "hideFromProfile": "Profilimden gizle", "hidden": "Profilinden gizlendi. Ayarlar > Gizlilik'ten geri getirebilirsin.", "shown": "Profiline geri eklendi"},
   "earnNft": {
+    "howJackpotWin": "{{name}} kazandı",
+    "howJackpotEntry": "{{name}} oynadı",
     "howJoinNamed": "Kazanmak için {{name}} grubuna katıl",
     "howJoin": "Kazanmak için bu gruba katıl",
     "howLikeNamed": "Kazanmak için \"{{name}}\" gönderisini beğen",
@@ -27086,6 +27095,10 @@
     "showAgain": "Yeniden göster"
   },
   "jackpotPage": {
+    "nftTitle": "NFT ödülleri",
+    "nftBody": "Kazanan ayrıca tek kopya bir Kazanan NFT'si alır. Katılan herkes ağaçtan bir \"Oradaydım\" süs NFT'si alır. İkisi de çekilişten sonra cüzdanına gelir ve Rozet Müzende görünür.",
+    "nftWinner": "Kazanan · 1/1",
+    "nftEntry": "Oradaydım · her oyuncu",
     "inviteButton": "Arkadaşlarını davet et",
     "inviteTitle": "10 arkadaşa kadar davet et",
     "inviteBody": "Seni takip eden ve senin de takip ettiğin arkadaşlar. Her birine bağlantıyla bir bildirim gider.",

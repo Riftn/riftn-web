@@ -7561,6 +7561,11 @@
     "freeClaim": "Reclamo gratis"
   },
   "creator": {
+    "startFromLook": "Empieza con un estilo",
+    "tapToUseLook": "Toca para usar este estilo",
+    "useThisLook": "Usar este estilo",
+    "trendingLooks": "Tendencias",
+    "looksCount": "{{formatted}} clips",
     "gallery": {
       "browse": "Explorar creaciones",
       "create": "Crear",
@@ -25964,6 +25969,8 @@
     "category": "Creador o negocio"
   },
   "badgeMuseum": {
+    "trophiesTitle": "Coleccionables",
+    "trophyPending": "En camino",
     "earlySupporterSetting": "Mostrar mi insignia de Primer apoyo",
     "earlySupporterSettingHint": "Junto a tu nombre, aunque el Museo de insignias esté desactivado.",
     "title": "Museo de insignias",
@@ -26481,6 +26488,8 @@
   "exploreTopics": {"humor": "Humor", "life": "Vida"},
   "profileCards": {"title": "En mi perfil", "level": "Mostrar mi nivel de streamer", "levelHint": "La tarjeta de nivel con tu XP, racha y cartas coleccionables. Solo tú la ves.", "pet": "Mostrar mi mascota de stream", "petHint": "La tarjeta de tu mascota bajo tu perfil, para todos los que lo visitan.", "hideFromProfile": "Ocultar de mi perfil", "hidden": "Oculto de tu perfil. Recupéralo en Ajustes > Privacidad.", "shown": "De vuelta en tu perfil"},
   "earnNft": {
+    "howJackpotWin": "Ganó {{name}}",
+    "howJackpotEntry": "Jugó {{name}}",
     "howJoinNamed": "Únete a {{name}} para ganarlo",
     "howJoin": "Únete a este grupo para ganarlo",
     "howLikeNamed": "Dale me gusta a \"{{name}}\" para ganarlo",
@@ -27079,6 +27088,10 @@
     "showAgain": "Volver a mostrar"
   },
   "jackpotPage": {
+    "nftTitle": "Premios NFT",
+    "nftBody": "El ganador también recibe un NFT único de Ganador. Todos los que juegan reciben un NFT de adorno \"Yo estuve ahí\" del árbol. Ambos llegan a tu billetera después del sorteo y se ven en tu Museo de insignias.",
+    "nftWinner": "Ganador · 1 de 1",
+    "nftEntry": "Yo estuve ahí · cada jugador",
     "inviteButton": "Invitar amigos",
     "inviteTitle": "Invita hasta 10 amigos",
     "inviteBody": "Amigos que te siguen y a quienes sigues. Cada uno recibe una notificación con el enlace.",
