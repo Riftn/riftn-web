@@ -249,3 +249,19 @@ html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-msg-cards][data-msg-p
     min-height: 76px;
   }
 }
+
+/* ---- Winter: the inbox and an open chat sit on the same smoked panel as
+   Winter's posts, not straight on the sky. ---- */
+html[data-theme='winter'] [data-msg-cards] {
+  --mc-card: linear-gradient(rgb(255 255 255 / 0.12), rgb(255 255 255 / 0.02) 45%, rgb(255 255 255 / 0)), rgb(9 26 44 / 0.62);
+  --mc-bar-fill: rgb(9 26 44 / 0.62);
+}
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_)[data-theme='winter'] [data-page-bento][data-bento-flat]:is([data-msg-phone-b], :has([data-chat-composer-input])) {
+  background: linear-gradient(rgb(255 255 255 / 0.12), rgb(255 255 255 / 0.02) 45%, rgb(255 255 255 / 0)), rgb(9 26 44 / 0.62) !important;
+}
+@media (min-width: 1024px) {
+  html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_)[data-theme='winter'] [data-page-bento][data-bento-flat]:has([data-chat-composer-input]) {
+    border-radius: 16px !important;
+    box-shadow: inset 0 0 0 1px rgb(185 227 255 / 0.19), inset 0 1px 0 rgb(222 246 255 / 0.3) !important;
+  }
+}
