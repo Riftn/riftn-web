@@ -283,6 +283,24 @@ export interface ProfileSkeletonSeed {
 
 export function ProfileSkeleton({ seed }: { seed?: ProfileSkeletonSeed | null } = {}) {
   const handle = seed?.handle ? `@${seed.handle.replace(/^@/, '')}` : '';
+  const { theme } = useAppTheme();
+  if (theme === 'scroller' || theme === 'immersive') {
+    const centered = theme === 'scroller';
+    return (
+      <div data-profile-skeleton aria-hidden>
+        {!centered && <Skeleton className="aspect-[4/1] w-full rounded-none" />}
+        <div className={centered ? 'flex flex-col items-center gap-3 p-5' : 'flex flex-col items-start gap-3 p-4'}>
+          {seed?.avatarUrl ? <img data-profile-seed-avatar src={seed.avatarUrl} alt="" className="size-24 rounded-full object-cover" />
+            : <Skeleton data-profile-skeleton-avatar className="size-24 rounded-full" />}
+          <Skeleton className="h-5 w-36 rounded" />
+          <Skeleton className="h-10 w-56 rounded-lg" />
+        </div>
+        <div className="grid grid-cols-3 gap-px">
+          {Array.from({ length: 6 }, (_, index) => <Skeleton key={index} className="aspect-[3/4] rounded-none" />)}
+        </div>
+      </div>
+    );
+  }
   return (
     <div className="p-2 max-sm:pt-px sm:p-3 lg:pt-2 space-y-2 sm:space-y-3">
       {/* Profile Card Bento. Seated like the real header (top edge on phones,

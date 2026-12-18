@@ -10,7 +10,7 @@ import { StageNavChip } from './spaces/StageNavChip';
 import { useStage } from '@/contexts/StageContext';
 import { revealNavChrome, useScrollDirection } from '@/hooks/use-scroll-direction';
 import { useKeyboardOpen } from '@/hooks/use-keyboard-open';
-import { useCinematicPhone } from '@/hooks/use-cinematic-phone';
+import { useShortsEnabled } from '@/contexts/ShortsEnabledContext';
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { isHomePath, isOnLiveFeed } from '@/lib/home-path';
 import { isHomeFeedRoute } from '@/lib/home-routes';
@@ -93,6 +93,21 @@ import { useKidsModeLock } from '@/hooks/use-kids-mode';
 import { applyNavOrder, liveNavId } from '@/lib/nav-order';
 import { useNavOrderEditor } from '@/hooks/use-nav-order';
 import { useDragReorder } from '@/hooks/use-drag-reorder';
+
+function MediaGlyph({ label, selected }: { label: string; selected: boolean }) {
+  const fill = selected ? 'currentColor' : 'none';
+  return (
+    <svg aria-hidden viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor"
+      strokeWidth="1.9" strokeLinejoin="round" strokeLinecap="round">
+      {label === 'Home' ? <path fill={fill} d="M3 10 12 3l9 7v11h-6v-7H9v7H3z" />
+        : label === 'Profile' ? <><circle fill={fill} cx="12" cy="7" r="4" /><path fill={fill} d="M4 21a8 7 0 0 1 16 0z" /></>
+        : label === 'Messages' ? <path fill={fill} d="M21 11a9 8 0 0 1-9 8H9l-5 3 1-6a9 8 0 1 1 16-5Z" />
+        : label === 'Shorts' ? <><circle cx="12" cy="12" r="9" /><path fill={fill} d="M10 8v8l6-4z" /></>
+        : label === 'Explore' ? <><circle cx="10" cy="10" r="7" /><path d="m15 15 6 6" /></>
+        : <path d="M12 4v16M4 12h16" />}
+    </svg>
+  );
+}
 
 // Tapped tab: a quick press-in and settle on the icon only, skipped under reduced motion.
 function popNavGlyph(tab: HTMLElement) {
@@ -272,10 +287,10 @@ export function MobileBottomNav() {
   const { isAuthenticated } = useAuth();
   const { t } = useTranslation();
   const { theme, themeChoice } = useAppTheme();
-  const scroller = theme === 'scroller';
+  const { shortsEnabled } = useShortsEnabled();
   // Christmas decorations (Settings > Appearance): snowy Home, a gift on
   // Create, a hat on the bell, a bow and lights on the bar. Off by default.
-  const xmas = useChristmasDecor();
+  const seasonal = useChristmasDecor();
   const navCentre = useNavCentre(themeChoice === 'colourful');
   const navColour = useNavBarColour();
   const { currentSpace, isConnected, isModalOpen } = useStage();
@@ -284,7 +299,11 @@ export function MobileBottomNav() {
   // directly, and without a hook holding that value this bar would keep its
   // adult destinations until something else happened to re-render it.
   const kidsLocked = useKidsModeLock();
-  const navLabel = (label: string) => t(NAV_LABEL_KEYS[label] ?? label, label);
+  const scroller = theme === 'scroller' && !kidsLocked;
+  const media = scroller || (theme === 'immersive' && !kidsLocked);
+  const xmas = seasonal && !media;
+  const navLabel = (label: string) => label === 'Shorts'
+    ? _copy("copy.3c784a16cf27", { defaultValue: "Shorts" }) : t(NAV_LABEL_KEYS[label] ?? label, label);
 
   // The person's own order (account when signed in, this device otherwise).
   const { order: savedBarOrder, save: saveBarOrder } = useNavOrderEditor('bar', DEFAULT_BAR_IDS);
@@ -292,17 +311,14 @@ export function MobileBottomNav() {
     () => applyNavOrder(kidsBar(BAR_ITEMS, kidsLocked), savedBarOrder, barItemId),
     [savedBarOrder, kidsLocked],
   );
-  // Immersive phones: the top bar already carries Search, so the slot Explore
-  // holds shows Profile instead (and Profile leaves the scrolled part). Ids
-  // stay as saved, so the order is the same on every other theme.
-  const cinematicPhone = useCinematicPhone();
-  const profileInExploreSlot = cinematicPhone && barItems.some(item => barItemId(item) === EXPLORE_ID)
-    && barItems.some(item => barItemId(item) === PROFILE_ID);
+  // Primary slots are independent of saved shortcuts and account artwork.
   const barById = useMemo(() => {
     const map = new globalThis.Map(barItems.map(item => [barItemId(item), item]));
-    if (profileInExploreSlot) map.set(EXPLORE_ID, map.get(PROFILE_ID)!);
+    if (media && !scroller && shortsEnabled) {
+      map.set(EXPLORE_ID, { icon: Film, label: 'Shorts', path: '/shorts' });
+    }
     return map;
-  }, [barItems, profileInExploreSlot]);
+  }, [barItems, media, scroller, shortsEnabled]);
   const barIds = useMemo(() => barItems.map(barItemId), [barItems]);
   const onBarCommit = useCallback((next: string[]) => saveBarOrder(next), [saveBarOrder]);
   const { order: liveBarOrder, draggingId: barDraggingId, itemProps: barDragProps } = useDragReorder({
@@ -312,18 +328,14 @@ export function MobileBottomNav() {
     axis: 'x',
   });
   const barOrder = useMemo(() => {
-    const out = profileInExploreSlot ? liveBarOrder.filter(id => id !== PROFILE_ID) : [...liveBarOrder];
-    if (scroller) {
-      const labels = ['Home', 'Explore', 'Messages', 'Profile'];
-      const rank = (id: string) => {
-        const index = labels.indexOf(barById.get(id)?.label ?? '');
-        return index < 0 ? labels.length : index;
-      };
-      out.sort((a, b) => rank(a) - rank(b));
+    if (media) {
+      const first = [liveNavId('nav.home'), EXPLORE_ID, CREATE_ID, liveNavId('nav.messages'), PROFILE_ID];
+      return [...first, ...liveBarOrder.filter(id => !first.includes(id))];
     }
+    const out = [...liveBarOrder];
     out.splice(Math.min(CREATE_SLOT, out.length), 0, CREATE_ID);
     return out;
-  }, [liveBarOrder, barById, scroller, profileInExploreSlot]);
+  }, [liveBarOrder, media]);
 
   const dmUnread = useTotalUnreadCount();
   const publicChatUnread = usePublicChatUnreadCount();
@@ -362,11 +374,14 @@ export function MobileBottomNav() {
   const [isHomeRefreshing, setIsHomeRefreshing] = useState(false);
   const homeRefreshTimerRef = useRef<number | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
-
+  useEffect(() => {
+    if (media && scrollRef.current) scrollRef.current.scrollLeft = 0;
+  }, [media, theme, location.pathname]);
   // First-visit scroll hint: nudge right then back to show more options.
   // Only once the page has settled (no skeleton or loader on screen, nobody
   // scrolling), so the bar never slides about while the page is still filling in.
   useEffect(() => {
+    if (media) return;
     const HINT_KEY = 'dehub_nav_scroll_hint_seen';
     try { if (localStorage.getItem(HINT_KEY)) return; } catch { return; }
 
@@ -399,7 +414,7 @@ export function MobileBottomNav() {
       window.clearTimeout(timer);
       window.removeEventListener('scroll', onScroll);
     };
-  }, []);
+  }, [media]);
 
 
   const handleNavClick = (e: React.MouseEvent, path: string) => {
@@ -446,7 +461,7 @@ export function MobileBottomNav() {
   // Leaving home disarms the second click, so arriving back on the feed never
   // lands on a click that refetches.
   const onHome = isHomePath(location.pathname);
-  const foldHome = useNavShrink() && !scroller && onHome && !hasStageChip && !barDraggingId;
+  const foldHome = useNavShrink() && !media && onHome && !hasStageChip && !barDraggingId;
   const compact = foldHome && !navVisible;
   useEffect(() => {
     if (scrollRef.current) scrollRef.current.inert = compact;
@@ -493,6 +508,7 @@ export function MobileBottomNav() {
     <>
       <div
         data-bottom-nav
+        data-media-nav={media ? theme : undefined}
         className="lg:hidden fixed bottom-0 left-0 right-0 z-50 p-2 transition-transform duration-300 ease-in-out"
         style={{
           transform: (navVisible || compact || (scroller && onHome)) && !keyboardOpen && !chatOpen && !navHeld ? 'translateY(0)' : 'translateY(110%)',
@@ -508,16 +524,17 @@ export function MobileBottomNav() {
         >
           {/* Nav items container */}
           <div 
+            key={media ? theme : 'standard'}
             ref={scrollRef}
             className={cn("flex min-w-0 flex-1 items-center h-12 md:h-14 overflow-x-auto scrollbar-hide scroll-smooth [--bar-viewport:calc(72cqw_-_2px)] md:[--bar-viewport:calc(28rem_-_2px)] motion-safe:transition-opacity duration-150", compact && "opacity-0 pointer-events-none")}
             aria-hidden={compact || undefined}
             style={{
-              scrollSnapType: 'x proximity',
+              scrollSnapType: media ? 'x mandatory' : 'x proximity',
               // Keep the scroll viewport and reordered slots at full width as the pill clips them.
               width: foldHome ? 'var(--bar-viewport)' : undefined,
             }}
           >
-            {barOrder.map((id) => {
+            {barOrder.map((id, index) => {
               if (id === CREATE_ID) {
                 return (
                   /* Center Create Button - liquid glass bubble. Pinned to the
@@ -532,6 +549,7 @@ export function MobileBottomNav() {
                     className="relative z-10 flex-shrink-0 w-1/5 h-12 md:h-14 flex items-center justify-center text-white"
                   >
                       <div data-nav-create className="w-9 h-9 md:w-10 md:h-10 rounded-xl flex items-center justify-center relative transition-transform duration-300 active:scale-95">
+                        {media ? <MediaGlyph label="Create" selected={false} /> : <>
                         <div
                           aria-hidden="true"
                           className="pointer-events-none absolute inset-0 rounded-xl border border-white/30 shadow-[inset_0_1px_1px_rgba(255,255,255,0.2),0_2px_8px_rgba(0,0,0,0.3)]"
@@ -570,13 +588,14 @@ export function MobileBottomNav() {
                             style={{ color: '#ffffff', zIndex: 10 }}
                           />
                         )}
+                        </>}
                       </div>
                   </button>
                 );
               }
               const item = barById.get(id);
               if (!item) return null;
-              const drag = barDragProps(id);
+              const drag = media ? { style: {} } : barDragProps(id);
               const inPublicChat = location.pathname === '/app/messages' &&
                 new URLSearchParams(location.search).get('chat') === 'public';
               const isActive = item.path === '/app'
@@ -621,11 +640,13 @@ export function MobileBottomNav() {
                     "before:pointer-events-none before:absolute before:inset-x-1.5 before:inset-y-1 before:rounded-[14px] before:bg-transparent before:transition-[background-color,box-shadow] before:duration-[250ms] before:ease-[cubic-bezier(0.22,1,0.36,1)] before:content-['']",
                     barDraggingId === id && 'before:bg-white/15 before:shadow-[0_6px_16px_rgba(0,0,0,0.35)]'
                   )}
-                  style={{ ...drag.style, width: '20%' }}
+                  style={{ ...drag.style, width: '20%', scrollSnapAlign: media && index % 5 === 0 ? 'start' : undefined }}
                 >
                   <div data-nav-glyph className="relative w-5 h-5 md:w-6 md:h-6">
                     {item.label === 'Home' && isHomeRefreshing ? (
                       <Loader2 className="w-5 h-5 md:w-6 md:h-6 animate-spin drop-shadow-[0_0_12px_rgba(255,255,255,0.9)]" />
+                    ) : media && index < 5 ? (
+                      <MediaGlyph label={item.label} selected={isActive} />
                     ) : item.label === 'Messages' ? (
                       <MessagesNavGlyph unread={messagesUnread} data-messages-nav-glyph className={glyphClass} />
                     ) : item.themedIcon ? (
@@ -640,13 +661,13 @@ export function MobileBottomNav() {
                       />
                     )}
                     {xmas && item.label === 'Notifications' && <LazyXmasHat />}
-                    {badge > 0 && item.label !== 'Messages' && (
+                    {badge > 0 && (media || item.label !== 'Messages') && (
                       <span data-unread-chip className={cn("absolute -top-1.5 -right-2.5 min-w-[16px] h-[16px] px-[3px] bg-red-500 text-white text-[9px] font-bold rounded-full flex items-center justify-center leading-none whitespace-nowrap")}>
                         {badge > 99 ? '99+' : badge}
                       </span>
                     )}
                   </div>
-                  {scroller && <span className="scroller-label">{navLabel(item.label)}</span>}
+                  {media && <span className="scroller-label">{navLabel(item.label)}</span>}
                 </NavLink>
               );
             })}
@@ -676,7 +697,7 @@ export function MobileBottomNav() {
         </nav>
       </div>
 
-      {navColour === 'badge' && <Suspense fallback={null}><NavBadgeTint /></Suspense>}
+      {!media && navColour === 'badge' && <Suspense fallback={null}><NavBadgeTint /></Suspense>}
       {postModalMounted && (
         <Suspense fallback={null}>
           <PostModal isOpen={isPostModalOpen} onClose={() => setIsPostModalOpen(false)} initialLiveMode={postLiveMode} />

@@ -1215,7 +1215,11 @@ function StandardHomeFeed({ active = true, shuffleKey, isRefreshing, showFilters
     deferredSort.value === 'following' ||
     deferredSort.value === 'random';
   const hasContentFilter = deferredContentFilters.ppv || deferredContentFilters.w2e || deferredContentFilters.locked;
-  const useInterleavedFeed = deferredPostType === 'all' && !useSingleFeedForGlobalSort && !hasContentFilter;
+  // Keep the selected filter stable when swapping themes. Only the default
+  // query changes, including its matching new-post notification query.
+  const videoHome = theme === 'immersive' && !isKidsMode && deferredPostType === 'all';
+  const queryPostType = videoHome ? 'video' : homeApiPostType(deferredPostType);
+  const useInterleavedFeed = !videoHome && deferredPostType === 'all' && !useSingleFeedForGlobalSort && !hasContentFilter;
 
   // Fetch videos
   const videosFeed = useUnifiedFeed({
@@ -1245,7 +1249,7 @@ function StandardHomeFeed({ active = true, shuffleKey, isRefreshing, showFilters
   const singleFeed = useUnifiedFeed({
     recoverHome: isHomeActive,
     ...commonParams,
-    postType: homeApiPostType(deferredPostType),
+    postType: queryPostType,
     // Moderate shows Decentralized Moderation instead of posts.
     enabled: !useInterleavedFeed && deferredPostType !== MODERATE_FEED,
   });
@@ -1268,7 +1272,7 @@ function StandardHomeFeed({ active = true, shuffleKey, isRefreshing, showFilters
   // held behind railsEnabled so it never competes with the first page.
   const { newPostCount: polledNewPostCount, atCap: newPostsAtCap, newPostAuthors, latestNewAt } = useNewPostsSignal({
     ...commonParams,
-    postType: homeApiPostType(deferredPostType),
+    postType: queryPostType,
     enabled: isHomeActive && railsEnabled && deferredPostType !== MODERATE_FEED,
     chronological: !useInterleavedFeed && deferredSort.value === 'latest',
     newestCreatedAt: newestRenderedCreatedAt,
@@ -2168,7 +2172,13 @@ function StandardHomeFeed({ active = true, shuffleKey, isRefreshing, showFilters
     );
   };
 
-
+  const shelfAfterMedia = videoHome && viewMode !== 'grid' && listedItems.length > 0;
+  const renderMoments = () => (
+    <div key="moments" className="col-span-full">
+      <HomeShortcuts />
+      {!showFilterLoader && <StoryShelf showCreateAboveActivity={theme === 'immersive' && !desktopFeed} />}
+    </div>
+  );
 
   // Keep the opening masonry row full before its first full-width carousel.
   const renderFeedWithShorts = () => {
@@ -2259,6 +2269,7 @@ function StandardHomeFeed({ active = true, shuffleKey, isRefreshing, showFilters
             ...segment.items.map((item, offset) => renderFeedItem(item, segment.start + offset, 'feed',
               segment.shorts && offset === segment.items.length - 1,
               offset === 0 && index > 0 && segments[index - 1].shorts)),
+            ...(index === 0 && shelfAfterMedia ? [renderMoments()] : []),
             ...segment.inserts.map(renderInsert),
           ])}
         </div>
@@ -2272,6 +2283,7 @@ function StandardHomeFeed({ active = true, shuffleKey, isRefreshing, showFilters
           segment.items, segment.inserts.length > 0, segment.shorts, index > 0 && segments[index - 1].shorts,
         )}
       </div>,
+      ...(index === 0 && shelfAfterMedia ? [renderMoments()] : []),
       // Carousel keys live beside the segments so an arriving radio/live row
       // cannot remount a Shorts viewer or reset its horizontal scroll.
       // Shorts rows and carousels hold the most media on the page; windowed like
@@ -2452,8 +2464,7 @@ function StandardHomeFeed({ active = true, shuffleKey, isRefreshing, showFilters
           }}
         />
       )}
-      <HomeShortcuts />
-      {!showFilterLoader && <StoryShelf showCreateAboveActivity={theme === 'immersive' && !desktopFeed} />}
+      {!shelfAfterMedia && renderMoments()}
       {deferredPostType === MODERATE_FEED ? (
         <Suspense fallback={<FeedCardSkeletonList count={3} columns={colCount} />}>
           <div className="px-1 pb-28" data-home-moderate>
