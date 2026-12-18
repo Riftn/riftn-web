@@ -44,12 +44,16 @@ import {
   blendedCpmUsd,
   formatCompact,
   formatUsd,
+  tierLabel,
   type AdTargeting,
   type CreativeKind,
   type ServedAd,
 } from '@/lib/ads/povr';
 
+import { dailyLimit, type Plan } from '@/lib/ads/plan';
+
 interface CampaignWizardProps {
+  plan?: Plan;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onCreated?: (campaignId: string) => void;
@@ -57,7 +61,7 @@ interface CampaignWizardProps {
 
 const STEP_KEYS = ['ads.stepCreative', 'ads.stepAudience', 'ads.stepBudget', 'ads.stepReview'] as const;
 
-export function CampaignWizard({ open, onOpenChange, onCreated }: CampaignWizardProps) {
+export function CampaignWizard({ open, onOpenChange, onCreated, plan }: CampaignWizardProps) {
   const { t: _copy } = _useCopy();
   const { t } = useTranslation();
   const { walletAddress } = useAuth();
@@ -77,11 +81,11 @@ export function CampaignWizard({ open, onOpenChange, onCreated }: CampaignWizard
   const [ctaUrl, setCtaUrl] = useSurfaceDraft("components/app/ads/CampaignWizard.tsx:ctaUrl", '');
 
   // Step 2 — targeting
-  const [targeting, setTargeting] = useState<AdTargeting>({});
+  const [targeting, setTargeting] = useState<AdTargeting>(plan ? { tiers: [plan.tier] } : {});
 
   // Step 3 — budget (defaults sized to crypto-native CPMs — $100+ per 1000)
-  const [dailyBudget, setDailyBudget] = useSurfaceDraft("src/components/app/ads/CampaignWizard.tsx:dailyBudget", 250);
-  const [totalBudget, setTotalBudget] = useSurfaceDraft("src/components/app/ads/CampaignWizard.tsx:totalBudget", 2500);
+  const [dailyBudget, setDailyBudget] = useSurfaceDraft("src/components/app/ads/CampaignWizard.tsx:dailyBudget", plan ? dailyLimit(plan.budget) : 250, plan ? null : undefined);
+  const [totalBudget, setTotalBudget] = useSurfaceDraft("src/components/app/ads/CampaignWizard.tsx:totalBudget", plan?.budget ?? 2500, plan ? null : undefined);
   const [durationDays, setDurationDays] = useState(14);
   const [frequencyCap, setFrequencyCap] = useState(4);
 
@@ -134,11 +138,12 @@ export function CampaignWizard({ open, onOpenChange, onCreated }: CampaignWizard
     const capImpressionsPerDay = audience > 0 ? audience * frequencyCap : Infinity;
     const impressionsPerDay = Math.min(budgetImpressionsPerDay, capImpressionsPerDay);
     const days = Math.max(1, Math.min(durationDays, Math.ceil(totalBudget / dailyBudget)));
+    const totalImpressions = Math.floor(Math.min(totalBudget * 1000 / cpm, impressionsPerDay * days));
     return {
       cpm,
       impressionsPerDay,
-      totalImpressions: impressionsPerDay * days,
-      estClicks: impressionsPerDay * days * 0.008, // conservative 0.8% CTR
+      totalImpressions,
+      estClicks: totalImpressions * 0.008, // conservative 0.8% CTR
       effectiveDays: days,
       audienceLimited: capImpressionsPerDay < budgetImpressionsPerDay,
     };
@@ -295,6 +300,9 @@ export function CampaignWizard({ open, onOpenChange, onCreated }: CampaignWizard
         ) : (
         <>
 
+        {plan && step === 0 && <p className="text-sm text-zinc-300">
+          {t('ads.totalBudget')} · {formatUsd(totalBudget)} · {targeting.tiers?.map(tierLabel).join(', ')}
+        </p>}
         {/* Step indicator */}
         <div className="flex items-center gap-1.5">
           {STEP_KEYS.map((s, i) => (

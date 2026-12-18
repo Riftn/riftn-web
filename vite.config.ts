@@ -195,6 +195,8 @@ function buildVersionPlugin() {
     writeBundle(options: { dir?: string }) {
       const outDir = options.dir || path.resolve(__dirname, 'dist');
       writeFileSync(path.join(outDir, 'version.json'), JSON.stringify(version));
+      // Publish the exact Ads Manager schedule for the web and native campaign planners.
+      copyFileSync(path.resolve(__dirname, 'src/lib/ads/pricing.json'), path.join(outDir, 'ad-rates.json'));
       console.log(`[build-version] ${version.id || '(none)'} — ${version.note || '(no message)'}`);
     },
   };

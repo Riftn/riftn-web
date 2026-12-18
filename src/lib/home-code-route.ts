@@ -18,7 +18,7 @@ export const PAGES_WITHOUT_HOME = [
   'command-centre', 'wallet', 'music', 'stages', 'tv', 'agents', 'governance', 'dao', 'jobs',
   'glossary', 'stats', 'live-studio', 'planned', 'feedback', 'stake',
   'bridge', 'top-100', 'communities', 'events', 'stores', 'fractions', 'usernames', 'accounts',
-  'work', 'affiliate', 'ads', 'arcade',
+  'work', 'affiliate', 'advertise', 'ads', 'arcade',
 ] as const;
 
 /** `/app/messages`, `/messages`, `/app/settings/privacy`; never `/wallet`, which is a member's handle. */
