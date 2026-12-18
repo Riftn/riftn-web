@@ -5,6 +5,11 @@
     "allHint": "Farver dine egne beskeder i alle chats. En chats egen farve vinder stadig.",
     "resetTheme": "Nulstil til temaets standard"
   },
+  "composerKit": {
+    "discardMoment": "Kassér dette øjeblik?",
+    "days": "Dage",
+    "hours": "Timer"
+  },
   "chat": {
     "invalidFile": "Chatvedhæftning understøttes ikke.",
     "emptyFile": "Filen er tom.",
@@ -1187,6 +1192,7 @@
     "themeColor": "Temafarve",
     "themeColorDesc": "Vælg en egen farve til dette tema",
     "themeColorReset": "Nulstil",
+    "scrollerMono": "Sort-hvid",
     "themeColorWhite": "Hvid",
     "themeColorBlack": "Sort",
     "themeColorRainbow": "Regnbue",
@@ -21378,6 +21384,7 @@
     "kindGroup": "Gruppér",
     "kindCommunity": "Fællesskab",
     "kindDirect": "Direkte",
+    "unread": "Ulæste",
     "tooMany": "Du kan have op til 10 faner",
     "deleted": "Slettede {{name}}"
   },

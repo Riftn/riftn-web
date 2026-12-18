@@ -19,6 +19,8 @@ export interface StreamInfo {
   addBountyTokenSymbol?: string;
   addBountyFirstXViewers?: number;
   addBountyFirstXComments?: number;
+  addBountyFirstXLikes?: number;
+  addBountyFirstXFollows?: number;
   addBountyAmount?: number;
   addBountyChainId?: number;
 }

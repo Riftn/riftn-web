@@ -71,18 +71,19 @@ export default DhbAmount;
 
 export { TOKEN_MARK, tokenSlot } from '@/lib/token-label';
 
-/** The coin + "Tokens", the way people see our token after an amount. */
+/**
+ * Our token after an amount. The coin is the whole mark: anyone who sees it
+ * knows what it is, so the word only lives on as the screen-reader label.
+ */
 export function TokenWord({ coinClassName, className }: { coinClassName?: string; className?: string }) {
-  const word = tokensWord();
   return (
-    <span className={cn('inline-flex items-center gap-1 whitespace-nowrap align-bottom', className)}>
-      <DhbCoin className={coinClassName} label="" />
-      {word}
+    <span className={cn('inline-flex items-center whitespace-nowrap align-bottom', className)}>
+      <DhbCoin className={coinClassName} label={tokensWord()} />
     </span>
   );
 }
 
-/** "100 [coin] Tokens". Anything that is not our token keeps its own symbol. */
+/** "100 [coin]". Anything that is not our token keeps its own symbol. */
 export function TokenAmount({ amount, currency, className, coinClassName }: DhbAmountProps & { coinClassName?: string }) {
   return (
     <span className={cn('inline-flex items-center gap-1 whitespace-nowrap', className)}>
@@ -92,7 +93,7 @@ export function TokenAmount({ amount, currency, className, coinClassName }: DhbA
   );
 }
 
-/** Renders a translated string, swapping each TOKEN_MARK for the coin + "Tokens". */
+/** Renders a translated string, swapping each TOKEN_MARK for the coin. */
 export function TokenText({ text, coinClassName }: { text: string; coinClassName?: string }) {
   const parts = String(text ?? '').split(TOKEN_MARK);
   if (parts.length === 1) return <>{text}</>;

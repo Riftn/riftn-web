@@ -5,6 +5,11 @@
     "allHint": "ใส่สีให้ข้อความของคุณในทุกแชท สีที่ตั้งไว้ในแชทนั้นยังคงมีผลก่อน",
     "resetTheme": "รีเซ็ตเป็นค่าเริ่มต้นของธีม"
   },
+  "composerKit": {
+    "discardMoment": "ทิ้งโมเมนต์นี้ไหม?",
+    "days": "วัน",
+    "hours": "ชั่วโมง"
+  },
   "chat": {
     "invalidFile": "ไม่รองรับไฟล์แนบในแชทนี้",
     "emptyFile": "ไฟล์นี้ว่างเปล่า",
@@ -1214,6 +1219,7 @@
     "themeColor": "สีของธีม",
     "themeColorDesc": "เลือกสีเองสำหรับธีมนี้",
     "themeColorReset": "รีเซ็ต",
+    "scrollerMono": "ขาวดำ",
     "themeColorWhite": "ขาว",
     "themeColorBlack": "ดำ",
     "themeColorRainbow": "สายรุ้ง",
@@ -21414,6 +21420,7 @@
     "kindGroup": "กลุ่ม",
     "kindCommunity": "คอมมูนิตี้",
     "kindDirect": "โดยตรง",
+    "unread": "ยังไม่อ่าน",
     "tooMany": "มีได้สูงสุด 10 แท็บ",
     "deleted": "ลบ {{name}} แล้ว"
   },

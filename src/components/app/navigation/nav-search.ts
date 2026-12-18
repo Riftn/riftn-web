@@ -297,7 +297,18 @@ export const NAV_KEYWORDS: Record<string, string[]> = {
   Notifications: ['alerts', 'activity', 'mentions', 'replies', 'likes', 'bell', 'notifs', 'pings', 'updates', 'new followers', 'tips'],
   Messages: ['dm', 'dms', 'direct messages', 'message', 'chat', 'chats', 'inbox', 'conversations', 'pm', 'private message', 'text', 'group chat', 'talk', 'contact'],
   Friends: ['friends', 'family', 'acquaintances', 'following', 'follow groups'],
-  'NFT Market': ['nft', 'nfts', 'nft market', 'marketplace', 'collectibles', 'collections', 'buy nft', 'sell nft', 'opensea'],
+  // NFTs & Fractions: the one market row (the separate Market row folded in).
+  // Nobody types "fractions" — they type what they are trying to do with them.
+  'NFT Market': [
+    'nft', 'nfts', 'nft market', 'nft marketplace', 'marketplace', 'collectibles', 'collections',
+    'buy nft', 'sell nft', 'list nft', 'opensea', 'make an offer', 'trade', 'erc721', 'art',
+    'fraction', 'fractions', 'shares', 'ownership', 'own a post', 'co own', 'invest', 'stake in a post',
+    'tokenised', 'erc1155', 'sell fractions', 'buy fractions', 'holdings', 'portfolio',
+    'market', 'markets', 'buy a username', 'sell a username',
+    'buy an account', 'sell an account', 'accounts for sale',
+    // Activity is the market page's Activity tab, not a menu row.
+    'activity', 'whats happening', "what's happening", 'live activity', 'recent trades', 'sales', 'mints', 'drops', 'market activity',
+  ],
   Communities: ['groups', 'group', 'community', 'rooms', 'servers', 'clubs', 'forums', 'tribes', 'members', 'channels', 'join a group'],
   Assistant: ['ai', 'chatbot', 'bot', 'ask', 'help', 'copilot', 'agent', 'gpt', 'chatgpt', 'ai chat', 'questions', 'helper'],
   Settings: [
@@ -340,22 +351,6 @@ export const NAV_KEYWORDS: Record<string, string[]> = {
   Affiliate: ['referral', 'referrals', 'refer', 'invite', 'invite friends', 'referral link', 'ref link', 'promo code', 'commission', 'partner', 'ambassador', 'share link', 'earn'],
   Careers: ['jobs', 'job', 'career', 'hiring', 'vacancies', 'work with us', 'work at riftn', 'join the team', 'team', 'apply', 'recruitment', 'roles', 'cv', 'resume'],
   Stores: ['shop', 'shops', 'store', 'storefront', 'marketplace', 'merch', 'buy', 'sell', 'products', 'goods', 'shopping', 'ecommerce', 'orders', 'checkout'],
-  // Nobody types "fractions" — they type what they are trying to do with them.
-  // "shares" and "ownership" are how the docs and the marketing copy describe
-  // the same thing, so both have to land here.
-  Fractions: [
-    'fraction', 'shares', 'ownership', 'own a post', 'co own', 'invest', 'stake in a post',
-    'tokenised', 'erc1155', 'sell fractions', 'buy fractions', 'holdings', 'portfolio',
-    // The NFT market is the Fractions page's NFTs tab.
-    'nft', 'nfts', 'nft market', 'nft marketplace', 'buy nft', 'sell nft', 'list nft', 'collectibles',
-    'opensea', 'make an offer', 'trade', 'erc721', 'art',
-    // The menu row reads "Market" now, and Usernames is one of its tabs.
-    'market', 'markets', 'buy a username', 'sell a username',
-    // ...and so is Accounts, the account marketplace.
-    'buy an account', 'sell an account', 'accounts for sale',
-    // Activity is the Market's Activity tab now, not a menu row.
-    'activity', 'whats happening', "what's happening", 'live activity', 'recent trades', 'sales', 'mints', 'drops', 'market activity',
-  ],
   // Nobody hunting a handle types "usernames" — they type the thing they want
   // to change, which is their @name, or the thing they want to do with it.
   Usernames: ['username', 'handle', 'handles', 'name', 'names', '@', 'change my name', 'rename', 'buy a name', 'sell my name', 'vanity', 'domain', 'ens'],

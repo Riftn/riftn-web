@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { galleryIndex } from '@/lib/media-presentation';
 import type { ShelfEntry } from '@/lib/api/dehub/stories';
 
 /**
@@ -35,14 +36,17 @@ interface StoriesState {
   parked: ParkedViewer | null;
   mounted: boolean;
   viewer: { entries: ShelfEntry[]; author: number; item: number; openComments: boolean; from?: DOMRect | null } | null;
-  creator: { remixSource?: StoryRemixSource; postTokenId?: number } | null;
+  creator: { remixSource?: StoryRemixSource; postTokenId?: number; postImageIndex?: number } | null;
   pending: PendingMoment | null;
   openViewer: (entries: ShelfEntry[], author: number, opts?: { item?: number; openComments?: boolean; from?: DOMRect | null }) => void;
   closeViewer: () => void;
   parkViewer: (parked: ParkedViewer) => void;
   openCreator: (remixSource?: StoryRemixSource) => void;
-  /** "Share to Moment": the creator opens on one of your own posts. */
-  openPostMoment: (postTokenId: number) => void;
+  /**
+   * "Share to Moment": the creator opens on one of your own posts. A photo
+   * post with several pictures uses the one its card is swiped to.
+   */
+  openPostMoment: (postTokenId: number, postImageIndex?: number) => void;
   closeCreator: () => void;
   setPending: (pending: PendingMoment | null | ((p: PendingMoment | null) => PendingMoment | null)) => void;
 }
@@ -59,7 +63,8 @@ export const useStoriesStore = create<StoriesState>((set) => ({
   parkViewer: (parked) => set((s) => (s.viewer ? { parked } : {})),
   // From the post page over a hidden viewer: that viewer is done with.
   openCreator: (remixSource) => set((s) => ({ mounted: true, parked: null, creator: { remixSource }, ...(s.parked ? { viewer: null } : {}) })),
-  openPostMoment: (postTokenId) => set({ mounted: true, parked: null, viewer: null, creator: { postTokenId } }),
+  openPostMoment: (postTokenId, postImageIndex = galleryIndex(String(postTokenId))) =>
+    set({ mounted: true, parked: null, viewer: null, creator: { postTokenId, postImageIndex } }),
   closeCreator: () => set({ creator: null }),
   setPending: (pending) => set((s) => ({ pending: typeof pending === 'function' ? pending(s.pending) : pending })),
 }));

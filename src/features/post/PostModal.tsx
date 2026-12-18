@@ -575,6 +575,10 @@ function PostModalForAccount({ lyricSongFile, isOpen, onClose, initialFiles, onF
         setW2eViews={actions.setW2eViews}
         w2eComments={state.w2eComments}
         setW2eComments={actions.setW2eComments}
+        w2eLikes={state.w2eLikes}
+        setW2eLikes={actions.setW2eLikes}
+        w2eFollows={state.w2eFollows}
+        setW2eFollows={actions.setW2eFollows}
         w2eTotal={state.w2eTotal}
         setW2eTotal={actions.setW2eTotal}
         w2eCurrency={state.w2eCurrency}

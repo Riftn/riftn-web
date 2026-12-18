@@ -5,6 +5,11 @@
     "allHint": "हरेक च्याटमा तपाईंका आफ्नै सन्देशहरूलाई रङ दिन्छ। च्याटको आफ्नै रङले अझै प्राथमिकता पाउँछ।",
     "resetTheme": "थिमको पूर्वनिर्धारितमा फर्काउनुहोस्"
   },
+  "composerKit": {
+    "discardMoment": "यो पल खारेज गर्ने?",
+    "days": "दिन",
+    "hours": "घण्टा"
+  },
   "chat": {
     "invalidFile": "यो च्याट संलग्नक समर्थित छैन।",
     "emptyFile": "यो फाइल खाली छ।",
@@ -1188,6 +1193,7 @@
     "themeColor": "थिम रङ",
     "themeColorDesc": "यो थिमका लागि अनुकूल रङ छान्नुहोस्",
     "themeColorReset": "रिसेट",
+    "scrollerMono": "कालो र सेतो",
     "themeColorWhite": "सेतो",
     "themeColorBlack": "कालो",
     "themeColorRainbow": "इन्द्रेणी",
@@ -21379,6 +21385,7 @@
     "kindGroup": "समूह बनाउनुहोस्",
     "kindCommunity": "समुदाय",
     "kindDirect": "सीधा",
+    "unread": "नपढिएका",
     "tooMany": "तपाईं बढीमा 10 ट्याब राख्न सक्नुहुन्छ",
     "deleted": "{{name}} मेटाइयो"
   },

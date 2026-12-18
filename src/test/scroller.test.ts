@@ -1,4 +1,4 @@
-import { SCROLLER_COLORS, scrollerColor } from '@/lib/scroller-colors';
+import { SCROLLER_COLORS, SCROLLER_MONO_HUE, onAccent, scrollerAccent, scrollerColor } from '@/lib/scroller-colors';
 import { scrollerRooms } from '@/lib/live-shorts';
 import type { LiveStream } from '@/types/feed.types';
 import { readFileSync } from 'node:fs';
@@ -75,9 +75,18 @@ it('shares post actions and keeps the desktop feed separate from fullscreen and 
   expect(read('pages/app/ExplorePage.tsx')).toContain("theme === 'scroller' && !mobileViewport");
 });
 
-it('resolves saved Scroller colors and falls back to lime for missing or unknown values', () => {
-  expect(scrollerColor().hex).toBe('#C1FF39');
+it('resolves saved Scroller colors and falls back to black and white for missing or unknown values', () => {
+  expect(SCROLLER_COLORS[0].hue).toBe(SCROLLER_MONO_HUE);
+  expect(SCROLLER_COLORS[0].label).toBe('settings.scrollerMono');
+  expect(scrollerColor().hex).toBe('#FFFFFF');
   expect(scrollerColor(-1)).toBe(scrollerColor());
+  expect(scrollerColor(12345)).toBe(scrollerColor());
+  expect(scrollerColor(79).hex).toBe('#C1FF39');
+  // Black and white is ink with white labels on Scroller Light, white with black labels on Scroller.
+  expect(scrollerAccent(undefined, true)).toMatchObject({ mono: true, hex: '#0B0B0D', ink: '#FFFFFF' });
+  expect(scrollerAccent(undefined, false)).toMatchObject({ mono: true, hex: '#FFFFFF', ink: '#000000' });
+  expect(scrollerAccent(79, true)).toMatchObject({ mono: false, hex: '#C1FF39', ink: '#000000' });
+  expect(onAccent(scrollerColor(31).hex)).toBe('#000000');
   expect(new Set(SCROLLER_COLORS.map(c => c.hue)).size).toBe(SCROLLER_COLORS.length);
   for (const color of SCROLLER_COLORS) {
     expect(scrollerColor(color.hue)).toBe(color);

@@ -107,7 +107,8 @@ export function isGatedPost(post: { streamInfo?: Record<string, unknown> | null;
     || (!!post.visibility && post.visibility !== 'public');
 }
 
-export async function loadPostMoment(tokenId: number): Promise<PostMomentMedia> {
+/** `imageIndex`: the picture a multi-photo post was swiped to when it was shared. */
+export async function loadPostMoment(tokenId: number, imageIndex = 0): Promise<PostMomentMedia> {
   const post = await getNFTInfo(String(tokenId)).catch(() => null) as (Record<string, any> | null);
   if (!post) throw new PostMomentError('load');
   if (isGatedPost(post)) throw new PostMomentError('gated');
@@ -145,7 +146,10 @@ export async function loadPostMoment(tokenId: number): Promise<PostMomentMedia> 
     return { kind: 'photo', url: URL.createObjectURL(blob), blob, postTokenId: tokenId, details };
   }
   // Photo posts' files live under feed-images/{filename}; the API's nfts/images/... path 403s.
-  const listed = Array.isArray(post.imageUrls) && post.imageUrls[0] ? buildFeedImageUrls([post.imageUrls[0]])?.[0] : undefined;
+  const urls: unknown[] = Array.isArray(post.imageUrls) ? post.imageUrls : [];
+  const at = Math.max(0, Math.min(Math.floor(imageIndex) || 0, urls.length - 1));
+  const pick = (urls[at] || urls[0]) as string | undefined;
+  const listed = pick ? buildFeedImageUrls([pick])?.[0] : undefined;
   const image = listed || (PHOTO_TYPES.has(type) && post.imageUrl ? buildImageUrl(tokenId, post.imageUrl) : undefined);
   if (PHOTO_TYPES.has(type) && image) {
     const src = cdnImageSource(image);

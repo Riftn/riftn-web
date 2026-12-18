@@ -117,12 +117,16 @@ export function SelectChip<T extends string>({
               }
             : undefined
         }
+        // The heading stays put and only the list scrolls. With the heading
+        // sticky inside a padded scroller, rows showed through the padding
+        // strip above it, and wheel/touch scrolling at the list's ends chained
+        // into the editor panel behind the popover.
         className={cn(
-          'max-h-[min(22rem,60vh)] overflow-y-auto rounded-2xl border-white/10 bg-zinc-950/95 p-1.5 text-white shadow-[0_8px_32px_rgba(0,0,0,0.5)] backdrop-blur-xl',
+          'flex max-h-[min(22rem,60vh,var(--radix-popover-content-available-height,60vh))] flex-col overflow-hidden rounded-2xl border-white/10 bg-zinc-950/95 p-0 text-white shadow-[0_8px_32px_rgba(0,0,0,0.5)] backdrop-blur-xl',
           width === 'md' ? 'w-80' : 'w-56',
         )}
       >
-        <div className="sticky top-0 z-10 -mx-1.5 -mt-1.5 mb-0.5 bg-zinc-950/95 px-4 pb-1.5 pt-2.5 backdrop-blur-xl">
+        <div className="sticky top-0 z-10 shrink-0 border-b border-white/[0.06] bg-zinc-950/95 px-4 pb-1.5 pt-2.5 backdrop-blur-xl">
           <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-white/40">
             {label}
           </p>
@@ -141,6 +145,7 @@ export function SelectChip<T extends string>({
             </div>
           )}
         </div>
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-1.5" data-vaul-no-drag>
         {visible.length === 0 && (
           <p className="px-2.5 py-6 text-center text-[12px] text-white/40">
             {t('creator.nothingMatches', { query: query.trim() })}
@@ -183,6 +188,7 @@ export function SelectChip<T extends string>({
             )}
           </button>
         ))}
+        </div>
       </PopoverContent>
     </Popover>
   );

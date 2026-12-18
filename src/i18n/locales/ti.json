@@ -5,6 +5,11 @@
     "allHint": "ኣብ ነፍሲ ወከፍ ዕላል ንመልእኽትታትካ ሕብሪ ይህብ። ናይቲ ዕላል ናይ ገዛእ ርእሱ ሕብሪ ገና ይዕወት።",
     "resetTheme": "ናብ ናይ ቴማ ነባሪ ምለስ"
   },
+  "composerKit": {
+    "discardMoment": "እዚ ቕጽበት ይደርበ?",
+    "days": "መዓልታት",
+    "hours": "ሰዓታት"
+  },
   "chat": {
     "invalidFile": "ዘይድገፍ ናይ ዕላል መተሓሓዝ።",
     "emptyFile": "እዚ ፋይል ባዶ እዩ።",
@@ -1189,6 +1194,7 @@
     "themeColor": "ናይ ገጽ ሕብሪ",
     "themeColorDesc": "ንዚ ገጽ እዚ ብሕታዊ ሕብሪ ምረጽ",
     "themeColorReset": "ናብ ንቡር መልስ",
+    "scrollerMono": "ጸሊምን ጻዕዳን",
     "themeColorWhite": "ጻዕዳ",
     "themeColorBlack": "ጸሊም",
     "themeColorRainbow": "ቀስተ ደመና",
@@ -21363,6 +21369,7 @@
     "kindGroup": "ኣዋህህ",
     "kindCommunity": "ማሕበረሰብ",
     "kindDirect": "ብቐጥታ",
+    "unread": "ዘይተነበ",
     "tooMany": "ክሳብ 10 ታባት ክህልዉኻ ይኽእሉ",
     "deleted": "{{name}} ተደምሲሱ"
   },

@@ -5,6 +5,11 @@
     "allHint": "Colore as suas mensagens em todas as conversas. A cor própria de uma conversa continua a ter prioridade.",
     "resetTheme": "Repor o padrão do tema"
   },
+  "composerKit": {
+    "discardMoment": "Descartar este momento?",
+    "days": "Dias",
+    "hours": "Horas"
+  },
   "chat": {
     "invalidFile": "Anexo de chat não suportado.",
     "emptyFile": "Este arquivo está vazio.",
@@ -1224,6 +1229,7 @@
     "themeColor": "Cor do tema",
     "themeColorDesc": "Escolha uma cor personalizada para este tema",
     "themeColorReset": "Repor",
+    "scrollerMono": "Preto e branco",
     "themeColorWhite": "Branco",
     "themeColorBlack": "Preto",
     "themeColorRainbow": "Arco-íris",
@@ -21421,6 +21427,7 @@
     "kindGroup": "Grupo",
     "kindCommunity": "Comunidade",
     "kindDirect": "Direta",
+    "unread": "Não lidas",
     "tooMany": "Você pode ter até 10 abas",
     "deleted": "{{name}} excluída"
   },

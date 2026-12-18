@@ -2038,7 +2038,7 @@ const ImageCardBody = memo(function ImageCard({ post, aboveFold = false, onOpenC
             </DrawerHeader>
             <div className="flex flex-col gap-4">
               <div className="space-y-3">
-                {post.bountyViews && post.bountyViews > 0 && (
+                {!!(post.bountyViews && post.bountyViews > 0) && (
                   <div className="flex items-center gap-3 px-4 py-3 bg-white/5 rounded-xl border border-white/10">
                     <div className="w-8 h-8 rounded-xl bg-white/10 flex items-center justify-center">
                       <Eye className="w-4 h-4 text-white" />
@@ -2049,7 +2049,7 @@ const ImageCardBody = memo(function ImageCard({ post, aboveFold = false, onOpenC
                     </div>
                   </div>
                 )}
-                {post.bountyComments && post.bountyComments > 0 && (
+                {!!(post.bountyComments && post.bountyComments > 0) && (
                   <div className="flex items-center gap-3 px-4 py-3 bg-white/5 rounded-xl border border-white/10">
                     <div className="w-8 h-8 rounded-xl bg-white/10 flex items-center justify-center">
                       <MessageCircle className="w-4 h-4 text-white" />

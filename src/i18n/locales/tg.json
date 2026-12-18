@@ -5,6 +5,11 @@
     "allHint": "Паёмҳои шуморо дар ҳар чат ранг мекунад. Ранги худи чат ҳоло ҳам бартарӣ дорад.",
     "resetTheme": "Ба пешфарзи мавзӯъ баргардонед"
   },
+  "composerKit": {
+    "discardMoment": "Ин лаҳзаро бекор кунем?",
+    "days": "Рӯз",
+    "hours": "Соат"
+  },
   "chat": {
     "invalidFile": "Замимаи чат дастгирӣ намешавад.",
     "emptyFile": "Ин файл холӣ аст.",
@@ -1189,6 +1194,7 @@
     "themeColor": "Ранги мавзӯъ",
     "themeColorDesc": "Барои ин мавзӯъ ранги фармоишӣ интихоб кунед",
     "themeColorReset": "Барқарор кардан",
+    "scrollerMono": "Сиёҳу сафед",
     "themeColorWhite": "Сафед",
     "themeColorBlack": "Сиёҳ",
     "themeColorRainbow": "Рангинкамон",
@@ -21363,6 +21369,7 @@
     "kindGroup": "Гуруҳбандӣ кардан",
     "kindCommunity": "Ҷомеа",
     "kindDirect": "Мустақим",
+    "unread": "Нохонда",
     "tooMany": "Шумо метавонед то 10 варақа дошта бошед",
     "deleted": "{{name}} нест карда шуд"
   },
