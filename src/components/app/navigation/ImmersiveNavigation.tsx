@@ -11,12 +11,15 @@ import { buildAvatarUrl } from '@/lib/media-url';
 import { warmPostComposer } from '@/lib/preload-post-composer';
 import { warmLoginSheet } from '../LoginModal';
 import { NAV_LABEL_KEYS } from './SidebarNavItem';
-import { filterNavItems, exploreSearchHref } from './nav-search';
+import { filterNavItems, exploreSearchHref, SEARCH_ONLY_ITEMS } from './nav-search';
 import { ImmersiveHeader } from './ImmersiveHeader';
 import { immersiveDestination, immersivePath } from '@/lib/immersive-destinations';
 
 const initialPaths = ['/app', '/app/explore', '/app/communities', '/app/messages', '/app/bookmarks',
   '/music', '/arcade', '/creator', '/app/profile', '/app/wallet', '/app/settings'];
+
+const directory = [...NAV_ITEMS, ...SEARCH_ONLY_ITEMS.filter(item =>
+  item.path !== '/live-studio' && !NAV_ITEMS.some(nav => nav.path === item.path))];
 
 interface Props {
   onCreate: () => void;
@@ -48,16 +51,16 @@ function Guide({ storage, onCreate, onSignOut, unread, messages }: Props & { sto
   const [pins, setPins] = useState(() => readPins(storage));
   const [query, setQuery] = useState('');
   const [compact, setCompact] = useState<boolean | null>(null);
-  const [narrow, setNarrow] = useState(() => window.innerWidth < 1200);
+  const [narrow, setNarrow] = useState(() => window.innerWidth < 1312);
   const dialog = useRef<HTMLDialogElement>(null);
   const menu = useRef<HTMLElement>(null);
   const path = immersivePath(pathname);
   const parent = immersiveDestination(pathname)?.parent;
   const collapsed = compact ?? (narrow || (path === '/messages' && new URLSearchParams(search).has('chat')));
   const allowed = canManageAgents(walletAddress);
-  const items = filterNavItems(NAV_ITEMS, '', t, allowed);
+  const items = filterNavItems(directory, '', t, allowed);
   const results = query.trim() ? filterNavItems(NAV_ITEMS, query, t, allowed)
-    .filter(item => item.path !== '/live-studio' && item.path !== '/launchpad') : items;
+    .filter(item => item.path !== '/live-studio') : items;
   const pinned = pins.map(p => items.find(i => i.path === p)).filter((i): i is NavItem => !!i);
   const active = pinned.find(i => i.path.includes('?') && i.path === path + search)
     ?? pinned.find(i => immersivePath(i.path) === path)
@@ -67,7 +70,7 @@ function Guide({ storage, onCreate, onSignOut, unread, messages }: Props & { sto
   const label = (item: NavItem) => t(NAV_LABEL_KEYS[item.label] || item.label, item.label);
 
   useEffect(() => {
-    const mq = window.matchMedia('(min-width: 1200px)');
+    const mq = window.matchMedia('(min-width: 1312px)');
     const change = () => setNarrow(!mq.matches);
     mq.addEventListener('change', change);
     return () => mq.removeEventListener('change', change);
@@ -132,16 +135,29 @@ function Guide({ storage, onCreate, onSignOut, unread, messages }: Props & { sto
       {!kids && <button type="button" onClick={() => dialog.current?.showModal()} title={t('sidebar.searchMenu')} aria-label={t('sidebar.searchMenu')}>
         <LayoutGrid size={21} /><span>{t('sidebar.searchMenu')}</span>
       </button>}
-      {(kids ? items : pinned).map(item => link(item, true))}
+      {(kids ? filterNavItems(NAV_ITEMS, '', t, allowed) : pinned).map(item => link(item, true))}
     </nav>
-    {!kids && <dialog data-im-directory ref={dialog} aria-label={t('sidebar.searchMenu')} onClose={() => setQuery('')}>
+    {!kids && <dialog data-im-directory ref={dialog} aria-label={t('sidebar.searchMenu')} onClose={() => setQuery('')}
+      onKeyDownCapture={event => {
+        if (event.key !== 'Escape') return;
+        event.preventDefault();
+        event.stopPropagation();
+        event.currentTarget.close();
+      }}
+      onClick={event => {
+        if (event.target !== event.currentTarget) return;
+        const { left, right, top, bottom } = event.currentTarget.getBoundingClientRect();
+        if (event.clientX < left || event.clientX > right || event.clientY < top || event.clientY > bottom) {
+          event.currentTarget.close();
+        }
+      }}>
       <form onSubmit={event => {
         event.preventDefault();
         if (!query.trim()) return;
         dialog.current?.close();
         navigate(results[0]?.path ?? exploreSearchHref(query.trim()));
       }}>
-        <input autoFocus type="search" aria-label={t('sidebar.searchMenu')} placeholder={t('sidebar.searchMenu')}
+        <input autoFocus type="text" inputMode="search" autoComplete="off" name="destination" aria-label={t('sidebar.searchMenu')} placeholder={t('sidebar.searchMenu')}
           value={query} onChange={event => setQuery(event.target.value)} />
         <button type="button" aria-label={t('common.close')} onClick={() => dialog.current?.close()}><X size={20} /></button>
       </form>
