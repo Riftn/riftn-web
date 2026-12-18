@@ -1,16 +1,45 @@
-import { afterEach, describe, expect, it } from 'vitest';
-import { captureFirstTouch, getFirstTouch, readUtm } from './first-touch';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { captureFirstTouch, captureLanding, getFirstTouch, readUtm } from './first-touch';
 
 const here = () => ({ path: window.location.pathname, search: window.location.search, referrer: '' });
 const clearCookie = () => { document.cookie = 'dehub_ft=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/'; };
 
 afterEach(() => {
+  vi.restoreAllMocks();
+  vi.unstubAllGlobals();
   window.localStorage.clear();
   clearCookie();
   window.history.replaceState(null, '', '/');
 });
 
 describe('first touch', () => {
+  it('avoids reading all cookies and preserves a valid cookie-only landing', async () => {
+    const get = vi.fn().mockResolvedValue(null);
+    vi.stubGlobal('cookieStore', { get });
+    const read = vi.spyOn(document, 'cookie', 'get');
+    await captureLanding({ ...here(), path: '/first' });
+    expect(getFirstTouch()?.landing_path).toBe('/first');
+    expect(read).not.toHaveBeenCalled();
+    const value = encodeURIComponent(JSON.stringify(getFirstTouch()));
+    localStorage.clear();
+    get.mockResolvedValue({ value });
+    await captureLanding({ ...here(), path: '/second' });
+    expect(localStorage.getItem('dehub_first_touch')).toBeNull();
+    expect(getFirstTouch()?.landing_path).toBe('/first');
+  });
+
+  it.each(['pagehide', 'signup'])('preserves a landing when %s arrives before the cookie read', async event => {
+    let done!: (cookie: null) => void;
+    vi.stubGlobal('cookieStore', { get: () => new Promise<null>(resolve => { done = resolve; }) });
+    const pending = captureLanding({ ...here(), path: '/first' });
+    if (event === 'pagehide') window.dispatchEvent(new Event('pagehide'));
+    else expect(getFirstTouch()?.landing_path).toBe('/first');
+    expect(localStorage.getItem('dehub_first_touch')).toContain('/first');
+    done(null);
+    await pending;
+    expect(getFirstTouch()?.landing_path).toBe('/first');
+  });
+
   it('reads only the UTM tags, trimmed and capped', () => {
     expect(readUtm('?utm_source=%20x%20&utm_medium=social&ref=ABC&utm_campaign=' + 'c'.repeat(150)))
       .toEqual({ utm_source: 'x', utm_medium: 'social', utm_campaign: 'c'.repeat(100) });

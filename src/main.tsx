@@ -111,7 +111,7 @@ const waitForPost = (preloadPostPage: typeof import('./App').preloadPostPage) =>
       new Promise<void>((resolve) => { setTimeout(resolve, POST_PAGE_WAIT_MS); }),
     ])
   : undefined;
-void import("./lib/first-touch").then((m) => m.captureFirstTouch(landing)).catch(() => undefined);
+void import("./lib/first-touch").then((m) => m.captureLanding(landing)).catch(() => undefined);
 // Riftn desktop app: "Ask where to save" for downloads (off the boot path).
 if ((window as unknown as { __RIFTN_DESKTOP__?: unknown }).__RIFTN_DESKTOP__) {
   void import('./lib/desktop-save-as').then((m) => m.installDesktopSaveAs()).catch(() => undefined);
@@ -227,7 +227,8 @@ function preloadRoute(app: typeof import('./App')) {
   if (/^\/chat\/?$/i.test(location.pathname)) return app.preloadFullScreenChat();
   if (opensWithoutHome(location.pathname)) return app.preloadAppLayout();
   return preloadHomeRoute(app.preloadAppLayout, preloadHomePage,
-    !SAVE_DATA && '__preloadRouteCode' in window && /^\/(?:app\/?)?$/.test(location.pathname));
+    !SAVE_DATA && '__preloadRouteCode' in window && /^\/(?:app\/?)?$/.test(location.pathname),
+    desktopHome ? () => import('./components/app/AppSidebar') : undefined);
 }
 if (!globePlayer && !santaPlayer && opensWithoutHome(location.pathname) && !SAVE_DATA) {
   // Fetched once this page has settled, so a tap on Home finds it ready.
