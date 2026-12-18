@@ -111,6 +111,7 @@ import { PresetStrip } from './PresetStrip';
 import { ViralTemplateShowcase } from '../ViralTemplateShowcase';
 import { VIRAL_EFFECTS, VIRAL_EFFECT_MODEL } from '../../../../../supabase/functions/_shared/viral-effects';
 import { MotionLibraryShowcase } from '../MotionLibraryShowcase';
+import { useAppTheme } from '@/contexts/ThemeContext';
 import { downloadMotionSource, motionAspect, motionModel, type MotionClip } from '@/lib/creator/motionLibrary';
 import { GenerationExample } from './GenerationExample';
 import { ReferenceAssets, type CreatorReferenceAsset } from './ReferenceAssets';
@@ -500,6 +501,7 @@ export const CreatorStudio = memo(function CreatorStudio(props: CreatorStudioPro
 const CreatorStudioWorkspace = memo(function CreatorStudioWorkspace({ onOpenEditor, stickyTop = 60, embedded = false, generationDraft, generationDraftId, snapshotScope, onJobStarted, storageKey, onParkedChange, compactLead, compactTrail }: CreatorStudioProps & { storageKey: string }) {
   const promptId = useId();
   const navigate = useNavigate();
+  const scrollerTheme = String(useAppTheme().theme).startsWith('scroller');
   const { t: _copy } = _useCopy();
   const { t } = useTranslation();
   const { walletAddress, isAuthenticated, openLoginModal } = useAuth();
@@ -2305,7 +2307,7 @@ const CreatorStudioWorkspace = memo(function CreatorStudioWorkspace({ onOpenEdit
         </div>
       </div>
 
-      {!embedded && <MotionLibraryShowcase onPick={pickMotionClip} onMaboroshi={clip => navigate(`/creator/maboroshi?clip=${clip.id}`)} />}
+      {!embedded && <MotionLibraryShowcase variant={scrollerTheme ? 'showroom' : 'grid'} onPick={pickMotionClip} onMaboroshi={clip => navigate(`/creator/maboroshi?clip=${clip.id}`)} />}
       {!embedded && <ViralTemplateShowcase onPick={pickEffect} />}
       <section className="px-3 pb-6 sm:px-4">
         {/* One input for both channels. The accept list and the handler follow
