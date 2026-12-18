@@ -7,7 +7,7 @@ import { FEED_ICON_CLASS } from './feed-icon-size';
  * Two render variants:
  *  - `inline` — the small icon buttons used inside the bottom ActionBar, in
  *    the same white as the engagement buttons beside them.
- *  - `chip`   — glass pill buttons matching the fullscreen viewer's top-right
+ *  - `chip`   — bare icon buttons matching the fullscreen viewer's top-right
  *    controls (Close / Translate). Used on desktop to lift these actions up to
  *    the top-right corner for easy reach.
  *
@@ -41,9 +41,9 @@ interface PostUtilityButtonsProps {
   variant?: 'inline' | 'chip';
 }
 
-/** Glass pill matching FullscreenImageViewer's top-right controls. */
+/** Bare glyph matching FullscreenImageViewer's top-right controls: no box over the photo. */
 const CHIP_BASE =
-  'w-10 h-10 rounded-xl bg-black/60 backdrop-blur-[24px] backdrop-saturate-[180%] border border-white/20 flex items-center justify-center text-white hover:bg-black/80 transition-colors';
+  'w-10 h-10 flex items-center justify-center bg-transparent text-white transition-opacity [@media(hover:hover)]:hover:opacity-80 active:scale-[0.97]';
 
 export function PostUtilityButtons({
   postId,
@@ -98,12 +98,13 @@ export function PostUtilityButtons({
         }}
         className={cn(
           isChip
-            ? cn(CHIP_BASE, isBookmarked && 'text-yellow-500 hover:text-yellow-400')
+            ? cn(CHIP_BASE, isBookmarked && 'text-yellow-500')
             : cn('transition-colors', isBookmarked ? 'text-yellow-500' : 'text-white hover:text-zinc-400'),
           isBookmarkLoading && 'opacity-50',
         )}
         aria-label={isBookmarked ? t('postOptions.removeBookmark', 'Remove bookmark') : t('postOptions.bookmark', 'Bookmark')}
         data-engaged={isBookmarked ? 'bookmark' : undefined}
+        data-on-media={isChip || undefined}
         disabled={isBookmarkLoading}
         animate={isBookmarked ? { scale: [1, 1.2, 1] } : {}}
         transition={{ duration: 0.2, ease: 'easeOut' }}
@@ -121,6 +122,7 @@ export function PostUtilityButtons({
           disabled={!tokenId || togglePinMutation.isPending}
           aria-label={isPinned ? t('postOptions.unpinPost', 'Unpin from your profile') : t('postOptions.pinPost', 'Pin to your profile')}
           data-engaged={isPinned ? 'pin' : undefined}
+          data-on-media={isChip || undefined}
           className={cn(
             isChip
               ? cn(CHIP_BASE, isPinned && 'text-blue-400', 'disabled:opacity-40')
@@ -133,6 +135,7 @@ export function PostUtilityButtons({
 
       <button
         onClick={handleInfoClick}
+        data-on-media={isChip || undefined}
         className={cn(isChip ? CHIP_BASE : 'text-white hover:text-zinc-400 transition-colors')}
         aria-label={t('postInfo.title', 'Post info')}
       >

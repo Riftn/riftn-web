@@ -7,6 +7,7 @@
  */
 
 import { Pin } from "lucide-react";
+import { MediaControlIcon } from '@/components/app/video/MediaControlIcon';
 import Users from "@/components/ui/cut-icons/communities";
 
 import { useTranslation } from 'react-i18next';
@@ -89,9 +90,11 @@ export function PinnedCommunityStrip({
           data-keep-dark
           onClick={onManagePins}
           aria-label={t('communities.pinToProfile')}
-          className="relative flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-[10px] border border-white/20 bg-black/30 text-white/80 backdrop-blur-md transition-colors hover:bg-white/15 hover:text-white"
+          data-media-icon
+          data-on-media
+          className="relative flex h-8 w-8 flex-shrink-0 items-center justify-center text-white"
         >
-          <Pin className="h-3.5 w-3.5" />
+          <MediaControlIcon icon={Pin} size={16} />
         </button>
       )}
       <button

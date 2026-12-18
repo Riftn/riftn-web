@@ -1,4 +1,5 @@
 import { useTranslation as _useCopy } from 'react-i18next';
+import { MediaControlIcon } from '@/components/app/video/MediaControlIcon';
 import { lockBodyScroll } from '@/lib/body-scroll-lock';
 /**
  * Fullscreen Image Viewer Component
@@ -352,11 +353,11 @@ export function FullscreenImageViewer({
                   void handleDownload();
                 }}
                 disabled={isDownloading}
-                className="w-10 h-10 rounded-xl bg-black/60 backdrop-blur-[24px] backdrop-saturate-[180%] border border-white/20 flex items-center justify-center text-white hover:bg-black/80 transition-colors"
+                data-media-icon data-on-media className="w-10 h-10 flex items-center justify-center text-white"
                 aria-label={_copy("copy.3ac575dcce24", { defaultValue: "Download image" })}
                 title={_copy("copy.3ac575dcce24", { defaultValue: "Download image" })}
               >
-                {isDownloading ? <Loader2 className="w-5 h-5 animate-spin" /> : <Download className="w-5 h-5" />}
+                {isDownloading ? <MediaControlIcon icon={Loader2} size={20} spinning /> : <MediaControlIcon icon={Download} size={20} />}
               </button>
             )}
 
@@ -366,25 +367,25 @@ export function FullscreenImageViewer({
                 e.stopPropagation();
                 handleTranslateImage();
               }}
-              className="w-10 h-10 rounded-xl bg-black/60 backdrop-blur-[24px] backdrop-saturate-[180%] border border-white/20 flex items-center justify-center text-white hover:bg-black/80 transition-colors"
+              data-media-icon data-on-media className="w-10 h-10 flex items-center justify-center text-white"
               aria-label={_copy("copy.fc2b88c811c4", { defaultValue: "Translate image text" })}
             >
-              <Languages className="w-5 h-5" />
+              <MediaControlIcon icon={Languages} size={20} />
             </button>
 
             {/* Close button */}
             <button
               onClick={onClose}
-              className="w-10 h-10 rounded-xl bg-black/60 backdrop-blur-[24px] backdrop-saturate-[180%] border border-white/20 flex items-center justify-center text-white hover:bg-black/80 transition-colors"
+              data-media-icon data-on-media className="w-10 h-10 flex items-center justify-center text-white"
               aria-label={_copy("copy.3eddd92e8c28", { defaultValue: "Close fullscreen" })}
             >
-              <X className="w-5 h-5" />
+              <MediaControlIcon icon={X} size={20} />
             </button>
           </div>
 
           {/* Image counter */}
           {hasMultiple && (
-            <div data-keep-dark className={`${chrome} absolute top-4 left-1/2 -translate-x-1/2 z-10 px-3 py-1.5 rounded-xl bg-black/60 backdrop-blur-[24px] backdrop-saturate-[180%] border border-white/20 text-white text-sm font-medium`}>
+            <div data-keep-dark data-media-label className={`${chrome} absolute top-4 left-1/2 -translate-x-1/2 z-10 px-3 py-1.5 text-white text-sm font-semibold tabular-nums`}>
               {currentIndex + 1} / {images.length}
             </div>
           )}
@@ -432,10 +433,10 @@ export function FullscreenImageViewer({
                     scrollPrev();
                   }}
                   data-keep-dark
-                  className="hidden lg:flex absolute left-4 top-1/2 -translate-y-1/2 w-12 h-12 rounded-xl bg-black/60 backdrop-blur-[24px] backdrop-saturate-[180%] border border-white/20 items-center justify-center text-white hover:bg-black/80 transition-colors"
+                  data-media-icon data-on-media className="hidden lg:flex absolute left-4 top-1/2 -translate-y-1/2 w-12 h-12 items-center justify-center text-white"
                   aria-label={_copy("copy.f0a859a7ecd7", { defaultValue: "Previous image" })}
                 >
-                  <ChevronLeft className="w-6 h-6" />
+                  <MediaControlIcon icon={ChevronLeft} size={28} />
                 </button>
               )}
               {currentIndex < images.length - 1 && (
@@ -445,10 +446,10 @@ export function FullscreenImageViewer({
                     scrollNext();
                   }}
                   data-keep-dark
-                  className="hidden lg:flex absolute right-4 top-1/2 -translate-y-1/2 w-12 h-12 rounded-xl bg-black/60 backdrop-blur-[24px] backdrop-saturate-[180%] border border-white/20 items-center justify-center text-white hover:bg-black/80 transition-colors"
+                  data-media-icon data-on-media className="hidden lg:flex absolute right-4 top-1/2 -translate-y-1/2 w-12 h-12 items-center justify-center text-white"
                   aria-label={_copy("copy.a4903f732746", { defaultValue: "Next image" })}
                 >
-                  <ChevronRight className="w-6 h-6" />
+                  <MediaControlIcon icon={ChevronRight} size={28} />
                 </button>
               )}
             </>
