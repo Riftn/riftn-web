@@ -40,6 +40,9 @@ it('previews three bio lines until More reveals the banner and full text', () =>
   expect(header).toContain("theme !== 'scroller' || expanded");
   expect(header).toContain('prefers-reduced-motion: reduce');
   expect(header).toContain('node.animate([{ height: before.height');
+  expect(header).toContain("const anchor = info.querySelector('[data-profile-name]') ?? info");
+  expect(header).toContain('anchor.getBoundingClientRect().top - box.top');
+  expect(read('styles/media-layouts.css')).toMatch(/\[data-profile-expand\]\s*\{[^}]*min-height: 44px/);
   expect(header).toContain('exit.animate([current ?? visible, hidden]');
   expect(header).toContain('exit?.remove()');
   expect(read('components/app/cards/VideoSlide.tsx')).toContain('absolute left-0 bottom-1/2 mb-2');
