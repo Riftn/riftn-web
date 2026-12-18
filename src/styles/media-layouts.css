@@ -85,7 +85,7 @@ html [data-media-profile] [data-profile-avatar] {
   justify-content: center;
   gap: 5px;
   font-size: 13px;
-  min-height: 36px;
+  min-height: 44px;
   color: hsl(var(--muted-foreground));
 }
 [data-media-profile] [data-profile-counts] > :is(button, div) {
@@ -115,13 +115,13 @@ html [data-media-tabs] {
 }
 
 [data-media-profile="scroller"]:not(:has([data-profile-cover])) [data-channel-info] {
-  padding-top: 58px;
+  padding-top: 56px;
 }
 [data-media-profile="scroller"] [data-channel-info] {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  padding: 18px 16px 0;
+  padding: 16px 16px 0;
   gap: 8px 12px;
 }
 [data-media-profile="scroller"] :is([data-channel-controls], [data-profile-body]) { display: contents; }
@@ -172,6 +172,11 @@ html[data-theme="scroller"] [data-profile-image-grid] { --profile-photo-radius: 
 html[data-theme="scroller"] [data-profile-pull-body] [data-profile-content] { padding-inline: 0; }
 
 @media (max-width: 1023px) {
+  [data-media-profile] [data-profile-actions] button { min-height: 44px; }
+  [data-media-profile] :is([data-profile-name], [data-profile-handle-row], [data-profile-actions]) {
+    min-width: 0;
+    max-width: 100%;
+  }
   [data-media-profile="immersive"] [data-profile-cover] { aspect-ratio: 4 / 1; }
   [data-media-profile="immersive"] [data-channel-info] {
     display: grid;
@@ -181,7 +186,7 @@ html[data-theme="scroller"] [data-profile-pull-body] [data-profile-content] { pa
     padding: 16px 16px 0;
   }
   [data-media-profile="immersive"] :is([data-channel-controls], [data-profile-body]) { display: contents; }
-  [data-media-profile="immersive"] [data-profile-body] > * { grid-column: 1 / -1; }
+  [data-media-profile="immersive"] [data-profile-body] > * { grid-column: 1 / -1; min-width: 0; }
   [data-media-profile="immersive"] [data-profile-avatar] {
     grid-area: 1 / 1;
     --profile-avatar-size: 90px;

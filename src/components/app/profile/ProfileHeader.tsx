@@ -180,7 +180,9 @@ export function ProfileHeader({
       const image = cover?.querySelector('img');
       previous.current = {
         height: box.height,
-        top: info.getBoundingClientRect().top - box.top,
+        // The channel's padding changes when the banner takes the toolbar.
+        // Track the actual identity rather than its padded container.
+        top: (info.querySelector('[data-profile-name]') ?? info).getBoundingClientRect().top - box.top,
         banner: image?.cloneNode(false) as HTMLImageElement | undefined,
         opacity: style?.opacity,
         crop: style?.clipPath,
@@ -195,7 +197,8 @@ export function ProfileHeader({
     const info = node?.querySelector<HTMLElement>('[data-channel-info]');
     if (!node || !before || !info) return;
     const box = node.getBoundingClientRect();
-    const offset = before.top - (info.getBoundingClientRect().top - box.top);
+    const anchor = info.querySelector('[data-profile-name]') ?? info;
+    const offset = before.top - (anchor.getBoundingClientRect().top - box.top);
     const timing = { duration: expanded ? 290 : 230, easing: 'cubic-bezier(.22,.75,.22,1)' };
     const clips = [
       node.animate([{ height: before.height + 'px' }, { height: box.height + 'px' }], timing),
