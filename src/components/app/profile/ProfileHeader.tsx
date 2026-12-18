@@ -11,7 +11,7 @@ import Ban from "@/components/ui/cut-icons/blocked";
 import MessageSquare from "@/components/ui/cut-icons/message-envelope";
 
 import { Skeleton } from '@/components/ui/skeleton';
-import { lazy, Suspense, useCallback, useContext, useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { AuthContext } from '@/contexts/AuthContext';
 import { saveOwnProfileImage, type ProfileImageKind } from '@/lib/profile-image-edit';
@@ -161,6 +161,36 @@ export function ProfileHeader({
   const colourful = themeChoice === 'colourful';
   const media = theme === 'scroller' || theme === 'immersive';
   const [expanded, setExpanded] = useState(false);
+  const header = useRef<HTMLDivElement>(null);
+  const previous = useRef<{ height: number; top: number } | null>(null);
+  const toggleDetails = () => {
+    const node = header.current;
+    const info = node?.querySelector<HTMLElement>('[data-channel-info]');
+    if (media && node && info && typeof node.animate === 'function' && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const box = node.getBoundingClientRect();
+      previous.current = { height: box.height, top: info.getBoundingClientRect().top - box.top };
+    }
+    setExpanded(value => !value);
+  };
+  useLayoutEffect(() => {
+    const node = header.current;
+    const before = previous.current;
+    previous.current = null;
+    const info = node?.querySelector<HTMLElement>('[data-channel-info]');
+    if (!node || !before || !info) return;
+    const box = node.getBoundingClientRect();
+    const offset = before.top - (info.getBoundingClientRect().top - box.top);
+    const timing = { duration: expanded ? 290 : 230, easing: 'cubic-bezier(.22,.75,.22,1)' };
+    const clips = [
+      node.animate([{ height: before.height + 'px' }, { height: box.height + 'px' }], timing),
+      info.animate([{ translate: '0 ' + offset + 'px' }, { translate: '0 0' }], timing),
+    ];
+    const cover = node.querySelector<HTMLElement>('[data-profile-cover]');
+    if (expanded && cover && theme === 'scroller') {
+      clips.push(cover.animate([{ opacity: 0, clipPath: 'inset(0 0 100%)' }, { opacity: 1, clipPath: 'inset(0)' }], timing));
+    }
+    return () => clips.forEach(clip => clip.cancel());
+  }, [expanded, theme]);
   useEffect(() => setExpanded(false), [profile.walletAddress, theme]);
   const showDetails = !media || expanded;
   // The links pill sits in the card's bottom corner: on the mutuals row when
@@ -341,7 +371,7 @@ export function ProfileHeader({
   })() : null;
 
   return (
-    <div data-profile-header data-media-profile={media ? theme : undefined} data-profile-art={featuredCommunity ? true : undefined} data-keep-dark={featuredCommunity ? true : undefined} className="rounded-xl border border-white/[0.12] bg-white/[0.03] backdrop-blur-[24px] overflow-hidden relative">
+    <div ref={header} data-profile-header data-media-profile={media ? theme : undefined} data-profile-art={featuredCommunity ? true : undefined} data-keep-dark={featuredCommunity ? true : undefined} className="rounded-xl border border-white/[0.12] bg-white/[0.03] backdrop-blur-[24px] overflow-hidden relative">
       {/* Cover Photo */}
       {(theme !== 'scroller' || expanded) && (isFetchingProfile && !profile.coverUrl ? (
         <Skeleton data-profile-cover className="aspect-[3/1] w-full bg-white/[0.06] rounded-none" />
@@ -708,7 +738,7 @@ export function ProfileHeader({
           ) : null}
 
           {media && (
-            <button type="button" data-profile-expand aria-expanded={expanded} onClick={() => setExpanded(value => !value)}>
+            <button type="button" data-profile-expand aria-expanded={expanded} onClick={toggleDetails}>
               {expanded ? t('copy.4fdd3b6201a2', { defaultValue: 'less' }) : t('copy.187897ce0afc', { defaultValue: 'more' })}
               <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden>
                 <path d={expanded ? 'm2 8 4-4 4 4' : 'm2 4 4 4 4-4'} stroke="currentColor" fill="none" strokeWidth="1.5" />
