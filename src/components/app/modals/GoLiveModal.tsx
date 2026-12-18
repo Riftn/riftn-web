@@ -1342,7 +1342,9 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream, ini
           // of the broadcast off the top of the screen.
           liveFullScreen
             ? 'h-[100dvh] max-h-[100dvh] mt-0 rounded-none px-0 pb-0'
-            : 'max-h-[90dvh] px-4 pb-8',
+            : isMobile
+              ? 'mt-0 h-[100dvh] max-h-[100dvh] rounded-none px-4 pt-[env(safe-area-inset-top)] pb-[max(1rem,env(safe-area-inset-bottom))]'
+              : 'max-h-[90dvh] px-4 pb-8',
           // Tucked away, not closed: the broadcaster underneath holds the
           // live connection, so it stays mounted and only stops being seen.
           docked && 'invisible pointer-events-none'
@@ -1392,7 +1394,7 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream, ini
 
         <div
           className={cn(
-            'flex-1 custom-scrollbar',
+            'min-h-0 flex-1 custom-scrollbar',
             // The broadcaster positions itself against this box, and a
             // scrolling parent would let the floating controls drift off the
             // bottom of a portrait video.
