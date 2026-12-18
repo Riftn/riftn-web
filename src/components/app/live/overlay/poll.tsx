@@ -57,7 +57,7 @@ function newer(current: LivePoll | null, incoming: LivePoll): boolean {
  * vote action; the OBS page leaves it off.
  */
 export function useStreamPoll(streamId: string | null | undefined, canVote: boolean, viewer?: string | null): Omit<PollState, 'interactive'> {
-  const account = viewer?.toLowerCase();
+  const viewerAddress = viewer?.toLowerCase();
   const [poll, setPoll] = useState<LivePoll | null>(null);
   const [myVote, setMyVote] = useState<number | null>(null);
   const [voting, setVoting] = useState(false);
@@ -71,13 +71,13 @@ export function useStreamPoll(streamId: string | null | undefined, canVote: bool
     if (pollRef.current?.id !== incoming.id) {
       ballotVersion.current++;
       setVoting(false);
-      const key = account && `${account}.${incoming.id}`;
+      const key = viewerAddress && `${viewerAddress}.${incoming.id}`;
       setMyVote(key ? rememberedVote(key) : null);
       setProblem(null);
     }
     pollRef.current = incoming;
     setPoll(incoming);
-  }, [account]);
+  }, [viewerAddress]);
 
   useEffect(() => {
     pollRef.current = null;
@@ -116,7 +116,7 @@ export function useStreamPoll(streamId: string | null | undefined, canVote: bool
         .then((res) => {
           if (!stillCurrent()) return;
           setMyVote(res.myVote);
-          if (account) rememberVote(`${account}.${current.id}`, res.myVote);
+          if (viewerAddress) rememberVote(`${viewerAddress}.${current.id}`, res.myVote);
           take(res.poll);
         })
         .catch((err) => {
@@ -130,7 +130,7 @@ export function useStreamPoll(streamId: string | null | undefined, canVote: bool
         })
         .finally(() => { if (stillCurrent()) setVoting(false); });
     },
-    [streamId, voting, myVote, take, account],
+    [streamId, voting, myVote, take, viewerAddress],
   );
 
   return { poll, myVote, vote: canVote ? vote : undefined, voting, problem };
