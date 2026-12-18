@@ -130,13 +130,20 @@ export function QuotedPostMedia({ post, className, prominent = false, overlay }:
       className={`relative w-full overflow-hidden ${showPhoto ? 'max-h-[420px]' : 'aspect-video max-h-[200px] bg-zinc-900 sm:max-h-[240px]'} ${className || ''}`}
       style={{ aspectRatio: photoRatio }}
     >
+      {showPhoto && thumbnailUrl && (
+        // The photo is shown whole inside the capped box; its own blurred copy
+        // fills the bands beside or above it instead of cropping it.
+        <div aria-hidden="true" data-keep-dark className="pointer-events-none absolute inset-0 overflow-hidden bg-black">
+          <img src={cdnImage(firstUrl, { width: 160 })} alt="" decoding="async" className="h-full w-full scale-125 object-cover opacity-60 blur-[40px] saturate-150" />
+        </div>
+      )}
       {thumbnailUrl && (
         <img
           src={thumbnailUrl}
           srcSet={srcSet}
           sizes={srcSet ? 'auto, (max-width: 640px) 100vw, 600px' : undefined}
           alt=""
-          className={`w-full h-full ${showPhoto ? 'absolute inset-0 object-cover' : 'object-cover rounded-lg'} ${gated ? 'blur-2xl scale-110 select-none pointer-events-none' : ''}`}
+          className={`w-full h-full ${showPhoto ? 'absolute inset-0 object-contain' : 'object-cover rounded-lg'} ${gated ? 'blur-2xl scale-110 select-none pointer-events-none' : ''}`}
           loading="lazy"
           onLoad={showPhoto && !hintedImageRatio(thumbnailUrl) ? (event) => {
             const { naturalWidth, naturalHeight } = event.currentTarget;

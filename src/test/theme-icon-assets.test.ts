@@ -25,6 +25,13 @@ const SUPERPOWER_KEYS = [
 ];
 
 describe('theme icon assets', () => {
+  it('resolves every Immersive icon to its own outline artwork', () => {
+    for (const key of [...PROFILE_KEYS, ...PAGE_KEYS, ...SUPERPOWER_KEYS]) {
+      const path = `/theme-icons/immersive/${key}.svg`;
+      expect(resolveThemeIconAsset(`/theme-icons/system/${key}.webp`, 'immersive')).toBe(path);
+      expect(readFileSync(resolve(__dirname, `../../public${path}`), 'utf8')).toContain('<path');
+    }
+  });
   it('owns a complete original pack for every raster theme', () => {
     const manifest = JSON.parse(readFileSync(resolve(__dirname, '../../public/theme-icons/pack-manifest.json'), 'utf8'));
     expect(new Set(manifest.themes)).toEqual(new Set([...FULL_THEMES, 'system']));

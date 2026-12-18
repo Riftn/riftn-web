@@ -356,7 +356,7 @@ const HOME_INTRO_LINKS = [
 // always mounted in the SPA (stacked and cross-faded, never conditionally
 // rendered), so all three belong here too.
 const HOME_INTRO_SLIDES = [
-  ['Censorship resistant media for the next generation', 'Start free without a wallet. Host a show and keep 90% of tips at the standard tier or 99% at Megalodon, before other costs.'],
+  ['Censorship resistant media for the next generation', 'Start free without a wallet. Choose Riftn for live shows with built-in payments or Lens to build your own app. On eligible tips, subscriptions and pay-per-view, the standard 10% fee leaves you 90%. At Megalodon, the 1% fee leaves 99% before other costs. The 20% referral reward applies separately to qualifying activity.'],
   ['No bias or centralized authority', 'No algorithms that favor one side of the argument. Everyone is amplified equally and fairly with open source code.'],
   ['You will own everything and be happy', 'The ownership economy means your data, assets and audience are yours forever. Even the Riftn network is owned by its users, you.'],
 ];
