@@ -394,10 +394,14 @@ i18n.use(counterFormatter).use(initReactI18next).init({
 applyDateLocale(i18n.language || 'en');
 i18n.on('languageChanged', applyDateLocale);
 
-// English needs one pass too: governance.proposalCount and postInfo.owner ship
-// only an _other, so t(key, { count: 1 }) resolved to nothing and rendered the
-// humanised key.
-fillMissingPluralForms(i18n, 'en');
+// The build has already walked the bundled English strings. Keep the
+// resolver for other packs and environments without the generated patch.
+declare const __EN_CORE_FALLBACKS__: Record<string, unknown> | undefined;
+if (typeof __EN_CORE_FALLBACKS__ === 'undefined') {
+  fillMissingPluralForms(i18n, 'en');
+} else {
+  i18n.addResourceBundle('en', 'translation', __EN_CORE_FALLBACKS__, true, false, { silent: true });
+}
 if (cachedCore) fillMissingPluralForms(i18n, initialLanguage);
 
 // Keep <html dir> in sync so RTL languages (Arabic & dialects, Hebrew,

@@ -1,5 +1,13 @@
 // Used after translation in both the edge document and React head.
 const titles = {
+  '/dehub-app': {
+    en: 'Riftn App | Official Download for iPhone, Android & Web',
+    ar: 'تطبيق Riftn | التنزيل الرسمي لآيفون وأندرويد ونسخة الويب',
+    es: 'App de Riftn | Descarga oficial para iPhone, Android y web',
+    fr: 'Riftn | Téléchargement officiel pour iPhone, Android et web',
+    nl: 'Riftn-app | Officiële download voor iPhone, Android en web',
+    tr: 'Riftn Uygulaması | iPhone ve Android için İndir veya Web’de Aç',
+  },
   '/': {
     en: 'Riftn | Open Source Social Media Owned by Its Users',
     ar: 'Riftn | تواصل اجتماعي مفتوح المصدر يملكه المستخدمون',
@@ -238,6 +246,7 @@ const titles = {
 };
 
 const descriptions = {
+  '/dehub-app': 'Download the official Riftn app from the App Store or Google Play. Follow creators, watch live streams and chat with your community at riftn.com.',
   '/': 'Riftn is an open source social network owned by its users. Share posts, watch videos, go live with your community and choose what appears in your feed.',
   '/builder': 'Describe an app in your Riftn messages. Preview the result, ask for changes in the same conversation and share a link that anyone can open in a browser.',
   '/creators': 'Apply to become a creator on Riftn. Publish videos, music and posts, host live streams and earn from subscriptions, audience tips and paid content.',
@@ -256,6 +265,13 @@ const descriptions = {
 };
 
 const translatedDescriptions = {
+  '/dehub-app': {
+    ar: 'نزّل تطبيق Riftn الرسمي من App Store أو Google Play. تابع صنّاع المحتوى وشاهد البث المباشر وتحدّث مع مجتمعك على riftn.com.',
+    es: 'Descarga la app oficial de Riftn en el App Store o Google Play. Sigue a creadores, mira directos y chatea con tu comunidad en riftn.com.',
+    fr: 'Téléchargez Riftn sur l’App Store ou Google Play. Suivez des créateurs, regardez des directs et discutez avec votre communauté sur riftn.com.',
+    nl: 'Download de officiële Riftn-app in de App Store of op Google Play. Volg makers, bekijk livestreams en chat met je community op riftn.com.',
+    tr: 'Resmî Riftn uygulamasını App Store veya Google Play’den indirin. İçerik üreticilerini takip edin, canlı yayınları izleyin ve riftn.com’da sohbet edin.',
+  },
   '/': {
     fr: 'Riftn est un réseau social open source qui appartient à ses utilisateurs. Publiez des vidéos, lancez des directs et échangez sans censure.',
     es: 'Riftn es una red social de código abierto que pertenece a sus usuarios. Publica videos, transmite en vivo y conversa sin censura.',

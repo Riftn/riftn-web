@@ -3,7 +3,8 @@ import react from "@vitejs/plugin-react-swc";
 import path from "path";
 import { mcpPlugin } from "@lovable.dev/mcp-js/stacks/supabase/vite";
 import { execSync, execFileSync } from "child_process";
-import { copyFileSync, mkdirSync, writeFileSync } from "fs";
+import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from "fs";
+import { englishCoreFallbacks } from "./src/i18n/plural-fallback";
 // @ts-expect-error plain .js module shared with the edge worker, no types
 import { ROUTE_SEGMENTS, WORKER_ASSET_ROUTES } from "./src/lib/reserved-usernames.js";
 import { PAGES_WITHOUT_HOME_PATTERN } from "./src/lib/home-code-route";
@@ -811,6 +812,10 @@ function startEntryAfterFirstPaintPlugin() {
           return true;
         };
         bundle?.[entry.slice(1)]?.imports.every(visitStage);
+        // The bundler may list the translation imports ahead of the side
+        // effect that protects storage. Run the independent guards first.
+        const guards = stages.findIndex(file => file.startsWith('assets/startup-guards-'));
+        if (guards > 0) stages.unshift(...stages.splice(guards, 1));
         console.log('[startup] ordered entry dependencies', stages);
         // Every modulepreload (the entry's vendor chunks and the low-priority
         // wallet set) moves into an inert <template>: nothing in it is fetched
@@ -852,7 +857,7 @@ function startEntryAfterFirstPaintPlugin() {
 }
 
 // https://vitejs.dev/config/
-export default defineConfig(({ mode }) => ({
+export default defineConfig(({ mode, command }) => ({
   server: {
     host: "::",
     // 8080 stays the default so nothing about the normal `npm run dev` changes.
@@ -908,6 +913,11 @@ export default defineConfig(({ mode }) => ({
   },
   define: {
     global: 'globalThis',
+    ...(command === 'build' && {
+      __EN_CORE_FALLBACKS__: JSON.stringify(englishCoreFallbacks(
+        JSON.parse(readFileSync(path.resolve(__dirname, 'src/i18n/core-en.json'), 'utf8')),
+      )),
+    }),
   },
   // Emit JSON modules as JSON.parse("...") rather than object literals. The
   // eager en.json is ~316KB and a string parses far faster than the same

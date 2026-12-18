@@ -1,9 +1,25 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { formatCount } from '@/lib/format-count';
 import { shortenCounterPlaceholder } from '@/i18n/counter-placeholders';
 import { formatCount as feedFormatCount, formatViews, parseFormattedCount } from '@/lib/feed-utils';
 
 describe('formatCount', () => {
+  it('only constructs the formatter when a count needs compact units', async () => {
+    vi.resetModules();
+    const numberFormat = vi.spyOn(Intl, 'NumberFormat');
+    try {
+      const { formatCount: format } = await import('../format-count');
+      expect(format(999)).toBe('999');
+      expect(format('1.2K')).toBe('1.2K');
+      expect(numberFormat).not.toHaveBeenCalled();
+      expect(format(1000)).toBe('1K');
+      expect(format(1200)).toBe('1.2K');
+      expect(numberFormat).toHaveBeenCalledOnce();
+    } finally {
+      numberFormat.mockRestore();
+    }
+  });
+
   it('keeps small counts whole', () => {
     expect(formatCount(0)).toBe('0');
     expect(formatCount(40)).toBe('40');
