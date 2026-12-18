@@ -1,0 +1,47 @@
+name: Desktop reference measurements
+on:
+  push:
+    branches: [checks/immersive-reference-1218]
+permissions: {}
+jobs:
+  layout:
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: |
+          npm install --ignore-scripts --no-audit --no-fund playwright-core@1.55.0
+          node <<'JS'
+          const {chromium}=require('playwright-core')
+          ;(async()=>{
+            const b=await chromium.launch({channel:'chrome'})
+            const page=await b.newPage({viewport:{width:1440,height:900},colorScheme:'dark'})
+            await page.goto('https://www.youtube.com/results?search_query=landscape',{waitUntil:'domcontentloaded'})
+            await page.waitForTimeout(3800)
+            console.log('Page',await page.title())
+            for(const w of [1440,1240,1024]){
+              await page.setViewportSize({width:w,height:900})
+              await page.waitForTimeout(600)
+              console.log('Viewport',w)
+              console.log(await page.evaluate(()=>['#masthead-container','#guide-inner-content','ytd-guide-entry-renderer a','ytd-guide-entry-renderer #endpoint yt-icon','ytd-guide-entry-renderer #endpoint #title','ytd-mini-guide-renderer','ytd-mini-guide-entry-renderer','yt-chip-cloud-chip-renderer','yt-searchbox input','#video-title','ytd-video-renderer'].map(s=>{
+                const el=document.querySelector(s)
+                if(!el)return s+' missing'
+                const {x,y,width,height}=el.getBoundingClientRect()
+                const a=getComputedStyle(el)
+                return [s,x,y,width,height,a.padding,a.borderRadius,a.fontSize,a.lineHeight,a.fontWeight,a.fontFamily].join(' ')
+              })))
+            }
+            await b.close()
+          })()
+          JS
+      - name: Review signed-out reference navigation
+        if: always()
+        run: |
+          for URL in https://www.youtube.com/ https://skills.sh/topic/design; do
+            export URL
+            node -e "console.log(JSON.stringify({browser:{mode:'launch',executable_path:'/usr/bin/google-chrome'},start_url:{url:process.env.URL},actions:[{step_id:'settle',action:'wait_for_timeout',duration_ms:2300}]}))" > scenario.json
+            npx -y rea-agents@latest capture-browser-scenario ./scenario.json --json > evidence.json
+            node -e "const e=require('./evidence.json');console.log(process.env.URL,Object.keys(e),JSON.stringify(e).slice(0,800))"
+          done
