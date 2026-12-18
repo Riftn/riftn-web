@@ -266,3 +266,39 @@ html[data-theme] body [data-video-fullscreen]:not([data-audio-frame]):not(#_):no
 [data-video-fullscreen][data-video-pointer-hidden] * {
   cursor: none !important;
 }
+
+/* Any control sitting on a photo or video is a bare white glyph with a thin
+   dark outline (MediaControlIcon). No box, glass, border or blur behind it,
+   in every theme. */
+html[data-theme] body [data-media-icon] {
+  color: #fff !important;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  filter: none !important;
+}
+html[data-theme] body [data-media-icon]::before,
+html[data-theme] body [data-media-icon]::after {
+  content: none !important;
+}
+html[data-theme] body [data-media-icon]:disabled {
+  opacity: 0.45;
+}
+@media (hover: hover) {
+  html[data-theme] body [data-media-icon]:not(:disabled):hover {
+    opacity: 0.8;
+  }
+}
+html[data-theme] body [data-media-icon]:active {
+  transform: scale(0.97);
+}
+html[data-theme] body [data-media-label] {
+  color: #fff !important;
+  background: transparent !important;
+  border: 0 !important;
+  backdrop-filter: none !important;
+  text-shadow: none !important;
+  -webkit-text-stroke: 1px rgb(0 0 0 / 0.8);
+  paint-order: stroke fill;
+}

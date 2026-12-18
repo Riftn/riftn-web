@@ -2427,28 +2427,34 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
           disabled={streamEnded && !replayClock}
           onClick={() => jumpPlayback(-1)}
           aria-label={_copy('copy.ba85bf0351d5', { defaultValue: 'Rewind {{value1}} seconds', value1: SEEK_JUMP_SECONDS })}
-          className="flex size-10 flex-col items-center justify-center rounded-xl border border-white/10 bg-black/40 text-white backdrop-blur-sm disabled:opacity-50"
+          data-media-icon
+          data-on-media
+          className="flex size-11 flex-col items-center justify-center text-white"
         >
-          <Rewind className="size-4" aria-hidden="true" />
-          <span aria-hidden="true" className="text-[10px] font-semibold">{SEEK_JUMP_SECONDS}s</span>
+          <MediaControlIcon icon={Rewind} size={20} />
+          <span aria-hidden="true" data-media-label className="text-[10px] font-semibold">{SEEK_JUMP_SECONDS}s</span>
         </button>
         <button
           type="button"
           onClick={streamEnded ? toggleReplay : timeshift.togglePlay}
           aria-label={playing ? t('audioPost.pause', 'Pause') : t('audioPost.play', 'Play')}
-          className="flex size-16 items-center justify-center rounded-xl border border-white/10 bg-black/40 text-white backdrop-blur-sm"
+          data-media-icon
+          data-on-media
+          className="flex size-16 items-center justify-center text-white"
         >
-          {playing ? <Pause className="size-8 fill-white" aria-hidden="true" /> : <Play className="ml-1 size-8 fill-white" aria-hidden="true" />}
+          <MediaControlIcon icon={playing ? Pause : Play} size={36} plain />
         </button>
         <button
           type="button"
           disabled={streamEnded && !replayClock}
           onClick={() => jumpPlayback(1)}
           aria-label={_copy('copy.e4ee35029d20', { defaultValue: 'Skip forward {{value1}} seconds', value1: SEEK_JUMP_SECONDS })}
-          className="flex size-10 flex-col items-center justify-center rounded-xl border border-white/10 bg-black/40 text-white backdrop-blur-sm disabled:opacity-50"
+          data-media-icon
+          data-on-media
+          className="flex size-11 flex-col items-center justify-center text-white"
         >
-          <FastForward className="size-4" aria-hidden="true" />
-          <span aria-hidden="true" className="text-[10px] font-semibold">{SEEK_JUMP_SECONDS}s</span>
+          <MediaControlIcon icon={FastForward} size={20} />
+          <span aria-hidden="true" data-media-label className="text-[10px] font-semibold">{SEEK_JUMP_SECONDS}s</span>
         </button>
       </div>
       {!immersive && replayClock && (

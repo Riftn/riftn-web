@@ -13,6 +13,7 @@ import { useTranslation } from 'react-i18next';
 import { RotateCw } from 'lucide-react';
 import MessageSquare from '@/components/ui/cut-icons/messages';
 import { cn } from '@/lib/utils';
+import { MediaControlIcon } from '@/components/app/video/MediaControlIcon';
 
 interface Props {
   onRestore: () => void;
@@ -57,9 +58,11 @@ export function LiveClearedLayer({ onRestore, onPictureClick, onRotate, onTouchS
           aria-pressed={chatOpen}
           aria-label={chatOpen ? t('stages.hideChat', 'Hide chat') : t('stages.showChat', 'Show chat')}
           onClick={(e) => { e.stopPropagation(); if (armed()) onToggleChat(); }}
-          className={cn('absolute bottom-[max(1rem,env(safe-area-inset-bottom))] right-4 z-50 flex h-10 w-10 items-center justify-center rounded-full border border-white/25 text-white backdrop-blur-md', chatOpen ? 'bg-white/25' : 'bg-black/45')}
+          data-media-icon
+          data-on-media
+          className="absolute bottom-[max(1rem,env(safe-area-inset-bottom))] right-4 z-50 flex h-10 w-10 items-center justify-center text-white"
         >
-          <MessageSquare className="h-[18px] w-[18px]" />
+          <MediaControlIcon icon={MessageSquare} size={20} active={chatOpen} />
         </button>
       )}
       <button
@@ -68,9 +71,11 @@ export function LiveClearedLayer({ onRestore, onPictureClick, onRotate, onTouchS
         data-live-rotate
         aria-label={t('liveAudience.rotate', 'Rotate screen')}
         onClick={(e) => { e.stopPropagation(); if (armed()) onRotate(); }}
-        className="absolute top-[calc(max(1rem,env(safe-area-inset-top))+0.5rem)] right-4 z-50 flex h-10 w-10 items-center justify-center rounded-full border border-white/25 bg-black/45 text-white backdrop-blur-md"
+        data-media-icon
+        data-on-media
+        className="absolute top-[calc(max(1rem,env(safe-area-inset-top))+0.5rem)] right-4 z-50 flex h-10 w-10 items-center justify-center text-white"
       >
-        <RotateCw className="h-[18px] w-[18px]" />
+        <MediaControlIcon icon={RotateCw} size={20} />
       </button>
     </>
   );

@@ -46,6 +46,13 @@ function collect(node: Bundle, suffixes: string[], patch: Bundle): void {
   }
 }
 
+/** English cardinal forms are fixed. Prepare only missing keys at build time. */
+export function englishCoreFallbacks(core: Bundle): Bundle {
+  const patch: Bundle = {};
+  collect(core, ['_one', '_other'], patch);
+  return patch;
+}
+
 function countLeaves(node: Bundle): number {
   let total = 0;
   for (const value of Object.values(node)) {

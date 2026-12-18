@@ -1,10 +1,24 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { englishCoreFallbacks, fillMissingPluralForms } from './plural-fallback';
+import english from './core-en.json';
 
 // A delayed pack announcement can otherwise reach the next test's store
 // through the shared i18next instance, even after resetModules().
 beforeEach(() => { vi.useFakeTimers(); });
 afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); localStorage.clear(); });
 describe('feature language packs', () => {
+  it('prepares the same missing English forms as the runtime resolver', async () => {
+    const patch = englishCoreFallbacks(english);
+    expect(englishCoreFallbacks({
+      count_one: 'one', count_other: 'many', nested: { replies_other: 'replies' },
+    })).toEqual({ nested: { replies_one: 'replies' } });
+    vi.resetModules();
+    vi.stubGlobal('__EN_CORE_FALLBACKS__', patch);
+    const { default: i18n } = await import('./index');
+    expect(fillMissingPluralForms(i18n, 'en')).toBe(0);
+    expect(i18n.getResource('en', 'translation', 'postInfo.owner_one')).toBeTruthy();
+  });
+
   it('loads an English feature only when its strings are used', async () => {
     vi.resetModules();
     localStorage.clear();
