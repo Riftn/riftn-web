@@ -10,7 +10,7 @@ import { capturePublicThreadHead } from "./lib/head-meta";
 import { startTransition } from "react";
 import { createRoot } from "react-dom/client";
 import { ErrorBoundary } from "./components/ErrorBoundary";
-import { isChunkLoadError, recoverFromChunkError } from "./lib/lazy-with-retry";
+import { isChunkLoadError, lazyWithRetry, recoverFromChunkError } from "./lib/lazy-with-retry";
 import { registerServiceWorker } from "./lib/register-sw";
 import "./lib/pwa-install"; // Catch the browser's one-time install offer for the Install Riftn button.
 import { installScrollFreezeWatchdog } from "./lib/scroll-freeze-watchdog";
@@ -30,7 +30,6 @@ import "./lib/toast-i18n-interceptor";
 // locales/en.json and other languages are merged lazily by loadLanguage()
 // (see src/i18n/index.ts). The old static import evaluated a 600-line
 // all-language map on the main thread at boot.
-import App, { preloadArcadePlayer, preloadSantaDash, preloadAppLayout, preloadDocsSurface, preloadFullScreenChat, preloadPostPage, preloadWalletProviders } from "./App.tsx";
 import { opensWithoutHome } from "./lib/home-code-route";
 import { preloadHomePage } from "./lib/home-page-code";
 import { preloadHomeRoute } from "./lib/preload-home-route";
@@ -107,7 +106,7 @@ const SAVE_DATA = !!(navigator as Navigator & { connection?: { saveData?: boolea
  * app back by this much at most and then loads the way it always has.
  */
 const POST_PAGE_WAIT_MS = 1000;
-const postPageReady = POST_LINK && !SAVE_DATA
+const waitForPost = (preloadPostPage: typeof import('./App').preloadPostPage) => POST_LINK && !SAVE_DATA
   ? Promise.race([
       preloadPostPage().catch(() => undefined),
       new Promise<void>((resolve) => { setTimeout(resolve, POST_PAGE_WAIT_MS); }),
@@ -192,6 +191,24 @@ capturePublicThreadHead();
 seedDefaultFeedTab();
 applyChatTextSize();
 
+// The build preloads the application graph alongside the entry. Evaluate it
+// in its own task, after the storage, fetch and chunk recovery guards exist.
+const desktopHome = /^\/(?:app\/?)?$/.test(location.pathname) && window.matchMedia('(min-width: 1024px)').matches;
+const App = lazyWithRetry(async () => {
+  if (desktopHome) {
+    await new Promise<void>(resolve => setTimeout(resolve, 0));
+    performance.mark?.('home-app-start');
+  }
+  const app = await import('./App.tsx');
+  if (desktopHome) performance.mark?.('home-app-ready');
+  if (!(import.meta.env.DEV && location.pathname === '/app/state-gallery')) {
+    // Let each lazy boundary handle its own failure, as on a client navigation.
+    await Promise.all([app.preloadWalletProviders(), preloadRoute(app), waitForPost(app.preloadPostPage)])
+      .catch(() => undefined);
+  }
+  return app;
+});
+
 const render = () => {
   createRoot(document.getElementById("root")!).render(
     <ErrorBoundary>
@@ -205,18 +222,15 @@ const bootThemeCss = loadThemeCss(document.documentElement.hasAttribute('data-co
 // The full-screen globe owns the viewport and never mounts the feed layout.
 const globePlayer = /^\/arcade\/gods-eye\/?$/i.test(location.pathname);
 const santaPlayer = /^\/arcade\/santa-dash\/?$/i.test(location.pathname);
-const preloadRoute = santaPlayer ? preloadSantaDash
-  : globePlayer ? preloadArcadePlayer
-  : document.documentElement.hasAttribute('data-boot-docs')
-  ? preloadDocsSurface
-  : /^\/chat\/?$/i.test(location.pathname) ? preloadFullScreenChat
-    // Home's feed is behind every address except the pages that stand alone
-    // (Messages, Explore, Settings…): wait for it wherever it will be drawn, so
-    // the first render never shows a placeholder for code that is on its way.
-    : opensWithoutHome(location.pathname) ? preloadAppLayout
-      : () => preloadHomeRoute(preloadAppLayout, preloadHomePage,
-          !SAVE_DATA && '__preloadRouteCode' in window && /^\/(?:app\/?)?$/.test(location.pathname));
-const routeReady = preloadRoute();
+function preloadRoute(app: typeof import('./App')) {
+  if (santaPlayer) return app.preloadSantaDash();
+  if (globePlayer) return app.preloadArcadePlayer();
+  if (document.documentElement.hasAttribute('data-boot-docs')) return app.preloadDocsSurface();
+  if (/^\/chat\/?$/i.test(location.pathname)) return app.preloadFullScreenChat();
+  if (opensWithoutHome(location.pathname)) return app.preloadAppLayout();
+  return preloadHomeRoute(app.preloadAppLayout, preloadHomePage,
+    !SAVE_DATA && '__preloadRouteCode' in window && /^\/(?:app\/?)?$/.test(location.pathname));
+}
 if (!globePlayer && !santaPlayer && opensWithoutHome(location.pathname) && !SAVE_DATA) {
   // Fetched once this page has settled, so a tap on Home finds it ready.
   const warmHome = () => { void preloadHomePage().catch(() => undefined); };
@@ -225,14 +239,12 @@ if (!globePlayer && !santaPlayer && opensWithoutHome(location.pathname) && !SAVE
   if (document.readyState === 'complete') setTimeout(whenIdle, 3000);
   else window.addEventListener('load', () => setTimeout(whenIdle, 3000), { once: true });
 }
-const bootDependencies = import.meta.env.DEV && location.pathname === '/app/state-gallery'
-  ? [bootThemeCss]
-  : [bootThemeCss, preloadWalletProviders(), routeReady, postPageReady];
+const bootDependencies = [bootThemeCss, App.preload()];
 const renderReadyApp = () => {
   finishMobileBootWait();
   // The desktop Home shell and feed mount together. A transition lets React
   // yield between components while keeping the first DOM commit atomic.
-  if (/^\/(?:app\/?)?$/.test(location.pathname) && window.matchMedia('(min-width: 1024px)').matches) {
+  if (desktopHome) {
     performance.mark?.('home-render-start');
     startTransition(render);
   } else {
@@ -240,7 +252,7 @@ const renderReadyApp = () => {
   }
 };
 // A failed route import must not skip theme setup on the fallback screen.
-void Promise.all(bootDependencies).catch(() => undefined)
+void Promise.allSettled(bootDependencies)
   .then(() => themeGatesReady)
   .then(renderReadyApp);
 
