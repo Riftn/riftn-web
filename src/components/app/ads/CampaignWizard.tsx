@@ -41,15 +41,19 @@ import { AdTopUpPanel } from '@/components/app/ads/AdTopUpPanel';
 import { TargetingEditor } from '@/components/app/ads/TargetingEditor';
 import { SponsoredAdCard } from '@/components/app/cards/SponsoredAdCard';
 import {
-  blendedCpmUsd,
   formatCompact,
   formatUsd,
+  tierLabel,
   type AdTargeting,
   type CreativeKind,
   type ServedAd,
 } from '@/lib/ads/povr';
 
+import { campaignCpm, dailyLimit, type Plan } from '@/lib/ads/plan';
+import { managerRates, useFeedRates } from '@/lib/ads/use-feed-rates';
+
 interface CampaignWizardProps {
+  plan?: Plan;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onCreated?: (campaignId: string) => void;
@@ -57,7 +61,7 @@ interface CampaignWizardProps {
 
 const STEP_KEYS = ['ads.stepCreative', 'ads.stepAudience', 'ads.stepBudget', 'ads.stepReview'] as const;
 
-export function CampaignWizard({ open, onOpenChange, onCreated }: CampaignWizardProps) {
+export function CampaignWizard({ open, onOpenChange, onCreated, plan }: CampaignWizardProps) {
   const { t: _copy } = _useCopy();
   const { t } = useTranslation();
   const { walletAddress } = useAuth();
@@ -77,11 +81,11 @@ export function CampaignWizard({ open, onOpenChange, onCreated }: CampaignWizard
   const [ctaUrl, setCtaUrl] = useSurfaceDraft("components/app/ads/CampaignWizard.tsx:ctaUrl", '');
 
   // Step 2 — targeting
-  const [targeting, setTargeting] = useState<AdTargeting>({});
+  const [targeting, setTargeting] = useState<AdTargeting>(plan ? { tiers: [plan.tier] } : {});
 
   // Step 3 — budget (defaults sized to crypto-native CPMs — $100+ per 1000)
-  const [dailyBudget, setDailyBudget] = useSurfaceDraft("src/components/app/ads/CampaignWizard.tsx:dailyBudget", 250);
-  const [totalBudget, setTotalBudget] = useSurfaceDraft("src/components/app/ads/CampaignWizard.tsx:totalBudget", 2500);
+  const [dailyBudget, setDailyBudget] = useSurfaceDraft("src/components/app/ads/CampaignWizard.tsx:dailyBudget", plan ? dailyLimit(plan.budget) : 250, plan ? null : undefined);
+  const [totalBudget, setTotalBudget] = useSurfaceDraft("src/components/app/ads/CampaignWizard.tsx:totalBudget", plan?.budget ?? 2500, plan ? null : undefined);
   const [durationDays, setDurationDays] = useState(14);
   const [frequencyCap, setFrequencyCap] = useState(4);
 
@@ -127,22 +131,26 @@ export function CampaignWizard({ open, onOpenChange, onCreated }: CampaignWizard
     durationSeconds: null,
   }), [kind, mediaUrl, thumbnailUrl, headline, bodyText, ctaLabel, ctaUrl, t]);
 
+  const prices = useFeedRates(open);
+  const quoteChanged = !!plan && targeting.tiers?.includes(plan.tier) && (prices.isError ||
+    prices.data?.find(row => row.name === plan.tier)?.cpmUsd !== plan.cpm);
   const projections = useMemo(() => {
-    const cpm = blendedCpmUsd(targeting.tiers ?? []);
+    const cpm = campaignCpm(targeting.tiers ?? [], managerRates, prices.data ?? []);
     const audience = estimate?.audience ?? 0;
     const budgetImpressionsPerDay = (dailyBudget / cpm) * 1000;
     const capImpressionsPerDay = audience > 0 ? audience * frequencyCap : Infinity;
     const impressionsPerDay = Math.min(budgetImpressionsPerDay, capImpressionsPerDay);
     const days = Math.max(1, Math.min(durationDays, Math.ceil(totalBudget / dailyBudget)));
+    const totalImpressions = Math.floor(Math.min(totalBudget * 1000 / cpm, impressionsPerDay * days));
     return {
       cpm,
       impressionsPerDay,
-      totalImpressions: impressionsPerDay * days,
-      estClicks: impressionsPerDay * days * 0.008, // conservative 0.8% CTR
+      totalImpressions,
+      estClicks: totalImpressions * 0.008, // conservative 0.8% CTR
       effectiveDays: days,
       audienceLimited: capImpressionsPerDay < budgetImpressionsPerDay,
     };
-  }, [targeting.tiers, estimate?.audience, dailyBudget, totalBudget, durationDays, frequencyCap]);
+  }, [targeting.tiers, estimate?.audience, dailyBudget, totalBudget, durationDays, frequencyCap, prices.data]);
 
   const handleUpload = async (file: File, kindOf: 'media' | 'thumb') => {
     if (!walletAddress) { toast.error(t('ads.connectWalletFirst')); return; }
@@ -209,6 +217,7 @@ export function CampaignWizard({ open, onOpenChange, onCreated }: CampaignWizard
   };
 
   const submit = async (asDraft: boolean) => {
+    if (quoteChanged) return;
     if (!walletAddress) { toast.error(t('ads.connectWalletFirst')); return; }
     // Hold it as a draft while we fund, then flip it to review — a campaign
     // that reaches moderation unfunded gets approved into silence.
@@ -295,6 +304,12 @@ export function CampaignWizard({ open, onOpenChange, onCreated }: CampaignWizard
         ) : (
         <>
 
+        {quoteChanged && <p role="alert" className="text-sm text-amber-300">
+          The selected rate changed or is unavailable. Reopen the planner to review pricing.
+        </p>}
+        {plan && step === 0 && <p className="text-sm text-zinc-300">
+          {t('ads.totalBudget')} · {formatUsd(totalBudget)} · {targeting.tiers?.map(tierLabel).join(', ')}
+        </p>}
         {/* Step indicator */}
         <div className="flex items-center gap-1.5">
           {STEP_KEYS.map((s, i) => (
@@ -535,11 +550,11 @@ export function CampaignWizard({ open, onOpenChange, onCreated }: CampaignWizard
               <Button
                 variant="outline"
                 className="bg-zinc-800 border-zinc-700 text-white hover:bg-zinc-700"
-                disabled={submitting}
+                disabled={submitting || !!quoteChanged}
                 onClick={() => submit(true)}
               >
                 <Save className="w-4 h-4 mr-1.5" />{_copy("copy.065297892a97", { defaultValue: " Save draft" })}</Button>
-              <Button variant="glass" disabled={submitting} onClick={() => submit(false)}>
+              <Button variant="glass" disabled={submitting || !!quoteChanged} onClick={() => submit(false)}>
                 {submitting ? <Loader2 className="w-4 h-4 mr-1.5 animate-spin" /> : <Rocket className="w-4 h-4 mr-1.5" />}
                 {unfunded ? t('ads.fundAndSubmit') : t('ads.submitForReview')}
               </Button>

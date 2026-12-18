@@ -7,7 +7,10 @@ import { useTranslation as _useCopy } from 'react-i18next';
  * StoresPage shell (sticky data-page-bento nav + swallow clip + glass tabs).
  */
 
-import { useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { parsePlan, type Plan } from '@/lib/ads/plan';
+import { managerRates, useFeedRates } from '@/lib/ads/use-feed-rates';
 import { useTranslation } from 'react-i18next';
 import { Rocket } from "lucide-react";
 import LayoutDashboard from "@/components/ui/cut-icons/command";
@@ -30,7 +33,30 @@ export default function AdsPage() {
   const [tab, setTab] = useState<'overview' | 'campaigns' | 'billing'>('overview');
   const [wizardOpen, setWizardOpen] = useState(false);
   const [focusCampaignId, setFocusCampaignId] = useState<string | null>(null);
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, openLoginModal } = useAuth();
+  const location = useLocation();
+  const navigate = useNavigate();
+  const [prefill, setPrefill] = useState<Plan>();
+  const input = useMemo(() => {
+    if (!/^\/(?:app\/)?ads\/?$/.test(location.pathname)) return;
+    const params = new URLSearchParams(location.search);
+    if (!params.has('budget') || !params.has('audience')) return;
+    return { budget: params.get('budget'), audience: params.get('audience'), cpm: params.get('cpm') };
+  }, [location.pathname, location.search]);
+  const prices = useFeedRates(!!input && isAuthenticated);
+  const plan = input && prices.data && parsePlan(input, managerRates, prices.data);
+  const ready = !!plan && !prices.isError && !prices.isFetching &&
+    prices.data?.some(row => row.name === plan.tier && row.cpmUsd === plan.cpm);
+  useEffect(() => {
+    if (!input || !isAuthenticated || !ready || !prices.data || wizardOpen) return;
+    const selected = parsePlan(input, managerRates, prices.data);
+    if (!selected) return;
+    setPrefill(selected);
+    setWizardOpen(true);
+    const params = new URLSearchParams(location.search);
+    for (const key of ['budget','audience','cpm']) params.delete(key);
+    navigate({ pathname: location.pathname, search: params.toString(), hash: location.hash }, { replace: true });
+  }, [input, isAuthenticated, ready, wizardOpen, navigate, location, prices.data]);
   const revenue = useAdRevenue();
 
   const openCampaign = (id: string) => {
@@ -71,6 +97,13 @@ export default function AdsPage() {
 
       {/* Content */}
       <PageBody className="max-w-4xl mx-auto">
+        <div data-kit-section className="rounded-xl border border-foreground/10 p-4">
+          <Link className="font-semibold underline underline-offset-4" to="/advertise">Plan a campaign ↗</Link>
+          {input && !isAuthenticated && <button className="ml-4" onClick={() => openLoginModal({ path: location.pathname + location.search })}>Sign in to continue</button>}
+          {input && isAuthenticated && !ready && <p role="status" className="mt-2 text-sm">
+            {prices.isFetching ? 'Checking current prices…' : 'This plan could not be verified. Check the current rates before continuing.'}
+          </p>}
+        </div>
         {isAuthenticated && revenue.data !== undefined ? <div data-kit-section className="rounded-xl border border-foreground/10 p-4">
           <p className="font-medium text-foreground">{_copy("copy.b7c8b1eb6338", { defaultValue: "Your ad revenue · $" })}{revenue.data.toFixed(4)}</p>
         </div> : null}
@@ -95,7 +128,8 @@ export default function AdsPage() {
         )}
       </PageBody>
 
-      <CampaignWizard open={wizardOpen} onOpenChange={setWizardOpen} onCreated={openCampaign} />
+      <CampaignWizard key={prefill ? 'planned' : 'standard'} plan={prefill} open={wizardOpen}
+        onOpenChange={open => { setWizardOpen(open); if (!open) setPrefill(undefined); }} onCreated={openCampaign} />
     </div>
   );
 }

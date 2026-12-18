@@ -30,6 +30,7 @@ export interface UserStats {
   ok: true;
   fetchedAt: string;
   totals: { total: number; registered: number; legacy: number; banned: number };
+  recorded?: { daily: number; weekly: number; monthly: number };
   active: { daily: number; weekly: number; monthly: number };
   newUsers: { today: number; thisWeek: number; thisMonth: number; thisYear: number; allTime: number };
   /** Percent growth on the registered base. `null` where it is not measurable. */
