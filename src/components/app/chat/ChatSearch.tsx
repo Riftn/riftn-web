@@ -248,6 +248,7 @@ export function ChatSearchBar({ inputRef, text, person, onText, onClearPerson, o
 /* ── What the box found ──────────────────────────────────────────────── */
 
 interface ChatSearchPanelProps {
+  filters?: string[];
   text: string;
   person: ChatSearchPerson | null;
   search: ReturnType<typeof useChatSearch>;
@@ -268,7 +269,7 @@ function SectionLabel({ children, count }: { children: ReactNode; count?: ReactN
   );
 }
 
-export function ChatSearchPanel({ text, person, search, signedIn, activeId, onSignIn, onPickPerson, onPickText, onOpenResult }: ChatSearchPanelProps) {
+export function ChatSearchPanel({ filters, text, person, search, signedIn, activeId, onSignIn, onPickPerson, onPickText, onOpenResult }: ChatSearchPanelProps) {
   const { t: _copy } = _useCopy();
   const q = text.trim();
   const [recent] = useState(readRecent);
@@ -308,6 +309,14 @@ export function ChatSearchPanel({ text, person, search, signedIn, activeId, onSi
         if (el.scrollHeight - el.clientHeight - el.scrollTop < 320) void search.loadMore();
       }}
     >
+      {filters && !q && (
+        <div className="flex flex-wrap gap-1.5 px-4 pt-3">
+          {filters.map(filter => (
+            <button type="button" className="rounded-full bg-white/10 px-3 py-1.5 text-xs text-zinc-200 hover:bg-white/20"
+              key={filter} onClick={() => onPickText(filter + ' ')}>{filter}</button>
+          ))}
+        </div>
+      )}
       {idle ? (
         <>
           {recent.length ? (

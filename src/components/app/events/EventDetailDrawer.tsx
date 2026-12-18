@@ -51,6 +51,7 @@ import { EditEventDrawer } from './EditEventDrawer';
 import { EventTranslateControl, useEventTranslation } from './EventTranslation';
 import { ShareEntityDrawer } from '@/components/app/ShareEntityDrawer';
 import { dehubLinkFor } from '@/lib/dehub-links';
+import { calendarEntry } from '@/lib/community-calendar';
 import { profilePath } from '@/lib/profile-path';
 import { personName } from '@/lib/person-name';
 import { PersonName } from '@/components/app/person/PersonName';
@@ -232,6 +233,7 @@ export function EventDetailDrawer({ event, open, onOpenChange }: EventDetailDraw
   };
 
   const canInteract = !isGated && !isPrivateBlocked;
+  const entry = canInteract ? calendarEntry(event, dehubLinkFor.event(event.event_number)) : null;
 
   return (
     <>
@@ -295,6 +297,13 @@ export function EventDetailDrawer({ event, open, onOpenChange }: EventDetailDraw
                     {format(startDate, 'EEEE, MMMM d · h:mm a')}
                     {event.ends_at && ` – ${format(new Date(event.ends_at), isSameDay(startDate, new Date(event.ends_at)) ? 'h:mm a' : 'MMM d, yyyy · h:mm a')}`}
                   </p>
+                  {entry && (
+                    <a download={`riftn-event-${event.event_number}.ics`}
+                      href={'data:text/calendar;charset=utf-8,' + encodeURIComponent(entry.ics)}
+                      className="inline-flex py-1 text-sm font-medium underline underline-offset-4">
+                      {t('stages.addToCalendar')}
+                    </a>
+                  )}
                   {event.location && (
                     <p className="text-sm text-zinc-400 flex items-center gap-1 mt-0.5">
                       <MapPin className="w-3.5 h-3.5" />
