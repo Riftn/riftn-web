@@ -41,7 +41,7 @@ import { StreamBotCommands } from './StreamBotCommands';
 import { UserMentionDropdown } from '@/components/app/mentions';
 import { useMention } from '@/hooks/use-mention';
 import { useDraft } from '@/hooks/use-draft';
-import { LiveWatchPanelContext, useLiveViewerActions } from '@/components/app/live/live-viewer-actions';
+import { LiveRoomOfflineContext, LiveWatchPanelContext, useLiveViewerActions } from '@/components/app/live/live-viewer-actions';
 import { PointsIcon } from '@/components/app/live/points/PointsIcon';
 import { GivePointsSheet, type GiveTarget } from '@/components/app/live/points/GivePointsSheet';
 import { useQuery as useGivingQuery } from '@tanstack/react-query';
@@ -172,7 +172,7 @@ function TranslatableChatMsg({ content, onHandle, onEditAt }: { content: string;
       {shownText.trim() && (
         // Your own words edit in place: click into them and type.
         <p
-          className={cn("text-sm text-zinc-300 break-words whitespace-pre-wrap", onEditAt && !isTranslated && "cursor-text")}
+          className={cn("live-message-body text-sm text-zinc-300 break-words whitespace-pre-wrap", onEditAt && !isTranslated && "cursor-text")}
           onClick={onEditAt && !isTranslated ? editOnClick((caret) => onEditAt(shownText === content ? caret : null)) : undefined}
         >
           {renderTextWithLinks(shownText)}
@@ -200,6 +200,13 @@ function TranslatableChatMsg({ content, onHandle, onEditAt }: { content: string;
       )}
     </div>
   );
+}
+
+const LIVE_NAME_COLORS = ['#96E6FF', '#FFD3A6', '#9EF4CE', '#E1C5FF', '#FFBBD5', '#FFEB96'];
+function liveNameColor(name: string) {
+  let hash = 0;
+  for (let i = 0; i < name.length; i++) hash = (hash * 31 + name.charCodeAt(i)) >>> 0;
+  return LIVE_NAME_COLORS[hash % LIVE_NAME_COLORS.length];
 }
 
 interface LivePostChatProps {
@@ -250,7 +257,8 @@ const TIMEOUTS = [
 /** Lines drawn while the reader is at the newest one (see shownMessages). */
 const CHAT_TAIL_LINES = 80;
 
-export function LivePostChat({ tokenId, streamId: liveStreamId, isOffline = false, isHost = false, overlay = false, menuInDrawer = false }: LivePostChatProps) {
+export function LivePostChat({ tokenId, streamId: liveStreamId, isOffline: offlineProp = false, isHost = false, overlay = false, menuInDrawer = false }: LivePostChatProps) {
+  const isOffline = useContext(LiveRoomOfflineContext) ?? offlineProp;
   // A mention notification names the line that tagged the reader.
   useFocusChatMessage();
   const { t: _copy } = _useCopy();
@@ -322,7 +330,7 @@ export function LivePostChat({ tokenId, streamId: liveStreamId, isOffline = fals
   // The send key stays mounted while it folds away.
   const [keyLeaving, setKeyLeaving] = useState(false);
   useEffect(() => { setPhoto(null); }, [streamId, replyTo?.id]);
-  const showSend = typing || !!newMessage.trim() || !!photo;
+  const showSend = !isOffline && (typing || !!newMessage.trim() || !!photo);
   const wasShowingSendRef = useRef(showSend);
   useEffect(() => {
     if (wasShowingSendRef.current && !showSend) {
@@ -398,7 +406,9 @@ export function LivePostChat({ tokenId, streamId: liveStreamId, isOffline = fals
       id: `system:${moment.id}`, room_id: streamId, sender_address: moment.address || '',
       sender_username: moment.username || null, sender_display_name: null,
       sender_avatar_url: moment.avatarUrl || null,
-      content: moment.type === 'reaction'
+      content: moment.type === 'follow'
+        ? t('liveOverlay.newFollower', { name: personName({ username: moment.username }, _copy("copy.f541591bfa86", { defaultValue: "A viewer" })) })
+        : moment.type === 'reaction'
         ? t('live.chatReaction', { defaultValue: 'sent {{taps}}x {{emoji}}', taps: moment.taps, emoji: moment.reactionEmoji })
         : moment.type === 'gift'
         ? (moment.message || '')
@@ -887,6 +897,7 @@ export function LivePostChat({ tokenId, streamId: liveStreamId, isOffline = fals
   return (
     <div
       ref={rootRef}
+      data-live-overlay={overlay ? '' : undefined}
       className={cn(
         watchPanel
           ? 'absolute inset-0 flex min-h-0 flex-col'
@@ -978,7 +989,7 @@ export function LivePostChat({ tokenId, streamId: liveStreamId, isOffline = fals
             // The mask lives on the scroller, so the dissolve stays pinned to
             // the top edge while messages travel under it. -webkit- kept for
             // the iOS Safari this layout exists for.
-            ? 'min-h-0 flex-1 max-h-[42vh] space-y-0.5 mb-2 pr-1 [text-shadow:0_1px_3px_rgb(0_0_0/0.85)] [mask-image:linear-gradient(to_bottom,transparent,#000_3.5rem)] [-webkit-mask-image:linear-gradient(to_bottom,transparent,#000_3.5rem)]'
+            ? 'min-h-0 flex-1 max-h-[42vh] space-y-0.5 mb-2 pr-1 [text-shadow:0_1px_3px_rgb(0_0_0/0.85)] [mask-image:linear-gradient(to_bottom,transparent,#000_min(2rem,22%))] [-webkit-mask-image:linear-gradient(to_bottom,transparent,#000_min(2rem,22%))]'
             : watchPanel ? 'min-h-0 flex-1 space-y-1 [overflow-wrap:anywhere]' : 'h-64 space-y-1 mb-3'
         )}
       >
@@ -997,7 +1008,7 @@ export function LivePostChat({ tokenId, streamId: liveStreamId, isOffline = fals
                 <div key={msg.id} className={`flex items-start gap-2 py-1 px-1 rounded-lg${landClass(msg)}`}>
                   <LiveChatAvatar src={face} address={msg.sender_address || undefined} name={who} />
                   <div className="flex-1 min-w-0 text-xs">
-                    <span className="font-semibold text-white"><PersonName address={msg.sender_address} person={{ displayName: msg.sender_display_name, username: msg.sender_username }} fallback={who} /></span>
+                    {moment?.type !== 'follow' && <span className="font-semibold text-white"><PersonName address={msg.sender_address} person={{ displayName: msg.sender_display_name, username: msg.sender_username }} fallback={who} /></span>}
                     {moment?.type === 'gift' ? (
                       <>
                         <span className="text-zinc-400 ml-1.5">
@@ -1062,19 +1073,19 @@ export function LivePostChat({ tokenId, streamId: liveStreamId, isOffline = fals
                       </button>
                     )}
                     <div className="flex items-baseline gap-1.5">
-                      <span className="relative inline-flex items-baseline gap-1 shrink min-w-0 pr-3">
+                      <span style={overlay ? { color: liveNameColor(displayName) } : undefined} className="relative inline-flex items-baseline gap-1 shrink min-w-0 pr-3">
                         {canGiveTo(msg.sender_address) ? (
                           <button
                             type="button"
                             data-give-points-name
                             onClick={() => setGiveTarget({ to: msg.sender_username || msg.sender_address, name: displayName })}
                             title={t('livePoints.give.titleTo', { name: displayName })}
-                            className="text-xs font-semibold text-white truncate max-w-[120px] hover:underline"
+                            className="text-[13px] font-semibold text-inherit truncate max-w-[120px] hover:underline"
                           >
                             <PersonName address={msg.sender_address} person={{ displayName: msg.sender_display_name, username: msg.sender_username }} />
                           </button>
                         ) : (
-                          <span className="text-xs font-semibold text-white truncate max-w-[120px]">
+                          <span className="text-[13px] font-semibold text-inherit truncate max-w-[120px]">
                             <PersonName address={msg.sender_address} person={{ displayName: msg.sender_display_name, username: msg.sender_username }} />
                           </span>
                         )}
@@ -1235,9 +1246,9 @@ export function LivePostChat({ tokenId, streamId: liveStreamId, isOffline = fals
             what you type. Nothing is ever on this row that the viewer is not
             about to use. */}
         <div ref={composeRowRef} className="flex items-end gap-2">
-        <div className="relative flex-1 min-w-0">
+        <div className="relative flex-1 min-w-0" data-live-composer={overlay ? '' : undefined}>
 
-          {replyTo && (
+          {!isOffline && replyTo && (
             <div
               data-keep-dark={overlay ? '' : undefined}
               data-live-reply-quote
@@ -1279,7 +1290,7 @@ export function LivePostChat({ tokenId, streamId: liveStreamId, isOffline = fals
           )}
           <ChatLinkTextarea
             ref={textareaRef}
-            value={newMessage}
+            value={isOffline ? '' : newMessage}
             onChange={(e) => {
               const cursorPos = e.target.selectionStart;
               const val = e.target.value;
@@ -1297,7 +1308,7 @@ export function LivePostChat({ tokenId, streamId: liveStreamId, isOffline = fals
             onFocus={() => setBoxFocused(true)}
             onBlur={() => setBoxFocused(false)}
             readOnly={!isAuthenticated}
-            placeholder={isOffline ? _copy("copy.17529a437b97", { defaultValue: "Chat is offline" }) : !isAuthenticated ? _copy("copy.048ff525a56b", { defaultValue: "Sign in to chat" }) : bannedHere ? t('liveChatModeration.youAreBanned') : muted ? t('liveChatModeration.youAreTimedOut') : replyTo ? t('stories.replyTo', { defaultValue: 'Reply to {{name}}', name: personName({ displayName: replyTo.sender_display_name, username: replyTo.sender_username }) }) : _copy("copy.71cbad2cda40", { defaultValue: "Type…" })}
+            placeholder={isOffline ? _copy("copy.a5813ef6159a", { defaultValue: "Stream ended" }) : !isAuthenticated ? _copy("copy.048ff525a56b", { defaultValue: "Sign in to chat" }) : bannedHere ? t('liveChatModeration.youAreBanned') : muted ? t('liveChatModeration.youAreTimedOut') : replyTo ? t('stories.replyTo', { defaultValue: 'Reply to {{name}}', name: personName({ displayName: replyTo.sender_display_name, username: replyTo.sender_username }) }) : t('stories.saySomething', 'Say something…')}
             disabled={isOffline || bannedHere || muted}
             data-live-chat-box
             className={cn(
@@ -1307,7 +1318,7 @@ export function LivePostChat({ tokenId, streamId: liveStreamId, isOffline = fals
                 : (showInlinePoints ? 'pr-20' : showSend || !overlay ? 'pr-14' : 'pr-4'),
               replyTo && '!pt-9',
               overlay
-                ? 'min-h-[46px] rounded-xl border-white/15 bg-black/40 py-3 pl-4 backdrop-blur-md placeholder:text-white/50'
+                ? 'min-h-[46px] rounded-[24px] border-white/15 bg-black/60 py-3 pl-4 backdrop-blur-md placeholder:text-white/80'
                 : 'min-h-[46px] rounded-xl border-white/10 bg-white/5 py-3 placeholder:text-zinc-500'
             )}
             rows={1}
@@ -1339,14 +1350,16 @@ export function LivePostChat({ tokenId, streamId: liveStreamId, isOffline = fals
               />
             )}
             {canPickEmoji && (
-              <EmojiPicker
-                label={t('emojiPicker.tabEmoji', { defaultValue: 'Emoji' })}
-                overVideo={overlay}
-                onEmojiSelect={(emoji) => {
-                  setNewMessage((draft) => draft + emoji);
-                  mention.handleClose();
-                }}
-              />
+              <div data-live-emoji className="contents">
+                <EmojiPicker
+                  label={t('emojiPicker.tabEmoji', { defaultValue: 'Emoji' })}
+                  overVideo={overlay}
+                  onEmojiSelect={(emoji) => {
+                    setNewMessage((draft) => draft + emoji);
+                    mention.handleClose();
+                  }}
+                />
+              </div>
             )}
             {/* No voice notes over a broadcast. The row is the stream's and
                 it is already three buttons and a message box wide; holding

@@ -80,7 +80,7 @@ import { LiveAudienceProfileContext } from '../live/live-audience-profile';
 import { PASS_THROUGH_STYLE, VERTICAL_FRAME_STYLE, VERTICAL_WINDOW_STYLE, verticalCropStyle, type VerticalCrop } from '@/lib/live-overlay/vertical-crop';
 import { LiveClearedLayer } from '../live/LiveClearedLayer';
 import { WatchDiscussion } from '@/components/app/post-stage/WatchDiscussion';
-import { LiveWatchPanelContext, LiveViewerActionsProvider } from '../live/live-viewer-actions';
+import { LiveRoomOfflineContext, LiveWatchPanelContext, LiveViewerActionsProvider } from '../live/live-viewer-actions';
 import { useLiveClip } from '../live/ClipButton';
 import { ReactingToChip } from '../remix/LazyReactionChips';
 import Scissors from '@/components/ui/cut-icons/trim';
@@ -554,15 +554,17 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
   const [balanceLoading, setBalanceLoading] = useState(false);
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const [portraitLive, setPortraitLive] = useState(false);
+  const [liveRatio, setLiveRatio] = useState(0);
   const updatePortrait = useCallback(() => {
     const video = videoRef.current;
     setPortraitLive(!!video && video.videoWidth > 0 && video.videoHeight > video.videoWidth);
+    setLiveRatio(video?.videoWidth && video.videoHeight ? video.videoWidth / video.videoHeight : 0);
   }, []);
   const setLiveVideoRef = useCallback((video: HTMLVideoElement | null) => {
     videoRef.current?.removeEventListener('resize', updatePortrait);
     videoRef.current = video;
-    if (immersive && !swipeFeed) video?.addEventListener('resize', updatePortrait);
-  }, [immersive, swipeFeed, updatePortrait]);
+    if (immersive) video?.addEventListener('resize', updatePortrait);
+  }, [immersive, updatePortrait]);
   const playbackAllowed = useFeedPlaybackAllowed();
   // The live itself keeps playing with the tab in the background or the
   // window unfocused (see lib/live-background); only a call or leaving the
@@ -2457,6 +2459,12 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
     </div>
   );
 
+  // A contained landscape picture leaves half the spare height below it.
+  // Limit the whole conversation, including the composer, to that band.
+  const pictureRatio = streamEnded ? (replaySize?.key === replayKey ? replaySize?.ratio : 0) : liveRatio;
+  const roomLimit = pictureRatio && pictureRatio > 1 && !cropToVertical && rotation === 'none'
+    ? `clamp(7.5rem, calc(50% - ${50 / pictureRatio}vw - 6px), 45%)`
+    : undefined;
   const card = (
     <div
       style={keyboardFit}
@@ -2663,7 +2671,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
               ref={setLiveVideoRef}
               className={cropToVertical ? 'object-cover' : cn('w-full h-full', coverPortrait ? 'object-cover' : 'object-contain')}
               style={cropToVertical ? verticalCropStyle(cropToVertical) : chatBeside ? CHAT_BESIDE_STYLE : undefined}
-              onLoadedMetadata={immersive && !swipeFeed ? updatePortrait : undefined}
+              onLoadedMetadata={immersive ? updatePortrait : undefined}
               autoPlay
               playsInline
               {...{"webkit-playsinline": ""}}
@@ -2881,7 +2889,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
             <ShopBoardLazy tokenId={stream.tokenId || stream.id} links={stream.shopLinks} listingCount={stream.shopListingCount} />
           </>
         )}
-        {immersive && transportVisible && !chromeHidden && !keyboardOpen &&
+        {immersive && !roomPreview && (transportVisible || (streamEnded && !replayPlaying && !replayBuffering)) && !chromeHidden && !keyboardOpen &&
           (streamEnded ? !!stream.replayUrl : hasPlaybackUrl && !broadcastPaused) && centerControls}
         </GatedMedia>
 
@@ -3044,12 +3052,12 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
             likeCount={stream.likeCount}
             progress={streamEnded && replayClock ? replayClock.position / replayClock.duration : undefined}
             replayDuration={streamEnded ? replayClock?.duration : undefined}
-            onSeek={streamEnded && replayClock ? seekReplay : undefined}
+            onSeek={!keyboardOpen && streamEnded && replayClock ? seekReplay : undefined}
             hidden={chromeHidden}
             streamId={stream.streamId}
             onClose={swipeFeed?.onClose}
             onMinimise={canMinimise ? () => { void minimiseLive('video'); } : undefined}
-            timeshift={timeshift}
+            timeshift={keyboardOpen ? undefined : timeshift}
           />
         )}
       </div>
@@ -3069,6 +3077,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
            the provider rather than floating over the messages. */
         <div
           data-no-navigate
+          style={{ maxHeight: roomLimit }}
           onClick={(e) => e.stopPropagation()}
           className={cn(
             'absolute inset-x-3 bottom-0 z-20 flex max-h-[45%] flex-col justify-end transition-opacity duration-300',
@@ -3106,7 +3115,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
                 dislikeCount={stream.dislikeCount}
                 commentCount={stream.commentCount}
                 tipCount={tipCount}
-                onTip={() => setShowGiftDrawer(true)}
+                onTip={streamEnded ? undefined : () => setShowGiftDrawer(true)}
                 nativeShare={{ title: stream.title }}
                 streamMomentTokenId={streamMomentTokenId}
               />
@@ -3490,5 +3499,9 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
       />
     </div>
   );
-  return <LiveAudienceProfileContext.Provider value={openAudienceProfile}>{card}</LiveAudienceProfileContext.Provider>;
+  return (
+    <LiveAudienceProfileContext.Provider value={openAudienceProfile}>
+      <LiveRoomOfflineContext.Provider value={streamEnded}>{card}</LiveRoomOfflineContext.Provider>
+    </LiveAudienceProfileContext.Provider>
+  );
 }

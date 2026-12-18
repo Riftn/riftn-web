@@ -325,8 +325,8 @@ export function ImmersiveLiveChrome({
           <span className="relative shrink-0" data-live-streamer>
             <button type="button" onClick={openCreatorProfile} aria-label={streamerName} className="block">
               {/* Same broadcast ripple every other live avatar wears. */}
-              <LiveRipple live={!!isLive && !isEnded} className="m-px rounded-avatar">
-                <Avatar className="h-9 w-9">
+              <LiveRipple live={!!isLive && !isEnded} className="m-px rounded-full">
+                <Avatar className="h-9 w-9 !rounded-full ring-[1.5px] ring-white/85">
                   <AvatarImage src={avatar} alt={streamerName} />
                   <AvatarFallback className="bg-zinc-700 text-[12px] font-medium text-white">
                     {streamerName?.[0]?.toUpperCase() || '?'}
@@ -420,7 +420,7 @@ export function ImmersiveLiveChrome({
             {faces.length ? (
               <span className="-ml-1 flex">
                 {faces.map((f, i) => (
-                  <Avatar key={f.address} className={cn('h-[18px] w-[18px] border-[1.5px] border-black/55', i > 0 && '-ml-1.5')}>
+                  <Avatar key={f.address} className={cn('!rounded-full h-[18px] w-[18px] border-[1.5px] border-black/55', i > 0 && '-ml-1.5')}>
                     <AvatarImage src={audienceAvatar(f)} alt="" />
                     <AvatarFallback className="bg-zinc-700 text-[8px] text-white">{audienceName(f)[0]?.toUpperCase()}</AvatarFallback>
                   </Avatar>
