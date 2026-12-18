@@ -1,6 +1,5 @@
 /**
- * Christmas decorations (lib/christmas-decor), loaded only once someone turns
- * them on (xmas-decor-lazy). Overlays never take room or taps: each one is
+ * Christmas decorations (lib/christmas-decor), loaded for the preview or when enabled (xmas-decor-lazy). Overlays never take room or taps: each one is
  * absolutely placed inside the box it decorates, with pointer-events off.
  * Colours come from xmas-decor.css, so monochrome themes get a one-colour set.
  * The app draws the same shapes (components/Christmas/XmasDecor).
@@ -18,26 +17,38 @@ type DecorProps = { className?: string; style?: CSSProperties };
 export function XmasHat({ className, style }: DecorProps) {
   return (
     <svg data-xmas-decor="hat" className={cn('xmas-decor xmas-hat', className)} style={style} viewBox="0 0 32 24" aria-hidden="true">
-      <path className="x-red" d="M3 20Q8 4 20 3Q28 3 29 13L26 14Q24 8 19 9Q14 11 13 20Z" />
-      <path className="x-fold" d="M3 20Q8 4 20 3" fill="none" strokeWidth="1.2" />
-      <rect className="x-trim" x="1" y="17.5" width="17" height="5.5" rx="2.75" strokeWidth=".8" />
-      <circle className="x-trim" cx="27.5" cy="15" r="3.2" strokeWidth=".8" />
+      <path className="x-red" d="M2 19C4 8 10 1 19 1C26 1 29 7 29 14L26 15Q24 10 19 9L21 18Z" />
+      <path className="x-shade" d="M10 18Q18 15 18 7Q25 7 28 14L26 15Q24 11 20 10L21 18Z" />
+      <path className="x-shine" d="M6 13Q10 3 19 3Q12 5 6 13Z" />
+      <path className="x-trim" d="M1 19Q1 17 4 16Q12 14 21 16Q24 17 23 21Q22 23 19 22Q12 21 4 23Q1 23 1 19Z" strokeWidth="1" />
+      <circle className="x-trim" cx="27.5" cy="15" r="3.9" strokeWidth="1" />
     </svg>
   );
 }
 
-/** A string of lights, repeated across whatever width it is given. */
+// Six pendants on a quadratic curve. The pattern starts at the bow so a
+// resize never puts a bulb underneath it.
+const pendants = [1, 2, 3, 3, 2, 1];
+
 export function XmasLights({ className }: DecorProps) {
   const id = `xmas-lights-${useId().replace(/:/g, '')}`;
   return (
     <svg data-xmas-decor="lights" className={cn('xmas-decor xmas-lights', className)} aria-hidden="true">
       <defs>
-        <pattern id={id} width="96" height="10" patternUnits="userSpaceOnUse">
-          <path className="x-wire" d="M0 1.5Q12 7 24 1.5T48 1.5T72 1.5T96 1.5" fill="none" strokeWidth="1" />
-          <circle className="x-b1" cx="12" cy="6.3" r="2" />
-          <circle className="x-b2" cx="36" cy="6.3" r="2" />
-          <circle className="x-b3" cx="60" cy="6.3" r="2" />
-          <circle className="x-b4" cx="84" cy="6.3" r="2" />
+        <pattern id={id} x="50%" width="120" height="12" patternUnits="userSpaceOnUse">
+          <path className="x-wire" d="M0 1Q60 7 120 1" fill="none" />
+          {pendants.map((color, i) => {
+            const t = (i + 0.5) / pendants.length;
+            return (
+              <g key={i} className={`x-b${color}`} transform={`translate(${120 * t} ${1 + 12 * t * (1 - t)}) rotate(${(0.5 - t) * 32})`}>
+                <circle cy="3.5" r="5" opacity=".11" />
+                <circle cy="3.5" r="3.3" opacity=".22" />
+                <path className="x-wire" d="M0 0V2" strokeWidth="2" />
+                <ellipse cy="3.5" rx="1.85" ry="2.55" />
+                <path className="x-glint" d="M-.6 2.5V3.5" strokeLinecap="round" />
+              </g>
+            );
+          })}
         </pattern>
       </defs>
       <rect width="100%" height="100%" fill={`url(#${id})`} />
@@ -45,15 +56,13 @@ export function XmasLights({ className }: DecorProps) {
   );
 }
 
-/** Ribbon bow, flat (no gradients) so it reads on every theme. */
 export function XmasBow({ className, style }: DecorProps) {
   return (
     <svg data-xmas-decor="bow" className={cn('xmas-decor xmas-bow', className)} style={style} viewBox="0 0 120 70" aria-hidden="true">
-      <path className="x-ribbon" d="M60 30C42 6 14 4 12 20C10 36 38 40 60 30Z" strokeWidth="3" />
-      <path className="x-ribbon" d="M60 30C78 6 106 4 108 20C110 36 82 40 60 30Z" strokeWidth="3" />
-      <path className="x-ribbon" d="M56 34L40 66L48 62L52 68L60 38Z" strokeWidth="2.4" />
-      <path className="x-ribbon" d="M64 34L80 66L72 62L68 68L60 38Z" strokeWidth="2.4" />
-      <rect className="x-knot" x="52" y="22" width="16" height="16" rx="5" strokeWidth="3" />
+      <path className="x-shade" d="M55 29Q44 48 22 58L39 57L42 68L60 37L78 68L81 57L98 58Q76 48 65 29Z" />
+      <path className="x-red" fillRule="evenodd" d="M60 26C35 -2 5 -5 5 19S22 52 60 34C98 52 115 43 115 19S85 -2 60 26ZM49 29Q12 10 16 24Q19 37 49 29ZM71 29Q108 10 104 24Q101 37 71 29Z" />
+      <path className="x-shine" d="M11 17Q18 -6 50 21Q21 5 11 17ZM109 17Q102 -6 70 21Q99 5 109 17Z" />
+      <rect className="x-knot" x="50" y="19" width="20" height="22" rx="7" strokeWidth="3" />
     </svg>
   );
 }
