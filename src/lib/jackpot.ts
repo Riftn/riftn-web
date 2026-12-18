@@ -178,3 +178,30 @@ export async function verifyJackpotProof(proof: JackpotProof): Promise<boolean> 
   const index = Number(BigInt(`0x${final}`) % BigInt(participants.length));
   return index === winnerIndex && participants[index] === winner;
 }
+
+export interface JackpotFriend extends JackpotPerson {
+  entered: boolean;
+  invited: boolean;
+}
+
+/** Friends who follow you and you follow back, for the invite picker. */
+export function useJackpotFriends(enabled: boolean) {
+  return useQuery({
+    queryKey: ['jackpot', JACKPOT_SLUG, 'friends'],
+    queryFn: async () => unwrap<{ people: JackpotFriend[]; invitesLeft: number; max: number }>(
+      await apiCall(`${BASE}/friends`, { requiresAuth: true }),
+    ),
+    enabled,
+    staleTime: 30_000,
+  });
+}
+
+export function useInviteToJackpot() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (addresses: string[]) => unwrap<{ sent: number; invitesLeft: number }>(
+      await apiCall(`${BASE}/invite`, { method: 'POST', body: { addresses }, requiresAuth: true }),
+    ),
+    onSettled: () => { void qc.invalidateQueries({ queryKey: ['jackpot', JACKPOT_SLUG, 'friends'] }); },
+  });
+}

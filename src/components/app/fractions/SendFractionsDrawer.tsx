@@ -38,6 +38,9 @@ interface SendFractionsDrawerProps {
   post?: { title?: string; imageUrl?: string; type?: string };
   open: boolean;
   onOpenChange: (v: boolean) => void;
+  /** Fill in the receiver (e.g. the winner of a whole-post sale). */
+  presetTo?: string;
+  presetQuantity?: number;
 }
 
 const wait = (ms: number) => new Promise(resolve => window.setTimeout(resolve, ms));
@@ -62,7 +65,7 @@ function PersonRow({ user, action, onClick }: { user: CoAuthorUser; action?: Rea
   );
 }
 
-export function SendFractionsDrawer({ tokenId, chainId = 8453, post, open, onOpenChange }: SendFractionsDrawerProps) {
+export function SendFractionsDrawer({ tokenId, chainId = 8453, post, open, onOpenChange, presetTo, presetQuantity }: SendFractionsDrawerProps) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
   const me = useContext(AuthContext)?.walletAddress?.toLowerCase() ?? '';
@@ -87,6 +90,12 @@ export function SendFractionsDrawer({ tokenId, chainId = 8453, post, open, onOpe
   useEffect(() => {
     setQuantity(q => Math.min(Math.max(1, q), Math.max(1, sendable)));
   }, [sendable]);
+
+  useEffect(() => {
+    if (!open || !presetTo) return;
+    setTo({ address: presetTo.toLowerCase() });
+    if (presetQuantity) setQuantity(Math.min(presetQuantity, Math.max(1, sendable)));
+  }, [open, presetTo, presetQuantity, sendable]);
 
   useEffect(() => {
     const q = query.trim().replace(/^@/, '');
