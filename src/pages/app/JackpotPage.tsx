@@ -24,6 +24,7 @@ import {
   formatChance, formatTokens, useEnterJackpot, useJackpotCopy, useJackpotPeople, useJackpotProof, useJackpotStatus, verifyJackpotProof,
   type JackpotPerson,
 } from '@/lib/jackpot';
+import { JackpotInvite } from '@/components/app/jackpot/JackpotInvite';
 import { Confetti, Countdown, DrawReel, JackpotTree, PersonAvatar, Snowfall, useCountdown } from '@/components/app/jackpot/JackpotParts';
 
 const PAGE_URL = 'https://riftn.com/jackpot';
@@ -95,6 +96,7 @@ export default function JackpotPage() {
   const [shown, setShown] = useState(20);
   const [confirming, setConfirming] = useState(false);
   const treeSection = useRef<HTMLDivElement>(null);
+  const [inviting, setInviting] = useState(false);
   const enter = useEnterJackpot();
   const clock = useCountdown(data?.drawAt, data?.offset ?? 0);
   const drawn = data?.status === 'drawn' || data?.status === 'paid';
@@ -284,6 +286,11 @@ export default function JackpotPage() {
             ) : null}
 
             {data?.status === 'open' ? <div className="mt-4">{cta()}</div> : null}
+            {data?.status === 'open' && open && isAuthenticated && !data.you?.reason ? (
+              <KitButton variant="quiet" className="mt-2 w-full" onClick={() => setInviting((v) => !v)} data-on-media data-jackpot-invite-open>
+                {tx('inviteButton')}
+              </KitButton>
+            ) : null}
           </div>
         </section>
 
@@ -308,6 +315,8 @@ export default function JackpotPage() {
             </div>
           </PageSection>
         ) : null}
+
+        {inviting && open && isAuthenticated ? <JackpotInvite onClose={() => setInviting(false)} /> : null}
 
         <PageSection title={tx('treeTitle')} className="mt-3" data-jackpot-tree-section>
           <p className="mb-3 text-[13px] leading-snug opacity-75">{tx('treeHint')}</p>

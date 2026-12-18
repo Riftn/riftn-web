@@ -8,6 +8,7 @@
 
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useModerationPreview } from '@/lib/use-moderation-preview';
 import { Bot, Loader2, ShieldAlert } from 'lucide-react';
 import { toast } from 'sonner';
 
@@ -51,12 +52,13 @@ export function parseBannedWords(text: string): string[] {
 }
 
 export function AutoModTab({ community }: AutoModTabProps) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { data, isLoading, error } = useGroupBotSettings(community.id);
   const update = useUpdateGroupBotSettings();
   const [saving, setSaving] = useState<string | null>(null);
   const [wordsDraft, setWordsDraft] = useState('');
   const [minDraft, setMinDraft] = useState('');
+  const preview = useModerationPreview(community.id, i18n?.language, parseBannedWords(wordsDraft), !!data?.automod.block_links);
 
   const serverWords = (data?.automod.banned_words ?? []).join('\n');
   useEffect(() => {
@@ -246,6 +248,17 @@ export function AutoModTab({ community }: AutoModTabProps) {
               onCheckedChange={(next) => save('am-links', { automod: { block_links: next } })}
             />
           </label>
+
+          <div className="space-y-2 px-2.5 py-3">
+            <Input value={preview.sample} maxLength={1000} placeholder={preview.placeholder}
+              aria-label={preview.placeholder} onChange={(e) => preview.change(e.target.value)} />
+            <Button type="button" size="sm" variant="outline" disabled={preview.disabled || saving !== null}
+              onClick={() => void preview.run()}>
+              {preview.busy && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+              {preview.test}
+            </Button>
+            <p aria-live="polite" className="text-sm break-words text-zinc-300">{preview.label}</p>
+          </div>
 
           <label className="flex items-center gap-3 p-2.5 rounded-xl hover:bg-white/[0.06] transition-colors cursor-pointer">
             <span className="flex-1 min-w-0">

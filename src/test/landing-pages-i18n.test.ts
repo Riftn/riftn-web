@@ -7,10 +7,40 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { DEHUB_APP_PAGE } from '@/lib/dehub-app-page.js';
+import { DEHUB_APP_LINKS, DEHUB_APP_PAGE, RIFTN_APP_IDENTITY, riftnStoreGuide } from '@/lib/dehub-app-page.js';
+import { searchCopy, searchDocument } from '../../server/search-copy.js';
 import { STREAM_PAGE } from '@/lib/streamer-page.js';
 
 const EN = JSON.parse(readFileSync(resolve(__dirname, '../i18n/locales/en.json'), 'utf8'));
+
+describe('official Riftn downloads', () => {
+  it('identifies only the official store listings', () => {
+    const stores = [
+      'https://play.google.com/store/apps/details?id=io.dehub.mobile',
+      'https://apps.apple.com/app/id6770382811',
+    ];
+    expect([DEHUB_APP_LINKS.googlePlay, DEHUB_APP_LINKS.appStore]).toEqual(stores);
+    expect(RIFTN_APP_IDENTITY.about.sameAs).toEqual(stores);
+    expect(RIFTN_APP_IDENTITY.significantLink).toEqual(stores);
+    expect(RIFTN_APP_IDENTITY.about.alternateName).not.toContain('Rift Chat');
+  });
+
+  it.each(['en', 'ar', 'es', 'fr', 'nl', 'tr'])('distinguishes the apps in %s', (lang) => {
+    const guide = riftnStoreGuide(lang);
+    if (lang !== 'en') expect(guide.lookup).not.toBe(riftnStoreGuide('en').lookup);
+    expect(guide.lookup).toContain('DeLabs LTD');
+    expect(guide.lookup).toContain('Google Play');
+    expect(guide.question).toContain('Rift Chat');
+    expect(guide.answer).toContain('Rift Communications LLC');
+    const { path, title, description } = DEHUB_APP_PAGE;
+    const result = searchCopy(path, lang, title, description);
+    expect(result.title).toContain('Riftn');
+    expect(result.title).not.toContain('Rift Chat');
+    const html = searchDocument('<title>Old</title><meta name="description" content="Old">', path, lang);
+    expect(html).toContain(result.title.replace(/&/g, '&amp;'));
+    expect(html).toContain(result.description);
+  });
+});
 
 describe('landing page copy in en.json matches the crawler copy', () => {
   it('/dehub-app', () => {
