@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next';
 import i18n from '@/i18n';
 import { useFormDraft } from '@/hooks/use-form-draft';
 import { Loader2, ImagePlus, MonitorPlay, ScreenShare, Cable, Users } from "lucide-react";
+import { primeSpeech } from '@/hooks/dub-preference';
 import { Switch } from "@/components/ui/switch";
 import Radio from "@/components/ui/cut-icons/live";
 import Copy from "@/components/ui/cut-icons/copy";
@@ -785,6 +786,7 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream, ini
 
   const handleStartStream = async () => {
     if (screenInApp) return;
+    primeSpeech();
     if (!title.trim()) {
       toast.error(t('goLive.enterTitle'));
       return;

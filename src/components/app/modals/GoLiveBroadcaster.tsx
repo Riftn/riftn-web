@@ -105,6 +105,7 @@ import { useStreamAudience } from '@/hooks/use-stream-audience';
 import { BroadcasterViewersSheet } from '@/components/app/live/BroadcasterViewersSheet';
 import { LiveReactionFlow } from '@/components/app/live/LiveReactionFlow';
 import { HostGiftEffects } from '@/components/app/live/HostGiftEffects';
+import { useHostTipSpeech } from '@/hooks/use-host-tip-speech';
 import { overlayOwnsCelebration } from '@/lib/live-overlay/built-in';
 import { createLogger } from '@/lib/logger';
 import {
@@ -2458,6 +2459,7 @@ export function GoLiveBroadcaster({
     staleTime: 30_000,
   });
   const burnWidgets = myOverlay?.renderIn === 'video';
+  useHostTipSpeech(streamId, onAir, myOverlay?.controls?.readAloudMuted);
   const setBurnWidgets = async (on: boolean) => {
     if (!myOverlay) return;
     try {
