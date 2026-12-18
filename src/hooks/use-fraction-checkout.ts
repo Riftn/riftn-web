@@ -280,17 +280,39 @@ export function isFreeClaim(trade: Pick<FractionTrade, 'price_per_fraction' | 't
   return Number(trade.price_per_fraction) === 0 && Number(trade.total_dhb) === 0 && !trade.tx_hash;
 }
 
+const SENT_KEY = (tradeId: string) => `riftn.fractionDelivery.${tradeId}`;
+function rememberSend(tradeId: string, hash: string) {
+  try { localStorage.setItem(SENT_KEY(tradeId), hash); } catch { /* private mode */ }
+}
+function rememberedSend(tradeId: string): string | null {
+  try { return localStorage.getItem(SENT_KEY(tradeId)); } catch { return null; }
+}
+
 /**
- * The send that already delivered this trade, when the seller no longer holds
- * enough to send it again. Covers a send whose read-back failed: approving a
- * second time used to try the transfer again and fail on an empty balance.
+ * The send that already delivered this trade. Checked before EVERY send, not
+ * only when the seller ran short: a second approve after a slow or failed
+ * read-back sent the fractions twice (post 9621, 300 went out two times).
+ * First the hash this device recorded the moment the send went out, then any
+ * on-chain send from seller to buyer of at least this amount made after the
+ * trade started that no other trade already counts as its delivery.
  */
 async function earlierDelivery(trade: FractionTrade, seller: string): Promise<string | null> {
+  const remembered = rememberedSend(trade.id);
+  if (remembered) return remembered;
   const chainId = trade.chain_id || 8453;
-  const { getFractionBalance, findEarlierSend } = await import('@/lib/api/token-holders');
-  const balance = await getFractionBalance(seller, trade.token_id, chainId);
-  if (balance === null || balance >= Number(trade.quantity)) return null;
-  return findEarlierSend(trade.token_id, seller, trade.buyer_address, Number(trade.quantity), chainId);
+  const { findEarlierSend } = await import('@/lib/api/token-holders');
+  const { data } = await supabase
+    .from('fraction_trades')
+    .select('delivery_tx_hash')
+    .eq('token_id', trade.token_id)
+    .eq('buyer_address', trade.buyer_address)
+    .neq('id', trade.id)
+    .not('delivery_tx_hash', 'is', null);
+  const exclude = ((data ?? []) as { delivery_tx_hash: string | null }[]).map((row) => row.delivery_tx_hash || '');
+  return findEarlierSend(trade.token_id, seller, trade.buyer_address, Number(trade.quantity), chainId, {
+    after: trade.created_at,
+    exclude,
+  });
 }
 
 /**
@@ -327,6 +349,8 @@ export function useSettleTrade() {
         (trade.chain_id || 8453) as ChainId,
       );
       if (!result?.hash) throw new Error(_translateCopy("copy.1f204df4182c", { defaultValue: "Transaction was not submitted" }));
+      // Recorded before the read-back, so a retry confirms this send instead of sending again.
+      rememberSend(trade.id, result.hash);
 
       return confirmWithRetry<{ success: boolean; trade: FractionTrade }>(
         { action: 'deliver', tradeId: trade.id },

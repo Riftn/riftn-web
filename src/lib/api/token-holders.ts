@@ -339,6 +339,8 @@ export async function findEarlierSend(
   to: string,
   quantity: number,
   chainId: number = 8453,
+  /** Only sends made after this moment (the trade's start), and never these hashes (other trades' deliveries). */
+  opts: { after?: string | Date; exclude?: string[] } = {},
 ): Promise<string | null> {
   const contractAddress = DEHUB_CONTRACTS[chainId];
   if (!contractAddress) return null;
@@ -369,7 +371,17 @@ export async function findEarlierSend(
       }
     }
     sends.sort((a, b) => (a.block > b.block ? -1 : a.block < b.block ? 1 : 0));
-    return sends.find((s) => s.moved >= BigInt(quantity))?.hash ?? null;
+    const skip = new Set((opts.exclude ?? []).filter(Boolean).map((h) => h.toLowerCase()));
+    const afterMs = opts.after ? new Date(opts.after).getTime() - 120_000 : null;
+    for (const send of sends) {
+      if (send.moved < BigInt(quantity) || skip.has(send.hash.toLowerCase())) continue;
+      if (afterMs !== null) {
+        const block = await client.getBlock({ blockNumber: send.block });
+        if (Number(block.timestamp) * 1000 < afterMs) return null; // newest first: everything older is too old
+      }
+      return send.hash;
+    }
+    return null;
   } catch {
     return null;
   }

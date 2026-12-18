@@ -74,6 +74,18 @@ export function useFollowGroups() {
     }));
   }, [commit]);
 
+  /** Put several people on a list at once (already there = unchanged). */
+  const addMembers = useCallback((id: string, addresses: string[]) => {
+    const add = addresses.map(a => a.toLowerCase());
+    commit(readGroups().map(g => (g.id === id ? { ...g, members: [...new Set([...g.members, ...add])] } : g)));
+  }, [commit]);
+
+  /** Take several people off a list at once. Never unfollows anyone. */
+  const removeMembers = useCallback((id: string, addresses: string[]) => {
+    const drop = new Set(addresses.map(a => a.toLowerCase()));
+    commit(readGroups().map(g => (g.id === id ? { ...g, members: g.members.filter(m => !drop.has(m)) } : g)));
+  }, [commit]);
+
   /**
    * Favorites is an ordinary list with a fixed id, made on the first star, so
    * it filters the Following feed like any other list.
@@ -104,5 +116,5 @@ export function useFollowGroups() {
     commit(current);
   }, [commit]);
 
-  return { groups, createGroup, renameGroup, deleteGroup, toggleMember, toggleFavorite, moveGroup };
+  return { groups, createGroup, renameGroup, deleteGroup, toggleMember, addMembers, removeMembers, toggleFavorite, moveGroup };
 }
