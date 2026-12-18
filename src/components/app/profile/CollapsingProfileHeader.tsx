@@ -2,6 +2,7 @@ import { PageHeader } from '@/components/app/PageHeader';
 import { useAppTheme } from '@/contexts/ThemeContext';
 import { cn } from '@/lib/utils';
 import './profile-collapse.css';
+import { ScrollerProfileMenu } from './ScrollerProfileMenu';
 
 /** Floating Back over the cover (on a squared glass chip, so it reads on
  *  white banners too) until the tabs row pins and carries its own
@@ -10,6 +11,7 @@ export function CollapsingProfileHeader({ tabsPinned = false }: { tabsPinned?: b
   const { theme } = useAppTheme();
   return (
     <div className="profile-collapse-anchor">
+      {theme === 'scroller' && !tabsPinned && <ScrollerProfileMenu />}
       <div data-profile-collapse data-tabs-pinned={tabsPinned} className="profile-collapse-bar" aria-hidden={tabsPinned}>
         {!tabsPinned && (
           <PageHeader overlay plainBack className={cn(

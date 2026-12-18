@@ -1596,6 +1596,12 @@
     "seoTitle": "Ta semaine : vues, j’aime et pourboires | Riftn",
     "seoDescription": "Vois les vues, j’aime et pourboires de tes publications Riftn cette semaine, jour par jour, par rapport à la semaine dernière."
   },
+  "profileDrawer": {
+    "profileMenu": "Menu du profil",
+    "personalTools": "Outils personnels",
+    "creationTools": "Outils de création et d’entreprise",
+    "settingsPrivacy": "Paramètres et confidentialité"
+  },
   "nav": {
     "nftMarket": "NFT et fractions",
     "dropToPinHome": "Déposez ici pour épingler à l'accueil",
