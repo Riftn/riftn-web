@@ -45,6 +45,7 @@ import { PageBody } from "@/components/app/page-kit/PageKit";
 import { trackEvent } from "@/lib/analytics";
 import { AffiliateGuideCard } from "@/components/app/affiliate/AffiliateGuideCard";
 import { BulkInviteCard } from "@/components/app/affiliate/BulkInviteCard";
+import { InviteCodeClaimCard } from "@/components/app/affiliate/InviteCodeClaimCard";
 
 import { formatCount } from '@/lib/format-count';
 import { personName, someone } from '@/lib/person-name';
@@ -209,6 +210,7 @@ function WalletAffiliatePage({ wallet }: { wallet: string | null }) {
         <AuthGate description={_copy("copy.ac2b28aec04a", { defaultValue: "You need a Riftn account to access the affiliate programme." })} />
       ) : (
         <PageBody className="mx-auto max-w-5xl pt-6 md:pt-10">
+          <InviteCodeClaimCard className="mx-auto w-full max-w-2xl" />
           <Card data-kit-section className="mx-auto w-full max-w-2xl border-white/10 bg-white/[0.03]">
             <CardContent className="space-y-4 p-4 sm:p-6">
               <div className="flex flex-wrap items-center justify-between gap-2">

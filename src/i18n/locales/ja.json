@@ -5,6 +5,11 @@
     "allHint": "すべてのチャットで自分のメッセージに色を付けます。チャットごとに設定した色が優先されます。",
     "resetTheme": "テーマのデフォルトに戻す"
   },
+  "composerKit": {
+    "discardMoment": "このモーメントを破棄しますか？",
+    "days": "日",
+    "hours": "時間"
+  },
   "chat": {
     "invalidFile": "サポートされていない添付ファイルです。",
     "emptyFile": "このファイルは空です。",
@@ -1209,6 +1214,7 @@
     "themeColor": "テーマカラー",
     "themeColorDesc": "このテーマのカスタムカラーを選びます",
     "themeColorReset": "リセット",
+    "scrollerMono": "白黒",
     "themeColorWhite": "ホワイト",
     "themeColorBlack": "ブラック",
     "themeColorRainbow": "レインボー",
@@ -21395,6 +21401,7 @@
     "kindGroup": "グループ",
     "kindCommunity": "コミュニティ",
     "kindDirect": "ダイレクト",
+    "unread": "未読",
     "tooMany": "タブは最大 10 個までです",
     "deleted": "{{name}} を削除しました"
   },

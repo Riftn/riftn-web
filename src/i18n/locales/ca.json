@@ -5,6 +5,11 @@
     "allHint": "Acoloreix els teus missatges a tots els xats. El color propi d'un xat continua tenint prioritat.",
     "resetTheme": "Restableix el valor per defecte del tema"
   },
+  "composerKit": {
+    "discardMoment": "Vols descartar aquest moment?",
+    "days": "Dies",
+    "hours": "Hores"
+  },
   "chat": {
     "invalidFile": "Adjunt de xat no compatible.",
     "emptyFile": "Aquest fitxer és buit.",
@@ -1060,6 +1065,7 @@
     "themeColor": "Color del tema",
     "themeColorDesc": "Tria un color personalitzat per a aquest tema",
     "themeColorReset": "Restableix",
+    "scrollerMono": "Blanc i negre",
     "themeColorWhite": "Blanc",
     "themeColorBlack": "Negre",
     "themeColorRainbow": "Arc de Sant Martí",
@@ -21460,6 +21466,7 @@
     "kindGroup": "Agrupar",
     "kindCommunity": "Comunitat",
     "kindDirect": "Directe",
+    "unread": "No llegits",
     "tooMany": "Pots tenir fins a 10 pestanyes",
     "deleted": "S'ha eliminat {{name}}"
   },

@@ -1,3 +1,5 @@
+@import './media-layouts.css';
+
 html[data-theme="scroller"] {
   --background: 0 0% 0%;
   --foreground: 0 0% 100%;
@@ -17,15 +19,19 @@ html[data-theme="scroller"] {
   --scroller-raised: #242427;
   --scroller-line: #343438;
   --scroller-selection: color-mix(in srgb, var(--scroller-accent) 12%, #151517);
-  --primary: var(--scroller-hsl, 79 100% 61%);
-  --primary-foreground: 0 0% 0%;
-  --ring: var(--scroller-hsl, 79 100% 61%);
-  --scroller-accent: var(--scroller-color, #c1ff39);
+  /* The accent is the picked colour, or black and white (the default). What
+     sits on it takes --scroller-on-accent: black or white from the accent's
+     brightness (ThemeContext), so every pick reads. */
+  --primary: var(--scroller-hsl, 0 0% 100%);
+  --primary-foreground: var(--scroller-on-accent-hsl, 0 0% 0%);
+  --ring: var(--scroller-hsl, 0 0% 100%);
+  --scroller-accent: var(--scroller-color, #fff);
+  --scroller-ink-on: var(--scroller-on-accent, #000);
   --tint-accent: var(--scroller-accent);
   --kit-primary-bg: var(--scroller-accent);
-  --kit-primary-ink: #000;
+  --kit-primary-ink: var(--scroller-ink-on);
   --kit-chip-active-bg: var(--scroller-accent);
-  --kit-chip-active-ink: #000;
+  --kit-chip-active-ink: var(--scroller-ink-on);
   --kit-chip-ink: #eee;
   --kit-chip-bg: #1c1c1e;
   --kit-square-bg: #262628;
@@ -203,7 +209,7 @@ html[data-theme="scroller"] {
 html[data-theme="scroller"]:has(.scroller-empty) [data-bottom-nav] { z-index: 61; }
 body:has(> .scroller-empty) :is([data-feed-nav-outer], [data-mobile-header]) { visibility: hidden; }
 .scroller-follow { position: absolute; bottom: -9px; left: 9px; border-radius: 50%; width: 22px; height: 22px; font: bold 20px/22px sans-serif; }
-.scroller-follow, html[data-theme="scroller"] [data-live-follow] { background: var(--scroller-accent); color: black; }
+.scroller-follow, html[data-theme="scroller"] [data-live-follow] { background: var(--scroller-accent); color: var(--scroller-ink-on); }
 html[data-theme="scroller"] [data-bottom-nav] { padding: 0 0 env(safe-area-inset-bottom); background: #000; }
 html[data-theme="scroller"] [data-bottom-nav] nav { max-width: 540px; background: #000; border: none; box-shadow: none; border-radius: 0; }
 html[data-theme="scroller"] [data-bottom-nav] nav > div:first-child { height: 60px; }
@@ -214,9 +220,9 @@ html[data-theme="scroller"] [data-bottom-nav] [data-nav-active] .scroller-label 
 html[data-theme="scroller"] [data-bottom-nav] a:not([data-nav-active]) .scroller-label { color: #b6b6bd; }
 html[data-theme="scroller"] [data-nav-create] { border-radius: 12px; width: 46px; height: 36px; background: var(--scroller-accent) !important; }
 html[data-theme="scroller"] [data-nav-create] > div { display: none; }
-html[data-theme="scroller"] [data-nav-create] svg { color: black !important; }
+html[data-theme="scroller"] [data-nav-create] svg { color: var(--scroller-ink-on) !important; }
 html[data-theme="scroller"] [data-comment-sheet] { height: 59%; background: #1c1c1e; border-radius: 18px 18px 0 0; }
-html[data-theme="scroller"] [data-comment-sheet] button[type=submit]:enabled { background: var(--scroller-accent); color: black; border-radius: 50%; }
+html[data-theme="scroller"] [data-comment-sheet] button[type=submit]:enabled { background: var(--scroller-accent); color: var(--scroller-ink-on); border-radius: 50%; }
 html[data-theme="scroller"] [data-slide-author] button > span:last-child { color: white; font-size: 16px; font-weight: 700; }
 html[data-theme="scroller"] [data-scroller-rail] svg:not([data-lucide]) { width: 26px; height: 26px; }
 html[data-theme="scroller"] [data-shorts-seek-slot] .origin-left { background-color: var(--scroller-accent); }
@@ -226,7 +232,7 @@ html[data-theme="scroller"] [data-shorts-seek-slot] .origin-left { background-co
 
 html[data-theme="scroller"] [data-room-tip] {
   order: 3; width: auto; min-width: 64px; padding: 0 10px; border-radius: 24px;
-  background: var(--scroller-accent); color: black; gap: 4px; font-size: 13px; font-weight: 700;
+  background: var(--scroller-accent); color: var(--scroller-ink-on); gap: 4px; font-size: 13px; font-weight: 700;
 }
 html[data-theme="scroller"] [data-room-tip]::after { content: attr(aria-label); }
 html[data-theme="scroller"] [data-live-chat-box] { border-radius: 24px; background: #15151588; }
@@ -352,7 +358,7 @@ html[data-theme="scroller"]:has([data-scroller-dock]) [data-bottom-nav] {
   .scroller-menu > :is(a,button) { margin-block: 3px; }
   .scroller-menu > :is(a,button) svg { width: 21px; height: 21px; }
   .scroller-menu { border-right: 1px solid #ffffff14; }
-  .scroller-menu > button.scroller-login { margin-top: 12px; justify-content: center; background: var(--scroller-accent); color: black; }
+  .scroller-menu > button.scroller-login { margin-top: 12px; justify-content: center; background: var(--scroller-accent); color: var(--scroller-ink-on); }
   .scroller-menu:not([data-compact]) .scroller-login svg { display: none; }
   .scroller-menu[data-compact] :is(span,input) { display: none; }
   .scroller-menu[data-compact] .scroller-brand { height: auto; flex-direction: column; gap: 0; }
@@ -458,7 +464,7 @@ html[data-theme="scroller"] .scroller-drawer {
 }
 .scroller-options a { justify-content: start; background: transparent; }
 .scroller-options a svg { flex-shrink: 0; }
-.scroller-options [aria-pressed=true] { background: var(--scroller-accent); color: #000; }
+.scroller-options [aria-pressed=true] { background: var(--scroller-accent); color: var(--scroller-ink-on); }
 .scroller-shortcuts { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin: 0 4px 8px; }
 .scroller-shortcuts button { flex-direction: column; padding: 12px 4px; font-size: 12px; }
 .scroller-shortcuts button[aria-pressed=true] { color: var(--scroller-accent); }
@@ -568,8 +574,10 @@ html[data-theme="scroller"] :is([data-glass-page], [data-main-panel], [data-them
     caret-color: var(--scroller-accent);
   }
   & :is(input, textarea)::placeholder { color: #aaaab2; opacity: 1; }
-  & [role="tablist"] [role="tab"][aria-selected="true"] {
-    box-shadow: inset 0 -3px var(--scroller-accent);
+  /* Settings' icon tabs already sit on the sliding tile: an underline on
+     those rounded keys read as a shadow under the icon. */
+  & [role="tablist"]:not([data-settings-tabs]) [role="tab"][aria-selected="true"] {
+    box-shadow: inset 0 -3px var(--scroller-accent-ink, var(--scroller-accent));
     font-weight: 650;
   }
 }
@@ -599,7 +607,7 @@ html[data-theme="scroller"] {
     &[data-button-variant="default"]:not(:disabled, [aria-disabled="true"]),
     &[data-fc-follow]:enabled {
       background: var(--scroller-accent);
-      color: #000;
+      color: var(--scroller-ink-on);
     }
     &:active:not(:disabled) { filter: brightness(.85); }
   }
@@ -611,7 +619,7 @@ html[data-theme="scroller"] {
     &::after {
       height: 3px;
       bottom: 0;
-      background: var(--scroller-accent);
+      background: var(--scroller-accent-ink, var(--scroller-accent));
       box-shadow: none;
     }
   }
@@ -630,7 +638,7 @@ html[data-theme="scroller"] {
       &[aria-selected="true"] {
         color: hsl(var(--foreground));
         font-weight: 700;
-        box-shadow: inset 0 -3px var(--scroller-accent);
+        box-shadow: inset 0 -3px var(--scroller-accent-ink, var(--scroller-accent));
       }
     }
   }
@@ -691,6 +699,14 @@ html[data-theme="scroller"][data-system-tone="light"]:not(#_):not(#_):not(#_):no
     box-shadow: none !important;
     color: var(--scroller-ink);
   }
+  /* Every surface here is solid, so a blur behind it is never seen, but the
+     sticky headers and pills still re-blurred the feed on every scrolled
+     frame, which is what made scrolling lag. Slides over video keep theirs. */
+  & :is([data-kit-pill], [data-kit-square], [data-menu-tile], [data-menu-chip], [data-chat-search-pill], [data-comment-field],
+        [data-feed-nav-outer], [data-mobile-header], [data-page-bento], [data-kit-island], [data-glass-page], [class*="backdrop-blur"]):not([data-on-media], [data-on-media] *, [data-keep-dark], [data-scroller-stack] *) {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
   & :is([data-sidebar-glass-surface], [data-menu-account-list], [data-menu-folder-open], [data-chat-options-menu], [data-chat-hold-sheet], [data-chat-tab-sheet], [data-comment-sheet], [data-theme-overlay]) {
     background-color: #fff !important;
     border-color: var(--scroller-line) !important;
@@ -720,7 +736,7 @@ html[data-theme="scroller"][data-system-tone="light"]:not(#_):not(#_):not(#_):no
     background-color: var(--scroller-selection) !important;
     box-shadow: inset 0 -2px var(--scroller-accent-ink);
   }
-  & :is([data-kit-tabs], [data-comment-tabs], [data-menu-tabs], [data-chat-tabs], [role="tablist"]) :is([aria-selected="true"], [data-state="active"]) {
+  & :is([data-kit-tabs], [data-comment-tabs], [data-menu-tabs], [data-chat-tabs], [role="tablist"]):not([data-settings-tabs]) :is([aria-selected="true"], [data-state="active"]) {
     box-shadow: inset 0 -3px var(--scroller-accent-ink);
     color: var(--scroller-ink);
   }
@@ -748,7 +764,7 @@ html[data-theme="scroller"][data-system-tone="light"]:not(#_):not(#_):not(#_):no
   & [data-bottom-nav] nav { border: none !important; }
   & [data-bottom-nav] a:not([data-nav-active]) :is(.scroller-label, svg) { color: #55555d !important; }
   & [data-bottom-nav] [data-nav-active] :is(.scroller-label, svg) { color: var(--scroller-ink) !important; }
-  & [data-bottom-nav] [data-nav-create] svg { color: #000 !important; }
+  & [data-bottom-nav] [data-nav-create] svg { color: var(--scroller-ink-on) !important; }
   & [data-bottom-nav] :is([data-glass-indicator], [data-active="true"], [aria-current="page"]):not([data-nav-create]) { background: transparent !important; box-shadow: none !important; border-color: transparent !important; }
 
   /* Desktop Scroller shell. */
@@ -785,7 +801,7 @@ html[data-theme="scroller"][data-system-tone="light"]:not(#_):not(#_):not(#_):no
   & .scroller-drawer-head [aria-pressed=true] { color: var(--scroller-ink); box-shadow: inset 0 -3px var(--scroller-accent-ink); }
   & :is(.scroller-options :is(button, a), .scroller-shortcuts button) { background: #f1f1f3; color: var(--scroller-ink); }
   & .scroller-options a { background: transparent; }
-  & .scroller-options [aria-pressed=true] { background: var(--scroller-accent); color: #000; }
+  & .scroller-options [aria-pressed=true] { background: var(--scroller-accent); color: var(--scroller-ink-on); }
   & .scroller-shortcuts button[aria-pressed=true] { color: var(--scroller-accent-ink); }
   & :is(.scroller-options .scroller-links, .scroller-volume) { border-color: var(--scroller-line); }
 }

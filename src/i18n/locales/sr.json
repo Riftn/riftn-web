@@ -5,6 +5,11 @@
     "allHint": "Боји ваше поруке у сваком ћаскању. Сопствена боја ћаскања и даље има предност.",
     "resetTheme": "Врати на подразумевану боју теме"
   },
+  "composerKit": {
+    "discardMoment": "Одбацити овај тренутак?",
+    "days": "Дани",
+    "hours": "Сати"
+  },
   "chat": {
     "invalidFile": "Неподржан прилог у ћаскању.",
     "emptyFile": "Ова датотека је празна.",
@@ -1189,6 +1194,7 @@
     "themeColor": "Боја теме",
     "themeColorDesc": "Изаберите прилагођену боју за ову тему",
     "themeColorReset": "Ресетуј",
+    "scrollerMono": "Црно-бело",
     "themeColorWhite": "Бела",
     "themeColorBlack": "Црна",
     "themeColorRainbow": "Дуга",
@@ -21366,6 +21372,7 @@
     "kindGroup": "Групиши",
     "kindCommunity": "Заједница",
     "kindDirect": "Директно",
+    "unread": "Непрочитано",
     "tooMany": "Можеш имати највише 10 картица",
     "deleted": "Обрисано: {{name}}"
   },

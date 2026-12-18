@@ -34,7 +34,7 @@ import Vault from "@/components/ui/cut-icons/staking";
 import Map from "@/components/ui/cut-icons/guide";
 import BarChart3 from "@/components/ui/cut-icons/stats";
 import Gamepad2 from "@/components/ui/cut-icons/arcade";
-import { Gem, Gavel, Folder, BookOpen as BooksIcon } from "lucide-react";
+import { Gavel, Folder, BookOpen as BooksIcon } from "lucide-react";
 import MarketBasket from "@/components/ui/cut-icons/market";
 import Megaphone from "@/components/ui/cut-icons/advertising";
 
@@ -97,8 +97,12 @@ export const NAV_ITEMS: NavItem[] = [
   { icon: Handshake, label: 'Affiliate', path: '/affiliate' },
   { icon: Briefcase, label: 'Careers', path: '/app/jobs' },
   { icon: Store, label: 'Stores', path: '/app/stores' },
-  { icon: MarketBasket, label: 'Fractions', path: '/app/fractions' },
-  { icon: Gem, label: 'NFT Market', path: '/fractions?tab=nfts' },
+  // The one market row: NFTs & Fractions. The old separate Market row
+  // (/app/fractions, id fractions.title) folded into it; saved layouts that
+  // still name it map here through lib/nav-order RETIRED_NAV_IDS. NFTs is
+  // the page's default tab, and a bare path keeps link cards and the active
+  // check working; /app/fractions opens the same page.
+  { icon: MarketBasket, label: 'NFT Market', path: '/fractions' },
   { icon: AtSign, label: 'Usernames', path: '/usernames' },
   { icon: Users, label: 'Accounts', path: '/accounts' },
   { icon: Megaphone, label: 'Advertising', path: '/app/ads' },

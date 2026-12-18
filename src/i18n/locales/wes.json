@@ -5,6 +5,11 @@
     "allHint": "E go colour your own messages for every chat. Di colour wey you set inside one chat still dey win.",
     "resetTheme": "Reset am back to theme default"
   },
+  "composerKit": {
+    "discardMoment": "Make we throw dis moment?",
+    "days": "Days",
+    "hours": "Hours"
+  },
   "chat": {
     "invalidFile": "We no fit take dis chat attachment.",
     "emptyFile": "Dis file empty.",
@@ -1161,6 +1166,7 @@
     "themeColor": "Theme Color",
     "themeColorDesc": "Pick wan custom color fo dis theme",
     "themeColorReset": "Reset",
+    "scrollerMono": "Black an white",
     "themeColorWhite": "White",
     "themeColorBlack": "Black",
     "themeColorRainbow": "Rainbow",
@@ -21298,6 +21304,7 @@
     "kindPublic": "Fo ol pipo",
     "kindGroup": "Gruup",
     "kindDirect": "Direk",
+    "unread": "No read yet",
     "tooMany": "You fit get reach 10 tabs",
     "deleted": "{{name}} don delete"
   },

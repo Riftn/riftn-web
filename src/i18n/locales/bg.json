@@ -5,6 +5,11 @@
     "allHint": "Оцветява вашите съобщения във всеки чат. Собственият цвят на чата остава с предимство.",
     "resetTheme": "Върни към цвета по подразбиране на темата"
   },
+  "composerKit": {
+    "discardMoment": "Да се откаже ли този момент?",
+    "days": "Дни",
+    "hours": "Часове"
+  },
   "chat": {
     "invalidFile": "Неподдържан прикачен файл в чата.",
     "emptyFile": "Този файл е празен.",
@@ -1189,6 +1194,7 @@
     "themeColor": "Цвят на темата",
     "themeColorDesc": "Изберете собствен цвят за тази тема",
     "themeColorReset": "Нулиране",
+    "scrollerMono": "Черно-бяло",
     "themeColorWhite": "Бяло",
     "themeColorBlack": "Черно",
     "themeColorRainbow": "Дъга",
@@ -21381,6 +21387,7 @@
     "kindGroup": "Групирай",
     "kindCommunity": "Общност",
     "kindDirect": "Директно",
+    "unread": "Непрочетени",
     "tooMany": "Можете да имате до 10 раздела",
     "deleted": "Изтрит {{name}}"
   },

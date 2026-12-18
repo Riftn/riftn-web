@@ -5,6 +5,11 @@
     "allHint": "ପ୍ରତ୍ୟେକ ଚାଟ୍‌ରେ ଆପଣଙ୍କ ନିଜ ବାର୍ତ୍ତାକୁ ରଙ୍ଗ ଦିଏ। ଚାଟ୍‌ର ନିଜ ରଙ୍ଗ ତଥାପି ପ୍ରାଧାନ୍ୟ ପାଏ।",
     "resetTheme": "ଥିମ୍ ଡିଫଲ୍ଟକୁ ଫେରାନ୍ତୁ"
   },
+  "composerKit": {
+    "discardMoment": "ଏହି ମୁହୂର୍ତ୍ତକୁ ବାତିଲ କରିବେ?",
+    "days": "ଦିନ",
+    "hours": "ଘଣ୍ଟା"
+  },
   "chat": {
     "invalidFile": "ଅସମର୍ଥିତ ଚାଟ୍ ସଂଲଗ୍ନକ।",
     "emptyFile": "ଏହି ଫାଇଲ୍ ଖାଲି ଅଛି।",
@@ -1189,6 +1194,7 @@
     "themeColor": "ଥିମ ରଙ୍ଗ",
     "themeColorDesc": "ଏହି ଥିମ ପାଇଁ ଏକ କଷ୍ଟମ ରଙ୍ଗ ବାଛନ୍ତୁ",
     "themeColorReset": "ରିସେଟ",
+    "scrollerMono": "କଳା ଓ ଧଳା",
     "themeColorWhite": "ଧଳା",
     "themeColorBlack": "କଳା",
     "themeColorRainbow": "ରେନବୋ",
@@ -21363,6 +21369,7 @@
     "kindGroup": "ସମୂହ",
     "kindCommunity": "କମ୍ୟୁନିଟି",
     "kindDirect": "ପ୍ରତ୍ୟକ୍ଷ",
+    "unread": "ଅପଠିତ",
     "tooMany": "ଆପଣ ସର୍ବାଧିକ 10ଟି ଟ୍ୟାବ ରଖିପାରିବେ",
     "deleted": "{{name}} ଡିଲିଟ ହେଲା"
   },

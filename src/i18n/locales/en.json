@@ -1,4 +1,9 @@
 {
+  "composerKit": {
+    "discardMoment": "Discard this moment?",
+    "days": "Days",
+    "hours": "Hours"
+  },
   "hq": {"back": "Back", "cancel": "Cancel loading HQ", "code": "Code", "commits": "commits", "done": "Shipped", "empty": "No matching requests", "enter": "Enter HQ", "full": "Build is busy or the draft is too long. Shorten your message or try again.", "leave": "Exit HQ", "loaded": "Public Build results · Up to 16 per list", "loading": "Loading…", "mirror": "GitHub mirror · Recent commits, not deployment status", "move": "Drag to look · Move with arrows or WASD", "native": "Start a voice or text draft", "no3d": "3D unavailable. Choose a name to open their desk.", "prompt": "Describe a change for the team…", "queue": "Queued", "requests": "Requests", "review": "Review in Build", "summary": "Overview", "talk": "Talk to", "travel": "Visit a desk", "unavailable": "Unavailable"},
   "market": {"rankings": "Rankings"},
   "shortsLayout": {"side": "Shorts buttons on the side"},
@@ -2127,6 +2132,7 @@
     "themeColor": "Theme Color",
     "themeColorDesc": "Pick a custom color for this theme",
     "themeColorReset": "Reset",
+    "scrollerMono": "Black and white",
     "themeColorWhite": "White",
     "themeColorBlack": "Black",
     "themeColorRainbow": "Rainbow",
@@ -24975,6 +24981,7 @@
     "kindGroup": "Group",
     "kindCommunity": "Community",
     "kindDirect": "Direct",
+    "unread": "Unread",
     "tooMany": "You can have up to 10 tabs",
     "deleted": "Deleted {{name}}"
   },
@@ -26397,6 +26404,7 @@
     "from": "From Public Chat",
     "sent": "Forwarded"
   },
+  "inviteClaim": {"title": "Got an invite code?", "body": "If someone invited you, add their code or link so they get the credit. You can do this in your first 7 days.", "placeholder": "Code or invite link", "add": "Add", "done": "Done. Your inviter now gets the credit.", "unknown": "That code doesn't exist. Check it and try again.", "tooOld": "Invite codes can only be added in your first 7 days.", "already": "You already have an inviter.", "own": "That's your own code.", "failed": "Couldn't add the code. Try again.", "hide": "Hide"},
   "affiliateGuide": {
     "title": "New here? Watch the 2-minute guide",
     "body": "Where your invite link is, how to copy and share it, and what you earn.",

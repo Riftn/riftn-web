@@ -5,6 +5,11 @@
     "allHint": "Ngjyros mesazhet e tua në çdo bisedë. Ngjyra e vetë bisedës ka ende përparësi.",
     "resetTheme": "Rikthe në parazgjedhjen e temës"
   },
+  "composerKit": {
+    "discardMoment": "Të hidhet ky moment?",
+    "days": "Ditë",
+    "hours": "Orë"
+  },
   "chat": {
     "invalidFile": "Bashkëngjitje bisede e pambështetur.",
     "emptyFile": "Ky skedar është bosh.",
@@ -1187,6 +1192,7 @@
     "themeColor": "Ngjyra e temës",
     "themeColorDesc": "Zgjidh një ngjyrë të personalizuar për këtë temë",
     "themeColorReset": "Rivendos",
+    "scrollerMono": "Bardh e zi",
     "themeColorWhite": "E bardhë",
     "themeColorBlack": "E zezë",
     "themeColorRainbow": "Ylber",
@@ -21361,6 +21367,7 @@
     "kindGroup": "GRUPI",
     "kindCommunity": "Komunitet",
     "kindDirect": "Direkt",
+    "unread": "Të palexuara",
     "tooMany": "Mund të kesh deri në 10 skeda",
     "deleted": "{{name}} u fshi"
   },

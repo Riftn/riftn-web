@@ -41,11 +41,14 @@ it('keeps the first Market pin across both spellings and preserves hidden neighb
   expect(sanitiseNavOrder(old)).toEqual(['fractions.title', 'hidden', 'nav.home']);
   expect(applyNavOrder(['nav.home', 'nav.market'], ['fractions.title', 'nav.home'], x => x))
     .toEqual(['nav.market', 'nav.home']);
-  expect(mergeNavOrder(old, ['nav.home', 'nav.market'])).toEqual(['nav.home', 'fractions.title', 'hidden']);
+  expect(mergeNavOrder(old, ['nav.home', 'nav.market'])).toEqual(['nav.home', 'nftMarket.title', 'hidden']);
 });
 
-it('moves Activity pins to Market without hiding Market for a retired Activity preference', () => {
-  expect(sanitiseNavOrder(['nav.activity', 'nav.market'], true)).toEqual(['fractions.title']);
+it('moves Activity and old Market pins to NFTs & Fractions without hiding it for a retired preference', () => {
+  expect(sanitiseNavOrder(['nav.activity', 'nav.market'], true)).toEqual(['nftMarket.title']);
+  expect(sanitiseNavOrder(['fractions.title', 'fractions.tabCollect'], true)).toEqual(['nftMarket.title']);
+  expect(applyNavOrder(['nav.home', 'fractions.tabCollect'], ['fractions.title', 'nav.home'], x => x))
+    .toEqual(['fractions.tabCollect', 'nav.home']);
   expect(sanitiseNavOrder(['nav.activity'], false)).toEqual(['nav.activity']);
   expect(sanitiseNavOrder(['nav.market'], false)).toEqual(['fractions.title']);
 });

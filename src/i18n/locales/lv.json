@@ -5,6 +5,11 @@
     "allHint": "Iekrāso jūsu ziņas katrā tērzēšanā. Tērzēšanas pašas krāsai joprojām ir priekšroka.",
     "resetTheme": "Atiestatīt uz motīva noklusējumu"
   },
+  "composerKit": {
+    "discardMoment": "Atmest šo mirkli?",
+    "days": "Dienas",
+    "hours": "Stundas"
+  },
   "chat": {
     "invalidFile": "Neatbalstīts tērzēšanas pielikums.",
     "emptyFile": "Šis fails ir tukšs.",
@@ -1182,6 +1187,7 @@
     "themeColor": "Motīva krāsa",
     "themeColorDesc": "Izvēlieties šim motīvam savu krāsu",
     "themeColorReset": "Atiestatīt",
+    "scrollerMono": "Melnbalts",
     "themeColorWhite": "Balts",
     "themeColorBlack": "Melns",
     "themeColorRainbow": "Varavīksne",
@@ -21356,6 +21362,7 @@
     "kindGroup": "Grupēt",
     "kindCommunity": "Kopiena",
     "kindDirect": "Tieši",
+    "unread": "Nelasītās",
     "tooMany": "Jums var būt līdz 10 cilnēm",
     "deleted": "Dzēsta {{name}}"
   },

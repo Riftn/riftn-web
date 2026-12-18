@@ -1,4 +1,9 @@
 {
+  "composerKit": {
+    "discardMoment": "Dit moment verwijderen?",
+    "days": "Dagen",
+    "hours": "Uren"
+  },
   "hq": {"back": "Terug", "cancel": "Laden van HQ annuleren", "code": "Code", "commits": "commits", "done": "Uitgebracht", "empty": "Geen overeenkomende verzoeken", "enter": "HQ binnengaan", "full": "Build is bezig of het concept is te lang. Kort je bericht in of probeer het opnieuw.", "leave": "HQ verlaten", "loaded": "Openbare Build-resultaten · Maximaal 16 per lijst", "loading": "Laden…", "mirror": "GitHub-spiegel · Recente commits zonder publicatiestatus", "move": "Sleep om rond te kijken en beweeg met de pijltjes of WASD", "native": "Start een concept met spraak of tekst", "no3d": "3D niet beschikbaar. Kies een naam om het bureau te openen.", "prompt": "Beschrijf een wijziging voor het team…", "queue": "In de wachtrij", "requests": "Verzoeken", "review": "Controleren in Build", "summary": "Overzicht", "talk": "Praat met", "travel": "Bezoek een bureau", "unavailable": "Niet beschikbaar"},
   "market": {"rankings": "Ranglijst"},
   "shortsLayout": {"side": "Shorts-knoppen aan de zijkant"},
@@ -2127,6 +2132,7 @@
     "themeColor": "Themakleur",
     "themeColorDesc": "Kies een eigen kleur voor dit thema",
     "themeColorReset": "Herstellen",
+    "scrollerMono": "Zwart-wit",
     "themeColorWhite": "Wit",
     "themeColorBlack": "Zwart",
     "themeColorRainbow": "Regenboog",
@@ -25252,6 +25258,7 @@
     "kindGroup": "Groep",
     "kindCommunity": "Community",
     "kindDirect": "Direct",
+    "unread": "Ongelezen",
     "tooMany": "Je kunt maximaal 10 tabbladen hebben",
     "deleted": "{{name}} verwijderd"
   },
@@ -26674,6 +26681,7 @@
     "from": "Uit de openbare chat",
     "sent": "Doorgestuurd"
   },
+  "inviteClaim": {"title": "Heb je een uitnodigingscode?", "body": "Heeft iemand je uitgenodigd? Voeg hun code of link toe zodat zij het krijgen. Dit kan in je eerste 7 dagen.", "placeholder": "Code of uitnodigingslink", "add": "Toevoegen", "done": "Klaar. Degene die je uitnodigde krijgt het nu.", "unknown": "Die code bestaat niet. Controleer hem en probeer opnieuw.", "tooOld": "Uitnodigingscodes kun je alleen in je eerste 7 dagen toevoegen.", "already": "Je hebt al iemand die je uitnodigde.", "own": "Dat is je eigen code.", "failed": "Code toevoegen lukte niet. Probeer opnieuw.", "hide": "Verbergen"},
   "affiliateGuide": {
     "title": "Nieuw hier? Bekijk de gids van 2 minuten",
     "body": "Waar je uitnodigingslink staat, hoe je hem kopieert en deelt, en wat je verdient.",

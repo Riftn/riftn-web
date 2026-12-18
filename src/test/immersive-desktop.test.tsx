@@ -85,7 +85,9 @@ it('uses the same watch layout for the feed overlay and a direct video link', ()
   expect(read('pages/app/MessagesPage.tsx')).toContain("const routeBase = standalone ? '/chat' : '/app/messages'");
   expect(read('pages/app/MessagesPage.tsx')).toContain('inline={embedded}');
   expect(read('pages/app/SettingsPage.tsx')).toContain('data-im-categories');
-  expect(read('pages/app/ProfilePage.tsx')).toContain('immersiveChannel || (colourfulTabs && !isTabsStuck)');
+  const profile = read('pages/app/ProfilePage.tsx');
+  expect(profile).toContain("theme === 'immersive' || (colourfulTabs && !isTabsStuck)");
+  expect(profile).toContain('!immersiveChannel && !mediaProfile && <TabBeam');
   const css = read('styles/immersive-desktop.css');
   expect(css).toContain('@media (min-width: 1024px)');
   expect(css).toContain('[data-post-overlay], [data-post-overlay-backdrop]');

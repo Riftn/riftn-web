@@ -5,6 +5,11 @@
     "allHint": "Ka tae ō karere ake i ia kōrerorero. Ko te tae ake o tētahi kōrerorero tonu te toa.",
     "resetTheme": "Tautuhi anō ki te tae taunoa o te kaupapa"
   },
+  "composerKit": {
+    "discardMoment": "Me whakarere tēnei wā?",
+    "days": "Rā",
+    "hours": "Hāora"
+  },
   "chat": {
     "invalidFile": "Kāore e tautokona tēnei tāpiritanga kōrerorero.",
     "emptyFile": "Kei te piako tēnei kōnae.",
@@ -1187,6 +1192,7 @@
     "themeColor": "Tae kaupapa",
     "themeColorDesc": "Tīpakohia he tae whaiaro mō tēnei kaupapa",
     "themeColorReset": "Tautuhi anō",
+    "scrollerMono": "Pango, mā",
     "themeColorWhite": "Mā",
     "themeColorBlack": "Pango",
     "themeColorRainbow": "Āniwaniwa",
@@ -21361,6 +21367,7 @@
     "kindGroup": "Rōpū",
     "kindCommunity": "Hapori",
     "kindDirect": "Tika",
+    "unread": "Kāore anō kia pānuitia",
     "tooMany": "Tae atu ki te 10 ngā ripa ka taea e koe",
     "deleted": "Kua mukua a {{name}}"
   },

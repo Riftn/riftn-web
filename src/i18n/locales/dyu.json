@@ -5,6 +5,11 @@
     "allHint": "Colore vos propres messages dans toutes les discussions. La couleur propre à une discussion reste prioritaire.",
     "resetTheme": "Rétablir la couleur du thème"
   },
+  "composerKit": {
+    "discardMoment": "I bɛ nin waati in bila wa?",
+    "days": "Tile",
+    "hours": "Lɛri"
+  },
   "chat": {
     "invalidFile": "Nin chat fɛn tɛ se ka ta.",
     "emptyFile": "Nin fichiye ye lankolon ye.",
@@ -1051,6 +1056,7 @@
     "themeColor": "Taabolo kulɛri",
     "themeColorDesc": "Kulɛri sugandi i yɛrɛ ma nin taabolo kama",
     "themeColorReset": "Lasegin",
+    "scrollerMono": "Fin ni gwɛ",
     "themeColorWhite": "Jɛman",
     "themeColorBlack": "Fin",
     "themeColorRainbow": "Sankaba kulɛri",
@@ -21449,6 +21455,7 @@
     "kindGroup": "Jɛnkulu",
     "kindCommunity": "Jɛkulu",
     "kindDirect": "Ɲɛgɛnɛman",
+    "unread": "Ma kalan",
     "tooMany": "I bɛ se ka onglet 10 sɔrɔ ka se o ma",
     "deleted": "{{name}} jɔsira"
   },

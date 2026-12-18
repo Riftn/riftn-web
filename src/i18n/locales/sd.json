@@ -5,6 +5,11 @@
     "allHint": "هر چيٽ ۾ توهان جي پنهنجن پيغامن کي رنگ ڏئي ٿو. چيٽ جو پنهنجو رنگ اڃا به ترجيح رکي ٿو.",
     "resetTheme": "ٿيم جي ڊفالٽ تي واپس آڻيو"
   },
+  "composerKit": {
+    "discardMoment": "هي لمحو رد ڪجي؟",
+    "days": "ڏينهن",
+    "hours": "ڪلاڪ"
+  },
   "chat": {
     "invalidFile": "هي چيٽ اٽيچمينٽ سپورٽ ٿيل ناهي.",
     "emptyFile": "هي فائل خالي آهي.",
@@ -1189,6 +1194,7 @@
     "themeColor": "ٿيم ڪلر",
     "themeColorDesc": "هن ٿيم لاءِ ڪسٽم رنگ چونڊيو",
     "themeColorReset": "ري سيٽ",
+    "scrollerMono": "ڪارو ۽ اڇو",
     "themeColorWhite": "اڇو",
     "themeColorBlack": "ڪارو",
     "themeColorRainbow": "قوس قزح",
@@ -21363,6 +21369,7 @@
     "kindGroup": "گروپ",
     "kindCommunity": "ڪميونٽي",
     "kindDirect": "سڌو",
+    "unread": "اڻ پڙهيل",
     "tooMany": "توهان وٽ وڌ ۾ وڌ 10 ٽيبون ٿي سگهن ٿيون",
     "deleted": "{{name}} ختم ڪئي وئي"
   },

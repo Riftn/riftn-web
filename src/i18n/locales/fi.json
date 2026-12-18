@@ -5,6 +5,11 @@
     "allHint": "Värittää omat viestisi jokaisessa keskustelussa. Keskustelun oma väri menee silti edelle.",
     "resetTheme": "Palauta teeman oletus"
   },
+  "composerKit": {
+    "discardMoment": "Hylätäänkö tämä hetki?",
+    "days": "Päivät",
+    "hours": "Tunnit"
+  },
   "chat": {
     "invalidFile": "Chatin liitettä ei tueta.",
     "emptyFile": "Tämä tiedosto on tyhjä.",
@@ -1187,6 +1192,7 @@
     "themeColor": "Teeman väri",
     "themeColorDesc": "Valitse tälle teemalle oma väri",
     "themeColorReset": "Palauta",
+    "scrollerMono": "Mustavalkoinen",
     "themeColorWhite": "Valkoinen",
     "themeColorBlack": "Musta",
     "themeColorRainbow": "Sateenkaari",
@@ -21375,6 +21381,7 @@
     "kindGroup": "Ryhmittele",
     "kindCommunity": "Yhteisö",
     "kindDirect": "Suora",
+    "unread": "Lukemattomat",
     "tooMany": "Sinulla voi olla enintään 10 välilehteä",
     "deleted": "Poistettu {{name}}"
   },

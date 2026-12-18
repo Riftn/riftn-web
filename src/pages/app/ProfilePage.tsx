@@ -203,6 +203,7 @@ export default function ProfilePage() {
   const { theme, themeChoice } = useAppTheme();
   // Colourful (Requests 58430b4a): the open tab row names each tab beside its icon.
   const immersiveChannel = !!useImmersiveDesktop();
+  const mediaProfile = theme === 'scroller' || theme === 'immersive';
   const colourfulTabs = themeChoice === 'colourful';
   // UI-only state managed in orchestrator
   const location = useLocation();
@@ -280,7 +281,8 @@ export default function ProfilePage() {
     data.apiProfile?.defaultProfileView ?? data.apiProfile?.customs?.[PROFILE_VIEW_DEFAULT_KEY],
   );
   const localProfileView = useProfileViewState(hasAccount ? null : profileKey, ownerDefault);
-  const profileView = hasAccount ? {
+  const scrollerView = useProfileViewState(profileKey ? `scroller:${profileKey}` : null, 'grid', data.currentWalletAddress);
+  const profileView = theme === 'scroller' ? scrollerView : hasAccount ? {
     mode: startingProfileView(data.isViewingOwnProfile ? defaultProfileView : ownerDefault, readerProfileView, !!data.isViewingOwnProfile),
     setMode: (mode: ProfileViewMode) => updateSettings(data.isViewingOwnProfile
       ? { default_profile_view: mode }
@@ -434,9 +436,10 @@ export default function ProfilePage() {
   useEffect(() => {
     if (!profileKey) return;
     const previous = appliedDefaultTabFor.current;
-    const sameProfile = previous?.owner === profileKey;
+    const owner = theme === 'scroller' ? `scroller:${profileKey}` : profileKey;
+    const sameProfile = previous?.owner === owner;
     if (sameProfile && previous.entry === location.key) return;
-    appliedDefaultTabFor.current = { owner: profileKey, entry: location.key };
+    appliedDefaultTabFor.current = { owner, entry: location.key };
     if (requestedTab && isProfileTabValue(requestedTab)) {
       if (!linkedPlaylist) setTabContentMinHeight(0);
       setActiveTab(requestedTab);
@@ -444,10 +447,10 @@ export default function ProfilePage() {
     }
     if (sameProfile) return;
     setTabContentMinHeight(0);
-    setActiveTab(parseDefaultProfileTab(
+    setActiveTab(theme === 'scroller' ? 'home' : parseDefaultProfileTab(
       (data.apiProfile?.customs as Record<string, unknown> | undefined)?.defaultProfileTab
     ));
-  }, [profileKey, requestedTab, linkedPlaylist, location.key, data.apiProfile?.customs]);
+  }, [theme, profileKey, requestedTab, linkedPlaylist, location.key, data.apiProfile?.customs]);
 
 
   // Swallow the tab content at the sticky tabs bento's upper rim, exactly
@@ -882,13 +885,14 @@ return () => rail.removeEventListener('wheel', onWheel);
         <div
           data-feed-nav-outer
           data-profile-tabs
+          data-media-tabs={mediaProfile ? theme : undefined}
           ref={profileTabsRef}
           data-joined={isTabsStuck}
           data-nav-hide="off"
           className="sticky z-50 -mx-2 sm:-mx-3 -mb-2 sm:-mb-3 px-2 sm:px-3 pt-1 pb-1"
         >
         <div data-page-bento data-feed-nav data-profile-single-row className={cn('bg-zinc-900 rounded-xl relative p-1', isTabsStuck && 'flex items-center gap-1')} style={{ overflowX: 'clip', overflowClipMargin: '8px' }}>
-          <div data-nav-glass-backdrop aria-hidden />
+          {!mediaProfile && <div data-nav-glass-backdrop aria-hidden />}
           {isTabsStuck && <>
             <div className="relative shrink-0 w-9 h-11">
               <PageHeader overlay plainBack className="!top-1/2 !-translate-y-1/2 !left-0 !right-auto" />
@@ -910,7 +914,7 @@ return () => rail.removeEventListener('wheel', onWheel);
               underline can sit on the row's bottom edge, clear of the counts. */}
           <div className="relative min-w-0 flex-1 overflow-hidden rounded-xl -mb-1 pb-1">
           <div ref={tabsIndicatorLayerRef} className="relative overflow-visible">
-            {!immersiveChannel && <TabBeam rect={profileDragDisplayRect} enableTransition={!isProfileDragging && tabTransition} wide={colourfulTabs && !isTabsStuck} drop={PROFILE_TAB_BEAM_DROP} />}
+            {!immersiveChannel && !mediaProfile && <TabBeam rect={profileDragDisplayRect} enableTransition={!isProfileDragging && tabTransition} wide={colourfulTabs && !isTabsStuck} drop={PROFILE_TAB_BEAM_DROP} />}
             {/* Drag handle overlay */}
             {profileDragDisplayRect.ready && (
               <div
@@ -952,22 +956,26 @@ return () => rail.removeEventListener('wheel', onWheel);
                     className={cn(
                       'relative z-40 flex items-center justify-center rounded-xl transition-[color,opacity] duration-300 text-white',
                       !isActive && 'opacity-60 hover:opacity-90',
-                      immersiveChannel || (colourfulTabs && !isTabsStuck)
+                      theme === 'immersive' || (colourfulTabs && !isTabsStuck)
                         ? 'shrink-0 flex-row gap-1.5 px-3 h-11'
                         // Same tab size as the pinned bar, so the open pill doesn't squeeze them.
                         : cn('flex-col gap-px px-2', isTabsStuck ? 'shrink-0 w-14 h-11' : 'flex-1 min-w-14 h-11'),
                     )}
                   >
-                    {immersiveChannel || (colourfulTabs && !isTabsStuck) ? (
+                    {theme === 'immersive' || (colourfulTabs && !isTabsStuck) ? (
                       <>
-                        <tab.icon data-tab-glyph className="relative z-10 size-[18px] shrink-0" />
+                        {colourfulTabs && <tab.icon data-tab-glyph className="relative z-10 size-[18px] shrink-0" />}
                         <span className="relative z-10 whitespace-nowrap text-sm font-semibold leading-tight">{t(`profile.tabs.${tab.value}`, tab.label)}</span>
-                        {tab.count != null && <span data-cf-tab-count className="relative z-10 text-xs font-medium leading-tight">{formatCount(tab.count)}</span>}
+                        {colourfulTabs && tab.count != null && <span data-cf-tab-count className="relative z-10 text-xs font-medium leading-tight">{formatCount(tab.count)}</span>}
                       </>
                     ) : (
                       <>
-                        <tab.icon data-tab-glyph className="relative z-10 size-7 shrink-0" />
-                        <span className="text-[11px] leading-tight font-medium relative z-10">{tab.count ?? '\u00a0'}</span>
+                        {theme === 'scroller' && tab.value === 'home' ? (
+                          <svg width="22" height="22" viewBox="0 0 22 22" fill="currentColor" aria-hidden>
+                            <path d="M1 1h6v6H1zm7 0h6v6H8zm7 0h6v6h-6zM1 8h6v6H1zm7 0h6v6H8zm7 0h6v6h-6zM1 15h6v6H1zm7 0h6v6H8zm7 0h6v6h-6z" />
+                          </svg>
+                        ) : <tab.icon data-tab-glyph className="relative z-10 size-7 shrink-0" />}
+                        {theme !== 'scroller' && <span className="text-[11px] leading-tight font-medium relative z-10">{tab.count ?? '\u00a0'}</span>}
                       </>
                     )}
                   </button>

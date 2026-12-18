@@ -5,6 +5,11 @@
     "allHint": "ដាក់ពណ៌សាររបស់អ្នកក្នុងការជជែកនីមួយៗ។ ពណ៌ផ្ទាល់របស់ការជជែកនៅតែមានអាទិភាព។",
     "resetTheme": "កំណត់ទៅលំនាំដើមរបស់រចនាប័ទ្មវិញ"
   },
+  "composerKit": {
+    "discardMoment": "បោះបង់ពេលវេលានេះ?",
+    "days": "ថ្ងៃ",
+    "hours": "ម៉ោង"
+  },
   "chat": {
     "invalidFile": "ឯកសារភ្ជាប់ជជែកមិនត្រូវបានគាំទ្រ។",
     "emptyFile": "ឯកសារនេះទទេ។",
@@ -1188,6 +1193,7 @@
     "themeColor": "ពណ៌ស្បែក",
     "themeColorDesc": "ជ្រើសរើសពណ៌ផ្ទាល់ខ្លួនសម្រាប់ស្បែកនេះ",
     "themeColorReset": "កំណត់ឡើងវិញ",
+    "scrollerMono": "ស-ខ្មៅ",
     "themeColorWhite": "ស",
     "themeColorBlack": "ខ្មៅ",
     "themeColorRainbow": "ឥន្ទធនូ",
@@ -21389,6 +21395,7 @@
     "kindGroup": "ក្រុម",
     "kindCommunity": "សហគមន៍",
     "kindDirect": "ផ្ទាល់",
+    "unread": "មិនទាន់អាន",
     "tooMany": "អ្នកអាចមានផ្ទាំងរហូតដល់ 10",
     "deleted": "បានលុប {{name}}"
   },

@@ -5,6 +5,11 @@
     "allHint": "Manome loko ny hafatrao amin'ny resaka rehetra. Ny lokon'ny resaka manokana no mbola manan-danja.",
     "resetTheme": "Avereno amin'ny lokon'ny lohahevitra"
   },
+  "composerKit": {
+    "discardMoment": "Hariana ity fotoana ity?",
+    "days": "Andro",
+    "hours": "Ora"
+  },
   "chat": {
     "invalidFile": "Tsy tohanana ity fanampin-dresaka ity.",
     "emptyFile": "Foana ity rakitra ity.",
@@ -1188,6 +1193,7 @@
     "themeColor": "Lokon'ny lohahevitra",
     "themeColorDesc": "Fidio loko manokana ho an'ity lohahevitra ity",
     "themeColorReset": "Averina",
+    "scrollerMono": "Mainty sy fotsy",
     "themeColorWhite": "Fotsy",
     "themeColorBlack": "Mainty",
     "themeColorRainbow": "Avana",
@@ -21385,6 +21391,7 @@
     "kindGroup": "Vondrona",
     "kindCommunity": "Fiaraha-monina",
     "kindDirect": "Mivantana",
+    "unread": "Tsy voavaky",
     "tooMany": "Afaka manana tab hatramin'ny 10 ianao",
     "deleted": "Voafafa {{name}}"
   },

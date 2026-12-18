@@ -5,6 +5,11 @@
     "allHint": "Ufaka umbala emilayezweni yakho kuzo zonke izingxoxo. Umbala wengxoxo uqobo usawina.",
     "resetTheme": "Setha kabusha kokuzenzakalelayo kwetimu"
   },
+  "composerKit": {
+    "discardMoment": "Lahla lesi sikhathi?",
+    "days": "Izinsuku",
+    "hours": "Amahora"
+  },
   "chat": {
     "invalidFile": "Okunamathiselwe kwengxoxo akusekelwe.",
     "emptyFile": "Leli fayela alinalutho.",
@@ -1188,6 +1193,7 @@
     "themeColor": "Umbala wetimu",
     "themeColorDesc": "Khetha umbala wakho kule timu",
     "themeColorReset": "Setha kabusha",
+    "scrollerMono": "Mnyama nomhlophe",
     "themeColorWhite": "Mhlophe",
     "themeColorBlack": "Mnyama",
     "themeColorRainbow": "Uthingo lwenkosikazi",
@@ -21393,6 +21399,7 @@
     "kindGroup": "Qoqa",
     "kindCommunity": "Umphakathi",
     "kindDirect": "Kuqondile",
+    "unread": "Okungafundiwe",
     "tooMany": "Ungaba namathebhu angafika ku-10",
     "deleted": "Kususwe i-{{name}}"
   },

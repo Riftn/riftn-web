@@ -5,6 +5,11 @@
     "allHint": "ಪ್ರತಿ ಚಾಟ್‌ನಲ್ಲಿ ನಿಮ್ಮ ಸ್ವಂತ ಸಂದೇಶಗಳಿಗೆ ಬಣ್ಣ ನೀಡುತ್ತದೆ. ಚಾಟ್‌ನ ಸ್ವಂತ ಬಣ್ಣಕ್ಕೆ ಇನ್ನೂ ಆದ್ಯತೆ.",
     "resetTheme": "ಥೀಮ್ ಡೀಫಾಲ್ಟ್‌ಗೆ ಮರುಹೊಂದಿಸಿ"
   },
+  "composerKit": {
+    "discardMoment": "ಈ ಕ್ಷಣವನ್ನು ತ್ಯಜಿಸಬೇಕೆ?",
+    "days": "ದಿನಗಳು",
+    "hours": "ಗಂಟೆಗಳು"
+  },
   "chat": {
     "invalidFile": "ಬೆಂಬಲಿತವಲ್ಲದ ಚಾಟ್ ಲಗತ್ತು.",
     "emptyFile": "ಈ ಫೈಲ್ ಖಾಲಿಯಾಗಿದೆ.",
@@ -1188,6 +1193,7 @@
     "themeColor": "ಥೀಮ್ ಬಣ್ಣ",
     "themeColorDesc": "ಈ ಥೀಮ್‌ಗಾಗಿ ಕಸ್ಟಮ್ ಬಣ್ಣ ಆಯ್ಕೆಮಾಡಿ",
     "themeColorReset": "ಮರುಹೊಂದಿಸಿ",
+    "scrollerMono": "ಕಪ್ಪು ಬಿಳುಪು",
     "themeColorWhite": "ಬಿಳಿ",
     "themeColorBlack": "ಕಪ್ಪು",
     "themeColorRainbow": "ಕಾಮನಬಿಲ್ಲು",
@@ -21372,6 +21378,7 @@
     "kindGroup": "ಗುಂಪು",
     "kindCommunity": "ಸಮುದಾಯ",
     "kindDirect": "ನೇರ",
+    "unread": "ಓದದಿರುವುದು",
     "tooMany": "ನೀವು 10 ಟ್ಯಾಬ್‌ಗಳವರೆಗೆ ಹೊಂದಬಹುದು",
     "deleted": "{{name}} ಅಳಿಸಲಾಗಿದೆ"
   },

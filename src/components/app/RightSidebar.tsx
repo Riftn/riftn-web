@@ -1,4 +1,4 @@
-import { memo } from 'react';
+import { lazy, memo, Suspense } from 'react';
 import { motion } from 'framer-motion';
 
 import { DesktopPeopleSearch } from './search/DesktopPeopleSearch';
@@ -9,6 +9,8 @@ import { useIsDesktopViewport } from '@/hooks/use-is-desktop';
 import { useSidebarCollapse } from '@/contexts/SidebarCollapseContext';
 import { cn } from '@/lib/utils';
 import { rightRailVariants } from '@/lib/surface-motion';
+
+const InviteCodeClaimCard = lazy(() => import('./affiliate/InviteCodeClaimCard').then(m => ({ default: m.InviteCodeClaimCard })));
 
 interface RightSidebarProps {
   showSearch?: boolean;
@@ -35,6 +37,7 @@ export const RightSidebar = memo(function RightSidebar({ showSearch = true }: Ri
             for everyone except a member who is mid-walkthrough, and when it
             does render it is the thing that person came back for. */}
         <GettingStartedBento />
+        {!isCollapsed && <Suspense fallback={null}><InviteCodeClaimCard /></Suspense>}
         <TabbedSidePanel />
         <div className="relative -mt-[4px]">
           <WhatsHappening />

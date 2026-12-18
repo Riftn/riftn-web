@@ -20,7 +20,7 @@ export function ppvTokenLabel(symbol?: string | null): string {
 
 /**
  * Stands in for the token word inside a translated string that is drawn with
- * <TokenText>, which swaps it for the coin + "Tokens". Plain-text places
+ * <TokenText>, which swaps it for the coin. Plain-text places
  * (toasts, titles, push) use ppvTokenLabel instead.
  */
 export const TOKEN_MARK = '\u2063';

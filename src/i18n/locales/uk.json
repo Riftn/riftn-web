@@ -5,6 +5,11 @@
     "allHint": "Фарбує ваші повідомлення в кожному чаті. Власний колір чату все одно має перевагу.",
     "resetTheme": "Скинути до кольору теми"
   },
+  "composerKit": {
+    "discardMoment": "Скасувати цей момент?",
+    "days": "Дні",
+    "hours": "Години"
+  },
   "chat": {
     "invalidFile": "Непідтримуване вкладення в чаті.",
     "emptyFile": "Цей файл порожній.",
@@ -1209,6 +1214,7 @@
     "themeColor": "Колір теми",
     "themeColorDesc": "Виберіть власний колір для цієї теми",
     "themeColorReset": "Скинути",
+    "scrollerMono": "Чорно-білий",
     "themeColorWhite": "Білий",
     "themeColorBlack": "Чорний",
     "themeColorRainbow": "Веселка",
@@ -21807,6 +21813,7 @@
     "kindGroup": "Група",
     "kindCommunity": "Спільнота",
     "kindDirect": "Особистий",
+    "unread": "Непрочитані",
     "tooMany": "Можна мати до 10 вкладок",
     "deleted": "{{name}} видалено"
   },

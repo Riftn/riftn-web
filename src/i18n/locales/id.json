@@ -5,6 +5,11 @@
     "allHint": "Mewarnai pesanmu sendiri di setiap obrolan. Warna khusus sebuah obrolan tetap diutamakan.",
     "resetTheme": "Kembalikan ke bawaan tema"
   },
+  "composerKit": {
+    "discardMoment": "Buang momen ini?",
+    "days": "Hari",
+    "hours": "Jam"
+  },
   "chat": {
     "invalidFile": "Lampiran chat tidak didukung.",
     "emptyFile": "File ini kosong.",
@@ -1225,6 +1230,7 @@
     "themeColor": "Warna Tema",
     "themeColorDesc": "Pilih warna khusus untuk tema ini",
     "themeColorReset": "Atur ulang",
+    "scrollerMono": "Hitam putih",
     "themeColorWhite": "Putih",
     "themeColorBlack": "Hitam",
     "themeColorRainbow": "Pelangi",
@@ -21410,6 +21416,7 @@
     "kindGroup": "Grup",
     "kindCommunity": "Komunitas",
     "kindDirect": "Langsung",
+    "unread": "Belum dibaca",
     "tooMany": "Kamu bisa punya hingga 10 tab",
     "deleted": "{{name}} dihapus"
   },
