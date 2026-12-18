@@ -4,6 +4,24 @@ import { shortenCounterPlaceholder } from '@/i18n/counter-placeholders';
 import { formatCount as feedFormatCount, formatViews, parseFormattedCount } from '@/lib/feed-utils';
 
 describe('formatCount', () => {
+  it('initializes the device-locale formatter only on first menu use', async () => {
+    vi.resetModules();
+    const options = { notation: 'compact', maximumFractionDigits: 1 } as const;
+    const expected = new Intl.NumberFormat(undefined, options);
+    const numberFormat = vi.spyOn(Intl, 'NumberFormat');
+    try {
+      const { formatLocalCompactCount } = await import('../format-count');
+      expect(numberFormat).not.toHaveBeenCalled();
+      for (const n of [0, 999, 12345, 6000000]) {
+        expect(formatLocalCompactCount(n)).toBe(expected.format(n));
+      }
+      expect(numberFormat).toHaveBeenCalledOnce();
+      expect(numberFormat).toHaveBeenCalledWith(undefined, options);
+    } finally {
+      numberFormat.mockRestore();
+    }
+  });
+
   it('only constructs the formatter when a count needs compact units', async () => {
     vi.resetModules();
     const numberFormat = vi.spyOn(Intl, 'NumberFormat');
