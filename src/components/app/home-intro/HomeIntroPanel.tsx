@@ -44,7 +44,7 @@ export const SLIDES = [
     get preview() { return _translateCopy("copy.8183e3d8e4f4", { defaultValue: "Instantly monetize, never get deplatformed" }); },
     sub: 'never_deplatformed',
     extra: '99%_revenue',
-    get description() { return _translateCopy("copy.00d9b35a823e", { defaultValue: "Start free without a wallet. Host a show and keep 90% of tips at the standard tier or 99% at Megalodon, before other costs." }); },
+    get description() { return _translateCopy("copy.00d9b35a823e", { defaultValue: "Start free without a wallet. Choose Riftn for live shows with built-in payments or Lens to build your own app. On eligible tips, subscriptions and pay-per-view, the standard 10% fee leaves you 90%. At Megalodon, the 1% fee leaves 99% before other costs. The 20% referral reward applies separately to qualifying activity." }); },
   },
   {
     get title() { return _translateCopy("copy.06d287d1588b", { defaultValue: "No bias or" }); },

@@ -6,7 +6,7 @@ export const socialMediaMonetizationPost: BlogPostType = {
   title: 'How monetization works on social media apps',
   excerpt: 'Follower minimums, activity tests, invitation walls and payout floors for Instagram, TikTok, YouTube, Facebook, X, Snap and Twitch, with the 2026 and 2027 rule changes that reset the numbers.',
   content: `
-A creator earning a tip, selling a subscription and showing an ad is dealing with three different revenue calculations. Compare the same source of income and check which costs come out first.
+**On Riftn, creators keep 90% to 99% of eligible tips, subscriptions and pay-per-view payments before other costs.** The standard platform fee is 10%. At Megalodon it falls to 1%. Ad revenue has separate terms. [Compare creator payout thresholds and pay dates](/guides/creator-payout-thresholds-compared-2026) before counting a balance as cash you can withdraw.
 
 ## What a 100-unit Riftn payment leaves
 
