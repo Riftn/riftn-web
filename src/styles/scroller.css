@@ -71,7 +71,11 @@ html[data-theme="scroller"] {
   scroll-snap-stop: always;
 }
 .scroller-live-pager {
-  --discovery-height: min(50%, max(calc(168px + env(safe-area-inset-top)), 26%));
+  --discovery-height: min(50%, calc(112px + env(safe-area-inset-top, 0px)));
+}
+.scroller-live-picture { height: 100%; }
+.scroller-live-intro + .scroller-live-room .scroller-live-picture {
+  transform: translateY(min(0px, calc((var(--room-scroll, 0px) - var(--discovery-height)) / 2)));
 }
 .scroller-live-intro {
   height: var(--discovery-height);
@@ -91,14 +95,19 @@ html[data-theme="scroller"] {
   text-overflow: ellipsis;
 }
 .scroller-live-start {
+  position: absolute;
+  bottom: 10px;
+  left: 12px;
   display: flex;
-  flex-direction: column;
   align-items: center;
-  width: 88px;
-  padding-top: 10px;
-  gap: 9px;
+  width: 38%;
+  height: 48px;
+  padding: 0 7px;
+  border-radius: 24px;
+  background: #202024;
+  gap: 10px;
   font-size: 13px;
-  font-weight: 500;
+  font-weight: 700;
 }
 .scroller-live-camera, .scroller-live-back, .scroller-live-grip {
   position: absolute;
@@ -121,18 +130,13 @@ html[data-theme="scroller"] {
   height: 44px;
 }
 .scroller-live-grip {
-  bottom: 0;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 76px;
-  height: 44px;
+  display: flex;
+  bottom: 10px;
+  left: 46%;
+  right: 12px;
+  height: 48px;
+  gap: 6px;
   color: #bbb;
-}
-.scroller-live-grip svg {
-  background: #222;
-  width: 64px;
-  height: 19px;
-  border-radius: 10px;
 }
 .scroller-live-empty {
   height: calc(100% - var(--discovery-height));
