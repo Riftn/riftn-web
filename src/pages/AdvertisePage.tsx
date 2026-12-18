@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { SEOHead } from '@/components/SEOHead';
 import { useAuth } from '@/contexts/AuthContext';
 import { useUserStats } from '@/hooks/use-user-stats';
-import { tierLabel, tierCpmUsd } from '@/lib/ads/povr';
+import { tierLabel } from '@/lib/ads/povr';
 import { budgetUsd, maximum, planParams } from '@/lib/ads/plan';
 import { useFeedRates } from '@/lib/ads/use-feed-rates';
 import { formatCount } from '@/lib/format-count';
@@ -46,18 +46,17 @@ export default function AdvertisePage() {
   const budget = budgetUsd(amount);
   const rows = rates.isError ? undefined : rates.data;
   const rate = rows?.find(row => row.name === tier);
-  const mismatch = rate && rate.cpmUsd !== tierCpmUsd(tier);
   const impressions = budget && rate ? maximum(budget, rate.cpmUsd) : null;
 
   function openManager() {
-    if (!rate || !budget || !impressions || mismatch) return;
+    if (!rate || !budget || !impressions) return;
     const params = planParams({ tier, budget, cpm: rate.cpmUsd });
     const path = '/ads?' + new URLSearchParams(params).toString();
     if (isAuthenticated) navigate(path);
     else openLoginModal({ path });
   }
 
-  const action = <button className="ap-action" disabled={!impressions || !!mismatch} onClick={openManager}>Open Ads Manager ↗</button>;
+  const action = <button className="ap-action" disabled={!impressions} onClick={openManager}>Open Ads Manager ↗</button>;
   const amountField = <label className="ap-amount">$<input aria-label="Campaign budget in USD" type="number" inputMode="numeric"
     min={1} max={9999} step={1} value={amount} aria-invalid={!budget}
     onChange={event => {
@@ -72,7 +71,7 @@ export default function AdvertisePage() {
       <header className="ap-row">
         <a href="/" className="ap-brand"><img alt="Riftn" src="/brand/riftn-wordmark-white.svg" /> Ads</a>
         <nav><a href="#rates">Rates</a><a href="#example">Ad preview</a><a href="#questions">FAQ</a></nav>
-        <button disabled={!impressions || !!mismatch} onClick={openManager}>Ads Manager ↗</button>
+        <button disabled={!impressions} onClick={openManager}>Ads Manager ↗</button>
       </header>
       <main>
         <section className="ap-hero" id="plan">
@@ -107,7 +106,6 @@ export default function AdvertisePage() {
               </select>
             </label> : rates.isPending ? <p role="status">Loading prices…</p> :
               <button onClick={() => void rates.refetch()}>Prices unavailable · Retry</button>}
-            {mismatch && <button onClick={() => window.location.reload()}>Prices changed · Reload before continuing</button>}
             {impressions === 0 && <p role="alert">Increase your budget to cover an impression.</p>}
           </div>
           <div className="ap-result">

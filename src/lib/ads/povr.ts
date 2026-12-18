@@ -1,4 +1,3 @@
-import pricing from './pricing.json';
 import { canonicalTierName } from '@/lib/staking-badges';
 /**
  * POVR ads — client-side constants, domain types & helpers.
@@ -21,10 +20,24 @@ export interface PovrTierInfo {
 // Crypto-native pricing: CPMs scale with verified holdings (~holdings^0.65),
 // anchored at Crab $100 and Megalodon $25,000. Whale tiers are effectively
 // pay-per-verified-eyeball.
-export const POVR_TIERS: PovrTierInfo[] = pricing.slice(1);
+export const POVR_TIERS: PovrTierInfo[] = [
+  { name: 'Crab', min: 10_000, cpmUsd: 100 },
+  { name: 'Ghost Lobster', min: 25_000, cpmUsd: 180 },
+  { name: 'Piranha', min: 50_000, cpmUsd: 285 },
+  { name: 'Giant Tortoise', min: 100_000, cpmUsd: 450 },
+  { name: 'King Cobra', min: 250_000, cpmUsd: 800 },
+  { name: 'Octopus', min: 500_000, cpmUsd: 1_250 },
+  { name: 'Crocodile', min: 1_000_000, cpmUsd: 2_000 },
+  { name: 'Dolphin', min: 2_000_000, cpmUsd: 3_000 },
+  { name: 'Tiger Shark', min: 3_000_000, cpmUsd: 4_000 },
+  { name: 'Great White Shark', min: 5_000_000, cpmUsd: 5_500 },
+  { name: 'Killer Whale', min: 10_000_000, cpmUsd: 8_750 },
+  { name: 'Blue Whale', min: 25_000_000, cpmUsd: 16_000 },
+  { name: 'Megalodon', min: 50_000_000, cpmUsd: 25_000 },
+];
 
 /** Users below the 10k DHB badge floor. */
-export const NO_BADGE_TIER = { name: 'none', get label() { return _translateCopy("copy.6883cefe9094", { defaultValue: "No Badge" }); }, cpmUsd: pricing[0].cpmUsd };
+export const NO_BADGE_TIER = { name: 'none', get label() { return _translateCopy("copy.6883cefe9094", { defaultValue: "No Badge" }); }, cpmUsd: 10 };
 
 export function tierLabel(name: string): string {
   return name === 'none' ? NO_BADGE_TIER.label : canonicalTierName(name);

@@ -44,19 +44,19 @@ export default function AdsPage() {
     return { budget: params.get('budget'), audience: params.get('audience'), cpm: params.get('cpm') };
   }, [location.pathname, location.search]);
   const prices = useFeedRates(!!input && isAuthenticated);
-  const plan = input && parsePlan(input, managerRates);
+  const plan = input && prices.data && parsePlan(input, managerRates, prices.data);
   const ready = !!plan && !prices.isError && !prices.isFetching &&
     prices.data?.some(row => row.name === plan.tier && row.cpmUsd === plan.cpm);
   useEffect(() => {
-    if (!input || !isAuthenticated || !ready || wizardOpen) return;
-    const selected = parsePlan(input, managerRates);
+    if (!input || !isAuthenticated || !ready || !prices.data || wizardOpen) return;
+    const selected = parsePlan(input, managerRates, prices.data);
     if (!selected) return;
     setPrefill(selected);
     setWizardOpen(true);
     const params = new URLSearchParams(location.search);
     for (const key of ['budget','audience','cpm']) params.delete(key);
     navigate({ pathname: location.pathname, search: params.toString(), hash: location.hash }, { replace: true });
-  }, [input, isAuthenticated, ready, wizardOpen, navigate, location]);
+  }, [input, isAuthenticated, ready, wizardOpen, navigate, location, prices.data]);
   const revenue = useAdRevenue();
 
   const openCampaign = (id: string) => {

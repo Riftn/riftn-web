@@ -1,3 +1,4 @@
+import { supabase } from '@/integrations/supabase/client';
 import { useQuery } from '@tanstack/react-query';
 import { NO_BADGE_TIER, POVR_TIERS } from './povr';
 import { feedRates } from './plan';
@@ -8,12 +9,13 @@ export function useFeedRates(enabled = true) {
   return useQuery({
     queryKey: ['advertise', 'feed-rates'],
     enabled,
-    queryFn: async ({ signal }) => {
-      const response = await fetch('/ad-rates.json', { cache: 'no-store', signal });
-      if (!response.ok) throw new Error('Rates unavailable');
-      return feedRates(await response.json(), managerRates);
+    queryFn: async () => {
+      const { data, error } = await supabase.functions.invoke('ads-serve?action=rates', { method: 'GET' });
+      if (error) throw error;
+      return feedRates(data, managerRates);
     },
-    staleTime: 60_000,
+    // Revalidate the quote when entering Ads Manager, even after a short visit.
+    staleTime: 0,
     refetchInterval: enabled ? 60_000 : false,
     retry: 1,
   });
