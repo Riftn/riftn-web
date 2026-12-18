@@ -87,6 +87,8 @@ import { withWalletHeader } from '@/lib/supabase-wallet-client';
 import { useNavigate } from 'react-router-dom';
 import { CatchUpSubmenu, runCatchUp } from '@/components/app/communities/CatchUpMenu';
 import { isCatchUpCommand } from '@/lib/community-recap';
+import { CHAT_LIMIT, PREVIEW_LIMIT, messagePreview, toolCopy } from '@/lib/community-tools';
+import { CommunityChatTools } from './CommunityChatTools';
 import { Skeleton } from '@/components/ui/skeleton';
 import { TranslatableText, SharedTranslationContext } from '../TranslatableText';
 import { useTranslation } from 'react-i18next';
@@ -126,6 +128,9 @@ function SwipeReplyRow({ onReply, onDoubleTap, children }: { onReply?: () => voi
 
 function CommunityMessageBody({ content }: { content: string }) {
   const { links, displayText } = useDehubLinks(content);
+  const { i18n } = useTranslation();
+  const [expanded, setExpanded] = useState(false);
+  const copy = toolCopy(i18n.language);
   return (
     <>
       {links.length > 0 && (
@@ -134,7 +139,11 @@ function CommunityMessageBody({ content }: { content: string }) {
         </div>
       )}
       {displayText.trim() && (
-        <TranslatableText text={displayText} className="chat-body text-sm leading-5 text-zinc-100 whitespace-pre-wrap [overflow-wrap:anywhere]" as="p" />
+        <TranslatableText text={expanded ? displayText : messagePreview(displayText)} className="chat-body text-sm leading-5 text-zinc-100 whitespace-pre-wrap [overflow-wrap:anywhere]" as="p" />
+      )}
+      {displayText.length > PREVIEW_LIMIT && (
+        <button type="button" className="text-sm font-medium underline" aria-expanded={expanded}
+          onClick={() => setExpanded(!expanded)}>{expanded ? copy.less : copy.more}</button>
       )}
     </>
   );
@@ -330,7 +339,10 @@ export function CommunityChat({ communityId, community, membership, isMember, me
   // so a handle only worked if you already knew it letter for letter.
   const mention = useMention({
     inputRef: textareaRef,
-    onMentionInsert: (_user, newText) => setNewMessage(newText.slice(0, 500)),
+    onMentionInsert: (_user, newText) => {
+      if (newText.length <= CHAT_LIMIT) setNewMessage(newText);
+      else toast.error(toolCopy(i18n.language).long);
+    },
   });
 
   const profileData = user ? {
@@ -933,7 +945,7 @@ export function CommunityChat({ communityId, community, membership, isMember, me
 
 
   const handleEmojiSelect = (emoji: string) => {
-    setNewMessage(prev => (prev + emoji).slice(0, 500));
+    setNewMessage(prev => prev.length + emoji.length > CHAT_LIMIT ? prev : prev + emoji);
   };
 
   const handleGifSelect = async (gifUrl: string) => {
@@ -1501,7 +1513,7 @@ export function CommunityChat({ communityId, community, membership, isMember, me
                                 }
                               }}
                               className="flex-1 text-xs text-white bg-white/5 border border-white/10 rounded px-1.5 py-0.5 outline-none focus:border-white/20"
-                              maxLength={500}
+                              maxLength={CHAT_LIMIT}
                             />
                             <button
                               onClick={() => { void commitDraftEdit(msg.id); }}
@@ -1757,19 +1769,21 @@ export function CommunityChat({ communityId, community, membership, isMember, me
             </p>
           )}
           <div className="rounded-xl border border-white/[0.08] bg-white/[0.03] px-3 py-2">
+              <CommunityChatTools key={communityId + ':' + walletAddress} room={communityId} language={i18n.language}
+                draft={newMessage} change={value => { setNewMessage(value); mention.handleClose(); }} />
               <div className="relative" onPointerDown={(event) => {
                 if (event.target !== event.currentTarget) return;
                 event.preventDefault();
                 textareaRef.current?.focus({ preventScroll: true });
               }}>
-                <span className="pointer-events-none absolute top-1 right-0 text-[10px] text-zinc-600 z-10">{newMessage.length}/500</span>
+                <span className="pointer-events-none absolute top-1 right-0 text-[10px] text-zinc-400 z-10">{newMessage.length}/{CHAT_LIMIT}</span>
               <ChatLinkTextarea
                 ref={textareaRef}
                 placeholder={_copy("copy.8cbff9ea966c", { defaultValue: "Type here..." })}
                 value={newMessage}
                 onChange={(e) => {
                   const val = e.target.value;
-                  if (val.length <= 500) {
+                  if (val.length <= CHAT_LIMIT) {
                     setNewMessage(val);
                     mention.handleInput(val, e.target.selectionStart);
                   }
@@ -1781,8 +1795,8 @@ export function CommunityChat({ communityId, community, membership, isMember, me
                 }}
                 onKeyDown={handleKeyDown}
                 onPaste={handlePaste}
-                maxLength={500}
-                className="chat-text-input min-h-[44px] max-h-32 resize-none text-sm bg-transparent border-none text-white placeholder:text-zinc-500 p-0 pt-1 pr-12 focus-visible:ring-0 focus-visible:ring-offset-0 leading-[1.35]"
+                maxLength={CHAT_LIMIT}
+                className="chat-text-input min-h-[44px] max-h-32 resize-none text-sm bg-transparent border-none text-white placeholder:text-zinc-500 p-0 pt-1 pr-20 focus-visible:ring-0 focus-visible:ring-offset-0 leading-[1.35]"
                 rows={1}
                 style={{ fieldSizing: 'content' } as React.CSSProperties}
               />
@@ -1806,7 +1820,7 @@ export function CommunityChat({ communityId, community, membership, isMember, me
                     setNewMessage(prev => {
                       if (/^\/admin\b/i.test(prev)) return prev;
                       const next = prev.trim().length ? `/admin ${prev}` : '/admin ';
-                      return next.slice(0, 500);
+                      return next.length <= CHAT_LIMIT ? next : prev;
                     });
                     requestAnimationFrame(() => textareaRef.current?.focus());
                   }}
