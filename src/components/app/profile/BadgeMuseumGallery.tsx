@@ -22,12 +22,16 @@ const STEPS: Array<[string, Milestone['kind'], number, number]> = [
   ['first_live', 'lives', 1, 20],
   ['live_10h', 'liveHours', 10, 70],
 ];
+const TROPHIES: Milestones['trophies'] = [
+  { id: 't1', kind: 'jackpot_win', slug: 'xmas-2026', name: 'Christmas Jackpot 2026 Winner', image: '/nft/jackpot-2026-winner.jpg', status: 'minted', txUrl: null, at: '2026-12-24T23:02:00.000Z' },
+  { id: 't2', kind: 'jackpot_entry', slug: 'xmas-2026', name: 'Christmas Jackpot 2026: I was there', image: '/nft/jackpot-2026-there.jpg', status: 'pending', txUrl: null, at: '2026-12-24T23:02:00.000Z' },
+];
 const VALUES: Record<Milestone['kind'], number> = { views: 35_600, videos: 62, followers: 440, likes: 820, lives: 3, liveHours: 6.5 };
 
 function sample(address: string, hidden: boolean): Milestones {
   const milestones = STEPS.map(([id, kind, goal, rarity]) => ({ id, kind, goal, rarity, value: VALUES[kind], earned: VALUES[kind] >= goal }));
   const earned = milestones.filter((m) => m.earned).sort((a, b) => b.rarity - a.rarity);
-  return { address, milestones, top: earned.slice(0, 3).map((m) => m.id), earned: earned.length, total: milestones.length, hidden, updatedAt: new Date().toISOString(), fanBadge: { primary: 'black', secondary: 'white', pattern: 'stripes', country: 'tr' } };
+  return { address, milestones, top: earned.slice(0, 3).map((m) => m.id), earned: earned.length, total: milestones.length, hidden, updatedAt: new Date().toISOString(), fanBadge: { primary: 'black', secondary: 'white', pattern: 'stripes', country: 'tr' }, trophies: TROPHIES };
 }
 
 const ON = '0x7777777777777777777777777777777777777771';

@@ -47,7 +47,7 @@ import {
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import { Drawer, DrawerContent, DrawerDescription, DrawerHeader, DrawerTitle } from '@/components/ui/drawer';
-import { earnedByRarity, useMilestones, type Milestone } from '@/hooks/use-milestones';
+import { earnedByRarity, useMilestones, type Milestone, type Trophy as MilestoneTrophy } from '@/hooks/use-milestones';
 import { formatCount } from '@/lib/format-count';
 import { faceStops, glyphOn, milestoneColour, rgbVars, rosettePath } from '@/lib/badge-colours';
 import { cn } from '@/lib/utils';
@@ -270,7 +270,9 @@ export function BadgeMuseumPanel({ address, className }: BadgeMuseumPanelProps) 
 
   if (!data || data.hidden) return null;
   const earned = earnedByRarity(data.milestones);
-  if (!earned.length && !fanBadge) return null;
+  const trophies = data.trophies ?? [];
+  if (!earned.length && !fanBadge && !trophies.length) return null;
+  const count = earned.length + trophies.length;
 
   const title = t('badgeMuseum.title', 'Badge Museum');
 
@@ -292,12 +294,13 @@ export function BadgeMuseumPanel({ address, className }: BadgeMuseumPanelProps) 
           <span className="min-w-0 flex-1">
             <span className="block truncate text-[15px] font-semibold leading-5 text-white">{title}</span>
             <span data-cf-museum-count className="mt-0.5 block truncate text-xs">
-              {t('badgeMuseum.earnedCount', { defaultValue: '{{value}} earned', value: formatCount(earned.length) })}
+              {t('badgeMuseum.earnedCount', { defaultValue: '{{value}} earned', value: formatCount(count) })}
             </span>
           </span>
           <span data-cf-museum-medals className="flex flex-none items-center gap-1">
+            {trophies.slice(0, 2).map((tr) => <TrophyArt key={tr.id} trophy={tr} size={26} />)}
             {fanBadge && <FanBadgeArt badge={fanBadge} size={26} className="flex-none" />}
-            {earned.slice(0, fanBadge ? 3 : 4).map((m, index) => (
+            {earned.slice(0, Math.max(0, 4 - Math.min(2, trophies.length) - (fanBadge ? 1 : 0))).map((m, index) => (
               <Medal key={m.id} m={m} size={26} index={index} />
             ))}
           </span>
@@ -320,12 +323,13 @@ export function BadgeMuseumPanel({ address, className }: BadgeMuseumPanelProps) 
           'transition-colors duration-200 hover:bg-white/[0.07] focus-visible:outline focus-visible:outline-2 focus-visible:outline-white/60',
         )}
       >
+        {trophies.slice(0, 2).map((tr) => <TrophyArt key={tr.id} trophy={tr} size={50} className="self-center" />)}
         {fanBadge && <FanBadgeArt badge={fanBadge} size={50} className="flex-none self-center" />}
-        {earned.length > 0 && <MedalPodium medals={earned.slice(0, 3)} sizes={[40, 50]} stagger />}
+        {earned.length > 0 && <MedalPodium medals={earned.slice(0, trophies.length ? 1 : 3)} sizes={[40, 50]} stagger />}
         <span className="ml-auto min-w-0 pb-1 text-right">
           <span className="block text-sm font-semibold text-white">{title}</span>
           <span className="mt-0.5 block text-xs text-white/50">
-            {t('badgeMuseum.earnedCount', { defaultValue: '{{value}} earned', value: formatCount(earned.length) })}
+            {t('badgeMuseum.earnedCount', { defaultValue: '{{value}} earned', value: formatCount(count) })}
             {' · '}
             {t('badgeMuseum.seeAll', 'See all')}
           </span>
@@ -395,6 +399,26 @@ export function BadgeMuseumSheet({ address, open, onOpenChange }: BadgeMuseumShe
               </span>
             </div>
           ) : null}
+          {data?.trophies?.length ? (
+            <section data-museum-trophies className="pt-4">
+              <h3 className="mb-2 text-center text-xs font-semibold text-white/60">{t('badgeMuseum.trophiesTitle', 'Collectibles')}</h3>
+              <ul className="flex flex-wrap justify-center gap-4">
+                {data.trophies.map((tr) => (
+                  <li key={tr.id} data-trophy={tr.kind} className="flex w-28 flex-col items-center gap-1.5 text-center">
+                    {tr.txUrl ? (
+                      <a href={tr.txUrl} target="_blank" rel="noopener noreferrer" aria-label={tr.name}>
+                        <TrophyArt trophy={tr} size={96} />
+                      </a>
+                    ) : (
+                      <TrophyArt trophy={tr} size={96} />
+                    )}
+                    <span className="text-xs font-semibold leading-tight text-white">{tr.name}</span>
+                    {tr.status === 'pending' && <span className="text-[11px] text-white/50">{t('badgeMuseum.trophyPending', 'On its way')}</span>}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ) : null}
           {podium.length > 0 && (
             <div className="pb-1 pt-4">
               <MedalPodium medals={podium} sizes={[64, 80]} labels t={t} stagger breathe />
@@ -427,6 +451,22 @@ function useShownFanBadge(address: string | null | undefined, fromServer: FanBad
   const { address: me, state } = useMyFanBadge();
   if (me && address && me === address.toLowerCase() && state) return state.staker ? state.badge : null;
   return isFanBadge(fromServer) ? fromServer : null;
+}
+
+/** An event NFT's picture, square with soft corners like the NFT itself. */
+function TrophyArt({ trophy, size, className }: { trophy: MilestoneTrophy; size: number; className?: string }) {
+  return (
+    <img
+      src={trophy.image}
+      alt={trophy.name}
+      title={trophy.name}
+      loading="lazy"
+      width={size}
+      height={size}
+      className={cn('flex-none object-cover', className)}
+      style={{ width: size, height: size, borderRadius: Math.max(6, Math.round(size / 8)) }}
+    />
+  );
 }
 
 function WallMedal({ m, t, index }: { m: Milestone; t: TFunction; index: number }) {

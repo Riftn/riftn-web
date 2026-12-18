@@ -7750,6 +7750,11 @@
     "freeClaim": "Gratis claim"
   },
   "creator": {
+    "startFromLook": "Begin met een look",
+    "tapToUseLook": "Tik om deze look te gebruiken",
+    "useThisLook": "Gebruik deze look",
+    "trendingLooks": "Trending",
+    "looksCount": "{{formatted}} clips",
     "gallery": {
       "browse": "Creaties bekijken",
       "create": "Maken",
@@ -26212,6 +26217,8 @@
     "category": "Maker of bedrijf"
   },
   "badgeMuseum": {
+    "trophiesTitle": "Verzamelstukken",
+    "trophyPending": "Onderweg",
     "earlySupporterSetting": "Mijn Vroege supporter-badge tonen",
     "earlySupporterSettingHint": "Naast je naam, ook als het Badgemuseum uit staat.",
     "title": "Badgemuseum",
@@ -26729,6 +26736,8 @@
   "exploreTopics": {"humor": "Humor", "life": "Leven"},
   "profileCards": {"title": "Op mijn profiel", "level": "Mijn streamerniveau tonen", "levelHint": "De niveaukaart met je XP, reeks en verzamelkaarten. Alleen jij ziet hem.", "pet": "Mijn streamhuisdier tonen", "petHint": "De kaart van je huisdier onder je profiel, voor iedereen die langskomt.", "hideFromProfile": "Verbergen op mijn profiel", "hidden": "Verborgen op je profiel. Zet het terug via Instellingen > Privacy.", "shown": "Weer op je profiel"},
   "earnNft": {
+    "howJackpotWin": "Won {{name}}",
+    "howJackpotEntry": "Speelde {{name}}",
     "howJoinNamed": "Word lid van {{name}} om hem te verdienen",
     "howJoin": "Word lid van deze groep om hem te verdienen",
     "howLikeNamed": "Like \"{{name}}\" om hem te verdienen",
@@ -27327,6 +27336,10 @@
     "showAgain": "Weer tonen"
   },
   "jackpotPage": {
+    "nftTitle": "NFT-prijzen",
+    "nftBody": "De winnaar krijgt ook een unieke Winnaar-NFT. Iedereen die meedoet krijgt een \"Ik was erbij\" ornament-NFT uit de boom. Beide komen na de trekking in je wallet en staan in je Badgemuseum.",
+    "nftWinner": "Winnaar · 1 van 1",
+    "nftEntry": "Ik was erbij · elke speler",
     "inviteButton": "Vrienden uitnodigen",
     "inviteTitle": "Nodig tot 10 vrienden uit",
     "inviteBody": "Vrienden die jou volgen en die jij terugvolgt. Iedereen krijgt een melding met de link.",

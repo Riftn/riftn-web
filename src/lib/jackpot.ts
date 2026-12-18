@@ -56,6 +56,13 @@ export interface JackpotStatus {
     drawnAt?: string;
   };
   cancelled?: { at?: string; refunded: boolean };
+  /** NFT prizes: a one-of-one for the winner, an "I was there" ornament for every player. */
+  nfts?: { winner: JackpotNftArt; entry: JackpotNftArt };
+}
+
+export interface JackpotNftArt {
+  name: string;
+  image: string;
 }
 
 export interface JackpotProof {
