@@ -1,4 +1,5 @@
 import { useTranslation as _useCopy } from 'react-i18next';
+import { emojiTarget, titleCaret } from '@/features/post/lib/emoji-target';
 import type { StudioEdits } from '../lib/studioPaint';
 import { translateCopy as _translateCopy } from '@/i18n/copy';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -258,6 +259,8 @@ export function PostContentArea({
   onMediaFullscreenChange,
   draftVideo,
 }: PostContentAreaProps) {
+  // A fresh composer starts with emoji going into the post text.
+  useEffect(() => { emojiTarget.current = 'body'; }, []);
   const { t: _copy } = _useCopy();
   const t = _copy;
   // The saved "Space my posts" gap: shown as a chip so a spaced post is never a surprise.
@@ -712,6 +715,11 @@ export function PostContentArea({
                 type="text"
                 value={titleText}
                 onChange={(e) => setTitleText(e.target.value)}
+                data-post-title
+                // The emoji button takes focus when pressed: remember that the
+                // reader was in the title so the emoji lands here, not in the text.
+                onFocus={() => { emojiTarget.current = 'title'; }}
+                onSelect={(e) => { titleCaret.current = e.currentTarget.selectionStart ?? titleText.length; }}
                 placeholder={_copy("copy.7e8cd2056da7", { defaultValue: "Title" })}
                 maxLength={140}
                 className="w-full bg-transparent text-white text-lg sm:text-xl font-medium resize-none outline-none mb-1 placeholder:text-white/50 sm:placeholder:text-white/70 caret-white"
@@ -721,6 +729,7 @@ export function PostContentArea({
             <div
               ref={editorRef}
               contentEditable
+              onFocus={() => { emojiTarget.current = 'body'; }}
               role="textbox"
               aria-label={placeholder}
               aria-multiline="true"

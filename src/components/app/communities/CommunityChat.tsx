@@ -1431,20 +1431,20 @@ export function CommunityChat({ communityId, community, membership, isMember, me
                   <div
                     ref={(node) => { messageRefs.current[msg.id] = node; }}
                     data-cc-msg={msg.id}
-                    className={`group relative flex flex-wrap items-end gap-2 px-3 py-1 ${isMine ? 'justify-end' : 'justify-start'}`}
+                    className={`group relative flex gap-2 px-3 py-1 justify-start ${isMine ? 'flex-nowrap items-start' : 'flex-wrap items-end'}`}
                   >
-                    {!isMine && (
-                      <button onClick={goToProfile} disabled={!goToProfile} className={`shrink-0 ${goToProfile ? 'cursor-pointer' : 'cursor-default'}`}>
-                        <ChatAvatar src={avatarUrl} address={msg.wallet_address} name={name} />
-                      </button>
-                    )}
+                    {/* Your own lines read like Public Chat: your picture on the
+                        left and the message in a full-width bubble. */}
+                    <button onClick={goToProfile} disabled={!goToProfile} className={`shrink-0 ${goToProfile ? 'cursor-pointer' : 'cursor-default'}`}>
+                      <ChatAvatar src={avatarUrl} address={msg.wallet_address} name={name} />
+                    </button>
                     <div
                       data-dm-bubble={isMine ? 'me' : 'them'}
                       data-dm-bubble-first=""
                       data-dm-bubble-last=""
-                      className={`min-w-0 max-w-[75%] rounded-xl px-4 py-2 transition-shadow max-sm:rounded-[20px] ${isMine
-                        ? 'bg-white/[0.11] text-white !rounded-br-sm'
-                        : 'border border-white/[0.16] text-zinc-100 !rounded-bl-sm'} ${isHighlighted ? 'ring-1 ring-white/30' : ''}`}
+                      className={`min-w-0 rounded-xl px-4 py-2 transition-shadow max-sm:rounded-[20px] ${isMine
+                        ? 'flex-1 bg-white/[0.11] text-white'
+                        : 'max-w-[75%] border border-white/[0.16] text-zinc-100 !rounded-bl-sm'} ${isHighlighted ? 'ring-1 ring-white/30' : ''}`}
                     >
                     {msg.reply_to && (
                       <button
@@ -1547,7 +1547,7 @@ export function CommunityChat({ communityId, community, membership, isMember, me
                         )}
                       </div>
                       {isAuthenticated && isMember && (
-                        <div className={`flex max-w-full flex-wrap items-center gap-0.5 self-center opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100 [@media(hover:none)]:opacity-100 ${isMine ? 'sm:order-first justify-end' : ''}`}>
+                        <div className={`flex max-w-full flex-wrap items-center gap-0.5 self-center opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100 [@media(hover:none)]:opacity-100 ${isMine ? 'justify-end' : ''}`}>
                           {isMine && msg.message_type !== 'gif' && (
                             <Tooltip>
                               <TooltipTrigger asChild>
