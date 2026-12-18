@@ -73,11 +73,12 @@ Give regular viewers two shows to try the new destination while your YouTube cha
 
 [Plan a two-show migration](/guides/moving-from-youtube-or-instagram-without-losing-your-audience) and keep a copy of your original recordings.
 
-1. **Claim your handle.** Free, first-come, and much less awkward to do before you need it.
-2. **Mirror your back catalogue.** Long-form archives are the easiest thing in the world to double-post, and they populate a new home instantly.
-3. **Move the videos YouTube punishes.** Every channel has them: the essay that got a yellow icon, the topic the suitability model dislikes, the thing you did not upload because you knew it would not pay. That is your differentiated library and it belongs where it can earn.
-4. **Use the end screen and the description.** The two places a YouTube viewer is already looking for somewhere else to go.
-5. **Turn the money on early.** Set up subscriptions and revenue share while your YouTube traffic is healthy, not after a strike.
+### Give viewers a way back
+
+1. **Mirror one familiar upload.** Sign up with email or social login, claim your handle and [review the YouTube import](/migrate-youtube). Check the quote and test captions and playback before importing more.
+2. **Announce the move on YouTube.** Put your Riftn link in the description and pinned comment. Show the handle on the end screen so TV viewers can find it on a phone.
+3. **Offer a choice of reminders.** Share your profile’s RSS feed and the fediverse address shown on your profile. Mastodon readers can search that address and follow public updates through ActivityPub. Ask permission before adding anyone to an email list.
+4. **Give regulars a reason to return.** Leave a public preview and offer a subscriber Q&A or gated replay. Show the price before signup and check the link as a visitor and a paying member.
 
 Keep YouTube for discovery. It is superb at it. Just stop letting one company hold the deed, the rate card and the appeal process all at once.
 

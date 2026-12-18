@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import scrollerMark from '@/assets/dehub-mark-tight.png';
+import { ScrollerLive } from './ScrollerLive';
 import { Bell, Bookmark, Compass, House, MessageCircle, PanelLeft, Search, Settings, SquarePlus, User, UserRoundCheck } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useUnifiedFeed } from '@/hooks/use-unified-feed';
@@ -24,6 +24,7 @@ type PostType = typeof types[number][0];
 export default function ScrollerFeed({ showFilters }: { showFilters?: boolean }) {
   const { isAuthenticated, openLoginModal } = useAuth();
   const [friends, setFriends] = useState(false);
+  const [liveOpen, setLiveOpen] = useState(false);
   const [postType, setType] = useState<PostType>('all');
   const following = friends && isAuthenticated;
   const choose = (next: boolean, type: PostType = 'all') => {
@@ -33,10 +34,12 @@ export default function ScrollerFeed({ showFilters }: { showFilters?: boolean })
   };
   // The query keeps previous pages while fetching. A new source needs its own
   // observer so For You can never appear under the Following label.
-  return <ScrollerSource key={String(following) + postType} {...{ following, postType, choose, showFilters }} />;
+  if (liveOpen) return <ScrollerLive onClose={() => setLiveOpen(false)} />;
+  return <ScrollerSource key={String(following) + postType} openLive={() => setLiveOpen(true)} {...{ following, postType, choose, showFilters }} />;
 }
 
-function ScrollerSource({ following, postType, choose, showFilters }: {
+function ScrollerSource({ following, postType, choose, showFilters, openLive }: {
+  openLive: () => void;
   following: boolean; postType: PostType; choose: (next: boolean, type?: PostType) => void; showFilters?: boolean;
 }) {
   const { t } = useTranslation();
@@ -76,6 +79,23 @@ function ScrollerSource({ following, postType, choose, showFilters }: {
   const mobile = useIsMobile();
   const [compact, setCompact] = useState(false);
   const followFeed = () => select(true);
+  const liveButton = (
+    <button className="scroller-live-entry" onClick={openLive} aria-label={t('arcade.goLive.live')}>
+      <span>{t('arcade.goLive.live')}</span>
+    </button>
+  );
+  const rail = useRef<HTMLDivElement>(null);
+  const centerTab = useCallback(() => {
+    const el = rail.current;
+    const tab = el?.querySelector<HTMLElement>('[aria-pressed="true"]') ?? el?.querySelector('button');
+    if (!el || !tab) return;
+    el.scrollLeft += tab.getBoundingClientRect().left - el.getBoundingClientRect().left + (tab.offsetWidth - el.clientWidth) / 2;
+  }, []);
+  useEffect(() => {
+    centerTab();
+    window.addEventListener('resize', centerTab);
+    return () => window.removeEventListener('resize', centerTab);
+  }, [centerTab, mobile, !!slides.length]);
   const links = [
     ['explore', Compass, t('nav.explore')],
     ['upload', SquarePlus, t('nav.create')],
@@ -85,13 +105,23 @@ function ScrollerSource({ following, postType, choose, showFilters }: {
     ['profile', User, t('nav.profile')],
     ['settings', Settings, t('nav.settings')],
   ] as const;
-  const header = !mobile ? (
+  const categories = (
+    <div className="scroller-categories" data-shorts-scrollable data-no-swipe>
+      <button aria-pressed={following} onClick={followFeed}>{t('filters.following', 'Following')}</button>
+      <div className="scroller-category-track" ref={rail}>
+        {types.slice(1).map(([type, label]) => (
+          <button key={type} aria-pressed={!following && postType === type} onClick={() => select(false, type)}>{t(label)}</button>
+        ))}
+        {mobile && <button onClick={openMenu} aria-haspopup="dialog" aria-label={t('quickActions.title')}><Settings size={19} /></button>}
+      </div>
+      <button aria-pressed={!following && postType === 'all'} onClick={() => select(false)}>{t('filters.forYou', 'For You')}</button>
+    </div>
+  );
+  const header = !mobile ? (<>
     <nav className="scroller-menu" data-shorts-scrollable data-compact={compact || undefined}
       aria-label={t('nav.home')} onPointerDown={e => e.stopPropagation()}>
       <div className="scroller-brand">
-        <button onClick={openMenu} aria-haspopup="dialog" title={t('quickActions.title')} aria-label={t('quickActions.title')}>
-          <img src={scrollerMark} alt="" width={24} height={31} />
-        </button>
+        {liveButton}
         <button className="scroller-collapse" onClick={() => setCompact(v => !v)}
           aria-expanded={!compact} aria-label={t('copy.041aefc44394', 'Toggle sidebar')}><PanelLeft size={19} /></button>
       </div>
@@ -103,7 +133,8 @@ function ScrollerSource({ following, postType, choose, showFilters }: {
         <button type="submit" aria-label={t('common.search')}><Search size={20} /></button>
         <input name="q" type="search" placeholder={t('common.search')} aria-label={t('common.search')} />
       </form>
-      <button onClick={() => select(false)} aria-pressed={!following} title={t('filters.forYou')} aria-label={t('filters.forYou')}>
+      <button onClick={openMenu} aria-haspopup="dialog" aria-label={t('quickActions.title')}><Settings /><span>{t('quickActions.title')}</span></button>
+      <button onClick={() => select(false)} aria-pressed={!following && postType === 'all'} title={t('filters.forYou')} aria-label={t('filters.forYou')}>
         <House /><span>{t('filters.forYou')}</span>
       </button>
       <button onClick={followFeed} aria-pressed={following} title={t('filters.following')} aria-label={t('filters.following')}>
@@ -116,13 +147,11 @@ function ScrollerSource({ following, postType, choose, showFilters }: {
         <User /><span>{t('nav.login')}</span>
       </button>}
     </nav>
-  ) : (
-    <div className="scroller-head" data-no-swipe onPointerDown={e => e.stopPropagation()}>
-      <button onClick={openMenu} aria-haspopup="dialog" aria-label={t('quickActions.title')}><img src={scrollerMark} alt="" width={24} height={31} /></button>
-      <button aria-pressed={following} onClick={followFeed}>
-        {t('filters.following', 'Following')}
-      </button>
-      <button aria-pressed={!following} onClick={() => select(false)}>{t('filters.forYou', 'For You')}</button>
+    <div className="scroller-head scroller-desktop-categories" onPointerDown={e => e.stopPropagation()}>{categories}</div>
+  </>) : (
+    <div className="scroller-head" data-no-swipe data-shorts-scrollable onPointerDown={e => e.stopPropagation()}>
+      {liveButton}
+      {categories}
       <button aria-label={t('nav.explore')} onClick={() => navigate('/app/explore')}><Search /></button>
     </div>
   );

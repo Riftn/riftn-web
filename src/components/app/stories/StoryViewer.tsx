@@ -58,6 +58,7 @@ import { MomentComment, MomentHeart, MomentShare } from './moment-icons';
 import '@/styles/stories.css';
 import { lockBodyScroll } from '@/lib/body-scroll-lock';
 import { personName } from '@/lib/person-name';
+import { setMediaMuted, useMediaMuted } from '@/lib/video-preferences';
 
 interface Props {
   entries: ShelfEntry[];
@@ -146,7 +147,17 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
   const [held, setHeld] = useState(false);
   const [typing, setTyping] = useState(false);
   const [sheet, setSheet] = useState<null | 'viewers' | 'comments' | 'more' | 'report' | 'delete' | 'share' | 'share-dm'>(openComments ? 'comments' : null);
-  const [muted, setMuted] = useState(false);
+  // The same sound switch as feed and post videos: a viewer who turned video
+  // sound off there gets silent Moments too, until they unmute one, and that
+  // choice carries back. Nobody who never touched it starts muted. A browser
+  // that refuses sound on autoplay mutes this viewer only (autoMuted).
+  const sharedMuted = useMediaMuted();
+  const [autoMuted, setAutoMuted] = useState(false);
+  const muted = sharedMuted || autoMuted;
+  const toggleMuted = () => {
+    setAutoMuted(false);
+    setMediaMuted(!muted);
+  };
   // Which moment has its picture in, by id: a cached image can report in before
   // the reset for a new moment runs, so a plain flag could stick at "loading".
   const [loadedId, setLoadedId] = useState<string | null>(null);
@@ -330,7 +341,7 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
     const v = videoRef.current;
     if (!v || item?.type !== 'video') return;
     if (paused && loaded) v.pause();
-    else if (loaded) v.play().catch(() => { v.muted = true; setMuted(true); v.play().catch(() => {}); });
+    else if (loaded) v.play().catch(() => { v.muted = true; setAutoMuted(true); v.play().catch(() => {}); });
   }, [paused, loaded, item]);
 
   // The song plays alongside, from its chosen start, looping.
@@ -853,7 +864,7 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
             </small>
           </button>
           {(item.type === 'video' && !item.muted) || item.song ? (
-            <button type="button" data-sv-icon onClick={() => setMuted(m => !m)} aria-label={muted ? t('stages.unmute', { defaultValue: 'Unmute' }) : t('stages.mute', { defaultValue: 'Mute' })}>
+            <button type="button" data-sv-icon onClick={toggleMuted} aria-label={muted ? t('stages.unmute', { defaultValue: 'Unmute' }) : t('stages.mute', { defaultValue: 'Mute' })}>
               {muted ? <VolumeX className="w-[18px] h-[18px]" /> : <Volume2 className="w-[18px] h-[18px]" />}
             </button>
           ) : null}
