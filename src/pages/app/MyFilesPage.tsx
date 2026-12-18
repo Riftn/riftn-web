@@ -57,6 +57,19 @@ export default function MyFilesPage() {
   const [query, setQuery] = useState('');
   const [searchOpen, setSearchOpen] = useState(false);
   const [layout, setLayout] = useState<'list' | 'grid'>('list');
+  // The middle column shrinks when the chat column or file details are open.
+  // Under ~600px the five-column table has no room for names, so it falls
+  // back to the same rows the phone uses.
+  const [narrowMain, setNarrowMain] = useState(false);
+  const mainObserver = useRef<ResizeObserver | null>(null);
+  const measureMain = useCallback((el: HTMLElement | null) => {
+    mainObserver.current?.disconnect();
+    mainObserver.current = null;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(([entry]) => setNarrowMain(entry.contentRect.width < 600));
+    ro.observe(el);
+    mainObserver.current = ro;
+  }, []);
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [selectMode, setSelectMode] = useState(false);
   const [focus, setFocus] = useState<DriveFile | null>(null);
@@ -420,19 +433,22 @@ export default function MyFilesPage() {
     </div>
   ) : null;
 
+  // Phones get the buttons and the space line here. Computers already show
+  // both in the left rail, so the empty page there is just the picture and
+  // two lines.
   const emptyState = empty ? (
     <PageEmpty
       icon={<ThemedIcon icon="files" alt="" className="h-24 w-24 object-contain" />}
       className="py-16"
       title={tx('emptyTitle')}
       body={tx('emptyBody')}
-      action={
+      action={phone ? (
         <div className="flex w-56 flex-col gap-2">
           <button type="button" data-kit-button="primary" className="flex items-center justify-center gap-2" onClick={() => fileInput.current?.click()}><Upload className="h-4 w-4" />{tx('uploadFiles')}</button>
           <button type="button" data-kit-button="quiet" className="flex items-center justify-center gap-2" onClick={() => setFolderOpen(true)}><FolderPlus className="h-4 w-4" />{tx('newFolder')}</button>
           <p className="mt-3 flex items-center justify-center gap-1.5 text-[12.5px] text-zinc-400"><Network className="h-3.5 w-3.5" />{tx('emptyFoot')}</p>
         </div>
-      }
+      ) : undefined}
     />
   ) : null;
 
@@ -609,25 +625,25 @@ export default function MyFilesPage() {
           <div className="mt-auto">{spaceBlock}</div>
         </aside>
 
-        <main className="min-w-0 flex-1">
+        <main ref={measureMain} className="min-w-0 flex-1">
           {fullBanner ? <div className="mb-3">{fullBanner}</div> : null}
           {selectionBar}
           {emptyState || (
             <>
               <div className="flex items-center justify-between gap-3">
                 {breadcrumb || <h1 className="text-[22px] font-bold text-white">{filters.find((f) => f.id === filter)?.label === tx('filterAll') ? tx('title') : filters.find((f) => f.id === filter)?.label}</h1>}
-                <div className="flex shrink-0 rounded-[10px] p-1" style={CHIP}>
+                {narrowMain ? null : <div className="flex shrink-0 rounded-[10px] p-1" style={CHIP}>
                   {(['list', 'grid'] as const).map((l) => (
                     <button key={l} type="button" onClick={() => setLayout(l)} data-selected={layout === l ? 'true' : undefined} className={cn('h-8 rounded-lg px-3 text-[13px] font-semibold', layout === l ? 'bg-white text-black' : 'text-zinc-400')} data-keep-white={layout === l ? '' : undefined}>{l === 'list' ? tx('list') : tx('grid')}</button>
                   ))}
-                </div>
+                </div>}
               </div>
               {uploadsStrip}
               {trashHead}
               {failed ? <PageEmpty title={tx('errGeneric')} action={<button type="button" data-kit-button="quiet" onClick={() => void load()}>{tx('retry')}</button>} /> : null}
               {withMeRows}
               {folderCards}
-              {files.length && layout === 'list' ? (
+              {files.length && layout === 'list' && !narrowMain ? (
                 <table data-files-table className="mt-5 w-full table-fixed text-left">
                   <thead>
                     <tr className="border-b text-[13px] font-semibold text-zinc-400" style={HAIRLINE}>
@@ -656,8 +672,10 @@ export default function MyFilesPage() {
           )}
         </main>
 
-        <aside data-files-details className="w-[320px] shrink-0">
-          {focus ? (
+        {/* Only while a file is picked: an empty 320px column squeezed the
+            list into a sliver whenever the chat column was open too. */}
+        {focus ? (
+        <aside data-files-details className="w-[300px] shrink-0">
             <div className="sticky top-24">
               <h2 className="mb-3 truncate text-[17px] font-semibold text-white">{focus.name}</h2>
               <FileDetails
@@ -670,8 +688,8 @@ export default function MyFilesPage() {
                 onTrash={() => void bulk(focus.trashedAt ? 'erase' : 'trash', [focus.id], [])}
               />
             </div>
-          ) : null}
         </aside>
+        ) : null}
       </div>
 
       {dragging ? (

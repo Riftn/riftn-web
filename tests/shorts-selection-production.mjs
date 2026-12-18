@@ -19,9 +19,22 @@ try {
     return video.evaluate((element) => new URL(element.poster).pathname.replace(/^\/cdn-cgi\/image\/[^/]+\//, '/'));
   }
 
-  const expected = await posterPath(tile.locator(videoWithPoster));
-  assert.notEqual(expected, await posterPath(tiles.first().locator(videoWithPoster)), 'choose a tile with a distinct poster');
+  // A live tile can arrive between initial render and the click. Capture
+  // the poster on the tile that received the click before React opens it.
+  await page.evaluate(selector => {
+    document.addEventListener('click', event => {
+      const tiles = Array.from(document.querySelectorAll('[data-media-tile]')).filter(el => el.querySelector(selector));
+      const clicked = event.target.closest('[data-media-tile]');
+      const path = el => new URL(el.querySelector(selector).poster).pathname.replace(/^\/cdn-cgi\/image\/[^/]+\//, '/');
+      if (clicked && tiles.includes(clicked)) {
+        window.clickedShort = { index: tiles.indexOf(clicked), expected: path(clicked), first: path(tiles[0]) };
+      }
+    }, { capture: true, once: true });
+  }, videoWithPoster);
   await tile.click();
+  const { index, expected, first } = await page.evaluate(() => window.clickedShort);
+  assert.equal(index, 2, 'the third tile received the click');
+  assert.notEqual(expected, first, 'choose a tile with a distinct poster');
 
   const viewer = page.locator('[data-shorts-viewer]');
   const activeVideo = viewer.locator('[data-shorts-slide][style*="z-index: 2"]').locator(videoWithPoster);

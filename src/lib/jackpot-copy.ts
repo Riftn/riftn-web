@@ -22,7 +22,7 @@ export const JACKPOT_COPY = {
   "nftBody": "The winner also gets a one-of-one Winner NFT. Everyone who plays gets an \"I was there\" ornament NFT from the tree. Both land in your wallet after the draw and show in your Badge Museum.",
   "nftWinner": "Winner · 1 of 1",
   "nftEntry": "I was there · every player",
-  "menuLabel": "Christmas Jackpot",
+  "menuLabel": "Jackpot",
   "metaTitle": "The Christmas Jackpot: one winner takes it all | Riftn",
   "metaDescription": "Enter the Riftn Christmas Jackpot for 1,000 tokens. One entry per account, one winner takes the whole pot at midnight on Christmas Day (CET). Provably fair draw, paid out automatically.",
   "shareText": "One night. One winner. The whole jackpot. Join the Riftn Christmas Jackpot.",
