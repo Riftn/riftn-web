@@ -13,6 +13,7 @@ import { useKeyboardOpen } from '@/hooks/use-keyboard-open';
 import { useCinematicPhone } from '@/hooks/use-cinematic-phone';
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { isHomePath, isOnLiveFeed } from '@/lib/home-path';
+import { menuPath } from '@/lib/menu-path';
 import { isHomeFeedRoute } from '@/lib/home-routes';
 import { disarmHomeNavIntent, resolveHomeNavIntent } from '@/lib/home-nav-intent';
 import { scrollDocumentToSmooth } from '@/lib/document-scroll';
@@ -446,6 +447,7 @@ export function MobileBottomNav() {
   // Leaving home disarms the second click, so arriving back on the feed never
   // lands on a click that refetches.
   const onHome = isHomePath(location.pathname);
+  const activePath = menuPath(location.pathname);
   const foldHome = useNavShrink() && !scroller && onHome && !hasStageChip && !barDraggingId;
   const compact = foldHome && !navVisible;
   useEffect(() => {
@@ -587,7 +589,7 @@ export function MobileBottomNav() {
                     ? inPublicChat
                     : item.label === 'Messages'
                       ? (location.pathname.startsWith(item.path) || location.pathname === '/chat') && !inPublicChat
-                      : location.pathname.startsWith(item.path);
+                      : activePath.startsWith(item.path);
               const badge = item.label === 'Messages'
                 ? messagesUnread
                 : item.label === 'Notifications'
