@@ -185,13 +185,18 @@ export default function JackpotPage() {
     if (!data) return null;
     if (data.you?.entered) {
       return (
-        <div className="rounded-[10px] px-3 py-2.5" style={{ background: 'rgba(243,201,105,0.12)', boxShadow: `inset 0 0 0 1px ${GOLD}55` }} data-jackpot-in>
-          <p className="text-[14px] font-semibold text-white">{tx('youreIn')}</p>
-          <p className="mt-0.5 text-[13px] leading-snug text-white/75">{tx('youreInBody')}</p>
-          <button type="button" className="mt-2 text-[13px] font-semibold underline underline-offset-2" style={{ color: GOLD }} onClick={() => myPortrait && locate(myPortrait)}>
-            {tx('findMe')}
-          </button>
-        </div>
+        <>
+          <div className="rounded-[10px] px-3 py-2.5" style={{ background: 'rgba(243,201,105,0.12)', boxShadow: `inset 0 0 0 1px ${GOLD}55` }} data-jackpot-in>
+            <p className="text-[14px] font-semibold text-white">{tx('youreIn')}</p>
+            <p className="mt-0.5 text-[13px] leading-snug text-white/75">{tx('youreInBody')}</p>
+          </div>
+          {/* Same full-width quiet button as "Invite friends" right under it (Requests 19c1f965). */}
+          {myPortrait ? (
+            <KitButton variant="quiet" className="mt-3 w-full" onClick={() => locate(myPortrait)} data-on-media data-jackpot-find-me>
+              {tx('findMe')}
+            </KitButton>
+          ) : null}
+        </>
       );
     }
     if (!open) return <p className="text-[14px] font-semibold text-white/80">{tx('closed')}</p>;
