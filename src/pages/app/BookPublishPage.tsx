@@ -239,9 +239,12 @@ export default function BookPublishPage() {
   const nextOk = step !== 1 || (!!draft.title.trim() && (!!editing || chapters.length > 0));
   const coverPreview = { title: draft.title || tx('bookTitlePlaceholder'), coverStyle: draft.coverStyle, coverUrl: null, byline: '' };
 
-  const row = (label: string, control: ReactElement) => (
+  const row = (label: string, control: ReactElement, hint?: string) => (
     <div className="flex min-h-[48px] items-center justify-between gap-3 border-b py-2" style={HAIRLINE}>
-      <span className="min-w-0 flex-1 text-[14px] text-zinc-300">{label}</span>
+      <span className="min-w-0 flex-1">
+        <span className="block text-[14px] text-zinc-300">{label}</span>
+        {hint ? <span className="mt-0.5 block text-[12px] leading-snug text-zinc-500">{hint}</span> : null}
+      </span>
       <div className="flex max-w-[70%] shrink-0 flex-wrap items-center justify-end gap-1.5">{control}</div>
     </div>
   );
@@ -362,26 +365,28 @@ export default function BookPublishPage() {
           </button>
         ))}
       </div>
+      <div className="px-1 pb-2 pt-2 text-[13px] leading-snug text-zinc-400">{tx(draft.mode === 'book' ? 'modeBookHint' : draft.mode === 'serial' ? 'modeSerialHint' : 'modeFreeHint')}</div>
       {draft.mode !== 'free' ? (
         <>
           <p className="mt-4 text-[13px] font-semibold text-zinc-400">{tx('release')}</p>
           {draft.mode === 'serial' ? row(tx('newChapterWhen'), (
             <input value={draft.schedule} onChange={(e) => set('schedule', e.target.value.slice(0, 60))} placeholder={tx('schedulePlaceholder')} className="h-9 w-44 rounded-lg bg-transparent px-2 text-right text-[16px] text-white outline-none" style={CHIP} />
           )) : null}
-          {row(tx('freeToStart'), num(draft.freeChapters, (n) => set('freeChapters', n), 0, 100, 'w-16'))}
-          {draft.mode === 'serial' ? row(tx('earlyPrice'), <>{num(draft.earlyPrice, (n) => set('earlyPrice', n), 1, 10000)}<span className="text-[13px] text-zinc-400">{tx('tokens', { n: '' }).trim()}</span></>) : null}
+          {row(tx('freeToStart'), num(draft.freeChapters, (n) => set('freeChapters', n), 0, 100, 'w-16'), tx('freeToStartHint'))}
+          {draft.mode === 'serial' ? row(tx('chapterPrice'), <>{num(draft.earlyPrice, (n) => set('earlyPrice', n), 1, 10000)}<span className="text-[13px] text-zinc-400">{tx('tokens', { n: '' }).trim()}</span></>, tx('chapterPriceHint')) : null}
           {draft.mode === 'serial' ? row(tx('freeAfter'), (
             <select value={draft.freeAfterDays} onChange={(e) => set('freeAfterDays', Number(e.target.value))} className="h-9 rounded-lg bg-transparent px-2 text-[16px] font-semibold text-white outline-none" style={CHIP}>
               {[0, 1, 2, 3, 5, 7, 14, 30].map((d) => <option key={d} value={d} className="bg-zinc-900">{d === 0 ? tx('never') : tx('daysN', { n: d })}</option>)}
             </select>
-          )) : null}
-          {row(tx('wholeBookPrice'), (
+          ), tx('freeAfterHint')) : null}
+          {row(tx('wholeBookPriceLabel'), (
             <>
               {draft.bookPrice !== null ? num(draft.bookPrice, (n) => set('bookPrice', n), 1, 100000) : null}
               <BookChip active={draft.bookPrice === null} onClick={() => set('bookPrice', draft.bookPrice === null ? 600 : null)}>{tx('notForSale')}</BookChip>
             </>
-          ))}
+          ), tx(draft.bookPrice !== null ? 'wholeBookPriceHint' : draft.mode === 'book' ? 'notForSaleBookHint' : 'notForSaleSerialHint'))}
           <p className="mt-4 text-[13px] font-semibold text-zinc-400">{tx('whoReadsFree')}</p>
+          <p className="mt-0.5 text-[12px] leading-snug text-zinc-500">{tx('whoReadsFreeHint')}</p>
           {row(tx('badgeHolders'), toggle(draft.badgeFree, (v) => set('badgeFree', v), tx('badgeHolders')))}
           {row(tx('fractionHolders'), toggle(draft.holdersFree, (v) => set('holdersFree', v), tx('fractionHolders')))}
         </>

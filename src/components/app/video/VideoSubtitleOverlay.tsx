@@ -54,17 +54,21 @@ const VoiceDubEngine = lazy(() => import('./VoiceDubEngine'));
 
 const LS_ENABLED = 'video-subs:enabled';
 const LS_LANG = 'video-subs:lang';
-const LS_SIZE = 'video-subs:size';
+// v2: the old key mostly held the tiny old default; everyone starts on the new one.
+const LS_SIZE = 'video-subs:size-v2';
 
 const SIZE_PRESETS = [
-  { key: 'xs', get label() { return _translateCopy("copy.4e12aed95e4c", { defaultValue: "XS" }); }, px: 11 },
-  { key: 'sm', get label() { return _translateCopy("copy.8de0b3c47f11", { defaultValue: "S" }); }, px: 13 },
-  { key: 'md', get label() { return _translateCopy("copy.08f271887ce9", { defaultValue: "M" }); }, px: 15 },
-  { key: 'lg', get label() { return _translateCopy("copy.72dfcfb0c470", { defaultValue: "L" }); }, px: 18 },
-  { key: 'xl', get label() { return _translateCopy("copy.f365705bb061", { defaultValue: "XL" }); }, px: 22 },
-  { key: '2xl', get label() { return _translateCopy("copy.0a783b9b8a7d", { defaultValue: "XXL" }); }, px: 28 },
+  { key: 'xs', get label() { return _translateCopy("copy.4e12aed95e4c", { defaultValue: "XS" }); }, px: 14 },
+  { key: 'sm', get label() { return _translateCopy("copy.8de0b3c47f11", { defaultValue: "S" }); }, px: 16 },
+  { key: 'md', get label() { return _translateCopy("copy.08f271887ce9", { defaultValue: "M" }); }, px: 18 },
+  { key: 'lg', get label() { return _translateCopy("copy.72dfcfb0c470", { defaultValue: "L" }); }, px: 21 },
+  { key: 'xl', get label() { return _translateCopy("copy.f365705bb061", { defaultValue: "XL" }); }, px: 25 },
+  { key: '2xl', get label() { return _translateCopy("copy.0a783b9b8a7d", { defaultValue: "XXL" }); }, px: 30 },
 ] as const;
 type SizeKey = typeof SIZE_PRESETS[number]['key'];
+
+/** Solid white text with a dark edge all round: reads over bright and dark pictures, in every script. */
+const CAPTION_EDGE = '0 0 3px rgba(0,0,0,0.95), 0 1px 2px rgba(0,0,0,0.95), 1px 1px 0 rgba(0,0,0,0.6), -1px -1px 0 rgba(0,0,0,0.6)';
 
 /** `creator-voice`: the device voice is playing while the shared creator-voice track is still being made. */
 type DubHint = 'preparing' | 'unavailable' | 'creator-voice' | null;
@@ -110,7 +114,7 @@ function readSize(): SizeKey {
     const v = localStorage.getItem(LS_SIZE) as SizeKey | null;
     if (v && SIZE_PRESETS.some((s) => s.key === v)) return v;
   } catch { /* noop */ }
-  return 'xs';
+  return 'md';
 }
 
 export function VideoSubtitleOverlay({ tokenId, videoRef, buttonClassName, buttonVisible = true, plainButton = false, buttonPortalTarget, onMenuOpenChange, onDubAvailableChange, captionBottom }: Props) {
@@ -372,8 +376,9 @@ export function VideoSubtitleOverlay({ tokenId, videoRef, buttonClassName, butto
   // and clear of the phone's home indicator. They used to move just under the
   // picture of a letterboxed clip, which put them in the middle of the player.
   const isTouch = useIsTouchDevice();
-  const sizePx = SIZE_PRESETS.find((s) => s.key === size)?.px ?? 15;
-  const captionGap = captionBottom ?? 48 + Math.max(0, sizePx - 11) * 2;
+  const sizePx = SIZE_PRESETS.find((s) => s.key === size)?.px ?? 18;
+  // Sits a little above the controls row, not tight against it.
+  const captionGap = (captionBottom ?? 48 + Math.max(0, sizePx - 14) * 2) + 14;
 
   // Custom overlay timing — only used when NOT using native track (translations)
   const indexRef = useRef(0);
@@ -465,7 +470,7 @@ export function VideoSubtitleOverlay({ tokenId, videoRef, buttonClassName, butto
       el.id = id;
       document.head.appendChild(el);
     }
-    el.textContent = `video::cue { font-size: ${sizePx}px; background: rgba(0,0,0,0.4); color: #fff; line-height: 1.3; }`;
+    el.textContent = `video::cue { font-size: ${sizePx}px; font-weight: 700; background: rgba(0,0,0,0.35); color: #fff; line-height: 1.3; text-shadow: ${CAPTION_EDGE}; }`;
   }, [sizePx]);
 
   const filteredLangs = useMemo(() => {
@@ -523,8 +528,8 @@ export function VideoSubtitleOverlay({ tokenId, videoRef, buttonClassName, butto
           style={{ bottom: `max(${captionGap}px, calc(env(safe-area-inset-bottom, 0px) + ${captionGap}px - 8px))` }}
         >
           <span
-            className="inline-block max-w-[90%] bg-black/40 backdrop-blur-[24px] backdrop-saturate-[180%] border border-white/10 text-white px-1.5 py-0.5 rounded"
-            style={{ textShadow: '0 1px 2px rgba(0,0,0,0.8)', fontSize: `${sizePx}px`, lineHeight: 1.3 }}
+            className="inline-block max-w-[90%] bg-black/35 text-white font-bold px-2 py-0.5 rounded-md"
+            style={{ textShadow: CAPTION_EDGE, fontSize: `${sizePx}px`, lineHeight: 1.3 }}
           >
             {currentText}
           </span>
