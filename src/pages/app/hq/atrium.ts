@@ -13,7 +13,7 @@ export function surface(w:number,h:number) {
 }
 
 export function fitOut(scene:T.Scene, sky:T.Texture, compact:boolean) {
-  const iron=0x252930, oak=0x714431, gold=0xffbd7b, ice=0x7ef5ff;
+  const iron=0x202841, gold=0xc591ff, ice=0x45faff;
   const shapes={box:new T.BoxGeometry(),leaf:new T.SphereGeometry(1,8,6),tube:new T.CylinderGeometry(.5,.5,1,24)};
   const groups=new Map<string,{shape:T.BufferGeometry,material:T.Material,poses:T.Matrix4[]}>();
   const pose=new T.Object3D();
@@ -43,7 +43,7 @@ export function fitOut(scene:T.Scene, sky:T.Texture, compact:boolean) {
   }
   const polish=surface(1024,1536);
   const c=polish.ctx;
-  c.fillStyle='#192532';c.fillRect(0,0,1024,1536);
+  c.fillStyle='#10132c';c.fillRect(0,0,1024,1536);
   function pool(x:number,z:number,r:number,color:string) {
     const gradient=c.createRadialGradient(x,z,0,x,z,r);
     gradient.addColorStop(0,color);gradient.addColorStop(1,color.slice(0,7)+'00');
@@ -51,7 +51,7 @@ export function fitOut(scene:T.Scene, sky:T.Texture, compact:boolean) {
   }
   for(const d of desks) {
     const x=512+d.x*85,z=768+d.z*85;
-    pool(x,z+61,175,d.x<0?'#b76829':'#207588');
+    pool(x,z+61,175,d.x<0?'#6b29da':'#097ead');
     pool(x,z,144,'#03060a');
     c.fillStyle='#070d15';c.fillRect(x-114,z-54,228,108);
   }
@@ -81,23 +81,33 @@ export function fitOut(scene:T.Scene, sky:T.Texture, compact:boolean) {
     const a=i*Math.PI/2;
     sign(-Math.sin(a)*22,2,-Math.cos(a)*22,44.1,22,sky,a);
   }
-  part(0,3.98,0,12,.18,18,iron);
-  for(let i=-16;i<=16;i++)part(0,3.84,i*.54,12,.09,.04,0x0d1117);
+  // Open the spine of the canopy to the skyline.
+  sign(0,12,-2,34,32,sky).rotation.x=Math.PI/2;
   for(const s of [-1,1]){
-    for(let i=-6;i<=6;i++)part(s*6,1.94,i*1.5,.105,3.9,.09,iron);
-    for(let i=-4;i<=4;i++)part(i*1.5,1.94,s*9,.09,3.9,.105,iron);
-    for(const y of [.12,3.6]){
+    const tint=s<0?gold:ice;
+    part(s*4.32,4,0,3.54,.18,18,iron);
+    part(s*6,2,0,.1,.1,18,iron);
+    for(const y of [.12,3.86]){
       part(s*6,y,0,.12,.19,18,iron);part(0,y,s*9,12,.19,.12,iron);
-      part(s*5.93,y,0,.024,.026,18,gold,true);
+      part(s*5.93,y,0,.024,.026,18,tint,true);
       part(0,y,s*8.93,12,.026,.024,ice,true);
     }
-    for(let i=0;i<9;i++)part(s*(2.45+i*.25),3.72,0,.12,.21,18,oak);
-    part(s*1.54,3.78,0,.33,.23,18,0x10161b);
-    part(s*1.54,3.658,0,.042,.016,18,ice,true);
-    for(let i=-4;i<=4;i++){
-      part(s*1.96,3.72,i*2,.16,.22,.16,iron,false,'tube');
-      part(s*1.96,3.602,i*2,.119,.022,.119,0xffe6bd,true,'tube');
-      if(i%2===0)glow(s*1.96,3.55,i*2,.85,.58,gold,.46);
+    for(const x of [.74,.82,5.63]){
+      part(s*x,.012,0,.018,.009,18,tint,true);
+      for(let j=0;j<18;j++) if(x===.74)part(s*.65,.014,j-8.5,.1,.008,.024,tint,true);
+    }
+    for(let i=-3;i<=3;i++){
+      const z=i*2.88;
+      for(const inset of [0,.068]){
+        const beam=inset===0?.19:.038;
+        part(s*(5.83-inset),1.48,z,beam,2.96,.21, inset?tint:iron,!!inset);
+        part(s*(4.97-inset),3.64,z,2.3,beam,.21,inset?tint:iron,!!inset,'box',0,0,-s*.69);
+        part(s*(2.08-inset),4.37,z,4.24,beam,.21,inset?tint:iron,!!inset);
+      }
+      glow(s*4.31,4.01,z,2,1.3,tint,.5);
+    }
+    for(const x of [1.32,1.42,2.53]){
+      part(x*s,4.22,0,.04,.05,18,tint,true);
     }
     for(const z of [-7,-2.5,2.1,7]){
       part(5.83*s,1.93,z,.35,3.86,.51,iron);
@@ -110,27 +120,47 @@ export function fitOut(scene:T.Scene, sky:T.Texture, compact:boolean) {
       part(s*4.65,1.23,z,2.38,.018,.018,0xa18b69);
     }
   }
-  // Slim conference rings and a slatted rear wall frame the vanishing point.
-  for(const z of [-6.6,-.9,4.3]){
-    for(const x of [-.61,.61])part(x,3.48,z,.012,.82,.012,iron);
-    const hoop=new T.Mesh(new T.TorusGeometry(.61,.021,8,64),new T.MeshBasicMaterial({color:0xffe2b2}));
-    hoop.position.set(0,3.075,z);hoop.rotation.x=Math.PI/2;scene.add(hoop);
-    glow(0,3.07,z,2.3,.33,gold,.22);
+  // Suspended orbital display beyond the observation glass.
+  const orbit=new T.Group();
+  orbit.position.set(0,2.48,-11.8);
+  scene.add(orbit);
+  const points=new Float32Array(5400*3);
+  for(let i=0;i<5400;i++){
+    const y=1-2*(i+.5)/5400,a=i*2.399963;
+    const r=Math.sqrt(1-y*y)*(1+.04*Math.sin(10*y+4*a));
+    points.set([r*Math.cos(a),y,r*Math.sin(a)],i*3);
   }
-  part(0,1.97,-8.92,5.3,3.94,.09,iron);
-  for(let j=-23;j<=23;j++)part(j*.113,1.94,-8.83,.061,3.88,.1,oak);
-  const logo=surface(1024,300);const g=logo.ctx;
-  g.fillStyle='#0a1119';g.fillRect(0,0,1024,300);
-  g.fillStyle='#e3faff';g.font='600 132px system-ui';g.textAlign='center';g.fillText('R I F T N',512,191);
-  sign(0,2.15,-8.72,3.65,1.06,logo.map);
-  part(0,1.58,-8.71,3.65,.018,.02,ice,true);
+  const field=new T.BufferGeometry();
+  field.setAttribute('position',new T.BufferAttribute(points,3));
+  const globe=new T.Points(field,new T.PointsMaterial({color:ice,size:.036,transparent:true,
+    opacity:.86,depthWrite:false,blending:T.AdditiveBlending}));
+  globe.scale.setScalar(1.86);orbit.add(globe);
+  for(let i=0;i<5;i++){
+    const arc=new T.Mesh(new T.TorusGeometry(2.2+i*.27,i===0?.042:.014,6,112,Math.PI*(1.3+i*.15)),
+      new T.MeshBasicMaterial({color:i%2?gold:ice}));
+    arc.rotation.set(.95+i*.09,.3,i*.75);orbit.add(arc);
+  }
+  glow(0,2.5,-12,9,9,0x3461ff,.94);
+  glow(-1.3,2.5,-11,5,4,gold,.52);
+  glow(.74,2.72,-10,3.6,3,ice,.38);
   for(const d of desks){
     const {x,z}=d,s=Math.sign(x),accent=s<0?gold:ice;
-    part(x,.862,z,2.74,.083,1.09,0x332b28);
-    part(x,.422,z,2.53,.842,.918,0x10151a);
-    for(let j=-20;j<=20;j++)part(x+j*.061,.45,z+.463,.03,.69,.048,oak);
-    for(const y of [.11,.799])part(x,y,z+.48,2.54,.014,.025,accent,true);
-    glow(x,.107,z+.506,3.6,.33,accent,.37);
+    part(x,.86,z,2.74,.087,1.09,0x192138);
+    part(x,.81,z,2.68,.016,1.04,accent,true);
+    part(x,.415,z,1.76,.76,.83,iron);
+    part(x,.15,z,2.48,.14,.95,0x101426);
+    for(const side of [-1,1]){
+      part(x+side*1.04,.49,z,.13,.83,.88,iron,false,'box',0,0,-side*.47);
+      part(x+side*1.04,.49,z+.45,.027,.75,.03,accent,true,'box',0,0,-side*.47);
+    }
+    const panel=surface(768,200),p=panel.ctx;
+    p.fillStyle='#0a0f26';p.fillRect(0,0,768,200);
+    p.font='bold 80px system-ui';p.fillStyle='#effaff';p.fillText(d.name,44,98);
+    p.font='500 38px system-ui';p.fillStyle=s<0?'#dcaaff':'#74ffff';p.fillText(d.role.toUpperCase(),48,158);
+    p.font='300 112px system-ui';p.fillText('0'+(desks.indexOf(d)+1),560,139);
+    sign(x,.498,z+.418,1.74,.47,panel.map);
+    part(x,.094,z,2.42,.022,.92,accent,true);
+    glow(x,.107,z+.506,3.6,.47,accent,.65);
     const mx=x+s*.54;
     part(mx,1.026,z,.073,.25,.07,iron);part(mx,.916,z,.46,.026,.26,iron);
     part(mx,1.38,z,1.39,.74,.072,0x10151a);
@@ -183,8 +213,8 @@ export function fitOut(scene:T.Scene, sky:T.Texture, compact:boolean) {
     const lx=x+s*1.145;
     part(lx,2.99,z,.015,1.67,.015,iron);
     part(lx,2.19,z,.356,.16,.356,iron,false,'tube');
-    part(lx,2.1,z,.308,.018,.308,0xffd498,true,'tube');
-    glow(lx,2.05,z,.94,.71,gold,.52);
+    part(lx,2.1,z,.308,.018,.308,0xf2eeff,true,'tube');
+    glow(lx,2.05,z,.94,.71,accent,.52);
   }
   for(const s of [-1,1])for(const z of [-7.95,-.22,5.05]){
     const x=5.28*s;
@@ -200,5 +230,5 @@ export function fitOut(scene:T.Scene, sky:T.Texture, compact:boolean) {
     const mesh=new T.InstancedMesh(shape,material,poses.length);
     poses.forEach((m,i)=>mesh.setMatrixAt(i,m));scene.add(mesh);
   }
-  return mirror;
+  return {mirror,orbit};
 }

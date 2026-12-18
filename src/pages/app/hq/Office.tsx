@@ -127,10 +127,18 @@ export default function Office({lists,errors,close,draft,open,embedded}: Props) 
     <header><strong><i aria-hidden="true"/>Riftn HQ</strong><button onClick={close}>{t('hq.leave','Exit HQ')} ×</button></header>
     {desk<0 && <>
       <nav aria-label={t('hq.travel','Visit a desk')}>{desks.map((d,i)=>
-        <button key={d.name} aria-pressed={near===i} onClick={()=>visit(i)}>{d.name}</button>)}</nav>
+        <button key={d.name} aria-pressed={near===i} onClick={()=>visit(i)}><span aria-hidden="true">0{i+1}</span>{d.name}</button>)}</nav>
       {failed ? <p className="hq-help">{t('hq.no3d','3D unavailable. Choose a name to open their desk.')}</p> :
         <button className="hq-stick" aria-label={t('hq.move','Drag to look · Move with arrows or WASD')}
-          onPointerDown={e=>{e.currentTarget.setPointerCapture(e.pointerId);}}
+          onPointerDown={e=>{
+            const el=e.currentTarget,r=el.getBoundingClientRect();
+            el.setPointerCapture(e.pointerId);
+            const x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2;
+            const scale=Math.max(32,Math.hypot(x,y));
+            game.current?.analog.set(x/scale,y/scale);
+            el.style.setProperty('--dx',32*x/scale+'px');
+            el.style.setProperty('--dy',32*y/scale+'px');
+          }}
           onPointerMove={e=>{
             const el=e.currentTarget;
             if(!el.hasPointerCapture(e.pointerId))return;
@@ -145,7 +153,9 @@ export default function Office({lists,errors,close,draft,open,embedded}: Props) 
             game.current?.analog.set(0,0);
             e.currentTarget.style.removeProperty('--dx');
             e.currentTarget.style.removeProperty('--dy');
-          }}><span/></button>}
+          }}><svg aria-hidden="true" viewBox="0 0 100 100" fill="none" stroke="currentColor" strokeWidth="2">
+            <path d="M45 13l5-5 5 5M45 87l5 5 5-5M13 45l-5 5 5 5M87 45l5 5-5 5"/>
+          </svg><span/></button>}
       {!failed && <footer>
         <small>{t('hq.move','Drag to look · Move with arrows or WASD')}</small>
         {near>=0 && <button onClick={()=>inspect(near)}>

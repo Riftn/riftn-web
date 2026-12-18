@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { desks, nearby, walkable } from './floor';
+import { desks, nearby, walkable, route } from './floor';
 
 describe('HQ navigation', () => {
   it('starts within talking distance of Echo', () => {
@@ -29,4 +29,13 @@ it('keeps the arrival point clear and blocks glass and planters',()=>{
     expect(walkable(5.2*side,5.05)).toBe(false);
   }
   for(const d of desks)expect(walkable(d.x,d.z+1.17)).toBe(true);
+});
+
+it('walks down the aisle from spawn and routes around workstations',()=>{
+  const start={x:0,z:7.45};
+  expect(route(start,{x:0,z:-8})).toHaveLength(1);
+  expect(route(start,desks[0])).toEqual([]);
+  const path=route({x:-2,z:7},{x:-2,z:3});
+  expect(path.length).toBeGreaterThan(1);
+  expect(path.at(-1)).toMatchObject({x:-2,z:3});
 });
