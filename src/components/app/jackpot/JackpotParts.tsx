@@ -4,8 +4,9 @@
  * ever shows the winner the server already drew; it never picks anything.
  */
 import type React from 'react';
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
-import { Minus, Plus } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { ChevronLeft, ChevronRight, Minus, Plus } from 'lucide-react';
+import { branches, type useJackpotTree } from '@/lib/useJackpotTree';
 import { buildAvatarUrl } from '@/lib/media-url';
 import { personName, personUsername } from '@/lib/person-name';
 import type { JackpotPerson } from '@/lib/jackpot';
@@ -108,60 +109,31 @@ export function PersonAvatar({ person, size, ring }: { person: JackpotPerson; si
   );
 }
 
-/** Ornament spots inside a triangle, top to bottom, wider rows holding more. Deterministic. */
-function ornamentSpots(n: number) {
-  if (n <= 0) return [];
-  let rows = 3;
-  const capacity = (r: number) => Array.from({ length: r }, (_, k) => Math.max(1, Math.round((k + 1) * 1.6))).reduce((a, b) => a + b, 0);
-  while (capacity(rows) < n) rows++;
-  const spots: { x: number; y: number; size: number }[] = [];
-  const top = 17;
-  const bottom = 82;
-  for (let k = 0; k < rows && spots.length < n; k++) {
-    const perRow = Math.max(1, Math.round((k + 1) * 1.6));
-    const y = top + ((k + 0.6) / rows) * (bottom - top);
-    const half = 4 + ((k + 0.6) / rows) * 36;
-    const size = Math.min(((bottom - top) / rows) * 0.82, (half * 2) / perRow * 0.82);
-    for (let i = 0; i < perRow && spots.length < n; i++) {
-      const t = perRow === 1 ? 0.5 : i / (perRow - 1);
-      const wobble = ((k * 7 + i * 13) % 5 - 2) * 0.25;
-      spots.push({ x: 50 - half + t * half * 2 + wobble, y, size });
-    }
-  }
-  return spots;
-}
-
 const ORNAMENT_RINGS = ['#e5484d', '#3fb77a', GOLD, '#f5f5f5'];
 
-/**
- * The tree. Every player hangs as an ornament with their picture; zoom with
- * the buttons, pinch, or ctrl + scroll, and pan by scrolling.
- */
-export function JackpotTree({ people, me, highlight, labels, emptyText, glow }: {
-  people: JackpotPerson[];
+export function JackpotTree({ tree, me, winner, labels, emptyText }: {
+  tree: ReturnType<typeof useJackpotTree>;
   me?: string | null;
-  highlight?: string | null;
-  labels: { zoomIn: string; zoomOut: string };
+  winner?: string;
+  labels: { zoomIn: string; zoomOut: string; title: string };
   emptyText: string;
-  glow?: boolean;
 }) {
+  const { page, count, visible, selected, go, select } = tree;
   const [zoom, setZoom] = useState(1);
   const box = useRef<HTMLDivElement>(null);
-  const spots = useMemo(() => ornamentSpots(people.length), [people.length]);
-  const focus = highlight || null;
+  const focused = useRef<HTMLButtonElement>(null);
+  const adjust = (factor: number) => setZoom(z => Math.min(5, Math.max(1, z * factor)));
 
   useEffect(() => {
-    if (!focus || !box.current) return;
     const wrap = box.current;
-    const el = wrap.querySelector<HTMLElement>(`[data-ornament="${focus}"]`);
-    if (!el) return;
-    // Scroll only the tree, never the page around it.
+    if (!wrap || zoom === 1) return;
+    const ornament = focused.current;
     wrap.scrollTo({
-      left: el.offsetLeft - wrap.clientWidth / 2,
-      top: el.offsetTop - wrap.clientHeight / 2,
-      behavior: reducedMotion() ? 'auto' : 'smooth',
+      left: (ornament?.offsetLeft ?? wrap.scrollWidth / 2) - wrap.clientWidth / 2,
+      top: (ornament?.offsetTop ?? wrap.scrollHeight / 2) - wrap.clientHeight / 2,
+      behavior: 'instant',
     });
-  }, [focus, zoom]);
+  }, [selected?.address, page, zoom]);
 
   useEffect(() => {
     const el = box.current;
@@ -169,7 +141,7 @@ export function JackpotTree({ people, me, highlight, labels, emptyText, glow }: 
     const onWheel = (e: WheelEvent) => {
       if (!e.ctrlKey) return;
       e.preventDefault();
-      setZoom(z => Math.min(5, Math.max(1, z * (e.deltaY < 0 ? 1.12 : 0.89))));
+      adjust(e.deltaY < 0 ? 1.12 : 0.89);
     };
     el.addEventListener('wheel', onWheel, { passive: false });
     return () => el.removeEventListener('wheel', onWheel);
@@ -177,89 +149,81 @@ export function JackpotTree({ people, me, highlight, labels, emptyText, glow }: 
 
   const pinch = useRef<{ d: number; z: number } | null>(null);
   const dist = (t: React.TouchList) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+  const control = "flex size-11 shrink-0 items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/20 disabled:opacity-40";
+  const turn = (step: number) => { setZoom(1); go(step); };
 
   return (
-    <div className="relative" data-keep-dark data-media-scrim>
+    <div className="mx-auto max-w-[500px] overflow-hidden rounded-2xl bg-[#09172e] text-white" data-keep-dark data-media-scrim>
       <div
         ref={box}
-        className="relative overflow-auto rounded-[12px]"
-        style={{ aspectRatio: '5 / 6', background: 'radial-gradient(120% 80% at 50% 10%, #16261e 0%, #0b1210 55%, #070a09 100%)', touchAction: zoom > 1 ? 'pan-x pan-y' : 'pan-y' }}
-        onTouchStart={(e) => { if (e.touches.length === 2) pinch.current = { d: dist(e.touches), z: zoom }; }}
-        onTouchMove={(e) => {
-          if (e.touches.length === 2 && pinch.current) setZoom(Math.min(5, Math.max(1, pinch.current.z * (dist(e.touches) / pinch.current.d))));
+        className="relative overflow-auto"
+        style={{ aspectRatio: '4 / 5', touchAction: zoom > 1 ? 'pan-x pan-y' : 'pan-y' }}
+        onTouchStart={e => { if (e.touches.length === 2) pinch.current = { d: Math.max(1, dist(e.touches)), z: zoom }; }}
+        onTouchMove={e => {
+          if (e.touches.length === 2 && pinch.current) setZoom(Math.min(5, Math.max(1, pinch.current.z * dist(e.touches) / pinch.current.d)));
         }}
         onTouchEnd={() => { pinch.current = null; }}
+        onTouchCancel={() => { pinch.current = null; }}
         data-jackpot-tree
       >
-        <div className="relative" style={{ width: `${zoom * 100}%`, aspectRatio: '5 / 6' }}>
-          <svg viewBox="0 0 100 120" preserveAspectRatio="none" className="absolute inset-0 h-full w-full" aria-hidden="true">
-            <defs>
-              <linearGradient id="jk-tree" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0" stopColor="#1f6b44" />
-                <stop offset="1" stopColor="#0f3d27" />
-              </linearGradient>
-              <radialGradient id="jk-star" cx="50%" cy="50%" r="50%">
-                <stop offset="0" stopColor="#fff6d6" />
-                <stop offset="1" stopColor={GOLD} stopOpacity="0" />
-              </radialGradient>
-            </defs>
-            {[0, 1, 2, 3].map((i) => {
-              const y0 = 14 + i * 17;
-              const y1 = 44 + i * 19;
-              const half = 16 + i * 8;
-              return <path key={i} d={`M50 ${y0} L${50 + half} ${y1} Q50 ${y1 + 4} ${50 - half} ${y1} Z`} fill="url(#jk-tree)" opacity={0.92 + i * 0.02} />;
-            })}
-            <rect x="46" y="101" width="8" height="10" rx="1.5" fill="#4a2c18" />
-            <circle cx="50" cy="12" r={glow ? 9 : 6} fill="url(#jk-star)" opacity={glow ? 1 : 0.7} />
-            <path d="M50 7.5 L51.4 10.6 L54.6 10.9 L52.2 13 L52.9 16.2 L50 14.5 L47.1 16.2 L47.8 13 L45.4 10.9 L48.6 10.6 Z" fill={GOLD} />
-          </svg>
-          {people.length === 0 ? (
-            <p className="absolute inset-x-6 top-1/2 -translate-y-1/2 text-center text-[14px] font-semibold text-white/80">{emptyText}</p>
-          ) : null}
-          {people.map((p, i) => {
-            const spot = spots[i];
-            if (!spot) return null;
-            const mine = !!me && p.address === me;
-            const lit = focus === p.address;
-            const style: CSSProperties = { left: `${spot.x}%`, top: `${spot.y}%`, width: `${spot.size}%`, transform: 'translate(-50%, -50%)' };
+        <div className="relative" style={{ width: `${zoom * 100}%`, aspectRatio: '4 / 5' }}>
+          <img alt="" draggable={false} src="/jackpot-winter.png" className="pointer-events-none absolute inset-0 h-full w-full select-none" />
+          <span aria-hidden className="pointer-events-none absolute left-1/2 top-[8%] aspect-square w-1/4 -translate-x-1/2 -translate-y-1/2 motion-safe:animate-pulse" style={{ background: 'radial-gradient(#fff9be99, transparent 70%)' }} />
+          {!visible.length && <p className="absolute inset-x-6 top-1/2 -translate-y-1/2 rounded-xl bg-black/70 p-3 text-center text-sm font-semibold">{emptyText}</p>}
+          {visible.map((p, i) => {
+            const [x, y] = branches[i];
+            const mine = p.address.toLowerCase() === me;
+            const lit = selected === p;
+            const won = p.address.toLowerCase() === winner?.toLowerCase();
+            const name = personName(p);
             return (
-              <span
+              <button
                 key={p.address}
+                type="button"
+                ref={lit ? focused : undefined}
                 data-ornament={p.address}
-                title={personUsername(p) ? `@${personUsername(p)}` : personName(p)}
-                className="absolute aspect-square"
-                style={style}
+                data-on-media
+                title={personUsername(p) ? `@${personUsername(p)}` : name}
+                aria-label={name}
+                aria-pressed={lit}
+                onClick={() => select(p)}
+                className="absolute aspect-square w-[13%] -translate-x-1/2 -translate-y-1/2 rounded-full transition-transform hover:z-10 hover:scale-105 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 motion-reduce:transition-none"
+                style={{ left: `${x}%`, top: `${y}%` }}
               >
-                <span
-                  className="block h-full w-full overflow-hidden rounded-full"
-                  style={{
-                    boxShadow: `0 0 0 ${mine || lit ? 2.5 : 1.5}px ${mine || lit ? GOLD : ORNAMENT_RINGS[i % ORNAMENT_RINGS.length]}${lit ? `, 0 0 14px 4px ${GOLD}` : ''}`,
-                    background: 'rgba(255,255,255,0.12)',
-                  }}
-                >
+                <span className="absolute -top-[10%] left-[36%] h-[17%] w-[28%] rounded-t-sm bg-gradient-to-r from-amber-700 via-yellow-100 to-amber-500" />
+                <span className="relative block size-full overflow-hidden rounded-full bg-[#11233b]" style={{
+                  border: `3px solid ${mine || won ? GOLD : ['#e54455', '#55d6c0', '#ceeaff'][i % 3]}`,
+                  boxShadow: lit ? '0 0 0 2px white, 0 0 16px 4px #ffbd46' : '0 3px 7px #000b',
+                }}>
                   <OrnamentFace person={p} />
+                  <span className="absolute inset-0 rounded-full" style={{ background: 'radial-gradient(circle at 30% 14%, #fff8, transparent 26%), linear-gradient(transparent 65%, #0005)' }} />
                 </span>
-              </span>
+                {won && <span aria-hidden className="absolute -top-3 left-1/2 -translate-x-1/2 text-xl text-amber-300">★</span>}
+              </button>
             );
           })}
         </div>
       </div>
-      <div className="absolute bottom-2 right-2 flex gap-1.5">
-        <button type="button" aria-label={labels.zoomOut} onClick={() => setZoom(z => Math.max(1, z / 1.4))} className="flex h-9 w-9 items-center justify-center rounded-[10px] bg-black/55 text-white backdrop-blur" data-on-media>
-          <Minus className="h-4 w-4" />
-        </button>
-        <button type="button" aria-label={labels.zoomIn} onClick={() => setZoom(z => Math.min(5, z * 1.4))} className="flex h-9 w-9 items-center justify-center rounded-[10px] bg-black/55 text-white backdrop-blur" data-on-media>
-          <Plus className="h-4 w-4" />
-        </button>
+      <div className="flex items-center gap-1 p-2" dir="ltr">
+        {count > 1 && <button type="button" className={control} aria-label={`${labels.title} ${page || count} / ${count}`} onClick={() => turn(-1)}><ChevronLeft size={18} /></button>}
+        <div className="min-w-0 flex-1 text-center text-sm font-semibold" aria-live="polite">
+          {selected && <p dir="auto" className="truncate text-[#ffe3a0]">{personName(selected)}</p>}
+          {count > 1 && <p className="text-xs tabular-nums text-white/80">{page + 1} / {count}</p>}
+          {!selected && count === 1 && labels.title}
+        </div>
+        {count > 1 && <button type="button" className={control} aria-label={`${labels.title} ${(page + 1) % count + 1} / ${count}`} onClick={() => turn(1)}><ChevronRight size={18} /></button>}
+        <button type="button" className={control} disabled={zoom <= 1} aria-label={labels.zoomOut} onClick={() => adjust(1 / 1.4)}><Minus size={16} /></button>
+        <button type="button" className={control} disabled={zoom >= 5} aria-label={labels.zoomIn} onClick={() => adjust(1.4)}><Plus size={16} /></button>
       </div>
     </div>
   );
 }
 
 function OrnamentFace({ person }: { person: JackpotPerson }) {
-  const src = buildAvatarUrl(person.address, person.avatar ?? undefined, 96);
-  if (src) return <img src={src} alt="" loading="lazy" className="h-full w-full object-cover" />;
-  return <span className="flex h-full w-full items-center justify-center text-[10px] font-bold text-white">{personName(person).slice(0, 1).toUpperCase()}</span>;
+  const src = buildAvatarUrl(person.address, person.avatar ?? undefined, 160);
+  const [failed, setFailed] = useState<string | null>(null);
+  if (src && src !== failed) return <img src={src} alt="" draggable={false} loading="lazy" onError={() => setFailed(src)} className="h-full w-full object-cover" />;
+  return <span className="flex h-full w-full items-center justify-center text-sm font-bold text-white">{personName(person).replace(/^@/, '').slice(0, 1).toUpperCase()}</span>;
 }
 
 /** Gold confetti burst for the reveal. Skipped when motion is reduced. */
