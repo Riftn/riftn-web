@@ -23,6 +23,9 @@ import EditIcon from '@/components/ui/cut-icons/edit';
 import DeleteIcon from '@/components/ui/cut-icons/delete';
 import MinusIcon from '@/components/ui/cut-icons/minus';
 import Users from '@/components/ui/cut-icons/communities';
+import ShareIcon from '@/components/ui/cut-icons/share';
+import { ListBroadcastSheet } from '@/components/app/profile/ListBroadcastSheet';
+import type { BroadcastKind } from '@/lib/list-broadcast';
 
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
@@ -181,6 +184,10 @@ interface NetworkRowProps {
   onUserClick: (user: UserListItem) => void;
   onFollowToggle: (user: UserListItem) => void;
   onMenu: (user: UserListItem) => void;
+  /** Select mode on a list: the row picks the person instead of opening them. */
+  selectMode?: boolean;
+  selected?: boolean;
+  onSelectToggle?: (user: UserListItem) => void;
 }
 
 /**
@@ -188,7 +195,7 @@ interface NetworkRowProps {
  * Follow and the menu. Memoised with identity-stable handlers, so a tap
  * re-renders the row that changed and nothing else.
  */
-const NetworkRow = memo(function NetworkRow({ user, isNew, isSelf, showFollowsYou, followDisabled, onUserClick, onFollowToggle, onMenu }: NetworkRowProps) {
+const NetworkRow = memo(function NetworkRow({ user, isNew, isSelf, showFollowsYou, followDisabled, onUserClick, onFollowToggle, onMenu, selectMode, selected, onSelectToggle }: NetworkRowProps) {
   const { t } = useTranslation();
   const name = nameOf(user);
   // Said in words, never by colour alone.
@@ -201,14 +208,23 @@ const NetworkRow = memo(function NetworkRow({ user, isNew, isSelf, showFollowsYo
       className={cn(
         'flex items-center gap-3 rounded-xl px-3 py-2 transition-colors [@media(hover:hover)]:hover:bg-white/[0.05]',
         isNew && 'bg-white/[0.07]',
+        selected && 'bg-white/[0.07]',
       )}
     >
       <button
         type="button"
-        onClick={() => onUserClick(user)}
+        onClick={() => (selectMode && onSelectToggle ? onSelectToggle(user) : onUserClick(user))}
         className="flex min-w-0 flex-1 items-center gap-3 text-left"
-        aria-label={t('network.viewProfileOf', { name, defaultValue: 'View {{name}}' })}
+        role={selectMode ? 'checkbox' : undefined}
+        aria-checked={selectMode ? !!selected : undefined}
+        data-network-select={selectMode ? (selected ? 'on' : 'off') : undefined}
+        aria-label={selectMode ? name : t('network.viewProfileOf', { name, defaultValue: 'View {{name}}' })}
       >
+        {selectMode && (
+          <span aria-hidden className={cn('flex h-5 w-5 shrink-0 items-center justify-center rounded-md border transition-colors', selected ? 'border-white bg-white text-zinc-950 [html[data-system-tone=light]_&]:border-[#111114] [html[data-system-tone=light]_&]:bg-[#111114] [html[data-system-tone=light]_&]:text-white [html[data-theme=light]_&]:border-[#111114] [html[data-theme=light]_&]:bg-[#111114] [html[data-theme=light]_&]:text-white' : 'border-white/30 [html[data-system-tone=light]_&]:border-black/30 [html[data-theme=light]_&]:border-black/30')}>
+            {selected && <Check className="h-3.5 w-3.5" />}
+          </span>
+        )}
         <Avatar className="h-10 w-10 shrink-0">
           {user.avatarUrl ? <AvatarImage src={user.avatarUrl} alt="" /> : null}
           <AvatarFallback className="bg-zinc-800 text-sm text-white">
@@ -241,7 +257,7 @@ const NetworkRow = memo(function NetworkRow({ user, isNew, isSelf, showFollowsYo
         </span>
       </button>
 
-      {!isSelf && (
+      {!isSelf && !selectMode && (
         <button
           type="button"
           data-network-follow={user.isFollowing ? 'following' : user.isPending ? 'pending' : 'follow'}
@@ -263,7 +279,7 @@ const NetworkRow = memo(function NetworkRow({ user, isNew, isSelf, showFollowsYo
               : user.followsYou ? t('follow.followBack', 'Follow back') : t('follow.follow', 'Follow')}
         </button>
       )}
-      {!isSelf && (
+      {!isSelf && !selectMode && (
         <button
           type="button"
           data-network-menu
@@ -292,6 +308,8 @@ interface SheetAction {
  * pick and list edits. Inside the panel rather than a second drawer, which
  * would fight the open one for focus and drag.
  */
+const listActionClass = 'flex h-9 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-[10px] border border-white/10 bg-white/[0.05] px-2 text-[13px] font-semibold text-zinc-100 transition-colors [@media(hover:hover)]:hover:bg-white/[0.1] [@media(hover:hover)]:hover:text-white';
+
 function PanelSheet({ title, children, onClose }: { title: string; children: React.ReactNode; onClose: () => void }) {
   const { t } = useTranslation();
   useEffect(() => {
@@ -358,6 +376,7 @@ type SheetState =
   | { kind: 'addToList'; user: UserListItem }
   | { kind: 'confirm'; action: 'block' | 'removeFollower'; user: UserListItem }
   | { kind: 'sort' }
+  | { kind: 'bulkAddToList' }
   | { kind: 'list'; group: FollowGroup }
   | { kind: 'deleteList'; group: FollowGroup };
 
@@ -409,9 +428,18 @@ export function FollowersListDrawer({
   const requestRef = useRef(0);
   const [reloadKey, setReloadKey] = useState(0);
 
-  const { groups, createGroup, renameGroup, deleteGroup, toggleMember, toggleFavorite, moveGroup } = useFollowGroups();
+  const { groups, createGroup, renameGroup, deleteGroup, toggleMember, addMembers, removeMembers, toggleFavorite, moveGroup } = useFollowGroups();
+  // Select and act (on a list): pick people, then message, share, add or remove them together.
+  const [selectMode, setSelectMode] = useState(false);
+  const [selected, setSelected] = useState<string[]>([]);
+  const [broadcast, setBroadcast] = useState<{ kind: BroadcastKind; recipients: string[]; audience: string } | null>(null);
   const [activeListId, setActiveListId] = useState<string | null>(null);
   const activeList = groups.find(g => g.id === activeListId) || null;
+  useEffect(() => { setSelectMode(false); setSelected([]); setBroadcast(null); }, [activeListId, tab]);
+  const onSelectToggleStable = useCallback((user: UserListItem) => {
+    const lower = user.address.toLowerCase();
+    setSelected(prev => (prev.includes(lower) ? prev.filter(a => a !== lower) : [...prev, lower]));
+  }, []);
   const [newListName, setNewListName] = useSurfaceDraft('components/app/profile/FollowersListDrawer.tsx:newGroupName', '');
   const [renameDraft, setRenameDraft] = useState('');
 
@@ -1031,6 +1059,32 @@ export function FollowersListDrawer({
   const renderSheet = () => {
     if (!sheet) return null;
     const close = () => setSheet(null);
+    if (sheet.kind === 'bulkAddToList') {
+      const others = groups.filter(g => g.id !== activeListId);
+      return (
+        <PanelSheet title={t('network.addSelectedToList', { count: selected.length, defaultValue: 'Add {{count}} to a list' })} onClose={close}>
+          <div role="menu" className="flex flex-col">
+            {others.length === 0 && <p className="px-3 py-3 text-[13px] text-zinc-400">{t('network.noOtherLists', 'No other lists yet. Make one on the Lists tab.')}</p>}
+            {others.map(group => (
+              <button
+                key={group.id}
+                type="button"
+                role="menuitem"
+                onClick={() => {
+                  addMembers(group.id, selected);
+                  close();
+                  toast.success(t('network.addedToList', { count: selected.length, list: listName(group), defaultValue: '{{count}} added to {{list}}' }));
+                }}
+                className="flex min-h-[44px] items-center gap-3 rounded-xl px-3 text-left text-[14px] font-medium text-white [@media(hover:hover)]:hover:bg-white/[0.06]"
+              >
+                <span className="min-w-0 flex-1 truncate">{listName(group)}</span>
+                <span className="shrink-0 text-[12px] tabular-nums text-zinc-400">{formatCount(group.members.length)}</span>
+              </button>
+            ))}
+          </div>
+        </PanelSheet>
+      );
+    }
     if (sheet.kind === 'row') {
       return (
         <PanelSheet title={nameOf(sheet.user)} onClose={close}>
@@ -1294,6 +1348,9 @@ export function FollowersListDrawer({
               onUserClick={onUserClickStable}
               onFollowToggle={onFollowToggleStable}
               onMenu={onMenuStable}
+              selectMode={selectMode}
+              selected={selectMode && selected.includes(user.address.toLowerCase())}
+              onSelectToggle={onSelectToggleStable}
             />
           );
         })}
@@ -1324,16 +1381,56 @@ export function FollowersListDrawer({
         </div>
 
         {inListView && activeList && (
-          <div className="flex items-center gap-2 px-3 pb-2">
-            <button
-              type="button"
-              onClick={() => { setActiveListId(null); setSearchQuery.initialize(''); setDebouncedSearch(''); }}
-              className="flex h-9 items-center gap-1.5 rounded-lg pl-1.5 pr-2.5 text-[13px] font-medium text-zinc-300 [@media(hover:hover)]:hover:bg-white/[0.06] [@media(hover:hover)]:hover:text-white"
-            >
-              <Back className="h-4 w-4" />
-              {t('network.allLists', 'All lists')}
-            </button>
-            <span className="min-w-0 truncate text-[14px] font-semibold text-white">{listName(activeList)}</span>
+          <div data-list-hub className="px-3 pb-2">
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => { setActiveListId(null); setSearchQuery.initialize(''); setDebouncedSearch(''); }}
+                aria-label={t('network.allLists', 'All lists')}
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-zinc-300 [@media(hover:hover)]:hover:bg-white/[0.06] [@media(hover:hover)]:hover:text-white"
+              >
+                <Back className="h-4 w-4" />
+              </button>
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-[15px] font-semibold leading-5 text-white">{listName(activeList)}</p>
+                <p className="truncate text-[12px] leading-4 text-zinc-400">
+                  {t('network.peopleCount', { count: activeList.members.length, n: formatCount(activeList.members.length), defaultValue: '{{n}} people' })}
+                  {' · '}{t('network.privateList', 'Private list')}
+                </p>
+              </div>
+            </div>
+            {isOwn && activeList.members.length > 0 && (
+              <div role="toolbar" aria-label={listName(activeList)} className="mt-2 flex gap-2">
+                <button
+                  type="button"
+                  data-list-action="message"
+                  onClick={() => setBroadcast({ kind: 'message', recipients: activeList.members, audience: listName(activeList) })}
+                  className={listActionClass}
+                >
+                  <MessagesIcon className="h-4 w-4" />
+                  {t('network.listMessage', 'Message')}
+                </button>
+                <button
+                  type="button"
+                  data-list-action="share"
+                  onClick={() => setBroadcast({ kind: 'share', recipients: activeList.members, audience: listName(activeList) })}
+                  className={listActionClass}
+                >
+                  <ShareIcon className="h-4 w-4" />
+                  {t('network.listShare', 'Share')}
+                </button>
+                <button
+                  type="button"
+                  data-list-action="select"
+                  aria-pressed={selectMode}
+                  onClick={() => { setSelectMode(v => !v); setSelected([]); }}
+                  className={cn(listActionClass, selectMode && 'bg-white/[0.14] text-white')}
+                >
+                  <Check className="h-4 w-4" />
+                  {selectMode ? t('common.cancel', 'Cancel') : t('network.listSelect', 'Select')}
+                </button>
+              </div>
+            )}
           </div>
         )}
 
@@ -1415,7 +1512,59 @@ export function FollowersListDrawer({
           {tab === 'lists' && !activeList ? <div className="px-2">{renderLists()}</div> : renderPeople()}
         </div>
 
+        {inListView && activeList && selectMode && (
+          <div data-list-bulk-bar className="mx-2 mb-2 flex items-center gap-1 rounded-2xl border border-white/10 bg-zinc-950/90 p-1.5 shadow-2xl backdrop-blur-2xl animate-in slide-in-from-bottom-4 fade-in duration-200">
+            <button
+              type="button"
+              onClick={() => setSelected(selected.length === listMembers.length ? [] : listMembers.map(u => u.address.toLowerCase()))}
+              className="h-10 shrink-0 rounded-xl px-3 text-[13px] font-semibold tabular-nums text-white [@media(hover:hover)]:hover:bg-white/[0.08]"
+            >
+              {selected.length === listMembers.length && selected.length > 0
+                ? t('network.selectNone', 'None')
+                : t('network.selectedCount', { count: selected.length, defaultValue: '{{count}} selected' })}
+            </button>
+            <span className="flex-1" />
+            {([
+              ['message', MessagesIcon, t('network.listMessage', 'Message'), () => setBroadcast({ kind: 'message', recipients: selected, audience: t('network.selectedPeople', { count: selected.length, defaultValue: '{{count}} people' }) })],
+              ['share', ShareIcon, t('network.listShare', 'Share'), () => setBroadcast({ kind: 'share', recipients: selected, audience: t('network.selectedPeople', { count: selected.length, defaultValue: '{{count}} people' }) })],
+              ['add', SaveIcon, t('network.addToList', 'Add to list'), () => setSheet({ kind: 'bulkAddToList' })],
+              ['remove', MinusIcon, t('network.removeSelected', 'Remove from list'), () => {
+                const group = activeList;
+                const picked = [...selected];
+                removeMembers(group.id, picked);
+                setListMembers(prev => prev.filter(u => !picked.includes(u.address.toLowerCase())));
+                setSelected([]);
+                toast.success(t('network.removedManyFromList', { count: picked.length, list: listName(group), defaultValue: '{{count}} removed from {{list}}' }), {
+                  action: { label: t('common.undo', 'Undo'), onClick: () => addMembers(group.id, picked) },
+                });
+              }],
+            ] as const).map(([key, Icon, label, run]) => (
+              <button
+                key={key}
+                type="button"
+                data-list-bulk={key}
+                disabled={selected.length === 0}
+                onClick={run}
+                aria-label={label}
+                title={label}
+                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-white transition-colors disabled:opacity-35 [@media(hover:hover)]:hover:bg-white/[0.08]"
+              >
+                <Icon className="h-[18px] w-[18px]" />
+              </button>
+            ))}
+          </div>
+        )}
+
         {renderSheet()}
+        {broadcast && (
+          <ListBroadcastSheet
+            kind={broadcast.kind}
+            audience={broadcast.audience}
+            recipients={broadcast.recipients}
+            me={currentUserAddress}
+            onClose={() => setBroadcast(null)}
+          />
+        )}
         {followBackSheet && (
           <FollowBackAllSheet
             stage={followBackSheet.stage}

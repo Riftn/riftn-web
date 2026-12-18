@@ -137,7 +137,13 @@ export function useFeedSwallowClip(
         writeClip('', cutLayer, layerY > 0.5 ? layerY : null);
       } else writeClip(y > 0.5 ? shape(y) : '');
     };
-    const shape = (y: number) => `inset(${y.toFixed(2)}px 0 0 0)`;
+    // A desktop video post whose comments open beside it reaches past the
+    // middle column into the right rail (--watch-extension, set by
+    // WatchDiscussion). The cut only trims the top: let that overhang show.
+    const shape = (y: number) => {
+      const reach = parseFloat(el.style.getPropertyValue('--watch-extension')) || 0;
+      return `inset(${y.toFixed(2)}px ${reach > 0 ? `${-reach}px` : '0'} 0 0)`;
+    };
     const schedule = () => { if (frame === null) frame = requestAnimationFrame(update); };
     const invalidate = () => { findCut = true; schedule(); };
     // A window resize can move a fixed-width pill without resizing it.
