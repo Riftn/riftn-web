@@ -1826,14 +1826,15 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, postCre
     video.storedAspectShown,
   );
   const resolvedVideoAspect = intrinsicAspect ?? (video.storedAspectShown ? video.storedAspect : null) ?? getMeasuredMediaAspect(thumbnail) ?? video.storedAspect ?? null;
-  // A desktop stream can report its portrait dimensions well after it
-  // starts playing. Fit that picture inside the reserved feed row. Phone
-  // cards can still adopt their measured size once scrolling has stopped.
-  const frameCorrection = isPhone && !video.isAudio
-    ? (resolvedVideoAspect == null ? null : measuredAspect)
-    : undefined;
-  const mediaAspect = useFeedFrameAspect(`video:${video.id}`, video.isAudio ? DEFAULT_ASPECT : measuredAspect,
-    containerRef, !postPage && !isImmersive && !isFullscreen, frameCorrection);
+  // A new upload can be missing both poster and video dimensions. Reserve
+  // a phone preview before playback and fit late footage inside it. A
+  // portrait correction after a swipe can otherwise move the next row by
+  // more than half the preview height. The watch page uses the real ratio.
+  const previewAspect = phoneFeedFrame && resolvedVideoAspect == null
+    ? (video.isLivePost ? 9 / 16 : 1)
+    : measuredAspect;
+  const mediaAspect = useFeedFrameAspect(`video:${video.id}`, video.isAudio ? DEFAULT_ASPECT : previewAspect,
+    containerRef, !postPage && !isImmersive && !isFullscreen);
   const headerAboveMedia = firstFeedPost && !video.isAudio && !video.isLivePost && mediaAspect >= 1;
   const cropFeedVideo = !isImmersive && !isFullscreen && !video.isAudio;
   // Settings > Video size in your feed: a tall clip letterboxes inside a
@@ -1903,7 +1904,7 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, postCre
   // black slab.
   const letterboxedFeed = !isFullscreen && !isImmersive && !video.isAudio && !wideCentered
     && (desktopFeedHug || showWholePhoneVideo) && feedFrameAspect > mediaAspect * 1.02;
-  const pictureFit = isFullscreen || showWholePhoneVideo || letterboxedFeed || desktopStream ? 'object-contain'
+  const pictureFit = isFullscreen || phoneFeedFrame || showWholePhoneVideo || letterboxedFeed || desktopStream ? 'object-contain'
     : isPhone ? 'object-cover' : wideCentered ? 'object-contain' : 'object-contain object-left';
   const posterFit = fillPoster || posterOffShape ? 'object-cover' : pictureFit;
 
