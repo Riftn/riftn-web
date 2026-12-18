@@ -38,6 +38,7 @@ import { usePublicChatOnBar } from '@/lib/public-chat-on-bar';
 import { useIsDesktopViewport } from '@/hooks/use-is-desktop';
 import { filterNavItems, exploreSearchHref } from './navigation/nav-search';
 import { isOnLiveFeed } from '@/lib/home-path';
+import { menuPath } from '@/lib/menu-path';
 import { useSearchHistory } from '@/hooks/use-search-history';
 // Lazy: PostModal drags in usePostForm → minting/wallet contract code. A
 // static import here would pull the wallet stack into the entry bundle
@@ -412,7 +413,7 @@ function DefaultSidebar({ isOpen, onOpenChange }: AppSidebarProps) {
         searching={!!menuQuery.trim()}
         activeTab={menuTab}
         onTabChange={setMenuTab}
-        currentPath={location.pathname}
+        currentPath={menuPath(location.pathname)}
         notificationCount={notificationCount}
         messageCount={messagesUnread}
         onNavigate={closeMenu}
