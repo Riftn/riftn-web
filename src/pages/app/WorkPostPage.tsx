@@ -23,6 +23,20 @@ const TYPE_OPTIONS: Array<{ id: WorkJobType; labelKey: string; descKey: string; 
 
 const PLATFORMS: WorkPlatform[] = ['x', 'youtube', 'instagram', 'tiktok', 'facebook', 'reddit', 'other'];
 
+/** Quick deadline picks, in hours from the moment the bounty is posted. */
+const DEADLINE_PRESETS: Array<{ hours: number; labelKey: string }> = [
+  { hours: 6, labelKey: 'work.deadlinePresets.h6' },
+  { hours: 12, labelKey: 'work.deadlinePresets.h12' },
+  { hours: 24, labelKey: 'work.deadlinePresets.d1' },
+  { hours: 48, labelKey: 'work.deadlinePresets.d2' },
+  { hours: 168, labelKey: 'work.deadlinePresets.w1' },
+];
+
+/** Local YYYY-MM-DD, what the date input shows. */
+function toDateInput(d: Date): string {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
 export default function WorkPostPage() {
   const { t: _copy } = _useCopy();
   const navigate = useNavigate();
@@ -40,6 +54,9 @@ export default function WorkPostPage() {
   const [pricePerUnit, setPricePerUnit] = useState('');
   const [maxUnits, setMaxUnits] = useState('');
   const [deadline, setDeadline] = useState('');
+  // Hours picked from a preset chip. The exact time is fixed at submit, so a
+  // form left open for a while still gets the full window.
+  const [deadlineHours, setDeadlineHours] = useState<number | null>(null);
 
   /*
    * /work/post is a plain lazy route, not a cached page, so it unmounts the
@@ -49,7 +66,7 @@ export default function WorkPostPage() {
    */
   const draft = useFormDraft(
     'work-post',
-    { step, jobType, title, description, platform, targetUrl, currency, pricePerUnit, maxUnits, deadline },
+    { step, jobType, title, description, platform, targetUrl, currency, pricePerUnit, maxUnits, deadline, deadlineHours },
     (saved) => {
       if (saved.step !== undefined) setStep(saved.step);
       if (saved.jobType !== undefined) setJobType(saved.jobType);
@@ -61,6 +78,7 @@ export default function WorkPostPage() {
       if (saved.pricePerUnit !== undefined) setPricePerUnit(saved.pricePerUnit);
       if (saved.maxUnits !== undefined) setMaxUnits(saved.maxUnits);
       if (saved.deadline !== undefined) setDeadline(saved.deadline);
+      if (saved.deadlineHours !== undefined) setDeadlineHours(saved.deadlineHours);
     },
   );
 
@@ -81,7 +99,9 @@ export default function WorkPostPage() {
         currency,
         price_per_unit: priceNum,
         max_units: jobType === 'contract' ? 1 : unitsNum,
-        deadline: deadline || undefined,
+        deadline: deadlineHours
+          ? new Date(Date.now() + deadlineHours * 3600000).toISOString()
+          : deadline || undefined,
       });
       // The bounty exists now; the draft of it must not outlive it and reappear
       // pre-filled the next time someone opens this page.
@@ -205,7 +225,27 @@ export default function WorkPostPage() {
               </Field>
             )}
             <Field label={t('work.fieldDeadline')}>
-              <input type="date" value={deadline} onChange={(e) => setDeadline(e.target.value)} className={inputCls} />
+              <div className="flex flex-wrap gap-2 mb-2">
+                {DEADLINE_PRESETS.map((p) => {
+                  const active = deadlineHours === p.hours;
+                  return (
+                    <button
+                      key={p.hours}
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() => {
+                        if (active) { setDeadlineHours(null); setDeadline(''); return; }
+                        setDeadlineHours(p.hours);
+                        setDeadline(toDateInput(new Date(Date.now() + p.hours * 3600000)));
+                      }}
+                      className={`px-3 py-1.5 rounded-full text-xs font-medium transition-colors ${active ? 'bg-white text-black' : 'bg-white/5 text-white/70 hover:bg-white/10'}`}
+                    >
+                      {t(p.labelKey)}
+                    </button>
+                  );
+                })}
+              </div>
+              <input type="date" value={deadline} onChange={(e) => { setDeadlineHours(null); setDeadline(e.target.value); }} className={inputCls} />
             </Field>
 
             <div className="rounded-xl bg-white/5 border border-white/10 p-4">

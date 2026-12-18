@@ -1,4 +1,10 @@
 {
+  "chatBubble": {
+    "title": "Boblefarve",
+    "allTitle": "Boblefarve for alle chats",
+    "allHint": "Farver dine egne beskeder i alle chats. En chats egen farve vinder stadig.",
+    "resetTheme": "Nulstil til temaets standard"
+  },
   "chat": {
     "invalidFile": "Chatvedhæftning understøttes ikke.",
     "emptyFile": "Filen er tom.",
@@ -778,6 +784,7 @@
     "gasSponsorshipFailed": "Denne transaktion kunne ikke betales for dig. Prøv igen om et øjeblik."
   },
   "nav": {
+    "nftMarket": "NFT'er og fraktioner",
     "launchpad": "Launchpad",
     "findWords": {
       "home": "feed, tidslinje, seneste opslag, til dig, følger, forside",
@@ -899,6 +906,7 @@
     "affiliate": "Partner"
   },
   "feed": {
+    "repostedBy": "{{name}} delte igen",
     "viewProfile": "Se profilen for {{name}}",
     "home": "Hjem",
     "videos": "Videoer",
@@ -1167,12 +1175,12 @@
     "systemLight": "System Lys",
     "colourful": "Colourful",
     "immersive": "Immersive",
-    "cosmic": "Cosmic Pixels",
+    "cosmic": "Kosmiske pixels",
     "glass": "Glasagtig",
     "hazy": "Disede nætter",
     "swarms": "Swarms",
     "lavalamp": "Lavalampe",
-    "winter": "Winter Drops",
+    "winter": "Vinterdråber",
     "war": "Krig",
     "osaka": "Osaka",
     "jungle": "Jungle",
@@ -2441,6 +2449,9 @@
     "followBack": "Følg tilbage"
   },
   "features": {
+    "savedFilter": "Gemte",
+    "savedEmptyTitle": "Intet gemt endnu",
+    "savedEmptyBody": "Tryk på bogmærket på en anmodning for at gemme den her.",
     "videoEditFailed": "Denne video kunne ikke eksporteres. Annuller for at beholde originalen.",
     "topBuilders": {
       "splitBreakdown": "{{shipped}} udgivet ({{sp}}) · {{votes}} op-stemmer ({{vp}}) · {{comments}} kommentarer ({{cp}}) · {{replies}} Build-svar ({{rp}})",
@@ -3550,6 +3561,8 @@
     "requestSeeIt": "Se det på Build"
   },
   "comments": {
+    "daysAgo_one": "{{count}} dag siden",
+    "daysAgo_other": "{{count}} dage siden",
     "attachUploadFailed": "Filen kunne ikke vedhæftes. Tjek din forbindelse, og prøv igen.",
     "reportComment": "Indberet kommentar",
     "reportCommentTitle": "Indberet denne kommentar",
@@ -4842,6 +4855,13 @@
     "goldenHourStarted": "Golden Hour kører i {{minutes}} minutter — alt, hvad du poster nu, tæller dobbelt"
   },
   "work": {
+    "deadlinePresets": {
+      "h6": "6 timer",
+      "h12": "12 timer",
+      "d1": "1 dag",
+      "d2": "2 dage",
+      "w1": "1 uge"
+    },
     "integrity": {
       "totalBudget": "Samlet budget",
       "reputationNotice": "Reputation understøtter denne bounty. Den posterende betaler arbejdet direkte; betalingen registreres efter, at overførslen bekræftes.",
@@ -10351,6 +10371,33 @@
       "resetGeometry": "Nulstil formgeometri"
     },
     "elements": {
+      "category": {
+        "lines": "Linjer",
+        "arrows": "Pile",
+        "frames": "Rammer",
+        "bubbles": "Talebobler",
+        "badges": "Badges",
+        "stickers": "Klistermærker"
+      },
+      "preset": {
+        "rectangle": "Rektangel",
+        "circle": "Cirkel",
+        "triangle": "Trekant",
+        "diamond": "Rombe",
+        "polygon": "Polygon",
+        "star": "Stjerne",
+        "heart": "Hjerte",
+        "cross": "Kryds",
+        "line": "Linje",
+        "connector": "Forbinder",
+        "arrow": "Pil",
+        "frame": "Ramme",
+        "speechBubble": "Taleboble",
+        "burst": "Eksplosion",
+        "seal": "Segl",
+        "ribbon": "Bånd",
+        "sticker": "Klistermærke"
+      },
       "shapes": "Former",
       "hint": "Klik på en form for at tilføje den til siden. Træk i sidehåndtagene for at strække den og i hjørnerne for at ændre størrelsen.",
       "downloadFile": "Download elementfil",
@@ -21459,5 +21506,13 @@
     "addQuestion": "Tilføj spørgsmål",
     "pointsLabel": "Point pr. rigtigt svar",
     "attachFailed": "Dit opslag er oppe, men quizzen kunne ikke tilføjes"
+  },
+  "hiddenAccounts": {
+    "title": "Lydløse, blokerede og ikke interesseret",
+    "desc": "Personer, du har gjort lydløse eller blokeret, og dem, du ser færre opslag fra",
+    "notInterested": "Ikke interesseret",
+    "notInterestedHint": "Du ser færre opslag fra disse personer. De får det aldrig at vide.",
+    "notInterestedEmpty": "Ingen her endnu.",
+    "showAgain": "Vis igen"
   }
 }

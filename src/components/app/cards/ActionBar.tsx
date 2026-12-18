@@ -776,7 +776,7 @@ export function ActionBar({
   const heartTap = useHeartTap(myReaction, isLiked, isDisliked, !!onLiveReaction);
   const handleVote = useCallback((vote: boolean) => {
     if (vote && onLiveReaction && isAuthenticated && !externalDisabled && isLiked) {
-      return repeatLiveReaction(myReaction && isPositiveReaction(myReaction) ? myReaction : 'like');
+      return repeatLiveReaction(myReaction && isPositiveReaction(myReaction) ? myReaction : 'love');
     }
     // With reactions on there is no thumbs-down: 👎 lives in the thumbs-up's
     // tray, and the thumb wears it while it is yours. A tap then takes it back

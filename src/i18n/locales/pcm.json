@@ -1,4 +1,10 @@
 {
+  "chatBubble": {
+    "title": "Bubble colour",
+    "allTitle": "Bubble colour for all chats",
+    "allHint": "E go colour your own messages for every chat. Di colour wey you set inside one chat still dey win.",
+    "resetTheme": "Reset am back to theme default"
+  },
   "chat": {
     "invalidFile": "We no fit take dis chat attachment.",
     "emptyFile": "Dis file empty.",
@@ -746,6 +752,7 @@
     "gasSponsorshipFailed": "We no fit pay for dis transaction. Abeg try again small time."
   },
   "nav": {
+    "nftMarket": "NFT dem & Fractions",
     "launchpad": "Launchpad",
     "findWords": {
       "home": "feed, timeline, latest posts, for you, people wey I dey follow, front page",
@@ -867,6 +874,7 @@
     "affiliate": "Affiliate"
   },
   "feed": {
+    "repostedBy": "{{name}} repost am",
     "viewProfile": "View {{name}}'s profile",
     "home": "Home",
     "videos": "Video Dem",
@@ -1134,12 +1142,12 @@
     "systemLight": "System Light",
     "colourful": "Colourful",
     "immersive": "Immersive",
-    "cosmic": "Cosmic Pixels",
+    "cosmic": "Sky Pixel Dem",
     "glass": "Glass",
     "hazy": "Hazy Nights",
     "swarms": "Swarms",
     "lavalamp": "Lava Lamp",
-    "winter": "Winter Drops",
+    "winter": "Cold Season Drop Dem",
     "war": "War",
     "osaka": "Osaka",
     "jungle": "Jungle",
@@ -2408,6 +2416,9 @@
     "followBack": "Follow Back"
   },
   "features": {
+    "savedFilter": "Wetin you save",
+    "savedEmptyTitle": "You never save anything yet",
+    "savedEmptyBody": "Tap di bookmark for one request make e stay here.",
     "videoEditFailed": "No fit export this video. Cancel to keep the original.",
     "topBuilders": {
       "splitBreakdown": "{{shipped}} don ship ({{sp}}) · {{votes}} upvote ({{vp}}) · {{comments}} comment ({{cp}}) · {{replies}} Build reply ({{rp}})",
@@ -3513,6 +3524,8 @@
     "requestSeeIt": "See it on Build"
   },
   "comments": {
+    "daysAgo_one": "{{count}} day ago",
+    "daysAgo_other": "{{count}} days ago",
     "attachUploadFailed": "We no fit attach dat file. Check your connection come try again.",
     "reportComment": "Report comment",
     "reportCommentTitle": "Report dis comment",
@@ -4780,6 +4793,13 @@
     "signalFlareTo": "Signal Flare to {{people}} people"
   },
   "work": {
+    "deadlinePresets": {
+      "h6": "6 hours",
+      "h12": "12 hours",
+      "d1": "1 day",
+      "d2": "2 days",
+      "w1": "1 week"
+    },
     "integrity": {
       "totalBudget": "Total budget",
       "reputationNotice": "Reputation backs this bounty. The poster pays accepted work directly; payment is recorded after the transfer confirms.",
@@ -10289,6 +10309,33 @@
       "resetGeometry": "Reset di shape geometry"
     },
     "elements": {
+      "category": {
+        "lines": "Lines",
+        "arrows": "Arrows",
+        "frames": "Frames",
+        "bubbles": "Talk bubbles",
+        "badges": "Badges",
+        "stickers": "Stickers"
+      },
+      "preset": {
+        "rectangle": "Rectangle",
+        "circle": "Circle",
+        "triangle": "Triangle",
+        "diamond": "Diamond",
+        "polygon": "Polygon",
+        "star": "Star",
+        "heart": "Heart",
+        "cross": "Cross",
+        "line": "Line",
+        "connector": "Connector",
+        "arrow": "Arrow",
+        "frame": "Frame",
+        "speechBubble": "Talk bubble",
+        "burst": "Burst",
+        "seal": "Seal",
+        "ribbon": "Ribbon",
+        "sticker": "Sticker"
+      },
       "shapes": "Shapes",
       "hint": "Click any shape make e enter di page. Drag di side handles to stretch am, di corners to change di size.",
       "downloadFile": "Download di element file",
@@ -21270,5 +21317,13 @@
   "chatReactions": {
     "oneNamed": "{{name}} react {{emoji}} for your message",
     "one": "E react {{emoji}} for your message"
+  },
+  "hiddenAccounts": {
+    "title": "Muted, blocked and I no dey interested",
+    "desc": "People wey you don mute or block, and the ones wey you dey see less of their post",
+    "notInterested": "I no dey interested",
+    "notInterestedHint": "You go dey see less post from these people. Dem no go ever know.",
+    "notInterestedEmpty": "Nobody dey here yet.",
+    "showAgain": "Show am again"
   }
 }

@@ -15,7 +15,7 @@ import History from "@/components/ui/cut-icons/history";
 import Trash2 from "@/components/ui/cut-icons/delete";
 
 import Search from "@/components/ui/cut-icons/search";
-import ThumbsUp from "@/components/ui/cut-icons/like";
+import { Heart } from "lucide-react";
 
 import { BookmarksEmptyContent } from '@/components/app/bookmarks/BookmarksEmptyContent';
 import { BookmarkFoldersPanel } from '@/components/app/bookmarks/BookmarkFoldersPanel';
@@ -36,7 +36,7 @@ import { SWIPE_BACK_EDGE } from '@/lib/swipe-back';
 
 const tabKeys = [
   { labelKey: 'bookmarks.all', value: 'all' as BookmarkType, icon: LayoutGrid },
-  { labelKey: 'bookmarks.liked', value: 'liked' as BookmarkType, icon: ThumbsUp },
+  { labelKey: 'bookmarks.liked', value: 'liked' as BookmarkType, icon: Heart },
   { labelKey: 'bookmarks.history', value: 'history' as BookmarkType, icon: History },
   { labelKey: 'bookmarks.folders', value: 'folders' as BookmarkType, icon: FolderOpen },
   { labelKey: 'profile.sortNewest', value: 'recent' as BookmarkType, icon: ArrowDownWideNarrow },

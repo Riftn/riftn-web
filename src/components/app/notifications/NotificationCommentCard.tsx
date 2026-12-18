@@ -82,7 +82,7 @@ export function NotificationCommentCard({ notification, onEngaged }: Props) {
     setLikes((n) => Math.max(0, n + (next ? 1 : -1)));
     setLiking(true);
     try {
-      const res = await reactToComment({ commentId, reaction: 'like' });
+      const res = await reactToComment({ commentId, reaction: 'love' });
       if (res && typeof res.likes === 'number') setLikes(res.likes);
       if (res && typeof res.liked === 'boolean') setLiked(res.liked);
     } catch {

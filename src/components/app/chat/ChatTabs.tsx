@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
-import { ArrowDown, ArrowUp, ChevronLeft, ChevronRight, Eye, EyeOff, GripVertical, Pencil, Plus, Search, SlidersHorizontal, Trash2, X } from 'lucide-react';
+import { ArrowDown, ArrowUp, ChevronLeft, ChevronRight, Eye, EyeOff, GripVertical, Palette, Pencil, Plus, Search, SlidersHorizontal, Trash2, X } from 'lucide-react';
 import * as Ctx from '@/components/ui/context-menu';
 import { cn } from '@/lib/utils';
 import { CHAT_MENU_CONTENT } from '@/components/app/chat/ChatOptionsMenu';
@@ -20,7 +20,7 @@ import '@/styles/messages-pills.css';
  * reorders or hides them. Right-click a tab for its own menu.
  */
 
-const ROW = 'flex cursor-pointer items-center gap-3 rounded-xl px-2.5 py-2 text-[14px] text-zinc-100 outline-none data-[highlighted]:bg-white/10 data-[disabled]:opacity-40 [&>svg]:h-[17px] [&>svg]:w-[17px] [&>svg]:text-zinc-400';
+const ROW = 'flex cursor-pointer items-center gap-3 rounded-xl px-2.5 py-2 text-[14px] text-zinc-100 outline-none data-[highlighted]:bg-white/10 data-[disabled]:opacity-40 [&>svg]:h-[17px] [&>svg]:w-[17px]';
 
 export interface ChatTabBarProps {
   tabs: ChatTabView[];
@@ -30,6 +30,8 @@ export interface ChatTabBarProps {
   onSelect: (id: string) => void;
   onNew: () => void;
   onManage: () => void;
+  /** Messages menu > Bubble colour, for every chat. Signed-in only. */
+  onBubbleColor?: () => void;
   onEdit: (id: string) => void;
   onMove: (id: string, by: -1 | 1) => void;
   onHide: (id: string) => void;
@@ -198,6 +200,11 @@ export function ChatTabBar(p: ChatTabBarProps) {
       <Ctx.ContextMenuItem className={ROW} onSelect={p.onManage}>
         <SlidersHorizontal />{t('chatTabs.edit', 'Edit tabs')}
       </Ctx.ContextMenuItem>
+      {p.onBubbleColor && (
+        <Ctx.ContextMenuItem className={ROW} onSelect={p.onBubbleColor}>
+          <Palette />{t('chatBubble.title')}
+        </Ctx.ContextMenuItem>
+      )}
     </Ctx.ContextMenuContent>
     </Ctx.ContextMenu>
   );

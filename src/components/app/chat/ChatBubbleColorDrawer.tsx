@@ -2,11 +2,12 @@ import { useTranslation } from 'react-i18next';
 import { Check } from 'lucide-react';
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from '@/components/ui/drawer';
 import {
+  ALL_CHATS_BUBBLE,
   CHAT_BUBBLE_COLORS,
   CHAT_BUBBLE_HEX,
   bubbleInk,
   setChatBubbleColor,
-  useChatBubbleColor,
+  useOwnChatBubbleColor,
   type ChatBubbleColor,
 } from '@/lib/chat-bubble-color';
 
@@ -16,10 +17,16 @@ interface Props {
   onOpenChange: (open: boolean) => void;
 }
 
-/** Chat menu > Bubble colour: Default or one of six colours for your own bubbles in this chat. */
+/**
+ * Chat menu > Bubble colour: Default or one of six colours for your own
+ * bubbles in this chat. With ALL_CHATS_BUBBLE (Messages menu) it sets the
+ * colour for every chat; a chat's own colour still wins.
+ */
 export function ChatBubbleColorDrawer({ chatId, open, onOpenChange }: Props) {
   const { t } = useTranslation();
-  const current = useChatBubbleColor(chatId);
+  const all = chatId === ALL_CHATS_BUBBLE;
+  const current = useOwnChatBubbleColor(chatId);
+  const title = all ? t('chatBubble.allTitle') : t('chatBubble.title');
   const choose = (color: ChatBubbleColor | null) => {
     setChatBubbleColor(chatId, color);
     onOpenChange(false);
@@ -33,17 +40,17 @@ export function ChatBubbleColorDrawer({ chatId, open, onOpenChange }: Props) {
     orange: t('chatBubble.orange'),
   };
   const options: Array<{ id: ChatBubbleColor | null; label: string }> = [
-    { id: null, label: t('chatBubble.default') },
+    { id: null, label: all ? t('chatBubble.resetTheme') : t('chatBubble.default') },
     ...CHAT_BUBBLE_COLORS.map((id) => ({ id, label: names[id] })),
   ];
   return (
     <Drawer open={open} onOpenChange={onOpenChange}>
       <DrawerContent column glass data-chat-bubble-color className="px-4 pb-6">
         <DrawerHeader className="px-0 pb-2">
-          <DrawerTitle className="text-left text-lg text-white">{t('chatBubble.title')}</DrawerTitle>
-          <p className="text-left text-sm text-white/70">{t('chatBubble.onlyYou')}</p>
+          <DrawerTitle className="text-left text-lg text-white">{title}</DrawerTitle>
+          <p className="text-left text-sm text-white/70">{all ? t('chatBubble.allHint') : t('chatBubble.onlyYou')}</p>
         </DrawerHeader>
-        <div role="radiogroup" aria-label={t('chatBubble.title')} className="grid grid-cols-4 gap-2 sm:grid-cols-7">
+        <div role="radiogroup" aria-label={title} className="grid grid-cols-4 gap-2 sm:grid-cols-7">
           {options.map(({ id, label }) => {
             const selected = current === id;
             const hex = id ? CHAT_BUBBLE_HEX[id] : null;

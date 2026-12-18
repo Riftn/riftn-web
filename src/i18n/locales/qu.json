@@ -1,4 +1,10 @@
 {
+  "chatBubble": {
+    "title": "Puquchu llimpi",
+    "allTitle": "Lliw rimanakuykunapaq puquchu llimpi",
+    "allHint": "Sapa rimanakuypi kikiykiq willakuyniykikunata llimpin. Rimanakuypa kikin llimpinmi aswan atipan.",
+    "resetTheme": "Temapa ñawpaq llimpinman kutichiy"
+  },
   "chat": {
     "invalidFile": "Kay chat yapasqataqa mana yanapakunchu.",
     "emptyFile": "Kay willañiqiqa ch'usaqmi.",
@@ -779,6 +785,7 @@
     "gasSponsorshipFailed": "Kay rurayta mana qullqichayta atirqaykuchu. Ama hina kaspa, pisi pachamanta yapamanta ruray."
   },
   "nav": {
+    "nftMarket": "NFT-kuna, rakisqakunapas",
     "launchpad": "Launchpad nisqa",
     "findWords": {
       "home": "feed, timeline, musuq churasqakuna, qampaq, qatisqakuna, qallariy p'anqa",
@@ -900,6 +907,7 @@
     "affiliate": "Yanapaq"
   },
   "feed": {
+    "repostedBy": "{{name}} wakmanta rakirqan",
     "viewProfile": "{{name}} pa perfilninta qhaway",
     "home": "Qallariy",
     "videos": "Video",
@@ -1168,12 +1176,12 @@
     "systemLight": "Sistema K'anchay",
     "colourful": "Colourful",
     "immersive": "Immersive",
-    "cosmic": "Cosmic Pixels",
+    "cosmic": "Hanaq Pacha Pixelkuna",
     "glass": "Vidrioyuq",
     "hazy": "Phuyu Tutakuna",
     "swarms": "Swarms",
     "lavalamp": "Lava Lámpara",
-    "winter": "Winter Drops",
+    "winter": "Chiri Pacha Sut'uykuna",
     "war": "Maqanakuy",
     "osaka": "Osaka",
     "jungle": "Sach'a sach'a",
@@ -2443,6 +2451,9 @@
     "followBack": "Qatiy Kutiy"
   },
   "features": {
+    "savedFilter": "Waqaychasqa",
+    "savedEmptyTitle": "Manaraq imapas waqaychasqachu",
+    "savedEmptyBody": "Mañakuyta kaypi waqaychanapaq, chimpunta ñit'iy.",
     "videoEditFailed": "Kay video nisqa apachiyta atikunchu. Ñawpaq kaqta waqaychanaykipaq Sayachiy.",
     "topBuilders": {
       "splitBreakdown": "{{shipped}} lluqsisqa ({{sp}}) · {{votes}} allin kunkakuna ({{vp}}) · {{comments}} rimaykunakuna ({{cp}}) · {{replies}} Build kutichiykuna ({{rp}})",
@@ -3578,6 +3589,8 @@
     "requestSeeIt": "Ruwanapi qaway"
   },
   "comments": {
+    "daysAgo_one": "{{count}} p&#39;unchaw ñawpaqta",
+    "daysAgo_other": "{{count}} p&#39;unchawkuna ñawpaqta",
     "attachUploadFailed": "Manam chay willañiqita yapayta atikurqanchu. Tinkiyniykita qhawariy, hukmanta kallpachakuy.",
     "reportComment": "Commentario nisqamanta willakuy",
     "reportCommentTitle": "Kay rimayta willay",
@@ -4860,6 +4873,13 @@
     "goldenHourStarted": "Golden Hourqa {{minutes}} minutokama purichkan — imaymana kaqniyki kunan iskaychayta atikun"
   },
   "work": {
+    "deadlinePresets": {
+      "h6": "6 hora",
+      "h12": "12 hora",
+      "d1": "1 p'unchaw",
+      "d2": "2 p'unchaw",
+      "w1": "1 semana"
+    },
     "integrity": {
       "totalBudget": "Llapan qullqi",
       "reputationNotice": "Reputacionmi kay suñayta yanapan. Willayta churaqmi chaskisqa llamk'ayta chiqanmanta pagapun; qullqi qhuchuy chiqanchasqa kaptinmi pagayqa qillqasqa kanqa.",
@@ -10369,6 +10389,33 @@
       "resetGeometry": "Siqi geometría nisqa musuqmanta churay"
     },
     "elements": {
+      "category": {
+        "lines": "Siqikuna",
+        "arrows": "Wachhikuna",
+        "frames": "Marqukuna",
+        "bubbles": "Rimay pukllakuna",
+        "badges": "Unanchakuna",
+        "stickers": "K'askachinakuna"
+      },
+      "preset": {
+        "rectangle": "Suni tawak'uchu",
+        "circle": "Muyu",
+        "triangle": "Kimsak'uchu",
+        "diamond": "Diamante",
+        "polygon": "Achkak'uchu",
+        "star": "Ch'aska",
+        "heart": "Sunqu",
+        "cross": "Chakana",
+        "line": "Siqi",
+        "connector": "T'inkiq",
+        "arrow": "Wachhi",
+        "frame": "Marqu",
+        "speechBubble": "Rimay pukllu",
+        "burst": "T'uqyay",
+        "seal": "Sillu",
+        "ribbon": "Cinta",
+        "sticker": "K'askachina"
+      },
       "shapes": "Rikch'aykuna",
       "hint": "Huk rikch'ayta ñit'iy p'anqaman yapanaykipaq. Aysanaykipaq ladonpi hap'inakunata aysay, tamañonta tikranaykipaq k'uchukunata.",
       "downloadFile": "Elemento archivota uraykachiy",
@@ -21379,5 +21426,13 @@
   "chatReactions": {
     "oneNamed": "{{name}} willakuyniykiman {{emoji}} reaccionarqan",
     "one": "Willakuyniykiman {{emoji}} reaccionarqan"
+  },
+  "hiddenAccounts": {
+    "title": "Upallachisqa, harkasqa, mana munasqa",
+    "desc": "Upallachisqayki utaq harkasqayki runakuna, chaymanta pisilla qillqasqankuta rikusqayki",
+    "notInterested": "Mana munanichu",
+    "notInterestedHint": "Kay runakunapa qillqasqankunata pisillata rikunki. Manam hayk'appas willakunchu.",
+    "notInterestedEmpty": "Manaraq pipas kaypichu.",
+    "showAgain": "Yapamanta rikuchiy"
   }
 }

@@ -1,4 +1,10 @@
 {
+  "chatBubble": {
+    "title": "Bubble colour",
+    "allTitle": "Bubble colour for all chats",
+    "allHint": "E go colour your own messages for every chat. Di colour wey you set inside one chat still dey win.",
+    "resetTheme": "Reset am back to theme default"
+  },
   "chat": {
     "invalidFile": "We no fit take dis chat attachment.",
     "emptyFile": "Dis file empty.",
@@ -753,6 +759,7 @@
     "gasSponsorshipFailed": "We no fit pay for dis transaction. Try again small time."
   },
   "nav": {
+    "nftMarket": "NFT dem an Fractions",
     "launchpad": "Launchpad",
     "findWords": {
       "home": "feed, timeline, latest posts, fo yu, pipul weh a di follow, front page",
@@ -874,6 +881,7 @@
     "affiliate": "Affiliate"
   },
   "feed": {
+    "repostedBy": "{{name}} don repost am",
     "viewProfile": "Luk {{name}} profil",
     "home": "Haus",
     "videos": "Video dem",
@@ -1141,12 +1149,12 @@
     "systemLight": "System Light",
     "colourful": "Colourful",
     "immersive": "Immersive",
-    "cosmic": "Cosmic Pixels",
+    "cosmic": "Sky Pixel Dem",
     "glass": "Glass",
     "hazy": "Hazy Night dem",
     "swarms": "Swarm dem",
     "lavalamp": "Lava Lamp",
-    "winter": "Winter Drops",
+    "winter": "Cold Season Drop Dem",
     "war": "War",
     "osaka": "Osaka",
     "jungle": "Jungle",
@@ -2415,6 +2423,9 @@
     "followBack": "Follow Back"
   },
   "features": {
+    "savedFilter": "Tin weh you don sev",
+    "savedEmptyTitle": "You neva sev notin yet",
+    "savedEmptyBody": "Tap di bookmark fo one request mek e stay hia.",
     "videoEditFailed": "We no fit export dis video. Cancel make you keep di original.",
     "topBuilders": {
       "splitBreakdown": "{{shipped}} don ship ({{sp}}) · {{votes}} upvote ({{vp}}) · {{comments}} comment ({{cp}}) · {{replies}} Build reply ({{rp}})",
@@ -3520,6 +3531,8 @@
     "requestSeeIt": "See am for Build"
   },
   "comments": {
+    "daysAgo_one": "{{count}} day ago",
+    "daysAgo_other": "{{count}} days ago",
     "attachUploadFailed": "We no fit attach dat file. Check ya connection an try again.",
     "reportComment": "Report di comment",
     "reportCommentTitle": "Report dis comment",
@@ -4789,6 +4802,13 @@
     "signalFlareTo": "Signal Flare to {{people}} pipo"
   },
   "work": {
+    "deadlinePresets": {
+      "h6": "6 awa",
+      "h12": "12 awa",
+      "d1": "1 dey",
+      "d2": "2 dey",
+      "w1": "1 wik"
+    },
     "integrity": {
       "totalBudget": "Ol budget",
       "reputationNotice": "Reputayshun dey back dis bounty. Poster pay work wey dem accept, payment dey record afta transfer confirm.",
@@ -10298,6 +10318,33 @@
       "resetGeometry": "Reset di shape form"
     },
     "elements": {
+      "category": {
+        "lines": "Lines",
+        "arrows": "Arrows",
+        "frames": "Frames",
+        "bubbles": "Tok bubbles",
+        "badges": "Badges",
+        "stickers": "Stickers"
+      },
+      "preset": {
+        "rectangle": "Rectangle",
+        "circle": "Circle",
+        "triangle": "Triangle",
+        "diamond": "Diamond",
+        "polygon": "Polygon",
+        "star": "Star",
+        "heart": "Heart",
+        "cross": "Cross",
+        "line": "Line",
+        "connector": "Connector",
+        "arrow": "Arrow",
+        "frame": "Frame",
+        "speechBubble": "Tok bubble",
+        "burst": "Burst",
+        "seal": "Seal",
+        "ribbon": "Ribbon",
+        "sticker": "Sticker"
+      },
       "shapes": "Shapes",
       "hint": "Click shape for add-am for page. Drag the side handles for stretch-am, the corners for change size.",
       "downloadFile": "Download di element file",
@@ -21281,5 +21328,13 @@
   "chatReactions": {
     "oneNamed": "{{name}} react {{emoji}} for your message",
     "one": "Dem react {{emoji}} for your message"
+  },
+  "hiddenAccounts": {
+    "title": "Muted, blocked and a no di interested",
+    "desc": "People weh you don mute or block, and the ones weh you di see small of their post",
+    "notInterested": "A no di interested",
+    "notInterestedHint": "You go di see small post from these people. Dem no go ever know.",
+    "notInterestedEmpty": "Nobody dey here yet.",
+    "showAgain": "Show am again"
   }
 }

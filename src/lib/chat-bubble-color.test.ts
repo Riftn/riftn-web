@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CHAT_BUBBLE_COLORS, CHAT_BUBBLE_HEX, bubbleInk, chatBubbleVars, getChatBubbleColor, setChatBubbleColor } from './chat-bubble-color';
+import { ALL_CHATS_BUBBLE, CHAT_BUBBLE_COLORS, CHAT_BUBBLE_HEX, bubbleInk, chatBubbleVars, getChatBubbleColor, getOwnChatBubbleColor, setChatBubbleColor } from './chat-bubble-color';
 
 describe('chat bubble colours', () => {
   it('offers six colours, each with white text that reads', () => {
@@ -16,5 +16,16 @@ describe('chat bubble colours', () => {
     setChatBubbleColor('chat-a', null);
     expect(getChatBubbleColor('chat-a')).toBeNull();
     expect(chatBubbleVars(null)).toBeUndefined();
+  });
+
+  it('falls back to the all-chats colour, and a chat colour still wins', () => {
+    setChatBubbleColor(ALL_CHATS_BUBBLE, 'pink');
+    expect(getChatBubbleColor('chat-c')).toBe('pink');
+    expect(getOwnChatBubbleColor('chat-c')).toBeNull();
+    setChatBubbleColor('chat-c', 'blue');
+    expect(getChatBubbleColor('chat-c')).toBe('blue');
+    setChatBubbleColor('chat-c', null);
+    setChatBubbleColor(ALL_CHATS_BUBBLE, null);
+    expect(getChatBubbleColor('chat-c')).toBeNull();
   });
 });

@@ -277,8 +277,8 @@ export function RevenueLedger({
                       view.items,
                       view.labels,
                       tax
-                        ? `dehub-token-tax-${view.active ?? 'all'}.csv`
-                        : `dehub-revenue-${source ?? 'all'}-${windowDays == null ? 'all-time' : `${windowDays}d`}.csv`,
+                        ? `riftn-token-tax-${view.active ?? 'all'}.csv`
+                        : `riftn-revenue-${source ?? 'all'}-${windowDays == null ? 'all-time' : `${windowDays}d`}.csv`,
                     )
                   }
                   disabled={view.items.length === 0}

@@ -80,7 +80,7 @@ import { CHAT_MENU_CONTENT } from './ChatOptionsMenu';
 import { cn } from '@/lib/utils';
 import { formatCount } from '@/lib/format-count';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { dehubLinkFor } from '@/lib/dehub-links';
+import { dehubLinkFor, parseDehubLink } from '@/lib/dehub-links';
 import { copyChatEmbedCode } from '@/lib/chat-embed-code';
 import { personName } from '@/lib/person-name';
 
@@ -187,8 +187,15 @@ export function PublicChat({ onBack, embedded = false, phoneB = false, headerAct
   const pendingShareId = !embedded && isAuthenticated && typeof shareTokenId === 'string' && /^[1-9]\d*$/.test(shareTokenId)
     ? shareTokenId : undefined;
   const [confirmedShare, setConfirmedShare] = useState<{ key: string; account: string | null | undefined; url: string } | null>(null);
+  // "Send in a message" -> Public chat: the share sheet hands over the link
+  // (with any caption above it). It lands typed in the composer, not sent, so
+  // nothing goes out to the whole room without one more look.
+  const shareTextState = location.state?.shareText;
+  const sharedText = !embedded && isAuthenticated && typeof shareTextState === 'string'
+    && parseDehubLink(shareTextState.trim().split(/\s+/).pop() || '')
+    ? shareTextState.trim().slice(0, 1000) : undefined;
   const sharedLiveUrl = pendingShareId && confirmedShare?.key === location.key && confirmedShare.account === walletAddress
-    ? confirmedShare.url : undefined;
+    ? confirmedShare.url : sharedText;
   const clearSharedLive = useCallback(() => {
     navigate({ pathname: location.pathname, search: location.search }, { replace: true, preventScrollReset: true, state: null });
   }, [location.pathname, location.search, navigate]);

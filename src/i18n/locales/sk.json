@@ -1,4 +1,10 @@
 {
+  "chatBubble": {
+    "title": "Farba bubliny",
+    "allTitle": "Farba bubliny pre všetky chaty",
+    "allHint": "Zafarbí vaše správy v každom chate. Vlastná farba chatu má stále prednosť.",
+    "resetTheme": "Obnoviť predvolenú farbu motívu"
+  },
   "chat": {
     "invalidFile": "Nepodporovaná príloha chatu.",
     "emptyFile": "Tento súbor je prázdny.",
@@ -778,6 +784,7 @@
     "gasSponsorshipFailed": "Túto transakciu sa nepodarilo uhradiť. Skúste to prosím o chvíľu znova."
   },
   "nav": {
+    "nftMarket": "NFT a podiely",
     "launchpad": "Launchpad",
     "findWords": {
       "home": "kanál, časová os, najnovšie príspevky, pre vás, sledované, hlavná stránka",
@@ -899,6 +906,7 @@
     "affiliate": "Partnerský program"
   },
   "feed": {
+    "repostedBy": "{{name}} zdieľal(a) ďalej",
     "viewProfile": "Zobraziť profil používateľa {{name}}",
     "home": "Domov",
     "videos": "Videá",
@@ -2497,6 +2505,9 @@
     "followBack": "Sledovať späť"
   },
   "features": {
+    "savedFilter": "Uložené",
+    "savedEmptyTitle": "Zatiaľ nič uložené",
+    "savedEmptyBody": "Ťuknutím na záložku pri požiadavke si ju tu ponecháte.",
     "videoEditFailed": "Toto video sa nepodarilo exportovať. Zrušením zachováte originál.",
     "topBuilders": {
       "splitBreakdown": "{{shipped}} vydané ({{sp}}) · {{votes}} hlasov za ({{vp}}) · {{comments}} komentárov ({{cp}}) · {{replies}} odpovedí v Build ({{rp}})",
@@ -3653,6 +3664,8 @@
     "requestSeeIt": "Pozri si to na Build"
   },
   "comments": {
+    "daysAgo_one": "{{count}} dní predtým",
+    "daysAgo_other": "{{count}} dní predtým",
     "attachUploadFailed": "Súbor sa nepodarilo priložiť. Skontroluj pripojenie a skús to znova.",
     "reportComment": "Nahlásiť komentár",
     "reportCommentTitle": "Nahlásiť tento komentár",
@@ -4935,6 +4948,13 @@
     "goldenHourStarted": "Golden Hour beží {{minutes}} minút — všetko, čo teraz zverejníte, sa počíta dvojnásobne"
   },
   "work": {
+    "deadlinePresets": {
+      "h6": "6 hodín",
+      "h12": "12 hodín",
+      "d1": "1 deň",
+      "d2": "2 dni",
+      "w1": "1 týždeň"
+    },
     "integrity": {
       "totalBudget": "Celkový rozpočet",
       "reputationNotice": "Reputácia podporuje túto odmenu. Plátce platby prijíma prijatú prácu priamo; platba je zaznamenaná po potvrdení prenosu.",
@@ -10447,6 +10467,33 @@
       "resetGeometry": "Obnoviť geometriu tvaru"
     },
     "elements": {
+      "category": {
+        "lines": "Čiary",
+        "arrows": "Šípky",
+        "frames": "Rámčeky",
+        "bubbles": "Bubliny",
+        "badges": "Odznaky",
+        "stickers": "Nálepky"
+      },
+      "preset": {
+        "rectangle": "Obdĺžnik",
+        "circle": "Kruh",
+        "triangle": "Trojuholník",
+        "diamond": "Kosoštvorec",
+        "polygon": "Mnohouholník",
+        "star": "Hviezda",
+        "heart": "Srdce",
+        "cross": "Kríž",
+        "line": "Čiara",
+        "connector": "Spojnica",
+        "arrow": "Šípka",
+        "frame": "Rámček",
+        "speechBubble": "Bublina",
+        "burst": "Výbuch",
+        "seal": "Pečať",
+        "ribbon": "Stuha",
+        "sticker": "Nálepka"
+      },
       "shapes": "Tvary",
       "hint": "Kliknutím na tvar ho pridáte na stránku. Potiahnutím bočných úchytov ho natiahnete, rohmi zmeníte veľkosť.",
       "downloadFile": "Stiahnuť súbor prvku",
@@ -21506,5 +21553,13 @@
     "inProgress": "V realizácii",
     "completed": "Dokončené",
     "underReview": "V recenzii"
+  },
+  "hiddenAccounts": {
+    "title": "Stlmení, zablokovaní a nezaujíma ma",
+    "desc": "Ľudia, ktorých ste stlmili alebo zablokovali, a tí, od ktorých vidíte menej príspevkov",
+    "notInterested": "Nezaujíma ma",
+    "notInterestedHint": "Od týchto ľudí vidíte menej príspevkov. Nikdy sa to nedozvedia.",
+    "notInterestedEmpty": "Zatiaľ tu nikto nie je.",
+    "showAgain": "Znova zobrazovať"
   }
 }

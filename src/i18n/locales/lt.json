@@ -1,4 +1,10 @@
 {
+  "chatBubble": {
+    "title": "Burbulo spalva",
+    "allTitle": "Burbulo spalva visiems pokalbiams",
+    "allHint": "Nuspalvina jūsų žinutes visuose pokalbiuose. Paties pokalbio spalva vis tiek turi pirmenybę.",
+    "resetTheme": "Atkurti temos numatytąją"
+  },
   "chat": {
     "invalidFile": "Nepalaikomas pokalbio priedas.",
     "emptyFile": "Šis failas tuščias.",
@@ -773,6 +779,7 @@
     "gasSponsorshipFailed": "Šios operacijos nepavyko padengti. Po akimirkos bandykite dar kartą."
   },
   "nav": {
+    "nftMarket": "NFT ir dalys",
     "launchpad": "Paleisties skydelis",
     "findWords": {
       "home": "srautas, laiko juosta, naujausi įrašai, jums, sekami, pradžios puslapis",
@@ -894,6 +901,7 @@
     "affiliate": "Partneriai"
   },
   "feed": {
+    "repostedBy": "{{name}} pasidalijo pakartotinai",
     "viewProfile": "Peržiūrėti profilį, kurį sukūrė {{name}}",
     "home": "Pradžia",
     "videos": "Vaizdo įrašai",
@@ -1162,12 +1170,12 @@
     "systemLight": "Sistema Šviesi",
     "colourful": "Colourful",
     "immersive": "Immersive",
-    "cosmic": "Cosmic Pixels",
+    "cosmic": "Kosminiai pikseliai",
     "glass": "Stiklas",
     "hazy": "Miglotos naktys",
     "swarms": "Spiečiai",
     "lavalamp": "Lavos lempa",
-    "winter": "Winter Drops",
+    "winter": "Žiemos lašai",
     "war": "Karas",
     "osaka": "Osaka",
     "jungle": "Džiunglės",
@@ -2436,6 +2444,9 @@
     "followBack": "Atgalinės nuorodos"
   },
   "features": {
+    "savedFilter": "Išsaugoti",
+    "savedEmptyTitle": "Kol kas nieko neišsaugota",
+    "savedEmptyBody": "Bakstelėkite užklausos žymą, kad ji liktų čia.",
     "videoEditFailed": "Nepavyko eksportuoti šio vaizdo įrašo. Atšaukite, kad išsaugotumėte originalą.",
     "topBuilders": {
       "splitBreakdown": "{{shipped}} išleista ({{sp}}) · {{votes}} teigiamų balsų ({{vp}}) · {{comments}} komentarų ({{cp}}) · {{replies}} Build atsakymų ({{rp}})",
@@ -3541,6 +3552,8 @@
     "requestSeeIt": "Peržiūrėti „Build“"
   },
   "comments": {
+    "daysAgo_one": "{{count}} dienos prieš tai",
+    "daysAgo_other": "{{count}} dienos prieš tai",
     "attachUploadFailed": "Nepavyko prisegti failo. Patikrink ryšį ir bandyk dar kartą.",
     "reportComment": "Pranešti apie komentarą",
     "reportCommentTitle": "Pranešti apie šį komentarą",
@@ -4823,6 +4836,13 @@
     "goldenHourStarted": "„Golden Hour“ veikia {{minutes}} minutes – viskas, ką dabar skelbiate, skaičiuojama dvigubai"
   },
   "work": {
+    "deadlinePresets": {
+      "h6": "6 valandos",
+      "h12": "12 valandų",
+      "d1": "1 diena",
+      "d2": "2 dienos",
+      "w1": "1 savaitė"
+    },
     "integrity": {
       "totalBudget": "Bendras biudžetas",
       "reputationNotice": "Reputacija pagamino šią premiją. Paskelbėjas moka darbą tiesiogiai; mokėjimas užfiksuojamas po peržiūrėjimo patvirtinimo.",
@@ -10332,6 +10352,33 @@
       "resetGeometry": "Atstatyti figūros geometriją"
     },
     "elements": {
+      "category": {
+        "lines": "Linijos",
+        "arrows": "Rodyklės",
+        "frames": "Rėmeliai",
+        "bubbles": "Kalbos debesėliai",
+        "badges": "Ženkleliai",
+        "stickers": "Lipdukai"
+      },
+      "preset": {
+        "rectangle": "Stačiakampis",
+        "circle": "Apskritimas",
+        "triangle": "Trikampis",
+        "diamond": "Rombas",
+        "polygon": "Daugiakampis",
+        "star": "Žvaigždė",
+        "heart": "Širdis",
+        "cross": "Kryžius",
+        "line": "Linija",
+        "connector": "Jungtis",
+        "arrow": "Rodyklė",
+        "frame": "Rėmelis",
+        "speechBubble": "Kalbos debesėlis",
+        "burst": "Sprogimas",
+        "seal": "Antspaudas",
+        "ribbon": "Juostelė",
+        "sticker": "Lipdukas"
+      },
       "shapes": "Figūros",
       "hint": "Spustelėkite figūrą, kad pridėtumėte ją į puslapį. Tempkite šonines rankenėles, kad ištemptumėte, o kampus – kad pakeistumėte dydį.",
       "downloadFile": "Atsisiųsti elemento failą",
@@ -21342,5 +21389,13 @@
   "chatReactions": {
     "oneNamed": "{{name}} sureagavo {{emoji}} į jūsų žinutę",
     "one": "Sureagavo {{emoji}} į jūsų žinutę"
+  },
+  "hiddenAccounts": {
+    "title": "Nutildyti, užblokuoti ir neįdomu",
+    "desc": "Žmonės, kuriuos nutildėte ar užblokavote, ir tie, kurių įrašų matote mažiau",
+    "notInterested": "Neįdomu",
+    "notInterestedHint": "Matote mažiau šių žmonių įrašų. Jiems apie tai niekada nepranešama.",
+    "notInterestedEmpty": "Kol kas čia nieko nėra.",
+    "showAgain": "Vėl rodyti"
   }
 }

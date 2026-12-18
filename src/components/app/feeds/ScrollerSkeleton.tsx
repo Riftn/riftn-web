@@ -18,7 +18,7 @@ export function ScrollerSkeleton({ chrome, children }: { chrome?: ReactNode; chi
     <div className="ssk scroller-empty" data-scroller-skeleton>
       {chrome ?? (
         <>
-          <div className="ssk-menu" aria-hidden="true">{Array.from({ length: 11 }, (_, i) => <i key={i} />)}</div>
+          <div className="ssk-menu" aria-hidden="true">{Array.from({ length: 12 }, (_, i) => <i key={i} />)}</div>
           <div className="ssk-head" aria-hidden="true"><i /><i /><i /><i /></div>
           <div className="ssk-nav" aria-hidden="true"><i /><i /><i /><i /><i /></div>
         </>

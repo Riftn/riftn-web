@@ -106,6 +106,7 @@ function LiveMiniSession({ mini }: { mini: LiveMini }) {
   const hlsRef = useRef<Hls | null>(null);
   const streamId = mini.streamId;
   const broadcastPaused = useRef(false);
+  const [waitingForHost, setWaitingForHost] = useState(false);
 
   // Signing out or switching account closes it: the seat belongs to whoever
   // minimised it.
@@ -117,7 +118,7 @@ function LiveMiniSession({ mini }: { mini: LiveMini }) {
 
   const play = useCallback(() => {
     const video = videoRef.current;
-    if (!video || !visualActivity.isLivePlaybackAllowed()) return;
+    if (!video || broadcastPaused.current || !visualActivity.isLivePlaybackAllowed()) return;
     wantPlayRef.current = true;
     video.muted = false;
     videoPlaybackManager.play(OWNER);
@@ -164,6 +165,7 @@ function LiveMiniSession({ mini }: { mini: LiveMini }) {
 
   // Playback: the page's WebRTC session when it handed one over, else HLS.
   useEffect(() => {
+    if (waitingForHost) return;
     const video = videoRef.current;
     if (!video) return;
     setLiveMiniVideo(video);
@@ -316,11 +318,12 @@ function LiveMiniSession({ mini }: { mini: LiveMini }) {
       // the page); only this element lets go of it.
       video.srcObject = null;
       video.removeAttribute('src');
+      video.load();
       setLiveMiniVideo(null);
     };
     // One stream per session (keyed on streamId).
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [waitingForHost]);
 
   useEffect(() => {
     const video = videoRef.current;
@@ -378,7 +381,11 @@ function LiveMiniSession({ mini }: { mini: LiveMini }) {
     let cancelled = false;
     void import('@/lib/api/dehub/stream-presence').then(({ watchStreamPlayback }) => {
       if (cancelled) return;
-      watch = watchStreamPlayback(streamId, (paused) => { broadcastPaused.current = paused; }, () => {
+      watch = watchStreamPlayback(streamId, (paused) => {
+        broadcastPaused.current = paused;
+        if (paused && getLiveMini()?.streamId === streamId) dropLiveMiniSession();
+        setWaitingForHost(paused);
+      }, () => {
         toast(t('liveMini.ended', 'This live has ended'));
         closeLiveMini();
       });

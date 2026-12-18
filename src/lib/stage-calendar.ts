@@ -52,7 +52,7 @@ export function downloadStageIcs(stage: AudioSpace): void {
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = `dehub-stage-${stage.short_id ?? stage.id}.ics`;
+  a.download = `riftn-stage-${stage.short_id ?? stage.id}.ics`;
   document.body.appendChild(a);
   a.click();
   a.remove();

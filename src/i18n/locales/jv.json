@@ -1,4 +1,10 @@
 {
+  "chatBubble": {
+    "title": "Werna gelembung",
+    "allTitle": "Werna gelembung kanggo kabeh obrolan",
+    "allHint": "Menehi werna pesenmu dhewe ing saben obrolan. Werna obrolan dhewe tetep diutamakake.",
+    "resetTheme": "Balekake menyang gawan tema"
+  },
   "chat": {
     "invalidFile": "Lampiran obrolan ora didhukung.",
     "emptyFile": "Berkas iki kosong.",
@@ -780,6 +786,7 @@
     "gasSponsorshipFailed": "Transaksi iki ora bisa disponsori. Coba maneh sedhela."
   },
   "nav": {
+    "nftMarket": "NFT lan Pecahan",
     "launchpad": "Launchpad",
     "findWords": {
       "home": "feed, linimasa, kiriman paling anyar, kanggo sampeyan, diikuti, kaca ngarep",
@@ -901,6 +908,7 @@
     "affiliate": "Afiliasi"
   },
   "feed": {
+    "repostedBy": "{{name}} ngirim maneh",
     "viewProfile": "Deleng profil {{name}}",
     "home": "Beranda",
     "videos": "Video",
@@ -1169,12 +1177,12 @@
     "systemLight": "Sistem Padhang",
     "colourful": "Colourful",
     "immersive": "Immersive",
-    "cosmic": "Cosmic Pixels",
+    "cosmic": "Piksel Kosmik",
     "glass": "Kaca-kaca",
     "hazy": "Hazy Nights",
     "swarms": "Swarms",
     "lavalamp": "Lampu lava",
-    "winter": "Winter Drops",
+    "winter": "Tetesan Mangsa Adhem",
     "war": "Perang",
     "osaka": "Osaka",
     "jungle": "Alas",
@@ -2443,6 +2451,9 @@
     "followBack": "Ikuti Balik"
   },
   "features": {
+    "savedFilter": "Disimpen",
+    "savedEmptyTitle": "Durung ana sing disimpen",
+    "savedEmptyBody": "Tutul tetenger ing panjaluk supaya tetep ana ing kene.",
     "videoEditFailed": "Video iki ora bisa diekspor. Batal kanggo nyimpen sing asli.",
     "topBuilders": {
       "splitBreakdown": "{{shipped}} dirilis ({{sp}}) · {{votes}} upvote ({{vp}}) · {{comments}} komentar ({{cp}}) · {{replies}} wangsulan Build ({{rp}})",
@@ -3548,6 +3559,8 @@
     "requestSeeIt": "Delengen ing Build"
   },
   "comments": {
+    "daysAgo_one": "{{count}} dina sadurungé",
+    "daysAgo_other": "{{count}} dina sadurungé",
     "attachUploadFailed": "Ora bisa nglampirake berkas kuwi. Priksa sambunganmu lan coba maneh.",
     "reportComment": "Laporaen komentar",
     "reportCommentTitle": "Laporaen komentar iki",
@@ -4839,6 +4852,13 @@
     "goldenHourStarted": "Golden Hour mlaku {{minutes}} menit — kabeh sing kok-post saiki dianggep tikel"
   },
   "work": {
+    "deadlinePresets": {
+      "h6": "6 jam",
+      "h12": "12 jam",
+      "d1": "1 dina",
+      "d2": "2 dina",
+      "w1": "1 minggu"
+    },
     "integrity": {
       "totalBudget": "Total anggaran",
       "reputationNotice": "Reputasi ngandhalingi bounti iki. Poster bayar kerja dhuwung langsung; pembayaran direkam sawisé transfer konfirmasi.",
@@ -10349,6 +10369,33 @@
       "resetGeometry": "Kembalikan geometri bentuk"
     },
     "elements": {
+      "category": {
+        "lines": "Garis",
+        "arrows": "Panah",
+        "frames": "Pigura",
+        "bubbles": "Balon omongan",
+        "badges": "Lencana",
+        "stickers": "Stiker"
+      },
+      "preset": {
+        "rectangle": "Persegi dawa",
+        "circle": "Bunderan",
+        "triangle": "Segitiga",
+        "diamond": "Belah ketupat",
+        "polygon": "Poligon",
+        "star": "Lintang",
+        "heart": "Ati",
+        "cross": "Silang",
+        "line": "Garis",
+        "connector": "Panyambung",
+        "arrow": "Panah",
+        "frame": "Pigura",
+        "speechBubble": "Balon omongan",
+        "burst": "Bledosan",
+        "seal": "Segel",
+        "ribbon": "Pita",
+        "sticker": "Stiker"
+      },
       "shapes": "Wangun",
       "hint": "Klik wangun kanggo nambahake ing kaca. Seret gagang pinggir kanggo mulur, pojoke kanggo ngowahi ukuran.",
       "downloadFile": "Gedhong file elemen",
@@ -21454,5 +21501,13 @@
     "addQuestion": "Tambah pitakonan",
     "pointsLabel": "Poin saben jawaban bener",
     "attachFailed": "Kiriman sampeyan wis tayang, nanging kuis gagal ditambahake"
+  },
+  "hiddenAccounts": {
+    "title": "Dibisukake, diblokir lan ora kasengsem",
+    "desc": "Wong sing kokbisukake utawa kokblokir, lan sing postingane luwih arang kokdeleng",
+    "notInterested": "Ora kasengsem",
+    "notInterestedHint": "Kowe ndeleng luwih sithik postingan saka wong-wong iki. Dheweke ora tau dikabari.",
+    "notInterestedEmpty": "Durung ana sapa-sapa.",
+    "showAgain": "Tampilake maneh"
   }
 }

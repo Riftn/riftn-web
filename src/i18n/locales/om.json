@@ -1,4 +1,10 @@
 {
+  "chatBubble": {
+    "title": "Halluu ababoo",
+    "allTitle": "Halluu ababoo haasaa hundaaf",
+    "allHint": "Ergaawwan kee haasaa hundumaa keessatti halluu kenna. Halluun haasaa sanaa ammas dursa qaba.",
+    "resetTheme": "Gara durtii dhimmichaatti deebisi"
+  },
   "chat": {
     "invalidFile": "Maxxansi haasawaa kun hin deeggaramu.",
     "emptyFile": "Faayiloon kun duwwaa dha.",
@@ -776,6 +782,7 @@
     "gasSponsorshipFailed": "Baasii daldala kanaa kaffaluu hin dandeenye. Yeroo gabaabaa booda yaalaa."
   },
   "nav": {
+    "nftMarket": "NFT fi Qoqoodama",
     "launchpad": "Launchpad jedhamu",
     "findWords": {
       "home": "feed, sararaa yeroo, barreeffamoota haaraa, siif, hordofaa, fuula duraa",
@@ -897,6 +904,7 @@
     "affiliate": "Michuu"
   },
   "feed": {
+    "repostedBy": "{{name}} irra deebiee maxxanse",
     "viewProfile": "{{name}}'s profile ilaali",
     "home": "Mana",
     "videos": "Viidiyoowwan",
@@ -1165,12 +1173,12 @@
     "systemLight": "Sirna Ifaa",
     "colourful": "Colourful",
     "immersive": "Immersive",
-    "cosmic": "Cosmic Pixels",
+    "cosmic": "Piikselii Samii",
     "glass": "Glassy jedhamuun beekama",
     "hazy": "Halkan Hurrii",
     "swarms": "Tuutota",
     "lavalamp": "Ibsaa lava",
-    "winter": "Winter Drops",
+    "winter": "Copha Ganna",
     "war": "Waraana",
     "osaka": "Osaka",
     "jungle": "Bosona",
@@ -2452,6 +2460,9 @@
     "followBack": "Hordofaa Duuba"
   },
   "features": {
+    "savedFilter": "Kan olkaa'ame",
+    "savedEmptyTitle": "Ammaaf wanti olkaa'ame hin jiru",
+    "savedEmptyBody": "Gaaffii as tursuuf mallattoo isaa tuqi.",
     "videoEditFailed": "Viidiyoo kana al-erguun hin dandeenye. Kan jalqabaa tursiisuuf Dhiisi filadhu.",
     "topBuilders": {
       "splitBreakdown": "{{shipped}} gadhiifame ({{sp}}) · {{votes}} sagalee deeggarsaa ({{vp}}) · {{comments}} yaada ({{cp}}) · {{replies}} deebii Build ({{rp}})",
@@ -3557,6 +3568,8 @@
     "requestSeeIt": "See it on Build"
   },
   "comments": {
+    "daysAgo_one": "{{count}} guyyaa dura",
+    "daysAgo_other": "{{count}} guyyoota dura",
     "attachUploadFailed": "Faayilii sana maxxansuun hin danda'amne. Walqunnamtii kee mirkaneessiitii irra deebi'ii yaali.",
     "reportComment": "Yaada gabaasaa",
     "reportCommentTitle": "Yaada kana gabaasi",
@@ -4839,6 +4852,13 @@
     "goldenHourStarted": "Sa'aatii Warqee {{minutes}} daqiiqaa fiigachaa jira — amma wanti hundumaa maxxansituu lama siif ta'a"
   },
   "work": {
+    "deadlinePresets": {
+      "h6": "Sa'aatii 6",
+      "h12": "Sa'aatii 12",
+      "d1": "Guyyaa 1",
+      "d2": "Guyyaa 2",
+      "w1": "Torban 1"
+    },
     "integrity": {
       "totalBudget": "Baajata waliigalaa",
       "reputationNotice": "Booddeen kun maqaa gaariin deeggarameera. Namni beeksisa baase hojii fudhatameef kaffaltii kallattiin raawwata; kaffaltichi erga mirkanaa'ee booda galmeeffama.",
@@ -10356,6 +10376,33 @@
       "resetGeometry": "Ji&#39;oomeetirii boca irra deebi&#39;ii saagi"
     },
     "elements": {
+      "category": {
+        "lines": "Sararoota",
+        "arrows": "Xiyyoota",
+        "frames": "Gulantaalee",
+        "bubbles": "Afuuffee haasaa",
+        "badges": "Mallattoolee",
+        "stickers": "Maxxantoota"
+      },
+      "preset": {
+        "rectangle": "Rektaangilii",
+        "circle": "Geengoo",
+        "triangle": "Rogsadee",
+        "diamond": "Almaazii",
+        "polygon": "Rogdaneessa",
+        "star": "Urjii",
+        "heart": "Onnee",
+        "cross": "Fannoo",
+        "line": "Sarara",
+        "connector": "Walqabsiisaa",
+        "arrow": "Xiyya",
+        "frame": "Gulantaa",
+        "speechBubble": "Afuuffee haasaa",
+        "burst": "Dhoha",
+        "seal": "Chaappaa",
+        "ribbon": "Riibana",
+        "sticker": "Maxxantuu"
+      },
       "shapes": "Bocawwan",
       "hint": "Boca tokko cuqaasii fuula irratti dabali. Diriirsuuf qabduulee cinaa harkisi, hamma jijjiiruuf ammoo golee harkisi.",
       "downloadFile": "Faayila elementii buufadhu",
@@ -21392,5 +21439,13 @@
     "backToBlog": "Biloogiitti deebi'i",
     "sharePost": "Barreeffama qoodi",
     "relatedPosts": "Barreeffamoota Walqabatan"
+  },
+  "hiddenAccounts": {
+    "title": "Sagalee cufame, dhorkame fi fedhii hin qabu",
+    "desc": "Namoota sagalee isaanii cuftee ykn dhorkite, fi kanneen maxxansa isaanii xiqqaa argitu",
+    "notInterested": "Fedhii hin qabu",
+    "notInterestedHint": "Maxxansa namoota kanaa xiqqaa argita. Gonkumaa hin himamuuf.",
+    "notInterestedEmpty": "Ammallee namni as hin jiru.",
+    "showAgain": "Ammas agarsiisi"
   }
 }

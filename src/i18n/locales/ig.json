@@ -1,4 +1,10 @@
 {
+  "chatBubble": {
+    "title": "Agba afụ",
+    "allTitle": "Agba afụ maka mkparịta ụka niile",
+    "allHint": "Ọ na-acha ozi gị n'ime mkparịta ụka ọ bụla. Agba nke mkparịta ụka ka na-emeri.",
+    "resetTheme": "Laghachi na ndabara isiokwu"
+  },
   "chat": {
     "invalidFile": "Anaghị akwado mgbakwunye nkata a.",
     "emptyFile": "Faịlụ a tọgbọ chakoo.",
@@ -777,6 +783,7 @@
     "gasSponsorshipFailed": "Enweghị ike ịkwụ ụgwọ azụmahịa a. Biko nwaa ọzọ obere oge."
   },
   "nav": {
+    "nftMarket": "NFT na Akụkụ",
     "launchpad": "Launchpad",
     "findWords": {
       "home": "feed, usoro oge, posts kachasị ọhụrụ, maka gị, ndị ị na-eso, ihu mbụ",
@@ -898,6 +905,7 @@
     "affiliate": "Mmekọrịta"
   },
   "feed": {
+    "repostedBy": "{{name}} bipụtaghachiri ya",
     "viewProfile": "Gosi profaịlụ {{name}}",
     "home": "Ụlọ",
     "videos": "Vidio",
@@ -1166,12 +1174,12 @@
     "systemLight": "Sistemu Ìhè",
     "colourful": "Colourful",
     "immersive": "Immersive",
-    "cosmic": "Cosmic Pixels",
+    "cosmic": "Pikselụ Mbara Igwe",
     "glass": "Dị ka iko",
     "hazy": "Hazy Nights",
     "swarms": "Swarms",
     "lavalamp": "Lava Oriọna",
-    "winter": "Winter Drops",
+    "winter": "Ntapụ Oge Oyi",
     "war": "War",
     "osaka": "Osaka",
     "jungle": "Jungle",
@@ -2440,6 +2448,9 @@
     "followBack": "Soro azụ"
   },
   "features": {
+    "savedFilter": "Echekwara",
+    "savedEmptyTitle": "Ọ dịbeghị ihe echekwara",
+    "savedEmptyBody": "Pịa akara ibe dị na arịrịọ iji debe ya ebe a.",
     "videoEditFailed": "Enweghị ike ibupụ vidio a. Kaańchụọ ka i wee nwee nke mbụ ahụ.",
     "topBuilders": {
       "splitBreakdown": "{{shipped}} ewepụtara ({{sp}}) · {{votes}} votu nkwado ({{vp}}) · {{comments}} nkọwa ({{cp}}) · {{replies}} azịza Build ({{rp}})",
@@ -3545,6 +3556,8 @@
     "requestSeeIt": "Lee ya na Mepụta"
   },
   "comments": {
+    "daysAgo_one": "{{count}} ụbọchị gara aga",
+    "daysAgo_other": "{{count}} ụbọchị gara aga",
     "attachUploadFailed": "Enweghị ike itinye faịlụ ahụ. Lelee njikọ gị ma nwaa ọzọ.",
     "reportComment": "Report okwu",
     "reportCommentTitle": "Kpesa okwu a",
@@ -4837,6 +4850,13 @@
     "goldenHourStarted": "Golden Hour na-agba maka {{minutes}} nkeji — ihe niile ị bipụtara ugbu a na-agụ okpukpu abụọ"
   },
   "work": {
+    "deadlinePresets": {
+      "h6": "Awa 6",
+      "h12": "Awa 12",
+      "d1": "Ụbọchị 1",
+      "d2": "Ụbọchị 2",
+      "w1": "Izu 1"
+    },
     "integrity": {
       "totalBudget": "Mmefu niile",
       "reputationNotice": "Aha ọma na-akwado ụgwọ ọrụ a. Onye biputere ya na-akwụ ụgwọ ọrụ a nabatara ozugbo; a na-edekọ ụgwọ ahụ mgbe nnyefe ahụ kwadoro.",
@@ -10346,6 +10366,33 @@
       "resetGeometry": "Tọgharịa udi jiometrị"
     },
     "elements": {
+      "category": {
+        "lines": "Ahịrị",
+        "arrows": "Akụ",
+        "frames": "Okpokolo",
+        "bubbles": "Afụ okwu",
+        "badges": "Baajị",
+        "stickers": "Stika"
+      },
+      "preset": {
+        "rectangle": "Akụkụ anọ ogologo",
+        "circle": "Gburugburu",
+        "triangle": "Triangle",
+        "diamond": "Daịmọnd",
+        "polygon": "Ọtụtụ akụkụ",
+        "star": "Kpakpando",
+        "heart": "Obi",
+        "cross": "Obe",
+        "line": "Ahịrị",
+        "connector": "Njikọ",
+        "arrow": "Akụ",
+        "frame": "Okpokolo",
+        "speechBubble": "Afụ okwu",
+        "burst": "Mgbawa",
+        "seal": "Akara",
+        "ribbon": "Rịbọn",
+        "sticker": "Stika"
+      },
       "shapes": "Ọdịdị",
       "hint": "Pịa otu ọdịdị iji tinye ya na peeji. Dọrọ njide dị n'akụkụ iji gbatịa ya, nkuku iji gbanwee nha ya.",
       "downloadFile": "Bubata faịlụ elementị",
@@ -21454,5 +21501,13 @@
     "addQuestion": "Tinye ajụjụ",
     "pointsLabel": "Isi maka azịza ọ bụla ziri ezi",
     "attachFailed": "E bipụtala ọkwa gị, mana enweghị ike itinye kwiiz ahụ"
+  },
+  "hiddenAccounts": {
+    "title": "Ndị a gbachiri nkịtị, ndị egbochiri na enweghị mmasị",
+    "desc": "Ndị ị gbachiri nkịtị ma ọ bụ gbochie, na ndị ị na-ahụ obere ozi ha",
+    "notInterested": "Enweghị m mmasị",
+    "notInterestedHint": "Ị na-ahụ obere ozi site n'aka ndị a. A naghị agwa ha mgbe ọ bụla.",
+    "notInterestedEmpty": "Ọ dịbeghị onye nọ ebe a.",
+    "showAgain": "Gosi ọzọ"
   }
 }

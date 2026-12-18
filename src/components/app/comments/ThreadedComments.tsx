@@ -65,6 +65,7 @@ import {
 } from '@/lib/comment-threads';
 import { profilePath } from '@/lib/profile-path';
 import { personName, personHandle } from '@/lib/person-name';
+import { dropReplyMention } from '@/lib/reply-mention';
 
 /** The Requests reply box's own Translate language (English unless changed). */
 const REQUESTS_TRANSLATE_TO_KEY = 'riftn.requests.translateTo';
@@ -668,7 +669,11 @@ export function ThreadedComments<C extends ThreadedComment>({
             </span>
             <button
               type="button"
-              onClick={() => setReplyTo.complete(replyTo, null)}
+              onClick={() => {
+                // The "@name " the reply put in goes too, while it is still untouched.
+                if (replyTo.username) setText((current) => dropReplyMention(current, replyTo.username));
+                setReplyTo.complete(replyTo, null);
+              }}
               className="text-zinc-500 hover:text-white transition-colors"
               aria-label={t('common.cancel')}
             >

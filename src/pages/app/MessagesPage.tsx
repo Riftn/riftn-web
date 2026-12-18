@@ -28,6 +28,8 @@ import BackToInbox from '@/components/ui/cut-icons/back';
 import { FullScreenChatShell } from '@/components/app/chat/FullScreenChatShell';
 import { ChatTextSizeButton } from '@/components/app/chat/ChatTextSizeButton';
 import { PhoneChatListTop } from '@/components/app/chat/PhoneChatListTop';
+import { ChatBubbleColorDrawer } from '@/components/app/chat/ChatBubbleColorDrawer';
+import { ALL_CHATS_BUBBLE } from '@/lib/chat-bubble-color';
 import { ChatIconButton, ChatListTop } from '@/components/app/chat/FullScreenChatChrome';
 import { ChatRowContextMenu, type ChatOptionsHandlers } from '@/components/app/chat/ChatOptionsMenu';
 import { isArchived, isMuted, useChatPrefs, useClearChatHistory } from '@/hooks/use-chat-prefs';
@@ -609,6 +611,8 @@ export default function MessagesPage({ fullscreen: standalone = false, immersive
     if (noRequestsLeft && !isLoading && activeTabRaw === 'requests') setActiveTab('all');
   }, [noRequestsLeft, isLoading, activeTabRaw, setActiveTab]);
   const [showSettings, setShowSettings] = useState(false);
+  // Messages menu > Bubble colour: one colour for every chat.
+  const [allBubbleOpen, setAllBubbleOpen] = useState(false);
   // Opening any chat puts settings away.
   useEffect(() => {
     if (selectedConversation || showPublicChat || selectedRoom) setShowSettings(false);
@@ -1469,6 +1473,7 @@ export default function MessagesPage({ fullscreen: standalone = false, immersive
       onSelect={(id) => { setShowArchived(false); setShowRequests(false); setActiveTab(id); }}
       onNew={() => setTabEditor({})}
       onManage={() => setTabManager(true)}
+      onBubbleColor={guest ? undefined : () => setAllBubbleOpen(true)}
       onEdit={(id) => setTabEditor({ id })}
       onMove={moveCustomTab}
       onHide={(id) => { void chatTabs.setHidden(id, true); if (activeTab === id) setActiveTab('all'); }}
@@ -1502,6 +1507,7 @@ export default function MessagesPage({ fullscreen: standalone = false, immersive
   ) : null;
   const tabSheets = (
     <>
+      {!guest && <ChatBubbleColorDrawer chatId={ALL_CHATS_BUBBLE} open={allBubbleOpen} onOpenChange={setAllBubbleOpen} />}
       {tabEditor && (
         <ChatTabEditor
           initial={tabBeingEdited ? { id: tabBeingEdited.id, name: tabBeingEdited.name, emoji: tabBeingEdited.emoji, chats: tabBeingEdited.chats } : { name: '', emoji: '', chats: tabEditor.preset ?? [] }}
@@ -1609,6 +1615,7 @@ export default function MessagesPage({ fullscreen: standalone = false, immersive
       onTogglePicking={guest ? undefined : togglePicking}
       onNewTab={guest ? undefined : () => setTabEditor({})}
       onEditTabs={guest ? undefined : () => setTabManager(true)}
+      onBubbleColor={guest ? undefined : () => setAllBubbleOpen(true)}
     />
   ) : null;
 

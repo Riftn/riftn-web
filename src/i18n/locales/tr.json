@@ -7,6 +7,9 @@
   "charts": {"noPrevious": "Bu aralığı karşılaştırmak için yeterli geçmiş yok", "total": "Toplam", "previous": "Önceki dönem", "change": "Önceki döneme göre {{abs}} ({{pct}}%)", "compare": "Önceki dönemle karşılaştır"},
   "upload": {"editVideo": "Videoyu düzenle"},
   "chatBubble": {
+    "allTitle": "Tüm sohbetler için balon rengi",
+    "allHint": "Her sohbette kendi mesajlarını renklendirir. Bir sohbetin kendi rengi yine önceliklidir.",
+    "resetTheme": "Tema varsayılanına sıfırla",
     "orange": "Turuncu",
     "pink": "Pembe",
     "green": "Yeşil",
@@ -1589,6 +1592,7 @@
     "seoDescription": "Riftn gönderilerinin bu hafta aldığı görüntülenme, beğeni ve bahşişleri gün gün, geçen haftayla karşılaştırarak gör."
   },
   "nav": {
+    "nftMarket": "NFT'ler ve Parçalar",
     "dropToPinHome": "Ana sayfaya sabitlemek için buraya bırak",
     "dropToUnpinHome": "Ana sayfadan kaldırmak için buraya bırak",
     "market": "Pazar",
@@ -1740,6 +1744,7 @@
     "compareRiftn": "Riftn’i karşılaştır"
   },
   "feed": {
+    "repostedBy": "{{name}} yeniden paylaştı",
     "viewProfile": "{{name}} adlı kişinin profilini görüntüleyin",
     "home": "Ana Sayfa",
     "videos": "Videolar",
@@ -2110,12 +2115,12 @@
     "systemLight": "Sistem Açık",
     "colourful": "Renkli",
     "immersive": "Sürükleyici",
-    "cosmic": "Cosmic Pixels",
+    "cosmic": "Kozmik Pikseller",
     "glass": "Camsı",
     "hazy": "Puslu Geceler",
     "swarms": "Sürüler",
     "lavalamp": "Lav Lambası",
-    "winter": "Winter Drops",
+    "winter": "Kış modu",
     "war": "Savaş",
     "osaka": "Osaka",
     "jungle": "Orman",
@@ -3572,6 +3577,9 @@
     "followBack": "Takip Et"
   },
   "features": {
+    "savedFilter": "Kaydedilenler",
+    "savedEmptyTitle": "Henüz kaydedilen bir şey yok",
+    "savedEmptyBody": "Bir isteği burada tutmak için yer imine dokunun.",
     "videoEditFailed": "Video dışa aktarılamadı. Orijinali korumak için iptal edin.",
     "topBuilders": {"splitBreakdown": "{{shipped}} yayınlandı ({{sp}}) · {{votes}} beğeni ({{vp}}) · {{comments}} yorum ({{cp}}) · {{replies}} Build yanıtı ({{rp}})", "showEveryone_other": "{{count}} geliştiriciyi göster", "showEveryone_one": "{{count}} geliştiriciyi göster", "you": "Sen", "votes": "Oylar", "viewProfile": "Profili gör", "title": "En iyi geliştiriciler", "showMore": "{{n}} tane daha göster", "showLess": "Daha az göster", "shipped": "Yayınlanan", "replyBreakdown": "{{shipped}} teslim ({{sp}}) · {{votes}} olumlu oy ({{vp}}) · {{comments}} yorum + {{replies}} yanıt ({{cp}})", "pts": "{{n}} puan", "pt": "1 puan", "points": "Puan", "month": "Bu ay", "join": "Listeye girmek için yayınlanacak bir fikir paylaş", "infoVote": "isteklerine gelen her oy için", "infoTitle": "Puanlar nasıl çalışır", "infoShipped": "yayınlanan istek başına", "infoReply": "kendi önerinizde her asistan mesajından sonraki ilk yanıtınız için (öneri başına en fazla {{n}})", "infoLabel": "Puanlar nasıl çalışır", "infoComment": "başkasının isteğine yapılan yorum başına", "gap": "{{name}} kişisini geçmek için {{n}} puan", "comments": "Yorumlar", "commentCap": "Yorumlar dönem başına en fazla {{n}} puan kazandırır. Kendi önerinizdeki yanıtlar buna ek olarak öneri başına en fazla {{r}} puan kazandırır.", "allTime": "Tüm zamanlar"},
     "private": {"posted": "Gizli olarak paylaşıldı. Yalnızca sen ve ekip görebilir.", "madePrivate": "Gizli. Yalnızca sen ve ekip görebilir.", "madePublic": "Build'de herkese açık", "changeFailed": "Kimin göreceği değiştirilemedi", "bannerMine": "Gizli. Bunu yalnızca sen ve ekip görebilir.", "bannerTeam": "Gizli. Bunu yalnızca paylaşan kişi ve ekip görebilir.", "makePublic": "Herkese aç", "switch": "Gizli", "switchLabel": "Gizli: yalnızca sen ve ekip görür", "hint": "Yalnızca sen ve ekip göreceksiniz. İstediğin zaman Build'de herkese açabilirsin.", "sectionTitle": "Gizli"},
@@ -4737,6 +4745,8 @@
     "requestSeeIt": "İnşa Et’te gör"
   },
   "comments": {
+    "daysAgo_one": "{{count}} gün önce",
+    "daysAgo_other": "{{count}} gün önce",
     "attachUploadFailed": "Dosya eklenemedi. Bağlantını kontrol edip tekrar dene.",
     "reportComment": "Yorumu bildir",
     "reportCommentTitle": "Bu yorumu bildir",
@@ -4822,6 +4832,8 @@
     "replyPlaceholder": "@{{name}} kişisine yanıt verin...",
     "composerPlaceholder": "Buraya yazın",
     "shortsPlaceholder": "Bir şey söyle...",
+    "panelCount_one": "{{formatted}} yorum",
+    "panelCount_other": "{{formatted}} yorum",
     "threadParts": {
       "reorder": "Yeniden sırala",
       "reorderHint": "Bölümleri sürükleyin ya da okları kullanın, sonra kaydedin.",
@@ -6166,6 +6178,13 @@
     "goldenHourStarted": "Altın Saat {{minutes}} dakika sürüyor — şimdi paylaştığınız her şey iki katı değerinde"
   },
   "work": {
+    "deadlinePresets": {
+      "h6": "6 saat",
+      "h12": "12 saat",
+      "d1": "1 gün",
+      "d2": "2 gün",
+      "w1": "1 hafta"
+    },
     "integrity": {
       "totalBudget": "Toplam bütçe",
       "reputationNotice": "Bu ödülün itibarını destekleyen bir üne sahiptir. Gönderen kabul edilen çalışmayı doğrudan öder; ödeme transferin onaylanmasının ardından kaydedilir.",
@@ -12329,6 +12348,33 @@
       "resetGeometry": "Şekil geometrisini sıfırla"
     },
     "elements": {
+      "category": {
+        "lines": "Çizgiler",
+        "arrows": "Oklar",
+        "frames": "Çerçeveler",
+        "bubbles": "Konuşma balonları",
+        "badges": "Rozetler",
+        "stickers": "Çıkartmalar"
+      },
+      "preset": {
+        "rectangle": "Dikdörtgen",
+        "circle": "Daire",
+        "triangle": "Üçgen",
+        "diamond": "Eşkenar dörtgen",
+        "polygon": "Çokgen",
+        "star": "Yıldız",
+        "heart": "Kalp",
+        "cross": "Artı",
+        "line": "Çizgi",
+        "connector": "Bağlayıcı",
+        "arrow": "Ok",
+        "frame": "Çerçeve",
+        "speechBubble": "Konuşma balonu",
+        "burst": "Patlama",
+        "seal": "Mühür",
+        "ribbon": "Kurdele",
+        "sticker": "Çıkartma"
+      },
       "shapes": "Şekiller",
       "hint": "Sayfaya eklemek için bir şekle tıklayın. Esnetmek için yan tutamaçları, yeniden boyutlandırmak için köşeleri sürükleyin.",
       "downloadFile": "Öğe dosyasını indir",
@@ -26974,5 +27020,13 @@
     "wholeBookPrice": "Kitabın tamamı",
     "you": "Sen",
     "yourBook": "Kitabın"
+  },
+  "hiddenAccounts": {
+    "title": "Sessize alınanlar, engellenenler ve ilgilenmediklerin",
+    "desc": "Sessize aldığın veya engellediğin kişiler ve gönderilerini daha az gördüğün kişiler",
+    "notInterested": "İlgilenmiyorum",
+    "notInterestedHint": "Bu kişilerin gönderilerini daha az görürsün. Onlara asla söylenmez.",
+    "notInterestedEmpty": "Henüz kimse yok.",
+    "showAgain": "Yeniden göster"
   }
 }

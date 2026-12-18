@@ -220,7 +220,7 @@ export function downloadExport(data: DeHubDataExport) {
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.href = url;
-  link.download = `dehub-${name}-${stamp}.json`;
+  link.download = `riftn-${name}-${stamp}.json`;
   document.body.appendChild(link);
   link.click();
   link.remove();

@@ -11,6 +11,8 @@ import SearchIcon from '@/components/ui/cut-icons/search';
 import { useHoldMenu } from '@/hooks/use-hold-menu';
 import { useSwipeReply } from '@/hooks/use-swipe-reply';
 import { dblClickReply } from '@/lib/dblclick-reply';
+import { useDoubleTap } from '@/hooks/use-double-tap';
+import { chatDoubleTapEmoji } from '@/lib/double-tap-reaction';
 import { ChatHoldSheet, isTouchHold, type ChatHoldAction } from './ChatHoldSheet';
 import { MessageMenu, type MessageMenuAction } from './MessageMenu';
 import { copyLinkLabel } from '@/lib/chat-message-link';
@@ -394,6 +396,16 @@ export const ChatMessage = memo(function ChatMessage({
     }
   }, [message.id, message.reactions, currentUserAddress, onReact, onRemoveReaction]);
 
+  // Phones: double tap someone else's line for the reaction picked in
+  // Settings > Appearance (the heart by default). A mouse double-click still
+  // starts a reply; hold still opens the full picker.
+  const canDoubleTap = !!onReact && !isMine && !!currentUserAddress && !isEditing && !message.sendState;
+  const doubleTap = useDoubleTap(canDoubleTap ? () => {
+    const emoji = chatDoubleTapEmoji();
+    const mine = (message.reactions?.[emoji] || []).some((a) => a.toLowerCase() === (currentUserAddress ?? '').toLowerCase());
+    if (!mine) onReact?.(message.id, emoji);
+  } : undefined);
+
   const isClickable = !!message.userHandle;
 
   // Hold the line on a phone: a sheet with reactions and actions. Safari never
@@ -578,7 +590,7 @@ export const ChatMessage = memo(function ChatMessage({
         />
       </button>
       
-      <div className="flex-1 min-w-0">
+      <div className="flex-1 min-w-0" {...doubleTap} style={canDoubleTap ? { touchAction: 'manipulation' } : undefined}>
         {/* Reply indicator */}
         {message.replyTo && (
           <button

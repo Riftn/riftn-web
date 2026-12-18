@@ -45,7 +45,7 @@ import {
   type StoryItem,
 } from '@/lib/api/dehub/stories';
 import { useRefreshStoryShelf } from '@/hooks/use-story-shelf';
-import { ageLabel, localAge, nameOf, startIndex } from './story-utils';
+import { ageDays, ageLabel, localAge, nameOf, startIndex } from './story-utils';
 import { sendStoryReply } from './story-reply';
 import { muteUser } from '@/lib/api/dehub/mutes';
 import { unfollowUser } from '@/lib/api/dehub/social';
@@ -854,7 +854,10 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
             <b>{own ? t('stories.yourDay', { defaultValue: 'Your day' }) : nameOf(a)}</b>
             <small>
               {/* Other languages bring their own "ago" ("9 sa. önce"); "now" never takes one. */}
-              {!i18n.language?.startsWith('en') || ageLabel(item.createdAt) === 'now'
+              {/* From a day on, "1 day ago", "2 days ago": an archived moment never reads "30h ago". */}
+              {ageDays(item.createdAt) !== null
+                ? t('comments.daysAgo', { count: ageDays(item.createdAt) })
+                : !i18n.language?.startsWith('en') || ageLabel(item.createdAt) === 'now'
                 ? localAge(item.createdAt, i18n.language)
                 : t('stories.agoLabel', { time: ageLabel(item.createdAt), defaultValue: '{{time}} ago' })}
               {item.audience === 'followers' ? ` · ${t('stories.followersOnly', { defaultValue: 'Followers' })}` : ''}

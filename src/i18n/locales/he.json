@@ -1,4 +1,10 @@
 {
+  "chatBubble": {
+    "title": "צבע הבועה",
+    "allTitle": "צבע הבועה לכל הצ'אטים",
+    "allHint": "צובע את ההודעות שלך בכל צ'אט. צבע שהוגדר בצ'אט עצמו עדיין קובע.",
+    "resetTheme": "איפוס לברירת המחדל של ערכת הנושא"
+  },
   "chat": {
     "invalidFile": "קובץ מצורף לא נתמך בצ'אט.",
     "emptyFile": "הקובץ ריק.",
@@ -780,6 +786,7 @@
     "gasSponsorshipFailed": "לא ניתן היה לממן את העסקה הזו. נסה שוב בעוד רגע."
   },
   "nav": {
+    "nftMarket": "NFT ושברים",
     "launchpad": "משטח שיגור",
     "findWords": {
       "home": "פיד, ציר זמן, פוסטים אחרונים, בשבילך, נעקבים, עמוד ראשי",
@@ -901,6 +908,7 @@
     "affiliate": "שותפים"
   },
   "feed": {
+    "repostedBy": "{{name}} שיתף/ה מחדש",
     "viewProfile": "הצגת הפרופיל של {{name}}",
     "home": "דף הבית",
     "videos": "סרטונים",
@@ -2463,6 +2471,9 @@
     "followBack": "לעקוב"
   },
   "features": {
+    "savedFilter": "שמורים",
+    "savedEmptyTitle": "עדיין לא נשמר כלום",
+    "savedEmptyBody": "הקישו על הסימנייה בבקשה כדי לשמור אותה כאן.",
     "videoEditFailed": "לא ניתן היה לייצא סרטון זה. בטל כדי לשמור את המקור.",
     "topBuilders": {
       "splitBreakdown": "{{shipped}} פורסמו ({{sp}}) · {{votes}} הצבעות בעד ({{vp}}) · {{comments}} תגובות ({{cp}}) · {{replies}} תשובות ב-Build ({{rp}})",
@@ -3572,6 +3583,8 @@
     "requestSeeIt": "ראה זאת ב‑בנה"
   },
   "comments": {
+    "daysAgo_one": "{{count}} יום לפני",
+    "daysAgo_other": "{{count}} ימים לפני",
     "attachUploadFailed": "לא ניתן היה לצרף את הקובץ. בדקו את החיבור ונסו שוב.",
     "reportComment": "דווח על תגובה",
     "reportCommentTitle": "דיווח על תגובה זו",
@@ -4864,6 +4877,13 @@
     "goldenHourStarted": "Golden Hour רץ במשך {{minutes}} דקות — כל מה שתפרסם עכשיו נחשב כפול"
   },
   "work": {
+    "deadlinePresets": {
+      "h6": "6 שעות",
+      "h12": "12 שעות",
+      "d1": "יום אחד",
+      "d2": "יומיים",
+      "w1": "שבוע אחד"
+    },
     "integrity": {
       "totalBudget": "תקציב כולל",
       "reputationNotice": "המוניטין שלך תומכים בזאת. המפרסם משלם עבודה שנקבלה ישירות; התשלום נרשם אחרי שההעברה נאמת.",
@@ -10373,6 +10393,33 @@
       "resetGeometry": "איפוס גאומטריה של צורה"
     },
     "elements": {
+      "category": {
+        "lines": "קווים",
+        "arrows": "חצים",
+        "frames": "מסגרות",
+        "bubbles": "בועות דיבור",
+        "badges": "תגים",
+        "stickers": "מדבקות"
+      },
+      "preset": {
+        "rectangle": "מלבן",
+        "circle": "עיגול",
+        "triangle": "משולש",
+        "diamond": "מעוין",
+        "polygon": "מצולע",
+        "star": "כוכב",
+        "heart": "לב",
+        "cross": "צלב",
+        "line": "קו",
+        "connector": "מחבר",
+        "arrow": "חץ",
+        "frame": "מסגרת",
+        "speechBubble": "בועת דיבור",
+        "burst": "פיצוץ",
+        "seal": "חותם",
+        "ribbon": "סרט",
+        "sticker": "מדבקה"
+      },
       "shapes": "צורות",
       "hint": "לחץ על צורה כדי להוסיף אותה לדף. גרור את הידיות שבצדדים כדי למתוח אותה, ואת הפינות כדי לשנות גודל.",
       "downloadFile": "הורד קובץ רכיב",
@@ -21481,5 +21528,13 @@
     "addQuestion": "הוסף שאלה",
     "pointsLabel": "נקודות לכל תשובה נכונה",
     "attachFailed": "הפוסט שלך עלה, אך לא ניתן היה להוסיף את החידון"
+  },
+  "hiddenAccounts": {
+    "title": "מושתקים, חסומים ולא מעניין",
+    "desc": "אנשים שהשתקת או חסמת, ואלה שאת/ה רואה פחות פוסטים שלהם",
+    "notInterested": "לא מעניין אותי",
+    "notInterestedHint": "את/ה רואה פחות פוסטים מהאנשים האלה. הם אף פעם לא יודעים.",
+    "notInterestedEmpty": "אין כאן אף אחד עדיין.",
+    "showAgain": "הצג שוב"
   }
 }

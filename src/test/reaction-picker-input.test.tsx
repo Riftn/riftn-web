@@ -86,12 +86,13 @@ describe('one tray for every reaction', () => {
   it('puts 👎 last, after a divider, on the desktop tray', () => {
     render(<ReactionPicker open current={null} onSelect={() => {}} onClose={() => {}} />);
     const options = screen.getAllByRole('menuitemradio');
-    expect(options).toHaveLength(10);
-    expect(options[0]).toHaveAccessibleName('Like');
-    expect(options[9]).toHaveAccessibleName('Dislike');
+    // The heart is the base reaction, so the tray no longer offers the 👍.
+    expect(options).toHaveLength(9);
+    expect(options[0]).toHaveAccessibleName('Love');
+    expect(options[8]).toHaveAccessibleName('Dislike');
     const divider = document.querySelector('[data-reaction-divider]');
     expect(divider).not.toBeNull();
-    expect(divider!.nextElementSibling).toBe(options[9]);
+    expect(divider!.nextElementSibling).toBe(options[8]);
   });
 
   it('casts a dislike from the tray', () => {
@@ -129,9 +130,9 @@ describe('one tray for every reaction', () => {
     );
     expect(document.querySelector('[data-reaction-drawer]')).not.toBeNull();
     const options = screen.getAllByRole('menuitemradio');
-    expect(options).toHaveLength(10);
+    expect(options).toHaveLength(9);
     const dislike = screen.getByRole('menuitemradio', { name: 'Dislike' });
-    expect(options[9]).toBe(dislike);
+    expect(options[8]).toBe(dislike);
     expect(dislike.querySelector('[data-reaction-count]')!.textContent).toBe('3');
     fireEvent.click(dislike);
     expect(onSelect).toHaveBeenCalledExactlyOnceWith('dislike');

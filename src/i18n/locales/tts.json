@@ -1,4 +1,10 @@
 {
+  "chatBubble": {
+    "title": "สีบับเบิล",
+    "allTitle": "สีบับเบิลสำหรับทุกแชท",
+    "allHint": "ใส่สีให้ข้อความของคุณในทุกแชท สีที่ตั้งไว้ในแชทนั้นยังคงมีผลก่อน",
+    "resetTheme": "รีเซ็ตเป็นค่าเริ่มต้นของธีม"
+  },
   "chat": {
     "invalidFile": "ไม่รองรับไฟล์แนบในแชทนี้",
     "emptyFile": "ไฟล์นี้ว่างเปล่า",
@@ -780,6 +786,7 @@
     "gasSponsorshipFailed": "จ่ายค่าธรรมเนียมธุรกรรมนี้บ่ได้ ลองใหม่อีกเทื่อในบ่ดนนี้"
   },
   "nav": {
+    "nftMarket": "NFT และสัดส่วน",
     "launchpad": "Launchpad",
     "findWords": {
       "home": "ฟีด, ไทม์ไลน์, โพสต์ล่าสุด, สำหรับเจ้า, กำลังติดตาม, หน้าแรก",
@@ -901,6 +908,7 @@
     "affiliate": "พันธมิตร"
   },
   "feed": {
+    "repostedBy": "{{name}} รีโพสต์แล้ว",
     "viewProfile": "ดูโปรไฟล์ {{name}}",
     "home": "บ้าน",
     "videos": "วิดีโอ",
@@ -1169,12 +1177,12 @@
     "systemLight": "ระบบ สว่าง",
     "colourful": "Colourful",
     "immersive": "Immersive",
-    "cosmic": "Cosmic Pixels",
+    "cosmic": "พิกเซลจักรวาล",
     "glass": "แก้วใส",
     "hazy": "คืนหมอกมัว",
     "swarms": "ฝูง",
     "lavalamp": "โคมลาวา",
-    "winter": "Winter Drops",
+    "winter": "หยดน้ำหน้าหนาว",
     "war": "สงคราม",
     "osaka": "โอซาก้า",
     "jungle": "ป่า",
@@ -2443,6 +2451,9 @@
     "followBack": "ติดตามกลับ"
   },
   "features": {
+    "savedFilter": "ที่บันทึกไว้",
+    "savedEmptyTitle": "ยังบ่มีหยังบันทึกไว้",
+    "savedEmptyBody": "แตะบุ๊กมาร์กอยู่คำขอเพื่อเก็บไว้นี่",
     "videoEditFailed": "ส่งออกวิดีโอนี้ไม่ได้ กดยกเลิกเพื่อเก็บต้นฉบับไว้",
     "topBuilders": {
       "splitBreakdown": "{{shipped}} เผยแพร่แล้ว ({{sp}}) · {{votes}} โหวตขึ้น ({{vp}}) · {{comments}} ความคิดเห็น ({{cp}}) · {{replies}} การตอบกลับ Build ({{rp}})",
@@ -3548,6 +3559,8 @@
     "requestSeeIt": "เบิ่งมันใน Build"
   },
   "comments": {
+    "daysAgo_one": "{{count}} วันก่อน",
+    "daysAgo_other": "{{count}} วันก่อน",
     "attachUploadFailed": "แนบไฟล์นั้นไม่ได้ ตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง",
     "reportComment": "รายงานความคิดเห็น",
     "reportCommentTitle": "รายงานความคิดเห็นนี้",
@@ -4830,6 +4843,13 @@
     "goldenHourStarted": "Golden Hour กำลังวิ่งไป {{minutes}} นาที — ทุกโพสต์ของเจ้าของตอนนี้จะนับเป็นสองเท่า"
   },
   "work": {
+    "deadlinePresets": {
+      "h6": "6 ซั่วโมง",
+      "h12": "12 ซั่วโมง",
+      "d1": "1 มื้อ",
+      "d2": "2 มื้อ",
+      "w1": "1 อาทิตย์"
+    },
     "integrity": {
       "totalBudget": "งบทั้งหมด",
       "reputationNotice": "ความน่าเชื่อถือสนับสนุนบounty นักวิจัยรับเงินโดยตรงจากผู้โพสต์; การชำระเงินบันทึกหลังจากการยืนยันการtransfer",
@@ -10339,6 +10359,33 @@
       "resetGeometry": "รีเซ็ตโครงสร้างรูปทรง"
     },
     "elements": {
+      "category": {
+        "lines": "เส้น",
+        "arrows": "ลูกศร",
+        "frames": "กรอบ",
+        "bubbles": "ลูกโป่งคำเว้า",
+        "badges": "ป้าย",
+        "stickers": "สติกเกอร์"
+      },
+      "preset": {
+        "rectangle": "สี่เหลี่ยมผืนผ้า",
+        "circle": "วงกลม",
+        "triangle": "สามเหลี่ยม",
+        "diamond": "ข้าวหลามตัด",
+        "polygon": "รูปหลายเหลี่ยม",
+        "star": "ดาว",
+        "heart": "หัวใจ",
+        "cross": "กากบาท",
+        "line": "เส้น",
+        "connector": "ตัวเชื่อม",
+        "arrow": "ลูกศร",
+        "frame": "กรอบ",
+        "speechBubble": "ลูกโป่งคำเว้า",
+        "burst": "ระเบิด",
+        "seal": "ตราประทับ",
+        "ribbon": "ริบบิ้น",
+        "sticker": "สติกเกอร์"
+      },
       "shapes": "รูปร่าง",
       "hint": "คลิกรูปร่างเพื่อเพิ่มลงในหน้า ลากที่จับด้านข้างเพื่อยืด และลากมุมเพื่อปรับขนาด",
       "downloadFile": "ดาวน์โหลดไฟล์เอกสาร",
@@ -21349,5 +21396,13 @@
   "chatReactions": {
     "oneNamed": "{{name}} รีแอ็กต์ {{emoji}} ต่อข้อความของเจ้า",
     "one": "รีแอ็กต์ {{emoji}} ต่อข้อความของเจ้า"
+  },
+  "hiddenAccounts": {
+    "title": "ปิดเสียง บล็อก แล้วกะบ่สนใจ",
+    "desc": "คนที่เจ้าปิดเสียงหรือบล็อก แล้วกะคนที่เจ้าเห็นโพสต์น้อยลง",
+    "notInterested": "บ่สนใจ",
+    "notInterestedHint": "เจ้าสิเห็นโพสต์จากคนพวกนี้น้อยลง เขาสิบ่ได้รับแจ้งเลย",
+    "notInterestedEmpty": "ยังบ่มีไผอยู่นี่",
+    "showAgain": "แสดงอีกเทื่อ"
   }
 }
