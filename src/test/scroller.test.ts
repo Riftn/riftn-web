@@ -21,6 +21,21 @@ it('keeps LIVE to rooms that are on air right now', () => {
   expect(scrollerRooms([replay, old])).toEqual([]);
 });
 
+it('keeps the profile drawer on filtered destinations and flat page tabs', () => {
+  const drawer = read('components/app/profile/ScrollerProfileMenu.tsx');
+  expect(drawer).toContain("filterNavItems(NAV_ITEMS, '', t, canManageAgents(walletAddress))");
+  expect(drawer).toContain('useKidsModeLock()');
+  expect(drawer).toContain('side="right"');
+  expect(read('styles/scroller.css')).toContain('[data-kit-tabs] [role="tab"][aria-selected="true"]');
+});
+
+it('previews three bio lines until More reveals the banner and full text', () => {
+  const header = read('components/app/profile/ProfileHeader.tsx');
+  expect(header).toContain("theme === 'scroller' && !expanded ? 'line-clamp-3' : 'block'");
+  expect(header).toContain("theme !== 'scroller' || expanded");
+  expect(read('components/app/cards/VideoSlide.tsx')).toContain('absolute left-0 bottom-1/2 mb-2');
+});
+
 it('places Scroller identity and counts beside the avatar', () => {
   const css = read('styles/media-layouts.css');
   expect(css).toContain('grid-area: 1 / 2 / 3 / 3');
@@ -128,7 +143,7 @@ it('uses one drawer for the current post and filters without removing the subtit
   expect(viewer).toContain('else setShareSheetOpen(true)');
   expect(viewer).toContain('shortEndedBlockedRef.current = menuOpen || showComments');
   expect(viewer).toContain('data-shorts-seek-slot');
-  expect(viewer).toMatch(/scrollerPost \? \(\s+playableVideo && <div ref=\{setCaptionSlot\} data-shorts-caption-slot hidden \/>\s+\) : \(\s+<div\s+data-shorts-tools/);
+  expect(viewer).toMatch(/scrollerPost \|\| \(side && isMobile\) \? \(\s+playableVideo && <div ref=\{setCaptionSlot\} data-shorts-caption-slot hidden \/>\s+\) : \(\s+<div\s+data-shorts-tools/);
   expect(viewer).toContain("aria-label={t('videoPlayer.volume')} value={speakerSilent ? 0 : shortsVolume}");
   expect(viewer).toContain('filtersOpen || isLiveSlide ? feedOptions');
   expect(feed).toContain('feedOptions={options}');
