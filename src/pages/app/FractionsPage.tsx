@@ -2,7 +2,7 @@
  * Market Page (/fractions)
  * ========================
  * NFTs and fractions: browse, make, sell, what you hold, and the tape. The
- * menu calls it Market; the route stays /fractions so every old link and
+ * menu calls it NFTs & Fractions; the route stays /fractions so every old link and
  * saved shortcut still lands here.
  *
  * A minted post is 1000 ERC-1155 units of one token id, so every minted post
@@ -219,7 +219,7 @@ export default function FractionsPage() {
             className="h-8 w-8 shrink-0 object-contain"
           />
         }
-        title={t('nav.market', { defaultValue: 'Market' })}
+        title={t('nav.nftMarket', { defaultValue: 'NFTs & Fractions' })}
         actions={
           <IslandAction label={t('fractions.create', { defaultValue: 'Create' })} onClick={() => setCreateOpen(true)}>
             <Plus className="h-[18px] w-[18px]" />

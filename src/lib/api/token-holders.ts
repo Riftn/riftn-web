@@ -75,6 +75,40 @@ function getCachedHolders(tokenId: number | string, chainId: number): TokenHolde
   }
 }
 
+/** Drop the saved owner list of one token (every chain), after a trade. */
+export function forgetTokenHolders(tokenId: number | string): void {
+  try {
+    for (const chainId of Object.keys(DEHUB_CONTRACTS)) localStorage.removeItem(getCacheKey(tokenId, Number(chainId)));
+  } catch {
+    // Storage off: nothing saved to drop.
+  }
+}
+
+/**
+ * Everyone who ever traded this post's fractions on the market, plus the
+ * creator. The transfer scan below only reaches back ~2 weeks, so a buyer
+ * from before then (or the creator, whose mint is older) fell off the owner
+ * list while still holding. Their balance is read like any other address,
+ * so someone who sold out still drops off.
+ */
+async function knownParticipants(tokenId: number | string): Promise<string[]> {
+  try {
+    const { data } = await supabase
+      .from('fraction_trades')
+      .select('seller_address,buyer_address')
+      .eq('token_id', String(tokenId))
+      .limit(1000);
+    const out: string[] = [];
+    for (const row of (data || []) as { seller_address?: string | null; buyer_address?: string | null }[]) {
+      if (row.seller_address) out.push(row.seller_address);
+      if (row.buyer_address) out.push(row.buyer_address);
+    }
+    return out;
+  } catch {
+    return [];
+  }
+}
+
 function setCachedHolders(tokenId: number | string, chainId: number, holders: TokenHolder[]): void {
   try {
     const key = getCacheKey(tokenId, chainId);
@@ -126,7 +160,9 @@ async function getRpcEndpoints(): Promise<{ base: string; bsc: string }> {
  */
 export async function getTokenHolders(
   tokenId: number | string,
-  chainId: number = 8453
+  chainId: number = 8453,
+  /** Addresses known to hold or have held it (e.g. the creator). */
+  known: (string | null | undefined)[] = [],
 ): Promise<TokenHolder[]> {
   const contractAddress = DEHUB_CONTRACTS[chainId];
   
@@ -161,27 +197,33 @@ export async function getTokenHolders(
         await import('./token-holders-rpc');
       const client = createChainClient(chainId, rpcUrl);
       
-      // Get current block number
-      const currentBlock = await client.getBlockNumber();
-      const fromBlock = currentBlock > RECENT_BLOCKS ? currentBlock - RECENT_BLOCKS : 0n;
-      
-      console.log(`[TokenHolders] Querying events from block ${fromBlock} to ${currentBlock} for token ${tokenId}`);
-      
-      // Query recent TransferSingle events to find addresses that have held this token
-      const singleLogs = await client.getLogs({
-        address: contractAddress,
-        event: TRANSFER_SINGLE_ABI,
-        fromBlock,
-        toBlock: 'latest',
-      });
-      
-      console.log(`[TokenHolders] Found ${singleLogs.length} transfer events`);
-      
-      // Filter logs for the specific token ID and collect unique addresses
+      // Market traders and the creator first: they need no log scan.
       const addresses = new Set<string>();
+      const participants = await knownParticipants(tokenId);
+      for (const a of [...known, ...participants]) {
+        const addr = String(a || '').toLowerCase();
+        if (/^0x[0-9a-f]{40}$/.test(addr) && addr !== ZERO_ADDRESS) addresses.add(addr);
+      }
+
+      // Recent TransferSingle events add anyone sent fractions outside the
+      // market. Best effort: a node that refuses the range still leaves the
+      // addresses above.
+      let singleLogs: { args?: unknown }[] = [];
+      try {
+        const currentBlock = await client.getBlockNumber();
+        const fromBlock = currentBlock > RECENT_BLOCKS ? currentBlock - RECENT_BLOCKS : 0n;
+        singleLogs = await client.getLogs({
+          address: contractAddress,
+          event: TRANSFER_SINGLE_ABI,
+          fromBlock,
+          toBlock: 'latest',
+        });
+      } catch (err) {
+        console.warn('[TokenHolders] transfer scan failed, using known addresses', err);
+      }
       
       for (const log of singleLogs) {
-        const args = log.args as { id?: bigint; from?: string; to?: string };
+        const args = (log.args ?? {}) as { id?: bigint; from?: string; to?: string };
         if (args.id !== tokenIdBigInt) continue;
         
         if (args.from && args.from !== ZERO_ADDRESS) {

@@ -161,7 +161,7 @@ export default function PostInfoPage() {
     isLoading: isLoadingHolders
   } = useQuery({
     queryKey: ['token-holders', nftInfo?.tokenId, nftInfo?.chainId],
-    queryFn: () => getTokenHolders(nftInfo!.tokenId, nftInfo!.chainId),
+    queryFn: () => getTokenHolders(nftInfo!.tokenId, nftInfo!.chainId, [nftInfo!.minter]),
     enabled: !!nftInfo?.tokenId && !!nftInfo?.chainId && nftInfo?.status === 'minted',
     staleTime: 5 * 60 * 1000, // 5 minutes
     gcTime: 30 * 60 * 1000, // 30 minutes in cache

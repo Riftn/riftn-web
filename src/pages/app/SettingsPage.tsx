@@ -157,7 +157,7 @@ import { ActiveSessions } from '@/components/app/settings/ActiveSessions';
 import { ProfilesSection } from '@/components/app/settings/ProfilesSection';
 import { CollapsibleStack } from '@/components/app/settings/CollapsibleStack';
 import { GettingStartedSetting } from '@/components/app/settings/GettingStartedSetting';
-import { DesktopAppSetting } from '@/components/app/settings/DesktopAppSetting';
+import { DesktopAppSetting, DesktopSaveAsSetting } from '@/components/app/settings/DesktopAppSetting';
 import { TvAppSetting } from '@/components/app/settings/TvAppSetting';
 import { BadgeDelegationSection } from '@/components/app/settings/BadgeDelegationSection';
 import type { SocialPlatform, VerifiedSocialAccount } from '@/lib/social-reach';
@@ -184,7 +184,6 @@ import { ChatOwnBubbleSetting, MessagesPillsSetting } from '@/components/app/set
 import { ChristmasIntroSetting } from '@/components/app/settings/ChristmasIntroSetting';
 import { ChristmasDecorSetting } from '@/components/app/settings/ChristmasDecorSetting';
 import { NavBarColourSetting, NavCentreSetting, NavShrinkSetting } from '@/components/app/settings/NavBarSetting';
-import { LoginLookSetting } from '@/components/app/settings/LoginLookSetting';
 import { ArrivalLookSetting } from '@/components/app/settings/ArrivalLookSetting';
 import { ChatDeleteChoiceSetting } from '@/components/app/settings/ChatDeleteChoiceSetting';
 import { ChatMediaSetting } from '@/components/app/settings/ChatMediaSetting';
@@ -3043,9 +3042,6 @@ function AppearanceSettings({ theme, themeChoice, setTheme }: { theme: string; t
         </div>
       </div>
 
-      {/* Sign-in screen look: Tube TV, VHS, LED wall, Hologram, Neon glow, 3D or Flat */}
-      <LoginLookSetting />
-
       {/* What plays after signing in: Rift, Trace, Picture frame or Orbit */}
       <ArrivalLookSetting />
 
@@ -3063,6 +3059,7 @@ function AppearanceSettings({ theme, themeChoice, setTheme }: { theme: string; t
           <ReadLanguagesSetting />
           <GettingStartedSetting />
           <DesktopAppSetting />
+          <DesktopSaveAsSetting />
           <TvAppSetting />
         </div>
       </div>
