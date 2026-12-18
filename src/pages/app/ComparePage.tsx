@@ -223,6 +223,7 @@ export default function ComparePage() {
             <div className="my-2 flex flex-wrap gap-x-4 gap-y-2">
               <a className="underline" href="/guides/riftn-vs-hive-blog-vs-3speak-creator-rewards">{copy('rewardsGuide', 'Compare creator rewards on Riftn, Hive Blog and 3Speak')}</a>
               <a className="underline" href="/guides/social-networks-with-chronological-feeds-2026">{copy('timelineGuide', 'Find a chronological feed')}</a>
+              <a className="underline" href="/guides/how-monetization-works-on-social-media-apps">{copy('paymentGuide', 'Compare fees on tips and subscriptions')}</a>
             </div>
             <a className="underline" href={SOURCES.bsky2026.url}>{SOURCES.bsky2026.title}</a>
           </details>

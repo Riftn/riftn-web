@@ -17,7 +17,7 @@ import Eye from '@/components/ui/cut-icons/visibility';
 import Clock from '@/components/ui/cut-icons/clock';
 import Save from '@/components/ui/cut-icons/save';
 import NewMembers from '@/components/ui/cut-icons/new-members';
-import Like from '@/components/ui/cut-icons/like';
+import { PostLikeIcon } from '@/components/app/cards/PostLikeIcon';
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from '@/components/ui/drawer';
 import { getPostStats } from '@/lib/api/dehub/post-stats';
 import { AppState } from '@/components/app/AppState';
@@ -90,7 +90,7 @@ export function PostStatsSheet({ open, onOpenChange, tokenId }: PostStatsSheetPr
                   />
                 ) : (
                   <StatTile
-                    icon={<Like className="w-3.5 h-3.5" />}
+                    icon={<PostLikeIcon className="w-3.5 h-3.5" />}
                     label={t('postInfo.likes')}
                     value={fmt(data.engagement.likes)}
                     sub={<VsUsual value={data.engagement.likes} usual={data.usual?.likes} />}
