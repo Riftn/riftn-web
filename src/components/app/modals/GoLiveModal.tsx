@@ -71,6 +71,7 @@ import { requestDisplayCapture } from '@/lib/livepeer/display-capture';
 
 // The host's view of the room while streaming from an encoder. Lazy: it is
 // heavy and only needed once the stream exists.
+const EncoderEffects = React.lazy(() => import('@/components/app/live/EncoderEffects'));
 const LivePostChat = React.lazy(() =>
   import('@/components/app/cards/LivePostChat').then((m) => ({ default: m.LivePostChat }))
 );
@@ -1810,7 +1811,12 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream, ini
                   {/* The same room viewers chat in, so a host streaming from
                       OBS sees chat here instead of opening the post in a tab. */}
                   {streamData.tokenId != null && (
-                    <div className="flex h-[420px] min-h-0 flex-col [&>div]:mt-0 [&>div]:border-t-0 [&>div]:pt-0">
+                    <div className="relative flex h-[420px] min-h-0 flex-col [&>div]:mt-0 [&>div]:border-t-0 [&>div]:pt-0">
+                      {streamData.streamId && (
+                        <Suspense fallback={null}>
+                          <EncoderEffects key={streamData.streamId} streamId={streamData.streamId} />
+                        </Suspense>
+                      )}
                       <Suspense fallback={<div className="flex flex-1 items-center justify-center"><Loader2 className="h-5 w-5 animate-spin text-white/60" /></div>}>
                         <LivePostChat tokenId={String(streamData.tokenId)} streamId={streamData.streamId ?? undefined} isHost menuInDrawer />
                       </Suspense>

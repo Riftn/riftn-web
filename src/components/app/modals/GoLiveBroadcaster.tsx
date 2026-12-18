@@ -104,6 +104,8 @@ import { resolveLikeCount } from '@/lib/engagement';
 import { useStreamAudience } from '@/hooks/use-stream-audience';
 import { BroadcasterViewersSheet } from '@/components/app/live/BroadcasterViewersSheet';
 import { LiveReactionFlow } from '@/components/app/live/LiveReactionFlow';
+import { HostGiftEffects } from '@/components/app/live/HostGiftEffects';
+import { overlayOwnsCelebration } from '@/lib/live-overlay/built-in';
 import { createLogger } from '@/lib/logger';
 import {
   whipEndpointFor,
@@ -2553,6 +2555,9 @@ export function GoLiveBroadcaster({
         )}
 
         <LiveReactionFlow streamId={streamId} enabled={phase === 'live' || phase === 'reconnecting'} bottom={fullBleed ? 100 : 24} />
+        {streamId && onAir && !myOverlay?.controls?.alertsPaused && !(burnWidgets && overlayOwnsCelebration(myOverlay)) && (
+          <HostGiftEffects key={streamId} streamId={streamId} lift={fullBleed ? '46%' : '4rem'} />
+        )}
 
         {onAir && (
           <CoStreamBattleBar
