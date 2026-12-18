@@ -39,6 +39,7 @@ import { useIsDesktopViewport } from '@/hooks/use-is-desktop';
 import { filterNavItems, exploreSearchHref } from './navigation/nav-search';
 import { isOnLiveFeed } from '@/lib/home-path';
 import { menuPath } from '@/lib/menu-path';
+import { formatLocalCompactCount as compactCount } from '@/lib/format-count';
 import { useSearchHistory } from '@/hooks/use-search-history';
 // Lazy: PostModal drags in usePostForm → minting/wallet contract code. A
 // static import here would pull the wallet stack into the entry bundle
@@ -47,11 +48,6 @@ import { useSearchHistory } from '@/hooks/use-search-history';
 // Lazy for the same reason: @/lib/profiles reaches the wallet vault, and a
 // static import from this eager component would put the wallet stack in the
 // entry bundle.
-const compactFormat = new Intl.NumberFormat(undefined, { notation: 'compact', maximumFractionDigits: 1 });
-function compactCount(n: number): string {
-  return compactFormat.format(n);
-}
-
 const loadAccountSwitcher = () => import('./navigation/MenuAccountSwitcher');
 const MenuAccountSwitcher = React.lazy(() =>
   loadAccountSwitcher().then(m => ({ default: m.MenuAccountSwitcher }))
