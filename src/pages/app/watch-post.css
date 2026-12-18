@@ -56,9 +56,10 @@
     max-height: var(--post-media-max-h);
   }
 
-  /* One half for the entire live player, including its controls. */
+  /* Keep the corners, replay badge and controls on the picture when the
+     viewport height limits a portrait player before it fills its half. */
   [data-watch-split] > [data-media-full]:not([data-live-fullscreen]) {
-    width: calc((100% + var(--watch-extension) - 16px) / 2);
+    width: min(calc((100% + var(--watch-extension) - 16px) / 2), calc(var(--post-media-max-h) * var(--watch-stream-ratio)));
     aspect-ratio: var(--watch-stream-ratio);
     background-color: transparent;
   }
