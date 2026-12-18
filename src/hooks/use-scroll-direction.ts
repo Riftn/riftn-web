@@ -90,18 +90,33 @@ function attachListeners(): () => void {
       : window.scrollY || document.documentElement.scrollTop || document.body.scrollTop || 0;
 
   activeScroller = null;
-  lastScrollY = getY();
-  // Re-seed visibility from the actual scroll position: if the last subscriber
-  // left while the nav was hidden, a fresh subscriber at the top of a new page
-  // must start visible (the old per-hook useState(true) gave this for free).
-  setVisible(lastScrollY <= TOP_THRESHOLD ? true : visible);
-  setStickyNavVisible(
-    lastScrollY <= STICKY_NAV_TOP_THRESHOLD
-      ? true
-      : lastScrollY >= getStickyNavHideThreshold()
-        ? false
-        : stickyNavVisible,
-  );
+  lastScrollY = 0;
+  // Reading scrollY in the subscription can synchronously lay out the entire
+  // newly mounted page. The first resize observation arrives after layout.
+  // An earlier gesture or scroll owns the baseline instead.
+  let initial: ResizeObserver | null = null;
+  const stopInitial = () => {
+    initial?.disconnect();
+    initial = null;
+  };
+  const seed = () => {
+    lastScrollY = getY();
+    if (lastScrollY <= TOP_THRESHOLD) setVisible(true);
+    if (lastScrollY <= STICKY_NAV_TOP_THRESHOLD) setStickyNavVisible(true);
+    else if (lastScrollY >= TOP_THRESHOLD && lastScrollY >= getStickyNavHideThreshold()) {
+      setStickyNavVisible(false);
+    }
+  };
+  if (typeof ResizeObserver === 'function') {
+    initial = new ResizeObserver(() => {
+      if (!initial) return;
+      stopInitial();
+      seed();
+    });
+    initial.observe(document.documentElement);
+  } else {
+    seed();
+  }
 
   // ── scroll events: attach to every possible container ──────────────────
   const onScroll = () => {
@@ -129,6 +144,7 @@ function attachListeners(): () => void {
     const documentScroll = target === document || target === e.currentTarget || target === document.documentElement || target === document.body || target === document.getElementById('app-root');
     // Nested chat and carousel scrolling must not reset the feed baseline.
     if (!el && !documentScroll) return;
+    stopInitial();
     if (el !== activeScroller) {
       activeScroller = el;
       lastScrollY = getY();
@@ -157,6 +173,7 @@ function attachListeners(): () => void {
       if ((/auto|scroll/.test(style.overflowY) && node.scrollHeight > node.clientHeight + 1) ||
           (/auto|scroll/.test(style.overflowX) && node.scrollWidth > node.clientWidth + 1)) return;
     }
+    stopInitial();
     activeScroller = owner;
     trackingPageTouch = true;
     holdUntilInput = false;
@@ -165,6 +182,7 @@ function attachListeners(): () => void {
   };
   const onReaderInput = () => {
     if (!holdUntilInput) return;
+    stopInitial();
     holdUntilInput = false;
     lastScrollY = getY();
   };
@@ -202,6 +220,7 @@ function attachListeners(): () => void {
   window.addEventListener('keydown', onReaderInput, true);
 
   return () => {
+    stopInitial();
     window.removeEventListener('scroll', onCapturedScroll, { capture: true });
     if (scrollFrame !== null) cancelAnimationFrame(scrollFrame);
     activeScroller = null;
