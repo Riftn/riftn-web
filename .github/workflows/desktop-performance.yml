@@ -19,7 +19,59 @@ jobs:
       - name: Measure the published homepage
         run: |
           curl --fail --silent --show-error https://riftn.com/version.json > version.json
-          npx --yes lighthouse@13.7.0 https://riftn.com/ --preset=desktop --only-categories=performance --chrome-flags="--headless --no-sandbox" --output=json --output-path=report.json --quiet
+          npx --yes lighthouse@13.7.0 https://riftn.com/ --preset=desktop --only-categories=performance --chrome-flags="--headless --no-sandbox" --output=json --output-path=report.json --quiet --save-assets --additional-trace-categories=disabled-by-default-v8.cpu_profiler
+          node <<'TRACE'
+          const fs = require('node:fs')
+          const {traceEvents:e} = JSON.parse(fs.readFileSync(fs.readdirSync('.').find(f=>f.endsWith('.trace.json'))))
+          const marks = e.filter(a=>/^home-|^entry-start|^locale-pack/.test(a.name))
+          const main = marks[0] || e.find(a=>a.name==='firstContentfulPaint')
+          const same = a=>a.pid===main.pid && a.tid===main.tid
+          const events = e.filter(same)
+          const epoch = events.find(a=>a.name==='navigationStart')?.ts || main.ts
+          const at = ts=>Math.round((ts-epoch)/1000)
+          const rows=[]
+          const clean = url=>url?.startsWith('https://riftn.com/assets/')?url.split('/').pop().split('?')[0]:'document'
+          for(const profile of events.filter(a=>a.name==='Profile')){
+            const nodes=new Map(), samples=[]
+            let t=profile.args.data.startTime || profile.ts
+            for(const a of e.filter(a=>a.pid===main.pid && a.name==='ProfileChunk' && a.id===profile.id)){
+              const {cpuProfile:cpu,timeDeltas}=a.args.data
+              for(const n of cpu?.nodes||[])nodes.set(n.id,n)
+              for(const [i,id] of (cpu?.samples||[]).entries()){
+                t+=timeDeltas[i]
+                samples.push([t,id,Math.min(timeDeltas[i],4000)/1000])
+              }
+            }
+            console.log('Samples',samples.length,nodes.size)
+            for(const [ts,id,ms] of samples){
+              const stack=[]
+              for(let n=nodes.get(id);n;n=nodes.get(n.parent)){
+                const f=n.callFrame
+                stack.push(clean(f.url)+':'+(f.lineNumber+1)+':'+f.columnNumber+' '+(f.functionName||'-').slice(0,45))
+              }
+              rows.push({ts,ms,stack})
+            }
+          }
+          const top=(obj,limit)=>Object.entries(obj).sort((a,b)=>b[1]-a[1]).slice(0,limit).map(([k,v])=>[Math.round(v*10)/10,k])
+          const add=(o,k,v)=>o[k]=(o[k]||0)+v
+          const tasks=[]
+          for(const a of events.filter(a=>a.name==='RunTask'&&a.dur>=22000).sort((a,b)=>a.ts-b.ts)){
+            const within=t=>a.ts<=t&&t<a.ts+a.dur
+            const self={}, owner={}, caller={}, phases={},files={}
+            for(const {ts,ms,stack} of rows.filter(r=>within(r.ts))){
+              if (!stack.length) continue
+              add(self,stack[0],ms)
+              const app=stack.filter(f=>!f.startsWith('document:')&&!f.startsWith('vendor-react-'))
+              if(app.length){ add(owner,app[0],ms); add(caller,app.at(-1),ms) }
+              add(files,stack[0].split(':')[0],ms)
+            }
+            for(const x of events.filter(x=>within(x.ts)&&x.dur>0&&x!==a))add(phases,x.name,x.dur/1000)
+            tasks.push({start:at(a.ts),duration:Math.round(a.dur/1000),phases:top(phases,10),self:top(self,14),owners:top(owner,16),caller:top(caller,18),files:top(files,14)})
+          }
+          const result={version:require('./version.json').id,marks:marks.map(a=>[a.name,at(a.ts)]),tasks}
+          console.log('Tasks',result.version,result.marks, tasks.map(t=>[t.start,t.duration]))
+          fs.writeFileSync('samples.json', JSON.stringify(result))
+          TRACE
           node <<'NODE' | tee -a "$GITHUB_STEP_SUMMARY"
           const report = require('./report.json')
           console.log('Production revision', require('./version.json').id)
@@ -39,5 +91,6 @@ jobs:
           name: desktop-performance
           path: |
             report.json
+            samples.json
             version.json
           retention-days: 7
