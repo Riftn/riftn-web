@@ -1,4 +1,9 @@
 {
+  "composerKit": {
+    "discardMoment": "Odbaciti ovaj trenutak?",
+    "days": "Dani",
+    "hours": "Sati"
+  },
   "chat": {
     "invalidFile": "Nepodržani privitak u chatu.",
     "emptyFile": "Ova datoteka je prazna.",

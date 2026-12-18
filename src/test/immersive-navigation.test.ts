@@ -39,6 +39,26 @@ describe('Immersive desktop paths', () => {
     expect(immersivePath('/app/explore')).toBe('/explore');
   });
 
+  it('gives desktop sections, controls and empty states their own surfaces', () => {
+    const kit = source('components/app/page-kit/PageKit.tsx');
+    const css = source('styles/immersive-shell.css');
+    for (const name of ['section', 'action', 'button', 'empty', 'tabs']) {
+      expect(kit).toContain('data-im-' + name);
+      expect(css).toContain('[data-im-' + name);
+    }
+    const tabs = kit.split('function ImmersiveTabs')[1].split('function DefaultTabs')[0];
+    expect(tabs).not.toContain('useTabIndicator');
+    expect(tabs).toContain('ArrowRight');
+    expect(tabs).toContain('ArrowLeft');
+  });
+
+  it('keeps the docs drawer dismissible and additional destinations pinnable', () => {
+    expect(source('components/DocsLayout.tsx')).toContain('!sidebarOpen || (isDesktop && !imDocs)');
+    const guide = source('components/app/navigation/ImmersiveNavigation.tsx');
+    expect(guide).toContain('filterNavItems(directory');
+    expect(guide).toContain('SEARCH_ONLY_ITEMS.filter');
+  });
+
   it('keeps desktop controls separate from the synced rail and the Home inbox', () => {
     const guide = source('components/app/navigation/ImmersiveNavigation.tsx');
     expect(guide).not.toContain('useSidebarCollapse');

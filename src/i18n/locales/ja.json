@@ -1,4 +1,9 @@
 {
+  "composerKit": {
+    "discardMoment": "このモーメントを破棄しますか？",
+    "days": "日",
+    "hours": "時間"
+  },
   "chat": {
     "invalidFile": "サポートされていない添付ファイルです。",
     "emptyFile": "このファイルは空です。",

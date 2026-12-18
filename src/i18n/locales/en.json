@@ -1,4 +1,9 @@
 {
+  "composerKit": {
+    "discardMoment": "Discard this moment?",
+    "days": "Days",
+    "hours": "Hours"
+  },
   "hq": {"back": "Back", "cancel": "Cancel loading HQ", "code": "Code", "commits": "commits", "done": "Shipped", "empty": "No matching requests", "enter": "Enter HQ", "full": "Build is busy or the draft is too long. Shorten your message or try again.", "leave": "Exit HQ", "loaded": "Public Build results · Up to 16 per list", "loading": "Loading…", "mirror": "GitHub mirror · Recent commits, not deployment status", "move": "Drag to look · Move with arrows or WASD", "native": "Start a voice or text draft", "no3d": "3D unavailable. Choose a name to open their desk.", "prompt": "Describe a change for the team…", "queue": "Queued", "requests": "Requests", "review": "Review in Build", "summary": "Overview", "talk": "Talk to", "travel": "Visit a desk", "unavailable": "Unavailable"},
   "market": {"rankings": "Rankings"},
   "shortsLayout": {"side": "Shorts buttons on the side"},

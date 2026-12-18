@@ -1,4 +1,9 @@
 {
+  "composerKit": {
+    "discardMoment": "Zahodiť tento moment?",
+    "days": "Dni",
+    "hours": "Hodiny"
+  },
   "chat": {
     "invalidFile": "Nepodporovaná príloha chatu.",
     "emptyFile": "Tento súbor je prázdny.",

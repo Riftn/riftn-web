@@ -1,4 +1,9 @@
 {
+  "composerKit": {
+    "discardMoment": "放弃这只瞬间？",
+    "days": "日",
+    "hours": "钟头"
+  },
   "chat": {
     "invalidFile": "不支持的聊天附件。",
     "emptyFile": "此文件为空。",

@@ -1,4 +1,9 @@
 {
+  "composerKit": {
+    "discardMoment": "Descartar este momento?",
+    "days": "Dias",
+    "hours": "Horas"
+  },
   "chat": {
     "invalidFile": "Anexo de chat não suportado.",
     "emptyFile": "Este arquivo está vazio.",

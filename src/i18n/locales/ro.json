@@ -1,4 +1,9 @@
 {
+  "composerKit": {
+    "discardMoment": "Renunți la acest moment?",
+    "days": "Zile",
+    "hours": "Ore"
+  },
   "chat": {
     "invalidFile": "Atașament de chat neacceptat.",
     "emptyFile": "Acest fișier este gol.",

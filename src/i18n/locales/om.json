@@ -1,4 +1,9 @@
 {
+  "composerKit": {
+    "discardMoment": "Yeroo kana gatuu?",
+    "days": "Guyyoota",
+    "hours": "Sa'aatii"
+  },
   "chat": {
     "invalidFile": "Maxxansi haasawaa kun hin deeggaramu.",
     "emptyFile": "Faayiloon kun duwwaa dha.",

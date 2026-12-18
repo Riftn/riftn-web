@@ -1,4 +1,9 @@
 {
+  "composerKit": {
+    "discardMoment": "Hariana ity fotoana ity?",
+    "days": "Andro",
+    "hours": "Ora"
+  },
   "chat": {
     "invalidFile": "Tsy tohanana ity fanampin-dresaka ity.",
     "emptyFile": "Foana ity rakitra ity.",

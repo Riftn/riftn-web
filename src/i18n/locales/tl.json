@@ -1,4 +1,9 @@
 {
+  "composerKit": {
+    "discardMoment": "Itapon ang moment na ito?",
+    "days": "Araw",
+    "hours": "Oras"
+  },
   "chat": {
     "invalidFile": "Hindi suportadong attachment sa chat.",
     "emptyFile": "Walang laman ang file na ito.",

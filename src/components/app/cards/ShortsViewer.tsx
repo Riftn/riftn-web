@@ -3130,14 +3130,14 @@ export function ShortsViewer({ scrollerHeader, onFeedMenu, feedOptions, menuOpen
               full 44px touch target. */}
           <button
             onClick={onClose}
-            style={watch ? { top: 'calc(env(safe-area-inset-top, 0px) + 6px)' } : undefined}
+            style={watch ? { top: 'calc(env(safe-area-inset-top, 0px) + 6px)', background: 'rgb(0 0 0 / 45%)', borderRadius: '50%' } : undefined}
             className="absolute top-3 left-3 z-20 flex h-11 w-11 items-center justify-center text-white"
             aria-label={_copy('copy.7d9eb7acb13e', { defaultValue: 'Close' })}
           >
             {watch ? <X className="size-6" /> : <ArrowLeft className="w-6 h-6 text-white drop-shadow-lg" />}
           </button>
           {watch && !currentShort?.gated && (
-            <button className="absolute left-16 top-3 z-20 grid size-11 place-items-center text-white"
+            <button className="absolute left-16 top-3 z-20 grid size-11 place-items-center rounded-full bg-black/45 text-white"
               style={{ top: 'calc(env(safe-area-inset-top, 0px) + 6px)' }}
               aria-label={t('copy.3fbf2e193b76')} onClick={mini.minimize}>
               <ChevronDown className="size-6" />

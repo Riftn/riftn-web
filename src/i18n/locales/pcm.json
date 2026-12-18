@@ -1,4 +1,9 @@
 {
+  "composerKit": {
+    "discardMoment": "Make we throway dis moment?",
+    "days": "Days",
+    "hours": "Hours"
+  },
   "chat": {
     "invalidFile": "We no fit take dis chat attachment.",
     "emptyFile": "Dis file empty.",

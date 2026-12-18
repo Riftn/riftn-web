@@ -1,4 +1,9 @@
 {
+  "composerKit": {
+    "discardMoment": "Энэ агшинг хаях уу?",
+    "days": "Өдөр",
+    "hours": "Цаг"
+  },
   "chat": {
     "invalidFile": "Дэмжигдээгүй чатын хавсралт.",
     "emptyFile": "Энэ файл хоосон байна.",

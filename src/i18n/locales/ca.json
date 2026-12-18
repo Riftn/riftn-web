@@ -1,4 +1,9 @@
 {
+  "composerKit": {
+    "discardMoment": "Vols descartar aquest moment?",
+    "days": "Dies",
+    "hours": "Hores"
+  },
   "chat": {
     "invalidFile": "Adjunt de xat no compatible.",
     "emptyFile": "Aquest fitxer és buit.",

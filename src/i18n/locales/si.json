@@ -1,4 +1,9 @@
 {
+  "composerKit": {
+    "discardMoment": "මෙම මොහොත ඉවත ලන්නද?",
+    "days": "දින",
+    "hours": "පැය"
+  },
   "chat": {
     "invalidFile": "සහාය නොදක්වන කතාබහ ඇමුණුමකි.",
     "emptyFile": "මෙම ගොනුව හිස්ය.",

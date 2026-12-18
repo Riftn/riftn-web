@@ -1,4 +1,9 @@
 {
+  "composerKit": {
+    "discardMoment": "ਇਹ ਪਲ ਰੱਦ ਕਰੀਏ?",
+    "days": "ਦਿਨ",
+    "hours": "ਘੰਟੇ"
+  },
   "chat": {
     "invalidFile": "ਇਹ ਚੈਟ ਅਟੈਚਮੈਂਟ ਸਮਰਥਿਤ ਨਹੀਂ ਹੈ।",
     "emptyFile": "ਇਹ ਫ਼ਾਈਲ ਖਾਲੀ ਹੈ।",

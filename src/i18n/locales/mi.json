@@ -1,4 +1,9 @@
 {
+  "composerKit": {
+    "discardMoment": "Me whakarere tēnei wā?",
+    "days": "Rā",
+    "hours": "Hāora"
+  },
   "chat": {
     "invalidFile": "Kāore e tautokona tēnei tāpiritanga kōrerorero.",
     "emptyFile": "Kei te piako tēnei kōnae.",

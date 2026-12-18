@@ -1,4 +1,9 @@
 {
+  "composerKit": {
+    "discardMoment": "Tupa wakati huu?",
+    "days": "Siku",
+    "hours": "Saa"
+  },
   "chat": {
     "invalidFile": "Kiambatisho cha gumzo hakitumiki.",
     "emptyFile": "Faili hili ni tupu.",

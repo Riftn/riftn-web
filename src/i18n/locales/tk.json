@@ -1,4 +1,9 @@
 {
+  "composerKit": {
+    "discardMoment": "Bu pursaty taşlamalymy?",
+    "days": "Gün",
+    "hours": "Sagat"
+  },
   "chat": {
     "invalidFile": "Goldanylmaýan çat goşundysy.",
     "emptyFile": "Bu faýl boş.",

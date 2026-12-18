@@ -1,4 +1,9 @@
 {
+  "composerKit": {
+    "discardMoment": "ถิ่มโมเมนต์นี้บ่?",
+    "days": "มื้อ",
+    "hours": "ชั่วโมง"
+  },
   "chat": {
     "invalidFile": "ไม่รองรับไฟล์แนบในแชทนี้",
     "emptyFile": "ไฟล์นี้ว่างเปล่า",

@@ -1,4 +1,9 @@
 {
+  "composerKit": {
+    "discardMoment": "بۇ پەيتتىن ۋاز كېچەمسىز؟",
+    "days": "كۈن",
+    "hours": "سائەت"
+  },
   "chat": {
     "invalidFile": "قوللىمايدىغان سۆھبەت قوشۇمچىسى.",
     "emptyFile": "بۇ ھۆججەت قۇرۇق.",

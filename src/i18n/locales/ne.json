@@ -1,4 +1,9 @@
 {
+  "composerKit": {
+    "discardMoment": "यो पल खारेज गर्ने?",
+    "days": "दिन",
+    "hours": "घण्टा"
+  },
   "chat": {
     "invalidFile": "यो च्याट संलग्नक समर्थित छैन।",
     "emptyFile": "यो फाइल खाली छ।",

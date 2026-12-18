@@ -1,4 +1,9 @@
 {
+  "composerKit": {
+    "discardMoment": "Kassér dette øjeblik?",
+    "days": "Dage",
+    "hours": "Timer"
+  },
   "chat": {
     "invalidFile": "Chatvedhæftning understøttes ikke.",
     "emptyFile": "Filen er tom.",

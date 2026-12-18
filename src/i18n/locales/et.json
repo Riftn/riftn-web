@@ -1,4 +1,9 @@
 {
+  "composerKit": {
+    "discardMoment": "Kas loobuda sellest hetkest?",
+    "days": "Päevad",
+    "hours": "Tunnid"
+  },
   "chat": {
     "invalidFile": "Toetamata vestluse manus.",
     "emptyFile": "See fail on tühi.",

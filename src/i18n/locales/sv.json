@@ -1,4 +1,9 @@
 {
+  "composerKit": {
+    "discardMoment": "Släng det här ögonblicket?",
+    "days": "Dagar",
+    "hours": "Timmar"
+  },
   "chat": {
     "invalidFile": "Chattbilagan stöds inte.",
     "emptyFile": "Filen är tom.",

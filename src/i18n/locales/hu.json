@@ -1,4 +1,9 @@
 {
+  "composerKit": {
+    "discardMoment": "Elveted ezt a pillanatot?",
+    "days": "Napok",
+    "hours": "Órák"
+  },
   "chat": {
     "invalidFile": "Nem támogatott csevegőmelléklet.",
     "emptyFile": "Ez a fájl üres.",

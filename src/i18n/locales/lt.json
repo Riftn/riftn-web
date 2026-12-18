@@ -1,4 +1,9 @@
 {
+  "composerKit": {
+    "discardMoment": "Atmesti šią akimirką?",
+    "days": "Dienos",
+    "hours": "Valandos"
+  },
   "chat": {
     "invalidFile": "Nepalaikomas pokalbio priedas.",
     "emptyFile": "Šis failas tuščias.",

@@ -1,4 +1,9 @@
 {
+  "composerKit": {
+    "discardMoment": "Бул учурду жокко чыгарасызбы?",
+    "days": "Күн",
+    "hours": "Саат"
+  },
   "chat": {
     "invalidFile": "Колдоого алынбаган чат тиркемеси.",
     "emptyFile": "Бул файл бош.",

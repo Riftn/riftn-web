@@ -1,4 +1,9 @@
 {
+  "composerKit": {
+    "discardMoment": "እዚ ቕጽበት ይደርበ?",
+    "days": "መዓልታት",
+    "hours": "ሰዓታት"
+  },
   "chat": {
     "invalidFile": "ዘይድገፍ ናይ ዕላል መተሓሓዝ።",
     "emptyFile": "እዚ ፋይል ባዶ እዩ።",

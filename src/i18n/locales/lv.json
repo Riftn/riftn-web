@@ -1,4 +1,9 @@
 {
+  "composerKit": {
+    "discardMoment": "Atmest šo mirkli?",
+    "days": "Dienas",
+    "hours": "Stundas"
+  },
   "chat": {
     "invalidFile": "Neatbalstīts tērzēšanas pielikums.",
     "emptyFile": "Šis fails ir tukšs.",

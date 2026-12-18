@@ -1,4 +1,9 @@
 {
+  "composerKit": {
+    "discardMoment": "Չեղարկե՞լ այս պահը",
+    "days": "Օրեր",
+    "hours": "Ժամեր"
+  },
   "chat": {
     "invalidFile": "Չաջակցվող չաթի կցորդ։",
     "emptyFile": "Այս ֆայլը դատարկ է։",

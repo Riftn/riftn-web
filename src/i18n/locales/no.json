@@ -1,4 +1,9 @@
 {
+  "composerKit": {
+    "discardMoment": "Forkaste dette øyeblikket?",
+    "days": "Dager",
+    "hours": "Timer"
+  },
   "chat": {
     "invalidFile": "Chatvedlegget støttes ikke.",
     "emptyFile": "Denne filen er tom.",

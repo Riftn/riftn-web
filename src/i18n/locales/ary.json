@@ -1,4 +1,9 @@
 {
+  "composerKit": {
+    "discardMoment": "تحيد هاد اللحظة؟",
+    "days": "أيام",
+    "hours": "سوايع"
+  },
   "chat": {
     "invalidFile": "مرفق دردشة غير مدعوم.",
     "emptyFile": "هذا الملف فارغ.",

@@ -1,4 +1,9 @@
 {
+  "composerKit": {
+    "discardMoment": "¿Kay pachata wikch'uykuchu?",
+    "days": "P'unchawkuna",
+    "hours": "Horakuna"
+  },
   "chat": {
     "invalidFile": "Kay chat yapasqataqa mana yanapakunchu.",
     "emptyFile": "Kay willañiqiqa ch'usaqmi.",

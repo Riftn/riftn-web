@@ -1,4 +1,9 @@
 {
+  "composerKit": {
+    "discardMoment": "לבטל את הרגע הזה?",
+    "days": "ימים",
+    "hours": "שעות"
+  },
   "chat": {
     "invalidFile": "קובץ מצורף לא נתמך בצ'אט.",
     "emptyFile": "הקובץ ריק.",

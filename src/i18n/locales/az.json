@@ -1,4 +1,9 @@
 {
+  "composerKit": {
+    "discardMoment": "Bu anı ləğv edək?",
+    "days": "Gün",
+    "hours": "Saat"
+  },
   "chat": {
     "invalidFile": "Dəstəklənməyən çat qoşması.",
     "emptyFile": "Bu fayl boşdur.",

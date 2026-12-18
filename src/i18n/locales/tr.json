@@ -1,4 +1,9 @@
 {
+  "composerKit": {
+    "discardMoment": "Bu an silinsin mi?",
+    "days": "Gün",
+    "hours": "Saat"
+  },
   "hq": {"back": "Geri", "cancel": "Merkez yüklemesini iptal et", "code": "Kod", "commits": "değişiklik", "done": "Yayımlandı", "empty": "Eşleşen istek yok", "enter": "Merkeze gir", "full": "Build meşgul veya taslak çok uzun. Mesajı kısaltın veya tekrar deneyin.", "leave": "Merkezden çık", "loaded": "Herkese açık Build sonuçları · Liste başına en fazla 16", "loading": "Yükleniyor…", "mirror": "GitHub kopyası · Son değişiklikler, dağıtım durumunu göstermez", "move": "Bakmak için sürükleyin, hareket için okları veya WASD tuşlarını kullanın", "native": "Sesli veya yazılı taslak başlat", "no3d": "3D kullanılamıyor. Masayı açmak için bir ad seçin.", "prompt": "Ekip için bir değişiklik tarif edin…", "queue": "Sırada", "requests": "İstekler", "review": "Build içinde incele", "summary": "Genel bakış", "talk": "Konuş", "travel": "Masaya git", "unavailable": "Kullanılamıyor"},
   "market": {"rankings": "Sıralamalar"},
   "shortsLayout": {"side": "Shorts düğmeleri yanda"},

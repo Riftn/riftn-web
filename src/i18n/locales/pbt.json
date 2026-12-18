@@ -1,4 +1,9 @@
 {
+  "composerKit": {
+    "discardMoment": "دا شېبه پرېږدئ؟",
+    "days": "ورځې",
+    "hours": "ساعتونه"
+  },
   "chat": {
     "invalidFile": "د چټ دا ضمیمه نه ملاتړ کېږي.",
     "emptyFile": "دا فایل تش دی.",

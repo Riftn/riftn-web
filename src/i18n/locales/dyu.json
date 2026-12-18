@@ -1,4 +1,9 @@
 {
+  "composerKit": {
+    "discardMoment": "I bɛ nin waati in bila wa?",
+    "days": "Tile",
+    "hours": "Lɛri"
+  },
   "chat": {
     "invalidFile": "Nin chat fɛn tɛ se ka ta.",
     "emptyFile": "Nin fichiye ye lankolon ye.",

@@ -1,4 +1,9 @@
 {
+  "composerKit": {
+    "discardMoment": "Dä Moment verwärfe?",
+    "days": "Täg",
+    "hours": "Stunde"
+  },
   "chat": {
     "invalidFile": "Chat-Aahang wird nöd unterstützt.",
     "emptyFile": "Die Datei isch leer.",

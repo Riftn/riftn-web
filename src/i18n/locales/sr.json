@@ -1,4 +1,9 @@
 {
+  "composerKit": {
+    "discardMoment": "Одбацити овај тренутак?",
+    "days": "Дани",
+    "hours": "Сати"
+  },
   "chat": {
     "invalidFile": "Неподржан прилог у ћаскању.",
     "emptyFile": "Ова датотека је празна.",

@@ -1,4 +1,9 @@
 {
+  "composerKit": {
+    "discardMoment": "Ma tuuraysaa daqiiqaddan?",
+    "days": "Maalmo",
+    "hours": "Saacado"
+  },
   "chat": {
     "invalidFile": "Lifaaqa sheekadan lama taageero.",
     "emptyFile": "Faylkani waa madhan yahay.",

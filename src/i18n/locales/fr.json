@@ -1,4 +1,9 @@
 {
+  "composerKit": {
+    "discardMoment": "Abandonner ce moment ?",
+    "days": "Jours",
+    "hours": "Heures"
+  },
   "hq": {"back": "Retour", "cancel": "Annuler le chargement du QG", "code": "Code", "commits": "commits", "done": "Publié", "empty": "Aucune demande correspondante", "enter": "Entrer au QG", "full": "Build est occupé ou le brouillon est trop long. Raccourcissez le message ou réessayez.", "leave": "Quitter le QG", "loaded": "Résultats publics de Build · 16 par liste au maximum", "loading": "Chargement…", "mirror": "Miroir GitHub · Commits récents, sans état du déploiement", "move": "Glissez pour regarder et utilisez les flèches ou WASD pour avancer", "native": "Créer un brouillon vocal ou écrit", "no3d": "3D indisponible. Choisissez un nom pour accéder au bureau.", "prompt": "Décrivez un changement pour l’équipe…", "queue": "En attente", "requests": "Demandes", "review": "Vérifier dans Build", "summary": "Aperçu", "talk": "Parler à", "travel": "Visiter un bureau", "unavailable": "Indisponible"},
   "market": {"rankings": "Classement"},
   "shortsLayout": {"side": "Boutons des Shorts sur le côté"},

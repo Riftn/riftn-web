@@ -1,4 +1,9 @@
 {
+  "composerKit": {
+    "discardMoment": "Buwang momen iki?",
+    "days": "Dina",
+    "hours": "Jam"
+  },
   "chat": {
     "invalidFile": "Lampiran obrolan ora didhukung.",
     "emptyFile": "Berkas iki kosong.",

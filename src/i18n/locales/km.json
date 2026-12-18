@@ -1,4 +1,9 @@
 {
+  "composerKit": {
+    "discardMoment": "បោះបង់ពេលវេលានេះ?",
+    "days": "ថ្ងៃ",
+    "hours": "ម៉ោង"
+  },
   "chat": {
     "invalidFile": "ឯកសារភ្ជាប់ជជែកមិនត្រូវបានគាំទ្រ។",
     "emptyFile": "ឯកសារនេះទទេ។",

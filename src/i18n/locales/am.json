@@ -1,4 +1,9 @@
 {
+  "composerKit": {
+    "discardMoment": "ይህን አፍታ ይጣሉት?",
+    "days": "ቀናት",
+    "hours": "ሰዓታት"
+  },
   "chat": {
     "invalidFile": "የማይደገፍ የውይይት አባሪ።",
     "emptyFile": "ይህ ፋይል ባዶ ነው።",

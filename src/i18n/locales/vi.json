@@ -1,4 +1,9 @@
 {
+  "composerKit": {
+    "discardMoment": "Hủy khoảnh khắc này?",
+    "days": "Ngày",
+    "hours": "Giờ"
+  },
   "chat": {
     "invalidFile": "Tệp đính kèm không được hỗ trợ.",
     "emptyFile": "Tệp này trống.",

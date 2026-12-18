@@ -1,4 +1,9 @@
 {
+  "composerKit": {
+    "discardMoment": "Lahla lesi sikhathi?",
+    "days": "Izinsuku",
+    "hours": "Amahora"
+  },
   "chat": {
     "invalidFile": "Okunamathiselwe kwengxoxo akusekelwe.",
     "emptyFile": "Leli fayela alinalutho.",

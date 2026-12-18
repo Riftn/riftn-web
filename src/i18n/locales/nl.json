@@ -1,4 +1,9 @@
 {
+  "composerKit": {
+    "discardMoment": "Dit moment verwijderen?",
+    "days": "Dagen",
+    "hours": "Uren"
+  },
   "hq": {"back": "Terug", "cancel": "Laden van HQ annuleren", "code": "Code", "commits": "commits", "done": "Uitgebracht", "empty": "Geen overeenkomende verzoeken", "enter": "HQ binnengaan", "full": "Build is bezig of het concept is te lang. Kort je bericht in of probeer het opnieuw.", "leave": "HQ verlaten", "loaded": "Openbare Build-resultaten · Maximaal 16 per lijst", "loading": "Laden…", "mirror": "GitHub-spiegel · Recente commits zonder publicatiestatus", "move": "Sleep om rond te kijken en beweeg met de pijltjes of WASD", "native": "Start een concept met spraak of tekst", "no3d": "3D niet beschikbaar. Kies een naam om het bureau te openen.", "prompt": "Beschrijf een wijziging voor het team…", "queue": "In de wachtrij", "requests": "Verzoeken", "review": "Controleren in Build", "summary": "Overzicht", "talk": "Praat met", "travel": "Bezoek een bureau", "unavailable": "Niet beschikbaar"},
   "market": {"rankings": "Ranglijst"},
   "shortsLayout": {"side": "Shorts-knoppen aan de zijkant"},

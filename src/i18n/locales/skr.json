@@ -1,4 +1,9 @@
 {
+  "composerKit": {
+    "discardMoment": "ایہ لمحہ چھوڑ ڈیوو؟",
+    "days": "ݙینہہ",
+    "hours": "گھنٹے"
+  },
   "chat": {
     "invalidFile": "یہ چیٹ اٹیچمنٹ معاون نہیں ہے۔",
     "emptyFile": "یہ فائل خالی ہے۔",

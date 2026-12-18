@@ -1,4 +1,9 @@
 {
+  "composerKit": {
+    "discardMoment": "Të hidhet ky moment?",
+    "days": "Ditë",
+    "hours": "Orë"
+  },
   "chat": {
     "invalidFile": "Bashkëngjitje bisede e pambështetur.",
     "emptyFile": "Ky skedar është bosh.",

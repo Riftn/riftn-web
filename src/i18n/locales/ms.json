@@ -1,4 +1,9 @@
 {
+  "composerKit": {
+    "discardMoment": "Buang momen ini?",
+    "days": "Hari",
+    "hours": "Jam"
+  },
   "chat": {
     "invalidFile": "Lampiran sembang tidak disokong.",
     "emptyFile": "Fail ini kosong.",

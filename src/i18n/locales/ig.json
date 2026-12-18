@@ -1,4 +1,9 @@
 {
+  "composerKit": {
+    "discardMoment": "Hapụ oge a?",
+    "days": "Ụbọchị",
+    "hours": "Awa"
+  },
   "chat": {
     "invalidFile": "Anaghị akwado mgbakwunye nkata a.",
     "emptyFile": "Faịlụ a tọgbọ chakoo.",

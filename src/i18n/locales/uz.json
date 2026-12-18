@@ -1,4 +1,9 @@
 {
+  "composerKit": {
+    "discardMoment": "Bu lahzadan voz kechasizmi?",
+    "days": "Kun",
+    "hours": "Soat"
+  },
   "chat": {
     "invalidFile": "Chat ilovasi qo‘llab-quvvatlanmaydi.",
     "emptyFile": "Bu fayl bo‘sh.",

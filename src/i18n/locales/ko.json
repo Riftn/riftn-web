@@ -1,4 +1,9 @@
 {
+  "composerKit": {
+    "discardMoment": "이 모먼트를 삭제할까요?",
+    "days": "일",
+    "hours": "시간"
+  },
   "chat": {
     "invalidFile": "지원되지 않는 채팅 첨부 파일입니다.",
     "emptyFile": "빈 파일입니다.",

@@ -1,4 +1,9 @@
 {
+  "composerKit": {
+    "discardMoment": "Gooi hierdie oomblik weg?",
+    "days": "Dae",
+    "hours": "Ure"
+  },
   "chat": {
     "invalidFile": "Kletsaanhegsel word nie ondersteun nie.",
     "emptyFile": "Hierdie lêer is leeg.",

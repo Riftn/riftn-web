@@ -1,4 +1,9 @@
 {
+  "composerKit": {
+    "discardMoment": "Адхіліць гэты момант?",
+    "days": "Дні",
+    "hours": "Гадзіны"
+  },
   "chat": {
     "invalidFile": "Непадтрымоўванае ўкладанне ў чат.",
     "emptyFile": "Гэты файл пусты.",

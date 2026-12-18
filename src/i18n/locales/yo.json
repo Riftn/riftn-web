@@ -1,4 +1,9 @@
 {
+  "composerKit": {
+    "discardMoment": "Ṣé kí a jù àkókò yìí nù?",
+    "days": "Ọjọ́",
+    "hours": "Wákàtí"
+  },
   "chat": {
     "invalidFile": "A kò ṣe àtìlẹ́yìn fún àsomọ́ ìwíregbè yìí.",
     "emptyFile": "Fáìlì yìí ṣófo.",

@@ -1,4 +1,9 @@
 {
+  "composerKit": {
+    "discardMoment": "Diesen Moment verwerfen?",
+    "days": "Tage",
+    "hours": "Stunden"
+  },
   "chat": {
     "invalidFile": "Nicht unterstützter Chat-Anhang.",
     "emptyFile": "Diese Datei ist leer.",

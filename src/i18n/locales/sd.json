@@ -1,4 +1,9 @@
 {
+  "composerKit": {
+    "discardMoment": "هي لمحو رد ڪجي؟",
+    "days": "ڏينهن",
+    "hours": "ڪلاڪ"
+  },
   "chat": {
     "invalidFile": "هي چيٽ اٽيچمينٽ سپورٽ ٿيل ناهي.",
     "emptyFile": "هي فائل خالي آهي.",

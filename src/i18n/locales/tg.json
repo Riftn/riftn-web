@@ -1,4 +1,9 @@
 {
+  "composerKit": {
+    "discardMoment": "Ин лаҳзаро бекор кунем?",
+    "days": "Рӯз",
+    "hours": "Соат"
+  },
   "chat": {
     "invalidFile": "Замимаи чат дастгирӣ намешавад.",
     "emptyFile": "Ин файл холӣ аст.",

@@ -1,4 +1,9 @@
 {
+  "composerKit": {
+    "discardMoment": "Hylätäänkö tämä hetki?",
+    "days": "Päivät",
+    "hours": "Tunnit"
+  },
   "chat": {
     "invalidFile": "Chatin liitettä ei tueta.",
     "emptyFile": "Tämä tiedosto on tyhjä.",
