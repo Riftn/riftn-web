@@ -1,5 +1,6 @@
 import { apiCall, authedUpload } from './core';
 import { loadStreamerCollection } from '../../streamer-collection';
+import { LIVE_REACTION_EMOJI, liveReactionType } from '../../live/reaction-flow';
 import type { DeHubUser } from './types';
 
 export interface LiveStream {
@@ -96,6 +97,8 @@ const ACTIVITY_TYPE_MAP: Record<string, StreamActivity['type']> = {
 
 function mapRawActivity(raw: RawStreamActivity): StreamActivity {
   const account = raw.account;
+  // A recorded like burst: the emoji and how many taps that one message carried.
+  const reaction = raw.status === 'REACTION' ? liveReactionType(raw.meta?.reactionType) : null;
   return {
     id: raw.status === 'TIP' && raw.meta?.transactionHash
       ? `gift:${String(raw.meta.transactionHash).toLowerCase()}` : raw._id,
@@ -108,6 +111,11 @@ function mapRawActivity(raw: RawStreamActivity): StreamActivity {
     // The gift path only moves DHB (StreamController.sendTip); the recorded
     // tokenAddress is not surfaced, so the label is static.
     giftCurrency: raw.status === 'TIP' ? 'DHB' : undefined,
+    ...(reaction ? {
+      address: (raw.address || '').toLowerCase(),
+      reactionEmoji: LIVE_REACTION_EMOJI[reaction],
+      taps: Math.max(1, Math.floor(Number(raw.meta?.taps)) || 1),
+    } : {}),
     timestamp: raw.createdAt || '',
   };
 }
@@ -210,7 +218,13 @@ export async function getStreamKey(streamId: string): Promise<{ result: StreamKe
 
 export async function getStreamActivities(
   streamId: string,
-  params: { page?: number; unit?: number } = {}
+  params: {
+    page?: number; unit?: number;
+    /** Only this kind (raw backend status, e.g. REACTION). */
+    type?: string;
+    /** Leave these kinds out (raw statuses). Older servers ignore it. */
+    exclude?: string[];
+  } = {}
 ): Promise<{ result: StreamActivity[] }> {
   if (!/^[a-f\d]{24}$/i.test(streamId)) throw new Error('Invalid stream id');
   // The Nest controller returns the aggregation array directly — there is no
@@ -220,7 +234,11 @@ export async function getStreamActivities(
   // Translate the client pagination into the controller's limit/skip contract.
   const res = await apiCall<RawStreamActivity[] | { result: RawStreamActivity[] }>(
     `/api/live/${streamId}/activities`,
-    { params: { limit: params.unit || 100, skip: ((params.page || 1) - 1) * (params.unit || 100), order: 'desc' } }
+    { params: {
+      limit: params.unit || 100, skip: ((params.page || 1) - 1) * (params.unit || 100), order: 'desc',
+      ...(params.type ? { type: params.type } : {}),
+      ...(params.exclude?.length ? { exclude: params.exclude.join(',') } : {}),
+    } }
   );
   const raw = Array.isArray(res) ? res : res?.result || [];
   return { result: raw.map(mapRawActivity) };
