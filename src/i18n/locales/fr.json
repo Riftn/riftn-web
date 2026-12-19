@@ -10977,6 +10977,7 @@
     "skippedUpstreamFailed": "Ignoré parce qu'une étape antérieure a échoué. Son coût reste dans votre solde."
   },
   "videoPlayer": {
+    "tagTimeInReply": "Ajouter ce moment à ta réponse",
     "transcoding": "Transcodage",
     "transcodingOnlyYou": "Vous seul pouvez la voir jusqu'à ce qu'elle soit prête",
     "volume": "Volume",

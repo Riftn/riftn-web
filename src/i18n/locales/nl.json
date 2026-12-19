@@ -11162,6 +11162,7 @@
     "skippedUpstreamFailed": "Overgeslagen omdat een eerdere stap is mislukt. De kosten blijven in uw saldo."
   },
   "videoPlayer": {
+    "tagTimeInReply": "Voeg dit moment toe aan je reactie",
     "transcoding": "Transcoderen",
     "transcodingOnlyYou": "Alleen jij ziet dit tot het klaar is",
     "volume": "Volume",

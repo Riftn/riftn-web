@@ -10973,6 +10973,7 @@
     "skippedUpstreamFailed": "Se omitió porque un paso anterior falló. Su coste se queda en tu saldo."
   },
   "videoPlayer": {
+    "tagTimeInReply": "Añade este momento a tu respuesta",
     "transcoding": "Transcodificando",
     "transcodingOnlyYou": "Solo tú puedes verlo hasta que esté listo",
     "volume": "Volumen",

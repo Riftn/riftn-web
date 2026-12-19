@@ -109,7 +109,7 @@ export default function LiveOverlayLayer({ streamId, tokenId, overlay, videoRef,
     <OverlayCreatorContext.Provider value={creator ?? ''}>
       <RuleBusContext.Provider value={rules}>
         {inApp && <RuleAudio playLive />}
-        <div ref={layerRef} data-live-overlay aria-hidden>
+        <div ref={layerRef} data-live-overlay data-overlay-layer aria-hidden>
           {picture.width > 0 &&
             visible.map((widget) => (
               <div key={widget.id} data-overlay-widget={widget.kind} style={boxStyle(widget, picture)}>
@@ -124,7 +124,7 @@ export default function LiveOverlayLayer({ streamId, tokenId, overlay, videoRef,
             ))}
         </div>
         {picture.width > 0 && polls.poll && (
-          <div data-live-overlay>
+          <div data-live-overlay data-overlay-layer>
             <div data-overlay-widget="poll" style={boxStyle(pollWidget, picture)}>
               <PollContext.Provider value={{ ...polls, interactive: true }}>
                 <PollWidget settings={pollWidget.settings || {}} />
