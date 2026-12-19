@@ -1213,7 +1213,7 @@ export function useTranslation(
     const inTargetLanguage = (source?: string | null) => {
       const code = source ? languageCode(source) : 'unknown';
       return ['auto', 'und', 'unknown'].includes(code)
-        ? chatLineMatchesLanguage(text, targetLang)
+        ? isChat && chatLineMatchesLanguage(text, targetLang)
         : code === languageCode(targetLang);
     };
     const showChatNoOp = (alreadyInLanguage: boolean) => {
@@ -1234,10 +1234,10 @@ export function useTranslation(
         translationCache.delete(cacheKey);
         schedulePersist();
       } else if (isNoOpTranslation(cached.translated, text)) {
-        const alreadyInLanguage = isChat && inTargetLanguage(cached.sourceLang);
-        if (!isChat || silent || alreadyInLanguage) {
+        const alreadyInLanguage = inTargetLanguage(cached.sourceLang);
+        if (silent || alreadyInLanguage) {
           setSourceLang(alreadyInLanguage ? targetLang : cached.sourceLang);
-          if (!isChat || alreadyInLanguage) setHeardLang(targetLang);
+          if (alreadyInLanguage) setHeardLang(targetLang);
           if (isChat) showChatNoOp(alreadyInLanguage);
           return;
         }
@@ -1294,13 +1294,15 @@ export function useTranslation(
       // reader's language, which is most of them, every post looked translated
       // and none of them were.
       if (data.sameLanguage === true || isNoOpTranslation(translated, text)) {
-        const alreadyInLanguage = data.sameLanguage === true || (isChat && inTargetLanguage(reported));
-        const source = isChat && alreadyInLanguage ? targetLang : detected;
-        if (!isChat || silent || alreadyInLanguage) cacheTranslation(cacheKey, { translated, sourceLang: source });
+        const alreadyInLanguage = data.sameLanguage === true || inTargetLanguage(reported);
+        const source = alreadyInLanguage ? targetLang : detected;
+        // An unchanged automatic result can suppress background work, but
+        // only a confirmed language match should block a deliberate retry.
+        if (silent || alreadyInLanguage) cacheTranslation(cacheKey, { translated, sourceLang: source });
         if (current()) {
           setSourceLang(source);
           // Nothing to translate: stop offering Translate for it.
-          if (data.sameLanguage === true || alreadyInLanguage) setHeardLang(targetLang);
+          if (alreadyInLanguage) setHeardLang(targetLang);
           if (isChat) showChatNoOp(alreadyInLanguage);
         }
         return;
