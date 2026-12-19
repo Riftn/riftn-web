@@ -72,7 +72,7 @@ import { LazyQuizCard } from '@/components/app/quiz/LazyQuizCard';
 import { useStreamLiveStatus } from '@/hooks/use-stream-live-status';
 
 import { buildAvatarUrl, extractAvatarPath, buildImageUrl, buildFeedImageUrls, buildVideoUrl, buildHlsUrl } from '@/lib/media-url';
-import { extractReplayUrl, isReplayTruncated } from '@/lib/live-replay';
+import { extractReplayUrl, isReplayTruncated, replayRecordOf } from '@/lib/live-replay';
 import { hasStreamEnded, isStreamLive, streamRefreshInterval } from '@/lib/live-status';
 import { PageHeader } from '@/components/app/PageHeader';
 import { VideoCard } from '@/components/app/cards/VideoCard';
@@ -691,6 +691,7 @@ function toLiveStream(nft: DeHubNFT): LiveStream {
     playbackUrl: buildLivePlaybackUrl(nft),
     playbackUrls: buildLivePlaybackUrls(nft),
     replayUrl: extractReplayUrl(streamObj),
+    replayRecord: replayRecordOf(streamObj),
     replayTruncated: isReplayTruncated(streamObj),
     startedAt: streamObj?.startedAt || undefined,
     totalTips: streamObj?.totalTips ?? 0,
