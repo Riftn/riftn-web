@@ -2500,6 +2500,17 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
   const roomLimit = pictureRatio && pictureRatio > 1 && !cropToVertical && rotation === 'none'
     ? `clamp(7.5rem, calc(50% - ${50 / pictureRatio}vw - 6px), 45%)`
     : undefined;
+  const titleFirst = desktop && postPage && stream.isLive && !streamEnded && !!stream.title?.trim();
+  const titleRow = (
+    <div data-live-title className={cn("flex items-start gap-3", titleFirst ? "mb-2" : "mt-1")}>
+      <h3 className="min-w-0 flex-1 text-white text-sm">{stream.title}</h3>
+      {canAskToJoin && (
+        <Suspense fallback={null}>
+          <CoStreamAskButton streamId={stream.streamId} owner={stream.creatorId} className="-mt-1.5" />
+        </Suspense>
+      )}
+    </div>
+  );
   const card = (
     <div
       style={keyboardFit}
@@ -3174,6 +3185,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
         </div>
       ) : (
         <div className="min-w-0 pt-3" data-live-details>
+          {titleFirst && titleRow}
           <ActionBar
             liveShare
             articleSlug={stream.articleSlug}
@@ -3200,14 +3212,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
             onComment={toggleRoom}
             className="p-0 mb-2"
           />
-          <div data-live-title className="mt-1 flex items-start gap-3">
-            <h3 className="min-w-0 flex-1 text-white text-sm">{stream.title}</h3>
-            {canAskToJoin && (
-              <Suspense fallback={null}>
-                <CoStreamAskButton streamId={stream.streamId} owner={stream.creatorId} className="-mt-1.5" />
-              </Suspense>
-            )}
-          </div>
+          {!titleFirst && titleRow}
           <p className="text-zinc-500 text-xs mt-1">{stream.game}</p>
           {stream.isQuotePost && (stream.quoteRevoked || !stream.quotedPost
             ? <RemovedQuoteNotice className="mt-2" />
