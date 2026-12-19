@@ -52,6 +52,7 @@ export const APP_PAGE_PATHS: readonly string[] = [
   '/stores',
   '/usernames',
   '/accounts',
+  '/advertise',
   '/app/ads',
   '/tv',
   '/apps',
