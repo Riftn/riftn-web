@@ -68,6 +68,17 @@ html[data-theme='light']:not(#_):not(#_):not(#_) [data-bottom-nav] > nav {
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 -1px 2px rgba(11, 11, 13, 0.04), 0 -6px 16px -6px rgba(11, 11, 13, 0.10), 0 -14px 32px -14px rgba(11, 11, 13, 0.14) !important;
 }
 
+/* The phone editor's inactive tools and Home use translucent white on dark themes. */
+html[data-theme='light']:not(#_) [data-editor-tools] {
+  background-color: var(--paper) !important;
+}
+html[data-theme='light'] [data-editor-tools] > :is(a, button) {
+  color: var(--ink-muted);
+}
+html[data-theme='light'] [data-editor-tools] > :is(a, button):is(:hover, [aria-pressed='true']) {
+  color: var(--ink);
+}
+
 /* Bright 500/600 text was written for black; on paper it reads at 2-3:1.
    Icons keep their colour (stars, dots); words take the deep shade. */
 html:is([data-theme='light'], [data-system-tone='light']) body :is(.text-yellow-500, .text-amber-500, .text-amber-600):not(svg):not(:where([data-keep-dark] *, [data-on-media], [data-on-media] *, [data-media-full] *, [data-media-scrim] *)):not(#_):not(#_) { color: #92400e !important; }
