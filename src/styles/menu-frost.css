@@ -1,10 +1,9 @@
 /* Frost-over material for the phone menu sheet ([data-menu-frost]) on the
    canvas themes.
 
-   The Winter sheet has a solid base. Other canvas sheets start clear.
-   Its glass is the MenuFrost layer behind the content (blur + tint ramped in
-   JS, plus a canvas of the theme's material), so it starts clear and frosts
-   over. System, Light and Colourful keep their own looks.
+   Winter starts solid and Glassy starts tinted. Other canvas sheets start clear.
+   MenuFrost adds blur, tint and the theme artwork behind the content.
+   System, Light and Colourful keep their own looks.
 
    Theme sheets style [data-vaul-drawer] with many id
    escalators; the :not(#_) run here outranks them. */
@@ -12,6 +11,11 @@
 /* Keep the feed hidden even before the animated frost mounts. */
 html[data-theme='winter'] [data-vaul-drawer][data-menu-frost] {
   --menu-sheet-base: #16344d;
+}
+
+/* Keep labels readable over bright posts while the frost loads. */
+html[data-theme='glass'] [data-vaul-drawer][data-menu-frost] {
+  --menu-sheet-base: rgb(var(--glass-tint, 4 24 28) / 0.86);
 }
 
 /* ---- The sheet: 34px top corners, bleeds to the edges. ---- */

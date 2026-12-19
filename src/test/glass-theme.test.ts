@@ -13,6 +13,11 @@ describe('Glass coverage', () => {
     expect(source('src/hooks/use-feed-swallow-clip.ts')).toContain("'glass'");
     expect(source('src/lib/theme-css.ts')).toContain("import('@/styles/glass.css')");
   });
+  it('tints the phone menu before the frost loads', () => {
+    const menu = source('src/styles/menu-frost.css');
+    const sheet = menu.split("html[data-theme='glass'] [data-vaul-drawer][data-menu-frost] {")[1]?.split('}')[0];
+    expect(sheet).toContain('--menu-sheet-base: rgb(var(--glass-tint, 4 24 28) / 0.86)');
+  });
   it('owns every semantic icon and preserves currency artwork', () => {
     const manifest = JSON.parse(source('public/theme-icons/pack-manifest.json'));
     for (const key of manifest.keys) {
