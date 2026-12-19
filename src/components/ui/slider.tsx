@@ -5,9 +5,13 @@ import { cn } from "@/lib/utils";
 
 const Slider = React.forwardRef<
   React.ElementRef<typeof SliderPrimitive.Root>,
-  React.ComponentPropsWithoutRef<typeof SliderPrimitive.Root> & { variant?: "default" | "lava" }
+  React.ComponentPropsWithoutRef<typeof SliderPrimitive.Root> & {
+    variant?: "default" | "lava";
+    trackClassName?: string;
+  }
 >(({
   className,
+  trackClassName,
   variant = "default",
   // The accessible name belongs on the Thumb — that is the element carrying
   // role="slider" — and Radix does not pass it down from the Root. Every
@@ -25,7 +29,10 @@ const Slider = React.forwardRef<
     className={cn("relative flex w-full touch-none select-none items-center py-2 cursor-pointer", className)}
     {...props}
   >
-    <SliderPrimitive.Track data-slider-track className="relative h-1.5 w-full grow overflow-hidden rounded-full bg-white/[0.08] before:absolute before:inset-x-0 before:-inset-y-2 before:content-['']">
+    <SliderPrimitive.Track data-slider-track className={cn(
+      "relative h-1.5 w-full grow overflow-hidden rounded-full bg-white/[0.08] before:absolute before:inset-x-0 before:-inset-y-2 before:content-['']",
+      trackClassName
+    )}>
       <SliderPrimitive.Range
         data-slider-range
         className={cn(

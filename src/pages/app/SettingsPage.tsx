@@ -2560,7 +2560,7 @@ function DimLightsToggle() {
       >
         <div className="overflow-hidden">
           <div className="flex items-center gap-3 pl-8 pr-1">
-            <span className="text-zinc-500 text-sm shrink-0">{t('settings.dimStrength', 'Strength')}</span>
+            <span className="text-foreground text-sm shrink-0">{t('settings.dimStrength', 'Strength')}</span>
             <Slider
               value={[dimStrength]}
               onValueChange={(v) => setDimStrength(v[0])}
@@ -2568,9 +2568,10 @@ function DimLightsToggle() {
               max={100}
               step={1}
               className="flex-1"
+              trackClassName="bg-foreground/60"
               aria-label={t('settings.dimStrength', 'Strength')}
             />
-            <span className="text-zinc-400 text-sm tabular-nums w-9 text-right shrink-0">{dimStrength}%</span>
+            <span className="text-foreground text-sm tabular-nums w-9 text-right shrink-0">{dimStrength}%</span>
           </div>
         </div>
       </div>
