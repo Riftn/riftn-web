@@ -445,7 +445,7 @@ export default function SettingsPage({ initialTab }: { initialTab?: string } = {
 
   const phonePill = usePhonePill();
   const settingsRootRef = useRef<HTMLDivElement>(null);
-  useWheelSideways(settingsRootRef);
+  useWheelSideways(settingsRootRef, isAuthenticated);
   const settingsTabRow = (
     <>
       {/* Tab Icons. Ten of them no longer fit a phone-width bento, so the
@@ -2987,7 +2987,7 @@ function AppearanceSettings({ theme, themeChoice, setTheme }: { theme: string; t
           {/* The strip that used to sit here had to be recoloured per theme in
               three separate stylesheets — a grey smear over wood in jungle, a
               black bar in minimal. The mask has no colour to get wrong. */}
-          <div ref={themePickerFadeRef} style={themePickerFadeStyle} className="flex gap-3 overflow-x-auto scrollbar-hide pb-2">
+          <div data-settings-options="" ref={themePickerFadeRef} style={themePickerFadeStyle} className="flex gap-3 overflow-x-auto scrollbar-hide pb-2">
             {THEME_OPTIONS.map((option) => (
               <ThemePreviewCard
                 key={option.value}
