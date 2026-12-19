@@ -1,4 +1,5 @@
 import { spaceHomeAuthors } from "./spaceHomeAuthors";
+import { isReelVideo } from '@/lib/profile-reel';
 import { isDesktopPointer } from '@/lib/desktop-pointer';
 import { namedFeedLabel } from '@/i18n/named-feed-label';
 import { topicLabel } from '@/lib/topic-label';
@@ -519,10 +520,10 @@ function nftToFeedItem(pinnedPost: any): FeedItemType {
     
     const nftPostType = pinnedPost.postType || 'video';
 
-  // An audio post has an audioUrl and no videoUrl, so it fell through to the
-  // text branch below and showed only its caption. The feed's own mapper
-  // already builds the playable audio card.
-  if (nftPostType === 'audio' || nftPostType === 'feed-audio') {
+  // The feed mapper can play audio and build a video URL from the token
+  // when the refreshed post only has a video extension and a cover.
+  const needsVideoUrl = !pinnedPost.videoUrl && !pinnedPost.media_url && isReelVideo(pinnedPost);
+  if (nftPostType === 'audio' || nftPostType === 'feed-audio' || needsVideoUrl) {
     return { type: 'video', data: mapToVideoItem(pinnedPost, 0) };
   }
     
@@ -1618,7 +1619,7 @@ function StandardHomeFeed({ active = true, shuffleKey, isRefreshing, showFilters
     // Map to feed item types
     const mapItem = (item: any, index: number): FeedItemType => {
       const inferredType = item.postType || (
-        item.videoUrl ? 'video' :
+        isReelVideo(item) ? 'video' :
         (item.imageUrls && item.imageUrls.length > 0) ? 'feed-images' :
         'feed-simple'
       );

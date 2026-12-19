@@ -2,6 +2,7 @@
  * Shared NFT → FeedItem mapper
  * Used by bookmarks, notifications, and anywhere we need to convert raw DeHubNFT to renderable feed cards.
  */
+import { isReelVideo } from '@/lib/profile-reel';
 import { buildAvatarUrl, buildImageUrl, buildVideoUrl, buildHlsUrl, buildFeedImageUrls } from '@/lib/media-url';
 import { duetOfPost } from '@/lib/duet';
 import { formatDuration, formatViews, formatTimeAgo } from '@/lib/feed-utils';
@@ -14,7 +15,7 @@ import { translateCopy as _translateCopy } from '@/i18n/copy';
 
 function detectPostType(nft: DeHubNFT): 'video' | 'image' | 'text' {
   const postType = (nft.postType || nft.media_type) as string | undefined;
-  if (postType === 'video' || postType === 'feed-video' || nft.videoUrl) return 'video';
+  if (postType === 'video' || postType === 'feed-video' || nft.videoUrl || (!postType && isReelVideo(nft))) return 'video';
   if (postType === 'image' || postType === 'feed-images' || nft.imageUrl || nft.imageUrls?.length) return 'image';
   if (postType === 'feed-simple' || postType === 'feed-all' || postType === 'text') return 'text';
   return 'text';

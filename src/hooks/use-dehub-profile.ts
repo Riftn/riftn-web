@@ -6,6 +6,7 @@
  * @module hooks/use-dehub-profile
  */
 
+import { isReelVideo } from '@/lib/profile-reel';
 import { noteSignInWall } from '@/lib/sign-in-wall';
 import { useQuery, useInfiniteQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { mergeLiveCounts } from '@/lib/live-counts';
@@ -577,7 +578,7 @@ export function separateUserContent(items: UnifiedFeedItem[]): {
     if (item.postType === 'live') {
       lives.push(mapToVideoItem(item, index));
       return;
-    } else if (item.postType === 'video') {
+    } else if (isReelVideo(item)) {
       contentType = 'video';
     } else if (item.postType === 'audio' || item.postType === 'feed-audio') {
       // Audio posts render as video cards with playback
