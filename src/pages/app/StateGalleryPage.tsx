@@ -23,6 +23,8 @@ import { ProfilePostBgContext, ProfilePostBgMapContext, PostBgLayer, PostBgPicke
 import { ArticleTilePicker, ProfileArticleTileContext } from '@/components/app/profile/ArticleTile';
 import type { ArticleTileLook } from '@/lib/article-tile';
 import { ProfileMixedGrid, type MixedGridEntry } from '@/components/app/profile/ProfileMixedGrid';
+import { separateUserContent } from '@/hooks/use-dehub-profile';
+import type { UnifiedFeedItem } from '@/hooks/use-unified-feed';
 import { ProfileSongRow } from '@/components/app/profile/ProfileSong';
 import { ListeningCardView } from '@/components/app/profile/ListeningCard';
 import { FormatGlyph, type FormatKind } from '@/components/app/profile/FormatMark';
@@ -222,6 +224,7 @@ import { BulkChatBar } from '@/components/app/chat/BulkChatBar';
 import type { DeHubDMMessage } from '@/lib/api/dehub/dm';
 import { FullScreenChatShell } from '@/components/app/chat/FullScreenChatShell';
 import { DmMessageBubble, CozyDayPill } from '@/components/app/chat/DirectMessageChat';
+import { beginDmUpload, endDmUpload, setDmUploadProgress } from '@/lib/dm-upload-progress';
 import { CatchUpMenu } from '@/components/app/communities/CatchUpMenu';
 import Search from '@/components/ui/cut-icons/search';
 import { ChatReactionArrivalGallery } from './ChatReactionArrivalGallery';
@@ -755,6 +758,8 @@ function FullScreenChatGallery() {
           </div>
         ))}
       </div>
+      <h3 className="text-sm font-semibold">Sending a photo (line fills on the photo, % and X; full line sweeps while the server files it)</h3>
+      <DmSendingPhotoGallery msg={msg} me={me.address} />
       <h3 className="text-sm font-semibold">Opened view-once photo (pill + camera reply)</h3>
       <div data-opened-photo-gallery className="grid gap-3 sm:grid-cols-2">
         {[
@@ -3513,6 +3518,7 @@ export default function StateGalleryPage() {
         <ArticleTilesGallery initialLook={params.get('atile')} initiallyOpen={params.get('sheet') === 'article-tile'} />
         <FormatIconsGallery />
         <GridCardsGallery />
+        <GridSongsGallery />
         <GridReorderGallery />
 
         <PollGallery />
@@ -4480,6 +4486,32 @@ function GridReorderGallery() {
   );
 }
 
+/** Profile grid songs drawn as records, past lives with their frames (real BriskeeGaming / nickrookie rows). */
+const GALLERY_SONG_ROWS = [
+  { tokenId: 10577, postType: 'live', name: 'Late night ranked', minter: '0x2861d1e3fa27e6853f199d517ef3adcd458dcd19', createdAt: '2026-12-19T00:50:00Z', totalViews: 124, stream: { status: 'ENDED', thumbnail: 'live/thumbnails/6b25d4ee0e1669a684f9e7ac-1797647203950.jpg' } },
+  { tokenId: 10388, postType: 'feed-audio', name: 'Briskee - 2AM in PHX', minter: '0x2861d1e3fa27e6853f199d517ef3adcd458dcd19', minterAvatarUrl: 'avatars/0x2861d1e3fa27e6853f199d517ef3adcd458dcd19-2f1c8b18be139a3c5348789fdabc8d5b.jpg', audioUrl: 'feed-audio/10388-audio.mp3', audioDuration: 206.6, listens: 4, createdAt: '2026-12-17T09:21:42Z' },
+  { tokenId: 10363, postType: 'live', name: 'Squad night', minter: '0x2861d1e3fa27e6853f199d517ef3adcd458dcd19', createdAt: '2026-12-17T00:43:00Z', totalViews: 608, stream: { status: 'ENDED', thumbnail: 'live/thumbnails/6b2330205d92b0bd2d5457bc-1797496682226.jpg' } },
+  { tokenId: 7000, postType: 'feed-audio', name: 'Techno Classics Series #014', minter: '0x737a2ef51dada6c163ea4a8a91a59b0c6bf91f47', minterAvatarUrl: 'avatars/0x737a2ef51dada6c163ea4a8a91a59b0c6bf91f47.jpg', audioUrl: 'feed-audio/7000-audio.mp3', audioDuration: 549, listens: 10, createdAt: '2026-10-28T10:00:00Z' },
+  { tokenId: 9667, postType: 'feed-audio', name: 'Ascension', minter: '0x27abc86a604069e0a60055a552ad9b64dd26c66f', imageUrl: 'images/9667.jpg', audioUrl: 'feed-audio/9667-audio.mp3', audioDuration: 111, listens: 6, createdAt: '2026-12-05T10:00:00Z' },
+  { tokenId: 10271, postType: 'live', name: 'Sunday stream', minter: '0x2861d1e3fa27e6853f199d517ef3adcd458dcd19', createdAt: '2026-12-16T00:21:00Z', totalViews: 798, stream: { status: 'ENDED', thumbnail: 'live/thumbnails/6b21d98e709992b26056a0e1-1797384271085.jpg' } },
+] as unknown as UnifiedFeedItem[];
+
+function GridSongsGallery() {
+  const [entries] = useState<MixedGridEntry[]>(() => {
+    const { videos, lives } = separateUserContent(GALLERY_SONG_ROWS);
+    const byId = new Map([...videos, ...lives].map((v) => [v.id, v]));
+    return GALLERY_SONG_ROWS.map((row) => byId.get(String(row.tokenId))).filter(Boolean).map((data) => ({ key: data!.id, type: 'video', data }) as MixedGridEntry);
+  });
+  return (
+    <section data-page-bento data-grid-songs-gallery className="mb-5 rounded-3xl border border-white/10 bg-white/[0.04] p-4">
+      <h2 className="mb-3 text-sm font-semibold">Profile grid: songs and past lives</h2>
+      <AuthContext.Provider value={GALLERY_AUTH}>
+        <div className="max-w-[720px]"><ProfileMixedGrid entries={entries} /></div>
+      </AuthContext.Provider>
+    </section>
+  );
+}
+
 /** Profile grid posts that carry a card: each tile is a small copy of its card (GridCardTile). */
 function GridCardsGallery() {
   const qc = useQueryClient();
@@ -5145,5 +5177,35 @@ function AgentWelcomeGallery() {
       <h2 className="mb-3 text-sm font-semibold">{t('agents.welcome.title')}</h2>
       <div className="max-w-xl"><AgentWelcomePanel agentName="welcomebot" /></div>
     </section>
+  );
+}
+
+
+const GALLERY_PHOTO = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="230" height="290" viewBox="0 0 230 290"><defs><linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff9a5a"/><stop offset=".55" stop-color="#f76b8a"/><stop offset="1" stop-color="#3b2a6b"/></linearGradient></defs><rect width="230" height="290" fill="url(#s)"/><circle cx="150" cy="120" r="34" fill="#ffe1a8"/><path d="M0 200 L60 140 L110 190 L160 130 L230 200 V290 H0z" fill="#281a4a"/><path d="M0 240 L80 195 L150 245 L230 205 V290 H0z" fill="#140d2a"/></svg>');
+
+/** Your photo on its way out at 62%, all bytes up, and sent. */
+function DmSendingPhotoGallery({ msg, me }: { msg: (id: string, mine: boolean, content: string, createdAt: string) => DmMessage; me: string }) {
+  useEffect(() => {
+    beginDmUpload('gallery-up-62'); setDmUploadProgress('gallery-up-62', 62);
+    beginDmUpload('gallery-up-100'); setDmUploadProgress('gallery-up-100', 100);
+    return () => { endDmUpload('gallery-up-62'); endDmUpload('gallery-up-100'); };
+  }, []);
+  const now = new Date().toISOString();
+  const photo = (id: string, sending: boolean) => ({
+    ...msg(id, true, '', now), msgType: 'media', clientKey: id, isRead: false,
+    mediaUrls: [{ url: GALLERY_PHOTO, type: 'image', mimeType: 'image/svg+xml' }],
+    ...(sending ? { sendState: 'sending' } : {}),
+  }) as unknown as DmMessage;
+  return (
+    <div data-dm-sending-gallery className="grid gap-3 sm:grid-cols-3">
+      {[['62% sent', photo('gallery-up-62', true)], ['Filing it', photo('gallery-up-100', true)], ['Sent', photo('gallery-up-done', false)]].map(([label, m]) => (
+        <div key={label as string} className="overflow-hidden rounded-2xl border border-white/10">
+          <div className="px-4 pt-3 text-xs text-zinc-400">{label as string}</div>
+          <div data-chat-wallpaper className="chat-text-zone px-4 pb-4">
+            <DmMessageBubble message={m as DmMessage} isOwnMessage cozy={{ first: true, last: true }} currentUserAddress={me} />
+          </div>
+        </div>
+      ))}
+    </div>
   );
 }

@@ -10,7 +10,7 @@
  * top-right spot.
  *
  * A tile opens the profile reel: this creator's posts one by one, full screen,
- * from the tapped one (lib/profile-reel). A repost opens its own post page. Desktop keeps the feed cards — this is only mounted below `md`.
+ * from the tapped one (lib/profile-reel). A repost opens full screen in its own creator's reel. Desktop keeps the feed cards — this is only mounted below `md`.
  *
  * @module components/app/profile/ProfileMixedGrid
  */
@@ -84,17 +84,6 @@ function movedKey(prev: string[], next: string[]): string | null {
 /** A stream that is on air right now. */
 function isLiveEntry(video: VideoItem): boolean {
   return !!(video.isLiveNow || video.liveIsActive);
-}
-
-/** Bar heights for a song tile — stable per post so a re-render never reshuffles them. */
-function waveFor(id: string, bars = 18): number[] {
-  let h = 0;
-  for (let i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) >>> 0;
-  return Array.from({ length: bars }, (_, i) => {
-    h = (h * 1103515245 + 12345) >>> 0;
-    const wobble = (h % 1000) / 1000;
-    return 0.28 + 0.62 * Math.abs(Math.sin(i * 0.9 + wobble * 2));
-  });
 }
 
 function compact(n: number | undefined): string {
@@ -275,17 +264,28 @@ export const ProfileMixedGrid = memo(function ProfileMixedGrid({ entries, onMove
   const profileFeed = useProfileFeedContext();
   /**
    * A post of this profile's own list opens the reel: their posts one by one,
-   * full screen, from this one (lib/profile-reel). A repost belongs to someone
-   * else's list, so it still opens its post page.
+   * full screen, from this one (lib/profile-reel). A repost opens in its own
+   * creator's reel.
    */
   const openReel = (entry: MixedGridEntry, id: string): boolean => {
-    if (entry.isRepost || entry.isOptimistic || !profileFeed?.current) return false;
+    if (entry.isOptimistic || !profileFeed?.current) return false;
     // A stream on air right now has no slide in the reel (it would read as a
     // plain "is live" text card), so it opens its post page and the player.
     if (entry.type === 'video' && isLiveEntry(entry.data as VideoItem)) return false;
+    // A past live whose replay is not saved yet has nothing to play either.
+    if (entry.type === 'video' && (entry.data as VideoItem).isLivePost && !(entry.data as VideoItem).videoUrl) return false;
     // A pinned post that is not also in the loaded list is usually an old one:
     // the reel would have to page back through the whole history to find it.
     if (entry.isPinned && !entries.some((other) => !other.isPinned && !other.isRepost && other.data.id === entry.data.id)) return false;
+    // A repost is somebody else's post: it opens full screen too, and goes on
+    // through its own creator's posts rather than this profile's.
+    if (entry.isRepost) {
+      const author = (entry.data as { creatorId?: string }).creatorId;
+      if (!author) return false;
+      noteProfileFeedOpen({ current: { tab: 'home', query: { userId: author } } }, id);
+      openBrainrotFeed(id, undefined, {});
+      return true;
+    }
     noteProfileFeedOpen(profileFeed, id);
     openBrainrotFeed(id, undefined, { bgId: postBgToken(bgFor(id)) });
     return true;
@@ -350,15 +350,23 @@ export const ProfileMixedGrid = memo(function ProfileMixedGrid({ entries, onMove
             const mediaKind = mediaCardOf(video);
 
             if (video.isAudio) {
-              const cover = video.thumbnail;
+              // A song is drawn as a record: its cover art, or the poster's
+              // own photo for the many songs posted without one, is the label,
+              // over a blurred copy of the same picture.
+              const avatar = video.channelAvatar && video.channelAvatar !== 'user' ? video.channelAvatar : '';
+              const art = video.thumbnail || avatar;
+              const facts = [
+                video.listens ? t('profile.gridCard.listens', { count: video.listens, value: formatCount(video.listens), defaultValue: '{{value}} listens' }) : '',
+                video.duration && video.duration !== '0:00' ? video.duration : '',
+              ].filter(Boolean).join(' · ');
               return (
                 <button key={entry.key} {...tileProps(entry)} type="button" data-tile="audio" className="pmg-tile pmg-audio" disabled={entry.isOptimistic} onClick={() => openPost(video.id, video.articleSlug, entry)} aria-label={video.title}>
-                  {cover ? <span className="pmg-audio-blur" style={{ backgroundImage: `url(${cover})` }} /> : <span className="pmg-audio-blur pmg-audio-blur--empty" />}
-                  <span className="pmg-audio-cover" style={cover ? { backgroundImage: `url(${cover})` } : undefined}>{!cover && <Music />}</span>
-                  <FormatMark kind="audio" />
-                  <span className="pmg-wave" aria-hidden>
-                    {waveFor(video.id).map((h, i) => <i key={i} style={{ height: `${Math.round(h * 100)}%` }} />)}
+                  {art ? <span className="pmg-audio-blur" style={{ backgroundImage: `url(${art})` }} /> : <span className="pmg-audio-blur pmg-audio-blur--empty" />}
+                  <span className="pmg-vinyl" aria-hidden>
+                    <span className="pmg-vinyl-label" style={art ? { backgroundImage: `url(${art})` } : undefined}>{!art && <Music />}</span>
                   </span>
+                  <FormatMark kind="audio" />
+                  {facts && <span className="pmg-audio-facts">{facts}</span>}
                   <span className="pmg-audio-title">{video.title}</span>
                   {pinChip}
                   {grip(entry)}
