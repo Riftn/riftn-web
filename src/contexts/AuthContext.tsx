@@ -49,8 +49,8 @@ export interface AuthContextType {
   connectWithEmail: (email: string) => Promise<{ alreadySent: boolean; retryInSeconds: number }>;
   cancelEmailMagicLink: () => void;
   verifyEmailOtp: (email: string, code: string) => Promise<void>;
-  connectWithSMS: (phone: string) => Promise<void>;
-  verifyPhoneOtp: (phone: string, code: string) => Promise<void>;
+  connectWithSMS: (phone: string, proof: { deviceId: string; turnstileToken: string }) => Promise<void>;
+  verifyPhoneOtp: (phone: string, code: string, addPasskey?: boolean) => Promise<void>;
   /**
    * Telegram login. Telegram is not a Supabase Auth provider, so this does not
    * go through connectWithProvider — it redirects to oauth.telegram.org and

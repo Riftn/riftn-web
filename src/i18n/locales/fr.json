@@ -4439,6 +4439,10 @@
     "email": "Email"
   },
   "loginModal": {
+    "passkeyLinked": "Clé d’accès enregistrée. Utilisez la biométrie la prochaine fois.",
+    "passkeySkipped": "Clé d’accès non enregistrée. La connexion par téléphone continue.",
+    "phoneCheckFailed": "Envoi du code impossible. Réessayez ou choisissez un autre mode de connexion.",
+    "phonePasskey": "Utiliser une clé d’accès plutôt qu’un SMS la prochaine fois",
     "bringLoginOver": "Vous utilisiez Riftn sur dehub.io ? <bring>Récupérez votre connexion</bring>",
     "restoreWalletTitle": "Récupérez votre portefeuille",
     "restoreOriginalWallet": "Votre profil se trouve sur le portefeuille de votre connexion d'origine, pas sur celui enregistré pour cette connexion. Connectez-vous comme lors de votre première inscription sur Riftn pour récupérer ce portefeuille. Votre profil et vos fonds restent intacts.",
