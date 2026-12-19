@@ -30,6 +30,7 @@ import {
   type GroupInfo,
 } from '@/lib/api/dehub';
 import { isAllowedAttachment } from '@/lib/attachments';
+import { beginDmUpload, endDmUpload, isUploadAbort, setDmUploadProgress } from '@/lib/dm-upload-progress';
 import {
   emitCreateAndStart,
   emitSendMessage,
@@ -583,8 +584,7 @@ export function useMessages(conversationId: string | null) {
           if (existingIdx >= 0) {
             // Update in place (e.g. media upload completed — merge mediaUrls, uploadStatus)
             const merged = {
-              ...firstItems[existingIdx],
-              ...normalizedMsg,
+              ...mergeDmLine(firstItems[existingIdx], normalizedMsg),
               mediaUrls: (normalizedMsg.mediaUrls?.length ? normalizedMsg.mediaUrls : firstItems[existingIdx].mediaUrls) ?? [],
               uploadStatus: normalizedMsg.uploadStatus ?? firstItems[existingIdx].uploadStatus,
             };
@@ -639,6 +639,8 @@ export function useMessages(conversationId: string | null) {
               const keepIsReadFalse = optimistic.author === 'me' && !optimistic.isRead;
               newPages[0].items[optimisticIdx] = {
                 ...normalizedMsg,
+                // An echo naming the sender by id only keeps your name and picture.
+                sender: mergeDmLine(optimistic, normalizedMsg).sender,
                 // Preserve author from optimistic — normalizedMsg.author may be 'other' if
                 // address comparison fails (e.g. Smart Account vs EOA mismatch), which would
                 // put the bubble on the wrong side.
@@ -769,7 +771,7 @@ export function useMessages(conversationId: string | null) {
           const pages = old.pages.map((page: any) => ({
             ...page,
             items: page.items.map((m: DmMessage) =>
-              m._id === message._id ? { ...m, ...message, mediaUrls: message.mediaUrls ?? m.mediaUrls, uploadStatus: message.uploadStatus ?? m.uploadStatus } : m
+              m._id === message._id ? { ...mergeDmLine(m, message), mediaUrls: message.mediaUrls ?? m.mediaUrls, uploadStatus: message.uploadStatus ?? m.uploadStatus } : m
             ),
           }));
           return { ...old, pages };
@@ -991,6 +993,21 @@ export function discardFailedSend(queryClient: ReturnType<typeof useQueryClient>
   } : old);
 }
 
+/**
+ * The upload answer and some socket events name the sender by id only. Laid
+ * over a line drawn with your full profile, that blanked the name and picture
+ * and, with no address to compare, flipped the line to the other side as an
+ * "Unknown user" until the thread refetched. A line never changes author, and
+ * a bare sender never replaces a full one.
+ */
+export function mergeDmLine(prev: DmMessage, next: DmMessage): DmMessage {
+  const merged = { ...prev, ...next };
+  const bare = (sender?: DmMessage['sender']) => !sender || (!sender.address && !sender.username && !sender.displayName);
+  if (bare(next.sender) && !bare(prev.sender)) merged.sender = { ...prev.sender, ...(next.sender?._id ? { _id: next.sender._id } : {}) };
+  if (prev.author === 'me') merged.author = 'me';
+  return merged;
+}
+
 export function useSendMessage(conversationId: string) {
   const queryClient = useQueryClient();
   const { user, walletAddress } = useAuth();
@@ -1097,6 +1114,7 @@ export function useSendMessage(conversationId: string) {
       destruct,
       lockPrice,
       whenOnline,
+      retryKey,
     }: SendVariables): Promise<DmMessage> => {
       // Virtual conversations need createAndStart first to get real ID (applies to all message types)
       const isVirtual = conversationId.startsWith('new_') || /^0x[0-9a-fA-F]{40}$/i.test(conversationId);
@@ -1133,9 +1151,11 @@ export function useSendMessage(conversationId: string) {
             import('@/lib/dm-e2ee/media-cache'),
             import('@/lib/dm-e2ee/media'),
           ]);
+          const signal = retryKey ? beginDmUpload(retryKey) : undefined;
           const { message, plaintext } = await uploadDmPhotos(photoBatch.files, resolvedId, user?._id || walletAddress || '', {
             peerAddress, caption: content, batchId: photoBatch.id, replyTo, txHash,
-          });
+            ...(retryKey ? { signal, onProgress: (percent: number) => setDmUploadProgress(retryKey, percent) } : {}),
+          }).finally(() => { if (retryKey) endDmUpload(retryKey); });
           plaintext.forEach((blob, index) => seedSentMedia(photoMediaKey(message._id, index), blob));
           const opened = isEncryptedContent(message.content) && !message.encMedia
             ? await decryptMessageInPlace(message, peerAddress)
@@ -1152,7 +1172,9 @@ export function useSendMessage(conversationId: string) {
           import('@/lib/dm-e2ee/media-send'),
           import('@/lib/dm-e2ee/media-cache'),
         ]);
+        const signal = retryKey ? beginDmUpload(retryKey) : undefined;
         const { message: sent, plain } = await uploadDmMedia(mediaFile, resolvedId, senderId, {
+          ...(retryKey ? { signal, onProgress: (percent: number) => setDmUploadProgress(retryKey, percent) } : {}),
           peerAddress,
           caption: content,
           msgType,
@@ -1162,9 +1184,18 @@ export function useSendMessage(conversationId: string) {
           mediaOptions,
           destruct,
           lockPrice,
-        });
+        }).finally(() => { if (retryKey) endDmUpload(retryKey); });
         if (plain) seedSentMedia(sent._id, plain);
-        return sent;
+        // The upload answer names the sender by id only; this line is yours.
+        return {
+          ...sent,
+          author: 'me',
+          sender: sent.sender?.address || sent.sender?.username ? sent.sender : {
+            _id: sent.sender?._id || user?._id || '', username: user?.username || '', address: walletAddress || '',
+            displayName: user?.displayName || user?.display_name || '', avatarImageUrl: user?.avatarImageUrl || '',
+          },
+          replyTo: sent.replyTo?.sender ? sent.replyTo : (replyPreview ?? sent.replyTo),
+        };
       }
 
       // "Send in their language": translated before it is sealed, so the
@@ -1228,6 +1259,11 @@ export function useSendMessage(conversationId: string) {
     onError: (_err, _vars, context) => {
       // Keep the line where it is and offer Retry on it; preserve everything else.
       if (!context?.optimisticId) return;
+      // Cancelled with the X on the photo: the line goes, nothing to retry.
+      if (isUploadAbort(_err)) {
+        discardFailedSend(queryClient, conversationId, context.optimisticId);
+        return;
+      }
       queryClient.setQueryData(messagesKeys.messages(conversationId), (old: any) =>
         patchByClientKey(old, context.optimisticId, { sendState: 'failed' }));
     },
@@ -1255,7 +1291,7 @@ export function useSendMessage(conversationId: string) {
             const keepPreview = variables.photoBatch && sent.uploadStatus === 'pending' && !sent.encMedia && !sent.mediaUrls.length;
             // A progress event can beat the upload response to this cache.
             return [{
-              ...m, ...(completed ?? sent), ...(keepPreview && !completed ? { mediaUrls: m.mediaUrls } : {}),
+              ...mergeDmLine(m, completed ?? sent), ...(keepPreview && !completed ? { mediaUrls: m.mediaUrls } : {}),
               clientKey: key ?? m.clientKey, sendState: undefined,
             }];
           }),

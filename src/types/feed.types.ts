@@ -203,6 +203,8 @@ export interface VideoItem extends BaseFeedItem {
   channelAvatar: string;
   verified: boolean;
   views: string;
+  /** Audio posts: how many times the song was played. */
+  listens?: number;
   uploadedAgo: string;
   /** Mint status: 'minted' | 'signed' (pending) */
   status?: 'minted' | 'signed' | string;

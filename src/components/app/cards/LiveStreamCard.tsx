@@ -19,8 +19,9 @@ import { getNFTInfo } from '@/lib/api/dehub/feed';
 import { useFeedFrameAspect } from '@/hooks/use-feed-frame-aspect';
 import { useIsDesktopViewport } from '@/hooks/use-is-desktop';
 import { rememberVideoAspect, THIN_MIN_RATIO, useMediaAspect } from '@/hooks/use-media-aspect';
-import { extractReplayUrl, formatReplayTime } from '@/lib/live-replay';
+import { extractReplayUrl } from '@/lib/live-replay';
 import { SEEK_JUMP_SECONDS } from '@/lib/video-hold-gestures';
+import { useLiveTapGestures, type LiveSeekFlash } from '@/hooks/use-live-tap-gestures';
 import { useFeedPlaybackAllowed, useLivePlaybackAllowed, visualActivity } from '@/lib/visual-activity';
 import { canPictureInPicture, catchUpToLiveEdge, onReturnToTab, togglePictureInPicture, useAutoPictureInPicture } from '@/lib/live-background';
 import { usePictureInPicture } from '@/hooks/use-picture-in-picture';
@@ -54,9 +55,6 @@ import Info from "@/components/ui/cut-icons/information";
 
 import Bell from "@/components/ui/cut-icons/alerts";
 import Play from "@/components/ui/cut-icons/play";
-import Pause from "@/components/ui/cut-icons/pause";
-import Rewind from "@/components/ui/cut-icons/rewind";
-import FastForward from "@/components/ui/cut-icons/fast-forward";
 import Bookmark from "@/components/ui/cut-icons/save";
 import Gem from "@/components/ui/cut-icons/diamond";
 
@@ -608,22 +606,15 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
   const [chromeHidden, setChromeHidden] = useState(() =>
     immersive && !swipeFeed && routeState?.liveControlsHidden === true,
   );
-  const [transportVisible, setTransportVisible] = useState(false);
-  useEffect(() => {
-    setTransportVisible(false);
-  }, [stream.streamId, stream.id, streamEnded, immersive]);
-  // Typing lifts the chat into the middle of the picture, where the pause
-  // button sits, so put the button away.
-  useEffect(() => {
-    if (keyboardOpen) setTransportVisible(false);
-  }, [keyboardOpen]);
+  // One tap on the picture pauses or plays, a double tap on a side jumps
+  // (useLiveTapGestures, wired up once the playback actions exist below).
+  const liveTapRef = useRef<((x: number, y: number, width: number, height: number) => void) | null>(null);
   // The click that follows the touch which cleared the chrome would land on
   // the restore layer and bring it straight back.
   const chromeToggledAt = useRef(0);
   const setHidden = useCallback((hidden: boolean) => {
     if (Date.now() - chromeToggledAt.current < 400) return;
     chromeToggledAt.current = Date.now();
-    if (hidden) setTransportVisible(false);
     setChromeHidden(hidden);
   }, []);
   // A thumb hammering the heart drifts up off the button. A tap in the band
@@ -640,10 +631,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
       if (row && row.height > 0 && e.clientY >= row.top - HEART_SAFE_ZONE && e.clientY <= row.bottom) return;
     }
     const box = e.currentTarget.getBoundingClientRect();
-    const center = Math.abs(e.clientX - box.left - box.width / 2) <= box.width / 4
-      && Math.abs(e.clientY - box.top - box.height / 2) <= box.height / 6;
-    if (center) setTransportVisible(shown => !shown);
-    if (chromeHidden || !center) setHidden(!chromeHidden);
+    liveTapRef.current?.(e.clientX - box.left, e.clientY - box.top, box.width, box.height);
   };
   const swipeStart = useRef<{ id: number; x: number; y: number } | null>(null);
   const onSwipeStart = useCallback((e: React.TouchEvent) => {
@@ -2450,66 +2438,58 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
   );
 
   const playing = streamEnded ? replayPlaying : isPlaying;
-  const jumpPlayback = (direction: -1 | 1) => {
-    if (streamEnded) return jumpReplay(direction);
+  const jumpPlayback = (direction: -1 | 1): boolean => {
+    if (streamEnded) {
+      if (!replayClock) return false;
+      jumpReplay(direction);
+      return true;
+    }
     const snap = timeshift.snapshot();
-    if (!snap || !snap.windowSec) return;
+    if (!snap || !snap.windowSec) return false;
+    if (direction > 0 && snap.behind <= 0) return false;
     const behind = snap.behind - direction * SEEK_JUMP_SECONDS;
     if (behind <= 0) timeshift.goLive();
     else timeshift.seek(Math.max(0, 1 - behind / snap.windowSec));
+    return true;
   };
-  const centerControls = (
+  // No pause or skip buttons on the picture: one tap pauses or plays, a
+  // double tap on the left or right of the middle jumps back or forward.
+  const canTransport = streamEnded ? !!stream.replayUrl : hasPlaybackUrl && !broadcastPaused;
+  const togglePlayback = () => {
+    if (!canTransport) return;
+    if (streamEnded) toggleReplay();
+    else timeshift.togglePlay();
+  };
+  const jumpIfAble = (side: -1 | 1) => canTransport && jumpPlayback(side);
+  const roomTaps = useLiveTapGestures({ toggle: togglePlayback, jump: jumpIfAble, onOutside: () => setHidden(!chromeHidden) });
+  liveTapRef.current = roomTaps.tap;
+  const cardTaps = useLiveTapGestures({ toggle: togglePlayback, jump: jumpIfAble, onOutside: togglePlayback });
+  const pausedLook = streamEnded
+    ? !!stream.replayUrl && !replayPlaying && !replayBuffering
+    : !isPlaying && !isBuffering && !error && !broadcastPaused && hasPlaybackUrl;
+  const pausedGlyph = (
     <div
-      data-no-navigate
-      data-replay-transport={streamEnded || undefined}
-      onClick={(e) => e.stopPropagation()}
+      aria-hidden
+      data-live-paused-glyph
+      data-media-icon
+      data-on-media
+      className="pointer-events-none absolute left-1/2 top-1/2 z-20 flex size-16 -translate-x-1/2 -translate-y-1/2 items-center justify-center text-white"
+    >
+      <MediaControlIcon icon={Play} size={36} plain />
+    </div>
+  );
+  const seekFlashFor = (flash: LiveSeekFlash | null) => flash && (
+    <span
+      key={flash.run}
+      aria-hidden
+      data-live-seek-flash
       className={cn(
-        'absolute left-1/2 top-1/2 z-20 -translate-x-1/2 -translate-y-1/2 transition-opacity',
-        !immersive && replayPlaying && 'pointer-events-none opacity-0 group-hover/replay:pointer-events-auto group-hover/replay:opacity-100 focus-within:pointer-events-auto focus-within:opacity-100',
+        'pointer-events-none absolute top-1/2 z-30 -translate-y-1/2 text-xl font-bold text-white [text-shadow:0_1px_6px_rgba(0,0,0,0.45)] animate-out fade-out fill-mode-forwards delay-300 duration-500',
+        flash.side < 0 ? 'left-[10%]' : 'right-[10%]',
       )}
     >
-      <div className="flex items-center gap-3">
-        <button
-          type="button"
-          disabled={streamEnded && !replayClock}
-          onClick={() => jumpPlayback(-1)}
-          aria-label={_copy('copy.ba85bf0351d5', { defaultValue: 'Rewind {{value1}} seconds', value1: SEEK_JUMP_SECONDS })}
-          data-media-icon
-          data-on-media
-          className="flex size-11 flex-col items-center justify-center text-white"
-        >
-          <MediaControlIcon icon={Rewind} size={20} />
-          <span aria-hidden="true" data-media-label className="text-[10px] font-semibold">{SEEK_JUMP_SECONDS}s</span>
-        </button>
-        <button
-          type="button"
-          onClick={streamEnded ? toggleReplay : timeshift.togglePlay}
-          aria-label={playing ? t('audioPost.pause', 'Pause') : t('audioPost.play', 'Play')}
-          data-media-icon
-          data-on-media
-          className="flex size-16 items-center justify-center text-white"
-        >
-          <MediaControlIcon icon={playing ? Pause : Play} size={36} plain />
-        </button>
-        <button
-          type="button"
-          disabled={streamEnded && !replayClock}
-          onClick={() => jumpPlayback(1)}
-          aria-label={_copy('copy.e4ee35029d20', { defaultValue: 'Skip forward {{value1}} seconds', value1: SEEK_JUMP_SECONDS })}
-          data-media-icon
-          data-on-media
-          className="flex size-11 flex-col items-center justify-center text-white"
-        >
-          <MediaControlIcon icon={FastForward} size={20} />
-          <span aria-hidden="true" data-media-label className="text-[10px] font-semibold">{SEEK_JUMP_SECONDS}s</span>
-        </button>
-      </div>
-      {!immersive && replayClock && (
-        <span className="pointer-events-none absolute left-1/2 top-full mt-2 -translate-x-1/2 whitespace-nowrap rounded bg-black/70 px-2 py-0.5 text-xs font-semibold tabular-nums text-white">
-          {formatReplayTime(replayClock.position)} / {formatReplayTime(replayClock.duration)}
-        </span>
-      )}
-    </div>
+      {flash.side < 0 ? '\u2212' : '+'}{flash.total}s
+    </span>
   );
 
   // A contained landscape picture leaves half the spare height below it.
@@ -2678,7 +2658,6 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
                 <LiveBufferRing show={replayBuffering} />
               </div>
             )}
-            {!desktop && !immersive && centerControls}
 
             {/* PARTIAL when the capture was cut to the creator's daily
                 allowance — presenting the opening stretch as the whole
@@ -2805,28 +2784,23 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
               </div>
             </div>
             
-            {/* While the picture is loading the spinner is the only thing in
-                the middle: the play/pause button stays tappable but never
-                draws over it. A paused live shows Play and no spinner. While
-                any status is up (connecting, reconnecting, waiting) there is
-                nothing to pause yet, so Pause stays hidden even on hover;
-                Play still shows when playback actually stopped. */}
-            {!desktop && !immersive && <div className={cn('absolute inset-0 flex items-center justify-center transition-opacity',
-              (isBuffering && !error && !broadcastPaused) || ((isBuffering || error || broadcastPaused) && isPlaying)
-                ? 'opacity-0'
-                : isPlaying ? 'bg-black/30 opacity-0 hover:opacity-100 focus-within:opacity-100' : 'bg-black/30 opacity-100',
-            )}>
-              <button
-                onClick={togglePlay}
+            {/* No play or skip buttons: one tap pauses or plays, a double tap
+                on the left or right of the middle jumps back or forward. A
+                paused live shows a Play mark (never over the spinner). */}
+            {/* Desktop: the same on the open post (feed cards still open it). */}
+            {(desktop ? postPage : !immersive) && (
+              <div
                 data-no-navigate
-                aria-label={isPlaying ? t('audioPost.pause', 'Pause') : t('audioPost.play', 'Play')}
-                data-video-bare
-                className="flex h-14 w-14 items-center justify-center bg-transparent text-white"
+                data-live-tap-layer
+                className="absolute inset-0"
+                onClick={(e) => { e.stopPropagation(); cardTaps.onClick(e); }}
               >
-                <MediaControlIcon icon={isPlaying ? Pause : Play} size={32} plain />
-              </button>
-            </div>}
-            
+                {pausedLook && <div aria-hidden className="absolute inset-0 bg-black/30" />}
+                {pausedLook && pausedGlyph}
+                {seekFlashFor(cardTaps.seekFlash)}
+              </div>
+            )}
+
             {/* The card's own control bar. Full-bleed replaces all of it:
                 the state moved to a pill, the audience to the header, and
                 mute to a chrome circle beside it. */}
@@ -2952,8 +2926,8 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
             <ShopBoardLazy tokenId={stream.tokenId || stream.id} links={stream.shopLinks} listingCount={stream.shopListingCount} />
           </>
         )}
-        {immersive && !roomPreview && (transportVisible || (streamEnded && !replayPlaying && !replayBuffering)) && !chromeHidden && !keyboardOpen &&
-          (streamEnded ? !!stream.replayUrl : hasPlaybackUrl && !broadcastPaused) && centerControls}
+        {immersive && !roomPreview && !keyboardOpen && pausedLook && pausedGlyph}
+        {immersive && !roomPreview && seekFlashFor(roomTaps.seekFlash)}
         </GatedMedia>
 
         {/* A tip plays as a card in the lower left with coins flying to the

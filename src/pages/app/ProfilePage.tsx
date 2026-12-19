@@ -55,6 +55,7 @@ import { ProfileContentToolbar } from '@/components/app/profile/ProfileContentTo
 import { ProfileSkeleton } from '@/components/app/PageSkeletons';
 import type { ProfileAsk } from '@/components/app/profile/useProfileChat';
 const ProfileChat = lazy(() => import('@/components/app/profile/ProfileChat'));
+const ProfileBooksRow = lazy(() => import('@/components/app/books/ProfileBooksRow'));
 import { ProfileOptionsContent } from '@/components/app/profile/ProfileOptionsDrawer';
 import { parseDefaultProfileTab, isProfileTabValue, type TabValue } from '@/components/app/profile/ProfileConstants';
 import { useScrollFadeMask } from '@/components/app/feeds/useScrollFadeMask';
@@ -1028,6 +1029,9 @@ return () => rail.removeEventListener('wheel', onWheel);
             onArrange={data.isViewingOwnProfile && data.profile?.walletAddress ? () => setArrangeOpen(true) : undefined}
           />
         )}
+        {activeTab === 'home' && data.apiProfile?.walletAddress ? (
+          <Suspense fallback={null}><ProfileBooksRow address={data.apiProfile.walletAddress} /></Suspense>
+        ) : null}
         {data.isViewingOwnProfile && data.profile?.walletAddress && (
           <Suspense fallback={null}>
             {arrangeOpen && (
