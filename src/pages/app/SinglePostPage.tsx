@@ -1250,7 +1250,7 @@ function SinglePostPageContent({ inOverlay = false, overrideId, detailsOnly = fa
       if (stream.tokenId != null && /^\d+$/.test(String(stream.tokenId))) {
         try {
           const post = await loadPost(String(stream.tokenId));
-          return { ...post, postType: 'live', stream: { ...(post as any).stream, ...stream } } as DeHubNFT;
+          return { ...post, isLive: isStreamLive(stream), stream: { ...(post as any).stream, ...stream } };
         } catch {
           // Fall through to the stream-only shape below.
         }
