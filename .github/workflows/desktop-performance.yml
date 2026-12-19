@@ -1,43 +1,82 @@
 name: Desktop performance on production
 on:
   workflow_dispatch:
-  pull_request:
-    paths:
-      - .github/workflows/desktop-performance.yml
+  workflow_run:
+    workflows: ['Deploy production']
+    types: [completed]
+    branches: [main]
 
 permissions:
   contents: read
 
 jobs:
-  desktop:
+  audit:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 20
     steps:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
-      - name: Measure the published homepage
+      - name: Measure both form factors on one runner
+        env:
+          EXPECTED: ${{ github.event.workflow_run.head_sha }}
         run: |
-          curl --fail --silent --show-error https://riftn.com/version.json > version.json
-          npx --yes lighthouse@13.7.0 https://riftn.com/ --preset=desktop --only-categories=performance --chrome-flags="--headless --no-sandbox" --output=json --output-path=report.json --quiet
+          set -euo pipefail
+          npm install --prefix "$RUNNER_TEMP/audit" --no-save --ignore-scripts lighthouse@13.7.0
+          curl -fsS https://riftn.com/version.json > version.json
+          verify_revision() {
+            curl -fsS https://riftn.com/version.json > current.json
+            node -e 'const id=require("./version.json").id; if(!/^[a-f0-9]{8,40}$/.test(id)||require("./current.json").id!==id||(process.env.EXPECTED&&!process.env.EXPECTED.startsWith(id))) throw Error("Production revision mismatch")'
+          }
+          for sample in 1 2 3; do
+            for device in desktop mobile; do
+              verify_revision
+              args=()
+              if [[ "$device" == desktop ]]; then args+=(--preset=desktop); fi
+              "$RUNNER_TEMP/audit/node_modules/.bin/lighthouse" https://riftn.com/ "${args[@]}" --chrome-flags="--headless --no-sandbox" --output=json --output-path="$device-$sample.json" --quiet
+              verify_revision
+            done
+          done
+      - name: Enforce medians and retain individual results
+        run: |
           node <<'NODE' | tee -a "$GITHUB_STEP_SUMMARY"
-          const report = require('./report.json')
-          console.log('Production revision', require('./version.json').id)
-          console.log('Desktop performance', Math.round(report.categories.performance.score * 100))
-          for (const id of ['first-contentful-paint','largest-contentful-paint','speed-index','total-blocking-time','cumulative-layout-shift','interactive']) {
-            console.log('-', id, report.audits[id].displayValue)
+          const revision = require('./version.json').id
+          const history = {revision, results: {}}
+          console.log('Production', revision)
+          for (const device of ['desktop','mobile']) {
+            const rows = [1,2,3].map(i => {
+              const r = require('./'+device+'-'+i+'.json')
+              if (r.runtimeError || r.configSettings.formFactor !== device) throw Error('Invalid audit')
+              const scores = {}
+              for (const key of ['performance','accessibility','best-practices','seo']) {
+                const value = r.categories[key].score
+                if (!Number.isFinite(value)) throw Error('Missing '+key)
+                scores[key] = Math.round(value*100)
+              }
+              const scripts = r.audits['resource-summary'].details.items.find(x=>x.resourceType==='script')
+              return {...scores, tbt:r.audits['total-blocking-time'].numericValue,
+                jsBytes:scripts.transferSize, bootMs:r.audits['bootup-time'].numericValue,
+                benchmark:r.environment.benchmarkIndex}
+            })
+            history.results[device] = rows
+            console.log('### '+device)
+            for (const key of Object.keys(rows[0])) {
+              const values = rows.map(row=>row[key])
+              if (!values.every(Number.isFinite)) throw Error('Invalid '+key)
+              const median = [...values].sort((a,b)=>a-b)[1]
+              const limit = {tbt:150, jsBytes:1048576, bootMs:2000}[key]
+              const fail = key !== 'benchmark' && (limit ? median > limit : median <= 90)
+              console.log('-', key, values.join(', '), 'median', median, fail ? 'FAILED' : '')
+              if (fail) process.exitCode = 1
+            }
           }
-          for (const id of ['long-tasks','layout-shift-elements','forced-reflow-insight','cls-culprits-insight']) {
-            const entries = report.audits[id]?.details?.items
-            if (entries) console.log(id, JSON.stringify(entries.slice(0, 6)).slice(0, 1500))
-          }
-          if (report.runtimeError || report.categories.performance.score == null) process.exitCode = 1
+          require('fs').writeFileSync('history.json',JSON.stringify(history))
           NODE
+        shell: bash
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: desktop-performance
-          path: |
-            report.json
-            version.json
-          retention-days: 7
+          name: production-performance-${{ github.run_id }}-${{ github.run_attempt }}
+          path: '*.json'
+          retention-days: 90
