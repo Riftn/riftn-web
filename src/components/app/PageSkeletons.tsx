@@ -141,8 +141,8 @@ export function FeedSkeleton() {
  * Feed body only — no tab bar. Use this inside HomeFeed where the real
  * sticky tab bar above it is already mounted by HomePage.
  */
-export function FeedBodySkeleton() {
-  return <div data-feed-root className="p-2 sm:p-3 pt-0 sm:pt-0"><FeedCardSkeletonList /></div>;
+export function FeedBodySkeleton({ count }: { count?: number } = {}) {
+  return <div data-feed-root className="p-2 sm:p-3 pt-0 sm:pt-0"><FeedCardSkeletonList count={count} /></div>;
 }
 
 /** Left desktop sidebar shell — mirrors real DesktopSidebar geometry exactly */

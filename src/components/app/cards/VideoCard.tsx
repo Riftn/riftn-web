@@ -194,7 +194,7 @@ import { useBlockAuthor } from '@/hooks/use-block-author';
 import { useMuteAuthor } from '@/hooks/use-mute-author';
 import { useBlankPoster, BLANK_PROBE_WIDTH } from '@/hooks/use-blank-poster';
 import { useMediaAspect, getMeasuredMediaAspect, rememberPosterAspect, rememberVideoAspect, isWideVideoPost, DEFAULT_ASPECT, THIN_MIN_RATIO } from '@/hooks/use-media-aspect';
-import { useFeedFrameAspect } from '@/hooks/use-feed-frame-aspect';
+import { fitPortraitStream, useFeedFrameAspect } from '@/hooks/use-feed-frame-aspect';
 import { FEED_VIDEO_MIN_ASPECT, useFeedVideoShape } from '@/lib/feed-video-shape';
 import { useWideVideoMode, WIDE_RAILS_MAX_ASPECT } from '@/lib/wide-video-mode';
 import { useIsDesktopViewport } from '@/hooks/use-is-desktop';
@@ -1842,8 +1842,13 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, postCre
   // square or 16:9 frame instead of filling the screen. Feed frame only.
   const feedVideoShape = useFeedVideoShape();
   const showWholePhoneVideo = isPhone && !video.isAudio && !video.isLivePost && (measuredAspect < 1 || feedVideoShape !== 'original');
-  const portraitStream = desktopStream && mediaAspect < 1;
-  const feedFrameAspect = portraitStream ? mediaAspect : Math.max(mediaAspect, FEED_VIDEO_MIN_ASPECT[feedVideoShape]);
+  const streamFit = desktopStream && desktopFeedHug && !postPage
+    ? fitPortraitStream(mediaAspect, measuredAspect)
+    : null;
+  const pictureAspect = streamFit?.aspect ?? mediaAspect;
+  const portraitStream = desktopStream && pictureAspect < 1;
+  const feedFrameAspect = portraitStream ? pictureAspect : Math.max(mediaAspect, FEED_VIDEO_MIN_ASPECT[feedVideoShape]);
+  const pictureWidth = (streamFit?.widthFraction ?? 1) * 100;
 
   // Long form media on wide screens (Settings > Appearance > Media). Desktop
   // only: the feed card and the post page player. Ambient runs the frame full
@@ -2785,8 +2790,8 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, postCre
                   // Hugs the picture beside the one info panel, which keeps at
                   // least 260px (plus the 12px gap).
                   // The control strip under the picture takes 47px of the height.
-                  aspectRatio: mediaAspect,
-                  width: `min(calc((${wideMaxHeight}${splitControls ? ' - 47px' : ''}) * ${mediaAspect.toFixed(4)}), calc(100% - 272px))`,
+                  aspectRatio: pictureAspect,
+                  width: `min(calc((${wideMaxHeight}${splitControls ? ' - 47px' : ''}) * ${pictureAspect.toFixed(4)}), calc((100% - 272px) * ${streamFit?.widthFraction ?? 1}))`,
                   maxHeight: splitControls ? `calc(${wideMaxHeight} - 47px)` : wideMaxHeight,
                   flex: 'none',
                 }
@@ -2820,7 +2825,7 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, postCre
                     // The frame hugs the clip, up to 75% of the screen tall,
                     // left aligned, so a short keeps its upright shape.
                     aspectRatio: feedFrameAspect,
-                    width: `min(100%, calc(${DESKTOP_FEED_MAX_HEIGHT} * ${feedFrameAspect.toFixed(4)}))`,
+                    width: `min(${pictureWidth}%, calc(${DESKTOP_FEED_MAX_HEIGHT} * ${feedFrameAspect.toFixed(4)}))`,
                     maxHeight: DESKTOP_FEED_MAX_HEIGHT,
                     marginLeft: 0,
                     marginRight: 'auto',
@@ -3403,7 +3408,7 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, postCre
               armed={showControls || isPlaying}
             />
 
-            <div data-video-button-row className="flex items-center justify-between gap-1 px-2">
+            <div data-video-button-row className={cn("flex items-center justify-between gap-1 px-2", portraitStream && !isFullscreen && "flex-wrap")}>
               <div data-video-transport className="flex items-center gap-1">
                 {splitControls && <button data-video-bare type="button"
                   aria-label={t(isPlaying ? 'audioPost.pause' : 'audioPost.play')}
@@ -3454,7 +3459,7 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, postCre
                   <span data-video-bare data-video-time data-keep-dark={!splitControls || undefined} className="min-w-[36px] text-center text-xs font-medium tabular-nums text-white">{formatTime(Math.max(0, Math.ceil(duration - currentTime)))}</span>
                 )}
               </div>
-              <div data-video-inline-tools className="ml-auto flex shrink-0 items-center gap-1">
+              <div data-video-inline-tools className={cn("ml-auto flex shrink-0 items-center gap-1", portraitStream && !isFullscreen && "max-w-full flex-wrap justify-end")}>
             {/* Keep the CC slot and glyph in place while the subtitle menu loads. */}
             <div ref={setCcSlot} data-video-caption-slot className="relative h-8 w-8 shrink-0 [&:has(button)>[data-video-caption-placeholder]]:hidden">
               <span data-video-caption-placeholder aria-hidden="true" className="absolute inset-0 flex items-center justify-center">
