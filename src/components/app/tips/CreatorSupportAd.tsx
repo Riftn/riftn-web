@@ -1,4 +1,5 @@
 import { useTranslation as _useCopy } from 'react-i18next';
+import { AdResponse } from '../ads/AdResponse';
 import { useRef, useState } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { ensureFreshToken, getAuthToken } from '@/lib/api/dehub/core';
@@ -14,6 +15,7 @@ export default function CreatorSupportAd({ postId, walletAddress }: { postId: st
   const [loading, setLoading] = useState(false);
   const [watched, setWatched] = useState(0);
   const [credited, setCredited] = useState(false);
+  const player = useRef<HTMLVideoElement>(null);
   const progress = useRef({ media: 0, at: 0, played: 0, sent: 0, pending: false });
   const invoke = async (name: string, body: object) => {
     await ensureFreshToken();
@@ -65,10 +67,11 @@ export default function CreatorSupportAd({ postId, walletAddress }: { postId: st
     <p className="text-xs text-white/60">{_copy("copy.7ca71250e224", { defaultValue: "Watch 30 seconds. The sponsor funds the creator's revenue share; you pay nothing." })}</p>
     {ad && !credited ? <div className="space-y-2">
       <p className="text-sm text-white">{_copy("copy.7e56286c6784", { defaultValue: "Sponsored by {{value1}} · {{value2}}", value1: ad.advertiser, value2: ad.headline })}</p>
-      <video src={ad.mediaUrl} autoPlay loop muted playsInline controls onTimeUpdate={e => void tick(e.currentTarget)} className="max-h-64 w-full rounded-lg" />
+      <video ref={player} src={ad.mediaUrl} autoPlay loop muted playsInline controls onTimeUpdate={e => void tick(e.currentTarget)} className="max-h-64 w-full rounded-lg" />
       <p className="text-xs text-white/70">{_copy("copy.c4c9efd11cb4", { defaultValue: "{{value1}} / 30 seconds verified · Creator share ${{value2}}", value1: Math.floor(watched), value2: ad.creatorShareUsd.toFixed(4) })}</p>
       <Button variant="glass" onClick={() => { setAd(null); setMessage(_copy("copy.bb3bdbc0b99f", { defaultValue: "Ad closed." })); }}>{_copy("copy.95193e92b3fb", { defaultValue: "Cancel ad" })}</Button>
     </div> : null}
+    {ad && <AdResponse key={ad.supportSessionId} serve={ad.supportSessionId} advertiser={ad.advertiser} pause={() => player.current?.pause()} />}
     {message ? <p role="status" className="text-sm text-white/80">{message}</p> : null}
   </div>;
 }

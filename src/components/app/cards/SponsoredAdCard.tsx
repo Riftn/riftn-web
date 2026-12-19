@@ -8,7 +8,8 @@ import { useTranslation as _useCopy } from 'react-i18next';
  * viewability (50% for 1s) and click beacons are handled by useAdImpression.
  */
 
-import { useState } from 'react';
+import { useState, useRef } from 'react';
+import { AdResponse } from '../ads/AdResponse';
 import Megaphone from "@/components/ui/cut-icons/advertising";
 import ExternalLink from "@/components/ui/cut-icons/open-externally";
 
@@ -31,6 +32,7 @@ export function SponsoredAdCard({ ad, className, compact = false }: SponsoredAdC
   const { ref, onClick } = useAdImpression(ad);
   const [videoPlaying, setVideoPlaying] = useState(false);
 
+  const video = useRef<HTMLVideoElement>(null);
   const media = ad.kind !== 'text' && ad.mediaUrl ? (
     <div
       className={cn(
@@ -40,7 +42,7 @@ export function SponsoredAdCard({ ad, className, compact = false }: SponsoredAdC
     >
       {ad.kind === 'video' ? (
         videoPlaying ? (
-          <video
+          <video ref={video}
             src={ad.mediaUrl}
             poster={ad.thumbnailUrl ?? undefined}
             className="w-full h-full object-cover"
@@ -80,7 +82,7 @@ export function SponsoredAdCard({ ad, className, compact = false }: SponsoredAdC
     </div>
   ) : null;
 
-  return (
+  return <>
     <div
       ref={ref}
       className={cn('w-full cursor-pointer select-none', className)}
@@ -131,7 +133,8 @@ export function SponsoredAdCard({ ad, className, compact = false }: SponsoredAdC
         )}
       </div>
     </div>
-  );
+    <AdResponse key={ad.serveId} serve={ad.serveId} advertiser={ad.advertiser} pause={() => video.current?.pause()} />
+  </>;
 }
 
 export default SponsoredAdCard;

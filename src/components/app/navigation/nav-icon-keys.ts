@@ -10,7 +10,7 @@ export const NAV_ICON_KEYS: Record<string, ThemeIconKey> = {
   Feedback: 'messages', Events: 'events', Leaderboard: 'trophy', 'Feature Requests': 'features', Staking: 'staking',
   SuperPowers: 'superpowers', Earnings: 'buy', Activity: 'live', Governance: 'governance', Moderation: 'moderation', 'Christmas Jackpot': 'jackpot', DAO: 'dao', Bounties: 'bounties',
   Careers: 'careers', Stores: 'stores', Fractions: 'market', 'NFT Market': 'nfts', Usernames: 'usernames',
-  Accounts: 'accounts', Advertising: 'ads', 'Live TV': 'tv', Prompt: 'wand',
+  Accounts: 'accounts', 'Advertise on Riftn': 'ads', Advertising: 'ads', 'Live TV': 'tv', Prompt: 'wand',
   Glossary: 'glossary', 'Compare Riftn': 'glossary', Stats: 'stats', 'Buy Tokens': 'buy', Bridge: 'bridge',
   Wallet: 'buy', Affiliate: 'subscriptions', Converter: 'videos', Migrate: 'bridge',
   Guide: 'pinned', Docs: 'posts', Blog: 'email',
