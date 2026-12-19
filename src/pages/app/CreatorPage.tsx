@@ -390,7 +390,7 @@ export default function CreatorPage() {
       <main data-creator-page data-glass-page className="relative z-[1] min-h-screen overflow-x-clip text-white" style={{ backgroundColor: '#090a0b' }}>
         <h1 className="sr-only">{t('creator.srHeading')}</h1>
 
-        {/* Scrolled: the bar turns solid dark. Once the composer scrolls
+        {/* Scrolled: the bar turns solid. Once the composer scrolls
             away it hides, and the composer floats as one dark island that
             carries this same logo menu. */}
         <div
@@ -401,7 +401,7 @@ export default function CreatorPage() {
           <header
             data-clear-top-bar={scrolled ? undefined : ''}
             className={cn('px-3 py-3 sm:px-4 transition-colors duration-200', scrolled && 'border-b border-white/[0.08] shadow-[0_10px_30px_rgba(0,0,0,0.5)]')}
-            style={{ backgroundColor: scrolled ? '#0b0c0d' : 'transparent' }}
+            style={{ backgroundColor: scrolled ? 'var(--creator-header-bg, #0b0c0d)' : 'transparent' }}
           >
             <div className="flex items-center gap-3">
               {logoMenu}
