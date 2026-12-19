@@ -690,7 +690,8 @@ function FeatureCard({
                         onClick={item.remove}
                         disabled={editMutation.isPending}
                         aria-label={t('features.removeAttachment', 'Remove attachment')}
-                        className="absolute top-0.5 right-0.5 w-5 h-5 rounded-full bg-black/70 text-white text-xs leading-none flex items-center justify-center"
+                        data-keep-dark
+                        className="absolute top-0.5 right-0.5 w-5 h-5 rounded-full bg-black/80 ring-1 ring-white/50 text-white text-xs leading-none flex items-center justify-center"
                       >×</button>
                     </div>
                   ))}
