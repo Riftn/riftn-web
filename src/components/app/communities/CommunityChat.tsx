@@ -90,6 +90,7 @@ import { CatchUpSubmenu, runCatchUp } from '@/components/app/communities/CatchUp
 import { isCatchUpCommand } from '@/lib/community-recap';
 import { CHAT_LIMIT, PREVIEW_LIMIT, messagePreview, toolCopy } from '@/lib/community-tools';
 import { CommunityChatTools } from './CommunityChatTools';
+import { outgoing, quoteDraft, roomLabels } from '@/lib/community-extras';
 import { Skeleton } from '@/components/ui/skeleton';
 import { TranslatableText, SharedTranslationContext } from '../TranslatableText';
 import { useTranslation } from 'react-i18next';
@@ -267,6 +268,7 @@ export function CommunityChat({ communityId, community, membership, isMember, me
   const bubbleColor = useChatBubbleColor(roomChatId(communityId));
   const [newMessage, setNewMessage] = useSurfaceDraft("components/app/communities/CommunityChat.tsx:newMessage", '', communityId);
   const [replyTo, setReplyTo] = useDraftState<CommunityChatMessage | null>(`community:${communityId}:reply`, null);
+  const [cleanOnSend, setCleanOnSend] = useDraftState<boolean>(`community:${communityId}:clean`, false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editInitial, setEditInitial] = useState('');
   const [editText, setEditText] = useDraftState(editingId ? `chat:edit:${editingId}` : null, editInitial);
@@ -887,7 +889,7 @@ export function CommunityChat({ communityId, community, membership, isMember, me
     if (sendingRef.current) return;
     if (!isAuthenticated) { openLoginModal(); return; }
     if (slowModeRemaining > 0) return;
-    const trimmed = newMessage.trim();
+    const trimmed = outgoing(newMessage, cleanOnSend);
     if (!trimmed) return;
     // "catch me up" is never posted: the recap goes to your DMs instead.
     if (isCatchUpCommand(trimmed) && walletAddress && isMember) {
@@ -985,7 +987,7 @@ export function CommunityChat({ communityId, community, membership, isMember, me
       toast.error(t('communities.chat.imageSize', { defaultValue: 'Image must be less than 10MB' }));
       return;
     }
-    const caption = newMessage.trim();
+    const caption = outgoing(newMessage, cleanOnSend);
     const replyToId = replyTo?.id;
     setImageUploading(true);
     try {
@@ -1726,6 +1728,16 @@ export function CommunityChat({ communityId, community, membership, isMember, me
             </span>
             <p className="text-[10px] text-zinc-400 truncate">{replyTo.content || _copy("copy.d357175cfe89", { defaultValue: "Media" })}</p>
           </div>
+          {replyTo.message_type === 'text' && !!replyTo.content?.trim() && (
+            <button type="button" className="text-xs font-medium text-white py-2 px-1" onClick={() => {
+              const next = quoteDraft(newMessage, replyTo.display_name || replyTo.username || '', replyTo.content);
+              if (!next) return toast.error(toolCopy(i18n.language).long);
+              setNewMessage(next);
+              setReplyTo.complete(replyTo, null);
+              mention.handleClose();
+              textareaRef.current?.focus({ preventScroll: true });
+            }}>{roomLabels(i18n.language).quote}</button>
+          )}
           <button onClick={() => setReplyTo.complete(replyTo, null)} className="flex-shrink-0 p-0.5 text-zinc-500 hover:text-white">
             <X className="w-3.5 h-3.5" />
           </button>
@@ -1775,6 +1787,7 @@ export function CommunityChat({ communityId, community, membership, isMember, me
           )}
           <div className="rounded-xl border border-white/[0.08] bg-white/[0.03] px-3 py-2">
               <CommunityChatTools key={communityId + ':' + walletAddress} room={communityId} language={i18n.language}
+                cleanOnSend={cleanOnSend} toggleCleaning={() => setCleanOnSend(!cleanOnSend)}
                 draft={newMessage} change={value => { setNewMessage(value); mention.handleClose(); }} />
               <div className="relative" onPointerDown={(event) => {
                 if (event.target !== event.currentTarget) return;

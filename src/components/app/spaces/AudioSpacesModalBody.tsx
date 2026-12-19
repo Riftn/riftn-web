@@ -54,6 +54,7 @@ import { useStage } from '@/contexts/StageContext';
 import { useAuth } from '@/contexts/AuthContext';
 import stagesMicIcon from '@/assets/icons/stages-mic-icon.webp';
 import { StageSoundboard } from './StageSoundboard';
+import { ListenerTimer } from '@/lib/listener-timer';
 import { StageRadioPanel } from './StageRadioPanel';
 import { StageRadioNowPlaying } from './StageRadioNowPlaying';
 import { StageTTS } from './StageTTS';
@@ -1030,6 +1031,7 @@ export function AudioSpacesModalBody() {
                 </div>
               )}
 
+              {myRole === 'listener' && <ListenerTimer />}
               {/* Voice Effect Selector (speakers only) */}
               {(myRole === 'host' || myRole === 'speaker') && (
                 <VoiceEffectSelector activeEffect={voiceEffect} onSelect={setVoiceEffect} />
