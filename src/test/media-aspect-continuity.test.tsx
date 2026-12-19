@@ -1,10 +1,21 @@
 import { act, renderHook } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { isWideVideoPost, rememberPosterAspect, rememberVideoAspect, useMediaAspect } from '@/hooks/use-media-aspect';
+import { fitReplayPoster, isWideVideoPost, rememberPosterAspect, rememberVideoAspect, streamPostAspect, useMediaAspect } from '@/hooks/use-media-aspect';
 
 afterEach(() => vi.unstubAllGlobals());
 
 describe('feed video dimensions', () => {
+  it('fills a portrait replay with its wide cover until playback or a seek', () => {
+    const key = 'replay:portrait-cover';
+    rememberPosterAspect('wide-still', 16 / 9);
+    expect(fitReplayPoster(streamPostAspect(key), false)).toBe(true);
+    const view = renderHook(() => useMediaAspect('wide-still', 720 / 1280, undefined, key));
+    expect(fitReplayPoster(view.result.current, false, 0)).toBe(true);
+    expect(fitReplayPoster(view.result.current, true, 0)).toBe(false);
+    expect(fitReplayPoster(view.result.current, false, 7)).toBe(false);
+    expect(fitReplayPoster(16 / 9, false)).toBe(false);
+  });
+
   it('uses the rendered poster before a slower thumbnail probe, then trusts playback', () => {
     const images: Array<{ onload: () => void }> = [];
     vi.stubGlobal('Image', class {

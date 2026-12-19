@@ -193,7 +193,7 @@ import { StitchAttribution } from './StitchAttribution';
 import { useBlockAuthor } from '@/hooks/use-block-author';
 import { useMuteAuthor } from '@/hooks/use-mute-author';
 import { useBlankPoster, BLANK_PROBE_WIDTH } from '@/hooks/use-blank-poster';
-import { useMediaAspect, getMeasuredMediaAspect, rememberPosterAspect, rememberVideoAspect, isWideVideoPost, DEFAULT_ASPECT, THIN_MIN_RATIO } from '@/hooks/use-media-aspect';
+import { useMediaAspect, getMeasuredMediaAspect, rememberPosterAspect, rememberVideoAspect, isWideVideoPost, fitReplayPoster, DEFAULT_ASPECT, THIN_MIN_RATIO } from '@/hooks/use-media-aspect';
 import { fitPortraitStream, useFeedFrameAspect } from '@/hooks/use-feed-frame-aspect';
 import { FEED_VIDEO_MIN_ASPECT, useFeedVideoShape } from '@/lib/feed-video-shape';
 import { useWideVideoMode, WIDE_RAILS_MAX_ASPECT } from '@/lib/wide-video-mode';
@@ -1912,7 +1912,9 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, postCre
     && (desktopFeedHug || showWholePhoneVideo) && feedFrameAspect > mediaAspect * 1.02;
   const pictureFit = isFullscreen || phoneFeedFrame || showWholePhoneVideo || letterboxedFeed || desktopStream ? 'object-contain'
     : isPhone ? 'object-cover' : wideCentered ? 'object-contain' : 'object-contain object-left';
-  const posterFit = fillPoster || posterOffShape ? 'object-cover' : pictureFit;
+  const replayCover = video.isLivePost && !video.isLiveNow && thumbnail && !isFullscreen
+    && fitReplayPoster(measuredAspect, isPlaying, currentTime);
+  const posterFit = fillPoster || posterOffShape || replayCover ? 'object-cover' : pictureFit;
 
   // Before the handoff assigns `src`, so a refreshed signature resumes in place.
   useResumeAcrossRefresh(videoRef, mediaAttached && !isVideoNotReady ? playableVideoUrl : undefined);
@@ -1935,7 +1937,7 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, postCre
     preload: videoPreload,
     // Phones crop tall footage to fill the column; desktop shows the whole
     // picture on the left (a short stays a short, not a stretched wide crop).
-    className: `dehub-inline-video w-full h-full ${fillVideo ? 'object-cover' : pictureFit}`,
+    className: `dehub-inline-video w-full h-full ${fillVideo || replayCover ? 'object-cover' : pictureFit}`,
     onEnded: handleVideoEnded,
     onError: handleVideoError,
     onTimeUpdate: handleTimeUpdate,
