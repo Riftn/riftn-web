@@ -2091,6 +2091,8 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
         to: stream.creatorId,
         amount: toTokenAmount(amount),
         key: appGiftKey.current,
+        selectedTier: tierFromAmount(amount).name,
+        message: giftMessage.trim().slice(0, MAX_TTS_CHARS) || undefined,
       });
       appGiftKey.current = null;
       const paid = Number(res.amount) || amount;
