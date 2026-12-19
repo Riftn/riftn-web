@@ -46,6 +46,10 @@ import { getChainById, type ChainId } from '@/components/app/ChainSelector';
 import { useTipPayment, MIN_TIP_DHB, MAX_TIP_DHB, MIN_DIRECT_TIP, DIRECT_QUICK_AMOUNTS } from '@/hooks/use-tip-payment';
 import { useAppTokens, useAppTokensEnabled, APP_TOKENS_QUERY_KEY } from '@/hooks/use-app-tokens';
 import { newAppTokenKey, tipWithAppTokens, toTokenAmount } from '@/lib/api/dehub/app-tokens';
+import { GIFT_TIERS, tierFromAmount } from '@/lib/live/gift-tiers';
+
+/** The live gift ladder, cheapest first. */
+const GIFT_LADDER = [...GIFT_TIERS].reverse();
 import { useTipNetwork } from '@/hooks/use-tip-network';
 import { useAuth } from '@/contexts/AuthContext';
 // NOTE: stream-controller and pay-chain reach wallet/contract code (wagmi +
@@ -82,6 +86,8 @@ interface TipModalProps {
   /** Tipping a comment's author: recorded on the tip so the comment shows its
    *  own total, and kept out of the post's tip count. */
   commentId?: string;
+  /** Tipping a live that is on air: the quick amounts become the gift ladder. */
+  liveGift?: boolean;
 }
 
 /**
@@ -98,6 +104,7 @@ function TipModalBody({
   creatorAddress,
   creatorName,
   tokenId,
+  liveGift = false,
   context,
   commentId,
 }: TipModalProps) {
@@ -217,6 +224,11 @@ function TipModalBody({
         to: creatorAddress,
         amount: toTokenAmount(dhb),
         key: appTipKey.current,
+        ...(liveGift ? {
+          selectedTier: tierFromAmount(dhb).name,
+          // A public line is read out on the live, like the live's own gift box.
+          ...(message.trim() && !messagePrivate ? { message: message.trim().slice(0, 200) } : {}),
+        } : {}),
       });
       appTipKey.current = null;
       const paid = Number(res.amount);
@@ -416,6 +428,39 @@ function TipModalBody({
               )}
             </div>
           ) : null}
+          {liveGift && !directToken ? (
+            <div>
+              <p className="text-white/60 text-xs mb-2">{t('liveGift.pickTier', 'Pick a celebration')}</p>
+              <div className="grid grid-cols-2 gap-2">
+                {GIFT_LADDER.map((tier) => {
+                  const selected = amount === String(tier.min);
+                  return (
+                    <button
+                      key={tier.key}
+                      type="button"
+                      data-gift-tier={tier.key}
+                      onClick={() => handleQuickAmount(tier.min)}
+                      aria-pressed={selected}
+                      className={`flex items-center gap-2 rounded-xl border p-2 text-left transition-colors ${
+                        selected ? 'border-amber-500/50 bg-amber-500/20' : 'border-white/10 bg-white/5 hover:bg-white/10'
+                      }`}
+                    >
+                      <span aria-hidden className="shrink-0 rounded-xl bg-white/10 p-2">
+                        <span className="block w-4 h-4 text-base leading-4 text-center">{tier.emoji}</span>
+                      </span>
+                      <span className="min-w-0">
+                        <span className="block truncate text-[11px] font-semibold text-white">{t(tier.labelKey, tier.name)}</span>
+                        <span className="flex items-center gap-1 text-[10px] text-zinc-400">
+                          {tier.min.toLocaleString()}
+                          <img src={dehubCoin} alt={tokenLabel()} className="w-3 h-3" />
+                        </span>
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          ) : (
           <div>
             <p className="text-white/60 text-xs mb-2">{t('tip.quickAmounts', 'Quick amounts')}</p>
             <div className="flex flex-wrap gap-2">
@@ -438,6 +483,7 @@ function TipModalBody({
               ))}
             </div>
           </div>
+          )}
 
           <div>
             <div className="flex items-center justify-between mb-2">

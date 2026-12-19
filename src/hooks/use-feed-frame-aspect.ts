@@ -5,6 +5,13 @@ const displayed = new Map<string, number>();
 const subscriptions = new Map<Element, Set<(visible: boolean) => void>>();
 let observer: IntersectionObserver | undefined;
 
+// Keep the reserved height (column width / reserved aspect) when a stream
+// turns out to be narrower. The player and its controls shrink together.
+export function fitPortraitStream(reserved: number, measured: number) {
+  const aspect = measured > 0 && measured < 1 && measured < reserved ? measured : reserved;
+  return { aspect, widthFraction: aspect / reserved };
+}
+
 function remember(key: string, ratio: number) {
   displayed.set(key, ratio);
   if (displayed.size > 1000) displayed.delete(displayed.keys().next().value!);
