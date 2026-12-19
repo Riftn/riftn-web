@@ -4435,6 +4435,10 @@
     "failedSubmit": "Başvuru gönderilemedi. Lütfen tekrar deneyin."
   },
   "loginModal": {
+    "passkeyLinked": "Geçiş anahtarı kaydedildi. Sonraki girişte biyometriyi kullanın.",
+    "passkeySkipped": "Geçiş anahtarı kaydedilmedi. Telefonla girişe devam ediliyor.",
+    "phoneCheckFailed": "Kod gönderilemedi. Tekrar deneyin veya başka bir giriş yöntemi kullanın.",
+    "phonePasskey": "Bir sonraki girişte SMS yerine geçiş anahtarı kullan",
     "bringLoginOver": "Riftn'ı dehub.io'da mı kullandın? <bring>Oturumunu buraya taşı</bring>",
     "restoreWalletTitle": "Cüzdanını geri getir",
     "restoreOriginalWallet": "Profilin, bu giriş için kaydedilen cüzdanda değil, ilk girişindeki cüzdanda. O cüzdanı geri getirmek için Riftn'a ilk katıldığın şekilde giriş yap. Profilin ve bakiyen olduğu gibi kalır.",

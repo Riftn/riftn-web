@@ -3068,7 +3068,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
    * management surface, so request-phone-otp/verify-phone-otp do the same
    * job directly (see their source for the full explanation).
    */
-  const connectWithSMS = async (phone: string) => {
+  const connectWithSMS = async (phone: string, proof: { deviceId: string; turnstileToken: string }) => {
     beginAuthTrace('phone');
     authLogger.trace?.('identity-start');
     const previousSource = readConnectionSource();
@@ -3085,7 +3085,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       } catch { /* ignore */ }
 
       const { data, error } = await supabase.functions.invoke('request-phone-otp', {
-        body: { phone },
+        body: { phone, ...proof },
       });
       if (error) throw error;
       if (data?.error) throw new Error(data.error);
@@ -3109,7 +3109,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
    * supabase.auth.verifyOtp). On success the wallet phase is resolved and the
    * modal advances to create/unlock.
    */
-  const verifyPhoneOtp = async (phone: string, code: string) => {
+  const verifyPhoneOtp = async (phone: string, code: string, addPasskey = false) => {
     authLogger.trace?.('otp-verify-start');
     setIsConnecting(true);
     supaLoginHandledRef.current = true;
@@ -3129,6 +3129,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       });
       const uid = sessionData?.session?.user?.id;
       if (sessionError || !uid) throw new AuthCopyError(authErrorText(sessionError, _translateCopy("copy.3c8432b0c6a7", { defaultValue: "Verification failed. Please try again." })));
+      if (addPasskey) {
+        try {
+          const { linkPhonePasskey } = await import('@/lib/passkey-login');
+          await linkPhonePasskey(uid, data.passkeyTicket);
+          toast.success(_copy('loginModal.passkeyLinked', { defaultValue: 'Passkey saved. Use Bio next time.' }));
+        } catch {
+          toast.info(_copy('loginModal.passkeySkipped', { defaultValue: 'Passkey not saved. Continuing with phone sign-in.' }));
+        }
+      }
       // Same as the email path: hold "Signing you in…" over the round trips.
       setIsProcessingRedirect(true);
       try {
