@@ -885,11 +885,30 @@ export function CommunityChat({ communityId, community, membership, isMember, me
     }
   }, [deleteTarget, deleteMessage, hideMessage]);
 
+  const imageInputRef = useRef<HTMLInputElement>(null);
+  const [imageUploading, setImageUploading] = useState(false);
+  const mediaScope = JSON.stringify([communityId, walletAddress]);
+  type Selection = { scope: string } & (
+    | { type: 'image'; file: File }
+    | { type: 'gif'; url: string }
+  );
+  const [selection, setPendingMedia] = useState<Selection | null>(null);
+  const pendingMedia = selection?.scope === mediaScope && canSendMedia && isAuthenticated ? selection : null;
+  const [photoPreview, setPhotoPreview] = useState<string>();
+  useLayoutEffect(() => {
+    if (!pendingMedia && selection) setPendingMedia(null);
+    if (pendingMedia?.type !== 'image') return;
+    const url = URL.createObjectURL(pendingMedia.file);
+    setPhotoPreview(url);
+    return () => URL.revokeObjectURL(url);
+  }, [pendingMedia, selection]);
+
   const sendingRef = useRef(false);
   const handleSend = async () => {
     if (sendingRef.current) return;
     if (!isAuthenticated) { openLoginModal(); return; }
     if (slowModeRemaining > 0) return;
+    if (pendingMedia) return sendPendingMedia(pendingMedia);
     const trimmed = outgoing(newMessage, cleanOnSend);
     if (!trimmed) return;
     // "catch me up" is never posted: the recap goes to your DMs instead.
@@ -953,32 +972,15 @@ export function CommunityChat({ communityId, community, membership, isMember, me
     setNewMessage(prev => prev.length + emoji.length > CHAT_LIMIT ? prev : prev + emoji);
   };
 
-  const handleGifSelect = async (gifUrl: string) => {
+  const handleGifSelect = (url: string) => {
     if (!isAuthenticated) { openLoginModal(); return; }
-    if (slowModeRemaining > 0) return;
-    const replyToId = replyTo?.id;
-    try {
-      // image_url carries the picture; the body stays empty so a client that
-      // renders the text does not print the URL under the GIF as a link.
-      await sendMessage('', 'gif', gifUrl, replyToId, {
-        username: profileData?.handle || undefined,
-        displayName: profileData?.name || undefined,
-        avatarUrl: profileData?.avatarUrl || undefined,
-        badgeBalance: user?.badgeBalance || undefined,
-      });
-      startSlowModeCountdown();
-    } catch {
-      // Error handled in hook
-    }
+    if (!canSendMedia || slowModeRemaining > 0 || sendingRef.current) return;
+    setPendingMedia({ scope: mediaScope, type: 'gif', url });
   };
 
-  // Photos, same rules as Public Chat (JPG, PNG, GIF, WebP up to 10MB). The
-  // typed line goes along as the caption.
-  const imageInputRef = useRef<HTMLInputElement>(null);
-  const [imageUploading, setImageUploading] = useState(false);
-  const handleImageFile = async (file: File) => {
+  const handleImageFile = (file: File) => {
     if (!isAuthenticated) { openLoginModal(); return; }
-    if (slowModeRemaining > 0 || imageUploading) return;
+    if (!canSendMedia || slowModeRemaining > 0 || sendingRef.current) return;
     const type = (file.type || '').toLowerCase();
     if (!(PUBLIC_CHAT_IMAGE_TYPES as readonly string[]).includes(type)) {
       toast.error(t('communities.chat.imageType', { defaultValue: 'Send a photo: JPG, PNG, GIF or WebP.' }));
@@ -988,12 +990,20 @@ export function CommunityChat({ communityId, community, membership, isMember, me
       toast.error(t('communities.chat.imageSize', { defaultValue: 'Image must be less than 10MB' }));
       return;
     }
-    const caption = outgoing(newMessage, cleanOnSend);
-    const replyToId = replyTo?.id;
+    setPendingMedia({ scope: mediaScope, type: 'image', file });
+  };
+
+  const sendPendingMedia = async (item: Selection) => {
+    if (!canSendMedia || composerNotice || item.scope !== mediaScope || newMessage.length > CHAT_LIMIT) return;
+    sendingRef.current = true;
     setImageUploading(true);
     try {
-      const { url } = await uploadChatImage(file);
-      await sendMessage(caption, 'image', url, replyToId, {
+      // GIFs have no caption. Leave any typed draft in the composer.
+      const caption = item.type === 'image' ? outgoing(newMessage, cleanOnSend) : '';
+      const url = item.type === 'image' ? (await uploadChatImage(item.file)).url : item.url;
+      // Once uploaded, the chat line owns Retry. Keep only failed uploads here.
+      setPendingMedia(current => current === item ? null : current);
+      await sendMessage(caption, item.type, url, replyTo?.id, {
         username: profileData?.handle || undefined,
         displayName: profileData?.name || undefined,
         avatarUrl: profileData?.avatarUrl || undefined,
@@ -1003,9 +1013,11 @@ export function CommunityChat({ communityId, community, membership, isMember, me
       setReplyTo.complete(replyTo, null);
       startSlowModeCountdown();
     } catch (err: any) {
-      console.error('[CommunityChat] Image send failed:', err);
-      toast.error(err?.message || t('communities.chat.imageFailed', { defaultValue: 'Failed to send photo' }));
+      if (item.type === 'image') {
+        toast.error(err?.message || t('communities.chat.imageFailed', { defaultValue: 'Failed to send photo' }));
+      }
     } finally {
+      sendingRef.current = false;
       setImageUploading(false);
     }
   };
@@ -1014,7 +1026,7 @@ export function CommunityChat({ communityId, community, membership, isMember, me
     const file = Array.from(e.clipboardData?.files || []).find(f => f.type.startsWith('image/'));
     if (!file) return;
     e.preventDefault();
-    void handleImageFile(file);
+    handleImageFile(file);
   };
 
   const handleVoiceRecordingComplete = useCallback(async (blob: Blob, _duration: number) => {
@@ -1787,6 +1799,24 @@ export function CommunityChat({ communityId, community, membership, isMember, me
             </p>
           )}
           <div className="rounded-xl border border-white/[0.08] bg-white/[0.03] px-3 py-2">
+              {pendingMedia && (
+                <div className="flex items-center gap-2 pb-2">
+                  <img
+                    src={pendingMedia.type === 'gif' ? outsideImage(pendingMedia.url) : photoPreview}
+                    alt={pendingMedia.type === 'gif' ? 'GIF' : t('communities.chat.photo', { defaultValue: 'Photo' })}
+                    className="h-20 w-24 rounded-lg object-contain"
+                  />
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    disabled={imageUploading}
+                    onClick={() => setPendingMedia(null)}
+                    aria-label={t('common.cancel', { defaultValue: 'Cancel' })}
+                  >
+                    <X className="h-4 w-4" />
+                  </Button>
+                </div>
+              )}
               <CommunityChatTools key={communityId + ':' + walletAddress} room={communityId} language={i18n.language}
                 cleanOnSend={cleanOnSend} toggleCleaning={() => setCleanOnSend(!cleanOnSend)}
                 clearReply={() => setReplyTo.complete(replyTo, null)}
@@ -1866,7 +1896,7 @@ export function CommunityChat({ communityId, community, membership, isMember, me
                       onChange={(e) => {
                         const file = e.target.files?.[0];
                         e.target.value = '';
-                        if (file) void handleImageFile(file);
+                        if (file) handleImageFile(file);
                       }}
                     />
                     <Button
@@ -1889,7 +1919,7 @@ export function CommunityChat({ communityId, community, membership, isMember, me
                       voiceMaxSeconds={VOICE_RECORDING_SECONDS}
                       onVoice={(blob, duration) => { void handleVoiceRecordingComplete(blob, duration); }}
                       onVideo={(file) => { void handleVideoNote(file); }}
-                      disabled={!isAuthenticated || slowModeRemaining > 0}
+                      disabled={!isAuthenticated || !!pendingMedia || slowModeRemaining > 0}
                     />
                   </>
                 )}
@@ -1897,7 +1927,7 @@ export function CommunityChat({ communityId, community, membership, isMember, me
                   variant="ghost"
                   size="icon"
                   onClick={handleSend}
-                  disabled={!newMessage.trim() || slowModeRemaining > 0}
+                  disabled={imageUploading || (!pendingMedia && !newMessage.trim()) || slowModeRemaining > 0}
                   className={`h-8 text-zinc-400 hover:text-white hover:bg-zinc-700 ${slowModeRemaining > 0 ? 'w-auto min-w-8 px-1.5' : 'w-8'}`}
                   title={slowModeRemaining > 0
                     ? t('communities.chat.slowModeWait', {
