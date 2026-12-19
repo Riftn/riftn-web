@@ -86,6 +86,24 @@ describe('auto-translate', () => {
     expect(invoke).toHaveBeenCalledTimes(1);
   });
 
+  it.each([false, true])('keeps English wording when the source matches the target (cached: %s)', async (cached) => {
+    const text = cached ? 'The meeting starts at noon today.' : 'The meeting starts at noon tomorrow.';
+    const rewrite = 'The meeting begins at midday.';
+    localStorage.setItem('user-preferred-language', 'en');
+    if (cached) {
+      localStorage.setItem('dehub-translation-cache-v5', JSON.stringify([
+        [`${text}-en`, { translated: rewrite, sourceLang: 'unknown', lang: 'en-US' }],
+      ]));
+    }
+    invoke.mockResolvedValue({ data: { translatedText: rewrite, detectedLanguage: { language: 'en-US' } }, error: null });
+    const { useTranslation } = await import('@/components/app/TranslatableText');
+    const { result } = renderHook(() => useTranslation(text, false));
+
+    await act(async () => { await result.current.handleTranslate(); });
+    expect(result.current.isTranslated).toBe(false);
+    expect(invoke).toHaveBeenCalledTimes(cached ? 0 : 1);
+  });
+
   it('recognizes an unlabelled echo of a chat line already in the reader language', async () => {
     localStorage.setItem('user-preferred-language', 'en');
     const text = 'Yes, I should have a bitter coffee.';

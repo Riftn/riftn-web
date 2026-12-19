@@ -1233,8 +1233,8 @@ export function useTranslation(
       if (looksLikeTranslationGarbage(cached.translated) || hasUnexpectedHan(text, cached.translated, targetLang)) {
         translationCache.delete(cacheKey);
         schedulePersist();
-      } else if (isNoOpTranslation(cached.translated, text)) {
-        const alreadyInLanguage = isChat && inTargetLanguage(cached.sourceLang);
+      } else if (isOwnLanguage(cached.lang || cached.sourceLang, targetLang) || isNoOpTranslation(cached.translated, text)) {
+        const alreadyInLanguage = isChat && inTargetLanguage(cached.lang || cached.sourceLang);
         if (!isChat || silent || alreadyInLanguage) {
           setSourceLang(alreadyInLanguage ? targetLang : cached.sourceLang);
           if (!isChat || alreadyInLanguage) setHeardLang(targetLang);
@@ -1293,14 +1293,15 @@ export function useTranslation(
       // on a change that never happened — on a feed whose posts match the
       // reader's language, which is most of them, every post looked translated
       // and none of them were.
-      if (data.sameLanguage === true || isNoOpTranslation(translated, text)) {
-        const alreadyInLanguage = data.sameLanguage === true || (isChat && inTargetLanguage(reported));
+      const sameLanguage = data.sameLanguage === true || isOwnLanguage(reported, targetLang);
+      if (sameLanguage || isNoOpTranslation(translated, text)) {
+        const alreadyInLanguage = sameLanguage || (isChat && inTargetLanguage(reported));
         const source = isChat && alreadyInLanguage ? targetLang : detected;
-        if (!isChat || silent || alreadyInLanguage) cacheTranslation(cacheKey, { translated, sourceLang: source });
+        if (!isChat || silent || alreadyInLanguage) cacheTranslation(cacheKey, { translated: text, sourceLang: source });
         if (current()) {
           setSourceLang(source);
           // Nothing to translate: stop offering Translate for it.
-          if (data.sameLanguage === true || alreadyInLanguage) setHeardLang(targetLang);
+          if (alreadyInLanguage) setHeardLang(targetLang);
           if (isChat) showChatNoOp(alreadyInLanguage);
         }
         return;
