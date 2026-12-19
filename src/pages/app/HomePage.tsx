@@ -59,15 +59,9 @@ import { preloadRoute } from '@/lib/route-preload';
 import { warmPostPage } from '@/lib/preload-post-page';
 
 
-// Feed components. HomeFeed is the tab every visit opens on, so it stays a
-// static import; the other seven are lazy chunks. This page is on every
-// visitor's boot path (PersistentPageCache imports it statically), and the
-// feeds barrel used to put all eight tabs' code in the entry bundle for a
-// visitor who may never leave the first one. Tabs stay instant in practice:
-// the chunks are warmed two seconds after the home feed, alongside the data
-// prefetch below, so a tap after that finds them in cache. Direct file
-// imports, not the barrel — the barrel would drag the other seven back in.
-import { HomeFeed } from '@/components/app/feeds/HomeFeed';
+// Keep the cards behind the same boundary as the covered feed. The page,
+// welcome panel and navigation stay interactive while the cards load.
+import { HomeFeed } from '@/lib/home-feed-code';
 import { useWelcomeFocus } from '@/hooks/use-welcome-focus';
 import { FeedBodySkeleton } from '@/components/app/PageSkeletons';
 import { closeCommentsSplit } from '@/lib/comments-split';
@@ -1351,7 +1345,9 @@ export default function HomePage() {
         {shouldMountFeed('home') && (
           <div style={{ display: deferredTab === 'home' && !searchQuery ? 'block' : 'none' }}>
             <CachedPageActiveContext.Provider value={pageActive && deferredTab === 'home'}>
+            <Suspense fallback={<FeedBodySkeleton />}>
             {welcomeFocused && (!pageActive || location.pathname === '/') && !pinnedPostId && activeTab === 'home' ? <FeedBodySkeleton /> : <MemoHomeFeed topicsHost={activeTab === 'home' ? topicsHost : null} scrollerVisible={pageActive && activeTab === 'home' && !searchOpen} active={deferredTab === 'home'} shuffleKey={refreshKey} isRefreshing={isRefreshing} showFilters={showHomeFilters && deferredTab === 'home'} pinnedPostId={pinnedPostId} filtersPortalRef={isCollapsed && globalFeedNav?.filtersPortalElement ? globalFeedNav.filtersPortalElement : homeFiltersRef} chipsPortalRef={isCollapsed && globalFeedNav?.chipsPortalElement ? globalFeedNav.chipsPortalElement : homeChipsRef} />}
+            </Suspense>
             </CachedPageActiveContext.Provider>
           </div>
         )}
