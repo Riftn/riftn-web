@@ -108,25 +108,24 @@ async function audit() {
 async function winterAudit() {
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, locale: 'en-GB' });
   console.log('Winter revision', (await (await page.request.get(origin + '/version.json')).json()).id);
-  await page.goto(origin + '/app/settings?tab=appearance', { waitUntil: 'domcontentloaded' });
-  const picker = page.getByRole('button', { name: /winter|christmas/i }).filter({ has: page.locator('[data-theme-option]') }).first();
-  report.picker = await picker.waitFor({ timeout: 15000 }).then(() => true, () => false);
-  if (report.picker) {
-    await picker.click();
-    await page.locator('html[data-theme=winter] [data-winter-sky]').waitFor();
-    await page.waitForTimeout(1400);
-    await page.locator('[data-desktop-left-rail] a[href="/app"]').first().click();
-  } else {
-    await page.screenshot({ path: 'performance-results/guest-settings.png' });
-    await page.goto(origin + '/app', { waitUntil: 'domcontentloaded' });
-  }
+  await page.goto(origin + '/app', { waitUntil: 'domcontentloaded' });
   await page.getByRole('button', { name: /^View .+'s profile$/ }).first().waitFor({ timeout: 45000 });
+  // The guest session resets stored appearance at startup. Use the same
+  // theme setter as the picker once the public feed has mounted.
+  await page.locator('[data-feed-item]').first().evaluate(post => {
+    const key = Object.keys(post).find(name => name.startsWith('__reactFiber$'));
+    for (let node = post[key]; node; node = node.return) {
+      const appearance = node.memoizedProps?.value;
+      if (typeof appearance?.setTheme === 'function' && typeof appearance.themeChoice === 'string') {
+        appearance.setTheme('winter');
+        return;
+      }
+    }
+    throw new Error('Missing theme provider on the public feed');
+  });
+  await page.locator('html[data-theme=winter] [data-winter-sky]').waitFor({ timeout: 10000 });
   await page.waitForTimeout(2500);
   report.winterSky = await page.locator('html[data-theme=winter] [data-winter-sky]').isVisible();
-  if (!report.winterSky) {
-    console.log('Winter CSS inspection only. The guest account has no Winter setting.');
-    await page.evaluate(() => { document.documentElement.dataset.theme = 'winter'; });
-  }
   const capture = async name => {
     await page.screenshot({ path: 'performance-results/winter-' + name + '.jpg', quality: 90 });
     const data = await page.evaluate(() => {
@@ -168,7 +167,8 @@ async function winterAudit() {
   await page.waitForTimeout(700);
   await page.setViewportSize({ width: 390, height: 844 });
   await page.waitForTimeout(1800);
-  await capture('phone');
+  const phone = await capture('phone');
+  report.mobileNav = phone.layers.some(layer => layer.some(([color]) => color === 'rgb(22, 52, 77)'));
   const menu = page.getByRole('button', { name: 'Toggle menu', exact: true }).first();
   if (await menu.isVisible()) {
     await menu.click();
@@ -184,6 +184,7 @@ try {
   await audit();
   assert.deepEqual(report.originalGlass, [true, true], 'Compare Winter posts and panels with original glass');
   assert.ok(report.winterSky, 'Winter sky visible after choosing the theme');
+  assert.ok(report.mobileNav, 'Winter navigation has an opaque backing');
 } finally {
   console.log(JSON.stringify(report));
   await mkdir('performance-results', { recursive: true });
