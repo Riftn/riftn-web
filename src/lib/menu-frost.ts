@@ -8,8 +8,9 @@
  * for canvas `filter` blur, which Safari does not support.
  */
 
+// Winter Drops uses the solid menu background without an animated layer.
 export const MENU_FROST_THEMES = [
-  'glass', 'cosmic', 'hazy', 'swarms', 'lavalamp', 'winter', 'war', 'osaka', 'jungle', 'island', 'hacker', 'horror',
+  'glass', 'cosmic', 'hazy', 'swarms', 'lavalamp', 'war', 'osaka', 'jungle', 'island', 'hacker', 'horror',
 ] as const;
 
 export type FrostKind = 'winter' | 'hazy' | 'osaka' | 'jungle' | 'plain';
