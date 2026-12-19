@@ -31,10 +31,15 @@ async function welcome(trial) {
     });
     observer.observe(document, { childList: true, subtree: true });
   }, trial);
-  await cdp.send('Tracing.start', { categories: 'devtools.timeline,blink.user_timing,toplevel,blink.animations' });
+  await cdp.send('Performance.enable', { timeDomain: 'threadTicks' });
+  const metrics = async () => Object.fromEntries((await cdp.send('Performance.getMetrics')).metrics.map(m => [m.name, m.value]));
+  const initial = await metrics();
+  await cdp.send('Tracing.start', { categories: 'devtools.timeline,disabled-by-default-devtools.timeline,blink.user_timing,toplevel,blink.animations' });
   await page.goto(origin + '/', { waitUntil: 'domcontentloaded' });
   await page.locator('[data-desktop-left-rail] a').first().waitFor({ state: 'visible', timeout: 45000 });
   await page.waitForTimeout(1700);
+  const final = await metrics();
+  const cpu = Object.fromEntries(['TaskDuration', 'LayoutDuration', 'RecalcStyleDuration', 'ScriptDuration'].map(k => [k, Math.round(1000 * (final[k] - initial[k]))]));
   const finished = new Promise(resolve => cdp.once('Tracing.tracingComplete', resolve));
   await cdp.send('Tracing.end');
   await finished;
@@ -54,7 +59,7 @@ async function welcome(trial) {
       animationEvents: nested.filter(s => s.name === 'EventDispatch' && s.args?.data?.type === 'animationstart').length };
   });
   await page.close();
-  return { trial, ...result, tasks };
+  return { trial, ...result, cpu, tasks };
 }
 
 async function audit() {
