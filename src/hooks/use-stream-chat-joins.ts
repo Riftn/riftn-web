@@ -58,7 +58,23 @@ export function appendMoment(rows: StreamActivity[], event: StreamActivity): Str
   return capMoments(uniqueStreamJoins([...rows, event]));
 }
 
-const isMoment = (a: StreamActivity) => a.type === 'join' || a.type === 'gift';
+const isMoment = (a: StreamActivity) => a.type === 'join' || a.type === 'gift' || (a.type === 'reaction' && !!a.reactionEmoji);
+
+/**
+ * Everything a viewer coming back to the live should see again: arrivals and
+ * tips, plus the like lines ("sent 10x ❤️"). Likes are asked for on their own
+ * page so a tapping crowd can't push the joins and tips out of the 200 lines.
+ */
+export async function loadChatMoments(streamId: string): Promise<StreamActivity[]> {
+  const [main, likes] = await Promise.all([
+    getStreamActivities(streamId, { unit: 200, exclude: ['REACTION', 'MESSAGE', 'LEFT'] }),
+    getStreamActivities(streamId, { unit: 200, type: 'REACTION' }).catch(() => ({ result: [] as StreamActivity[] })),
+  ]);
+  const ordered = uniqueStreamJoins([...main.result, ...likes.result].filter(isMoment));
+  // Recorded taps from one burst become one growing line, the way they looked live.
+  return ordered.reduce<StreamActivity[]>((rows, moment) =>
+    moment.type === 'reaction' ? appendMoment(rows, moment) : [...rows, moment], []);
+}
 
 /** The same event, seen once in the initial request and once from the socket. */
 function alreadyRecorded(history: StreamActivity[], event: StreamActivity): boolean {
@@ -175,11 +191,10 @@ export function useStreamChatJoins(streamId?: string, offline = false) {
         timestamp: new Date().toISOString(),
       });
     });
-    getStreamActivities(streamId, { unit: 200 }).then(({ result }) => {
+    loadChatMoments(streamId).then((history) => {
       if (cancelled) return;
-      const history = result.filter(isMoment);
       const fresh = pending.filter((event) => !alreadyRecorded(history, event));
-      setState({ streamId, joins: capMoments(fresh.reduce(appendMoment, uniqueStreamJoins(history))) });
+      setState({ streamId, joins: capMoments(fresh.reduce(appendMoment, history)) });
     }).catch(() => {
       if (!cancelled) setState({ streamId, joins: capMoments(pending.reduce<StreamActivity[]>(appendMoment, [])) });
     }).finally(() => { loaded = true; });
