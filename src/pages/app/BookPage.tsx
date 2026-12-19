@@ -303,12 +303,16 @@ export default function BookPage() {
             actions={<IslandAction label={tx('share')} onClick={share}><Share2 className="h-4 w-4" /></IslandAction>}
           />
           <PageBody className="px-3 pb-16">
+            {/* One wrapper so System themes' reset of the body's child gaps
+                doesn't glue the description, perks and chapters together. */}
+            <div data-books-body>
             <div className="pt-2">{header}</div>
             {book?.description ? <p className="mt-5 whitespace-pre-line text-[15px] leading-relaxed text-zinc-300">{book.description}</p> : null}
             {authorTools}
             {v?.isAuthor && stats ? <BookEarnings stats={stats} /> : null}
             {phone ? <div className="mt-5">{side}</div> : null}
             {chapters}
+            </div>
           </PageBody>
         </div>
         {!phone && side ? <aside className="sticky top-4 hidden h-fit w-[300px] shrink-0 pt-3 lg:block">{side}</aside> : null}

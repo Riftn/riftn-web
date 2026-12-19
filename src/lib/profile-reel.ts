@@ -16,6 +16,8 @@ import type { ShortVideo, ReelPost } from '@/types/feed.types';
 import { asViewerSlide, mapToShortVideo } from '@/lib/short-video';
 import { buildFeedImageUrls } from '@/lib/media-url';
 import { isBrainrotPlayable } from '@/lib/brainrot-feed';
+import { extractReplayUrl } from '@/lib/live-replay';
+import { getMediaUrl } from '@/lib/api/dehub/core';
 
 type Row = Record<string, any>;
 
@@ -70,6 +72,16 @@ export function toReelShort(row: Row, index: number, bgId?: string | null): Shor
   if (isLockedFor(row)) {
     const cover = imagesOf(row)[0];
     return { ...base, title, description: '', reelPost: { kind: 'locked', cover } };
+  }
+
+  // A past live plays its saved replay full screen, like a video. A stream on
+  // air, or one whose replay is not saved yet, has no slide: it used to read as
+  // a "... is live" text poster.
+  if (row.postType === 'live') {
+    const replayUrl = extractReplayUrl(row.stream);
+    if (!replayUrl) return null;
+    const cover = getMediaUrl(row.stream?.thumbnail) || base.thumbnail;
+    return { ...base, videoUrl: replayUrl, hlsUrl: undefined, imageUrls: undefined, thumbnail: cover };
   }
 
   if (row.articleBody) {

@@ -96,6 +96,9 @@ export async function sealMediaForPeer(
   }
 }
 
+/** Progress and cancel for the file transfer itself. */
+type UploadTracking = { onProgress?: (percent: number) => void; signal?: AbortSignal };
+
 /**
  * Upload an attachment and create its message. Encrypted when the chat is,
  * otherwise exactly the old upload. The returned message carries the
@@ -119,11 +122,12 @@ export async function uploadDmMedia(
      * hold it to hand it over once the payment lands. The caption still is.
      */
     lockPrice?: number;
-  },
+  } & UploadTracking,
   deps: Partial<MediaSendDeps> = {},
 ): Promise<{ message: DmMessage; plain?: Blob }> {
   const d = { ...defaultDeps, ...deps };
-  const { peerAddress, caption, msgType, voiceDuration, replyTo, txHash, mediaOptions, destruct } = opts;
+  const { peerAddress, caption, msgType, voiceDuration, replyTo, txHash, mediaOptions, destruct, onProgress, signal } = opts;
+  const tracking = { ...(onProgress ? { onProgress } : {}), ...(signal ? { signal } : {}) };
   const lockPrice = opts.lockPrice && opts.lockPrice > 0 && msgType === 'media' ? opts.lockPrice : undefined;
 
   const sealed = lockPrice ? null : await sealMediaForPeer(file, { peerAddress, caption, msgType, voiceDuration, mediaOptions }, d);
@@ -136,6 +140,7 @@ export async function uploadDmMedia(
       txHash,
       encryptedKind: sealed.encryptedKind,
       ...(destruct ? { destruct } : {}),
+      ...tracking,
     });
     return {
       message: { ...sent, content: caption, encrypted: true, undecryptable: false, encMedia: sealed.descriptor },
@@ -153,6 +158,7 @@ export async function uploadDmMedia(
     ...(mediaOptions ? { mediaOptions } : {}),
     ...(destruct ? { destruct } : {}),
     ...(lockPrice ? { lockPrice } : {}),
+    ...tracking,
   });
   // The upload response echoes what we sent; keep the plaintext caption.
   const withOptions = mediaOptions && !sent.mediaOptions ? { ...sent, mediaOptions } : sent;
@@ -164,12 +170,12 @@ export async function uploadDmPhotos(
   files: File[],
   conversationId: string,
   senderId: string,
-  opts: { peerAddress?: string | null; caption: string; batchId: string; replyTo?: string; txHash?: string },
+  opts: { peerAddress?: string | null; caption: string; batchId: string; replyTo?: string; txHash?: string } & UploadTracking,
   deps: Partial<MediaSendDeps> = {},
 ): Promise<{ message: DmMessage; plaintext: Blob[] }> {
   const d = { ...defaultDeps, ...deps };
-  const { peerAddress, caption, batchId, replyTo, txHash } = opts;
-  const upload = { batchId, msgType: 'media' as const, replyTo, txHash };
+  const { peerAddress, caption, batchId, replyTo, txHash, onProgress, signal } = opts;
+  const upload = { batchId, msgType: 'media' as const, replyTo, txHash, ...(onProgress ? { onProgress } : {}), ...(signal ? { signal } : {}) };
   if (!peerAddress || !(await d.canEncrypt(peerAddress))) {
     if (isChatEncrypted(conversationId) || await wantsEncryptionTo(peerAddress)) {
       throw new Error('Could not encrypt the photo batch.');

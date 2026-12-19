@@ -81,6 +81,8 @@ import { useOwnLineTranslate, usePickedTranslate } from './own-line-translate';
 import { TranslateLanguagePicker, TranslateLanguageSheet } from './TranslateLanguagePicker';
 import { translateTarget } from '@/hooks/use-compose-translate';
 import { useMessages, useSendMessage, useDeleteConversation, getDeletedConversationIds, useCreateAndStart, messagesKeys, registerOpenConversation, createTransientBlobUrl, peerAddressForConversation, failedSendRetry, discardFailedSend } from '@/hooks/use-messages';
+import { DmUploadVeil } from './DmUploadVeil';
+import { isUploadAbort } from '@/lib/dm-upload-progress';
 import { SendStatus } from './SendStatus';
 import { UnreadMarker, UnreadJumpButton } from './UnreadJump';
 import { findUnreadAnchor, type UnreadAnchor } from '@/lib/chat-unread-anchor';
@@ -850,6 +852,11 @@ const MessageBubble = memo(function MessageBubble({
    * back until the send comes back with a real one.
    */
   const isUnsent = !!message.sendState || message._id.startsWith('temp-');
+  // Your own photo or video, dimmed with a filling line until it has gone.
+  // Only your lines get the wrapper, and they keep it, so nothing reloads.
+  const withUploadVeil = (media: ReactNode) => isOwnMessage
+    ? <DmUploadVeil clientKey={message.clientKey ?? message._id} sending={message.sendState === 'sending'}>{media}</DmUploadVeil>
+    : media;
   // You edit what you typed; it goes out in their language again on save.
   const editSource = (sentPair ? sentPair.content : message.content) || '';
   const [draftText, setDraftText] = useDraftState(`dm:edit:${message._id}`, editSource);
@@ -1530,6 +1537,7 @@ const MessageBubble = memo(function MessageBubble({
                   <p className="px-2 text-sm text-muted-foreground">{_copy("copy.ca1844969742", { defaultValue: "Unavailable" })}</p>
                 ) : plainPhotos ? (
                   <>
+                    {withUploadVeil(
                     <div className={photoGridClass} data-dm-album>
                       {plainPhotos.map(photo => {
                         const url = getMediaUrl(photo.url) || photo.url;
@@ -1537,7 +1545,7 @@ const MessageBubble = memo(function MessageBubble({
                           label={_copy("copy.f9c984552075", { defaultValue: "Shared image" })}
                           onClick={(album) => openPlainPhoto(url, album)} />;
                       })}
-                    </div>
+                    </div>)}
                     {message.content && (
                       <p dir="auto" className="text-sm mt-1 break-words whitespace-pre-wrap text-left">
                         {renderChatTextWithLinks(isTranslated ? translatedText : message.content)}
@@ -1608,14 +1616,14 @@ const MessageBubble = memo(function MessageBubble({
                     ) : (primaryMedia?.type === 'video' || primaryMedia?.mimeType?.startsWith('video/')) && message.mediaOptions?.round && !message.destruct ? (
                       <RoundVideoNote src={getMediaUrl(primaryMediaUrl) || primaryMediaUrl} />
                     ) : primaryMedia?.type === 'video' || primaryMedia?.mimeType?.startsWith('video/') ? (
-                      <DmVideoBubble
+                      withUploadVeil(<DmVideoBubble
                         messageId={message._id}
                         src={getMediaUrl(primaryMediaUrl) || primaryMediaUrl}
                         options={message.mediaOptions}
                         mine={isOwnMessage}
                         destruct={message.destruct}
                         onViewed={() => { void markDmMessageViewed(message._id).catch(() => undefined); }}
-                      />
+                      />)
                     ) : primaryMedia?.type === 'audio' || primaryMedia?.mimeType?.startsWith('audio/') ? (
                       <VoiceMessagePlayer
                         audioUrl={getMediaUrl(primaryMediaUrl) || primaryMediaUrl}
@@ -1631,12 +1639,12 @@ const MessageBubble = memo(function MessageBubble({
                       />
                     ) : (
                     <DmTimeLeft destruct={message.destruct}>
-                      <SettledImg
+                      {withUploadVeil(<SettledImg
                         src={getMediaUrl(primaryMediaUrl)!}
                         alt={_copy("copy.f9c984552075", { defaultValue: "Shared image" })}
                         className="max-w-full max-h-64 rounded-lg object-cover cursor-zoom-in"
                         onClick={() => openPlainPhoto(getMediaUrl(primaryMediaUrl)!)}
-                      />
+                      />)}
                     </DmTimeLeft>
                     )}
                     {/* Driven by the same hook as a text message, not by
@@ -3501,6 +3509,8 @@ export function DirectMessageChat({ conversation, onBack, fullscreen = false, in
           const reason = sentFile && (err as { status?: number } | null)?.status === 413
             ? fileTooBigMessage(dmLimitFor(sentFile))
             : err instanceof Error && err.message ? err.message : '';
+          // Cancelled with the X on the photo: nothing went wrong.
+          if (isUploadAbort(err)) return true;
           toast.error(reason || _copy("copy.66b8e077d85f", { defaultValue: "Failed to send message" }), { id: 'dm-send-failed' });
           // The composer already let go of the text; it lives on the bubble now.
           return true;

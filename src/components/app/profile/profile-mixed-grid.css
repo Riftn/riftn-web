@@ -166,7 +166,8 @@ html[data-theme='hazy'] [data-profile-mixed-grid] {
 [data-profile-mixed-grid] .pmg-poster .pmg-grip-chip { color: var(--pmg-ink); background: var(--pmg-glass); border-color: var(--pmg-glass-line); }
 /* What sat in that corner makes room. */
 [data-profile-mixed-grid] .pmg-tile[data-grip] .pmg-views { right: 32px; bottom: 9px; }
-[data-profile-mixed-grid] .pmg-tile[data-grip] .pmg-audio-title { right: 32px; }
+[data-profile-mixed-grid] .pmg-tile[data-grip] .pmg-audio-title,
+[data-profile-mixed-grid] .pmg-tile[data-grip] .pmg-audio-facts { right: 32px; }
 [data-profile-mixed-grid] .pmg-tile[data-reorder-dragging] { border-radius: 10px; box-shadow: 0 14px 30px rgba(0, 0, 0, 0.45); cursor: grabbing; }
 [data-profile-mixed-grid] .pmg-tile[data-reorder-dragging] .pmg-grip { cursor: grabbing; }
 [data-profile-mixed-grid] .pmg-tile[data-reorder-dragging] .pmg-grip-chip { color: #111; background: #fff; border-color: #fff; }
@@ -202,16 +203,18 @@ html[data-theme='hazy'] [data-profile-mixed-grid] {
 }
 [data-profile-mixed-grid] .pmg-lock svg { width: 1.7em; height: 1.7em; }
 
-/* Audio: square cover over its own blur, then a short waveform and the title. */
+/* Audio: a record whose label is the cover art (or the poster's photo),
+   over a blurred copy of the same picture, then plays + length and title. */
 [data-profile-mixed-grid] .pmg-audio { background: #111; }
 [data-profile-mixed-grid] .pmg-audio-blur {
   position: absolute;
   inset: -12%;
   background-size: cover;
   background-position: center;
-  filter: blur(12px) brightness(0.55) saturate(1.2);
+  filter: blur(12px) brightness(0.58) saturate(1.2);
 }
 [data-profile-mixed-grid] .pmg-audio-blur--empty { background: linear-gradient(160deg, #2a2440, #0e0c16); filter: none; }
+/* Square cover, still used by link cards (Spotify) in GridCardTile. */
 [data-profile-mixed-grid] .pmg-audio-cover {
   position: absolute;
   left: 50%;
@@ -226,18 +229,57 @@ html[data-theme='hazy'] [data-profile-mixed-grid] {
   place-items: center;
 }
 [data-profile-mixed-grid] .pmg-audio-cover svg { width: 40%; height: 40%; opacity: 0.7; }
-[data-profile-mixed-grid] .pmg-wave {
+[data-profile-mixed-grid] .pmg-vinyl {
+  position: absolute;
+  left: 50%;
+  top: 12%;
+  width: 68%;
+  aspect-ratio: 1;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background:
+    repeating-radial-gradient(circle at center, #0b0b0b 0 2px, #151515 2px 3px);
+  box-shadow: 0 0.6em 1.6em rgba(0, 0, 0, 0.5), inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+  display: grid;
+  place-items: center;
+}
+[data-profile-mixed-grid] .pmg-vinyl::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: linear-gradient(120deg, rgba(255, 255, 255, 0.12), transparent 40%, transparent 60%, rgba(255, 255, 255, 0.06));
+  pointer-events: none;
+}
+[data-profile-mixed-grid] .pmg-vinyl-label {
+  position: relative;
+  width: 40%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #1c1c1f center / cover;
+  display: grid;
+  place-items: center;
+}
+[data-profile-mixed-grid] .pmg-vinyl-label::after {
+  content: "";
+  width: 16%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #000;
+}
+[data-profile-mixed-grid] .pmg-vinyl-label svg { position: absolute; width: 45%; height: 45%; opacity: 0.75; color: #fff; }
+[data-profile-mixed-grid] .pmg-audio-facts {
   position: absolute;
   left: 0.75em;
   right: 0.75em;
-  bottom: 2.4em;
-  height: 1.9em;
-  display: flex;
-  align-items: center;
-  gap: 0.2em;
+  bottom: 2.35em;
+  font-size: 0.95em;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.72);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
-[data-profile-mixed-grid] .pmg-wave i { flex: 1; border-radius: 1em; background: #fff; opacity: 0.9; }
-[data-profile-mixed-grid] .pmg-wave i:nth-child(n + 8) { opacity: 0.35; }
 [data-profile-mixed-grid] .pmg-audio-title {
   position: absolute;
   left: 0.75em;
