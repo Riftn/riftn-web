@@ -33,33 +33,42 @@ describe('Winter', () => {
     }
     expect(source('pages/app/SinglePostPage.tsx').match(/data-post-page/g)).toHaveLength(3);
     expect(source('components/app/post-stage/PostStagePhone.tsx')).toContain('data-post-page');
-    expect(css).toContain('--tint-card: var(--tint-bento)');
     expect(css).not.toContain('html[data-theme="winter"] [data-feed-item] {');
-    const compactPane = css.indexOf('--winter-pane: linear-gradient(var(--theme-control-fill), var(--theme-control-fill))');
-    expect(compactPane).toBeGreaterThan(0);
-    expect(css.indexOf('--winter-pane: linear-gradient(#0c2035, #0c2035)')).toBeGreaterThan(compactPane);
     expect(css).toContain('[data-winter-snow] { z-index: -1; }');
     expect(source('App.tsx')).toContain('path="/arcade/santa-dash"');
 
     expect(source('pages/app/SettingsPage.tsx')).toContain("navigate('/arcade/santa-dash'");
   });
 
-  it('shares the Winter pane across the page kit, posts, side panels and inbox', () => {
-    const glass = source('styles/glass-surfaces.css').split("html[data-theme='winter']:not(#_)")[1].split('}')[0];
-    for (const hook of ['data-page-bento', 'data-feed-item', 'data-feed-list-item', 'data-side-panel', 'data-kit-section', 'data-tv-stage', 'data-stage-surface', 'data-shorts-panel']) {
-      expect(glass).toContain(`[${hook}]`);
-    }
-    expect(glass).toContain('background: var(--winter-pane)');
-    expect(glass).toContain('backdrop-filter: var(--tint-glass-blur)');
-    expect(glass).toContain(':has([data-page-bento])');
+  it('puts Winter posts in the original clear desktop side panel rules', () => {
     const desktop = source('styles/desktop-kit.css');
-    expect(desktop).toContain('--g-pane: var(--winter-pane)');
+    expect(desktop).toContain("[data-theme='winter'] { --g-pane: transparent; }");
+    const selector = "[data-theme='winter'] :is([data-feed-item], [data-feed-list-item])";
+    const rules = desktop.split('}').filter(rule => rule.includes(selector));
+    expect(rules).toHaveLength(2);
+    for (const rule of rules) expect(rule).toContain('[data-side-panel]');
+    expect(rules[0]).toContain('background: var(--g-pane) !important');
+    expect(rules[0]).toContain('box-shadow: var(--g-pane-edge) !important');
+    expect(rules[1]).toContain('backdrop-filter: var(--g-blur) !important');
     expect(desktop).not.toContain("[data-theme='winter'] [data-feed-item] { --g-pane:");
+    for (const file of ['index.css', 'styles/glass-surfaces.css', 'styles/desktop-kit.css']) {
+      expect(source(file)).not.toContain('--winter-pane');
+      expect(source(file)).not.toContain('#0c2035');
+    }
     const inbox = source('styles/messages-cards.css');
-    expect(inbox).toContain('--mc-card: var(--winter-pane)');
-    expect(inbox).toContain('--mc-rim: var(--winter-rim)');
+    expect(inbox).toContain('--mc-pane: var(--g-pane,');
+    expect(inbox).toContain('--mc-rim: var(--g-pane-edge,');
     expect(inbox).not.toContain('rgb(9 26 44 / 0.62)');
-    expect(source('index.css')).toContain('--winter-pane: linear-gradient(#0c2035, #0c2035)');
+  });
+
+  it('backs the Winter navigation and phone menu independently of the cards', () => {
+    const nav = source('index.css').split('html[data-theme="winter"] :is([data-feed-nav], [data-kit-island], [data-feed-island-surface])')[1].split('}')[0];
+    expect(nav).toContain('--feed-nav-fill: #16344d');
+    expect(nav).toContain('--nav-glass-base: var(--feed-nav-fill)');
+    const menu = source('styles/menu-frost.css');
+    expect(menu).toContain("html[data-theme='winter'] [data-vaul-drawer][data-menu-frost]");
+    expect(menu).toContain('--menu-sheet-base: #16344d');
+    expect(menu.split('background: var(--menu-sheet-base, transparent) !important')).toHaveLength(3);
   });
 
   it('checks nested pages for local Winter panel overrides', () => {
