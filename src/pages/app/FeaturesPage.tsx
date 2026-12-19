@@ -98,6 +98,7 @@ import {
   MAX_FEATURE_ATTACHMENT_BYTES,
 } from '@/lib/feature-attachments';
 import { z } from 'zod';
+import { useRequestCommentScroll } from '@/components/app/features/useRequestCommentScroll';
 import { FeatureRequestComments } from '@/components/app/features/FeatureRequestComments';
 import { FeatureDeviceInfo } from '@/components/app/features/FeatureDeviceInfo';
 import { TopBuildersCard } from '@/components/app/features/TopBuildersCard';
@@ -318,6 +319,7 @@ function FeatureCard({
   voteDisabled,
   defaultCommentsOpen = false,
   focusCommentId = null,
+  scrollToComment,
 }: {
   feature: FeatureRequest;
   authorDisplayName?: string | null;
@@ -328,6 +330,7 @@ function FeatureCard({
   defaultCommentsOpen?: boolean;
   /** The comment that deep link was about, ringed once the thread is open. */
   focusCommentId?: string | null;
+  scrollToComment?: (row: Element) => void;
 }) {
   const { t: _copy } = _useCopy();
   const { t } = useI18n();
@@ -814,6 +817,7 @@ function FeatureCard({
                 featureTitle={feature.title}
                 featureAuthorAddress={feature.author_wallet_address}
                 focusCommentId={focusCommentId}
+                scrollToComment={scrollToComment}
                 isPrivate={!!feature.is_private}
               />
             </motion.div>
@@ -1315,6 +1319,7 @@ function BuildBoard() {
   const focusedRequestId = searchParams.get('request') ?? searchParams.get('feature');
   const { data: focusedRequest } = useFeatureRequest(authorWallet ? undefined : focusedRequestId);
   const focusedCommentId = searchParams.get('comment');
+  const scrollToComment = useRequestCommentScroll(locationKey, focusedCommentId);
   // A comment link implies the thread should be open, whether or not the row
   // that wrote the URL also said so.
   const focusedCommentsOpen = searchParams.get('comments') === '1' || !!focusedCommentId;
@@ -1773,6 +1778,7 @@ function BuildBoard() {
               voteDisabled={voteMutation.isPending}
               defaultCommentsOpen={focusedCommentsOpen}
               focusCommentId={focusedCommentId}
+              scrollToComment={scrollToComment}
             />
           </SharedTranslationProvider>
         </div>

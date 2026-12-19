@@ -169,6 +169,7 @@ export interface ThreadedCommentsProps<C extends ThreadedComment> {
   entityAuthorAddress: string;
   /** A comment a notification pointed at — ringed and forced into view. */
   focusCommentId?: string | null;
+  scrollToComment?: (row: Element) => void;
   labels: ThreadedCommentsLabels;
   /** A reaction is in flight; the thumbs wait for it. */
   busy: boolean;
@@ -216,6 +217,7 @@ export function ThreadedComments<C extends ThreadedComment>({
   onRetry,
   entityAuthorAddress,
   focusCommentId,
+  scrollToComment = bringIntoView,
   labels,
   busy,
   submitting,
@@ -332,8 +334,8 @@ export function ThreadedComments<C extends ThreadedComment>({
     const row = listRef.current?.querySelector(`[data-comment-id="${CSS.escape(focusCommentId)}"]`);
     if (!row) return;
     scrolledToRef.current = focusCommentId;
-    bringIntoView(row);
-  }, [focusCommentId, threads, expanded]);
+    scrollToComment(row);
+  }, [focusCommentId, threads, expanded, scrollToComment]);
 
   useEffect(() => () => {
     recorderRef.current?.stream.getTracks().forEach((track) => track.stop());
