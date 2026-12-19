@@ -94,7 +94,7 @@ function TypeBadge({ item }: { item: UnifiedFeedItem }) {
     : null;
   if (!kind) return null;
   return (
-    <span className="pointer-events-none absolute right-1.5 top-1.5 text-white [&_.fmt-wash]:opacity-0">
+    <span data-keep-dark className="pointer-events-none absolute right-1.5 top-1.5 text-white [&_.fmt-wash]:opacity-0">
       <FormatGlyph kind={kind} className="h-[18px] w-[18px] drop-shadow-[0_1px_1.5px_rgba(0,0,0,0.6)]" />
     </span>
   );
@@ -352,7 +352,7 @@ function FeedSearchResultsGrid({ tab, query, extras }: { tab: FeedSearchTab; que
               <button key={item.tokenId} ref={impressionRef(item.tokenId)} type="button" data-sr-tile style={tileDelay(i)} {...postTileMenuProps(() => videoMenuTarget(v))} onClick={() => open(item)} className="min-w-0 text-left">
                 <span className="relative block aspect-[16/10] overflow-hidden rounded-lg bg-white/[0.06]">
                   {v.thumbnail && <RevealImg src={v.thumbnail} />}
-                  {v.duration && <span className="absolute bottom-1 right-1 rounded bg-black/70 px-1 text-[10px] font-semibold text-white">{v.duration}</span>}
+                  {v.duration && <span data-keep-dark className="absolute bottom-1 right-1 rounded bg-black/70 px-1 text-[10px] font-semibold text-white">{v.duration}</span>}
                 </span>
                 <span className="mt-1 block truncate text-xs font-semibold text-white">{v.title}</span>
                 <span className="block truncate text-[11px] text-zinc-500">@{v.channel}</span>
