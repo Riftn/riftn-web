@@ -8,19 +8,25 @@
  * the same everywhere. The file is fetched the first time a gift lands, never
  * with the page.
  *
+ * On a wide desktop player the small gifts play centre stage: big in the
+ * middle of a dimmed picture, with who sent it in a glass banner on top,
+ * instead of in the bottom corner they were laid out for on a phone.
+ *
  * One plays at a time, in the order they arrive. Nothing here takes a tap, and
  * anyone who asked for less motion gets the tip card alone.
  */
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { cn } from '@/lib/utils';
+import dehubCoin from '@/assets/dehub-coin.png';
 import type { GiftCelebration } from '@/components/app/live/GiftAnimationOverlay';
 
 /** Bump when public/gift-show/engine.js changes, so nobody plays a stale copy. */
-export const GIFT_SHOW_ENGINE = '/gift-show/engine.js?v=1';
+export const GIFT_SHOW_ENGINE = '/gift-show/engine.js?v=2';
 /** The most gifts waiting their turn. Older ones give way in a flood. */
 const MAX_WAITING = 3;
 
-interface GiftShowOptions { name?: string; target?: { x: number; y: number }; lift?: number }
+interface GiftShowOptions { name?: string; target?: { x: number; y: number }; lift?: number; stage?: boolean }
 interface GiftShowEngine {
   GIFT_SECONDS: Record<string, number>;
   playGift(canvas: HTMLCanvasElement, key: string, opts?: GiftShowOptions): { done: Promise<void>; stop(): void };
@@ -34,6 +40,13 @@ function loadEngine(): Promise<GiftShowEngine | null> {
     engine = (import(/* @vite-ignore */ url) as Promise<GiftShowEngine>).catch(() => null);
   }
   return engine;
+}
+
+/** A desktop-sized screen and a landscape player: room to play the gift centre stage. */
+function wideStage(canvas: HTMLElement): boolean {
+  if (typeof window === 'undefined' || !window.matchMedia?.('(min-width: 1024px)').matches) return false;
+  const r = canvas.getBoundingClientRect();
+  return r.width > r.height * 1.2;
 }
 
 /** The middle of the streamer's picture inside `canvas`, when it is on screen. */
@@ -57,7 +70,10 @@ export function GiftShow({ items, lift = 0, className }: {
 }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const seen = useRef(new Set<string>());
-  const waiting = useRef<{ key: string; name?: string }[]>([]);
+  const waiting = useRef<GiftCelebration[]>([]);
+  const banner = useRef<HTMLDivElement>(null);
+  const [shown, setShown] = useState<GiftCelebration | null>(null);
+  const { t } = useTranslation();
   const playing = useRef<{ stop(): void } | null>(null);
   const alive = useRef(true);
   const liftRef = useRef(lift);
@@ -78,7 +94,7 @@ export function GiftShow({ items, lift = 0, className }: {
     if (!fresh.length) return;
     for (const item of fresh) seen.current.add(item.id);
     if (typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
-    for (const item of fresh) waiting.current.push({ key: item.tier.key, name: item.username });
+    for (const item of fresh) waiting.current.push(item);
     if (waiting.current.length > MAX_WAITING) waiting.current.splice(0, waiting.current.length - MAX_WAITING);
 
     const next = () => {
@@ -91,10 +107,22 @@ export function GiftShow({ items, lift = 0, className }: {
       playing.current = slot;
       void loadEngine().then(mod => {
         if (!alive.current || playing.current !== slot) return;
-        if (!mod || !mod.GIFT_SECONDS[job.key]) { playing.current = null; return next(); }
-        const run = mod.playGift(el, job.key, { name: job.name, target: streamerPoint(el), lift: liftRef.current });
+        const key = job.tier.key;
+        if (!mod || !mod.GIFT_SECONDS[key]) { playing.current = null; return next(); }
+        const stage = wideStage(el);
+        const run = mod.playGift(el, key, { name: job.username, target: streamerPoint(el), lift: liftRef.current, stage });
         slot.stop = run.stop;
+        if (stage) setShown(job);
+        // The banner leaves with the last half second of the gift.
+        const leave = stage ? setTimeout(() => {
+          const b = banner.current;
+          if (!b) return;
+          b.getAnimations().forEach(a => a.cancel());
+          b.animate([{ opacity: 1, transform: 'translate(-50%, 0)' }, { opacity: 0, transform: 'translate(-50%, -8px)' }],
+            { duration: 200, easing: 'cubic-bezier(0.45,0,0.1,1)', fill: 'forwards' });
+        }, Math.max(0, mod.GIFT_SECONDS[key] * 1000 - 450)) : undefined;
         void run.done.then(() => {
+          clearTimeout(leave);
           if (playing.current === slot) playing.current = null;
           next();
         });
@@ -103,7 +131,39 @@ export function GiftShow({ items, lift = 0, className }: {
     next();
   }, [items]);
 
-  return <canvas ref={canvas} aria-hidden data-live-gift-show className={cn('pointer-events-none absolute inset-0 z-30 h-full w-full', className)} />;
+  // Each centre-stage gift slides its banner in once.
+  useEffect(() => {
+    const b = banner.current;
+    if (!shown || !b) return;
+    b.getAnimations().forEach(a => a.cancel());
+    b.animate([{ opacity: 0, transform: 'translate(-50%, -8px)' }, { opacity: 1, transform: 'translate(-50%, 0)' }],
+      { duration: 280, delay: 120, easing: 'cubic-bezier(0.25,0.8,0.25,1)', fill: 'both' });
+  }, [shown]);
+
+  return (
+    <>
+      <canvas ref={canvas} aria-hidden data-live-gift-show className={cn('pointer-events-none absolute inset-0 z-30 h-full w-full', className)} />
+      <div
+        ref={banner}
+        aria-hidden
+        data-live-gift-banner
+        data-on-media
+        className="pointer-events-none absolute left-1/2 top-4 z-30 flex h-12 max-w-[calc(100%-1.5rem)] items-center gap-2.5 rounded-xl border border-white/15 bg-black/45 pl-2.5 pr-3.5 text-[15px] text-white opacity-0 backdrop-blur-md"
+        style={{ transform: 'translate(-50%, -8px)', willChange: 'transform, opacity' }}
+      >
+        {shown && (
+          <>
+            <img src={dehubCoin} alt="" className="h-7 w-7 shrink-0" />
+            <span className="truncate">
+              {shown.username && <span className="font-semibold">{shown.username} · </span>}
+              <span className="text-white/80">{t(shown.tier.labelKey, shown.tier.name)}</span>
+            </span>
+            <span className="shrink-0 font-extrabold tabular-nums">{shown.amount.toLocaleString()}</span>
+          </>
+        )}
+      </div>
+    </>
+  );
 }
 
 export default GiftShow;
