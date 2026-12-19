@@ -217,9 +217,8 @@ html[data-theme='light']:not(#_):not(#_) [data-glass-page] :is(button, a)[class*
   border-color: rgb(17 17 20 / 0.18) !important;
 }
 
-/* Minimal Light, phone top bar: the white Riftn mark sat on paper. Its paper
-   rule keyed on the old alt text and stopped matching when the alt changed. */
-html[data-theme='light'] :is([data-mobile-header], [data-island-logo]) img[src*='dehub-logo-compact'] {
+/* Vite can inline the white mark, so its URL may have no filename. */
+html[data-theme='light'] [data-mobile-header] [data-entry-logo] img {
   filter: invert(1) hue-rotate(180deg) brightness(0.9);
 }
 
