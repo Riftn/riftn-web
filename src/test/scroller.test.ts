@@ -12,6 +12,18 @@ import { LIGHT_PAIRS, SCROLLER_LIGHT, isLightChoice } from '@/lib/theme-light';
 
 const read = (path: string) => readFileSync(resolve(__dirname, '..', path), 'utf8');
 
+it('uses the original artwork without replacing the media navigation or its motion', () => {
+  const bar = read('components/app/MobileBottomNav.tsx');
+  expect(bar).not.toContain('MediaGlyph');
+  expect(bar).toContain("icon: Shorts, label: 'Shorts'");
+  expect(bar).toContain('media ? <Plus size={23}');
+  expect(bar).toContain('popNavGlyph(e.currentTarget)');
+  expect(read('components/app/feeds/ScrollerFeed.tsx')).toContain('cut-icons/message-envelope');
+  expect(read('components/app/profile/ScrollerProfileMenu.tsx')).toContain('cut-icons/menu');
+  expect(read('components/app/navigation/ImmersiveHeader.tsx')).toContain('cut-icons/add');
+  expect(read('styles/immersive-pages.css')).not.toContain('[data-kit-island-icon]');
+});
+
 it('keeps LIVE to rooms that are on air right now', () => {
   const room = { id: 'room', isLive: true, playbackUrl: 'room.m3u8' } as LiveStream;
   const replay = { id: 'new', isLive: false, replayUrl: 'new.mp4' } as LiveStream;

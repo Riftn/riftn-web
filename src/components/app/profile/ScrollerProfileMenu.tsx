@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ChevronRight, Menu } from 'lucide-react';
+import ChevronRight from '@/components/ui/cut-icons/next';
+import Menu from '@/components/ui/cut-icons/menu';
 import { useTranslation } from 'react-i18next';
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { useAuth } from '@/contexts/AuthContext';

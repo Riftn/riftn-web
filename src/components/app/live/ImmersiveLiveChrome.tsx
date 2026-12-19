@@ -25,7 +25,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
-import { ChevronDown } from 'lucide-react';
+import Next from '@/components/ui/cut-icons/next';
 import Users from "@/components/ui/cut-icons/communities";
 import { PostLikeIcon } from '@/components/app/cards/PostLikeIcon';
 import Volume2 from "@/components/ui/cut-icons/volume";
@@ -376,7 +376,7 @@ export function ImmersiveLiveChrome({
               aria-label={t('liveMini.minimiseHint', 'Keep watching while you browse')}
               className={CIRCLE}
             >
-              <ChevronDown className="h-[22px] w-[22px]" />
+              <Next className="h-[22px] w-[22px] rotate-90" />
             </button>
           ) : null}
           <button

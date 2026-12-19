@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { ArrowDown, ArrowUp, LayoutGrid, Pin, PinOff, X } from 'lucide-react';
+import { ArrowDown, ArrowUp, Pin, PinOff } from 'lucide-react';
+import LayoutGrid from '@/components/ui/cut-icons/apps';
+import X from '@/components/ui/cut-icons/close';
 import { NAV_ITEMS } from '@/constants/app.constants';
 import type { NavItem } from '@/types/app.types';
 import { useAuth } from '@/contexts/AuthContext';

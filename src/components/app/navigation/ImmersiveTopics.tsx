@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import ChevronLeft from '@/components/ui/cut-icons/back';
+import ChevronRight from '@/components/ui/cut-icons/next';
 import { SwipeableCarousel } from '../SwipeableCarousel';
 
 export function ImmersiveTopics({ children }: { children: ReactNode }) {

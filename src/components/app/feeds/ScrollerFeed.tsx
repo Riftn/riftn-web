@@ -5,7 +5,16 @@ import { useIsMobile } from '@/hooks/use-mobile';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ScrollerLive } from './ScrollerLive';
-import { Bell, Bookmark, Compass, House, MessageCircle, PanelLeft, Search, Settings, SquarePlus, User, UserRoundCheck } from 'lucide-react';
+import Bell from '@/components/ui/cut-icons/alerts';
+import Bookmark from '@/components/ui/cut-icons/save';
+import House from '@/components/ui/cut-icons/home';
+import MessageEnvelope from '@/components/ui/cut-icons/message-envelope';
+import Menu from '@/components/ui/cut-icons/menu';
+import Search from '@/components/ui/cut-icons/search';
+import Settings from '@/components/ui/cut-icons/settings-cog';
+import Plus from '@/components/ui/cut-icons/add';
+import User from '@/components/ui/cut-icons/profile';
+import Following from '@/components/ui/cut-icons/communities';
 import { useAuth } from '@/contexts/AuthContext';
 import { useUnifiedFeed } from '@/hooks/use-unified-feed';
 import { useDeHubLive, mapApiLiveStreamToLocal } from '@/hooks/use-dehub-feed';
@@ -110,9 +119,9 @@ function ScrollerSource({ following, postType, choose, showFilters, openLive }: 
     return () => window.removeEventListener('resize', centerTab);
   }, [centerTab, mobile, !!slides.length]);
   const links = [
-    ['explore', Compass, t('nav.explore')],
-    ['upload', SquarePlus, t('nav.create')],
-    ['messages', MessageCircle, t('nav.messages')],
+    ['explore', Search, t('nav.explore')],
+    ['upload', Plus, t('nav.create')],
+    ['messages', MessageEnvelope, t('nav.messages')],
     ['notifications', Bell, t('nav.notifications')],
     ['bookmarks', Bookmark, t('nav.bookmarks')],
     ['profile', User, t('nav.profile')],
@@ -136,7 +145,7 @@ function ScrollerSource({ following, postType, choose, showFilters, openLive }: 
       <div className="scroller-brand">
         {liveButton}
         <button className="scroller-collapse" onClick={() => setCompact(v => !v)}
-          aria-expanded={!compact} aria-label={t('copy.041aefc44394', 'Toggle sidebar')}><PanelLeft size={19} /></button>
+          aria-expanded={!compact} aria-label={t('copy.041aefc44394', 'Toggle sidebar')}><Menu size={19} /></button>
       </div>
       <form role="search" onSubmit={e => {
         e.preventDefault();
@@ -151,7 +160,7 @@ function ScrollerSource({ following, postType, choose, showFilters, openLive }: 
         <House /><span>{t('filters.forYou')}</span>
       </button>
       <button onClick={followFeed} aria-pressed={following} title={t('filters.following')} aria-label={t('filters.following')}>
-        <UserRoundCheck /><span>{t('filters.following')}</span>
+        <Following /><span>{t('filters.following')}</span>
       </button>
       {links.map(([path, Icon, label]) => (
         <Link key={path} to={'/app/' + path} aria-label={label} title={label}><Icon /><span>{label}</span></Link>

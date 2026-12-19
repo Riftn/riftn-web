@@ -1,7 +1,11 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
-import { ChevronUp, RefreshCw, UserRound, Video, X } from 'lucide-react';
+import Next from '@/components/ui/cut-icons/next';
+import RefreshCw from '@/components/ui/cut-icons/refresh';
+import UserRound from '@/components/ui/cut-icons/profile';
+import Video from '@/components/ui/cut-icons/video';
+import X from '@/components/ui/cut-icons/close';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { buildAvatarUrl } from '@/lib/media-url';
 import { useAuth } from '@/contexts/AuthContext';
@@ -90,7 +94,7 @@ export function ScrollerLive({ onClose }: { onClose: () => void }) {
               <span className="rounded bg-[#db1250] px-1.5 text-[10px] font-extrabold text-white">{t('feed.live').toUpperCase()}</span>
               <span className="max-w-full truncate text-[13px] font-semibold text-white">{rooms[0].title || rooms[0].streamer}</span>
             </span>
-            <ChevronUp size={18} />
+            <Next size={18} className="-rotate-90" />
           </button>}
           <button type="button" aria-label={t('common.close')} className="scroller-live-back" onClick={onClose}><X /></button>
         </div>
