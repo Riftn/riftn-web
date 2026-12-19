@@ -8,6 +8,55 @@ const browser = await chromium.launch();
 const origin = 'https://riftn.com';
 const report = { runs: [], errors: [] };
 
+// Compare the same cold welcome visit with and without placeholder animation.
+// The trial stylesheet exists only in this page's fresh browser context.
+async function welcome(trial) {
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, locale: 'en-GB' });
+  const cdp = await page.context().newCDPSession(page);
+  const events = [];
+  cdp.on('Tracing.dataCollected', batch => events.push(...batch.value));
+  page.on('pageerror', error => report.errors.push(error.message));
+  await page.addInitScript(trial => {
+    window.starts = {};
+    window.addEventListener('animationstart', e => {
+      window.starts[e.animationName] = (window.starts[e.animationName] || 0) + 1;
+    }, true);
+    if (!trial) return;
+    const observer = new MutationObserver(() => {
+      if (!document.head) return;
+      observer.disconnect();
+      const style = document.createElement('style');
+      style.textContent = '@media (min-width:1024px){html[data-feed-loading="on"] :is(.bskel-wash,.home-skeleton-block){animation:none}}';
+      document.head.appendChild(style);
+    });
+    observer.observe(document, { childList: true, subtree: true });
+  }, trial);
+  await cdp.send('Tracing.start', { categories: 'devtools.timeline,blink.user_timing,toplevel,blink.animations' });
+  await page.goto(origin + '/', { waitUntil: 'domcontentloaded' });
+  await page.locator('[data-desktop-left-rail] a').first().waitFor({ state: 'visible', timeout: 45000 });
+  await page.waitForTimeout(1700);
+  const finished = new Promise(resolve => cdp.once('Tracing.tracingComplete', resolve));
+  await cdp.send('Tracing.end');
+  await finished;
+  const result = await page.evaluate(() => ({
+    cover: document.documentElement.dataset.feedLoading, starts: window.starts,
+    placeholders: document.querySelectorAll('.home-skeleton-block').length,
+    animated: document.getAnimations().length, mount: performance.getEntriesByName('home-render-start')[0]?.startTime,
+  }));
+  const mark = events.find(e => e.name === 'home-render-start');
+  assert.ok(mark && result.cover === 'on');
+  const main = events.filter(e => e.pid === mark.pid && e.tid === mark.tid && e.dur);
+  const tasks = main.filter(e => e.name === 'RunTask' && e.dur > 10000).map(e => {
+    const nested = main.filter(s => s.ts >= e.ts && s.ts < e.ts + e.dur);
+    const sum = name => Math.round(nested.reduce((n, s) => n + (s.name === name ? s.dur : 0), 0) / 1000);
+    return { start: Math.round((e.ts - mark.ts) / 1000), ms: Math.round(e.dur / 1000), cpu: Math.round(e.tdur / 1000),
+      style: sum('UpdateLayoutTree'), layout: sum('Layout'), paint: sum('Paint'),
+      animationEvents: nested.filter(s => s.name === 'EventDispatch' && s.args?.data?.type === 'animationstart').length };
+  });
+  await page.close();
+  return { trial, ...result, tasks };
+}
+
 async function audit() {
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, locale: 'en-GB' });
   const version = async () => (await (await page.request.get(origin + '/version.json')).json()).id;
@@ -96,6 +145,8 @@ async function audit() {
     report.sidebarWidths.push(await rail.evaluate(el => el.offsetWidth));
   }
   assert.ok(report.sidebarWidths[0] < report.sidebarWidths[1], 'Sidebar did not collapse and expand');
+  report.welcome = [];
+  for (const trial of [false, true, true, false, false, true]) report.welcome.push(await welcome(trial));
   assert.equal(await version(), report.revision, 'Production changed during the test');
   const peaks = report.runs.filter(r => Math.min(r.from, r.to) === 710).map(r => r.peak).sort((a,b) => a-b);
   report.medianPeak = (peaks[1] + peaks[2]) / 2;
