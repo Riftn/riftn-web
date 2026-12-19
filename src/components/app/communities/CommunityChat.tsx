@@ -111,7 +111,7 @@ import { menuIcons, messageMenuMeta, keepBrowserMenu } from '@/components/app/ch
 import { useHoldMenu } from '@/hooks/use-hold-menu';
 import { canLinkMessage, chatMessageLink, copyChatMessageLink, copyLinkLabel, useLinkedMessage } from '@/lib/chat-message-link';
 import { publicRoom } from '@/lib/community-sessions';
-import { parseChoices } from '@/lib/community-choices';
+import { canRespondToChoices, parseChoices } from '@/lib/community-choices';
 import { CommunityChoices } from './CommunityChoices';
 import { personName } from '@/lib/person-name';
 
@@ -526,6 +526,9 @@ export function CommunityChat({ communityId, community, membership, isMember, me
   }, [abilities.mutedUntil, t]);
 
   const readOnlyChannel = communityKindOf(community) === 'channel' && !abilities.isOwner && !abilities.isAdmin;
+  const canChoose = canRespondToChoices(
+    isAuthenticated && isMember && !abilities.isMuted && canSendMessages, readOnlyChannel, walletAddress,
+  );
   const composerNotice: { icon: React.ReactNode; text: React.ReactNode } | null = readOnlyChannel
     ? { icon: <Megaphone className="w-4 h-4" />, text: t('communities.newChat.adminsOnly', { defaultValue: 'Only admins post in this channel.' }) }
     : abilities.isMuted
@@ -1545,8 +1548,7 @@ export function CommunityChat({ communityId, community, membership, isMember, me
                         )}
                         {choices && editingId !== msg.id && (
                           <CommunityChoices options={choices} language={i18n.language} address={walletAddress}
-                            reactions={msg.reactions} respond={isAuthenticated && isMember && walletAddress &&
-                              !abilities.isMuted && canSendMessages && !readOnlyChannel
+                            reactions={msg.reactions} respond={canChoose
                               ? emoji => handleReact(msg.id, emoji) : undefined} />
                         )}
                         {msg.reactions && Object.keys(msg.reactions).length > 0 && (
