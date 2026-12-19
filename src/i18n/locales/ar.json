@@ -3993,6 +3993,7 @@
     "offerNotePlaceholder": "أضف ملاحظة (اختياري)",
     "offerCommitsNothing": "تقديم عرض لا يكلف شيئًا ولا يحتفظ بأي رموز. أنت تدفع فقط إذا قبل المالك.",
     "offerNeedsHandle": "هذا الحساب ليس له اسم مستخدم لتقديم عرض عليه.",
+    "tabEmptyToast": "لا يوجد {{tab}} هنا بعد",
     "options": "خيارات الملف الشخصي",
     "links": "روابط",
     "translateBio": "ترجمة النبذة",
@@ -11005,6 +11006,7 @@
     "skippedUpstreamFailed": "تم التخطي بسبب فشل خطوة سابقة. تبقى تكلفتها في رصيدك."
   },
   "videoPlayer": {
+    "tagTimeInReply": "أضف هذه اللحظة إلى ردك",
     "transcoding": "جارٍ التحويل",
     "transcodingOnlyYou": "أنت فقط من يرى هذا حتى يصبح جاهزًا",
     "volume": "مستوى الصوت",

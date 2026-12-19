@@ -24,7 +24,9 @@ function viewer(overrides: Record<string, unknown> = {}) {
     goToNext: vi.fn(), goToPrev: vi.fn(), currentIndex: 3, holdOwnsGesture: { current: false },
     leaveY: motionValue(), animate: vi.fn(), leaveViewer: vi.fn(), DISMISS_SPRING: {}, commitsDismiss,
     shorts: { length: 10 }, PEEK_START_PX: 8, startPeek: vi.fn(), stopPeek: vi.fn(), promotePeek: vi.fn(),
-    minimizedRef: { current: false }, transitioningRef: { current: false }, onPullRefresh: undefined, ...overrides,
+    minimizedRef: { current: false }, transitioningRef: { current: false }, onPullRefresh: undefined,
+    pageTransitionRef: { current: null }, releaseTransition: (velocity: number, remaining: number) => ({ velocity, remaining }),
+    ...overrides,
   };
   const callbacks = source.slice(source.indexOf('  const isRestoreDrag ='), source.indexOf('  // Toggle play/pause'));
   const code = ts.transpileModule(callbacks + '\n({ handleDrag, handleDragEnd })', {
@@ -254,5 +256,20 @@ describe('video tap zones', () => {
     v.handleDragEnd({ type: 'pointerup' }, drag(500, -120));
     expect(v.promotePeek).not.toHaveBeenCalled();
     expect(v.stopPeek).toHaveBeenCalled();
+  });
+
+  it('carries a flick into the page change at its own speed', () => {
+    const v = viewer();
+    v.handleDragEnd({ type: 'pointerup' }, drag(700, -100));
+    // 100px dragged of an 800px page; the slide leaves at the finger's speed.
+    expect((v.pageTransitionRef as { current: unknown }).current).toEqual({ velocity: 2000, remaining: 700 });
+    expect(v.goToNext).toHaveBeenCalledTimes(1);
+  });
+
+  it('returns a short drag to rest along the same curve', () => {
+    const v = viewer();
+    v.handleDragEnd({ type: 'pointerup' }, { point: { x: 150, y: 640 }, offset: { x: 0, y: -40 }, velocity: { x: 0, y: 50 } });
+    expect((v.pageTransitionRef as { current: unknown }).current).toEqual({ velocity: 50, remaining: 40 });
+    expect(v.goToNext).not.toHaveBeenCalled();
   });
 });

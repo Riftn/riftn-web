@@ -190,7 +190,7 @@ export default function ObsOverlayPage() {
               where the overlay is shown, or viewers' apps would play them too. */}
           {!onlyWidget && <RuleAudio playLive={data?.renderIn === 'video'} />}
           <SEOHead title={t('liveStudio.obs.pageTitle')} noindex noCanonical />
-          <div data-live-overlay data-obs-page style={{ position: 'fixed' }} aria-hidden>
+          <div data-live-overlay data-overlay-layer data-obs-page style={{ position: 'fixed' }} aria-hidden>
             {widgets.map((widget) => {
               // One widget per source: it takes the whole source and OBS places it.
               const box = onlyWidget ? picture : placeWidget(rectFor(widget, portrait), picture);

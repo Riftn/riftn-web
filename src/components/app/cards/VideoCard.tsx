@@ -29,6 +29,7 @@ import { isVideoInPictureInPicture } from '@/lib/picture-in-picture';
 import { audioStudioPlaceholderHeight } from '@/components/app/audio/audio-studio-shape';
 import { useState, useRef, useCallback, useMemo, memo, useEffect, useLayoutEffect, useId, lazy, Suspense, useContext, type ReactNode } from 'react';
 import type { PostPlayback } from '@/components/app/post-stage/VideoMoments';
+import { tagVideoTime } from '@/lib/video-time-tag';
 import { createPortal } from 'react-dom';
 import { CachedPageActiveContext } from '@/contexts/CachedPageActiveContext';
 const BountyClaimActions = lazy(() => import('./BountyClaimActions'));
@@ -3430,7 +3431,28 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, postCre
               {isMuted || volume === 0 ? <MediaControlIcon icon={VolumeX} plain={splitControls} /> : <MediaControlIcon icon={Volume2} plain={splitControls} />}
             </VideoVolumeControl>}
                 </div>}
-                <span data-video-bare data-video-time data-keep-dark={!splitControls || undefined} className="min-w-[36px] text-center text-xs font-medium tabular-nums text-white">{formatTime(Math.max(0, Math.ceil(duration - currentTime)))}</span>
+                {onPostPlayback && ownsVideoElement && !isContentGated && !video.isLivePost ? (
+                  <button
+                    type="button"
+                    data-video-bare
+                    data-video-time
+                    data-video-time-tag
+                    data-keep-dark={!splitControls || undefined}
+                    className="min-w-[36px] h-8 px-1 text-center text-xs font-medium tabular-nums text-white"
+                    aria-label={t('videoPlayer.tagTimeInReply', { defaultValue: 'Add this moment to your reply' })}
+                    title={t('videoPlayer.tagTimeInReply', { defaultValue: 'Add this moment to your reply' })}
+                    onMouseDown={event => event.preventDefault()}
+                    onClick={event => {
+                      event.stopPropagation();
+                      const el = videoRef.current;
+                      if (!el) return;
+                      onOpenComments?.('replies');
+                      tagVideoTime(video.id, el.currentTime);
+                    }}
+                  >{formatTime(Math.max(0, Math.ceil(duration - currentTime)))}</button>
+                ) : (
+                  <span data-video-bare data-video-time data-keep-dark={!splitControls || undefined} className="min-w-[36px] text-center text-xs font-medium tabular-nums text-white">{formatTime(Math.max(0, Math.ceil(duration - currentTime)))}</span>
+                )}
               </div>
               <div data-video-inline-tools className="ml-auto flex shrink-0 items-center gap-1">
             {/* Keep the CC slot and glyph in place while the subtitle menu loads. */}
