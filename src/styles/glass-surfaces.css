@@ -389,6 +389,31 @@ html {
   }
 }
 
+/* Winter uses the same pane on cached pages and dynamic routes. Only leaf
+   panels own frost. Navigation and the sidebar have stationary backdrops. */
+html[data-theme='winter']:not(#_):not(#_):not(#_)
+  :is([data-page-bento], [data-feed-item], [data-side-panel], [data-kit-section], [data-tv-stage], [data-stage-surface], [data-shorts-panel]):not(
+    [data-bento-flat], [data-sidebar-glass-surface], [data-keep-dark], [data-keep-dark] *,
+    [data-media-tile], [data-on-media], [data-feed-nav], [data-kit-island],
+    [data-feed-nav-outer] > *, :has([data-page-bento])
+  ) {
+  background: var(--winter-pane) !important;
+  box-shadow: var(--winter-rim) !important;
+  -webkit-backdrop-filter: var(--tint-glass-blur) !important;
+  backdrop-filter: var(--tint-glass-blur) !important;
+}
+html[data-theme='winter'] [data-stage-surface] > [data-stage-body] {
+  background: transparent !important;
+}
+html[data-theme='winter'][data-theme][data-theme] [data-sidebar-glass-surface] > [data-sidebar-glass-backdrop] {
+  background: var(--winter-pane);
+}
+@media (hover: hover) and (prefers-reduced-transparency: no-preference) {
+  html[data-theme='winter'] [data-page-bento].cursor-pointer:hover {
+    --winter-pane: linear-gradient(rgb(255 255 255 / .08), rgb(255 255 255 / .08));
+  }
+}
+
 /* Horror is a dungeon: cards are black iron with only a breath of crimson,
    and denser than the other canvas themes, so the torch and gate light in the
    backdrop never shows through behind copy (phones draw no blur). */
