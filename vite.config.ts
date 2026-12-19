@@ -459,14 +459,18 @@ function postLinkCodePlugin() {
         const appLayout = chunkOf('components/app/AppLayout.tsx');
         const layoutCode = closure([appLayout], linked);
         const bottomNavCode = closure([chunkOf('components/app/MobileBottomNav.tsx')], new Set([...linked, ...layoutCode]));
-        // Home's feed, less what the layout already brings.
+        // The welcome screen needs the Home controls but not the hidden cards.
         const homeCode = closure([chunkOf('pages/app/HomePage.tsx')], new Set([...linked, ...layoutCode]));
+        const cards = chunkOf('components/app/feeds/HomeFeed.tsx');
+        if (!cards) throw new Error('Missing Home feed in the route preload graph');
+        const feedCode = closure([cards], new Set([...linked, ...layoutCode, ...homeCode]));
         html = html.replace(CHAT_MARKER, () => JSON.stringify(closure([fullScreenChat], linked)))
           .replace(APP_LAYOUT_MARKER, () => JSON.stringify(layoutCode))
           .replace('"__BOTTOM_NAV_CODE__"', () => JSON.stringify(bottomNavCode))
           .replace(HOME_MARKER, () => JSON.stringify(homeCode))
+          .replace('"__HOME_FEED_CODE__"', () => JSON.stringify(feedCode))
           .replace(NO_HOME_MARKER, () => JSON.stringify(PAGES_WITHOUT_HOME_PATTERN));
-        console.log(`[post-link-code] layout ${layoutCode.length} files, home feed ${homeCode.length} more`);
+        console.log(`[post-link-code] layout ${layoutCode.length} files, Home ${homeCode.length} more, feed ${feedCode.length} more`);
         // One shared list of file names, and for each route the places in it,
         // so a file many pages share is written into index.html once.
         if (html.includes(ROUTE_MARKER)) {
