@@ -1669,11 +1669,14 @@ html[data-theme="winter"] {
   /* One bento on Winter: clear frost (blur + rim) with no colour fill, as
      the Build header card already looked. Side panels, page bentos, the
      sidebar, the tab pill and the bottom bar all share it. */
+  --winter-pane: linear-gradient(transparent, transparent);
+  --winter-rim: inset 0 0 0 1px rgb(255 255 255 / .2), inset 0 1.5px 0 rgb(255 255 255 / .36);
   --nav-glass-base: transparent;
   --nav-glass: transparent;
   --tint-glass-blur: blur(5px) saturate(120%);
   --glass-blur: blur(5px);
   --tint-bento: 0;
+  --tint-card: var(--tint-bento);
   --tint-bento-raised: .12;
   --muted-foreground: 205 29% 76%;
 }
@@ -1892,12 +1895,22 @@ html[data-theme="winter"] {
   --glass-edge: var(--glass-edge-flat), 0 8px 28px rgb(0 10 24 / .26);
 }
 
-/* Posts take the same smoked fill as the other canvas themes, without
-   sampling the falling snow on every frame. */
-html[data-theme="winter"] [data-feed-item] {
-  --glass-blur: none;
-  --tint-glass-blur: none;
-  --glass-thin: .68;
+/* Keep the material on the content, including when a browser requests
+   opaque surfaces. A list wrapper must never cover the scene between rows. */
+html[data-theme="winter"] [data-main-panel] :is([data-cached-page], [data-page="dynamic"], [data-theme-page-surface], [data-bento-flat][data-msg-cards]):not([data-keep-dark]) {
+  background: transparent !important;
+}
+@media (prefers-reduced-transparency: reduce) {
+  html[data-theme="winter"] {
+    --winter-pane: linear-gradient(#0c2035, #0c2035);
+    --tint-glass-blur: none;
+    --glass-blur: none;
+  }
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  html[data-theme="winter"] {
+    --winter-pane: linear-gradient(#0c2035, #0c2035);
+  }
 }
 
 /* Docked Public chat composer: the bare transparent textarea vanished into
