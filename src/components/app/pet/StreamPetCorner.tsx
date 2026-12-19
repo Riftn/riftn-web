@@ -2,7 +2,9 @@
  * The creator's pet in the corner of their live stream. Everyone watching sees
  * it bob along; a tap opens a small card where a viewer can buy it a snack with
  * the channel points they earned on this channel. When anyone feeds it, it
- * chomps and a line rises from it saying who did.
+ * chomps and a line rises from it saying who did. Viewers can hold and drag it
+ * anywhere over the video, or flick it hard to throw it off the screen (see
+ * usePetToss).
  *
  * Loaded on demand by the live card. Draws nothing when the creator has no pet
  * or keeps it off their stream.
@@ -19,6 +21,7 @@ import { PointsIcon } from '@/components/app/live/points/PointsIcon';
 import { PetSprite } from './PetSprite';
 import { petMoodLine } from './PetCard';
 import { personName } from '@/lib/person-name';
+import { usePetToss } from './usePetToss';
 
 interface Props {
   streamId: string;
@@ -40,6 +43,7 @@ export default function StreamPetCorner({ streamId, own = false, signedIn = fals
   const [chomp, setChomp] = useState(0);
   const [fedLine, setFedLine] = useState<{ id: number; text: string } | null>(null);
   const lineTimer = useRef<number>();
+  const toss = usePetToss();
 
   useEffect(() => {
     const sub = watchStreamPet(streamId, (u) => {
@@ -74,13 +78,14 @@ export default function StreamPetCorner({ streamId, own = false, signedIn = fals
     onError: (err) => toast.error(t(feedErrorKey(err))),
   });
 
-  if (!pet) return null;
+  if (!pet || toss.gone) return null;
   const balance = points.data?.balance ?? null;
   const short = balance != null && balance < pet.feeding.cost;
 
   return (
     <div data-no-navigate data-keep-dark data-on-media data-stream-pet-corner onClick={(e) => e.stopPropagation()} className={cn('pointer-events-auto flex flex-col items-end', className)}>
-      {open && (
+      <div data-stream-pet-toss={toss.flung ? 'flung' : toss.dragging ? 'dragging' : undefined} className="flex flex-col items-end" style={toss.style}>
+      {open && !toss.dragging && !toss.flung && (
         <div
           data-stream-pet-panel
           className="mb-2 w-56 rounded-2xl border border-white/15 bg-black/55 p-3 text-white shadow-lg backdrop-blur-[24px] backdrop-saturate-[180%] stream-pet-fed-in"
@@ -131,11 +136,19 @@ export default function StreamPetCorner({ streamId, own = false, signedIn = fals
           type="button"
           aria-label={t('streamPet.open', { pet: pet.name })}
           aria-expanded={open}
-          onClick={() => setOpen((v) => !v)}
-          className="flex h-16 w-16 items-end justify-center rounded-2xl border border-white/15 bg-black/35 backdrop-blur-[24px] backdrop-saturate-[180%] transition-transform duration-200 active:scale-95"
+          {...toss.handlers}
+          onClick={() => {
+            if (toss.consumeDragClick()) return;
+            setOpen((v) => !v);
+          }}
+          className={cn(
+            'flex h-16 w-16 touch-none select-none items-end justify-center rounded-2xl border border-white/15 bg-black/35 backdrop-blur-[24px] backdrop-saturate-[180%] transition-transform duration-200 active:scale-95',
+            toss.dragging ? 'cursor-grabbing scale-110' : 'cursor-grab',
+          )}
         >
           <PetSprite color={pet.color} stage={pet.stage} mood={pet.mood} size={58} chomp={chomp} />
         </button>
+      </div>
       </div>
     </div>
   );

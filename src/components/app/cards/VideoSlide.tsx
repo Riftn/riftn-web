@@ -76,6 +76,8 @@ interface VideoSlideProps {
   onTapUndo?: () => void;
   onSeekStart?: () => void;
   onSeekEnd?: () => void;
+  /** Tapping the clip's time hands that moment to the reply box. */
+  onTimeTag?: (seconds: number) => void;
   showPlayIndicator?: 'play' | 'pause' | null;
   /**
    * When true, never crop the video: fit the whole frame with `object-contain`
@@ -160,6 +162,7 @@ const VideoSlideBody = memo(function VideoSlideBody({
   onTapUndo,
   onSeekStart,
   onSeekEnd,
+  onTimeTag,
   showPlayIndicator,
   letterbox = false,
   phoneStage,
@@ -476,6 +479,8 @@ const VideoSlideBody = memo(function VideoSlideBody({
     };
 
     const onDown = (e: PointerEvent) => {
+      // The time above the line is its own button, not a seek.
+      if ((e.target as Element | null)?.closest?.('[data-video-time-tag]')) return;
       // NB: do NOT capture / stop the event here — a vertical swipe that starts
       // in this strip must still reach the carousel drag layer to navigate.
       gestureRef.current = { x: e.clientX, y: e.clientY, id: e.pointerId, mode: 'pending' };
@@ -578,7 +583,10 @@ const VideoSlideBody = memo(function VideoSlideBody({
     };
 
     // Swallow the ghost click that follows a scrub.
-    const blockClick = (e: Event) => { e.stopPropagation(); e.stopImmediatePropagation(); };
+    const blockClick = (e: Event) => {
+      if ((e.target as Element | null)?.closest?.('[data-video-time-tag]')) return;
+      e.stopPropagation(); e.stopImmediatePropagation();
+    };
 
     bar.addEventListener('pointerdown', onDown, { capture: true });
     bar.addEventListener('pointermove', onMove, { capture: true });
@@ -684,14 +692,30 @@ const VideoSlideBody = memo(function VideoSlideBody({
       />
       {/* Where the clip is and how long it runs. The lens shows the exact
           time while dragging, so this steps aside then. */}
-      {!lensUp && clipDuration > 0 && (
+      {!lensUp && clipDuration > 0 && (onTimeTag ? (
+        <button
+          type="button"
+          data-video-time-tag
+          className="absolute -left-1 bottom-1/2 mb-0.5 px-1 py-1.5 text-[11px] font-semibold tabular-nums text-white/85 [text-shadow:0_1px_3px_rgba(0,0,0,0.6)]"
+          aria-label={t('videoPlayer.tagTimeInReply', { defaultValue: 'Add this moment to your reply' })}
+          title={t('videoPlayer.tagTimeInReply', { defaultValue: 'Add this moment to your reply' })}
+          onPointerDown={event => event.stopPropagation()}
+          onClick={event => {
+            event.stopPropagation();
+            const el = videoRef.current;
+            if (el) onTimeTag(el.currentTime);
+          }}
+        >
+          {formatDuration(Math.floor(fraction * clipDuration))} / {formatDuration(Math.floor(clipDuration))}
+        </button>
+      ) : (
         <span
           aria-hidden="true"
           className="pointer-events-none absolute left-0 bottom-1/2 mb-2 text-[11px] font-semibold tabular-nums text-white/85 [text-shadow:0_1px_3px_rgba(0,0,0,0.6)]"
         >
           {formatDuration(Math.floor(fraction * clipDuration))} / {formatDuration(Math.floor(clipDuration))}
         </span>
-      )}
+      ))}
       {isSeeking && !short.storyboard && !!videoRef.current?.duration && (
         <span
           aria-hidden="true"

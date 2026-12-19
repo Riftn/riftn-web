@@ -4166,6 +4166,7 @@
     "offerNotePlaceholder": "Voeg een notitie toe (optioneel)",
     "offerCommitsNothing": "Een aanbod doen kost niets en reserveert geen tokens. Je betaalt pas als de eigenaar accepteert.",
     "offerNeedsHandle": "Dit account heeft geen gebruikersnaam om op te bieden.",
+    "tabEmptyToast": "Nog geen {{tab}} hier",
     "options": "Profielopties",
     "links": "Links",
     "translateBio": "Bio vertalen",
@@ -11162,6 +11163,7 @@
     "skippedUpstreamFailed": "Overgeslagen omdat een eerdere stap is mislukt. De kosten blijven in uw saldo."
   },
   "videoPlayer": {
+    "tagTimeInReply": "Voeg dit moment toe aan je reactie",
     "transcoding": "Transcoderen",
     "transcodingOnlyYou": "Alleen jij ziet dit tot het klaar is",
     "volume": "Volume",

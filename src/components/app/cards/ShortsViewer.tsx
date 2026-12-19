@@ -121,6 +121,7 @@ import type { ShortVideo } from '@/types/feed.types';
 import { useQueryClient } from '@tanstack/react-query';
 import { asViewerSlide, isVideoSlide } from '@/lib/short-video';
 import { VideoSlide } from './VideoSlide';
+import { tagVideoTime } from '@/lib/video-time-tag';
 import { RailBars } from './PhotoBars';
 import { postTileMenuProps } from '@/lib/post-menu';
 import { shortMenuTarget } from '@/lib/post-menu-targets';
@@ -398,6 +399,23 @@ const SMOOTH_TRANSITION = {
 // or trackpad swipe lands with a little life instead of a flat tween. The page
 // and the drag offset share it, so their sum moves as one spring.
 const PAGE_SPRING = { type: 'spring', stiffness: 400, damping: 34, mass: 1 } as const;
+
+/**
+ * Phone release: the slide leaves at the finger's speed and eases to rest.
+ *
+ * The fixed tween starts at 40% of its average speed, so a quick flick
+ * visibly braked on release and then glided in. Here the curve's opening
+ * slope is set from the release velocity and the distance still to travel,
+ * the way a native pager carries a flick into its snap. Same length as
+ * SMOOTH_TRANSITION, so the paging lock keeps its timing.
+ */
+export function releaseTransition(velocity: number, remaining: number) {
+  const duration = SMOOTH_TRANSITION.duration;
+  if (!(remaining > 1) || !Number.isFinite(velocity) || velocity <= 0) return SMOOTH_TRANSITION;
+  // Opening slope relative to the average speed: 1 = linear start.
+  const slope = Math.min(4, Math.max(0.4, (velocity * duration) / remaining));
+  return { type: 'tween', duration, ease: [0.25, Math.min(1, 0.25 * slope), 0.3, 1] } as const;
+}
 // A half push that springs back: bouncier, it is the "not far enough" answer.
 const SNAP_BACK_SPRING = { type: 'spring', stiffness: 520, damping: 28, mass: 1 } as const;
 
@@ -533,6 +551,7 @@ export function ShortsViewer({ scrollerHeader, onFeedMenu, onPullRefresh, feedOp
     if (!isTransitioning) return;
     const timer = setTimeout(() => {
       transitioningRef.current = false;
+      pageTransitionRef.current = SMOOTH_TRANSITION;
       setIsTransitioning(false);
     }, SMOOTH_TRANSITION.duration * 1000);
     return () => clearTimeout(timer);
@@ -592,8 +611,12 @@ export function ShortsViewer({ scrollerHeader, onFeedMenu, onPullRefresh, feedOp
   // caption and player at touch frequency.
   const dragOffset = useMotionValue(0);
   const setDragOffset = useCallback((value: number) => dragOffset.set(value), [dragOffset]);
+  // The curve the next phone page change and drag return share (see
+  // releaseTransition). Their sum is the slide's position, so both must
+  // run the same curve; anything that is not a flick uses the plain tween.
+  const pageTransitionRef = useRef<ReturnType<typeof releaseTransition>>(SMOOTH_TRANSITION);
   const resetDragOffset = useCallback(() => {
-    animate(dragOffset, 0, SMOOTH_TRANSITION);
+    animate(dragOffset, 0, pageTransitionRef.current);
   }, [dragOffset]);
   
   // Voting state - synced with API
@@ -943,17 +966,31 @@ export function ShortsViewer({ scrollerHeader, onFeedMenu, onPullRefresh, feedOp
   // pointer moves again and re-targets. One extra paused slide, and a gesture
   // never loses its target. Desktop only: `pointerPinnedIndex` is never set on
   // mobile, where touch re-targets every gesture anyway.
+  //
+  // The window also trails a page change. Mounting the new neighbour (and
+  // dropping the old one) at the start of the slide put a whole player's
+  // render inside the 350ms animation, which dropped its middle frames on
+  // phones. The window now moves just after the slide lands; a drag that
+  // starts before then brings the neighbour in at once.
+  const [windowCentre, setWindowCentre] = useState(currentIndex);
+  useEffect(() => {
+    if (isTransitioning || windowCentre === currentIndex) return;
+    const timer = setTimeout(() => setWindowCentre(currentIndex), 60);
+    return () => clearTimeout(timer);
+  }, [isTransitioning, currentIndex, windowCentre]);
   const visibleIndices = useMemo(() => {
+    const centre = Math.abs(currentIndex - windowCentre) <= 1 ? windowCentre : currentIndex;
     const indices = [
-      currentIndex - 1, // Previous
-      currentIndex,     // Current
-      currentIndex + 1, // Next
+      centre - 1, // Previous
+      centre,     // Current
+      centre + 1, // Next
     ];
+    if (!indices.includes(currentIndex)) indices.push(currentIndex);
     if (pointerPinnedIndex !== null && !indices.includes(pointerPinnedIndex)) {
       indices.push(pointerPinnedIndex);
     }
     return indices.filter(i => i >= 0 && i < shorts.length).sort((a, b) => a - b);
-  }, [currentIndex, shorts.length, pointerPinnedIndex]);
+  }, [windowCentre, currentIndex, shorts.length, pointerPinnedIndex]);
   
   // Navigate to creator profile
   const handleNavigateToProfile = useCallback(() => {
@@ -1541,6 +1578,21 @@ export function ShortsViewer({ scrollerHeader, onFeedMenu, onPullRefresh, feedOp
   }, [setDragOffset, mini.drag, dragLeaves, leaveY, currentIndex, shorts.length, startPeek, stopPeek]);
 
   const handleDragEnd = useCallback((_: any, info: PanInfo) => {
+    // Pick the release curve before anything animates: a page change carries
+    // the flick across the rest of the page, a return carries it back to rest.
+    if (isMobile) {
+      const height = videoContainer?.getBoundingClientRect().height || window.innerHeight;
+      const dy = info.offset.y;
+      const vy = info.velocity.y;
+      const vertical = Math.abs(dy) >= Math.abs(info.offset.x);
+      const next = dy < -80 || vy < -300;
+      const prev = !next && (dy > 80 || vy > 300);
+      const target = currentIndex + (next ? 1 : prev ? -1 : 0);
+      const pages = vertical && (next || prev) && target >= 0 && target < shorts.length && !transitioningRef.current;
+      pageTransitionRef.current = pages
+        ? releaseTransition(next ? -vy : vy, height - Math.abs(dy))
+        : releaseTransition(dy > 0 ? -vy : vy, Math.abs(dy));
+    }
     // Whatever this drag turns out to be, a peek it started either becomes the
     // short being watched below or stops here.
     const pagesTo = (step: 1 | -1) => {
@@ -1589,7 +1641,7 @@ export function ShortsViewer({ scrollerHeader, onFeedMenu, onPullRefresh, feedOp
     } else if (info.offset.y > swipeThreshold || info.velocity.y > velocityThreshold) {
       goToPrev();
     }
-  }, [goToNext, goToPrev, isRestoreDrag, resetDragOffset, mini.finish, mini.cancel, dragLeaves, leaveY, leaveViewer, currentIndex, isMobile, showComments, shorts.length, promotePeek, stopPeek, onPullRefresh]);
+  }, [goToNext, goToPrev, isRestoreDrag, resetDragOffset, mini.finish, mini.cancel, dragLeaves, leaveY, leaveViewer, currentIndex, isMobile, showComments, shorts.length, promotePeek, stopPeek, onPullRefresh, videoContainer]);
 
   // Toggle play/pause - only shows indicator on explicit tap
   /**
@@ -2549,7 +2601,7 @@ export function ShortsViewer({ scrollerHeader, onFeedMenu, onPullRefresh, feedOp
             dragElastic={0}
             dragMomentum={false}
             onDrag={handleDrag}
-            onDragStart={mini.start}
+            onDragStart={(event, info) => { setWindowCentre(currentIndex); mini.start(event, info); }}
             onDragEnd={handleDragEnd}
           >
             {/* Render window of 3 videos (prev/current/next), plus the slide
@@ -2571,7 +2623,7 @@ export function ShortsViewer({ scrollerHeader, onFeedMenu, onPullRefresh, feedOp
                     animate={{
                       y: `${offset * 100}%`,
                     }}
-                    transition={isMobile ? SMOOTH_TRANSITION : PAGE_SPRING}
+                    transition={isMobile ? pageTransitionRef.current : PAGE_SPRING}
                     style={{ zIndex: isActive ? 2 : 1 }}
                   >
                     <motion.div
@@ -2602,6 +2654,11 @@ export function ShortsViewer({ scrollerHeader, onFeedMenu, onPullRefresh, feedOp
                       onHoldChange={handleHoldChange}
                       onSeekStart={beginTimelineSeek}
                       onSeekEnd={endTimelineSeek}
+                      onTimeTag={isActive ? (seconds: number) => {
+                        tagVideoTime(short.id, seconds);
+                        setCommentsInitialTab('replies');
+                        setShowComments(true);
+                      } : undefined}
                       showPlayIndicator={isActive ? showPlayIndicator : null}
                       // Phones fill the screen with upright clips; only wide ones
                       // keep their stage. Desktop shows the whole frame.

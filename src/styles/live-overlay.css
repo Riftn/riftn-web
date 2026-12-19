@@ -11,7 +11,10 @@
    opacity only — the layer sits over a decoding video.
    ========================================================================== */
 
-[data-live-overlay] {
+/* The widget layer only. The phone live chat also carries data-live-overlay
+   (live-audience.css), and this block made it absolute and clipped, so on a
+   stream with widgets the chat box fell off the bottom of the screen. */
+[data-overlay-layer] {
   pointer-events: none;
   position: absolute;
   inset: 0;

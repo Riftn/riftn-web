@@ -54,6 +54,23 @@ describe('stream chat arrivals', () => {
     expect(result.current[3]).toMatchObject({ taps: 100, reactionEmoji: '❤️' });
   });
 
+  it('brings the like lines back when a viewer returns to the live', async () => {
+    mock.fetch.mockImplementation(async (_id: string, params: { type?: string }) => params.type === 'REACTION'
+      ? { result: [
+        { id: 'r1', type: 'reaction', address: 'b', reactionEmoji: '❤️', taps: 6, timestamp: '2026-01-01T00:01:00Z' },
+        { id: 'r2', type: 'reaction', address: 'b', reactionEmoji: '❤️', taps: 4, timestamp: '2026-01-01T00:01:02Z' },
+      ] }
+      : { result: [
+        { id: 'j', type: 'join', address: 'b', timestamp: '2026-01-01T00:00:00Z' },
+        { id: 'g', type: 'gift', address: 'b', giftAmount: 5, timestamp: '2026-01-01T00:02:00Z' },
+      ] });
+    const { result } = renderHook(() => useStreamChatJoins('stream-a', true));
+    await waitFor(() => expect(result.current).toHaveLength(3));
+    expect(result.current.map((m) => m.type)).toEqual(['join', 'reaction', 'gift']);
+    expect(result.current[1]).toMatchObject({ taps: 10, reactionEmoji: '❤️' });
+    expect(mock.fetch).toHaveBeenCalledWith('stream-a', expect.objectContaining({ exclude: expect.arrayContaining(['REACTION']) }));
+  });
+
   it('loads replay history without subscribing and clears it when switching streams', async () => {
     mock.fetch.mockResolvedValue({ result: [{ id: 'old', type: 'join', address: 'a', timestamp: '2026-01-01T00:00:00Z' }] });
     const { result, rerender } = renderHook(({ id }) => useStreamChatJoins(id, true), { initialProps: { id: 'a' } });

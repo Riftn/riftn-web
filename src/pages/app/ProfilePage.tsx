@@ -948,14 +948,20 @@ return () => rail.removeEventListener('wheel', onWheel);
                       setTabRef(tab.value)(el);
                       profileTabButtonPositions.current[tab.value] = el;
                     }}
-                    onClick={() => selectTab(tab.value)}
+                    onClick={() => {
+                      // Someone else's empty tab says so instead of opening a blank panel.
+                      if (!data.isViewingOwnProfile && tab.count === 0 && !isActive) {
+                        toast.error(t('profile.tabEmptyToast', { tab: t(`profile.tabs.${tab.value}`, tab.label), defaultValue: 'No {{tab}} here yet' }));
+                        return;
+                      }
+                      selectTab(tab.value);
+                    }}
                     aria-pressed={isActive}
                     title={t(`profile.tabs.${tab.value}`, tab.label)}
                     data-feed-tab-btn data-active={isActive}
                     data-cf-named-tab={colourfulTabs && !isTabsStuck ? '' : undefined}
                     className={cn(
                       'relative z-40 flex items-center justify-center rounded-xl transition-[color,opacity] duration-300 text-white',
-                      !isActive && 'opacity-60 hover:opacity-90',
                       theme === 'immersive' || (colourfulTabs && !isTabsStuck)
                         ? 'shrink-0 flex-row gap-1.5 px-3 h-11'
                         // Same tab size as the pinned bar, so the open pill doesn't squeeze them.
