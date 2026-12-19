@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { describe, it, expect } from 'vitest';
 import { getPostAllowanceForBadge } from '../post-quota';
 
@@ -22,4 +24,12 @@ describe('getPostAllowanceForBadge', () => {
     expect(getPostAllowanceForBadge(undefined, 'maldoteth').postsPerDay).toBe(14);
     expect(getPostAllowanceForBadge(undefined, '@mal').tierName).toBe('Starter');
   });
+});
+
+it('only spends daily slots on rows eligible for the home feed', () => {
+  const home = readFileSync(resolve(__dirname, '../../components/app/feeds/HomeFeed.tsx'), 'utf8');
+  const filters = home.slice(home.indexOf('const rawItems ='), home.indexOf('const tierCappedItems ='));
+  expect(filters).toContain('deletedIds.has(');
+  expect(filters).toContain('watchedIds.has(');
+  expect(home).toContain('return visibleRows.filter(item => {');
 });

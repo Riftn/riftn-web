@@ -1641,6 +1641,23 @@ function StandardHomeFeed({ active = true, shuffleKey, isRefreshing, showFilters
   // Final organic items before filtering
   const rawItems = useInterleavedFeed ? interleavedItems : singleFeedItems;
 
+  // Hidden rows must not spend an author's daily slots when the feed refreshes.
+  const visibleRows = useMemo(() => {
+    const deletedIds = getDeletedPostIds();
+    let filtered = deletedIds.size > 0
+      ? rawItems.filter(item => !deletedIds.has(String((item.data as any)?.id)))
+      : rawItems;
+    // Videos this account has already played. Only video items are dropped —
+    // the watch record on an image or a text post means "was on screen", not
+    // "was watched".
+    if (hideWatched && watchedIds.size > 0) {
+      filtered = filtered.filter(item =>
+        item.type !== 'video' || !watchedIds.has(String((item.data as any)?.id))
+      );
+    }
+    return filtered;
+  }, [rawItems, hideWatched, watchedIds]);
+
   // Tiered home-feed visibility. Posting is unlimited, profiles show
   // everything, and followers keep seeing all of it — but the general home
   // feed carries only each author's first `postsPerDay` posts per UTC day,
@@ -1649,9 +1666,9 @@ function StandardHomeFeed({ active = true, shuffleKey, isRefreshing, showFilters
   // items are the day's newest; under ranked sorts they are the day's
   // top-ranked. Items with no identifiable author pass through untouched.
   const tierCappedItems = useMemo(() => {
-    if (deferredSort.value === 'following') return rawItems;
+    if (deferredSort.value === 'following') return visibleRows;
     const seen = new Map<string, number>();
-    return rawItems.filter(item => {
+    return visibleRows.filter(item => {
       const d = item.data as any;
       const isText = item.type === 'post';
       const raw = isText ? d?.author?.id : d?.creatorId;
@@ -1671,22 +1688,11 @@ function StandardHomeFeed({ active = true, shuffleKey, isRefreshing, showFilters
       seen.set(key, count + 1);
       return true;
     });
-  }, [rawItems, deferredSort.value]);
+  }, [visibleRows, deferredSort.value]);
 
   // Client-side multi-category filtering (when >1 category selected, API returns all)
   const eligibleItems = useMemo(() => {
-    const deletedIds = getDeletedPostIds();
-    let filtered = deletedIds.size > 0
-      ? tierCappedItems.filter(item => !deletedIds.has(String((item.data as any)?.id)))
-      : tierCappedItems;
-    // Videos this account has already played. Only video items are dropped —
-    // the watch record on an image or a text post means "was on screen", not
-    // "was watched".
-    if (hideWatched && watchedIds.size > 0) {
-      filtered = filtered.filter(item =>
-        item.type !== 'video' || !watchedIds.has(String((item.data as any)?.id))
-      );
-    }
+    let filtered = tierCappedItems;
     // One follow group instead of everyone you follow.
     if (isGroupFiltered) {
       filtered = filtered.filter(item => {
@@ -1702,7 +1708,7 @@ function StandardHomeFeed({ active = true, shuffleKey, isRefreshing, showFilters
       if (!itemCats.length) return false;
       return itemCats.some(c => catSet.has(String(c).toLowerCase()));
     });
-  }, [tierCappedItems, selectedCategories, hideWatched, watchedIds, isGroupFiltered, followGroupMembers]);
+  }, [tierCappedItems, selectedCategories, isGroupFiltered, followGroupMembers]);
 
   const organicItems = useMemo(() => {
     if (isGroupFiltered || (deferredSort.value !== 'latest' && deferredSort.value !== 'for-you')) return eligibleItems;
