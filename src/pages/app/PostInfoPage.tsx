@@ -56,6 +56,7 @@ const collectionFor = (chainId: number) => {
   }
 };
 import { buildAvatarUrl } from '@/lib/media-url';
+import { fractionOwnership } from '@/lib/fractionOwnership';
 import { getTokenHolders, TOTAL_FRACTIONS } from '@/lib/api/token-holders';
 import { PersonName } from '@/components/app/person/PersonName';
 import { Progress } from '@/components/ui/progress';
@@ -157,7 +158,7 @@ export default function PostInfoPage() {
 
   // Fetch token holders with React Query (cached for 5 minutes)
   const {
-    data: holders = [],
+    data: holderRows = [],
     isLoading: isLoadingHolders
   } = useQuery({
     queryKey: ['token-holders', nftInfo?.tokenId, nftInfo?.chainId],
@@ -166,6 +167,7 @@ export default function PostInfoPage() {
     staleTime: 5 * 60 * 1000, // 5 minutes
     gcTime: 30 * 60 * 1000, // 30 minutes in cache
   });
+  const { holders, coverage } = fractionOwnership(holderRows, editionSupply);
   
   // Check if current user is the owner/minter. The API also returns an
   // authoritative `isOwner` flag on authenticated nft_info calls — trust
@@ -751,7 +753,7 @@ export default function PostInfoPage() {
                 </span>
               </div>
               <Progress 
-                value={holders.length > 0 ? 100 : 0} 
+                value={coverage}
                 className="h-2 bg-white/10"
               />
             </div>
@@ -801,7 +803,7 @@ export default function PostInfoPage() {
                           <PersonName address={holder.address} />
                         </p>
                         <p className="text-xs text-white/60">
-                          {holder.balance}/{editionSupply}{_copy("copy.854cbbb4f34f", { defaultValue: " fractions (" })}{Math.round((Number(holder.balance) / editionSupply) * 100)}%)
+                          {holder.balance}/{editionSupply}{_copy("copy.854cbbb4f34f", { defaultValue: " fractions (" })}{holder.percentage}%)
                         </p>
                       </div>
                       <button
