@@ -96,6 +96,36 @@ async function audit() {
     report.sidebarWidths.push(await rail.evaluate(el => el.offsetWidth));
   }
   assert.ok(report.sidebarWidths[0] < report.sidebarWidths[1], 'Sidebar did not collapse and expand');
+  // Use fresh storage so the Explore visit cannot warm the first Home load.
+  const home = await browser.newPage({ viewport: { width: 1440, height: 900 }, locale: 'en-GB' });
+  const welcome = report.welcome = { requests: [], errors: [] };
+  let phase = 'covered';
+  home.on('pageerror', error => welcome.errors.push(error.message));
+  home.on('request', request => {
+    const path = new URL(request.url()).pathname;
+    if (/^\/assets\/HomeFeed-[^/]+\.js$/.test(path)) welcome.requests.push({ phase, path });
+  });
+  await home.goto(origin + '/', { waitUntil: 'domcontentloaded' });
+  await home.locator('[data-desktop-left-rail] a').first().waitFor({ state: 'visible', timeout: 45000 });
+  const dismiss = home.getByRole('button', { name: 'Dismiss welcome', exact: true }).first();
+  await dismiss.waitFor({ state: 'visible', timeout: 30000 });
+  await home.waitForTimeout(2000);
+  welcome.cover = await home.locator('html').getAttribute('data-feed-loading');
+  phase = 'dismiss';
+  const start = Date.now();
+  await dismiss.click();
+  const author = home.getByRole('button', { name: /^View .+'s profile$/ }).first();
+  await author.waitFor({ state: 'visible', timeout: 60000 });
+  welcome.revealMs = Date.now() - start;
+  phase = 'return';
+  await home.reload({ waitUntil: 'domcontentloaded' });
+  await author.waitFor({ state: 'visible', timeout: 60000 });
+  welcome.returnVisible = true;
+  await home.close();
+  assert.equal(welcome.cover, 'on');
+  assert.ok(!welcome.requests.some(r => r.phase === 'covered'), 'Cards loaded before interaction');
+  assert.ok(welcome.requests.some(r => r.phase === 'dismiss'), 'Missing feed request after dismissal');
+  assert.deepEqual(welcome.errors, []);
   assert.equal(await version(), report.revision, 'Production changed during the test');
   const peaks = report.runs.filter(r => Math.min(r.from, r.to) === 710).map(r => r.peak).sort((a,b) => a-b);
   report.medianPeak = (peaks[1] + peaks[2]) / 2;
