@@ -1,4 +1,6 @@
 import { useSyncExternalStore } from 'react';
+// Loaded at start-up with this file: paints your Public Chat lines in your bubble colour.
+import './chat-bubble-color';
 
 /**
  * Your own lines in Public Chat (live chat page, side chat) on a bubble, the

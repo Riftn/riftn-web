@@ -41,7 +41,7 @@ import { StreamBotCommands } from './StreamBotCommands';
 import { UserMentionDropdown } from '@/components/app/mentions';
 import { useMention } from '@/hooks/use-mention';
 import { useDraft } from '@/hooks/use-draft';
-import { LiveRoomOfflineContext, LiveWatchPanelContext, useLiveViewerActions } from '@/components/app/live/live-viewer-actions';
+import { LiveChatFlowContext, LiveRoomOfflineContext, LiveWatchPanelContext, useLiveViewerActions } from '@/components/app/live/live-viewer-actions';
 import { PointsIcon } from '@/components/app/live/points/PointsIcon';
 import { GivePointsSheet, type GiveTarget } from '@/components/app/live/points/GivePointsSheet';
 import { useQuery as useGivingQuery } from '@tanstack/react-query';
@@ -100,7 +100,7 @@ function LiveChatAvatar({ src, address, name }: { src?: string | null; address?:
   const cdnUrl = address ? buildAvatarCdnFallbackUrl(address, src ?? undefined) : undefined;
   const activeSrc = failed ? cdnUrl : (src ?? undefined);
   return (
-    <Avatar className="w-6 h-6 flex-shrink-0 mt-0.5">
+    <Avatar data-live-chat-avatar className="w-6 h-6 flex-shrink-0 mt-0.5">
       {activeSrc && !cdnFailed && (
         <AvatarImage
           src={activeSrc}
@@ -257,7 +257,14 @@ const TIMEOUTS = [
 /** Lines drawn while the reader is at the newest one (see shownMessages). */
 const CHAT_TAIL_LINES = 80;
 
-export function LivePostChat({ tokenId, streamId: liveStreamId, isOffline: offlineProp = false, isHost = false, overlay = false, menuInDrawer = false }: LivePostChatProps) {
+export function LivePostChat({ tokenId, streamId: liveStreamId, isOffline: offlineProp = false, isHost = false, overlay: overlayProp = false, menuInDrawer = false }: LivePostChatProps) {
+  // The desktop watch room asks for the flowing overlay through context, since
+  // it only holds the chat as an opaque slot.
+  const flow = useContext(LiveChatFlowContext);
+  const overlay = overlayProp || !!flow;
+  // "Full chat" on a phone opens the chat in place: taller, no fade, a shade
+  // behind it so every line reads. The desktop room opens its panel instead.
+  const [fullChat, setFullChat] = useState(false);
   const isOffline = useContext(LiveRoomOfflineContext) ?? offlineProp;
   // A mention notification names the line that tagged the reader.
   useFocusChatMessage();
@@ -906,6 +913,7 @@ export function LivePostChat({ tokenId, streamId: liveStreamId, isOffline: offli
     <div
       ref={rootRef}
       data-live-overlay={overlay ? '' : undefined}
+      data-live-full-chat={overlay && fullChat ? '' : undefined}
       className={cn(
         watchPanel
           ? 'absolute inset-0 flex min-h-0 flex-col'
@@ -997,7 +1005,12 @@ export function LivePostChat({ tokenId, streamId: liveStreamId, isOffline: offli
             // The mask lives on the scroller, so the dissolve stays pinned to
             // the top edge while messages travel under it. -webkit- kept for
             // the iOS Safari this layout exists for.
-            ? 'min-h-0 flex-1 max-h-[42vh] space-y-0.5 mb-2 pr-1 [text-shadow:0_1px_3px_rgb(0_0_0/0.85)] [mask-image:linear-gradient(to_bottom,transparent,#000_min(2rem,22%))] [-webkit-mask-image:linear-gradient(to_bottom,transparent,#000_min(2rem,22%))]'
+            // Flowing (TikTok style): lines rise over the foot of the video
+            // and fade out across the top third. Full chat drops the fade and
+            // stands taller over a shade. pr-12 keeps lines off the button.
+            ? fullChat
+              ? 'min-h-0 flex-1 max-h-[68vh] space-y-1 mb-2 pr-12 [text-shadow:0_1px_3px_rgb(0_0_0/0.85)]'
+              : 'min-h-0 flex-1 max-h-[42vh] space-y-1 mb-2 pr-12 [text-shadow:0_1px_3px_rgb(0_0_0/0.85)] [mask-image:linear-gradient(to_bottom,transparent,#000_40%)] [-webkit-mask-image:linear-gradient(to_bottom,transparent,#000_40%)]'
             : watchPanel ? 'min-h-0 flex-1 space-y-1 [overflow-wrap:anywhere]' : 'h-64 space-y-1 mb-3'
         )}
       >
@@ -1130,8 +1143,10 @@ export function LivePostChat({ tokenId, streamId: liveStreamId, isOffline: offli
                         onEditAt={isMine(msg) && !msg.send_state && !msg.id.startsWith('temp-') ? (caret) => startEditing(msg, caret) : undefined}
                       />
                     )}
-                    <span className="text-[10px] text-zinc-600 mt-0.5 flex items-center gap-1.5">
-                      {formatMessageTime(new Date(msg.created_at))}
+                    {/* Over the picture the lines carry no clock (TikTok style);
+                        your own line still shows its sending state. */}
+                    <span className={cn('text-[10px] text-zinc-600 mt-0.5 items-center gap-1.5', overlay && !msg.client_key ? 'hidden' : 'flex')}>
+                      {!overlay && formatMessageTime(new Date(msg.created_at))}
                       {msg.client_key && (
                         <SendStatus
                           state={msg.send_state}
@@ -1163,7 +1178,27 @@ export function LivePostChat({ tokenId, streamId: liveStreamId, isOffline: offli
         <div ref={bottomRef} />
       </div>
 
-      {!!liveStreamId && !isOffline && <StreamChatRewards streamId={liveStreamId} />}
+      {/* Full chat: the flowing lines show the newest few; this opens all of
+          it (the room's panel on desktop, the chat in place on a phone). */}
+      {overlay && !isHost && (
+        <div className="pointer-events-none relative z-[2] -mt-12 mb-2 flex h-10 justify-end">
+          <button
+            type="button"
+            data-live-full-chat-toggle
+            data-keep-dark
+            aria-pressed={fullChat}
+            onClick={() => (flow?.onFullChat ? flow.onFullChat() : setFullChat((open) => !open))}
+            className="pointer-events-auto flex h-10 min-w-11 flex-col items-center justify-center gap-0.5 rounded-lg px-1 text-[11px] font-semibold leading-none text-white [text-shadow:0_1px_3px_rgb(0_0_0/0.85)] active:scale-[0.97]"
+          >
+            <MessageSquare className="h-[18px] w-[18px] drop-shadow-[0_1px_2px_rgb(0_0_0/0.8)]" />
+            {fullChat ? t('liveChat.closeFullChat', 'Close') : t('liveChat.fullChat', 'Full chat')}
+          </button>
+        </div>
+      )}
+
+      {/* Over the desktop picture the rewards strip would crowd out the lines;
+          it stays in the full chat panel. */}
+      {!!liveStreamId && !isOffline && !flow && <StreamChatRewards streamId={liveStreamId} />}
 
       {lineMenu}
 
@@ -1326,7 +1361,9 @@ export function LivePostChat({ tokenId, streamId: liveStreamId, isOffline: offli
                 : (showInlinePoints ? 'pr-20' : showSend || !overlay ? 'pr-14' : 'pr-4'),
               !isOffline && replyTo && '!pt-9',
               overlay
-                ? 'min-h-[46px] rounded-[24px] border-white/15 bg-black/60 py-3 pl-4 backdrop-blur-md placeholder:text-white/80'
+                // One bottom row over the picture: a 44-tall box with 12 corners beside
+                // 44 round dark buttons (see live-audience.css), same fill and hairline.
+                ? 'min-h-[44px] rounded-xl border-white/[0.12] bg-[rgb(15_15_18/0.7)] py-[11px] pl-3 backdrop-blur-md placeholder:text-white/80'
                 : 'min-h-[46px] rounded-xl border-white/10 bg-white/5 py-3 placeholder:text-zinc-500'
             )}
             rows={1}
