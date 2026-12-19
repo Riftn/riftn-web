@@ -23,7 +23,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useUnreadNotificationCount } from '@/hooks/use-notifications';
 import { useCustomUnreadCount } from '@/hooks/use-custom-notifications';
 import { buildAvatarUrl } from '@/lib/media-url';
-import { useCallback, useLayoutEffect, useRef, memo, lazy, Suspense } from 'react';
+import { useCallback, useLayoutEffect, useRef, memo } from 'react';
 import { useAnyOverlayOpen } from '@/lib/overlay-open';
 import { useScrollDirection } from '@/hooks/use-scroll-direction';
 import { useAppTheme } from '@/contexts/ThemeContext';
@@ -40,8 +40,6 @@ import { FeedIslandCapsule } from './FeedIslandCapsule';
 import { MobileAccountButton } from './MobileAccountButton';
 import { usePostFeedLook } from '@/lib/post-feed-look';
 
-// Frost-over material for the menu sheet on canvas themes; loads on first open.
-const MenuFrost = lazy(() => import('./MenuFrost'));
 
 const HeaderLogo = memo(function HeaderLogo({ onClick, onPointerDown, isAuthenticated }: {
   onClick: (e: React.MouseEvent) => void;
@@ -238,10 +236,10 @@ export function MobileHeader({ isOpen, onOpenChange, children }: MobileHeaderPro
                 the screen, with no way to scroll it back into view. */}
             <DrawerContent
               glass={!mediaMenu}
+              data-menu-glass=""
               data-menu-frost={mediaMenu ? undefined : ''}
               data-media-menu={mediaMenu ? theme : undefined}
               className="h-[85dvh] max-h-[85dvh]" style={keyboardStyle ?? undefined} aria-describedby={undefined}>
-              {!mediaMenu && <Suspense fallback={null}><MenuFrost edge="sheet" /></Suspense>}
               <DrawerTitle className="sr-only">{t('sidebar.searchMenu')}</DrawerTitle>
               {/* Column, not a scroller: the menu pins its profile + search to
                   the top and its account actions to the bottom, and scrolls
