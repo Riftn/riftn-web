@@ -85,8 +85,8 @@ export function createBadgeLook(name) {
   const light = (color, intensity, x, y, z) => { const l = new THREE.PointLight(color, 0, 0, 2); l.position.set(x, y, z); decor.add(l); lamps.push([l, intensity, true]); return l; };
   const bar = (w, h, color, opacity, additive = true) => new THREE.Mesh(new THREE.PlaneGeometry(w, h), fade(new THREE.MeshBasicMaterial({ color, opacity, side: THREE.DoubleSide, depthWrite: false, blending: additive ? THREE.AdditiveBlending : THREE.NormalBlending })));
   /** A layer over the badge face, cut to the artwork's own shape. */
-  function overlay(badge, parts, paint, material) {
-    const c = sheet(256), g = c.getContext('2d'); paint(g, 256);
+  function overlay(badge, parts, paint, material, size = 256) {
+    const c = sheet(size), g = c.getContext('2d'); paint(g, size);
     const mesh = new THREE.Mesh(parts.faceGeometry, new THREE.MeshBasicMaterial({ map: texture(c), transparent: true, depthWrite: false, toneMapped: false, ...material }));
     mesh.position.z = parts.frontZ + .004; mesh.userData.ownsMap = true; badge.add(mesh); return mesh;
   }
@@ -167,13 +167,36 @@ export function createBadgeLook(name) {
     look.backdrop = '#07121d';
     look.panels = [[1.6, 9, -5, 2, 3, '#ffffff', 6], [1.2, 9, 5, 1, 0, '#bfe6ff', 5], [8, 1, 0, 6, 1, '#e6f6ff', 5], [1, 6, 1, 0, -5, '#5aa8ff', 4], [1.5, 5, 2, 0, 6, '#dff2ff', 2]];
     glow('#2f7ad8', 4.4, 0, .1, -2, .16);
-    // Frost: a thin band creeping in from the badge's own edge.
+    // Bake two soft inner shadows once. Padding keeps the rim continuous
+    // even where the artwork touches the edge of its texture.
     look.dress = (badge, parts) => overlay(badge, parts, (g, s) => {
-      g.drawImage(parts.image, 0, 0, s, s); const src = g.getImageData(0, 0, s, s).data, out = g.createImageData(s, s), dist = new Float32Array(s * s).fill(99);
-      for (let pass = 0; pass < 2; pass++) for (let k = 0; k < s * s; k++) { const i = pass ? s * s - 1 - k : k, x = i % s, y = i / s | 0, step = pass ? 1 : -1; if (src[i * 4 + 3] < 90) { dist[i] = 0; continue; } let d = dist[i]; if (x + step >= 0 && x + step < s) d = Math.min(d, dist[i + step] + 1); if (y + step >= 0 && y + step < s) d = Math.min(d, dist[i + step * s] + 1); dist[i] = d; }
-      for (let i = 0; i < s * s; i++) { const x = i % s, y = i / s | 0, v = noise(x / 11, y / 11, 4), grain = noise(x / 1.3, y / 1.3, 1), reach = 10 + v * 22, a = dist[i] > 0 ? Math.max(0, 1 - dist[i] / reach) : 0; out.data[i * 4] = out.data[i * 4 + 1] = 238 + grain * 17; out.data[i * 4 + 2] = 255; out.data[i * 4 + 3] = Math.pow(a, 1.3) * (160 + grain * 95); }
-      g.putImageData(out, 0, 0);
-    }, {});
+      const pad = 48, inverse = sheet(s + pad * 2), mask = inverse.getContext('2d');
+      mask.fillRect(0, 0, inverse.width, inverse.height);
+      mask.globalCompositeOperation = 'destination-out';
+      mask.drawImage(parts.image, pad, pad, s, s);
+
+      // Cast only the shadow onto the face, keeping the solid mask offscreen.
+      g.save();
+      g.shadowOffsetX = inverse.width;
+      g.shadowOffsetY = 5;
+      g.shadowBlur = 34;
+      g.shadowColor = 'rgba(147, 215, 255, .86)';
+      g.drawImage(inverse, -inverse.width - pad, -pad);
+      g.shadowOffsetY = 1;
+      g.shadowBlur = 7;
+      g.shadowColor = 'rgba(243, 253, 255, .95)';
+      g.drawImage(inverse, -inverse.width - pad, -pad);
+      g.restore();
+
+      const glaze = g.createLinearGradient(0, 0, s * .55, s);
+      glaze.addColorStop(0, 'rgba(240, 253, 255, .28)');
+      glaze.addColorStop(.52, 'rgba(172, 226, 255, .035)');
+      glaze.addColorStop(1, 'rgba(111, 188, 255, .14)');
+      g.fillStyle = glaze;
+      g.fillRect(0, 0, s, s);
+      g.globalCompositeOperation = 'destination-in';
+      g.drawImage(parts.image, 0, 0, s, s);
+    }, {}, 512);
     points(decor, 200, () => [R.bell() * 2.6, R.range(-1.8, 1.8), R.range(-3, -.5), ...tint('#eaf6ff', R.range(.7, 1.3)), R.range(.03, .07), .9], { fall: .22, span: 3.6 });
     pool('#9fd0ff', .16);
   }
