@@ -8,7 +8,7 @@ import { isVideoSlide } from '@/lib/short-video';
 import { isBuildingTheme } from '@/lib/building-theme';
 import { expect, it } from 'vitest';
 import { effectiveTheme } from '@/contexts/ThemeContext';
-import { LIGHT_PAIRS, SCROLLER_LIGHT, isLightChoice } from '@/lib/theme-light';
+import { LIGHT_PAIRS, SCROLLER_LIGHT, isLightChoice, usesRoundProfileAvatar } from '@/lib/theme-light';
 
 const read = (path: string) => readFileSync(resolve(__dirname, '..', path), 'utf8');
 
@@ -75,7 +75,20 @@ it('keeps both media profile tab bars out of the glass panel surface', () => {
 });
 
 it('places Scroller identity and counts beside the avatar', () => {
+  expect(usesRoundProfileAvatar(SCROLLER_LIGHT)).toBe(false);
+  expect(usesRoundProfileAvatar('scroller')).toBe(true);
+  expect(usesRoundProfileAvatar('immersive')).toBe(true);
+  const skeleton = read('components/app/PageSkeletons.tsx');
+  expect(skeleton).toContain("usesRoundProfileAvatar(themeChoice) ? 'rounded-full' : 'rounded-avatar'");
+  expect(skeleton).toMatch(/data-profile-seed-avatar.*avatarShape/);
+  expect(skeleton).toMatch(/data-profile-skeleton-avatar.*avatarShape/);
+  const header = read('components/app/profile/ProfileHeader.tsx');
+  expect(header).toContain('const roundAvatar = usesRoundProfileAvatar(themeChoice)');
+  expect(header).toContain('data-round-avatar={roundAvatar || undefined}');
+  expect(header).toContain('rx={roundAvatar ? "50%" : "20%"}');
   const css = read('styles/media-layouts.css');
+  expect(css).toContain('[data-round-avatar] :is(button, img, .rounded-avatar)');
+  expect(css).not.toContain('[data-media-profile] [data-profile-avatar]');
   expect(css).toContain('grid-area: 1 / 2 / 3 / 3');
   expect(css).toContain('[data-profile-body] > [data-profile-counts]');
   expect(css).toContain('grid-area: 2 / 1');
