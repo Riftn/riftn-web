@@ -1,4 +1,6 @@
 import { lazyWithRetry } from '@/lib/lazy-with-retry';
+import { isWelcomeFocused } from '@/hooks/use-welcome-focus';
+import { HomeFeed } from '@/lib/home-feed-code';
 
 /**
  * Home's feed, in a file of its own so Messages, Explore, Settings and the
@@ -8,4 +10,11 @@ import { lazyWithRetry } from '@/lib/lazy-with-retry';
  * placeholder frame.
  */
 export const HomePage = lazyWithRetry(() => import('@/pages/app/HomePage'));
-export const preloadHomePage = () => HomePage.preload();
+export async function preloadHomePage() {
+  // The first desktop welcome screen already renders FeedBodySkeleton.
+  // Keep the full feed ready before first paint everywhere it is visible.
+  const page = HomePage.preload();
+  if (isWelcomeFocused()) return page;
+  const [ready] = await Promise.all([page, HomeFeed.preload()]);
+  return ready;
+}
