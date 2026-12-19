@@ -7,6 +7,8 @@ const mocks = vi.hoisted(() => ({
   microphone: vi.fn(), camera: vi.fn(), handlers: {} as Record<string, (...args: any[]) => any>,
   callPing: vi.fn(), callSubscription: vi.fn(), wallet: 'alice',
 }));
+vi.mock('@/lib/wallet-session', () => ({ ensureWalletSession: async () => ({ token: 'session' }) }));
+vi.mock('@/lib/studio/background', () => ({ startBackgroundStage: vi.fn() }));
 vi.mock('@/contexts/AuthContext', () => ({ useAuth: () => ({ walletAddress: mocks.wallet }) }));
 vi.mock('@/lib/api/dehub/core', () => ({ apiCall: () => Promise.resolve(), getAuthToken: () => null }));
 vi.mock('@/utils/simple-call-check', () => ({ simpleCallCheck: mocks.check, debugAllCalls: vi.fn() }));
@@ -41,6 +43,8 @@ vi.mock('agora-rtc-sdk-ng', () => ({ default: {
   }),
   createMicrophoneAudioTrack: mocks.microphone, createCameraVideoTrack: mocks.camera,
 } }));
+import { startBackgroundStage } from '@/lib/studio/background';
+import * as backgrounds from '@/lib/calls/call-background';
 import { useCall } from '@/hooks/use-call';
 import { visualActivity, createVisualActivity } from '@/lib/visual-activity';
 
@@ -59,6 +63,23 @@ beforeEach(() => {
   mocks.microphone.mockResolvedValue(track()); mocks.camera.mockResolvedValue(track());
 });
 afterEach(() => { cleanup(); visualActivity.setCall(false, false); vi.clearAllTimers(); vi.useRealTimers(); vi.restoreAllMocks(); });
+
+it('restores a saved background before publishing the camera in a voice call', async () => {
+  vi.spyOn(backgrounds, 'loadCallBackground').mockReturnValue('blur');
+  mocks.insert.mockResolvedValueOnce({ data: { ...session, call_type: 'audio' }, error: null });
+  const raw = {} as MediaStreamTrack;
+  const processed = { id: 'blurred' } as MediaStreamTrack;
+  const camera = { ...track(), getMediaStreamTrack: () => raw, replaceTrack: vi.fn() };
+  mocks.camera.mockResolvedValueOnce(camera);
+  vi.mocked(startBackgroundStage).mockResolvedValueOnce({ track: processed, stop: vi.fn(), setMode: vi.fn() });
+  const { result } = renderHook(useCall);
+  await act(async () => { await result.current.startCall('bob'); });
+  expect(startBackgroundStage).not.toHaveBeenCalled();
+  await act(async () => { await result.current.toggleCamera(); });
+  expect(mocks.publish).toHaveBeenCalledWith([camera]);
+  expect(camera.replaceTrack).toHaveBeenCalledWith(processed, false);
+  expect(camera.replaceTrack.mock.invocationCallOrder[0]).toBeLessThan(mocks.publish.mock.invocationCallOrder.at(-1)!);
+});
 
 describe('incoming call query recovery', () => {
   it('shares concurrent startup, subscription and fallback checks, then recovers a ring arriving during the query', async () => {

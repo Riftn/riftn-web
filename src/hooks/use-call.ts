@@ -1351,7 +1351,13 @@ export const useCall = (): UseCallReturn => {
         media.camOn = true;
         setIsCameraOff(false);
         // Joined already: publish now. Otherwise the join publishes it with the microphone.
-        if (media.audioReady) await media.client.publish([video]);
+        if (media.audioReady) {
+          if (callBackgroundRef.current?.id !== 'none') {
+            await applyEffects(media);
+            if (mediaRef.current !== media || media.closed || media.video !== video) return;
+          }
+          await media.client.publish([video]);
+        }
         const now = currentCallRef.current;
         if (now && now.call_type === 'audio' && !now.group_id) publishCall({ ...now, call_type: 'video' });
         setMediaRevision(revision => revision + 1);
@@ -1372,7 +1378,7 @@ export const useCall = (): UseCallReturn => {
     setIsCameraOff(!on);
     void video.setMuted(!on);
     media.announce?.();
-  }, [_copy, publishCall]);
+  }, [_copy, publishCall, applyEffects]);
   const switchCamera = useCallback(async () => {
     const media = mediaRef.current;
     const video = media?.video;
