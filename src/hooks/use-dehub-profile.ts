@@ -10,6 +10,7 @@ import { noteSignInWall } from '@/lib/sign-in-wall';
 import { useQuery, useInfiniteQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { mergeLiveCounts } from '@/lib/live-counts';
 import { shouldRetryProfile } from '@/lib/profile-retry';
+import { isReelVideo } from '@/lib/profile-reel';
 import { useMemo, useEffect } from 'react';
 import i18n from 'i18next';
 import { parseBadgeLock, type BadgeLock } from '@/lib/staking-badges';
@@ -586,8 +587,8 @@ export function separateUserContent(items: UnifiedFeedItem[]): {
       contentType = 'image';
     } else if (item.postType === 'feed-simple') {
       contentType = 'text';
-    } else if (item.videoUrl) {
-      // Fallback: if no postType but has videoUrl, it's a video
+    } else if (item.videoUrl || (!item.postType && isReelVideo(item))) {
+      // Older videos can carry only the file extension, just as in the profile reel.
       contentType = 'video';
     } else if (item.imageUrl || item.imageUrls?.length) {
       // Fallback: if no postType but has images, it's an image post

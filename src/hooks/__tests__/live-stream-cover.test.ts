@@ -78,3 +78,15 @@ describe('live stream covers', () => {
     expect(covers.filter(c => c.includes('unsplash.com'))).toEqual([]);
   });
 });
+
+it('keeps legacy videos with only a file extension in the profile Videos tab', () => {
+  const row = { tokenId: 2, postType: null, imageUrl: 'poster.jpg', videoExt: 'mp4' };
+  const content = separateUserContent([
+    { ...row, streamInfo: { isLockContent: true } },
+    { ...row, tokenId: 3, postType: 'feed-images' },
+  ] as never);
+
+  expect(content.videos).toHaveLength(1);
+  expect(content.videos[0]).toMatchObject({ id: '2', isLocked: true });
+  expect(content.images).toHaveLength(1);
+});
