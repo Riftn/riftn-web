@@ -1562,7 +1562,7 @@ function BuildBoard() {
             ref={setPageTabRef('requests')}
             onClick={() => openTab('requests')}
             role="tab" aria-selected={activeTab === 'requests'}
-            className={`relative z-10 flex-auto sm:flex-1 px-1.5 py-2 whitespace-nowrap rounded-lg text-sm font-medium transition-colors duration-300 flex items-center justify-center gap-1.5 ${
+            className={`relative z-10 flex-auto sm:flex-1 px-1.5 py-2 whitespace-nowrap rounded-lg text-sm font-medium transition-colors duration-300 active:opacity-70 flex items-center justify-center gap-1.5 ${
               activeTab === 'requests' ? 'text-white' : 'text-zinc-500 hover:text-zinc-300'
             }`}
           >
@@ -1578,7 +1578,7 @@ function BuildBoard() {
             ref={setPageTabRef('shipping')}
             onClick={() => openTab('shipping')}
             role="tab" aria-selected={activeTab === 'shipping'}
-            className={`relative z-10 flex-auto sm:flex-1 px-1.5 py-2 whitespace-nowrap rounded-lg text-sm font-medium transition-colors duration-300 flex items-center justify-center gap-1.5 ${
+            className={`relative z-10 flex-auto sm:flex-1 px-1.5 py-2 whitespace-nowrap rounded-lg text-sm font-medium transition-colors duration-300 active:opacity-70 flex items-center justify-center gap-1.5 ${
               activeTab === 'shipping' ? 'text-white' : 'text-zinc-500 hover:text-zinc-300'
             }`}
           >
@@ -1595,7 +1595,7 @@ function BuildBoard() {
             ref={setPageTabRef('shipped')}
             onClick={() => openTab('shipped')}
             role="tab" aria-selected={activeTab === 'shipped'}
-            className={`relative z-10 flex-auto sm:flex-1 px-1.5 py-2 whitespace-nowrap rounded-lg text-sm font-medium transition-colors duration-300 flex items-center justify-center gap-1.5 ${
+            className={`relative z-10 flex-auto sm:flex-1 px-1.5 py-2 whitespace-nowrap rounded-lg text-sm font-medium transition-colors duration-300 active:opacity-70 flex items-center justify-center gap-1.5 ${
               activeTab === 'shipped' ? 'text-white' : 'text-zinc-500 hover:text-zinc-300'
             }`}
           >
