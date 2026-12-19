@@ -13,9 +13,16 @@ export function CommunityChatTools(props: ChatToolsProps) {
         {copy.tools} {open ? '−' : '+'}
         {!open && action.sprint && <span className="ml-2 tabular-nums">{action.sprint}</span>}
       </button>
+      {action.join && <button type="button" className={button} onClick={action.join}>{action.session.join}</button>}
+      {action.localTimes && (
+        <p className="text-xs whitespace-pre-line text-zinc-200 py-1" aria-live="polite">
+          {action.session.local}{'\n'}{action.localTimes}
+        </p>
+      )}
       {open && (
         <section aria-label={copy.tools} className="max-h-48 overflow-y-auto overscroll-contain space-y-2 pb-2">
           <div className="flex flex-wrap gap-1">
+            {action.linked && <button type="button" className={button} onClick={action.linked}>{action.session.linked}</button>}
             {tools.map(tool => (
               <button key={tool} type="button" className={button} disabled={tool === 'clean' && !action.canClean}
                 onClick={() => action.apply(tool)}>{copy[tool]}</button>
@@ -37,6 +44,13 @@ export function CommunityChatTools(props: ChatToolsProps) {
             </> : [5, 15, 25].map(minutes => <button key={minutes} type="button" className={button}
                 onClick={() => action.begin(minutes)}>{minutes}{'′'}</button>)}
           </div>
+          {action.canInvite && (
+            <div className="flex flex-wrap gap-1 items-center text-xs text-zinc-200">
+              <span className="mr-1">{action.session.invite}</span>
+              {[5, 15, 25].map(minutes => <button key={minutes} type="button" className={button}
+                aria-label={action.session.invite + ' ' + minutes + '′'} onClick={() => action.invite(minutes)}>{minutes}{'′'}</button>)}
+            </div>
+          )}
           <p className="text-xs text-zinc-400">{copy.local} · {action.lines.length}/50</p>
           <div className="flex flex-wrap gap-1">
             {saveKinds.map(kind => (
