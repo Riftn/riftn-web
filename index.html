@@ -940,6 +940,11 @@
         .bskel-wash, .bprof i { animation: bskel-pulse 2s ease-in-out infinite; }
         @keyframes bskel-pulse { 50% { opacity: .5; } }
       }
+      /* Keep the boot and React placeholders still under the desktop welcome
+         sheet. Include its fade so dismissal doesn't start every pulse at once. */
+      @media (min-width: 1024px) {
+        html[data-feed-loading] :is(.bskel-wash, .home-skeleton-block) { animation: none; }
+      }
       @media (max-width: 1023px) {
         html:not([data-boot-shelf="off"]):not([data-boot-chat]) .bskel-shelf { display: flex; }
         html[data-boot-shelf="both"] .bskel-feed::before {
