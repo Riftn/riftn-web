@@ -1167,7 +1167,7 @@ export function ActionBar({
           className={cn('flex items-center gap-0 text-white hover:text-zinc-400 transition-colors', compact && COMPACT_BUTTON_CLASS)}
           aria-label={_copy("copy.3838a4d8cb8c", { defaultValue: "Tips" })}
         >
-          <TipGemIcon tipped={viewerTipped || tipBurst > 0} burstKey={tipBurst} className={FEED_ICON_CLASS.tip} />
+          <TipGemIcon tipped={viewerTipped || tipBurst > 0} burstKey={tipBurst} counted={!compact} className={FEED_ICON_CLASS.tip} />
           {/* Counts come off over a video: the icons are the controls, and a
               tally beside each one is three more numbers on someone's frame. */}
           {!compact && (
