@@ -129,11 +129,12 @@
               if (!withHome) return want(appLayoutCode);
               // Read at dispatch, after the inline welcome script has run.
               // Match isWelcomeFocused in src/hooks/use-welcome-focus.ts.
+              var desktop = window.matchMedia('(min-width: 1024px)').matches;
               var covered = document.documentElement.dataset.feedLoading === 'on' &&
-                location.pathname === '/' && !location.search && !location.hash && window.innerWidth >= 1024;
+                location.pathname === '/' && !location.search && !location.hash && desktop;
               var files = appLayoutCode.concat(homeCode);
               if (!covered && Array.isArray(feedCode)) files = files.concat(feedCode);
-              if (!/^\/(?:app\/?)?$/.test(location.pathname) || !window.matchMedia('(min-width:1024px)').matches) {
+              if (!/^\/(?:app\/?)?$/.test(location.pathname) || !desktop) {
                 return want(files);
               }
               // Prioritize layout and bound the work of each preload burst.
@@ -315,7 +316,8 @@
           if (!/^\/(app)?\/?$/.test(location.pathname) || shelfSeat === '0') d.dataset.bootShelf = 'off';
           else if (shelfSeat === 'ask' || shelfSeat === 'both') d.dataset.bootShelf = shelfSeat;
 
-          if (location.pathname === '/' && window.innerWidth > 767) {
+          // Use the CSS breakpoint without forcing layout after the theme writes.
+          if (location.pathname === '/' && window.matchMedia('(min-width: 768px)').matches) {
             var skip = localStorage.getItem('dehub.introFrostSeen') === '1' || introDismissed || introSignedIn;
 
             if (!skip) {
@@ -609,7 +611,7 @@
                 if (!first || document.hidden || (navigator.connection && navigator.connection.saveData)) return;
                 // The desktop welcome panel defers the feed until interaction.
                 // Do not compete with its artwork for the first connection.
-                if (document.documentElement.dataset.feedLoading === "on" && window.innerWidth >= 1024 &&
+                if (document.documentElement.dataset.feedLoading === "on" && window.matchMedia("(min-width: 1024px)").matches &&
                     !location.search && !location.hash) return;
                 if (sessionStorage.getItem("dehub:media-cdn-down") === "1" ||
                     sessionStorage.getItem("dehub:image-transforms-down") === "1") return;
