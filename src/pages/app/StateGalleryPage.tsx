@@ -164,7 +164,7 @@ import { LiveClearedLayer } from '@/components/app/live/LiveClearedLayer';
 import { ImmersiveLiveChrome } from '@/components/app/live/ImmersiveLiveChrome';
 import type { LiveTimeshift } from '@/components/app/live/LiveTimeline';
 import { LivePostChat } from '@/components/app/cards/LivePostChat';
-import { LiveChatFlowContext, LiveViewerActionsProvider, LiveWatchPanelContext } from '@/components/app/live/live-viewer-actions';
+import { LiveViewerActionsProvider, LiveWatchPanelContext } from '@/components/app/live/live-viewer-actions';
 import { RewardsSheet } from '@/components/app/live/points/RewardsSheet';
 import { RewardsPanel } from '@/components/app/live/studio/RewardsPanel';
 import type { LiveAudience } from '@/lib/api/dehub/livestream';
@@ -3942,13 +3942,10 @@ const GALLERY_REDEMPTIONS = [
 ];
 
 /**
- * Live chat flowing over the picture (TikTok style): the phone viewer, and the
- * desktop watch room with its panel closed. "Full chat" opens the chat in
- * place on the phone and the side panel on desktop.
+ * Live chat flowing over the picture (TikTok style) on the phone viewer; the
+ * desktop watch room keeps the chat in the side panel.
  */
 function LiveChatFlowGallery() {
-  const [panel, setPanel] = useState(false);
-  const flow = useMemo(() => ({}), []);
   return (
     <section data-page-bento data-live-chat-flow-gallery className="mb-5 rounded-3xl border border-white/10 bg-white/[0.04] p-4">
       <h2 className="mb-3 text-sm font-semibold">Live chat over video</h2>
@@ -3970,27 +3967,14 @@ function LiveChatFlowGallery() {
           <div data-live-flow-desktop className="flex w-[1100px] max-w-full items-stretch gap-4">
             <div className="relative aspect-video min-w-0 flex-1 overflow-hidden rounded-lg bg-black">
               <img src="/creator-hero/hero-16x9-poster.jpg" alt="" className="absolute inset-0 h-full w-full object-cover" />
-              <div className="absolute bottom-0 left-0 right-0 h-12 bg-gradient-to-t from-black/60 to-transparent" />
-              {!panel && (
-                <div data-live-chat-flow className="absolute bottom-14 left-3 z-20 flex h-[min(62%,440px)] w-[min(380px,46%)] flex-col justify-end">
-                  <LiveChatFlowContext.Provider value={flow}>
-                    <LivePostChat tokenId="0" streamId={GALLERY_STREAM_ID} />
-                  </LiveChatFlowContext.Provider>
-                </div>
-              )}
             </div>
-            {panel && (
-              <div className="relative w-[360px] shrink-0 rounded-2xl border border-white/10 bg-black/40 p-4">
-                <LiveWatchPanelContext.Provider value={true}>
-                  <LivePostChat tokenId="0" streamId={GALLERY_STREAM_ID} />
-                </LiveWatchPanelContext.Provider>
-              </div>
-            )}
+            <div className="relative w-[360px] shrink-0 rounded-2xl border border-white/10 bg-black/40 p-4">
+              <LiveWatchPanelContext.Provider value={true}>
+                <LivePostChat tokenId="0" streamId={GALLERY_STREAM_ID} />
+              </LiveWatchPanelContext.Provider>
+            </div>
           </div>
         </div>
-        <button type="button" data-kit-button="quiet" data-live-flow-panel onClick={() => setPanel((open) => !open)} className="mt-4">
-          {panel ? 'Close panel' : 'Open panel'}
-        </button>
       </AuthContext.Provider>
     </section>
   );
