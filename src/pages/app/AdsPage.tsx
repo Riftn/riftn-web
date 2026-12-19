@@ -12,7 +12,8 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { parsePlan, type Plan } from '@/lib/ads/plan';
 import { managerRates, useFeedRates } from '@/lib/ads/use-feed-rates';
 import { useTranslation } from 'react-i18next';
-import { Rocket } from "lucide-react";
+import { AdDashboard } from '@/components/app/ads/AdDashboard';
+import { Rocket, MessageCircle } from "lucide-react";
 import LayoutDashboard from "@/components/ui/cut-icons/command";
 import Wallet from "@/components/ui/cut-icons/wallet";
 
@@ -30,7 +31,8 @@ import { useAdRevenue } from '@/hooks/use-ads';
 export default function AdsPage() {
   const { t: _copy } = _useCopy();
   const { t } = useTranslation();
-  const [tab, setTab] = useState<'overview' | 'campaigns' | 'billing'>('overview');
+  const [tab, setTab] = useState<'overview' | 'campaigns' | 'feedback' | 'billing'>('overview');
+  const [campaign, select] = useState<string | null>(null);
   const [wizardOpen, setWizardOpen] = useState(false);
   const [focusCampaignId, setFocusCampaignId] = useState<string | null>(null);
   const { isAuthenticated, openLoginModal } = useAuth();
@@ -87,8 +89,9 @@ export default function AdsPage() {
             value={tab}
             onChange={setTab}
             tabs={[
-              { id: 'overview', label: t('ads.tabOverview'), icon: <LayoutDashboard className="w-4 h-4" /> },
+              { id: 'overview', label: 'Dashboard', icon: <LayoutDashboard className="w-4 h-4" /> },
               { id: 'campaigns', label: t('ads.tabCampaigns'), icon: <Rocket className="w-4 h-4" /> },
+              { id: 'feedback', label: 'Feedback', icon: <MessageCircle className="w-4 h-4" /> },
               { id: 'billing', label: t('ads.tabBilling'), icon: <Wallet className="w-4 h-4" /> },
             ]}
           />
@@ -116,7 +119,9 @@ export default function AdsPage() {
             }
           />
         ) : tab === 'overview' ? (
-          <AdsOverviewTab onOpenCampaign={openCampaign} onNewCampaign={() => setWizardOpen(true)} onGoBilling={() => setTab('billing')} />
+          <AdsOverviewTab dashboard={<AdDashboard campaign={campaign} select={select} openInbox={() => setTab('feedback')} />} onOpenCampaign={openCampaign} onNewCampaign={() => setWizardOpen(true)} onGoBilling={() => setTab('billing')} />
+        ) : tab === 'feedback' ? (
+          <AdDashboard campaign={campaign} select={select} />
         ) : tab === 'campaigns' ? (
           <CampaignsTab
             focusCampaignId={focusCampaignId}
