@@ -2195,8 +2195,14 @@ function StandardHomeFeed({ active = true, shuffleKey, isRefreshing, showFilters
     const rowUnit = viewMode === 'list' ? listCols : 1;
     // The featured post opens the List grid as its first cell.
     const pinnedInList = viewMode === 'list' && !!pinnedItem;
+    const openingColumns = viewMode === 'list' ? listCols : colCount;
     let cells = pinnedInList ? 1 : 0;
     listedItems.forEach((item, index) => {
+      // Moments follows the opening row even when no carousel is ready.
+      if (shelfAfterMedia && cells === openingColumns && segments.length === 0) {
+        segments.push({ items: listedItems.slice(0, index), start: 0, inserts: [], shorts: false });
+        start = index;
+      }
       cells++;
       if (item.type === 'ad') return;
       posts++;
