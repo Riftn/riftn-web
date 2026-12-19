@@ -194,6 +194,18 @@ html[data-theme='light']:not(#_):not(#_) [data-creator-page] .text-white:not([da
   color: var(--ink) !important;
 }
 
+/* Minimal Light already turns editor labels to ink. Give the toolbars and
+   rulers paper too, leaving the colour picker hint and project art alone. */
+html[data-theme='light'] [data-glass-editor] :is(.bg-neutral-950, .bg-neutral-950\/90, .bg-neutral-950\/95):not([role='status']):not([data-keep-dark], [data-keep-dark] *) {
+  background-color: var(--paper) !important;
+}
+
+/* The rails and page strip use a pale wash here, but the shared text rules
+   leave some labels white as if they were over dark media. */
+html[data-theme='light'] [data-glass-editor] :is(.bg-black\/60, .bg-black\/70) :is(.text-white\/45, .text-white\/55, .text-white\/65, .text-white\/75, .text-white\/85):not([data-keep-dark], [data-keep-dark] *, [data-on-media], [data-on-media] *) {
+  color: var(--ink-muted) !important;
+}
+
 /* Minimal Light, Pricing: the plan cards are washed pale there, so their
    "included" lines (white/75) and the white logo had nothing to sit on. */
 html[data-theme='light']:not(#_):not(#_):not(#_) [data-pricing-page] [class*='text-white/']:not([data-keep-dark]):not([data-keep-dark] *) {
