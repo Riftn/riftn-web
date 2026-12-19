@@ -4,16 +4,33 @@ import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync, mkdirSync, writeFileSync, existsSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { gzipSync } from 'node:zlib';
 
 export function writeSnapshot(root) {
   const { id } = JSON.parse(readFileSync(join(root, 'version.json'), 'utf8'));
   if (typeof id !== 'string' || !/^[a-f0-9]{8,40}$/.test(id)) throw Error('Invalid release id');
   if (existsSync(join(root, '.assetsignore'))) throw Error('Check asset exclusions first');
   const files = [];
+  const packs = [];
+  const packDir = join(root, 'media', 'standby-packs');
+  const maxPack = 8 * 1024 * 1024;
+  const members = [];
+  let bytes = 0;
+  function flush() {
+    if (!members.length) return;
+    const body = gzipSync(Buffer.concat(members.map(item => item.data)), { level: 1 });
+    const hash = createHash('sha256').update(body).digest('hex');
+    mkdirSync(packDir, { recursive: true });
+    writeFileSync(join(packDir, hash + '.bin'), body);
+    packs.push([hash, body.length, members.map(item => item.index)]);
+    members.length = 0;
+    bytes = 0;
+  }
   let htmlBytes = 0;
   function walk(dir) {
     for (const entry of readdirSync(join(root, dir), { withFileTypes: true })) {
       const path = dir + entry.name;
+      if (path === 'media/standby-packs') continue;
       if (['_headers', '_redirects', 'deploy-assets.json', 'media/site-snapshot.json'].includes(path)) continue;
       if (entry.name.startsWith('.') && path !== '.well-known') throw Error('Unexpected hidden path');
       if (entry.isDirectory()) { walk(path + '/'); continue; }
@@ -29,13 +46,21 @@ export function writeSnapshot(root) {
         htmlBytes += data.length;
         if (htmlBytes > 12 * 1024 * 1024) throw Error('Too much HTML');
         row.push(data.toString('base64'));
+      } else if (data.length <= 256 * 1024 ||
+                 (data.length <= maxPack && /\.(js|css|json|txt|xml|svg)$/i.test(path))) {
+        // The Worker expands app links, rewrites some text files and applies
+        // routing rules. Fetch the original bytes in content-addressed bundles.
+        if (bytes + data.length > maxPack) flush();
+        members.push({ index: files.length, data });
+        bytes += data.length;
       }
       files.push(row);
     }
   }
   walk('');
   if (!files.some(([path]) => path === 'index.html')) throw Error('Missing site shell');
-  const payload = JSON.stringify({ format: 1, id, files });
+  flush();
+  const payload = JSON.stringify({ format: 1, id, files, packs });
   if (Buffer.byteLength(payload) > 20 * 1024 * 1024) throw Error('Snapshot too large');
   mkdirSync(join(root, 'media'), { recursive: true });
   writeFileSync(join(root, 'media/site-snapshot.json'), payload, { flag: 'wx' });
