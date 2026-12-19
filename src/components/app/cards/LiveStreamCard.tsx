@@ -18,7 +18,7 @@ import { lazy, Suspense, useState, useCallback, useRef, useEffect, useMemo } fro
 import { getNFTInfo } from '@/lib/api/dehub/feed';
 import { useFeedFrameAspect } from '@/hooks/use-feed-frame-aspect';
 import { useIsDesktopViewport } from '@/hooks/use-is-desktop';
-import { rememberVideoAspect, THIN_MIN_RATIO, useMediaAspect } from '@/hooks/use-media-aspect';
+import { fitReplayPoster, rememberVideoAspect, streamPostAspect, THIN_MIN_RATIO, useMediaAspect } from '@/hooks/use-media-aspect';
 import { extractReplayUrl } from '@/lib/live-replay';
 import { SEEK_JUMP_SECONDS } from '@/lib/video-hold-gestures';
 import { useLiveTapGestures, type LiveSeekFlash } from '@/hooks/use-live-tap-gestures';
@@ -2495,6 +2495,8 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
   // A contained landscape picture leaves half the spare height below it.
   // Limit the whole conversation, including the composer, to that band.
   const pictureRatio = streamEnded ? (replaySize?.key === replayKey ? replaySize?.ratio : 0) : liveRatio;
+  const coverAspect = watchRoom && replayKey && !pictureRatio ? streamPostAspect(replayKey) : measuredReplayAspect;
+  const fillReplayPoster = stream.thumbnail && !isFullscreen && fitReplayPoster(coverAspect, replayPlaying, replayClock?.position);
   const roomLimit = pictureRatio && pictureRatio > 1 && !cropToVertical && rotation === 'none'
     ? `clamp(7.5rem, calc(50% - ${50 / pictureRatio}vw - 6px), 45%)`
     : undefined;
@@ -2558,6 +2560,8 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
               }
             // On post pages the picture and chat share the same layout.
             // The feed keeps its independent replay aspect.
+            : watchRoom && replayKey && !pictureRatio && !isFullscreen
+              ? { aspectRatio: coverAspect }
             : inlineReplay && replayAspect < 1
               ? { aspectRatio: replayAspect, width: `min(100%, calc(75svh * ${replayAspect}))` }
               : replayKey && !watchRoom && !immersive && !isFullscreen ? { aspectRatio: replayAspect } : undefined
@@ -2614,7 +2618,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
             <video
               key={stream.replayUrl}
               ref={replayRef}
-              className="w-full h-full object-contain"
+              className={cn("w-full h-full", fillReplayPoster ? "object-cover" : "object-contain")}
               style={chatBeside ? CHAT_BESIDE_STYLE : undefined}
               src={stream.replayUrl}
               /* Controlled, like the live element beside it. Without this the

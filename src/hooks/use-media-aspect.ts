@@ -42,6 +42,12 @@ export function streamPostAspect(key: string): number {
   return videoAspects.get(key) ?? 9 / 16;
 }
 
+// Metadata can arrive long before Play. A wide poster must still fill the
+// portrait frame during that interval. Never crop the playing recording.
+export function fitReplayPoster(aspect: number, playing: boolean, position = 0): boolean {
+  return aspect > 0 && aspect < 1 && !playing && position === 0;
+}
+
 export function rememberVideoAspect(key: string, ratio: number): void {
   if (!Number.isFinite(ratio) || ratio <= 0) return;
   videoAspects.set(key, ratio);
