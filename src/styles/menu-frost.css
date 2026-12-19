@@ -1,7 +1,7 @@
 /* Frost-over material for the phone menu sheet ([data-menu-frost]) on the
    canvas themes.
 
-   The sheet itself goes clear: no fill, blur, border, rim or top highlight.
+   The Winter sheet has a solid base. Other canvas sheets start clear.
    Its glass is the MenuFrost layer behind the content (blur + tint ramped in
    JS, plus a canvas of the theme's material), so it starts clear and frosts
    over. System, Light and Colourful keep their own looks.
@@ -9,10 +9,15 @@
    Theme sheets style [data-vaul-drawer] with many id
    escalators; the :not(#_) run here outranks them. */
 
-/* ---- The sheet: clear shell, 34px top corners, bleeds to the edges. ---- */
+/* Keep the feed hidden even before the animated frost mounts. */
+html[data-theme='winter'] [data-vaul-drawer][data-menu-frost] {
+  --menu-sheet-base: #16344d;
+}
+
+/* ---- The sheet: 34px top corners, bleeds to the edges. ---- */
 html[data-theme][data-theme]:is([data-theme='glass'], [data-theme='cosmic'], [data-theme='hazy'], [data-theme='swarms'], [data-theme='lavalamp'], [data-theme='winter'], [data-theme='war'], [data-theme='osaka'], [data-theme='jungle'], [data-theme='island'], [data-theme='hacker'], [data-theme='horror']):not([data-system-tone='light']):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_)
   [data-vaul-drawer][data-menu-frost] {
-  background: transparent !important;
+  background: var(--menu-sheet-base, transparent) !important;
   background-image: none !important;
   -webkit-backdrop-filter: none !important;
   backdrop-filter: none !important;
@@ -31,7 +36,7 @@ html[data-theme][data-theme]:is([data-theme='glass'], [data-theme='cosmic'], [da
 /* vaul paints an ::after below the sheet (inherit background) for overscroll. */
 html[data-theme][data-theme]:is([data-theme='glass'], [data-theme='cosmic'], [data-theme='hazy'], [data-theme='swarms'], [data-theme='lavalamp'], [data-theme='winter'], [data-theme='war'], [data-theme='osaka'], [data-theme='jungle'], [data-theme='island'], [data-theme='hacker'], [data-theme='horror']):not([data-system-tone='light']):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_)
   [data-vaul-drawer][data-menu-frost]::after {
-  background: transparent !important;
+  background: var(--menu-sheet-base, transparent) !important;
   box-shadow: none !important;
   border: 0 !important;
 }

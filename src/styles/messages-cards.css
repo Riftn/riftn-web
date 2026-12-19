@@ -253,8 +253,10 @@ html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-msg-cards][data-msg-p
 /* Keep the sky visible between conversations. The list and the keyboard
    viewport are layout containers. Only the cards carry the material. */
 html[data-theme='winter'] [data-msg-cards] {
-  --mc-card: var(--winter-pane);
-  --mc-rim: var(--winter-rim);
+  /* The floating toolbar stacks this image over its own fill. */
+  --mc-pane: var(--g-pane, var(--theme-control-fill, transparent));
+  --mc-card: linear-gradient(var(--mc-pane), var(--mc-pane));
+  --mc-rim: var(--g-pane-edge, var(--glass-edge-flat));
   --mc-bar-fill: var(--float-glass);
 }
 html[data-theme='winter'] [data-fullscreen-chat]:not([data-keep-dark]),
@@ -263,8 +265,8 @@ html[data-theme='winter'] [data-cached-page='messages'] :has(> div > [data-msg-c
   background: transparent !important;
 }
 html[data-theme='winter'] [data-fsc-list] [data-chat-list-scroll] {
-  background: var(--winter-pane);
-  box-shadow: var(--winter-rim);
+  background: var(--g-pane, var(--theme-control-fill, transparent));
+  box-shadow: var(--g-pane-edge, var(--glass-edge-flat));
   border-radius: var(--dk-panel, 16px);
   -webkit-backdrop-filter: var(--tint-glass-blur);
   backdrop-filter: var(--tint-glass-blur);
@@ -275,8 +277,8 @@ html[data-theme='winter'] [data-page-bento][data-bento-flat]:not([data-msg-cards
   backdrop-filter: var(--tint-glass-blur) !important;
 }
 html[data-theme='winter'] [data-page-bento][data-bento-flat]:not([data-msg-cards]):is([data-saved-messages], :has([data-chat-composer-input])) {
-  background: var(--winter-pane) !important;
-  box-shadow: var(--winter-rim) !important;
+  background: var(--g-pane, var(--theme-control-fill, transparent)) !important;
+  box-shadow: var(--g-pane-edge, var(--glass-edge-flat)) !important;
   border-radius: var(--dk-panel, 16px) !important;
 }
 @media (min-width: 1024px) {
