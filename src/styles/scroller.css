@@ -845,7 +845,7 @@ html[data-theme="scroller"][data-system-tone="light"]:not(#_):not(#_):not(#_):no
   & .scroller-menu form input { background: transparent !important; border: 0 !important; }
   & .scroller-menu > :is(a,button):hover { background: rgb(0 0 0 / 0.05); }
   & .scroller-menu > [aria-pressed=true] { color: var(--scroller-accent-ink); background: transparent; }
-  & .scroller-menu > button.scroller-login { color: #000; }
+  & .scroller-menu > button.scroller-login:hover { color: #000; }
   /* The rail sits beside the video on white here, not over it. */
   & [data-scroller-desktop] .scroller-side-actions :is(button, span):not([data-live-follow], .scroller-follow, .scroller-follow *) { color: var(--scroller-ink) !important; text-shadow: none !important; }
   & [data-scroller-desktop] .scroller-side-actions svg { filter: none !important; }

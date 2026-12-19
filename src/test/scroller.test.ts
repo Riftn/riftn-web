@@ -141,6 +141,9 @@ it('shares post actions and keeps the desktop feed separate from fullscreen and 
   expect(viewer).toContain('{actionRail(inInfo)}');
   expect(viewer).toContain('className="scroller-thread" data-shorts-scrollable');
   expect(feed).toContain('className="scroller-menu" data-shorts-scrollable');
+  const css = read('styles/scroller.css');
+  expect(css).toMatch(/button\.scroller-login\s*\{[^}]*color: var\(--scroller-ink-on\)/);
+  expect(css).not.toMatch(/button\.scroller-login\s*\{[^}]*color: #000/);
   expect(feed).toContain('encodeURIComponent(q)');
   expect(read('pages/app/ExplorePage.tsx')).toContain("theme === 'scroller' && !mobileViewport");
 });
