@@ -9,6 +9,7 @@ import Wallet from "@/components/ui/cut-icons/wallet";
 import Ban from "@/components/ui/cut-icons/blocked";
 
 import MessageSquare from "@/components/ui/cut-icons/message-envelope";
+import MoreVertical from "@/components/ui/cut-icons/morevertical";
 
 import { Skeleton } from '@/components/ui/skeleton';
 import { lazy, Suspense, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState } from 'react';
@@ -559,7 +560,7 @@ export function ProfileHeader({
                     aria-label={t('accountType.contact', 'Contact')}
                     title={t('accountType.contact', 'Contact')}
                   >
-                    <Mail className="w-4 h-4" />
+                    {media ? <MessageSquare className="w-4 h-4" /> : <Mail className="w-4 h-4" />}
                   </a>
                 </Button>
               )}
@@ -579,7 +580,7 @@ export function ProfileHeader({
                     title={t('profile.options')}
                     data-profile-options
                   >
-                    <EllipsisVertical className="w-4 h-4" />
+                    {media ? <MoreVertical className="w-4 h-4" /> : <EllipsisVertical className="w-4 h-4" />}
                   </Button>
                 </DrawerTrigger>
                 {/* pt-7 keeps the first row 8px under the corner close button. */}

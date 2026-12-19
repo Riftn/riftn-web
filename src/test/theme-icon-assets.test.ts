@@ -25,11 +25,14 @@ const SUPERPOWER_KEYS = [
 ];
 
 describe('theme icon assets', () => {
-  it('resolves every Immersive icon to its own outline artwork', () => {
-    for (const key of [...PROFILE_KEYS, ...PAGE_KEYS, ...SUPERPOWER_KEYS]) {
-      const path = `/theme-icons/immersive/${key}.svg`;
-      expect(resolveThemeIconAsset(`/theme-icons/system/${key}.webp`, 'immersive')).toBe(path);
-      expect(readFileSync(resolve(__dirname, `../../public${path}`), 'utf8')).toContain('<path');
+  it('resolves the original artwork for both media themes and Scroller Light', () => {
+    for (const [theme, pack] of [['immersive', 'system'], ['scroller', 'minimal'], ['scroller-light', 'light']]) {
+      for (const key of [...PROFILE_KEYS, ...PAGE_KEYS, ...SUPERPOWER_KEYS]) {
+        const ext = SUPERPOWER_KEYS.includes(key) ? 'png' : 'webp';
+        const path = `/theme-icons/${pack}/${key}.${ext}`;
+        expect(resolveThemeIconAsset(`/theme-icons/system/${key}.webp`, theme)).toBe(path);
+        expect(existsSync(resolve(__dirname, `../../public${path}`)), path).toBe(true);
+      }
     }
   });
   it('owns a complete original pack for every raster theme', () => {

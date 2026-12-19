@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { snowCount } from '@/lib/winterSky';
@@ -33,11 +33,45 @@ describe('Winter', () => {
     }
     expect(source('pages/app/SinglePostPage.tsx').match(/data-post-page/g)).toHaveLength(3);
     expect(source('components/app/post-stage/PostStagePhone.tsx')).toContain('data-post-page');
-    expect(css).toMatch(/html\[data-theme="winter"\] \[data-feed-item\]\s*\{\s*--glass-blur: none;\s*--tint-glass-blur: none;/);
+    expect(css).toContain('--tint-card: var(--tint-bento)');
+    expect(css).not.toContain('html[data-theme="winter"] [data-feed-item] {');
+    const compactPane = css.indexOf('--winter-pane: linear-gradient(var(--theme-control-fill), var(--theme-control-fill))');
+    expect(compactPane).toBeGreaterThan(0);
+    expect(css.indexOf('--winter-pane: linear-gradient(#0c2035, #0c2035)')).toBeGreaterThan(compactPane);
     expect(css).toContain('[data-winter-snow] { z-index: -1; }');
     expect(source('App.tsx')).toContain('path="/arcade/santa-dash"');
 
     expect(source('pages/app/SettingsPage.tsx')).toContain("navigate('/arcade/santa-dash'");
+  });
+
+  it('shares the Winter pane across the page kit, posts, side panels and inbox', () => {
+    const glass = source('styles/glass-surfaces.css').split("html[data-theme='winter']:not(#_)")[1].split('}')[0];
+    for (const hook of ['data-page-bento', 'data-feed-item', 'data-feed-list-item', 'data-side-panel', 'data-kit-section', 'data-tv-stage', 'data-stage-surface', 'data-shorts-panel']) {
+      expect(glass).toContain(`[${hook}]`);
+    }
+    expect(glass).toContain('background: var(--winter-pane)');
+    expect(glass).toContain('backdrop-filter: var(--tint-glass-blur)');
+    expect(glass).toContain(':has([data-page-bento])');
+    const desktop = source('styles/desktop-kit.css');
+    expect(desktop).toContain('--g-pane: var(--winter-pane)');
+    expect(desktop).not.toContain("[data-theme='winter'] [data-feed-item] { --g-pane:");
+    const inbox = source('styles/messages-cards.css');
+    expect(inbox).toContain('--mc-card: var(--winter-pane)');
+    expect(inbox).toContain('--mc-rim: var(--winter-rim)');
+    expect(inbox).not.toContain('rgb(9 26 44 / 0.62)');
+    expect(source('index.css')).toContain('--winter-pane: linear-gradient(#0c2035, #0c2035)');
+  });
+
+  it('checks nested pages for local Winter panel overrides', () => {
+    const pages = readdirSync(resolve(process.cwd(), 'src/pages'), { recursive: true, encoding: 'utf8' })
+      .filter(path => path.endsWith('.tsx') && !path.includes('.test.'));
+    expect(pages).toContain('app/MessagesPage.tsx');
+    expect(pages).toContain('app/SinglePostPage.tsx');
+    const overrides = pages.filter(path => {
+      const page = source('pages/' + path);
+      return /(?:===\s*['"]winter['"]|data-theme=.winter.)[^\n]{0,100}(?:background(?:Color)?\s*:|bg-(?:black|zinc-9)|--g-pane|--tint-card)/.test(page);
+    });
+    expect(overrides).toEqual([]);
   });
 
   it('keeps discussion text legible against both the night sky and the post panel', () => {

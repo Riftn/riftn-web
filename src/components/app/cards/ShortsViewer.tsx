@@ -22,7 +22,11 @@ import {
 import { createPortal } from 'react-dom';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { openPostInfo } from '@/lib/preload-post-page';
-import { ChevronUp, ChevronDown, UserCheck, Loader2, Globe, RotateCcw, Code, Music2 } from "lucide-react";
+import { ChevronUp, ChevronDown, UserCheck, Loader2, Globe, RotateCcw, Code } from "lucide-react";
+import Music2 from "@/components/ui/cut-icons/music";
+import NextIcon from "@/components/ui/cut-icons/next";
+import PowerIcon from "@/components/ui/cut-icons/superpowers";
+import WorldIcon from "@/components/ui/cut-icons/world";
 import Minimize from "@/components/ui/cut-icons/exit-fullscreen";
 import Volume2 from "@/components/ui/cut-icons/volume";
 import ArrowLeft from "@/components/ui/cut-icons/back";
@@ -494,6 +498,9 @@ export function ShortsViewer({ scrollerHeader, onFeedMenu, onPullRefresh, feedOp
   const { t: _copy } = _useCopy();
   const { t } = useI18n();
   const { theme } = useAppTheme();
+  const mediaIcons = theme === 'scroller' || theme === 'immersive';
+  const Power = mediaIcons ? PowerIcon : Zap;
+  const PublicIcon = mediaIcons ? WorldIcon : Globe;
   const instanceId = useId();
   useEffect(() => {
     const paused = Array.from(document.querySelectorAll<HTMLElement>('[data-cached-page]'))
@@ -2403,7 +2410,7 @@ export function ShortsViewer({ scrollerHeader, onFeedMenu, onPullRefresh, feedOp
                       aria-label={t('postOptions.boostPost')}
                       data-viewer-boost
                     >
-                      <Zap className="w-5 h-5 text-white" />
+                      <Power className="w-5 h-5 text-white" />
                     </button>
                   )}
 
@@ -2534,7 +2541,7 @@ export function ShortsViewer({ scrollerHeader, onFeedMenu, onPullRefresh, feedOp
               disabled={currentIndex === 0}
               className="w-10 h-10 bg-zinc-800/80 hover:bg-zinc-700 disabled:opacity-30 disabled:cursor-not-allowed rounded-xl flex items-center justify-center transition-colors"
             >
-              <ChevronUp className="w-5 h-5 text-white" />
+              {mediaIcons ? <NextIcon className="w-5 h-5 text-white -rotate-90" /> : <ChevronUp className="w-5 h-5 text-white" />}
             </button>
 
             <button
@@ -2543,7 +2550,7 @@ export function ShortsViewer({ scrollerHeader, onFeedMenu, onPullRefresh, feedOp
               disabled={currentIndex === shorts.length - 1}
               className="w-10 h-10 bg-zinc-800/80 hover:bg-zinc-700 disabled:opacity-30 disabled:cursor-not-allowed rounded-xl flex items-center justify-center transition-colors"
             >
-              <ChevronDown className="w-5 h-5 text-white" />
+              {mediaIcons ? <NextIcon className="w-5 h-5 text-white rotate-90" /> : <ChevronDown className="w-5 h-5 text-white" />}
             </button>
           </div>
         )}
@@ -2747,7 +2754,7 @@ export function ShortsViewer({ scrollerHeader, onFeedMenu, onPullRefresh, feedOp
                   aria-label={t('postOptions.boostPost')}
                   data-viewer-boost
                 >
-                  <Zap className="w-5 h-5" />
+                  <Power className="w-5 h-5" />
                 </button>
               )}
 
@@ -2959,7 +2966,7 @@ export function ShortsViewer({ scrollerHeader, onFeedMenu, onPullRefresh, feedOp
                   className="w-10 h-10 bg-black/40 backdrop-blur-[24px] border border-white/10 hover:bg-black/60 disabled:opacity-30 disabled:cursor-not-allowed rounded-xl flex items-center justify-center transition-colors"
                   aria-label={_copy("copy.ebb1fb9de107", { defaultValue: "Previous short" })}
                 >
-                  <ChevronUp className="w-5 h-5 text-white" />
+                  {mediaIcons ? <NextIcon className="w-5 h-5 text-white -rotate-90" /> : <ChevronUp className="w-5 h-5 text-white" />}
                 </button>
                 <button
                   onClick={goToNext}
@@ -2967,7 +2974,7 @@ export function ShortsViewer({ scrollerHeader, onFeedMenu, onPullRefresh, feedOp
                   className="w-10 h-10 bg-black/40 backdrop-blur-[24px] border border-white/10 hover:bg-black/60 disabled:opacity-30 disabled:cursor-not-allowed rounded-xl flex items-center justify-center transition-colors"
                   aria-label={_copy("copy.680029c7141b", { defaultValue: "Next short" })}
                 >
-                  <ChevronDown className="w-5 h-5 text-white" />
+                  {mediaIcons ? <NextIcon className="w-5 h-5 text-white rotate-90" /> : <ChevronDown className="w-5 h-5 text-white" />}
                 </button>
               </div>
 
@@ -3293,7 +3300,7 @@ export function ShortsViewer({ scrollerHeader, onFeedMenu, onPullRefresh, feedOp
             <button className="absolute left-16 top-3 z-20 grid size-11 place-items-center rounded-full bg-black/45 text-white"
               style={{ top: 'calc(env(safe-area-inset-top, 0px) + 6px)' }}
               aria-label={t('copy.3fbf2e193b76')} onClick={mini.minimize}>
-              <ChevronDown className="size-6" />
+              <NextIcon className="size-6 rotate-90" />
             </button>
           )}
           
@@ -3572,7 +3579,7 @@ export function ShortsViewer({ scrollerHeader, onFeedMenu, onPullRefresh, feedOp
                   }}
                   className="flex items-center gap-3 px-4 py-3 text-white hover:bg-white/10 rounded-xl transition-colors text-left"
                 >
-                  {visibility === 'public' ? <EyeOff className="w-5 h-5" /> : <Globe className="w-5 h-5" />}
+                  {visibility === 'public' ? <EyeOff className="w-5 h-5" /> : <PublicIcon className="w-5 h-5" />}
                   {visibility === 'public' ? _copy("copy.ffab73178509", { defaultValue: "Make Private" }) : _copy("copy.24139936d627", { defaultValue: "Make Public" })}
                 </button>
                 <button
