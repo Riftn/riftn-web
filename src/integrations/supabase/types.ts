@@ -379,6 +379,55 @@ export type Database = {
         }
         Relationships: []
       }
+      ad_feedback: {
+        Row: {
+          campaign_id: string
+          creative_id: string
+          day: string
+          id: number
+          note: string | null
+          placement: string
+          reaction: string
+          receipt: string
+        }
+        ComputedFields: never
+        Insert: {
+          campaign_id: string
+          creative_id: string
+          day?: string
+          id?: never
+          note?: string | null
+          placement: string
+          reaction: string
+          receipt: string
+        }
+        Update: {
+          campaign_id?: string
+          creative_id?: string
+          day?: string
+          id?: never
+          note?: string | null
+          placement?: string
+          reaction?: string
+          receipt?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ad_feedback_campaign_id_fkey"
+            columns: ["campaign_id"]
+            isOneToOne: false
+            referencedRelation: "ad_campaigns"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ad_feedback_creative_id_fkey"
+            columns: ["creative_id"]
+            isOneToOne: false
+            referencedRelation: "ad_creatives"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       ad_frequency: {
         Row: {
           campaign_id: string
@@ -398,6 +447,37 @@ export type Database = {
           day?: string
           impressions?: number
           viewer_key?: string
+        }
+        Relationships: []
+      }
+      ad_moderation_reports: {
+        Row: {
+          campaign_id: string
+          created_at: string
+          creative_id: string
+          detail: string
+          id: number
+          receipt: string
+          reviewed_at: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          campaign_id: string
+          created_at?: string
+          creative_id: string
+          detail: string
+          id?: never
+          receipt: string
+          reviewed_at?: string | null
+        }
+        Update: {
+          campaign_id?: string
+          created_at?: string
+          creative_id?: string
+          detail?: string
+          id?: never
+          receipt?: string
+          reviewed_at?: string | null
         }
         Relationships: []
       }
@@ -431,6 +511,40 @@ export type Database = {
           id?: string
           tx_hash?: string
           usd_value?: number
+          wallet_address?: string
+        }
+        Relationships: []
+      }
+      affiliate_attribution_misses: {
+        Row: {
+          account_joined_at: string | null
+          code: string
+          first_at: string
+          hits: number
+          last_at: string
+          platform: string | null
+          reason: string
+          wallet_address: string
+        }
+        ComputedFields: never
+        Insert: {
+          account_joined_at?: string | null
+          code: string
+          first_at?: string
+          hits?: number
+          last_at?: string
+          platform?: string | null
+          reason: string
+          wallet_address: string
+        }
+        Update: {
+          account_joined_at?: string | null
+          code?: string
+          first_at?: string
+          hits?: number
+          last_at?: string
+          platform?: string | null
+          reason?: string
           wallet_address?: string
         }
         Relationships: []
@@ -10812,6 +10926,21 @@ export type Database = {
       }
     }
     Views: {
+      affiliate_lost_codes: {
+        Row: {
+          account_joined_at: string | null
+          code: string | null
+          code_owner: string | null
+          first_at: string | null
+          hits: number | null
+          last_at: string | null
+          platform: string | null
+          reason: string | null
+          wallet_address: string | null
+        }
+        ComputedFields: never
+        Relationships: []
+      }
       chess_records: {
         Row: {
           draws: number | null
@@ -11006,6 +11135,10 @@ export type Database = {
           name: string
         }[]
       }
+      ad_feedback_inbox: {
+        Args: { p_before?: number; p_campaign?: string }
+        Returns: Json
+      }
       admin_onboarding_dropoff: {
         Args: { p_since: string }
         Returns: {
@@ -11113,6 +11246,25 @@ export type Database = {
           p_viewer_wallet: string
         }
         Returns: Json
+      }
+      affiliate_log_miss: {
+        Args: {
+          p_code: string
+          p_platform: string
+          p_reason: string
+          p_wallet: string
+        }
+        Returns: undefined
+      }
+      affiliate_try_attribute: {
+        Args: {
+          p_code: string
+          p_source: string
+          p_sub_id: string
+          p_who: string
+          p_window: string
+        }
+        Returns: string
       }
       affiliate_wallet: { Args: Record<PropertyKey, never>; Returns: string }
       agent_owner_allowed: { Args: { wallet: string }; Returns: boolean }
@@ -11294,6 +11446,7 @@ export type Database = {
           wins: number
         }[]
       }
+      claim_affiliate_invite_code: { Args: { p_code: string }; Returns: string }
       claim_agent_life: { Args: Record<PropertyKey, never>; Returns: string }
       claim_agent_task: { Args: Record<PropertyKey, never>; Returns: Json }
       claim_paid_translation: { Args: { p_cap: number }; Returns: boolean }
@@ -12343,6 +12496,15 @@ export type Database = {
         }
         Returns: Json
       }
+      report_affiliate_miss: {
+        Args: {
+          p_code: string
+          p_platform?: string
+          p_reason: string
+          p_wallet: string
+        }
+        Returns: undefined
+      }
       request_stage_entry: { Args: { p_space_id: string }; Returns: string }
       reserve_agent_post_slot: {
         Args: { p_owner_wallet: string }
@@ -12529,6 +12691,10 @@ export type Database = {
       stage_entry_allowed: {
         Args: { p_space_id: string; p_wallet: string }
         Returns: boolean
+      }
+      submit_ad_feedback: {
+        Args: { p_note?: string; p_reaction: string; p_serve: string }
+        Returns: string
       }
       tick_agent_lives: { Args: Record<PropertyKey, never>; Returns: undefined }
       tick_agent_tasks: { Args: Record<PropertyKey, never>; Returns: undefined }

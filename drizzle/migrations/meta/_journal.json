@@ -1,0 +1,20 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1797704729519,
+      "tag": "0000_affiliate_invite_claim_and_misses",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797704751428,
+      "tag": "0001_ad_feedback",
+      "breakpoints": true
+    }
+  ]
+}
