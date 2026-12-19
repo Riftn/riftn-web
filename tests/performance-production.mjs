@@ -6,6 +6,74 @@ const { chromium } = require('playwright');
 const browser = await chromium.launch();
 await fs.mkdir('performance-results', { recursive: true });
 const results = [];
+// Profile before navigation. Correlate renderer tasks with CPU samples using
+// Chrome's monotonic clock, and save only asset names and code locations.
+async function measureStartup() {
+  const context = await browser.newContext({viewport:{width:393,height:852},isMobile:true,hasTouch:true});
+  const page = await context.newPage();
+  const cdp = await context.newCDPSession(page);
+  await cdp.send('Emulation.setCPUThrottlingRate',{rate:4});
+  await cdp.send('Profiler.enable');
+  await page.addInitScript(() => {
+    performance.mark('phone-profile-entry');
+    window.vitals = {};
+    for (const type of ['longtask','largest-contentful-paint','paint','long-animation-frame']) {
+      window.vitals[type] = [];
+      new PerformanceObserver(list => {
+        for (const e of list.getEntries()) window.vitals[type].push({
+          at:Math.round(e.startTime),ms:Math.round(e.duration),render:e.renderStart,style:e.styleAndLayoutStart,
+          element:e.element?.tagName,scripts:e.scripts?.map(s=>[s.sourceURL?.split('?')[0].split('/').pop(),s.sourceFunctionName,s.sourceCharPosition,Math.round(s.duration),Math.round(s.forcedStyleAndLayoutDuration)])
+        });
+      }).observe({type,buffered:true});
+    }
+  });
+  const events=[];
+  cdp.on('Tracing.dataCollected', e=>events.push(...e.value));
+  for (const [visit,route] of [['app-cold','/app'],['app-warm','/app'],['home-cold','/']]) {
+    if (visit==='home-cold') {
+      await cdp.send('Network.clearBrowserCache');
+      await cdp.send('Storage.clearDataForOrigin',{origin:'https://riftn.com',storageTypes:'all'});
+    }
+    const version=await (await context.request.get('https://riftn.com/version.json')).json();
+    events.length=0;
+    await cdp.send('Tracing.start',{categories:'devtools.timeline,blink.user_timing,v8.execute',transferMode:'ReportEvents'});
+    await cdp.send('Profiler.start');
+    await page.goto('https://riftn.com'+route,{waitUntil:'domcontentloaded'});
+    await page.waitForTimeout(5000);
+    const {profile:p}=await cdp.send('Profiler.stop');
+    const done=new Promise(resolve=>cdp.once('Tracing.tracingComplete',resolve));
+    await cdp.send('Tracing.end');
+    await done;
+    const vitals=await page.evaluate(()=>window.vitals);
+    const mark=events.find(e=>e.name==='phone-profile-entry');
+    if (!mark) throw Error('Missing renderer marker');
+    const main=events.filter(e=>e.pid===mark.pid&&e.tid===mark.tid);
+    const nodes=new Map(p.nodes.map(n=>[n.id,n]));
+    for(const n of p.nodes) for(const id of n.children||[]) nodes.get(id).parent=n.id;
+    let ts=p.startTime;
+    const samples=p.samples.map((id,i)=>({id,ts:ts+=p.timeDeltas[i]}));
+    const tasks=main.filter(t=>t.name==='RunTask'&&t.dur>=50000).sort((a,b)=>b.dur-a.dur).slice(0,12).map(t=>{
+      const end=t.ts+t.dur;
+      const spans=main.filter(e=>e!==t&&e.ts>=t.ts&&e.ts<end&&e.dur>5000).sort((a,b)=>b.dur-a.dur).slice(0,12).map(e=>[e.name,Math.round(e.dur/1000)]);
+      const counts=new Map();
+      for(const s of samples) if(s.ts>=t.ts&&s.ts<end) counts.set(s.id,(counts.get(s.id)||0)+1);
+      const stacks=[...counts].sort((a,b)=>b[1]-a[1]).slice(0,12).map(([id,count])=>{
+        const stack=[];
+        for(let n=nodes.get(id);n&&stack.length<16;n=nodes.get(n.parent)){
+          const f=n.callFrame;
+          stack.push([f.url.split('?')[0].split('/').pop(),f.functionName,f.lineNumber+1,f.columnNumber+1]);
+        }
+        return {count,stack};
+      });
+      return {ms:Math.round(t.dur/1000),cpu:t.tdur==null?null:Math.round(t.tdur/1000),spans,stacks};
+    });
+    const data={visit,revision:version.id,vitals,tasks};
+    await fs.writeFile('performance-results/'+visit+'.json',JSON.stringify(data,null,2));
+    console.log('Phone startup',visit,version.id,JSON.stringify(tasks.slice(0,2).map(t=>[t.ms,t.cpu,t.spans.slice(0,5),t.stacks.slice(0,3)])));
+  }
+  await context.close();
+}
+await measureStartup();
 try {
   for (const device of ['desktop', 'phone']) {
     const context = await browser.newContext({
@@ -97,6 +165,11 @@ try {
       await fs.writeFile(`performance-results/${device}-${visit}.cpuprofile`, JSON.stringify(profile));
       await fs.writeFile(`performance-results/${device}-${visit}-timeline.json`, JSON.stringify(timeline));
       await page.screenshot({ path: `performance-results/${device}-${visit}-scroll.png` });
+      const login = page.locator('[data-login-modal]:visible').first();
+      if (await login.isVisible()) {
+        await page.keyboard.press('Escape');
+        await login.waitFor({state:'hidden',timeout:5000});
+      }
       await page.evaluate(() => { window.scrollTo(0, 0); document.body.scrollTop = 0; });
       // A concurrent production release can announce itself over the first
       // author's button. Dismiss the notice as a reader would before navigating.
