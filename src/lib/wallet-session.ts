@@ -65,6 +65,11 @@ function save() {
   } catch { /* ignore */ }
 }
 
+function usableSession(wallet: string): Session | null {
+  const session = sessions.get(wallet);
+  return session && session.expiresAt - 30_000 > Date.now() ? session : null;
+}
+
 function fresh(wallet: string): Session | null {
   const s = sessions.get(wallet);
   return s && s.expiresAt - REFRESH_MARGIN_MS > Date.now() ? s : null;
@@ -107,8 +112,13 @@ async function mint(wallet: string): Promise<Session | null> {
 }
 
 /** The wallet's current session, minting one if needed. Never throws. */
-export function ensureWalletSession(wallet: string): Promise<Session | null> {
+export function ensureWalletSession(wallet: string, options?: { preferCached?: boolean }): Promise<Session | null> {
   const w = wallet.toLowerCase();
+  // A ring push can use the same signed session as the insert while it refreshes.
+  if (options?.preferCached) {
+    const cached = usableSession(w);
+    if (cached) return Promise.resolve(cached);
+  }
   const have = fresh(w);
   if (have) return Promise.resolve(have);
   const failed = failedAt.get(w);
@@ -225,8 +235,7 @@ export function installWalletSessionFetch(): void {
     if (!wallet || headers.has('x-wallet-session')) return next.call(this, input, init);
     // A still-valid session goes out now and is refreshed behind the request;
     // only a wallet with none at all waits for the first mint.
-    const valid = sessions.get(wallet);
-    const usable = valid && valid.expiresAt - 30_000 > Date.now() ? valid : null;
+    const usable = usableSession(wallet);
     if (usable && !fresh(wallet)) void ensureWalletSession(wallet);
     const session = usable ?? await ensureWalletSession(wallet);
     if (!session) {

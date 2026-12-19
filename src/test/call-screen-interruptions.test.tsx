@@ -2,13 +2,15 @@ import { act, cleanup, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const mocks = vi.hoisted(() => ({
+  session: vi.fn(async () => ({ token: 'signed' })), apiCall: vi.fn(async () => undefined),
   insert: vi.fn(), token: vi.fn(), update: vi.fn(), check: vi.fn(),
   join: vi.fn(), leave: vi.fn(), publish: vi.fn(), subscribe: vi.fn(), remove: vi.fn(),
   microphone: vi.fn(), camera: vi.fn(), handlers: {} as Record<string, (...args: any[]) => any>,
   callPing: vi.fn(), callSubscription: vi.fn(), wallet: 'alice',
 }));
 vi.mock('@/contexts/AuthContext', () => ({ useAuth: () => ({ walletAddress: mocks.wallet }) }));
-vi.mock('@/lib/api/dehub/core', () => ({ apiCall: () => Promise.resolve(), getAuthToken: () => null }));
+vi.mock('@/lib/api/dehub/core', () => ({ apiCall: mocks.apiCall, getAuthToken: () => null }));
+vi.mock('@/lib/wallet-session', () => ({ ensureWalletSession: mocks.session }));
 vi.mock('@/utils/simple-call-check', () => ({ simpleCallCheck: mocks.check, debugAllCalls: vi.fn() }));
 vi.mock('sonner', () => ({ toast: { error: vi.fn() } }));
 vi.mock('@/lib/supabase-wallet-client', async () => {
@@ -140,6 +142,7 @@ describe('call media lifecycle', () => {
     await act(async () => { insertion.resolve({ data: session, error: null }); await starting; });
     expect(result.current.currentCall).toBeNull();
     expect(mocks.token).not.toHaveBeenCalled();
+    expect(mocks.apiCall).not.toHaveBeenCalledWith('/api/push/call-ring', expect.anything());
     expect(mocks.update).toHaveBeenCalledWith({ status: 'ended' }, 'id', session.id);
   });
 
@@ -153,6 +156,10 @@ describe('call media lifecycle', () => {
     act(() => result.current.attachLocalVideo(preview));
     let starting!: Promise<void>;
     await act(async () => { starting = result.current.startCall('bob', 'video'); for (let i = 0; i < 10; i++) await Promise.resolve(); });
+    expect(mocks.session).toHaveBeenCalledWith('alice', { preferCached: true });
+    expect(mocks.apiCall).toHaveBeenCalledWith('/api/push/call-ring', {
+      method: 'POST', body: { sessionId: session.id, walletSession: 'signed' }, requiresAuth: true,
+    });
     expect(mocks.microphone).toHaveBeenCalledTimes(1);
     expect(mocks.camera.mock.invocationCallOrder[0]).toBeLessThan(mocks.join.mock.invocationCallOrder[0]);
     expect(result.current.isRinging).toBe(true);

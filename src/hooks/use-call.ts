@@ -928,7 +928,7 @@ export const useCall = (): UseCallReturn => {
           }
           groupRingIdsRef.current = ids;
           rang = true;
-          void ensureWalletSession(me).then(session => {
+          void ensureWalletSession(me, { preferCached: true }).then(session => {
             if (!session) throw new Error('Signed call session unavailable');
             return Promise.allSettled(ids.map(sessionId =>
               apiCall('/api/push/call-ring', { method: 'POST', body: { sessionId, walletSession: session.token }, requiresAuth: true })));
@@ -975,7 +975,7 @@ export const useCall = (): UseCallReturn => {
       const call = data as CallSession;
       if (generationRef.current !== generation) { await markEnded(call); return; }
       publishCall(call);
-      void ensureWalletSession(call.caller_address).then(session => {
+      void ensureWalletSession(call.caller_address, { preferCached: true }).then(session => {
         if (!session) throw new Error('Signed call session unavailable');
         return apiCall('/api/push/call-ring', { method: 'POST', body: { sessionId: call.id, walletSession: session.token }, requiresAuth: true });
       })
