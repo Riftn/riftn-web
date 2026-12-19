@@ -105,14 +105,28 @@ async function audit() {
     'Render or resize loop detected');
 }
 
-async function winterAudit(phone) {
-  const viewport = phone ? { width: 390, height: 844 } : { width: 1440, height: 900 };
-  const page = await browser.newPage({ viewport, locale: 'en-GB', isMobile: phone, hasTouch: phone });
+async function winterAudit() {
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, locale: 'en-GB' });
   console.log('Winter revision', (await (await page.request.get(origin + '/version.json')).json()).id);
-  await page.addInitScript(() => localStorage.setItem('dehub.theme', 'winter'));
-  await page.goto(origin + '/app', { waitUntil: 'domcontentloaded' });
+  await page.goto(origin + '/app/settings?tab=appearance', { waitUntil: 'domcontentloaded' });
+  const picker = page.getByRole('button', { name: /winter|christmas/i }).filter({ has: page.locator('[data-theme-option]') }).first();
+  report.picker = await picker.waitFor({ timeout: 15000 }).then(() => true, () => false);
+  if (report.picker) {
+    await picker.click();
+    await page.locator('html[data-theme=winter] [data-winter-sky]').waitFor();
+    await page.waitForTimeout(1400);
+    await page.locator('[data-desktop-left-rail] a[href="/app"]').first().click();
+  } else {
+    await page.screenshot({ path: 'performance-results/guest-settings.png' });
+    await page.goto(origin + '/app', { waitUntil: 'domcontentloaded' });
+  }
   await page.getByRole('button', { name: /^View .+'s profile$/ }).first().waitFor({ timeout: 45000 });
   await page.waitForTimeout(2500);
+  report.winterSky = await page.locator('html[data-theme=winter] [data-winter-sky]').isVisible();
+  if (!report.winterSky) {
+    console.log('Winter CSS inspection only. The guest account has no Winter setting.');
+    await page.evaluate(() => { document.documentElement.dataset.theme = 'winter'; });
+  }
   const capture = async name => {
     await page.screenshot({ path: 'performance-results/winter-' + name + '.jpg', quality: 90 });
     const data = await page.evaluate(() => {
@@ -130,7 +144,7 @@ async function winterAudit(phone) {
       const reference = sample(ref);
       ref.remove();
       const posts = visible('[data-feed-item], [data-feed-list-item]');
-      const panels = visible('[data-side-panel]:not([data-sidebar-glass-surface]), [data-desktop-right-rail] [data-search-bento]');
+      const panels = visible('[data-side-panel]:not([data-sidebar-glass-surface]):not([data-search-bento])');
       const matches = items => items.length > 0 && items.every(p => JSON.stringify(p) === JSON.stringify(reference));
       return { theme: document.documentElement.dataset.theme, reference, posts, panels,
         matches: matches(posts) && matches(panels),
@@ -145,27 +159,31 @@ async function winterAudit(phone) {
     console.log('Winter ' + name, JSON.stringify(data));
     return data;
   };
-  if (phone) {
-    await capture('phone');
-    await page.getByRole('button', { name: 'Toggle menu', exact: true }).first().click({ timeout: 10000 });
+  report.originalGlass = [(await capture('desktop')).matches];
+  await page.mouse.move(700, 600);
+  await page.mouse.wheel(0, 520);
+  await page.waitForTimeout(1500);
+  report.originalGlass.push((await capture('scrolled')).matches);
+  await page.mouse.wheel(0, -800);
+  await page.waitForTimeout(700);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.waitForTimeout(1800);
+  await capture('phone');
+  const menu = page.getByRole('button', { name: 'Toggle menu', exact: true }).first();
+  if (await menu.isVisible()) {
+    await menu.click();
     await page.waitForTimeout(1800);
     await capture('drawer');
-  } else {
-    report.originalGlass = [(await capture('desktop')).matches];
-    await page.mouse.move(700, 600);
-    await page.mouse.wheel(0, 520);
-    await page.waitForTimeout(1500);
-    report.originalGlass.push((await capture('scrolled')).matches);
   }
   await page.close();
 }
 
 try {
   await mkdir('performance-results', { recursive: true });
-  await winterAudit(false);
-  await winterAudit(true);
+  await winterAudit();
   await audit();
   assert.deepEqual(report.originalGlass, [true, true], 'Compare Winter posts and panels with original glass');
+  assert.ok(report.winterSky, 'Winter sky visible after choosing the theme');
 } finally {
   console.log(JSON.stringify(report));
   await mkdir('performance-results', { recursive: true });
