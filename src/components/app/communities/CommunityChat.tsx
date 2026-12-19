@@ -111,6 +111,8 @@ import { menuIcons, messageMenuMeta, keepBrowserMenu } from '@/components/app/ch
 import { useHoldMenu } from '@/hooks/use-hold-menu';
 import { canLinkMessage, chatMessageLink, copyChatMessageLink, copyLinkLabel, useLinkedMessage } from '@/lib/chat-message-link';
 import { publicRoom } from '@/lib/community-sessions';
+import { parseChoices } from '@/lib/community-choices';
+import { CommunityChoices } from './CommunityChoices';
 import { personName } from '@/lib/person-name';
 
 /** "Forever" mutes are stored as a date far in the future rather than as null. */
@@ -1416,6 +1418,8 @@ export function CommunityChat({ communityId, community, membership, isMember, me
                   && !(walletAddress && msg.wallet_address.toLowerCase() === walletAddress.toLowerCase());
                 const goToProfile = canActHere ? () => void openMemberActions(msg.wallet_address!, openProfile) : openProfile;
                 const isMine = !!walletAddress && msg.wallet_address?.toLowerCase() === walletAddress.toLowerCase();
+                const choices = msg.message_type === 'text' && !msg.edited_at && canLinkMessage(msg.id)
+                  ? parseChoices(msg.content, i18n.language) : null;
                 // Anyone can delete a line for themselves; for everyone needs it
                 // to be yours, or the delete_messages right.
                 const canDeleteThis = !msg.send_state;
@@ -1538,6 +1542,12 @@ export function CommunityChat({ communityId, community, membership, isMember, me
                           <CommunityBlock text={msg.content}>
                             <CommunityMessageBody content={msg.content} />
                           </CommunityBlock>
+                        )}
+                        {choices && editingId !== msg.id && (
+                          <CommunityChoices options={choices} language={i18n.language} address={walletAddress}
+                            reactions={msg.reactions} respond={isAuthenticated && isMember && walletAddress &&
+                              !abilities.isMuted && canSendMessages && !readOnlyChannel
+                              ? emoji => handleReact(msg.id, emoji) : undefined} />
                         )}
                         {msg.reactions && Object.keys(msg.reactions).length > 0 && (
                           <ChatReactions
