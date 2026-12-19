@@ -730,6 +730,10 @@ export async function uploadAndSendMedia(
     destruct?: DmDestructChoice;
     /** Put the photo or video behind this price, in USD. Never combined with encryptedKind. */
     lockPrice?: number;
+    /** Percent of the file sent so far. */
+    onProgress?: (percent: number) => void;
+    /** Cancels the upload; it then rejects with an AbortError. */
+    signal?: AbortSignal;
   }
 ): Promise<DmMessage> {
   const formData = new FormData();
@@ -758,6 +762,8 @@ export async function uploadAndSendMedia(
 
   const raw = await authedUpload<Record<string, unknown>>(photos ? '/api/dm/upload-photos' : '/api/dm/upload', formData, {
     unwrapResult: true,
+    onProgress: opts?.onProgress,
+    signal: opts?.signal,
   });
   const myAddress = localStorage.getItem('dehub_wallet')?.toLowerCase() || '';
   return parseDmMessage(raw, myAddress);

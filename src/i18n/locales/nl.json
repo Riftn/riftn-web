@@ -3979,6 +3979,7 @@
     "notSent": "Niet verzonden",
     "retrySend": "Opnieuw",
     "discardSend": "Verwijderen",
+    "cancelUpload": "Verzenden annuleren",
     "undecryptableRun": "{{count}} berichten kunnen niet worden geopend op dit apparaat",
     "unreadMarkerOne": "1 ongelezen bericht",
     "unreadMarkerMany": "{{value}} ongelezen berichten",
@@ -4166,6 +4167,7 @@
     "offerNotePlaceholder": "Voeg een notitie toe (optioneel)",
     "offerCommitsNothing": "Een aanbod doen kost niets en reserveert geen tokens. Je betaalt pas als de eigenaar accepteert.",
     "offerNeedsHandle": "Dit account heeft geen gebruikersnaam om op te bieden.",
+    "tabEmptyToast": "Nog geen {{tab}} hier",
     "options": "Profielopties",
     "links": "Links",
     "translateBio": "Bio vertalen",
@@ -11162,6 +11164,7 @@
     "skippedUpstreamFailed": "Overgeslagen omdat een eerdere stap is mislukt. De kosten blijven in uw saldo."
   },
   "videoPlayer": {
+    "tagTimeInReply": "Voeg dit moment toe aan je reactie",
     "transcoding": "Transcoderen",
     "transcodingOnlyYou": "Alleen jij ziet dit tot het klaar is",
     "volume": "Volume",
@@ -27335,6 +27338,7 @@
     "pastePlaceholder": "Plak je boek. Een regel als “Hoofdstuk 1” of “# Titel” begint een nieuw hoofdstuk.",
     "pickFile": "Bestand kiezen",
     "prevChapter": "Vorig hoofdstuk",
+    "profileBooks": "Boeken van deze schrijver",
     "progressLine": "{{pct}}% · nog {{left}}",
     "publish": "Boek publiceren",
     "publishBook": "Boek publiceren",

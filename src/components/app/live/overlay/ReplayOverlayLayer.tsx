@@ -138,7 +138,7 @@ export default function ReplayOverlayLayer({ streamId, overlay, videoRef }: Prop
 
   return (
     <OverlayEventContext.Provider value={bus}>
-      <div ref={layerRef} data-live-overlay aria-hidden>
+      <div ref={layerRef} data-live-overlay data-overlay-layer aria-hidden>
         {picture.width > 0 &&
           visible.map((widget) => (
             <div key={widget.id} data-overlay-widget={widget.kind} style={boxStyle(widget, picture)}>

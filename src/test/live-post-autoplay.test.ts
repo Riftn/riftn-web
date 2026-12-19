@@ -21,14 +21,15 @@ describe('live post HLS startup', () => {
   });
 
   it('keeps a visible manual start when autoplay is blocked', () => {
-    expect(source).toContain("isPlaying ? 'bg-black/30 opacity-0 hover:opacity-100 focus-within:opacity-100' : 'bg-black/30 opacity-100'");
-    // Blocked autoplay clears buffering, so the Play button is what shows.
+    // A tap anywhere on the card starts it, and a paused live shows Play.
+    expect(source).toContain("onClick={(e) => { e.stopPropagation(); cardTaps.onClick(e); }}");
+    expect(source).toContain('{pausedLook && pausedGlyph}');
+    // Blocked autoplay clears buffering, so the Play mark is what shows.
     expect(source).toContain("void video.play().catch(() => setIsBuffering(false));");
   });
 
-  it('never draws the play/pause button over the loading spinner', () => {
-    expect(source).toContain("(isBuffering && !error && !broadcastPaused) || ((isBuffering || error || broadcastPaused) && isPlaying)\n                ? 'opacity-0'");
-    expect(source).toContain("aria-label={isPlaying ? t('audioPost.pause', 'Pause') : t('audioPost.play', 'Play')}");
+  it('never draws the Play mark over the loading spinner', () => {
+    expect(source).toContain(': !isPlaying && !isBuffering && !error && !broadcastPaused && hasPlaybackUrl;');
     expect(source).not.toContain('setIsPlaying(!isPlaying)');
   });
 });

@@ -1900,6 +1900,25 @@ html[data-theme="winter"] [data-feed-item] {
   --glass-thin: .68;
 }
 
+/* Phones: Winter wears the same liquid glass as every other canvas theme.
+   The clear frost above let the trees and snow show sharp through post text,
+   the tab pill and the bottom bar, so phone posts, bentos and nav pills get
+   the shared blur and theme-tinted smoke back. Desktop keeps its own look. */
+@media (max-width: 767px), (pointer: coarse) {
+  html[data-theme="winter"] {
+    --nav-glass-base: rgb(var(--glass-tint) / .2);
+    --nav-glass: color-mix(in srgb, var(--tint-accent) 20%, transparent);
+    --tint-glass-blur: blur(24px) saturate(200%);
+    --glass-blur: blur(12px);
+    --tint-bento: .48;
+    --tint-bento-raised: .58;
+  }
+  html[data-theme="winter"] [data-feed-item] {
+    --glass-blur: blur(12px);
+    --tint-glass-blur: blur(24px) saturate(200%);
+  }
+}
+
 /* Docked Public chat composer: the bare transparent textarea vanished into
    the bright snow behind the sidebar, so it reads as a frosted field here.
    The rim is an inset shadow, not a border, so the auto-resize height

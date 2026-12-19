@@ -3790,6 +3790,7 @@
     "notSent": "Not sent",
     "retrySend": "Retry",
     "discardSend": "Remove",
+    "cancelUpload": "Cancel sending",
     "undecryptableRun": "{{count}} messages can't be opened on this device",
     "unreadMarkerOne": "1 unread message",
     "unreadMarkerMany": "{{value}} unread messages",
@@ -3977,6 +3978,7 @@
     "offerNotePlaceholder": "Add a note (optional)",
     "offerCommitsNothing": "Making an offer costs nothing and holds no tokens. You only pay if the owner accepts.",
     "offerNeedsHandle": "This account has no username to offer for.",
+    "tabEmptyToast": "No {{tab}} here yet",
     "options": "Profile options",
     "links": "Links",
     "translateBio": "Translate bio",
@@ -10971,6 +10973,7 @@
     "skippedUpstreamFailed": "Skipped because an earlier step failed. Its cost stays in your balance."
   },
   "videoPlayer": {
+    "tagTimeInReply": "Add this moment to your reply",
     "transcoding": "Transcoding",
     "transcodingOnlyYou": "Only you can see this until it's ready",
     "volume": "Volume",
@@ -27058,6 +27061,7 @@
     "pastePlaceholder": "Paste your book. A line like “Chapter 1” or “# Title” starts a new chapter.",
     "pickFile": "Pick a file",
     "prevChapter": "Previous chapter",
+    "profileBooks": "Books by this writer",
     "progressLine": "{{pct}}% · {{left}} left",
     "publish": "Publish a book",
     "publishBook": "Publish book",

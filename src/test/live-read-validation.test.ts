@@ -19,4 +19,11 @@ describe('live read requests', () => {
     expect(apiCall).toHaveBeenCalledWith(`/api/live/${id}`);
     expect(apiCall).toHaveBeenCalledWith(`/api/live/${id}/activities`, { params: { limit: 50, skip: 50, order: 'desc' } });
   });
+  it('reads a recorded like burst back with its emoji and taps', async () => {
+    const id = '507f1f77bcf86cd799439011';
+    vi.mocked(apiCall).mockResolvedValueOnce([{ _id: 'x', status: 'REACTION', address: '0xAB', meta: { reactionType: 'HEART', taps: 6 }, createdAt: '2026-01-01T00:00:00Z' }]);
+    const { result } = await getStreamActivities(id, { type: 'REACTION', unit: 200 });
+    expect(apiCall).toHaveBeenCalledWith(`/api/live/${id}/activities`, { params: { limit: 200, skip: 0, order: 'desc', type: 'REACTION' } });
+    expect(result[0]).toMatchObject({ type: 'reaction', address: '0xab', reactionEmoji: '❤️', taps: 6 });
+  });
 });

@@ -55,6 +55,7 @@ import { ProfileContentToolbar } from '@/components/app/profile/ProfileContentTo
 import { ProfileSkeleton } from '@/components/app/PageSkeletons';
 import type { ProfileAsk } from '@/components/app/profile/useProfileChat';
 const ProfileChat = lazy(() => import('@/components/app/profile/ProfileChat'));
+const ProfileBooksRow = lazy(() => import('@/components/app/books/ProfileBooksRow'));
 import { ProfileOptionsContent } from '@/components/app/profile/ProfileOptionsDrawer';
 import { parseDefaultProfileTab, isProfileTabValue, type TabValue } from '@/components/app/profile/ProfileConstants';
 import { useScrollFadeMask } from '@/components/app/feeds/useScrollFadeMask';
@@ -948,14 +949,20 @@ return () => rail.removeEventListener('wheel', onWheel);
                       setTabRef(tab.value)(el);
                       profileTabButtonPositions.current[tab.value] = el;
                     }}
-                    onClick={() => selectTab(tab.value)}
+                    onClick={() => {
+                      // Someone else's empty tab says so instead of opening a blank panel.
+                      if (!data.isViewingOwnProfile && tab.count === 0 && !isActive) {
+                        toast.error(t('profile.tabEmptyToast', { tab: t(`profile.tabs.${tab.value}`, tab.label), defaultValue: 'No {{tab}} here yet' }));
+                        return;
+                      }
+                      selectTab(tab.value);
+                    }}
                     aria-pressed={isActive}
                     title={t(`profile.tabs.${tab.value}`, tab.label)}
                     data-feed-tab-btn data-active={isActive}
                     data-cf-named-tab={colourfulTabs && !isTabsStuck ? '' : undefined}
                     className={cn(
                       'relative z-40 flex items-center justify-center rounded-xl transition-[color,opacity] duration-300 text-white',
-                      !isActive && 'opacity-60 hover:opacity-90',
                       theme === 'immersive' || (colourfulTabs && !isTabsStuck)
                         ? 'shrink-0 flex-row gap-1.5 px-3 h-11'
                         // Same tab size as the pinned bar, so the open pill doesn't squeeze them.
@@ -1022,6 +1029,9 @@ return () => rail.removeEventListener('wheel', onWheel);
             onArrange={data.isViewingOwnProfile && data.profile?.walletAddress ? () => setArrangeOpen(true) : undefined}
           />
         )}
+        {activeTab === 'home' && data.apiProfile?.walletAddress ? (
+          <Suspense fallback={null}><ProfileBooksRow address={data.apiProfile.walletAddress} /></Suspense>
+        ) : null}
         {data.isViewingOwnProfile && data.profile?.walletAddress && (
           <Suspense fallback={null}>
             {arrangeOpen && (

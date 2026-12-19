@@ -346,7 +346,10 @@ function AppLayoutContent({ children }: AppLayoutContentProps) {
   // follow it — they keep the column every other page has, centred where the
   // terminal's <main> sits: the 80rem shell minus the left sidebar and the
   // rail width for the current breakpoint (RightSidebar: w-72 xl:w-80).
-  const isWideMainRoute = location.pathname === '/dex' || location.pathname.startsWith('/dex/') || location.pathname === '/nftmarket' || location.pathname === '/app/nftmarket' || location.pathname === '/tv' || location.pathname === '/app/tv';
+  const isWideMainRoute = location.pathname === '/dex' || location.pathname.startsWith('/dex/') || location.pathname === '/nftmarket' || location.pathname === '/app/nftmarket' || location.pathname === '/tv' || location.pathname === '/app/tv'
+    // Books shelf + a book's page use the full width like the concept: shelf
+    // in the middle, the picked book's details on the right, no feed rail.
+    || /^\/(app\/)?books\/?$/.test(location.pathname) || /^\/app\/book\/[^/]+\/?$/.test(location.pathname);
   // Avoid inheriting resize-driven variables through every feed card. One
   // rule also covers portals and overlays opened after the last resize.
   const boundsStyle = useRef<CSSStyleDeclaration | null>(null);

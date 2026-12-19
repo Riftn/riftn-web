@@ -3790,6 +3790,7 @@
     "notSent": "Gönderilmedi",
     "retrySend": "Tekrar dene",
     "discardSend": "Kaldır",
+    "cancelUpload": "Göndermeyi iptal et",
     "undecryptableRun": "{{count}} mesaj bu cihazda açılamıyor",
     "unreadMarkerOne": "1 okunmamış mesaj",
     "unreadMarkerMany": "{{value}} okunmamış mesaj",
@@ -3977,6 +3978,7 @@
     "offerNotePlaceholder": "Bir not ekle (isteğe bağlı)",
     "offerCommitsNothing": "Teklif vermenin bir maliyeti yoktur ve jeton tutmaz. Yalnızca sahip kabul ederse ödeme yaparsınız.",
     "offerNeedsHandle": "Bu hesabın teklif verilecek bir kullanıcı adı yok.",
+    "tabEmptyToast": "Burada henüz {{tab}} yok",
     "options": "Profil seçenekleri",
     "links": "Bağlantılar",
     "translateBio": "Biyografiyi çevir",
@@ -10976,6 +10978,7 @@
     "skippedUpstreamFailed": "Önceki bir adım başarısız olduğu için atlandı. Maliyeti bakiyenizde kalır."
   },
   "videoPlayer": {
+    "tagTimeInReply": "Bu anı yanıtına ekle",
     "transcoding": "Dönüştürülüyor",
     "transcodingOnlyYou": "Hazır olana kadar bunu yalnızca sen görebilirsin",
     "volume": "Ses düzeyi",
@@ -27094,6 +27097,7 @@
     "pastePlaceholder": "Kitabını yapıştır. “Bölüm 1” ya da “# Başlık” gibi bir satır yeni bölüm başlatır.",
     "pickFile": "Dosya seç",
     "prevChapter": "Önceki bölüm",
+    "profileBooks": "Bu yazarın kitapları",
     "progressLine": "%{{pct}} · {{left}} kaldı",
     "publish": "Kitap yayınla",
     "publishBook": "Kitabı yayınla",
