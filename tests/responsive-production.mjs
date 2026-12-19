@@ -96,6 +96,48 @@ async function audit() {
     report.sidebarWidths.push(await rail.evaluate(el => el.offsetWidth));
   }
   assert.ok(report.sidebarWidths[0] < report.sidebarWidths[1], 'Sidebar did not collapse and expand');
+  // Verify the served page from a fresh visit, without adding any styles.
+  const home = await browser.newPage({ viewport: { width: 1440, height: 900 }, locale: 'en-GB' });
+  const welcome = report.welcome = { errors: [], feedRequests: [] };
+  let phase = 'covered';
+  home.on('pageerror', e => welcome.errors.push(e.message));
+  home.on('request', request => {
+    if (/\/assets\/HomeFeed-[^/]+\.js$/.test(request.url())) welcome.feedRequests.push(phase);
+  });
+  await home.addInitScript(() => {
+    window.placeholderStarts = { boot: 0, mounted: 0 };
+    window.addEventListener('animationstart', event => {
+      if (event.target.matches?.('.bskel-wash')) window.placeholderStarts.boot++;
+      if (event.target.matches?.('.home-skeleton-block')) window.placeholderStarts.mounted++;
+    }, true);
+  });
+  await home.goto(origin + '/', { waitUntil: 'domcontentloaded' });
+  await home.locator('[data-desktop-left-rail] a').first().waitFor({ state: 'visible', timeout: 45000 });
+  const dismiss = home.getByRole('button', { name: 'Dismiss welcome', exact: true }).first();
+  await dismiss.waitFor({ state: 'visible' });
+  await home.waitForTimeout(1700);
+  welcome.before = await home.evaluate(() => ({
+    cover: document.documentElement.dataset.feedLoading,
+    count: document.querySelectorAll('.home-skeleton-block').length,
+    starts: window.placeholderStarts,
+    running: document.getAnimations().length,
+  }));
+  phase = 'dismiss';
+  await dismiss.click();
+  const author = home.getByRole('button', { name: /^View .+'s profile$/ }).first();
+  await author.waitFor({ state: 'visible', timeout: 60000 });
+  await home.waitForFunction(() => !document.documentElement.hasAttribute('data-feed-loading'));
+  welcome.revealed = true;
+  phase = 'return';
+  await home.reload({ waitUntil: 'domcontentloaded' });
+  await author.waitFor({ state: 'visible', timeout: 60000 });
+  welcome.returnVisible = true;
+  await home.close();
+  assert.equal(welcome.before.cover, 'on');
+  assert.ok(welcome.before.count > 0);
+  assert.deepEqual(welcome.before.starts, { boot: 0, mounted: 0 });
+  assert.equal(welcome.feedRequests[0], 'dismiss');
+  assert.deepEqual(welcome.errors, []);
   assert.equal(await version(), report.revision, 'Production changed during the test');
   const peaks = report.runs.filter(r => Math.min(r.from, r.to) === 710).map(r => r.peak).sort((a,b) => a-b);
   report.medianPeak = (peaks[1] + peaks[2]) / 2;
