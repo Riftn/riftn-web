@@ -75,6 +75,10 @@
     object-fit: cover;
   }
 
+  [data-watch-post]:has([data-watch-split], [data-live-fullscreen]) [data-watch-related] {
+    display: none;
+  }
+
   [data-watch-body] {
     position: relative;
   }
