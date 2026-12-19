@@ -105,8 +105,67 @@ async function audit() {
     'Render or resize loop detected');
 }
 
+async function winterAudit(phone) {
+  const viewport = phone ? { width: 390, height: 844 } : { width: 1440, height: 900 };
+  const page = await browser.newPage({ viewport, locale: 'en-GB', isMobile: phone, hasTouch: phone });
+  console.log('Winter revision', (await (await page.request.get(origin + '/version.json')).json()).id);
+  await page.addInitScript(() => localStorage.setItem('dehub.theme', 'winter'));
+  await page.goto(origin + '/app', { waitUntil: 'domcontentloaded' });
+  await page.getByRole('button', { name: /^View .+'s profile$/ }).first().waitFor({ timeout: 45000 });
+  await page.waitForTimeout(2500);
+  const capture = async name => {
+    await page.screenshot({ path: 'performance-results/winter-' + name + '.jpg', quality: 90 });
+    const data = await page.evaluate(() => {
+      const sample = el => {
+        const s = getComputedStyle(el);
+        return [s.backgroundColor, s.backgroundImage, s.boxShadow, s.borderWidth, s.borderRadius, s.backdropFilter, s.opacity];
+      };
+      const visible = selector => [...document.querySelectorAll(selector)].filter(el => {
+        const r = el.getBoundingClientRect();
+        return r.width > 100 && r.height > 15 && r.bottom > 0 && r.top < innerHeight;
+      }).slice(0, 5).map(sample);
+      const ref = document.createElement('div');
+      ref.style.cssText = 'background:transparent;border:0;border-radius:16px;box-shadow:inset 0 0 0 1px rgb(255 255 255 / .2),inset 0 1.5px 0 rgb(255 255 255 / .36);backdrop-filter:blur(5px) saturate(120%)';
+      document.body.append(ref);
+      const reference = sample(ref);
+      ref.remove();
+      const posts = visible('[data-feed-item], [data-feed-list-item]');
+      const panels = visible('[data-side-panel]:not([data-sidebar-glass-surface]), [data-desktop-right-rail] [data-search-bento]');
+      const matches = items => items.length > 0 && items.every(p => JSON.stringify(p) === JSON.stringify(reference));
+      return { theme: document.documentElement.dataset.theme, reference, posts, panels,
+        matches: matches(posts) && matches(panels),
+        nav: visible('[data-feed-nav], [data-kit-island], [data-feed-island-surface]'),
+        layers: [...document.querySelectorAll('[data-nav-glass-backdrop]')].filter(el => el.offsetWidth > 100)
+          .slice(0, 5).map(el => [null, '::before', '::after'].map(pseudo => {
+            const s = getComputedStyle(el, pseudo);
+            return [s.backgroundColor, s.getPropertyValue('--nav-glass-base'), s.opacity];
+          })),
+        menu: visible('[data-vaul-drawer][data-menu-frost]') };
+    });
+    console.log('Winter ' + name, JSON.stringify(data));
+    return data;
+  };
+  if (phone) {
+    await capture('phone');
+    await page.getByRole('button', { name: 'Toggle menu', exact: true }).first().click({ timeout: 10000 });
+    await page.waitForTimeout(1800);
+    await capture('drawer');
+  } else {
+    report.originalGlass = [(await capture('desktop')).matches];
+    await page.mouse.move(700, 600);
+    await page.mouse.wheel(0, 520);
+    await page.waitForTimeout(1500);
+    report.originalGlass.push((await capture('scrolled')).matches);
+  }
+  await page.close();
+}
+
 try {
+  await mkdir('performance-results', { recursive: true });
+  await winterAudit(false);
+  await winterAudit(true);
   await audit();
+  assert.deepEqual(report.originalGlass, [true, true], 'Compare Winter posts and panels with original glass');
 } finally {
   console.log(JSON.stringify(report));
   await mkdir('performance-results', { recursive: true });
