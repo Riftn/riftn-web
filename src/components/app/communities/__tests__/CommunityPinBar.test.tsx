@@ -79,5 +79,23 @@ describe('CommunityChat pin placement (scroll overlap)', () => {
     expect(bar).toBeLessThan(viewport);
     expect(viewport).toBeLessThan(scroller);
     expect(src).not.toMatch(/sticky top-0[^"]*bg-zinc-900\/85/);
+    expect(src).toContain('<CommunityPinsPanel');
+    expect(src).toContain('data-pin-return');
+  });
+});
+
+describe('pins list filtering', async () => {
+  const { filterPins } = await import('@/lib/community-pins');
+  const item = (id: string, preview: string, extra: Partial<{ message_type: string; image_url: string | null }> = {}) => ({
+    id, sender: `user ${id}`, preview, message_type: 'text', image_url: null, pinned_at: '2026-01-01', pinned_by: null, reactionCount: 0, ...extra,
+  });
+  const items = [item('a', 'rules here'), item('b', 'see https://riftn.com'), item('c', 'Media', { message_type: 'image', image_url: 'x.webp' })];
+  it('filters by type and search, empty when nothing matches', () => {
+    expect(filterPins(items, '', 'all').map(p => p.id)).toEqual(['a', 'b', 'c']);
+    expect(filterPins(items, '', 'media').map(p => p.id)).toEqual(['c']);
+    expect(filterPins(items, '', 'links').map(p => p.id)).toEqual(['b']);
+    expect(filterPins(items, 'RULES', 'text').map(p => p.id)).toEqual(['a']);
+    expect(filterPins(items, 'nope', 'all')).toEqual([]);
+    expect(filterPins([], '', 'all')).toEqual([]);
   });
 });

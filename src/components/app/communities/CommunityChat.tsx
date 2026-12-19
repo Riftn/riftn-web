@@ -171,6 +171,7 @@ import { useBuyBotHidden } from '@/hooks/use-buy-bot-hidden';
 import { SendStatus } from '@/components/app/chat/SendStatus';
 import { profilePath } from '@/lib/profile-path';
 import { CommunityPinBar } from './CommunityPinBar';
+import { CommunityPinsPanel } from './CommunityPinsPanel';
 import { typingLine, useAnnounceTyping, useRoomTypers } from '@/lib/community-typing';
 import { BoldText, stripBold } from '@/lib/bold-markup';
 import { chatBubbleVars, useChatBubbleColor } from '@/lib/chat-bubble-color';
@@ -402,6 +403,7 @@ export function CommunityChat({ communityId, community, membership, isMember, me
   const {
     messages,
     pinnedMessage,
+    pinnedMessages,
     isLoading,
     hasOlderMessages, isLoadingOlder, loadOlder, showMessage, showLatest, isHistoryWindow, error: historyError, refreshHistory,
     sendMessage,
@@ -1189,15 +1191,39 @@ export function CommunityChat({ communityId, community, membership, isMember, me
     (id) => messageRefs.current[id] ?? null,
   );
 
-  const pinnedSenderName = pinnedMessage
-    ? personName(pinnedMessage, _copy("copy.90395d452a30", { defaultValue: "Anon" }))
-    : '';
-  const pinnedPreview = pinnedMessage
-    ? (pinnedMessage.content
-      || (pinnedMessage.message_type === 'gif'
-        ? t('communities.chat.pinnedGif', { defaultValue: 'GIF' })
-        : t('communities.chat.pinnedMedia', { defaultValue: 'Media' })))
-    : '';
+  // Pins: the strip, the list panel, and stepping back after a jump.
+  const pinPreviewOf = useCallback((m: typeof pinnedMessages[number]) => m.content
+    || (m.message_type === 'gif' ? t('communities.chat.pinnedGif', { defaultValue: 'GIF' }) : t('communities.chat.pinnedMedia', { defaultValue: 'Media' })), [t]);
+  const pinBarItems = useMemo(() => pinnedMessages.map(m => ({
+    id: m.id, pinned_at: m.pinned_at, sender: personName(m, _copy("copy.90395d452a30", { defaultValue: "Anon" })), preview: pinPreviewOf(m),
+  })), [pinnedMessages, pinPreviewOf, _copy]);
+  const pinPanelItems = useMemo(() => pinnedMessages.map((m, i) => ({
+    ...pinBarItems[i], message_type: m.message_type, image_url: m.image_url, pinned_by: m.pinned_by,
+    reactionCount: Object.values(m.reactions ?? {}).reduce((n, who) => n + who.length, 0),
+  })), [pinnedMessages, pinBarItems]);
+  const [pinsOpen, setPinsOpen] = useState(false);
+  // Seen pins are remembered on this browser only: there is no server read state for pins.
+  const seenKey = `riftn:community-pins-seen:${communityId}`;
+  const [pinsSeenAt, setPinsSeenAt] = useState<string | null>(() => { try { return localStorage.getItem(seenKey); } catch { return null; } });
+  const markPinsSeen = useCallback((at: string) => {
+    setPinsSeenAt(prev => {
+      const next = !prev || at > prev ? at : prev;
+      try { localStorage.setItem(seenKey, next); } catch { /* private mode */ }
+      return next;
+    });
+  }, [seenKey]);
+  // Distance from the bottom survives older pages loading above, so it is where we return to.
+  const [pinReturn, setPinReturn] = useState<number | null>(null);
+  const jumpFromPin = useCallback((id: string) => {
+    const el = scrollRef.current;
+    if (el) setPinReturn(el.scrollHeight - el.scrollTop);
+    void jumpToMessage(id);
+  }, [jumpToMessage]);
+  const returnFromPin = useCallback(() => {
+    const el = scrollRef.current;
+    if (el && pinReturn != null) el.scrollTo({ top: el.scrollHeight - pinReturn, behavior: 'smooth' });
+    setPinReturn(null);
+  }, [pinReturn]);
 
   // Members get a message box at the bottom: the phone bottom bar stands down.
   // Only while its page is on screen: Messages stays mounted (hidden) after
@@ -1259,14 +1285,17 @@ export function CommunityChat({ communityId, community, membership, isMember, me
         {/* Pinned row: its own full-width row outside the scrolling list, so nothing shows through it. */}
         {pinnedMessage && !showSearchList && (
           <CommunityPinBar
-            pins={[{ id: pinnedMessage.id, pinned_at: pinnedMessage.pinned_at, sender: pinnedSenderName, preview: pinnedPreview }]}
+            pins={pinBarItems}
             canUnpin={canPinMessages}
             pendingId={pinPendingId}
-            onJump={(id) => void jumpToMessage(id)}
+            seenAt={pinsSeenAt}
+            onJump={jumpFromPin}
             onUnpin={(id) => void handleSetPinned(id, false)}
-            onOpenList={() => void jumpToMessage(pinnedMessage.id)}
+            onOpenList={() => setPinsOpen(true)}
+            onSeen={markPinsSeen}
           />
         )}
+        <CommunityPinsPanel open={pinsOpen} onOpenChange={setPinsOpen} items={pinPanelItems} onJump={jumpFromPin} />
         {/* Messages area */}
         <div data-community-chat-viewport className="relative min-h-0 flex-1 overflow-hidden">
           {/* The same search as the public chat: people, words, and stepping through results. */}
@@ -1295,6 +1324,16 @@ export function CommunityChat({ communityId, community, membership, isMember, me
               onOlder={() => void openResult(activeHit + 1)}
               onNewer={() => void openResult(activeHit - 1)}
             />
+          )}
+          {pinReturn != null && (
+            <button
+              type="button"
+              data-pin-return
+              onClick={returnFromPin}
+              className="absolute bottom-3 left-1/2 z-20 -translate-x-1/2 rounded-full border border-border bg-card px-3 py-1.5 text-xs font-medium text-card-foreground shadow"
+            >
+              {t('communities.chat.backToWhereYouWere', { defaultValue: 'Back to where you were' })}
+            </button>
           )}
           <div ref={scrollRef} onScroll={handleScroll} onWheel={takeScrollControl} onTouchMove={takeScrollControl} className={`absolute inset-0 chat-text-zone overflow-y-auto py-2 space-y-2 ${showSearchList ? 'invisible' : ''}`} {...hold}>
             {historyError && (
