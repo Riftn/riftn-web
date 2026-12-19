@@ -68,12 +68,12 @@ html[data-theme='system'] [data-live-audience-section] [data-live-audience-row] 
   line-height: 1.4;
   color: #fff;
 }
+/* No boxes behind the lines over the picture (owner 12-19): the text
+   shadow carries them, TikTok style. */
 [data-live-overlay] [data-chat-row] {
   width: fit-content;
   max-width: 100%;
-  padding: 4px 8px;
-  background-color: rgb(0 0 0 / 0.34);
-  border-radius: 14px;
+  padding: 2px 0;
 }
 [data-live-overlay] [data-live-chat-box] { font-size: 16px; }
 [data-live-composer] { container-type: inline-size; }
@@ -102,17 +102,3 @@ html[data-theme] [data-live-overlay] .live-row-actions button:is([data-room-tip]
 /* Flowing chat over the picture: TikTok-size faces and names. */
 [data-live-overlay] [data-live-chat-avatar] { width: 28px; height: 28px; }
 [data-live-overlay] .chat-text-zone [data-chat-row] .text-\[13px\] { font-size: calc(0.9375rem * var(--cts)); }
-/* Full chat opened in place: a shade under the whole chat so every line reads
-   over a bright picture. Painted behind the chat, never over the video controls. */
-[data-live-full-chat] { isolation: isolate; }
-[data-live-full-chat]::before {
-  content: '';
-  position: absolute;
-  inset: -24px -12px -12px;
-  z-index: -1;
-  pointer-events: none;
-  background: linear-gradient(to top, rgb(0 0 0 / 0.78), rgb(0 0 0 / 0.62) 75%, rgb(0 0 0 / 0));
-  animation: live-full-chat-in 280ms cubic-bezier(0.25, 0.8, 0.25, 1);
-}
-@keyframes live-full-chat-in { from { opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { [data-live-full-chat]::before { animation: none; } }

@@ -38,9 +38,7 @@ export const LiveRoomOfflineContext = createContext<boolean | null>(null);
 /**
  * Chat that flows over the picture (TikTok style) instead of sitting in a
  * panel. The desktop watch room provides it so the same chat node draws as
- * the overlay over the video; `onFullChat` is the "Full chat" button, which
- * opens the room's panel. Without a callback the button opens the chat in
- * place (the phone viewers, which have no panel to open).
+ * the overlay over the video; the room's chat button opens the panel.
  */
-export interface LiveChatFlow { onFullChat?: () => void }
+export type LiveChatFlow = Record<string, never>;
 export const LiveChatFlowContext = createContext<LiveChatFlow | null>(null);
