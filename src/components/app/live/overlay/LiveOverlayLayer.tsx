@@ -12,6 +12,7 @@
  */
 import { useEffect, useMemo, useRef, type CSSProperties, type RefObject } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
+import { useAuth } from '@/contexts/AuthContext';
 import '@/styles/live-overlay.css';
 import { useLiveRoomEvents } from '@/hooks/use-live-room-events';
 import { useOverlayChat } from '@/hooks/use-overlay-chat';
@@ -63,7 +64,8 @@ export default function LiveOverlayLayer({ streamId, tokenId, overlay, videoRef,
   // A poll is the one thing viewers touch, so it is drawn whatever renderIn
   // says: over an OBS stream it lands on the same spot as the burned-in copy
   // and covers it with buttons. Where the creator placed it, or the default spot.
-  const polls = useStreamPoll(streamId, true);
+  const { walletAddress } = useAuth();
+  const polls = useStreamPoll(streamId, true, walletAddress);
   const subathon = useStreamSubathon(streamId, overlay.subathon);
   // Only fetched when the creator placed the widget: the player's own bar covers everyone else.
   const hype = useStreamHype(overlay.widgets.some((w) => w.enabled && w.kind === 'hype_train') ? streamId : null);
