@@ -20,6 +20,7 @@ import { Switch } from '@/components/ui/switch';
 import { useCommunityAbilities, isEffectivelyActive, isActivelyBanned } from '@/hooks/use-community-admin';
 import { CommunityManageSheet } from '@/components/app/communities/manage/CommunityManageSheet';
 import { holderGateOf, holderGateMessage, runHolderCheck } from '@/hooks/use-holder-gate';
+import { publicRoom } from '@/lib/community-sessions';
 import { communityKindOf, entryPriceOf, isPublicChatCommunity, payCommunityEntry } from '@/lib/community-kinds';
 import { adminErrorMessage } from '@/hooks/use-community-admin';
 import { CommunityHeader } from '@/components/app/communities/CommunityHeader';
@@ -304,6 +305,7 @@ export default function CommunityPage() {
               <div className={tab === 'events' ? '' : 'hidden'}>
                 <CommunityEvents
                   communityId={community.id}
+                  allowExport={publicRoom(community)}
                   canCreate={abilities.can('create_events')}
                 />
               </div>

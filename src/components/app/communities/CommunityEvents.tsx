@@ -10,15 +10,20 @@ import { EventCard } from '@/components/app/events/EventCard';
 import { CreateEventDrawer } from '@/components/app/events/CreateEventDrawer';
 import { EventDetailDrawer } from '@/components/app/events/EventDetailDrawer';
 import { AppState } from '@/components/app/AppState';
+import { upcomingCalendar } from '@/lib/community-calendar';
+import { sessionLabels } from '@/lib/community-sessions';
+import { dehubLinkFor } from '@/lib/dehub-links';
+import { formatCount } from '@/lib/format-count';
 
 interface CommunityEventsProps {
+  allowExport?: boolean;
   communityId: string;
   /** May file an event here at all: the community create_events right. */
   canCreate: boolean;
 }
 
-export function CommunityEvents({ communityId, canCreate }: CommunityEventsProps) {
-  const { t: _copy } = _useCopy();
+export function CommunityEvents({ communityId, canCreate, allowExport }: CommunityEventsProps) {
+  const { t: _copy, i18n } = _useCopy();
   const { isAuthenticated, openLoginModal } = useAuth();
   const [createOpen, setCreateOpen] = useState(false);
   const [selectedEvent, setSelectedEvent] = useState<CommunityEvent | null>(null);
@@ -26,6 +31,21 @@ export function CommunityEvents({ communityId, canCreate }: CommunityEventsProps
 
   const upcoming = events.filter(e => new Date(e.starts_at) >= new Date());
   const past = events.filter(e => new Date(e.starts_at) < new Date());
+  const exportable = allowExport && upcoming.length > 0
+    ? upcomingCalendar(upcoming, communityId, id => dehubLinkFor.event(id)) : null;
+  const download = () => {
+    const data = upcomingCalendar(events, communityId, id => dehubLinkFor.event(id));
+    if (!allowExport || !data) return;
+    const url = URL.createObjectURL(new Blob([data.ics], { type: 'text/calendar;charset=utf-8' }));
+    const anchor = document.createElement('a');
+    anchor.href = url;
+    anchor.download = 'riftn-events.ics';
+    document.body.appendChild(anchor);
+    try { anchor.click(); } finally {
+      anchor.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 30000);
+    }
+  };
 
   const handleCreate = () => {
     if (!isAuthenticated) { openLoginModal(); return; }
@@ -50,6 +70,12 @@ export function CommunityEvents({ communityId, canCreate }: CommunityEventsProps
           {upcoming.length > 0 && (
             <div>
               <h3 className="text-xs font-medium text-zinc-500 uppercase mb-2">{_copy("copy.5f1a2542e4e4", { defaultValue: "Upcoming" })}</h3>
+              {exportable && (
+                <Button type="button" onClick={download} variant="outline" size="sm"
+                  className="mb-3 h-auto whitespace-normal rounded-xl border-white/10 py-2 text-white">
+                  {sessionLabels(i18n.language).download} · {formatCount(exportable.count)}
+                </Button>
+              )}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {upcoming.map(e => <EventCard key={e.id} event={e} onClick={() => setSelectedEvent(e)} />)}
               </div>

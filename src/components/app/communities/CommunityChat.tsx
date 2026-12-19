@@ -109,7 +109,8 @@ import { ChatHoldSheet, isTouchHold, type ChatHoldAction } from '@/components/ap
 import { MessageMenu, type MessageMenuAction } from '@/components/app/chat/MessageMenu';
 import { menuIcons, messageMenuMeta, keepBrowserMenu } from '@/components/app/chat/message-menu-kit';
 import { useHoldMenu } from '@/hooks/use-hold-menu';
-import { canLinkMessage, copyChatMessageLink, copyLinkLabel, useLinkedMessage } from '@/lib/chat-message-link';
+import { canLinkMessage, chatMessageLink, copyChatMessageLink, copyLinkLabel, useLinkedMessage } from '@/lib/chat-message-link';
+import { publicRoom } from '@/lib/community-sessions';
 import { personName } from '@/lib/person-name';
 
 /** "Forever" mutes are stored as a date far in the future rather than as null. */
@@ -1788,6 +1789,12 @@ export function CommunityChat({ communityId, community, membership, isMember, me
           <div className="rounded-xl border border-white/[0.08] bg-white/[0.03] px-3 py-2">
               <CommunityChatTools key={communityId + ':' + walletAddress} room={communityId} language={i18n.language}
                 cleanOnSend={cleanOnSend} toggleCleaning={() => setCleanOnSend(!cleanOnSend)}
+                clearReply={() => setReplyTo.complete(replyTo, null)}
+                source={replyTo?.message_type === 'text' && replyTo.content?.trim() ? {
+                  text: replyTo.content, author: replyTo.display_name || replyTo.username || '',
+                  link: publicRoom(community) && community.slug && canLinkMessage(replyTo.id)
+                    ? chatMessageLink({ kind: 'community', slug: community.slug }, replyTo.id) : '',
+                } : null}
                 draft={newMessage} change={value => { setNewMessage(value); mention.handleClose(); }} />
               <div className="relative" onPointerDown={(event) => {
                 if (event.target !== event.currentTarget) return;
