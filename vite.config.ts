@@ -464,6 +464,11 @@ function postLinkCodePlugin() {
         const cards = chunkOf('components/app/feeds/HomeFeed.tsx');
         if (!cards) throw new Error('Missing Home feed in the route preload graph');
         const feedCode = closure([cards], new Set([...linked, ...layoutCode, ...homeCode]));
+        // A static import from Home or its shell bypasses the welcome preload
+        // decision even when the lazy loader itself still passes unit tests.
+        if (!feedCode.includes(cards)) {
+          throw new Error('HomeFeed entered the initial welcome graph. Keep the cards behind the Home feed loader.');
+        }
         html = html.replace(CHAT_MARKER, () => JSON.stringify(closure([fullScreenChat], linked)))
           .replace(APP_LAYOUT_MARKER, () => JSON.stringify(layoutCode))
           .replace('"__BOTTOM_NAV_CODE__"', () => JSON.stringify(bottomNavCode))

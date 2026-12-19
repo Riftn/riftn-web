@@ -93,6 +93,11 @@ function warmFeedOnIntent(tab: string, ready: boolean) {
 // (infinite scroll lists, media cards, etc.) stay frozen during drag.
 // Feeds with a category filter get Immersive's category carousel after the feed buttons.
 const TOPIC_TABS = new Set(['home', 'videos', 'shorts']);
+// The cover and placeholder tree can stay in place while the shell settles.
+// One video, image and text card match the initial single-column HTML.
+// Wider layouts and every visible loading state keep their usual card count.
+const CoveredFeedSkeleton = memo(FeedBodySkeleton);
+const MemoHomeIntro = memo(HomeIntro);
 const MemoHomeFeed    = memo(HomeFeed);
 // Search results (and their music shelves) only show once someone types, so
 // they load then rather than at startup.
@@ -1316,7 +1321,7 @@ export default function HomePage() {
       <div data-feed-swallow-bounds data-feed-welcome-bounds={location.pathname === '/' ? '' : undefined}>
       <div ref={swallowContentRef} data-feed-swallow-shell>
       <FeedSwallowMotion>
-      {location.pathname === '/' && <HomeIntro tab={activeTab} />}
+      {location.pathname === '/' && <MemoHomeIntro tab={activeTab} />}
 
       {/* Feed Content - Pull-to-refresh only works within this container */}
       <div 
@@ -1346,7 +1351,9 @@ export default function HomePage() {
           <div style={{ display: deferredTab === 'home' && !searchQuery ? 'block' : 'none' }}>
             <CachedPageActiveContext.Provider value={pageActive && deferredTab === 'home'}>
             <Suspense fallback={<FeedBodySkeleton />}>
-            {welcomeFocused && (!pageActive || location.pathname === '/') && !pinnedPostId && activeTab === 'home' ? <FeedBodySkeleton /> : <MemoHomeFeed topicsHost={activeTab === 'home' ? topicsHost : null} scrollerVisible={pageActive && activeTab === 'home' && !searchOpen} active={deferredTab === 'home'} shuffleKey={refreshKey} isRefreshing={isRefreshing} showFilters={showHomeFilters && deferredTab === 'home'} pinnedPostId={pinnedPostId} filtersPortalRef={isCollapsed && globalFeedNav?.filtersPortalElement ? globalFeedNav.filtersPortalElement : homeFiltersRef} chipsPortalRef={isCollapsed && globalFeedNav?.chipsPortalElement ? globalFeedNav.chipsPortalElement : homeChipsRef} />}
+            {welcomeFocused && (!pageActive || location.pathname === '/') && !pinnedPostId && activeTab === 'home' ? (
+              <CoveredFeedSkeleton count={sidebarCollapsed || immersive ? undefined : 3} />
+            ) : <MemoHomeFeed topicsHost={activeTab === 'home' ? topicsHost : null} scrollerVisible={pageActive && activeTab === 'home' && !searchOpen} active={deferredTab === 'home'} shuffleKey={refreshKey} isRefreshing={isRefreshing} showFilters={showHomeFilters && deferredTab === 'home'} pinnedPostId={pinnedPostId} filtersPortalRef={isCollapsed && globalFeedNav?.filtersPortalElement ? globalFeedNav.filtersPortalElement : homeFiltersRef} chipsPortalRef={isCollapsed && globalFeedNav?.chipsPortalElement ? globalFeedNav.chipsPortalElement : homeChipsRef} />}
             </Suspense>
             </CachedPageActiveContext.Provider>
           </div>
