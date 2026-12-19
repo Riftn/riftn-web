@@ -789,7 +789,17 @@ export const useCall = (): UseCallReturn => {
         media.camOn = true;
         setMediaRevision(revision => revision + 1);
       }
-      await client.join(data.appId, channelName, data.token, groupId ? ownUid : (data.uid ?? 0));
+      const prepareMicrophone = async () => {
+        const track = await AgoraRTC.createMicrophoneAudioTrack();
+        if (!current() || ownedMedia.closed) { track.close(); return; }
+        ownedMedia.audio = track;
+      };
+      // Direct voice calls can prepare the mic during the join. Keep publication
+      // behind a successful join and the latest mute selection.
+      const joining = client.join(data.appId, channelName, data.token, groupId ? ownUid : (data.uid ?? 0));
+      const microphone = !groupId && call.call_type === 'audio' ? prepareMicrophone() : null;
+      microphone?.catch(() => {}); // A permission denial can arrive before join settles.
+      await joining;
       if (!current() || media.closed) { await disposeMedia(media); return false; }
       if (groupId && userAddress) {
         const wallet = userAddress.toLowerCase();
@@ -822,9 +832,9 @@ export const useCall = (): UseCallReturn => {
         ownedMedia.modTimer = setInterval(() => refreshModeration(ownedMedia, groupId), 20_000);
         ownedMedia.announce = () => { if (ownedMedia.presence) announce(ownedMedia.presence.channel); };
       }
-      const audio = await AgoraRTC.createMicrophoneAudioTrack();
-      if (!current() || media.closed) { audio.close(); await disposeMedia(media); return false; }
-      media.audio = audio;
+      await (microphone ?? prepareMicrophone());
+      if (!current() || media.closed) { await disposeMedia(media); return false; }
+      const audio = media.audio;
       if (groupId && userAddress && moderationRef.current.muted.includes(userAddress.toLowerCase())) {
         modMutedRef.current = true; setModMuted(true);
         setIsMuted(true);

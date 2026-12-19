@@ -99,6 +99,55 @@ describe('incoming call query recovery', () => {
 });
 
 describe('call media lifecycle', () => {
+  it('prepares voice audio during join and publishes only after joining with the latest mute choice', async () => {
+    const joining = deferred<void>();
+    const microphone = track();
+    mocks.insert.mockResolvedValueOnce({ data: { ...session, call_type: 'audio' }, error: null });
+    mocks.join.mockReturnValueOnce(joining.promise);
+    mocks.microphone.mockResolvedValue(microphone);
+    const { result } = renderHook(useCall);
+    let starting!: Promise<void>;
+    await act(async () => { starting = result.current.startCall('bob'); });
+    expect(mocks.join).toHaveBeenCalledTimes(1);
+    expect(mocks.microphone).toHaveBeenCalledTimes(1);
+    expect(mocks.publish).not.toHaveBeenCalled();
+    act(() => { result.current.toggleMute(); });
+    await act(async () => { joining.resolve(); await starting; });
+    expect(microphone.setMuted).toHaveBeenCalledWith(true);
+    expect(mocks.publish).toHaveBeenCalledWith([microphone]);
+    expect(microphone.setMuted.mock.invocationCallOrder[0]).toBeLessThan(mocks.publish.mock.invocationCallOrder[0]);
+  });
+
+  it('closes the voice microphone if the caller hangs up before join finishes', async () => {
+    const joining = deferred<void>();
+    const microphone = track();
+    mocks.insert.mockResolvedValueOnce({ data: { ...session, call_type: 'audio' }, error: null });
+    mocks.join.mockReturnValueOnce(joining.promise);
+    mocks.microphone.mockResolvedValue(microphone);
+    const { result } = renderHook(useCall);
+    let starting!: Promise<void>;
+    await act(async () => { starting = result.current.startCall('bob'); });
+    expect(mocks.join).toHaveBeenCalledTimes(1);
+    await act(async () => { await result.current.endCall(); });
+    expect(microphone.close).toHaveBeenCalledTimes(1);
+    await act(async () => { joining.resolve(); await starting; });
+    expect(mocks.publish).not.toHaveBeenCalled();
+    expect(microphone.close).toHaveBeenCalledTimes(1);
+  });
+
+  it('discards a late microphone when the voice channel rejects the join', async () => {
+    const microphone = deferred<ReturnType<typeof track>>();
+    mocks.insert.mockResolvedValueOnce({ data: { ...session, call_type: 'audio' }, error: null });
+    mocks.join.mockRejectedValueOnce(new Error('Join rejected'));
+    mocks.microphone.mockReturnValueOnce(microphone.promise);
+    const { result } = renderHook(useCall);
+    await act(async () => { await result.current.startCall('bob'); });
+    const lateTrack = track();
+    await act(async () => { microphone.resolve(lateTrack); });
+    expect(lateTrack.close).toHaveBeenCalledTimes(1);
+    expect(mocks.publish).not.toHaveBeenCalled();
+  });
+
   it('keeps audio selections made before answering and connects to a silent peer', async () => {
     mocks.check.mockResolvedValueOnce({
       ...session, call_type: 'audio', caller_address: 'bob', recipient_address: 'alice', created_at: new Date().toISOString(),
