@@ -5,7 +5,7 @@ import { publicChatMentionPath } from '@/lib/chat-message-link-core';
 import { deleteNotificationIds } from '@/lib/delete-notifications';
 import { formatCount } from '@/lib/format-count';
 import { useTranslation as _useCopy } from 'react-i18next';
-import { likedPostCount, likedPostTokenIds, localizedNotificationContent } from "@/lib/notification-content";
+import { fractionSaleContent, likedPostCount, likedPostTokenIds, localizedNotificationContent } from "@/lib/notification-content";
 import appI18n from '@/i18n';
 import { ThemedIcon } from '@/components/app/war/WarHudIcon';
 import { lazy, memo, Suspense, useContext, useState, useEffect, useLayoutEffect, useRef, useCallback, useMemo } from 'react';
@@ -888,7 +888,7 @@ function getNotificationContent(
   if (fractionTypes.includes(notification.type as string)) {
     const apiContent = (notification as any).content;
     const usableContent = apiContent && apiContent !== 'You have a new notification' ? apiContent : null;
-    if (usableContent) return usableContent;
+    if (usableContent) return fractionSaleContent(notification, tr) ?? usableContent;
     switch (notification.type as string) {
       case 'fraction_offer':
         return tr('notifications.custom.fractionOffer', { name: actorName });
@@ -1743,7 +1743,7 @@ export const NotificationItem = memo(function NotificationItem({
           type="button"
           className="absolute inset-0 z-10 flex items-center justify-end rounded-2xl pr-3 focus-visible:outline focus-visible:-outline-offset-2 focus-visible:outline-2 focus-visible:outline-ring"
           aria-pressed={selected}
-          aria-label={notification.content || t('notifications.title')}
+          aria-label={fractionSaleContent(notification, t) || notification.content || t('notifications.title')}
           disabled={selectionDisabled}
           onClick={() => onSelect?.(bundle.allIds)}
         >
