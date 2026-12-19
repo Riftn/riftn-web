@@ -45,7 +45,8 @@ import { buildAvatarUrl, deviceWidth } from '@/lib/media-url';
 import { formatCount } from '@/lib/feed-utils';
 import { getDefaultBanner } from '@/components/app/profile/ProfileConstants';
 import { useAppTheme } from '@/contexts/ThemeContext';
-import { ThemePreviewCard, THEME_SWATCHES } from '@/components/app/settings/ThemePreviewCard';
+import { ThemeFamilyPicker } from '@/components/app/settings/ThemeFamilyPicker';
+import { THEME_SWATCHES } from '@/components/app/settings/ThemePreviewCard';
 import { INTEREST_TOPICS, FEED_INTERESTS_PREF, setFeedInterests, topicCover } from '@/lib/feed-interests';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -73,7 +74,6 @@ const STEPS: WelcomeStep[] = ['about', 'name', 'username', 'photo', 'interests',
 const MIN_AGE = 13;
 const ADULT_AGE = 18;
 const THEME_CHOICES = Object.keys(THEME_SWATCHES).filter((value) => !isBuildingTheme(value));
-const themeLabelKey = (value: string) => `settings.${value.replace(/-([a-z])/g, (_, c: string) => c.toUpperCase())}`;
 
 /** Whole years between a birth date and today. */
 export function ageOn(birth: { y: number; m: number; d: number }, today = new Date()): number {
@@ -106,13 +106,6 @@ export function LoginProfileStep() {
     setStepRaw(to);
   }, []);
   const { themeChoice, setTheme } = useAppTheme();
-
-  // Bring the current look into view in the theme strip, so it reads as picked.
-  const themesRef = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (step !== 'about') return;
-    themesRef.current?.querySelector('[aria-pressed="true"]')?.scrollIntoView({ inline: 'center', block: 'nearest' });
-  }, [step]);
 
   const [birth, setBirth] = useState<{ y: string; m: string; d: string }>({ y: '', m: '', d: '' });
   const birthDate = birth.y && birth.m && birth.d ? { y: Number(birth.y), m: Number(birth.m), d: Number(birth.d) } : null;
@@ -542,17 +535,8 @@ export function LoginProfileStep() {
           </div>
           <div>
             <p className="mb-2 text-[13px] font-medium text-white/60">{_copy('welcome.about.theme', { defaultValue: 'Your look' })}</p>
-            <div ref={themesRef} data-welcome-themes className="-mx-5 flex gap-3 overflow-x-auto px-5 pb-2 scrollbar-hide lg:mx-0 lg:px-0">
-              {THEME_CHOICES.map((value) => (
-                <ThemePreviewCard
-                  key={value}
-                  value={value}
-                  label={t(themeLabelKey(value), value)}
-                  active={themeChoice === value}
-                  available
-                  onSelect={() => setTheme(value)}
-                />
-              ))}
+            <div data-welcome-themes>
+              <ThemeFamilyPicker choices={THEME_CHOICES} choice={themeChoice} onChange={setTheme} />
             </div>
           </div>
         </div>

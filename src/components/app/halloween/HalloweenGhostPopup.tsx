@@ -9,10 +9,8 @@ import { DEHUB_MARK_PATH, DEHUB_MARK_VIEWBOX } from './dehub-mark-path';
 
 const THEMES: Array<[string, string]> = [
   ['system', 'settings.system'],
-  ['system-light', 'settings.systemLight'],
   ['immersive', 'settings.immersive'],
   ['minimal', 'settings.minimal'],
-  ['light', 'settings.minimalLight'],
   ['glass', 'settings.glass'],
   ['cosmic', 'settings.cosmic'],
   ['hazy', 'settings.hazy'],

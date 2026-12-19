@@ -321,8 +321,7 @@ import { THEME_COLOR, isSpecialThemeColor } from '@/lib/theme-color';
 import { extractBrandColors } from '@/lib/brand-colors';
 import { DeHubPageLoader, ButtonLoader } from '@/components/app/DeHubLoader';
 import { useAccountSignOut } from '@/components/app/AccountSignOut';
-import { useScrollFadeMask } from '@/components/app/feeds/useScrollFadeMask';
-import { ThemePreviewCard } from '@/components/app/settings/ThemePreviewCard';
+import { ThemeFamilyPicker } from '@/components/app/settings/ThemeFamilyPicker';
 import { KeywordFiltersSection } from '@/components/app/settings/KeywordFiltersSection';
 import { AccountAllowReactions } from '@/components/app/remix/AllowReactionsSwitch';
 import { NotificationFiltersSetting } from '@/components/app/settings/NotificationFiltersSetting';
@@ -2966,11 +2965,12 @@ const THEME_OPTIONS = [
   { value: 'immersive', labelKey: 'settings.immersive', available: true },
 ];
 
+const availableThemes = THEME_OPTIONS.filter(option => option.available).map(option => option.value);
+
 function AppearanceSettings({ theme, themeChoice, setTheme }: { theme: string; themeChoice: string; setTheme: (v: string) => void }) {
   const { t } = useTranslation();
   const { isCollapsed, setCollapsed } = useSidebarCollapse();
   const navigate = useNavigate();
-  const { ref: themePickerFadeRef, style: themePickerFadeStyle } = useScrollFadeMask<HTMLDivElement>();
   const [feedLayout, setFeedLayout] = useState('comfortable');
   const { defaultProfileTab, defaultProfileView, readerProfileView, updateSettings, isUpdating, isLoading } = usePrivacySettings();
   return (
@@ -2983,29 +2983,7 @@ function AppearanceSettings({ theme, themeChoice, setTheme }: { theme: string; t
       {/* Theme */}
       <div data-setting-anchor="theme">
         <h3 className="font-medium text-zinc-400 text-sm mb-4">{t('settings.theme')}</h3>
-        <div className="relative">
-          {/* The strip that used to sit here had to be recoloured per theme in
-              three separate stylesheets — a grey smear over wood in jungle, a
-              black bar in minimal. The mask has no colour to get wrong. */}
-          <div ref={themePickerFadeRef} style={themePickerFadeStyle} className="flex gap-3 overflow-x-auto scrollbar-hide pb-2">
-            {THEME_OPTIONS.map((option) => (
-              <ThemePreviewCard
-                key={option.value}
-                value={option.value}
-                label={option.value === 'scroller' ? 'Scroller' : option.value === 'scroller-light' ? 'Scroller Light' : t(option.labelKey)}
-                active={themeChoice === option.value}
-                available={option.available}
-                onSelect={() => {
-                  if (option.available) {
-                    setTheme(option.value);
-                  } else {
-                    toast.info(t('settings.comingSoon', 'Coming soon'));
-                  }
-                }}
-              />
-            ))}
-          </div>
-        </div>
+        <ThemeFamilyPicker choices={availableThemes} choice={themeChoice} onChange={setTheme} />
 
         {theme === 'winter' && (
           <button type="button" data-keep-dark
