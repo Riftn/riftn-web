@@ -41,6 +41,8 @@ function isColor(v: unknown): v is ChatBubbleColor {
 
 /** The Messages menu choice for every chat. A chat's own colour still wins. */
 export const ALL_CHATS_BUBBLE = '*';
+/** Public Chat's own key; unset, it follows the every-chat colour. */
+export const PUBLIC_CHAT_BUBBLE_ID = 'global';
 
 /** The colour set for exactly this id, without the all-chats fallback. */
 export function getOwnChatBubbleColor(chatId: string | null | undefined): ChatBubbleColor | null {
@@ -66,7 +68,31 @@ export function setChatBubbleColor(chatId: string, color: ChatBubbleColor | null
   } catch {
     /* private mode: the choice lasts for this visit only */
   }
+  mirrorPublicBubble();
   listeners.forEach((fn) => fn());
+}
+
+/**
+ * Your own lines in Public Chat (live chat page, side chat) take your bubble
+ * colour too: mirrored onto <html data-chat-public-bubble> + a CSS variable
+ * (styles/chat-own-bubble.css), so the chat never re-renders for it.
+ */
+export function mirrorPublicBubble(): void {
+  if (typeof document === 'undefined') return;
+  const color = getChatBubbleColor(PUBLIC_CHAT_BUBBLE_ID);
+  const root = document.documentElement;
+  if (color) {
+    root.dataset.chatPublicBubble = '';
+    root.style.setProperty('--chat-public-bubble', CHAT_BUBBLE_HEX[color]);
+  } else {
+    delete root.dataset.chatPublicBubble;
+    root.style.removeProperty('--chat-public-bubble');
+  }
+}
+
+if (typeof window !== 'undefined') {
+  mirrorPublicBubble();
+  window.addEventListener('storage', (e) => { if (!e.key || e.key.startsWith(PREFIX)) mirrorPublicBubble(); });
 }
 
 function subscribe(fn: () => void) {

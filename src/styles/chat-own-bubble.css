@@ -25,3 +25,17 @@ html[data-chat-own-bubble][data-theme="light"] [data-chat-own]:hover,
 html[data-chat-own-bubble][data-system-tone="light"] [data-chat-own]:hover {
   background: rgba(9, 9, 11, 0.07);
 }
+
+/* A bubble colour you picked (Public Chat's own, else the one for every chat
+   in Messages) also paints your own lines here, as a tint so the theme's text
+   stays readable (lib/chat-bubble-color mirrorPublicBubble). */
+html[data-chat-public-bubble] [data-chat-own] {
+  background: color-mix(in srgb, var(--chat-public-bubble) 30%, transparent) !important;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--chat-public-bubble) 60%, transparent) !important;
+}
+html[data-chat-public-bubble] [data-chat-own] {
+  border-radius: 14px;
+}
+html[data-chat-public-bubble] [data-message-id][data-chat-own][data-chat-continued] {
+  margin-top: 2px;
+}
