@@ -72,7 +72,7 @@ serve(async (req) => {
 
   const codeHash = await sha256Hex(code);
   const { data: consumed, error: consumeError } = await supabaseAdmin
-    .rpc("consume_phone_otp", { p_phone: phone, p_code_hash: codeHash, p_max_attempts: MAX_ATTEMPTS })
+    .rpc("consume_guarded_phone_otp", { p_phone: phone, p_code_hash: codeHash, p_max_attempts: MAX_ATTEMPTS })
     .single();
 
   if (consumeError) {
@@ -80,7 +80,7 @@ serve(async (req) => {
     return errorResponse("Could not verify code. Please try again.");
   }
 
-  const result = consumed as { valid: boolean; reason: string };
+  const result = consumed as { valid: boolean; reason: string; link_ticket?: string };
   if (!result.valid) {
     console.log("verify-phone-otp: rejected", { to: maskPhone(phone), reason: result.reason });
     const message =
@@ -159,7 +159,7 @@ serve(async (req) => {
         return errorResponse("Sign-in failed. Please try again.");
       }
       console.log("verify-phone-otp: signed in", { to: maskPhone(phone) });
-      return new Response(JSON.stringify({ session: linked.session }), {
+      return new Response(JSON.stringify({ session: linked.session, passkeyTicket: result.link_ticket }), {
         status: 200,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
@@ -203,7 +203,7 @@ serve(async (req) => {
   }
 
   console.log("verify-phone-otp: signed in", { to: maskPhone(phone) });
-  return new Response(JSON.stringify({ session: signInData.session }), {
+  return new Response(JSON.stringify({ session: signInData.session, passkeyTicket: result.link_ticket }), {
     status: 200,
     headers: { ...corsHeaders, "Content-Type": "application/json" },
   });

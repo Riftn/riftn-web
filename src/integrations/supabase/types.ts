@@ -7935,6 +7935,93 @@ export type Database = {
         }
         Relationships: []
       }
+      sms_control: {
+        Row: {
+          paused: boolean
+          salt: string
+          singleton: boolean
+        }
+        ComputedFields: never
+        Insert: {
+          paused?: boolean
+          salt?: string
+          singleton?: boolean
+        }
+        Update: {
+          paused?: boolean
+          salt?: string
+          singleton?: boolean
+        }
+        Relationships: []
+      }
+      sms_price_ceiling: {
+        Row: {
+          cents: number
+          prefix: string
+          restricted: boolean
+          valid_until: string
+        }
+        ComputedFields: never
+        Insert: {
+          cents: number
+          prefix: string
+          restricted?: boolean
+          valid_until: string
+        }
+        Update: {
+          cents?: number
+          prefix?: string
+          restricted?: boolean
+          valid_until?: string
+        }
+        Relationships: []
+      }
+      sms_reservations: {
+        Row: {
+          cents: number
+          destination: string
+          device: string | null
+          failures: number
+          id: string
+          kind: string
+          link_expires: string | null
+          link_ticket: string | null
+          network: string | null
+          proof: string | null
+          reserved_at: string
+          verified: boolean
+        }
+        ComputedFields: never
+        Insert: {
+          cents: number
+          destination: string
+          device?: string | null
+          failures?: number
+          id?: string
+          kind: string
+          link_expires?: string | null
+          link_ticket?: string | null
+          network?: string | null
+          proof?: string | null
+          reserved_at: string
+          verified?: boolean
+        }
+        Update: {
+          cents?: number
+          destination?: string
+          device?: string | null
+          failures?: number
+          id?: string
+          kind?: string
+          link_expires?: string | null
+          link_ticket?: string | null
+          network?: string | null
+          proof?: string | null
+          reserved_at?: string
+          verified?: boolean
+        }
+        Relationships: []
+      }
       social_credit_topups: {
         Row: {
           chain: string
@@ -11858,6 +11945,14 @@ export type Database = {
           reset_at: string
         }[]
       }
+      consume_guarded_phone_otp: {
+        Args: { p_code_hash: string; p_max_attempts: number; p_phone: string }
+        Returns: {
+          link_ticket: string
+          reason: string
+          valid: boolean
+        }[]
+      }
       consume_phone_otp: {
         Args: { p_code_hash: string; p_max_attempts: number; p_phone: string }
         Returns: {
@@ -12542,6 +12637,16 @@ export type Database = {
         Args: { p_listing_id: string; p_quantity: number }
         Returns: number
       }
+      reserve_sms_send: {
+        Args: {
+          p_device: string
+          p_ip: string
+          p_kind: string
+          p_phone: string
+          p_proof: string
+        }
+        Returns: string
+      }
       reserve_translation_attempt: {
         Args: {
           p_bulk: boolean
@@ -12695,6 +12800,10 @@ export type Database = {
       submit_ad_feedback: {
         Args: { p_note?: string; p_reaction: string; p_serve: string }
         Returns: string
+      }
+      take_phone_passkey_ticket: {
+        Args: { p_ticket: string; p_user: string }
+        Returns: boolean
       }
       tick_agent_lives: { Args: Record<PropertyKey, never>; Returns: undefined }
       tick_agent_tasks: { Args: Record<PropertyKey, never>; Returns: undefined }

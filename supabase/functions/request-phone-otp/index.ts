@@ -2,6 +2,7 @@
 // Supabase's native Phone + Send SMS Hook flow — see the migration comment on
 // public.phone_otp_codes for why. Paired with verify-phone-otp.
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { challengeKey, humanVerified, reserveText, singleFragment } from "../_shared/sms-controls.ts";
 import {
   corsHeaders,
   handleCorsPreflight,
@@ -39,7 +40,7 @@ const E164 = /^\+[1-9]\d{6,14}$/;
 // was often dead on arrival. Six digits with 5 tries is still safe at 5 min.
 const OTP_TTL_MS = 5 * 60_000;
 const PER_PHONE_LIMIT = { limit: 3, windowMs: 10 * 60 * 1000 };
-const PER_IP_LIMIT = { limit: 10, windowMs: 10 * 60 * 1000 };
+const PER_IP_LIMIT = { limit: 5, windowMs: 10 * 60 * 1000 };
 
 // SMS is billed per message out of a prepaid CloudTalk balance, so this
 // endpoint is the classic pump target: rotate IPs, request codes for
@@ -162,8 +163,16 @@ serve(async (req) => {
   }
 
   let phone: string;
+  let token: string;
+  let device: string;
   try {
     const body = await req.json();
+    if (body?.action === "challenge") {
+      const siteKey = challengeKey();
+      return siteKey ? jsonResponse({ siteKey }, 200) : errorResponse("Text sign-in is unavailable. Try another sign-in method.");
+    }
+    device = typeof body?.deviceId === "string" ? body.deviceId : "";
+    token = typeof body?.turnstileToken === "string" ? body.turnstileToken : "";
     phone = String(body?.phone || "").trim();
   } catch {
     return errorResponse("Invalid request body");
@@ -213,6 +222,14 @@ serve(async (req) => {
 
   const supabase = serviceClient();
 
+  const ip = callerIp(req);
+  if (!/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/.test(device) || !token) {
+    return errorResponse("Update the app or refresh this page to verify your request.");
+  }
+  const attempt = await checkRateLimit(supabase, `ip:${ip}`, "request-phone-otp", PER_IP_LIMIT);
+  if (!attempt.allowed) return errorResponse("Too many requests. Please try again later.");
+  if (!(await humanVerified(token, ip))) return errorResponse("Complete the security check and try again.");
+
   const utcDay = new Date().toISOString().slice(0, 10);
   const utcHour = new Date().toISOString().slice(0, 13);
   // Day/hour buckets carry the date in the key, so a plain 24 h / 1 h window
@@ -232,10 +249,6 @@ serve(async (req) => {
   });
   if (!phoneDailyLimit.allowed) {
     return errorResponse("Too many codes requested for this number today. Please try again tomorrow.");
-  }
-  const ipLimit = await checkRateLimit(supabase, `ip:${callerIp(req)}`, "request-phone-otp", PER_IP_LIMIT);
-  if (!ipLimit.allowed) {
-    return errorResponse("Too many requests. Please try again later.");
   }
   const blockLimit = await checkRateLimit(
     supabase,
@@ -275,6 +288,14 @@ serve(async (req) => {
   }
 
   const code = generateOtp();
+  const message = otpSmsMessage(code);
+  if (!singleFragment(message)) return errorResponse("Text sign-in is unavailable.");
+  const reserved = await reserveText(supabase, "login", phone, { device, ip, token });
+  if (reserved !== "reserved") {
+    return errorResponse(reserved === "cooldown"
+      ? "Please wait 90 seconds between codes."
+      : "Text sign-in is unavailable right now. Use a passkey or another sign-in method.");
+  }
   const codeHash = await sha256Hex(code);
 
   const { error: rpcError } = await supabase.rpc("upsert_phone_otp", {
@@ -287,7 +308,7 @@ serve(async (req) => {
     return errorResponse("Could not generate a verification code. Please try again.");
   }
 
-  const sms = await sendCloudTalkSms(creds, phone, otpSmsMessage(code));
+  const sms = await sendCloudTalkSms(creds, phone, message);
   if (!sms.ok) {
     console.error("request-phone-otp: CloudTalk send failed", {
       to: maskPhone(phone),

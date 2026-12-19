@@ -23,6 +23,8 @@
 // message until somebody reads the invoice.
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { serviceClient, checkRateLimit } from "../_shared/auth.ts";
+import { singleFragment, reserveText } from "../_shared/sms-controls.ts";
+import { blockedPrefixes, isBlockedDestination } from "../_shared/sms-guard.ts";
 import {
   getCloudTalkCredentials,
   sendCloudTalkSms,
@@ -37,9 +39,6 @@ function json(status: number, body: Record<string, unknown>): Response {
 }
 
 const E164 = /^\+[1-9]\d{6,14}$/;
-
-/** One GSM-7 fragment. Anything longer is refused rather than sent at 2x. */
-const MAX_MESSAGE_LENGTH = 160;
 
 /**
  * A ceiling on the whole platform's notification texts per day.
@@ -95,7 +94,7 @@ serve(async (req) => {
   if (!message) {
     return json(400, { error: "Missing message" });
   }
-  if ([...message].length > MAX_MESSAGE_LENGTH) {
+  if (!singleFragment(message)) {
     // Refused, not truncated. Truncating would send a message whose tail — the
     // link, in every notification — is the part the reader needed.
     console.error(`[sms] refusing a ${[...message].length} character message`);
@@ -112,6 +111,10 @@ serve(async (req) => {
     return json(429, { error: "Daily message cap reached" });
   }
 
+  const blocked = blockedPrefixes(Deno.env.get("SMS_BLOCKED_COUNTRY_PREFIXES"), Deno.env.get("SMS_UNBLOCK_COUNTRY_PREFIXES"));
+  if (isBlockedDestination(to, blocked) || await reserveText(supabase, "notification", to) !== "reserved") {
+    return json(429, { error: "Text delivery unavailable" });
+  }
   const result = await sendCloudTalkSms(creds, to, message);
   if (!result.ok) {
     // Logged with the number masked — enough to correlate a report, not enough

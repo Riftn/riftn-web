@@ -15,6 +15,13 @@
       "when": 1797704751428,
       "tag": "0001_ad_feedback",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797715340792,
+      "tag": "0002_sms_spend_control",
+      "breakpoints": true
     }
   ]
 }
