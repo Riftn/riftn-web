@@ -36,7 +36,7 @@ async function measureStartup() {
     }
     const version=await (await context.request.get('https://riftn.com/version.json')).json();
     events.length=0;
-    await cdp.send('Tracing.start',{categories:'devtools.timeline,blink.user_timing,v8.execute',transferMode:'ReportEvents'});
+    await cdp.send('Tracing.start',{categories:'devtools.timeline,disabled-by-default-devtools.timeline,blink.user_timing,v8.execute',transferMode:'ReportEvents'});
     await cdp.send('Profiler.start');
     await page.goto('https://riftn.com'+route,{waitUntil:'domcontentloaded'});
     await page.waitForTimeout(5000);
@@ -52,7 +52,8 @@ async function measureStartup() {
     for(const n of p.nodes) for(const id of n.children||[]) nodes.get(id).parent=n.id;
     let ts=p.startTime;
     const samples=p.samples.map((id,i)=>({id,ts:ts+=p.timeDeltas[i]}));
-    const tasks=main.filter(t=>t.name==='RunTask'&&t.dur>=50000).sort((a,b)=>b.dur-a.dur).slice(0,12).map(t=>{
+    const start=main.find(e=>e.name==='navigationStart')?.ts || mark.ts - (await page.evaluate(()=>performance.getEntriesByName('phone-profile-entry')[0].startTime))*1000;
+    const tasks=vitals.longtask.map(t=>({ts:start+t.at*1000,dur:t.ms*1000})).sort((a,b)=>b.dur-a.dur).slice(0,12).map(t=>{
       const end=t.ts+t.dur;
       const spans=main.filter(e=>e!==t&&e.ts>=t.ts&&e.ts<end&&e.dur>5000).sort((a,b)=>b.dur-a.dur).slice(0,12).map(e=>[e.name,Math.round(e.dur/1000)]);
       const counts=new Map();
@@ -65,9 +66,10 @@ async function measureStartup() {
         }
         return {count,stack};
       });
-      return {ms:Math.round(t.dur/1000),cpu:t.tdur==null?null:Math.round(t.tdur/1000),spans,stacks};
+      return {at:Math.round((t.ts-start)/1000),ms:Math.round(t.dur/1000),cpu:t.tdur==null?null:Math.round(t.tdur/1000),spans,stacks};
     });
     const data={visit,revision:version.id,vitals,tasks};
+    await fs.writeFile('performance-results/'+visit+'-profile.json',JSON.stringify({start,p}));
     await fs.writeFile('performance-results/'+visit+'.json',JSON.stringify(data,null,2));
     console.log('Phone startup',visit,version.id,JSON.stringify(tasks.slice(0,2).map(t=>[t.ms,t.cpu,t.spans.slice(0,5),t.stacks.slice(0,3)])));
   }
