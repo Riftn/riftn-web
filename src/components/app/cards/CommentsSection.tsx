@@ -147,7 +147,9 @@ import { createVoiceRecorder, voiceRecordingBlob, VOICE_RECORDING_SECONDS } from
 import { emitCommentsDeleted } from '@/lib/comment-count-events';
 import { deliverReply, replyIdOf, useReplyDelivery } from '@/lib/reply-delivery';
 import { useCommentCount } from '@/lib/comment-count-store';
-import { CommentClock, useCommentPlayer } from '@/components/app/post-stage/VideoMoments';
+import { useCommentPlayer } from '@/components/app/post-stage/VideoMoments';
+import { onScreen, useVideoTimeTag } from '@/lib/video-time-tag';
+import { formatTimestamp } from '@/lib/transcript-format';
 import { commentTime, seekPostVideo } from '@/lib/video-comment-time';
 import { useMention } from '@/hooks/use-mention';
 import { useAssistantPendingReply } from '@/hooks/use-assistant-pending-reply';
@@ -1332,7 +1334,6 @@ function useFloatingPin(
 
 function CommentsSectionForAccount({ tokenId, onClose, initialTab, onSelectionChange, embedded = false, commentsDisabled = false, replyPolicy, forKids = false, postAuthorAddress, onDirtyChange, page = false, stage = false, stageCount, knownCount, onStageTabChange, placeholder, watchPanel = false }: CommentsSectionProps) {
   const displayStageCount = useCommentCount(stage || watchPanel ? tokenId : undefined, stageCount ?? knownCount ?? 0);
-  const player = useCommentPlayer(tokenId);
   // A kids post's thread is open to Kids Mode only. The post's own author is
   // exempt server-side, but they are also the one person who can always reach
   // it, so there is nothing to show them here.
@@ -1561,6 +1562,23 @@ function CommentsSectionForAccount({ tokenId, onClose, initialTab, onSelectionCh
   // A restored draft opens the composer already expanded: the collapsed well is
   // one line tall, so anything longer would come back apparently truncated.
   const [isInputExpanded, setIsInputExpanded] = useState(() => Boolean(restoredDraft?.text));
+  // Tapping the time on the post's video starts the reply with that moment,
+  // replacing a time the reader already put there.
+  useVideoTimeTag(commentsDisabled ? undefined : tokenId, seconds => {
+    const time = formatTimestamp(seconds);
+    setNewComment(text => {
+      const current = commentTime(text);
+      const rest = current ? text.slice(current.label.length).trimStart() : text;
+      return `${time} ${rest}`;
+    });
+    setIsInputExpanded(true);
+    requestAnimationFrame(() => {
+      const input = inputRef.current;
+      if (!input) return;
+      input.focus({ preventScroll: true });
+      input.setSelectionRange(input.value.length, input.value.length);
+    });
+  }, () => onScreen(inputRef.current));
   // A reply, or anything typed, keeps the open layout too: a reply used to
   // stay in the one-line well with five buttons squeezed beside the text.
   const composerExpanded = isInputExpanded || !!replyTo || newComment.length > 0;
@@ -3773,12 +3791,6 @@ function CommentsSectionForAccount({ tokenId, onClose, initialTab, onSelectionCh
                     : "bg-white/[0.08] border-white/[0.12]",
                   composerExpanded ? "min-h-0" : "min-h-0 h-10"
                 )}>
-                {watchPanel && player && !commentTime(newComment) && (
-                  <CommentClock player={player} insert={time => {
-                    setNewComment(text => `${time} ${text}`);
-                    inputRef.current?.focus({ preventScroll: true });
-                  }} />
-                )}
                 <textarea
                   ref={inputRef}
                   data-vaul-no-drag

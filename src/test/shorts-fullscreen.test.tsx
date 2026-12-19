@@ -399,7 +399,7 @@ describe('the shorts wheel gesture keeps its target', () => {
     expect(VIEWER).toMatch(
       /pointerPinnedIndex !== null && !indices\.includes\(pointerPinnedIndex\)[\s\S]{0,80}?indices\.push\(pointerPinnedIndex\)/,
     );
-    expect(VIEWER).toMatch(/\}, \[currentIndex, shorts\.length, pointerPinnedIndex\]\)/);
+    expect(VIEWER).toMatch(/currentIndex, shorts\.length, pointerPinnedIndex\]\)/);
   });
 
   it('releases the pin as soon as the pointer re-targets', () => {

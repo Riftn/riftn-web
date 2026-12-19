@@ -478,6 +478,12 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
   const lightOn = !!lightUrl && readyLight === lightUrl;
   const lightOnRef = useRef(lightOn);
   lightOnRef.current = lightOn;
+  /**
+   * A frozen picture counts toward the light copy too. Safari's own HLS
+   * player often stalls on a connection too slow for the full stream without
+   * ever firing "waiting", so only the watchdog sees it.
+   */
+  const frozenToLightRef = useRef<() => void>(() => undefined);
   const hlsUrls = useMemo(
     () => (lightOn && lightUrl ? [lightUrl, ...urlsToTry] : urlsToTry),
     [lightOn, lightUrl, urlsToTry],
@@ -1374,6 +1380,9 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
         !timeshiftRef.current.active && !broadcastPausedRef.current && !document.hidden;
     },
   );
+  frozenToLightRef.current = () => {
+    if (!broadcastPausedRef.current && !timeshiftRef.current.active && !document.hidden) autoQuality.stall();
+  };
   const wantLight = lightPick === 'light' || autoQuality.wanted;
   // Swap to the light copy once it is up; back to the full stream when it
   // is no longer wanted (the viewer picked it). Nothing waits on the server:
@@ -1504,6 +1513,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
         onProgress,
         onStall: (count) => {
           if (retry.pending || (!started && Date.now() - attachedAt < 12_000)) return;
+          if (started && !bigEvent) frozenToLightRef.current();
           if (count === 1 && !video.error && !video.ended && started) {
             incidents.interrupt({ transport: 'native_hls', reason: 'frozen picture' });
             const edge = nativeLiveEdge(video);
@@ -1623,6 +1633,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
         onProgress,
         onStall: (count) => {
           if (retry.pending || (!started && Date.now() - attachedAt < 12_000)) return;
+          if (started && !bigEvent) frozenToLightRef.current();
           if (count === 1 && started && !video.error && !video.ended && !retry.failures) {
             incidents.interrupt({ transport: 'hls', reason: 'frozen picture' });
             const sync = hls.liveSyncPosition;

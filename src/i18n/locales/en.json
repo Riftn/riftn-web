@@ -3977,6 +3977,7 @@
     "offerNotePlaceholder": "Add a note (optional)",
     "offerCommitsNothing": "Making an offer costs nothing and holds no tokens. You only pay if the owner accepts.",
     "offerNeedsHandle": "This account has no username to offer for.",
+    "tabEmptyToast": "No {{tab}} here yet",
     "options": "Profile options",
     "links": "Links",
     "translateBio": "Translate bio",
@@ -10971,6 +10972,7 @@
     "skippedUpstreamFailed": "Skipped because an earlier step failed. Its cost stays in your balance."
   },
   "videoPlayer": {
+    "tagTimeInReply": "Add this moment to your reply",
     "transcoding": "Transcoding",
     "transcodingOnlyYou": "Only you can see this until it's ready",
     "volume": "Volume",
