@@ -2274,8 +2274,11 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, postCre
         return;
       }
       // Landscape footage keeps the post page, with the player at the top.
-      // Tall footage plays in the Shorts viewer, in place.
-      if (mediaAspect <= 1 && !isPPVLocked) {
+      // Tall footage plays in the Shorts viewer, in place. A post that is on
+      // air always opens its live page: Shorts lists lives under their stream
+      // id, so it would not find this one and stopped on the Shorts grid.
+      const onAir = !!video.isLivePost && !!video.isLiveNow;
+      if (mediaAspect <= 1 && !isPPVLocked && !onAir) {
         navigate(`/app?short=${encodeURIComponent(video.id)}`);
         return;
       }
