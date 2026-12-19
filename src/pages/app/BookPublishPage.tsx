@@ -424,6 +424,7 @@ export default function BookPublishPage() {
         actions={step < 3 ? <IslandAction label={tx('next')} onClick={() => { void goNext(); }} disabled={reading}><span className="px-1 text-[13px] font-semibold">{tx('next')}</span></IslandAction> : undefined}
       />
       <PageBody className="px-3 pb-28">
+        <div data-books-body>
         <div className="mb-3 flex gap-1" aria-hidden>{[1, 2, 3].map((s) => <span key={s} className={cn('h-1 flex-1 rounded-full', s <= step ? 'bg-white' : 'bg-white/15')} />)}</div>
         {step === 1 ? step1 : step === 2 ? step2 : step3}
         <div className="mt-6 flex flex-col gap-2">
@@ -437,6 +438,7 @@ export default function BookPublishPage() {
               {!editing || editing.status !== 'published' ? <button type="button" data-kit-button="quiet" className="!h-[42px] w-full" disabled={!!saving} onClick={() => save(false)}>{tx('saveDraft')}</button> : null}
             </>
           )}
+        </div>
         </div>
       </PageBody>
     </div>

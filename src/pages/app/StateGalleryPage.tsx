@@ -222,6 +222,7 @@ import { BulkChatBar } from '@/components/app/chat/BulkChatBar';
 import type { DeHubDMMessage } from '@/lib/api/dehub/dm';
 import { FullScreenChatShell } from '@/components/app/chat/FullScreenChatShell';
 import { DmMessageBubble, CozyDayPill } from '@/components/app/chat/DirectMessageChat';
+import { beginDmUpload, endDmUpload, setDmUploadProgress } from '@/lib/dm-upload-progress';
 import { CatchUpMenu } from '@/components/app/communities/CatchUpMenu';
 import Search from '@/components/ui/cut-icons/search';
 import { ChatReactionArrivalGallery } from './ChatReactionArrivalGallery';
@@ -755,6 +756,8 @@ function FullScreenChatGallery() {
           </div>
         ))}
       </div>
+      <h3 className="text-sm font-semibold">Sending a photo (line fills on the photo, % and X; full line sweeps while the server files it)</h3>
+      <DmSendingPhotoGallery msg={msg} me={me.address} />
       <h3 className="text-sm font-semibold">Opened view-once photo (pill + camera reply)</h3>
       <div data-opened-photo-gallery className="grid gap-3 sm:grid-cols-2">
         {[
@@ -5145,5 +5148,35 @@ function AgentWelcomeGallery() {
       <h2 className="mb-3 text-sm font-semibold">{t('agents.welcome.title')}</h2>
       <div className="max-w-xl"><AgentWelcomePanel agentName="welcomebot" /></div>
     </section>
+  );
+}
+
+
+const GALLERY_PHOTO = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="230" height="290" viewBox="0 0 230 290"><defs><linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff9a5a"/><stop offset=".55" stop-color="#f76b8a"/><stop offset="1" stop-color="#3b2a6b"/></linearGradient></defs><rect width="230" height="290" fill="url(#s)"/><circle cx="150" cy="120" r="34" fill="#ffe1a8"/><path d="M0 200 L60 140 L110 190 L160 130 L230 200 V290 H0z" fill="#281a4a"/><path d="M0 240 L80 195 L150 245 L230 205 V290 H0z" fill="#140d2a"/></svg>');
+
+/** Your photo on its way out at 62%, all bytes up, and sent. */
+function DmSendingPhotoGallery({ msg, me }: { msg: (id: string, mine: boolean, content: string, createdAt: string) => DmMessage; me: string }) {
+  useEffect(() => {
+    beginDmUpload('gallery-up-62'); setDmUploadProgress('gallery-up-62', 62);
+    beginDmUpload('gallery-up-100'); setDmUploadProgress('gallery-up-100', 100);
+    return () => { endDmUpload('gallery-up-62'); endDmUpload('gallery-up-100'); };
+  }, []);
+  const now = new Date().toISOString();
+  const photo = (id: string, sending: boolean) => ({
+    ...msg(id, true, '', now), msgType: 'media', clientKey: id, isRead: false,
+    mediaUrls: [{ url: GALLERY_PHOTO, type: 'image', mimeType: 'image/svg+xml' }],
+    ...(sending ? { sendState: 'sending' } : {}),
+  }) as unknown as DmMessage;
+  return (
+    <div data-dm-sending-gallery className="grid gap-3 sm:grid-cols-3">
+      {[['62% sent', photo('gallery-up-62', true)], ['Filing it', photo('gallery-up-100', true)], ['Sent', photo('gallery-up-done', false)]].map(([label, m]) => (
+        <div key={label as string} className="overflow-hidden rounded-2xl border border-white/10">
+          <div className="px-4 pt-3 text-xs text-zinc-400">{label as string}</div>
+          <div data-chat-wallpaper className="chat-text-zone px-4 pb-4">
+            <DmMessageBubble message={m as DmMessage} isOwnMessage cozy={{ first: true, last: true }} currentUserAddress={me} />
+          </div>
+        </div>
+      ))}
+    </div>
   );
 }

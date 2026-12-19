@@ -10,7 +10,7 @@
  * top-right spot.
  *
  * A tile opens the profile reel: this creator's posts one by one, full screen,
- * from the tapped one (lib/profile-reel). A repost opens its own post page. Desktop keeps the feed cards — this is only mounted below `md`.
+ * from the tapped one (lib/profile-reel). A repost opens full screen in its own creator's reel. Desktop keeps the feed cards — this is only mounted below `md`.
  *
  * @module components/app/profile/ProfileMixedGrid
  */
@@ -275,17 +275,28 @@ export const ProfileMixedGrid = memo(function ProfileMixedGrid({ entries, onMove
   const profileFeed = useProfileFeedContext();
   /**
    * A post of this profile's own list opens the reel: their posts one by one,
-   * full screen, from this one (lib/profile-reel). A repost belongs to someone
-   * else's list, so it still opens its post page.
+   * full screen, from this one (lib/profile-reel). A repost opens in its own
+   * creator's reel.
    */
   const openReel = (entry: MixedGridEntry, id: string): boolean => {
-    if (entry.isRepost || entry.isOptimistic || !profileFeed?.current) return false;
+    if (entry.isOptimistic || !profileFeed?.current) return false;
     // A stream on air right now has no slide in the reel (it would read as a
     // plain "is live" text card), so it opens its post page and the player.
     if (entry.type === 'video' && isLiveEntry(entry.data as VideoItem)) return false;
+    // A past live whose replay is not saved yet has nothing to play either.
+    if (entry.type === 'video' && (entry.data as VideoItem).isLivePost && !(entry.data as VideoItem).videoUrl) return false;
     // A pinned post that is not also in the loaded list is usually an old one:
     // the reel would have to page back through the whole history to find it.
     if (entry.isPinned && !entries.some((other) => !other.isPinned && !other.isRepost && other.data.id === entry.data.id)) return false;
+    // A repost is somebody else's post: it opens full screen too, and goes on
+    // through its own creator's posts rather than this profile's.
+    if (entry.isRepost) {
+      const author = (entry.data as { creatorId?: string }).creatorId;
+      if (!author) return false;
+      noteProfileFeedOpen({ current: { tab: 'home', query: { userId: author } } }, id);
+      openBrainrotFeed(id, undefined, {});
+      return true;
+    }
     noteProfileFeedOpen(profileFeed, id);
     openBrainrotFeed(id, undefined, { bgId: postBgToken(bgFor(id)) });
     return true;

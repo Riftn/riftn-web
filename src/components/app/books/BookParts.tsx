@@ -70,11 +70,7 @@ export function BookCover({ book, width, className, style, rounded = 8 }: {
 }) {
   const p = COVER_PALETTES[Math.abs(book.coverStyle || 0) % COVER_PALETTES.length];
   const height = Math.round(width * 1.5);
-  // Shrink so the longest word fits the 78% text column (serif bold is about
-  // 0.6em a letter); a small list cover goes below 9 rather than clip a word.
-  const longest = book.title.split(/\s+/).reduce((a, b) => (b.length > a.length ? b : a), '');
-  const fit = Math.floor((width * 0.78) / (Math.max(1, longest.length) * 0.6));
-  const titleSize = Math.max(width < 56 ? 5 : 9, Math.min(Math.round(width * (book.title.length > 24 ? 0.12 : 0.15)), fit));
+  const { main, sub, size: titleSize, subSize } = coverTitleLayout(book.title, width);
   const byline = (book.byline || authorName(book.author || null)).toUpperCase();
   return (
     <span
@@ -88,11 +84,18 @@ export function BookCover({ book, width, className, style, rounded = 8 }: {
       ) : (
         <>
           <span className="absolute inset-y-0 left-0" style={{ width: Math.max(3, width * 0.06), background: 'linear-gradient(90deg, rgba(0,0,0,.35), rgba(0,0,0,0))' }} />
-          <span
-            className="absolute left-[12%] right-[10%] top-[10%] line-clamp-4 font-bold"
-            style={{ fontFamily: SERIF, color: p.ink, fontSize: titleSize, lineHeight: 1.05, letterSpacing: '-0.01em' }}
-          >
-            {book.title}
+          <span className="absolute left-[12%] right-[10%] top-[10%] block">
+            <span
+              className="line-clamp-5 block font-bold"
+              style={{ fontFamily: SERIF, color: p.ink, fontSize: titleSize, lineHeight: 1.05, letterSpacing: '-0.01em' }}
+            >
+              {main}
+            </span>
+            {sub && subSize ? (
+              <span className="mt-[0.4em] line-clamp-3 block" style={{ fontFamily: SERIF, color: p.accent, fontSize: subSize, lineHeight: 1.15 }}>
+                {sub}
+              </span>
+            ) : null}
           </span>
           {width >= 56 && byline ? (
             <span
@@ -106,6 +109,37 @@ export function BookCover({ book, width, className, style, rounded = 8 }: {
       )}
     </span>
   );
+}
+
+/**
+ * Title, subtitle and type sizes for a drawn cover. A long title such as
+ * "The Bell of Alderbrook: A Tale of ..." keeps its main part big and moves
+ * the part after the colon (or dash) into a small line under it, and the
+ * size steps down until the whole main title fits in five lines, so a cover
+ * never ends in "...". Shared idea with the app's BookCover.
+ */
+export function coverTitleLayout(title: string, width: number): { main: string; sub: string; size: number; subSize: number } {
+  const clean = title.trim();
+  const cut = clean.search(/\s*(?::|\s[-–—]\s)\s*/);
+  const main = cut > 2 ? clean.slice(0, cut).trim() : clean;
+  const sub = cut > 2 ? clean.slice(cut).replace(/^\s*(?::|[-–—])\s*/, '').trim() : '';
+  const column = width * 0.78;
+  const longest = main.split(/\s+/).reduce((a, b) => (b.length > a.length ? b : a), '');
+  const floor = width < 56 ? 5 : 8;
+  let size = Math.min(Math.round(width * 0.15), Math.floor(column / (Math.max(1, longest.length) * 0.6)));
+  const lines = (s: number) => {
+    const perLine = Math.max(1, Math.floor(column / (s * 0.55)));
+    let n = 1; let used = 0;
+    for (const word of main.split(/\s+/)) {
+      const len = word.length + (used ? 1 : 0);
+      if (used + len > perLine && used) { n += 1; used = word.length; } else used += len;
+    }
+    return n;
+  };
+  while (size > floor && lines(size) > (sub ? 4 : 5)) size -= 1;
+  size = Math.max(floor, size);
+  const subSize = width >= 80 && sub ? Math.max(7, Math.round(size * 0.5)) : 0;
+  return { main, sub, size, subSize };
 }
 
 export function ProgressBar({ value, className }: { value: number; className?: string }) {

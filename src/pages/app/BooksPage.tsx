@@ -89,7 +89,6 @@ export default function BooksPage() {
   const publish = () => (isAuthenticated ? navigate('/app/books/new') : openLoginModal({ intent: 'login', path: '/app/books/new' }));
 
   const current = home?.continue?.[0];
-  const sidePick = picked || current?.book || home?.top?.[0] || null;
 
   const chips = (
     <div className="no-scrollbar -mx-3 flex gap-2 overflow-x-auto px-3 pb-1">
@@ -104,32 +103,52 @@ export default function BooksPage() {
     </div>
   );
 
-  const hero = current ? (
+  // Signed out, or nothing started yet: the same hero offers the top book
+  // ("Start reading"), so the shelf always opens on one big pick as in the
+  // concept rather than a bare row of covers.
+  const starter = !current ? (home?.top || []).find((b) => !b.classic) || home?.top?.[0] || null : null;
+  const heroBook = current?.book || starter;
+  const heroChapter = current?.progress?.chapterNo || 1;
+  const sidePick = picked || heroBook || null;
+  const hero = heroBook ? (
     <section data-books-hero className="mt-4">
-      <p className="mb-2 text-[13px] font-semibold text-zinc-400">{tx('continueReading')}</p>
-      <div className="flex gap-4">
-        <button type="button" onClick={() => openBook(current.book)} className="shrink-0">
-          <BookCover book={current.book} width={phone ? 100 : 112} />
+      <p className="mb-2 text-[13px] font-semibold text-zinc-400">{current ? tx('continueReading') : tx('startReading')}</p>
+      <div className="flex gap-4 lg:gap-5">
+        <button type="button" onClick={() => openBook(heroBook)} className="shrink-0">
+          <BookCover book={heroBook} width={phone ? 100 : 132} />
         </button>
         <div className="flex min-w-0 flex-1 flex-col justify-center">
-          <p className="truncate text-[17px] font-semibold text-white">{current.book.title}</p>
+          <p className="line-clamp-2 text-[17px] font-semibold leading-snug text-white lg:text-[22px]">{heroBook.title}</p>
           <p className="mt-0.5 truncate text-[13px] text-zinc-400">
-            {bookByline(current.book)} · {tx('chapterOf', { n: current.progress?.chapterNo || 1, total: current.book.chapterCount })}
+            {bookByline(heroBook)} · {current
+              ? tx('chapterOf', { n: heroChapter, total: heroBook.chapterCount })
+              : [tx('chaptersCount', { n: formatCount(heroBook.chapterCount) }), heroBook.readers > 0 ? tx('readersCount', { n: formatCount(heroBook.readers) }) : ''].filter(Boolean).join(' · ')}
           </p>
-          <ProgressBar value={current.progress?.overall || 0} className="mt-3 max-w-[220px]" />
-          <p className="mt-2 text-[12px] text-zinc-400">
-            {tx('progressLine', { pct: Math.round((current.progress?.overall || 0) * 100), left: leftText(tx, current.progress?.leftMinutes || 0) })}
-            {current.progress?.updatedAt ? ` · ${tx('syncedWhen', { when: ago(current.progress.updatedAt) })}` : ''}
-          </p>
+          {current ? (
+            <>
+              <ProgressBar value={current.progress?.overall || 0} className="mt-3 max-w-[220px]" />
+              <p className="mt-2 text-[12px] text-zinc-400">
+                {tx('progressLine', { pct: Math.round((current.progress?.overall || 0) * 100), left: leftText(tx, current.progress?.leftMinutes || 0) })}
+                {current.progress?.updatedAt ? ` · ${tx('syncedWhen', { when: ago(current.progress.updatedAt) })}` : ''}
+              </p>
+            </>
+          ) : heroBook.description ? (
+            <p className="mt-2 line-clamp-2 max-w-[440px] text-[12px] leading-relaxed text-zinc-400" style={{ fontFamily: SERIF }}>{heroBook.description}</p>
+          ) : null}
           <div className="mt-3 flex gap-2">
             <button
               type="button"
               data-kit-button="primary"
-              onClick={() => navigate(`/app/book/${current.book.slug}/${current.progress?.chapterNo || 1}`)}
+              onClick={() => navigate(`/app/book/${heroBook.slug}/${heroChapter}`)}
               className="!h-9 !px-3.5 !text-[13px]"
             >
-              <BookOpen className="mr-1.5 h-4 w-4" />{phone ? tx('read') : tx('keepReading')}
+              <BookOpen className="mr-1.5 h-4 w-4" />{current ? (phone ? tx('read') : tx('keepReading')) : tx('read')}
             </button>
+            {!current ? (
+              <button type="button" data-kit-button="quiet" onClick={() => openBook(heroBook)} className="!h-9 !px-3.5 !text-[13px]">
+                {tx('chapters')}
+              </button>
+            ) : null}
           </div>
         </div>
       </div>
@@ -137,7 +156,7 @@ export default function BooksPage() {
   ) : null;
 
   const coverRow = (title: string, books: Book[], more?: () => void) => books.length ? (
-    <section className="mt-6">
+    <section className="mt-5">
       <div className="mb-2 flex items-center justify-between gap-3">
         <p className="min-w-0 truncate text-[13px] font-semibold text-zinc-400">{title}</p>
         {more ? <button type="button" onClick={more} className="shrink-0 text-[13px] font-semibold text-white">{tx('seeAll')}</button> : null}
@@ -173,7 +192,7 @@ export default function BooksPage() {
   );
 
   const friendsBlock = home ? (
-    <section className="mt-6">
+    <section className="mt-5">
       <p className="mb-1 text-[13px] font-semibold text-zinc-400">{home.friends.length ? tx('friendsReading') : tx('tabClassics')}</p>
       {home.friends.length
         ? home.friends.map((f) => bookRow(
@@ -210,22 +229,25 @@ export default function BooksPage() {
     </div>
   ) : tab === 'foryou' && !genre ? (
     home ? (
-      <>
+      // One wrapper: the page body's theme rules reset the gap between its
+      // direct children (System themes set it to 0), which glued every
+      // section to the one above. Inside this box the sections keep theirs.
+      <div data-books-shelf>
         {hero}
-        {coverRow(tx('topThisWeek'), home.top, () => setTab('serials'))}
+        {coverRow(tx('topThisWeek'), home.top.filter((b) => b.id !== starter?.id || home.top.length < 3), () => setTab('serials'))}
         {friendsBlock}
         {coverRow(tx('freshBooks'), home.fresh.filter((b) => !b.classic))}
-      </>
+      </div>
     ) : <ShelfSkeleton />
   ) : tab === 'serials' ? (
-    <>
+    <div data-books-shelf>
       {feed && feed.length ? (
         <section className="-mx-3 mt-2">
           {feed.map((item) => <ChapterCard key={`${item.book.id}-${item.chapter.no}`} item={item} />)}
         </section>
       ) : null}
       {listBlock}
-    </>
+    </div>
   ) : listBlock;
 
   const side = !phone && sidePick ? <BookSidePanel book={sidePick} onOpen={openBook} onSample={sample} /> : null;
@@ -258,7 +280,14 @@ export default function BooksPage() {
             actions={
               <>
                 <IslandAction label={tx('search')} onClick={() => setSearchOpen((o) => !o)} active={searchOpen}><Search className="h-4 w-4" /></IslandAction>
-                {phone ? <IslandAction label={tx('publish')} onClick={publish}><Plus className="h-4 w-4" /></IslandAction> : null}
+                {phone ? <IslandAction label={tx('publish')} onClick={publish}><Plus className="h-4 w-4" /></IslandAction> : (
+                  // Computers: the labelled button sits in the top bar beside
+                  // search (as in the concept), never in the chip row where it
+                  // covered the last chips.
+                  <button type="button" data-kit-button="quiet" data-books-publish onClick={publish} className="ml-1 !h-9 shrink-0 !px-3 !text-[13px]">
+                    <Upload className="mr-1.5 h-4 w-4" />{tx('publish')}
+                  </button>
+                )}
               </>
             }
           >
@@ -274,14 +303,7 @@ export default function BooksPage() {
             ) : null}
           </PageIsland>
           <PageBody className={cn('px-3', phone && 'mx-auto max-w-2xl')}>
-            <div className="flex items-center gap-3">
-              <div className="min-w-0 flex-1">{chips}</div>
-              {!phone ? (
-                <button type="button" data-kit-button="quiet" onClick={publish} className="!h-9 shrink-0 !px-3 !text-[13px]">
-                  <Upload className="mr-1.5 h-4 w-4" />{tx('publish')}
-                </button>
-              ) : null}
-            </div>
+            {chips}
             {body}
           </PageBody>
         </div>
@@ -322,7 +344,7 @@ function BookSidePanel({ book, onOpen, onSample }: { book: Book; onOpen: (b: Boo
           <p className="line-clamp-2 text-[15px] font-semibold leading-snug text-white">{book.title}</p>
           <p className="mt-1 truncate text-[12px] text-zinc-400">{bookByline(book)} · {tx('chaptersCount', { n: book.chapterCount })}</p>
           <div className="mt-2 flex flex-wrap gap-1.5">
-            <span className="rounded-md px-1.5 py-0.5 text-[11px] font-semibold text-white" style={{ boxShadow: 'inset 0 0 0 1px var(--kit-hairline)' }}>{tx('readersCount', { n: formatCount(book.readers) })}</span>
+            {book.readers > 0 ? <span className="rounded-md px-1.5 py-0.5 text-[11px] font-semibold text-white" style={{ boxShadow: 'inset 0 0 0 1px var(--kit-hairline)' }}>{tx('readersCount', { n: formatCount(book.readers) })}</span> : null}
             {book.genres.slice(0, 2).map((g) => (
               <span key={g} className="rounded-md px-1.5 py-0.5 text-[11px] font-semibold text-white" style={{ boxShadow: 'inset 0 0 0 1px var(--kit-hairline)' }}>{genreLabel(tx, g)}</span>
             ))}
