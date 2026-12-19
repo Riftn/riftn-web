@@ -2110,6 +2110,7 @@ const GALLERY_TIP_WALL: GalleryComment[] = [
 /** Tip with a message: the sheet's message box and the tip wall cards. */
 function TipMessageGallery() {
   const [open, setOpen] = useState(false);
+  const [liveGiftOpen, setLiveGiftOpen] = useState(false);
   const [openId, setOpenId] = useState<string | null>(null);
   const [landed, setLanded] = useState<string | null>('9001');
   const [replay, setReplay] = useState(0);
@@ -2124,10 +2125,12 @@ function TipMessageGallery() {
         <Button variant="glass" size="sm" data-replay-tip-rail onClick={() => setReplay(r => r + 1)}>Replay rails</Button>
         <Button variant="glass" size="sm" onClick={() => { setLanded(null); window.setTimeout(() => setLanded('9001'), 30); }}>Replay landing</Button>
         <Button variant="glass" size="sm" data-open-tip-sheet onClick={() => setOpen(true)}>Open tip sheet</Button>
+        <Button variant="glass" size="sm" data-open-live-gift-sheet onClick={() => setLiveGiftOpen(true)}>Open live gift sheet</Button>
       </div>
       <AuthContext.Provider value={GALLERY_AUTH}>
         <Suspense fallback={null}>
           {open ? <TipModal open={open} onOpenChange={setOpen} creatorAddress="0x00000000000000000000000000000000000000aa" creatorName="angela" tokenId="5581" /> : null}
+          {liveGiftOpen ? <TipModal open={liveGiftOpen} onOpenChange={setLiveGiftOpen} creatorAddress="0x00000000000000000000000000000000000000aa" creatorName="angela" tokenId="5581" liveGift /> : null}
         </Suspense>
       </AuthContext.Provider>
     </section>
@@ -3945,7 +3948,7 @@ const GALLERY_REDEMPTIONS = [
  */
 function LiveChatFlowGallery() {
   const [panel, setPanel] = useState(false);
-  const flow = useMemo(() => ({ onFullChat: () => setPanel(true) }), []);
+  const flow = useMemo(() => ({}), []);
   return (
     <section data-page-bento data-live-chat-flow-gallery className="mb-5 rounded-3xl border border-white/10 bg-white/[0.04] p-4">
       <h2 className="mb-3 text-sm font-semibold">Live chat over video</h2>

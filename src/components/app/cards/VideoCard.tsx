@@ -4142,6 +4142,7 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, postCre
         creatorAddress={video.creatorId}
         creatorName={video.channel}
         tokenId={video.id}
+        liveGift={!!(video.isLivePost && video.isLiveNow)}
       />
 
       {/* PPV Drawer - controlled, rendered at root level for mobile compatibility */}
