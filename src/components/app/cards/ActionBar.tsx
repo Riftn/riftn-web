@@ -191,6 +191,7 @@ interface ActionBarProps {
    */
   voteWeight?: number;
   /** Live applause is repeatable; the persisted post vote still toggles normally. */
+  liveLikeTotal?: number;
   onLiveReaction?: (reaction: PostReaction) => void;
   liveShare?: boolean;
   /** Tip count to display next to repost */
@@ -417,6 +418,7 @@ export function ActionBar({
   isReposted: initialIsReposted = false,
   isOptimistic = false,
   voteWeight: voteWeightProp,
+  liveLikeTotal,
   onLiveReaction,
   liveShare,
   tipCount,
@@ -880,7 +882,7 @@ export function ActionBar({
   const leadReaction = reactionsEnabled
     ? heartTap ?? resolveThumbReaction(localReactionCounts, myReaction)
     : resolveLeadReaction(localReactionCounts, myReaction);
-  const thumbCount = resolveThumbCount(localLikeCount, localDislikeCount, leadReaction);
+  const thumbCount = liveLikeTotal ?? resolveThumbCount(localLikeCount, localDislikeCount, leadReaction);
   /**
    * A 👍 or 👎 stays the plain thumb icon (turned down for a 👎), filled and
    * nodding once every 5 seconds when it is your own. Any other reaction in

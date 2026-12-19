@@ -210,6 +210,7 @@ function liveNameColor(name: string) {
 }
 
 interface LivePostChatProps {
+  totalViews?: number;
   /**
    * The post's tokenId — what the stream's chat room is keyed on.
    *
@@ -257,7 +258,7 @@ const TIMEOUTS = [
 /** Lines drawn while the reader is at the newest one (see shownMessages). */
 const CHAT_TAIL_LINES = 80;
 
-export function LivePostChat({ tokenId, streamId: liveStreamId, isOffline: offlineProp = false, isHost = false, overlay: overlayProp = false, menuInDrawer = false }: LivePostChatProps) {
+export function LivePostChat({ tokenId, streamId: liveStreamId, totalViews, isOffline: offlineProp = false, isHost = false, overlay: overlayProp = false, menuInDrawer = false }: LivePostChatProps) {
   // The desktop watch room asks for the flowing overlay through context, since
   // it only holds the chat as an opaque slot.
   const flow = useContext(LiveChatFlowContext);
@@ -925,7 +926,7 @@ export function LivePostChat({ tokenId, streamId: liveStreamId, isOffline: offli
         watchPanel ? 'mb-2 shrink-0 flex-wrap gap-1 py-1' : 'mb-3')}>
         <div className="flex min-w-0 items-center gap-2">
           {!watchPanel && <MessageSquare className="w-4 h-4 text-zinc-400" />}
-          <h3 className={watchPanel ? "truncate text-[17px] font-bold" : "font-semibold text-white text-sm"}>{_copy("copy.c4ea7311107b", { defaultValue: "Live Chat" })}</h3>
+          {!watchPanel && <h3 className="font-semibold text-white text-sm">{_copy("copy.c4ea7311107b", { defaultValue: "Live Chat" })}</h3>}
           {isOffline && (
             <span className="text-xs text-zinc-500 px-2 py-0.5 rounded-full bg-zinc-800">{_copy("copy.a1794783aab7", { defaultValue: "Offline" })}</span>
           )}
@@ -935,6 +936,11 @@ export function LivePostChat({ tokenId, streamId: liveStreamId, isOffline: offli
             what it is counting. */}
         <div className={cn("flex items-center gap-2", watchPanel && "w-full flex-wrap justify-between empty:hidden")}>
         {!isHost && !isOffline && <PointsButton streamId={liveStreamId} variant="chip" />}
+        {watchPanel && !isOffline && typeof totalViews === 'number' && Number.isFinite(totalViews) && (
+          <span className="ml-auto text-xs font-medium tabular-nums">
+            {formatCount(totalViews)} views
+          </span>
+        )}
         {watching !== null && (
           <button
             type="button"
