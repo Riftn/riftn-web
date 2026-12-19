@@ -171,6 +171,7 @@ const NAV_LABEL_KEYS: Record<string, string> = {
   'Bounties': 'work.title',
   'Affiliate': 'nav.affiliate',
   'Advertising': 'nav.advertising',
+  'Advertise on Riftn': 'ads.advertiseOnDehub',
   // NFTs & Fractions. Saved bars that still hold the old Market id
   // (fractions.title) map to it through liveNavId.
   'NFT Market': 'fractions.tabCollect',
@@ -229,6 +230,7 @@ const SCROLL_NAV_ITEMS = [
   { icon: IdCard, label: 'Accounts', path: '/accounts' },
   { icon: Target, label: 'Bounties', path: '/work' },
   { icon: Handshake, label: 'Affiliate', path: '/affiliate', requiresAuth: true },
+  { icon: Megaphone, label: 'Advertise on Riftn', path: '/advertise' },
   { icon: Megaphone, label: 'Advertising', path: '/app/ads', requiresAuth: true },
 ] satisfies MobileNavItem[];
 
