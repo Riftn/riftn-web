@@ -84,7 +84,35 @@ html[data-theme='system'] [data-live-audience-section] [data-live-audience-row] 
   [data-live-composer]:has([data-live-emoji]):not(:has([data-live-points], .live-send-key)) [data-live-chat-box],
   [data-live-composer]:has([data-live-points]) [data-live-chat-box] { padding-right: 2.75rem; }
 }
-[data-live-overlay] .live-row-actions button:is([data-room-tip], .backdrop-blur-md) {
+/* The live row's keys: 44 round, dark fill and a hairline, the same in every
+   theme (theme glass painted a sheen gradient over them on some themes). */
+html[data-theme] [data-live-overlay] .live-row-actions button:is([data-room-tip], .backdrop-blur-md):not(#_):not(#_) {
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
   border-radius: 999px;
-  background-color: rgb(15 15 18 / 0.68);
+  /* !important: the shared theme-control paint (theme-controls.css) is
+     itself !important, and these keys come from ActionBar so they can't
+     carry data-on-media. */
+  background: rgb(15 15 18 / 0.7) !important;
+  border: 1px solid rgb(255 255 255 / 0.12);
+  box-shadow: none;
 }
+
+/* Flowing chat over the picture: TikTok-size faces and names. */
+[data-live-overlay] [data-live-chat-avatar] { width: 28px; height: 28px; }
+[data-live-overlay] .chat-text-zone [data-chat-row] .text-\[13px\] { font-size: calc(0.9375rem * var(--cts)); }
+/* Full chat opened in place: a shade under the whole chat so every line reads
+   over a bright picture. Painted behind the chat, never over the video controls. */
+[data-live-full-chat] { isolation: isolate; }
+[data-live-full-chat]::before {
+  content: '';
+  position: absolute;
+  inset: -24px -12px -12px;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(to top, rgb(0 0 0 / 0.78), rgb(0 0 0 / 0.62) 75%, rgb(0 0 0 / 0));
+  animation: live-full-chat-in 280ms cubic-bezier(0.25, 0.8, 0.25, 1);
+}
+@keyframes live-full-chat-in { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { [data-live-full-chat]::before { animation: none; } }

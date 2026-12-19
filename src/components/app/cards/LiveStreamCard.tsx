@@ -80,7 +80,7 @@ import { LiveAudienceProfileContext } from '../live/live-audience-profile';
 import { PASS_THROUGH_STYLE, VERTICAL_FRAME_STYLE, VERTICAL_WINDOW_STYLE, verticalCropStyle, type VerticalCrop } from '@/lib/live-overlay/vertical-crop';
 import { LiveClearedLayer } from '../live/LiveClearedLayer';
 import { WatchDiscussion } from '@/components/app/post-stage/WatchDiscussion';
-import { LiveRoomOfflineContext, LiveWatchPanelContext, LiveViewerActionsProvider } from '../live/live-viewer-actions';
+import { LiveChatFlowContext, LiveRoomOfflineContext, LiveWatchPanelContext, LiveViewerActionsProvider } from '../live/live-viewer-actions';
 import { useLiveClip } from '../live/ClipButton';
 import { ReactingToChip } from '../remix/LazyReactionChips';
 import Scissors from '@/components/ui/cut-icons/trim';
@@ -351,7 +351,9 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
   // The chat is the post's only conversation, so on the page it starts open;
   // the comment button still folds it away. Full-bleed keeps it open either
   // way — it draws the room itself rather than through this.
-  const [showComments, setShowComments] = useState(!!chatSlot);
+  // The desktop post page is the exception: its chat now flows over the foot
+  // of the picture (TikTok style) and "Full chat" opens the panel beside it.
+  const [showComments, setShowComments] = useState(!!chatSlot && !(postPage && !immersive));
   const { t } = useI18n();
   const navigate = useNavigate();
   const shareTokenId = publicChatShareTokenId(stream);
@@ -763,6 +765,14 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
   const chatBeside = !immersive && isFullscreen && fullscreenChat && !!chatSlot;
   const watchRoom = !!postPage && !immersive && !!chatSlot;
   const roomOpen = watchRoom && showComments && !chatBeside;
+  // Panel closed: the same chat rides the picture instead (one chat mounted
+  // at a time, so the room is never joined twice).
+  const chatFlowing = watchRoom && !showComments && !isFullscreen && !streamEnded;
+  const chatFlow = useMemo(() => ({ onFullChat: () => setShowComments(true) }), []);
+  // An ended stream has no picture to flow over: its chat goes back to the panel.
+  useEffect(() => {
+    if (watchRoom && streamEnded) setShowComments(true);
+  }, [watchRoom, streamEnded]);
   const roomMediaKey = replayKey ?? (stream.isLive && !streamEnded ? `live:${stream.streamId ?? stream.id}` : undefined);
   const toggleRoom = () => setShowComments(open => !open);
   // Records the view once the player has been on screen long enough to mean it.
@@ -2814,6 +2824,19 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
               </button>
             </div>}
             
+            {chatFlowing && (
+              <div
+                data-live-chat-flow
+                data-no-navigate
+                onClick={(e) => e.stopPropagation()}
+                className="absolute bottom-14 left-3 z-20 flex h-[min(62%,440px)] w-[min(380px,46%)] flex-col justify-end"
+              >
+                <LiveChatFlowContext.Provider value={chatFlow}>
+                  {chatSlot}
+                </LiveChatFlowContext.Provider>
+              </div>
+            )}
+
             {/* The card's own control bar. Full-bleed replaces all of it:
                 the state moved to a pill, the audience to the header, and
                 mute to a chrome circle beside it. */}
@@ -3230,7 +3253,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
         !chatBeside && (
           <WatchDiscussion open={showComments} streamKey={roomMediaKey} label={t("copy.c4ea7311107b", "Live Chat")}>
             <LiveWatchPanelContext.Provider value={true}>
-              {chatSlot}
+              {chatFlowing ? null : chatSlot}
             </LiveWatchPanelContext.Provider>
           </WatchDiscussion>
         )
