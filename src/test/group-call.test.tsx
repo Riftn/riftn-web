@@ -119,6 +119,12 @@ describe('group calls', () => {
     });
     expect(result.current.groupParticipants.map(p => p.uid)).toEqual([7]);
     expect(result.current.groupScreen).toEqual({ uid: screenUid, wallet: null });
+    const stage = document.createElement('div');
+    result.current.attachGroupScreen(stage);
+    const video = stage.appendChild(document.createElement('video'));
+    const play = vi.spyOn(video, 'play').mockResolvedValue(undefined);
+    document.dispatchEvent(new Event('visibilitychange'));
+    expect(play).toHaveBeenCalledTimes(1);
     // Your own screen coming back into the room is never shown to you.
     await act(async () => {
       await mocks.handlers['user-published']({ uid: callScreenUid(ME), videoTrack: { play: vi.fn(), stop: vi.fn() } }, 'video');
@@ -128,6 +134,8 @@ describe('group calls', () => {
     act(() => { mocks.handlers['user-unpublished']({ uid: screenUid }, 'video'); });
     expect(result.current.groupScreen).toBeNull();
     expect(screenTrack.stop).toHaveBeenCalled();
+    document.dispatchEvent(new Event('visibilitychange'));
+    expect(play).toHaveBeenCalledTimes(1);
     // The screen leaving is not the last person leaving.
     act(() => { mocks.handlers['user-left']({ uid: screenUid }); });
     expect(result.current.currentCall).not.toBeNull();

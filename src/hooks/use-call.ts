@@ -1231,6 +1231,27 @@ export const useCall = (): UseCallReturn => {
     }
     return attach;
   }, []);
+  useEffect(() => {
+    if (!isCallActive) return;
+    // A background tab can pause the video element without changing the RTC track.
+    const resumeVideo = (node: HTMLDivElement | null) => {
+      const video = node?.querySelector('video');
+      if (video?.paused && !video.ended) void video.play().catch(() => {});
+    };
+    const resumeCallView = () => {
+      const media = mediaRef.current;
+      if (document.visibilityState !== 'visible' || !media || media.closed) return;
+      if (media.video && !isCameraOff) resumeVideo(localVideoRef.current);
+      if (media.remoteVideo) resumeVideo(remoteVideoRef.current);
+      if (media.peerScreen) resumeVideo(peerScreenNodeRef.current);
+      if (media.groupScreens?.size) resumeVideo(groupScreenNodeRef.current);
+      groupVideoNodes.current.forEach((node, uid) => {
+        if (media.remotes.get(uid)?.video) resumeVideo(node);
+      });
+    };
+    document.addEventListener('visibilitychange', resumeCallView);
+    return () => document.removeEventListener('visibilitychange', resumeCallView);
+  }, [isCallActive, isCameraOff]);
   // A camera that comes on after its tile mounted.
   useEffect(() => {
     const media = mediaRef.current;

@@ -186,6 +186,32 @@ describe('call media lifecycle', () => {
     expect(mocks.remove).toHaveBeenCalled();
   });
 
+  it('resumes only interrupted call video when the tab becomes visible again', async () => {
+    const { result } = renderHook(useCall);
+    await act(async () => { await result.current.startCall('bob', 'video'); });
+    await act(async () => { await mocks.handlers['user-published']({ videoTrack: track() }, 'video'); });
+    const self = document.createElement('div');
+    const peer = document.createElement('div');
+    result.current.attachLocalVideo(self);
+    result.current.attachRemoteVideo(peer);
+    const local = self.appendChild(document.createElement('video'));
+    const remote = peer.appendChild(document.createElement('video'));
+    vi.spyOn(local, 'paused', 'get').mockReturnValue(false);
+    const paused = vi.spyOn(remote, 'paused', 'get').mockReturnValue(false);
+    const localPlay = vi.spyOn(local, 'play').mockResolvedValue(undefined);
+    const remotePlay = vi.spyOn(remote, 'play').mockResolvedValue(undefined);
+    const visibility = vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('hidden');
+    paused.mockReturnValue(true);
+    document.dispatchEvent(new Event('visibilitychange'));
+    expect(remotePlay).not.toHaveBeenCalled();
+    visibility.mockReturnValue('visible');
+    document.dispatchEvent(new Event('visibilitychange'));
+    expect(remotePlay).toHaveBeenCalledTimes(1);
+    expect(localPlay).not.toHaveBeenCalled();
+    expect(mocks.join).toHaveBeenCalledTimes(1);
+    expect(mocks.leave).not.toHaveBeenCalled();
+  });
+
   it('reattaches video to the restored call screen after minimizing', async () => {
     const local = track(); const remote = track();
     mocks.camera.mockResolvedValue(local);
