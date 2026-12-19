@@ -189,13 +189,15 @@ Deno.serve(async (req) => {
     const pages = backfill ? Math.max(1, Math.min(Number(body?.pages ?? 1), 10)) : 6;
     const deepWalk = backfill || new Date().getUTCMinutes() < 15;
 
-    for (const postType of ['video', 'audio', 'feed-audio']) {
+    // 'live' finds ended lives: their replay transcribes as a video once its
+    // capture is ready (transcripts.ts resolveMedia).
+    for (const postType of ['video', 'live', 'audio', 'feed-audio']) {
       for (let p = startPage; p < startPage + pages; p++) {
         if (queued.length >= budget) break;
         const posts = await feedPage(postType, p, PAGE_SIZE);
         if (!posts.length) break;
 
-        const kind = postType === 'video' ? 'video' : 'audio';
+        const kind = postType === 'video' || postType === 'live' ? 'video' : 'audio';
         const refs = posts
           .map((n: any) => String(n?.tokenId ?? ''))
           .filter((r: string) => r && r !== 'undefined');

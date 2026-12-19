@@ -879,10 +879,11 @@ Deno.serve(async (req) => {
       return jsonResponse({ success: true, trade });
     }
 
-    // ── Decline a claim: the owner says no, the fractions go back ─────────
-    // Only free claims can be declined. A paid trade has the buyer's DHB in
+    // ── Close a claim: the owner says no, or the claimer takes it back ────
+    // Only free claims can be closed. A paid trade has the buyer's DHB in
     // the seller's wallet already, so walking away from it is not an option
-    // this endpoint offers.
+    // this endpoint offers. Nothing has moved on a waiting claim, so the
+    // person who claimed may cancel it too; the fractions go back either way.
     if (action === "decline-claim") {
       const tradeId = String(body.tradeId || "");
       if (!tradeId) return jsonResponse({ error: "tradeId is required" }, 400);
@@ -893,7 +894,10 @@ Deno.serve(async (req) => {
         .eq("id", tradeId)
         .maybeSingle();
       if (!trade) return jsonResponse({ error: "Claim not found" }, 404);
-      if (String(trade.seller_address).toLowerCase() !== wallet) {
+      if (
+        String(trade.seller_address).toLowerCase() !== wallet &&
+        String(trade.buyer_address).toLowerCase() !== wallet
+      ) {
         return jsonResponse({ error: "That claim is not yours to decline" }, 403);
       }
       if (trade.status !== "awaiting_delivery" || Number(trade.total_dhb) !== 0 || trade.tx_hash) {

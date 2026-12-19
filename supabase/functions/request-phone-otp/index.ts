@@ -16,6 +16,13 @@ import {
   maskPhone,
   otpSmsMessage,
 } from "../_shared/cloudtalk.ts";
+import {
+  blockedPrefixes,
+  destinationBucket,
+  isBlockedDestination,
+  numberBlock,
+  positiveIntEnv,
+} from "../_shared/sms-guard.ts";
 
 // supabase-js's functions.invoke() only surfaces a body on 2xx responses —
 // a non-2xx collapses to a generic "Edge Function returned a non-2xx status
@@ -37,39 +44,98 @@ const PER_IP_LIMIT = { limit: 10, windowMs: 10 * 60 * 1000 };
 // SMS is billed per message out of a prepaid CloudTalk balance, so this
 // endpoint is the classic pump target: rotate IPs, request codes for
 // premium-rate numbers, drain the balance overnight. The per-IP and per-phone
-// windows above do not survive IP rotation, so the daily caps below are what
-// actually bound the damage — every code sent consumes the same global
-// budget no matter how the requests are spread.
+// windows above do not survive IP rotation (and the address we see is often
+// a shared proxy), so the caps below are what actually bound the damage:
 //
-// When the global cap trips, phone sign-in pauses until UTC midnight. That is
-// deliberate: it fails closed against spend, and tripping it means either real
-// scale (raise SMS_DAILY_OTP_CAP) or abuse (look at the logs).
+// - high-risk destinations are refused outright (see _shared/sms-guard.ts)
+// - one number block (all but the last 3 digits) gets 3 codes a day
+// - one destination prefix gets SMS_DESTINATION_DAILY_CAP codes a day
+// - everything together gets SMS_HOURLY_OTP_CAP an hour, SMS_DAILY_OTP_CAP a day
+//
+// Real phone sign-ins are a handful a day, so these sit well above normal use.
+// When a global cap trips, phone sign-in pauses until the window rolls over.
+// That is deliberate: it fails closed against spend.
+const DAY_MS = 24 * 60 * 60 * 1000;
+const HOUR_MS = 60 * 60 * 1000;
 const DAILY_PHONE_CAP = 6; // codes per number per UTC day, across all windows
-
-function msUntilUtcMidnight(): number {
-  const now = new Date();
-  const midnight = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1);
-  return Math.max(midnight - now.getTime(), 60_000);
-}
+const NUMBER_BLOCK_DAILY_CAP = 3;
 
 function globalDailyCap(): number {
-  const parsed = Number(Deno.env.get("SMS_DAILY_OTP_CAP"));
-  return Number.isFinite(parsed) && parsed > 0 ? parsed : 300;
+  return positiveIntEnv(Deno.env.get("SMS_DAILY_OTP_CAP"), 60);
+}
+
+function globalHourlyCap(): number {
+  return positiveIntEnv(Deno.env.get("SMS_HOURLY_OTP_CAP"), 15);
+}
+
+function destinationDailyCap(): number {
+  return positiveIntEnv(Deno.env.get("SMS_DESTINATION_DAILY_CAP"), 10);
 }
 
 /**
  * Optional destination-country allowlist, as calling codes WITHOUT the plus:
  * set SMS_ALLOWED_COUNTRY_PREFIXES="1,44,353" to permit +1/+44/+353 only.
- * Unset means every country is allowed and the caps above are the only bound —
- * so that turning this on stays a product decision rather than one I make for
- * you in code.
+ * Unset means every country not on the block list is allowed.
  */
 function countryAllowed(phone: string): boolean {
+  const blocked = blockedPrefixes(
+    Deno.env.get("SMS_BLOCKED_COUNTRY_PREFIXES"),
+    Deno.env.get("SMS_UNBLOCK_COUNTRY_PREFIXES"),
+  );
+  if (isBlockedDestination(phone, blocked)) return false;
   const raw = Deno.env.get("SMS_ALLOWED_COUNTRY_PREFIXES");
   if (!raw) return true;
   const prefixes = raw.split(",").map((s) => s.trim().replace(/^\+/, "")).filter(Boolean);
   if (prefixes.length === 0) return true;
   return prefixes.some((p) => phone.startsWith(`+${p}`));
+}
+
+/**
+ * Give back one unit of a bucket. Used when the SMS provider refuses a send,
+ * so a real person is not locked out for the day by codes that never left.
+ */
+async function refundRateLimit(
+  supabase: ReturnType<typeof serviceClient>,
+  bucketKey: string,
+  actionType: string,
+): Promise<void> {
+  try {
+    const { data } = await supabase
+      .from("edge_rate_limits")
+      .select("count")
+      .eq("bucket_key", bucketKey)
+      .eq("action_type", actionType)
+      .maybeSingle();
+    const count = Number(data?.count);
+    if (!Number.isFinite(count) || count < 1) return;
+    await supabase
+      .from("edge_rate_limits")
+      .update({ count: count - 1 })
+      .eq("bucket_key", bucketKey)
+      .eq("action_type", actionType)
+      .eq("count", count);
+  } catch {
+    // Best effort only.
+  }
+}
+
+/** Provider failures land in client_error_logs so they can be read without dashboard access. */
+async function recordSendFailure(
+  supabase: ReturnType<typeof serviceClient>,
+  phone: string,
+  status: number | undefined,
+  detail: string,
+): Promise<void> {
+  try {
+    await supabase.from("client_error_logs").insert({
+      level: "error",
+      component: "edge:request-phone-otp",
+      message: `SMS provider refused the code (status ${status ?? "none"})`,
+      metadata: { to: maskPhone(phone), status: status ?? null, detail: detail.slice(0, 500) },
+    });
+  } catch {
+    // Logging must never break sign-in.
+  }
 }
 
 async function sha256Hex(input: string): Promise<string> {
@@ -148,19 +214,22 @@ serve(async (req) => {
   const supabase = serviceClient();
 
   const utcDay = new Date().toISOString().slice(0, 10);
-  const dailyWindow = { limit: globalDailyCap(), windowMs: msUntilUtcMidnight() };
+  const utcHour = new Date().toISOString().slice(0, 13);
+  // Day/hour buckets carry the date in the key, so a plain 24 h / 1 h window
+  // resets them exactly when the key changes.
+  const phoneDailyKey = `phone-daily:${utcDay}:${phone}`;
+  const phoneKey = `phone:${phone}`;
 
-  const globalLimit = await checkRateLimit(supabase, `global:${utcDay}`, "request-phone-otp-daily", dailyWindow);
-  if (!globalLimit.allowed) {
-    console.error("request-phone-otp: DAILY GLOBAL OTP CAP REACHED — possible SMS pumping or real scale");
-    return errorResponse("Too many verification requests right now. Please try again tomorrow.");
+  // Narrow buckets first, so a flood against one number or one block can't
+  // spend the global budget that everyone else's sign-in depends on.
+  const phoneLimit = await checkRateLimit(supabase, phoneKey, "request-phone-otp", PER_PHONE_LIMIT);
+  if (!phoneLimit.allowed) {
+    return errorResponse("Too many codes requested for this number. Please try again later.");
   }
-  const phoneDailyLimit = await checkRateLimit(
-    supabase,
-    `phone-daily:${phone}`,
-    "request-phone-otp-daily",
-    { limit: DAILY_PHONE_CAP, windowMs: msUntilUtcMidnight() },
-  );
+  const phoneDailyLimit = await checkRateLimit(supabase, phoneDailyKey, "request-phone-otp-daily", {
+    limit: DAILY_PHONE_CAP,
+    windowMs: DAY_MS,
+  });
   if (!phoneDailyLimit.allowed) {
     return errorResponse("Too many codes requested for this number today. Please try again tomorrow.");
   }
@@ -168,9 +237,41 @@ serve(async (req) => {
   if (!ipLimit.allowed) {
     return errorResponse("Too many requests. Please try again later.");
   }
-  const phoneLimit = await checkRateLimit(supabase, `phone:${phone}`, "request-phone-otp", PER_PHONE_LIMIT);
-  if (!phoneLimit.allowed) {
-    return errorResponse("Too many codes requested for this number. Please try again later.");
+  const blockLimit = await checkRateLimit(
+    supabase,
+    `block:${utcDay}:${numberBlock(phone)}`,
+    "request-phone-otp-daily",
+    { limit: NUMBER_BLOCK_DAILY_CAP, windowMs: DAY_MS },
+  );
+  if (!blockLimit.allowed) {
+    console.error("request-phone-otp: number block cap reached", { to: maskPhone(phone) });
+    return errorResponse("Too many verification requests right now. Please try again tomorrow.");
+  }
+  const destinationLimit = await checkRateLimit(
+    supabase,
+    `dest:${utcDay}:${destinationBucket(phone)}`,
+    "request-phone-otp-daily",
+    { limit: destinationDailyCap(), windowMs: DAY_MS },
+  );
+  if (!destinationLimit.allowed) {
+    console.error("request-phone-otp: destination cap reached", { prefix: destinationBucket(phone) });
+    return errorResponse("Too many verification requests right now. Please try again tomorrow.");
+  }
+  const hourlyLimit = await checkRateLimit(supabase, `global-hour:${utcHour}`, "request-phone-otp", {
+    limit: globalHourlyCap(),
+    windowMs: HOUR_MS,
+  });
+  if (!hourlyLimit.allowed) {
+    console.error("request-phone-otp: HOURLY GLOBAL OTP CAP REACHED");
+    return errorResponse("Too many verification requests right now. Please try again in a little while.");
+  }
+  const globalLimit = await checkRateLimit(supabase, `global:${utcDay}`, "request-phone-otp-daily", {
+    limit: globalDailyCap(),
+    windowMs: DAY_MS,
+  });
+  if (!globalLimit.allowed) {
+    console.error("request-phone-otp: DAILY GLOBAL OTP CAP REACHED — possible SMS pumping or real scale");
+    return errorResponse("Too many verification requests right now. Please try again tomorrow.");
   }
 
   const code = generateOtp();
@@ -193,6 +294,9 @@ serve(async (req) => {
       status: sms.status,
       detail: sms.detail,
     });
+    await recordSendFailure(supabase, phone, sms.status, sms.detail);
+    await refundRateLimit(supabase, phoneDailyKey, "request-phone-otp-daily");
+    await refundRateLimit(supabase, phoneKey, "request-phone-otp");
     return errorResponse("Could not send the verification code");
   }
 
