@@ -172,7 +172,7 @@ export default function HalloweenGhostPopup({ onClose }: { onClose: () => void }
             <ThemePreviewCard
               key={value}
               value={value}
-              label={t(labelKey)}
+              label={value === 'system' ? 'Legacy' : t(labelKey)}
               active={themeChoice === value}
               available
               onSelect={() => { setTheme(value); close(); }}

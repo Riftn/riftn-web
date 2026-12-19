@@ -4,9 +4,9 @@ import { useIsDesktopViewport } from '@/hooks/use-is-desktop';
 import { LIGHT_PAIRS, isLightChoice } from '@/lib/theme-light';
 import { ThemePreviewCard } from './ThemePreviewCard';
 
-const systemStyles = [
+const legacyStyles = [
   'system', 'minimal', 'war', 'osaka', 'island', 'jungle', 'glass', 'winter',
-  'cosmic', 'hazy', 'swarms', 'lavalamp', 'hacker', 'horror', 'colourful',
+  'cosmic', 'hazy', 'swarms', 'lavalamp', 'hacker', 'horror',
 ];
 
 type Props = {
@@ -19,18 +19,28 @@ export function ThemeFamilyPicker({ choices, choice, onChange }: Props) {
   const { t } = useTranslation();
   const desktop = useIsDesktopViewport();
   const base = Object.keys(LIGHT_PAIRS).find(key => LIGHT_PAIRS[key] === choice) ?? choice;
-  const family = base === 'immersive' || base === 'scroller' ? base : 'system';
-  const families = (desktop ? ['immersive', 'system', 'scroller'] : ['scroller', 'system', 'immersive'])
+  const family = base === 'immersive' || base === 'scroller' || base === 'colourful' ? base : 'system';
+  const families = (desktop ? ['immersive', 'system', 'scroller', 'colourful'] : ['scroller', 'system', 'immersive', 'colourful'])
     .filter(value => choices.includes(value));
-  const styles = systemStyles.filter(value => choices.includes(value));
+  const styles = legacyStyles.filter(value => choices.includes(value));
   const [lastStyle, remember] = useState('system');
+  const cards = useRef<HTMLDivElement>(null);
   const rail = useRef<HTMLDivElement>(null);
   const light = isLightChoice(choice);
   const twin = LIGHT_PAIRS[base];
   const toned = (value: string) => light ? LIGHT_PAIRS[value] ?? value : value;
-  const label = (value: string) => value === 'scroller' ? 'Scroller' : t('settings.' + value, value);
+  const label = (value: string) => value === 'system' ? 'Legacy' : value === 'scroller' ? 'Scroller' : t('settings.' + value, value);
   useEffect(() => {
     if (family === 'system' && choices.includes(base)) remember(base);
+    const main = cards.current;
+    const active = main?.querySelector<HTMLElement>('[aria-pressed="true"]');
+    if (main && active) {
+      const area = main.getBoundingClientRect();
+      const bounds = active.getBoundingClientRect();
+      if (bounds.left < area.left || bounds.right > area.right) {
+        main.scrollLeft += bounds.left + bounds.width / 2 - area.left - area.width / 2;
+      }
+    }
     const row = rail.current;
     const item = row?.querySelector<HTMLElement>('[aria-pressed="true"]');
     if (!row || !item) return;
@@ -43,7 +53,7 @@ export function ThemeFamilyPicker({ choices, choice, onChange }: Props) {
 
   return (
     <div className="min-w-0 space-y-3">
-      <div className="flex gap-3 overflow-x-auto pb-2 scrollbar-hide">
+      <div ref={cards} className="flex gap-3 overflow-x-auto pb-2 scrollbar-hide">
         {families.map(key => {
           const style = key === 'system' && choices.includes(lastStyle) ? lastStyle : key;
           const value = family === key && choices.includes(choice) ? choice : toned(style);
