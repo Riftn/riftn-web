@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { clamp, frostKind, makeFrostPainter, readAccent, smooth, type FrostEdge } from '@/lib/menu-frost';
 
 const RAMP_MS = 1700;
@@ -6,8 +6,8 @@ const DELAY_MS = 150;
 
 /**
  * The frosted material behind the phone menu sheet (edge "sheet") or the
- * desktop sidebar (edge "rail") on canvas themes. Mounts with the sheet, so
- * every open starts clear and frosts over; unmounting stops the animation.
+ * desktop sidebar (edge "rail") on canvas themes. Cosmic Pixels opens with the
+ * finished glass. Other canvas themes frost over as the menu opens.
  * Renders nothing on System, Light and Colourful.
  */
 export default function MenuFrost({ edge }: { edge: FrostEdge }) {
@@ -25,13 +25,13 @@ export default function MenuFrost({ edge }: { edge: FrostEdge }) {
     return () => mo.disconnect();
   }, []);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const root = rootRef.current, blur = blurRef.current, tint = tintRef.current, canvas = canvasRef.current;
     if (!root || !blur || !tint || !canvas) return;
     const kind = frostKind(theme);
     if (!kind) { root.hidden = true; return; }
     root.hidden = false;
-    const still = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+    const still = theme === 'cosmic' || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true;
     const host = root.parentElement;
     const footer = edge === 'sheet' ? host?.querySelector<HTMLElement>('[data-menu-footer]') : null;
 

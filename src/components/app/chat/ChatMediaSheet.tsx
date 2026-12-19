@@ -25,16 +25,20 @@ import { cn } from '@/lib/utils';
 
 const CHIP = 'inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg px-3 text-[13px] font-medium transition-colors';
 
-export function ChatMediaSheet({
-  open,
-  onOpenChange,
-  communityId = null,
-}: {
+interface ChatMediaSheetProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   /** Start on this chat (a chat's own Media button). */
   communityId?: string | null;
-}) {
+}
+
+export function ChatMediaSheet(props: ChatMediaSheetProps) {
+  const { walletAddress } = useAuth();
+  const wallet = walletAddress?.toLowerCase() ?? '';
+  return <ChatMediaGallery key={`${wallet}:${props.communityId ?? ''}`} {...props} />;
+}
+
+function ChatMediaGallery({ open, onOpenChange, communityId = null }: ChatMediaSheetProps) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { walletAddress } = useAuth();
@@ -43,6 +47,15 @@ export function ChatMediaSheet({
   const [picked, setPicked] = useState<string | null>(communityId);
   const [kind, setKind] = useState<ChatMediaKind>('all');
   const [viewing, setViewing] = useState<ChatMediaItem | null>(null);
+  // The drawer stays mounted for its exit animation. Reopen at the entry room.
+  const [wasOpen, setWasOpen] = useState(open);
+  if (wasOpen !== open) {
+    setWasOpen(open);
+    if (open) {
+      setPicked(communityId);
+      setViewing(null);
+    }
+  }
   const chatIds = picked ? [picked] : chats.map((c) => c.id);
   const byId = useMemo(() => new Map(chats.map((c) => [c.id, c])), [chats]);
 

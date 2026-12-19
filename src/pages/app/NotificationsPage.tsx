@@ -5,7 +5,7 @@ import { publicChatMentionPath } from '@/lib/chat-message-link-core';
 import { deleteNotificationIds } from '@/lib/delete-notifications';
 import { formatCount } from '@/lib/format-count';
 import { useTranslation as _useCopy } from 'react-i18next';
-import { likedPostCount, likedPostTokenIds, localizedNotificationContent } from "@/lib/notification-content";
+import { fractionSaleContent, likedPostCount, likedPostTokenIds, localizedNotificationContent } from "@/lib/notification-content";
 import appI18n from '@/i18n';
 import { ThemedIcon } from '@/components/app/war/WarHudIcon';
 import { lazy, memo, Suspense, useContext, useState, useEffect, useLayoutEffect, useRef, useCallback, useMemo } from 'react';
@@ -888,7 +888,7 @@ function getNotificationContent(
   if (fractionTypes.includes(notification.type as string)) {
     const apiContent = (notification as any).content;
     const usableContent = apiContent && apiContent !== 'You have a new notification' ? apiContent : null;
-    if (usableContent) return usableContent;
+    if (usableContent) return fractionSaleContent(notification, tr) ?? usableContent;
     switch (notification.type as string) {
       case 'fraction_offer':
         return tr('notifications.custom.fractionOffer', { name: actorName });
@@ -1743,7 +1743,7 @@ export const NotificationItem = memo(function NotificationItem({
           type="button"
           className="absolute inset-0 z-10 flex items-center justify-end rounded-2xl pr-3 focus-visible:outline focus-visible:-outline-offset-2 focus-visible:outline-2 focus-visible:outline-ring"
           aria-pressed={selected}
-          aria-label={notification.content || t('notifications.title')}
+          aria-label={fractionSaleContent(notification, t) || notification.content || t('notifications.title')}
           disabled={selectionDisabled}
           onClick={() => onSelect?.(bundle.allIds)}
         >
@@ -1997,7 +1997,23 @@ export const NotificationItem = memo(function NotificationItem({
 
         {/* A private community join request: answer it here, like a follow request. */}
         {isCommunityJoinRequest(notification) && !!customReferenceId && !!walletAddress && (
-          <CommunityRequestButtons slug={customReferenceId} target={notification.actorAddress} wallet={walletAddress} />
+          <CommunityRequestButtons
+            slug={customReferenceId}
+            target={notification.actorAddress}
+            wallet={walletAddress}
+            onAccepted={() => {
+              const { queryKey, initialData } = acceptedJoinRequests(walletAddress);
+              const previous = queryClient.getQueryData<string[]>(queryKey) ?? initialData();
+              const ids = [notification.id, ...previous].slice(0, 500);
+              queryClient.setQueryData(queryKey, ids);
+              try {
+                localStorage.setItem(queryKey[0], JSON.stringify(ids));
+              } catch {
+                // Keep the dismissal in memory when browser storage is unavailable.
+              }
+              if (!notification.read) onMarkAsRead(notification.id);
+            }}
+          />
         )}
 
         {/* Follow request accept/reject buttons — inline under text on mobile */}
@@ -2373,13 +2389,15 @@ export default function NotificationsPage({ inDrawer = false }: { inDrawer?: boo
     }
   }, [pageWalletAddress]);
 
+  const { data: acceptedIds } = useQuery(acceptedJoinRequests(pageWalletAddress));
   const isVisibleNotification = useCallback(
     (n: DeHubNotification) => {
+      if (acceptedIds.includes(n.id)) return false;
       if (clearedAtTs && new Date(n.createdAt).getTime() <= clearedAtTs) return false;
       if (!pageWalletAddress || !n.actorAddress) return true;
       return n.actorAddress.toLowerCase() !== pageWalletAddress.toLowerCase();
     },
-    [clearedAtTs, pageWalletAddress]
+    [acceptedIds, clearedAtTs, pageWalletAddress]
   );
 
   const byNewestFirst = (a: DeHubNotification, b: DeHubNotification) =>
@@ -3238,12 +3256,31 @@ export default function NotificationsPage({ inDrawer = false }: { inDrawer?: boo
   );
 }
 
+// Keep the drawer and page in sync when a refresh returns an answered request.
+function acceptedJoinRequests(wallet?: string | null) {
+  const key = `accepted_join_requests:${wallet?.toLowerCase()}`;
+  const read = (): string[] => {
+    try {
+      const ids = JSON.parse(localStorage.getItem(key) || '[]');
+      return Array.isArray(ids) ? ids.filter(id => typeof id === 'string') : [];
+    } catch {
+      return [];
+    }
+  };
+  return { queryKey: [key] as const, initialData: read, queryFn: read, staleTime: Infinity };
+}
+
 /**
  * Accept / Decline on an "asked to join your community" row. The row carries
  * the community's slug, so its id is looked up on the first click.
  */
-function CommunityRequestButtons({ slug, target, wallet }: { slug: string; target?: string | null; wallet: string }) {
-  const [state, setState] = useState<'idle' | 'accept' | 'reject' | 'accepted' | 'rejected'>('idle');
+function CommunityRequestButtons({ slug, target, wallet, onAccepted }: {
+  slug: string;
+  target?: string | null;
+  wallet: string;
+  onAccepted: () => void;
+}) {
+  const [state, setState] = useState<'idle' | 'accept' | 'reject' | 'rejected'>('idle');
   const answer = async (accept: boolean) => {
     if (!target || state !== 'idle') return;
     setState(accept ? 'accept' : 'reject');
@@ -3251,16 +3288,17 @@ function CommunityRequestButtons({ slug, target, wallet }: { slug: string; targe
       const { data, error } = await supabase.from('communities').select('id').eq('slug', slug).maybeSingle();
       if (error || !data) throw error || new Error('community_not_found');
       await callRpc(accept ? 'community_approve_member' : 'community_reject_member', { _community_id: (data as { id: string }).id, _target: target.toLowerCase() }, wallet);
-      setState(accept ? 'accepted' : 'rejected');
+      if (accept) onAccepted();
+      else setState('rejected');
     } catch {
       setState('idle');
       toast.error(_translateCopy("copy.2a14c0b8505d", { defaultValue: "Request already handled" }));
     }
   };
-  if (state === 'accepted' || state === 'rejected') {
+  if (state === 'rejected') {
     return (
-      <span className={`text-xs font-medium mt-2 inline-block px-2 py-1 rounded-lg ${state === 'accepted' ? 'text-green-400 bg-green-500/10' : 'text-zinc-500 bg-zinc-800/50'}`}>
-        {state === 'accepted' ? _translateCopy("copy.9d93faae179b", { defaultValue: "✓ Accepted" }) : _translateCopy("copy.5bf903ccf3b7", { defaultValue: "✗ Rejected" })}
+      <span className="text-xs font-medium mt-2 inline-block px-2 py-1 rounded-lg text-zinc-500 bg-zinc-800/50">
+        {_translateCopy("copy.5bf903ccf3b7", { defaultValue: "✗ Rejected" })}
       </span>
     );
   }

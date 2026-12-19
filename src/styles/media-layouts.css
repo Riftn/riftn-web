@@ -90,10 +90,10 @@ html[data-theme] [data-profile-tabs][data-media-tabs] > [data-profile-single-row
 html[data-theme] [data-profile-tabs][data-media-tabs][data-joined="true"] {
   background: hsl(var(--background)) !important;
 }
-html [data-media-profile] [data-profile-avatar] {
+html [data-media-profile] [data-round-avatar] {
   --profile-avatar-radius: 50% !important;
 }
-[data-media-profile] [data-profile-avatar] :is(button, img, .rounded-avatar) { border-radius: 50% !important; }
+[data-media-profile] [data-round-avatar] :is(button, img, .rounded-avatar) { border-radius: 50% !important; }
 [data-media-profile] [data-profile-actions] {
   flex-wrap: wrap;
   max-width: 100%;

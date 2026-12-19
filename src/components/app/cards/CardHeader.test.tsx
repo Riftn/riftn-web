@@ -11,7 +11,16 @@ const { navigate, openMoment } = vi.hoisted(() => ({
 
 vi.mock('react-router-dom', () => ({ useNavigate: () => navigate }));
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
-vi.mock('@/contexts/AuthContext', () => ({ useAuth: () => ({ walletAddress: null }) }));
+const auth = vi.hoisted(() => ({
+  walletAddress: null as string | null,
+  user: null as { address: string; avatarImageUrl: string } | null,
+}));
+vi.mock('@/contexts/AuthContext', () => ({ useAuth: () => auth }));
+vi.mock('@/components/ui/avatar', () => ({
+  Avatar: 'span',
+  AvatarFallback: 'span',
+  AvatarImage: 'img',
+}));
 vi.mock('@/components/app/BadgeIcon', () => ({ BadgeIcon: () => <span role="button" tabIndex={0} aria-label="Megalodon" /> }));
 vi.mock('@/components/app/NewMemberChip', () => ({ NewMemberChip: () => null }));
 vi.mock('@/components/app/ProfileHoverCard', () => ({ ProfileHoverCard: ({ children }: { children: ReactNode }) => children }));
@@ -49,4 +58,32 @@ it('opens the author from a post detail avatar and keeps the Moment shortcut in 
   tapAvatar();
   expect(openMoment).toHaveBeenCalledOnce();
   expect(navigate).not.toHaveBeenCalled();
+});
+
+it('refreshes only the signed-in author’s picture on a cached feed card', () => {
+  const client = new QueryClient();
+  const header = (creatorId: string) => (
+    <QueryClientProvider client={client}>
+      <CardHeader username="Araf" creatorId={creatorId} avatarSeed="https://example.org/old.jpg" contentType="post" />
+    </QueryClientProvider>
+  );
+  auth.walletAddress = '0xAb';
+  auth.user = { address: '0xAb', avatarImageUrl: 'https://example.org/old.jpg' };
+  const view = render(header('0xab'));
+  const picture = () => view.container.querySelector('img')?.getAttribute('src');
+  expect(picture()).toBe('https://example.org/old.jpg');
+  auth.user.avatarImageUrl = 'blob:new-avatar';
+  view.rerender(header('0xab'));
+  expect(picture()).toBe('blob:new-avatar');
+  fireEvent.error(view.container.querySelector('img')!);
+  expect(picture()).toBeUndefined();
+  auth.user.avatarImageUrl = 'https://example.org/new.jpg';
+  view.rerender(header('0xab'));
+  expect(picture()).toBe('https://example.org/new.jpg');
+  view.rerender(header('0xcd'));
+  expect(picture()).toBe('https://example.org/old.jpg');
+  auth.user = null;
+  auth.walletAddress = null;
+  view.rerender(header('0xab'));
+  expect(picture()).toBe('https://example.org/old.jpg');
 });

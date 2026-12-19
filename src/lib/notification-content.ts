@@ -25,11 +25,24 @@ type NotificationContent = {
   };
 };
 
+export function fractionSaleContent(
+  item: Pick<NotificationContent, 'type' | 'content'>,
+  t: (key: string, options?: any) => string,
+): string | null {
+  if ((item.type !== 'fraction_sold' && item.type !== 'fraction_purchased') || !item.content) return null;
+  const text = item.content.replace(/\b(\d+(?:[.,]\d+)*)\s+\$?DHB\b/g, (_, amount) =>
+    t('notifications.tokenAmount', { amount }),
+  );
+  return text === item.content ? null : text;
+}
+
 /** Translate event wording at render time; leave names and custom messages intact. */
 export function localizedNotificationContent(
   item: NotificationContent,
   t: (key: string, options?: any) => string,
 ): string | null {
+  const sale = fractionSaleContent(item, t);
+  if (sale) return sale;
   if (item.type === 'system' && item.metadata?.kind === 'team_invite') {
     // Older invitations only included the sender's handle in the English copy.
     const sender = typeof item.metadata.ownerUsername === 'string'

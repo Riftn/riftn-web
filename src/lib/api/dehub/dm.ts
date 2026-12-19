@@ -1,3 +1,4 @@
+import { deletedDmLine } from '@/lib/dm-deletion';
 import type { DmDestruct, DmDestructChoice } from '@/lib/dm-destruct';
 import type { DmVideoOptions } from '@/lib/dm-video-options';
 import { supabase } from '@/integrations/supabase/client';
@@ -358,7 +359,7 @@ function parseDmMessage(raw: any, myAddress: string): DmMessage {
   const senderAddr = raw.sender?.address?.toLowerCase() || '';
   const author: 'me' | 'other' = senderAddr === myAddress.toLowerCase() ? 'me' : 'other';
 
-  return {
+  const message: DmMessage = {
     _id: raw._id || raw.id || `msg-${Date.now()}`,
     conversation: raw.conversation || raw.conversationId || '',
     sender: {
@@ -395,6 +396,7 @@ function parseDmMessage(raw: any, myAddress: string): DmMessage {
     createdAt: raw.createdAt || new Date().toISOString(),
     updatedAt: raw.updatedAt || raw.createdAt || new Date().toISOString(),
   };
+  return message.isDeleted ? deletedDmLine(message) : message;
 }
 
 // ─── Contacts & Conversations ─────────────────────────────────────────────────

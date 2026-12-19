@@ -143,6 +143,23 @@ export function useNavOrder(surface: NavOrderSurface): string[] {
   return useSyncExternalStore(subscribe, () => readNavOrder(surface), () => EMPTY);
 }
 
+// The Colourful desktop grid and phone sheet share menuOrder with the
+// native drawer. Keep its saved ids independent of web label translations.
+const drawerIds = new Map([
+  ['myFiles.navTile', 'myFiles.title'],
+  ['chatTabs.sFriends', 'network.friends'],
+  ['feed.music', 'nav.music'],
+]);
+const drawerId = (id: string) => drawerIds.get(id) ?? id;
+
+export function applyMenuOrder<T>(items: T[], order: string[], idOf: (item: T) => string): T[] {
+  return applyNavOrder(items, order.map(drawerId), (item) => drawerId(idOf(item)));
+}
+
+export function mergeMenuOrder(previous: string[], visible: string[]): string[] {
+  return mergeNavOrder(previous.map(drawerId), visible.map(drawerId));
+}
+
 /**
  * Put `items` in the saved order. Anything the saved order doesn't know (a
  * destination added since, or one only the other platform has) keeps its

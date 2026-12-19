@@ -600,7 +600,8 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
     const position = previousPosition.current;
     if (viewer !== useStoriesStore.getState().viewer || position.authorIdx !== authorIdx || position.itemIdx !== itemIdx) return;
     const author = details?.authorAddress || item.postAuthorAddress || (item.postAuthorName ? undefined : entry?.author.address);
-    if ((details?.authorPrivate || !details) && author) return openProfile(author);
+    // A failed preview leaves data undefined. Let the post page resolve access.
+    if ((details?.authorPrivate || details === null) && author) return openProfile(author);
 
     // Always the post page. Handing a shared video to the shorts player
     // left people on a paused clip with no way into the post itself. The

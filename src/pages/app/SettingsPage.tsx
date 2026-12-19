@@ -445,7 +445,7 @@ export default function SettingsPage({ initialTab }: { initialTab?: string } = {
 
   const phonePill = usePhonePill();
   const settingsRootRef = useRef<HTMLDivElement>(null);
-  useWheelSideways(settingsRootRef);
+  useWheelSideways(settingsRootRef, isAuthenticated);
   const settingsTabRow = (
     <>
       {/* Tab Icons. Ten of them no longer fit a phone-width bento, so the
@@ -2560,7 +2560,7 @@ function DimLightsToggle() {
       >
         <div className="overflow-hidden">
           <div className="flex items-center gap-3 pl-8 pr-1">
-            <span className="text-zinc-500 text-sm shrink-0">{t('settings.dimStrength', 'Strength')}</span>
+            <span className="text-foreground text-sm shrink-0">{t('settings.dimStrength', 'Strength')}</span>
             <Slider
               value={[dimStrength]}
               onValueChange={(v) => setDimStrength(v[0])}
@@ -2568,9 +2568,10 @@ function DimLightsToggle() {
               max={100}
               step={1}
               className="flex-1"
+              trackClassName="bg-foreground/60"
               aria-label={t('settings.dimStrength', 'Strength')}
             />
-            <span className="text-zinc-400 text-sm tabular-nums w-9 text-right shrink-0">{dimStrength}%</span>
+            <span className="text-foreground text-sm tabular-nums w-9 text-right shrink-0">{dimStrength}%</span>
           </div>
         </div>
       </div>
@@ -2987,7 +2988,7 @@ function AppearanceSettings({ theme, themeChoice, setTheme }: { theme: string; t
           {/* The strip that used to sit here had to be recoloured per theme in
               three separate stylesheets — a grey smear over wood in jungle, a
               black bar in minimal. The mask has no colour to get wrong. */}
-          <div ref={themePickerFadeRef} style={themePickerFadeStyle} className="flex gap-3 overflow-x-auto scrollbar-hide pb-2">
+          <div data-settings-options="" ref={themePickerFadeRef} style={themePickerFadeStyle} className="flex gap-3 overflow-x-auto scrollbar-hide pb-2">
             {THEME_OPTIONS.map((option) => (
               <ThemePreviewCard
                 key={option.value}

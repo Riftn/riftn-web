@@ -64,15 +64,19 @@ describe('useMention', () => {
     expect(result.current.query).toBe('b');
   });
 
-  it('shuts while deleting and comes back with the next character', () => {
+  it('keeps searching a shortened mention until its last letter is removed', () => {
     const { result } = setup();
     act(() => result.current.handleInput('hi @alic', 8));
     expect(result.current.isOpen).toBe(true);
 
-    for (const text of ['hi @ali', 'hi @al', 'hi @a', 'hi @']) {
+    for (const text of ['hi @ali', 'hi @al', 'hi @a']) {
       act(() => result.current.handleInput(text, text.length));
-      expect(result.current.isOpen).toBe(false);
+      expect(result.current.isOpen).toBe(true);
+      expect(result.current.query).toBe(text.slice(4));
     }
+
+    act(() => result.current.handleInput('hi @', 4));
+    expect(result.current.isOpen).toBe(false);
 
     // The same text sent twice does not bring it back.
     act(() => result.current.handleInput('hi @', 4));

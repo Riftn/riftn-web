@@ -80,6 +80,7 @@ import { useTranslateUp } from '@/hooks/use-translate-up';
 import { useOwnLineTranslate, usePickedTranslate } from './own-line-translate';
 import { TranslateLanguagePicker, TranslateLanguageSheet } from './TranslateLanguagePicker';
 import { translateTarget } from '@/hooks/use-compose-translate';
+import { deleteDmLines } from '@/lib/dm-deletion';
 import { useMessages, useSendMessage, useDeleteConversation, getDeletedConversationIds, useCreateAndStart, messagesKeys, registerOpenConversation, createTransientBlobUrl, peerAddressForConversation, failedSendRetry, discardFailedSend } from '@/hooks/use-messages';
 import { DmUploadVeil } from './DmUploadVeil';
 import { isUploadAbort } from '@/lib/dm-upload-progress';
@@ -3095,9 +3096,7 @@ export function DirectMessageChat({ conversation, onBack, fullscreen = false, in
         ...old,
         pages: old.pages.map((page: any) => ({
           ...page,
-          items: scope === 'me'
-            ? page.items.filter((m: DmMessage) => !ids.has(m._id))
-            : page.items.map((m: DmMessage) => (ids.has(m._id) ? { ...m, isDeleted: true, content: '' } : m)),
+          items: deleteDmLines(page.items, ids, scope === 'me'),
         })),
       };
     });
@@ -3678,7 +3677,7 @@ export function DirectMessageChat({ conversation, onBack, fullscreen = false, in
         onForward={handleForward}
         onSaveMessage={linkableChat ? handleSaveMessage : undefined}
         onMarkUnread={readChatId ? handleMarkUnreadFrom : undefined}
-        onReply={handleReply}
+        onReply={message.isDeleted ? undefined : handleReply}
         onCameraReply={handleCameraReply}
         onEdit={handleStartEdit}
         onSaveEdit={handleSaveEdit}

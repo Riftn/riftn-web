@@ -58,6 +58,14 @@ function toE164Phone(raw: string): string {
   return text;
 }
 
+function loginCodeDigits(value: string) {
+  return value
+    .replace(/[٠-٩]/g, digit => String('٠١٢٣٤٥٦٧٨٩'.indexOf(digit)))
+    .replace(/[۰-۹]/g, digit => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(digit)))
+    .replace(/\D/g, '')
+    .slice(0, 6);
+}
+
 const flowLog = createLogger('LoginFlow');
 
 // The wallet list carries RainbowKit — ~270 KB that has to be evaluated before
@@ -1159,7 +1167,7 @@ function LoginModalBodyInner({ open, step, setStep, layout = 'default', signingU
           autoComplete="one-time-code"
           placeholder="000000"
           value={emailCode}
-          onChange={(e) => setEmailCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
+          onChange={(e) => setEmailCode(loginCodeDigits(e.target.value))}
           disabled={isConnecting}
           className="h-12 text-center tracking-[0.4em] bg-white/10 border-white/10 text-white placeholder:text-white/30 rounded-xl"
         />
@@ -1268,7 +1276,7 @@ function LoginModalBodyInner({ open, step, setStep, layout = 'default', signingU
             autoComplete="one-time-code"
             placeholder="123456"
             value={phoneCode}
-            onChange={(e) => setPhoneCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
+            onChange={(e) => setPhoneCode(loginCodeDigits(e.target.value))}
             disabled={isConnecting}
             className="h-12 bg-white/10 border-white/10 text-white placeholder:text-white/40 rounded-xl text-center text-lg tracking-[0.5em]"
             autoFocus

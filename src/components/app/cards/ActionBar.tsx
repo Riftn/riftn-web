@@ -204,6 +204,7 @@ interface ActionBarProps {
   disabled?: boolean;
   /** Handler for share-as-image action (text posts only) */
   onShareAsImage?: () => Promise<void>;
+  canShareToMoment?: boolean;
   /** A public stream that can be shared as a linked Moment. */
   streamMomentTokenId?: number;
   /** Numeric token ID for pin functionality */
@@ -263,7 +264,7 @@ interface ActionBarProps {
    */
   compact?: boolean;
   /**
-   * Adds a "Share link" row that opens the device's own share sheet, where
+   * Enables "Share link" even without a public post ID, where
    * the browser has one. The live viewer sets it: its Share button is the only
    * way out of a broadcast to another app.
    */
@@ -425,6 +426,7 @@ export function ActionBar({
   onTip,
   onSeeEngagements,
   onShareAsImage,
+  canShareToMoment,
   streamMomentTokenId,
   disabled: externalDisabled = false,
   tokenId,
@@ -921,7 +923,12 @@ export function ActionBar({
     setSheetOpen(false);
   };
 
-  const canNativeShare = !!nativeShare && typeof navigator !== 'undefined' && typeof navigator.share === 'function';
+  // Only a public post travels further than its own audience.
+  const isPublicPost = !visibility || visibility === 'public';
+  const publicTokenId = isPublicPost && tokenId != null && tokenId > 0 && Number.isSafeInteger(tokenId)
+    && postId === String(tokenId) ? tokenId : undefined;
+  const momentTokenId = streamMomentTokenId ?? (canShareToMoment ? publicTokenId : undefined);
+  const canNativeShare = (!!nativeShare || publicTokenId != null) && typeof navigator !== 'undefined' && typeof navigator.share === 'function';
   const handleNativeShare = () => {
     const url = getShareUrl();
     setSheetOpen(false);
@@ -938,9 +945,6 @@ export function ActionBar({
     setRepostDelta(0);
     setIsReposted(initialIsReposted || (postId ? isPostReposted(postId) : false));
   }, [initialIsReposted, postId, walletAddress]);
-
-  // Only a public post travels further than its own audience.
-  const isPublicPost = !visibility || visibility === 'public';
 
   const handleRepost = () => {
     if (!isPublicPost) {
@@ -1077,7 +1081,7 @@ export function ActionBar({
           <span className="font-medium">{isSharingImage ? _copy("copy.58c753bf3fe8", { defaultValue: "Capturing..." }) : _copy("copy.c431035b32d3", { defaultValue: "Share as Image" })}</span>
         </button>
       )}
-      {streamMomentTokenId != null && (
+      {momentTokenId != null && (
         <Button
           type="button"
           variant="ghost"
@@ -1085,7 +1089,7 @@ export function ActionBar({
           onClick={(e) => {
             e.stopPropagation();
             setSheetOpen(false);
-            const open = () => useStoriesStore.getState().openPostMoment(streamMomentTokenId);
+            const open = () => useStoriesStore.getState().openPostMoment(momentTokenId);
             if (isAuthenticated) open();
             else openLoginModal({ then: open });
           }}
@@ -1135,13 +1139,27 @@ export function ActionBar({
         <Link className="w-5 h-5" />
         <span className="font-medium"><TranslationText name="copy.724e78a3254c" fallback={"Copy Link"} /></span>
       </button>
+      {publicTokenId != null && (
+        <button
+          onClick={(e) => {
+            e.stopPropagation();
+            setSheetOpen(false);
+            trackShare('whatsapp', { kind: 'post' });
+            window.open(`https://wa.me/?text=${encodeURIComponent(getShareUrl())}`, '_blank', 'noopener,noreferrer');
+          }}
+          className="flex items-center gap-3 w-full p-4 text-zinc-200 hover:text-white hover:bg-white/10 rounded-xl transition-all duration-200"
+        >
+          <MessageSquare className="w-5 h-5" />
+          <span className="font-medium">{_copy('copy.6a40edf1fc87', 'WhatsApp')}</span>
+        </button>
+      )}
       {canNativeShare && (
         <button
           onClick={(e) => { e.stopPropagation(); handleNativeShare(); }}
           className="flex items-center gap-3 w-full p-4 text-zinc-200 hover:text-white hover:bg-white/10 rounded-xl transition-all duration-200"
         >
           <Share2 className="w-5 h-5" />
-          <span className="font-medium">{_copy('communities.shareLink')}</span>
+          <span className="font-medium">{_copy('communities.shareLink', 'Share link')}</span>
         </button>
       )}
       {isPublicPost && postId && /^\d+$/.test(postId) && (
@@ -1169,7 +1187,7 @@ export function ActionBar({
           className={cn('flex items-center gap-0 text-white hover:text-zinc-400 transition-colors', compact && COMPACT_BUTTON_CLASS)}
           aria-label={_copy("copy.3838a4d8cb8c", { defaultValue: "Tips" })}
         >
-          <TipGemIcon tipped={viewerTipped || tipBurst > 0} burstKey={tipBurst} className={FEED_ICON_CLASS.tip} />
+          <TipGemIcon tipped={viewerTipped || tipBurst > 0} burstKey={tipBurst} counted={!compact} className={FEED_ICON_CLASS.tip} />
           {/* Counts come off over a video: the icons are the controls, and a
               tally beside each one is three more numbers on someone's frame. */}
           {!compact && (

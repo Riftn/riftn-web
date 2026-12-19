@@ -5,13 +5,14 @@ const GROUP = '11111111-2222-3333-4444-555555555555';
 const ME = '0xabcdef0123456789abcdef0123456789abcdef01';
 
 const mocks = vi.hoisted(() => ({
+  session: vi.fn(async () => ({ token: 'signed' })), apiCall: vi.fn(async () => undefined),
   token: vi.fn(), join: vi.fn(), leave: vi.fn(), publish: vi.fn(), subscribe: vi.fn(),
   insert: vi.fn(), update: vi.fn(), track: vi.fn(), presence: {} as Record<string, unknown[]>,
   handlers: {} as Record<string, (...args: any[]) => any>,
 }));
 vi.mock('@/contexts/AuthContext', () => ({ useAuth: () => ({ walletAddress: ME }) }));
-vi.mock('@/lib/api/dehub/core', () => ({ apiCall: () => Promise.resolve(), getAuthToken: () => null }));
-vi.mock('@/lib/wallet-session', () => ({ ensureWalletSession: () => Promise.resolve({ token: 'signed' }) }));
+vi.mock('@/lib/api/dehub/core', () => ({ apiCall: mocks.apiCall, getAuthToken: () => null }));
+vi.mock('@/lib/wallet-session', () => ({ ensureWalletSession: mocks.session }));
 vi.mock('@/utils/simple-call-check', () => ({ simpleCallCheck: () => Promise.resolve(null), debugAllCalls: vi.fn() }));
 vi.mock('sonner', () => ({ toast: Object.assign(vi.fn(), { error: vi.fn() }) }));
 vi.mock('@/lib/supabase-wallet-client', async () => {
@@ -75,6 +76,12 @@ describe('group calls', () => {
       void result.current.startGroupCall({ id: GROUP, name: 'Friends' }, [ME, '0xB', '0xc', '0xb'], 'audio');
       await flush();
     });
+    expect(mocks.session).toHaveBeenCalledWith(ME, { preferCached: true });
+    for (const sessionId of ['ring-1', 'ring-2']) {
+      expect(mocks.apiCall).toHaveBeenCalledWith('/api/push/call-ring', {
+        method: 'POST', body: { sessionId, walletSession: 'signed' }, requiresAuth: true,
+      });
+    }
     const rows = mocks.insert.mock.calls[0][0] as Array<Record<string, string>>;
     expect(rows.map(row => row.recipient_address)).toEqual(['0xb', '0xc']);
     expect(rows.every(row => row.group_id === GROUP && row.group_name === 'Friends' && row.status === 'ringing')).toBe(true);
@@ -119,6 +126,12 @@ describe('group calls', () => {
     });
     expect(result.current.groupParticipants.map(p => p.uid)).toEqual([7]);
     expect(result.current.groupScreen).toEqual({ uid: screenUid, wallet: null });
+    const stage = document.createElement('div');
+    result.current.attachGroupScreen(stage);
+    const video = stage.appendChild(document.createElement('video'));
+    const play = vi.spyOn(video, 'play').mockResolvedValue(undefined);
+    document.dispatchEvent(new Event('visibilitychange'));
+    expect(play).toHaveBeenCalledTimes(1);
     // Your own screen coming back into the room is never shown to you.
     await act(async () => {
       await mocks.handlers['user-published']({ uid: callScreenUid(ME), videoTrack: { play: vi.fn(), stop: vi.fn() } }, 'video');
@@ -128,6 +141,8 @@ describe('group calls', () => {
     act(() => { mocks.handlers['user-unpublished']({ uid: screenUid }, 'video'); });
     expect(result.current.groupScreen).toBeNull();
     expect(screenTrack.stop).toHaveBeenCalled();
+    document.dispatchEvent(new Event('visibilitychange'));
+    expect(play).toHaveBeenCalledTimes(1);
     // The screen leaving is not the last person leaving.
     act(() => { mocks.handlers['user-left']({ uid: screenUid }); });
     expect(result.current.currentCall).not.toBeNull();

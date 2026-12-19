@@ -2,13 +2,17 @@ import { act, cleanup, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const mocks = vi.hoisted(() => ({
+  session: vi.fn(async () => ({ token: 'signed' })), apiCall: vi.fn(async () => undefined),
   insert: vi.fn(), token: vi.fn(), update: vi.fn(), check: vi.fn(),
   join: vi.fn(), leave: vi.fn(), publish: vi.fn(), subscribe: vi.fn(), remove: vi.fn(),
   microphone: vi.fn(), camera: vi.fn(), handlers: {} as Record<string, (...args: any[]) => any>,
   callPing: vi.fn(), callSubscription: vi.fn(), wallet: 'alice',
 }));
+vi.mock('@/lib/wallet-session', () => ({ ensureWalletSession: async () => ({ token: 'session' }) }));
+vi.mock('@/lib/studio/background', () => ({ startBackgroundStage: vi.fn() }));
 vi.mock('@/contexts/AuthContext', () => ({ useAuth: () => ({ walletAddress: mocks.wallet }) }));
-vi.mock('@/lib/api/dehub/core', () => ({ apiCall: () => Promise.resolve(), getAuthToken: () => null }));
+vi.mock('@/lib/api/dehub/core', () => ({ apiCall: mocks.apiCall, getAuthToken: () => null }));
+vi.mock('@/lib/wallet-session', () => ({ ensureWalletSession: mocks.session }));
 vi.mock('@/utils/simple-call-check', () => ({ simpleCallCheck: mocks.check, debugAllCalls: vi.fn() }));
 vi.mock('sonner', () => ({ toast: { error: vi.fn() } }));
 vi.mock('@/lib/supabase-wallet-client', async () => {
@@ -41,6 +45,8 @@ vi.mock('agora-rtc-sdk-ng', () => ({ default: {
   }),
   createMicrophoneAudioTrack: mocks.microphone, createCameraVideoTrack: mocks.camera,
 } }));
+import { startBackgroundStage } from '@/lib/studio/background';
+import * as backgrounds from '@/lib/calls/call-background';
 import { useCall } from '@/hooks/use-call';
 import { visualActivity, createVisualActivity } from '@/lib/visual-activity';
 
@@ -59,6 +65,23 @@ beforeEach(() => {
   mocks.microphone.mockResolvedValue(track()); mocks.camera.mockResolvedValue(track());
 });
 afterEach(() => { cleanup(); visualActivity.setCall(false, false); vi.clearAllTimers(); vi.useRealTimers(); vi.restoreAllMocks(); });
+
+it('restores a saved background before publishing the camera in a voice call', async () => {
+  vi.spyOn(backgrounds, 'loadCallBackground').mockReturnValue('blur');
+  mocks.insert.mockResolvedValueOnce({ data: { ...session, call_type: 'audio' }, error: null });
+  const raw = {} as MediaStreamTrack;
+  const processed = { id: 'blurred' } as MediaStreamTrack;
+  const camera = { ...track(), getMediaStreamTrack: () => raw, replaceTrack: vi.fn() };
+  mocks.camera.mockResolvedValueOnce(camera);
+  vi.mocked(startBackgroundStage).mockResolvedValueOnce({ track: processed, stop: vi.fn(), setMode: vi.fn() });
+  const { result } = renderHook(useCall);
+  await act(async () => { await result.current.startCall('bob'); });
+  expect(startBackgroundStage).not.toHaveBeenCalled();
+  await act(async () => { await result.current.toggleCamera(); });
+  expect(mocks.publish).toHaveBeenCalledWith([camera]);
+  expect(camera.replaceTrack).toHaveBeenCalledWith(processed, false);
+  expect(camera.replaceTrack.mock.invocationCallOrder[0]).toBeLessThan(mocks.publish.mock.invocationCallOrder.at(-1)!);
+});
 
 describe('incoming call query recovery', () => {
   it('shares concurrent startup, subscription and fallback checks, then recovers a ring arriving during the query', async () => {
@@ -99,6 +122,55 @@ describe('incoming call query recovery', () => {
 });
 
 describe('call media lifecycle', () => {
+  it('prepares voice audio during join and publishes only after joining with the latest mute choice', async () => {
+    const joining = deferred<void>();
+    const microphone = track();
+    mocks.insert.mockResolvedValueOnce({ data: { ...session, call_type: 'audio' }, error: null });
+    mocks.join.mockReturnValueOnce(joining.promise);
+    mocks.microphone.mockResolvedValue(microphone);
+    const { result } = renderHook(useCall);
+    let starting!: Promise<void>;
+    await act(async () => { starting = result.current.startCall('bob'); });
+    expect(mocks.join).toHaveBeenCalledTimes(1);
+    expect(mocks.microphone).toHaveBeenCalledTimes(1);
+    expect(mocks.publish).not.toHaveBeenCalled();
+    act(() => { result.current.toggleMute(); });
+    await act(async () => { joining.resolve(); await starting; });
+    expect(microphone.setMuted).toHaveBeenCalledWith(true);
+    expect(mocks.publish).toHaveBeenCalledWith([microphone]);
+    expect(microphone.setMuted.mock.invocationCallOrder[0]).toBeLessThan(mocks.publish.mock.invocationCallOrder[0]);
+  });
+
+  it('closes the voice microphone if the caller hangs up before join finishes', async () => {
+    const joining = deferred<void>();
+    const microphone = track();
+    mocks.insert.mockResolvedValueOnce({ data: { ...session, call_type: 'audio' }, error: null });
+    mocks.join.mockReturnValueOnce(joining.promise);
+    mocks.microphone.mockResolvedValue(microphone);
+    const { result } = renderHook(useCall);
+    let starting!: Promise<void>;
+    await act(async () => { starting = result.current.startCall('bob'); });
+    expect(mocks.join).toHaveBeenCalledTimes(1);
+    await act(async () => { await result.current.endCall(); });
+    expect(microphone.close).toHaveBeenCalledTimes(1);
+    await act(async () => { joining.resolve(); await starting; });
+    expect(mocks.publish).not.toHaveBeenCalled();
+    expect(microphone.close).toHaveBeenCalledTimes(1);
+  });
+
+  it('discards a late microphone when the voice channel rejects the join', async () => {
+    const microphone = deferred<ReturnType<typeof track>>();
+    mocks.insert.mockResolvedValueOnce({ data: { ...session, call_type: 'audio' }, error: null });
+    mocks.join.mockRejectedValueOnce(new Error('Join rejected'));
+    mocks.microphone.mockReturnValueOnce(microphone.promise);
+    const { result } = renderHook(useCall);
+    await act(async () => { await result.current.startCall('bob'); });
+    const lateTrack = track();
+    await act(async () => { microphone.resolve(lateTrack); });
+    expect(lateTrack.close).toHaveBeenCalledTimes(1);
+    expect(mocks.publish).not.toHaveBeenCalled();
+  });
+
   it('keeps audio selections made before answering and connects to a silent peer', async () => {
     mocks.check.mockResolvedValueOnce({
       ...session, call_type: 'audio', caller_address: 'bob', recipient_address: 'alice', created_at: new Date().toISOString(),
@@ -140,6 +212,7 @@ describe('call media lifecycle', () => {
     await act(async () => { insertion.resolve({ data: session, error: null }); await starting; });
     expect(result.current.currentCall).toBeNull();
     expect(mocks.token).not.toHaveBeenCalled();
+    expect(mocks.apiCall).not.toHaveBeenCalledWith('/api/push/call-ring', expect.anything());
     expect(mocks.update).toHaveBeenCalledWith({ status: 'ended' }, 'id', session.id);
   });
 
@@ -153,6 +226,10 @@ describe('call media lifecycle', () => {
     act(() => result.current.attachLocalVideo(preview));
     let starting!: Promise<void>;
     await act(async () => { starting = result.current.startCall('bob', 'video'); for (let i = 0; i < 10; i++) await Promise.resolve(); });
+    expect(mocks.session).toHaveBeenCalledWith('alice', { preferCached: true });
+    expect(mocks.apiCall).toHaveBeenCalledWith('/api/push/call-ring', {
+      method: 'POST', body: { sessionId: session.id, walletSession: 'signed' }, requiresAuth: true,
+    });
     expect(mocks.microphone).toHaveBeenCalledTimes(1);
     expect(mocks.camera.mock.invocationCallOrder[0]).toBeLessThan(mocks.join.mock.invocationCallOrder[0]);
     expect(result.current.isRinging).toBe(true);
@@ -184,6 +261,32 @@ describe('call media lifecycle', () => {
     expect(remote.audioTrack.stop).toHaveBeenCalled();
     expect(remote.videoTrack.stop).toHaveBeenCalled();
     expect(mocks.remove).toHaveBeenCalled();
+  });
+
+  it('resumes only interrupted call video when the tab becomes visible again', async () => {
+    const { result } = renderHook(useCall);
+    await act(async () => { await result.current.startCall('bob', 'video'); });
+    await act(async () => { await mocks.handlers['user-published']({ videoTrack: track() }, 'video'); });
+    const self = document.createElement('div');
+    const peer = document.createElement('div');
+    result.current.attachLocalVideo(self);
+    result.current.attachRemoteVideo(peer);
+    const local = self.appendChild(document.createElement('video'));
+    const remote = peer.appendChild(document.createElement('video'));
+    vi.spyOn(local, 'paused', 'get').mockReturnValue(false);
+    const paused = vi.spyOn(remote, 'paused', 'get').mockReturnValue(false);
+    const localPlay = vi.spyOn(local, 'play').mockResolvedValue(undefined);
+    const remotePlay = vi.spyOn(remote, 'play').mockResolvedValue(undefined);
+    const visibility = vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('hidden');
+    paused.mockReturnValue(true);
+    document.dispatchEvent(new Event('visibilitychange'));
+    expect(remotePlay).not.toHaveBeenCalled();
+    visibility.mockReturnValue('visible');
+    document.dispatchEvent(new Event('visibilitychange'));
+    expect(remotePlay).toHaveBeenCalledTimes(1);
+    expect(localPlay).not.toHaveBeenCalled();
+    expect(mocks.join).toHaveBeenCalledTimes(1);
+    expect(mocks.leave).not.toHaveBeenCalled();
   });
 
   it('reattaches video to the restored call screen after minimizing', async () => {

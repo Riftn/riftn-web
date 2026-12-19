@@ -36,6 +36,29 @@ beforeEach(() => {
 });
 
 describe('wallet session fetch', () => {
+  it('lets a call ring with the signed insert session while refresh stalls', async () => {
+    vi.useFakeTimers();
+    try {
+      const { ensureWalletSession } = await setup();
+      const init = { headers: { 'x-wallet-address': WALLET } };
+      await window.fetch(REST, init);
+      vi.advanceTimersByTime(11.5 * 3600e3);
+      mocks.invoke.mockImplementationOnce(() => new Promise(() => {}));
+      await window.fetch(REST.replace('ai_conversations', 'call_sessions'), { ...init, method: 'POST' });
+      const ring = vi.fn();
+      void ensureWalletSession(WALLET, { preferCached: true }).then(ring);
+      await vi.advanceTimersByTimeAsync(0);
+      expect(ring).toHaveBeenCalledWith(expect.objectContaining({ token: sentHeaders(1).get('x-wallet-session') }));
+      vi.setSystemTime(Date.now() + 30 * 60_000 - 30_000);
+      const expiring = ensureWalletSession(WALLET, { preferCached: true });
+      await vi.advanceTimersByTimeAsync(8000);
+      await expect(expiring).resolves.toBeNull();
+      expect(ring).toHaveBeenCalledTimes(1);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('signs shared-client storage mutations but leaves public downloads anonymous', async () => {
     await setup();
     localStorage.setItem('dehub_wallet', WALLET);

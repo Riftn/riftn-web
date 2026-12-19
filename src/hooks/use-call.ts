@@ -789,7 +789,17 @@ export const useCall = (): UseCallReturn => {
         media.camOn = true;
         setMediaRevision(revision => revision + 1);
       }
-      await client.join(data.appId, channelName, data.token, groupId ? ownUid : (data.uid ?? 0));
+      const prepareMicrophone = async () => {
+        const track = await AgoraRTC.createMicrophoneAudioTrack();
+        if (!current() || ownedMedia.closed) { track.close(); return; }
+        ownedMedia.audio = track;
+      };
+      // Direct voice calls can prepare the mic during the join. Keep publication
+      // behind a successful join and the latest mute selection.
+      const joining = client.join(data.appId, channelName, data.token, groupId ? ownUid : (data.uid ?? 0));
+      const microphone = !groupId && call.call_type === 'audio' ? prepareMicrophone() : null;
+      microphone?.catch(() => {}); // A permission denial can arrive before join settles.
+      await joining;
       if (!current() || media.closed) { await disposeMedia(media); return false; }
       if (groupId && userAddress) {
         const wallet = userAddress.toLowerCase();
@@ -822,9 +832,9 @@ export const useCall = (): UseCallReturn => {
         ownedMedia.modTimer = setInterval(() => refreshModeration(ownedMedia, groupId), 20_000);
         ownedMedia.announce = () => { if (ownedMedia.presence) announce(ownedMedia.presence.channel); };
       }
-      const audio = await AgoraRTC.createMicrophoneAudioTrack();
-      if (!current() || media.closed) { audio.close(); await disposeMedia(media); return false; }
-      media.audio = audio;
+      await (microphone ?? prepareMicrophone());
+      if (!current() || media.closed) { await disposeMedia(media); return false; }
+      const audio = media.audio;
       if (groupId && userAddress && moderationRef.current.muted.includes(userAddress.toLowerCase())) {
         modMutedRef.current = true; setModMuted(true);
         setIsMuted(true);
@@ -928,7 +938,7 @@ export const useCall = (): UseCallReturn => {
           }
           groupRingIdsRef.current = ids;
           rang = true;
-          void ensureWalletSession(me).then(session => {
+          void ensureWalletSession(me, { preferCached: true }).then(session => {
             if (!session) throw new Error('Signed call session unavailable');
             return Promise.allSettled(ids.map(sessionId =>
               apiCall('/api/push/call-ring', { method: 'POST', body: { sessionId, walletSession: session.token }, requiresAuth: true })));
@@ -975,7 +985,7 @@ export const useCall = (): UseCallReturn => {
       const call = data as CallSession;
       if (generationRef.current !== generation) { await markEnded(call); return; }
       publishCall(call);
-      void ensureWalletSession(call.caller_address).then(session => {
+      void ensureWalletSession(call.caller_address, { preferCached: true }).then(session => {
         if (!session) throw new Error('Signed call session unavailable');
         return apiCall('/api/push/call-ring', { method: 'POST', body: { sessionId: call.id, walletSession: session.token }, requiresAuth: true });
       })
@@ -1231,6 +1241,27 @@ export const useCall = (): UseCallReturn => {
     }
     return attach;
   }, []);
+  useEffect(() => {
+    if (!isCallActive) return;
+    // A background tab can pause the video element without changing the RTC track.
+    const resumeVideo = (node: HTMLDivElement | null) => {
+      const video = node?.querySelector('video');
+      if (video?.paused && !video.ended) void video.play().catch(() => {});
+    };
+    const resumeCallView = () => {
+      const media = mediaRef.current;
+      if (document.visibilityState !== 'visible' || !media || media.closed) return;
+      if (media.video && !isCameraOff) resumeVideo(localVideoRef.current);
+      if (media.remoteVideo) resumeVideo(remoteVideoRef.current);
+      if (media.peerScreen) resumeVideo(peerScreenNodeRef.current);
+      if (media.groupScreens?.size) resumeVideo(groupScreenNodeRef.current);
+      groupVideoNodes.current.forEach((node, uid) => {
+        if (media.remotes.get(uid)?.video) resumeVideo(node);
+      });
+    };
+    document.addEventListener('visibilitychange', resumeCallView);
+    return () => document.removeEventListener('visibilitychange', resumeCallView);
+  }, [isCallActive, isCameraOff]);
   // A camera that comes on after its tile mounted.
   useEffect(() => {
     const media = mediaRef.current;
@@ -1351,7 +1382,13 @@ export const useCall = (): UseCallReturn => {
         media.camOn = true;
         setIsCameraOff(false);
         // Joined already: publish now. Otherwise the join publishes it with the microphone.
-        if (media.audioReady) await media.client.publish([video]);
+        if (media.audioReady) {
+          if (callBackgroundRef.current?.id !== 'none') {
+            await applyEffects(media);
+            if (mediaRef.current !== media || media.closed || media.video !== video) return;
+          }
+          await media.client.publish([video]);
+        }
         const now = currentCallRef.current;
         if (now && now.call_type === 'audio' && !now.group_id) publishCall({ ...now, call_type: 'video' });
         setMediaRevision(revision => revision + 1);
@@ -1372,7 +1409,7 @@ export const useCall = (): UseCallReturn => {
     setIsCameraOff(!on);
     void video.setMuted(!on);
     media.announce?.();
-  }, [_copy, publishCall]);
+  }, [_copy, publishCall, applyEffects]);
   const switchCamera = useCallback(async () => {
     const media = mediaRef.current;
     const video = media?.video;

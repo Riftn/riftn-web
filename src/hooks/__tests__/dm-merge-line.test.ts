@@ -1,3 +1,4 @@
+import { deleteDmLines } from '@/lib/dm-deletion';
 import { describe, expect, it } from 'vitest';
 import { mergeDmLine } from '../use-messages';
 import type { DmMessage } from '@/lib/api/dehub/dm';
@@ -20,5 +21,32 @@ describe('mergeDmLine', () => {
   it('takes a full sender from the server', () => {
     const answer = { ...mine, sender: { ...mine.sender, displayName: 'Mal E' } } as DmMessage;
     expect(mergeDmLine(mine, answer).sender.displayName).toBe('Mal E');
+  });
+});
+
+describe('DM deletion', () => {
+  const line = {
+    ...mine, content: 'private', mediaUrls: [{ url: 'private' }], encMedia: { key: 'private' },
+    original: { content: 'private' }, replyTo: { _id: 'other', content: 'private' },
+  } as unknown as DmMessage;
+  const ids = new Set([line._id]);
+  const reply = { ...mine, _id: 'reply', content: 'ok', replyTo: line } as unknown as DmMessage;
+
+  it('keeps one safe marker across echoes and late uploads', () => {
+    const deleted = deleteDmLines([line, reply], ids, false);
+    expect(deleted).toHaveLength(2);
+    expect(deleted[0]).toMatchObject({ _id: line._id, author: 'me', isDeleted: true, content: '', mediaUrls: [] });
+    expect(deleted[1]).toMatchObject({ content: 'ok', replyTo: null });
+    expect(JSON.stringify(deleted)).not.toContain('private');
+    expect(deleteDmLines(deleted, ids, false)).toEqual(deleted);
+    expect(mergeDmLine(deleted[0], line)).toEqual(deleted[0]);
+  });
+
+  it('hides for me and keeps the opened photo marker distinct', () => {
+    expect(deleteDmLines([line], ids, true)).toEqual([]);
+    const opened = deleteDmLines([line, reply], ids, false, { mode: 'view', kind: 'image' });
+    expect(opened[0].destruct?.marker).toBe(true);
+    expect(opened[1].replyTo?.destruct?.marker).toBe(true);
+    expect(JSON.stringify(opened)).not.toContain('private');
   });
 });

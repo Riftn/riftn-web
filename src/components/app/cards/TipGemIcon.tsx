@@ -30,16 +30,22 @@ interface TipGemIconProps {
   plainClassName?: string;
   /** Tipped reads as a filled gem in the surrounding colour, not the 💎. */
   quiet?: boolean;
+  /** Keep the burst clear of the count beside the gem. */
+  counted?: boolean;
 }
 
-export function TipGemIcon({ tipped, burstKey = 0, className = 'w-[17px] h-[17px]', plainClassName = 'text-white', quiet = false }: TipGemIconProps) {
+export function TipGemIcon({ tipped, burstKey = 0, className = 'w-[17px] h-[17px]', plainClassName = 'text-white', quiet = false, counted = false }: TipGemIconProps) {
   const reduceMotion = useReducedMotion();
   const [failed, setFailed] = useState(false);
   if (!tipped) return <Gem className={cn(className, plainClassName)} />;
 
   const play = burstKey > 0 && !reduceMotion;
   return (
-    <span className={cn('relative inline-flex shrink-0', className)}>
+    <span className={cn(
+      'relative inline-flex shrink-0',
+      counted && '[clip-path:inset(-24px_-2px_-24px_-24px)] rtl:[clip-path:inset(-24px_-24px_-24px_-2px)]',
+      className,
+    )}>
       <motion.span
         key={`gem-${burstKey}`}
         className="inline-flex w-full h-full"

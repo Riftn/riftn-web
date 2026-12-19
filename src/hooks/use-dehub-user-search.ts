@@ -9,7 +9,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { getAccountByUsername, type DeHubUser } from '@/lib/api/dehub';
 import { buildAvatarUrl } from '@/lib/media-url';
-import { useDebouncedValue } from './use-debounced-value';
 import type { SearchCreator } from './use-dehub-search';
 import { useAuth } from '@/contexts/AuthContext';
 import { translateCopy as _translateCopy } from '@/i18n/copy';
@@ -52,12 +51,10 @@ export function useDeHubUserSearch({
   forceExactLookup = false,
 }: UseDeHubUserSearchOptions) {
   const { walletAddress } = useAuth();
-  // Debounce the query
-  const debouncedQuery = useDebouncedValue(query, 300);
-  
-  // Check if this is a username query (starts with @)
-  const isUsernameQuery = debouncedQuery.trim().startsWith('@');
-  const cleanUsername = debouncedQuery.trim().replace(/^@/, '').trim();
+  // Explore already debounces the query. A second delay here would replace
+  // visible results with the loader when the exact lookup starts.
+  const isUsernameQuery = query.trim().startsWith('@');
+  const cleanUsername = query.trim().replace(/^@/, '').trim();
   
   // Enable for @ queries with 1+ chars, OR for forced lookups with 1+ chars
   const shouldFetch = enabled && cleanUsername.length >= 1 && (

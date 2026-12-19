@@ -4,10 +4,10 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { useDiscoveryTab, type DiscoveryTab } from '@/hooks/use-discovery-tab';
 import { useFollowStatus, useFollowStatuses } from '@/hooks/use-follow-status';
-import { mapUserToSearchCreator } from '@/hooks/use-dehub-user-search';
+import { mapUserToSearchCreator, useDeHubUserSearch } from '@/hooks/use-dehub-user-search';
 
 const auth = vi.hoisted(() => ({ walletAddress: '0xViewerA' as string | null }));
-const api = vi.hoisted(() => ({ getFollowStatus: vi.fn(), getFollowStatusBatch: vi.fn() }));
+const api = vi.hoisted(() => ({ getAccountByUsername: vi.fn(), getFollowStatus: vi.fn(), getFollowStatusBatch: vi.fn() }));
 vi.mock('@/contexts/AuthContext', () => ({ useAuth: () => auth }));
 vi.mock('@/lib/api/dehub', () => api);
 
@@ -40,6 +40,25 @@ describe('Explore discovery categories', () => {
     const restored = renderHook(() => [useDiscoveryTab('sidebar')[0], useDiscoveryTab('explore')[0]]);
     expect(restored.result.current).toEqual(previous);
   });
+});
+
+it('starts the exact lookup with the settled Explore query so results do not return to loading', async () => {
+  const { wrapper } = setup();
+  api.getAccountByUsername.mockImplementation(async (username: string) => ({ address: '0xTarget', username }));
+  const { result, rerender } = renderHook(
+    (query: string) => useDeHubUserSearch({ query, enabled: !!query, forceExactLookup: true }),
+    { wrapper, initialProps: '' },
+  );
+
+  rerender('alice');
+  expect(result.current.isLoading).toBe(true);
+  expect(api.getAccountByUsername).toHaveBeenCalledWith('alice', '0xViewerA');
+  await waitFor(() => expect(result.current.data?.handle).toBe('@alice'));
+
+  rerender('@alicia');
+  expect(result.current.data).toBeUndefined();
+  expect(api.getAccountByUsername).toHaveBeenCalledWith('alicia', '0xViewerA');
+  await waitFor(() => expect(result.current.data?.handle).toBe('@alicia'));
 });
 
 describe('Explore follow relationships', () => {

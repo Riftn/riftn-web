@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { frostKind } from '@/lib/menu-frost';
 import { snowCount } from '@/lib/winterSky';
 
 const source = (path: string) => readFileSync(resolve(process.cwd(), 'src', path), 'utf8');
@@ -65,6 +66,7 @@ describe('Winter', () => {
     const nav = source('index.css').split('html[data-theme="winter"] :is([data-feed-nav], [data-kit-island], [data-feed-island-surface])')[1].split('}')[0];
     expect(nav).toContain('--feed-nav-fill: #16344d');
     expect(nav).toContain('--nav-glass-base: var(--feed-nav-fill)');
+    expect(['hazy', 'winter', 'glass'].map(frostKind)).toEqual(['hazy', null, 'plain']);
     const menu = source('styles/menu-frost.css');
     expect(menu).toContain("html[data-theme='winter'] [data-vaul-drawer][data-menu-frost]");
     expect(menu).toContain('--menu-sheet-base: #16344d');

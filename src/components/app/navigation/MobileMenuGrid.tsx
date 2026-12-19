@@ -15,7 +15,7 @@ import { ThemedIcon, type ThemeIconKey } from '@/components/app/war/WarHudIcon';
 import type { NavItem } from '@/types/app.types';
 import { NAV_LABEL_KEYS } from './SidebarNavItem';
 import { NAV_ITEMS } from '@/constants/app.constants';
-import { applyNavOrder } from '@/lib/nav-order';
+import { applyMenuOrder } from '@/lib/nav-order';
 import { useHomeShortcuts, useNavOrderEditor } from '@/hooks/use-nav-order';
 import { useDragReorder } from '@/hooks/use-drag-reorder';
 import { navItemId } from './nav-item-id';
@@ -148,7 +148,7 @@ export function MobileMenuGrid({ items, searching = false, currentPath, notifica
   // are ordered by how well they match, not by the person's order.
   const { order: savedOrder, customised, save, reset } = useNavOrderEditor('menu', DEFAULT_MENU_IDS);
   const ordered = useMemo(
-    () => (searching || favorites ? items : applyNavOrder(items, savedOrder, navItemId)),
+    () => (searching || favorites ? items : applyMenuOrder(items, savedOrder, navItemId)),
     [items, savedOrder, searching, favorites],
   );
   const byId = useMemo(() => new Map(ordered.map((item) => [navItemId(item), item])), [ordered]);
