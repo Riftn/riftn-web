@@ -3790,6 +3790,7 @@
     "notSent": "Non envoyé",
     "retrySend": "Réessayer",
     "discardSend": "Supprimer",
+    "cancelUpload": "Annuler l'envoi",
     "undecryptableRun": "{{count}} messages ne peuvent pas être ouverts sur cet appareil",
     "unreadMarkerOne": "1 message non lu",
     "unreadMarkerMany": "{{value}} messages non lus",
@@ -3977,6 +3978,7 @@
     "offerNotePlaceholder": "Ajoute une note (facultatif)",
     "offerCommitsNothing": "Faire une offre ne coûte rien et ne retient aucun jeton. Vous ne payez que si le propriétaire accepte.",
     "offerNeedsHandle": "Ce compte n’a pas de nom d’utilisateur à proposer.",
+    "tabEmptyToast": "Pas encore de {{tab}} ici",
     "options": "Options du profil",
     "links": "Liens",
     "translateBio": "Traduire la bio",
@@ -10977,6 +10979,7 @@
     "skippedUpstreamFailed": "Ignoré parce qu'une étape antérieure a échoué. Son coût reste dans votre solde."
   },
   "videoPlayer": {
+    "tagTimeInReply": "Ajouter ce moment à ta réponse",
     "transcoding": "Transcodage",
     "transcodingOnlyYou": "Vous seul pouvez la voir jusqu'à ce qu'elle soit prête",
     "volume": "Volume",
@@ -27091,6 +27094,7 @@
     "pastePlaceholder": "Collez votre livre. Une ligne comme « Chapitre 1 » ou « # Titre » commence un nouveau chapitre.",
     "pickFile": "Choisir un fichier",
     "prevChapter": "Chapitre précédent",
+    "profileBooks": "Livres de cet auteur",
     "progressLine": "{{pct}} % · {{left}} restantes",
     "publish": "Publier un livre",
     "publishBook": "Publier le livre",

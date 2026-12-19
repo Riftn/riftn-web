@@ -94,5 +94,5 @@ html[data-colourful]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not
   background: var(--cf-beam) !important;
   box-shadow: 0 0 12px rgb(255 79 163 / 0.65), 0 0 4px rgb(139 92 255 / 0.8) !important;
 }
-html[data-colourful] [data-profile-tabs] [data-cf-named-tab] [data-cf-tab-count] { color: var(--cf-ink-2); }
+html[data-colourful] [data-profile-tabs] [data-cf-named-tab] [data-cf-tab-count] { color: #fff; }
 html[data-colourful] [data-profile-tabs] [data-cf-named-tab][data-active="true"] [data-cf-tab-count] { color: #fff; }

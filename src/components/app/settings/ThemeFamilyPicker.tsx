@@ -49,16 +49,18 @@ export function ThemeFamilyPicker({ choices, choice, onChange }: Props) {
     if (rect.left < box.left || rect.right > box.right) {
       row.scrollLeft += rect.left + rect.width / 2 - box.left - box.width / 2;
     }
-  }, [base, family, choices]);
+  }, [base, family, choices, desktop]);
 
   return (
     <div className="min-w-0 space-y-3">
-      <div ref={cards} className="flex gap-3 overflow-x-auto pb-2 scrollbar-hide">
+      <div ref={cards} className={desktop
+        ? 'grid grid-cols-2 gap-3 pb-2'
+        : 'flex gap-3 overflow-x-auto pb-2 scrollbar-hide'}>
         {families.map(key => {
           const style = key === 'system' && choices.includes(lastStyle) ? lastStyle : key;
           const value = family === key && choices.includes(choice) ? choice : toned(style);
           return (
-            <ThemePreviewCard key={key} value={value} available label={label(key)}
+            <ThemePreviewCard key={key} desktop={desktop} value={value} available label={label(key)}
               active={family === key} onSelect={() => onChange(value)} />
           );
         })}

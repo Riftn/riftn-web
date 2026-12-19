@@ -342,6 +342,7 @@ function mapVideoItem(item: UnifiedFeedItem, index: number): VideoItem {
     audioUrl,
     audioDuration: isAudioPost ? item.audioDuration : undefined,
     isAudio: isAudioPost,
+    listens: isAudioPost ? Number((item as { listens?: unknown }).listens) || 0 : undefined,
     duration: formatDuration(isAudioPost ? item.audioDuration : (item.videoDuration ?? replayDurationSec)),
     durationSeconds: (isAudioPost ? item.audioDuration : (item.videoDuration ?? replayDurationSec)) || 0,
     title: displayPostTitle(item.name, stripSoundtrackTag(item.description)),

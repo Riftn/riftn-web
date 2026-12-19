@@ -155,18 +155,6 @@
     min-width: 0;
   }
 
-  [data-watch-discussion] [data-comment-field][data-expanded] [data-comment-clock] {
-    grid-row: 1;
-    grid-column: 2;
-    align-self: start;
-    margin-top: 0.5rem;
-  }
-
-  [data-watch-discussion] [data-comment-field][data-expanded]:has([data-comment-clock]) textarea {
-    grid-row: 1;
-    grid-column: 1;
-  }
-
   /* Tuck the discussion tools under the title on narrow columns. */
   @container (max-width: 20rem) {
     [data-stage-comments-head] {

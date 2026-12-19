@@ -3802,6 +3802,7 @@
     "notSent": "لم يُرسل",
     "retrySend": "إعادة المحاولة",
     "discardSend": "إزالة",
+    "cancelUpload": "إلغاء الإرسال",
     "undecryptableRun": "{{count}} رسالة لا يمكن فتحها على هذا الجهاز",
     "unreadMarkerOne": "رسالة واحدة غير مقروءة",
     "unreadMarkerMany": "{{value}} رسالة غير مقروءة",
@@ -3993,6 +3994,7 @@
     "offerNotePlaceholder": "أضف ملاحظة (اختياري)",
     "offerCommitsNothing": "تقديم عرض لا يكلف شيئًا ولا يحتفظ بأي رموز. أنت تدفع فقط إذا قبل المالك.",
     "offerNeedsHandle": "هذا الحساب ليس له اسم مستخدم لتقديم عرض عليه.",
+    "tabEmptyToast": "لا يوجد {{tab}} هنا بعد",
     "options": "خيارات الملف الشخصي",
     "links": "روابط",
     "translateBio": "ترجمة النبذة",
@@ -11005,6 +11007,7 @@
     "skippedUpstreamFailed": "تم التخطي بسبب فشل خطوة سابقة. تبقى تكلفتها في رصيدك."
   },
   "videoPlayer": {
+    "tagTimeInReply": "أضف هذه اللحظة إلى ردك",
     "transcoding": "جارٍ التحويل",
     "transcodingOnlyYou": "أنت فقط من يرى هذا حتى يصبح جاهزًا",
     "volume": "مستوى الصوت",
@@ -27179,6 +27182,7 @@
     "pastePlaceholder": "الصق كتابك. سطر مثل «الفصل 1» أو «# العنوان» يبدأ فصلًا جديدًا.",
     "pickFile": "اختر ملفًا",
     "prevChapter": "الفصل السابق",
+    "profileBooks": "كتب هذا الكاتب",
     "progressLine": "{{pct}}% · يتبقى {{left}}",
     "publish": "انشر كتابًا",
     "publishBook": "انشر الكتاب",
