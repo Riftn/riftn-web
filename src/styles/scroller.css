@@ -205,6 +205,27 @@ html[data-theme="scroller"] {
   gap: 8px;
 }
 .scroller-categories > button { max-width: 36%; text-overflow: ellipsis; overflow: hidden; }
+.scroller-activity-label {
+  display: block;
+  font-size: 11px;
+  line-height: 15px;
+  border-radius: 12px;
+  background: rgb(0 0 0 / 48%);
+  color: white;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.scroller-activity {
+  grid-column: 1 / -1;
+  min-width: 0;
+  pointer-events: auto;
+  border-radius: 16px;
+  background: rgb(12 12 16 / 82%);
+  color: white;
+  text-shadow: none;
+}
+html[data-system-tone='light'] .scroller-activity { background: rgb(255 255 255 / 92%); color: black; }
+.scroller-activity [data-story-shelf] { margin: 0; padding: 6px; }
 .scroller-category-track {
   display: flex;
   min-width: 0;

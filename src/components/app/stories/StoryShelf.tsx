@@ -182,10 +182,11 @@ function VisibleStoryShelf({ dismissed, todayHidden, showCreateAboveActivity }: 
   return (
     <>
       {showCreateBar && createBar}
-      <div data-stories data-story-shelf data-no-swipe data-no-pull role="group" aria-label={t('nav.activity', { defaultValue: 'Activity' })} data-up={upCount || undefined} {...menuEvents(openMenu)}>
-        {storiesEnabled && isAuthenticated && !showCreateBar && <StoryCreateTile />}
+      <div data-stories data-story-shelf data-no-swipe data-no-pull role="group" aria-label={t('nav.activity', { defaultValue: 'Activity' })} data-up={upCount || undefined} data-avatars-only={upCount > 6 || undefined} {...menuEvents(openMenu)}>
+        {upCount <= 6 && storiesEnabled && isAuthenticated && !showCreateBar && <StoryCreateTile />}
         {showMe && (
           <MeTile
+            avatarsOnly={upCount > 6}
             address={walletAddress ?? ''}
             avatar={user?.avatarImageUrl ?? own?.author.avatarImageUrl ?? null}
             entry={ownWatchable}
@@ -197,7 +198,7 @@ function VisibleStoryShelf({ dismissed, todayHidden, showCreateAboveActivity }: 
           />
         )}
         {lobbies.map(room => (
-          <button key={room.code} type="button" data-story-tile data-kind="live" onClick={() => select(room.code)}>
+          <button key={room.code} type="button" data-story-tile data-kind="live" aria-label={`${room.host}, Chartopia, ${room.players}/${room.max}`} onClick={() => select(room.code)}>
             <span data-live-orbit="shelf" data-game-lobby>
               <span data-live-orbit-ring aria-hidden />
               <ShelfAvatar src={lobbyFace(room)} />
@@ -273,7 +274,8 @@ function momentsLine(t: TFunction, count: number) {
     : t('stories.spot.moments', { n: formatCount(count), defaultValue: '{{n}} Moments' });
 }
 
-function MeTile({ address, avatar, entry, processing, pending, onAdd, onOpen, onMenu }: {
+function MeTile({ address, avatar, entry, processing, pending, onAdd, onOpen, onMenu, avatarsOnly }: {
+  avatarsOnly: boolean;
   address: string;
   avatar: string | null;
   entry: ShelfEntry | null;
@@ -299,7 +301,7 @@ function MeTile({ address, avatar, entry, processing, pending, onAdd, onOpen, on
       {...(onMenu && menuEvents(onMenu))}
       onClick={e => (entry && !pending ? onOpen(e.currentTarget) : !busy ? (pending?.retry ? pending.retry() : onAdd()) : undefined)}
     >
-      {failed ? <span data-st-avatar className="grid place-items-center"><Refresh className="w-5 h-5" /></span> : <ShelfAvatar src={face} />}
+      {failed && !avatarsOnly ? <span data-st-avatar className="grid place-items-center"><Refresh className="w-5 h-5" /></span> : <ShelfAvatar src={face} />}
       <span data-st-text>
         <span data-st-label><span data-st-name>{you}</span></span>
         <span data-st-line>
