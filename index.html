@@ -799,6 +799,11 @@
       html[data-boot-post]:has(#root > .bskel) { scrollbar-width: none; }
       html[data-boot-post]:has(#root > .bskel)::-webkit-scrollbar { display: none; }
       .bskel-post-loader { display: none; }
+      html[data-boot-live] #root > .bskel .bskel-main { background: #000; min-height: 100dvh; }
+      html[data-boot-live] #root > .bskel .bskel-main > * { display: none; }
+      @media (max-width: 1023px) {
+        html[data-boot-live] #root > .bskel::after { content: ''; position: fixed; inset: 0; z-index: 100; background: #000; }
+      }
       html[data-boot-post] .bskel-main > :not(.bskel-island, .bskel-tabs, .bskel-post-loader) { display: none; }
       html[data-boot-post] .bskel-post-loader { display: flex; align-items: center; gap: 12px; padding: 12px 24px; }
       .bskel-post-loader > :last-child { width: 112px; height: 12px; }
@@ -1151,6 +1156,10 @@
         // Match isPostPagePath before the first paint, including readable links.
         else if (/^\/(?:(?:app\/)?(?:post|video|newpost)\/[^/]+|posts\/[^/]+(?:\/b(?:\/[^/]+)?)?)$/i.test(bootPath)) {
           document.documentElement.setAttribute('data-boot-post', '');
+          if (/^\/(?:app\/)?(?:post|video|newpost)\/(?=[a-f\d]*[a-f])[a-f\d]{24}$/i.test(bootPath) ||
+              (typeof history !== 'undefined' && history.state && history.state.usr && history.state.usr.liveRoom === true)) {
+            document.documentElement.setAttribute('data-boot-live', '');
+          }
         }
         else if (bootPath !== '/chat' && !/^(?:|\/app|\/videos|\/images|\/shorts)$/.test(bootPath)) {
           document.documentElement.setAttribute('data-boot-page', '');

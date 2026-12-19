@@ -97,7 +97,7 @@ export function LiveCard({ stream }: LiveCardProps) {
     // Allow text selection without navigating
     const selection = window.getSelection();
     if (selection && selection.toString().length > 0) return;
-    navigate(`/app/post/${stream.id}`, { state: { fromFeed: true } });
+    navigate(`/app/post/${stream.id}`, { state: { fromFeed: true, liveRoom: true } });
   }, [navigate, stream.id]);
 
   return (

@@ -172,7 +172,7 @@ export function useLiveNowItems(): { items: LiveNowItem[]; open: (item: LiveNowI
       // The tile may be a live that has just ended: ask again so it is gone
       // from the row on the way back (Requests f76574ab).
       void queryClient.invalidateQueries({ queryKey: ['dehub-live'] });
-      navigate(`/app/post/${item.id}`, { state: { fromFeed: true } });
+      navigate(`/app/post/${item.id}`, { state: { fromFeed: true, liveRoom: true } });
     }
   };
 

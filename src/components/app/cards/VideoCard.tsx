@@ -2299,7 +2299,7 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, postCre
     }
     cacheVideoForNavigation(queryClient, video);
     noteProfileFeedOpen(profileFeed, video.id);
-    navigate(`/app/post/${video.articleSlug || video.id}`, { state: { fromFeed: true } });
+    navigate(`/app/post/${video.articleSlug || video.id}`, { state: { fromFeed: true, ...(video.isLivePost && { liveRoom: true }) } });
   }, [navigate, queryClient, video, mediaAspect, isPPVLocked, profileFeed, contentWarning.hidden, contentWarning.reveal, shortsEnabled, postPage]);
   const openPost = useVideoCardOpen({
     mediaRef: containerRef,
@@ -2369,7 +2369,7 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, postCre
     if (showBountyDrawer || showPPVDrawer || showLockedDrawer || wasDrawerJustDismissed()) return;
     cacheVideoForNavigation(queryClient, video);
     noteProfileFeedOpen(profileFeed, video.id);
-    navigate(`/app/post/${video.articleSlug || video.id}`, { state: { fromFeed: true } });
+    navigate(`/app/post/${video.articleSlug || video.id}`, { state: { fromFeed: true, ...(video.isLivePost && { liveRoom: true }) } });
   };
 
   // A tap on the text opens the post page; links and "See more" keep
@@ -4268,7 +4268,7 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, postCre
                   onClick={() => {
                     setShowBountyDrawer(false);
                     cacheVideoForNavigation(queryClient, video);
-                    navigate(`/app/post/${video.articleSlug || video.id}`, { state: { fromFeed: true } });
+                    navigate(`/app/post/${video.articleSlug || video.id}`, { state: { fromFeed: true, ...(video.isLivePost && { liveRoom: true }) } });
                   }}
                 >
                   <span className="block text-center text-white text-sm font-medium">
