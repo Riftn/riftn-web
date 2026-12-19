@@ -1,3 +1,4 @@
+import { ListenerTimerProvider } from '@/lib/listener-timer';
 import { stageRoomLabel } from '@/i18n/stage-room-copy';
 import { translateCopy as _translateCopy } from '@/i18n/copy';
 import { newStageChannelName } from '@/lib/stage-radio-show';
@@ -3064,7 +3065,9 @@ export function StageProvider({ children }: { children: ReactNode }) {
 
   return (
     <StageContext.Provider value={contextValue}>
-      {children}
+      <ListenerTimerProvider room={currentSpace?.id} role={myRole} leave={leaveSpace}>
+        {children}
+      </ListenerTimerProvider>
     </StageContext.Provider>
   );
 }
