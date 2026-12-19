@@ -119,6 +119,8 @@ export function extractShareUrls(text: string): string[] {
   for (const token of stripPostTextStyles(text).split(/[\s<>]+/)) {
     const value = token.replace(/^[("'\[]+/, '').replace(/[.,;:!?)}\]"']+$/, '');
     if (!value || value.includes('@')) continue;
+    // A bare name.eth shows as a name chip with its own card, so no second preview.
+    if (ENS.test(value)) continue;
     const rich = parseRichLink(value);
     if (rich) { found.push(rich.url); continue; }
     const explicitRoot = /^https?:\/\/(?:[a-zA-Z0-9-]+\.)+[a-zA-Z]{2,}(?::\d+)?(?:[?#][^\s<>\u0080-\uFFFF]*)?$/i.test(value);

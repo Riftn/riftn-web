@@ -118,6 +118,7 @@
           // the other pages that stand alone start without it (the pattern is
           // src/lib/home-code-route.ts, written in at build).
           var homeCode = "__HOME_CODE__", noHome = "__NO_HOME_ROUTES__";
+          var feedCode = "__HOME_FEED_CODE__";
           var withHome = Array.isArray(homeCode) && !(noHome.charAt(0) === '^' && new RegExp(noHome).test(location.pathname));
           // This full-screen player imports its own route and no feed shell.
           if (!own.length && /^\/arcade\/gods-eye\/?$/i.test(location.pathname)) return;
@@ -126,11 +127,17 @@
           } else if (Array.isArray(appLayoutCode) && !(conn && conn.saveData) && !/^\/(?:docs|guides)(?:\/|$)/.test(location.pathname)) {
             window.__preloadRouteCode = function () {
               if (!withHome) return want(appLayoutCode);
+              // Read at dispatch, after the inline welcome script has run.
+              // Match isWelcomeFocused in src/hooks/use-welcome-focus.ts.
+              var covered = document.documentElement.dataset.feedLoading === 'on' &&
+                location.pathname === '/' && !location.search && !location.hash && window.innerWidth >= 1024;
+              var files = appLayoutCode.concat(homeCode);
+              if (!covered && Array.isArray(feedCode)) files = files.concat(feedCode);
               if (!/^\/(?:app\/?)?$/.test(location.pathname) || !window.matchMedia('(min-width:1024px)').matches) {
-                return want(appLayoutCode.concat(homeCode));
+                return want(files);
               }
               // Prioritize layout and bound the work of each preload burst.
-              want(appLayoutCode.concat(homeCode), 32, appLayoutCode.length);
+              want(files, 32, appLayoutCode.length);
             };
           }
           var slug = location.pathname.match(/^\/app\/post\/([a-z0-9-]+)\/?$/i);

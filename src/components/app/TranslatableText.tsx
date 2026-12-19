@@ -45,6 +45,7 @@ import { cn } from '@/lib/utils';
 import { profilePath } from '@/lib/profile-path';
 import { splitAcronyms } from '@/lib/acronyms';
 import { AcronymHint } from '@/components/app/AcronymHint';
+import { EnsNameChip, isEnsName } from '@/components/app/ens/EnsNameChip';
 
 
 // URL regex pattern for detecting links (with or without protocol)
@@ -393,6 +394,13 @@ function renderTextRunWithLinks(text: string, opts?: { flagged?: boolean }): Rea
         // The sentence's full stop (or closing bracket) goes back to the text.
         combinedRegex.lastIndex -= rawUrl.length - url.length;
       }
+      // A bare ENS name (nick.eth) is a person, not a website: show it as a
+      // name chip that opens its card, rather than a link to nowhere.
+      if (!showAsText && isEnsName(url)) {
+        parts.push(<EnsNameChip key={`ens-${match.index}`} name={url} />);
+        lastIndex = combinedRegex.lastIndex;
+        continue;
+      }
       // The link matcher starts at the space in front of a word, one character
       // before the email alternative could, so "mail hi@dehub.io" lands here.
       if (!showAsText && /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(url)) {
@@ -551,6 +559,15 @@ export function renderChatTextWithLinks(text: string): ReactNode[] {
       parts.push(boundary);
     }
     if (wrapped) urlRegex.lastIndex += 1;
+
+    // A bare ENS name (nick.eth) is a person: name chip with its card.
+    if (!wrapped && isEnsName(trimTrailingUrlPunctuation(url))) {
+      const name = trimTrailingUrlPunctuation(url);
+      if (name.length < url.length) urlRegex.lastIndex -= url.length - name.length;
+      parts.push(<EnsNameChip key={`chat-ens-${match.index}`} name={name} />);
+      lastIndex = urlRegex.lastIndex;
+      continue;
+    }
 
     // Our own pages open in place, card or not; other sites get a new tab.
     const dehubLink = parseDehubLink(url);
