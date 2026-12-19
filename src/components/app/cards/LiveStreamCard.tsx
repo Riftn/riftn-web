@@ -768,7 +768,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
   // Panel closed: the same chat rides the picture instead (one chat mounted
   // at a time, so the room is never joined twice).
   const chatFlowing = watchRoom && !showComments && !isFullscreen && !streamEnded;
-  const chatFlow = useMemo(() => ({ onFullChat: () => setShowComments(true) }), []);
+  const chatFlow = useMemo(() => ({}), []);
   // An ended stream has no picture to flow over: its chat goes back to the panel.
   useEffect(() => {
     if (watchRoom && streamEnded) setShowComments(true);
@@ -2091,6 +2091,8 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
         to: stream.creatorId,
         amount: toTokenAmount(amount),
         key: appGiftKey.current,
+        selectedTier: tierFromAmount(amount).name,
+        message: giftMessage.trim().slice(0, MAX_TTS_CHARS) || undefined,
       });
       appGiftKey.current = null;
       const paid = Number(res.amount) || amount;
