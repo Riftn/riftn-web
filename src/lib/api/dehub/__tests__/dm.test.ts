@@ -22,6 +22,23 @@ afterEach(() => {
 
 // ── getConversations ──
 
+describe('Saved messages', () => {
+  it('sends text without a recipient or conversation lookup', async () => {
+    mockFetch({ messageId: 'saved-1' }, 201);
+    const { sendToSaved } = await import('@/lib/api/dehub/saved-messages');
+    await sendToSaved('for me');
+    expect(fetchUrl()).toContain('/api/dm/saved-messages');
+    expect(fetchOpts()?.method).toBe('POST');
+    expect(JSON.parse(fetchOpts()?.body as string)).toEqual({ content: 'for me' });
+  });
+
+  it('requires a receipt before clearing the draft', async () => {
+    mockFetch({});
+    const { sendToSaved } = await import('@/lib/api/dehub/saved-messages');
+    await expect(sendToSaved('retry')).rejects.toThrow('Missing saved message');
+  });
+});
+
 describe('getConversations', () => {
   it('fetches contacts from JWT-derived address', async () => {
     mockFetch([{ id: 'c1', unreadCount: 0 }]);

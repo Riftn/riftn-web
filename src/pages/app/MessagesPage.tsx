@@ -335,6 +335,8 @@ export default function MessagesPage({ fullscreen: standalone = false, immersive
   const [selectedConversation, setSelectedConversation] = useState<DeHubConversation | null>(null);
   /** Saved messages open as its own chat page. */
   const [savedOpen, setSavedOpen] = useState(false);
+  const [showSettings, setShowSettings] = useState(false);
+  const [savedDraft, setSavedDraft] = useState<{ owner: string; text: string } | null>(null);
   // A direct public link can mount its room in the first render.
   const [showPublicChat, setShowPublicChat] = useState(() =>
     new URLSearchParams(location.search).get('chat') === 'public',
@@ -396,6 +398,17 @@ export default function MessagesPage({ fullscreen: standalone = false, immersive
     : allGroupChats, [allGroupChats, searchQuery]);
   const { isAuthenticated, walletAddress, user, isLoading: authLoading, openLoginModal } = useAuth();
   const guest = !authLoading && !isAuthenticated;
+  const openSaved = useCallback((text = '') => {
+    if (!walletAddress) return;
+    setShowNewConversation(current => current === null ? null : false);
+    setShowNewMessageDrawer(false);
+    setSelectedConversation(null);
+    setShowPublicChat(false);
+    setSelectedRoom(null);
+    setShowSettings(false);
+    setSavedDraft(text ? { owner: walletAddress, text } : null);
+    setSavedOpen(true);
+  }, [walletAddress]);
 
   // Subscribe to DM realtime updates only when on messages page
   useDMRealtime();
@@ -466,6 +479,7 @@ export default function MessagesPage({ fullscreen: standalone = false, immersive
   const pickFromDrawer = useCallback((user: DeHubUser) => {
     const addr = (user.address || '').toLowerCase();
     if (!addr) return;
+    if (addr === walletAddress?.toLowerCase()) { openSaved(); return; }
     const existing = conversations?.find(c => c.otherUser?.address?.toLowerCase() === addr);
     const now = new Date().toISOString();
     const conv: DeHubConversation = existing ?? {
@@ -485,7 +499,7 @@ export default function MessagesPage({ fullscreen: standalone = false, immersive
         box?.focus({ preventScroll: true });
       });
     }, 60);
-  }, [conversations]);
+  }, [conversations, openSaved, walletAddress]);
   const { data: userSearchResults, isLoading: isSearchingUsers } = useUserSearchForDM(debouncedSearchQuery, isPageActive);
 
   /*
@@ -595,7 +609,6 @@ export default function MessagesPage({ fullscreen: standalone = false, immersive
   useEffect(() => {
     if (noRequestsLeft && !isLoading && activeTabRaw === 'requests') setActiveTab('all');
   }, [noRequestsLeft, isLoading, activeTabRaw, setActiveTab]);
-  const [showSettings, setShowSettings] = useState(false);
   // Messages menu > Bubble colour: one colour for every chat.
   const [allBubbleOpen, setAllBubbleOpen] = useState(false);
   // Opening any chat puts settings away.
@@ -846,6 +859,10 @@ export default function MessagesPage({ fullscreen: standalone = false, immersive
     return ok;
   };
   const openConversation = (conv: DeHubConversation) => {
+    if (!conv.isGroup && walletAddress && conv.otherUser?.address?.toLowerCase() === walletAddress.toLowerCase()) {
+      openSaved();
+      return;
+    }
     setShowPublicChat(false);
     setSelectedConversation({ ...conv, unreadCount: 0 });
     if (chatPrefs.get(conv.id)?.markedUnread) updateChatPref(conv.id, { unread: false });
@@ -890,6 +907,11 @@ export default function MessagesPage({ fullscreen: standalone = false, immersive
   /** Handle clicking a user search result — always create conversation and open chat */
   const handleSelectSearchUser = (user: DeHubUser) => {
     if (guest) { openLoginModal({ path: '/chat?chat=public' }); return; }
+    if (walletAddress && user.address?.toLowerCase() === walletAddress.toLowerCase()) {
+      setSearchQuery.complete(searchQuery, '');
+      openSaved();
+      return;
+    }
     const dmSettingsObj = (() => {
       const raw = (user as any).dmSettings || (user as any).dmSetting;
       return Array.isArray(raw) ? raw[0] : raw;
@@ -994,11 +1016,19 @@ export default function MessagesPage({ fullscreen: standalone = false, immersive
 
   // Process the pending DM once conversations have finished loading
   useEffect(() => {
-    if (!pendingDmRef.current || !isAuthenticated || isLoading) return;
+    if (!pendingDmRef.current || !isAuthenticated || !walletAddress || isLoading) return;
     const { address, username } = pendingDmRef.current;
     pendingDmRef.current = null;
 
     const targetAddress = address.toLowerCase();
+    if (targetAddress === walletAddress.toLowerCase()) {
+      const pending = [pendingDraftRef.current, pendingAutoSendRef.current].find(entry => entry?.peerAddress === targetAddress);
+      pendingDraftRef.current = null;
+      pendingAutoSendRef.current = null;
+      pendingUserPromiseRef.current = null;
+      openSaved(pending?.body);
+      return;
+    }
     const existing = conversations?.find(c =>
       c.otherUser?.address?.toLowerCase() === targetAddress
     );
@@ -1034,7 +1064,7 @@ export default function MessagesPage({ fullscreen: standalone = false, immersive
         .then((conv) => setSelectedConversation(conv))
         .catch(() => {});
     }
-  }, [isAuthenticated, conversations, isLoading, pendingDmTrigger]);
+  }, [isAuthenticated, conversations, isLoading, pendingDmTrigger, walletAddress, openSaved]);
 
   // When conversations list gets a real dmId for the same peer (e.g. after getContacts returns Riftn data),
   // upgrade selectedConversation so we use socket/Riftn instead of Supabase
@@ -1289,6 +1319,9 @@ export default function MessagesPage({ fullscreen: standalone = false, immersive
         onOpenChange={setShowNewMessageDrawer}
         conversations={conversations ?? []}
         myAddress={walletAddress}
+        myUsername={statusMe?.username}
+        myDisplayName={statusMe?.displayName}
+        onSaved={() => openSaved()}
         onPick={pickFromDrawer}
         onNote={() => { setShowNewMessageDrawer(false); openNotesSheet('write'); }}
         onGroup={() => { setShowNewMessageDrawer(false); setNewChatKind('group'); }}
@@ -1314,6 +1347,7 @@ export default function MessagesPage({ fullscreen: standalone = false, immersive
   // The Notes sheet is mounted in every view, so a note tapped in an open group chat opens too.
   const notesSheetHost = !guest && walletAddress ? (
     <NotesSheetHost me={statusMe} onMessage={(author, reply) => {
+      if (author.address.toLowerCase() === walletAddress.toLowerCase()) { openSaved(reply || ''); return; }
       // A reply to a note is sent as soon as the chat with them is ready.
       if (reply) pendingAutoSendRef.current = { peerAddress: author.address.toLowerCase(), body: reply };
       handleSelectSearchUser({ ...author, _id: author.address } as unknown as DeHubUser);
@@ -1431,7 +1465,7 @@ export default function MessagesPage({ fullscreen: standalone = false, immersive
 
   // Saved messages, opened from its chip: a full chat page of its own.
   const savedView = savedOpen && walletAddress ? (
-    <SavedMessagesView key={walletAddress} address={walletAddress} chats={tabCandidates} onBack={() => setSavedOpen(false)} onOpenChat={openSavedInChat} />
+    <SavedMessagesView key={walletAddress} address={walletAddress} initialText={savedDraft?.owner === walletAddress ? savedDraft.text : undefined} chats={tabCandidates} onBack={() => setSavedOpen(false)} onOpenChat={openSavedInChat} />
   ) : null;
   if (savedView && !fullscreen) {
     return (
@@ -1472,7 +1506,7 @@ export default function MessagesPage({ fullscreen: standalone = false, immersive
       className={deskCards ? 'px-0 pb-0 pt-0' : phonePill ? 'pl-3 pr-1 pb-0 pt-0' : undefined}
       bare={phonePill}
       afterTabs={<>
-        {walletAddress && <SavedMessagesChip onOpen={() => { setSelectedConversation(null); setShowPublicChat(false); setSelectedRoom(null); setSavedOpen(true); }} />}
+        {walletAddress && <SavedMessagesChip onOpen={() => openSaved()} />}
         <ChatGroupsSwitch on={groupsShown} onChange={(next) => {
           setMessagesGroupsShown(next);
           toast.success(next
@@ -2086,6 +2120,10 @@ export default function MessagesPage({ fullscreen: standalone = false, immersive
         <Suspense fallback={null}>
           <NewConversationModal
             open={showNewConversation}
+            myAddress={walletAddress}
+            myUsername={statusMe?.username}
+            myDisplayName={statusMe?.displayName}
+            onSaved={() => openSaved()}
             onOpenChange={setShowNewConversation}
             onConversationCreated={(conversation) => {
               setShowPublicChat(false);
