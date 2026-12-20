@@ -304,7 +304,7 @@ function Posts({ data }: { data: EarningsSummary }) {
       <ul className="flex flex-col">
         {data.topContent.map((c) => {
           const sources = (Object.keys(c.sources) as EarningSource[]).map((s) => sourceLabel(t, s)).join(' · ');
-          const title = c.post?.name || t('earnings.untitled', 'Untitled post');
+          const title = c.post?.name?.trim() || t('fractions.postNumber', { id: c.tokenId });
           const body = (
             <>
               <span className="relative block h-12 w-12 shrink-0 overflow-hidden rounded-lg bg-white/5">

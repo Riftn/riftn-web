@@ -4,6 +4,11 @@ import { describe, expect, it } from 'vitest';
 
 const source = readFileSync(resolve(__dirname, '../components/app/cards/LiveStreamCard.tsx'), 'utf8');
 
+it('unmounts the inline timeline poller while immersive controls own the timeline', () => {
+  expect(source).toMatch(/!immersive && <LiveTimelineBar timeshift=\{timeshift\}/);
+  expect(source).toContain('timeshift={keyboardOpen ? undefined : timeshift}');
+});
+
 describe('live post HLS startup', () => {
   it('only labels advancing live audio while no picture is present', () => {
     expect(source).toContain('immersive && liveNow && !streamEnded && isPlaying && !playbackStatusUp && !liveRatio');

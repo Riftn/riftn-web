@@ -118,7 +118,7 @@ export function MineTab({
       out.push({
         key: `p:${p.chainId}:${p.tokenId}`,
         tokenId: String(p.tokenId),
-        name: p.title || t('fractions.postNumber', { id: p.tokenId }),
+        name: p.title?.trim() || t('fractions.postNumber', { id: p.tokenId }),
         image: p.imageUrl,
         chainId: p.chainId,
         label: `${p.balance} / ${TOTAL_FRACTIONS}`,

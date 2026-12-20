@@ -418,6 +418,7 @@ export function LiveFeedPreview({ eager = false, urls, thumbnail, className, fal
         // own: jump to the live edge, then reload, instead of a frozen tile.
         stopWatch = watchLiveProgress(el, {
           stallMs: bigEvent ? 8000 : 4000,
+          preferVideoFrames: () => hasRealPicture(el),
           onStall: (count) => {
             const edge = count === 1 ? nativeLiveEdge(el) : null;
             if (edge != null && edge > el.currentTime + 1) el.currentTime = edge;
@@ -453,6 +454,7 @@ export function LiveFeedPreview({ eager = false, urls, thumbnail, className, fal
           if (data.type === HlsCtor.ErrorTypes.NETWORK_ERROR && retries < HLS_RETRY_DELAYS_MS.length) {
             const delay = HLS_RETRY_DELAYS_MS[retries++];
             retryTimer = setTimeout(() => {
+              retryTimer = undefined;
               if (cancelled || hlsRef.current !== hls) return;
               hls.loadSource(src);
               hls.startLoad();
@@ -467,6 +469,28 @@ export function LiveFeedPreview({ eager = false, urls, thumbnail, className, fal
         });
         if (!warmed) hls.loadSource(src);
         hls.attachMedia(el);
+        // A decoder can stop presenting frames without a fatal HLS error.
+        // Leave startup and a stalled media clock to hls.js.
+        let lastClock = el.currentTime;
+        stopWatch = watchLiveProgress(el, {
+          stallMs: bigEvent ? 10000 : 4000,
+          shouldWatch: () => {
+            const advancing = el.currentTime > lastClock;
+            lastClock = el.currentTime;
+            return advancing && hlsRef.current === hls && retryTimer == null && hasRealPicture(el) &&
+              !el.error && !el.ended && !el.seeking && mayPlayNow(el, mutedRef.current);
+          },
+          preferVideoFrames: () => true,
+          onStall: (count) => {
+            const edge = hls.liveSyncPosition;
+            if (count === 1 && edge != null && edge > el.currentTime + 1) {
+              el.currentTime = edge;
+            } else {
+              hls.recoverMediaError();
+              void el.play().catch(() => undefined);
+            }
+          },
+        });
       }
       void el.play().then(() => {
         if (cancelled || (!mayPlayNow(el, mutedRef.current))) el.pause();

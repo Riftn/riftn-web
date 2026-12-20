@@ -628,7 +628,7 @@ const VideoSlideBody = memo(function VideoSlideBody({
   const progressBar = (
     <div className={cn(
       "absolute bottom-0 left-0 right-0 z-20 pointer-events-none",
-      isSeeking ? "h-2" : "h-1",
+      isSeeking ? "h-1" : "h-[3px]",
       "transition-[height] duration-150"
     )}>
       <div className="absolute inset-0 bg-white/20" />
@@ -665,7 +665,7 @@ const VideoSlideBody = memo(function VideoSlideBody({
       <div className={cn(
         // The grey hairline keeps the unplayed part visible on the white plain stage.
         "absolute inset-x-0 top-1/2 -translate-y-1/2 overflow-hidden rounded-full bg-white/30 shadow-[0_0_0_1px_rgba(128,128,128,0.3)] transition-[height] duration-200",
-        lensUp ? "h-2.5" : "h-1.5",
+        lensUp ? "h-1" : "h-[3px]",
       )}>
         <div className="absolute inset-0 origin-left bg-white" style={{ transform: `scaleX(${fraction})` }} />
       </div>

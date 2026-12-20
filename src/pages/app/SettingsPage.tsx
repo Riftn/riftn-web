@@ -126,6 +126,8 @@ import type { FreeAccessUser } from '@/lib/api/dehub/dm';
 import { JungleMoodToggle } from '@/components/app/jungle/JungleMoodToggle';
 import { useJungleMood } from '@/lib/jungle-mood';
 import { useHideWatched } from '@/hooks/use-watched-videos';
+import { livePositions, useFractionPortfolio } from '@/hooks/use-fraction-portfolio';
+import { useMyUsernameOffers } from '@/hooks/use-username-offers';
 import { useUsernameHoldings } from '@/hooks/use-username-market';
 import { UsernameVault } from '@/components/app/usernames/UsernameVault';
 import { DataPortability } from '@/components/app/settings/DataPortability';
@@ -3993,6 +3995,36 @@ function SocialLinkInput({
   );
 }
 
+function OwnershipList({ query, rows, empty, unavailable = false }: {
+  query: { isError: boolean; refetch: () => void };
+  rows: { key: string; label: string }[] | undefined;
+  empty: React.ReactNode;
+  unavailable?: boolean;
+}) {
+  const { t } = useTranslation();
+  const [limit, setLimit] = useState(5);
+  if (unavailable) return <p>{t('postInfo.unavailable')}</p>;
+  if (query.isError) return (
+    <p>{t('common.somethingWentWrong')}{' '}
+      <button type="button" className="underline" onClick={() => query.refetch()}>{t('common.retry')}</button>
+    </p>
+  );
+  if (!rows) return <p role="status">{t('common.loading')}</p>;
+  if (!rows.length) return <>{empty}</>;
+  return (
+    <div className="mt-2 text-sm">
+      <ul>
+        {rows.slice(0, limit).map(row => <li className="py-1 break-words" key={row.key}>{row.label}</li>)}
+      </ul>
+      {rows.length > limit && (
+        <button type="button" className="py-2 underline" onClick={() => setLimit(n => n + 10)}>
+          {t('common.loadMore')}
+        </button>
+      )}
+    </div>
+  );
+}
+
 function AssetsSettings() {
   const { t: _copy } = _useCopy();
   const { t } = useTranslation();
@@ -4003,7 +4035,10 @@ function AssetsSettings() {
   const { option: tipNetwork, setOption: setTipNetwork } = useTipNetwork();
   // Names are an asset now — bought, held and resellable — so they belong on
   // this tab next to the wallet rather than buried in the marketplace.
-  const { data: heldUsernames } = useUsernameHoldings();
+  const holdings = useUsernameHoldings();
+  const heldUsernames = holdings.data;
+  const portfolio = useFractionPortfolio(walletAddress);
+  const offers = useMyUsernameOffers();
 
   const isGasSponsored = connectionSource === 'web3auth';
   // Was hardcoded to 0, so this row read "0" for everyone no matter what they
@@ -4160,10 +4195,20 @@ function AssetsSettings() {
           <PieChart className="size-4" />
           {t('settings.fractionsOwn')}
         </h3>
-        <div className="flex flex-col items-center justify-center py-8 text-center">
-          <ThemedIcon icon="fractions" alt="" className="w-14 h-14 object-contain mb-3 opacity-65" />
-          <p className="text-zinc-500">{t('settings.noFractions')}</p>
-        </div>
+        <OwnershipList
+          query={portfolio}
+          unavailable={!walletAddress}
+          rows={portfolio.data && livePositions(portfolio.data).map(position => ({
+            key: `${position.chainId}:${position.tokenId}`,
+            label: `${position.title || '#' + position.tokenId} · ${position.balance} (${Number(position.percentage.toFixed(1))}%)`,
+          }))}
+          empty={
+            <div className="flex flex-col items-center justify-center py-8 text-center">
+              <ThemedIcon icon="fractions" alt="" className="w-14 h-14 object-contain mb-3 opacity-65" />
+              <p className="text-zinc-500">{t('settings.noFractions')}</p>
+            </div>
+          }
+        />
       </div>
 
       {/* Owned Usernames */}
@@ -4172,10 +4217,19 @@ function AssetsSettings() {
           <AtSign className="size-4" />
           {t('settings.usernamesOwn')}
         </h3>
-        <div className="flex flex-col items-center justify-center py-8 text-center">
-          <ThemedIcon icon="profile" alt="" className="w-14 h-14 object-contain mb-3 opacity-65" />
-          <p className="text-zinc-500">{t('settings.noUsernames')}</p>
-        </div>
+        <OwnershipList
+          query={holdings}
+          rows={holdings.data?.map(holding => ({
+            key: holding.username,
+            label: `@${holding.username}`,
+          }))}
+          empty={
+            <div className="flex flex-col items-center justify-center py-8 text-center">
+              <ThemedIcon icon="profile" alt="" className="w-14 h-14 object-contain mb-3 opacity-65" />
+              <p className="text-zinc-500">{t('settings.noUsernames')}</p>
+            </div>
+          }
+        />
       </div>
 
       {/* Offers Made */}
@@ -4184,10 +4238,19 @@ function AssetsSettings() {
           <Handshake className="size-4" />
           {t('settings.offersMade')}
         </h3>
-        <div className="flex flex-col items-center justify-center py-8 text-center">
-          <ThemedIcon icon="profile" alt="" className="w-14 h-14 object-contain mb-3 opacity-65" />
-          <p className="text-zinc-500">{t('settings.noOffers')}</p>
-        </div>
+        <OwnershipList
+          query={offers}
+          rows={offers.data?.outgoing.map(offer => ({
+            key: offer.id,
+            label: `@${offer.username} · ${t(`usernames.offerStatus.${offer.status}`)}`,
+          }))}
+          empty={
+            <div className="flex flex-col items-center justify-center py-8 text-center">
+              <ThemedIcon icon="profile" alt="" className="w-14 h-14 object-contain mb-3 opacity-65" />
+              <p className="text-zinc-500">{t('settings.noOffers')}</p>
+            </div>
+          }
+        />
       </div>
     </div>
   );

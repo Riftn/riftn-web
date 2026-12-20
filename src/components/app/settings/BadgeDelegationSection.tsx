@@ -128,10 +128,12 @@ export function BadgeDelegationSection() {
   const slotsFree = Math.max(0, data.slots - data.slotsUsed);
   const canGrant = Boolean(data.grantableTier) && slotsFree > 0;
 
+  const to = recipient.trim().replace(/^@/, '');
+  const canSubmit = canGrant && !!to && !/[@\s]/.test(to) && !grant.isPending;
+
   const submit = (event: React.FormEvent) => {
     event.preventDefault();
-    const to = recipient.trim();
-    if (!to || grant.isPending) return;
+    if (!canSubmit) return;
     const chosen = tier && grantableTiers.includes(tier) ? tier : null;
     grant.mutate({ to, tier: chosen }, { onSuccess: () => setRecipient.complete(recipient, '') });
   };
@@ -226,7 +228,7 @@ export function BadgeDelegationSection() {
           />
           <button
             type="submit"
-            disabled={!canGrant || !recipient.trim() || grant.isPending}
+            disabled={!canSubmit}
             className="flex h-10 shrink-0 items-center justify-center rounded-xl bg-white px-4 text-sm font-medium text-black transition-opacity hover:opacity-90 disabled:opacity-40"
           >
             {grant.isPending ? <Loader2 className="size-4 animate-spin" /> : t('settings.badgeDelegationLend')}

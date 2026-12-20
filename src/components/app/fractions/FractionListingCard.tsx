@@ -76,7 +76,7 @@ export const FractionListingCard = memo(function FractionListingCard({
 
       <div className="p-3 space-y-1">
         <h3 className="text-sm font-medium text-white truncate">
-          {listing.post_title || t('fractions.postNumber', { id: listing.token_id })}
+          {listing.post_title?.trim() || t('fractions.postNumber', { id: listing.token_id })}
         </h3>
         <p className="text-xs text-zinc-400 truncate flex items-center gap-1">
           <Users className="w-3 h-3 shrink-0" />

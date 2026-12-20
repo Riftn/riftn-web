@@ -165,9 +165,19 @@ export default function YoutubeImportPage() {
    * hit a rate limit while they were away as though it just happened. */
   const seeded = useRef(false);
 
+  // A slow list request must never replace a newer snapshot or announce stale failures.
+  const nextRequest = useRef(0);
+  const appliedRequest = useRef(0);
+  const [pending, setPending] = useState<{ id: string; remaining: number }[]>([]);
+
   const refresh = useCallback(async () => {
+    const request = ++nextRequest.current;
+    let seen: Set<string> | undefined;
     try {
       const jobs = await listYoutubeImports();
+      if (request < appliedRequest.current) return;
+      appliedRequest.current = request;
+      seen = new Set(jobs.map(job => String(job.jobId)));
       setImports(jobs);
 
       for (const job of jobs) {
@@ -207,19 +217,31 @@ export default function YoutubeImportPage() {
     } catch {
       // A missed poll changes nothing — the jobs run on the server, and the
       // next tick picks up where this one left off.
+    } finally {
+      if (request >= appliedRequest.current) {
+        setPending(current => {
+          if (!current.length) return current;
+          return current
+            .filter(job => !seen?.has(job.id) && job.remaining > 1)
+            .map(job => ({ ...job, remaining: job.remaining - 1 }));
+        });
+      }
     }
   }, [t]);
 
   useEffect(() => {
     if (!isAuthenticated) return;
     void refresh();
+    return () => {
+      appliedRequest.current = ++nextRequest.current;
+    };
   }, [isAuthenticated, refresh]);
 
   // Polls only while something can still change: a queue of finished tiles is
   // a static list, and a tab left open on one should not talk to the API every
   // five seconds forever. Keyed on the boolean rather than on `imports`, since
   // each poll returns a new array and would tear the interval down every time.
-  const hasLive = useMemo(() => imports.some(isLive), [imports]);
+  const hasLive = useMemo(() => pending.length > 0 || imports.some(isLive), [imports, pending.length]);
   useEffect(() => {
     if (!isAuthenticated || !hasLive) return;
     const id = setInterval(() => void refresh(), 5000);
@@ -246,7 +268,7 @@ export default function YoutubeImportPage() {
           // Omitted rather than guessed when re-running a failed tile: the
           // server falls back to the source's own default, which is what that
           // job was queued as in the first place.
-          await importFromYoutube({
+          const { jobId } = await importFromYoutube({
             url: rawUrl,
             ownershipConfirmed: true,
             mediaKind: kind,
@@ -257,6 +279,10 @@ export default function YoutubeImportPage() {
             description: details?.description || undefined,
             rotation: details?.rotation,
           });
+          // Ignore reads started before acceptance. Allow the immediate read and
+          // three more polls if the new job is missing or the list request fails.
+          appliedRequest.current = ++nextRequest.current;
+          setPending(current => [...current, { id: String(jobId), remaining: 4 }]);
           setUrl.complete(url, '');
           toast.message(t('converter.toastQueued'));
           await refresh();
@@ -297,6 +323,7 @@ export default function YoutubeImportPage() {
     setStopping(current => new Set(current).add(id));
     try {
       await cancelYoutubeImport(id);
+      appliedRequest.current = ++nextRequest.current;
       setImports(current => current.map(job => String(job.jobId) === id
         ? { ...job, state: 'cancelled', canCancel: false } : job));
     } catch (error) {

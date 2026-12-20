@@ -1,3 +1,4 @@
+import { tipSender } from '../../live/tip-sender';
 import { apiCall, authedUpload } from './core';
 import { loadStreamerCollection } from '../../streamer-collection';
 import { LIVE_REACTION_EMOJI, liveReactionType } from '../../live/reaction-flow';
@@ -37,6 +38,8 @@ export interface StreamActivity {
   type: 'join' | 'leave' | 'like' | 'follow' | 'gift' | 'giftSub' | 'reward' | 'pointsGift' | 'comment' | 'start' | 'end' | 'paused' | 'resumed' | 'reaction' | 'message';
   address: string;
   username?: string;
+  displayName?: string;
+  anonymous?: boolean;
   avatarUrl?: string;
   message?: string;
   reactionEmoji?: string;
@@ -62,6 +65,8 @@ export interface StreamActivity {
  * of which match the StreamActivity shape the UI renders. Mapped below.
  */
 interface RawStreamActivity {
+  anonymous?: boolean;
+  isAnonymous?: boolean;
   _id: string;
   status: string;
   address?: string;
@@ -97,15 +102,18 @@ const ACTIVITY_TYPE_MAP: Record<string, StreamActivity['type']> = {
 
 function mapRawActivity(raw: RawStreamActivity): StreamActivity {
   const account = raw.account;
+  const sender = raw.status === 'TIP' ? tipSender(account, raw.meta, raw) : undefined;
   // A recorded like burst: the emoji and how many taps that one message carried.
   const reaction = raw.status === 'REACTION' ? liveReactionType(raw.meta?.reactionType) : null;
   return {
     id: raw.status === 'TIP' && raw.meta?.transactionHash
       ? `gift:${String(raw.meta.transactionHash).toLowerCase()}` : raw._id,
     type: ACTIVITY_TYPE_MAP[raw.status] || 'message',
-    address: raw.address || '',
-    username: account?.displayName || account?.username || raw.meta?.displayName || raw.meta?.username,
-    avatarUrl: account?.avatarImageUrl || account?.avatarUrl,
+    address: sender?.anonymous ? '' : raw.address || '',
+    ...(sender ?? {
+      username: account?.displayName || account?.username || raw.meta?.displayName || raw.meta?.username,
+    }),
+    avatarUrl: sender?.anonymous ? undefined : account?.avatarImageUrl || account?.avatarUrl,
     message: raw.meta?.message,
     giftAmount: raw.meta?.amount,
     // The gift path only moves DHB (StreamController.sendTip); the recorded

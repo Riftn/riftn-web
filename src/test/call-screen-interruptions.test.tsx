@@ -250,6 +250,21 @@ describe('call media lifecycle', () => {
     expect(mocks.leave).toHaveBeenCalled();
   });
 
+  it('keeps the warning until connected and preserves the call clock', async () => {
+    const { result } = renderHook(useCall);
+    await act(async () => { await result.current.startCall('bob', 'audio'); });
+    act(() => { mocks.handlers['user-joined']({ uid: 42 }); });
+    const startedAt = result.current.callStartedAt;
+    const change = mocks.handlers['connection-state-change'];
+    act(() => { change('RECONNECTING'); });
+    expect(result.current.isReconnecting).toBe(true);
+    act(() => { change('CONNECTING'); });
+    expect(result.current.isReconnecting).toBe(true);
+    act(() => { change('CONNECTED'); });
+    expect(result.current.isReconnecting).toBe(false);
+    expect(result.current.callStartedAt).toBe(startedAt);
+  });
+
   it('keeps one start time across audio/video publications and does not render on each second', async () => {
     let renders = 0;
     const { result } = renderHook(() => { renders++; return useCall(); });

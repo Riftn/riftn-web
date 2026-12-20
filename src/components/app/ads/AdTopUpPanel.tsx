@@ -110,6 +110,7 @@ export function AdTopUpPanel({
   useEffect(() => { onBusyChange?.(isPaying); }, [isPaying, onBusyChange]);
 
   const effectiveUsd = customAmount !== '' ? Math.max(0, Number(customAmount) || 0) : usdAmount;
+  const displayUsd = effectiveUsd.toFixed(2);
   const dhbPrice = quote?.dhbPriceUsd ?? null;
   // Headroom is part of what leaves the wallet, so it is part of what we show.
   const costDhb = dhbPrice && effectiveUsd > 0 ? (effectiveUsd / dhbPrice) * TRANSFER_HEADROOM : 0;
@@ -276,7 +277,7 @@ export function AdTopUpPanel({
               </div>
               <div className="text-right">
                 <p className="text-xl font-bold text-white">{formatCompact(costDhb)} <DhbCoin /></p>
-                <p className="text-xs text-zinc-500">{t('ads.rateToCredit', { price: dhbPrice.toFixed(7), usd: effectiveUsd.toFixed(2) })}</p>
+                <p className="text-xs text-zinc-500">{t('ads.rateToCredit', { price: dhbPrice.toFixed(7), usd: displayUsd })}</p>
               </div>
             </div>
           )}
@@ -310,7 +311,7 @@ export function AdTopUpPanel({
               {phase === 'verify' ? t('ads.verifying') : t('ads.sending')}
             </>
           ) : (
-            _copy("copy.1403eb7709ec", { defaultValue: "Top up ${{value1}}", value1: effectiveUsd.toFixed(0) })
+            _copy("copy.1403eb7709ec", { defaultValue: "Top up ${{value1}}", value1: displayUsd })
           )}
         </Button>
       </div>

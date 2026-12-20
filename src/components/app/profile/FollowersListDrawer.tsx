@@ -990,12 +990,18 @@ export function FollowersListDrawer({
 
   // ---- Render ----------------------------------------------------------
 
-  const tabCount = (key: NetworkTab): number | null => {
+  type DisplayTab = NetworkTab | 'notBack';
+  const tabCount = (key: DisplayTab): number | null => {
     if (key === 'lists') return groups.length;
+    if (key === 'notBack') {
+      // Friends are mutual follows, so the difference covers every page.
+      return typeof counts?.following === 'number' && typeof counts.friends === 'number'
+        ? Math.max(0, counts.following - counts.friends)
+        : null;
+    }
     const value = counts?.[key];
     return typeof value === 'number' ? value : null;
   };
-  type DisplayTab = NetworkTab | 'notBack';
   const tabs: DisplayTab[] = inline && isOwn
     ? ['friends', 'following', 'followers', 'notBack', 'lists']
     : isOwn ? ['friends', 'following', 'followers', 'lists'] : ['friends', 'following', 'followers'];
@@ -1007,7 +1013,7 @@ export function FollowersListDrawer({
     lists: t('network.lists', 'Lists'),
   };
   const tabItems = tabs.map(key => {
-    const n = key === 'notBack' ? null : tabCount(key);
+    const n = tabCount(key);
     return {
       key,
       // Count over the name, like a profile's counters. The count line is

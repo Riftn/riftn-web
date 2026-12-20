@@ -78,7 +78,7 @@ function PositionCard({
         </div>
         <div className="p-3 pb-1.5">
           <h3 className="text-sm font-medium text-white truncate">
-            {position.title || t('fractions.postNumber', { id: position.tokenId })}
+            {position.title?.trim() || t('fractions.postNumber', { id: position.tokenId })}
           </h3>
           <p className="text-xs text-zinc-400">{t('fractions.pctOfPost', { pct: position.percentage.toFixed(1) })}</p>
         </div>
@@ -281,7 +281,7 @@ export function PortfolioTab({ part = 'all' }: { part?: 'all' | 'owned' | 'liste
                 >
                   <div className="min-w-0">
                     <p className="text-sm text-white truncate">
-                      {listing.post_title || t('fractions.postNumber', { id: listing.token_id })}
+                      {listing.post_title?.trim() || t('fractions.postNumber', { id: listing.token_id })}
                     </p>
                     <p className="text-xs text-white/50 flex items-center gap-1">
                       {t('fractions.fractionCountDot', { count: available })}

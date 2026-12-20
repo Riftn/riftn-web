@@ -122,6 +122,7 @@ export const TrendingEarned = memo(function TrendingEarned({ phone }: { phone: b
     sortBy: 'views',
     sortOrder: 'desc',
     range: 'week',
+    refreshWeekly: true,
     status: 'all',
     earned: sort === 'reactions' ? undefined : sort,
   });

@@ -880,7 +880,7 @@ function Editor({ media, onBack, onClose, showClose = true, onShared, remixSourc
       )}
 
       {tool === 'text' && editingLayer && (
-        <div data-sc-panel data-sc-text-panel onPointerDown={e => e.stopPropagation()}>
+        <div data-sc-panel data-sc-text-panel data-st-dark-glass onPointerDown={e => e.stopPropagation()}>
           <textarea
             autoFocus
             style={captionFontStyle(editingLayer.font)}
@@ -889,7 +889,7 @@ function Editor({ media, onBack, onClose, showClose = true, onShared, remixSourc
             rows={2}
             onChange={e => patch(editingLayer.id, { text: e.target.value })}
             placeholder={t('stories.typeSomething', { defaultValue: 'Type something' })}
-            className="w-full bg-transparent text-white text-[17px] outline-none resize-none mb-3 placeholder:text-white/50"
+            className="w-full bg-transparent text-white text-[17px] outline-none resize-none mb-3 placeholder:text-white/80"
           />
           <div data-sc-swatches className="mb-3">
             {TEXT_COLORS.map(c => (

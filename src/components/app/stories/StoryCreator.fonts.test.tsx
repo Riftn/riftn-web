@@ -27,6 +27,7 @@ it('renders the selected caption face and size and exports the same settings', a
     fireEvent.change(document.querySelector('input[type="file"]')!, { target: { files: [file] } });
     fireEvent.click(await screen.findByRole('button', { name: 'Text' }));
     fireEvent.change(screen.getByPlaceholderText('Type something'), { target: { value: 'Hello' } });
+    expect(screen.getByPlaceholderText('Type something').closest('[data-sc-panel]')).toHaveAttribute('data-st-dark-glass');
     const picker = screen.getByRole('combobox', { name: 'Caption font' });
     expect(picker.querySelectorAll('option')).toHaveLength(12);
     fireEvent.change(picker, { target: { value: 'typewriter' } });

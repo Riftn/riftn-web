@@ -136,9 +136,11 @@ interface MobileMenuGridProps {
   moveHint?: boolean;
   /** The Favorites tab: its own order, and dropping elsewhere moves nothing. */
   favorites?: boolean;
+  /** Keep the active tab when the first favorite changes the opening default. */
+  onFavoriteDrop?: () => void;
 }
 
-export function MobileMenuGrid({ items, searching = false, currentPath, notificationCount, messageCount, onNavigate, columns = 4, showHint = true, favorites = false }: MobileMenuGridProps) {
+export function MobileMenuGrid({ items, searching = false, currentPath, notificationCount, messageCount, onNavigate, columns = 4, showHint = true, favorites = false, onFavoriteDrop }: MobileMenuGridProps) {
   const { themeChoice } = useAppTheme();
   const big = columns === 3;
   const { t } = useTranslation();
@@ -169,6 +171,7 @@ export function MobileMenuGrid({ items, searching = false, currentPath, notifica
     // Dropped on Favorites: a copy goes there, the tile stays in its tab.
     if (groupId === 'favorites') {
       if (favorites || !byId.get(id)) return false;
+      onFavoriteDrop?.();
       prefs?.setPref(MENU_FAVORITES_PREF_KEY, [...toggleMenuFavorite(id, true)]);
       return true;
     }

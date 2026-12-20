@@ -11,6 +11,7 @@ import { motion, useDragControls } from 'framer-motion';
 import { useCall } from '@/contexts/CallContext';
 import { useTranslation } from 'react-i18next';
 import { CallControl, CallWave, peerInitial, usePeerIdentity } from './CallChrome';
+import { CallConnectionStatus } from './CallConnectionStatus';
 import { CallDuration } from './CallDuration';
 
 export function CallMiniPlayer() {
@@ -62,6 +63,7 @@ export function CallMiniPlayer() {
       exit={{ opacity: 0, y: 20 }}
       className="call-mini"
     >
+      <CallConnectionStatus />
       <div className="call-mini__body">
         {isVideo && isCallActive ? (
           <div className="call-mini__video" onPointerDown={(event) => dragControls.start(event)} onDoubleClick={maximizeCall}>

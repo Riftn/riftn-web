@@ -118,8 +118,6 @@ function HypeBarBody({ train, className }: { train: HypeTrain; className?: strin
   const top = train.top[0];
   return (
     <div
-      role="status"
-      aria-live="polite"
       className={cn(
         'pointer-events-none rounded-xl border border-orange-400/40 bg-black/70 px-3 py-2 text-white shadow-lg backdrop-blur-sm',
         train.levelUp && 'animate-pulse',
@@ -127,8 +125,9 @@ function HypeBarBody({ train, className }: { train: HypeTrain; className?: strin
       )}
     >
       <div className="flex items-center justify-between gap-3 text-xs font-semibold">
-        <span className="truncate">🚂 {title}</span>
-        <span className="shrink-0 tabular-nums text-orange-200">{detail}</span>
+        {/* Announce level changes and completion, keeping the ticking clock readable on demand. */}
+        <span role="status" className="truncate">🚂 {title}</span>
+        <span role={train.ended ? undefined : 'timer'} className="shrink-0 tabular-nums text-orange-200">{detail}</span>
       </div>
       <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-white/15">
         <div

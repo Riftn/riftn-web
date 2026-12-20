@@ -81,8 +81,8 @@ function TradeRow({ trade, me }: { trade: CardTrade; me: string }) {
           <p className="truncate text-xs text-zinc-400">{status}</p>
           <p className="truncate text-xs text-zinc-400">
             {t('cards.giveGet', {
-              give: mineCard.title || t('fractions.postNumber', { id: mineCard.tokenId }),
-              get: theirCard.title || t('fractions.postNumber', { id: theirCard.tokenId }),
+              give: mineCard.title?.trim() || t('fractions.postNumber', { id: mineCard.tokenId }),
+              get: theirCard.title?.trim() || t('fractions.postNumber', { id: theirCard.tokenId }),
               defaultValue: '{{give}} for {{get}}',
             })}
           </p>

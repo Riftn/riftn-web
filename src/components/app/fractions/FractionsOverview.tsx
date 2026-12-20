@@ -213,7 +213,7 @@ function FractionsRow() {
               onClick={() => setWholeSel(w)}
               art={<FractionThumb tokenId={w.tokenId} imageUrl={w.post?.imageUrl} title={w.post?.title} postType={w.post?.postType} />}
               chip={w.seller.toLowerCase() === mine ? t('fractions.yours') : w.mode === 'auction' ? t('wholeSale.chipAuction', 'Auction · whole post') : t('wholeSale.tab', 'Whole post')}
-              title={w.post?.title || t('fractions.postNumber', { id: w.tokenId })}
+              title={w.post?.title?.trim() || t('fractions.postNumber', { id: w.tokenId })}
               sub={`${fmtTokens(wholeSalePrice(w))} ${t('wholeSale.tokens', 'tokens')}${w.mode === 'auction' ? ` · ${shortLeft(w.endsAt)}` : ''}`}
             />
           ))}
@@ -226,7 +226,7 @@ function FractionsRow() {
                 onClick={() => setSelected(l)}
                 art={<FractionThumb tokenId={String(l.token_id)} imageUrl={l.post_image_url} title={l.post_title} postType={l.post_type} />}
                 chip={l.seller_address.toLowerCase() === mine ? t('fractions.yours') : `${left} / ${TOTAL_FRACTIONS}`}
-                title={l.post_title || t('fractions.postNumber', { id: l.token_id })}
+                title={l.post_title?.trim() || t('fractions.postNumber', { id: l.token_id })}
                 sub={free
                   ? t('fractions.claim')
                   : `${l.price_per_fraction.toLocaleString(undefined, { maximumFractionDigits: 4 })} ${t('fractions.perFractionShort')}`}
@@ -540,7 +540,7 @@ function PortfolioRow() {
           to={`/app/post/${p.tokenId}/info`}
           art={<FractionThumb tokenId={String(p.tokenId)} imageUrl={p.imageUrl} title={p.title} postType={p.postType} width={300} />}
           chip={p.isCreator ? t('fractions.yours') : `${p.balance} / ${TOTAL_FRACTIONS}`}
-          title={p.title || t('fractions.postNumber', { id: p.tokenId })}
+          title={p.title?.trim() || t('fractions.postNumber', { id: p.tokenId })}
           sub={t('fractions.pctOfPost', { pct: p.percentage.toFixed(1) })}
         />
       ))}

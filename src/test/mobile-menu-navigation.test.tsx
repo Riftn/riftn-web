@@ -3,7 +3,8 @@ import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter, useLocation, useNavigate } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { AppSidebar } from '@/components/app/AppSidebar';
-import { writeMenuFavorites } from '@/lib/menu-favorites';
+import { useDragReorder } from '@/hooks/use-drag-reorder';
+import { readMenuFavorites, writeMenuFavorites } from '@/lib/menu-favorites';
 import { NAV_ITEMS } from '@/constants/app.constants';
 import { NAV_LABEL_KEYS } from '@/components/app/navigation/SidebarNavItem';
 import { MENU_OFF_BY_DEFAULT } from '@/components/app/navigation/menu-groups';
@@ -34,7 +35,8 @@ vi.mock('@/hooks/use-search-history', () => ({ useSearchHistory: () => ({ addToH
 vi.mock('@/lib/route-preload', () => ({ preloadRoute: vi.fn() }));
 vi.mock('@/lib/document-scroll', () => ({ scrollDocumentToSmooth: vi.fn() }));
 vi.mock('@/components/app/war/WarHudIcon', () => ({ ThemedIcon: () => null }));
-vi.mock('@/contexts/UserPreferencesContext', () => ({ useUserPreferences: () => null }));
+vi.mock('@/hooks/use-drag-reorder', { spy: true });
+vi.mock('@/contexts/UserPreferencesContext', () => ({ useUserPreferences: () => ({ setPref: vi.fn() }) }));
 vi.mock('@/components/app/navigation/DesktopSidebar', () => ({ DesktopSidebar: () => null }));
 vi.mock('@/components/app/BadgedName', () => ({ BadgedName: ({ children }: { children: React.ReactNode }) => children }));
 vi.mock('@/components/app/navigation/MenuAccountSwitcher', () => ({ MenuAccountSwitcher: () => null }));
@@ -112,6 +114,26 @@ describe('mobile menu dismissal', () => {
     fireEvent.click(screen.getByText(label));
     expect(screen.getByTestId('path').textContent).toBe(path);
     expect(screen.queryByTestId('menu')).toBeNull();
+  });
+
+  it('keeps Main selected when the first tile is dropped on Favorites', async () => {
+    localStorage.removeItem('menu-layout');
+    writeMenuFavorites([]);
+    await mount();
+    const favorites = await screen.findByRole('tab', { name: 'nav.groups.favorites' });
+    const grid = vi.mocked(useDragReorder).mock.calls.find(([options]) => options.ids.includes('nav.profile'));
+    const original = document.elementsFromPoint;
+    document.elementsFromPoint = () => [favorites];
+    try {
+      act(() => { expect(grid?.[0].onDropOutside?.('nav.profile', 20, 20)).toBe(true); });
+      expect(readMenuFavorites()).toEqual(['nav.profile']);
+      expect(favorites.getAttribute('aria-selected')).toBe('false');
+      fireEvent.click(favorites);
+      expect(favorites.getAttribute('aria-selected')).toBe('true');
+    } finally {
+      document.elementsFromPoint = original;
+      act(() => { writeMenuFavorites([]); });
+    }
   });
 
   it('shows Main when profile hydration empties Favorites while the menu is open', async () => {

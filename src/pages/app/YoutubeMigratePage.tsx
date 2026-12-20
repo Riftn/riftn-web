@@ -606,8 +606,8 @@ export default function YoutubeMigratePage() {
                 /converter, because it is the same action at a different
                 scale — a creator moving between the two pages should not
                 meet two different-looking forms. */}
-            <div className="relative">
-              <Link2 className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-500" />
+            <div className="flex items-center rounded-xl bg-zinc-800 pl-3 pr-1.5">
+              <Link2 className="w-4 h-4 shrink-0 text-zinc-500" />
               <Input
                 placeholder={t('migrate.placeholder')}
                 value={channelUrl}
@@ -619,13 +619,13 @@ export default function YoutubeMigratePage() {
                   }
                 }}
                 disabled={stage === 'fetching'}
-                className="pl-10 pr-20 h-[36px] bg-zinc-800 border-0 rounded-xl text-white placeholder:text-zinc-500 focus:ring-0 focus-visible:ring-0 focus-visible:ring-offset-0"
+                className="min-w-0 flex-1 pl-3 pr-2 h-[36px] bg-transparent border-0 rounded-xl text-white placeholder:text-zinc-500 focus:ring-0 focus-visible:ring-0 focus-visible:ring-offset-0"
               />
               <button
                 type="button"
                 onClick={handlePasteUrl}
                 disabled={stage === 'fetching'}
-                className="absolute right-1.5 top-1/2 -translate-y-1/2 flex items-center gap-1 rounded-lg px-2 py-1 text-xs text-zinc-300 hover:bg-white/10 disabled:opacity-50"
+                className="flex shrink-0 items-center gap-1 rounded-lg px-2 py-1 text-xs text-zinc-300 hover:bg-white/10 disabled:opacity-50"
               >
                 <Clipboard className="w-3.5 h-3.5" />
                 {t('migrate.paste')}
@@ -666,7 +666,7 @@ export default function YoutubeMigratePage() {
               variant="glass"
               onClick={handleListChannel}
               disabled={stage === 'fetching' || !channelUrl.trim() || !ownershipConfirmed}
-              className="self-start"
+              className="self-start h-auto min-h-10 max-w-full whitespace-normal"
             >
               {stage === 'fetching' && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
               {stage === 'fetching'
@@ -853,7 +853,7 @@ export default function YoutubeMigratePage() {
               variant="glass"
               onClick={handleGetQuote}
               disabled={stage === 'quoting' || !selected.size}
-              className="self-start"
+              className="self-start h-auto min-h-10 max-w-full whitespace-normal"
             >
               {stage === 'quoting' && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
               {t(selected.size === 1 ? 'migrate.getPriceOne' : 'migrate.getPriceMany', { n: selected.size })}
@@ -877,12 +877,12 @@ export default function YoutubeMigratePage() {
             </p>
             <p className="text-lg font-semibold text-white">
               {quote.amountDhb === 0 ? (
-                t('migrate.freeCovered')
+                t(quote.creditAppliedDhb > 0 ? 'migrate.freeCovered' : 'migrate.free')
               ) : (
                 <DhbAmount value={quote.amountDhb} className="gap-1.5" />
               )}
             </p>
-            <Button variant="glass" onClick={() => handlePay(quote)} disabled={stage === 'paying'}>
+            <Button variant="glass" className="h-auto min-h-10 max-w-full whitespace-normal" onClick={() => handlePay(quote)} disabled={stage === 'paying'}>
               {stage === 'paying' && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
               {quote.amountDhb === 0 ? (
                 t('migrate.startMigration')

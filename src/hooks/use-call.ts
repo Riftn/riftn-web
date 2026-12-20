@@ -597,7 +597,7 @@ export const useCall = (): UseCallReturn => {
       // freezing silently, and end the call if it gives up for good.
       client.on('connection-state-change', (state: string, _previous: string, reason?: string) => {
         if (!current() || ownedMedia.closed) return;
-        setIsReconnecting(state === 'RECONNECTING');
+        if (state === 'RECONNECTING' || state === 'CONNECTED') setIsReconnecting(state === 'RECONNECTING');
         if (state === 'DISCONNECTED' && reason && reason !== 'LEAVE') {
           console.warn('Call connection lost', reason);
           setCallFailureReason('technical_error');

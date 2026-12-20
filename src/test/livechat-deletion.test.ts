@@ -1,0 +1,52 @@
+import { act, renderHook } from '@testing-library/react';
+import { expect, it, vi } from 'vitest';
+import { useLiveChatMessages } from '@/hooks/use-livechat';
+
+const events = vi.hoisted(() => new Map<string, (data: unknown) => void>());
+const history = vi.hoisted(() => vi.fn());
+vi.mock('@/contexts/AuthContext', () => ({ useAuth: () => ({ isAuthenticated: false }) }));
+vi.mock('@/lib/api/dehub', () => ({ getLiveChatMessages: history }));
+vi.mock('@/lib/api/dehub/socket', () => {
+  const subscribe = (name: string) => (_room: string, handler: (data: unknown) => void) => {
+    events.set(name, handler);
+    return () => events.delete(name);
+  };
+  const noop = () => () => {};
+  return {
+    getSocket: () => ({ connected: true, on: vi.fn(), off: vi.fn() }),
+    joinRoom: vi.fn(), leaveRoom: vi.fn(), debugSocketEvents: noop,
+    onLiveChatMessage: subscribe('message'), onMessageDeleted: subscribe('delete'),
+    onRoomJoined: noop, onMessageEdited: noop, onLiveChatError: noop,
+    onUserBanned: noop, onUserUnbanned: noop, onReactionUpdated: noop,
+    onStreamModeration: noop, onDownvoteUpdated: noop, onCommunityMuted: noop,
+  };
+});
+
+it('keeps a confirmed deletion out of queued arrivals and stale viewer history', async () => {
+  vi.useFakeTimers();
+  const line = { id: 'a', content: 'first', createdAt: '2026-01-01T00:00:00Z' };
+  const other = { ...line, id: 'b', content: 'second' };
+  let resolve!: (rows: typeof line[]) => void;
+  const pending = new Promise<typeof line[]>(done => { resolve = done; });
+  history.mockReturnValueOnce(pending).mockResolvedValue([line]);
+  const { result, rerender, unmount } = renderHook((room) => useLiveChatMessages(room), {
+    initialProps: 'stream:1',
+  });
+  try {
+    act(() => {
+      events.get('message')!(line);
+      events.get('message')!(other);
+      events.get('delete')!({ messageId: 'a' });
+      vi.advanceTimersByTime(20);
+    });
+    expect(result.current.messages.map(m => m.id)).toEqual(['b']);
+    await act(async () => { resolve([line, other]); });
+    expect(result.current.messages.map(m => m.id)).toEqual(['b']);
+    await act(async () => { rerender('stream:2'); });
+    expect(result.current.messages.map(m => m.id)).toEqual(['a']);
+    expect(result.current.isModerator).toBe(false);
+  } finally {
+    unmount();
+    vi.useRealTimers();
+  }
+});

@@ -417,7 +417,7 @@ export function LivePostChat({ tokenId, streamId: liveStreamId, totalViews, isOf
     ...chatMessages,
     ...moments.map((moment): SupabaseLiveChatMessage => ({
       id: `system:${moment.id}`, room_id: streamId, sender_address: moment.address || '',
-      sender_username: moment.username || null, sender_display_name: null,
+      sender_username: moment.username || null, sender_display_name: moment.displayName || null,
       sender_avatar_url: moment.avatarUrl || null,
       content: moment.type === 'follow'
         ? t('liveOverlay.newFollower', { name: personName({ username: moment.username }, _copy("copy.f541591bfa86", { defaultValue: "A viewer" })) })

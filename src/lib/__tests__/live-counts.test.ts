@@ -1,13 +1,13 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { QueryClient } from '@tanstack/react-query';
 import { mergeLiveCounts } from '@/lib/live-counts';
-import { setVoteCache, clearAllVoteCaches } from '@/lib/vote-cache';
+import { setVoteCache, getVoteCache, clearAllVoteCaches } from '@/lib/vote-cache';
 
 /**
  * The head poll's whole second job. Three properties have to hold or it does
  * more harm than the stale counts it exists to fix:
  *
- *  - it patches COUNTS and nothing else, so a background refresh can never
+ *  - it patches only counts and verified viewer reactions, so a background refresh can never
  *    reorder the timeline or re-slice it under a reader mid-scroll;
  *  - it leaves untouched items referentially identical, or every card's memo
  *    misses once a minute;
@@ -31,6 +31,45 @@ describe('mergeLiveCounts', () => {
   beforeEach(() => {
     clearAllVoteCaches();
     queryClient = new QueryClient();
+  });
+
+  it('propagates a same-count swap and removal only to the polling viewer and pinned post', () => {
+    const key = ['unified-feed', {}, 20, 'viewer'];
+    const pinned = ['pinned-post', 7];
+    const row = { tokenId: 7, isLiked: true, isDisliked: false, myReaction: 'like', isSaved: true };
+    const poll = { viewer: 'viewer', startedAt: Date.now() };
+    queryClient.setQueryData(key, feed([row]), { updatedAt: 123 });
+    queryClient.setQueryData(KEY, feed([row]));
+    queryClient.setQueryData(pinned, row);
+    mergeLiveCounts(queryClient, [{ ...row, myReaction: 'love', isSaved: false }], poll);
+    expect(itemsIn(queryClient, key)[0]).toMatchObject({ myReaction: 'love', isSaved: true });
+    expect(itemsIn(queryClient)[0]).toBe(row);
+    expect(queryClient.getQueryData(pinned)).toMatchObject({ myReaction: 'love' });
+    mergeLiveCounts(queryClient, [{ tokenId: 7, myReaction: null }, { tokenId: 8 }], poll);
+    expect(itemsIn(queryClient, key)[0].myReaction).toBe('love');
+    mergeLiveCounts(queryClient, [{ ...row, isLiked: false, myReaction: null }], poll);
+    expect(itemsIn(queryClient, key)[0]).toMatchObject({ isLiked: false, myReaction: null });
+    expect(queryClient.getQueryState(key)?.dataUpdatedAt).toBe(123);
+  });
+
+  it('protects a local write until a complete poll started after settlement', () => {
+    const key = ['unified-feed', {}, 20, 'viewer'];
+    const vote = { isLiked: true, isDisliked: false, myReaction: 'love' as const, likeCount: 1, dislikeCount: 0 };
+    queryClient.setQueryData(key, feed([{ tokenId: 7, ...vote }]));
+    const settle = setVoteCache('7', vote);
+    const rows = [{ tokenId: 7, isLiked: false, isDisliked: true, myReaction: 'dislike' }];
+    const poll = { viewer: 'viewer', startedAt: Date.now() };
+    mergeLiveCounts(queryClient, rows, poll);
+    expect(itemsIn(queryClient, key)[0].myReaction).toBe('love');
+    settle();
+    mergeLiveCounts(queryClient, rows, poll);
+    expect(getVoteCache('7')).toEqual(vote);
+    const later = { ...poll, startedAt: Date.now() + 1 };
+    mergeLiveCounts(queryClient, [{ ...rows[0], myReaction: null }], later);
+    expect(getVoteCache('7')).toEqual(vote);
+    mergeLiveCounts(queryClient, rows, later);
+    expect(getVoteCache('7')).toBeNull();
+    expect(itemsIn(queryClient, key)[0]).toMatchObject(rows[0]);
   });
 
   it('lifts counts onto the cached card', () => {

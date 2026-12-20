@@ -178,6 +178,21 @@ describe('stream gift broadcasts', () => {
     ]);
   });
 
+  it('prefers a tip display name over handles and suppresses anonymous identities', async () => {
+    const { watchStreamGifts } = await loadModule();
+    const gifts: unknown[] = [];
+    watchStreamGifts('stream-1', (gift) => gifts.push(gift));
+    const { gift } = tipFor('stream-1');
+    const meta = { ...gift.meta, displayName: 'Fan Name' };
+    const account = { username: 'handle', displayName: 'Profile Name' };
+    sockets[0].deliver('streamer.tip', { gift: { ...gift, meta, account } });
+    sockets[0].deliver('streamer.tip', { gift: { ...gift, meta } });
+    sockets[0].deliver('streamer.tip', { anonymous: true, gift: { ...gift, meta, account } });
+    expect(gifts[0]).toMatchObject({ username: 'Profile Name' });
+    expect(gifts[1]).toMatchObject({ username: 'Fan Name' });
+    expect(gifts[2]).toMatchObject({ anonymous: true, username: undefined, displayName: undefined });
+  });
+
   it('ignores a gift sent to another stream on the same socket', async () => {
     const { watchStreamGifts } = await loadModule();
     const gifts: unknown[] = [];

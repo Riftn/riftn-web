@@ -115,7 +115,7 @@ export function BuyFractionDrawer({ listing, open, onOpenChange, onSuccess }: Bu
       <DrawerContent column glass className="px-4 pb-8">
         <DrawerHeader className="px-0">
           <DrawerTitle className="text-white text-lg">
-            {listing.post_title || t('fractions.postNumber', { id: listing.token_id })}
+            {listing.post_title?.trim() || t('fractions.postNumber', { id: listing.token_id })}
           </DrawerTitle>
         </DrawerHeader>
 
@@ -142,7 +142,7 @@ export function BuyFractionDrawer({ listing, open, onOpenChange, onSuccess }: Bu
               <div className="h-14 w-14 flex-shrink-0 rounded-xl bg-white/10" />
             )}
             <span className="min-w-0 flex-1 truncate text-sm font-medium text-white">
-              {listing.post_title || t('fractions.postNumber', { id: listing.token_id })}
+              {listing.post_title?.trim() || t('fractions.postNumber', { id: listing.token_id })}
             </span>
             <span className="flex-shrink-0 rounded-xl bg-white/10 px-3 py-1.5 text-xs font-semibold text-white">
               {t('converter.viewPost')}

@@ -8,6 +8,25 @@ vi.mock('@/lib/api/dehub/stream-presence', () => ({ watchStreamJoins: mock.watch
 afterEach(() => { cleanup(); vi.clearAllMocks(); });
 
 describe('stream chat arrivals', () => {
+  it('keeps a display name through confirmation and never unmasks an anonymous tip', async () => {
+    mock.fetch.mockResolvedValue({ result: [] });
+    const { result } = renderHook(() => useStreamChatJoins('stream-a'));
+    const gift = mock.watchGifts.mock.calls[0][1];
+    const confirm = mock.watchRoom.mock.calls[0][1];
+    await act(async () => {
+      gift({ transactionHash: 'a', amount: 5, username: 'Fan Name', displayName: 'Fan Name' });
+      gift({ transactionHash: 'b', amount: 5, anonymous: true, address: 'hidden' });
+      for (const transactionHash of ['a', 'b']) {
+        confirm({ type: 'tipConfirmed', transactionHash, paidAmount: 4, address: 'x', user: { username: 'handle' } });
+      }
+    });
+    expect(result.current).toHaveLength(2);
+    expect(result.current[0]).toMatchObject({ username: 'Fan Name', giftAmount: 4 });
+    act(() => confirm({ type: 'tipConfirmed', transactionHash: 'a', paidAmount: 4, anonymous: true, address: 'hidden' }));
+    expect(result.current[0]).toMatchObject({ username: undefined, displayName: undefined, address: '' });
+    expect(result.current[1]).toMatchObject({ username: undefined, address: '', giftAmount: 4 });
+  });
+
   it('keeps the first arrival per viewer across history and reconnects', async () => {
     mock.fetch.mockResolvedValue({ result: [{ id: 'old', type: 'join', address: 'a', timestamp: '2026-01-01T00:00:00Z' }] });
     mock.watch.mockReturnValue({ leave: mock.leave });

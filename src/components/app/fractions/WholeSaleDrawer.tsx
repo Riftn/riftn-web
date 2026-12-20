@@ -174,7 +174,7 @@ export function WholeSaleDrawer({ sale: initial, open, onOpenChange }: WholeSale
               <div className="w-16 h-16 rounded-lg bg-white/5 shrink-0" />
             )}
             <div className="min-w-0">
-              <p className="text-white text-sm font-semibold truncate">{sale.post?.title || `#${sale.tokenId}`}</p>
+              <p className="text-white text-sm font-semibold truncate">{sale.post?.title?.trim() || `#${sale.tokenId}`}</p>
               <p className="text-white/60 text-xs mt-0.5">
                 {t('wholeSale.allFractions', 'All 1,000 fractions')} · <PersonName address={sale.seller} />
               </p>

@@ -219,3 +219,9 @@ html[data-theme='war'] [data-feed-nav] button.text-white svg {
     background: rgb(var(--war-hud) / 0.24) !important;
   }
 }
+
+/* Let long translations use the phone editor's horizontal scroll area. */
+html[data-theme='war'] [data-editor-tools] > :is(a, button) {
+  min-width: max-content;
+  padding-inline: 0.25rem;
+}

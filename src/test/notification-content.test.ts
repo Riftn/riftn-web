@@ -58,7 +58,7 @@ describe('notification content', () => {
   });
   it('does not invent other actors for repeated reactions by one person', () => {
     const value = localizedNotificationContent({ type: 'like', actorUsername: 'Araf', aggregatedCount: 4, latestActorNames: ['Araf'] }, translate('en'));
-    expect(value).toContain('4');
+    expect(value).toBe('Araf reacted to 4 posts');
     expect(value).not.toContain('others');
   });
   it('leaves custom and private message content to its existing renderer', () => {
