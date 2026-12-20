@@ -10,7 +10,7 @@
  * that hasn't happened yet the title flash is what's left.
  */
 
-const RING_SRC = '/sounds/ringtone.mp3';
+const RING_SRC = '/sounds/ringtone.mp3?v=2';
 /** Buzz, rest, buzz, long rest: the rhythm people read as a phone ringing. */
 const RING_BUZZ = [700, 300, 700];
 const RING_CYCLE_MS = 3000;
@@ -22,6 +22,14 @@ let savedTitle: string | null = null;
 
 function buzz() {
   try { navigator.vibrate?.(RING_BUZZ); } catch { /* no motor */ }
+}
+
+export function preloadCallRingtone(): void {
+  if (typeof window === 'undefined' || audio) return;
+  try {
+    audio = new Audio(RING_SRC);
+    audio.preload = 'auto';
+  } catch { /* Retry when a call arrives. */ }
 }
 
 export function startCallRingtone(titleLine: string): void {
@@ -45,7 +53,8 @@ export function startCallRingtone(titleLine: string): void {
 }
 
 export function stopCallRingtone(): void {
-  if (buzzTimer) clearInterval(buzzTimer);
+  if (!buzzTimer) return;
+  clearInterval(buzzTimer);
   if (titleTimer) clearInterval(titleTimer);
   buzzTimer = null;
   titleTimer = null;

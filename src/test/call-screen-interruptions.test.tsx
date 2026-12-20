@@ -6,9 +6,13 @@ const mocks = vi.hoisted(() => ({
   insert: vi.fn(), token: vi.fn(), update: vi.fn(), check: vi.fn(),
   join: vi.fn(), leave: vi.fn(), publish: vi.fn(), subscribe: vi.fn(), remove: vi.fn(),
   microphone: vi.fn(), camera: vi.fn(), handlers: {} as Record<string, (...args: any[]) => any>,
+  ring: vi.fn(), silence: vi.fn(),
   callPing: vi.fn(), callSubscription: vi.fn(), wallet: 'alice',
 }));
 vi.mock('@/lib/wallet-session', () => ({ ensureWalletSession: async () => ({ token: 'session' }) }));
+vi.mock('@/lib/call-ringtone', () => ({
+  primeCallAudio: vi.fn(), preloadCallRingtone: vi.fn(), startCallRingtone: mocks.ring, stopCallRingtone: mocks.silence,
+}));
 vi.mock('@/lib/studio/background', () => ({ startBackgroundStage: vi.fn() }));
 vi.mock('@/contexts/AuthContext', () => ({ useAuth: () => ({ walletAddress: mocks.wallet }) }));
 vi.mock('@/lib/api/dehub/core', () => ({ apiCall: mocks.apiCall, getAuthToken: () => null }));
@@ -181,6 +185,8 @@ describe('call media lifecycle', () => {
     const { result } = renderHook(useCall);
     await act(async () => { await Promise.resolve(); });
     expect(result.current.isIncoming).toBe(true);
+    expect(mocks.ring).toHaveBeenCalledTimes(1);
+    expect(mocks.ring.mock.invocationCallOrder[0]).toBeLessThan(mocks.update.mock.invocationCallOrder[0]);
     await act(async () => {
       result.current.toggleMute();
       expect(await result.current.setPlaybackDevice('speaker-device')).toBe(true);
@@ -188,6 +194,7 @@ describe('call media lifecycle', () => {
     expect(mocks.microphone).not.toHaveBeenCalled();
 
     await act(async () => { await result.current.acceptCall(); });
+    expect(mocks.silence).toHaveBeenCalledTimes(1);
     expect(microphone.setMuted).toHaveBeenCalledWith(true);
     expect(microphone.setMuted.mock.invocationCallOrder[0]).toBeLessThan(mocks.publish.mock.invocationCallOrder[0]);
     act(() => { mocks.handlers['user-joined']({ uid: 2 }); });
