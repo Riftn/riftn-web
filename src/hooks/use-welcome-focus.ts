@@ -3,7 +3,7 @@ import { startTransition, useEffect, useState } from 'react';
 export function isPhoneWelcome() {
   return typeof document !== 'undefined' && document.documentElement.dataset.phoneWelcome === 'on'
     && window.location.pathname === '/' && !window.location.search && !window.location.hash
-    && window.innerWidth < 768 && typeof IntersectionObserver !== 'undefined';
+    && typeof IntersectionObserver !== 'undefined';
 }
 
 // A tap on sign-in or a Moment should not also start the entire post feed.

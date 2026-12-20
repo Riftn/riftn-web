@@ -78,7 +78,7 @@ import "./lib/chat-own-bubble";
 // A multi-post sign-in window started from the composer reports back and closes.
 finishMultipostPopup();
 const homeEntry = /^\/(?:app\/?)?$/.test(location.pathname);
-const stagedHome = homeEntry && (window.matchMedia('(min-width: 1024px)').matches || isPhoneWelcome());
+const stagedHome = homeEntry && (isPhoneWelcome() || window.matchMedia('(min-width: 1024px)').matches);
 // Scan the stylesheet in its own task, while the route chunks load. The
 // browser can handle input between entry evaluation and the CSSOM walk.
 const themeGatesReady = new Promise<void>(resolve => setTimeout(resolve, 0))
