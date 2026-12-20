@@ -1,7 +1,7 @@
 /**
  * /app/books/new (and ?edit=<slug>): publish a book in three steps.
- * 1. Drop a manuscript (EPUB, DOCX, Markdown, text) or paste it; the server
- *    splits it into chapters you can rename, reorder or drop. Title, cover,
+ * 1. Drop a manuscript (EPUB, DOCX, Markdown, text) or paste it. Keep it
+ *    whole or find chapters you can rename, reorder or drop. Title, cover,
  *    genres, AI tick and age rating.
  * 2. How readers get it: one book, serial or free; release, free chapters,
  *    early access price and days, whole-book price, who reads free.
@@ -19,7 +19,7 @@ import { cn } from '@/lib/utils';
 import { booksApi, bookErrorText, type Book, type BookInput, type BookMode, type SplitChapter } from '@/lib/api/dehub/books';
 import { BookChip, BookCover, COVER_PALETTES, genreLabel, useBookFonts, useBooksCopy } from '@/components/app/books/BookParts';
 import { manuscriptFromBytes, manuscriptFromMarkdown, manuscriptKind, manuscriptTextName } from '@/lib/manuscript-text';
-import { splitManuscriptText } from '@/lib/manuscript-split';
+import { singleChapterManuscript, splitManuscriptText } from '@/lib/manuscript-split';
 
 const GENRES = ['fantasy', 'romance', 'scifi', 'mystery', 'thriller', 'horror', 'literary', 'nonfiction', 'poetry', 'kids'];
 const HAIRLINE = { borderColor: 'var(--kit-hairline)' } as const;
@@ -89,6 +89,7 @@ export default function BookPublishPage() {
   const [found, setFound] = useState<{ words: number; images: number } | null>(null);
   const [paste, setPaste] = useState('');
   const [pasteOpen, setPasteOpen] = useState(false);
+  const [singleChapter, setSingleChapter] = useState(false);
   const [reading, setReading] = useState(false);
   const [saving, setSaving] = useState<{ done: number; total: number } | null>(null);
   const [editing, setEditing] = useState<Book | null>(null);
@@ -119,13 +120,22 @@ export default function BookPublishPage() {
   };
 
   const pickFile = async (file: File | undefined) => {
-    if (!file) return;
+    if (!file || reading) return;
     if (!manuscriptKind(file.name)) { toast.error(tx('unreadable')); return; }
     if (file.size > MAX_BYTES) { toast.error(tx('fileTooBig')); return; }
     setFileName(file.name);
     setReading(true);
     try {
       const prepared = await prepareManuscript(file);
+      if (singleChapter) {
+        // A failed conversion leaves the original file for the automatic importer.
+        if (manuscriptKind(prepared.file.name) !== 'txt') throw new Error('unreadable');
+        const text = await prepared.file.text();
+        const result = singleChapterManuscript(text, prepared.title || file.name.replace(/\.[^.]+$/, ''));
+        if (!result.chapters.length) throw new Error('empty');
+        takeResult(result);
+        return;
+      }
       let r = await booksApi.importFile(prepared.file).catch((err: unknown) => {
         if (!/\.(txt|md|markdown)$/i.test(prepared.file.name)) throw err;
         return null;
@@ -147,6 +157,11 @@ export default function BookPublishPage() {
 
   const splitPaste = async (): Promise<boolean> => {
     if (!paste.trim()) return false;
+    if (singleChapter) {
+      setFileName('');
+      takeResult(singleChapterManuscript(paste));
+      return true;
+    }
     setReading(true);
     setFileName('');
     try {
@@ -262,6 +277,7 @@ export default function BookPublishPage() {
     <>
       {!editing ? (
         <>
+          {row(tx('singleChapter'), toggle(singleChapter, setSingleChapter, tx('singleChapter')), tx('singleChapterHint'))}
           <button
             type="button"
             onClick={() => fileRef.current?.click()}
@@ -281,7 +297,7 @@ export default function BookPublishPage() {
               <BookCover book={coverPreview} width={44} rounded={6} />
               <div className="min-w-0">
                 {fileName ? <p className="truncate text-[15px] font-semibold text-white">{fileName}</p> : null}
-                <p className="flex items-center gap-1 text-[13px] text-zinc-400"><Check className="h-3.5 w-3.5" />{tx('foundLine', { n: chapters.length, words: found.words.toLocaleString() })}</p>
+                <p className="flex items-center gap-1 text-[13px] text-zinc-400"><Check className="h-3.5 w-3.5" />{tx(chapters.length === 1 ? 'oneChapterLine' : 'foundLine', { n: chapters.length, words: found.words.toLocaleString() })}</p>
               </div>
             </div>
           ) : (
@@ -289,8 +305,8 @@ export default function BookPublishPage() {
               <button type="button" aria-expanded={pasteOpen} onClick={() => setPasteOpen((o) => !o)} className="flex min-h-[40px] w-full items-center text-left text-[14px] font-semibold text-zinc-300">{tx('orPaste')}</button>
               {pasteOpen ? (
                 <>
-                  <textarea value={paste} onChange={(e) => setPaste(e.target.value)} rows={8} placeholder={tx('pastePlaceholder')} className="mt-2 w-full rounded-[10px] bg-transparent p-3 text-[16px] text-white outline-none" style={CHIP} />
-                  <button type="button" data-kit-button="quiet" disabled={reading || !paste.trim()} onClick={() => { void splitPaste(); }} className="mt-2 !h-10 w-full">{reading ? tx('readingFile') : tx('findChapters')}</button>
+                  <textarea value={paste} onChange={(e) => setPaste(e.target.value)} rows={8} placeholder={tx(singleChapter ? 'pasteWhole' : 'pastePlaceholder')} className="mt-2 w-full rounded-[10px] bg-transparent p-3 text-[16px] text-white outline-none" style={CHIP} />
+                  <button type="button" data-kit-button="quiet" disabled={reading || !paste.trim()} onClick={() => { void splitPaste(); }} className="mt-2 !h-10 w-full">{reading ? tx('readingFile') : tx(singleChapter ? 'importText' : 'findChapters')}</button>
                 </>
               ) : null}
             </div>
