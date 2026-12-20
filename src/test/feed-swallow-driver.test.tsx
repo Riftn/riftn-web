@@ -6,11 +6,18 @@ afterEach(() => {
   cleanup(); document.body.innerHTML = ''; delete document.documentElement.dataset.theme; vi.unstubAllGlobals();
 });
 
-function fixture(timeline = false, contentTop = -100) {
+function fixture(timeline = false, contentTop = -100, measureAfterLayout = false) {
   const callbacks: FrameRequestCallback[] = [];
   vi.stubGlobal('requestAnimationFrame', vi.fn((callback: FrameRequestCallback) => { callbacks.push(callback); return callbacks.length; }));
   vi.stubGlobal('cancelAnimationFrame', vi.fn());
-  vi.stubGlobal('ResizeObserver', class { observe() {} unobserve() {} disconnect() {} });
+  let deliver!: () => void;
+  const observe = vi.fn();
+  vi.stubGlobal('ResizeObserver', class {
+    constructor(callback: () => void) { deliver = callback; }
+    observe = observe;
+    unobserve() {}
+    disconnect() {}
+  });
   document.documentElement.dataset.theme = 'system';
   const outer = document.createElement('div');
   outer.dataset.feedNavOuter = ''; outer.style.position = 'sticky'; outer.style.top = '0px'; outer.style.transform = 'none';
@@ -37,9 +44,21 @@ function fixture(timeline = false, contentTop = -100) {
   content.animate = animate as unknown as typeof content.animate;
   motion.animate = animate as unknown as typeof motion.animate;
   vi.stubGlobal('ScrollTimeline', timeline ? class {} : undefined);
-  const hook = renderHook(() => useFeedSwallowClip({ current: content }, '[data-feed-nav]'));
-  return { callbacks, content, cutLayer, animate, cancel, hook };
+  const hook = renderHook(() => useFeedSwallowClip({ current: content }, '[data-feed-nav]', [], { measureAfterLayout }));
+  return { callbacks, content, cutLayer, animate, cancel, hook, deliver, observe };
 }
+
+it('coalesces Home attribute changes into a post-layout measurement', async () => {
+  const { callbacks, content, observe, deliver } = fixture(false, -100, true);
+  const measure = vi.spyOn(content, 'getBoundingClientRect');
+  document.documentElement.dataset.theme = 'glass';
+  await Promise.resolve();
+  expect(observe).toHaveBeenCalledWith(document.documentElement);
+  expect(callbacks).toHaveLength(0);
+  expect(measure).not.toHaveBeenCalled();
+  deliver();
+  expect(measure).toHaveBeenCalled();
+});
 
 it('applies the fallback before the first paint and has no idle frame tail', () => {
   const { content, cutLayer, callbacks } = fixture();

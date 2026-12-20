@@ -145,7 +145,6 @@ export function useFeedSwallowClip(
       return `inset(${y.toFixed(2)}px ${reach > 0 ? `${-reach}px` : '0'} 0 0)`;
     };
     const schedule = () => { if (frame === null) frame = requestAnimationFrame(update); };
-    const invalidate = () => { findCut = true; schedule(); };
     // A window resize can move a fixed-width pill without resizing it.
     // Request a single post-layout observation instead of forcing layout
     // from the animation frame that also swaps the responsive navigation.
@@ -155,6 +154,17 @@ export function useFeedSwallowClip(
       viewportPending = true;
       findCut = true;
       resizeObserver.observe(document.documentElement);
+    };
+    const invalidate = () => {
+      // The Home shell changes several attributes while mounting. As with
+      // resizing, measure after the browser resolves their styles. A frame
+      // callback here would force layout before the first observer delivery.
+      if (opts.measureAfterLayout) {
+        onResize();
+        return;
+      }
+      findCut = true;
+      schedule();
     };
     const resizeObserver = new ResizeObserver(() => {
       if (viewportPending) {

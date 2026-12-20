@@ -315,9 +315,16 @@
           // LCP element — paints with the first frame instead of after the
           // bundle. Hide it exactly when HomeIntro itself would return null.
           if (location.pathname !== '/' || introDismissed || introSignedIn) d.dataset.homeIntro = 'off';
-          if (location.pathname === '/' && !location.search && !location.hash &&
-              !introDismissed && !introSignedIn && window.matchMedia('(max-width: 767px)').matches) {
-            d.dataset.phoneWelcome = 'on';
+          if (location.pathname === '/' && !location.search && !location.hash && !introDismissed && !introSignedIn) {
+            var phoneViewport = window.matchMedia('(max-width: 767px)');
+            if (phoneViewport.matches) {
+              d.dataset.phoneWelcome = 'on';
+              // Keep the boot decision current without reading layout during
+              // each module import. Once expanded, use the normal feed.
+              var leavePhone = function () { delete d.dataset.phoneWelcome; };
+              if (phoneViewport.addEventListener) phoneViewport.addEventListener('change', leavePhone, { once: true });
+              else if (phoneViewport.addListener) phoneViewport.addListener(leavePhone);
+            }
           }
           // The Moments seat (src/lib/story-shelf-seat.ts): the row of tiles,
           // or the ask bar when that is what Home showed last visit, or

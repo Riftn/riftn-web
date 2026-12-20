@@ -12,15 +12,18 @@ afterEach(() => {
 it('keeps the rail off a first phone visit and prepares it for ordinary visits', async () => {
   const rail = vi.spyOn(AppSidebar, 'preload').mockResolvedValue({ default: () => null });
   vi.stubGlobal('IntersectionObserver', class {});
+  const width = vi.fn(() => 390);
   vi.stubGlobal('innerWidth', 390);
+  Object.defineProperty(window, 'innerWidth', { configurable: true, get: width });
   document.documentElement.dataset.phoneWelcome = 'on';
   expect((await loadLayoutWithSidebar()).AppLayout).toBeDefined();
   expect(rail).not.toHaveBeenCalled();
-  vi.stubGlobal('innerWidth', 1440);
+  expect(width).not.toHaveBeenCalled();
+  delete document.documentElement.dataset.phoneWelcome;
+  width.mockReturnValue(1440);
   await loadLayoutWithSidebar();
   expect(rail).toHaveBeenCalledOnce();
-  vi.stubGlobal('innerWidth', 390);
-  delete document.documentElement.dataset.phoneWelcome;
+  width.mockReturnValue(390);
   await loadLayoutWithSidebar();
   expect(rail).toHaveBeenCalledTimes(2);
 });
