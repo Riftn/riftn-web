@@ -2,6 +2,7 @@ import React, { Suspense, lazy, useState, useEffect, useCallback, useMemo, useRe
 import { useLocation, useNavigate, useNavigationType } from 'react-router-dom';
 import { flushSync } from 'react-dom';
 import { isPhoneWelcome } from '@/hooks/use-welcome-focus';
+import { useAppTheme } from '@/contexts/ThemeContext';
 import { PenSquare, LogIn, CornerDownLeft, Eye, EyeOff } from "lucide-react";
 import LogOut from "@/components/ui/cut-icons/sign-out";
 
@@ -83,6 +84,15 @@ const menuReturns = new Map<string, { account: string | undefined; tab: string |
 export function AppSidebar(props: AppSidebarProps) {
   const location = useLocation();
   const independent = !!useImmersiveDesktop() && immersivePath(location.pathname) !== '/';
+  const { isAuthenticated } = useAuth();
+  const { theme, themeChoice } = useAppTheme();
+  const desktop = useIsDesktopViewport();
+  // The standard guest header opens sign-in directly. Its drawer is only
+  // reachable after signing in or switching to the colourful theme.
+  if (!desktop && !independent && !isAuthenticated && !props.isOpen &&
+      theme === 'system' && themeChoice !== 'colourful' && isPhoneWelcome()) {
+    return <MobileHeader isOpen={false} onOpenChange={props.onOpenChange}>{null}</MobileHeader>;
+  }
   return independent ? <ImmersiveSidebar /> : <DefaultSidebar {...props} />;
 }
 

@@ -16,7 +16,7 @@ export async function preloadHomeRoute(layout: Load, home: Load, hinted: boolean
   }
 
   // AppLayout still imports the sidebar statically. Give it a separate
-  // evaluation turn on desktop and leave recovery to the layout loader.
+  // evaluation turn and leave recovery to the layout loader.
   if (sidebar) {
     await sidebar().catch(() => undefined);
     performance.mark?.('home-sidebar-ready');
