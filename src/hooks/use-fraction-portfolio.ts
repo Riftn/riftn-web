@@ -19,6 +19,7 @@
  * it in here.
  */
 
+import { confirmedMissingPost } from '@/lib/fraction-post-status';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { getMyPosts, searchNFTs } from '@/lib/api/dehub/feed';
@@ -119,21 +120,14 @@ async function resolveBalances(
   return positions.sort((a, b) => b.balance - a.balance);
 }
 
-/**
- * Flag positions whose post was deleted.
- *
- * Deleting a post does not burn its fractions, so the balance read above still
- * finds them and they sat in the portfolio as cards that open nothing. The post
- * API answers 404 for a deleted post and only that counts: any other failure
- * leaves the position showing, so an outage never hides real holdings.
- */
+// Keep balances intact even when the underlying post is gone.
 async function markDeletedPosts(positions: PortfolioPosition[]): Promise<void> {
   const STEP = 8;
   for (let i = 0; i < positions.length; i += STEP) {
     await Promise.all(positions.slice(i, i + STEP).map(async (position) => {
       try {
         const res = await fetch(`${DEHUB_API_REQUEST_BASE}/api/nft_info/${encodeURIComponent(position.tokenId)}`);
-        if (res.status === 404) position.postDeleted = true;
+        if (await confirmedMissingPost(res, position.tokenId)) position.postDeleted = true;
       } catch {
         // Unknown is not deleted.
       }

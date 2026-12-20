@@ -24,6 +24,7 @@ import { Button } from '@/components/ui/button';
 import { AppState } from '@/components/app/AppState';
 import { FractionThumb } from './FractionThumb';
 import { useAuth } from '@/contexts/AuthContext';
+import { hasDeletedPosition } from '@/lib/fraction-post-status';
 import { useFractionPortfolio, livePositions, type PortfolioPosition } from '@/hooks/use-fraction-portfolio';
 import {
   useMyListings,
@@ -147,7 +148,9 @@ export function PortfolioTab({ part = 'all' }: { part?: 'all' | 'owned' | 'liste
   const cancelListing = useCancelListing();
   const cancelOffer = useCancelOffer();
   const deadOffers = useCloseDeadOffers(walletAddress, offers?.received);
-  const receivedOffers = (offers?.received ?? []).filter((o) => !deadOffers.has(o.id));
+  const receivedOffers = (offers?.received ?? []).filter(
+    (o) => !deadOffers.has(o.id) && !hasDeletedPosition(allPositions, o),
+  );
 
   // Fractions of a deleted post stay on-chain, but the post is gone, so the
   // portfolio leaves them out entirely.

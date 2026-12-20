@@ -52,6 +52,7 @@ function DeletePostModalBody({
       const result = await deletePost(tokenId);
       if (result.result) {
         markPostDeleted(tokenId);
+        void queryClient.invalidateQueries({ queryKey: ['fraction-portfolio'] });
         queryClient.invalidateQueries({ queryKey: ['unified-feed'] });
         queryClient.invalidateQueries({ queryKey: ['dehub-user-content'] });
         toast.success(_copy("copy.4352dab43457", { defaultValue: "Post deleted" }));
