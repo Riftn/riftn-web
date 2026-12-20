@@ -260,8 +260,7 @@ function MenuEditActions({ groups }: { groups: MenuGroup[] }) {
 
 /**
  * The Favorites tab: the starred pages in their own order (hold and drag to
- * rearrange), an Edit button that lists every page with a + to add or a tick
- * to take it off, and a hint while it's empty.
+ * rearrange) and a pencil that opens the editor.
  */
 function FavoritesPage({ group, groups, columns, gridProps }: {
   group: MenuGroup;
@@ -284,33 +283,17 @@ function FavoritesPage({ group, groups, columns, gridProps }: {
         <MobileMenuGrid {...gridProps} items={group.items} columns={columns} showHint={false} favorites />
       )}
       <Dialog open={editing} onOpenChange={setEditing}>
-        {empty ? (
-          // One slim row while empty, so the menu's own pages stay in view.
-          <DialogTrigger asChild>
-            <button
-              type="button"
-              data-menu-favorites-empty
-              data-menu-favorites-edit
-              className="flex w-full items-center gap-3 rounded-[16px] border border-dashed border-white/15 px-3 py-2.5 text-left"
-            >
-              <ThemedIcon icon="pinned" alt="" className="h-8 w-8 shrink-0 object-contain" loading="lazy" decoding="async" />
-              <span className="min-w-0 flex-1">
-                <span className="block text-[14px] font-bold text-zinc-100">{t('nav.favoritesEmptyTitle', 'Add your favorites')}</span>
-                <span className="line-clamp-2 text-[12px] leading-snug text-zinc-400">{t('nav.favoritesEmptyHint', 'Tap Edit and press + on the pages you use most, or hold any icon and drop it on the star.')}</span>
-              </span>
-              <Pencil aria-hidden className="size-4 shrink-0 text-zinc-400" strokeWidth={2} />
-            </button>
-          </DialogTrigger>
-        ) : (
-          <div className="mt-3 flex justify-center">
-            <DialogTrigger asChild>
-              <button type="button" data-kit-chip data-menu-favorites-edit>
-                <Pencil aria-hidden className="size-4" strokeWidth={2} />
-                {t('nav.favoritesEdit', 'Edit favorites')}
-              </button>
-            </DialogTrigger>
-          </div>
-        )}
+        <DialogTrigger asChild>
+          <button
+            type="button"
+            data-menu-favorites-empty={empty || undefined}
+            data-menu-favorites-edit
+            aria-label={t('nav.favoritesEdit', 'Edit favorites')}
+            className="ml-auto flex size-11 items-center justify-center rounded-full text-zinc-100 hover:bg-white/10 focus-visible:ring-2 focus-visible:ring-white"
+          >
+            <Pencil aria-hidden className="size-[18px]" strokeWidth={2} />
+          </button>
+        </DialogTrigger>
         <DialogContent aria-describedby={undefined} className="z-[112]" overlayClassName="z-[111]">
           <DialogTitle className="text-zinc-100">{t('nav.favoritesEdit', 'Edit favorites')}</DialogTitle>
           <div className="grid max-h-[60dvh] gap-3 overflow-y-auto">
