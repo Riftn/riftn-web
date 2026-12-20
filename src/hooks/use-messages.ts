@@ -56,7 +56,7 @@ import { isEncryptedContent } from '@/lib/dm-e2ee/crypto';
 import { decryptFromPeer, decryptMessageInPlace, hasIdentityFor, loadIdentity, onIdentityChange, prepareOutgoing } from '@/lib/dm-e2ee/keys';
 import { translateOutgoing } from '@/lib/dm-translate-out';
 import { openMediaPlaintext } from '@/lib/dm-e2ee/media-message';
-import { messageHistoryItems, mergeMessageHead, needsMessageHistoryRecovery, nextMessagePage, markRecentlySent, isRecentlySent, type MessageHistory } from '@/lib/dm-head';
+import { visibleDmLines, removeDmLines, mergeMessageHead, needsMessageHistoryRecovery, nextMessagePage, markRecentlySent, isRecentlySent, type MessageHistory } from '@/lib/dm-head';
 import { translateCopy as _translateCopy } from '@/i18n/copy';
 import { setChatPref } from '@/lib/api/dehub/chat-prefs';
 import { lockDhbForUsd } from '@/lib/dm-lock-price';
@@ -477,7 +477,22 @@ export function useMessages(conversationId: string | null) {
   // Flatten pages → single array, oldest first for chat display. Kept stable
   // between renders so the thread's memoised rows don't all redraw each time.
   const pages = query.data?.pages;
-  const messages: DmMessage[] = useMemo(() => messageHistoryItems(pages ?? []).reverse(), [pages]);
+  // A refresh started before deletion can still deliver the old line.
+  const removedIds = useMemo(() => new Set<string>(), [conversationId, walletAddress]);
+  const messages: DmMessage[] = useMemo(
+    () => visibleDmLines(pages ?? [], removedIds).reverse(), [pages, removedIds],
+  );
+  const dropFromThread = useCallback((ids: Set<string>) => {
+    if (!conversationId || !ids.size) return;
+    ids.forEach(id => removedIds.add(id));
+    queryClient.setQueryData<MessageHistory>(messagesKeys.messages(conversationId), old => {
+      if (!old?.pages) return old;
+      return {
+        ...old,
+        pages: old.pages.map(page => ({ ...page, items: removeDmLines(page.items, ids) })),
+      };
+    });
+  }, [conversationId, queryClient, removedIds]);
 
   // Once the encryption identity comes online (first signature on this
   // device), lines fetched before it are sitting in the cache as
@@ -699,22 +714,21 @@ export function useMessages(conversationId: string | null) {
     });
 
     const unsubDelete = onDmDeleteMessage((data) => {
+      const id = data.messageId ?? data._id;
+      if (!id || (data.dmId && data.dmId !== conversationId)) return;
+      const opened = !data.forMe && data.marker && data.destruct;
+      if (!opened) return dropFromThread(new Set([id]));
       queryClient.setQueryData(
         messagesKeys.messages(conversationId),
         (old: any) => {
           if (!old?.pages) return old;
-          const id = data._id ?? data.messageId;
           const pages = old.pages.map((page: any) => ({
             ...page,
-            // Deleted for me: gone from this chat. For everyone: the line says so.
-            items: data.forMe
-              ? page.items.filter((m: DmMessage) => m._id !== id)
-              : page.items.map((m: DmMessage) => (m._id === id
-                ? (data.marker && data.destruct
-                  // An opened view-once / on-open photo: the file goes, an "Opened" pill stays.
-                  ? { ...m, isDeleted: true, content: '', mediaUrls: [], encMedia: undefined, destruct: data.destruct }
-                  : { ...m, isDeleted: true, content: '' })
-                : m)),
+            // Only an opened private attachment leaves a receipt.
+            items: page.items.map((m: DmMessage) => m._id === id
+              ? { ...m, isDeleted: true, content: '', mediaUrls: [], encMedia: undefined, replyTo: null,
+                  original: null, destruct: { ...opened, marker: true } }
+              : m),
           }));
           return { ...old, pages };
         }
@@ -837,7 +851,7 @@ export function useMessages(conversationId: string | null) {
       unsubRevalidate();
       unsubReadReceipt();
     };
-  }, [conversationId, isAuthenticated, queryClient]);
+  }, [conversationId, isAuthenticated, queryClient, dropFromThread]);
 
   const updateReaction = useCallback(async (messageId: string, emoji: string, add: boolean) => {
     if (!conversationId || !walletAddress) return;
@@ -912,6 +926,7 @@ export function useMessages(conversationId: string | null) {
 
   return {
     messages,
+    dropFromThread,
     hasHistory: query.data !== undefined,
     isLoading: !isVirtual && !!conversationId && query.isPending,
     isError: query.isLoadingError,

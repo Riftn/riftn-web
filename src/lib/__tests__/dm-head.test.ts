@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { DmMessage } from '@/lib/api/dehub/dm';
-import { messageHistoryItems, mergeMessageHead, needsMessageHistoryRecovery, nextMessagePage, markRecentlySent, type MessageHistory, type MessagePage } from '../dm-head';
+import { removeDmLines, visibleDmLines, messageHistoryItems, mergeMessageHead, needsMessageHistoryRecovery, nextMessagePage, markRecentlySent, type MessageHistory, type MessagePage } from '../dm-head';
 
 const message = (id: string, second: number, extra = {}): DmMessage => ({
   _id: id, createdAt: new Date(second * 1000).toISOString(), isRead: false, ...extra,
@@ -53,5 +53,28 @@ describe('bounded message recovery', () => {
     const old = history(page([message('sent-reply', 5), message('a', 4)]));
     const next = mergeMessageHead(old, page([message('a', 4)], false), 7000);
     expect(messageHistoryItems(next.pages).map(m => m._id)).toEqual(['sent-reply', 'a']);
+  });
+});
+
+describe('DM deletion', () => {
+  it('removes single and bulk selections, including quoted copies, on repeated delivery', () => {
+    const target = message('a', 1, { content: 'private' });
+    const reply = message('reply', 2, { replyTo: target, content: 'kept' });
+    const items = [target, reply, message('b', 3)];
+    expect(removeDmLines(items, new Set(['a'])).map(m => m._id)).toEqual(['reply', 'b']);
+    const ids = new Set(['a', 'b']);
+    const remaining = removeDmLines(items, ids);
+    expect(remaining).toEqual([{ ...reply, replyTo: null }]);
+    expect(visibleDmLines([page(items)], ids)).toEqual(remaining);
+    expect(removeDmLines(remaining, ids)).toEqual(remaining);
+  });
+
+  it('hides old deleted rows across pages without losing opened receipts or offsets', () => {
+    const deleted = message('gone', 1, { isDeleted: true, content: 'private' });
+    const opened = message('photo', 2, { isDeleted: true, destruct: { marker: true, mode: 'view' } });
+    const reply = message('reply', 3, { replyTo: deleted });
+    const pages = [page([reply, opened]), page([deleted])];
+    expect(visibleDmLines(pages, new Set())).toEqual([{ ...reply, replyTo: null }, opened]);
+    expect(nextMessagePage(pages)).toBe(3 / 30);
   });
 });

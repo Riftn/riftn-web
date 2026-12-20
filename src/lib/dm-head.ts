@@ -11,6 +11,23 @@ export interface MessageHistory {
   pageParams: number[];
 }
 
+/** Both delete scopes remove the row here. Only the socket command differs. */
+export function removeDmLines(items: DmMessage[], ids: ReadonlySet<string>): DmMessage[] {
+  return items.filter(m => !ids.has(m._id)).map(m =>
+    m.replyTo && ids.has(m.replyTo._id) ? { ...m, replyTo: null } : m
+  );
+}
+
+/** Keep server offsets intact even when history still contains deleted rows. */
+export function visibleDmLines(pages: MessagePage[], removedIds: ReadonlySet<string>): DmMessage[] {
+  const items = messageHistoryItems(pages);
+  const removed = new Set(removedIds);
+  for (const page of pages) {
+    for (const m of page.items) if (m.isDeleted && !m.destruct?.marker) removed.add(m._id);
+  }
+  return removed.size ? removeDmLines(items, removed) : items;
+}
+
 export function messageHistoryItems(pages: MessagePage[]): DmMessage[] {
   const seen = new Set<string>();
   return pages.flatMap(page => page.items).filter(message => {
