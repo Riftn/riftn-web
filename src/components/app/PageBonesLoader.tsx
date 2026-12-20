@@ -4,6 +4,7 @@
  * placeholder that needs it. Until it lands the page's older placeholder shows.
  */
 import { useState, type ComponentType } from 'react';
+import { isPhoneWelcome, isWelcomeFocused } from '@/hooks/use-welcome-focus';
 
 type Bones = ComponentType<{ page: string; fallback: ComponentType }>;
 let Impl: Bones | null = null;
@@ -15,7 +16,7 @@ function load() {
     .then((m) => { Impl = m.PageBones; })
     .catch(() => { asked = false; });
 }
-if (typeof window !== 'undefined') {
+if (typeof window !== 'undefined' && !isPhoneWelcome() && !isWelcomeFocused()) {
   const idle = (window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number }).requestIdleCallback;
   if (idle) idle(load, { timeout: 4000 }); else window.setTimeout(load, 2500);
 }

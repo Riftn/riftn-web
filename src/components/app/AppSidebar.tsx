@@ -1,6 +1,7 @@
 import React, { Suspense, lazy, useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { useLocation, useNavigate, useNavigationType } from 'react-router-dom';
 import { flushSync } from 'react-dom';
+import { isPhoneWelcome } from '@/hooks/use-welcome-focus';
 import { PenSquare, LogIn, CornerDownLeft, Eye, EyeOff } from "lucide-react";
 import LogOut from "@/components/ui/cut-icons/sign-out";
 
@@ -200,7 +201,9 @@ function DefaultSidebar({ isOpen, onOpenChange }: AppSidebarProps) {
   }, []);
   // Only the drawer uses these tiles. Desktop has its own navigation.
   useEffect(() => {
-    if (isDesktop) return;
+    // The drawer can load on open. Idle callbacks often fire before the
+    // initial phone welcome has finished painting.
+    if (isDesktop || isPhoneWelcome()) return;
     const idle = (window as any).requestIdleCallback as ((cb: () => void) => number) | undefined;
     const id = idle ? idle(() => { void loadMenuLayout(); void loadAccountSwitcher(); }) : window.setTimeout(() => { void loadMenuLayout(); void loadAccountSwitcher(); }, 2000);
     return () => {

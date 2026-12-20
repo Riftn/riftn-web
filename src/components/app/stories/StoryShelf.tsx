@@ -7,6 +7,7 @@
  * when the shelf is quiet. A Moment pill opens the full-screen viewer.
  */
 import { useGameLobbies } from '@/hooks/use-game-lobbies';
+import { isPhoneWelcome } from '@/hooks/use-welcome-focus';
 import { lobbyFace, useLobbyDetails } from '@/components/app/arcade/LobbyDetails';
 import { lazy, Suspense, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -91,7 +92,7 @@ function VisibleStoryShelf({ dismissed, todayHidden, showCreateAboveActivity }: 
   // Fetch the viewer's code while the shelf is on screen, so the first tap opens at once.
   const hasMoments = watchable.length > 0;
   useEffect(() => {
-    if (!storiesEnabled || !hasMoments) return;
+    if (!storiesEnabled || !hasMoments || isPhoneWelcome()) return;
     if ((navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData) return;
     // A tap still loads the viewer immediately through StoriesHost. Speculative
     // work can wait if the main thread is busy handling an interaction.
