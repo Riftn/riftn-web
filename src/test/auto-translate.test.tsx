@@ -1,3 +1,4 @@
+import { articleTranslation, openArticleTranslation, takeArticleTranslation, translateArticleLines } from '@/lib/article-translation';
 /**
  * Auto-translation: what it asks for, and when.
  *
@@ -403,5 +404,52 @@ describe('auto-translate', () => {
 
     await waitFor(() => expect(invoke).toHaveBeenCalledTimes(1));
     expect(invoke).toHaveBeenCalledWith('translate-text', { body: { text: post, targetLang: 'es', public: true } });
+  });
+});
+
+describe('post articles', () => {
+  const markdown = '# Welcome\n\n**Read** [here](https://example.org/a)\n\n![Photo](https://example.org/b)\n\n```js\nhello()\n```';
+  const translated = '# Bienvenida\n\n**Lee** [aquí](https://example.org/a)\n\n![Foto](https://example.org/b)\n\n```js\nhello()\n```';
+
+  it('carries a translation request only to the matching reader once', () => {
+    openArticleTranslation('42', true);
+    expect(takeArticleTranslation('43')).toBe(false);
+    expect(takeArticleTranslation('42')).toBe(true);
+    expect(takeArticleTranslation('42')).toBe(false);
+    openArticleTranslation('42', false);
+    expect(takeArticleTranslation('42')).toBe(false);
+  });
+
+  it('keeps long paragraphs intact and rejects missing lines and injected links', async () => {
+    const body = 'long paragraph '.repeat(400);
+    const plan = articleTranslation(body);
+    const sizes: number[] = [];
+    const result = await translateArticleLines(plan.text, async text => {
+      sizes.push(text.length);
+      return { translatedText: text.replace(/long/g, 'largo') };
+    });
+    expect(sizes.length).toBeGreaterThan(1);
+    expect(Math.max(...sizes)).toBeLessThanOrEqual(3500);
+    expect(plan.restore(result.translatedText).body).toBe(body.replace(/long/g, 'largo'));
+    for (const translatedText of ['Merged', 'Hola\n[click](https://example.org)']) {
+      await expect(translateArticleLines('Hello\nWorld', async () => ({ translatedText }))).rejects.toThrow();
+    }
+  });
+
+  it('translates the heading, summary and article together and reuses the result', async () => {
+    const article = articleTranslation(markdown, 'News', 'A summary');
+    invoke.mockResolvedValue({ data: { translatedText: 'Noticias\nUn resumen\nBienvenida\nLee\naquí\nFoto' }, error: null });
+    const { useTranslation } = await import('@/components/app/TranslatableText');
+    const { result } = renderHook(() => useTranslation(article.text, false, undefined, true, undefined, true));
+    await act(async () => { await result.current.handleTranslate(); });
+    expect(invoke).toHaveBeenCalledWith('translate-text', {
+      body: { text: 'News\nA summary\nWelcome\nRead\nhere\nPhoto', targetLang: 'es', public: true },
+    });
+    expect(article.restore(result.current.translatedText)).toEqual({ title: 'Noticias', summary: 'Un resumen', body: translated });
+    act(() => result.current.handleShowOriginal());
+    expect(result.current.isTranslated).toBe(false);
+    await act(async () => { await result.current.handleTranslate(); });
+    expect(result.current.isTranslated).toBe(true);
+    expect(invoke).toHaveBeenCalledTimes(1);
   });
 });

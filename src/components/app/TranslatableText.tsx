@@ -29,6 +29,7 @@ import { autoTranslateEnabled, noteAutoOriginalTap, resetAutoOriginalStreak, set
 import { chatLineIsForeign, chatLineLanguage, chatLineMatchesLanguage } from '@/lib/chat-language-hint';
 import { noteSpeakerLanguage, speakerLanguage, subscribeSpeakerLanguages } from '@/lib/chat-speaker-language';
 import { baseLanguage, getReadLanguages, isReadLanguage, subscribeReadLanguages } from '@/lib/read-languages';
+import { translateArticleLines } from '@/lib/article-translation';
 import { takeAutoTranslateSlot } from '@/lib/auto-translate-budget';
 import { useUserLanguage, LANGUAGE_NAMES } from '@/hooks/use-user-language';
 import { recordTickerSearch } from '@/lib/ticker-search-tracker';
@@ -1149,6 +1150,7 @@ export function useTranslation(
    * shows the language they write in, their short lines translate too.
    */
   speaker?: string | null,
+  article = false,
 ) {
   const { t: _copy } = _useCopy();
   const { language: userLang } = useUserLanguage();
@@ -1194,6 +1196,7 @@ export function useTranslation(
     return () => { generationRef.current += 1; };
   }, [text, userLang]);
 
+  const articleKey = article ? (publicContent ? '-article-public' : '-article-private') : '';
   // Nothing worth sending to the translator
   const isTooShort = !hasTranslatableText(text);
 
@@ -1205,7 +1208,7 @@ export function useTranslation(
     const generation = generationRef.current;
     const current = () => generation === generationRef.current;
     const targetLang = userLang;
-    const cacheKey = `${text}-${targetLang}${isChat ? (publicContent ? '-chat-public' : '-chat-private') : ''}`;
+    const cacheKey = `${text}-${targetLang}${articleKey}${isChat ? (publicContent ? '-chat-public' : '-chat-private') : ''}`;
     const languageCode = (lang: string) => {
       const code = lang.toLowerCase().replace(/_/g, '-');
       return /^zh-(hant|tw|hk|mo)(-|$)/.test(code) ? 'zh-tw' : code.split('-')[0];
@@ -1263,7 +1266,15 @@ export function useTranslation(
     setError(null);
 
     try {
-      const data = await requestTranslation(text, targetLang, publicContent, isChat);
+      const data = article
+        ? await translateArticleLines(text, (batch, index) => {
+            if (!current()) throw new Error('Article changed');
+            if (silent && index > 0 && (!autoTranslateEnabled() || !takeAutoTranslateSlot())) {
+              throw new Error('Automatic translation paused');
+            }
+            return requestTranslation(batch, targetLang, publicContent, false);
+          })
+        : await requestTranslation(text, targetLang, publicContent, isChat);
 
       if (!data.translatedText) {
         if (!current()) return;
@@ -1329,7 +1340,7 @@ export function useTranslation(
         setIsLoading(false);
       }
     }
-  }, [text, userLang, publicContent, isChat, speaker, _copy]);
+  }, [text, userLang, publicContent, isChat, speaker, article, articleKey, _copy]);
 
   const handleTranslate = useCallback(() => {
     resetAutoOriginalStreak();
@@ -1416,7 +1427,7 @@ export function useTranslation(
     // Already known — the cache survives a reload, so this is the common case on
     // a refresh. No request to schedule, and waiting for idle would only show
     // the reader a paragraph they cannot read before swapping it out.
-    if (translationCache.has(key)) {
+    if (translationCache.has(key + articleKey)) {
       autoDoneRef.current = key;
       void translateRef.current(true);
       return;
@@ -1436,7 +1447,7 @@ export function useTranslation(
       autoDoneRef.current = key;
       return translateRef.current(true);
     });
-  }, [text, userLang, isTooShort, auto, autoEnabled, nearScreen, nearRef, readLanguages, guessedLang, speakerLang]);
+  }, [text, userLang, isTooShort, auto, autoEnabled, nearScreen, nearRef, readLanguages, guessedLang, speakerLang, articleKey]);
 
   // "Don't translate <language>" (or the settings list) took this line's
   // language: every line on screen in it goes back to the original at once.
