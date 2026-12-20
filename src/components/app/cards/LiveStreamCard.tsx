@@ -93,6 +93,12 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuPortal,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { videoPlaybackManager } from '@/lib/video-playback-manager';
@@ -2244,24 +2250,37 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
     }
   };
 
-  // The viewer's own pick between the light copy and the full stream.
+  // Above the full-bleed viewer (z-[55]) on phones.
+  const optionsClassName = cn("bg-zinc-800 border-zinc-700", immersive && "z-[60]");
+  const qualityLabels = {
+    auto: t('liveQuality.auto', 'Auto'),
+    light: t('liveQuality.saver', 'Data saver'),
+    source: t('liveQuality.source', 'Highest quality'),
+  };
   const lightOption = lightUrl && !streamEnded ? (
-    <>
-      {(['auto', 'source', 'light'] as const).map((quality) => (
-        <DropdownMenuItem
-          key={quality}
-          role="menuitemradio"
-          aria-checked={lightPick === quality}
-          onSelect={() => setLightChoice(quality)}
-          className="text-white hover:bg-zinc-700 focus:bg-zinc-700 focus:text-white cursor-pointer gap-2"
-        >
-          <VideoIcon className="w-4 h-4" />
-          <span className="flex-1">{quality === 'auto' ? t('liveQuality.auto', 'Auto')
-            : quality === 'source' ? t('liveQuality.source', 'Highest quality') : t('liveQuality.saver', 'Data saver')}</span>
-          {lightPick === quality && <CheckIcon className="w-4 h-4" />}
-        </DropdownMenuItem>
-      ))}
-    </>
+    <DropdownMenuSub>
+      <DropdownMenuSubTrigger className="text-white focus:bg-zinc-700 data-[state=open]:bg-zinc-700 cursor-pointer gap-2">
+        <VideoIcon className="w-4 h-4" />
+        <span>{t('music.quality', 'Quality')}</span>
+        <span className="text-zinc-300">{qualityLabels[lightPick]}</span>
+      </DropdownMenuSubTrigger>
+      <DropdownMenuPortal>
+        <DropdownMenuSubContent className={optionsClassName}>
+          <DropdownMenuRadioGroup value={lightPick}>
+            {(['auto', 'light', 'source'] as const).map((quality) => (
+              <DropdownMenuRadioItem
+                key={quality}
+                value={quality}
+                onSelect={() => setLightChoice(quality)}
+                className="text-white focus:bg-zinc-700 focus:text-white cursor-pointer"
+              >
+                {qualityLabels[quality]}
+              </DropdownMenuRadioItem>
+            ))}
+          </DropdownMenuRadioGroup>
+        </DropdownMenuSubContent>
+      </DropdownMenuPortal>
+    </DropdownMenuSub>
   ) : null;
 
   const chatOverlayOption = canToggleChatOverlay ? (
@@ -2297,8 +2316,6 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
     </DropdownMenuTrigger>
   );
 
-  // Above the full-bleed viewer (z-[55]) on phones.
-  const optionsClassName = cn("bg-zinc-800 border-zinc-700", immersive && "z-[60]");
   const optionsMenu = !walletAddress && (canToggleChatOverlay || lightOption) ? (
     <DropdownMenu>
       {optionsTrigger}
