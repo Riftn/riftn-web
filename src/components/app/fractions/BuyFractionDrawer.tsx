@@ -21,7 +21,7 @@ import { tokenLabel } from '@/lib/token-label';
  * before a trade row exists — nothing computed in this file is signed.
  */
 
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useStableNavigate } from '@/hooks/use-stable-navigate';
 import { DhbCoin } from '@/components/app/DhbAmount';
@@ -33,7 +33,8 @@ import Gift from "@/components/ui/cut-icons/gifts";
 import Info from "@/components/ui/cut-icons/information";
 
 import { toast } from 'sonner';
-import { useFractionPurchase, type FractionQuote } from '@/hooks/use-fraction-checkout';
+import { useFractionPurchaseGuard } from '@/hooks/use-fraction-purchase-guard';
+import { useFractionPurchase } from '@/hooks/use-fraction-checkout';
 import { useSellerStats, TOTAL_FRACTIONS, type FractionListing } from '@/hooks/use-fraction-marketplace';
 import { useTokenPrices } from '@/hooks/use-token-prices';
 import { useAuth } from '@/contexts/AuthContext';
@@ -53,18 +54,18 @@ export function BuyFractionDrawer({ listing, open, onOpenChange, onSuccess }: Bu
   const { walletAddress, openLoginModal } = useAuth();
   const navigate = useStableNavigate();
   const [quantity, setQuantity] = useSurfaceDraft("src/components/app/fractions/BuyFractionDrawer.tsx:quantity", 1, listing?.id ?? null);
-  const [quote, setQuote] = useState<FractionQuote | null>(null);
   const { getQuote, buy, claim } = useFractionPurchase();
   const { data: sellerStats } = useSellerStats(listing?.seller_address);
   const { data: prices } = useTokenPrices();
   const dhbUsd = prices?.DHB ?? 0;
 
-  const available = listing ? listing.quantity - listing.filled_quantity : 0;
+  const { available, checking, quote, setQuote, canSubmit, submit } =
+    useFractionPurchaseGuard(open ? listing : null, walletAddress, quantity);
+  const busy = checking || buy.isPending || claim.isPending;
 
   useEffect(() => {
-    if (!open) return;
-    setQuantity.initialize(Math.min(available, Math.max(1, available)));
-    setQuote(null);
+    if (!open || !listing) return;
+    setQuantity.initialize(Math.max(1, listing.quantity - listing.filled_quantity));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, listing?.id, setQuantity]);
 
@@ -81,7 +82,11 @@ export function BuyFractionDrawer({ listing, open, onOpenChange, onSuccess }: Bu
     }, 250);
     return () => { cancelled = true; clearTimeout(timer); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, listing?.id, quantity, available]);
+  }, [open, listing?.id, listing?.price_per_fraction, quantity, available, walletAddress]);
+
+  useEffect(() => {
+    if (available > 0 && quantity > available) setQuantity(available);
+  }, [available, quantity, setQuantity]);
 
   if (!listing) return null;
 
@@ -92,6 +97,7 @@ export function BuyFractionDrawer({ listing, open, onOpenChange, onSuccess }: Bu
   const displayTotal = quote?.dhbAmount ?? quantity * listing.price_per_fraction;
 
   const handleBuy = async () => {
+    if (!open || busy || isMine || !canSubmit) return;
     // Signed out is a normal state on this page — the quote is public so the
     // price is already on screen. Open the login modal rather than scolding
     // someone with a toast for not being logged in yet.
@@ -99,10 +105,11 @@ export function BuyFractionDrawer({ listing, open, onOpenChange, onSuccess }: Bu
       openLoginModal();
       return;
     }
-    if (!quote) return;
     try {
-      if (free) await claim.mutateAsync({ listingId: listing.id, quantity });
-      else await buy.mutateAsync(quote);
+      const done = await submit(q => free
+        ? claim.mutateAsync({ listingId: listing.id, quantity })
+        : buy.mutateAsync(q));
+      if (!done) return;
       onOpenChange(false);
       onSuccess?.();
     } catch {
@@ -162,11 +169,12 @@ export function BuyFractionDrawer({ listing, open, onOpenChange, onSuccess }: Bu
                 max={Math.max(1, available)}
                 step={1}
                 onValueChange={([v]) => setQuantity(v)}
-                disabled={isMine || available === 0}
+                disabled={isMine || busy || !available}
                 className="flex-1"
               />
               <input
                 type="number"
+                disabled={isMine || busy || !available}
                 min={1}
                 max={available}
                 value={quantity || ''}
@@ -252,17 +260,10 @@ export function BuyFractionDrawer({ listing, open, onOpenChange, onSuccess }: Bu
 
           <Button
             onClick={handleBuy}
-            disabled={
-              isMine ||
-              !quote ||
-              buy.isPending ||
-              claim.isPending ||
-              quote.paymentsFrozen ||
-              available === 0
-            }
+            disabled={isMine || busy || !canSubmit}
             className="w-full bg-white/10 hover:bg-white/20 text-white border border-white/20 disabled:opacity-40"
           >
-            {buy.isPending || claim.isPending ? (
+            {busy ? (
               <><Loader2 className="w-4 h-4 mr-2 animate-spin" />{free ? t('fractions.claiming') : t('fractions.paying')}</>
             ) : isMine ? (
               t('fractions.ownListing')
