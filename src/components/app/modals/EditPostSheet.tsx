@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { Loader2, X } from 'lucide-react';
 import { OverlayOpenTracker } from '@/lib/overlay-open';
@@ -95,6 +95,25 @@ export function EditPostSheet({
     };
   }, [mounted]);
 
+  // Safari can finish revealing the field before the list shrinks above
+  // Save. Adjust only this list, leaving the page and the selection alone.
+  const bodyRef = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const body = bodyRef.current;
+    if (!open || !box?.keyboard || !body) return;
+    const reveal = () => {
+      const field = document.activeElement;
+      if (!field || !body.contains(field) || !field.matches('#edit-title, #edit-description')) return;
+      const bounds = body.getBoundingClientRect();
+      const rect = field.getBoundingClientRect();
+      if (rect.top < bounds.top) body.scrollTop -= bounds.top - rect.top;
+      else if (rect.bottom > bounds.bottom) body.scrollTop += Math.min(rect.top - bounds.top, rect.bottom - bounds.bottom);
+    };
+    reveal();
+    body.addEventListener('focusin', reveal);
+    return () => body.removeEventListener('focusin', reveal);
+  }, [open, box?.keyboard, box?.height]);
+
   // The page behind does not scroll while the sheet is up.
   useEffect(() => {
     if (!mounted) return;
@@ -165,7 +184,7 @@ export function EditPostSheet({
             </button>
           ))}
         </div>
-        <div data-ep-body className="min-h-0 flex-1 overflow-y-auto overscroll-contain pb-4">
+        <div ref={bodyRef} data-ep-body className="min-h-0 flex-1 overflow-y-auto overscroll-contain pb-4">
           {/* Keyed by tab, so each one fades in where the last one was. */}
           <div key={current?.id} role="tabpanel" data-ep-panel>
             {current?.content}
