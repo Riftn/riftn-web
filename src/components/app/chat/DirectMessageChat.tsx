@@ -1712,6 +1712,9 @@ const MessageBubble = memo(function MessageBubble({
           // An opened view-once / on-open photo: the file is gone, the pill stays for both.
           <OpenedBubble kind={message.destruct.kind} mine={isOwnMessage} openedAt={message.destruct.openedAt} onCameraFile={cameraFile} />
         )}
+        {message.isDeleted && !message.destruct?.marker && (
+          <div className={`inline-block rounded-xl px-4 py-2 border border-white/[0.10] text-zinc-500 text-sm italic ${isOwnMessage ? 'rounded-br-sm' : 'rounded-bl-sm'}`}>{_copy("copy.7e94d4b9a46b", { defaultValue: "Message deleted" })}</div>
+        )}
         {/* Encrypted on another device's key — never show the envelope */}
         {!message.isDeleted && !ownPrivatePhoto && message.undecryptable && (
           <div className={`inline-flex items-center gap-1.5 rounded-xl px-4 py-2 border border-white/[0.10] text-zinc-500 text-sm italic ${isOwnMessage ? 'rounded-br-sm' : 'rounded-bl-sm'}`}>
@@ -3063,7 +3066,7 @@ export function DirectMessageChat({ conversation, onBack, fullscreen = false, in
     if (!resolvedConversationId) return;
     try {
       await (scope === 'everyone' ? emitDeleteMessage : emitHideMessage)(resolvedConversationId, target._id);
-      dropFromThread(new Set([target._id]));
+      dropFromThread(new Set([target._id]), scope === 'me');
     } catch {
       toast.error(_copy('msgMenu.deleteFailed', { defaultValue: 'Could not delete the message' }));
     }
@@ -3156,7 +3159,7 @@ export function DirectMessageChat({ conversation, onBack, fullscreen = false, in
     const send = forEveryone ? emitDeleteMessage : emitHideMessage;
     const results = await Promise.allSettled(pickedList.map((m) => send(resolvedConversationId, m._id)));
     const gone = new Set(pickedList.filter((_, i) => results[i].status === 'fulfilled').map((m) => m._id));
-    dropFromThread(gone);
+    dropFromThread(gone, !forEveryone);
     if (gone.size === pickedList.length) {
       toast.success(_copy('msgSelect.deleted', { defaultValue: 'Deleted {{count}} messages', count: gone.size }));
       setPickedMsgs(null);

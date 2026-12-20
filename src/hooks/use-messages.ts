@@ -480,20 +480,21 @@ export function useMessages(conversationId: string | null) {
   const pages = query.data?.pages;
   // Ignore late uploads and refreshes started before this account deleted a line.
   const removedIds = useMemo(() => new Set<string>(), [conversationId, walletAddress]);
+  const deletedIds = useMemo(() => new Set<string>(), [conversationId, walletAddress]);
   const messages: DmMessage[] = useMemo(
-    () => visibleDmLines(pages ?? [], removedIds).reverse(), [pages, removedIds],
+    () => visibleDmLines(pages ?? [], removedIds, deletedIds).reverse(), [pages, removedIds, deletedIds],
   );
-  const dropFromThread = useCallback((ids: Set<string>, opened?: DmDestruct) => {
+  const dropFromThread = useCallback((ids: Set<string>, remove: boolean, opened?: DmDestruct) => {
     if (!conversationId || !ids.size) return;
-    if (!opened) ids.forEach(id => removedIds.add(id));
+    if (!opened) ids.forEach(id => (remove ? removedIds : deletedIds).add(id));
     queryClient.setQueryData<MessageHistory>(messagesKeys.messages(conversationId), old => {
       if (!old?.pages) return old;
       return {
         ...old,
-        pages: old.pages.map(page => ({ ...page, items: deleteDmLines(page.items, ids, opened) })),
+        pages: old.pages.map(page => ({ ...page, items: deleteDmLines(page.items, ids, remove, opened) })),
       };
     });
-  }, [conversationId, queryClient, removedIds]);
+  }, [conversationId, queryClient, removedIds, deletedIds]);
 
   // Once the encryption identity comes online (first signature on this
   // device), lines fetched before it are sitting in the cache as
@@ -717,7 +718,7 @@ export function useMessages(conversationId: string | null) {
       const id = data.messageId ?? data._id;
       if (!id || (data.dmId && data.dmId !== conversationId)) return;
       const opened = !data.forMe && data.marker && data.destruct ? data.destruct : undefined;
-      dropFromThread(new Set([id]), opened);
+      dropFromThread(new Set([id]), !!data.forMe || (data.reason === 'destruct' && !opened), opened);
     });
 
     const unsubDestructOpened = onDmDestructOpened(({ dmId, messageId, openedAt }) => {
