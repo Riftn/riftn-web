@@ -45,7 +45,9 @@ export function NebulaBackground() {
     const handleResize = createResizeHandler(camera, renderer);
     const onResize = () => {
       handleResize();
-      if (prefersReducedMotion) {
+      // Resizing clears the drawing buffer. Repaint the current frame even
+      // when paused, without advancing the camera or particles.
+      if (!renderer.getContext().isContextLost()) {
         renderer.render(scene, camera);
       }
     };

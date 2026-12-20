@@ -76,7 +76,7 @@ export function BookCover({ book, width, className, style, rounded = 8 }: {
     <span
       data-book-cover
       aria-hidden
-      className={cn('relative block shrink-0 overflow-hidden', className)}
+      className={cn('relative block shrink-0 overflow-hidden lg:text-start', className)}
       style={{ width, height, borderRadius: rounded, background: `linear-gradient(180deg, ${p.top}, ${p.bottom})`, ...style }}
     >
       {book.coverUrl ? (

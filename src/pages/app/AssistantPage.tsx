@@ -530,6 +530,10 @@ function AssistantPageForAccount() {
   const [skillsHubOpen, setSkillsHubOpen] = useState(false);
 
   // Handle preset hash (?/# from /creator tiles): e.g. #preset=image | poster | skills | video | song | edit | chat
+  // Assistant stays mounted between visits. Router pushes skip hashchange,
+  // and repeated Image Edit clicks have the same hash but distinct keys.
+  const location = useLocation();
+  const editPresetKey = location.hash === '#preset=edit' ? location.key : null;
   useEffect(() => {
     let currentPreset = 0;
     const applyPreset = () => {
@@ -614,7 +618,7 @@ function AssistantPageForAccount() {
     window.addEventListener('hashchange', applyPreset);
     return () => { currentPreset++; window.removeEventListener('hashchange', applyPreset); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [setInput]);
+  }, [setInput, editPresetKey]);
   // AI Tools state
   const [aiToolPaywallOpen, setAiToolPaywallOpen] = useState(false);
   const [selectedAiToolId, setSelectedAiToolId] = useState<string>('minimax-music');

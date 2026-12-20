@@ -115,6 +115,10 @@ export function DeleteMessageDialog({
   return (
     <AlertDialog open={open && saved === 'ask'} onOpenChange={onOpenChange}>
       <AlertDialogContent
+        onOverlayClick={(event) => {
+          event.stopPropagation();
+          onOpenChange(false);
+        }}
         data-msg-delete-dialog={wholeChat ? 'chat' : 'message'}
         data-msg-menu
         data-msg-menu-surface

@@ -31,8 +31,16 @@ interface FeedLinkPreviewsProps {
  * Outside links only — Riftn links are rendered as entity cards instead — and
  * none the poster closed the preview for.
  */
-function externalUrls(text: string, hidden?: string[]): string[] {
-  return extractUrlsFromText(text).filter((url) => !parseDehubLink(url) && !hidden?.includes(url));
+function firstExternalUrl(text: string, hidden?: string[]): string | undefined {
+  return extractUrlsFromText(text).find((url) => {
+    if (hidden?.includes(url) || parseDehubLink(url)) return false;
+    // Text extraction accepts out-of-range ports that would throw when the card reads the host.
+    try {
+      return !!new URL(url).hostname;
+    } catch {
+      return false;
+    }
+  });
 }
 
 function knownPreviews(url: string | undefined): Map<string, LinkPreviewData> {
@@ -41,7 +49,7 @@ function knownPreviews(url: string | undefined): Map<string, LinkPreviewData> {
 }
 
 export function FeedLinkPreviews({ text, hidden }: FeedLinkPreviewsProps) {
-  const url = externalUrls(text, hidden)[0];
+  const url = firstExternalUrl(text, hidden);
   // A link this session already read comes back at full size on the first
   // paint, with no entrance animation: feed cards unmount far off screen and
   // mount again on the way back, and a skeleton that grew into the card moved
@@ -85,8 +93,7 @@ export function FeedLinkPreviews({ text, hidden }: FeedLinkPreviewsProps) {
     return () => { cancelled = true; };
   }, [url, refreshes]);
 
-  const urls = externalUrls(text, hidden);
-  if (urls.length === 0) return null;
+  if (!url) return null;
 
   const visiblePreviews = [...previews.values()];
 

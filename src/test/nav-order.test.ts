@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { applyNavOrder, mergeNavOrder, sanitiseNavOrder } from '@/lib/nav-order';
+import { applyMenuOrder, applyNavOrder, mergeMenuOrder, mergeNavOrder, sanitiseNavOrder } from '@/lib/nav-order';
 import { NAV_ITEMS } from '@/constants/app.constants';
 import { navItemId } from '@/components/app/navigation/nav-item-id';
 
@@ -28,6 +28,20 @@ describe('nav order', () => {
   it('sanitises junk from the account blob', () => {
     expect(sanitiseNavOrder(['a', 'a', 3, '', null, 'b'])).toEqual(['a', 'b']);
     expect(sanitiseNavOrder('nope')).toEqual([]);
+  });
+
+  it.each([
+    ['My Files', 'myFiles.title', 'Books'],
+    ['Friends', 'network.friends', 'Events'],
+    ['Music', 'nav.music', 'Books'],
+  ])('keeps %s in the same position in the desktop grid and iOS drawer', (label, drawerId, neighbour) => {
+    const item = NAV_ITEMS.find((row) => row.label === label)!;
+    const other = NAV_ITEMS.find((row) => row.label === neighbour)!;
+    const web = [navItemId(other), navItemId(item)];
+    const drawer = [navItemId(other), drawerId];
+    expect(applyMenuOrder([item, other], drawer, navItemId)).toEqual([other, item]);
+    expect(applyMenuOrder([item, other], web, navItemId)).toEqual([other, item]);
+    expect(mergeMenuOrder([drawerId, 'hidden', ...web], web)).toEqual([...drawer, 'hidden']);
   });
 
   it('gives every menu destination its own id', () => {

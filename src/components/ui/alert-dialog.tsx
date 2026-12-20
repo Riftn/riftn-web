@@ -39,8 +39,8 @@ AlertDialogOverlay.displayName = AlertDialogPrimitive.Overlay.displayName;
 
 const AlertDialogContent = React.forwardRef<
   React.ElementRef<typeof AlertDialogPrimitive.Content>,
-  React.ComponentPropsWithoutRef<typeof AlertDialogPrimitive.Content> & { overlayClassName?: string }
->(({ className, overlayClassName, ...props }, ref) => {
+  React.ComponentPropsWithoutRef<typeof AlertDialogPrimitive.Content> & { overlayClassName?: string; onOverlayClick?: React.MouseEventHandler<HTMLDivElement> }
+>(({ className, overlayClassName, onOverlayClick, ...props }, ref) => {
   const present = React.useContext(OverlayContentPresent);
   const surfaceRef = useOverlayExitRef(ref);
   if (!present) return null;
@@ -48,7 +48,7 @@ const AlertDialogContent = React.forwardRef<
   <AlertDialogPortal>
     {/* Register in the global overlay count so sticky navs hide (lib/overlay-open). */}
     <OverlayOpenTracker />
-    <AlertDialogOverlay className={overlayClassName} />
+    <AlertDialogOverlay className={overlayClassName} onClick={onOverlayClick} />
     <AlertDialogPrimitive.Content
       ref={surfaceRef}
       className={cn(

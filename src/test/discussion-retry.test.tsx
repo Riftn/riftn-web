@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { useRequestCommentScroll } from '@/components/app/features/useRequestCommentScroll';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { ThreadedComments, type ThreadedCommentsProps } from '@/components/app/comments/ThreadedComments';
 import type { ThreadedComment } from '@/lib/comment-threads';
@@ -27,7 +28,7 @@ vi.mock('@/lib/feed-utils', () => ({ formatTimeAgo: () => 'now' }));
 vi.mock('@/components/app/cards/CommentsSection', async () => {
   const { createContext } = await import('react');
   return {
-    PostCommentRow: ({ comment }: { comment: { text: string } }) => <p>{comment.text}</p>,
+    PostCommentRow: ({ comment }: { comment: { id: string; text: string } }) => <p data-comment-id={comment.id}>{comment.text}</p>,
     CommentCreatorContext: createContext(null),
   };
 });
@@ -36,7 +37,8 @@ vi.mock('@/components/app/chat/EmojiGifPicker', () => ({ EmojiGifPicker: () => n
 vi.mock('@/components/app/audio/VoiceStripPlayer', () => ({ VoiceStripPlayer: () => null }));
 vi.mock('@/lib/comment-threads', () => ({ countThreadComments: (threads: any[] | undefined) => threads?.reduce((sum, thread) => sum + 1 + thread.replies.length, 0) ?? 0 }));
 
-const { invoke } = vi.hoisted(() => ({ invoke: vi.fn() }));
+const { invoke, reveal } = vi.hoisted(() => ({ invoke: vi.fn(), reveal: vi.fn() }));
+vi.mock('@/lib/focus-scroll', () => ({ bringIntoView: reveal }));
 vi.mock('@/integrations/supabase/client', () => ({ supabase: { functions: { invoke } } }));
 vi.mock('@/i18n', () => ({ SUPPORTED_LANGUAGES: [{ code: 'en', nativeName: 'English' }, { code: 'es', nativeName: 'Español' }, { code: 'fr', nativeName: 'Français' }] }));
 afterEach(() => { cleanup(); localStorage.removeItem('riftn.chat.translateTo'); localStorage.removeItem('riftn.requests.translateTo'); invoke.mockReset(); });
@@ -47,6 +49,40 @@ const base: ThreadedCommentsProps<ThreadedComment> = {
   labels: { addComment: 'Add a comment', writeReply: 'Reply', reply: 'Reply', replyingTo: name => name,
     edited: 'Edited', empty: 'No comments yet', showMoreReplies: () => 'More' },
 };
+
+describe('Requests comment links', () => {
+  const comment: ThreadedComment = { id: 'target', wallet_address: '0xauthor', username: 'author', avatar: null,
+    content: 'Linked comment', created_at: '2026-10-28T00:00:00Z', parent_id: null, updated_at: null,
+    reactionCounts: {}, likes: 0, dislikes: 0, myReaction: null };
+
+  function Board({ link, open = true, loading = false }: { link: string; open?: boolean; loading?: boolean }) {
+    const scrollToComment = useRequestCommentScroll(link, comment.id);
+    return open ? <ThreadedComments key={link} {...base} isError={false} focusCommentId={comment.id} scrollToComment={scrollToComment}
+      threads={loading ? undefined : [{ comment, replies: [] }]} isLoading={loading} /> : null;
+  }
+
+  afterEach(() => { vi.unstubAllGlobals(); reveal.mockClear(); });
+
+  it('leaves the reader in place when a linked row loads after a wheel event', () => {
+    vi.stubGlobal('CSS', { escape: (id: string) => id });
+    const view = render(<Board link="first" loading />);
+    fireEvent.wheel(window);
+    view.rerender(<Board link="first" />);
+    expect(screen.getByText('Linked comment')).toBeVisible();
+    expect(reveal).not.toHaveBeenCalled();
+  });
+
+  it('scrolls once on arrival and again only on a fresh link', () => {
+    vi.stubGlobal('CSS', { escape: (id: string) => id });
+    const view = render(<Board link="first" />);
+    expect(reveal).toHaveBeenCalledWith(screen.getByText('Linked comment'));
+    view.rerender(<Board link="first" open={false} />);
+    view.rerender(<Board link="first" />);
+    expect(reveal).toHaveBeenCalledOnce();
+    view.rerender(<Board link="second" />);
+    expect(reveal).toHaveBeenCalledTimes(2);
+  });
+});
 
 describe('discussion read failures', () => {
   it('offers retry instead of claiming a failed read is empty, and keeps the draft', () => {

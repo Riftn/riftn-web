@@ -41,3 +41,14 @@ describe('closed link previews', () => {
     expect(textCardOf({ content: 'read https://example.com/a', hiddenLinkPreviews: ['https://example.com/a'] })).toBeNull();
   });
 });
+
+it('skips an invalid port and renders the next visible feed preview', async () => {
+  const valid = 'https://example.org:8443/post';
+  const hidden = 'https://example.com/hidden';
+  const { findByRole } = render(
+    <MemoryRouter>
+      <FeedLinkPreviews text={`https://example.com:99999/post ${hidden} ${valid}`} hidden={[hidden]} />
+    </MemoryRouter>,
+  );
+  expect(await findByRole('link')).toHaveAttribute('href', valid);
+});

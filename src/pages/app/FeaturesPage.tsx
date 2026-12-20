@@ -98,6 +98,7 @@ import {
   MAX_FEATURE_ATTACHMENT_BYTES,
 } from '@/lib/feature-attachments';
 import { z } from 'zod';
+import { useRequestCommentScroll } from '@/components/app/features/useRequestCommentScroll';
 import { FeatureRequestComments } from '@/components/app/features/FeatureRequestComments';
 import { FeatureDeviceInfo } from '@/components/app/features/FeatureDeviceInfo';
 import { TopBuildersCard } from '@/components/app/features/TopBuildersCard';
@@ -318,6 +319,7 @@ function FeatureCard({
   voteDisabled,
   defaultCommentsOpen = false,
   focusCommentId = null,
+  scrollToComment,
 }: {
   feature: FeatureRequest;
   authorDisplayName?: string | null;
@@ -328,6 +330,7 @@ function FeatureCard({
   defaultCommentsOpen?: boolean;
   /** The comment that deep link was about, ringed once the thread is open. */
   focusCommentId?: string | null;
+  scrollToComment?: (row: Element) => void;
 }) {
   const { t: _copy } = _useCopy();
   const { t } = useI18n();
@@ -690,7 +693,8 @@ function FeatureCard({
                         onClick={item.remove}
                         disabled={editMutation.isPending}
                         aria-label={t('features.removeAttachment', 'Remove attachment')}
-                        className="absolute top-0.5 right-0.5 w-5 h-5 rounded-full bg-black/70 text-white text-xs leading-none flex items-center justify-center"
+                        data-keep-dark
+                        className="absolute top-0.5 right-0.5 w-5 h-5 rounded-full bg-black/80 ring-1 ring-white/50 text-white text-xs leading-none flex items-center justify-center"
                       >×</button>
                     </div>
                   ))}
@@ -814,6 +818,7 @@ function FeatureCard({
                 featureTitle={feature.title}
                 featureAuthorAddress={feature.author_wallet_address}
                 focusCommentId={focusCommentId}
+                scrollToComment={scrollToComment}
                 isPrivate={!!feature.is_private}
               />
             </motion.div>
@@ -1315,6 +1320,7 @@ function BuildBoard() {
   const focusedRequestId = searchParams.get('request') ?? searchParams.get('feature');
   const { data: focusedRequest } = useFeatureRequest(authorWallet ? undefined : focusedRequestId);
   const focusedCommentId = searchParams.get('comment');
+  const scrollToComment = useRequestCommentScroll(locationKey, focusedCommentId);
   // A comment link implies the thread should be open, whether or not the row
   // that wrote the URL also said so.
   const focusedCommentsOpen = searchParams.get('comments') === '1' || !!focusedCommentId;
@@ -1562,7 +1568,7 @@ function BuildBoard() {
             ref={setPageTabRef('requests')}
             onClick={() => openTab('requests')}
             role="tab" aria-selected={activeTab === 'requests'}
-            className={`relative z-10 flex-auto sm:flex-1 px-1.5 py-2 whitespace-nowrap rounded-lg text-sm font-medium transition-colors duration-300 flex items-center justify-center gap-1.5 ${
+            className={`relative z-10 flex-auto sm:flex-1 px-1.5 py-2 whitespace-nowrap rounded-lg text-sm font-medium transition-colors duration-300 active:opacity-70 flex items-center justify-center gap-1.5 ${
               activeTab === 'requests' ? 'text-white' : 'text-zinc-500 hover:text-zinc-300'
             }`}
           >
@@ -1578,7 +1584,7 @@ function BuildBoard() {
             ref={setPageTabRef('shipping')}
             onClick={() => openTab('shipping')}
             role="tab" aria-selected={activeTab === 'shipping'}
-            className={`relative z-10 flex-auto sm:flex-1 px-1.5 py-2 whitespace-nowrap rounded-lg text-sm font-medium transition-colors duration-300 flex items-center justify-center gap-1.5 ${
+            className={`relative z-10 flex-auto sm:flex-1 px-1.5 py-2 whitespace-nowrap rounded-lg text-sm font-medium transition-colors duration-300 active:opacity-70 flex items-center justify-center gap-1.5 ${
               activeTab === 'shipping' ? 'text-white' : 'text-zinc-500 hover:text-zinc-300'
             }`}
           >
@@ -1595,7 +1601,7 @@ function BuildBoard() {
             ref={setPageTabRef('shipped')}
             onClick={() => openTab('shipped')}
             role="tab" aria-selected={activeTab === 'shipped'}
-            className={`relative z-10 flex-auto sm:flex-1 px-1.5 py-2 whitespace-nowrap rounded-lg text-sm font-medium transition-colors duration-300 flex items-center justify-center gap-1.5 ${
+            className={`relative z-10 flex-auto sm:flex-1 px-1.5 py-2 whitespace-nowrap rounded-lg text-sm font-medium transition-colors duration-300 active:opacity-70 flex items-center justify-center gap-1.5 ${
               activeTab === 'shipped' ? 'text-white' : 'text-zinc-500 hover:text-zinc-300'
             }`}
           >
@@ -1773,6 +1779,7 @@ function BuildBoard() {
               voteDisabled={voteMutation.isPending}
               defaultCommentsOpen={focusedCommentsOpen}
               focusCommentId={focusedCommentId}
+              scrollToComment={scrollToComment}
             />
           </SharedTranslationProvider>
         </div>

@@ -170,7 +170,7 @@
 .call-btn { display: grid; place-items: center; width: 60px; height: 60px; border-radius: 999px; border: 0; background: var(--cs-glass-2); color: var(--cs-fg); transition: transform 0.12s ease, background-color 0.15s ease; }
 .call-btn:hover { background: color-mix(in srgb, var(--cs-fg) 24%, transparent); }
 .call-btn:not(:disabled):active { transform: scale(0.94); }
-.call-btn:disabled { opacity: 0.38; }
+.call-btn:disabled:not([aria-busy="true"]) { opacity: 0.38; }
 .call-btn[data-solid="true"] { background: var(--cs-fg); color: var(--cs-on-fg); }
 .call-btn[data-dimmed="true"] { color: color-mix(in srgb, var(--cs-fg) 55%, transparent); }
 .call-ctl[data-dimmed="true"] > span { opacity: 0.7; }

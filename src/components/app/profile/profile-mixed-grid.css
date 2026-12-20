@@ -542,6 +542,10 @@ html[data-theme='war'] [data-profile-mixed-grid] { --pmg-soft-a: #4fe3e0; --pmg-
     border-radius: 10px;
     font-size: 12px;
   }
+  /* Match the mobile video fallback behind the white menu and view count. */
+  html[data-theme='scroller'][data-system-tone='light'] [data-profile-mixed-grid] .pmg-tall .pmg-img--empty {
+    background: hsl(240, 6%, 14%);
+  }
   [data-profile-mixed-grid] .pmg-tall .pmg-shade {
     background: linear-gradient(180deg, rgba(0, 0, 0, 0.34), transparent 22%, transparent 70%, rgba(0, 0, 0, 0.6));
   }

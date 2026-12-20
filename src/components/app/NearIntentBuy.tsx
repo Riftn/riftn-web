@@ -84,16 +84,29 @@ export function NearIntentBuy({ tokensToReceive, active, onDelivered, deliverAs,
   const validAmount = validDhbAmount(amount) && (!appTokens || amount >= MIN_TOKEN_PURCHASE);
   const isActive = visible && (active || isBuyRoute(location.pathname));
   const flow = useCryptoPurchase(appTokens ? tokenPurchaseApi : cryptoPurchaseApi, walletAddress || '', amount, isActive, user?.solanaAddress || undefined);
-  const { purchase, quote, selected, busy } = flow;
+  const { purchase, selected, busy } = flow;
+  // Editing invalidates the quote. Keep its rate only for the local estimate.
+  const [payDraft, setPayDraft] = useState<{ text: string; rate: number } | null>(null);
+  const quote = payDraft ? null : flow.quote;
+  useEffect(() => {
+    setPayDraft(null);
+  }, [walletAddress, tokensToReceive, deliverAs, flow.assetId, flow.refund, purchase]);
   const deliveredRef = useRef<string | null>(null);
   const [cryptoOpen, setCryptoOpen] = useState(!renderPacks);
   const picker = usePaymentPicker(flow.assets, walletAddress || '', user?.solanaAddress || undefined, isActive && cryptoOpen, loadPaymentBalances, flow.selectAsset);
   useEffect(() => { setAmountText(String(Math.max(1, Math.floor(tokensToReceive)))); }, [tokensToReceive]);
-  const changeReceiveAmount = (value: string) => setAmountText(value.replace(/[^0-9]/g, ''));
+  const changeReceiveAmount = (value: string) => {
+    setPayDraft(null);
+    setAmountText(value.replace(/[^0-9]/g, ''));
+  };
   const changePayAmount = (value: string) => {
-    if (!quote || !/^(?:\d+\.?\d*|\.\d+)$/.test(value)) return;
-    const rate = Number(quote.estimatedTokensToReceive || amount) / Number(quote.amountInFormatted || 0);
-    if (rate > 0) setAmountText(String(Math.max(1, Math.floor(Number(value) * rate))));
+    if (!/^\d*\.?\d*$/.test(value)) return;
+    const rate = payDraft?.rate ?? (quote && Number(quote.estimatedTokensToReceive || amount) / Number(quote.amountInFormatted));
+    if (!rate || !Number.isFinite(rate) || rate <= 0) return;
+    setPayDraft({ text: value, rate });
+    setAgreed(false);
+    const tokens = Math.floor(Number(value) * rate);
+    setAmountText(Number(value) > 0 ? String(Math.max(1, tokens)) : '');
   };
   const sendPayment = async (receipt: Purchase) => {
     if (receipt.paymentChainId === 101) return sendSolanaPurchase(receipt);
@@ -149,7 +162,10 @@ export function NearIntentBuy({ tokensToReceive, active, onDelivered, deliverAs,
   };
   const begin = async () => {
     picker.lockSelection();
-    if (!quote) return flow.price();
+    if (!quote) {
+      setPayDraft(null);
+      return flow.price();
+    }
     if (salesPaused) return;
     const saved = await flow.create();
     if (saved?.route === 'direct' && saved.amountInFormatted === quote.amountInFormatted) await flow.pay(saved, sendPayment);
@@ -302,7 +318,7 @@ export function NearIntentBuy({ tokensToReceive, active, onDelivered, deliverAs,
         {renderPacks ? <div className="break-all text-right text-sm tabular-nums" aria-live="polite">
           {quote ? <strong>{quote.amountInFormatted} {selected.symbol} · {paymentChainName(selected.blockchain)}</strong>
             : busy === 'quote' ? t('nearBuy.loading') : null}
-        </div> : <PaymentPair editable onPayChange={changePayAmount} onReceiveChange={changeReceiveAmount} payAmount={quote?.amountInFormatted} paySymbol={selected.symbol} payChain={selected.blockchain} receiveAmount={quote?.estimatedTokensToReceive || amount} receiveChain={appTokens ? 'Riftn' : 'Base'} />}
+        </div> : <PaymentPair editable onPayChange={changePayAmount} onReceiveChange={changeReceiveAmount} payAmount={payDraft?.text ?? quote?.amountInFormatted} paySymbol={selected.symbol} payChain={selected.blockchain} receiveAmount={quote?.estimatedTokensToReceive || amount} receiveChain={appTokens ? 'Riftn' : 'Base'} />}
         {quote && <div className="space-y-1 text-xs text-zinc-500">{!appTokens && <p>{t('nearBuy.gasReserve', { amount: (quote.gasReserveUsd || 0).toFixed(4) })}</p>}{estimate}</div>}
         {quote && <label className="flex gap-2 text-xs text-zinc-300"><input type="checkbox" checked={agreed} disabled={busy === 'create'} onChange={e => setAgreed(e.target.checked)} /><span>{t('nearBuy.acceptTerms')} <a href="/docs/terms-of-service" target="_blank" rel="noreferrer" className="underline">{t('nearBuy.terms')}</a></span></label>}
         {needsSolana && <Button variant="glass" className="w-full" disabled={connectingSolana} onClick={connectSolana}>{t(connectingSolana ? 'nearBuy.loading' : 'nearBuy.connectSolana')}</Button>}

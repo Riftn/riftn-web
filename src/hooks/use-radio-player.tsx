@@ -1,3 +1,4 @@
+import { observeDetachedPlayback } from '@/lib/tab-playback';
 import { useTranslation as _useCopy } from 'react-i18next';
 /**
  * Radio Player Hook
@@ -203,6 +204,7 @@ export function RadioPlayerProvider({ children }: RadioPlayerProviderProps) {
     };
     
     audio.addEventListener('canplay', handleCanPlay);
+    const unobserve = observeDetachedPlayback(audio);
     audio.addEventListener('playing', handlePlaying);
     audio.addEventListener('pause', handlePause);
     audio.addEventListener('error', handleError);
@@ -213,6 +215,7 @@ export function RadioPlayerProvider({ children }: RadioPlayerProviderProps) {
     }
     
     disposeAudio.current = () => {
+      unobserve();
       audio.removeEventListener('canplay', handleCanPlay);
       audio.removeEventListener('playing', handlePlaying);
       audio.removeEventListener('pause', handlePause);

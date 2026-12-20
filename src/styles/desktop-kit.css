@@ -301,6 +301,12 @@
     padding: var(--dk-pad) !important;
   }
 
+  /* Scroller Light uses dark labels on the Requests header. Keep the glass
+     highlight over the same pale panel as the phone layout. */
+  html[data-theme='scroller'][data-system-tone='light'] [data-requests-page] [data-feed-nav-outer] > [data-page-bento] {
+    --g-under: var(--scroller-panel);
+  }
+
   /* hand-built page boxes (Requests composer and builders board, Migrate steps, Buy) are flat on System:
      they get the same thin line box as posts, with the kit padding */
   html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):is([data-theme='system']:not([data-system-tone='light']),[data-theme='immersive']) [data-feed-swallow-content] section[data-page-bento]:not([data-feed-item]):not([data-kit-section]),

@@ -41,6 +41,7 @@
  *    theoretical.
  */
 
+import './tab-playback';
 import { listenPlaying, listenPosition, listenStart, listenStop, type ListenItem } from '@/lib/now-playing';
 
 /** What the lock screen shows. */

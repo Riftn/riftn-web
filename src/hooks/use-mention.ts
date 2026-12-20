@@ -98,9 +98,8 @@ export function useMention({ inputRef, onMentionInsert }: UseMentionOptions): Us
   const dismissedPrefix = useRef<string | null>(null);
   const mentionEndRef = useRef(0);
   const textRef = useRef<string>('');
-  // Set while the person is deleting: the list stays shut until they type
-  // a new character.
-  const deletingRef = useRef(false);
+  // Keep the list closed on repeated input events after a deletion.
+  const suppressAfterDeletion = useRef(false);
 
   // Handle text input changes
   const handleInput = useCallback((text: string, cursorPosition?: number) => {
@@ -110,20 +109,6 @@ export function useMention({ inputRef, onMentionInsert }: UseMentionOptions): Us
     // the list itself once there is one.
     if (text) warmMentionPeople();
     if (text.includes('@')) setArmed(true);
-    
-    // Deleting never opens the list, and shuts it if it was open. It comes
-    // back with the next character typed. A repeat of the same text (some
-    // phone keyboards send one) changes nothing.
-    if (isDeletion(previous, text)) deletingRef.current = true;
-    else if (text !== previous) deletingRef.current = false;
-    
-    if (dismissedPrefix.current && !text.startsWith(dismissedPrefix.current)) dismissedPrefix.current = null;
-    if (deletingRef.current) {
-      setIsOpen(false);
-      setQuery('');
-      mentionStartRef.current = -1;
-      return;
-    }
     
     // Get cursor position
     let cursorPos = cursorPosition;
@@ -146,6 +131,21 @@ export function useMention({ inputRef, onMentionInsert }: UseMentionOptions): Us
     // Check for @mention
     const mention = extractMentionQuery(text, cursorPos);
     
+    // Backspace can shorten the active query, but shouldn't open a new one.
+    if (text !== previous) {
+      const shortening = mention?.query && mention.startIndex === mentionStartRef.current &&
+        cursorPos < mentionEndRef.current;
+      suppressAfterDeletion.current = isDeletion(previous, text) && !shortening;
+    }
+
+    if (dismissedPrefix.current && !text.startsWith(dismissedPrefix.current)) dismissedPrefix.current = null;
+    if (suppressAfterDeletion.current) {
+      setIsOpen(false);
+      setQuery('');
+      mentionStartRef.current = -1;
+      return;
+    }
+
     if (mention && text.slice(0, mention.startIndex + 1) === dismissedPrefix.current) return;
     dismissedPrefix.current = null;
     if (mention) {

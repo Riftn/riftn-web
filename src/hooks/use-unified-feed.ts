@@ -231,6 +231,7 @@ export interface UnifiedFeedItem {
   createdAt: string;
   updatedAt?: string;
   audioUrl?: string;
+  media_url?: string;
   audioDuration?: number;
   totalReposts?: number;
   reposts?: number;
@@ -319,8 +320,8 @@ function mapVideoItem(item: UnifiedFeedItem, index: number): VideoItem {
       ? undefined
       : (item.videoUrl?.startsWith('http') ? item.videoUrl : buildVideoUrl(item.tokenId));
   
-  // Build audio URL from API audioUrl field, fallback to videoUrl for audio posts
-  const rawAudioSource = item.audioUrl || (isAudioPost ? item.videoUrl : undefined);
+  // Older song posts can carry the file in either videoUrl or media_url.
+  const rawAudioSource = item.audioUrl || item.videoUrl || item.media_url;
   const audioUrl = isAudioPost && rawAudioSource
     ? (rawAudioSource.startsWith('http') ? rawAudioSource : `https://dehubcdn.ams3.cdn.digitaloceanspaces.com/${rawAudioSource.replace(/^\/+/, '')}`)
     : undefined;

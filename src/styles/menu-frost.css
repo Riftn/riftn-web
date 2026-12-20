@@ -8,6 +8,9 @@ html[data-theme='winter'] [data-menu-glass] {
   --menu-solid: #16344d;
   --menu-tint: rgb(9 36 61 / 0.7);
 }
+html[data-theme='glass'] [data-menu-glass] {
+  --menu-tint: rgb(var(--glass-tint, 4 24 28) / 0.86);
+}
 html[data-theme='hazy'] [data-menu-glass] { --menu-tint: rgb(24 14 40 / 0.72); }
 html[data-theme='osaka'] [data-menu-glass] { --menu-tint: rgb(22 10 28 / 0.72); }
 html[data-theme='jungle'] [data-menu-glass] { --menu-tint: rgb(8 22 14 / 0.72); }

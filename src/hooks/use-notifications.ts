@@ -18,6 +18,7 @@ import {
   type UnreadNotificationCount,
 } from '@/lib/api/dehub';
 import { useBrowserNotifications, getLastSeenTimestamp, setLastSeenTimestamp } from '@/hooks/use-browser-notifications';
+import { fractionSaleContent } from '@/lib/notification-content';
 import { buildDigest, type DigestItem } from '@/lib/notification-digest';
 
 // Query keys for cache management
@@ -185,7 +186,7 @@ export function useNotifications(
             id: n.id,
             item: {
               from: n.actorUsername || undefined,
-              text: n.content || '',
+              text: fractionSaleContent(n, t) ?? n.content ?? '',
               avatar: n.actorAvatar || undefined,
             },
           });

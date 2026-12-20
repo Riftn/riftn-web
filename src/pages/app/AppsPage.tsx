@@ -176,7 +176,7 @@ export default function AppsPage() {
               onChange={(e) => setQuery(e.target.value)}
               placeholder={t('miniApps.store.search')}
               aria-label={t('miniApps.store.search')}
-              className="h-10 min-w-0 flex-[1_1_10rem] border-0 bg-transparent p-0 text-start text-sm leading-5 text-white placeholder:text-zinc-500 focus:outline-none"
+              className="h-10 min-w-0 flex-[1_1_min(14rem,100%-1.5rem)] border-0 bg-transparent p-0 text-start text-sm leading-5 text-white placeholder:text-zinc-500 focus:outline-none"
             />
           {categories.length > 0 ? (
             <div className="flex max-w-full items-center gap-0.5 overflow-x-auto py-1" role="group">

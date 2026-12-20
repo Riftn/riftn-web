@@ -10,17 +10,26 @@ const frames = new Map<number, FrameRequestCallback>();
 const observers = new Set<() => void>();
 const box = (x: number, width: number, height: number) => ({ x, y: 8, left: x, top: 8, right: x + width, bottom: 8 + height, width, height, toJSON: () => ({}) }) as DOMRect;
 
-function Row() {
-  const { layerRef, setRef, rect } = useTabIndicator('home');
-  return <><div ref={layerRef} data-testid="layer"><button ref={setRef('home')} data-testid="tab">Home</button></div><output data-testid="rect">{JSON.stringify(rect)}</output></>;
+function Row({ tab = 'home', collapsed = false }: { tab?: string; collapsed?: boolean }) {
+  const { layerRef, setRef, rect } = useTabIndicator(tab, collapsed);
+  return <>
+    <div ref={layerRef} data-testid="layer">
+      <button data-feed-tab-btn ref={setRef('home')} data-testid="tab">Home</button>
+      <button data-feed-tab-btn ref={setRef('images')} data-testid="images">Images</button>
+    </div>
+    <output data-testid="rect">{JSON.stringify(rect)}</output>
+  </>;
 }
 const page = (active: boolean) => <CachedPageActiveContext.Provider value={active}><Row /></CachedPageActiveContext.Provider>;
 const rect = () => JSON.parse(screen.getByTestId('rect').textContent!);
-const resize = () => act(() => {
-  observers.forEach(notify => notify());
+const frame = () => {
   const pending = [...frames.values()];
   frames.clear();
   pending.forEach(callback => callback(performance.now()));
+};
+const resize = () => act(() => {
+  observers.forEach(notify => notify());
+  frame();
 });
 
 beforeEach(() => {
@@ -34,10 +43,10 @@ beforeEach(() => {
     disconnect() { observers.delete(this.notify); }
   });
   vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
-    return this.dataset.testid === 'layer' ? box(240, layerWidth, layerHeight) : box(280, buttonWidth, 36);
+    return this.dataset.testid === 'layer' ? box(240, layerWidth, layerHeight) : box(this.dataset.testid === 'images' ? 370 : 280, buttonWidth, 36);
   });
 });
-afterEach(() => { cleanup(); frames.clear(); observers.clear(); vi.restoreAllMocks(); vi.unstubAllGlobals(); });
+afterEach(() => { delete document.documentElement.dataset.theme; cleanup(); frames.clear(); observers.clear(); vi.restoreAllMocks(); vi.unstubAllGlobals(); });
 
 it.each(['zero-width', 'zero-height', 'zero-button'])('retains the last visible selection during %s layout', kind => {
   render(page(true));
@@ -68,4 +77,33 @@ it('ignores an independently hidden tab row even if its dimensions are nonzero',
   buttonWidth = 48;
   resize();
   expect(rect()).toEqual(before);
+});
+
+it.each(['minimal', 'system'])('tracks the feed drag target after a %s tab switch', theme => {
+  vi.spyOn(performance, 'now').mockReturnValue(0);
+  document.documentElement.dataset.theme = theme;
+  const feed = (tab: string, collapsed = false) => <div data-feed-nav><Row tab={tab} collapsed={collapsed} /></div>;
+  const view = render(feed('home'));
+  resize();
+  view.rerender(feed('images'));
+  expect(rect()).toMatchObject({ x: 130, ready: true });
+
+  const reads = vi.mocked(HTMLElement.prototype.getBoundingClientRect);
+  reads.mockClear();
+  for (let i = 0; i < 10; i++) act(frame);
+  expect(reads).toHaveBeenCalledTimes(theme === 'minimal' ? 0 : 20);
+
+  buttonWidth = 110;
+  resize();
+  expect(rect().width).toBe(110);
+  view.rerender(feed('images', true));
+  expect(frames.size).toBeGreaterThan(0);
+});
+
+it('keeps tracking Minimal tabs outside the feed nav', () => {
+  document.documentElement.dataset.theme = 'minimal';
+  const view = render(<Row />);
+  resize();
+  view.rerender(<Row tab="images" />);
+  expect(frames.size).toBeGreaterThan(0);
 });

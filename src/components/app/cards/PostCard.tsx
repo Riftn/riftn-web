@@ -265,6 +265,7 @@ const PostCardBody = memo(function PostCard({ post, postPage, threadSlot, onOpen
     return String(Math.floor(n));
   };
 
+  const momentEligible = canShareToMoment(post);
   const postTokenId = parseInt(post.id, 10) || undefined;
   // The phone post page ("Stage"). Null in every feed.
   const stage = usePostStage();
@@ -578,7 +579,7 @@ const PostCardBody = memo(function PostCard({ post, postPage, threadSlot, onOpen
                 postId={post.id}
                 tokenId={postTokenId}
                 isOwnPost={isOwnPost}
-                canShareToMoment={canShareToMoment(post)}
+                canShareToMoment={momentEligible}
                 onBeforeNavigate={() => setShowOptionsDrawer(false)}
                 listenText={!isLocked && !isSubGated && !matureGate.isGated && !contentWarning.hidden
                   ? [post.title, post.articleBody || post.content].filter(Boolean).join('\n')
@@ -932,6 +933,7 @@ const PostCardBody = memo(function PostCard({ post, postPage, threadSlot, onOpen
             postId={post.id}
             newPostSlug={post.status === 'signed' ? post.newPostId ?? null : null}
             articleSlug={post.articleSlug}
+            canShareToMoment={momentEligible}
             tokenId={parseInt(post.id, 10) || undefined}
             isOwnPost={!!isOwnPost}
             quotePolicy={post.quotePolicy}

@@ -157,6 +157,14 @@ export function StoryCreator({ onClose, remixSource, postTokenId, postImageIndex
 
 // ── Step 1: record or pick ──────────────────────────────────────────
 
+// Windows file pickers can return a blank or generic MIME type for local media.
+const pickerTypes = new Map([
+  ['jpg', 'image/jpeg'], ['jpeg', 'image/jpeg'], ['png', 'image/png'],
+  ['webp', 'image/webp'], ['gif', 'image/gif'], ['avif', 'image/avif'],
+  ['mp4', 'video/mp4'], ['m4v', 'video/mp4'], ['mov', 'video/quicktime'], ['webm', 'video/webm'],
+]);
+const pickerAccept = ['image/*', 'video/*', ...Array.from(pickerTypes.keys(), ext => `.${ext}`)].join(',');
+
 function Capture({ onPicked, onClose, remixLabel }: { onPicked: (m: Media) => void; onClose: () => void; remixLabel?: string }) {
   const { t } = useTranslation();
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -245,8 +253,14 @@ function Capture({ onPicked, onClose, remixLabel }: { onPicked: (m: Media) => vo
     }
   };
 
-  const onFile = (file?: File | null) => {
-    if (!file) return;
+  const onFile = (picked?: File | null) => {
+    if (!picked) return;
+    let file = picked;
+    if (!picked.type || picked.type === 'application/octet-stream') {
+      const extension = picked.name.match(/\.([^.]+)$/)?.[1].toLowerCase();
+      const type = extension && pickerTypes.get(extension);
+      if (type) file = new File([picked], picked.name, { type, lastModified: picked.lastModified });
+    }
     if (file.type.startsWith('image/')) {
       onPicked({ kind: 'photo', blob: file, url: URL.createObjectURL(file) });
     } else if (file.type.startsWith('video/')) {
@@ -293,7 +307,7 @@ function Capture({ onPicked, onClose, remixLabel }: { onPicked: (m: Media) => vo
           </button>
         )}
       </div>
-      <input ref={fileRef} type="file" accept="image/*,video/*" className="hidden" onChange={e => onFile(e.target.files?.[0])} />
+      <input ref={fileRef} type="file" accept={pickerAccept} className="hidden" onChange={e => onFile(e.target.files?.[0])} />
       <div data-sc-bottom style={{ justifyContent: 'flex-start' }}>
         <button type="button" data-sc-btn data-st-dark-glass onClick={() => fileRef.current?.click()} aria-label={t('stories.pick', { defaultValue: 'Pick from device' })}>
           <Images className="w-5 h-5" />

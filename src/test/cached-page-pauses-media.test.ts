@@ -36,6 +36,63 @@ function fakeMedia(tag: 'video' | 'audio', playing: boolean) {
   return el;
 }
 
+describe('playback in another tab', () => {
+  const key = 'riftn:playback-focus';
+  afterEach(() => {
+    localStorage.removeItem(key);
+    document.body.innerHTML = '';
+  });
+
+  it('claims sound on unmute, without reclaiming it on every volume change or buffer recovery', () => {
+    const video = fakeMedia('video', true);
+    document.body.append(video);
+    Object.defineProperty(video, 'readyState', { value: 4 });
+    video.muted = true;
+    video.dispatchEvent(new Event('playing'));
+    expect(localStorage.getItem(key)).toBeNull();
+    video.volume = 0;
+    video.muted = false;
+    video.dispatchEvent(new Event('volumechange'));
+    expect(localStorage.getItem(key)).toBeNull();
+    video.volume = 0.5;
+    video.dispatchEvent(new Event('volumechange'));
+    const claim = localStorage.getItem(key);
+    expect(claim).toBeTruthy();
+    video.volume = 1;
+    video.dispatchEvent(new Event('volumechange'));
+    video.dispatchEvent(new Event('playing'));
+    expect(localStorage.getItem(key)).toBe(claim);
+  });
+
+  it('pauses mounted and detached playback only for the latest competing start', () => {
+    const video = fakeMedia('video', true);
+    const preview = fakeMedia('video', true);
+    preview.muted = true;
+    const call = fakeMedia('audio', true);
+    Object.defineProperty(call, 'srcObject', { value: {} });
+    document.body.append(video, preview, call);
+    const track = fakeMedia('audio', true);
+    const unregister = registerOffDocumentMedia(track, () => document.body);
+    const notify = () => window.dispatchEvent(new StorageEvent('storage', { key, newValue: 'other' }));
+    try {
+      localStorage.setItem(key, 'other');
+      track.dispatchEvent(new Event('playing'));
+      expect(localStorage.getItem(key)).not.toBe('other');
+      notify();
+      expect(track.paused).toBe(false);
+      expect(video.paused).toBe(false);
+      localStorage.setItem(key, 'other');
+      notify();
+      expect(track.paused).toBe(true);
+      expect(video.paused).toBe(true);
+      expect(preview.paused).toBe(false);
+      expect(call.paused).toBe(false);
+    } finally {
+      unregister();
+    }
+  });
+});
+
 it('keeps a foreground Moment exclusive while allowing other playback after close', async () => {
   const viewer = document.createElement('div');
   const story = fakeMedia('video', true);

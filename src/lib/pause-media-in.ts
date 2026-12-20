@@ -17,6 +17,7 @@
  * tested against a real DOM without standing up the router and ~30 lazy pages.
  */
 
+import { observeDetachedPlayback } from './tab-playback';
 import { isVideoInPictureInPicture } from './picture-in-picture';
 
 /**
@@ -52,11 +53,13 @@ export function registerOffDocumentMedia(
   anchor: () => Node | null,
   key?: string,
 ): () => void {
+  const unobserve = observeDetachedPlayback(el);
   offDocument.set(el, { anchor, key });
   const onPlay = () => pauseOutsideForeground(el, anchor());
   el.addEventListener('play', onPlay);
   return () => {
     el.removeEventListener('play', onPlay);
+    unobserve();
     offDocument.delete(el);
   };
 }

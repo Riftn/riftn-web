@@ -1082,6 +1082,9 @@ html[data-theme='osaka'] [data-progress-fill] {
 html[data-theme='osaka'] [data-slider-track] {
   background-color: rgb(var(--osaka-mist) / 0.12) !important;
 }
+html[data-theme='osaka'] [data-setting-anchor='dim-lights'] [data-slider-track] {
+  background-color: rgb(var(--osaka-mist) / 0.6) !important;
+}
 /* The lava variant paints its own rainbow through an inline background-image
    and is left alone — it is the point of that variant. */
 html[data-theme='osaka'] [data-slider-range]:not([style*='linear-gradient']) {

@@ -49,8 +49,9 @@ const SLIDE_EASE = 'cubic-bezier(0.45, 0, 0.1, 1)';
 /** Logos drawn either side of the one playing; the strip is a window, not 600 images. */
 const STRIP_REACH = 12;
 
+// The light themes treat bg-black/ classes as permanent dark surfaces, even on active: variants.
 const ICON_BUTTON =
-  'relative flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg text-white transition-transform after:absolute after:-inset-y-1 active:scale-[0.97] active:bg-black/55 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60';
+  'relative flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg text-white transition-transform after:absolute after:-inset-y-1 active:scale-[0.97] active:bg-[rgba(0,0,0,0.55)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60';
 const ON_PICTURE = 'drop-shadow-[0_1px_2px_rgba(0,0,0,0.65)]';
 
 function ChannelLogo({ channel, size, eager }: { channel: TVChannel; size: number; eager?: boolean }) {
@@ -315,7 +316,7 @@ export function TVSurf() {
         playsInline
         {...{ 'webkit-playsinline': '' }}
         muted={muted}
-        className={cn('absolute inset-0 h-full w-full bg-black object-contain transition-opacity duration-200', status === 'playing' ? 'opacity-100' : 'opacity-0')}
+        className={cn('absolute inset-0 h-full w-full bg-[#000] object-contain transition-opacity duration-200', status === 'playing' ? 'opacity-100' : 'opacity-0')}
       />
       {status === 'loading' && (
         <div className="pointer-events-none absolute inset-0 flex items-end justify-center pb-4">
@@ -423,7 +424,7 @@ export function TVSurf() {
         <div
           ref={stageRef}
           data-on-media
-          className="sticky top-0 z-10 w-full overflow-hidden bg-black pt-[env(safe-area-inset-top)]"
+          className="sticky top-0 z-10 w-full overflow-hidden bg-[#000] pt-[env(safe-area-inset-top)]"
         >
           <div
             className="relative aspect-video w-full touch-pan-y select-none overflow-hidden"
@@ -438,7 +439,7 @@ export function TVSurf() {
               <div className="absolute inset-0">{picture}</div>
               {next && <div className="absolute inset-y-0 left-full w-full"><ChannelPoster channel={next} /></div>}
             </div>
-            <div className="absolute bottom-1 right-1 flex items-center">{muteButton}{pipButton}{fullscreenButton}</div>
+            <div data-keep-dark className="absolute bottom-1 right-1 flex items-center">{muteButton}{pipButton}{fullscreenButton}</div>
           </div>
         </div>
 
@@ -486,7 +487,7 @@ export function TVSurf() {
         data-on-media
         data-tv-stage
         onWheel={onWheel}
-        className="relative min-w-0 flex-1 overflow-hidden rounded-2xl bg-black"
+        className="relative min-w-0 flex-1 overflow-hidden rounded-2xl bg-[#000]"
       >
         <div ref={trackRef} className="absolute inset-0 will-change-transform">
           {previous && (
@@ -511,7 +512,7 @@ export function TVSurf() {
           {meta}
         </div>
 
-        <div className="absolute right-3 top-1/2 flex -translate-y-1/2 flex-col items-center">
+        <div data-keep-dark className="absolute right-3 top-1/2 flex -translate-y-1/2 flex-col items-center">
           <button type="button" onClick={() => go(-1)} disabled={!previous} aria-label={t('common.previous')} title={t('common.previous')} className={cn(ICON_BUTTON, ON_PICTURE, 'disabled:opacity-30')}>
             <ChevronUp className="h-6 w-6" />
           </button>
@@ -519,7 +520,7 @@ export function TVSurf() {
             <ChevronDown className="h-6 w-6" />
           </button>
         </div>
-        <div className="absolute bottom-3 right-3 flex flex-col items-center">
+        <div data-keep-dark className="absolute bottom-3 right-3 flex flex-col items-center">
           {starButton}
           {shareButton}
           {muteButton}

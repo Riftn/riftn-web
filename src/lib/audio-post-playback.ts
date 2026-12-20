@@ -23,6 +23,7 @@
  * @module lib/audio-post-playback
  */
 
+import { observeDetachedPlayback } from './tab-playback';
 import { useEffect, useState } from 'react';
 import { getMediaVolume, openedVideoMuted, subscribeMedia } from '@/lib/video-preferences';
 import { setAudioPostPoppedOut } from '@/lib/audio-post-popout';
@@ -174,6 +175,7 @@ function attach(el: HTMLAudioElement) {
     setMediaSessionPlaying(OWNER_ID, false);
   };
 
+  const unobserve = observeDetachedPlayback(el, () => { endFade(); el.pause(); });
   el.addEventListener('timeupdate', onTime);
   el.addEventListener('seeked', onTime);
   el.addEventListener('loadedmetadata', onMeta);
@@ -184,6 +186,7 @@ function attach(el: HTMLAudioElement) {
   el.addEventListener('playing', onPlaying);
   el.addEventListener('ended', onEnded);
   detach = () => {
+    unobserve();
     unsubscribeVolume();
     el.removeEventListener('timeupdate', onTime);
     el.removeEventListener('seeked', onTime);

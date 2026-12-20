@@ -15,11 +15,12 @@ vi.mock('./story-compose', async importOriginal => ({
 }));
 vi.mock('./story-upload', () => ({ shareMoment: vi.fn() }));
 
-it('sends the selected photo timer from the Moment editor independently of shelf expiry', async () => {
+it.each(['image/jpeg', '', 'application/octet-stream'])('sends the selected photo timer independently of shelf expiry for JPEG type "%s"', async type => {
+  vi.mocked(shareMoment).mockClear();
   vi.stubGlobal('ResizeObserver', class { observe() {} disconnect() {} });
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   const view = render(<QueryClientProvider client={client}><StoryCreator onClose={vi.fn()} /></QueryClientProvider>);
-  const file = new File(['photo'], 'test.jpg', { type: 'image/jpeg' });
+  const file = new File(['photo'], 'test.JPG', { type });
   const original = URL.createObjectURL;
   URL.createObjectURL = () => 'blob:moment';
   try {
@@ -42,5 +43,51 @@ it('sends the selected photo timer from the Moment editor independently of shelf
     view.unmount();
     client.clear();
     vi.unstubAllGlobals();
+  }
+});
+
+it('passes an untyped MP4 to the Moment uploader with its name and media type', async () => {
+  vi.mocked(shareMoment).mockClear();
+  vi.stubGlobal('ResizeObserver', class { observe() {} disconnect() {} });
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  const view = render(<QueryClientProvider client={client}><StoryCreator onClose={vi.fn()} /></QueryClientProvider>);
+  const original = URL.createObjectURL;
+  URL.createObjectURL = () => 'blob:clip';
+  const probe = vi.spyOn(HTMLMediaElement.prototype, 'src', 'set').mockImplementation(function (this: HTMLMediaElement) {
+    this.dispatchEvent(new Event('loadedmetadata'));
+  });
+  try {
+    const file = new File(['clip'], 'clip.MP4');
+    fireEvent.change(document.querySelector('input[type="file"]')!, { target: { files: [file] } });
+    fireEvent.click(await screen.findByRole('button', { name: 'Share' }));
+    await waitFor(() => expect(shareMoment).toHaveBeenCalledWith(
+      expect.objectContaining({
+        kind: 'video',
+        file: expect.objectContaining({ type: 'video/mp4', name: file.name, size: file.size, lastModified: file.lastModified }),
+      }),
+      expect.any(Function),
+    ));
+  } finally {
+    probe.mockRestore();
+    URL.createObjectURL = original;
+    view.unmount();
+    client.clear();
+    vi.unstubAllGlobals();
+  }
+});
+
+it('rejects unknown extensions and respects an explicit non-media type', () => {
+  const client = new QueryClient();
+  const view = render(<QueryClientProvider client={client}><StoryCreator onClose={vi.fn()} /></QueryClientProvider>);
+  try {
+    const input = document.querySelector('input[type="file"]')!;
+    for (const file of [new File(['data'], 'clip.mp4.txt'), new File(['data'], 'photo.jpg', { type: 'text/plain' })]) {
+      fireEvent.change(input, { target: { files: [file] } });
+      expect(input).toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: 'Share' })).toBeNull();
+    }
+  } finally {
+    view.unmount();
+    client.clear();
   }
 });
