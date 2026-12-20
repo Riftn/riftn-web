@@ -910,8 +910,11 @@ export function ShortsViewer({ scrollerHeader, onFeedMenu, onPullRefresh, feedOp
   const postId = isLiveSlide ? undefined : currentShort?.id;
   // A wide video held upright on the clean stage.
   const wideRatio = slideRatio && currentShort && slideRatio.id === currentShort.id && slideRatio.ratio > 1.1 ? slideRatio.ratio : 0;
-  const watch = theme === 'immersive' && isMobile && !scrollerHeader && !isLiveSlide && !currentShort?.reelPost
-    && !currentShort?.imageUrls?.length && !isFullscreen && !showComments && !mini.minimized
+  // Neighbours use their own dimensions during the drag. Only the controls
+  // depend on the active slide reporting its ratio back to the viewer.
+  const watchLayout = theme === 'immersive' && isMobile && !scrollerHeader
+    && !isFullscreen && !showComments && !mini.minimized;
+  const watch = watchLayout && !isLiveSlide && !currentShort?.reelPost && !currentShort?.imageUrls?.length
     && slideRatio?.id === currentShort?.id && (slideRatio?.ratio ?? 0) > 1;
   const cleanWide = isMobile && phoneStage === 'clean' && wideRatio > 0 && !isLiveSlide && !currentShort?.imageUrls?.length && !isFullscreen;
   const downloadVideo = useVideoDownload();
@@ -1613,7 +1616,11 @@ export function ShortsViewer({ scrollerHeader, onFeedMenu, onPullRefresh, feedOp
       const target = currentIndex + step;
       const pages = !minimizedRef.current && !(isMobile && showComments) && !transitioningRef.current &&
         target >= 0 && target < shorts.length;
-      if (pages) promotePeek(target); else stopPeek();
+        if (pages) {
+          // A quick flick can clear the velocity threshold before the first preview.
+          startPeek(target);
+          promotePeek(target);
+        } else stopPeek();
     };
     if (_.type !== 'pointercancel' && _.type !== 'touchcancel' && !holdOwnsGesture.current &&
         Math.abs(info.offset.y) >= Math.abs(info.offset.x) && !(leaveY.get() > 0 || dragLeaves(info))) {
@@ -1655,7 +1662,7 @@ export function ShortsViewer({ scrollerHeader, onFeedMenu, onPullRefresh, feedOp
     } else if (info.offset.y > swipeThreshold || info.velocity.y > velocityThreshold) {
       goToPrev();
     }
-  }, [goToNext, goToPrev, isRestoreDrag, resetDragOffset, mini.finish, mini.cancel, dragLeaves, leaveY, leaveViewer, currentIndex, isMobile, showComments, shorts.length, promotePeek, stopPeek, onPullRefresh, videoContainer]);
+  }, [goToNext, goToPrev, isRestoreDrag, resetDragOffset, mini.finish, mini.cancel, dragLeaves, leaveY, leaveViewer, currentIndex, isMobile, showComments, shorts.length, startPeek, promotePeek, stopPeek, onPullRefresh, videoContainer]);
 
   // Toggle play/pause - only shows indicator on explicit tap
   /**
@@ -2681,7 +2688,8 @@ export function ShortsViewer({ scrollerHeader, onFeedMenu, onPullRefresh, feedOp
                       // Phones fill the screen with upright clips; only wide ones
                       // keep their stage. Desktop shows the whole frame.
                       letterbox={!phoneStage}
-                      phoneStage={isActive && watch ? 'watch' : phoneStage}
+                      phoneStage={phoneStage}
+                      watchLayout={watchLayout}
                       stageInsetTop={0}
                       onRatio={isActive ? (ratio: number) => setSlideRatio({ id: short.id, ratio }) : undefined}
                       isFullscreen={isFullscreen}
