@@ -49,9 +49,10 @@ export function ArcadeGameGoLive({ game, frameRef }: { game: ArcadeGame; frameRe
   const [mounted, setMounted] = useState(false);
   const [open, setOpen] = useState(false);
   const [desktop] = useState(canShareScreen);
+  const [opening, startOpening] = React.useTransition();
 
   const prepare = () => {
-    if (!walletAddress) warmLoginSheet();
+    if (!walletAddress) React.startTransition(warmLoginSheet);
     else if (!mounted) void loadGoLive().catch(() => {});
   };
 
@@ -60,7 +61,7 @@ export function ArcadeGameGoLive({ game, frameRef }: { game: ArcadeGame; frameRe
   const chartopia = game.slug === 'trenchstar';
   const start = async () => {
     if (!walletAddress) {
-      openLoginModal({ path: `/arcade/${game.slug}` });
+      startOpening(() => openLoginModal({ path: `/arcade/${game.slug}` }));
       return;
     }
     if (chartopia) {
@@ -68,8 +69,11 @@ export function ArcadeGameGoLive({ game, frameRef }: { game: ArcadeGame; frameRe
       setCover(await captureGameCover(frameRef?.current));
       setCapturing(false);
     }
-    setMounted(true);
-    setOpen(true);
+    // Let the button acknowledge the tap before rendering the streaming sheet.
+    startOpening(() => {
+      setMounted(true);
+      setOpen(true);
+    });
   };
 
   return (
@@ -82,8 +86,8 @@ export function ArcadeGameGoLive({ game, frameRef }: { game: ArcadeGame; frameRe
           onPointerEnter={event => { if (event.pointerType === 'mouse') prepare(); }}
           onPointerDown={prepare}
           onFocus={event => { if (event.currentTarget.matches(':focus-visible')) prepare(); }}
-          disabled={capturing}
-          aria-busy={capturing}
+          disabled={capturing || opening}
+          aria-busy={capturing || opening}
           onClick={start}
           className={cn(
             'absolute z-30 flex h-10 items-center gap-2 rounded-[10px] bg-black/70 px-3 text-[13px] font-semibold text-white ring-1 ring-white/15 backdrop-blur-xl transition-transform active:scale-[0.97] [@media(hover:hover)]:hover:bg-black/85',
@@ -91,7 +95,7 @@ export function ArcadeGameGoLive({ game, frameRef }: { game: ArcadeGame; frameRe
             desktop ? 'bottom-4 left-4' : 'right-3 top-3',
           )}
         >
-          <LiveIcon className="h-4 w-4 shrink-0" />
+          <LiveIcon className={cn('h-4 w-4 shrink-0', (capturing || opening) && 'animate-pulse')} />
           {t('arcade.goLive.button', { defaultValue: 'Go live' })}
         </button>
       ) : null}

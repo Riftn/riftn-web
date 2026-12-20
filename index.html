@@ -640,10 +640,16 @@
                 if (first.postType === "feed-images") {
                   if (first.layout || first.spoilerText || first.contentRating && first.contentRating !== "safe" ||
                       first.visibility && first.visibility !== "public" || first.isLocked || first.isPPV ||
+                      first.isHidden || first.isPrivate || first.isPayPerView || first.gated ||
                       first.plansDetails && first.plansDetails.length || first.streamInfo &&
                       (first.streamInfo.isLockContent || first.streamInfo.isPayPerView)) return;
                   var photo = Array.isArray(first.imageUrls) && first.imageUrls[0];
                   if (typeof photo !== "string") return;
+                  // buildFeedImageUrls maps relative API keys to the feed CDN by basename.
+                  // Absolute URLs must already point to the served feed image.
+                  if (/^nfts\/images\/[\w-]+\.(?:jpe?g|png|webp)$/i.test(photo)) {
+                    photo = "feed-images/" + photo.slice("nfts/images/".length);
+                  }
                   if (photo.indexOf(cdn) === 0) photo = photo.slice(cdn.length);
                   if (!/^feed-images\/[\w.-]+\.(?:jpe?g|png|webp)$/i.test(photo)) return;
                   var original = cdn + photo.replace(/\.w\d+\.webp$/i, "");
