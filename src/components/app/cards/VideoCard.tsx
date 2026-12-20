@@ -1845,8 +1845,7 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, postCre
     containerRef, !postPage && !isImmersive && !isFullscreen);
   const headerAboveMedia = firstFeedPost && !video.isAudio && !video.isLivePost && mediaAspect >= 1;
   const cropFeedVideo = !isImmersive && !isFullscreen && !video.isAudio;
-  // Settings > Video size in your feed: a tall clip letterboxes inside a
-  // square or 16:9 frame instead of filling the screen. Feed frame only.
+  // The size preference sets the preview frame independently of the clip.
   const feedVideoShape = useFeedVideoShape();
   const showWholePhoneVideo = isPhone && !video.isAudio && !video.isLivePost && (measuredAspect < 1 || feedVideoShape !== 'original');
   const streamFit = desktopStream && desktopFeedHug && !postPage
@@ -1912,12 +1911,11 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, postCre
   const fillVideo = fitsPost(intrinsicAspect ?? video.storedAspect);
   const fillPoster = fitsPost(posterShape && posterShape.url === thumbnail ? posterShape.ratio : getMeasuredMediaAspect(thumbnail));
   // The base poster, loading effects and moving picture share the same fit.
-  // Square or Widescreen feed frames are wider than a tall clip. The picture
-  // sits in the middle with the blurred cover beside it, not on the left of a
-  // black slab.
-  const letterboxedFeed = !isFullscreen && !isImmersive && !video.isAudio && !wideCentered
+  const fillPreview = cropFeedVideo && !postPage && !video.isLivePost && !video.isAd;
+  const letterboxedFeed = !fillPreview && !isFullscreen && !isImmersive && !video.isAudio && !wideCentered
     && (desktopFeedHug || showWholePhoneVideo) && feedFrameAspect > mediaAspect * 1.02;
-  const pictureFit = isFullscreen || phoneFeedFrame || showWholePhoneVideo || letterboxedFeed || desktopStream ? 'object-contain'
+  const pictureFit = fillPreview ? 'object-cover'
+    : isFullscreen || phoneFeedFrame || showWholePhoneVideo || letterboxedFeed || desktopStream ? 'object-contain'
     : isPhone ? 'object-cover' : wideCentered ? 'object-contain' : 'object-contain object-left';
   const replayCover = video.isLivePost && !video.isLiveNow && thumbnail && !isFullscreen
     && fitReplayPoster(measuredAspect, isPlaying, currentTime);
@@ -2808,8 +2806,7 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, postCre
                 }
             : wideAmbient && desktopFeedHug
               ? {
-                  // Full column width; the picture sits in the middle with the
-                  // ambient fill beside it.
+                  // Full column width, including when the height is capped.
                   aspectRatio: feedFrameAspect,
                   width: '100%',
                   maxHeight: DESKTOP_FEED_MAX_HEIGHT,
@@ -2824,7 +2821,6 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, postCre
                 }
               : phoneFeedFrame
                 ? {
-                    // Keep the viewer’s chosen frame and letterbox portrait footage within it.
                     aspectRatio: feedFrameAspect,
                     width: '100%',
                     maxHeight: FEED_PREVIEW_MAX_HEIGHT,
@@ -2889,7 +2885,7 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, postCre
         {!postPage && !isImmersive && !isFullscreen && !hideActions && !video.isAudio && !isContentGated && !liveFeedPreview && (
           <div ref={tapLayer} aria-hidden="true" className="pointer-events-none absolute inset-0 z-30 overflow-hidden" />
         )}
-        {(wideAmbient || letterboxedFeed) && <WideAmbientFill videoRef={videoRef} thumbnail={thumbnail || undefined} live={ownsVideoElement} />}
+        {((wideAmbient && !fillPreview) || letterboxedFeed) && <WideAmbientFill videoRef={videoRef} thumbnail={thumbnail || undefined} live={ownsVideoElement} />}
         {/* Mature warning sits outermost: revealing it falls through to
             whatever gate the post actually has, rather than replacing it. */}
         {contentWarning.hidden ? (
