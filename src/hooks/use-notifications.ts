@@ -21,12 +21,15 @@ import { useBrowserNotifications, getLastSeenTimestamp, setLastSeenTimestamp } f
 import { fractionSaleContent } from '@/lib/notification-content';
 import { buildDigest, type DigestItem } from '@/lib/notification-digest';
 
+import { applyMarkedAllRead, rememberRead } from './notification-read-state';
+
 // Query keys for cache management
 export const notificationKeys = {
   all: ['notifications'] as const,
-  list: (category?: NotificationCategory, types?: string[]) =>
-    [...notificationKeys.all, 'list', category, types?.length ? [...types].sort().join(',') : null] as const,
-  unreadCount: () => [...notificationKeys.all, 'unreadCount'] as const,
+  lists: (wallet?: string | null) => [...notificationKeys.all, 'list', wallet?.toLowerCase() ?? null] as const,
+  list: (category?: NotificationCategory, types?: string[], wallet?: string | null) =>
+    [...notificationKeys.lists(wallet), category, types?.length ? [...types].sort().join(',') : null] as const,
+  unreadCount: (wallet?: string | null) => [...notificationKeys.all, 'unreadCount', wallet?.toLowerCase() ?? null] as const,
 };
 
 /**
@@ -34,9 +37,9 @@ export const notificationKeys = {
  * useNotifications with no filters), so the list is current the moment it
  * mounts. Respects the list's staleTime, so a fresh cache costs nothing.
  */
-export function prefetchNotificationsList(queryClient: QueryClient, types?: string[]): Promise<void> {
+export function prefetchNotificationsList(queryClient: QueryClient, walletAddress: string | null | undefined, types?: string[]): Promise<void> {
   return queryClient.prefetchInfiniteQuery({
-    queryKey: notificationKeys.list(undefined, types),
+    queryKey: notificationKeys.list(undefined, types, walletAddress),
     queryFn: ({ pageParam = 1 }) => getNotifications(pageParam as number, PAGE_SIZE, undefined, false, types, false),
     initialPageParam: 1,
     staleTime: LIST_STALE_MS,
@@ -54,35 +57,12 @@ const LIST_KEEP_MS = 30 * 60 * 1000;
 type ListPage = Awaited<ReturnType<typeof getNotifications>>;
 
 /**
- * The last "mark all as read": every row up to the newest one loaded at the
- * tap. A list answer that left before the write landed (a live ping, the
- * five-minute poll) still carries those rows unread, and without this they
- * lit the tab counts straight back up and kept them lit until the next poll.
- * The newest row's time, not the clock, so a fast clock never hides a
- * notification that arrives after the tap.
- */
-let markedAllRead: { cutoff: number; at: number } | null = null;
-const MARKED_ALL_KEEP_MS = 5 * 60 * 1000;
-
-const createdMs = (n: DeHubNotification) => {
-  const t = new Date(n.createdAt).getTime();
-  return Number.isFinite(t) ? t : 0;
-};
-
-export function applyMarkedAllRead(rows: DeHubNotification[]): DeHubNotification[] {
-  const mark = markedAllRead;
-  if (!mark || Date.now() - mark.at > MARKED_ALL_KEEP_MS) return rows;
-  if (!rows.some((n) => !n.read && createdMs(n) <= mark.cutoff)) return rows;
-  return rows.map((n) => (!n.read && createdMs(n) <= mark.cutoff ? { ...n, read: true } : n));
-}
-
-/**
  * A tab's first sight before its own request lands: the rows of that type
  * already loaded in the unfiltered feed, so a tab opens filled instead of on
  * a skeleton.
  */
-function tabPlaceholder(queryClient: QueryClient, category: NotificationCategory | undefined, types: string[]) {
-  const all = queryClient.getQueryData<InfiniteData<ListPage>>(notificationKeys.list(category, undefined));
+function tabPlaceholder(queryClient: QueryClient, walletAddress: string | null | undefined, category: NotificationCategory | undefined, types: string[]) {
+  const all = queryClient.getQueryData<InfiniteData<ListPage>>(notificationKeys.list(category, undefined, walletAddress));
   if (!all?.pages?.length) return undefined;
   const wanted = new Set(types);
   const items = all.pages.flatMap((p) => p?.items ?? []).filter((n) => n && wanted.has(n.type));
@@ -111,18 +91,18 @@ export function useNotifications(
     enabled?: boolean;
   },
 ) {
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, walletAddress } = useAuth();
   const { t } = useTranslation();
   const { showNotification } = useBrowserNotifications();
   const prevIdsRef = useRef<Set<string>>(new Set());
 
   const queryClient = useQueryClient();
   const query = useInfiniteQuery({
-    queryKey: options?.filtered ? [...notificationKeys.list(category, types), 'filtered'] : notificationKeys.list(category, types),
+    queryKey: options?.filtered ? [...notificationKeys.list(category, types, walletAddress), 'filtered'] : notificationKeys.list(category, types, walletAddress),
     queryFn: async ({ pageParam = 1 }) => {
       return getNotifications(pageParam, PAGE_SIZE, category, false, types, !!options?.filtered);
     },
-    placeholderData: types?.length && !options?.filtered ? () => tabPlaceholder(queryClient, category, types) : undefined,
+    placeholderData: types?.length && !options?.filtered ? () => tabPlaceholder(queryClient, walletAddress, category, types) : undefined,
     getNextPageParam: (lastPage, allPages) => {
       if (lastPage.hasMore) {
         return allPages.length + 1;
@@ -141,14 +121,14 @@ export function useNotifications(
   // pushes everything down), so a row already listed is not listed twice.
   const notifications = useMemo(() => {
     const seen = new Set<string>();
-    return applyMarkedAllRead((query.data?.pages ?? [])
+    return applyMarkedAllRead(queryClient, walletAddress, (query.data?.pages ?? [])
       .flatMap((page) => page?.items || [])
       .filter((item): item is DeHubNotification => {
         if (!item?.id || seen.has(item.id)) return false;
         seen.add(item.id);
         return true;
       }));
-  }, [query.data]);
+  }, [query.data, queryClient, walletAddress]);
   const processedData = useRef<typeof query.data>();
   const initialized = useRef(false);
 
@@ -251,10 +231,10 @@ export function useNotifications(
  * Hook to get unread notification count with category breakdown
  */
 export function useUnreadNotificationCount() {
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, walletAddress } = useAuth();
 
   return useQuery({
-    queryKey: notificationKeys.unreadCount(),
+    queryKey: notificationKeys.unreadCount(walletAddress),
     queryFn: getUnreadNotificationCount,
     enabled: isAuthenticated,
     staleTime: 2 * 60 * 1000,
@@ -266,6 +246,7 @@ export function useUnreadNotificationCount() {
  * Hook for marking a single notification as read
  */
 export function useMarkNotificationAsRead() {
+  const { walletAddress } = useAuth();
   const queryClient = useQueryClient();
 
   return useMutation({
@@ -274,9 +255,9 @@ export function useMarkNotificationAsRead() {
       await queryClient.cancelQueries({ queryKey: notificationKeys.all });
 
       const previousLists = queryClient.getQueriesData<{ pages: { items: DeHubNotification[] }[] }>(
-        { queryKey: [...notificationKeys.all, 'list'] },
+        { queryKey: notificationKeys.lists(walletAddress) },
       );
-      const previousCount = queryClient.getQueryData<UnreadNotificationCount>(notificationKeys.unreadCount());
+      const previousCount = queryClient.getQueryData<UnreadNotificationCount>(notificationKeys.unreadCount(walletAddress));
 
       // Locate the row so we only decrement the count when it was actually unread
       let target: DeHubNotification | undefined;
@@ -287,7 +268,7 @@ export function useMarkNotificationAsRead() {
 
       // Optimistically flag the row as read in every cached list (all category filters)
       queryClient.setQueriesData<{ pages: { items: DeHubNotification[] }[] }>(
-        { queryKey: [...notificationKeys.all, 'list'] },
+        { queryKey: notificationKeys.lists(walletAddress) },
         (old) => old ? {
           ...old,
           pages: old.pages.map((page) => page ? {
@@ -299,7 +280,7 @@ export function useMarkNotificationAsRead() {
 
       // Optimistically decrement the unread count for that notification's category
       if (target && !target.read && previousCount) {
-        queryClient.setQueryData<UnreadNotificationCount>(notificationKeys.unreadCount(), {
+        queryClient.setQueryData<UnreadNotificationCount>(notificationKeys.unreadCount(walletAddress), {
           total: Math.max(0, previousCount.total - 1),
           byCategory: {
             ...previousCount.byCategory,
@@ -308,13 +289,13 @@ export function useMarkNotificationAsRead() {
         });
       }
 
-      return { previousLists, previousCount };
+      return { previousLists, previousCount, walletAddress };
     },
     onError: (_err, _notificationId, context) => {
       // Rollback on error
       context?.previousLists?.forEach(([key, data]) => queryClient.setQueryData(key, data));
       if (context?.previousCount !== undefined) {
-        queryClient.setQueryData(notificationKeys.unreadCount(), context.previousCount);
+        queryClient.setQueryData(notificationKeys.unreadCount(context.walletAddress), context.previousCount);
       }
     },
     onSettled: () => {
@@ -323,7 +304,7 @@ export function useMarkNotificationAsRead() {
       // covers the one row, and a server-aggregated row stands for several
       // notifications, so without this the nav badge kept its old number.
       queryClient.invalidateQueries({ queryKey: notificationKeys.all, refetchType: 'none' });
-      queryClient.invalidateQueries({ queryKey: notificationKeys.unreadCount() });
+      queryClient.invalidateQueries({ queryKey: notificationKeys.unreadCount(walletAddress) });
     },
   });
 }
@@ -336,7 +317,10 @@ export const MARK_ALL_READ_KEY = [...notificationKeys.all, 'markAllRead'] as con
  * @param category - Optional: Only mark notifications in this category as read
  */
 export function useMarkAllNotificationsAsRead() {
+  const { walletAddress } = useAuth();
   const queryClient = useQueryClient();
+  const currentWallet = useRef(walletAddress);
+  currentWallet.current = walletAddress;
 
   return useMutation({
     mutationKey: MARK_ALL_READ_KEY,
@@ -345,19 +329,18 @@ export function useMarkAllNotificationsAsRead() {
       // Lists and count both go to read at once. The per-type tab counts are
       // worked out from the loaded rows, so zeroing only the total left every
       // tab showing its old number until the write and a full refetch landed.
-      await queryClient.cancelQueries({ queryKey: notificationKeys.all });
-      const previousCount = queryClient.getQueryData<UnreadNotificationCount>(notificationKeys.unreadCount());
+      await Promise.all([
+        queryClient.cancelQueries({ queryKey: notificationKeys.lists(walletAddress) }),
+        queryClient.cancelQueries({ queryKey: notificationKeys.unreadCount(walletAddress) }),
+      ]);
+      if (currentWallet.current !== walletAddress) throw new Error('Account changed');
+      const previousCount = queryClient.getQueryData<UnreadNotificationCount>(notificationKeys.unreadCount(walletAddress));
       const previousLists = queryClient.getQueriesData<{ pages: { items: DeHubNotification[] }[] }>(
-        { queryKey: [...notificationKeys.all, 'list'] },
+        { queryKey: notificationKeys.lists(walletAddress) },
       );
-      if (!category) {
-        let cutoff = markedAllRead?.cutoff ?? 0;
-        for (const [, data] of previousLists) {
-          for (const page of data?.pages ?? []) for (const n of page?.items ?? []) if (n) cutoff = Math.max(cutoff, createdMs(n));
-        }
-        markedAllRead = { cutoff, at: Date.now() };
-      }
-      queryClient.setQueryData<UnreadNotificationCount>(notificationKeys.unreadCount(), category && previousCount ? {
+      const rows = previousLists.flatMap(([, data]) => data?.pages.flatMap(page => page?.items ?? []) ?? []);
+      const undo = category ? undefined : rememberRead(queryClient, walletAddress, rows);
+      if (previousCount) queryClient.setQueryData<UnreadNotificationCount>(notificationKeys.unreadCount(walletAddress), category ? {
         total: Math.max(0, previousCount.total - (previousCount.byCategory[category] || 0)),
         byCategory: { ...previousCount.byCategory, [category]: 0 },
       } : {
@@ -365,7 +348,7 @@ export function useMarkAllNotificationsAsRead() {
         byCategory: { engagement: 0, social: 0, monetization: 0, content: 0, messages: 0, system: 0 },
       });
       queryClient.setQueriesData<{ pages: { items: DeHubNotification[] }[] }>(
-        { queryKey: [...notificationKeys.all, 'list'] },
+        { queryKey: notificationKeys.lists(walletAddress) },
         (old) => old ? {
           ...old,
           pages: old.pages.map((page) => page ? {
@@ -374,15 +357,25 @@ export function useMarkAllNotificationsAsRead() {
           } : page),
         } : old,
       );
-      return { previousCount, previousLists };
+      return { previousCount, previousLists, undo, walletAddress };
     },
-    onError: (_err, _variables, context) => {
-      // Rollback on error
-      markedAllRead = null;
-      context?.previousLists?.forEach(([key, data]) => queryClient.setQueryData(key, data));
-      if (context?.previousCount !== undefined) {
-        queryClient.setQueryData(notificationKeys.unreadCount(), context.previousCount);
+    onError: (_err, category, context) => {
+      // Undo only the affected rows. A live refresh may have added others.
+      if (!context) return;
+      context.undo?.();
+      for (const [key, data] of context.previousLists) {
+        const unread = new Set(data?.pages.flatMap(page => page.items.filter(n => n && !n.read).map(n => n.id)));
+        queryClient.setQueryData<InfiniteData<ListPage>>(key, old => old && ({
+          ...old,
+          pages: old.pages.map(page => ({
+            ...page,
+            items: page.items.map(n => n && unread.has(n.id) && (!category || n.category === category)
+              ? { ...n, read: false } : n),
+          })),
+        }));
       }
+      const countKey = notificationKeys.unreadCount(context.walletAddress);
+      if (context.previousCount !== undefined) queryClient.setQueryData(countKey, context.previousCount);
     },
     onSettled: () => {
       queryClient.invalidateQueries({ queryKey: notificationKeys.all });

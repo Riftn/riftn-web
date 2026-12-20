@@ -5,7 +5,9 @@
  * from the custom_notifications table and exposes them as DeHubNotification-shaped objects.
  */
 
-import { useInfiniteQuery, useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useRef } from 'react';
+import { applyMarkedAllRead, rememberRead } from './notification-read-state';
+import { type InfiniteData, type QueryClient, useInfiniteQuery, useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { withWalletHeader } from '@/lib/supabase-wallet-client';
 import { useAuth } from '@/contexts/AuthContext';
@@ -90,7 +92,7 @@ function toDeHubNotification(row: CustomNotificationRow): DeHubNotification {
 export function customNotificationListOptions(walletAddress: string | null | undefined, isAuthenticated: boolean) {
   return {
     queryKey: customNotificationKeys.list(walletAddress),
-    queryFn: async () => {
+    queryFn: async ({ client }: { client: QueryClient }) => {
       // RLS on custom_notifications matches recipient_address against
       // get_request_wallet_address(), which reads the x-wallet-address header.
       // Without withWalletHeader that function sees nothing and the policy
@@ -108,7 +110,7 @@ export function customNotificationListOptions(walletAddress: string | null | und
       );
 
       if (error) throw error;
-      return (data as CustomNotificationRow[]).map(toDeHubNotification);
+      return applyMarkedAllRead(client, walletAddress, (data as CustomNotificationRow[]).map(toDeHubNotification));
     },
     enabled: isAuthenticated && !!walletAddress,
     staleTime: 2 * 60 * 1000,
@@ -138,7 +140,7 @@ export function useRequestNotificationHistory(enabled: boolean, types: string[])
     queryKey: customNotificationKeys.requestHistory(walletAddress),
     enabled: enabled && isAuthenticated && !!walletAddress,
     initialPageParam: null as RequestHistoryCursor | null,
-    queryFn: async ({ pageParam }) => {
+    queryFn: async ({ pageParam, client }) => {
       const query = supabase
         .from('custom_notifications')
         .select('*')
@@ -157,7 +159,7 @@ export function useRequestNotificationHistory(enabled: boolean, types: string[])
       const rows = (data as CustomNotificationRow[]).slice(0, REQUEST_HISTORY_PAGE_SIZE);
       const last = rows.at(-1);
       return {
-        rows: rows.map(toDeHubNotification),
+        rows: applyMarkedAllRead(client, walletAddress, rows.map(toDeHubNotification)),
         next: last && data.length > rows.length ? { created_at: last.created_at, id: last.id } : null,
       };
     },
@@ -261,6 +263,11 @@ export function useMarkAllCustomNotificationsAsRead() {
   const listKey = customNotificationKeys.list(walletAddress);
   const countKey = customNotificationKeys.unreadCount(walletAddress);
 
+  const currentWallet = useRef(walletAddress);
+  currentWallet.current = walletAddress;
+  const historyKey = customNotificationKeys.requestHistory(walletAddress);
+  type History = InfiniteData<{ rows: DeHubNotification[] }>;
+
   return useMutation({
     mutationFn: async () => {
       const { error } = await withWalletHeader(
@@ -274,29 +281,40 @@ export function useMarkAllCustomNotificationsAsRead() {
       if (error) throw error;
     },
     onMutate: async () => {
-      await queryClient.cancelQueries({ queryKey: customNotificationKeys.all });
+      await Promise.all([listKey, countKey, historyKey].map(queryKey => queryClient.cancelQueries({ queryKey })));
+      if (!walletAddress || currentWallet.current !== walletAddress) throw new Error('Account changed');
 
       const previousList = queryClient.getQueryData<DeHubNotification[]>(listKey);
       const previousCount = queryClient.getQueryData<number>(countKey);
 
-      // Optimistically flag every row as read and zero the unread count
+      const history = queryClient.getQueryData<History>(historyKey);
+      const rows = [...(previousList ?? []), ...(history?.pages.flatMap(page => page.rows) ?? [])];
+      const undo = rememberRead(queryClient, walletAddress, rows);
+      queryClient.setQueryData<History>(historyKey, old => old && ({
+        ...old,
+        pages: old.pages.map(page => ({ ...page, rows: applyMarkedAllRead(queryClient, walletAddress, page.rows) })),
+      }));
       queryClient.setQueryData<DeHubNotification[]>(listKey, (old) =>
         old?.map((n) => n.read ? n : { ...n, read: true }));
-      queryClient.setQueryData<number>(countKey, 0);
+      if (previousCount !== undefined) queryClient.setQueryData<number>(countKey, 0);
 
-      return { previousList, previousCount };
+      return { undo, previousCount, rows, listKey, historyKey, countKey };
     },
     onError: (_err, _variables, context) => {
-      // Rollback on error
-      if (context?.previousList !== undefined) {
-        queryClient.setQueryData(listKey, context.previousList);
-      }
-      if (context?.previousCount !== undefined) {
-        queryClient.setQueryData(countKey, context.previousCount);
-      }
+      if (!context) return;
+      context.undo?.();
+      const unread = new Set(context.rows.filter(n => !n.read).map(n => n.id));
+      const restore = (n: DeHubNotification) => unread.has(n.id) ? { ...n, read: false } : n;
+      queryClient.setQueryData<DeHubNotification[]>(context.listKey, old => old?.map(restore));
+      queryClient.setQueryData<History>(context.historyKey, old => old && ({
+        ...old,
+        pages: old.pages.map(page => ({ ...page, rows: page.rows.map(restore) })),
+      }));
+      if (context.previousCount !== undefined) queryClient.setQueryData(context.countKey, context.previousCount);
     },
-    onSettled: () => {
-      // Caches already patched optimistically — mark stale without refetching.
+    onSettled: (_data, _error, _variables, context) => {
+      // A realtime ping may have fetched an old total while the write was pending.
+      if (context) void queryClient.invalidateQueries({ queryKey: context.countKey });
       // The Communities page's count is a query of its own, so it does refetch:
       // a row read here is a row off that badge too.
       queryClient.invalidateQueries({ queryKey: customNotificationKeys.all, refetchType: 'none' });
