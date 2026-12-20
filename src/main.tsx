@@ -230,7 +230,7 @@ function preloadRoute(app: typeof import('./App')) {
   if (opensWithoutHome(location.pathname)) return app.preloadAppLayout();
   return preloadHomeRoute(app.preloadAppLayout, preloadHomePage,
     !SAVE_DATA && '__preloadRouteCode' in window && /^\/(?:app\/?)?$/.test(location.pathname),
-    stagedHome ? () => import('./components/app/AppSidebar') : undefined);
+    stagedHome && !isPhoneWelcome() ? () => import('./components/app/AppSidebar') : undefined);
 }
 if (!globePlayer && !santaPlayer && opensWithoutHome(location.pathname) && !SAVE_DATA) {
   // Fetched once this page has settled, so a tap on Home finds it ready.

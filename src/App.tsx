@@ -84,10 +84,11 @@ import { InboxRows } from '@/components/app/chat/ChatLoading';
 import { loadPostPage } from "@/lib/preload-post-page";
 import { SurfaceTransition } from "@/components/transitions/SurfaceTransition";
 import { loadAppLayout } from "@/lib/bottom-nav-code";
+import { loadLayoutWithSidebar } from "@/lib/sidebar-code";
 
 const AppLayout = lazyWithRetry(() =>
   loadAppLayout(
-    () => import("./components/app/AppLayout"),
+    loadLayoutWithSidebar,
     typeof window !== 'undefined' && !window.matchMedia?.('(min-width: 1024px)').matches,
   ).then(({ AppLayout }) => ({ default: AppLayout })),
 );

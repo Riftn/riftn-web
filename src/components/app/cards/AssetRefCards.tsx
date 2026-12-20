@@ -27,7 +27,7 @@ import { tokenLabel } from '@/lib/token-label';
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation as _useCopy } from 'react-i18next';
-import { TrendingUp, TrendingDown, ClipboardCopy } from "lucide-react";
+import { TrendingUp, TrendingDown, Copy } from "lucide-react";
 import Check from "@/components/ui/cut-icons/check";
 
 import { cn } from '@/lib/utils';
@@ -128,22 +128,50 @@ function Sparkline({ points, positive }: { points: PricePoint[]; positive: boole
  * this is the only remaining copy of an address the caption no longer shows.
  */
 function AddressChip({ address }: { address: string }) {
+  const { t } = _useCopy();
   const [copied, setCopied] = useState(false);
+  const [manual, setManual] = useState(false);
   return (
-    <button
-      type="button"
-      onClick={(e) => {
-        e.stopPropagation();
-        navigator.clipboard?.writeText(address);
-        setCopied(true);
-        setTimeout(() => setCopied(false), 2000);
-      }}
-      className="inline-flex items-center gap-1.5 rounded-lg bg-white/5 border border-white/10 px-2.5 py-1.5 font-mono text-xs text-white/60 hover:text-white hover:bg-white/[0.08] transition-colors"
-      title={address}
-    >
-      {shortAddress(address)}
-      {copied ? <Check className="w-3 h-3 text-emerald-400" /> : <ClipboardCopy className="w-3 h-3" />}
-    </button>
+    <span className="inline-flex max-w-full flex-col items-start gap-1">
+      <button
+        type="button"
+        onPointerDown={(e) => e.stopPropagation()}
+        onMouseDown={(e) => e.stopPropagation()}
+        onClick={async (e) => {
+          e.stopPropagation();
+          try {
+            await navigator.clipboard.writeText(address);
+            setManual(false);
+            setCopied(true);
+            setTimeout(() => setCopied(false), 2000);
+          } catch {
+            setCopied(false);
+            setManual(true);
+          }
+        }}
+        className="inline-flex items-center gap-1.5 rounded-lg bg-white/5 border border-white/10 px-2.5 py-1.5 font-mono text-xs text-white/60 hover:text-white hover:bg-white/[0.08] transition-colors"
+        title={address}
+      >
+        {shortAddress(address)}
+        {copied ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
+        <span className="font-sans" aria-live="polite">
+          {copied ? t('chatHold.copied', { defaultValue: 'Copied' }) : t('chatHold.copy', { defaultValue: 'Copy' })}
+        </span>
+      </button>
+      {manual && (
+        <span role="alert" className="text-xs">
+          {t('chatHold.copyFailed', { defaultValue: "Couldn't copy" })}
+          <span
+            dir="ltr"
+            className="block select-all break-all font-mono"
+            onPointerDown={(e) => e.stopPropagation()}
+            onMouseDown={(e) => e.stopPropagation()}
+            onClick={(e) => e.stopPropagation()}
+            onContextMenu={(e) => e.stopPropagation()}
+          >{address}</span>
+        </span>
+      )}
+    </span>
   );
 }
 

@@ -3,7 +3,9 @@ import { NotificationsDrawer } from './NotificationsDrawer';
 import { MagneticDockEntry } from './MagneticDockEntry';
 import React, { Suspense, useState, useEffect, useRef, useLayoutEffect, type ReactNode } from 'react';
 import { Outlet, useLocation, useMatch, useNavigationType } from 'react-router-dom';
-import { AppSidebar } from './AppSidebar';
+import { AppSidebar } from '@/lib/sidebar-code';
+import { MobileHeader } from './navigation/MobileHeader';
+import { useAuth } from '@/contexts/AuthContext';
 import { MobileBottomNav } from '@/lib/bottom-nav-code';
 import '@/styles/nav-gold.css';
 import { useIsDesktopViewport } from '@/hooks/use-is-desktop';
@@ -14,7 +16,7 @@ import { useIsDesktopViewport } from '@/hooks/use-is-desktop';
 // so a phone never downloads it. Desktop kicks the fetch off here, at module
 // evaluation, so the chunk is in flight before React mounts and the rail
 // arrives a beat behind the rest of the shell instead of a round trip later.
-import { isWelcomeFocused, useWelcomeFocus } from '@/hooks/use-welcome-focus';
+import { isPhoneWelcome, isWelcomeFocused, useWelcomeFocus } from '@/hooks/use-welcome-focus';
 import { HomeRightSidebarSkeleton } from './PageSkeletons';
 const loadRightSidebar = () => import('./RightSidebar').then(m => ({ default: m.RightSidebar }));
 const RightSidebar = React.lazy(loadRightSidebar);
@@ -264,7 +266,20 @@ function RetainedPostOverlay({ entry }: { entry: RetainedPostEntry }) {
 // the layout that owns the active route, retained pages and post overlays.
 const SidebarHost = React.memo(function SidebarHost() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  return <AppSidebar isOpen={sidebarOpen} onOpenChange={setSidebarOpen} />;
+  const [phoneGuest] = useState(isPhoneWelcome);
+  const { isAuthenticated } = useAuth();
+  const { theme, themeChoice } = useAppTheme();
+  const desktop = useIsDesktopViewport();
+  const { isCollapsed } = useSidebarCollapse();
+  // Standard guests open sign-in directly. Keep the header usable without
+  // downloading the desktop rail, account menu and search registry.
+  const header = <MobileHeader isOpen={false} onOpenChange={setSidebarOpen}>{null}</MobileHeader>;
+  if (phoneGuest && !desktop && !isAuthenticated && !sidebarOpen &&
+      theme === 'system' && themeChoice !== 'colourful') return header;
+  const fallback = desktop
+    ? <div aria-hidden="true" className={isCollapsed ? 'w-[68px] shrink-0' : 'w-[231px] shrink-0'} />
+    : header;
+  return <Suspense fallback={fallback}><AppSidebar isOpen={sidebarOpen} onOpenChange={setSidebarOpen} /></Suspense>;
 });
 
 function AppLayoutContent({ children }: AppLayoutContentProps) {

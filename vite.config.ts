@@ -458,9 +458,14 @@ function postLinkCodePlugin() {
         const fullScreenChat = chunkOf('pages/app/FullScreenChatPage.tsx');
         const appLayout = chunkOf('components/app/AppLayout.tsx');
         const layoutCode = closure([appLayout], linked);
+        const sidebar = chunkOf('components/app/AppSidebar.tsx');
+        const sidebarCode = closure([sidebar], new Set([...linked, ...layoutCode]));
         const bottomNavCode = closure([chunkOf('components/app/MobileBottomNav.tsx')], new Set([...linked, ...layoutCode]));
         // The welcome screen needs the Home controls but not the hidden cards.
         const homeCode = closure([chunkOf('pages/app/HomePage.tsx')], new Set([...linked, ...layoutCode]));
+        if (!sidebar || !sidebarCode.includes(sidebar) || homeCode.includes(sidebar) || bottomNavCode.includes(sidebar)) {
+          throw new Error('The phone welcome must not import the desktop sidebar');
+        }
         const cards = chunkOf('components/app/feeds/HomeFeed.tsx');
         if (!cards) throw new Error('Missing Home feed in the route preload graph');
         const feedCode = closure([cards], new Set([...linked, ...layoutCode, ...homeCode]));
@@ -471,6 +476,7 @@ function postLinkCodePlugin() {
         }
         html = html.replace(CHAT_MARKER, () => JSON.stringify(closure([fullScreenChat], linked)))
           .replace(APP_LAYOUT_MARKER, () => JSON.stringify(layoutCode))
+          .replace('"__SIDEBAR_CODE__"', () => JSON.stringify(sidebarCode))
           .replace('"__BOTTOM_NAV_CODE__"', () => JSON.stringify(bottomNavCode))
           .replace(HOME_MARKER, () => JSON.stringify(homeCode))
           .replace('"__HOME_FEED_CODE__"', () => JSON.stringify(feedCode))
