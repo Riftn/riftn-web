@@ -1,24 +1,40 @@
-import { useQuery } from '@tanstack/react-query';
+import { useQueries, useQuery } from '@tanstack/react-query';
 import { hasPersonName, personName, personHandle, shortWallet, type PersonLike } from '@/lib/person-name';
 import { lookupPerson, type LookedUpPerson } from '@/lib/person-lookup';
 
 const EVM = /^0x[0-9a-f]{40}$/i;
+
+function personQuery(address: string | null | undefined, known?: PersonLike | null) {
+  const key = (address || '').toLowerCase();
+  return {
+    queryKey: ['wallet-profile', key],
+    queryFn: () => lookupPerson(key),
+    enabled: EVM.test(key) && !hasPersonName(known),
+    staleTime: 5 * 60_000,
+    retry: 1,
+  };
+}
+
+function resolvedName(address: string | null | undefined, looked: LookedUpPerson | undefined, fallback?: string) {
+  if (looked) return personName(looked, fallback);
+  if (looked === null && address) return shortWallet(address);
+  return personName(null, fallback);
+}
+
+/** Resolve a variable-length list with the same cache and labels as usePersonName. */
+export function useNamedRows<T extends { address: string }>(rows: readonly T[]) {
+  const queries = useQueries({ queries: rows.map(row => personQuery(row.address)) });
+  return rows.map((row, i) => ({ ...row, name: resolvedName(row.address, queries[i].data) }));
+}
 
 /**
  * The account behind `address`, looked up only when `known` carries no name.
  * `undefined` while loading, `null` when no Riftn account has the address.
  */
 export function usePersonLookup(address: string | null | undefined, known?: PersonLike | null): LookedUpPerson | undefined {
-  const key = (address || '').toLowerCase();
-  const needed = EVM.test(key) && !hasPersonName(known);
-  const { data } = useQuery({
-    queryKey: ['wallet-profile', key],
-    queryFn: () => lookupPerson(key),
-    enabled: needed,
-    staleTime: 5 * 60_000,
-    retry: 1,
-  });
-  return needed ? (data as LookedUpPerson | undefined) : undefined;
+  const options = personQuery(address, known);
+  const { data } = useQuery(options);
+  return options.enabled ? data : undefined;
 }
 
 /**
@@ -28,9 +44,7 @@ export function usePersonLookup(address: string | null | undefined, known?: Pers
 export function usePersonName(address: string | null | undefined, known?: PersonLike | null, fallback?: string): string {
   const looked = usePersonLookup(address, known);
   if (hasPersonName(known)) return personName(known);
-  if (looked) return personName(looked, fallback);
-  if (looked === null && address) return shortWallet(address);
-  return personName(null, fallback);
+  return resolvedName(address, looked, fallback);
 }
 
 /** "@username" for an address, resolved the same way; a short address only for a wallet with no account. */

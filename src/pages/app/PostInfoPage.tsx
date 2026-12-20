@@ -57,9 +57,9 @@ const collectionFor = (chainId: number) => {
   }
 };
 import { buildAvatarUrl } from '@/lib/media-url';
-import { fractionOwnership } from '@/lib/fractionOwnership';
+import { compareFractionOwners, fractionOwnership } from '@/lib/fractionOwnership';
 import { getTokenHolders, TOTAL_FRACTIONS } from '@/lib/api/token-holders';
-import { PersonName } from '@/components/app/person/PersonName';
+import { useNamedRows } from '@/hooks/use-person-name';
 import { Progress } from '@/components/ui/progress';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
@@ -67,10 +67,7 @@ import { Button } from '@/components/ui/button';
 import { useAuth } from '@/contexts/AuthContext';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from '@/components/ui/drawer';
-import medal1 from '@/assets/medal-1.png';
-import medal2 from '@/assets/medal-2.png';
 import dehubCoin from '@/assets/dehub-coin.png';
-import medal3 from '@/assets/medal-3.png';
 import { EditPostModal } from '@/components/app/modals/EditPostModal';
 import { DeletePostModal } from '@/components/app/modals/DeletePostModal';
 import { applyOptimisticEdit } from '@/lib/optimistic-edit';
@@ -119,6 +116,34 @@ const CHAIN_CONFIG: Record<number, { name: string; explorerUrl: string; explorer
 const getChainInfo = (chainId: number) => {
   return CHAIN_CONFIG[chainId] || CHAIN_CONFIG[8453]; // Default to Base
 };
+
+function FractionOwnerRows({ holders, editionSupply, onCopy }: {
+  holders: ReturnType<typeof fractionOwnership>['holders'];
+  editionSupply: number;
+  onCopy: (address: string) => void;
+}) {
+  const { t: _copy } = _useCopy();
+  const owners = useNamedRows(holders);
+  return <>{[...owners].sort(compareFractionOwners).map(holder => (
+    <div key={holder.address} className="flex items-center gap-3">
+      <div className="flex-1 min-w-0">
+        <p className="text-white font-medium truncate text-sm">
+          {holder.name}
+        </p>
+        <p className="text-xs text-white/60">
+          {holder.balance}/{editionSupply}{_copy("copy.854cbbb4f34f", { defaultValue: " fractions (" })}{holder.percentage}%)
+        </p>
+      </div>
+      <button
+        onClick={() => onCopy(holder.address)}
+        className="p-2 text-white/60 hover:text-white transition-colors shrink-0"
+        aria-label={_copy("copy.7614c65db3bf", { defaultValue: "Copy wallet address" })}
+      >
+        <Copy className="w-4 h-4" />
+      </button>
+    </div>
+  ))}</>;
+}
 
 export default function PostInfoPage() {
   const { t: _copy } = _useCopy();
@@ -772,7 +797,6 @@ export default function PostInfoPage() {
                 <>
                   {[1, 2, 3].map((i) => (
                     <div key={i} className="flex items-center gap-3">
-                      <Skeleton className="w-10 h-10 rounded-avatar" />
                       <div className="flex-1 space-y-1.5">
                         <Skeleton className="h-4 w-24" />
                         <Skeleton className="h-3 w-32" />
@@ -781,48 +805,7 @@ export default function PostInfoPage() {
                   ))}
                 </>
               ) : holders.length > 0 ? (
-                // Real holders from on-chain data
-                holders.map((holder, index) => {
-                  const rank = index + 1;
-                  return (
-                    <div key={holder.address} className="flex items-center gap-3">
-                      {rank <= 3 ? (
-                        <div
-                          className="medal-shine-container w-10 h-10 shrink-0"
-                          style={{ '--medal-mask': `url(${rank === 1 ? medal1 : rank === 2 ? medal2 : medal3})` } as React.CSSProperties}
-                        >
-                          <img
-                            src={rank === 1 ? medal1 : rank === 2 ? medal2 : medal3}
-                            alt={_copy("copy.11fe66e7be8e", { defaultValue: "Rank {{value1}}", value1: rank })}
-                            className="w-10 h-10 object-contain relative"
-                          />
-                          <div
-                            className="medal-shine-overlay"
-                          />
-                        </div>
-                      ) : (
-                        <div className="w-10 h-10 rounded-xl bg-zinc-700 flex items-center justify-center shrink-0">
-                          <span className="text-sm font-bold text-white">{rank}</span>
-                        </div>
-                      )}
-                      <div className="flex-1 min-w-0">
-                        <p className="text-white font-medium truncate text-sm">
-                          <PersonName address={holder.address} />
-                        </p>
-                        <p className="text-xs text-white/60">
-                          {holder.balance}/{editionSupply}{_copy("copy.854cbbb4f34f", { defaultValue: " fractions (" })}{holder.percentage}%)
-                        </p>
-                      </div>
-                      <button
-                        onClick={() => copyToClipboard(holder.address)}
-                        className="p-2 text-white/60 hover:text-white transition-colors shrink-0"
-                        aria-label={_copy("copy.7614c65db3bf", { defaultValue: "Copy wallet address" })}
-                      >
-                        <Copy className="w-4 h-4" />
-                      </button>
-                    </div>
-                  );
-                })
+                <FractionOwnerRows holders={holders} editionSupply={editionSupply} onCopy={copyToClipboard} />
               ) : (
                 // A failed chain read, or no transfers in the scanned window, says
                 // nothing about who owns it, so no "creator owns 100%" row here.
