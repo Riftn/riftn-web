@@ -27,6 +27,13 @@ function bootAttributes(pathname: string, filled = true): string[] {
   return set;
 }
 
+it('uses the game loading surface only for the full-screen globe', () => {
+  expect(bootAttributes('/arcade/gods-eye/')).toContain('data-boot-globe');
+  for (const path of ['/', '/app/explore', '/explore', '/arcade', '/arcade/gods-eye-other']) {
+    expect(bootAttributes(path)).not.toContain('data-boot-globe');
+  }
+});
+
 describe('profile-shaped first frame', () => {
   it('is picked for riftn.com/<name>', () => {
     for (const path of ['/mike', '/Mike', '/@mike', '/mike/', '/mal.eth']) {

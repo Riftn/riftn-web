@@ -134,7 +134,7 @@
               // Match isWelcomeFocused in src/hooks/use-welcome-focus.ts.
               var desktop = window.matchMedia('(min-width: 1024px)').matches;
               var covered = document.documentElement.dataset.feedLoading === 'on' &&
-                location.pathname === '/' && !location.search && !location.hash && desktop;
+                location.pathname === '/' && (!location.search || /^\?hl=[a-z]{2,3}(?:-[a-z]{2,4})?$/i.test(location.search)) && !location.hash && desktop;
               var files = layout.concat(homeCode);
               // Keep hint creation and compilation from landing in one phone
               // frame. The actual route imports never wait for these hints.
@@ -315,7 +315,7 @@
           // LCP element — paints with the first frame instead of after the
           // bundle. Hide it exactly when HomeIntro itself would return null.
           if (location.pathname !== '/' || introDismissed || introSignedIn) d.dataset.homeIntro = 'off';
-          if (location.pathname === '/' && !location.search && !location.hash && !introDismissed && !introSignedIn) {
+          if (location.pathname === '/' && (!location.search || /^\?hl=[a-z]{2,3}(?:-[a-z]{2,4})?$/i.test(location.search)) && !location.hash && !introDismissed && !introSignedIn) {
             var phoneViewport = window.matchMedia('(max-width: 767px)');
             if (phoneViewport.matches) {
               d.dataset.phoneWelcome = 'on';
@@ -608,7 +608,10 @@
             var feedTimer = setTimeout(function () { feedAbort.abort(); }, 6000);
             window.__DEHUB_FEED__ = fetch(
               "https://api.dehub.io/api/feed?page=1&limit=10&sortBy=createdAt&sortOrder=desc&status=all",
-              { headers: h, signal: feedAbort.signal }
+              { headers: h, signal: feedAbort.signal,
+                priority: document.documentElement.dataset.phoneWelcome === "on" ||
+                  (document.documentElement.dataset.feedLoading === "on" && window.matchMedia("(min-width: 1024px)").matches &&
+                   (!location.search || /^\?hl=[a-z]{2,3}(?:-[a-z]{2,4})?$/i.test(location.search)) && !location.hash) ? "low" : "auto" }
             ).then(function (r) { return r.ok ? r.json() : null; })
              .catch(function () { return null; })
              .finally(function () { clearTimeout(feedTimer); });
@@ -630,7 +633,7 @@
                 // Do not compete with its artwork for the first connection.
                 if (document.documentElement.dataset.phoneWelcome === "on") return;
                 if (document.documentElement.dataset.feedLoading === "on" && window.matchMedia("(min-width: 1024px)").matches &&
-                    !location.search && !location.hash) return;
+                    (!location.search || /^\?hl=[a-z]{2,3}(?:-[a-z]{2,4})?$/i.test(location.search)) && !location.hash) return;
                 if (sessionStorage.getItem("dehub:media-cdn-down") === "1" ||
                     sessionStorage.getItem("dehub:image-transforms-down") === "1") return;
                 var cdn = "https://dehubcdn.ams3.cdn.digitaloceanspaces.com/";
@@ -811,6 +814,15 @@
          picks it. */
       .bskel-chat { display: none; position: fixed; inset: 0; }
       html:is([data-boot-chat],[data-boot-docs]) .bskel { display: none; }
+      /* Match the fixed player while the game route loads. Avoid painting
+         the feed and rails behind a full-screen frame. */
+      html[data-boot-globe] #root > .bskel { display: none; }
+      html[data-boot-globe] #root:has(> .bskel) { background: #000; }
+      html[data-boot-globe] #root:has(> .bskel)::before {
+        content: ""; position: fixed; top: 50%; left: 50%; width: 14rem; height: 4px;
+        transform: translate(-50%, -50%); border-radius: 9999px;
+        background: linear-gradient(to right, white 2%, #1a1a1a 2%);
+      }
       html[data-boot-chat] .bskel-chat { display: flex; }
       .bskel-docs { display: none; }
       /* Keep the navigation and creator row while the post shape is unknown. */
@@ -1168,6 +1180,7 @@
         var bootPath = location.pathname.replace(/\/+$/, '');
         if (bootPath === '' || bootPath === '/app') document.documentElement.setAttribute('data-boot-home', '');
         if (bootPath === '/chat') document.documentElement.setAttribute('data-boot-chat', '');
+        if (bootPath.toLowerCase() === '/arcade/gods-eye') document.documentElement.setAttribute('data-boot-globe', '');
         if (/^\/(?:docs|guides)(?:\/|$)/.test(bootPath)) {
           document.documentElement.setAttribute('data-boot-docs', /^\/(?:guides|docs\/blog)\/[^/]+$/.test(bootPath) ? 'article' : 'page');
         }

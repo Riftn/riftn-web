@@ -3530,6 +3530,16 @@ function postVideoUrl(html, record) {
   return og ? watchFileUrl(decodeFnText(og[1])) : '';
 }
 
+// Only an anonymous, finished public replay on the media CDN has a durable
+// file address. Never copy a signed playback link or a live manifest to HTML.
+export function publicReplayFile(record) {
+  if (!publicThreadAllowed(record) || liveShareState(record) !== 'replay') return '';
+  const file = record.stream.recording.url;
+  const prefix = CDN_ORIGIN + '/replays/';
+  if (typeof file !== 'string' || !file.startsWith(prefix)) return '';
+  return /^[a-zA-Z0-9_-]+\.mp4$/.test(file.slice(prefix.length)) ? file : '';
+}
+
 /**
  * A video post as a watch page. The fn rendered the thumbnail as an <img>
  * and nothing else, so Google's video indexing found no video on the page;
@@ -5089,8 +5099,11 @@ function buildCreatorPackHtml(pack) {
   });
 }
 
-function boardAuthor(name, username) {
+export function boardAuthor(name, username) {
   const handle = String(username || '').trim().replace(/^@+/, '');
+  // The board's service account has a dedicated canonical page. Other
+  // reserved names must never be treated as ordinary profile paths.
+  if (handle.toLowerCase() === 'assistant') return { '@type': 'Person', name, url: APP_URL + '/assistant' };
   const profile = /^[a-z0-9_.-]+$/i.test(handle) && couldBeProfileSegment(handle.toLowerCase(), SYSTEM_ROUTES);
   return { '@type': 'Person', name, ...(profile ? { url: APP_URL + '/' + encodeURIComponent(handle) } : {}) };
 }
@@ -9880,6 +9893,14 @@ async function handleRequest(request, env, ctx) {
       if (liveCopy && !page && !NOINDEX_META.test(html)) {
         const thumbnail = decodeFnText(html.match(/<meta property="og:image" content="([^"]+)"/i)?.[1] || '');
         const video = broadcastVideo(record, liveCopy, postUrl, thumbnail);
+        const replay = video && publicReplayFile(record);
+        if (replay) {
+          video.contentUrl = replay;
+          video.mainEntityOfPage = postUrl;
+          video['@id'] = postUrl + '#video';
+          if (bylineHandle) video.author = boardAuthor(postAuthor(html, record, null) || bylineHandle, bylineHandle);
+          html = enrichVideoPost(html, { postType: 'video', videoUrl: replay }, postUrl);
+        }
         if (video) html = html.replace('</head>', () => `<script type="application/ld+json">${jsonLdScript(video)}</script></head>`);
       }
       html = injectPostByline(html, record, (segment) => couldBeProfileSegment(segment, SYSTEM_ROUTES));

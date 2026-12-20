@@ -195,9 +195,9 @@ applyChatTextSize();
 // The build preloads the application graph alongside the entry. Evaluate it
 // in its own task, after the storage, fetch and chunk recovery guards exist.
 const App = lazyWithRetry(async () => {
-  if (homeEntry) {
+  if (homeEntry || globePlayer) {
     await new Promise<void>(resolve => setTimeout(resolve, 0));
-    performance.mark?.('home-app-start');
+    if (homeEntry) performance.mark?.('home-app-start');
   }
   const app = await import('./App.tsx');
   if (homeEntry) performance.mark?.('home-app-ready');
@@ -245,8 +245,8 @@ const renderReadyApp = () => {
   finishMobileBootWait();
   // The Home shell and feed mount together. A transition lets React
   // yield between components while keeping the first DOM commit atomic.
-  if (homeEntry) {
-    performance.mark?.('home-render-start');
+  if (homeEntry || globePlayer) {
+    if (homeEntry) performance.mark?.('home-render-start');
     startTransition(render);
   } else {
     render();

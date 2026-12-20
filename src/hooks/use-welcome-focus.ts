@@ -1,8 +1,15 @@
 import { startTransition, useEffect, useState } from 'react';
 
+// Locale-only search results open the same welcome screen as the bare root.
+// Deep links with actions or fragments still need the feed immediately.
+function onWelcomeRoute() {
+  const { pathname, search, hash } = window.location;
+  return pathname === '/' && !hash && (!search || /^\?hl=[a-z]{2,3}(?:-[a-z]{2,4})?$/i.test(search));
+}
+
 export function isPhoneWelcome() {
   return typeof document !== 'undefined' && document.documentElement.dataset.phoneWelcome === 'on'
-    && window.location.pathname === '/' && !window.location.search && !window.location.hash
+    && onWelcomeRoute()
     && typeof IntersectionObserver !== 'undefined';
 }
 
@@ -25,7 +32,7 @@ export function watchPhoneWelcome(resume: () => void) {
 // navigation and the welcome card live while the obscured panels wait.
 export function isWelcomeFocused() {
   return typeof document !== 'undefined' && document.documentElement.dataset.feedLoading === 'on'
-    && window.location.pathname === '/' && !window.location.search && !window.location.hash
+    && onWelcomeRoute()
     && window.innerWidth >= 1024;
 }
 

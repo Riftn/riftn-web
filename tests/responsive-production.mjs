@@ -8,6 +8,99 @@ const browser = await chromium.launch();
 const origin = 'https://riftn.com';
 const report = { runs: [], errors: [] };
 
+async function auditPhoneWelcome(path = '/') {
+  const phone = await browser.newPage({
+    viewport: { width: 412, height: 823 }, isMobile: true, hasTouch: true, locale: 'en-GB',
+  });
+  const requests = [];
+  if (path === '/') report.phoneFeedRequests = requests;
+  else report.localizedPhoneFeedRequests = requests;
+  let phase = 'welcome';
+  phone.on('request', request => {
+    if (/\/assets\/HomeFeed-[^/]+\.js$/.test(request.url())) requests.push(phase);
+  });
+  try {
+    await phone.goto(origin + path, { waitUntil: 'domcontentloaded' });
+    const pending = phone.locator('[data-welcome-posts-pending]');
+    await pending.waitFor({ state: 'attached' });
+    await phone.waitForTimeout(3500);
+    assert.deepEqual(requests, [], 'Offscreen phone posts started before interaction');
+    phase = 'dismiss';
+    await Promise.all([
+      phone.waitForRequest(/\/assets\/HomeFeed-[^/]+\.js$/),
+      (path === '/' ? phone.getByRole('button', { name: 'Dismiss welcome', exact: true })
+        : phone.locator('button[data-dismiss-welcome]:visible')).first().tap(),
+    ]);
+    await pending.waitFor({ state: 'detached' });
+    assert.ok(requests.includes('dismiss'), 'Phone feed did not start after dismissal');
+  } finally {
+    await phone.close();
+  }
+}
+
+// A new context gives Home a real first visit, independent of Explore's cache.
+async function auditWelcome() {
+  const home = await browser.newPage({ viewport: { width: 1440, height: 900 }, locale: 'en-GB' });
+  const welcome = report.welcome = { errors: [], feedRequests: [] };
+  let phase = 'covered';
+  home.on('pageerror', error => welcome.errors.push(error.message));
+  home.on('request', request => {
+    if (/\/assets\/HomeFeed-[^/]+\.js$/.test(request.url())) welcome.feedRequests.push(phase);
+  });
+  await home.addInitScript(() => {
+    window.placeholderStarts = 0;
+    window.addEventListener('animationstart', event => {
+      if (event.target.matches?.('.bskel-wash,.home-skeleton-block')) window.placeholderStarts++;
+    }, true);
+    window.startupTasks = [];
+    new PerformanceObserver(list => {
+      for (const { startTime, duration } of list.getEntries()) window.startupTasks.push({ startTime, duration });
+    }).observe({ type: 'longtask', buffered: true });
+  });
+  try {
+    await home.goto(origin + '/', { waitUntil: 'domcontentloaded' });
+    await home.locator('[data-desktop-left-rail] a').first().waitFor({ state: 'visible', timeout: 45000 });
+    const dismiss = home.getByRole('button', { name: 'Dismiss welcome', exact: true }).first();
+    await dismiss.waitFor({ state: 'visible' });
+    // Include the first animation frames and delayed work after mount.
+    await home.waitForTimeout(1700);
+    welcome.before = await home.evaluate(() => {
+      const paint = performance.getEntriesByName('first-contentful-paint')[0]?.startTime;
+      const tasks = window.startupTasks;
+      const blocking = tasks.reduce((total, { startTime, duration }) =>
+        total + Math.max(0, duration - Math.max(0, paint - startTime) - 50), 0);
+      return {
+        cover: document.documentElement.dataset.feedLoading,
+        cards: document.querySelectorAll('[data-feed-pull-content] [data-home-skeleton-card]').length,
+        placeholderStarts: window.placeholderStarts,
+        firstPaintMs: Math.round(paint), observedBlockingMs: Math.round(blocking), tasks,
+      };
+    });
+    assert.equal(welcome.before.cover, 'on', 'Missing desktop welcome cover');
+    assert.ok(welcome.before.cards > 0 && welcome.before.cards <= 3, 'Unexpected covered feed size');
+    assert.equal(welcome.before.placeholderStarts, 0, 'Placeholders animated behind the welcome cover');
+    assert.ok(Number.isFinite(welcome.before.firstPaintMs), 'Missing first contentful paint');
+    // Actual elapsed times depend on the host. This is a diagnostic window,
+    // separate from Lighthouse's simulated blocking time.
+    if (welcome.before.observedBlockingMs > 100) {
+      console.warn('::warning::Desktop Home exceeded 100 ms of observed blocking after first paint. See responsive.json.');
+    }
+    phase = 'dismiss';
+    await dismiss.click();
+    const author = home.getByRole('button', { name: /^View .+'s profile$/ }).first();
+    await author.waitFor({ state: 'visible', timeout: 60000 });
+    await home.waitForFunction(() => !document.documentElement.hasAttribute('data-feed-loading'));
+    assert.equal(welcome.feedRequests[0], 'dismiss', 'HomeFeed should first load on welcome dismissal');
+    phase = 'return';
+    await home.reload({ waitUntil: 'domcontentloaded' });
+    await author.waitFor({ state: 'visible', timeout: 60000 });
+    welcome.returnVisible = true;
+    assert.deepEqual(welcome.errors, []);
+  } finally {
+    await home.close();
+  }
+}
+
 async function audit() {
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, locale: 'en-GB' });
   const version = async () => (await (await page.request.get(origin + '/version.json')).json()).id;
@@ -103,6 +196,10 @@ async function audit() {
   assert.ok(report.medianPeak < 300, 'Repeated severe stalls when switching layouts');
   assert.ok(!report.errors.some(message => /Maximum update depth|ResizeObserver loop|Minified React error/i.test(message)),
     'Render or resize loop detected');
+  await auditWelcome();
+  await auditPhoneWelcome();
+  await auditPhoneWelcome('/?hl=es');
+  assert.equal(await version(), report.revision, 'Production changed during the welcome check');
 }
 
 try {

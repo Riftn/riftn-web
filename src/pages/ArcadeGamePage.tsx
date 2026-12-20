@@ -43,13 +43,10 @@ import { useGameExitRequest } from '@/lib/game-exit-request';
 import { useGameHostBridge } from '@/lib/game-host-bridge';
 import { useGameRun } from '@/lib/game-run-report';
 import { formatProgress } from '@/lib/api/arcade-leaderboard';
-import { ArcadeLeaderboard } from '@/components/app/arcade/ArcadeLeaderboard';
 import { scheduleBackgroundResume, setBackgroundPaused } from '@/lib/background-gate';
-import { ARCADE_SANDBOX, getArcadeGame } from '@/config/arcade-games';
+import { ARCADE_SANDBOX, getArcadeGame, type ArcadeGame } from '@/config/arcade-games';
 import { getAuthToken } from '@/lib/api/dehub';
 import { parsePresenceRequest } from '@/lib/map-presence';
-import { ArenaLobby } from '@/components/app/arcade/ArenaLobby';
-import { GameVoiceBar } from '@/components/app/arcade/GameVoiceBar';
 import { gameVoice, type VoiceRoster, type VoiceVolumes } from '@/lib/game-voice/game-voice';
 import { ArcadeGameGoLive } from '@/components/app/arcade/ArcadeGoLive';
 import { cleanRoomCode, onlineLink, useArenaSession, type ArenaChoice } from '@/lib/arena/arena-session';
@@ -75,6 +72,10 @@ const BOOT_CAP_MS = 180000;
  * touches Trenchstar's desk must not pay for that in the arcade bundle —
  * scripts/check-entry-bundle.mjs fails the build if it leaks in.
  */
+// Solo games can start without the room, voice controls or results board.
+const ArenaLobby = React.lazy(() => import('@/components/app/arcade/ArenaLobby').then(m => ({ default: m.ArenaLobby })));
+const GameVoiceBar = React.lazy(() => import('@/components/app/arcade/GameVoiceBar').then(m => ({ default: m.GameVoiceBar })));
+const ArcadeLeaderboard = React.lazy(() => import('@/components/app/arcade/ArcadeLeaderboard').then(m => ({ default: m.ArcadeLeaderboard })));
 const PostModal = React.lazy(() =>
   import('@/features/post/PostModal').then((m) => ({ default: m.PostModal })),
 );
@@ -89,6 +90,54 @@ function NotInTheArcade({ slug }: { slug: string | undefined }) {
       <Button asChild size="sm" className="rounded-full text-xs">
         <Link to="/arcade">{_copy("copy.1e6d2a6430c4", { defaultValue: "See what is here" })}</Link>
       </Button>
+    </div>
+  );
+}
+
+// Only this readout should render every 120 ms while the frame is loading.
+function GameBootReadout({ game, ready, fault }: { game: ArcadeGame; ready: boolean; fault: string }) {
+  const { t: _copy } = _useCopy();
+  const { pct, showBoot, dismiss } = useBootProgress(ready, game.bootTauMs ?? 10000);
+  if (!showBoot) return null;
+  return (
+    <div
+      data-riftoff-boot={game.slug === 'claude-of-duty' || undefined}
+      className="pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center gap-4 bg-black/85"
+    >
+      <p className="text-sm font-semibold text-white">{game.title}</p>
+      <div
+        role="progressbar"
+        aria-label={_copy("copy.988dcc0d7e92", { defaultValue: "Loading {{value1}}", value1: game.title })}
+        aria-valuenow={pct}
+        aria-valuemin={0}
+        aria-valuemax={100}
+        className="h-1 w-56 overflow-hidden rounded-full bg-white/10"
+      >
+        <div
+          className="h-full rounded-full bg-white origin-left transition-transform duration-200 ease-out"
+          style={{ transform: `scaleX(${pct / 100})` }}
+        />
+      </div>
+      {/* Hidden from the accessibility tree: the progressbar above already
+          carries the number, and announcing a value that moves every
+          120ms would have a screen reader read the panel over and over. */}
+      <p aria-hidden="true" className="text-xs tabular-nums text-zinc-500">
+        {pct}%
+      </p>
+      {fault ? <p className="max-w-sm px-8 text-center text-xs text-amber-400">{fault}</p> : null}
+      {game.controls?.length ? (
+        <div data-game-controls className="max-w-sm px-8 text-center">
+          <p className="text-[11px] font-semibold tracking-[0.25em] text-zinc-500">{_copy("copy.799c26913574", { defaultValue: "Controls" })}</p>
+          <ul className="mt-2 space-y-1 text-xs leading-relaxed text-zinc-400">
+            {game.controls.map((line) => <li key={line}>{line}</li>)}
+          </ul>
+        </div>
+      ) : null}
+      <button
+        type="button"
+        onClick={dismiss}
+        className="pointer-events-auto mt-2 text-[11px] text-zinc-500 underline-offset-2 hover:text-zinc-300 hover:underline"
+      >{_copy("copy.33832e6712de", { defaultValue: "Hide this" })}</button>
     </div>
   );
 }
@@ -243,15 +292,6 @@ export default function ArcadeGamePage() {
 
   const [ready, setReady] = useState(false);
   const [fault, setFault] = useState('');
-  // A failed preflight counts as "done": there is no boot to track behind the
-  // "cannot play" panel, and this stops a timer running for three minutes under
-  // something that is never going to load. A game that paints its own loading
-  // screen counts as ready from the start for the same reason — the readout
-  // it suppresses must not leave a timer ticking behind it either.
-  const { pct, showBoot, dismiss } = useBootProgress(
-    ready || !cap.ok || Boolean(game?.hasOwnBootScreen) || inLobby,
-    game?.bootTauMs ?? 10000,
-  );
 
   // Readiness bridge, for the games that have one.
   useEffect(() => {
@@ -382,22 +422,24 @@ export default function ArcadeGamePage() {
           <p className="max-w-md text-xs leading-relaxed text-zinc-400">{cap.detail}</p>
         </div>
       ) : inLobby ? (
-        <ArenaLobby
-          slug={game.slug}
-          title={game.title}
-          art={game.art}
-          coop={game.onlineKind === 'coop'}
-          signedIn={Boolean(wallet)}
-          invitedTo={invitedTo}
-          choice={arenaChoice}
-          status={arena.status}
-          error={arena.error}
-          room={arena.room}
-          onChoose={setArenaChoice}
-          onSolo={() => { setArenaChoice(null); setSolo(true); }}
-          onEnter={() => setEntered(true)}
-          onSignIn={() => openLoginModal({ path: `/arcade/${game.slug}${invitedTo ? `?room=${invitedTo}` : ''}` })}
-        />
+        <Suspense fallback={<div className="flex h-full items-center justify-center"><Loader2 className="animate-spin" /></div>}>
+          <ArenaLobby
+            slug={game.slug}
+            title={game.title}
+            art={game.art}
+            coop={game.onlineKind === 'coop'}
+            signedIn={Boolean(wallet)}
+            invitedTo={invitedTo}
+            choice={arenaChoice}
+            status={arena.status}
+            error={arena.error}
+            room={arena.room}
+            onChoose={setArenaChoice}
+            onSolo={() => { setArenaChoice(null); setSolo(true); }}
+            onEnter={() => setEntered(true)}
+            onSignIn={() => openLoginModal({ path: `/arcade/${game.slug}${invitedTo ? `?room=${invitedTo}` : ''}` })}
+          />
+        </Suspense>
       ) : (
         <iframe
           ref={frameRef}
@@ -422,11 +464,13 @@ export default function ArcadeGamePage() {
       )}
 
       {cap.ok && (game.online || chartopiaVoice) && !solo ? (
-        <GameVoiceBar
-          // Phones: under the top corner's Go live button, clear of the thumbsticks.
-          className="right-3 top-[60px] lg:right-4 lg:top-4"
-          onSignIn={() => openLoginModal({ path: `/arcade/${game.slug}` })}
-        />
+        <Suspense fallback={null}>
+          <GameVoiceBar
+            // Phones: under the top corner's Go live button, clear of the thumbsticks.
+            className="right-3 top-[60px] lg:right-4 lg:top-4"
+            onSignIn={() => openLoginModal({ path: `/arcade/${game.slug}` })}
+          />
+        </Suspense>
       ) : null}
 
       {/* Stream this game: the Go Live sheet with the game's name on it, and
@@ -445,51 +489,8 @@ export default function ArcadeGamePage() {
         </details>
       ) : null}
 
-      {/* Boot readout. A percentage and a bar, nothing else: the only question
-          somebody staring at a black frame has is "how far along is this".
-          pointer-events-none throughout, so it never swallows input the game
-          should be getting, and the explicit dismiss is there for the case
-          where a game is already playable behind it. */}
-      {cap.ok && showBoot && !game.hasOwnBootScreen && !inLobby ? (
-        <div
-          data-riftoff-boot={game.slug === 'claude-of-duty' || undefined}
-          className="pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center gap-4 bg-black/85"
-        >
-          <p className="text-sm font-semibold text-white">{game.title}</p>
-          <div
-            role="progressbar"
-            aria-label={_copy("copy.988dcc0d7e92", { defaultValue: "Loading {{value1}}", value1: game.title })}
-            aria-valuenow={pct}
-            aria-valuemin={0}
-            aria-valuemax={100}
-            className="h-1 w-56 overflow-hidden rounded-full bg-white/10"
-          >
-            <div
-              className="h-full rounded-full bg-white transition-[width] duration-200 ease-out"
-              style={{ width: `${pct}%` }}
-            />
-          </div>
-          {/* Hidden from the accessibility tree: the progressbar above already
-              carries the number, and announcing a value that moves every
-              120ms would have a screen reader read the panel over and over. */}
-          <p aria-hidden="true" className="text-xs tabular-nums text-zinc-500">
-            {pct}%
-          </p>
-          {fault ? <p className="max-w-sm px-8 text-center text-xs text-amber-400">{fault}</p> : null}
-          {game.controls?.length ? (
-            <div data-game-controls className="max-w-sm px-8 text-center">
-              <p className="text-[11px] font-semibold tracking-[0.25em] text-zinc-500">{_copy("copy.799c26913574", { defaultValue: "Controls" })}</p>
-              <ul className="mt-2 space-y-1 text-xs leading-relaxed text-zinc-400">
-                {game.controls.map((line) => <li key={line}>{line}</li>)}
-              </ul>
-            </div>
-          ) : null}
-          <button
-            type="button"
-            onClick={dismiss}
-            className="pointer-events-auto mt-2 text-[11px] text-zinc-500 underline-offset-2 hover:text-zinc-300 hover:underline"
-          >{_copy("copy.33832e6712de", { defaultValue: "Hide this" })}</button>
-        </div>
+      {cap.ok && !game.hasOwnBootScreen && !inLobby ? (
+        <GameBootReadout game={game} ready={ready} fault={fault} />
       ) : null}
 
       {/* The run is over. Drawn only once the server has answered, and only
@@ -519,7 +520,9 @@ export default function ArcadeGamePage() {
               <p className="mt-2 text-xs text-zinc-500">{run.result.reason}</p>
             )}
 
-            <ArcadeLeaderboard slug={game.slug} wallet={wallet} limit={5} className="mt-5" />
+            <Suspense fallback={null}>
+              <ArcadeLeaderboard slug={game.slug} wallet={wallet} limit={5} className="mt-5" />
+            </Suspense>
 
             <div className="mt-5 flex gap-2">
               <button
