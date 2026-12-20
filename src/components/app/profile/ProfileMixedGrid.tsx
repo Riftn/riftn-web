@@ -43,9 +43,10 @@ import { usePoll } from '@/hooks/use-polls';
 import { useTranslation as usePostTranslation } from '@/components/app/TranslatableText';
 import { FormatMark } from './FormatMark';
 import { mediaCardOf, textCardOf, wordsWithoutLinks } from '@/lib/grid-card';
-import { openPostMenu, postTileMenuProps, type PostMenuTarget } from '@/lib/post-menu';
+import { openPostMenu, postTileMenuProps } from '@/lib/post-menu';
 import { impressionRef } from '@/hooks/use-view-tracking';
-import { imagePostMenuTarget, textPostMenuTarget, videoMenuTarget } from '@/lib/post-menu-targets';
+import { gridMenuTarget, type GridEditor } from './profile-grid-menu';
+import { videoMenuTarget } from '@/lib/post-menu-targets';
 import './profile-mixed-grid.css';
 
 import { formatCount } from '@/lib/format-count';
@@ -61,6 +62,7 @@ export interface MixedGridEntry {
 
 interface ProfileMixedGridProps {
   entries: MixedGridEntry[];
+  editor?: GridEditor;
   /**
    * Own profile: each of the owner's posts carries a grip in its bottom right
    * corner. Hold the grip and slide the tile to a new place; `before` lists
@@ -109,13 +111,6 @@ function tileImage(url: string | undefined): string | undefined {
   if (!url || typeof window === 'undefined') return url;
   // The grid is never wider than the profile column (~720px on desktop).
   return cdnImage(url, { width: deviceWidth(Math.ceil(Math.min(window.innerWidth, 720) / 3) * 1.4) });
-}
-
-function menuTargetOf(entry: MixedGridEntry): PostMenuTarget | null {
-  if (entry.type === 'post') return textPostMenuTarget(entry.data as TextPost);
-  if (entry.type === 'image') return imagePostMenuTarget(entry.data as ImagePost);
-  if (entry.type === 'video') return videoMenuTarget(entry.data as VideoItem);
-  return null;
 }
 
 /** Strip markdown-ish noise so a poster tile shows words, not syntax. */
@@ -186,7 +181,7 @@ function TextGridTile({ post, entry, bg, chip, grip, tileProps, onOpen }: {
   );
 }
 
-export const ProfileMixedGrid = memo(function ProfileMixedGrid({ entries, onMove, tallVideos = false }: ProfileMixedGridProps) {
+export const ProfileMixedGrid = memo(function ProfileMixedGrid({ entries, onMove, editor, tallVideos = false }: ProfileMixedGridProps) {
   const { t } = useTranslation();
 
   // Pinned tiles, reposts and posts still uploading have no place in the order.
@@ -224,7 +219,7 @@ export const ProfileMixedGrid = memo(function ProfileMixedGrid({ entries, onMove
     // Right-click (and on a phone, a hold on someone else's tile) opens the
     // post's menu. The owner's tiles keep their hold for the background
     // picker and the grip.
-    const menu: Partial<ReturnType<typeof postTileMenuProps>> = entry.type === 'proposal' || entry.isOptimistic ? {} : postTileMenuProps(() => menuTargetOf(entry), { touch: !onMove });
+    const menu: Partial<ReturnType<typeof postTileMenuProps>> = entry.type === 'proposal' || entry.isOptimistic ? {} : postTileMenuProps(() => gridMenuTarget(entry, editor), { touch: !onMove });
     // Someone else's profile: each tile on screen is an impression of that
     // post (Post Info > Reach). The owner's own grid isn't counted.
     if (!onMove) {
