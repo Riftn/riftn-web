@@ -14,7 +14,10 @@ import { useTranslation as _useCopy } from 'react-i18next';
 
 import { LiveDot } from '@/components/app/live/LiveDot';
 import { displayPacerStats } from '@/lib/livepeer/display-frame-pacer';
-import { useState, useRef, useEffect, useCallback, lazy, Suspense } from 'react';
+import { closeLiveMini } from '@/lib/live-mini';
+import { videoPlaybackManager } from '@/lib/video-playback-manager';
+import { visualActivity } from '@/lib/visual-activity';
+import { useState, useRef, useEffect, useLayoutEffect, useCallback, lazy, Suspense } from 'react';
 import { useTranslation } from 'react-i18next';
 import { SwitchCamera, Cable, ScreenShare, ScreenShareOff, PictureInPicture2, Move, Wand2, Palette, Heart, Loader2, AlertTriangle, SignalLow, LayoutTemplate, Layers, SlidersHorizontal, ChevronLeft } from "lucide-react";
 import UserPlus from "@/components/ui/cut-icons/add-account";
@@ -494,6 +497,15 @@ export function GoLiveBroadcaster({
   onLive,
   onSelfHostedUnreachable,
 }: GoLiveBroadcasterProps) {
+  // Stop audience playback before acquiring the mic or mixing display audio.
+  // Guest tracks and sources selected in the studio have their own mixer.
+  useLayoutEffect(() => {
+    const release = visualActivity.holdLivePublisher();
+    videoPlaybackManager.pauseAll();
+    closeLiveMini();
+    return release;
+  }, []);
+
   const { t: _copy } = _useCopy();
   const { t } = useTranslation();
   const [phase, setPhase] = useState<Phase>('starting');

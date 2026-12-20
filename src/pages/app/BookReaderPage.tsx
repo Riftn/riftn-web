@@ -319,7 +319,7 @@ export default function BookReaderPage() {
           }
         />
         <PageBody className="px-0 pb-24 sm:px-3">
-          <div className={cn('min-h-[70vh] px-5 py-6 sm:rounded-2xl sm:px-10', look && 'shadow-[0_8px_40px_rgba(0,0,0,.25)]')} style={pageStyle} data-keep-dark={prefs.look === 'night' ? '' : undefined}>
+          <div className={cn('min-h-[70vh] px-5 py-6 [overflow-wrap:anywhere] sm:rounded-2xl sm:px-10', look && 'shadow-[0_8px_40px_rgba(0,0,0,.25)]')} style={pageStyle} data-keep-dark={prefs.look === 'night' ? '' : undefined}>
             {!data ? (
               <div className="space-y-3">{[0, 1, 2, 3, 4, 5].map((i) => <div key={i} className="h-4 animate-pulse rounded" style={{ ...CHIP, width: `${90 - (i % 3) * 12}%` }} />)}</div>
             ) : (

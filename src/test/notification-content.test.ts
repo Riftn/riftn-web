@@ -31,6 +31,28 @@ describe('notification content', () => {
       .toBe('Sold for 20 USDC');
     expect(localizedNotificationContent({ ...item, type: 'system' }, translate('en'))).toBeNull();
   });
+  it.each([
+    ['fraction_purchased', 'Paid 1.25 DHB for 5 fractions', 'Paid 1.25 tokens for 5 fractions'],
+    ['fraction_offer', 'Made an offer of 12 DHB/fraction for 20 fractions', 'Made an offer of 12 tokens/fraction for 20 fractions'],
+    ['fraction_offer_accepted', 'Accepted an offer for 140 DHB', 'Accepted an offer for 140 tokens'],
+    ['fraction_offer_rejected', 'Declined an offer for 140 DHB', 'Declined an offer for 140 tokens'],
+    ['fraction_delivered', 'Please pay 4 DHB to complete the trade', 'Please pay 4 tokens to complete the trade'],
+    ['fraction_settled', 'Trade settled for 140 DHB', 'Trade settled for 140 tokens'],
+    ['fraction_settled', '12 DHB settled for 4 DHB. Balance: 8 DHB', '12 DHB settled for 4 tokens. Balance: 8 DHB'],
+  ])('keeps the price and quantity in %s', (type, content, expected) => {
+    expect(localizedNotificationContent({ type, content, actorUsername: 'DHB' }, translate('en'))).toBe(expected);
+  });
+  it('keeps the formatted offer price in the reader’s language', () => {
+    const item = { type: 'fraction_offer', content: 'DHB offered 1,25 $DHB/fraction' };
+    expect(localizedNotificationContent(item, translate('tr'))).toBe('DHB offered 1,25 jeton/fraction');
+  });
+  it('leaves free trades, identifiers and unrelated messages alone', () => {
+    const t = translate('en');
+    for (const content of ['Transferred for free', 'Trade #12 DHB', 'Order 4 DHB_ID', 'Balance: 4 DHB']) {
+      expect(localizedNotificationContent({ type: 'fraction_delivered', content }, t)).toBeNull();
+    }
+    expect(localizedNotificationContent({ type: 'system', content: 'Paid 4 DHB' }, t)).toBeNull();
+  });
   it('keeps follow requests distinct from accepted follows', () => {
     expect(localizedNotificationContent({ type: 'following', actorUsername: 'Araf', content: 'Araf requested to follow you' }, translate('en'))).toContain('requested');
   });

@@ -1,4 +1,4 @@
-import { useEffect, useState, type CSSProperties } from 'react';
+import { useEffect, useState, type CSSProperties, type RefObject } from 'react';
 import { getDocumentScrollTop, scrollDocumentTo } from '@/lib/document-scroll';
 
 /**
@@ -161,12 +161,47 @@ const KEYBOARD_SHEET_GAP = 8;
  * keyboard handling that writes `height`/`bottom` straight onto the same node,
  * knows nothing about the pan offset, and only fires on `resize`.
  */
-export function useKeyboardSafeSheet(enabled: boolean): {
+export function useKeyboardSafeSheet(enabled: boolean, composer?: RefObject<HTMLElement>): {
   keyboardOpen: boolean;
   style: CSSProperties | null;
 } {
   const keyboardOpen = useKeyboardOpen(enabled);
-  const { height, offsetTop } = useVisualViewportBox(enabled && keyboardOpen);
+  const { height, offsetTop } = useVisualViewportBox(enabled && keyboardOpen, { keepPageScroll: !!composer });
+
+  // Fitting the sheet can shrink an inner editor after the browser has
+  // already scrolled the focused field into view. Leave the feed in place.
+  useEffect(() => {
+    const sheet = composer?.current;
+    if (!enabled || !keyboardOpen || !sheet || !height) return;
+    let frame = 0;
+    const reveal = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        const field = document.activeElement;
+        if (!(field instanceof HTMLElement) || !sheet.contains(field)) return;
+        if (!field.matches('input, textarea') && !field.isContentEditable) return;
+        const selection = field.isContentEditable ? window.getSelection() : null;
+        const caret = selection?.isCollapsed && selection.rangeCount && field.contains(selection.focusNode)
+          ? selection.getRangeAt(0) : null;
+        // A long post can span several screens. Follow the line being edited.
+        for (let box = field.parentElement; box && sheet.contains(box); box = box.parentElement) {
+          if (box.scrollHeight <= box.clientHeight || !/auto|scroll/.test(getComputedStyle(box).overflowY)) continue;
+          const line = caret?.getBoundingClientRect();
+          const target = line?.height ? line : field.getBoundingClientRect();
+          const bounds = box.getBoundingClientRect();
+          if (target.height > box.clientHeight) continue;
+          if (target.bottom > bounds.bottom) box.scrollTop += target.bottom - bounds.bottom;
+          else if (target.top < bounds.top) box.scrollTop += target.top - bounds.top;
+        }
+      });
+    };
+    reveal();
+    sheet.addEventListener('focusin', reveal);
+    return () => {
+      cancelAnimationFrame(frame);
+      sheet.removeEventListener('focusin', reveal);
+    };
+  }, [composer, enabled, keyboardOpen, height, offsetTop]);
 
   // Feed cards keep their closed comments sheet mounted. Do not measure the
   // document once per card when there is no keyboard to accommodate.

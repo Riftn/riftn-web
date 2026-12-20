@@ -20,6 +20,7 @@
 import { describe, expect, it } from 'vitest';
 import { ARCADE_GAMES } from '@/config/arcade-games';
 import { NAV_ITEMS } from '@/constants/app.constants';
+import { menuIconKey } from '@/components/app/navigation/nav-icon-keys';
 import { NAV_LABEL_KEYS } from '@/components/app/navigation/SidebarNavItem';
 import {
   filterNavItems,
@@ -142,6 +143,19 @@ describe('menu search — Requests is where builders go', () => {
 });
 
 describe('menu search — every destination answers to more than its name', () => {
+  it('uses one themed Stages row for the menu and search', () => {
+    const stages = [...NAV_ITEMS, ...SEARCH_ONLY_ITEMS].filter(item => item.path === '/stages');
+    expect(stages).toHaveLength(1);
+    expect(menuIconKey(stages[0])).toBe('stages');
+    expect(menuIconKey(stages[0], 'colourful')).toBe('stages');
+  });
+
+  it.each(['voicerooms', 'voice rooms', 'voice room', 'voiceroom'])('finds Stages once for "%s" regardless of case', (alias) => {
+    for (const query of [alias, alias.toUpperCase()]) {
+      expect(search(query).filter(label => label === 'Stages')).toHaveLength(1);
+    }
+  });
+
   it('finds pages by what they do', () => {
     expect(search('money')).toContain('Wallet');
     expect(search('2fa')).toContain('Settings');

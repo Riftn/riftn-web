@@ -324,7 +324,7 @@ export const NAV_KEYWORDS: Record<string, string[]> = {
   Command: ['command centre', 'command center', 'dashboard', 'creator studio', 'creator dashboard', 'analytics', 'earnings', 'revenue', 'income', 'payouts', 'insights', 'audience', 'growth', 'views', 'moderation', 'my stats'],
   Wallet: ['balance', 'money', 'funds', 'cash', 'pay', 'payment', 'dhb', 'rift', 'tokens', 'coins', 'crypto', 'usdc', 'eth', 'bnb', 'deposit', 'withdraw', 'send', 'receive', 'transactions', 'top up', 'address', 'swap', 'seed phrase', 'recovery phrase', 'private key'],
   Events: ['event', 'calendar', 'schedule', 'agenda', 'ama', 'meetup', 'meetups', 'upcoming', 'tickets', 'party', 'irl', 'town hall'],
-  Stages: ['audio', 'spaces', 'twitter spaces', 'clubhouse', 'live audio', 'audio rooms', 'voice chat', 'talk', 'voice', 'mic', 'speak', 'panel', 'podcast', 'rooms'],
+  Stages: ['audio', 'spaces', 'twitter spaces', 'clubhouse', 'live audio', 'audio rooms', 'voice rooms', 'voice room', 'voicerooms', 'voiceroom', 'voice chat', 'talk', 'voice', 'mic', 'speak', 'panel', 'podcast', 'rooms'],
   // The page is a board where people prompt what gets built next, report bugs
   // and watch them ship, so "build" and "bug" are the words people reach for.
   'Feature Requests': [

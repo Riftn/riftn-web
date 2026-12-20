@@ -18,7 +18,7 @@ import { formatCount } from '@/lib/format-count';
 import { cn } from '@/lib/utils';
 import { booksApi, BOOK_COVER_URL, type Book, type BooksHome, type FeedChapter, type ShelfItem } from '@/lib/api/dehub/books';
 import {
-  BookChip, BookCover, PeopleStack, ProgressBar, RowButton, SERIF, bookByline, genreLabel, leftText, useAgo, useBookFonts, useBooksCopy,
+  BOOK_COLUMNS, BookChip, BookCover, PeopleStack, ProgressBar, RowButton, SERIF, bookByline, genreLabel, leftText, useAgo, useBookFonts, useBooksCopy,
 } from '@/components/app/books/BookParts';
 import { ChapterCard } from '@/components/app/books/ChapterCard';
 
@@ -268,8 +268,8 @@ export default function BooksPage() {
           mainEntity: { '@type': 'ItemList', itemListElement: (home?.top || []).slice(0, 10).map((b, i) => ({ '@type': 'ListItem', position: i + 1, url: `https://riftn.com/app/book/${b.slug}`, name: b.title })) },
         }}
       />
-      <div className={cn('mx-auto w-full', phone ? 'max-w-2xl' : 'flex max-w-[1180px] gap-6 px-4')}>
-        <div className="min-w-0 flex-1">
+      <div className={BOOK_COLUMNS}>
+        <div className="min-w-0">
           <PageIsland
             className={phone ? 'mx-auto max-w-2xl' : undefined}
             back
@@ -307,7 +307,7 @@ export default function BooksPage() {
             {body}
           </PageBody>
         </div>
-        {side ? <aside className="sticky top-4 hidden h-fit w-[300px] shrink-0 pt-3 lg:block">{side}</aside> : null}
+        {side ? <aside className="sticky top-4 hidden h-fit min-w-0 px-4 pt-3 lg:block">{side}</aside> : null}
       </div>
     </>
   );

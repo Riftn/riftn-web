@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
-import { createVisualActivity } from '@/lib/visual-activity';
+import { videoPlaybackManager } from '@/lib/video-playback-manager';
+import { createVisualActivity, visualActivity } from '@/lib/visual-activity';
 import { reviveOnReturn } from '@/lib/socket-revive';
 import type { Socket } from 'socket.io-client';
 
@@ -32,4 +33,37 @@ describe('a live in a background tab', () => {
     document.dispatchEvent(new Event('visibilitychange'));
     expect(socket.connect).toHaveBeenCalledTimes(1);
   });
+});
+
+it('stops background lives and late starts while publishing without changing viewer preferences', () => {
+  const pause = vi.fn();
+  const id = 'previous-room';
+  const muted = videoPlaybackManager.globalMuted;
+  videoPlaybackManager.register(id, pause, undefined, undefined, undefined, true);
+  expect(videoPlaybackManager.play(id)).toBe(true);
+  videoPlaybackManager.pauseAll();
+  expect(pause).not.toHaveBeenCalled();
+  const release = visualActivity.holdLivePublisher();
+  const replacement = visualActivity.holdLivePublisher();
+  try {
+    videoPlaybackManager.pauseAll();
+    expect(pause).toHaveBeenCalledTimes(1);
+    expect(visualActivity.isFeedPlaybackAllowed()).toBe(false);
+    expect(visualActivity.isCallBusy()).toBe(false);
+    release();
+    release();
+    expect(visualActivity.isLivePlaybackAllowed()).toBe(false);
+    expect(videoPlaybackManager.play(id)).toBe(false);
+    expect(videoPlaybackManager.playMuted(id)).toBe(false);
+    expect(pause).toHaveBeenCalledTimes(3);
+    replacement();
+    expect(visualActivity.isFeedPlaybackAllowed()).toBe(true);
+    expect(visualActivity.isLivePlaybackAllowed()).toBe(true);
+    expect(videoPlaybackManager.play(id)).toBe(true);
+    expect(videoPlaybackManager.globalMuted).toBe(muted);
+  } finally {
+    release();
+    replacement();
+    videoPlaybackManager.unregister(id);
+  }
 });
