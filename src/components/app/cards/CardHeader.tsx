@@ -21,6 +21,7 @@ import { getAgentAvatarFallback } from '@/constants/agent-avatars.constants';
 import { VERIFIED_BADGE_SIZE } from '@/lib/badge-poster-bounds';
 import { BadgeIcon } from '@/components/app/BadgeIcon';
 import { NewMemberChip } from '@/components/app/NewMemberChip';
+import { buildAvatarUrl } from '@/lib/media-url';
 import { seedProfileCache } from '@/lib/profile-cache-seed';
 import { ProfileHoverCard } from '@/components/app/ProfileHoverCard';
 import { useAuth } from '@/contexts/AuthContext';
@@ -113,20 +114,21 @@ export function CardHeader({
   const navigate = useNavigate();
   const { t } = useTranslation();
   const queryClient = useQueryClient();
-  const { walletAddress: viewerAddress } = useAuth();
-  const [imageError, setImageError] = useState(false);
+  const { walletAddress: viewerAddress, user } = useAuth();
+  const [failedAvatar, setFailedAvatar] = useState<string>();
   const { users: coAuthors } = useCoAuthors(tokenId);
   const badge = CONTENT_BADGES[contentType];
   const visibilityLabel =
     visibility === 'followers' ? t('postVisibility.followers') : visibility === 'direct' ? t('postVisibility.direct') : null;
 
-  // Use feed-provided avatar directly — no extra API call needed
-  const agentFallback = getAgentAvatarFallback(creatorId);
-  
-  
-  // Only use avatarSeed as image source if it's a real URL and hasn't errored
-  const hasRealAvatar = avatarSeed && avatarSeed.startsWith('http') && !imageError;
-  const avatarSrc = hasRealAvatar ? avatarSeed : agentFallback;
+  // Feed items can outlive a profile edit, including the local upload preview.
+  const profileAddress = user?.address || user?.wallet_address;
+  const ownAvatar = creatorId && profileAddress?.toLowerCase() === creatorId.toLowerCase()
+    ? buildAvatarUrl(creatorId, user?.avatarImageUrl)
+    : undefined;
+  const picture = ownAvatar || (avatarSeed?.startsWith('http') ? avatarSeed : undefined);
+  const avatarUrl = picture !== failedAvatar ? picture : undefined;
+  const avatarSrc = avatarUrl || getAgentAvatarFallback(creatorId);
 
   const handleProfileClick = (e?: { currentTarget: Element }) => {
     // A tap through to the creator from one of their posts counts in that post's stats.
@@ -138,7 +140,7 @@ export function CardHeader({
         address: creatorId,
         username: cleanUsername,
         displayName: username,
-        avatarUrl: hasRealAvatar ? avatarSeed : undefined,
+        avatarUrl,
         badgeBalance,
       }, viewerAddress || undefined);
     }
@@ -190,7 +192,7 @@ export function CardHeader({
   const face = (
     <span className="relative flex">
       <Avatar className="w-9 h-9">
-        {avatarSrc && <AvatarImage src={avatarSrc} onError={() => setImageError(true)} />}
+        {avatarSrc && <AvatarImage src={avatarSrc} onError={() => setFailedAvatar(picture)} />}
         <AvatarFallback className="bg-zinc-700 text-white font-medium">{username[0]?.toUpperCase()}</AvatarFallback>
       </Avatar>
       <CoAuthorAvatarBadge users={coAuthors} />
@@ -205,7 +207,7 @@ export function CardHeader({
         creatorId={creatorId}
         creatorUsername={creatorUsername}
         displayName={username}
-        avatarUrl={hasRealAvatar ? avatarSeed : undefined}
+        avatarUrl={avatarUrl}
         verified={verified}
         badgeBalance={badgeBalance}
       >

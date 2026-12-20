@@ -74,6 +74,7 @@ import { viewerShareUrl } from '@/lib/share-url';
 import { trackShare } from '@/lib/analytics';
 
 import { formatCount } from '@/lib/format-count';
+import { usesRoundProfileAvatar } from '@/lib/theme-light';
 import { useAppTheme } from '@/contexts/ThemeContext';
 const ProfilePetCard = lazy(() => import('@/components/app/pet/ProfilePetCard'));
 export interface ProfileHeaderProps {
@@ -159,6 +160,7 @@ export function ProfileHeader({
   // Colourful (karincatraders' profile, Requests 58430b4a): the wallet joins
   // the @handle line; colourful-profile.css does the rest of the look.
   const { theme, themeChoice } = useAppTheme();
+  const roundAvatar = usesRoundProfileAvatar(themeChoice);
   const colourful = themeChoice === 'colourful';
   const media = theme === 'scroller' || theme === 'immersive';
   const [expanded, setExpanded] = useState(false);
@@ -447,9 +449,9 @@ export function ProfileHeader({
         {featuredCommunity && <PinnedCommunityWash community={featuredCommunity} />}
         {/* Avatar */}
         <div data-channel-controls className="relative -mt-12 sm:-mt-14 mb-1.5 flex items-end justify-between">
-          <div className="relative [--profile-avatar-size:6rem] sm:[--profile-avatar-size:7rem] [--profile-avatar-radius:calc(var(--profile-avatar-size)/5)]" data-profile-avatar>
+          <div className="relative [--profile-avatar-size:6rem] sm:[--profile-avatar-size:7rem] [--profile-avatar-radius:calc(var(--profile-avatar-size)/5)]" data-round-avatar={roundAvatar || undefined} data-profile-avatar>
               <svg data-profile-pull-ring aria-hidden viewBox="0 0 100 100" preserveAspectRatio="none">
-                <rect x="2" y="2" width="96" height="96" rx={media ? "50%" : "20%"} pathLength="100" />
+                <rect x="2" y="2" width="96" height="96" rx={roundAvatar ? "50%" : "20%"} pathLength="100" />
               </svg>
               <MomentFace address={apiProfile?.walletAddress ?? profile.walletAddress} name={profile.name} orbit className="rounded-avatar">
                 <span className="inline-flex align-top" data-live-orbit={lobby ? 'lg' : undefined} data-game-lobby>

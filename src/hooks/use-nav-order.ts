@@ -11,6 +11,7 @@ import { useCallback } from 'react';
 import { useUserPreferences } from '@/contexts/UserPreferencesContext';
 import {
   NAV_ORDER_PREF_KEYS,
+  mergeMenuOrder,
   mergeNavOrder,
   readNavOrder,
   useNavOrder,
@@ -26,7 +27,8 @@ export function useNavOrderEditor(surface: NavOrderSurface, defaultIds: string[]
 
   const save = useCallback((visible: string[]) => {
     const saved = readNavOrder(surface);
-    const next = mergeNavOrder(saved.length ? saved : defaultIds, visible);
+    const merge = surface === 'menu' ? mergeMenuOrder : mergeNavOrder;
+    const next = merge(saved.length ? saved : defaultIds, visible);
     writeNavOrder(surface, next);
     prefs?.setPref(NAV_ORDER_PREF_KEYS[surface], next);
   }, [surface, defaultIds, prefs]);

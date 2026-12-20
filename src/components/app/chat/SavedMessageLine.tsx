@@ -11,6 +11,8 @@ import type { SavedMessage } from '@/lib/api/dehub/saved-messages';
 import { isEncryptedContent } from '@/lib/dm-e2ee/crypto';
 import { buildAvatarUrl } from '@/lib/media-url';
 import { cn } from '@/lib/utils';
+import { DehubLinkEmbed } from '@/components/app/cards/DehubLinkEmbed';
+import { findDehubLinks, stripDehubLinkMatches } from '@/lib/dehub-links';
 import { personName } from '@/lib/person-name';
 
 const ICON_BTN = 'flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-zinc-400 [@media(hover:hover)]:hover:bg-white/10 [@media(hover:hover)]:hover:text-white';
@@ -44,7 +46,7 @@ function LineBody({ message }: { message: DmMessage }) {
     <span className="flex items-center gap-2 text-[14px] text-zinc-300">{icon}{text}</span>
   );
   const media = message.mediaUrls || [];
-  const text = message.content?.trim();
+  let text = message.content?.trim();
   let body: React.ReactNode = null;
   if (message.undecryptable) {
     body = note(<Lock className="h-4 w-4 shrink-0" />, t('savedFolders.encrypted', { defaultValue: 'Encrypted message. Open the chat to read it' }));
@@ -81,6 +83,12 @@ function LineBody({ message }: { message: DmMessage }) {
         })}
       </span>
     );
+  } else if (text && !media.length && message.msgType === 'msg' && !message.isDeleted) {
+    const link = findDehubLinks(text)[0];
+    if (link?.kind === 'post') {
+      body = <DehubLinkEmbed link={link} compact />;
+      text = stripDehubLinkMatches(text, [link]).trim();
+    }
   }
   return <>
     {body}

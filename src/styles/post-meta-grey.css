@@ -13,6 +13,10 @@ html[data-theme='winter'] {
 html:is([data-theme='light'], [data-system-tone='light']) {
   --post-meta-grey: #71717a; /* 4.8:1 on white */
 }
+/* Request cards have a grey wash over the white page. */
+html:is([data-theme='system'], [data-theme='scroller'])[data-system-tone='light'] [data-requests-page] [id^='feature-'] [data-post-metadata] {
+  --post-meta-grey: #686872;
+}
 
 html:not(#_):not(#_):not(#_):not(#_) [data-post-metadata] > :is(span:not([class*='bg-']), button:not(.text-red-400)),
 html:not(#_):not(#_):not(#_):not(#_) [data-post-metadata] > :is(span:not([class*='bg-']), button:not(.text-red-400)) * {

@@ -35,6 +35,12 @@ describe('live post HLS startup', () => {
 });
 
 describe('live player actions', () => {
+  it('puts the title before wrapping actions only on active desktop live posts', () => {
+    expect(source).toContain('const titleFirst = desktop && postPage && stream.isLive && !streamEnded && !!displayTitle;');
+    expect(source).toMatch(/data-live-details>\s*\{titleFirst && titleRow\}\s*<ActionBar\b[\s\S]*?\/>\s*\{!titleFirst && titleRow\}/);
+    expect(source.match(/\bdata-live-title\b/g)).toHaveLength(1);
+  });
+
   it('keeps the overlay action bar in fullscreen only', () => {
     expect(source.match(/\bdata-live-player-actions\b/g)).toHaveLength(1);
     expect(source).toMatch(/\{isFullscreen && \(\s*<div\s+data-no-navigate\s+data-live-player-actions/);

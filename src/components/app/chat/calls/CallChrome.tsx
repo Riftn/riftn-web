@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import ChatIcon from '@/components/ui/cut-icons/chat';
 import { getAccountSummaries } from '@/lib/api/dehub/users';
 import '@/styles/call-stage.css';
+import { buildAvatarUrl } from '@/lib/media-url';
 import { personName, someone } from '@/lib/person-name';
 
 /**
@@ -48,7 +49,9 @@ export function usePeerIdentity(peerAddress: string): PeerIdentity {
         const name = summary.username
           ? `@${summary.username}`
           : personName(summary);
-        setIdentity({ address, name, avatarUrl: summary.avatarImageUrl === 'default-avatar' ? null : summary.avatarImageUrl || null });
+        const path = summary.avatarImageUrl;
+        const avatarUrl = path && path !== 'default-avatar' ? buildAvatarUrl(address, path, 0) : null;
+        setIdentity({ address, name, avatarUrl: avatarUrl ?? null });
       })
       .catch(() => {
         /* the shortened address is a fine answer */
@@ -191,6 +194,7 @@ export function CallControl({
   active,
   primary,
   disabled,
+  busy,
   dimmed,
   compact,
 }: {
@@ -200,6 +204,7 @@ export function CallControl({
   active?: boolean;
   primary?: boolean;
   disabled?: boolean;
+  busy?: boolean;
   /** Can't be turned on right now, but still tappable so it can say why. */
   dimmed?: boolean;
   /** Icon only, for the minimised pill. */
@@ -212,7 +217,8 @@ export function CallControl({
       data-solid={(primary || active) && !dimmed ? 'true' : 'false'}
       data-dimmed={dimmed ? 'true' : undefined}
       onClick={onClick}
-      disabled={disabled}
+      disabled={disabled || busy}
+      aria-busy={busy || undefined}
       aria-label={label}
       title={compact ? label : undefined}
       aria-pressed={active}

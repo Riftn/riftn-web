@@ -944,6 +944,7 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, postCre
     setShowOptionsDrawer(false);
     muteAuthor(video.creatorId, video.channel || undefined);
   }, [walletAddress, openLoginModal, video.creatorId, video.channel, muteAuthor]);
+  const momentEligible = !!video.videoUrl && !video.isAudio && canShareToMoment(video);
   const videoTokenId = parseInt(video.id, 10) || undefined;
   const [isMuted, setIsMuted] = useState(() => video.isAudio ? false : videoPlaybackManager.globalMuted);
   const [showControls, setShowControls] = useState(false);
@@ -3819,6 +3820,7 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, postCre
               postId={video.id}
               articleSlug={video.articleSlug}
               newPostSlug={video.status === 'signed' ? video.newPostId ?? null : null}
+              canShareToMoment={!video.isLivePost && momentEligible}
               tokenId={parseInt(video.id, 10) || undefined}
               streamMomentTokenId={video.isLivePost ? getStreamMomentTokenId({ ...video, isLive: !!video.isLiveNow }) : undefined}
               isOwnPost={!!isOwnPost}
@@ -3953,7 +3955,7 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, postCre
               postId={video.id}
               tokenId={videoTokenId}
               isOwnPost={!!isOwnPost}
-              canShareToMoment={!!video.videoUrl && !video.isAudio && canShareToMoment(video)}
+              canShareToMoment={momentEligible}
               afterShareToMoment={!video.isAudio && !video.isLivePost && !video.isAd && !isContentGated && !requiresVideoAccess && !accessFallback
               && !contentWarning.hidden && (!video.visibility || video.visibility === 'public')
               && playableVideoUrl && (

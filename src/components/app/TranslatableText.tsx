@@ -1213,7 +1213,7 @@ export function useTranslation(
     const inTargetLanguage = (source?: string | null) => {
       const code = source ? languageCode(source) : 'unknown';
       return ['auto', 'und', 'unknown'].includes(code)
-        ? chatLineMatchesLanguage(text, targetLang)
+        ? isChat && chatLineMatchesLanguage(text, targetLang)
         : code === languageCode(targetLang);
     };
     const showChatNoOp = (alreadyInLanguage: boolean) => {
@@ -1233,11 +1233,11 @@ export function useTranslation(
       if (looksLikeTranslationGarbage(cached.translated) || hasUnexpectedHan(text, cached.translated, targetLang)) {
         translationCache.delete(cacheKey);
         schedulePersist();
-      } else if (isNoOpTranslation(cached.translated, text)) {
-        const alreadyInLanguage = isChat && inTargetLanguage(cached.sourceLang);
-        if (!isChat || silent || alreadyInLanguage) {
+      } else if (isOwnLanguage(cached.lang || cached.sourceLang, targetLang) || isNoOpTranslation(cached.translated, text)) {
+        const alreadyInLanguage = inTargetLanguage(cached.lang || cached.sourceLang);
+        if (silent || alreadyInLanguage) {
           setSourceLang(alreadyInLanguage ? targetLang : cached.sourceLang);
-          if (!isChat || alreadyInLanguage) setHeardLang(targetLang);
+          if (alreadyInLanguage) setHeardLang(targetLang);
           if (isChat) showChatNoOp(alreadyInLanguage);
           return;
         }
@@ -1293,14 +1293,15 @@ export function useTranslation(
       // on a change that never happened — on a feed whose posts match the
       // reader's language, which is most of them, every post looked translated
       // and none of them were.
-      if (data.sameLanguage === true || isNoOpTranslation(translated, text)) {
-        const alreadyInLanguage = data.sameLanguage === true || (isChat && inTargetLanguage(reported));
-        const source = isChat && alreadyInLanguage ? targetLang : detected;
-        if (!isChat || silent || alreadyInLanguage) cacheTranslation(cacheKey, { translated, sourceLang: source });
+      const sameLanguage = data.sameLanguage === true || isOwnLanguage(reported, targetLang);
+      if (sameLanguage || isNoOpTranslation(translated, text)) {
+        const alreadyInLanguage = sameLanguage || inTargetLanguage(reported);
+        const source = alreadyInLanguage ? targetLang : detected;
+        if (silent || alreadyInLanguage) cacheTranslation(cacheKey, { translated: text, sourceLang: source });
         if (current()) {
           setSourceLang(source);
           // Nothing to translate: stop offering Translate for it.
-          if (data.sameLanguage === true || alreadyInLanguage) setHeardLang(targetLang);
+          if (alreadyInLanguage) setHeardLang(targetLang);
           if (isChat) showChatNoOp(alreadyInLanguage);
         }
         return;

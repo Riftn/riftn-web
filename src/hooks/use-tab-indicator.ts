@@ -135,13 +135,17 @@ export function useTabIndicator<T extends string>(
     if (!pageActive) { stopTracking(); return; }
     // A cached page becoming visible is measured by the layout effect.
     // Only an actual tab or layout change needs transition tracking.
-    if (previousTab.current === activeTab && previousLayout.current === layoutShiftKey) return;
+    const layoutChanged = previousLayout.current !== layoutShiftKey;
+    if (previousTab.current === activeTab && !layoutChanged) return;
     previousTab.current = activeTab;
     previousLayout.current = layoutShiftKey;
     // Skip polling during drag — drag controls indicator position directly via DOM.
     // When activeTab changes mid-drag (boundary crossing), we don't want the RAF loop
     // fighting our imperative transform updates.
     if (isDraggingRef?.current) { stopTracking(); return; }
+    // Minimal feed tabs fade their border in place and hide the glass indicator.
+    // The layout effect positions the drag target. Scroll and resize still update it.
+    if (!layoutChanged && buttonRefs.current[activeTab]?.matches('html[data-theme="minimal"] [data-feed-nav] [data-feed-tab-btn]')) return;
     // User switched tabs or layout shifted — track to stay synced
     trackForDuration(700);
     return stopTracking;

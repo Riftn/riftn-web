@@ -146,6 +146,11 @@ export function StageCaptionsButton({ isSpeaker, spaceId, wallet, className, set
   const dubbing = useStageDubbing(spaceId, wallet ?? null, setRoomVolume);
   const dubQuote = dubbing.quote;
 
+  function selectLanguage(code: string | null) {
+    setCaptionLanguage(code);
+    if (scope === 'call' && !show) setShowCaptions(true, scope);
+  }
+
   const active = CAPTION_LANGUAGES.find((l) => l.code === language);
 
   return (
@@ -191,12 +196,12 @@ export function StageCaptionsButton({ isSpeaker, spaceId, wallet, className, set
         <DropdownMenuSeparator />
         <DropdownMenuLabel className="text-xs text-muted-foreground">{t('stages.language')}</DropdownMenuLabel>
 
-        <DropdownMenuItem onSelect={() => setCaptionLanguage(null)}>
+        <DropdownMenuItem onSelect={() => selectLanguage(null)}>
           <Check className={cn('w-4 h-4 mr-2 shrink-0', language ? 'opacity-0' : 'opacity-100')} />
           {t('stages.asSpoken')}
         </DropdownMenuItem>
         {CAPTION_LANGUAGES.map((option) => (
-          <DropdownMenuItem key={option.code} onSelect={() => setCaptionLanguage(option.code)}>
+          <DropdownMenuItem key={option.code} onSelect={() => selectLanguage(option.code)}>
             <Check
               className={cn(
                 'w-4 h-4 mr-2 shrink-0',

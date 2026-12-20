@@ -37,6 +37,7 @@
  * @module lib/stage-playback
  */
 
+import { observeDetachedPlayback } from './tab-playback';
 import { supabase } from '@/integrations/supabase/client';
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
@@ -217,6 +218,7 @@ function ensureAudio(): HTMLAudioElement {
     }
   });
   el.addEventListener('ended', handleEnded);
+  observeDetachedPlayback(el, pauseStageRecording);
   audioEl = el;
   return el;
 }

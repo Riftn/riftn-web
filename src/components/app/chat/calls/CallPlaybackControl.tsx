@@ -49,7 +49,7 @@ export function CallPlaybackControl() {
       icon={Speaker}
       label={devices.find(device => device.deviceId === playbackDevice)?.label ?? t('calls.speaker')}
       active={!!playbackDevice}
-      disabled={pending}
+      busy={pending}
       onClick={switchDevice}
     />
   );

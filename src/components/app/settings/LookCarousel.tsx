@@ -70,6 +70,7 @@ export function LookCarousel({
     <RowContext.Provider value={root}>
       <div
         ref={ref}
+        data-settings-options=""
         role="radiogroup"
         aria-label={label}
         style={style}

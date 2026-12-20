@@ -975,6 +975,7 @@ const ImageCardBody = memo(function ImageCard({ post, aboveFold = false, onOpenC
     setShowOptionsDrawer(false);
     muteAuthor(post.creatorId, post.username || undefined);
   }, [walletAddress, openLoginModal, post.creatorId, post.username, muteAuthor]);
+  const momentEligible = canShareToMoment(post);
   const postTokenId = parseInt(post.id, 10) || undefined;
 
   // PPV/Bounty/Locked status - bypass for owners & already-unlocked content
@@ -1309,7 +1310,7 @@ const ImageCardBody = memo(function ImageCard({ post, aboveFold = false, onOpenC
                 postId={post.id}
                 tokenId={postTokenId}
                 isOwnPost={isOwnPost}
-                canShareToMoment={canShareToMoment(post)}
+                canShareToMoment={momentEligible}
                 onBeforeNavigate={() => setShowOptionsDrawer(false)}
                 listenText={mediaAccessible && !contentWarning.hidden
                   ? [post.title, post.description].filter(Boolean).join('\n')
@@ -1801,6 +1802,7 @@ const ImageCardBody = memo(function ImageCard({ post, aboveFold = false, onOpenC
           postId={post.id}
           articleSlug={post.articleSlug}
           newPostSlug={post.status === 'signed' ? post.newPostId ?? null : null}
+          canShareToMoment={momentEligible}
           tokenId={parseInt(post.id, 10) || undefined}
           isOwnPost={!!isOwnPost}
           quotePolicy={post.quotePolicy}

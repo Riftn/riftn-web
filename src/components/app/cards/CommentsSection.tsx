@@ -1096,7 +1096,7 @@ const CommentItemBody = memo(function CommentItem({ comment, tokenId, onLike, on
               className={cn(COMMENT_ACTION_HIT, "flex items-center gap-1 text-white hover:text-zinc-400 transition-colors")}
               aria-label={i18n.t('comments.tip')}
             >
-              <TipGemIcon tipped={!!viewerTipped || tipBurst > 0} burstKey={tipBurst} className={COMMENT_ICON_CLASS.tip} plainClassName="" />
+              <TipGemIcon tipped={!!viewerTipped || tipBurst > 0} burstKey={tipBurst} counted={(tipTotal ?? 0) > 0} className={COMMENT_ICON_CLASS.tip} plainClassName="" />
               {(tipTotal ?? 0) > 0 && <span className="text-xs">{formatCount(tipTotal!)}</span>}
             </button>
             )}

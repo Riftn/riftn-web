@@ -86,6 +86,24 @@ describe('auto-translate', () => {
     expect(invoke).toHaveBeenCalledTimes(1);
   });
 
+  it.each([false, true])('keeps English wording when the source matches the target (cached: %s)', async (cached) => {
+    const text = cached ? 'The meeting starts at noon today.' : 'The meeting starts at noon tomorrow.';
+    const rewrite = 'The meeting begins at midday.';
+    localStorage.setItem('user-preferred-language', 'en');
+    if (cached) {
+      localStorage.setItem('dehub-translation-cache-v5', JSON.stringify([
+        [`${text}-en`, { translated: rewrite, sourceLang: 'unknown', lang: 'en-US' }],
+      ]));
+    }
+    invoke.mockResolvedValue({ data: { translatedText: rewrite, detectedLanguage: { language: 'en-US' } }, error: null });
+    const { useTranslation } = await import('@/components/app/TranslatableText');
+    const { result } = renderHook(() => useTranslation(text, false));
+
+    await act(async () => { await result.current.handleTranslate(); });
+    expect(result.current.isTranslated).toBe(false);
+    expect(invoke).toHaveBeenCalledTimes(cached ? 0 : 1);
+  });
+
   it('recognizes an unlabelled echo of a chat line already in the reader language', async () => {
     localStorage.setItem('user-preferred-language', 'en');
     const text = 'Yes, I should have a bitter coffee.';
@@ -102,21 +120,22 @@ describe('auto-translate', () => {
     expect(invoke).toHaveBeenCalledTimes(1);
   });
 
-  it('retries a stored chat echo and allows a fresh tap after another unconfirmed echo', async () => {
+  it.each(['chat', 'post'])('retries stored and fresh unconfirmed %s echoes on a tap', async (kind) => {
+    const chat = kind === 'chat';
     const text = 'I guess four hours of sleep is enough.';
     localStorage.setItem('dehub-translation-cache-v5', JSON.stringify([
-      [`${text}-es`, { translated: text, sourceLang: 'unknown' }],
+      [`${text}-es${chat ? '-chat-private' : ''}`, { translated: text, sourceLang: 'unknown' }],
     ]));
     invoke.mockResolvedValueOnce({ data: { translatedText: text }, error: null })
       .mockResolvedValueOnce({ data: { translatedText: 'Supongo que cuatro horas de sueño son suficientes.' }, error: null });
     const { setAutoTranslateEnabled } = await import('@/lib/auto-translate-setting');
     setAutoTranslateEnabled(false);
     const { useTranslation } = await import('@/components/app/TranslatableText');
-    const { result } = renderHook(() => useTranslation(text, 'chat'));
+    const { result } = renderHook(() => useTranslation(text, chat ? 'chat' : false, undefined, !chat));
 
     await act(async () => { await result.current.handleTranslate(); });
     expect(result.current.isTranslated).toBe(false);
-    expect(result.current.error).toBe('Translation unavailable');
+    if (chat) expect(result.current.error).toBe('Translation unavailable');
     await act(async () => { await result.current.handleTranslate(); });
     expect(result.current.isTranslated).toBe(true);
     expect(result.current.translatedText).toBe('Supongo que cuatro horas de sueño son suficientes.');
@@ -233,6 +252,12 @@ describe('auto-translate', () => {
 
     await waitFor(() => expect(invoke).toHaveBeenCalled());
     expect(screen.getByText(post)).toBeInTheDocument();
+
+    const { useTranslation } = await import('@/components/app/TranslatableText');
+    const { result } = renderHook(() => useTranslation(post, false, undefined, true));
+    await act(async () => { await result.current.handleTranslate(); });
+    expect(result.current.isTranslated).toBe(false);
+    expect(invoke).toHaveBeenCalledTimes(1);
   });
 
   it('sends nothing when the post is plainly in the reader language already', async () => {

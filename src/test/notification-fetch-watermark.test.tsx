@@ -5,7 +5,12 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { useNotifications } from '@/hooks/use-notifications';
 const mocks = vi.hoisted(() => ({ notify: vi.fn(), seen: 0, rows: [] as any[] }));
 vi.mock('@/contexts/AuthContext', () => ({ useAuth: () => ({ isAuthenticated: true }) }));
-vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
+vi.mock('react-i18next', () => ({
+  useTranslation: () => ({
+    t: (key: string, options?: { amount: string }) =>
+      key === 'notifications.tokenAmount' ? options?.amount + ' tokens' : key,
+  }),
+}));
 vi.mock('@/hooks/use-browser-notifications', () => ({ useBrowserNotifications: () => ({ showNotification: mocks.notify }), getLastSeenTimestamp: () => mocks.seen, setLastSeenTimestamp: (n: number) => { mocks.seen = n; } }));
 vi.mock('@/lib/api/dehub', () => ({ getNotifications: async () => ({ items: mocks.rows, hasMore: false }) }));
 afterEach(cleanup);
@@ -18,10 +23,11 @@ it('does not acknowledge an unseen notification during an unrelated rerender', a
   await waitFor(() => expect(mocks.seen).toBe(1000));
   hook.rerender();
   expect(mocks.seen).toBe(1000);
-  mocks.rows = [{ id: 'new', createdAt: new Date(2000).toISOString(), read: false, content: 'New' }, ...mocks.rows];
+  mocks.rows = [{ id: 'new', createdAt: new Date(2000).toISOString(), read: false, type: 'fraction_purchased', content: 'Sold for 20 DHB' }, ...mocks.rows];
   await act(async () => { await hook.result.current.refetch(); });
   await waitFor(() => expect(mocks.notify).toHaveBeenCalledTimes(1));
   hook.rerender();
   expect(mocks.notify).toHaveBeenCalledTimes(1);
+  expect(mocks.notify.mock.calls[0][1]).toBe('Sold for 20 tokens');
   hook.unmount(); client.clear();
 });

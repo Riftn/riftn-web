@@ -532,12 +532,16 @@ export function GoLiveBroadcaster({
   const [starved, setStarved] = useState(false);
   // Only one drawer of extras at a time — the broadcast preview is the point
   // of this panel and two open boards would push it off a laptop screen.
-  // Chat is open from the start: a host on a phone used to go live with no
-  // chat on screen until they found the chat button. A computer shows the
-  // chat column for both 'none' and 'chat', so this changes nothing there.
-  const [openPanel, setOpenPanel] = useState<'none' | 'voice' | 'looks' | 'sounds' | 'chat' | 'guests' | 'scenes' | 'sources' | 'audio'>(
-    'chat'
-  );
+  // A tool temporarily covers chat. Restore the host's choice when it closes.
+  const [chatVisible, setChatVisible] = useState(true);
+  type BroadcastTool = 'voice' | 'looks' | 'sounds' | 'guests' | 'scenes' | 'sources' | 'audio';
+  const [tool, setTool] = useState<BroadcastTool | null>(null);
+  const toggleTool = (next: BroadcastTool) => setTool((current) => current === next ? null : next);
+  const openPanel = tool ?? (chatVisible ? 'chat' : 'none');
+  const toggleChat = () => {
+    setTool(null);
+    setChatVisible(openPanel !== 'chat');
+  };
   const [effect, setEffect] = useState<VoiceEffectId>('none');
   const [switchingEffect, setSwitchingEffect] = useState(false);
   const [videoLook, setVideoLook] = useState<VideoEffectId>('none');
@@ -2783,7 +2787,7 @@ export function GoLiveBroadcaster({
           <ControlButton
             floating={fullBleed}
             active pressed={openPanel === 'looks'}
-            onClick={() => setOpenPanel((p) => (p === 'looks' ? 'none' : 'looks'))}
+            onClick={() => toggleTool('looks')}
             disabled={phase === 'error'}
             label={t('videoLooks.button')}
           >
@@ -2794,7 +2798,7 @@ export function GoLiveBroadcaster({
         <ControlButton
           floating={fullBleed}
           active pressed={openPanel === 'voice'}
-          onClick={() => setOpenPanel((p) => (p === 'voice' ? 'none' : 'voice'))}
+          onClick={() => toggleTool('voice')}
           disabled={phase === 'error' || !hasMic}
           label={hasMic ? _copy("copy.0aafad250841", { defaultValue: "Voice effects" }) : _copy("copy.b2accc174e44", { defaultValue: "Voice effects need a microphone" })}
         >
@@ -2804,7 +2808,7 @@ export function GoLiveBroadcaster({
         <ControlButton
           floating={fullBleed}
           active pressed={openPanel === 'sounds'}
-          onClick={() => setOpenPanel((p) => (p === 'sounds' ? 'none' : 'sounds'))}
+          onClick={() => toggleTool('sounds')}
           disabled={phase === 'error' || !hasMic}
           label={hasMic ? _copy("copy.07ff885c843a", { defaultValue: "Soundboard" }) : _copy("copy.9cd12c3c2540", { defaultValue: "The soundboard needs a microphone" })}
         >
@@ -2814,7 +2818,7 @@ export function GoLiveBroadcaster({
         <ControlButton
           floating={fullBleed}
           active pressed={openPanel === 'scenes'}
-          onClick={() => setOpenPanel((p) => (p === 'scenes' ? 'none' : 'scenes'))}
+          onClick={() => toggleTool('scenes')}
           disabled={phase === 'error' || !onAir}
           label={t('studioDeck.scenes.title')}
         >
@@ -2824,7 +2828,7 @@ export function GoLiveBroadcaster({
         <ControlButton
           floating={fullBleed}
           active pressed={openPanel === 'sources'}
-          onClick={() => setOpenPanel((p) => (p === 'sources' ? 'none' : 'sources'))}
+          onClick={() => toggleTool('sources')}
           disabled={phase === 'error' || !onAir}
           label={t('studioDeck.sources.title')}
         >
@@ -2834,7 +2838,7 @@ export function GoLiveBroadcaster({
         <ControlButton
           floating={fullBleed}
           active pressed={openPanel === 'audio'}
-          onClick={() => setOpenPanel((p) => (p === 'audio' ? 'none' : 'audio'))}
+          onClick={() => toggleTool('audio')}
           disabled={phase === 'error'}
           label={t('studioDeck.audio.title')}
         >
@@ -2846,7 +2850,7 @@ export function GoLiveBroadcaster({
           <ControlButton
             floating={fullBleed}
             active pressed={openPanel === 'chat'}
-            onClick={() => setOpenPanel((p) => (p === 'chat' ? 'none' : 'chat'))}
+            onClick={toggleChat}
             disabled={phase === 'error'}
             label={_copy("copy.1c7cc7287ca8", { defaultValue: "Live chat" })}
           >
@@ -2859,7 +2863,7 @@ export function GoLiveBroadcaster({
             <ControlButton
               floating={fullBleed}
               active pressed={openPanel === 'guests'}
-              onClick={() => setOpenPanel((p) => (p === 'guests' ? 'none' : 'guests'))}
+              onClick={() => toggleTool('guests')}
               disabled={phase === 'error'}
               label={t('costream.title', { defaultValue: 'Guests' })}
             >
@@ -2968,7 +2972,7 @@ export function GoLiveBroadcaster({
       {!fullBleed && openPanel !== 'none' && openPanel !== 'chat' && (
         <button
           type="button"
-          onClick={() => setOpenPanel('none')}
+          onClick={() => setTool(null)}
           className="flex h-9 shrink-0 items-center gap-1.5 self-start rounded-lg px-2 text-xs font-medium text-white/70 transition-colors hover:bg-white/10 hover:text-white"
         >
           <ChevronLeft className="h-4 w-4" />
@@ -3119,7 +3123,7 @@ export function GoLiveBroadcaster({
           host set survive closing the board mid-broadcast. */}
       <SoundboardPanel
         isVisible={openPanel === 'sounds'}
-        onClose={() => setOpenPanel('none')}
+        onClose={() => setTool(null)}
         playClip={playClip}
         stopClip={stopInjectedSound}
         errorMessage="Could not play that — your microphone feed is not running"

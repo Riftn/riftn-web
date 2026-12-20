@@ -10,7 +10,8 @@ import { useTranslation as _useCopy } from 'react-i18next';
  * @module components/app/feeds/MusicFeed
  */
 
-import { useState, useMemo, useRef, useEffect, lazy, Suspense } from 'react';
+import { CachedPageActiveContext } from '@/contexts/CachedPageActiveContext';
+import { useCallback, useContext, useState, useMemo, useRef, useEffect, lazy, Suspense } from 'react';
 import { useDragTabIndicator } from '@/hooks/use-drag-tab-indicator';
 import { Disc3 } from "lucide-react";
 import Music from "@/components/ui/cut-icons/music";
@@ -451,11 +452,25 @@ interface MusicFeedProps {
 }
 
 export function MusicFeed({ showFilters = false, tab, tabRequest, searchQuery = '' }: MusicFeedProps) {
-  const [activeSubTab, setActiveSubTab] = usePersistedFeedFilter<MusicSubTab>('music', 'subTab', 'all', MUSIC_SUB_TAB_VALUES);
+  const [savedSubTab, saveSubTab] = usePersistedFeedFilter<MusicSubTab>('music', 'subTab', 'all', MUSIC_SUB_TAB_VALUES);
+  // Home remembers its filters. On the Music page, Videos belongs to one
+  // visit, even when Back restores the same location key from the cache.
+  const pageActive = useContext(CachedPageActiveContext);
+  const [videoVisit, setVideoVisit] = useState<string>();
+  const activeSubTab = savedSubTab === 'videos' && tabRequest !== videoVisit ? 'all' : savedSubTab;
+  const setActiveSubTab = useCallback((value: MusicSubTab) => {
+    setVideoVisit(value === 'videos' ? tabRequest : undefined);
+    saveSubTab(value);
+  }, [tabRequest, saveSubTab]);
+
   useEffect(() => {
+    if (!pageActive || !tab) {
+      setVideoVisit(undefined);
+      return;
+    }
     const requested = MUSIC_SUB_TAB_VALUES.find(value => value === tab);
     if (requested) setActiveSubTab(requested);
-  }, [tab, tabRequest, setActiveSubTab]);
+  }, [pageActive, tab, tabRequest, setActiveSubTab]);
   const [chartSort, setChartSort] = usePersistedFeedFilter<AudioChartSort>('music', 'chartSort', 'trending');
   const [videoChartSort, setVideoChartSort] = useState<MusicVideoChartSort>('views');
   const musicSubIsDraggingRef = useRef(false);

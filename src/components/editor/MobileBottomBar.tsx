@@ -67,6 +67,7 @@ export function MobileBottomBar() {
   return (
     <>
       <nav
+        data-editor-tools
         className="flex h-14 shrink-0 items-stretch justify-start gap-0.5 overflow-x-auto border-t border-white/10 bg-black/70 px-1 backdrop-blur-[24px] scrollbar-none md:hidden"
         aria-label={t('editor.rail.tools')}
       >

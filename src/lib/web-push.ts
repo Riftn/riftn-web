@@ -167,6 +167,22 @@ export async function subscribeToWebPush(): Promise<boolean> {
   return inFlight;
 }
 
+// ready never rejects, even if worker registration failed. Bound the wait
+// so enabling or retrying notifications cannot lock the switch indefinitely.
+async function waitForWorker(): Promise<ServiceWorkerRegistration | null> {
+  let timer: number | undefined;
+  try {
+    return await Promise.race([
+      navigator.serviceWorker.ready,
+      new Promise<null>((resolve) => {
+        timer = window.setTimeout(() => resolve(null), 5000);
+      }),
+    ]);
+  } finally {
+    window.clearTimeout(timer);
+  }
+}
+
 async function attemptSubscribe(): Promise<boolean> {
   try {
     const publicKey = await getVapidPublicKey();
@@ -179,7 +195,11 @@ async function attemptSubscribe(): Promise<boolean> {
 
     // `ready` rather than `register`: the worker is registered at boot
     // (lib/register-sw), and waiting on ready avoids racing that.
-    const registration = await navigator.serviceWorker.ready;
+    const registration = await waitForWorker();
+    if (!registration) {
+      setState('unavailable');
+      return false;
+    }
 
     // An existing subscription is reused unless it was made with a different
     // key — a rotated VAPID key leaves subscriptions that the push service
@@ -344,7 +364,11 @@ export async function probeNotificationDisplay(title: string, body: string): Pro
   if (!isWebPushSupported()) return false;
   if (Notification.permission !== 'granted') return false;
   try {
-    const registration = await navigator.serviceWorker.ready;
+    const registration = await waitForWorker();
+    if (!registration) {
+      setState('unavailable');
+      return false;
+    }
     await registration.showNotification(title, {
       body,
       icon: '/icon-192.png',
@@ -381,6 +405,11 @@ export async function probeNotificationDisplay(title: string, body: string): Pro
  * is what people discover by accident - this is that, as one call.
  */
 export async function resubscribeWebPush(): Promise<boolean> {
+  // Leave the existing subscription alone if we cannot replace it.
+  if (isWebPushSupported() && !(await waitForWorker())) {
+    setState('unavailable');
+    return false;
+  }
   await unsubscribeFromWebPush();
   return subscribeToWebPush();
 }

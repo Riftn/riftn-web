@@ -269,6 +269,8 @@ export const ProfileMixedGrid = memo(function ProfileMixedGrid({ entries, onMove
    */
   const openReel = (entry: MixedGridEntry, id: string): boolean => {
     if (entry.isOptimistic || !profileFeed?.current) return false;
+    // The reel only shows a song's title. Its player lives on the post page.
+    if (entry.type === 'video' && (entry.data as VideoItem).isAudio) return false;
     // A stream on air right now has no slide in the reel (it would read as a
     // plain "is live" text card), so it opens its post page and the player.
     if (entry.type === 'video' && isLiveEntry(entry.data as VideoItem)) return false;

@@ -131,7 +131,7 @@ export default function BookPage() {
       );
     }
     if (c.access === 'locked') return <Lock className="h-4 w-4 text-zinc-500" aria-label={tx('locked')} />;
-    if (c.access === 'scheduled') return <span className="text-[12px] text-zinc-500">{ahead(c.releasedAt)}</span>;
+    if (c.access === 'scheduled') return <span className="line-clamp-2 break-words text-[12px] text-zinc-500">{ahead(c.releasedAt)}</span>;
     if (p && c.no < (p.furthest || 0)) return <Check className="h-4 w-4 text-zinc-400" aria-label={tx('finished')} />;
     if (p && c.no === p.chapterNo && p.pct > 0) return <ProgressBar value={p.pct} className="w-14" />;
     return <span className="text-[12px] text-zinc-500">{tx('minLeft', { n: c.readMinutes })}</span>;
@@ -235,7 +235,7 @@ export default function BookPage() {
                   <span className={cn('block truncate text-[15px]', c.access === 'scheduled' ? 'text-zinc-500' : 'text-white')}>{c.title}</span>
                   <span className="block truncate text-[12px] text-zinc-400">{chapterSub(c)}</span>
                 </span>
-                <span className="flex shrink-0 items-center">{chapterRight(c)}</span>
+                <span className={cn('flex shrink-0 items-center', c.access === 'scheduled' && 'max-w-[33%]')}>{chapterRight(c)}</span>
               </button>
             </li>
           );

@@ -33,7 +33,7 @@ export default function ProfileBooksRow({ address }: { address: string }) {
       </div>
       <div className="no-scrollbar -mx-3 flex gap-3 overflow-x-auto px-3 pb-1">
         {books.map((b) => (
-          <button key={b.id} type="button" onClick={() => navigate(`/app/book/${b.slug}`)} className="w-[84px] shrink-0 text-left">
+          <button key={b.id} type="button" onClick={() => navigate(`/app/book/${b.slug}`)} className="w-[84px] shrink-0 break-words text-left">
             <BookCover book={b} width={84} />
             <p className="mt-2 line-clamp-2 min-h-[32px] text-[12px] font-semibold leading-4 text-white">{b.title}</p>
             <p className="truncate text-[11px] text-zinc-400">{tx('chaptersCount', { n: formatCount(b.chapterCount) })}</p>

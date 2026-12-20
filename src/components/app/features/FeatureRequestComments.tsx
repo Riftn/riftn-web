@@ -37,6 +37,7 @@ interface FeatureRequestCommentsProps {
   featureAuthorAddress: string;
   /** A comment a notification pointed at — ringed and forced into view. */
   focusCommentId?: string | null;
+  scrollToComment?: (row: Element) => void;
   /** Private request: only its poster and the team can read the thread. */
   isPrivate?: boolean;
 }
@@ -66,6 +67,7 @@ export function FeatureRequestComments({
   featureTitle,
   featureAuthorAddress,
   focusCommentId,
+  scrollToComment,
   isPrivate = false,
 }: FeatureRequestCommentsProps) {
   const { t } = useI18n();
@@ -114,6 +116,7 @@ export function FeatureRequestComments({
       onRetry={() => { void refetch(); }}
       entityAuthorAddress={featureAuthorAddress}
       focusCommentId={focusCommentId}
+      scrollToComment={scrollToComment}
       labels={labels}
       busy={reactToComment.isPending}
       submitting={submitComment.isPending}

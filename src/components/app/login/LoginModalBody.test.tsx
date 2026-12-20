@@ -1,10 +1,11 @@
 import { useState } from 'react';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 import { LoginModalBody } from './LoginModalBody';
 import type { LoginStep } from './steps';
 
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
+vi.mock('./usePhoneCheck', () => ({ usePhoneCheck: () => ({ widget: null }) }));
 vi.mock('wagmi', () => ({
   useAccount: () => ({ isConnected: false }), useConnectors: () => [],
   useConnect: () => ({ connectAsync: vi.fn() }), useDisconnect: () => ({ disconnectAsync: vi.fn() }),
@@ -14,6 +15,8 @@ const auth = vi.hoisted(() => ({
   isConnecting: false,
   isAuthenticated: false,
   cancelEmailMagicLink: vi.fn(),
+  verifyEmailOtp: vi.fn(),
+  verifyPhoneOtp: vi.fn(),
   connectWithWallet: vi.fn(),
   supabaseUserId: null as string | null,
 }));
@@ -123,4 +126,21 @@ it.each(['default', 'stack'] as const)('keeps biometric sign-in on the existing-
   render(<SheetBody layout={layout} initialStep="passkey" />);
   expect(screen.getByRole('button', { name: 'loginModal.passkeySignIn' })).toBeInTheDocument();
   expect(screen.queryByRole('button', { name: 'loginModal.passkeyCreate' })).toBeNull();
+});
+
+it.each([
+  ['email-waiting', '012345', auth.verifyEmailOtp],
+  ['email-waiting', '٠١٢٣٤٥', auth.verifyEmailOtp],
+  ['phone-code', '۰۱۲۳۴۵', auth.verifyPhoneOtp],
+] as const)('passes all six digits to verification on %s for %s', async (step, input, verify) => {
+  verify.mockClear();
+  render(<SheetBody initialStep={step} />);
+  const field = screen.getByRole('textbox');
+  fireEvent.change(field, { target: { value: input } });
+  expect((field as HTMLInputElement).value).toBe('012345');
+  await act(async () => {
+    fireEvent.click(field.closest('form')!.querySelector('button[type="submit"]')!);
+  });
+  expect(verify).toHaveBeenCalledTimes(1);
+  expect(verify.mock.calls[0][1]).toBe('012345');
 });

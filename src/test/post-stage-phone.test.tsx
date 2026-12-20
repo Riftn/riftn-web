@@ -35,6 +35,7 @@ vi.mock('@/components/app/cards/PostUtilityButtons', () => ({
   PostUtilityButtons: () => <button type="button" aria-label="Post info">i</button>,
 }));
 
+import { useStoriesStore } from '@/store/storiesStore';
 import { ActionBar } from '@/components/app/cards/ActionBar';
 import { clearCommentCounts } from '@/lib/comment-count-store';
 import type { PostStageValue } from '@/components/app/post-stage/post-stage-context';
@@ -136,7 +137,63 @@ describe('the phone post page bar', () => {
   });
 });
 
-describe('feed and desktop bars are untouched', () => {
+describe('feed and desktop bars', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+    useStoriesStore.getState().closeCreator();
+  });
+
+  function enableNativeShare() {
+    const share = vi.fn().mockResolvedValue(undefined);
+    vi.stubGlobal('navigator', Object.assign(Object.create(navigator), { share }));
+    return share;
+  }
+
+  async function openShare(props: Partial<React.ComponentProps<typeof ActionBar>> = {}) {
+    window.innerWidth = 1280;
+    render(wrap(<ActionBar postId="1234" tokenId={1234} canShareToMoment {...props} />));
+    fireEvent.click(screen.getByRole('button', { name: 'Share' }));
+    await screen.findByText('Copy Link');
+  }
+
+  it('opens the Moment editor for an eligible post', async () => {
+    await openShare();
+    fireEvent.click(screen.getByRole('button', { name: 'Share to Moment' }));
+    expect(useStoriesStore.getState().creator?.postTokenId).toBe(1234);
+  });
+
+  it('can send a public link to WhatsApp without native share', async () => {
+    const open = vi.spyOn(window, 'open').mockReturnValue(null);
+    await openShare();
+    expect(screen.queryByText('Share link')).toBeNull();
+    fireEvent.click(screen.getByText('WhatsApp'));
+    expect(open).toHaveBeenCalledWith(expect.stringMatching(/^https:\/\/wa\.me\//), '_blank', 'noopener,noreferrer');
+    expect(new URL(String(open.mock.calls[0][0])).searchParams.get('text')).toContain('/app/post/1234');
+  });
+
+  it('offers native sharing when available', async () => {
+    const share = enableNativeShare();
+    await openShare();
+    fireEvent.click(screen.getByText('Share link'));
+    expect(share).toHaveBeenCalledWith(expect.objectContaining({ url: expect.stringContaining('/app/post/1234') }));
+  });
+
+  it.each([{ visibility: 'direct' }, { visibility: 'followers' }, { visibility: 'self' }, { postId: '1234draft' }] as const)(
+    'withholds the new actions for %o', async (props) => {
+      enableNativeShare();
+      await openShare(props);
+      expect(screen.queryByText('Share to Moment')).toBeNull();
+      expect(screen.queryByText('WhatsApp')).toBeNull();
+      expect(screen.queryByText('Share link')).toBeNull();
+    },
+  );
+
+  it('omits Moment for gated posts', async () => {
+    await openShare({ canShareToMoment: false });
+    expect(screen.queryByText('Share to Moment')).toBeNull();
+  });
+
   it('renders the usual row with its share button and no stage markers', () => {
     render(wrap(<ActionBar postId="1234" tokenId={1234} likeCount={1} utilityDesktopAnchor />));
     expect(document.querySelector('[data-stage-like]')).toBeNull();

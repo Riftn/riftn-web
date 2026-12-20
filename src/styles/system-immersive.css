@@ -113,5 +113,5 @@ html[data-theme='system']:not(#_):not(#_):not(#_):not(#_) [data-post-metadata] >
 
 html[data-theme='system'][data-system-tone='light']:not(#_):not(#_):not(#_):not(#_) [data-post-metadata] > :is(span:not([class*='bg-']), button:not(.text-red-400)),
 html[data-theme='system'][data-system-tone='light']:not(#_):not(#_):not(#_):not(#_) [data-post-metadata] > :is(span:not([class*='bg-']), button:not(.text-red-400)) * {
-  color: #71717a !important;
+  color: var(--post-meta-grey, #71717a) !important;
 }

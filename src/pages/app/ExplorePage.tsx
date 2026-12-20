@@ -21,6 +21,7 @@ import searchIcon from '@/assets/icons/search-icon.png';
 import search3dIcon from '@/assets/icons/search-3d-icon.webp';
 import trendingFireIcon from '@/assets/icons/trending-fire-icon.png';
 import { useSearchParams, useNavigate, useLocation } from 'react-router-dom';
+import { canGoBackInApp } from '@/lib/swipe-back';
 import { useQuery, useInfiniteQuery } from '@tanstack/react-query';
 import { Loader2 } from "lucide-react";
 import Trash2 from "@/components/ui/cut-icons/delete";
@@ -862,6 +863,11 @@ export default function ExplorePage() {
       <div ref={islandHostRef} className="contents">
         <PageIsland
           back
+          onBack={immersive ? undefined : () => {
+            // Replacing the query gives even a direct visit a new location key.
+            if (canGoBackInApp(location.pathname)) navigate(-1);
+            else navigate('/app', { replace: true });
+          }}
           icon={theme === 'scroller' && phonePill ? <Search aria-hidden="true" /> : "search"}
           title={t('nav.explore')}
           tabs={phonePill ? undefined : exploreTabs}

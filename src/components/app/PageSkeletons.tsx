@@ -3,7 +3,7 @@ import { cdnImageSrcSet } from '@/lib/media-url';
 import { Skeleton } from '@/components/ui/skeleton';
 import '@/styles/home-skeleton.css';
 import { useAppTheme } from '@/contexts/ThemeContext';
-import { isLightChoice } from '@/lib/theme-light';
+import { isLightChoice, usesRoundProfileAvatar } from '@/lib/theme-light';
 import { cn } from '@/lib/utils';
 import { DeHubPageLoader } from '@/components/app/DeHubLoader';
 import { FeedCardSkeletonList } from '@/components/app/cards/FeedCardSkeleton';
@@ -283,15 +283,16 @@ export interface ProfileSkeletonSeed {
 
 export function ProfileSkeleton({ seed }: { seed?: ProfileSkeletonSeed | null } = {}) {
   const handle = seed?.handle ? `@${seed.handle.replace(/^@/, '')}` : '';
-  const { theme } = useAppTheme();
+  const { theme, themeChoice } = useAppTheme();
   if (theme === 'scroller' || theme === 'immersive') {
     const centered = theme === 'scroller';
+    const avatarShape = usesRoundProfileAvatar(themeChoice) ? 'rounded-full' : 'rounded-avatar';
     return (
       <div data-profile-skeleton aria-hidden>
         {!centered && <Skeleton className="aspect-[4/1] w-full rounded-none" />}
         <div className={centered ? 'flex flex-col items-center gap-3 p-5' : 'flex flex-col items-start gap-3 p-4'}>
-          {seed?.avatarUrl ? <img data-profile-seed-avatar src={seed.avatarUrl} alt="" className="size-24 rounded-full object-cover" />
-            : <Skeleton data-profile-skeleton-avatar className="size-24 rounded-full" />}
+          {seed?.avatarUrl ? <img data-profile-seed-avatar src={seed.avatarUrl} alt="" className={cn('size-24 object-cover', avatarShape)} />
+            : <Skeleton data-profile-skeleton-avatar className={cn('size-24', avatarShape)} />}
           <Skeleton className="h-5 w-36 rounded" />
           <Skeleton className="h-10 w-56 rounded-lg" />
         </div>

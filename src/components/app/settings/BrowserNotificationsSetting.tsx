@@ -141,6 +141,8 @@ export function BrowserNotificationsSetting({ variant = 'row' }: BrowserNotifica
    * value from before it.
    */
   const reportProbeFailure = useCallback(() => {
+    // The tab-only hint already covers a worker that never became ready.
+    if (getWebPushState() === 'unavailable') return;
     if (getWebPushState() === 'display-failed') {
       toast.error(
         t(

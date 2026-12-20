@@ -8,7 +8,7 @@ import { isVideoSlide } from '@/lib/short-video';
 import { isBuildingTheme } from '@/lib/building-theme';
 import { expect, it } from 'vitest';
 import { effectiveTheme } from '@/contexts/ThemeContext';
-import { LIGHT_PAIRS, SCROLLER_LIGHT, isLightChoice } from '@/lib/theme-light';
+import { LIGHT_PAIRS, SCROLLER_LIGHT, isLightChoice, usesRoundProfileAvatar } from '@/lib/theme-light';
 
 const read = (path: string) => readFileSync(resolve(__dirname, '..', path), 'utf8');
 
@@ -75,7 +75,20 @@ it('keeps both media profile tab bars out of the glass panel surface', () => {
 });
 
 it('places Scroller identity and counts beside the avatar', () => {
+  expect(usesRoundProfileAvatar(SCROLLER_LIGHT)).toBe(false);
+  expect(usesRoundProfileAvatar('scroller')).toBe(true);
+  expect(usesRoundProfileAvatar('immersive')).toBe(true);
+  const skeleton = read('components/app/PageSkeletons.tsx');
+  expect(skeleton).toContain("usesRoundProfileAvatar(themeChoice) ? 'rounded-full' : 'rounded-avatar'");
+  expect(skeleton).toMatch(/data-profile-seed-avatar.*avatarShape/);
+  expect(skeleton).toMatch(/data-profile-skeleton-avatar.*avatarShape/);
+  const header = read('components/app/profile/ProfileHeader.tsx');
+  expect(header).toContain('const roundAvatar = usesRoundProfileAvatar(themeChoice)');
+  expect(header).toContain('data-round-avatar={roundAvatar || undefined}');
+  expect(header).toContain('rx={roundAvatar ? "50%" : "20%"}');
   const css = read('styles/media-layouts.css');
+  expect(css).toContain('[data-round-avatar] :is(button, img, .rounded-avatar)');
+  expect(css).not.toContain('[data-media-profile] [data-profile-avatar]');
   expect(css).toContain('grid-area: 1 / 2 / 3 / 3');
   expect(css).toContain('[data-profile-body] > [data-profile-counts]');
   expect(css).toContain('grid-area: 2 / 1');
@@ -141,6 +154,9 @@ it('shares post actions and keeps the desktop feed separate from fullscreen and 
   expect(viewer).toContain('{actionRail(inInfo)}');
   expect(viewer).toContain('className="scroller-thread" data-shorts-scrollable');
   expect(feed).toContain('className="scroller-menu" data-shorts-scrollable');
+  const css = read('styles/scroller.css');
+  expect(css).toMatch(/button\.scroller-login\s*\{[^}]*color: var\(--scroller-ink-on\)/);
+  expect(css).not.toMatch(/button\.scroller-login\s*\{[^}]*color: #000/);
   expect(feed).toContain('encodeURIComponent(q)');
   expect(read('pages/app/ExplorePage.tsx')).toContain("theme === 'scroller' && !mobileViewport");
 });
@@ -216,6 +232,8 @@ it('keeps cast, download and remix off non-video posts with fallback video URLs'
 
 it('carries Scroller through page controls and portal surfaces', () => {
   const css = read('styles/scroller.css');
+  const light = css.split('html[data-theme="scroller"][data-system-tone="light"]:')[1];
+  expect(light).toContain('[data-kit-island] > [data-nav-glass-backdrop] { --g-under: var(--scroller-panel); }');
   for (const marker of ['data-kit-section', 'data-menu-tile', 'data-chat-hold-sheet', 'data-theme-overlay', 'data-vaul-drawer', 'data-comment-tabs']) {
     expect(css).toContain(marker);
   }
