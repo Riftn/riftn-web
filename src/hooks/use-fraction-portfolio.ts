@@ -3,24 +3,13 @@
  * ==================
  * Every post you hold fractions of, with the live on-chain balance for each.
  *
- * There is no index anywhere of "which token ids does this wallet hold" — the
- * collection is ERC-1155 and nothing enumerates a holder's positions, which is
- * also why `getTokenHolders` has to sweep transfer logs to answer the reverse
- * question. So the candidate set is assembled from the two places a position
- * can come from:
- *
- *   - posts you uploaded (you were minted all 1000), and
- *   - posts you have traded, on either side.
- *
- * Then one balanceOf per candidate gives the real number, and anything that
- * comes back zero drops out. That covers every position this product can
- * create. A fraction someone sent you by hand, outside a trade, is the one case
- * it misses — the post page still shows it, and buying or selling once brings
- * it in here.
+ * Uploads, trades, listings and gifts identify possible holdings. Only the
+ * balance of the wallet on the matching chain establishes ownership.
  */
 
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
+import { getNotifications } from '@/lib/api/dehub/notifications';
 import { getMyPosts, searchNFTs } from '@/lib/api/dehub/feed';
 import { getFractionBalance, getFractionBalances } from '@/lib/api/token-holders';
 import { fractionImageFor } from '@/lib/fraction-thumb';
@@ -141,9 +130,58 @@ async function markDeletedPosts(positions: PortfolioPosition[]): Promise<void> {
   }
 }
 
+type PositionRef = { token_id: string | number; chain_id: number | null };
+
+function positionKey(tokenId: string | number, chainId: number | null) {
+  return `${Number(chainId) || 8453}:${tokenId}`;
+}
+
+async function walletRows(table: 'fraction_trades' | 'fraction_listings', wallet: string) {
+  const data: PositionRef[] = [];
+  const size = 200;
+  for (let start = 0; ; start += size) {
+    const query = table === 'fraction_trades'
+      ? supabase.from('fraction_trades').select('token_id, chain_id')
+          .or(`seller_address.ilike.${wallet},buyer_address.ilike.${wallet}`)
+      : supabase.from('fraction_listings').select('token_id, chain_id').ilike('seller_address', wallet);
+    const page = await query.order('id').range(start, start + size - 1);
+    if (page.error || !page.data) return { data, error: page.error };
+    data.push(...page.data);
+    if (page.data.length < size) return { data, error: null };
+  }
+}
+
+// A direct gift has no listing or trade. The recipient's inbox supplies token
+// IDs only. The same balance and deleted-post checks still apply to every ID.
+async function receivedGifts(wallet: string) {
+  const gifts: PositionRef[] = [];
+  const limit = 30;
+  const seen = new Set<string>();
+  try {
+    for (let page = 1; ; page++) {
+      const { items } = await getNotifications(page, limit, undefined, false, ['fraction_gift']);
+      const before = seen.size;
+      for (const item of items) {
+        if (String(item.type) !== 'fraction_gift' || item.address?.toLowerCase() !== wallet) continue;
+        if (!item._id || seen.has(item._id)) continue;
+        seen.add(item._id);
+        const metadata = item.metadata as { tokenId?: number; chainId?: number } | undefined;
+        const id = item.tokenId ?? metadata?.tokenId;
+        if (id == null || !/^\d+$/.test(String(id))) continue;
+        const chain = (item as { chainId?: number }).chainId ?? metadata?.chainId;
+        gifts.push({ token_id: id, chain_id: Number(chain) || 8453 });
+      }
+      if (items.length < limit || seen.size === before) break;
+    }
+  } catch {
+    // An unavailable inbox must not hide positions found through the market.
+  }
+  return gifts;
+}
+
 export function useFractionPortfolio(
   address: string | null | undefined,
-  options: { enabled?: boolean } = {},
+  options: { enabled?: boolean; refreshOnMount?: boolean } = {},
 ) {
   const key = (address || '').toLowerCase();
   const { walletAddress } = useAuth();
@@ -164,9 +202,10 @@ export function useFractionPortfolio(
           const mine = await getMyPosts(1, 50);
           for (const post of mine.result || []) {
             const tokenId = String(post.tokenId);
-            candidates.set(tokenId, {
+            const chainId = Number((post as { chainId?: number }).chainId) || 8453;
+            candidates.set(positionKey(tokenId, chainId), {
               tokenId,
-              chainId: (post as { chainId?: number }).chainId || 8453,
+              chainId,
               title: post.name || post.title || null,
               imageUrl: fractionImageFor(post, 400) || null,
               postType: post.postType || null,
@@ -185,9 +224,10 @@ export function useFractionPortfolio(
           for (const post of theirs.data || []) {
             if (post.status && post.status !== 'minted') continue;
             const tokenId = String(post.tokenId);
-            candidates.set(tokenId, {
+            const chainId = Number((post as { chainId?: number }).chainId) || 8453;
+            candidates.set(positionKey(tokenId, chainId), {
               tokenId,
-              chainId: (post as { chainId?: number }).chainId || 8453,
+              chainId,
               title: post.name || post.title || null,
               imageUrl: fractionImageFor(post, 400) || null,
               postType: post.postType || null,
@@ -203,30 +243,23 @@ export function useFractionPortfolio(
       // who has never traded still holds what they put on the book. Listings
       // carry the post snapshot, so a bought-into position gets a title and
       // thumbnail without an /api/feed call.
-      const [trades, ownListings, listings] = await Promise.all([
-        supabase
-          .from('fraction_trades')
-          .select('token_id, chain_id')
-          .or(`seller_address.ilike.${key},buyer_address.ilike.${key}`)
-          .limit(200),
-        supabase
-          .from('fraction_listings')
-          .select('token_id, chain_id')
-          .ilike('seller_address', key)
-          .limit(200),
+      const [trades, ownListings, gifts, listings] = await Promise.all([
+        walletRows('fraction_trades', key),
+        walletRows('fraction_listings', key),
+        isSelf && getAuthToken() ? receivedGifts(key) : [],
         supabase
           .from('fraction_listings')
           .select('token_id, chain_id, post_title, post_image_url, post_type')
           .limit(200),
       ]);
-      // Both candidate sources failing means nothing below can be trusted;
-      // surface it instead of reporting no positions.
-      if (trades.error && ownListings.error) throw trades.error;
+      // Keep the existing error state when both market reads fail and no gift is known.
+      if (trades.error && ownListings.error && !gifts.length) throw trades.error;
 
       const snapshots = new Map<string, { title: string | null; imageUrl: string | null; type: string | null }>();
       for (const l of listings.data || []) {
-        if (!snapshots.has(String(l.token_id))) {
-          snapshots.set(String(l.token_id), {
+        const id = positionKey(l.token_id, l.chain_id);
+        if (!snapshots.has(id)) {
+          snapshots.set(id, {
             title: l.post_title,
             imageUrl: l.post_image_url,
             type: l.post_type,
@@ -234,11 +267,12 @@ export function useFractionPortfolio(
         }
       }
 
-      for (const row of [...(trades.data || []), ...(ownListings.data || [])]) {
+      for (const row of [...trades.data, ...ownListings.data, ...gifts]) {
         const tokenId = String(row.token_id);
-        if (candidates.has(tokenId)) continue;
-        const snap = snapshots.get(tokenId);
-        candidates.set(tokenId, {
+        const id = positionKey(tokenId, row.chain_id);
+        if (candidates.has(id)) continue;
+        const snap = snapshots.get(id);
+        candidates.set(id, {
           tokenId,
           chainId: Number(row.chain_id) || 8453,
           title: snap?.title || null,
@@ -255,5 +289,7 @@ export function useFractionPortfolio(
     // Selling surfaces read the single-token balance hook instead, which is the
     // one that must be fresh.
     staleTime: 2 * 60_000,
+    // A transfer from someone else cannot invalidate this wallet’s local cache.
+    ...(options.refreshOnMount ? { refetchOnMount: 'always' as const } : {}),
   });
 }
