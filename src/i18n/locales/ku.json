@@ -5775,6 +5775,7 @@
     "suggestion5": "Beşên herî baş ên futbolê"
   },
   "arena": {
+    "yourLine": "Kuştinên te: {{kills}} · Serkeftinên te: {{wins}}",
     "kicker": "Ji bo hemûyan belaş · heta 8 lîstikvanan",
     "onlineNow_one": "{{shown}} niha dilîze",
     "onlineNow_other": "{{shown}} niha dilîze",
@@ -5822,6 +5823,9 @@
     "coopInviteText": "Li kêleka min di {{title}} de li ser Riftn şer bike"
   },
   "arcade": {
+    "lobbyLabel": "Odeya lîstikê",
+    "lobbyFull": "Ode dagirtî ye",
+    "joinLobby": "Tevlî odeyê bibe",
     "voice": {
       "people": "Axaftina dengî",
       "micOn": "Mîkrofon vekirî",
