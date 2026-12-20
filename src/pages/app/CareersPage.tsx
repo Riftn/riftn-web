@@ -10,7 +10,7 @@ import { useDraftState } from '@/hooks/use-draft-state';
 
 import { BrandIcon } from '@/components/app/war/WarHudIcon';
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useMatch, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { SEOHead } from '@/components/SEOHead';
 import { PageBody, PageIsland } from '@/components/app/page-kit/PageKit';
@@ -94,6 +94,7 @@ export default function CareersPage() {
   const { t: _copy } = _useCopy();
   const navigate = useNavigate();
   const { t } = useTranslation();
+  const heading = useMatch('/jobs') ? t('nav.careers') : t('careers.title');
   const [bdmFormOpen, setBdmFormOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [formData, setFormData] = useDraftState<BDMFormData>(`form:src/pages/app/CareersPage.tsx:formData:${'application'}`, initialBDMForm);
@@ -141,10 +142,10 @@ export default function CareersPage() {
           in the sitemap). /app/careers was never a route: it canonicalized a
           sitemapped page onto a 404. */}
       <SEOHead title={_copy("copy.90f2963ac688", { defaultValue: "Careers: Join the Riftn Team" })} description={_copy("copy.55075065cfc5", { defaultValue: "Join the team building the future of decentralized media. Explore open positions at Riftn and help shape Web3 social." })} url="https://riftn.com/jobs" jsonLd={{ '@context': 'https://schema.org', '@type': 'WebPage', name: 'Careers at Riftn', url: 'https://riftn.com/jobs', description: _copy("copy.668281a1d0d0", { defaultValue: "Open positions at Riftn, building the future of decentralized media." }), isPartOf: { '@type': 'WebSite', name: 'Riftn', url: 'https://riftn.com' } }} />
-      <h1 className="sr-only">{_copy("copy.0ec80d3905a0", { defaultValue: "Riftn Careers — Decentralised Social Media, Censorship Resistant & Freedom of Speech" })}</h1>
+      <h1 className="sr-only">{heading}</h1>
       <PageIsland
-        icon={<BrandIcon src={careersBriefcase} alt={t('careers.title')} className="w-8 h-8 object-contain" />}
-        title={t('careers.title')}
+        icon={<BrandIcon src={careersBriefcase} alt={heading} className="w-8 h-8 object-contain" />}
+        title={heading}
         subtitle={t('careers.subtitle')}
       />
 
