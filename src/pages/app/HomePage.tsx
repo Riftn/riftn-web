@@ -62,7 +62,7 @@ import { warmPostPage } from '@/lib/preload-post-page';
 // Keep the cards behind the same boundary as the covered feed. The page,
 // welcome panel and navigation stay interactive while the cards load.
 import { HomeFeed } from '@/lib/home-feed-code';
-import { useWelcomeFocus } from '@/hooks/use-welcome-focus';
+import { isPhoneWelcome, useWelcomeFocus } from '@/hooks/use-welcome-focus';
 import { FeedBodySkeleton } from '@/components/app/PageSkeletons';
 import { closeCommentsSplit } from '@/lib/comments-split';
 import { FeedSearchBar } from '@/components/app/navigation/FeedSearchBar';
@@ -98,6 +98,7 @@ const TOPIC_TABS = new Set(['home', 'videos', 'shorts']);
 // Wider layouts and every visible loading state keep their usual card count.
 const CoveredFeedSkeleton = memo(FeedBodySkeleton);
 const MemoHomeIntro = memo(HomeIntro);
+const PhoneWelcomeShelf = lazy(() => import('@/components/app/feeds/PhoneWelcomeShelf'));
 const MemoHomeFeed    = memo(HomeFeed);
 // Search results (and their music shelves) only show once someone types, so
 // they load then rather than at startup.
@@ -355,6 +356,22 @@ export default function HomePage() {
 
   // Filter states for each feed type
   const [showHomeFilters, setShowHomeFilters] = useState(false);
+  const [phoneIntro] = useState(isPhoneWelcome);
+  const [postsReady, setPostsReady] = useState(false);
+  const resumePosts = useCallback(() => setPostsReady(true), []);
+  const momentsAbove = phoneIntro && theme === 'system' && isPhoneWidth &&
+    location.pathname === '/' && !pinnedPostId && activeTab === 'home';
+  const waitForPosts = momentsAbove && !postsReady && !showHomeFilters && !refreshKey;
+  useEffect(() => {
+    if (!phoneIntro || postsReady) return;
+    if (!waitForPosts) return resumePosts();
+    // Load on first intent even if the user moves faster than intersection delivery.
+    const events = ['touchstart', 'pointerdown', 'wheel', 'scroll', 'keydown', 'beforeprint'];
+    for (const name of events) window.addEventListener(name, resumePosts, { passive: true, capture: true });
+    return () => {
+      for (const name of events) window.removeEventListener(name, resumePosts, true);
+    };
+  }, [phoneIntro, postsReady, waitForPosts, resumePosts]);
   const [showShortsFilters, setShowShortsFilters] = useState(false);
   const [showImagesCollage, setShowImagesCollage] = useState(true); // Default to collage
   const [showImagesFilters, setShowImagesFilters] = useState(false);
@@ -1350,11 +1367,18 @@ export default function HomePage() {
         {shouldMountFeed('home') && (
           <div style={{ display: deferredTab === 'home' && !searchQuery ? 'block' : 'none' }}>
             <CachedPageActiveContext.Provider value={pageActive && deferredTab === 'home'}>
+            {momentsAbove && (
+              <Suspense fallback={<FeedBodySkeleton count={1} />}>
+                <PhoneWelcomeShelf waiting={waitForPosts} resume={resumePosts} />
+              </Suspense>
+            )}
+            {!waitForPosts && (
             <Suspense fallback={<FeedBodySkeleton />}>
             {welcomeFocused && (!pageActive || location.pathname === '/') && !pinnedPostId && activeTab === 'home' ? (
               <CoveredFeedSkeleton count={sidebarCollapsed || immersive ? undefined : 3} />
-            ) : <MemoHomeFeed topicsHost={activeTab === 'home' ? topicsHost : null} scrollerVisible={pageActive && activeTab === 'home' && !searchOpen} active={deferredTab === 'home'} shuffleKey={refreshKey} isRefreshing={isRefreshing} showFilters={showHomeFilters && deferredTab === 'home'} pinnedPostId={pinnedPostId} filtersPortalRef={isCollapsed && globalFeedNav?.filtersPortalElement ? globalFeedNav.filtersPortalElement : homeFiltersRef} chipsPortalRef={isCollapsed && globalFeedNav?.chipsPortalElement ? globalFeedNav.chipsPortalElement : homeChipsRef} />}
+            ) : <MemoHomeFeed momentsAbove={momentsAbove} topicsHost={activeTab === 'home' ? topicsHost : null} scrollerVisible={pageActive && activeTab === 'home' && !searchOpen} active={deferredTab === 'home'} shuffleKey={refreshKey} isRefreshing={isRefreshing} showFilters={showHomeFilters && deferredTab === 'home'} pinnedPostId={pinnedPostId} filtersPortalRef={isCollapsed && globalFeedNav?.filtersPortalElement ? globalFeedNav.filtersPortalElement : homeFiltersRef} chipsPortalRef={isCollapsed && globalFeedNav?.chipsPortalElement ? globalFeedNav.chipsPortalElement : homeChipsRef} />}
             </Suspense>
+            )}
             </CachedPageActiveContext.Provider>
           </div>
         )}

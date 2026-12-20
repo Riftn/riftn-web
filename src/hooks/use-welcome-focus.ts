@@ -1,5 +1,11 @@
 import { startTransition, useEffect, useState } from 'react';
 
+export function isPhoneWelcome() {
+  return typeof document !== 'undefined' && document.documentElement.dataset.phoneWelcome === 'on'
+    && window.location.pathname === '/' && !window.location.search && !window.location.hash
+    && window.innerWidth < 768 && typeof IntersectionObserver !== 'undefined';
+}
+
 // The first desktop visit already has a focus layer over the feed. Keep
 // navigation and the welcome card live while the obscured panels wait.
 export function isWelcomeFocused() {

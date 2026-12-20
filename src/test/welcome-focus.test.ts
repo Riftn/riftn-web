@@ -6,8 +6,27 @@ import { HomePage, preloadHomePage } from '@/lib/home-page-code';
 
 afterEach(() => {
   delete document.documentElement.dataset.feedLoading;
+  delete document.documentElement.dataset.phoneWelcome;
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
+});
+
+it('loads the phone shell first only when the welcome card is present', async () => {
+  const shell = { default: vi.fn() };
+  vi.spyOn(HomePage, 'preload').mockResolvedValue(shell);
+  const feed = vi.spyOn(HomeFeed, 'preload').mockResolvedValue({ default: vi.fn() });
+  vi.stubGlobal('innerWidth', 390);
+  vi.stubGlobal('IntersectionObserver', class {});
+  document.documentElement.dataset.phoneWelcome = 'on';
+  expect(await preloadHomePage()).toBe(shell);
+  expect(feed).not.toHaveBeenCalled();
+  vi.stubGlobal('IntersectionObserver', undefined);
+  await preloadHomePage();
+  expect(feed).toHaveBeenCalledOnce();
+  delete document.documentElement.dataset.phoneWelcome;
+  vi.stubGlobal('IntersectionObserver', class {});
+  await preloadHomePage();
+  expect(feed).toHaveBeenCalledTimes(2);
 });
 
 it('skips only the feed behind the desktop welcome panel', async () => {

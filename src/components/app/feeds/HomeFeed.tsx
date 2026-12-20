@@ -216,6 +216,7 @@ const DEFAULT_HOME_SORT = SORT_OPTIONS.find(o => o.value === 'latest') || SORT_O
 const CLASSIC_INSERT_INTERVAL = 6;
 
 interface HomeFeedProps {
+  momentsAbove?: boolean;
   /** The viewer portals to the document, outside the hidden cached tab. */
   scrollerVisible?: boolean;
   active?: boolean;
@@ -702,7 +703,7 @@ export function HomeFeed(props: HomeFeedProps) {
   return <Suspense fallback={<ScrollerSkeleton />}><ScrollerFeed showFilters={props.showFilters} /></Suspense>;
 }
 
-function StandardHomeFeed({ active = true, shuffleKey, isRefreshing, showFilters = false, pinnedPostId, filtersPortalRef, chipsPortalRef, topicsHost }: HomeFeedProps) {
+function StandardHomeFeed({ active = true, shuffleKey, isRefreshing, showFilters = false, pinnedPostId, filtersPortalRef, chipsPortalRef, topicsHost, momentsAbove }: HomeFeedProps) {
   // Posts, List or Grid (lib/feed-view-mode), picked in the View row.
   const viewMode = useFeedViewMode();
   const listCols = useListColumns();
@@ -2467,7 +2468,7 @@ function StandardHomeFeed({ active = true, shuffleKey, isRefreshing, showFilters
           }}
         />
       )}
-      {!shelfAfterMedia && renderMoments()}
+      {!shelfAfterMedia && !momentsAbove && renderMoments()}
       {deferredPostType === MODERATE_FEED ? (
         <Suspense fallback={<FeedCardSkeletonList count={3} columns={colCount} />}>
           <div className="px-1 pb-28" data-home-moderate>
