@@ -59,17 +59,19 @@ export const FractionListingCard = memo(function FractionListingCard({
           postType={listing.post_type}
           className="group-hover:scale-105 transition-transform duration-300"
         />
-        <span data-on-media className="absolute top-2 left-2 text-[10px] font-semibold bg-black/70 text-white/90 px-1.5 py-0.5 rounded backdrop-blur-sm">
-          {available} / {TOTAL_FRACTIONS}
-        </span>
+        <div dir="ltr" className="absolute inset-x-2 top-2 flex flex-wrap items-start gap-0.5">
+          <span data-on-media className="text-[10px] font-semibold bg-black/70 text-white/90 px-1.5 py-0.5 rounded backdrop-blur-sm">
+            {available} / {TOTAL_FRACTIONS}
+          </span>
+          {isMine && (
+            <span dir="auto" data-on-media data-keep-dark className="ml-auto max-w-full [overflow-wrap:anywhere] text-center text-[10px] font-semibold bg-black/90 text-white px-1 py-0.5 rounded">
+              {t('fractions.yours')}
+            </span>
+          )}
+        </div>
         {free && !isMine && (
           <span data-on-media className="absolute top-2 right-2 text-[10px] font-semibold bg-emerald-500/90 text-white px-1.5 py-0.5 rounded">
             {t('fractions.freeBadge')}
-          </span>
-        )}
-        {isMine && (
-          <span className="absolute top-2 right-2 text-[10px] font-semibold bg-white/90 text-black px-1.5 py-0.5 rounded">
-            {t('fractions.yours')}
           </span>
         )}
       </div>
