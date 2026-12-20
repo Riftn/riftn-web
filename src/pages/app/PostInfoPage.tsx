@@ -58,10 +58,9 @@ const collectionFor = (chainId: number) => {
   }
 };
 import { buildAvatarUrl } from '@/lib/media-url';
-import { compareFractionOwners, fractionOwnership } from '@/lib/fractionOwnership';
+import { fractionDistribution, fractionOwnership } from '@/lib/fractionOwnership';
 import { getTokenHolders, TOTAL_FRACTIONS } from '@/lib/api/token-holders';
 import { useNamedRows } from '@/hooks/use-person-name';
-import { Progress } from '@/components/ui/progress';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { Button } from '@/components/ui/button';
@@ -124,26 +123,36 @@ function FractionOwnerRows({ holders, editionSupply, onCopy }: {
   onCopy: (address: string) => void;
 }) {
   const { t: _copy } = _useCopy();
-  const owners = useNamedRows(holders);
-  return <>{[...owners].sort(compareFractionOwners).map(holder => (
-    <div key={holder.address} className="flex items-center gap-3">
-      <div className="flex-1 min-w-0">
-        <p className="text-white font-medium truncate text-sm">
-          {holder.name}
-        </p>
-        <p className="text-xs text-white/60">
-          {holder.balance}/{editionSupply}{_copy("copy.854cbbb4f34f", { defaultValue: " fractions (" })}{holder.percentage}%)
-        </p>
+  const owners = fractionDistribution(useNamedRows(holders), editionSupply);
+  return (
+    <>
+      <div aria-hidden="true" className="flex h-2 overflow-hidden rounded-full bg-white/10">
+        {owners.map(({ address, color, width }) => (
+          <span key={address} className="shrink-0" style={{ width, backgroundColor: color }} />
+        ))}
       </div>
-      <button
-        onClick={() => onCopy(holder.address)}
-        className="p-2 text-white/60 hover:text-white transition-colors shrink-0"
-        aria-label={_copy("copy.7614c65db3bf", { defaultValue: "Copy wallet address" })}
-      >
-        <Copy className="w-4 h-4" />
-      </button>
-    </div>
-  ))}</>;
+      {owners.map(holder => (
+        <div key={holder.address} className="flex items-center gap-3">
+          <span aria-hidden="true" className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ backgroundColor: holder.color }} />
+          <div className="flex-1 min-w-0">
+            <p className="text-white font-medium truncate text-sm">
+              {holder.name}
+            </p>
+            <p className="text-xs text-white/60">
+              {holder.balance}/{editionSupply}{_copy("copy.854cbbb4f34f", { defaultValue: " fractions (" })}{holder.percentage}%)
+            </p>
+          </div>
+          <button
+            onClick={() => onCopy(holder.address)}
+            className="p-2 text-white/60 hover:text-white transition-colors shrink-0"
+            aria-label={_copy("copy.7614c65db3bf", { defaultValue: "Copy wallet address" })}
+          >
+            <Copy className="w-4 h-4" />
+          </button>
+        </div>
+      ))}
+    </>
+  );
 }
 
 export default function PostInfoPage() {
@@ -784,25 +793,20 @@ export default function PostInfoPage() {
               <span className="text-xs font-mono text-white/40">{t('postInfo.total', { count: editionSupply })}</span>
             </div>
             
-            {/* Distribution Progress */}
-            <div className="mb-4">
-              <div className="flex items-center justify-between mb-1.5">
-                <span className="text-xs text-white/60">{t('postInfo.distribution')}</span>
-                <span className="text-xs font-medium text-white">
-                  {isLoadingHolders 
-                    ? <span className="sr-only" role="status">{t('postInfo.loading')}</span>
-                    : holders.length > 0 
-                      ? t('postInfo.owner', { count: holders.length })
-                      : t('postInfo.unavailable')
-                  }
-                </span>
-              </div>
-              <Progress 
-                value={coverage}
-                className="h-2 bg-white/10"
-              />
+            <div className="mb-1.5 flex items-center justify-between">
+              <span className="text-xs text-white/60">{t('postInfo.distribution')}</span>
+              <span className="text-xs font-medium text-white">
+                {isLoadingHolders ? (
+                  <span className="sr-only" role="status">{t('postInfo.loading')}</span>
+                ) : holders.length > 0 ? (
+                  <>
+                    {coverage < 100 && '≥ '}{t('postInfo.owner', { count: holders.length })}
+                    {coverage < 100 && ` · ${coverage}%`}
+                  </>
+                ) : t('postInfo.unavailable')}
+              </span>
             </div>
-            
+
             {/* Owners List */}
             <div className="space-y-3">
               {isLoadingHolders ? (

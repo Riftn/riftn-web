@@ -24,3 +24,13 @@ export function compareFractionOwners(a: Holder & { name: string }, b: Holder & 
     a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }) ||
     a.address.localeCompare(b.address);
 }
+
+// Size each segment against the edition, leaving unreported supply uncolored.
+export function fractionDistribution<T extends Holder & { name: string }>(owners: readonly T[], supply: number) {
+  return [...owners].sort(compareFractionOwners).map((owner, index) => ({
+    ...owner,
+    width: `${(owner.balance * 100) / supply}%` as const,
+    // Step around the color wheel by the golden angle to separate neighboring owners.
+    color: `hsl(${Math.round((194 + index * 137.508) % 360)}, 76%, 64%)`,
+  }));
+}
