@@ -277,6 +277,29 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
     setItemIdx(next);
   }, [entry, itemIdx, goAuthor]);
 
+  const pageRef = useRef<HTMLDivElement>(null);
+  const previousAuthor = useRef(authorIdx);
+  useLayoutEffect(() => {
+    const direction = Math.sign(authorIdx - previousAuthor.current);
+    previousAuthor.current = authorIdx;
+    const page = pageRef.current;
+    if (!direction || !page?.animate) return;
+    const motion = window.matchMedia?.('(prefers-reduced-motion: reduce)');
+    if (motion?.matches) return;
+
+    // Individual translate leaves desktop centering and the drag transform intact.
+    const arrival = page.animate([
+      { translate: `${direction * 24}px 0`, opacity: 0.75 },
+      { translate: '0px 0', opacity: 1 },
+    ], { duration: 180, easing: 'ease-out' });
+    const cancel = () => arrival.cancel();
+    motion?.addEventListener?.('change', cancel);
+    return () => {
+      motion?.removeEventListener?.('change', cancel);
+      cancel();
+    };
+  }, [authorIdx]);
+
   const elapsedRef = useRef(0);
   const previousPosition = useRef({ authorIdx, itemIdx });
   useEffect(() => {
@@ -792,6 +815,7 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
     >
       <div data-sv-backdrop style={{ backgroundImage: item.posterUrl ? `url("${item.posterUrl}")` : undefined }} />
       <div
+        ref={pageRef}
         data-sv-page
         style={drag ? { transform: `${window.innerWidth >= 768 ? 'translate(-50%, -50%) ' : ''}translate(${drag.x * 0.4}px, ${drag.y}px) scale(${1 - Math.min(0.15, drag.y / 1600)})`, transition: 'none' } : undefined}
       >

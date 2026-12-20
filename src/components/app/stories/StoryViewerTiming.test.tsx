@@ -37,6 +37,28 @@ function entry(address: string, ids: string[]): ShelfEntry {
   };
 }
 
+it.each([false, true])('animates only changes of author (reduced=%s)', reduced => {
+  vi.stubGlobal('matchMedia', (query: string) => ({ matches: reduced && query.includes('prefers-reduced-motion') }));
+  const client = new QueryClient();
+  const view = render(<MemoryRouter><QueryClientProvider client={client}>
+    <StoryViewer entries={[entry('first', ['one', 'two']), entry('second', ['three'])]}
+      startAuthor={0} startItem={0} onClose={vi.fn()} />
+  </QueryClientProvider></MemoryRouter>);
+  const cancel = vi.fn();
+  const animate = vi.fn(() => ({ cancel }));
+  Object.defineProperty(document.querySelector('[data-sv-page]')!, 'animate', { value: animate });
+  fireEvent.keyDown(document.body, { key: 'ArrowRight' });
+  expect(animate).not.toHaveBeenCalled();
+  fireEvent.keyDown(document.body, { key: 'ArrowRight' });
+  expect(view.getByRole('dialog').getAttribute('aria-label')).toBe('second');
+  fireEvent.keyDown(document.body, { key: 'ArrowLeft' });
+  expect(view.getByRole('dialog').getAttribute('aria-label')).toBe('first');
+  expect(animate).toHaveBeenCalledTimes(reduced ? 0 : 2);
+  expect(cancel).toHaveBeenCalledTimes(reduced ? 0 : 1);
+  view.unmount();
+  client.clear();
+});
+
 it('tracks existing Moments per author when advancing, rewinding and switching creators', () => {
   const client = new QueryClient();
   const view = render(<MemoryRouter><QueryClientProvider client={client}>
