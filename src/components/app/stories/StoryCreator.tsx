@@ -8,12 +8,13 @@
  * 3. Share closes this at once. Your own tile on the shelf fills as it
  *    uploads, and the moment is up for 24 hours.
  */
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { formatCount } from '@/lib/format-count';
-import { AtSign, EyeOff, Sticker, Wand2, Timer, Pencil, RefreshCw, RotateCw, Type, Undo2, Users, Globe2, Volume2, VolumeX, Scissors, Star, Loader2, MessageCircle, MessageCircleOff } from 'lucide-react';
+import { PhotoStudio, type StudioResult } from '@/features/post/components/PhotoStudio';
+import { AtSign, Crop, EyeOff, Sticker, Wand2, Timer, Pencil, RefreshCw, RotateCw, Type, Undo2, Users, Globe2, Volume2, VolumeX, Scissors, Star, Loader2, MessageCircle, MessageCircleOff } from 'lucide-react';
 import Back from '@/components/ui/cut-icons/back';
 import Close from '@/components/ui/cut-icons/close';
 import Images from '@/components/ui/cut-icons/images';
@@ -366,6 +367,16 @@ function Editor({ media, onBack, onClose, showClose = true, onShared, remixSourc
   customPhotoDuration: boolean;
 }) {
   const { t } = useTranslation();
+  const [cropping, setCropping] = useState(false);
+  const original = useMemo(() => {
+    const { blob } = media;
+    if (media.kind !== 'photo' || media.postTokenId != null || !blob || blob.type === 'image/gif') return null;
+    return blob instanceof File ? blob : new File([blob], 'camera.jpg', { type: blob.type });
+  }, [media]);
+  const [edit, setEdit] = useState<{ url: string; edits: StudioResult['edits'] }>();
+  useEffect(() => () => {
+    if (edit) URL.revokeObjectURL(edit.url);
+  }, [edit]);
   const areaRef = useRef<HTMLDivElement>(null);
   const box = useStageBox(areaRef);
   // A shared post shows as a card. One tap on it makes it fill the Moment; another shrinks it back.
@@ -633,7 +644,7 @@ function Editor({ media, onBack, onClose, showClose = true, onShared, remixSourc
       if (media.kind === 'photo') {
         const img = imgRef.current!;
         if (!img.complete) await new Promise(r => { img.onload = r; });
-        const blob = await composePhoto(img, drew ? drawRef.current : null, visible, look, backdrop, outputHeight, madeFilter ? { css: lookCss(madeFilter.look) ?? 'none', paint: filterPaint } : undefined);
+        const blob = await composePhoto(img, drew ? drawRef.current : null, visible, look, backdrop, outputHeight, madeFilter ? { css: lookCss(madeFilter.look) ?? 'none', paint: filterPaint } : undefined, !!edit);
         shareMoment({ kind: 'photo', file: blob, preview: URL.createObjectURL(blob), fields: { ...fields, photoDurationSeconds: customPhotoDuration ? photoSeconds : undefined } }, onShared);
       } else {
         const overlay = await composeOverlay(drawRef.current, drew, visible, filterPaint ? { paint: filterPaint } : undefined);
@@ -651,7 +662,7 @@ function Editor({ media, onBack, onClose, showClose = true, onShared, remixSourc
       toast.error(t('stories.couldNotPrepare', { defaultValue: "Couldn't get your moment ready. Try again." }));
       setBusy(false);
     }
-  }, [busy, audience, allowReplies, audiencePeople, restrictPeople, audienceBlocked, customLifetime, lifetime, layers, song, media, muted, drew, trim, photoSeconds, customPhotoDuration, remixSourceId, onShared, onClose, look, backdrop, outputHeight, postFill, madeFilter, t]);
+  }, [busy, audience, allowReplies, audiencePeople, restrictPeople, audienceBlocked, customLifetime, lifetime, layers, song, media, edit, muted, drew, trim, photoSeconds, customPhotoDuration, remixSourceId, onShared, onClose, look, backdrop, outputHeight, postFill, madeFilter, t]);
 
   const isVideo = media.kind === 'video';
   const duration = media.duration || MAX_VIDEO_S;
@@ -660,7 +671,7 @@ function Editor({ media, onBack, onClose, showClose = true, onShared, remixSourc
     <video ref={videoRef} src={media.url} autoPlay loop playsInline muted={muted || !!song} className="absolute inset-0 w-full h-full object-cover"
       onLoadedMetadata={e => { const v = e.currentTarget; if (v.videoWidth && v.videoHeight) setMediaRatio(v.videoWidth / v.videoHeight); }} />
   ) : (
-    <PhotoPreview imgRef={imgRef} url={media.url} look={look} lookOverride={activeFilter ? filterLook ?? 'none' : undefined} backdrop={backdrop} square={sharedPhoto} onRatio={setMediaRatio} />
+    <PhotoPreview imgRef={imgRef} url={edit?.url ?? media.url} look={look} lookOverride={activeFilter ? filterLook ?? 'none' : undefined} backdrop={backdrop} contain={sharedPhoto || !!edit} onRatio={setMediaRatio} />
   );
   const card = (children?: React.ReactNode) => (
     <SharedMomentCard details={media.details} kind={postKind} ratio={cardRatio} fill={postFill}>{children}</SharedMomentCard>
@@ -748,8 +759,27 @@ function Editor({ media, onBack, onClose, showClose = true, onShared, remixSourc
         {showClose && <button type="button" data-sc-btn data-sc-close onClick={() => { URL.revokeObjectURL(media.url); onClose(); }} aria-label={t('common.close', { defaultValue: 'Close' })}><Close className="w-5 h-5" /></button>}
         {remixLabel && <span data-sc-chip data-st-dark-glass className="min-w-0"><span className="truncate">{remixLabel}</span></span>}
         <span className="flex-1" />
+        {original && (
+          <button type="button" data-sc-btn data-st-dark-glass onClick={() => { setTool(null); setCropping(true); }}
+            aria-label={t('copy.studio.crop', { defaultValue: 'Crop' })}><Crop className="w-5 h-5" /></button>
+        )}
       </div>
 
+      {cropping && original && (
+        <PhotoStudio
+          zIndex={2147482150}
+          photos={[{ original, edits: edit?.edits }]}
+          startIndex={0}
+          startTab="crop"
+          onClose={() => setCropping(false)}
+          onDone={([result]) => {
+            if (result) {
+              setEdit({ url: URL.createObjectURL(result.file), edits: result.edits });
+            }
+            setCropping(false);
+          }}
+        />
+      )}
       <div data-sc-tools>
         <button type="button" data-sc-btn data-st-dark-glass role="switch" aria-checked={allowReplies}
           onClick={() => {
@@ -1094,10 +1124,10 @@ function ConditionalCardStage({ on, width, height, wrap, onClick, children }: {
   );
 }
 
-function PhotoPreview({ imgRef, url, look = 'none', lookOverride, backdrop = 'blur', square = false, onRatio }: { imgRef: React.RefObject<HTMLImageElement>; url: string; look?: PhotoLook; lookOverride?: string; backdrop?: PhotoBackdrop; square?: boolean; onRatio?: (ratio: number) => void }) {
+function PhotoPreview({ imgRef, url, look = 'none', lookOverride, backdrop = 'blur', contain = false, onRatio }: { imgRef: React.RefObject<HTMLImageElement>; url: string; look?: PhotoLook; lookOverride?: string; backdrop?: PhotoBackdrop; contain?: boolean; onRatio?: (ratio: number) => void }) {
   const [wide, setWide] = useState(false);
   const fill = backdropCss(backdrop);
-  const letterbox = square || wide;
+  const letterbox = contain || wide;
   return (
     <>
       {letterbox && (fill

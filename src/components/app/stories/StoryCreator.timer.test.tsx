@@ -1,7 +1,9 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { expect, it, vi } from 'vitest';
+import { defaultEdits } from '@/features/post/lib/studioPaint';
 import { StoryCreator } from './StoryCreator';
+import { composePhoto } from './story-compose';
 import { shareMoment } from './story-upload';
 
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (_key: string, opts: { defaultValue: string }) => opts.defaultValue }) }));
@@ -11,7 +13,7 @@ vi.mock('@/lib/api/dehub/stories', () => ({ getStoryShelf: async () => ({ suppor
 vi.mock('./story-compose', async importOriginal => ({
   ...await importOriginal<typeof import('./story-compose')>(),
   mentionBoxes: () => [],
-  composePhoto: async () => new Blob(['photo']),
+  composePhoto: vi.fn(async () => new Blob(['photo'])),
 }));
 vi.mock('./story-upload', () => ({ shareMoment: vi.fn() }));
 
@@ -90,4 +92,45 @@ it('rejects unknown extensions and respects an explicit non-media type', () => {
     view.unmount();
     client.clear();
   }
+});
+
+vi.mock('@/features/post/components/PhotoStudio', () => ({
+  PhotoStudio: ({ photos, startTab, onDone, onClose }: React.ComponentProps<typeof import('@/features/post/components/PhotoStudio').PhotoStudio>) => (
+    <button onClick={() => photos[0].edits ? onClose() : onDone([{
+      index: 0, original: photos[0].original, file: new File(['square'], 'square.jpg'),
+      edits: defaultEdits(),
+    }])}>{startTab} {photos[0].original.name}</button>
+  ),
+}));
+
+it('keeps the applied story crop when reopening the original and cancelling', async () => {
+  vi.stubGlobal('ResizeObserver', class { observe() {} disconnect() {} });
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  const view = render(<QueryClientProvider client={client}><StoryCreator onClose={vi.fn()} /></QueryClientProvider>);
+  const revoke = vi.fn();
+  vi.stubGlobal('URL', class extends URL {
+    static createObjectURL(file: Blob | MediaSource) { return 'blob:' + (file as File).name; }
+    static revokeObjectURL = revoke;
+  });
+  try {
+    const file = new File(['photo'], 'original.jpg', { type: 'image/jpeg' });
+    fireEvent.change(document.querySelector('input[type="file"]')!, { target: { files: [file] } });
+    for (let i = 0; i < 2; i++) {
+      fireEvent.click(await screen.findByRole('button', { name: 'Crop' }));
+      fireEvent.click(screen.getByText('crop original.jpg'));
+      expect(document.querySelector('[data-sc-media]')).toHaveAttribute('src', 'blob:square.jpg');
+    }
+    vi.mocked(composePhoto).mockClear();
+    const image = document.querySelector('[data-sc-media]')!;
+    expect(image).toHaveStyle({ objectFit: 'contain' });
+    Object.defineProperty(image, 'complete', { value: true });
+    fireEvent.click(screen.getByRole('button', { name: 'Share' }));
+    await waitFor(() => expect(vi.mocked(composePhoto).mock.calls[0]?.[0]).toBe(image));
+    expect(vi.mocked(composePhoto).mock.calls[0][7]).toBe(true);
+  } finally {
+    view.unmount();
+    client.clear();
+    vi.unstubAllGlobals();
+  }
+  expect(revoke).toHaveBeenCalledWith('blob:square.jpg');
 });

@@ -142,7 +142,7 @@ export function backdropCss(backdrop: PhotoBackdrop): string | null {
   return stops ? `linear-gradient(160deg, ${stops[0]}, ${stops[1]})` : null;
 }
 
-function drawMedia(ctx: CanvasRenderingContext2D, source: CanvasImageSource, sw: number, sh: number, look: PhotoLook = 'none', backdrop: PhotoBackdrop = 'blur', height = OUT_H, lookOverride?: string) {
+function drawMedia(ctx: CanvasRenderingContext2D, source: CanvasImageSource, sw: number, sh: number, look: PhotoLook = 'none', backdrop: PhotoBackdrop = 'blur', height = OUT_H, lookOverride?: string, contain = false) {
   const ratio = sw / sh;
   const cover = () => {
     const scale = Math.max(OUT_W / sw, height / sh);
@@ -151,7 +151,8 @@ function drawMedia(ctx: CanvasRenderingContext2D, source: CanvasImageSource, sw:
     ctx.drawImage(source, (OUT_W - w) / 2, (height - h) / 2, w, h);
   };
   const lookFilter = lookOverride ?? PHOTO_LOOKS[look] ?? 'none';
-  if (height === OUT_H && ratio <= 0.75) {
+  // Preserve the full frame chosen in PhotoStudio, even for narrow portraits.
+  if (!contain && height === OUT_H && ratio <= 0.75) {
     ctx.save();
     ctx.filter = lookFilter;
     cover();
@@ -199,14 +200,14 @@ export interface ComposeFilter {
 }
 
 /** A photo moment: the photo, the drawing and the words, flattened into one JPEG. */
-export async function composePhoto(image: HTMLImageElement, drawing: HTMLCanvasElement | null, layers: TextLayer[], look: PhotoLook = 'none', backdrop: PhotoBackdrop = 'blur', height = OUT_H, filter?: ComposeFilter): Promise<Blob> {
+export async function composePhoto(image: HTMLImageElement, drawing: HTMLCanvasElement | null, layers: TextLayer[], look: PhotoLook = 'none', backdrop: PhotoBackdrop = 'blur', height = OUT_H, filter?: ComposeFilter, contain = false): Promise<Blob> {
   const canvas = document.createElement('canvas');
   canvas.width = OUT_W;
   canvas.height = height;
   const ctx = canvas.getContext('2d')!;
   ctx.fillStyle = '#000';
   ctx.fillRect(0, 0, OUT_W, height);
-  drawMedia(ctx, image, image.naturalWidth, image.naturalHeight, look, backdrop, height, filter?.css);
+  drawMedia(ctx, image, image.naturalWidth, image.naturalHeight, look, backdrop, height, filter?.css, contain);
   filter?.paint?.(ctx, OUT_W, height);
   if (drawing) ctx.drawImage(drawing, 0, 0, OUT_W, height);
   layers.forEach(l => drawTextLayer(ctx, l, height));
