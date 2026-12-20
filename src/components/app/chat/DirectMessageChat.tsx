@@ -2359,11 +2359,6 @@ export function DirectMessageChat({ conversation, onBack, fullscreen = false, in
   // useCallback dep list would break the bubble-level memoization documented
   // above MessageBubble (every bubble's onSaveEdit prop would change identity
   // on every new message, not just the one being edited).
-  // Encryption is per chat and off unless "Encrypt chat" is on. Nothing here
-  // asks for the wallet on its own: older encrypted lines collapse into one
-  // row each, and the banner offers Unlock for anyone who wants to read them.
-  const hasUndecryptable = encryptionStatus !== 'ready'
-    && messages.some(m => m.undecryptable && !m.isDeleted);
   const { byId: chatPrefsById, update: updateChatPref } = useChatPrefs();
   // Your own photo behind this chat (Chat options > Background). Only you see it.
   const chatBackground = chatPrefsById.get(conversation.id)?.background ?? null;
@@ -4045,7 +4040,7 @@ export function DirectMessageChat({ conversation, onBack, fullscreen = false, in
 
       {/* No key on this device. Says so, instead of quietly sending in the
           clear and rendering the other side's lines as unopenable. */}
-      {(chatEncrypted || hasUndecryptable) && (encryptionStatus === 'pending' || encryptionStatus === 'locked' || encryptionStatus === 'error') && (
+      {chatEncrypted && (encryptionStatus === 'pending' || encryptionStatus === 'locked' || encryptionStatus === 'error') && (
         <div className="px-4 py-2 text-xs flex items-center gap-2 bg-white/5 text-zinc-300 border-b border-white/10">
           <Unlock className="w-3 h-3 flex-shrink-0 text-current" />
           <span role="status" className="flex-1">
@@ -4055,9 +4050,7 @@ export function DirectMessageChat({ conversation, onBack, fullscreen = false, in
                 ? tr('messages.encryptionReconnect', { defaultValue: 'Reconnect your wallet to turn on encryption.' })
                 : encryptionStatus === 'error'
                   ? tr('messages.encryptionSetupFailed', { defaultValue: 'Encryption setup failed. Please try again.' })
-                  : chatEncrypted
-                    ? tr('messages.encryptionOff')
-                    : tr('messages.lockedTitle', { defaultValue: 'Unlock to read your messages' })}
+                  : tr('messages.encryptionOff')}
           </span>
           <button
             type="button"
@@ -4067,9 +4060,7 @@ export function DirectMessageChat({ conversation, onBack, fullscreen = false, in
           >
             {encryptionNeedsWalletConnection
               ? tr('messages.encryptionReconnectWallet', { defaultValue: 'Reconnect wallet' })
-              : chatEncrypted
-                ? tr('messages.encryptionTurnOn')
-                : tr('messages.lockedUnlock', { defaultValue: 'Unlock wallet' })}
+              : tr('messages.encryptionTurnOn')}
           </button>
         </div>
       )}
