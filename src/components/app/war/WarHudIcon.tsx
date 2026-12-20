@@ -289,7 +289,7 @@ const THEME_KEY_GLYPHS: Record<ThemeIconKey, LucideIcon> = {
 const COLOURFUL_KEYS = new Set<string>([
   'accounts', 'ads', 'arcade', 'assistant', 'audio', 'bookmarks', 'bounties', 'bridge',
   'buy', 'careers', 'command', 'communities', 'dao', 'debates', 'email', 'events',
-  'features', 'fractions', 'glossary', 'governance', 'home', 'images', 'live', 'lock',
+  'features', 'fractions', 'glossary', 'governance', 'home', 'images', 'jackpot', 'live', 'lock',
   'market', 'messages', 'moderation', 'nftmarket', 'nfts', 'notifications', 'paint', 'pinned', 'podcasters', 'posts', 'profile', 'search',
   'settings', 'stages', 'staking', 'stats', 'stores', 'subscriptions', 'superpowers', 'trophy',
   'tv', 'usernames', 'videos', 'wallet', 'wand',
