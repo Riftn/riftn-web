@@ -1,5 +1,5 @@
 import qrcode from 'qrcode-generator';
-import { headlinePath } from './invite-headline.js';
+import { profileBadgeRow, textWidth } from './post-share-card.js';
 
 const paper = '#f9f8f3';
 const ink = '#100f10';
@@ -35,18 +35,28 @@ function qrPath(code, cx, cy, space) {
   return `<path d="${d}"/>`;
 }
 
-function signature({ name, username }, avatar, x, y, size) {
+function signature({ name, username }, avatar, badges, x, y, size, right) {
   const r = size / 2;
   const cx = x + r;
   const cy = y + r;
   const left = x + size * 1.23;
+  const baseline = cy + size * (username ? -.05 : .16);
+  const font = size * .45;
+  const scale = font / 22;
+  const row = profileBadgeRow(badges, 0, 27);
+  const available = right - left - row.end * scale - 12;
+  let length = 20;
+  while (length > 1 && textWidth(fit(name, length), font) * 1.07 > available) length--;
+  const label = fit(name, length);
+  const badgeX = left + textWidth(label, font) * 1.07 + 8;
   const photo = avatar ? image(avatar, x, y, size, size)
     : text(Array.from(name)[0].toUpperCase(), cx, cy + size * .16, size * .45, center);
   return `<defs><clipPath id="portrait"><circle cx="${cx}" cy="${cy}" r="${r}"/></clipPath></defs>
     <circle cx="${cx}" cy="${cy}" r="${r}" fill="#242327"/>
     <g clip-path="url(#portrait)">${photo}</g>
     <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="2"/>
-    ${text(fit(name, 20), left, cy + size * (username ? -.05 : .16), size * .45)}
+    ${text(label, left, baseline, font)}
+    <g transform="translate(${badgeX} ${baseline - 19 * scale}) scale(${scale})">${row.svg}</g>
     ${username ? text('@' + fit(username, 25), left, cy + size * .35, size * .34, small) : ''}`;
 }
 
@@ -55,18 +65,29 @@ function stub(code, wide, story, height) {
   const shortLink = 'riftn.com/r/' + code;
   const cuts = wide ? [[seam, 0], [seam, height]] : [[0, seam], [1080, seam]];
   const content = wide
-    ? `${text('GUEST PASS', 1058, 86, 24, center + ' letter-spacing="3"')}
-       ${qrPath(code, 1058, 265, 262)}
-       ${text('Scan to join', 1058, 426, 31, center)}
-       ${text('riftn.com/r/', 1058, 523, 26, center + ' ' + small)}
-       ${code.match(/.{1,13}/g).map((line, i) => text(line, 1058, 563 + 21 * i, code.length > 10 ? 18 : 26, center + ' letter-spacing="2"')).join('')}`
+    ? `<rect x="931" y="16" width="254" height="598" rx="18" fill="none" stroke="${ink}" stroke-width="2"/>
+       <path fill="${ink}" d="M931 101V34Q931 16 949 16H1167Q1185 16 1185 34V101Z"/>
+       ${text('GUEST PASS', 1058, 69, 25, center + ' letter-spacing="3" fill="#ffb499"')}
+       <rect x="934" y="108" width="248" height="264" fill="#fff"/>
+       ${qrPath(code, 1058, 240, 248)}
+       ${text('Scan to join', 1058, 410, 31, center)}
+       <path d="M932 450H1184" stroke="${ink}" stroke-width="2" stroke-dasharray="4 6"/>
+       <circle cx="1058" cy="450" r="19" fill="#ff936a"/>
+       <path d="M1058 460V440m-8 8 8-8 8 8" fill="none" stroke="${ink}" stroke-width="3"/>
+       ${text('riftn.com/r/', 1058, 505, 23, center + ' ' + small)}
+       ${code.match(/.{1,11}/g).map((line, i) => text(line, 1058, code.length > 11 ? 532 + 22 * i : 562,
+         Math.min(code.length > 11 ? 19 : 34, 214 / line.length), center)).join('')}`
     : story
-      ? `${text('GUEST PASS', 78, 1411, 32, 'letter-spacing="4"')}
+      ? `<rect x="42" y="1324" width="996" height="368" rx="24" fill="none" stroke="${ink}" stroke-width="3"/>
+         <rect x="72" y="1360" width="300" height="72" rx="12" fill="${ink}"/>
+         ${text('GUEST PASS', 222, 1407, 32, center + ' fill="#ffb499" letter-spacing="4"')}
          ${text('Scan to join', 71, 1531, 79)}
-         ${text(shortLink, 76, 1617, Math.min(44, 810 / shortLink.length), small)}
+         ${text(shortLink, 76, 1617, Math.min(44, 550 / (textWidth(shortLink, 1) * 1.07)), small)}
          ${qrPath(code, 833, 1504, 376)}`
-      : `${text('GUEST PASS', 66, 918, 32, 'letter-spacing="4"')}
-         ${text(shortLink, 63, 1003, Math.min(60, 1050 / shortLink.length))}
+      : `<rect x="24" y="832" width="1032" height="230" rx="20" fill="none" stroke="${ink}" stroke-width="3"/>
+         <rect x="62" y="865" width="300" height="72" rx="12" fill="${ink}"/>
+         ${text('GUEST PASS', 212, 912, 32, center + ' fill="#ffb499" letter-spacing="4"')}
+         ${text(shortLink, 63, 1003, Math.min(60, 692 / (textWidth(shortLink, 1) * 1.07)))}
          ${qrPath(code, 915, 947, 262)}`;
   return `<g fill="${ink}">
     <rect x="${wide ? seam : 0}" y="${wide ? 0 : seam}" width="100%" height="100%" fill="${paper}"/>
@@ -75,7 +96,7 @@ function stub(code, wide, story, height) {
     ${content}</g>`;
 }
 
-export function renderInviteSvg(profile, layout, { logo, avatar, banner }) {
+export function renderInviteSvg(profile, layout, { logo, avatar, banner, badges = [] }) {
   const story = layout === 'story';
   const welcome = layout === 'welcome';
   const wide = layout === 'wide';
@@ -85,7 +106,7 @@ export function renderInviteSvg(profile, layout, { logo, avatar, banner }) {
   const artHeight = story ? 1280 : wide || welcome ? height : 814;
   const [lx, ly, lw] = story ? [74, 212, 255] : wide || welcome ? [40, 52, 188] : [64, 64, 239];
   const [px, py, size] = story ? [76, 1102, 104] : wide ? [41, 505, 73] : welcome ? [45, 320, 110] : [66, 640, 105];
-  const headline = wide ? `<path d="${headlinePath}"/>` : welcome ? '' :
+  const headline = wide ? `<g letter-spacing="-6">${text('You’re', 34, 271, 148)}${text('invited.', 34, 423, 148)}</g>` : welcome ? '' :
     `<g letter-spacing="-8">${text('You’re', 56, story ? 862 : 360, story ? 179 : 152)}
       ${text('invited.', 56, story ? 1032 : 510, story ? 179 : 152)}</g>`;
   return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">
@@ -101,7 +122,7 @@ export function renderInviteSvg(profile, layout, { logo, avatar, banner }) {
     ${image(logo, lx, ly, lw, lw * 213 / 720, 'meet')}
     <g font-family="Manrope" font-weight="700" fill="${paper}">
       ${headline}
-      ${signature(profile, avatar, px, py, size)}
+      ${signature(profile, avatar, badges, px, py, size, artWidth - 44)}
       ${welcome ? '' : stub(profile.code, wide, story, height)}
     </g>
   </svg>`;

@@ -8784,7 +8784,7 @@ async function handleRequest(request, env, ctx) {
   const guestPass = pathname.match(/^\/_og\/invite\/v1\/([a-z0-9_-]{3,40})\/(wide|square|story|welcome)\.png$/i);
   if (guestPass) {
     const { handleInviteImage } = await import('./server/invite-share-image.js');
-    return handleInviteImage(request, env, ctx, guestPass[1].toUpperCase(), guestPass[2].toLowerCase(), supabaseRows, fetchAccountInfo);
+    return handleInviteImage(request, env, ctx, guestPass[1].toUpperCase(), guestPass[2].toLowerCase(), supabaseRows, fetchAccountInfo, fetchShareBadgePrice);
   }
   const textPostCard = pathname.match(/^\/_og\/post\/v(?:1|2|3|4|5|6|7|8)\/([1-9]\d{0,14})\.png$/);
   if (textPostCard) {

@@ -81,6 +81,14 @@ export function renderPng(svg, fonts) {
   finally { rendered?.free(); renderer.free(); }
 }
 
+export async function shareBadgeAsset(env, badge) {
+  if (badge.kind === 'new') return badge;
+  if (badge.kind === 'streamer') return { ...badge, uri: bytesToUri(new TextEncoder().encode(streamerShareSvg(badge)), 'image/svg+xml') };
+  const response = await env.ASSETS.fetch(new Request(`https://riftn.com/brand/share-badges/${badge.slug}.png`));
+  if (!response.ok || !response.headers.get('Content-Type')?.startsWith('image/png')) throw new Error('Profile badge artwork unavailable');
+  return { ...badge, uri: bytesToUri(new Uint8Array(await response.arrayBuffer()), 'image/png') };
+}
+
 export async function handlePostShareImage(request, env, ctx, tokenId, fetchRecord, publicLookups) {
   const headers = { 'Access-Control-Allow-Origin': '*', 'X-Content-Type-Options': 'nosniff', 'X-Robots-Tag': 'noindex', 'Cache-Control': 'no-store' };
   if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: { ...headers, 'Access-Control-Allow-Methods': 'GET, HEAD, OPTIONS' } });
@@ -108,13 +116,7 @@ export async function handlePostShareImage(request, env, ctx, tokenId, fetchReco
     }
     const [, [font, mark, bold, mono, postBackdrop], avatar, media, badges] = await Promise.all([
       resvgReady(), loadAssets(env), loadAvatar(data.avatar), loadPostMedia(data.media),
-      Promise.all(data.badges.map(async badge => {
-        if (badge.kind === 'new') return badge;
-        if (badge.kind === 'streamer') return { ...badge, uri: bytesToUri(new TextEncoder().encode(streamerShareSvg(badge)), 'image/svg+xml') };
-        const response = await env.ASSETS.fetch(new Request(`https://riftn.com/brand/share-badges/${badge.slug}.png`));
-        if (!response.ok || !response.headers.get('Content-Type')?.startsWith('image/png')) throw new Error('Profile badge artwork unavailable');
-        return { ...badge, uri: bytesToUri(new Uint8Array(await response.arrayBuffer()), 'image/png') };
-      })),
+      Promise.all(data.badges.map(badge => shareBadgeAsset(env, badge))),
     ]);
     // A picture that will not load leaves the post's words, or the brand card
     // when it has none; neither is cached, so the next fetch tries again.
