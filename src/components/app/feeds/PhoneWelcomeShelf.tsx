@@ -12,10 +12,11 @@ export default function PhoneWelcomeShelf({ waiting, resume }: { waiting: boolea
       resume();
       return;
     }
-    // The bottom navigation covers the last strip of the viewport.
+    // The floating bar and its inset cover the last 72px. A sliver of
+    // the post behind it isn't enough room to read even the author row.
     const observer = new IntersectionObserver(entries => {
       if (entries.some(entry => entry.isIntersecting)) resume();
-    }, { rootMargin: '0px 0px -52px 0px' });
+    }, { rootMargin: '0px 0px -72px 0px' });
     observer.observe(target);
     return () => observer.disconnect();
   }, [waiting, resume]);
@@ -25,7 +26,11 @@ export default function PhoneWelcomeShelf({ waiting, resume }: { waiting: boolea
         <HomeShortcuts />
         <StoryShelf showCreateAboveActivity={false} />
       </div>
-      {waiting && <div ref={firstPost} aria-hidden="true" className="min-h-screen" />}
+      {waiting && (
+        <div data-welcome-posts-pending aria-hidden="true" className="min-h-screen pt-16">
+          <div ref={firstPost} className="h-px" />
+        </div>
+      )}
     </>
   );
 }
