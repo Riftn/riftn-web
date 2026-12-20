@@ -230,6 +230,15 @@ self.addEventListener('message', (event) => {
 });
 
 // ── Push ────────────────────────────────────────────────────────────────────
+// The worker runs without the app's translator. Use the same English unit as
+// fractionSaleContent, and only trust a sale tag when there is no explicit type.
+function pushBody(payload) {
+  const body = payload.body || 'Something happened on Riftn';
+  const type = payload.type ?? (typeof payload.tag === 'string' ? payload.tag.split(':', 1)[0] : '');
+  if (typeof body !== 'string' || (type !== 'fraction_sold' && type !== 'fraction_purchased')) return body;
+  return body.replace(/\b(\d+(?:[.,]\d+)*)\s+\$?DHB\b/g, '$1 tokens');
+}
+
 // The whole point of a service worker for notifications: this runs with every
 // tab closed, which is the difference between a notification and a thing you
 // find later in the app.
@@ -251,7 +260,7 @@ self.addEventListener('push', (event) => {
 
   const title = payload.title || 'Riftn';
   const options = {
-    body: payload.body || 'Something happened on Riftn',
+    body: pushBody(payload),
     icon: payload.icon || '/icon-192.png',
     badge: '/icon-192.png',
     // Same tag replaces rather than stacks, so ten likes on one post are one
