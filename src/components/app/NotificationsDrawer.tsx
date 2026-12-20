@@ -27,13 +27,13 @@ export const warmNotificationsDrawer = () => preloadRoute('/app/notifications');
  * import as the route, so it is one cached file either way.
  */
 function useWarmNotificationsChunk() {
-  const isAuthenticated = useContext(AuthContext)?.isAuthenticated ?? false;
+  const { isAuthenticated, walletAddress } = useContext(AuthContext) ?? {};
   const queryClient = useQueryClient();
   useEffect(() => {
     if (!isAuthenticated) return;
     const warm = () => {
       warmNotificationsDrawer();
-      void prefetchNotificationsList(queryClient).catch(() => {});
+      void prefetchNotificationsList(queryClient, walletAddress).catch(() => {});
     };
     const w = window as Window & {
       requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number;
@@ -48,7 +48,7 @@ function useWarmNotificationsChunk() {
       window.clearTimeout(timer);
       if (idle !== undefined) w.cancelIdleCallback?.(idle);
     };
-  }, [isAuthenticated, queryClient]);
+  }, [isAuthenticated, queryClient, walletAddress]);
 }
 
 const DRAWER_PULL = { snap: false, grab: '[data-drawer-grab], [data-bell-handle]' };

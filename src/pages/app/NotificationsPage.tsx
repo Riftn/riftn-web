@@ -2497,11 +2497,11 @@ export default function NotificationsPage({ drawerOpen }: { drawerOpen?: boolean
       // ones a thumb reaches first.
       for (const key of orderedTabKeys.slice(0, 6)) {
         const types = apiTypesForTab(key);
-        if (types) void prefetchNotificationsList(prefetchClient, types).catch(() => {});
+        if (types) void prefetchNotificationsList(prefetchClient, pageWalletAddress, types).catch(() => {});
       }
     }, 1200);
     return () => window.clearTimeout(id);
-  }, [isAuthenticated, isNotificationListActive, orderedTabKeys, prefetchClient]);
+  }, [isAuthenticated, isNotificationListActive, orderedTabKeys, prefetchClient, pageWalletAddress]);
   
   const enrichedAvatars = useNotificationActors(allNotifications, isAuthenticated && isNotificationListActive);
 
@@ -2570,7 +2570,7 @@ export default function NotificationsPage({ drawerOpen }: { drawerOpen?: boolean
         ]);
         if (currentWallet.current !== wallet) return;
         queryClient.setQueriesData<InfiniteData<{ items: DeHubNotification[] }>>(
-          { queryKey: [...notificationKeys.all, 'list'] },
+          { queryKey: notificationKeys.lists(wallet) },
           old => old && {
             ...old,
             pages: old.pages.map(page => ({ ...page, items: page.items.filter(row => !deleted.has(row.id)) })),
@@ -2605,9 +2605,15 @@ export default function NotificationsPage({ drawerOpen }: { drawerOpen?: boolean
     );
   }
 
+  const markingAll = markAllAsRead.isPending || markAllCustomAsRead.isPending;
   const handleMarkAllAsRead = () => {
-    markAllAsRead.mutate(undefined);
-    markAllCustomAsRead.mutate();
+    const wallet = pageWalletAddress;
+    void Promise.all([
+      markAllAsRead.mutateAsync(undefined),
+      wallet ? markAllCustomAsRead.mutateAsync() : undefined,
+    ]).catch(() => {
+      if (currentWallet.current === wallet) toast.error(t('common.somethingWentWrong', { defaultValue: 'Something went wrong' }));
+    });
   };
 
   // Get total unread count (Riftn + custom)
@@ -2668,7 +2674,7 @@ export default function NotificationsPage({ drawerOpen }: { drawerOpen?: boolean
         )}
         <button
           onClick={handleMarkAllAsRead}
-          disabled={markAllAsRead.isPending || totalUnread === 0}
+          disabled={markingAll || totalUnread === 0}
           className="w-full flex items-center gap-3 p-4 rounded-xl bg-white/10 hover:bg-white/15 transition-colors disabled:opacity-50"
         >
           <div className="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center">
@@ -2684,7 +2690,7 @@ export default function NotificationsPage({ drawerOpen }: { drawerOpen?: boolean
           <ClearNotificationsControl
             key={pageWalletAddress}
             wallet={pageWalletAddress}
-            disabled={markAllAsRead.isPending || (!hasMoreUnfiltered && allNotifications.length === 0 && countableNotifications.length === 0 && totalUnread === 0)}
+            disabled={markingAll || (!hasMoreUnfiltered && allNotifications.length === 0 && countableNotifications.length === 0 && totalUnread === 0)}
           />
         )}
       </div>
@@ -2982,9 +2988,9 @@ export default function NotificationsPage({ drawerOpen }: { drawerOpen?: boolean
                     data-kit-pill-action={phonePill || undefined}
                     aria-label={t('notifications.markAllRead')}
                     onClick={handleMarkAllAsRead}
-                    disabled={totalUnread === 0 || markAllAsRead.isPending}
+                    disabled={totalUnread === 0 || markingAll}
                   >
-                    {markAllAsRead.isPending ? (
+                    {markingAll ? (
                       <Loader2 className="size-5 animate-spin text-white" />
                     ) : (
                       <Check className="size-5 text-white" />
