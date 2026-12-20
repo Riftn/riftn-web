@@ -13,7 +13,7 @@ import { useSurfaceDraft } from '@/hooks/use-surface-draft';
  * Uses the livechat_messages table with realtime subscriptions.
  */
 
-import { useState, useRef, useEffect, useLayoutEffect, useCallback, useMemo, useContext, type UIEvent } from 'react';
+import { useState, useRef, useEffect, useLayoutEffect, useCallback, useMemo, useContext, type ReactNode, type UIEvent } from 'react';
 import { createPortal } from 'react-dom';
 import { cn } from '@/lib/utils';
 import { BadgeIcon } from '@/components/app/BadgeIcon';
@@ -76,6 +76,7 @@ import type { SupabaseLiveChatMessage } from '@/hooks/use-livechat';
 import { useStreamChatJoins } from '@/hooks/use-stream-chat-joins';
 import { DhbAmount } from '@/components/app/DhbAmount';
 import { useTranslation as useI18n } from 'react-i18next';
+import { useSwipeReply } from '@/hooks/use-swipe-reply';
 import { useHoldMenu } from '@/hooks/use-hold-menu';
 import { ChatHoldSheet, isTouchHold, type ChatHoldAction } from '@/components/app/chat/ChatHoldSheet';
 import { QUICK_CHAT_REACTIONS } from '@/components/app/chat/reaction-options';
@@ -127,6 +128,12 @@ function CreatorBadges({ badges }: { badges?: ChatCreatorBadge[] }) {
       ))}
     </span>
   );
+}
+
+function LiveMessageBody({ onReply, children }: { onReply?: () => void; children: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useSwipeReply(ref, onReply);
+  return <div ref={ref} className="flex items-start gap-2">{children}</div>;
 }
 
 /** Live chat badge */
@@ -1067,6 +1074,9 @@ export function LivePostChat({ tokenId, streamId: liveStreamId, totalViews, isOf
               : undefined;
             const displayName = personName({ displayName: msg.sender_display_name, username: msg.sender_username });
             const isPinned = msg.id === pinnedMessageId;
+            const reply = canReply && editingId !== msg.id
+              ? () => { setReplyTo(msg); textareaRef.current?.focus(); }
+              : undefined;
 
             return (
               <div
@@ -1074,11 +1084,11 @@ export function LivePostChat({ tokenId, streamId: liveStreamId, totalViews, isOf
                 id={chatMessageDomId(msg.id)}
                 ref={(el) => { if (el) messageRefs.current.set(msg.id, el); else messageRefs.current.delete(msg.id); }}
                 data-live-msg={msg.id}
-                onDoubleClick={(e) => dblClickReply(e, canReply && editingId !== msg.id && (() => { setReplyTo(msg); textareaRef.current?.focus(); }))}
+                onDoubleClick={(e) => dblClickReply(e, reply)}
                 data-chat-row
                 className={`group py-1.5 px-1 rounded-lg transition-colors duration-700 ${isPinned ? 'bg-blue-400/5 border-l-2 border-blue-400/50 pl-2' : ''}${landClass(msg)}`}
               >
-                <div className="flex items-start gap-2">
+                <LiveMessageBody onReply={!held && !msg.send_state && !msg.id.startsWith('temp-') ? reply : undefined}>
                   <LiveChatAvatar src={avatarUrl} address={msg.sender_address} name={displayName} />
                   <div className="flex-1 min-w-0">
                     {msg.reply_to && (
@@ -1169,7 +1179,7 @@ export function LivePostChat({ tokenId, streamId: liveStreamId, totalViews, isOf
                       onOpen={(point) => { setContextMenuMsg(null); setMenuMsg(msg); menuPoint.openAt(point); }}
                     />
                   )}
-                </div>
+                </LiveMessageBody>
               </div>
             );
           })
