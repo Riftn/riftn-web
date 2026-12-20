@@ -366,9 +366,16 @@ export default function HomePage() {
     if (!phoneIntro || postsReady) return;
     if (!waitForPosts) return resumePosts();
     // Load on first intent even if the user moves faster than intersection delivery.
-    const events = ['touchstart', 'pointerdown', 'wheel', 'scroll', 'keydown', 'beforeprint'];
+    // Carousels can scroll themselves during startup. Only vertical
+    // movement of the page or a parent of the feed reveals a post.
+    const scroll = ({ target }: Event) => {
+      if (target === document || (target instanceof Element && target.contains(feedContainerRef.current))) resumePosts();
+    };
+    const events = ['touchstart', 'pointerdown', 'wheel', 'keydown', 'beforeprint'];
+    window.addEventListener('scroll', scroll, { passive: true, capture: true });
     for (const name of events) window.addEventListener(name, resumePosts, { passive: true, capture: true });
     return () => {
+      window.removeEventListener('scroll', scroll, true);
       for (const name of events) window.removeEventListener(name, resumePosts, true);
     };
   }, [phoneIntro, postsReady, waitForPosts, resumePosts]);
