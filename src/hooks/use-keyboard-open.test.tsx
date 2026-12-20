@@ -17,7 +17,39 @@ describe('keyboard-safe sheet', () => {
 
   afterEach(() => {
     input.remove();
+    vi.useRealTimers();
     vi.unstubAllGlobals();
+  });
+
+  it('reveals the focused field inside a scrolled composer without moving the feed', () => {
+    vi.useFakeTimers();
+    const sheet = document.createElement('div');
+    const editor = document.createElement('div');
+    editor.style.overflowY = 'auto';
+    Object.defineProperties(editor, { clientHeight: { value: 254 }, scrollHeight: { value: 900 } });
+    editor.scrollTop = 80;
+    editor.getBoundingClientRect = () => ({ top: 68, bottom: 322 } as DOMRect);
+    input.getBoundingClientRect = () => ({ top: 478, bottom: 513, height: 35 } as DOMRect);
+    editor.append(input);
+    sheet.append(editor);
+    document.body.append(sheet);
+    document.documentElement.scrollTop = 760;
+    try {
+      const composer = { current: sheet };
+      renderHook(() => useKeyboardSafeSheet(true, composer));
+      act(() => input.focus());
+      act(() => {
+        viewport.height = 330;
+        viewport.offsetTop = 60;
+        viewport.dispatchEvent(new Event('resize'));
+      });
+      act(() => vi.advanceTimersByTime(32));
+      expect(editor.scrollTop).toBe(271);
+      expect(document.documentElement.scrollTop).toBe(760);
+    } finally {
+      document.documentElement.scrollTop = 0;
+      sheet.remove();
+    }
   });
 
   it('keeps both sheet edges inside Safari after keyboard resize and pan', () => {

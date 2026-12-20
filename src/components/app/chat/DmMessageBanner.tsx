@@ -21,6 +21,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { isDmMuted, useDmMute } from '@/hooks/use-dm-mute';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { isConversationOpen, messagesKeys } from '@/hooks/use-messages';
+import { getConversation } from '@/lib/api/dehub/dm';
 import { emitSendMessage, onDmSendMessage } from '@/lib/api/dehub/dm-socket';
 import { decryptFromPeer, prepareOutgoing } from '@/lib/dm-e2ee/keys';
 import { buildAvatarUrl } from '@/lib/media-url';
@@ -61,9 +62,14 @@ function conversationIdOf(msg: IncomingDm): string {
 }
 
 export default function DmMessageBanner() {
+  const { isAuthenticated, walletAddress } = useAuth();
+  const wallet = isAuthenticated ? lower(walletAddress) : '';
+  return wallet ? <AccountBanner key={wallet} walletAddress={wallet} /> : null;
+}
+
+function AccountBanner({ walletAddress }: { walletAddress: string }) {
   const muted = useDmMute();
   const { t } = useTranslation();
-  const { walletAddress } = useAuth();
   const isPhone = useIsMobile();
   const location = useLocation();
   const navigate = useNavigate();
@@ -74,6 +80,8 @@ export default function DmMessageBanner() {
   const [replying, setReplying] = useState(false);
   const [text, setText] = useState('');
   const [sendState, setSendState] = useState<'idle' | 'sending' | 'sent'>('idle');
+  const seen = useRef<string[]>([]);
+  const sending = useRef(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const replyingRef = useRef(false);
   replyingRef.current = replying;
@@ -106,7 +114,8 @@ export default function DmMessageBanner() {
   useEffect(() => {
     if (!isPhone || !walletAddress) return;
     const me = lower(walletAddress);
-    return onDmSendMessage((incoming) => {
+    let active = true;
+    const unsubscribe = onDmSendMessage((incoming) => {
       if (isDmMuted()) return;
       const msg = incoming as unknown as IncomingDm;
       const sender: NonNullable<IncomingDm['sender']> = msg?.sender || {};
@@ -116,6 +125,9 @@ export default function DmMessageBanner() {
       if (!conversationId || onMessagesRef.current || isConversationOpen(conversationId)) return;
       const current = bannerRef.current;
       if (current && replyingRef.current && current.conversationId !== conversationId) return;
+
+      if (msg._id && seen.current.includes(msg._id)) return;
+      if (msg._id) seen.current = [...seen.current.slice(-19), msg._id];
 
       const cached = (queryClient.getQueryData(messagesKeys.conversations()) as DeHubConversation[] | undefined)
         ?.find((c) => c.id === conversationId || (c as { _id?: string })._id === conversationId);
@@ -143,8 +155,9 @@ export default function DmMessageBanner() {
           group: isGroup,
           canReply: !isGroup && !paid,
         };
-        if (isDmMuted()) return;
-        if (replyingRef.current && bannerRef.current?.conversationId === conversationId) {
+        if (!active || isDmMuted() || onMessagesRef.current) return;
+        if (replyingRef.current) {
+          if (bannerRef.current?.conversationId !== conversationId || bannerRef.current.address !== from) return;
           setBanner(next);
           return;
         }
@@ -155,6 +168,10 @@ export default function DmMessageBanner() {
         arm();
       })();
     });
+    return () => {
+      active = false;
+      unsubscribe();
+    };
   }, [isPhone, walletAddress, queryClient, t, arm]);
 
   // Leaving phone width or going into Messages puts the card away.
@@ -162,7 +179,10 @@ export default function DmMessageBanner() {
     if ((!isPhone || onMessagesPage || muted) && bannerRef.current) hide();
   }, [isPhone, onMessagesPage, muted, hide]);
 
-  useEffect(() => () => clearTimer(), []);
+  useEffect(() => () => {
+    bannerRef.current = null;
+    clearTimer();
+  }, []);
 
   useEffect(() => {
     if (replying) requestAnimationFrame(() => inputRef.current?.focus());
@@ -184,11 +204,24 @@ export default function DmMessageBanner() {
   const send = useCallback(async () => {
     const current = bannerRef.current;
     const words = text.trim();
-    if (!current || !words || sendState === 'sending') return;
+    if (!current?.canReply || !words || sending.current || sendState !== 'idle') return;
+    sending.current = true;
     setSendState('sending');
     try {
+      const id = current.conversationId;
+      const failed = t('quickReply.failedTitle', { defaultValue: "Your reply wasn't sent" });
+      if (!/^[\w-]+$/.test(id) || id.startsWith('new_')) throw new Error(failed);
+      const thread = await getConversation(id, walletAddress);
+      const members = thread.participants.map(p => lower(p.address));
+      if (thread.id !== id || thread.isGroup || thread.isBlocked || (thread.dmFee?.required && !thread.dmFee.hasFreeAccess)
+        || members.length !== 2 || !members.includes(walletAddress) || !members.includes(current.address)) {
+        throw new Error(failed);
+      }
+      if (bannerRef.current?.conversationId !== id) return;
       const wire = await prepareOutgoing(current.address, words);
-      await emitSendMessage({ dmId: current.conversationId, content: wire.content, type: 'msg' });
+      if (bannerRef.current?.conversationId !== id) return;
+      await emitSendMessage({ dmId: id, content: wire.content, type: 'msg' }, walletAddress);
+      if (bannerRef.current?.conversationId !== id) return;
       void queryClient.invalidateQueries({ queryKey: messagesKeys.conversations() });
       setSendState('sent');
       setText('');
@@ -196,12 +229,18 @@ export default function DmMessageBanner() {
       (document.activeElement as HTMLElement | null)?.blur?.();
       arm(1200);
     } catch (error) {
+      if (bannerRef.current?.conversationId !== current.conversationId) return;
       setSendState('idle');
       toast.error((error as Error)?.message || t('quickReply.failedTitle', { defaultValue: "Your reply wasn't sent" }), {
-        action: { label: t('quickReply.open', { defaultValue: 'Open chat' }), onClick: openChat },
+        action: {
+          label: t('quickReply.open', { defaultValue: 'Open chat' }),
+          onClick: () => { if (bannerRef.current?.conversationId === current.conversationId) openChat(); },
+        },
       });
+    } finally {
+      sending.current = false;
     }
-  }, [text, sendState, queryClient, arm, openChat, t]);
+  }, [text, sendState, queryClient, arm, openChat, t, walletAddress]);
 
   const onDragEnd = (_: unknown, info: PanInfo) => {
     if (info.offset.y < -30 || info.velocity.y < -400) {

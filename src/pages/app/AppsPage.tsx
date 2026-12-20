@@ -41,7 +41,7 @@ function AppCard({ app }: { app: MiniAppListing }) {
           {app.name}
           {app.tier === 'verified' ? <BadgeCheck className="h-3.5 w-3.5 shrink-0 text-sky-400" /> : null}
         </p>
-        <p className="truncate text-xs text-zinc-400">{app.subtitle ?? app.domain}</p>
+        <p className="[overflow-wrap:anywhere] text-xs text-zinc-400">{app.subtitle ?? app.domain}</p>
       </div>
     </Link>
   );
@@ -215,7 +215,7 @@ export default function AppsPage() {
                       )}
                       <div className="min-w-0">
                         <p className="truncate text-sm font-semibold text-white">{row.miniapp_apps.name}</p>
-                        <p className="truncate text-xs text-zinc-400">
+                        <p className="[overflow-wrap:anywhere] text-xs text-zinc-400">
                           {row.notifications_on ? t('miniApps.store.notificationsOn') : row.miniapp_apps.domain}
                         </p>
                       </div>
@@ -247,7 +247,7 @@ export default function AppsPage() {
                   <img src={game.art} alt="" loading="lazy" className="h-14 w-14 shrink-0 rounded-xl object-cover" />
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-semibold text-white">{game.title}</p>
-                    <p className="truncate text-xs text-zinc-400">{game.tagline}</p>
+                    <p className="[overflow-wrap:anywhere] text-xs text-zinc-400">{game.tagline}</p>
                   </div>
                 </Link>
               ))}

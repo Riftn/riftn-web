@@ -126,6 +126,7 @@ let whepSessionsOpen = 0;
 
 /** Feed rule, except an audible live keeps going behind another tab. */
 function mayPlayNow(el: HTMLVideoElement, muted: boolean): boolean {
+  if (visualActivity.isPublishingLive()) return false;
   return visualActivity.isFeedPlaybackAllowed() || isVideoInPictureInPicture(el) || (!muted && visualActivity.isLivePlaybackAllowed());
 }
 
@@ -152,7 +153,11 @@ export function LiveFeedPreview({ eager = false, urls, thumbnail, className, fal
   // tabs or clicking into another window must not hang it up (and drop them
   // from the room). A muted preview still lets go, as every feed video does.
   const livePlaybackAllowed = useLivePlaybackAllowed();
-  const visible = (intersecting && (playbackAllowed || (!muted && livePlaybackAllowed))) || (inPiP && !visualActivity.isCallBusy());
+  useEffect(() => {
+    // PiP can defer transport teardown even after the feed is covered.
+    if (!livePlaybackAllowed && visualActivity.isPublishingLive()) videoRef.current?.pause();
+  }, [livePlaybackAllowed]);
+  const visible = (intersecting && (playbackAllowed || (!muted && livePlaybackAllowed))) || (inPiP && visualActivity.isLivePlaybackAllowed());
   const mutedRef = useRef(muted);
   mutedRef.current = muted;
   const [failed, setFailed] = useState(false);

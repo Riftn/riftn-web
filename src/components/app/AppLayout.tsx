@@ -346,10 +346,9 @@ function AppLayoutContent({ children }: AppLayoutContentProps) {
   // follow it — they keep the column every other page has, centred where the
   // terminal's <main> sits: the 80rem shell minus the left sidebar and the
   // rail width for the current breakpoint (RightSidebar: w-72 xl:w-80).
-  const isWideMainRoute = location.pathname === '/dex' || location.pathname.startsWith('/dex/') || location.pathname === '/nftmarket' || location.pathname === '/app/nftmarket' || location.pathname === '/tv' || location.pathname === '/app/tv'
-    // Books shelf + a book's page use the full width like the concept: shelf
-    // in the middle, the picked book's details on the right, no feed rail.
-    || /^\/(app\/)?books\/?$/.test(location.pathname) || /^\/app\/book\/[^/]+\/?$/.test(location.pathname);
+  const isWideMainRoute = location.pathname === '/dex' || location.pathname.startsWith('/dex/') || location.pathname === '/nftmarket' || location.pathname === '/app/nftmarket' || location.pathname === '/tv' || location.pathname === '/app/tv';
+  // Books supplies its own right rail inside the standard shell.
+  const isBooksRoute = /^\/(?:app\/)?(?:books|book\/[^/]+)\/?$/.test(location.pathname);
   // Avoid inheriting resize-driven variables through every feed card. One
   // rule also covers portals and overlays opened after the last resize.
   const boundsStyle = useRef<CSSStyleDeclaration | null>(null);
@@ -523,6 +522,8 @@ function AppLayoutContent({ children }: AppLayoutContentProps) {
     : null, [theme, desktop, desktopMode, isPostRoute]);
   const feedWideShell = !!immersive || (feedWide && (isHomeFeedRoute(location.pathname) || showHomePagePersisted));
 
+  const hideFeedRail = isWideMainRoute || isBooksRoute || feedWideShell;
+
   // A Wide/Grid feed widens <main> the same way: sheets, the login modal and
   // dialogs keep the normal column width, centred on the feed.
   useLayoutEffect(() => {
@@ -544,8 +545,8 @@ function AppLayoutContent({ children }: AppLayoutContentProps) {
     };
     const updateBounds = () => {
       const rect = mainEl.getBoundingClientRect();
-      const width = isWideMainRoute || feedWideShell ? Math.min(rect.width, standardColumnWidth(rect)) : rect.width;
-      const left = rect.left + (rect.width - width) / 2;
+      const width = hideFeedRail ? Math.min(rect.width, standardColumnWidth(rect)) : rect.width;
+      const left = isBooksRoute && !feedWideShell ? rect.left : rect.left + (rect.width - width) / 2;
       write('--app-main-left', `${left}px`);
       write('--app-main-width', `${width}px`);
       write('--app-main-center-x', `${left + width / 2}px`);
@@ -600,7 +601,7 @@ function AppLayoutContent({ children }: AppLayoutContentProps) {
         data-immersive-desktop={immersive?.mode}
         data-im-layout={destination?.layout}
         data-im-path={destination ? imPath.split('/')[1] : undefined}
-        data-no-right-rail={isWideMainRoute || feedWideShell || undefined}
+        data-no-right-rail={hideFeedRail || undefined}
         className="flex w-full relative min-h-screen mx-auto"
         style={{
           // Full-bleed width only where the mosaic uses it (home feed).
@@ -743,7 +744,7 @@ function AppLayoutContent({ children }: AppLayoutContentProps) {
           )}
         </main>
 
-        {!isWideMainRoute && !feedWideShell && <DesktopRightRail />}
+        {!hideFeedRail && <DesktopRightRail />}
       </div>
       </ImmersiveSearchProvider>
       </ImmersiveDesktopContext.Provider>

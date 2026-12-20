@@ -17,7 +17,7 @@ type VideoInstance = {
   /** Whether this video is the one on screen; only such a video is handed the sound. */
   isProminent: () => boolean;
   element?: () => HTMLVideoElement | null;
-  /** A live being watched: a hidden tab or an unfocused window doesn't stop it, only a call. */
+  /** A live being watched: a hidden tab or an unfocused window doesn't stop it, only a call or local broadcast. */
   keepsPlayingInBackground?: boolean;
 };
 
@@ -69,7 +69,7 @@ class VideoPlaybackManager {
    * Returns true if this video should play with audio (is the audio owner).
    */
   play(id: string): boolean {
-    if (visualActivity.isCallBusy()) {
+    if (!visualActivity.isLivePlaybackAllowed()) {
       this.registeredVideos.get(id)?.pause();
       return false;
     }
@@ -89,7 +89,7 @@ class VideoPlaybackManager {
    * that is only peeking in at the edge of the window. Always returns false.
    */
   playMuted(id: string): boolean {
-    if (visualActivity.isCallBusy()) {
+    if (!visualActivity.isLivePlaybackAllowed()) {
       this.registeredVideos.get(id)?.pause();
       return false;
     }
@@ -148,7 +148,7 @@ class VideoPlaybackManager {
   pauseAll(): void {
     const videos = [...this.registeredVideos.values()];
     videos.forEach(video => {
-      if (!visualActivity.isCallBusy() && (video.keepsPlayingInBackground || isVideoInPictureInPicture(video.element?.() ?? null))) return;
+      if (visualActivity.isLivePlaybackAllowed() && (video.keepsPlayingInBackground || isVideoInPictureInPicture(video.element?.() ?? null))) return;
       this.activeVideos.delete(video.id);
       if (this.audioOwnerId === video.id) this.audioOwnerId = null;
       try { video.pause(); } catch {}

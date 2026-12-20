@@ -15,7 +15,7 @@ import { formatCount } from '@/lib/format-count';
 import { cn } from '@/lib/utils';
 import { booksApi, bookErrorText, BOOK_COVER_URL, type BookDetail, type BookStats, type ChapterRow } from '@/lib/api/dehub/books';
 import {
-  BookCover, BooksSheet, FIT_BUTTON, PeopleStack, PersonDot, ProgressBar, RowButton, SERIF, authorName, bookByline, genreLabel, useAhead, useBookFonts, useBooksCopy,
+  BOOK_COLUMNS, BookCover, BooksSheet, FIT_BUTTON, PeopleStack, PersonDot, ProgressBar, RowButton, SERIF, authorName, bookByline, genreLabel, useAhead, useBookFonts, useBooksCopy,
 } from '@/components/app/books/BookParts';
 import { UnlockSheet, type UnlockTarget } from '@/components/app/books/UnlockSheet';
 
@@ -108,9 +108,11 @@ export default function BookPage() {
 
   if (missing) {
     return (
-      <div className="mx-auto w-full max-w-2xl">
-        <PageIsland back backFallback="/app/books" icon="books" title={tx('title')} />
-        <PageBody><PageEmpty icon="books" title={tx('notFoundTitle')} body={tx('notFoundBody')} action={<button type="button" data-kit-button="primary" onClick={() => navigate('/app/books')}>{tx('browseBooks')}</button>} /></PageBody>
+      <div className={BOOK_COLUMNS}>
+        <div className="min-w-0">
+          <PageIsland back backFallback="/app/books" icon="books" title={tx('title')} />
+          <PageBody><PageEmpty icon="books" title={tx('notFoundTitle')} body={tx('notFoundBody')} action={<button type="button" data-kit-button="primary" onClick={() => navigate('/app/books')}>{tx('browseBooks')}</button>} /></PageBody>
+        </div>
       </div>
     );
   }
@@ -293,8 +295,8 @@ export default function BookPage() {
           isAccessibleForFree: book.mode === 'free' || book.classic,
         } : undefined}
       />
-      <div className={cn('mx-auto w-full', phone ? 'max-w-2xl' : 'flex max-w-[1180px] gap-6 px-4')}>
-        <div className="min-w-0 flex-1">
+      <div className={BOOK_COLUMNS}>
+        <div className="min-w-0">
           <PageIsland
             back
             backFallback="/app/books"
@@ -305,7 +307,7 @@ export default function BookPage() {
           <PageBody className="px-3 pb-16">
             {/* One wrapper so System themes' reset of the body's child gaps
                 doesn't glue the description, perks and chapters together. */}
-            <div data-books-body>
+            <div data-books-body className="[overflow-wrap:anywhere]">
             <div className="pt-2">{header}</div>
             {book?.description ? <p className="mt-5 whitespace-pre-line text-[15px] leading-relaxed text-zinc-300">{book.description}</p> : null}
             {authorTools}
@@ -315,7 +317,7 @@ export default function BookPage() {
             </div>
           </PageBody>
         </div>
-        {!phone && side ? <aside className="sticky top-4 hidden h-fit w-[300px] shrink-0 pt-3 lg:block">{side}</aside> : null}
+        {!phone && side ? <aside className="sticky top-4 hidden h-fit min-w-0 px-4 pt-3 lg:block">{side}</aside> : null}
       </div>
       <UnlockSheet target={unlock} onClose={() => setUnlock(null)} onDone={(t) => { setUnlock(null); load(); if (t.chapterNo) readChapter(t.chapterNo); }} />
       {book ? <AddChapterSheet open={adding} bookId={book.id} onClose={() => setAdding(false)} onAdded={() => { setAdding(false); load(); }} /> : null}

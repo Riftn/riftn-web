@@ -82,7 +82,8 @@ interface PostModalProps {
 function PostModalForAccount({ lyricSongFile, isOpen, onClose, initialFiles, onFilesProcessed, initialText, initialCategory, initialSound, initialPoll, initialLiveMode, initialMint, draftScope, quotedPost, initialQuoteDraft, onPosted }: PostModalProps & { draftScope: string }) {
   const { t: _copy } = _useCopy();
   const isQuoting = !!quotedPost;
-  const { style: keyboardStyle, keyboardOpen } = useKeyboardSafeSheet(isOpen);
+  const composerRef = useRef<HTMLDivElement>(null);
+  const { style: keyboardStyle, keyboardOpen } = useKeyboardSafeSheet(isOpen, composerRef);
   const { isBanned } = useBannedAccount();
   // Where a live post goes once its mint has provisioned the stream. Held here
   // rather than in the action bar so it survives the bar's own re-renders, and
@@ -792,6 +793,7 @@ function PostModalForAccount({ lyricSongFile, isOpen, onClose, initialFiles, onF
           glass
           hideHandle
           hideClose={!articleMode && !isBanned}
+          ref={composerRef}
           data-post-modal
           data-no-navigate
           onPointerDown={flick.onPointerDown}

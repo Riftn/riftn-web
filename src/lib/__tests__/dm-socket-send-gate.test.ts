@@ -122,3 +122,22 @@ describe('waitForDmSocket', () => {
     expect(socket.listenerCount('connect')).toBe(before);
   });
 });
+
+it('does not emit a queued reply after a wallet switch', async () => {
+  const { emitSendMessage } = await import('@/lib/api/dehub/dm-socket');
+  const emit = vi.spyOn(socket, 'emit');
+  const previous = localStorage.getItem('dehub_wallet');
+  try {
+    localStorage.setItem('dehub_wallet', 'alice');
+    const pending = emitSendMessage({ dmId: 'c1', type: 'msg', content: 'hello' }, 'alice');
+    await vi.advanceTimersByTimeAsync(0);
+    localStorage.setItem('dehub_wallet', 'other');
+    socket.goLive();
+    await expect(pending).rejects.toThrow();
+    expect(emit).not.toHaveBeenCalledWith('sendMessage', expect.anything());
+  } finally {
+    emit.mockRestore();
+    if (previous === null) localStorage.removeItem('dehub_wallet');
+    else localStorage.setItem('dehub_wallet', previous);
+  }
+});

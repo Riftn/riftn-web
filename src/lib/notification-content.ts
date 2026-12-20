@@ -25,13 +25,23 @@ type NotificationContent = {
   };
 };
 
+const fractionTradeTypes = new Set([
+  'fraction_sold', 'fraction_purchased', 'fraction_offer', 'fraction_offer_accepted',
+  'fraction_offer_rejected', 'fraction_delivered', 'fraction_settled',
+]);
+
 export function fractionSaleContent(
   item: Pick<NotificationContent, 'type' | 'content'>,
   t: (key: string, options?: any) => string,
 ): string | null {
-  if ((item.type !== 'fraction_sold' && item.type !== 'fraction_purchased') || !item.content) return null;
-  const text = item.content.replace(/\b(\d+(?:[.,]\d+)*)\s+\$?DHB\b/g, (_, amount) =>
-    t('notifications.tokenAmount', { amount }),
+  if (!fractionTradeTypes.has(item.type) || !item.content) return null;
+  // Older sales have no fixed wording. Offer and fulfillment rows can also contain balances.
+  const sale = item.type === 'fraction_sold' || item.type === 'fraction_purchased';
+  const pattern = sale
+    ? /(\b)(\d+(?:[.,]\d+)*)\s+\$?DHB\b/g
+    : /(\b(?:paid|pay|for|offer of|offered|at)\s+)(\d+(?:[.,]\d+)*)\s+\$?DHB\b/gi;
+  const text = item.content.replace(pattern, (_, prefix, amount) =>
+    prefix + t('notifications.tokenAmount', { amount }),
   );
   return text === item.content ? null : text;
 }

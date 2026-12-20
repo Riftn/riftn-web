@@ -30,6 +30,9 @@ export const COVER_PALETTES: readonly { top: string; bottom: string; ink: string
   { top: '#efe3cf', bottom: '#d9c4a3', ink: '#3a2a1a', accent: '#7a4e2a' },
 ];
 
+// Reserve the same space as RightSidebar even while the selected book loads.
+export const BOOK_COLUMNS = 'mx-auto w-full max-w-2xl lg:grid lg:max-w-none lg:grid-cols-[minmax(0,1fr)_18rem] xl:grid-cols-[minmax(0,1fr)_20rem]';
+
 export const SERIF = "'Literata', 'Iowan Old Style', Georgia, serif";
 
 /** Kit button in a grid cell: a long label wraps inside the button and the button grows, instead of spilling into its neighbour. */

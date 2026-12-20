@@ -360,10 +360,16 @@ export function waitForDmSocket(timeoutMs = 8000): Promise<void> {
 // the one message awaiting confirmation, including sends from different docks.
 let sendQueue: Promise<unknown> = Promise.resolve();
 
-export function emitSendMessage(payload: SendMessagePayload): Promise<DmMessage> {
+export function emitSendMessage(payload: SendMessagePayload, expectedWallet?: string): Promise<DmMessage> {
   const send = sendQueue.then(async () => {
     await waitForDmSocket();
     const socket = getDmSocket();
+    // The queued reply may have waited through an account switch or reconnect.
+    if (expectedWallet && (!getAuthToken() || !socket.connected ||
+      localStorage.getItem('dehub_wallet')?.toLowerCase() !== expectedWallet ||
+      (socket.auth as { address?: string }).address !== expectedWallet)) {
+      throw new Error(_translateCopy('quickReply.failedTitle', { defaultValue: "Your reply wasn't sent" }));
+    }
     return confirmDmSend<DmMessage>({
       senderAddress: localStorage.getItem('dehub_wallet') || undefined,
       on: (event, handler) => {

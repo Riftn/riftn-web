@@ -48,3 +48,13 @@ describe('feed filter portal order', () => {
     }
   });
 });
+
+it('shows Stories once above posts unless the page owns the shelf or filters are loading', () => {
+  expect(HOME_FEED).toContain('!showFilterLoader && <StoryShelf');
+  expect(HOME_FEED.match(/renderMoments\(\)/g)).toHaveLength(1);
+  const shelf = HOME_FEED.indexOf('{!momentsAbove && renderMoments()}');
+  expect(shelf).toBeGreaterThan(-1);
+  for (const slot of ['<ProfileMixedGrid', '{visibleOptimisticPosts.length > 0', '{pinnedItem && viewMode', '{renderFeedWithShorts()}']) {
+    expect(HOME_FEED.indexOf(slot), slot).toBeGreaterThan(shelf);
+  }
+});

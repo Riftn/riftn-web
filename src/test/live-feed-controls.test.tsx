@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { visualActivity } from '@/lib/visual-activity';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { createRef, useState } from 'react';
 import { LiveFeedPreview } from '@/components/app/cards/LiveFeedPreview';
 import type { PreviewAudienceHandoff } from '@/components/app/live/live-audience-profile';
@@ -84,4 +85,25 @@ describe('live feed controls', () => {
     rerender(<Card controlsVisible={false} />);
     expect(screen.queryByRole('button', { name: 'Unmute' })).toBeNull();
   });
+});
+
+it('pauses an audible preview during a broadcast and rejects a late playing event', () => {
+  const pause = vi.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(() => {});
+  const { container } = render(<LiveFeedPreview urls={urls} muted={false} />);
+  const video = container.querySelector('video')!;
+  fireEvent.playing(video);
+  expect(pause).not.toHaveBeenCalled();
+  let release!: () => void;
+  act(() => { release = visualActivity.holdLivePublisher(); });
+  try {
+    expect(pause.mock.instances).toContain(video);
+    pause.mockClear();
+    fireEvent.playing(video);
+    expect(pause.mock.instances).toContain(video);
+  } finally {
+    act(() => release());
+  }
+  pause.mockClear();
+  fireEvent.playing(video);
+  expect(pause).not.toHaveBeenCalled();
 });

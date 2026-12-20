@@ -2183,7 +2183,6 @@ function StandardHomeFeed({ active = true, shuffleKey, isRefreshing, showFilters
     );
   };
 
-  const shelfAfterMedia = videoHome && viewMode !== 'grid' && listedItems.length > 0;
   const renderMoments = () => (
     <div key="moments" className="col-span-full">
       <HomeShortcuts />
@@ -2203,14 +2202,8 @@ function StandardHomeFeed({ active = true, shuffleKey, isRefreshing, showFilters
     const rowUnit = viewMode === 'list' ? listCols : 1;
     // The featured post opens the List grid as its first cell.
     const pinnedInList = viewMode === 'list' && !!pinnedItem;
-    const openingColumns = viewMode === 'list' ? listCols : colCount;
     let cells = pinnedInList ? 1 : 0;
     listedItems.forEach((item, index) => {
-      // Moments follows the opening row even when no carousel is ready.
-      if (shelfAfterMedia && cells === openingColumns && segments.length === 0) {
-        segments.push({ items: listedItems.slice(0, index), start: 0, inserts: [], shorts: false });
-        start = index;
-      }
       cells++;
       if (item.type === 'ad') return;
       posts++;
@@ -2286,7 +2279,6 @@ function StandardHomeFeed({ active = true, shuffleKey, isRefreshing, showFilters
             ...segment.items.map((item, offset) => renderFeedItem(item, segment.start + offset, 'feed',
               segment.shorts && offset === segment.items.length - 1,
               offset === 0 && index > 0 && segments[index - 1].shorts)),
-            ...(index === 0 && shelfAfterMedia ? [renderMoments()] : []),
             ...segment.inserts.map(renderInsert),
           ])}
         </div>
@@ -2300,7 +2292,6 @@ function StandardHomeFeed({ active = true, shuffleKey, isRefreshing, showFilters
           segment.items, segment.inserts.length > 0, segment.shorts, index > 0 && segments[index - 1].shorts,
         )}
       </div>,
-      ...(index === 0 && shelfAfterMedia ? [renderMoments()] : []),
       // Carousel keys live beside the segments so an arriving radio/live row
       // cannot remount a Shorts viewer or reset its horizontal scroll.
       // Shorts rows and carousels hold the most media on the page; windowed like
@@ -2481,7 +2472,7 @@ function StandardHomeFeed({ active = true, shuffleKey, isRefreshing, showFilters
           }}
         />
       )}
-      {!shelfAfterMedia && !momentsAbove && renderMoments()}
+      {!momentsAbove && renderMoments()}
       {deferredPostType === MODERATE_FEED ? (
         <Suspense fallback={<FeedCardSkeletonList count={3} columns={colCount} />}>
           <div className="px-1 pb-28" data-home-moderate>
