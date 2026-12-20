@@ -2901,6 +2901,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
                     label={isMuted || volume === 0 ? t('stages.unmute', 'Unmute') : t('stages.mute', 'Mute')}
                     sliderLabel={t('videoPlayer.volume')}
                     wrapperData={{ 'data-live-volume': true }}
+                    className={stream.isLive && !streamEnded ? 'lg:mx-1' : undefined}
                     buttonData={{ 'data-video-bare': true }}
                     buttonClassName="flex h-8 w-8 shrink-0 items-center justify-center text-white"
                   >
