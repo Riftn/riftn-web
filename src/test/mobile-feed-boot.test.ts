@@ -39,6 +39,25 @@ it('preloads just the first visible photo with the same candidates as the feed',
   }
 });
 
+it('matches ImageCard for relative API photo keys without guessing restricted or external URLs', () => {
+  const post = { postType: 'feed-images', imageUrls: ['nfts/images/10816-1.jpg'] };
+  const expected = firstMedia({ ...post, imageUrls: ['feed-images/10816-1.jpg'] });
+  const links = firstMedia(post);
+  expect(links).toHaveLength(1);
+  expect(links[0].imageSrcset).toBe(expected[0].imageSrcset);
+  expect(links[0].imageSizes).toBe(expected[0].imageSizes);
+  expect(firstMedia(post, true)).toEqual([]);
+  expect(firstMedia(post, false, false, true)).toEqual([]);
+  expect(firstMedia(post, false, true)).toEqual([]);
+  for (const flag of ['isPrivate', 'isHidden', 'isPayPerView', 'isLocked', 'isPPV', 'gated']) {
+    expect(firstMedia({ ...post, [flag]: true })).toEqual([]);
+  }
+  for (const key of ['nfts/images/../12.jpg', 'nfts/images/12.jpg?token=1', 'nfts/images/12.svg',
+    'https://other.example/nfts/images/12.jpg', 'https://dehubcdn.ams3.cdn.digitaloceanspaces.com/nfts/images/12.jpg']) {
+    expect(firstMedia({ ...post, imageUrls: [key] })).toEqual([]);
+  }
+});
+
 it('keeps video poster discovery on visible feeds and skips the covered desktop feed', () => {
   const post = { postType: 'video', imageUrl: 'images/3.jpg' };
   expect(firstMedia(post)[0].href).toContain('/images/3.jpg.w800.webp');
