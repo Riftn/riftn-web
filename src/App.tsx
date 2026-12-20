@@ -715,6 +715,10 @@ function AppContent() {
         <>
         <ImmersiveStandalone pathname={loc.pathname} />
         <Routes location={loc}>
+          {/* On Home the exact root always wins. Skip creating and ranking
+              the other routes on each auth update. Use the transition's
+              location so a retained page keeps its own route tree. */}
+          {loc.pathname !== '/' && <>
           <Route path="/mobile-preview" element={<MobilePreview />} />
         <Route path="/desktop-logo-preview" element={<Suspense fallback={<PageLoader />}><DesktopWordmarkPreview /></Suspense>} />
           <Route path="/guide" element={<GuidePage />} />
@@ -919,11 +923,12 @@ function AppContent() {
               sit inside AppLayout below. */}
           <Route path="/apps/:slug" element={<Suspense fallback={<PageLoader />}><MiniAppPage /></Suspense>} />
           <Route path="/apps/dev/run" element={<Suspense fallback={<PageLoader />}><MiniAppDevRunPage /></Suspense>} />
-
-
-
+          </>}
           {/* Single shared AppLayout — header/sidebar mount ONCE and persist across all app routes */}
           <Route element={<Suspense fallback={<PageLoader />}><AppLayout /></Suspense>}>
+            {/* PersistentPageCache owns the same HomePage for / and /app. */}
+            <Route path="/" element={null} />
+            {loc.pathname !== '/' && <>
             <Route path="/jobs" element={null} />
             <Route path="/stats" element={null} />
             {/* Revenue & costs was parked here before it joined /stats. */}
@@ -961,9 +966,6 @@ function AppContent() {
                 shared, carded and indexed; see the note in CinemaPage. */}
             <Route path="/cinema/:filmType/:filmId" element={<Suspense fallback={<PageLoader />}><CinemaPage /></Suspense>} />
 
-            {/* dehub.io root IS the home feed — rendered in place, no redirect.
-                Same cached HomePage as /app (see PersistentPageCache home paths). */}
-            <Route path="/" element={null} />
             <Route path="/dex" element={<Suspense fallback={<PageLoader />}><DexPage /></Suspense>} />
             <Route path="/dex/:chain/:address" element={<Suspense fallback={<PageLoader />}><DexPoolPage /></Suspense>} />
 
@@ -1224,6 +1226,7 @@ function AppContent() {
 
             {/* Username profiles — inside shared layout so header never remounts */}
             <Route path="/:username" element={<Suspense fallback={<SeededProfileSkeleton />}><ProfilePage /></Suspense>} />
+            </>}
           </Route>
 
           <Route path="*" element={<Suspense fallback={<PageLoader />}><NotFound /></Suspense>} />
