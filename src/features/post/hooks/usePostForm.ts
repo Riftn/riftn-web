@@ -1240,7 +1240,8 @@ export function usePostForm(
 
   const handleCameraVideoRecorded = useCallback(async (videoBlob: Blob) => {
     // Create a File from the blob for processVideoFile
-    const videoFile = new File([videoBlob], `camera-recording-${Date.now()}.webm`, { 
+    const extension = videoBlob.type.startsWith('video/mp4') ? 'mp4' : 'webm';
+    const videoFile = new File([videoBlob], `camera-recording-${Date.now()}.${extension}`, {
       type: videoBlob.type || 'video/webm' 
     });
     await processVideoFile(videoFile);
