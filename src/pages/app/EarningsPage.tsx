@@ -167,38 +167,46 @@ function Chart({ data, previous, locale }: { data: EarningsSummary; previous: Ea
   );
 }
 
-/** Solid fill faded with opacity, so light themes (which repaint bg-white as ink) keep the steps. */
-const SHADES = ['bg-white', 'bg-white opacity-70', 'bg-white opacity-50', 'bg-white opacity-35', 'bg-white opacity-20'];
+const SOURCE_COLORS: Record<EarningSource, string> = {
+  tips: '#38bdf8', fractionSales: '#fbbf24', fractionShares: '#c084fc',
+  affiliate: '#34d399', ppv: '#fb7185', subscriptions: '#818cf8',
+  ads: '#f97316', shop: '#2dd4bf', bounties: '#e879f9', storage: '#a3e635', rewards: '#94a3b8',
+};
+const MAIN_SOURCES: EarningSource[] = ['tips', 'fractionSales', 'fractionShares', 'affiliate', 'ppv'];
 
 function SourceMix({ data, onPick }: { data: EarningsSummary; onPick: (s: EarningSource) => void }) {
   const { t, i18n } = useTranslation();
   const gross = data.totals.gross;
-  // The four main sources show on every range, at 0 when nothing came in.
-  const always: EarningSource[] = ['tips', 'fractionSales', 'fractionShares', 'ppv'];
-  const zero = { gross: 0, fees: 0, holders: 0, net: 0, pending: 0, count: 0, payers: 0 };
-  const listed = [
-    ...data.sources,
-    ...always.filter(src => !data.sources.some(s => s.source === src)).map(source => ({ ...zero, source })),
+  // Keep other paid sources in the breakdown so the shares use the reported gross.
+  const sources = [
+    ...MAIN_SOURCES,
+    ...data.sources.filter(s => s.gross > 0 && !MAIN_SOURCES.includes(s.source)).map(s => s.source),
   ];
-  const shown = listed
-    .filter(s => s.gross > 0 || always.includes(s.source))
-    .sort((a, b) => b.gross - a.gross || always.indexOf(a.source) - always.indexOf(b.source));
-  const fraction = (value: number) => gross > 0 ? value / gross : 0;
+  const rows = sources.map(source => {
+    const amount = data.sources.find(s => s.source === source)?.gross;
+    const percent = gross > 0 && amount != null ? Math.max(0, amount / gross * 100) : 0;
+    return {
+      source, color: SOURCE_COLORS[source], percent,
+      label: sourceLabel(t, source),
+      share: amount == null ? '—' : percent > 0 && percent < 0.1 ? '<0.1%' : `${Math.round(percent * 10) / 10}%`,
+      value: amount == null ? '—' : money(amount, i18n.language),
+    };
+  });
   return (
     <div>
-      <div className="mb-3 flex h-2 gap-0.5 overflow-hidden rounded-full bg-white/10">
-        {shown.map((s, i) => <div key={s.source} className={cn('h-full', SHADES[Math.min(i, SHADES.length - 1)])} style={{ width: `${(fraction(s.gross)) * 100}%` }} />)}
+      <div aria-hidden="true" className="mb-3 flex h-2 overflow-hidden rounded-full bg-white/10">
+        {rows.map(s => <div key={s.source} style={{ width: `${s.percent}%`, backgroundColor: s.color }} />)}
       </div>
       <ul className="flex flex-col">
-        {shown.map((s, i) => (
+        {rows.map(s => (
           <li key={s.source}>
             <button type="button" onClick={() => onPick(s.source)} className="flex min-h-[44px] w-full items-center justify-between gap-3 text-left text-[14px]">
               <span className="flex min-w-0 items-center gap-2 text-white">
-                <i className={cn('block h-2 w-2 shrink-0 rounded-full', SHADES[Math.min(i, SHADES.length - 1)])} />
-                <span className="truncate">{sourceLabel(t, s.source)}</span>
-                <span className="shrink-0 text-[12px] text-zinc-400">{Math.round((fraction(s.gross)) * 100)}%</span>
+                <i aria-hidden="true" className="block h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: s.color }} />
+                <span className="break-words">{s.label}</span>
+                <span className="shrink-0 text-[12px] text-zinc-400">{s.share}</span>
               </span>
-              <span className="shrink-0 font-semibold tabular-nums text-white">{money(s.gross, i18n.language)}</span>
+              <span className="shrink-0 font-semibold tabular-nums text-white">{s.value}<span className="sr-only"> {t('earnings.gross', 'Gross')}</span></span>
             </button>
           </li>
         ))}
@@ -245,14 +253,14 @@ function Overview({ data, previous, compare, onCompare, onSource }: {
           />
         </div>
       </PageSection>
+      <PageSection title={t('earnings.whereFrom', 'Where it came from')}>
+        <SourceMix data={data} onPick={onSource} />
+      </PageSection>
       <PageSection
         title={data.granularity === 'month' ? t('earnings.byMonth', 'Net per month') : t('earnings.byDay', 'Net per day')}
         action={data.previousRange ? <CompareToggle on={compare} onChange={onCompare} /> : undefined}
       >
         <Chart data={data} previous={compare ? previous : null} locale={locale} />
-      </PageSection>
-      <PageSection title={t('earnings.whereFrom', 'Where it came from')}>
-        <SourceMix data={data} onPick={onSource} />
       </PageSection>
     </>
   );
