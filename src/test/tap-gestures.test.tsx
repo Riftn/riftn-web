@@ -84,6 +84,21 @@ afterEach(() => {
 });
 
 describe('the tap ladder', () => {
+  it('anchors feedback to the video even when the feed is offset and scaled', () => {
+    const layer = document.createElement('div');
+    document.body.appendChild(layer);
+    Object.defineProperties(layer, { clientWidth: { value: 400 }, clientHeight: { value: 150 } });
+    vi.spyOn(layer, 'getBoundingClientRect').mockReturnValue(new DOMRect(500, 300, 200, 75));
+    const h = mountGesture({ postId: '7', feedbackLayer: { current: layer } });
+    tapAt(h, 620, 310);
+    tapAt(h, 620, 310);
+    const burst = layer.querySelector<HTMLElement>('[data-tap-reaction-burst]')!;
+    expect(burst.style.position).toBe('absolute');
+    expect(burst.style.left).toBe('240px');
+    expect(burst.style.top).toBe('75px');
+    expect(document.querySelectorAll('[data-tap-reaction-burst]')).toHaveLength(1);
+  });
+
   it('opens navigable text on release without reserving central multi-taps', () => {
     const onSingleTap = vi.fn();
     const h = mountGesture({ postId: '7', singleTapOnly: true, enableLongPress: false, onSingleTap });

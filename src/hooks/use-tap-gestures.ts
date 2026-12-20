@@ -68,6 +68,8 @@ export interface UseTapGesturesOptions {
   postId?: string | number;
   /** Feed posts reserve only their central area for multi-tap reactions. */
   reactionArea?: 'center' | 'surface';
+  /** Keep feedback attached to a moving media surface. */
+  feedbackLayer?: React.RefObject<HTMLElement | null>;
   /** Navigable text opens on release; multi-tap reactions belong to its media. */
   singleTapOnly?: boolean;
   /**
@@ -123,6 +125,7 @@ function isSecondaryButton(event: React.PointerEvent) {
 export function useTapGestures({
   postId,
   reactionArea = 'surface',
+  feedbackLayer,
   singleTapOnly = false,
   touchLadder = false,
   onSingleTap,
@@ -357,7 +360,7 @@ export function useTapGestures({
         const preferred = !!from.finger;
         const reaction = getDoubleTapReaction();
         pendingReaction.current = reaction;
-        emitTapReactionFeedback(id, reaction, point);
+        emitTapReactionFeedback(id, reaction, point, feedbackLayer?.current);
         tapTimer.current = setTimeout(() => {
           tapTimer.current = null;
           taps.current = 0;
@@ -372,11 +375,11 @@ export function useTapGestures({
       taps.current = 0;
       // The Love feedback replaces the in-flight one in the renderer; when tap
       // two already drew the heart there is nothing to replace.
-      if (pendingReaction.current !== 'love') emitTapReactionFeedback(id, 'love', point);
+      if (pendingReaction.current !== 'love') emitTapReactionFeedback(id, 'love', point, feedbackLayer?.current);
       pendingReaction.current = null;
       emitTapReaction(id, 'love', point);
     },
-    [disabled, id, singleTapOnly, onSingleTap, onUndoSingleTap, reset, endSpeedHold],
+    [disabled, id, feedbackLayer, singleTapOnly, onSingleTap, onUndoSingleTap, reset, endSpeedHold],
   );
 
   const onPointerCancel = useCallback(() => {

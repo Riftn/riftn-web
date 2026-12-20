@@ -2343,7 +2343,9 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, postCre
     setTimeout(() => { speedHoldReleaseRef.current = false; }, 400);
   }, []);
 
+  const tapLayer = useRef<HTMLDivElement>(null);
   const tapGestures = useTapGestures({
+    feedbackLayer: tapLayer,
     onHoldStart: video.isAudio || liveFeedPreview ? undefined : startSpeedHold,
     onHoldEnd: endSpeedHold,
     postId: video.id,
@@ -2878,6 +2880,9 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, postCre
         onBlur={() => setIsFocused(false)}
       >
         <div data-video-picture className={splitControls ? "absolute inset-x-0 top-0 bottom-[47px]" : "contents"}>
+        {!postPage && !isImmersive && !isFullscreen && !hideActions && !video.isAudio && !isContentGated && !liveFeedPreview && (
+          <div ref={tapLayer} aria-hidden="true" className="pointer-events-none absolute inset-0 z-30 overflow-hidden" />
+        )}
         {(wideAmbient || letterboxedFeed) && <WideAmbientFill videoRef={videoRef} thumbnail={thumbnail || undefined} live={ownsVideoElement} />}
         {/* Mature warning sits outermost: revealing it falls through to
             whatever gate the post actually has, rather than replacing it. */}

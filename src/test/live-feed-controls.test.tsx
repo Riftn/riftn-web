@@ -22,6 +22,23 @@ afterEach(() => { closeLiveMini(); cleanup(); vi.restoreAllMocks(); vi.unstubAll
 const urls = ['https://live.dehub.io/example/index.m3u8'];
 
 describe('live feed controls', () => {
+  it('keeps hearts and their values inside the reacting preview alongside other lives', () => {
+    const { container } = render(<>
+      <LiveFeedPreview urls={urls} />
+      <button data-live-like />
+      <LiveFeedPreview urls={urls} selfReaction={{ type: 'HEART', weight: 14, nonce: 1 }} />
+    </>);
+    const [first, second] = container.querySelectorAll('video');
+    const layer = second.parentElement!.querySelector('[data-live-reaction-layer]')!;
+    expect(layer.classList.contains('overflow-hidden')).toBe(true);
+    expect(layer.classList.contains('pointer-events-none')).toBe(true);
+    expect(layer.querySelector('[data-live-reaction="HEART"]')).not.toBeNull();
+    expect(layer.querySelector('[data-live-reaction-value]')?.textContent).toBe('+14');
+    expect(first.parentElement!.querySelector('[data-live-reaction]')).toBeNull();
+    expect(document.querySelectorAll('[data-live-reaction][data-own]')).toHaveLength(1);
+    expect(layer.querySelector('[data-own]')).not.toBeNull();
+  });
+
   it('hands off a playing preview when opening a profile and leaves a paused preview alone', async () => {
     const handoff = createRef<PreviewAudienceHandoff>();
     const live = { path: '/app/post/123', title: 'Live set', host: 'Host' };
