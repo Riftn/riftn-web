@@ -19,13 +19,38 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import worker from '../../CLOUDFLARE_WORKER_SEO.js';
+import worker, { boardAuthor, publicReplayFile } from '../../CLOUDFLARE_WORKER_SEO.js';
 
 const ROOT = resolve(__dirname, '../..');
 const WORKER = readFileSync(resolve(ROOT, 'CLOUDFLARE_WORKER_SEO.js'), 'utf8');
 const GOOGLEBOT =
   'Mozilla/5.0 (Linux; Android 6.0.1; Nexus 5X Build/MMB29P) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.6478.126 Mobile Safari/537.36 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)';
 const CDN = 'https://dehubcdn.ams3.cdn.digitaloceanspaces.com';
+
+it('links the board service account without treating every reserved path as a profile', () => {
+  expect(boardAuthor('@assistant', '@assistant').url).toBe('https://riftn.com/assistant');
+  expect(boardAuthor('@author', 'some_author').url).toBe('https://riftn.com/some_author');
+  expect(boardAuthor('Settings', 'settings')).not.toHaveProperty('url');
+  expect(boardAuthor('Unknown', '../other')).not.toHaveProperty('url');
+});
+
+it('only exposes public ready CDN replay files, never signed or locked streams', () => {
+  const file = CDN + '/replays/abc-123-even.mp4';
+  const recording = { status: 'ready', url: file };
+  const stream = { status: 'ENDED', recording };
+  const post = { postType: 'live', stream };
+  expect(publicReplayFile(post)).toBe(file);
+  for (const flags of [{ isPrivate: true }, { isHidden: true }, { streamInfo: { isPayPerView: true } },
+    { streamInfo: { isLockContent: true } }, { contentRating: 'mature' }, { plansDetails: ['paid'] }]) {
+    expect(publicReplayFile({ ...post, ...flags })).toBe('');
+  }
+  for (const url of [file + '?signature=temporary', file + '#key', file.replace(CDN, 'https://other.example'),
+    CDN + '/replays/../private.mp4', CDN + '/videos/other.mp4']) {
+    expect(publicReplayFile({ ...post, stream: { ...stream, recording: { ...recording, url } } })).toBe('');
+  }
+  expect(publicReplayFile({ ...post, stream: { ...stream, status: 'LIVE' } })).toBe('');
+  expect(publicReplayFile({ ...post, stream: { recording: { ...recording, status: 'processing' } } })).toBe('');
+});
 const LOGO = 'https://aigxuutjaqsywioxjefr.supabase.co/storage/v1/object/public/logo/new_logo_Dehub.jpg';
 
 /** ASSETS as a directory: public/ on disk, 404 for anything missing. */
@@ -374,6 +399,29 @@ describe('video post', () => {
     expect(video.contentUrl).toBe(`${CDN}/videos/6126.mp4`);
     expect(html).toContain('<video');
     expect(html).not.toContain('dh-byline');
+  });
+
+  it('identifies the same public replay in the player and broadcast markup', async () => {
+    const url = CDN + '/replays/public-6126.mp4';
+    const record = {
+      ...RECORD, postType: 'live', videoUrl: undefined,
+      stream: { status: 'ENDED', startedAt: '2026-09-01T00:24:28Z', endedAt: '2026-09-01T01:00:00Z',
+        recording: { status: 'ready', url } },
+    };
+    const replayPage = fnPage({
+      title: 'Weekend replay', description: 'Live session', url: URL_, image: CDN + '/images/6126.jpg',
+      jsonLd: { '@context': 'https://schema.org', '@type': 'Article', headline: 'Weekend replay' },
+    });
+    stubUpstream((request) => {
+      if (request.pathname.endsWith('/ssr-seo')) return replayPage;
+      if (request.pathname === '/api/nft_info/6126') return { result: record };
+      if (request.pathname === '/api/feed') return { result: [] };
+      return undefined;
+    });
+    const html = await (await crawl(URL_)).text();
+    expect(html).toContain('<source src="' + url + '"');
+    expect(html).toContain('"contentUrl":"' + url + '"');
+    expect(html).toContain('"mainEntityOfPage":"' + URL_ + '"');
   });
 
   it('leaves an image post without a player', async () => {

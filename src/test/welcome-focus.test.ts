@@ -1,6 +1,6 @@
 import { fireEvent, renderHook } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
-import { useWelcomeFocus, watchPhoneWelcome } from '@/hooks/use-welcome-focus';
+import { isPhoneWelcome, isWelcomeFocused, useWelcomeFocus, watchPhoneWelcome } from '@/hooks/use-welcome-focus';
 import { HomeFeed } from '@/lib/home-feed-code';
 import { HomePage, preloadHomePage } from '@/lib/home-page-code';
 
@@ -9,6 +9,25 @@ afterEach(() => {
   delete document.documentElement.dataset.phoneWelcome;
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
+});
+
+it.each([
+  ['/?hl=es', true], ['/?hl=tr', true], ['/?hl=pt-BR', true],
+  ['/?hl=es&post=42', false], ['/?hl=es#post', false], ['/explore?hl=es', false],
+  ['/?ref=share', false], ['/?hl=es&hl=tr', false],
+] as const)('matches welcome coverage on %s', (url, covered) => {
+  const previous = location.href;
+  try {
+    history.replaceState(null, '', url);
+    vi.stubGlobal('IntersectionObserver', class {});
+    vi.stubGlobal('innerWidth', 1440);
+    document.documentElement.dataset.phoneWelcome = 'on';
+    document.documentElement.dataset.feedLoading = 'on';
+    expect(isPhoneWelcome()).toBe(covered);
+    expect(isWelcomeFocused()).toBe(covered);
+  } finally {
+    history.replaceState(null, '', previous);
+  }
 });
 
 it('waits through unrelated taps and handles a phone dismissal before or after mount', async () => {

@@ -327,6 +327,7 @@ export function HomeIntroPanel({
             <button
               type="button"
               onClick={onDismiss}
+              data-dismiss-welcome
               aria-label={_copy("copy.3e3d1516d18f", { defaultValue: "Dismiss welcome" })}
               data-on-media
               /* Same dark glass as the "// type" tag beside it: the hero art
