@@ -2907,7 +2907,7 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, postCre
           />
         ) : /* Combo PPV + Holdings Locked */ isComboLocked ? (
           <>
-            <GatePreview src={thumbnail} className="w-full h-full object-cover rounded-lg" />
+            <GatePreview src={thumbnail} className="w-full h-full object-cover rounded-lg blur-lg" />
             <div 
               data-gate-overlay
               data-keep-dark
@@ -2941,7 +2941,7 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, postCre
           </>
         ) : isPPVLocked ? (
           <>
-            <GatePreview src={thumbnail} className="w-full h-full object-cover" />
+            <GatePreview src={thumbnail} className="w-full h-full object-cover blur-lg" />
             <div 
               data-gate-overlay
               data-keep-dark

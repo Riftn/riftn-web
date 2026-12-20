@@ -14,14 +14,13 @@ export function deletedDmLine(m: DmMessage, opened = m.destruct?.marker ? m.dest
   };
 }
 
-// Ordinary deletes leave no row. Only an opened private attachment has a receipt.
 export function deleteDmLines(
-  items: DmMessage[], ids: ReadonlySet<string>, opened?: DmDestruct,
+  items: DmMessage[], ids: ReadonlySet<string>, remove: boolean, opened?: DmDestruct | null,
 ): DmMessage[] {
-  return items.filter(m => opened || !ids.has(m._id)).map(m => {
-    if (opened && ids.has(m._id)) return deletedDmLine(m, opened);
+  return items.filter(m => !remove || !ids.has(m._id)).map(m => {
+    if (ids.has(m._id)) return deletedDmLine(m, opened);
     if (!m.replyTo || !ids.has(m.replyTo._id)) return m;
-    const replyTo = opened ? {
+    const replyTo = opened && !remove ? {
       _id: m.replyTo._id, sender: m.replyTo.sender, msgType: m.replyTo.msgType,
       content: '', mediaUrls: [], voiceDuration: null, destruct: { ...opened, marker: true },
     } : null;

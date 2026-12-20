@@ -21,16 +21,17 @@ export function messageHistoryItems(pages: MessagePage[]): DmMessage[] {
   });
 }
 
-/** Hide old deletion rows and quotes without changing server pagination offsets. */
-export function visibleDmLines(pages: MessagePage[], removedIds: ReadonlySet<string>): DmMessage[] {
-  const removed = new Set(removedIds);
+/** Redact stale copies and quotes before display, keeping server pagination intact. */
+export function visibleDmLines(pages: MessagePage[], removedIds: ReadonlySet<string>, deletedIds?: ReadonlySet<string>): DmMessage[] {
+  const deleted = new Set(deletedIds);
   for (const page of pages) {
     for (const m of page.items) {
-      if (m.isDeleted && !m.destruct?.marker) removed.add(m._id);
+      if (m.isDeleted && !m.destruct?.marker) deleted.add(m._id);
     }
   }
   const items = messageHistoryItems(pages);
-  return removed.size ? deleteDmLines(items, removed) : items;
+  const visible = removedIds.size ? deleteDmLines(items, removedIds, true) : items;
+  return deleted.size ? deleteDmLines(visible, deleted, false) : visible;
 }
 
 /** A full head with no overlap needs ordinary pagination to recover a burst. */

@@ -27,34 +27,39 @@ describe('mergeDmLine', () => {
 
 describe('DM deletion', () => {
   const line = {
-    ...mine, content: 'private', mediaUrls: [{ url: 'private' }], encMedia: { key: 'private' },
+    ...mine, _id: 'server-1', content: 'private', mediaUrls: [{ url: 'private' }], encMedia: { key: 'private' },
     original: { content: 'private' }, replyTo: { _id: 'other', content: 'private' },
   } as unknown as DmMessage;
   const ids = new Set([line._id]);
   const reply = { ...mine, _id: 'reply', content: 'ok', replyTo: line } as unknown as DmMessage;
 
-  it('removes ordinary deletes and their quotes, including bulk and repeated deletes', () => {
-    const deleted = deleteDmLines([line, reply], ids);
-    expect(deleted).toEqual([{ ...reply, replyTo: null }]);
-    expect(deleteDmLines(deleted, ids)).toEqual(deleted);
-    expect(deleteDmLines([line, reply], new Set([line._id, reply._id]))).toEqual([]);
+  it('keeps one safe marker across echoes and late uploads', () => {
+    const deleted = deleteDmLines([line, reply], ids, false);
+    expect(deleted).toHaveLength(2);
+    expect(deleted[0]).toMatchObject({ _id: line._id, author: 'me', isDeleted: true, content: '', mediaUrls: [] });
+    expect(deleted[1]).toMatchObject({ content: 'ok', replyTo: null });
+    expect(JSON.stringify(deleted)).not.toContain('private');
+    expect(deleteDmLines(deleted, ids, false)).toEqual(deleted);
+    expect(mergeDmLine(deleted[0], line)).toEqual(deleted[0]);
   });
 
-  it('hides stale uploads and old deleted rows across pages without changing offsets', () => {
-    const gone = { ...line, _id: 'gone', isDeleted: true };
+  it('redacts stale copies across pages while local hiding still removes the row', () => {
     const pages = [
       { items: [line, reply], totalCount: 3, hasMore: true },
-      { items: [gone], totalCount: 3, hasMore: true },
+      { items: [{ ...line, isDeleted: true }], totalCount: 3, hasMore: true },
     ];
+    const visible = visibleDmLines(pages, new Set());
+    expect(visible).toHaveLength(2);
+    expect(visible[0]).toMatchObject({ isDeleted: true, content: '', mediaUrls: [] });
+    expect(JSON.stringify(visible)).not.toContain('private');
+    expect(visibleDmLines([pages[0]], new Set(), ids)).toEqual(visible);
     expect(visibleDmLines(pages, ids)).toEqual([{ ...reply, replyTo: null }]);
     expect(nextMessagePage(pages)).toBe(2 / 30);
   });
 
-  it('preserves the opened receipt and sanitized quote until explicitly deleted', () => {
-    const opened = deleteDmLines([line, reply], ids, { mode: 'view', kind: 'image' });
-    expect(visibleDmLines([{ items: opened, totalCount: 2, hasMore: false }], new Set())).toEqual(opened);
-    expect(mergeDmLine(opened[0], line)).toEqual(opened[0]);
-    expect(deleteDmLines(opened, ids)).toEqual([{ ...reply, replyTo: null }]);
+  it('hides for me and keeps the opened photo marker distinct', () => {
+    expect(deleteDmLines([line], ids, true)).toEqual([]);
+    const opened = deleteDmLines([line, reply], ids, false, { mode: 'view', kind: 'image' });
     expect(opened[0].destruct?.marker).toBe(true);
     expect(opened[1].replyTo?.destruct?.marker).toBe(true);
     expect(JSON.stringify(opened)).not.toContain('private');
