@@ -100,6 +100,7 @@
           // Ordinary app routes still fetch the feed layout alongside the
           // shared entry, even though full-screen chat can now skip it.
           var appLayoutCode = "__APP_LAYOUT_CODE__";
+          var sidebarCode = "__SIDEBAR_CODE__";
           var bottomNavCode = "__BOTTOM_NAV_CODE__";
           if (Array.isArray(appLayoutCode) && Array.isArray(bottomNavCode) &&
               !window.matchMedia('(min-width: 1024px)').matches) {
@@ -126,13 +127,15 @@
             window.__preloadRouteCode = function () { want(own); };
           } else if (Array.isArray(appLayoutCode) && !(conn && conn.saveData) && !/^\/(?:docs|guides)(?:\/|$)/.test(location.pathname)) {
             window.__preloadRouteCode = function () {
-              if (!withHome) return want(appLayoutCode);
+              var layout = document.documentElement.dataset.phoneWelcome === 'on' || !Array.isArray(sidebarCode)
+                ? appLayoutCode : appLayoutCode.concat(sidebarCode);
+              if (!withHome) return want(layout);
               // Read at dispatch, after the inline welcome script has run.
               // Match isWelcomeFocused in src/hooks/use-welcome-focus.ts.
               var desktop = window.matchMedia('(min-width: 1024px)').matches;
               var covered = document.documentElement.dataset.feedLoading === 'on' &&
                 location.pathname === '/' && !location.search && !location.hash && desktop;
-              var files = appLayoutCode.concat(homeCode);
+              var files = layout.concat(homeCode);
               // Keep hint creation and compilation from landing in one phone
               // frame. The actual route imports never wait for these hints.
               if (document.documentElement.dataset.phoneWelcome === 'on') return want(files, 12);
@@ -141,7 +144,7 @@
                 return want(files);
               }
               // Prioritize layout and bound the work of each preload burst.
-              want(files, 32, appLayoutCode.length);
+              want(files, 32, layout.length);
             };
           }
           var slug = location.pathname.match(/^\/app\/post\/([a-z0-9-]+)\/?$/i);
