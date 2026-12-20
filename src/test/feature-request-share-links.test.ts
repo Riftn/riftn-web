@@ -13,8 +13,18 @@ const read = (p: string) => readFileSync(resolve(ROOT, p), 'utf8');
 describe('feature request share links', () => {
   it('shares a request as its board link, not as a post', () => {
     const page = read('src/pages/app/FeaturesPage.tsx');
-    expect(page).toContain('shareUrl={dehubLinkFor.featureRequest(feature.id)}');
+    expect(page).toMatch(/shareUrl=\{feature\.is_private === false && !privacyMutation\.isPending\s*\? dehubLinkFor\.featureRequest\(feature\.id\)\s*: null\}\s*allowDmShareUrl/);
     expect(read('src/lib/dehub-links.ts')).toContain('/build?feature=${encodeURIComponent(id)}');
+  });
+
+  it('opts public request links into DMs and hides sharing when the link is null', () => {
+    const bar = read('src/components/app/cards/ActionBar.tsx');
+    expect(bar).toContain('allowDmShareUrl = false');
+    expect(bar).toContain('isPublicPost && allowDmShareUrl ? shareUrl : undefined');
+    expect(bar).toContain('!!dmShareUrl || (typeof tokenId');
+    expect(bar).toMatch(/<ShareToDmModal[^>]+url=\{dmShareUrl \?\?/);
+    expect(bar).toContain('shareUrl !== null && <button');
+    expect(bar).toContain('shareUrl !== null && (stage ?');
   });
 
   it('pins the request for either query name', () => {

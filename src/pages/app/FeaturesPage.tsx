@@ -786,7 +786,10 @@ function FeatureCard({
             postId={feature.id}
             // A request is not a post: share its own board link, and drop the
             // bookmark / pin / info buttons, which only know /app/post/<id>.
-            shareUrl={dehubLinkFor.featureRequest(feature.id)}
+            shareUrl={feature.is_private === false && !privacyMutation.isPending
+              ? dehubLinkFor.featureRequest(feature.id)
+              : null}
+            allowDmShareUrl
             hideUtility
             className="p-0"
             onComment={() => setShowComments(prev => !prev)}
