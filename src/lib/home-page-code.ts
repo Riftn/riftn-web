@@ -1,5 +1,5 @@
 import { lazyWithRetry } from '@/lib/lazy-with-retry';
-import { isWelcomeFocused } from '@/hooks/use-welcome-focus';
+import { isPhoneWelcome, isWelcomeFocused } from '@/hooks/use-welcome-focus';
 import { HomeFeed } from '@/lib/home-feed-code';
 
 /**
@@ -11,10 +11,9 @@ import { HomeFeed } from '@/lib/home-feed-code';
  */
 export const HomePage = lazyWithRetry(() => import('@/pages/app/HomePage'));
 export async function preloadHomePage() {
-  // The first desktop welcome screen already renders FeedBodySkeleton.
-  // Keep the full feed ready before first paint everywhere it is visible.
+  // The phone welcome page mounts its own Moments row above the posts.
   const page = HomePage.preload();
-  if (isWelcomeFocused()) return page;
+  if (isWelcomeFocused() || isPhoneWelcome()) return page;
   const [ready] = await Promise.all([page, HomeFeed.preload()]);
   return ready;
 }
