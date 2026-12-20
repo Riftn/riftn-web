@@ -115,6 +115,9 @@ export interface BaseFeedItem {
  * Text post content
  */
 export interface TextPost extends BaseFeedItem {
+  isPPV?: boolean;
+  ppvPrice?: number;
+  ppvCurrency?: string;
   allowLyricSongs?: boolean;
   articleBody?: string;
   /** An article's readable URL: /app/post/<articleSlug> (first ten words of its title). */

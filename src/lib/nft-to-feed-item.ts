@@ -2,6 +2,7 @@
  * Shared NFT → FeedItem mapper
  * Used by bookmarks, notifications, and anywhere we need to convert raw DeHubNFT to renderable feed cards.
  */
+import { isPaidPost, paidPostFields } from '@/lib/paid-post';
 import { isReelVideo } from '@/lib/profile-reel';
 import { buildAvatarUrl, buildImageUrl, buildVideoUrl, buildHlsUrl, buildFeedImageUrls } from '@/lib/media-url';
 import { duetOfPost } from '@/lib/duet';
@@ -75,8 +76,8 @@ function mapNFTToVideoItem(nft: DeHubNFT): VideoItem {
     likeCount: resolveLikeCount(nft),
     dislikeCount: resolveDislikeCount(nft),
     commentCount: nft.commentCount || nft.comment_count || 0,
-    isPPV: nft.is_ppv ?? false,
-    ppvPrice: nft.ppv_price,
+    isPPV: isPaidPost(nft),
+    ppvPrice: nft.ppv_price ?? nft.streamInfo?.payPerViewAmount,
     ppvPreviewReady: nft.ppvPreview?.ready === true,
     ppvCurrency: nft.ppv_currency || nft.streamInfo?.payPerViewTokenSymbol || 'DHB',
     isW2E: nft.is_w2e ?? false,
@@ -175,6 +176,7 @@ function mapNFTToTextPost(nft: DeHubNFT): TextPost {
   return {
     id,
     type: 'post',
+    ...paidPostFields(nft),
     articleBody: nft.articleBody,
     title: nft.articleBody ? (nft.name || '').trim() || undefined : undefined,
     articleSlug: (nft as any).articleSlug,

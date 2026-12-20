@@ -1,3 +1,4 @@
+import { isPaidPost, paidPostFields, paidPostForViewer } from '@/lib/paid-post';
 import { peekPendingChatLink, setPendingChatLink } from '@/lib/chat-message-link-core';
 import { isReelVideo } from '@/lib/profile-reel';
 import { liveShareCopy } from '../../../server/live-share-copy.js';
@@ -533,6 +534,7 @@ function toTextPost(nft: DeHubNFT): TextPost {
     shopLinks: (nft as any).shopLinks,
     shopListingCount: (nft as any).shopListingCount,
     type: 'post',
+    ...paidPostFields(nft),
     createdAt: timestamp || '',
     views,
     status: nft.status,
@@ -1187,7 +1189,8 @@ function SinglePostPageContent({ inOverlay = false, overrideId, detailsOnly = fa
     scrollDocumentTo(0);
   }, [id, inOverlay]);
 
-  const { data: post, isLoading, isFetching } = useQuery({
+  const paidViewer = walletAddress?.toLowerCase() || '';
+  const { data: post, isLoading, isFetching, refetch: refreshPost } = useQuery({
     queryKey: ['single-post', id],
     queryFn: async () => {
       // What we're already showing: the seed the feed card wrote on click, the
@@ -1212,7 +1215,13 @@ function SinglePostPageContent({ inOverlay = false, overrideId, detailsOnly = fa
         // such a response is what flipped a liked post to unliked one second
         // after opening it. Counts still come from the response; only the
         // per-viewer flags are carried over.
-        const merged = mergeViewerState(normalizedNft, shown);
+        const engagement = mergeViewerState(normalizedNft, shown);
+        // An anonymous refresh may retain likes, never a previous buyer's access.
+        const merged = isPaidPost(normalizedNft) ? {
+          ...engagement, paidViewer,
+          isOwner: nft.isOwner === true,
+          isUnlocked: nft.isUnlocked === true,
+        } : engagement;
         // The comments under the post read the same record by ['nft-info'];
         // without this they asked for it a second time once they mounted.
         if (queryClient.getQueryData(['nft-info', nftId]) === undefined) {
@@ -1293,6 +1302,8 @@ function SinglePostPageContent({ inOverlay = false, overrideId, detailsOnly = fa
     // coming back to the tab asks again, so an old "not live" answer can't stick.
     staleTime: (query) => {
       if (!inOverlay && !detailsOnly && opensLiveRoom(location.pathname, location.state)) return 0;
+      const cached = query.state.data;
+      if (cached && isPaidPost(cached) && paidPostForViewer(cached, paidViewer) !== cached) return 0;
       const stream = (query.state.data as any)?.stream;
       return stream && !hasStreamEnded(stream) ? 0 : 5 * 60 * 1000;
     },
@@ -1308,6 +1319,7 @@ function SinglePostPageContent({ inOverlay = false, overrideId, detailsOnly = fa
     // response that predates it (both counters are written, not just totalVotes).
     select: (data) => {
       if (!data || !id) return data;
+      data = paidPostForViewer(data, paidViewer);
       // A stream link's votes are cast (and cached) under the post's tokenId.
       const tokenKey = data.tokenId != null ? String(data.tokenId) : undefined;
       const cached = getVoteCache(id) ?? (tokenKey && tokenKey !== id ? getVoteCache(tokenKey) : null);
@@ -1315,6 +1327,13 @@ function SinglePostPageContent({ inOverlay = false, overrideId, detailsOnly = fa
       return applyVoteStateToNFT(data, cached);
     },
   });
+
+  const previousViewer = useRef(paidViewer);
+  useEffect(() => {
+    const changed = previousViewer.current !== paidViewer;
+    previousViewer.current = paidViewer;
+    if (changed && id && paidViewer && post && isPaidPost(post)) void refreshPost();
+  }, [paidViewer, id, post, refreshPost]);
 
   // An article opened by its number (/app/post/7074, /post/7074) moves to its
   // readable address in place: same page, no reload, ?ref and ?comment kept.

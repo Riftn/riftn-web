@@ -7,6 +7,7 @@
  * @module hooks/use-dehub-feed
  */
 
+import { isPaidPost } from '@/lib/paid-post';
 import { useMemo } from 'react';
 import { useInfiniteQuery, useQuery, useQueryClient } from '@tanstack/react-query';
 import { mergeLiveCounts } from '@/lib/live-counts';
@@ -173,8 +174,8 @@ export function mapNFTToVideoItem(nft: DeHubNFT, index: number): VideoItem {
   const commentCount = nft.commentCount || nft.comment_count || 0;
 
   // Map content access fields from API
-  const isPPV = nft.is_ppv ?? false;
-  const ppvPrice = nft.ppv_price;
+  const isPPV = isPaidPost(nft);
+  const ppvPrice = nft.ppv_price ?? nft.streamInfo?.payPerViewAmount;
   const ppvCurrency = nft.ppv_currency || nft.streamInfo?.payPerViewTokenSymbol || 'DHB';
   const isW2E = nft.is_w2e || nft.streamInfo?.isAddBounty || false;
   const isLocked = nft.is_locked ?? false;

@@ -1,3 +1,4 @@
+import { paidPostFields } from '@/lib/paid-post';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { duetOfPost } from '@/lib/duet';
 import { useEffect, useState } from 'react';
@@ -186,6 +187,7 @@ function mapNFTToTextPost(nft: DeHubNFT): TextPost {
   return {
     id,
     type: 'post',
+    ...paidPostFields(nft),
     contentRating: nft.contentRating,
     mediaDescriptions: nft.mediaDescriptions,
     layout: nft.layout,
@@ -376,7 +378,6 @@ export function useBookmarks(type: BookmarkType = 'all', searchQuery: string = '
   // For PPV tab, mark all as unlocked (they're all purchased).
   // For other tabs, only unlock PPV items the user has actually purchased.
   feedItems = feedItems.map(item => {
-    if (item.type === 'post') return item;
     const isPPVItem = ('isPPV' in item && item.isPPV);
     if (!isPPVItem) return item;
     

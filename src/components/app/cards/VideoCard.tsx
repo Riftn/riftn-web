@@ -186,7 +186,7 @@ import { isVideoAccessExpiring, useResumeAcrossRefresh, useVideoAccess, videoNee
 const SubscriberGateDrawer = lazy(() =>
   import('./SubscriberGateDrawer').then((m) => ({ default: m.SubscriberGateDrawer }))
 );
-import { isTokenUnlocked, markTokenUnlocked } from '@/lib/unlocked-tokens-store';
+import { usePostUnlock } from '@/hooks/use-post-unlock';
 import { PostUtilityMenuItems } from './PostUtilityMenuItems';
 import { RemixMenuItems } from './LazyRemixMenuItems';
 import { DuetCredit } from './DuetCredit';
@@ -348,6 +348,7 @@ interface MobileCreatorInfoProps {
   lockedChainId?: number;
   chainId?: number;
   onUnlocked?: () => void;
+  onHoldingsVerified?: () => void;
   /**
    * Phone post page: the Stage creator row (followers + Follow). The menu is
    * in the post panel, so it is not drawn here.
@@ -380,6 +381,7 @@ function MobileCreatorInfo({
   lockedChainId,
   chainId,
   onUnlocked,
+  onHoldingsVerified,
   stage = false,
 }: MobileCreatorInfoProps) {
   const { t: _copy } = _useCopy();
@@ -675,7 +677,7 @@ function MobileCreatorInfo({
                   currency={lockedCurrency || 'DHB'}
                   tokenAddress={lockedTokenAddress}
                   chainId={lockedChainId}
-                  onUnlocked={() => { setShowLockedDrawer(false); onUnlocked?.(); }}
+                  onUnlocked={() => { setShowLockedDrawer(false); onHoldingsVerified?.(); }}
                 />
               )}
             </div>
@@ -910,7 +912,7 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, postCre
   const boosted = useBoostedPost();
   const queryClient = useQueryClient();
   const profileFeed = useProfileFeedContext();
-  const { walletAddress, openLoginModal } = useAuth();
+  const { walletAddress, openLoginModal, isLoading: authLoading, isAuthenticated } = useAuth();
   const dropZone = useOptionalGlobalDropZone();
   const { selfReaction, sendLiveReaction } = useLiveReaction(video.liveStreamId, !!video.isLivePost && !!video.isLiveNow);
   // Deep Current is the one power spent on somebody ELSE's post, so it is
@@ -932,9 +934,8 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, postCre
   // Slow-network / Data-Saver mode: suppress autoplay and video preloading so a
   // metered connection isn't spent fetching 50MB clips the user hasn't asked for.
   const { liteMode } = useConnectionQuality();
-  const isOwnPost = !!video.isOwner || !!(
-    walletAddress && video.creatorId?.toLowerCase() === walletAddress.toLowerCase()
-  );
+  const access = usePostUnlock(video, walletAddress, isAuthenticated && !authLoading);
+  const isOwnPost = access.own;
   useOwnPostForAcronyms(video.id, isOwnPost, video.title ?? '', video.description ?? '');
   const { blockAuthor } = useBlockAuthor();
   const { muteAuthor } = useMuteAuthor();
@@ -1265,16 +1266,13 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, postCre
     };
   }, []);
 
-  const [locallyUnlocked, setLocallyUnlocked] = useState(false);
-  const [locallySubscribed, setLocallySubscribed] = useState(false);
   const [showSubDrawer, setShowSubDrawer] = useState(false);
-  const storedUnlocked = isTokenUnlocked(video.id);
-  const canBypassGating = !!(isOwnPost || video.isOwner || video.isUnlocked || locallyUnlocked || storedUnlocked);
+  const canBypassGating = isOwnPost || access.unlocked;
   const isPPVLocked = !!video.isPPV && !canBypassGating;
   const isBountyLocked = false; // W2E content is free to watch; bounty rewards first X viewers/commenters
-  const isHoldingsLocked = isHoldGated(video.isLocked, video.lockedPrice) && !canBypassGating;
+  const isHoldingsLocked = isHoldGated(video.isLocked, video.lockedPrice) && !canBypassGating && !access.held;
   // A separate gate: subscribe to this creator, rather than own a token.
-  const isSubGated = isSubscriberGated(video.subscriberPlans, !!isOwnPost || !!video.isOwner || locallySubscribed);
+  const isSubGated = isSubscriberGated(video.subscriberPlans, isOwnPost || access.subscribed);
   // Cheapest plan a reader can actually buy. The price lives on the plan's
   // chain entry, not on `plan.price` — that field does not exist on this
   // payload, and reading it gave NaN, which formatCompact renders as "0".
@@ -2907,7 +2905,7 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, postCre
           />
         ) : /* Combo PPV + Holdings Locked */ isComboLocked ? (
           <>
-            <GatePreview src={thumbnail} className="w-full h-full object-cover rounded-lg" />
+            <GatePreview src={thumbnail} className="w-full h-full object-cover rounded-lg blur-lg" />
             <div 
               data-gate-overlay
               data-keep-dark
@@ -2941,7 +2939,7 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, postCre
           </>
         ) : isPPVLocked ? (
           <>
-            <GatePreview src={thumbnail} className="w-full h-full object-cover" />
+            <GatePreview src={thumbnail} className="w-full h-full object-cover blur-lg" />
             <div 
               data-gate-overlay
               data-keep-dark
@@ -3722,9 +3720,9 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, postCre
             lockedTokenAddress={video.lockedTokenAddress}
             lockedChainId={video.lockedChainId}
             chainId={video.chainId}
+            onHoldingsVerified={access.confirmHoldings}
             onUnlocked={() => {
-              setLocallyUnlocked(true);
-              markTokenUnlocked(video.id);
+              access.confirmUnlock();
               queryClient.invalidateQueries({ queryKey: ['unified-feed'] });
               queryClient.invalidateQueries({ queryKey: ['dehub-feed'] });
               queryClient.invalidateQueries({ queryKey: ['nft-info', video.id] });
@@ -4203,8 +4201,7 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, postCre
             chainId={video.chainId}
             onClose={() => setShowPPVDrawer(false)}
             onUnlocked={() => {
-              setLocallyUnlocked(true);
-              markTokenUnlocked(video.id);
+              access.confirmUnlock();
               queryClient.invalidateQueries({ queryKey: ['unified-feed'] });
               queryClient.invalidateQueries({ queryKey: ['dehub-feed'] });
               queryClient.invalidateQueries({ queryKey: ['nft-info', video.id] });
@@ -4306,7 +4303,7 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, postCre
                 creatorName={video.channel}
                 previewPlans={video.subscriberPlans}
                 onSubscribed={() => {
-                  setLocallySubscribed(true);
+                  access.confirmSubscription();
                   setShowSubDrawer(false);
                   queryClient.invalidateQueries({ queryKey: ["unified-feed"] });
                   queryClient.invalidateQueries({ queryKey: ["dehub-feed"] });
@@ -4350,8 +4347,7 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, postCre
                   chainId={video.lockedChainId}
                   onUnlocked={() => {
                     setShowLockedDrawer(false);
-                    setLocallyUnlocked(true);
-                    markTokenUnlocked(video.id);
+                    access.confirmHoldings();
                     queryClient.invalidateQueries({ queryKey: ['unified-feed'] });
                     queryClient.invalidateQueries({ queryKey: ['dehub-feed'] });
                     queryClient.invalidateQueries({ queryKey: ['nft-info', video.id] });

@@ -191,6 +191,11 @@ function textPostToNFT(post: TextPost): Partial<DeHubNFT> {
     mintername: post.author.handle,
     minterAvatarUrl: post.author.avatarSeed,
     minter: post.author.id,
+    is_ppv: post.isPPV,
+    ppv_price: post.ppvPrice,
+    ppv_currency: post.ppvCurrency,
+    isOwner: post.isOwner,
+    isUnlocked: post.isUnlocked,
     status: post.status || 'minted',
     // See videoItemToNFT — the feed carries this already formatted.
     totalViews: parseFormattedCount(post.views),

@@ -19,7 +19,7 @@ import { useAutoOpenComments } from '@/hooks/use-auto-open-comments';
 import { LyricSongs } from './LyricSongs';
 import { useNavigate } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
-import { Globe, UserCheck, BarChart2, Star } from "lucide-react";
+import { Globe, UserCheck, BarChart2, Star, Ticket } from "lucide-react";
 import Link2 from "@/components/ui/cut-icons/link";
 import Flag from "@/components/ui/cut-icons/report";
 import Help from "@/components/ui/cut-icons/help";
@@ -99,7 +99,8 @@ import { TapReactionBurst } from '@/components/app/cards/TapReactionBurst';
 import { VerifyUnlockButton } from './VerifyUnlockButton';
 import { isHoldGated, isSubscriberGated, cheapestSubscriberQuote } from '@/lib/content-gate';
 import { SubscribeFromPrice } from './SubscribeFromPrice';
-import { isTokenUnlocked, markTokenUnlocked } from '@/lib/unlocked-tokens-store';
+import { usePostUnlock } from '@/hooks/use-post-unlock';
+import { PPVDrawerContent } from './LazyPPVDrawerContent';
 import {
   Drawer,
   DrawerContent,
@@ -194,7 +195,7 @@ const PostCardBody = memo(function PostCard({ post, postPage, threadSlot, onOpen
   const queryClient = useQueryClient();
   const profileFeed = useProfileFeedContext();
   const bodyNavigationRef = useRef<HTMLDivElement>(null);
-  const { walletAddress, openLoginModal } = useAuth();
+  const { walletAddress, openLoginModal, isLoading: authLoading, isAuthenticated } = useAuth();
   // Deep Current is the one power spent on somebody ELSE's post, so it is
   // the one row that belongs in this half of the menu. `status.powers` is
   // the authority for whether this account has it — the badge the client
@@ -230,9 +231,8 @@ const PostCardBody = memo(function PostCard({ post, postPage, threadSlot, onOpen
     muteAuthor(post.author.id, post.author.name || post.author.handle || undefined);
   }, [walletAddress, openLoginModal, post.author.id, post.author.name, post.author.handle, muteAuthor]);
 
-  const isOwnPost = !!post.isOwner || !!(
-    walletAddress && post.author.id?.toLowerCase() === walletAddress.toLowerCase()
-  );
+  const access = usePostUnlock(post, walletAddress, isAuthenticated && !authLoading);
+  const isOwnPost = access.own;
   useOwnPostForAcronyms(post.id, isOwnPost, post.rawName ?? post.title ?? '', post.rawDescription ?? post.content ?? '');
 
   // The warning is for whoever is looking at the screen, so it covers the
@@ -246,12 +246,10 @@ const PostCardBody = memo(function PostCard({ post, postPage, threadSlot, onOpen
   // they can grant. A post can carry either, both, or neither.
   const [showLockedDrawer, setShowLockedDrawer] = useState(false);
   const [showSubDrawer, setShowSubDrawer] = useState(false);
-  const [locallyUnlocked, setLocallyUnlocked] = useState(false);
-  const [locallySubscribed, setLocallySubscribed] = useState(false);
-  const storedUnlocked = isTokenUnlocked(post.id);
-  const canBypassGating = !!(isOwnPost || post.isOwner || post.isUnlocked || locallyUnlocked || storedUnlocked);
-  const isLocked = isHoldGated(post.isLocked, post.lockedPrice) && !canBypassGating;
-  const isSubGated = isSubscriberGated(post.subscriberPlans, !!isOwnPost || !!post.isOwner || locallySubscribed);
+  const [showPPVDrawer, setShowPPVDrawer] = useState(false);
+  const isPPVLocked = !!post.isPPV && !isOwnPost && !access.unlocked;
+  const isLocked = isHoldGated(post.isLocked, post.lockedPrice) && !isOwnPost && !access.unlocked && !access.held;
+  const isSubGated = isSubscriberGated(post.subscriberPlans, isOwnPost || access.subscribed);
   // Cheapest plan a reader can actually buy. The price lives on the plan's
   // chain entry, not on `plan.price` — that field does not exist on this
   // payload, and reading it gave NaN, which formatCompact renders as "0".
@@ -415,6 +413,7 @@ const PostCardBody = memo(function PostCard({ post, postPage, threadSlot, onOpen
     quotePolicy: post.quotePolicy,
     isOwner: !!isOwnPost,
     isUnlocked: post.isUnlocked,
+    is_ppv: post.isPPV,
     is_locked: post.isLocked,
     locked_price: post.lockedPrice,
     ...(post.subscriberPlans?.length ? { plansDetails: post.subscriberPlans } : {}),
@@ -581,7 +580,7 @@ const PostCardBody = memo(function PostCard({ post, postPage, threadSlot, onOpen
                 isOwnPost={isOwnPost}
                 canShareToMoment={momentEligible}
                 onBeforeNavigate={() => setShowOptionsDrawer(false)}
-                listenText={!isLocked && !isSubGated && !matureGate.isGated && !contentWarning.hidden
+                listenText={!isPPVLocked && !isLocked && !isSubGated && !matureGate.isGated && !contentWarning.hidden
                   ? [post.title, post.articleBody || post.content].filter(Boolean).join('\n')
                   : undefined}
                 linkText={dehubLinks.length === 0 ? post.content : undefined}
@@ -762,6 +761,13 @@ const PostCardBody = memo(function PostCard({ post, postPage, threadSlot, onOpen
           onReveal={matureGate.reveal}
           description={_copy("copy.5ca2fd8dd3f8", { defaultValue: "The creator marked this post as adult or graphic." })}
         />
+        ) : isPPVLocked ? (
+          <button type="button" data-gate-overlay data-keep-dark
+            className="flex w-full flex-col items-center gap-2 rounded-2xl bg-zinc-900 p-6 text-sm font-semibold text-white"
+            onClick={(event) => { event.stopPropagation(); setShowPPVDrawer(true); }}>
+            <Ticket aria-hidden="true" className="h-6 w-6" />
+            <span>{t('drawers.unlockFor')} <DhbAmount amount={formatCompact(post.ppvPrice)} currency={post.ppvCurrency || 'DHB'} /></span>
+          </button>
         ) : (isLocked || isSubGated) ? (
         <>
         {/* Title stays visible as the headline; only the body is gated. */}
@@ -922,8 +928,8 @@ const PostCardBody = memo(function PostCard({ post, postPage, threadSlot, onOpen
           }}
         />
 
-        {!isLocked && !isSubGated && parseInt(post.id, 10) > 0 && <PollCard tokenId={parseInt(post.id, 10)} postTranslated={isTranslated} />}
-        {!isLocked && !isSubGated && post.hasQuiz && parseInt(post.id, 10) > 0 && <LazyQuizCard tokenId={parseInt(post.id, 10)} />}
+        {!isPPVLocked && !isLocked && !isSubGated && parseInt(post.id, 10) > 0 && <PollCard tokenId={parseInt(post.id, 10)} postTranslated={isTranslated} />}
+        {!isPPVLocked && !isLocked && !isSubGated && post.hasQuiz && parseInt(post.id, 10) > 0 && <LazyQuizCard tokenId={parseInt(post.id, 10)} />}
 
         {/* The creator's Shop board — affiliate links, opened in place. */}
         <ShopBoardLazy tokenId={post.id} links={post.shopLinks} listingCount={post.shopListingCount} variant="inline" />
@@ -1084,6 +1090,15 @@ const PostCardBody = memo(function PostCard({ post, postPage, threadSlot, onOpen
         </DrawerContent>
       </Drawer>
 
+      {isPPVLocked && (
+        <Drawer open={showPPVDrawer} onOpenChange={setShowPPVDrawer}>
+          <PPVDrawerContent open={showPPVDrawer} tokenId={post.id} price={Number(post.ppvPrice ?? 0)}
+            currency={post.ppvCurrency || 'DHB'} creatorAddress={post.author.id} chainId={post.chainId}
+            onClose={() => setShowPPVDrawer(false)} formatCompact={formatCompact}
+            onUnlocked={access.confirmUnlock} />
+        </Drawer>
+      )}
+
       {/* Subscriber sheet. Separate from the hold-gate sheet below because it
           asks a different question and buys a different thing. */}
       {isSubGated && (
@@ -1095,7 +1110,7 @@ const PostCardBody = memo(function PostCard({ post, postPage, threadSlot, onOpen
                 creatorName={post.author.name || post.author.handle}
                 previewPlans={post.subscriberPlans}
                 onSubscribed={() => {
-                  setLocallySubscribed(true);
+                  access.confirmSubscription();
                   setShowSubDrawer(false);
                   queryClient.invalidateQueries({ queryKey: ['unified-feed'] });
                   queryClient.invalidateQueries({ queryKey: ['dehub-feed'] });
@@ -1139,8 +1154,7 @@ const PostCardBody = memo(function PostCard({ post, postPage, threadSlot, onOpen
                   chainId={post.lockedChainId}
                   onUnlocked={() => {
                     setShowLockedDrawer(false);
-                    setLocallyUnlocked(true);
-                    markTokenUnlocked(post.id);
+                    access.confirmHoldings();
                     queryClient.invalidateQueries({ queryKey: ['unified-feed'] });
                     queryClient.invalidateQueries({ queryKey: ['dehub-feed'] });
                   }}

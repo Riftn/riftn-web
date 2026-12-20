@@ -1,3 +1,4 @@
+import { isPaidPost, paidPostFields } from '@/lib/paid-post';
 import { spaceHomeAuthors } from "./spaceHomeAuthors";
 import { isReelVideo } from '@/lib/profile-reel';
 import { isDesktopPointer } from '@/lib/desktop-pointer';
@@ -528,6 +529,12 @@ function nftToFeedItem(pinnedPost: any): FeedItemType {
     return { type: 'video', data: mapToVideoItem(pinnedPost, 0) };
   }
     
+    const paidAccess = {
+      ...paidPostFields(pinnedPost),
+      subscriberPlans: pinnedPost.plansDetails,
+      isOwner: pinnedPost.isOwner,
+      isUnlocked: pinnedPost.isUnlocked,
+    };
     if (nftPostType === 'image' || (pinnedPost.imageUrls && pinnedPost.imageUrls.length > 0 && !pinnedPost.videoUrl)) {
       const imageUrls = buildFeedImageUrls(pinnedPost.imageUrls, undefined, (pinnedPost as { imageSizes?: unknown }).imageSizes);
       const image = imageUrls?.[0] || buildImageUrl(pinnedPost.tokenId, pinnedPost.imageUrl);
@@ -538,6 +545,7 @@ function nftToFeedItem(pinnedPost: any): FeedItemType {
       const imagePost: ImagePost = {
         id,
         type: 'image',
+        ...paidAccess,
         // Load-bearing, not housekeeping. `ImageCard` gates an adult image
         // behind `useMatureGate(post.contentRating)`, and an undefined rating
         // reads as safe — so dropping it here paints a mature image unblurred
@@ -625,7 +633,7 @@ function nftToFeedItem(pinnedPost: any): FeedItemType {
         likeCount: pinnedPost.totalVotes?.for || pinnedPost.like_count || 0,
         dislikeCount: pinnedPost.totalVotes?.against || pinnedPost.dislike_count || 0,
         commentCount: pinnedPost.commentCount || pinnedPost.comment_count || 0,
-        isPPV: pinnedPost.is_ppv ?? false,
+        ...paidAccess,
         isW2E: pinnedPost.is_w2e ?? false,
         isLocked: pinnedPost.is_locked ?? (pinnedPost as any).streamInfo?.isLockContent ?? false,
         lockedPrice: (pinnedPost as any).locked_price ?? (pinnedPost as any).streamInfo?.lockContentAmount,
@@ -642,6 +650,7 @@ function nftToFeedItem(pinnedPost: any): FeedItemType {
       const textPost: TextPost = {
         id,
         type: 'post',
+        ...paidAccess,
         contentRating: pinnedPost.contentRating,
         mediaDescriptions: pinnedPost.mediaDescriptions,
         layout: pinnedPost.layout,
@@ -1398,7 +1407,7 @@ function StandardHomeFeed({ active = true, shuffleKey, isRefreshing, showFilters
   const shortsCandidates = useMemo(() => {
     if (!shortsEnabled || isKidsMode) return [];
     const videos = flattenFeedPages(scrollFeed.data?.pages || [])
-      .filter(item => !item.streamInfo?.isPayPerView);
+      .filter(item => !isPaidPost(item));
     const photos = shortsPhotosOn ? flattenFeedPages(scrollPhotosFeed.data?.pages || []).filter(isShortsPhoto) : [];
     return [...videos, ...photos];
   }, [scrollFeed.data, scrollPhotosFeed.data, shortsEnabled, isKidsMode, shortsPhotosOn]);

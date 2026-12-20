@@ -7,6 +7,7 @@
  * @module hooks/use-unified-feed
  */
 
+import { isPaidPost, paidPostFields } from '@/lib/paid-post';
 import { noteCoAuthors } from '@/lib/co-author-store';
 import { homeRecoveryDelay } from '@/lib/homeRecoveryDelay';
 import { isSignInWall, noteSignInWall } from '@/lib/sign-in-wall';
@@ -161,6 +162,9 @@ export interface UnifiedFeedItem {
   minterAvatarUrl?: string;
   minterAboutMe?: string;
   minterStaked?: number;
+  is_ppv?: boolean;
+  ppv_price?: number;
+  ppv_currency?: string;
   is_w2e?: boolean;
   streamInfo?: {
     allowLyricSongs?: boolean;
@@ -330,7 +334,7 @@ function mapVideoItem(item: UnifiedFeedItem, index: number): VideoItem {
     ? buildAvatarUrl(item.minter, rawAvatarPath) || 'user'
     : 'user';
   
-  const isPPV = item.streamInfo?.isPayPerView ?? false;
+  const isPPV = isPaidPost(item);
   const isW2E = item.streamInfo?.isAddBounty || item.is_w2e || false;
   const isLocked = item.streamInfo?.isLockContent ?? false;
   
@@ -374,9 +378,9 @@ function mapVideoItem(item: UnifiedFeedItem, index: number): VideoItem {
     commentCount: item.commentCount || 0,
     ppvBuyerCount: item.ppvBuyerCount || 0,
     isPPV,
-    ppvPrice: item.streamInfo?.payPerViewAmount,
+    ppvPrice: item.streamInfo?.payPerViewAmount ?? item.ppv_price,
     ppvPreviewReady: item.ppvPreview?.ready === true,
-    ppvCurrency: item.streamInfo?.payPerViewTokenSymbol || 'DHB',
+    ppvCurrency: item.streamInfo?.payPerViewTokenSymbol || item.ppv_currency || 'DHB',
     isW2E,
     isLocked,
     lockedPrice: item.streamInfo?.lockContentAmount,
@@ -488,9 +492,7 @@ function mapImagePost(item: UnifiedFeedItem, index: number): ImagePost {
     reactionCounts: resolveReactionCounts(item),
     ppvBuyerCount: item.ppvBuyerCount || 0,
     createdAt: item.createdAt,
-    isPPV: item.streamInfo?.isPayPerView ?? false,
-    ppvPrice: item.streamInfo?.payPerViewAmount,
-    ppvCurrency: item.streamInfo?.payPerViewTokenSymbol || 'DHB',
+    ...paidPostFields(item),
     isW2E: item.streamInfo?.isAddBounty || item.is_w2e || false,
     isLocked: item.streamInfo?.isLockContent ?? false,
     lockedPrice: item.streamInfo?.lockContentAmount,
@@ -556,6 +558,7 @@ function mapTextPost(item: UnifiedFeedItem, index: number): TextPost {
   return {
     id,
     type: 'post',
+    ...paidPostFields(item),
     author: {
       id: item.minter,
       name: item.minterUser?.displayName || item.minterDisplayName || item.minterUsername || item.mintername || _translateCopy("copy.b764cdc0eab7", { defaultValue: "Unknown" }),

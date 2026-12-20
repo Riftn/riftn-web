@@ -138,7 +138,7 @@ const ComicDeckLazy = lazy(() => import('@/components/app/comic/ComicDeck').then
 const SubscriberGateDrawer = lazy(() =>
   import('./SubscriberGateDrawer').then((m) => ({ default: m.SubscriberGateDrawer }))
 );
-import { isTokenUnlocked, markTokenUnlocked } from '@/lib/unlocked-tokens-store';
+import { usePostUnlock } from '@/hooks/use-post-unlock';
 import {
   Drawer,
   DrawerContent,
@@ -933,7 +933,7 @@ const ImageCardBody = memo(function ImageCard({ post, aboveFold = false, onOpenC
   const [layoutOverride, setLayoutOverride] = useState<'comic' | null | undefined>(undefined);
   const layout = layoutOverride !== undefined ? layoutOverride : post.layout;
   const profileFeed = useProfileFeedContext();
-  const { walletAddress, openLoginModal } = useAuth();
+  const { walletAddress, openLoginModal, isLoading: authLoading, isAuthenticated } = useAuth();
   const registerOptions = stage?.registerOptions;
   const openPostOptions = useCallback(() => {
     if (!walletAddress) { openLoginModal(); return; }
@@ -957,9 +957,8 @@ const ImageCardBody = memo(function ImageCard({ post, aboveFold = false, onOpenC
   // request — and the bump lands on the card's own share counter.
   const { data: linkCopyCount = 0 } = usePostLinkCopyCount(post.id);
   const trackLinkCopy = useTrackPostLinkCopy();
-  const isOwnPost = !!post.isOwner || !!(
-    walletAddress && post.creatorId?.toLowerCase() === walletAddress.toLowerCase()
-  );
+  const access = usePostUnlock(post, walletAddress, isAuthenticated && !authLoading);
+  const isOwnPost = access.own;
   useOwnPostForAcronyms(post.id, isOwnPost, post.title ?? '', editDescription);
   const { blockAuthor } = useBlockAuthor();
   const { muteAuthor } = useMuteAuthor();
@@ -979,16 +978,13 @@ const ImageCardBody = memo(function ImageCard({ post, aboveFold = false, onOpenC
   const postTokenId = parseInt(post.id, 10) || undefined;
 
   // PPV/Bounty/Locked status - bypass for owners & already-unlocked content
-  const [locallyUnlocked, setLocallyUnlocked] = useState(false);
-  const [locallySubscribed, setLocallySubscribed] = useState(false);
   const [showSubDrawer, setShowSubDrawer] = useState(false);
-  const storedUnlocked = isTokenUnlocked(post.id);
-  const canBypassGating = !!(isOwnPost || post.isOwner || post.isUnlocked || locallyUnlocked || storedUnlocked);
+  const canBypassGating = isOwnPost || access.unlocked;
   const isPPV = (post.isPPV || false) && !canBypassGating;
   const isW2E = (post.isW2E || false) && !canBypassGating;
-  const isLocked = isHoldGated(post.isLocked, post.lockedPrice) && !canBypassGating;
+  const isLocked = isHoldGated(post.isLocked, post.lockedPrice) && !canBypassGating && !access.held;
   // A second, independent gate — subscribe to this creator, not own a token.
-  const isSubGated = isSubscriberGated(post.subscriberPlans, !!isOwnPost || !!post.isOwner || locallySubscribed);
+  const isSubGated = isSubscriberGated(post.subscriberPlans, isOwnPost || access.subscribed);
   // Cheapest plan a reader can actually buy. The price lives on the plan's
   // chain entry, not on `plan.price` — that field does not exist on this
   // payload, and reading it gave NaN, which formatCompact renders as "0".
@@ -2017,8 +2013,7 @@ const ImageCardBody = memo(function ImageCard({ post, aboveFold = false, onOpenC
             chainId={post.chainId}
             onClose={() => setShowPPVDrawer(false)}
             onUnlocked={() => {
-              setLocallyUnlocked(true);
-              markTokenUnlocked(post.id);
+              access.confirmUnlock();
               queryClient.invalidateQueries({ queryKey: ['unified-feed'] });
               queryClient.invalidateQueries({ queryKey: ['dehub-feed'] });
               queryClient.invalidateQueries({ queryKey: ['nft-info', post.id] });
@@ -2095,7 +2090,7 @@ const ImageCardBody = memo(function ImageCard({ post, aboveFold = false, onOpenC
                 creatorName={post.username}
                 previewPlans={post.subscriberPlans}
                 onSubscribed={() => {
-                  setLocallySubscribed(true);
+                  access.confirmSubscription();
                   setShowSubDrawer(false);
                   queryClient.invalidateQueries({ queryKey: ["unified-feed"] });
                   queryClient.invalidateQueries({ queryKey: ["dehub-feed"] });
@@ -2139,8 +2134,7 @@ const ImageCardBody = memo(function ImageCard({ post, aboveFold = false, onOpenC
                   chainId={post.lockedChainId}
                   onUnlocked={() => {
                     setShowLockedDrawer(false);
-                    setLocallyUnlocked(true);
-                    markTokenUnlocked(post.id);
+                    access.confirmHoldings();
                     queryClient.invalidateQueries({ queryKey: ['unified-feed'] });
                     queryClient.invalidateQueries({ queryKey: ['dehub-feed'] });
                     queryClient.invalidateQueries({ queryKey: ['nft-info', post.id] });
