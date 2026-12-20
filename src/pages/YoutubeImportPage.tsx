@@ -26,7 +26,7 @@ import { useSurfaceDraft } from '@/hooks/use-surface-draft';
  * fetch to report one.
  */
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Loader2, ArrowDownToLine, Clipboard, CheckCircle2, XCircle, Clock } from "lucide-react";
@@ -165,46 +165,6 @@ export default function YoutubeImportPage() {
    * hit a rate limit while they were away as though it just happened. */
   const seeded = useRef(false);
 
-  /** What the tile says it is doing — short enough for a badge, specific
-   * enough to be worth reading twice. */
-  const statusLabel = useCallback(
-    (job: YoutubeImportStatusResponse): string => {
-      if (job.state === 'cancelled') return t('converter.stopped', 'Stopped');
-      if (job.state === 'completed') {
-        return job.result?.duplicate ? t('converter.statusAlreadyHere') : t('converter.statusImported');
-      }
-      if (job.state === 'failed') return t('converter.statusFailed');
-      if (job.rateLimited && isLive(job)) return t('converter.statusRateLimited');
-      if (job.state === 'active') {
-        if (job.phase === 'processing') return t('converter.statusProcessing');
-        if (job.phase === 'publishing') return t('converter.statusPublishing');
-        return job.percent
-          ? t('converter.statusDownloadingPercent', { percent: job.percent })
-          : t('converter.statusDownloading');
-      }
-      return t('converter.statusQueued');
-    },
-    [t],
-  );
-
-  /** The line under the title. A queued job says why it is queued — "waiting"
-   * with no reason is the state people re-paste a link over. */
-  const statusDetail = useCallback(
-    (job: YoutubeImportStatusResponse): string | null => {
-      if (job.state === 'cancelled') return null;
-      if (job.state === 'failed') return job.failedReason || t('converter.detailFailed');
-      if (job.rateLimited && isLive(job)) {
-        return t('converter.detailRateLimited', { source: sourceLabelFor(job) ?? t('converter.thatSource') });
-      }
-      if (job.state === 'completed') {
-        return job.result?.duplicate ? t('converter.detailDuplicate') : null;
-      }
-      if (job.state === 'active') return null;
-      return t('converter.detailWaiting');
-    },
-    [t],
-  );
-
   const refresh = useCallback(async () => {
     try {
       const jobs = await listYoutubeImports();
@@ -259,7 +219,7 @@ export default function YoutubeImportPage() {
   // a static list, and a tab left open on one should not talk to the API every
   // five seconds forever. Keyed on the boolean rather than on `imports`, since
   // each poll returns a new array and would tear the interval down every time.
-  const hasLive = imports.some(isLive);
+  const hasLive = useMemo(() => imports.some(isLive), [imports]);
   useEffect(() => {
     if (!isAuthenticated || !hasLive) return;
     const id = setInterval(() => void refresh(), 5000);
@@ -328,7 +288,12 @@ export default function YoutubeImportPage() {
     setReviewing(url.trim());
   };
 
-  const stopDownload = async (id: string) => {
+  // Retry needs the current draft and auth prompt, but typing should not rebuild the queue.
+  const retryRef = useRef(queueImport);
+  useLayoutEffect(() => { retryRef.current = queueImport; }, [queueImport]);
+  const retry = useCallback((link: string, kind?: MediaKind) => retryRef.current(link, kind), []);
+
+  const stopDownload = useCallback(async (id: string) => {
     setStopping(current => new Set(current).add(id));
     try {
       await cancelYoutubeImport(id);
@@ -340,17 +305,17 @@ export default function YoutubeImportPage() {
       await refresh();
       setStopping(current => { const next = new Set(current); next.delete(id); return next; });
     }
-  };
+  }, [refresh, t]);
 
-  const handleDismiss = (jobId: string) => {
+  const handleDismiss = useCallback((jobId: string) => {
     const next = new Set(dismissed);
     next.add(jobId);
     setDismissed(next);
     writeDismissed(next);
-  };
+  }, [dismissed]);
 
-  const visible = imports.filter(job => !dismissed.has(String(job.jobId)));
-  const queued = visible.filter(isLive).length;
+  const visible = useMemo(() => imports.filter(job => !dismissed.has(String(job.jobId))), [imports, dismissed]);
+  const queued = useMemo(() => visible.filter(isLive).length, [visible]);
 
   return (
     <>
@@ -536,166 +501,8 @@ export default function YoutubeImportPage() {
         {/* ── The queue ───────────────────────────────────────────────────
             Directly under the box, because it answers the question pressing
             Import asks: where did that go. */}
-        {visible.length > 0 && (
-          <section className="flex flex-col gap-3">
-            <div className="flex items-baseline justify-between gap-3">
-              <h2 className="text-sm font-semibold text-white">{t('converter.queueHeading')}</h2>
-              <p className="text-xs text-zinc-500">
-                {/* `n`, not `count` — i18next treats a `count` variable as a
-                    plural selector and starts looking for `_one`/`_other`
-                    keys that 110 locale files do not have. */}
-                {queued > 0 ? t('converter.queueRunning', { n: queued }) : t('converter.queueIdle')}
-              </p>
-            </div>
-
-            <div className="grid gap-3 sm:gap-4 grid-cols-1 sm:grid-cols-2">
-              {visible.map(job => {
-                const id = String(job.jobId);
-                const tokenId = job.result?.createdTokenId;
-                const percent = job.state === 'completed' ? 100 : job.percent ?? 0;
-                const done = job.state === 'completed' || job.state === 'failed' || job.state === 'cancelled';
-                const detail = statusDetail(job);
-                const thumbnail = thumbnailFor(job);
-                const source = sourceLabelFor(job);
-
-                return (
-                  <div
-                    key={id}
-                    data-page-bento
-                    className="relative flex flex-col bg-zinc-900 rounded-2xl overflow-hidden"
-                  >
-                    <div data-media-scrim className="relative aspect-video bg-zinc-800 overflow-hidden">
-                      {thumbnail && (
-                        <img
-                          src={thumbnail}
-                          alt=""
-                          loading="lazy"
-                          // A channel URL can end in an 11-character tail that
-                          // is not a video id, and a source's own thumbnail
-                          // can expire; hide the broken image rather than
-                          // leave a grey placeholder on the tile.
-                          onError={e => {
-                            (e.currentTarget as HTMLImageElement).style.display = 'none';
-                          }}
-                          className="absolute inset-0 h-full w-full object-cover"
-                        />
-                      )}
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-black/10" />
-
-                      {/* Per-video state, worn the way a feed card wears its
-                          duration: a black pill on the thumbnail rather than a
-                          line of body text. `data-keep-dark` holds it black on
-                          the themes that repaint dark surfaces — it sits over
-                          an image, so it has to stay legible whatever the
-                          theme does to the card beneath it. */}
-                      <span
-                        data-keep-dark
-                        className="absolute top-2 left-2 flex items-center gap-1.5 rounded bg-black/70 px-2 py-1 text-xs font-medium text-white"
-                      >
-                        {job.state === 'completed' && (
-                          <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-emerald-400" />
-                        )}
-                        {job.state === 'failed' && <XCircle className="h-3.5 w-3.5 shrink-0 text-red-400" />}
-                        {!done && !isLiveActive(job) && <Clock className="h-3.5 w-3.5 shrink-0 text-zinc-300" />}
-                        {!done && isLiveActive(job) && (
-                          <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin text-zinc-300" />
-                        )}
-                        {statusLabel(job)}
-                      </span>
-
-                      {/* Which platform this one came from. A queue is mixed
-                          now, and two tiles mid-download otherwise differ only
-                          by title — which is exactly what has not arrived yet
-                          while they are downloading. */}
-                      {source && (
-                        <span
-                          data-keep-dark
-                          className={cn(
-                            'absolute bottom-2 left-2 rounded bg-black/70 px-2 py-0.5 text-[11px] font-medium text-white/90',
-                            job.state !== 'failed' && job.state !== 'cancelled' && 'bottom-3',
-                          )}
-                        >
-                          {/* Source alone stopped being enough once one link
-                              could become three different posts — the same
-                              TikTok URL is a video, a sound or a slideshow
-                              depending on what was picked. */}
-                          {job.mediaKind && job.mediaKind !== 'video'
-                            ? t('converter.tileSourceKind', {
-                                source,
-                                kind: t(`converter.kind${job.mediaKind[0].toUpperCase()}${job.mediaKind.slice(1)}`),
-                              })
-                            : source}
-                        </span>
-                      )}
-
-                      {done && (
-                        <button
-                          type="button"
-                          onClick={() => handleDismiss(id)}
-                          aria-label={t('converter.dismiss')}
-                          data-keep-dark
-                          className="absolute top-2 right-2 rounded bg-black/70 p-1 text-white/80 hover:text-white"
-                        >
-                          <X className="h-3.5 w-3.5" />
-                        </button>
-                      )}
-
-                      {/* The bar rides the bottom edge of the thumbnail, where
-                          a video's own scrubber would be. Left in place at
-                          100% on a finished import rather than removed, so the
-                          tile does not change shape as it lands. */}
-                      {job.state !== 'failed' && job.state !== 'cancelled' && (
-                        <div className="absolute inset-x-0 bottom-0 h-1 bg-white/15">
-                          <div
-                            className={cn(
-                              'h-full bg-white transition-[width] duration-500 ease-out',
-                              // Nothing to measure yet — a sliver that
-                              // breathes says "waiting", where a zero-width
-                              // bar says nothing at all.
-                              percent === 0 && 'w-8 animate-pulse',
-                            )}
-                            style={percent > 0 ? { width: `${percent}%` } : undefined}
-                          />
-                        </div>
-                      )}
-                    </div>
-
-                    <div className="flex flex-col gap-1 p-3">
-                      <span className="line-clamp-2 text-sm font-medium text-white leading-snug">
-                        {job.title || job.url || t('converter.untitled')}
-                      </span>
-                      {job.canCancel && isLive(job) && (
-                        <button type="button" disabled={stopping.has(id)} onClick={() => stopDownload(id)}
-                          className="self-start text-xs text-white underline disabled:opacity-60">
-                          {t('converter.stopDownload', 'Stop download')}
-                        </button>
-                      )}
-                      {detail && <span className="text-xs text-zinc-400 line-clamp-3">{detail}</span>}
-                      {(job.state === 'completed' && tokenId) || (job.state === 'failed' && job.url) ? (
-                        <div className="flex items-center gap-3 pt-1">
-                          {job.state === 'completed' && tokenId && (
-                            <Link to={`/app/post/${tokenId}`} className="text-xs text-white underline">
-                              {t('converter.viewPost')}
-                            </Link>
-                          )}
-                          {job.state === 'failed' && job.url && (
-                            <button
-                              type="button"
-                              onClick={() => queueImport(job.url!, job.mediaKind)}
-                              className="text-xs text-white underline"
-                            >
-                              {t('converter.tryAgain')}
-                            </button>
-                          )}
-                        </div>
-                      ) : null}
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </section>
-        )}
+        <ImportQueue visible={visible} queued={queued} stopping={stopping}
+          handleDismiss={handleDismiss} stopDownload={stopDownload} queueImport={retry} />
       </div>
 
       <ImportDetailsDialog
@@ -712,6 +519,220 @@ export default function YoutubeImportPage() {
     </>
   );
 }
+
+const ImportQueue = memo(function ImportQueue({
+  visible, queued, stopping, handleDismiss, stopDownload, queueImport,
+}: {
+  visible: YoutubeImportStatusResponse[];
+  queued: number;
+  handleDismiss: (id: string) => void;
+  stopping: Set<string>;
+  stopDownload: (id: string) => void;
+  queueImport: (url: string, kind?: MediaKind) => void;
+}) {
+  const { t } = useTranslation();
+  /** What the tile says it is doing — short enough for a badge, specific
+   * enough to be worth reading twice. */
+  const statusLabel = useCallback(
+    (job: YoutubeImportStatusResponse): string => {
+      if (job.state === 'cancelled') return t('converter.stopped', 'Stopped');
+      if (job.state === 'completed') {
+        return job.result?.duplicate ? t('converter.statusAlreadyHere') : t('converter.statusImported');
+      }
+      if (job.state === 'failed') return t('converter.statusFailed');
+      if (job.rateLimited && isLive(job)) return t('converter.statusRateLimited');
+      if (job.state === 'active') {
+        if (job.phase === 'processing') return t('converter.statusProcessing');
+        if (job.phase === 'publishing') return t('converter.statusPublishing');
+        return job.percent
+          ? t('converter.statusDownloadingPercent', { percent: job.percent })
+          : t('converter.statusDownloading');
+      }
+      return t('converter.statusQueued');
+    },
+    [t],
+  );
+
+  /** The line under the title. A queued job says why it is queued — "waiting"
+   * with no reason is the state people re-paste a link over. */
+  const statusDetail = useCallback(
+    (job: YoutubeImportStatusResponse): string | null => {
+      if (job.state === 'cancelled') return null;
+      if (job.state === 'failed') return job.failedReason || t('converter.detailFailed');
+      if (job.rateLimited && isLive(job)) {
+        return t('converter.detailRateLimited', { source: sourceLabelFor(job) ?? t('converter.thatSource') });
+      }
+      if (job.state === 'completed') {
+        return job.result?.duplicate ? t('converter.detailDuplicate') : null;
+      }
+      if (job.state === 'active') return null;
+      return t('converter.detailWaiting');
+    },
+    [t],
+  );
+
+  if (!visible.length) return null;
+  return (
+    <section className="flex flex-col gap-3">
+      <div className="flex items-baseline justify-between gap-3">
+        <h2 className="text-sm font-semibold text-white">{t('converter.queueHeading')}</h2>
+        <p className="text-xs text-zinc-500">
+          {/* `n`, not `count` — i18next treats a `count` variable as a
+              plural selector and starts looking for `_one`/`_other`
+              keys that 110 locale files do not have. */}
+          {queued > 0 ? t('converter.queueRunning', { n: queued }) : t('converter.queueIdle')}
+        </p>
+      </div>
+
+      <div className="grid gap-3 sm:gap-4 grid-cols-1 sm:grid-cols-2">
+        {visible.map(job => {
+          const id = String(job.jobId);
+          const tokenId = job.result?.createdTokenId;
+          const percent = job.state === 'completed' ? 100 : job.percent ?? 0;
+          const done = job.state === 'completed' || job.state === 'failed' || job.state === 'cancelled';
+          const detail = statusDetail(job);
+          const thumbnail = thumbnailFor(job);
+          const source = sourceLabelFor(job);
+
+          return (
+            <div
+              key={id}
+              data-page-bento
+              className="relative flex flex-col bg-zinc-900 rounded-2xl overflow-hidden"
+            >
+              <div data-media-scrim className="relative aspect-video bg-zinc-800 overflow-hidden">
+                {thumbnail && (
+                  <img
+                    src={thumbnail}
+                    alt=""
+                    loading="lazy"
+                    // A channel URL can end in an 11-character tail that
+                    // is not a video id, and a source's own thumbnail
+                    // can expire; hide the broken image rather than
+                    // leave a grey placeholder on the tile.
+                    onError={e => {
+                      (e.currentTarget as HTMLImageElement).style.display = 'none';
+                    }}
+                    className="absolute inset-0 h-full w-full object-cover"
+                  />
+                )}
+                <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-black/10" />
+
+                {/* Per-video state, worn the way a feed card wears its
+                    duration: a black pill on the thumbnail rather than a
+                    line of body text. `data-keep-dark` holds it black on
+                    the themes that repaint dark surfaces — it sits over
+                    an image, so it has to stay legible whatever the
+                    theme does to the card beneath it. */}
+                <span
+                  data-keep-dark
+                  className="absolute top-2 left-2 flex items-center gap-1.5 rounded bg-black/70 px-2 py-1 text-xs font-medium text-white"
+                >
+                  {job.state === 'completed' && (
+                    <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-emerald-400" />
+                  )}
+                  {job.state === 'failed' && <XCircle className="h-3.5 w-3.5 shrink-0 text-red-400" />}
+                  {!done && !isLiveActive(job) && <Clock className="h-3.5 w-3.5 shrink-0 text-zinc-300" />}
+                  {!done && isLiveActive(job) && (
+                    <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin text-zinc-300" />
+                  )}
+                  {statusLabel(job)}
+                </span>
+
+                {/* Which platform this one came from. A queue is mixed
+                    now, and two tiles mid-download otherwise differ only
+                    by title — which is exactly what has not arrived yet
+                    while they are downloading. */}
+                {source && (
+                  <span
+                    data-keep-dark
+                    className={cn(
+                      'absolute bottom-2 left-2 rounded bg-black/70 px-2 py-0.5 text-[11px] font-medium text-white/90',
+                      job.state !== 'failed' && job.state !== 'cancelled' && 'bottom-3',
+                    )}
+                  >
+                    {/* Source alone stopped being enough once one link
+                        could become three different posts — the same
+                        TikTok URL is a video, a sound or a slideshow
+                        depending on what was picked. */}
+                    {job.mediaKind && job.mediaKind !== 'video'
+                      ? t('converter.tileSourceKind', {
+                          source,
+                          kind: t(`converter.kind${job.mediaKind[0].toUpperCase()}${job.mediaKind.slice(1)}`),
+                        })
+                      : source}
+                  </span>
+                )}
+
+                {done && (
+                  <button
+                    type="button"
+                    onClick={() => handleDismiss(id)}
+                    aria-label={t('converter.dismiss')}
+                    data-keep-dark
+                    className="absolute top-2 right-2 rounded bg-black/70 p-1 text-white/80 hover:text-white"
+                  >
+                    <X className="h-3.5 w-3.5" />
+                  </button>
+                )}
+
+                {/* The bar rides the bottom edge of the thumbnail, where
+                    a video's own scrubber would be. Left in place at
+                    100% on a finished import rather than removed, so the
+                    tile does not change shape as it lands. */}
+                {job.state !== 'failed' && job.state !== 'cancelled' && (
+                  <div className="absolute inset-x-0 bottom-0 h-1 bg-white/15">
+                    <div
+                      className={cn(
+                        'h-full bg-white transition-[width] duration-500 ease-out',
+                        // Nothing to measure yet — a sliver that
+                        // breathes says "waiting", where a zero-width
+                        // bar says nothing at all.
+                        percent === 0 && 'w-8 animate-pulse',
+                      )}
+                      style={percent > 0 ? { width: `${percent}%` } : undefined}
+                    />
+                  </div>
+                )}
+              </div>
+
+              <div className="flex flex-col gap-1 p-3">
+                <span className="line-clamp-2 text-sm font-medium text-white leading-snug">
+                  {job.title || job.url || t('converter.untitled')}
+                </span>
+                {job.canCancel && isLive(job) && (
+                  <button type="button" disabled={stopping.has(id)} onClick={() => stopDownload(id)}
+                    className="self-start text-xs text-white underline disabled:opacity-60">
+                    {t('converter.stopDownload', 'Stop download')}
+                  </button>
+                )}
+                {detail && <span className="text-xs text-zinc-400 line-clamp-3">{detail}</span>}
+                {(job.state === 'completed' && tokenId) || (job.state === 'failed' && job.url) ? (
+                  <div className="flex items-center gap-3 pt-1">
+                    {job.state === 'completed' && tokenId && (
+                      <Link to={`/app/post/${tokenId}`} className="text-xs text-white underline">
+                        {t('converter.viewPost')}
+                      </Link>
+                    )}
+                    {job.state === 'failed' && job.url && (
+                      <button
+                        type="button"
+                        onClick={() => queueImport(job.url!, job.mediaKind)}
+                        className="text-xs text-white underline"
+                      >
+                        {t('converter.tryAgain')}
+                      </button>
+                    )}
+                  </div>
+                ) : null}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </section>
+  );
+});
 
 /** Spinner or clock: a job that is actually running gets the spinner, one
  * waiting its turn or waiting out a backoff gets the clock. Split out because

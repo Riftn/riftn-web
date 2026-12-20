@@ -37,10 +37,21 @@ export function isVideoSlide(short?: ShortVideo | null): boolean {
   return !!short?.videoUrl && !short.live && !short.reelPost && !short.imageUrls?.length;
 }
 
+// Profile reels arrive already covered. Keep the original out of serialized
+// slides, posters and preloaders, and never reconstruct it from a token ID.
+const matureVideos = new WeakMap<ShortVideo, ShortVideo>();
+
+export function matureVideoForReveal(slide: ShortVideo): ShortVideo | undefined {
+  const video = matureVideos.get(slide);
+  if (video && video.id === slide.id && video.contentRating === 'mature'
+    && !video.spoilerText?.trim() && (!video.transcodingStatus || video.transcodingStatus === 'done')
+    && !slide.gated && !video.gated && isVideoSlide(video)) return video;
+}
+
 /** Cover mature media before any viewer player, poster or preloader receives it. */
 export function asViewerSlide(short: ShortVideo): ShortVideo {
   if (short.contentRating !== 'mature' || short.reelPost?.kind === 'mature') return short;
-  return {
+  const cover: ShortVideo = {
     ...short,
     reelPost: { kind: 'mature' },
     thumbnail: '',
@@ -51,6 +62,9 @@ export function asViewerSlide(short: ShortVideo): ShortVideo {
     soundtrackUrl: undefined,
     duetOf: undefined,
   };
+  const video = matureVideoForReveal(short);
+  if (video) matureVideos.set(cover, video);
+  return cover;
 }
 
 // Map video NFT to ShortVideo format
@@ -72,7 +86,7 @@ export function mapToShortVideo(nft: any, index: number): ShortVideo & { duratio
   
   const voteType = nft.voteType ?? nft.userVote ?? nft.myVote ?? null;
 
-  return {
+  const short = {
     id,
     type: 'short',
     articleSlug: nft.articleSlug,
@@ -120,6 +134,19 @@ export function mapToShortVideo(nft: any, index: number): ShortVideo & { duratio
     isDisliked: nft.isDisliked ?? voteType === 'against',
     duetOf: duetOfPost(nft),
   } as ShortVideo & { durationSeconds: number; uploadedAgo: string; handle: string };
+
+  // Only the original feed row has the post type and all access flags.
+  const info = nft.streamInfo ?? nft.stream?.streamInfo;
+  if (short.contentRating === 'mature' && !!(nft.tokenId || nft.id || nft.token_id)
+    && (nft.postType === 'short' || nft.postType === 'video' || (!nft.postType && (nft.videoUrl || nft.videoExt)))
+    && !short.gated && !nft.isPPV && !nft.isW2E && !nft.subscriberPlans?.length
+    && !nft.isBlocked && !nft.blockedYou && !nft.isHidden && !nft.isDeleted && !nft.isRemoved
+    && !nft.isLocked && !nft.is_ppv && !nft.is_w2e && !nft.plans?.length && !nft.plansDetails?.length
+    && !nft.streamKey && !info?.isLive && !info?.isPayPerView && !info?.isAddBounty
+    && !(info?.isLockContent && Number(info.lockAmount ?? info.lockContentAmount) > 0)) {
+    matureVideos.set(short, short);
+  }
+  return short;
 }
 
 /**
@@ -127,7 +154,7 @@ export function mapToShortVideo(nft: any, index: number): ShortVideo & { duratio
  * it at the head of the shorts viewer without refetching it.
  */
 export function videoItemToShort(video: VideoItem): ShortVideo {
-  return {
+  const short: ShortVideo = {
     id: video.id,
     type: 'short',
     articleSlug: video.articleSlug,
@@ -165,4 +192,9 @@ export function videoItemToShort(video: VideoItem): ShortVideo {
     createdAt: video.createdAt,
     contentRating: video.contentRating,
   };
+  if (video.contentRating === 'mature' && video.id && !short.gated && !video.isW2E
+    && !video.isLocked && !video.isLivePost && !video.isAudio && !video.isAd) {
+    matureVideos.set(short, short);
+  }
+  return short;
 }

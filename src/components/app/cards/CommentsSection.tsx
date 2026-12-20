@@ -153,6 +153,7 @@ import { formatTimestamp } from '@/lib/transcript-format';
 import { commentTime, seekPostVideo } from '@/lib/video-comment-time';
 import { useMention } from '@/hooks/use-mention';
 import { useAssistantPendingReply } from '@/hooks/use-assistant-pending-reply';
+import { useSocialAvatar } from '@/hooks/use-social-avatar';
 import { ASSISTANT_AVATAR, mentionsAssistant, isAssistantAddress } from '@/lib/assistant';
 import { UserMentionDropdown } from '@/components/app/mentions';
 import { mapApiComment, type Comment, type VoiceNote } from '@/lib/comment-mapper';
@@ -553,7 +554,9 @@ const CommentItemBody = memo(function CommentItem({ comment, tokenId, onLike, on
     editCaret.current = null;
   }, [isEditing]);
   const [imageFullscreen, setImageFullscreen] = useState(false);
-  const avatarUrl = isAssistantAddress(comment.address) ? ASSISTANT_AVATAR : comment.avatar;
+  const assistant = isAssistantAddress(comment.address);
+  const picture = useSocialAvatar(assistant ? undefined : comment.address, comment.avatar);
+  const avatarUrl = assistant ? ASSISTANT_AVATAR : picture;
   const i18n = useI18n();
   const translation = useTranslation(comment.text || '', true, undefined, true);
   const shownName = comment.displayName || comment.username;

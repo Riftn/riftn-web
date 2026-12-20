@@ -233,6 +233,10 @@ it('keeps cast, download and remix off non-video posts with fallback video URLs'
 it('carries Scroller through page controls and portal surfaces', () => {
   const css = read('styles/scroller.css');
   const light = css.split('html[data-theme="scroller"][data-system-tone="light"]:')[1];
+  const plus = light.match(/\[data-bottom-nav\] \[data-nav-create\] > svg\s*\{([^}]*)\}/)?.[1] ?? '';
+  expect(plus).toContain('color: var(--scroller-ink-on) !important');
+  expect(plus).toContain('background: transparent !important');
+  expect(plus).toContain('box-shadow: none !important');
   expect(light).toContain('[data-kit-island] > [data-nav-glass-backdrop] { --g-under: var(--scroller-panel); }');
   for (const marker of ['data-kit-section', 'data-menu-tile', 'data-chat-hold-sheet', 'data-theme-overlay', 'data-vaul-drawer', 'data-comment-tabs']) {
     expect(css).toContain(marker);

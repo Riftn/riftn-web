@@ -123,7 +123,8 @@ import { MomentAdd } from '@/components/app/stories/moment-icons';
 import { cn } from '@/lib/utils';
 import type { ShortVideo } from '@/types/feed.types';
 import { useQueryClient } from '@tanstack/react-query';
-import { asViewerSlide, isVideoSlide } from '@/lib/short-video';
+import { useKidsModeLock } from '@/hooks/use-kids-mode';
+import { asViewerSlide, isVideoSlide, matureVideoForReveal } from '@/lib/short-video';
 import { VideoSlide } from './VideoSlide';
 import { tagVideoTime } from '@/lib/video-time-tag';
 import { RailBars } from './PhotoBars';
@@ -494,7 +495,13 @@ const SHARE_ROW =
 const followAnswers = new Map<string, boolean>();
 
 export function ShortsViewer({ scrollerHeader, onFeedMenu, onPullRefresh, feedOptions, menuOpen: filtersOpen, shorts: entries, initialIndex, onClose, onLoadMore, hasMore, isLoadingMore, reuseInitialVideo = false }: ShortsViewerProps) {
-  const shorts = useMemo(() => entries.map(asViewerSlide), [entries]);
+  const kidsMode = useKidsModeLock();
+  const [revealed, setRevealed] = useState<ShortVideo | null>(null);
+  useEffect(() => { if (kidsMode) setRevealed(null); }, [kidsMode]);
+  const shorts = useMemo(() => entries.map(entry => {
+    if (!kidsMode && entry === revealed) return matureVideoForReveal(entry) ?? asViewerSlide(entry);
+    return asViewerSlide(entry);
+  }), [entries, kidsMode, revealed]);
   const { t: _copy } = _useCopy();
   const { t } = useI18n();
   const { theme } = useAppTheme();
@@ -2642,7 +2649,11 @@ export function ShortsViewer({ scrollerHeader, onFeedMenu, onPullRefresh, feedOp
                     {short.live ? (
                       <LiveSwipeSlide stream={short.live} isActive={isActive && !menuOpen} onClose={onClose} />
                     ) : short.reelPost ? (
-                      <PostSwipeSlide short={short} isActive={isActive} />
+                      <PostSwipeSlide short={short} isActive={isActive} onReveal={() => {
+                        if (!isActive || kidsMode) return;
+                        setRevealed(entries[index]);
+                        setIsPaused(false);
+                      }} />
                     ) : (
                     <VideoSlide
                       short={short}

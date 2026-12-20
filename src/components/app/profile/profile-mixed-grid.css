@@ -542,8 +542,8 @@ html[data-theme='war'] [data-profile-mixed-grid] { --pmg-soft-a: #4fe3e0; --pmg-
     border-radius: 10px;
     font-size: 12px;
   }
-  /* Match the mobile video fallback behind the white menu and view count. */
-  html[data-theme='scroller'][data-system-tone='light'] [data-profile-mixed-grid] .pmg-tall .pmg-img--empty {
+  /* Keep the mobile fallback behind white controls while posters load or if they fail. */
+  html[data-theme='scroller'][data-system-tone='light'] [data-profile-mixed-grid] .pmg-tall .pmg-img {
     background: hsl(240, 6%, 14%);
   }
   [data-profile-mixed-grid] .pmg-tall .pmg-shade {

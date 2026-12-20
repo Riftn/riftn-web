@@ -294,7 +294,11 @@ const COLOURFUL_KEYS = new Set<string>([
   'settings', 'stages', 'staking', 'stats', 'stores', 'subscriptions', 'superpowers', 'trophy',
   'tv', 'usernames', 'videos', 'wallet', 'wand',
 ]);
-const colourfulAsset = (key: string) => (COLOURFUL_KEYS.has(key) ? `/theme-icons/colourful/${key}.webp` : null);
+function colourfulAsset(key: string) {
+  // Winter's blue gift matches the Riftn group in Colourful.
+  if (key === 'jackpot') return '/theme-icons/winter/jackpot.webp';
+  return COLOURFUL_KEYS.has(key) ? `/theme-icons/colourful/${key}.webp` : null;
+}
 
 export function resolveThemeIconKey(src: string): ThemeIconKey | null {
   // Semantic URLs must resolve every key, including page identities and PNG powers.

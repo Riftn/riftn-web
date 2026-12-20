@@ -1,6 +1,6 @@
 import { QueryClient } from '@tanstack/react-query';
 import { describe, expect, it } from 'vitest';
-import { seedProfileCache } from '@/lib/profile-cache-seed';
+import { previewProfileImages, seedProfileCache } from '@/lib/profile-cache-seed';
 
 describe('seedProfileCache', () => {
   it('keeps notification counts and an explicit false relationship for first paint', () => {
@@ -40,4 +40,20 @@ describe('seedProfileCache', () => {
       followers: 3,
     });
   });
+});
+
+it('keeps upload previews on the edited profile in the current account', () => {
+  const client = new QueryClient();
+  const owner = ['dehub-profile', 'alice', '0xAA'];
+  const other = ['dehub-profile', 'bob', '0xAA'];
+  const switched = ['dehub-profile', 'alice', '0xbb'];
+  client.setQueryData(owner, { walletAddress: '0xaa', avatarUrl: 'old' });
+  client.setQueryData(other, { walletAddress: '0xbb', avatarUrl: 'other' });
+  client.setQueryData(switched, { walletAddress: '0xaa', avatarUrl: 'public' });
+  previewProfileImages(client, '0xAa', { avatarUrl: 'blob:preview' });
+  expect(client.getQueryData(owner)).toMatchObject({ avatarUrl: 'blob:preview' });
+  expect(client.getQueryData(other)).toMatchObject({ avatarUrl: 'other' });
+  expect(client.getQueryData(switched)).toMatchObject({ avatarUrl: 'public' });
+  seedProfileCache(client, { address: '0xaa', username: 'alice', avatarUrl: 'blob:preview' }, '0xAA');
+  expect(client.getQueryData(['dehub-profile', 'alice', undefined])).toMatchObject({ avatarUrl: undefined });
 });

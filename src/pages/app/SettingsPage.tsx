@@ -105,6 +105,7 @@ import { apiCall } from '@/lib/api/dehub/core';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { updateProfile, getAccountInfo, type UpdateProfileData, type DeHubUser } from '@/lib/api/dehub';
+import { previewProfileImages } from '@/lib/profile-cache-seed';
 import type { ProfileData } from '@/hooks/use-dehub-profile';
 import { useProfileImageMenu } from '@/components/app/profile/useProfileImageMenu';
 import { getBlockListPaginated, unblockUser as apiUnblockUser, type BlockedUser, checkUsernameAvailability } from '@/lib/api/dehub';
@@ -896,20 +897,22 @@ function ProfileSettings() {
         bumpProfileImageVersion(authUser.address);
       }
 
+      if ((variables.avatarImg || variables.removeAvatar) && authUser?.address) {
+        const owner = authUser.address.toLowerCase();
+        void queryClient.invalidateQueries({
+          queryKey: ['social-avatar'],
+          predicate: ({ queryKey, state }) => queryKey[1] === owner ||
+            (state.data as { address?: string } | null)?.address?.toLowerCase() === owner,
+        });
+      }
+
       // Optimistically update profile cache with local previews so avatar/cover
       // appear instantly everywhere, instead of waiting for CDN propagation.
       if (variables.avatarImg || variables.coverImg) {
-        queryClient.setQueriesData<ProfileData>(
-          { queryKey: ['dehub-profile'] },
-          (old) => {
-            if (!old) return old;
-            return {
-              ...old,
-              ...(variables.avatarImg && avatarPreview ? { avatarUrl: avatarPreview } : {}),
-              ...(variables.coverImg && coverPreview ? { coverUrl: coverPreview } : {}),
-            };
-          }
-        );
+        previewProfileImages(queryClient, authUser?.address, {
+          ...(variables.avatarImg && avatarPreview ? { avatarUrl: avatarPreview } : {}),
+          ...(variables.coverImg && coverPreview ? { coverUrl: coverPreview } : {}),
+        });
         // Invalidate all profile caches so the new ?v= cache-bust is picked up
         queryClient.invalidateQueries({ queryKey: ['dehub-profile'] });
         if (variables.avatarImg && avatarPreview) {
@@ -997,17 +1000,10 @@ function ProfileSettings() {
       // Re-apply optimistic blob URLs AFTER invalidation to prevent stale CDN overwrite.
       // The CDN may take seconds to propagate the new image; the blob URL bridges the gap.
       if (savedAvatarPreview || savedCoverPreview) {
-        queryClient.setQueriesData<ProfileData>(
-          { queryKey: ['dehub-profile'] },
-          (old) => {
-            if (!old) return old;
-            return {
-              ...old,
-              ...(savedAvatarPreview ? { avatarUrl: savedAvatarPreview } : {}),
-              ...(savedCoverPreview ? { coverUrl: savedCoverPreview } : {}),
-            };
-          }
-        );
+        previewProfileImages(queryClient, authUser?.address, {
+          ...(savedAvatarPreview ? { avatarUrl: savedAvatarPreview } : {}),
+          ...(savedCoverPreview ? { coverUrl: savedCoverPreview } : {}),
+        });
         // Delay the real profile refresh to give CDN time to propagate
         setTimeout(() => {
           queryClient.invalidateQueries({ queryKey: ['dehub-profile'] });

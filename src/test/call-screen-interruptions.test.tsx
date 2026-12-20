@@ -6,9 +6,13 @@ const mocks = vi.hoisted(() => ({
   insert: vi.fn(), token: vi.fn(), update: vi.fn(), check: vi.fn(),
   join: vi.fn(), leave: vi.fn(), publish: vi.fn(), subscribe: vi.fn(), remove: vi.fn(),
   microphone: vi.fn(), camera: vi.fn(), handlers: {} as Record<string, (...args: any[]) => any>,
+  ring: vi.fn(), silence: vi.fn(),
   callPing: vi.fn(), callSubscription: vi.fn(), wallet: 'alice',
 }));
 vi.mock('@/lib/wallet-session', () => ({ ensureWalletSession: async () => ({ token: 'session' }) }));
+vi.mock('@/lib/call-ringtone', () => ({
+  primeCallAudio: vi.fn(), startCallRingtone: mocks.ring, stopCallRingtone: mocks.silence,
+}));
 vi.mock('@/lib/studio/background', () => ({ startBackgroundStage: vi.fn() }));
 vi.mock('@/contexts/AuthContext', () => ({ useAuth: () => ({ walletAddress: mocks.wallet }) }));
 vi.mock('@/lib/api/dehub/core', () => ({ apiCall: mocks.apiCall, getAuthToken: () => null }));
@@ -181,6 +185,8 @@ describe('call media lifecycle', () => {
     const { result } = renderHook(useCall);
     await act(async () => { await Promise.resolve(); });
     expect(result.current.isIncoming).toBe(true);
+    expect(mocks.ring).toHaveBeenCalledTimes(1);
+    expect(mocks.ring.mock.invocationCallOrder[0]).toBeLessThan(mocks.update.mock.invocationCallOrder[0]);
     await act(async () => {
       result.current.toggleMute();
       expect(await result.current.setPlaybackDevice('speaker-device')).toBe(true);
@@ -188,6 +194,7 @@ describe('call media lifecycle', () => {
     expect(mocks.microphone).not.toHaveBeenCalled();
 
     await act(async () => { await result.current.acceptCall(); });
+    expect(mocks.silence).toHaveBeenCalledTimes(1);
     expect(microphone.setMuted).toHaveBeenCalledWith(true);
     expect(microphone.setMuted.mock.invocationCallOrder[0]).toBeLessThan(mocks.publish.mock.invocationCallOrder[0]);
     act(() => { mocks.handlers['user-joined']({ uid: 2 }); });
@@ -362,4 +369,47 @@ it('cleans up an answered direct call when the peer never joins', async () => {
   await act(async () => { vi.advanceTimersByTime(30_000); await Promise.resolve(); });
   expect(result.current.currentCall).toBeNull();
   expect(mocks.leave).toHaveBeenCalled();
+});
+
+describe('incoming phone ring', () => {
+  it('keeps the tab alert when Web Audio is unavailable', async () => {
+    const ring = await vi.importActual<typeof import('@/lib/call-ringtone')>('@/lib/call-ringtone');
+    const original = document.title;
+    vi.stubGlobal('AudioContext', undefined);
+    try {
+      ring.startCallRingtone('Incoming call');
+      vi.advanceTimersByTime(1000);
+      expect(document.title).toBe('Incoming call');
+    } finally {
+      ring.stopCallRingtone();
+      vi.unstubAllGlobals();
+    }
+    expect(document.title).toBe(original);
+  });
+
+  it('schedules one double ring immediately and disconnects it on stop', async () => {
+    const ring = await vi.importActual<typeof import('@/lib/call-ringtone')>('@/lib/call-ringtone');
+    const start = vi.fn();
+    const disconnect = vi.fn();
+    vi.stubGlobal('AudioContext', class {
+      currentTime = 0;
+      state = 'running';
+      resume = async () => {};
+      createGain = () => ({
+        connect: vi.fn(), disconnect, gain: { setValueAtTime: vi.fn(), linearRampToValueAtTime: vi.fn() },
+      });
+      createOscillator = () => ({ frequency: { value: 0 }, start, stop: vi.fn(), connect: vi.fn() });
+    });
+    try {
+      ring.startCallRingtone('Incoming call');
+      ring.startCallRingtone('Incoming call');
+      expect(start.mock.calls).toEqual([[0], [0], [0.6], [0.6]]);
+    } finally {
+      ring.stopCallRingtone();
+      vi.unstubAllGlobals();
+    }
+    expect(disconnect).toHaveBeenCalledTimes(1);
+    vi.advanceTimersByTime(3000);
+    expect(start).toHaveBeenCalledTimes(4);
+  });
 });

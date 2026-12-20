@@ -10,6 +10,7 @@ import { useVideoSuggestions, withHashtags, withoutHashtag, hasHashtag } from '.
 import { usePostSound, type AttachedSound } from './hooks/usePostSound';
 import { buildSoundtrackTag } from '@/lib/soundtrack';
 import type { PollData, LiveStreamHandoff } from './types';
+import './post-composer.css';
 import { PostContentArea } from './components/PostContentArea';
 import { PostDictationButton } from './components/PostDictationButton';
 import { TranslatedDraftNote } from './components/TranslatedDraftNote';
@@ -805,6 +806,7 @@ function PostModalForAccount({ lyricSongFile, isOpen, onClose, initialFiles, onF
           column
           className={cn(
             "max-h-[90dvh] overflow-y-auto overscroll-contain",
+            !articleMode && !state.liveMode && !isQuoting && !isBanned && !keyboardOpen && "post-compose-sheet",
             // The article writer is its own page, so it takes the full sheet.
             articleMode && "h-[92dvh] max-h-[92dvh] flex flex-col",
             // Setting up a live: one height from the first frame, so toggles,

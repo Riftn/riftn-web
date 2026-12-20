@@ -161,18 +161,18 @@ export default function PostInfoPage() {
   const postFractions = ownership === 'fraction';
   const editionSupply = TOTAL_FRACTIONS;
 
-  // Fetch token holders with React Query (cached for 5 minutes)
+  // Recheck on each visit since another wallet may have claimed.
   const {
     data: holderRows = [],
-    isLoading: isLoadingHolders
+    isFetching: isLoadingHolders
   } = useQuery({
-    queryKey: ['token-holders', nftInfo?.tokenId, nftInfo?.chainId],
+    queryKey: ['token-holders', String(nftInfo?.tokenId), nftInfo?.chainId],
     queryFn: () => getTokenHolders(nftInfo!.tokenId, nftInfo!.chainId, [nftInfo!.minter]),
     enabled: postFractions && !!nftInfo?.tokenId && !!nftInfo?.chainId && nftInfo?.status === 'minted',
-    staleTime: 5 * 60 * 1000, // 5 minutes
+    staleTime: 0,
     gcTime: 30 * 60 * 1000, // 30 minutes in cache
   });
-  const { holders, coverage } = fractionOwnership(holderRows, editionSupply);
+  const { holders, coverage } = fractionOwnership(isLoadingHolders ? [] : holderRows, editionSupply);
   
   // Check if current user is the owner/minter. The API also returns an
   // authoritative `isOwner` flag on authenticated nft_info calls — trust

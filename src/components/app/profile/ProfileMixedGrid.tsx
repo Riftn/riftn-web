@@ -22,6 +22,7 @@ import { warmPostPage } from '@/lib/preload-post-page';
 import { warmPostData } from '@/lib/post-warm';
 import { cdnImage, deviceWidth } from '@/lib/media-url';
 import { useTranslation } from 'react-i18next';
+import { openProfileEvent } from '@/lib/profile-event';
 import { useNavigate } from 'react-router-dom';
 import { EllipsisVertical, Lock, Pin } from 'lucide-react';
 import Play from '@/components/ui/cut-icons/play';
@@ -268,7 +269,10 @@ export const ProfileMixedGrid = memo(function ProfileMixedGrid({ entries, onMove
    * creator's reel.
    */
   const openReel = (entry: MixedGridEntry, id: string): boolean => {
-    if (entry.isOptimistic || !profileFeed?.current) return false;
+    if (entry.isOptimistic || !profileFeed) return false;
+    if ((entry.type === 'image' || entry.type === 'post') &&
+        openProfileEvent(entry.data as ImagePost | TextPost, navigate)) return true;
+    if (!profileFeed.current) return false;
     // The reel only shows a song's title. Its player lives on the post page.
     if (entry.type === 'video' && (entry.data as VideoItem).isAudio) return false;
     // A stream on air right now has no slide in the reel (it would read as a

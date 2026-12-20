@@ -17,6 +17,7 @@ import { lazy, memo, Suspense, useCallback, useLayoutEffect, useMemo, useRef, us
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { ExternalLink, EyeOff, Languages, Loader2, Lock, RotateCcw } from 'lucide-react';
+import { matureVideoForReveal } from '@/lib/short-video';
 import { useKidsModeLock } from '@/hooks/use-kids-mode';
 import type { ShortVideo } from '@/types/feed.types';
 import { PostBgLayer, postBgHostProps } from '@/components/app/profile/PostBackground';
@@ -363,11 +364,12 @@ function ArticleSlide({ short }: { short: ShortVideo }) {
   );
 }
 
-function RestrictedSlide({ short }: { short: ShortVideo }) {
+function RestrictedSlide({ short, onReveal }: { short: ShortVideo; onReveal?: () => void }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const mature = short.reelPost?.kind === 'mature';
   const kidsMode = useKidsModeLock();
+  const reveal = mature && matureVideoForReveal(short) ? onReveal : undefined;
   const cover = short.reelPost?.cover;
   const StatusIcon = mature ? EyeOff : Lock;
   return (
@@ -379,22 +381,28 @@ function RestrictedSlide({ short }: { short: ShortVideo }) {
         {mature && <p>{t('copy.5ca2fd8dd3f8', 'The creator marked this post as adult or graphic.')}</p>}
         {(!mature || !kidsMode) && <button
           type="button"
-          onClick={() => { warmPostData(short.id); closeBrainrotFeed(); navigate(`/app/post/${short.articleSlug || short.id}`, { state: { fromFeed: true } }); }}
+          onClick={(event) => {
+            event.stopPropagation();
+            if (reveal) return reveal();
+            warmPostData(short.id);
+            closeBrainrotFeed();
+            navigate(`/app/post/${short.articleSlug || short.id}`, { state: { fromFeed: true } });
+          }}
           className={cn(VIEWER_PILL, 'mt-1')}
         >
-          {mature ? t('reel.openPost', 'Open post') : t('reel.openToUnlock', 'Open to unlock')}
+          {reveal ? t('contentWarning.show', 'Show post') : mature ? t('reel.openPost', 'Open post') : t('reel.openToUnlock', 'Open to unlock')}
         </button>}
       </div>
     </div>
   );
 }
 
-export const PostSwipeSlide = memo(function PostSwipeSlide({ short, isActive }: { short: ShortVideo; isActive: boolean }) {
+export const PostSwipeSlide = memo(function PostSwipeSlide({ short, isActive, onReveal }: { short: ShortVideo; isActive: boolean; onReveal?: () => void }) {
   const post = short.reelPost;
   if (!post) return null;
   if (post.kind === 'text') return <TextPoster short={short} />;
   if (post.kind === 'article') return <ArticleSlide short={short} />;
-  if (post.kind === 'locked' || post.kind === 'mature') return <RestrictedSlide short={short} />;
+  if (post.kind === 'locked' || post.kind === 'mature') return <RestrictedSlide short={short} onReveal={onReveal} />;
   const images = post.images || [];
   if (post.kind === 'comic') {
     return (
