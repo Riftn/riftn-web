@@ -20,9 +20,18 @@ export function useSystemFeedHeaderMotion(
     if (!enabled || !nav) return;
 
     const targets = [nav, document.querySelector<HTMLElement>('[data-mobile-header]')];
+    const clear = () => {
+      for (const el of targets) el?.style.removeProperty(OFFSET_VAR);
+    };
+    // Visible travel is always zero. Reading computed top here forces layout
+    // of the newly mounted feed before the browser can paint it.
+    if (!hidden) {
+      for (const el of targets) el?.style.setProperty(OFFSET_VAR, '0px');
+      return clear;
+    }
     const measure = () => {
       const top = Number.parseFloat(getComputedStyle(nav).top) || 0;
-      const offset = hidden ? -(nav.offsetHeight + Math.max(0, top)) : 0;
+      const offset = -(nav.offsetHeight + Math.max(0, top));
       for (const el of targets) el?.style.setProperty(OFFSET_VAR, `${offset}px`);
     };
     measure();
@@ -33,7 +42,7 @@ export function useSystemFeedHeaderMotion(
     return () => {
       observer.disconnect();
       window.removeEventListener('resize', measure);
-      for (const el of targets) el?.style.removeProperty(OFFSET_VAR);
+      clear();
     };
   }, [navRef, enabled, hidden]);
 }

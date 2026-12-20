@@ -6,7 +6,7 @@ import { ThemePreviewCard } from './ThemePreviewCard';
 
 const legacyStyles = [
   'system', 'minimal', 'war', 'osaka', 'island', 'jungle', 'glass', 'winter',
-  'cosmic', 'hazy', 'swarms', 'lavalamp', 'hacker', 'horror',
+  'cosmic', 'hazy', 'swarms', 'lavalamp', 'hacker', 'horror', 'colourful',
 ];
 
 type Props = {
@@ -19,8 +19,8 @@ export function ThemeFamilyPicker({ choices, choice, onChange }: Props) {
   const { t } = useTranslation();
   const desktop = useIsDesktopViewport();
   const base = Object.keys(LIGHT_PAIRS).find(key => LIGHT_PAIRS[key] === choice) ?? choice;
-  const family = base === 'immersive' || base === 'scroller' || base === 'colourful' ? base : 'system';
-  const families = (desktop ? ['immersive', 'system', 'scroller', 'colourful'] : ['scroller', 'system', 'immersive', 'colourful'])
+  const family = base === 'immersive' || base === 'scroller' ? base : 'system';
+  const families = (desktop ? ['immersive', 'system', 'scroller'] : ['scroller', 'system', 'immersive'])
     .filter(value => choices.includes(value));
   const styles = legacyStyles.filter(value => choices.includes(value));
   const [lastStyle, remember] = useState('system');

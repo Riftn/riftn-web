@@ -5,6 +5,7 @@ import Plus from "@/components/ui/cut-icons/add";
 import { useAuth } from '@/contexts/AuthContext';
 import { useEvents } from '@/hooks/use-events';
 import type { CommunityEvent } from '@/hooks/use-events';
+import { EventPlanner } from '@/components/app/events/EventPlanner';
 import { EventCard } from '@/components/app/events/EventCard';
 import { CreateEventDrawer } from '@/components/app/events/CreateEventDrawer';
 import { EventDetailDrawer } from '@/components/app/events/EventDetailDrawer';
@@ -26,8 +27,8 @@ const FILTER_KEYS: Record<Filter, string> = {
 };
 
 export default function EventsPage() {
-  const { t } = useTranslation();
-  const { isAuthenticated, openLoginModal } = useAuth();
+  const { t, i18n } = useTranslation();
+  const { isAuthenticated, openLoginModal, walletAddress } = useAuth();
   const [filter, setFilter] = useState<Filter>('upcoming');
   const [createOpen, setCreateOpen] = useState(false);
   const [selectedEvent, setSelectedEvent] = useState<CommunityEvent | null>(null);
@@ -72,6 +73,9 @@ export default function EventsPage() {
 
       {/* Events grid */}
       <PageBody measure className="mx-auto">
+        {filter === 'upcoming' && !isLoading && !isError && events.length > 0 && (
+          <EventPlanner key={isAuthenticated ? walletAddress ?? 'member' : 'guest'} events={events} language={i18n.language} />
+        )}
         {isLoading ? (
           <div className="space-y-3">
             {[1, 2, 3].map((i) => (

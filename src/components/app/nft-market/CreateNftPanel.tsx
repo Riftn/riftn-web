@@ -216,7 +216,9 @@ export function CreateNftPanel({ onOpen, start = null, startEarn = false, onEarn
   const finish = (c: Creation) => {
     reset();
     setMade(null);
-    setKind(c.supply === FRACTION_PIECES ? 'fraction' : 'nft');
+    setKind(c.creationKind ?? 'nft');
+    setSetCopies(c.creationKind !== 'fraction' && c.supply > 1);
+    setCopiesText(String(c.supply));
     setPending({ tokenId: c.tokenId, chainId: c.chainId, name: c.name, image: c.image });
     setName(c.name);
     setArt(c.image);
@@ -295,6 +297,7 @@ export function CreateNftPanel({ onOpen, start = null, startEarn = false, onEarn
           minterAddress: me,
           mintOptOut: true,
           nftOnly: true,
+          creationKind: kind === 'fraction' ? 'fraction' : 'nft',
           files: [upload],
           idempotencyKey: crypto.randomUUID(),
         } as Parameters<typeof mintPost>[0]);
@@ -381,7 +384,7 @@ export function CreateNftPanel({ onOpen, start = null, startEarn = false, onEarn
                 chainId={c.chainId}
                 priceLabel={
                   c.minted
-                    ? (c.supply === 1 ? t('collect.oneOfOne', { defaultValue: '1 of 1' }) : t('collect.copiesPill', { copies: formatCount(c.supply), defaultValue: '{{copies}} copies' }))
+                    ? (c.creationKind === 'fraction' ? t('nftCreate.fractionPieces', { pieces: formatCount(FRACTION_PIECES) }) : c.supply === 1 ? t('collect.oneOfOne', { defaultValue: '1 of 1' }) : t('collect.copiesPill', { copies: formatCount(c.supply), defaultValue: '{{copies}} copies' }))
                     : c.minting ? t('nftCreate.minting', { defaultValue: 'Minting…' }) : t('nftCreate.finish', { defaultValue: 'Finish minting' })
                 }
                 dimmed={c.minting}

@@ -45,6 +45,7 @@ import { MintChainSheet } from '@/components/app/mint/MintChainSheet';
 import type { EditionChoice } from '@/lib/api/dehub/content';
 import { CollectorPanel } from '@/components/app/collect/CollectorPanel';
 import { useEdition } from '@/hooks/use-edition';
+import { ownershipKind } from '@/lib/ownership-kind';
 import { getChainConfig } from '@/lib/contracts/dhb-token';
 import { personName, personHandle } from '@/lib/person-name';
 
@@ -153,7 +154,11 @@ export default function PostInfoPage() {
   // is no NFT behind it — every on-chain section below renders a placeholder
   // instead, and the holders read is skipped (there is nothing to hold).
   const isUnminted = nftInfo?.status === 'signed';
-  const editionSupply = useEdition(nftInfo?.status === 'minted' ? nftInfo.tokenId : null).data?.supply ?? TOTAL_FRACTIONS;
+  const { data: edition } = useEdition(nftInfo?.status === 'minted' ? nftInfo.tokenId : null);
+  const ownership = ownershipKind(nftInfo as Parameters<typeof ownershipKind>[0], edition);
+  const collectible = ownership === 'nft';
+  const postFractions = ownership === 'fraction';
+  const editionSupply = TOTAL_FRACTIONS;
 
   // Fetch token holders with React Query (cached for 5 minutes)
   const {
@@ -162,7 +167,7 @@ export default function PostInfoPage() {
   } = useQuery({
     queryKey: ['token-holders', nftInfo?.tokenId, nftInfo?.chainId],
     queryFn: () => getTokenHolders(nftInfo!.tokenId, nftInfo!.chainId, [nftInfo!.minter]),
-    enabled: !!nftInfo?.tokenId && !!nftInfo?.chainId && nftInfo?.status === 'minted',
+    enabled: postFractions && !!nftInfo?.tokenId && !!nftInfo?.chainId && nftInfo?.status === 'minted',
     staleTime: 5 * 60 * 1000, // 5 minutes
     gcTime: 30 * 60 * 1000, // 30 minutes in cache
   });
@@ -697,7 +702,7 @@ export default function PostInfoPage() {
           {/* Listings, offers and fraction ownership describe the on-chain
               edition — for an unminted post the placeholder above stands in
               for all of it. */}
-          {showStatsPanel && infoTab === 'ownership' && !isUnminted && !(nftInfo as { nftOnly?: boolean }).nftOnly && (
+          {showStatsPanel && infoTab === 'ownership' && postFractions && (
             <section className="bg-white/5 rounded-xl p-4 border border-white/10">
               <h2 className="text-sm font-medium text-white/60 mb-2">{t('postStats.holdersEarnTitle', 'What fraction holders get')}</h2>
               <p className="text-sm text-white/80 leading-relaxed">
@@ -710,7 +715,7 @@ export default function PostInfoPage() {
           <>
           {/* Copies, royalties and owner extras belong to NFTs made in the
               market's Create tab; a post's mint is its 1,000 fractions. */}
-          {(nftInfo as { nftOnly?: boolean }).nftOnly ? (
+          {collectible ? (
             <CollectorPanel
               tokenId={nftInfo.tokenId}
               chainId={nftInfo.chainId || 8453}
@@ -718,6 +723,8 @@ export default function PostInfoPage() {
             />
           ) : null}
 
+          {ownership === 'unverified' && <p className="text-sm text-white/60">{t('postInfo.ownersUnavailable')}</p>}
+          {postFractions && <>
           <FractionMarketPanel
             tokenId={String(nftInfo.tokenId)}
             chainId={nftInfo.chainId || 8453}
@@ -751,7 +758,7 @@ export default function PostInfoPage() {
                 </span>
               </div>
               <Progress 
-                value={holders.length > 0 ? 100 : 0} 
+                value={Math.min(100, holders.reduce((sum, h) => sum + Number(h.balance), 0) / TOTAL_FRACTIONS * 100)}
                 className="h-2 bg-white/10"
               />
             </div>
@@ -801,7 +808,7 @@ export default function PostInfoPage() {
                           <PersonName address={holder.address} />
                         </p>
                         <p className="text-xs text-white/60">
-                          {holder.balance}/{editionSupply}{_copy("copy.854cbbb4f34f", { defaultValue: " fractions (" })}{Math.round((Number(holder.balance) / editionSupply) * 100)}%)
+                          {holder.balance}/{editionSupply}{_copy("copy.854cbbb4f34f", { defaultValue: " fractions (" })}{Number(holder.balance) * 100 / TOTAL_FRACTIONS}%)
                         </p>
                       </div>
                       <button
@@ -821,6 +828,7 @@ export default function PostInfoPage() {
               )}
             </div>
           </section>
+          </>}
           </>
           )}
 
@@ -1022,7 +1030,7 @@ export default function PostInfoPage() {
           onOpenChange={setShowMintSheet}
           defaultChainId={nftInfo.chainId}
           isMinting={isMinting}
-          hideEdition={!(nftInfo as { nftOnly?: boolean }).nftOnly}
+          hideEdition={!collectible}
           onConfirm={handleMintNow}
         />
       )}

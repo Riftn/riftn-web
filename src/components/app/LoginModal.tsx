@@ -208,12 +208,13 @@ export function LoginModal({ open, onOpenChange }: LoginModalProps) {
     typeof window !== 'undefined' && window.innerWidth < 768,
   );
 
-  useEffect(() => {
+  useLayoutEffect(() => {
+    if (!open) return;
     const check = () => setIsMobile(window.innerWidth < 768);
     check();
     window.addEventListener('resize', check);
     return () => window.removeEventListener('resize', check);
-  }, []);
+  }, [open]);
 
   // Route to the wallet create/unlock step once the Supabase identity exists
   // (after email OTP verification or an OAuth redirect return), and hold the
@@ -342,6 +343,7 @@ export function LoginModal({ open, onOpenChange }: LoginModalProps) {
 
       <div className={`login-stack-scroll flex flex-col flex-1 min-h-0 overflow-y-auto overflow-x-hidden overscroll-contain px-2.5 ${stackSheet ? '' : 'pb-4'}`}>
         <LoginShortsStack
+          active={open && !waitingForSession}
           headline={step === 'two-factor' ? {
             top: t('twoFactor.stackTop', 'One more step'),
             accent: t('twoFactor.stackAccent', 'Enter your app code.'),

@@ -184,7 +184,6 @@ import { ChatOwnBubbleSetting, MessagesPillsSetting } from '@/components/app/set
 import { ChristmasIntroSetting } from '@/components/app/settings/ChristmasIntroSetting';
 import { ChristmasDecorSetting } from '@/components/app/settings/ChristmasDecorSetting';
 import { NavBarColourSetting, NavCentreSetting, NavShrinkSetting } from '@/components/app/settings/NavBarSetting';
-import { LoginLookSetting } from '@/components/app/settings/LoginLookSetting';
 import { ArrivalLookSetting } from '@/components/app/settings/ArrivalLookSetting';
 import { ChatDeleteChoiceSetting } from '@/components/app/settings/ChatDeleteChoiceSetting';
 import { ChatMediaSetting } from '@/components/app/settings/ChatMediaSetting';
@@ -3020,9 +3019,6 @@ function AppearanceSettings({ theme, themeChoice, setTheme }: { theme: string; t
           <DimLightsToggle />
         </div>
       </div>
-
-      {/* Sign-in screen look: Tube TV, VHS, LED wall, Hologram, Neon glow, 3D or Flat */}
-      <LoginLookSetting />
 
       {/* What plays after signing in: Rift, Trace, Picture frame or Orbit */}
       <ArrivalLookSetting />

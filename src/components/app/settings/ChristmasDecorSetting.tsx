@@ -4,6 +4,7 @@
  */
 
 import { useTranslation } from 'react-i18next';
+import { LazyXmasPillDecor } from '@/components/app/christmas/xmas-decor-lazy';
 import Gifts from '@/components/ui/cut-icons/gifts';
 
 import { SettingsRow } from '@/components/app/settings/SettingsRow';
@@ -17,10 +18,17 @@ export function ChristmasDecorSetting() {
   return (
     <SettingsRow
       as="label"
-      className="cursor-pointer"
+      className="relative cursor-pointer pt-6"
       icon={<Gifts />}
       anchor="christmas-decor"
-      title={t('settings.christmasDecor', 'Christmas decorations')}
+      title={
+        <>
+          <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-4 motion-safe:transition-opacity" style={{ opacity: on ? 1 : 0.4 }}>
+            <LazyXmasPillDecor />
+          </span>
+          {t('settings.christmasDecor', 'Christmas decorations')}
+        </>
+      }
       description={t('settings.christmasDecorDesc', 'Festive icons and lights until 6 January')}
       action={<Switch checked={on} onCheckedChange={setChristmasDecor} />}
     />

@@ -409,7 +409,7 @@ export function NftSheet({
                 />
               ) : null}
 
-              {!isBundle && target && detail.data?.isDehub && edition.data?.nftOnly && !auctionPreview ? (
+              {!isBundle && target && detail.data?.isDehub && (edition.data?.nftOnly || edition.data?.madeInCreate) && edition.data?.creationKind !== 'fraction' && !auctionPreview ? (
                 <CollectorPanel tokenId={target.tokenId} chainId={target.chainId} />
               ) : null}
 

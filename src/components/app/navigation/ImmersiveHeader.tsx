@@ -103,7 +103,7 @@ function Toolbar({ rail, inbox, post, guide, logo, onHome, onCreate, onWarm, act
             <Bell className="size-[22px]" />
             {account.unread > 0 && <span className="im-unread">{account.unread > 99 ? '99+' : account.unread}</span>}
           </Link>
-          <Link to="/app/profile" aria-label={t('nav.profile')} className="im-account">
+          <Link to="/app/profile" aria-label={t('nav.profile')} className="im-account" data-own-avatar="">
             {account.avatar ? <img src={account.avatar} alt="" /> : account.name.slice(0, 1).toUpperCase()}
           </Link>
         </>}

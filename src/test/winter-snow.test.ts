@@ -66,9 +66,14 @@ describe('Winter', () => {
     expect(nav).toContain('--feed-nav-fill: #16344d');
     expect(nav).toContain('--nav-glass-base: var(--feed-nav-fill)');
     const menu = source('styles/menu-frost.css');
-    expect(menu).toContain("html[data-theme='winter'] [data-vaul-drawer][data-menu-frost]");
-    expect(menu).toContain('--menu-sheet-base: #16344d');
-    expect(menu.split('background: var(--menu-sheet-base, transparent) !important')).toHaveLength(3);
+    expect(menu).toContain("html[data-theme='winter'] [data-menu-glass]");
+    expect(menu).toContain('--menu-solid: #16344d');
+    expect(menu).toContain('backdrop-filter: blur(36px) saturate(155%) !important');
+    expect(menu).toContain('[data-menu-glass] [data-menu-footer]');
+    expect(menu).toContain('prefers-reduced-transparency: reduce');
+    const header = source('components/app/navigation/MobileHeader.tsx');
+    expect(header).toContain('data-menu-glass=""');
+    expect(header).not.toContain('<MenuFrost edge="sheet"');
   });
 
   it('checks nested pages for local Winter panel overrides', () => {

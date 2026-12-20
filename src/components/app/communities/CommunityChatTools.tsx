@@ -27,7 +27,9 @@ export function CommunityChatTools(props: ChatToolsProps) {
               <button key={tool} type="button" className={button} disabled={tool === 'clean' && !action.canClean}
                 onClick={() => action.apply(tool)}>{copy[tool]}</button>
             ))}
+            <button type="button" className={button} title={copy.options} onClick={() => action.onePick(false)}>{action.ballot.single}</button>
             <button type="button" className={button} title={extra.gameHint} onClick={action.games}>{extra.games}</button>
+            <button type="button" className={button} title={extra.gameHint} onClick={() => action.onePick(true)}>{action.ballot.games}</button>
             <button type="button" className={button} title={extra.timeHint} onClick={action.times}>{extra.times}</button>
             {action.tasks > 0 && <button type="button" className={button} onClick={action.list}>{extra.tasks} · {action.tasks}</button>}
             {action.undo && <button type="button" className={button} onClick={action.undo}>{copy.undo}</button>}
