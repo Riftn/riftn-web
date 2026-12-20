@@ -140,10 +140,8 @@ interface GoLiveModalProps {
   /**
    * A stream the post composer's mint already provisioned.
    *
-   * When present this sheet has no setup step at all: it opens straight onto
-   * the broadcast console for that stream. The setup form below is what going
-   * live used to mean here, and it duplicated the composer's title,
-   * description and cover fields on a second sheet stacked over the first.
+   * Ask only for devices. The composer already collected the title,
+   * description and cover.
    */
   initialStream?: {
     tokenId: string;
@@ -157,7 +155,7 @@ interface GoLiveModalProps {
   } | null;
 }
 
-type Step = 'setup' | 'ready' | 'broadcasting';
+type Step = 'setup' | 'devices' | 'ready' | 'broadcasting';
 
 /**
  * 'camera' and 'screen' both publish from the browser over WHIP — no software
@@ -249,6 +247,8 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream, ini
   const [viewersOpen, setViewersOpen] = useState(false);
   const startSource: StreamSource = initialSource ?? 'camera';
   const [externalInput, setExternalInput] = useState('');
+  const [cameraEnabled, setCameraEnabled] = useState(true);
+  const [micEnabled, setMicEnabled] = useState(true);
   const [source, setSource] = useState<StreamSource>(startSource);
   // Phone browsers have no screen capture at all; the tile explains and points to the app.
   const screenInApp = source === 'screen' && !canShareScreen;
@@ -412,7 +412,7 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream, ini
   const broadcastingRef = useRef(false);
   useEffect(() => { streamDataRef.current = streamData; }, [streamData]);
   useEffect(() => { walletAddressRef.current = walletAddress; }, [walletAddress]);
-  useEffect(() => { broadcastingRef.current = step === 'broadcasting'; }, [step]);
+  useEffect(() => { broadcastingRef.current = step === 'broadcasting' || step === 'devices'; }, [step]);
   // Whether this go-live ever actually went on air (the broadcaster's WHIP
   // session reached 'live' at least once). A launch that never did leaves a
   // post advertising a stream nobody can ever watch, so every end path
@@ -459,23 +459,17 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream, ini
     }, 60_000);
   };
 
-  /*
-   * The composer already made the stream — walk straight onto the console.
-   *
-   * `mintPost` provisions the stream alongside a live post and returns the key,
-   * playback id and ingest URL in the same response, so by the time this sheet
-   * opens there is nothing left to ask for. Everything handleStartStream does
-   * after its own mint is mirrored here: mark the row live in Supabase and keep
-   * the heartbeat going, because the API's /start is not what the feed reads.
-   *
-   * Guarded on `step` rather than `streamData` so a re-render mid-broadcast
-   * cannot re-enter it, and so ending a stream (which clears streamData) does
-   * not immediately start it again from the same prop.
-   */
+  // The composer provisions the post before opening this sheet. Wait for
+  // device confirmation before marking it live or mounting the publisher.
   useEffect(() => {
-    if (!isOpen || !initialStream || step === 'broadcasting') return;
-
+    if (!isOpen || !initialStream || step !== 'setup') return;
+    setSource('camera');
     setStreamData(initialStream);
+    setStep('devices');
+  }, [isOpen, initialStream, step]);
+
+  const startComposerStream = () => {
+    if (!initialStream || (!cameraEnabled && !micEnabled)) return;
     setStep('broadcasting');
     // The title lives on the published post now, so a pending copy of it must
     // not resurface in the next go-live.
@@ -498,7 +492,7 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream, ini
       tokenId: initialStream.tokenId,
       streamId: initialStream.streamId,
     });
-  }, [isOpen, initialStream, step, walletAddress]);
+  };
 
   /**
    * The sheet is mounted once and reopened, so the state initialiser above
@@ -739,7 +733,7 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream, ini
     // the post rather than leaving a dead live card in the feed. The RTMP path
     // (step 'ready') stays out of this: OBS connects out-of-band, so "never
     // aired" is unknowable here.
-    if (step === 'broadcasting' && !wentLiveRef.current) {
+    if ((step === 'broadcasting' || step === 'devices') && !wentLiveRef.current) {
       discardFailedLaunch(streamData.tokenId, streamData.streamId);
       handleClose();
       return;
@@ -777,6 +771,10 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream, ini
    * confirmation on the button and left this path going straight through.
    */
   const handleDismiss = () => {
+    if (step === 'devices') {
+      void handleEndStream();
+      return;
+    }
     if (step === 'broadcasting') {
       setConfirmEnd(true);
       return;
@@ -784,8 +782,9 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream, ini
     handleClose();
   };
 
+  const noInput = source === 'camera' && !cameraEnabled && !micEnabled;
   const handleStartStream = async () => {
-    if (screenInApp) return;
+    if (screenInApp || noInput) return;
     primeSpeech();
     if (!title.trim()) {
       toast.error(t('goLive.enterTitle'));
@@ -1305,6 +1304,23 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream, ini
     }
   };
 
+  const deviceChoices = (
+    <fieldset disabled={isLoading} className="space-y-3 rounded-xl border border-white/15 p-4 text-sm text-white">
+      <legend className="px-1">{t('goLive.devices')}</legend>
+      {source === 'camera' && (
+        <label className="flex items-center gap-3">
+          <input type="checkbox" checked={cameraEnabled} onChange={e => setCameraEnabled(e.target.checked)} />
+          {t('goLive.sourceCamera')}
+        </label>
+      )}
+      <label className="flex items-center gap-3">
+        <input type="checkbox" checked={micEnabled} onChange={e => setMicEnabled(e.target.checked)} />
+        {t('goLive.microphone')}
+      </label>
+      {noInput && <p role="status">{t('goLive.selectDevice')}</p>}
+    </fieldset>
+  );
+
   const inputClass = "w-full h-12 px-4 text-base bg-zinc-800/50 border border-white/20 rounded-xl text-white placeholder:text-zinc-500 outline-none focus:border-white/50";
 
   return (
@@ -1369,7 +1385,7 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream, ini
             {!liveFullScreen && (
               <div data-live-pulse className="w-3 h-3 bg-red-500 rounded-full animate-pulse" />
             )}
-            {t(step === 'setup' ? 'goLive.goLive' : step === 'broadcasting' ? 'goLive.youAreLive' : 'goLive.streamReady')}
+            {t(step === 'setup' || step === 'devices' ? 'goLive.goLive' : step === 'broadcasting' ? 'goLive.youAreLive' : 'goLive.streamReady')}
           </DrawerTitle>
           <DrawerDescription className="sr-only">
             {t('goLive.drawerDescription')}
@@ -1404,7 +1420,7 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream, ini
             liveFullScreen ? 'relative overflow-hidden' : 'overflow-y-auto px-1'
           )}
         >
-          {step === 'setup' ? (
+          {step === 'devices' ? deviceChoices : step === 'setup' ? (
             <div className="space-y-4 pb-4">
               {/* Where this broadcast lands on the streamer ladder, so the
                   ten-minute / one-viewer rule is in front of the creator
@@ -1487,6 +1503,7 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream, ini
                     <span className="block text-xs text-zinc-400">Start your broadcast first. Use a public HTTPS address with cross-origin playback enabled. Never paste a stream key. End the room here when finished. Rooms expire after 24 hours and have no Riftn replay.</span>
                   </label>
                 )}
+                {(source === 'camera' || (source === 'screen' && canShareScreen)) && deviceChoices}
                 {source === 'screen' && canShareScreen && (
                   <p className="text-[11px] text-zinc-500">
                     {t('goLive.screenPickHint')}
@@ -1728,6 +1745,8 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream, ini
                     streamKey={streamData.streamKey}
                     playbackId={streamData.playbackId}
                     provider={streamData.provider}
+                    cameraEnabled={cameraEnabled}
+                    micEnabled={micEnabled}
                     initialScreenStream={screenStream}
                     captureCard={source === 'capture'}
                     streamId={streamData.streamId}
@@ -1832,12 +1851,12 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream, ini
 
         {/* The broadcaster owns its own controls, including End Stream. */}
         <div className={cn('pt-4 mt-2', step === 'broadcasting' && 'hidden')}>
-          {step === 'setup' ? (
+          {step === 'setup' || step === 'devices' ? (
             <LiquidGlassBubble2
               label={isLoading ? '' : t('goLive.goLive')}
               icon={isLoading ? <Loader2 className="w-5 h-5 animate-spin" /> : <Radio className="w-5 h-5" />}
-              onClick={handleStartStream}
-              disabled={screenInApp || !title.trim() || isLoading}
+              onClick={step === 'devices' ? startComposerStream : handleStartStream}
+              disabled={noInput || screenInApp || (step === 'setup' && !title.trim()) || isLoading}
               width="100%"
               height="56px"
             />

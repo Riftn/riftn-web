@@ -193,6 +193,8 @@ const POSTER_INTERVAL_MS = 3 * 60_000;
 const POSTER_WIDTH = 640;
 
 interface GoLiveBroadcasterProps {
+  cameraEnabled: boolean;
+  micEnabled: boolean;
   streamKey: string;
   /**
    * Which ingest this stream lives on, and its public id. The self-hosted
@@ -489,6 +491,8 @@ export function GoLiveBroadcaster({
   streamKey,
   playbackId,
   provider,
+  cameraEnabled,
+  micEnabled,
   initialScreenStream = null,
   captureCard = false,
   streamId,
@@ -510,9 +514,10 @@ export function GoLiveBroadcaster({
   const { t } = useTranslation();
   const [phase, setPhase] = useState<Phase>('starting');
   const [errorMessage, setErrorMessage] = useState('');
-  const [micOn, setMicOn] = useState(true);
-  const [hasMic, setHasMic] = useState(true);
-  const [videoOn, setVideoOn] = useState(true);
+  const hasVideo = !!initialScreenStream || captureCard || cameraEnabled;
+  const [micOn, setMicOn] = useState(micEnabled);
+  const [hasMic, setHasMic] = useState(micEnabled);
+  const [videoOn, setVideoOn] = useState(hasVideo);
   const [facingMode, setFacingMode] = useState<'user' | 'environment'>('user');
   // Seeded from the prop so the first paint already reads as a screen share
   // (no mirrored self-view frame, no "Starting camera…" on a desktop capture).
@@ -628,7 +633,7 @@ export function GoLiveBroadcaster({
   const initialScreenRef = useRef<MediaStream | null>(initialScreenStream);
   // Mirrors for the async swap paths, which run long after their closures were
   // created and must not act on a stale toggle.
-  const videoOnRef = useRef(true);
+  const videoOnRef = useRef(hasVideo);
   const facingModeRef = useRef<'user' | 'environment'>('user');
   const videoLookRef = useRef<VideoEffectId>('none');
   const captureModeRef = useRef<CaptureMode>(
@@ -652,7 +657,7 @@ export function GoLiveBroadcaster({
   useEffect(() => { onSelfHostedUnreachableRef.current = onSelfHostedUnreachable; }, [onSelfHostedUnreachable]);
 
   /** Feature detection, not a device check: undefined on iOS and on Android. */
-  const canShareScreen = typeof navigator?.mediaDevices?.getDisplayMedia === 'function';
+  const canShareScreen = hasVideo && typeof navigator?.mediaDevices?.getDisplayMedia === 'function';
 
   /*
    * Turns samples into a verdict.
@@ -771,6 +776,7 @@ export function GoLiveBroadcaster({
   } = useVoiceEffects();
 
   const probeCameras = useCallback(() => {
+    if (!cameraEnabled) return;
     navigator.mediaDevices
       ?.enumerateDevices()
       .then((devices) => {
@@ -779,7 +785,7 @@ export function GoLiveBroadcaster({
         );
       })
       .catch(() => undefined);
-  }, []);
+  }, [cameraEnabled]);
 
   // The mount-time probe runs before camera permission is granted, when
   // browsers report at most one placeholder device per kind — on a first-ever
@@ -1363,7 +1369,7 @@ export function GoLiveBroadcaster({
    * unlike mount, which is minutes past the one that started go-live.
    */
   const startScreenShare = useCallback(async () => {
-    if (videoSwapRef.current) return;
+    if (!canShareScreen || videoSwapRef.current) return;
     if (!streamRef.current || !sessionRef.current) return;
     videoSwapRef.current = true;
 
@@ -1402,7 +1408,7 @@ export function GoLiveBroadcaster({
       display?.getTracks().forEach((t) => t.stop());
       videoSwapRef.current = false;
     }
-  }, [swapVideoTrack, applySystemAudio, watchForShareStop, releaseLook]);
+  }, [canShareScreen, swapVideoTrack, applySystemAudio, watchForShareStop, releaseLook]);
 
   const changeSharedTabMonitor = async (hear: boolean) => {
     if (videoSwapRef.current) return;
@@ -1592,7 +1598,7 @@ export function GoLiveBroadcaster({
           if (tabAudio) setHearSharedTab(!isSharedTabAudioSuppressed(tabAudio));
           // A denied mic must not sink a screen share — the tab's own audio is
           // often the whole point. The camera path has no such fallback.
-          micTrack = await acquireMic();
+          micTrack = micEnabled ? await acquireMic() : null;
           if (cancelled) {
             micTrack?.stop();
             return;
@@ -1639,16 +1645,15 @@ export function GoLiveBroadcaster({
         } else {
           if (handed) handed.getTracks().forEach((t) => t.stop());
           const capture = await navigator.mediaDevices.getUserMedia({
-            video: { ...cameraConstraints(), facingMode },
-            audio: AUDIO_CONSTRAINTS,
+            video: cameraEnabled ? { ...cameraConstraints(), facingMode } : false,
+            audio: micEnabled ? AUDIO_CONSTRAINTS : false,
           });
           if (cancelled) {
             capture.getTracks().forEach((t) => t.stop());
             return;
           }
           videoTrack = capture.getVideoTracks()[0] ?? null;
-          // One prompt covers both permissions, so the audio half is handed
-          // straight to the effect graph rather than captured a second time.
+          // Reuse the requested audio track. Never prompt for a missing one.
           const rawAudio = capture.getAudioTracks()[0] ?? null;
           micTrack = rawAudio ? await acquireMic(new MediaStream([rawAudio])) : null;
           if (cancelled) {
@@ -1657,7 +1662,7 @@ export function GoLiveBroadcaster({
             return;
           }
           setCaptureMode('camera');
-          setMirror(videoTrack?.getSettings?.().facingMode !== 'environment');
+          setMirror(!!videoTrack && videoTrack.getSettings?.().facingMode !== 'environment');
           // Permission was just granted, so enumerateDevices now returns the
           // real device list — re-probe for the flip button.
           probeCameras();
@@ -2085,7 +2090,7 @@ export function GoLiveBroadcaster({
     // facingMode deliberately excluded: switching cameras swaps the track in
     // place (see flipCamera) rather than restarting the whole ingest session.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [streamKey, teardown, acquireWakeLock, acquireMic, probeCameras, watchForShareStop, stopScreenShare]);
+  }, [streamKey, cameraEnabled, micEnabled, teardown, acquireWakeLock, acquireMic, probeCameras, watchForShareStop, stopScreenShare]);
 
   // Re-acquire the wake lock when the tab comes back to the foreground; the
   // browser drops it on visibility change and will not restore it itself.
@@ -2327,7 +2332,7 @@ export function GoLiveBroadcaster({
         ? 'Starting screen share…'
         : isCard
           ? 'Starting capture card…'
-          : 'Starting camera…'
+          : cameraEnabled ? 'Starting camera…' : 'Starting microphone…'
       : phase === 'connecting'
         ? 'Connecting…'
         : phase === 'reconnecting'
@@ -2707,7 +2712,9 @@ export function GoLiveBroadcaster({
           onClick={toggleMic}
           disabled={phase === 'error' || !hasMic}
           label={
-            !hasMic
+            !hasMic && !micEnabled && !isCard
+              ? t('goLive.micOff')
+              : !hasMic
               ? _copy("copy.87c132fee0b3", { defaultValue: "No microphone available" })
               : micOn
                 ? _copy("copy.2d1be6900bbe", { defaultValue: "Mute microphone" })
@@ -2721,7 +2728,7 @@ export function GoLiveBroadcaster({
           floating={fullBleed}
           active={videoOn}
           onClick={toggleVideo}
-          disabled={phase === 'error'}
+          disabled={!hasVideo || phase === 'error'}
           label={
             videoOn
               ? isScreen
@@ -2795,7 +2802,7 @@ export function GoLiveBroadcaster({
 
         {/* Looks treat the camera, so the button goes where the camera controls
             are and leaves with them when a share takes the frame. */}
-        {!isWide && (
+        {hasVideo && !isWide && (
           <ControlButton
             floating={fullBleed}
             active pressed={openPanel === 'looks'}

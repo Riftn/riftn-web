@@ -10281,6 +10281,10 @@
     }
   },
   "goLive": {
+    "devices": "Devices to use for this broadcast",
+    "micOff": "Microphone off",
+    "microphone": "Microphone",
+    "selectDevice": "Choose a camera or microphone to go live.",
     "connectionFailed": "The broadcast connection failed.",
     "bigEvent": "Big event",
     "bigEventHint": "For big audiences: viewers watch about 20 seconds behind, with fewer interruptions.",
@@ -10295,7 +10299,7 @@
     "sourceScreenHint": "Share a game, app or tab",
     "sourceEncoder": "OBS / Encoder",
     "sourceEncoderHint": "Get RTMP details",
-    "screenPickHint": "You'll pick the screen, window or tab next — then it goes live with your mic and the tab's own sound.",
+    "screenPickHint": "You'll pick the screen, window or tab next — then it goes live with your selected audio.",
     "screenInAppHint": "In the Riftn app",
     "screenInAppNote": "Phone browsers don't let any website share your screen. Go live from the Riftn app instead, then tap Share screen.",
     "screenInAppCta": "Get the Riftn app",
