@@ -94,7 +94,8 @@ function patchInfiniteQuery(
           if (!Array.isArray(items)) return page;
 
           const updatedItems = items.map((item: any) => {
-            if (String(item?.id) === String(tokenId) || String(item?.tokenId) === String(tokenId)) {
+            // Raw profile rows can have a separate row ID. Mapped cards use id alone.
+            if (String(item?.tokenId ?? item?.id) === tokenId) {
               return { ...item, ...patch };
             }
             return item;
