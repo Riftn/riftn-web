@@ -228,6 +228,11 @@
     "destructSecs": "{{n}} san"
   },
   "postBg": {
+    "photoSize": "Bu fayl 15 MB-dan böyükdür. Daha kiçik fayl seçin.",
+    "colours": "Rənglər",
+    "colourway": "Rəng dəsti {{n}}",
+    "jump": "Keçid",
+    "hint2": "Hər fonu sınamaq üçün barmağınızı sürüşdürün. Rəngi dəyişmək üçün ona toxunun. Fonu yalnız siz dəyişə bilərsiniz.",
     "accent": "Aksent",
     "accent2": "Aksent 2",
     "allPosts": "Bütün postlar",

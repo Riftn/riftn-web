@@ -226,6 +226,11 @@
     }
   },
   "postBg": {
+    "photoSize": "Fișierul depășește 15 MB. Alege un fișier mai mic.",
+    "colours": "Culori",
+    "colourway": "Paleta {{n}}",
+    "jump": "Salt la",
+    "hint2": "Glisează pentru a încerca fiecare fundal. Atinge o culoare ca să o schimbi. Doar tu poți schimba fundalul.",
     "accent": "Accent",
     "accent2": "Accent 2",
     "allPosts": "Toate postările",

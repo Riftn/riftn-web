@@ -245,6 +245,11 @@
     "destructShortSecs": "{{n}}d"
   },
   "postBg": {
+    "photoSize": "Ukuran file melebihi 15 MB. Pilih file yang lebih kecil.",
+    "colours": "Warna",
+    "colourway": "Palet warna {{n}}",
+    "jump": "Lompat ke",
+    "hint2": "Geser untuk mencoba setiap latar. Ketuk warna untuk mengubahnya. Hanya kamu yang bisa mengubah latar.",
     "accent": "Aksen",
     "accent2": "Aksen 2",
     "allPosts": "Semua postingan",

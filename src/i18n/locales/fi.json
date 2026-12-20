@@ -227,6 +227,11 @@
     "destructSecs": "{{n}} sek"
   },
   "postBg": {
+    "photoSize": "Tiedosto on yli 15 Mt. Valitse pienempi tiedosto.",
+    "colours": "Värit",
+    "colourway": "Väripaletti {{n}}",
+    "jump": "Siirry kohtaan",
+    "hint2": "Kokeile eri taustoja pyyhkäisemällä. Vaihda väriä napauttamalla sitä. Vain sinä voit muuttaa taustaa.",
     "accent": "Korostus",
     "accent2": "Korostus 2",
     "allPosts": "Kaikki julkaisut",

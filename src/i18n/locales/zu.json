@@ -228,6 +228,11 @@
     "destructSecs": "{{n}} imizuzwana"
   },
   "postBg": {
+    "photoSize": "Leli fayela likhulu kuno-15 MB. Khetha ifayela elincane.",
+    "colours": "Imibala",
+    "colourway": "Iqoqo lemibala {{n}}",
+    "jump": "Yiya ku",
+    "hint2": "Swayipha ukuze uzame ingemuva ngalinye. Thepha umbala ukuze uwushintshe. Nguwe kuphela ongashintsha ingemuva.",
     "accent": "Umbala ogqamile",
     "accent2": "Umbala ogqamile 2",
     "allPosts": "Konke okuthunyelwe",

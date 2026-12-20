@@ -246,6 +246,11 @@
     "destructShortSecs": "{{n}}g"
   },
   "postBg": {
+    "photoSize": "Tệp này lớn hơn 15 MB. Hãy chọn tệp nhỏ hơn.",
+    "colours": "Màu sắc",
+    "colourway": "Bảng màu {{n}}",
+    "jump": "Chuyển đến",
+    "hint2": "Vuốt để thử từng hình nền. Nhấn vào một màu để đổi màu đó. Chỉ bạn mới có thể thay đổi hình nền.",
     "accent": "Màu nhấn",
     "accent2": "Màu nhấn 2",
     "allPosts": "Tất cả bài đăng",

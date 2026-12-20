@@ -227,6 +227,11 @@
     "destructShortSecs": "{{n}}ilb"
   },
   "postBg": {
+    "photoSize": "Faylkani wuu ka weyn yahay 15 MB. Dooro fayl ka yar.",
+    "colours": "Midabada",
+    "colourway": "Kooxda midabada {{n}}",
+    "jump": "U gudub",
+    "hint2": "Farta ku jiid shaashadda si aad u tijaabiso muuqaal kasta oo gadaale. Taabo midab si aad u beddesho. Adiga oo keliya ayaa beddeli kara muuqaalka gadaale.",
     "accent": "Midab",
     "accent2": "Midab 2",
     "allPosts": "Dhammaan qoraallada",

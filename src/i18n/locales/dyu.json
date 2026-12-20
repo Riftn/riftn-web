@@ -140,6 +140,11 @@
     "destructShortSecs": "s{{n}}"
   },
   "postBg": {
+    "photoSize": "Nin fisiyɛ ka bon ni 15 MB ye. Dɔ sugandi min ka dɔgɔ.",
+    "colours": "Kulɔriw",
+    "colourway": "Kulɔri kulu {{n}}",
+    "jump": "Taa yan",
+    "hint2": "Bande sama ka kɔfɛla kelen kelen lajɛ. Kulɔri digi walasa k’a yɛlɛma. I dɔrɔn de bɛ se ka nin yɛlɛma.",
     "accent": "Accent",
     "accent2": "Accent 2",
     "allPosts": "Postw bɛɛ",

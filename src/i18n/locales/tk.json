@@ -225,6 +225,11 @@
     "destructSecs": "{{n}} sekunt"
   },
   "postBg": {
+    "photoSize": "Faýlyň göwrümi 15 MB-dan uly. Has kiçi faýl saýlaň.",
+    "colours": "Reňkler",
+    "colourway": "Reňk toplumy {{n}}",
+    "jump": "Şu ýere geç",
+    "hint2": "Her bir fony synap görmek üçin ekranda barmagyňyzy süýşüriň. Reňki üýtgetmek üçin oňa basyň. Fony diňe siz üýtgedip bilersiňiz.",
     "accent": "Aksent",
     "accent2": "Aksent 2",
     "allPosts": "Ähli ýazgylar",

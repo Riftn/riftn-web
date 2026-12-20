@@ -222,6 +222,11 @@
     "destructSecs": "{{n}} sek."
   },
   "postBg": {
+    "photoSize": "Failas didesnis nei 15 MB. Pasirinkite mažesnį failą.",
+    "colours": "Spalvos",
+    "colourway": "Spalvų paletė {{n}}",
+    "jump": "Pereiti į",
+    "hint2": "Braukite pirštu, kad išbandytumėte kiekvieną foną. Bakstelėkite spalvą, kad ją pakeistumėte. Foną keisti galite tik jūs.",
     "accent": "Akcentas",
     "accent2": "Akcentas 2",
     "allPosts": "Visiems įrašams",

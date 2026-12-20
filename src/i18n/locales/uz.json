@@ -228,6 +228,11 @@
     "destructSecs": "{{n}} soniya"
   },
   "postBg": {
+    "photoSize": "Fayl hajmi 15 MB dan katta. Kichikroq fayl tanlang.",
+    "colours": "Ranglar",
+    "colourway": "Ranglar to‘plami {{n}}",
+    "jump": "Bu yerga o‘tish",
+    "hint2": "Har bir fonni sinab ko‘rish uchun ekranda barmog‘ingizni suring. Rangni o‘zgartirish uchun uni bosing. Fonni faqat siz o‘zgartira olasiz.",
     "accent": "Urg'u",
     "accent2": "Urg'u 2",
     "allPosts": "Barcha postlar",

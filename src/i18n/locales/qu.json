@@ -228,6 +228,11 @@
     "destructSecs": "{{n}} sikundu"
   },
   "postBg": {
+    "photoSize": "Kay willañiqiqa 15 MB-manta aswan hatunmi. Aswan huch’uyta akllay.",
+    "colours": "Llimp’ikuna",
+    "colourway": "Llimp’ikuna huñu {{n}}",
+    "jump": "Kayman riy",
+    "hint2": "Sapa qhipata llaminaykipaq tirata llusiy. Llimp’ita tikranaykipaq chay llimp’ita ñit’iy. Qanlla kayta tikrayta atinki.",
     "accent": "Acento",
     "accent2": "Acento 2",
     "allPosts": "Llapan churasqakuna",

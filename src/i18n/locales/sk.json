@@ -227,6 +227,11 @@
     "destructSecs": "{{n}} sek"
   },
   "postBg": {
+    "photoSize": "Súbor je väčší ako 15 MB. Vyberte menší súbor.",
+    "colours": "Farby",
+    "colourway": "Paleta {{n}}",
+    "jump": "Prejsť na",
+    "hint2": "Potiahnutím prsta si vyskúšate jednotlivé pozadia. Ťuknutím na farbu ju zmeníte. Pozadie môžete meniť iba vy.",
     "accent": "Akcent",
     "accent2": "Akcent 2",
     "allPosts": "Všetky príspevky",

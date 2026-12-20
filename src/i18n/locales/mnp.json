@@ -145,6 +145,11 @@
     "destructSecs": "{{n}} 秒"
   },
   "postBg": {
+    "photoSize": "文件超过 15 MB，请选择小一些的文件。",
+    "colours": "颜色",
+    "colourway": "配色方案 {{n}}",
+    "jump": "跳转到",
+    "hint2": "滑动屏幕，逐个试用背景。点按颜色即可换色。只有你能更改背景。",
     "accent": "强调色",
     "accent2": "强调色 2",
     "allPosts": "所有帖子",

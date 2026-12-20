@@ -144,6 +144,11 @@
     "destructSecs": "{{n}} saat"
   },
   "postBg": {
+    "photoSize": "Saiz fail ini melebihi 15 MB. Pilih fail yang lebih kecil.",
+    "colours": "Warna",
+    "colourway": "Palet warna {{n}}",
+    "jump": "Pergi ke",
+    "hint2": "Leret untuk mencuba setiap latar belakang. Ketik warna untuk menukarnya. Hanya anda boleh menukar latar belakang.",
     "accent": "Aksen",
     "accent2": "Aksen 2",
     "allPosts": "Semua hantaran",

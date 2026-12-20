@@ -243,6 +243,11 @@
     "destructSecs": "{{n}} seg"
   },
   "postBg": {
+    "photoSize": "O arquivo tem mais de 15 MB. Escolha um arquivo menor.",
+    "colours": "Cores",
+    "colourway": "Paleta {{n}}",
+    "jump": "Ir para",
+    "hint2": "Deslize para testar cada fundo. Toque em uma cor para alterá-la. Só você pode mudar o fundo.",
     "accent": "Acento",
     "accent2": "Acento 2",
     "allPosts": "Todos os posts",

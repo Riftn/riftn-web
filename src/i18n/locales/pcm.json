@@ -194,6 +194,11 @@
     "timerTimeBody": "E go comot for una two {{value1}} after you send am."
   },
   "postBg": {
+    "photoSize": "Dis file big pass 15 MB. Choose smaller file.",
+    "colours": "Colour dem",
+    "colourway": "Colour set {{n}}",
+    "jump": "Jump go",
+    "hint2": "Swipe make you try each background. Tap any colour wey you wan change. Na only you fit change di background.",
     "accent": "Accent",
     "accent2": "Accent 2",
     "allPosts": "All posts",

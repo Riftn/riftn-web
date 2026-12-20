@@ -222,6 +222,11 @@
     "destructSecs": "{{n}} sek"
   },
   "postBg": {
+    "photoSize": "Fails ir lielāks par 15 MB. Izvēlies mazāku failu.",
+    "colours": "Krāsas",
+    "colourway": "Krāsu palete {{n}}",
+    "jump": "Pāriet uz",
+    "hint2": "Pavelc, lai izmēģinātu katru fonu. Pieskaries krāsai, lai to mainītu. Tikai tu vari mainīt fonu.",
     "accent": "Akcents",
     "accent2": "Akcents 2",
     "allPosts": "Visiem ierakstiem",

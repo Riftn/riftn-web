@@ -229,6 +229,11 @@
     "destructShortSecs": "{{n}}d"
   },
   "postBg": {
+    "photoSize": "Berkas iki luwih gedhé saka 15 MB. Pilih berkas sing luwih cilik.",
+    "colours": "Werna",
+    "colourway": "Palet werna {{n}}",
+    "jump": "Menyang",
+    "hint2": "Geser kanggo nyoba saben latar mburi. Tutul werna kanggo ngganti. Mung kowé sing bisa ngganti latar mburi.",
     "accent": "Aksen",
     "accent2": "Aksen 2",
     "allPosts": "Kabeh kiriman",
