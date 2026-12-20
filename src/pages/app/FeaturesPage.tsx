@@ -1254,7 +1254,7 @@ function BuildBoard() {
     onFeaturesSortScroll();
   }, [onFeaturesCatScroll, onFeaturesSortScroll]);
   const [searchInput, setSearchInput] = useSurfaceDraft("src/pages/app/FeaturesPage.tsx:searchInput", '');
-  const searchLabel = t('features.promptSearch', 'Search prompts…');
+  const searchLabel = t('common.search', 'Search');
   const search = useDebouncedValue(searchInput, 300);
   const [composerFocus, setComposerFocus] = useState(0);
   const [initialCategory, setInitialCategory] = useState<FeatureCategory | undefined>(undefined);
@@ -1512,10 +1512,7 @@ function BuildBoard() {
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-3">
             <BrandIcon src={featuresLightbulb} alt={_copy("copy.5697d03daef4", { defaultValue: "Features" })} className="w-12 h-12 object-contain" />
-            <div>
-              <h1 className="text-xl font-bold text-white">{t('features.promptPageTitle', 'Build')}</h1>
-              <p className="text-zinc-500 text-sm">{t('features.promptSubtitle', 'Build Riftn by talking to it.')}</p>
-            </div>
+            <h1 className="text-xl font-bold text-white">{t('features.promptPageTitle', 'Build')}</h1>
           </div>
           <Button type="button" variant="glass" size="sm" data-hq-enter className="ml-auto mr-2 shrink-0 text-sm" onPointerEnter={() => void loadOffice().catch(() => {})} onFocus={() => void loadOffice().catch(() => {})} onClick={() => setOffice(true)}>
             {t('hq.enter', 'Enter HQ')}
@@ -1533,7 +1530,7 @@ function BuildBoard() {
 
         {/* Search */}
         <div className="mb-3 flex items-center gap-2">
-          <div className="relative min-w-0 flex-1">
+          <div className="relative min-w-[112px] flex-1">
             <Search aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <Input
               data-search-surface
@@ -1547,13 +1544,13 @@ function BuildBoard() {
           {wallet && (
             <Button type="button" variant="glass" aria-pressed={mineOnly}
               onClick={() => { setPerson(null); setSavedOnly(false); setMineOnly(previous => !previous); }}
-              className={cn("max-w-[40%] rounded-xl", mineOnly && "bg-white/20 border-white/30")}>
+              className={cn("min-w-0 max-w-[40%] shrink rounded-xl px-2.5 sm:px-4", mineOnly && "bg-white/20 border-white/30")}>
               <span className="truncate">{t('features.myRequests', 'My prompts')}</span>
             </Button>
           )}
           <Button type="button" variant="glass" aria-pressed={savedOnly} data-build-saved-chip=""
             onClick={() => { setPerson(null); setMineOnly(false); setSavedOnly(previous => !previous); }}
-            className={cn("max-w-[32%] gap-1.5 rounded-xl", savedOnly && "bg-white/20 border-white/30")}>
+            className={cn("min-w-0 max-w-[32%] shrink gap-1.5 rounded-xl px-2.5 sm:px-4", savedOnly && "bg-white/20 border-white/30")}>
             <Bookmark aria-hidden="true" className={cn("h-4 w-4 shrink-0", savedOnly && "fill-current")} />
             <span className="truncate">{t('features.savedFilter')}</span>
           </Button>
@@ -1569,7 +1566,7 @@ function BuildBoard() {
             ref={setPageTabRef('requests')}
             onClick={() => openTab('requests')}
             role="tab" aria-selected={activeTab === 'requests'}
-            className={`relative z-10 flex-auto sm:flex-1 px-1.5 py-2 whitespace-nowrap rounded-lg text-sm font-medium transition-colors duration-300 active:opacity-70 flex items-center justify-center gap-1.5 ${
+            className={`relative z-10 flex-auto sm:flex-1 px-1 sm:px-1.5 py-2 whitespace-nowrap rounded-lg text-sm font-medium transition-colors duration-300 active:opacity-70 flex items-center justify-center gap-1 sm:gap-1.5 ${
               activeTab === 'requests' ? 'text-white' : 'text-zinc-500 hover:text-zinc-300'
             }`}
           >
@@ -1585,11 +1582,11 @@ function BuildBoard() {
             ref={setPageTabRef('shipping')}
             onClick={() => openTab('shipping')}
             role="tab" aria-selected={activeTab === 'shipping'}
-            className={`relative z-10 flex-auto sm:flex-1 px-1.5 py-2 whitespace-nowrap rounded-lg text-sm font-medium transition-colors duration-300 active:opacity-70 flex items-center justify-center gap-1.5 ${
+            className={`relative z-10 flex-auto sm:flex-1 px-1 sm:px-1.5 py-2 whitespace-nowrap rounded-lg text-sm font-medium transition-colors duration-300 active:opacity-70 flex items-center justify-center gap-1 sm:gap-1.5 ${
               activeTab === 'shipping' ? 'text-white' : 'text-zinc-500 hover:text-zinc-300'
             }`}
           >
-            <Loader2 className="w-3.5 h-3.5 shrink-0 max-[359px]:hidden" />
+            <Loader2 className="w-3.5 h-3.5 shrink-0 max-[399px]:hidden" />
             {t('features.queued', 'Queued')}
             {inProgressCount > 0 && (
               <span className="text-[10px] leading-4 bg-white/10 text-white/70 px-1.5 py-0.5 rounded-md font-semibold">
@@ -1602,11 +1599,11 @@ function BuildBoard() {
             ref={setPageTabRef('shipped')}
             onClick={() => openTab('shipped')}
             role="tab" aria-selected={activeTab === 'shipped'}
-            className={`relative z-10 flex-auto sm:flex-1 px-1.5 py-2 whitespace-nowrap rounded-lg text-sm font-medium transition-colors duration-300 active:opacity-70 flex items-center justify-center gap-1.5 ${
+            className={`relative z-10 flex-auto sm:flex-1 px-1 sm:px-1.5 py-2 whitespace-nowrap rounded-lg text-sm font-medium transition-colors duration-300 active:opacity-70 flex items-center justify-center gap-1 sm:gap-1.5 ${
               activeTab === 'shipped' ? 'text-white' : 'text-zinc-500 hover:text-zinc-300'
             }`}
           >
-            <CheckCircle2 className="w-3.5 h-3.5 shrink-0 max-[359px]:hidden" />
+            <CheckCircle2 className="w-3.5 h-3.5 shrink-0 max-[399px]:hidden" />
             {t('features.shipped')}
             {shippedCount > 0 && (
               <span className="text-[10px] leading-4 bg-white/10 text-white/70 px-1.5 py-0.5 rounded-md font-semibold">
