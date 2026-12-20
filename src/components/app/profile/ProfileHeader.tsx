@@ -59,7 +59,6 @@ import { BadgeMuseumPanel } from '@/components/app/profile/BadgeMuseum';
 import { CategoryBadge } from '@/components/app/profile/ProfileNameBadges';
 import { readBadgeLayout, type NameBadgeId } from '@/lib/badge-order';
 import { useMilestones } from '@/hooks/use-milestones';
-import { BadgePatronChip } from '@/components/app/BadgePatronChip';
 import { toast } from 'sonner';
 import { DISPLAY_WALLET_OVERRIDES, getDefaultBanner, type TabValue } from './ProfileConstants';
 import type { ProfileData } from '@/hooks/use-dehub-profile';
@@ -602,7 +601,7 @@ export function ProfileHeader({
                 crushed beside them; they now sit as small icons at the
                 bottom of the header. The badge stays glued to the last word. */}
             <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1 mt-1">
-              <span className="group min-w-0 inline-flex items-baseline gap-1">
+              <span className="min-w-0 inline-flex items-baseline gap-1">
                 <h2 data-profile-identity className="text-2xl font-bold leading-8 text-white break-words line-clamp-2 [text-wrap:balance]">
                   {nameHead}
                   <span className="inline-flex max-w-full items-center align-baseline whitespace-nowrap">
@@ -614,10 +613,6 @@ export function ProfileHeader({
                     </span>
                   </span>
                 </h2>
-                {/* A lent badge draws like any other badge everywhere else
-                    on the site. Hovering the name it sits on is the one
-                    place that says whose badge it is. */}
-                <BadgePatronChip lookupId={profile.walletAddress} />
               </span>
               {/* The owner's own order (Settings > Badge Museum > Arrange
                   badges): the icon badges at its start ride on the last word
