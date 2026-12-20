@@ -1,3 +1,4 @@
+import { moveChoice } from '@/lib/community-choices';
 import { useTranslation as _useCopy } from 'react-i18next';
 /**
  * Community Chat Hook
@@ -355,7 +356,9 @@ export function useCommunityChat(
     const msg = rawMessages.find(m => m.id === messageId);
     if (!msg) return;
 
-    const reactions = { ...(msg.reactions || {}) };
+    const previous = { ...(msg.reactions || {}) };
+    const reactions = msg.message_type === 'text' && !msg.edited_at
+      ? moveChoice(previous, msg.content, emoji, walletAddress) : previous;
     const addresses = reactions[emoji] || [];
     if (addresses.some(a => a.toLowerCase() === walletAddress.toLowerCase())) return;
     reactions[emoji] = [...addresses, walletAddress.toLowerCase()];
