@@ -313,7 +313,7 @@ const MaboroshiPage = React.lazy(() => import("./pages/app/MaboroshiPage"));
 import ReferralLanding from "./pages/ReferralLanding";
 const PremiumPage = React.lazy(() => import("./pages/Premium"));
 const PricingPage = React.lazy(() => import("./pages/PricingPage"));
-const YoutubeImportPage = React.lazy(() => import("./pages/YoutubeImportPage"));
+const YoutubeImportPage = lazyWithRetry(() => import("./pages/YoutubeImportPage"));
 const DePinPage = React.lazy(() => import("./pages/DePinPage"));
 const CinemaPage = React.lazy(() => import("./pages/CinemaPage"));
 const RafflePage = React.lazy(() => import("./pages/RafflePage"));
@@ -381,6 +381,27 @@ const PageLoader = () => {
         <div className="theme-skeleton h-4 w-4/5 rounded" />
         <div className="theme-skeleton h-4 w-3/5 rounded" />
       </div>
+    </div>
+  );
+};
+
+// A stalled module request never rejects, so the chunk retry cannot start.
+// Keep the request alive and offer a refresh only while Converter is waiting.
+const ConverterLoader = () => {
+  const { t } = _useCopy();
+  const [delayed, setDelayed] = useState(false);
+  useEffect(() => {
+    const timer = window.setTimeout(() => setDelayed(true), 15_000);
+    return () => window.clearTimeout(timer);
+  }, []);
+
+  if (!delayed) return <PageLoader />;
+  return (
+    <div className="mx-auto max-w-xl px-4 py-16 text-center">
+      <p role="status">{t('converter.title')} · {t('copy.dc380888c4e2', 'Loading')}</p>
+      <button type="button" className="mt-4 underline" onClick={() => window.location.reload()}>
+        {t('common.refresh', 'Refresh')}
+      </button>
     </div>
   );
 };
@@ -941,7 +962,7 @@ function AppContent() {
             {/* Sits inside the layout, not with the marketing pages it used
                 to ship beside — it's a signed-in action, not a landing page,
                 so it gets the sidebar/nav chrome like wallet/profile/etc. */}
-            <Route path="/converter" element={<Suspense fallback={<PageLoader />}><YoutubeImportPage /></Suspense>} />
+            <Route path="/converter" element={<Suspense fallback={<ConverterLoader />}><YoutubeImportPage /></Suspense>} />
 
             {/* Cinema sits INSIDE the layout, unlike the marketing pages it
                 shipped beside. It shares to the feed and it collects reviews,
