@@ -307,7 +307,13 @@ export default function CreatorPage() {
   const [composerParked, setComposerParked] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 8);
+    let previous = false;
+    const onScroll = () => {
+      const next = window.scrollY > 8;
+      if (previous === next) return;
+      previous = next;
+      setScrolled(next);
+    };
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);

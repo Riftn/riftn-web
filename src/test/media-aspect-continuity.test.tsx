@@ -1,10 +1,44 @@
-import { act, renderHook } from '@testing-library/react';
+import { act, render, renderHook } from '@testing-library/react';
+import { createElement } from 'react';
+import type { LiveStream } from '@/types/feed.types';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { fitReplayPoster, isWideVideoPost, rememberPosterAspect, rememberVideoAspect, streamPostAspect, useMediaAspect } from '@/hooks/use-media-aspect';
+import { fitReplayPoster, isWideVideoPost, rememberPosterAspect, rememberVideoAspect, streamPostAspect, useCompactLiveAspect, useMediaAspect } from '@/hooks/use-media-aspect';
 
 afterEach(() => vi.unstubAllGlobals());
 
 describe('feed video dimensions', () => {
+  it('uses the recording shape over a wide cover and resets when a tile changes', () => {
+    const stream = { isLive: false, thumbnail: 'compact-wide', replayUrl: 'compact-phone' } as LiveStream;
+    rememberPosterAspect(stream.thumbnail, 16 / 9);
+    rememberVideoAspect('replay:compact-phone', 9 / 16);
+    const view = renderHook((row: LiveStream) => useCompactLiveAspect(row), { initialProps: stream });
+    expect(view.result.current.aspectRatio).toBe(9 / 16);
+    view.rerender({ ...stream, replayUrl: 'compact-other' });
+    expect(view.result.current.aspectRatio).toBe(16 / 9);
+    view.rerender({ ...stream, isLive: true });
+    expect(view.result.current.aspectRatio).toBe(16 / 9);
+  });
+
+  it('only observes public replay tiles and disconnects on cleanup', () => {
+    const observe = vi.fn();
+    const disconnect = vi.fn();
+    vi.stubGlobal('IntersectionObserver', class {
+      observe = observe;
+      disconnect = disconnect;
+    });
+    function Tile({ stream }: { stream: LiveStream }) {
+      const { ref } = useCompactLiveAspect<HTMLDivElement>(stream);
+      return createElement('div', { ref });
+    }
+    const stream = { isLive: false, thumbnail: 'compact-wide', replayUrl: 'compact-public' } as LiveStream;
+    const view = render(createElement(Tile, { stream: { ...stream, isPPV: true } }));
+    expect(observe).not.toHaveBeenCalled();
+    view.rerender(createElement(Tile, { stream }));
+    expect(observe).toHaveBeenCalledTimes(1);
+    view.unmount();
+    expect(disconnect).toHaveBeenCalledTimes(1);
+  });
+
   it('fills a portrait replay with its wide cover until playback or a seek', () => {
     const key = 'replay:portrait-cover';
     rememberPosterAspect('wide-still', 16 / 9);

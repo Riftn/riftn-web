@@ -44,6 +44,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { useLiveReaction } from '@/hooks/use-live-reaction';
+import { useCompactLiveAspect } from '@/hooks/use-media-aspect';
 import { useAuth } from '@/contexts/AuthContext';
 import { useBookmarkPost } from '@/hooks/use-bookmarks';
 import { useBlockAuthor } from '@/hooks/use-block-author';
@@ -59,6 +60,7 @@ interface LiveCardProps {
 }
 
 export function LiveCard({ stream }: LiveCardProps) {
+  const cover = useCompactLiveAspect<HTMLDivElement>(stream);
   const { t: _copy } = _useCopy();
   const [showComments, setShowComments] = useState(false);
   const { t } = useI18n();
@@ -177,7 +179,8 @@ export function LiveCard({ stream }: LiveCardProps) {
           sold per view, held behind a token or marked mature stands behind the
           same sheet here, so the paywall is met before the click-through
           rather than after it. */}
-      <div className="relative aspect-video bg-black rounded-lg overflow-hidden">
+      <div ref={cover.ref} onLoadCapture={cover.onLoadCapture} className="relative mx-auto w-full bg-black rounded-lg overflow-hidden"
+        style={{ aspectRatio: cover.aspectRatio, maxWidth: cover.aspectRatio < 1 ? cover.aspectRatio * 320 : undefined }}>
         <GatedMedia
           gate={{
             tokenId: stream.tokenId || stream.id,
