@@ -18,7 +18,15 @@ export default function PhoneWelcomeShelf({ waiting, resume }: { waiting: boolea
       if (entries.some(entry => entry.isIntersecting)) resume();
     }, { rootMargin: '0px 0px -72px 0px' });
     observer.observe(target);
-    return () => observer.disconnect();
+    // A fast swipe can move a one-pixel sentinel past the viewport between frames.
+    const scroll = ({ target: scroller }: Event) => {
+      if (scroller === document || (scroller instanceof Element && scroller.contains(target))) resume();
+    };
+    window.addEventListener('scroll', scroll, { passive: true, capture: true });
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('scroll', scroll, true);
+    };
   }, [waiting, resume]);
   return (
     <>

@@ -62,7 +62,7 @@ import { warmPostPage } from '@/lib/preload-post-page';
 // Keep the cards behind the same boundary as the covered feed. The page,
 // welcome panel and navigation stay interactive while the cards load.
 import { HomeFeed } from '@/lib/home-feed-code';
-import { isPhoneWelcome, useWelcomeFocus } from '@/hooks/use-welcome-focus';
+import { isPhoneWelcome, useWelcomeFocus, watchPhoneWelcome } from '@/hooks/use-welcome-focus';
 import { FeedBodySkeleton } from '@/components/app/PageSkeletons';
 import { closeCommentsSplit } from '@/lib/comments-split';
 import { FeedSearchBar } from '@/components/app/navigation/FeedSearchBar';
@@ -365,19 +365,7 @@ export default function HomePage() {
   useEffect(() => {
     if (!phoneIntro || postsReady) return;
     if (!waitForPosts) return resumePosts();
-    // Load on first intent even if the user moves faster than intersection delivery.
-    // Carousels can scroll themselves during startup. Only vertical
-    // movement of the page or a parent of the feed reveals a post.
-    const scroll = ({ target }: Event) => {
-      if (target === document || (target instanceof Element && target.contains(feedContainerRef.current))) resumePosts();
-    };
-    const events = ['touchstart', 'pointerdown', 'wheel', 'keydown', 'beforeprint'];
-    window.addEventListener('scroll', scroll, { passive: true, capture: true });
-    for (const name of events) window.addEventListener(name, resumePosts, { passive: true, capture: true });
-    return () => {
-      window.removeEventListener('scroll', scroll, true);
-      for (const name of events) window.removeEventListener(name, resumePosts, true);
-    };
+    return watchPhoneWelcome(resumePosts);
   }, [phoneIntro, postsReady, waitForPosts, resumePosts]);
   const [showShortsFilters, setShowShortsFilters] = useState(false);
   const [showImagesCollage, setShowImagesCollage] = useState(true); // Default to collage

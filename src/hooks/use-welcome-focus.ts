@@ -6,6 +6,21 @@ export function isPhoneWelcome() {
     && window.innerWidth < 768 && typeof IntersectionObserver !== 'undefined';
 }
 
+// A tap on sign-in or a Moment should not also start the entire post feed.
+// The visibility observer handles normal scrolling. Dismissal, sign-in and
+// printing need an explicit signal even if the first row is still offscreen.
+export function watchPhoneWelcome(resume: () => void) {
+  const sync = () => { if (!isPhoneWelcome()) resume(); };
+  const observer = new MutationObserver(sync);
+  observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-phone-welcome'] });
+  window.addEventListener('beforeprint', resume);
+  sync();
+  return () => {
+    observer.disconnect();
+    window.removeEventListener('beforeprint', resume);
+  };
+}
+
 // The first desktop visit already has a focus layer over the feed. Keep
 // navigation and the welcome card live while the obscured panels wait.
 export function isWelcomeFocused() {
