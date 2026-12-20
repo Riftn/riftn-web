@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ReactNode } from 'react';
@@ -79,6 +79,23 @@ describe('a post action bar with reactions on', () => {
       <ActionBar postId="104" isDisliked myReaction="dislike" likeCount={0} dislikeCount={1} />,
     ));
     expect(screen.getByRole('button', { name: /Dislike/ })).toHaveTextContent('1');
+  });
+
+  it('routes picture likes to one live bar and repeats applause without removing Love', async () => {
+    const liveLikeRef = { current: null as (() => void) | null };
+    const float = vi.fn();
+    const other = vi.fn();
+    render(wrap(<>
+      <ActionBar postId="106" onLiveReaction={float} liveLikeRef={liveLikeRef} />
+      <ActionBar postId="106" onLiveReaction={other} />
+    </>));
+    await act(async () => { liveLikeRef.current?.(); });
+    expect(float).toHaveBeenCalledExactlyOnceWith('love');
+    await act(async () => { liveLikeRef.current?.(); });
+    expect(float).toHaveBeenCalledTimes(2);
+    expect(other).not.toHaveBeenCalled();
+    expect(reactToPost).toHaveBeenCalledExactlyOnceWith({ tokenId: 106, reaction: 'love' });
+    expect(voteOnPost).not.toHaveBeenCalled();
   });
 
   it('sends Love on a plain tap by default — the heart is the base reaction', () => {

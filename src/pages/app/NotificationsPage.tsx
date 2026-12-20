@@ -5,7 +5,7 @@ import { publicChatMentionPath } from '@/lib/chat-message-link-core';
 import { deleteNotificationIds } from '@/lib/delete-notifications';
 import { formatCount } from '@/lib/format-count';
 import { useTranslation as _useCopy } from 'react-i18next';
-import { fractionSaleContent, likedPostCount, likedPostTokenIds, localizedNotificationContent } from "@/lib/notification-content";
+import { fractionSaleContent, likedPostCount, likedPostTokenIds, notificationCelebration, localizedNotificationContent } from "@/lib/notification-content";
 import appI18n from '@/i18n';
 import { ThemedIcon } from '@/components/app/war/WarHudIcon';
 import { lazy, memo, Suspense, useContext, useState, useEffect, useLayoutEffect, useRef, useCallback, useMemo } from 'react';
@@ -505,11 +505,10 @@ function apiTypesForTab(tab: NotificationTypeFilter): string[] | undefined {
 function getNotificationIcon(type: string, reaction?: PostReaction) {
   switch (type) {
     case 'like':
-      // Every positive reaction arrives as a `like`; show which one it was.
-      // No reaction means either an older like or an aggregated row whose
-      // actors disagreed — the heart is right for both.
-      if (reaction && reaction !== 'like' && reaction !== 'love') {
-        return <span className="text-sm leading-none" aria-hidden="true">{reactionMeta(reaction).emoji}</span>;
+      // Keep the familiar heart for plain and grouped likes.
+      if (reaction && reaction !== 'like') {
+        const ReactionIcon = reactionMeta(reaction)?.icon ?? Heart;
+        return <ReactionIcon aria-hidden="true" className="w-4 h-4 text-white/70" />;
       }
       return <Heart className="w-4 h-4 text-white/70" />;
     case 'story_like':
@@ -846,8 +845,8 @@ function getNotificationContent(
   if ((notification.type as string) === 'feature_request_status') {
     const title = (notification as any)._customReferenceTitle || notification.tokenTitle || '';
     const state = (notification as any).content;
-    if (state === 'shipped') return tr('notifications.custom.featureShipped', { title, defaultValue: 'Your request “{{title}}” shipped 🎉' });
-    if (state === 'shipped_liked') return tr('notifications.custom.featureShippedLiked', { title, defaultValue: 'A request you liked shipped: “{{title}}” 🎉' });
+    if (state === 'shipped') return notificationCelebration(tr, 'notifications.custom.featureShipped', { title, defaultValue: 'Your request “{{title}}” shipped' });
+    if (state === 'shipped_liked') return notificationCelebration(tr, 'notifications.custom.featureShippedLiked', { title, defaultValue: 'A request you liked shipped: “{{title}}”' });
     return tr('notifications.custom.featureQueued', { title, defaultValue: 'Your request “{{title}}” is queued to be built' });
   }
   if ((notification.type as string) === 'stage_live') {
@@ -902,7 +901,7 @@ function getNotificationContent(
         : tr('notifications.custom.governanceVotedRejected', { title, defaultValue: 'A proposal you voted on did not pass: “{{title}}”' });
     }
     return passed
-      ? tr('notifications.custom.governancePassed', { title, defaultValue: 'Your proposal “{{title}}” passed 🎉' })
+      ? notificationCelebration(tr, 'notifications.custom.governancePassed', { title, defaultValue: 'Your proposal “{{title}}” passed' })
       : tr('notifications.custom.governanceRejected', { title, defaultValue: 'Your proposal “{{title}}” did not pass' });
   }
   if ((notification.type as string) === 'governance_reply') {
@@ -1053,7 +1052,7 @@ function getNotificationContent(
     // English, so other languages get the shared "a new milestone" instead.
     case 'video_milestone':
       return ((appI18n.language || 'en').startsWith('en') && (notification as any).content)
-        || tr('notifications.postMilestone');
+        || notificationCelebration(tr, 'notifications.postMilestone');
     case 'livestream_start':
       return tr('notifications.startedStreaming', { name: actorName });
     case 'comment_like': {
@@ -1916,6 +1915,9 @@ export const NotificationItem = memo(function NotificationItem({
             notification,
             canonicalActors.length,
           )}
+          {notification.type === 'like' && notification.reaction && notification.reaction !== 'like' && (
+            <span className="text-[13px]">{' · '}{reactionMeta(notification.reaction)?.label}</span>
+          )}
           <span data-feed-time className="text-[13px] text-zinc-500 whitespace-nowrap">{' · '}{formatTimeAgo(String(notification.createdAt))}</span>
           {!selecting && (
             <NotificationMuteMenu
@@ -2266,12 +2268,20 @@ export function FilteredNotificationsSection() {
   );
 }
 
-export default function NotificationsPage({ inDrawer = false }: { inDrawer?: boolean } = {}) {
+export default function NotificationsPage({ drawerOpen }: { drawerOpen?: boolean } = {}) {
+  const inDrawer = drawerOpen !== undefined;
   const { t: _copy } = _useCopy();
   const { t } = useTranslation();
   const [activeTab, setActiveTab] = useState<NotificationTypeFilter>('all');
   const isPageActive = useContext(CachedPageActiveContext);
-  const isNotificationListActive = inDrawer || isPageActive;
+  const isNotificationListActive = drawerOpen ?? isPageActive;
+  // Cached pages and drawers reopened during their exit can stay mounted.
+  // Keep the outgoing tab visible, then reset before the next list query.
+  const [wasActive, setWasActive] = useState(isNotificationListActive);
+  if (wasActive !== isNotificationListActive) {
+    setWasActive(isNotificationListActive);
+    if (isNotificationListActive) setActiveTab('all');
+  }
   const { isAuthenticated, walletAddress: pageWalletAddress } = useAuth();
   const navigate = useNavigate();
   const [selection, setSelection] = useState<Set<string> | null>(null);

@@ -132,6 +132,7 @@ export function FeatureRequestComments({
           media: attached,
           parentId: parent?.id ?? null,
           featureTitle,
+          isPrivate,
           featureAuthorAddress,
           parentAuthorAddress: parent?.wallet_address ?? null,
         })

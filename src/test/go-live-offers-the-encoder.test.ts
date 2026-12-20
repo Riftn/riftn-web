@@ -71,3 +71,23 @@ describe('the Go Live sheet', () => {
     expect(src).toContain("t('goLive.sourceEncoder')");
   });
 });
+
+describe('pre-live device choices', () => {
+  const sheet = read(GO_LIVE);
+  const publisher = read('src/components/app/modals/GoLiveBroadcaster.tsx');
+
+  it('waits for confirmation on composer handoff as well as direct setup', () => {
+    expect(sheet).toContain("setStep('devices')");
+    expect(sheet).toContain("step === 'devices' ? deviceChoices");
+    expect(sheet).toContain("step === 'devices' ? startComposerStream : handleStartStream");
+    expect(sheet).toContain("source === 'camera' && !cameraEnabled && !micEnabled");
+    expect(sheet).toContain('cameraEnabled={cameraEnabled}');
+    expect(sheet).toContain('micEnabled={micEnabled}');
+  });
+
+  it('excludes disabled inputs from capture, including screen narration', () => {
+    expect(publisher).toContain('video: cameraEnabled ? { ...cameraConstraints(), facingMode } : false');
+    expect(publisher).toContain('audio: micEnabled ? AUDIO_CONSTRAINTS : false');
+    expect(publisher).toContain('micTrack = micEnabled ? await acquireMic() : null');
+  });
+});

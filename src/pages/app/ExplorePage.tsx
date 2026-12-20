@@ -1,3 +1,4 @@
+import { byAuthor, parseAuthorSearch } from '@/lib/author-search';
 import { PageSearch } from '@/components/app/navigation/ImmersiveSearch';
 import { useImmersiveDesktop } from '@/lib/feed-view-mode';
 import { useIsMobile } from '@/hooks/use-mobile';
@@ -470,6 +471,11 @@ export default function ExplorePage() {
     return () => window.clearTimeout(timer);
   }, [location.hash, location.key, location.pathname, isSearching]);
 
+  const authorSearch = useMemo(
+    () => activeTab === 'people' ? null : parseAuthorSearch(effectiveQuery),
+    [activeTab, effectiveQuery],
+  );
+
   // API search hook - using new universal search
   const {
     data: searchData,
@@ -480,12 +486,12 @@ export default function ExplorePage() {
     isFetchingNextPage,
     error: searchError,
   } = useDeHubSearch({
-    query: effectiveQuery,
+    query: authorSearch?.keywords ?? effectiveQuery,
     type: effectiveSearchType ?? 'videos',
     postType: isShortSearch ? undefined : getPostTypeForTab(activeTab),
     address: walletAddress || undefined,
     enabled: isSearching,
-    minQueryLength: isShortSearch ? 1 : 3,
+    minQueryLength: isShortSearch || authorSearch ? 1 : 3,
   });
 
   // Additional account search specifically for "All" tab
@@ -499,7 +505,7 @@ export default function ExplorePage() {
     query: effectiveQuery,
     type: 'accounts',
     address: walletAddress || undefined,
-    enabled: isSearching && activeTab === 'all' && !isShortSearch,
+    enabled: isSearching && activeTab === 'all' && !isShortSearch && !authorSearch,
     minQueryLength: 3,
   });
 
@@ -510,7 +516,7 @@ export default function ExplorePage() {
     isUsernameQuery,
   } = useDeHubUserSearch({
     query: effectiveQuery,
-    enabled: isSearching && (activeTab === 'all' || activeTab === 'people'),
+    enabled: isSearching && !authorSearch && (activeTab === 'all' || activeTab === 'people'),
     forceExactLookup: true, // Always try exact lookup to surface @username matches first
   });
 
@@ -549,7 +555,8 @@ export default function ExplorePage() {
     const allTabAccounts = isAllTabAccountPlaceholder ? [] : (flattenSearchAccounts(allTabAccountData) || []);
     
     // For short search, don't include video results
-    const videos = isShortSearch ? [] : (flattenSearchVideos(searchData) || []);
+    const pagePosts = isShortSearch ? [] : flattenSearchVideos(searchData);
+    const videos = authorSearch ? byAuthor(pagePosts, authorSearch.author) : pagePosts;
     
     // Map both account sources to SearchCreator format
     const accountCreators = accounts.map(mapAccountToCreator);
@@ -653,11 +660,11 @@ export default function ExplorePage() {
     filteredPosts = applySorting(filteredPosts, filters.sort);
 
     return {
-      users: peopleResults.filter(u => u && u.id),
+      users: authorSearch ? [] : peopleResults.filter(u => u && u.id),
       posts: filteredPosts,
-      total: searchData?.pages?.[0]?.total || 0,
+      total: authorSearch ? filteredPosts.length : searchData?.pages?.[0]?.total || 0,
     };
-  }, [searchData, allTabAccountData, isAllTabAccountPlaceholder, exactUser, brandUser, isShortSearch, effectiveQuery, filters]);
+  }, [authorSearch, searchData, allTabAccountData, isAllTabAccountPlaceholder, exactUser, brandUser, isShortSearch, effectiveQuery, filters]);
 
   const handlePeopleCardClick = useCallback((handle: string) => addToHistory(`@${handle}`, 'user'), [addToHistory]);
 
@@ -674,7 +681,7 @@ export default function ExplorePage() {
 
   // Infinite scroll observer
   useEffect(() => {
-    if (!isSearching || showLoading || activeTab === 'people') return;
+    if (!isSearching || showLoading || authorSearch || activeTab === 'people') return;
     
     const observer = new IntersectionObserver(
       (entries) => {
@@ -697,7 +704,7 @@ export default function ExplorePage() {
     return () => {
       if (currentRef) observer.unobserve(currentRef);
     };
-  }, [isSearching, showLoading, activeTab, hasNextPage, fetchNextPage]);
+  }, [isSearching, showLoading, authorSearch, activeTab, hasNextPage, fetchNextPage]);
 
   // Map NFTs to feed items
   const mappedFeedItems = useMemo(() => {
@@ -721,12 +728,12 @@ export default function ExplorePage() {
   // before declaring the results empty.
   const isWaitingForSearch = isResolvingContract
     || isAllTabAccountLoading
-    || (activeTab === 'all' && !isShortSearch && isAllTabAccountPlaceholder)
+    || (activeTab === 'all' && !isShortSearch && !authorSearch && isAllTabAccountPlaceholder)
     || isBrandUserLoading
     || isDexLoading
     || isStockLoading;
   const canShowEmptySearch = isSearching && !showLoading && !searchError
-    && !isDhbQuery && !hasPriceResult
+    && !(authorSearch && hasNextPage) && !isDhbQuery && !hasPriceResult
     && searchResults.users.length === 0 && searchResults.posts.length === 0;
 
   // Track ticker searches when cashtag results appear
@@ -1079,12 +1086,24 @@ export default function ExplorePage() {
                   </div>
                 )}
 
+                {/* A keyword page can contain no posts by this author. Keep the
+                    next page reachable without auto-fetching an unbounded list. */}
+                {authorSearch && hasNextPage && !showLoading && (
+                  <button
+                    className="block mx-auto py-3 px-5 text-sm text-primary"
+                    disabled={isFetchingNextPage}
+                    onClick={() => void fetchNextPage()}
+                  >
+                    {isFetchingNextPage ? t('explorePage.loadingMore') : t('common.loadMore', { defaultValue: 'Load more' })}
+                  </button>
+                )}
+
                 {/* No Results */}
                 {canShowEmptySearch && !isWaitingForSearch && (
                   <div className="text-center py-8">
                     <p className="text-zinc-400">{t('explorePage.noResultsFor', { query: searchQuery })}</p>
                     <p className="text-zinc-500 text-sm mt-1">{t('explorePage.tryDifferent')}</p>
-                    {isUsernameQuery && (
+                    {isUsernameQuery && !authorSearch && (
                       <p className="text-zinc-500 text-sm mt-2">
                         {t('explorePage.tipRemoveAt')}
                       </p>

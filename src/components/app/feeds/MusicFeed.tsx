@@ -1,3 +1,4 @@
+import { spaceMusicArtists } from './spaceMusicArtists';
 import { WindowedFeedItem } from '@/components/app/feeds/WindowedFeedItem';
 import '@/components/app/audio/audio-studio.css';
 import { translateCopy as _translateCopy } from '@/i18n/copy';
@@ -308,7 +309,6 @@ function MusicVideosSection({ walletAddress, viewMode = 'posts' }: { walletAddre
   } = useInfiniteQuery({
     queryKey: ['music-videos-infinite', walletAddress],
     queryFn: async ({ pageParam = 1 }) => {
-      // Use 'new' sort for variety, shuffle client-side for randomness
       const response = await searchNFTs({
         category: 'Music',
         postType: 'video',
@@ -331,8 +331,8 @@ function MusicVideosSection({ walletAddress, viewMode = 'posts' }: { walletAddre
   // Flatten pages to video items
   const videos = useMemo(() => {
     if (!data?.pages) return [];
-    return data.pages.flatMap((page, pageIndex) => 
-      page.items.map((nft, index) => mapNFTToVideoItem(nft, pageIndex * VIDEOS_PAGE_SIZE + index))
+    return data.pages.flatMap((page, pageIndex) =>
+      spaceMusicArtists(page.items).map((nft, index) => mapNFTToVideoItem(nft, pageIndex * VIDEOS_PAGE_SIZE + index))
     );
   }, [data]);
 

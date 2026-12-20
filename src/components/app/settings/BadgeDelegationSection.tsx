@@ -29,7 +29,7 @@ import { useSurfaceDraft } from '@/hooks/use-surface-draft';
  */
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Award, Loader2 } from "lucide-react";
+import { Award, ChevronDown, Loader2 } from "lucide-react";
 import X from "@/components/ui/cut-icons/close";
 
 import { badgeImage } from '@/lib/staking-badges';
@@ -139,11 +139,12 @@ export function BadgeDelegationSection() {
   };
 
   return (
-    <div className="space-y-4">
-      <h3 className="flex items-center gap-2 text-sm font-medium text-zinc-400">
-        <Award className="size-4" />
+    <details className="group/lending space-y-4">
+      <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-md text-sm font-medium text-zinc-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 [&::-webkit-details-marker]:hidden">
+        <Award aria-hidden="true" className="size-4 shrink-0" />
         {t('settings.badgeDelegation')}
-      </h3>
+        <ChevronDown aria-hidden="true" className="ms-auto size-4 shrink-0 group-open/lending:rotate-180" />
+      </summary>
 
       {/* The standing no. First in the panel because it governs everything
           below it, and because somebody arriving here from a notification about
@@ -270,6 +271,6 @@ export function BadgeDelegationSection() {
           />
         </div>
       ) : null}
-    </div>
+    </details>
   );
 }

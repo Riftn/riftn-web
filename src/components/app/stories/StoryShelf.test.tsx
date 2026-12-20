@@ -28,7 +28,7 @@ vi.mock('@/components/app/feeds/LiveNowBar', () => ({
 }));
 vi.mock('@/hooks/use-story-shelf', () => ({
   useStoryShelf: () => ({ data: { askedHosts: 'host', liveHosts: ['host'], shelf: [{
-    author: { address: 'reader', username: 'creator', displayName: 'River Song' }, items: [
+    author: { address: 'reader', username: 'creator', displayName: 'River Song' }, latestAt: new Date().toISOString(), items: [
       { id: 'seen', status: 'ready', type: 'photo', mediaUrl: '/seen.jpg', viewed: true },
       { status: 'ready', type: 'video', mediaUrl: '/private.mp4', posterUrl: '/mature.jpg', isMature: true },
       { id: 'clip', status: 'ready', type: 'video', mediaUrl: '/clip.mp4', posterUrl: '/opening.jpg' },
@@ -56,7 +56,7 @@ it('counts visible creators and live tiles, excluding Create, and restores pills
     expect(row()).toHaveAttribute('data-avatars-only');
     expect(row().querySelectorAll('[data-story-tile]')).toHaveLength(7);
     expect(row().querySelector('[data-kind="create"]')).toBeNull();
-    expect(screen.getByRole('button', { name: 'River Song' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: '@creator' })).toBeTruthy();
     prefs.extra = 4;
     view.rerender(<StoryShelf />);
     expect(row()).not.toHaveAttribute('data-avatars-only');
@@ -70,14 +70,15 @@ it('keeps Moment media off the shelf, opens Moments on tap, and keeps lives when
   const view = render(<StoryShelf />);
   const activity = screen.getByRole('group', { name: 'Activity' });
   expect(activity.querySelector('button[role="listitem"]')).toBeNull();
-  const moment = screen.getByRole('button', { name: 'River Song' });
+  const moment = screen.getByRole('button', { name: '@creator' });
   expect(moment.querySelector('[data-st-stack], img[src="/seen.jpg"], img[src="/opening.jpg"]')).toBeNull();
+  expect(moment.textContent).toBe('@creator');
   fireEvent.click(moment);
   expect(useStoriesStore.getState().viewer?.entries[0].items.map(item => item.id)).toEqual(['seen', 'clip']);
   useStoriesStore.setState({ viewer: null });
   prefs.storiesEnabled = false;
   view.rerender(<StoryShelf />);
-  expect(screen.queryByRole('button', { name: 'River Song' })).toBeNull();
+  expect(screen.queryByRole('button', { name: '@creator' })).toBeNull();
   expect(view.container.querySelector('[data-kind="me"]')).toBeNull();
   expect(screen.getByRole('button', { name: 'Live now' })).toBeTruthy();
 });
@@ -96,12 +97,12 @@ it('hides a story without hiding live activity and can restore the full bar', as
   prefs.storiesEnabled = true;
   const view = render(<StoryShelf />);
   try {
-    fireEvent.contextMenu(screen.getByRole('button', { name: 'River Song' }));
+    fireEvent.contextMenu(screen.getByRole('button', { name: '@creator' }));
     expect(await screen.findByRole('menuitem', { name: 'Watch' })).toBeTruthy();
     expect(screen.getByRole('menuitem', { name: 'Mute Account' })).toBeTruthy();
     expect(screen.getByRole('menuitem', { name: 'Block Creator' })).toBeTruthy();
     fireEvent.click(screen.getByRole('menuitem', { name: 'Hide story' }));
-    expect(screen.queryByRole('button', { name: 'River Song' })).toBeNull();
+    expect(screen.queryByRole('button', { name: '@creator' })).toBeNull();
     const live = screen.getByRole('button', { name: 'Live now' });
     fireEvent.contextMenu(live);
     fireEvent.click(screen.getByRole('menuitem', { name: 'Hide activity bar' }));
@@ -112,7 +113,7 @@ it('hides a story without hiding live activity and can restore the full bar', as
     expect(screen.queryByRole('button', { name: 'Show activity bar' })).toBeNull();
     act(() => setActivityBarHidden(false));
     expect(screen.getByRole('button', { name: 'Live now' })).toBeTruthy();
-    expect(screen.queryByRole('button', { name: 'River Song' })).toBeNull();
+    expect(screen.queryByRole('button', { name: '@creator' })).toBeNull();
   } finally {
     view.unmount();
     setActivityBarHidden(false);
@@ -120,26 +121,26 @@ it('hides a story without hiding live activity and can restore the full bar', as
   }
 });
 
-it('labels moments and live hosts with their display name and visible badge', () => {
+it('shows Moment handles and live display names with visible badges', () => {
   prefs.storiesEnabled = true;
   prefs.hiddenBadge = false;
   const view = render(<StoryShelf />);
-  for (const name of ['River Song', 'Stage Host']) {
+  for (const name of ['@creator', 'Stage Host']) {
     const caption = screen.getByText(name).parentElement;
     expect(caption?.querySelector('img')).toHaveAttribute('alt', 'Dolphin');
   }
-  expect(screen.queryByText('@creator')).toBeNull();
+  expect(screen.queryByText('River Song')).toBeNull();
   prefs.hiddenBadge = true;
   view.rerender(<StoryShelf />);
   expect(screen.queryByAltText('Dolphin')).toBeNull();
 });
 
-it('gives every pill a face, a name and a line', () => {
+it('keeps the detail line on live pills and shows only the face and identity on Moments', () => {
   prefs.storiesEnabled = true;
   const { container } = render(<StoryShelf />);
   for (const kind of ['live', 'person']) {
     const tile = container.querySelector(`[data-kind="${kind}"]`);
-    expect(tile?.querySelector('[data-st-line]')).toBeTruthy();
+    expect(!!tile?.querySelector('[data-st-line]')).toBe(kind === 'live');
     expect(tile?.querySelector('[data-st-avatar]')).toBeTruthy();
     expect(tile?.querySelector('[data-st-label]')).toBeTruthy();
   }

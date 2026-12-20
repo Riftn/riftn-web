@@ -639,6 +639,8 @@
     "title": "Mezinahiya nivîsê"
   },
   "savedFolders": {
+    "byChat": "Li gorî sohbetê kom bike",
+    "byDate": "Nûtirîn pêşî",
     "newFolder": "Peldanka nû",
     "folderName": "Navê peldankê",
     "create": "Biafirîne",
@@ -3729,6 +3731,7 @@
     "loginRequired": "Têketin pêwîst e"
   },
   "messages": {
+    "typeMessage": "Peyamekê binivîse...",
     "newDrawer": {
       "to": "Heta",
       "placeholder": "Nav an @navêbikarhêner",
@@ -10425,6 +10428,10 @@
     }
   },
   "goLive": {
+    "devices": "Amûrên ji bo vê weşanê",
+    "micOff": "Mîkrofon girtî ye",
+    "microphone": "Mîkrofon",
+    "selectDevice": "Ji bo weşana zindî kamerayekê an mîkrofonekê hilbijêre.",
     "connectionFailed": "Girêdana weşanê bi ser neket.",
     "bigEvent": "Bûyera mezin",
     "bigEventHint": "Ji bo temaşevanên pir: temaşevan bi qasî 20 çirkeyan bi derengî temaşe dikin, bi kêmtir qutbûnan.",
@@ -15617,6 +15624,12 @@
     "skippedOtherToast": "{{platforms}} hatin derbaskirin: wan nekarî vê şandiyê qebûl bikin."
   },
   "dm": {
+    "savedMessages": "Peyamên Tomarkirî",
+    "noSavedMessages": "Hîn peyamên tomarkirî tune ne",
+    "conversation": "Gotûbêj",
+    "messageSaved": "Peyam hat tomarkirin",
+    "saveFailed": "Ev peyam nehat tomarkirin",
+    "removeSaveFailed": "Peyama tomarkirî nehat jêbirin",
     "trayAsk": "Ji @assistant bipirse",
     "attachFileOrAudio": "Pel an deng",
     "videoNotePlay": "Vîdyoya notê bilîze",

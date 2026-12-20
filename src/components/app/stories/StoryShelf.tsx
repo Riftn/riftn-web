@@ -11,7 +11,7 @@ import { isPhoneWelcome } from '@/hooks/use-welcome-focus';
 import { lobbyFace, useLobbyDetails } from '@/components/app/arcade/LobbyDetails';
 import { lazy, Suspense, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { TFunction } from 'i18next';
+import { personHandle } from '@/lib/person-name';
 import Refresh from '@/components/ui/cut-icons/refresh';
 import { useBadgeBalance, useBadgeVisual } from '@/hooks/use-badge-balance';
 import { useAuth } from '@/contexts/AuthContext';
@@ -23,7 +23,7 @@ import { useKidsModeLock } from '@/hooks/use-kids-mode';
 import { useStoriesStore } from '@/store/storiesStore';
 import { buildAvatarUrl, buildAvatarCdnFallbackUrl, deviceWidth } from '@/lib/media-url';
 import type { ShelfEntry } from '@/lib/api/dehub/stories';
-import { handleOf, localAge, nameOf, playable } from './story-utils';
+import { handleOf, nameOf, playable } from './story-utils';
 import { expectedShelfSeat, rememberShelfSeat, type ShelfSeat } from '@/lib/story-shelf-seat';
 import { useTodayBarHidden } from '@/lib/today-bar';
 import { StoryCreatePill, StoryCreateTile } from './StoryCreatePill';
@@ -189,6 +189,7 @@ function VisibleStoryShelf({ dismissed, todayHidden, showCreateAboveActivity }: 
           <MeTile
             avatarsOnly={upCount > 6}
             address={walletAddress ?? ''}
+            handle={personHandle(own?.author) || personHandle(user)}
             avatar={user?.avatarImageUrl ?? own?.author.avatarImageUrl ?? null}
             entry={ownWatchable}
             processing={!!own?.items.some(i => i.status === 'processing')}
@@ -269,13 +270,8 @@ function ShelfAvatar({ src }: { src?: string | null }) {
   );
 }
 
-function momentsLine(t: TFunction, count: number) {
-  return count === 1
-    ? t('stories.spot.oneMoment', { defaultValue: '1 Moment' })
-    : t('stories.spot.moments', { n: formatCount(count), defaultValue: '{{n}} Moments' });
-}
-
-function MeTile({ address, avatar, entry, processing, pending, onAdd, onOpen, onMenu, avatarsOnly }: {
+function MeTile({ address, handle, avatar, entry, processing, pending, onAdd, onOpen, onMenu, avatarsOnly }: {
+  handle: string;
   avatarsOnly: boolean;
   address: string;
   avatar: string | null;
@@ -291,7 +287,7 @@ function MeTile({ address, avatar, entry, processing, pending, onAdd, onOpen, on
   const busy = pending && pending.state !== 'failed';
   const failed = pending?.state === 'failed';
   const fill = busy ? `${Math.max(6, pending.state === 'processing' ? 100 : pending.progress)}%` : undefined;
-  const you = t('stories.you', { defaultValue: 'You' });
+  const you = handle || t('stories.you', { defaultValue: 'You' });
 
   return (
     <button
@@ -305,13 +301,13 @@ function MeTile({ address, avatar, entry, processing, pending, onAdd, onOpen, on
       {failed && !avatarsOnly ? <span data-st-avatar className="grid place-items-center"><Refresh className="w-5 h-5" /></span> : <ShelfAvatar src={face} />}
       <span data-st-text>
         <span data-st-label><span data-st-name>{you}</span></span>
-        <span data-st-line>
-          {failed
-            ? t('stories.tapToRetry', { defaultValue: 'Tap to retry' })
-            : busy || processing
-              ? t('stories.posting', { defaultValue: 'Posting…' })
-              : momentsLine(t, entry?.items.length ?? 0)}
-        </span>
+        {(failed || busy || processing) && (
+          <span data-st-line>
+            {failed
+              ? t('stories.tapToRetry', { defaultValue: 'Tap to retry' })
+              : t('stories.posting', { defaultValue: 'Posting…' })}
+          </span>
+        )}
       </span>
       {fill && <span data-st-fill style={{ '--st-upload-progress': fill } as CSSProperties} />}
     </button>
@@ -367,8 +363,8 @@ function LiveTile({ item, roomy, onOpen, onMenu }: { item: LiveNowItem; roomy: b
 }
 
 function PersonTile({ entry, onOpen, onMenu }: { entry: ShelfEntry; onOpen: (el: HTMLElement) => void; onMenu: OpenActivityMenu }) {
-  const { t, i18n } = useTranslation();
   const a = entry.author;
+  const name = personHandle(a) || nameOf(a);
   const face = a.avatarImageUrl ? buildAvatarUrl(a.address, a.avatarImageUrl, deviceWidth(36)) : buildAvatarCdnFallbackUrl(a.address, undefined);
   return (
     <button
@@ -379,14 +375,11 @@ function PersonTile({ entry, onOpen, onMenu }: { entry: ShelfEntry; onOpen: (el:
       data-close-friends={entry.closeFriends && !entry.own ? '' : undefined}
       onClick={e => onOpen(e.currentTarget)}
       {...menuEvents(onMenu)}
-      aria-label={nameOf(a)}
+      aria-label={name}
     >
       <ShelfAvatar src={face} />
       <span data-st-text>
-        <TileIdentity address={a.address} username={a.username} displayName={a.displayName} />
-        <span data-st-line>
-          {[localAge(entry.latestAt, i18n.language), momentsLine(t, entry.items.length)].filter(Boolean).join(' · ')}
-        </span>
+        <TileIdentity address={a.address} username={a.username} displayName={name} />
       </span>
     </button>
   );

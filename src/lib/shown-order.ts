@@ -31,3 +31,16 @@ export function keepShownOrder<T>(shown: readonly string[], list: readonly T[], 
   }
   return out;
 }
+
+// Shuffle a snapshot once. Later pages keep their server order after this prefix.
+export function shuffledShortIds(ids: readonly string[], previousFirst?: string): string[] {
+  const order = [...new Set(ids)];
+  for (let i = order.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [order[i], order[j]] = [order[j], order[i]];
+  }
+  if (order.length > 1 && order[0] === previousFirst) {
+    [order[0], order[1]] = [order[1], order[0]];
+  }
+  return order;
+}

@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const mocks = vi.hoisted(() => ({
   session: vi.fn(async () => ({ token: 'signed' })), apiCall: vi.fn(async () => undefined),
-  insert: vi.fn(), token: vi.fn(), update: vi.fn(), check: vi.fn(),
+  status: vi.fn(), insert: vi.fn(), token: vi.fn(), update: vi.fn(), check: vi.fn(),
   join: vi.fn(), leave: vi.fn(), publish: vi.fn(), subscribe: vi.fn(), remove: vi.fn(),
   microphone: vi.fn(), camera: vi.fn(), handlers: {} as Record<string, (...args: any[]) => any>,
   ring: vi.fn(), silence: vi.fn(),
@@ -32,7 +32,7 @@ vi.mock('@/integrations/supabase/client', () => ({ supabase: {
           select: () => ({ maybeSingle: () => mocks.update(data, field, id, column, status) }),
         }),
       }) }),
-    select: () => ({ eq: () => ({ single: () => Promise.resolve({ data: { status: 'connected' } }) }) }),
+    select: () => ({ eq: () => ({ single: mocks.status }) }),
   }),
   channel: () => { const channel = {
     on: (_type: string, _filter: unknown, handler: (...args: any[]) => any) => { mocks.callPing.mockImplementation(handler); return channel; },
@@ -61,6 +61,7 @@ function deferred<T>() { let resolve!: (value: T) => void; const promise = new P
 beforeEach(() => {
   vi.useFakeTimers(); vi.clearAllMocks(); mocks.handlers = {};
   mocks.wallet = 'alice';
+  mocks.status.mockResolvedValue({ data: { status: 'ringing' } });
   mocks.insert.mockResolvedValue({ data: session, error: null });
   mocks.token.mockResolvedValue({ data: { appId: 'app', token: 'token', uid: 1 }, error: null });
   mocks.update.mockResolvedValue({ error: null }); mocks.check.mockResolvedValue(null);
@@ -427,4 +428,95 @@ describe('incoming phone ring', () => {
     vi.advanceTimersByTime(3000);
     expect(start).toHaveBeenCalledTimes(4);
   });
+});
+
+async function advance(ms: number) {
+  await act(async () => { await vi.advanceTimersByTimeAsync(ms); });
+}
+
+it('lets a late answer finish joining after the ringing deadline', async () => {
+  const { result } = renderHook(useCall);
+  await act(async () => { await result.current.startCall('bob', 'video'); });
+  expect(result.current.peerReached).toBe(false);
+  mocks.status.mockResolvedValue({ data: { status: 'ringing', signaling_data: { delivered_at: 'received' } } });
+  await advance(37_500);
+  expect(result.current.peerReached).toBe(true);
+  mocks.status.mockResolvedValue({ data: { status: 'connected' } });
+  await advance(1500);
+  await advance(2000);
+  expect(result.current.currentCall?.status).toBe('connected');
+  expect(result.current.isCallActive).toBe(false);
+  act(() => { mocks.handlers['user-joined']({ uid: 42 }); });
+  await advance(30_000);
+  expect(result.current.isCallActive).toBe(true);
+});
+
+it('bounds media setup even when every poll returns connected', async () => {
+  const { result } = renderHook(useCall);
+  await act(async () => { await result.current.startCall('bob', 'video'); });
+  mocks.status.mockResolvedValue({ data: { status: 'connected' } });
+  await advance(1500);
+  await advance(29_999);
+  expect(result.current.currentCall).toBeTruthy();
+  await advance(1);
+  expect(result.current.currentCall).toBeNull();
+});
+
+it('catches a missed hangup during media setup', async () => {
+  const { result } = renderHook(useCall);
+  await act(async () => { await result.current.startCall('bob', 'video'); });
+  mocks.status.mockResolvedValue({ data: { status: 'connected' } });
+  await advance(1500);
+  mocks.status.mockResolvedValue({ data: { status: 'ended' } });
+  await advance(1500);
+  expect(result.current.currentCall).toBeNull();
+});
+
+it('still times out an unanswered call at the ringing deadline', async () => {
+  const { result } = renderHook(useCall);
+  await act(async () => { await result.current.startCall('bob', 'video'); });
+  await advance(39_999);
+  expect(result.current.currentCall?.status).toBe('ringing');
+  await advance(1);
+  expect(result.current.callSummary?.outcome).toBe('no_answer');
+});
+
+it('keeps the original call clock when a timed-out peer rejoins', async () => {
+  const { result, rerender } = renderHook(useCall);
+  await act(async () => { await result.current.startCall('bob', 'video'); });
+  const peer = { uid: 42 };
+  act(() => { mocks.handlers['user-joined'](peer); });
+  const started = result.current.callStartedAt;
+  act(() => { mocks.handlers['user-left'](peer, 'ServerTimeOut'); });
+  rerender();
+  expect(result.current.isReconnecting).toBe(true);
+  await advance(5000);
+  act(() => { mocks.handlers['user-joined'](peer); });
+  await advance(30_000);
+  expect(result.current.isReconnecting).toBe(false);
+  expect(result.current.callStartedAt).toBe(started);
+  expect(result.current.isCallActive).toBe(true);
+  act(() => { mocks.handlers['user-left'](peer, 'Quit'); });
+  expect(result.current.currentCall).toBeNull();
+});
+
+it('ends the call when a timed-out peer never returns', async () => {
+  const { result } = renderHook(useCall);
+  await act(async () => { await result.current.startCall('bob', 'video'); });
+  const peer = { uid: 42 };
+  act(() => { mocks.handlers['user-joined'](peer); });
+  act(() => { mocks.handlers['user-left'](peer, 'ServerTimeOut'); });
+  await advance(29_999);
+  expect(result.current.isCallActive).toBe(true);
+  await advance(1);
+  expect(result.current.currentCall).toBeNull();
+});
+
+it('still treats a remote end before acceptance as a decline', async () => {
+  const { result } = renderHook(useCall);
+  await act(async () => { await result.current.startCall('bob', 'video'); });
+  mocks.status.mockResolvedValue({ data: { status: 'ended' } });
+  await advance(1500);
+  expect(result.current.currentCall).toBeNull();
+  expect(result.current.callSummary?.outcome).toBe('declined');
 });

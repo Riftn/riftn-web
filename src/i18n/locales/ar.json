@@ -598,6 +598,8 @@
     "title": "حجم النص"
   },
   "savedFolders": {
+    "byChat": "تجميع حسب المحادثة",
+    "byDate": "الأحدث أولًا",
     "newFolder": "مجلد جديد",
     "folderName": "اسم المجلد",
     "create": "إنشاء",
@@ -3777,6 +3779,7 @@
     "accountDeletedDays_many": "تم حذف هذا الحساب. يمكنك التسجيل مجددًا بنفس البريد الإلكتروني أو رقم الهاتف بعد {{count}} يومًا تقريبًا."
   },
   "messages": {
+    "typeMessage": "اكتب رسالة...",
     "newDrawer": {
       "to": "إلى",
       "placeholder": "الاسم أو @اسم_المستخدم",
@@ -9085,6 +9088,7 @@
     "forSaleCount_one": "{{count}} معروض للبيع",
     "forSaleCount_other": "{{count}} معروض للبيع",
     "noSearchMatch": "لا يوجد اسم معروض للبيع يطابق ذلك.",
+    "examplesOnly": "أمثلة فقط · @orbitfox · @mintwave",
     "noneForSale": "لا توجد أسماء معروضة للبيع بعد.",
     "charCount_one": "{{count}} حرف",
     "charCount_other": "{{count}} حرفاً",
@@ -10354,6 +10358,10 @@
     }
   },
   "goLive": {
+    "devices": "أجهزة هذا البث",
+    "micOff": "الميكروفون مغلق",
+    "microphone": "الميكروفون",
+    "selectDevice": "اختر كاميرا أو ميكروفونًا لبدء البث المباشر.",
     "connectionFailed": "فشل اتصال البث.",
     "bigEvent": "حدث كبير",
     "bigEventHint": "للجماهير الكبيرة: يشاهد المتابعون البث متأخرًا بنحو 20 ثانية مع انقطاعات أقل.",
@@ -15551,6 +15559,12 @@
     "skippedOtherToast": "تم تخطي {{platforms}}: لم يتمكنوا من قبول هذا المنشور."
   },
   "dm": {
+    "savedMessages": "الرسائل المحفوظة",
+    "noSavedMessages": "لا توجد رسائل محفوظة بعد",
+    "conversation": "محادثة",
+    "messageSaved": "تم حفظ الرسالة",
+    "saveFailed": "تعذر حفظ هذه الرسالة",
+    "removeSaveFailed": "تعذرت إزالة الرسالة المحفوظة",
     "trayAsk": "اسأل @assistant",
     "attachFileOrAudio": "ملف أو صوت",
     "videoNotePlay": "تشغيل الرسالة المرئية",

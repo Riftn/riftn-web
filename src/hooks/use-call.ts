@@ -134,6 +134,7 @@ export interface UseCallReturn {
 }
 type GroupRemote = { audio: any; video: any; silenced?: boolean };
 type CallMedia = {
+  peerLostTimer?: ReturnType<typeof setTimeout> | null;
   client: any; audio: any; audioReady?: boolean; video: any; remoteVideo: any; remoteAudio: any; closed: boolean;
   remotes: Map<number, GroupRemote>; presence: ChannelLease | null;
   /** Your camera is being sent (on and unmuted). Group calls announce it so others can count cameras. */
@@ -174,6 +175,7 @@ const callChecksVisible = () => document.visibilityState !== 'hidden';
  * answer" on this side instead of the callee's timeout reading as a decline.
  */
 const CALL_RING_MS = 40_000;
+const PEER_LOST_GRACE_MS = 30_000;
 
 export const useCall = (): UseCallReturn => {
   const { t: _copy } = _useCopy();
@@ -299,6 +301,7 @@ export const useCall = (): UseCallReturn => {
     if (!media) return;
     if (!media.closed) {
       media.closed = true;
+      if (media.peerLostTimer) clearTimeout(media.peerLostTimer);
       // Release independently so a failed camera close cannot keep the mic alive.
       for (const track of [media.audio, media.video]) {
         try { track?.stop(); } catch {}
@@ -597,7 +600,7 @@ export const useCall = (): UseCallReturn => {
       // freezing silently, and end the call if it gives up for good.
       client.on('connection-state-change', (state: string, _previous: string, reason?: string) => {
         if (!current() || ownedMedia.closed) return;
-        if (state === 'RECONNECTING' || state === 'CONNECTED') setIsReconnecting(state === 'RECONNECTING');
+        if (state === 'RECONNECTING' || state === 'CONNECTED') setIsReconnecting(state === 'RECONNECTING' || !!ownedMedia.peerLostTimer);
         if (state === 'DISCONNECTED' && reason && reason !== 'LEAVE') {
           console.warn('Call connection lost', reason);
           setCallFailureReason('technical_error');
@@ -610,6 +613,8 @@ export const useCall = (): UseCallReturn => {
         setIsCallActive(true); setIsConnecting(false);
         if (callTimeoutRef.current) clearTimeout(callTimeoutRef.current);
         callTimeoutRef.current = null;
+        if (pollingIntervalRef.current) clearInterval(pollingIntervalRef.current);
+        pollingIntervalRef.current = null;
         // Publishing audio, video or a replacement camera shares one clock.
         if (startedAtRef.current == null) {
           startedAtRef.current = Date.now();
@@ -620,7 +625,13 @@ export const useCall = (): UseCallReturn => {
         // A peer can join with their microphone muted and have nothing to publish.
         client.on('user-joined', (remoteUser: any) => {
           if (ownScreen(remoteUser?.uid) || peerScreen(remoteUser?.uid)) return;
-          if (current() && !ownedMedia.closed) markLive();
+          if (!current() || ownedMedia.closed) return;
+          if (ownedMedia.peerLostTimer) {
+            clearTimeout(ownedMedia.peerLostTimer);
+            ownedMedia.peerLostTimer = null;
+            setIsReconnecting(client.connectionState === 'RECONNECTING');
+          }
+          markLive();
         });
       }
       client.on('user-published', async (remoteUser: any, mediaType: 'audio' | 'video') => {
@@ -775,10 +786,20 @@ export const useCall = (): UseCallReturn => {
           syncGroup(ownedMedia);
         });
       } else {
-        client.on('user-left', (remoteUser: any) => {
-          if (ownScreen(remoteUser?.uid)) return;
-          if (peerScreen(remoteUser?.uid)) { if (current()) dropPeerScreen(); return; }
-          if (current()) void endCall();
+        client.on('user-left', (remoteUser: any, reason?: string) => {
+          if (!current() || ownedMedia.closed || ownScreen(remoteUser?.uid)) return;
+          if (peerScreen(remoteUser?.uid)) { dropPeerScreen(); return; }
+          // Match mobile's reconnect window for a network drop. A quit still ends immediately.
+          if (reason === 'ServerTimeOut' && startedAtRef.current != null) {
+            if (ownedMedia.peerLostTimer) return;
+            setIsReconnecting(true);
+            ownedMedia.peerLostTimer = setTimeout(() => {
+              ownedMedia.peerLostTimer = null;
+              if (current() && !ownedMedia.closed) void endCall();
+            }, PEER_LOST_GRACE_MS);
+            return;
+          }
+          void endCall();
         });
       }
       // Start direct-call self-view before joining Agora or waiting for microphone access.
@@ -963,6 +984,14 @@ export const useCall = (): UseCallReturn => {
   const joinGroupCall = useCallback((group: GroupCallTarget, callType: 'audio' | 'video' = 'audio') =>
     openGroupRoom(group, callType, null), [openGroupRoom]);
 
+  // An answer starts media setup on both ends. Only the peer joining starts the call clock.
+  const armDirectJoinTimeout = useCallback((generation: number) => {
+    if (callTimeoutRef.current) clearTimeout(callTimeoutRef.current);
+    callTimeoutRef.current = setTimeout(() => {
+      if (generationRef.current === generation && startedAtRef.current == null) void endCall();
+    }, 30_000);
+  }, [endCall]);
+
   const startCall = useCallback(async (recipientAddress: string, callType: 'audio' | 'video' = 'audio') => {
     if (!userAddress || currentCallRef.current) return;
     // Still inside the tap, so the waiting tone is allowed to sound later.
@@ -995,27 +1024,25 @@ export const useCall = (): UseCallReturn => {
       const joined = await joinAgoraChannel(call, generation);
       if (generationRef.current !== generation) return;
       if (!joined) { await endCall(); return; }
-      if (startedAtRef.current == null) {
-        callTimeoutRef.current = setTimeout(() => {
-          if (generationRef.current !== generation || startedAtRef.current != null) return;
-          setCallFailureReason('user_offline'); setIsUserOffline(true);
-          callMessageHandlerRef.current?.(callType === 'video' ? '📵 Missed video call' : '📵 Missed voice call');
-          void finishCall('no_answer');
-        }, Math.max(0, CALL_RING_MS - (Date.now() - ringStartedAt)));
-      }
+      if (startedAtRef.current != null) return;
+      callTimeoutRef.current = setTimeout(() => {
+        if (generationRef.current !== generation || startedAtRef.current != null) return;
+        setCallFailureReason('user_offline'); setIsUserOffline(true);
+        callMessageHandlerRef.current?.(callType === 'video' ? '📵 Missed video call' : '📵 Missed voice call');
+        void finishCall('no_answer');
+      }, Math.max(0, CALL_RING_MS - (Date.now() - ringStartedAt)));
       let checking = false;
       pollingIntervalRef.current = setInterval(async () => {
         if (checking || generationRef.current !== generation) return;
         checking = true;
         try {
           const { data: status } = await callClient.from('call_sessions').select('status, signaling_data').eq('id', call.id).single();
-          if (generationRef.current !== generation) return;
+          if (generationRef.current !== generation || startedAtRef.current != null) return;
           if (status?.status === 'ringing' && (status.signaling_data as { delivered_at?: string } | null)?.delivered_at) setPeerReached(true);
           if (status?.status === 'ended') remoteClosed();
-          else if (status?.status === 'connected') {
-            publishCall({ ...currentCallRef.current!, status: 'connected' });
-            if (pollingIntervalRef.current) clearInterval(pollingIntervalRef.current);
-            pollingIntervalRef.current = null;
+          else if (status?.status === 'connected' && currentCallRef.current?.status === 'ringing') {
+            publishCall({ ...currentCallRef.current, status: 'connected' });
+            armDirectJoinTimeout(generation);
           }
         } catch (error) { console.warn('Call status check failed', error); }
         finally { checking = false; }
@@ -1025,7 +1052,7 @@ export const useCall = (): UseCallReturn => {
         console.warn('Call start failed', error); setCallFailureReason('technical_error'); await endCall();
       }
     }
-  }, [userAddress, callClient, publishCall, markEnded, joinAgoraChannel, endCall, finishCall, remoteClosed, dismissCallSummary]);
+  }, [userAddress, callClient, publishCall, markEnded, joinAgoraChannel, endCall, finishCall, armDirectJoinTimeout, remoteClosed, dismissCallSummary]);
 
   const acceptCall = useCallback(async () => {
     const call = currentCallRef.current;
@@ -1033,11 +1060,7 @@ export const useCall = (): UseCallReturn => {
     const generation = generationRef.current;
     joiningRef.current = true;
     setIsIncoming(false); setIsConnecting(true); clearTimers();
-    if (!call.group_id) {
-      callTimeoutRef.current = setTimeout(() => {
-        if (generationRef.current === generation && startedAtRef.current == null) void endCall();
-      }, 30_000);
-    }
+    if (!call.group_id) armDirectJoinTimeout(generation);
     try {
       const { data, error } = await callClient.from('call_sessions').update({ status: 'connected' })
         .eq('id', call.id).eq('status', 'ringing').select('id').maybeSingle();
@@ -1052,7 +1075,7 @@ export const useCall = (): UseCallReturn => {
     } catch (error) {
       if (generationRef.current === generation) { setCallFailureReason('technical_error'); await endCall(); }
     } finally { if (generationRef.current === generation) joiningRef.current = false; }
-  }, [callClient, clearTimers, publishCall, joinAgoraChannel, endCall, finishCall, armGroupTimeout]);
+  }, [callClient, clearTimers, publishCall, joinAgoraChannel, endCall, finishCall, armGroupTimeout, armDirectJoinTimeout]);
   const checkForCalls = useCallback(async (recover = false): Promise<void> => {
     if (!userAddress || currentCallRef.current || !callChecksVisible()) return;
     const generation = generationRef.current;

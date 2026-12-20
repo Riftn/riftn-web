@@ -279,6 +279,7 @@ export default function HomePage() {
   }, [feedSearch.open, activeTab]);
   useEffect(() => closeFeedSearch, []);
   const [refreshKey, setRefreshKey] = useState(0);
+  const [shortsRefreshKey, setShortsRefreshKey] = useState(0);
 
   // Lazy mount: only mount a feed on its first visit, then keep it alive.
   // Prevents all 8 feeds from firing queries simultaneously on page load.
@@ -596,7 +597,7 @@ export default function HomePage() {
   // REFRESH HANDLER
   // --------------------------------------------------------------------------
 
-  const triggerRefresh = useCallback(() => {
+  const triggerRefresh = useCallback((shuffleShorts = false) => {
     if (isRefreshing) return;
     
     // Debounce rapid refresh calls (e.g., multiple home-refresh events)
@@ -625,6 +626,7 @@ export default function HomePage() {
     // Update feed refresh inputs without remounting cards during the return.
     setTimeout(() => {
       setRefreshKey(prev => prev + 1);
+      if (shuffleShorts) setShortsRefreshKey(prev => prev + 1);
       setTimeout(() => {
         setIsRefreshing(false);
       }, 300);
@@ -658,7 +660,7 @@ export default function HomePage() {
   const { handlers: pullHandlers } = usePullToRefresh({
     enabled: isMobile,
     pullThreshold: PULL_THRESHOLD,
-    onRefresh: triggerRefresh,
+    onRefresh: () => triggerRefresh(activeTab === 'shorts'),
     isRefreshing,
     containerRef: feedContainerRef,
     motionRef: pullMotionRef,
@@ -1436,7 +1438,7 @@ export default function HomePage() {
           <div className={isCollapsed && !(islandTopBar && isMobile) ? 'pt-2' : undefined} style={{ display: deferredTab === 'shorts' ? 'block' : 'none' }}>
             <CachedPageActiveContext.Provider value={pageActive && deferredTab === 'shorts'}>
             <Suspense fallback={<FeedBodySkeleton />}>
-              <MemoShortsFeed topicsHost={activeTab === 'shorts' ? topicsHost : null} showFilters={showShortsFilters} isRefreshing={isRefreshing} refreshKey={refreshKey} startShortId={startShortId} onStartShortConsumed={consumeStartShort} searchQuery={deferredTab === 'shorts' ? searchQuery : ''} />
+              <MemoShortsFeed topicsHost={activeTab === 'shorts' ? topicsHost : null} showFilters={showShortsFilters} isRefreshing={isRefreshing} refreshKey={shortsRefreshKey} startShortId={startShortId} onStartShortConsumed={consumeStartShort} searchQuery={deferredTab === 'shorts' ? searchQuery : ''} />
             </Suspense>
             </CachedPageActiveContext.Provider>
           </div>

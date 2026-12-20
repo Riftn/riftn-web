@@ -27,7 +27,7 @@ import { useNavigate } from 'react-router-dom';
 import dehubLogo from '@/assets/dehub-logo.png';
 import { DhbCoin } from '@/components/app/DhbAmount';
 import { openDmDock } from '@/hooks/use-dm-dock';
-import { Loader2 } from "lucide-react";
+import { ChevronDown, Loader2 } from "lucide-react";
 import Check from "@/components/ui/cut-icons/check";
 
 import Search from "@/components/ui/cut-icons/search";
@@ -89,6 +89,8 @@ type RowStatus = 'idle' | 'sending' | 'sent';
 export function ShareToDmModal({ open, onOpenChange, url, aboveMoment }: ShareToDmModalProps) {
   const { t: _copy } = _useCopy();
   const [caption, setCaption] = useSurfaceDraft("components/app/modals/ShareToDmModal.tsx:caption", '', url);
+  const [captionOpen, setCaptionOpen] = useState(false);
+  const captionLabel = _copy("copy.0e4633fab693", { defaultValue: "Add a message (optional)" });
   const [searchInput, setSearchInput] = useSurfaceDraft("components/app/modals/ShareToDmModal.tsx:searchInput", '', url);
   const search = useDebouncedValue(searchInput, 300);
   const [rowStatus, setRowStatus] = useState<Record<string, RowStatus>>({});
@@ -103,6 +105,7 @@ export function ShareToDmModal({ open, onOpenChange, url, aboveMoment }: ShareTo
   // Reset transient state whenever the modal opens.
   useEffect(() => {
     if (open) {
+      setCaptionOpen(false);
       setCaption.initialize('');
       setSearchInput.initialize('');
       setRowStatus({});
@@ -287,12 +290,28 @@ export function ShareToDmModal({ open, onOpenChange, url, aboveMoment }: ShareTo
           {sharedLink && <DehubLinkEmbed link={sharedLink} compact />}
 
           {/* Optional caption */}
-          <Input
-            value={caption}
-            onChange={(e) => setCaption(e.target.value.slice(0, 500))}
-            placeholder={_copy("copy.0e4633fab693", { defaultValue: "Add a message (optional)" })}
-            className="bg-white/5 border-white/10 text-white placeholder:text-zinc-600 rounded-xl"
-          />
+          <div>
+            <button
+              type="button"
+              aria-expanded={captionOpen}
+              aria-label={!captionOpen && caption.trim() ? `${captionLabel} — ${caption.trim()}` : captionLabel}
+              onClick={() => setCaptionOpen(open => !open)}
+              className="flex w-full items-center gap-2 min-h-6 text-sm text-zinc-400 hover:text-white"
+            >
+              <ChevronDown className={`h-4 w-4 shrink-0 ${captionOpen ? 'rotate-180' : ''}`} />
+              <span className="truncate">{captionOpen ? captionLabel : caption.trim() || captionLabel}</span>
+            </button>
+            {captionOpen && (
+              <Input
+                autoFocus
+                aria-label={captionLabel}
+                value={caption}
+                onChange={(e) => setCaption(e.target.value.slice(0, 500))}
+                placeholder={captionLabel}
+                className="mt-2 bg-white/5 border-white/10 text-white placeholder:text-zinc-600 rounded-xl"
+              />
+            )}
+          </div>
 
           {/* Recipient search */}
           <div className="relative">

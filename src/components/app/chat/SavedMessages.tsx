@@ -168,7 +168,7 @@ export function SavedMessagesView({ address, chats, onBack, onOpenChat, initialT
   );
 
   const nameRow = (
-    <form data-saved-folder-name className="flex items-center gap-2 py-1" onSubmit={(e) => { e.preventDefault(); void submitName(); }}>
+    <form data-saved-folder-name className="flex flex-col gap-2 py-1" onSubmit={(e) => { e.preventDefault(); void submitName(); }}>
       <input
         autoFocus
         value={name}
@@ -176,13 +176,15 @@ export function SavedMessagesView({ address, chats, onBack, onOpenChat, initialT
         onChange={(e) => setName(e.target.value)}
         onKeyDown={(e) => { if (e.key === 'Escape') { e.stopPropagation(); setNaming(null); } }}
         placeholder={t('savedFolders.folderName', { defaultValue: 'Folder name' })}
-        className="h-10 min-w-0 flex-1 rounded-[10px] border border-white/15 bg-white/[0.06] px-3 text-[16px] text-white placeholder:text-zinc-500 focus:outline-none sm:text-sm"
+        className="h-11 w-full min-w-0 rounded-[10px] border border-white/15 bg-white/[0.06] px-3 text-[16px] text-white placeholder:text-zinc-500 focus:outline-none sm:text-sm"
       />
-      {/* Same markup as the page kit's KitButton. */}
-      <button type="button" data-kit-button="quiet" onClick={() => setNaming(null)}>{t('common.cancel', { defaultValue: 'Cancel' })}</button>
-      <button type="submit" data-kit-button="primary" disabled={!name.trim() || busy}>
-        {naming === 'new' ? t('savedFolders.create', { defaultValue: 'Create' }) : t('common.save', { defaultValue: 'Save' })}
-      </button>
+      <div className="grid grid-cols-2 gap-2">
+        {/* Same markup as the page kit's KitButton. */}
+        <button type="button" data-kit-button="quiet" onClick={() => setNaming(null)}>{t('common.cancel', { defaultValue: 'Cancel' })}</button>
+        <button type="submit" data-kit-button="primary" disabled={!name.trim() || busy}>
+          {naming === 'new' ? t('savedFolders.create', { defaultValue: 'Create' }) : t('common.save', { defaultValue: 'Save' })}
+        </button>
+      </div>
     </form>
   );
 
@@ -226,10 +228,8 @@ export function SavedMessagesView({ address, chats, onBack, onOpenChat, initialT
           {folder ? <Folder className="h-5 w-5" /> : <Bookmark className="h-5 w-5" />}
         </span>
         <div className="min-w-0 flex-1">
-          {naming === folder?.id && folder ? nameRow : <>
-            <h2 className="truncate text-[15px] font-semibold text-white">{folder ? folder.name : title}</h2>
-            {folder && <p className="truncate text-[12px] text-zinc-400">{title}</p>}
-          </>}
+          <h2 className="truncate text-[15px] font-semibold text-white">{folder ? folder.name : title}</h2>
+          {folder && <p className="truncate text-[12px] text-zinc-400">{title}</p>}
         </div>
         {folder && folderMenu(folder)}
       </div>
@@ -239,7 +239,7 @@ export function SavedMessagesView({ address, chats, onBack, onOpenChat, initialT
             <form className="mb-2 flex items-end gap-2 rounded-2xl border border-white/10 bg-white/5 p-2" onSubmit={event => { event.preventDefault(); void send(); }}>
               <textarea rows={2} maxLength={4000} value={draft} readOnly={sending}
                 aria-label={title} placeholder={t('messages.typeMessage', { defaultValue: 'Type a message...' })}
-                className="min-w-0 flex-1 resize-none bg-transparent px-2 py-1 text-base text-white placeholder:text-zinc-400"
+                className="max-h-32 min-h-11 min-w-0 flex-1 resize-none [field-sizing:content] bg-transparent px-2 py-1 text-base text-white placeholder:text-zinc-400"
                 onChange={event => setDraft(event.target.value)}
                 onKeyDown={event => {
                   if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing && !window.matchMedia('(pointer: coarse)').matches) {
@@ -248,14 +248,14 @@ export function SavedMessagesView({ address, chats, onBack, onOpenChat, initialT
                   }
                 }} />
               <button type="submit" disabled={!draft.trim() || sending} aria-label={t('common.send', { defaultValue: 'Send' })}
-                className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-black disabled:opacity-40">
+                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white text-black disabled:opacity-40">
                 <ArrowUp className="h-5 w-5" />
               </button>
             </form>
           )}
+          {naming && nameRow}
           {!folderId && (
             <section data-saved-folders className="flex flex-col gap-3 pb-1">
-              {naming && naming !== folder?.id && nameRow}
               {!!pinnedFolders.length && (
                 <div>
                   <h3 className={SECTION}><Pin className="h-3.5 w-3.5" />{t('savedFolders.pinnedFolders', { defaultValue: 'Pinned folders' })}</h3>

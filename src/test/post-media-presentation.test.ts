@@ -6,6 +6,16 @@ const readSource = (path: string) =>
   readFileSync(resolve(__dirname, '..', path), 'utf8');
 
 describe('post media presentation', () => {
+  it('fills post previews with the same crop for the poster and playing video', () => {
+    const card = readSource('components/app/cards/VideoCard.tsx');
+
+    expect(card).toContain('const cropFeedVideo = !isImmersive && !isFullscreen && !video.isAudio');
+    expect(card).toContain('const fillPreview = cropFeedVideo && !postPage && !video.isLivePost && !video.isAd');
+    expect(card).toContain("const pictureFit = fillPreview ? 'object-cover'");
+    expect(card).toContain("fillPoster || posterOffShape || replayCover ? 'object-cover' : pictureFit");
+    expect(card).toContain("fillVideo || replayCover ? 'object-cover' : pictureFit");
+  });
+
   it('loads the primary image eagerly on the post detail surface', () => {
     const detail = readSource('pages/app/SinglePostPage.tsx');
     const imageCard = readSource('components/app/cards/ImageCard.tsx');

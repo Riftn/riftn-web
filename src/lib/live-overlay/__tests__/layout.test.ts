@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { containedPicture, drawOrder, isPortraitPicture, placeWidget, rectFor } from '../layout';
+import { containedPicture, drawOrder, isPortraitPicture, placeWidget, rectFor, tipGoalSizes } from '../layout';
 import type { OverlayWidget } from '../types';
 
 /**
@@ -72,5 +72,34 @@ describe('drawOrder', () => {
       widget({ id: 'd', z: 1 }),
     ]).map((w) => w.id);
     expect(order).toEqual(['b', 'd', 'a', 'c']);
+  });
+});
+
+describe('tipGoalSizes', () => {
+  it('leaves custom sizes unselected and offers four increasing sizes in either layout', () => {
+    const goal = widget({ settings: { metric: 'tips', target: 42, title: 'Coffee' } });
+    for (const portrait of [false, true]) {
+      const sizes = tipGoalSizes(goal, portrait);
+      expect(sizes.map((size) => size.label)).toEqual(['S', 'M', 'L', 'XL']);
+      let height = 0;
+      for (const { label, selected, rect } of sizes) {
+        expect(selected).toBe(false);
+        expect(rect.h).toBeGreaterThan(height);
+        height = rect.h;
+        expect(rect.x).toBeGreaterThanOrEqual(0);
+        expect(rect.y).toBeGreaterThanOrEqual(0);
+        expect(rect.x + rect.w).toBeLessThanOrEqual(1);
+        expect(rect.y + rect.h).toBeLessThanOrEqual(1);
+        const resized = { ...goal, [portrait ? 'portrait' : 'landscape']: rect };
+        expect(tipGoalSizes(resized, portrait).find((size) => size.selected)?.label).toBe(label);
+      }
+    }
+    expect(goal).toEqual(widget({ settings: { metric: 'tips', target: 42, title: 'Coffee' } }));
+  });
+
+  it('supports legacy tip goals and skips follower goals and other widgets', () => {
+    expect(tipGoalSizes(widget(), false)).toHaveLength(4);
+    expect(tipGoalSizes(widget({ settings: { metric: 'followers' } }), false)).toEqual([]);
+    expect(tipGoalSizes(widget({ kind: 'text' }), false)).toEqual([]);
   });
 });
