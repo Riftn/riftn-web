@@ -3,12 +3,12 @@ import { expect, it } from 'vitest';
 
 const html = readFileSync('index.html', 'utf8');
 
-function firstMedia(item: Record<string, unknown>, covered = false, saveData = false) {
+function firstMedia(item: Record<string, unknown>, covered = false, saveData = false, phoneWelcome = false) {
   const start = html.indexOf('window.__DEHUB_FEED__.then(function (d)');
   const end = html.indexOf('});', html.indexOf('/* hint only */', start));
   const links: HTMLLinkElement[] = [];
   const doc = {
-    documentElement: { dataset: { feedLoading: covered ? 'on' : 'off' } },
+    documentElement: { dataset: { feedLoading: covered ? 'on' : 'off', phoneWelcome: phoneWelcome ? 'on' : undefined } },
     createElement: () => ({ imageSrcset: '', setAttribute(name: string, value: string) { Object.assign(this, { [name]: value }); } }),
     head: { appendChild: (link: HTMLLinkElement) => links.push(link) },
   };
@@ -31,6 +31,7 @@ it('preloads just the first visible photo with the same candidates as the feed',
   expect(links[0].imageSizes).toBe('(max-width: 767px) 100vw, 640px');
   expect(links[0].href).toBeUndefined();
   expect(firstMedia(photo, true)).toEqual([]);
+  expect(firstMedia(photo, false, false, true)).toEqual([]);
   expect(firstMedia(photo, false, true)).toEqual([]);
   for (const flags of [{ contentRating: 'mature' }, { streamInfo: { isPayPerView: true } },
     { visibility: 'followers' }, { spoilerText: 'hidden' }, { imageUrls: ['https://other.example/x.jpg'] }]) {

@@ -839,7 +839,9 @@ function startEntryAfterFirstPaintPlugin() {
           '<script>(function(){var s=0,d=document,e=' + JSON.stringify(entry) + ';',
           'function mark(n){try{performance.mark(n);}catch(x){}}',
           'mark("boot-vis:"+d.visibilityState);',
-          'function add(q){var t=d.getElementById("boot-preloads");if(!t||!t.content)return;var frag=d.createDocumentFragment(),l=t.content.querySelectorAll(q);for(var i=0;i<l.length;i++)frag.appendChild(l[i].cloneNode(true));d.head.appendChild(frag);}',
+          'function add(q){var t=d.getElementById("boot-preloads");if(!t||!t.content)return;var l=t.content.querySelectorAll(q),k=0,phone=d.documentElement.dataset.phoneWelcome==="on";',
+          'function batch(){var frag=d.createDocumentFragment(),end=phone?Math.min(k+12,l.length):l.length;',
+          'for(;k<end;k++)frag.appendChild(l[k].cloneNode(true));d.head.appendChild(frag);if(k<l.length)setTimeout(batch,0);}batch();}',
           'function go(r){if(s)return;s=1;mark("entry-start:"+r);var css=window.__mainCss&&window.__mainCss();add("link:not([data-prefetch-only])");',
           // Give each library its own evaluation opportunity while the entry
           // downloads. Standard imports reuse the same browser module map.
