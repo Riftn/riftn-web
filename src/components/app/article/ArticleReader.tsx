@@ -7,6 +7,7 @@ import { ArrowUp, ListOrdered, Type } from "lucide-react";
 import Coins from "@/components/ui/cut-icons/coins";
 
 import MessageSquare from "@/components/ui/cut-icons/messages";
+import Link2 from "@/components/ui/cut-icons/link";
 import Share2 from "@/components/ui/cut-icons/feedshare";
 
 import { articleHeadings, articleReadingMinutes } from '@/lib/article';
@@ -97,6 +98,16 @@ export function ArticleReader({ title, body, coverUrl, createdAt, children, shar
     toc.scrollIntoView({ behavior: 'smooth', block: 'center' });
   };
 
+  const copyLink = async (url: string) => {
+    try {
+      await navigator.clipboard.writeText(url);
+      trackShare('copy_link', { kind: 'article' });
+      toast.success(t('articles.linkCopied', 'Link copied'));
+    } catch {
+      toast.error(t('articles.linkCopyFailed', "Couldn't copy the link"));
+    }
+  };
+
   const share = async () => {
     const url = viewerShareUrl(shareUrl);
     try {
@@ -108,13 +119,7 @@ export function ArticleReader({ title, body, coverUrl, createdAt, children, shar
     } catch (e) {
       if ((e as Error)?.name === 'AbortError') return;
     }
-    try {
-      await navigator.clipboard.writeText(url);
-      trackShare('copy_link', { kind: 'article' });
-      toast.success(t('articles.linkCopied', 'Link copied'));
-    } catch {
-      toast.error(t('articles.linkCopyFailed', "Couldn't copy the link"));
-    }
+    await copyLink(url);
   };
 
   const meta = [dateLabel, minutesLabel].filter(Boolean).join(' · ');
@@ -176,6 +181,7 @@ export function ArticleReader({ title, body, coverUrl, createdAt, children, shar
           {onTip && (
             <button type="button" onClick={onTip} className="flex h-9 w-9 items-center justify-center rounded-full" aria-label={t('articles.tip', 'Tip the writer')}><Coins /></button>
           )}
+          <button type="button" onClick={() => copyLink(viewerShareUrl(shareUrl))} className="flex h-9 w-9 items-center justify-center rounded-full" aria-label={t('postOptions.copyLink', 'Copy link')}><Link2 /></button>
           <button type="button" onClick={share} className="flex h-9 w-9 items-center justify-center rounded-full" aria-label={t('articles.share', 'Share')}><Share2 /></button>
           <button
             type="button"

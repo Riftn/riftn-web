@@ -49,6 +49,7 @@ interface Props {
   photos: StudioPhoto[];
   startIndex: number;
   startTab?: StudioTab;
+  zIndex?: number;
   onClose: () => void;
   onDone: (results: StudioResult[]) => void;
   /** Alt text per photo; with a handler the Alt tab shows and Done saves it. */
@@ -162,7 +163,7 @@ function Slider({ value, min, max, onChange, label }: { value: number; min: numb
   );
 }
 
-export function PhotoStudio({ photos, startIndex, startTab = 'looks', onClose, onDone, descriptions, onDescriptions }: Props) {
+export function PhotoStudio({ photos, startIndex, startTab = 'looks', zIndex, onClose, onDone, descriptions, onDescriptions }: Props) {
   const [alts, setAlts] = useState<string[]>(() => photos.map((_, i) => descriptions?.[i] ?? ''));
   const { t: _copy } = _useCopy();
   const [index, setIndex] = useState(startIndex);
@@ -554,7 +555,7 @@ export function PhotoStudio({ photos, startIndex, startTab = 'looks', onClose, o
       data-drop-attach
       onDragOver={(e) => { if (e.dataTransfer.types.includes('Files')) e.preventDefault(); }}
       onDrop={(e) => { if (e.dataTransfer.types.includes('Files')) e.preventDefault(); }}
-      style={{ paddingTop: 'env(safe-area-inset-top, 0px)', paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
+      style={{ zIndex, paddingTop: 'env(safe-area-inset-top, 0px)', paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
       role="dialog"
       aria-modal="true"
       aria-label={_copy('copy.studio.title', { defaultValue: 'Edit photo' })}

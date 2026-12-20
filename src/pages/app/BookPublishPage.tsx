@@ -1,7 +1,7 @@
 /**
  * /app/books/new (and ?edit=<slug>): publish a book in three steps.
- * 1. Drop a manuscript (EPUB, DOCX, Markdown, text) or paste it; the server
- *    splits it into chapters you can rename, reorder or drop. Title, cover,
+ * 1. Drop a manuscript (EPUB, DOCX, Markdown, text) or paste it. Keep it
+ *    whole or find chapters you can rename, reorder or drop. Title, cover,
  *    genres, AI tick and age rating.
  * 2. How readers get it: one book, serial or free; release, free chapters,
  *    early access price and days, whole-book price, who reads free.
@@ -10,6 +10,7 @@
  */
 import { useEffect, useRef, useState, type ReactElement } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
+import { uploadArticleImage } from '@/features/post/lib/articleImages';
 import { toast } from 'sonner';
 import { ArrowDown, ArrowUp, Check, FileUp, X } from 'lucide-react';
 import { SEOHead } from '@/components/SEOHead';
@@ -19,7 +20,7 @@ import { cn } from '@/lib/utils';
 import { booksApi, bookErrorText, type Book, type BookInput, type BookMode, type SplitChapter } from '@/lib/api/dehub/books';
 import { BookChip, BookCover, COVER_PALETTES, genreLabel, useBookFonts, useBooksCopy } from '@/components/app/books/BookParts';
 import { manuscriptFromBytes, manuscriptFromMarkdown, manuscriptKind, manuscriptTextName } from '@/lib/manuscript-text';
-import { splitManuscriptText } from '@/lib/manuscript-split';
+import { singleChapterManuscript, splitManuscriptText } from '@/lib/manuscript-split';
 
 const GENRES = ['fantasy', 'romance', 'scifi', 'mystery', 'thriller', 'horror', 'literary', 'nonfiction', 'poetry', 'kids'];
 const HAIRLINE = { borderColor: 'var(--kit-hairline)' } as const;
@@ -33,6 +34,7 @@ interface Draft {
   description: string;
   genres: string[];
   coverStyle: number;
+  coverUrl: string | null;
   aiWritten: boolean;
   ageRating: 'all' | 'teen' | '18';
   mode: BookMode;
@@ -47,7 +49,7 @@ interface Draft {
 }
 
 const EMPTY: Draft = {
-  title: '', description: '', genres: [], coverStyle: 0, aiWritten: false, ageRating: 'all',
+  title: '', description: '', genres: [], coverStyle: 0, coverUrl: null, aiWritten: false, ageRating: 'all',
   mode: 'serial', schedule: '', freeChapters: 5, earlyPrice: 20, freeAfterDays: 3, bookPrice: 600,
   badgeFree: true, holdersFree: true, coverPostId: '',
 };
@@ -89,10 +91,13 @@ export default function BookPublishPage() {
   const [found, setFound] = useState<{ words: number; images: number } | null>(null);
   const [paste, setPaste] = useState('');
   const [pasteOpen, setPasteOpen] = useState(false);
+  const [uploadingCover, setUploadingCover] = useState(false);
+  const [singleChapter, setSingleChapter] = useState(false);
   const [reading, setReading] = useState(false);
   const [saving, setSaving] = useState<{ done: number; total: number } | null>(null);
   const [editing, setEditing] = useState<Book | null>(null);
   const [renaming, setRenaming] = useState<number | null>(null);
+  const coverRef = useRef<HTMLInputElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
 
   const set = <K extends keyof Draft>(k: K, v: Draft[K]) => setDraft((d) => ({ ...d, [k]: v }));
@@ -104,7 +109,7 @@ export default function BookPublishPage() {
       const b = d.book;
       setEditing(b);
       setDraft({
-        title: b.title, description: b.description, genres: b.genres, coverStyle: b.coverStyle, aiWritten: b.aiWritten, ageRating: b.ageRating,
+        title: b.title, description: b.description, genres: b.genres, coverStyle: b.coverStyle, coverUrl: b.coverUrl, aiWritten: b.aiWritten, ageRating: b.ageRating,
         mode: b.mode, schedule: b.schedule, freeChapters: b.freeChapters, earlyPrice: b.earlyPrice, freeAfterDays: b.freeAfterDays,
         bookPrice: b.bookPrice, badgeFree: b.badgeFree, holdersFree: b.holdersFree, coverPostId: b.coverPostId ? String(b.coverPostId) : '',
       });
@@ -119,13 +124,22 @@ export default function BookPublishPage() {
   };
 
   const pickFile = async (file: File | undefined) => {
-    if (!file) return;
+    if (!file || reading) return;
     if (!manuscriptKind(file.name)) { toast.error(tx('unreadable')); return; }
     if (file.size > MAX_BYTES) { toast.error(tx('fileTooBig')); return; }
     setFileName(file.name);
     setReading(true);
     try {
       const prepared = await prepareManuscript(file);
+      if (singleChapter) {
+        // A failed conversion leaves the original file for the automatic importer.
+        if (manuscriptKind(prepared.file.name) !== 'txt') throw new Error('unreadable');
+        const text = await prepared.file.text();
+        const result = singleChapterManuscript(text, prepared.title || file.name.replace(/\.[^.]+$/, ''));
+        if (!result.chapters.length) throw new Error('empty');
+        takeResult(result);
+        return;
+      }
       let r = await booksApi.importFile(prepared.file).catch((err: unknown) => {
         if (!/\.(txt|md|markdown)$/i.test(prepared.file.name)) throw err;
         return null;
@@ -147,6 +161,11 @@ export default function BookPublishPage() {
 
   const splitPaste = async (): Promise<boolean> => {
     if (!paste.trim()) return false;
+    if (singleChapter) {
+      setFileName('');
+      takeResult(singleChapterManuscript(paste));
+      return true;
+    }
     setReading(true);
     setFileName('');
     try {
@@ -160,7 +179,25 @@ export default function BookPublishPage() {
     return false;
   };
 
+  const uploadCover = async (file: File) => {
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+      toast.error(tx('coverFailed'));
+      return;
+    }
+    setUploadingCover(true);
+    try {
+      const url = await uploadArticleImage(file);
+      // Article layout dimensions are not part of the cover URL.
+      set('coverUrl', url.replace(/#w=\d+&h=\d+$/, ''));
+    } catch {
+      toast.error(tx('coverFailed'));
+    } finally {
+      setUploadingCover(false);
+    }
+  };
+
   const goNext = async () => {
+    if (uploadingCover) return;
     if (step === 1 && !editing && !chapters.length) {
       if (!paste.trim()) { toast.error(tx('needChapters')); return; }
       if (!(await splitPaste())) return;
@@ -183,6 +220,7 @@ export default function BookPublishPage() {
     description: draft.description.trim(),
     genres: draft.genres,
     coverStyle: draft.coverStyle,
+    coverUrl: draft.coverUrl,
     aiWritten: draft.aiWritten,
     ageRating: draft.ageRating,
     mode: draft.mode,
@@ -237,7 +275,7 @@ export default function BookPublishPage() {
 
   const title = step === 1 ? (editing ? tx('editTitle') : tx('newBook')) : step === 2 ? tx('howReadersGet') : tx('fractions');
   const nextOk = step !== 1 || (!!draft.title.trim() && (!!editing || chapters.length > 0));
-  const coverPreview = { title: draft.title || tx('bookTitlePlaceholder'), coverStyle: draft.coverStyle, coverUrl: null, byline: '' };
+  const coverPreview = { title: draft.title || tx('bookTitlePlaceholder'), coverStyle: draft.coverStyle, coverUrl: draft.coverUrl, byline: '' };
 
   const row = (label: string, control: ReactElement, hint?: string) => (
     <div className="flex min-h-[48px] items-center justify-between gap-3 border-b py-2" style={HAIRLINE}>
@@ -262,6 +300,7 @@ export default function BookPublishPage() {
     <>
       {!editing ? (
         <>
+          {row(tx('singleChapter'), toggle(singleChapter, setSingleChapter, tx('singleChapter')), tx('singleChapterHint'))}
           <button
             type="button"
             onClick={() => fileRef.current?.click()}
@@ -281,7 +320,7 @@ export default function BookPublishPage() {
               <BookCover book={coverPreview} width={44} rounded={6} />
               <div className="min-w-0">
                 {fileName ? <p className="truncate text-[15px] font-semibold text-white">{fileName}</p> : null}
-                <p className="flex items-center gap-1 text-[13px] text-zinc-400"><Check className="h-3.5 w-3.5" />{tx('foundLine', { n: chapters.length, words: found.words.toLocaleString() })}</p>
+                <p className="flex items-center gap-1 text-[13px] text-zinc-400"><Check className="h-3.5 w-3.5" />{tx(chapters.length === 1 ? 'oneChapterLine' : 'foundLine', { n: chapters.length, words: found.words.toLocaleString() })}</p>
               </div>
             </div>
           ) : (
@@ -289,8 +328,8 @@ export default function BookPublishPage() {
               <button type="button" aria-expanded={pasteOpen} onClick={() => setPasteOpen((o) => !o)} className="flex min-h-[40px] w-full items-center text-left text-[14px] font-semibold text-zinc-300">{tx('orPaste')}</button>
               {pasteOpen ? (
                 <>
-                  <textarea value={paste} onChange={(e) => setPaste(e.target.value)} rows={8} placeholder={tx('pastePlaceholder')} className="mt-2 w-full rounded-[10px] bg-transparent p-3 text-[16px] text-white outline-none" style={CHIP} />
-                  <button type="button" data-kit-button="quiet" disabled={reading || !paste.trim()} onClick={() => { void splitPaste(); }} className="mt-2 !h-10 w-full">{reading ? tx('readingFile') : tx('findChapters')}</button>
+                  <textarea value={paste} onChange={(e) => setPaste(e.target.value)} rows={8} placeholder={tx(singleChapter ? 'pasteWhole' : 'pastePlaceholder')} className="mt-2 w-full rounded-[10px] bg-transparent p-3 text-[16px] text-white outline-none" style={CHIP} />
+                  <button type="button" data-kit-button="quiet" disabled={reading || !paste.trim()} onClick={() => { void splitPaste(); }} className="mt-2 !h-10 w-full">{reading ? tx('readingFile') : tx(singleChapter ? 'importText' : 'findChapters')}</button>
                 </>
               ) : null}
             </div>
@@ -337,13 +376,29 @@ export default function BookPublishPage() {
           ))}
         </div>
         <p className="mt-4 text-[13px] text-zinc-400">{tx('cover')}</p>
-        <div className="mt-1 flex gap-2 overflow-x-auto pb-1">
+        <div className="my-2 flex flex-wrap items-center gap-2">
+          {draft.coverUrl && <BookCover book={coverPreview} width={72} rounded={6} />}
+          <input ref={coverRef} hidden type="file" accept="image/jpeg,image/png,image/webp" onChange={(e) => {
+            const file = e.target.files?.[0];
+            e.target.value = '';
+            if (file) void uploadCover(file);
+          }} />
+          <button type="button" data-kit-button="quiet" disabled={uploadingCover || (!!editSlug && !editing)} onClick={() => coverRef.current?.click()}>
+            {uploadingCover ? tx('uploadingCover') : draft.coverUrl ? tx('replaceCover') : tx('uploadCover')}
+          </button>
+          {draft.coverUrl && (
+            <button type="button" data-kit-button="quiet" disabled={uploadingCover} onClick={() => set('coverUrl', null)}>
+              {tx('removeCover')}
+            </button>
+          )}
+        </div>
+        {!draft.coverUrl && <div className="mt-1 flex gap-2 overflow-x-auto pb-1">
           {COVER_PALETTES.map((_, i) => (
             <button key={i} type="button" onClick={() => set('coverStyle', i)} aria-label={tx('coverStyle', { n: i + 1 })} className="shrink-0 rounded-lg p-0.5" style={{ boxShadow: draft.coverStyle === i ? '0 0 0 2px #fff' : undefined }}>
               <BookCover book={{ ...coverPreview, coverStyle: i }} width={54} rounded={6} />
             </button>
           ))}
-        </div>
+        </div>}
         <p className="mt-4 text-[13px] font-semibold text-zinc-400">{tx('checks')}</p>
         {row(tx('aiTick'), toggle(draft.aiWritten, (v) => set('aiWritten', v), tx('aiTick')))}
         {row(tx('ageRating'), (
@@ -421,7 +476,7 @@ export default function BookPublishPage() {
         onBack={step > 1 ? () => setStep((s) => (s - 1) as Step) : undefined}
         icon="books"
         title={title}
-        actions={step < 3 ? <IslandAction label={tx('next')} onClick={() => { void goNext(); }} disabled={reading}><span className="px-1 text-[13px] font-semibold">{tx('next')}</span></IslandAction> : undefined}
+        actions={step < 3 ? <IslandAction label={tx('next')} onClick={() => { void goNext(); }} disabled={reading || uploadingCover}><span className="px-1 text-[13px] font-semibold">{tx('next')}</span></IslandAction> : undefined}
       />
       <PageBody className="px-3 pb-28">
         <div data-books-body>
@@ -429,7 +484,7 @@ export default function BookPublishPage() {
         {step === 1 ? step1 : step === 2 ? step2 : step3}
         <div className="mt-6 flex flex-col gap-2">
           {step < 3 ? (
-            <button type="button" data-kit-button="primary" className="!h-[42px] w-full" disabled={reading} aria-disabled={!nextOk} onClick={() => { void goNext(); }}>{tx('next')}</button>
+            <button type="button" data-kit-button="primary" className="!h-[42px] w-full" disabled={reading || uploadingCover} aria-disabled={!nextOk} onClick={() => { void goNext(); }}>{tx('next')}</button>
           ) : (
             <>
               <button type="button" data-kit-button="primary" className="!h-auto min-h-[42px] w-full !py-2 leading-tight" disabled={!!saving} onClick={() => save(true)}>

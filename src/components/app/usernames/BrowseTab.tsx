@@ -70,7 +70,7 @@ export function BrowseTab() {
   const [filterOpen, setFilterOpen] = useState(false);
 
   const debouncedSearch = useDebouncedValue(search, 300);
-  const { data, isLoading, isFetching } = useBrowseUsernames({
+  const { data, isLoading, isSuccess, isPlaceholderData, isFetching } = useBrowseUsernames({
     search: debouncedSearch,
     sort,
     minPriceUsd,
@@ -199,6 +199,10 @@ export function BrowseTab() {
       ) : listings.length === 0 ? (
         <div className="text-center py-12 text-sm text-zinc-500">
           {t(debouncedSearch ? 'usernames.noSearchMatch' : 'usernames.noneForSale')}
+          {isSuccess && !isPlaceholderData && data.total === 0 && !search && !debouncedSearch &&
+            minPriceUsd == null && maxPriceUsd == null && (
+              <p className="mt-2">{t('usernames.examplesOnly', { defaultValue: 'Examples only · @orbitfox · @mintwave' })}</p>
+            )}
         </div>
       ) : (
         <div className={`space-y-2.5 ${isFetching ? "opacity-60" : ""}`}>

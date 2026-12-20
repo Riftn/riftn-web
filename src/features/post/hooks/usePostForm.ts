@@ -1,5 +1,6 @@
 import { useTranslation as _useCopy } from 'react-i18next';
 import { emojiTarget, titleCaret, titleWithEmoji } from '@/features/post/lib/emoji-target';
+import { mp3Thumbnail } from '../lib/mp3Artwork';
 import type { StudioEdits } from '../lib/studioPaint';
 import { useDraftState } from '@/hooks/use-draft-state';
 import { draftIdentity } from '@/hooks/use-surface-draft';
@@ -871,7 +872,7 @@ export function usePostForm(
     
     // Create audio element to get duration
     const audioEl = new Audio(url);
-    audioEl.onloadedmetadata = () => {
+    audioEl.onloadedmetadata = async () => {
       const duration = Math.round(audioEl.duration);
       
       if (hasImage) {
@@ -881,8 +882,9 @@ export function usePostForm(
         URL.revokeObjectURL(url);
         toast.info(_copy("copy.43fd30914e36", { defaultValue: "Audio can't ride an image post — use the sound picker to attach an existing audio post as its soundtrack." }));
       } else {
-        // Standalone audio post
-        setMedia(prev => [...prev, { file, preview: url, type: 'audio', duration }]);
+        // Add the cover with the track so a later custom choice always wins.
+        const cover = await mp3Thumbnail(file);
+        setMedia(prev => [...prev, { file, preview: url, type: 'audio', duration, ...cover }]);
         toast.success(_copy("copy.8697acaccf6a", { defaultValue: "Audio uploaded" }));
       }
     };
@@ -1240,7 +1242,8 @@ export function usePostForm(
 
   const handleCameraVideoRecorded = useCallback(async (videoBlob: Blob) => {
     // Create a File from the blob for processVideoFile
-    const videoFile = new File([videoBlob], `camera-recording-${Date.now()}.webm`, { 
+    const extension = videoBlob.type.startsWith('video/mp4') ? 'mp4' : 'webm';
+    const videoFile = new File([videoBlob], `camera-recording-${Date.now()}.${extension}`, {
       type: videoBlob.type || 'video/webm' 
     });
     await processVideoFile(videoFile);

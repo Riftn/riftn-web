@@ -598,6 +598,8 @@
     "title": "Tamaño del texto"
   },
   "savedFolders": {
+    "byChat": "Agrupar por chat",
+    "byDate": "Más recientes primero",
     "newFolder": "Nueva carpeta",
     "folderName": "Nombre de la carpeta",
     "create": "Crear",
@@ -3765,6 +3767,7 @@
     "loginRequired": "Inicio de sesión requerido"
   },
   "messages": {
+    "typeMessage": "Escribe un mensaje...",
     "newDrawer": {
       "to": "Para",
       "placeholder": "Nombre o @usuario",
@@ -9056,6 +9059,7 @@
     "forSaleCount_one": "{{count}} a la venta",
     "forSaleCount_other": "{{count}} a la venta",
     "noSearchMatch": "Ningún handle a la venta coincide con eso.",
+    "examplesOnly": "Solo ejemplos · @orbitfox · @mintwave",
     "noneForSale": "Todavía no hay handles a la venta.",
     "charCount_one": "{{count}} carácter",
     "charCount_other": "{{count}} caracteres",
@@ -10322,6 +10326,10 @@
     }
   },
   "goLive": {
+    "devices": "Dispositivos para esta transmisión",
+    "micOff": "Micrófono apagado",
+    "microphone": "Micrófono",
+    "selectDevice": "Elige una cámara o un micrófono para transmitir en vivo.",
     "connectionFailed": "La conexión de difusión ha fallado.",
     "bigEvent": "Gran evento",
     "bigEventHint": "Para grandes audiencias: los espectadores lo ven unos 20 segundos por detrás, con menos interrupciones.",
@@ -15515,6 +15523,12 @@
     "skippedOtherToast": "Omitió {{platforms}}: no pudo aceptar esta publicación."
   },
   "dm": {
+    "savedMessages": "Mensajes guardados",
+    "noSavedMessages": "Aún no hay mensajes guardados",
+    "conversation": "Conversación",
+    "messageSaved": "Mensaje guardado",
+    "saveFailed": "No se pudo guardar este mensaje",
+    "removeSaveFailed": "No se pudo quitar el mensaje guardado",
     "trayAsk": "Preguntar a @assistant",
     "attachFileOrAudio": "Archivo o audio",
     "videoNotePlay": "Reproducir videonota",

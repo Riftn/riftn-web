@@ -43,6 +43,7 @@ import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
 import { EditPostImages } from './EditPostImages';
 import { EditPostCover } from './EditPostCover';
+import { useEditMention } from './useEditMention';
 import { EditPostSheet } from './EditPostSheet';
 import { usePhonePill } from '@/components/app/page-kit/PageKit';
 import { useTranslation } from 'react-i18next';
@@ -148,7 +149,10 @@ export function EditPostModal({
     return () => { cancelled = true; };
   }, [open, currentArticleBody]);
   const descriptionMax = currentArticleBody !== undefined ? ARTICLE_SUMMARY_MAX : tierTextMax;
+  const titleRef = useRef<HTMLInputElement>(null);
   const descriptionRef = useRef<HTMLTextAreaElement>(null);
+  const titleMention = useEditMention(titleRef, setName, open);
+  const descriptionMention = useEditMention(descriptionRef, setDescription, open);
   const formatDescription = (style: PostTextStyle) => {
     const field = descriptionRef.current;
     if (!field) return;
@@ -359,9 +363,11 @@ export function EditPostModal({
       <div data-ep-field className="space-y-2">
         <Label htmlFor="edit-title" className="text-sm font-medium text-zinc-300">{_copy("copy.7e8cd2056da7", { defaultValue: "Title" })}</Label>
         <Input
+          ref={titleRef}
           id="edit-title"
           value={name}
-          onChange={(e) => setName(e.target.value)}
+          onChange={titleMention.onChange}
+          onKeyDown={titleMention.onKeyDown}
           className="bg-white/5 border-white/10 text-white rounded-xl"
           maxLength={140}
           placeholder={_copy("copy.c45dcb7f09b3", { defaultValue: "Post title" })}
@@ -492,8 +498,9 @@ export function EditPostModal({
           ref={descriptionRef}
           id="edit-description"
           value={description}
-          onChange={(e) => setDescription(e.target.value)}
+          onChange={descriptionMention.onChange}
           onKeyDown={event => {
+            if (descriptionMention.onKeyDown(event)) return;
             const style = postStyleShortcut(event);
             if (!style) return;
             event.preventDefault();
@@ -939,6 +946,8 @@ export function EditPostModal({
     {/* A sibling of the edit drawer, not a child of it: a vaul root nested
         inside another root fights over the body scroll lock, and the inner
         sheet inherits the outer one's dismiss handling. */}
+    {titleMention.picker}
+    {descriptionMention.picker}
     <ShopSheetLazy
       draftScope={`post:edit:${tokenId}`}
       open={shopSheetOpen}

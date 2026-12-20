@@ -598,6 +598,8 @@
     "title": "Taille du texte"
   },
   "savedFolders": {
+    "byChat": "Grouper par conversation",
+    "byDate": "Les plus récents d’abord",
     "newFolder": "Nouveau dossier",
     "folderName": "Nom du dossier",
     "create": "Créer",
@@ -3765,6 +3767,7 @@
     "loginRequired": "Connexion requise"
   },
   "messages": {
+    "typeMessage": "Tapez un message...",
     "newDrawer": {
       "to": "À",
       "placeholder": "Nom ou @utilisateur",
@@ -9060,6 +9063,7 @@
     "forSaleCount_one": "{{count}} en vente",
     "forSaleCount_other": "{{count}} en vente",
     "noSearchMatch": "Aucune poignée à vendre ne correspond à cela.",
+    "examplesOnly": "Exemples uniquement · @orbitfox · @mintwave",
     "noneForSale": "Aucune poignée n'est à vendre pour le moment.",
     "charCount_one": "{{count}} caractère",
     "charCount_other": "{{count}} caractères",
@@ -10326,6 +10330,10 @@
     }
   },
   "goLive": {
+    "devices": "Appareils pour ce direct",
+    "micOff": "Micro coupé",
+    "microphone": "Micro",
+    "selectDevice": "Choisissez une caméra ou un micro pour lancer le direct.",
     "connectionFailed": "La connexion de diffusion a échoué.",
     "bigEvent": "Grand événement",
     "bigEventHint": "Pour un large public : les spectateurs regardent avec environ 20 secondes de décalage, avec moins de coupures.",
@@ -15519,6 +15527,12 @@
     "skippedOtherToast": "{{platforms}} : ils n'ont pas pu accepter cette publication."
   },
   "dm": {
+    "savedMessages": "Messages enregistrés",
+    "noSavedMessages": "Aucun message enregistré pour l’instant",
+    "conversation": "Conversation",
+    "messageSaved": "Message enregistré",
+    "saveFailed": "Impossible d’enregistrer ce message",
+    "removeSaveFailed": "Impossible de retirer le message enregistré",
     "trayAsk": "Demander à @assistant",
     "attachFileOrAudio": "Fichier ou audio",
     "videoNotePlay": "Lire la note vidéo",

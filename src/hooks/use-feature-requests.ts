@@ -1,3 +1,4 @@
+import { notifyBuildMentions } from '@/lib/build-mentions';
 import { useTranslation as _useCopy } from 'react-i18next';
 /**
  * Feature Requests Hook
@@ -660,13 +661,28 @@ export function useSubmitFeatureRequest() {
       // image_urls postdates the generated types, so the payload is widened to
       // the row shape the database actually accepts.
       type FeatureRequestInsert = typeof row & { image_urls?: string[] };
-      const insert = (payload: FeatureRequestInsert) =>
-        supabase
+      const insert = async (payload: FeatureRequestInsert) => {
+        const result = await supabase
           .from('feature_requests')
           .insert(payload)
           .select()
           .single()
           .setHeader('x-wallet-address', walletAddress.toLowerCase());
+        if (!result.error && result.data?.id) {
+          // A duplicate or a recovered network response isn't a new submission.
+          void notifyBuildMentions({
+            featureRequestId: result.data.id,
+            isPrivate,
+            featureTitle: row.title,
+            // The default heading is the first 100 characters and can cut a handle in half.
+            content: row.description.startsWith(row.title) ? row.description : row.title + '\n' + row.description,
+            actorAddress: row.author_wallet_address,
+            actorUsername: row.author_username,
+            actorAvatar: row.author_avatar,
+          });
+        }
+        return result;
+      };
 
       const { data, error } = await insert(
         imageUrls.length > 0 ? { ...row, image_urls: imageUrls } : row,

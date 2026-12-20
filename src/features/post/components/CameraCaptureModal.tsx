@@ -13,6 +13,8 @@ import Check from "@/components/ui/cut-icons/check";
 import Trash2 from "@/components/ui/cut-icons/delete";
 import Camera from "@/components/ui/cut-icons/camera";
 
+import Mute from "@/components/ui/cut-icons/mute";
+import Volume from "@/components/ui/cut-icons/volume";
 import X from "@/components/ui/cut-icons/close";
 
 import { cn } from '@/lib/utils';
@@ -34,6 +36,8 @@ export function CameraCaptureModal({ isOpen, onClose, onVideoRecorded, onPhotoCa
   const [recordingTime, setRecordingTime] = useState(0);
   const [facingMode, setFacingMode] = useState<'user' | 'environment'>('user');
   const [recordedBlob, setRecordedBlob] = useState<Blob | null>(null);
+  const [muted, setMuted] = useState(false);
+  const [exporting, setExporting] = useState(false);
   const [hasMultipleCameras, setHasMultipleCameras] = useState(false);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
 
@@ -65,11 +69,12 @@ export function CameraCaptureModal({ isOpen, onClose, onVideoRecorded, onPhotoCa
   useEffect(() => {
     if (!isOpen) {
       setIsRecording(false);
+      setExporting(false);
       setRecordedBlob(null);
       setPreviewUrl(null);
       return;
     }
-    if (recordedBlob) return;
+    if (recordedBlob) return release;
     const id = ++generation.current;
     setIsInitializing(true);
     setHasMultipleCameras(false);
@@ -164,6 +169,7 @@ export function CameraCaptureModal({ isOpen, onClose, onVideoRecorded, onPhotoCa
 
     mediaRecorder.onstop = () => {
       const blob = new Blob(chunksRef.current, { type: mimeType });
+      setMuted(false);
       setRecordedBlob(blob);
       const url = URL.createObjectURL(blob);
       setPreviewUrl(url);
@@ -210,11 +216,27 @@ export function CameraCaptureModal({ isOpen, onClose, onVideoRecorded, onPhotoCa
     setRecordingTime(0);
   };
 
-  const confirmVideo = () => {
-    if (recordedBlob) {
-      onVideoRecorded(recordedBlob);
-      handleClose();
+  const confirmVideo = async () => {
+    if (!recordedBlob || exporting) return;
+    let video = recordedBlob;
+    if (muted) {
+      const id = generation.current;
+      setExporting(true);
+      try {
+        const { silentCameraVideo } = await import('../lib/camera-audio');
+        video = await silentCameraVideo(recordedBlob);
+      } catch {
+        if (generation.current === id) {
+          toast.error(_copy('videoPlayer.processingFailed'));
+        }
+        return;
+      } finally {
+        if (generation.current === id) setExporting(false);
+      }
+      if (generation.current !== id) return;
     }
+    onVideoRecorded(video);
+    handleClose();
   };
 
   const handleClose = () => {
@@ -270,7 +292,22 @@ export function CameraCaptureModal({ isOpen, onClose, onVideoRecorded, onPhotoCa
             <RotateCcw className="w-5 h-5 text-white" />
           </button>
         )}
-        {!hasMultipleCameras && <div className="w-10" />}
+        {recordedBlob ? (
+          <button
+            type="button"
+            disabled={exporting}
+            aria-pressed={muted}
+            onClick={() => {
+              const preview = previewRef.current;
+              if (preview && muted && preview.volume === 0) preview.volume = 1;
+              setMuted(!muted);
+            }}
+            className="flex items-center gap-2 rounded-xl bg-black/60 px-3 h-10 text-white"
+          >
+            {muted ? <Mute className="w-5 h-5" /> : <Volume className="w-5 h-5" />}
+            {_copy(muted ? 'common.unmute' : 'common.mute')}
+          </button>
+        ) : !hasMultipleCameras && <div className="w-10" />}
       </div>
 
       {/* Progress bar */}
@@ -307,7 +344,9 @@ export function CameraCaptureModal({ isOpen, onClose, onVideoRecorded, onPhotoCa
           <video
             ref={previewRef}
             src={previewUrl}
-            controls
+            controls={!exporting}
+            muted={muted}
+            onVolumeChange={({ currentTarget }) => setMuted(currentTarget.muted || currentTarget.volume === 0)}
             playsInline
             {...{"webkit-playsinline": ""}}
             className="w-full h-full object-cover"
@@ -354,6 +393,7 @@ export function CameraCaptureModal({ isOpen, onClose, onVideoRecorded, onPhotoCa
           ) : (
             <div className="flex items-center gap-4 w-full">
               <button
+                disabled={exporting}
                 onClick={retake}
                 className="flex-1 h-14 rounded-xl bg-red-500/20 backdrop-blur-[24px] backdrop-saturate-[180%] border border-red-500/40 flex items-center justify-center gap-2 hover:bg-red-500/30 transition-all"
               >
@@ -361,10 +401,11 @@ export function CameraCaptureModal({ isOpen, onClose, onVideoRecorded, onPhotoCa
                 <span className="text-red-400 font-medium">{_copy("copy.e2d0a54968ea", { defaultValue: "Delete" })}</span>
               </button>
               <button
+                disabled={exporting}
                 onClick={confirmVideo}
                 className="flex-1 h-14 rounded-xl bg-white/10 backdrop-blur-[24px] backdrop-saturate-[180%] border border-white/20 flex items-center justify-center gap-2 hover:bg-white/20 transition-all"
               >
-                <Check className="w-5 h-5 text-white" />
+                {exporting ? <Loader2 className="w-5 h-5 text-white animate-spin" /> : <Check className="w-5 h-5 text-white" />}
                 <span className="text-white font-medium">{_copy("copy.30be3ea2fb19", { defaultValue: "Use Video" })}</span>
               </button>
             </div>

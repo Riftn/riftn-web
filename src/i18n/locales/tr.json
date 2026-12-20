@@ -598,6 +598,8 @@
     "largest": "En büyük"
   },
   "savedFolders": {
+    "byChat": "Sohbete göre grupla",
+    "byDate": "En yeniden eskiye",
     "newFolder": "Yeni klasör",
     "folderName": "Klasör adı",
     "create": "Oluştur",
@@ -3765,6 +3767,7 @@
     "loginRequired": "Giriş yapılması gerekiyor"
   },
   "messages": {
+    "typeMessage": "Bir mesaj yazın...",
     "newDrawer": {
       "to": "Kime",
       "placeholder": "Ad veya @kullanıcıadı",
@@ -9059,6 +9062,7 @@
     "forSaleCount_one": "{{count}} satışta",
     "forSaleCount_other": "{{count}} satışta",
     "noSearchMatch": "Bununla eşleşen satıştaki bir kullanıcı adı yok.",
+    "examplesOnly": "Yalnızca örnek · @orbitfox · @mintwave",
     "noneForSale": "Henüz satışta kullanıcı adı yok.",
     "charCount_one": "{{count}} karakter",
     "charCount_other": "{{count}} karakter",
@@ -10325,6 +10329,10 @@
     }
   },
   "goLive": {
+    "devices": "Bu yayında kullanılacak cihazlar",
+    "micOff": "Mikrofon kapalı",
+    "microphone": "Mikrofon",
+    "selectDevice": "Canlı yayına başlamak için bir kamera veya mikrofon seçin.",
     "connectionFailed": "Yayını gönderme bağlantısı başarısız oldu.",
     "bigEvent": "Büyük etkinlik",
     "bigEventHint": "Büyük kitleler için: izleyiciler yayını yaklaşık 20 saniye geriden, daha az kesintiyle izler.",
@@ -15522,6 +15530,12 @@
     "skippedOtherToast": "{{platforms}} atlandı: Bu gönderiyi alamadılar."
   },
   "dm": {
+    "savedMessages": "Kaydedilen Mesajlar",
+    "noSavedMessages": "Henüz kayıtlı mesaj yok",
+    "conversation": "Sohbet",
+    "messageSaved": "Mesaj kaydedildi",
+    "saveFailed": "Bu mesaj kaydedilemedi",
+    "removeSaveFailed": "Kayıtlı mesaj kaldırılamadı",
     "trayAsk": "@assistant kullanıcısına sor",
     "attachFileOrAudio": "Dosya veya ses",
     "videoNotePlay": "Görüntülü notu oynat",

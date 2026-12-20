@@ -146,6 +146,8 @@ export function NotificationRequestCard({ notification, onEngaged }: Props) {
     try {
       await submit.mutateAsync({
         featureRequestId: fid,
+        // Notification previews don't establish that a report is public.
+        isPrivate: true,
         content: replyTo && !body.startsWith('@') ? `@${replyTo} ${body}` : body,
         parentId: isNew ? null : comment!.id,
         featureTitle: row._customReferenceTitle || notification.tokenTitle || null,

@@ -17,7 +17,7 @@ import { useTranslation as _useCopy } from 'react-i18next';
  * ```
  */
 
-import { useState, useCallback, useEffect, useRef, lazy, Suspense } from 'react';
+import { useState, useCallback, useEffect, useRef, useImperativeHandle, lazy, Suspense } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { Code, ImageDown } from "lucide-react";
 import { copyPostEmbedCode } from '@/lib/post-embed-code';
@@ -120,9 +120,11 @@ interface ActionBarProps {
   /**
    * The link Copy Link and the share targets hand out, for surfaces whose
    * items are not posts (a governance proposal lives at its own route, not
-   * /app/post/<id>). Omitted → the post's own link.
+   * /app/post/<id>). Omitted → the post's own link. Null disables sharing.
    */
-  shareUrl?: string;
+  shareUrl?: string | null;
+  /** Allow this public non-post link in the DM picker. */
+  allowDmShareUrl?: boolean;
   /** Opens the Public Chat composer with a public stream's link. */
   onShareToPublicChat?: () => void;
   /** Handler for comment action */
@@ -193,6 +195,8 @@ interface ActionBarProps {
   /** Live applause is repeatable; the persisted post vote still toggles normally. */
   liveLikeTotal?: number;
   onLiveReaction?: (reaction: PostReaction) => void;
+  /** Route picture taps to this player's action bar only, even in fullscreen. */
+  liveLikeRef?: React.Ref<() => void>;
   liveShare?: boolean;
   /** Tip count to display next to repost */
   tipCount?: number;
@@ -395,6 +399,7 @@ export function ActionBar({
   newPostSlug,
   articleSlug,
   shareUrl,
+  allowDmShareUrl = false,
   onShareToPublicChat,
   onComment,
   onShare,
@@ -421,6 +426,7 @@ export function ActionBar({
   voteWeight: voteWeightProp,
   liveLikeTotal,
   onLiveReaction,
+  liveLikeRef,
   liveShare,
   tipCount,
   onTip,
@@ -794,6 +800,12 @@ export function ActionBar({
     return handleReaction(reactionForTap(vote, myReaction, localReactionCounts));
   }, [handleReaction, heartTap, myReaction, localReactionCounts, isLiked, isDisliked, isAuthenticated, walletAddress, onLiveReaction, externalDisabled, repeatLiveReaction]);
 
+  useImperativeHandle(liveLikeRef, () => () => {
+    if (!onLiveReaction) return;
+    if (isDisliked) void handleReaction('love');
+    else handleVote(true);
+  }, [onLiveReaction, isDisliked, handleReaction, handleVote]);
+
   // Listen for double-tap-to-like events dispatched by photo thumbnails / fullscreen viewer.
   // Instagram-style: double-tap always likes (never unlikes) and only for this post's ID.
   // It stays a plain 👍 even on a card whose thumb leads with 🔥 — the gesture
@@ -1003,9 +1015,9 @@ export function ActionBar({
     else if (tokenId != null) openQuoteComposer(tokenId);
   };
 
-  // "Send in a message" — only for real posts (numeric tokenId). Feature-request
-  // and governance cards reuse ActionBar with non-post ids and must not show it.
-  const canSendInDm = isPublicPost && typeof tokenId === 'number' && tokenId > 0;
+  const dmShareUrl = isPublicPost && allowDmShareUrl ? shareUrl : undefined;
+  const canSendInDm = isPublicPost && shareUrl !== null &&
+    (!!dmShareUrl || (typeof tokenId === 'number' && tokenId > 0));
   const [dmShareOpen, setDmShareOpen] = useState(false);
   const handleSendInDm = () => {
     setSheetOpen(false);
@@ -1224,7 +1236,7 @@ export function ActionBar({
       )}
 
       {/* Share - opens share sheet with repost/quote/copy-link/etc options */}
-      <button
+      {shareUrl !== null && <button
         onClick={(e) => {
           e.stopPropagation();
           if (isOptimistic) {
@@ -1251,7 +1263,7 @@ export function ActionBar({
       >
         <Share2 className={FEED_ICON_CLASS.share} strokeWidth={isReposted ? 2.915 : 2} />
         {!compact && <span className="text-xs text-zinc-400">{formatCount(displayShareCount)}</span>}
-      </button>
+      </button>}
 
       {!compact && (
         <button
@@ -1380,7 +1392,7 @@ export function ActionBar({
    */
   const overlays = (
     <>
-      {stage ? (
+      {shareUrl !== null && (stage ? (
         (sheetOpen || shareSheetMounted) && <Suspense fallback={null}><RepostShareSheet
           open={sheetOpen}
           onOpenChange={setSheetOpen}
@@ -1409,11 +1421,19 @@ export function ActionBar({
             </div>
           </DrawerContent>
         </Drawer>
-      )}
+      ))}
 
       {canSendInDm && dmShareOpen && (
         <Suspense fallback={null}>
-          <ShareToDmModal open={dmShareOpen} onOpenChange={setDmShareOpen} url={articleSlug ? window.location.origin + postSharePath(tokenId ?? postId ?? undefined, articleSlug) : newPostSlug != null ? dehubLinkFor.newPost(newPostSlug) : dehubLinkFor.post(tokenId!)} />
+          <ShareToDmModal
+            open={dmShareOpen}
+            onOpenChange={setDmShareOpen}
+            url={dmShareUrl ?? (articleSlug
+              ? window.location.origin + postSharePath(tokenId ?? postId ?? undefined, articleSlug)
+              : newPostSlug != null
+                ? dehubLinkFor.newPost(newPostSlug)
+                : dehubLinkFor.post(tokenId!))}
+          />
         </Suspense>
       )}
 

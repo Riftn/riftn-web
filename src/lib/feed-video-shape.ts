@@ -4,7 +4,7 @@
  * How tall a vertical video may get in the feed. By default a clip keeps its
  * own shape, so a 9:16 video fills most of the screen. Some viewers would
  * rather scroll past a tidy row of cards: Square and Widescreen cap the frame
- * at 1:1 or 16:9 and show the whole clip letterboxed inside it.
+ * at 1:1 or 16:9 and crop the preview to fill it.
  *
  * Only the feed frame changes. Landscape clips already fit either cap and look
  * the same, and the post page and fullscreen always show the real shape.

@@ -13,7 +13,7 @@ import { useSurfaceDraft } from '@/hooks/use-surface-draft';
  * Uses the livechat_messages table with realtime subscriptions.
  */
 
-import { useState, useRef, useEffect, useLayoutEffect, useCallback, useMemo, useContext, type UIEvent } from 'react';
+import { useState, useRef, useEffect, useLayoutEffect, useCallback, useMemo, useContext, type ReactNode, type UIEvent } from 'react';
 import { createPortal } from 'react-dom';
 import { cn } from '@/lib/utils';
 import { BadgeIcon } from '@/components/app/BadgeIcon';
@@ -41,7 +41,7 @@ import { StreamBotCommands } from './StreamBotCommands';
 import { UserMentionDropdown } from '@/components/app/mentions';
 import { useMention } from '@/hooks/use-mention';
 import { useDraft } from '@/hooks/use-draft';
-import { LiveChatFlowContext, LiveRoomOfflineContext, LiveWatchPanelContext, useLiveViewerActions } from '@/components/app/live/live-viewer-actions';
+import { LiveChatFlowContext, LiveRoomOfflineContext, LiveWatchPanelContext, ReplayChatOverlayContext, useLiveViewerActions } from '@/components/app/live/live-viewer-actions';
 import { PointsIcon } from '@/components/app/live/points/PointsIcon';
 import { GivePointsSheet, type GiveTarget } from '@/components/app/live/points/GivePointsSheet';
 import { useQuery as useGivingQuery } from '@tanstack/react-query';
@@ -76,6 +76,7 @@ import type { SupabaseLiveChatMessage } from '@/hooks/use-livechat';
 import { useStreamChatJoins } from '@/hooks/use-stream-chat-joins';
 import { DhbAmount } from '@/components/app/DhbAmount';
 import { useTranslation as useI18n } from 'react-i18next';
+import { useSwipeReply } from '@/hooks/use-swipe-reply';
 import { useHoldMenu } from '@/hooks/use-hold-menu';
 import { ChatHoldSheet, isTouchHold, type ChatHoldAction } from '@/components/app/chat/ChatHoldSheet';
 import { QUICK_CHAT_REACTIONS } from '@/components/app/chat/reaction-options';
@@ -127,6 +128,12 @@ function CreatorBadges({ badges }: { badges?: ChatCreatorBadge[] }) {
       ))}
     </span>
   );
+}
+
+function LiveMessageBody({ onReply, children }: { onReply?: () => void; children: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useSwipeReply(ref, onReply);
+  return <div ref={ref} className="flex items-start gap-2">{children}</div>;
 }
 
 /** Live chat badge */
@@ -264,6 +271,9 @@ export function LivePostChat({ tokenId, streamId: liveStreamId, totalViews, isOf
   const flow = useContext(LiveChatFlowContext);
   const overlay = overlayProp || !!flow;
   const isOffline = useContext(LiveRoomOfflineContext) ?? offlineProp;
+  const replayOverlay = useContext(ReplayChatOverlayContext);
+  const [chatCollapsed, setChatCollapsed] = useState(false);
+  const hideMessages = replayOverlay && chatCollapsed;
   // A mention notification names the line that tagged the reader.
   useFocusChatMessage();
   const { t: _copy } = _useCopy();
@@ -961,7 +971,7 @@ export function LivePostChat({ tokenId, streamId: liveStreamId, totalViews, isOf
       </div>
 
       {/* Pinned message banner (Telegram style) */}
-      {pinnedMessage && (
+      {!hideMessages && pinnedMessage && (
         <button
           onClick={() => scrollToMessage(pinnedMessage.id)}
           data-keep-dark={overlay ? '' : undefined}
@@ -1002,6 +1012,7 @@ export function LivePostChat({ tokenId, streamId: liveStreamId, totalViews, isOf
         {...messageHold}
         onScroll={onListScroll}
         className={cn(
+          hideMessages && 'hidden',
           'chat-text-zone overflow-y-auto overscroll-contain scrollbar-hide',
           overlay
             // The mask lives on the scroller, so the dissolve stays pinned to
@@ -1067,6 +1078,9 @@ export function LivePostChat({ tokenId, streamId: liveStreamId, totalViews, isOf
               : undefined;
             const displayName = personName({ displayName: msg.sender_display_name, username: msg.sender_username });
             const isPinned = msg.id === pinnedMessageId;
+            const reply = canReply && editingId !== msg.id
+              ? () => { setReplyTo(msg); textareaRef.current?.focus(); }
+              : undefined;
 
             return (
               <div
@@ -1074,11 +1088,11 @@ export function LivePostChat({ tokenId, streamId: liveStreamId, totalViews, isOf
                 id={chatMessageDomId(msg.id)}
                 ref={(el) => { if (el) messageRefs.current.set(msg.id, el); else messageRefs.current.delete(msg.id); }}
                 data-live-msg={msg.id}
-                onDoubleClick={(e) => dblClickReply(e, canReply && editingId !== msg.id && (() => { setReplyTo(msg); textareaRef.current?.focus(); }))}
+                onDoubleClick={(e) => dblClickReply(e, reply)}
                 data-chat-row
                 className={`group py-1.5 px-1 rounded-lg transition-colors duration-700 ${isPinned ? 'bg-blue-400/5 border-l-2 border-blue-400/50 pl-2' : ''}${landClass(msg)}`}
               >
-                <div className="flex items-start gap-2">
+                <LiveMessageBody onReply={!held && !msg.send_state && !msg.id.startsWith('temp-') ? reply : undefined}>
                   <LiveChatAvatar src={avatarUrl} address={msg.sender_address} name={displayName} />
                   <div className="flex-1 min-w-0">
                     {msg.reply_to && (
@@ -1169,13 +1183,26 @@ export function LivePostChat({ tokenId, streamId: liveStreamId, totalViews, isOf
                       onOpen={(point) => { setContextMenuMsg(null); setMenuMsg(msg); menuPoint.openAt(point); }}
                     />
                   )}
-                </div>
+                </LiveMessageBody>
               </div>
             );
           })
         )}
         <div ref={bottomRef} />
       </div>
+
+      {replayOverlay && (
+        <button
+          type="button"
+          aria-expanded={!chatCollapsed}
+          data-keep-dark=""
+          className="mb-1 flex min-h-11 shrink-0 items-center gap-2 self-start rounded-full bg-black/70 px-3 text-sm font-medium text-white"
+          onClick={() => setChatCollapsed(collapsed => !collapsed)}
+        >
+          <MessageSquare className="h-4 w-4" aria-hidden="true" />
+          {chatCollapsed ? t('stages.showChat', 'Show chat') : t('stages.hideChat', 'Hide chat')}
+        </button>
+      )}
 
       {/* Over the desktop picture the rewards strip would crowd out the lines;
           it stays in the full chat panel. */}

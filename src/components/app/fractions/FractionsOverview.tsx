@@ -411,7 +411,7 @@ function AccountsRow() {
 function UsernamesRow() {
   const { t } = useTranslation();
   // Same query (and cache) as the full Browse view's first load.
-  const { data, isLoading } = useBrowseUsernames({ search: '', sort: 'newest', minPriceUsd: undefined, maxPriceUsd: undefined });
+  const { data, isLoading, isSuccess, isPlaceholderData } = useBrowseUsernames({ search: '', sort: 'newest', minPriceUsd: undefined, maxPriceUsd: undefined });
   const [selected, setSelected] = useState<UsernameListing | null>(null);
   const [drawerWanted, setDrawerWanted] = useState(false);
   const rows = (data?.listings ?? []).slice(0, ROW_MAX);
@@ -425,7 +425,15 @@ function UsernamesRow() {
       {isLoading ? (
         <RowFrame loading />
       ) : !rows.length ? (
-        <RowFrame empty={<Empty icon={<AtSign />} text={t('usernames.noneForSale')} />} />
+        <RowFrame empty={
+          <Empty
+            icon={<AtSign />}
+            text={t('usernames.noneForSale')}
+            action={isSuccess && !isPlaceholderData && data.total === 0 && (
+              <p className="text-[13px] text-zinc-400">{t('usernames.examplesOnly', { defaultValue: 'Examples only · @orbitfox · @mintwave' })}</p>
+            )}
+          />
+        } />
       ) : (
         <div className={ROW_CLASS}>
           {rows.map((l) => (

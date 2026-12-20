@@ -17,7 +17,7 @@ import { isTokenUnlocked } from '@/lib/unlocked-tokens-store';
  * @module components/app/feeds/ShortsFeed
  */
 
-import { useState, useEffect, useRef, useMemo, useCallback, lazy, Suspense } from 'react';
+import { useState, useEffect, useLayoutEffect, useRef, useMemo, useCallback, lazy, Suspense } from 'react';
 import { toast } from 'sonner';
 import { useTranslation as useI18n } from 'react-i18next';
 import { useAutoRetryFeed } from '@/hooks/use-auto-retry-feed';
@@ -58,7 +58,7 @@ import type { ShortVideo } from '@/types/feed.types';
 import { useSidebarCollapse } from '@/contexts/SidebarCollapseContext';
 import { ShortsBricks, ShortTile } from '@/components/app/feeds/ShortsBricks';
 import { brickShape, packBricks } from '@/lib/shorts-bricks';
-import { keepShownOrder } from '@/lib/shown-order';
+import { keepShownOrder, shuffledShortIds } from '@/lib/shown-order';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { useMediaQuery } from '@/hooks/use-media-query';
 import { FILL_LAST_ROW_2, FILL_LAST_ROW_3 } from '@/components/app/feeds/ShortsBricks';
@@ -453,12 +453,9 @@ export function ShortsFeed({ topicsHost = null, showFilters = false, isRefreshin
     beginFilterTransitionRef.current = filterTransition.begin;
   }, [filterTransition.begin]);
 
-  // Refetch when refreshKey changes
-  useEffect(() => {
-    if (refreshKey > 0) {
-      refetch();
-    }
-  }, [refreshKey, refetch]);
+  // HomePage already invalidates both queries. Only a pull on Shorts changes
+  // the displayed order, even when React Query reuses identical page data.
+  const lastRefresh = useRef(refreshKey);
 
   // Get raw items for sorting - handle both data sources
   const allRawNFTs = useMemo((): any[] => {
@@ -499,14 +496,13 @@ export function ShortsFeed({ topicsHost = null, showFilters = false, isRefreshin
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [allRawNFTs, selectedSort.value, selectedUploadDate.value, isFollowingMode, startShortId]);
 
-  // Phones: what is on screen stays where it is when another page lands.
-  // Videos and photos come from two feeds mixed one for one, so a late page
-  // of either slotted into the middle of the list and the rows above the
-  // fold reshuffled mid-scroll. A new first page (a refresh, another filter
-  // or sort) starts the order again.
+  // Keep the phone's mixed rows stable as either source appends. After a
+  // pull, also keep the shuffled order across replacements of page one.
   const firstVideoPage = (isFollowingMode ? unifiedData : apiData)?.pages[0];
   const firstPhotoPage = photosFeed.data?.pages[0];
+  const orderKey = JSON.stringify([selectedCategory, selectedSort.value, selectedUploadDate.value, selectedDuration.label, shortsPhotosOn]);
   const shownOrder = useRef<{ key: string; video: unknown; photo: unknown; ids: string[] } | null>(null);
+  const [shuffle, setShuffle] = useState<{ key: string } | null>(null);
 
   // Apply client-side duration filter
   const shorts = useMemo((): ShortVideo[] => {
@@ -517,17 +513,27 @@ export function ShortsFeed({ topicsHost = null, showFilters = false, isRefreshin
         return short.durationSeconds >= selectedDuration.min && short.durationSeconds < selectedDuration.max;
       });
     }
-    if (!isPhone || isApiLoading) {
-      shownOrder.current = null;
-      return list;
-    }
-    const key = `${isFollowingMode}|${selectedSort.value}|${selectedUploadDate.value}|${selectedDuration.label}`;
     const last = shownOrder.current;
-    const same = !!last && last.key === key && last.video === firstVideoPage && last.photo === firstPhotoPage;
-    const held = same ? keepShownOrder(last.ids, list, (short) => String(short.id)) : list;
-    shownOrder.current = { key, video: firstVideoPage, photo: firstPhotoPage, ids: held.map((short) => String(short.id)) };
-    return held;
-  }, [allShorts, selectedDuration, isPhone, isApiLoading, isFollowingMode, selectedSort.value, selectedUploadDate.value, firstVideoPage, firstPhotoPage]);
+    if (isApiLoading || !last || last.key !== orderKey) return list;
+    const samePages = last.video === firstVideoPage && last.photo === firstPhotoPage;
+    return shuffle?.key === orderKey || (isPhone && samePages)
+      ? keepShownOrder(last.ids, list, short => String(short.id))
+      : list;
+  }, [allShorts, selectedDuration, isPhone, isApiLoading, orderKey, firstVideoPage, firstPhotoPage, shuffle]);
+
+  useLayoutEffect(() => {
+    if (isApiLoading) return;
+    const ids = shorts.map(short => String(short.id));
+    const refresh = lastRefresh.current !== refreshKey;
+    lastRefresh.current = refreshKey;
+    const shouldShuffle = refresh && (selectedSort.value === 'for-you' || selectedSort.value === 'random');
+    shownOrder.current = {
+      key: orderKey, video: firstVideoPage, photo: firstPhotoPage,
+      ids: shouldShuffle ? shuffledShortIds(ids, ids[0]) : ids,
+    };
+    if (shouldShuffle) setShuffle({ key: orderKey });
+    else if (shuffle && shuffle.key !== orderKey) setShuffle(null);
+  }, [shorts, orderKey, refreshKey, selectedSort.value, firstVideoPage, firstPhotoPage, isApiLoading, shuffle]);
 
   // Check if any client-side filters are active
   const hasActiveFilters = selectedDuration.label !== 'Any' || selectedUploadDate.value !== 'all';

@@ -27,6 +27,7 @@ import { PageSection, PageTabs } from '@/components/app/page-kit/PageKit';
 import { StudioGroup } from './studio-groups';
 import { cn } from '@/lib/utils';
 import { getMyOverlay, saveMyOverlay, sendOverlayTest, type OverlayTestKind } from '@/lib/api/dehub/live-overlay';
+import { tipGoalSizes } from '@/lib/live-overlay/layout';
 import { MAX_WIDGETS, OVERLAY_KINDS, isKnownKind, newWidget, type OverlayKind } from '@/lib/live-overlay/registry';
 import type { CreatorOverlay, OverlayRect, OverlayRenderIn, OverlayWidget } from '@/lib/live-overlay/types';
 import { ObsPanel } from './ObsPanel';
@@ -116,6 +117,7 @@ export function LiveStudio() {
     edit(widgets.map((w) => (w.id === id ? { ...w, ...change } : w)));
 
   const selected = widgets.find((w) => w.id === selectedId) ?? null;
+  const sizes = tipGoalSizes(selected, portrait);
 
   const add = (kind: OverlayKind) => {
     if (widgets.length >= MAX_WIDGETS) {
@@ -360,6 +362,24 @@ export function LiveStudio() {
             {selected ? (
               <>
                 <h3 className="mb-3 text-sm font-semibold text-white">{t(`liveStudio.kinds.${selected.kind}`)}</h3>
+                {sizes.length > 0 && (
+                  <fieldset className="mb-4">
+                    <legend className="mb-1.5 text-sm font-medium text-white">{t('editor.motion.size')}</legend>
+                    <div className="grid grid-cols-4 gap-2">
+                      {sizes.map(({ label, selected: active, rect }) => (
+                        <button
+                          key={label}
+                          type="button"
+                          aria-pressed={active}
+                          onClick={() => move(selected.id, rect)}
+                          className="rounded-xl border border-white/10 py-2 text-sm font-medium text-white aria-pressed:border-white aria-pressed:bg-white/15"
+                        >
+                          {label}
+                        </button>
+                      ))}
+                    </div>
+                  </fieldset>
+                )}
                 <WidgetSettings widget={selected} onChange={(settings) => update(selected.id, { settings })} />
               </>
             ) : (

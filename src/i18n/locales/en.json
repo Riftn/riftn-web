@@ -598,6 +598,8 @@
     "title": "Text size"
   },
   "savedFolders": {
+    "byChat": "Group by chat",
+    "byDate": "Newest first",
     "newFolder": "New folder",
     "folderName": "Folder name",
     "create": "Create",
@@ -3765,6 +3767,7 @@
     "loginRequired": "Log in required"
   },
   "messages": {
+    "typeMessage": "Type a message...",
     "newDrawer": {
       "to": "To",
       "placeholder": "Name or @username",
@@ -9054,6 +9057,7 @@
     "forSaleCount_one": "{{count}} for sale",
     "forSaleCount_other": "{{count}} for sale",
     "noSearchMatch": "No handles for sale match that.",
+    "examplesOnly": "Examples only · @orbitfox · @mintwave",
     "noneForSale": "No handles are for sale yet.",
     "charCount_one": "{{count}} char",
     "charCount_other": "{{count}} chars",
@@ -10320,6 +10324,10 @@
     }
   },
   "goLive": {
+    "devices": "Devices to use for this broadcast",
+    "micOff": "Microphone off",
+    "microphone": "Microphone",
+    "selectDevice": "Choose a camera or microphone to go live.",
     "connectionFailed": "The broadcast connection failed.",
     "bigEvent": "Big event",
     "bigEventHint": "For big audiences: viewers watch about 20 seconds behind, with fewer interruptions.",
@@ -10334,7 +10342,7 @@
     "sourceScreenHint": "Share a game, app or tab",
     "sourceEncoder": "OBS / Encoder",
     "sourceEncoderHint": "Get RTMP details",
-    "screenPickHint": "You'll pick the screen, window or tab next — then it goes live with your mic and the tab's own sound.",
+    "screenPickHint": "You'll pick the screen, window or tab next — then it goes live with your selected audio.",
     "screenInAppHint": "In the Riftn app",
     "screenInAppNote": "Phone browsers don't let any website share your screen. Go live from the Riftn app instead, then tap Share screen.",
     "screenInAppCta": "Get the Riftn app",
@@ -15513,6 +15521,12 @@
     "skippedOtherToast": "Skipped {{platforms}}: they couldn't take this post."
   },
   "dm": {
+    "savedMessages": "Saved messages",
+    "noSavedMessages": "No saved messages yet",
+    "conversation": "Conversation",
+    "messageSaved": "Message saved",
+    "saveFailed": "Could not save this message",
+    "removeSaveFailed": "Could not remove saved message",
     "trayAsk": "Ask @assistant",
     "attachFileOrAudio": "File or audio",
     "videoNotePlay": "Play video note",

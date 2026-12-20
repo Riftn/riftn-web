@@ -1,3 +1,15 @@
+// Older language packs include a party popper. Remove it from the template
+// before inserting a title or tier, which may contain the same character.
+export function notificationCelebration(
+  t: (key: string, options?: any) => string,
+  key: string,
+  values: { title?: string; tier?: string; defaultValue?: string } = {},
+): string {
+  const template = t(key, { skipInterpolation: true, defaultValue: values.defaultValue });
+  return template.replace(/^🎉\s*|\s*🎉$/gu, '')
+    .replace(/{{\s*(title|tier)\s*}}/g, (_, field: 'title' | 'tier') => values[field] ?? '');
+}
+
 type NotificationContent = {
   type: string;
   actorUsername?: string;
@@ -66,7 +78,7 @@ export function localizedNotificationContent(
   // answered above the guard below, which exists to hand anything without a
   // name back to the server's own English sentence.
   if (item.type === 'badge_tier_up') {
-    return t('notifications.badgeTierUp', {
+    return notificationCelebration(t, 'notifications.badgeTierUp', {
       tier: item.metadata?.tier || t('notifications.badgeGenericTier'),
     });
   }

@@ -1,3 +1,5 @@
+import { useRef, useState } from 'react';
+import { useEditMention } from '@/components/app/modals/useEditMention';
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { MemoryRouter } from 'react-router-dom';
@@ -116,5 +118,36 @@ describe('user mention touch selection', () => {
       kind: 'page',
       insertText: 'https://riftn.com/app/leaderboard',
     }));
+  });
+
+  it.each(['title', 'description'])('inserts the selected handle inside an existing post %s', async field => {
+    apiCallMock.mockResolvedValue({
+      result: [{ username: 'river', displayName: 'Morgan', address: '0xriver' }],
+    });
+    function EditField() {
+      const [text, setText] = useState('Hi , welcome!');
+      const title = useRef<HTMLInputElement>(null);
+      const description = useRef<HTMLTextAreaElement>(null);
+      const { picker, ...events } = useEditMention(field === 'title' ? title : description, setText, true);
+      return <>
+        {field === 'title'
+          ? <input ref={title} value={text} {...events} />
+          : <textarea ref={description} value={text} {...events} />}
+        {picker}
+      </>;
+    }
+    render(
+      <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+        <MemoryRouter><EditField /></MemoryRouter>
+      </QueryClientProvider>,
+    );
+    const input = screen.getByRole('textbox');
+    fireEvent.change(input, { target: { value: 'Hi @mor, welcome!', selectionStart: 7, selectionEnd: 7 } });
+    await act(async () => { await vi.advanceTimersByTimeAsync(250); });
+    const row = screen.getByRole('button', { name: 'Mention @river' });
+    if (field === 'title') fireEvent.touchStart(row);
+    else fireEvent.keyDown(input, { key: 'Enter' });
+    expect(input).toHaveValue('Hi @river, welcome!');
+    expect(row).not.toBeInTheDocument();
   });
 });

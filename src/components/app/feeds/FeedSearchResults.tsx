@@ -9,6 +9,7 @@
  *
  * @module components/app/feeds/FeedSearchResults
  */
+import { spaceMusicArtists } from './spaceMusicArtists';
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { FormatGlyph, type FormatKind } from '@/components/app/profile/FormatMark';
 import { AnimatePresence } from 'framer-motion';
@@ -230,9 +231,12 @@ function FeedSearchResultsGrid({ tab, query, extras }: { tab: FeedSearchTab; que
 
   // Shorts leaves pay-per-view out of its feed, so its search does too.
   const items = useMemo(() => {
+    if (tab === 'music') {
+      return feed.data?.pages.flatMap(page => spaceMusicArtists(page.items || [], params)) ?? [];
+    }
     const all = feed.data?.pages.flatMap((p) => p.items || []) ?? [];
     return tab === 'shorts' ? all.filter((item) => !item.streamInfo?.isPayPerView) : all;
-  }, [feed.data, tab]);
+  }, [feed.data, tab, params]);
   const shorts = useMemo(() => (tab === 'shorts' ? items.map((item, i) => mapToShortVideo(item, i)) : []), [items, tab]);
   const accounts = useMemo(
     () => (people.data?.pages.flatMap((p) => p.accounts) ?? []).map(mapAccountToCreator).slice(0, 10),
