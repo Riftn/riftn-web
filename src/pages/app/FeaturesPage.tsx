@@ -54,6 +54,7 @@ import { TranslatableText, SharedTranslationProvider, useSharedTranslationContro
 import { PostMetadata } from '@/components/app/cards/PostMetadata';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
+import { requestListErrors } from '@/lib/feature-request-list';
 import { promptSection, featurePromptFields, FEATURE_PROMPT_MAX_LENGTH } from '@/lib/feature-prompt';
 import { CardHeader } from '@/components/app/cards/CardHeader';
 import { ActionBar } from '@/components/app/cards/ActionBar';
@@ -1301,7 +1302,9 @@ function BuildBoard() {
     }
   }, [searchParams, setSearchParams, handleSubmitClick, navigate, pathname, hash, state]);
 
-  const { data: featuresData, isLoading, isError, refetch, fetchNextPage, hasNextPage, isFetchingNextPage } = useFeatureRequests(sort, listCategory, search, authorWallet);
+  const requests = useFeatureRequests(sort, listCategory, search, authorWallet);
+  const { data: featuresData, isLoading, refetch, fetchNextPage, hasNextPage, isFetchingNextPage } = requests;
+  const { showListError, retryNextPage } = requestListErrors(requests);
   const { data: privateData } = usePrivateFeatureRequests();
   const allFeatures = useMemo(() => featuresData?.pages.flat() ?? [], [featuresData]);
   const { data: shippedFeatures, isLoading: isLoadingShipped, isLoadingError: isShippedLoadError, refetch: refetchShipped } = useShippedFeatures(authorWallet);
@@ -1488,7 +1491,7 @@ function BuildBoard() {
           <button type="button" className="rounded-full border border-white/20 px-4 py-2" onClick={leaveOffice}>{t('hq.cancel', 'Cancel loading HQ')}</button>
         </div>}>
           <NightOffice lists={[featuresData ? allFeatures : undefined, inProgressFeatures, shippedFeatures]}
-            errors={[isError, isErrorInProgress, isShippedLoadError]} close={leaveOffice} embedded={embedded}
+            errors={[showListError, isErrorInProgress, isShippedLoadError]} close={leaveOffice} embedded={embedded}
             open={id => { setOffice(false); setSearchParams({feature:id}); }}
             draft={value => {
               if (embedded) { bridge?.postMessage('hq:draft:' + value); return true; }
@@ -1831,7 +1834,7 @@ function BuildBoard() {
         <>
           {isLoading ? (
             <FeatureSkeletons />
-          ) : isError ? (
+          ) : showListError ? (
             <RequestLoadError retry={() => refetch()} />
           ) : features.length > 0 || privateRequests.length > 0 || focusedId || hasNextPage ? (
             <div className="space-y-3">
@@ -1847,7 +1850,9 @@ function BuildBoard() {
                 </SharedTranslationProvider>
               ))}
               {/* Infinite scroll sentinel */}
-              {hasNextPage && (
+              {retryNextPage ? (
+                <RequestLoadError retry={retryNextPage} />
+              ) : hasNextPage && (
                 <InfiniteScrollSentinel
                   onIntersect={fetchNextPage}
                   isFetching={isFetchingNextPage}
