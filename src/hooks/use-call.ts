@@ -175,6 +175,7 @@ const callChecksVisible = () => document.visibilityState !== 'hidden';
  * answer" on this side instead of the callee's timeout reading as a decline.
  */
 const CALL_RING_MS = 40_000;
+const CALL_STATUS_POLL_MS = 1500;
 const PEER_LOST_GRACE_MS = 30_000;
 
 export const useCall = (): UseCallReturn => {
@@ -1025,15 +1026,15 @@ export const useCall = (): UseCallReturn => {
       if (generationRef.current !== generation) return;
       if (!joined) { await endCall(); return; }
       if (startedAtRef.current != null) return;
-      callTimeoutRef.current = setTimeout(() => {
-        if (generationRef.current !== generation || startedAtRef.current != null) return;
+      const finishUnanswered = () => {
+        if (generationRef.current !== generation || startedAtRef.current != null || currentCallRef.current?.status !== 'ringing') return;
         setCallFailureReason('user_offline'); setIsUserOffline(true);
         callMessageHandlerRef.current?.(callType === 'video' ? '📵 Missed video call' : '📵 Missed voice call');
         void finishCall('no_answer');
-      }, Math.max(0, CALL_RING_MS - (Date.now() - ringStartedAt)));
+      };
       let checking = false;
-      pollingIntervalRef.current = setInterval(async () => {
-        if (checking || generationRef.current !== generation) return;
+      const checkStatus = async (final = false) => {
+        if ((checking && !final) || generationRef.current !== generation) return;
         checking = true;
         try {
           const { data: status } = await callClient.from('call_sessions').select('status, signaling_data').eq('id', call.id).single();
@@ -1046,7 +1047,15 @@ export const useCall = (): UseCallReturn => {
           }
         } catch (error) { console.warn('Call status check failed', error); }
         finally { checking = false; }
-      }, 1500);
+      };
+      pollingIntervalRef.current = setInterval(checkStatus, CALL_STATUS_POLL_MS);
+      callTimeoutRef.current = setTimeout(() => {
+        if (generationRef.current !== generation || startedAtRef.current != null || currentCallRef.current?.status !== 'ringing') return;
+        // An answer can land after the last poll or while local media is starting.
+        // Give a fresh read at most one poll interval before declaring no answer.
+        callTimeoutRef.current = setTimeout(finishUnanswered, CALL_STATUS_POLL_MS);
+        void checkStatus(true).then(finishUnanswered);
+      }, Math.max(0, CALL_RING_MS - (Date.now() - ringStartedAt)));
     } catch (error) {
       if (generationRef.current === generation) {
         console.warn('Call start failed', error); setCallFailureReason('technical_error'); await endCall();

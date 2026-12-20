@@ -451,6 +451,58 @@ it('lets a late answer finish joining after the ringing deadline', async () => {
   expect(result.current.isCallActive).toBe(true);
 });
 
+it('keeps an answer received between the last poll and the ringing deadline', async () => {
+  const { result } = renderHook(useCall);
+  await act(async () => { await result.current.startCall('bob'); });
+  await advance(39_500);
+  mocks.status.mockResolvedValue({ data: { status: 'connected' } });
+  await advance(500);
+  expect(result.current.currentCall?.status).toBe('connected');
+  act(() => { mocks.handlers['user-joined']({ uid: 42 }); });
+  await advance(30_000);
+  expect(result.current.isCallActive).toBe(true);
+});
+
+it('checks for an answer when local setup consumes the whole ring window', async () => {
+  const token = deferred<{ data: { appId: string; token: string; uid: number }; error: null }>();
+  mocks.token.mockReturnValueOnce(token.promise);
+  const { result } = renderHook(useCall);
+  let starting!: Promise<void>;
+  await act(async () => { starting = result.current.startCall('bob'); });
+  await advance(40_000);
+  mocks.status.mockResolvedValue({ data: { status: 'connected' } });
+  await act(async () => { token.resolve({ data: { appId: 'app', token: 'token', uid: 1 }, error: null }); await starting; });
+  await advance(1);
+  expect(result.current.currentCall?.status).toBe('connected');
+});
+
+it('ignores a stale deadline response once the peer has joined', async () => {
+  const { result } = renderHook(useCall);
+  await act(async () => { await result.current.startCall('bob'); });
+  await advance(39_500);
+  const last = deferred<{ data: { status: string } }>();
+  mocks.status.mockReturnValue(last.promise);
+  await advance(500);
+  act(() => { mocks.handlers['user-joined']({ uid: 42 }); });
+  await act(async () => { last.resolve({ data: { status: 'ended' } }); });
+  await advance(1500);
+  expect(result.current.isCallActive).toBe(true);
+});
+
+it('bounds the final status check and ignores its result after timeout', async () => {
+  const { result } = renderHook(useCall);
+  await act(async () => { await result.current.startCall('bob'); });
+  await advance(39_500);
+  const last = deferred<{ data: { status: string } }>();
+  mocks.status.mockReturnValue(last.promise);
+  await advance(500);
+  expect(result.current.currentCall?.status).toBe('ringing');
+  await advance(1500);
+  expect(result.current.callSummary?.outcome).toBe('no_answer');
+  await act(async () => { last.resolve({ data: { status: 'connected' } }); });
+  expect(result.current.currentCall).toBeNull();
+});
+
 it('bounds media setup even when every poll returns connected', async () => {
   const { result } = renderHook(useCall);
   await act(async () => { await result.current.startCall('bob', 'video'); });
