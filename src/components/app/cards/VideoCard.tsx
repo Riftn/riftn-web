@@ -9,6 +9,7 @@ import PictureInPicture2 from "@/components/ui/cut-icons/picture-in-picture";
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useVideoDownload } from "@/hooks/use-video-download";
 import { cdnImageSource, cdnImageSrcSet } from '@/lib/media-url';
+import { useCardVolume, volumeKeyOwner } from '@/components/app/video/video-volume-keys';
 import { applyVideoVolume } from '@/lib/dub-volume';
 import { VideoVolumeControl } from '@/components/app/video/VideoVolumeControl';
 import { MediaControlIcon } from '@/components/app/video/MediaControlIcon';
@@ -162,7 +163,7 @@ const LiveFeedPreview = lazy(() => import('./LiveFeedPreview').then(m => ({ defa
 import { useImpressionRef, useVideoViewTracking } from '@/hooks/use-view-tracking';
 import { usePostTipCount } from '@/hooks/use-post-tip-count';
 import { videoPlaybackManager } from '@/lib/video-playback-manager';
-import { getVideoPreferences, openedVideoMuted, useMediaVolume, getPlaybackRateFor, setPlaybackRate as vpSetPlaybackRate, setIsLooping as vpSetIsLooping, setVolume as vpSetVolume, nextPlaybackRate } from '@/lib/video-preferences';
+import { getVideoPreferences, openedVideoMuted, getPlaybackRateFor, setPlaybackRate as vpSetPlaybackRate, setIsLooping as vpSetIsLooping, nextPlaybackRate } from '@/lib/video-preferences';
 import { useAuth } from '@/contexts/AuthContext';
 import { usePostLinkCopyCount, useTrackPostLinkCopy } from '@/hooks/use-link-copy-count';
 import { useAutoplay } from '@/contexts/AutoplayContext';
@@ -964,7 +965,7 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, postCre
     rememberVideoAspect(video.id, ratio);
     setVideoShape(previous => previous?.id === video.id && previous.ratio === ratio ? previous : { id: video.id, ratio });
   }, [video.id]);
-  const volume = useMediaVolume();
+  const { volume, changeVolume } = useCardVolume(video.id);
   /**
    * The control row mounts the subtitle button through this node, so it shares
    * the row's mount instead of fading in on a timer of its own.
@@ -1562,22 +1563,21 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, postCre
    * slider moves and nothing is heard. Dragging to zero mutes, so the icon and
    * the slider never disagree.
    */
-  const setVolumeTo = useCallback((next: number) => {
+  const setVolumeTo = useCallback((next: number, hovered = false) => {
     const newVolume = Math.max(0, Math.min(1, next));
-    vpSetVolume(newVolume);
+    changeVolume(newVolume, hovered);
     if (videoRef.current) applyVideoVolume(videoRef.current, newVolume);
+    // A hover shortcut must not take sound away from another player.
+    if (hovered && isMuted && videoPlaybackManager.getCurrentlyPlayingId() &&
+        !videoPlaybackManager.isAudioOwner(instanceId)) return;
     const shouldMute = newVolume === 0;
     if (shouldMute !== isMuted) {
       setIsMuted(shouldMute);
-      videoPlaybackManager.globalMuted = shouldMute;
+      if (!hovered) videoPlaybackManager.globalMuted = shouldMute;
       if (videoRef.current) videoRef.current.muted = shouldMute;
       if (!shouldMute) videoPlaybackManager.claimAudio(instanceId);
     }
-  }, [isMuted, instanceId]);
-
-  const adjustVolume = useCallback((delta: number) => {
-    setVolumeTo(volume + delta);
-  }, [volume, setVolumeTo]);
+  }, [isMuted, instanceId, changeVolume]);
 
   /** A tap on the speaker. A level dragged down to nothing comes back up, or unmuting would stay silent. */
   const handleSpeakerClick = useCallback((event: React.MouseEvent) => {
@@ -2517,15 +2517,26 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, postCre
   };
 
   // Keyboard shortcuts
+  const desktopVideo = !isPhone && !video.isAudio && !isTouchPrimary();
   useEffect(() => {
     // A feed preview has no transport: its only control is mute.
     // Full screen is the whole screen, so its keys work wherever focus sits.
-    if ((!isFocused && !isFullscreen) || feedPreview) return;
+    if (feedPreview || (!isFocused && !isFullscreen && !(desktopVideo && isPlaying))) return;
     // Inline and paused, only Space (resume) and F answer: the arrows go back
     // to scrolling the page.
     const transportKeys = isPlaying || isFullscreen;
 
     const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+        if (!transportKeys) return;
+        const owner = volumeKeyOwner(e, containerRef.current, isFocused, isFullscreen);
+        if (!owner) return;
+        e.preventDefault();
+        if (isFullscreen) showControlsBriefly();
+        setVolumeTo(volume + (e.key === 'ArrowUp' ? 0.1 : -0.1), owner === 'hover');
+        return;
+      }
+      if (!isFocused && !isFullscreen) return;
       if (e.metaKey || e.ctrlKey || e.altKey) return;
       const target = e.target as HTMLElement | null;
       const tag = target?.tagName;
@@ -2535,7 +2546,7 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, postCre
       if (onControl && (e.key === ' ' || e.key.startsWith('Arrow'))) return;
       if (!transportKeys && e.key !== ' ' && e.key !== 'k' && e.key !== 'f') return;
       // A key in full screen brings the transport up for a moment, as a pointer move does.
-      if (isFullscreen && [' ', 'k', 'm', 'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) showControlsBriefly();
+      if (isFullscreen && [' ', 'k', 'm', 'ArrowLeft', 'ArrowRight'].includes(e.key)) showControlsBriefly();
       switch (e.key) {
         case ' ':
         case 'k':
@@ -2554,14 +2565,6 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, postCre
         case 'ArrowRight':
           e.preventDefault();
           seekBy(5);
-          break;
-        case 'ArrowUp':
-          e.preventDefault();
-          adjustVolume(0.1);
-          break;
-        case 'ArrowDown':
-          e.preventDefault();
-          adjustVolume(-0.1);
           break;
         case 'm':
           e.preventDefault();
@@ -2588,7 +2591,7 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, postCre
     
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isFocused, isFullscreen, isPlaying, feedPreview, isPhone, video.isAudio, handlePlayClick, switchFullscreen, showControlsBriefly, seekBy, adjustVolume]);
+  }, [desktopVideo, isFocused, isFullscreen, isPlaying, feedPreview, isPhone, video.isAudio, handlePlayClick, switchFullscreen, showControlsBriefly, seekBy, volume, setVolumeTo]);
   // Navigate to single post page when clicking non-interactive areas (header only)
   // Pre-cache video data for instant display on the single post page
   const handleCardClick = useCallback((e: React.MouseEvent) => {
@@ -2778,6 +2781,7 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, postCre
       <div 
         ref={containerRef}
         data-wide-rails-frame={wideRails || undefined}
+        data-video-volume-frame={desktopVideo || undefined}
         tabIndex={0}
         data-feed-preview={(phoneFeedFrame && !tabletPortrait) || undefined}
         data-media-frame-key={!postPage && !isImmersive && !isFullscreen ? `video:${video.id}` : undefined}
