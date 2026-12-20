@@ -9046,6 +9046,7 @@
     "forSaleCount_one": "{{count}} معروض للبيع",
     "forSaleCount_other": "{{count}} معروض للبيع",
     "noSearchMatch": "لا يوجد اسم معروض للبيع يطابق ذلك.",
+    "examplesOnly": "أمثلة فقط · @orbitfox · @mintwave",
     "noneForSale": "لا توجد أسماء معروضة للبيع بعد.",
     "charCount_one": "{{count}} حرف",
     "charCount_other": "{{count}} حرفاً",
