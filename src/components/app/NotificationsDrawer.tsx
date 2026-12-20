@@ -100,7 +100,7 @@ export function NotificationsDrawer() {
           <ErrorBoundary compact resetKey={String(open)} label={_copy("copy.788011833a5a", { defaultValue: "Notifications" })}>
             <Suspense fallback={<div role="status" className="p-4">{_copy("copy.eae12e0d3bab", { defaultValue: "Loading notifications…" })}</div>}>
               {/* DrawerContent keeps the list mounted through its exit. */}
-              <NotificationsPage inDrawer />
+              <NotificationsPage drawerOpen={open} />
             </Suspense>
           </ErrorBoundary>
         </div>

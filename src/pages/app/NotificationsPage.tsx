@@ -2235,12 +2235,20 @@ export function FilteredNotificationsSection() {
   );
 }
 
-export default function NotificationsPage({ inDrawer = false }: { inDrawer?: boolean } = {}) {
+export default function NotificationsPage({ drawerOpen }: { drawerOpen?: boolean } = {}) {
+  const inDrawer = drawerOpen !== undefined;
   const { t: _copy } = _useCopy();
   const { t } = useTranslation();
   const [activeTab, setActiveTab] = useState<NotificationTypeFilter>('all');
   const isPageActive = useContext(CachedPageActiveContext);
-  const isNotificationListActive = inDrawer || isPageActive;
+  const isNotificationListActive = drawerOpen ?? isPageActive;
+  // Cached pages and drawers reopened during their exit can stay mounted.
+  // Keep the outgoing tab visible, then reset before the next list query.
+  const [wasActive, setWasActive] = useState(isNotificationListActive);
+  if (wasActive !== isNotificationListActive) {
+    setWasActive(isNotificationListActive);
+    if (isNotificationListActive) setActiveTab('all');
+  }
   const { isAuthenticated, walletAddress: pageWalletAddress } = useAuth();
   const navigate = useNavigate();
   const [selection, setSelection] = useState<Set<string> | null>(null);
