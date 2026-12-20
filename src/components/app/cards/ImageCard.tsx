@@ -450,6 +450,7 @@ function ImageCarousel({
   descriptions,
   onImageClick,
   onIndexChange,
+  showPosition,
   aboveFold = false,
   postId,
   immersive = false,
@@ -473,6 +474,7 @@ function ImageCarousel({
   descriptions?: string[];
   onImageClick: (index: number, onPicture: boolean) => void;
   onIndexChange?: (index: number) => void;
+  showPosition: boolean;
   aboveFold?: boolean;
   postId?: string;
   immersive?: boolean;
@@ -714,7 +716,37 @@ function ImageCarousel({
       )}
     </div>
   );
+  if (framed && showPosition) {
+    return (
+      <>
+        {gallery}
+        <PhotoPosition index={currentIndex} total={images.length} />
+      </>
+    );
+  }
   return wideRails ? <div data-wide-rails-row className="flex items-stretch gap-3">{railPanel}{gallery}</div> : gallery;
+}
+
+function PhotoPosition({ index, total }: { index: number; total: number }) {
+  const { t } = _useCopy();
+  const current = Math.min(index, total - 1);
+  const count = Math.min(total, 7);
+  const start = Math.max(0, Math.min(current - Math.floor(count / 2), total - count));
+
+  return (
+    <div role="status" aria-atomic="true" className="pointer-events-none flex h-[18px] items-center justify-center gap-[5px] text-foreground">
+      <span className="sr-only">{t('gallery.photoPosition', { defaultValue: 'Photo {{n}} of {{total}}', n: current + 1, total })}</span>
+      {Array.from({ length: count }, (_, slot) => {
+        const active = start + slot === current;
+        const more = (slot === 0 && start > 0) || (slot === count - 1 && start + count < total);
+        const size = active ? 6 : more ? 3 : 4;
+        return (
+          <span key={slot} aria-hidden="true" className="rounded-full bg-current"
+            style={{ width: size, height: size, opacity: active ? 0.9 : 0.45 }} />
+        );
+      })}
+    </div>
+  );
 }
 
 /**
@@ -1685,6 +1717,7 @@ const ImageCardBody = memo(function ImageCard({ post, aboveFold = false, onOpenC
           const carousel = (
             <ImageCarousel
               images={images}
+              showPosition={isPhone && !postPage && !dockedOnPostPage}
               descriptions={post.mediaDescriptions}
               imageTags={imageTags}
               onImageClick={handleImageClick}
