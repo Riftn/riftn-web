@@ -227,6 +227,11 @@
     "destructSecs": "{{n}} sekunde"
   },
   "postBg": {
+    "photoSize": "Faili hili ni kubwa kuliko MB 15. Chagua faili dogo zaidi.",
+    "colours": "Rangi",
+    "colourway": "Seti ya rangi {{n}}",
+    "jump": "Nenda kwa",
+    "hint2": "Telezesha kidole ili ujaribu kila mandharinyuma. Gusa rangi ili kuibadilisha. Ni wewe tu unayeweza kubadilisha mandharinyuma.",
     "accent": "Rangi ya ziada",
     "accent2": "Rangi ya ziada 2",
     "allPosts": "Machapisho yote",

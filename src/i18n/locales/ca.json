@@ -144,6 +144,11 @@
     "destructSecs": "{{n}} seg"
   },
   "postBg": {
+    "photoSize": "El fitxer supera els 15 MB. Tria’n un de més petit.",
+    "colours": "Colors",
+    "colourway": "Paleta {{n}}",
+    "jump": "Ves a",
+    "hint2": "Llisca el dit per provar cada fons. Toca un color per canviar-lo. Només tu pots canviar el fons.",
     "accent": "Accent",
     "accent2": "Accent 2",
     "allPosts": "Totes les publicacions",

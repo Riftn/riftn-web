@@ -228,6 +228,11 @@
     "destructSecs": "{{n}} ìṣẹ́jú àáyá"
   },
   "postBg": {
+    "photoSize": "Fáìlì yìí tóbi ju 15 MB lọ. Yan fáìlì tó kéré sí i.",
+    "colours": "Àwọn àwọ̀",
+    "colourway": "Àkójọpọ̀ àwọ̀ {{n}}",
+    "jump": "Lọ sí",
+    "hint2": "Ra ìka rẹ lójú ìbojú láti dán ìpìlẹ̀ kọ̀ọ̀kan wò. Tẹ àwọ̀ kan láti yí i padà. Ìwọ nìkan ló lè yí ìpìlẹ̀ padà.",
     "accent": "Àwọ̀ àfikún",
     "accent2": "Àwọ̀ àfikún 2",
     "allPosts": "Gbogbo ìfiránṣẹ́",

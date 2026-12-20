@@ -227,6 +227,11 @@
     "destructSecs": "{{n}} sek"
   },
   "postBg": {
+    "photoSize": "Filen er større enn 15 MB. Velg en mindre fil.",
+    "colours": "Farger",
+    "colourway": "Fargepalett {{n}}",
+    "jump": "Hopp til",
+    "hint2": "Sveip for å prøve hver bakgrunn. Trykk på en farge for å endre den. Bare du kan endre bakgrunnen.",
     "accent": "Aksent",
     "accent2": "Aksent 2",
     "allPosts": "Alle innlegg",

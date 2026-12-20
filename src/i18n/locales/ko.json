@@ -229,6 +229,11 @@
     "destructShortSecs": "{{n}}초"
   },
   "postBg": {
+    "photoSize": "파일이 15MB를 초과합니다. 더 작은 파일을 선택하세요.",
+    "colours": "색상",
+    "colourway": "색상 조합 {{n}}",
+    "jump": "바로 가기",
+    "hint2": "화면을 밀어 배경을 하나씩 미리 보세요. 색상을 탭하면 바꿀 수 있어요. 배경은 본인만 변경할 수 있어요.",
     "accent": "강조색",
     "accent2": "강조색 2",
     "allPosts": "모든 게시물",

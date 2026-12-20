@@ -227,6 +227,11 @@
     "destructSecs": "{{n}} sek."
   },
   "postBg": {
+    "photoSize": "Plik jest większy niż 15 MB. Wybierz mniejszy plik.",
+    "colours": "Kolory",
+    "colourway": "Paleta kolorów {{n}}",
+    "jump": "Przejdź do",
+    "hint2": "Przesuń palcem, żeby wypróbować kolejne tła. Dotknij koloru, żeby go zmienić. Tylko Ty możesz zmienić tło.",
     "accent": "Akcent",
     "accent2": "Akcent 2",
     "allPosts": "Wszystkie posty",

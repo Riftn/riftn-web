@@ -226,6 +226,11 @@
     "destructSecs": "{{n}} sekọnd"
   },
   "postBg": {
+    "photoSize": "Faịlụ a karịrị 15 MB. Họrọ faịlụ pere mpe.",
+    "colours": "Agba",
+    "colourway": "Otu agba {{n}}",
+    "jump": "Gaa na",
+    "hint2": "Sụgharịa mkpịsị aka gị n’ihuenyo ka ị nwalee ndabere nke ọ bụla. Pịa agba ka ị gbanwee ya. Ọ bụ naanị gị nwere ike ịgbanwe ndabere.",
     "accent": "Agba",
     "accent2": "Agba nke 2",
     "allPosts": "Post niile",

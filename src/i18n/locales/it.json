@@ -242,6 +242,11 @@
     }
   },
   "postBg": {
+    "photoSize": "Il file supera i 15 MB. Scegli un file più piccolo.",
+    "colours": "Colori",
+    "colourway": "Tavolozza {{n}}",
+    "jump": "Vai a",
+    "hint2": "Scorri per provare gli sfondi. Tocca un colore per cambiarlo. Solo tu puoi modificare lo sfondo.",
     "accent": "Accento",
     "accent2": "Accento 2",
     "allPosts": "Tutti i post",

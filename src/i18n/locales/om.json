@@ -225,6 +225,11 @@
     "destructSecs": "{{n}} sek"
   },
   "postBg": {
+    "photoSize": "Faayilli kun 15 MB caala. Faayila xiqqaa filadhu.",
+    "colours": "Halluuwwan",
+    "colourway": "Tuuta halluu {{n}}",
+    "jump": "Gara asii deemi",
+    "hint2": "Duubbee tokkoon tokkoon isaa yaaluuf quba kee iskiriinii irra siqsi. Halluu jijjiiruuf halluu sana tuqi. Duubbee jijjiiruu kan dandeessu si qofa.",
     "accent": "Halluu",
     "accent2": "Halluu 2",
     "allPosts": "Barreeffamoota hunda",

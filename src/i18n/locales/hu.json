@@ -229,6 +229,11 @@
     "destructShortSecs": "{{n}}mp"
   },
   "postBg": {
+    "photoSize": "A fájl nagyobb 15 MB-nál. Válassz kisebb fájlt.",
+    "colours": "Színek",
+    "colourway": "{{n}}. színpaletta",
+    "jump": "Ugrás ide",
+    "hint2": "Lapozással próbálhatod ki a háttereket. Koppints egy színre a módosításához. Csak te változtathatod meg a hátteret.",
     "accent": "Kiemelőszín",
     "accent2": "2. kiemelőszín",
     "allPosts": "Összes bejegyzés",

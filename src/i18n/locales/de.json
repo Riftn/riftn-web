@@ -244,6 +244,11 @@
     "destructSecs": "{{n}} Sek."
   },
   "postBg": {
+    "photoSize": "Die Datei ist größer als 15 MB. Wähle eine kleinere Datei.",
+    "colours": "Farben",
+    "colourway": "Farbpalette {{n}}",
+    "jump": "Springe zu",
+    "hint2": "Wische, um die Hintergründe auszuprobieren. Tippe auf eine Farbe, um sie zu ändern. Nur du kannst den Hintergrund ändern.",
     "accent": "Akzent",
     "accent2": "Akzent 2",
     "allPosts": "Alle Beiträge",

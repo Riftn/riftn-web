@@ -227,6 +227,11 @@
     "destructShortSecs": "{{n}}h"
   },
   "postBg": {
+    "photoSize": "Neke atu i te 15 MB te rahi o tēnei kōnae. Kōwhiria he kōnae iti ake.",
+    "colours": "Ngā tae",
+    "colourway": "Huinga tae {{n}}",
+    "jump": "Haere ki",
+    "hint2": "Miria te mata hei whakamātau i ia papamuri. Patohia tētahi tae hei huri i taua tae. Māu anake te papamuri e huri.",
     "accent": "Tae tāpiri",
     "accent2": "Tae tāpiri 2",
     "allPosts": "Ngā pānui katoa",

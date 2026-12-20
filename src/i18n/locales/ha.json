@@ -224,6 +224,11 @@
     "destructSecs": "{{n}} daƙiƙa"
   },
   "postBg": {
+    "photoSize": "Fayil ɗin ya fi 15 MB girma. Zaɓi ƙaramin fayil.",
+    "colours": "Launuka",
+    "colourway": "Rukunin launuka {{n}}",
+    "jump": "Je zuwa",
+    "hint2": "Goge allon don gwada kowane bango. Taɓa launi don canza shi. Kai kaɗai ne za ka iya canza bangon.",
     "accent": "Launi",
     "accent2": "Launi na biyu",
     "allPosts": "Duk rubuce-rubuce",

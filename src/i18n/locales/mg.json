@@ -228,6 +228,11 @@
     "destructSecs": "{{n}} segondra"
   },
   "postBg": {
+    "photoSize": "Mihoatra ny 15 MB ity rakitra ity. Misafidiana rakitra kely kokoa.",
+    "colours": "Loko",
+    "colourway": "Andian-doko {{n}}",
+    "jump": "Mandehana any amin’ny",
+    "hint2": "Akisaho ny rantsan-tananao hanandramana ny lafika tsirairay. Tsindrio ny loko iray hanovana azy. Ianao irery no afaka manova ny lafika.",
     "accent": "Loko fanampiny",
     "accent2": "Loko fanampiny 2",
     "allPosts": "Lahatsoratra rehetra",

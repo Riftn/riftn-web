@@ -227,6 +227,11 @@
     "destructSecs": "{{n}} sek"
   },
   "postBg": {
+    "photoSize": "Datoteka je veća od 15 MB. Odaberite manju datoteku.",
+    "colours": "Boje",
+    "colourway": "Paleta {{n}}",
+    "jump": "Idite na",
+    "hint2": "Povucite prstom da isprobate svaku pozadinu. Dodirnite boju da je promijenite. Samo vi možete promijeniti pozadinu.",
     "accent": "Naglasak",
     "accent2": "Naglasak 2",
     "allPosts": "Sve objave",

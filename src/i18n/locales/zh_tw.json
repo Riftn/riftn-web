@@ -229,6 +229,11 @@
     "destructShortSecs": "{{n}}秒"
   },
   "postBg": {
+    "photoSize": "檔案超過 15 MB，請選擇較小的檔案。",
+    "colours": "顏色",
+    "colourway": "配色方案 {{n}}",
+    "jump": "跳至",
+    "hint2": "滑動即可逐一試用背景，點選顏色就能換色。只有你可以變更背景。",
     "accent": "強調色",
     "accent2": "強調 2",
     "allPosts": "所有帖子",

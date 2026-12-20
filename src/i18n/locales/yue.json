@@ -228,6 +228,11 @@
     "destructSecs": "{{n}} 秒"
   },
   "postBg": {
+    "photoSize": "呢個檔案超過 15 MB，揀個細啲嘅檔案。",
+    "colours": "顏色",
+    "colourway": "配色 {{n}}",
+    "jump": "跳去",
+    "hint2": "左右掃嚟試吓每款背景，撳一下顏色就可以改色。得你先可以改背景。",
     "accent": "強調色",
     "accent2": "強調色 2",
     "allPosts": "所有帖文",

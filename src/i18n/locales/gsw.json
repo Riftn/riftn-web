@@ -227,6 +227,11 @@
     "destructSecs": "{{n}} Sekundä"
   },
   "postBg": {
+    "photoSize": "Die Datei isch grösser als 15 MB. Wähl e chliineri Datei.",
+    "colours": "Farbe",
+    "colourway": "Farbpalette {{n}}",
+    "jump": "Spring zu",
+    "hint2": "Wüsch, zum jede Hindergrund uszprobiere. Tipp uf e Farb, zum si z ändere. Nume du chasch de Hindergrund ändere.",
     "accent": "Akzänt",
     "accent2": "Akzänt 2",
     "allPosts": "Alli Poste",

@@ -223,6 +223,11 @@
     "destructSecs": "{{n}} segundo"
   },
   "postBg": {
+    "photoSize": "Lampas 15 MB ang file. Pumili ng mas maliit na file.",
+    "colours": "Mga kulay",
+    "colourway": "Paleta ng kulay {{n}}",
+    "jump": "Pumunta sa",
+    "hint2": "Mag-swipe para subukan ang bawat background. I-tap ang kulay para palitan ito. Ikaw lang ang puwedeng magpalit ng background.",
     "accent": "Accent",
     "accent2": "Accent 2",
     "allPosts": "Lahat ng post",

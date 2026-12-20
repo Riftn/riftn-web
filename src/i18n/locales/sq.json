@@ -227,6 +227,11 @@
     "destructSecs": "{{n}} sek"
   },
   "postBg": {
+    "photoSize": "Skedari është më i madh se 15 MB. Zgjidh një skedar më të vogël.",
+    "colours": "Ngjyrat",
+    "colourway": "Paleta {{n}}",
+    "jump": "Shko te",
+    "hint2": "Rrëshqit gishtin për të provuar çdo sfond. Prek një ngjyrë për ta ndryshuar. Vetëm ti mund ta ndryshosh sfondin.",
     "accent": "Thekso",
     "accent2": "Thekso 2",
     "allPosts": "Të gjitha postimet",

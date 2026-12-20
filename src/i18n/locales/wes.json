@@ -201,6 +201,11 @@
     "timerTimeBody": "I di komot for una two {{value1}} after you send am."
   },
   "postBg": {
+    "photoSize": "Dis file pass 15 MB. Chos file weh smol pass.",
+    "colours": "Colour dem",
+    "colourway": "Set fo colour {{n}}",
+    "jump": "Go fo",
+    "hint2": "Swipe fo try any background one one. Tap di colour weh you wan change. Na only you fit change di background.",
     "accent": "Accent",
     "accent2": "Accent 2",
     "allPosts": "All post dem",

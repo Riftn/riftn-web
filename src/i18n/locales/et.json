@@ -227,6 +227,11 @@
     "destructSecs": "{{n}} sek"
   },
   "postBg": {
+    "photoSize": "Fail on suurem kui 15 MB. Vali väiksem fail.",
+    "colours": "Värvid",
+    "colourway": "Värvipalett {{n}}",
+    "jump": "Liigu kohta",
+    "hint2": "Iga tausta proovimiseks nipsa. Värvi muutmiseks puuduta seda. Tausta saad muuta ainult sina.",
     "accent": "Aktsent",
     "accent2": "Aktsent 2",
     "allPosts": "Kõigile postitustele",

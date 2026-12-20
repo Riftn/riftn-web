@@ -226,6 +226,11 @@
     "destructSecs": "{{n}} sek"
   },
   "postBg": {
+    "photoSize": "Die lêer is groter as 15 MB. Kies ’n kleiner lêer.",
+    "colours": "Kleure",
+    "colourway": "Kleurstel {{n}}",
+    "jump": "Spring na",
+    "hint2": "Swiep om elke agtergrond te probeer. Tik op ’n kleur om dit te verander. Net jy kan die agtergrond verander.",
     "accent": "Aksent",
     "accent2": "Aksent 2",
     "allPosts": "Alle plasings",

@@ -227,6 +227,11 @@
     "destructSecs": "{{n}} sek"
   },
   "postBg": {
+    "photoSize": "Filen er større end 15 MB. Vælg en mindre fil.",
+    "colours": "Farver",
+    "colourway": "Farvepalet {{n}}",
+    "jump": "Gå til",
+    "hint2": "Stryg for at prøve hver baggrund. Tryk på en farve for at ændre den. Kun du kan ændre baggrunden.",
     "accent": "Accent",
     "accent2": "Accent 2",
     "allPosts": "Alle opslag",
