@@ -1,4 +1,5 @@
 import { formatMessageTime } from '@/i18n/date-locale';
+import { ThreadLoading } from './ChatLoading';
 import { openNotesSheet, useNotesSheetAvailable } from './NotesRow';
 import { outsideImage } from '@/lib/outside-image';
 import { useSwipeReply } from '@/hooks/use-swipe-reply';
@@ -80,6 +81,7 @@ import { useTranslateUp } from '@/hooks/use-translate-up';
 import { useOwnLineTranslate, usePickedTranslate } from './own-line-translate';
 import { TranslateLanguagePicker, TranslateLanguageSheet } from './TranslateLanguagePicker';
 import { translateTarget } from '@/hooks/use-compose-translate';
+import { deleteDmLines } from '@/lib/dm-deletion';
 import { useMessages, useSendMessage, useDeleteConversation, getDeletedConversationIds, useCreateAndStart, messagesKeys, registerOpenConversation, createTransientBlobUrl, peerAddressForConversation, failedSendRetry, discardFailedSend } from '@/hooks/use-messages';
 import { DmUploadVeil } from './DmUploadVeil';
 import { isUploadAbort } from '@/lib/dm-upload-progress';
@@ -1846,26 +1848,6 @@ const MessageBubble = memo(function MessageBubble({
 /** Exported for the state gallery, which lays out a cozy thread by hand. */
 export { MessageBubble as DmMessageBubble };
 
-function MessagesSkeleton() {
-  return (
-    <div className="flex-1 p-4 space-y-4">
-      {[...Array(5)].map((_, i) => (
-        <div key={i} className={`flex gap-3 ${i % 2 === 0 ? '' : 'flex-row-reverse'}`}>
-          {i % 2 === 0 && (
-            <div className="w-8 h-8 rounded-xl theme-skeleton animate-pulse flex-shrink-0" />
-          )}
-          <div className={`flex-1 max-w-[75%] ${i % 2 !== 0 ? 'text-right' : ''}`}>
-            <div
-              className={`inline-block h-12 w-48 rounded-2xl theme-skeleton animate-pulse ${
-                i % 2 !== 0 ? 'rounded-br-md' : 'rounded-bl-md'
-              }`}
-            />
-          </div>
-        </div>
-      ))}
-    </div>
-  );
-}
 
 /**
  * The per-message fee banner has to paint before the API answers or it flashes
@@ -3090,9 +3072,7 @@ export function DirectMessageChat({ conversation, onBack, fullscreen = false, in
         ...old,
         pages: old.pages.map((page: any) => ({
           ...page,
-          items: scope === 'me'
-            ? page.items.filter((m: DmMessage) => !ids.has(m._id))
-            : page.items.map((m: DmMessage) => (ids.has(m._id) ? { ...m, isDeleted: true, content: '' } : m)),
+          items: deleteDmLines(page.items, ids, scope === 'me'),
         })),
       };
     });
@@ -3673,7 +3653,7 @@ export function DirectMessageChat({ conversation, onBack, fullscreen = false, in
         onForward={handleForward}
         onSaveMessage={linkableChat ? handleSaveMessage : undefined}
         onMarkUnread={readChatId ? handleMarkUnreadFrom : undefined}
-        onReply={handleReply}
+        onReply={message.isDeleted ? undefined : handleReply}
         onCameraReply={handleCameraReply}
         onEdit={handleStartEdit}
         onSaveEdit={handleSaveEdit}
@@ -4077,7 +4057,7 @@ export function DirectMessageChat({ conversation, onBack, fullscreen = false, in
 
       {/* Messages */}
       {isLoading ? (
-        <MessagesSkeleton />
+        <ThreadLoading />
       ) : messagesError ? (
         <div className="flex-1 flex flex-col items-center justify-center text-center px-4">
           <AlertCircle className="w-12 h-12 text-zinc-500 mb-3" />

@@ -26,7 +26,7 @@ import { buildAvatarUrl, buildFeedImageUrls, buildHlsUrl } from '@/lib/media-url
 import { parseSoundtrackTag, getFeedViewer } from '@/hooks/use-unified-feed';
 import { formatDuration, formatViews, formatTimeAgo } from '@/lib/feed-utils';
 import type { VideoItem, ImagePost, LiveStream } from '@/types/feed.types';
-import { extractReplayUrl, isReplayTruncated } from '@/lib/live-replay';
+import { extractReplayUrl, isReplayTruncated, replayRecordOf } from '@/lib/live-replay';
 import { isStreamLive } from '@/lib/live-status';
 import { BLOCKED_POST_IDS } from '@/constants/post.constants';
 import { useAuth } from '@/contexts/AuthContext';
@@ -436,6 +436,7 @@ export function mapNFTToLiveStream(nft: DeHubNFT, index: number): LiveStream {
     creatorBadgeBalance: nft.minterUser?.hideBadgeAndBalance ? 0 : nft.minterUser?.badgeBalance,
     creatorPaymentsDisabled: nft.minterUser?.hideBadgeAndBalance === true,
     replayUrl: extractReplayUrl(nft.stream),
+    replayRecord: replayRecordOf(nft.stream),
     replayTruncated: isReplayTruncated(nft.stream),
     // Access, read from the same streamInfo a video post carries. Go Live
     // writes it through the same composer switches, so a stream can be sold or
@@ -730,6 +731,7 @@ export function mapApiLiveStreamToLocal(stream: ApiLiveStream, index: number): L
     creatorPaymentsDisabled: rawAccount?.hideBadgeAndBalance === true,
     likeCount,
     replayUrl: extractReplayUrl(stream),
+    replayRecord: replayRecordOf(stream),
     replayTruncated: isReplayTruncated(stream),
     // `id` above is the stream's ObjectId, which every /api/live route wants.
     // A PPV payment is recorded against the POST, so the tokenId is carried

@@ -18,7 +18,7 @@ import { formatDuration, formatViews, formatTimeAgo } from '@/lib/feed-utils';
 import { resolveLikeCount, resolveDislikeCount, resolveMyReaction, resolveReactionCounts, resolveViewCount } from '@/lib/engagement';
 import { mergeLiveCounts, type RawFeedRow } from '@/lib/live-counts';
 import { hlsUrlFor, liveProviderOf, noteLatencyMode } from '@/lib/live-ingest';
-import { extractReplayUrl } from '@/lib/live-replay';
+import { extractReplayUrl, replayRecordOf } from '@/lib/live-replay';
 import type { VideoItem, ImagePost, TextPost } from '@/types/feed.types';
 import type { ContentRating } from '@/lib/api/dehub/types';
 import { BLOCKED_POST_IDS } from '@/constants/post.constants';
@@ -436,6 +436,7 @@ function mapVideoItem(item: UnifiedFeedItem, index: number): VideoItem {
       && (item.stream as any)?.isActive !== false
       && ['live', 'active'].includes(String(item.stream?.status || '').toLowerCase()),
     liveStreamId: item.stream?._id || item.stream?.streamId,
+    liveReplayRecord: item.postType === 'live' ? replayRecordOf(item.stream) : undefined,
     totalTips: item.totalTips ?? 0,
   };
 }

@@ -82,7 +82,94 @@ function MockPost({ s, media, edge }: { s: Swatch; media?: boolean; edge?: boole
   );
 }
 
+const previewMedia = [
+  '/login-stack/1102748658780737099.jpg',
+  '/login-stack/1094937728185883349.jpg',
+  '/login-stack/283375001553506642.jpg',
+  '/login-stack/320248223522487843.jpg',
+];
+
+// Scale a complete desktop layout into the swatch. All coordinates use a 16:10 viewport.
+function DesktopPreview({ value, s }: { value: string; s: Swatch }) {
+  const immersive = value === 'immersive';
+  const player = value === 'scroller' || value === 'scroller-light';
+  const radius = s.square ? 0 : 4;
+  const panel = { fill: s.flat ? 'none' : s.bento, stroke: s.border, strokeWidth: 0.6, rx: radius };
+  const nav = player ? 12 : 7;
+  return (
+    <svg aria-hidden="true" viewBox="0 0 320 200" className="absolute inset-0 h-full w-full" preserveAspectRatio="none">
+      <g transform={`translate(${nav} 0)`}>
+        <rect x="2" y="6" width="31" height="5" rx="1" fill={s.line} />
+        <rect x="0" y="17" width="48" height="176" {...panel} />
+        <rect x="3" y="22" width="42" height="11" rx={radius} fill={s.faint} opacity=".45" />
+        {Array.from({ length: 10 }, (_, i) => (
+          <g key={i} transform={`translate(7 ${28 + 16 * i})`}>
+            <rect width="4" height="4" y="-2" rx="1" fill={i ? s.line : s.accent} />
+            <rect x="8" y="-1" width={17 + (i % 3) * 4} height="2" rx="1" fill={i ? s.faint : s.line} />
+          </g>
+        ))}
+      </g>
+      {immersive ? (
+        <g transform="translate(61 0)">
+          <rect x="26" y="4" width="135" height="9" rx="4" fill={s.faint} opacity=".6" />
+          {Array.from({ length: 8 }, (_, i) => (
+            <rect key={i} x={i * 32} y="19" width="28" height="9" rx="2" fill={i ? s.faint : s.line} />
+          ))}
+          {Array.from({ length: 6 }, (_, i) => (
+            <g key={i} transform={`translate(${(i % 3) * 85} ${36 + Math.floor(i / 3) * 80})`}>
+              <image href={previewMedia[i % 4]} width="81" height="49" preserveAspectRatio="xMidYMid slice" />
+              <circle cx="5" cy="58" r="4" fill={s.faint} />
+              <rect x="13" y="55" width="58" height="3" rx="1" fill={s.line} />
+              <rect x="13" y="62" width="33" height="2" fill={s.faint} />
+            </g>
+          ))}
+        </g>
+      ) : player ? (
+        <g>
+          <image href={previewMedia[1]} x="118" y="4" width="106" height="192" preserveAspectRatio="xMidYMid slice" />
+          <rect x="125" y="171" width="56" height="4" rx="2" fill="white" />
+          <rect x="125" y="181" width="78" height="3" rx="1" fill="white" opacity=".7" />
+          {[0, 1, 2, 3].map(i => <circle key={i} cx="235" cy={121 + i * 18} r="5" fill={i ? s.faint : s.accent} />)}
+        </g>
+      ) : (
+        <g>
+          <rect x="62" y="4" width="169" height="10" {...panel} />
+          {[0, 1, 2, 3, 4, 5].map(i => <circle key={i} cx={76 + 28 * i} cy="9" r="2" fill={i ? s.faint : s.accent} />)}
+          {previewMedia.map((src, i) => (
+            <g key={src} transform={`translate(${62 + i * 43} 19)`}>
+              <rect width="40" height="15" {...panel} />
+              <image href={src} x="2" y="2" width="11" height="11" preserveAspectRatio="xMidYMid slice" />
+              <rect x="16" y="5" width="19" height="2" fill={s.line} />
+              <rect x="16" y="9" width="13" height="2" fill={s.faint} />
+            </g>
+          ))}
+          <rect x="62" y="40" width="169" height="153" {...panel} />
+          <circle cx="74" cy="52" r="5" fill={s.accent} />
+          <path d="M84 50h43 M69 65h104" stroke={s.line} strokeWidth="3" />
+          <path d="M84 55h25 M69 71h81 M69 184h34 M192 184h32" stroke={s.faint} strokeWidth="2" />
+          <image href={previewMedia[2]} x="69" y="78" width="155" height="98" preserveAspectRatio="xMidYMid slice" />
+          <rect x="238" y="4" width="75" height="10" {...panel} />
+          {[19, 113].map(y => (
+            <g key={y} transform={`translate(238 ${y})`}>
+              <rect width="75" height={y === 19 ? 88 : 80} {...panel} />
+              <rect x="6" y="6" width="36" height="3" fill={s.line} />
+              {[0, 1, 2, 3].map(i => (
+                <g key={i} transform={`translate(10 ${20 + 16 * i})`}>
+                  <circle r="4" fill={i ? s.faint : s.accent} />
+                  <path d="M8 -2h32" stroke={s.line} strokeWidth="2" />
+                  <path d="M8 3h47" stroke={s.faint} strokeWidth="2" />
+                </g>
+              ))}
+            </g>
+          ))}
+        </g>
+      )}
+    </svg>
+  );
+}
+
 interface ThemePreviewCardProps {
+  desktop?: boolean;
   value: string;
   label: string;
   active: boolean;
@@ -90,7 +177,7 @@ interface ThemePreviewCardProps {
   onSelect: () => void;
 }
 
-export function ThemePreviewCard({ value, label, active, available, onSelect }: ThemePreviewCardProps) {
+export function ThemePreviewCard({ desktop = false, value, label, active, available, onSelect }: ThemePreviewCardProps) {
   const { t } = useTranslation();
   const { themeHues } = useAppTheme();
   const previewLabel = t('welcome.preview', { defaultValue: 'Preview' });
@@ -111,7 +198,8 @@ export function ThemePreviewCard({ value, label, active, available, onSelect }: 
         style={active && scrollerPick ? { borderColor: s.accent } : undefined}
         data-active={active ? 'true' : 'false'}
         className={cn(
-          'relative h-[160px] w-[112px] overflow-hidden rounded-xl border-2 transition-[border-color,transform] duration-200',
+          'relative overflow-hidden rounded-xl border-2 transition-[border-color,transform] duration-200',
+          desktop ? 'aspect-[8/5] w-full' : 'h-[160px] w-[112px]',
           active ? 'border-white' : 'border-transparent group-hover:border-white/30',
           available && 'group-active:scale-[0.97]',
         )}
@@ -130,49 +218,51 @@ export function ThemePreviewCard({ value, label, active, available, onSelect }: 
             className="absolute inset-0 h-full w-full object-cover"
           />
         ) : null}
-        <div className="absolute inset-0 flex flex-col gap-[6px] p-[7px]" aria-hidden>
-          <div
-            style={{
-              height: 12,
-              ...(value === 'immersive' ? { marginInline: -7 } : {}),
-              borderRadius: value === 'immersive' ? 0 : pad,
-              background: s.flat && value !== 'immersive' ? 'transparent' : s.bento,
-              border: `1px solid ${s.border}`,
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-around',
-              padding: '0 6px',
-            }}
-          >
-            {[0, 1, 2, 3].map((i) => (
-              <div key={i} style={{ width: 4, height: 4, borderRadius: s.square ? 0 : 999, background: i === 0 ? s.accent : s.faint }} />
-            ))}
-          </div>
-          {value === 'immersive' && (
-            <div className="flex h-[6px] items-center gap-1">
-              {[0, 1, 2, 3].map(i => (
-                <div key={i} style={{ flex: 1, height: i ? 2 : 6, borderRadius: 3, background: i ? s.faint : s.line }} />
+        {desktop ? <DesktopPreview value={value} s={s} /> : (
+          <div className="absolute inset-0 flex flex-col gap-[6px] p-[7px]" aria-hidden>
+            <div
+              style={{
+                height: 12,
+                ...(value === 'immersive' ? { marginInline: -7 } : {}),
+                borderRadius: value === 'immersive' ? 0 : pad,
+                background: s.flat && value !== 'immersive' ? 'transparent' : s.bento,
+                border: `1px solid ${s.border}`,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-around',
+                padding: '0 6px',
+              }}
+            >
+              {[0, 1, 2, 3].map((i) => (
+                <div key={i} style={{ width: 4, height: 4, borderRadius: s.square ? 0 : 999, background: i === 0 ? s.accent : s.faint }} />
               ))}
             </div>
-          )}
-          <MockPost s={s} media edge={value === 'immersive'} />
-          <MockPost s={s} />
-          <div className="flex-1" />
-          <div
-            style={{
-              height: 14,
-              margin: value === 'immersive' ? '0 -7px' : '0 10px',
-              borderRadius: s.square || value === 'immersive' ? 0 : 7,
-              background: s.flat ? 'transparent' : s.bento,
-              border: `1px solid ${s.border}`,
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-            }}
-          >
-            <div style={{ width: 10, height: 6, borderRadius: s.square ? 0 : 2, background: s.accent }} />
+            {value === 'immersive' && (
+              <div className="flex h-[6px] items-center gap-1">
+                {[0, 1, 2, 3].map(i => (
+                  <div key={i} style={{ flex: 1, height: i ? 2 : 6, borderRadius: 3, background: i ? s.faint : s.line }} />
+                ))}
+              </div>
+            )}
+            <MockPost s={s} media edge={value === 'immersive'} />
+            <MockPost s={s} />
+            <div className="flex-1" />
+            <div
+              style={{
+                height: 14,
+                margin: value === 'immersive' ? '0 -7px' : '0 10px',
+                borderRadius: s.square || value === 'immersive' ? 0 : 7,
+                background: s.flat ? 'transparent' : s.bento,
+                border: `1px solid ${s.border}`,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}
+            >
+              <div style={{ width: 10, height: 6, borderRadius: s.square ? 0 : 2, background: s.accent }} />
+            </div>
           </div>
-        </div>
+        )}
         {isBuildingTheme(value) && (
           <span className="absolute right-1 top-1 rounded-full bg-zinc-950 px-2 py-0.5 text-[10px] font-semibold text-white">{previewLabel}</span>
         )}

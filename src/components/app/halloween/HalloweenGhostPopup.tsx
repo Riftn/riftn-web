@@ -1,3 +1,4 @@
+import { useIsDesktopViewport } from '@/hooks/use-is-desktop';
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
@@ -9,10 +10,8 @@ import { DEHUB_MARK_PATH, DEHUB_MARK_VIEWBOX } from './dehub-mark-path';
 
 const THEMES: Array<[string, string]> = [
   ['system', 'settings.system'],
-  ['system-light', 'settings.systemLight'],
   ['immersive', 'settings.immersive'],
   ['minimal', 'settings.minimal'],
-  ['light', 'settings.minimalLight'],
   ['glass', 'settings.glass'],
   ['cosmic', 'settings.cosmic'],
   ['hazy', 'settings.hazy'],
@@ -49,6 +48,7 @@ const CSS = `
 .hg-rail{width:100vw;max-width:560px;display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px 16px 10px;scrollbar-width:none;animation:hg-up .6s .74s ease-out both;mask-image:linear-gradient(90deg,transparent,#000 16px,#000 calc(100% - 16px),transparent)}
 .hg-rail::-webkit-scrollbar{display:none}
 .hg-rail>*{scroll-snap-align:center}
+@media(min-width:1024px){.hg-rail>*{width:232px}}
 .hg-rail span{color:rgba(244,236,232,.85)}
 .hg-close{position:absolute;top:calc(env(safe-area-inset-top,0px) + 12px);right:calc(env(safe-area-inset-right,0px) + 12px);width:40px;height:40px;border-radius:999px;display:grid;place-items:center;color:#f4ece8;background:rgba(12,9,10,.7);border:1px solid rgba(206,32,48,.45)}
 .hg-close:focus-visible{outline:2px solid #ce2030;outline-offset:2px}
@@ -130,6 +130,7 @@ function Ghost() {
 
 export default function HalloweenGhostPopup({ onClose }: { onClose: () => void }) {
   const { t } = useTranslation();
+  const desktop = useIsDesktopViewport();
   const { themeChoice, setTheme } = useAppTheme();
   const [leaving, setLeaving] = useState(false);
   const railRef = useRef<HTMLDivElement>(null);
@@ -172,9 +173,10 @@ export default function HalloweenGhostPopup({ onClose }: { onClose: () => void }
         <div className="hg-rail" ref={railRef}>
           {THEMES.filter(([value]) => !isBuildingTheme(value)).map(([value, labelKey]) => (
             <ThemePreviewCard
+              desktop={desktop}
               key={value}
               value={value}
-              label={t(labelKey)}
+              label={value === 'system' ? 'Legacy' : t(labelKey)}
               active={themeChoice === value}
               available
               onSelect={() => { setTheme(value); close(); }}

@@ -62,7 +62,7 @@ export function LiveShelf({ current }: { current: string }) {
     <div ref={shelf} data-watch-related
       className="mt-3 hidden grid-flow-col gap-3 overflow-x-auto snap-x [scrollbar-width:none] lg:grid">
       {items.map(item => (
-        <Link key={item.id} to={`/app/post/${item.id}`}
+        <Link key={item.id} to={`/app/post/${item.id}`} state={{ liveRoom: true }}
           className="relative min-w-0 snap-start overflow-hidden rounded-2xl border border-white/20 bg-black/50 text-white">
           <img alt="" src={item.thumbnail || item.avatar}
             className={item.thumbnail ? 'absolute inset-0 h-full w-full object-cover' : 'absolute left-1/2 top-1/2 h-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full'} />

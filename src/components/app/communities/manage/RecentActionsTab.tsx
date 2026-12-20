@@ -11,7 +11,8 @@ import { translateCopy as _translateCopy } from '@/i18n/copy';
  * is gated on `restrict_members`, matching what the server will hand over.
  */
 
-import { memo, useMemo, useState } from 'react';
+import { memo, useCallback, useMemo, useRef, useState } from 'react';
+import { actionMatcher, logDate, logLabels, periods, shortWallet, type LogPeriod } from '@/lib/moderation-search';
 import { Activity, type LucideIcon } from "lucide-react";
 import Link2 from "@/components/ui/cut-icons/link";
 import Users from "@/components/ui/cut-icons/communities";
@@ -185,14 +186,20 @@ const ProfileAvatar = memo(function ProfileAvatar({ address }: { address: string
   );
 });
 
-const ProfileName = memo(function ProfileName({ address }: { address: string }) {
+const ProfileName = memo(function ProfileName({ address, onPerson }: { address: string; onPerson: (wallet: string) => void }) {
+  const { i18n } = useTranslation();
   const { data: profile } = useDeHubProfile({ userId: address });
-  return <span className="text-white font-medium">{personName(profile)}</span>;
+  return (
+    <button type="button" className="text-white font-medium underline decoration-dotted underline-offset-4"
+      title={logLabels(i18n?.language).byPerson} onClick={() => onPerson(address)}>
+      {personName(profile)}
+    </button>
+  );
 });
 
 // ─── Row ─────────────────────────────────────────────────────────────────────
 
-const ActionRow = memo(function ActionRow({ entry }: { entry: CommunityAdminLogEntry }) {
+const ActionRow = memo(function ActionRow({ entry, onPerson }: { entry: CommunityAdminLogEntry; onPerson: (wallet: string) => void }) {
   const { t } = useTranslation();
   const detail = useMemo(() => asRecord(entry.detail), [entry.detail]);
   const relative = useMemo(() => formatRelativeTime(entry.created_at), [entry.created_at]);
@@ -234,13 +241,13 @@ const ActionRow = memo(function ActionRow({ entry }: { entry: CommunityAdminLogE
 
       <div className="flex-1 min-w-0">
         <p className="text-zinc-400 text-sm leading-snug">
-          <ProfileName address={entry.actor_wallet_address} />
+          <ProfileName address={entry.actor_wallet_address} onPerson={onPerson} />
           {' '}
           {verb}
           {entry.target_wallet_address && (
             <>
               {' '}
-              <ProfileName address={entry.target_wallet_address} />
+              <ProfileName address={entry.target_wallet_address} onPerson={onPerson} />
             </>
           )}
           {durationLabel && (
@@ -281,7 +288,8 @@ const ActionRow = memo(function ActionRow({ entry }: { entry: CommunityAdminLogE
           </blockquote>
         )}
 
-        <span className="text-zinc-600 text-xs mt-1 block">
+        <span className="text-zinc-400 text-xs mt-1 block">
+          {logDate(new Date(entry.created_at))} ·{' '}
           {t(`communities.manage.recentActions.${relative.key}`, {
             defaultValue: relative.defaultValue,
             value: relative.value,
@@ -302,8 +310,16 @@ interface RecentActionsTabProps {
   membership: CommunityMember | null | undefined;
 }
 
-export function RecentActionsTab({ community, membership }: RecentActionsTabProps) {
-  const { t } = useTranslation();
+export function RecentActionsTab(props: RecentActionsTabProps) {
+  return <ActionHistory key={props.community.id} {...props} />;
+}
+
+function ActionHistory({ community, membership }: RecentActionsTabProps) {
+  const { t, i18n } = useTranslation();
+  const copy = logLabels(i18n?.language);
+  const [query, setQuery] = useState('');
+  const [person, setPerson] = useState('');
+  const [period, setPeriod] = useState<LogPeriod>('all');
   const abilities = useCommunityAbilities(community, membership);
   const canRead = abilities.can('restrict_members');
 
@@ -311,11 +327,23 @@ export function RecentActionsTab({ community, membership }: RecentActionsTabProp
   const [filter, setFilter] = useState<LogFilter>('all');
   const [visible, setVisible] = useState(INITIAL_VISIBLE);
 
-  // The log arrives newest first; keep that order and only narrow it.
-  const filtered = useMemo(
-    () => (filter === 'all' ? entries : entries.filter(entry => bucketOf(entry.action) === filter)),
-    [entries, filter],
-  );
+  const search = useRef<HTMLInputElement>(null);
+  const onPerson = useCallback((address: string) => {
+    setPerson(address);
+    setVisible(INITIAL_VISIBLE);
+    search.current?.scrollIntoView?.({ block: 'nearest' });
+  }, []);
+  const searching = Boolean(query.trim() || person || period !== 'all');
+  const filtered = useMemo(() => {
+    if (!canRead) return [];
+    const matches = actionMatcher(query, person, period);
+    return entries.filter(entry => {
+      if (filter !== 'all' && bucketOf(entry.action) !== filter) return false;
+      return !searching || matches(entry, t(`communities.manage.recentActions.action.${entry.action}`, {
+        defaultValue: ADMIN_LOG_COPY[entry.action] ?? entry.action.replace(/_/g, ' '),
+      }));
+    });
+  }, [entries, filter, query, person, period, searching, t, canRead]);
   const shown = useMemo(() => filtered.slice(0, visible), [filtered, visible]);
 
   if (!canRead) {
@@ -330,6 +358,26 @@ export function RecentActionsTab({ community, membership }: RecentActionsTabProp
 
   return (
     <div className="space-y-3">
+      <input ref={search} type="search" value={query} aria-label={copy.search} placeholder={copy.search}
+        autoComplete="off" spellCheck={false} maxLength={120}
+        onChange={event => { setQuery(event.target.value); setVisible(INITIAL_VISIBLE); }}
+        className="w-full rounded-xl border border-white/10 bg-white/[0.04] px-3 py-2 text-sm text-white placeholder:text-zinc-400" />
+      <div className="flex flex-wrap items-center gap-1.5">
+        {periods.map(value => (
+          <button key={value} type="button" aria-pressed={period === value}
+            className="min-h-8 rounded-xl border border-white/10 px-3 text-xs text-zinc-300 aria-pressed:bg-white/15 aria-pressed:text-white"
+            onClick={() => { setPeriod(value); setVisible(INITIAL_VISIBLE); }}>
+            {copy[value]}
+          </button>
+        ))}
+        {person && <button type="button" title={person} className="rounded-xl bg-white/10 px-3 py-2 text-xs text-white"
+          onClick={() => onPerson('')}>{shortWallet(person)} ×</button>}
+        {(searching || filter !== 'all') && (
+          <button type="button" className="px-2 py-1 text-xs text-zinc-300 underline" onClick={() => {
+            setFilter('all'); setQuery(''); setPeriod('all'); onPerson('');
+          }}>{copy.clear}</button>
+        )}
+      </div>
       <div className="flex flex-wrap gap-1.5" role="group" aria-label={t('communities.manage.recentActions.filterLabel', { defaultValue: 'Filter actions' })}>
         {FILTERS.map(option => {
           const active = filter === option.key;
@@ -351,6 +399,7 @@ export function RecentActionsTab({ community, membership }: RecentActionsTabProp
         })}
       </div>
 
+      {!isLoading && <p role="status" className="text-xs text-zinc-400">{copy.matches} · {filtered.length} / {entries.length}</p>}
       <div className="rounded-xl border border-white/10 bg-white/[0.04] p-3.5">
         {isLoading ? (
           <div className="space-y-2">
@@ -364,7 +413,7 @@ export function RecentActionsTab({ community, membership }: RecentActionsTabProp
               </div>
             ))}
           </div>
-        ) : shown.length === 0 ? (
+        ) : searching && !shown.length ? null : shown.length === 0 ? (
           <AppState
             icon={filter === 'all' ? 'command' : 'search'}
             title={filter === 'all'
@@ -379,7 +428,7 @@ export function RecentActionsTab({ community, membership }: RecentActionsTabProp
         ) : (
           <div className="space-y-0.5">
             {shown.map(entry => (
-              <ActionRow key={entry.id} entry={entry} />
+              <ActionRow key={entry.id} entry={entry} onPerson={onPerson} />
             ))}
           </div>
         )}

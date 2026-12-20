@@ -486,7 +486,6 @@ function translatedFindWords(label: string, t: TranslateFn): string[] {
  */
 export const SEARCH_ONLY_ITEMS: readonly NavItem[] = [
   { icon: GlossaryIcon, label: 'Glossary', path: '/app/glossary' },
-  { icon: Mic, label: 'Stages', path: '/stages' },
   { icon: Video, label: "Videos", path: '/videos' },
   { icon: Film, label: "Shorts", path: '/shorts' },
   { icon: Coins, label: "Buy Tokens", path: '/app/buy' },

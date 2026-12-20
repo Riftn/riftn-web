@@ -4,6 +4,7 @@ import type { Location } from 'react-router-dom';
 import { getSurface } from '@/lib/surface-motion';
 import { getRetainedPost, retainedPostId } from '@/lib/retained-post-surface';
 import { isHomeFeedRoute } from '@/lib/home-routes';
+import { opensLiveRoom } from '@/lib/live-room-route';
 import { ROUTE_CONTENT_READY, showRouteLoadingShell, type RouteLoadingShell } from '@/lib/route-loading-shell';
 
 /**
@@ -59,7 +60,7 @@ export function useAppRouteMotion(location: Location, reducedMotion: boolean | n
     // hide the very content the reader just selected, including on Back.
     const retainedTrip = (isHomeFeedRoute(displayed.pathname) && getRetainedPost(retainedPostId(location.pathname)))
       || (isHomeFeedRoute(location.pathname) && getRetainedPost(retainedPostId(displayed.pathname)));
-    if (retainedTrip) {
+    if (retainedTrip || opensLiveRoom(location.pathname, location.state)) {
       commit();
       return;
     }

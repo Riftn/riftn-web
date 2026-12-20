@@ -35,6 +35,15 @@ function paintThenRender() {
   });
 }
 
+it.each(['/app/post/123', '/app/post/abcdef1234567890abcdef12'])('opens a live room without a post cover at %s', pathname => {
+  const from = location('/app', 'feed');
+  const to = { ...location(pathname, 'room'), state: pathname.endsWith('/123') ? { liveRoom: true } : null };
+  const { result, rerender } = renderHook(({ route }) => useAppRouteMotion(route, false), { initialProps: { route: from } });
+  rerender({ route: to });
+  expect(result.current).toBe(to);
+  expect(document.querySelector('.app-route-loading-shell')).toBeNull();
+});
+
 it('shows the destination cover, with no Back of its own, before scheduling post content', () => {
   const from = location('/app', 'feed');
   const to = location('/app/post/1', 'post');

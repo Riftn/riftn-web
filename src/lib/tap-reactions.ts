@@ -58,7 +58,7 @@ export interface DoubleTapLikeEventDetail {
   /** Viewport coords of the tap, so the burst can start where the finger was. */
   x?: number;
   y?: number;
-  /** The synchronous root painter already drew this acknowledgement. */
+  /** The synchronous painter already drew this acknowledgement. */
   painted?: boolean;
   /** A finger's double tap casting the preferred reaction: it only adds, never replaces. */
   preferred?: boolean;
@@ -122,16 +122,17 @@ function ensureTapReactionStyles() {
 }
 
 /**
- * Paint at document.body synchronously, before React can batch the pointer
+ * Paint synchronously in the media layer or at document.body, before React can batch the pointer
  * event with playback and vote state. This is deliberately DOM-native: video
  * frames and lazy route chunks cannot delay or swallow the acknowledgement.
  */
-function paintTapReactionFeedback(detail: DoubleTapLikeEventDetail) {
+function paintTapReactionFeedback(detail: DoubleTapLikeEventDetail, layer?: HTMLElement | null) {
   if (typeof document === 'undefined' || !document.body) return false;
   ensureTapReactionStyles();
 
   const reaction = detail.reaction ?? 'like';
-  document.querySelectorAll(TAP_REACTION_BURST_SELECTOR).forEach((node) => {
+  const host = layer ?? document.body;
+  host.querySelectorAll(TAP_REACTION_BURST_SELECTOR).forEach((node) => {
     if (reaction === 'love' || node.getAttribute('data-tap-reaction-burst') === reaction) {
       node.remove();
     }
@@ -139,13 +140,24 @@ function paintTapReactionFeedback(detail: DoubleTapLikeEventDetail) {
 
   const margin = 84;
   const clamp = (value: number | undefined, extent: number) =>
-    Math.min(extent - margin, Math.max(margin, value ?? extent / 2));
+    extent < margin * 2 ? extent / 2 : Math.min(extent - margin, Math.max(margin, value ?? extent / 2));
   const burst = document.createElement('div');
   burst.className = `dehub-tap-reaction-burst dehub-tap-reaction-burst--${reaction}`;
   burst.setAttribute('data-tap-reaction-burst', reaction);
   burst.setAttribute('aria-hidden', 'true');
-  burst.style.left = `${clamp(detail.x, window.innerWidth)}px`;
-  burst.style.top = `${clamp(detail.y, window.innerHeight)}px`;
+  if (layer) {
+    const rect = layer.getBoundingClientRect();
+    const width = layer.clientWidth;
+    const height = layer.clientHeight;
+    const x = detail.x == null || !rect.width ? width / 2 : (detail.x - rect.left) * width / rect.width;
+    const y = detail.y == null || !rect.height ? height / 2 : (detail.y - rect.top) * height / rect.height;
+    burst.style.position = 'absolute';
+    burst.style.left = `${clamp(x, width)}px`;
+    burst.style.top = `${clamp(y, height)}px`;
+  } else {
+    burst.style.left = `${clamp(detail.x, window.innerWidth)}px`;
+    burst.style.top = `${clamp(detail.y, window.innerHeight)}px`;
+  }
 
   if (reaction === 'love') {
     burst.innerHTML = heartSvg('dehub-tap-reaction-main');
@@ -166,7 +178,7 @@ function paintTapReactionFeedback(detail: DoubleTapLikeEventDetail) {
     burst.appendChild(glyph);
   }
 
-  document.body.appendChild(burst);
+  host.appendChild(burst);
   window.setTimeout(() => burst.remove(), reaction === 'love' ? 1560 : 1260);
   return true;
 }
@@ -211,6 +223,7 @@ export function emitTapReactionFeedback(
   postId: string,
   reaction: TapReaction,
   point?: { x: number; y: number },
+  layer?: HTMLElement | null,
 ) {
   if (!postId) return;
   const detail: DoubleTapLikeEventDetail = {
@@ -220,7 +233,7 @@ export function emitTapReactionFeedback(
     y: point?.y,
   };
 
-  detail.painted = paintTapReactionFeedback(detail);
+  detail.painted = paintTapReactionFeedback(detail, layer);
 
   try {
     // The window is the one bridge shared by every lazy chunk. Dispatching only

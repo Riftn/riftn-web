@@ -175,7 +175,7 @@ function ListCard({ entry, eager = false, immersive, mature }: ListProps & { imm
 
   const open = () => {
     warmPostData(face.id);
-    navigate(face.href, { state: { fromFeed: true } });
+    navigate(face.href, { state: { fromFeed: true, ...(face.live && { liveRoom: true }) } });
   };
   const openProfile = (event: ReactMouseEvent) => {
     event.stopPropagation();
@@ -240,7 +240,7 @@ function ListCard({ entry, eager = false, immersive, mature }: ListProps & { imm
         </button>
         {immersive ? (
           <div className="fvl-words">
-            <Link to={face.href} state={{ fromFeed: true }} onClick={() => warmPostData(face.id)} className="fvl-title">{face.title}</Link>
+            <Link to={face.href} state={{ fromFeed: true, ...(face.live && { liveRoom: true }) }} onClick={() => warmPostData(face.id)} className="fvl-title">{face.title}</Link>
             {face.handle
               ? <Link className="fvl-channel" to={profilePath(face.handle)}>{face.channel}</Link>
               : <span className="fvl-channel">{face.channel}</span>}

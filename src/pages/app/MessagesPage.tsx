@@ -66,7 +66,7 @@ import { setMessagesGroupsShown, useMessagesGroupsShown } from '@/lib/messages-g
 import { PUBLIC_CHAT_TAB_ID } from '@/lib/api/dehub/chat-tabs';
 import { formatDistanceToNow } from 'date-fns';
 import { formatTimeAgo } from '@/lib/feed-utils';
-import { Skeleton } from '@/components/ui/skeleton';
+import { InboxRows, ThreadLoading } from '@/components/app/chat/ChatLoading';
 import { BadgedName } from '@/components/app/BadgedName';
 import { useDMRealtime } from '@/hooks/use-dm-realtime';
 import { conversationIdentity } from '@/lib/conversation-identity';
@@ -132,21 +132,6 @@ function ConversationName({ user, verified, children }: { user?: DeHubUser; veri
   );
 }
 
-function ConversationsSkeleton() {
-  return (
-    <div className="space-y-1">
-      {[...Array(5)].map((_, i) => (
-        <div key={i} className="flex items-center gap-3 p-4">
-          <Skeleton className="w-12 h-12 rounded-avatar bg-white/[0.06]" />
-          <div className="flex-1 space-y-2">
-            <Skeleton className="h-4 w-32 bg-white/[0.06]" />
-            <Skeleton className="h-3 w-48 bg-white/[0.06]" />
-          </div>
-        </div>
-      ))}
-    </div>
-  );
-}
 
 export function ConversationItem({
   conversation,
@@ -1337,20 +1322,20 @@ export default function MessagesPage({ fullscreen: standalone = false, immersive
 
   const roomPane = fullscreen && selectedRoom ? (
     <div className="h-full overflow-hidden pt-1">
-      <Suspense fallback={<ConversationsSkeleton />}><RoomChatPane key={selectedRoom.id} community={selectedRoom} onBack={closeChat} /></Suspense>
+      <Suspense fallback={<ThreadLoading />}><RoomChatPane key={selectedRoom.id} community={selectedRoom} onBack={closeChat} /></Suspense>
     </div>
   ) : null;
   if (selectedRoom && !fullscreen) {
     return (
       <div style={keyboardStyle} className={`${mobileChatHeight} lg:h-[calc(100dvh-32px)] pt-1 pb-0 sm:pt-1 sm:pb-3 lg:pt-2 overflow-hidden`}>
-        <Suspense fallback={<ConversationsSkeleton />}><RoomChatPane key={selectedRoom.id} community={selectedRoom} onBack={closeChat} /></Suspense>
+        <Suspense fallback={<ThreadLoading />}><RoomChatPane key={selectedRoom.id} community={selectedRoom} onBack={closeChat} /></Suspense>
         {notesSheetHost}
       </div>
     );
   }
 
   const dmPane = fullscreen && selectedConversation && !showPublicChat ? (
-    <Suspense fallback={<ConversationsSkeleton />}>
+    <Suspense fallback={<ThreadLoading />}>
     <DirectMessageChat
       key={conversationIdentity(selectedConversation)}
       conversation={selectedConversation}
@@ -1371,7 +1356,7 @@ export default function MessagesPage({ fullscreen: standalone = false, immersive
     return (
       <>
       <div style={keyboardStyle} data-msg-phone-b={phonePill && !fullscreen ? '' : undefined} className={`${mobileChatHeight} lg:h-[calc(100dvh-32px)] pt-1 pb-0 sm:pt-1 sm:pb-3 lg:pt-2 overflow-hidden`}>
-        <Suspense fallback={<ConversationsSkeleton />}>
+        <Suspense fallback={<ThreadLoading />}>
         <DirectMessageChat
           /*
            * Keyed on WHO, not on the conversation id. A thread you have never
@@ -1867,7 +1852,7 @@ export default function MessagesPage({ fullscreen: standalone = false, immersive
             </>)}
 
             {/* Loading State */}
-            {inboxLoading && <ConversationsSkeleton />}
+            {inboxLoading && <InboxRows />}
 
             {/* Error State */}
             {inboxError && (

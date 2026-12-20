@@ -17,6 +17,11 @@ describe('menu groups', () => {
     expect(new Set(labels).size).toBe(labels.length);
   });
 
+  it('shows Stages in Create before searching', () => {
+    const create = groupMenuItems(NAV_ITEMS).find(group => group.id === 'create');
+    expect(create?.items).toContainEqual(expect.objectContaining({ label: 'Stages', path: '/stages' }));
+  });
+
   it('keeps Main to one 3x3 screen', () => {
     const main = groupMenuItems(NAV_ITEMS)[0];
     expect(main.id).toBe('main');

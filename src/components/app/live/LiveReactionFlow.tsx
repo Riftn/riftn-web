@@ -18,10 +18,12 @@ export interface SelfReaction {
   nonce: number;
 }
 
-export function LiveReactionFlow({ streamId, enabled, bottom = 24, self }: {
+export function LiveReactionFlow({ streamId, enabled, bottom = 24, self, feed = false }: {
   streamId?: string | null;
   enabled: boolean;
   bottom?: number;
+  /** Feed reactions stay inside their own video, even while the card moves. */
+  feed?: boolean;
   /**
    * The signed-in viewer's own reaction, played the instant they tap it.
    *
@@ -72,20 +74,14 @@ export function LiveReactionFlow({ streamId, enabled, bottom = 24, self }: {
     }, COMBO_GAP_MS);
   }, [self, launchReaction]);
 
-  // The lane stays in the picture as an empty anchor: it says where the
-  // emoji start and how far they climb. The emoji themselves draw on a layer
-  // outside the video, so the media box's rounded edge, the close button and
-  // the bottom controls can no longer cut them; they rise over all of it and
-  // drift lightly past the card's edge.
   const lane = useRef<HTMLDivElement>(null);
   const layer = useRef<HTMLDivElement>(null);
   const [host, setHost] = useState<{ el: HTMLElement; fixed: boolean } | null>(null);
-  const active = reactions.length > 0;
+  const active = !feed && reactions.length > 0;
 
   useLayoutEffect(() => {
     if (!active || !lane.current) { setHost(null); return; }
-    // Inside a full-screen viewer, draw in that viewer so the layer stays in
-    // its stacking order (under its sheets and menus). In the feed, the page.
+    // Dedicated players can fly to a counter outside the video.
     let el: HTMLElement | null = lane.current.parentElement;
     while (el && el !== document.body && getComputedStyle(el).position !== 'fixed') el = el.parentElement;
     setHost(el && el !== document.body ? { el, fixed: false } : { el: document.body, fixed: true });
@@ -95,11 +91,7 @@ export function LiveReactionFlow({ streamId, enabled, bottom = 24, self }: {
   // in the corner of the page.
   useLayoutEffect(() => {
     if (!host) return;
-    // Follows the lane when something could have moved it: a scroll (a feed
-    // carries the emoji with its card), a resize, or the lane itself changing
-    // size. It used to measure on every animation frame, and with the emoji
-    // writing their own styles each frame that forced a layout per frame over
-    // a playing video, which is what made the climb stutter.
+    // Reposition a detached player layer only when its anchor can move.
     let frame = 0;
     let last = '';
     const sync = () => {
@@ -122,8 +114,7 @@ export function LiveReactionFlow({ streamId, enabled, bottom = 24, self }: {
     const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(schedule);
     if (lane.current) observer?.observe(lane.current);
     if (!host.fixed) observer?.observe(host.el);
-    // A card can also move without a scroll (a banner above it opening); a
-    // slow check catches that without measuring every frame.
+    // Also cover layout shifts that don't fire scroll or resize.
     const slow = window.setInterval(schedule, 400);
     return () => {
       if (frame) cancelAnimationFrame(frame);
@@ -134,14 +125,28 @@ export function LiveReactionFlow({ streamId, enabled, bottom = 24, self }: {
     };
   }, [host]);
 
+  const particles = <>
+    {reactions.map(item => <ReactionParticleView key={item.id} item={item} lane={lane} still={!!reducedMotion} />)}
+    {combo && combo.n >= 2 && <ComboCount n={combo.n} on={combo.on} lane={lane} still={!!reducedMotion} />}
+  </>;
+
+  if (feed) {
+    // Clip at the picture, leaving room for the curve on either side of the lane.
+    return <div aria-hidden="true" data-live-reaction-layer className="pointer-events-none absolute inset-0 z-[9] overflow-hidden">
+      <div ref={lane} data-live-reaction-flow data-feed-lane className="absolute right-1"
+        style={{ bottom: `min(${bottom}px, 30%)`, width: REACTION_LANE_WIDTH, height: 'min(52%, 400px)' }}>
+        {particles}
+      </div>
+    </div>;
+  }
+
   return <>
     <div ref={lane} aria-hidden="true" data-live-reaction-flow className="pointer-events-none absolute right-1"
-      style={{ bottom, width: REACTION_LANE_WIDTH, height: `min(52%, 400px)` }} />
+      style={{ bottom, width: REACTION_LANE_WIDTH, height: 'min(52%, 400px)' }} />
     {host && createPortal(
       <div ref={layer} aria-hidden="true" data-live-reaction-layer
         className={`pointer-events-none left-0 top-0 ${host.fixed ? 'fixed z-40' : 'absolute z-[60]'}`}>
-        {reactions.map(item => <ReactionParticleView key={item.id} item={item} lane={lane} still={!!reducedMotion} />)}
-        {combo && combo.n >= 2 && <ComboCount n={combo.n} on={combo.on} lane={lane} still={!!reducedMotion} />}
+        {particles}
       </div>,
       host.el,
     )}
@@ -154,6 +159,13 @@ export function LiveReactionFlow({ streamId, enabled, bottom = 24, self }: {
  * broadcaster's own view) starts from the foot of the lane instead.
  */
 function launchPoint(lane: HTMLElement | null): FountainLane {
+  // A feed's action bar can sit below the picture or beside another live.
+  // Local CSS pixels stay aligned even when a carousel scales the card.
+  if (lane?.hasAttribute('data-feed-lane')) {
+    const w = lane.clientWidth || REACTION_LANE_WIDTH;
+    const h = lane.clientHeight;
+    return { w, h, fromX: w - 42, fromY: h };
+  }
   const box = lane?.getBoundingClientRect();
   const w = box?.width || REACTION_LANE_WIDTH;
   const h = box?.height || 300;

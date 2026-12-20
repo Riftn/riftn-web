@@ -8,7 +8,8 @@ import { CoAuthorInviteBanner } from '@/components/app/co-authors/CoAuthorInvite
 import { useRouteContentReady } from '@/hooks/use-route-content-ready';
 import { bindRetainedComments } from '@/lib/retained-post-surface';
 import More from '@/components/ui/cut-icons/more';
-import { PostPageLoading, QuietPostLoading } from '@/components/app/QuietPostLoading';
+import { LiveRoomLoading, PostPageLoading, QuietPostLoading } from '@/components/app/QuietPostLoading';
+import { opensLiveRoom } from '@/lib/live-room-route';
 /**
  * Single Post Page
  * ================
@@ -73,7 +74,7 @@ import { LazyQuizCard } from '@/components/app/quiz/LazyQuizCard';
 import { useStreamLiveStatus } from '@/hooks/use-stream-live-status';
 
 import { buildAvatarUrl, extractAvatarPath, buildImageUrl, buildFeedImageUrls, buildVideoUrl, buildHlsUrl } from '@/lib/media-url';
-import { extractReplayUrl, isReplayTruncated } from '@/lib/live-replay';
+import { extractReplayUrl, isReplayTruncated, replayRecordOf } from '@/lib/live-replay';
 import { hasStreamEnded, isStreamLive, streamRefreshInterval } from '@/lib/live-status';
 import { PageHeader } from '@/components/app/PageHeader';
 import { VideoCard } from '@/components/app/cards/VideoCard';
@@ -693,6 +694,7 @@ function toLiveStream(nft: DeHubNFT): LiveStream {
     playbackUrl: buildLivePlaybackUrl(nft),
     playbackUrls: buildLivePlaybackUrls(nft),
     replayUrl: extractReplayUrl(streamObj),
+    replayRecord: replayRecordOf(streamObj),
     replayTruncated: isReplayTruncated(streamObj),
     startedAt: streamObj?.startedAt || undefined,
     totalTips: streamObj?.totalTips ?? 0,
@@ -725,7 +727,7 @@ function LivePostWithStatus({ liveData, post, chatSlot, immersive }: { liveData:
     ...liveData,
     isLive: !hasStreamEnded((post as any).stream) && (liveData.isLive || !!isLiveFromSupabase),
   };
-  return <Suspense fallback={<QuietPostLoading />}><LiveStreamCard key={liveData.streamId ?? tokenId} stream={mergedStream} postPage chatSlot={chatSlot} immersive={immersive} /></Suspense>;
+  return <Suspense fallback={<LiveRoomLoading />}><LiveStreamCard key={liveData.streamId ?? tokenId} stream={mergedStream} postPage chatSlot={chatSlot} immersive={immersive} /></Suspense>;
 }
 
 /**
@@ -1185,7 +1187,7 @@ function SinglePostPageContent({ inOverlay = false, overrideId, detailsOnly = fa
     scrollDocumentTo(0);
   }, [id, inOverlay]);
 
-  const { data: post, isLoading } = useQuery({
+  const { data: post, isLoading, isFetching } = useQuery({
     queryKey: ['single-post', id],
     queryFn: async () => {
       // What we're already showing: the seed the feed card wrote on click, the
@@ -1251,7 +1253,7 @@ function SinglePostPageContent({ inOverlay = false, overrideId, detailsOnly = fa
       if (stream.tokenId != null && /^\d+$/.test(String(stream.tokenId))) {
         try {
           const post = await loadPost(String(stream.tokenId));
-          return { ...post, stream: { ...(post as any).stream, ...stream } } as DeHubNFT;
+          return { ...post, isLive: isStreamLive(stream), stream: { ...(post as any).stream, ...stream } };
         } catch {
           // Fall through to the stream-only shape below.
         }
@@ -1290,6 +1292,7 @@ function SinglePostPageContent({ inOverlay = false, overrideId, detailsOnly = fa
     // A stream that has not ended is never trusted from cache: reopening it or
     // coming back to the tab asks again, so an old "not live" answer can't stick.
     staleTime: (query) => {
+      if (!inOverlay && !detailsOnly && opensLiveRoom(location.pathname, location.state)) return 0;
       const stream = (query.state.data as any)?.stream;
       return stream && !hasStreamEnded(stream) ? 0 : 5 * 60 * 1000;
     },
@@ -1501,7 +1504,7 @@ function SinglePostPageContent({ inOverlay = false, overrideId, detailsOnly = fa
   }, [feedLookPhone]);
   const isImmersiveImage = !detailsOnly && isImagePost && isMobileView && !feedLookPhone;
   const swallowLayers = !inOverlay && contentType !== 'live' && (feedLookPhone || !isMobileView);
-  useEffect(() => {
+  useLayoutEffect(() => {
     const mark = isFullBleedLive ? 'data-immersive-live-mode' : ((isVideoPost && !feedLookPhone) || isImmersiveImage) ? 'data-immersive-video-mode' : null;
     if (mark) markBody(mark, true);
     return () => {
@@ -1836,6 +1839,9 @@ function SinglePostPageContent({ inOverlay = false, overrideId, detailsOnly = fa
   // Keep unresolved slugs and post data on the same quiet loading surface.
   // The generic feed card would flash its border and sidebars before the
   // player got to choose a layout, including on a hard refresh.
+  if (!detailsOnly && !inOverlay && isFetching && contentType !== 'live' && opensLiveRoom(location.pathname, location.state)) {
+    return <LiveRoomLoading />;
+  }
   if (!post && isLoading && !detailsOnly) {
     return <><SEOHead title="Riftn" noindex noCanonical /><PostPageLoading /></>;
   }

@@ -78,6 +78,7 @@ export const NAV_ITEMS: NavItem[] = [
   { icon: LayoutDashboard, label: 'Command', path: '/app/command-centre' },
   { icon: Wallet, label: 'Wallet', path: '/app/wallet' },
   { icon: CalendarDays, label: 'Events', path: '/app/events' },
+  { icon: Mic, label: 'Stages', path: '/stages' },
   { icon: Trophy, label: 'Leaderboard', path: '/app/leaderboard' },
   { icon: Lightbulb, label: 'Feature Requests', path: '/build' },
   { icon: MessageSquare, label: 'Feedback', path: '/feedback' },

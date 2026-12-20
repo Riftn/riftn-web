@@ -41,7 +41,7 @@ export const LiveShortTile = memo(function LiveShortTile({ stream, disabled, onO
       data-media-tile
       data-media-scrim
       data-live-short
-      onClick={() => (onOpen ? onOpen() : navigate(`/app/post/${stream.id}`, { state: { fromFeed: true } }))}
+      onClick={() => (onOpen ? onOpen() : navigate(`/app/post/${stream.id}`, { state: { fromFeed: true, liveRoom: true } }))}
       aria-label={t('liveStudio.vertical.watch', { name: stream.streamer })}
       className="relative aspect-[9/16] overflow-hidden rounded-xl bg-zinc-900 text-left"
     >

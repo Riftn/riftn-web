@@ -31,7 +31,7 @@ export function useLiveRoomSwipe(enabled: boolean, streamId: string | undefined,
     switching.current = true;
     navigate(`/app/post/${destination}`, {
       replace: true,
-      state: { fromFeed: state?.fromFeed === true, liveControlsHidden: controlsHidden },
+      state: { fromFeed: state?.fromFeed === true, liveRoom: true, liveControlsHidden: controlsHidden },
     });
     return 'moved';
   }, [canSwitchRoom, navigate, roomIndex, rooms, state]);

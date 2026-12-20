@@ -7,6 +7,7 @@
 
 import type { DmVideoOptions } from '@/lib/dm-video-options';
 import { destructFromChoice, type DmDestructChoice } from '@/lib/dm-destruct';
+import { deletedDmLine, deleteDmLines } from '@/lib/dm-deletion';
 import { useContext, useEffect, useRef, useReducer, useCallback, useMemo, useSyncExternalStore } from 'react';
 import { useLocation } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient, useInfiniteQuery } from '@tanstack/react-query';
@@ -569,7 +570,7 @@ export function useMessages(conversationId: string | null) {
             (!!incomingAddress && !!ownAddress && incomingAddress === ownAddress) ||
             (!!incomingUserId && !!ownUserId && incomingUserId === ownUserId);
 
-          const normalizedMsg: DmMessage = {
+          const normalizedMsg: DmMessage = msg.isDeleted ? deletedDmLine(msg) : {
             ...msg,
             conversation: dmId || conversationId,
             // Keep explicit author so downstream read-receipt logic works reliably.
@@ -583,12 +584,11 @@ export function useMessages(conversationId: string | null) {
 
           if (existingIdx >= 0) {
             // Update in place (e.g. media upload completed — merge mediaUrls, uploadStatus)
-            const merged = {
-              ...mergeDmLine(firstItems[existingIdx], normalizedMsg),
+            newPages[0].items[existingIdx] = mergeDmLine(firstItems[existingIdx], {
+              ...normalizedMsg,
               mediaUrls: (normalizedMsg.mediaUrls?.length ? normalizedMsg.mediaUrls : firstItems[existingIdx].mediaUrls) ?? [],
               uploadStatus: normalizedMsg.uploadStatus ?? firstItems[existingIdx].uploadStatus,
-            };
-            newPages[0].items[existingIdx] = merged;
+            });
           } else {
             // Reconcile optimistic temp message (same sender + type + content within short window)
             // so we don't briefly render duplicates (temp + server copy).
@@ -673,7 +673,7 @@ export function useMessages(conversationId: string | null) {
           const pages = old.pages.map((page: any) => ({
             ...page,
             items: page.items.map((m: DmMessage) =>
-              m._id === (data.messageId ?? data._id)
+              !m.isDeleted && m._id === (data.messageId ?? data._id)
                 ? {
                     ...m,
                     content,
@@ -699,22 +699,18 @@ export function useMessages(conversationId: string | null) {
     });
 
     const unsubDelete = onDmDeleteMessage((data) => {
+      const id = data.messageId ?? data._id;
+      if (!id || (data.dmId && data.dmId !== conversationId)) return;
+      const ids = new Set([id]);
+      const opened = data.marker && data.destruct ? data.destruct : undefined;
+      const remove = !!data.forMe || (data.reason === 'destruct' && !opened);
       queryClient.setQueryData(
         messagesKeys.messages(conversationId),
         (old: any) => {
           if (!old?.pages) return old;
-          const id = data._id ?? data.messageId;
           const pages = old.pages.map((page: any) => ({
             ...page,
-            // Deleted for me: gone from this chat. For everyone: the line says so.
-            items: data.forMe
-              ? page.items.filter((m: DmMessage) => m._id !== id)
-              : page.items.map((m: DmMessage) => (m._id === id
-                ? (data.marker && data.destruct
-                  // An opened view-once / on-open photo: the file goes, an "Opened" pill stays.
-                  ? { ...m, isDeleted: true, content: '', mediaUrls: [], encMedia: undefined, destruct: data.destruct }
-                  : { ...m, isDeleted: true, content: '' })
-                : m)),
+            items: deleteDmLines(page.items, ids, remove, opened),
           }));
           return { ...old, pages };
         }
@@ -771,7 +767,7 @@ export function useMessages(conversationId: string | null) {
           const pages = old.pages.map((page: any) => ({
             ...page,
             items: page.items.map((m: DmMessage) =>
-              m._id === message._id ? { ...mergeDmLine(m, message), mediaUrls: message.mediaUrls ?? m.mediaUrls, uploadStatus: message.uploadStatus ?? m.uploadStatus } : m
+              m._id === message._id ? mergeDmLine(m, { ...message, mediaUrls: message.mediaUrls ?? m.mediaUrls, uploadStatus: message.uploadStatus ?? m.uploadStatus }) : m
             ),
           }));
           return { ...old, pages };
@@ -1001,6 +997,8 @@ export function discardFailedSend(queryClient: ReturnType<typeof useQueryClient>
  * a bare sender never replaces a full one.
  */
 export function mergeDmLine(prev: DmMessage, next: DmMessage): DmMessage {
+  if (prev.isDeleted) return prev;
+  if (next.isDeleted) return deletedDmLine(next);
   const merged = { ...prev, ...next };
   const bare = (sender?: DmMessage['sender']) => !sender || (!sender.address && !sender.username && !sender.displayName);
   if (bare(next.sender) && !bare(prev.sender)) merged.sender = { ...prev.sender, ...(next.sender?._id ? { _id: next.sender._id } : {}) };
