@@ -313,6 +313,8 @@ export interface VideoItem extends BaseFeedItem {
   isLiveNow?: boolean;
   /** Cached MongoDB stream ID for live post navigation */
   liveStreamId?: string;
+  /** The stream record's recording/timing fields, for an ended live's replay state. */
+  liveReplayRecord?: { recording?: unknown; endedAt?: string; updatedAt?: string; startedAt?: string };
   /** Soundtrack URL (plays over the video via synced audio overlay) */
   soundtrackUrl?: string;
   /** Soundtrack display title */
@@ -426,6 +428,8 @@ export interface ImagePost extends BaseFeedItem {
  */
 export interface LiveStream extends BaseFeedItem {
   articleSlug?: string;
+  /** The stream record's recording/timing fields, for an ended live's replay state. */
+  replayRecord?: { recording?: unknown; endedAt?: string; updatedAt?: string; startedAt?: string };
   externalHls?: string;
   liveStatus?: string;
   type: 'live';

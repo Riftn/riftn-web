@@ -1,4 +1,4 @@
-import type { Flight, Point } from './flight';
+import { nextStep, type Flight, type Point } from './flight';
 
 const circle = 2 * Math.PI;
 
@@ -15,7 +15,6 @@ export function createPainter(canvas: HTMLCanvasElement, redraw: () => void) {
     x: Math.random(), y: Math.random(), z: .3 + Math.random() * .7,
   }));
   let width = 0, height = 0;
-  let facing = 1;
   let burst: { at: number; cell: Point; color: string } | null = null;
 
   function resize() {
@@ -100,7 +99,7 @@ export function createPainter(canvas: HTMLCanvasElement, redraw: () => void) {
     // Paint a second copy only where the sprite crosses an edge.
     const wrap = (x: number, y: number, draw: (x: number, y: number) => void) => {
       const mx = x < cell * 1.5 ? width : x > width - cell * 1.5 ? -width : 0;
-      const my = y < cell ? height : y > height - cell ? -height : 0;
+      const my = y < cell * 1.5 ? height : y > height - cell * 1.5 ? -height : 0;
       draw(x, y);
       if (mx) draw(x + mx, y);
       if (my) draw(x, y + my);
@@ -127,7 +126,17 @@ export function createPainter(canvas: HTMLCanvasElement, redraw: () => void) {
     }
 
     const [vx, vy] = g.dir;
-    if (vx) facing = vx;
+    const next = nextStep(g);
+    if (next.tangled && !g.shield) {
+      const [col, row] = next.head;
+      ctx.save();
+      ctx.strokeStyle = '#ff685c';
+      ctx.lineWidth = Math.max(2, cell * .09);
+      ctx.beginPath();
+      ctx.arc((col + .5) * dx, (row + .5) * dy, cell * .46, 0, circle);
+      ctx.stroke();
+      ctx.restore();
+    }
     wrap(points[0][0], points[0][1], (x, y) => {
       ctx.save();
       ctx.translate(x, y);
@@ -139,23 +148,24 @@ export function createPainter(canvas: HTMLCanvasElement, redraw: () => void) {
         star(Math.cos(t * 3) * cell * .7, Math.sin(t * 3) * cell * .7, cell * .19, '#ffdf70');
       }
       ctx.save();
-      ctx.scale(facing, 1);
-      ctx.rotate(vy * .43 + Math.sin(t * 6) * .035);
+      // Keep the nose inside the leading square, including on vertical runs.
+      if (vx < 0) ctx.scale(-1, 1);
+      else if (vy) ctx.rotate(vy * Math.PI / 2);
       if (sleigh.naturalWidth) {
-        ctx.drawImage(sleigh, -cell * 1.05, -cell * .56, cell * 2.04, cell * 1.08);
-        dot(cell * .79, -cell * .03, cell * .12, '#ff55385e');
-        dot(cell * .79, -cell * .03, cell * .045, '#ffdfc1');
+        ctx.drawImage(sleigh, -cell * .96, -cell * .39, cell * 1.46, cell * .78);
+        dot(cell * .36, 0, cell * .12, '#ff55385e');
+        dot(cell * .36, 0, cell * .045, '#ffdfc1');
       } else dot(0, 0, cell * .44, '#ef4144');
       ctx.restore();
-      // A small heading mark is especially useful on vertical turns.
-      ctx.rotate(Math.atan2(vy, vx));
-      ctx.strokeStyle = '#eaffff';
+      // Preview the buffered turn before the next step commits.
+      ctx.rotate(Math.atan2(next.dir[1], next.dir[0]));
+      ctx.strokeStyle = next.tangled && !g.shield ? '#ff685c' : '#eaffff';
       ctx.lineWidth = Math.max(1.6, cell * .065);
       ctx.lineJoin = 'round';
       ctx.beginPath();
-      ctx.moveTo(cell * .94, -cell * .13);
-      ctx.lineTo(cell * 1.07, 0);
-      ctx.lineTo(cell * .94, cell * .13);
+      ctx.moveTo(cell * .54, -cell * .13);
+      ctx.lineTo(cell * .67, 0);
+      ctx.lineTo(cell * .54, cell * .13);
       ctx.stroke();
       ctx.restore();
     });

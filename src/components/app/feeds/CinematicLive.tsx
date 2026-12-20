@@ -142,7 +142,7 @@ export function CinematicLive({ streams, isLoading, tvChannels, emptyState, show
   const [gameId, setGameId] = useState<string | null>(null);
   const game = LIVE_GAMES.find((g) => g.id === gameId) || null;
 
-  const openStream = (stream: LiveStream) => navigate(`/app/post/${stream.id}`, { state: { fromFeed: true } });
+  const openStream = (stream: LiveStream) => navigate(`/app/post/${stream.id}`, { state: { fromFeed: true, liveRoom: true } });
 
   // One ring per creator who is on air right now.
   const liveCreators = useMemo(() => {

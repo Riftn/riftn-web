@@ -19,7 +19,7 @@ import { getNFTInfo } from '@/lib/api/dehub/feed';
 import { useFeedFrameAspect } from '@/hooks/use-feed-frame-aspect';
 import { useIsDesktopViewport } from '@/hooks/use-is-desktop';
 import { fitReplayPoster, rememberVideoAspect, streamPostAspect, THIN_MIN_RATIO, useMediaAspect } from '@/hooks/use-media-aspect';
-import { extractReplayUrl } from '@/lib/live-replay';
+import { useLiveReplay } from '@/hooks/use-live-replay';
 import { SEEK_JUMP_SECONDS } from '@/lib/video-hold-gestures';
 import { useLiveTapGestures, type LiveSeekFlash } from '@/hooks/use-live-tap-gestures';
 import { useFeedPlaybackAllowed, useLivePlaybackAllowed, visualActivity } from '@/lib/visual-activity';
@@ -320,9 +320,11 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
   // A replay is saved a minute or so after the End button. A card loaded in
   // that gap (the creator's own profile, straight after ending) used to sit on
   // the cover for good; the late recording now swaps in without a reload.
-  const [lateReplay, setLateReplay] = useState<string | undefined>();
+  const [lateReplay, setLateReplay] = useState<{ url: string; truncated?: boolean } | undefined>();
   const stream = useMemo(
-    () => (lateReplay && !streamProp.replayUrl ? { ...streamProp, replayUrl: lateReplay } : streamProp),
+    () => (lateReplay && !streamProp.replayUrl
+      ? { ...streamProp, replayUrl: lateReplay.url, replayTruncated: !!lateReplay.truncated }
+      : streamProp),
     [streamProp, lateReplay],
   );
   const streamMomentTokenId = getStreamMomentTokenId(stream);
@@ -505,26 +507,18 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
   // The room says it is over: show the ended state now, not on the next refetch.
   useEffect(() => { if (broadcastEnded) setStreamEnded(true); }, [broadcastEnded]);
   const replayTokenId = stream.tokenId;
-  const waitingForReplay = streamEnded && !stream.replayUrl && !!replayTokenId && !stream.isPPV && !stream.isLocked;
+  // Paid and locked streams keep their gate: only a viewer who already holds
+  // access asks for the record, and the record answers as that viewer.
+  const replayAllowed = (!stream.isPPV && !stream.isLocked) || !!stream.isUnlocked || !!stream.isOwner;
+  const replay = useLiveReplay({
+    tokenId: replayAllowed ? replayTokenId : undefined,
+    stream: stream.replayRecord,
+    ended: streamEnded && !stream.replayUrl,
+    liveUrls: stream.playbackUrls ?? [stream.playbackUrl],
+  });
   useEffect(() => {
-    if (!waitingForReplay) return;
-    let cancelled = false;
-    let tries = 0;
-    let timer: number | undefined;
-    const check = async () => {
-      tries += 1;
-      try {
-        const nft = await getNFTInfo(String(replayTokenId));
-        const url = extractReplayUrl((nft as { stream?: unknown })?.stream);
-        if (cancelled) return;
-        if (url) { setLateReplay(url); return; }
-      } catch { /* try again on the next beat */ }
-      // About five minutes: a replay that is not ready by then is not coming.
-      if (!cancelled && tries < 20) timer = window.setTimeout(check, 15000);
-    };
-    timer = window.setTimeout(check, 5000);
-    return () => { cancelled = true; if (timer) window.clearTimeout(timer); };
-  }, [waitingForReplay, replayTokenId]);
+    if (replay?.phase === 'ready' && replay.url) setLateReplay({ url: replay.url, truncated: replay.truncated });
+  }, [replay?.phase, replay?.url, replay?.truncated]);
   // The viewer's own thumb, played on tap rather than on the echo — see
   // LiveReactionFlow's `self`. The room still gets theirs off the broadcast.
   const [selfReaction, setSelfReaction] = useState<SelfReaction | null>(null);
@@ -2708,6 +2702,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
              black frame. */
           <LiveEndedMedia
             thumbnail={stream.thumbnail}
+            replay={replay?.phase}
             // A status that is not live but not ended either (the post is out
             // before ingest connects, or the broadcaster is reconnecting) is
             // re-read every few seconds and flips back on its own; calling it

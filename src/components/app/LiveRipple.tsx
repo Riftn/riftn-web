@@ -40,7 +40,7 @@ export function LiveRipple({ children, ids = [], live, size = 'md', orbit = fals
     if (!path || window.location.pathname === path) return;
     event.preventDefault();
     event.stopPropagation();
-    navigate(path, { state: { fromFeed: true } });
+    navigate(path, { state: { fromFeed: true, liveRoom: target?.kind === 'stream' } });
   };
 
   // align-top: an inline box sits on the text baseline, so around a photo

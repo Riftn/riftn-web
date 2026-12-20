@@ -1,4 +1,5 @@
 import { cdnImageSrcSet } from '@/lib/media-url';
+import { InboxRows } from './chat/ChatLoading';
 /** Route fallbacks reserve space for the page chrome and its first content. */
 import { Skeleton } from '@/components/ui/skeleton';
 import '@/styles/home-skeleton.css';
@@ -402,7 +403,7 @@ export function SeededProfileSkeleton() {
 export function MessagesSkeleton() {
   return (
     <div className="h-full p-3 sm:p-4">
-      <div data-page-bento data-glass-loading-surface className="w-full h-[calc(100dvh-120px)] lg:h-[calc(100dvh-32px)] bg-zinc-900 rounded-2xl flex flex-col overflow-hidden">
+      <div data-page-bento data-bento-flat data-msg-cards data-glass-loading-surface className="w-full h-[calc(100dvh-120px)] lg:h-[calc(100dvh-32px)] rounded-2xl flex flex-col overflow-hidden">
         {/* Header */}
         <div className="p-4">
           <div className="flex items-center justify-between mb-4">
@@ -416,10 +417,8 @@ export function MessagesSkeleton() {
           <Skeleton className={`h-10 w-full rounded-xl ${SK}`} />
         </div>
 
-        {/* Conversation list — the bento above is full-height, so the mark
-            centres in the remaining space rather than needing its own box. */}
-        <div className="flex-1 min-h-0 flex items-center justify-center">
-          <ContentLoader minHeight="100%" />
+        <div data-chat-list-scroll className="flex-1 min-h-0 overflow-hidden">
+          <InboxRows />
         </div>
       </div>
     </div>

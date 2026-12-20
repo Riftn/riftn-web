@@ -242,7 +242,7 @@ function FeedSearchResultsGrid({ tab, query, extras }: { tab: FeedSearchTab; que
     if (feed.hasNextPage && !feed.isFetchingNextPage) void feed.fetchNextPage();
   }, items.length > 0);
 
-  const open = (item: UnifiedFeedItem) => navigate(`/app/post/${item.tokenId}`, { state: { fromFeed: true } });
+  const open = (item: UnifiedFeedItem) => navigate(`/app/post/${item.tokenId}`, { state: { fromFeed: true, ...(item.postType === 'live' && { liveRoom: true }) } });
   const feedLabel = [...FEED_TABS, TEXT_FEED_TAB].find((t) => t.value === tab)?.label ?? '';
   // Loading means "nothing to show yet for these words": while the next words
   // are on their way the previous results stay up, dimmed.

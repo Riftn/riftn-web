@@ -156,7 +156,7 @@ html[data-theme='glass'][data-theme] :is([data-feed-item], [data-page-bento], [d
   box-shadow: var(--glass-edge) !important;
 }
 @supports (backdrop-filter: blur(1px)) {
-  html[data-theme='glass'][data-theme] :is([data-feed-item], [data-page-bento], [data-side-panel], [data-story-tile]):not([data-bento-flat]):not(:has([data-page-bento])):not([data-keep-dark]):not(#_):not(#_):not(#_) {
+  html[data-theme='glass'][data-theme] :is([data-feed-item], [data-page-bento], [data-side-panel], [data-story-tile]:not([data-avatars-only] > *)):not([data-bento-flat]):not(:has([data-page-bento])):not([data-keep-dark]):not(#_):not(#_):not(#_) {
     background-color: var(--glass-pane) !important;
   }
   html[data-theme='glass'][data-theme] [data-sidebar-glass-surface] > [data-sidebar-glass-backdrop]:not(#_):not(#_) { background: var(--glass-pane); }

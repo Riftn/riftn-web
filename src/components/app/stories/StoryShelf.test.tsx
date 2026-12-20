@@ -6,7 +6,7 @@ import { useStoriesStore } from '@/store/storiesStore';
 import { setActivityBarHidden, setActivityItemsHidden } from '@/lib/activity-shelf-preferences';
 
 vi.mock('@/hooks/use-game-lobbies', () => ({ useGameLobbies: () => [] }));
-const prefs = vi.hoisted(() => ({ storiesEnabled: true, hiddenBadge: false }));
+const prefs = vi.hoisted(() => ({ storiesEnabled: true, hiddenBadge: false, extra: 0 }));
 const actions = vi.hoisted(() => ({ openLive: vi.fn(), mute: vi.fn(), block: vi.fn() }));
 vi.mock('@/hooks/use-mute-author', () => ({ useMuteAuthor: () => ({ muteAuthor: actions.mute }) }));
 vi.mock('@/hooks/use-block-author', () => ({ useBlockAuthor: () => ({ blockAuthor: actions.block }) }));
@@ -33,12 +33,37 @@ vi.mock('@/hooks/use-story-shelf', () => ({
       { status: 'ready', type: 'video', mediaUrl: '/private.mp4', posterUrl: '/mature.jpg', isMature: true },
       { id: 'clip', status: 'ready', type: 'video', mediaUrl: '/clip.mp4', posterUrl: '/opening.jpg' },
     ],
-  }] } }),
+  }, ...Array.from({ length: prefs.extra }, (_, i) => ({
+    author: { address: 'friend' + i, username: 'friend' + i },
+    items: [{ id: 'photo' + i, status: 'ready', type: 'photo', mediaUrl: '/photo.jpg' }],
+  }))] } }),
 }));
 
 // The context menu is code-split; load it once so the first menu test does not
 // race a cold import against findByRole's one-second wait on slow machines.
 beforeAll(() => import('./ActivityShelfMenu'));
+
+it('counts visible creators and live tiles, excluding Create, and restores pills at six', () => {
+  prefs.storiesEnabled = true;
+  prefs.extra = 4;
+  try {
+    const view = render(<StoryShelf />);
+    const row = () => screen.getByRole('group', { name: 'Activity' });
+    expect(row()).toHaveAttribute('data-up', '6');
+    expect(row()).not.toHaveAttribute('data-avatars-only');
+    prefs.extra = 5;
+    view.rerender(<StoryShelf />);
+    expect(row()).toHaveAttribute('data-avatars-only');
+    expect(row().querySelectorAll('[data-story-tile]')).toHaveLength(7);
+    expect(row().querySelector('[data-kind="create"]')).toBeNull();
+    expect(screen.getByRole('button', { name: 'River Song' })).toBeTruthy();
+    prefs.extra = 4;
+    view.rerender(<StoryShelf />);
+    expect(row()).not.toHaveAttribute('data-avatars-only');
+  } finally {
+    prefs.extra = 0;
+  }
+});
 
 it('keeps Moment media off the shelf, opens Moments on tap, and keeps lives when Stories are hidden', () => {
   prefs.storiesEnabled = true;

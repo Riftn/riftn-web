@@ -5,6 +5,7 @@ import { useIsMobile } from '@/hooks/use-mobile';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ScrollerLive } from './ScrollerLive';
+import { StoryShelf } from '../stories/StoryShelf';
 import Bell from '@/components/ui/cut-icons/alerts';
 import Bookmark from '@/components/ui/cut-icons/save';
 import House from '@/components/ui/cut-icons/home';
@@ -101,6 +102,13 @@ function ScrollerSource({ following, postType, choose, showFilters, openLive }: 
   const mobile = useIsMobile();
   const [compact, setCompact] = useState(false);
   const followFeed = () => select(true);
+  const [activityOpen, setActivityOpen] = useState(false);
+  const pressFollowing = () => following ? setActivityOpen(open => !open) : followFeed();
+  const activity = following && activityOpen && (
+    <div className="scroller-activity" data-shorts-scrollable data-no-swipe>
+      <StoryShelf />
+    </div>
+  );
   const liveButton = (
     <button className="scroller-live-entry" onClick={openLive} aria-label={t('arcade.goLive.live')}>
       <span>{t('arcade.goLive.live')}</span>
@@ -129,7 +137,10 @@ function ScrollerSource({ following, postType, choose, showFilters, openLive }: 
   ] as const;
   const categories = (
     <div className="scroller-categories" data-shorts-scrollable data-no-swipe>
-      <button aria-pressed={following} onClick={followFeed}>{t('filters.following', 'Following')}</button>
+      <button aria-pressed={following} aria-expanded={following ? activityOpen : undefined} onClick={pressFollowing}>
+        {t('filters.following', 'Following')}
+        {following && <span className="scroller-activity-label">{t('nav.activity', 'Activity')} {activityOpen ? '−' : '+'}</span>}
+      </button>
       <div className="scroller-category-track" ref={rail}>
         {types.slice(1).map(([type, label]) => (
           <button key={type} aria-pressed={!following && postType === type} onClick={() => select(false, type)}>{t(label)}</button>
@@ -159,7 +170,7 @@ function ScrollerSource({ following, postType, choose, showFilters, openLive }: 
       <button onClick={() => select(false)} aria-pressed={!following && postType === 'all'} title={t('filters.forYou')} aria-label={t('filters.forYou')}>
         <House /><span>{t('filters.forYou')}</span>
       </button>
-      <button onClick={followFeed} aria-pressed={following} title={t('filters.following')} aria-label={t('filters.following')}>
+      <button onClick={pressFollowing} aria-expanded={following ? activityOpen : undefined} aria-pressed={following} title={t('filters.following')} aria-label={t('filters.following')}>
         <Following /><span>{t('filters.following')}</span>
       </button>
       {links.map(([path, Icon, label]) => (
@@ -169,12 +180,13 @@ function ScrollerSource({ following, postType, choose, showFilters, openLive }: 
         <User /><span>{t('nav.login')}</span>
       </button>}
     </nav>
-    <div className="scroller-head scroller-desktop-categories" onPointerDown={e => e.stopPropagation()}>{categories}</div>
+    <div className="scroller-head scroller-desktop-categories" onPointerDown={e => e.stopPropagation()}>{categories}{activity}</div>
   </>) : (
     <div className="scroller-head" data-no-swipe data-shorts-scrollable onPointerDown={e => e.stopPropagation()}>
       {liveButton}
       {categories}
       <button aria-label={t('nav.explore')} onClick={() => navigate('/app/explore')}><Search /></button>
+      {activity}
     </div>
   );
   const options = (

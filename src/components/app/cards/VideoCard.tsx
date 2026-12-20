@@ -153,6 +153,8 @@ import { openQuoteComposer } from '@/features/post/lib/quote-composer';
 import { TipModalLazy as TipModal } from '../modals/TipModalLazy';
 import { CommentsWrapper } from './CommentsWrapper';
 import { LiveEndedMedia } from './LiveEndedMedia';
+import type { ReplayPhase } from '@/lib/live-replay';
+import { useLiveReplayItem } from './live-replay-item';
 import { LiveAudienceProfileContext, usePreviewAudienceProfile } from '../live/live-audience-profile';
 // Lazy: only a live post ever renders it, and a static import would put the
 // preview (and its HLS glue) in the boot path for every card.
@@ -824,6 +826,10 @@ interface VideoCardProps {
   deferMediaOnBoot?: boolean;
   /** Square and wide landing videos keep their identity above the player. */
   firstFeedPost?: boolean;
+  /** Ended live with no playable replay yet: what to say instead of controls. */
+  replayPhase?: ReplayPhase;
+  /** Lets the card flip a live post to its replay state when the room ends. */
+  onLiveEnded?: () => void;
 }
 
 /** Seconds from a `?t=` link, or null when there is none worth seeking to. */
@@ -849,7 +855,7 @@ function WideRailsRow({ enabled, rails, panel, children }: { enabled: boolean; r
   );
 }
 
-const VideoCardBody = memo(function VideoCard({ video, postPage = false, postCreator, onBack, isImmersive = false, disableAutoplay = false, hideActions = false, playAudioInline = false, aboveFold = false, deferMediaOnBoot = false, firstFeedPost = false, onOpenComments, onPostPlayback }: VideoCardProps) {
+const VideoCardBody = memo(function VideoCard({ video, postPage = false, postCreator, onBack, isImmersive = false, disableAutoplay = false, hideActions = false, playAudioInline = false, aboveFold = false, deferMediaOnBoot = false, firstFeedPost = false, onOpenComments, onPostPlayback, replayPhase, onLiveEnded }: VideoCardProps) {
   const { previewHandoff, openAudienceProfile } = usePreviewAudienceProfile(
     video.id, video.title, video.creatorUsername ? `@${video.creatorUsername}` : video.channel, video.channelAvatar,
   );
@@ -2300,7 +2306,7 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, postCre
     }
     cacheVideoForNavigation(queryClient, video);
     noteProfileFeedOpen(profileFeed, video.id);
-    navigate(`/app/post/${video.articleSlug || video.id}`, { state: { fromFeed: true } });
+    navigate(`/app/post/${video.articleSlug || video.id}`, { state: { fromFeed: true, ...(video.isLivePost && { liveRoom: true }) } });
   }, [navigate, queryClient, video, mediaAspect, isPPVLocked, profileFeed, contentWarning.hidden, contentWarning.reveal, shortsEnabled, postPage]);
   const openPost = useVideoCardOpen({
     mediaRef: containerRef,
@@ -2343,7 +2349,9 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, postCre
     setTimeout(() => { speedHoldReleaseRef.current = false; }, 400);
   }, []);
 
+  const tapLayer = useRef<HTMLDivElement>(null);
   const tapGestures = useTapGestures({
+    feedbackLayer: tapLayer,
     onHoldStart: video.isAudio || liveFeedPreview ? undefined : startSpeedHold,
     onHoldEnd: endSpeedHold,
     postId: video.id,
@@ -2370,7 +2378,7 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, postCre
     if (showBountyDrawer || showPPVDrawer || showLockedDrawer || wasDrawerJustDismissed()) return;
     cacheVideoForNavigation(queryClient, video);
     noteProfileFeedOpen(profileFeed, video.id);
-    navigate(`/app/post/${video.articleSlug || video.id}`, { state: { fromFeed: true } });
+    navigate(`/app/post/${video.articleSlug || video.id}`, { state: { fromFeed: true, ...(video.isLivePost && { liveRoom: true }) } });
   };
 
   // A tap on the text opens the post page; links and "See more" keep
@@ -2878,6 +2886,9 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, postCre
         onBlur={() => setIsFocused(false)}
       >
         <div data-video-picture className={splitControls ? "absolute inset-x-0 top-0 bottom-[47px]" : "contents"}>
+        {!postPage && !isImmersive && !isFullscreen && !hideActions && !video.isAudio && !isContentGated && !liveFeedPreview && (
+          <div ref={tapLayer} aria-hidden="true" className="pointer-events-none absolute inset-0 z-30 overflow-hidden" />
+        )}
         {(wideAmbient || letterboxedFeed) && <WideAmbientFill videoRef={videoRef} thumbnail={thumbnail || undefined} live={ownsVideoElement} />}
         {/* Mature warning sits outermost: revealing it falls through to
             whatever gate the post actually has, rather than replacing it. */}
@@ -3180,6 +3191,7 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, postCre
                   controlsVisible={liveFeedPreview ? false : controlsVisible}
                   onToggleMute={toggleMute}
                   audienceHandoff={previewHandoff}
+                  onEnded={onLiveEnded}
                 />
               </Suspense>
             ) : (
@@ -3188,6 +3200,7 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, postCre
                  Never an empty black box. */
               <LiveEndedMedia
                 thumbnail={thumbnail}
+                replay={video.isLivePost ? replayPhase : undefined}
                 label={video.isLivePost ? _copy("copy.b8b7b20faac9", { defaultValue: "Live ended" }) : _copy("copy.ca1844969742", { defaultValue: "Unavailable" })}
               />
             )}
@@ -3362,7 +3375,7 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, postCre
             <MediaControlIcon icon={liveSoundOn ? Volume2 : VolumeX} plain />
           </button>
         )}
-        {!feedPreview && !volumeInRow && controlsVisible && !video.isAudio && !(video.isLivePost && video.isLiveNow) && (
+        {!feedPreview && !volumeInRow && controlsVisible && !video.isAudio && !(video.isLivePost && (video.isLiveNow || !video.videoUrl)) && (
           <div data-video-controls data-video-topbar="bare" className={cn("absolute right-2 top-1.5 flex items-center z-10", bareControls ? "gap-1" : "gap-2")}>
             {/* Hovering the speaker drops a slider for this video alone —
                 turning a loud clip down should not mean reaching for the system
@@ -3392,7 +3405,7 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, postCre
         {/* Keep the timeline mounted before metadata arrives. Lite mode starts
             from the centered Play button; seeking enables once the length is
             known. Audio posts and live streams own their transport. */}
-        {!feedPreview && !video.isAudio && !(video.isLivePost && video.isLiveNow) && (
+        {!feedPreview && !video.isAudio && !(video.isLivePost && (video.isLiveNow || !video.videoUrl)) && (
           <div data-video-controls data-video-control-strip={splitControls || undefined} data-no-swipe data-controls-hidden={!controlsVisible ? "true" : undefined} data-video-scrubber={bareControls ? 'line' : undefined} className={cn("absolute bottom-0 left-0 right-0 z-10", bareControls ? "pb-1.5" : "px-2 pb-3 pt-6 bg-gradient-to-t from-black/80 to-transparent", bareControls && overlayControls && "pt-8 bg-gradient-to-t from-black/60 to-transparent")}>
 
             {bareControls && <div data-video-scrub-surface className="absolute bottom-0 left-0 right-0 h-16 touch-pan-y" />}
@@ -4270,7 +4283,7 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, postCre
                   onClick={() => {
                     setShowBountyDrawer(false);
                     cacheVideoForNavigation(queryClient, video);
-                    navigate(`/app/post/${video.articleSlug || video.id}`, { state: { fromFeed: true } });
+                    navigate(`/app/post/${video.articleSlug || video.id}`, { state: { fromFeed: true, ...(video.isLivePost && { liveRoom: true }) } });
                   }}
                 >
                   <span className="block text-center text-white text-sm font-medium">
@@ -4370,12 +4383,13 @@ function AudioStudioPlaceholder() {
 
 export const VideoCard = memo(function FilteredVideoCard(props: VideoCardProps) {
   const { video } = props;
+  const replay = useLiveReplayItem(video);
   return (
     <KeywordFilterGate
       texts={[video.title, video.description, video.spoilerText, ...(video.mediaDescriptions ?? [])]}
       authorId={video.creatorId}
     >
-      <VideoCardBody {...props} />
+      <VideoCardBody {...props} video={replay.video} replayPhase={replay.replayPhase} onLiveEnded={replay.onLiveEnded} />
     </KeywordFilterGate>
   );
 });

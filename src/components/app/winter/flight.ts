@@ -80,14 +80,21 @@ export function placeGift(g: Flight, random = Math.random) {
   return free.length ? free[Math.floor(random() * free.length)] : null;
 }
 
-export function advance(g: Flight) {
-  if (!g.gift) return 'win';
-  g.dir = g.queue.shift() || g.dir;
-  const head = move(g, g.body[0], g.dir);
-  const pickup = same(head, g.gift);
+export function nextStep(g: Flight) {
+  const dir = g.queue[0] ?? g.dir;
+  const head = move(g, g.body[0], dir);
   const hit = g.body.findIndex(cell => same(head, cell));
   // The end of the train vacates its square on this step.
   const tangled = hit !== -1 && hit < g.body.length - 1;
+  return { dir, head, hit, tangled };
+}
+
+export function advance(g: Flight) {
+  if (!g.gift) return 'win';
+  const { dir, head, hit, tangled } = nextStep(g);
+  g.queue.shift();
+  g.dir = dir;
+  const pickup = same(head, g.gift);
   if (tangled && !g.shield) return 'crash';
 
   g.previous = g.body;

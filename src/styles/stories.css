@@ -45,6 +45,17 @@ html:is([data-theme='light'], [data-system-tone='light']) [data-story-shelf] {
   --st-shelf-outline: rgb(113 113 122 / 0.24);
 }
 [data-story-shelf]::-webkit-scrollbar { display: none; }
+html [data-story-shelf][data-avatars-only] > [data-story-tile] {
+  flex: 0 0 46px;
+  justify-content: center;
+  padding: 0;
+  border: none;
+  background: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+html [data-story-shelf][data-avatars-only] :is([data-st-text], [data-st-fill]) { display: none; }
 
 /* Slim pills: Create is an outlined + key, then one pill per live or person
    (face, name, one line). Pills share the row's width, so 1 to 3 up never

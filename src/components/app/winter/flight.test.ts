@@ -1,9 +1,20 @@
 import { describe, expect, it } from 'vitest';
-import { advance, directions, orient, placeGift, steer, swipe, takeOff, type Flight } from './flight';
+import { advance, directions, nextStep, orient, placeGift, steer, swipe, takeOff, type Flight } from './flight';
 
 const { up, down, left, right } = directions;
 
 describe('Santa Dash', () => {
+  it('previews a buffered turn across the seam without consuming it', () => {
+    const g = takeOff(false);
+    g.body = [[1, 0], [0, 0], [0, 22], [1, 22]];
+    steer(g, up);
+    expect(nextStep(g)).toMatchObject({ head: [1, 22], tangled: false });
+    expect(g.queue).toEqual([up]);
+    g.body.push([2, 22]);
+    expect(nextStep(g).tangled).toBe(true);
+    expect(advance(g)).toBe('crash');
+  });
+
   it('starts with a reachable gift and awards exactly one point and one sack', () => {
     for (const wide of [true, false]) for (const dir of [up, down, left, right]) {
       const flight = takeOff(wide, dir);

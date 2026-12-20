@@ -7733,6 +7733,14 @@ html:is([data-theme="light"], [data-system-tone="light"]) :is(
 .stake-gloss { animation: stake-gloss 700ms cubic-bezier(.65,0,.35,1) 120ms both; }
 @media (prefers-reduced-motion: reduce) { .stake-gloss { animation: none; opacity: 0; } }
 
+/* Keep touch scrolling in themed drawers and Radix viewports. Only the
+   desktop layout with a fine pointer gets visible scrollbars. */
+@media not all and (min-width: 1024px) and (pointer: fine) {
+  * { scrollbar-width: none !important; }
+  *::-webkit-scrollbar { display: none !important; }
+  [data-scroll-area-bar] { display: none !important; }
+}
+
 /* Desktop page scroll bar: a slim white handle on a black track at the right
    edge, so the feed can be dragged up and down with the mouse. Desktop only
    (wide screen + mouse); phones and touch screens keep no scroll bar. */

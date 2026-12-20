@@ -96,6 +96,8 @@ interface LiveFeedPreviewProps {
   controlsVisible?: boolean;
   onToggleMute?: (event: React.MouseEvent) => void;
   audienceHandoff?: Ref<PreviewAudienceHandoff>;
+  /** The room said the broadcast is over. The card swaps to its replay state. */
+  onEnded?: () => void;
 }
 
 /** A negotiated session that never delivers a frame is the worst case. */
@@ -127,7 +129,7 @@ function mayPlayNow(el: HTMLVideoElement, muted: boolean): boolean {
   return visualActivity.isFeedPlaybackAllowed() || isVideoInPictureInPicture(el) || (!muted && visualActivity.isLivePlaybackAllowed());
 }
 
-export function LiveFeedPreview({ eager = false, urls, thumbnail, className, fallbackLabel, muted = true, controlsVisible = false, onToggleMute, streamId, streamStatus, creatorId, isOwner, selfReaction, onViewerCount, audienceHandoff, onAspectChange }: LiveFeedPreviewProps) {
+export function LiveFeedPreview({ eager = false, urls, thumbnail, className, fallbackLabel, muted = true, controlsVisible = false, onToggleMute, streamId, streamStatus, creatorId, isOwner, selfReaction, onViewerCount, audienceHandoff, onAspectChange, onEnded }: LiveFeedPreviewProps) {
   const { t: _copy } = _useCopy();
   const { pathname } = useLocation();
   const videoRef = useRef<HTMLVideoElement | null>(null);
@@ -157,6 +159,9 @@ export function LiveFeedPreview({ eager = false, urls, thumbnail, className, fal
   const [playing, setPlaying] = useState(false);
   const [loading, setLoading] = useState(false);
   const { broadcastPaused, broadcastEnded, waitingTooLong } = useLivePlaybackFeedback(streamId, loading, visible && !postOpen, streamStatus);
+  const onEndedRef = useRef(onEnded);
+  onEndedRef.current = onEnded;
+  useEffect(() => { if (broadcastEnded) onEndedRef.current?.(); }, [broadcastEnded]);
   const statusText = Boolean(broadcastPaused || (paused && playing) || waitingTooLong || failed);
   const statusUp = Boolean(loading || statusText);
   const broadcastPausedRef = useRef(broadcastPaused);
@@ -536,7 +541,7 @@ export function LiveFeedPreview({ eager = false, urls, thumbnail, className, fal
         onEnded={() => { setPaused(true); setPlaying(false); setLoading(false); }}
       />
       {liveBadge}
-      <LiveReactionFlow streamId={streamId} enabled={visible && !postOpen} self={selfReaction} bottom={56} />
+      <LiveReactionFlow feed streamId={streamId} enabled={visible && !postOpen} self={selfReaction} bottom={56} />
       {visible && !postOpen && (
         <div role={statusUp ? 'status' : undefined} aria-label={!statusUp ? undefined : statusText ? (broadcastPaused || (paused && playing) ? _copy("copy.91b75d1b48f9", { defaultValue: "Live paused" }) : _copy("copy.510db6ad26be", { defaultValue: "Waiting for live video" })) : _copy("copy.dc380888c4e2", { defaultValue: "Loading" })} className="absolute inset-0 pointer-events-none flex items-center justify-center">
           {statusText && <span className="rounded-xl bg-black/75 px-4 py-2 text-sm text-white">{broadcastPaused || (paused && playing) ? _copy("copy.91b75d1b48f9", { defaultValue: "Live paused" }) : _copy("copy.510db6ad26be", { defaultValue: "Waiting for live video" })}</span>}

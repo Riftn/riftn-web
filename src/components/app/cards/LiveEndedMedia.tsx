@@ -18,6 +18,8 @@ import { useTranslation as _useCopy } from 'react-i18next';
 import Radio from "@/components/ui/cut-icons/live";
 
 import { cn } from '@/lib/utils';
+import type { ReplayPhase } from '@/lib/live-replay';
+import { useReplayLabel } from './replay-label';
 import { cdnImage, deviceWidth, isMdUp } from '@/lib/media-url';
 
 // Tileable grayscale noise, ~200 bytes. stitchTiles keeps the tile seamless.
@@ -43,10 +45,17 @@ interface LiveEndedMediaProps {
    * already carries the state.
    */
   hideBadge?: boolean;
+  /**
+   * Where the replay stands. Overrides the label: "Preparing replay…" while
+   * the capture processes, and a plain answer once it is known that none is
+   * coming. `ready` never reaches here — the card plays it instead.
+   */
+  replay?: ReplayPhase;
 }
 
+
 /** Animated TV-snow screen shown when there's no usable cover image. */
-function TvStatic({ label }: { label: string }) {
+function TvStatic({ label, busy }: { label: string; busy?: boolean }) {
   // The snow is an infinite steps() animation — several of these can sit in a
   // LiveFeed grid, repainting forever even when scrolled away or on a hidden
   // cached page. Pause the animation whenever the element isn't on screen.
@@ -88,7 +97,7 @@ function TvStatic({ label }: { label: string }) {
         <div className="w-11 h-11 rounded-xl bg-black/50 backdrop-blur-md border border-white/15 flex items-center justify-center">
           <Radio className="w-5 h-5 text-white/70" />
         </div>
-        <span className="text-white/80 text-xs font-medium tracking-wide drop-shadow">
+        <span role={busy ? 'status' : undefined} className="text-white/80 text-xs font-medium tracking-wide drop-shadow">
           {label}
         </span>
       </div>
@@ -102,16 +111,19 @@ export function LiveEndedMedia({
   className,
   rounded = 'rounded-lg',
   hideBadge = false,
+  replay,
 }: LiveEndedMediaProps) {
   const { t: _copy } = _useCopy();
-  const label = labelProp ?? _copy("copy.b8b7b20faac9", { defaultValue: "Live ended" });
+  const replayLabel = useReplayLabel(replay);
+  const label = replayLabel ?? labelProp ?? _copy("copy.b8b7b20faac9", { defaultValue: "Live ended" });
+  const busy = replay === 'pending';
   const [imgFailed, setImgFailed] = useState(false);
   useEffect(() => setImgFailed(false), [thumbnail]);
 
   const showCover = !!thumbnail && !imgFailed;
 
   return (
-    <div data-media-scrim={showCover || undefined} className={cn('absolute inset-0 overflow-hidden bg-black', rounded, className)}>
+    <div data-media-scrim={showCover || undefined} data-replay-phase={replay} className={cn('absolute inset-0 overflow-hidden bg-black', rounded, className)}>
       {showCover ? (
         <>
           <img
@@ -131,17 +143,17 @@ export function LiveEndedMedia({
           <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent" />
           {/* "Live ended" badge — top-left, so a past live is never mistaken
               for a still-live or still-loading card */}
-          {hideBadge ? null : (
+          {hideBadge && !replayLabel ? null : (
             <div data-keep-dark className="absolute top-2 left-2 flex items-center gap-1.5 bg-black/50 backdrop-blur-md border border-white/15 rounded-lg px-2 py-1">
               <Radio className="w-3 h-3 text-white/70" />
-              <span className="text-white/80 text-[10px] font-semibold uppercase tracking-wide">
+              <span role={busy ? 'status' : undefined} className="text-white/80 text-[10px] font-semibold uppercase tracking-wide">
                 {label}
               </span>
             </div>
           )}
         </>
       ) : (
-        <TvStatic label={label} />
+        <TvStatic label={label} busy={busy} />
       )}
     </div>
   );
