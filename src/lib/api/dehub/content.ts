@@ -43,6 +43,7 @@ export interface MintPostParams {
   minterAddress: string;
   /** Made in the NFT market's Create tab: an NFT, never shown as a post. */
   nftOnly?: boolean;
+  creationKind?: 'nft' | 'fraction';
   /**
    * Live posts only. 'livepeer' reports that this browser probed the
    * self-hosted ingest and could not reach it (some ISPs null-route the
@@ -269,6 +270,7 @@ export async function mintPost(
   }
   if (params.nftOnly) {
     formData.append('nftOnly', 'true');
+    if (params.creationKind) formData.append('creationKind', params.creationKind);
   }
 
   if (params.externalHls) formData.append('externalHls', params.externalHls);

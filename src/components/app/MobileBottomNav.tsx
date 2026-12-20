@@ -638,7 +638,7 @@ export function MobileBottomNav() {
                   )}
                   style={{ ...drag.style, width: '20%', scrollSnapAlign: media && index % 5 === 0 ? 'start' : undefined }}
                 >
-                  <div data-nav-glyph className="relative w-5 h-5 md:w-6 md:h-6">
+                  <div data-nav-glyph data-own-avatar={media && isAuthenticated && id === PROFILE_ID ? 'profile-tab' : undefined} className="relative w-5 h-5 md:w-6 md:h-6">
                     {item.label === 'Home' && isHomeRefreshing ? (
                       <Loader2 className="w-5 h-5 md:w-6 md:h-6 animate-spin drop-shadow-[0_0_12px_rgba(255,255,255,0.9)]" />
                     ) : media ? (

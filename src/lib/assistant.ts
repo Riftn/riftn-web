@@ -38,7 +38,7 @@ export const ASSISTANT_AVATAR = assistantAvatar;
  * `@dehub` was a second trigger and is not one any more — it is a real user's
  * handle, so tagging that person made the bot answer instead of them.
  */
-export const ASSISTANT_MENTION = /(?:^|[^a-z0-9_])@assistant(?![a-z0-9_])/i;
+export const ASSISTANT_MENTION = /(?:^|[^a-z0-9_])@(?:assistant(?![a-z0-9_])|grok(?![a-z0-9_-]))/i;
 
 export function isAssistantAddress(address?: string | null): boolean {
   return !!address && address.toLowerCase() === ASSISTANT_ADDRESS.toLowerCase();

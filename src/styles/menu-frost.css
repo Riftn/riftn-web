@@ -1,29 +1,53 @@
-/* Frost-over material for the phone menu sheet ([data-menu-frost]) on the
-   canvas themes.
+/* The phone menu is one glass surface, including its footer and safe area.
+   Paint on the moving sheet itself so the first frame already has blur. */
+[data-menu-glass] {
+  --menu-solid: #151820;
+  --menu-tint: rgb(12 16 26 / 0.72);
+}
+html[data-theme='winter'] [data-menu-glass] {
+  --menu-solid: #16344d;
+  --menu-tint: rgb(9 36 61 / 0.7);
+}
+html[data-theme='hazy'] [data-menu-glass] { --menu-tint: rgb(24 14 40 / 0.72); }
+html[data-theme='osaka'] [data-menu-glass] { --menu-tint: rgb(22 10 28 / 0.72); }
+html[data-theme='jungle'] [data-menu-glass] { --menu-tint: rgb(8 22 14 / 0.72); }
+html[data-colourful] [data-menu-glass] { --menu-tint: rgb(26 20 70 / 0.74); }
+html:is([data-theme='light'], [data-system-tone='light']) [data-menu-glass] {
+  --menu-tint: rgb(248 250 255 / 0.82);
+  --menu-solid: #f8faff;
+}
 
-   The Winter sheet has a solid base. Other canvas sheets start clear.
-   Its glass is the MenuFrost layer behind the content (blur + tint ramped in
-   JS, plus a canvas of the theme's material), so it starts clear and frosts
-   over. System, Light and Colourful keep their own looks.
-
-   Theme sheets style [data-vaul-drawer] with many id
-   escalators; the :not(#_) run here outranks them. */
-
-/* Keep the feed hidden even before the animated frost mounts. */
-html[data-theme='winter'] [data-vaul-drawer][data-menu-frost] {
-  --menu-sheet-base: #16344d;
+/* Keep other overlays and the desktop rail independent of the menu. */
+html[data-theme]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-vaul-drawer][data-menu-glass] {
+  background: var(--menu-solid) !important;
+  isolation: isolate;
+}
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  html[data-theme]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-vaul-drawer][data-menu-glass] {
+    background: linear-gradient(165deg, rgb(255 255 255 / .16), rgb(255 255 255 / .04) 18%, rgb(255 255 255 / .02) 70%, rgb(255 255 255 / .09)), var(--menu-tint) !important;
+    -webkit-backdrop-filter: blur(36px) saturate(155%) !important;
+    backdrop-filter: blur(36px) saturate(155%) !important;
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / .32), inset 0 0 0 1px rgb(255 255 255 / .10) !important;
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  html[data-theme]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-vaul-drawer][data-menu-glass] {
+    background: var(--menu-solid) !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+}
+html[data-theme]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-vaul-drawer][data-menu-glass] [data-menu-footer] {
+  background: transparent !important;
+  border-top: 0 !important;
+  box-shadow: none !important;
 }
 
 /* ---- The sheet: 34px top corners, bleeds to the edges. ---- */
 html[data-theme][data-theme]:is([data-theme='glass'], [data-theme='cosmic'], [data-theme='hazy'], [data-theme='swarms'], [data-theme='lavalamp'], [data-theme='winter'], [data-theme='war'], [data-theme='osaka'], [data-theme='jungle'], [data-theme='island'], [data-theme='hacker'], [data-theme='horror']):not([data-system-tone='light']):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_)
   [data-vaul-drawer][data-menu-frost] {
-  background: var(--menu-sheet-base, transparent) !important;
-  background-image: none !important;
-  -webkit-backdrop-filter: none !important;
-  backdrop-filter: none !important;
   border: 0 !important;
   outline: 0 !important;
-  box-shadow: none !important;
   border-radius: 34px 34px 0 0 !important;
   left: 0 !important;
   right: 0 !important;
@@ -36,7 +60,7 @@ html[data-theme][data-theme]:is([data-theme='glass'], [data-theme='cosmic'], [da
 /* vaul paints an ::after below the sheet (inherit background) for overscroll. */
 html[data-theme][data-theme]:is([data-theme='glass'], [data-theme='cosmic'], [data-theme='hazy'], [data-theme='swarms'], [data-theme='lavalamp'], [data-theme='winter'], [data-theme='war'], [data-theme='osaka'], [data-theme='jungle'], [data-theme='island'], [data-theme='hacker'], [data-theme='horror']):not([data-system-tone='light']):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_)
   [data-vaul-drawer][data-menu-frost]::after {
-  background: var(--menu-sheet-base, transparent) !important;
+  background: inherit !important;
   box-shadow: none !important;
   border: 0 !important;
 }
@@ -98,12 +122,6 @@ html[data-theme][data-theme]:is([data-theme='glass'], [data-theme='cosmic'], [da
   :is([data-menu-frost], [data-menu-frost-preview]) :is([data-menu-tile], [data-menu-folder])::before {
   display: none !important;
 }
-/* The footer keeps its place but loses the hairline above it. */
-html[data-theme][data-theme]:is([data-theme='glass'], [data-theme='cosmic'], [data-theme='hazy'], [data-theme='swarms'], [data-theme='lavalamp'], [data-theme='winter'], [data-theme='war'], [data-theme='osaka'], [data-theme='jungle'], [data-theme='island'], [data-theme='hacker'], [data-theme='horror']):not([data-system-tone='light']):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_)
-  :is([data-menu-frost], [data-menu-frost-preview]) [data-menu-footer] {
-  border-top-color: transparent !important;
-}
-
 /* War keeps its square corners. */
 html[data-theme][data-theme][data-theme='war']:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_)
   [data-vaul-drawer][data-menu-frost] {
