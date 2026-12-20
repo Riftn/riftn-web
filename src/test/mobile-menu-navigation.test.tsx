@@ -56,6 +56,8 @@ function Harness() {
 }
 
 beforeEach(() => {
+  // jsdom has no hit testing for the dialog scroll watchdog.
+  document.elementFromPoint ??= () => null;
   vi.clearAllMocks();
   counts.dm = 0;
   counts.publicChat = 0;
@@ -127,6 +129,7 @@ describe('mobile menu dismissal', () => {
     try {
       act(() => { expect(grid?.[0].onDropOutside?.('nav.profile', 20, 20)).toBe(true); });
       expect(readMenuFavorites()).toEqual(['nav.profile']);
+      expect(screen.queryByRole('dialog')).toBeNull();
       expect(favorites.getAttribute('aria-selected')).toBe('false');
       fireEvent.click(favorites);
       expect(favorites.getAttribute('aria-selected')).toBe('true');
@@ -134,6 +137,23 @@ describe('mobile menu dismissal', () => {
       document.elementsFromPoint = original;
       act(() => { writeMenuFavorites([]); });
     }
+  });
+
+  it.each([false, true])('opens the Favorites editor only from its pencil (populated: %s)', async (populated) => {
+    localStorage.removeItem('menu-layout');
+    writeMenuFavorites(populated ? ['nav.profile'] : []);
+    await mount();
+    fireEvent.click(await screen.findByRole('tab', { name: 'nav.groups.favorites' }));
+    expect(screen.queryByRole('dialog')).toBeNull();
+    const pencil = screen.getByRole('button', { name: 'nav.favoritesEdit' });
+    expect(pencil.textContent).toBe('');
+    fireEvent.click(pencil);
+    const editor = await screen.findByRole('dialog', { name: 'nav.favoritesEdit' });
+    const profile = editor.querySelector('[data-menu-favorite-toggle="nav.profile"]');
+    expect(profile?.getAttribute('aria-pressed')).toBe(String(populated));
+    fireEvent.click(screen.getByText('common.done'));
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    act(() => { writeMenuFavorites([]); });
   });
 
   it('shows Main when profile hydration empties Favorites while the menu is open', async () => {
