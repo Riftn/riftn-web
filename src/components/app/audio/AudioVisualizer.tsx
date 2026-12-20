@@ -1271,6 +1271,52 @@ export function AudioVisualizer({
   const displayRatio = scrubRatio ?? playedRatio;
   const displayTime = scrubRatio !== null ? scrubRatio * duration : currentTime;
   const isEffectivelyMuted = muted || selfMuted || volume === 0;
+  const [volumeOpen, setVolumeOpen] = useState(false);
+  const volumeVisible = showVolume && volumeOpen;
+  const volumeTrigger = useRef<HTMLButtonElement>(null);
+  const volumePanel = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    if (!volumeVisible) return;
+    // Radix hides its thumb until it has measured the track.
+    const frame = requestAnimationFrame(() => {
+      volumePanel.current?.querySelector<HTMLElement>('input[type="range"], [role="slider"]')?.focus({ preventScroll: true });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [volumeVisible]);
+
+  function closeVolumeOnEscape(event: React.KeyboardEvent) {
+    if (event.key !== 'Escape' || !volumeOpen) return;
+    event.stopPropagation();
+    setVolumeOpen(false);
+    volumeTrigger.current?.focus();
+  }
+
+  const volumeGlyph = (Icon: typeof Volume2) => studioLayout ? <Icon /> : <MediaControlIcon icon={Icon} />;
+  const volumeButton = (
+    <button type="button" ref={volumeTrigger} data-on-media data-audio-bare
+      className="shrink-0 w-8 h-8 flex items-center justify-center"
+      aria-label={_copy('copy.b10fb966d720', { defaultValue: 'Volume' })}
+      aria-expanded={volumeVisible} onKeyDown={closeVolumeOnEscape}
+      onClick={() => setVolumeOpen(open => !open)}>
+      {volumeGlyph(volumeOpen ? ChevronDown : isEffectivelyMuted ? VolumeX : Volume2)}
+    </button>
+  );
+  const muteButton = (
+    <button type="button" data-on-media data-audio-bare
+      className="shrink-0 w-8 h-8 flex items-center justify-center"
+      aria-label={isEffectivelyMuted ? _copy('copy.ce4ee4efc5e3', { defaultValue: 'Unmute' }) : _copy('copy.8dd6857baf02', { defaultValue: 'Mute' })}
+      onKeyDown={closeVolumeOnEscape}
+      onClick={() => {
+        const next = !isEffectivelyMuted;
+        if (!next && volume === 0) setVolume(0.8);
+        setSelfMuted(next);
+        videoPlaybackManager.globalMuted = next;
+        onMuteChange?.(next);
+      }}>
+      {volumeGlyph(isEffectivelyMuted ? VolumeX : Volume2)}
+    </button>
+  );
+
 
   const stopBubble = (e: React.SyntheticEvent) => e.stopPropagation();
 
@@ -1318,14 +1364,15 @@ export function AudioVisualizer({
           {showStylePicker && <StudioStylePicker style={style} onPick={setStyle} title={t('creator.style', { defaultValue: 'Style' })} hue={hue} theme={theme} seed={seed} />}
           {popoutTrack && <button type="button" data-audio-lyrics-toggle aria-label={t('audioPost.lyrics')} aria-pressed={showLyrics} data-active={showLyrics || undefined} onClick={() => setShowLyrics(v => !v)}><MicVocal /></button>}
           {popoutTrack && <button type="button" aria-label={isPoppedOut ? t('audioPost.closeCornerPlayer') : t('audioPost.popOut')} onClick={handlePopOut}><PictureInPicture2 /></button>}
-          {showVolume && <button type="button" aria-label={isEffectivelyMuted ? _copy('copy.ce4ee4efc5e3', { defaultValue: 'Unmute' }) : _copy('copy.8dd6857baf02', { defaultValue: 'Mute' })} onClick={() => { const next = !isEffectivelyMuted; if (!next && volume === 0) setVolume(.8); setSelfMuted(next); videoPlaybackManager.globalMuted = next; onMuteChange?.(next); }}><Volume2 /></button>}
+          {showVolume && volumeButton}
           {onFullscreen && <button type="button" aria-label={isFullscreen ? _copy('copy.37fd4e355ba3', { defaultValue: 'Exit fullscreen' }) : _copy('copy.c461dbb2bab7', { defaultValue: 'Fullscreen' })} onClick={onFullscreen}><Maximize /></button>}
-          {(showVolume || showStylePicker) && <div data-audio-studio-levels>
+          {(volumeVisible || showStylePicker) && <div data-audio-studio-levels>
             {showStylePicker && <input type="range" min="0" max="360" value={hue} aria-label={_copy('copy.89a167dad6da', { defaultValue: 'Visualizer colour' })} onChange={e => setHue(Number(e.target.value))} data-audio-hue {...hueHold} />}
-            {showVolume && <div data-audio-studio-volume style={{ '--volume-fill': isEffectivelyMuted ? 0 : volume } as React.CSSProperties}>
+            {volumeVisible && <div ref={volumePanel} onKeyDown={closeVolumeOnEscape} data-audio-studio-volume style={{ '--volume-fill': isEffectivelyMuted ? 0 : volume } as React.CSSProperties}>
               <input {...volumeHold} aria-label={_copy('copy.b10fb966d720', { defaultValue: 'Volume' })} type="range" min="0" max="100" value={isEffectivelyMuted ? 0 : Math.round(volume * 100)} onChange={e => { const value = Number(e.target.value); setVolume(value / 100); setSelfMuted(value === 0); videoPlaybackManager.globalMuted = value === 0; onMuteChange?.(value === 0); }} />
               <VolumeSoundCue level={isEffectivelyMuted ? 0 : volume} active={isPlaying && !isEffectivelyMuted} trackHeight={8} thumbRadius={7.5} />
             </div>}
+            {volumeVisible && muteButton}
           </div>}
       </div>
     </div>
@@ -1405,31 +1452,13 @@ export function AudioVisualizer({
                 onClick={stopBubble}
                 onPointerDown={stopBubble}
               >
-                <button
-                  type="button"
-                  data-on-media
-                  data-audio-bare
-                  aria-label={isEffectivelyMuted ? _copy("copy.ce4ee4efc5e3", { defaultValue: "Unmute" }) : _copy("copy.8dd6857baf02", { defaultValue: "Mute" })}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    if (!isEffectivelyMuted) { setSelfMuted(true); videoPlaybackManager.globalMuted = true; onMuteChange?.(true); return; }
-                    setSelfMuted(false);
-                    videoPlaybackManager.globalMuted = false;
-                    onMuteChange?.(false);
-                    // Unmuting a slider dragged to zero has to put the level back,
-                    // or the icon flips and the track stays silent.
-                    if (volume === 0) setVolume(0.8);
-                  }}
-                  className="shrink-0 w-8 h-8 flex items-center justify-center text-white/80 hover:text-white transition-colors"
-                >
-                  <MediaControlIcon icon={isEffectivelyMuted ? VolumeX : Volume2} />
-                </button>
+                {volumeButton}
                 {/* The fill is Slider's own Range, not a div sized to the value:
                     Radix insets the thumb by half its width so it never overhangs the
                     track, so a hand-painted fill and the thumb drift apart at both
                     ends. The Track clips the Range for us and leaves the thumb alone
                     — it is a sibling, not a child. */}
-                <div className="relative w-12 h-1.5">
+                {volumeOpen && <div ref={volumePanel} onKeyDown={closeVolumeOnEscape} className="relative w-12 h-1.5">
                   <Slider
                     value={[isEffectivelyMuted ? 0 : Math.round(volume * 100)]}
                     min={0}
@@ -1453,7 +1482,8 @@ export function AudioVisualizer({
                     )}
                   />
                   <VolumeSoundCue level={isEffectivelyMuted ? 0 : volume} active={isPlaying && !isEffectivelyMuted} trackHeight={6} thumbRadius={6} />
-                </div>
+                </div>}
+                {volumeOpen && muteButton}
               </div>
               )}
       </div>
