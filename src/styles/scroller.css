@@ -857,6 +857,7 @@ html[data-theme="scroller"][data-system-tone="light"]:not(#_):not(#_):not(#_):no
   & [data-bottom-nav] nav { border: none !important; }
   & [data-bottom-nav] a:not([data-nav-active]) :is(.scroller-label, svg) { color: #55555d !important; }
   & [data-bottom-nav] [data-nav-active] :is(.scroller-label, svg) { color: var(--scroller-ink) !important; }
+  & [data-bottom-nav] [data-nav-create] { border: 1px solid rgb(11 11 13 / 0.12) !important; }
   & [data-bottom-nav] [data-nav-create] svg { color: var(--scroller-ink-on) !important; }
   & [data-bottom-nav] :is([data-glass-indicator], [data-active="true"], [aria-current="page"]):not([data-nav-create]) { background: transparent !important; box-shadow: none !important; border-color: transparent !important; }
 
