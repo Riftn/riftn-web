@@ -41,7 +41,7 @@ import { StreamBotCommands } from './StreamBotCommands';
 import { UserMentionDropdown } from '@/components/app/mentions';
 import { useMention } from '@/hooks/use-mention';
 import { useDraft } from '@/hooks/use-draft';
-import { LiveChatFlowContext, LiveRoomOfflineContext, LiveWatchPanelContext, useLiveViewerActions } from '@/components/app/live/live-viewer-actions';
+import { LiveChatFlowContext, LiveRoomOfflineContext, LiveWatchPanelContext, ReplayChatOverlayContext, useLiveViewerActions } from '@/components/app/live/live-viewer-actions';
 import { PointsIcon } from '@/components/app/live/points/PointsIcon';
 import { GivePointsSheet, type GiveTarget } from '@/components/app/live/points/GivePointsSheet';
 import { useQuery as useGivingQuery } from '@tanstack/react-query';
@@ -264,6 +264,9 @@ export function LivePostChat({ tokenId, streamId: liveStreamId, totalViews, isOf
   const flow = useContext(LiveChatFlowContext);
   const overlay = overlayProp || !!flow;
   const isOffline = useContext(LiveRoomOfflineContext) ?? offlineProp;
+  const replayOverlay = useContext(ReplayChatOverlayContext);
+  const [chatCollapsed, setChatCollapsed] = useState(false);
+  const hideMessages = replayOverlay && chatCollapsed;
   // A mention notification names the line that tagged the reader.
   useFocusChatMessage();
   const { t: _copy } = _useCopy();
@@ -961,7 +964,7 @@ export function LivePostChat({ tokenId, streamId: liveStreamId, totalViews, isOf
       </div>
 
       {/* Pinned message banner (Telegram style) */}
-      {pinnedMessage && (
+      {!hideMessages && pinnedMessage && (
         <button
           onClick={() => scrollToMessage(pinnedMessage.id)}
           data-keep-dark={overlay ? '' : undefined}
@@ -1002,6 +1005,7 @@ export function LivePostChat({ tokenId, streamId: liveStreamId, totalViews, isOf
         {...messageHold}
         onScroll={onListScroll}
         className={cn(
+          hideMessages && 'hidden',
           'chat-text-zone overflow-y-auto overscroll-contain scrollbar-hide',
           overlay
             // The mask lives on the scroller, so the dissolve stays pinned to
@@ -1176,6 +1180,19 @@ export function LivePostChat({ tokenId, streamId: liveStreamId, totalViews, isOf
         )}
         <div ref={bottomRef} />
       </div>
+
+      {replayOverlay && (
+        <button
+          type="button"
+          aria-expanded={!chatCollapsed}
+          data-keep-dark=""
+          className="mb-1 flex min-h-11 shrink-0 items-center gap-2 self-start rounded-full bg-black/70 px-3 text-sm font-medium text-white"
+          onClick={() => setChatCollapsed(collapsed => !collapsed)}
+        >
+          <MessageSquare className="h-4 w-4" aria-hidden="true" />
+          {chatCollapsed ? t('stages.showChat', 'Show chat') : t('stages.hideChat', 'Hide chat')}
+        </button>
+      )}
 
       {/* Over the desktop picture the rewards strip would crowd out the lines;
           it stays in the full chat panel. */}

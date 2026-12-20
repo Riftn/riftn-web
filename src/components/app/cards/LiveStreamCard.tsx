@@ -78,7 +78,7 @@ import { LiveAudienceProfileContext } from '../live/live-audience-profile';
 import { PASS_THROUGH_STYLE, VERTICAL_FRAME_STYLE, VERTICAL_WINDOW_STYLE, verticalCropStyle, type VerticalCrop } from '@/lib/live-overlay/vertical-crop';
 import { LiveClearedLayer } from '../live/LiveClearedLayer';
 import { WatchDiscussion } from '@/components/app/post-stage/WatchDiscussion';
-import { LiveRoomOfflineContext, LiveWatchPanelContext, LiveViewerActionsProvider } from '../live/live-viewer-actions';
+import { LiveRoomOfflineContext, LiveWatchPanelContext, LiveViewerActionsProvider, ReplayChatOverlayContext } from '../live/live-viewer-actions';
 import { useLiveClip } from '../live/ClipButton';
 import { ReactingToChip } from '../remix/LazyReactionChips';
 import Scissors from '@/components/ui/cut-icons/trim';
@@ -3175,7 +3175,9 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
               )
             }
           >
-            {chatSlot}
+            <ReplayChatOverlayContext.Provider value={!!replayKey}>
+              {chatSlot}
+            </ReplayChatOverlayContext.Provider>
           </LiveViewerActionsProvider>
         </div>
       ) : (
