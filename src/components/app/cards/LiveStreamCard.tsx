@@ -18,7 +18,7 @@ import { lazy, Suspense, useState, useCallback, useRef, useEffect, useMemo } fro
 import { getNFTInfo } from '@/lib/api/dehub/feed';
 import { useFeedFrameAspect } from '@/hooks/use-feed-frame-aspect';
 import { useIsDesktopViewport } from '@/hooks/use-is-desktop';
-import { rememberVideoAspect, THIN_MIN_RATIO, useMediaAspect } from '@/hooks/use-media-aspect';
+import { fitReplayPoster, rememberVideoAspect, streamPostAspect, THIN_MIN_RATIO, useMediaAspect } from '@/hooks/use-media-aspect';
 import { extractReplayUrl } from '@/lib/live-replay';
 import { SEEK_JUMP_SECONDS } from '@/lib/video-hold-gestures';
 import { useLiveTapGestures, type LiveSeekFlash } from '@/hooks/use-live-tap-gestures';
@@ -73,7 +73,7 @@ import { useMediaVolume, setVolume as vpSetVolume } from '@/lib/video-preference
 import { CommentsWrapper } from './CommentsWrapper';
 import { LiveEndedMedia } from './LiveEndedMedia';
 import { StreamShopPinnedCard } from '../live/StreamShop';
-import { ImmersiveLiveChrome, LikesChip } from '../live/ImmersiveLiveChrome';
+import { ImmersiveLiveChrome } from '../live/ImmersiveLiveChrome';
 import { LiveAudienceProfileContext } from '../live/live-audience-profile';
 import { PASS_THROUGH_STYLE, VERTICAL_FRAME_STYLE, VERTICAL_WINDOW_STYLE, verticalCropStyle, type VerticalCrop } from '@/lib/live-overlay/vertical-crop';
 import { LiveClearedLayer } from '../live/LiveClearedLayer';
@@ -346,9 +346,6 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
     (visible.offsetTop > 1 || visible.height < (typeof window === 'undefined' ? 0 : window.innerHeight) - 40)
       ? { top: visible.offsetTop, bottom: 'auto', height: visible.height }
       : undefined;
-  // The chat is the post's only conversation, so on the page it starts open;
-  // the comment button still folds it away. Full-bleed keeps it open either
-  // way — it draws the room itself rather than through this.
   const [showComments, setShowComments] = useState(!!chatSlot);
   const { t } = useI18n();
   const navigate = useNavigate();
@@ -591,8 +588,8 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
   const setLiveVideoRef = useCallback((video: HTMLVideoElement | null) => {
     videoRef.current?.removeEventListener('resize', updatePortrait);
     videoRef.current = video;
-    if (immersive) video?.addEventListener('resize', updatePortrait);
-  }, [immersive, updatePortrait]);
+    if (immersive || postPage) video?.addEventListener('resize', updatePortrait);
+  }, [immersive, postPage, updatePortrait]);
   const playbackAllowed = useFeedPlaybackAllowed();
   // The live itself keeps playing with the tab in the background or the
   // window unfocused (see lib/live-background); only a call or leaving the
@@ -756,9 +753,20 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
   // column instead of running under it.
   const chatBeside = !immersive && isFullscreen && fullscreenChat && !!chatSlot;
   const watchRoom = !!postPage && !immersive && !!chatSlot;
-  const roomOpen = watchRoom && showComments && !chatBeside;
+  const pinnedChat = watchRoom && desktop && !!stream.isLive && !streamEnded && !portraitLive;
+  const roomOpen = watchRoom && (pinnedChat || showComments) && !chatBeside;
   const roomMediaKey = replayKey ?? (stream.isLive && !streamEnded ? `live:${stream.streamId ?? stream.id}` : undefined);
-  const toggleRoom = () => setShowComments(open => !open);
+  const toggleRoom = () => {
+    if (!pinnedChat) return setShowComments(open => !open);
+    containerRef.current?.closest('[data-watch-body]')?.querySelector<HTMLTextAreaElement>(
+      '[data-watch-discussion] textarea'
+    )?.focus({ preventScroll: true });
+  };
+  const caption = stream.title?.trim();
+  const automatic = [stream.creatorUsername, stream.streamer].some(name =>
+    name && caption?.toLowerCase() === name.trim().replace(/^@/, '').toLowerCase() + ' is live'
+  );
+  const displayTitle = watchRoom && automatic ? '' : caption;
   // Records the view once the player has been on screen long enough to mean it.
   const viewRef = useFeedViewTracking(stream.tokenId || stream.id);
   // Read here rather than below the presence hook: whether this viewer is the
@@ -2495,6 +2503,8 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
   // A contained landscape picture leaves half the spare height below it.
   // Limit the whole conversation, including the composer, to that band.
   const pictureRatio = streamEnded ? (replaySize?.key === replayKey ? replaySize?.ratio : 0) : liveRatio;
+  const coverAspect = watchRoom && replayKey && !pictureRatio ? streamPostAspect(replayKey) : measuredReplayAspect;
+  const fillReplayPoster = stream.thumbnail && !isFullscreen && fitReplayPoster(coverAspect, replayPlaying, replayClock?.position);
   const roomLimit = pictureRatio && pictureRatio > 1 && !cropToVertical && rotation === 'none'
     ? `clamp(7.5rem, calc(50% - ${50 / pictureRatio}vw - 6px), 45%)`
     : undefined;
@@ -2558,6 +2568,8 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
               }
             // On post pages the picture and chat share the same layout.
             // The feed keeps its independent replay aspect.
+            : watchRoom && replayKey && !pictureRatio && !isFullscreen
+              ? { aspectRatio: coverAspect }
             : inlineReplay && replayAspect < 1
               ? { aspectRatio: replayAspect, width: `min(100%, calc(75svh * ${replayAspect}))` }
               : replayKey && !watchRoom && !immersive && !isFullscreen ? { aspectRatio: replayAspect } : undefined
@@ -2614,7 +2626,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
             <video
               key={stream.replayUrl}
               ref={replayRef}
-              className="w-full h-full object-contain"
+              className={cn("w-full h-full", fillReplayPoster ? "object-cover" : "object-contain")}
               style={chatBeside ? CHAT_BESIDE_STYLE : undefined}
               src={stream.replayUrl}
               /* Controlled, like the live element beside it. Without this the
@@ -2705,7 +2717,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
               ref={setLiveVideoRef}
               className={cropToVertical ? 'object-cover' : cn('w-full h-full', coverPortrait ? 'object-cover' : 'object-contain')}
               style={cropToVertical ? verticalCropStyle(cropToVertical) : chatBeside ? CHAT_BESIDE_STYLE : undefined}
-              onLoadedMetadata={immersive ? updatePortrait : undefined}
+              onLoadedMetadata={immersive || postPage ? updatePortrait : undefined}
               autoPlay
               playsInline
               {...{"webkit-playsinline": ""}}
@@ -3002,14 +3014,6 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
           live={!!stream.isLive && !streamEnded}
           className={cn('absolute left-3 z-20 max-w-[70%]', immersive ? 'top-[max(6.5rem,calc(env(safe-area-inset-top)+6.5rem))]' : 'top-14')}
         />
-        {/* The desktop player's like counter, top-right like the phone's
-            beside the coins: reactions climb the lane below it and are
-            pulled into it. Inline and fullscreen alike. */}
-        {desktop && !immersive && stream.isLive && !streamEnded && (
-          <div data-live-likes-corner data-keep-dark className={cn('pointer-events-none absolute top-3 z-20', isFullscreen && fullscreenChat && chatSlot ? 'right-[calc(min(380px,40%)+0.75rem)]' : 'right-3')}>
-            <LikesChip count={liveTapCount} />
-          </div>
-        )}
         <LiveReactionFlow streamId={stream.streamId} enabled={!!stream.isLive && !streamEnded} bottom={immersive ? 100 : 56} self={selfReaction} />
         {/* Fullscreen chat, YouTube style: a column down the right edge. The
             chat under the card steps aside while this one is open, so the
@@ -3171,6 +3175,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
       ) : (
         <div className="min-w-0 pt-3" data-live-details>
           <ActionBar
+            liveLikeTotal={desktop && stream.isLive && !streamEnded ? liveTapCount : undefined}
             liveShare
             articleSlug={stream.articleSlug}
             visibility={stream.visibility}
@@ -3196,15 +3201,15 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
             onComment={toggleRoom}
             className="p-0 mb-2"
           />
-          <div data-live-title className="mt-1 flex items-start gap-3">
-            <h3 className="min-w-0 flex-1 text-white text-sm">{stream.title}</h3>
+          {(displayTitle || canAskToJoin) && <div data-live-title className="mt-1 flex items-start justify-end gap-3">
+            {displayTitle && <h3 className="min-w-0 flex-1 text-white text-sm">{displayTitle}</h3>}
             {canAskToJoin && (
               <Suspense fallback={null}>
                 <CoStreamAskButton streamId={stream.streamId} owner={stream.creatorId} className="-mt-1.5" />
               </Suspense>
             )}
-          </div>
-          <p className="text-zinc-500 text-xs mt-1">{stream.game}</p>
+          </div>}
+          {stream.game && (!watchRoom || stream.game !== caption) && <p className="text-zinc-500 text-xs mt-1">{stream.game}</p>}
           {stream.isQuotePost && (stream.quoteRevoked || !stream.quotedPost
             ? <RemovedQuoteNotice className="mt-2" />
             : <QuotedPostEmbed quotedPost={stream.quotedPost} quoteTokenId={stream.id} className="mt-2" />)}
@@ -3215,7 +3220,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
           same slot while they are on screen. The player stays mounted. */}
       {watchRoom ? (
         !chatBeside && (
-          <WatchDiscussion open={showComments} streamKey={roomMediaKey} label={t("copy.c4ea7311107b", "Live Chat")}>
+          <WatchDiscussion open={roomOpen} streamKey={roomMediaKey} label={t("copy.c4ea7311107b", "Live Chat")}>
             <LiveWatchPanelContext.Provider value={true}>
               {chatSlot}
             </LiveWatchPanelContext.Provider>

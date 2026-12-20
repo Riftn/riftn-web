@@ -215,6 +215,15 @@ const createSearchIndex = (): SearchIndex[] => {
       keywords: ['advertising', 'ads', 'campaigns', 'monetization', 'revenue', 'cpm', 'impressions', 'targeting']
     },
     {
+      id: 'advertise',
+      title: 'Advertise on Riftn',
+      content: 'Plan an ad budget and compare audience prices',
+      path: '/advertise',
+      category: 'Main',
+      type: 'page',
+      keywords: ['advertise', 'sponsored', 'budget', 'CPM', 'audience', 'planner']
+    },
+    {
       id: 'advertiser-dashboard',
       title: 'Advertiser Dashboard',
       content: 'Advertiser dashboard for managing campaigns, analytics, budget management, ad performance, campaign creation, ROI tracking',

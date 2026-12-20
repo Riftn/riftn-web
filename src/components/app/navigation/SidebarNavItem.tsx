@@ -42,7 +42,7 @@ export const NAV_LABEL_KEYS: Record<string, string> = {
   // keys the feed tabs already ship, so they arrive translated for free.
   Videos: 'feed.videos', Shorts: 'feed.shorts', Music: 'feed.music',
   'Live TV': 'nav.liveTv', 'Buy Tokens': 'nav.buyDhb', Bridge: 'nav.bridge', 'Top 100': 'nav.top100',
-  'AI Agents': 'nav.agents', Advertising: 'nav.advertising', Premium: 'nav.premium',
+  'AI Agents': 'nav.agents', 'Advertise on Riftn': 'ads.advertiseOnDehub', Advertising: 'nav.advertising', Premium: 'nav.premium',
   Pricing: 'nav.pricing', Creators: 'nav.creators', 'Get the App': 'nav.getTheApp', 'TV App': 'tvAppPage.getApp', Podcasters: 'podcastersPage.title',
   'Connect AI': 'nav.connectAi', 'Compare Riftn': 'nav.compareRiftn',
   Packs: 'creatorPacks.title', 'Public Chat': 'publicChat.title', Planned: 'planned.title',

@@ -6,6 +6,7 @@ const { chromium } = require('playwright');
 const browser = await chromium.launch();
 await fs.mkdir('performance-results', { recursive: true });
 const results = [];
+let profilePath;
 try {
   for (const device of ['desktop', 'phone']) {
     const context = await browser.newContext({
@@ -31,7 +32,9 @@ try {
       const version = await (await context.request.get('https://riftn.com/version.json')).json();
       const started = Date.now();
       await page.goto('https://riftn.com/app', { waitUntil: 'domcontentloaded' });
-      const author = page.getByRole('button', { name: /^View .+'s profile$/ }).first();
+      // The avatar opens the current Moment when one is available. The
+      // creator's handle always targets their profile, including on mobile.
+      const author = page.locator('button[data-opens-page]:enabled:visible').filter({ hasText: /^@\S+$/ }).first();
       await author.waitFor({ state: 'visible', timeout: 60000 });
       const feedVisibleMs = Date.now() - started;
       await page.waitForTimeout(4000);
@@ -97,6 +100,13 @@ try {
       await fs.writeFile(`performance-results/${device}-${visit}.cpuprofile`, JSON.stringify(profile));
       await fs.writeFile(`performance-results/${device}-${visit}-timeline.json`, JSON.stringify(timeline));
       await page.screenshot({ path: `performance-results/${device}-${visit}-scroll.png` });
+      // Scrolling as a guest can open the dismissible sign-in sheet. Wait
+      // for its exit before timing navigation, including the phone layout.
+      const login = page.locator('[data-login-modal]:visible').first();
+      if (await login.isVisible()) {
+        await page.keyboard.press('Escape');
+        await login.waitFor({ state: 'hidden', timeout: 5000 });
+      }
       await page.evaluate(() => { window.scrollTo(0, 0); document.body.scrollTop = 0; });
       // A concurrent production release can announce itself over the first
       // author's button. Dismiss the notice as a reader would before navigating.
@@ -104,9 +114,20 @@ try {
       for (const toast of await closeToast.all()) if (await toast.isVisible()) await toast.click();
       const navigationStarted = Date.now();
       await author.click();
-      await page.waitForURL(url => url.pathname !== '/app');
+      try {
+        await page.waitForURL(url => url.pathname !== '/app');
+      } catch (error) {
+        await page.screenshot({ path: `performance-results/${device}-${visit}-profile-navigation.png` });
+        throw error;
+      }
       await page.locator('[data-swipe-back]').filter({ visible: true }).first().waitFor({ timeout: 30000 });
       const profileShellMs = Date.now() - navigationStarted;
+      const visited = new URL(page.url());
+      if (!profilePath && visited.origin === 'https://riftn.com' && /^\/[\w.-]+\/?$/.test(visited.pathname)) {
+        await page.locator('[data-profile-header]:visible').first().waitFor({ timeout: 25000 });
+        visited.searchParams.set('app', '1');
+        profilePath = visited.pathname + visited.search;
+      }
       const backStarted = Date.now();
       await page.goBack();
       await author.waitFor({ state: 'visible' });
@@ -115,6 +136,66 @@ try {
       console.log(JSON.stringify({ device, visit, feedVisibleMs, profileShellMs, backMs, scroll }));
     }
     await context.close();
+  }
+
+  // Reuse a public author reached in this run. Guest sessions stay separate
+  // from measurements above and never need to submit credentials.
+  if (!profilePath) throw new Error('No profile route from the production navigation pass');
+  for (const theme of ['scroller', 'immersive']) {
+    const context = await browser.newContext({
+      viewport: { width: 393, height: 852 }, isMobile: true, hasTouch: true, locale: 'en-GB',
+    });
+    try {
+      const page = await context.newPage();
+      const header = page.locator('[data-media-profile="' + theme + '"]:visible').first();
+      const more = header.locator('[data-profile-expand]');
+      const preview = new URL(profilePath, 'https://riftn.com');
+      preview.searchParams.set('previewTheme', theme);
+      await page.goto(preview.href, { waitUntil: 'domcontentloaded' });
+      try {
+        await more.waitFor({ timeout: 25000 });
+      } catch (error) {
+        console.log('Profile entry', await page.evaluate(() => ({
+          path: location.pathname, theme: document.documentElement.dataset.theme,
+          saved: localStorage.getItem('dehub.theme'), header: !!document.querySelector('[data-profile-header]'),
+          media: document.querySelector('[data-media-profile]')?.getAttribute('data-media-profile'),
+        })));
+        await page.screenshot({ path: 'performance-results/' + theme + '-entry.png' });
+        throw error;
+      }
+      for (const width of [320, 393, 430]) {
+        await page.setViewportSize({ width, height: 852 });
+        for (const state of ['collapsed', 'expanded', 'closed']) {
+          if (state !== 'collapsed') await more.click();
+          await page.waitForTimeout(500);
+          const box = await header.evaluate(el => {
+            const rect = el.getBoundingClientRect();
+            const toggle = el.querySelector('[data-profile-expand]');
+            const outside = Array.from(el.querySelectorAll('[data-profile-name], [data-profile-counts], [data-profile-avatar], [data-profile-actions] button, [data-profile-expand]'))
+              .map(element => element.getBoundingClientRect())
+              .some(r => r.width > 0 && (r.left < rect.left - 1 || r.right > rect.right + 1));
+            const row = Array.from(document.querySelectorAll('[data-media-tabs] [data-profile-single-row]')).find(item => item.getBoundingClientRect().width > 0);
+            const flatTabs = !!row && !row.hasAttribute('data-page-bento') &&
+              !row.querySelector('[data-nav-glass-backdrop]') &&
+              getComputedStyle(row).backgroundImage === 'none' && getComputedStyle(row).boxShadow === 'none' &&
+              ['::before', '::after'].every(part => getComputedStyle(row, part).content === 'none');
+            return { outside, flatTabs, expanded: toggle.getAttribute('aria-expanded'), target: toggle.getBoundingClientRect().height,
+              cover: !!el.querySelector('[data-profile-cover]'), overflow: document.documentElement.scrollWidth - innerWidth };
+          });
+          console.log(JSON.stringify({ theme, width, state, ...box }));
+          await page.screenshot({ path: 'performance-results/' + theme + '-' + width + '-' + state + '.png' });
+          if (!box.flatTabs || box.outside || box.overflow > 1 || box.expanded !== String(state === 'expanded') ||
+              box.cover !== (theme === 'immersive' || state === 'expanded') || box.target < 44) {
+            throw new Error('Profile geometry failed for ' + theme + ' at ' + width + ' ' + state);
+          }
+        }
+      }
+      if (await page.evaluate(() => localStorage.getItem('dehub.theme') !== 'system')) {
+        throw new Error('Public profile preview changed the guest preference');
+      }
+    } finally {
+      await context.close();
+    }
   }
 } finally {
   await fs.writeFile('performance-results/results.json', JSON.stringify(results, null, 2));

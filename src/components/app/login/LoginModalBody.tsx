@@ -1,4 +1,5 @@
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
+import { usePhoneCheck } from './usePhoneCheck';
 import '@/styles/login-stack.css';
 /**
  * Everything inside the login sheet below the header.
@@ -206,6 +207,22 @@ function LoginModalBodyInner({ open, step, setStep, layout = 'default', signingU
   const [phone, setPhone] = useSurfaceDraft("src/components/app/login/LoginModalBody.tsx:phone", '');
   const [phoneCode, setPhoneCode] = useState('');
   const [phoneError, setPhoneError] = useState('');
+  const [addPhonePasskey, setAddPhonePasskey] = useState(false);
+  const [recentPhone, setRecentPhone] = useState({ number: '', until: 0 });
+  const phoneCheck = usePhoneCheck(open && step === 'phone');
+  const smsWait = recentPhone.number === toE164Phone(phone)
+    ? Math.max(0, Math.ceil((recentPhone.until - nowMs) / 1000)) : 0;
+  useEffect(() => {
+    if (!open || step !== 'phone' || recentPhone.until <= Date.now()) {
+      setNowMs(Date.now());
+      return;
+    }
+    const timer = window.setInterval(() => {
+      setNowMs(Date.now());
+      if (Date.now() >= recentPhone.until) window.clearInterval(timer);
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, [open, step, recentPhone.until]);
   const [activeProvider, setActiveProvider] = useState<string | null>(null);
   const [walletAccountUnchanged, setWalletAccountUnchanged] = useState(false);
   useEffect(() => {
@@ -498,11 +515,17 @@ function LoginModalBodyInner({ open, step, setStep, layout = 'default', signingU
 
     setActiveProvider('phone');
     try {
-      await connectWithSMS(number);
+      if (recentPhone.number === number && Date.now() < recentPhone.until) return;
+      const proof = await phoneCheck.check();
+      await connectWithSMS(number, proof);
+      const now = Date.now();
+      setNowMs(now);
+      setRecentPhone({ number, until: now + 90000 });
+      setAddPhonePasskey(false);
       setPhone(number);
       setStep('phone-code');
     } catch (error) {
-      console.error('Phone login failed:', error);
+      setPhoneError(t('loginModal.phoneCheckFailed', 'Could not send a code. Try again or use another sign-in method.'));
     } finally {
       setActiveProvider(null);
     }
@@ -517,7 +540,7 @@ function LoginModalBodyInner({ open, step, setStep, layout = 'default', signingU
     }
     setActiveProvider('phone');
     try {
-      await verifyPhoneOtp(phone.trim(), phoneCode.trim());
+      await verifyPhoneOtp(phone.trim(), phoneCode.trim(), addPhonePasskey);
     } catch (error: any) {
       console.error('Phone OTP verification failed:', error);
       setPhoneError(error?.message || t("copy.d0a5eff9cf29", { defaultValue: "Invalid code. Please try again." }));
@@ -1196,7 +1219,7 @@ function LoginModalBodyInner({ open, step, setStep, layout = 'default', signingU
             placeholder={t('loginModal.phonePlaceholder', '+1 415 555 2671')}
             value={phone}
             onChange={(e) => setPhone(e.target.value)}
-            disabled={isConnecting}
+            disabled={isConnecting || activeProvider === 'phone'}
             className="h-12 bg-white/10 border-white/10 text-white placeholder:text-white/40 rounded-xl"
             autoFocus
           />
@@ -1205,9 +1228,10 @@ function LoginModalBodyInner({ open, step, setStep, layout = 'default', signingU
           )}
         </div>
 
+        {phoneCheck.widget}
         <Button
           type="submit"
-          disabled={isConnecting || !phone}
+          disabled={isConnecting || !phone || activeProvider === 'phone' || smsWait > 0}
           className="w-full h-12 bg-white hover:bg-white/90 text-black font-semibold rounded-xl"
         >
           {activeProvider === 'phone' ? (
@@ -1220,6 +1244,9 @@ function LoginModalBodyInner({ open, step, setStep, layout = 'default', signingU
           )}
         </Button>
 
+        {smsWait > 0 && <p className="text-center text-sm text-white/70">
+          {t('loginModal.resendCodeIn', 'Send a new code in {{seconds}}s', { seconds: smsWait })}
+        </p>}
         {!compact && <p className="text-white/40 text-xs text-center">
           {t('loginModal.phoneCodeInfo', "We'll text you a 6-digit verification code.")}
         </p>}
@@ -1251,6 +1278,13 @@ function LoginModalBodyInner({ open, step, setStep, layout = 'default', signingU
           )}
         </div>
 
+        {passkeyAvailable && (
+          <label className="flex items-center gap-3 text-sm text-white/90">
+            <input type="checkbox" className="h-4 w-4 accent-white" checked={addPhonePasskey}
+              disabled={isConnecting} onChange={(event) => setAddPhonePasskey(event.target.checked)} />
+            {t('loginModal.phonePasskey', 'Use a passkey next time instead of a text')}
+          </label>
+        )}
         <Button
           type="submit"
           disabled={isConnecting || phoneCode.length !== 6}

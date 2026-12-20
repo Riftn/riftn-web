@@ -1,5 +1,6 @@
 import type { LiveStream } from '@/lib/api/dehub/livestream';
 import { hlsUrlFor } from '@/lib/live-ingest';
+import { extractReplayUrl } from '@/lib/live-replay';
 import { isStreamLive } from '@/lib/live-status';
 
 type AccessFlags = {
@@ -29,12 +30,14 @@ function hasGate(flags?: AccessFlags | null) {
 }
 
 /** IDs only. Loading a room still goes through the normal viewer and its access checks. */
-export function liveSwipeRoomIds(rows: LiveStream[], blocked: ReadonlySet<string>) {
+export function liveSwipeRoomIds(rows: LiveStream[], blocked: ReadonlySet<string>, includeReplays = false) {
   const ids = new Set<string>();
   for (const row of rows as LiveRow[]) {
     if (!row) continue;
     const id = row._id ?? row.streamId;
-    if (!id || !/^[a-f0-9]{24}$/i.test(id) || !isStreamLive(row)) continue;
+    if (!id || !/^[a-f0-9]{24}$/i.test(id)) continue;
+    const live = isStreamLive(row);
+    if (!live && !includeReplays) continue;
     if ([row.address, row.account?.address].some(address => address && blocked.has(address.toLowerCase()))) continue;
     if (row.isPrivate || row.isUnlisted || (row.visibility && row.visibility !== 'public')) continue;
     let info = row.streamInfo;
@@ -44,7 +47,7 @@ export function liveSwipeRoomIds(rows: LiveStream[], blocked: ReadonlySet<string
     if (info != null && (typeof info !== 'object' || Array.isArray(info))) continue;
     const rating = row.contentRating || info?.contentRating || row.settings?.contentRating;
     if (hasGate(row) || hasGate(info) || (rating && rating !== 'safe')) continue;
-    if (row.playbackUrl || hlsUrlFor(row)) ids.add(id);
+    if (live ? row.playbackUrl || hlsUrlFor(row) : extractReplayUrl(row)) ids.add(id);
   }
   return [...ids];
 }

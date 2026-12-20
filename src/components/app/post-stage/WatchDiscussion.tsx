@@ -74,7 +74,9 @@ export function WatchDiscussion({ open, label, streamKey, children }: Props) {
         slot.style.top = rect.top - origin.top + 'px';
         slot.style.left = left + 'px';
         slot.style.width = Math.max(0, origin.width + extra - left) + 'px';
-        slot.style.height = (inline ? pictureHeight : rect.height) + 'px';
+        const fill = joined && stream && !split && !frame?.hasAttribute('data-live-fullscreen')
+          && body.querySelector('[data-live-details]');
+        slot.style.height = (fill ? origin.bottom - rect.top : inline ? pictureHeight : rect.height) + 'px';
       } else {
         slot.removeAttribute('style');
       }

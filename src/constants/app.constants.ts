@@ -107,6 +107,7 @@ export const NAV_ITEMS: NavItem[] = [
   { icon: MarketBasket, label: 'NFT Market', path: '/fractions' },
   { icon: AtSign, label: 'Usernames', path: '/usernames' },
   { icon: Users, label: 'Accounts', path: '/accounts' },
+  { icon: Megaphone, label: 'Advertise on Riftn', path: '/advertise' },
   { icon: Megaphone, label: 'Advertising', path: '/app/ads' },
   { icon: Tv, label: 'Live TV', path: '/tv' },
   // Music videos, tracks and radio stations, next to Live TV.

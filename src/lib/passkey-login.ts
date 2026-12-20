@@ -115,6 +115,24 @@ export async function signUpWithPasskey(opts: { attach?: boolean } = {}): Promis
   }
 }
 
+/** Attach only to this just-verified account. Never fall back to sign-up. */
+export async function linkPhonePasskey(userId: string, ticket?: string): Promise<void> {
+  if (!ticket) throw new Error('Missing verification');
+  const deviceLabel = describeThisDevice();
+  const { options } = await call<{ options: CreationOptionsJSON }>({
+    action: 'phone-link-options', userId, ticket, deviceLabel,
+  });
+  const registration = await registerIdentityPasskey(options);
+  try {
+    const result = await call<{ userId: string; isNew: boolean }>({
+      action: 'register-verify', linkOnly: true, deviceLabel, response: registration.response,
+    });
+    if (result.userId !== userId || result.isNew !== false) throw new Error('Account changed');
+  } finally {
+    registration.enrollment?.keyMaterial.fill(0);
+  }
+}
+
 export interface PasskeySignInResult {
   session: PasskeySession;
   userId: string;

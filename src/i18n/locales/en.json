@@ -4435,6 +4435,10 @@
     "failedSubmit": "Failed to submit application. Please try again."
   },
   "loginModal": {
+    "passkeyLinked": "Passkey saved. Use Bio next time.",
+    "passkeySkipped": "Passkey not saved. Continuing with phone sign-in.",
+    "phoneCheckFailed": "Could not send a code. Try again or use another sign-in method.",
+    "phonePasskey": "Use a passkey next time instead of a text",
     "bringLoginOver": "Used Riftn on dehub.io? <bring>Bring your login over</bring>",
     "restoreWalletTitle": "Bring back your wallet",
     "restoreOriginalWallet": "Your profile is on the wallet from your original sign-in, not the one saved for this login. Sign in the way you first joined Riftn to bring that wallet back. Your profile and funds stay as they are.",
@@ -9521,6 +9525,8 @@
       "closed": "Voting closed",
       "voteFor": "Vote for {{option}}",
       "signIn": "Sign in to vote",
+      "deviceUsed": "This device already voted in this poll.",
+      "deviceRequired": "Sign in again on this device to vote.",
       "failed": "Your vote did not count. Try again.",
       "voted_one": "You voted · {{count}} vote",
       "voted_other": "You voted · {{count}} votes",

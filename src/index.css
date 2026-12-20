@@ -1666,9 +1666,7 @@ html[data-theme="winter"] :is(body, #root, #app-root, [data-main-panel], [data-g
 }
 html[data-theme="winter"] {
   background-color: #071423 !important;
-  /* One bento on Winter: clear frost (blur + rim) with no colour fill, as
-     the Build header card already looked. Side panels, page bentos, the
-     sidebar, the tab pill and the bottom bar all share it. */
+  /* Stationary Winter panels show the landscape through clear frost. */
   --nav-glass-base: transparent;
   --nav-glass: transparent;
   --tint-glass-blur: blur(5px) saturate(120%);
@@ -1676,6 +1674,11 @@ html[data-theme="winter"] {
   --tint-bento: 0;
   --tint-bento-raised: .12;
   --muted-foreground: 205 29% 76%;
+}
+/* The sticky controls can cross text or video. Paint only inside the pill. */
+html[data-theme="winter"] :is([data-feed-nav], [data-kit-island], [data-feed-island-surface]) {
+  --feed-nav-fill: #16344d;
+  --nav-glass-base: var(--feed-nav-fill);
 }
 [data-winter-sky] {
   position: fixed;
@@ -1892,14 +1895,6 @@ html[data-theme="winter"] {
   --glass-edge: var(--glass-edge-flat), 0 8px 28px rgb(0 10 24 / .26);
 }
 
-/* Posts take the same smoked fill as the other canvas themes, without
-   sampling the falling snow on every frame. */
-html[data-theme="winter"] [data-feed-item] {
-  --glass-blur: none;
-  --tint-glass-blur: none;
-  --glass-thin: .68;
-}
-
 /* Phones: Winter wears the same liquid glass as every other canvas theme.
    The clear frost above let the trees and snow show sharp through post text,
    the tab pill and the bottom bar, so phone posts, bentos and nav pills get
@@ -1912,10 +1907,6 @@ html[data-theme="winter"] [data-feed-item] {
     --glass-blur: blur(12px);
     --tint-bento: .48;
     --tint-bento-raised: .58;
-  }
-  html[data-theme="winter"] [data-feed-item] {
-    --glass-blur: blur(12px);
-    --tint-glass-blur: blur(24px) saturate(200%);
   }
 }
 

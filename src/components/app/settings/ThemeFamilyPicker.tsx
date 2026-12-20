@@ -51,10 +51,24 @@ export function ThemeFamilyPicker({ choices, choice, onChange }: Props) {
     }
   }, [base, family, choices, desktop]);
 
+  useEffect(() => {
+    const row = cards.current;
+    if (!desktop || !row) return;
+    const onWheel = (event: WheelEvent) => {
+      if (event.ctrlKey || event.shiftKey || event.deltaX || !event.deltaY) return;
+      const before = row.scrollLeft;
+      const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? row.clientWidth : 1;
+      row.scrollLeft += event.deltaY * unit;
+      if (row.scrollLeft !== before) event.preventDefault();
+    };
+    row.addEventListener('wheel', onWheel, { passive: false });
+    return () => row.removeEventListener('wheel', onWheel);
+  }, [desktop]);
+
   return (
     <div className="min-w-0 space-y-3">
       <div ref={cards} className={desktop
-        ? 'grid grid-cols-2 gap-3 pb-2'
+        ? 'flex flex-nowrap gap-3 overflow-x-auto pb-2 [scrollbar-width:thin] [&>button]:w-[min(17.5rem,86%)]'
         : 'flex gap-3 overflow-x-auto pb-2 scrollbar-hide'}>
         {families.map(key => {
           const style = key === 'system' && choices.includes(lastStyle) ? lastStyle : key;

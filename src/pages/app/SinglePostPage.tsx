@@ -128,6 +128,7 @@ import { displayPostTitle } from '@/lib/post-caption';
  * author's thread and the related rows that only mount after the post has
  * painted. Each now loads on its own, behind the post.
  */
+import { LiveShelf } from './LiveShelf';
 const LiveStreamCard = lazyWithRetry(() =>
   import('@/components/app/cards/LiveStreamCard').then((m) => ({ default: m.LiveStreamCard })),
 );
@@ -669,7 +670,7 @@ function toLiveStream(nft: DeHubNFT): LiveStream {
     streamId: streamObj?._id || streamObj?.streamId || undefined,
     streamer: nft.minterDisplayName || nft.minterUsername || nft.mintername || creatorObj?.display_name || creatorObj?.username || ownerObj?.username || 'Unknown',
     avatar,
-    title: nft.title || nft.name || 'Live Stream',
+      title: streamObj?.title ?? nft.title ?? nft.name ?? '',
     game: nft.description || '',
     viewers: formatViews(resolveViewCount(nft)).replace(' views', ''),
     thumbnail: buildImageUrl(nft.tokenId, nft.imageUrl) || '',
@@ -1274,7 +1275,7 @@ function SinglePostPageContent({ inOverlay = false, overrideId, detailsOnly = fa
         videoUrl: stream.playbackUrl || hlsUrlFor(stream as any),
         playbackUrl: stream.playbackUrl || hlsUrlFor(stream as any),
         imageUrl: stream.thumbnailUrl || (stream as any).thumbnail,
-        views: stream.viewerCount || (stream as any).totalViews || 0,
+        views: (stream as any).totalViews ?? stream.viewerCount ?? 0,
         totalVotes: { for: stream.likeCount || (stream as any).likes || 0, against: 0 },
         minter: stream.address || account?.address,
         minterDisplayName: account?.displayName || account?.username || stream.streamer?.displayName,
@@ -1606,6 +1607,7 @@ function SinglePostPageContent({ inOverlay = false, overrideId, detailsOnly = fa
                       the audience figure in the chat header, which without it
                       used to fall back to the platform-wide chat online count. */}
                   <LivePostChat
+                    totalViews={(post as any)?.stream?.totalViews}
                     tokenId={liveRoomTokenId}
                     streamId={(post as any)?.stream?._id || (post as any)?.stream?.streamId || undefined}
                     isOffline={!('isLive' in post ? (post as any).isLive : true)}
@@ -2152,6 +2154,9 @@ function SinglePostPageContent({ inOverlay = false, overrideId, detailsOnly = fa
             {!isMobileView && !isLivePost && !commentsSplit && pageComments}
           </div>
           {/* A live post has one conversation, the room in LiveStreamCard. */}
+          {showRelated && watchLive && liveData?.isLive && liveData.streamId && (
+            <LiveShelf current={liveData.streamId} />
+          )}
           {isMobileView && !isLivePost && !commentsSplit && pageComments}
           {!isLivePost && commentsSplitSheet}
           {/* The host manages the shop. Viewers see the product rail. */}

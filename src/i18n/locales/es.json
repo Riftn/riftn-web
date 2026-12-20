@@ -4435,6 +4435,10 @@
     "failedSubmit": "Error al enviar solicitud. Inténtalo de nuevo."
   },
   "loginModal": {
+    "passkeyLinked": "Clave de acceso guardada. Usa la biometría la próxima vez.",
+    "passkeySkipped": "No se guardó la clave de acceso. Continuamos con el inicio de sesión por teléfono.",
+    "phoneCheckFailed": "No se pudo enviar el código. Inténtalo de nuevo o inicia sesión de otra forma.",
+    "phonePasskey": "Usar una clave de acceso en vez de un SMS la próxima vez",
     "bringLoginOver": "¿Usabas Riftn en dehub.io? <bring>Trae tu sesión</bring>",
     "restoreWalletTitle": "Recupera tu billetera",
     "restoreOriginalWallet": "Tu perfil está en la billetera de tu inicio de sesión original, no en la guardada para este inicio de sesión. Inicia sesión como lo hiciste la primera vez en Riftn para recuperar esa billetera. Tu perfil y tus fondos no cambian.",
@@ -9523,6 +9527,8 @@
       "closed": "Votación cerrada",
       "voteFor": "Vota por {{option}}",
       "signIn": "Inicia sesión para votar",
+      "deviceUsed": "Ya se votó en esta encuesta desde este dispositivo.",
+      "deviceRequired": "Vuelve a iniciar sesión en este dispositivo para votar.",
       "failed": "Tu voto no ha contado. Inténtalo de nuevo.",
       "voted_one": "Has votado · {{count}} voto",
       "voted_other": "Has votado · {{count}} votos",

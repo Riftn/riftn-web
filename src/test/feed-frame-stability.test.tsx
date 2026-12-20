@@ -1,6 +1,6 @@
 import { act, cleanup, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { useFeedFrameAspect } from '@/hooks/use-feed-frame-aspect';
+import { fitPortraitStream, useFeedFrameAspect } from '@/hooks/use-feed-frame-aspect';
 
 let deliver: (entries: Array<{ target: Element; isIntersecting: boolean }>) => void;
 const element = { current: document.createElement('div') };
@@ -35,9 +35,21 @@ describe('visible feed media frames', () => {
     act(() => vi.advanceTimersByTime(1800));
     view.rerender({ ratio: 9 / 16 });
     expect(view.result.current).toBe(16 / 9);
+    const fit = fitPortraitStream(view.result.current, 720 / 1280);
+    expect(fit.aspect).toBe(9 / 16);
+    for (const width of [679, 1200]) {
+      const height = Math.min(width / view.result.current, 547);
+      const playerWidth = Math.min(width * fit.widthFraction, 547 * fit.aspect);
+      expect(playerWidth / fit.aspect).toBeCloseTo(height);
+    }
     view.unmount();
     const watch = renderHook(() => useFeedFrameAspect('replay:late-portrait', 9 / 16, element, false));
     expect(watch.result.current).toBe(9 / 16);
+  });
+
+  it('keeps the full width of a matching portrait or a landscape stream', () => {
+    expect(fitPortraitStream(9 / 16, 9 / 16)).toEqual({ aspect: 9 / 16, widthFraction: 1 });
+    expect(fitPortraitStream(16 / 9, 4 / 3)).toEqual({ aspect: 16 / 9, widthFraction: 1 });
   });
 
   it('keeps a visible desktop replay steady through wheel stops, adoption and remount', () => {
