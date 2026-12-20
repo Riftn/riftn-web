@@ -50,9 +50,10 @@ interface FractionMarketPanelProps {
   tokenId: string;
   chainId?: number;
   post?: PostSnapshot;
+  fromOffer?: boolean;
 }
 
-export function FractionMarketPanel({ tokenId, chainId = 8453, post }: FractionMarketPanelProps) {
+export function FractionMarketPanel({ tokenId, chainId = 8453, post, fromOffer }: FractionMarketPanelProps) {
   const { t: _copy } = _useCopy();
   const { t } = useTranslation();
   const { walletAddress } = useAuth();
@@ -77,20 +78,21 @@ export function FractionMarketPanel({ tokenId, chainId = 8453, post }: FractionM
   // Offers someone hid for themselves (an open offer they can't fill).
   const [hidden, setHidden] = useState<Set<string>>(() => hiddenOfferIds(me));
   useEffect(() => setHidden(hiddenOfferIds(me)), [me]);
-  const shownOffers = offers.filter((o) => !hidden.has(o.id));
+  const shownOffers = offers.filter((o) => !hidden.has(o.id) &&
+    (!fromOffer || !o.target_seller || o.target_seller.toLowerCase() === me || o.buyer_address.toLowerCase() === me));
 
   // An offer aimed at you is dead once you hold none of this post: close it
   // so it stops showing as something you could still answer. Only once the
   // balance read has come back as a real zero (null means unknown).
   const closedRef = useRef(new Set<string>());
   useEffect(() => {
-    if (!me || balance !== 0) return;
+    if (fromOffer || !me || balance !== 0) return;
     for (const o of offers) {
       if (o.target_seller?.toLowerCase() !== me || closedRef.current.has(o.id)) continue;
       closedRef.current.add(o.id);
       reject.mutate({ offerId: o.id, tokenId: o.token_id, quiet: true });
     }
-  }, [me, balance, offers, reject]);
+  }, [fromOffer, me, balance, offers, reject]);
 
   const hideOffer = (offer: FractionOffer) => {
     hideOfferForMe(me, offer.id);
@@ -143,7 +145,7 @@ export function FractionMarketPanel({ tokenId, chainId = 8453, post }: FractionM
           onOpenChange={setOfferOpen}
         />
 
-        <Tabs defaultValue="listings" className="w-full">
+        <Tabs defaultValue={fromOffer ? 'offers' : 'listings'} className="w-full">
           <TabsList
             data-keep-square
             className="w-full bg-transparent border-b border-white/10 rounded-none h-auto p-0"

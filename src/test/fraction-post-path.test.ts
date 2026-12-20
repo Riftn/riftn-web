@@ -1,5 +1,7 @@
+import { readFileSync } from 'node:fs';
+import { runInNewContext } from 'node:vm';
 import { expect, it } from 'vitest';
-import { fractionPostPath } from '../lib/fraction-post-path';
+import { fractionOfferPath, fractionPostPath } from '../lib/fraction-post-path';
 
 const post = { tokenId: 42 };
 
@@ -21,4 +23,33 @@ it('omits unavailable posts, standalone NFTs and mismatched routes even for owne
   }
   expect(fractionPostPath(post, undefined, true)).toBeNull();
   expect(fractionPostPath(post, '43', true)).toBeNull();
+});
+
+it('opens Ownership for the referenced post without starting a trade', () => {
+  for (const id of [42, '42']) {
+    expect(fractionOfferPath(id)).toBe('/app/post/42/info?tab=ownership&from=fraction-offer');
+  }
+  for (const id of [null, undefined, 0, '0', -1, 1.5, '42?buy=1', '../42', {}, Number.MAX_SAFE_INTEGER + 1]) {
+    expect(fractionOfferPath(id)).toBeNull();
+  }
+});
+
+it('routes background offers to the same post without forwarding purchase instructions', async () => {
+  const handlers = new Map();
+  const targets: string[] = [];
+  const self = {
+    addEventListener: handlers.set.bind(handlers),
+    clients: { matchAll: async () => [] },
+    registration: { showNotification: (_: string, options: { data: { url: string } }) => targets.push(options.data.url) },
+  };
+  runInNewContext(readFileSync('public/sw.js', 'utf8'), { self });
+  for (const payload of [
+    { type: 'fraction_offer', tokenId: 42 },
+    { type: 'fraction_offer', url: '/app/post/42?buy=1' },
+    { type: 'fraction_offer', url: 'https://example.com/post/42' },
+    { type: 'fraction_offer_accepted', url: '/app/post/42' },
+  ]) {
+    await new Promise<void>(resolve => handlers.get('push')({ data: { json: () => payload }, waitUntil: resolve }));
+  }
+  expect(targets).toEqual([fractionOfferPath(42), fractionOfferPath(42), '/app/notifications', '/app/post/42']);
 });
