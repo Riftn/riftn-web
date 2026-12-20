@@ -12,6 +12,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
+import { useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Loader2, Minus } from "lucide-react";
 import X from "@/components/ui/cut-icons/close";
@@ -288,13 +289,22 @@ export function DockWindow({ chatId, children }: { chatId: string; children: Rea
 
 export function DmDock() {
   const { dms } = useDmDock();
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, walletAddress } = useAuth();
+  const navigate = useNavigate();
+  const self = dms.find(dm => dm.address.toLowerCase() === walletAddress?.toLowerCase());
+  useEffect(() => {
+    if (!isAuthenticated || !self) return;
+    closeDmDock(self.address);
+    navigate('/app/messages', {
+      state: { openDmWith: self.address, draftBody: self.draftBody || self.autoSendBody },
+    });
+  }, [isAuthenticated, self, navigate]);
 
   if (!isAuthenticated || dms.length === 0) return null;
 
   return (
     <>
-      {dms.map(dm => <DmDockPanel key={dm.address.toLowerCase()} dm={dm} />)}
+      {dms.filter(dm => dm !== self).map(dm => <DmDockPanel key={dm.address.toLowerCase()} dm={dm} />)}
     </>
   );
 }

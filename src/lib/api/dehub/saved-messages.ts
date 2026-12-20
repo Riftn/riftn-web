@@ -3,6 +3,7 @@ import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import type { DmMessage } from './dm';
 
 export interface SavedMessage {
+  self?: boolean;
   conversationId: string;
   messageId: string;
   /** The line as the chat shows it to you now; null once you can no longer see it. */
@@ -12,6 +13,13 @@ export interface SavedMessage {
 }
 /** `pinned`: this folder's pinned messages, first page only, left out of `items`. */
 interface SavedPage { items: SavedMessage[]; next: string | null; pinned?: SavedMessage[] }
+
+export async function sendToSaved(content: string) {
+  const result = await apiCall<{ messageId: string }>('/api/dm/saved-messages', {
+    method: 'POST', requiresAuth: true, body: { content },
+  });
+  if (!result?.messageId) throw new Error('Missing saved message');
+}
 
 /** A Saved messages folder. One level: `parent` is always null. */
 /** `pinned` folders show in their own row above the rest. */

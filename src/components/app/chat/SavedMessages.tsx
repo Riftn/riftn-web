@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { ArrowLeft, Bookmark, Folder, FolderPlus, MoreHorizontal, Pencil, Pin, PinOff, Trash2 } from 'lucide-react';
+import { ArrowLeft, ArrowUp, Bookmark, Folder, FolderPlus, MoreHorizontal, Pencil, Pin, PinOff, Trash2 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useQueryClient } from '@tanstack/react-query';
@@ -12,7 +12,7 @@ import { SavedFolderPickList } from '@/components/app/chat/SavedFolderPicker';
 import { SavedMessageLine } from '@/components/app/chat/SavedMessageLine';
 import {
   MAX_SAVED_FOLDER_NAME, moveSavedMessages, newSavedFolderId, pinSavedMessage, putSavedFolders,
-  savedFoldersKey, setSavedMessage, useSavedFolders, useSavedMessages,
+  savedFoldersKey, sendToSaved, setSavedMessage, useSavedFolders, useSavedMessages,
   type SavedFolder, type SavedFolders, type SavedMessage,
 } from '@/lib/api/dehub/saved-messages';
 
@@ -36,7 +36,8 @@ export function SavedMessagesChip({ onOpen }: { onOpen: () => void }) {
  * header with back, folder tiles (A to Z, pinned folders first) on the top
  * level, pinned messages, then each saved line as the chat shows it.
  */
-export function SavedMessagesView({ address, chats, onBack, onOpenChat }: {
+export function SavedMessagesView({ address, chats, onBack, onOpenChat, initialText = '' }: {
+  initialText?: string;
   address: string;
   chats: { id: string; name: string }[];
   onBack: () => void;
@@ -78,6 +79,22 @@ export function SavedMessagesView({ address, chats, onBack, onOpenChat }: {
   const failed = () => toast.error(t('savedFolders.failed', { defaultValue: 'Could not update your folders' }));
   const store = (next: SavedFolders) => queryClient.setQueryData(savedFoldersKey(address), next);
   const refreshLists = () => queryClient.invalidateQueries({ queryKey: ['saved-dm-messages', address.toLowerCase()] });
+  const [draft, setDraft] = useState(initialText);
+  const [sending, setSending] = useState(false);
+  const send = async () => {
+    const text = draft.trim();
+    if (!text || sending) return;
+    setSending(true);
+    try {
+      await sendToSaved(text);
+      setDraft('');
+      void refreshLists();
+    } catch {
+      toast.error(t('dm.saveFailed', { defaultValue: 'Could not save this message' }));
+    } finally {
+      setSending(false);
+    }
+  };
   const folderName = (id: string | null) => (id ? queryClient.getQueryData<SavedFolders>(savedFoldersKey(address))?.folders.find(f => f.id === id)?.name : title);
 
   const submitName = async () => {
@@ -195,7 +212,8 @@ export function SavedMessagesView({ address, chats, onBack, onOpenChat }: {
   );
 
   const back = () => { if (folderId) { setFolderId(null); setNaming(null); } else onBack(); };
-  const chatName = (id: string) => chats.find(chat => chat.id === id)?.name || t('dm.conversation', { defaultValue: 'Conversation' });
+  const groupId = (item: SavedMessage) => item.self ? 'saved' : item.conversationId;
+  const chatName = (id: string) => id === 'saved' ? title : chats.find(chat => chat.id === id)?.name || t('dm.conversation', { defaultValue: 'Conversation' });
   const empty = list.isSuccess && !items.length && !pinned.length;
 
   return (
@@ -217,6 +235,24 @@ export function SavedMessagesView({ address, chats, onBack, onOpenChat }: {
       </div>
       <div className="min-h-0 flex-1 overflow-y-auto px-3 pb-6 pt-2">
         <div className="mx-auto flex max-w-3xl flex-col gap-1">
+          {!folderId && !naming && (
+            <form className="mb-2 flex items-end gap-2 rounded-2xl border border-white/10 bg-white/5 p-2" onSubmit={event => { event.preventDefault(); void send(); }}>
+              <textarea rows={2} maxLength={4000} value={draft} readOnly={sending}
+                aria-label={title} placeholder={t('messages.typeMessage', { defaultValue: 'Type a message...' })}
+                className="min-w-0 flex-1 resize-none bg-transparent px-2 py-1 text-base text-white placeholder:text-zinc-400"
+                onChange={event => setDraft(event.target.value)}
+                onKeyDown={event => {
+                  if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing && !window.matchMedia('(pointer: coarse)').matches) {
+                    event.preventDefault();
+                    void send();
+                  }
+                }} />
+              <button type="submit" disabled={!draft.trim() || sending} aria-label={t('common.send', { defaultValue: 'Send' })}
+                className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-black disabled:opacity-40">
+                <ArrowUp className="h-5 w-5" />
+              </button>
+            </form>
+          )}
           {!folderId && (
             <section data-saved-folders className="flex flex-col gap-3 pb-1">
               {naming && naming !== folder?.id && nameRow}
@@ -257,10 +293,10 @@ export function SavedMessagesView({ address, chats, onBack, onOpenChat }: {
           {items.length > 0 && <button type="button" aria-pressed={sortByDate} className="my-1 min-h-10 text-sm text-foreground" onClick={() => setSortByDate(v => !v)}>
             {sortByDate ? t('savedFolders.byChat', { defaultValue: 'Group by chat' }) : t('savedFolders.byDate', { defaultValue: 'Newest first' })}
           </button>}
-          {sortByDate ? [...items].sort((a, b) => sentTime(b) - sentTime(a)).map(line) : Array.from(new Set(items.map(item => item.conversationId))).map(id =>
+          {sortByDate ? [...items].sort((a, b) => sentTime(b) - sentTime(a)).map(line) : Array.from(new Set(items.map(groupId))).map(id =>
             <section key={id} data-saved-chat className="mt-3">
               <h3 className="px-1 pb-1 text-[12px] font-semibold text-zinc-300">{chatName(id)}</h3>
-              {items.filter(item => item.conversationId === id).map(line)}
+              {items.filter(item => groupId(item) === id).map(line)}
             </section>)}
           {list.hasNextPage && <button type="button" className="px-3 py-2 text-left text-[14px] text-white" disabled={list.isFetchingNextPage} onClick={() => void list.fetchNextPage()}>{t('common.loadMore', { defaultValue: 'Load more' })}</button>}
         </div>

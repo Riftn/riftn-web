@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react';
+import { promptSection } from './feature-prompt';
 
 /**
  * Build board bookmarks: the request ids a reader saved, newest first. Kept on
@@ -48,4 +49,18 @@ export function toggleSavedRequest(id: string) {
 
 export function useSavedRequests(): string[] {
   return useSyncExternalStore(subscribe, read, () => EMPTY);
+}
+
+export function savedRequestsForSection<T extends { id: string; status: string }>(
+  rows: T[],
+  ids: string[],
+  section: ReturnType<typeof promptSection>,
+  matchesFilters: (row: T) => boolean,
+  sortRows: (rows: T[]) => T[],
+) {
+  // A previous query can still contain a card we just unsaved.
+  const saved = new Set(ids);
+  return sortRows(rows.filter(row =>
+    saved.has(row.id) && promptSection(row.status) === section && matchesFilters(row)
+  ));
 }

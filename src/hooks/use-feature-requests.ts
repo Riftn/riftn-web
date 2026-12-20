@@ -302,23 +302,28 @@ export function useFeatureRequestsByIds(ids: string[], enabled = true) {
   return useQuery({
     queryKey: ['feature-requests-by-id', ids, wallet],
     queryFn: async () => {
-      if (!ids.length) return [] as FeatureRequest[];
-      const read = () => supabase.from('feature_requests').select('*').in('id', ids);
-      const first = await read();
-      if (first.error) throw first.error;
-      let rows = (first.data ?? []) as FeatureRequest[];
-      // Private requests only come back as their poster or the team.
-      if (wallet && rows.length < ids.length) {
-        const signed = await read().setHeader('x-wallet-address', wallet);
-        if (!signed.error && signed.data) rows = signed.data as FeatureRequest[];
+      const byId = new Map<string, FeatureRequest>();
+      // Keep each PostgREST id filter small enough for a GET request.
+      const batchSize = 50;
+      for (let start = 0; start < ids.length; start += batchSize) {
+        const batch = ids.slice(start, start + batchSize);
+        const read = () => supabase.from('feature_requests').select('*').in('id', batch);
+        const first = await read();
+        if (first.error) throw first.error;
+        let rows = (first.data ?? []) as FeatureRequest[];
+        // Private requests only come back as their poster or the team.
+        if (wallet && rows.length < batch.length) {
+          const signed = await read().setHeader('x-wallet-address', wallet);
+          if (!signed.error && signed.data) rows = signed.data as FeatureRequest[];
+        }
+        for (const row of normalizeRows(rows)) byId.set(row.id, row);
       }
-      const byId = new Map(normalizeRows(rows).map((row) => [row.id, row]));
       return ids.map((id) => byId.get(id)).filter((row): row is FeatureRequest => !!row);
     },
     enabled: enabled && ids.length > 0,
     staleTime: 60_000,
     // Unsaving one changes the id list; keep the rows on screen meanwhile.
-    placeholderData: (previous) => previous,
+    placeholderData: (previous, query) => query?.queryKey[2] === wallet ? previous : undefined,
   });
 }
 

@@ -89,7 +89,7 @@ import {
   type FeatureRequest,
   useFeatureRequestsByIds,
 } from '@/hooks/use-feature-requests';
-import { toggleSavedRequest, useSavedRequests } from '@/lib/build-saved';
+import { savedRequestsForSection, toggleSavedRequest, useSavedRequests } from '@/lib/build-saved';
 import Bookmark from "@/components/ui/cut-icons/save";
 import {
   featureAttachments,
@@ -1210,8 +1210,6 @@ function BuildBoard() {
   const [savedOnly, setSavedOnly] = useState(false);
   const savedIds = useSavedRequests();
   const { data: savedRows = [], isLoading: isLoadingSaved, isError: isSavedError, refetch: refetchSaved } = useFeatureRequestsByIds(savedIds, savedOnly);
-  // Unsaving takes the card off at once, before the refetch lands.
-  const visibleSaved = useMemo(() => savedRows.filter((row) => savedIds.includes(row.id)), [savedRows, savedIds]);
   // "By person": one poster's prompts on every tab. Wins over My prompts.
   const [person, setPerson] = useState<{ wallet: string; username: string | null } | null>(null);
   const authorWallet = person?.wallet ?? (mineOnly ? wallet : undefined);
@@ -1318,7 +1316,7 @@ function BuildBoard() {
   // Notifications link ?request=<id>; the share buttons on web and in the app
   // hand out ?feature=<id>. Either one pins the card.
   const focusedRequestId = searchParams.get('request') ?? searchParams.get('feature');
-  const { data: focusedRequest } = useFeatureRequest(authorWallet ? undefined : focusedRequestId);
+  const { data: focusedRequest } = useFeatureRequest(authorWallet || savedOnly ? null : focusedRequestId);
   const focusedCommentId = searchParams.get('comment');
   const scrollToComment = useRequestCommentScroll(locationKey, focusedCommentId);
   // A comment link implies the thread should be open, whether or not the row
@@ -1345,7 +1343,7 @@ function BuildBoard() {
     setCategory(focusedNotFeasible ? NOT_FEASIBLE : 'all');
   }, [focusedRequestId, focusedStatus, focusedTab, focusedNotFeasible, locationKey]);
 
-  const showFocusedRequest = activeTab === focusedTab && showNotFeasible === focusedNotFeasible;
+  const showFocusedRequest = !savedOnly && activeTab === focusedTab && showNotFeasible === focusedNotFeasible;
   const focusedId = showFocusedRequest ? focusedRequest?.id ?? null : null;
   const withoutFocused = useCallback(
     <T extends { id: string }>(rows: T[] | undefined): T[] =>
@@ -1380,6 +1378,9 @@ function BuildBoard() {
       : rows,
     [sort],
   );
+  const visibleSaved = useMemo(() => savedRequestsForSection(
+    savedRows, savedIds, showNotFeasible ? 'declined' : activeTab, matchesFilters, sortRows,
+  ), [savedRows, savedIds, showNotFeasible, activeTab, matchesFilters, sortRows]);
   const privateByStatus = useMemo(() => {
     const groups: Record<ReturnType<typeof promptSection>, FeatureRequest[]> = {
       requests: [], shipping: [], shipped: [], declined: [],
@@ -1728,6 +1729,12 @@ function BuildBoard() {
             <FeatureSkeletons />
           ) : isSavedError && visibleSaved.length === 0 ? (
             <RequestLoadError retry={() => refetchSaved()} />
+          ) : visibleSaved.length === 0 ? (
+            <div data-page-bento className="bg-zinc-900 rounded-2xl p-8 text-center">
+              <h3 className="text-white font-semibold">
+                {search.trim() ? t('follow.noMatches', { query: search.trim() }) : t('filters.noMatches')}
+              </h3>
+            </div>
           ) : (
             <div className="space-y-3">
               {visibleSaved.map((feature) => (

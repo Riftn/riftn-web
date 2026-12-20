@@ -57,6 +57,10 @@ import { emitSendMessage } from '@/lib/api/dehub/dm-socket';
 import { prepareOutgoing } from '@/lib/dm-e2ee/keys';
 
 interface NewConversationModalProps {
+  myAddress?: string | null;
+  myUsername?: string | null;
+  myDisplayName?: string | null;
+  onSaved?: () => void;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onConversationCreated: (conversation: DeHubConversation) => void;
@@ -410,6 +414,7 @@ export function NewConversationModal({
   open, 
   onOpenChange, 
   onConversationCreated,
+  myAddress, myUsername, myDisplayName, onSaved,
   initialFeeUser,
   initialMessage,
   title,
@@ -427,6 +432,9 @@ export function NewConversationModal({
   }, [open, initialFeeUser]);
   
   const { data: searchResults, isLoading: isSearching } = useUserSearchForDM(searchQuery);
+  const savedLabel = _copy('dm.savedMessages', { defaultValue: 'Saved messages' });
+  const term = searchQuery.trim().replace(/^@/, '').toLowerCase();
+  const showSaved = !!myAddress && !!onSaved && (!term || [myAddress, myUsername, myDisplayName, savedLabel].some(s => s?.toLowerCase().includes(term)));
   const createConversation = useCreateConversation();
 
   const startConversation = async (user: DeHubUser, firstMessage?: string, feeTxHash?: string) => {
@@ -484,6 +492,11 @@ export function NewConversationModal({
   };
 
   const handleSelectUser = (user: DeHubUser) => {
+    if (myAddress && onSaved && user.address?.toLowerCase() === myAddress.toLowerCase()) {
+      handleClose();
+      onSaved();
+      return;
+    }
     const dmSettingsObj = getDmSettings(user);
     const perMessageFee = dmSettingsObj?.perMessageFee;
     if (perMessageFee && perMessageFee > 0) {
@@ -534,6 +547,8 @@ export function NewConversationModal({
             </div>
 
             <div className="max-h-80 overflow-y-auto -mx-2">
+              {showSaved && <button type="button" className="w-full rounded-xl bg-white/5 px-4 py-3 text-left font-semibold text-white hover:bg-white/10"
+                onClick={() => { handleClose(); onSaved?.(); }}>{savedLabel}</button>}
               {searchQuery.length < 2 ? (
                 <div className="text-center py-8 text-zinc-500">
                   <Search className="w-10 h-10 mx-auto mb-3 opacity-50" />
@@ -543,11 +558,11 @@ export function NewConversationModal({
                 <div className="flex justify-center py-8">
                   <Loader2 className="w-6 h-6 animate-spin text-zinc-500" />
                 </div>
-              ) : searchResults?.items?.length === 0 ? (
+              ) : !showSaved && searchResults?.items?.length === 0 ? (
                 <AppState icon="search" title={_copy("copy.bf1e104fb3c8", { defaultValue: "No users found" })} description={_copy("copy.36b89662c2f6", { defaultValue: "Try a different search term." })} kind="search-empty" size="compact" />
               ) : (
                 <div className="space-y-1 px-2">
-                  {searchResults?.items?.map((user) => (
+                  {searchResults?.items?.filter(user => !showSaved || user.address?.toLowerCase() !== myAddress?.toLowerCase()).map((user) => (
                     <UserSearchResult
                       key={user._id || user.address}
                       user={user}
