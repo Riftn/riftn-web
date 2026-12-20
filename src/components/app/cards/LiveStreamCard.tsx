@@ -2463,9 +2463,14 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
     else timeshift.togglePlay();
   };
   const jumpIfAble = (side: -1 | 1) => canTransport && jumpPlayback(side);
-  const roomTaps = useLiveTapGestures({ toggle: togglePlayback, jump: jumpIfAble, onOutside: () => setHidden(!chromeHidden) });
+  const liveLikeRef = useRef<(() => void) | null>(null);
+  const liveLike = stream.streamId && stream.isLive && !streamEnded && canTransport && !roomPreview
+    && !(immersive && (!chatSlot || (chromeHidden && clearedChat)))
+    ? { streamId: stream.streamId, like: () => liveLikeRef.current?.() }
+    : undefined;
+  const roomTaps = useLiveTapGestures({ liveLike, toggle: togglePlayback, jump: jumpIfAble, onOutside: () => setHidden(!chromeHidden) });
   liveTapRef.current = roomTaps.tap;
-  const cardTaps = useLiveTapGestures({ toggle: togglePlayback, jump: jumpIfAble, onOutside: togglePlayback });
+  const cardTaps = useLiveTapGestures({ liveLike, toggle: togglePlayback, jump: jumpIfAble, onOutside: togglePlayback });
   const pausedLook = streamEnded
     ? !!stream.replayUrl && !replayPlaying && !replayBuffering
     : !isPlaying && !isBuffering && !error && !broadcastPaused && hasPlaybackUrl;
@@ -2845,6 +2850,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
                     className="[&>div>button]:!h-9 [&>div>button]:!w-9 [&>div>span>button]:!h-9 [&>div>span>button]:!w-9"
                   >
                     <ActionBar
+                      liveLikeRef={immersive ? undefined : liveLikeRef}
                       compact
                       liveShare
                       articleSlug={stream.articleSlug}
@@ -3143,6 +3149,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
               chromeHidden && clearedChat ? null : (
               <div ref={heartRowRef} onPointerDown={() => { heartTappedAt.current = Date.now(); }} className="flex items-center gap-2">
               <ActionBar
+                liveLikeRef={liveLikeRef}
                 compact
                 onShareToPublicChat={shareToPublicChat}
                 liveShare
@@ -3182,6 +3189,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
         <div className="min-w-0 pt-3" data-live-details>
           {titleFirst && titleRow}
           <ActionBar
+            liveLikeRef={isFullscreen ? undefined : liveLikeRef}
             liveLikeTotal={desktop && stream.isLive && !streamEnded ? liveTapCount : undefined}
             liveShare
             articleSlug={stream.articleSlug}

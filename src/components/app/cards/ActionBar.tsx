@@ -17,7 +17,7 @@ import { useTranslation as _useCopy } from 'react-i18next';
  * ```
  */
 
-import { useState, useCallback, useEffect, useRef, lazy, Suspense } from 'react';
+import { useState, useCallback, useEffect, useRef, useImperativeHandle, lazy, Suspense } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { Code, ImageDown } from "lucide-react";
 import { copyPostEmbedCode } from '@/lib/post-embed-code';
@@ -193,6 +193,8 @@ interface ActionBarProps {
   /** Live applause is repeatable; the persisted post vote still toggles normally. */
   liveLikeTotal?: number;
   onLiveReaction?: (reaction: PostReaction) => void;
+  /** Route picture taps to this player's action bar only, even in fullscreen. */
+  liveLikeRef?: React.Ref<() => void>;
   liveShare?: boolean;
   /** Tip count to display next to repost */
   tipCount?: number;
@@ -421,6 +423,7 @@ export function ActionBar({
   voteWeight: voteWeightProp,
   liveLikeTotal,
   onLiveReaction,
+  liveLikeRef,
   liveShare,
   tipCount,
   onTip,
@@ -791,6 +794,12 @@ export function ActionBar({
     }
     return handleReaction(reactionForTap(vote, myReaction, localReactionCounts));
   }, [handleReaction, heartTap, myReaction, localReactionCounts, isLiked, isDisliked, isAuthenticated, walletAddress, onLiveReaction, externalDisabled, repeatLiveReaction]);
+
+  useImperativeHandle(liveLikeRef, () => () => {
+    if (!onLiveReaction) return;
+    if (isDisliked) void handleReaction('love');
+    else handleVote(true);
+  }, [onLiveReaction, isDisliked, handleReaction, handleVote]);
 
   // Listen for double-tap-to-like events dispatched by photo thumbnails / fullscreen viewer.
   // Instagram-style: double-tap always likes (never unlikes) and only for this post's ID.

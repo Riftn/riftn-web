@@ -5,11 +5,13 @@ import { LIVE_DOUBLE_TAP_MS, liveTapZone, useLiveTapGestures } from './use-live-
 describe('live tap gestures', () => {
   beforeEach(() => vi.useFakeTimers());
   afterEach(() => vi.useRealTimers());
-  const setup = () => {
+  const setup = (like?: () => void) => {
     const toggle = vi.fn();
     const jump = vi.fn();
     const onOutside = vi.fn();
-    const hook = renderHook(() => useLiveTapGestures({ toggle, jump, onOutside }));
+    const hook = renderHook(() => useLiveTapGestures({
+      toggle, jump, onOutside, liveLike: like ? { streamId: 'live', like } : undefined,
+    }));
     return { toggle, jump, onOutside, tap: (x: number, y = 500) => act(() => hook.result.current.tap(x, y, 300, 1000)), hook };
   };
 
@@ -22,6 +24,45 @@ describe('live tap gestures', () => {
   it('one tap in the middle pauses at once', () => {
     const { toggle, tap } = setup();
     tap(150);
+    expect(toggle).toHaveBeenCalledTimes(1);
+  });
+
+  it('likes once on a live center double tap without toggling or jumping', () => {
+    const like = vi.fn();
+    const { tap, toggle, jump } = setup(like);
+    tap(150);
+    tap(155);
+    act(() => { vi.advanceTimersByTime(LIVE_DOUBLE_TAP_MS + 10); });
+    expect(like).toHaveBeenCalledTimes(1);
+    expect(toggle).not.toHaveBeenCalled();
+    expect(jump).not.toHaveBeenCalled();
+  });
+
+  it('still pauses on a single live center tap and seeks on side doubles', () => {
+    const like = vi.fn();
+    const { tap, toggle, jump } = setup(like);
+    tap(150);
+    expect(toggle).not.toHaveBeenCalled();
+    act(() => { vi.advanceTimersByTime(LIVE_DOUBLE_TAP_MS + 10); });
+    expect(toggle).toHaveBeenCalledTimes(1);
+    tap(20); tap(20);
+    expect(jump).toHaveBeenCalledWith(-1);
+    expect(like).not.toHaveBeenCalled();
+  });
+
+  it('does not pair center taps across an outside tap or a room change', () => {
+    const like = vi.fn();
+    const toggle = vi.fn<() => void>();
+    const jump = () => false;
+    const hook = renderHook((streamId: string) => useLiveTapGestures({
+      toggle, jump, liveLike: { streamId, like },
+    }), { initialProps: 'first' });
+    const tap = (y = 500) => act(() => hook.result.current.tap(150, y, 300, 1000));
+    tap(); tap(50); tap();
+    hook.rerender('next');
+    tap();
+    act(() => { vi.advanceTimersByTime(LIVE_DOUBLE_TAP_MS + 10); });
+    expect(like).not.toHaveBeenCalled();
     expect(toggle).toHaveBeenCalledTimes(1);
   });
 
