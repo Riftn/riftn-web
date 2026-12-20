@@ -592,11 +592,11 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
   }, [immersive, postPage, updatePortrait]);
   const playbackAllowed = useFeedPlaybackAllowed();
   // The live itself keeps playing with the tab in the background or the
-  // window unfocused (see lib/live-background); only a call or leaving the
+  // window unfocused (see lib/live-background); a call, publishing or leaving the
   // page stops it. The replay below is a normal video and keeps the feed rule.
   const livePlaybackAllowed = useLivePlaybackAllowed();
   useEffect(() => {
-    if (!livePlaybackAllowed && (!isVideoInPictureInPicture(videoRef.current) || visualActivity.isCallBusy())) videoRef.current?.pause();
+    if (!livePlaybackAllowed && (!isVideoInPictureInPicture(videoRef.current) || !visualActivity.isLivePlaybackAllowed())) videoRef.current?.pause();
   }, [livePlaybackAllowed]);
   // Keep the open picture clear across room switches, if the viewer cleared it.
   const { state: routeState } = useLocation();
@@ -2735,11 +2735,11 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
               muted={isMuted}
               poster={handoff?.poster || stream.thumbnail || undefined}
               onPlay={(e) => {
-                if (!playbackRequestedRef.current || (!visualActivity.isLivePlaybackAllowed() && !isVideoInPictureInPicture(e.currentTarget))) { e.currentTarget.pause(); return; }
+                if (!playbackRequestedRef.current || visualActivity.isPublishingLive() || (!visualActivity.isLivePlaybackAllowed() && !isVideoInPictureInPicture(e.currentTarget))) { e.currentTarget.pause(); return; }
                 setIsPlaying(true); setIsBuffering(true);
               }}
               onPlaying={(e) => {
-                if (!playbackRequestedRef.current || (!visualActivity.isLivePlaybackAllowed() && !isVideoInPictureInPicture(e.currentTarget))) { e.currentTarget.pause(); return; }
+                if (!playbackRequestedRef.current || visualActivity.isPublishingLive() || (!visualActivity.isLivePlaybackAllowed() && !isVideoInPictureInPicture(e.currentTarget))) { e.currentTarget.pause(); return; }
                 setIsPlaying(true); setIsBuffering(false); setError(null);
                 if (e.currentTarget.srcObject && hasRealPicture(e.currentTarget)) { forgetWhepSilent(whepPlaybackId); forgetWhepRouteBlocked(whepRouteRef.current); }
                 const clock = startClockRef.current;

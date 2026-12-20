@@ -5,6 +5,7 @@ export function createVisualActivity() {
   let foreground = true;
   let focused = true;
   let callBusy = false;
+  let publishers = 0;
   let callCovered = false;
   let settled = true;
   let timer: ReturnType<typeof setTimeout> | null = null;
@@ -24,14 +25,25 @@ export function createVisualActivity() {
     isVisualActive: () => foreground && focused && settled && !callCovered,
     isForeground: () => foreground && focused,
     isCallBusy: () => callBusy,
-    isFeedPlaybackAllowed: () => foreground && focused && settled && !callBusy,
+    isPublishingLive: () => publishers > 0,
+    // A publisher may stay mounted under a game or overlap its replacement.
+    holdLivePublisher: () => {
+      if (++publishers === 1) notify();
+      let released = false;
+      return () => {
+        if (released) return;
+        released = true;
+        if (--publishers === 0) notify();
+      };
+    },
+    isFeedPlaybackAllowed: () => foreground && focused && settled && !callBusy && !publishers,
     /**
      * A live someone is watching keeps playing with the tab in the background
      * or the window unfocused: a live has nothing to come back to, so pausing
-     * it is the same as dropping the viewer out of the room. Only a call
-     * stops it.
+     * it is the same as dropping the viewer out of the room. A call or a local
+     * broadcast takes precedence.
      */
-    isLivePlaybackAllowed: () => !callBusy,
+    isLivePlaybackAllowed: () => !callBusy && !publishers,
     setForeground: (next: boolean) => { if (foreground !== next) { foreground = next; settle(); } },
     setFocused: (next: boolean) => { if (focused !== next) { focused = next; settle(); } },
     setCall: (busy: boolean, covered: boolean) => {
