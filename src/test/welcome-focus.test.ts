@@ -1,6 +1,6 @@
 import { fireEvent, renderHook } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
-import { useWelcomeFocus } from '@/hooks/use-welcome-focus';
+import { useWelcomeFocus, watchPhoneWelcome } from '@/hooks/use-welcome-focus';
 import { HomeFeed } from '@/lib/home-feed-code';
 import { HomePage, preloadHomePage } from '@/lib/home-page-code';
 
@@ -9,6 +9,27 @@ afterEach(() => {
   delete document.documentElement.dataset.phoneWelcome;
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
+});
+
+it('waits through unrelated taps and handles a phone dismissal before or after mount', async () => {
+  vi.stubGlobal('innerWidth', 390);
+  vi.stubGlobal('IntersectionObserver', class {});
+  document.documentElement.dataset.phoneWelcome = 'on';
+  const resume = vi.fn();
+  const stop = watchPhoneWelcome(resume);
+  try {
+    fireEvent.pointerDown(document.body);
+    fireEvent.touchStart(document.body);
+    fireEvent.keyDown(document.body, { key: 'Tab' });
+    expect(resume).not.toHaveBeenCalled();
+    delete document.documentElement.dataset.phoneWelcome;
+    await Promise.resolve();
+    expect(resume).toHaveBeenCalledOnce();
+  } finally {
+    stop();
+  }
+  watchPhoneWelcome(resume)();
+  expect(resume).toHaveBeenCalledTimes(2);
 });
 
 it('loads the phone shell first only when the welcome card is present', async () => {

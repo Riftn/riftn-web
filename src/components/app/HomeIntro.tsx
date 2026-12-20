@@ -54,6 +54,7 @@ const DISMISS_KEY = 'dehub.homeIntroDismissed';
 /** Same teardown as the boot script's own unfrost (index.html). */
 function liftIntroFrost() {
   const root = document.documentElement;
+  delete root.dataset.phoneWelcome;
   if (root.dataset.feedLoading !== 'on') return;
   root.dataset.feedLoading = 'off';
   window.setTimeout(() => {
