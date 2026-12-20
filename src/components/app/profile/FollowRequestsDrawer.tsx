@@ -1,4 +1,6 @@
 import { useTranslation as _useCopy } from 'react-i18next';
+import { useAuth } from '@/contexts/AuthContext';
+import { recordAcceptedFollow } from '@/lib/accepted-follow-requests';
 import { useState } from 'react';
 import { Loader2, Clock, CheckCheck, XCircle } from "lucide-react";
 import Check from "@/components/ui/cut-icons/check";
@@ -35,6 +37,7 @@ interface FollowRequestsDrawerProps {
 export function FollowRequestsDrawer({ open, onOpenChange }: FollowRequestsDrawerProps) {
   const { t: _copy } = _useCopy();
   const queryClient = useQueryClient();
+  const { walletAddress } = useAuth();
   const navigate = useNavigate();
   const [processingIds, setProcessingIds] = useState<Set<string>>(new Set());
   const [bulkProcessing, setBulkProcessing] = useState<'accept' | 'reject' | null>(null);
@@ -52,7 +55,11 @@ export function FollowRequestsDrawer({ open, onOpenChange }: FollowRequestsDrawe
   };
 
   const approveMutation = useMutation({
-    mutationFn: (requestId: string) => approveFollowRequest(requestId),
+    mutationFn: async (requestId: string) => {
+      const { result } = await approveFollowRequest(requestId);
+      if (result !== true) throw new Error('Follow request was not approved');
+      recordAcceptedFollow(walletAddress, requestId);
+    },
     onMutate: (requestId) => {
       setProcessingIds(prev => new Set(prev).add(requestId));
     },
