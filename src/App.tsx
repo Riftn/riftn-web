@@ -5,12 +5,11 @@ import { Toaster as Sonner } from "@/components/ui/sonner";
 import { DownloadDockMount } from "@/components/app/downloads/DownloadDockMount";
 import { PostReader } from '@/components/app/PostReader';
 import { OfflineConnectionToast } from "@/components/OfflineConnectionToast";
-import { NotificationsPromptToast } from "@/components/app/NotificationsPromptToast";
+import { useIsMobile } from "@/hooks/use-mobile";
 import { AvatarPrompt } from "@/components/app/AvatarPrompt";
 import { NonFollowerOffer } from "@/components/app/NonFollowerOffer";
 import { FollowAllOffer } from "@/components/app/FollowAllOffer";
 import { HalloweenGhostPrompt } from "@/components/app/halloween/HalloweenGhostPrompt";
-import { PushBlockedToast } from "@/components/app/PushBlockedToast";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { NativeTitleTooltips } from "@/components/app/NativeTitleTooltips";
 import { MutationCache, QueryClient, QueryClientProvider, useQueryClient } from "@tanstack/react-query";
@@ -62,6 +61,17 @@ import { lazyWithRetry } from "@/lib/lazy-with-retry";
 import { CONSOLIDATED_GUIDES } from "@/lib/blog-redirects.js";
 const DexPage = React.lazy(() => import("@/pages/app/DexPage"));
 // DM unread total for the nav badges; keeps the messaging stack out of the boot file.
+const DesktopNotificationPrompts = lazyWithRetry(() => import("@/components/app/DesktopNotificationPrompts"));
+function NotificationPrompts() {
+  const { isAuthenticated } = useAuth();
+  const mobile = useIsMobile();
+  const eligible = isAuthenticated && !mobile;
+  // Keep the once-per-load refs across resizes and account changes.
+  const [mounted, setMounted] = useState(eligible);
+  useEffect(() => { if (eligible) setMounted(true); }, [eligible]);
+  return eligible || mounted ? <Suspense fallback={null}><DesktopNotificationPrompts /></Suspense> : null;
+}
+
 const DmUnreadBridge = lazyWithRetry(() => import("@/components/app/chat/DmUnreadBridge"));
 const DmMessageBanner = lazyWithRetry(() => import("@/components/app/chat/DmMessageBanner"));
 const VotedOffToast = lazyWithRetry(() => import("@/components/app/VotedOffToast"));
@@ -1371,7 +1381,7 @@ const App = () => (
                           {/* Engagement-gated soft-ask for browser
                               notifications; renders nothing itself. Reads
                               auth, so it must stay inside WalletProviders. */}
-                          <NotificationsPromptToast />
+                          <NotificationPrompts />
                           <PostReader />
 
                           {/* Asks accounts with no profile picture to add one,
@@ -1382,12 +1392,6 @@ const App = () => (
 
                           {/* Halloween 2026 only: once per device while Horror is on. */}
                           <HalloweenGhostPrompt />
-
-                          {/* Says so when a granted permission is delivering
-                              nothing, which the Settings row alone only ever
-                              tells someone who goes looking. Renders nothing
-                              itself; same provider requirement as above. */}
-                          <PushBlockedToast />
 
                           {/* Swaps the OS's grey `title=` tooltip for our own
                               hover label everywhere. Renders nothing itself. */}

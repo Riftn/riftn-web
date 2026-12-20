@@ -133,7 +133,10 @@
               var covered = document.documentElement.dataset.feedLoading === 'on' &&
                 location.pathname === '/' && !location.search && !location.hash && desktop;
               var files = appLayoutCode.concat(homeCode);
-              if (!covered && document.documentElement.dataset.phoneWelcome !== 'on' && Array.isArray(feedCode)) files = files.concat(feedCode);
+              // Keep hint creation and compilation from landing in one phone
+              // frame. The actual route imports never wait for these hints.
+              if (document.documentElement.dataset.phoneWelcome === 'on') return want(files, 12);
+              if (!covered && Array.isArray(feedCode)) files = files.concat(feedCode);
               if (!/^\/(?:app\/?)?$/.test(location.pathname) || !desktop) {
                 return want(files);
               }
@@ -613,8 +616,9 @@
               try {
                 var first = d && Array.isArray(d.result) ? d.result[0] : null;
                 if (!first || document.hidden || (navigator.connection && navigator.connection.saveData)) return;
-                // The desktop welcome panel defers the feed until interaction.
+                // The welcome panel defers the feed until interaction.
                 // Do not compete with its artwork for the first connection.
+                if (document.documentElement.dataset.phoneWelcome === "on") return;
                 if (document.documentElement.dataset.feedLoading === "on" && window.matchMedia("(min-width: 1024px)").matches &&
                     !location.search && !location.hash) return;
                 if (sessionStorage.getItem("dehub:media-cdn-down") === "1" ||
