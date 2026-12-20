@@ -10,7 +10,8 @@ describe('post media presentation', () => {
     const card = readSource('components/app/cards/VideoCard.tsx');
 
     expect(card).toContain('const cropFeedVideo = !isImmersive && !isFullscreen && !video.isAudio');
-    expect(card).toContain('const fillPreview = cropFeedVideo && !postPage && !video.isLivePost && !video.isAd');
+    expect(readSource('pages/app/SinglePostPage.tsx')).toContain('postPage inlinePostCard={feedLookPhone}');
+    expect(card).toContain('const fillPreview = cropFeedVideo && (!postPage || inlinePostCard) && !video.isLivePost && !video.isAd');
     expect(card).toContain("const pictureFit = fillPreview ? 'object-cover'");
     expect(card).toContain("fillPoster || posterOffShape || replayCover ? 'object-cover' : pictureFit");
     expect(card).toContain("fillVideo || replayCover ? 'object-cover' : pictureFit");

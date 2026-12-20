@@ -809,6 +809,8 @@ interface VideoCardProps {
   onPostPlayback?: (playback: PostPlayback | null) => void;
   /** Dedicated post: navigation stays on the player and utilities below it. */
   postPage?: boolean;
+  /** A phone detail card keeps post controls inside the feed layout. */
+  inlinePostCard?: boolean;
   postCreator?: ReactNode;
   onBack?: () => void;
   /** Dedicated pages own one shared comments window below the post card. */
@@ -856,7 +858,7 @@ function WideRailsRow({ enabled, rails, panel, children }: { enabled: boolean; r
   );
 }
 
-const VideoCardBody = memo(function VideoCard({ video, postPage = false, postCreator, onBack, isImmersive = false, disableAutoplay = false, hideActions = false, playAudioInline = false, aboveFold = false, deferMediaOnBoot = false, firstFeedPost = false, onOpenComments, onPostPlayback, replayPhase, onLiveEnded }: VideoCardProps) {
+const VideoCardBody = memo(function VideoCard({ video, postPage = false, inlinePostCard = false, postCreator, onBack, isImmersive = false, disableAutoplay = false, hideActions = false, playAudioInline = false, aboveFold = false, deferMediaOnBoot = false, firstFeedPost = false, onOpenComments, onPostPlayback, replayPhase, onLiveEnded }: VideoCardProps) {
   const { previewHandoff, openAudienceProfile } = usePreviewAudienceProfile(
     video.id, video.title, video.creatorUsername ? `@${video.creatorUsername}` : video.channel, video.channelAvatar,
   );
@@ -1911,7 +1913,7 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, postCre
   const fillVideo = fitsPost(intrinsicAspect ?? video.storedAspect);
   const fillPoster = fitsPost(posterShape && posterShape.url === thumbnail ? posterShape.ratio : getMeasuredMediaAspect(thumbnail));
   // The base poster, loading effects and moving picture share the same fit.
-  const fillPreview = cropFeedVideo && !postPage && !video.isLivePost && !video.isAd;
+  const fillPreview = cropFeedVideo && (!postPage || inlinePostCard) && !video.isLivePost && !video.isAd;
   const letterboxedFeed = !fillPreview && !isFullscreen && !isImmersive && !video.isAudio && !wideCentered
     && (desktopFeedHug || showWholePhoneVideo) && feedFrameAspect > mediaAspect * 1.02;
   const pictureFit = fillPreview ? 'object-cover'
