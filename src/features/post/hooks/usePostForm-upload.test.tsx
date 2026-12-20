@@ -15,7 +15,7 @@ vi.mock('@/contexts/AuthContext', async importOriginal => ({
 vi.mock('react-router-dom', async importOriginal => ({
   ...await importOriginal<typeof import('react-router-dom')>(), useNavigate: () => vi.fn(),
 }));
-vi.mock('sonner', () => ({ toast: { error } }));
+vi.mock('sonner', () => ({ toast: { error, success: vi.fn() } }));
 vi.mock('@/lib/api/dehub', () => ({ getPostQuota }));
 vi.mock('@/hooks/use-creator-plans', () => ({ useCreatorPlansLite: () => ({ planIds: [] }) }));
 vi.mock('@/hooks/use-app-tokens', () => ({ APP_TOKENS_QUERY_KEY: 'app-tokens-me', useAppTokensConfig: () => ({ data: { enabled: false } }) }));
@@ -112,5 +112,36 @@ it('keeps one copy of a synced draft after reopening and clears it when deleted'
     if (originalDrafts === null) localStorage.removeItem(draftsKey);
     else localStorage.setItem(draftsKey, originalDrafts);
     from.mockRestore();
+  }
+});
+
+it('previews embedded MP3 art and lets a custom cover replace both preview and upload bytes', async () => {
+  const jpeg = [255, 216, 255, 224, 1, 255, 217];
+  const pic = [0, 105, 109, 97, 103, 101, 47, 106, 112, 101, 103, 0, 3, 0, ...jpeg];
+  const frame = [65, 80, 73, 67, 0, 0, 0, pic.length, 0, 0, ...pic];
+  const bytes = Uint8Array.of(73, 68, 51, 3, 0, 0, 0, 0, 0, frame.length, ...frame);
+  const file = new File([bytes], 'song.mp3', { type: 'audio/mpeg' });
+  file.slice = (start, end) => ({ arrayBuffer: async () => bytes.slice(start, end).buffer }) as Blob;
+  const custom = new Blob(['custom'], { type: 'image/png' });
+  const audio = { duration: 30, onloadedmetadata: async () => {} };
+  vi.stubGlobal('Audio', class { constructor() { return audio; } });
+  vi.stubGlobal('URL', class extends URL {
+    static createObjectURL(blob: Blob) { return blob === file ? 'blob:song' : 'blob:art'; }
+    static revokeObjectURL() {}
+  });
+  vi.stubGlobal('fetch', async () => ({ blob: async () => custom }));
+  try {
+    const { result } = renderHook(() => usePostForm(() => {}));
+    const target = { files: [file], value: file.name };
+    act(() => result.current.actions.handleAudioSelect({ target } as unknown as ChangeEvent<HTMLInputElement>));
+    await act(async () => { await audio.onloadedmetadata(); });
+    expect(result.current.state.media[0]).toMatchObject({
+      thumbnail: 'blob:art', thumbnailBlob: { type: 'image/jpeg', size: jpeg.length }, isAutoThumbnail: true,
+    });
+    await act(async () => { await result.current.actions.addThumbnailToMedia(0, 'blob:custom'); });
+    expect(result.current.state.media[0]).toMatchObject({ thumbnail: 'blob:custom', isAutoThumbnail: false });
+    expect(result.current.state.media[0].thumbnailBlob).toBe(custom);
+  } finally {
+    vi.unstubAllGlobals();
   }
 });
