@@ -4,6 +4,7 @@ import { Pin } from 'lucide-react';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { cn } from '@/lib/utils';
+import { formatCount } from '@/lib/format-count';
 
 /*
  * Every pinned message of a group chat: a panel docked on the right on
@@ -91,7 +92,7 @@ export function CommunityPinsPanel({ open, onOpenChange, items, onJump }: {
                 <span className="line-clamp-3 whitespace-pre-wrap break-words text-sm text-muted-foreground">{p.preview}</span>
                 <span className="mt-1 block text-[11px] text-muted-foreground">
                   {when(p.pinned_at)}
-                  {p.reactionCount > 0 ? ` · ${p.reactionCount} ${t('communities.chat.reactions', { defaultValue: 'reactions' })}` : ''}
+                  {p.reactionCount > 0 ? ` · ${formatCount(p.reactionCount)} ${t('communities.chat.reactions', { defaultValue: 'reactions' })}` : ''}
                 </span>
               </span>
             </button>
