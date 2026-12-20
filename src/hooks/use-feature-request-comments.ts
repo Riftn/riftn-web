@@ -1,3 +1,4 @@
+import { notifyBuildMentions } from '@/lib/build-mentions';
 import { useTranslation as _useCopy } from 'react-i18next';
 /**
  * Feature Request Comments Hook
@@ -17,11 +18,10 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 import { toast } from 'sonner';
-import { getAccountSummaries, getAccountSummariesByUsernames, type CommentLikersResponse } from '@/lib/api/dehub';
+import { getAccountSummaries, type CommentLikersResponse } from '@/lib/api/dehub';
 import type { AccountSummary } from '@/lib/api/dehub/users';
 import { apiCall, ensureFreshToken } from '@/lib/api/dehub/core';
 import { dehubAuthHeaders } from '@/lib/ai-invoke';
-import { withWalletHeader } from '@/lib/supabase-wallet-client';
 import type { PostReaction } from '@/lib/reactions';
 import { isPositiveReaction } from '@/lib/reactions';
 import {
@@ -111,73 +111,6 @@ export function useFeatureRequestComments(featureRequestId: string | null, priva
 }
 
 /**
- * Every distinct @handle in a comment, lowercased and capped, so one comment
- * cannot fan out into an unbounded number of profile lookups.
- */
-function mentionedHandles(text: string): string[] {
-  const found = new Set<string>();
-  for (const match of text.matchAll(/@([a-zA-Z0-9._]{1,30})/g)) {
-    found.add(match[1].toLowerCase());
-  }
-  return [...found].slice(0, 5);
-}
-
-/**
- * Tell the people named in a comment.
- *
- * The database cannot do this. Postgres holds no profile table, so a trigger
- * has an @handle and no way to turn it into an address — the same reason
- * `community_here` and `stage_live` rows are written by the client.
- *
- * Best-effort by design: a handle that resolves to nobody, a lookup that
- * fails, an insert that is refused — none of them may cost the commenter their
- * comment, which is already saved by the time this runs.
- */
-async function notifyMentions(params: {
-  content: string;
-  featureRequestId: string;
-  featureTitle: string | null;
-  actorAddress: string;
-  actorUsername: string | null;
-  actorAvatar: string | null;
-  skipAddresses: string[];
-}) {
-  const handles = mentionedHandles(params.content);
-  if (handles.length === 0) return;
-
-  const skip = new Set(params.skipAddresses.map((address) => address.toLowerCase()));
-  const recipients = new Set<string>();
-
-  const mentionedAccounts = await getAccountSummariesByUsernames(handles).catch(() => []);
-  mentionedAccounts.forEach(account => {
-    const address = account.address.toLowerCase();
-    if (address && !skip.has(address)) recipients.add(address);
-  });
-
-  if (recipients.size === 0) return;
-
-  try {
-    await withWalletHeader(
-      supabase.from('custom_notifications').insert(
-        [...recipients].map((address) => ({
-          recipient_address: address,
-          actor_address: params.actorAddress,
-          actor_username: params.actorUsername,
-          actor_avatar: params.actorAvatar,
-          type: 'feature_request_mention',
-          content: params.content.slice(0, 100),
-          reference_id: params.featureRequestId,
-          reference_title: params.featureTitle,
-        })),
-      ),
-      params.actorAddress,
-    );
-  } catch {
-    // The comment stands whether or not the mention row landed.
-  }
-}
-
-/**
  * The assistant's trigger on this board, word-bounded.
  *
  * `@dehub` is deliberately not a trigger: it is a real user's handle, and the
@@ -224,6 +157,7 @@ export function useSubmitComment() {
       content,
       parentId,
       featureTitle,
+      isPrivate,
       featureAuthorAddress,
       parentAuthorAddress,
       media,
@@ -234,6 +168,7 @@ export function useSubmitComment() {
       media?: CommentMediaInput | null;
       /** The comment being replied to, or nothing for a new thread. */
       parentId?: string | null;
+      isPrivate: boolean;
       featureTitle?: string | null;
       /** Skipped when telling mentions — the trigger already told these two. */
       featureAuthorAddress?: string | null;
@@ -267,14 +202,15 @@ export function useSubmitComment() {
 
       // Deliberately outside the mutation's error path: the comment is written,
       // and a failed mention lookup must not toast a failure over it.
-      void notifyMentions({
+      void notifyBuildMentions({
         content: text,
+        isPrivate,
         featureRequestId,
         featureTitle: featureTitle ?? null,
         actorAddress: address,
         actorUsername: user?.username || null,
         actorAvatar: avatarPath,
-        skipAddresses: [address, featureAuthorAddress ?? '', parentAuthorAddress ?? ''].filter(Boolean),
+        skipAddresses: [featureAuthorAddress ?? '', parentAuthorAddress ?? ''].filter(Boolean),
       });
 
       return data;
