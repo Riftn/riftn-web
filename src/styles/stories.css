@@ -930,7 +930,15 @@ button[data-sv-field] { font-weight: 600; color: #fff; }
   z-index: 5;
 }
 @media (min-width: 768px) {
-  [data-sc-tools] { right: calc(50% - min(80vh, 820px) * 9 / 32 + 14px); }
+  [data-sc-tools] {
+    /* Stay clear of the centered 560px footer and the narrower editing panels. */
+    left: calc(50% + 280px + 12px);
+    right: auto;
+    bottom: calc(12px + env(safe-area-inset-bottom));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    touch-action: pan-y;
+  }
 }
 [data-sc-bottom] {
   position: absolute;
