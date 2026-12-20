@@ -1,6 +1,6 @@
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useTranslation } from 'react-i18next';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { EventDetailDrawer } from '@/components/app/events/EventDetailDrawer';
@@ -13,6 +13,7 @@ export default function EventPage() {
   const { t: _copy } = _useCopy();
   const { t } = useTranslation();
   const { eventNumber } = useParams<{ eventNumber: string }>();
+  const { state } = useLocation();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const num = eventNumber ? parseInt(eventNumber, 10) : NaN;
@@ -81,7 +82,9 @@ export default function EventPage() {
         event={event ?? null}
         open={!!event}
         onOpenChange={(open) => {
-          if (!open) navigate('/app/events');
+          if (open) return;
+          if (state?.fromProfile) navigate(-1);
+          else navigate('/app/events');
         }}
       />
     </>

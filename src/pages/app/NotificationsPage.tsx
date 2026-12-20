@@ -83,6 +83,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import dehubMarkWhite from '@/assets/dehub-mark-white.png';
 import { useQueries, useQuery, useMutation, useQueryClient, type InfiniteData } from '@tanstack/react-query';
 
+import { socialAccount } from '@/hooks/use-social-avatar';
 import { buildAvatarUrl, buildFeedImageUrls, buildImageUrl, cdnImage, deviceWidth, extractAvatarPath } from '@/lib/media-url';
 import { stageLiveSentence, stageReminderSentence, stageNotificationPath } from '@/lib/stage-notifications';
 import { ClearNotificationsControl } from '@/components/app/notifications/ClearNotificationsControl';
@@ -249,9 +250,46 @@ interface EnrichedAvatar {
   address?: string | null;
 }
 
-// Module-level caches survive component unmount/remount (tab switching, navigation)
-let moduleAvatarCache = new Map<string, EnrichedAvatar>();
-const moduleEnrichedKeys = new Set<string>();
+function useNotificationActors(rows: DeHubNotification[], active: boolean) {
+  const { user, walletAddress } = useAuth();
+  const viewer = (user?.address || user?.wallet_address || walletAddress)?.toLowerCase();
+  const keys = useMemo(() => {
+    const actors = new Set<string>();
+    for (const row of rows) {
+      const address = row.actorAddress || row.actor?.address;
+      if (address) actors.add(address.toLowerCase());
+      if ((row.aggregatedCount ?? 0) > 1) {
+        for (const name of row.latestActorNames ?? []) {
+          const key = toUsernameCacheKey(name);
+          if (key) actors.add(key);
+        }
+      }
+    }
+    return [...actors];
+  }, [rows]);
+  const people = useQueries({
+    queries: keys.map(key => ({ ...socialAccount(key, viewer), enabled: active })),
+    combine: results => results.map(result => result.data),
+  });
+  return useMemo(() => {
+    const actors = new Map<string, EnrichedAvatar>();
+    for (const person of people) {
+      if (!person) continue;
+      const address = person.address.toLowerCase();
+      const path = address === viewer ? user?.avatarImageUrl || person.avatarImageUrl : person.avatarImageUrl;
+      const info = {
+        address,
+        avatarUrl: buildAvatarUrl(address, path) ?? null,
+        username: person.username ?? null,
+        displayName: person.displayName ?? null,
+      };
+      actors.set(address, info);
+      const handle = toUsernameCacheKey(person.username);
+      if (handle) actors.set(handle, info);
+    }
+    return actors;
+  }, [people, viewer, user?.avatarImageUrl]);
+}
 
 // Bundled notification: wraps one or more raw notifications into a display group
 export interface BundledNotification {
@@ -1454,20 +1492,13 @@ export const NotificationItem = memo(function NotificationItem({
   };
 
   // Prefer fresh enriched avatar over stale API snapshot
-  const enriched = notification.actorAddress ? enrichedAvatars.get(notification.actorAddress.toLowerCase()) : undefined;
-  const freshAvatarPath = enriched?.avatarUrl;
-  const staleAvatarPath = extractAvatarPath(notification) || notification.actorAvatar;
-  
-  // Use fresh if available, otherwise fall back to stale (don't discard stale just because enrichment ran with null)
-  const effectiveAvatarPath = freshAvatarPath || staleAvatarPath;
-  
-  const avatarUrl = effectiveAvatarPath?.startsWith('http')
-    ? effectiveAvatarPath
-    : notification.actorAddress && effectiveAvatarPath
-      ? buildAvatarUrl(notification.actorAddress, effectiveAvatarPath)
-      : undefined;
-  
-   // No dicebear fallback — let AvatarFallback show the greyed-out letter
+  const actorWallet = notification.actorAddress || notification.actor?.address;
+  const enriched = actorWallet ? enrichedAvatars.get(actorWallet.toLowerCase()) : undefined;
+  const snapshot = extractAvatarPath(notification) || notification.actorAvatar;
+  const avatarUrl = enriched?.avatarUrl || (snapshot?.startsWith('http')
+    ? snapshot
+    : actorWallet && snapshot ? buildAvatarUrl(actorWallet, snapshot) : undefined);
+
   const fallbackLetter = (enriched?.displayName || enriched?.username || notification.actorUsername || 'U').charAt(0).toUpperCase();
 
   // Broadcasts and system notices are sent by the platform, not by a user: they
@@ -1584,7 +1615,7 @@ export const NotificationItem = memo(function NotificationItem({
       seedProfileCache(queryClient, {
         address: address || '',
         username,
-        avatarUrl: n.actorAvatar || actor?.avatarImageUrl,
+        avatarUrl: enrichedAvatars.get(address?.toLowerCase() || '')?.avatarUrl || n.actorAvatar || actor?.avatarImageUrl,
         displayName: actor?.displayName || username,
         badgeBalance: actor?.badgeBalance,
         followers: typeof actor?.followers === 'number' ? actor.followers : undefined,
@@ -2183,7 +2214,7 @@ export function FilteredNotificationsSection() {
     enabled: open,
     notifyOnNew: false,
   });
-  const enrichedAvatars = moduleAvatarCache;
+  const enrichedAvatars = useNotificationActors(notifications, open);
   const bundles = useMemo(
     () => bundleNotifications(notifications.filter(n => n && n.id), enrichedAvatars),
     [notifications, enrichedAvatars],
@@ -2462,178 +2493,7 @@ export default function NotificationsPage({ inDrawer = false }: { inDrawer?: boo
     return () => window.clearTimeout(id);
   }, [isAuthenticated, isNotificationListActive, orderedTabKeys, prefetchClient]);
   
-  // Batch-avatar enrichment for fresh profile pictures
-  // Module-level caches persist across navigations to prevent avatar flashing
-  const [enrichedAvatars, setEnrichedAvatars] = useState<Map<string, EnrichedAvatar>>(() => moduleAvatarCache);
-  
-
-  // Module-level caches persist across navigations — no clearing on mount
-
-  useEffect(() => {
-    if (!allNotifications.length) return;
-    
-    // Collect actor addresses
-    const newAddresses = allNotifications
-      .map(n => n.actorAddress?.toLowerCase())
-      .filter((addr): addr is string => Boolean(addr) && !moduleEnrichedKeys.has(addr));
-    
-    // Also collect ALL usernames from latestActorNames (for aggregated notification avatars)
-    const aggregatedActorUsernames = allNotifications
-      .filter(n => (n as any).aggregatedCount > 1 && (n as any).latestActorNames?.length > 0)
-      .flatMap(n => ((n as any).latestActorNames as string[]))
-      .map(name => normalizeUsername(name))
-      .filter((name): name is string => Boolean(name))
-      .filter(name => {
-        const cacheKey = toUsernameCacheKey(name);
-        return cacheKey ? !moduleEnrichedKeys.has(cacheKey) : false;
-      });
-    
-    const uniqueNewAddresses = [...new Set(newAddresses)];
-    const uniqueNewUsernames = [...new Set(aggregatedActorUsernames)];
-    
-    if (uniqueNewAddresses.length === 0 && uniqueNewUsernames.length === 0) {
-      return;
-    }
-    
-    // Mark as in-flight immediately to prevent duplicate calls
-    uniqueNewAddresses.forEach(addr => moduleEnrichedKeys.add(addr));
-    uniqueNewUsernames.forEach(name => {
-      const cacheKey = toUsernameCacheKey(name);
-      if (cacheKey) moduleEnrichedKeys.add(cacheKey);
-    });
-    
-    const addressFetches = Array.from(
-      { length: Math.ceil(uniqueNewAddresses.length / 100) },
-      (_, index) => uniqueNewAddresses.slice(index * 100, (index + 1) * 100),
-    ).map(async (addresses) => {
-      try {
-        const { getAccountSummaries } = await import('@/lib/api/dehub');
-        const { extractAvatarPath, buildAvatarUrl } = await import('@/lib/media-url');
-        const users = await getAccountSummaries(addresses);
-        const byAddress = new Map(users.map((user) => [user.address.toLowerCase(), user]));
-        return addresses.map((addr) => {
-          const user = byAddress.get(addr);
-          const rawPath = user ? extractAvatarPath(user) : null;
-          return {
-            resolved: true,
-            key: addr,
-            info: {
-              address: addr,
-              avatarUrl: user ? buildAvatarUrl(addr, rawPath) : null,
-              username: user?.username || null,
-              displayName: user?.displayName || null,
-            } as EnrichedAvatar,
-            extraKeys: [] as string[],
-          };
-        });
-      } catch {
-        return addresses.map((attemptedKey) => ({ resolved: false, attemptedKey }));
-      }
-    });
-    
-    const usernameFetches = uniqueNewUsernames.map(async (username) => {
-      const attemptedKey = toUsernameCacheKey(username);
-
-      try {
-        const { getAccountByUsername } = await import('@/lib/api/dehub');
-        const { extractAvatarPath, buildAvatarUrl } = await import('@/lib/media-url');
-        const user = await getAccountByUsername(username);
-        
-        // Detect empty API result (200 OK but no real user data) and avoid caching pseudo identities
-        if (!user._id && !user.address && !user.username) {
-          return { resolved: false, attemptedKey };
-        }
-
-        const resolvedUsername = normalizeUsername(user.username || username);
-        const inputKey = toUsernameCacheKey(username);
-        const resolvedKey = toUsernameCacheKey(resolvedUsername);
-        const addressKey = user.address?.toLowerCase() || null;
-        const primaryKey = addressKey || inputKey;
-
-        if (!primaryKey) {
-          return { resolved: false, attemptedKey };
-        }
-        
-        const rawPath = extractAvatarPath(user);
-        const avatarUrl = user.address ? buildAvatarUrl(user.address, rawPath) : null;
-        const info: EnrichedAvatar = {
-          address: user.address?.toLowerCase() || null,
-          avatarUrl,
-          username: user.username || resolvedUsername || null,
-          displayName: user.displayName || null,
-        };
-
-        const extraKeys = [inputKey, resolvedKey]
-          .filter((k): k is string => Boolean(k) && k !== primaryKey);
-
-        return {
-          resolved: true,
-          key: primaryKey,
-          info,
-          extraKeys,
-        };
-      } catch {
-        return { resolved: false, attemptedKey };
-      }
-    });
-    
-    // Batched enrichment: the old per-fetch setState re-rendered this
-    // 1700-line page once per resolved actor (~30 renders on first open,
-    // each re-running the O(n²) bundling). Wait for ALL fetches, then apply
-    // ONE state update with the whole batch.
-    // No cancellation on effect re-run: the actor keys were already claimed in
-    // moduleEnrichedKeys above, so discarding an in-flight batch would lose
-    // those avatars for the whole session. Concurrent batches fetch disjoint
-    // keys and merge via the functional setState, so applying all is safe
-    // (this page lives in PersistentPageCache and never unmounts).
-    const allFetches = [...addressFetches, ...usernameFetches];
-    Promise.allSettled(allFetches).then((outcomes) => {
-      const resolvedEntries: Array<{ key: string; info: EnrichedAvatar; extraKeys: string[] }> = [];
-      for (const outcome of outcomes) {
-        if (outcome.status !== 'fulfilled') continue;
-        const values = Array.isArray(outcome.value) ? outcome.value : [outcome.value];
-        for (const value of values) {
-          if (!value?.resolved) {
-            if ('attemptedKey' in value && value.attemptedKey) {
-              moduleEnrichedKeys.delete(value.attemptedKey);
-            }
-            continue;
-          }
-          if (!('key' in value) || !value.key || !value.info) continue;
-          resolvedEntries.push({
-            key: value.key,
-            info: value.info as EnrichedAvatar,
-            extraKeys: ('extraKeys' in value ? value.extraKeys || [] : []).filter(Boolean),
-          });
-        }
-      }
-      if (resolvedEntries.length === 0) return;
-
-      setEnrichedAvatars(prev => {
-        const next = new Map(prev);
-        for (const entry of resolvedEntries) {
-          next.set(entry.key, entry.info);
-          moduleEnrichedKeys.add(entry.key);
-          for (const ek of entry.extraKeys) {
-            next.set(ek, entry.info);
-            moduleEnrichedKeys.add(ek);
-          }
-        }
-        // Cap: this page never unmounts (PersistentPageCache), so one entry
-        // per distinct actor accumulates for the whole session. Evict oldest
-        // (insertion order) past 600 — far above one screenful of actors.
-        while (next.size > 600) {
-          const oldest = next.keys().next().value;
-          if (oldest === undefined) break;
-          next.delete(oldest);
-          moduleEnrichedKeys.delete(oldest);
-        }
-        // Sync to module-level cache
-        moduleAvatarCache = next;
-        return next;
-      });
-    });
-  }, [allNotifications]);
+  const enrichedAvatars = useNotificationActors(allNotifications, isAuthenticated && isNotificationListActive);
 
   const [markingNotificationId, setMarkingNotificationId] = useState<string | null>(null);
 

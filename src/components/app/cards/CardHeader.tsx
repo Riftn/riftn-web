@@ -21,7 +21,7 @@ import { getAgentAvatarFallback } from '@/constants/agent-avatars.constants';
 import { VERIFIED_BADGE_SIZE } from '@/lib/badge-poster-bounds';
 import { BadgeIcon } from '@/components/app/BadgeIcon';
 import { NewMemberChip } from '@/components/app/NewMemberChip';
-import { buildAvatarUrl } from '@/lib/media-url';
+import { useSocialAvatar } from '@/hooks/use-social-avatar';
 import { seedProfileCache } from '@/lib/profile-cache-seed';
 import { ProfileHoverCard } from '@/components/app/ProfileHoverCard';
 import { useAuth } from '@/contexts/AuthContext';
@@ -114,19 +114,14 @@ export function CardHeader({
   const navigate = useNavigate();
   const { t } = useTranslation();
   const queryClient = useQueryClient();
-  const { walletAddress: viewerAddress, user } = useAuth();
+  const { walletAddress: viewerAddress } = useAuth();
   const [failedAvatar, setFailedAvatar] = useState<string>();
   const { users: coAuthors } = useCoAuthors(tokenId);
   const badge = CONTENT_BADGES[contentType];
   const visibilityLabel =
     visibility === 'followers' ? t('postVisibility.followers') : visibility === 'direct' ? t('postVisibility.direct') : null;
 
-  // Feed items can outlive a profile edit, including the local upload preview.
-  const profileAddress = user?.address || user?.wallet_address;
-  const ownAvatar = creatorId && profileAddress?.toLowerCase() === creatorId.toLowerCase()
-    ? buildAvatarUrl(creatorId, user?.avatarImageUrl)
-    : undefined;
-  const picture = ownAvatar || (avatarSeed?.startsWith('http') ? avatarSeed : undefined);
+  const picture = useSocialAvatar(creatorId, avatarSeed?.startsWith('http') ? avatarSeed : undefined);
   const avatarUrl = picture !== failedAvatar ? picture : undefined;
   const avatarSrc = avatarUrl || getAgentAvatarFallback(creatorId);
 

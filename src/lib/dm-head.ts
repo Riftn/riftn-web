@@ -1,3 +1,4 @@
+import { deleteDmLines } from './dm-deletion';
 import type { DmMessage } from '@/lib/api/dehub/dm';
 
 export interface MessagePage {
@@ -18,6 +19,18 @@ export function messageHistoryItems(pages: MessagePage[]): DmMessage[] {
     seen.add(message._id);
     return true;
   });
+}
+
+/** Hide old deletion rows and quotes without changing server pagination offsets. */
+export function visibleDmLines(pages: MessagePage[], removedIds: ReadonlySet<string>): DmMessage[] {
+  const removed = new Set(removedIds);
+  for (const page of pages) {
+    for (const m of page.items) {
+      if (m.isDeleted && !m.destruct?.marker) removed.add(m._id);
+    }
+  }
+  const items = messageHistoryItems(pages);
+  return removed.size ? deleteDmLines(items, removed) : items;
 }
 
 /** A full head with no overlap needs ordinary pagination to recover a burst. */

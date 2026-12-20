@@ -46,6 +46,7 @@ let cachedEndpoints: { base: string; bsc: string } | null = null;
 
 // LocalStorage cache for token holders (persists across sessions)
 interface CachedHolders {
+  block: string;
   holders: TokenHolder[];
   timestamp: number;
 }
@@ -54,7 +55,7 @@ function getCacheKey(tokenId: number | string, chainId: number): string {
   return `token-holders-${chainId}-${tokenId}`;
 }
 
-function getCachedHolders(tokenId: number | string, chainId: number): TokenHolder[] | null {
+function getCachedHolders(tokenId: number | string, chainId: number, block: bigint): TokenHolder[] | null {
   try {
     const key = getCacheKey(tokenId, chainId);
     const cached = localStorage.getItem(key);
@@ -63,8 +64,7 @@ function getCachedHolders(tokenId: number | string, chainId: number): TokenHolde
     const parsed: CachedHolders = JSON.parse(cached);
     const age = Date.now() - parsed.timestamp;
     
-    // Return cached data if less than TTL
-    if (age < CACHE_TTL_MS) {
+    if (parsed.block === String(block) && age < CACHE_TTL_MS) {
       console.log(`[TokenHolders] Using cached data (${Math.round(age / 1000)}s old)`);
       return parsed.holders;
     }
@@ -109,10 +109,11 @@ async function knownParticipants(tokenId: number | string): Promise<string[]> {
   }
 }
 
-function setCachedHolders(tokenId: number | string, chainId: number, holders: TokenHolder[]): void {
+function setCachedHolders(tokenId: number | string, chainId: number, block: bigint, holders: TokenHolder[]): void {
   try {
     const key = getCacheKey(tokenId, chainId);
     const cached: CachedHolders = {
+      block: String(block),
       holders,
       timestamp: Date.now(),
     };
@@ -171,12 +172,6 @@ export async function getTokenHolders(
     return [];
   }
   
-  // Check localStorage cache first
-  const cached = getCachedHolders(tokenId, chainId);
-  if (cached !== null) {
-    return cached;
-  }
-  
   const tokenIdBigInt = BigInt(tokenId);
   
   // Wrap in timeout to prevent hanging
@@ -197,6 +192,11 @@ export async function getTokenHolders(
         await import('./token-holders-rpc');
       const client = createChainClient(chainId, rpcUrl);
       
+      // A claim can settle between wallet reads. Use one block for the entire owner list.
+      const currentBlock = await client.getBlockNumber({ cacheTime: 0 });
+      const cached = getCachedHolders(tokenId, chainId, currentBlock);
+      if (cached) return cached;
+
       // Market traders and the creator first: they need no log scan.
       const addresses = new Set<string>();
       const participants = await knownParticipants(tokenId);
@@ -211,11 +211,10 @@ export async function getTokenHolders(
       let singleLogs: { args?: unknown }[] = [];
       let batchLogs: { args?: unknown }[] = [];
       try {
-        const currentBlock = await client.getBlockNumber();
         const fromBlock = currentBlock > RECENT_BLOCKS ? currentBlock - RECENT_BLOCKS : 0n;
         [singleLogs, batchLogs] = await Promise.all([
-          client.getLogs({ address: contractAddress, event: TRANSFER_SINGLE_ABI, fromBlock, toBlock: 'latest' }),
-          client.getLogs({ address: contractAddress, event: TRANSFER_BATCH_ABI, fromBlock, toBlock: 'latest' })
+          client.getLogs({ address: contractAddress, event: TRANSFER_SINGLE_ABI, fromBlock, toBlock: currentBlock }),
+          client.getLogs({ address: contractAddress, event: TRANSFER_BATCH_ABI, fromBlock, toBlock: currentBlock })
             .catch(() => []),
         ]);
       } catch (err) {
@@ -268,6 +267,7 @@ export async function getTokenHolders(
             const result = await client.call({
               to: contractAddress,
               data: callData,
+              blockNumber: currentBlock,
             });
             
             if (!result.data) {
@@ -306,7 +306,7 @@ export async function getTokenHolders(
       holders.sort((a, b) => b.balance - a.balance);
       
       // Cache the results in localStorage
-      setCachedHolders(tokenId, chainId, holders);
+      setCachedHolders(tokenId, chainId, currentBlock, holders);
       
       return holders;
     } catch (error) {

@@ -1,7 +1,9 @@
 import type { ReactNode } from 'react';
-import { fireEvent, render, within } from '@testing-library/react';
+import { fireEvent, render, waitFor, within } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { expect, it, vi } from 'vitest';
+import { socialAccount } from '@/hooks/use-social-avatar';
+import { SocialAvatarImage } from './SocialAvatarImage';
 import { CardHeader } from './CardHeader';
 
 const { navigate, openMoment } = vi.hoisted(() => ({
@@ -9,6 +11,8 @@ const { navigate, openMoment } = vi.hoisted(() => ({
   openMoment: vi.fn(),
 }));
 
+const batch = vi.hoisted(() => vi.fn().mockResolvedValue([]));
+vi.mock('@/lib/api/dehub/users', () => ({ getAccountSummariesMixed: batch }));
 vi.mock('react-router-dom', () => ({ useNavigate: () => navigate }));
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 const auth = vi.hoisted(() => ({
@@ -60,7 +64,7 @@ it('opens the author from a post detail avatar and keeps the Moment shortcut in 
   expect(navigate).not.toHaveBeenCalled();
 });
 
-it('refreshes only the signed-in author’s picture on a cached feed card', () => {
+it('refreshes only the signed-in author’s picture on a cached feed card', async () => {
   const client = new QueryClient();
   const header = (creatorId: string) => (
     <QueryClientProvider client={client}>
@@ -86,4 +90,35 @@ it('refreshes only the signed-in author’s picture on a cached feed card', () =
   auth.walletAddress = null;
   view.rerender(header('0xab'));
   expect(picture()).toBe('https://example.org/old.jpg');
+  await waitFor(() => expect(client.isFetching()).toBe(0));
+});
+
+it('shares a batch across feed, likes and grouped actors and isolates the next viewer', async () => {
+  const client = new QueryClient();
+  const rows = () => (
+    <QueryClientProvider client={client}>
+      <CardHeader username="A" creatorId="0xAA" avatarSeed="" contentType="post" />
+      <SocialAvatarImage address="0xaa" alt="A" />
+      <SocialAvatarImage address="0xbb" alt="B" fallback="old.jpg" />
+    </QueryClientProvider>
+  );
+  batch.mockClear().mockResolvedValueOnce([
+    { address: '0xAa', username: 'alice', avatarImageUrl: 'https://example.org/new.jpg' },
+  ]);
+  auth.walletAddress = '0x01';
+  const actor = client.fetchQuery(socialAccount('username:alice', auth.walletAddress));
+  const view = render(rows());
+  await waitFor(() => expect(view.container.querySelectorAll('img[src="https://example.org/new.jpg"]')).toHaveLength(2));
+  expect((await actor)?.address).toBe('0xAa');
+  expect(batch).toHaveBeenCalledTimes(1);
+  expect(batch).toHaveBeenCalledWith(['0xaa', '0xbb'], ['alice']);
+  expect(view.getByAltText('B').getAttribute('src')).toBe('old.jpg');
+
+  batch.mockRejectedValueOnce(new Error('offline'));
+  auth.walletAddress = '0x02';
+  view.rerender(rows());
+  expect(view.queryByAltText('A')).toBeNull();
+  await waitFor(() => expect(batch).toHaveBeenCalledTimes(2));
+  expect(view.getByAltText('B').getAttribute('src')).toBe('old.jpg');
+  auth.walletAddress = null;
 });

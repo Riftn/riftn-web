@@ -15,6 +15,7 @@ const auth = vi.hoisted(() => ({
   isConnecting: false,
   isAuthenticated: false,
   cancelEmailMagicLink: vi.fn(),
+  connectWithEmail: vi.fn(),
   verifyEmailOtp: vi.fn(),
   verifyPhoneOtp: vi.fn(),
   connectWithWallet: vi.fn(),
@@ -143,4 +144,47 @@ it.each([
   });
   expect(verify).toHaveBeenCalledTimes(1);
   expect(verify.mock.calls[0][1]).toBe('012345');
+});
+
+it.each(['65', '654321'])('submits a pasted email code in place of %s', async (previous) => {
+  auth.verifyEmailOtp.mockClear();
+  render(<SheetBody initialStep="email-waiting" />);
+  const field = screen.getByRole('textbox') as HTMLInputElement;
+  fireEvent.change(field, { target: { value: previous } });
+  // The browser inserts clipboard text at the caret unless paste is handled.
+  const text = '012 345';
+  if (fireEvent.paste(field, { clipboardData: { getData: () => text } })) {
+    fireEvent.change(field, { target: { value: field.value + text } });
+  }
+  expect(auth.verifyEmailOtp).not.toHaveBeenCalled();
+  await act(async () => { fireEvent.submit(field.form!); });
+  expect(auth.verifyEmailOtp.mock.calls.map(call => call[1])).toEqual(['012345']);
+});
+
+it('keeps the code on a limited email resend and clears it after replacement', async () => {
+  vi.useFakeTimers();
+  vi.setSystemTime(new Date('2020-01-01'));
+  try {
+    auth.connectWithEmail.mockReset()
+      .mockResolvedValueOnce({ alreadySent: false, retryInSeconds: 60 })
+      .mockResolvedValueOnce({ alreadySent: true, retryInSeconds: 60 })
+      .mockResolvedValueOnce({ alreadySent: false, retryInSeconds: 60 });
+    render(<SheetBody initialStep="email" />);
+    const address = screen.getByRole('textbox') as HTMLInputElement;
+    fireEvent.change(address, { target: { value: 'person@example.com' } });
+    await act(async () => { fireEvent.submit(address.form!); });
+    act(() => { vi.advanceTimersByTime(60000); });
+    const field = screen.getByRole('textbox') as HTMLInputElement;
+    fireEvent.change(field, { target: { value: '012345' } });
+    const resend = screen.getByRole('button', { name: 'loginModal.resendEmailCode' });
+    await act(async () => { fireEvent.click(resend); });
+    expect(field.value).toBe('012345');
+    expect((resend as HTMLButtonElement).disabled).toBe(true);
+    act(() => { vi.advanceTimersByTime(60000); });
+    await act(async () => { fireEvent.click(resend); });
+    expect(field.value).toBe('');
+    expect(auth.connectWithEmail).toHaveBeenCalledTimes(3);
+  } finally {
+    vi.useRealTimers();
+  }
 });

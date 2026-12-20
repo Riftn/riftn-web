@@ -26,7 +26,8 @@ import { Loader2 } from "lucide-react";
 import { PostLikeIcon } from '@/components/app/cards/PostLikeIcon';
 
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from '@/components/ui/drawer';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { SocialAvatarImage } from '@/components/app/cards/SocialAvatarImage';
+import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { getCommentLikers, type CommentLiker } from '@/lib/api/dehub';
 import { buildAvatarUrl, extractAvatarPath } from '@/lib/media-url';
 import { BadgedName } from '@/components/app/BadgedName';
@@ -124,7 +125,7 @@ export function CommentLikersDrawer({ open, onOpenChange, commentId, loadPage = 
                     className="w-full flex items-center gap-3 p-3 rounded-xl bg-white/5 backdrop-blur-md border border-white/10 hover:bg-white/10 transition-colors text-left"
                   >
                     <Avatar className="w-10 h-10">
-                      {avatarUrl ? <AvatarImage src={avatarUrl} alt={displayName} /> : null}
+                      <SocialAvatarImage address={person.address} fallback={avatarUrl} alt={displayName} />
                       <AvatarFallback className="bg-zinc-800 text-white text-sm">
                         {displayName[0].toUpperCase()}
                       </AvatarFallback>

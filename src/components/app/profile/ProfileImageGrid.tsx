@@ -8,6 +8,8 @@ import MessageSquare from "@/components/ui/cut-icons/messages";
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogClose, DialogContent, DialogTitle } from '@/components/ui/dialog';
+import { useNavigate } from 'react-router-dom';
+import { openProfileEvent } from '@/lib/profile-event';
 import type { ImagePost } from '@/types/feed.types';
 import { ImageCard } from '@/components/app/cards/ImageCard';
 import { ProfileFormatFeed } from '@/components/app/feeds/ProfileFormatFeed';
@@ -23,6 +25,7 @@ interface ProfileImageGridProps {
 
 export const ProfileImageGrid = memo(function ProfileImageGrid({ images }: ProfileImageGridProps) {
   const { t: _copy } = useTranslation();
+  const navigate = useNavigate();
   const [selectedImage, setSelectedImage] = useState<ImagePost | null>(null);
   const selectedTile = useRef<HTMLButtonElement | null>(null);
   const feedOrigin = useProfileFeedContext()?.current ?? null;
@@ -47,6 +50,7 @@ export const ProfileImageGrid = memo(function ProfileImageGrid({ images }: Profi
                 type="button"
                 data-profile-photo
                 onClick={(event) => {
+                  if (openProfileEvent(post, navigate)) return;
                   selectedTile.current = event.currentTarget;
                   setSelectedImage(post);
                 }}

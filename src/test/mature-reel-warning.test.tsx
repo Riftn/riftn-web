@@ -9,23 +9,35 @@ vi.mock('react-router-dom', async (load) => ({ ...await load<typeof import('reac
 vi.mock('react-i18next', async (load) => ({ ...await load<typeof import('react-i18next')>(), useTranslation: () => ({ t: (_key: string, fallback: string) => fallback }) }));
 afterEach(() => { cleanup(); state.kids = false; state.navigate.mockClear(); });
 
-function show(mature: boolean, paid: boolean) {
+function show(mature: boolean, paid: boolean, onReveal?: () => void) {
   const row = { tokenId: 42, postType: 'short', contentRating: mature ? 'mature' : 'safe', streamInfo: { isPayPerView: paid } };
-  return render(<PostSwipeSlide short={toReelShort(row, 0)!} isActive />);
+  return render(<PostSwipeSlide short={toReelShort(row, 0)!} isActive onReveal={onReveal} />);
 }
 
-it.each([false, true])('shows the mature notice and opens normal post detail (paid=%s)', (paid) => {
-  const { container } = show(true, paid);
+it('reveals an eligible video in place only after activation', () => {
+  const reveal = vi.fn();
+  const { container } = show(true, false, reveal);
+  expect(container.querySelector('img, video')).toBeNull();
+  expect(reveal).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByRole('button', { name: 'Show post' }));
+  expect(reveal).toHaveBeenCalledOnce();
+  expect(state.navigate).not.toHaveBeenCalled();
+});
+
+it('keeps post detail for a paid mature video', () => {
+  const reveal = vi.fn();
+  const { container } = show(true, true, reveal);
   expect(screen.getByText('Mature content')).toBeTruthy();
   expect(screen.queryByText('Open to unlock')).toBeNull();
   expect(container.querySelector('img, video')).toBeNull();
   fireEvent.click(screen.getByRole('button', { name: 'Open post' }));
+  expect(reveal).not.toHaveBeenCalled();
   expect(state.navigate).toHaveBeenCalledWith('/app/post/42', { state: { fromFeed: true } });
 });
 
 it('omits the mature-post action in Kids Mode', () => {
   state.kids = true;
-  show(true, false);
+  show(true, false, vi.fn());
   expect(screen.getByText('Mature content')).toBeTruthy();
   expect(screen.queryByRole('button')).toBeNull();
 });

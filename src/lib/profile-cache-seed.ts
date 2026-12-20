@@ -11,6 +11,22 @@ import { QueryClient } from '@tanstack/react-query';
 import type { ProfileData } from '@/hooks/use-dehub-profile';
 import { buildAvatarUrl } from '@/lib/media-url';
 
+/** Local upload previews belong only to the editor's own profile. */
+export function previewProfileImages(
+  client: QueryClient,
+  address: string | undefined,
+  images: Pick<Partial<ProfileData>, 'avatarUrl' | 'coverUrl'>,
+) {
+  const owner = address?.toLowerCase();
+  if (!owner) return;
+  client.setQueriesData<ProfileData>({
+    queryKey: ['dehub-profile'],
+    predicate: ({ queryKey, state }) =>
+      typeof queryKey[2] === 'string' && queryKey[2].toLowerCase() === owner &&
+      (state.data as ProfileData | undefined)?.walletAddress?.toLowerCase() === owner,
+  }, old => old ? { ...old, ...images } : undefined);
+}
+
 interface SeedableProfileData {
   address?: string;
   username?: string;
@@ -43,7 +59,8 @@ export function seedProfileCache(
   const address = data.address || '';
   const lookupKey = username || address;
 
-  const avatarRaw = data.avatarUrl || data.avatarImageUrl;
+  const picture = data.avatarUrl || data.avatarImageUrl;
+  const localPreview = /^(blob:|data:|file:)/i.test(picture || '');
 
   const keys = [
     ['dehub-profile', lookupKey, viewerAddress],
@@ -51,6 +68,9 @@ export function seedProfileCache(
   ];
 
   for (const key of keys) {
+    const avatarRaw = localPreview && (!address || key[2]?.toLowerCase() !== address.toLowerCase())
+      ? undefined
+      : picture;
     const existing = queryClient.getQueryData<ProfileData>(key);
 
     if (existing) {

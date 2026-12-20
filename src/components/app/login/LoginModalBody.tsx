@@ -58,12 +58,15 @@ function toE164Phone(raw: string): string {
   return text;
 }
 
-function loginCodeDigits(value: string) {
+function normalizeCodeDigits(value: string) {
   return value
     .replace(/[٠-٩]/g, digit => String('٠١٢٣٤٥٦٧٨٩'.indexOf(digit)))
     .replace(/[۰-۹]/g, digit => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(digit)))
-    .replace(/\D/g, '')
-    .slice(0, 6);
+    .replace(/\D/g, '');
+}
+
+function loginCodeDigits(value: string) {
+  return normalizeCodeDigits(value).slice(0, 6);
 }
 
 const flowLog = createLogger('LoginFlow');
@@ -1167,6 +1170,12 @@ function LoginModalBodyInner({ open, step, setStep, layout = 'default', signingU
           autoComplete="one-time-code"
           placeholder="000000"
           value={emailCode}
+          onPaste={(event) => {
+            const pasted = normalizeCodeDigits(event.clipboardData.getData('text/plain'));
+            if (pasted.length !== 6) return;
+            event.preventDefault();
+            setEmailCode(pasted);
+          }}
           onChange={(e) => setEmailCode(loginCodeDigits(e.target.value))}
           disabled={isConnecting}
           className="h-12 text-center tracking-[0.4em] bg-white/10 border-white/10 text-white placeholder:text-white/30 rounded-xl"

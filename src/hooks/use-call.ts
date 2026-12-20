@@ -8,7 +8,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { toast } from 'sonner';
 import { simpleCallCheck, debugAllCalls } from '@/utils/simple-call-check';
 import { formatCallDuration } from '@/lib/call-duration';
-import { primeCallAudio } from '@/lib/call-ringtone';
+import { primeCallAudio, startCallRingtone, stopCallRingtone } from '@/lib/call-ringtone';
 import { visualActivity } from '@/lib/visual-activity';
 import { leaseChannel, type ChannelLease } from '@/lib/realtime-channel-lease';
 import type { RealtimeChannel } from '@supabase/supabase-js';
@@ -289,6 +289,7 @@ export const useCall = (): UseCallReturn => {
     catch (error) { console.warn('Call status update failed', error); }
   }, [callClient]);
   const clearTimers = useCallback(() => {
+    stopCallRingtone();
     if (callTimeoutRef.current) clearTimeout(callTimeoutRef.current);
     if (pollingIntervalRef.current) clearInterval(pollingIntervalRef.current);
     callTimeoutRef.current = null;
@@ -1069,6 +1070,9 @@ export const useCall = (): UseCallReturn => {
       const age = Date.now() - new Date(call.created_at).getTime();
       if (!Number.isFinite(age) || age > 45_000) return;
       ++generationRef.current;
+      // Start the alert before reporting delivery, without waiting for the call UI.
+      const video = call.call_type === 'video' && !call.group_id;
+      startCallRingtone(`📞 ${video ? _copy('calls.incomingVideo') : _copy('calls.incoming')}`);
       publishCall(call as CallSession); setIsMinimized(false); setIsIncoming(true);
       visualActivity.setCall(true, true);
       if (!call.group_id) {
@@ -1097,7 +1101,7 @@ export const useCall = (): UseCallReturn => {
         if (request.recover && generationRef.current === generation) void checkRef.current();
       }
     }
-  }, [userAddress, callClient, publishCall, finishCall, requestCallToken]);
+  }, [userAddress, callClient, publishCall, finishCall, requestCallToken, _copy]);
   const checkRef = useRef(checkForCalls);
   checkRef.current = checkForCalls;
   const remoteClosedRef = useRef(remoteClosed);
