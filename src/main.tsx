@@ -76,7 +76,8 @@ import "./lib/chat-own-bubble";
 
 // A multi-post sign-in window started from the composer reports back and closes.
 finishMultipostPopup();
-const desktopHome = /^\/(?:app\/?)?$/.test(location.pathname) && window.matchMedia('(min-width: 1024px)').matches;
+const homeEntry = /^\/(?:app\/?)?$/.test(location.pathname);
+const desktopHome = homeEntry && window.matchMedia('(min-width: 1024px)').matches;
 // Scan the stylesheet in its own task, while the route chunks load. The
 // browser can handle input between entry evaluation and the CSSOM walk.
 const themeGatesReady = new Promise<void>(resolve => setTimeout(resolve, 0))
@@ -193,12 +194,12 @@ applyChatTextSize();
 // The build preloads the application graph alongside the entry. Evaluate it
 // in its own task, after the storage, fetch and chunk recovery guards exist.
 const App = lazyWithRetry(async () => {
-  if (desktopHome) {
+  if (homeEntry) {
     await new Promise<void>(resolve => setTimeout(resolve, 0));
     performance.mark?.('home-app-start');
   }
   const app = await import('./App.tsx');
-  if (desktopHome) performance.mark?.('home-app-ready');
+  if (homeEntry) performance.mark?.('home-app-ready');
   if (!(import.meta.env.DEV && location.pathname === '/app/state-gallery')) {
     // Let each lazy boundary handle its own failure, as on a client navigation.
     await Promise.all([app.preloadWalletProviders(), preloadRoute(app), waitForPost(app.preloadPostPage)])
@@ -241,9 +242,9 @@ if (!globePlayer && !santaPlayer && opensWithoutHome(location.pathname) && !SAVE
 const bootDependencies = [bootThemeCss, App.preload()];
 const renderReadyApp = () => {
   finishMobileBootWait();
-  // The desktop Home shell and feed mount together. A transition lets React
+  // The Home shell and feed mount together. A transition lets React
   // yield between components while keeping the first DOM commit atomic.
-  if (desktopHome) {
+  if (homeEntry) {
     performance.mark?.('home-render-start');
     startTransition(render);
   } else {

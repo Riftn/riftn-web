@@ -14,6 +14,8 @@
  */
 import { trackVitals } from '@/lib/analytics-client';
 
+declare const __BUILD_ID__: string;
+
 type ShiftEntry = PerformanceEntry & { value: number; hadRecentInput: boolean; sources?: ShiftSource[] };
 type LcpEntry = PerformanceEntry & { element?: Element | null; url?: string; size: number };
 type EventEntry = PerformanceEntry & { interactionId?: number; processingStart: number; processingEnd: number; target?: Node | null };
@@ -108,6 +110,12 @@ export function startWebVitals(): void {
   let lastInputAt = 0;
   // Frames that ran long, with the script that took the time: kept short.
   const frames: FrameEntry[] = [];
+  // A fast welcome paint can precede the Home commit by several seconds.
+  // Keep scalar totals independent of the rolling interaction buffer.
+  let startupBlocked = 0;
+  let startupCount = 0;
+  let startupScriptMs = 0;
+  let startupScript: string | null = null;
   const interactions = new Map<number, { entry: EventEntry; route: string; source?: string; element: string | null }>();
   // Elements are described the moment they are seen: by the time the report is sent most are gone.
   const taps: Tap[] = [];
@@ -181,6 +189,16 @@ export function startWebVitals(): void {
 
   watch('long-animation-frame', (raw) => {
     const entry = raw as FrameEntry;
+    if (entry.startTime < 10_000) {
+      startupCount++;
+      startupBlocked += entry.blockingDuration ?? 0;
+      for (const script of entry.scripts ?? []) {
+        if (script.duration > startupScriptMs) {
+          startupScriptMs = script.duration;
+          startupScript = describeScript(script);
+        }
+      }
+    }
     if (entry.duration < 100) return;
     frames.push(entry);
     if (frames.length > 60) frames.splice(0, 1);
@@ -220,6 +238,13 @@ export function startWebVitals(): void {
     const bootFrames = frames.filter((frame) => frame.startTime < bootEnd);
     const bootWork = slowestScript(0, bootEnd);
     trackVitals({
+      build_id: typeof __BUILD_ID__ === 'string' ? __BUILD_ID__ : null,
+      startup_window_ms: Math.min(10_000, round(performance.now())),
+      startup_loaf_supported: typeof PerformanceObserver !== 'undefined' && !!PerformanceObserver.supportedEntryTypes?.includes('long-animation-frame'),
+      startup_long_frames: startupCount,
+      startup_blocked_ms: round(startupBlocked),
+      startup_script: startupScript,
+      startup_script_ms: round(startupScriptMs),
       route: landed,
       opened_hidden: openedHidden,
       navigation_type: navigation?.type ?? null,
