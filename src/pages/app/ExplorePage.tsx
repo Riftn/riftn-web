@@ -110,12 +110,14 @@ const BRAND_QUERIES = ['d', 'de', 'deh', 'dehu', 'dehub'];
 const ExploreSearchInput = memo(function ExploreSearchInput({
   value,
   onChange,
+  onSubmit,
   placeholder,
   trailing,
   bare = false,
 }: {
   value: string;
   onChange: (next: string) => void;
+  onSubmit: () => void;
   placeholder: string;
   /** Quiet icon actions at the field's right end. */
   trailing?: React.ReactNode;
@@ -140,6 +142,11 @@ const ExploreSearchInput = memo(function ExploreSearchInput({
     startTransition(() => onChange(next));
   };
 
+  const handleKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
+    if (event.key !== 'Enter' || event.nativeEvent.isComposing || local !== value) return;
+    onSubmit();
+  };
+
   if (bare) {
     return (
       <div data-explore-pill-search className="flex min-w-0 flex-1 items-center">
@@ -150,6 +157,7 @@ const ExploreSearchInput = memo(function ExploreSearchInput({
           enterKeyHint="search"
           value={local}
           onChange={(e) => push(e.target.value)}
+          onKeyDown={handleKeyDown}
           placeholder={placeholder}
           aria-label={placeholder}
           className="h-9 min-w-0 flex-1 bg-transparent px-1 text-[15px] text-white outline-none placeholder:text-zinc-500"
@@ -167,6 +175,7 @@ const ExploreSearchInput = memo(function ExploreSearchInput({
         data-search-surface
         value={local}
         onChange={(e) => push(e.target.value)}
+        onKeyDown={handleKeyDown}
         placeholder={placeholder}
         aria-label={placeholder}
         className={cn(
@@ -485,6 +494,8 @@ export default function ExplorePage() {
     hasNextPage,
     isFetchingNextPage,
     error: searchError,
+    refetch: refetchSearch,
+    isEnabled: isSearchEnabled,
   } = useDeHubSearch({
     query: authorSearch?.keywords ?? effectiveQuery,
     type: effectiveSearchType ?? 'videos',
@@ -493,6 +504,11 @@ export default function ExplorePage() {
     enabled: isSearching,
     minQueryLength: isShortSearch || authorSearch ? 1 : 3,
   });
+
+  const refreshVideoSearch = useCallback(() => {
+    if (activeTab !== 'videos' || !isFullSearch || !isSearchEnabled || isDebouncingSearch || isResolvingContract) return;
+    void refetchSearch();
+  }, [activeTab, isFullSearch, isSearchEnabled, isDebouncingSearch, isResolvingContract, refetchSearch]);
 
   // Additional account search specifically for "All" tab
   // The primary query requests content only; fetch the full people list once.
@@ -883,6 +899,7 @@ export default function ExplorePage() {
               bare
               value={searchQuery}
               onChange={setSearchQuery}
+              onSubmit={refreshVideoSearch}
               placeholder={searchPlaceholder}
               trailing={filterToggle}
             />
@@ -905,6 +922,7 @@ export default function ExplorePage() {
                 <ExploreSearchInput
                   value={searchQuery}
                   onChange={setSearchQuery}
+                  onSubmit={refreshVideoSearch}
                   placeholder={searchPlaceholder}
                   trailing={filterToggle}
                 />
