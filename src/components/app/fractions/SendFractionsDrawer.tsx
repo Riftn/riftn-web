@@ -88,13 +88,17 @@ export function SendFractionsDrawer({ tokenId, chainId = 8453, post, open, onOpe
   const sendable = Math.max(0, held - listed);
 
   useEffect(() => {
-    setQuantity(q => Math.min(Math.max(1, q), Math.max(1, sendable)));
+    setQuantity(q => q === 0 ? 0 : Math.min(Math.max(1, q), Math.max(1, sendable)));
   }, [sendable]);
 
   useEffect(() => {
-    if (!open || !presetTo) return;
+    if (!open) {
+      setQuantity(q => q === 0 ? 1 : q);
+      return;
+    }
+    if (!presetTo) return;
     setTo({ address: presetTo.toLowerCase() });
-    if (presetQuantity) setQuantity(Math.min(presetQuantity, Math.max(1, sendable)));
+    if (presetQuantity) setQuantity(q => q === 0 ? 0 : Math.min(presetQuantity, Math.max(1, sendable)));
   }, [open, presetTo, presetQuantity, sendable]);
 
   useEffect(() => {
@@ -243,9 +247,14 @@ export function SendFractionsDrawer({ tokenId, chainId = 8453, post, open, onOpe
                 inputMode="numeric"
                 min={1}
                 max={sendable}
-                value={quantity}
+                value={quantity || ''}
                 disabled={sending}
                 onChange={e => {
+                  // Zero represents a cleared field and fails the existing send guard.
+                  if (e.target.value === '') {
+                    setQuantity(0);
+                    return;
+                  }
                   const n = Math.floor(Number(e.target.value));
                   setQuantity(Number.isFinite(n) ? Math.min(Math.max(1, n), Math.max(1, sendable)) : 1);
                 }}
@@ -287,7 +296,7 @@ export function SendFractionsDrawer({ tokenId, chainId = 8453, post, open, onOpe
           ) : (
             <>
               <Send className="w-4 h-4 mr-2" />
-              {to
+              {to && quantity > 0
                 ? t('fractions.giftButton', { count: quantity, name: coAuthorName(to), defaultValue: 'Send {{count}} to {{name}}' })
                 : t('fractions.giftTitle', 'Send fractions')}
             </>
