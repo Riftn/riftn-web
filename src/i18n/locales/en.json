@@ -3119,6 +3119,8 @@
     "loadingMore": "Loading on-chain activity…"
   },
   "wallet": {
+    "cardEligibility": "Check whether {{provider}} accepts your debit or credit card.",
+    "peerCardEligibility": "Check each Peer offer to see whether you can pay by debit or credit card.",
     "peer": {
       "error": "Could not open Peer. Try again.",
       "title": "Buy USDC with Peer",

@@ -32,7 +32,14 @@ export function PeerEstimate({ onCrypto, usd, children }: { onCrypto?: () => voi
   const cardButton = card ? <button className="pack-card" type="button" disabled={busy} onClick={() => void start(card, 'USD')}>
     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
       <rect x="2" y="4" width="20" height="16" rx="3" /><path d="M2 9h20M6 15h4" />
-    </svg>{card === 'card' ? t('packPay.card') : t('packPay.walletCard')}
+    </svg>
+    <span className="min-w-0 flex-1 text-start">
+      {card === 'card' ? t('packPay.card') : t('packPay.walletCard')}
+      <small className="pack-note font-normal">{t('wallet.cardEligibility', {
+        provider: card === 'card' ? 'Stripe' : 'Peer Wallet',
+        defaultValue: 'Check whether {{provider}} accepts your debit or credit card.',
+      })}</small>
+    </span>
     <bdi className="ms-auto tabular-nums">${usd?.toFixed(2)}</bdi>
   </button> : null;
   const method = ({ platform, pay, proof, deposit }: PackPrice) => {
