@@ -145,7 +145,7 @@ import { RetainedPostDock } from '@/components/app/feeds/RetainedPostSurface';
 import { QuietPostLoading } from '@/components/app/QuietPostLoading';
 import '@/pages/app/watch-post.css';
 import { getDocumentScrollTop, scrollDocumentTo } from '@/lib/document-scroll';
-import { rememberScroll, restoreDocumentScroll, savedScroll } from '@/lib/back-scroll';
+import { rememberScroll, resetMusicOverviewScroll, restoreDocumentScroll, savedScroll } from '@/lib/back-scroll';
 import { revealNavChrome } from '@/hooks/use-scroll-direction';
 import { GlobalFeedNav } from './GlobalFeedNav';
 import { ProfileRimColors } from './ProfileRimColors';
@@ -515,7 +515,10 @@ function AppLayoutContent({ children }: AppLayoutContentProps) {
 
     // A fresh visit to any other kept-alive page starts at its top, before
     // paint (an effect would show one frame at the old offset first).
-    if (prev !== curr && isCachedPageRoute(curr)) scrollDocumentTo(0);
+    if (prev !== curr && isCachedPageRoute(curr)) {
+      scrollDocumentTo(0);
+      resetMusicOverviewScroll(prev, location);
+    }
   // eslint-disable-next-line react-hooks/exhaustive-deps -- runs once per history entry
   }, [location.key]);
 

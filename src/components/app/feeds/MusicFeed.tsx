@@ -674,7 +674,10 @@ export function MusicFeed({ showFilters = false, tab, tabRequest, searchQuery = 
       </AnimatePresence>
 
       {/* Content - Scrollable */}
-      <div className="flex-1 overflow-y-auto px-2 sm:px-3">
+      <div
+        data-music-overview={tabRequest && activeSubTab === 'all' && !searchQuery ? '' : undefined}
+        className="flex-1 overflow-y-auto px-2 sm:px-3"
+      >
         {searchQuery ? <FeedSearchResults tab="music" query={searchQuery} /> : renderContent()}
       </div>
 

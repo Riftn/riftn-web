@@ -32,6 +32,16 @@ export function savedScroll(key: string): number | undefined {
   return saved.get(key);
 }
 
+const musicPath = /^\/(?:app\/)?music\/*$/;
+
+/** The cached desktop Music overview scrolls inside its own viewport. */
+export function resetMusicOverviewScroll(previous: string, { pathname, search, hash }: Pick<Location, 'pathname' | 'search' | 'hash'>) {
+  if (!musicPath.test(pathname) || musicPath.test(previous) || search || hash) return;
+  if (!window.matchMedia('(min-width: 1024px)').matches) return;
+  const overview = document.querySelector<HTMLElement>('[data-cached-page="music"][data-page-visible] [data-music-overview]');
+  if (overview) overview.scrollTop = 0;
+}
+
 /** Read `history.state.idx`, the counter react-router keeps per entry. */
 export function historyIndex(): number {
   const idx = (window.history.state as { idx?: number } | null)?.idx;

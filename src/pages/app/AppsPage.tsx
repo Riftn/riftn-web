@@ -172,6 +172,7 @@ export default function AppsPage() {
           <div data-kit-section className="flex min-w-0 flex-wrap items-center gap-x-2 rounded-xl bg-zinc-900/60 px-3 ring-1 ring-white/[0.06]">
             <Search className="h-4 w-4 shrink-0 text-zinc-500" />
             <input
+              data-bare-field
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder={t('miniApps.store.search')}
