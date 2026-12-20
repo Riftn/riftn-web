@@ -485,7 +485,14 @@ async function fetchUserContentPage(queryClient: QueryClient, { userId, limit, s
   
   const json = await response.json();
   noteSignInWall(json);
-  const items = json.result || [];
+  // Check the returned page before enrichment. isReposted is a viewer
+  // action on an original post, distinct from a repost row.
+  const rows = json.result || [];
+  const author = userId.toLowerCase();
+  const items = trimmedSearch ? rows.filter((row: UnifiedFeedItem & { isRepost?: boolean; repostedAt?: string }) =>
+    !row.isRepost && !row.repostedAt &&
+    (row.minter || row.minterUser?.address)?.toLowerCase() === author
+  ) : rows;
   mergeLiveCounts(queryClient, items);
   
   // Enrich quote posts that are missing their quotedPost data
