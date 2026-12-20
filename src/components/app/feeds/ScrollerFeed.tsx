@@ -1,3 +1,4 @@
+import { useHomePostFilter } from '@/hooks/use-home-post-filter';
 import { Drawer, DrawerContent, DrawerTitle } from '@/components/ui/drawer';
 import { createPortal } from 'react-dom';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -64,13 +65,14 @@ function ScrollerSource({ following, postType, choose, showFilters, openLive }: 
   }, [showFilters, openMenu]);
   const select = (next: boolean, type?: PostType) => { onClose(); choose(next, type); };
   const navigate = useNavigate();
+  const publicPost = useHomePostFilter();
   const feed = useUnifiedFeed({
     sortBy: following ? 'createdAt' : 'score', followingOnly: following || undefined,
     limit: 20, postType, status: 'all',
   });
   const live = useDeHubLive();
   const candidates = useMemo(() => (live.data?.pages.flatMap(page => page.data || []) ?? [])
-    .map(mapApiLiveStreamToLocal).filter(isVerticalFeedLive).slice(0, 8), [live.data]);
+    .filter(publicPost).map(mapApiLiveStreamToLocal).filter(isVerticalFeedLive).slice(0, 8), [live.data, publicPost]);
   const ids = useMemo(() => candidates.map(s => s.streamId).filter((id): id is string => !!id), [candidates]);
   const off = useVerticalOptOuts(ids);
   // Pull down on the first slide: fetch again and move what was just on top
@@ -79,7 +81,7 @@ function ScrollerSource({ following, postType, choose, showFilters, openLive }: 
   const seenTop = useRef(new Set<string>());
   const slides = useMemo(() => {
     const rows = feed.data?.pages.flatMap(page => page.items || []) ?? [];
-    const fresh = toReelShorts(rows.filter(item => item.postType !== 'live'));
+    const fresh = toReelShorts(rows.filter(item => item.postType !== 'live' && (following || publicPost(item))));
     const posts = seenTop.current.size
       ? [...fresh.filter(post => !seenTop.current.has(post.id)), ...fresh.filter(post => seenTop.current.has(post.id))]
       : fresh;
@@ -88,7 +90,7 @@ function ScrollerSource({ following, postType, choose, showFilters, openLive }: 
     const rooms = candidates.filter(s => !s.streamId || !off.has(s.streamId)).map(liveToShort);
     return interleaveLive(posts, rooms);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [feed.data, following, postType, candidates, off, round]);
+  }, [feed.data, publicPost, following, postType, candidates, off, round]);
   const pullRefresh = useCallback(() => {
     for (const slide of slides.slice(0, 10)) if (!slide.live) seenTop.current.add(slide.id);
     setRound(n => n + 1);

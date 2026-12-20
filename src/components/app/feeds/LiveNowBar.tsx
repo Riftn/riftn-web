@@ -1,3 +1,4 @@
+import { useHomePostFilter } from '@/hooks/use-home-post-filter';
 /**
  * LiveNowBar - One thin row at the top of the home feed for everyone who is
  * live right now: Stage hosts and people livestreaming, side by side.
@@ -89,6 +90,7 @@ export function useLiveNowItems(): { items: LiveNowItem[]; open: (item: LiveNowI
   // Live stages from StageProvider's single fetch + realtime channel; live
   // streams from the same /api/live query the Live tab and home carousel use.
   const liveStages = useLiveSpaces();
+  const publicPost = useHomePostFilter();
   const { data: liveData, isLoading: liveLoading } = useDeHubLive(DEFAULT_DEHUB_LIVE_QUERY_OPTIONS);
 
   const stageIds = liveStages.map(s => s.id);
@@ -134,6 +136,7 @@ export function useLiveNowItems(): { items: LiveNowItem[]; open: (item: LiveNowI
     const seen = new Set<string>();
     (liveData?.pages ?? []).forEach(page => {
       (page.data || []).forEach((raw, index) => {
+        if (!publicPost(raw)) return;
         const stream = mapApiLiveStreamToLocal(raw, index);
         const id = String(stream.id);
         if (!stream.isLive || seen.has(id)) return;
@@ -161,7 +164,7 @@ export function useLiveNowItems(): { items: LiveNowItem[]; open: (item: LiveNowI
 
     // People you follow first, then the busiest.
     return list.sort((a, b) => Number(b.followed) - Number(a.followed) || b.size - a.size);
-  }, [liveStages, liveData, allParticipants, followingData, walletAddress]);
+  }, [publicPost, liveStages, liveData, allParticipants, followingData, walletAddress]);
 
   const open = (item: LiveNowItem) => {
     if (item.kind === 'stage') {

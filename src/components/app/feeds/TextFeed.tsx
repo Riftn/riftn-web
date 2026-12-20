@@ -8,6 +8,7 @@
  * @module components/app/feeds/TextFeed
  */
 
+import { useHomePostFilter } from '@/hooks/use-home-post-filter';
 import { useEffect, useMemo, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Loader2 } from 'lucide-react';
@@ -40,6 +41,7 @@ interface TextFeedProps {
 export function TextFeed({ refreshKey = 0 }: TextFeedProps) {
   const { t } = useTranslation();
   const loaderRef = useRef<HTMLDivElement>(null);
+  const publicPost = useHomePostFilter();
   const feed = useUnifiedFeed({
     postType: 'feed-simple',
     limit: 12,
@@ -49,7 +51,7 @@ export function TextFeed({ refreshKey = 0 }: TextFeedProps) {
   });
   const { fetchNextPage, hasNextPage, isFetchingNextPage, refetch } = feed;
 
-  const rows = useMemo(() => flattenFeedPages(feed.data?.pages), [feed.data]);
+  const rows = useMemo(() => flattenFeedPages(feed.data?.pages).filter(publicPost), [feed.data, publicPost]);
   usePrefetchLinkPreviews(rows);
   const posts = useMemo(
     () => rows.map((item, index) => mapToTextPost(item, index)),

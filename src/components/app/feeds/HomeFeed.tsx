@@ -1,3 +1,4 @@
+import { useHomePostFilter } from '@/hooks/use-home-post-filter';
 import { spaceHomeAuthors } from "./spaceHomeAuthors";
 import { isReelVideo } from '@/lib/profile-reel';
 import { isDesktopPointer } from '@/lib/desktop-pointer';
@@ -1064,6 +1065,7 @@ function StandardHomeFeed({ active = true, shuffleKey, isRefreshing, showFilters
   // unrated by definition — ads, radio stations, live cards, the follow and
   // leaderboard rails. None of it can be filtered on
   // `forKids`, so in Kids Mode none of it renders.
+  const publicPost = useHomePostFilter();
   const isKidsMode = useKidsModeLock();
 
   // Same query key as Live tab + prefetch (DEFAULT_DEHUB_LIVE_QUERY_OPTIONS); slice below for carousel width.
@@ -1072,8 +1074,8 @@ function StandardHomeFeed({ active = true, shuffleKey, isRefreshing, showFilters
   const liveNowStreams = useMemo(() => {
     if (!liveData?.pages) return [];
     const allStreams = liveData.pages.flatMap(page => page.data || []);
-    return allStreams.slice(0, 10).map((stream, index) => mapApiLiveStreamToLocal(stream, index));
-  }, [liveData]);
+    return allStreams.filter(publicPost).slice(0, 10).map((stream, index) => mapApiLiveStreamToLocal(stream, index));
+  }, [liveData, publicPost]);
 
   // "Following" mode is handled server-side via followingOnly=true API param
   const isFollowingMode = selectedSort.value === 'following';
@@ -1397,11 +1399,11 @@ function StandardHomeFeed({ active = true, shuffleKey, isRefreshing, showFilters
 
   const shortsCandidates = useMemo(() => {
     if (!shortsEnabled || isKidsMode) return [];
-    const videos = flattenFeedPages(scrollFeed.data?.pages || [])
+    const videos = flattenFeedPages(scrollFeed.data?.pages || []).filter(publicPost)
       .filter(item => !item.streamInfo?.isPayPerView);
-    const photos = shortsPhotosOn ? flattenFeedPages(scrollPhotosFeed.data?.pages || []).filter(isShortsPhoto) : [];
+    const photos = shortsPhotosOn ? flattenFeedPages(scrollPhotosFeed.data?.pages || []).filter(publicPost).filter(isShortsPhoto) : [];
     return [...videos, ...photos];
-  }, [scrollFeed.data, scrollPhotosFeed.data, shortsEnabled, isKidsMode, shortsPhotosOn]);
+  }, [publicPost, scrollFeed.data, scrollPhotosFeed.data, shortsEnabled, isKidsMode, shortsPhotosOn]);
 
   const mapCarouselItem = useCallback((item: UnifiedFeedItem): ShortVideo => {
       const id = String(item.tokenId);
@@ -1524,8 +1526,8 @@ function StandardHomeFeed({ active = true, shuffleKey, isRefreshing, showFilters
 
   // Convert pinned post (DeHubNFT) to feed item format
   const pinnedItem = useMemo(
-    (): FeedItemType | null => (pinnedPost ? nftToFeedItem(pinnedPost) : null),
-    [pinnedPost],
+    (): FeedItemType | null => (pinnedPost && (pinnedPostId || publicPost(pinnedPost)) ? nftToFeedItem(pinnedPost) : null),
+    [pinnedPost, pinnedPostId, publicPost],
   );
 
   // The rest of the queue, placed down the feed three posts apart.
@@ -1542,9 +1544,9 @@ function StandardHomeFeed({ active = true, shuffleKey, isRefreshing, showFilters
   });
   const queuedBoostSignature = queuedBoostPosts.map(q => q.dataUpdatedAt).join(',');
   const queuedBoostItems = useMemo(
-    () => queuedBoostPosts.map(q => (q.data ? nftToFeedItem(q.data) : null)).filter(Boolean) as FeedItemType[],
+    () => queuedBoostPosts.map(q => (q.data && publicPost(q.data) ? nftToFeedItem(q.data) : null)).filter(Boolean) as FeedItemType[],
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [queuedBoostSignature],
+    [queuedBoostSignature, publicPost],
   );
   const boostedIds = useMemo(() => {
     const ids = new Set(queuedBoostIds);
@@ -1557,11 +1559,12 @@ function StandardHomeFeed({ active = true, shuffleKey, isRefreshing, showFilters
   // ============================================================================
 
   // Warm previews for nearby cards after the first feed paint.
+  const following = isFollowingMode && deferredSort.value === 'following';
   const linkPreviewRows = useMemo(() => [
     ...flattenFeedPages(textsFeed.data?.pages),
     ...flattenFeedPages(imagesFeed.data?.pages),
     ...flattenFeedPages(singleFeed.data?.pages),
-  ], [textsFeed.data, imagesFeed.data, singleFeed.data]);
+  ].filter(row => following || publicPost(row)), [textsFeed.data, imagesFeed.data, singleFeed.data, following, publicPost]);
   usePrefetchLinkPreviews(linkPreviewRows, railsEnabled && isHomeActive);
 
   const interleavedItems = useMemo((): FeedItemType[] => {
@@ -1570,9 +1573,9 @@ function StandardHomeFeed({ active = true, shuffleKey, isRefreshing, showFilters
     // Extract all items from each feed
     // Deduped: each of these three pages independently, and offset paging
     // repeats rows across a page boundary. See lib/feed-pages.
-    const allVideos = flattenFeedPages(videosFeed.data?.pages);
-    const allImages = flattenFeedPages(imagesFeed.data?.pages);
-    const allTexts = flattenFeedPages(textsFeed.data?.pages);
+    const allVideos = flattenFeedPages(videosFeed.data?.pages).filter(publicPost);
+    const allImages = flattenFeedPages(imagesFeed.data?.pages).filter(publicPost);
+    const allTexts = flattenFeedPages(textsFeed.data?.pages).filter(publicPost);
     
     // Filter out pinned post from all feeds
     const filterPinned = (items: any[]) => 
@@ -1601,7 +1604,7 @@ function StandardHomeFeed({ active = true, shuffleKey, isRefreshing, showFilters
           return { type: 'post' as const, data: item.data };
       }
     });
-  }, [useInterleavedFeed, videosFeed.data, imagesFeed.data, textsFeed.data, featuredPostId]);
+  }, [useInterleavedFeed, videosFeed.data, imagesFeed.data, textsFeed.data, featuredPostId, publicPost]);
 
   // ============================================================================
   // SINGLE FEED ITEMS (when post type filter is active OR global sort mode)
@@ -1610,7 +1613,7 @@ function StandardHomeFeed({ active = true, shuffleKey, isRefreshing, showFilters
   const singleFeedItems = useMemo((): FeedItemType[] => {
     if (useInterleavedFeed || !singleFeed.data?.pages) return [];
     
-    let allItems = flattenFeedPages(singleFeed.data.pages);
+    let allItems = flattenFeedPages(singleFeed.data.pages).filter(row => following || publicPost(row));
     
     // Filter out pinned post
     const filteredItems = featuredPostId 
@@ -1638,7 +1641,7 @@ function StandardHomeFeed({ active = true, shuffleKey, isRefreshing, showFilters
     };
     
     return filteredItems.map(mapItem);
-  }, [useInterleavedFeed, singleFeed.data, featuredPostId, selectedSort.value]);
+  }, [useInterleavedFeed, singleFeed.data, featuredPostId, selectedSort.value, following, publicPost]);
 
   // Final organic items before filtering
   const rawItems = useInterleavedFeed ? interleavedItems : singleFeedItems;
@@ -1960,7 +1963,7 @@ function StandardHomeFeed({ active = true, shuffleKey, isRefreshing, showFilters
   // RENDER HELPERS
   // ============================================================================
 
-  const visibleOptimisticPosts = optimisticPosts.filter(op => !getDeletedPostIds().has(op.id));
+  const visibleOptimisticPosts = optimisticPosts.filter(op => !getDeletedPostIds().has(op.id) && (following || publicPost(op.data)));
 
   // A post of the viewer's own lands in the slot above the feed in their
   // chosen style (lib/post-landing). Its card waits out of sight while the

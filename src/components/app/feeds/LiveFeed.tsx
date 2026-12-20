@@ -1,3 +1,4 @@
+import { useHomePostFilter } from '@/hooks/use-home-post-filter';
 import { TranslationText } from '@/components/TranslationText';
 import { FeedViewFilterRow } from '@/components/app/feeds/FeedViewFilterRow';
 import { useFeedViewMode } from '@/lib/feed-view-mode';
@@ -88,11 +89,12 @@ export function LiveFeed({ isRefreshing = false, showFilters = false }: LiveFeed
   } = useDeHubLive(DEFAULT_DEHUB_LIVE_QUERY_OPTIONS);
 
   // Map API data to LiveStream items
+  const publicPost = useHomePostFilter();
   const streams = useMemo(() => {
     if (!apiData?.pages) return [];
     const allStreams = apiData.pages.flatMap(page => page.data || []);
-    return allStreams.map((stream, index) => mapApiLiveStreamToLocal(stream, index));
-  }, [apiData]);
+    return allStreams.filter(publicPost).map((stream, index) => mapApiLiveStreamToLocal(stream, index));
+  }, [apiData, publicPost]);
 
   // No infinite scroll needed - streams are shown in a carousel
 
