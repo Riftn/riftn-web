@@ -18,7 +18,7 @@ const ICON_BTN = 'flex h-9 w-9 shrink-0 items-center justify-center rounded-lg t
 /** Opens an end-to-end encrypted line on this device, the same way the chat does. */
 function useOpenedMessage(item: SavedMessage): DmMessage | null | undefined {
   const raw = item.message ?? null;
-  const sealed = !!raw && (isEncryptedContent(raw.content) || isEncryptedContent(raw.replyTo?.content));
+  const sealed = !item.self && !!raw && (isEncryptedContent(raw.content) || isEncryptedContent(raw.replyTo?.content));
   const [opened, setOpened] = useState<DmMessage | null | undefined>(sealed ? undefined : raw);
   useEffect(() => {
     if (!sealed || !raw) { setOpened(raw); return; }
@@ -115,7 +115,7 @@ export function SavedMessageLine({ item, pinned = false, onOpen, onPin, onMove, 
     catch { /* clipboard refused: the text is still selectable */ }
   };
   const menu: SavedMenuAction[] = [
-    ...(message !== null ? [{ key: 'open', icon: <MessageSquare className="mr-2 h-4 w-4" />, label: t('savedFolders.openInChat', { defaultValue: 'Open in chat' }), onSelect: onOpen }] : []),
+    ...(!item.self && message !== null ? [{ key: 'open', icon: <MessageSquare className="mr-2 h-4 w-4" />, label: t('savedFolders.openInChat', { defaultValue: 'Open in chat' }), onSelect: onOpen }] : []),
     ...(text ? [{ key: 'copy', icon: <Copy className="mr-2 h-4 w-4" />, label: t('savedFolders.copyText', { defaultValue: 'Copy text' }), onSelect: () => void copy() }] : []),
     { key: 'pin', icon: pinned ? <PinOff className="mr-2 h-4 w-4" /> : <Pin className="mr-2 h-4 w-4" />,
       label: pinned ? t('savedFolders.unpin', { defaultValue: 'Unpin' }) : t('savedFolders.pin', { defaultValue: 'Pin' }), onSelect: onPin },

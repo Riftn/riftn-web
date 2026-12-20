@@ -16,7 +16,7 @@
 import { forwardRef, useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
-import { Loader2 } from 'lucide-react';
+import { Bookmark, Loader2 } from 'lucide-react';
 import X from '@/components/ui/cut-icons/close';
 import Users from '@/components/ui/cut-icons/communities';
 import Megaphone from '@/components/ui/cut-icons/advertising';
@@ -42,6 +42,9 @@ interface NewMessageDrawerProps {
   onOpenChange: (open: boolean) => void;
   conversations: DeHubConversation[];
   myAddress?: string | null;
+  myUsername?: string | null;
+  myDisplayName?: string | null;
+  onSaved?: () => void;
   /** Called inside the tap, so the page can open the chat and move focus while the keyboard is still up. */
   onPick: (user: DeHubUser) => void;
   onNote?: () => void;
@@ -78,7 +81,7 @@ function Face({ user, size }: { user: Partial<DeHubUser>; size: string }) {
 const keepFocus = (e: React.MouseEvent) => e.preventDefault();
 
 export const NewMessageDrawer = forwardRef<NewMessageDrawerHandle, NewMessageDrawerProps>(function NewMessageDrawer(
-  { open, onOpenChange, conversations, myAddress, onPick, onNote, onGroup, onChannel },
+  { open, onOpenChange, conversations, myAddress, myUsername, myDisplayName, onSaved, onPick, onNote, onGroup, onChannel },
   ref,
 ) {
   const { t } = useTranslation();
@@ -152,6 +155,8 @@ export const NewMessageDrawer = forwardRef<NewMessageDrawerHandle, NewMessageDra
   );
 
   const q = query.trim().replace(/^@/, '').toLowerCase();
+  const savedLabel = t('dm.savedMessages', { defaultValue: 'Saved messages' });
+  const showSaved = !!me && !!onSaved && (!q || [me, myUsername, myDisplayName, savedLabel].some(s => s?.toLowerCase().includes(q)));
   const { data: searchResults, isLoading: searching } = useUserSearchForDM(query, open);
   const matches = useMemo(() => {
     if (!q) return [];
@@ -278,6 +283,11 @@ export const NewMessageDrawer = forwardRef<NewMessageDrawerHandle, NewMessageDra
             </label>
           </div>
 
+          {showSaved && (
+            <button type="button" onClick={onSaved} className="mx-4 mt-3 flex items-center gap-3 rounded-xl bg-white/5 px-3 py-2.5 text-sm font-semibold text-white">
+              <Bookmark className="h-5 w-5" />{savedLabel}
+            </button>
+          )}
           {(onNote || onGroup || onChannel) && !q && (
             <div className="flex flex-wrap gap-2 px-4 pt-3">
               {onNote && (
@@ -305,7 +315,7 @@ export const NewMessageDrawer = forwardRef<NewMessageDrawerHandle, NewMessageDra
             {q ? (
               matches.length > 0 ? (
                 <div className="pt-2">{matches.map((u) => <Row key={addrOf(u)} u={u} />)}</div>
-              ) : searching || q.length < 2 ? (
+              ) : showSaved ? null : searching || q.length < 2 ? (
                 <div className="flex justify-center py-8 text-zinc-500">
                   {q.length < 2 ? <span className="text-xs">{t('messages.newDrawer.keepTyping', { defaultValue: 'Keep typing to search everyone' })}</span> : <Loader2 className="w-5 h-5 animate-spin" />}
                 </div>
