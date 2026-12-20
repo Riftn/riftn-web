@@ -146,6 +146,8 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
 import { toast } from 'sonner';
+import { showUndoToast } from '@/components/ui/undo-toast';
+import { scheduleDelete, undoDelete, UNDO_WINDOW_MS } from '@/lib/undoable-delete';
 import { dmLimitFor, fileTooBigMessage } from '@/lib/chat-file-limits';
 import { downloadMedia, messageImageDownloadName } from '@/lib/download-media';
 import { dhbText } from '@/lib/dhb-toast';
@@ -3494,16 +3496,23 @@ export function DirectMessageChat({ conversation, onBack, fullscreen = false, in
   };
 
   const handleDeleteConversation = (scope: DeleteScope = 'me') => {
-    deleteConversationMutation.mutate(scope === 'everyone' ? { id: conversation.id, forEveryone: true } : conversation.id, {
-      onSuccess: () => {
-        toast.success(_copy("copy.09d6990a101a", { defaultValue: "Conversation deleted" }));
-        onBack();
-      },
-      onError: () => {
-        toast.error(_copy("copy.d14b3e7b0776", { defaultValue: "Failed to delete conversation" }));
-      },
-    });
+    const id = conversation.id;
+    const target = scope === 'everyone' ? { id, forEveryone: true } : id;
     setShowDeleteDialog(false);
+    // The chat unmounts on back, so handle rejection outside the mutation observer.
+    scheduleDelete(id, () => {
+      deleteConversationMutation.mutateAsync(target).catch(() => {
+        toast.error(_copy("copy.d14b3e7b0776", { defaultValue: "Failed to delete conversation" }));
+      });
+    });
+    showUndoToast(tr('toasts.conversation_deleted'), {
+      id: `dm-delete-${id}`,
+      duration: UNDO_WINDOW_MS,
+      undoLabel: tr('common.undo'),
+      closeLabel: tr('common.close'),
+      onUndo: () => undoDelete(id),
+    });
+    onBack();
   };
 
   const handleToggleBlock = async () => {
