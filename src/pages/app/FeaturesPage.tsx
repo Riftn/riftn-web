@@ -1213,6 +1213,7 @@ function BuildBoard() {
   // Saved: the requests this reader bookmarked, whatever tab or page they sit on.
   const [savedOnly, setSavedOnly] = useState(false);
   const savedIds = useSavedRequests();
+  const openSavedPosts = !savedOnly && isAuthenticated && savedIds.length === 0;
   const { data: savedRows = [], isLoading: isLoadingSaved, isError: isSavedError, refetch: refetchSaved } = useFeatureRequestsByIds(savedIds, savedOnly);
   // "By person": one poster's prompts on every tab. Wins over My prompts.
   const [person, setPerson] = useState<{ wallet: string; username: string | null } | null>(null);
@@ -1556,8 +1557,16 @@ function BuildBoard() {
               <span className="truncate">{t('features.myRequests', 'My prompts')}</span>
             </Button>
           )}
-          <Button type="button" variant="glass" aria-pressed={savedOnly} data-build-saved-chip=""
-            onClick={() => { setPerson(null); setMineOnly(false); setSavedOnly(previous => !previous); }}
+          <Button type="button" variant="glass" aria-pressed={openSavedPosts ? undefined : savedOnly} data-build-saved-chip=""
+            onClick={() => {
+              if (openSavedPosts) {
+                navigate('/app/bookmarks');
+                return;
+              }
+              setPerson(null);
+              setMineOnly(false);
+              setSavedOnly(previous => !previous);
+            }}
             className={cn("min-w-0 max-w-[32%] shrink gap-1.5 rounded-xl px-2.5 sm:px-4", savedOnly && "bg-white/20 border-white/30")}>
             <Bookmark aria-hidden="true" className={cn("h-4 w-4 shrink-0", savedOnly && "fill-current")} />
             <span className="truncate">{t('features.savedFilter')}</span>
