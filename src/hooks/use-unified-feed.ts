@@ -1071,8 +1071,16 @@ export function useNewPostsSignal(options: UseNewPostsSignalOptions = {}) {
 
   const { data } = useQuery({
     queryKey: ['unified-feed-head', params, viewer],
-    queryFn: () =>
-      fetchUnifiedFeedFromAPI({ ...params, page: 1, limit: NEW_POSTS_HEAD_SIZE }, viewer, true, getVisibleTokenIds?.()),
+    queryFn: async ({ signal }) => {
+      const startedAt = Date.now();
+      const page = await fetchUnifiedFeedFromAPI({ ...params, page: 1, limit: NEW_POSTS_HEAD_SIZE }, viewer, true, getVisibleTokenIds?.());
+      // Merge network results only. Remounting a cached head must not replay old votes.
+      if (!signal.aborted && viewer === getFeedViewer()) {
+        const rows = [...(page.result ?? []), ...(page.visibleResult ?? [])] as unknown as RawFeedRow[];
+        mergeLiveCounts(queryClient, rows, viewer ? { viewer, startedAt } : undefined);
+      }
+      return page;
+    },
     enabled: enabled && armed,
     refetchInterval: LIVE_ENGAGEMENT_POLL_MS,
     // A backgrounded tab shouldn't keep hitting the API to update a pill
@@ -1082,17 +1090,6 @@ export function useNewPostsSignal(options: UseNewPostsSignalOptions = {}) {
     gcTime: 5 * 60_000,
     retry: 1,
   });
-
-  // The rows this poll already paid for carry current counts for the head of
-  // the feed — the cards the reader is most likely looking at. Folding them in
-  // is what makes views and likes move without a refresh; the pill below is the
-  // same request's other job. See mergeLiveCounts.
-  useEffect(() => {
-    // UnifiedFeedItem declares its counts; RawFeedRow is the untyped object the
-    // cache actually holds. Neither is a subtype of the other, hence the hop.
-    const rows = data ? [...data.result, ...(data.visibleResult ?? [])] as unknown as RawFeedRow[] : undefined;
-    if (rows?.length) mergeLiveCounts(queryClient, rows);
-  }, [data, queryClient]);
 
   return useMemo(() => {
     const newest = chronological && newestCreatedAt ? Date.parse(newestCreatedAt) : NaN;

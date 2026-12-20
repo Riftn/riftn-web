@@ -3,7 +3,7 @@
  * ==========
  * Global in-memory store for recent votes so optimistic UI
  * survives page navigations (new component mounts).
- * Entries auto-expire after 30 seconds.
+ * Entries auto-expire after five minutes.
  *
  * Also exposes `patchFeedCaches` which patches React Query infinite
  * query caches in-place so that hidden (overlay-pattern) feed
@@ -23,6 +23,7 @@ interface VoteCacheEntry {
   myReaction?: PostReaction | null;
   reactionCounts?: ReactionCounts;
   timestamp: number;
+  settledAt?: number;
 }
 
 const cache = new Map<string, VoteCacheEntry>();
@@ -30,19 +31,30 @@ const TTL = 300_000; // 5 minutes — must outlast feed staleTime (2min) to prev
 
 export function setVoteCache(
   postId: string,
-  state: Omit<VoteCacheEntry, 'timestamp'>,
-): void {
-  cache.set(postId, { ...state, timestamp: Date.now() });
+  state: VoteState,
+  settled = false,
+): () => void {
+  const entry: VoteCacheEntry = { ...state, timestamp: Date.now() };
+  if (settled) entry.settledAt = entry.timestamp;
+  cache.set(postId, entry);
+  // A late completion must never settle a newer tap or another account's vote.
+  return () => { entry.settledAt = Date.now(); };
 }
 
-export function getVoteCache(postId: string): Omit<VoteCacheEntry, 'timestamp'> | null {
+/** Only a poll started after the write completed can supersede it. */
+export function releaseSettledVote(postId: string, startedAt: number): void {
+  const entry = cache.get(postId);
+  if (entry?.settledAt !== undefined && entry.settledAt < startedAt) cache.delete(postId);
+}
+
+export function getVoteCache(postId: string): VoteState | null {
   const entry = cache.get(postId);
   if (!entry) return null;
   if (Date.now() - entry.timestamp > TTL) {
     cache.delete(postId);
     return null;
   }
-  const { timestamp: _, ...state } = entry;
+  const { timestamp: _, settledAt: _settled, ...state } = entry;
   return state;
 }
 
@@ -50,8 +62,7 @@ export function getVoteCache(postId: string): Omit<VoteCacheEntry, 'timestamp'> 
 export function reconcileVoteCache(postId: string, source: CountSource): void {
   const entry = cache.get(postId);
   if (!entry || !isVoteConfirmed(source, entry)) return;
-  cache.set(postId, {
-    ...entry,
+  Object.assign(entry, {
     likeCount: resolveLikeCount(source),
     dislikeCount: resolveDislikeCount(source),
     reactionCounts: resolveReactionCounts(source),

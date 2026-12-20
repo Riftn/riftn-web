@@ -625,6 +625,7 @@ export function ActionBar({
     const newDisliked = nextNegative;
     const newReactionCounts = optimistic.reactionCounts;
 
+    let settleVote: (() => void) | undefined;
     voteInFlightRef.current = true;
     setIsVoting(true);
     closeTrays.current();
@@ -650,7 +651,7 @@ export function ActionBar({
         dislikeCount: newDislikeCount,
         reactionCounts: newReactionCounts,
       };
-      setVoteCache(postId, voteState);
+      settleVote = setVoteCache(postId, voteState);
       patchFeedCaches(queryClient, postId, voteState);
       // A dislike takes the post out of this viewer's feeds; undoing it brings it back.
       if (nextNegative && !wasNegative) hideDislikedPost(postId);
@@ -699,7 +700,7 @@ export function ActionBar({
             myReaction: next,
             ...settled,
           };
-          setVoteCache(postId, settledState);
+          settleVote = setVoteCache(postId, settledState);
           patchFeedCaches(queryClient, postId, settledState);
           queryClient.setQueriesData<any>(
             { queryKey: ['single-post', postId] },
@@ -707,6 +708,7 @@ export function ActionBar({
           );
         }
       }
+      settleVote?.();
       // After a successful reaction, softly invalidate feeds so fresh
       // isLiked/myReaction arrives from API before the vote cache expires
       if (!hasExternalHandler) {
@@ -735,7 +737,7 @@ export function ActionBar({
           dislikeCount: localDislikeCount,
           reactionCounts: localReactionCounts,
         };
-        setVoteCache(postId, revertState);
+        setVoteCache(postId, revertState, true);
         patchFeedCaches(queryClient, postId, revertState);
         if (nextNegative && !wasNegative) restoreDislikedPost(postId);
         else if (wasNegative && !nextNegative) hideDislikedPost(postId);

@@ -12,16 +12,20 @@
 
 import type { InfiniteData, QueryClient } from '@tanstack/react-query';
 import { applyVoteStateToNFT, isVoteConfirmed, type CountSource } from '@/lib/engagement';
-import { getVoteCache, reconcileVoteCache } from '@/lib/vote-cache';
+import { getVoteCache, reconcileVoteCache, releaseSettledVote } from '@/lib/vote-cache';
+import { asReaction } from '@/lib/reactions';
 
 /** A raw /api/feed row, as cached in a unified-feed page's `items`. */
 export type RawFeedRow = Record<string, unknown> & CountSource & { tokenId?: number | string };
 
-/**
- * The only fields a background refresh may overwrite on a card already on
- * screen. Order, media, quoted posts and the viewer's own flags are left
- * exactly as the reader found them.
- */
+function hasViewerReaction(row: RawFeedRow): boolean {
+  const reaction = asReaction(row.myReaction);
+  return (row.myReaction === null || (reaction !== null && reaction === row.myReaction))
+    && row.isLiked === (reaction !== null && reaction !== 'dislike')
+    && row.isDisliked === (reaction === 'dislike');
+}
+
+const REACTION_FIELDS = ['isLiked', 'isDisliked', 'myReaction'] as const;
 const LIVE_COUNT_FIELDS = [
   'totalViews',
   'views',
@@ -63,16 +67,35 @@ function sameCount(a: unknown, b: unknown): boolean {
  * The polled row can predate the reader's own like, and snapping their own
  * button back is worse than a count that lags a minute.
  */
-export function mergeLiveCounts(queryClient: QueryClient, rows: readonly RawFeedRow[]): void {
+export function mergeLiveCounts(queryClient: QueryClient, rows: readonly RawFeedRow[], poll?: { viewer: string; startedAt: number }): void {
   if (!rows?.length) return;
 
   const fresh = new Map<string, RawFeedRow>();
   for (const row of rows) {
     if (row?.tokenId === undefined || row.tokenId === null) continue;
     fresh.set(String(row.tokenId), row);
-    reconcileVoteCache(String(row.tokenId), row);
+  }
+  for (const [id, row] of fresh) {
+    if (poll && hasViewerReaction(row)) releaseSettledVote(id, poll.startedAt);
+    reconcileVoteCache(id, row);
   }
   if (!fresh.size) return;
+
+  function patchRow(item: RawFeedRow, row: RawFeedRow, sameViewer: boolean) {
+    const patch: Record<string, unknown> = {};
+    for (const field of LIVE_COUNT_FIELDS) {
+      if (field in row && !sameCount(item[field], row[field])) patch[field] = row[field];
+    }
+    const pending = sameViewer ? getVoteCache(String(item.tokenId)) : null;
+    if (poll && sameViewer && hasViewerReaction(row) && (!pending || isVoteConfirmed(row, pending))) {
+      for (const field of REACTION_FIELDS) {
+        if (row[field] !== item[field]) patch[field] = row[field];
+      }
+    }
+    if (!Object.keys(patch).length) return item;
+    const merged = { ...item, ...patch };
+    return pending && !isVoteConfirmed(row, pending) ? applyVoteStateToNFT(merged, pending) : merged;
+  }
 
   for (const query of queryClient.getQueryCache().findAll({
     predicate: (query) => ['unified-feed', 'dehub-feed', 'dehub-user-content'].includes(String(query.queryKey[0])),
@@ -80,6 +103,8 @@ export function mergeLiveCounts(queryClient: QueryClient, rows: readonly RawFeed
     const data = query.state.data as InfiniteData<{ items?: RawFeedRow[]; data?: RawFeedRow[] }> | undefined;
     if (!data?.pages?.length) continue;
 
+    const viewer = query.queryKey[query.queryKey[0] === 'unified-feed' ? 3 : 2];
+    const sameViewer = !poll || (typeof viewer === 'string' && viewer.toLowerCase() === poll.viewer);
     let changed = false;
     const pages = data.pages.map((page) => {
       const listKey = Array.isArray(page?.items) ? 'items' : Array.isArray(page?.data) ? 'data' : null;
@@ -92,20 +117,9 @@ export function mergeLiveCounts(queryClient: QueryClient, rows: readonly RawFeed
         const row = item?.tokenId === undefined ? undefined : fresh.get(String(item.tokenId));
         if (!row) return item;
 
-        const patch: Record<string, unknown> = {};
-        for (const field of LIVE_COUNT_FIELDS) {
-          if (!(field in row)) continue;
-          if (sameCount(item[field], row[field])) continue;
-          patch[field] = row[field];
-        }
-        // Nothing moved — hand back the same object so the card's memos hold.
-        if (!Object.keys(patch).length) return item;
-
-        pageChanged = true;
-        const merged = { ...item, ...patch };
-        const pendingVote = getVoteCache(String(item.tokenId));
-        return pendingVote && !isVoteConfirmed(row, pendingVote)
-          ? applyVoteStateToNFT(merged, pendingVote) : merged;
+        const next = patchRow(item, row, sameViewer);
+        if (next !== item) pageChanged = true;
+        return next;
       });
 
       if (!pageChanged) return page;
@@ -131,17 +145,8 @@ export function mergeLiveCounts(queryClient: QueryClient, rows: readonly RawFeed
     const row = fresh.get(String(item.tokenId));
     if (!row) continue;
 
-    const patch: Record<string, unknown> = {};
-    for (const field of LIVE_COUNT_FIELDS) {
-      if (!(field in row)) continue;
-      if (sameCount(item[field], row[field])) continue;
-      patch[field] = row[field];
-    }
-    if (!Object.keys(patch).length) continue;
-
-    const merged = { ...item, ...patch };
-    const pendingVote = getVoteCache(String(item.tokenId));
-    const next = pendingVote && !isVoteConfirmed(row, pendingVote) ? applyVoteStateToNFT(merged, pendingVote) : merged;
+    const next = patchRow(item, row, true);
+    if (next === item) continue;
     queryClient.setQueryData(query.queryKey, next, { updatedAt: query.state.dataUpdatedAt });
   }
 }
