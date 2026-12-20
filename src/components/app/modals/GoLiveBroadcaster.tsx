@@ -2423,13 +2423,26 @@ export function GoLiveBroadcaster({
     program.setCard(cardForScene(id, custom, sceneDefaults(id), image, sceneStartedAtRef.current));
   };
 
+  // A screen-first broadcast has no camera to return to. Keep the current
+  // scene and capture intact while the host decides whether to end it.
+  const requestStopScreenShare = async () => {
+    if (initialScreenRef.current) {
+      setConfirmEnd(true);
+      return false;
+    }
+    await stopScreenShare();
+    return true;
+  };
+
   /** Takes the active scene off: the card comes down and the live picture is back. */
   const clearScene = async () => {
     const id = activeScene;
     if (!id) return;
     setSceneBusy(true);
     try {
-      if (SCENES[id].layout === 'screen-bubble' && captureModeRef.current === 'screen') await stopScreenShare();
+      if (SCENES[id].layout === 'screen-bubble' && captureModeRef.current === 'screen') {
+        if (!(await requestStopScreenShare())) return;
+      }
       program.setCard(null);
       restoreSceneMic();
       setActiveScene(null);
@@ -2464,8 +2477,9 @@ export function GoLiveBroadcaster({
         // Layout first, card off last: the card covers the switch, so viewers
         // never see the picker or a frame of the old layout.
         if (def.layout === 'camera') {
-          if (captureModeRef.current === 'screen') await stopScreenShare();
-          else if (captureModeRef.current === 'card' && bubbleRef.current) await toggleCameraBubble();
+          if (captureModeRef.current === 'screen') {
+            if (!(await requestStopScreenShare())) return;
+          } else if (captureModeRef.current === 'card' && bubbleRef.current) await toggleCameraBubble();
         } else if (def.layout === 'screen-bubble') {
           if (captureModeRef.current === 'camera') await startScreenShare();
           if (captureModeRef.current !== 'camera' && !bubbleRef.current) await toggleCameraBubble();
@@ -2750,7 +2764,7 @@ export function GoLiveBroadcaster({
           <ControlButton
             floating={fullBleed}
             active={!isScreen}
-            onClick={isScreen ? stopScreenShare : startScreenShare}
+            onClick={isScreen ? requestStopScreenShare : startScreenShare}
             disabled={phase === 'error'}
             label={isScreen && initialScreenStream ? t('goLive.endStream') : isScreen ? _copy("copy.1e8e2445dc09", { defaultValue: "Stop sharing and go back to camera" }) : _copy("copy.190735ff385e", { defaultValue: "Share your screen" })}
           >

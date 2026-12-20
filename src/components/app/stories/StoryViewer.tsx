@@ -77,13 +77,6 @@ const HOLD_MS = 220;
 /** Taps this close to the left or right edge skip Moments, even on a shared post. */
 const POST_EDGE = 0.18;
 
-/** "21h left", "40m left": how long until the moment goes away. */
-function timeLeftLabel(expiresAt: string, t: (k: string, o: Record<string, unknown>) => string): string {
-  const mins = Math.max(0, Math.round((Date.parse(expiresAt) - Date.now()) / 60000));
-  if (mins >= 60) return t('stories.hoursLeft', { n: Math.floor(mins / 60), defaultValue: '{{n}}h left' });
-  return t('stories.minutesLeft', { n: Math.max(1, mins), defaultValue: '{{n}}m left' });
-}
-
 /**
  * Fill the frame edge to edge when that crops only a little; otherwise keep
  * the whole moment (text and stickers near the sides stay readable on tall
@@ -866,7 +859,9 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
                   <i style={{ transform: `scaleX(${Math.min(1, progress)})` }} />
                   <input type="range" min={0} max={1000} value={Math.round(progress * 1000)}
                     aria-label={t('stories.seek', { defaultValue: 'Moment progress' })}
-                    aria-valuetext={`${Math.round(progress * 100)}%`}
+                    aria-valuetext={entry.items.length > 1
+                      ? `${t('stories.nOfM', { n: itemIdx + 1, m: entry.items.length, defaultValue: '{{n}} of {{m}}' })}, ${Math.round(progress * 100)}%`
+                      : `${Math.round(progress * 100)}%`}
                     onChange={e => seek(e.currentTarget.valueAsNumber / 1000)} />
                 </>
               ) : (
@@ -924,7 +919,6 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
         <div data-sv-status>
           <span data-sv-pill>
             <span data-sv-tag>{t('stories.momentTag', { defaultValue: 'MOMENT' })}</span>
-            {timeLeftLabel(item.expiresAt, t)}
           </span>
           {own && (
             <button type="button" data-sv-pill data-sv-viewers-trigger onClick={() => setSheet('viewers')} aria-label={t('stories.whoWatched', { defaultValue: 'Who watched' })}>
@@ -938,9 +932,6 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
               {item.song.artworkUrl ? <img src={item.song.artworkUrl} alt="" /> : <Music className="w-3.5 h-3.5" />}
               <span>{item.song.title}{item.song.artist ? ` · ${item.song.artist}` : ''}</span>
             </span>
-          )}
-          {entry.items.length > 1 && (
-            <span data-sv-pill>{t('stories.nOfM', { n: itemIdx + 1, m: entry.items.length, defaultValue: '{{n}} of {{m}}' })}</span>
           )}
         </div>
 
