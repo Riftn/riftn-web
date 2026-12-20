@@ -131,6 +131,8 @@ interface VideoSlideProps {
    * tall, and grows a glass lens under the finger.
    */
   seekLayer?: HTMLElement | null;
+  /** A separate clock target keeps reply taps outside the seek gesture. */
+  timeLayer?: HTMLElement | null;
   /**
    * What to play instead of `short.videoUrl`: a signed URL for a gated short,
    * `null` while it is fetched or when the viewer is refused one.
@@ -172,6 +174,7 @@ const VideoSlideBody = memo(function VideoSlideBody({
   isFullscreen = false,
   progressLayer = null,
   seekLayer = null,
+  timeLayer = null,
   playbackSrc,
   onPlaybackFailed,
   sideGestures = false,
@@ -653,6 +656,7 @@ const VideoSlideBody = memo(function VideoSlideBody({
   const fraction = Math.min(1, Math.max(0, progress));
   const clipDuration = Number.isFinite(videoRef.current?.duration) ? videoRef.current?.duration ?? 0 : 0;
   const lensUp = isSeeking || seekPressed;
+  const remainingTime = `−${formatDuration(Math.ceil((1 - fraction) * clipDuration))}`;
   const slotScrubber = (
     <div
       ref={seekLayer ? progressBarRef : undefined}
@@ -690,9 +694,8 @@ const VideoSlideBody = memo(function VideoSlideBody({
         visible={isSeeking}
         armed={isActive}
       />
-      {/* Where the clip is and how long it runs. The lens shows the exact
-          time while dragging, so this steps aside then. */}
-      {!lensUp && clipDuration > 0 && (onTimeTag ? (
+      {/* Standalone timelines retain the elapsed and total label. */}
+      {!timeLayer && !lensUp && clipDuration > 0 && (onTimeTag ? (
         <button
           type="button"
           data-video-time-tag
@@ -898,6 +901,20 @@ const VideoSlideBody = memo(function VideoSlideBody({
       {/* Bottom 15% seek zone. The bar it draws goes out to `progressLayer`
           when there is one, so the action bar's gradient cannot sit on top of
           it — see the prop. The zone itself never moves. */}
+      {timeLayer && clipDuration > 0 && createPortal(
+        <button type="button" data-video-time-tag
+          className="h-11 max-w-full truncate text-left text-sm font-semibold tabular-nums text-white"
+          disabled={!onTimeTag}
+          aria-label={onTimeTag ? `${remainingTime} · ${t('videoPlayer.tagTimeInReply', { defaultValue: 'Add this moment to your reply' })}` : undefined}
+          onPointerDown={event => event.stopPropagation()}
+          onClick={event => {
+            event.stopPropagation();
+            const el = videoRef.current;
+            if (el) onTimeTag?.(el.currentTime);
+          }}
+        >{remainingTime}</button>,
+        timeLayer,
+      )}
       {seekLayer ? createPortal(slotScrubber, seekLayer) : <>
         <div
           ref={progressBarRef}
