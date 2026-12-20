@@ -539,6 +539,7 @@ export function PostAccessToggles({
       <div className="relative border-t border-white/10">
         {/* Reserve the faded 56px at the end of the desktop list. In compact mode leave 40px for the row. */}
         <div
+          data-composer-options
           className={cn(
             "px-4 py-2 space-y-1 overflow-y-auto overscroll-contain [touch-action:pan-y] scrollbar-none transition-[max-height] duration-200",
             "md:pb-4 md:scroll-pb-4",
