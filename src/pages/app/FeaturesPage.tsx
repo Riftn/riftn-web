@@ -1577,7 +1577,7 @@ function BuildBoard() {
                 onClick={() => openTab(key)}
                 role="tab"
                 aria-selected={activeTab === key}
-                aria-label={count > 0 ? `${label}, ${count}` : label}
+                aria-label={count > 0 ? `${label}, ${formatCount(count)}` : label}
                 className={`relative z-10 flex min-w-0 flex-auto items-center justify-center min-h-9 gap-1 whitespace-nowrap rounded-lg px-1 py-2 text-xs font-medium max-[359px]:px-0.5 max-[359px]:gap-0.5 transition-colors duration-300 active:opacity-70 min-[400px]:text-sm sm:flex-1 sm:gap-1.5 sm:px-1.5 ${
                   activeTab === key ? 'text-white' : 'text-zinc-500 hover:text-zinc-300'
                 }`}

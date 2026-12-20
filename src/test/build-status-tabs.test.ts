@@ -18,7 +18,7 @@ describe('Build status tabs', () => {
     expect(tabs).toMatch(/features\.prompts.*count: remainingCount/);
     expect(tabs).toMatch(/features\.queued.*count: inProgressCount/);
     expect(tabs).toMatch(/features\.shipped.*count: shippedCount/);
-    expect(tabs).toContain('aria-label={count > 0 ? `${label}, ${count}` : label}');
+    expect(tabs).toContain('aria-label={count > 0 ? `${label}, ${formatCount(count)}` : label}');
     expect(tabs).toContain('aria-selected={activeTab === key}');
     expect(tabs).toContain('openTab(key)');
   });
