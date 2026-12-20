@@ -789,6 +789,7 @@ async function fetchUnifiedFeedFromAPI(
 interface UseUnifiedFeedOptions extends Omit<UnifiedFeedParams, 'page'> {
   enabled?: boolean;
   recoverHome?: boolean;
+  refreshWeekly?: boolean;
 }
 
 /**
@@ -897,7 +898,7 @@ export function findCachedFeedPost(
  * hook, so the mounted hook adopts the prefetched page instead of refetching.
  */
 export function prefetchUnifiedFeed(queryClient: QueryClient, options: UseUnifiedFeedOptions = {}) {
-  const { enabled: _enabled = true, recoverHome: _recoverHome, limit = 20, ...params } = options;
+  const { enabled: _enabled = true, recoverHome: _recoverHome, refreshWeekly: _refreshWeekly, limit = 20, ...params } = options;
   // AuthProvider seeds walletAddress from this same localStorage key, so the
   // key computed here matches the one the mounted hook computes.
   const viewer = getFeedViewer();
@@ -919,7 +920,7 @@ export function prefetchUnifiedFeed(queryClient: QueryClient, options: UseUnifie
  */
 export function useUnifiedFeed(options: UseUnifiedFeedOptions = {}) {
   const queryClient = useQueryClient();
-  const { enabled = true, recoverHome = false, limit = 20, ...params } = options;
+  const { enabled = true, recoverHome = false, refreshWeekly = false, limit = 20, ...params } = options;
   const { isAuthenticated, walletAddress } = useAuth();
   
   // Fetch dynamic block list for authenticated users
@@ -988,15 +989,24 @@ export function useUnifiedFeed(options: UseUnifiedFeedOptions = {}) {
     enabled,
     staleTime: 1000 * 60 * 5,
     gcTime: 1000 * 60 * 30,
-    refetchOnWindowFocus: false,
+    refetchOnWindowFocus: refreshWeekly,
     refetchOnMount: true,
     refetchOnReconnect: true,
     retry: (failures, error) => error.name !== 'AbortError' && failures < 2,
     refetchIntervalInBackground: false,
-    refetchInterval: recoverHome && enabled ? ({ state }) => homeRecoveryDelay(
-      state.status === 'error', !!state.data?.pages.some(page => page.items.length > 0),
-      state.errorUpdateCount,
-    ) : false,
+    refetchInterval: !enabled || (!recoverHome && !refreshWeekly) ? false : ({ state }) => {
+      if (recoverHome) {
+        return homeRecoveryDelay(
+          state.status === 'error', !!state.data?.pages.some(page => page.items.length > 0),
+          state.errorUpdateCount,
+        );
+      }
+      // A stale query can stay mounted indefinitely. Anchor the deadline to
+      // the last completed request so live count patches can't defer it.
+      if (state.fetchStatus !== 'idle') return false;
+      const lastAttempt = Math.max(state.dataUpdatedAt, state.errorUpdatedAt);
+      return Math.max(1000, lastAttempt + 7 * 24 * 60 * 60 * 1000 - Date.now());
+    },
     placeholderData: keepPreviousData,
   });
 }
@@ -1071,8 +1081,16 @@ export function useNewPostsSignal(options: UseNewPostsSignalOptions = {}) {
 
   const { data } = useQuery({
     queryKey: ['unified-feed-head', params, viewer],
-    queryFn: () =>
-      fetchUnifiedFeedFromAPI({ ...params, page: 1, limit: NEW_POSTS_HEAD_SIZE }, viewer, true, getVisibleTokenIds?.()),
+    queryFn: async ({ signal }) => {
+      const startedAt = Date.now();
+      const page = await fetchUnifiedFeedFromAPI({ ...params, page: 1, limit: NEW_POSTS_HEAD_SIZE }, viewer, true, getVisibleTokenIds?.());
+      // Merge network results only. Remounting a cached head must not replay old votes.
+      if (!signal.aborted && viewer === getFeedViewer()) {
+        const rows = [...(page.result ?? []), ...(page.visibleResult ?? [])] as unknown as RawFeedRow[];
+        mergeLiveCounts(queryClient, rows, viewer ? { viewer, startedAt } : undefined);
+      }
+      return page;
+    },
     enabled: enabled && armed,
     refetchInterval: LIVE_ENGAGEMENT_POLL_MS,
     // A backgrounded tab shouldn't keep hitting the API to update a pill
@@ -1082,17 +1100,6 @@ export function useNewPostsSignal(options: UseNewPostsSignalOptions = {}) {
     gcTime: 5 * 60_000,
     retry: 1,
   });
-
-  // The rows this poll already paid for carry current counts for the head of
-  // the feed — the cards the reader is most likely looking at. Folding them in
-  // is what makes views and likes move without a refresh; the pill below is the
-  // same request's other job. See mergeLiveCounts.
-  useEffect(() => {
-    // UnifiedFeedItem declares its counts; RawFeedRow is the untyped object the
-    // cache actually holds. Neither is a subtype of the other, hence the hop.
-    const rows = data ? [...data.result, ...(data.visibleResult ?? [])] as unknown as RawFeedRow[] : undefined;
-    if (rows?.length) mergeLiveCounts(queryClient, rows);
-  }, [data, queryClient]);
 
   return useMemo(() => {
     const newest = chronological && newestCreatedAt ? Date.parse(newestCreatedAt) : NaN;

@@ -10,7 +10,7 @@ import { useDraftState } from '@/hooks/use-draft-state';
 
 import { BrandIcon } from '@/components/app/war/WarHudIcon';
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useMatch, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { SEOHead } from '@/components/SEOHead';
 import { PageBody, PageIsland } from '@/components/app/page-kit/PageKit';
@@ -36,7 +36,7 @@ import careersBriefcase from '@/assets/careers-briefcase.png';
 
 function Tag({ icon, label }: { icon: React.ReactNode; label: string }) {
   return (
-    <div className="flex items-center gap-1.5 bg-white/5 border border-white/10 rounded-lg px-2.5 py-1.5 text-xs text-zinc-300">
+    <div className="flex max-w-full items-center gap-1.5 [&>svg]:shrink-0 bg-white/5 border border-white/10 rounded-lg px-2.5 py-1.5 text-xs text-zinc-300">
       {icon}
       {label}
     </div>
@@ -94,6 +94,7 @@ export default function CareersPage() {
   const { t: _copy } = _useCopy();
   const navigate = useNavigate();
   const { t } = useTranslation();
+  const heading = useMatch('/jobs') ? t('nav.careers') : t('careers.title');
   const [bdmFormOpen, setBdmFormOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [formData, setFormData] = useDraftState<BDMFormData>(`form:src/pages/app/CareersPage.tsx:formData:${'application'}`, initialBDMForm);
@@ -141,15 +142,15 @@ export default function CareersPage() {
           in the sitemap). /app/careers was never a route: it canonicalized a
           sitemapped page onto a 404. */}
       <SEOHead title={_copy("copy.90f2963ac688", { defaultValue: "Careers: Join the Riftn Team" })} description={_copy("copy.55075065cfc5", { defaultValue: "Join the team building the future of decentralized media. Explore open positions at Riftn and help shape Web3 social." })} url="https://riftn.com/jobs" jsonLd={{ '@context': 'https://schema.org', '@type': 'WebPage', name: 'Careers at Riftn', url: 'https://riftn.com/jobs', description: _copy("copy.668281a1d0d0", { defaultValue: "Open positions at Riftn, building the future of decentralized media." }), isPartOf: { '@type': 'WebSite', name: 'Riftn', url: 'https://riftn.com' } }} />
-      <h1 className="sr-only">{_copy("copy.0ec80d3905a0", { defaultValue: "Riftn Careers — Decentralised Social Media, Censorship Resistant & Freedom of Speech" })}</h1>
+      <h1 className="sr-only">{heading}</h1>
       <PageIsland
-        icon={<BrandIcon src={careersBriefcase} alt={t('careers.title')} className="w-8 h-8 object-contain" />}
-        title={t('careers.title')}
+        icon={<BrandIcon src={careersBriefcase} alt={heading} className="w-8 h-8 object-contain" />}
+        title={heading}
         subtitle={t('careers.subtitle')}
       />
 
       {/* Content */}
-      <PageBody>
+      <PageBody measure className="mx-auto [overflow-wrap:anywhere]">
         <p className="text-zinc-300 text-sm leading-relaxed px-1">
           {t('careers.intro')}
         </p>
@@ -157,12 +158,12 @@ export default function CareersPage() {
         {/* ─── BDM Role ─── */}
         <div data-kit-section className="border border-white/[0.08] bg-black/40 backdrop-blur-[24px] p-3 overflow-hidden">
           <div className="p-3">
-            <div className="flex items-start justify-between gap-4 mb-2">
-              <div>
+            <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2 mb-2">
+              <div className="min-w-0 grow basis-52">
                 <h2 className="text-lg font-bold text-white">{t('careers.bdmTitle')}</h2>
                 <p className="text-zinc-400 text-xs mt-0.5">{t('careers.bdmCategory')}</p>
               </div>
-              <span className="text-[10px] font-medium px-2 py-0.5 rounded-lg whitespace-nowrap bg-gradient-to-br from-white/15 via-white/8 to-white/3 backdrop-blur-xl border border-white/20 shadow-[0_2px_8px_rgba(0,0,0,0.15),inset_0_1px_0_rgba(255,255,255,0.3)] text-emerald-400">
+              <span className="text-[10px] font-medium px-2 py-0.5 rounded-lg max-w-full bg-gradient-to-br from-white/15 via-white/8 to-white/3 backdrop-blur-xl border border-white/20 shadow-[0_2px_8px_rgba(0,0,0,0.15),inset_0_1px_0_rgba(255,255,255,0.3)] text-emerald-400">
                 {t('careers.open')}
               </span>
             </div>
@@ -204,7 +205,7 @@ export default function CareersPage() {
             <Button
               onClick={() => setBdmFormOpen(!bdmFormOpen)}
               variant="glass"
-              className="w-full rounded-xl font-semibold h-11 mt-2"
+              className="w-full rounded-xl font-semibold h-auto min-h-11 whitespace-normal mt-2"
             >
               {bdmFormOpen ? (
                 <>
@@ -224,7 +225,7 @@ export default function CareersPage() {
           {bdmFormOpen && (
             <form onSubmit={handleBDMSubmit} className="border-t border-white/[0.08] p-4 space-y-5">
               <h3 className="text-white font-semibold text-sm mb-1">{t('careers.yourApplication')}</h3>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,14rem),1fr))] gap-4">
                 <FormField label={t('careers.fullName')} required>
                   <Input name="name" placeholder={_copy("copy.a2dd3acadb1c", { defaultValue: "Jane Smith" })} value={formData.name} onChange={handleChange} required maxLength={100} className="bg-white/5 border-white/10 text-white rounded-xl" />
                 </FormField>
@@ -232,7 +233,7 @@ export default function CareersPage() {
                   <Input name="email" type="email" placeholder={_copy("copy.53e6cdc30765", { defaultValue: "you@example.com" })} value={formData.email} onChange={handleChange} required maxLength={255} className="bg-white/5 border-white/10 text-white rounded-xl" />
                 </FormField>
               </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,14rem),1fr))] gap-4">
                 <FormField label={t('careers.telegram')}>
                   <Input name="telegram" placeholder={_copy("copy.93100fc44c0a", { defaultValue: "@username" })} value={formData.telegram} onChange={handleChange} maxLength={100} className="bg-white/5 border-white/10 text-white rounded-xl" />
                 </FormField>
@@ -240,7 +241,7 @@ export default function CareersPage() {
                   <Input name="twitter" placeholder={_copy("copy.93100fc44c0a", { defaultValue: "@username" })} value={formData.twitter} onChange={handleChange} maxLength={100} className="bg-white/5 border-white/10 text-white rounded-xl" />
                 </FormField>
               </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,14rem),1fr))] gap-4">
                 <FormField label={t('careers.instagram')}>
                   <Input name="instagram" placeholder={_copy("copy.93100fc44c0a", { defaultValue: "@username" })} value={formData.instagram} onChange={handleChange} maxLength={100} className="bg-white/5 border-white/10 text-white rounded-xl" />
                 </FormField>
@@ -257,7 +258,7 @@ export default function CareersPage() {
               <FormField label={t('careers.whyHireYou')}>
                 <Textarea name="why_hire_you" placeholder={t('careers.whyHireYouPlaceholder')} value={formData.why_hire_you} onChange={handleChange} maxLength={2000} className="bg-white/5 border-white/10 text-white min-h-[120px] rounded-xl" />
               </FormField>
-              <Button type="submit" disabled={isSubmitting} variant="glass" className="w-full h-12 rounded-xl font-semibold">
+              <Button type="submit" disabled={isSubmitting} variant="glass" className="w-full h-auto min-h-12 whitespace-normal rounded-xl font-semibold">
                 {isSubmitting ? (
                   <><Loader2 className="w-4 h-4 mr-2 animate-spin" />{t('careers.submitting')}</>
                 ) : (
@@ -271,12 +272,12 @@ export default function CareersPage() {
         {/* ─── Brand Ambassador Role ─── */}
         <div data-kit-section className="border border-white/[0.08] bg-black/40 backdrop-blur-[24px] p-3">
           <div className="p-3">
-            <div className="flex items-start justify-between gap-4 mb-2">
-              <div>
+            <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2 mb-2">
+              <div className="min-w-0 grow basis-52">
                 <h2 className="text-lg font-bold text-white">{t('careers.ambassadorTitle')}</h2>
                 <p className="text-zinc-400 text-xs mt-0.5">{t('careers.ambassadorCategory')}</p>
               </div>
-              <span className="text-[10px] font-medium px-2 py-0.5 rounded-lg whitespace-nowrap bg-gradient-to-br from-white/15 via-white/8 to-white/3 backdrop-blur-xl border border-white/20 shadow-[0_2px_8px_rgba(0,0,0,0.15),inset_0_1px_0_rgba(255,255,255,0.3)] text-emerald-400">
+              <span className="text-[10px] font-medium px-2 py-0.5 rounded-lg max-w-full bg-gradient-to-br from-white/15 via-white/8 to-white/3 backdrop-blur-xl border border-white/20 shadow-[0_2px_8px_rgba(0,0,0,0.15),inset_0_1px_0_rgba(255,255,255,0.3)] text-emerald-400">
                 {t('careers.open')}
               </span>
             </div>
@@ -318,7 +319,7 @@ export default function CareersPage() {
             <Button
               onClick={() => navigate('/creators')}
               variant="glass"
-              className="w-full rounded-xl font-semibold h-11 mt-2"
+              className="w-full rounded-xl font-semibold h-auto min-h-11 whitespace-normal mt-2"
             >
               <Users className="w-4 h-4 mr-2" />
               {t('careers.applyAmbassador')}

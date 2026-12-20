@@ -16,6 +16,7 @@ import Search from '@/components/ui/cut-icons/search';
 
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/contexts/AuthContext';
+import { usePendingDeletes } from '@/lib/undoable-delete';
 import { useConversations } from '@/hooks/use-messages';
 import { useMinimizedChats } from '@/hooks/use-minimized-chats';
 import { useDebouncedValue } from '@/hooks/use-debounced-value';
@@ -94,10 +95,11 @@ function ChatInboxPanel() {
     return searching ? all.filter(c => groupMatches(c, query)) : all;
   }, [memberships, chatPrefs, searching, query]);
   const roomSummaries = useRoomChatSummaries(groups.map(c => c.id), walletAddress);
+  const pendingDeletes = usePendingDeletes();
   const dms = useMemo(() => (conversations || [])
-    .filter(c => !c.isRequest && (searching || !isArchived(chatPrefs.get(c.id), c.lastMessage?.createdAt)))
+    .filter(c => !pendingDeletes.has(c.id) && !c.isRequest && (searching || !isArchived(chatPrefs.get(c.id), c.lastMessage?.createdAt)))
     .sort((a, b) => new Date(lastActivity(b)).getTime() - new Date(lastActivity(a)).getTime()),
-  [conversations, chatPrefs, searching]);
+  [conversations, pendingDeletes, chatPrefs, searching]);
 
   const publicUnread = usePublicChatUnreadCount();
   const publicLastLine = usePublicChatLastLine(true);

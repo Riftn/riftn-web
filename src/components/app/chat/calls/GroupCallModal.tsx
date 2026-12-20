@@ -51,6 +51,7 @@ const GroupCallModal: React.FC = () => {
     isCallActive,
     isIncoming,
     isRinging,
+    isReconnecting,
     currentCall,
     peerAddress,
     isConnecting,
@@ -173,7 +174,7 @@ const GroupCallModal: React.FC = () => {
       <div className="call-stage__top">
         <div className="call-stage__chip">
           <span>{groupName}</span>
-          <span><CallDuration fallback={t('calls.connected')} /></span>
+          <span>{isReconnecting ? t('calls.reconnecting') : <CallDuration fallback={t('calls.connected')} />}</span>
         </div>
       </div>
       {isVideo && fxAvailable ? (

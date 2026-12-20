@@ -1,3 +1,4 @@
+import { CallConnectionStatus } from './CallConnectionStatus';
 import React, { useEffect, useState } from 'react';
 import { ChevronDown, type LucideIcon } from 'lucide-react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -104,6 +105,7 @@ export function CallStage({
 }) {
   return (
     <div className="call-stage" data-video={video ? 'true' : 'false'} data-live={live ? 'true' : 'false'} data-direct={direct || undefined} data-message={!!onMessage || undefined} data-aside={aside ? 'true' : undefined} role="dialog" aria-modal="true" aria-label={peer.name}>
+      <CallConnectionStatus />
       <div className="call-stage__scrim hidden md:block" />
       <div className="call-stage__win">
         {live && remote ? (

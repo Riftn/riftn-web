@@ -1168,18 +1168,15 @@ export function ShortsViewer({ scrollerHeader, onFeedMenu, onPullRefresh, feedOp
     setIsDisliked(newDisliked);
     setMyReaction(next);
     setLocalReactionCounts(newReactionCounts);
-    setLocalLikeCount(prev => {
-      const newCount = Math.max(0, prev + likeDelta);
-      // Cache after computing final values
-      setVoteCache(tokenId, {
-        isLiked: newLiked,
-        isDisliked: newDisliked,
-        myReaction: next,
-        likeCount: newCount,
-        dislikeCount: Math.max(0, localDislikeCount + dislikeDelta),
-        reactionCounts: newReactionCounts,
-      });
-      return newCount;
+    const newCount = Math.max(0, localLikeCount + likeDelta);
+    setLocalLikeCount(newCount);
+    const settleVote = setVoteCache(tokenId, {
+      isLiked: newLiked,
+      isDisliked: newDisliked,
+      myReaction: next,
+      likeCount: newCount,
+      dislikeCount: Math.max(0, localDislikeCount + dislikeDelta),
+      reactionCounts: newReactionCounts,
     });
     setLocalDislikeCount(prev => Math.max(0, prev + dislikeDelta));
 
@@ -1192,6 +1189,7 @@ export function ShortsViewer({ scrollerHeader, onFeedMenu, onPullRefresh, feedOp
       } else {
         await reactToPost({ tokenId: numericId, reaction });
       }
+      settleVote();
     } catch (error) {
       // Revert on error
       setIsLiked(isLiked);
@@ -1208,7 +1206,7 @@ export function ShortsViewer({ scrollerHeader, onFeedMenu, onPullRefresh, feedOp
         likeCount: Math.max(0, localLikeCount),
         dislikeCount: Math.max(0, localDislikeCount),
         reactionCounts: localReactionCounts,
-      });
+      }, true);
       toast.error(_copy("copy.520424cf959c", { defaultValue: "Failed to react. Please try again." }));
     } finally {
       voteInFlightRef.current = false;

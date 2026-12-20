@@ -97,7 +97,7 @@ export const TradingCard = memo(function TradingCard({
       </div>
       <div data-on-media data-keep-dark className="absolute inset-x-0 bottom-0 px-2.5 pb-2.5 pt-8" style={{ color: '#fff', background: 'linear-gradient(to top, rgba(0,0,0,0.85), rgba(0,0,0,0.55) 55%, transparent)' }}>
         <p className="line-clamp-2 text-[13px] font-semibold leading-tight">
-          {title || t('fractions.postNumber', { id: tokenId })}
+          {title?.trim() || t('fractions.postNumber', { id: tokenId })}
         </p>
         <div className="mt-1.5 flex min-w-0 items-center gap-1.5">
           {creator && (

@@ -28,6 +28,14 @@ export function TwoFactorCodeInput({
     <OTPInput
       value={value}
       onChange={(next) => onChange(next.replace(/\D/g, ''))}
+      onPasteCapture={(event) => {
+        // input-otp inserts at the caret and truncates, which can retain old digits.
+        const text = event.clipboardData.getData('text/plain').trim();
+        if (!disabled && /^\d{1,5}$/.test(text)) return;
+        event.preventDefault();
+        event.stopPropagation();
+        if (!disabled && /^\d{6}$/.test(text)) onChange(text);
+      }}
       onComplete={onComplete}
       maxLength={6}
       inputMode="numeric"

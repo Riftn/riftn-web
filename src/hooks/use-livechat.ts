@@ -163,6 +163,10 @@ function parseDownvotes(raw: Record<string, unknown>): Pick<SupabaseLiveChatMess
   return out;
 }
 
+function mapHistory(messages: LiveChatMessage[], roomId: string, deleted: ReadonlySet<string>) {
+  return messages.filter((m) => !deleted.has(m.id)).map((m) => apiMsgToLocal(m, roomId));
+}
+
 /** Convert a Riftn API message to our internal format */
 function apiMsgToLocal(msg: LiveChatMessage & { gif?: { url?: string } }, roomId?: string): SupabaseLiveChatMessage {
   const raw = msg as unknown as Record<string, unknown>;
@@ -430,8 +434,12 @@ export function useLiveChatMessages(roomId: string | null, options: LiveChatPagi
   const [loadedRoom, setLoadedRoom] = useState<string | null>(null);
   const [loading, setIsLoading] = useState(true);
   const [historyError, setHistoryError] = useState(false);
+  // Only a server-confirmed delete wins over a delayed batch or history page.
+  // An optimistic delete can still be refused and restored by a refresh.
+  const deletedIds = useRef(new Set<string>());
   const historyScope = useRef(0);
   useLayoutEffect(() => {
+    deletedIds.current = new Set();
     return () => { historyScope.current += 1; };
   }, [roomId]);
   const messages = loadedRoom === roomId ? messageRows : (roomId && liveChatMessagesCache.get(roomId)) || [];
@@ -506,7 +514,7 @@ export function useLiveChatMessages(roomId: string | null, options: LiveChatPagi
       }
       if (scope !== historyScope.current) return;
       setHistoryError(false);
-      const mapped = apiMessages.map((m) => apiMsgToLocal(m, roomId));
+      const mapped = mapHistory(apiMessages, roomId, deletedIds.current);
       setMessages((prev) => {
         // Confirmed copies take over their pending line's client key; lines
         // still pending (or failed, waiting on Retry) stay as they are.
@@ -559,7 +567,7 @@ export function useLiveChatMessages(roomId: string | null, options: LiveChatPagi
         return;
       }
       olderPagesRef.current += 1;
-      const mapped = page.messages.map((m) => apiMsgToLocal(m, roomId));
+      const mapped = mapHistory(page.messages, roomId, deletedIds.current);
       setHasOlder(page.hasMore);
       if (!mapped.length) return;
       setMessages((prev) => {
@@ -592,7 +600,7 @@ export function useLiveChatMessages(roomId: string | null, options: LiveChatPagi
         onSignInRequired?.();
         return false;
       }
-      const mapped = page.messages.map((m) => apiMsgToLocal(m, roomId));
+      const mapped = mapHistory(page.messages, roomId, deletedIds.current);
       if (!mapped.some((m) => m.id === messageId)) return false;
       olderPagesRef.current = Math.max(olderPagesRef.current, 1);
       hasNewerRef.current = page.hasNewer;
@@ -617,7 +625,7 @@ export function useLiveChatMessages(roomId: string | null, options: LiveChatPagi
     loadingNewerRef.current = true;
     try {
       const page = await getLiveChatMessagePage(roomId, { limit: pageSize, after: newest.id, signedIn: authRef.current });
-      const mapped = page.messages.map((m) => apiMsgToLocal(m, roomId));
+      const mapped = mapHistory(page.messages, roomId, deletedIds.current);
       const more = page.hasMore && mapped.length > 0;
       hasNewerRef.current = more;
       if (!more) roomsReadingHistory.delete(roomId);
@@ -667,7 +675,7 @@ export function useLiveChatMessages(roomId: string | null, options: LiveChatPagi
     try {
       const apiMessages = await fetchApiMessages(roomId, { limit: 50 });
       if (!apiMessages.length) return;
-      const mapped = apiMessages.map((m) => apiMsgToLocal(m, roomId));
+      const mapped = mapHistory(apiMessages, roomId, deletedIds.current);
       setMessages((prev) => {
         const known = new Set(prev.map((m) => m.id));
         const fresh = mapped.filter((m) => !known.has(m.id));
@@ -806,7 +814,11 @@ export function useLiveChatMessages(roomId: string | null, options: LiveChatPagi
       // Reading old history: new lines join once the reader is back at the tail.
       if (hasNewerRef.current) return;
       setMessages((prev) => {
-        const next = mergeIncoming(prev, batch, capFor());
+        // Merge first so a deleted echo still retires its optimistic copy.
+        const merged = mergeIncoming(prev, batch, capFor());
+        const next = batch.some((m) => deletedIds.current.has(m.id))
+          ? merged.filter((m) => !deletedIds.current.has(m.id))
+          : merged;
         cacheRoomMessages(roomId, next);
         return next;
       });
@@ -849,6 +861,8 @@ export function useLiveChatMessages(roomId: string | null, options: LiveChatPagi
     });
 
     const unsubDeleted = onMessageDeleted(roomId, (data) => {
+      if (!data?.messageId) return;
+      deletedIds.current.add(data.messageId);
       setMessages((prev) => {
         const next = prev.filter((m) => m.id !== data.messageId);
         cacheRoomMessages(roomId, next);
@@ -1073,7 +1087,7 @@ export function useLiveChatMessages(roomId: string | null, options: LiveChatPagi
               if (!confirmed) return false;
               const row = apiMsgToLocal(confirmed, roomId);
               setMessages(prev => {
-                if (prev.some(message => message.id === row.id)) {
+                if (deletedIds.current.has(row.id) || prev.some(message => message.id === row.id)) {
                   const next = prev.filter(message => message.id !== optimisticId);
                   cacheRoomMessages(roomId, next);
                   return next;

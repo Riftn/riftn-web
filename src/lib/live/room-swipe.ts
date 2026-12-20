@@ -29,13 +29,18 @@ function hasGate(flags?: AccessFlags | null) {
     flags?.plans?.length || flags?.plansDetails?.length || flags?.subscriberPlans?.length;
 }
 
-/** IDs only. Loading a room still goes through the normal viewer and its access checks. */
+/** Loading a room still goes through the normal viewer and its access checks. */
 export function liveSwipeRoomIds(rows: LiveStream[], blocked: ReadonlySet<string>, includeReplays = false) {
-  const ids = new Set<string>();
+  return [...liveSwipeRoomTokens(rows, blocked, includeReplays).keys()];
+}
+
+/** Keep the post token paired with the eligible row, even across duplicate pages. */
+export function liveSwipeRoomTokens(rows: LiveStream[], blocked: ReadonlySet<string>, includeReplays = false) {
+  const tokens = new Map<string, LiveStream['tokenId']>();
   for (const row of rows as LiveRow[]) {
     if (!row) continue;
     const id = row._id ?? row.streamId;
-    if (!id || !/^[a-f0-9]{24}$/i.test(id)) continue;
+    if (!id || tokens.has(id) || !/^[a-f0-9]{24}$/i.test(id)) continue;
     const live = isStreamLive(row);
     if (!live && !includeReplays) continue;
     if ([row.address, row.account?.address].some(address => address && blocked.has(address.toLowerCase()))) continue;
@@ -47,9 +52,9 @@ export function liveSwipeRoomIds(rows: LiveStream[], blocked: ReadonlySet<string
     if (info != null && (typeof info !== 'object' || Array.isArray(info))) continue;
     const rating = row.contentRating || info?.contentRating || row.settings?.contentRating;
     if (hasGate(row) || hasGate(info) || (rating && rating !== 'safe')) continue;
-    if (live ? row.playbackUrl || hlsUrlFor(row) : extractReplayUrl(row)) ids.add(id);
+    if (live ? row.playbackUrl || hlsUrlFor(row) : extractReplayUrl(row)) tokens.set(id, row.tokenId);
   }
-  return [...ids];
+  return tokens;
 }
 
 export function liveSwipeDirection(dx: number, dy: number): 1 | -1 | null {

@@ -12,6 +12,19 @@ vi.mock('@/lib/api/dehub/stream-presence', () => ({
   watchStreamPlayback: presence.playback,
 }));
 
+const recoverMediaError = vi.hoisted(() => vi.fn());
+vi.mock('hls.js', () => ({
+  default: class {
+    static isSupported = () => true;
+    static Events = { ERROR: 'error' };
+    on = vi.fn();
+    loadSource = vi.fn();
+    attachMedia = vi.fn();
+    recoverMediaError = recoverMediaError;
+    destroy = vi.fn();
+  },
+}));
+
 let visibility: IntersectionObserverCallback;
 beforeEach(() => {
   vi.clearAllMocks();
@@ -23,10 +36,11 @@ beforeEach(() => {
     disconnect() {}
   });
   vi.spyOn(HTMLMediaElement.prototype, 'canPlayType').mockReturnValue('probably');
+  vi.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(() => {});
   vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue();
   vi.spyOn(HTMLMediaElement.prototype, 'load').mockImplementation(() => {});
 });
-afterEach(() => { cleanup(); vi.restoreAllMocks(); vi.unstubAllGlobals(); });
+afterEach(() => { cleanup(); vi.useRealTimers(); vi.restoreAllMocks(); vi.unstubAllGlobals(); });
 
 function mount(streamId?: string, isOwner = false) {
   const result = render(<MemoryRouter><LiveFeedPreview streamId={streamId} isOwner={isOwner} urls={['https://example.com/live.m3u8']} /></MemoryRouter>);
@@ -35,6 +49,37 @@ function mount(streamId?: string, isOwner = false) {
 }
 
 describe('live preview loading feedback', () => {
+  it.each(['native', 'hls.js'])('recovers frozen %s video while audio and dropped frames advance', async (path) => {
+    vi.useFakeTimers();
+    if (path === 'hls.js') vi.mocked(HTMLMediaElement.prototype.canPlayType).mockReturnValue('');
+    const video = mount();
+    await act(async () => { await vi.dynamicImportSettled(); });
+    const quality = { totalVideoFrames: 100, droppedVideoFrames: 0 };
+    Object.defineProperties(video, {
+      paused: { value: false },
+      videoWidth: { value: 1920 },
+      videoHeight: { value: 1080 },
+      getVideoPlaybackQuality: { value: () => quality },
+    });
+    const recover = path === 'native' ? vi.spyOn(video, 'load').mockClear() : recoverMediaError;
+    const tick = () => {
+      video.currentTime += 2;
+      quality.totalVideoFrames += 60;
+      quality.droppedVideoFrames += 60;
+      act(() => { vi.advanceTimersByTime(2000); });
+    };
+    if (path === 'hls.js') {
+      act(() => { vi.advanceTimersByTime(8000); });
+      expect(recover).not.toHaveBeenCalled();
+    }
+    quality.totalVideoFrames++;
+    tick(); // Establish a picture.
+    tick();
+    expect(recover).not.toHaveBeenCalled();
+    tick();
+    expect(recover).toHaveBeenCalledOnce();
+  });
+
   it('releases the old playlist during a broadcast pause and reopens the master on resume', async () => {
     const video = mount('stream-a');
     await waitFor(() => expect(presence.playback).toHaveBeenCalled());

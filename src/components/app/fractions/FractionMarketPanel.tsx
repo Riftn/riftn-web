@@ -137,6 +137,7 @@ export function FractionMarketPanel({ tokenId, chainId = 8453, post }: FractionM
         />
         <MakeOfferDrawer
           tokenId={tokenId}
+          postTitle={post?.title}
           chainId={chainId}
           open={offerOpen}
           onOpenChange={setOfferOpen}

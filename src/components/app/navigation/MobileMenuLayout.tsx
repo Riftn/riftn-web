@@ -75,7 +75,10 @@ export function MobileMenuLayout({
   // The Money tab also holds the fan badge for RIFT stakers (Requests c82c50aa).
   const groupGrid = (group: MenuGroup, columns: 3 | 4) => (
     <>
-      <MobileMenuGrid {...gridProps} items={group.items} columns={columns} showHint={false} moveHint />
+      <MobileMenuGrid
+        {...gridProps} items={group.items} columns={columns} showHint={false} moveHint
+        onFavoriteDrop={layout === 'tabs' ? () => onTabChange(activeTab) : undefined}
+      />
       {group.id === 'money' && (
         <Suspense fallback={null}>
           <FanBadgeEntry className="mt-3" />

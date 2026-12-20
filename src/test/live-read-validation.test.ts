@@ -19,6 +19,14 @@ describe('live read requests', () => {
     expect(apiCall).toHaveBeenCalledWith(`/api/live/${id}`);
     expect(apiCall).toHaveBeenCalledWith(`/api/live/${id}/activities`, { params: { limit: 50, skip: 50, order: 'desc' } });
   });
+  it('uses the recorded tip display name and hides anonymous profile details', async () => {
+    const tip = { status: 'TIP', address: 'a', account: { username: 'fan', avatarUrl: 'face' },
+      meta: { displayName: 'Fan Name', amount: 5 } };
+    vi.mocked(apiCall).mockResolvedValueOnce([{ ...tip, _id: 'a' }, { ...tip, _id: 'b', isAnonymous: true }]);
+    const { result } = await getStreamActivities('507f1f77bcf86cd799439011');
+    expect(result).toContainEqual(expect.objectContaining({ id: 'a', username: 'Fan Name' }));
+    expect(result).toContainEqual(expect.objectContaining({ id: 'b', address: '', username: undefined, avatarUrl: undefined }));
+  });
   it('reads a recorded like burst back with its emoji and taps', async () => {
     const id = '507f1f77bcf86cd799439011';
     vi.mocked(apiCall).mockResolvedValueOnce([{ _id: 'x', status: 'REACTION', address: '0xAB', meta: { reactionType: 'HEART', taps: 6 }, createdAt: '2026-01-01T00:00:00Z' }]);

@@ -1,3 +1,4 @@
+import { tipSender } from '@/lib/live/tip-sender';
 import { LIVE_REACTION_EMOJI, liveReactionType } from '@/lib/live/reaction-flow';
 import { useEffect, useState } from 'react';
 import { getStreamActivities, type StreamActivity } from '@/lib/api/dehub/livestream';
@@ -52,8 +53,16 @@ export function appendMoment(rows: StreamActivity[], event: StreamActivity): Str
   }
   if (event.type === 'gift') {
     const existing = rows.find(row => row.id === event.id);
-    if (existing) return rows.map(row => row === existing ? { ...row, giftAmount: event.giftAmount,
-      username: event.username || row.username, message: event.message || row.message } : row);
+    if (existing) {
+      const anonymous = existing.anonymous || event.anonymous;
+      const displayName = anonymous ? undefined : event.displayName || existing.displayName;
+      return rows.map(row => row === existing ? {
+        ...row, anonymous, displayName, giftAmount: event.giftAmount,
+        username: anonymous ? undefined : displayName || event.username || row.username,
+        address: anonymous ? '' : row.address, avatarUrl: anonymous ? undefined : row.avatarUrl,
+        message: event.message || row.message,
+      } : row);
+    }
   }
   return capMoments(uniqueStreamJoins([...rows, event]));
 }
@@ -116,7 +125,8 @@ export function useStreamChatJoins(streamId?: string, offline = false) {
     const gifts = offline ? null : watchStreamGifts(streamId, (gift) => {
       push({
         id: gift.transactionHash ? `gift:${gift.transactionHash}` : `gift:${streamId}:${++sequence}`,
-        type: 'gift', address: gift.address || '',
+        type: 'gift', address: gift.anonymous ? '' : gift.address || '',
+        anonymous: gift.anonymous, displayName: gift.displayName,
         username: gift.username,
         message: gift.message,
         giftAmount: gift.amount,
@@ -148,9 +158,10 @@ export function useStreamChatJoins(streamId?: string, offline = false) {
         return;
       }
       if (event.type === 'tipConfirmed' && event.transactionHash) {
+        const sender = tipSender(event.user, undefined, event);
         push({
-          id: `gift:${event.transactionHash}`, type: 'gift', address: event.address,
-          username: event.user?.displayName || event.user?.username, message: event.message,
+          id: `gift:${event.transactionHash}`, type: 'gift', address: sender.anonymous ? '' : event.address,
+          ...sender, message: event.message,
           giftAmount: event.paidAmount, giftCurrency: 'DHB', timestamp: new Date().toISOString(),
         });
         return;

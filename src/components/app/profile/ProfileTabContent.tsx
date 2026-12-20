@@ -41,6 +41,8 @@ import { PlanCard } from '@/components/app/subscriptions';
 import { ProfileEmptyState } from '@/components/app/profile/ProfileEmptyState';
 import { AppState } from '@/components/app/AppState';
 import { ProfileImageGrid } from '@/components/app/profile/ProfileImageGrid';
+import { applyOptimisticEdit } from '@/lib/optimistic-edit';
+import type { GridEdit, GridEditor } from './profile-grid-menu';
 import { ProfileMixedGrid, type MixedGridEntry } from '@/components/app/profile/ProfileMixedGrid';
 import { useProfileGridMove } from '@/hooks/use-profile-grid-move';
 import { PostBgLayer, postBgHostProps, usePostBgResolver } from '@/components/app/profile/PostBackground';
@@ -74,6 +76,7 @@ import { QuotedPostMedia } from '@/components/app/cards/QuotedPostEmbed';
 import { ProfileFractionsPanel } from '@/components/app/fractions/ProfileFractionsPanel';
 import { personName } from '@/lib/person-name';
 
+const EditPostModal = lazy(() => import('../modals/EditPostModal').then(m => ({ default: m.EditPostModal })));
 // NFTs held on every chain; lazy so profiles that never open the tab skip it.
 const CollectedNfts = lazy(() => import('@/components/app/wallet/CollectedNfts'));
 import live3dIcon from '@/assets/icons/live-3d-icon.webp';
@@ -256,6 +259,11 @@ export function ProfileTabContent({
   const viewMode = useProfileViewMode();
   // Phones get the tall two-across Videos gallery; desktop keeps its grid.
   const isPhone = useIsMobile();
+  const queryClient = useQueryClient();
+  const [editing, setEditing] = useState<GridEdit | null>(null);
+  const gridEditor = useMemo(() => isViewingOwnProfile && !isPhone
+    ? { ownerAddress: profileAddress, open: setEditing }
+    : undefined, [isViewingOwnProfile, isPhone, profileAddress]);
   const { t: _copy } = _useCopy();
   const navigate = useNavigate();
 
@@ -328,6 +336,7 @@ export function ProfileTabContent({
           isLoading={showLoading}
           isContentFiltered={isContentFiltered}
           reorderAddress={canReorderGrid ? profileAddress : undefined}
+          gridEditor={gridEditor}
           onReordered={onGridReordered}
         />
       </TabPanel>
@@ -375,7 +384,7 @@ export function ProfileTabContent({
             ? <ProfileEmptyState iconSrc={filmstrip3dIcon} iconAlt={_copy("copy.c9a9639463c2", { defaultValue: "Videos" })} {...NO_MATCHES_COPY} />
             : <ProfileEmptyState iconSrc={filmstrip3dIcon} iconAlt={_copy("copy.c9a9639463c2", { defaultValue: "Videos" })} title={_copy("copy.7b1fd32345ce", { defaultValue: "No videos yet" })} subtitle={_copy("copy.e4cea00e921f", { defaultValue: "Video posts will appear here" })} />
         ) : viewMode === 'grid' ? (
-          <ProfileMixedGrid tallVideos={isPhone} entries={ALL_PROFILE_VIDEOS.map(data => ({ key: data.id, type: 'video', data }))} />
+          <ProfileMixedGrid editor={gridEditor} tallVideos={isPhone} entries={ALL_PROFILE_VIDEOS.map(data => ({ key: data.id, type: 'video', data }))} />
         ) : (
           <div className="space-y-3">
             {ALL_PROFILE_VIDEOS.map((video, index) => (
@@ -511,6 +520,16 @@ export function ProfileTabContent({
         />
       )}
     </div>
+      {editing && gridEditor && (
+        <Suspense fallback={null}>
+          <EditPostModal
+            {...editing}
+            open
+            onOpenChange={open => { if (!open) setEditing(null); }}
+            onSuccess={edited => applyOptimisticEdit(queryClient, editing.tokenId, edited)}
+          />
+        </Suspense>
+      )}
     </ProfileFeedOriginContext.Provider>
   );
 }
@@ -525,6 +544,7 @@ function HomeTabPanel({
   optimisticPosts,
   isLoading,
   isContentFiltered = false,
+  gridEditor,
   reorderAddress,
   onReordered,
 }: {
@@ -535,6 +555,7 @@ function HomeTabPanel({
   isContentFiltered?: boolean;
   /** The owner's wallet when tiles can be dragged into a new order. */
   reorderAddress?: string;
+  gridEditor?: GridEditor;
   onReordered?: () => void;
 }) {
   const { t: _copy } = _useCopy();
@@ -563,7 +584,7 @@ function HomeTabPanel({
       ...filteredOptimisticPosts.map((op) => ({ key: `op-${op.id}`, type: op.type, data: op.data, isOptimistic: true }) as MixedGridEntry),
       ...ALL_CONTENT.map((item) => ({ key: `${item.isRepost ? 'rp-' : ''}${item.data.id}`, type: item.type, data: item.data, isPinned: item.isPinned, isRepost: item.isRepost }) as MixedGridEntry),
     ];
-    return <ProfileMixedGrid entries={entries} onMove={moveTile} />;
+    return <ProfileMixedGrid entries={entries} onMove={moveTile} editor={gridEditor} />;
   }
 
   return (

@@ -1,3 +1,4 @@
+import { tipSender } from '@/lib/live/tip-sender';
 /**
  * Live stream presence
  * ====================
@@ -432,6 +433,8 @@ export function watchStreamPresence(
 
 /** What the gateway broadcasts when a gift lands. */
 export interface StreamGiftBroadcast {
+  displayName?: string;
+  anonymous?: boolean;
   amount: number;
   /** The tier the sender picked, by its English name. May be absent. */
   selectedTier?: string;
@@ -498,7 +501,7 @@ export function watchStreamGifts(
     onGift({
       amount,
       selectedTier: meta.selectedTier || undefined,
-      username: meta.username || meta.displayName || account?.username || undefined,
+      ...tipSender(account, meta, payload.gift, payload),
       message: meta.message || undefined,
       address: String(meta.address || payload?.gift?.address || payload?.address || '').toLowerCase() || undefined,
       transactionHash: String(meta.transactionHash || payload?.transactionHash || '').toLowerCase() || undefined,
@@ -552,6 +555,7 @@ export type LiveRoomEvent =
     }
   | {
       type: 'tipConfirmed';
+      anonymous?: boolean;
       paidAmount: number;
       address: string;
       transactionHash: string;
@@ -624,6 +628,7 @@ export function watchLiveRoomEvents(streamId: string, onEvent: (event: LiveRoomE
     if (!Number.isFinite(paidAmount) || paidAmount <= 0) return;
     onEvent({
       type: 'tipConfirmed',
+      anonymous: tipSender(data.user, data.meta, data).anonymous,
       paidAmount,
       address: String(data?.address || '').toLowerCase(),
       transactionHash: String(data?.transactionHash || '').toLowerCase(),

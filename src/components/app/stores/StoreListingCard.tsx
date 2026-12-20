@@ -30,6 +30,7 @@ export const StoreListingCard = memo(function StoreListingCard({ listing, onClic
   // Options with different prices show the lowest one as "From".
   const lowest = fromPrice(Number(listing.price), readVariants(listing.variants));
   const priceUsd = lowest ?? Number(listing.price);
+  const usdLabel = `$${priceUsd.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
   const priceDhb = dhbPrice > 0 ? priceUsd / dhbPrice : 0;
 
   return (
@@ -70,10 +71,10 @@ export const StoreListingCard = memo(function StoreListingCard({ listing, onClic
           {dhbPrice > 0 ? (
             <><img src={dehubCoin} alt={tokenLabel()} className="w-4 h-4" />{Math.ceil(priceDhb).toLocaleString()}</>
           ) : (
-            `$${priceUsd.toLocaleString()}`
+            usdLabel
           )}
         </p>
-        <p className="text-[10px] text-zinc-500">${priceUsd.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</p>
+        {dhbPrice > 0 && <p className="text-[10px] text-zinc-500">{usdLabel}</p>}
       </div>
     </button>
   );

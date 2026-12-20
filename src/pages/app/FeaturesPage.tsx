@@ -25,6 +25,7 @@ import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useTabIndicator } from '@/hooks/use-tab-indicator';
 import { GlassIndicator } from '@/components/app/feeds/GlassIndicator';
+import { bindMouseDrag } from '@/hooks/use-wheel-sideways';
 import { useScrollFadeMask } from '@/components/app/feeds/useScrollFadeMask';
 import { Loader2, CheckCircle2, MoreVertical, ImagePlus, Code2, Languages } from "lucide-react";
 import Sparkles from "@/components/ui/cut-icons/assistant";
@@ -1241,6 +1242,10 @@ function BuildBoard() {
   // the sort chips in front of them only exist on the Prompts tab.
   const { layerRef: featuresCatLayerRef, setRef: setFeaturesCatRef, rect: featuresCatRect, onScroll: onFeaturesCatScroll } = useTabIndicator(category, activeTab);
   const { ref: featuresCatFadeRef, style: featuresCatFadeStyle } = useScrollFadeMask<HTMLDivElement>();
+  useEffect(() => {
+    const row = featuresCatFadeRef.current;
+    if (row) return bindMouseDrag(row);
+  }, [featuresCatFadeRef]);
   // Prompts / Queued / Shipped. Counts arriving change the tab widths, which
   // the hook's ResizeObserver picks up.
   const { layerRef: pageTabLayerRef, setRef: setPageTabRef, rect: pageTabRect } = useTabIndicator(activeTab);
@@ -1614,7 +1619,7 @@ function BuildBoard() {
                 <GlassIndicator rect={featuresCatRect} borderRadius="0.5rem" />
                 <div
                   ref={featuresCatFadeRef}
-                  className="relative z-20 flex items-center gap-2 overflow-x-auto scrollbar-invisible"
+                  className="relative z-20 flex items-center gap-2 overflow-x-auto scrollbar-invisible select-none cursor-grab active:cursor-grabbing [&_button]:[cursor:inherit]"
                   style={featuresCatFadeStyle}
                   onScroll={onFilterRowScroll}
                 >

@@ -19,6 +19,7 @@ import dehubCoin from '@/assets/dehub-coin.png';
 
 interface MakeOfferDrawerProps {
   tokenId: string;
+  postTitle?: string;
   chainId?: number;
   targetSeller?: string;
   open: boolean;
@@ -26,7 +27,7 @@ interface MakeOfferDrawerProps {
   onSuccess?: () => void;
 }
 
-export function MakeOfferDrawer({ tokenId, chainId, targetSeller, open, onOpenChange, onSuccess }: MakeOfferDrawerProps) {
+export function MakeOfferDrawer({ tokenId, postTitle, chainId, targetSeller, open, onOpenChange, onSuccess }: MakeOfferDrawerProps) {
   const { t } = useTranslation();
   const [quantity, setQuantity] = useSurfaceDraft("components/app/fractions/MakeOfferDrawer.tsx:quantity", '', `${chainId}:${tokenId}:${targetSeller ?? "any"}`);
   const [price, setPrice] = useSurfaceDraft("components/app/fractions/MakeOfferDrawer.tsx:price", '', `${chainId}:${tokenId}:${targetSeller ?? "any"}`);
@@ -77,6 +78,7 @@ export function MakeOfferDrawer({ tokenId, chainId, targetSeller, open, onOpenCh
       <DrawerContent column glass className="px-4 pb-8">
         <DrawerHeader className="px-0">
           <DrawerTitle className="text-white text-lg">{t('fractions.makeAnOffer')}</DrawerTitle>
+          <p className="truncate text-sm text-white/60">{postTitle?.trim() || t('fractions.postNumber', { id: tokenId })}</p>
         </DrawerHeader>
         <div className="space-y-4">
           {/* Quantity */}

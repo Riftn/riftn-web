@@ -30,7 +30,7 @@ export function useWheelSideways(ref: RefObject<HTMLElement | null>, enabled: bo
         if (down > 1 && /(auto|scroll)/.test(style.overflowY)) return;
       }
     };
-    const stopDrag = bindMouseDrag(root);
+    const stopDrag = bindMouseDrag(root, '[data-settings-tabs], [data-settings-options]');
     if (wheel) root.addEventListener('wheel', onWheel, { passive: false });
     return () => {
       stopDrag();
@@ -40,13 +40,13 @@ export function useWheelSideways(ref: RefObject<HTMLElement | null>, enabled: bo
 }
 
 // Leave touch scrolling and the active tab's draggable indicator to their own handlers.
-function bindMouseDrag(root: HTMLElement) {
+export function bindMouseDrag(root: HTMLElement, rowSelector?: string) {
   let active: AbortController | undefined;
   const start = (event: PointerEvent) => {
     if (event.pointerType !== 'mouse' || event.button !== 0 || event.defaultPrevented) return;
     active?.abort();
     if (!(event.target instanceof Element)) return;
-    const row = event.target.closest<HTMLElement>('[data-settings-tabs], [data-settings-options]');
+    const row = rowSelector ? event.target.closest<HTMLElement>(rowSelector) : root;
     if (!row || row.scrollWidth <= row.clientWidth + 1) return;
 
     const { pointerId, clientX, clientY } = event;

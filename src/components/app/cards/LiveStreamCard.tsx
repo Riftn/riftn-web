@@ -2827,7 +2827,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
                 {/* Pause, the LIVE tag and the last few minutes as a timeline:
                     behind live the tag goes white, and a click on it (or the
                     red end of the line) is back to live. */}
-                <LiveTimelineBar timeshift={timeshift} className="mr-3" />
+                {!immersive && <LiveTimelineBar timeshift={timeshift} className="mr-3" />}
                 <div data-video-inline-tools className="flex items-center gap-1">
                   {/* Like (tap again and again, every tap floats one), the
                       emoji tray (hover or hold) and share, on the picture only
@@ -2901,6 +2901,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
                     label={isMuted || volume === 0 ? t('stages.unmute', 'Unmute') : t('stages.mute', 'Mute')}
                     sliderLabel={t('videoPlayer.volume')}
                     wrapperData={{ 'data-live-volume': true }}
+                    className={stream.isLive && !streamEnded ? 'lg:mx-1' : undefined}
                     buttonData={{ 'data-video-bare': true }}
                     buttonClassName="flex h-8 w-8 shrink-0 items-center justify-center text-white"
                   >

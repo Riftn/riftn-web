@@ -43,6 +43,7 @@ import {
 import { LIVE_HLS_CONFIG, playsNativeHls, takeWarmLiveHls } from '@/lib/live/hls-standby';
 import { startOnKeyframe } from '@/lib/live/keyframe-start';
 import { hasStreamEnded } from '@/lib/live-status';
+import { hasRealPicture } from '@/lib/live/whep-memory';
 import { nativeLiveEdge, watchLiveProgress } from '@/lib/live/stall-watchdog';
 import { BIG_EVENT_HLS_CONFIG, isBigEventPlayback } from '@/lib/live-ingest';
 import { canPictureInPicture, catchUpToLiveEdge, onReturnToTab, togglePictureInPicture, useAutoPictureInPicture } from '@/lib/live-background';
@@ -102,6 +103,8 @@ function LiveMiniSession({ mini }: { mini: LiveMini }) {
   const [aspect, setAspect] = useState(16 / 9);
   const [pipAvailable, setPipAvailable] = useState(false);
   const wantPlayRef = useRef(true);
+  const modeRef = useRef(mini.mode);
+  modeRef.current = mini.mode;
   const livePlaybackAllowed = useLivePlaybackAllowed();
   const hlsRef = useRef<Hls | null>(null);
   const streamId = mini.streamId;
@@ -282,7 +285,7 @@ function LiveMiniSession({ mini }: { mini: LiveMini }) {
 
     const stopWatch = watchLiveProgress(video, {
       stallMs: 6000,
-      preferVideoFrames: () => !!video.srcObject,
+      preferVideoFrames: () => !!video.srcObject || (modeRef.current === 'video' && hasRealPicture(video)),
       watchInPictureInPicture: true,
       watchWhilePaused: true,
       shouldWatch: canRetry,

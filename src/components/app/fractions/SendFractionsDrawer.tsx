@@ -154,7 +154,7 @@ export function SendFractionsDrawer({ tokenId, chainId = 8453, post, open, onOpe
     }
   };
 
-  const title = post?.title || t('fractions.postNumber', { id: tokenId });
+  const title = post?.title?.trim() || t('fractions.postNumber', { id: tokenId });
 
   return (
     <Drawer open={open} onOpenChange={v => { if (!sending) onOpenChange(v); }}>

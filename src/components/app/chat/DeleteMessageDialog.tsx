@@ -87,7 +87,7 @@ export function DeleteMessageDialog({
     : t('msgDelete.title', { defaultValue: 'Delete message?' });
   const body = wholeChat
     ? (canDeleteForEveryone
-      ? t('msgDelete.chatBodyBoth', { defaultValue: 'Delete it from your chats only, or every message for both of you. This can\'t be undone.' })
+      ? t('msgDelete.chatBodyBothUndo', { defaultValue: 'Delete it from your chats only, or every message for both of you. You have 5 seconds to undo.' })
       : t('msgDelete.chatBodyMe', { defaultValue: 'It will be removed from your chats only. Others will still see it.' }))
     : canDeleteForEveryone
     ? (oneToOne
