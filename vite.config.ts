@@ -844,7 +844,7 @@ function startEntryAfterFirstPaintPlugin() {
           // Give each library its own evaluation opportunity while the entry
           // downloads. Standard imports reuse the same browser module map.
           'function routes(){if(window.__preloadRouteCode)window.__preloadRouteCode();add("link[data-prefetch-only]");}',
-          'var stages=[],i=0;if(/^\\/(?:app\\/?)?$/.test(location.pathname)&&matchMedia("(min-width:1024px)").matches){',
+          'var stages=[],i=0;if(/^\\/(?:app\\/?)?$/.test(location.pathname)&&(matchMedia("(min-width:1024px)").matches||d.documentElement.dataset.phoneWelcome==="on")){',
           'stages=' + JSON.stringify(stages) + ';',
           JSON.stringify(libraries) + '.forEach(function(f){import("/"+f).catch(function(){});});',
           'setTimeout(routes,0);}else routes();',

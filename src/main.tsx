@@ -33,6 +33,7 @@ import "./lib/toast-i18n-interceptor";
 import { opensWithoutHome } from "./lib/home-code-route";
 import { preloadHomePage } from "./lib/home-page-code";
 import { preloadHomeRoute } from "./lib/preload-home-route";
+import { isPhoneWelcome } from "./hooks/use-welcome-focus";
 import { loadThemeCss } from "./lib/theme-css";
 import { installThemeGatedStyles, prepareThemeGatedStyles } from "./lib/theme-gated-styles";
 import "./i18n";
@@ -77,11 +78,11 @@ import "./lib/chat-own-bubble";
 // A multi-post sign-in window started from the composer reports back and closes.
 finishMultipostPopup();
 const homeEntry = /^\/(?:app\/?)?$/.test(location.pathname);
-const desktopHome = homeEntry && window.matchMedia('(min-width: 1024px)').matches;
+const stagedHome = homeEntry && (window.matchMedia('(min-width: 1024px)').matches || isPhoneWelcome());
 // Scan the stylesheet in its own task, while the route chunks load. The
 // browser can handle input between entry evaluation and the CSSOM walk.
 const themeGatesReady = new Promise<void>(resolve => setTimeout(resolve, 0))
-  .then(() => desktopHome ? prepareThemeGatedStyles() : undefined)
+  .then(() => stagedHome ? prepareThemeGatedStyles() : undefined)
   .then(installThemeGatedStyles, installThemeGatedStyles);
 installSupabaseInterceptor();
 // Serve original images on networks that cannot reach the dehub.io transforms.
@@ -229,7 +230,7 @@ function preloadRoute(app: typeof import('./App')) {
   if (opensWithoutHome(location.pathname)) return app.preloadAppLayout();
   return preloadHomeRoute(app.preloadAppLayout, preloadHomePage,
     !SAVE_DATA && '__preloadRouteCode' in window && /^\/(?:app\/?)?$/.test(location.pathname),
-    desktopHome ? () => import('./components/app/AppSidebar') : undefined);
+    stagedHome ? () => import('./components/app/AppSidebar') : undefined);
 }
 if (!globePlayer && !santaPlayer && opensWithoutHome(location.pathname) && !SAVE_DATA) {
   // Fetched once this page has settled, so a tap on Home finds it ready.
