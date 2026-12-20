@@ -13,7 +13,7 @@ import { tokenLabel } from '@/lib/token-label';
 
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { supabase } from '@/integrations/supabase/client';
-import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import { Loader2, Tag, Hash, HandCoins, Globe, Ticket, CreativeCommons } from "lucide-react";
 import { CC_LICENSE_NAMES, CC_LICENSE_URLS, ccLicense, parsePostLicense } from "@/lib/post-license";
 import Copy from "@/components/ui/cut-icons/copy";
@@ -45,6 +45,7 @@ import { MintChainSheet } from '@/components/app/mint/MintChainSheet';
 import type { EditionChoice } from '@/lib/api/dehub/content';
 import { CollectorPanel } from '@/components/app/collect/CollectorPanel';
 import { useEdition } from '@/hooks/use-edition';
+import { fractionPostPath } from '@/lib/fraction-post-path';
 import { ownershipKind } from '@/lib/ownership-kind';
 import { getChainConfig } from '@/lib/contracts/dhb-token';
 import { personName, personHandle } from '@/lib/person-name';
@@ -133,7 +134,8 @@ export default function PostInfoPage() {
   const { 
     data: nftInfo, 
     isLoading, 
-    error 
+    error,
+    isPlaceholderData,
   } = useQuery({
     queryKey: ['nft-info', postId],
     // Joins the request the tap that opened this page already started.
@@ -409,6 +411,9 @@ export default function PostInfoPage() {
   const views = resolveViewCount(nftInfo);
   const comments = nftInfo.commentCount ?? nftInfo.comment_count ?? 0;
   const likeRatio = likes + dislikes > 0 ? Math.round((likes / (likes + dislikes)) * 100) : 100;
+  const postPath = postFractions && !edition?.nftOnly && !isPlaceholderData && !error
+    ? fractionPostPath(nftInfo, postId, isOwner)
+    : null;
   const showStatsPanel = isOwner && !!postId;
   /** Visitors see every section in one list; the owner sees the picked tab. */
   const onTab = (...tabs: (StatsPart | 'ownership')[]) => !showStatsPanel || tabs.includes(infoTab);
@@ -431,6 +436,14 @@ export default function PostInfoPage() {
             <ArrowLeft className="w-5 h-5 text-white" />
           </button>
           <h1 className="font-bold text-white flex-1 truncate">{t('postInfo.title')}</h1>
+          {postPath && (
+            <Link
+              to={postPath}
+              className="shrink-0 rounded-xl bg-white/10 px-3 py-2 text-sm font-medium text-white hover:bg-white/15"
+            >
+              {t('converter.viewPost')}
+            </Link>
+          )}
           {isOwner && (
             <button
               onClick={() => setShowEditModal(true)}
