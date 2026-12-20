@@ -8,6 +8,7 @@
  */
 
 import { useState, type ReactNode } from 'react';
+import { MemberRightsPreview } from './MemberRightsPreview';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Crown, Loader2, Shield, UserX } from "lucide-react";
@@ -220,6 +221,9 @@ export function MemberActionsDialog({
                 </div>
               </div>
 
+              {open && (abilities.isOwner || abilities.isAdmin) && (
+                <MemberRightsPreview key={target.wallet_address} community={community} member={target} canRestrict={canRestrict} />
+              )}
               <div className="rounded-xl border border-white/10 bg-white/[0.04] p-1.5">
                 <ActionRow
                   icon={<ExternalLink className="w-3.5 h-3.5" />}
