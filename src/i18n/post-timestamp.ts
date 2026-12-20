@@ -47,9 +47,24 @@ export function parsePostTimestamp(value?: string | null): Date | null {
   return Number.isFinite(date.getTime()) ? date : null;
 }
 
+// Feed cards share one formatter for their exact local timestamp. Keep
+// other date styles independent and refresh after a device time-zone change.
+let feedFormat: { locale: string; formatter: Intl.DateTimeFormat } | undefined;
+if (typeof window !== 'undefined') {
+  window.addEventListener('focus', () => { feedFormat = undefined; });
+}
+
 export function formatPostDate(date: Date, language: string, options: Intl.DateTimeFormatOptions): string {
   // The timestamp supplies the instant. Intl uses the viewer's current time zone.
-  return date.toLocaleString(language.replace(/_/g, '-'), options);
+  const locale = language.replace(/_/g, '-');
+  if (options.dateStyle === 'medium' && options.timeStyle === 'short' &&
+      Object.keys(options).length === 2 && Number.isFinite(date.getTime())) {
+    if (feedFormat?.locale !== locale) {
+      feedFormat = { locale, formatter: new Intl.DateTimeFormat(locale, options) };
+    }
+    return feedFormat.formatter.format(date);
+  }
+  return date.toLocaleString(locale, options);
 }
 
 export function formatArticlePostDate(date: Date, language: string): string {

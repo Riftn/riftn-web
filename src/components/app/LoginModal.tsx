@@ -208,12 +208,13 @@ export function LoginModal({ open, onOpenChange }: LoginModalProps) {
     typeof window !== 'undefined' && window.innerWidth < 768,
   );
 
-  useEffect(() => {
+  useLayoutEffect(() => {
+    if (!open) return;
     const check = () => setIsMobile(window.innerWidth < 768);
     check();
     window.addEventListener('resize', check);
     return () => window.removeEventListener('resize', check);
-  }, []);
+  }, [open]);
 
   // Route to the wallet create/unlock step once the Supabase identity exists
   // (after email OTP verification or an OAuth redirect return), and hold the

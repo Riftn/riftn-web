@@ -19,6 +19,23 @@ afterEach(() => {
 });
 
 describe('System feed header motion', () => {
+  it('does not force layout or observe size while the header is visible', () => {
+    const nav = document.createElement('div');
+    const height = vi.fn(() => 52);
+    Object.defineProperty(nav, 'offsetHeight', { get: height });
+    const style = vi.fn(() => ({ top: '44px' }));
+    const observer = vi.fn();
+    vi.stubGlobal('getComputedStyle', style);
+    vi.stubGlobal('ResizeObserver', observer);
+    const { unmount } = renderHook(() => useSystemFeedHeaderMotion({ current: nav }, true, false));
+    expect(read(nav)).toBe('0px');
+    expect(style).not.toHaveBeenCalled();
+    expect(height).not.toHaveBeenCalled();
+    expect(observer).not.toHaveBeenCalled();
+    unmount();
+    expect(read(nav)).toBe('');
+  });
+
   it('shares the full measured travel, follows size changes and clears on deactivation', () => {
     let onResize = () => {};
     const disconnect = vi.fn();
