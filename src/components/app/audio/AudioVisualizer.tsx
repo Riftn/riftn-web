@@ -195,7 +195,7 @@ const STYLES: { value: AnyStyle; label: string }[] = [
 const STYLE_PAGE = 9;
 
 /** One pill on the System/Glass card shows the playing style; tapping it opens every style, a page at a time, each with a small live example. */
-function StudioStylePicker({ style, onPick, title, hue, theme, seed }: { style: AnyStyle; onPick: (s: AnyStyle) => void; title: string; hue: number; theme: string; seed: string }) {
+function StudioStylePicker({ style, onPick, title, hue, theme, seed, children }: { children: React.ReactNode; style: AnyStyle; onPick: (s: AnyStyle) => void; title: string; hue: number; theme: string; seed: string }) {
   const [open, setOpen] = useState(false);
   const [shown, setShown] = useState(STYLE_PAGE);
   const isMobile = useIsMobile();
@@ -217,6 +217,7 @@ function StudioStylePicker({ style, onPick, title, hue, theme, seed }: { style: 
   );
   const grid = (
     <div data-audio-studio-style-menu role="group" aria-label={title} onWheel={event => event.stopPropagation()}>
+      {children}
       {STYLES.slice(0, shown).map(s => (
         <button key={s.value} type="button" data-active={s.value === style || undefined} aria-pressed={s.value === style} onClick={() => { onPick(s.value); setOpen(false); }}>
           <StylePreview style={s.value} hue={hue} theme={theme} seed={seed} />
@@ -1315,17 +1316,20 @@ export function AudioVisualizer({
         </div>
       </div>
       <div data-audio-studio-options>
-          {showStylePicker && <StudioStylePicker style={style} onPick={setStyle} title={t('creator.style', { defaultValue: 'Style' })} hue={hue} theme={theme} seed={seed} />}
+          {showStylePicker && (
+            <StudioStylePicker style={style} onPick={setStyle} title={t('creator.style', { defaultValue: 'Style' })} hue={hue} theme={theme} seed={seed}>
+              <input type="range" min="0" max="360" value={hue} aria-label={_copy('copy.89a167dad6da', { defaultValue: 'Visualizer colour' })} onChange={e => setHue(Number(e.target.value))} data-audio-hue {...hueHold} />
+            </StudioStylePicker>
+          )}
           {popoutTrack && <button type="button" data-audio-lyrics-toggle aria-label={t('audioPost.lyrics')} aria-pressed={showLyrics} data-active={showLyrics || undefined} onClick={() => setShowLyrics(v => !v)}><MicVocal /></button>}
           {popoutTrack && <button type="button" aria-label={isPoppedOut ? t('audioPost.closeCornerPlayer') : t('audioPost.popOut')} onClick={handlePopOut}><PictureInPicture2 /></button>}
           {showVolume && <button type="button" aria-label={isEffectivelyMuted ? _copy('copy.ce4ee4efc5e3', { defaultValue: 'Unmute' }) : _copy('copy.8dd6857baf02', { defaultValue: 'Mute' })} onClick={() => { const next = !isEffectivelyMuted; if (!next && volume === 0) setVolume(.8); setSelfMuted(next); videoPlaybackManager.globalMuted = next; onMuteChange?.(next); }}><Volume2 /></button>}
           {onFullscreen && <button type="button" aria-label={isFullscreen ? _copy('copy.37fd4e355ba3', { defaultValue: 'Exit fullscreen' }) : _copy('copy.c461dbb2bab7', { defaultValue: 'Fullscreen' })} onClick={onFullscreen}><Maximize /></button>}
-          {(showVolume || showStylePicker) && <div data-audio-studio-levels>
-            {showStylePicker && <input type="range" min="0" max="360" value={hue} aria-label={_copy('copy.89a167dad6da', { defaultValue: 'Visualizer colour' })} onChange={e => setHue(Number(e.target.value))} data-audio-hue {...hueHold} />}
-            {showVolume && <div data-audio-studio-volume style={{ '--volume-fill': isEffectivelyMuted ? 0 : volume } as React.CSSProperties}>
+          {showVolume && <div data-audio-studio-levels>
+            <div data-audio-studio-volume style={{ '--volume-fill': isEffectivelyMuted ? 0 : volume } as React.CSSProperties}>
               <input {...volumeHold} aria-label={_copy('copy.b10fb966d720', { defaultValue: 'Volume' })} type="range" min="0" max="100" value={isEffectivelyMuted ? 0 : Math.round(volume * 100)} onChange={e => { const value = Number(e.target.value); setVolume(value / 100); setSelfMuted(value === 0); videoPlaybackManager.globalMuted = value === 0; onMuteChange?.(value === 0); }} />
               <VolumeSoundCue level={isEffectivelyMuted ? 0 : volume} active={isPlaying && !isEffectivelyMuted} trackHeight={8} thumbRadius={7.5} />
-            </div>}
+            </div>
           </div>}
       </div>
     </div>
