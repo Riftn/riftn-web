@@ -20,6 +20,7 @@ import Wallet from "@/components/ui/cut-icons/wallet";
 import Users from "@/components/ui/cut-icons/communities";
 import RefreshCw from "@/components/ui/cut-icons/refresh";
 
+import { metrics, explain, scoreText, personal, type Metric } from '@/lib/audience-board';
 import Search from "@/components/ui/cut-icons/search";
 import Share2 from "@/components/ui/cut-icons/feedshare";
 
@@ -145,6 +146,7 @@ export default function LeaderboardPage() {
   const [category, setCategory] = useState<CategoryType>(() =>
     typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('board') === 'og' ? 'ogChallenge' : 'holdings');
   const [timePeriod, setTimePeriod] = useState<LeaderboardPeriod>('all');
+  const [metric, setMetric] = useState<Metric>('posts');
   const [affiliateMetric, setAffiliateMetric] = useState<AffiliateMetric>('joined');
   const [shimmerKey, setShimmerKey] = useState(0);
   const [sortDirection, setSortDirection] = useState<'desc' | 'asc'>('desc');
@@ -221,8 +223,8 @@ export default function LeaderboardPage() {
   // The key is shared with the sidebar widget and the home-feed carousel, so
   // whichever surface fetched first feeds the others.
   const { data, isLoading, error } = useQuery({
-    queryKey: ['leaderboard', apiSortMode, timePeriod],
-    queryFn: () => getLeaderboard(apiSortMode, timePeriod),
+    queryKey: ['leaderboard', apiSortMode, timePeriod, apiSortMode === 'likes' ? metric : null],
+    queryFn: () => getLeaderboard(apiSortMode, timePeriod, metric),
     staleTime: apiSortMode === 'followers' ? 0 : 5 * 60_000,
     gcTime: 2 * 60 * 60 * 1000,
     refetchOnMount: true,
@@ -235,9 +237,7 @@ export default function LeaderboardPage() {
     // reactive route state). The cache row is rebuilt on a schedule, so
     // polling faster than this only re-reads the same row.
     refetchInterval: isLeaderboardRouteActive ? (apiSortMode === 'followers' ? 60_000 : 15 * 60_000) : false,
-    // Switching period/category keeps the previous ranked list visible while
-    // the new one loads, instead of dropping the page to a spinner.
-    placeholderData: apiSortMode === 'followers' ? undefined : keepPreviousData,
+    placeholderData: undefined,
     enabled: !isAffiliates,
   });
 
@@ -272,6 +272,7 @@ export default function LeaderboardPage() {
     const source: LeaderboardEntry[] = isAffiliates
       ? (affiliateData ?? [])
       : (data?.result?.byWalletBalance || []);
+    if (category === 'likes') return source.map((row, i) => ({ ...row, rank: row.rank ?? i + 1 }));
     return applyLeaderboardRules(source, { sort: category, period: timePeriod });
   }, [data, affiliateData, isAffiliates, category, timePeriod]);
 
@@ -281,6 +282,7 @@ export default function LeaderboardPage() {
     if (searchQuery.trim()) {
       const query = searchQuery.toLowerCase();
       list = list.filter((entry) =>
+        entry.title?.toLowerCase().includes(query) ||
         entry.username?.toLowerCase().includes(query) ||
         entry.userDisplayName?.toLowerCase().includes(query) ||
         entry.account.toLowerCase().includes(query)
@@ -293,7 +295,7 @@ export default function LeaderboardPage() {
   // Reset visible count when filters change
   useEffect(() => {
     setVisibleCount(PAGE_SIZE);
-  }, [category, timePeriod, searchQuery, sortDirection]);
+  }, [category, metric, timePeriod, searchQuery, sortDirection]);
 
   const hasMore = visibleCount < entries.length;
   const total = entries.length;
@@ -396,7 +398,7 @@ export default function LeaderboardPage() {
   };
 
   const currentCategory = categories.find(c => c.id === category);
-  const valueHeading = showLinkViews
+  const valueHeading = category === 'likes' ? metrics[metric] : showLinkViews
     ? t('leaderboard.linkViews', { defaultValue: 'Link views' })
     : currentCategory ? t(currentCategory.labelKey) : t('leaderboard.value');
 
@@ -431,7 +433,12 @@ export default function LeaderboardPage() {
     ...categoryTabs.filter((tab) => tab.id === category),
     ...categoryTabs.filter((tab) => tab.id !== category),
   ];
-  const pickPeriod = (key: LeaderboardPeriod) => { setTimePeriod(key); setShimmerKey(k => k + 1); setSortDirection('desc'); };
+  const pickPeriod = (key: LeaderboardPeriod) => {
+    if (category === 'likes' && metric === 'rising' && key !== 'week') setMetric('posts');
+    setTimePeriod(key); setShimmerKey(k => k + 1); setSortDirection('desc');
+  };
+  const mine = walletAddress && category === 'likes'
+    ? personal(rankedEntries.filter(row => row.account.toLowerCase() === walletAddress.toLowerCase()), metric) : '';
 
   return (
     <div className="min-h-screen">
@@ -473,7 +480,7 @@ export default function LeaderboardPage() {
             size="sm"
             className="min-w-0 flex-1"
             value={timePeriod}
-            onChange={(key) => { setTimePeriod(key); setShimmerKey(k => k + 1); setSortDirection('desc'); }}
+            onChange={pickPeriod}
             tabs={timePeriods.map((p) => ({ id: p.id, label: t(p.labelKey) }))}
           />
           <button
@@ -557,6 +564,18 @@ export default function LeaderboardPage() {
 
       {/* Content */}
       <PageBody className={phone ? 'pt-1' : undefined}>
+        {category === 'likes' && (
+          <div className="mb-3 space-y-2 px-3">
+            <ScrollableTabs watch={metric}>
+              <PageTabs<Metric> value={metric} onChange={(next) => {
+                setMetric(next); setSearchQuery(''); setSortDirection('desc');
+                if (next === 'rising') setTimePeriod('week');
+              }} tabs={(Object.keys(metrics) as Metric[]).map(id => ({ id, label: metrics[id] }))} />
+            </ScrollableTabs>
+            <p className="text-xs text-zinc-400">{explain(metric)}</p>
+            {mine && <p className="text-sm font-semibold tabular-nums">{mine}</p>}
+          </div>
+        )}
         {isOgChallenge && (
           <div data-og-challenge-note className={cn('mb-3 rounded-2xl border border-white/10 bg-white/5 px-4 py-3 text-sm text-zinc-300', phone && 'mx-3')}>
             <p className="font-semibold text-white">{t('leaderboard.ogChallengeTitle', 'Bring back the OG holders')}</p>
@@ -603,6 +622,29 @@ export default function LeaderboardPage() {
             <div role="rowgroup">
             {visibleEntries.map((entry) => {
               const rank = entry.rank;
+              if (category === 'likes') {
+                const target = entry.streamId && entry.tokenId != null ? '/app/post/' + entry.tokenId
+                  : entry.username ? profilePath(entry.username) : null;
+                const move = entry.movement;
+                const content = <>
+                  <span role="cell" className="w-10 shrink-0 text-center tabular-nums">{rank}</span>
+                  {entry.thumbnail ? <img src={entry.thumbnail} alt="" className="h-10 w-16 rounded-lg object-cover" />
+                    : <LeaderboardUserAvatar avatarUrl={getAvatarUrl(entry)} fallbackSeed={entry.account} displayName={getDisplayName(entry)} size="md" />}
+                  <div role="cell" className="min-w-0 flex-1">
+                    <p className="truncate font-semibold">{entry.title || getDisplayName(entry)}</p>
+                    <p className="truncate text-xs text-zinc-400">{entry.detail || getHandle(entry)}</p>
+                  </div>
+                  <span role="cell" className="text-right font-semibold tabular-nums">
+                    {scoreText(metric, entry.score ?? 0)}
+                    {move != null && <small className={cn('block', move > 0 ? 'text-emerald-500' : move < 0 ? 'text-red-500' : 'text-zinc-400')}>
+                      {move > 0 ? '↑ ' + move : move < 0 ? '↓ ' + -move : '—'}
+                    </small>}
+                  </span>
+                </>;
+                const props = { role: 'row', className: 'flex items-center gap-3 px-3 py-3 text-sm' };
+                return target ? <Link key={entry.streamId || entry.account} to={target} {...props}>{content}</Link>
+                  : <div key={entry.account} {...props}>{content}</div>;
+              }
               const hidden = isHidden(entry);
               const profileHref = entry.username ? profilePath(entry.username) : null;
               const displayName = getDisplayName(entry);

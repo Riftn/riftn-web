@@ -1564,56 +1564,34 @@ function BuildBoard() {
           {/* Measured from the active tab, so the glass hugs it however wide
               the labels and counts render (iPhone Safari draws them wider). */}
           <GlassIndicator rect={pageTabRect} borderRadius="0.5rem" className="left-0 top-0" enableTransition />
-          <button
-            type="button"
-            ref={setPageTabRef('requests')}
-            onClick={() => openTab('requests')}
-            role="tab" aria-selected={activeTab === 'requests'}
-            className={`relative z-10 flex-auto sm:flex-1 px-1.5 py-2 whitespace-nowrap rounded-lg text-sm font-medium transition-colors duration-300 active:opacity-70 flex items-center justify-center gap-1.5 ${
-              activeTab === 'requests' ? 'text-white' : 'text-zinc-500 hover:text-zinc-300'
-            }`}
-          >
-            {t('features.prompts', 'Prompts')}
-            {remainingCount > 0 && (
-              <span className="text-[10px] leading-4 bg-white/10 text-white/70 px-1.5 py-0.5 rounded-md font-semibold">
-                {formatCount(remainingCount)}
-              </span>
-            )}
-          </button>
-          <button
-            type="button"
-            ref={setPageTabRef('shipping')}
-            onClick={() => openTab('shipping')}
-            role="tab" aria-selected={activeTab === 'shipping'}
-            className={`relative z-10 flex-auto sm:flex-1 px-1.5 py-2 whitespace-nowrap rounded-lg text-sm font-medium transition-colors duration-300 active:opacity-70 flex items-center justify-center gap-1.5 ${
-              activeTab === 'shipping' ? 'text-white' : 'text-zinc-500 hover:text-zinc-300'
-            }`}
-          >
-            <Loader2 className="w-3.5 h-3.5 shrink-0 max-[359px]:hidden" />
-            {t('features.queued', 'Queued')}
-            {inProgressCount > 0 && (
-              <span className="text-[10px] leading-4 bg-white/10 text-white/70 px-1.5 py-0.5 rounded-md font-semibold">
-                {formatCount(inProgressCount)}
-              </span>
-            )}
-          </button>
-          <button
-            type="button"
-            ref={setPageTabRef('shipped')}
-            onClick={() => openTab('shipped')}
-            role="tab" aria-selected={activeTab === 'shipped'}
-            className={`relative z-10 flex-auto sm:flex-1 px-1.5 py-2 whitespace-nowrap rounded-lg text-sm font-medium transition-colors duration-300 active:opacity-70 flex items-center justify-center gap-1.5 ${
-              activeTab === 'shipped' ? 'text-white' : 'text-zinc-500 hover:text-zinc-300'
-            }`}
-          >
-            <CheckCircle2 className="w-3.5 h-3.5 shrink-0 max-[359px]:hidden" />
-            {t('features.shipped')}
-            {shippedCount > 0 && (
-              <span className="text-[10px] leading-4 bg-white/10 text-white/70 px-1.5 py-0.5 rounded-md font-semibold">
-                {formatCount(shippedCount)}
-              </span>
-            )}
-          </button>
+          {([
+            { key: 'requests', label: t('features.prompts', 'Prompts'), count: remainingCount, icon: null },
+            { key: 'shipping', label: t('features.queued', 'Queued'), count: inProgressCount, icon: Loader2 },
+            { key: 'shipped', label: t('features.shipped'), count: shippedCount, icon: CheckCircle2 },
+          ] as const).map(({ key, label, count, icon: TabIcon }) => {
+            return (
+              <button
+                key={key}
+                type="button"
+                ref={setPageTabRef(key)}
+                onClick={() => openTab(key)}
+                role="tab"
+                aria-selected={activeTab === key}
+                aria-label={count > 0 ? `${label}, ${formatCount(count)}` : label}
+                className={`relative z-10 flex min-w-0 flex-auto items-center justify-center min-h-9 gap-1 whitespace-nowrap rounded-lg px-1 py-2 text-xs font-medium max-[359px]:px-0.5 max-[359px]:gap-0.5 transition-colors duration-300 active:opacity-70 min-[400px]:text-sm sm:flex-1 sm:gap-1.5 sm:px-1.5 ${
+                  activeTab === key ? 'text-white' : 'text-zinc-500 hover:text-zinc-300'
+                }`}
+              >
+                {TabIcon && <TabIcon aria-hidden="true" className="w-3.5 h-3.5 shrink-0 max-[399px]:hidden" />}
+                <span className="truncate">{label}</span>
+                {count > 0 && (
+                  <span className="shrink-0 rounded-md bg-white/10 px-1 py-0.5 text-[10px] font-semibold leading-4 text-white/70 sm:px-1.5">
+                    {formatCount(count)}
+                  </span>
+                )}
+              </button>
+            );
+          })}
         </div>
 
 

@@ -1,6 +1,7 @@
 import { apiCall } from './core';
 
-export interface LeaderboardEntry {
+import type { AudienceFields, Metric } from '../../audience-board';
+export interface LeaderboardEntry extends AudienceFields {
   account: string;
   /** DHB balance. `null` when the account has hidden its balance. */
   total: number | null;
@@ -45,8 +46,15 @@ const isNetworkFailure = (message: string): boolean => {
 
 export async function getLeaderboard(
   sort: LeaderboardSortMode = 'holdings',
-  period: LeaderboardPeriod = 'all'
+  period: LeaderboardPeriod = 'all',
+  metric: Metric = 'posts'
 ): Promise<LeaderboardResponse> {
+  if (sort === 'likes') {
+    const board = await apiCall<LeaderboardResponse & { metric: string }>('/api/leaderboard',
+      { params: { sort, period, metric } });
+    if (board?.metric !== metric || !Array.isArray(board.result?.byWalletBalance)) throw new Error('Ranking unavailable');
+    return board;
+  }
   // Try server cache first for all periods (cache has enriched on-chain balances)
   const fetchCache = async (attempt = 1): Promise<LeaderboardResponse | null> => {
     if (Date.now() < skipCacheUntil) {

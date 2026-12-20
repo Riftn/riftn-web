@@ -1,6 +1,7 @@
 import '@/styles/article.css';
 import { lazy, Suspense, useMemo, type ReactNode } from 'react';
 import type { Components } from 'react-markdown';
+import { articleBlocks } from '@/lib/article-blocks';
 import { articleHeadings, articleImageSize, articleLinkBlocks, articleSlug } from '@/lib/article';
 import { FeedLinkPreviews } from '@/components/app/cards/FeedLinkPreviews';
 import { parseDehubLink } from '@/lib/dehub-links';
@@ -65,6 +66,7 @@ export function ArticleBody({ body, className }: ArticleBodyProps) {
     // Same ids as the contents list: ids come from heading text and order,
     // which the link pass never changes, only the line numbers.
     const byLine = new Map(articleHeadings(source).map(h => [h.line, h.id]));
+    const tables = new Map(articleBlocks(source).filter(block => block.kind === 'table').map(block => [block.start, block]));
     const heading = (Tag: 'h2' | 'h3' | 'h4') => ({ node, children }: { node?: { position?: { start: { line: number } } }; children?: ReactNode }) => {
       const line = node?.position?.start.line;
       const id = (line && byLine.get(line)) || articleSlug(String(children ?? ''));
@@ -80,6 +82,29 @@ export function ArticleBody({ body, className }: ArticleBodyProps) {
       ),
       // A link on its own line gets the same preview card a post shows.
       p: ({ node, children }) => {
+        const table = tables.get(node?.position?.start.line ?? 0);
+        if (table?.kind === 'table' && table.end === node?.position?.end.line) {
+          return (
+            <div className="max-w-full overflow-x-auto rounded-lg border border-[var(--art-line)]" tabIndex={0}>
+              <table className="w-full border-collapse text-[0.94em] leading-normal">
+                <thead className="bg-[var(--art-wash)] text-[var(--art-ink)]">
+                  <tr>{table.rows[0].map((cell, i) => (
+                    <th key={i} scope="col" className="min-w-32 break-words px-4 py-3 [overflow-wrap:anywhere]"
+                      style={{ textAlign: table.align[i] }}>{cell}</th>
+                  ))}</tr>
+                </thead>
+                <tbody>{table.rows.slice(1).map((row, r) => (
+                  <tr key={r} className="border-t border-[var(--art-line)]">
+                    {row.map((cell, i) => (
+                      <td key={i} className="min-w-32 px-4 py-3 align-top [overflow-wrap:anywhere]"
+                        style={{ textAlign: table.align[i] }}>{cell}</td>
+                    ))}
+                  </tr>
+                ))}</tbody>
+              </table>
+            </div>
+          );
+        }
         const picture = solePicture(node as HastNode | undefined);
         if (picture) {
           return (
