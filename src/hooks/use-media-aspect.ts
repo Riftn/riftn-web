@@ -14,9 +14,10 @@ import { LruCache } from '@/lib/lru-cache';
  * URL the card renders, so it is served from the browser cache rather than
  * costing a second download (unlike the CORS probe in use-blank-poster).
  */
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type SyntheticEvent } from 'react';
 import { createMediaAspectCache } from '@/lib/media-aspect-cache';
 import { cdnImage } from '@/lib/media-url';
+import type { LiveStream } from '@/types/feed.types';
 
 const cache = new LruCache<string, number>(1000);
 /** Wide enough that rounding moves the ratio well under the 2% stored-size tolerance. */
@@ -70,6 +71,64 @@ export const THIN_MIN_RATIO = 1 / 5;
 
 /** Every video falls back to this until something better is known. */
 export const DEFAULT_ASPECT = 16 / 9;
+
+/** Compact Live cards have no player to correct a wide custom cover. */
+export function useCompactLiveAspect<T extends HTMLElement>(stream: LiveStream) {
+  const ref = useRef<T>(null);
+  const url = stream.isLive ? undefined : stream.replayUrl;
+  const key = url ? `replay:${url}` : undefined;
+  const [poster, setPoster] = useState<{ url: string; ratio: number }>();
+  const [size, setSize] = useState<{ key: string; ratio: number }>();
+  const ratio = key && size?.key === key ? size.ratio : undefined;
+  const known = key ? ratio ?? videoAspects.get(key) : undefined;
+  const publicReplay = !stream.isPPV && !stream.isLocked && !stream.subscriberPlans?.length
+    && (!stream.contentRating || stream.contentRating === 'safe');
+  useEffect(() => {
+    const box = ref.current;
+    if (!box || !key || !url || known || !publicReplay || typeof IntersectionObserver === 'undefined') return;
+    let probe: HTMLVideoElement | undefined;
+    const release = () => {
+      if (!probe) return;
+      probe.onloadedmetadata = probe.onerror = null;
+      probe.removeAttribute('src');
+      probe.load();
+      probe = undefined;
+    };
+    let disposed = false;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (disposed) return;
+      if (!entry?.isIntersecting) { release(); return; }
+      if (probe) return;
+      const video = document.createElement('video');
+      probe = video;
+      video.preload = 'metadata';
+      video.onloadedmetadata = () => {
+        if (video.videoWidth && video.videoHeight) {
+          const aspect = video.videoWidth / video.videoHeight;
+          rememberVideoAspect(key, aspect);
+          setSize({ key, ratio: aspect });
+        }
+        release();
+      };
+      video.onerror = release;
+      video.src = url;
+    });
+    observer.observe(box);
+    return () => { disposed = true; observer.disconnect(); release(); };
+  }, [key, url, known, publicReplay]);
+  // Read the already rendered image instead of fetching every poster in the carousel.
+  const onLoadCapture = (event: SyntheticEvent<T>) => {
+    const image = event.target;
+    if (!url || known || !stream.thumbnail || !(image instanceof HTMLImageElement)) return;
+    if (!image.naturalWidth || !image.naturalHeight) return;
+    const aspect = image.naturalWidth / image.naturalHeight;
+    rememberPosterAspect(stream.thumbnail, aspect);
+    setPoster({ url: stream.thumbnail, ratio: aspect });
+  };
+  const fallback = poster?.url === stream.thumbnail ? poster?.ratio : getMeasuredMediaAspect(stream.thumbnail);
+  const aspectRatio = clampAspect(known ?? (url ? fallback : null) ?? DEFAULT_ASPECT);
+  return { ref, aspectRatio, onLoadCapture };
+}
 
 export function clampAspect(ratio: number, minRatio: number = MIN_RATIO): number {
   if (!Number.isFinite(ratio) || ratio <= 0) return DEFAULT_ASPECT;

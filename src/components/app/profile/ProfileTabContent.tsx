@@ -155,7 +155,8 @@ function LoadMoreSentinel({ hasNextPage, isFetchingNextPage, fetchNextPage }: {
   }, [hasNextPage, isFetchingNextPage]);
 
   return (
-    <div ref={ref} className={isFetchingNextPage ? 'flex justify-center py-4' : 'h-px'}>
+    // Keep the bottom edge fixed through a fetch, including an empty last page.
+    <div ref={ref} aria-busy={isFetchingNextPage} className="flex h-[52px] items-center justify-center">
       {isFetchingNextPage && <Loader2 className="w-5 h-5 text-zinc-500 animate-spin" />}
     </div>
   );

@@ -23,6 +23,7 @@ import { SwipeableCarousel } from '@/components/app/SwipeableCarousel';
 import { openStageModal } from '@/contexts/StageContext';
 import { LIVE_GAMES, streamMatchesGame } from '@/constants/live-games';
 import type { LiveStream } from '@/types/feed.types';
+import { useCompactLiveAspect } from '@/hooks/use-media-aspect';
 import type { TVChannel } from '@/lib/api/live-tv';
 
 function Avatar({ src, name, className }: { src?: string; name: string; className?: string }) {
@@ -90,12 +91,13 @@ function GameCover({ name, image, active, dimmed, onClick }: {
 }
 
 function StreamTile({ stream, onClick }: { stream: LiveStream; onClick: () => void }) {
+  const cover = useCompactLiveAspect<HTMLSpanElement>(stream);
   const { t: _copy } = _useCopy();
   const [thumbFailed, setThumbFailed] = useState(false);
   const hasThumb = !!stream.thumbnail && !thumbFailed;
   return (
-    <button onClick={onClick} className="min-w-0 text-left">
-      <span className="relative block aspect-video overflow-hidden rounded-[10px] bg-zinc-900">
+    <button onClick={onClick} className="min-w-0 self-start text-left">
+      <span ref={cover.ref} onLoadCapture={cover.onLoadCapture} style={{ aspectRatio: cover.aspectRatio }} className="relative block overflow-hidden rounded-[10px] bg-zinc-900">
         {hasThumb ? (
           <img src={stream.thumbnail} alt="" loading="lazy" className="h-full w-full object-cover" onError={() => setThumbFailed(true)} />
         ) : (

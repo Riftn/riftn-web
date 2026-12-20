@@ -54,6 +54,30 @@ it('restores the layout after reopening and keeps readers and profiles independe
   expect(own.result.current.mode).toBe('grid');
 });
 
+it('keeps the same footer when the final content request returns no more rows', () => {
+  const client = new QueryClient();
+  const props = {
+    PROFILE_IMAGES: [{ id: '1' }], ALL_PROFILE_VIDEOS: [], ALL_CONTENT: [],
+    PROFILE_POSTS: [], PROFILE_LIVE: [], optimisticPosts: [], plans: [],
+  } as unknown as ComponentProps<typeof ProfileTabContent>;
+  const panel = (loading: boolean) => (
+    <MemoryRouter>
+      <QueryClientProvider client={client}>
+        <ProfileTabContent {...props} activeTab="images" fetchNextContentPage={vi.fn()}
+          hasNextContentPage={loading} isFetchingNextContentPage={loading} />
+      </QueryClientProvider>
+    </MemoryRouter>
+  );
+  const page = render(panel(true));
+  const footer = page.container.querySelector('[aria-busy="true"].flex')!;
+  expect(footer.classList.contains('h-[52px]')).toBe(true);
+  expect(footer.querySelector('svg')).toBeTruthy();
+  page.rerender(panel(false));
+  expect(footer.getAttribute('aria-busy')).toBe('false');
+  expect(footer.classList.contains('h-[52px]')).toBe(true);
+  expect(footer.querySelector('svg')).toBeNull();
+});
+
 it.each([
   { mobile: true, count: 1 }, { mobile: true, count: 5 },
   { mobile: false, count: 1 }, { mobile: false, count: 5 },

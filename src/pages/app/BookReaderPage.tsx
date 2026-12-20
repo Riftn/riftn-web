@@ -163,7 +163,7 @@ export default function BookReaderPage() {
       const rect = el.getBoundingClientRect();
       const span = Math.max(1, el.offsetHeight - window.innerHeight * 0.5);
       const pct = Math.round(Math.min(100, Math.max(0, (-rect.top / span) * 100)));
-      if (Math.abs(pct - lastPct.current) < 2 && pct !== 100) return;
+      if (pct === lastPct.current || (Math.abs(pct - lastPct.current) < 2 && pct !== 100)) return;
       lastPct.current = pct;
       try { localStorage.setItem(`riftn.books.pos.${data.book.id}`, JSON.stringify({ no, pct })); } catch { /* private */ }
       if (!isAuthenticated) return;

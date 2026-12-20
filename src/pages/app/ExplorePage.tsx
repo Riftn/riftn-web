@@ -411,15 +411,32 @@ export default function ExplorePage() {
       return;
     }
 
+    // Sample the active page before navigation can move it. Save once the
+    // gesture settles, or on exit if the reader opens a result mid-fling.
+    let pending: number | undefined;
+    let timer: number | undefined;
+    const flush = () => {
+      window.clearTimeout(timer);
+      if (pending === undefined) return;
+      sessionStorage.setItem('EXPLORE_SCROLL_POSITION', String(pending));
+      pending = undefined;
+    };
     const handleScroll = ({ target }: Event) => {
       // Body scroll does not bubble, so listen in capture and accept only
       // page scrolling, including browsers that scroll the document itself.
       if (target !== document && target !== document.body && target !== document.documentElement) return;
-      sessionStorage.setItem('EXPLORE_SCROLL_POSITION', String(getDocumentScrollTop()));
+      pending = getDocumentScrollTop();
+      window.clearTimeout(timer);
+      timer = window.setTimeout(flush, 150);
     };
 
     document.addEventListener('scroll', handleScroll, { passive: true, capture: true });
-    return () => document.removeEventListener('scroll', handleScroll, { capture: true });
+    window.addEventListener('pagehide', flush);
+    return () => {
+      document.removeEventListener('scroll', handleScroll, { capture: true });
+      window.removeEventListener('pagehide', flush);
+      flush();
+    };
   }, [isPageActive, isSearching]);
 
   // `/app/explore#new-members` is where the Live Stats heading sends people.
