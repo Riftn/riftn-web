@@ -71,10 +71,14 @@ it.each([false, true])('keeps private replies and comments separate (docked=%s)'
     canDelete: true, isCreator: false,
   });
   const client = new QueryClient();
+  const author = entry('author', ['moment']);
+  author.items[0].commentCount = 3;
   const view = render(<MemoryRouter><QueryClientProvider client={client}>
-    <StoryViewer entries={[entry('author', ['moment'])]} startAuthor={0} startItem={0} onClose={vi.fn()} />
+    <StoryViewer entries={[author]} startAuthor={0} startItem={0} onClose={vi.fn()} />
   </QueryClientProvider></MemoryRouter>);
 
+  expect(getStoryComments).not.toHaveBeenCalled();
+  expect(view.queryByPlaceholderText(/^Add a comment/)).toBeNull();
   const message = view.getByPlaceholderText('Send a private reply…');
   fireEvent.change(message, { target: { value: 'Private' } });
   fireEvent.keyDown(message, { key: 'Enter' });
@@ -85,10 +89,14 @@ it.each([false, true])('keeps private replies and comments separate (docked=%s)'
 
   fireEvent.click(view.getByRole('button', { name: 'Comments' }));
   const comment = await view.findByPlaceholderText(/^Add a comment/);
+  expect(comment.closest('[data-sv-page] [data-inline-comments]')).toBeTruthy();
   fireEvent.change(comment, { target: { value: 'Public' } });
   fireEvent.keyDown(comment, { key: 'Enter' });
   await waitFor(() => expect(addStoryComment).toHaveBeenCalledWith('moment', 'Public', undefined));
   expect(sendStoryReply).toHaveBeenCalledTimes(1);
+  fireEvent.keyDown(window, { key: 'Escape' });
+  expect(view.queryByPlaceholderText(/^Add a comment/)).toBeNull();
+  expect(view.getByRole('button', { name: 'Comments' })).toHaveFocus();
   view.unmount();
   client.clear();
 });

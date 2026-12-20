@@ -134,7 +134,7 @@ export function StoryComments({ item, signedIn, onOpen, onClose, onSignIn, onCou
           <Close className="size-[18px]" />
         </button>
       </div>
-      <div className="max-h-[45vh] overflow-y-auto overscroll-contain">
+      <div className="max-h-[min(22cqh,200px)] overflow-y-auto overscroll-contain">
         {rows === null ? (
           <div className="py-6 grid place-items-center"><Loader2 className="w-5 h-5 animate-spin opacity-70" /></div>
         ) : rows.length === 0 ? (

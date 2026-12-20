@@ -55,7 +55,6 @@ import { translateMoment, type MomentTranslation } from './moment-translate';
 import { ImageTranslationSheet } from '@/components/app/cards/ImageTranslationSheet';
 import { useUserLanguage } from '@/hooks/use-user-language';
 import Languages from '@/components/ui/cut-icons/language';
-import { StoryRoomChat, StoryRoomRows, useMomentComments } from './StoryRoomChat';
 import { toggleFollowFor } from '@/hooks/use-follow';
 import '@/styles/live-audience.css';
 import { MomentComment, MomentHeart, MomentShare } from './moment-icons';
@@ -113,7 +112,7 @@ function useFrameSize() {
   return [ref, size] as const;
 }
 
-/** Wide screens park the comments in a panel beside the moment, like the live page. */
+/** Wide screens show the next creators beside the Moment. */
 function useDocked(): boolean {
   const query = '(min-width: 1200px)';
   const [docked, setDocked] = useState(() => typeof window !== 'undefined' && !!window.matchMedia?.(query).matches);
@@ -223,8 +222,6 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
     retry: false,
   });
   const paused = covered || held || typing || sending || sheet !== null || openingOriginal || !loaded;
-  const room = useMomentComments(item?.id, isAuthenticated, !!item && (item.commentCount ?? 1) > 0);
-  const roomComments = room.data?.comments ?? [];
 
   const viewerRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -470,7 +467,7 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
   const wheel = useRef({ sum: 0, at: 0 });
   const onWheel = (e: React.WheelEvent) => {
     const target = e.target as Element;
-    if (sheet || typing || openingOriginal || target.closest('[data-sv-panel], [data-sv-sheet], input, textarea')) return;
+    if (sheet || typing || openingOriginal || target.closest('[data-sv-sheet], input, textarea')) return;
     const now = performance.now();
     if (now - wheel.current.at > 300) wheel.current.sum = 0;
     wheel.current.at = now;
@@ -777,7 +774,6 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
       ref={viewerRef}
       data-stories
       data-story-viewer
-      data-story-docked={docked || undefined}
       data-keep-dark
       role="dialog"
       aria-modal="true"
@@ -925,7 +921,7 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
         </div>
 
         {(item.caption || item.remixSourceId || item.filter) && (
-          <div data-sv-caption data-with-room={roomComments.length > 0 && !docked ? 'true' : undefined}>
+          <div data-sv-caption>
             {item.filter && (
               <button type="button" data-sv-original data-st-dark-glass onClick={() => openFilter(item.filter!.id)}
                 aria-label={t('madeFilters.openCredit', { name: item.filter.name, defaultValue: 'Filter: {{name}}. Open it to try it' })}>
@@ -943,7 +939,6 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
           </div>
         )}
 
-        {!docked && !typing && <StoryRoomChat comments={roomComments} onOpen={() => setSheet('comments')} />}
         <div data-sv-flow aria-hidden="true">
           {hearts.map(h => (
             <i key={h.id} style={{ '--x': `${h.x}px`, '--d': `${h.d}ms` } as React.CSSProperties}><MomentHeart className="w-6 h-6" filled /></i>
@@ -985,12 +980,10 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
               <MomentHeart className="w-[22px] h-[22px]" filled={item.liked} />
             </button>
           )}
-          {(!docked || own) && (
-            <button ref={commentsButtonRef} type="button" data-sv-key onClick={() => setSheet('comments')} aria-label={t('stories.comments', { defaultValue: 'Comments' })}>
-              <MomentComment className="w-[22px] h-[22px]" />
-              {(item.commentCount ?? 0) > 0 && <span data-sv-count>{formatCount(item.commentCount ?? 0)}</span>}
-            </button>
-          )}
+          <button ref={commentsButtonRef} type="button" data-sv-key onClick={() => setSheet('comments')} aria-label={t('stories.comments', { defaultValue: 'Comments' })}>
+            <MomentComment className="w-[22px] h-[22px]" />
+            {(item.commentCount ?? 0) > 0 && <span data-sv-count>{formatCount(item.commentCount ?? 0)}</span>}
+          </button>
           {!own && isAuthenticated && item.allowReplies && (typing || reply || sending) ? (
             <Button type="button" size="icon" data-sv-key data-sv-send onPointerDown={e => e.preventDefault()}
               onClick={submitReply} disabled={!reply.trim()} loading={sending}
@@ -1021,7 +1014,7 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
           />
         )}
         {sheet && sheet !== 'share-dm' && sheet !== 'translate' && (
-          <div data-sv-sheet-backdrop onClick={dismissSheet}>
+          <div data-sv-sheet-backdrop data-inline-comments={sheet === 'comments' || undefined} onClick={dismissSheet}>
             <div ref={sheetRef} data-sv-sheet onClick={e => e.stopPropagation()}>
               {sheet === 'viewers' && own && <ViewersList item={item} audience={audience} viewsLabel={viewsLabel} onOpen={openProfile} onClose={dismissSheet} />}
               {sheet === 'comments' && (
@@ -1033,7 +1026,6 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
                   onClose={dismissSheet}
                   onSignIn={() => openLoginModal()}
                   onCount={n => {
-                    void queryClient.invalidateQueries({ queryKey: ['moment-room-comments', item.id] });
                     setEntries(list => list.map((e, i) => i !== authorIdx ? e : { ...e, items: e.items.map(it => it.id === item.id ? { ...it, commentCount: n } : it) }));
                   }}
                 />
@@ -1097,29 +1089,6 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
         )}
       </div>
 
-      {docked && (
-        <aside data-sv-panel onPointerDown={e => e.stopPropagation()}>
-          <header>
-            <Button type="button" variant="ghost" size="lg" className="-ml-3 gap-2 px-3 text-base font-semibold" onClick={() => setSheet('comments')}>
-              <MomentComment className="!size-5" />
-              {t('stories.comments', { defaultValue: 'Comments' })}
-            </Button>
-            {own ? (
-              <button type="button" data-sv-chip onClick={() => setSheet('viewers')}>
-                <Eye className="w-4 h-4" />
-                {viewsLabel}
-              </button>
-            ) : (item.commentCount ?? 0) > 0 ? (
-              <span data-sv-panel-count>{formatCount(item.commentCount ?? 0)}</span>
-            ) : null}
-          </header>
-          <StoryRoomRows
-            comments={roomComments}
-            onOpenProfile={openProfile}
-            emptyLabel={t('stories.noCommentsYet', { defaultValue: 'No comments yet. Say something everyone can see.' })}
-          />
-        </aside>
-      )}
       {docked && entries.length > authorIdx + 1 && (
         <nav data-sv-next aria-label={t('stories.upNext', { defaultValue: 'Up next' })}>
           {entries.slice(authorIdx + 1, authorIdx + 4).map((e, k) => {
