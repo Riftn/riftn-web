@@ -7,7 +7,7 @@ import { sendSolanaPurchase, connectPurchaseSolanaWallet } from '@/lib/wallet/so
 import { usePaymentPicker } from '@/hooks/use-payment-picker';
 import { loadPaymentBalances } from '@/lib/wallet/payment-balances';
 import { walletRpc } from '@/lib/wallet/rpc';
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { memo, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useLocation } from 'react-router-dom';
 import { isBuyRoute } from '@/lib/buy-route';
 import { useTranslation } from 'react-i18next';
@@ -39,6 +39,37 @@ import bnbLogo from '@/assets/bnb-logo.png';
 import { DHB_SALES_PAUSED } from '@/lib/dhb-sales';
 
 const tokenLogos: Record<string, string> = { ETH: ethLogo, USDC: usdcLogo, USDT: usdtLogo, BTC: btcLogo, SOL: solLogo, BNB: bnbLogo };
+
+// Amount edits and quote timers do not change the currency list.
+const PaymentRows = memo(function PaymentRows({
+  rows, balances, other, choose, selectedId, disabled, showPrimaryAddress,
+}: Pick<ReturnType<typeof usePaymentPicker>, 'rows' | 'balances' | 'other' | 'choose'> & {
+  selectedId: string;
+  disabled: boolean;
+  showPrimaryAddress: boolean;
+}) {
+  const { t } = useTranslation();
+  return <>
+    {rows.map(asset => <button type="button" key={asset.assetId} disabled={disabled} aria-pressed={asset.assetId === selectedId}
+      onClick={() => choose(asset)}
+      className="flex min-h-14 w-full items-center gap-3 rounded-xl px-2 py-2 text-start text-sm hover:bg-white/5 aria-pressed:bg-white/10">
+      {tokenLogos[asset.symbol] && <img src={tokenLogos[asset.symbol]} alt="" className="size-8 shrink-0 rounded-full object-contain" />}
+      <span className="min-w-0 flex-1 break-words"><strong>{asset.symbol}</strong>
+        <span className="block text-xs text-zinc-400">{paymentChainName(asset.blockchain)}</span>
+        {other && asset.contractAddress && (showPrimaryAddress || !isPrimaryPayment(asset)) &&
+          <span className="block break-all text-[10px] text-zinc-400">{asset.contractAddress}</span>}
+      </span>
+      <span className="max-w-[45%] break-words text-end text-xs tabular-nums">
+        {balances[asset.assetId] == null ? t('nearBuy.balanceUnknown') :
+          t('nearBuy.balanceAmount', { amount: balances[asset.assetId], symbol: asset.symbol })}
+      </span>
+      <span className="flex size-5 shrink-0 items-center justify-center rounded-full border border-current token-gold-check"
+        aria-current={asset.assetId === selectedId}>
+        {asset.assetId === selectedId && <Check size={13} />}
+      </span>
+    </button>)}
+  </>;
+});
 
 function PaymentPair({ payAmount, paySymbol, payChain, receiveAmount, receiveChain = 'Base', editable = false, onPayChange, onReceiveChange }: { payAmount?: string; paySymbol?: string; payChain?: string; receiveAmount: number; receiveChain?: string; editable?: boolean; onPayChange?: (value: string) => void; onReceiveChange?: (value: string) => void }) {
   const { t } = useTranslation();
@@ -174,7 +205,10 @@ export function NearIntentBuy({ tokensToReceive, active, onDelivered, deliverAs,
   const needsSolana = selected?.route === 'direct' && selected?.blockchain === 'sol' && (!user?.solanaAddress || !user?.solanaAddressVerifiedAt);
   const phase = purchase ? purchasePhase(purchase, flow.now) : null;
   const minutes = estimateMinutes(purchase?.timeEstimateSeconds ?? quote?.timeEstimateSeconds);
-  const rows = picker.rows.filter(asset => `${asset.symbol} ${paymentChainName(asset.blockchain)} ${asset.contractAddress || ''} ${asset.assetId}`.toLowerCase().includes((picker.other ? search : '').trim().toLowerCase()));
+  const query = picker.other ? search.trim().toLowerCase() : '';
+  const rows = useMemo(() => query ? picker.rows.filter(asset =>
+    `${asset.symbol} ${paymentChainName(asset.blockchain)} ${asset.contractAddress || ''} ${asset.assetId}`.toLowerCase().includes(query)
+  ) : picker.rows, [picker.rows, query]);
 
   useEffect(() => {
     const visibility = () => setVisible(document.visibilityState === 'visible');
@@ -199,6 +233,12 @@ export function NearIntentBuy({ tokensToReceive, active, onDelivered, deliverAs,
     catch { toast.error(t('nearBuy.copyFailed')); }
   };
   const [choosing, setChoosing] = useState(false);
+  const { choose } = picker;
+  const chooseAsset = useCallback<typeof choose>(asset => {
+    choose(asset);
+    setChoosing(false);
+    setAgreed(false);
+  }, [choose]);
   const picking = choosing || !selected || (!picker.other && selected.symbol !== picker.currency);
   const priceKey = JSON.stringify([walletAddress, flow.assetId, amount, flow.refund.trim()]);
   const attempted = useRef('');
@@ -288,24 +328,8 @@ export function NearIntentBuy({ tokensToReceive, active, onDelivered, deliverAs,
         <span>{t(picker.loading ? 'nearBuy.checkingBalances' : 'peerBuy.available')}</span>
       </div>}
       <div className="max-h-72 overflow-y-auto space-y-1" role="group" aria-label={t('nearBuy.search')}>
-        {rows.map(asset => <button type="button" key={asset.assetId} disabled={busy === 'create'} aria-pressed={asset.assetId === flow.assetId}
-          onClick={() => { picker.choose(asset); setChoosing(false); setAgreed(false); }}
-          className="flex min-h-14 w-full items-center gap-3 rounded-xl px-2 py-2 text-start text-sm hover:bg-white/5 aria-pressed:bg-white/10">
-          {tokenLogos[asset.symbol] && <img src={tokenLogos[asset.symbol]} alt="" className="size-8 shrink-0 rounded-full object-contain" />}
-          <span className="min-w-0 flex-1 break-words"><strong>{asset.symbol}</strong>
-            <span className="block text-xs text-zinc-400">{paymentChainName(asset.blockchain)}</span>
-            {picker.other && asset.contractAddress && (!renderPacks || search.trim() || !isPrimaryPayment(asset)) &&
-              <span className="block break-all text-[10px] text-zinc-400">{asset.contractAddress}</span>}
-          </span>
-          <span className="max-w-[45%] break-words text-end text-xs tabular-nums">
-            {picker.balances[asset.assetId] == null ? t('nearBuy.balanceUnknown') :
-              t('nearBuy.balanceAmount', { amount: picker.balances[asset.assetId], symbol: asset.symbol })}
-          </span>
-          <span className="flex size-5 shrink-0 items-center justify-center rounded-full border border-current token-gold-check"
-            aria-current={asset.assetId === flow.assetId}>
-            {asset.assetId === flow.assetId && <Check size={13} />}
-          </span>
-        </button>)}
+        <PaymentRows rows={rows} balances={picker.balances} other={picker.other} choose={chooseAsset}
+          selectedId={flow.assetId} disabled={busy === 'create'} showPrimaryAddress={!renderPacks || !!query} />
         {flow.loading && <p className="text-zinc-400 text-sm">{t('nearBuy.loading')}</p>}
         {flow.assetsFailed && <p className="text-amber-300 text-sm">{t('nearBuy.tokensError')} <button className="underline" onClick={flow.refresh}>{t('nearBuy.retry')}</button></p>}
         {!flow.loading && !flow.assetsFailed && rows.length === 0 && <p className="text-zinc-400 text-sm">{t('nearBuy.noMatches')}</p>}
