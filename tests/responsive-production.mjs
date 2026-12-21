@@ -106,9 +106,7 @@ async function audit() {
   const version = async () => (await (await page.request.get(origin + '/version.json')).json()).id;
   report.revision = await version();
   if (process.env.DEPLOYED_SHA && !process.env.DEPLOYED_SHA.startsWith(report.revision)) {
-    console.log('A newer deployment has replaced this revision.');
-    report.superseded = true;
-    return;
+    throw new Error('Production changed before this release could be verified');
   }
   page.on('pageerror', error => report.errors.push(error.message));
   const rail = page.locator('[data-desktop-left-rail]');
@@ -209,4 +207,11 @@ try {
   await mkdir('performance-results', { recursive: true });
   await writeFile('performance-results/responsive.json', JSON.stringify(report, null, 2));
   await browser.close();
+}
+
+// The deployment event supplies its own SHA. Manual interaction diagnostics
+// can still run independently of the full release audit.
+if (process.env.DEPLOYED_SHA) {
+  const { auditRelease } = await import('../src/build/audit-release.mjs');
+  await auditRelease(process.env.DEPLOYED_SHA, origin);
 }
