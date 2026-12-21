@@ -864,7 +864,7 @@ function startEntryAfterFirstPaintPlugin() {
           // Give each library its own evaluation opportunity while the entry
           // downloads. Standard imports reuse the same browser module map.
           'function routes(){if(window.__preloadRouteCode)window.__preloadRouteCode();add("link[data-prefetch-only]");}',
-          'var stages=[],i=0;if(/^\\/(?:app\\/?)?$/.test(location.pathname)&&(matchMedia("(min-width:1024px)").matches||d.documentElement.dataset.phoneWelcome==="on")){',
+          'var stages=[],i=0;if(/^\\/(?:app\\/?)?$/.test(location.pathname)&&(d.documentElement.dataset.phoneWelcome==="on"||matchMedia("(min-width:1024px)").matches)){',
           'stages=' + JSON.stringify(stages) + ';',
           JSON.stringify(libraries) + '.forEach(function(f){import("/"+f).catch(function(){});});',
           'setTimeout(routes,0);}else routes();',
@@ -872,7 +872,7 @@ function startEntryAfterFirstPaintPlugin() {
           // the browser paint and process input even on a warm cache.
           'function run(){if(i<stages.length){var f=stages[i++];mark("entry-stage:"+f);import("/"+f).then(function(){setTimeout(run,0);},entry);return;}entry();}',
           'function entry(){mark("entry-import");import(e).catch(function(){});}',
-          'if(css)css.then(run);else run();}',
+          'if(css)css.then(function(){setTimeout(run,0);});else run();}',
           'function afterPaint(){var p=0,sup=0;function f(r){if(p)return;p=1;setTimeout(function(){go(r);},0);}',
           'try{sup=PerformanceObserver.supportedEntryTypes.indexOf("paint")>=0;if(sup)new PerformanceObserver(function(l,o){o.disconnect();f("paint");}).observe({type:"paint",buffered:true});}catch(x){sup=0;}',
           'requestAnimationFrame(function(){mark("first-raf");if(sup)setTimeout(function(){f("frame");},1000);else requestAnimationFrame(function(){f("frame");});});}',

@@ -134,7 +134,8 @@
               if (!withHome) return want(layout);
               // Read at dispatch, after the inline welcome script has run.
               // Match isWelcomeFocused in src/hooks/use-welcome-focus.ts.
-              var desktop = window.matchMedia('(min-width: 1024px)').matches;
+              var desktop = document.documentElement.dataset.phoneWelcome !== 'on' &&
+                window.matchMedia('(min-width: 1024px)').matches;
               var covered = document.documentElement.dataset.feedLoading === 'on' &&
                 location.pathname === '/' && (!location.search || /^\?hl=[a-z]{2,3}(?:-[a-z]{2,4})?$/i.test(location.search)) && !location.hash && desktop;
               var files = layout.concat(homeCode);
