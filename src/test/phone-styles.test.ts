@@ -1,0 +1,65 @@
+import { afterEach, expect, it, vi } from 'vitest';
+import { phoneStyleLoader, phoneStyles } from '../build/phone-styles';
+
+const rule = '@media (min-width:0){.panel{background:url(./panel.png);color:blue}}';
+const sheet = rule.repeat(9000);
+const files = ['first.css', 'second.css', 'third.css'];
+
+it('preserves the original CSS exactly and cuts only between complete rules', () => {
+  const parts = phoneStyles(sheet);
+  expect(parts).toHaveLength(3);
+  expect(parts.map(part => part.source).join('')).toBe(sheet);
+  for (const part of parts) {
+    expect(part.source).toBe(rule.repeat(part.source.length / rule.length));
+    expect(part.file).toMatch(/^phone-shell-\d-[0-9a-f]{16}\.css$/);
+  }
+  expect(phoneStyles(rule)).toEqual([]);
+  expect(phoneStyles('@import "other.css";' + sheet)).toEqual([]);
+  expect(phoneStyles('@namespace url(http://www.w3.org/1999/xhtml);' + sheet)).toEqual([]);
+});
+
+afterEach(() => { vi.useRealTimers(); });
+
+function setup(phone: boolean) {
+  vi.useFakeTimers();
+  const doc = document.implementation.createHTMLDocument();
+  Object.defineProperty(doc, 'hidden', { value: false });
+  doc.head.innerHTML = '<style data-critical></style><style data-wide-utilities></style>';
+  const target: { __mainCss?: () => Promise<void> } = {};
+  const loader = new Function('d', 's', 'window', 'navigator',
+    'var p,h="/assets/index.css";' + phoneStyleLoader(files));
+  loader(doc, { phoneWelcome: phone ? 'on' : undefined }, target, {});
+  const links = () => Array.from(doc.head.querySelectorAll<HTMLLinkElement>('link[rel=stylesheet]'));
+  return { doc, target, links };
+}
+
+it('keeps desktop on its normal loader and activates the phone sheets in order as a unit', async () => {
+  expect(setup(false).target.__mainCss).toBeUndefined();
+  const { doc, target, links } = setup(true);
+  const done = target.__mainCss!();
+  expect(target.__mainCss!()).toBe(done);
+  for (const file of files) {
+    await vi.runAllTimersAsync();
+    const active = links();
+    const link = active[active.length - 1];
+    expect(link.getAttribute('href')).toBe('/assets/' + file);
+    expect(active.every(node => node.media === 'not all')).toBe(true);
+    link.dispatchEvent(new Event('load'));
+  }
+  await done;
+  expect(links().map(node => node.media)).toEqual(['all', 'all', 'all']);
+  expect(links()[2].nextElementSibling).toBe(doc.querySelector('[data-wide-utilities]'));
+});
+
+it('discards partial sheets and waits for the full stylesheet on a failed part', async () => {
+  const { target, links } = setup(true);
+  const done = target.__mainCss!();
+  await vi.runAllTimersAsync();
+  links()[0].dispatchEvent(new Event('load'));
+  await vi.runAllTimersAsync();
+  links()[1].dispatchEvent(new Event('error'));
+  await vi.runAllTimersAsync();
+  expect(links().map(node => node.getAttribute('href'))).toEqual(['/assets/index.css']);
+  links()[0].dispatchEvent(new Event('load'));
+  await done;
+});

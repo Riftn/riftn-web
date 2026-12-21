@@ -9,6 +9,7 @@ import { englishCoreFallbacks } from "./src/i18n/plural-fallback";
 import { ROUTE_SEGMENTS, WORKER_ASSET_ROUTES } from "./src/lib/reserved-usernames.js";
 import { PAGES_WITHOUT_HOME_PATTERN } from "./src/lib/home-code-route";
 import { inlineStartupStyle } from "./src/lib/inline-startup-style";
+import { phoneStyleLoader, phoneStyles } from "./src/build/phone-styles";
 
 /**
  * Serve /war-game/* with `Access-Control-Allow-Origin: *` in dev and preview.
@@ -697,9 +698,14 @@ function indexClassAttributeSelectorsPlugin() {
  * frame comes late enough that a preloaded sheet always had.
  */
 function inlineCriticalCssPlugin() {
+  const phoneAssets = new Map<string, string>();
   return {
     name: 'inline-critical-css',
     apply: 'build' as const,
+    writeBundle(options: { dir?: string }) {
+      const assets = path.join(options.dir || path.resolve(__dirname, 'dist'), 'assets');
+      for (const [file, source] of phoneAssets) writeFileSync(path.join(assets, file), source);
+    },
     transformIndexHtml: {
       order: 'post' as const,
       async handler(html: string, ctx: { bundle?: Record<string, { type: string; fileName: string; source?: string | Uint8Array }> }) {
@@ -723,10 +729,13 @@ function inlineCriticalCssPlugin() {
           const wide: string = splitWideUtilities(root);
           if (/<\/style/i.test(wide)) throw new Error('unsafe inline stylesheet');
           const href = m[1];
+          const parts = phoneStyles(wide ? root.toString() : css);
+          for (const part of parts) phoneAssets.set(part.file, part.source);
           const loader = [
             `<style data-critical>${critical}</style>`,
             '<script>(function(){var d=document,s=d.documentElement.dataset,h=' + JSON.stringify(href) + ',p;',
             'if(s.theme==="system"&&s.systemTone==="dark"&&s.shortsEnabled==="true"&&s.sidebarCollapsed==="false"&&s.dimLights==="false"&&!("feedSep" in s)&&!("chatOwnBubble" in s)&&!("obsOverlay" in s)){',
+            phoneStyleLoader(parts.map(part => part.file)),
             // Overlap the stylesheet transfer with first paint without applying it early.
             'if(!d.hidden&&!(navigator.connection&&navigator.connection.saveData)){var hint=d.createElement("link");hint.rel="preload";hint.as="style";hint.crossOrigin="";hint.fetchPriority="low";hint.href=h;hint.setAttribute("data-shell-style","");d.head.appendChild(hint);}',
             'window.__mainCss=function(){if(p)return p;var l=d.createElement("link"),c=d.querySelector("style[data-critical]");l.rel="stylesheet";l.crossOrigin="";l.href=h;l.setAttribute("data-main-css","");',
