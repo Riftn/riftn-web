@@ -105,6 +105,16 @@ function sourceLabel(t: TFunction, s: EarningSource): string {
   }
 }
 
+// App language keys can contain underscores, which Intl rejects.
+function earningsLocale(language?: string): string {
+  try {
+    const tag = language?.trim().replace(/_/g, '-');
+    return tag ? Intl.NumberFormat.supportedLocalesOf(tag)[0] || 'en' : 'en';
+  } catch {
+    return 'en';
+  }
+}
+
 /** Money keeps exact numbers: grouped, at most 2 decimals on screen (the CSV has all 6). */
 const shortDay = (day: string, locale: string) => {
   try {
@@ -167,41 +177,78 @@ function Chart({ data, previous, locale }: { data: EarningsSummary; previous: Ea
   );
 }
 
-/** Solid fill faded with opacity, so light themes (which repaint bg-white as ink) keep the steps. */
-const SHADES = ['bg-white', 'bg-white opacity-70', 'bg-white opacity-50', 'bg-white opacity-35', 'bg-white opacity-20'];
+const SOURCE_COLORS: Record<EarningSource, string> = {
+  tips: '#38bdf8', fractionSales: '#fbbf24', fractionShares: '#c084fc',
+  affiliate: '#34d399', ppv: '#fb7185', subscriptions: '#818cf8',
+  ads: '#f97316', shop: '#2dd4bf', bounties: '#e879f9', storage: '#a3e635', rewards: '#94a3b8',
+};
+const GROSS_SOURCES: EarningSource[] = ['tips', 'fractionSales', 'fractionShares', 'affiliate', 'ppv'];
 
-function SourceMix({ data, onPick }: { data: EarningsSummary; onPick: (s: EarningSource) => void }) {
+// Draw from noon clockwise. A complete circle needs two arcs with distinct endpoints.
+function pieSlice(start: number, share: number) {
+  const point = (turn: number) => {
+    const angle = turn * 2 * Math.PI;
+    return `${50 + 50 * Math.sin(angle)} ${50 - 50 * Math.cos(angle)}`;
+  };
+  return `M50 50 L${point(start)} A50 50 0 0 1 ${point(start + share / 2)} A50 50 0 0 1 ${point(start + share)} Z`;
+}
+
+function SourceMix({ data, onPick }: { data: EarningsSummary; onPick: (source: EarningSource) => void }) {
   const { t, i18n } = useTranslation();
+  const locale = earningsLocale(i18n.language);
   const gross = data.totals.gross;
-  // The four main sources show on every range, at 0 when nothing came in.
-  const always: EarningSource[] = ['tips', 'fractionSales', 'fractionShares', 'ppv'];
-  const zero = { gross: 0, fees: 0, holders: 0, net: 0, pending: 0, count: 0, payers: 0 };
-  const listed = [
-    ...data.sources,
-    ...always.filter(src => !data.sources.some(s => s.source === src)).map(source => ({ ...zero, source })),
-  ];
-  const shown = listed
-    .filter(s => s.gross > 0 || always.includes(s.source))
-    .sort((a, b) => b.gross - a.gross || always.indexOf(a.source) - always.indexOf(b.source));
-  const fraction = (value: number) => gross > 0 ? value / gross : 0;
+  const percent = new Intl.NumberFormat(locale, { style: 'percent', maximumFractionDigits: 1 });
+  const amounts = new Map(data.sources.map(row => [row.source, row.gross]));
+  const extras = EARNING_SOURCES.filter(source => !GROSS_SOURCES.includes(source) && (amounts.get(source) ?? 0) > 0);
+  // Use reported gross as the denominator. Leave any unreported share unfilled.
+  let start = 0;
+  const rows = [...GROSS_SOURCES, ...extras].map(source => {
+    const raw = amounts.get(source);
+    const amount = raw != null && Number.isFinite(raw) ? raw : null;
+    const share = amount != null && amount > 0 && Number.isFinite(gross) && gross > 0 ? amount / gross : 0;
+    const path = share > 0 && share <= 1 ? pieSlice(start, share) : null;
+    start += share;
+    const label = sourceLabel(t, source);
+    const value = amount == null ? '—' : amount > 0 && amount < 0.01
+      ? amount.toLocaleString(locale, { maximumFractionDigits: 6 }) : money(amount, locale);
+    const detail = amount == null ? t('earnings.unavailable', { defaultValue: 'Unavailable' })
+      : t('earnings.grossShort', { amount: value, defaultValue: '{{amount}} gross' });
+    return { source, label, value, detail, path, color: SOURCE_COLORS[source],
+      share: amount != null && amount >= 0 ? share : null };
+  });
+  const valid = Number.isFinite(gross) && gross > 0 && start <= 1.000001;
+  const shareLabel = (share: number | null) => {
+    if (!valid || share == null) return '';
+    if (share > 0 && share < 0.001) return `<${percent.format(0.001)}`;
+    if (share > 0.999 && share < 1) return `>${percent.format(0.999)}`;
+    return percent.format(share);
+  };
   return (
-    <div>
-      <div className="mb-3 flex h-2 gap-0.5 overflow-hidden rounded-full bg-white/10">
-        {shown.map((s, i) => <div key={s.source} className={cn('h-full', SHADES[Math.min(i, SHADES.length - 1)])} style={{ width: `${(fraction(s.gross)) * 100}%` }} />)}
-      </div>
-      <ul className="flex flex-col">
-        {shown.map((s, i) => (
-          <li key={s.source}>
-            <button type="button" onClick={() => onPick(s.source)} className="flex min-h-[44px] w-full items-center justify-between gap-3 text-left text-[14px]">
-              <span className="flex min-w-0 items-center gap-2 text-white">
-                <i className={cn('block h-2 w-2 shrink-0 rounded-full', SHADES[Math.min(i, SHADES.length - 1)])} />
-                <span className="truncate">{sourceLabel(t, s.source)}</span>
-                <span className="shrink-0 text-[12px] text-zinc-400">{Math.round((fraction(s.gross)) * 100)}%</span>
-              </span>
-              <span className="shrink-0 font-semibold tabular-nums text-white">{money(s.gross, i18n.language)}</span>
-            </button>
-          </li>
-        ))}
+    <div className="flex items-center gap-3 sm:gap-6">
+      <svg aria-hidden="true" viewBox="0 0 100 100" className="w-[32%] max-w-[168px] shrink-0">
+        <circle cx="50" cy="50" r="50" fill="#94a3b8" opacity="0.2" />
+        {valid && rows.map(row => row.path && <path key={row.source} d={row.path} fill={row.color} />)}
+      </svg>
+      <ul className="min-w-0 flex-1 divide-y divide-white/10">
+        {rows.map(row => {
+          const share = shareLabel(row.share);
+          return (
+            <li key={row.source}>
+              <button type="button" onClick={() => onPick(row.source)}
+                aria-label={[row.label, row.detail, share].filter(Boolean).join(', ')}
+                className="flex min-h-[44px] w-full items-center gap-2 rounded-md py-1 text-start text-[13px] text-white hover:bg-white/5 focus-visible:ring-2">
+                <i aria-hidden="true" className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ backgroundColor: row.color }} />
+                <span className="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-x-2">
+                  <span className="min-w-0 break-words">{row.label}</span>
+                  <span className="flex min-w-0 flex-wrap items-baseline gap-x-2 tabular-nums">
+                    <bdi className="break-all font-semibold">{row.value}</bdi>
+                    {share && <bdi dir="ltr" className="text-xs text-zinc-400">{share}</bdi>}
+                  </span>
+                </span>
+              </button>
+            </li>
+          );
+        })}
       </ul>
     </div>
   );
@@ -216,7 +263,7 @@ function Overview({ data, previous, compare, onCompare, onSource }: {
   onSource: (s: EarningSource) => void;
 }) {
   const { t, i18n } = useTranslation();
-  const locale = i18n.language || 'en';
+  const locale = earningsLocale(i18n.language);
   const perDay = data.range.days > 0 ? data.totals.net / data.range.days : 0;
   return (
     <>
@@ -245,14 +292,14 @@ function Overview({ data, previous, compare, onCompare, onSource }: {
           />
         </div>
       </PageSection>
+      <PageSection title={t('earnings.whereFrom', 'Where it came from')}>
+        <SourceMix data={data} onPick={onSource} />
+      </PageSection>
       <PageSection
         title={data.granularity === 'month' ? t('earnings.byMonth', 'Net per month') : t('earnings.byDay', 'Net per day')}
         action={data.previousRange ? <CompareToggle on={compare} onChange={onCompare} /> : undefined}
       >
         <Chart data={data} previous={compare ? previous : null} locale={locale} />
-      </PageSection>
-      <PageSection title={t('earnings.whereFrom', 'Where it came from')}>
-        <SourceMix data={data} onPick={onSource} />
       </PageSection>
     </>
   );
@@ -260,7 +307,7 @@ function Overview({ data, previous, compare, onCompare, onSource }: {
 
 function Sources({ data, onSource }: { data: EarningsSummary; onSource: (s: EarningSource) => void }) {
   const { t, i18n } = useTranslation();
-  const locale = i18n.language || 'en';
+  const locale = earningsLocale(i18n.language);
   const rows = [...data.sources].sort((a, b) => b.gross - a.gross || EARNING_SOURCES.indexOf(a.source) - EARNING_SOURCES.indexOf(b.source));
   return (
     <PageSection flush title={t('earnings.allSources', 'Every income source')}>
@@ -295,7 +342,7 @@ function Sources({ data, onSource }: { data: EarningsSummary; onSource: (s: Earn
 
 function Posts({ data }: { data: EarningsSummary }) {
   const { t, i18n } = useTranslation();
-  const locale = i18n.language || 'en';
+  const locale = earningsLocale(i18n.language);
   if (!data.topContent.length) {
     return <PageEmpty icon="stats" title={t('earnings.postsEmpty', 'No post earned in this range yet')} />;
   }
@@ -339,7 +386,7 @@ function Posts({ data }: { data: EarningsSummary }) {
 
 function TxRow({ tx }: { tx: EarningsTx }) {
   const { t, i18n } = useTranslation();
-  const locale = i18n.language || 'en';
+  const locale = earningsLocale(i18n.language);
   const [open, setOpen] = useState(false);
   const who = tx.from ? personHandle(tx.from, personName(tx.from)) : null;
   const what = [tx.post?.name || tx.note, who].filter(Boolean).join(' · ');
@@ -455,6 +502,7 @@ function Audience({ tz }: { tz: string }) {
 
 export default function EarningsPage() {
   const { t, i18n } = useTranslation();
+  const locale = earningsLocale(i18n.language);
   const navigate = useNavigate();
   const { walletAddress, connect } = useAuth();
   const signedIn = !!walletAddress;
@@ -550,7 +598,7 @@ export default function EarningsPage() {
                   <div className="flex items-center justify-between gap-3">
                     <p className="min-w-0 truncate text-[12px] text-zinc-400">
                       {data?.previousRange
-                        ? t('earnings.comparedWith', { defaultValue: 'Compared with {{from}} – {{to}}', from: shortDay(data.previousRange.from, i18n.language), to: shortDay(data.previousRange.to, i18n.language) })
+                        ? t('earnings.comparedWith', { defaultValue: 'Compared with {{from}} – {{to}}', from: shortDay(data.previousRange.from, locale), to: shortDay(data.previousRange.to, locale) })
                         : data?.range.all ? t('earnings.sinceStart', 'Everything since your first payment') : ''}
                     </p>
                     <KitButton variant="quiet" onClick={() => void exportCsv()} disabled={exporting || !data} className="shrink-0">
