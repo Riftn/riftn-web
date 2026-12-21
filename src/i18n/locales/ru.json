@@ -6,7 +6,7 @@
     "resetTheme": "Сбросить к цвету темы"
   },
   "composerKit": {
-    "discardMoment": "Отменить этот момент?",
+    "discardMoment": "Удалить эту историю?",
     "days": "Дни",
     "hours": "Часы"
   },

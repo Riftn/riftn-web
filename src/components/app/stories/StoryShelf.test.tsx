@@ -46,7 +46,7 @@ vi.mock('@/hooks/use-story-shelf', () => ({
 // race a cold import against findByRole's one-second wait on slow machines.
 beforeAll(() => import('./ActivityShelfMenu'));
 
-it('keeps Create, names and activity icons up to six on phones, then faces only', () => {
+it('keeps names and activity icons up to six on phones, then faces only with Create kept', () => {
   prefs.storiesEnabled = true;
   prefs.extra = 4;
   try {
@@ -59,7 +59,7 @@ it('keeps Create, names and activity icons up to six on phones, then faces only'
     prefs.extra = 5;
     view.rerender(<StoryShelf />);
     expect(row()).toHaveAttribute('data-avatars-only');
-    expect(row().querySelector('[data-kind="create"]')).toBeNull();
+    expect(row().querySelector('[data-kind="create"]')).not.toBeNull();
     expect(screen.getByRole('button', { name: '@creator' })).toBeTruthy();
   } finally {
     prefs.extra = 0;

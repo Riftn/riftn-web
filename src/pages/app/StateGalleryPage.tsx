@@ -2954,7 +2954,7 @@ function ShareToMomentGallery() {
   return (
     <AuthContext.Provider value={GALLERY_AUTH}>
     <section data-page-bento data-share-to-moment-gallery className="mb-5 rounded-3xl border border-white/10 bg-white/[0.04] p-4">
-      <h2 className="mb-3 text-sm font-semibold">MOMENTS · {t('stories.shareToMoment', 'Share to Moment')}</h2>
+      <h2 className="mb-3 text-sm font-semibold">MOMENTS · {t('stories.shareToMoment', 'Share to Story')}</h2>
       {/* Your own post, and someone else's public post: both offer the row. */}
       <div className="flex flex-wrap gap-3">
         <div data-keep-dark data-share-to-moment-own className="w-full max-w-[360px] rounded-2xl bg-zinc-900/90 p-2 flex flex-col gap-1">

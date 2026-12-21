@@ -6,7 +6,7 @@
     "resetTheme": "恢復為主題預設"
   },
   "composerKit": {
-    "discardMoment": "要捨棄這個瞬間嗎？",
+    "discardMoment": "要捨棄這則限時動態嗎？",
     "days": "天",
     "hours": "小時"
   },

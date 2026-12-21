@@ -212,7 +212,7 @@ export function FilterMaker({ draft, onChange, onSaved, onCancel }: {
         <input type="range" min={0} max={100} step={1} value={draft.vignette} onChange={e => set({ vignette: Number(e.target.value) })} className="flex-1 accent-white" />
       </label>
       <div className="flex flex-col gap-2">
-        <span className="text-[13px] text-white/85">{t('madeFilters.frame', { defaultValue: 'Frame (a picture laid over the whole Moment)' })}</span>
+        <span className="text-[13px] text-white/85">{t('madeFilters.frame', { defaultValue: 'Frame (a picture laid over the whole Story)' })}</span>
         <div className="flex gap-2">
           <button type="button" data-sc-chip data-st-dark-glass onClick={() => fileRef.current?.click()}>
             <ImagePlus className="size-4" />{draft.frameUrl ? t('madeFilters.changeFrame', { defaultValue: 'Change frame' }) : t('madeFilters.addFrame', { defaultValue: 'Add a frame' })}

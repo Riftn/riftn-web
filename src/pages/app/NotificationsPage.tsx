@@ -2119,7 +2119,7 @@ export const NotificationItem = memo(function NotificationItem({
           onClick={(e) => { e.stopPropagation(); markEngaged(); }}
           className="shrink-0 self-center rounded-md px-2 py-1 text-sm font-medium text-foreground hover:bg-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring"
         >
-          {t('stories.watchOriginal', { defaultValue: 'Watch original moment' })}
+          {t('stories.watchOriginal', { defaultValue: 'Watch original story' })}
         </Link>
       )}
 

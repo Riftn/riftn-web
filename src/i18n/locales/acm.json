@@ -6,7 +6,7 @@
     "resetTheme": "إعادة إلى لون المظهر الافتراضي"
   },
   "composerKit": {
-    "discardMoment": "تتجاهل هاي اللحظة؟",
+    "discardMoment": "تحذف هاي السالفة؟",
     "days": "أيام",
     "hours": "ساعات"
   },

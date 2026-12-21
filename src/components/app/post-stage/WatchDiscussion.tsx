@@ -5,12 +5,14 @@ interface Props {
   open: boolean;
   label: string;
   streamKey?: string;
+  /** Feed cards: sit beside the picture or not at all, never under the rail. */
+  inlineOnly?: boolean;
   children: ReactNode;
 }
 
 // Keep the room and its draft in the post. Only the space reserved for the
 // room changes when metadata arrives or the desktop columns resize.
-export function WatchDiscussion({ open, label, streamKey, children }: Props) {
+export function WatchDiscussion({ open, label, streamKey, inlineOnly = false, children }: Props) {
   const anchor = useRef<HTMLDivElement>(null);
 
   useLayoutEffect(() => {
@@ -44,20 +46,21 @@ export function WatchDiscussion({ open, label, streamKey, children }: Props) {
       const origin = body.getBoundingClientRect();
       // A tall clip on the post page is never shorter than the same clip in
       // the feed (75% of the screen), and its controls sit on the picture.
-      const tall = !stream && portrait && !!picture && !!frame?.hasAttribute('data-watch-aspect');
+      let tall = !stream && portrait && !!picture && !!frame?.hasAttribute('data-watch-aspect');
       const screen = window.innerHeight;
-      const tallHeight = tall
+      let tallHeight = tall
         ? Math.floor(Math.min(origin.width / ratio, Math.max(screen * 0.75, Math.min(screen * 0.8, Math.max(288, screen - 240)))))
         : 0;
       const pictureHeight = tall ? tallHeight : picture?.getBoundingClientRect().height ?? 0;
       const width = Math.ceil(pictureHeight * ratio);
       const inline = !!picture && portrait && pictureHeight >= 280 && origin.width - width - gap >= 256;
+      if (inlineOnly && !inline) { tall = false; tallHeight = 0; }
       const split = stream && portrait && !frame?.hasAttribute('data-live-fullscreen');
       // Preserve the middle column. If both halves fit, the usual right
       // panels stay visible. Otherwise the same card extends under search.
       const railWidth = rail?.getBoundingClientRect().width ?? 0;
       // Keep the player width when chat closes, but return the sidebar.
-      const extend = !inline && railWidth > 0 && (!split || origin.width < 560);
+      const extend = !inlineOnly && !inline && railWidth > 0 && (!split || origin.width < 560);
       const joined = open && extend;
       const extra = extend ? Math.max(0, railWidth - 4) : 0;
 
@@ -129,7 +132,7 @@ export function WatchDiscussion({ open, label, streamKey, children }: Props) {
       body.style.removeProperty('--watch-picture-width');
       body.style.removeProperty('--watch-stream-ratio');
     };
-  }, [open, streamKey]);
+  }, [open, streamKey, inlineOnly]);
 
   return (
     <div data-watch-anchor ref={anchor} onClick={event => event.stopPropagation()}>

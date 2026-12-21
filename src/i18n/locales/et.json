@@ -6,7 +6,7 @@
     "resetTheme": "Lähtesta teema vaikeväärtusele"
   },
   "composerKit": {
-    "discardMoment": "Kas loobuda sellest hetkest?",
+    "discardMoment": "Kas loobuda selle loo kirjutamisest?",
     "days": "Päevad",
     "hours": "Tunnid"
   },

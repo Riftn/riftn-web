@@ -60,6 +60,8 @@ export interface LiveNowItem {
   badgeLock?: BadgeLock | null;
   /** Views of the associated post (streams only). */
   views?: number;
+  /** HLS ladder of an on-air stream, for playing it in the Moments viewer. */
+  playbackUrls?: string[];
 }
 
 /**
@@ -158,6 +160,7 @@ export function useLiveNowItems(): { items: LiveNowItem[]; open: (item: LiveNowI
           badgeBalance: stream.creatorBadgeBalance ?? null,
           badgeLock: (raw as any).account?.hideBadgeAndBalance ? null : parseBadgeLock((raw as any).account?.badgeLock),
           views: raw.postViews,
+          playbackUrls: (stream.playbackUrls || [stream.playbackUrl]).filter((url): url is string => !!url),
         });
       });
     });

@@ -165,7 +165,7 @@
   }
 
   /* Wide feeds have deliberately disabled their right column. */
-  [data-no-right-rail] [data-watch-body]:not([data-watch-inline], [data-watch-split]) > [data-watch-anchor]:has(> :not([hidden])) {
+  [data-no-right-rail] [data-watch-body]:not([data-watch-inline], [data-watch-split], [data-watch-feed]) > [data-watch-anchor]:has(> :not([hidden])) {
     display: block;
     height: min(70dvh, 38rem);
     margin-top: 1rem;

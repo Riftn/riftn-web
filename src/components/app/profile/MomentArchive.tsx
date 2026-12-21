@@ -55,7 +55,7 @@ function OwnArchive({ address }: { address: string }) {
     onError: () => toast.error(t('stories.archiveCoverFailed', { defaultValue: "Couldn't save the cover. Try again." })),
   });
   if (!cover.data?.hasItems) return null;
-  const title = t('stories.momentArchive', { defaultValue: 'Moment archive' });
+  const title = t('stories.momentArchive', { defaultValue: 'Story archive' });
 
   return (
     <section className="mt-3" data-moment-archive>
@@ -87,7 +87,7 @@ function OwnArchive({ address }: { address: string }) {
       </div>
       {open && picking && (
         <p className="mt-2 text-xs opacity-80" role="status">
-          {t('stories.pickCoverHint', { defaultValue: 'Tap a moment to use it as your cover.' })}
+          {t('stories.pickCoverHint', { defaultValue: 'Tap a story to use it as your cover.' })}
           {cover.data?.picked && (
             <button type="button" className="ml-2 font-semibold underline" disabled={pick.isPending} onClick={() => pick.mutate(null)}>
               {t('stories.useNewestCover', { defaultValue: 'Use newest' })}

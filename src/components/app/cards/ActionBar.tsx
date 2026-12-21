@@ -1109,7 +1109,7 @@ export function ActionBar({
           }}
         >
           <MomentAdd />
-          {_copy('stories.shareToMoment', 'Share to Moment')}
+          {_copy('stories.shareToMoment', 'Share to Story')}
         </Button>
       )}
       {onSeeEngagements && (

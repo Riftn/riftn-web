@@ -7937,3 +7937,8 @@ html[data-theme="immersive"][data-system-tone="light"] :is([data-keep-dark], [da
 @media (width < 1024px) {
   html[data-theme="immersive"] :is([data-immersive-header], [data-im-guide]) { display: none !important; }
 }
+
+/* Live hearts glow in the theme's own colour. Red where a theme sets none. */
+html[data-theme="system"][data-system-tone="dark"] { --live-heart-glow: 255 255 255; }
+html[data-theme="hazy"] { --live-heart-glow: 163 145 252; }
+html[data-theme="osaka"] { --live-heart-glow: 255 111 177; }

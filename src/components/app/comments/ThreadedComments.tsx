@@ -23,6 +23,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { Languages, Loader2, Square, Undo2 } from "lucide-react";
 import X from "@/components/ui/cut-icons/close";
 import Paperclip from '@/components/ui/cut-icons/attach';
+import Plus from '@/components/ui/cut-icons/add';
 import Mic from "@/components/ui/cut-icons/mic";
 
 import { useComposeTranslate } from '@/hooks/use-compose-translate';
@@ -67,6 +68,7 @@ import {
 import { profilePath } from '@/lib/profile-path';
 import { personName, personHandle } from '@/lib/person-name';
 import { dropReplyMention } from '@/lib/reply-mention';
+import { foldPhotoFollowUps } from '@/lib/comment-photo-groups';
 
 /** The Requests reply box's own Translate language (English unless changed). */
 const REQUESTS_TRANSLATE_TO_KEY = 'riftn.requests.translateTo';
@@ -309,11 +311,28 @@ export function ThreadedComments<C extends ThreadedComment>({
   const byIdRef = useRef(byId);
   byIdRef.current = byId;
 
+  // Photos sent together were saved one row each; they show as one comment
+  // with one grid (lib/comment-photo-groups).
+  const folded = useMemo(() => foldPhotoFollowUps(threads ?? []), [threads]);
+  const foldedPhotos = folded.photos;
+  const foldedPhotosRef = useRef(foldedPhotos);
+  foldedPhotosRef.current = foldedPhotos;
+
   const shaped = useMemo(() => {
     const map = new Map<string, Comment>();
-    for (const [id, comment] of byId) map.set(id, toPostComment(comment));
+    for (const [id, comment] of byId) {
+      const row = toPostComment(comment);
+      const extras = foldedPhotos.get(id);
+      if (extras && row.imageUrl) row.photoUrls = [row.imageUrl, ...extras.map((extra) => extra.media_url as string)];
+      map.set(id, row);
+    }
     return map;
-  }, [byId]);
+  }, [byId, foldedPhotos]);
+  /** Deleting a comment takes the photos that were sent with it too. */
+  const deleteWithPhotos = useCallback((comment: C) => {
+    onDelete(comment);
+    for (const extra of foldedPhotosRef.current.get(comment.id) ?? []) onDelete(extra);
+  }, [onDelete]);
 
   // A thread holding the linked comment opens itself, or the row the
   // notification was about would sit behind "Show N more replies".
@@ -381,8 +400,8 @@ export function ThreadedComments<C extends ThreadedComment>({
     const comment = byIdRef.current.get(id);
     if (!comment) return;
     if (askDelete) setPendingDelete(comment);
-    else onDelete(comment);
-  }, [askDelete, onDelete]);
+    else deleteWithPhotos(comment);
+  }, [askDelete, deleteWithPhotos]);
 
   const handleUserPress = useCallback((username: string) => {
     navigate(profilePath(username.replace(/^@/, '')));
@@ -430,6 +449,10 @@ export function ThreadedComments<C extends ThreadedComment>({
    */
   const imageRoom = maxImages - (attachment ? 1 : 0) - extraImages.length;
   const canAddImages = maxImages > 1 && imageRoom > 0 && (!attachment || attachment.type === 'image');
+  const photoCount = (attachment ? 1 : 0) + extraImages.length;
+  /** Photos (or a first photo on its way up) show as the tile row, not the single-file box. */
+  const photoStrip = maxImages > 1 && !recording && !transcribing
+    && (attachment ? attachment.type === 'image' : uploading);
   const attachFiles = useCallback(async (list: FileList | File[] | null | undefined) => {
     const files = Array.from(list ?? []);
     const photos = files.filter((file) => commentAttachmentKind(file) === 'image' && file.type !== 'image/gif');
@@ -565,7 +588,7 @@ export function ThreadedComments<C extends ThreadedComment>({
       });
   };
 
-  const totalComments = countThreadComments(threads);
+  const totalComments = countThreadComments(folded.threads);
   const canSend = (!!text.trim() || !!attachment) && !submitting && !uploading && !recording && !transcribing && !translator.busy;
 
   const rowFor = (comment: C, extra: { isReply?: boolean; threadLineAbove?: boolean; threadLineBelow?: boolean }) => {
@@ -622,7 +645,7 @@ export function ThreadedComments<C extends ThreadedComment>({
         </div>
       ) : totalComments > 0 ? (
         <div ref={listRef} className={cn('mb-2 overflow-y-auto scrollbar-invisible', listMaxHeightClass)}>
-          {(threads ?? []).map((thread) => {
+          {folded.threads.map((thread) => {
             const isExpanded = expanded.has(thread.comment.id);
             const shown = isExpanded ? thread.replies : thread.replies.slice(0, VISIBLE_REPLIES);
             const hidden = thread.replies.length - shown.length;
@@ -689,7 +712,85 @@ export function ThreadedComments<C extends ThreadedComment>({
       {editingPhoto && attachment?.photo && (
         <CommentPhotoEditor source={attachment.photo} onClose={() => setEditingPhoto(false)} onDone={(edit) => { void applyPhotoEdit(edit); }} />
       )}
-      {(attachment || uploading || recording || transcribing) && (
+      {photoStrip ? (
+        // Several photos: one row of even square tiles, each with the same
+        // corner X, then a + tile with the count while there is room.
+        <div
+          data-comment-attachment
+          data-comment-photo-strip
+          className="mb-2 flex max-w-full items-center gap-2 overflow-x-auto scrollbar-invisible"
+        >
+          {attachment && (
+            <span className="relative h-14 w-14 shrink-0 sm:h-16 sm:w-16" data-comment-photo-tile>
+              {attachment.photo ? (
+                <button
+                  type="button"
+                  onClick={() => setEditingPhoto(true)}
+                  aria-label={editPhotoLabel}
+                  title={editPhotoLabel}
+                  data-comment-photo-edit
+                  className="relative block h-full w-full overflow-hidden rounded-lg"
+                >
+                  <img src={attachment.preview} alt="" className="h-full w-full object-cover" />
+                  <EditPhotoBadge />
+                </button>
+              ) : (
+                <img src={attachment.preview} alt="" className="h-full w-full rounded-lg object-cover" />
+              )}
+              <button
+                type="button"
+                onClick={() => {
+                  // The next queued photo moves up into the main slot.
+                  setAttachment(extraImages[0] ?? null);
+                  setExtraImages((current) => current.slice(1));
+                }}
+                disabled={uploading}
+                data-keep-dark
+                className="absolute right-1 top-1 flex h-5 w-5 items-center justify-center rounded-full bg-black/70 text-white disabled:opacity-45"
+                aria-label={t('common.remove')}
+              >
+                <X className="w-3 h-3" />
+              </button>
+            </span>
+          )}
+          {extraImages.map((extra) => (
+            <span key={extra.url} className="relative h-14 w-14 shrink-0 sm:h-16 sm:w-16" data-comment-photo-tile data-comment-extra-photo>
+              <img src={extra.preview} alt="" className="h-full w-full rounded-lg object-cover" />
+              <button
+                type="button"
+                onClick={() => setExtraImages((current) => current.filter((item) => item.url !== extra.url))}
+                disabled={uploading}
+                data-keep-dark
+                className="absolute right-1 top-1 flex h-5 w-5 items-center justify-center rounded-full bg-black/70 text-white disabled:opacity-45"
+                aria-label={t('common.remove')}
+              >
+                <X className="w-3 h-3" />
+              </button>
+            </span>
+          ))}
+          {uploading ? (
+            <span
+              role="status"
+              aria-label={t('toasts.uploading')}
+              className="flex h-14 w-14 shrink-0 items-center justify-center rounded-lg border border-white/[0.12] sm:h-16 sm:w-16 bg-white/[0.05] text-zinc-400"
+            >
+              <Loader2 className="w-4 h-4 animate-spin" />
+            </span>
+          ) : canAddImages && (
+            <button
+              type="button"
+              onClick={() => fileInputRef.current?.click()}
+              data-comment-photo-add
+              className="flex h-14 w-14 shrink-0 flex-col items-center sm:h-16 sm:w-16 justify-center gap-0.5 rounded-lg border border-dashed border-white/20 text-zinc-400 [@media(hover:hover)]:hover:text-white [@media(hover:hover)]:hover:border-white/40 transition-colors"
+              aria-label={t('comments.attachMedia')}
+            >
+              <Plus className="w-4 h-4" />
+              {/* exact-number: "3/6" photos picked of the cap */}
+              <span className="text-[11px] font-semibold tabular-nums leading-none">{`${photoCount}/${maxImages}`}</span>
+            </button>
+          )}
+        </div>
+      ) : (attachment || uploading || recording || transcribing) && (
         <div className="relative mb-2 inline-flex max-w-full items-center gap-2 overflow-x-auto rounded-xl border border-white/10 bg-white/5 p-1.5" data-comment-attachment>
           {uploading ? (
             <span className="flex items-center gap-2 px-2 py-1 text-xs text-zinc-400">
@@ -738,20 +839,6 @@ export function ThreadedComments<C extends ThreadedComment>({
               <X className="w-3 h-3" />
             </button>
           )}
-          {extraImages.map((extra) => (
-            <span key={extra.url} className="relative shrink-0" data-comment-extra-photo>
-              <img src={extra.preview} alt="" className="h-16 max-w-[120px] rounded-lg object-cover" />
-              <button
-                type="button"
-                onClick={() => setExtraImages((current) => current.filter((item) => item.url !== extra.url))}
-                data-keep-dark
-                className="absolute right-1 top-1 flex h-5 w-5 items-center justify-center rounded-full bg-black/60 text-white"
-                aria-label={t('common.remove')}
-              >
-                <X className="w-3 h-3" />
-              </button>
-            </span>
-          ))}
         </div>
       )}
 
@@ -948,7 +1035,7 @@ export function ThreadedComments<C extends ThreadedComment>({
               <AlertDialogAction
                 className="bg-red-500/80 text-white hover:bg-red-500"
                 onClick={() => {
-                  if (pendingDelete) onDelete(pendingDelete);
+                  if (pendingDelete) deleteWithPhotos(pendingDelete);
                   setPendingDelete(null);
                 }}
               >

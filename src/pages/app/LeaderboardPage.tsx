@@ -44,6 +44,7 @@ import { isLightChoice } from '@/lib/theme-light';
 import { cn } from '@/lib/utils';
 import { useAuthPrompt, AuthPrompt } from '@/components/app/AuthPrompt';
 import { LeaderboardUserAvatar } from '@/components/app/LeaderboardUserAvatar';
+import { apiCall } from '@/lib/api/dehub/core';
 import { getLeaderboard, type LeaderboardSortMode, type LeaderboardEntry, type LeaderboardPeriod } from '@/lib/api/dehub';
 import { dehubAuthHeaders } from '@/lib/ai-invoke';
 import { getAffiliateLeaderboard, getAffiliateLinkViewsLeaderboard, type AffiliateLeaderboardEntry } from '@/lib/api/affiliate-leaderboard';
@@ -200,6 +201,11 @@ export default function LeaderboardPage() {
           toast.info(result.reason || t('leaderboard.balanceTooLow', { balance: (result.balance as number).toLocaleString() }));
         }
 
+        // The live board ranks on the API's balance, so ask the API to
+        // re-read this wallet as well. Best effort: the cache write above
+        // already succeeded.
+        await apiCall(`/api/badge/refresh/${walletAddress}`, { method: 'POST' }).catch(() => undefined);
+
         // Refetch leaderboard data
         queryClient.invalidateQueries({ queryKey: ['leaderboard'] });
 
@@ -225,7 +231,7 @@ export default function LeaderboardPage() {
   const { data, isLoading, error } = useQuery({
     queryKey: ['leaderboard', apiSortMode, timePeriod, apiSortMode === 'likes' ? metric : null],
     queryFn: () => getLeaderboard(apiSortMode, timePeriod, metric),
-    staleTime: apiSortMode === 'followers' ? 0 : 5 * 60_000,
+    staleTime: apiSortMode === 'followers' ? 0 : timePeriod === 'all' || apiSortMode === 'likes' ? 60_000 : 5 * 60_000,
     gcTime: 2 * 60 * 60 * 1000,
     refetchOnMount: true,
     // Focus-refetch only while the leaderboard is actually on screen — an
@@ -234,9 +240,12 @@ export default function LeaderboardPage() {
     refetchOnWindowFocus: isLeaderboardRouteActive,
     // Route-gated background refresh so revisits see fresh ranks even
     // without a focus change (restarts on return because the gate is
-    // reactive route state). The cache row is rebuilt on a schedule, so
-    // polling faster than this only re-reads the same row.
-    refetchInterval: isLeaderboardRouteActive ? (apiSortMode === 'followers' ? 60_000 : 15 * 60_000) : false,
+    // reactive route state). All-time and audience boards come from the API,
+    // which rebuilds each board once a minute; period boards are a daily
+    // cache row, so polling those faster only re-reads the same row.
+    refetchInterval: isLeaderboardRouteActive
+      ? (apiSortMode === 'followers' || timePeriod === 'all' || apiSortMode === 'likes' ? 60_000 : 15 * 60_000)
+      : false,
     placeholderData: undefined,
     enabled: !isAffiliates,
   });

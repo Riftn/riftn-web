@@ -6,7 +6,7 @@
     "resetTheme": "Nulstil til temaets standard"
   },
   "composerKit": {
-    "discardMoment": "Kassér dette øjeblik?",
+    "discardMoment": "Kassér denne story?",
     "days": "Dage",
     "hours": "Timer"
   },

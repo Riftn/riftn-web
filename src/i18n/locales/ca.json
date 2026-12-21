@@ -6,7 +6,7 @@
     "resetTheme": "Restableix el valor per defecte del tema"
   },
   "composerKit": {
-    "discardMoment": "Vols descartar aquest moment?",
+    "discardMoment": "Descartar aquesta història?",
     "days": "Dies",
     "hours": "Hores"
   },

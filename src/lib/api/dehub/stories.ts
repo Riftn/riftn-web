@@ -91,6 +91,8 @@ export interface StoryItem {
   hiddenByReports?: boolean;
   error?: string | null;
   expired?: boolean;
+  /** Not a Moment: a live, stage, lobby, replay, mint, event or post shown in the viewer. */
+  activity?: import('@/components/app/stories/activity-play').ActivityPlay;
 }
 
 export interface ShelfEntry {

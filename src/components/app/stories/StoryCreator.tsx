@@ -75,7 +75,7 @@ export function StoryCreator({ onClose, remixSource, postTokenId, postImageIndex
   });
   const [media, setMedia] = useState<Media | null>(null);
   const remixLabel = remixSource
-    ? t('stories.remixing', { name: remixSource.name, defaultValue: "Remixing {{name}}'s moment" })
+    ? t('stories.remixing', { name: remixSource.name, defaultValue: "Remixing {{name}}'s story" })
     : undefined;
   // Shared from a post: Back asks before throwing the moment away, and there is no X.
   const [confirmDiscard, setConfirmDiscard] = useState(false);
@@ -90,10 +90,10 @@ export function StoryCreator({ onClose, remixSource, postTokenId, postImageIndex
         if (!alive) return;
         const reason = err instanceof PostMomentError ? err.reason : 'load';
         toast.error(reason === 'gated'
-          ? t('stories.postNotPublic', { defaultValue: 'Only public posts can be shared to a Moment.' })
+          ? t('stories.postNotPublic', { defaultValue: 'Only public posts can be shared to a Story.' })
           : reason === 'kind'
-            ? t('stories.postNotMedia', { defaultValue: 'Only photo and video posts can be shared to a Moment.' })
-            : t('stories.couldNotPrepare', { defaultValue: "Couldn't get your moment ready. Try again." }));
+            ? t('stories.postNotMedia', { defaultValue: 'Only photo and video posts can be shared to a Story.' })
+            : t('stories.couldNotPrepare', { defaultValue: "Couldn't get your story ready. Try again." }));
         onClose();
       });
     return () => { alive = false; };
@@ -105,7 +105,7 @@ export function StoryCreator({ onClose, remixSource, postTokenId, postImageIndex
   }, []);
 
   const body = (
-    <div data-stories data-story-creator data-keep-dark role="dialog" aria-modal="true" aria-label={remixLabel ?? (postTokenId != null ? t('stories.shareToMoment', { defaultValue: 'Share to Moment' }) : t('stories.newMoment', { defaultValue: 'New moment' }))}>
+    <div data-stories data-story-creator data-keep-dark role="dialog" aria-modal="true" aria-label={remixLabel ?? (postTokenId != null ? t('stories.shareToMoment', { defaultValue: 'Share to Story' }) : t('stories.newMoment', { defaultValue: 'New story' }))}>
       {media ? (
         <Editor
           media={media}
@@ -134,7 +134,7 @@ export function StoryCreator({ onClose, remixSource, postTokenId, postImageIndex
       <AlertDialog open={confirmDiscard} onOpenChange={setConfirmDiscard}>
         <AlertDialogContent className="z-[2147482300]" overlayClassName="z-[2147482200]" data-moment-discard>
           <AlertDialogHeader>
-            <AlertDialogTitle>{t('composerKit.discardMoment', { defaultValue: 'Discard this moment?' })}</AlertDialogTitle>
+            <AlertDialogTitle>{t('composerKit.discardMoment', { defaultValue: 'Discard this story?' })}</AlertDialogTitle>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>{t('profile.ownerQueue.keepEditing', { defaultValue: 'Keep editing' })}</AlertDialogCancel>
@@ -659,7 +659,7 @@ function Editor({ media, onBack, onClose, showClose = true, onShared, remixSourc
       songAudio.current?.pause();
       onClose();
     } catch {
-      toast.error(t('stories.couldNotPrepare', { defaultValue: "Couldn't get your moment ready. Try again." }));
+      toast.error(t('stories.couldNotPrepare', { defaultValue: "Couldn't get your story ready. Try again." }));
       setBusy(false);
     }
   }, [busy, audience, allowReplies, audiencePeople, restrictPeople, audienceBlocked, customLifetime, lifetime, layers, song, media, edit, muted, drew, trim, photoSeconds, customPhotoDuration, remixSourceId, onShared, onClose, look, backdrop, outputHeight, postFill, madeFilter, t]);
