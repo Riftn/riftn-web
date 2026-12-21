@@ -192,6 +192,12 @@ function bannerSize(src) {
   if (!src || !src.startsWith('/')) return null;
   let buf;
   try { buf = fs.readFileSync(path.join(PUBLIC, decodeURIComponent(src.split('?')[0]))); } catch { return null; }
+  if (src.endsWith('.svg')) {
+    const root = buf.toString('utf8', 0, 512).match(/<svg\b[^>]*>/)?.[0];
+    const width = Number(root?.match(/\swidth="(\d+)"/)?.[1]);
+    const height = Number(root?.match(/\sheight="(\d+)"/)?.[1]);
+    return width > 0 && height > 0 ? { width, height } : null;
+  }
   if (buf.length > 24 && buf.readUInt32BE(0) === 0x89504e47) {
     return { width: buf.readUInt32BE(16), height: buf.readUInt32BE(20) };
   }

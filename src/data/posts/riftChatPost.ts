@@ -159,8 +159,8 @@ On Saturday morning, count three things. How many new people found you? How much
 [Start your first community on Riftn](https://riftn.com/)
 
 *Compared on 20 December 2026. Rift Chat specifications and prices come from its published plans and feature guide. Riftn limits refer to the indicated surfaces. Video quality depends on the device and connection.*`,
-  bannerImage: '/media/creator-guides/how-to-reward-livestream-viewers-who-come-back-next-week-cover.jpg',
-  bannerImageAlt: 'The Next Show — a chrome calendar and play button for a returning live audience',
+  bannerImage: '/media/creator-guides/riftn-vs-rift-chat-cover.svg',
+  bannerImageAlt: 'Riftn vs Rift Chat — a silver stage microphone for a Friday night show',
   author: { name: 'Riftn Team' },
   publishedAt: '2026-12-21T04:07:00.000Z',
   updatedAt: '2026-12-21T04:07:00.000Z',
