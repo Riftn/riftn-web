@@ -41,11 +41,13 @@ jobs:
           node scripts/generate-blog-manifest.mjs
           node scripts/build-seo-i18n.mjs
           version=$(node -p "require('./src/i18n/public-locales.json').version")
-          git diff --diff-filter=ACMRT --name-only -z > /tmp/generated-blog-files
-          git ls-files --others --exclude-standard -z -- public/blog-content/ >> /tmp/generated-blog-files
-          tar -czf /tmp/blog-locale-assets.tar.gz --null -T /tmp/generated-blog-files "public/locale-pages/$version"
+          git add -A -- public/locale-pages public/blog-content public/blog-manifest.json public/seo-i18n.json public/sitemap-static.xml public/sitemap-guides.xml public/rss.xml src/data/blog-metadata.generated.ts src/components/blog/content/figureSizes.generated.ts src/i18n/public-locales.json
+          git diff --cached --stat --stat-count=12
+          git diff --cached --binary --full-index --find-renames=100% > /tmp/blog-locale-assets.patch
+          test -s /tmp/blog-locale-assets.patch
       - uses: actions/upload-artifact@v4
         with:
           name: blog-locale-assets
-          path: /tmp/blog-locale-assets.tar.gz
+          path: /tmp/blog-locale-assets.patch
+          retention-days: 1
       - run: pnpm build
