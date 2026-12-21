@@ -422,7 +422,13 @@ export function LivePostChat({ tokenId, streamId: liveStreamId, totalViews, isOf
   // Joins and gifts, as the app's chat has always drawn them: a row with the
   // viewer's face and name, then what they did. They used to be a bare grey
   // line with no avatar, and gifts were not in the chat at all.
-  const moments = useStreamChatJoins(liveStreamId, isOffline);
+  const allMoments = useStreamChatJoins(liveStreamId, isOffline);
+  // After the stream, arrivals and tap tallies are noise around what people
+  // said: a replay keeps only the messages, gifts and follows.
+  const moments = useMemo(
+    () => (isOffline ? allMoments.filter((m) => m.type !== 'join' && m.type !== 'reaction') : allMoments),
+    [allMoments, isOffline],
+  );
   // Built once per change of the lines, not on every render: typing a single
   // letter used to re-sort the whole room.
   const momentById = useMemo(() => new Map(moments.map((m) => [`system:${m.id}`, m])), [moments]);
@@ -940,7 +946,7 @@ export function LivePostChat({ tokenId, streamId: liveStreamId, totalViews, isOf
         <div className="flex min-w-0 items-center gap-2">
           {!watchPanel && <MessageSquare className="w-4 h-4 text-zinc-400" />}
           {!watchPanel && <h3 className="font-semibold text-white text-sm">{_copy("copy.c4ea7311107b", { defaultValue: "Live Chat" })}</h3>}
-          {isOffline && (
+          {isOffline && !watchPanel && (
             <span className="text-xs text-zinc-500 px-2 py-0.5 rounded-full bg-zinc-800">{_copy("copy.a1794783aab7", { defaultValue: "Offline" })}</span>
           )}
         </div>
@@ -1278,7 +1284,8 @@ export function LivePostChat({ tokenId, streamId: liveStreamId, totalViews, isOf
       />
 
       {/* Input */}
-      <div className={overlay ? '' : 'pt-2'}>
+      {/* Nothing to type into once the stream is over: no dead box under a replay. */}
+      <div className={cn(overlay ? '' : 'pt-2', isOffline && !overlay && 'hidden')}>
         {!isOffline && (
           <StreamBotCommands
             tokenId={tokenId}
