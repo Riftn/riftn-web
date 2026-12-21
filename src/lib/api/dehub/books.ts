@@ -111,6 +111,7 @@ export interface Highlight {
 export interface ChapterRead {
   book: Book;
   chapter: {
+    pencilEdition?: string;
     no: number;
     title: string;
     words: number;

@@ -9,6 +9,7 @@
  */
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactElement } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
+import { PencilReader } from './PencilReader';
 import { toast } from 'sonner';
 import { ChevronLeft, ChevronRight, Globe, Lock, MessageCircle, Quote, Share2, StickyNote, Type } from 'lucide-react';
 import { SEOHead } from '@/components/SEOHead';
@@ -327,6 +328,7 @@ export default function BookReaderPage() {
                 <p className="text-[13px] font-semibold uppercase tracking-wide" style={muted ?? { color: 'rgb(161 161 170)' }}>{book?.title}</p>
                 <h1 className="mt-1 text-[26px] font-bold leading-tight" style={{ fontFamily: SERIF, color: look?.ink }}>{ch?.title}</h1>
                 <p className="mt-1 text-[13px]" style={muted ?? { color: 'rgb(161 161 170)' }}>{tx('readTime', { n: ch?.readMinutes || 1 })}</p>
+                {ch?.pencilEdition === 'longbourn-v1' && !ch.locked && !showTranslated && <PencilReader key={book?.slug + ':' + no} title={ch.title} size={prefs.size} paragraphs={paras} />}
                 {translating ? <p className="mt-4 text-[13px]" style={muted}>{tx('translating')}</p> : null}
                 {translated ? (
                   <div className="mt-4 flex items-center justify-between gap-2 rounded-lg px-3 py-2 text-[12px]" style={CHIP}>
