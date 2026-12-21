@@ -499,6 +499,11 @@ function ConverterSession() {
               </div>
             </div>
           )}
+          {/* Audio is cut to an MP3 and lands in Music: said here so nobody
+              has to import one to find out where it went. */}
+          {pastedSource && mediaKind === 'audio' && (
+            <p className="-mt-2 text-xs text-zinc-500">{t('converter.audioToMusic')}</p>
+          )}
 
           {/* The list of sources, spelled out rather than described.
               "Paste a link from a supported platform" makes a creator guess

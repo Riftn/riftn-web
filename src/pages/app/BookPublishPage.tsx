@@ -17,12 +17,15 @@ import { SEOHead } from '@/components/SEOHead';
 import { IslandAction, PageBody, PageEmpty, PageIsland } from '@/components/app/page-kit/PageKit';
 import { useAuth } from '@/contexts/AuthContext';
 import { cn } from '@/lib/utils';
-import { booksApi, bookErrorText, type Book, type BookInput, type BookMode, type SplitChapter } from '@/lib/api/dehub/books';
+import { booksApi, bookErrorText, type Book, type BookInput, type BookMode, type BookPerson, type SplitChapter } from '@/lib/api/dehub/books';
+import { getAccountByUsername } from '@/lib/api/dehub/users';
+import { FICTION_GENRES, MAX_BOOK_GENRES, NONFICTION_GENRES } from '@/lib/book-genres';
+import { personName } from '@/lib/person-name';
 import { BookChip, BookCover, COVER_PALETTES, genreLabel, useBookFonts, useBooksCopy } from '@/components/app/books/BookParts';
 import { manuscriptFromBytes, manuscriptFromMarkdown, manuscriptKind, manuscriptTextName } from '@/lib/manuscript-text';
 import { singleChapterManuscript, splitManuscriptText } from '@/lib/manuscript-split';
 
-const GENRES = ['fantasy', 'romance', 'scifi', 'mystery', 'thriller', 'horror', 'literary', 'nonfiction', 'poetry', 'kids'];
+const MAX_FREE_READERS = 200;
 const HAIRLINE = { borderColor: 'var(--kit-hairline)' } as const;
 const CHIP = { background: 'var(--kit-chip-bg)', boxShadow: 'inset 0 0 0 1px var(--kit-hairline)' } as const;
 const MAX_BYTES = 15 * 1024 * 1024;
@@ -45,13 +48,17 @@ interface Draft {
   bookPrice: number | null;
   badgeFree: boolean;
   holdersFree: boolean;
+  /** One-book mode: sell chapters one by one at earlyPrice too. */
+  chapterSale: boolean;
+  /** People the author lets read free. */
+  freeReaders: BookPerson[];
   coverPostId: string;
 }
 
 const EMPTY: Draft = {
   title: '', description: '', genres: [], coverStyle: 0, coverUrl: null, aiWritten: false, ageRating: 'all',
   mode: 'serial', schedule: '', freeChapters: 5, earlyPrice: 20, freeAfterDays: 3, bookPrice: 600,
-  badgeFree: true, holdersFree: true, coverPostId: '',
+  badgeFree: true, holdersFree: true, chapterSale: false, freeReaders: [], coverPostId: '',
 };
 
 /**
@@ -83,9 +90,11 @@ export default function BookPublishPage() {
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const editSlug = params.get('edit');
-  const { isAuthenticated, openLoginModal } = useAuth();
+  const { isAuthenticated, openLoginModal, walletAddress } = useAuth();
   const [step, setStep] = useState<Step>(1);
   const [draft, setDraft] = useState<Draft>(EMPTY);
+  const [readerName, setReaderName] = useState('');
+  const [addingReader, setAddingReader] = useState(false);
   const [chapters, setChapters] = useState<SplitChapter[]>([]);
   const [fileName, setFileName] = useState('');
   const [found, setFound] = useState<{ words: number; images: number } | null>(null);
@@ -112,6 +121,7 @@ export default function BookPublishPage() {
         title: b.title, description: b.description, genres: b.genres, coverStyle: b.coverStyle, coverUrl: b.coverUrl, aiWritten: b.aiWritten, ageRating: b.ageRating,
         mode: b.mode, schedule: b.schedule, freeChapters: b.freeChapters, earlyPrice: b.earlyPrice, freeAfterDays: b.freeAfterDays,
         bookPrice: b.bookPrice, badgeFree: b.badgeFree, holdersFree: b.holdersFree, coverPostId: b.coverPostId ? String(b.coverPostId) : '',
+        chapterSale: !!b.chapterSale, freeReaders: d.freeReaders ?? [],
       });
     }).catch(() => toast.error(tx('errGeneric')));
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -231,6 +241,8 @@ export default function BookPublishPage() {
     bookPrice: draft.mode === 'free' ? null : draft.bookPrice,
     badgeFree: draft.badgeFree,
     holdersFree: draft.holdersFree,
+    chapterSale: draft.mode === 'book' && draft.chapterSale,
+    freeReaders: draft.freeReaders.map((p) => p.address),
     coverPostId: postIdOf(draft.coverPostId),
   });
 
@@ -294,6 +306,32 @@ export default function BookPublishPage() {
     <button type="button" role="switch" aria-checked={on} aria-label={label} onClick={() => onChange(!on)} className={cn('relative h-7 w-12 rounded-full transition-colors', on ? 'bg-white' : 'bg-white/15')}>
       <span className={cn('absolute top-1 h-5 w-5 rounded-full transition-all', on ? 'left-6 bg-black' : 'left-1 bg-white')} />
     </button>
+  );
+
+  const addReader = async () => {
+    const name = readerName.trim().replace(/^@/, '');
+    if (!name || addingReader) return;
+    if (draft.freeReaders.some((p) => p.username?.toLowerCase() === name.toLowerCase())) { setReaderName(''); return; }
+    if (draft.freeReaders.length >= MAX_FREE_READERS) { toast.error(tx('readersFull', { n: MAX_FREE_READERS })); return; }
+    setAddingReader(true);
+    try {
+      const u = await getAccountByUsername(name).catch(() => null);
+      const address = (u?.address || u?.wallet_address || '').toLowerCase();
+      if (!address) { toast.error(tx('readerNotFound', { name })); return; }
+      if (address === walletAddress?.toLowerCase() || draft.freeReaders.some((p) => p.address === address)) { setReaderName(''); return; }
+      set('freeReaders', [...draft.freeReaders, { address, username: u?.username ?? name, displayName: u?.displayName ?? null, avatar: u?.avatarImageUrl ?? null }]);
+      setReaderName('');
+    } finally {
+      setAddingReader(false);
+    }
+  };
+
+  const genreChips = (list: readonly string[]) => (
+    <div className="mt-1 flex flex-wrap gap-1.5">
+      {list.map((g) => (
+        <BookChip key={g} active={draft.genres.includes(g)} onClick={() => set('genres', draft.genres.includes(g) ? draft.genres.filter((x) => x !== g) : [...draft.genres, g].slice(-MAX_BOOK_GENRES))}>{genreLabel(tx, g)}</BookChip>
+      ))}
+    </div>
   );
 
   const step1 = (
@@ -369,12 +407,11 @@ export default function BookPublishPage() {
         <label className="mt-3 block text-[13px] text-zinc-400">{tx('description')}
           <textarea value={draft.description} onChange={(e) => set('description', e.target.value.slice(0, 2000))} rows={3} placeholder={tx('descriptionPlaceholder')} className="mt-1 w-full rounded-[10px] bg-transparent p-3 text-[16px] text-white outline-none" style={CHIP} />
         </label>
-        <p className="mt-3 text-[13px] text-zinc-400">{tx('genres')}</p>
-        <div className="mt-1 flex flex-wrap gap-1.5">
-          {GENRES.map((g) => (
-            <BookChip key={g} active={draft.genres.includes(g)} onClick={() => set('genres', draft.genres.includes(g) ? draft.genres.filter((x) => x !== g) : [...draft.genres, g].slice(0, 3))}>{genreLabel(tx, g)}</BookChip>
-          ))}
-        </div>
+        <p className="mt-3 text-[13px] text-zinc-400">{tx('genres')} <span className="text-zinc-500">· {tx('genresPick', { n: MAX_BOOK_GENRES })}</span></p>
+        <p className="mt-2 text-[12px] font-semibold text-zinc-500">{tx('genresFiction')}</p>
+        {genreChips(FICTION_GENRES)}
+        <p className="mt-2 text-[12px] font-semibold text-zinc-500">{tx('genresNonfiction')}</p>
+        {genreChips(NONFICTION_GENRES)}
         <p className="mt-4 text-[13px] text-zinc-400">{tx('cover')}</p>
         <div className="my-2 flex flex-wrap items-center gap-2">
           {draft.coverUrl && <BookCover book={coverPreview} width={72} rounded={6} />}
@@ -429,6 +466,8 @@ export default function BookPublishPage() {
           )) : null}
           {row(tx('freeToStart'), num(draft.freeChapters, (n) => set('freeChapters', n), 0, 100, 'w-16'), tx('freeToStartHint'))}
           {draft.mode === 'serial' ? row(tx('chapterPrice'), <>{num(draft.earlyPrice, (n) => set('earlyPrice', n), 1, 10000)}<span className="text-[13px] text-zinc-400">{tx('tokens', { n: '' }).trim()}</span></>, tx('chapterPriceHint')) : null}
+          {draft.mode === 'book' ? row(tx('chapterSale'), toggle(draft.chapterSale, (v) => set('chapterSale', v), tx('chapterSale')), tx('chapterSaleHint')) : null}
+          {draft.mode === 'book' && draft.chapterSale ? row(tx('oneChapterPrice'), <>{num(draft.earlyPrice, (n) => set('earlyPrice', n), 1, 10000)}<span className="text-[13px] text-zinc-400">{tx('tokens', { n: '' }).trim()}</span></>) : null}
           {draft.mode === 'serial' ? row(tx('freeAfter'), (
             <select value={draft.freeAfterDays} onChange={(e) => set('freeAfterDays', Number(e.target.value))} className="h-9 rounded-lg bg-transparent px-2 text-[16px] font-semibold text-white outline-none" style={CHIP}>
               {[0, 1, 2, 3, 5, 7, 14, 30].map((d) => <option key={d} value={d} className="bg-zinc-900">{d === 0 ? tx('never') : tx('daysN', { n: d })}</option>)}
@@ -444,6 +483,31 @@ export default function BookPublishPage() {
           <p className="mt-0.5 text-[12px] leading-snug text-zinc-500">{tx('whoReadsFreeHint')}</p>
           {row(tx('badgeHolders'), toggle(draft.badgeFree, (v) => set('badgeFree', v), tx('badgeHolders')))}
           {row(tx('fractionHolders'), toggle(draft.holdersFree, (v) => set('holdersFree', v), tx('fractionHolders')))}
+          <div className="border-b py-2" style={HAIRLINE}>
+            <span className="block text-[14px] text-zinc-300">{tx('readersByName')}</span>
+            <span className="mt-0.5 block text-[12px] leading-snug text-zinc-500">{tx('readersByNameHint')}</span>
+            <form className="mt-2 flex gap-2" onSubmit={(e) => { e.preventDefault(); void addReader(); }}>
+              <input value={readerName} onChange={(e) => setReaderName(e.target.value.slice(0, 40))} placeholder={tx('readersAddPlaceholder')} autoCapitalize="none" autoCorrect="off" spellCheck={false}
+                className="h-10 min-w-0 flex-1 rounded-[10px] bg-transparent px-3 text-[16px] text-white outline-none" style={CHIP} />
+              <button type="submit" data-kit-button="secondary" disabled={!readerName.trim() || addingReader} className="h-10 shrink-0 px-4 disabled:opacity-40">{tx('readersAdd')}</button>
+            </form>
+            {draft.freeReaders.length ? (
+              <div className="mt-2 flex flex-wrap gap-1.5">
+                {draft.freeReaders.map((p) => {
+                  const name = personName(p, p.username ? `@${p.username}` : '');
+                  return (
+                    <span key={p.address} className="flex h-8 max-w-full items-center gap-1.5 rounded-full pl-1 pr-1 text-[13px] text-white" style={CHIP}>
+                      {p.avatar ? <img src={p.avatar} alt="" className="h-6 w-6 shrink-0 rounded-full object-cover" /> : <span className="h-6 w-6 shrink-0 rounded-full bg-white/15" aria-hidden="true" />}
+                      <span className="min-w-0 truncate">{name}</span>
+                      <button type="button" aria-label={tx('readersRemove', { name })} onClick={() => set('freeReaders', draft.freeReaders.filter((x) => x.address !== p.address))} className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-zinc-300">
+                        <X className="h-3.5 w-3.5" aria-hidden="true" />
+                      </button>
+                    </span>
+                  );
+                })}
+              </div>
+            ) : null}
+          </div>
         </>
       ) : null}
     </>

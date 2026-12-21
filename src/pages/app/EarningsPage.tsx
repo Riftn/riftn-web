@@ -33,11 +33,12 @@ import {
   type EarningSource,
   type EarningsRangeQuery,
   type EarningsSummary,
+  type EarningsAffiliate,
   type EarningsTx,
 } from '@/lib/api/dehub/earnings';
 import { getMyAudience } from '@/lib/api/dehub/post-stats';
 import { AudienceWeeks } from '@/components/app/post-stats/AudienceWeeks';
-import { personName, personHandle } from '@/lib/person-name';
+import { personName, personHandle, shortWallet } from '@/lib/person-name';
 
 type Preset = 'today' | 'yesterday' | '7' | '30' | '90' | 'month' | 'year' | 'all' | 'custom';
 const PRESETS: Preset[] = ['today', 'yesterday', '7', '30', '90', 'month', 'year', 'all', 'custom'];
@@ -337,12 +338,28 @@ function Posts({ data }: { data: EarningsSummary }) {
   );
 }
 
+/** "@nick got a tip": the move behind an affiliate payment, in one line. */
+function affiliateMove(t: TFunction, aff: EarningsAffiliate): string {
+  const name = personHandle(aff.payer, personName(aff.payer) || shortWallet(aff.payer.address));
+  switch (aff.kind) {
+    case 'tip': return t('earnings.affTip', { defaultValue: '{{name}} got a tip', name });
+    case 'ppv': return t('earnings.affPpv', { defaultValue: '{{name}} got a pay-per-view unlock', name });
+    case 'arcade': return t('earnings.affArcade', { defaultValue: '{{name}} got an arcade payment', name });
+    case 'book': return t('earnings.affBook', { defaultValue: '{{name}} sold a book chapter', name });
+    case 'agent': return t('earnings.affAgent', { defaultValue: '{{name}} paid an agent fee', name });
+    default: return t('earnings.affOther', { defaultValue: 'A payment by {{name}}', name });
+  }
+}
+
 function TxRow({ tx }: { tx: EarningsTx }) {
   const { t, i18n } = useTranslation();
   const locale = i18n.language || 'en';
   const [open, setOpen] = useState(false);
+  const aff = tx.affiliate ?? null;
   const who = tx.from ? personHandle(tx.from, personName(tx.from)) : null;
-  const what = [tx.post?.name || tx.note, who].filter(Boolean).join(' · ');
+  const what = aff
+    ? [affiliateMove(t, aff), aff.post?.name].filter(Boolean).join(' · ')
+    : [tx.post?.name || tx.note, who].filter(Boolean).join(' · ');
   let when = tx.at;
   try {
     when = new Date(tx.at).toLocaleString(locale, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
@@ -364,9 +381,35 @@ function TxRow({ tx }: { tx: EarningsTx }) {
       {open ? (
         <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 px-4 pb-3 text-[12.5px]">
           <dt className="text-zinc-400">{t('earnings.gross', 'Gross')}</dt><dd className="text-right tabular-nums text-white">{money(tx.gross, locale)}</dd>
-          <dt className="text-zinc-400">{t('earnings.fees', 'Riftn fees')}</dt><dd className="text-right tabular-nums text-white">{tx.fee ? '−' : ''}{money(tx.fee, locale)}</dd>
-          <dt className="text-zinc-400">{t('earnings.holders', 'To fraction holders')}</dt><dd className="text-right tabular-nums text-white">{tx.holders ? '−' : ''}{money(tx.holders, locale)}</dd>
+          {/* An affiliate payment has no fee or holder cut of its own; the fee
+              it was cut from is shown below instead of two zero rows. */}
+          {aff ? null : (
+            <>
+              <dt className="text-zinc-400">{t('earnings.fees', 'Riftn fees')}</dt><dd className="text-right tabular-nums text-white">{tx.fee ? '−' : ''}{money(tx.fee, locale)}</dd>
+              <dt className="text-zinc-400">{t('earnings.holders', 'To fraction holders')}</dt><dd className="text-right tabular-nums text-white">{tx.holders ? '−' : ''}{money(tx.holders, locale)}</dd>
+            </>
+          )}
           <dt className="text-zinc-400">{t('earnings.net', 'Net')}</dt><dd className="text-right font-semibold tabular-nums text-white">{money(tx.net, locale)}</dd>
+          {aff ? (
+            <>
+              <dt className="text-zinc-400">{t('earnings.affFrom', 'From')}</dt>
+              <dd className="truncate text-right text-white">{affiliateMove(t, aff)}</dd>
+              {aff.post ? (
+                <>
+                  <dt className="text-zinc-400">{t('earnings.affPost', 'Post')}</dt>
+                  <dd className="truncate text-right text-white">{aff.post.name || `#${aff.post.tokenId}`}</dd>
+                </>
+              ) : null}
+              <dt className="text-zinc-400">{t('earnings.affFee', "Riftn's fee")}</dt>
+              <dd className="text-right tabular-nums text-white">{money(aff.fee, locale)}</dd>
+              <dt className="text-zinc-400">{t('earnings.affShare', 'Your share')}</dt>
+              <dd className="text-right tabular-nums text-white">
+                {aff.tier === 1
+                  ? t('earnings.affShareL1', { defaultValue: '{{pct}}% (you invited them)', pct: aff.ratePct })
+                  : t('earnings.affShareL2', { defaultValue: '{{pct}}% (invited by someone you invited)', pct: aff.ratePct })}
+              </dd>
+            </>
+          ) : null}
           <dt className="text-zinc-400">{t('earnings.paidTo', 'Paid to')}</dt>
           <dd className="text-right text-white">{tx.paidTo === 'wallet' ? t('earnings.paidWallet', 'Your wallet') : t('earnings.paidBalance', 'Your Tokens balance')}</dd>
           <dt className="text-zinc-400">{t('earnings.reference', 'Reference')}</dt><dd className="truncate text-right font-mono text-[11px] text-zinc-300" title={tx.id}>{tx.id}</dd>

@@ -37,6 +37,8 @@ export interface Book {
   coverPostId: number | null;
   badgeFree: boolean;
   holdersFree: boolean;
+  /** One-book mode: chapters are also sold one by one at earlyPrice. */
+  chapterSale?: boolean;
   classic: boolean;
   byline: string;
   chapterCount: number;
@@ -71,6 +73,7 @@ export interface BooksHome {
   fresh: Book[];
   friends: FriendsReading[];
   genres: string[];
+  genreGroups?: { fiction: string[]; nonfiction: string[] };
 }
 
 export interface ChapterRow {
@@ -91,7 +94,9 @@ export interface BookDetail {
   nextRelease: string | null;
   progress: BookProgress | null;
   inLibrary: boolean;
-  viewer: { isAuthor: boolean; wholeBook: boolean; badge: boolean; holder: boolean; signedIn: boolean };
+  viewer: { isAuthor: boolean; wholeBook: boolean; badge: boolean; holder: boolean; listed?: boolean; signedIn: boolean };
+  /** Only for the author: people they let read the whole book free. */
+  freeReaders?: BookPerson[];
   fractions: { postId: number; holders: number; supply: number } | null;
   topReaders: BookPerson[];
 }
@@ -150,7 +155,10 @@ export interface BookStats {
 
 export type BookInput = Partial<Pick<Book,
   'title' | 'description' | 'genres' | 'language' | 'mode' | 'freeChapters' | 'earlyPrice' | 'freeAfterDays' | 'bookPrice' |
-  'schedule' | 'aiWritten' | 'ageRating' | 'status' | 'coverStyle' | 'coverUrl' | 'coverPostId' | 'badgeFree' | 'holdersFree'>>;
+  'schedule' | 'aiWritten' | 'ageRating' | 'status' | 'coverStyle' | 'coverUrl' | 'coverPostId' | 'badgeFree' | 'holdersFree' | 'chapterSale'>> & {
+  /** Wallets or usernames of people who read free. Replaces the whole list. */
+  freeReaders?: string[];
+};
 
 const unwrap = <T,>(payload: unknown): T => {
   const env = payload as { result?: T } | null;

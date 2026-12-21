@@ -204,20 +204,27 @@
     [data-im-layout=player] [data-immersive-page] video { max-height: calc(100dvh - 120px); object-fit: contain; }
     [data-im-layout=reel] [data-immersive-page] video { max-height: calc(100dvh - 72px); object-fit: contain; }
 
+    /* Messages = a smaller /chat: list left, open chat in the free space. */
     html[data-theme=immersive] [data-im-inbox] {
       height: calc(100dvh - 68px) !important; margin: 12px 0 0 !important;
-      border-radius: 0 !important; border: none !important; overflow: hidden;
+      display: flex; border-radius: 0 !important; border: none !important; overflow: hidden;
     }
     html[data-theme=immersive] [data-im-inbox] > [data-fsc-list] {
-      height: 100%; width: min(100%, 880px) !important; background: transparent !important;
-      display: flex; flex-direction: column; border: none !important;
+      height: 100%; width: clamp(320px, 28vw, 400px) !important; flex: none; padding-right: 12px;
+      background: transparent !important; display: flex; flex-direction: column;
+      border: none !important; border-right: 1px solid var(--im-line) !important;
     }
-    html[data-theme=immersive] [data-im-inbox] > [data-fsc-list][hidden] { display: none !important; }
-    [data-im-inbox] > [data-fsc-chat] { height: 100%; display: flex; flex-direction: column; max-width: 1120px; }
-    [data-im-chat-back] { display: flex; gap: 12px; align-items: center; padding-block: 10px 16px; font-weight: 700; }
+    [data-im-inbox] > [data-fsc-chat] { flex: 1; min-width: 0; height: 100%; display: flex; flex-direction: column; }
     [data-im-thread] { position: relative; min-height: 0; flex: 1; display: flex; flex-direction: column; }
+    [data-im-chat-empty] { flex: 1; display: flex; align-items: center; justify-content: center; }
+    [data-im-chat-empty] [data-fsc-empty] { display: flex; flex-direction: column; align-items: center; gap: 4px; max-width: 320px; text-align: center; }
+    [data-im-chat-empty] [data-fsc-empty] > span {
+      width: 56px; height: 56px; margin-bottom: 12px; border-radius: 28px; display: grid; place-items: center;
+      background: rgb(255 255 255 / 0.06); color: #d4d4d8;
+    }
+    [data-im-chat-empty] [data-fsc-empty] > p:first-of-type { font-size: 17px; font-weight: 600; color: var(--im-white, #fff); }
+    [data-im-chat-empty] [data-fsc-empty] > p:last-of-type { font-size: 14px; color: #a1a1aa; }
     html[data-im-standalone=inbox] [data-im-inbox] { height: 100dvh !important; padding-inline: 24px; margin: 0 !important; }
-    html[data-im-standalone=inbox] [data-im-inbox] > * { margin-inline: auto; }
     html[data-im-standalone] { background: #0f0f0f !important; color-scheme: dark; }
     html[data-im-standalone] :is([data-docs-header],[data-docs-sidebar]) { background: #111 !important; box-shadow: none !important; }
     html[data-im-standalone] [data-docs-header] { display: block !important; }

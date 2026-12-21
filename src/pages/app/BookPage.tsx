@@ -141,6 +141,7 @@ export default function BookPage() {
 
   const chapterSub = (c: ChapterRow) => {
     if (c.access === 'early') {
+      if (book?.mode === 'book') return tx('chapterForSale');
       const d = daysUntil(c.freeAt);
       return `${tx('earlyAccess')}${c.freeAt ? ` · ${d <= 0 ? tx('freeSoon') : d === 1 ? tx('freeTomorrow') : tx('freeInDays', { n: d })}` : ''}`;
     }

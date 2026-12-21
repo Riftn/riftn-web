@@ -24,7 +24,7 @@ import Plus from "@/components/ui/cut-icons/add";
 import MessageCircle from "@/components/ui/cut-icons/message-envelope";
 import { useImmersiveDesktop } from '@/lib/feed-view-mode';
 import Fullscreen from "@/components/ui/cut-icons/fullscreen";
-import BackToInbox from '@/components/ui/cut-icons/back';
+import MessagesIcon from '@/components/ui/cut-icons/messages';
 import { FullScreenChatShell } from '@/components/app/chat/FullScreenChatShell';
 import { ChatTextSizeButton } from '@/components/app/chat/ChatTextSizeButton';
 import { PhoneChatListTop } from '@/components/app/chat/PhoneChatListTop';
@@ -2137,23 +2137,25 @@ export default function MessagesPage({ fullscreen: standalone = false, immersive
   );
 
   if (embedded || (standalone && immersiveWindow)) {
+    // Immersive desktop: a smaller /chat. The list stays on the left and the
+    // open chat fills the free space beside it.
     const thread = settingsPane ?? savedView ?? publicChatPane ?? roomPane ?? dmPane;
     const inThread = !!settingsPane || (chatOpen && !!thread);
     return (
       <div data-im-inbox data-fullscreen-chat id={standalone ? 'app-root' : undefined}>
         {chatSeo}
-        <div data-fsc-list hidden={inThread}>{listColumn}</div>
-        {inThread && (
-          <section data-fsc-chat data-fsc-chat-open="">
-            {!settingsPane && <button type="button" data-im-chat-back onClick={() => {
-              if (savedOpen) setSavedOpen(false);
-              closeChat();
-            }}>
-              <BackToInbox className="size-5" />{t('nav.messages')}
-            </button>}
-            <div data-im-thread>{thread}</div>
-          </section>
-        )}
+        <div data-fsc-list>{listColumn}</div>
+        <section data-fsc-chat data-fsc-chat-open={inThread ? '' : undefined}>
+          {inThread ? <div data-im-thread>{thread}</div> : (
+            <div data-chat-wallpaper data-im-chat-empty>
+              <div data-fsc-empty>
+                <span><MessagesIcon className="h-7 w-7" /></span>
+                <p>{_copy('fullscreenChat.pickTitle', { defaultValue: 'Pick a chat' })}</p>
+                <p>{_copy('fullscreenChat.pickBody', { defaultValue: 'Choose a conversation on the left, or start a new one.' })}</p>
+              </div>
+            </div>
+          )}
+        </section>
         {dialogs}
       </div>
     );
