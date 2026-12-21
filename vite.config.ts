@@ -282,16 +282,13 @@ function preloadWalletChunkPlugin() {
           }
         };
         for (const [fileName, chunk] of Object.entries(bundle)) {
-          if (
-            (chunk as any).type === 'chunk' &&
-            (chunk as any).facadeModuleId?.replace(/\\/g, '/').endsWith('components/app/WalletProviders.tsx')
-          ) {
+          const isProvider = (id: string) => id.replace(/\\/g, '/').endsWith('/components/app/WalletProviders.tsx');
+          if (chunk.type === 'chunk' && (isProvider(chunk.facadeModuleId ?? '') || chunk.moduleIds?.some(isProvider))) {
             collect(fileName);
           }
         }
         if (seen.size === 0) {
-          console.warn('[preload-wallet-chunk] WalletProviders chunk not found — no links injected');
-          return html;
+          throw new Error('Missing WalletProviders in the startup graph');
         }
 
         // One part of this graph is worth fetching ahead for nobody: RainbowKit’s
@@ -995,14 +992,21 @@ export default defineConfig(({ mode, command }) => ({
             { name: vendorChunkName, debugName: 'vendor', priority: 10 },
             // These are static on every boot. Keep them on the eager budget
             // while giving desktop Home task boundaries before the main entry.
-            { name: 'startup-guards', test: /[\\/]src[\\/]lib[\\/](storage-quota-guard|oauth-return|canvas-polyfills)\.ts$/, priority: 5 },
-            { name: 'startup-locale', test: /[\\/]src[\\/]i18n[\\/]index\.ts$/, priority: 4 },
-            { name: 'startup-session', test: /[\\/]src[\\/]integrations[\\/]supabase[\\/]client\.ts$/, priority: 3 },
-            { name: 'startup-boundary', test: /[\\/]src[\\/]components[\\/]ErrorBoundary\.tsx$/, priority: 2 },
-            { name: 'boot', tags: ['$initial'], priority: 1 },
+            { name: 'startup-guards', test: /[\\/]src[\\/]lib[\\/](storage-quota-guard|oauth-return|canvas-polyfills)\.ts$/, priority: 9 },
+            { name: 'startup-locale', test: /[\\/]src[\\/]i18n[\\/]index\.ts$/, priority: 8 },
+            { name: 'startup-session', test: /[\\/]src[\\/]integrations[\\/]supabase[\\/]client\.ts$/, priority: 7 },
+            { name: 'startup-boundary', test: /[\\/]src[\\/]components[\\/]ErrorBoundary\.tsx$/, priority: 6 },
+            { name: 'boot', tags: ['$initial'], priority: 5 },
             // Keep App's previously static dependencies together. Routes
             // reached through dynamic imports retain their own boundaries.
-            { name: 'application', test: /[\\/]src[\\/]App\.tsx$/, priority: 0 },
+            { name: 'application', test: /[\\/]src[\\/]App\.tsx$/, priority: 4 },
+            // Assign shared static dependencies to the earliest shell that uses
+            // them. Avoid a separate response and module evaluation for each
+            // tiny hook shared with a later route. Keep the route boundaries.
+            { name: 'WalletProviders', test: /[\\/]src[\\/]components[\\/]app[\\/]WalletProviders\.tsx$/, priority: 3 },
+            { name: 'AppLayout', test: /[\\/]src[\\/]components[\\/]app[\\/]AppLayout\.tsx$/, priority: 2 },
+            { name: 'HomePage', test: /[\\/]src[\\/]pages[\\/]app[\\/]HomePage\.tsx$/, priority: 1 },
+            { name: 'MobileBottomNav', test: /[\\/]src[\\/]components[\\/]app[\\/]MobileBottomNav\.tsx$/, priority: 0 },
           ],
         },
       },
