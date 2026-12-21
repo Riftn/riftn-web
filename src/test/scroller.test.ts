@@ -130,8 +130,8 @@ it('keeps kids and pinned posts on the standard feed and restricts Following', (
 it('marks unfinished themes in Settings and excludes them from first-run choices', () => {
   const options = read('pages/app/SettingsPage.tsx').split('const THEME_OPTIONS = [')[1].split('];')[0];
   const names = [...options.matchAll(/value: '([^']+)'/g)].map(match => match[1]);
-  expect(names.slice(-3)).toEqual(['scroller', 'scroller-light', 'immersive']);
-  expect(names.filter(isBuildingTheme)).toEqual(['colourful', 'scroller', 'scroller-light', 'immersive']);
+  expect(names.slice(-4)).toEqual(['scroller', 'scroller-light', 'immersive', 'immersive-light']);
+  expect(names.filter(isBuildingTheme)).toEqual(['colourful', 'scroller', 'scroller-light', 'immersive', 'immersive-light']);
   expect(names.filter(value => !isBuildingTheme(value))).toContain('system');
   expect(read('components/app/login/LoginProfileStep.tsx')).toContain('!isBuildingTheme(value)');
   expect(read('components/app/settings/ThemePreviewCard.tsx')).toContain('isBuildingTheme(value) &&');
@@ -265,7 +265,7 @@ it('carries Scroller through page controls and portal surfaces', () => {
 it('gives Scroller its own light mode and keeps the light toggle inside a theme', () => {
   expect(effectiveTheme(SCROLLER_LIGHT)).toBe('scroller');
   expect(isLightChoice(SCROLLER_LIGHT)).toBe(true);
-  expect(LIGHT_PAIRS).toEqual({ system: 'system-light', minimal: 'light', scroller: 'scroller-light' });
+  expect(LIGHT_PAIRS).toEqual({ system: 'system-light', minimal: 'light', scroller: 'scroller-light', immersive: 'immersive-light' });
   expect(read('styles/scroller.css')).toContain('html[data-theme="scroller"][data-system-tone="light"]');
   const toggle = read('hooks/use-theme-toggle.ts');
   expect(toggle).toContain('available');
@@ -293,7 +293,7 @@ it('applies the phone layout choice without reserving a column for bottom action
 it('gives Scroller its own light mode and keeps the light toggle inside a theme', () => {
   expect(effectiveTheme(SCROLLER_LIGHT)).toBe('scroller');
   expect(isLightChoice(SCROLLER_LIGHT)).toBe(true);
-  expect(LIGHT_PAIRS).toEqual({ system: 'system-light', minimal: 'light', scroller: 'scroller-light' });
+  expect(LIGHT_PAIRS).toEqual({ system: 'system-light', minimal: 'light', scroller: 'scroller-light', immersive: 'immersive-light' });
   expect(read('styles/scroller.css')).toContain('html[data-theme="scroller"][data-system-tone="light"]');
   const toggle = read('hooks/use-theme-toggle.ts');
   expect(toggle).toContain('available');

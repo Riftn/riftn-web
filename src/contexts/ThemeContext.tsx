@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useState, type ReactNode } from 'react';
 import { scrollerAccent } from '@/lib/scroller-colors';
-import { LIGHT_PAIRS, SCROLLER_LIGHT, isLightChoice } from '@/lib/theme-light';
+import { IMMERSIVE_LIGHT, LIGHT_PAIRS, SCROLLER_LIGHT, isLightChoice } from '@/lib/theme-light';
 import { loadThemeCss } from '@/lib/theme-css';
 import { badgeLightArtworkCss } from '@/lib/badge-light-artwork';
 import { THEME_COLOR, themeTintAccent } from '@/lib/theme-color';
@@ -50,6 +50,7 @@ export const SYSTEM_LIGHT = 'system-light';
 export const COLOURFUL = 'colourful';
 export { SCROLLER_LIGHT, isLightChoice, LIGHT_PAIRS };
 export function effectiveTheme(choice: string): string {
+  if (choice === IMMERSIVE_LIGHT) return 'immersive';
   if (choice === SCROLLER_LIGHT) return 'scroller';
   return choice === SYSTEM_LIGHT || choice === COLOURFUL ? 'system' : choice;
 }
@@ -62,7 +63,7 @@ function stampTheme(choice: string) {
   root.dataset.theme = effectiveTheme(choice);
   if (choice === COLOURFUL) root.dataset.colourful = '';
   else delete root.dataset.colourful;
-  root.dataset.systemTone = choice === SYSTEM_LIGHT || choice === SCROLLER_LIGHT ? 'light' : 'dark';
+  root.dataset.systemTone = choice === SYSTEM_LIGHT || choice === SCROLLER_LIGHT || choice === IMMERSIVE_LIGHT ? 'light' : 'dark';
   root.style.colorScheme = isLightChoice(choice) ? 'light' : 'dark';
 }
 
@@ -72,7 +73,9 @@ function stampTheme(choice: string) {
  * System, Minimal Light as Minimal. Nothing is saved; the choice comes back
  * the moment the screen closes.
  */
-const DARK_TWIN: Record<string, string> = { [SYSTEM_LIGHT]: 'system', light: 'minimal', [SCROLLER_LIGHT]: 'scroller' };
+const DARK_TWIN: Record<string, string> = Object.fromEntries(
+  Object.entries(LIGHT_PAIRS).map(([dark, light]) => [light, dark]),
+);
 
 type ThemeContextValue = {
   /** The theme that styles the app (System Light reads as 'system'). */

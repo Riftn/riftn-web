@@ -8,7 +8,7 @@ const DARK_OF: Record<string, string> = Object.fromEntries(
 
 /**
  * Light mode toggle. It only switches between the two halves of a theme that
- * has both (System, Minimal, Scroller); `available` is false on every other
+ * has both (System, Minimal, Scroller, Immersive); `available` is false on every other
  * theme, which has no light mode, so the toggle is left out there.
  */
 export function useThemeToggle() {

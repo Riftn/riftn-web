@@ -2,7 +2,7 @@ import { useLayoutEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import Back from '@/components/ui/cut-icons/back';
-import { useAppTheme } from '@/contexts/ThemeContext';
+import { useAppTheme, useDarkSurface } from '@/contexts/ThemeContext';
 import { useIsDesktopViewport } from '@/hooks/use-is-desktop';
 import { immersiveDestination } from '@/lib/immersive-destinations';
 
@@ -15,6 +15,7 @@ export function ImmersiveStandalone({ pathname }: { pathname: string }) {
   const { t } = useTranslation();
   const target = theme === 'immersive' ? immersiveDestination(pathname) : null;
   const layout = target?.standalone ? target.layout : undefined;
+  useDarkSurface(layout === 'reader');
   useLayoutEffect(() => {
     if (!layout) return;
     const root = document.documentElement;
