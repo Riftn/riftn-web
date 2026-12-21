@@ -5,7 +5,7 @@ import { MemoryRouter, useLocation } from 'react-router-dom';
 import { afterEach, expect, it, vi } from 'vitest';
 import {
   ImmersiveDesktopContext, ImmersiveTabletContext, immersiveColumnsFor, listColumnsFor,
-  useFeedViewMode, useFeedViewModes, writeFeedViewModes,
+  useFeedViewMode, useFeedViewModes, useWidthColumns, writeFeedViewModes,
 } from '@/lib/feed-view-mode';
 import { ImmersiveHeader } from '@/components/app/navigation/ImmersiveHeader';
 import { closeChatInbox, registerChatInboxMinimize } from '@/hooks/use-chat-inbox-dock';
@@ -24,6 +24,37 @@ vi.mock('@/lib/overlay-open', () => ({ useAnyOverlayOpen: () => false }));
 vi.mock('@/lib/comments-split', () => ({ closeCommentsSplit: () => false }));
 
 afterEach(() => { localStorage.removeItem('feed-view-mode'); });
+
+it('shares one width read through commit and refreshes columns on resize and page restore', () => {
+  const original = Object.getOwnPropertyDescriptor(window, 'innerWidth')!;
+  let width = 393;
+  const read = vi.fn(() => width);
+  Object.defineProperty(window, 'innerWidth', { configurable: true, get: read });
+  const resize = (event = 'resize') => { act(() => { window.dispatchEvent(new Event(event)); }); };
+  try {
+    resize();
+    const hook = renderHook(() => [useWidthColumns(listColumnsFor), useWidthColumns(immersiveColumnsFor)]);
+    hook.rerender();
+    expect(hook.result.current).toEqual([1, 1]);
+    expect(read).toHaveBeenCalledTimes(1);
+    width = 700;
+    resize();
+    expect(hook.result.current).toEqual([1, 2]);
+    width = 1280;
+    resize('pageshow');
+    expect(hook.result.current).toEqual([4, 3]);
+    expect(read).toHaveBeenCalledTimes(3);
+    hook.unmount();
+    width = 1024;
+    resize();
+    const next = renderHook(() => useWidthColumns(listColumnsFor));
+    expect(next.result.current).toBe(3);
+    next.unmount();
+  } finally {
+    Object.defineProperty(window, 'innerWidth', original);
+    resize();
+  }
+});
 
 it('keeps the synced phone view when Immersive changes the desktop presentation', () => {
   writeFeedViewModes({ home: 'grid', videos: 'grid' });

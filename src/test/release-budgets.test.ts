@@ -10,6 +10,12 @@ it('keeps simulated timings separate from observed renderer events and excludes 
     layout, { ...layout, tid: 3 }, { ...layout, ts: 31500 },
   ])).toEqual({ start: 1100, end: 1206, duration: 106, observed: 26.5, spans: [['Layout', 18]] });
   const request = { url: 'https://riftn.com/assets/welcome.js?session=private' };
+  const moduleEvent = { ...layout, cat: 'v8', name: 'v8.evaluateModule', args: { fileName: request.url } };
+  expect(summarizeNode({ type: 'cpu', event }, timing, [moduleEvent])).toMatchObject({
+    spans: [['v8.evaluateModule', 18, 'welcome.js']],
+  });
+  expect(summarizeNode({ type: 'network', request: { url: 'https://riftn.com/cdn-cgi/rum?private' } }, timing, []))
+    .toMatchObject({ request: 'Cloudflare RUM' });
   expect(summarizeNode({ type: 'network', request }, timing, [])).toEqual({
     start: 1100, end: 1206, duration: 106, request: 'welcome.js',
   });
