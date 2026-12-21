@@ -33,6 +33,7 @@ const { stylePrerendered, clampEscapedTitle, VIEWPORT_META, TITLE_MAX } = new Fu
   const PRERENDER_HEADER = '<header class="dh-head"></header><main class="dh-main">';
   const PRERENDER_FOOTER = '</main>';
   function stripInlineStyles(h) { return h; }
+  ${decl('function watchPlayerStyle(html) {')}
   ${decl('function escHtml(s = \'\') {')}
   ${constant('BRAND_SUFFIX')}
   ${decl('function truncate(text, max) {')}

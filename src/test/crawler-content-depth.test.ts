@@ -19,7 +19,7 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import worker, { boardAuthor, publicReplayFile } from '../../CLOUDFLARE_WORKER_SEO.js';
+import worker, { boardAuthor, postVideoLd, publicReplayFile } from '../../CLOUDFLARE_WORKER_SEO.js';
 
 const ROOT = resolve(__dirname, '../..');
 const WORKER = readFileSync(resolve(ROOT, 'CLOUDFLARE_WORKER_SEO.js'), 'utf8');
@@ -32,6 +32,14 @@ it('links the board service account without treating every reserved path as a pr
   expect(boardAuthor('@author', 'some_author').url).toBe('https://riftn.com/some_author');
   expect(boardAuthor('Settings', 'settings')).not.toHaveProperty('url');
   expect(boardAuthor('Unknown', '../other')).not.toHaveProperty('url');
+});
+
+it('keeps the shared promotional reel out of article-specific video metadata', () => {
+  const post = { title: 'Guide', publishedAt: '2026-10-24T06:00:00Z' };
+  const tag = (src: string) => '<video controls src="' + src + '" poster="https://riftn.com/example.jpg"></video>';
+  expect(postVideoLd(tag('https://riftn.com/creator-hero/hero-16x9.mp4'), post)).toBeNull();
+  expect(postVideoLd(tag('/creator-hero/hero-16x9.mp4?v=3'), post)).toBeNull();
+  expect(postVideoLd(tag('https://riftn.com/guide/demo.mp4'), post)?.name).toBe('Guide');
 });
 
 it('only exposes public ready CDN replay files, never signed or locked streams', () => {
@@ -355,7 +363,9 @@ describe('video post', () => {
     expect(video).toContain('controls');
     expect(video).toContain('class="dh-watch-player"');
     expect(video).toContain('playsinline');
-    expect(video).toContain('preload="none"');
+    expect(video).toContain('preload="metadata"');
+    expect(video).toContain('id="video"');
+    expect(video).toContain('poster="' + videoOf(html).thumbnailUrl + '"');
     expect(html).toMatch(/<\/h1>\s*(?:<p class="dh-byline">[^\n]*<\/p>\s*)?<video\b/);
     expect(video).toMatch(/poster="[^"]*images\/6126\.jpg"/);
     expect(video).toContain(`<source src="${CDN}/videos/6126.mp4" type="video/mp4">`);
@@ -371,6 +381,22 @@ describe('video post', () => {
     });
     expect(ldOf(html).mainEntity).toEqual({ '@id': URL_ + '#video' });
   });
+
+  it('uses the displayed dimensions of portrait videos in the player and metadata', async () => {
+    const html = await serve({ ...RECORD, videoInfo: { v: 3, w: 1080, h: 1920 } });
+    expect(html).toMatch(/<video[^>]*width="1080" height="1920"/);
+    expect(html).toContain('video#video.dh-watch-player{aspect-ratio:auto 1080/1920');
+    expect(html).toContain('property="og:video:width" content="1080"');
+    expect(html).toContain('property="og:video:height" content="1920"');
+    expect(videoOf(html)).toMatchObject({ width: 1080, height: 1920 });
+  });
+
+  it.each([{ v: 2, w: 1080, h: 1920 }, { v: 3, w: 720, h: 0 }, { v: 3, w: '720', h: 1080 }])(
+    'does not force stale or invalid video dimensions', async videoInfo => {
+      const html = await serve({ ...RECORD, videoInfo });
+      expect(html).not.toContain('video#video.dh-watch-player{aspect-ratio:auto');
+    },
+  );
 
   it('rewrites the VideoObject from the record', async () => {
     const html = await serve();
@@ -398,6 +424,7 @@ describe('video post', () => {
     expect(video.uploadDate).toBe('2026-09-01T00:24:28.953Z');
     expect(video.contentUrl).toBe(`${CDN}/videos/6126.mp4`);
     expect(html).toContain('<video');
+    expect(html).toContain('preload="none"');
     expect(html).not.toContain('dh-byline');
   });
 
