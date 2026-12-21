@@ -83,6 +83,24 @@ describe("branded video ending", () => {
     expect(settled.ctx.imageSmoothingQuality).toBe("high");
   });
 
+  it("puts the holder badge after the URL and keeps the pair centred inside the frame", () => {
+    const badge = { width: 110, height: 100 } as HTMLCanvasElement;
+    for (const name of ["mal", "username".repeat(5)]) {
+      const { ctx, calls } = drawingContext();
+      drawBrandOutro(ctx, 1080, 1920, 1.8, name, logo, { logo, badge });
+      const [, , x, y] = calls.find(c => c[0] === "text") as [string, string, number, number];
+      const [, art, left, top, w, h] = calls.find(c => c[0] === "image") as [string, unknown, number, number, number, number];
+      expect(art).toBe(badge);
+      expect(w / h).toBeCloseTo(1.1);
+      expect(left).toBeGreaterThan(x);
+      expect(top + h / 2).toBeCloseTo(y);
+      expect(left + w).toBeLessThanOrEqual(1080 * 0.86 + 0.01);
+    }
+    const signedOut = drawingContext();
+    drawBrandOutro(signedOut.ctx, 1080, 1920, 1.8, "", logo, { logo, badge });
+    expect(signedOut.calls.some(c => c[0] === "image")).toBe(false);
+  });
+
   it("produces an audible bounded original sound and finishes in silence", () => {
     const samples = Array.from({ length: Math.ceil(BRAND_OUTRO_DURATION * 48000) }, (_, i) => outroSoundSample(i / 48000));
     expect(samples.every(Number.isFinite)).toBe(true);
