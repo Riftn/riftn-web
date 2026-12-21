@@ -7,7 +7,10 @@ describe('Immersive watch mode', () => {
     expect(viewer).toContain("theme === 'immersive' && isMobile");
     expect(viewer).toContain('!isFullscreen && !showComments && !mini.minimized');
     expect(viewer).toContain('slideRatio?.id === currentShort?.id');
-    expect(viewer).toContain("phoneStage={isActive && watch ? 'watch' : phoneStage}");
+    expect(viewer).toContain('watchLayout={watchLayout}');
+    const slide = readFileSync('src/components/app/cards/VideoSlide.tsx', 'utf8');
+    expect(slide).toMatch(/const watch = .*watchLayout.*videoRatio > 1/);
+    expect(slide).toContain('const glowStage = !watch &&');
     expect(viewer).toContain('onClick={mini.minimize}');
   });
 });

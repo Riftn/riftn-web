@@ -232,6 +232,14 @@ describe('video tap zones', () => {
     expect(v.setOverlaysHidden).toHaveBeenLastCalledWith(false);
   });
 
+  it('starts the incoming clip on a velocity-only flick without a prior drag frame', () => {
+    const v = viewer({ overlaysHidden: false });
+    v.handleDragEnd({ type: 'pointerup' }, { point: { x: 150, y: 495 }, offset: { x: 0, y: -5 }, velocity: { x: 0, y: -500 } });
+    expect(v.startPeek).toHaveBeenCalledWith(4);
+    expect(v.promotePeek).toHaveBeenCalledWith(4);
+    expect(v.goToNext).toHaveBeenCalled();
+  });
+
   it('starts the short a drag heads for and hands it over on a page flick', () => {
     const v = viewer({ overlaysHidden: false });
     v.handleDrag({ type: 'pointermove' }, drag(500, -60));
