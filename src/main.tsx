@@ -33,6 +33,7 @@ import "./lib/toast-i18n-interceptor";
 import { opensWithoutHome } from "./lib/home-code-route";
 import { preloadHomePage } from "./lib/home-page-code";
 import { preloadHomeRoute } from "./lib/preload-home-route";
+import { MobileBottomNav } from "./lib/bottom-nav-code";
 import { isPhoneWelcome } from "./hooks/use-welcome-focus";
 import { loadThemeCss } from "./lib/theme-css";
 import { installThemeGatedStyles, prepareThemeGatedStyles } from "./lib/theme-gated-styles";
@@ -230,7 +231,8 @@ function preloadRoute(app: typeof import('./App')) {
   if (opensWithoutHome(location.pathname)) return app.preloadAppLayout();
   return preloadHomeRoute(app.preloadAppLayout, preloadHomePage,
     !SAVE_DATA && '__preloadRouteCode' in window && /^\/(?:app\/?)?$/.test(location.pathname),
-    stagedHome && !isPhoneWelcome() ? () => import('./components/app/AppSidebar') : undefined);
+    stagedHome && !isPhoneWelcome() ? () => import('./components/app/AppSidebar') : undefined,
+    stagedHome && isPhoneWelcome() ? () => MobileBottomNav.preload() : undefined);
 }
 if (!globePlayer && !santaPlayer && opensWithoutHome(location.pathname) && !SAVE_DATA) {
   // Fetched once this page has settled, so a tap on Home finds it ready.

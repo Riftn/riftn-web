@@ -15,6 +15,19 @@ it('evaluates a hinted sidebar in its own turn and lets the layout handle failed
   expect(calls).toEqual(['sidebar', 'yield', 'layout', 'yield', 'feed']);
 });
 
+it('gives the hinted phone navigation its own turn without waiting on unhinted routes', async () => {
+  const calls: string[] = [];
+  vi.stubGlobal('scheduler', { yield: async () => { calls.push('yield'); } });
+  const phone = async () => calls.push('bar');
+  const layout = async () => calls.push('layout');
+  const home = async () => calls.push('home');
+  await preloadHomeRoute(layout, home, true, undefined, phone);
+  expect(calls).toEqual(['yield', 'bar', 'yield', 'layout', 'yield', 'home']);
+  calls.length = 0;
+  await preloadHomeRoute(layout, home, false, undefined, phone);
+  expect(calls).toEqual(['layout', 'home']);
+});
+
 it('only waits for the bottom bar on narrow screens', async () => {
   const { loadAppLayout, MobileBottomNav } = await import('./bottom-nav-code');
   const bar = vi.spyOn(MobileBottomNav, 'preload').mockResolvedValue({ default: vi.fn() });

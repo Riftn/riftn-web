@@ -9,6 +9,8 @@
     </script>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content" />
+    <!-- Start the visible text before parsing the route manifests. -->
+    <link rel="preload" as="font" type="font/woff2" href="/fonts/manrope/manrope-v23-latin.woff2" crossorigin>
     <!-- A post link asks for its post now, while the app code is still on its
          way, instead of after it has arrived and drawn the page (that wait was
          ~4 s on desktop, ~6 s on a mid phone). src/lib/post-prefetch.ts picks
@@ -695,7 +697,7 @@
     </script>
 
     <!-- LCP: header logo — same URL as DesktopSidebar / MobileHeader so browser discovers early -->
-    <link rel="preload" as="image" href="/dehub-header-logo.png" fetchpriority="high">
+    <link rel="preload" as="image" href="/dehub-header-logo.png" fetchpriority="low">
     <!-- Phone welcome card silk (.dehub-intro-silk in index.css), inlined so the
          prerendered card paints it in the first frame. It is the page's LCP on
          phones; fetched, the app could replace the prerendered card before the
@@ -712,7 +714,6 @@
          subsets; the Latin file (24 KB) is preloaded so it is normally in hand
          when the render-blocking stylesheet is. One variable file per subset
          covers weights 400-800. -->
-    <link rel="preload" as="font" type="font/woff2" href="/fonts/manrope/manrope-v23-latin.woff2" crossorigin>
     <style>
       @font-face { font-family: 'Manrope'; font-style: normal; font-weight: 400 800; font-display: swap; src: url(/fonts/manrope/manrope-v23-cyrillic-ext.woff2) format('woff2'); unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F; }
       @font-face { font-family: 'Manrope'; font-style: normal; font-weight: 400 800; font-display: swap; src: url(/fonts/manrope/manrope-v23-cyrillic.woff2) format('woff2'); unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
