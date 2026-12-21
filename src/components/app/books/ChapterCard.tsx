@@ -53,9 +53,9 @@ export function ChapterCard({ item, onUnlock }: { item: FeedChapter; onUnlock?: 
       {locked ? (
         <div className="mx-3 mt-3 flex items-center gap-3 rounded-xl p-3" style={{ background: 'var(--kit-chip-bg)', boxShadow: 'inset 0 0 0 1px var(--kit-hairline)' }}>
           <div className="min-w-0 flex-1">
-            <p className="text-[14px] font-semibold text-white">{tx('earlyAccess')}</p>
+            <p className="text-[14px] font-semibold text-white">{tx(book.mode === 'book' ? 'chapterForSale' : 'earlyAccess')}</p>
             <p className="mt-0.5 text-[12px] leading-snug text-zinc-400">
-              {chapter.freeAt ? tx('earlyBoxLine', { when: ahead(chapter.freeAt) }) : tx('lockedEarlyNoFree')}
+              {book.mode === 'book' ? tx('lockedChapterSale') : chapter.freeAt ? tx('earlyBoxLine', { when: ahead(chapter.freeAt) }) : tx('lockedEarlyNoFree')}
             </p>
           </div>
           <button

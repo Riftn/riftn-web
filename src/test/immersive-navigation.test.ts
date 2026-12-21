@@ -68,7 +68,7 @@ describe('Immersive desktop paths', () => {
     expect(source('components/app/navigation/ImmersiveHeader.tsx')).toContain('to="/app/messages"');
     expect(source('components/app/AppSidebar.tsx')).toContain("const independent = !!useImmersiveDesktop();");
     expect(source('pages/app/SettingsPage.tsx')).toContain('<select data-im-categories');
-    expect(source('pages/app/MessagesPage.tsx')).toContain('data-fsc-list hidden={inThread}');
+    expect(source('pages/app/MessagesPage.tsx')).toContain('<div data-fsc-list>{listColumn}</div>');
   });
 });
 

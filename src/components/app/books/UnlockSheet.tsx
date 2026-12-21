@@ -57,7 +57,7 @@ export function UnlockSheet({ target, onClose, onDone }: { target: UnlockTarget 
     <BooksSheet
       open={!!target}
       onOpenChange={(o) => { if (!o) { setShort(false); onClose(); } }}
-      title={whole ? tx('buyWhole', { n: formatCount(price) }) : tx('earlyAccess')}
+      title={whole ? tx('buyWhole', { n: formatCount(price) }) : tx(book?.mode === 'book' ? 'chapterForSale' : 'earlyAccess')}
     >
       {book ? (
         <div data-books-unlock>
@@ -72,7 +72,7 @@ export function UnlockSheet({ target, onClose, onDone }: { target: UnlockTarget 
           </div>
           {!whole ? (
             <p className="mt-3 text-[13px] leading-relaxed text-zinc-400">
-              {target?.freeAt ? tx('lockedEarly', { when: ahead(target.freeAt) }) : tx('lockedEarlyNoFree')}
+              {book?.mode === 'book' ? tx('lockedChapterSale') : target?.freeAt ? tx('lockedEarly', { when: ahead(target.freeAt) }) : tx('lockedEarlyNoFree')}
             </p>
           ) : null}
           {short ? (

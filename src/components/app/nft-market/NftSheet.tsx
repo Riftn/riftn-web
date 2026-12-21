@@ -41,6 +41,8 @@ import { NATIVE, buildListing, buildOffer, currentPrice, type RoyaltyTerm } from
 import { GlowTabs } from '@/components/app/page-kit/GlowTabs';
 import { NftArt, formatPrice } from './NftCard';
 import { AuctionBox } from './AuctionBox';
+import { BurnNftDialog } from './BurnNftDialog';
+import { burnNft } from '@/lib/market/burn';
 import { CollectorPanel } from '@/components/app/collect/CollectorPanel';
 import { useEdition } from '@/hooks/use-edition';
 import type { Auction } from '@/lib/api/dehub/collect';
@@ -149,6 +151,7 @@ export function NftSheet({
   const open = !!target;
   const [busy, setBusy] = useState<string | null>(null);
   const [mode, setMode] = useState<'view' | 'list' | 'offer' | 'alert'>('view');
+  const [burnOpen, setBurnOpen] = useState(false);
   const [dropping, setDropping] = useState(false);
   const [endText, setEndText] = useState('');
   const [anyInCollection, setAnyInCollection] = useState(false);
@@ -280,6 +283,16 @@ export function NftSheet({
       if (order.isCollection && target) await ensureNftApproval(target.contract, me, target.chainId);
       return fillOrder(order, me, target?.tokenId);
     }, t('nftMarket.sold', { defaultValue: 'Sold. The payment is in your wallet.' }));
+
+  const burn = () =>
+    run('burn', async () => {
+      if (!target) return;
+      const from = await walletAddress();
+      await burnNft({ chainId: target.chainId, contract: target.contract, tokenId: target.tokenId, standard }, from, standard === 'erc1155' ? held : 1n);
+      setBurnOpen(false);
+      void qc.invalidateQueries({ queryKey: ['collected-nfts'] });
+      onClose();
+    }, t('nftMarket.burned', { defaultValue: 'Burned. It has left your wallet for good.' }));
 
   const cancel = (order: MarketOrder) =>
     run(`cancel:${order.orderHash}`, () => cancelOrder(order), t('nftMarket.cancelled', { defaultValue: 'Cancelled' }));
@@ -417,6 +430,11 @@ export function NftSheet({
                 {held > 0n ? (
                   <KitButton variant={cheapest ? 'quiet' : 'primary'} onClick={() => { setCurrency(NATIVE); setMode('list'); }}>
                     {t('nftMarket.listForSale', { defaultValue: 'List for sale' })}
+                  </KitButton>
+                ) : null}
+                {held > 0n && !isBundle ? (
+                  <KitButton variant="quiet" data-nft-burn onClick={() => setBurnOpen(true)}>
+                    {t('nftMarket.burn', { defaultValue: 'Burn' })}
                   </KitButton>
                 ) : null}
                 {offerCur && held === 0n ? (
@@ -667,6 +685,16 @@ export function NftSheet({
             </div>
           )}
         </div>
+        <BurnNftDialog
+          open={burnOpen}
+          onOpenChange={setBurnOpen}
+          name={name}
+          chain={CHAIN_LABEL[target?.chainId ?? 0] ?? ''}
+          copies={standard === 'erc1155' ? held : null}
+          riftnPost={!!target?.postTokenId}
+          busy={busy === 'burn'}
+          onConfirm={burn}
+        />
       </DrawerContent>
     </Drawer>
   );

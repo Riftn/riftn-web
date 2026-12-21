@@ -347,7 +347,7 @@ export default function BookReaderPage() {
                     <Lock className="mx-auto h-5 w-5" />
                     <h2 className="mt-2 text-[17px] font-semibold">{tx('lockedTitle')}</h2>
                     <p className="mt-1 text-[13px] leading-snug" style={muted ?? { color: 'rgb(161 161 170)' }}>
-                      {ch.access === 'early' ? (ch.freeAt ? tx('lockedEarly', { when: ahead(ch.freeAt) }) : tx('lockedEarlyNoFree')) : tx('lockedBook')}
+                      {ch.access === 'early' ? (book.mode === 'book' ? tx('lockedChapterSale') : ch.freeAt ? tx('lockedEarly', { when: ahead(ch.freeAt) }) : tx('lockedEarlyNoFree')) : tx('lockedBook')}
                     </p>
                     {ch.access === 'early' ? (
                       <button type="button" data-kit-button="primary" className="mt-3 !h-auto min-h-[42px] w-full !py-2 leading-tight" onClick={() => setUnlock({ book, chapterNo: no, chapterTitle: ch.title, freeAt: ch.freeAt })}>
