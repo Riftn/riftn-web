@@ -1368,7 +1368,8 @@ import { PetCard } from '@/components/app/pet/PetCard';
 import { PetSprite } from '@/components/app/pet/PetSprite';
 import StreamPetCorner from '@/components/app/pet/StreamPetCorner';
 import { PetPanel, PetHatch } from '@/components/app/live/studio/PetPanel';
-import type { StreamPet } from '@/lib/api/dehub/stream-pet';
+import { primeChatPets, type StreamPet } from '@/lib/api/dehub/stream-pet';
+import { ChatPetBadge } from '@/components/app/pet/ChatPetBadge';
 import { CoStreamInviteCard } from '@/components/app/live/costream/CoStreamInviteCard';
 import { CoStreamAskButton } from '@/components/app/live/costream/CoStreamAskButton';
 import { coStreamViewerKey } from '@/components/app/live/costream/use-costream-viewer';
@@ -4064,6 +4065,48 @@ const GALLERY_PET: StreamPet = {
 };
 
 /** Stream pets: every stage and mood, the profile card, the stream corner, and Live Studio. */
+const PET_NAME_ROWS = [
+  { owner: '0x00000000000000000000000000000000000000e1', name: 'Mochi', color: 'violet', stage: 'baby', mood: 'happy', user: 'Luna', handle: 'xluna', balance: 60_000 },
+  { owner: '0x00000000000000000000000000000000000000e2', name: 'Bean', color: 'mint', stage: 'grown', mood: 'hungry', user: 'Rafa', handle: 'rafa', balance: 3_000_000 },
+  { owner: '0x00000000000000000000000000000000000000e3', name: 'Halo', color: 'sun', stage: 'legend', mood: 'happy', user: 'Kai', handle: 'kai', balance: 900_000_000 },
+  { owner: '0x00000000000000000000000000000000000000e4', name: 'Eggy', color: 'sky', stage: 'egg', mood: 'egg', user: 'Nova', handle: 'nova', balance: 12_000_000 },
+] as const;
+
+/** Pets by a name sit level with the badge beside it, at the badge's size. */
+function PetByNameGallery() {
+  useState(() => primeChatPets(PET_NAME_ROWS.map((r) => ({ owner: r.owner, name: r.name, color: r.color, stage: r.stage, mood: r.mood }))));
+  const ago = new Date(Date.now() - 3 * 60_000);
+  const noop = () => {};
+  return (
+    <div data-pet-by-name className="mt-4 grid gap-3 sm:grid-cols-2">
+      <div className="overflow-hidden rounded-2xl border border-white/10 py-2">
+        {PET_NAME_ROWS.map((r) => (
+          <LiveChatLine
+            key={r.owner}
+            message={{ id: `pet-${r.owner}`, userId: r.owner, userName: r.user, userHandle: r.handle, badgeBalance: r.balance, content: 'gm, the pet sits by my badge', timestamp: ago, type: 'text' }}
+            currentUserAddress="0x0000000000000000000000000000000000000001"
+            onReact={noop}
+            onRemoveReaction={noop}
+            onReply={noop}
+          />
+        ))}
+      </div>
+      <div data-pet-by-name-panel className="space-y-2 rounded-2xl border border-white/10 p-3 text-xs">
+        {PET_NAME_ROWS.map((r) => (
+          <div key={r.owner} className="flex items-baseline gap-1.5">
+            <span className="inline-flex items-baseline gap-1">
+              <span className="font-semibold text-white">{r.user}</span>
+              <BadgeIcon badgeBalance={r.balance} username={r.handle} className="w-[1em] h-[1em]" />
+              <ChatPetBadge address={r.owner} fit />
+            </span>
+            <span className="text-white/70">gm, the pet sits by my badge</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 function StreamPetGallery() {
   const queryClient = useQueryClient();
   useState(() => {
@@ -4119,6 +4162,7 @@ function StreamPetGallery() {
           </div>
         </div>
       </AuthContext.Provider>
+      <PetByNameGallery />
     </section>
   );
 }

@@ -286,6 +286,16 @@ async function flushChatPets() {
   if (chatPetWanted.size) chatPetTimer = setTimeout(() => void flushChatPets(), 60);
 }
 
+/** Show these pets by names without asking the server (the state gallery). */
+export function primeChatPets(pets: Array<Partial<ChatPet> & Pick<ChatPet, 'owner'>>) {
+  const now = Date.now() + 365 * 86_400_000;
+  for (const raw of pets) {
+    const pet = parseChatPet(raw);
+    if (pet) chatPetCache.set(pet.owner, { at: now, pet });
+  }
+  emitChatPets();
+}
+
 /** Ask for an address's pet; drawn when the batch answers. */
 export function requestChatPet(address: string, signedIn: boolean) {
   const a = String(address || '').toLowerCase();

@@ -55,7 +55,7 @@ export function GiveawayPrizeModal() {
 
   const handleView = () => {
     markSeen();
-    navigate('/app/wallet', { state: { from: 'command-centre' } });
+    navigate('/app/wallet');
   };
 
   if (!open || !prize) return null;

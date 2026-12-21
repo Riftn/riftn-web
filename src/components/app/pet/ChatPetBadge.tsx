@@ -22,6 +22,19 @@ import { PetSprite } from './PetSprite';
 
 const STAGES = ['egg', 'baby', 'kid', 'teen', 'grown', 'legend'] as const;
 
+/**
+ * By a name the pet matches the tier badge beside it (BadgeIcon): the badge's
+ * body is 1.27 cap heights tall and rests on the name's baseline. In the
+ * `fit` crop the pet's head-to-feet fills 90 of the box's 94 units and the
+ * last 4 are its shadow, so the box is 94/90 of the badge's height and drops
+ * by that shadow strip to put the feet on the baseline.
+ */
+const NAME_PET_BOX =
+  typeof CSS !== 'undefined' && typeof CSS.supports === 'function' && CSS.supports('height', '1cap')
+    ? `${(1.27 * 94) / 90}cap`
+    : `${(0.93 * 94) / 90}em`;
+const NAME_PET_STYLE = { width: NAME_PET_BOX, height: NAME_PET_BOX, top: `calc(${4 / 94} * ${NAME_PET_BOX})` };
+
 export function useChatPet(address: string | null | undefined) {
   const auth = useContext(AuthContext);
   const signedIn = !!auth?.walletAddress;
@@ -41,7 +54,7 @@ export function ChatPetBadge({
   address: string | null | undefined;
   size?: number;
   className?: string;
-  /** Fill the box with the pet at any stage, to sit level with the badges by a name. */
+  /** By a name: the pet at any stage, at the tier badge's size and resting on the name's baseline (`size` is ignored). */
   fit?: boolean;
 }) {
   const { t } = useTranslation();
@@ -95,12 +108,15 @@ export function ChatPetBadge({
           onClick={(e) => e.stopPropagation()}
           onPointerDown={(e) => e.stopPropagation()}
           className={cn(
-            'relative inline-flex flex-none justify-center self-center', fit ? 'items-center' : 'items-end', 'rounded-full outline-none transition-transform active:scale-90 focus-visible:ring-2 focus-visible:ring-white/50',
+            'relative inline-flex flex-none justify-center rounded-full outline-none transition-transform active:scale-90 focus-visible:ring-2 focus-visible:ring-white/50',
+            // By a name: badge-sized and resting on the baseline like the badge,
+            // with a finger-sized tap area around it.
+            fit ? "items-end self-baseline align-baseline before:absolute before:-inset-2 before:content-['']" : 'items-end self-center',
             className,
           )}
-          style={{ width: size + 4, height: size + 4 }}
+          style={fit ? NAME_PET_STYLE : { width: size + 4, height: size + 4 }}
         >
-          <PetSprite color={pet.color} stage={pet.stage} mood={pet.mood} size={size + 2} chomp={chomp} fit={fit} />
+          <PetSprite color={pet.color} stage={pet.stage} mood={pet.mood} size={fit ? '100%' : size + 2} chomp={chomp} fit={fit} />
         </button>
       </PopoverTrigger>
       <PopoverContent

@@ -1,4 +1,5 @@
 {
+  "postActivity": {"reposted": "heeft dit opnieuw gedeeld", "reported": "Iemand heeft deze post gemeld", "leftLikes": "liet {{amount}} likes achter", "liked": "vond dit leuk", "reactedWeighted": "reageerde {{emoji}} x{{amount}}", "reacted": "reageerde {{emoji}}"},
   "fractionHistory": {
     "button": "Geschiedenis",
     "title": "Eigendomsgeschiedenis",
@@ -1642,6 +1643,7 @@
     "tabSources": "Bronnen",
     "tabPosts": "Posts",
     "tabTransactions": "Transacties",
+    "tabCompare": "Vergelijken",
     "seoTitle": "Je inkomsten: elke bron, fees en netto | Riftn",
     "seoDescription": "Zie wat je verdiende op Riftn met tips, betalen per bekijken, abonnementen, advertenties, fracties, Shop en meer, na fees, met een CSV van elke betaling.",
     "title": "Inkomsten",
@@ -26651,7 +26653,8 @@
     "chain": "Chain"
   },
   "profileImage": {
-    "view": "Foto bekijken"
+    "view": "Foto bekijken",
+    "viewMoment": "Moment bekijken"
   },
   "listening": {
     "label": "Luistert op Riftn",

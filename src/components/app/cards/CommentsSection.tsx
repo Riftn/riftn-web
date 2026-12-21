@@ -170,6 +170,9 @@ import type { ReplyPolicy } from '@/lib/api/dehub/types';
 import { KeywordFilterGate } from './KeywordFilterGate';
 import { profilePath } from '@/lib/profile-path';
 import { personName } from '@/lib/person-name';
+import { usePostActivity } from '@/hooks/use-post-activity';
+import { PostActivityLine } from '@/components/app/post-activity/PostActivityLine';
+import type { PostActivityLine as PostActivityLineData } from '@/lib/api/dehub/post-activity';
 import { dropReplyMention } from '@/lib/reply-mention';
 
 // The comment data shape and its API mapper live in @/lib/comment-mapper so
@@ -2433,6 +2436,36 @@ function CommentsSectionForAccount({ tokenId, onClose, initialTab, onSelectionCh
    * is what also brings the comments panel itself up the page on the
    * standalone post route.
    */
+  // Public likes, reactions, reposts and (nameless) reports, slotted between
+  // the comments by time like the lines in a live chat. Only on the time
+  // sorts: "Most liked" ranks comments, and a line has no likes to rank by.
+  const activityOn = activeTab === 'replies' && sortBy !== 'liked' && !focusOnlyThread && !searchQuery.trim();
+  const activityLines = usePostActivity(tokenId, activityOn);
+  const repliesWithActivity = useMemo((): Array<{ thread: CommentThread; index: number } | PostActivityLineData> => {
+    const threads = filteredGroupedComments.map((thread, index) => ({ thread, index }));
+    if (!activityOn || !activityLines.length) return threads;
+    const newestFirst = sortBy !== 'oldest';
+    const queue = newestFirst ? [...activityLines].reverse() : [...activityLines];
+    const time = (at: string) => Date.parse(at) || 0;
+    const out: Array<{ thread: CommentThread; index: number } | PostActivityLineData> = [];
+    for (const item of threads) {
+      const c = item.thread.comment;
+      // Pinned and anchored threads sit on top whatever their age.
+      if (!c.isPinned && !(c.anchoredUntil && c.anchoredUntil.getTime() > Date.now())) {
+        const at = c.createdAt.getTime();
+        while (queue.length && (newestFirst ? time(queue[0].at) >= at : time(queue[0].at) <= at)) out.push(queue.shift()!);
+      }
+      out.push(item);
+    }
+    out.push(...queue);
+    return out;
+  }, [filteredGroupedComments, activityLines, activityOn, sortBy]);
+  const renderReplies = () => repliesWithActivity.map((item) => (
+    'thread' in item
+      ? renderThread(item.thread, item.index, filteredGroupedComments)
+      : <PostActivityLine key={`activity:${item.id}`} line={item} />
+  ));
+
   const scrolledToFocusRef = useRef<string | null>(null);
   useEffect(() => {
     if (!focusCommentId || scrolledToFocusRef.current === focusCommentId) return;
@@ -3381,8 +3414,8 @@ function CommentsSectionForAccount({ tokenId, onClose, initialTab, onSelectionCh
                     <span>{t('comments.assistantReplying')}</span>
                   </motion.div>
                 )}
-                {filteredGroupedComments.length > 0 ? (
-                  filteredGroupedComments.map(renderThread)
+                {repliesWithActivity.length > 0 ? (
+                  renderReplies()
                 ) : hideEmptyInline || tipWallCards.length ? null : (
                   <AppState icon="posts" title={t('comments.emptyRepliesTitle')} description={t('comments.emptyRepliesBody')} size="section" />
                 )}

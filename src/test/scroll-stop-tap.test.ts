@@ -68,6 +68,18 @@ describe('scroll-stop-tap', () => {
     expect(opened).not.toHaveBeenCalled();
   });
 
+  it('lets a tap through once the glide has slowed to a crawl', () => {
+    fling();
+    now += 16; scrollTo(300); // still fast: 2,500 px/s
+    expect(isPageGliding()).toBe(true);
+    now += 16; scrollTo(303); // the long slow tail: ~190 px/s
+    expect(isPageGliding()).toBe(false);
+    touch('touchstart', card, 1);
+    touch('touchend', card, 0);
+    card.click();
+    expect(opened).toHaveBeenCalled();
+  });
+
   it('lets a tap on a resting feed through', () => {
     fling();
     now += 400; // the glide has finished

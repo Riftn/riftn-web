@@ -1,4 +1,5 @@
 {
+  "postActivity": {"reposted": "lo volvió a publicar", "reported": "Alguien denunció esta publicación", "leftLikes": "dejó {{amount}} me gusta", "liked": "le gustó esto", "reactedWeighted": "reaccionó {{emoji}} x{{amount}}", "reacted": "reaccionó {{emoji}}"},
   "fractionHistory": {
     "button": "Historial",
     "title": "Historial de propiedad",
@@ -1642,6 +1643,7 @@
     "tabSources": "Fuentes",
     "tabPosts": "Posts",
     "tabTransactions": "Transacciones",
+    "tabCompare": "Comparar",
     "seoTitle": "Tus ingresos: cada fuente, comisiones y neto | Riftn",
     "seoDescription": "Mira lo que ganaste en Riftn con propinas, pago por ver, suscripciones, anuncios, fracciones, Shop y más, tras comisiones, con un CSV de cada pago.",
     "title": "Ingresos",
@@ -26403,7 +26405,8 @@
     "chain": "Cadena"
   },
   "profileImage": {
-    "view": "Ver foto"
+    "view": "Ver foto",
+    "viewMoment": "Ver momento"
   },
   "listening": {
     "label": "Escuchando en Riftn",

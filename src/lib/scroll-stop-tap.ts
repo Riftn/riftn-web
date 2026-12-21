@@ -14,11 +14,20 @@
 
 /** Momentum paints a scroll every frame; a gap longer than this is a page at rest. */
 const MOMENTUM_GAP_MS = 120;
+/**
+ * Slower than this (px/s), a glide has all but stopped: a tap then is a real
+ * tap (a like, an open), not a stop. Momentum keeps painting tiny scrolls for
+ * a long tail after the page looks still, and holding every tap through that
+ * tail made the feed feel dead after a fling.
+ */
+export const STOP_TAP_SPEED = 400;
 /** The compatibility click lands right after touchend. */
 const CLICK_WINDOW_MS = 450;
 
 const tops = new WeakMap<object, number>();
 let lastScrollAt = -Infinity;
+/** px/s between the last two scrolls of the glide; unknown until there are two. */
+let glideSpeed = Infinity;
 /** What was gliding: a scroller element, or the document itself. */
 let glider: object | null = null;
 let lastLiftAt = -Infinity;
@@ -51,6 +60,7 @@ function onWheel(): void {
   if (fingers) return;
   lastLiftAt = lastScrollAt = -Infinity;
   glider = null;
+  glideSpeed = Infinity;
 }
 
 function onScroll(e: Event): void {
@@ -63,7 +73,10 @@ function onScroll(e: Event): void {
   tops.set(key, top);
   // Only vertical travel: a carousel sliding sideways is not the feed moving.
   if (before !== undefined && before !== top) {
-    lastScrollAt = performance.now();
+    const now = performance.now();
+    const gap = now - lastScrollAt;
+    glideSpeed = glider === key && gap > 0 && gap < MOMENTUM_GAP_MS ? (Math.abs(top - before) / gap) * 1000 : Infinity;
+    lastScrollAt = now;
     glider = key;
   }
 }
@@ -72,7 +85,7 @@ function onScroll(e: Event): void {
 export function isPageGliding(): boolean {
   if (fingers > 0) return false;
   const now = performance.now();
-  return lastScrollAt > lastLiftAt && now - lastScrollAt < MOMENTUM_GAP_MS;
+  return lastScrollAt > lastLiftAt && now - lastScrollAt < MOMENTUM_GAP_MS && glideSpeed > STOP_TAP_SPEED;
 }
 
 /** The touch now down is one that stopped a glide; nothing under it should act. */
@@ -182,5 +195,6 @@ export function installScrollStopTap(): () => void {
     glider = null;
     fingers = 0;
     lastLiftAt = lastScrollAt = -Infinity;
+    glideSpeed = Infinity;
   };
 }

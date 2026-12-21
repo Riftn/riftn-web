@@ -22,7 +22,6 @@ import Video from "@/components/ui/cut-icons/video";
 import Radio from "@/components/ui/cut-icons/live";
 import Users from "@/components/ui/cut-icons/communities";
 import CalendarDays from "@/components/ui/cut-icons/events";
-import LayoutDashboard from "@/components/ui/cut-icons/command";
 import Sparkles from "@/components/ui/cut-icons/assistant";
 import Wallet from "@/components/ui/cut-icons/wallet";
 import BookOpen from "@/components/ui/cut-icons/docs";
@@ -75,7 +74,6 @@ export const NAV_ITEMS: NavItem[] = [
   { icon: Folder, label: 'My Files', path: '/app/files', themedIcon: 'files' },
   // Books and serials: shelf, reader, publishing (pages/app/BooksPage).
   { icon: BooksIcon, label: 'Books', path: '/app/books', themedIcon: 'books' },
-  { icon: LayoutDashboard, label: 'Command', path: '/app/command-centre' },
   { icon: Wallet, label: 'Wallet', path: '/app/wallet' },
   { icon: CalendarDays, label: 'Events', path: '/app/events' },
   { icon: Mic, label: 'Stages', path: '/stages' },

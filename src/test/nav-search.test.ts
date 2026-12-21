@@ -115,7 +115,6 @@ describe('menu search — the query someone actually types', () => {
   });
 
   it('ranks a name match above a keyword match', () => {
-    // Command Centre carries "my stats" as a keyword; Stats is called Stats.
     expect(search('stats')[0]).toBe('Stats');
     // Arcade is a game keyword on all three games and its own name here.
     expect(search('arcade')[0]).toBe('Arcade');

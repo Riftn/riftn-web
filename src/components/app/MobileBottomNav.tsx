@@ -33,7 +33,6 @@ import Target from "@/components/ui/cut-icons/target";
 import Handshake from "@/components/ui/cut-icons/affiliate";
 import { Gavel, IdCard, ScrollText, Loader2 } from "lucide-react";
 import Trophy from "@/components/ui/cut-icons/leaderboard";
-import LayoutDashboard from "@/components/ui/cut-icons/command";
 import AssistantNavIcon from '@/components/ui/AssistantNavIcon';
 import Wallet from "@/components/ui/cut-icons/wallet";
 import MarketBasket from "@/components/ui/cut-icons/market";
@@ -185,7 +184,6 @@ const SCROLL_NAV_ITEMS = [
   { icon: Bell, label: 'Notifications', path: '/app/notifications' },
   { icon: CalendarDays, label: 'Events', path: '/app/events' },
   { icon: Mic, label: 'Stages', path: '/stages' },
-  { icon: LayoutDashboard, label: 'Command', path: '/app/command-centre' },
   { icon: Wallet, label: 'Wallet', path: '/app/wallet' },
   { icon: Vault, label: 'Staking', path: '/app/stake' },
   { icon: Zap, label: 'SuperPowers', path: '/app/superpowers' },

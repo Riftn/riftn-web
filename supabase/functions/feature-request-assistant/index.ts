@@ -103,6 +103,9 @@ async function assistantAvatar(): Promise<string | null> {
   }
 }
 
+/** Builders with this many Shipped requests skip the mention limit. */
+const PROVEN_BUILDER_SHIPPED = 10;
+
 serve(async (req) => {
   const preflight = handleCorsPreflight(req);
   if (preflight) return preflight;
@@ -116,10 +119,19 @@ serve(async (req) => {
     if (!auth.ok) return auth.response;
 
     const sb = serviceClient();
-    const limited = await checkRateLimit(sb, `wallet:${auth.wallet}`, "feature-request-assistant", {
-      limit: 12,
-      windowMs: 60 * 60 * 1000,
-    });
+    // Builders with 10+ Shipped requests are never rate limited here.
+    const { count: shipped } = await sb
+      .from("feature_requests")
+      .select("id", { count: "exact", head: true })
+      .eq("status", "shipped")
+      .ilike("author_wallet_address", auth.wallet.toLowerCase());
+    const proven = (shipped ?? 0) >= PROVEN_BUILDER_SHIPPED;
+    const limited = proven
+      ? { allowed: true, resetAt: new Date() }
+      : await checkRateLimit(sb, `wallet:${auth.wallet}`, "feature-request-assistant", {
+        limit: 12,
+        windowMs: 60 * 60 * 1000,
+      });
     if (!limited.allowed) {
       return jsonResponse(
         { error: `Too many assistant mentions. Try again after ${limited.resetAt.toISOString()}.` },

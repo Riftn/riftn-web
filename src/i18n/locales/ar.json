@@ -1,4 +1,5 @@
 {
+  "postActivity": {"reposted": "أعاد نشر هذا", "reported": "أبلغ أحدهم عن هذا المنشور", "leftLikes": "ترك {{amount}} إعجاب", "liked": "أعجبه هذا", "reactedWeighted": "تفاعل بـ {{emoji}} ×{{amount}}", "reacted": "تفاعل بـ {{emoji}}"},
   "fractionHistory": {
     "button": "السجل",
     "title": "سجل الملكية",
@@ -1642,6 +1643,7 @@
     "tabSources": "المصادر",
     "tabPosts": "المنشورات",
     "tabTransactions": "المعاملات",
+    "tabCompare": "مقارنة",
     "seoTitle": "أرباحك: كل مصدر والرسوم والصافي | Riftn",
     "seoDescription": "اطّلع على ما ربحته في Riftn من الإكراميات والدفع مقابل المشاهدة والاشتراكات والإعلانات والحصص وShop وغيرها بعد الرسوم، مع ملف CSV لكل دفعة.",
     "title": "الأرباح",
@@ -26483,7 +26485,8 @@
     "chain": "الشبكة"
   },
   "profileImage": {
-    "view": "عرض الصورة"
+    "view": "عرض الصورة",
+    "viewMoment": "عرض اللحظة"
   },
   "listening": {
     "label": "يستمع على Riftn",

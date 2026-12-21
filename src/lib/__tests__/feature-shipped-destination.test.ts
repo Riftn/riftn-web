@@ -25,11 +25,11 @@ describe('getShippedFeatureDestination', () => {
     })).toBe('/app/notifications');
   });
 
-  it('routes earnings requests to the command centre', () => {
+  it('routes earnings requests to the earnings page', () => {
     expect(getShippedFeatureDestination({
       id: 'request-4',
       title: 'Earnings comparison dashboard - Riftn vs competitors',
-    })).toBe('/app/command-centre');
+    })).toBe('/app/earnings');
   });
 
   it('routes endpoint requests to the API access page before tip matching', () => {

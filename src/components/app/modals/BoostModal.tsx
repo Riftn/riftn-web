@@ -49,6 +49,7 @@ import {
 } from '@/hooks/use-superpowers';
 import type { SuperPowerKey } from '@/lib/api/dehub/superpowers';
 import { waitForSignalFlareReceipt } from '@/lib/api/dehub/superpowers';
+import { formatTimeAgo } from '@/lib/feed-utils';
 import { localizeSuperPower } from '@/i18n/superpower-copy';
 import { superpowerErrorText } from '@/lib/superpower-error-text';
 import { LiveGiftBuyDrawer } from '@/components/app/live/LiveGiftBuyDrawer';
@@ -177,6 +178,23 @@ export function BoostModal({ open, onOpenChange, tokenId, postTitle }: BoostModa
     );
   };
 
+  // Flares already sent on THIS post. The sender never receives their own
+  // flare and the toast is gone in seconds, so reopening Boost on the post is
+  // where people go to check it worked: answer them there.
+  const sentFlares = useMemo(
+    () =>
+      (status?.bookings ?? [])
+        .filter(
+          booking =>
+            (booking.power === 'signal_flare' || booking.power === 'harpoon') &&
+            String(booking.tokenId) === String(tokenId) &&
+            booking.status !== 'cancelled',
+        )
+        .sort((a, b) => Date.parse(b.startsAt) - Date.parse(a.startsAt))
+        .slice(0, 3),
+    [status?.bookings, tokenId],
+  );
+
   const refillsOn = status?.cycleEndsAt
     ? new Date(status.cycleEndsAt).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })
     : null;
@@ -238,6 +256,36 @@ export function BoostModal({ open, onOpenChange, tokenId, postTitle }: BoostModa
                 </span>
               </span>
             </div>
+
+            {sentFlares.length > 0 && (
+              <div className="flex flex-col gap-1.5" data-testid="boost-sent-flares">
+                {sentFlares.map(booking => {
+                  const info = status.powers.find(power => power.key === booking.power);
+                  const label = info ? localizeSuperPower(info, i18n.language).label : booking.power;
+                  const line =
+                    booking.signalDeliveryStatus === 'sent'
+                      ? t('superpowers.flareNotified', { label, count: booking.signalRecipients ?? 0 })
+                      : booking.signalDeliveryStatus === 'failed'
+                        ? _copy("copy.ed2c694616cc", { defaultValue: "Delivery retrying" })
+                        : _copy("copy.6310c4498df1", { value1: label });
+                  return (
+                    <div
+                      key={booking.id}
+                      className="flex items-center gap-3 rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2.5"
+                    >
+                      <SuperPowerIcon power={booking.power} alt="" className="w-6 h-6 shrink-0 object-contain" />
+                      <p className="min-w-0 flex-1 text-[13px] text-white leading-snug">{line}</p>
+                      <span className="shrink-0 text-[11px] text-zinc-400 tabular-nums">
+                        {formatTimeAgo(booking.startsAt)}
+                      </span>
+                      {booking.signalDeliveryStatus === 'sent' && (
+                        <Check className="w-3.5 h-3.5 shrink-0 text-green-400" aria-hidden="true" />
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            )}
 
             {/* The chooser. Locked rungs are shown rather than hidden — seeing
                 what the next tier buys is the reason to climb to it. */}

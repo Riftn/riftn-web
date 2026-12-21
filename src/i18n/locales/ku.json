@@ -1567,6 +1567,7 @@
     "tabSources": "Çavkanî",
     "tabPosts": "Post",
     "tabTransactions": "Danûstendin",
+    "tabCompare": "Berhevkirin",
     "seoTitle": "Qezenca te: her çavkanî, lêçûn û net | Riftn",
     "seoDescription": "Bibîne ka te li ser Riftn ji serişteyan, dayînên li gorî temaşekirinê, abonetiyan, reklam, beşan, Shop û yên din çiqas qezenc kiriye, piştî lêçûnan, bi dosyeya CSV ya her dayînê.",
     "title": "Qezencên",
@@ -26394,7 +26395,8 @@
     "chain": "Zencîre"
   },
   "profileImage": {
-    "view": "Wêneyê bibîne"
+    "view": "Wêneyê bibîne",
+    "viewMoment": "Kêliyê bibîne"
   },
   "listening": {
     "label": "Li ser Riftnê guhdarî dike",
