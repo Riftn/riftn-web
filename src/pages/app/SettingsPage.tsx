@@ -126,6 +126,7 @@ import type { FreeAccessUser } from '@/lib/api/dehub/dm';
 import { JungleMoodToggle } from '@/components/app/jungle/JungleMoodToggle';
 import { useJungleMood } from '@/lib/jungle-mood';
 import { useHideWatched } from '@/hooks/use-watched-videos';
+import { fractionPostNumber } from '@/lib/fraction-post-number';
 import { livePositions, useFractionPortfolio } from '@/hooks/use-fraction-portfolio';
 import { useMyUsernameOffers } from '@/hooks/use-username-offers';
 import { useUsernameHoldings } from '@/hooks/use-username-market';
@@ -4200,7 +4201,11 @@ function AssetsSettings() {
           unavailable={!walletAddress}
           rows={portfolio.data && livePositions(portfolio.data).map(position => ({
             key: `${position.chainId}:${position.tokenId}`,
-            label: `${position.title || '#' + position.tokenId} · ${position.balance} (${Number(position.percentage.toFixed(1))}%)`,
+            label: [
+              position.title?.trim() || '#' + position.tokenId,
+              fractionPostNumber(position.title, position.tokenId),
+              `${position.balance} (${Number(position.percentage.toFixed(1))}%)`,
+            ].filter(Boolean).join(' · '),
           }))}
           empty={
             <div className="flex flex-col items-center justify-center py-8 text-center">

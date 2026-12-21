@@ -11,6 +11,7 @@
  * delivery window cannot run out while you look at another one. On Owned they sit under the wallet and earnings rows, next to the
  * offers you've made, so those two rows always lead the tab.
  */
+import { fractionPostNumber } from '@/lib/fraction-post-number';
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
@@ -115,13 +116,14 @@ export function MineTab({
     for (const p of livePositions(allPositions)) {
       if (!p.isCreator || seen.has(String(p.tokenId))) continue;
       seen.add(String(p.tokenId));
+      const number = fractionPostNumber(p.title, p.tokenId);
       out.push({
         key: `p:${p.chainId}:${p.tokenId}`,
         tokenId: String(p.tokenId),
         name: p.title?.trim() || t('fractions.postNumber', { id: p.tokenId }),
         image: p.imageUrl,
         chainId: p.chainId,
-        label: `${p.balance} / ${TOTAL_FRACTIONS}`,
+        label: [number, `${p.balance} / ${TOTAL_FRACTIONS}`].filter(Boolean).join(' · '),
         open: () => navigate(`/app/post/${p.tokenId}/info`),
       });
     }

@@ -1,3 +1,4 @@
+import { FractionPostNumber } from './FractionPostNumber';
 import { tokenLabel } from '@/lib/token-label';
 /**
  * Fraction Listing Card
@@ -80,6 +81,7 @@ export const FractionListingCard = memo(function FractionListingCard({
         <h3 className="text-sm font-medium text-white truncate">
           {listing.post_title?.trim() || t('fractions.postNumber', { id: listing.token_id })}
         </h3>
+        <FractionPostNumber title={listing.post_title} tokenId={listing.token_id} />
         <p className="text-xs text-zinc-400 truncate flex items-center gap-1">
           <Users className="w-3 h-3 shrink-0" />
           <PersonName address={listing.seller_address} person={{ username: listing.creator_username }} />

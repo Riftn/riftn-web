@@ -10,6 +10,7 @@
  * data lands: the loading tiles, the real tiles and the empty message all
  * take exactly that space. "See all" opens the full view of that part.
  */
+import { fractionPostNumber } from '@/lib/fraction-post-number';
 import { Suspense, useContext, useMemo, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
@@ -91,6 +92,7 @@ function Tile({
   art,
   chip,
   title,
+  postNumber,
   sub,
   onClick,
   to,
@@ -98,6 +100,7 @@ function Tile({
   art: ReactNode;
   chip?: ReactNode;
   title: string;
+  postNumber?: string | null;
   sub?: ReactNode;
   onClick?: () => void;
   to?: string;
@@ -121,6 +124,7 @@ function Tile({
         style={{ background: 'linear-gradient(to top, rgba(0,0,0,0.85), rgba(0,0,0,0))', color: '#fff' }}
       >
         <span className="truncate text-[12.5px] font-semibold leading-tight">{title}</span>
+        {postNumber && <span className="text-[11.5px] leading-tight" style={{ color: 'rgba(255,255,255,0.72)' }}>{postNumber}</span>}
         {sub ? <span className="flex min-w-0 items-center gap-1 truncate text-[11.5px] leading-tight" style={{ color: 'rgba(255,255,255,0.72)' }}>{sub}</span> : null}
       </span>
     </>
@@ -214,6 +218,7 @@ function FractionsRow() {
               art={<FractionThumb tokenId={w.tokenId} imageUrl={w.post?.imageUrl} title={w.post?.title} postType={w.post?.postType} />}
               chip={w.seller.toLowerCase() === mine ? t('fractions.yours') : w.mode === 'auction' ? t('wholeSale.chipAuction', 'Auction · whole post') : t('wholeSale.tab', 'Whole post')}
               title={w.post?.title?.trim() || t('fractions.postNumber', { id: w.tokenId })}
+              postNumber={fractionPostNumber(w.post?.title, w.tokenId)}
               sub={`${fmtTokens(wholeSalePrice(w))} ${t('wholeSale.tokens', 'tokens')}${w.mode === 'auction' ? ` · ${shortLeft(w.endsAt)}` : ''}`}
             />
           ))}
@@ -227,6 +232,7 @@ function FractionsRow() {
                 art={<FractionThumb tokenId={String(l.token_id)} imageUrl={l.post_image_url} title={l.post_title} postType={l.post_type} />}
                 chip={l.seller_address.toLowerCase() === mine ? t('fractions.yours') : `${left} / ${TOTAL_FRACTIONS}`}
                 title={l.post_title?.trim() || t('fractions.postNumber', { id: l.token_id })}
+                postNumber={fractionPostNumber(l.post_title, l.token_id)}
                 sub={free
                   ? t('fractions.claim')
                   : `${l.price_per_fraction.toLocaleString(undefined, { maximumFractionDigits: 4 })} ${t('fractions.perFractionShort')}`}
@@ -549,6 +555,7 @@ function PortfolioRow() {
           art={<FractionThumb tokenId={String(p.tokenId)} imageUrl={p.imageUrl} title={p.title} postType={p.postType} width={300} />}
           chip={p.isCreator ? t('fractions.yours') : `${p.balance} / ${TOTAL_FRACTIONS}`}
           title={p.title?.trim() || t('fractions.postNumber', { id: p.tokenId })}
+          postNumber={fractionPostNumber(p.title, p.tokenId)}
           sub={t('fractions.pctOfPost', { pct: p.percentage.toFixed(1) })}
         />
       ))}

@@ -1,3 +1,4 @@
+import { FractionPostNumber } from './FractionPostNumber';
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
 import { tokenLabel } from '@/lib/token-label';
 /**
@@ -130,6 +131,7 @@ export function SellFractionsDrawer({
         <DrawerHeader className="px-0">
           <DrawerTitle className="text-white text-lg">{t('fractions.sellFractions')}</DrawerTitle>
           <p className="truncate text-sm text-white/60">{post?.title?.trim() || t('fractions.postNumber', { id: tokenId })}</p>
+          <FractionPostNumber title={post?.title} tokenId={tokenId} />
         </DrawerHeader>
 
         <div className="space-y-5">

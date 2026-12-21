@@ -9,6 +9,7 @@
  * so it reads the same in dark and light.
  */
 
+import { FractionPostNumber } from './FractionPostNumber';
 import { useTranslation } from 'react-i18next';
 import { ChevronRight, Eye, EyeOff, ExternalLink, Tag } from 'lucide-react';
 import Send from '@/components/ui/cut-icons/send';
@@ -89,6 +90,7 @@ export function CardActionsDrawer({ card, onClose, onList, onTransfer, onOpenPos
                 </div>
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-base font-semibold text-white">{title}</p>
+                  <FractionPostNumber title={card.title} tokenId={card.tokenId} />
                   <p className="text-xs text-zinc-400">
                     {t('fractions.giftYouOwn', { count: card.balance, total: formatCount(TOTAL_FRACTIONS), defaultValue: 'You own {{count}} of {{total}}' })}
                   </p>
