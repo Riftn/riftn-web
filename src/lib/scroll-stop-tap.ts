@@ -95,8 +95,11 @@ function landsOnGlide(target: EventTarget | null): boolean {
 }
 
 function begin(target: EventTarget | null): void {
-  if (fingers > 0 || holding) return;
+  // A cancelled touchend often produces no click. A new contact ends the
+  // click guard, but pointerdown and touchstart still share one decision.
+  if (fingers > 0 || (holding && !releaseTimer)) return;
   window.clearTimeout(releaseTimer);
+  releaseTimer = 0;
   holding = isPageGliding() && landsOnGlide(target);
 }
 

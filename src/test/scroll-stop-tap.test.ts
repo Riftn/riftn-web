@@ -102,6 +102,18 @@ describe('scroll-stop-tap', () => {
     expect(opened).toHaveBeenCalledTimes(2);
   });
 
+  it('accepts a fresh tap when preventing touchend already suppressed the click', () => {
+    fling();
+    now += 30;
+    touch('touchstart', card, 1);
+    expect(touch('touchend', card, 0).defaultPrevented).toBe(true);
+    now += 160;
+    touch('touchstart', card, 1);
+    expect(touch('touchend', card, 0).defaultPrevented).toBe(false);
+    card.click();
+    expect(opened).toHaveBeenCalledTimes(2);
+  });
+
   it('lets a button fixed over the gliding page take the tap', () => {
     const bar = document.createElement('div');
     bar.style.position = 'fixed';
