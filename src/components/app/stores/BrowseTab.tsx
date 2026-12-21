@@ -1,3 +1,4 @@
+import { PageSearch } from '@/components/app/navigation/ImmersiveSearch';
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
 /**
  * Browse Tab
@@ -89,7 +90,7 @@ export function BrowseTab() {
 
   return (
     <div className="space-y-4">
-      {/* Search bar */}
+      <PageSearch path="/stores">
       <div className="relative">
         <ThemedIcon icon="search" alt="" className="absolute left-2.5 top-1/2 -translate-y-1/2 w-5 h-5 object-contain opacity-60 z-10" />
         <Input
@@ -101,6 +102,7 @@ export function BrowseTab() {
         />
       </div>
 
+      </PageSearch>
       {/* Category chips + filter button */}
       <div className="flex gap-2 overflow-x-auto pb-1 no-scrollbar items-center">
         {CATEGORIES.map(c => (

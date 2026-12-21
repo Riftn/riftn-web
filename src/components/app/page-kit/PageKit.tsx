@@ -3,7 +3,6 @@ import { useAppTheme } from '@/contexts/ThemeContext';
 import { FeedSwallowMotion } from '@/components/app/feeds/FeedSwallowMotion';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useImmersivePage } from '../navigation/ImmersiveSearch';
-import { immersivePath } from '@/lib/immersive-destinations';
 /**
  * Page kit
  * ========
@@ -159,22 +158,22 @@ export function PageIsland({
   const phone = usePhonePill();
   const showBack = back ?? (phone && !isPhoneRootPath(location.pathname));
   const immersive = useImmersivePage();
-  if (immersive && !phone && immersivePath(location.pathname) !== '/') {
+  if (immersive) {
     return (
       <div data-im-heading>
         <div data-im-title>
-          <h1>{title}</h1>
+          {showBack && (phone || onBack) && <button type="button" onClick={handleBack}
+            aria-label={_copy('copy.6aadac2f2b7a', { defaultValue: 'Go back' })}>
+            <ArrowLeft className="size-5" />
+          </button>}
+          {phone && pillLine ? pillLine : <h1>{title}</h1>}
           {subtitle && <div data-im-subtitle>{subtitle}</div>}
           <div data-im-actions>
             {actions}
-            {showBack && onBack && <button type="button" onClick={handleBack}
-              aria-label={_copy('copy.6aadac2f2b7a', { defaultValue: 'Go back' })}>
-              <ArrowLeft className="size-5" />
-            </button>}
           </div>
         </div>
         {tabs}
-        {children}
+        {(!phone || !drawerControlled || drawerOpen) && children}
       </div>
     );
   }
@@ -332,7 +331,7 @@ export function IslandAction({
 }) {
   const inPill = useContext(PillContext);
   const immersiveAction = useImmersivePage();
-  if (immersiveAction && !inPill) {
+  if (immersiveAction) {
     return (
       <button type="button" data-im-action aria-label={label} title={label}
         aria-pressed={active} onClick={onClick} disabled={disabled}>
@@ -399,8 +398,7 @@ interface PageTabsProps<T extends string> {
 
 export function PageTabs<T extends string>(props: PageTabsProps<T>) {
   const immersive = useImmersivePage();
-  const inPill = useContext(PillContext);
-  return immersive && !inPill ? <ImmersiveTabs {...props} /> : <DefaultTabs {...props} />;
+  return immersive ? <ImmersiveTabs {...props} /> : <DefaultTabs {...props} />;
 }
 
 function ImmersiveTabs<T extends string>({ tabs, value, onChange, beforeTabs }: PageTabsProps<T>) {
@@ -425,6 +423,7 @@ function ImmersiveTabs<T extends string>({ tabs, value, onChange, beforeTabs }: 
             buttons[(next + buttons.length) % buttons.length].focus();
           }}
           onClick={() => onChange(tab.id)}>
+          {typeof tab.icon === 'string' ? <ThemedIcon icon={tab.icon as IconKey} alt="" className="size-4 object-contain" /> : tab.icon}
           {tab.label}
           {typeof tab.count === 'number' && <span>{formatCount(tab.count)}</span>}
         </button>

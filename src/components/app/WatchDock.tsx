@@ -1,4 +1,9 @@
-import { Maximize2, Pause, Play, Volume2, VolumeX, X, type LucideIcon } from 'lucide-react';
+import Play from '@/components/ui/cut-icons/play';
+import Pause from '@/components/ui/cut-icons/pause';
+import Volume2 from '@/components/ui/cut-icons/volume';
+import VolumeX from '@/components/ui/cut-icons/mute';
+import Maximize2 from '@/components/ui/cut-icons/fullscreen';
+import X from '@/components/ui/cut-icons/close';
 import { useEffect, useLayoutEffect, useReducer, useSyncExternalStore } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -19,7 +24,7 @@ function time(seconds: number) {
   return (minutes >= 60 ? Math.floor(minutes / 60) + ':' + pad(minutes % 60) : minutes) + ':' + pad(n % 60);
 }
 
-function DockButton({ label, icon: Icon, onClick }: { label: string; icon: LucideIcon; onClick: () => void }) {
+function DockButton({ label, icon: Icon, onClick }: { label: string; icon: typeof Play; onClick: () => void }) {
   return <button type="button" aria-label={label} onClick={onClick}>
     <Icon size={18} aria-hidden />
     <span aria-hidden>{label}</span>

@@ -93,7 +93,7 @@ function warmFeedOnIntent(tab: string, ready: boolean) {
 // React.memo skips re-render when props are unchanged, so heavy feeds
 // (infinite scroll lists, media cards, etc.) stay frozen during drag.
 // Feeds with a category filter get Immersive's category carousel after the feed buttons.
-const TOPIC_TABS = new Set(['home', 'videos', 'shorts']);
+const TOPIC_TABS = new Set(['home', 'videos']);
 // The cover and placeholder tree can stay in place while the shell settles.
 // One video, image and text card match the initial single-column HTML.
 // Wider layouts and every visible loading state keep their usual card count.
@@ -224,12 +224,12 @@ export default function HomePage() {
   const getInitialTab = () => {
     if (typeof window !== 'undefined') {
       const fromUrl = tabFromPathname(window.location.pathname);
-      if (fromUrl) return fromUrl;
+      if (fromUrl) return theme === 'immersive' && fromUrl === 'shorts' ? 'home' : fromUrl;
       try {
         const saved = sessionStorage.getItem(HOME_STATE_STORAGE_KEY);
         if (saved) {
           const { tab } = JSON.parse(saved);
-          if (tab) return tab;
+          if (tab && !(theme === 'immersive' && tab === 'shorts')) return tab;
         }
       } catch {
         // Ignore parse errors
@@ -239,7 +239,15 @@ export default function HomePage() {
   };
   
   // Tab state - initialized from sessionStorage for back navigation
-  const [activeTab, setActiveTab] = useState(getInitialTab);
+  const navigate = useNavigate();
+  const [activeTab, selectFeed] = useState(getInitialTab);
+  const setActiveTab = useCallback((tab: string) => {
+    if (theme === 'immersive' && tab === 'shorts') {
+      if (pageActive && window.location.pathname !== '/shorts') navigate('/shorts');
+      return;
+    }
+    selectFeed(tab);
+  }, [theme, pageActive, navigate]);
   const { shortsEnabled } = useShortsEnabled();
   const tablet = useImmersiveTablet();
   const isPhoneWidth = useIsMobile() && !tablet;
@@ -250,7 +258,7 @@ export default function HomePage() {
 
   // Immersive desktop keeps both Text and Videos after a resize.
   useEffect(() => {
-    if (isPhoneWidth && activeTab === 'videos' && tabFromPathname(location.pathname) !== 'videos') setActiveTab('shorts');
+    if (!islandTopBar && isPhoneWidth && activeTab === 'videos' && tabFromPathname(location.pathname) !== 'videos') setActiveTab('shorts');
     else if (!immersive && !tablet && !isPhoneWidth && activeTab === 'text') setActiveTab('home');
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [immersive, tablet, isPhoneWidth, activeTab]);
@@ -316,13 +324,12 @@ export default function HomePage() {
     };
     window.addEventListener('storage', handleStorage);
     return () => window.removeEventListener('storage', handleStorage);
-  }, [activeTab]);
+  }, [activeTab, setActiveTab]);
   
   const [isRefreshing, setIsRefreshing] = useState(false);
 
   // Detect if a post overlay is currently active on top of the persistent home
   const location = useLocation();
-  const navigate = useNavigate();
   const postOverlayMatch = useMatch('/app/post/:postId');
   const videoOverlayMatch = useMatch('/app/video/:tokenId');
   const isPostOverlayActive = !!(postOverlayMatch || videoOverlayMatch) &&
@@ -354,6 +361,7 @@ export default function HomePage() {
     if (!didSyncUrlRef.current) { didSyncUrlRef.current = true; return; }
     const onFeedRoute = location.pathname === '/app' || tabFromPathname(location.pathname) !== null;
     if (!onFeedRoute) return;
+    if (theme === 'immersive' && (!pageActive || window.location.pathname !== location.pathname || location.pathname === '/shorts')) return;
     const desired = feedRouteForTab(activeTab);
     if (window.location.pathname !== desired) navigate(desired, { replace: true });
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -420,7 +428,7 @@ export default function HomePage() {
   const [startShortId, setStartShortId] = useState<string | undefined>(undefined);
   const consumeStartShort = useCallback(() => setStartShortId(undefined), []);
   useEffect(() => {
-    if (!pinnedShortId) return;
+    if (!pinnedShortId || theme === 'immersive') return;
     setActiveTab('shorts');
     setStartShortId(pinnedShortId);
     setSearchParams({}, { replace: true });
@@ -695,6 +703,10 @@ export default function HomePage() {
   useSystemFeedHeaderMotion(homeNavRef, linkedSystemHeader && pageActive, hideHomeNav);
 
   const handleTabClick = useCallback((tabValue: string) => {
+    if (theme === 'immersive' && tabValue === 'shorts') {
+      navigate('/shorts');
+      return;
+    }
     // Island mode: picking a feed closes the capsule's dropdown.
     if (document.documentElement.dataset.theme === 'immersive') setTimeout(() => setFeedTabsOpen(false), 350);
     // If a post overlay is currently covering the feed, tapping any tab should
@@ -730,7 +742,7 @@ export default function HomePage() {
       setActiveTab(tabValue);
       resetFilters();
     }
-  }, [activeTab, resetFilters, isPostOverlayActive, navigate]);
+  }, [activeTab, resetFilters, isPostOverlayActive, navigate, theme]);
 
   /**
    * Listen for home refresh events from navigation.
@@ -754,7 +766,8 @@ export default function HomePage() {
 
     const handleSwitchTab = (e: Event) => {
       const tab = (e as CustomEvent).detail;
-      if (tab) setActiveTab(tab);
+      if (tab === 'shorts' && theme === 'immersive') navigate('/shorts');
+      else if (tab) setActiveTab(tab);
     };
 
     const handleTabReclick = (e: Event) => {
@@ -1156,8 +1169,8 @@ export default function HomePage() {
           <h1 className="sr-only">{t('home.seoTitle')}</h1>
         </>
       )}
-      {/* Tab Navigation */}
-      <div
+      {/* The Immersive watch view owns its back control during cached navigation. */}
+      {!(islandTopBar && isPostOverlayActive) && <div
         ref={homeNavRef}
         data-feed-nav-outer
         data-home-tabs
@@ -1324,7 +1337,7 @@ export default function HomePage() {
         {/* Active-filter chips — a sibling of the pill, not a row inside it.
             Still within the sticky chrome, so they travel with the nav. */}
         <div ref={homeChipsRef} className="contents" />
-      </div>
+      </div>}
 
       {/* Signed-out only: the prose the "dehub" brand term has to land on.
           dehub.net 301s into this URL, and a 301 only carries a ranking if the
@@ -1438,7 +1451,7 @@ export default function HomePage() {
             </CachedPageActiveContext.Provider>
           </div>
         )}
-        {shouldMountFeed('shorts') && (
+        {theme !== 'immersive' && shouldMountFeed('shorts') && (
           <div className={isCollapsed && !(islandTopBar && isMobile) ? 'pt-2' : undefined} style={{ display: deferredTab === 'shorts' ? 'block' : 'none' }}>
             <CachedPageActiveContext.Provider value={pageActive && deferredTab === 'shorts'}>
             <Suspense fallback={<FeedBodySkeleton />}>

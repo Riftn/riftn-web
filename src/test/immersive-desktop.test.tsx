@@ -11,6 +11,7 @@ import { ImmersiveHeader } from '@/components/app/navigation/ImmersiveHeader';
 import { closeChatInbox, registerChatInboxMinimize } from '@/hooks/use-chat-inbox-dock';
 import { useMinimizedChats } from '@/hooks/use-minimized-chats';
 
+vi.mock('@/contexts/ThemeContext', () => ({ useAppTheme: () => ({ theme: 'immersive' }) }));
 const mocks = vi.hoisted(() => ({ toggle: vi.fn(), history: vi.fn() }));
 vi.mock('@/components/app/navigation/SidebarNavItem', () => ({ NAV_LABEL_KEYS: {} }));
 vi.mock('@/constants/app.constants', () => ({ isKidsModePath: () => false }));

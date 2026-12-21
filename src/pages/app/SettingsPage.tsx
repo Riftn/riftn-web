@@ -12,7 +12,7 @@ import { cn } from '@/lib/utils';
 import { useDragTabIndicator } from '@/hooks/use-drag-tab-indicator';
 import { IslandAction, PageBody, PageIsland, usePhonePill } from '@/components/app/page-kit/PageKit';
 import { useGlobalDropZone } from '@/hooks/use-global-drop-zone';
-import { PageSearch } from '@/components/app/navigation/ImmersiveSearch';
+import { PageSearch, useImmersivePage } from '@/components/app/navigation/ImmersiveSearch';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { useTabIndicator } from '@/hooks/use-tab-indicator';
@@ -140,7 +140,6 @@ import { getCreatorPlaybackRateCount, clearCreatorPlaybackRates } from '@/lib/vi
 import { normaliseFeedVideoShape, useFeedVideoShape, writeFeedVideoShape } from '@/lib/feed-video-shape';
 import { MENU_LAYOUT_PREF_KEY, normaliseMenuLayout, useMenuLayout, writeMenuLayout } from '@/lib/menu-layout';
 import { isWideVideoMode, useWideVideoMode, writeWideVideoMode } from '@/lib/wide-video-mode';
-import { useImmersiveDesktop } from '@/lib/feed-view-mode';
 import { useIsDesktopViewport } from '@/hooks/use-is-desktop';
 import { useCoinPlacement } from '@/hooks/use-coin-placement';
 import { usePrivacySettings } from '@/hooks/use-privacy-settings';
@@ -362,7 +361,7 @@ export default function SettingsPage({ initialTab }: { initialTab?: string } = {
 
   const { theme, themeChoice, setTheme } = useAppTheme();
   const mode = useThemeToggle();
-  const immersiveSettings = !!useImmersiveDesktop() && !initialTab;
+  const immersiveSettings = useImmersivePage() && !initialTab;
   const settingsLocation = useLocation();
   const goToSettings = useNavigate();
   const selectCategory = useCallback((value: string, anchor?: string) => {

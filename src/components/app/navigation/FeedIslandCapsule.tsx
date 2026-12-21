@@ -71,6 +71,7 @@ export function FeedIslandCapsule({
   const refresh = useFeedRefresh();
   const show = visible || refresh.refreshing || refresh.progress > 0;
   const { theme } = useAppTheme();
+  const flatHeader = theme === 'immersive';
   const filters = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
     const row = filters.current;
@@ -117,11 +118,12 @@ export function FeedIslandCapsule({
     <div
       data-feed-island
       data-phone-home={home ? '' : undefined}
+      data-im-toolbar={flatHeader && !home ? '' : undefined}
       aria-hidden={!show}
       className={`lg:hidden fixed left-1/2 z-[120] w-max h-11 isolate overflow-visible rounded-2xl transition-[opacity,transform] duration-300 ease-out ${show ? 'opacity-100 -translate-x-1/2 translate-y-0 scale-100' : 'pointer-events-none opacity-0 -translate-x-1/2 -translate-y-3 scale-90'}`}
       style={{ top: 'calc(env(safe-area-inset-top, 0px) + 0.375rem)' }}
     >
-      {home && <div data-phone-home-bar className="relative z-10 bg-black text-white lg:hidden">
+      {(home || flatHeader) && <div data-phone-home-bar className="relative z-10 bg-black text-white lg:hidden">
         <div className="flex h-[50px] items-center pl-4 pr-1">
           <button type="button" onClick={goHome} aria-label={_copy('nav.home')} className="mr-auto flex h-11 items-center">
             <FeedRefreshLogo><ElectricLogo active={show}><img src={wordmark} alt="Riftn" className="w-24 object-contain" /></ElectricLogo></FeedRefreshLogo>
@@ -137,10 +139,14 @@ export function FeedIslandCapsule({
           </button>
           <Link to="/app/explore" aria-label={_copy('common.search')} className="grid size-11 place-items-center"><Search className="size-[22px]" /></Link>
         </div>
-        <div ref={filters} className="flex h-[46px] items-center overflow-x-auto px-2 gap-1 scroll-px-2 [scrollbar-width:none]">
+        {home && <div ref={filters} className="flex h-[46px] items-center overflow-x-auto px-2 gap-1 scroll-px-2 [scrollbar-width:none]">
           {tabs.map(({ value, label }) => (
             <button key={value} aria-pressed={tabValue === value} className="h-11 shrink-0 text-sm font-semibold"
               onClick={event => {
+                if (theme === 'immersive' && value === 'shorts') {
+                  navigate('/shorts');
+                  return;
+                }
                 // Home is the first tab: tapping it brings the whole strip back
                 // to its start, so the tabs after it read from the beginning
                 // again. Home itself stays a normal tab in the row (not pinned).
@@ -151,13 +157,13 @@ export function FeedIslandCapsule({
               <span className={`rounded-lg px-2 py-2 ${tabValue === value ? 'bg-white text-black' : 'bg-zinc-800'}`}>{label}</span>
             </button>
           ))}
-        </div>
+        </div>}
       </div>}
       {/* Centre crest: avatar left, bell right, mark dead centre. Guests
           and members alike go Home from the mark.
           The pill hugs its contents and the two side columns share one
           width, so the mark sits in the true middle. */}
-      <div data-feed-island-surface className="relative z-10 grid h-11 w-max grid-cols-[1fr_auto_1fr] items-center rounded-2xl border border-white/10 px-[10px] text-white">
+      {!flatHeader && <div data-feed-island-surface className="relative z-10 grid h-11 w-max grid-cols-[1fr_auto_1fr] items-center rounded-2xl border border-white/10 px-[10px] text-white">
         <div className="flex min-w-[28px] items-center justify-start">
           {isAuthenticated ? <button onClick={onAvatarClick} tabIndex={visible ? 0 : -1} aria-label={_copy("copy.c02651240c87", { defaultValue: "Toggle menu" })} className="flex shrink-0 items-center justify-center">
             {avatar ?? <Menu className="w-6 h-6" />}
@@ -187,7 +193,7 @@ export function FeedIslandCapsule({
             <MobileAccountButton action="signin" onClick={onBellClick} onPointerDown={onLogoPointerDown} tabIndex={visible ? 0 : -1} />
           )}
         </div>
-      </div>
+      </div>}
       <FeedPillPullEffect distance={refresh.distance ?? 0} pulling={refresh.pulling ?? false} refreshing={refresh.refreshing} />
       <div className="absolute inset-x-0 top-0 z-0 overflow-visible pointer-events-none">
       <div ref={setFeedIslandPortal} className="w-full pointer-events-auto" />

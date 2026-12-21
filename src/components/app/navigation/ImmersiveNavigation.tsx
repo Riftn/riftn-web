@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { ArrowDown, ArrowUp, Pin, PinOff } from 'lucide-react';
+import Chevron from '@/components/ui/cut-icons/next';
+import Add from '@/components/ui/cut-icons/add';
+import Check from '@/components/ui/cut-icons/check';
 import LayoutGrid from '@/components/ui/cut-icons/apps';
 import X from '@/components/ui/cut-icons/close';
 import { NAV_ITEMS } from '@/constants/app.constants';
@@ -176,12 +178,12 @@ function Guide({ storage, onCreate, onSignOut, unread, messages }: Props & { sto
           const index = pins.indexOf(item.path);
           return <div key={item.path}>
             {link(item)}
-            {index > 0 && <button type="button" aria-label={label(item) + ' ↑'} disabled={index === 1} onClick={() => move(index, -1)}><ArrowUp size={16} /></button>}
-            {index > 0 && <button type="button" aria-label={label(item) + ' ↓'} disabled={index === pins.length - 1} onClick={() => move(index, 1)}><ArrowDown size={16} /></button>}
+            {index > 0 && <button type="button" aria-label={label(item) + ' ↑'} disabled={index === 1} onClick={() => move(index, -1)}><Chevron className="-rotate-90" size={16} /></button>}
+            {index > 0 && <button type="button" aria-label={label(item) + ' ↓'} disabled={index === pins.length - 1} onClick={() => move(index, 1)}><Chevron className="rotate-90" size={16} /></button>}
             {item.path !== '/app' && items.some(i => i.path === item.path) && <button type="button" aria-pressed={index >= 0}
               aria-label={label(item) + ' · ' + t('sidebar.searchMenu')}
               onClick={() => save(index >= 0 ? pins.filter(p => p !== item.path) : [...pins, item.path])}>
-              {index >= 0 ? <PinOff size={17} /> : <Pin size={17} />}
+              {index >= 0 ? <Check size={17} /> : <Add size={17} />}
             </button>}
           </div>;
         })}
