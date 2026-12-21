@@ -33,15 +33,16 @@ function reactor() {
 }
 
 function shatterfall() {
-  return `<g transform="translate(680 295) rotate(32)">
-    ${draw(112,i=>{
-      const x=round(noise(i)*780-390), y=round(noise(i+39)*1100-550);
-      const h=round(34+noise(i+90)*235), w=round(3+noise(i+260)*29);
-      return `<g transform="translate(${x} ${y}) rotate(${round(noise(i+74)*23)-11})">
-        <path d="M0 0L${w} ${h}L-5 ${h*.8}Z" fill="${silver}" opacity="${.28+.72*noise(i+23)}"/>
-        <path d="M0 0L-5 ${h*.8}L-${w} ${h*.73}Z" fill="#222" stroke="#aaa" stroke-width=".5"/></g>`;
-    })}
-    </g>${light(772,189)}`;
+  const facets = ['#eee', '#555', '#aaa', '#fff', '#777'];
+  return draw(86, i => {
+    const x = round(355 + noise(i)*705), y = round(noise(i+39)*752-182);
+    const h = round(39 + noise(i+90)*202), w = round(8 + noise(i+260)*27);
+    const dx = round(h * (.4 + noise(i+74)*.55));
+    const tip = `${x-dx} ${y+h}`;
+    const edge = `${x-dx+w} ${y+round(h*.57)}`;
+    return `<path d="M${x} ${y}L${edge}L${tip}Z" fill="${facets[i%5]}"/>
+      <path d="M${x} ${y}L${x-dx-w} ${y+round(h*.68)}L${tip}L${edge}Z" fill="#222"/>`;
+  }) + light(772,189);
 }
 
 function fracture() {
