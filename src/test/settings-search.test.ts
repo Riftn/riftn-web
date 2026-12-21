@@ -17,7 +17,7 @@
 import { createInstance } from 'i18next';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import tr from '@/i18n/locales/tr.json';
 import { SETTINGS_SEARCH_INDEX, searchSettings } from '@/lib/settings-search';
@@ -122,4 +122,18 @@ it('finds the controls by familiar terms on both phones', () => {
   ]) {
     expect(searchSettings(query, t).map(hit => hit.anchor)).toContain(anchor);
   }
+});
+
+describe('rows that only exist part of the year', () => {
+  afterEach(() => { vi.useRealTimers(); });
+  const christmas = (date: Date) => {
+    vi.useFakeTimers({ now: date });
+    return searchSettings('christmas', t).map(hit => hit.anchor);
+  };
+
+  it('finds the Christmas switches while they show, and not after', () => {
+    expect(christmas(new Date(2026, 11, 21))).toEqual(expect.arrayContaining(['christmas-intro', 'christmas-decor']));
+    expect(christmas(new Date(2027, 0, 3))).toEqual(['christmas-decor']);
+    expect(christmas(new Date(2027, 1, 1))).toEqual([]);
+  });
 });

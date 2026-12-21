@@ -1,10 +1,9 @@
 import { useSyncExternalStore } from 'react';
 
 /**
- * Christmas decorations (components/app/christmas/XmasDecor): a snowy Home,
- * a gift on Create, Santa hats on the bell and your avatar, and a bow with
- * string lights on the top pill and the bottom bar. The theme itself does not
- * change. Off by default; Settings > Appearance turns it on (saved per device).
+ * Christmas decorations (components/app/christmas): snow on the bars, posts,
+ * stories, side panels and your picture, warm lights under the bars you tap, a
+ * snowy Home and a gift on Create. The theme itself does not change. Off by default; Settings > Appearance turns it on (saved per device).
  * The app keeps the same choice under the same key (hooks/useAppPrefs).
  *
  * It switches itself off after 6 January, local time: the switch and every

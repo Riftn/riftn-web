@@ -159,6 +159,7 @@ import { usePublicChatReadSync } from '@/hooks/use-public-chat-unread';
 import { cn } from '@/lib/utils';
 import { KidsModeGate } from '@/components/app/KidsModeGate';
 import { ChristmasIntroGate } from '@/components/app/christmas/ChristmasIntroGate';
+import { XmasSnowGate } from '@/components/app/christmas/xmas-decor-lazy';
 // Lazy: only rendered as the post overlay when a post is opened from home —
 // a whole page's worth of code that shouldn't ride in the entry bundle.
 const SinglePostPage = React.lazy(loadPostPage);
@@ -909,6 +910,7 @@ export function AppLayout({ children }: AppLayoutProps) {
                       </SignedInSession>
                       {/* December: a short snowy intro, once per person. */}
                       <ChristmasIntroGate />
+                      <XmasSnowGate />
                      </OnboardingChecklistProvider>
                     </GlobalDropZoneProvider>
                   </CoinPlacementProvider>

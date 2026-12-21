@@ -27,6 +27,8 @@
 
 import type { TFunction } from 'i18next';
 
+import { isChristmasDecorSeason } from '@/lib/christmas-decor';
+import { isDecember } from '@/lib/christmas-intro';
 import { getDocumentScrollTop, scrollDocumentTo, scrollDocumentToSmooth } from '@/lib/document-scroll';
 
 export interface SettingsSearchEntry {
@@ -40,6 +42,8 @@ export interface SettingsSearchEntry {
   labelKey?: string;
   /** Extra English terms people search for instead of the label. */
   keywords?: string;
+  /** Rows that only exist part of the year: no hit while this is false. */
+  shown?: () => boolean;
 }
 
 export const SETTINGS_SEARCH_INDEX: SettingsSearchEntry[] = [
@@ -101,6 +105,8 @@ export const SETTINGS_SEARCH_INDEX: SettingsSearchEntry[] = [
   { tab: 'appearance', anchor: 'autoplay-muted', label: 'Start autoplay muted', labelKey: 'settings.autoPlayMuted', keywords: 'autoplay mute muted sound audio silent quiet volume' },
   { tab: 'appearance', anchor: 'data-saver', label: 'Data Saver', labelKey: 'settings.dataSaver', keywords: 'bandwidth quality mobile data' },
   { tab: 'appearance', anchor: 'show-animations', label: 'Show Animations', labelKey: 'settings.showAnimations', keywords: 'motion reduce effects' },
+  { tab: 'appearance', anchor: 'christmas-intro', label: 'Christmas intro', labelKey: 'settings.christmasIntro', keywords: 'xmas holiday festive december snow countdown', shown: isDecember },
+  { tab: 'appearance', anchor: 'christmas-decor', label: 'Christmas decorations', labelKey: 'settings.christmasDecor', keywords: 'xmas holiday festive december snow lights decor', shown: isChristmasDecorSeason },
   { tab: 'appearance', anchor: 'shorts', label: 'Shorts', labelKey: 'settings.shortsEnabled', keywords: 'shorts tab hide short videos' },
   { tab: 'appearance', anchor: 'left-handed', label: 'Left-handed mode', labelKey: 'settings.leftHanded', keywords: 'left hand lefty reactions like thumb mirror' },
 
@@ -225,6 +231,7 @@ export function searchSettings(query: string, t: TFunction, limit = 8): Settings
   const scored: { hit: SettingsSearchHit; score: number; order: number }[] = [];
 
   SETTINGS_SEARCH_INDEX.forEach((entry, order) => {
+    if (entry.shown && !entry.shown()) return;
     const displayLabel = entry.labelKey ? t(entry.labelKey, entry.label) : entry.label;
     const labels = [displayLabel.toLowerCase(), entry.label.toLowerCase()];
     const haystack = `${labels.join(' ')} ${(entry.keywords ?? '').toLowerCase()}`;

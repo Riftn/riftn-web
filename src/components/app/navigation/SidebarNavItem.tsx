@@ -20,7 +20,7 @@ import AssistantNavIcon from '@/components/ui/AssistantNavIcon';
 import { NotificationBell } from './NotificationBell';
 import { MessagesNavGlyph } from './MessagesNavGlyph';
 import { useChristmasDecor } from '@/lib/christmas-decor';
-import { LazyXmasHat, LazyXmasHomeIcon } from '@/components/app/christmas/xmas-decor-lazy';
+import { LazyXmasFaceSnow, LazyXmasHomeIcon } from '@/components/app/christmas/xmas-decor-lazy';
 
 import { formatCount } from '@/lib/format-count';
 // Map nav item labels to i18n keys. Exported because the menu-search filter
@@ -85,13 +85,13 @@ interface SidebarNavItemProps {
   registerActiveRef?: (el: HTMLElement | null) => void;
 }
 
-/** Christmas decorations: the avatar in a box of its own size, with the hat on top. */
-function XmasAvatarHat({ on, children }: { on: boolean; children: React.ReactNode }) {
+/** Christmas decorations: the avatar in a box of its own size, with snow on top. */
+function XmasAvatarSnow({ on, children }: { on: boolean; children: React.ReactNode }) {
   if (!on) return <>{children}</>;
   return (
     <span className="relative z-10 inline-flex flex-shrink-0">
       {children}
-      <LazyXmasHat style={{ zIndex: 11 }} />
+      <LazyXmasFaceSnow />
     </span>
   );
 }
@@ -320,7 +320,7 @@ function SidebarNavItemInner({
     >
       {glassIndicator}
       {showAvatar ? (
-        <XmasAvatarHat on={xmas}>
+        <XmasAvatarSnow on={xmas}>
         <Avatar data-own-avatar className={cn(
           "relative z-10 flex-shrink-0 ",
           isDesktop ? "w-9 h-9" : "w-10 h-10"
@@ -332,7 +332,7 @@ function SidebarNavItemInner({
             {avatarFallback || 'U'}
           </AvatarFallback>
         </Avatar>
-        </XmasAvatarHat>
+        </XmasAvatarSnow>
       ) : (
         <div className={cn(
           theme === 'glass' && "!bg-transparent",

@@ -1339,7 +1339,7 @@ export default function HomePage() {
           </HomeTabLayer>
         {theme !== 'system' && <div ref={homeFiltersRef} className="contents" />}
         {!islandTopBar && <FeedPillGlow refreshing={isRefreshing} />}
-        {xmas && <LazyXmasPillDecor bow="sm" />}
+        {xmas && <LazyXmasPillDecor />}
         </div>
         {theme === 'system' && <div ref={homeFiltersRef} className="absolute inset-x-0 top-0 z-0 pointer-events-none" />}
         </FeedFilterAnchor>

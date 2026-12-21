@@ -12,7 +12,7 @@ import compactMark from '@/assets/dehub-mark-tight.png';
 import Menu from "@/components/ui/cut-icons/menu";
 import { NotificationBell } from './NotificationBell';
 import { useChristmasDecor } from '@/lib/christmas-decor';
-import { LazyXmasHat } from '@/components/app/christmas/xmas-decor-lazy';
+import { LazyXmasFaceSnow, LazyXmasFlakes } from '@/components/app/christmas/xmas-decor-lazy';
 
 import { Drawer, DrawerContent, DrawerTitle, DrawerTrigger } from '@/components/ui/drawer';
 import { useTranslation } from 'react-i18next';
@@ -207,7 +207,7 @@ export function MobileHeader({ isOpen, onOpenChange, children }: MobileHeaderPro
     </Avatar>
   ) : null;
   const menuFace = avatarFace ? (
-    xmas ? <span className="relative inline-flex">{avatarFace}<LazyXmasHat /></span> : avatarFace
+    xmas ? <span className="relative inline-flex">{avatarFace}<LazyXmasFaceSnow /></span> : avatarFace
   ) : menuIcon;
 
   // The centre logo opens the login drawer for guests. Warm it on touch-start
@@ -221,6 +221,7 @@ export function MobileHeader({ isOpen, onOpenChange, children }: MobileHeaderPro
     <header ref={headerRef} data-mobile-header data-clear-top-bar={theme === 'system' ? undefined : ''} className={`${showBar && !islandBar ? '' : 'hidden '}lg:hidden fixed top-0 left-0 right-0 ${anyOverlayOpen ? 'z-[40]' : 'z-[60]'} px-[var(--top-bar-edge,16px)] h-11 flex items-center justify-between pointer-events-auto transition-transform duration-300 ease-in-out ${(isAuthenticated && !navVisible && !isOpen && !anyOverlayOpen) ? '-translate-y-full' : 'translate-y-0'} ${isOpen ? 'bg-transparent' : 'bg-black'}`}
       style={islandBar ? { display: 'none' } : isAuthenticated && theme === 'system' && !isOpen && !anyOverlayOpen ? { transform: 'translateY(var(--system-feed-header-offset, 0px))' } : undefined}
     >
+      {xmas && !isOpen && <LazyXmasFlakes />}
       {/* Profile — left slot.
           Direct post-page URL access: back button replaces the menu/settings toggle.
           When opened as an overlay from the feed, the feed's tab bar already hosts a back button,

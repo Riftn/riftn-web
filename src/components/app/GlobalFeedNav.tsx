@@ -400,7 +400,7 @@ export function GlobalFeedNav({ postPage = false, profilePage = false, compactPr
         {/* Filter panel portal target — rendered here so the dropdown stays
             visible below the global nav even when the home page tab bar is
             hidden (collapsed desktop mode). */}
-        {xmas && <LazyXmasPillDecor bow="sm" />}
+        {xmas && <LazyXmasPillDecor />}
         {theme !== 'system' && <div ref={setFiltersPortalElement} className="contents" data-global-feed-filters-portal />}
       </div>
       {theme === 'system' && <div ref={setFiltersPortalElement} className="absolute inset-x-0 top-0 z-0 pointer-events-none" data-global-feed-filters-portal />}
