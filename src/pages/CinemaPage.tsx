@@ -8,6 +8,8 @@ import Search from "@/components/ui/cut-icons/search";
 import Share2 from "@/components/ui/cut-icons/feedshare";
 import ArrowLeft from "@/components/ui/cut-icons/back";
 
+import { PageIsland, usePhonePill } from '@/components/app/page-kit/PageKit';
+import { useAppTheme } from '@/contexts/ThemeContext';
 import { SEOHead } from '@/components/SEOHead';
 import {
   Select,
@@ -52,6 +54,8 @@ function useDebounced<T>(value: T, delay: number): T {
 export default function CinemaPage() {
   const { t: _copy } = _useCopy();
   const navigate = useNavigate();
+  const phone = usePhonePill();
+  const immersivePhone = useAppTheme().theme === 'immersive' && phone;
   // The open title lives in the URL, not in state. It has to: a film with no
   // address of its own cannot be shared, linked, carded or indexed, and every
   // one of those is the point of the share button below.
@@ -147,16 +151,21 @@ export default function CinemaPage() {
           AppLayout, which owns the page frame, the scroller and the themed
           backdrop. Painting black here would punch a hole through every
           non-default theme. */}
+      {immersivePhone && <PageIsland back backFallback={filmId ? '/cinema' : '/app/explore'}
+        title={<span className="flex items-center gap-2"><Clapperboard className="size-5" aria-hidden="true" />
+          {_copy("copy.89ec0bb81771", { defaultValue: "Cinema" })}</span>} />}
       <main className="px-4 pb-24 pt-6 sm:px-6 lg:px-10">
         <div className="mx-auto max-w-6xl">
-          <header className="max-w-3xl">
+          {immersivePhone ? <p className="text-sm text-zinc-400">
+            {_copy("copy.e85c840c1a0e", { defaultValue: "Where to watch anything" })}
+          </p> : <header className="max-w-3xl">
             <div className="flex items-center gap-2 text-zinc-500">
               <Clapperboard className="h-4 w-4" aria-hidden="true" />
               <span className="text-xs font-medium uppercase tracking-[0.18em]">{_copy("copy.89ec0bb81771", { defaultValue: "Cinema" })}</span>
             </div>
             <h1 className="mt-4 text-4xl font-semibold tracking-[-0.04em] text-white sm:text-5xl">{_copy("copy.e85c840c1a0e", { defaultValue: "Where to watch anything" })}</h1>
             <p className="mt-4 text-base leading-7 text-zinc-400 sm:text-lg">{_copy("copy.c3f40d5ba2d1", { defaultValue: "Search any film or series and see every legal way to watch it in your country — what it streams on, what it costs to rent, and what it costs to own." })}</p>
-          </header>
+          </header>}
 
           {notConfigured ? (
             <div className="mt-10 max-w-2xl rounded-2xl border border-white/10 p-8">

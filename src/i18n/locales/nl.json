@@ -9266,7 +9266,7 @@
     "forSaleCount_one": "{{count}} te koop",
     "forSaleCount_other": "{{count}} te koop",
     "noSearchMatch": "Geen handles te koop die hierop passen.",
-    "examplesOnly": "Alleen voorbeelden · @orbitfox · @mintwave",
+    "examplesHeading": "Alleen voorbeelden",
     "noneForSale": "Er zijn nog geen handles te koop.",
     "charCount_one": "{{count}} teken",
     "charCount_other": "{{count}} tekens",

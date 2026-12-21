@@ -31,6 +31,7 @@ import { Label } from '@/components/ui/label';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { LiquidGlassBubble } from '@/components/ui/liquid-glass-bubble';
 import { useAuth } from '@/contexts/AuthContext';
+import { UsernameExamples } from './UsernameExamples';
 import { useBrowseUsernames, type UsernameSort } from '@/hooks/use-username-market';
 import { useDebouncedValue } from '@/hooks/use-debounced-value';
 import { UsernameCard } from './UsernameCard';
@@ -70,12 +71,13 @@ export function BrowseTab() {
   const [filterOpen, setFilterOpen] = useState(false);
 
   const debouncedSearch = useDebouncedValue(search, 300);
-  const { data, isLoading, isSuccess, isPlaceholderData, isFetching } = useBrowseUsernames({
+  const query = useBrowseUsernames({
     search: debouncedSearch,
     sort,
     minPriceUsd,
     maxPriceUsd,
   });
+  const { data, isLoading, isError, isFetching } = query;
 
   const { pathname } = useLocation();
   const handle = /^\/(?:app\/)?usernames\/?$/.test(pathname) ? searchParams.get('handle') || '' : '';
@@ -196,13 +198,11 @@ export function BrowseTab() {
             <div key={i} className="h-[88px] rounded-xl theme-skeleton animate-pulse" />
           ))}
         </div>
+      ) : isError && listings.length === 0 ? (
+        <div className="text-center py-12 text-sm text-zinc-500">{t('common.failedToLoad')}</div>
       ) : listings.length === 0 ? (
         <div className="text-center py-12 text-sm text-zinc-500">
           {t(debouncedSearch ? 'usernames.noSearchMatch' : 'usernames.noneForSale')}
-          {isSuccess && !isPlaceholderData && data.total === 0 && !search && !debouncedSearch &&
-            minPriceUsd == null && maxPriceUsd == null && (
-              <p className="mt-2">{t('usernames.examplesOnly', { defaultValue: 'Examples only · @orbitfox · @mintwave' })}</p>
-            )}
         </div>
       ) : (
         <div className={`space-y-2.5 ${isFetching ? "opacity-60" : ""}`}>
@@ -210,6 +210,10 @@ export function BrowseTab() {
             <UsernameCard key={listing.id} listing={listing} onClick={() => setSelected(listing)} />
           ))}
         </div>
+      )}
+
+      {!search && !debouncedSearch && !handle && activeFilters === 0 && (
+        <UsernameExamples query={query} />
       )}
 
       <BuyUsernameDrawer

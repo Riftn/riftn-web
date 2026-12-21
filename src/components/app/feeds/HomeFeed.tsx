@@ -220,6 +220,8 @@ const CLASSIC_INSERT_INTERVAL = 6;
 
 interface HomeFeedProps {
   momentsAbove?: boolean;
+  /** Desktop renders the Activity toggle alongside the feed chips. */
+  activityOpen?: boolean;
   /** The viewer portals to the document, outside the hidden cached tab. */
   scrollerVisible?: boolean;
   active?: boolean;
@@ -707,7 +709,7 @@ export function HomeFeed(props: HomeFeedProps) {
   return <Suspense fallback={<ScrollerSkeleton />}><ScrollerFeed showFilters={props.showFilters} /></Suspense>;
 }
 
-function StandardHomeFeed({ active = true, shuffleKey, isRefreshing, showFilters = false, pinnedPostId, filtersPortalRef, chipsPortalRef, topicsHost, momentsAbove }: HomeFeedProps) {
+function StandardHomeFeed({ active = true, shuffleKey, isRefreshing, showFilters = false, pinnedPostId, filtersPortalRef, chipsPortalRef, topicsHost, momentsAbove, activityOpen }: HomeFeedProps) {
   // Posts, List or Grid (lib/feed-view-mode), picked in the View row.
   const viewMode = useFeedViewMode();
   const listCols = useListColumns();
@@ -2188,12 +2190,22 @@ function StandardHomeFeed({ active = true, shuffleKey, isRefreshing, showFilters
     );
   };
 
-  const renderMoments = () => (
-    <div key="moments" className="col-span-full">
-      <HomeShortcuts />
-      {!showFilterLoader && <StoryShelf showCreateAboveActivity={theme === 'immersive' && !desktopFeed} />}
-    </div>
-  );
+  const renderMoments = () => {
+    if (activityOpen === false) return null;
+    const shelf = (
+      <div key="moments" className="col-span-full">
+        <HomeShortcuts />
+        {!showFilterLoader && <StoryShelf showCreateAboveActivity={theme === 'immersive' && !desktopFeed} />}
+      </div>
+    );
+    if (theme !== 'immersive' || activityOpen !== undefined) return shelf;
+    return (
+      <details className="col-span-full">
+        <summary className="cursor-pointer py-3 text-sm font-medium">{t('nav.activity', { defaultValue: 'Activity' })}</summary>
+        {shelf}
+      </details>
+    );
+  };
 
   // Keep the opening masonry row full before its first full-width carousel.
   const renderFeedWithShorts = () => {

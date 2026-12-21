@@ -39,7 +39,7 @@
       color: #f1f1f1 !important;
       position: relative;
     }
-    [data-im-guide] > button { width: 100%; margin-bottom: 10px !important; background: #1c1c1c !important; }
+    [data-im-guide] > button { width: 100%; margin-top: 8px !important; background: transparent !important; }
     [data-im-guide] > :is(button,a) > svg { width: 24px; height: 24px; flex: none; }
     [data-im-guide] :is(a,button) > span, [data-im-directory] a > span {
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis;

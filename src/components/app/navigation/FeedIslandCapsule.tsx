@@ -20,8 +20,7 @@ import Menu from "@/components/ui/cut-icons/menu";
 
 import { useIsMobile } from '@/hooks/use-mobile';
 import { useShortsEnabled } from '@/contexts/ShortsEnabledContext';
-import { useImmersiveTablet } from '@/lib/feed-view-mode';
-import { TEXT_FEED_TAB, feedTabsFor } from '@/constants/app.constants';
+import { feedTabsFor } from '@/constants/app.constants';
 import { setFeedTabsOpen } from '@/lib/feed-tabs-reveal';
 
 import { setFeedIslandPortal } from '@/lib/feed-island-portal';
@@ -110,9 +109,9 @@ export function FeedIslandCapsule({
     window.dispatchEvent(new CustomEvent('home-refresh'));
   };
   const { shortsEnabled } = useShortsEnabled();
-  const tablet = useImmersiveTablet();
   const phone = useIsMobile();
-  const tabs = tablet ? [...feedTabsFor(false, shortsEnabled), TEXT_FEED_TAB] : feedTabsFor(phone, shortsEnabled);
+  const tabs = feedTabsFor(phone, shortsEnabled, flatHeader);
+  const selectedTab = flatHeader && pathname === '/videos' ? 'videos' : tabValue;
 
   return (
     <div
@@ -143,7 +142,7 @@ export function FeedIslandCapsule({
         </div>
         {home && <div ref={filters} className="flex h-[46px] items-center overflow-x-auto px-3 gap-2 scroll-px-3 [scrollbar-width:none]">
           {tabs.map(({ value, label }) => (
-            <button key={value} aria-pressed={tabValue === value} className="h-11 shrink-0 text-sm font-semibold"
+            <button key={value} aria-pressed={selectedTab === value} className="h-11 shrink-0 text-sm font-semibold"
               onClick={event => {
                 if (theme === 'immersive' && value === 'shorts') {
                   navigate('/shorts');
@@ -156,7 +155,7 @@ export function FeedIslandCapsule({
                 else if (theme !== 'immersive') event.currentTarget.scrollIntoView({ block: 'nearest', inline: 'nearest' });
                 window.dispatchEvent(new CustomEvent('home-feed-select', { detail: value }));
               }}>
-              <span className={`inline-flex h-8 items-center rounded-lg px-3 ${tabValue === value ? 'bg-white text-black' : 'bg-zinc-800'}`}>{label}</span>
+              <span className={`inline-flex h-8 items-center rounded-lg px-3 ${selectedTab === value ? 'bg-white text-black' : 'bg-zinc-800'}`}>{label}</span>
             </button>
           ))}
         </div>}
