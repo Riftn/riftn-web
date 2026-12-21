@@ -1197,13 +1197,15 @@ export function AudioVisualizer({
     setScrubRatio(null);
   }, []);
 
-  /* ─── Scratching (Vinyl, mouse or pen) ─────────────────────────────────────
+  /* ─── Scratching (Vinyl: mouse, pen or finger) ─────────────────────────────
      Grab the record and turn it: each turn of the hand moves the song by one
      revolution of a 33⅓ record (1.8 s), backwards too, across any number of
-     wraps. Touch keeps scrolling the feed and seeking as before, so phones
-     are unchanged. The song keeps whatever play state it had. */
+     wraps. On touch the canvas keeps pan-y, so a swipe that starts upright
+     still scrolls the page (the browser cancels the scratch); one that starts
+     sideways scratches. A tap on the record still seeks. The song keeps
+     whatever play state it had. */
   const SECONDS_PER_TURN = 1.8;
-  const scratchRef = useRef<{ angle: number; pointerId: number } | null>(null);
+  const scratchRef = useRef<{ angle: number; pointerId: number; turned: number } | null>(null);
   const angleIn = (el: HTMLElement, e: React.PointerEvent) => {
     const rect = el.getBoundingClientRect();
     return Math.atan2(e.clientY - rect.top - rect.height / 2, e.clientX - rect.left - rect.width / 2);
@@ -1215,9 +1217,9 @@ export function AudioVisualizer({
     return Math.hypot(e.clientX - rect.left - rect.width / 2, e.clientY - rect.top - rect.height / 2) <= r;
   };
   const beginPress = useCallback((el: HTMLElement, e: React.PointerEvent) => {
-    if (style === 'vinyl' && e.pointerType !== 'touch' && onRecord(el, e)) {
+    if (style === 'vinyl' && onRecord(el, e)) {
       e.preventDefault();
-      scratchRef.current = { angle: angleIn(el, e), pointerId: e.pointerId };
+      scratchRef.current = { angle: angleIn(el, e), pointerId: e.pointerId, turned: 0 };
       (extraStateRef.current as { held?: boolean }).held = true;
       try { el.setPointerCapture(e.pointerId); } catch { /* moves still arrive */ }
       return;
@@ -1234,6 +1236,7 @@ export function AudioVisualizer({
     else if (delta < -Math.PI) delta += 2 * Math.PI;
     scratch.angle = angle;
     if (!delta) return;
+    scratch.turned += Math.abs(delta);
     const S = extraStateRef.current as { r?: number };
     S.r = (S.r || 0) + delta;
     const audio = ensureAudioElement();
@@ -1244,11 +1247,14 @@ export function AudioVisualizer({
     setCurrentTime(next);
   }, [moveScrub, ensureAudioElement]);
   const endPress = useCallback((el: HTMLElement, e: React.PointerEvent) => {
-    if (!scratchRef.current) { endScrub(el, e); return; }
+    const scratch = scratchRef.current;
+    if (!scratch) { endScrub(el, e); return; }
     scratchRef.current = null;
     (extraStateRef.current as { held?: boolean }).held = false;
     try { el.releasePointerCapture(e.pointerId); } catch { /* already released */ }
-  }, [endScrub]);
+    // A plain tap on the record still seeks, as it did before scratching.
+    if (scratch.turned < 0.08) seekTo(ratioFrom(el, e.clientX));
+  }, [endScrub, seekTo]);
   const cancelPress = useCallback(() => {
     if (scratchRef.current) {
       scratchRef.current = null;

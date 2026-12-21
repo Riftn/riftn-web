@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { Eye, EyeOff, MessageCircle, Play } from 'lucide-react';
+import { Eye, EyeOff, Maximize2, MessageCircle, Minimize2, Play } from 'lucide-react';
 import { toast } from 'sonner';
 import { MessageMenu, type MessageMenuAction } from '@/components/app/chat/MessageMenu';
 import Blocked from '@/components/ui/cut-icons/blocked';
@@ -8,7 +8,7 @@ import Mic from '@/components/ui/cut-icons/mic';
 import { useAuth } from '@/contexts/AuthContext';
 import { useBlockAuthor } from '@/hooks/use-block-author';
 import { useMuteAuthor } from '@/hooks/use-mute-author';
-import { setActivityBarHidden, setActivityItemsHidden, useActivityShelfPreferences } from '@/lib/activity-shelf-preferences';
+import { setActivityBarHidden, setActivityExpanded, setActivityItemsHidden, useActivityShelfPreferences } from '@/lib/activity-shelf-preferences';
 
 export type ActivityTarget = {
   kind: 'story' | 'stage' | 'stream' | 'status' | 'activity';
@@ -29,7 +29,7 @@ export function ActivityShelfMenu({ request, onClose, bar = 'activity', onModera
   onModerated?: () => void;
 }) {
   const { t } = useTranslation();
-  const { statusesHidden } = useActivityShelfPreferences();
+  const { statusesHidden, expanded } = useActivityShelfPreferences();
   const restoring = bar === 'status' && statusesHidden;
   const { isAuthenticated, walletAddress, openLoginModal } = useAuth();
   const { blockAuthor } = useBlockAuthor();
@@ -42,6 +42,13 @@ export function ActivityShelfMenu({ request, onClose, bar = 'activity', onModera
     icon: restoring ? <Eye /> : <EyeOff />,
     onSelect: () => setActivityBarHidden(!restoring, bar),
   }];
+  // A busy row turns into faces only; this keeps the full pills instead.
+  if (bar === 'activity') actions.push({
+    key: 'expand',
+    label: expanded ? t('stories.activity.compact', 'Compact activity info') : t('stories.activity.expand', 'Expand activity info'),
+    icon: expanded ? <Minimize2 /> : <Maximize2 />,
+    onSelect: () => setActivityExpanded(!expanded),
+  });
 
   if (target) {
     const other = target.kind === "activity";

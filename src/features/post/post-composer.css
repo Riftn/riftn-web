@@ -10,6 +10,18 @@
     min-height: calc(44px + 1.75rem);
   }
 
+  /* A photo or video gets the room: the sheet stands about 30% taller than
+     its text-only limit, and the editor takes all of it. */
+  .post-compose-sheet[data-post-modal][data-has-media] {
+    height: min(90dvh, max(65dvh, 32.5rem));
+    max-height: min(90dvh, max(65dvh, 32.5rem));
+  }
+
+  .post-compose-sheet[data-has-media] [data-post-editor] {
+    flex: 1 1 auto;
+    max-height: none;
+  }
+
   /* At high zoom a wheel reaching either end should continue in the sheet. */
   .post-compose-sheet :is([data-post-editor], [data-composer-options]) {
     overscroll-behavior-y: auto;
@@ -20,6 +32,11 @@
 @media (pointer: fine) and (max-height: 480px) {
   .post-compose-sheet[data-post-modal] {
     max-height: min(90dvh, 20rem);
+  }
+
+  .post-compose-sheet[data-post-modal][data-has-media] {
+    height: min(90dvh, 26rem);
+    max-height: min(90dvh, 26rem);
   }
 }
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { actionMatcher, logDate, logLabels, shortWallet } from '../moderation-search';
+import { actionMatcher, actionsCsv, logDate, logLabels, shortWallet } from '../moderation-search';
 
 const now = new Date(2026, 0, 3, 10);
 const entry = {
@@ -45,5 +45,14 @@ describe('moderation search', () => {
     expect(shortWallet('01234567890123456789')).toBe('012345…56789');
     expect(logLabels('es-MX').today).toBe('Hoy');
     expect(logLabels('xx').week).toBe('Last 7 days');
+  });
+});
+
+describe('moderation history export', () => {
+  it('quotes cells and neutralises formulas', () => {
+    const csv = actionsCsv([{ action: 'ban_member', label: '=HYPERLINK("x")', actor_wallet_address: '0xabc', target_wallet_address: null, created_at: '2026-12-21T05:00:00Z' }]);
+    expect(csv.split('\r\n')[0]).toBe('"time_utc","action","moderator","member"');
+    expect(csv).toContain('"\'=HYPERLINK(""x"")"');
+    expect(csv).toContain('"0xabc",""');
   });
 });

@@ -9392,7 +9392,7 @@
     "deleteTitle": "حذف هذه اللحظة؟",
     "deleteBody": "ستُزال من يومك ومن أرشيفك.",
     "noViewersYet": "لم يشاهدها أحد بعد.",
-    "activity": {"hideBar": "إخفاء شريط النشاط", "hideStory": "إخفاء القصة", "hideLive": "إخفاء البث", "storyHidden": "تم إخفاء القصة", "liveHidden": "تم إخفاء البث", "join": "انضم", "watch": "شاهد", "options": "خيارات النشاط"},
+    "activity": {"expand": "توسيع معلومات النشاط", "compact": "تصغير معلومات النشاط", "hideBar": "إخفاء شريط النشاط", "hideStory": "إخفاء القصة", "hideLive": "إخفاء البث", "storyHidden": "تم إخفاء القصة", "liveHidden": "تم إخفاء البث", "join": "انضم", "watch": "شاهد", "options": "خيارات النشاط"},
     "ask": {"prompt": "ما الجديد اليوم؟", "appearance": "خلفية الشريط", "hide": "إخفاء “ما الجديد اليوم؟”", "create": "إنشاء", "promptNamed": "ما الجديد اليوم يا {{name}}؟"},
     "repliesOff": "الردود متوقفة",
     "repliesOn": "الردود مفعّلة",

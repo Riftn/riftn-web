@@ -92,6 +92,8 @@ interface PostMediaPreviewProps {
   onSetDescription?: (index: number, description: string) => void;
   /** Keeps the parent composer from treating the portalled viewer as an outside press. */
   onFullscreenChange?: (open: boolean) => void;
+  /** The photo or video editor is open over the composer. */
+  onEditorChange?: (open: boolean) => void;
   /** The attached video's early upload, shown under its preview. */
   draftVideo?: DraftVideoSnapshot | null;
 }
@@ -171,6 +173,7 @@ export function PostMediaPreview({
   onUpdateMedia,
   onReplaceImage,
   onFullscreenChange,
+  onEditorChange,
   draftVideo,
   onSetDescription,
 }: PostMediaPreviewProps) {
@@ -335,6 +338,12 @@ export function PostMediaPreview({
     if (file && replacementIndex !== null) onReplaceImage?.(replacementIndex, file);
     setReplacementIndex(null);
   }, [onReplaceImage, replacementIndex]);
+
+  const editorOpen = studio !== null || videoEdit !== null;
+  useEffect(() => {
+    onEditorChange?.(editorOpen);
+  }, [editorOpen, onEditorChange]);
+  useEffect(() => () => onEditorChange?.(false), [onEditorChange]);
 
   useEffect(() => {
     onFullscreenChange?.(fullscreenPreview !== null);

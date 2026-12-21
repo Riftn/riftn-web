@@ -8,7 +8,7 @@ import { useTranslation as _useCopy } from 'react-i18next';
  * the server would reject anyway.
  */
 
-import { useQuery, useMutation, useQueryClient, type QueryClient } from '@tanstack/react-query';
+import { useInfiniteQuery, useQuery, useMutation, useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { useMemo } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { withWalletHeader } from '@/lib/supabase-wallet-client';
@@ -716,27 +716,44 @@ export const ADMIN_LOG_COPY: Record<string, string> = {
   get invite_used() { return _translateCopy("copy.307128ff4d35", { defaultValue: "invited" }); },
 };
 
+export const ADMIN_LOG_PAGE = 200;
+
+/** Newest first, 200 at a time. `loadOlder` reaches past the first page. */
 export function useCommunityAdminLog(communityId: string | undefined, enabled: boolean) {
   const { walletAddress } = useAuth();
-  return useQuery({
+  const query = useInfiniteQuery({
     queryKey: ['communities', 'admin-log', communityId, walletAddress],
-    queryFn: async () => {
-      if (!communityId) return [];
+    initialPageParam: null as { at: string; id: string } | null,
+    queryFn: async ({ pageParam }) => {
+      if (!communityId) return [] as CommunityAdminLogEntry[];
+      let request = (supabase as any)
+        .from('community_admin_log')
+        .select('*')
+        .eq('community_id', communityId);
+      if (pageParam) {
+        // Keyset paging: rows sharing a timestamp are split by id, never skipped.
+        request = request.or(`created_at.lt."${pageParam.at}",and(created_at.eq."${pageParam.at}",id.lt.${pageParam.id})`);
+      }
       const { data, error } = await withWalletHeader(
-        (supabase as any)
-          .from('community_admin_log')
-          .select('*')
-          .eq('community_id', communityId)
-          .order('created_at', { ascending: false })
-          .limit(200),
+        request.order('created_at', { ascending: false }).order('id', { ascending: false }).limit(ADMIN_LOG_PAGE),
         walletAddress,
       );
       if (error) throw error;
       return (data ?? []) as CommunityAdminLogEntry[];
     },
+    getNextPageParam: last => last.length < ADMIN_LOG_PAGE ? null
+      : { at: last[last.length - 1].created_at, id: last[last.length - 1].id },
     enabled: !!communityId && !!walletAddress && enabled,
     staleTime: 15_000,
   });
+  const data = useMemo(() => query.data?.pages.flat(), [query.data]);
+  return {
+    data,
+    isLoading: query.isLoading,
+    hasOlder: !!query.hasNextPage,
+    loadingOlder: query.isFetchingNextPage,
+    loadOlder: query.fetchNextPage,
+  };
 }
 
 // ─── Durations shared by the mute/ban pickers ────────────────────────────────

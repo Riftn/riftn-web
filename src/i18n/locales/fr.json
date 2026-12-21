@@ -9367,7 +9367,7 @@
     "deleteTitle": "Supprimer ce moment ?",
     "deleteBody": "Il disparaît de ta journée et de tes archives.",
     "noViewersYet": "Personne ne l’a encore regardé.",
-    "activity": {"hideBar": "Masquer la barre d’activité", "hideStory": "Masquer la story", "hideLive": "Masquer le live", "storyHidden": "Story masquée", "liveHidden": "Live masqué", "join": "Rejoindre", "watch": "Regarder", "options": "Options d’activité"},
+    "activity": {"expand": "Développer les infos d'activité", "compact": "Réduire les infos d'activité", "hideBar": "Masquer la barre d’activité", "hideStory": "Masquer la story", "hideLive": "Masquer le live", "storyHidden": "Story masquée", "liveHidden": "Live masqué", "join": "Rejoindre", "watch": "Regarder", "options": "Options d’activité"},
     "ask": {"prompt": "Quoi de neuf aujourd’hui ?", "appearance": "Fond de la barre", "hide": "Masquer « Quoi de neuf aujourd’hui ? »", "create": "Créer", "promptNamed": "Quoi de neuf aujourd’hui, {{name}} ?"},
     "repliesOff": "Les réponses sont désactivées",
     "repliesOn": "Les réponses sont activées",

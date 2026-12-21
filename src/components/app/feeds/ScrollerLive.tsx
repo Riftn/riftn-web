@@ -2,6 +2,8 @@ import { useHomePostFilter } from '@/hooks/use-home-post-filter';
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
+import { useNavigate } from 'react-router-dom';
+import Play from '@/components/ui/cut-icons/play';
 import Next from '@/components/ui/cut-icons/next';
 import RefreshCw from '@/components/ui/cut-icons/refresh';
 import UserRound from '@/components/ui/cut-icons/profile';
@@ -35,6 +37,10 @@ export function ScrollerLive({ onClose }: { onClose: () => void }) {
     .filter((id): id is string => !!id), [streams]);
   const off = useVerticalOptOuts(ids);
   const rooms = useMemo(() => scrollerRooms(streams.filter(s => !s.isLive || !s.streamId || !off.has(s.streamId))), [streams, off]);
+  // Nobody on air: the latest public replays, so the screen is never a dead end.
+  const navigate = useNavigate();
+  const replays = useMemo(() => rooms.length ? [] : streams.filter(s => !s.isLive && !!s.replayUrl &&
+    !s.isPPV && !s.isLocked && !s.subscriberPlans?.length).slice(0, 10), [rooms.length, streams]);
   // Keep the first swipe on the playing room until its controls have appeared.
   const visibleRooms = expanded ? rooms : rooms.slice(0, 1);
 
@@ -119,6 +125,22 @@ export function ScrollerLive({ onClose }: { onClose: () => void }) {
               <RefreshCw size={19} className={query.isFetching ? 'motion-safe:animate-spin' : undefined} />
             </button>
           </div>
+          {replays.length > 0 && <section className="scroller-live-recent" aria-label={t('live.progress.recentTitle')}>
+            <h2>{t('live.progress.recentTitle')}</h2>
+            <div className="scroller-live-recent-row">
+              {replays.map(r => (
+                <button key={r.id} type="button" className="scroller-live-replay" aria-label={r.title || r.streamer}
+                  onClick={() => navigate(`/app/post/${r.id}`, { state: { fromFeed: true, liveRoom: true } })}>
+                  <span className="scroller-live-replay-thumb">
+                    {r.thumbnail && <img src={r.thumbnail} alt="" loading="lazy" decoding="async" />}
+                    <span className="scroller-live-replay-play"><Play size={12} /></span>
+                  </span>
+                  <span className="scroller-live-replay-title">{r.title || r.streamer}</span>
+                  {r.title && <span className="scroller-live-replay-name">{r.streamer}</span>}
+                </button>
+              ))}
+            </div>
+          </section>}
         </div>}
         {visibleRooms.map((room, i) => (
           <section key={room.id} aria-label={room.title || room.streamer} className="scroller-live-room">

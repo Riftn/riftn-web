@@ -12,7 +12,7 @@ import { translateCopy as _translateCopy } from '@/i18n/copy';
  */
 
 import { memo, useCallback, useMemo, useRef, useState } from 'react';
-import { actionMatcher, logDate, logLabels, periods, shortWallet, type LogPeriod } from '@/lib/moderation-search';
+import { actionMatcher, actionsCsv, logDate, logLabels, periods, shortWallet, type LogPeriod } from '@/lib/moderation-search';
 import { Activity, type LucideIcon } from "lucide-react";
 import Link2 from "@/components/ui/cut-icons/link";
 import Users from "@/components/ui/cut-icons/communities";
@@ -310,6 +310,15 @@ interface RecentActionsTabProps {
   membership: CommunityMember | null | undefined;
 }
 
+function downloadCsv(rows: Parameters<typeof actionsCsv>[0], communityId: string) {
+  const url = URL.createObjectURL(new Blob([actionsCsv(rows)], { type: 'text/csv;charset=utf-8' }));
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = `moderation-${communityId.slice(0, 8)}-${new Date().toISOString().slice(0, 10)}.csv`;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
 export function RecentActionsTab(props: RecentActionsTabProps) {
   return <ActionHistory key={props.community.id} {...props} />;
 }
@@ -323,7 +332,7 @@ function ActionHistory({ community, membership }: RecentActionsTabProps) {
   const abilities = useCommunityAbilities(community, membership);
   const canRead = abilities.can('restrict_members');
 
-  const { data: entries = [], isLoading } = useCommunityAdminLog(community.id, canRead);
+  const { data: entries = [], isLoading, hasOlder, loadingOlder, loadOlder } = useCommunityAdminLog(community.id, canRead);
   const [filter, setFilter] = useState<LogFilter>('all');
   const [visible, setVisible] = useState(INITIAL_VISIBLE);
 
@@ -434,6 +443,21 @@ function ActionHistory({ community, membership }: RecentActionsTabProps) {
         )}
       </div>
 
+      {filtered.length <= shown.length && hasOlder && (
+        <Button size="sm" variant="ghost" disabled={loadingOlder} onClick={() => void loadOlder?.()}
+          className="w-full rounded-xl h-9 px-3 text-xs text-zinc-400 hover:text-white hover:bg-white/[0.06] border border-white/[0.08]">
+          {copy.older}
+        </Button>
+      )}
+      {filtered.length > 0 && (
+        <Button size="sm" variant="ghost" onClick={() => downloadCsv(filtered.map(entry => ({ ...entry,
+          label: t(`communities.manage.recentActions.action.${entry.action}`, {
+            defaultValue: ADMIN_LOG_COPY[entry.action] ?? entry.action.replace(/_/g, ' '),
+          }) })), community.id)}
+          className="w-full rounded-xl h-9 px-3 text-xs text-zinc-400 hover:text-white hover:bg-white/[0.06] border border-white/[0.08]">
+          {copy.exportCsv}
+        </Button>
+      )}
       {filtered.length > shown.length && (
         <Button
           size="sm"
