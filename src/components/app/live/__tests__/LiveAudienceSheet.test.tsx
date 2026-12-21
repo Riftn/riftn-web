@@ -8,7 +8,9 @@ import type { LiveAudience } from '@/lib/api/dehub/livestream';
 
 vi.mock('@/components/ui/drawer', () => ({
   Drawer: ({ children, open }: PropsWithChildren<{ open: boolean }>) => open ? <>{children}</> : null,
-  DrawerContent: ({ children }: PropsWithChildren) => <>{children}</>,
+  DrawerContent: ({ children, hideClose }: PropsWithChildren<{ hideClose?: boolean }>) => (
+    <>{children}{!hideClose && <button aria-label="Close" />}</>
+  ),
   DrawerTitle: ({ children }: PropsWithChildren) => <h2>{children}</h2>,
 }));
 vi.mock('@/components/app/BadgeIcon', () => ({ BadgeIcon: () => null }));
@@ -33,6 +35,19 @@ function Location() {
 afterEach(cleanup);
 
 describe('live audience profile navigation', () => {
+  it('renders one close button in the viewer header and dismisses the sheet', () => {
+    const onOpenChange = vi.fn();
+    render(
+      <MemoryRouter>
+        <LiveAudienceSheet open onOpenChange={onOpenChange} audience={audience} loading={false} />
+      </MemoryRouter>,
+    );
+    const close = screen.getByRole('button', { name: 'Close' });
+    expect(close.parentElement).toBe(screen.getByRole('heading', { name: "Who's here" }).parentElement);
+    fireEvent.click(close);
+    expect(onOpenChange).toHaveBeenCalledExactlyOnceWith(false);
+  });
+
   it('closes the audience sheet and gives the viewer the profile destination', () => {
     const actions: string[] = [];
     render(

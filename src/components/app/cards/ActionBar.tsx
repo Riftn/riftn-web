@@ -1372,7 +1372,13 @@ export function ActionBar({
               <ReactionEmoji reaction={thumbGlyph} animate={thumbGlyph === myReaction} />
             </span>
           ) : (
-            <ThumbIcon heart={showHeart} down={thumbDown} nod={thumbMine} className={cn(FEED_ICON_CLASS.like, thumbMine && "fill-current", showHeart && thumbMine && LIKED_HEART_CLASS)} />
+            <ThumbIcon heart={showHeart} down={thumbDown} nod={thumbMine} className={cn(
+              FEED_ICON_CLASS.like,
+              thumbMine && "fill-current",
+              showHeart && thumbMine && LIKED_HEART_CLASS,
+              // The fill loses the outline's 1.7 units of height (18.3 / 16.6).
+              showHeart && thumbMine && !onLiveReaction && "scale-110",
+            )} />
           )}
           {!compact && (
             <span className="text-xs text-zinc-400">{formatCount(thumbCount)}</span>

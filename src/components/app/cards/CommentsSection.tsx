@@ -2296,7 +2296,7 @@ function CommentsSectionForAccount({ tokenId, onClose, initialTab, onSelectionCh
   const removeCommentGif = () => setCommentGifUrl(null);
 
   /**
-   * Showing the linked thread on its own, with the rest a tap away.
+   * Keep the linked thread and any opened post tip visible before Show all.
    *
    * Only on the replies tab, and only while the linked comment is actually in
    * the list: a search is a different question, and a comment that has since
@@ -2309,7 +2309,9 @@ function CommentsSectionForAccount({ tokenId, onClose, initialTab, onSelectionCh
     let filtered = groupedComments;
 
     if (focusOnlyThread) {
-      return groupedComments.filter(({ comment }) => comment.id === focusThreadId);
+      return groupedComments.filter(({ comment }) =>
+        comment.id === focusThreadId || (comment.id === openTipId && tipWallIds.includes(comment.id)),
+      );
     }
 
     // Tip messages live on the wall above; only an opened card's comment
@@ -3087,7 +3089,7 @@ function CommentsSectionForAccount({ tokenId, onClose, initialTab, onSelectionCh
   // While loading, a post the host knows has no comments stays empty too:
   // showing the header and a spinner only to remove them a moment later moved
   // everything under the post up and down on every open.
-  const showTipWall = !focusOnlyThread && !searchQuery.trim();
+  const showTipWall = !searchQuery.trim();
   const isLoadingReplies = isLoading || (!error && filteredGroupedComments.length === 0
     && tipWallCards.length === 0 && (isPlaceholderData || (showTipWall && isTipWallLoading)));
   const knownEmpty = (stageCount ?? knownCount) === 0;

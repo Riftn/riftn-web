@@ -15,6 +15,7 @@ import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { formatDistanceToNow } from 'date-fns';
 import { Crown } from "lucide-react";
+import X from "@/components/ui/cut-icons/close";
 import Eye from "@/components/ui/cut-icons/visibility";
 
 import MessageCircle from "@/components/ui/cut-icons/messages";
@@ -133,15 +134,23 @@ export function LiveAudienceSheet({ open, onOpenChange, audience, loading }: Pro
 
   return (
     <Drawer open={open} onOpenChange={onOpenChange}>
-      <DrawerContent column glass className="max-h-[82dvh] pb-[max(1rem,env(safe-area-inset-bottom))]" data-live-audience>
+      <DrawerContent column glass hideClose className="max-h-[min(82dvh,calc(100dvh_-_env(safe-area-inset-top,0px)))] pb-[max(1rem,env(safe-area-inset-bottom))]" data-live-audience>
         <div ref={pullRef} data-vaul-no-drag className="flex min-h-0 flex-auto flex-col [touch-action:pan-y]">
           <div className="mx-auto mt-2.5 h-1 w-10 shrink-0 rounded-full bg-white/25" />
-          <div className="flex shrink-0 items-center justify-between px-4 pb-2.5 pt-2">
-            <DrawerTitle className="text-base font-extrabold" data-live-audience-ink>{t('liveAudience.whosHere', "Who's here")}</DrawerTitle>
-            <span className="flex items-center gap-1.5 text-[13px] font-semibold" data-live-audience-muted>
-              <Eye className="h-3.5 w-3.5" />
-              {t('liveAudience.watchingCount', { formatted: compact(audience?.watching ?? 0), defaultValue: '{{formatted}} watching' })}
+          <div className="flex shrink-0 items-center gap-2 pl-[calc(1rem_+_env(safe-area-inset-left,0px))] pr-[calc(0.375rem_+_env(safe-area-inset-right,0px))] [overflow-wrap:anywhere]">
+            <DrawerTitle className="min-w-0 flex-1 text-base font-extrabold" data-live-audience-ink>{t('liveAudience.whosHere', "Who's here")}</DrawerTitle>
+            <span className="flex min-w-0 max-w-[50%] items-center gap-1.5 text-[13px] font-semibold" data-live-audience-muted>
+              <Eye className="h-3.5 w-3.5 shrink-0" />
+              <span className="min-w-0">{t('liveAudience.watchingCount', { formatted: compact(audience?.watching ?? 0), defaultValue: '{{formatted}} watching' })}</span>
             </span>
+            <button
+              type="button"
+              aria-label={t('copy.7d9eb7acb13e', { defaultValue: 'Close' })}
+              onClick={() => onOpenChange(false)}
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-current opacity-70 hover:opacity-100 focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white/60"
+            >
+              <X className="h-5 w-5" />
+            </button>
           </div>
 
           <div className="min-h-0 flex-auto overflow-y-auto overscroll-contain [touch-action:pan-y]" data-live-audience-list>

@@ -100,9 +100,17 @@ describe('a post action bar with reactions on', () => {
 
   it('sends Love on a plain tap by default — the heart is the base reaction', () => {
     render(wrap(<ActionBar postId="105" likeCount={0} />));
+    expect(document.querySelector('.riftn-heart')).not.toHaveClass('scale-110');
     fireEvent.click(screen.getByRole('button', { name: /hold to react/ }));
     expect(reactToPost).toHaveBeenCalledExactlyOnceWith({ tokenId: 105, reaction: 'love' });
     expect(voteOnPost).not.toHaveBeenCalled();
+  });
+
+  it('matches the filled heart to the outline inside the same post icon slot', () => {
+    render(wrap(<ActionBar postId="107" isLiked myReaction="love" />));
+    const button = screen.getByRole('button', { name: /^Love/ });
+    expect(button.querySelector('.riftn-heart[data-liked]')).toHaveClass('w-[23.76px]', 'h-[23.76px]', 'scale-110');
+    expect(button).not.toHaveClass('scale-110');
   });
 });
 

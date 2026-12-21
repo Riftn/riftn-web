@@ -47,7 +47,7 @@ import { AffiliateGuideCard } from "@/components/app/affiliate/AffiliateGuideCar
 import { BulkInviteCard } from "@/components/app/affiliate/BulkInviteCard";
 import { InviteCodeClaimCard } from "@/components/app/affiliate/InviteCodeClaimCard";
 
-import { formatCount } from '@/lib/format-count';
+import { formatAffiliateViews, formatCount } from '@/lib/format-count';
 import { personName, someone } from '@/lib/person-name';
 const SITE = typeof window !== "undefined" ? window.location.origin : "https://riftn.com";
 
@@ -321,15 +321,15 @@ function WalletAffiliatePage({ wallet }: { wallet: string | null }) {
             <StatCard
               icon={<ExternalLink className="w-4 h-4" />}
               label={t('referral.stats.pageViews')}
-              value={loading ? null : stats ? formatCount(stats.totalViews ?? 0) : "—"}
-              exact={loading || !stats ? null : stats.totalViews ?? 0}
+              value={loading ? null : stats ? formatAffiliateViews(stats.totalViews ?? 0, i18n.language) : "—"}
+              wrapCount
               hint={t('referral.stats.inLast30Days', { count: stats?.views30d ?? 0 })}
             />
             <StatCard
               icon={<Users className="w-4 h-4" />}
               label={t('referral.stats.uniqueVisitors')}
-              value={loading ? null : stats ? formatCount(stats.uniqueVisitors ?? 0) : "—"}
-              exact={loading || !stats ? null : stats.uniqueVisitors ?? 0}
+              value={loading ? null : stats ? formatAffiliateViews(stats.uniqueVisitors ?? 0, i18n.language) : "—"}
+              wrapCount
               hint={stats?.uniqueVisitors
                 ? t('referral.stats.percentJoined', { pct: joinedPercent(stats.referrals, stats.uniqueVisitors) })
                 : t('referral.stats.noVisits')}
@@ -570,7 +570,7 @@ function StreamerInviteKit({ code, onCopy }: { code: string; onCopy: (text: stri
  * Counters stay short (1K). When the short form hides the real figure, a hover
  * or tap on it shows the exact number, and the detail line under it carries it.
  */
-function StatCard({ icon, label, value, hint, exact }: { icon: React.ReactNode; label: string; value: string | null; hint?: string; exact?: number | null }) {
+function StatCard({ icon, label, value, hint, exact, wrapCount }: { icon: React.ReactNode; label: string; value: string | null; hint?: string; exact?: number | null; wrapCount?: boolean }) {
   const [showExact, setShowExact] = useState(false);
   const exactText = exact == null ? null : new Intl.NumberFormat().format(exact); // exact-number
   const shortened = !!exactText && value !== null && value !== exactText;
@@ -593,7 +593,7 @@ function StatCard({ icon, label, value, hint, exact }: { icon: React.ReactNode; 
             >
               {showExact ? exactText : value}
             </button>
-          ) : value}
+          ) : wrapCount ? <span className="[overflow-wrap:anywhere]">{value}</span> : value}
         </div>
         {detail ? <div className="mt-1 text-[11px] text-white/40">{detail}</div> : null}
       </CardContent>

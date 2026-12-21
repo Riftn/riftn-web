@@ -87,3 +87,41 @@ it('keeps a failed reply editable and opens the chat only on a tap', async () =>
   fireEvent.click(screen.getByLabelText('Open chat'));
   expect(state.navigate).toHaveBeenCalledWith('/app/messages?conversation=c1');
 });
+
+it.each([{ cache: { pages: [] } }, { cache: [null, thread] }])(
+  'uses the fresh conversation when the banner cache is stale',
+  async ({ cache }) => {
+    state.query.getQueryData.mockReturnValueOnce(cache);
+    await reply();
+    fireEvent.click(screen.getByLabelText('Send'));
+    await screen.findByText('Reply sent');
+    expect(state.send).toHaveBeenCalledTimes(1);
+    expect(state.navigate).not.toHaveBeenCalled();
+  },
+);
+
+it.each([null, {}, { ...thread, participants: [null, { address: 'alice' }] }])(
+  'keeps an unavailable conversation editable and retries with fresh data (%#)',
+  async unavailable => {
+    state.get.mockResolvedValueOnce(unavailable);
+    await reply();
+    fireEvent.click(screen.getByLabelText('Send'));
+    await waitFor(() => expect(state.error).toHaveBeenCalledWith("Your reply wasn't sent", expect.anything()));
+    expect(screen.getByDisplayValue('my reply')).toBeTruthy();
+    expect(state.send).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByLabelText('Send'));
+    await screen.findByText('Reply sent');
+    expect(state.send).toHaveBeenCalledTimes(1);
+    expect(state.navigate).not.toHaveBeenCalled();
+  },
+);
+
+it('shows the reply failure message if the conversation lookup cannot parse a missing result', async () => {
+  state.get.mockRejectedValueOnce(new TypeError('Cannot read properties of null'));
+  await reply();
+  fireEvent.click(screen.getByLabelText('Send'));
+  await waitFor(() => expect(state.error).toHaveBeenCalledWith("Your reply wasn't sent", expect.anything()));
+  expect(screen.getByDisplayValue('my reply')).toBeTruthy();
+  expect(state.send).not.toHaveBeenCalled();
+  expect(state.navigate).not.toHaveBeenCalled();
+});
