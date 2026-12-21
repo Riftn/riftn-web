@@ -1,3 +1,4 @@
+import { articleRestrictions } from '@/lib/article-translation';
 /**
  * Shared NFT → FeedItem mapper
  * Used by bookmarks, notifications, and anywhere we need to convert raw DeHubNFT to renderable feed cards.
@@ -176,6 +177,7 @@ function mapNFTToTextPost(nft: DeHubNFT): TextPost {
     id,
     type: 'post',
     articleBody: nft.articleBody,
+    articleRestrictions: nft.articleBody ? articleRestrictions(nft) : undefined,
     title: nft.articleBody ? (nft.name || '').trim() || undefined : undefined,
     articleSlug: (nft as any).articleSlug,
     articleImageUrl: nft.articleImageUrl ? buildFeedImageUrls([nft.articleImageUrl])?.[0] : undefined,

@@ -1529,6 +1529,9 @@
     "portfolioHint": "Elk aandeel in postverdiensten dat jij kreeg"
   },
   "earnings": {
+    "grossBySource": "Bruto-inkomsten per bron",
+    "paymentsBySource": "Betalingen per bron",
+    "unavailable": "Niet beschikbaar",
     "today": "Vandaag",
     "yesterday": "Gisteren",
     "last7": "7 dagen",
@@ -3308,6 +3311,8 @@
     "loadingMore": "Laden van ketenactiviteit…"
   },
   "wallet": {
+    "cardEligibility": "Controleer of {{provider}} je betaalpas of creditcard accepteert.",
+    "peerCardEligibility": "Bekijk per aanbieding op Peer of je met een betaalpas of creditcard kunt betalen.",
     "peer": {
       "address": "Je Riftn-adres op Base",
       "balance": "USDC-saldo op Base",
@@ -7539,6 +7544,12 @@
     "watchlist": "Volglijst"
   },
   "fractions": {
+    "noticeExpired": "Dit aanbod is verlopen.",
+    "noticeFailed": "Het aanbod kon niet worden gecontroleerd. Probeer het later opnieuw.",
+    "noticeUnavailable": "Het oorspronkelijke aanbod is niet meer beschikbaar.",
+    "noticeUnknown": "Deze melding verwijst niet naar een specifiek aanbod. Alleen actuele aanbiedingen worden getoond.",
+    "noticeWithdrawn": "Dit aanbod is ingetrokken.",
+    "notifiedOffer": "Aanbod uit de melding",
     "sendStillOnItsWay": "Deze verzending is nog onderweg. Wacht een paar minuten en probeer het opnieuw.",
     "feed": {
       "tipped": "gaf een fooi aan",

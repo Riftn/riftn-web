@@ -202,7 +202,7 @@ export function BrowserNotificationsSetting({ variant = 'row' }: BrowserNotifica
       // user activation.
       const result = permission === 'granted' ? 'granted' : await requestNotificationPermission();
       if (result !== 'granted') {
-        setStoredEnabled(false);
+        setStoredEnabled(false, 'permission');
         if (result === 'denied') {
           toast.error(
             t('settings.browserNotificationsDenied', 'Notifications blocked. Enable them in your browser settings.'),

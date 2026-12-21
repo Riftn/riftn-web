@@ -1,3 +1,4 @@
+import { useHomePostFilter } from '@/hooks/use-home-post-filter';
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
@@ -26,9 +27,10 @@ export function ScrollerLive({ onClose }: { onClose: () => void }) {
   const [index, setIndex] = useState(0);
   const [expanded, setExpanded] = useState(false);
   const pager = useRef<HTMLDivElement>(null);
+  const publicPost = useHomePostFilter();
   const query = useDeHubLive();
   const streams = useMemo(() => (query.data?.pages.flatMap(page => page.data || []) ?? [])
-    .map(mapApiLiveStreamToLocal), [query.data]);
+    .filter(publicPost).map(mapApiLiveStreamToLocal), [query.data, publicPost]);
   const ids = useMemo(() => streams.filter(s => s.isLive).map(s => s.streamId)
     .filter((id): id is string => !!id), [streams]);
   const off = useVerticalOptOuts(ids);

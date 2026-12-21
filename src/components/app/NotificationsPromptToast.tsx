@@ -6,6 +6,7 @@ import { useIsMobile } from '@/hooks/use-mobile';
 import { getDocumentScrollTop } from '@/lib/document-scroll';
 import {
   getStoredEnabled,
+  hasOptedOutOfBrowserNotifications,
   setStoredEnabled,
   requestNotificationPermission,
 } from '@/hooks/use-browser-notifications';
@@ -90,7 +91,7 @@ function lostPermission(): boolean {
 
 function isEligible(): boolean {
   if (typeof Notification === 'undefined') return false;
-  if (Notification.permission !== 'default') return false;
+  if (Notification.permission !== 'default' || hasOptedOutOfBrowserNotifications()) return false;
   const state = readState();
   if (state.snoozedUntil && Date.now() < state.snoozedUntil) return false;
   if (lostPermission()) return true;
@@ -99,12 +100,19 @@ function isEligible(): boolean {
 }
 
 async function accept(id: string | number): Promise<void> {
+  // The reader can switch off in another tab while this toast or the
+  // browser permission dialog is open.
+  if (hasOptedOutOfBrowserNotifications()) {
+    toast.dismiss(id);
+    return;
+  }
   markDone();
   // Kick the native prompt off inside the click gesture, then clear the toast
   // out from under it — awaiting first would leave the gesture behind.
   const request = requestNotificationPermission();
   toast.dismiss(id);
   const result = await request;
+  if (hasOptedOutOfBrowserNotifications()) return;
   if (result === 'default') {
     // Waved away rather than answered — Chrome's quiet prompt parks behind the
     // address-bar bell and resolves like this if it is ignored. Nothing was

@@ -29,6 +29,7 @@ import { autoTranslateEnabled, noteAutoOriginalTap, resetAutoOriginalStreak, set
 import { chatLineIsForeign, chatLineLanguage, chatLineMatchesLanguage } from '@/lib/chat-language-hint';
 import { noteSpeakerLanguage, speakerLanguage, subscribeSpeakerLanguages } from '@/lib/chat-speaker-language';
 import { baseLanguage, getReadLanguages, isReadLanguage, subscribeReadLanguages } from '@/lib/read-languages';
+import { translateArticleLines, validArticleLines } from '@/lib/article-translation';
 import { takeAutoTranslateSlot } from '@/lib/auto-translate-budget';
 import { useUserLanguage, LANGUAGE_NAMES } from '@/hooks/use-user-language';
 import { recordTickerSearch } from '@/lib/ticker-search-tracker';
@@ -1149,6 +1150,9 @@ export function useTranslation(
    * shows the language they write in, their short lines translate too.
    */
   speaker?: string | null,
+  // The reader can only request article text from its explicit Translate action.
+  articleScope?: string,
+  preview = '',
 ) {
   const { t: _copy } = _useCopy();
   const { language: userLang } = useUserLanguage();
@@ -1192,20 +1196,22 @@ export function useTranslation(
     setIsLoading(false);
     setError(null);
     return () => { generationRef.current += 1; };
-  }, [text, userLang]);
+  }, [text, userLang, articleScope]);
 
+  const article = articleScope !== undefined;
+  const articleKey = article ? (publicContent ? '-article-public' : '-article-private') : '';
   // Nothing worth sending to the translator
   const isTooShort = !hasTranslatableText(text);
 
   const isChat = auto === 'chat';
   const runTranslate = useCallback(async (silent: boolean) => {
-    if (!hasTranslatableText(text) || inFlightRef.current) return;
+    if ((article && silent) || !hasTranslatableText(text) || inFlightRef.current) return;
     shownByAutoRef.current = silent;
 
     const generation = generationRef.current;
     const current = () => generation === generationRef.current;
     const targetLang = userLang;
-    const cacheKey = `${text}-${targetLang}${isChat ? (publicContent ? '-chat-public' : '-chat-private') : ''}`;
+    const cacheKey = `${text}-${targetLang}${articleKey}${isChat ? (publicContent ? '-chat-public' : '-chat-private') : ''}`;
     const languageCode = (lang: string) => {
       const code = lang.toLowerCase().replace(/_/g, '-');
       return /^zh-(hant|tw|hk|mo)(-|$)/.test(code) ? 'zh-tw' : code.split('-')[0];
@@ -1230,7 +1236,7 @@ export function useTranslation(
       // Poison from before the garbage guard existed must not outlive this
       // session: drop it here and the next persist writes it out of
       // localStorage too, then fall through to ask the server afresh.
-      if (looksLikeTranslationGarbage(cached.translated) || hasUnexpectedHan(text, cached.translated, targetLang)) {
+      if ((article && !validArticleLines(text, cached.translated)) || looksLikeTranslationGarbage(cached.translated) || hasUnexpectedHan(text, cached.translated, targetLang)) {
         translationCache.delete(cacheKey);
         schedulePersist();
       } else if (isOwnLanguage(cached.lang || cached.sourceLang, targetLang) || isNoOpTranslation(cached.translated, text)) {
@@ -1263,7 +1269,25 @@ export function useTranslation(
     setError(null);
 
     try {
-      const data = await requestTranslation(text, targetLang, publicContent, isChat);
+      // The preview may already have translated the headline and summary.
+      // Reuse those lines and ask only for the unread portion.
+      const prefix = article && preview && text.startsWith(preview + '\n')
+        ? translationCache.get(`${preview}-${targetLang}${articleKey}`)?.translated : undefined;
+      const reuse = prefix && validArticleLines(preview, prefix);
+      const data = article
+        ? await translateArticleLines(reuse ? text.slice(preview.length + 1) : text, batch => {
+            if (!current()) throw new Error('Article changed');
+            return requestTranslation(batch, targetLang, publicContent, false);
+          })
+        : await requestTranslation(text, targetLang, publicContent, isChat);
+      if (article && !current()) return;
+      if (reuse && data.translatedText) {
+        data.translatedText = prefix + '\n' + data.translatedText;
+        if (prefix !== preview && (data.sameLanguage || isOwnLanguage(data.detectedLanguage?.language, targetLang))) {
+          data.sameLanguage = false;
+          data.detectedLanguage = undefined;
+        }
+      }
 
       if (!data.translatedText) {
         if (!current()) return;
@@ -1329,7 +1353,7 @@ export function useTranslation(
         setIsLoading(false);
       }
     }
-  }, [text, userLang, publicContent, isChat, speaker, _copy]);
+  }, [text, userLang, publicContent, isChat, speaker, article, articleKey, preview, _copy]);
 
   const handleTranslate = useCallback(() => {
     resetAutoOriginalStreak();
@@ -1379,7 +1403,7 @@ export function useTranslation(
   }, [auto, speaker, guessedLang, userLang]);
 
   useEffect(() => {
-    if (!auto) return;
+    if (!auto || article) return;
     if (!autoEnabled) return;
     if (isTooShort) return;
     // A word or two of Latin script cannot be told apart from the reader's own
@@ -1436,7 +1460,7 @@ export function useTranslation(
       autoDoneRef.current = key;
       return translateRef.current(true);
     });
-  }, [text, userLang, isTooShort, auto, autoEnabled, nearScreen, nearRef, readLanguages, guessedLang, speakerLang]);
+  }, [text, userLang, isTooShort, auto, autoEnabled, nearScreen, nearRef, readLanguages, guessedLang, speakerLang, article]);
 
   // "Don't translate <language>" (or the settings list) took this line's
   // language: every line on screen in it goes back to the original at once.

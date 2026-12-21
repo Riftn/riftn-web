@@ -44,15 +44,18 @@ import { SellerTrustBadge } from './SellerTrustBadge';
 import { SettlementRail } from './SettlementRail';
 import dehubCoin from '@/assets/dehub-coin.png';
 import { PersonName } from '@/components/app/person/PersonName';
+import { incomingBook, offerIdFrom, offerNotice, verifiedRows } from '@/lib/fraction-offer-status';
 import { hiddenOfferIds, hideOfferForMe } from '@/lib/fraction-offer-hide';
 
 interface FractionMarketPanelProps {
   tokenId: string;
   chainId?: number;
   post?: PostSnapshot;
+  fromOffer?: boolean;
+  offerId?: string;
 }
 
-export function FractionMarketPanel({ tokenId, chainId = 8453, post }: FractionMarketPanelProps) {
+export function FractionMarketPanel({ tokenId, chainId = 8453, post, fromOffer, offerId }: FractionMarketPanelProps) {
   const { t: _copy } = _useCopy();
   const { t } = useTranslation();
   const { walletAddress } = useAuth();
@@ -60,8 +63,15 @@ export function FractionMarketPanel({ tokenId, chainId = 8453, post }: FractionM
   const [offerOpen, setOfferOpen] = useState(false);
   const [buyListing, setBuyListing] = useState<FractionListing | null>(null);
 
-  const { data: listings = [], isLoading: loadingListings } = useFractionListings(tokenId);
-  const { data: offers = [], isLoading: loadingOffers } = useFractionOffers(tokenId);
+  const me = walletAddress?.toLowerCase() ?? '';
+  const id = offerIdFrom({ offerId });
+  const asks = useFractionListings(tokenId, fromOffer);
+  const bids = useFractionOffers(tokenId, fromOffer ? { viewer: me, offerId: id } : undefined);
+  const loadingListings = asks.isLoading || (fromOffer && asks.isFetching && !asks.isFetchedAfterMount);
+  const loadingOffers = bids.isLoading || (fromOffer && bids.isFetching && !bids.isFetchedAfterMount);
+  const listings = (fromOffer ? verifiedRows(asks) : asks.data) ?? [];
+  const verified = verifiedRows(bids);
+  const offers = (fromOffer ? verified : bids.data) ?? [];
   const { data: trades = [], isLoading: loadingTrades } = useFractionTrades(tokenId);
   // Who bought into this post: every paid or settled trade, newest first.
   const buys = trades;
@@ -73,24 +83,28 @@ export function FractionMarketPanel({ tokenId, chainId = 8453, post }: FractionM
 
   const held = balance ?? 0;
   const holdsFractions = held > 0;
-  const me = walletAddress?.toLowerCase() ?? '';
   // Offers someone hid for themselves (an open offer they can't fill).
   const [hidden, setHidden] = useState<Set<string>>(() => hiddenOfferIds(me));
   useEffect(() => setHidden(hiddenOfferIds(me)), [me]);
-  const shownOffers = offers.filter((o) => !hidden.has(o.id));
+  const visible = offers.filter(o => !hidden.has(o.id));
+  const book = fromOffer ? incomingBook(visible, tokenId, me, id) : null;
+  const shownOffers = book?.offers ?? visible;
+  const notice = book && !loadingOffers
+    ? offerNotice(verified ? book.state : 'error', t)
+    : null;
 
   // An offer aimed at you is dead once you hold none of this post: close it
   // so it stops showing as something you could still answer. Only once the
   // balance read has come back as a real zero (null means unknown).
   const closedRef = useRef(new Set<string>());
   useEffect(() => {
-    if (!me || balance !== 0) return;
+    if (fromOffer || !me || balance !== 0) return;
     for (const o of offers) {
       if (o.target_seller?.toLowerCase() !== me || closedRef.current.has(o.id)) continue;
       closedRef.current.add(o.id);
       reject.mutate({ offerId: o.id, tokenId: o.token_id, quiet: true });
     }
-  }, [me, balance, offers, reject]);
+  }, [fromOffer, me, balance, offers, reject]);
 
   const hideOffer = (offer: FractionOffer) => {
     hideOfferForMe(me, offer.id);
@@ -143,7 +157,7 @@ export function FractionMarketPanel({ tokenId, chainId = 8453, post }: FractionM
           onOpenChange={setOfferOpen}
         />
 
-        <Tabs defaultValue="listings" className="w-full">
+        <Tabs defaultValue={fromOffer ? 'offers' : 'listings'} className="w-full">
           <TabsList
             data-keep-square
             className="w-full bg-transparent border-b border-white/10 rounded-none h-auto p-0"
@@ -180,6 +194,8 @@ export function FractionMarketPanel({ tokenId, chainId = 8453, post }: FractionM
               <div className="flex justify-center py-6">
                 <Loader2 className="w-5 h-5 text-white/40 animate-spin" />
               </div>
+            ) : fromOffer && asks.isError ? (
+              <p className="text-sm text-white/60">{t('postInfo.unavailable')}</p>
             ) : listings.length === 0 ? (
               <div className="text-center py-8">
                 <Tag className="w-8 h-8 text-white/20 mx-auto mb-2" />
@@ -289,11 +305,12 @@ export function FractionMarketPanel({ tokenId, chainId = 8453, post }: FractionM
 
           {/* Bids */}
           <TabsContent value="offers" className="p-4 mt-0">
+            {notice && <p role="status" className="mb-3 text-sm text-white/70">{notice}</p>}
             {loadingOffers ? (
               <div className="flex justify-center py-6">
                 <Loader2 className="w-5 h-5 text-white/40 animate-spin" />
               </div>
-            ) : shownOffers.length === 0 ? (
+            ) : notice && shownOffers.length === 0 ? null : shownOffers.length === 0 ? (
               <div className="text-center py-8">
                 <HandCoins className="w-8 h-8 text-white/20 mx-auto mb-2" />
                 <p className="text-white/40 text-sm">{t('fractions.noOffersYet')}</p>
@@ -318,6 +335,9 @@ export function FractionMarketPanel({ tokenId, chainId = 8453, post }: FractionM
                       <div className="flex items-center justify-between mb-2">
                         <span className="text-xs font-mono text-white/60">
                           <PersonName address={offer.buyer_address} />
+                          {book && String(offer.id) === id && (
+                            <span className="ml-1 text-primary">{t('fractions.notifiedOffer', { defaultValue: 'Offer from notification' })}</span>
+                          )}
                           {isBuyer && <span className="text-primary ml-1">{t('fractions.you')}</span>}
                         </span>
                         {offer.target_seller && (

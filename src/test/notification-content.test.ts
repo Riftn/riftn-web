@@ -1,3 +1,4 @@
+import { acceptedFollowRows } from '@/lib/accepted-follow-requests';
 import { describe, expect, it } from 'vitest';
 import { createInstance } from 'i18next';
 import en from '@/i18n/locales/en.json';
@@ -10,6 +11,23 @@ describe('notification content', () => {
     instance.init({ lng: language, fallbackLng: 'en', resources: { en: { translation: en }, tr: { translation: tr } } });
     return instance.t.bind(instance);
   };
+  it('keeps the original request as a normal follow only after that request is accepted', () => {
+    const row = {
+      _id: 'original', id: 'original', actorUsername: 'Araf', type: 'follow_request',
+      createdAt: '2026-01-01', read: true, content: 'Araf requested to follow you',
+      metadata: { followId: 'req', action: 'follow_request', deepLink: '/profile/Araf' },
+    } as unknown as Parameters<typeof acceptedFollowRows>[0][number];
+    const accepted = new Set(['req']);
+    const [follow] = acceptedFollowRows([row], accepted);
+    expect(follow).toEqual({ ...row, type: 'following', content: '', metadata: { deepLink: '/profile/Araf' } });
+    expect(localizedNotificationContent(follow, translate('en'))).toContain('started following');
+    expect(acceptedFollowRows([row], new Set(['other']))).toEqual([row]);
+    expect(acceptedFollowRows([], accepted)).toEqual([]);
+    expect(acceptedFollowRows([row, row], accepted)).toEqual([follow]);
+    const server = { ...follow, _id: 'server', metadata: { followId: 'req' } };
+    expect(acceptedFollowRows([row, server], accepted)).toEqual([server]);
+  });
+
   it('removes only template decorations and keeps user emoji and literal replacement text', () => {
     const t = translate('en');
     const title = '🎉 $& {{tier}} 🎉';

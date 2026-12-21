@@ -1856,7 +1856,11 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, inlineP
     : null;
   const pictureAspect = streamFit?.aspect ?? mediaAspect;
   const portraitStream = desktopStream && pictureAspect < 1;
-  const feedFrameAspect = portraitStream ? pictureAspect : Math.max(mediaAspect, FEED_VIDEO_MIN_ASPECT[feedVideoShape]);
+  // A feed shape preference may crop a preview. An opened square or wide
+  // clip keeps its own ratio and fits inside the height cap on short screens.
+  const wholeInlineVideo = inlinePostCard && cropFeedVideo && !video.isLivePost && !video.isAd && mediaAspect >= 1;
+  const feedFrameAspect = wholeInlineVideo ? mediaAspect
+    : portraitStream ? pictureAspect : Math.max(mediaAspect, FEED_VIDEO_MIN_ASPECT[feedVideoShape]);
   const pictureWidth = (streamFit?.widthFraction ?? 1) * 100;
 
   // Long form media on wide screens (Settings > Appearance > Media). Desktop
@@ -1910,14 +1914,15 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, inlineP
     return () => observer.disconnect();
   }, [postSlot]);
   const fitsPost = (ratio: number | null | undefined) =>
-    postPage && !isFullscreen && slotAspect > 0 && ratio != null && Math.abs(ratio / slotAspect - 1) < 0.02;
+    postPage && !wholeInlineVideo && !isFullscreen && slotAspect > 0 && ratio != null && Math.abs(ratio / slotAspect - 1) < 0.02;
   const fillVideo = fitsPost(intrinsicAspect ?? video.storedAspect);
   const fillPoster = fitsPost(posterShape && posterShape.url === thumbnail ? posterShape.ratio : getMeasuredMediaAspect(thumbnail));
   // The base poster, loading effects and moving picture share the same fit.
   const fillPreview = cropFeedVideo && (!postPage || inlinePostCard) && !video.isLivePost && !video.isAd;
   const letterboxedFeed = !fillPreview && !isFullscreen && !isImmersive && !video.isAudio && !wideCentered
     && (desktopFeedHug || showWholePhoneVideo) && feedFrameAspect > mediaAspect * 1.02;
-  const pictureFit = fillPreview ? 'object-cover'
+  const pictureFit = wholeInlineVideo ? 'object-contain'
+    : fillPreview ? 'object-cover'
     : isFullscreen || phoneFeedFrame || showWholePhoneVideo || letterboxedFeed || desktopStream ? 'object-contain'
     : isPhone ? 'object-cover' : wideCentered ? 'object-contain' : 'object-contain object-left';
   const replayCover = video.isLivePost && !video.isLiveNow && thumbnail && !isFullscreen

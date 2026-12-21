@@ -29,5 +29,10 @@ it('does not acknowledge an unseen notification during an unrelated rerender', a
   hook.rerender();
   expect(mocks.notify).toHaveBeenCalledTimes(1);
   expect(mocks.notify.mock.calls[0][1]).toBe('Sold for 20 tokens');
+  expect(mocks.notify.mock.calls[0][4]).toBeUndefined();
+  mocks.rows = [{ id: 'offer', createdAt: new Date(3000).toISOString(), read: false, type: 'fraction_offer', tokenId: 42 }, ...mocks.rows];
+  await act(async () => { await hook.result.current.refetch(); });
+  await waitFor(() => expect(mocks.notify).toHaveBeenCalledTimes(2));
+  expect(mocks.notify.mock.calls[1][4]).toBeTypeOf('function');
   hook.unmount(); client.clear();
 });

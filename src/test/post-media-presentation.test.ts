@@ -6,13 +6,16 @@ const readSource = (path: string) =>
   readFileSync(resolve(__dirname, '..', path), 'utf8');
 
 describe('post media presentation', () => {
-  it('fills post previews with the same crop for the poster and playing video', () => {
+  it('keeps square and wide inline posts whole while tall previews fill the card', () => {
     const card = readSource('components/app/cards/VideoCard.tsx');
 
     expect(card).toContain('const cropFeedVideo = !isImmersive && !isFullscreen && !video.isAudio');
     expect(readSource('pages/app/SinglePostPage.tsx')).toContain('postPage inlinePostCard={feedLookPhone}');
     expect(card).toContain('const fillPreview = cropFeedVideo && (!postPage || inlinePostCard) && !video.isLivePost && !video.isAd');
-    expect(card).toContain("const pictureFit = fillPreview ? 'object-cover'");
+    expect(card).toContain('const wholeInlineVideo = inlinePostCard && cropFeedVideo && !video.isLivePost && !video.isAd && mediaAspect >= 1');
+    expect(card).toContain('const feedFrameAspect = wholeInlineVideo ? mediaAspect');
+    expect(card).toContain("const pictureFit = wholeInlineVideo ? 'object-contain'");
+    expect(card).toContain("postPage && !wholeInlineVideo && !isFullscreen && slotAspect");
     expect(card).toContain("fillPoster || posterOffShape || replayCover ? 'object-cover' : pictureFit");
     expect(card).toContain("fillVideo || replayCover ? 'object-cover' : pictureFit");
   });
