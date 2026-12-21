@@ -42,7 +42,18 @@ describe("Personal invite artwork", () => {
   it("keeps both photos and the identity in every layout and omits the ticket on arrival", async () => {
     const profile = await resolveInviteProfile("ABCD", lookup, async () => account);
     for (const [layout, width, height] of [["wide", 1200, 630], ["square", 1080, 1080], ["story", 1080, 1920], ["welcome", 1200, 480]]) {
-      const svg = renderInviteSvg(profile, layout, { logo: "mark", avatar: "portrait.png", banner: "cover.jpg" });
+      const svg = renderInviteSvg(profile, layout, {
+        logo: "mark", avatar: "portrait.png", banner: "cover.jpg",
+        badges: [{ kind: "staking", name: "Crab", bounds: [0, 0, 128, 128], canvas: 128, uri: "crab.png" }],
+      });
+      expect(svg).toContain('font-family="Manrope"');
+      expect(svg).toContain('xlink:href="mark"');
+      for (const [, hex] of svg.matchAll(/(?:fill|stroke|stop-color)="#([a-f0-9]{3,6})"/gi)) {
+        expect(hex).toMatch(/^([a-f0-9]{1,2})\1\1$/i);
+      }
+      expect(svg).toContain('data-profile-badge="Crab"');
+      expect(svg).toContain('xlink:href="crab.png"');
+      expect(svg.indexOf('data-profile-badge')).toBeGreaterThan(svg.indexOf("Kim &amp; Co"));
       expect(svg).toContain(`viewBox="0 0 ${width} ${height}"`);
       expect(svg).toContain('xlink:href="portrait.png"');
       expect(svg).toContain('xlink:href="cover.jpg"');

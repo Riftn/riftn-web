@@ -33,6 +33,8 @@ const mf = new Miniflare(convertV4MiniflareOptions({
     const pathname = new URL(request.url).pathname;
     const json = value => new WorkerResponse(JSON.stringify(value), { headers: { 'Content-Type': 'application/json' } });
     if (pathname === '/functions/v1/get-dhb-price') return json({ prices: { DHB: .001 } });
+    if (pathname === '/rest/v1/affiliate_codes') return json([{ owner_address: profile.address }]);
+    if (pathname === '/api/account_info/' + profile.address) return json({ result: profile });
     if (pathname === '/rest/v1/new_members') {
       assert.equal(request.headers.get('x-wallet-address'), null, 'roster read must respect anonymous opt-outs');
       return json(newMember ? [{ joined_at: new Date().toISOString() }] : []);
@@ -86,6 +88,13 @@ try {
   assert.equal(png.readUInt32BE(20), 630);
   mkdirSync('post-card-checks', { recursive: true });
   writeFileSync('post-card-checks/worker-post.png', png);
+  const pass = await dispatch('https://dehub.io/_og/invite/v1/EXAMPLE1/wide.png');
+  assert.equal(pass.status, 200);
+  assert.equal(pass.headers.get('Content-Type'), 'image/png');
+  const invite = Buffer.from(await pass.arrayBuffer());
+  assert.equal(invite.readUInt32BE(16), 1200);
+  assert.equal(invite.readUInt32BE(20), 630);
+  writeFileSync('post-card-checks/guest-pass.png', invite);
   const head = await dispatch(url, { method: 'HEAD' });
   assert.equal(head.status, 200);
   assert.equal((await head.arrayBuffer()).byteLength, 0);
