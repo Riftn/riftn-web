@@ -39,12 +39,15 @@ jobs:
       - name: Render the comparison cover and verify the QR in the JPEG
         run: |
           npm install --prefix /tmp/card --ignore-scripts --no-audit --no-fund fontkit@2.0.4 jsqr@1.4.0
+          python3 -m venv /tmp/font
+          /tmp/font/bin/pip install fonttools==4.59.1 brotli==1.1.0
+          /tmp/font/bin/fonttools ttLib.woff2 decompress public/fonts/manrope/manrope-v23-latin.woff2 -o /tmp/card/manrope.ttf
           node --input-type=commonjs <<'CARD'
           const fs = require('node:fs'), assert = require('node:assert/strict');
           const sharp = require('sharp'), qr = require('qrcode-generator')(0, 'M');
           const fontkit = require('/tmp/card/node_modules/fontkit');
           const jsQR = require('/tmp/card/node_modules/jsqr');
-          const font = fontkit.openSync('public/fonts/manrope/manrope-v23-latin.woff2');
+          const font = fontkit.openSync('/tmp/card/manrope.ttf');
           const target = 'https://riftn.com/guides/riftn-vs-rift-chat';
           qr.addData(target); qr.make();
           const file = 'public/media/creator-guides/riftn-vs-rift-chat-cover.svg';
