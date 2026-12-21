@@ -27,7 +27,6 @@ import {
   FeedSkeleton,
   ExploreSkeleton as ExploreSkeletonDesktop,
   SeededProfileSkeleton,
-  MessagesSkeleton as MessagesSkeletonDesktop,
   NotificationsSkeleton as NotificationsSkeletonDesktop,
   LeaderboardSkeleton as LeaderboardSkeletonDesktop,
   SettingsSkeleton as SettingsSkeletonDesktop,
@@ -37,11 +36,11 @@ import {
   withPhonePill,
 } from './PageSkeletons';
 import { withPageBones } from './PageBonesLoader';
+import { MessagesPageSkeleton } from './chat/MessagesPageSkeleton';
 
 // Phones draw every page pill page's loading state as its real (empty) top
 // pill, so the pill holds still between pages; desktop keeps each layout.
 const ExploreSkeleton = withPhonePill(ExploreSkeletonDesktop);
-const MessagesSkeleton = withPhonePill(MessagesSkeletonDesktop);
 const NotificationsSkeleton = withPhonePill(NotificationsSkeletonDesktop);
 const LeaderboardSkeleton = withPhonePill(LeaderboardSkeletonDesktop);
 const SettingsSkeleton = withPhonePill(SettingsSkeletonDesktop);
@@ -105,7 +104,7 @@ const CACHED_PAGES: CachedPageConfig[] = [
   { key: 'home', path: ['/', '/app', '/videos', '/images', '/shorts'], component: HomePage, skeleton: FeedSkeleton },
   { key: 'explore', path: ['/app/explore', '/explore'], component: ExplorePage, skeleton: withPageBones('explore', ExploreSkeleton) },
   { key: 'notifications', path: ['/app/notifications', '/notifications'], component: NotificationsPage, skeleton: NotificationsSkeleton },
-  { key: 'messages', path: ['/app/messages', '/messages'], component: MessagesPage, skeleton: MessagesSkeleton },
+  { key: 'messages', path: ['/app/messages', '/messages'], component: MessagesPage, skeleton: MessagesPageSkeleton },
   { key: 'assistant', path: ['/app/assistant', '/assistant'], component: AssistantPage, skeleton: withPageBones('assistant', GenericPageSkeleton) },
   { key: 'leaderboard', path: ['/app/leaderboard', '/leaderboard'], component: LeaderboardPage, skeleton: withPageBones('leaderboard', LeaderboardSkeleton) },
   { key: 'bookmarks', path: ['/app/bookmarks', '/bookmarks'], component: BookmarksPage, skeleton: BookmarksSkeleton },

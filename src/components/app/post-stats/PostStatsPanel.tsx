@@ -510,7 +510,7 @@ export function PostStatsPanel({ tokenId, views, post, part = 'all', range = '30
       ) : null}
 
       {show('earnings') && money.topSupporters.length ? (
-        <StatsSection title={t('postStats.topSupporters', 'Top supporters')} aside={`${fmt(money.tips)} ${tokenLabel()}`}>
+        <StatsSection title={t('postStats.topSupporters', 'Top supporters')} aside={`${money.tips.toLocaleString()} ${tokenLabel()}`}>
           <ul className="flex flex-col gap-2">
             {money.topSupporters.map((s) => {
               const name = personName(s);
@@ -519,7 +519,7 @@ export function PostStatsPanel({ tokenId, views, post, part = 'all', range = '30
                 <li key={s.address} className="flex items-center gap-2.5 text-sm">
                   {avatar ? <img src={avatar} alt="" className="w-7 h-7 rounded-avatar object-cover" /> : <span className="w-7 h-7 rounded-avatar bg-white/10" />}
                   <span className="flex-1 min-w-0 truncate text-white">{name}</span>
-                  <span className="font-semibold text-white tabular-nums">{fmt(s.amount)}</span>
+                  <span className="font-semibold text-white tabular-nums">{s.amount.toLocaleString()}</span>
                 </li>
               );
             })}

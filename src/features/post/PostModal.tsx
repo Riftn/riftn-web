@@ -818,6 +818,7 @@ function PostModalForAccount({ lyricSongFile, isOpen, onClose, initialFiles, onF
           ref={composerRef}
           data-post-modal
           data-has-media={mediaRoom || undefined}
+          data-comic={(comicMode && mediaRoom) || undefined}
           data-no-navigate
           onPointerDown={flick.onPointerDown}
           onPointerMove={flick.onPointerMove}

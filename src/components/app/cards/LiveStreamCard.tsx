@@ -78,6 +78,7 @@ import { LiveAudienceProfileContext } from '../live/live-audience-profile';
 import { PASS_THROUGH_STYLE, VERTICAL_FRAME_STYLE, VERTICAL_WINDOW_STYLE, verticalCropStyle, type VerticalCrop } from '@/lib/live-overlay/vertical-crop';
 import { LiveClearedLayer } from '../live/LiveClearedLayer';
 import { WatchDiscussion } from '@/components/app/post-stage/WatchDiscussion';
+import { ReplayTransport } from '@/components/app/video/ReplayTransport';
 import { LiveRoomOfflineContext, LiveWatchPanelContext, LiveViewerActionsProvider, ReplayChatOverlayContext } from '../live/live-viewer-actions';
 import { useLiveClip } from '../live/ClipButton';
 import { ReactingToChip } from '../remix/LazyReactionChips';
@@ -681,6 +682,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
   const measuredReplayAspect = useMediaAspect(replayKey ? stream.thumbnail : undefined,
     replaySize && replaySize.key === replayKey ? replaySize.ratio : undefined, THIN_MIN_RATIO, replayKey);
   const replayRef = useRef<HTMLVideoElement>(null);
+  const replayFrameRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const video = replayRef.current;
     if (!video) return;
@@ -2652,7 +2654,12 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
             for a broadcast nobody watched. */}
         <div ref={viewRef} aria-hidden className="absolute inset-0 pointer-events-none" />
         {streamEnded && stream.replayUrl ? (
-          <div className="group/replay absolute inset-0">
+          <div ref={replayFrameRef} className="group/replay absolute inset-0"
+            onClick={immersive ? undefined : (event) => {
+              // The picture plays and pauses, like every other video post.
+              event.stopPropagation();
+              toggleReplay();
+            }}>
             <video
               key={stream.replayUrl}
               ref={replayRef}
@@ -2664,10 +2671,9 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
                  keep playing at whatever it started at. */
               muted={isMuted}
               poster={stream.thumbnail || undefined}
-              /* Full-bleed draws its own scrub line on the floor of the
-                 screen, so the native bar would be a second timeline a
-                 centimetre above it. */
-              controls={!immersive}
+              /* Never the browser's bar: the card gets the house transport
+                 below, full-bleed draws its own scrub line. */
+              controls={false}
               onLoadedMetadata={(e) => {
                 const video = e.currentTarget;
                 if (replayKey && video.videoWidth && video.videoHeight) {
@@ -2695,6 +2701,24 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
               preload="metadata"
               {...{"webkit-playsinline": ""}}
             />
+            {!immersive && (
+              <ReplayTransport
+                videoRef={replayRef}
+                frameRef={replayFrameRef}
+                onTogglePlay={toggleReplay}
+                playing={replayPlaying}
+                position={replayClock?.position ?? 0}
+                duration={replayClock?.duration ?? 0}
+                muted={isMuted}
+                volume={volume}
+                volumeOpen={volumeOpen}
+                onVolumeOpenChange={setVolumeOpen}
+                onToggleMute={toggleMute}
+                onVolume={setVolumeTo}
+                fullscreen={isFullscreen}
+                onToggleFullscreen={toggleFullscreen}
+              />
+            )}
             {immersive && (
               <div role={replayBuffering ? 'status' : undefined} aria-label={replayBuffering ? t('common.loading', 'Loading') : undefined} className="absolute inset-0 z-10 pointer-events-none flex items-center justify-center">
                 <LiveBufferRing show={replayBuffering} />

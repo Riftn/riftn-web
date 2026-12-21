@@ -5,6 +5,7 @@
  * owner allows it, Report, and a way into My Files. Private links are
  * noindex; only "Public on my profile" links may be indexed.
  */
+import { cn } from '@/lib/utils';
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { toast } from 'sonner';
@@ -88,6 +89,8 @@ export default function FileSharePage() {
     error: tx('errGeneric'),
   };
 
+  const mediaPreview = !!data?.preview && (data.file?.kind === 'image' || data.file?.kind === 'video');
+
   return (
     <div className="min-h-screen" data-file-share-page>
       <SEOHead
@@ -126,14 +129,16 @@ export default function FileSharePage() {
           <>
             {data.file ? (
               <div data-share-file>
-                <div className="mt-2 flex aspect-[4/3] w-full items-center justify-center overflow-hidden rounded-xl" style={CHIP}>
-                  {data.preview && data.file.kind === 'image' ? <img src={data.preview} alt={data.file.name} className="h-full w-full object-contain" />
-                    : data.preview && data.file.kind === 'video' ? <video src={data.preview} controls playsInline className="h-full w-full object-contain" />
+                {/* Photos and videos show at their own shape (up to most of the
+                    screen) instead of a fixed 4:3 box with empty sides. */}
+                <div className={cn('mt-2 flex w-full items-center justify-center overflow-hidden rounded-xl', mediaPreview ? 'max-h-[70dvh]' : 'aspect-[4/3]')} style={mediaPreview ? undefined : CHIP}>
+                  {data.preview && data.file.kind === 'image' ? <img src={data.preview} alt={data.file.name} className="max-h-[70dvh] w-auto max-w-full rounded-xl object-contain" />
+                    : data.preview && data.file.kind === 'video' ? <video src={data.preview} controls playsInline className="max-h-[70dvh] w-auto max-w-full rounded-xl object-contain" />
                     : data.preview && data.file.kind === 'audio' ? <audio src={data.preview} controls className="w-[90%]" />
                     : data.preview && data.file.kind === 'pdf' ? <iframe title={data.file.name} src={data.preview} className="h-full w-full bg-white" />
                     : <FileBadge file={data.file} size={72} />}
                 </div>
-                <h1 className="mt-4 break-words text-[20px] font-bold leading-tight text-white">{data.file.name}</h1>
+                <h1 className="mt-4 break-words text-[20px] font-bold leading-tight text-white">{shownFileName(data.file.name)}</h1>
                 <p className="mt-1 text-[13px] text-zinc-400">{formatBytes(data.file.size)}{ownerName ? ` · ${tx('linkFrom', { name: ownerName })}` : ''}</p>
               </div>
             ) : (
@@ -223,4 +228,10 @@ function ReportSheet({ open, onOpenChange, slug }: { open: boolean; onOpenChange
       }}>{tx('reportSend')}</button>
     </FilesSheet>
   );
+}
+
+/** "photo.JPG.jpg" reads as "photo.JPG": a repeated extension is dropped. */
+function shownFileName(name: string): string {
+  const m = /^(.*)\.([A-Za-z0-9]{1,6})\.([A-Za-z0-9]{1,6})$/.exec(name);
+  return m && m[2].toLowerCase() === m[3].toLowerCase() ? `${m[1]}.${m[2]}` : name;
 }
