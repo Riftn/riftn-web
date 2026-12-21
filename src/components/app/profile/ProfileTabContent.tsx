@@ -40,6 +40,8 @@ import { VideoCard } from '@/components/app/cards/VideoCard';
 import { PlanCard } from '@/components/app/subscriptions';
 import { ProfileEmptyState } from '@/components/app/profile/ProfileEmptyState';
 import { AppState } from '@/components/app/AppState';
+import { ProfilePostReview } from './ProfilePostReview';
+import type { ReviewPost } from '../../../lib/profile-post-review';
 import { ProfileImageGrid } from '@/components/app/profile/ProfileImageGrid';
 import { applyOptimisticEdit } from '@/lib/optimistic-edit';
 import type { GridEdit, GridEditor } from './profile-grid-menu';
@@ -187,6 +189,7 @@ function TabPanel({ tab, activeTab, visitedTabs, children }: {
 interface ProfileTabContentProps {
   activeTab: TabValue;
   profileAddress: string;
+  reviewViewer?: string;
   // Content arrays
   ALL_CONTENT: ProfileContentItem[];
   PROFILE_POSTS: TextPost[];
@@ -229,6 +232,7 @@ interface ProfileTabContentProps {
 export function ProfileTabContent({
   activeTab,
   profileAddress,
+  reviewViewer,
   ALL_CONTENT,
   PROFILE_POSTS,
   PROFILE_IMAGES,
@@ -299,6 +303,26 @@ export function ProfileTabContent({
   const feedSource = useRef<ProfileFeedSource>({ current: null });
   feedSource.current.current = feedOrigin;
 
+  const reviewContext = useMemo(() => {
+    if (activeTab !== 'home' || !isViewingOwnProfile || !reviewViewer) return null;
+    const posts: ReviewPost[] = [];
+    for (const item of ALL_CONTENT) {
+      if (item.type === 'proposal') continue;
+      const post = item.data;
+      posts.push({
+        tokenId: post.id,
+        title: post.title || ('content' in post ? post.content : post.description) || '',
+        authorAddress: 'author' in post ? post.author.id : post.creatorId,
+        isOwner: post.isOwner,
+        kind: 'isAudio' in post && post.isAudio ? 'audio' : item.type,
+        isRepost: item.isRepost,
+        isOptimistic: post.isOptimistic,
+        isLivePost: 'isLivePost' in post && post.isLivePost,
+      });
+    }
+    return { viewer: reviewViewer, profile: profileAddress, posts };
+  }, [activeTab, isViewingOwnProfile, reviewViewer, profileAddress, ALL_CONTENT]);
+
   // Private account gate - shown instead of all tabs
   if (isTargetPrivate && !isFollowing && !isViewingOwnProfile) {
     return (
@@ -329,6 +353,9 @@ export function ProfileTabContent({
 
       {/* HOME TAB */}
       <TabPanel activeTab={activeTab} visitedTabs={visitedTabs.current} tab="home">
+        {reviewContext && (
+          <ProfilePostReview context={reviewContext} />
+        )}
         <HomeTabPanel
           ALL_CONTENT={ALL_CONTENT}
           isViewingOwnProfile={isViewingOwnProfile}

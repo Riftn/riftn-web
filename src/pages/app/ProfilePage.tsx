@@ -1058,6 +1058,7 @@ return () => rail.removeEventListener('wheel', onWheel);
         {articleTileHold.ringEl}
         <div data-feed-root>
             <ProfileTabContent
+              reviewViewer={hasAccount ? data.currentWalletAddress ?? undefined : undefined}
               activeTab={activeTab}
               profileAddress={data.apiProfile?.walletAddress || ''}
               ALL_CONTENT={data.ALL_CONTENT}
