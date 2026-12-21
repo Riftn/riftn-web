@@ -35,7 +35,7 @@ import VolumeX from "@/components/ui/cut-icons/mute";
 import Maximize from "@/components/ui/cut-icons/fullscreen";
 import MoreHorizontal from "@/components/ui/cut-icons/more";
 import PictureInPicture2 from "@/components/ui/cut-icons/picture-in-picture";
-import { VIEWER_CONTROL } from '@/lib/viewer-chrome';
+import { PHONE_VIEWER_CONTROL, VIEWER_CONTROL } from '@/lib/viewer-chrome';
 import { installFirstTap } from '@/lib/first-tap';
 import ReelFilter from '@/components/ui/cut-icons/filter';
 import { useAppTheme } from '@/contexts/ThemeContext';
@@ -2120,7 +2120,7 @@ export function ShortsViewer({ dedicatedShorts, onBrowse, scrollerHeader, onFeed
     <button className="scroller-follow" onClick={handleFollow} aria-label={t('follow.follow')}>{'+'}</button>;
   const phoneVideo = isMobile && playableVideo;
   const phoneControl = phoneVideo
-    ? 'flex size-11 max-[350px]:w-10 shrink-0 items-center justify-center rounded-full text-white active:bg-white/15 focus-visible:ring-2 focus-visible:ring-white'
+    ? PHONE_VIEWER_CONTROL
     : VIEWER_CONTROL;
   const actionRail = (inInfo: boolean, desktop = false) => (
     <div
@@ -2419,7 +2419,7 @@ export function ShortsViewer({ dedicatedShorts, onBrowse, scrollerHeader, onFeed
 
                   {/* Subtitles: the playing short puts its CC button in here. */}
                   {!currentShort?.reelPost && !currentShort?.imageUrls?.length && (
-                    <div ref={setCaptionSlot} data-shorts-caption-slot className="relative flex h-10 w-10 shrink-0 items-center justify-center empty:hidden" />
+                    <div ref={setCaptionSlot} data-shorts-caption-slot className="relative flex size-11 max-[350px]:w-10 shrink-0 items-center justify-center empty:hidden" />
                   )}
 
                   {document.pictureInPictureEnabled && <button

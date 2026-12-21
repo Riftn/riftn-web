@@ -26,11 +26,12 @@ import { Loader2, Minus } from "lucide-react";
 import Check from "@/components/ui/cut-icons/check";
 
 import Search from "@/components/ui/cut-icons/search";
+import X from "@/components/ui/cut-icons/close";
 import Settings2 from "@/components/ui/cut-icons/settings";
 import Plus from "@/components/ui/cut-icons/add";
 
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { Drawer, DrawerContent, DrawerTitle } from '@/components/ui/drawer';
+import { Drawer, DrawerClose, DrawerContent, DrawerTitle } from '@/components/ui/drawer';
 import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
 import {
@@ -83,6 +84,8 @@ interface Props {
   /** When false, the CC button is faded out (captions still render). Defaults true. */
   buttonVisible?: boolean;
   plainButton?: boolean;
+  /** Glyph size, so the CC icon matches the controls beside it. Defaults 18. */
+  iconSize?: number;
   /**
    * Render the CC button into this element instead of positioning it against
    * the video. The player's control row is a flex row: portalling into it puts
@@ -117,7 +120,7 @@ function readSize(): SizeKey {
   return 'md';
 }
 
-export function VideoSubtitleOverlay({ tokenId, videoRef, buttonClassName, buttonVisible = true, plainButton = false, buttonPortalTarget, onMenuOpenChange, onDubAvailableChange, captionBottom }: Props) {
+export function VideoSubtitleOverlay({ tokenId, videoRef, buttonClassName, buttonVisible = true, plainButton = false, iconSize, buttonPortalTarget, onMenuOpenChange, onDubAvailableChange, captionBottom }: Props) {
   const { i18n } = useTranslation();
   const { t: _copy } = _useCopy();
   const numericId = useMemo(() => {
@@ -544,6 +547,7 @@ export function VideoSubtitleOverlay({ tokenId, videoRef, buttonClassName, butto
         handleToggle={handleToggle}
         buttonVisible={buttonVisible}
         plainButton={plainButton}
+        iconSize={iconSize}
         buttonClassName={buttonClassName}
         buttonPortalTarget={buttonPortalTarget}
         buttonState={buttonState}
@@ -580,6 +584,7 @@ interface SubtitleMenuProps {
   handleToggle: (e: React.MouseEvent) => void;
   buttonVisible: boolean;
   plainButton: boolean;
+  iconSize?: number;
   buttonClassName?: string;
   buttonPortalTarget?: HTMLElement | null;
   buttonState: 'off' | 'on' | 'working' | 'loading';
@@ -610,7 +615,7 @@ interface SubtitleMenuProps {
 function SubtitleMenu(props: SubtitleMenuProps) {
   const { t: _copy } = _useCopy();
   const {
-    isTouch, open, setOpen, handleToggle, buttonVisible, plainButton, buttonClassName, buttonPortalTarget, buttonState,
+    isTouch, open, setOpen, handleToggle, buttonVisible, plainButton, iconSize, buttonClassName, buttonPortalTarget, buttonState,
     enabled, setEnabled, showSettings, setShowSettings, size, setSize, sizePx,
     isReady, isWorking, isEmpty, isFailed, langLabel, query, setQuery, filteredLangs, lang, setLang,
     dubOn, setDubOn, dubHint, dubPossible,
@@ -685,20 +690,24 @@ function SubtitleMenu(props: SubtitleMenuProps) {
         buttonClassName ?? (inRow ? undefined : 'absolute bottom-12 left-2'),
       )}
     >
-      <MediaControlIcon captions plain={plainButton} active={plainButton && enabled} />
+      <MediaControlIcon captions plain={plainButton} active={plainButton && enabled} size={iconSize} />
     </button>
   );
 
+  // On a phone the menu is a sheet: its controls get finger-sized targets and
+  // the sheet's own close button sits at the end of this row, spaced from the
+  // switch and settings instead of floating over them in the corner.
   const header = (
-    <div className="p-2 border-b border-white/10">
-      <div className="flex items-center justify-between mb-2">
-        <span className="text-white text-xs font-semibold">{_copy("copy.0ee695bdeb26", { defaultValue: "Subtitles" })}</span>
-        <div className="flex items-center gap-1.5">
+    <div className={cn('border-b border-white/10', isTouch ? 'px-4 pt-1 pb-3' : 'p-2')}>
+      <div className={cn('flex items-center justify-between', isTouch ? 'mb-3 gap-3' : 'mb-2')}>
+        <span className={cn('text-white font-semibold', isTouch ? 'text-sm' : 'text-xs')}>{_copy("copy.0ee695bdeb26", { defaultValue: "Subtitles" })}</span>
+        <div className={cn('flex items-center', isTouch ? 'gap-2' : 'gap-1.5')}>
           <button
             type="button"
             onClick={(e) => { e.stopPropagation(); setEnabled((v) => !v); }}
             className={cn(
-              'text-[10px] px-2 py-0.5 rounded-md border',
+              'border',
+              isTouch ? 'h-8 min-w-12 px-3 rounded-lg text-xs font-medium' : 'text-[10px] px-2 py-0.5 rounded-md',
               enabled
                 ? 'bg-white/15 text-white border-white/20'
                 : 'bg-transparent text-white/60 border-white/10',
@@ -711,14 +720,25 @@ function SubtitleMenu(props: SubtitleMenuProps) {
             onClick={(e) => { e.stopPropagation(); setShowSettings((v) => !v); }}
             aria-label={_copy("copy.b3ad333bebc8", { defaultValue: "Subtitle settings" })}
             className={cn(
-              'h-5 w-5 rounded-md border flex items-center justify-center',
+              'rounded-md border flex items-center justify-center',
+              isTouch ? 'h-8 w-8 rounded-lg' : 'h-5 w-5',
               showSettings
                 ? 'bg-white/15 text-white border-white/20'
                 : 'bg-transparent text-white/60 border-white/10 hover:text-white hover:bg-white/10',
             )}
           >
-            <Settings2 className="w-3 h-3" />
+            <Settings2 className={isTouch ? 'w-4 h-4' : 'w-3 h-3'} />
           </button>
+          {isTouch && (
+            <DrawerClose
+              data-drawer-close
+              aria-label={_copy("copy.7d9eb7acb13e", { defaultValue: "Close" })}
+              onClick={(e) => e.stopPropagation()}
+              className="ml-2 flex h-8 w-8 items-center justify-center rounded-lg text-white/70 transition-opacity hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
+            >
+              <X className="h-5 w-5" />
+            </DrawerClose>
+          )}
         </div>
       </div>
       {!isReady && (
@@ -740,13 +760,14 @@ function SubtitleMenu(props: SubtitleMenuProps) {
           language by a voice on this device. */}
       <div className="mt-2 flex items-center justify-between">
         <span className="text-[11px] text-white/60">{t('dub.audio', 'Audio')}</span>
-        <div className="flex items-center gap-1">
+        <div className={cn('flex items-center', isTouch ? 'gap-2' : 'gap-1')}>
           <button
             type="button"
             aria-pressed={!dubOn}
             onClick={(e) => { e.stopPropagation(); setDubOn(false); }}
             className={cn(
-              'text-[10px] px-2 py-0.5 rounded-md border',
+              'border',
+              isTouch ? 'h-8 px-3 rounded-lg text-xs' : 'text-[10px] px-2 py-0.5 rounded-md',
               !dubOn
                 ? 'bg-white/15 text-white border-white/20'
                 : 'bg-transparent text-white/60 border-white/10',
@@ -760,7 +781,8 @@ function SubtitleMenu(props: SubtitleMenuProps) {
             aria-pressed={dubOn}
             onClick={(e) => { e.stopPropagation(); primeSpeech(); setDubOn(true); }}
             className={cn(
-              'text-[10px] px-2 py-0.5 rounded-md border disabled:opacity-40',
+              'border disabled:opacity-40',
+              isTouch ? 'h-8 px-3 rounded-lg text-xs' : 'text-[10px] px-2 py-0.5 rounded-md',
               dubOn
                 ? 'bg-white/15 text-white border-white/20'
                 : 'bg-transparent text-white/60 border-white/10',
