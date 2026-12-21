@@ -23,14 +23,16 @@ import { ReactionInfoDrawer } from '@/components/app/cards/ReactionInfoDrawer';
 import { formatCount } from '@/lib/format-count';
 import { profilePath } from '@/lib/profile-path';
 import { personName } from '@/lib/person-name';
+import { PhotoLikeBubbles } from "./PhotoLikeBubbles";
+
 const PREVIEW_COUNT = 5;
 const EMOJI = new Map(REACTION_LIST.map((meta) => [meta.key, meta.emoji]));
 
-export function PostReactorsSection({ tokenId }: { tokenId: string | number }) {
+export function PostReactorsSection({ tokenId, photoUrl }: { tokenId: string | number; photoUrl?: string }) {
   const { t } = useTranslation();
   const [showAll, setShowAll] = useState(false);
 
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, isSuccess, isFetching } = useQuery({
     queryKey: ['post-info-reactors', String(tokenId)],
     queryFn: () => getPostLikers(tokenId, 0, PREVIEW_COUNT),
     staleTime: 1000 * 30,
@@ -52,6 +54,10 @@ export function PostReactorsSection({ tokenId }: { tokenId: string | number }) {
         {t('reactionInfo.title')}
         {totalCount > 0 && <span className="text-white/40 font-normal"> · {formatCount(totalCount)}</span>}
       </h2>
+
+      {photoUrl && isSuccess && !isFetching && data?.canViewLikers === true && data.result !== false && (
+        <PhotoLikeBubbles key={tokenId} photoUrl={photoUrl} people={people} />
+      )}
 
       {isLoading ? (
         <div className="flex items-center justify-center py-6">

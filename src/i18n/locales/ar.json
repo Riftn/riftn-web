@@ -11379,6 +11379,8 @@
     }
   },
   "reactionInfo": {
+    "hidePreview": "إخفاء المعاينة",
+    "previewLikes": "معاينة إعجابات أصحاب الشارات الكبيرة",
     "title": "ردود الفعل",
     "seeWhoReacted": "شاهد من تفاعل",
     "privateTitle": "ردود الفعل خاصة",

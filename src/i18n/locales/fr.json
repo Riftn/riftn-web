@@ -11351,6 +11351,8 @@
     }
   },
   "reactionInfo": {
+    "hidePreview": "Masquer l’aperçu",
+    "previewLikes": "Aperçu des mentions J’aime des titulaires de grands badges",
     "title": "Réactions",
     "seeWhoReacted": "Voir qui a réagi",
     "privateTitle": "Les réactions sont privées",

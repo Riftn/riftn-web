@@ -11347,6 +11347,8 @@
     }
   },
   "reactionInfo": {
+    "hidePreview": "Ocultar vista previa",
+    "previewLikes": "Ver los Me gusta de usuarios con insignias grandes",
     "title": "Reacciones",
     "seeWhoReacted": "Ver quién reaccionó",
     "privateTitle": "Las reacciones son privadas",
