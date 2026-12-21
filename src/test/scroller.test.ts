@@ -212,7 +212,7 @@ it('uses one drawer for the current post and filters without removing the subtit
   expect(viewer).toContain('else setShareSheetOpen(true)');
   expect(viewer).toContain('shortEndedBlockedRef.current = menuOpen || showComments');
   expect(viewer).toContain('data-shorts-seek-slot');
-  expect(viewer).toContain('phoneVideo || (!scrollerPost && !(side && isMobile))');
+  expect(viewer).toContain('phonePlayer || (!scrollerPost && !(side && isMobile))');
   expect(viewer).toMatch(/data-shorts-seek-slot[\s\S]*?data-shorts-tools[\s\S]*?data-shorts-time-slot[\s\S]*?data-shorts-caption-slot/);
   expect(viewer).toMatch(/data-slide-author[\s\S]*?isMobile && canFollow[\s\S]*?data-shorts-follow/);
   const slide = read('components/app/cards/VideoSlide.tsx');
@@ -342,4 +342,12 @@ it('keeps one Live entry on desktop: the brand button, not a second rail link', 
   expect(feed).toContain('{liveButton}');
   expect(feed).not.toContain('railLinks');
   expect(feed).toContain("{links.map(([path, Icon, label]) => <Link key={path} to={'/app/' + path} onClick={onClose}>");
+});
+
+it('moves the phone overlay with its own slide and gives photo songs the player row', () => {
+  const viewer = read('components/app/cards/ShortsViewer.tsx');
+  expect(viewer).toContain('data-shorts-overlay-slide');
+  expect(viewer).toMatch(/data-shorts-overlay-slide[\s\S]*?initial=\{\{ y: overlayEnterFrom \}\}[\s\S]*?style=\{\{ y: dragOffset \}\}[\s\S]*?phoneStack\(false\)/);
+  expect(viewer).toContain('const phonePlayer = phoneVideo || (isMobile && photoSong)');
+  expect(viewer).toContain('timeLayer={isActive && phonePlayer');
 });
