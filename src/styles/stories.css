@@ -46,7 +46,14 @@ html:is([data-theme='light'], [data-system-tone='light']) [data-story-shelf] {
   --st-shelf-outline: rgb(113 113 122 / 0.24);
 }
 [data-story-shelf]::-webkit-scrollbar { display: none; }
-html [data-story-shelf][data-avatars-only] > [data-story-tile] {
+[data-story-shelf] > [data-story-tile]:not([data-kind='create']) {
+  flex: 0 0 176px;
+  min-width: 0;
+  padding-inline-start: calc((var(--st-pill-height) - var(--st-avatar-size)) / 2 - 1px);
+}
+[data-story-shelf] [data-live-orbit] > [data-live-orbit-ring] { border-radius: 50%; }
+/* A busy row (more than 6 up on phones, 12 on desktop) shows faces only. */
+html [data-story-shelf][data-avatars-only] > [data-story-tile]:not([data-kind='create']) {
   flex: 0 0 46px;
   justify-content: center;
   padding: 0;
@@ -57,16 +64,13 @@ html [data-story-shelf][data-avatars-only] > [data-story-tile] {
   -webkit-backdrop-filter: none;
 }
 html [data-story-shelf][data-avatars-only] :is([data-st-text], [data-st-fill]) { display: none; }
-
-/* Slim pills: Create is an outlined + key, then one pill per live or person
-   (face, name, one line). Pills share the row's width, so 1 to 3 up never
-   leave empty space; with just 1 up the pill also shows who is watching or
-   the Moments themselves. */
-/* One up: the pill takes the whole row and its name gives way to the extras. */
-[data-story-shelf][data-up='1'] > [data-story-tile]:not([data-kind='create']) { flex: 1 1 0; min-width: 0; }
+[data-story-shelf] [data-st-label] { padding-inline-end: 21px; }
+[data-activity-icon] { position: absolute; inset-inline-end: 14px; top: 9px; }
+[data-activity-icon], [data-st-line] strong { color: var(--activity-dark); }
+html:is([data-theme='light'], [data-system-tone='light']) :is([data-activity-icon], [data-st-line] strong) { color: var(--activity-light); }
 [data-story-tile] {
   --st-avatar-size: 36px;
-  --st-avatar-radius: calc(var(--st-avatar-size) / 5);
+  --st-avatar-radius: calc(var(--st-avatar-size) / 2);
   --st-ring-gap-width: 2px;
   --st-ring-width: 1.5px;
   --st-ring-spread: calc(var(--st-ring-gap-width) + var(--st-ring-width));
@@ -86,7 +90,7 @@ html [data-story-shelf][data-avatars-only] :is([data-st-text], [data-st-fill]) {
   max-width: 100%;
   padding: 0 12px 0 8px;
   border: 1px solid var(--st-pill-line);
-  border-radius: 17px;
+  border-radius: calc(var(--st-pill-height, 52px) / 2);
   background: var(--st-pill-fill);
   color: var(--st-pill-ink);
   text-align: left;
@@ -121,13 +125,6 @@ html:is([data-theme='light'], [data-system-tone='light']) [data-story-tile] {
 }
 @media (hover: hover) and (pointer: fine) {
   [data-story-tile]:active { transform: scale(0.97); }
-}
-/* Keep the scroll positions stable when names and audience counts change. */
-@media (max-width: 767px) {
-  [data-story-tile]:is([data-kind='me'], [data-kind='live'], [data-kind='person']) {
-    flex-basis: 150px;
-    min-width: 0;
-  }
 }
 [data-story-tile] [data-st-avatar] {
   display: block;
@@ -222,10 +219,7 @@ html:is([data-theme='light'], [data-system-tone='light']) [data-story-tile] {
 @media (max-width: 767px) {
   [data-story-shelf] { gap: 6px; }
   [data-story-tile] {
-    --st-face-inset: calc((var(--st-pill-height) - var(--st-avatar-size)) / 2);
     height: var(--st-pill-height);
-    border-radius: calc(var(--st-avatar-radius) + var(--st-face-inset));
-    padding-inline-start: calc(var(--st-face-inset) - 1px);
     gap: calc(6px + var(--st-ring-spread));
   }
   [data-story-tile][data-kind='create'] [data-create-key] svg { width: 18px; height: 18px; }

@@ -103,7 +103,7 @@ export function AssistantReplyCard({ rowId, content, timestamp, replyToName, onR
             <span className="text-zinc-500 text-[10px] whitespace-nowrap">
               {formatDate(timestamp)} {formatMessageTime(timestamp)}
             </span>
-            {!translation.isTooShort && content.trim() && (
+            {!translation.isTooShort && content.trim() && (translation.isTranslated || !translation.inReaderLanguage) && (
               <button type="button" disabled={translation.isLoading}
                 className="text-[11px] font-medium text-zinc-400 hover:text-white"
                 onClick={translation.isTranslated ? translation.handleShowOriginal : () => void translation.handleTranslate()}>

@@ -1085,6 +1085,7 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, inlineP
     sourceLang: videoSourceLang,
     textLang: videoTextLang,
     isTooShort: nothingToTranslate,
+    inReaderLanguage,
   } = useTranslation(videoText, true, containerRef, true);
   // Glass rails show the caption in the panel beside the video, so they need
   // the same translated title and description as the caption under the card.
@@ -1094,7 +1095,7 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, inlineP
       : [video.title, ownDescription]),
     [isVideoTranslated, videoTranslatedText, video.title, ownDescription],
   );
-  const videoTranslateControl = nothingToTranslate ? undefined : {
+  const videoTranslateControl = nothingToTranslate || (inReaderLanguage && !isVideoTranslated) ? undefined : {
     isTranslated: isVideoTranslated,
     isLoading: isTranslateLoading,
     error: translateError,
@@ -3462,7 +3463,7 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, inlineP
             from the centered Play button; seeking enables once the length is
             known. Audio posts and live streams own their transport. */}
         {!feedPreview && !video.isAudio && !(video.isLivePost && (video.isLiveNow || !video.videoUrl)) && (
-          <div data-video-controls data-video-control-strip={splitControls || undefined} data-no-swipe data-controls-hidden={!controlsVisible ? "true" : undefined} data-video-scrubber={bareControls ? 'line' : undefined} className={cn("absolute bottom-0 left-0 right-0 z-10", bareControls ? "pb-1.5" : "px-2 pb-3 pt-6 bg-gradient-to-t from-black/80 to-transparent", bareControls && overlayControls && "pt-8 bg-gradient-to-t from-black/60 to-transparent")}>
+          <div data-video-controls data-video-control-strip={splitControls || undefined} data-strip-idle={(splitControls && isPlaying && !showControls && !subsMenuOpen && !volumeOpen) || undefined} data-no-swipe data-controls-hidden={!controlsVisible ? "true" : undefined} data-video-scrubber={bareControls ? 'line' : undefined} className={cn("absolute bottom-0 left-0 right-0 z-10", bareControls ? "pb-1.5" : "px-2 pb-3 pt-6 bg-gradient-to-t from-black/80 to-transparent", bareControls && overlayControls && "pt-8 bg-gradient-to-t from-black/60 to-transparent")}>
 
             {bareControls && <div data-video-scrub-surface className="absolute bottom-0 left-0 right-0 h-16 touch-pan-y" />}
 

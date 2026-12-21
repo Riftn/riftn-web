@@ -919,6 +919,7 @@ const MessageBubble = memo(function MessageBubble({
     translatedText: autoTranslatedText,
     isLoading: autoTranslating,
     isTooShort,
+    inReaderLanguage,
     handleTranslate: autoTranslate,
     handleShowOriginal: autoShowOriginal,
     // Messages you receive translate themselves, the same way room chats do:
@@ -1021,8 +1022,11 @@ const MessageBubble = memo(function MessageBubble({
     return { url, kind };
   })();
   const copyMediaNow = () => { if (copyMediaTarget) copyMediaWithToast(copyMediaTarget.url, copyMediaTarget.kind, _copy); };
+  // Their line already in your language offers no Translate (your own line
+  // still can, since that one translates out into theirs).
   const canTranslate = !!sentPair
-    || ((message.msgType === 'msg' || ownLine) && !!textContent.trim() && !isTooShort && !message.undecryptable);
+    || ((message.msgType === 'msg' || ownLine) && !!textContent.trim() && !isTooShort && !message.undecryptable
+      && (ownLine || isTranslated || !inReaderLanguage));
   const canTranslateTo = (message.msgType === 'msg' || (message.msgType === 'media' && !!message.content))
     && /\p{L}/u.test(textContent) && !message.undecryptable && !message.isDeleted;
   // Translate also translates every message above this one that still needs it.

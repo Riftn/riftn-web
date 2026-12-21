@@ -160,13 +160,16 @@ function TranslatableChatMsg({ content, onHandle, onEditAt }: { content: string;
     isLoading: isTranslateLoading,
     error: translateError,
     isTooShort,
+    inReaderLanguage,
     handleTranslate,
     handleShowOriginal,
   } = useTextTranslation(content, 'chat');
 
+  // A line already in the reader's language offers no Translate.
+  const noOffer = isTooShort || (inReaderLanguage && !isTranslated);
   useEffect(() => {
-    onHandle(isTooShort ? null : { isTranslated, toggle: isTranslated ? handleShowOriginal : handleTranslate });
-  }, [onHandle, isTooShort, isTranslated, handleTranslate, handleShowOriginal]);
+    onHandle(noOffer ? null : { isTranslated, toggle: isTranslated ? handleShowOriginal : handleTranslate });
+  }, [onHandle, noOffer, isTranslated, handleTranslate, handleShowOriginal]);
   useEffect(() => () => onHandle(null), [onHandle]);
 
   // Links to our own things (a community, a request, a page) show as cards

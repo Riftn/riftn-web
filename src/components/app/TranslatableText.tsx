@@ -1163,6 +1163,8 @@ export function useTranslation(
   // What the translator heard, even on a line too short to label with it.
   // Drives "Don't translate <language>" and the "Languages I read" skip.
   const [heardLang, setHeardLang] = useState<string | null>(null);
+  // The translator handed the text back unchanged: nothing to offer for it.
+  const [unchanged, setUnchanged] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const readLanguages = useSyncExternalStore(subscribeReadLanguages, getReadLanguages);
@@ -1193,6 +1195,7 @@ export function useTranslation(
     setTranslatedText('');
     setSourceLang(null);
     setHeardLang(null);
+    setUnchanged(false);
     setIsLoading(false);
     setError(null);
     return () => { generationRef.current += 1; };
@@ -1242,6 +1245,7 @@ export function useTranslation(
       } else if (isOwnLanguage(cached.lang || cached.sourceLang, targetLang) || isNoOpTranslation(cached.translated, text)) {
         const alreadyInLanguage = inTargetLanguage(cached.lang || cached.sourceLang);
         if (silent || alreadyInLanguage) {
+          setUnchanged(true);
           setSourceLang(alreadyInLanguage ? targetLang : cached.sourceLang);
           if (alreadyInLanguage) setHeardLang(targetLang);
           if (isChat) showChatNoOp(alreadyInLanguage);
@@ -1323,6 +1327,7 @@ export function useTranslation(
         const source = alreadyInLanguage ? targetLang : detected;
         if (silent || alreadyInLanguage) cacheTranslation(cacheKey, { translated: text, sourceLang: source });
         if (current()) {
+          setUnchanged(true);
           setSourceLang(source);
           // Nothing to translate: stop offering Translate for it.
           if (alreadyInLanguage) setHeardLang(targetLang);
@@ -1475,6 +1480,16 @@ export function useTranslation(
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [readLanguages]);
 
+  // Already in the reader's own language, as far as we can tell: a translator
+  // that handed the words back unchanged, else the language it heard, else the
+  // device's own read of the words. Cards,
+  // comments and chat hide their Translate offer for it.
+  const inReaderLanguage = useMemo(
+    () => unchanged || (heardLang ? isOwnLanguage(heardLang, userLang)
+      : isOwnLanguage(guessedLang, userLang) || looksLikeReaderLanguage(text, userLang)),
+    [unchanged, heardLang, guessedLang, text, userLang],
+  );
+
   return {
     userLang,
     isTranslated,
@@ -1482,6 +1497,8 @@ export function useTranslation(
     sourceLang,
     /** The language the text is in, as far as it is known (also on short text). */
     textLang: heardLang || guessedLang,
+    /** Text is already in the reader's language: no Translate offer for it. */
+    inReaderLanguage,
     isLoading,
     error,
     isTooShort,

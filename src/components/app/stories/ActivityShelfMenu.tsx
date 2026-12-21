@@ -11,7 +11,7 @@ import { useMuteAuthor } from '@/hooks/use-mute-author';
 import { setActivityBarHidden, setActivityItemsHidden, useActivityShelfPreferences } from '@/lib/activity-shelf-preferences';
 
 export type ActivityTarget = {
-  kind: 'story' | 'stage' | 'stream' | 'status';
+  kind: 'story' | 'stage' | 'stream' | 'status' | 'activity';
   ids: string[];
   open: () => void;
   creator?: { address: string; name?: string | null };
@@ -44,22 +44,23 @@ export function ActivityShelfMenu({ request, onClose, bar = 'activity', onModera
   }];
 
   if (target) {
+    const other = target.kind === "activity";
     const story = target.kind === 'story';
     const stage = target.kind === 'stage';
     const status = target.kind === 'status';
     actions.push({
       key: 'hide-item',
-      label: status ? t('notes.hideStatus', 'Hide status') : story ? t('stories.activity.hideStory', 'Hide story') : t('stories.activity.hideLive', 'Hide live'),
+      label: other ? t("notes.hide", { defaultValue: "Hide" }) : status ? t('notes.hideStatus', 'Hide status') : story ? t('stories.activity.hideStory', 'Hide story') : t('stories.activity.hideLive', 'Hide live'),
       icon: <EyeOff />,
       onSelect: () => {
         setActivityItemsHidden(target.ids, true);
-        toast.success(status ? t('notes.statusHidden', 'Status hidden') : story ? t('stories.activity.storyHidden', 'Story hidden') : t('stories.activity.liveHidden', 'Live hidden'), {
+        toast.success(other ? t("leaderboard.hidden", { defaultValue: "Hidden" }) : status ? t('notes.statusHidden', 'Status hidden') : story ? t('stories.activity.storyHidden', 'Story hidden') : t('stories.activity.liveHidden', 'Live hidden'), {
           action: { label: t('common.undo', 'Undo'), onClick: () => setActivityItemsHidden(target.ids, false) },
         });
       },
     }, {
       key: 'open',
-      label: status ? t('notes.viewStatus', 'View status') : stage ? t('stories.activity.join', 'Join') : t('stories.activity.watch', 'Watch'),
+      label: other ? t("moderationPage.open", { defaultValue: "Open" }) : status ? t('notes.viewStatus', 'View status') : stage ? t('stories.activity.join', 'Join') : t('stories.activity.watch', 'Watch'),
       icon: status ? <MessageCircle /> : stage ? <Mic /> : <Play />,
       onSelect: target.open,
       divided: true,
