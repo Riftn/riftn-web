@@ -61,7 +61,7 @@ const loadPostMedia = (media) => loadCdnImage(media?.url, {
 });
 
 /** The generic brand card, for any post that cannot or may not show its own. */
-async function brandCard(request, env, headers, reason) {
+export async function brandCard(request, env, headers, reason) {
   const response = await env.ASSETS.fetch(new Request(SHARE_IMAGE));
   if (!response.ok || !response.headers.get('Content-Type')?.startsWith('image/png')) {
     return new Response('Share image temporarily unavailable', { status: 503, headers: { ...headers, 'Retry-After': '30' } });

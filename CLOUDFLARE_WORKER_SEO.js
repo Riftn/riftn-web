@@ -10,6 +10,7 @@ import { inviteImageUrl, resolveInviteProfile } from './server/invite-share-card
 import { passStyle, backgroundId, withPass } from './src/lib/guestPass.ts';
 import { stageShareImageUrl } from './server/stage-share-card.js';
 import { entityShareImageUrl } from './server/entity-share-card.js';
+import { yearShareImageUrl } from './server/year-share-card.js';
 import { publicThreadAllowed, applyPostShareImage, applyProfileShareImage, postShareImageUrl, profileShareImageUrl } from './server/post-share-card.js';
 import { readableSlug, listingPreview, proposalSummary, requestPreview, searchCopy, searchDocument } from './server/search-copy.js';
 import { feedbackPage } from './server/feedback-page.js';
@@ -8953,6 +8954,11 @@ async function handleRequest(request, env, ctx) {
     const { handleProfileShareImage } = await import('./server/post-share-image.js');
     return handleProfileShareImage(request, env, ctx, profileCard[1], fetchAccountInfo);
   }
+  const yearCard = pathname.match(/^\/_og\/year\/v1\/([A-Za-z0-9_][A-Za-z0-9_.-]{0,63})\/(2026)\.png$/);
+  if (yearCard) {
+    const { handleYearShareImage } = await import('./server/year-share-image.js');
+    return handleYearShareImage(request, env, ctx, yearCard[1], yearCard[2], fetchAccountInfo, fetchShareBadgePrice);
+  }
   const stageCard = pathname.match(/^\/_og\/stage\/v[1-7]\/([0-9a-fA-F-]{16,64})\.png$/);
   if (stageCard) {
     const { handleStageShareImage } = await import('./server/stage-share-image.js');
@@ -9068,7 +9074,7 @@ async function handleRequest(request, env, ctx) {
       canonicalUrl: `${APP_URL}/${handle}/${year}wrapup`,
       title,
       description,
-      image: `${APP_URL}/_og/profile/v4/${encodeURIComponent(handle)}.png`,
+      image: yearShareImageUrl(handle, year),
       jsonLd: { '@context': 'https://schema.org', '@type': 'WebPage', name: title, url: `${APP_URL}/${handle}/${year}wrapup` },
       breadcrumb: `<a href="${APP_URL}">Riftn</a> › <a href="${APP_URL}/${encodeURIComponent(handle)}">@${escHtml(handle)}</a>`,
       heading: title,
