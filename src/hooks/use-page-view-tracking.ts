@@ -22,6 +22,9 @@ export function usePageViewTracking(walletAddress?: string | null): void {
 
   useEffect(() => {
     recordPageView(pathname);
+    if (pathname !== '/' && import.meta.env.VITE_POSTHOG_KEY) {
+      void import('@/lib/analytics-client').then(m => m.initAnalytics(true)).catch(() => undefined);
+    }
   }, [pathname]);
 }
 

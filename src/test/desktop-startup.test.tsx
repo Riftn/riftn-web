@@ -20,6 +20,29 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
+it('allows input between startup media changes and reconciles a later theme switch', async () => {
+  class Media {
+    media = { mediaText: '(min-width:0)' };
+    cssRules = [{ selectorText: 'html[data-theme="war"] .panel' }];
+  }
+  const cssRules = Array.from({ length: 66 }, () => new Media());
+  vi.stubGlobal('CSSMediaRule', Media);
+  vi.spyOn(document, 'styleSheets', 'get').mockReturnValue([{ cssRules }] as unknown as StyleSheetList);
+  const matches = vi.spyOn(document.documentElement, 'matches').mockReturnValue(false);
+  vi.useFakeTimers({ toFake: ['setTimeout'] });
+  let time = 0;
+  vi.spyOn(performance, 'now').mockImplementation(() => time += 10);
+  const work = prepareThemeGatedStyles(true);
+  expect(cssRules[0].media.mediaText).toBe('not all');
+  expect(cssRules[65].media.mediaText).toBe('(min-width:0)');
+  await vi.runAllTimersAsync();
+  await work;
+  expect(cssRules[65].media.mediaText).toBe('not all');
+  matches.mockReturnValue(true);
+  syncThemeGatedStyles();
+  expect(cssRules.every(rule => rule.media.mediaText === '(min-width:0)')).toBe(true);
+});
+
 it('yields during a large theme scan and applies the latest theme in one pass', async () => {
   class Media {
     media = { mediaText: '(min-width:0)' };

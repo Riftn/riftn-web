@@ -641,7 +641,9 @@ export default function HomePage() {
   // Two variants match: this page's pill and the collapsed GlobalFeedNav's.
   // Not on Immersive phones: the pill only drops in on demand under the capsule,
   // and posts run under it to the top of the screen.
-  useFeedSwallowClip(swallowContentRef, '[data-feed-nav]', [], { allThemes: true, off: !!immersive || (islandTopBar && isMobile), measureAfterLayout: true });
+  // The stationary welcome has no scrolling posts to clip. The shelf's
+  // visibility and scroll handlers resume posts and clipping together.
+  useFeedSwallowClip(swallowContentRef, '[data-feed-nav]', [], { allThemes: true, off: waitForPosts || !!immersive || (islandTopBar && isMobile), measureAfterLayout: true });
 
   // --------------------------------------------------------------------------
   // PULL-TO-REFRESH HOOK

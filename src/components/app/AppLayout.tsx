@@ -561,7 +561,21 @@ function AppLayoutContent({ children }: AppLayoutContentProps) {
     const write = (name: string, value: string) => {
       if (root.getPropertyValue(name) !== value) root.setProperty(name, value);
     };
-    const updateBounds = () => {
+    let panelWidth = -1;
+    let viewportWidth = -1;
+    const updateBounds = (entries: ResizeObserverEntry[]) => {
+      // The narrow Home shell fills the viewport. The overlay defaults are
+      // already correct there. The observer supplies both widths without
+      // forcing another layout after the navigation has updated its styles.
+      for (const entry of entries) {
+        if (entry.target === mainEl) panelWidth = entry.borderBoxSize?.[0]?.inlineSize ?? -1;
+        if (entry.target === document.documentElement) viewportWidth = entry.contentRect.width;
+      }
+      if (!hideFeedRail && location.pathname === '/' && viewportWidth > 0 && viewportWidth < 768 &&
+          panelWidth === viewportWidth && isPhoneWelcome()) {
+        if (root.length) root.cssText = '';
+        return;
+      }
       const rect = mainEl.getBoundingClientRect();
       const width = hideFeedRail ? Math.min(rect.width, standardColumnWidth(rect)) : rect.width;
       const left = isBooksRoute && !feedWideShell ? rect.left : rect.left + (rect.width - width) / 2;

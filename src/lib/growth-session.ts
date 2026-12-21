@@ -13,7 +13,7 @@ import { identifyAnalytics, initAnalytics, trackSignup } from '@/lib/analytics-c
 import { setViewerAffiliateCode } from '@/lib/share-url';
 
 export function syncGrowthSession(wallet: string | null): void {
-  initAnalytics();
+  initAnalytics(!!wallet);
   import('@/lib/web-vitals-report').then((m) => m.startWebVitals()).catch(() => undefined);
   identifyAnalytics(wallet);
   if (!wallet) {

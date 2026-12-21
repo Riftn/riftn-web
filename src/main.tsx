@@ -83,7 +83,7 @@ const stagedHome = homeEntry && (isPhoneWelcome() || window.matchMedia('(min-wid
 // Scan the stylesheet in its own task, while the route chunks load. The
 // browser can handle input between entry evaluation and the CSSOM walk.
 const themeGatesReady = new Promise<void>(resolve => setTimeout(resolve, 0))
-  .then(() => stagedHome ? prepareThemeGatedStyles() : undefined)
+  .then(() => stagedHome ? prepareThemeGatedStyles(true) : undefined)
   .then(installThemeGatedStyles, installThemeGatedStyles);
 installSupabaseInterceptor();
 // Serve original images on networks that cannot reach the dehub.io transforms.
