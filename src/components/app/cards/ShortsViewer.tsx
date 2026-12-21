@@ -2251,7 +2251,7 @@ export function ShortsViewer({ scrollerHeader, onFeedMenu, onPullRefresh, feedOp
     </div>
   );
   const phoneStack = (inInfo: boolean) => (
-      <div ref={inInfo ? undefined : measureInfoStack} data-scroller-stack={scrollerPost ? "" : undefined} className={inInfo ? "relative flex-shrink-0 pt-3 pb-3" : "absolute inset-x-0 bottom-0 pb-[max(1.25rem,calc(env(safe-area-inset-bottom)+0.5rem))] pointer-events-none"}>
+      <div ref={inInfo ? undefined : measureInfoStack} data-scroller-stack={scrollerPost ? "" : undefined} className={inInfo ? "relative flex-shrink-0 pt-3 pb-3" : cn("absolute inset-x-0 bottom-0 pointer-events-none", isMobile && playableVideo ? "pb-[env(safe-area-inset-bottom)]" : "pb-[max(1.25rem,calc(env(safe-area-inset-bottom)+0.5rem))]")}>
                 {/* Creator Info & Description */}
                 <div
                   data-scroller-caption={scrollerPost ? "" : undefined}
