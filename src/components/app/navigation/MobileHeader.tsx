@@ -152,9 +152,19 @@ export function MobileHeader({ isOpen, onOpenChange, children }: MobileHeaderPro
   useLayoutEffect(() => {
     const header = headerRef.current;
     if (!header || !showBar || islandBar) return;
+    let observed: HTMLElement | null = null;
+    const watchPill = () => {
+      const pill = document.querySelector<HTMLElement>('[data-feed-nav]');
+      if (pill !== observed && observer) {
+        if (observed) observer.unobserve(observed);
+        if (pill) observer.observe(pill);
+        observed = pill;
+      }
+      return pill;
+    };
     const sync = () => {
       if (window.matchMedia?.('(min-width: 1024px)').matches) return;
-      const pill = document.querySelector<HTMLElement>('[data-feed-nav]');
+      const pill = watchPill();
       if (!pill) return;
       const rect = pill.getBoundingClientRect();
       if (!rect.width) return;
@@ -164,8 +174,9 @@ export function MobileHeader({ isOpen, onOpenChange, children }: MobileHeaderPro
     const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(sync);
     if (observer) observer.observe(document.documentElement);
     else sync();
-    // The pill mounts with the feed and themes restyle it after a switch.
-    const timer = window.setTimeout(sync, 400);
+    // The feed may replace its skeleton after mount. Only subscribe here.
+    // Reading the new pill in the timer forces pending layout on a busy frame.
+    const timer = window.setTimeout(observer ? watchPill : sync, 400);
     if (!observer) window.addEventListener('resize', sync);
     return () => {
       window.clearTimeout(timer);

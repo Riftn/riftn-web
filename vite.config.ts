@@ -9,7 +9,7 @@ import { englishCoreFallbacks } from "./src/i18n/plural-fallback";
 import { ROUTE_SEGMENTS, WORKER_ASSET_ROUTES } from "./src/lib/reserved-usernames.js";
 import { PAGES_WITHOUT_HOME_PATTERN } from "./src/lib/home-code-route";
 import { inlineStartupStyle } from "./src/lib/inline-startup-style";
-import { phoneStyleLoader, phoneStyles } from "./src/build/phone-styles";
+import { activateStyles, phoneStyleLoader, phoneStyles } from "./src/build/phone-styles";
 
 /**
  * Serve /war-game/* with `Access-Control-Allow-Origin: *` in dev and preview.
@@ -735,11 +735,13 @@ function inlineCriticalCssPlugin() {
             `<style data-critical>${critical}</style>`,
             '<script>(function(){var d=document,s=d.documentElement.dataset,h=' + JSON.stringify(href) + ',p;',
             'if(s.theme==="system"&&s.systemTone==="dark"&&s.shortsEnabled==="true"&&s.sidebarCollapsed==="false"&&s.dimLights==="false"&&!("feedSep" in s)&&!("chatOwnBubble" in s)&&!("obsOverlay" in s)){',
+            activateStyles,
             phoneStyleLoader(parts.map(part => part.file)),
-            // Overlap the stylesheet transfer with first paint without applying it early.
-            'if(!d.hidden&&!(navigator.connection&&navigator.connection.saveData)){var hint=d.createElement("link");hint.rel="preload";hint.as="style";hint.crossOrigin="";hint.fetchPriority="low";hint.href=h;hint.setAttribute("data-shell-style","");d.head.appendChild(hint);}',
-            'window.__mainCss=function(){if(p)return p;var l=d.createElement("link"),c=d.querySelector("style[data-critical]");l.rel="stylesheet";l.crossOrigin="";l.href=h;l.setAttribute("data-main-css","");',
-            'p=new Promise(function(r){l.onload=l.onerror=r;});if(c)c.insertAdjacentElement("afterend",l);else d.head.appendChild(l);return p;};}',
+            // Reserve the first transfer for the inline welcome and its art.
+            'if(s.feedLoading!=="on"&&!d.hidden&&!(navigator.connection&&navigator.connection.saveData)){var hint=d.createElement("link");hint.rel="preload";hint.as="style";hint.crossOrigin="";hint.fetchPriority="low";hint.href=h;hint.setAttribute("data-shell-style","");d.head.appendChild(hint);}',
+            'window.__mainCss=function(prepare){if(p)return p;var l=d.createElement("link"),c=d.querySelector("style[data-critical]");l.rel="stylesheet";l.crossOrigin="";l.href=h;l.setAttribute("data-main-css","");',
+            'if(prepare){l.media="not all";l.fetchPriority="high";}',
+            'p=new Promise(function(r){l.onload=l.onerror=r;}).then(function(){if(prepare)return activate([l],prepare);});if(c)c.insertAdjacentElement("afterend",l);else d.head.appendChild(l);return p;};}',
             `else{d.write('<link rel="stylesheet" crossorigin href="'+h+'">');}})();</script>`,
             `<noscript><link rel="stylesheet" crossorigin href="${href}"></noscript>`,
           ].join('');
@@ -825,6 +827,10 @@ function startEntryAfterFirstPaintPlugin() {
           if (path) imports.add(path[1]);
         }
         const libraries = [...imports].filter(file => file.startsWith('assets/vendor-') && independent(file));
+        const theme = [...imports].find(file =>
+          /^assets\/startup-theme-[\w-]+\.js$/.test(file) &&
+          bundle?.[file]?.imports?.every((dep: string) => /^assets\/rolldown-runtime-/.test(dep) && independent(dep))
+        );
         // Walk only the entry's static imports, in evaluation order. Stop at
         // the first unknown dependency. In particular, never enter an app
         // cycle or execute a route just because it has a preload hint.
@@ -832,6 +838,7 @@ function startEntryAfterFirstPaintPlugin() {
         const visited = new Set<string>();
         const visitStage = (file: string): boolean => {
           if (visited.has(file) || independent(file)) return true;
+          if (file === theme) return true;
           if (!/^assets\/startup-(?:guards|locale|session|boundary)-[\w-]+\.js$/.test(file)) return false;
           const chunk = bundle?.[file];
           if (chunk?.type !== 'chunk') return false;
@@ -860,7 +867,10 @@ function startEntryAfterFirstPaintPlugin() {
           'function add(q){var t=d.getElementById("boot-preloads");if(!t||!t.content)return;var l=t.content.querySelectorAll(q),k=0,phone=d.documentElement.dataset.phoneWelcome==="on";',
           'function batch(){var frag=d.createDocumentFragment(),end=phone?Math.min(k+12,l.length):l.length;',
           'for(;k<end;k++)frag.appendChild(l[k].cloneNode(true));d.head.appendChild(frag);if(k<l.length)setTimeout(batch,0);}batch();}',
-          'function go(r){if(s)return;s=1;mark("entry-start:"+r);var css=window.__mainCss&&window.__mainCss();add("link:not([data-prefetch-only])");',
+          'function go(r){if(s)return;s=1;mark("entry-start:"+r);var prepare;',
+          theme ? 'if(window.__mainCss&&location.pathname==="/"&&(d.documentElement.dataset.phoneWelcome==="on"||d.documentElement.dataset.feedLoading==="on")){' +
+            'var ready=import("/' + theme + '").catch(function(){});prepare=function(links){return ready.then(function(){if(window.__prepareHomeStyles)return window.__prepareHomeStyles(links);});};}' : '',
+          'var css=window.__mainCss&&window.__mainCss(prepare);add("link:not([data-prefetch-only])");',
           // Give each library its own evaluation opportunity while the entry
           // downloads. Standard imports reuse the same browser module map.
           'function routes(){if(window.__preloadRouteCode)window.__preloadRouteCode();add("link[data-prefetch-only]");}',
@@ -1005,6 +1015,7 @@ export default defineConfig(({ mode, command }) => ({
             { name: 'startup-locale', test: /[\\/]src[\\/]i18n[\\/]index\.ts$/, priority: 8 },
             { name: 'startup-session', test: /[\\/]src[\\/]integrations[\\/]supabase[\\/]client\.ts$/, priority: 7 },
             { name: 'startup-boundary', test: /[\\/]src[\\/]components[\\/]ErrorBoundary\.tsx$/, priority: 6 },
+            { name: 'startup-theme', test: /[\\/]src[\\/]lib[\\/]theme-gated-styles\.ts$/, priority: 6 },
             { name: 'boot', tags: ['$initial'], priority: 5 },
             // Keep App's previously static dependencies together. Routes
             // reached through dynamic imports retain their own boundaries.

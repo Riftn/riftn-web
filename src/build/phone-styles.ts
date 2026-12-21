@@ -32,7 +32,7 @@ export function phoneStyleLoader(files: string[]) {
   return [
     'if(s.phoneWelcome==="on"&&!d.hidden&&!(navigator.connection&&navigator.connection.saveData)){',
     'var parts=' + JSON.stringify(files.map(file => '/assets/' + file)) + ';',
-    'window.__mainCss=function(){if(p)return p;',
+    'window.__mainCss=function(prepare){if(p)return p;',
     'parts.forEach(function(url){var a=d.createElement("link");a.rel="preload";a.as="style";a.crossOrigin="";a.href=url;d.head.appendChild(a);});',
     'var anchor=d.querySelector("style[data-critical]"),links=[];',
     'function sheet(url){var l=d.createElement("link");l.rel="stylesheet";l.crossOrigin="";l.href=url;l.setAttribute("data-main-css","");return l;}',
@@ -41,8 +41,16 @@ export function phoneStyleLoader(files: string[]) {
     'function attach(url){return new Promise(function(resolve,reject){',
     'var l=sheet(url);l.media="not all";l.onload=resolve;l.onerror=reject;links.push(l);insert(l);});}',
     'p=parts.reduce(function(ready,url){return ready.then(function(){return new Promise(function(next){setTimeout(next,0);});}).then(function(){return attach(url);});},Promise.resolve())',
-    '.then(function(){links.forEach(function(l){l.media="all";});},function(){links.forEach(function(l){l.remove();});',
+    '.then(function(){return activate(links,prepare);},function(){links.forEach(function(l){l.remove();});',
     'return new Promise(function(done){fallback.onload=fallback.onerror=done;fallback.removeAttribute("disabled");});});',
     'return p;};return;}',
   ].join('');
 }
+
+// Always restore the normal cascade, including if early theme setup fails.
+export const activateStyles = [
+  'function activate(links,prepare){',
+  'function show(){links.forEach(function(l){l.media="all";});}',
+  'if(!prepare)return show();',
+  'return Promise.resolve().then(function(){return prepare(links);}).then(show,show);}',
+].join('');
