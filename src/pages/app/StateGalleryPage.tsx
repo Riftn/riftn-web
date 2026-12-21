@@ -1,3 +1,5 @@
+import { yearEntry } from '@/components/app/stories/year/year';
+import { SAMPLE_YEAR, SAMPLE_YEAR_AUTHOR } from '@/components/app/stories/year/year-sample';
 import { SoundPicker, type SoundCandidate } from '@/features/post/components/SoundPicker';
 import { ChatBackgroundEditor, ChatBackgroundLayer } from '@/components/app/chat/ChatBackground';
 import { ReadLanguagesSetting } from '@/components/app/settings/ReadLanguagesSetting';
@@ -3370,6 +3372,15 @@ function FollowBackAllGallery({ initialStage }: { initialStage: FollowBackAllSta
   );
 }
 
+const YearStoryViewer = lazy(() => import('@/components/app/stories/StoryViewer').then(m => ({ default: m.StoryViewer })));
+function YearGallery({ start }: { start: number }) {
+  const { t } = useTranslation();
+  const [open, setOpen] = useState(true);
+  const entry = useMemo(() => yearEntry(SAMPLE_YEAR_AUTHOR, 2026, SAMPLE_YEAR, { share: () => {}, open: () => {} }, t), [t]);
+  if (!open) return null;
+  return <AuthContext.Provider value={GALLERY_AUTH}><Suspense fallback={null}><YearStoryViewer entries={[entry]} startAuthor={0} startItem={start} onClose={() => setOpen(false)} /></Suspense></AuthContext.Provider>;
+}
+
 export default function StateGalleryPage() {
   const { t: _copy } = _useCopy();
   const { t } = useTranslation();
@@ -3392,6 +3403,15 @@ export default function StateGalleryPage() {
     setTheme(nextTheme);
     setParams({ theme: nextTheme }, { replace: true });
   };
+
+  // ?year=1: someone's year in the story viewer (&page=3 starts on a page).
+  if (params.get('year') === '1') {
+    return (
+      <main id="app-root" data-theme-gallery={theme} data-glass-page className="relative z-10 min-h-screen">
+        <YearGallery start={Number(params.get('page')) || 0} />
+      </main>
+    );
+  }
 
   // ?menu=1: only the phone menu, at phone size, for checking its drags.
   if (params.get('menu') === '1') {

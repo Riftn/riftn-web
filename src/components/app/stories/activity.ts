@@ -1,11 +1,11 @@
 import type { TFunction } from "i18next";
 
 export const RIFTN_ACCOUNT = "0x06da979225262715ed57449d0573329a1e685140";
-export type ActivityKind = "moment" | "stage" | "stream" | "lobby" | "scheduledStage" | "scheduledLive" | "replay" | "mint" | "event" | "post";
+export type ActivityKind = "moment" | "stage" | "stream" | "lobby" | "scheduledStage" | "scheduledLive" | "replay" | "mint" | "event" | "post" | "year";
 export const colors = {
   moment: ["#ca9aff", "#7738ac"], stage: ["#66e3ce", "#006e61"], stream: ["#ff8282", "#b62c36"],
   lobby: ["#ace480", "#407315"], scheduledStage: ["#92cdff", "#18649b"], scheduledLive: ["#92cdff", "#18649b"],
-  replay: ["#c59bff", "#7441ae"], mint: ["#f4c368", "#855600"], event: ["#ffad7e", "#964010"], post: ["#81ebbc", "#116744"],
+  replay: ["#c59bff", "#7441ae"], mint: ["#f4c368", "#855600"], event: ["#ffad7e", "#964010"], post: ["#81ebbc", "#116744"], year: ["#ffffff", "#0e0e12"],
 };
 
 export function activityLabel(kind: ActivityKind, t: TFunction) {
@@ -17,6 +17,7 @@ export function activityLabel(kind: ActivityKind, t: TFunction) {
     case "replay": return t("stageCover.replay", { defaultValue: "Replay" });
     case "mint": return t("nftPro.kindMint", { defaultValue: "Mint" });
     case "event": return t("profile.gridCard.event", { defaultValue: "Event" });
+    case "year": return t("year.label", { defaultValue: "Your year" });
     case "post": return t("sidebar.post", { defaultValue: "Post" });
   }
 }

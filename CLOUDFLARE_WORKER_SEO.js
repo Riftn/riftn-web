@@ -115,6 +115,9 @@ export function isFilePath(pathname) {
   return FILE_EXTENSION.test(segments[segments.length - 1]);
 }
 
+/** Someone's year, riftn.com/<username>/2026wrapup. Private to them, so never indexed. */
+const YEAR_PAGE = /^\/(?:@|%40)?([a-z0-9_.-]{1,40})\/(2026)wrapup\/?$/i;
+
 /**
  * The SPA shell under a noindex, saying so in both places. index.html carries
  * `<meta name="robots" content="index, follow">` for the pages that are meant
@@ -7891,7 +7894,7 @@ async function handleRequest(request, env, ctx) {
   // not know falls through to the profile handling below.
   const handlePost = pathname.match(/^\/@?([a-z0-9_.-]{1,40})\/([a-z0-9][a-z0-9-]{0,120})\/?$/i);
   if (handlePost && ['GET', 'HEAD'].includes(request.method) && /[a-z]/i.test(handlePost[2])
-    && couldBeProfileSegment(handlePost[1].toLowerCase(), SYSTEM_ROUTES) && handlePost[2].toLowerCase() !== 'live') {
+    && couldBeProfileSegment(handlePost[1].toLowerCase(), SYSTEM_ROUTES) && handlePost[2].toLowerCase() !== 'live' && !YEAR_PAGE.test(pathname)) {
     const target = await resolveHandlePostLink(handlePost[1], handlePost[2].toLowerCase());
     if (target) return new Response(null, { status: 301, headers: {
       Location: `${APP_URL}/app/post/${encodeURIComponent(target)}${url.search}`, 'Cache-Control': 'public, max-age=300',
@@ -9044,6 +9047,7 @@ async function handleRequest(request, env, ctx) {
     pathSegments.length > 1 &&
     !pathname.includes('/post/') &&
     !pathname.includes('/communities/') &&
+    !YEAR_PAGE.test(pathname) &&
     couldBeProfileSegment(firstSegmentOf(pathname), SYSTEM_ROUTES)
   ) {
     return redirect301(`${APP_URL}/${pathSegments[0].replace(/^(?:@|%40)/i, '')}`);
@@ -9052,6 +9056,28 @@ async function handleRequest(request, env, ctx) {
   const userAgent = request.headers.get('User-Agent') || '';
   const forceApp = url.searchParams.get(APP_ESCAPE_PARAM) === '1';
   const isBot = !forceApp && isCrawlerUa(userAgent);
+  // The page itself only opens for its owner, so a preview says whose year it
+  // is and nothing about what is in it.
+  const yearPage = pathname.match(YEAR_PAGE);
+  if (yearPage && ['GET', 'HEAD'].includes(request.method) && couldBeProfileSegment(yearPage[1].toLowerCase(), SYSTEM_ROUTES)) {
+    if (!isBot) return noindexShell(await guardNext());
+    const [, handle, year] = yearPage;
+    const title = `@${handle}'s ${year} on Riftn`;
+    const description = `A look back at ${year} on Riftn: hours watched, favourite people, the biggest post and more.`;
+    return guard(new Response(entityHtml({
+      canonicalUrl: `${APP_URL}/${handle}/${year}wrapup`,
+      title,
+      description,
+      image: `${APP_URL}/_og/profile/v4/${encodeURIComponent(handle)}.png`,
+      jsonLd: { '@context': 'https://schema.org', '@type': 'WebPage', name: title, url: `${APP_URL}/${handle}/${year}wrapup` },
+      breadcrumb: `<a href="${APP_URL}">Riftn</a> › <a href="${APP_URL}/${encodeURIComponent(handle)}">@${escHtml(handle)}</a>`,
+      heading: title,
+      bodyHtml: `<p>${description}</p><p><a href="${APP_URL}/${encodeURIComponent(handle)}">@${escHtml(handle)} on Riftn</a></p>`,
+      noindex: true,
+    }), { status: 200, headers: {
+      'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'public, s-maxage=3600', 'Vary': 'User-Agent', 'X-Robots-Tag': 'noindex, follow',
+    } }));
+  }
   // Consolidate only the public landing pages. Preserve TV mode, deep links,
   // checkout state and explicit app-mode URLs.
   if (isCanonicalHost && !url.search && ['GET', 'HEAD'].includes(request.method) &&

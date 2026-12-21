@@ -1661,3 +1661,82 @@ html:is([data-theme='light'], [data-system-tone='light']) :is([data-create-ask],
   color: #fff;
 }
 [data-sv-cta] svg { width: 18px; height: 18px; flex-shrink: 0; }
+
+/* Your year: the same activity page, with the bars from My week and plain hairline rows. */
+[data-year-page] { --year-acc: #fff; --activity-dark: #8a8a94; }
+html[data-theme='hazy'] [data-year-page] { --year-acc: #a391fc; --activity-dark: #a391fc; }
+html[data-theme='osaka'] [data-year-page] { --year-acc: #ff6fb1; --activity-dark: #ff6fb1; }
+html[data-theme='jungle'] [data-year-page] { --year-acc: #9be15d; --activity-dark: #9be15d; }
+html[data-theme='war'] [data-year-page] { --year-acc: #e8b04a; --activity-dark: #e8b04a; }
+html:is([data-theme='system'], [data-theme='dark'], [data-theme='minimal'], [data-theme='light'], [data-theme='system-light']) [data-year-page]:not(:has([data-sv-activity-blur])) { background: #000; }
+[data-year-page] [data-sv-activity-body] { gap: 24px; animation: year-in 280ms cubic-bezier(0.25, 0.8, 0.25, 1); }
+[data-year-page] [data-sv-activity-cover] { width: min(100%, 300px); aspect-ratio: 4 / 5; object-fit: cover; flex-shrink: 1; }
+@keyframes year-in { from { opacity: 0; transform: translateY(8px); } }
+@keyframes year-grow { from { transform: scaleY(0); } }
+
+[data-sv-media-frame]:has([data-year-page]) [data-sv-shade] { display: none; }
+[data-year-page='cover'] [data-sv-activity-body]:not([data-bare]) { inset: 0; gap: 0; }
+[data-year-grid] { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(3, 1fr); grid-auto-rows: 1fr; gap: 2px; }
+[data-year-grid] img { width: 100%; height: 100%; min-height: 0; object-fit: cover; }
+[data-year-grid='4'] { grid-template-columns: repeat(2, 1fr); }
+[data-year-grid='1'] { grid-template-columns: 1fr; }
+[data-year-foot] { position: absolute; inset: auto 0 0; padding: 120px 12px 88px; background: linear-gradient(0deg, #000 30%, rgb(0 0 0 / 0)); }
+
+[data-year-bars] { width: 100%; max-width: 420px; height: 176px; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 4px; padding: 0 12px; }
+[data-year-bars] span { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; min-width: 0; }
+[data-year-bars] i { width: 100%; max-width: 24px; border-radius: 6px; background: rgb(128 128 140 / 0.45); transform-origin: bottom; animation: year-grow 420ms cubic-bezier(0.25, 0.8, 0.25, 1) backwards; }
+[data-year-bars] small { height: 16px; margin-top: 8px; font-size: 11px; line-height: 16px; font-weight: 600; color: rgb(255 255 255 / 0.7); white-space: nowrap; }
+[data-year-bars] [data-peak] i { background: var(--year-acc); }
+[data-year-bars] [data-peak] small { color: #fff; }
+[data-year-page='clock'] [data-year-bars] { gap: 3px; }
+[data-year-page='clock'] [data-year-bars] i { border-radius: 4px; }
+
+[data-year-rows] { width: 100%; max-width: 420px; padding: 0 12px; color: #fff; }
+[data-year-rows] > div { display: flex; align-items: center; gap: 12px; min-height: 56px; border-top: 1px solid rgb(255 255 255 / 0.12); }
+[data-year-rows] > div:first-child { border-top: 0; }
+[data-year-rows] em { width: 16px; font-style: normal; font-size: 13px; font-weight: 600; text-align: center; color: rgb(255 255 255 / 0.7); font-variant-numeric: tabular-nums; }
+[data-year-rows] div > i { background: rgb(255 255 255 / 0.12); }
+[data-year-rows] :is(img, div > i) { width: 36px; height: 36px; border-radius: 8px; object-fit: cover; flex: none; }
+[data-year-rows][data-covers] img { width: 64px; height: 40px; }
+[data-year-rows] svg { flex: none; color: var(--year-acc); }
+[data-year-rows] b { flex: 1; min-width: 0; font-size: 14px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+[data-year-rows] span { font-size: 13px; color: rgb(255 255 255 / 0.78); font-variant-numeric: tabular-nums; }
+
+[data-year-counts] { display: flex; gap: 20px; color: #fff; font-size: 13px; font-weight: 600; }
+[data-year-counts] span { display: inline-flex; align-items: center; gap: 6px; }
+[data-year-icon] { width: 88px; height: 88px; object-fit: contain; }
+[data-year-badge] { width: 168px; height: 168px; object-fit: contain; }
+[data-year-steps] { display: flex; justify-content: center; gap: 8px; width: 100%; max-width: 420px; color: #fff; }
+[data-year-steps] span { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; }
+[data-year-steps] img { width: 36px; height: 36px; object-fit: contain; margin-bottom: 6px; }
+[data-year-steps] b { font-size: 12px; font-weight: 600; }
+[data-year-steps] small, [data-year-totals] small { font-size: 12px; font-weight: 600; color: rgb(255 255 255 / 0.7); }
+[data-year-totals] { display: flex; width: 100%; max-width: 420px; padding: 0 12px; gap: 12px; color: #fff; }
+[data-year-totals] p { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+[data-year-totals] b { font-size: 24px; line-height: 30px; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+[data-year-card] { width: min(100%, 320px); border-radius: 16px; overflow: hidden; background: #16161a; color: #fff; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.12); }
+[data-year-card-art] { position: relative; height: 200px; }
+[data-year-card-art] > i { display: block; background: radial-gradient(circle at 30% 0%, color-mix(in srgb, var(--activity-dark) 60%, #000), #16161a 80%); }
+[data-year-card-art] > :first-child { width: 100%; height: 100%; object-fit: cover; }
+[data-year-card-art]::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgb(0 0 0 / 0.5), rgb(0 0 0 / 0) 45%, rgb(0 0 0 / 0) 60%, #16161a); }
+[data-year-card-art] > img:nth-child(2) { position: absolute; z-index: 1; top: 12px; left: 12px; height: 18px; width: auto; }
+[data-year-card-art] > span { position: absolute; z-index: 1; top: 12px; right: 12px; font-size: 14px; line-height: 18px; font-weight: 700; }
+[data-year-card-who] { display: flex; align-items: center; gap: 8px; padding: 12px; }
+[data-year-card-who] > :first-child { width: 36px; height: 36px; border-radius: 8px; object-fit: cover; background: rgb(255 255 255 / 0.12); }
+[data-year-card-who] b { font-size: 16px; font-weight: 700; }
+[data-year-card-who] [data-tier] { width: 22px; height: 22px; object-fit: contain; }
+[data-year-card] [data-year-totals] b { font-size: 20px; line-height: 26px; }
+[data-year-card] [data-year-totals] small { font-size: 11px; }
+[data-year-card-who] + [data-year-invite] { margin-top: 0; }
+[data-year-invite] { display: flex; align-items: center; gap: 12px; margin-top: 12px; padding: 12px; border-top: 1px solid rgb(255 255 255 / 0.12); }
+[data-year-invite] span { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+[data-year-invite] b { font-size: 14px; font-weight: 700; }
+[data-year-invite] small { font-size: 12px; color: rgb(255 255 255 / 0.78); }
+[data-year-qr] { width: 56px; height: 56px; flex: none; border-radius: 8px; background: #fff; }
+@media (max-height: 700px) { [data-year-badge] { width: 112px; height: 112px; } [data-year-page] [data-sv-activity-body] { gap: 16px; } [data-year-card-art] { height: 130px; } }
+@media (prefers-reduced-motion: reduce) { [data-year-page] :is([data-sv-activity-body], [data-year-bars] i) { animation: none; } }
+
+/* Themes that recolour icons or drop filters on dark surfaces must not reach these two. */
+html:not(#_):not(#_):not(#_) [data-sv-cta] :is(svg, svg *) { color: #111114 !important; }
+html:not(#_):not(#_):not(#_) [data-sv-activity-blur] { max-width: none; filter: blur(28px) brightness(0.45) !important; }

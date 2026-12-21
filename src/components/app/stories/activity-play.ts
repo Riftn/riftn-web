@@ -1,6 +1,7 @@
 import type { TFunction } from 'i18next';
 import type { ShelfEntry, StoryAuthor, StoryItem } from '@/lib/api/dehub/stories';
 import { activityLabel, type ActivityKind } from './activity';
+import type { YearSlide } from './year/year';
 
 /**
  * Activity that plays inside the Moments viewer (owner 2026-12-21): a live,
@@ -9,7 +10,7 @@ import { activityLabel, type ActivityKind } from './activity';
  */
 export interface ActivityAction {
   label: string;
-  icon: 'play' | 'mic' | 'game' | 'go';
+  icon: 'play' | 'mic' | 'game' | 'go' | 'share';
   run: () => void;
 }
 
@@ -39,6 +40,8 @@ export interface ActivityPlay {
   crowd?: string | null;
   /** On-air stream: played muted-or-not right in the page. */
   live?: { streamId: string; urls: string[] };
+  /** A page of "Your year". */
+  year?: YearSlide;
   show?: ActivityShow;
   /** Replaces the main button with a switch (Remind me, I'm going). */
   toggle?: ActivityToggle;
@@ -89,6 +92,7 @@ export function hideLabel(kind: ActivityKind, t: TFunction): string {
     case 'replay': return t('stories.play.hideReplay', { defaultValue: 'Hide replay' });
     case 'mint': return t('stories.play.hideMint', { defaultValue: 'Hide mint' });
     case 'event': return t('stories.play.hideEvent', { defaultValue: 'Hide event' });
+    case 'year': return t('year.hide', { defaultValue: 'Hide your year' });
     case 'post': return t('stories.play.hidePost', { defaultValue: 'Hide post' });
   }
 }

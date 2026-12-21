@@ -760,3 +760,22 @@ describe('old /stream/<id> video links', () => {
     }
   });
 });
+
+describe("someone's year, /<username>/2026wrapup", () => {
+  it('opens the app for a person and stays out of the index', async () => {
+    const page = await get('/ada/2026wrapup', CHROME);
+    expect(page.status).toBe(200);
+    expect(page.robots).toContain('noindex');
+    expect(page.body).toContain('<div id="root">');
+  });
+  it('gives a link preview the name and nothing from the year', async () => {
+    const page = await get('/ada/2026wrapup', FACEBOOK);
+    expect(page.status).toBe(200);
+    expect(page.robots).toContain('noindex');
+    expect(page.body).toContain('ada&#39;s 2026 on Riftn'.replace('&#39;', page.body.includes('&#39;') ? '&#39;' : "'"));
+    expect(page.body).toContain('/_og/profile/v4/ada.png');
+  });
+  it('leaves other years and pages alone', async () => {
+    expect((await get('/ada/2025wrapup', CHROME)).status).toBe(301);
+  });
+});

@@ -472,7 +472,7 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
     setDrag(null);
     if (Math.abs(dy) > Math.abs(dx) && Math.abs(dy) > 90) {
       if (dy > 0) close();
-      else if (item?.activity) item.activity.main.run();
+      else if (item?.activity) { if (!item.activity.year) item.activity.main.run(); }
       else if (own) setSheet('viewers');
       return;
     }
@@ -914,14 +914,14 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
             <button type="button" onClick={() => openProfile(a.address)} aria-label={nameOf(a)}>
               {face ? <img src={face} alt="" /> : <span />}
             </button>
-            {!own && !entry.following && (
+            {!own && !entry.own && !entry.following && (
               <button type="button" data-live-follow onClick={followAuthor} aria-label={t('follow.follow', { defaultValue: 'Follow' })}>
                 <Plus className="h-3 w-3" />
               </button>
             )}
           </span>
           <button type="button" data-sv-who onClick={() => openProfile(a.address)}>
-            <b>{own ? t('stories.yourDay', { defaultValue: 'Your day' }) : nameOf(a)}</b>
+            <b>{own && !item.activity?.year ? t('stories.yourDay', { defaultValue: 'Your day' }) : nameOf(a)}</b>
             {item.activity ? (
               <small>
                 <span data-sv-activity-chip style={{ '--activity-dark': activityColors[item.activity.kind][0] } as React.CSSProperties}>{playLabel(item.activity.kind, t)}</span>
@@ -948,9 +948,9 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
               {muted ? <VolumeX className="w-[18px] h-[18px]" /> : <Volume2 className="w-[18px] h-[18px]" />}
             </button>
           ) : null}
-          <button ref={moreButtonRef} type="button" data-sv-icon onClick={() => setSheet('more')} aria-label={t('stories.moreActions', { defaultValue: 'Story options' })} aria-expanded={sheet === 'more'}>
+          {!item.activity?.year && <button ref={moreButtonRef} type="button" data-sv-icon onClick={() => setSheet('more')} aria-label={t('stories.moreActions', { defaultValue: 'Story options' })} aria-expanded={sheet === 'more'}>
             <MoreVertical className="w-5 h-5" />
-          </button>
+          </button>}
           <button ref={closeButtonRef} type="button" data-sv-icon onClick={close} aria-label={t('common.close', { defaultValue: 'Close' })}>
             <Close className="w-5 h-5" />
           </button>
@@ -963,7 +963,7 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
               <span data-sv-tag>{t('stories.momentTag', { defaultValue: 'STORY' })}</span>
             </span>
           )}
-          {own && (
+          {own && !item.activity?.year && (
             <button type="button" data-sv-pill data-sv-viewers-trigger onClick={() => setSheet('viewers')} aria-label={t('stories.whoWatched', { defaultValue: 'Who watched' })}>
               <Eye className="w-3.5 h-3.5" />
               {viewsLabel}
@@ -1129,9 +1129,9 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
                 <div className="flex flex-col">
                   <SheetButton onClick={() => hideCurrent(item.activity!.hideIds)}><EyeOff className="w-[18px] h-[18px]" />{hideLabel(item.activity.kind, t)}</SheetButton>
                   <SheetButton onClick={() => { setActivityBarHidden(true); close(); }}><EyeOff className="w-[18px] h-[18px]" />{t('stories.activity.hideBar', { defaultValue: 'Hide activity bar' })}</SheetButton>
-                  {!own && <SheetButton onClick={() => openProfile(a.address)}>{t('stories.viewProfile', { defaultValue: 'View profile' })}</SheetButton>}
-                  {!own && isAuthenticated && <SheetButton onClick={() => muteAuthor(a.address)}>{t('stories.play.muteCreator', { defaultValue: 'Mute creator' })}</SheetButton>}
-                  {!own && isAuthenticated && <SheetButton danger onClick={() => { setSheet(null); void blockAuthor(a.address, nameOf(a), () => hideCurrent(item.activity!.hideIds)); }}>{t('stories.play.blockCreator', { defaultValue: 'Block creator' })}</SheetButton>}
+                  {!own && !entry.own && <SheetButton onClick={() => openProfile(a.address)}>{t('stories.viewProfile', { defaultValue: 'View profile' })}</SheetButton>}
+                  {!own && !entry.own && isAuthenticated && <SheetButton onClick={() => muteAuthor(a.address)}>{t('stories.play.muteCreator', { defaultValue: 'Mute creator' })}</SheetButton>}
+                  {!own && !entry.own && isAuthenticated && <SheetButton danger onClick={() => { setSheet(null); void blockAuthor(a.address, nameOf(a), () => hideCurrent(item.activity!.hideIds)); }}>{t('stories.play.blockCreator', { defaultValue: 'Block creator' })}</SheetButton>}
                   <SheetButton onClick={dismissSheet}>{t('common.cancel', { defaultValue: 'Cancel' })}</SheetButton>
                 </div>
               )}
@@ -1249,6 +1249,7 @@ const CTA_ICONS = {
   mic: <Mic aria-hidden />,
   game: <Gamepad2 aria-hidden />,
   go: <ArrowRight aria-hidden />,
+  share: <ShareIcon aria-hidden />,
 };
 
 /** The heart beside an activity's button: likes the post behind it. */

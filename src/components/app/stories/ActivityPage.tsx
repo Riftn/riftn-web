@@ -5,6 +5,7 @@ import { ChevronUp } from 'lucide-react';
 import type { StoryAuthor } from '@/lib/api/dehub/stories';
 import type { ActivityPlay, ActivityShow } from './activity-play';
 import { colors } from './activity';
+import { personName } from '@/lib/person-name';
 import { supabase } from '@/integrations/supabase/client';
 import { getLiveChatMessagePage, streamChatRoomId } from '@/lib/api/dehub/livechat';
 import { buildAvatarUrl, buildAvatarCdnFallbackUrl } from '@/lib/media-url';
@@ -13,6 +14,7 @@ import { useStageReminderFaces } from '@/hooks/use-stage-reminders';
 import { NftArt } from '@/components/app/nft-market/NftCard';
 import { formatCount } from '@/lib/format-count';
 
+const YearPage = lazy(() => import('./year/YearPage').then(m => ({ default: m.YearPage })));
 const LiveFeedPreview = lazy(() => import('@/components/app/cards/LiveFeedPreview').then(m => ({ default: m.LiveFeedPreview })));
 
 const faceOf = (address: string, avatar?: string | null) =>
@@ -39,6 +41,9 @@ export function ActivityPage({ play, cover, author, face, muted, onReady }: {
     ? t('stories.play.swipeJoin', { defaultValue: 'Swipe up to join' })
     : play.kind === 'replay' ? t('stories.play.swipeWatch', { defaultValue: 'Swipe up to keep watching' })
     : t('stories.play.swipeOpen', { defaultValue: 'Swipe up to open' });
+  if (play.year) {
+    return <Suspense fallback={null}><YearPage slide={play.year} name={personName(author)} face={face} year={play.detail ?? ''} onReady={onReady} /></Suspense>;
+  }
   return (
     <div data-sv-activity data-activity-kind={play.kind} data-show={show?.type ?? (play.live ? 'live' : 'cover')} style={{ '--activity-dark': tint[0], '--activity-deep': tint[1] } as React.CSSProperties}>
       {play.live ? (
