@@ -3603,6 +3603,20 @@ function enrichVideoPost(html, record, pageUrl) {
  * under its country or theme, biggest group first. Empty when the read fails,
  * so the page falls back to its description alone.
  */
+export function tvViewingHelp(language) {
+  const copy = {
+    en: ['How to watch free live TV', 'Choose a country or genre in the guide, then select a channel. On a TV, open riftn.com/tv in the browser and use your remote to change channels.', 'Install Riftn on Android TV, Google TV or Fire TV'],
+    es: ['Cómo ver televisión en directo gratis', 'Elige un país o género en la guía y selecciona un canal. En el televisor, abre riftn.com/tv en el navegador y cambia de canal con el mando.', 'Instalar Riftn en Android TV, Google TV o Fire TV'],
+    fr: ['Comment regarder la télévision en direct gratuitement', 'Choisissez un pays ou un genre dans le guide, puis une chaîne. Sur votre téléviseur, ouvrez riftn.com/tv dans le navigateur et changez de chaîne avec la télécommande.', 'Installer Riftn sur Android TV, Google TV ou Fire TV'],
+    nl: ['Gratis live tv kijken', 'Kies een land of genre in de gids en selecteer een zender. Open riftn.com/tv in de browser van je tv en wissel van zender met de afstandsbediening.', 'Installeer Riftn op Android TV, Google TV of Fire TV'],
+    tr: ['Ücretsiz canlı TV nasıl izlenir?', 'Rehberden bir ülke veya tür seçip bir kanal açın. Televizyonunuzun tarayıcısında riftn.com/tv adresini açın ve kumandayla kanal değiştirin.', 'Android TV, Google TV veya Fire TV için Riftn kurulumu'],
+    ar: ['كيفية مشاهدة التلفزيون المباشر مجانًا', 'اختر بلدًا أو فئة من الدليل، ثم اختر قناة. افتح riftn.com/tv في متصفح التلفزيون واستخدم جهاز التحكم لتغيير القنوات.', 'تثبيت Riftn على Android TV أو Google TV أو Fire TV'],
+  };
+  if (!Object.hasOwn(copy, language)) return '';
+  const [heading, text, label] = copy[language];
+  return `<section><h2>${heading}</h2><p>${text}</p><p><a href="${APP_URL}/tv-app">${label}</a></p></section>`;
+}
+
 export function tvGuideHtml(rows) {
   if (!Array.isArray(rows) || !rows.length) return '';
   const groups = new Map();
@@ -3638,11 +3652,18 @@ function profileAddressOf(html) {
 /** 'missing' only when the API answers 404 for the post; 'processing' when it
  *  is a video that has not finished (or failed) encoding, which may still come
  *  back; 'unknown' on a limit, error or timeout. */
-async function postLookupStatus(tokenId) {
+export async function postLookupStatus(tokenId) {
   try {
     const res = await fetch(`https://api.dehub.io/api/nft_info/${encodeURIComponent(tokenId)}`, {
       signal: AbortSignal.timeout(5000),
     });
+    if (res.status === 403) {
+      // Only a confirmed privacy refusal is a permanent miss for this crawl.
+      // A gateway denial or a temporary restriction must remain retryable.
+      const body = await res.json().catch(() => null);
+      return body?.error === 'This content is from a private account. Follow the creator to view.'
+        ? 'private' : 'unknown';
+    }
     if (res.status === 404) {
       const body = await res.json().catch(() => null);
       return body && body.processing ? 'processing' : 'missing';
@@ -7831,6 +7852,9 @@ async function handleRequest(request, env, ctx) {
     if (resp.status === 200 && !NOINDEX_META.test(html) && !pageHeaders.get('X-Robots-Tag')?.includes('noindex')) {
       const language = html.match(/<html[^>]* lang="([^"]+)"/i)?.[1] || 'en';
       html = searchDocument(html, route, language, searchPost, searchHandle, stream, catalogPage);
+      if (route === '/tv') {
+        html = html.replace('</h1>', () => '</h1>' + tvViewingHelp(language));
+      }
       if (route === DEHUB_APP_PAGE.path) {
         const guide = riftnStoreGuide(language);
         html = html
@@ -9732,6 +9756,8 @@ async function handleRequest(request, env, ctx) {
     // the API itself answers 404, otherwise ask the crawler to come back.
     const notFoundPostId = (ssrPath.match(/^\/app\/post\/(\d+)\/?$/) || [])[1];
     const postStatus = looksNotFound && notFoundPostId ? await postLookupStatus(notFoundPostId) : null;
+    // Hide the existence of private posts. Never reuse the renderer's card.
+    if (postStatus === 'private') return entityNotFound();
     // 'found' or 'unknown': the fn missed a post that is there (or may be).
     if (postStatus === 'found' || postStatus === 'unknown') return entityUnavailable();
     if (looksNotFound) {
