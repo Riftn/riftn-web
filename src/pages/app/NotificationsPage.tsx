@@ -1291,7 +1291,7 @@ function getNavigationLink(notification: DeHubNotification): string | null {
         ? profilePath(notification.actorAddress) 
         : notification.actorUsername 
           ? profilePath(notification.actorUsername) 
-          : '/app/command-centre';
+          : '/app/earnings';
     case 'livestream_start':
     case 'signal_flare':
     case 'creator_post':

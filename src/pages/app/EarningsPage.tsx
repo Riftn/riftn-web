@@ -11,7 +11,10 @@
  * Personal, so it is noindex; the share card is the Stats one.
  */
 import { useMemo, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { EarningsComparison } from '@/components/app/command-centre/EarningsComparison';
+import { EngagementChart } from '@/components/app/command-centre/EngagementChart';
+import { StatsBar } from '@/components/app/command-centre/StatsBar';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import { keepPreviousData, useInfiniteQuery, useQuery } from '@tanstack/react-query';
@@ -44,7 +47,8 @@ import { personName, personHandle, shortWallet } from '@/lib/person-name';
 
 type Preset = 'today' | 'yesterday' | '7' | '30' | '90' | 'month' | 'year' | 'all' | 'custom';
 const PRESETS: Preset[] = ['today', 'yesterday', '7', '30', '90', 'month', 'year', 'all', 'custom'];
-type Tab = 'overview' | 'sources' | 'posts' | 'transactions' | 'audience';
+type Tab = 'overview' | 'sources' | 'posts' | 'transactions' | 'audience' | 'compare';
+const TABS: readonly Tab[] = ['overview', 'sources', 'posts', 'transactions', 'audience', 'compare'];
 
 function deviceTimeZone(): string {
   try {
@@ -585,7 +589,9 @@ export default function EarningsPage() {
   const { walletAddress, connect } = useAuth();
   const signedIn = !!walletAddress;
   const tz = useMemo(deviceTimeZone, []);
-  const [tab, setTab] = useState<Tab>('overview');
+  const [params] = useSearchParams();
+  const linkedTab = params.get('tab') as Tab | null;
+  const [tab, setTab] = useState<Tab>(linkedTab && TABS.includes(linkedTab) ? linkedTab : 'overview');
   const [preset, setPreset] = useState<Preset>('30');
   const [custom, setCustom] = useState({ from: daysAgo(29), to: localDay(new Date()) });
   const [source, setSource] = useState<EarningFilter | null>(null);
@@ -631,6 +637,7 @@ export default function EarningsPage() {
     { id: 'posts' as const, label: t('earnings.tabPosts', 'Posts') },
     { id: 'transactions' as const, label: t('earnings.tabTransactions', 'Transactions') },
     { id: 'audience' as const, label: t('postStats.audience', 'Audience') },
+    { id: 'compare' as const, label: t('earnings.tabCompare', 'Compare') },
   ];
 
   return (
@@ -663,7 +670,13 @@ export default function EarningsPage() {
                 />
               </PageSection>
             ) : tab === 'audience' ? (
-              <Audience tz={tz} />
+              <>
+                <Audience tz={tz} />
+                <EngagementChart />
+                <StatsBar />
+              </>
+            ) : tab === 'compare' ? (
+              <EarningsComparison />
             ) : (
               <>
                 <div className="flex flex-col gap-2">

@@ -88,11 +88,13 @@ import { useFocusChatMessage, chatMessageDomId } from '@/hooks/use-focus-chat-me
 import { canLinkMessage, copyChatMessageLink, copyLinkLabel, useLinkedMessage } from '@/lib/chat-message-link';
 import { PUBLIC_CHAT_ACCEPT, validatePublicChatMedia } from '@/lib/public-chat-media';
 import { sendPublicChatImage } from '@/lib/public-chat-attachment';
-import { ImagePlus, Link2 } from 'lucide-react';
+import { Flag, ImagePlus, Link2 } from 'lucide-react';
 import { dblClickReply } from '@/lib/dblclick-reply';
 import { stripBold } from '@/lib/bold-markup';
 import { personName } from '@/lib/person-name';
 import { PersonName } from '@/components/app/person/PersonName';
+import { usePostActivity } from '@/hooks/use-post-activity';
+import { usePostActivityText } from '@/components/app/post-activity/PostActivityLine';
 
 /** Avatar with cascading fallback: primary → CDN → initials */
 function LiveChatAvatar({ src, address, name }: { src?: string | null; address?: string; name: string }) {
@@ -423,12 +425,16 @@ export function LivePostChat({ tokenId, streamId: liveStreamId, totalViews, isOf
   // viewer's face and name, then what they did. They used to be a bare grey
   // line with no avatar, and gifts were not in the chat at all.
   const allMoments = useStreamChatJoins(liveStreamId, isOffline);
-  // After the stream, arrivals and tap tallies are noise around what people
-  // said: a replay keeps only the messages, gifts and follows.
+  // After the stream, arrivals are noise around what people said: a replay
+  // keeps the messages, gifts, follows and the reactions people sent.
   const moments = useMemo(
-    () => (isOffline ? allMoments.filter((m) => m.type !== 'join' && m.type !== 'reaction') : allMoments),
+    () => (isOffline ? allMoments.filter((m) => m.type !== 'join') : allMoments),
     [allMoments, isOffline],
   );
+  // On a replay the post's own activity joins the room's lines: likes from
+  // people whose likes are public, reposts, and nameless reports.
+  const postActivity = usePostActivity(tokenId, isOffline);
+  const activityText = usePostActivityText();
   // Built once per change of the lines, not on every render: typing a single
   // letter used to re-sort the whole room.
   const momentById = useMemo(() => new Map(moments.map((m) => [`system:${m.id}`, m])), [moments]);
@@ -453,7 +459,14 @@ export function LivePostChat({ tokenId, streamId: liveStreamId, totalViews, isOf
           : t('live.chatJoined'),
       message_type: 'system', image_url: null, is_pinned: false, created_at: moment.timestamp,
     })),
-  ].sort((a, b) => Date.parse(a.created_at) - Date.parse(b.created_at)), [chatMessages, moments, streamId, t]);
+    ...postActivity.map((line): SupabaseLiveChatMessage => ({
+      id: `activity:${line.id}`, room_id: streamId, sender_address: line.address || '',
+      sender_username: line.username || null, sender_display_name: line.displayName || null,
+      sender_avatar_url: line.avatarImageUrl || null,
+      content: activityText(line),
+      message_type: 'system', image_url: null, is_pinned: false, created_at: line.at,
+    })),
+  ].sort((a, b) => Date.parse(a.created_at) - Date.parse(b.created_at)), [chatMessages, moments, postActivity, activityText, streamId, t]);
   // A busy room drew every line it held (up to 300) on each new message, and
   // that work starved the stream's picture beside it. While the reader sits
   // at the newest line only the tail is drawn; scrolling up, or jumping to an
@@ -1022,7 +1035,9 @@ export function LivePostChat({ tokenId, streamId: liveStreamId, totalViews, isOf
         onScroll={onListScroll}
         className={cn(
           hideMessages && 'hidden',
-          'chat-text-zone overflow-y-auto overscroll-contain scrollbar-hide',
+          // Never sideways: one wide line (a quote, a link, a word with no
+          // spaces) used to make the whole list scroll left and right.
+          'chat-text-zone overflow-y-auto overflow-x-hidden [overflow-wrap:anywhere] overscroll-contain scrollbar-hide',
           overlay
             // The mask lives on the scroller, so the dissolve stays pinned to
             // the top edge while messages travel under it. -webkit- kept for
@@ -1030,7 +1045,7 @@ export function LivePostChat({ tokenId, streamId: liveStreamId, totalViews, isOf
             // Flowing (TikTok style): lines rise over the foot of the video
             // and fade out across the top third. No boxes behind the lines.
             ? 'min-h-0 flex-1 max-h-[42vh] space-y-1 mb-2 pr-1 [text-shadow:0_1px_3px_rgb(0_0_0/0.85)] [mask-image:linear-gradient(to_bottom,transparent,#000_40%)] [-webkit-mask-image:linear-gradient(to_bottom,transparent,#000_40%)]'
-            : watchPanel ? 'min-h-0 flex-1 space-y-1 [overflow-wrap:anywhere]' : 'h-64 space-y-1 mb-3'
+            : watchPanel ? 'min-h-0 flex-1 space-y-1' : 'h-64 space-y-1 mb-3'
         )}
       >
         {!tailOnly && <p className="py-1.5 px-1 text-xs text-zinc-300">{_copy("copy.4ff3e008d45e", { defaultValue: "Live started" })}</p>}
@@ -1040,6 +1055,14 @@ export function LivePostChat({ tokenId, streamId: liveStreamId, totalViews, isOf
           </div>
         ) : (
           shownMessages.map((msg) => {
+            if (msg.message_type === 'system' && msg.id.startsWith('activity:report:')) {
+              return (
+                <div key={msg.id} data-post-activity="report" className={`flex items-center gap-2 py-1 px-1 rounded-lg${landClass(msg)}`}>
+                  <span className="w-6 flex justify-center flex-shrink-0"><Flag className="w-3.5 h-3.5 text-zinc-500" strokeWidth={2} aria-hidden /></span>
+                  <span className="flex-1 min-w-0 text-xs text-zinc-400">{msg.content}</span>
+                </div>
+              );
+            }
             if (msg.message_type === 'system') {
               const moment = momentById.get(msg.id);
               const who = personName({ displayName: msg.sender_display_name, username: msg.sender_username }, _copy("copy.f541591bfa86", { defaultValue: "A viewer" }));
@@ -1108,11 +1131,14 @@ export function LivePostChat({ tokenId, streamId: liveStreamId, totalViews, isOf
                       <button
                         type="button"
                         onClick={() => scrollToMessage(msg.reply_to!.id)}
-                        className="mb-0.5 flex max-w-full items-center gap-1 text-[10px] text-zinc-400 hover:text-zinc-200"
+                        className="mb-0.5 flex min-w-0 max-w-full items-center gap-1 text-[10px] text-zinc-400 hover:text-zinc-200"
                       >
                         <CornerDownRight className="h-3 w-3 shrink-0" />
-                        <span className="shrink-0 font-semibold">{msg.reply_to.sender_name}</span>
-                        <span className="truncate">{stripBold(msg.reply_to.content)}</span>
+                        {/* min-w-0: a flex item will not shrink below its text
+                            by itself, so a long quoted line pushed the whole
+                            list sideways on phones. */}
+                        <span className="max-w-[45%] shrink-0 truncate font-semibold">{msg.reply_to.sender_name}</span>
+                        <span className="min-w-0 truncate">{stripBold(msg.reply_to.content)}</span>
                       </button>
                     )}
                     <div className="flex items-baseline gap-1.5">

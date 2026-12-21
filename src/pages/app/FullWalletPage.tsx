@@ -7,6 +7,8 @@ import { DhbCoin } from '@/components/app/DhbAmount';
 import qrcode from 'qrcode-generator';
 import { useQuery } from '@tanstack/react-query';
 import { CrossChainDepositDrawer } from '@/components/app/command-centre/CrossChainDepositDrawer';
+import { RecentTransactions } from '@/components/app/command-centre/RecentTransactions';
+import { SubscriptionsSummary } from '@/components/app/command-centre/SubscriptionsSummary';
 import { useSidebarCollapse } from '@/contexts/SidebarCollapseContext';
 import { cn } from '@/lib/utils';
 import { QrCode, ArrowDownToLine, Loader2, ShoppingCart, ChartNoAxesColumn, CreditCard, Globe, ArrowDownUp } from "lucide-react";
@@ -558,6 +560,11 @@ export default function FullWalletPage() {
           </Suspense>
         </section>
       ) : null}
+        {/* Moved from the old Command page so nothing is lost. */}
+        <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-2">
+          <RecentTransactions />
+          <SubscriptionsSummary />
+        </div>
       </div>
       </PageBody>
 

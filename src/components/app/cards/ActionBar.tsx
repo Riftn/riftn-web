@@ -494,6 +494,10 @@ export function ActionBar({
   const [localDislikeCount, setLocalDislikeCount] = useState(cachedVote ? cachedVote.dislikeCount : (dislikeCount ?? 0));
   const [isVoting, setIsVoting] = useState(false);
   const voteInFlightRef = useRef(false);
+  // Queued heart requests for this post, and how many have failed so far.
+  const voteChainRef = useRef<Promise<void>>(Promise.resolve());
+  const voteFailuresRef = useRef(0);
+  const votesPendingRef = useRef(0);
   const [justVoted, setJustVoted] = useState<'like' | 'dislike' | null>(null);
   const [myReaction, setMyReaction] = useState<PostReaction | null>(
     cachedVote?.myReaction !== undefined ? cachedVote.myReaction : initialMyReaction,
@@ -582,7 +586,7 @@ export function ActionBar({
    */
   const handleReaction = useCallback(async (reaction: PostReaction, options?: { float?: boolean }) => {
     if (isAuthenticated && !externalDisabled && options?.float !== false) onLiveReaction?.(reaction);
-    if (!postId || isVoting || voteInFlightRef.current || externalDisabled) return;
+    if (!postId || externalDisabled) return;
 
     if (!isAuthenticated) {
       openLoginModal();
@@ -593,6 +597,10 @@ export function ActionBar({
     // When external handlers are provided (e.g. governance), skip local optimistic updates
     // since the parent mutation handles optimistic state via React Query cache
     const hasExternalHandler = onReaction || (wantsPositive && onLike) || (!wantsPositive && onDislike);
+    // Governance and other parent-owned votes stay one at a time. A post's own
+    // heart never waits: every tap shows at once and its request queues
+    // behind the one still out (see sendInOrder below).
+    if (hasExternalHandler && (isVoting || voteInFlightRef.current)) return;
 
     const previous = myReaction;
     const isRemovingVote = previous === reaction;
@@ -632,8 +640,10 @@ export function ActionBar({
     const newReactionCounts = optimistic.reactionCounts;
 
     let settleVote: (() => void) | undefined;
-    voteInFlightRef.current = true;
-    setIsVoting(true);
+    if (hasExternalHandler) {
+      voteInFlightRef.current = true;
+      setIsVoting(true);
+    }
     closeTrays.current();
     lastVoteTimeRef.current = Date.now();
 
@@ -669,94 +679,116 @@ export function ActionBar({
       );
     }
 
-    try {
-      // Use override if provided, otherwise hit the reaction endpoint
-      if (onReaction) {
-        await onReaction(next);
-      } else if (wantsPositive && onLike) {
-        await onLike();
-      } else if (!wantsPositive && onDislike) {
-        await onDislike();
-      } else {
-        const numericId = parseInt(postId, 10);
-        if (isNaN(numericId)) {
-          console.warn('[ActionBar] Non-numeric postId used without override handler:', postId);
-          return;
-        }
-        // Plain like/dislike keeps using the long-lived vote endpoint; anything
-        // else needs the reaction one. Same row either way on the server.
-        const response =
-          reaction === 'like' || reaction === 'dislike'
-            ? await voteOnPost({ tokenId: numericId, voteType: reaction === 'like' ? 'for' : 'against' })
-            : await reactToPost({ tokenId: numericId, reaction });
+    const send = async () => {
+      try {
+        // Use override if provided, otherwise hit the reaction endpoint
+        if (onReaction) {
+          await onReaction(next);
+        } else if (wantsPositive && onLike) {
+          await onLike();
+        } else if (!wantsPositive && onDislike) {
+          await onDislike();
+        } else {
+          const numericId = parseInt(postId, 10);
+          if (isNaN(numericId)) {
+            console.warn('[ActionBar] Non-numeric postId used without override handler:', postId);
+            return;
+          }
+          // Plain like/dislike keeps using the long-lived vote endpoint; anything
+          // else needs the reaction one. Same row either way on the server.
+          const response =
+            reaction === 'like' || reaction === 'dislike'
+              ? await voteOnPost({ tokenId: numericId, voteType: reaction === 'like' ? 'for' : 'against' })
+              : await reactToPost({ tokenId: numericId, reaction });
 
-        // Settle on the weight the server actually applied. Only differs when
-        // this side is a beat ahead of the account row — but leaving it would
-        // park a wrong count in the vote cache for as long as the cache
-        // outlives the refetch.
-        const applied = typeof response?.weight === 'number' ? response.weight : voteWeight;
-        if (!hasExternalHandler && applied !== voteWeight) {
-          const settled = countsAt(applied);
-          setLocalLikeCount(settled.likeCount);
-          setLocalDislikeCount(settled.dislikeCount);
-          setLocalReactionCounts(settled.reactionCounts);
-          const settledState = {
-            isLiked: newLiked,
-            isDisliked: newDisliked,
-            myReaction: next,
-            ...settled,
+          // Settle on the weight the server actually applied. Only differs when
+          // this side is a beat ahead of the account row — but leaving it would
+          // park a wrong count in the vote cache for as long as the cache
+          // outlives the refetch.
+          const applied = typeof response?.weight === 'number' ? response.weight : voteWeight;
+          if (!hasExternalHandler && applied !== voteWeight) {
+            const settled = countsAt(applied);
+            setLocalLikeCount(settled.likeCount);
+            setLocalDislikeCount(settled.dislikeCount);
+            setLocalReactionCounts(settled.reactionCounts);
+            const settledState = {
+              isLiked: newLiked,
+              isDisliked: newDisliked,
+              myReaction: next,
+              ...settled,
+            };
+            settleVote = setVoteCache(postId, settledState);
+            patchFeedCaches(queryClient, postId, settledState);
+            queryClient.setQueriesData<any>(
+              { queryKey: ['single-post', postId] },
+              (old: any) => (old ? applyVoteStateToNFT(old, settledState) : old),
+            );
+          }
+        }
+        settleVote?.();
+        // After a successful reaction, softly invalidate feeds so fresh
+        // isLiked/myReaction arrives from API before the vote cache expires
+        if (!hasExternalHandler) {
+          // Use a short delay so the backend has time to process the vote
+          setTimeout(() => {
+            queryClient.invalidateQueries({ queryKey: ['unified-feed'], refetchType: 'none' });
+            queryClient.invalidateQueries({ queryKey: ['dehub-feed'], refetchType: 'none' });
+            queryClient.invalidateQueries({ queryKey: ['dehub-user-content'], refetchType: 'none' });
+            if (nextNegative || wasNegative) queryClient.invalidateQueries({ queryKey: ['profile-dislikes'], refetchType: 'none' });
+          }, 2000);
+        }
+      } catch (error: unknown) {
+        if (!hasExternalHandler) {
+          // Revert to pre-vote state on error (only for local optimistic updates)
+          setIsLiked(isLiked);
+          setIsDisliked(isDisliked);
+          setMyReaction(previous);
+          setLocalLikeCount(localLikeCount);
+          setLocalDislikeCount(localDislikeCount);
+          setLocalReactionCounts(localReactionCounts);
+          const revertState = {
+            isLiked,
+            isDisliked,
+            myReaction: previous,
+            likeCount: localLikeCount,
+            dislikeCount: localDislikeCount,
+            reactionCounts: localReactionCounts,
           };
-          settleVote = setVoteCache(postId, settledState);
-          patchFeedCaches(queryClient, postId, settledState);
+          setVoteCache(postId, revertState, true);
+          patchFeedCaches(queryClient, postId, revertState);
+          if (nextNegative && !wasNegative) restoreDislikedPost(postId);
+          else if (wasNegative && !nextNegative) hideDislikedPost(postId);
           queryClient.setQueriesData<any>(
             { queryKey: ['single-post', postId] },
-            (old: any) => (old ? applyVoteStateToNFT(old, settledState) : old),
+            (old: any) => old ? applyVoteStateToNFT(old, revertState) : old,
           );
         }
-      }
-      settleVote?.();
-      // After a successful reaction, softly invalidate feeds so fresh
-      // isLiked/myReaction arrives from API before the vote cache expires
-      if (!hasExternalHandler) {
-        // Use a short delay so the backend has time to process the vote
-        setTimeout(() => {
-          queryClient.invalidateQueries({ queryKey: ['unified-feed'], refetchType: 'none' });
-          queryClient.invalidateQueries({ queryKey: ['dehub-feed'], refetchType: 'none' });
-          queryClient.invalidateQueries({ queryKey: ['dehub-user-content'], refetchType: 'none' });
-          if (nextNegative || wasNegative) queryClient.invalidateQueries({ queryKey: ['profile-dislikes'], refetchType: 'none' });
-        }, 2000);
-      }
-    } catch (error: unknown) {
-      if (!hasExternalHandler) {
-        // Revert to pre-vote state on error (only for local optimistic updates)
-        setIsLiked(isLiked);
-        setIsDisliked(isDisliked);
-        setMyReaction(previous);
-        setLocalLikeCount(localLikeCount);
-        setLocalDislikeCount(localDislikeCount);
-        setLocalReactionCounts(localReactionCounts);
-        const revertState = {
-          isLiked,
-          isDisliked,
-          myReaction: previous,
-          likeCount: localLikeCount,
-          dislikeCount: localDislikeCount,
-          reactionCounts: localReactionCounts,
-        };
-        setVoteCache(postId, revertState, true);
-        patchFeedCaches(queryClient, postId, revertState);
-        if (nextNegative && !wasNegative) restoreDislikedPost(postId);
-        else if (wasNegative && !nextNegative) hideDislikedPost(postId);
-        queryClient.setQueriesData<any>(
-          { queryKey: ['single-post', postId] },
-          (old: any) => old ? applyVoteStateToNFT(old, revertState) : old,
-        );
-      }
+        if (!hasExternalHandler) voteFailuresRef.current += 1;
       toast.error(_copy("copy.520424cf959c", { defaultValue: "Failed to react. Please try again." }));
-    } finally {
-      voteInFlightRef.current = false;
-      setIsVoting(false);
+      } finally {
+        if (hasExternalHandler) {
+          voteInFlightRef.current = false;
+          setIsVoting(false);
+        }
+      }
+    };
+
+    if (hasExternalHandler) {
+      await send();
+      return;
     }
+    // One request at a time per post, in tap order: each tap's reaction was
+    // worked out from what the previous tap showed, so sending them in order
+    // lands the server where the heart already is. If one fails, its revert
+    // puts the heart back and the taps queued behind it are dropped.
+    const failuresAtTap = voteFailuresRef.current;
+    const run = () => (voteFailuresRef.current === failuresAtTap ? send() : undefined);
+    // Nothing out yet: send now, in this tap, rather than a tick later.
+    const link = votesPendingRef.current === 0 ? Promise.resolve(run()) : voteChainRef.current.then(run);
+    votesPendingRef.current += 1;
+    const tracked = link.finally(() => { votesPendingRef.current -= 1; });
+    voteChainRef.current = tracked.catch(() => undefined);
+    await tracked;
   }, [postId, isVoting, externalDisabled, isLiked, isDisliked, myReaction, localLikeCount, localDislikeCount, localReactionCounts, isAuthenticated, queryClient, onLike, onDislike, onReaction, voteWeight, onLiveReaction, _copy]);
 
   /**

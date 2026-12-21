@@ -1,4 +1,5 @@
 {
+  "postActivity": {"reposted": "a republié ceci", "reported": "Quelqu’un a signalé cette publication", "leftLikes": "a laissé {{amount}} j’aime", "liked": "a aimé ceci", "reactedWeighted": "a réagi {{emoji}} x{{amount}}", "reacted": "a réagi {{emoji}}"},
   "fractionHistory": {
     "button": "Historique",
     "title": "Historique de propriété",
@@ -1642,6 +1643,7 @@
     "tabSources": "Sources",
     "tabPosts": "Posts",
     "tabTransactions": "Transactions",
+    "tabCompare": "Comparer",
     "seoTitle": "Vos revenus : chaque source, frais et net | Riftn",
     "seoDescription": "Voyez ce que vous avez gagné sur Riftn avec pourboires, paiement à la vue, abonnements, publicités, fractions, Shop et plus, après frais, avec un CSV de chaque paiement.",
     "title": "Revenus",
@@ -26407,7 +26409,8 @@
     "chain": "Chaîne"
   },
   "profileImage": {
-    "view": "Voir la photo"
+    "view": "Voir la photo",
+    "viewMoment": "Voir le moment"
   },
   "listening": {
     "label": "Écoute sur Riftn",

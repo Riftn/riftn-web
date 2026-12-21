@@ -1,4 +1,5 @@
 {
+  "postActivity": {"reposted": "reposted this", "reported": "Someone reported this post", "leftLikes": "left {{amount}} likes", "liked": "liked this", "reactedWeighted": "reacted {{emoji}} x{{amount}}", "reacted": "reacted {{emoji}}"},
   "fractionHistory": {
     "button": "History",
     "title": "Ownership history",
@@ -1642,6 +1643,7 @@
     "tabSources": "Sources",
     "tabPosts": "Posts",
     "tabTransactions": "Transactions",
+    "tabCompare": "Compare",
     "seoTitle": "Your earnings: every source, fees and net | Riftn",
     "seoDescription": "See what you earned on Riftn from tips, pay-per-view, subscriptions, ads, fractions, Shop and more, after fees, with a CSV of every payment.",
     "title": "Earnings",
@@ -26374,7 +26376,8 @@
     "chain": "Chain"
   },
   "profileImage": {
-    "view": "View photo"
+    "view": "View photo",
+    "viewMoment": "View Moment"
   },
   "listening": {
     "label": "Listening on Riftn",

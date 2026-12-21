@@ -1,4 +1,7 @@
 import { useContext, useRef, type MouseEvent, type ReactNode } from 'react';
+import { Maximize2, Play } from 'lucide-react';
+import { MessageMenu } from '@/components/app/chat/MessageMenu';
+import { useMenuPoint } from '@/components/app/chat/message-menu-kit';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { AuthContext } from '@/contexts/AuthContext';
@@ -62,24 +65,37 @@ interface MomentFaceProps {
   name?: string;
   /** Profile headers: the live ring's spinning light, white with a silver streak. */
   orbit?: boolean;
+  /**
+   * Profile headers: a tap asks "View Moment" or "View photo" instead of
+   * playing the Moment straight away (owner 12-21, Requests 93920953).
+   */
+  onViewPhoto?: () => void;
 }
 
 /**
  * A tap on the outlined avatar opens the person's active Moments.
  */
-export function MomentFace({ address, children, className, name, orbit = false }: MomentFaceProps) {
+export function MomentFace({ address, children, className, name, orbit = false, onViewPhoto }: MomentFaceProps) {
   const { t } = useTranslation();
   const peek = useFaceMoment(address);
   const open = useOpenMoments(address);
   const faceRef = useRef<HTMLSpanElement>(null);
   const downAt = useRef(0);
   const held = useRef(false);
+  const { point, openAt, close } = useMenuPoint();
 
   const onClickCapture = (event: MouseEvent) => {
+    // Clicks inside the Moment-or-photo menu (a portal) still bubble here.
+    if (!faceRef.current?.contains(event.target as Node)) return;
     // A long press belongs to the row's or the picture's own hold menu.
     if (held.current) { held.current = false; return; }
     event.preventDefault();
     event.stopPropagation();
+    if (onViewPhoto) {
+      const box = faceRef.current?.getBoundingClientRect();
+      openAt({ x: event.clientX || (box ? box.left + box.width / 2 : 0), y: event.clientY || (box ? box.bottom : 0) });
+      return;
+    }
     void open(faceRef.current);
   };
 
@@ -94,6 +110,18 @@ export function MomentFace({ address, children, className, name, orbit = false }
       className={cn('relative inline-flex shrink-0 align-top', peek && 'cursor-pointer', className)}
     >
       {children}
+      {peek && onViewPhoto && (
+        <MessageMenu
+          point={point}
+          onClose={close}
+          quickReactions={null}
+          label={t('profileImage.avatar', 'Profile picture')}
+          actions={[
+            { key: 'moment', label: t('profileImage.viewMoment', 'View Moment'), icon: <Play />, onSelect: () => { void open(faceRef.current); } },
+            { key: 'view', label: t('profileImage.view', 'View photo'), icon: <Maximize2 />, onSelect: onViewPhoto },
+          ]}
+        />
+      )}
       {peek && (
         <span
           aria-hidden

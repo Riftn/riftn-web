@@ -654,8 +654,9 @@ export function ShortsViewer({ dedicatedShorts, onBrowse, scrollerHeader, onFeed
   const [isDisliked, setIsDisliked] = useState(false);
   const [localLikeCount, setLocalLikeCount] = useState(0);
   const [localDislikeCount, setLocalDislikeCount] = useState(0);
-  const [isVoting, setIsVoting] = useState(false);
-  const voteInFlightRef = useRef(false);
+  // Heart requests per short, sent one at a time in tap order. A tap never
+  // waits for the last one to save: it shows at once and its request queues.
+  const voteQueuesRef = useRef(new Map<string, { chain: Promise<void>; pending: number; failures: number }>());
   const [justVoted, setJustVoted] = useState<'like' | 'dislike' | null>(null);
   const [myReaction, setMyReaction] = useState<PostReaction | null>(null);
   const [localReactionCounts, setLocalReactionCounts] = useState<ReactionCounts>({});
@@ -1151,7 +1152,7 @@ export function ShortsViewer({ dedicatedShorts, onBrowse, scrollerHeader, onFeed
   const handleReaction = useCallback(async (reaction: PostReaction) => {
     const tokenId = String(currentShort?.id);
 
-    if (!tokenId || tokenId === 'undefined' || isVoting || voteInFlightRef.current) return;
+    if (!tokenId || tokenId === 'undefined') return;
 
     if (!isAuthenticated) {
       openLoginModal();
@@ -1181,8 +1182,6 @@ export function ShortsViewer({ dedicatedShorts, onBrowse, scrollerHeader, onFeed
     const newDisliked = nextNegative;
     const newReactionCounts = applyReactionDelta(localReactionCounts, previous, next, voteWeight);
 
-    voteInFlightRef.current = true;
-    setIsVoting(true);
     closeTrays.current();
     if (!isRemovingVote) setJustVoted(nextPositive ? 'like' : 'dislike');
 
@@ -1205,37 +1204,52 @@ export function ShortsViewer({ dedicatedShorts, onBrowse, scrollerHeader, onFeed
 
     setTimeout(() => setJustVoted(null), 400);
 
-    try {
-      const numericId = parseInt(tokenId, 10);
-      if (reaction === 'like' || reaction === 'dislike') {
-        await voteOnPost({ tokenId: numericId, voteType: reaction === 'like' ? 'for' : 'against' });
-      } else {
-        await reactToPost({ tokenId: numericId, reaction });
+    const queues = voteQueuesRef.current;
+    const queue = queues.get(tokenId) ?? { chain: Promise.resolve(), pending: 0, failures: 0 };
+    queues.set(tokenId, queue);
+    const send = async () => {
+      try {
+        const numericId = parseInt(tokenId, 10);
+        if (reaction === 'like' || reaction === 'dislike') {
+          await voteOnPost({ tokenId: numericId, voteType: reaction === 'like' ? 'for' : 'against' });
+        } else {
+          await reactToPost({ tokenId: numericId, reaction });
+        }
+        settleVote();
+      } catch (error) {
+        // Revert on error
+        setIsLiked(isLiked);
+        setIsDisliked(isDisliked);
+        setMyReaction(previous);
+        setLocalReactionCounts(localReactionCounts);
+        setLocalLikeCount(prev => Math.max(0, prev - likeDelta));
+        setLocalDislikeCount(prev => Math.max(0, prev - dislikeDelta));
+        // Clear stale cache on error
+        setVoteCache(tokenId, {
+          isLiked,
+          isDisliked,
+          myReaction: previous,
+          likeCount: Math.max(0, localLikeCount),
+          dislikeCount: Math.max(0, localDislikeCount),
+          reactionCounts: localReactionCounts,
+        }, true);
+        queue.failures += 1;
+        toast.error(_copy("copy.520424cf959c", { defaultValue: "Failed to react. Please try again." }));
       }
-      settleVote();
-    } catch (error) {
-      // Revert on error
-      setIsLiked(isLiked);
-      setIsDisliked(isDisliked);
-      setMyReaction(previous);
-      setLocalReactionCounts(localReactionCounts);
-      setLocalLikeCount(prev => Math.max(0, prev - likeDelta));
-      setLocalDislikeCount(prev => Math.max(0, prev - dislikeDelta));
-      // Clear stale cache on error
-      setVoteCache(tokenId, {
-        isLiked,
-        isDisliked,
-        myReaction: previous,
-        likeCount: Math.max(0, localLikeCount),
-        dislikeCount: Math.max(0, localDislikeCount),
-        reactionCounts: localReactionCounts,
-      }, true);
-      toast.error(_copy("copy.520424cf959c", { defaultValue: "Failed to react. Please try again." }));
-    } finally {
-      voteInFlightRef.current = false;
-      setIsVoting(false);
-    }
-  }, [currentShort?.id, isVoting, isLiked, isDisliked, myReaction, localReactionCounts, isAuthenticated, localLikeCount, localDislikeCount, voteWeight, _copy]);
+    };
+    // If a request ahead of this tap fails, its revert puts the heart back
+    // and this tap is dropped with it.
+    const failuresAtTap = queue.failures;
+    const run = () => (queue.failures === failuresAtTap ? send() : undefined);
+    const link = queue.pending === 0 ? Promise.resolve(run()) : queue.chain.then(run);
+    queue.pending += 1;
+    const tracked = link.finally(() => {
+      queue.pending -= 1;
+      if (queue.pending === 0) queues.delete(tokenId);
+    });
+    queue.chain = tracked.catch(() => undefined);
+    await tracked;
+  }, [currentShort?.id, isLiked, isDisliked, myReaction, localReactionCounts, isAuthenticated, localLikeCount, localDislikeCount, voteWeight, _copy]);
 
   /**
    * The thumb casts whichever reaction it is WEARING, so a short leading with
@@ -2249,7 +2263,6 @@ export function ShortsViewer({ dedicatedShorts, onBrowse, scrollerHeader, onFeed
             handleVote();
           }}
           {...likeTray.buttonProps}
-          disabled={isVoting}
           /* Same halo the tray puts on your pick — see ActionBar. */
           className="flex min-w-10 items-center justify-center gap-1 select-none touch-none"
           animate={justVoted ? { scale: [1, 1.3, 1] } : {}}
@@ -2986,7 +2999,6 @@ export function ShortsViewer({ dedicatedShorts, onBrowse, scrollerHeader, onFeed
                         handleVote();
                       }}
                       {...likeTray.buttonProps}
-                      disabled={isVoting}
                       /* Same halo the tray puts on your pick — see ActionBar. */
                       className="flex items-center gap-1 select-none touch-none"
                       animate={justVoted ? { scale: [1, 1.3, 1] } : {}}
@@ -3467,7 +3479,7 @@ export function ShortsViewer({ dedicatedShorts, onBrowse, scrollerHeader, onFeed
             </button>}
             {scrollerHeader && (
               <div className="scroller-shortcuts">
-                <button type="button" disabled={isVoting} aria-pressed={thumbMine}
+                <button type="button" aria-pressed={thumbMine}
                   onClick={() => { closeOptions(); handleVote(); }}>
                   <ThumbIcon heart nod={thumbMine} down={thumbDown} />{t('reactionInfo.labels.like')}
                 </button>

@@ -629,7 +629,7 @@ export const ChatMessage = memo(function ChatMessage({
               {message.userName}
             </button>
             <StakingBadgeInline badgeBalance={message.badgeBalance} badgeLock={message.badgeLock} username={message.userHandle} />
-            <ChatPetBadge address={message.userId} size={15} fit className="ml-0.5" />
+            <ChatPetBadge address={message.userId} fit />
           </span>
           <ModeratorBadge address={message.userId} moderators={moderators} />
 

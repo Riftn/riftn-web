@@ -18,7 +18,8 @@ interface Props {
   color: PetColor;
   stage: PetStage;
   mood: PetMood;
-  size?: number;
+  /** Pixels, or any CSS length (a name badge passes one in `cap`). */
+  size?: number | string;
   /** Bumped by the parent to play one happy chomp (a viewer's snack). */
   chomp?: number;
   /**

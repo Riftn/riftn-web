@@ -7,7 +7,7 @@ export interface ShippedFeatureDestinationInput {
 
 const DESTINATION_RULES: Array<{ terms: RegExp; path: string }> = [
   { terms: /\bnotifications?\b/i, path: '/app/notifications' },
-  { terms: /\b(earnings?|income|revenue|analytics)\b/i, path: '/app/command-centre' },
+  { terms: /\b(earnings?|income|revenue|analytics)\b/i, path: '/app/earnings' },
   { terms: /\b(messages?|dms?|direct messages?|chat)\b/i, path: '/app/messages' },
   { terms: /\bbookmarks?\b/i, path: '/app/bookmarks' },
   { terms: /\b(governance|proposals?|voting)\b/i, path: '/app/governance' },

@@ -1,4 +1,5 @@
 {
+  "postActivity": {"reposted": "bunu yeniden paylaştı", "reported": "Biri bu gönderiyi bildirdi", "leftLikes": "{{amount}} beğeni bıraktı", "liked": "bunu beğendi", "reactedWeighted": "{{emoji}} ile tepki verdi x{{amount}}", "reacted": "{{emoji}} ile tepki verdi"},
   "fractionHistory": {
     "button": "Geçmiş",
     "title": "Sahiplik geçmişi",
@@ -1642,6 +1643,7 @@
     "tabSources": "Kaynaklar",
     "tabPosts": "Gönderiler",
     "tabTransactions": "İşlemler",
+    "tabCompare": "Karşılaştır",
     "seoTitle": "Kazançların: her kaynak, ücretler ve net | Riftn",
     "seoDescription": "Riftn'de bahşiş, izle-öde, abonelik, reklam, parça, Shop ve daha fazlasından ücretler sonrası ne kazandığını gör, her ödemenin CSV'siyle.",
     "title": "Kazançlar",
@@ -26410,7 +26412,8 @@
     "chain": "Zincir"
   },
   "profileImage": {
-    "view": "Fotoğrafı gör"
+    "view": "Fotoğrafı gör",
+    "viewMoment": "Anı görüntüle"
   },
   "listening": {
     "label": "Riftn'da dinliyor",
