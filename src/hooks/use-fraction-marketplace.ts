@@ -209,7 +209,7 @@ function useRealtimeInvalidate(
 
 // ── One post's book ─────────────────────────────────────────────────────────
 
-export function useFractionListings(tokenId: string | undefined) {
+export function useFractionListings(tokenId: string | undefined, purchasing = false) {
   const query = useQuery({
     queryKey: fractionKeys.listings(tokenId || ''),
     queryFn: async () => {
@@ -223,11 +223,11 @@ export function useFractionListings(tokenId: string | undefined) {
       return ((data || []) as FractionListing[]).filter(hasAvailableFractions);
     },
     enabled: !!tokenId,
-    staleTime: 30_000,
+    staleTime: purchasing ? 0 : 30_000,
   });
 
   useRealtimeInvalidate(
-    `fraction-listings-${tokenId}`,
+    `fraction-${purchasing ? 'purchase' : 'listings'}-${tokenId}`,
     'fraction_listings',
     `token_id=eq.${tokenId}`,
     fractionKeys.listings(tokenId || ''),
