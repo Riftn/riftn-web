@@ -158,11 +158,9 @@ On Saturday morning, count three things. How many new people found you? How much
 
 [Start your first community on Riftn](https://riftn.com/)
 
-*Compared on 20 December 2026. Rift Chat specifications and prices come from its published plans and feature guide. Riftn limits refer to the indicated surfaces. Video quality depends on the device and connection.*
-
-_Cover photo “applause, applause! (cc)” by marfis75, [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/), via [Openverse](https://www.flickr.com/photos/45409431@N00/10674184556)_`,
-  bannerImage: 'https://dehubcdn.ams3.cdn.digitaloceanspaces.com/feed-images/10746-article-1.jpg',
-  bannerImageAlt: 'An audience applauds at a live show',
+*Compared on 20 December 2026. Rift Chat specifications and prices come from its published plans and feature guide. Riftn limits refer to the indicated surfaces. Video quality depends on the device and connection.*`,
+  bannerImage: '/media/creator-guides/how-to-reward-livestream-viewers-who-come-back-next-week-cover.jpg',
+  bannerImageAlt: 'The Next Show — a chrome calendar and play button for a returning live audience',
   author: { name: 'Riftn Team' },
   publishedAt: '2026-12-20T11:35:30.929Z',
   updatedAt: '2026-12-20T11:35:30.929Z',
