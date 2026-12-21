@@ -11409,6 +11409,7 @@
     "playVideos": "Play videos"
   },
   "converter": {
+    "previousAttempt": "Previous attempt",
     "seoTitle": "Converter: import a video to Riftn",
     "seoDescription": "Paste a link from YouTube, TikTok, Instagram, X and more, and publish it as a Riftn post.",
     "title": "Import a video",

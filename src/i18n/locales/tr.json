@@ -11414,6 +11414,7 @@
     "playVideos": "Videoları oynat"
   },
   "converter": {
+    "previousAttempt": "Önceki deneme",
     "seoTitle": "Dönüştürücü | Riftn'a video aktarın",
     "seoDescription": "YouTube, TikTok, Instagram, X ve daha fazlasından bir bağlantı yapıştırın ve bunu Riftn gönderisi olarak yayınlayın.",
     "title": "Video aktarın",

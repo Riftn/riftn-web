@@ -11443,6 +11443,7 @@
     "playVideos": "تشغيل الفيديوهات"
   },
   "converter": {
+    "previousAttempt": "المحاولة السابقة",
     "seoTitle": "محول: استيراد فيديو إلى Riftn",
     "seoDescription": "الصق رابطًا من YouTube أو TikTok أو Instagram أو X وغيرها، وانشره كمنشور على Riftn.",
     "title": "استيراد فيديو",

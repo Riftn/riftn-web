@@ -132,6 +132,21 @@ function sourceLabelFor(job: YoutubeImportStatusResponse): string | null {
 }
 
 export default function YoutubeImportPage() {
+  const { isAuthenticated, user, walletAddress } = useAuth();
+  const account = user?._id || user?.id || user?.address || user?.wallet_address || walletAddress;
+  // Keep history and retry relationships local to this signed-in session.
+  return <ConverterSession key={isAuthenticated ? account ?? 'signed-in' : 'guest'} />;
+}
+
+function ConverterSession() {
+  const mounted = useRef(false);
+  useLayoutEffect(() => {
+    mounted.current = true;
+    return () => { mounted.current = false; };
+  }, []);
+  const submittingRef = useRef(false);
+  const [previous, setPrevious] = useState<Set<string>>(new Set());
+
   const immersive = useImmersivePage();
   const { t } = useTranslation();
   const { isAuthenticated } = useAuth();
@@ -175,11 +190,12 @@ export default function YoutubeImportPage() {
   const [pending, setPending] = useState<{ id: string; remaining: number }[]>([]);
 
   const refresh = useCallback(async () => {
+    if (!mounted.current) return;
     const request = ++nextRequest.current;
     let seen: Set<string> | undefined;
     try {
       const jobs = await listYoutubeImports();
-      if (request < appliedRequest.current) return;
+      if (!mounted.current || request < appliedRequest.current) return;
       appliedRequest.current = request;
       seen = new Set(jobs.map(job => String(job.jobId)));
       setImports(jobs);
@@ -222,7 +238,7 @@ export default function YoutubeImportPage() {
       // A missed poll changes nothing — the jobs run on the server, and the
       // next tick picks up where this one left off.
     } finally {
-      if (request >= appliedRequest.current) {
+      if (mounted.current && request >= appliedRequest.current) {
         setPending(current => {
           if (!current.length) return current;
           return current
@@ -265,8 +281,10 @@ export default function YoutubeImportPage() {
    * path gates on the checkbox below, and "Try again" re-runs a link whose
    * attestation was made when it was first queued. */
   const queueImport = useCallback(
-    (rawUrl: string, kind?: MediaKind, details?: { name: string; description: string; rotation?: 0 | 90 | 180 | 270 }) => {
+    (rawUrl: string, kind?: MediaKind, details?: { name: string; description: string; rotation?: 0 | 90 | 180 | 270 }, retryId?: string) => {
       requireAuth(async () => {
+        if (!mounted.current || submittingRef.current) return;
+        submittingRef.current = true;
         setSubmitting(true);
         try {
           // Omitted rather than guessed when re-running a failed tile: the
@@ -283,17 +301,22 @@ export default function YoutubeImportPage() {
             description: details?.description || undefined,
             rotation: details?.rotation,
           });
+          if (!mounted.current) return;
+          if (retryId !== undefined && String(jobId) !== retryId) {
+            setPrevious(current => new Set(current).add(retryId));
+          }
           // Ignore reads started before acceptance. Allow the immediate read and
           // three more polls if the new job is missing or the list request fails.
           appliedRequest.current = ++nextRequest.current;
           setPending(current => [...current, { id: String(jobId), remaining: 4 }]);
-          setUrl.complete(url, '');
+          if (retryId === undefined) setUrl.complete(url, '');
           toast.message(t('converter.toastQueued'));
           await refresh();
         } catch (err) {
-          toast.error(err instanceof Error ? err.message : t('converter.errorQueueFailed'));
+          if (mounted.current) toast.error(err instanceof Error ? err.message : t('converter.errorQueueFailed'));
         } finally {
-          setSubmitting(false);
+          submittingRef.current = false;
+          if (mounted.current) setSubmitting(false);
         }
       });
     },
@@ -321,17 +344,18 @@ export default function YoutubeImportPage() {
   // Retry needs the current draft and auth prompt, but typing should not rebuild the queue.
   const retryRef = useRef(queueImport);
   useLayoutEffect(() => { retryRef.current = queueImport; }, [queueImport]);
-  const retry = useCallback((link: string, kind?: MediaKind) => retryRef.current(link, kind), []);
+  const retry = useCallback((id: string, link: string, kind?: MediaKind) => retryRef.current(link, kind, undefined, id), []);
 
   const stopDownload = useCallback(async (id: string) => {
     setStopping(current => new Set(current).add(id));
     try {
       await cancelYoutubeImport(id);
+      if (!mounted.current) return;
       appliedRequest.current = ++nextRequest.current;
       setImports(current => current.map(job => String(job.jobId) === id
         ? { ...job, state: 'cancelled', canCancel: false } : job));
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : t('common.tryAgain'));
+      if (mounted.current) toast.error(error instanceof Error ? error.message : t('common.tryAgain'));
     } finally {
       await refresh();
       setStopping(current => { const next = new Set(current); next.delete(id); return next; });
@@ -542,7 +566,7 @@ export default function YoutubeImportPage() {
         {/* ── The queue ───────────────────────────────────────────────────
             Directly under the box, because it answers the question pressing
             Import asks: where did that go. */}
-        <ImportQueue visible={visible} queued={queued} stopping={stopping}
+        <ImportQueue visible={visible} queued={queued} stopping={stopping} previous={previous} submitting={submitting}
           handleDismiss={handleDismiss} stopDownload={stopDownload} queueImport={retry} />
       </div>
 
@@ -562,14 +586,16 @@ export default function YoutubeImportPage() {
 }
 
 const ImportQueue = memo(function ImportQueue({
-  visible, queued, stopping, handleDismiss, stopDownload, queueImport,
+  visible, queued, stopping, previous, submitting, handleDismiss, stopDownload, queueImport,
 }: {
   visible: YoutubeImportStatusResponse[];
   queued: number;
   handleDismiss: (id: string) => void;
   stopping: Set<string>;
   stopDownload: (id: string) => void;
-  queueImport: (url: string, kind?: MediaKind) => void;
+  previous: Set<string>;
+  submitting: boolean;
+  queueImport: (id: string, url: string, kind?: MediaKind) => void;
 }) {
   const { t } = useTranslation();
   /** What the tile says it is doing — short enough for a badge, specific
@@ -755,15 +781,20 @@ const ImportQueue = memo(function ImportQueue({
                         {t('converter.viewPost')}
                       </Link>
                     )}
-                    {job.state === 'failed' && job.url && (
+                    {job.state === 'failed' && job.url && (previous.has(id) ? (
+                      <span role="status" className="text-xs text-zinc-300">
+                        {t('converter.previousAttempt', 'Previous attempt')}
+                      </span>
+                    ) : (
                       <button
                         type="button"
-                        onClick={() => queueImport(job.url!, job.mediaKind)}
+                        disabled={submitting}
+                        onClick={() => queueImport(id, job.url!, job.mediaKind)}
                         className="text-xs text-white underline"
                       >
                         {t('converter.tryAgain')}
                       </button>
-                    )}
+                    ))}
                   </div>
                 ) : null}
               </div>
