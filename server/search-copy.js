@@ -246,6 +246,7 @@ const titles = {
 };
 
 const descriptions = {
+  '/live-studio': 'Set up tip and follower alerts, goal bars and top supporter overlays for Riftn live streams from your phone, browser, capture card or encoder.',
   '/dehub-app': 'Download the official Riftn app from the App Store or Google Play. Follow creators, watch live streams and chat with your community at riftn.com.',
   '/': 'Riftn is an open source social network owned by its users. Share posts, watch videos, go live with your community and choose what appears in your feed.',
   '/builder': 'Describe an app in your Riftn messages. Preview the result, ask for changes in the same conversation and share a link that anyone can open in a browser.',
@@ -571,12 +572,21 @@ function previewDescription(html) {
 export function searchDocument(html, route, language, postId = '', handle = '', stream = false, catalogPage = false) {
   if (!postId && /^\/app\/post\/[^/]+$/.test(route)) return previewDescription(html);
   const community = /^\/app\/communities\/[^/]+$/.test(route);
-  if (!catalogPage && !community && !Object.hasOwn(titles, route) && !Object.hasOwn(translatedDescriptions, route) && !postId && !handle) return html;
+  if (!catalogPage && !community && !Object.hasOwn(titles, route) && !Object.hasOwn(descriptions, route) && !Object.hasOwn(translatedDescriptions, route) && !postId && !handle) return html;
   const original = plain(html.match(/<title>([^<]*)<\/title>/i)?.[1] || '');
   const summary = plain(html.match(/<meta name="description" content="([^"]*)"/i)?.[1] || '');
   let { title, description } = searchCopy(route, language, original, summary);
   if (postId) {
     title = title.replace(/^Post #\d+ (by .+ on Riftn|on Riftn)$/, 'Post $1') || 'Community post on Riftn';
+    // Use the existing public caption when the renderer supplied only a byline.
+    // Keep the author's name intact when fitting the excerpt.
+    if (!stream && /^Post by .+ on Riftn$/.test(title) && Array.from(title).length < 30) {
+      const byline = 'Community post' + title.slice(4);
+      const caption = summary.split(' · ')[0].trim();
+      if (caption && !/^Post (?:#\d+ |by |on Riftn)/i.test(caption) && !/^https?:\/\//i.test(caption)) {
+        title = fit(caption, 70 - Array.from(byline).length - 3) + ' | ' + byline;
+      }
+    }
     if (!stream) description = postSummary(title, summary, postId);
     if (!/<h1\b/i.test(html)) {
       const container = /<main\b/i.test(html) ? /<main\b[^>]*>/i : /<body\b[^>]*>/i;
