@@ -944,7 +944,7 @@ function postFaqLd(contentHtml) {
  * appear in video results. Null when the post has no video or no poster frame
  * (Google requires a thumbnail).
  */
-function postVideoLd(contentHtml, post) {
+export function postVideoLd(contentHtml, post) {
   const tag = /<video\b[^>]*>/i.exec(contentHtml || '');
   if (!tag) return null;
   const attr = (name) => {
@@ -954,6 +954,9 @@ function postVideoLd(contentHtml, post) {
   const contentUrl = attr('src');
   const thumbnailUrl = attr('poster');
   if (!contentUrl || !thumbnailUrl) return null;
+  // The same decorative demo is embedded across translated articles. Its
+  // title and upload date are not those of each article that includes it.
+  if (/^(?:https:\/\/(?:www\.)?(?:riftn\.com|dehub\.io))?\/creator-hero\/hero-16x9\.mp4(?:[?#]|$)/i.test(contentUrl)) return null;
   return {
     '@type': 'VideoObject',
     name: attr('title') || post.title,
@@ -3554,7 +3557,20 @@ function enrichVideoPost(html, record, pageUrl) {
   if (postKind(record, html)[0] !== 'video') return html;
   const media = postVideoUrl(html, record);
   if (!media) return html;
-  const poster = (html.match(/<meta property="og:image" content="([^"]*)">/) || [])[1] || '';
+  const image = (html.match(/<meta property="og:image" content="([^"]*)">/) || [])[1] || '';
+  // Use one stable thumbnail across the player, structured data and sitemap.
+  const poster = transformedImageUrl(decodeFnText(image).replace(CDN_ORIGIN + '/nfts/images/', CDN_ORIGIN + '/images/'));
+  const { w, h, v } = record?.videoInfo || {};
+  // v3 includes rotation. Older probes can report a portrait file sideways.
+  const isPublic = publicThreadAllowed(record);
+  const sized = isPublic && Number.isInteger(v) && v >= 3 && [w, h].every(n => Number.isInteger(n) && n > 0 && n <= 16384);
+  const preload = isPublic && media.startsWith(CDN_ORIGIN + '/') && !/[?#]/.test(media) ? 'metadata' : 'none';
+  const dimensions = sized ? ' width="' + w + '" height="' + h + '"' : '';
+  if (sized) {
+    html = html.replace(/<meta property="og:video:(?:width|height)" content="[^"]*">/gi, '')
+      .replace(/<meta property="og:video" content="[^"]*">/i, tag =>
+        tag + '<meta property="og:video:width" content="' + w + '"><meta property="og:video:height" content="' + h + '">');
+  }
   const type = /\.webm(?:$|\?)/i.test(media) ? 'video/webm' : 'video/mp4';
   // Legacy video documents can lack a heading. Give the player an anchor
   // before the later metadata pass, which otherwise inserts the heading too late.
@@ -3565,7 +3581,7 @@ function enrichVideoPost(html, record, pageUrl) {
   const out = html.replace(/(<meta property="og:video(?::secure_url|:url)?" content=")[^"]*"/gi,
     (_, prefix) => prefix + escFnAttr(media) + '"').replace(/<\/h1>([\s\S]*)/i, (_, content) => {
     const thumbnail = content.match(/<img\b[^>]*>/i)?.[0] || '';
-    const player = `<video class="dh-watch-player" controls playsinline preload="none"${poster ? ` poster="${poster}"` : ''}><source src="${escFnAttr(media)}" type="${type}">${thumbnail}</video>`;
+    const player = `<video id="video" class="dh-watch-player" controls playsinline preload="${preload}"${dimensions}${poster ? ` poster="${escFnAttr(poster)}"` : ''}><source src="${escFnAttr(media)}" type="${type}">${thumbnail}</video>`;
     return `</h1>\n    ${player}${thumbnail ? content.replace(thumbnail, '') : content}`;
   });
 
@@ -3582,7 +3598,12 @@ function enrichVideoPost(html, record, pageUrl) {
     delete video.embedUrl;
     const uploaded = (record && record.createdAt) || (article && article.datePublished);
     if (uploaded) video.uploadDate = uploaded;
-    if (!video.thumbnailUrl && poster) video.thumbnailUrl = decodeFnText(poster);
+    if (poster && poster.startsWith(IMAGE_TRANSFORM_BASE)) video.thumbnailUrl = poster;
+    else if (!video.thumbnailUrl && poster) video.thumbnailUrl = poster;
+    if (sized) {
+      video.width = w;
+      video.height = h;
+    }
     if (!video.name && article && article.headline) video.name = article.headline;
     if (!video.description && video.name) video.description = video.name;
     // Search Console: "Missing field url (in author)" on every video.
@@ -5736,6 +5757,15 @@ function stripInlineStyles(html) {
     .join('');
 }
 
+// Inline element styles are stripped from public documents. Derive a scoped
+// rule from the numeric attributes for both the readable and no-script views.
+function watchPlayerStyle(html) {
+  const size = /<video id="video" class="dh-watch-player"[^>]* width="([1-9]\d{0,4})" height="([1-9]\d{0,4})"/.exec(html);
+  if (!size) return '';
+  const [, w, h] = size;
+  return `<style>video#video.dh-watch-player,#root .edge-public-content video#video.dh-watch-player{aspect-ratio:auto ${w}/${h};max-width:calc(70vh * ${w} / ${h});height:auto;margin-inline:auto}</style>`;
+}
+
 /**
  * The head boilerplate every crawler page needs, applied at the one point
  * they all pass through.
@@ -5775,7 +5805,7 @@ export function stylePrerendered(html) {
   if (typeof html !== 'string') return html;
   if (!html.includes('</head>') || !html.includes('</body>')) return html;
   if (html.includes('class="dh-main"')) return html;
-  return stripInlineStyles(normalizePrerenderedHead(html).replace('</head>', () => `${PRERENDER_STYLE}</head>`))
+  return stripInlineStyles(normalizePrerenderedHead(html).replace('</head>', () => `${PRERENDER_STYLE}${watchPlayerStyle(html)}</head>`))
     .replace(/<body[^>]*>/i, `<body>${PRERENDER_HEADER}`)
     .replace('</body>', `${PRERENDER_FOOTER}</body>`);
 }
@@ -7537,7 +7567,7 @@ const SSR_CACHE_SECONDS = 300;
 
 function ssrCacheKey(requestUrl) {
   const u = new URL(requestUrl);
-  u.searchParams.set('__dh_ssr', '3');
+  u.searchParams.set('__dh_ssr', '4');
   return new Request(u.toString(), { method: 'GET' });
 }
 
@@ -7731,7 +7761,7 @@ async function withInitialPublicContent(shell, page, pageStatus, showThread = fa
   const initialBody = '<noscript><div class="edge-public-content">' + readable + '</div></noscript>';
   const result = html.replace(PAGE_META_TAGS, '')
     .replace(/<meta\b[^>]*\bname=["']viewport["'][^>]*>/i, tag => tag + heroHint)
-    .replace('<head>', () => '<head>' + meta + style + fallbackStyle)
+    .replace('<head>', () => '<head>' + meta + style + watchPlayerStyle(body) + fallbackStyle)
     .replace(/<html\b[^>]*>/i, tag => language ? tag.replace(/\blang="[^"]*"/i, 'lang="' + language + '"') : tag)
     .replace(root, () => root + initialBody);
   const response = new Response(result, { status: pageStatus, headers: shell.headers });
