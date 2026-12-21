@@ -22,7 +22,7 @@ const nameOf = (n: FractionHistoryNode) => personName(n, truncateAddress(n.addre
 
 function moveLabel(m: FractionMove, t: TFunction, lang: string): string {
   const date = new Date(m.at).toLocaleDateString(lang, { day: 'numeric', month: 'short', year: 'numeric' });
-  const count = t('fractionHistory.count', { count: m.quantity, formatted: formatCount(m.quantity), defaultValue: '{{formatted}} fractions' });
+  const amountText = t('fractionHistory.count', { count: m.quantity, formatted: formatCount(m.quantity), defaultValue: '{{formatted}} fractions' });
   const how = m.kind === 'trade'
     ? m.pricePerFraction != null && m.pricePerFraction > 0
       ? t('fractionHistory.boughtAt', { price: formatCount(m.pricePerFraction), defaultValue: 'bought at {{price}} tokens each' })
@@ -32,7 +32,7 @@ function moveLabel(m: FractionMove, t: TFunction, lang: string): string {
       : m.kind === 'swap'
         ? t('fractionHistory.swap', 'card swap')
         : t('fractionHistory.transfer', 'transfer');
-  return `${date} · ${count} · ${how}`;
+  return `${date} · ${amountText} · ${how}`;
 }
 
 function Face({ node, size = 36 }: { node: FractionHistoryNode; size?: number }) {
