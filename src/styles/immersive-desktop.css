@@ -88,7 +88,7 @@
     position: relative;
     height: 40px;
   }
-  [data-immersive-header] .im-icon { width: 40px; flex: none; }
+  [data-immersive-header] .im-icon { width: 44px; height: 44px; flex: none; background: transparent; border: 0; box-shadow: none; }
   [data-immersive-header] .im-icon:is(:hover, [aria-pressed='true']) { background: var(--im-control); }
   [data-immersive-header] .im-action {
     gap: 6px;
@@ -193,6 +193,9 @@
   [data-immersive-desktop] [data-home-tabs]::before { display: none; }
   html[data-theme='immersive'] [data-immersive-desktop] [data-home-tabs] [data-feed-nav] {
     --feed-nav-fill: transparent;
+    border: 0;
+    box-shadow: none;
+    border-radius: 0;
   }
   [data-immersive-desktop] .messages-nav-glyph__count {
     top: -6px;

@@ -236,9 +236,11 @@ html[data-theme='immersive'] body:has([data-chat-dock-pill]) [data-mini-player] 
     [data-feed-island][data-im-toolbar] {
       top: env(safe-area-inset-top) !important; height: 50px; width: 100%; border-radius: 0;
     }
+    body:has([data-im-toolbar][aria-hidden=false]) [data-im-heading] { top: calc(50px + env(safe-area-inset-top)); }
+    [data-im-path=explore] [data-main-panel] { padding-top: env(safe-area-inset-top); }
     [data-im-heading], [data-im-body] { width: 100%; min-width: 0; padding-inline: 12px !important; }
     [data-im-heading] {
-      position: sticky; top: calc(50px + env(safe-area-inset-top)); z-index: 40;
+      position: sticky; top: env(safe-area-inset-top); z-index: 40;
       background: var(--background-color, #101010); padding-block: 6px 10px;
     }
     [data-im-title], [data-im-actions], [data-im-tabs], [data-im-section] > header {
@@ -296,7 +298,7 @@ html[data-theme='immersive'] {
      and reaction anchor intact. Compact the gap before scrolling the rail. */
   [data-im-reel] [data-shorts-actions][data-scroller-rail] {
     display: flex; flex-direction: column; align-items: center;
-    gap: clamp(4px, calc(4dvh - 20px), 12px);
+    gap: clamp(4px, calc(10dvh - 54px), 12px);
     overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none;
     color: white; text-shadow: 0 1px 3px #000;
   }
@@ -317,10 +319,16 @@ html[data-theme='immersive'] {
   [data-im-reel] [data-scroller-rail] :is(button,[data-scroller-views]) > span:last-child {
     color: white; font-size: 12px; font-weight: 600; line-height: 16px;
   }
+  /* 48px circle + 2px gap + 16px count + 12px between controls. */
   [data-im-reel] [data-scroller-rail] > span { order: -3; }
-  [data-im-reel] [data-scroller-rail] > button[aria-expanded] { order: -2; }
-  [data-im-reel] [data-scroller-share] { order: -1; }
-  [data-im-reel] [data-scroller-rail] > [data-scroller-views] { order: 2; }
+  [data-im-reel] [data-scroller-rail] > [data-shorts-comments] { order: -2; }
+  [data-im-reel] [data-scroller-rail] > [data-scroller-share] { order: -1; }
+  [data-im-reel] [data-scroller-rail] > [data-scroller-save] { order: 0; }
+  [data-im-reel] [data-scroller-rail] > [data-scroller-tip] { order: 1; }
+  [data-im-reel] [data-scroller-rail] > [data-shorts-info] { order: 2; }
+  [data-im-reel=phone] [data-shorts-actions][data-scroller-rail] {
+    right: max(36px, env(safe-area-inset-right)); width: 52px;
+  }
   [data-im-reel=phone] div:has(> [data-shorts-seek-slot]) { padding-bottom: max(4px, env(safe-area-inset-bottom)); }
   [data-im-reel=phone] div:has(> [data-shorts-seek-slot]) [data-scroller-rail] { bottom: 56px; max-height: calc(100dvh - 220px); }
   /* Newer public players put a second 44px transport row below the timeline. */

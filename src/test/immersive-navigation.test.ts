@@ -87,3 +87,22 @@ it('keeps the tablet bar and feed clearance together on cached routes', () => {
   expect(header).toContain('}, [pathname]);');
   expect(source('index.css')).toMatch(/@media \(max-width: 1023px\) \{\s*html\[data-theme="immersive"\] \[data-feed-island\]\[data-phone-home\]/);
 });
+
+it('orders both Shorts rails without relying on desktop-only aria-expanded', () => {
+  const css = source('styles/immersive-responsive.css');
+  const viewer = source('components/app/cards/ShortsViewer.tsx');
+  const actions = ['span', '[data-shorts-comments]', '[data-scroller-share]', '[data-scroller-save]', '[data-scroller-tip]', '[data-shorts-info]'];
+  actions.forEach((action, index) => {
+    expect(css).toContain(`[data-scroller-rail] > ${action} { order: ${index - 3}; }`);
+    expect(viewer).toContain(action.replace(/[\[\]]/g, ''));
+  });
+  expect(css).toContain('right: max(36px, env(safe-area-inset-right)); width: 52px');
+});
+
+it('keeps the browse header off the loading stage and leaves both controls accessible', () => {
+  const feed = source('components/app/feeds/ShortsFeed.tsx');
+  expect(feed).toContain('(browse || !shortsEnabled) && <header>');
+  expect(feed).toContain('onClick={stage.leave}');
+  expect(feed).toContain('onClick={stage.browse}');
+  expect(feed).toContain('aria-busy="true">{controls}');
+});

@@ -120,12 +120,14 @@ export function FeedIslandCapsule({
       data-phone-home={home ? '' : undefined}
       data-im-toolbar={flatHeader && !home ? '' : undefined}
       aria-hidden={!show}
-      className={`lg:hidden fixed left-1/2 z-[120] w-max h-11 isolate overflow-visible rounded-2xl transition-[opacity,transform] duration-300 ease-out ${show ? 'opacity-100 -translate-x-1/2 translate-y-0 scale-100' : 'pointer-events-none opacity-0 -translate-x-1/2 -translate-y-3 scale-90'}`}
+      className={flatHeader
+        ? `lg:hidden fixed inset-x-0 z-[120] transition-transform duration-200 ${show ? '' : 'pointer-events-none -translate-y-full invisible'}`
+        : `lg:hidden fixed left-1/2 z-[120] w-max h-11 isolate overflow-visible rounded-2xl transition-[opacity,transform] duration-300 ease-out ${show ? 'opacity-100 -translate-x-1/2 translate-y-0 scale-100' : 'pointer-events-none opacity-0 -translate-x-1/2 -translate-y-3 scale-90'}`}
       style={{ top: 'calc(env(safe-area-inset-top, 0px) + 0.375rem)' }}
     >
       {(home || flatHeader) && <div data-phone-home-bar className="relative z-10 bg-black text-white lg:hidden">
-        <div className="flex h-[50px] items-center pl-4 pr-1">
-          <button type="button" onClick={goHome} aria-label={_copy('nav.home')} className="mr-auto flex h-11 items-center">
+        <div className="flex h-[50px] items-center px-2">
+          <button type="button" onClick={goHome} aria-label={_copy('nav.home')} className="mr-auto flex h-11 items-center pl-1">
             <FeedRefreshLogo><ElectricLogo active={show}><img src={wordmark} alt="Riftn" className="w-24 object-contain" /></ElectricLogo></FeedRefreshLogo>
           </button>
           <button onClick={onAvatarClick} aria-label={_copy('common.openMenu')} className="grid size-11 place-items-center">
@@ -139,7 +141,7 @@ export function FeedIslandCapsule({
           </button>
           <Link to="/app/explore" aria-label={_copy('common.search')} className="grid size-11 place-items-center"><Search className="size-[22px]" /></Link>
         </div>
-        {home && <div ref={filters} className="flex h-[46px] items-center overflow-x-auto px-2 gap-1 scroll-px-2 [scrollbar-width:none]">
+        {home && <div ref={filters} className="flex h-[46px] items-center overflow-x-auto px-3 gap-2 scroll-px-3 [scrollbar-width:none]">
           {tabs.map(({ value, label }) => (
             <button key={value} aria-pressed={tabValue === value} className="h-11 shrink-0 text-sm font-semibold"
               onClick={event => {
@@ -154,7 +156,7 @@ export function FeedIslandCapsule({
                 else if (theme !== 'immersive') event.currentTarget.scrollIntoView({ block: 'nearest', inline: 'nearest' });
                 window.dispatchEvent(new CustomEvent('home-feed-select', { detail: value }));
               }}>
-              <span className={`rounded-lg px-2 py-2 ${tabValue === value ? 'bg-white text-black' : 'bg-zinc-800'}`}>{label}</span>
+              <span className={`inline-flex h-8 items-center rounded-lg px-3 ${tabValue === value ? 'bg-white text-black' : 'bg-zinc-800'}`}>{label}</span>
             </button>
           ))}
         </div>}

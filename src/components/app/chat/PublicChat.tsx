@@ -268,7 +268,7 @@ export function PublicChat({ onBack, embedded = false, phoneB = false, headerAct
   }, [rooms, location.key, location.search, pendingShareId]);
 
   const {
-    messages: apiMessages, isLoading: messagesLoading, historyError, isBanned, isConnected,
+    messages: apiMessages, deletedMessageIds, isLoading: messagesLoading, historyError, isBanned, isConnected,
     staff, communityMute, toggleDownvote,
     send, retrySend, discardSend, addReaction, removeReaction, editMessage, deleteMessage, refetch,
     hasOlder, loadingOlder, loadOlder, signInWall,
@@ -839,9 +839,13 @@ export function PublicChat({ onBack, embedded = false, phoneB = false, headerAct
     const id = typeof last === 'string' ? last : (last.id || last._id || '');
     return messages.find((m) => m.id === id) ?? (typeof last === 'string' ? null : { id, content: last.content || '' } as Message);
   }, [roomDetails, messages]);
-  const pinnedMessage: Message | null = pinOverride
+  const pinCandidate: Message | null = pinOverride
     ? (pinOverride.id ? (messages.find((m) => m.id === pinOverride.id) ?? pinOverride.message ?? null) : null)
     : serverPinned;
+  const pinnedMessage = pinCandidate && !hiddenLines.has(pinCandidate.id) &&
+    !deletedMessageIds.has(pinCandidate.id) &&
+    !apiMessages.some(row => row.id === pinCandidate.id && row.isDeleted)
+    ? pinCandidate : null;
   const handleTogglePin = useCallback(async (message: Message) => {
     if (!selectedRoomId) return;
     const unpin = pinnedMessage?.id === message.id;

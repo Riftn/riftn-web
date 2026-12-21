@@ -40,9 +40,11 @@ it('keeps a confirmed deletion out of queued arrivals and stale viewer history',
       vi.advanceTimersByTime(20);
     });
     expect(result.current.messages.map(m => m.id)).toEqual(['b']);
+    expect(result.current.deletedMessageIds.has('a')).toBe(true);
     await act(async () => { resolve([line, other]); });
     expect(result.current.messages.map(m => m.id)).toEqual(['b']);
     await act(async () => { rerender('stream:2'); });
+    expect(result.current.deletedMessageIds.has('a')).toBe(false);
     expect(result.current.messages.map(m => m.id)).toEqual(['a']);
     expect(result.current.isModerator).toBe(false);
   } finally {

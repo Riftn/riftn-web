@@ -2,6 +2,7 @@ import { execFileSync } from 'node:child_process';
 import { readFile, writeFile, appendFile, mkdtemp } from 'node:fs/promises';
 import { join } from 'node:path';
 import { failures, measure } from './release-budgets.mjs';
+import { paintDiagnostics } from './paint-diagnostics.mjs';
 
 export async function auditRelease(sha, origin) {
   if (!/^[a-f0-9]{40}$/.test(sha) || origin !== 'https://riftn.com') throw Error('Missing production revision');
@@ -21,12 +22,22 @@ export async function auditRelease(sha, origin) {
     for (const [device, rows] of Object.entries(results)) {
       await verify();
       const path = join(process.cwd(), output, device + '-' + i + '.json');
+      const directory = join(root, device + '-' + i);
       run(join(root, 'node_modules/.bin/lighthouse'), [
         origin + '/', ...(device === 'desktop' ? ['--preset=desktop'] : []),
+        '--gather-mode=' + directory, '--audit-mode=' + directory,
         '--chrome-flags=--headless --no-sandbox', '--output=json', '--output-path=' + path, '--quiet',
       ]);
       await verify();
-      const row = measure(JSON.parse(await readFile(path, 'utf8')), device);
+      const report = JSON.parse(await readFile(path, 'utf8'));
+      const row = measure(report, device);
+      // Diagnostic output is independent of the score and budget checks.
+      try {
+        const detail = await paintDiagnostics(root, directory, report);
+        await writeFile(path.replace(/\.json$/, '-paint.json'), JSON.stringify(detail, null, 2));
+      } catch (error) {
+        console.warn('Paint diagnostic unavailable', device, i, error.name, error.stack?.split('\n')[1]);
+      }
       console.log(device, i, row);
       rows.push(row);
     }

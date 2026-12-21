@@ -1,5 +1,19 @@
 import { expect, it } from 'vitest';
 import { categories, failures, limits, measure } from '../build/release-budgets.mjs';
+import { summarizeNode } from '../build/paint-diagnostics.mjs';
+
+it('keeps simulated timings separate from observed renderer events and excludes request data', () => {
+  const timing = { startTime: 1100, endTime: 1206, duration: 106 };
+  const event = { ts: 5000, dur: 26500, pid: 7, tid: 2, cat: 'devtools.timeline' };
+  const layout = { ...event, name: 'Layout', dur: 18000, args: { text: 'private' } };
+  expect(summarizeNode({ type: 'cpu', event }, timing, [
+    layout, { ...layout, tid: 3 }, { ...layout, ts: 31500 },
+  ])).toEqual({ start: 1100, end: 1206, duration: 106, observed: 26.5, spans: [['Layout', 18]] });
+  const request = { url: 'https://riftn.com/assets/welcome.js?session=private' };
+  expect(summarizeNode({ type: 'network', request }, timing, [])).toEqual({
+    start: 1100, end: 1206, duration: 106, request: 'welcome.js',
+  });
+});
 
 const pass = { ...limits, performance: 91, accessibility: 100, 'best-practices': 100, seo: 100 };
 
