@@ -328,6 +328,7 @@ const PostCardBody = memo(function PostCard({ post, postPage, threadSlot, onOpen
     sourceLang,
     textLang,
     isTooShort: nothingToTranslate,
+    inReaderLanguage,
   } = useTranslation(article?.text ?? (access ? '' : post.content), !access, viewRef,
     access?.isPublic ?? true, undefined, scope, article?.preview);
 
@@ -939,7 +940,7 @@ const PostCardBody = memo(function PostCard({ post, postPage, threadSlot, onOpen
           viewCount={post.views}
           tokenId={post.id}
           isOwnPost={isOwnPost}
-          translateControl={nothingToTranslate ? undefined : {
+          translateControl={nothingToTranslate || (inReaderLanguage && !isTranslated) ? undefined : {
             isTranslated,
             isLoading: isTranslateLoading,
             error: translateError,

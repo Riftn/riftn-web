@@ -1045,6 +1045,7 @@ const ImageCardBody = memo(function ImageCard({ post, aboveFold = false, onOpenC
     sourceLang,
     textLang,
     isTooShort: nothingToTranslate,
+    inReaderLanguage,
   } = useTranslation(descriptionText, true, viewRef, true);
   // Glass rails show the caption in the panel beside the photo: same
   // translated title and description, same Translate button.
@@ -1054,7 +1055,7 @@ const ImageCardBody = memo(function ImageCard({ post, aboveFold = false, onOpenC
       : [post.title, post.description]),
     [isTranslated, translatedText, post.title, post.description],
   );
-  const translateControl = nothingToTranslate ? undefined : {
+  const translateControl = nothingToTranslate || (inReaderLanguage && !isTranslated) ? undefined : {
     isTranslated,
     isLoading: isTranslateLoading,
     error: translateError,

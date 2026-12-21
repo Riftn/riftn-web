@@ -42,7 +42,14 @@ export function WatchDiscussion({ open, label, streamKey, children }: Props) {
       const ratio = measured || (streamKey ? streamPostAspect(streamKey) : Number(frame?.dataset.watchAspect));
       const portrait = ratio > 0 && ratio < 1;
       const origin = body.getBoundingClientRect();
-      const pictureHeight = picture?.getBoundingClientRect().height ?? 0;
+      // A tall clip on the post page is never shorter than the same clip in
+      // the feed (75% of the screen), and its controls sit on the picture.
+      const tall = !stream && portrait && !!picture && !!frame?.hasAttribute('data-watch-aspect');
+      const screen = window.innerHeight;
+      const tallHeight = tall
+        ? Math.floor(Math.min(origin.width / ratio, Math.max(screen * 0.75, Math.min(screen * 0.8, Math.max(288, screen - 240)))))
+        : 0;
+      const pictureHeight = tall ? tallHeight : picture?.getBoundingClientRect().height ?? 0;
       const width = Math.ceil(pictureHeight * ratio);
       const inline = !!picture && portrait && pictureHeight >= 280 && origin.width - width - gap >= 256;
       const split = stream && portrait && !frame?.hasAttribute('data-live-fullscreen');
@@ -64,8 +71,16 @@ export function WatchDiscussion({ open, label, streamKey, children }: Props) {
       slot.toggleAttribute('data-rail-discussion', joined);
       if (split) body.style.setProperty('--watch-stream-ratio', String(ratio));
       else body.style.removeProperty('--watch-stream-ratio');
-      if (inline) body.style.setProperty('--watch-picture-width', width + 'px');
+      body.toggleAttribute('data-watch-tall', tall);
+      if (tall) body.style.setProperty('--watch-tall-height', tallHeight + 'px');
+      else body.style.removeProperty('--watch-tall-height');
+      if (inline || tall) body.style.setProperty('--watch-picture-width', width + 'px');
       else body.style.removeProperty('--watch-picture-width');
+      const frameWidth = frame?.getBoundingClientRect().width ?? origin.width;
+      if (tall) body.style.setProperty('--watch-picture-left', (inline ? 0 : Math.max(0, (frameWidth - width) / 2)) + 'px');
+      else body.style.removeProperty('--watch-picture-left');
+      if (tall && frame) body.style.setProperty('--watch-picture-radius', getComputedStyle(frame).borderBottomLeftRadius);
+      else body.style.removeProperty('--watch-picture-radius');
 
       const rect = frame?.getBoundingClientRect();
       if (rect && (inline || split || joined)) {
@@ -107,6 +122,10 @@ export function WatchDiscussion({ open, label, streamKey, children }: Props) {
       body.removeAttribute('data-watch-inline');
       body.removeAttribute('data-watch-split');
       body.removeAttribute('data-watch-cover');
+      body.removeAttribute('data-watch-tall');
+      body.style.removeProperty('--watch-tall-height');
+      body.style.removeProperty('--watch-picture-left');
+      body.style.removeProperty('--watch-picture-radius');
       body.style.removeProperty('--watch-picture-width');
       body.style.removeProperty('--watch-stream-ratio');
     };

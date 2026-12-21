@@ -13,7 +13,7 @@ export function RoomChatText({ text }: { text: string }) {
       <p ref={ref} className="chat-body whitespace-pre-wrap text-xs text-zinc-300 break-words">
         {renderTextWithLinks(translation.isTranslated ? translation.translatedText : text)}
       </p>
-      {!translation.isTooShort && (
+      {!translation.isTooShort && (translation.isTranslated || !translation.inReaderLanguage) && (
         <button
           type="button"
           disabled={translation.isLoading}

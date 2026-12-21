@@ -15,6 +15,7 @@ import { useDraftState } from '@/hooks/use-draft-state';
  * @module components/app/comments/ThreadedComments
  */
 
+import SendIcon from "@/components/ui/cut-icons/send";
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation as useI18n } from 'react-i18next';
@@ -832,7 +833,7 @@ export function ThreadedComments<C extends ThreadedComment>({
                   type="button"
                   onClick={() => { if (!isAuthenticated) { openLoginModal(); return; } fileInputRef.current?.click(); }}
                   disabled={uploading || recording || (!!attachment && !canAddImages)}
-                  className="w-8 h-8 shrink-0 flex items-center justify-center rounded-lg bg-white/[0.08] backdrop-blur-xl border border-white/[0.12] text-zinc-400 hover:text-white disabled:opacity-30 transition-colors"
+                  className="w-8 h-8 shrink-0 flex items-center justify-center rounded-lg text-zinc-400 hover:text-white hover:bg-white/[0.06] disabled:opacity-30 transition-colors"
                   aria-label={t('comments.attachMedia')}
                 >
                   <Paperclip className="w-4 h-4" />
@@ -843,7 +844,7 @@ export function ThreadedComments<C extends ThreadedComment>({
                     if (!isAuthenticated) { openLoginModal(); return; }
                     setAttachment({ url: gifUrl, type: 'gif', preview: gifUrl });
                   }}
-                  triggerClassName="w-8 h-8 shrink-0 flex items-center justify-center rounded-lg bg-white/[0.08] backdrop-blur-xl border border-white/[0.12] text-zinc-400 hover:text-white hover:bg-white/[0.08] transition-colors"
+                  triggerClassName="w-8 h-8 shrink-0 flex items-center justify-center rounded-lg bg-transparent text-zinc-400 hover:text-white hover:bg-white/[0.06] transition-colors"
                   iconClassName="w-4 h-4"
                 />
                 <button
@@ -851,8 +852,8 @@ export function ThreadedComments<C extends ThreadedComment>({
                   onClick={() => { if (recording) stopRecording(); else void startRecording(); }}
                   disabled={uploading || transcribing || (!recording && !dictate && !!attachment)}
                   className={cn(
-                    'w-8 h-8 shrink-0 flex items-center justify-center rounded-lg border backdrop-blur-xl disabled:opacity-30 transition-colors',
-                    recording ? 'bg-red-500/80 border-red-400/60 text-white' : 'bg-white/[0.08] border-white/[0.12] text-zinc-400 hover:text-red-400',
+                    'w-8 h-8 shrink-0 flex items-center justify-center rounded-lg disabled:opacity-30 transition-colors',
+                    recording ? 'bg-red-500/80 text-white' : 'text-zinc-400 hover:text-red-400 hover:bg-white/[0.06]',
                   )}
                   aria-label={recording ? t('comments.stopRecording') : dictate ? t('copy.a7c1e0f4b2d9') : t('comments.recordVoiceNote')}
                   title={recording ? t('comments.stopRecording') : dictate ? t('copy.a7c1e0f4b2d9') : undefined}
@@ -864,9 +865,11 @@ export function ThreadedComments<C extends ThreadedComment>({
             <button
               type="submit"
               disabled={!canSend}
-              className="h-8 min-w-8 shrink-0 flex items-center justify-center px-2.5 rounded-lg text-xs font-medium text-white bg-gradient-to-br from-white/20 via-white/10 to-white/5 backdrop-blur-xl border border-white/30 shadow-[0_4px_16px_rgba(0,0,0,0.2),inset_0_1px_0_rgba(255,255,255,0.4),inset_0_-1px_0_rgba(255,255,255,0.1)] hover:from-white/30 hover:via-white/15 hover:to-white/10 disabled:opacity-30 transition-colors"
+              aria-label={t('comments.post')}
+              data-comment-send
+              className="h-8 w-8 shrink-0 flex items-center justify-center rounded-lg bg-transparent text-white hover:bg-white/[0.06] [html[data-theme=light]_&]:text-[var(--ink)] [html[data-system-tone=light]_&]:text-[var(--ink)] disabled:text-zinc-500 transition-colors"
             >
-              {submitting ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : t('comments.post')}
+              {submitting ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <SendIcon className="w-[18px] h-[18px]" />}
             </button>
             </div>
           </div>

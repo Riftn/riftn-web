@@ -61,9 +61,15 @@ it('uses only the spare portrait area and returns to the rail if the picture nee
   const input = container.querySelector('textarea');
   const gap = container.querySelector<HTMLElement>('[data-watch-anchor]')!;
   expect(gap.querySelector('textarea')).toBe(input);
-  expect(gap.style.left).toBe('296px');
-  expect(gap.style.width).toBe('385px');
-  expect(gap.style.height).toBe('497px');
+  // A 768px tall window: the clip is the feed's 576px tall (75%), not the
+  // shorter picture the page measured, so comments get the rest.
+  const body = container.querySelector<HTMLElement>('[data-watch-body]')!;
+  expect(body.hasAttribute('data-watch-tall')).toBe(true);
+  expect(body.style.getPropertyValue('--watch-tall-height')).toBe('576px');
+  expect(body.style.getPropertyValue('--watch-picture-width')).toBe('324px');
+  expect(gap.style.left).toBe('340px');
+  expect(gap.style.width).toBe('341px');
+  expect(gap.style.height).toBe('576px');
   for (const ratio of [0.95, 16 / 9]) {
     rerender(post(true, true, ratio));
     await waitFor(() => expect(container.querySelector('[data-rail-discussion] textarea')).toBe(input));

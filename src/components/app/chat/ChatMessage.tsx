@@ -346,17 +346,20 @@ export const ChatMessage = memo(function ChatMessage({
     isLoading: isTranslateLoading,
     error: translateError,
     isTooShort,
+    inReaderLanguage,
     handleTranslate,
     handleTranslateSilently,
     handleShowOriginal,
   } = useTextTranslation(message.content, 'chat');
-  const canTranslate = (message.type === 'text' || message.type === 'image') && !!message.content?.trim() && !isTooShort;
+  // A line already in the reader's language offers no Translate.
+  const canTranslate = (message.type === 'text' || message.type === 'image') && !!message.content?.trim() && !isTooShort
+    && (isTranslated || !inReaderLanguage);
   // Translate also translates every message above this one that still needs it.
   const translateUp = useTranslateUp(
     'room',
     String(message.id),
     message.timestamp,
-    !isTranslated && !isTranslateLoading && !isTooShort && !!message.content?.trim(),
+    !isTranslated && !isTranslateLoading && !isTooShort && !inReaderLanguage && !!message.content?.trim(),
     handleTranslate,
     handleTranslateSilently,
   );

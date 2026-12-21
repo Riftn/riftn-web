@@ -613,8 +613,10 @@ const CommentItemBody = memo(function CommentItem({ comment, tokenId, onLike, on
   const heartTap = useHeartTap(myHeldReaction, !!comment.isLiked, myHeldReaction === 'dislike');
 
   // Translate lives in the row's menu, not on the row. Holding the comment on
-  // a phone, or right-clicking it on desktop, opens that same menu.
-  const canTranslate = !!comment.text && !translation.isTooShort;
+  // a phone, or right-clicking it on desktop, opens that same menu. A comment
+  // already in the reader's language offers no Translate at all.
+  const canTranslate = !!comment.text && !translation.isTooShort
+    && (translation.isTranslated || !translation.inReaderLanguage);
   const [menuOpen, setMenuOpen] = useState(false);
   // On a phone the hold opens the same glass sheet as live chat: the comment
   // stays put and glows, the rest dims, reactions and actions in one sheet.
@@ -3874,7 +3876,7 @@ function CommentsSectionForAccount({ tokenId, onClose, initialTab, onSelectionCh
                   "flex items-center gap-1.5",
                   composerExpanded
                     ? cn("col-start-1 row-start-2 min-w-0 shrink-0 justify-start pt-1", isMobile && "animate-in fade-in-0 slide-in-from-top-1 duration-200")
-                    : "shrink-0 ml-1"
+                    : "shrink-0 ml-1.5"
                 )}>
                   {isMobile ? (
                     /* Phones: one paperclip holds everything you can add. A
@@ -3903,7 +3905,7 @@ function CommentsSectionForAccount({ tokenId, onClose, initialTab, onSelectionCh
                       <button
                         onClick={() => imageInputRef.current?.click()}
                         data-comment-tool="attach"
-                        className="w-8 h-8 flex-shrink-0 flex items-center justify-center bg-white/[0.08] backdrop-blur-xl border border-white/[0.12] rounded-lg text-zinc-400 hover:text-white transition-colors"
+                        className="w-8 h-8 flex-shrink-0 flex items-center justify-center rounded-lg hover:bg-white/[0.06] text-zinc-400 hover:text-white transition-colors"
                         aria-label={t('comments.attachMedia', 'Attach a photo, video or audio')}
                         title={t('comments.attachMedia', 'Attach a photo, video or audio')}
                       >
@@ -3912,7 +3914,7 @@ function CommentsSectionForAccount({ tokenId, onClose, initialTab, onSelectionCh
                       <EmojiGifPicker
                         onEmojiSelect={handleCommentEmojiSelect}
                         onGifSelect={handleCommentGifSelect}
-                        triggerClassName="bg-white/[0.08] backdrop-blur-xl border border-white/[0.12] rounded-lg text-zinc-400 hover:text-white hover:bg-white/[0.08] transition-colors"
+                        triggerClassName="bg-transparent rounded-lg text-zinc-400 hover:text-white hover:bg-white/[0.06] transition-colors"
                         iconClassName="w-4 h-4"
                       />
                     </>
@@ -3990,7 +3992,7 @@ function CommentsSectionForAccount({ tokenId, onClose, initialTab, onSelectionCh
                     <button
                       onClick={startRecording}
                       data-comment-tool="mic"
-                      className={cn("flex-shrink-0 flex items-center justify-center text-zinc-400 hover:text-red-400 transition-colors", isMobile ? "w-9 h-9 rounded-[10px]" : "w-8 h-8 bg-white/[0.08] backdrop-blur-xl border border-white/[0.12] rounded-lg")}
+                      className={cn("flex-shrink-0 flex items-center justify-center text-zinc-400 hover:text-red-400 transition-colors", isMobile ? "w-9 h-9 rounded-[10px]" : "w-8 h-8 rounded-lg hover:bg-white/[0.06]")}
                       aria-label={t('comments.recordVoiceNote')}
                     >
                       <Mic className={isMobile ? "w-5 h-5" : "w-4 h-4"} />
@@ -4007,7 +4009,7 @@ function CommentsSectionForAccount({ tokenId, onClose, initialTab, onSelectionCh
                       data-comment-tool="translate"
                       aria-label={`${t('copy.8fe147696fbf', { defaultValue: 'Translate' })} · ${translateTargetName()}`}
                       title={`${t('copy.8fe147696fbf', { defaultValue: 'Translate' })} · ${translateTargetName()}`}
-                      className="w-8 h-8 flex-shrink-0 flex items-center justify-center bg-white/[0.08] backdrop-blur-xl border border-white/[0.12] rounded-lg text-zinc-400 hover:text-white transition-colors disabled:opacity-60"
+                      className="w-8 h-8 flex-shrink-0 flex items-center justify-center rounded-lg hover:bg-white/[0.06] text-zinc-400 hover:text-white transition-colors disabled:opacity-60"
                     >
                       {commentTranslator.busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Languages className="w-4 h-4" />}
                     </button>
@@ -4021,13 +4023,13 @@ function CommentsSectionForAccount({ tokenId, onClose, initialTab, onSelectionCh
                       data-comment-tool="ai"
                       aria-label={t('conversation.coach.aiMenu')}
                       title={t('conversation.coach.aiMenu')}
-                      className="w-8 h-8 flex-shrink-0 flex items-center justify-center bg-white/[0.08] backdrop-blur-xl border border-white/[0.12] rounded-lg text-zinc-400 hover:text-white transition-colors disabled:opacity-60"
+                      className="w-8 h-8 flex-shrink-0 flex items-center justify-center rounded-lg hover:bg-white/[0.06] text-zinc-400 hover:text-white transition-colors disabled:opacity-60"
                     >
                       {aiRewriting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
                     </button>
                   </FadeSlot>
                 </div>
-                <div data-comment-actions className={cn("shrink-0 flex items-center", composerExpanded ? cn("col-start-2 row-start-2 flex-row gap-1.5 pt-1", isMobile && "animate-in fade-in-0 slide-in-from-top-1 duration-200") : "ml-1")}>
+                <div data-comment-actions className={cn("shrink-0 flex items-center", composerExpanded ? cn("col-start-2 row-start-2 flex-row gap-1.5 pt-1", isMobile && "animate-in fade-in-0 slide-in-from-top-1 duration-200") : "ml-1.5")}>
                   <FadeSlot show={isMobile && composerExpanded} gap={0} gapSide="right">
                     <button
                       type="button"
@@ -4073,17 +4075,13 @@ function CommentsSectionForAccount({ tokenId, onClose, initialTab, onSelectionCh
                     // word is swapped for a spinner and the button has no text.
                     aria-label={t('comments.post')}
                     data-comment-send
-                    className={isMobile || watchPanel
-                      // Phones: one filled square, the only solid thing in the box.
-                      ? cn("h-9 w-9 rounded-[10px] flex-shrink-0 flex items-center justify-center transition-colors", canPost ? "bg-[#F9FBFF] text-[#010305] [html[data-theme=light]_&]:bg-[var(--ink)] [html[data-theme=light]_&]:text-white [html[data-system-tone=light]_&]:bg-[var(--ink)] [html[data-system-tone=light]_&]:text-white" : "bg-white/10 text-zinc-500")
-                      : "h-8 min-w-8 px-2.5 rounded-lg text-xs font-medium transition-colors flex-shrink-0 bg-gradient-to-br from-white/20 via-white/10 to-white/5 backdrop-blur-xl border border-white/30 text-white shadow-[0_4px_16px_rgba(0,0,0,0.2),inset_0_1px_0_rgba(255,255,255,0.4),inset_0_-1px_0_rgba(255,255,255,0.1)] hover:from-white/30 hover:via-white/15 hover:to-white/10"}
+                    // A plain arrow in the box like the tools beside it: bright when
+                    // there is something to send, dim until then.
+                    className={cn("rounded-lg flex-shrink-0 flex items-center justify-center bg-transparent transition-colors hover:bg-white/[0.06]", isMobile ? "h-9 w-9" : "h-8 w-8", canPost ? "text-white [html[data-theme=light]_&]:text-[var(--ink)] [html[data-system-tone=light]_&]:text-[var(--ink)]" : "text-zinc-500")}
                   >
                     {isSubmitting
                       ? <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                      : isMobile || watchPanel
-                        // Filled white on dark themes, ink on light ones.
-                        ? <SendIcon className="w-[17px] h-[17px]" />
-                        : t('comments.post')}
+                      : <SendIcon className={isMobile ? "w-5 h-5" : "w-[18px] h-[18px]"} />}
                   </button>
                 </div>
               </div>

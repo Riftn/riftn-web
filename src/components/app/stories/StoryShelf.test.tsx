@@ -5,6 +5,7 @@ import { StoryShelf } from './StoryShelf';
 import { useStoriesStore } from '@/store/storiesStore';
 import { setActivityBarHidden, setActivityItemsHidden } from '@/lib/activity-shelf-preferences';
 
+vi.mock('./useExtraActivity', () => ({ useExtraActivity: () => [] }));
 vi.mock('@/hooks/use-game-lobbies', () => ({ useGameLobbies: () => [] }));
 const prefs = vi.hoisted(() => ({ storiesEnabled: true, hiddenBadge: false, extra: 0 }));
 const actions = vi.hoisted(() => ({ openLive: vi.fn(), mute: vi.fn(), block: vi.fn() }));
@@ -20,6 +21,8 @@ vi.mock('@/hooks/use-badge-balance', () => ({
 vi.mock('@/hooks/use-stories-enabled', () => ({ useStoriesEnabled: () => prefs }));
 vi.mock('@/contexts/AuthContext', () => ({ useAuth: () => ({ isAuthenticated: true, walletAddress: 'owner' }) }));
 vi.mock('@/hooks/use-home-post-filter', () => ({ useHomeMatureAllowed: () => false }));
+let desktop = false;
+vi.mock('@/hooks/use-is-desktop', () => ({ useIsDesktopViewport: () => desktop }));
 vi.mock('@/hooks/use-kids-mode', () => ({ useKidsModeLock: () => false }));
 vi.mock('@/hooks/use-global-drop-zone', () => ({ useGlobalDropZone: () => ({ openPostModal: vi.fn() }) }));
 vi.mock('@/components/app/feeds/LiveNowBar', () => ({
@@ -43,7 +46,7 @@ vi.mock('@/hooks/use-story-shelf', () => ({
 // race a cold import against findByRole's one-second wait on slow machines.
 beforeAll(() => import('./ActivityShelfMenu'));
 
-it('counts visible creators and live tiles, excluding Create, and restores pills at six', () => {
+it('keeps Create, names and activity icons up to six on phones, then faces only', () => {
   prefs.storiesEnabled = true;
   prefs.extra = 4;
   try {
@@ -51,17 +54,33 @@ it('counts visible creators and live tiles, excluding Create, and restores pills
     const row = () => screen.getByRole('group', { name: 'Activity' });
     expect(row()).toHaveAttribute('data-up', '6');
     expect(row()).not.toHaveAttribute('data-avatars-only');
+    expect(row().querySelectorAll('[data-activity-icon]')).toHaveLength(6);
+    expect(row().querySelector('[data-kind="create"]')).toBeTruthy();
     prefs.extra = 5;
     view.rerender(<StoryShelf />);
     expect(row()).toHaveAttribute('data-avatars-only');
-    expect(row().querySelectorAll('[data-story-tile]')).toHaveLength(7);
     expect(row().querySelector('[data-kind="create"]')).toBeNull();
     expect(screen.getByRole('button', { name: '@creator' })).toBeTruthy();
-    prefs.extra = 4;
-    view.rerender(<StoryShelf />);
-    expect(row()).not.toHaveAttribute('data-avatars-only');
   } finally {
     prefs.extra = 0;
+  }
+});
+
+it('keeps full pills up to twelve on desktop', () => {
+  prefs.storiesEnabled = true;
+  prefs.extra = 5;
+  desktop = true;
+  try {
+    const view = render(<StoryShelf />);
+    const row = () => screen.getByRole('group', { name: 'Activity' });
+    expect(row()).not.toHaveAttribute('data-avatars-only');
+    expect(row().querySelector('[data-kind="create"]')).not.toBeNull();
+    prefs.extra = 11;
+    view.rerender(<StoryShelf />);
+    expect(row()).toHaveAttribute('data-avatars-only');
+  } finally {
+    prefs.extra = 0;
+    desktop = false;
   }
 });
 
@@ -72,7 +91,7 @@ it('keeps Moment media off the shelf, opens Moments on tap, and keeps lives when
   expect(activity.querySelector('button[role="listitem"]')).toBeNull();
   const moment = screen.getByRole('button', { name: '@creator' });
   expect(moment.querySelector('[data-st-stack], img[src="/seen.jpg"], img[src="/opening.jpg"]')).toBeNull();
-  expect(moment.textContent).toBe('@creator');
+  expect(moment.querySelector('[data-st-name]')?.textContent).toBe('@creator');
   fireEvent.click(moment);
   expect(useStoriesStore.getState().viewer?.entries[0].items.map(item => item.id)).toEqual(['seen', 'clip']);
   useStoriesStore.setState({ viewer: null });
@@ -135,12 +154,13 @@ it('shows Moment handles and live display names with visible badges', () => {
   expect(screen.queryByAltText('Dolphin')).toBeNull();
 });
 
-it('keeps the detail line on live pills and shows only the face and identity on Moments', () => {
+it('shows Moment details before live rooms and keeps the activity icons separate from avatars', () => {
   prefs.storiesEnabled = true;
   const { container } = render(<StoryShelf />);
   for (const kind of ['live', 'person']) {
     const tile = container.querySelector(`[data-kind="${kind}"]`);
-    expect(!!tile?.querySelector('[data-st-line]')).toBe(kind === 'live');
+    expect(tile?.querySelector('[data-st-line]')).toBeTruthy();
+    expect(tile?.querySelector('[data-activity-icon]')).toBeTruthy();
     expect(tile?.querySelector('[data-st-avatar]')).toBeTruthy();
     expect(tile?.querySelector('[data-st-label]')).toBeTruthy();
   }
