@@ -144,10 +144,10 @@ function Guide({ storage, onCreate, onSignOut, unread, messages }: Props & { sto
       connecting={isConnecting} signedIn={isAuthenticated}
       account={isAuthenticated && !kids ? { name: displayName, avatar, unread, messages } : undefined} />
     <nav ref={menu} data-im-guide data-compact={collapsed || undefined} aria-label={t('sidebar.searchMenu')}>
+      {(kids ? filterNavItems(NAV_ITEMS, '', t, allowed) : pinned).map(item => link(item, true))}
       {!kids && <button type="button" onClick={() => dialog.current?.showModal()} title={t('sidebar.searchMenu')} aria-label={t('sidebar.searchMenu')}>
         <LayoutGrid size={21} /><span>{t('sidebar.searchMenu')}</span>
       </button>}
-      {(kids ? filterNavItems(NAV_ITEMS, '', t, allowed) : pinned).map(item => link(item, true))}
     </nav>
     {!kids && <dialog data-im-directory ref={dialog} aria-label={t('sidebar.searchMenu')} onClose={() => setQuery('')}
       onKeyDownCapture={event => {

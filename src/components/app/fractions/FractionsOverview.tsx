@@ -5,10 +5,9 @@
  * on one page. NFTs & Fractions shows Fractions, NFTs and Drops; Marketplace
  * shows Accounts, Usernames and Stores.
  *
- * Each part gets the same fixed space, one row of square tiles, so a busy
- * market never pushes the next part down the page and nothing moves when the
- * data lands: the loading tiles, the real tiles and the empty message all
- * take exactly that space. "See all" opens the full view of that part.
+ * Loading, empty and populated rows share a fixed tile height. Username
+ * examples wrap below the row when fewer than five handles are listed.
+ * "See all" opens the full view of that part.
  */
 import { fractionPostNumber } from '@/lib/fraction-post-number';
 import { Suspense, useContext, useMemo, useState, type ReactNode } from 'react';
@@ -34,6 +33,7 @@ import { cn } from '@/lib/utils';
 import { ppvTokenLabel, tokenLabel } from '@/lib/token-label';
 import { useMarketActivity } from '@/hooks/use-market-activity';
 import { ActivityRow as ActivityFeedRow, ActivityRowSkeleton } from './ActivityFeed';
+import { UsernameExamples } from '@/components/app/usernames/UsernameExamples';
 import { useBrowseUsernames } from '@/hooks/use-username-market';
 import type { UsernameListing } from '@/lib/api/dehub/username-market';
 import { lazyWithRetry } from '@/lib/lazy-with-retry';
@@ -417,7 +417,8 @@ function AccountsRow() {
 function UsernamesRow() {
   const { t } = useTranslation();
   // Same query (and cache) as the full Browse view's first load.
-  const { data, isLoading, isSuccess, isPlaceholderData } = useBrowseUsernames({ search: '', sort: 'newest', minPriceUsd: undefined, maxPriceUsd: undefined });
+  const query = useBrowseUsernames({ search: '', sort: 'newest', minPriceUsd: undefined, maxPriceUsd: undefined });
+  const { data, isLoading, isError } = query;
   const [selected, setSelected] = useState<UsernameListing | null>(null);
   const [drawerWanted, setDrawerWanted] = useState(false);
   const rows = (data?.listings ?? []).slice(0, ROW_MAX);
@@ -431,15 +432,7 @@ function UsernamesRow() {
       {isLoading ? (
         <RowFrame loading />
       ) : !rows.length ? (
-        <RowFrame empty={
-          <Empty
-            icon={<AtSign />}
-            text={t('usernames.noneForSale')}
-            action={isSuccess && !isPlaceholderData && data.total === 0 && (
-              <p className="text-[13px] text-zinc-400">{t('usernames.examplesOnly', { defaultValue: 'Examples only · @orbitfox · @mintwave' })}</p>
-            )}
-          />
-        } />
+        <RowFrame empty={<Empty icon={<AtSign />} text={isError ? t('common.failedToLoad') : t('usernames.noneForSale')} />} />
       ) : (
         <div className={ROW_CLASS}>
           {rows.map((l) => (
@@ -466,6 +459,7 @@ function UsernamesRow() {
           ))}
         </div>
       )}
+      <UsernameExamples query={query} />
     </>
   );
 }

@@ -9,7 +9,7 @@ import { MobileHeader } from './navigation/MobileHeader';
 import { useAuth } from '@/contexts/AuthContext';
 import { MobileBottomNav } from '@/lib/bottom-nav-code';
 import '@/styles/nav-gold.css';
-import { useIsDesktopViewport } from '@/hooks/use-is-desktop';
+import { useImmersiveShellDesktop, useIsDesktopViewport } from '@/hooks/use-is-desktop';
 
 // The right rail (search, chat, trending, suggestions) renders only from lg up
 // and already returned null below that — but as a static import its code sat
@@ -398,7 +398,7 @@ function AppLayoutContent({ children }: AppLayoutContentProps) {
   
   // Track if we're on a post overlay route
   const { theme } = useAppTheme();
-  const desktop = useIsDesktopViewport(theme === 'immersive');
+  const desktop = useImmersiveShellDesktop(theme === 'immersive');
   const shortsEntry = immersiveShortsEntry(theme, location.pathname, location.search);
   const imPath = theme === 'immersive' ? immersivePath(location.pathname) : '/';
   const destination = React.useMemo(() => immersiveDestination(imPath), [imPath]);

@@ -9080,7 +9080,7 @@
     "forSaleCount_one": "{{count}} satışta",
     "forSaleCount_other": "{{count}} satışta",
     "noSearchMatch": "Bununla eşleşen satıştaki bir kullanıcı adı yok.",
-    "examplesOnly": "Yalnızca örnek · @orbitfox · @mintwave",
+    "examplesHeading": "Yalnızca örnek",
     "noneForSale": "Henüz satışta kullanıcı adı yok.",
     "charCount_one": "{{count}} karakter",
     "charCount_other": "{{count}} karakter",

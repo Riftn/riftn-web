@@ -26,7 +26,7 @@ import Settings2 from "@/components/ui/cut-icons/settings";
 import ArrowLeft from "@/components/ui/cut-icons/back";
 
 import { useImmersiveTablet } from '@/lib/feed-view-mode';
-import { FEED_TAB_ICON_SCALE, feedTabIconTransform, TEXT_FEED_TAB, feedTabsFor } from '@/constants/app.constants';
+import { FEED_TAB_ICON_SCALE, feedTabIconTransform, feedTabsFor } from '@/constants/app.constants';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { useShortsEnabled } from '@/contexts/ShortsEnabledContext';
 import { useAppTheme } from '@/contexts/ThemeContext';
@@ -149,6 +149,7 @@ export default function HomePage() {
   const queryClient = useQueryClient();
   const [searchParams, setSearchParams] = useSearchParams();
   const immersive = useImmersiveDesktop();
+  const [activityOpen, setActivityOpen] = useState(false);
   const [topicsHost, setTopicsHost] = useState<HTMLDivElement | null>(null);
   // The same strip stays mounted when the desktop guide folds away.
   const { isCollapsed: sidebarCollapsed } = useSidebarCollapse();
@@ -169,7 +170,8 @@ export default function HomePage() {
   // sheet's dimmed backdrop. Mobile slides it away; desktop drops it below
   // z-50 so every scrim dims it with the rest of the page.
   const anyOverlayOpen = useAnyOverlayOpen();
-  const [isMobile, setIsMobile] = useState(() => window.innerWidth < 1024);
+  const [narrow, setIsMobile] = useState(() => window.innerWidth < 1024);
+  const isMobile = islandTopBar ? !immersive : narrow;
   useEffect(() => {
     const check = () => setIsMobile(window.innerWidth < 1024);
     window.addEventListener('resize', check, { passive: true });
@@ -252,17 +254,15 @@ export default function HomePage() {
   const { shortsEnabled } = useShortsEnabled();
   const tablet = useImmersiveTablet();
   const isPhoneWidth = useIsMobile() && !tablet;
-  const feedTabs = useMemo(() => {
-    const tabs = feedTabsFor(isPhoneWidth, shortsEnabled);
-    return (immersive || tablet) && !isPhoneWidth ? [...tabs, TEXT_FEED_TAB] : tabs;
-  }, [immersive, tablet, isPhoneWidth, shortsEnabled]);
+  const feedTabs = useMemo(() => feedTabsFor(isPhoneWidth, shortsEnabled, islandTopBar),
+    [isPhoneWidth, shortsEnabled, islandTopBar]);
 
   // Immersive desktop keeps both Text and Videos after a resize.
   useEffect(() => {
     if (!islandTopBar && isPhoneWidth && activeTab === 'videos' && tabFromPathname(location.pathname) !== 'videos') setActiveTab('shorts');
-    else if (!immersive && !tablet && !isPhoneWidth && activeTab === 'text') setActiveTab('home');
+    else if (!islandTopBar && !isPhoneWidth && activeTab === 'text') setActiveTab('home');
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [immersive, tablet, isPhoneWidth, activeTab]);
+  }, [islandTopBar, isPhoneWidth, activeTab]);
 
   // If Shorts gets disabled while active, fall back to Home
   useEffect(() => {
@@ -1310,6 +1310,11 @@ export default function HomePage() {
 
                 );
               })}
+              {immersive && activeTab === 'home' && (
+                <button type="button" aria-expanded={activityOpen} onClick={() => setActivityOpen(open => !open)}>
+                  {t('nav.activity', { defaultValue: 'Activity' })}
+                </button>
+              )}
               {immersive && TOPIC_TABS.has(activeTab) && <div ref={setTopicsHost} className="im-topics" />}
             </div>
             {searchOpen && isFeedSearchTab(activeTab) && searchLens && (
@@ -1394,7 +1399,7 @@ export default function HomePage() {
             <Suspense fallback={<FeedBodySkeleton />}>
             {welcomeFocused && (!pageActive || location.pathname === '/') && !pinnedPostId && activeTab === 'home' ? (
               <CoveredFeedSkeleton count={sidebarCollapsed || immersive ? undefined : 3} />
-            ) : <MemoHomeFeed momentsAbove={momentsAbove} topicsHost={activeTab === 'home' ? topicsHost : null} scrollerVisible={pageActive && activeTab === 'home' && !searchOpen} active={deferredTab === 'home'} shuffleKey={refreshKey} isRefreshing={isRefreshing} showFilters={showHomeFilters && deferredTab === 'home'} pinnedPostId={pinnedPostId} filtersPortalRef={isCollapsed && globalFeedNav?.filtersPortalElement ? globalFeedNav.filtersPortalElement : homeFiltersRef} chipsPortalRef={isCollapsed && globalFeedNav?.chipsPortalElement ? globalFeedNav.chipsPortalElement : homeChipsRef} />}
+            ) : <MemoHomeFeed momentsAbove={momentsAbove} activityOpen={immersive ? activityOpen : undefined} topicsHost={activeTab === 'home' ? topicsHost : null} scrollerVisible={pageActive && activeTab === 'home' && !searchOpen} active={deferredTab === 'home'} shuffleKey={refreshKey} isRefreshing={isRefreshing} showFilters={showHomeFilters && deferredTab === 'home'} pinnedPostId={pinnedPostId} filtersPortalRef={isCollapsed && globalFeedNav?.filtersPortalElement ? globalFeedNav.filtersPortalElement : homeFiltersRef} chipsPortalRef={isCollapsed && globalFeedNav?.chipsPortalElement ? globalFeedNav.chipsPortalElement : homeChipsRef} />}
             </Suspense>
             )}
             </CachedPageActiveContext.Provider>

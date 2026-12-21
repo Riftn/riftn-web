@@ -9075,7 +9075,7 @@
     "forSaleCount_one": "{{count}} for sale",
     "forSaleCount_other": "{{count}} for sale",
     "noSearchMatch": "No handles for sale match that.",
-    "examplesOnly": "Examples only · @orbitfox · @mintwave",
+    "examplesHeading": "Examples only",
     "noneForSale": "No handles are for sale yet.",
     "charCount_one": "{{count}} char",
     "charCount_other": "{{count}} chars",
