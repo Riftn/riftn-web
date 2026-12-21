@@ -2300,7 +2300,7 @@ export function ShortsViewer({ dedicatedShorts, onBrowse, scrollerHeader, onFeed
                   // Hidden chrome is opacity-0, which still takes taps — kill
                   // pointer events too so a restore tap can't hit an invisible
                   // avatar / follow button on its way in.
-                  className={cn("px-4 pointer-events-auto", side && "mr-16 pr-1 [overflow-wrap:anywhere]", immersiveReel && side && isMobile && "mr-24", autoFade(inInfo), !isDescriptionExpanded && "touch-none", (showComments || chromeInert) && "pointer-events-none")}
+                  className={cn("px-4 pointer-events-auto", side && "mr-16 pr-1 [overflow-wrap:anywhere]", immersiveReel && side && isMobile && "mr-[4.5rem]", autoFade(inInfo), !isDescriptionExpanded && "touch-none", (showComments || chromeInert) && "pointer-events-none")}
                   onTouchStart={handleOverlayGestureTouchStart}
                   onTouchEnd={handleOverlayGestureTouchEnd}
                   onTouchCancel={() => { overlaySwipeStartY.current = null; overlaySwipeStartX.current = null; }}

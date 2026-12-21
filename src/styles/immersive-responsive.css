@@ -335,7 +335,7 @@ html[data-theme='immersive'] {
   [data-im-reel] [data-scroller-rail] > [data-scroller-tip] { order: 1; }
   [data-im-reel] [data-scroller-rail] > [data-shorts-info] { order: 2; }
   [data-im-reel=phone] [data-shorts-actions][data-scroller-rail] {
-    right: max(36px, env(safe-area-inset-right)); width: 52px;
+    right: max(12px, env(safe-area-inset-right)); width: 52px;
   }
   [data-im-reel=phone] div:has(> [data-shorts-seek-slot]) { padding-bottom: max(4px, env(safe-area-inset-bottom)); }
   [data-im-reel=phone] div:has(> [data-shorts-seek-slot]) [data-scroller-rail] { bottom: 56px; max-height: calc(100dvh - 220px); }
