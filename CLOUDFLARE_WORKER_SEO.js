@@ -7,6 +7,7 @@ import { localizePublicChrome, localizeStructuredData } from './server/public-pa
 import { handleWorkReceipt } from './server/work-receipts.ts';
 import { handleEditorPresence } from './server/editor-presence.ts';
 import { inviteImageUrl, resolveInviteProfile } from './server/invite-share-card.js';
+import { passStyle, backgroundId, withPass } from './src/lib/guestPass.ts';
 import { stageShareImageUrl } from './server/stage-share-card.js';
 import { entityShareImageUrl } from './server/entity-share-card.js';
 import { publicThreadAllowed, applyPostShareImage, applyProfileShareImage, postShareImageUrl, profileShareImageUrl } from './server/post-share-card.js';
@@ -3270,7 +3271,15 @@ export async function refreshReferralCard(html, pathname, requestUrl) {
   const code = match[1].toUpperCase();
   const profile = await resolveInviteProfile(code, supabaseRows, fetchAccountInfo);
   if (profile === undefined) return html;
-  const image = profile ? inviteImageUrl(code, inviteCardTag(JSON.stringify(profile))) : shareImage('fallback');
+  const params = new URL(requestUrl || pathname, APP_URL).searchParams;
+  const requestedPass = params.get('pass');
+  const background = backgroundId(params.get('bg'));
+  const design = passStyle(requestedPass);
+  const styled = requestedPass || background !== 'cover';
+  const baseImage = profile ? inviteImageUrl(code, inviteCardTag(JSON.stringify([
+    profile.id, profile.name, profile.username, profile.avatar, profile.banner, design, background,
+  ]))) : shareImage('fallback');
+  const image = profile && styled ? withPass(baseImage, design, background) : baseImage;
   let out = html.replace(/https:\/\/[^"'<\s]+\/functions\/v1\/affiliate-share-image\?[^"'<\s]+/g, () => image);
   const title = profile ? profile.name + ' invited you to Riftn' : 'Join Riftn';
   const old = out.match(/property="og:title" content="([^"]*? invited you to Riftn[^"]*)"/)?.[1];
@@ -3286,8 +3295,12 @@ export async function refreshReferralCard(html, pathname, requestUrl) {
   try {
     linkTag = (new URL(requestUrl).searchParams.get('n') || '').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 12);
   } catch { /* no tag */ }
-  if (linkTag) {
-    out = out.split(`"${APP_URL}/r/${code}"`).join(`"${APP_URL}/r/${code}?n=${linkTag}"`);
+  if (linkTag || styled) {
+    const query = new URLSearchParams();
+    if (linkTag) query.set('n', linkTag);
+    if (requestedPass) query.set('pass', design);
+    if (background !== 'cover') query.set('bg', background);
+    out = out.split(`"${APP_URL}/r/${code}"`).join(`"${APP_URL}/r/${code}?${query}"`);
   }
   return out;
 }
@@ -8851,7 +8864,7 @@ async function handleRequest(request, env, ctx) {
   const guestPass = pathname.match(/^\/_og\/invite\/v1\/([a-z0-9_-]{3,40})\/(wide|square|story|welcome)\.png$/i);
   if (guestPass) {
     const { handleInviteImage } = await import('./server/invite-share-image.js');
-    return handleInviteImage(request, env, ctx, guestPass[1].toUpperCase(), guestPass[2].toLowerCase(), supabaseRows, fetchAccountInfo);
+    return handleInviteImage(request, env, ctx, guestPass[1].toUpperCase(), guestPass[2].toLowerCase(), supabaseRows, fetchAccountInfo, fetchShareBadgePrice);
   }
   const textPostCard = pathname.match(/^\/_og\/post\/v(?:1|2|3|4|5|6|7|8)\/([1-9]\d{0,14})\.png$/);
   if (textPostCard) {

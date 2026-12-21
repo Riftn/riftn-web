@@ -14,6 +14,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { isValidAffiliateCode, setAffiliateRef, recordAffiliateClick, recordAffiliateCtaClick, getPersistedViewerAddress } from "@/lib/affiliateRef";
 import { resolveDeepLinkTarget } from "@/lib/affiliateDeepLink";
 import { getAffiliateShareImageUrl } from "@/lib/affiliateShareImage";
+import { passStyle, withPass, backgroundId } from "@/lib/guestPass";
 import { DEFAULT_AFFILIATE_LANDING, ownLandingCtaLabel, ownLandingHeadline, ownLandingMessage, parseLandingCtas, withAffiliateRef, type AffiliateLandingCustomization } from "@/lib/affiliate";
 import { API_ORIGIN } from '@/lib/api/api-origin';
 import { APP_STORE_URL, GOOGLE_PLAY_URL } from '@/lib/desktop-app';
@@ -41,11 +42,13 @@ export default function ReferralLanding() {
   const [landing, setLanding] = useState<AffiliateLandingCustomization>(DEFAULT_AFFILIATE_LANDING);
   const [hasCustomHeadline, setHasCustomHeadline] = useState(false);
 
-  const ogImage = getAffiliateShareImageUrl(code);
-  const baseShareImage = getAffiliateShareImageUrl(code, "welcome");
+  const design = passStyle(new URLSearchParams(search).get("pass"));
+  const background = backgroundId(new URLSearchParams(search).get("bg"));
+  const ogImage = withPass(getAffiliateShareImageUrl(code), design, background);
+  const baseShareImage = withPass(getAffiliateShareImageUrl(code, "welcome"), design, background);
   const shareImage = imgRetry > 0 ? `${baseShareImage}&r=${imgRetry}` : baseShareImage;
   const pageUrl = `${SITE}/r/${code}`;
-  const shareUrl = subId ? `${pageUrl}?sub=${encodeURIComponent(subId)}` : pageUrl;
+  const shareUrl = withPass(subId ? `${pageUrl}?sub=${encodeURIComponent(subId)}` : pageUrl, design, background);
   const ctaUrl = withAffiliateRef("/app", code, subId);
 
   // On a phone without the app, send people to their store with the invite

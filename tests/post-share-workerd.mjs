@@ -25,7 +25,8 @@ const mf = new Miniflare(convertV4MiniflareOptions({
   durableObjects: { EDITOR_PRESENCE: { className: 'EditorPresenceRoom', useSQLite: true } },
   serviceBindings: { ASSETS: request => {
     const path = decodeURIComponent(new URL(request.url).pathname);
-    assert.ok(['/brand-kit/font/manrope-500.ttf', '/brand-kit/font/manrope-700.ttf', '/brand-kit/font/mono.ttf', '/brand-kit/brand/riftn-logo-white.png', '/brand-kit/bg/bg-12.jpg', '/brand-kit/bg/bg-10.jpg', '/og/riftn-share.png'].includes(path) || /^\/brand\/share-badges\/[a-z-]+\.png$/.test(path));
+    assert.ok(['/brand-kit/font/manrope-500.ttf', '/brand-kit/font/manrope-700.ttf', '/brand-kit/font/mono.ttf', '/brand-kit/brand/riftn-logo-white.png', '/brand-kit/bg/bg-12.jpg', '/brand-kit/bg/bg-10.jpg', '/og/riftn-share.png',
+      '/brand-kit/bg/many.png', '/brand-kit/bg/legion.png', '/brand-kit/brand/mark-white.png'].includes(path) || /^\/brand\/share-badges\/[a-z-]+\.png$/.test(path));
     return new WorkerResponse(readFileSync(new URL(`../public${path}`, import.meta.url)), { headers: { 'Content-Type': path.endsWith('.png') ? 'image/png' : path.endsWith('.jpg') ? 'image/jpeg' : 'font/ttf' } });
   } },
   outboundService: request => {
@@ -33,6 +34,8 @@ const mf = new Miniflare(convertV4MiniflareOptions({
     const pathname = new URL(request.url).pathname;
     const json = value => new WorkerResponse(JSON.stringify(value), { headers: { 'Content-Type': 'application/json' } });
     if (pathname === '/functions/v1/get-dhb-price') return json({ prices: { DHB: .001 } });
+    if (pathname === '/rest/v1/affiliate_codes') return json([{ owner_address: profile.address }]);
+    if (pathname === '/api/account_info/' + profile.address) return json({ result: profile });
     if (pathname === '/rest/v1/new_members') {
       assert.equal(request.headers.get('x-wallet-address'), null, 'roster read must respect anonymous opt-outs');
       return json(newMember ? [{ joined_at: new Date().toISOString() }] : []);
@@ -86,6 +89,34 @@ try {
   assert.equal(png.readUInt32BE(20), 630);
   mkdirSync('post-card-checks', { recursive: true });
   writeFileSync('post-card-checks/worker-post.png', png);
+  const passes = new Set();
+  for (const style of ['black-tie', 'steel', 'cut', 'portal', 'engraved', 'frequency', 'spine', 'finder', 'box-office', 'echo']) {
+    const pass = await dispatch('https://dehub.io/_og/invite/v1/EXAMPLE1/wide.png?pass=' + style);
+    assert.equal(pass.status, 200);
+    assert.equal(pass.headers.get('Content-Type'), 'image/png');
+    const invite = Buffer.from(await pass.arrayBuffer());
+    assert.equal(invite.readUInt32BE(16), 1200);
+    assert.equal(invite.readUInt32BE(20), 630);
+    passes.add(invite.toString('base64'));
+    writeFileSync('post-card-checks/pass-' + style + '.png', invite);
+  }
+  assert.equal(passes.size, 10, 'styles must not collide in the image cache');
+  const backgrounds = new Set();
+  for (const bg of ['many', 'legion', 'ascii', 'rift', 'vortex', 'sound', 'reactor', 'shatterfall', 'warp', 'phase']) {
+    const response = await dispatch('https://dehub.io/_og/invite/v1/EXAMPLE1/wide.png?pass=steel&bg=' + bg);
+    assert.equal(response.status, 200);
+    const art = Buffer.from(await response.arrayBuffer());
+    assert.equal(art.readUInt32BE(16), 1200);
+    assert.equal(art.readUInt32BE(20), 630);
+    backgrounds.add(art.toString('base64'));
+    writeFileSync('post-card-checks/background-' + bg + '.png', art);
+  }
+  assert.equal(backgrounds.size, 10);
+  for (const layout of ['square', 'story', 'welcome']) {
+    const response = await dispatch('https://dehub.io/_og/invite/v1/EXAMPLE1/' + layout + '.png?pass=echo&bg=many');
+    assert.equal(response.status, 200);
+    writeFileSync('post-card-checks/many-' + layout + '.png', Buffer.from(await response.arrayBuffer()));
+  }
   const head = await dispatch(url, { method: 'HEAD' });
   assert.equal(head.status, 200);
   assert.equal((await head.arrayBuffer()).byteLength, 0);
