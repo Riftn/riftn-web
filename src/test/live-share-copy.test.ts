@@ -63,13 +63,21 @@ describe('live share copy', () => {
     const copy = liveShareCopy(replay, 'pureglo')!;
     expect(copy.state).toBe('replay');
     expect(copy.title).toBe("pureglo's Live Replay · 19 Nov 2026 | Riftn");
-    expect(copy.description).toBe("Watch pureglo's live replay on Riftn. Streamed on 19 Nov 2026.");
+    expect(copy.description).toContain("Watch pureglo's live replay on Riftn. Streamed on 19 Nov 2026. The broadcast lasted 238 minutes.");
+    expect(copy.description.length).toBeGreaterThanOrEqual(100);
+    expect(copy.description).not.toContain('s-1.mp4');
+  });
+
+  it('omits unavailable durations and never promises another recording', () => {
+    const copy = liveShareCopy({ ...replay, stream: { ...replay.stream, endedAt: '' } }, 'glo')!;
+    expect(copy.description).not.toContain('lasted');
+    expect(copy.description).toContain('Follow the creator');
   });
 
   it('keeps a stream title the streamer chose', () => {
     const copy = liveShareCopy({ ...replay, name: 'Late night ranked' }, 'pureglo')!;
     expect(copy.title).toBe("Late night ranked · pureglo | Riftn Replay");
-    expect(copy.description).toBe(`Watch pureglo's live replay on Riftn: "Late night ranked". Streamed on 19 Nov 2026.`);
+    expect(copy.description).toBe(`Watch pureglo's live replay on Riftn: "Late night ranked". Streamed on 19 Nov 2026. The broadcast lasted 238 minutes.`);
   });
 
   it('says the stream happened when no replay was kept', () => {
