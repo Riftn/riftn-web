@@ -107,6 +107,14 @@ export default function JackpotPage() {
   const searched = useJackpotPeople(query.trim());
   const [shown, setShown] = useState(20);
   const [confirming, setConfirming] = useState(false);
+  const confirmationRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!confirming) return;
+    const panel = confirmationRef.current;
+    panel?.focus({ preventScroll: true });
+    panel?.scrollIntoView?.({ block: 'center', behavior: 'instant' });
+  }, [confirming]);
+
   const treeSection = useRef<HTMLDivElement>(null);
   const [inviting, setInviting] = useState(false);
   const enter = useEnterJackpot();
@@ -217,6 +225,7 @@ export default function JackpotPage() {
     }
     if (data.you?.reason === 'KIDS') return <p className="text-[13px] text-white/80">{tx('kids')}</p>;
     if (data.you?.reason) return <p className="text-[13px] text-white/80">{tx('notEligible')}</p>;
+    if (confirming) return null;
     return (
       <KitButton className="w-full" onClick={() => setConfirming(true)} data-jackpot-enter>
         <span className="inline-flex items-center gap-1.5">{tx('enter')} · <DhbAmount amount={entryText} /></span>
@@ -312,25 +321,27 @@ export default function JackpotPage() {
         </section>
 
         {confirming && open && !data?.you?.entered ? (
-          <PageSection title={tx('confirmTitle')} className="mt-3" data-jackpot-confirm>
-            <p className="text-[13px] leading-snug opacity-80">{tx('confirmBody')}</p>
-            <div className="mt-3 flex items-center justify-between gap-3 text-[14px]">
-              <span className="opacity-75">{tx('yourBalance')}</span>
-              <DhbAmount amount={formatTokens(data?.you?.balance ?? '0', lang)} className="font-semibold" />
-            </div>
-            {short ? (
-              <div className="mt-3 flex items-center justify-between gap-3">
-                <span className="text-[13px] font-semibold">{tx('notEnough', { amount: entryText })}</span>
-                <KitButton variant="quiet" onClick={() => navigate('/app/wallet')}>{tx('getTokens')}</KitButton>
+          <div ref={confirmationRef} tabIndex={-1}>
+            <PageSection title={tx('confirmTitle')} className="mt-3" data-jackpot-confirm>
+              <p className="text-[13px] leading-snug opacity-80">{tx('confirmBody')}</p>
+              <div className="mt-3 flex items-center justify-between gap-3 text-[14px]">
+                <span className="opacity-75">{tx('yourBalance')}</span>
+                <DhbAmount amount={formatTokens(data?.you?.balance ?? '0', lang)} className="font-semibold" />
               </div>
-            ) : null}
-            <div className="mt-3 grid grid-cols-2 gap-2">
-              <KitButton variant="quiet" onClick={() => setConfirming(false)}>{tx('cancel')}</KitButton>
-              <KitButton onClick={doEnter} disabled={enter.isPending || short}>
-                {enter.isPending ? tx('entering') : <span className="inline-flex items-center gap-1.5">{tx('pay')} · <DhbAmount amount={entryText} /></span>}
-              </KitButton>
-            </div>
-          </PageSection>
+              {short ? (
+                <div className="mt-3 flex items-center justify-between gap-3">
+                  <span className="text-[13px] font-semibold">{tx('notEnough', { amount: entryText })}</span>
+                  <KitButton variant="quiet" onClick={() => navigate('/app/wallet')}>{tx('getTokens')}</KitButton>
+                </div>
+              ) : null}
+              <div className="mt-3 grid grid-cols-2 gap-2">
+                <KitButton variant="quiet" onClick={() => setConfirming(false)}>{tx('cancel')}</KitButton>
+                <KitButton onClick={doEnter} disabled={enter.isPending || short}>
+                  {enter.isPending ? tx('entering') : <span className="inline-flex items-center gap-1.5">{tx('pay')} · <DhbAmount amount={entryText} /></span>}
+                </KitButton>
+              </div>
+            </PageSection>
+          </div>
         ) : null}
 
         {inviting && open && isAuthenticated ? <JackpotInvite onClose={() => setInviting(false)} /> : null}
