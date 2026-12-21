@@ -5,11 +5,12 @@ import { useTranslation as _useCopy } from 'react-i18next';
  * Header with banner/avatar, member-filtered feed, members tab, about tab, chat tab.
  */
 
-import { lazy, Suspense, useState, useMemo, useEffect } from 'react';
+import { lazy, Suspense, useState, useMemo, useEffect, useContext } from 'react';
+import { CachedPageActiveContext } from '@/contexts/CachedPageActiveContext';
+import { useHoldBottomNav } from '@/lib/bottom-nav-hold';
 import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import Users from "@/components/ui/cut-icons/communities";
 
-import ArrowLeft from "@/components/ui/cut-icons/back";
 
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/contexts/AuthContext';
@@ -24,6 +25,9 @@ import { publicRoom } from '@/lib/community-sessions';
 import { communityKindOf, entryPriceOf, isPublicChatCommunity, payCommunityEntry } from '@/lib/community-kinds';
 import { adminErrorMessage } from '@/hooks/use-community-admin';
 import { CommunityHeader } from '@/components/app/communities/CommunityHeader';
+import { CommunityTopBar } from '@/components/app/communities/CommunityTopBar';
+import { CommunitySidePanel } from '@/components/app/communities/CommunitySidePanel';
+import '@/styles/community-club.css';
 import { CommunityFeed } from '@/components/app/communities/CommunityFeed';
 import { AddExistingPost } from '@/components/app/communities/AddExistingPost';
 import { CommunityMembers } from '@/components/app/communities/CommunityMembers';
@@ -43,6 +47,22 @@ const LazyEarnNftStrip = lazy(() => import('@/components/app/earn/EarnNft'));
 
 type Tab = CommunityTab;
 
+/** Side panel shows once the page itself is at least this wide. */
+const WIDE_CLUB_PX = 1040;
+
+function useWideClub(el: HTMLElement | null): boolean {
+  const [wide, setWide] = useState(false);
+  useEffect(() => {
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    const read = () => setWide(el.getBoundingClientRect().width >= WIDE_CLUB_PX);
+    read();
+    const ro = new ResizeObserver(read);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [el]);
+  return wide;
+}
+
 export default function CommunityPage() {
   const { t: _copy } = _useCopy();
   const { slug } = useParams<{ slug: string }>();
@@ -57,6 +77,13 @@ export default function CommunityPage() {
   // mount on first activation and then stay mounted CSS-hidden as before.
   const [visitedTabs, setVisitedTabs] = useState<Set<Tab>>(() => new Set<Tab>(['posts', initialTab]));
   const [manageOpen, setManageOpen] = useState(false);
+  // Desktop: the side panel mounts, and the chat's call/search buttons move up into the top bar.
+  // Wide = room for chat plus the 340px side panel (Immersive desktop, big
+  // screens). Narrower desktops (System with its right rail) and phones keep
+  // one column and show the info card on top of About instead.
+  const [clubEl, setClubEl] = useState<HTMLDivElement | null>(null);
+  const wide = useWideClub(clubEl);
+  const [toolbarHost, setToolbarHost] = useState<HTMLDivElement | null>(null);
   const activateTab = (next: Tab) => {
     setTab(next);
     setVisitedTabs(prev => (prev.has(next) ? prev : new Set(prev).add(next)));
@@ -106,6 +133,11 @@ export default function CommunityPage() {
   useEffect(() => {
     if (askedManage && abilities.canManage) setManageOpen(true);
   }, [askedManage, abilities.canManage]);
+
+  // Chat fills the phone screen with its own box (or Join bar) at the bottom,
+  // so the phone bottom bar stands down on the Chat tab for visitors too.
+  const pageOnScreen = useContext(CachedPageActiveContext);
+  useHoldBottomNav(tab === 'chat' && !!community && pageOnScreen);
 
   if (isLoading) {
     return (
@@ -188,166 +220,201 @@ export default function CommunityPage() {
     }
   };
 
+  const chatTab = tab === 'chat';
+  const tabs: { key: Tab; label: string }[] = [
+    { key: 'posts', label: t('communities.posts') },
+    { key: 'chat', label: t('communities.chatTab') },
+    { key: 'events', label: _copy("copy.8d14f6e72de8", { defaultValue: "Events" }) },
+    { key: 'members', label: t('communities.membersLabel') },
+    { key: 'about', label: t('communities.about') },
+  ];
+  // Groups and channels are chats first, so Chat leads their tab row.
+  if (kind !== 'community') tabs.unshift(tabs.splice(1, 1)[0]);
+  const infoCard = (
+    <CommunityHeader
+      community={community}
+      canEdit={abilities.can('change_info')}
+      onOpenAbout={() => activateTab('about')}
+    />
+  );
+  const locked = community.is_private && !isMember;
+
   return (
-    <div className="max-w-2xl mx-auto">
+    // Club layout: one slim top bar, the tab row, then the tab filling the rest
+    // of the screen. Desktop adds the info side panel on the right. Chat always
+    // fills the screen exactly, so its box sits at the bottom like Messages.
+    <div
+      ref={setClubEl}
+      data-community-club
+      data-community-tab={tab}
+      data-wide={wide || undefined}
+      className={cn('flex w-full lg:h-[calc(100dvh-var(--app-top-bar,0px))]', chatTab && 'max-lg:h-[calc(100dvh-var(--app-top-bar,0px))]')}
+    >
       <SEOHead
         title={_copy("copy.62918f8e0390", { defaultValue: "{{value1}} - Riftn Community", value1: community.name })}
         description={community.description || _copy("copy.2dc2e3027208", { defaultValue: "Join {{value1}} on Riftn", value1: community.name })}
       />
 
-      <button
-        onClick={() => navigate('/app/communities')}
-        className="flex items-center gap-1.5 px-3 pt-3 text-sm text-zinc-500 hover:text-white transition-colors"
-      >
-        <ArrowLeft className="w-4 h-4" />
-        {t('communities.backToCommunities')}
-      </button>
-
-      <CommunityHeader
-        community={community}
-        preferences={preferences}
-        onOpenAbout={kind === 'group' ? () => activateTab('about') : undefined}
-        isMember={isMember}
-        isPendingMember={isPendingMember}
-        membershipLoading={membershipLoading}
-        isOwner={abilities.isOwner}
-        canEdit={abilities.can('change_info')}
-        canManage={abilities.canManage}
-        canInvite={!isMember || abilities.can('add_members')}
-        onManage={() => setManageOpen(true)}
-        isPending={checkingHolder || joinMutation.isPending || leaveMutation.isPending}
-        onJoinLeave={handleJoinLeave}
-        autoInvite={autoInvite}
-      />
-
-      <Suspense fallback={null}>
-        <LazyEarnNftStrip action="join_community" targetId={community.id} refreshKey={isMember} className="px-3" />
-      </Suspense>
-
-      {abilities.canManage && (
-        <CommunityManageSheet
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+        <CommunityTopBar
           community={community}
-          membership={membership}
-          open={manageOpen}
-          onOpenChange={setManageOpen}
-          initialTab={askedManage}
+          preferences={preferences}
+          onOpenInfo={() => activateTab('about')}
+          isMember={isMember}
+          isPendingMember={isPendingMember}
+          membershipLoading={membershipLoading}
+          isOwner={abilities.isOwner}
+          canManage={abilities.canManage}
+          canInvite={!isMember || abilities.can('add_members')}
+          onManage={() => setManageOpen(true)}
+          isPending={checkingHolder || joinMutation.isPending || leaveMutation.isPending}
+          onJoinLeave={handleJoinLeave}
+          autoInvite={autoInvite}
+          toolbarSlotRef={wide ? setToolbarHost : undefined}
         />
-      )}
 
-      {/* Tabs */}
-      <div className="flex border-b border-white/[0.08] px-3">
-        {([
-          { key: 'posts' as Tab, label: t('communities.posts') },
-          { key: 'chat' as Tab, label: t('communities.chatTab') },
-          { key: 'events' as Tab, label: _copy("copy.8d14f6e72de8", { defaultValue: "Events" }) },
-          { key: 'members' as Tab, label: t('communities.membersLabel') },
-          { key: 'about' as Tab, label: t('communities.about') },
-        ]).map(tItem => (
-          <button
-            key={tItem.key}
-            onClick={() => activateTab(tItem.key)}
-            className={cn(
-              'relative px-4 py-3 text-sm font-medium transition-colors border-b-2 -mb-[1px] whitespace-nowrap',
-              tab === tItem.key
-                ? 'text-white border-white'
-                : 'text-zinc-500 border-transparent hover:text-white'
-            )}
-          >
-            {tItem.label}
-            {'badge' in tItem && (tItem as any).badge > 0 && (
-              <span data-unread-chip className="absolute top-1.5 -right-0.5 min-w-[18px] h-[18px] px-1 flex items-center justify-center bg-red-500 text-white text-[10px] font-bold rounded-full leading-none">
-                {(tItem as any).badge > 99 ? '99+' : (tItem as any).badge}
-              </span>
-            )}
-          </button>
-        ))}
-      </div>
-
-      <div className="px-3 py-4">
-        {community.is_private && !isMember && membershipLoading ? null : community.is_private && !isMember ? (
-          <CommunityTabEmptyState tab={tab} isPendingApproval={isPendingMember} />
-        ) : (
-          <>
-            <div className={tab === 'posts' ? '' : 'hidden'}>
-              {walletAddress && abilities.can('send_messages') && abilities.can('embed_links') && (
-                <AddExistingPost communityId={community.id} wallet={walletAddress} />
-              )}
-              <CommunityFeed
-                communityId={community.id}
-                wallet={walletAddress}
-                canModerate={abilities.can('delete_messages')}
-                communitySlug={community.slug}
-                memberAddresses={memberAddresses}
-                isMember={isMember}
-                tickerSymbol={community.ticker_symbol}
-                tickerContractAddress={community.ticker_contract_address}
-                tickerChainId={community.ticker_chain_id}
-                tickerPairAddress={community.ticker_pair_address}
-              />
-            </div>
-            {visitedTabs.has('chat') && (
-              <div className={tab === 'chat' ? '' : 'hidden'}>
-                {isPublicChatCommunity(community.id) ? (
-                  // The official Riftn community's chat is Public Chat.
-                  <div data-community-public-chat style={{ height: 'calc(100vh - 340px)', minHeight: '300px' }}>
-                    <PublicChat embedded onBack={() => activateTab('posts')} />
-                  </div>
-                ) : (
-                <CommunityChat
-                  active={tab === 'chat'}
-                  communityId={community.id}
-                  community={community}
-                  membership={membership}
-                  isMember={isMember}
-                  membershipLoading={membershipLoading}
-                  onJoin={handleJoinLeave}
-                  joining={joinMutation.isPending || checkingHolder}
-                />
-                )}
-              </div>
-            )}
-            {visitedTabs.has('events') && (
-              <div className={tab === 'events' ? '' : 'hidden'}>
-                <CommunityEvents
-                  communityId={community.id}
-                  allowExport={publicRoom(community)}
-                  canCreate={abilities.can('create_events')}
-                />
-              </div>
-            )}
-            {visitedTabs.has('members') && (
-              <div className={tab === 'members' ? '' : 'hidden'}>
-                <CommunityMembers
-                  showPresence={tab === 'members' && kind === 'group'}
-                  members={members}
-                  community={community}
-                  membership={membership}
-                  onManage={() => setManageOpen(true)}
-                />
-              </div>
-            )}
-            {visitedTabs.has('about') && (
-              <div className={tab === 'about' ? '' : 'hidden'}>
-                <CommunityAbout community={community} canManageSettings={abilities.canManageSettings} />
-                {kind === 'group' && walletAddress && (isMember || abilities.isOwner) && !isPublicChatCommunity(community.id) && (
-                  <label className="mt-5 flex cursor-pointer items-center justify-between gap-3 rounded-xl border border-white/10 p-3.5">
-                    <span className="text-sm font-medium text-white">
-                      {t('communities.muteChat')}
-                      <span className="mt-0.5 block text-xs font-normal text-zinc-400">
-                        {t(chatMuted ? 'communities.unmuteChatHint' : 'communities.muteChatHint')}
-                      </span>
-                    </span>
-                    <Switch
-                      checked={chatMuted}
-                      onCheckedChange={muted => void preferences.update(chatId, { mutedUntil: muted ? 'forever' : null })}
-                    />
-                  </label>
-                )}
-              </div>
-            )}
-          </>
+        {abilities.canManage && (
+          <CommunityManageSheet
+            community={community}
+            membership={membership}
+            open={manageOpen}
+            onOpenChange={setManageOpen}
+            initialTab={askedManage}
+          />
         )}
+
+        {/* Tabs */}
+        <div data-community-tabs className="flex shrink-0 gap-1 overflow-x-auto border-b border-white/[0.08] px-1 [scrollbar-width:none] lg:px-3">
+          {tabs.map(tItem => (
+            <button
+              key={tItem.key}
+              onClick={() => activateTab(tItem.key)}
+              data-active={tab === tItem.key || undefined}
+              className={cn(
+                'relative h-11 shrink-0 whitespace-nowrap px-3 text-sm font-semibold transition-colors',
+                tab === tItem.key ? 'text-white' : 'text-zinc-500 [@media(hover:hover)]:hover:text-white'
+              )}
+            >
+              {tItem.label}
+              <span
+                aria-hidden
+                className={cn(
+                  'absolute inset-x-3 -bottom-px h-0.5 rounded-full bg-white transition-opacity duration-200',
+                  tab === tItem.key ? 'opacity-100' : 'opacity-0'
+                )}
+              />
+            </button>
+          ))}
+        </div>
+
+        <div
+          data-community-body
+          className={cn('min-h-0 flex-1', chatTab ? 'flex flex-col' : 'overflow-y-auto px-3 py-4 lg:px-4')}
+        >
+          {community.is_private && !isMember && membershipLoading ? null : locked ? (
+            <>
+              {tab === 'about' && !wide && <div className="-mx-3 -mt-4">{infoCard}</div>}
+              <CommunityTabEmptyState tab={tab} isPendingApproval={isPendingMember} />
+            </>
+          ) : (
+            <>
+              <div className={tab === 'posts' ? '' : 'hidden'}>
+                <Suspense fallback={null}>
+                  <LazyEarnNftStrip action="join_community" targetId={community.id} refreshKey={isMember} className="mb-3" />
+                </Suspense>
+                {walletAddress && abilities.can('send_messages') && abilities.can('embed_links') && (
+                  <AddExistingPost communityId={community.id} wallet={walletAddress} />
+                )}
+                <CommunityFeed
+                  communityId={community.id}
+                  wallet={walletAddress}
+                  canModerate={abilities.can('delete_messages')}
+                  communitySlug={community.slug}
+                  memberAddresses={memberAddresses}
+                  isMember={isMember}
+                  tickerSymbol={community.ticker_symbol}
+                  tickerContractAddress={community.ticker_contract_address}
+                  tickerChainId={community.ticker_chain_id}
+                  tickerPairAddress={community.ticker_pair_address}
+                />
+              </div>
+              {visitedTabs.has('chat') && (
+                <div className={chatTab ? 'flex min-h-0 flex-1 flex-col' : 'hidden'}>
+                  {isPublicChatCommunity(community.id) ? (
+                    // The official Riftn community's chat is Public Chat.
+                    <div data-community-public-chat className="min-h-0 flex-1">
+                      <PublicChat embedded onBack={() => activateTab('posts')} />
+                    </div>
+                  ) : (
+                  <CommunityChat
+                    fill
+                    toolbarHost={wide ? toolbarHost : null}
+                    active={chatTab}
+                    communityId={community.id}
+                    community={community}
+                    membership={membership}
+                    isMember={isMember}
+                    membershipLoading={membershipLoading}
+                    onJoin={handleJoinLeave}
+                    joining={joinMutation.isPending || checkingHolder}
+                  />
+                  )}
+                </div>
+              )}
+              {visitedTabs.has('events') && (
+                <div className={tab === 'events' ? '' : 'hidden'}>
+                  <CommunityEvents
+                    communityId={community.id}
+                    allowExport={publicRoom(community)}
+                    canCreate={abilities.can('create_events')}
+                  />
+                </div>
+              )}
+              {visitedTabs.has('members') && (
+                <div className={tab === 'members' ? '' : 'hidden'}>
+                  <CommunityMembers
+                    showPresence={tab === 'members' && kind === 'group'}
+                    members={members}
+                    community={community}
+                    membership={membership}
+                    onManage={() => setManageOpen(true)}
+                  />
+                </div>
+              )}
+              {visitedTabs.has('about') && (
+                <div className={tab === 'about' ? '' : 'hidden'}>
+                  {!wide && <div className="-mx-3 -mt-4 mb-2">{infoCard}</div>}
+                  <CommunityAbout community={community} canManageSettings={abilities.canManageSettings} />
+                  {kind === 'group' && walletAddress && (isMember || abilities.isOwner) && !isPublicChatCommunity(community.id) && (
+                    <label className="mt-5 flex cursor-pointer items-center justify-between gap-3 rounded-xl border border-white/10 p-3.5">
+                      <span className="text-sm font-medium text-white">
+                        {t('communities.muteChat')}
+                        <span className="mt-0.5 block text-xs font-normal text-zinc-400">
+                          {t(chatMuted ? 'communities.unmuteChatHint' : 'communities.muteChatHint')}
+                        </span>
+                      </span>
+                      <Switch
+                        checked={chatMuted}
+                        onCheckedChange={muted => void preferences.update(chatId, { mutedUntil: muted ? 'forever' : null })}
+                      />
+                    </label>
+                  )}
+                </div>
+              )}
+            </>
+          )}
+        </div>
       </div>
+
+      {wide && (
+      <CommunitySidePanel
+        community={community}
+        members={members}
+        card={infoCard}
+        onOpenEvents={() => activateTab('events')}
+        onOpenMembers={() => activateTab('members')}
+      />
+      )}
     </div>
   );
 }

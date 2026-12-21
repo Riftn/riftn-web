@@ -5375,6 +5375,13 @@
     "statsLoadFailed": "تعذر تحميل إحصائيات الستيكينغ"
   },
   "communities": {
+    "club": {
+      "more": "المزيد",
+      "nextEvent": "الحدث القادم",
+      "people": "الأشخاص",
+      "seeAll": "عرض الكل {{value}}",
+      "going": "{{value}} سيحضرون"
+    },
     "muteChat": "كتم",
     "mutedChat": "مكتوم",
     "muteChatHint": "إيقاف تنبيهات دردشة هذا المجتمع. يمكنك قراءتها دائمًا",

@@ -5540,6 +5540,13 @@
     "statsLoadFailed": "Kon stakingstatistieken niet laden"
   },
   "communities": {
+    "club": {
+      "more": "Meer",
+      "nextEvent": "Volgend evenement",
+      "people": "Mensen",
+      "seeAll": "Alle {{value}} bekijken",
+      "going": "{{value}} gaan"
+    },
     "muteChat": "Dempen",
     "mutedChat": "Gedempt",
     "muteChatHint": "Geen meldingen meer van de chat van deze community. Je kunt hem nog steeds lezen",

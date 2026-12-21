@@ -5355,6 +5355,13 @@
     "statsLoadFailed": "Impossible de charger les statistiques de staking"
   },
   "communities": {
+    "club": {
+      "more": "Plus",
+      "nextEvent": "Prochain événement",
+      "people": "Membres",
+      "seeAll": "Tout voir ({{value}})",
+      "going": "{{value}} participants"
+    },
     "muteChat": "Couper",
     "mutedChat": "Coupé",
     "muteChatHint": "Ne plus recevoir d'alertes du chat de cette communauté. Vous pouvez toujours le lire",

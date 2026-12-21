@@ -1,3 +1,4 @@
+import { createPortal } from 'react-dom';
 import { outsideImage } from '@/lib/outside-image';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useHoldBottomNav } from '@/lib/bottom-nav-hold';
@@ -263,12 +264,14 @@ interface CommunityChatProps {
   onLeave?: () => void;
   /** The parent shows "Araf is typing…" under the chat's name, so the chat itself doesn't. */
   typingInHeader?: boolean;
+  /** The page's top bar slot: call, search, text size and + sit there instead of a row of their own (community page). */
+  toolbarHost?: HTMLElement | null;
 }
 
 /** History pages (50 lines each) a chat may pull in at open to reach where you left off. */
 const MAX_READ_SPOT_PAGES = 10;
 
-export function CommunityChat({ communityId, community, membership, isMember, membershipLoading = false, active = true, onJoin, joining, fill = false, onLeave, typingInHeader = false }: CommunityChatProps) {
+export function CommunityChat({ communityId, community, membership, isMember, membershipLoading = false, active = true, onJoin, joining, fill = false, onLeave, typingInHeader = false, toolbarHost = null }: CommunityChatProps) {
   const { t: _copy, i18n } = _useCopy();
   const bubbleColor = useChatBubbleColor(roomChatId(communityId));
   const [newMessage, setNewMessage] = useSurfaceDraft("components/app/communities/CommunityChat.tsx:newMessage", '', communityId);
@@ -1245,11 +1248,8 @@ export function CommunityChat({ communityId, community, membership, isMember, me
   const translateSignal = 0;
   const originalSignal = 0;
 
-  return (
-    <div data-room-chat={fill ? 'pane' : 'tab'} className={fill ? 'flex h-full min-h-0 flex-col' : 'flex flex-col'} style={{ ...(fill ? null : { height: 'calc(100vh - 340px)', minHeight: '300px' }), ...chatBubbleVars(bubbleColor) }}>
-      <SharedTranslationContext.Provider value={{ translateSignal, originalSignal, requestTranslate: () => {}, requestOriginal: () => {} }}>
-        {/* Search bar */}
-        <div data-live-chat-toolbar className="px-1 pb-1 flex items-center justify-end gap-1">
+  const chatToolbar = (
+        <div data-live-chat-toolbar className={toolbarHost && active && !showSearch ? "flex items-center gap-0.5" : "px-1 pb-1 flex items-center justify-end gap-1"}>
           {!showSearch && isMember && communityKindOf(community) === 'group' ? (
             <GroupCallButtons groupId={communityId} groupName={community?.name ?? ''} groupTopic={community?.description} canStart={abilities.isOwner || abilities.isAdmin || abilities.can('start_calls')} />
           ) : null}
@@ -1294,6 +1294,13 @@ export function CommunityChat({ communityId, community, membership, isMember, me
             </>
           )}
         </div>
+  );
+
+  return (
+    <div data-room-chat={fill ? 'pane' : 'tab'} className={fill ? 'flex h-full min-h-0 flex-col' : 'flex flex-col'} style={{ ...(fill ? null : { height: 'calc(100vh - 340px)', minHeight: '300px' }), ...chatBubbleVars(bubbleColor) }}>
+      <SharedTranslationContext.Provider value={{ translateSignal, originalSignal, requestTranslate: () => {}, requestOriginal: () => {} }}>
+        {/* Search bar */}
+        {toolbarHost && active && !showSearch ? createPortal(chatToolbar, toolbarHost) : chatToolbar}
         {/* Pinned row: its own full-width row outside the scrolling list, so nothing shows through it. */}
         {pinnedMessage && !showSearchList && (
           <CommunityPinBar
@@ -1861,7 +1868,8 @@ export function CommunityChat({ communityId, community, membership, isMember, me
                 event.preventDefault();
                 textareaRef.current?.focus({ preventScroll: true });
               }}>
-                <span className="pointer-events-none absolute top-1 right-0 text-[10px] text-zinc-400 z-10">{newMessage.length}/{CHAT_LIMIT}</span>
+                {/* The count only shows near the limit: an always-on "0/20000" was noise. */}
+                {newMessage.length > CHAT_LIMIT * 0.8 && <span className="pointer-events-none absolute top-1 right-0 text-[10px] text-zinc-400 z-10">{newMessage.length}/{CHAT_LIMIT}</span>}
               <ChatLinkTextarea
                 ref={textareaRef}
                 placeholder={_copy("copy.8cbff9ea966c", { defaultValue: "Type here..." })}
