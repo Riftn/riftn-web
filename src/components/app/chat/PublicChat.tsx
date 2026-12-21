@@ -1,3 +1,4 @@
+import { useReactionJump } from '@/hooks/use-reaction-jump';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useDraftState } from "@/hooks/use-draft-state";
 import { useState, useRef, useEffect, useLayoutEffect, useCallback, useMemo, useContext, Fragment, type ReactNode } from 'react';
@@ -635,15 +636,39 @@ export function PublicChat({ onBack, embedded = false, phoneB = false, headerAct
     if (line) readSpot.report(line.id, line.timestamp.toISOString());
   }, [messages, selectedRoomId, readSpot.report]);
 
+  const whale = useWhaleChat();
+  const whalesOn = whale.tab === 'whales';
+  const reactionPosition = useCallback((id: string) => {
+    const container = scrollContainerRef.current;
+    if (!container || !container.clientHeight || document.hidden) return 'unknown';
+    const row = document.getElementById(chatMessageDomId(id));
+    if (!row || !container.contains(row)) return hasNewer ? 'unknown' : 'above';
+    const box = container.getBoundingClientRect();
+    const rect = row.getBoundingClientRect();
+    if (rect.bottom <= box.top) return 'above';
+    return rect.top >= box.bottom ? 'below' : 'visible';
+  }, [hasNewer]);
+  const reaction = useReactionJump(isAuthenticated ? walletAddress : null, selectedRoomId,
+    !messagesLoading && !isBanned && !whalesOn && !isSearchOpen && !historyError,
+    hiddenLines, reactionPosition);
+  useEffect(() => {
+    if (!reaction.index || messagesLoading) return;
+    for (const m of apiMessages) {
+      if (m.room_id === 'global' && !m.send_state)
+        reaction.index.observe(m.id, m.sender_address, m.reactions, m.isDeleted);
+    }
+  }, [apiMessages, messagesLoading, reaction.index]);
+
   const scrollFrame = useRef(0);
   const scheduleScrollWork = useCallback(() => {
     if (scrollFrame.current) return;
     scrollFrame.current = requestAnimationFrame(() => {
       scrollFrame.current = 0;
       refreshUnreadJump();
+      reaction.refresh();
       reportReadSpot();
     });
-  }, [refreshUnreadJump, reportReadSpot]);
+  }, [refreshUnreadJump, reaction.refresh, reportReadSpot]);
   useEffect(() => () => {
     cancelAnimationFrame(scrollFrame.current);
     scrollFrame.current = 0;
@@ -853,8 +878,6 @@ export function PublicChat({ onBack, embedded = false, phoneB = false, headerAct
   // Merge list-level room data with the richer single-room details
   const enrichedRoom = roomDetails || selectedRoom;
   const isLoading = (!selectedRoomId || messagesLoading) && apiMessages.length === 0;
-  const whale = useWhaleChat();
-  const whalesOn = whale.tab === 'whales';
   const roomName = whalesOn && whale.community ? whale.community.name : t('publicChat.title');
   const roomDescription = t('publicChat.allThingsDeHub');
 
@@ -1287,7 +1310,29 @@ export function PublicChat({ onBack, embedded = false, phoneB = false, headerAct
             />
           );
         })()}
-        {hasNewer && !showSearchList && (
+        {reaction.id && (
+          <div className="absolute bottom-3 left-3 z-10 flex overflow-hidden rounded-full bg-white text-xs font-semibold text-black shadow-lg">
+            <button type="button" className="min-h-11 px-3" onClick={() => void reaction.jump(
+              (id, accept) => jumpTo(id, undefined, row => {
+                if (row.room_id !== 'global' || row.isDeleted || !accept(row.sender_address, row.reactions)) return false;
+                followLatest.current = false;
+                return true;
+              }),
+              focusRow,
+              () => toast.error(_copy('chatSearch.gone', { defaultValue: 'That message is no longer here' })),
+            )}>
+              ↑ {_copy('liveRecap.reactions', { defaultValue: 'Reactions' })}
+            </button>
+            <button type="button" className="min-h-11 border-l border-black/20 px-3" onClick={() => {
+              reaction.latest();
+              if (hasNewer) void goToLatest();
+              else jumpToNewest();
+            }}>
+              {_copy('filters.latest', { defaultValue: 'Latest' })} ↓
+            </button>
+          </div>
+        )}
+        {hasNewer && !showSearchList && !reaction.id && (
           <button
             type="button"
             data-chat-latest

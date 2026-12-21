@@ -1,4 +1,5 @@
 import { useTranslation as _useCopy } from 'react-i18next';
+import { globalReactions } from '@/lib/global-chat-reactions';
 import { confirmChatDelivery, liveTextConfirmation, roomMessageMatches } from '@/lib/chat-delivery';
 import { useState, useEffect, useLayoutEffect, useCallback, useRef } from 'react';
 import { toast } from 'sonner';
@@ -31,6 +32,7 @@ import { personName } from '@/lib/person-name';
 export interface SupabaseLiveChatMessage {
   id: string;
   room_id: string;
+  isDeleted?: boolean;
   sender_address: string;
   sender_username: string | null;
   sender_display_name: string | null;
@@ -175,6 +177,7 @@ function apiMsgToLocal(msg: LiveChatMessage & { gif?: { url?: string } }, roomId
 
   return {
     id: msg.id,
+    isDeleted: !!(raw.isDeleted || raw.deletedAt),
     room_id: msg.roomId || roomId || '',
     sender_address: String(sender?.address ?? raw.senderAddress ?? raw.sender_address ?? ''),
     sender_username: (sender?.username ?? raw.senderUsername ?? raw.sender_username ?? null) as string | null,
@@ -392,6 +395,7 @@ export function socketMsgToLocal(msg: unknown, roomId: string): SupabaseLiveChat
 
   return {
     id,
+    isDeleted: !!(m.isDeleted || m.deletedAt),
     room_id: roomId,
     sender_address: String(sender?.address ?? m.senderAddress ?? m.sender_address ?? ''),
     sender_username: (sender?.username ?? m.senderUsername ?? m.sender_username ?? null) as string | null,
@@ -588,9 +592,10 @@ export function useLiveChatMessages(roomId: string | null, options: LiveChatPagi
    * result). If the line is not among those held, the list becomes the window
    * around it; `loadNewer` then reads forward until it meets the live tail.
    */
-  const jumpTo = useCallback(async (messageId: string, onSignInRequired?: () => void): Promise<boolean> => {
+  const jumpTo = useCallback(async (messageId: string, onSignInRequired?: () => void, accept?: (row: SupabaseLiveChatMessage) => boolean): Promise<boolean> => {
     if (!roomId || !pageSize) return false;
-    if (messagesRef.current.some((m) => m.id === messageId)) return true;
+    const existing = messagesRef.current.find(m => m.id === messageId);
+    if (existing) return accept?.(existing) ?? true;
     const scope = historyScope.current;
     try {
       const page = await getLiveChatMessagePage(roomId, { limit: AROUND_WINDOW, around: messageId, signedIn: authRef.current });
@@ -601,7 +606,8 @@ export function useLiveChatMessages(roomId: string | null, options: LiveChatPagi
         return false;
       }
       const mapped = mapHistory(page.messages, roomId, deletedIds.current);
-      if (!mapped.some((m) => m.id === messageId)) return false;
+      const target = mapped.find(m => m.id === messageId);
+      if (!target || (accept && !accept(target))) return false;
       olderPagesRef.current = Math.max(olderPagesRef.current, 1);
       hasNewerRef.current = page.hasNewer;
       if (page.hasNewer) roomsReadingHistory.add(roomId);
@@ -862,6 +868,7 @@ export function useLiveChatMessages(roomId: string | null, options: LiveChatPagi
 
     const unsubDeleted = onMessageDeleted(roomId, (data) => {
       if (!data?.messageId) return;
+      globalReactions(walletRef.current, roomId)?.forget(data.messageId);
       deletedIds.current.add(data.messageId);
       setMessages((prev) => {
         const next = prev.filter((m) => m.id !== data.messageId);
@@ -905,6 +912,7 @@ export function useLiveChatMessages(roomId: string | null, options: LiveChatPagi
       const messageId = String(d.messageId || d.message_id || '');
       if (!messageId) return;
       const reactions = parseReactions(d.reactions);
+      globalReactions(walletRef.current, roomId)?.reaction(messageId, reactions);
       setMessages((prev) =>
         prev.map((m) =>
           m.id === messageId ? { ...m, reactions } : m

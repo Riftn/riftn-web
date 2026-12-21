@@ -1,6 +1,7 @@
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useEditorDraftFocus } from "@/components/editor/useEditorDraftFocus";
-import { discardEditorRecovery } from '@/lib/editor/draftRecovery';
+import { discardEditorRecovery, readEditorRecovery } from '@/lib/editor/draftRecovery';
+import { hasDraft } from '@/lib/draft-cache';
 import { useAccountDraftKey } from '@/hooks/use-draft-state';
 import { useEditorStore } from "@/store/editorStore";
 import { LiquidGlassBubble2 } from "@/components/ui/liquid-glass-bubble-2";
@@ -46,11 +47,21 @@ export function EditorTopBar() {
   const [exportOpen, setExportOpen] = useState(false);
   const [aboutOpen, setAboutOpen] = useState(false);
   const [cloudOpen, setCloudOpen] = useState(false);
-  const [projects, setProjects] = useState<ProjectSnapshot[]>([]);
+  const [list, setList] = useState<{ scope: string; projects: ProjectSnapshot[] }>();
+  const projects = list?.scope === recoveryScope ? list.projects : [];
   useEffect(() => {
     if (!open) return;
-    listProjects().then(setProjects).catch(() => undefined);
-  }, [open]);
+    let closed = false;
+    listProjects().then(saved => {
+      if (closed) return;
+      // A save can finish and clear recovery while the menu is still open.
+      const projects = saved.map(p => hasDraft(`${recoveryScope}:${p.id}`)
+        ? readEditorRecovery(recoveryScope, p.id) ?? p
+        : p);
+      setList({ scope: recoveryScope, projects });
+    }).catch(() => undefined);
+    return () => { closed = true; setList(undefined); };
+  }, [open, recoveryScope]);
 
   // These are Radix portals, so they survive the host hiding /editor and would
   // otherwise sit on top of /creator.
@@ -93,13 +104,26 @@ export function EditorTopBar() {
                     p.id === projectId ? "bg-white/5" : ""
                   }`}>
                   <button
-                    onClick={() => { loadSnapshot(p); setLastProjectId(p.id); setOpen(false); }}
+                    onClick={() => {
+                      // The list can lag behind autosave. Reloading the open project also clears undo.
+                      if (p.id !== projectId) {
+                        loadSnapshot(readEditorRecovery(recoveryScope, p.id) ?? p);
+                        setLastProjectId(p.id);
+                      }
+                      setOpen(false);
+                    }}
                     className="min-w-0 flex-1 truncate text-left text-white/90"
                   >
                     {p.title || _copy("copy.f59ab8d1331b", { defaultValue: "Untitled" })}
                   </button>
                   <button
-                    onClick={async () => { await deleteProject(p.id); discardEditorRecovery(recoveryScope, p.id); setProjects((s) => s.filter((x) => x.id !== p.id)); }}
+                    onClick={async () => {
+                      await deleteProject(p.id);
+                      discardEditorRecovery(recoveryScope, p.id);
+                      setList(current => current?.scope === recoveryScope
+                        ? { ...current, projects: current.projects.filter(x => x.id !== p.id) }
+                        : current);
+                    }}
                     aria-label={_copy("copy.9c0b617e79e9", { defaultValue: "Delete project" })}
                     className="rounded p-1 text-white/30 opacity-0 hover:bg-white/10 hover:text-white group-hover:opacity-100"
                   >

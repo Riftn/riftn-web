@@ -37,6 +37,7 @@
  * @module hooks/use-public-chat-alerts
  */
 
+import { globalReactions } from '@/lib/global-chat-reactions';
 import { useCallback, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -245,6 +246,7 @@ export function usePublicChatAlerts() {
     let cancelled = false;
     let unsubscribe: (() => void) | null = null;
     let unsubscribeJoined: (() => void) | null = null;
+    let stopReactions: (() => void) | undefined;
     let leave: (() => void) | null = null;
 
     const me = walletAddress?.toLowerCase() || '';
@@ -266,9 +268,19 @@ export function usePublicChatAlerts() {
       if (!roomId || cancelled) return;
 
       const { socket, socketMsgToLocal, isAssistantAddress } = chat;
+      const index = globalReactions(me, roomId);
+      if (index) {
+        const offUpdate = socket.onReactionUpdated(roomId, (raw) => {
+          const event = raw as { messageId?: string; message_id?: string; reactions?: unknown };
+          index.reaction(event.messageId || event.message_id || '', event.reactions);
+        });
+        const offDelete = socket.onMessageDeleted(roomId, ({ messageId }) => index.forget(messageId));
+        stopReactions = () => { offUpdate(); offDelete(); };
+      }
       const track = (raw: unknown) => {
         const msg = socketMsgToLocal(raw, roomId!);
         if (!msg) return null;
+        index?.observe(msg.id, msg.sender_address, msg.reactions, msg.isDeleted);
         const added = recordPublicChatUnread(me, {
           id: msg.id,
           createdAt: msg.created_at,
@@ -333,6 +345,7 @@ export function usePublicChatAlerts() {
 
     return () => {
       cancelled = true;
+      stopReactions?.();
       unsubscribe?.();
       unsubscribeJoined?.();
       leave?.();

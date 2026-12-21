@@ -630,6 +630,19 @@ function messageReportContext(message: DmMessage, where: string): string {
   ].filter(Boolean).join('\n');
 }
 
+// A dock and a full thread can show the same message. Only move the list
+// that received the tap, leaving the page behind it at its reading position.
+function revealDmMessage(container: HTMLElement | null, id: string) {
+  if (!container) return;
+  const row = container.querySelector<HTMLElement>(`#dm-msg-${CSS.escape(id)}`);
+  if (!row) return;
+  const rect = row.getBoundingClientRect();
+  const offset = rect.top - container.getBoundingClientRect().top + (rect.height - container.clientHeight) / 2;
+  container.scrollTo({ top: container.scrollTop + offset, behavior: 'smooth' });
+  row.classList.add('ring-2', 'ring-white/40', 'bg-white/10');
+  setTimeout(() => row.classList.remove('ring-2', 'ring-white/40', 'bg-white/10'), 2000);
+}
+
 const MessageBubble = memo(function MessageBubble({
   message,
   isOwnMessage,
@@ -1295,13 +1308,7 @@ const MessageBubble = memo(function MessageBubble({
           <div>
             <button
               type="button"
-              onClick={() => {
-                const el = document.getElementById(`dm-msg-${message.replyTo!._id}`);
-                if (!el) return;
-                el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                el.classList.add('ring-2', 'ring-white/40', 'bg-white/10');
-                setTimeout(() => el.classList.remove('ring-2', 'ring-white/40', 'bg-white/10'), 2000);
-              }}
+              onClick={event => revealDmMessage(event.currentTarget.closest<HTMLElement>('.chat-text-zone'), message.replyTo!._id)}
               className="mb-1 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-zinc-800/60 hover:bg-zinc-700/60 text-xs text-zinc-400 max-w-full overflow-hidden transition-colors"
             >
               <Reply className="w-3 h-3 flex-shrink-0" />
@@ -3984,14 +3991,7 @@ export function DirectMessageChat({ conversation, onBack, fullscreen = false, in
       {/* Pinned Message Banner */}
       {pinnedMessage && (
         <button
-          onClick={() => {
-            const el = document.getElementById(`dm-msg-${pinnedMessage._id}`);
-            if (el) {
-              el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-              el.classList.add('ring-2', 'ring-white/40', 'bg-white/10');
-              setTimeout(() => el.classList.remove('ring-2', 'ring-white/40', 'bg-white/10'), 2000);
-            }
-          }}
+          onClick={() => revealDmMessage(scrollContainerRef.current, pinnedMessage._id)}
           className="flex items-center gap-2 px-4 py-2 bg-white/5 border-b border-white/10 text-sm w-full text-left hover:bg-white/10 transition-colors cursor-pointer"
         >
           <Pin className="w-3.5 h-3.5 text-white/80 flex-shrink-0 fill-current" />
