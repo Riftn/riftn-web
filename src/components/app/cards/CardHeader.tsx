@@ -190,7 +190,7 @@ export function CardHeader({
         {avatarSrc && <AvatarImage src={avatarSrc} onError={() => setFailedAvatar(picture)} />}
         <AvatarFallback className="bg-zinc-700 text-white font-medium">{username[0]?.toUpperCase()}</AvatarFallback>
       </Avatar>
-      <CoAuthorAvatarBadge users={coAuthors} />
+      {postPage && <CoAuthorAvatarBadge users={coAuthors} />}
     </span>
   );
 
@@ -223,8 +223,12 @@ export function CardHeader({
         >
           {postPage ? face : (
             <LiveRipple ids={[creatorId, creatorUsername, handle]} orbit className="rounded-avatar">
-              {/* The avatar ring opens Moments; co-authored posts keep their corner badge. */}
-              <MomentFace address={coAuthors.length ? null : creatorId} name={username} className="rounded-avatar">
+              <MomentFace
+                address={creatorId}
+                name={username}
+                className="rounded-avatar"
+                idleBadge={<CoAuthorAvatarBadge users={coAuthors} />}
+              >
                 {face}
               </MomentFace>
             </LiveRipple>

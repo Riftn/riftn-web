@@ -57,6 +57,8 @@ interface MomentFaceProps {
   /** Wallet address of the person in the avatar. */
   address: string | null | undefined;
   children: ReactNode;
+  /** A corner badge can occupy the avatar only while there is no Moment. */
+  idleBadge?: ReactNode;
   className?: string;
   /** Name for the button label. */
   name?: string;
@@ -67,7 +69,7 @@ interface MomentFaceProps {
 /**
  * A tap on the outlined avatar opens the person's active Moments.
  */
-export function MomentFace({ address, children, className, name, orbit = false }: MomentFaceProps) {
+export function MomentFace({ address, children, idleBadge, className, name, orbit = false }: MomentFaceProps) {
   const { t } = useTranslation();
   const peek = useFaceMoment(address);
   const open = useOpenMoments(address);
@@ -94,14 +96,14 @@ export function MomentFace({ address, children, className, name, orbit = false }
       className={cn('relative inline-flex shrink-0 align-top', peek && 'cursor-pointer', className)}
     >
       {children}
-      {peek && (
+      {peek ? (
         <span
           aria-hidden
           data-moment-outline
           data-moment-orbit={orbit && peek.state === 'unseen' ? '' : undefined}
           data-close-friends={peek.closeFriends ? '' : undefined}
         />
-      )}
+      ) : idleBadge}
     </span>
   );
 }

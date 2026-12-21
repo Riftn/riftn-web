@@ -31,11 +31,15 @@ it('marks the avatar without showing Moment art and opens the viewer on tap', as
   const onRow = vi.fn();
   const { container } = render(
     <button type="button" onClick={onRow}>
-      <MomentFace address={ELLA} name="Ella"><span>face</span></MomentFace>
+      <MomentFace address={ELLA} name="Ella" idleBadge={<span data-corner-badge />}>
+        <img src="/author.jpg" alt="Ella" />
+      </MomentFace>
     </button>,
   );
   await waitFor(() => expect(container.querySelector('[data-moment-face="unseen"] > [data-moment-outline]')).not.toBeNull());
-  expect(container.querySelector('img[src="/cover.jpg"]')).toBeNull();
+  expect(container.querySelector('[data-corner-badge]')).toBeNull();
+  expect(container.querySelectorAll('img')).toHaveLength(1);
+  expect(container.querySelector('img')?.getAttribute('src')).toBe('/author.jpg');
   fireEvent.click(container.querySelector('[data-moment-face]')!);
   await waitFor(() => expect(useStoriesStore.getState().viewer?.entries[0].items).toHaveLength(2));
   expect(getUserStories).toHaveBeenCalledWith(ELLA, false);
@@ -47,13 +51,14 @@ it('leaves faces with nothing up alone, in one request for the whole list', asyn
   const onRow = vi.fn();
   const { container } = render(
     <>
-      <button type="button" onClick={onRow}><MomentFace address={NOBODY}><span>face</span></MomentFace></button>
+      <button type="button" onClick={onRow}><MomentFace address={NOBODY} idleBadge={<span data-corner-badge />}><span>face</span></MomentFace></button>
       <MomentFace address="0x6666666666666666666666666666666666666665"><span>face</span></MomentFace>
     </>,
   );
   await waitFor(() => expect(getStoryRings).toHaveBeenCalledTimes(1));
   expect(container.querySelector('[data-moment-peek]')).toBeNull();
   expect(container.querySelector('[data-moment-outline]')).toBeNull();
+  expect(container.querySelector('[data-corner-badge]')).not.toBeNull();
   fireEvent.click(container.querySelector('button span span')!);
   expect(onRow).toHaveBeenCalled();
   expect(getUserStories).not.toHaveBeenCalled();

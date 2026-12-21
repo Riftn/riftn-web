@@ -8,6 +8,14 @@ html:is([data-theme='cosmic'], [data-theme='hazy'], [data-theme='swarms'], [data
   --moment-rim: var(--tint-accent);
 }
 
+/* Keep the ring on the face even when a card contains legacy preview markup. */
+[data-moment-face] > :is([data-moment-peek], [data-moment-count]) { display: none; }
+[data-moment-face]:has(> [data-moment-peek]):not(:has(> [data-moment-outline])) {
+  box-shadow: 0 0 0 2px var(--moment-rim);
+}
+[data-moment-face='seen']:has(> [data-moment-peek]) { --moment-rim: rgb(161 161 170 / 0.6); }
+[data-moment-face='unseen']:has(> [data-moment-peek][data-close-friends]) { --moment-rim: #22c55e; }
+
 [data-moment-outline] {
   position: absolute;
   inset: 0;
