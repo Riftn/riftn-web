@@ -194,6 +194,14 @@ describe('edge-rendered pages', () => {
     expect(meta(body, 'og:image:width')).toBe('1200');
   });
 
+  it.each(['/christmasjackpot', '/christmasjackpot?ref=invite'])('shares the refreshed Jackpot artwork on %s', async (path) => {
+    network({});
+    const { res, body } = await crawl(path);
+    expect(res.status).toBe(200);
+    expect(meta(body, 'og:image')).toBe('https://riftn.com/og/jackpot.jpg?v=5-2');
+    expect(meta(body, 'twitter:image')).toBe(meta(body, 'og:image'));
+  });
+
   it('renders /stream with the creators card, its FAQ and the three ways in', async () => {
     network({});
     const { res, body } = await crawl('/stream');

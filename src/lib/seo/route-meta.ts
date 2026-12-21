@@ -24,7 +24,9 @@ export const OG_CARD_REV = '5';
 /** A /og/ route card with the current version on it; any other image as given. */
 export function versionedShareImage(image: string): string {
   const m = /^((?:https:\/\/riftn\.com)?\/og\/[a-z0-9-]+\.jpg)(?:\?v=[^#&]*)?$/.exec(image);
-  return m ? `${m[1]}?v=${OG_CARD_REV}` : image;
+  if (!m) return image;
+  const revision = m[1].endsWith('/og/jackpot.jpg') ? `${OG_CARD_REV}-2` : OG_CARD_REV;
+  return `${m[1]}?v=${revision}`;
 }
 
 /**

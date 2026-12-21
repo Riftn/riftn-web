@@ -3,8 +3,13 @@
 import { copyFileSync, cpSync, rmSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { renderJackpotCard } from './jackpot-card.mjs';
+import { initWasm } from '@resvg/resvg-wasm';
+import { readFileSync, writeFileSync } from 'node:fs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+await initWasm(readFileSync(resolve(root, 'node_modules/@resvg/resvg-wasm/index_bg.wasm')));
+writeFileSync(resolve(root, 'dist/og/jackpot.jpg'), await renderJackpotCard(root));
 for (const file of ['seo-i18n.json', 'sitemap-static.xml', 'blog-manifest.json', 'rss.xml']) {
   copyFileSync(resolve(root, 'public', file), resolve(root, 'dist', file));
 }

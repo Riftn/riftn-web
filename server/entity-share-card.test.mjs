@@ -2,6 +2,9 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { Resvg, initWasm } from '@resvg/resvg-wasm';
+import { fileURLToPath } from 'node:url';
+import sharp from 'sharp';
+import { renderJackpotCard } from '../scripts/jackpot-card.mjs';
 import { ENTITY_ART, entityCardProps, entityQuery, entityShareImageUrl, renderEntityCardSvg } from './entity-share-card.js';
 
 
@@ -50,6 +53,17 @@ test('renders every kind as a 1200 by 630 PNG with escaped text', async () => {
       writeFileSync(`post-card-checks/entity-${kind}.png`, image.asPng());
     } finally { image.free(); renderer.free(); }
   }
+});
+
+test('Christmas Jackpot uses the monochrome gift template at share size', async () => {
+  await initWasm(readFileSync(new URL('../node_modules/@resvg/resvg-wasm/index_bg.wasm', import.meta.url))).catch(() => {});
+  const card = await renderJackpotCard(fileURLToPath(new URL('../', import.meta.url)));
+  const { width, height, format } = await sharp(card).metadata();
+  assert.deepEqual([width, height, format], [1200, 630, 'jpeg']);
+  const { channels } = await sharp(card).stats();
+  assert.ok(Math.max(...channels.map(c => c.mean)) - Math.min(...channels.map(c => c.mean)) < 2);
+  mkdirSync('post-card-checks', { recursive: true });
+  writeFileSync('post-card-checks/jackpot.jpg', card);
 });
 
 test('emoji the card fonts cannot draw are left out', async () => {

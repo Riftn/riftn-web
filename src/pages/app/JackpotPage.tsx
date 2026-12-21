@@ -23,6 +23,7 @@ import { formatCount } from '@/lib/format-count';
 import { tokensWord } from '@/lib/token-label';
 import { personName, personUsername } from '@/lib/person-name';
 import { profilePath } from '@/lib/profile-path';
+import { versionedShareImage } from '@/lib/seo/route-meta';
 import {
   formatChance, formatTokens, useEnterJackpot, useJackpotCopy, useJackpotPeople, useJackpotProof, useJackpotStatus, verifyJackpotProof,
   type JackpotPerson,
@@ -31,7 +32,7 @@ import { JackpotInvite } from '@/components/app/jackpot/JackpotInvite';
 import { Confetti, Countdown, DrawReel, JackpotTree, PersonAvatar, Snowfall, useCountdown } from '@/components/app/jackpot/JackpotParts';
 
 const PAGE_URL = 'https://riftn.com/christmasjackpot';
-const OG_IMAGE = 'https://riftn.com/og/jackpot.jpg';
+const OG_IMAGE = versionedShareImage('https://riftn.com/og/jackpot.jpg');
 const GOLD = '#f3c969';
 const CHIP_STYLE = { background: 'var(--kit-chip-bg)', boxShadow: 'inset 0 0 0 1px var(--kit-hairline)' };
 // Canvas themes (Winter, Hazy...) frost the hero like their other panels so the

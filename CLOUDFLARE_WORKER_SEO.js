@@ -222,7 +222,8 @@ const OG_CARD_REV = '5';
 
 /** A route's own share card, or the shared one when it has none. */
 function shareImage(key) {
-  return OG_CARD_ROUTES.has(key) ? `${APP_URL}/og/${key.replace(/\//g, '-')}.jpg?v=${OG_CARD_REV}` : SHARE_IMAGE;
+  const revision = key === 'jackpot' ? `${OG_CARD_REV}-2` : OG_CARD_REV;
+  return OG_CARD_ROUTES.has(key) ? `${APP_URL}/og/${key.replace(/\//g, '-')}.jpg?v=${revision}` : SHARE_IMAGE;
 }
 
 /** og:image + twitter block. Every card is a 1200x630 banner, so the size
