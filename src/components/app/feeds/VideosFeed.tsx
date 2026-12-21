@@ -1,3 +1,4 @@
+import { useHomePostFilter } from '@/hooks/use-home-post-filter';
 import { WindowedFeedItem } from '@/components/app/feeds/WindowedFeedItem';
 import { topicLabel } from '@/lib/topic-label';
 import { ImmersiveCategoryRow } from '@/components/app/navigation/ImmersiveCategoryRow';
@@ -622,10 +623,11 @@ export function VideosFeed({ topicsHost = null, showFilters = false, refreshKey 
   }, [refreshKey, refetch]);
 
   // Get all unified feed items
+  const publicPost = useHomePostFilter();
   const allFeedItems = useMemo((): UnifiedFeedItem[] => {
     if (!apiData?.pages) return [];
-    return apiData.pages.flatMap(page => page.items || []);
-  }, [apiData]);
+    return apiData.pages.flatMap(page => page.items || []).filter(row => selectedSort.value === 'following' || publicPost(row));
+  }, [apiData, selectedSort.value, publicPost]);
 
   // Map unified feed items to video items (server-side filtering handles PPV/Bounty/Locked)
   const allVideos = useMemo(() => {
@@ -699,7 +701,7 @@ export function VideosFeed({ topicsHost = null, showFilters = false, refreshKey 
   // everything loaded (`shortsPool`) and asks for more pages behind it.
   const { shorts, shortsPool } = useMemo((): { shorts: ShortVideo[]; shortsPool: ShortVideo[] } => {
     if (!scrollFeed.data?.pages) return { shorts: [], shortsPool: [] };
-    const allItems = scrollFeed.data.pages.flatMap(page => page.items || []);
+    const allItems = scrollFeed.data.pages.flatMap(page => page.items || []).filter(publicPost);
     // Exclude PPV content from shorts carousels
     const nonPPV = allItems.filter(item => !item.streamInfo?.isPayPerView);
     const toShort = (item: UnifiedFeedItem): ShortVideo => {
@@ -744,7 +746,7 @@ export function VideosFeed({ topicsHost = null, showFilters = false, refreshKey 
       };
     };
     return { shorts: uniqueShortsCreators(nonPPV).slice(0, 10).map(toShort), shortsPool: nonPPV.map(toShort) };
-  }, [scrollFeed.data]);
+  }, [scrollFeed.data, publicPost]);
 
   // Check if any client-side filters are active
   const hasActiveFilters = selectedDuration.label !== 'Any' || selectedUploadDate.value !== 'all' || contentFilters.ppv || contentFilters.w2e || contentFilters.locked;

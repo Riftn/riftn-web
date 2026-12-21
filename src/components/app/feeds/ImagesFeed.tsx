@@ -1,3 +1,4 @@
+import { useHomePostFilter } from '@/hooks/use-home-post-filter';
 import { WindowedFeedItem } from '@/components/app/feeds/WindowedFeedItem';
 import { FeedViewFilterRow } from '@/components/app/feeds/FeedViewFilterRow';
 import { useFeedViewMode, useWidthColumns, wideImagesColumnsFor } from '@/lib/feed-view-mode';
@@ -608,16 +609,17 @@ export function ImagesFeed({
   }, [refreshKey, refetch]);
 
   // Map API data to ImagePost array
+  const publicPost = useHomePostFilter();
   const imagePosts = useMemo(() => {
     if (useUnifiedSource) {
       if (!unifiedData?.pages) return [];
       const allItems = unifiedData.pages.flatMap(page => page.items || []);
-      return allItems.map((item, index) => mapToImagePost(item, index));
+      return allItems.filter(row => isFollowingMode || publicPost(row)).map((item, index) => mapToImagePost(item, index));
     }
     if (!apiData?.pages) return [];
     const allNFTs = apiData.pages.flatMap(page => page.data || []);
-    return allNFTs.map((nft, index) => mapNFTToImagePost(nft, index));
-  }, [apiData, unifiedData, useUnifiedSource]);
+    return allNFTs.filter(publicPost).map((nft, index) => mapNFTToImagePost(nft, index));
+  }, [apiData, unifiedData, useUnifiedSource, isFollowingMode, publicPost]);
 
   // Handle image click in collage - switch to feed view
   const handleImageClick = (postId: string) => {

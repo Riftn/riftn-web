@@ -733,6 +733,7 @@ export function ShortsViewer({ scrollerHeader, onFeedMenu, onPullRefresh, feedOp
   const [videoContainer, setVideoContainer] = useState<HTMLDivElement | null>(null);
   // The scrubber's slot in the phone stack, as state for the same reason.
   const [seekSlot, setSeekSlot] = useState<HTMLDivElement | null>(null);
+  const [timeSlot, setTimeSlot] = useState<HTMLDivElement | null>(null);
   const attachVideoContainer = useCallback((node: HTMLDivElement | null) => {
     fullscreenTargetRef.current = node;
     setVideoContainer(node);
@@ -2094,9 +2095,14 @@ export function ShortsViewer({ scrollerHeader, onFeedMenu, onPullRefresh, feedOp
   const desktopFeed = !!scrollerHeader && !isMobile && !isFullscreen && !mini.minimized;
   keepCommentsRef.current = desktopFeed;
   const scrollerAvatar = theme === 'scroller' && side;
-  const followBadge = !isOwnShort && !!currentShort?.creatorId && !followCheckingCreators.has(currentShort.creatorId) &&
-    !isCreatorFollowed(currentShort.creatorId) &&
+  const canFollow = !isOwnShort && !!currentShort?.creatorId && !followCheckingCreators.has(currentShort.creatorId) &&
+    !isCreatorFollowed(currentShort.creatorId);
+  const followBadge = canFollow && !isMobile &&
     <button className="scroller-follow" onClick={handleFollow} aria-label={t('follow.follow')}>{'+'}</button>;
+  const phoneVideo = isMobile && playableVideo;
+  const phoneControl = phoneVideo
+    ? 'flex size-11 max-[350px]:w-10 shrink-0 items-center justify-center rounded-full text-white active:bg-white/15 focus-visible:ring-2 focus-visible:ring-white'
+    : VIEWER_CONTROL;
   const actionRail = (inInfo: boolean, desktop = false) => (
     <div
       data-shorts-actions
@@ -2275,7 +2281,6 @@ export function ShortsViewer({ scrollerHeader, onFeedMenu, onPullRefresh, feedOp
                         <AvatarFallback data-keep-dark className="bg-zinc-700 text-white font-medium">{(currentShort.creatorUsername || currentShort.username)[0]?.toUpperCase()}</AvatarFallback>
                       </Avatar>
                     </button>
-                    {theme === 'scroller' && followBadge}
                     </div>}
                     <button
                       onClick={() => handleNavigateToProfile()}
@@ -2285,14 +2290,23 @@ export function ShortsViewer({ scrollerHeader, onFeedMenu, onPullRefresh, feedOp
                         <BadgedName
                           lookupId={currentShort.creatorUsername || currentShort.creatorId || currentShort.username}
                           username={currentShort.creatorUsername || currentShort.username}
-                          className="text-white font-semibold text-base [text-shadow:0_10px_8px_rgb(0_0_0/0.04),0_4px_3px_rgb(0_0_0/0.1)] leading-tight"
-                          wrapperClassName="text-base leading-tight"
+                          className="truncate text-white font-semibold text-base [text-shadow:0_10px_8px_rgb(0_0_0/0.04),0_4px_3px_rgb(0_0_0/0.1)] leading-tight"
+                          wrapperClassName="max-w-full min-w-0 text-base leading-tight"
                         >
                           {currentShort.displayName}
                         </BadgedName>
                       )}
-                      <span className="text-white/70 text-sm [text-shadow:0_10px_8px_rgb(0_0_0/0.04),0_4px_3px_rgb(0_0_0/0.1)] truncate leading-tight">@{currentShort.creatorUsername || currentShort.username}</span>
+                      <span className="max-w-full text-white/70 text-sm [text-shadow:0_10px_8px_rgb(0_0_0/0.04),0_4px_3px_rgb(0_0_0/0.1)] truncate leading-tight">@{currentShort.creatorUsername || currentShort.username}</span>
                     </button>
+                    {isMobile && canFollow && (
+                      <button type="button" data-keep-dark data-shorts-follow
+                        className="flex h-11 max-w-[38%] shrink-0 items-center"
+                        onClick={event => { event.stopPropagation(); handleFollow(); }}>
+                        <span className="truncate rounded-full border border-white/65 bg-black/[0.72] px-4 py-2 text-sm font-bold leading-[18px] !text-white">
+                          {t('follow.follow')}
+                        </span>
+                      </button>
+                    )}
                     {scrollerPost && !side && (
                       <span className="scroller-count inline-flex shrink-0 items-center gap-1 text-xs text-white/80" data-scroller-views>
                         <Eye className="h-4 w-4" />{currentShort.views || '0'}
@@ -2328,65 +2342,38 @@ export function ShortsViewer({ scrollerHeader, onFeedMenu, onPullRefresh, feedOp
                   className={cn("relative z-10 mx-4 mt-1 h-11 empty:hidden pointer-events-auto", autoFade(inInfo), (showComments || chromeInert) && "pointer-events-none")}
                 />
 
-                {/* The CC overlay needs a persistent portal while its menu is closed.
-                    The phone side layout has no tool row under the scrubber either. */}
-                {scrollerPost || (side && isMobile) ? (
-                  playableVideo && <div ref={setCaptionSlot} data-shorts-caption-slot hidden />
-                ) : (
+                {/* Keep the same subtitle portal for the side and bottom layouts. */}
+                {(phoneVideo || (!scrollerPost && !(side && isMobile))) && (
                 <div
                   data-shorts-tools
                   data-on-media
-                  className={cn("px-4 flex items-center justify-between pointer-events-auto", autoFade(inInfo), (showComments || chromeInert) && "pointer-events-none")}
+                  data-shorts-playback={phoneVideo || undefined}
+                  className={cn("flex items-center pointer-events-auto", phoneVideo ? "px-2 min-h-11" : "px-4 justify-between", autoFade(inInfo), (showComments || chromeInert || autoHidden) && "pointer-events-none")}
                   onTouchStart={handleOverlayGestureTouchStart}
                   onTouchEnd={handleOverlayGestureTouchEnd}
                   onTouchCancel={() => { overlaySwipeStartY.current = null; overlaySwipeStartX.current = null; }}
                 >
-                  {/* A profile-reel slide that is not a video (text, photo, comic)
-                      has nothing to play, so it keeps only the options button. */}
+                  {phoneVideo && <>
+                    <button type="button" className={phoneControl}
+                      aria-label={isPaused ? t('audioPost.play') : t('audioPost.pause')}
+                      onClick={event => { event.stopPropagation(); togglePlayPause(); }}>
+                      {isPaused ? <Play className="size-5" /> : <Pause className="size-5" />}
+                    </button>
+                    <div ref={setTimeSlot} data-shorts-time-slot className="flex min-w-0 flex-1 items-center text-white" />
+                  </>}
                   {(isMobile || !currentShort?.reelPost) && <>
-                  {/* On phones these buttons stay on every post, so the row does not
-                      reshuffle from slide to slide; where one cannot work it says so. */}
-                  {document.pictureInPictureEnabled && <button
-                    className={VIEWER_CONTROL}
-                    aria-label={_copy("copy.c49677dc5ccd", { defaultValue: "Picture in picture" })}
-                    onClick={(event) => {
-                      event.stopPropagation();
-                      if (currentShort?.imageUrls?.length || currentShort?.reelPost) { toast(_copy("toasts.not_available_for_this_post", { defaultValue: "Not available for this post" })); return; }
-                      const player = containerRef.current?.querySelector<HTMLVideoElement>(`[data-shorts-slide="${currentIndex}"] video`);
-                      if (player) void player.requestPictureInPicture().catch(() => {});
-                    }}
-                  ><PictureInPicture2 className="w-5 h-5" /></button>}
                   {/* Playback speed */}
                   <button
                     onClick={(event) => {
                       event.stopPropagation();
                       cycleSpeed();
                     }}
-                    className={cn(VIEWER_CONTROL, 'min-w-[40px] px-1.5')}
+                    className={phoneControl}
                     style={{ touchAction: 'manipulation' }}
                     aria-label={_copy("copy.afec2b22114c", { defaultValue: "Playback speed" })}
                   >
-                    <span className="text-white text-[11px] font-bold leading-none">{formatRate(playbackRate)}x</span>
+                    <span className="text-white text-sm font-bold leading-none">{formatRate(playbackRate)}x</span>
                   </button>
-
-                  {/* Subtitles: the playing short puts its CC button in here. */}
-                  {!currentShort?.reelPost && !currentShort?.imageUrls?.length && (
-                    <div ref={setCaptionSlot} data-shorts-caption-slot className="relative flex h-10 w-10 shrink-0 items-center justify-center empty:hidden" />
-                  )}
-
-                  {/* Full screen: a wide video also turns sideways where the browser allows it. */}
-                  {(isMobile || !currentShort?.imageUrls?.length) && <button
-                    onClick={(event) => {
-                      event.stopPropagation();
-                      if (currentShort?.imageUrls?.length || currentShort?.reelPost) { toast(_copy("toasts.not_available_for_this_post", { defaultValue: "Not available for this post" })); return; }
-                      toggleFullscreen();
-                    }}
-                    className={VIEWER_CONTROL}
-                    style={{ touchAction: 'manipulation' }}
-                    aria-label={isFullscreen ? _copy("copy.37fd4e355ba3", { defaultValue: "Exit fullscreen" }) : _copy("copy.4a56b3cb6008", { defaultValue: "Enter fullscreen" })}
-                  >
-                    {isFullscreen ? <Minimize className="w-5 h-5 text-white" /> : <Maximize className="w-5 h-5 text-white" />}
-                  </button>}
 
                   {/* Mute: hover (or press and hold on a phone) for the volume slider. */}
                   <VideoVolumeControl
@@ -2396,7 +2383,7 @@ export function ShortsViewer({ scrollerHeader, onFeedMenu, onPullRefresh, feedOp
                     open={volumeOpen} onOpenChange={setVolumeOpen}
                     label={speakerSilent ? _copy("copy.ce4ee4efc5e3", { defaultValue: "Unmute" }) : _copy("copy.8dd6857baf02", { defaultValue: "Mute" })}
                     sliderLabel={t('videoPlayer.volume')}
-                    buttonClassName={cn(VIEWER_CONTROL, ROUND_GLASS)}
+                    buttonClassName={phoneVideo ? phoneControl : cn(VIEWER_CONTROL, ROUND_GLASS)}
                     buttonData={{ 'data-keep-dark': true }}
                   >
                     {speakerSilent ? (
@@ -2405,10 +2392,39 @@ export function ShortsViewer({ scrollerHeader, onFeedMenu, onPullRefresh, feedOp
                       <Volume2 className="w-5 h-5 text-white" />
                     )}
                   </VideoVolumeControl>
+
+                  {/* Subtitles: the playing short puts its CC button in here. */}
+                  {!currentShort?.reelPost && !currentShort?.imageUrls?.length && (
+                    <div ref={setCaptionSlot} data-shorts-caption-slot className="relative flex h-10 w-10 shrink-0 items-center justify-center empty:hidden" />
+                  )}
+
+                  {document.pictureInPictureEnabled && <button
+                    className={phoneControl}
+                    aria-label={_copy("copy.c49677dc5ccd", { defaultValue: "Picture in picture" })}
+                    onClick={(event) => {
+                      event.stopPropagation();
+                      if (currentShort?.imageUrls?.length || currentShort?.reelPost) { toast(_copy("toasts.not_available_for_this_post", { defaultValue: "Not available for this post" })); return; }
+                      const player = containerRef.current?.querySelector<HTMLVideoElement>(`[data-shorts-slide="${currentIndex}"] video`);
+                      if (player) void player.requestPictureInPicture().catch(() => {});
+                    }}
+                  ><PictureInPicture2 className="w-5 h-5" /></button>}
+                  {/* Full screen: a wide video also turns sideways where the browser allows it. */}
+                  {(isMobile || !currentShort?.imageUrls?.length) && <button
+                    onClick={(event) => {
+                      event.stopPropagation();
+                      if (currentShort?.imageUrls?.length || currentShort?.reelPost) { toast(_copy("toasts.not_available_for_this_post", { defaultValue: "Not available for this post" })); return; }
+                      toggleFullscreen();
+                    }}
+                    className={phoneControl}
+                    style={{ touchAction: 'manipulation' }}
+                    aria-label={isFullscreen ? _copy("copy.37fd4e355ba3", { defaultValue: "Exit fullscreen" }) : _copy("copy.4a56b3cb6008", { defaultValue: "Enter fullscreen" })}
+                  >
+                    {isFullscreen ? <Minimize className="w-5 h-5 text-white" /> : <Maximize className="w-5 h-5 text-white" />}
+                  </button>}
                   </>}
 
                   {/* The owner's Boost bolt, beside options as on the feed card. */}
-                  {isOwnShort && canBoostCurrent && (
+                  {!phoneVideo && isOwnShort && canBoostCurrent && (
                     <button
                       onClick={(event) => { event.stopPropagation(); setShowBoostModal(true); }}
                       className={VIEWER_CONTROL}
@@ -2420,7 +2436,7 @@ export function ShortsViewer({ scrollerHeader, onFeedMenu, onPullRefresh, feedOp
                   )}
 
                   {/* More options button (top right instead on phones) */}
-                  {!(isMobile && !scrollerHeader) && <button
+                  {!isMobile && <button
                     onClick={() => setShareSheetOpen(true)}
                     className={VIEWER_CONTROL}
                     aria-label={t('feedView.more')}
@@ -2688,6 +2704,7 @@ export function ShortsViewer({ scrollerHeader, onFeedMenu, onPullRefresh, feedOp
                       // where nothing can see it anyway.
                       progressLayer={isActive ? videoContainer : null}
                       seekLayer={isActive && isMobile && !overlaysHidden && !showComments ? seekSlot : null}
+                      timeLayer={isActive && phoneVideo && !overlaysHidden && !showComments ? timeSlot : null}
                       // Buffer the current slide + the next one so a swipe lands
                       // on an already-loaded video. The previous slide (offset
                       // -1) is almost always still in the browser cache from
@@ -3313,10 +3330,14 @@ export function ShortsViewer({ scrollerHeader, onFeedMenu, onPullRefresh, feedOp
             </button>
           )}
           
-          {!watch && (
-            <div className="absolute top-3 right-3 z-20 flex items-center">
-              {/* Sound stays one tap away on the side layout, where the tool row is gone. */}
-              {side && <button
+          {(!watch || phoneVideo) && (
+            <div className="absolute right-3 z-20 flex items-center" style={{ top: 'calc(env(safe-area-inset-top, 0px) + 6px)' }}>
+              {phoneVideo && isOwnShort && canBoostCurrent && (
+                <button onClick={() => setShowBoostModal(true)} className={phoneControl} aria-label={t('postOptions.boostPost')} data-viewer-boost>
+                  <Power className="size-5" />
+                </button>
+              )}
+              {side && !phoneVideo && <button
                 onClick={handleSpeakerClick}
                 className="flex h-11 w-11 items-center justify-center text-white"
                 aria-label={speakerSilent ? _copy("copy.ce4ee4efc5e3", { defaultValue: "Unmute" }) : _copy("copy.8dd6857baf02", { defaultValue: "Mute" })}

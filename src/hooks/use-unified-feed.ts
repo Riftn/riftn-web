@@ -1,3 +1,4 @@
+import { articleRestrictions } from '@/lib/article-translation';
 /**
  * Unified Feed Hook
  * =================
@@ -570,6 +571,7 @@ function mapTextPost(item: UnifiedFeedItem, index: number): TextPost {
     rawName,
     rawDescription,
     articleBody: item.articleBody,
+    articleRestrictions: item.articleBody ? articleRestrictions(item) : undefined,
     articleImageUrl: item.articleImageUrl ? buildFeedImageUrls([item.articleImageUrl])?.[0] : undefined,
     articleSlug: (item as any).articleSlug,
     createdAt: item.createdAt,

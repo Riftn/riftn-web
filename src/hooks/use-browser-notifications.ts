@@ -50,12 +50,22 @@ export function getStoredEnabled(): boolean {
   }
 }
 
-export function setStoredEnabled(enabled: boolean): void {
+export function hasOptedOutOfBrowserNotifications(): boolean {
   try {
-    if (enabled) {
-      localStorage.setItem(STORAGE_KEY, 'true');
+    return localStorage.getItem(STORAGE_KEY) === 'false';
+  } catch {
+    return false;
+  }
+}
+
+export function setStoredEnabled(enabled: boolean, source: 'user' | 'permission' = 'user'): void {
+  try {
+    // An unanswered permission request is not a switch-off. Keep any earlier
+    // opt-out until the reader successfully turns notifications back on.
+    if (!enabled && source === 'permission') {
+      if (!hasOptedOutOfBrowserNotifications()) localStorage.removeItem(STORAGE_KEY);
     } else {
-      localStorage.removeItem(STORAGE_KEY);
+      localStorage.setItem(STORAGE_KEY, String(enabled));
     }
   } catch {}
 

@@ -237,6 +237,17 @@ self.addEventListener('message', (event) => {
 // The payload is written by the backend (buildWebPushPayload) and is
 // deliberately small — a push payload is capped at 4 KB once encrypted, and
 // everything except the deep link is re-fetchable the moment the tab opens.
+function pushTarget(payload) {
+  if (payload.type !== 'fraction_offer') return payload.url || '/app/notifications';
+  const id = payload.tokenId ?? (typeof payload.url === 'string'
+    ? payload.url.match(/^\/(?:app\/)?post\/(\d+)(?:[?#]|$)/)?.[1] : undefined);
+  if ((typeof id !== 'number' && typeof id !== 'string') ||
+      !/^[1-9]\d*$/.test(String(id)) || !Number.isSafeInteger(Number(id))) return '/app/notifications';
+  const offer = payload.offerId ?? payload.offer_id ?? payload.metadata?.offerId ?? payload.metadata?.offer_id;
+  const valid = typeof offer === 'string' ? /^[a-zA-Z0-9_-]{1,128}$/.test(offer) : Number.isSafeInteger(offer) && offer > 0;
+  return `/app/post/${id}/info?tab=ownership&from=fraction-offer${valid ? '&offerId=' + offer : ''}`;
+}
+
 self.addEventListener('push', (event) => {
   let payload = {};
   try {
@@ -257,7 +268,7 @@ self.addEventListener('push', (event) => {
     // Same tag replaces rather than stacks, so ten likes on one post are one
     // line in the tray instead of ten.
     ...(payload.tag ? { tag: payload.tag } : {}),
-    data: { url: payload.url || '/app/notifications' },
+    data: { url: pushTarget(payload) },
   };
 
   // An open tab has its own copy of the notification list, fetched minutes ago

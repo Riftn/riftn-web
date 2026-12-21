@@ -1,3 +1,4 @@
+import { useHomePostFilter } from '@/hooks/use-home-post-filter';
 import { translateCopy as _translateCopy } from '@/i18n/copy';
 import { useTranslation as _useCopy } from 'react-i18next';
 /**
@@ -219,9 +220,10 @@ function useMusicChart(mode: 'trending' | 'new', blockedAddresses?: Set<string>,
     enabled,
     staleTime: 5 * 60 * 1000,
   });
+  const publicPost = useHomePostFilter();
   const items = useMemo<VideoItem[]>(
-    () => (data || []).filter((nft) => !isBlockedCreator(nft, blockedAddresses)).map((nft, i) => mapNFTToVideoItem(nft, i)),
-    [data, blockedAddresses],
+    () => (data || []).filter((nft) => publicPost(nft) && !isBlockedCreator(nft, blockedAddresses)).map((nft, i) => mapNFTToVideoItem(nft, i)),
+    [data, blockedAddresses, publicPost],
   );
   return { items, isLoading };
 }
@@ -233,9 +235,10 @@ function useMusicVideoChart(sort: MusicVideoChartSort, blockedAddresses?: Set<st
     enabled,
     staleTime: 5 * 60 * 1000,
   });
+  const publicPost = useHomePostFilter();
   const items = useMemo<VideoItem[]>(
-    () => (data || []).filter((nft) => !isBlockedCreator(nft, blockedAddresses)).map((nft, i) => mapNFTToVideoItem(nft, i)),
-    [data, blockedAddresses],
+    () => (data || []).filter((nft) => publicPost(nft) && !isBlockedCreator(nft, blockedAddresses)).map((nft, i) => mapNFTToVideoItem(nft, i)),
+    [data, blockedAddresses, publicPost],
   );
   return { items, isLoading };
 }

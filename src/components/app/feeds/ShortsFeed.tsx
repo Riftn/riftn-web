@@ -1,3 +1,4 @@
+import { useHomePostFilter } from '@/hooks/use-home-post-filter';
 import { translateCopy as _translateCopy } from '@/i18n/copy';
 import { topicLabel } from '@/lib/topic-label';
 import { ImmersiveCategoryRow } from '@/components/app/navigation/ImmersiveCategoryRow';
@@ -458,13 +459,14 @@ export function ShortsFeed({ topicsHost = null, showFilters = false, isRefreshin
   const lastRefresh = useRef(refreshKey);
 
   // Get raw items for sorting - handle both data sources
+  const publicPost = useHomePostFilter();
   const allRawNFTs = useMemo((): any[] => {
     const videos = isFollowingMode
       ? unifiedData?.pages.flatMap(page => page.items || []) || []
       : apiData?.pages.flatMap(page => page.data || []) || [];
     const photos = shortsPhotosOn ? (photosFeed.data?.pages.flatMap(page => page.items || []) || []).filter(isShortsPhoto) : [];
-    return interleaveShorts(videos, photos);
-  }, [apiData, unifiedData, isFollowingMode, photosFeed.data, shortsPhotosOn]);
+    return interleaveShorts(videos, photos).filter(row => isFollowingMode || publicPost(row));
+  }, [apiData, unifiedData, isFollowingMode, photosFeed.data, shortsPhotosOn, publicPost]);
 
   // Dual-format live: streams on air right now lead the grid in their vertical
   // view. Same query (and cache) as the Live tab. Gated or mature streams stay
@@ -472,8 +474,8 @@ export function ShortsFeed({ topicsHost = null, showFilters = false, isRefreshin
   const liveQuery = useDeHubLive();
   const liveCandidates = useMemo(() => {
     const streams = liveQuery.data?.pages.flatMap((page) => page.data || []) || [];
-    return streams.map(mapApiLiveStreamToLocal).filter(isVerticalFeedLive).slice(0, 8);
-  }, [liveQuery.data]);
+    return streams.filter(publicPost).map(mapApiLiveStreamToLocal).filter(isVerticalFeedLive).slice(0, 8);
+  }, [liveQuery.data, publicPost]);
   const candidateIds = useMemo(() => liveCandidates.map((s) => s.streamId).filter((id): id is string => !!id), [liveCandidates]);
   const verticalOff = useVerticalOptOuts(candidateIds);
   const liveShorts = useMemo(

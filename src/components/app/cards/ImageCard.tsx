@@ -21,6 +21,7 @@ const PhotoTagger = lazy(() => import('@/components/app/photo-tags/PhotoTagger')
 import { DhbAmount } from '@/components/app/DhbAmount';
 import { useImageSoundtrack } from '@/hooks/use-image-soundtrack';
 import { useHorizontalBitmap } from '@/hooks/use-horizontal-bitmap';
+import { PhotoPosition } from './PhotoPosition';
 import { SoundtrackControl } from './SoundtrackControl';
 import { DehubLinkEmbeds, useDehubLinks } from '@/components/app/cards/DehubLinkEmbedsLazy';
 import { FeedLinkPreviews } from '@/components/app/cards/FeedLinkPreviews';
@@ -450,6 +451,7 @@ function ImageCarousel({
   descriptions,
   onImageClick,
   onIndexChange,
+  showPosition,
   aboveFold = false,
   postId,
   immersive = false,
@@ -473,6 +475,7 @@ function ImageCarousel({
   descriptions?: string[];
   onImageClick: (index: number, onPicture: boolean) => void;
   onIndexChange?: (index: number) => void;
+  showPosition: boolean;
   aboveFold?: boolean;
   postId?: string;
   immersive?: boolean;
@@ -714,6 +717,14 @@ function ImageCarousel({
       )}
     </div>
   );
+  if (framed && showPosition) {
+    return (
+      <>
+        {gallery}
+        <PhotoPosition index={currentIndex} total={images.length} />
+      </>
+    );
+  }
   return wideRails ? <div data-wide-rails-row className="flex items-stretch gap-3">{railPanel}{gallery}</div> : gallery;
 }
 
@@ -1685,6 +1696,7 @@ const ImageCardBody = memo(function ImageCard({ post, aboveFold = false, onOpenC
           const carousel = (
             <ImageCarousel
               images={images}
+              showPosition={isPhone && !postPage && !dockedOnPostPage}
               descriptions={post.mediaDescriptions}
               imageTags={imageTags}
               onImageClick={handleImageClick}

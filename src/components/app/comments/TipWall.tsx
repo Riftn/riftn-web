@@ -1,15 +1,12 @@
 /**
  * The coin rail: messages people sent with a tip on this post, as one slim row
  * of chips above the comments, biggest tip first. Each chip is the tipper's
- * face, a gold tag with the amount, and the start of their message. Tapping a
+ * face, the coin and amount, and the start of their message. Tapping a
  * chip opens that comment (and its replies) at the top of the list; tapping it
  * again closes it.
  *
  * A chip that just arrived from this viewer's own tip drops in at its rank and
  * lights up with the soft glow, the same landing every new comment gets.
- *
- * At rest a light runs across the gold tags every few seconds and the top
- * coin turns over as it passes (off with reduced motion).
  */
 import { memo } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
@@ -74,7 +71,7 @@ export const TipWall = memo(function TipWall({ rows, openId, onToggle, landedId 
   if (!rows.length) return null;
   const tokenTotal = rows.reduce((sum, row) => sum + (row.tip && (!row.tip.symbol || row.tip.symbol.toUpperCase() === 'DHB') ? Number(row.tip.amount) || 0 : 0), 0);
   return (
-    <section className="dh-tip-rail" data-motion={reduceMotion ? 'none' : 'shine'} aria-label={t('tip.wallLabel', 'Tip messages')} data-tip-wall>
+    <section className="dh-tip-rail" aria-label={t('tip.wallLabel', 'Tip messages')} data-tip-wall>
       <header className="dh-tip-rail-head">
         <GoldCoin className="w-4 h-4" />
         <span>{t('tip.railTitle', 'Tips')}</span>
@@ -102,7 +99,6 @@ export const TipWall = memo(function TipWall({ rows, openId, onToggle, landedId 
                 aria-pressed={openId === id}
                 aria-label={`${name}, ${row.tip ? tipAmountLabel(row.tip) : ''}: ${row.text || ''}`}
                 className={cn('dh-tip-pill', index === 0 && 'is-top', openId === id && 'is-open', landed && 'dh-land-glow')}
-                style={{ ['--i' as string]: index }}
                 data-tip-card={id}
               >
                 {avatar ? <img src={avatar} alt="" className="dh-tip-pill-avatar" /> : <span className="dh-tip-pill-avatar" aria-hidden>{name.slice(0, 1).toUpperCase()}</span>}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { compareFractionOwners, fractionOwnership } from './fractionOwnership';
+import { compareFractionOwners, fractionDistribution, fractionOwnership } from './fractionOwnership';
 
 const ownership = (supply: number, ...balances: number[]) =>
   fractionOwnership(balances.map((balance, i) => ({ address: String(i), balance, percentage: 99 })), supply);
@@ -35,4 +35,20 @@ it('orders owners by balance, then displayed name and finally address', () => {
     { address: 'e', balance: 3, name: 'Zoe' },
   ];
   expect(owners.sort(compareFractionOwners).map(row => row.address)).toEqual(['e', 'c', 'd', 'b', 'a']);
+});
+
+it('leaves unreported supply visible and uses the same order for segments and owners', () => {
+  const { holders } = fractionOwnership([
+    { address: 'b', balance: 100 },
+    { address: 'c', balance: 500 },
+    { address: 'a', balance: 100 },
+  ], 1000);
+  const owners = holders.map(h => ({ ...h, name: h.address }));
+  const rows = fractionDistribution(owners, 1000);
+  expect(rows.map(r => [r.address, r.width, r.percentage])).toEqual([
+    ['c', '50%', 50], ['a', '10%', 10], ['b', '10%', 10],
+  ]);
+  expect(new Set(rows.map(r => r.color)).size).toBe(3);
+  expect(owners[0].address).toBe('b');
+  expect(fractionDistribution([], 1000)).toEqual([]);
 });

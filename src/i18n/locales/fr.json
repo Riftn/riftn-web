@@ -1529,6 +1529,9 @@
     "portfolioHint": "Chaque part des gains des posts qui vous a été versée"
   },
   "earnings": {
+    "grossBySource": "Revenus bruts par source",
+    "paymentsBySource": "Paiements par source",
+    "unavailable": "Indisponible",
     "today": "Aujourd'hui",
     "yesterday": "Hier",
     "last7": "7 jours",
@@ -3119,6 +3122,8 @@
     "loadingMore": "Chargement de l’activité en chaîne…"
   },
   "wallet": {
+    "cardEligibility": "Vérifiez si {{provider}} accepte votre carte de débit ou de crédit.",
+    "peerCardEligibility": "Consultez chaque offre sur Peer pour savoir si vous pouvez payer par carte de débit ou de crédit.",
     "peer": {
       "address": "Votre adresse Riftn sur Base",
       "balance": "Solde USDC sur Base",
@@ -7354,6 +7359,12 @@
     "watchlist": "Liste de suivi"
   },
   "fractions": {
+    "noticeExpired": "Cette offre a expiré.",
+    "noticeFailed": "Impossible de vérifier l’offre. Réessayez plus tard.",
+    "noticeUnavailable": "L’offre initiale n’est plus disponible.",
+    "noticeUnknown": "Cette notification ne précise pas de quelle offre il s’agit. Seules les offres en cours sont affichées.",
+    "noticeWithdrawn": "Cette offre a été retirée.",
+    "notifiedOffer": "Offre de la notification",
     "sendStillOnItsWay": "Cet envoi est encore en cours. Attendez quelques minutes, puis réessayez.",
     "feed": {
       "tipped": "a donné un pourboire à",

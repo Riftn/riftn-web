@@ -117,6 +117,7 @@ export interface BaseFeedItem {
 export interface TextPost extends BaseFeedItem {
   allowLyricSongs?: boolean;
   articleBody?: string;
+  articleRestrictions?: ReturnType<typeof import('@/lib/article-translation').articleRestrictions>;
   /** An article's readable URL: /app/post/<articleSlug> (first ten words of its title). */
   articleSlug?: string;
   articleImageUrl?: string;

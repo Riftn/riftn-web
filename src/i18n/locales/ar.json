@@ -1529,6 +1529,9 @@
     "portfolioHint": "كل حصة من أرباح المنشورات دُفعت لك"
   },
   "earnings": {
+    "grossBySource": "إجمالي الأرباح حسب المصدر",
+    "paymentsBySource": "المدفوعات حسب المصدر",
+    "unavailable": "غير متاح",
     "today": "اليوم",
     "yesterday": "أمس",
     "last7": "7 أيام",
@@ -3119,6 +3122,8 @@
     "loadingMore": "جارٍ تحميل النشاط على السلسلة..."
   },
   "wallet": {
+    "cardEligibility": "تحقّق مما إذا كان {{provider}} يقبل بطاقة الخصم أو الائتمان الخاصة بك.",
+    "peerCardEligibility": "راجع كل عرض على Peer لمعرفة ما إذا كان بإمكانك الدفع ببطاقة الخصم أو الائتمان.",
     "peer": {
       "address": "عنوان Riftn الخاص بك على Base",
       "balance": "رصيد USDC على Base",
@@ -7377,6 +7382,12 @@
     "watchlist": "قائمة المتابعة"
   },
   "fractions": {
+    "noticeExpired": "انتهت صلاحية هذا العرض.",
+    "noticeFailed": "تعذّر التحقق من العرض. حاول مرة أخرى لاحقًا.",
+    "noticeUnavailable": "لم يعد العرض الأصلي متاحًا.",
+    "noticeUnknown": "لا يحدد هذا الإشعار عرضًا بعينه. تظهر العروض الحالية فقط.",
+    "noticeWithdrawn": "تم سحب هذا العرض.",
+    "notifiedOffer": "العرض الوارد في الإشعار",
     "sendStillOnItsWay": "هذا الإرسال ما زال في الطريق. انتظر بضع دقائق ثم حاول مرة أخرى.",
     "feed": {
       "tipped": "أرسل إكرامية إلى",

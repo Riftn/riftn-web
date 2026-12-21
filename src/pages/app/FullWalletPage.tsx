@@ -643,6 +643,7 @@ export default function FullWalletPage() {
               <Button variant="glass" className="w-full" onClick={() => handleCopy(peerAddress)}>{t('wallet.copyAddress', 'Copy address')}</Button>
             </div>
             <p className="text-xs text-zinc-300">{t('wallet.peer.transfer', { defaultValue: 'If Peer pays a different wallet you control, send the USDC from there to this address on Base. Verify the full address before sending. Buying USDC does not buy Riftn tokens.' })}</p>
+            <p className="text-xs text-zinc-300">{t('wallet.peerCardEligibility', { defaultValue: 'Check each Peer offer to see whether you can pay by debit or credit card.' })}</p>
             <div className="grid grid-cols-2 gap-2">
               {PEER_METHODS.map(([name, path]) => (
                 <a key={path} href={PEER_BUY + path} target="_blank" rel="noopener noreferrer" className="rounded-xl bg-white/10 p-3 text-center text-sm hover:bg-white/20">{name} ↗</a>
@@ -896,7 +897,7 @@ function GroupedActionDrawer({ open, onOpenChange, grouped, onSend, onReceive, o
                     <CreditCard className="w-5 h-5 text-white/70" />
                     <div className="text-left">
                       <span className="text-sm font-medium text-white">{_copy("copy.a0027ccd58bf", { defaultValue: "Buy with Card" })}</span>
-                      <p className="text-xs text-white/40">{_copy("copy.911c67ed8f19", { defaultValue: "Purchase via Coinbase — Visa, Mastercard, Apple Pay" })}</p>
+                      <p className="text-xs text-zinc-300">{t('wallet.cardEligibility', { provider: 'Coinbase', defaultValue: 'Check whether {{provider}} accepts your debit or credit card.' })}</p>
                     </div>
                   </button>
                 ) : (
@@ -907,7 +908,6 @@ function GroupedActionDrawer({ open, onOpenChange, grouped, onSend, onReceive, o
                     <CreditCard className="w-5 h-5 text-white/70" />
                     <div className="text-left flex-1">
                       <span className="text-sm font-medium text-white">{_copy("copy.a0027ccd58bf", { defaultValue: "Buy with Card" })}</span>
-                      <p className="text-xs text-white/40">{_copy("copy.20cc4ce111fa", { defaultValue: "Purchase using Visa, Mastercard, Apple Pay" })}</p>
                     </div>
                     <span className="text-[10px] text-white/30 font-medium bg-white/[0.06] px-2 py-0.5 rounded">{_copy("copy.4f7d64017689", { defaultValue: "Coming soon" })}</span>
                   </button>

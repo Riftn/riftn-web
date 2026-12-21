@@ -19,7 +19,7 @@ vi.mock('@/hooks/use-badge-balance', () => ({
 }));
 vi.mock('@/hooks/use-stories-enabled', () => ({ useStoriesEnabled: () => prefs }));
 vi.mock('@/contexts/AuthContext', () => ({ useAuth: () => ({ isAuthenticated: true, walletAddress: 'owner' }) }));
-vi.mock('@/hooks/use-mature-content', () => ({ useMatureContent: () => ({ showMatureContent: false }) }));
+vi.mock('@/hooks/use-home-post-filter', () => ({ useHomeMatureAllowed: () => false }));
 vi.mock('@/hooks/use-kids-mode', () => ({ useKidsModeLock: () => false }));
 vi.mock('@/hooks/use-global-drop-zone', () => ({ useGlobalDropZone: () => ({ openPostModal: vi.fn() }) }));
 vi.mock('@/components/app/feeds/LiveNowBar', () => ({

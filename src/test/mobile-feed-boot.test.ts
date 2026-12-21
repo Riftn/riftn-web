@@ -64,6 +64,15 @@ it('keeps video poster discovery on visible feeds and skips the covered desktop 
   expect(firstMedia(post, true)).toEqual([]);
 });
 
+it('skips rated posters before the Home preference is available', () => {
+  const post = { postType: 'video', imageUrl: 'images/3.jpg' };
+  for (const contentRating of ['mature', 'blocked', 'pending']) {
+    expect(firstMedia({ ...post, contentRating })).toEqual([]);
+    expect(firstMedia({ ...post, quotedPost: { contentRating } })).toEqual([]);
+    expect(firstMedia({ postType: 'live', stream: { thumbnail: post.imageUrl, contentRating } })).toEqual([]);
+  }
+});
+
 it('keeps the first immersive video portrait even with a shelf ahead of it', () => {
   const doc = new DOMParser().parseFromString(html, 'text/html');
   const cards = doc.querySelectorAll('.bskel-feed-card');

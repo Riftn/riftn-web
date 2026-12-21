@@ -1,10 +1,12 @@
 import './notification-tabs.css';
+import { fractionOfferPath } from '@/lib/fraction-post-path';
 import { ReplyThreadSettings } from '@/components/app/notifications/ReplyThreadSettings';
 import { NotificationMuteMenu } from '@/components/app/notifications/NotificationMuteMenu';
 import { publicChatMentionPath } from '@/lib/chat-message-link-core';
 import { deleteNotificationIds } from '@/lib/delete-notifications';
 import { formatCount } from '@/lib/format-count';
 import { useTranslation as _useCopy } from 'react-i18next';
+import { recordAcceptedFollow } from '@/lib/accepted-follow-requests';
 import { fractionSaleContent, likedPostCount, likedPostTokenIds, notificationCelebration, localizedNotificationContent } from "@/lib/notification-content";
 import appI18n from '@/i18n';
 import { ThemedIcon } from '@/components/app/war/WarHudIcon';
@@ -1246,13 +1248,14 @@ function getNavigationLink(notification: DeHubNotification): string | null {
     case 'tip':
     case 'video_milestone':
       return notification.tokenId ? `/app/post/${notification.tokenId}${commentSuffix}` : null;
+    case 'fraction_offer':
+      return fractionOfferPath(notification.tokenId, notification);
     // Every remaining post-bound type lands on the post it refers to. Without
     // these the rows rendered fine but were inert on click.
     case 'repost':
     case 'quote':
     case 'bounty_available':
     case 'bounty_claimed':
-    case 'fraction_offer':
     case 'fraction_offer_accepted':
     case 'fraction_offer_rejected':
     case 'fraction_purchased':
@@ -1419,7 +1422,7 @@ export const NotificationItem = memo(function NotificationItem({
   const [showActorsDrawer, setShowActorsDrawer] = useState(false);
   const [showPostsDrawer, setShowPostsDrawer] = useState(false);
   const drawerJustClosed = useRef(false);
-  const [followRequestAction, setFollowRequestAction] = useState<'accepted' | 'rejected' | null>(null);
+  const [followRequestRejected, setFollowRequestRejected] = useState(false);
   const [followRequestLoading, setFollowRequestLoading] = useState<'accept' | 'reject' | null>(null);
 
   // Supabase-backed rows carry their reference id here (see
@@ -1452,22 +1455,24 @@ export const NotificationItem = memo(function NotificationItem({
       const requestId = match?.id || match?._id;
       console.log('[FollowRequest] matched:', { match: !!match, requestId, actorAddress: notification.actorAddress });
       
-      if (!requestId) {
+      const followId = notification.metadata?.followId;
+      if (!requestId || (action === 'accept' && followId && followId !== requestId)) {
         // No pending request found — it was likely already handled
-        setFollowRequestAction(action === 'accept' ? 'accepted' : 'rejected');
+        if (action === 'reject') setFollowRequestRejected(true);
         toast.info(_copy("copy.2a14c0b8505d", { defaultValue: "Request already handled" }));
         return;
       }
       
       if (action === 'accept') {
-        await approveFollowRequest(requestId);
-        setFollowRequestAction('accepted');
+        const { result } = await approveFollowRequest(requestId);
+        if (result !== true) throw new Error('Follow request was not approved');
+        recordAcceptedFollow(walletAddress, requestId, notification.id);
         toast.success(notification.actorUsername
           ? _copy("copy.d39dc495bc2f", { defaultValue: "Accepted {{value1}}'s follow request", value1: notification.actorUsername })
           : _copy("copy.6ef938c24115", { defaultValue: "Follow request accepted" }));
       } else {
         await rejectFollowRequest(requestId);
-        setFollowRequestAction('rejected');
+        setFollowRequestRejected(true);
         toast.success(notification.actorUsername
           ? _copy("copy.002d8f205c6a", { defaultValue: "Rejected {{value1}}'s follow request", value1: notification.actorUsername })
           : _copy("copy.962b110538f3", { defaultValue: "Follow request rejected" }));
@@ -1480,7 +1485,7 @@ export const NotificationItem = memo(function NotificationItem({
       console.error('[FollowRequest] Error:', err);
       const msg = err?.message?.toLowerCase() || '';
       if (msg.includes('not found') || msg.includes('already')) {
-        setFollowRequestAction(action === 'accept' ? 'accepted' : 'rejected');
+        if (action === 'reject') setFollowRequestRejected(true);
         toast.info(_copy("copy.2a14c0b8505d", { defaultValue: "Request already handled" }));
       } else {
         toast.error(action === 'accept' ? _copy("copy.9a891fda4604", { defaultValue: "Failed to accept follow request" }) : _copy("copy.a6485001fd03", { defaultValue: "Failed to reject follow request" }));
@@ -1556,7 +1561,8 @@ export const NotificationItem = memo(function NotificationItem({
     : !notification.read;
   const { walletAddress } = useAuth();
   const postId = notification.tokenId ?? notification.comment?.tokenId;
-  const hasSinglePost = postId != null && bundle.bundleType !== 'same-actor';
+  const hasSinglePost = postId != null && bundle.bundleType !== 'same-actor' &&
+    (notification.type !== 'fraction_offer' || !!fractionOfferPath(notification.tokenId, notification));
   const [threadSettingsOpen, setThreadSettingsOpen] = useState(false);
   const threadCommentId = notification.parentCommentId ?? notification.commentId ?? notification.comment?.id;
   const canOpenThreadSettings = !!walletAddress && !selecting && hasSinglePost && threadCommentId != null &&
@@ -1704,7 +1710,7 @@ export const NotificationItem = memo(function NotificationItem({
   // comments chunk and the page pinned on the linked comment can all start
   // loading in that gap instead of one after another once the page mounts.
   const warmTarget = () => {
-    if (!notification.tokenId || isFollowRequest) return;
+    if (!notification.tokenId || isFollowRequest || notification.type === 'fraction_offer') return;
     warmNotificationTarget(queryClient, {
       tokenId: notification.tokenId,
       commentId: notification.commentId,
@@ -2050,7 +2056,7 @@ export const NotificationItem = memo(function NotificationItem({
         )}
 
         {/* Follow request accept/reject buttons — inline under text on mobile */}
-        {isFollowRequest && !followRequestAction && (
+        {isFollowRequest && !followRequestRejected && (
           <div className="flex flex-wrap items-center gap-2 mt-2.5" onClick={(e) => e.stopPropagation()}>
             <button
               onClick={() => handleFollowRequestAction('accept')}
@@ -2068,11 +2074,9 @@ export const NotificationItem = memo(function NotificationItem({
               {followRequestLoading === 'reject' ? <Loader2 className="w-3 h-3 animate-spin" /> : <XIcon className="w-3 h-3" />}{_copy("copy.ab604a360777", { defaultValue: "Reject" })}</button>
           </div>
         )}
-        {isFollowRequest && followRequestAction && (
-          <span className={`text-xs font-medium mt-2 inline-block px-2 py-1 rounded-lg ${
-            followRequestAction === 'accepted' ? 'text-green-400 bg-green-500/10' : 'text-zinc-500 bg-zinc-800/50'
-          }`}>
-            {followRequestAction === 'accepted' ? _copy("copy.9d93faae179b", { defaultValue: "✓ Accepted" }) : _copy("copy.5bf903ccf3b7", { defaultValue: "✗ Rejected" })}
+        {isFollowRequest && followRequestRejected && (
+          <span className="text-xs font-medium mt-2 inline-block px-2 py-1 rounded-lg text-zinc-500 bg-zinc-800/50">
+            {_copy("copy.5bf903ccf3b7", { defaultValue: "✗ Rejected" })}
           </span>
         )}
 
@@ -2531,8 +2535,15 @@ export default function NotificationsPage({ drawerOpen }: { drawerOpen?: boolean
           return allowedTypes ? allowedTypes.includes(n.type) : true;
         });
     if (!searchQuery) return filtered;
-    return filtered.filter((n) => notificationMatches(n, searchQuery, enrichedAvatars));
-  }, [activeTab, allNotifications, searchQuery, enrichedAvatars]);
+    return filtered.filter(n => {
+      // Accepted requests have no stored sentence. Search the text shown on the row.
+      if (n.type === 'following' && !n.content) {
+        const content = localizedNotificationContent(n, t) ?? '';
+        return notificationMatches({ ...n, content }, searchQuery, enrichedAvatars);
+      }
+      return notificationMatches(n, searchQuery, enrichedAvatars);
+    });
+  }, [activeTab, allNotifications, searchQuery, enrichedAvatars, t]);
 
   // Bundling is O(n²) over ~130 rows; memoized so the avatar-enrichment
   // drip (one state update per resolved actor) doesn't recompute it every

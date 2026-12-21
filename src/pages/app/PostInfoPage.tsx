@@ -13,7 +13,7 @@ import { tokenLabel } from '@/lib/token-label';
 
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { supabase } from '@/integrations/supabase/client';
-import { Link, useParams, useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useParams, useNavigate, useSearchParams, useLocation } from 'react-router-dom';
 import { Loader2, Tag, Hash, HandCoins, Globe, Ticket, CreativeCommons } from "lucide-react";
 import { CC_LICENSE_NAMES, CC_LICENSE_URLS, ccLicense, parsePostLicense } from "@/lib/post-license";
 import Copy from "@/components/ui/cut-icons/copy";
@@ -37,7 +37,7 @@ import { formatPostDate, parsePostTimestamp } from '@/i18n/post-timestamp';
 import { toast } from 'sonner';
 import { DhbAmount } from '@/components/app/DhbAmount';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { DeHubNFT, updateTokenVisibility, TokenVisibility } from '@/lib/api/dehub';
+import { DeHubNFT, getNFTInfo, updateTokenVisibility, TokenVisibility } from '@/lib/api/dehub';
 import { findCachedFeedPost } from '@/hooks/use-unified-feed';
 import { loadPostData } from '@/lib/post-warm';
 import { useMintExistingPost } from '@/hooks/use-mint-existing-post';
@@ -58,10 +58,9 @@ const collectionFor = (chainId: number) => {
   }
 };
 import { buildAvatarUrl } from '@/lib/media-url';
-import { compareFractionOwners, fractionOwnership } from '@/lib/fractionOwnership';
+import { fractionDistribution, fractionOwnership } from '@/lib/fractionOwnership';
 import { getTokenHolders, TOTAL_FRACTIONS } from '@/lib/api/token-holders';
 import { useNamedRows } from '@/hooks/use-person-name';
-import { Progress } from '@/components/ui/progress';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { Button } from '@/components/ui/button';
@@ -124,26 +123,36 @@ function FractionOwnerRows({ holders, editionSupply, onCopy }: {
   onCopy: (address: string) => void;
 }) {
   const { t: _copy } = _useCopy();
-  const owners = useNamedRows(holders);
-  return <>{[...owners].sort(compareFractionOwners).map(holder => (
-    <div key={holder.address} className="flex items-center gap-3">
-      <div className="flex-1 min-w-0">
-        <p className="text-white font-medium truncate text-sm">
-          {holder.name}
-        </p>
-        <p className="text-xs text-white/60">
-          {holder.balance}/{editionSupply}{_copy("copy.854cbbb4f34f", { defaultValue: " fractions (" })}{holder.percentage}%)
-        </p>
+  const owners = fractionDistribution(useNamedRows(holders), editionSupply);
+  return (
+    <>
+      <div aria-hidden="true" className="flex h-2 overflow-hidden rounded-full bg-white/10">
+        {owners.map(({ address, color, width }) => (
+          <span key={address} className="shrink-0" style={{ width, backgroundColor: color }} />
+        ))}
       </div>
-      <button
-        onClick={() => onCopy(holder.address)}
-        className="p-2 text-white/60 hover:text-white transition-colors shrink-0"
-        aria-label={_copy("copy.7614c65db3bf", { defaultValue: "Copy wallet address" })}
-      >
-        <Copy className="w-4 h-4" />
-      </button>
-    </div>
-  ))}</>;
+      {owners.map(holder => (
+        <div key={holder.address} className="flex items-center gap-3">
+          <span aria-hidden="true" className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ backgroundColor: holder.color }} />
+          <div className="flex-1 min-w-0">
+            <p className="text-white font-medium truncate text-sm">
+              {holder.name}
+            </p>
+            <p className="text-xs text-white/60">
+              {holder.balance}/{editionSupply}{_copy("copy.854cbbb4f34f", { defaultValue: " fractions (" })}{holder.percentage}%)
+            </p>
+          </div>
+          <button
+            onClick={() => onCopy(holder.address)}
+            className="p-2 text-white/60 hover:text-white transition-colors shrink-0"
+            aria-label={_copy("copy.7614c65db3bf", { defaultValue: "Copy wallet address" })}
+          >
+            <Copy className="w-4 h-4" />
+          </button>
+        </div>
+      ))}
+    </>
+  );
 }
 
 export default function PostInfoPage() {
@@ -151,33 +160,46 @@ export default function PostInfoPage() {
   const { postId } = useParams<{ postId: string }>();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
+  const { key: entry } = useLocation();
+  const fromOffer = searchParams.get('from') === 'fraction-offer';
   const { walletAddress } = useAuth();
   const { t, i18n } = useTranslation();
   const queryClient = useQueryClient();
   
   // Fetch NFT info with React Query
   const { 
-    data: nftInfo, 
+    data: result,
+    isFetchedAfterMount,
     isLoading, 
     error,
     isPlaceholderData,
   } = useQuery({
-    queryKey: ['nft-info', postId],
+    queryKey: fromOffer ? ['nft-info', postId, 'offer', walletAddress, entry] : ['nft-info', postId],
     // Joins the request the tap that opened this page already started.
-    queryFn: () => loadPostData(postId!),
+    queryFn: () => fromOffer ? getNFTInfo(postId!) : loadPostData(postId!),
     enabled: !!postId,
-    staleTime: 5 * 60 * 1000, // 5 minutes
+    staleTime: fromOffer ? 0 : 5 * 60 * 1000,
+    ...(fromOffer && { refetchOnMount: 'always' as const }),
     gcTime: 30 * 60 * 1000, // 30 minutes in cache
     // Instant paint: the user almost always arrives here FROM the post page,
     // so the identical payload is already cached under ['single-post', id]
     // (or sitting in a feed cache). Render it immediately — which also lets
     // the token-holders query below start without waiting a round-trip —
     // while the authoritative fetch runs behind it.
-    placeholderData: () =>
+    placeholderData: fromOffer ? undefined : () =>
       queryClient.getQueryData<DeHubNFT>(['single-post', postId]) ??
       (findCachedFeedPost(queryClient, postId!) as unknown as DeHubNFT | undefined),
   });
   
+  // Check if current user is the owner/minter. The API also returns an
+  // authoritative `isOwner` flag on authenticated nft_info calls — trust
+  // either signal so owner controls survive a missing/stale wallet context.
+  const isOwner = result?.isOwner === true ||
+    !!(walletAddress && result?.minter?.toLowerCase() === walletAddress.toLowerCase());
+  // An old offer grants no access. Wait for the current viewer's post before mounting the market.
+  const nftInfo = fromOffer && (!isFetchedAfterMount || error || !result || result.status !== 'minted' ||
+    !fractionPostPath(result, postId, isOwner)) ? undefined : result;
+
   // A post published off-chain: it lives at status 'signed' for good, so there
   // is no NFT behind it — every on-chain section below renders a placeholder
   // instead, and the holders read is skipped (there is nothing to hold).
@@ -201,11 +223,6 @@ export default function PostInfoPage() {
   });
   const { holders, coverage } = fractionOwnership(isLoadingHolders ? [] : holderRows, editionSupply);
   
-  // Check if current user is the owner/minter. The API also returns an
-  // authoritative `isOwner` flag on authenticated nft_info calls — trust
-  // either signal so owner controls survive a missing/stale wallet context.
-  const isOwner = nftInfo?.isOwner === true ||
-    !!(walletAddress && nftInfo?.minter?.toLowerCase() === walletAddress.toLowerCase());
   const [showEditModal, setShowEditModal] = useState(false);
   // Owner only: Post Info is split into tabs, and the per-day numbers follow
   // one date range across them.
@@ -213,6 +230,9 @@ export default function PostInfoPage() {
     const v = searchParams.get('tab');
     return v === 'reach' || v === 'audience' || v === 'earnings' || v === 'ownership' ? v : 'overview';
   });
+  useEffect(() => {
+    if (fromOffer) setInfoTab('ownership');
+  }, [fromOffer, entry]);
   const [statsRange, setStatsRange] = useState<StatsRange>('30');
   // 24 hours is Reach-only and Custom is Reach and Overview; Earnings counts
   // in fixed windows.
@@ -267,7 +287,7 @@ export default function PostInfoPage() {
         .eq('token_id', postId!);
       return (error || !data) ? 0 : data.reduce((sum, r) => sum + Number(r.amount), 0);
     },
-    enabled: !!postId,
+    enabled: !!postId && (!fromOffer || !!nftInfo),
     staleTime: 2 * 60 * 1000,
   });
   // Recomputed every render, so it picks up nftInfo the moment it arrives —
@@ -364,7 +384,7 @@ export default function PostInfoPage() {
   }
   
   // Loading state
-  if (isLoading && !nftInfo) {
+  if ((isLoading || (fromOffer && !isFetchedAfterMount)) && !nftInfo) {
     // Cold open from a link: the page's shape right away, not a loader.
     return (
       <div data-glass-page className="min-h-screen bg-black">
@@ -411,7 +431,7 @@ export default function PostInfoPage() {
         </div>
         <div className="flex flex-col items-center justify-center p-8 text-center">
           <ThemedIcon icon="posts" alt="" className="w-16 h-16 object-contain mb-4 opacity-75" />
-          <p className="text-white/60 mb-4">{error?.message || t('postInfo.notFound')}</p>
+          <p className="text-white/60 mb-4">{(!fromOffer && error?.message) || t('postInfo.notFound')}</p>
           <button
             data-swipe-back onClick={() => navigate(-1)}
             className="text-white hover:underline"
@@ -440,8 +460,9 @@ export default function PostInfoPage() {
     ? fractionPostPath(nftInfo, postId, isOwner)
     : null;
   const showStatsPanel = isOwner && !!postId;
-  /** Visitors see every section in one list; the owner sees the picked tab. */
-  const onTab = (...tabs: (StatsPart | 'ownership')[]) => !showStatsPanel || tabs.includes(infoTab);
+  /** Offer links show visitors only Ownership. Other visits keep the full list. */
+  const onTab = (...tabs: (StatsPart | 'ownership')[]) =>
+    showStatsPanel ? tabs.includes(infoTab) : !fromOffer || tabs.includes('ownership');
   
   // Get creator info
   const creatorName = personName({ displayName: nftInfo.minterDisplayName, username: nftInfo.mintername });
@@ -766,6 +787,8 @@ export default function PostInfoPage() {
           {ownership === 'unverified' && <p className="text-sm text-white/60">{t('postInfo.ownersUnavailable')}</p>}
           {postFractions && <>
           <FractionMarketPanel
+            fromOffer={fromOffer}
+            offerId={fromOffer ? searchParams.get('offerId') ?? undefined : undefined}
             tokenId={String(nftInfo.tokenId)}
             chainId={nftInfo.chainId || 8453}
             post={{
@@ -784,25 +807,20 @@ export default function PostInfoPage() {
               <span className="text-xs font-mono text-white/40">{t('postInfo.total', { count: editionSupply })}</span>
             </div>
             
-            {/* Distribution Progress */}
-            <div className="mb-4">
-              <div className="flex items-center justify-between mb-1.5">
-                <span className="text-xs text-white/60">{t('postInfo.distribution')}</span>
-                <span className="text-xs font-medium text-white">
-                  {isLoadingHolders 
-                    ? <span className="sr-only" role="status">{t('postInfo.loading')}</span>
-                    : holders.length > 0 
-                      ? t('postInfo.owner', { count: holders.length })
-                      : t('postInfo.unavailable')
-                  }
-                </span>
-              </div>
-              <Progress 
-                value={coverage}
-                className="h-2 bg-white/10"
-              />
+            <div className="mb-1.5 flex items-center justify-between">
+              <span className="text-xs text-white/60">{t('postInfo.distribution')}</span>
+              <span className="text-xs font-medium text-white">
+                {isLoadingHolders ? (
+                  <span className="sr-only" role="status">{t('postInfo.loading')}</span>
+                ) : holders.length > 0 ? (
+                  <>
+                    {coverage < 100 && '≥ '}{t('postInfo.owner', { count: holders.length })}
+                    {coverage < 100 && ` · ${coverage}%`}
+                  </>
+                ) : t('postInfo.unavailable')}
+              </span>
             </div>
-            
+
             {/* Owners List */}
             <div className="space-y-3">
               {isLoadingHolders ? (

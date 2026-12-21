@@ -13,7 +13,7 @@ import { useSurfaceDraft, draftIdentity } from '@/hooks/use-surface-draft';
  * ```
  */
 
-import { useState, memo, useEffect, useCallback, useRef, lazy, Suspense, type ReactNode } from 'react';
+import { useState, useMemo, memo, useEffect, useCallback, useRef, lazy, Suspense, type ReactNode } from 'react';
 import { DhbAmount } from '@/components/app/DhbAmount';
 import { useAutoOpenComments } from '@/hooks/use-auto-open-comments';
 import { LyricSongs } from './LyricSongs';
@@ -62,6 +62,7 @@ import { QuotedPostEmbed, RemovedQuoteNotice } from './QuotedPostEmbed';
 import { FeedLinkPreviews } from './FeedLinkPreviews';
 import { DehubLinkEmbeds, useDehubLinks } from '@/components/app/cards/DehubLinkEmbedsLazy';
 import { AssetRefCards, useAssetRefsInText } from '@/components/app/cards/AssetRefCards';
+import { articleAccess, articleTranslation, openArticleTranslation, takeArticleTranslation } from '@/lib/article-translation';
 import { articlePlainText, articleSummaryFromBody } from '@/lib/article';
 import { TranslatableText, useTranslation, renderTextWithLinks } from '../TranslatableText';
 import { useTranslation as useI18n } from 'react-i18next';
@@ -304,7 +305,19 @@ const PostCardBody = memo(function PostCard({ post, postPage, threadSlot, onOpen
   // View tracking - batches views when post is visible for 2+ seconds
   const viewRef = useFeedViewTracking(post.id);
 
-  // Translation hook for post content
+  const isPostPage = /\/app\/post\/|\/newpost\//.test(window.location.pathname);
+  // Feed previews only show the headline and summary. Include the body once
+  // the reader can see it, using the same gates as the article below.
+  const account = walletAddress || '';
+  const access = post.articleBody ? articleAccess(post.articleRestrictions, post.visibility, post.contentRating,
+    isLocked || isSubGated || matureGate.isGated || contentWarning.hidden ||
+      (!!post.articleRestrictions?.paid && !canBypassGating),
+    !!(post.isLocked || post.subscriberPlans?.length || ('justMe' in post && post.justMe))) : null;
+  const article = useMemo(() => access?.readable && post.articleBody
+    ? articleTranslation(isPostPage ? post.articleBody : '', post.title, post.content)
+    : null, [access?.readable, isPostPage, post.articleBody, post.title, post.content]);
+  const accessKey = access?.key;
+  const scope = access ? JSON.stringify([post.id, account, access.key]) : undefined;
   const {
     isTranslated,
     translatedText,
@@ -315,18 +328,37 @@ const PostCardBody = memo(function PostCard({ post, postPage, threadSlot, onOpen
     sourceLang,
     textLang,
     isTooShort: nothingToTranslate,
-  } = useTranslation(post.content, true, viewRef, true);
+  } = useTranslation(article?.text ?? (access ? '' : post.content), !access, viewRef,
+    access?.isPublic ?? true, undefined, scope, article?.preview);
+
+  useEffect(() => {
+    if (accessKey && takeArticleTranslation(post.id, account, accessKey, isPostPage) && article) {
+      void handleTranslate();
+    }
+  }, [post.id, account, accessKey, isPostPage, article, handleTranslate]);
+
+  const translatedArticle = useMemo(() => isTranslated ? article?.restore(translatedText) : null,
+    [article, isTranslated, translatedText]);
+  const articleTitle = translatedArticle?.title || post.title;
 
   // Riftn links in the body become cards, and the URLs that became cards come
   // out of the text. Run on the text actually being displayed so the strip
   // matches what is on screen — a translation that mangled a URL then keeps it
   // as visible text rather than dropping it for a card that never renders.
-  const bodyText = isTranslated ? translatedText : post.content;
+  const bodyText = post.articleBody
+    ? translatedArticle?.summary ?? post.content
+    : isTranslated ? translatedText : post.content;
   const { links: dehubLinks, displayText: bodyWithoutLinks } = useDehubLinks(bodyText);
   // Same idea for market references, and in this order: the entity pass claims
   // whole URLs first, so a dehub.io link carrying a hex id cannot also read as a
   // contract address.
   const { refs: assetRefs, displayText: displayBody } = useAssetRefsInText(bodyWithoutLinks, undefined, post.hideAssetCards);
+
+  const preparePost = useCallback(() => {
+    if (accessKey) openArticleTranslation(post.id, account, accessKey, isTranslated && !isPostPage);
+    cacheTextPostForNavigation(queryClient, post);
+    noteProfileFeedOpen(profileFeed, post.id);
+  }, [post, account, accessKey, isPostPage, isTranslated, queryClient, profileFeed]);
 
   // Navigate to single post page when clicking non-interactive areas
   // Pre-cache post data for instant display on the single post page
@@ -350,8 +382,7 @@ const PostCardBody = memo(function PostCard({ post, postPage, threadSlot, onOpen
       // Already on this post's own page: another push only adds a Back step.
       const path = window.location.pathname;
       if (path === `/app/post/${post.id}` || path === postOwnPath(post) || (post.newPostId && path === `/newpost/${post.newPostId}`)) return;
-      cacheTextPostForNavigation(queryClient, post);
-      noteProfileFeedOpen(profileFeed, post.id);
+      preparePost();
       navigate(post.articleSlug ? postOwnPath(post) : `/app/post/${post.id}`, { state: { fromFeed: true } });
     },
   });
@@ -368,19 +399,16 @@ const PostCardBody = memo(function PostCard({ post, postPage, threadSlot, onOpen
     if (selection && selection.toString().length > 0) return;
 
     // Cache the post data before navigation for instant display
-    cacheTextPostForNavigation(queryClient, post);
-    noteProfileFeedOpen(profileFeed, post.id);
+    preparePost();
     navigate(post.articleSlug ? postOwnPath(post) : `/app/post/${post.id}`, { state: { fromFeed: true } });
-  }, [navigate, post.id, queryClient, post, profileFeed]);
+  }, [navigate, post, preparePost]);
 
   // Articles open in place, like every other post. They used to reload the
   // whole site through window.location.
-  const isPostPage = /\/app\/post\/|\/newpost\//.test(window.location.pathname);
   const openArticle = useCallback(() => {
-    cacheTextPostForNavigation(queryClient, post);
-    noteProfileFeedOpen(profileFeed, post.id);
+    preparePost();
     navigate(postOwnPath(post), { state: { fromFeed: true } });
-  }, [navigate, queryClient, post, profileFeed]);
+  }, [navigate, post, preparePost]);
 
   const handleRepost = useCallback(async () => {
     if (!walletAddress) { openLoginModal(); return; }
@@ -827,15 +855,15 @@ const PostCardBody = memo(function PostCard({ post, postPage, threadSlot, onOpen
         <>
         {post.articleBody ? (() => {
           const summary = displayBody?.trim()
-            ? <TranslatableText publicContent text={displayBody} className="" as="p" auto={false} flagged={post.communityAlertPending} />
+            ? <TranslatableText publicContent={access?.isPublic === true} text={displayBody} className="" as="p" auto={false} flagged={post.communityAlertPending} />
             : null;
           const summaryRepeatsOpening = isPostPage && summary &&
             articlePlainText(post.content || '') === articleSummaryFromBody(post.articleBody);
           return isPostPage ? (
-            <Suspense fallback={<ArticleFeedCover title={post.title} body={post.articleBody} coverUrl={post.articleImageUrl} onOpen={openArticle}>{summary}</ArticleFeedCover>}>
+            <Suspense fallback={<ArticleFeedCover title={articleTitle} body={post.articleBody} coverUrl={post.articleImageUrl} onOpen={openArticle}>{summary}</ArticleFeedCover>}>
             <ArticleReader
-              title={post.title}
-              body={post.articleBody}
+              title={articleTitle}
+              body={translatedArticle?.body || post.articleBody}
               coverUrl={post.articleImageUrl}
               createdAt={post.createdAt}
               shareUrl={`${window.location.origin}${postOwnPath(post)}`}
@@ -850,7 +878,7 @@ const PostCardBody = memo(function PostCard({ post, postPage, threadSlot, onOpen
             </ArticleReader>
             </Suspense>
           ) : (
-            <ArticleFeedCover title={post.title} body={post.articleBody} coverUrl={post.articleImageUrl} onOpen={openArticle}>
+            <ArticleFeedCover title={articleTitle} body={post.articleBody} coverUrl={post.articleImageUrl} onOpen={openArticle}>
               {summary && <div className="article-ink-2 text-[15.25px] leading-[22.5px]">{summary}</div>}
             </ArticleFeedCover>
           );
