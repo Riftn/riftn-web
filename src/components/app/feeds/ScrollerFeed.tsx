@@ -1,7 +1,7 @@
 import { useHomePostFilter } from '@/hooks/use-home-post-filter';
 import { Drawer, DrawerContent, DrawerTitle } from '@/components/ui/drawer';
 import { createPortal } from 'react-dom';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type MouseEvent, type ReactNode } from 'react';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -32,29 +32,26 @@ const types = [
 ] as const;
 type PostType = typeof types[number][0];
 
+const order = (following: boolean, postType: PostType) => following ? 0 : 1 + types.findIndex(([type]) => type === postType);
+const sourceAt = (index: number): [boolean, PostType] => index === 0 ? [true, 'all'] : [false, types[index - 1][0]];
+const HOLD_MS = 450;
+
+/**
+ * The header lives here, above the feed, so switching tabs never rebuilds it:
+ * it renders into one detached element that each viewer (or skeleton) mounts
+ * into its own header spot. The logo, row and scroll position stay put while
+ * only the slides change underneath.
+ */
 export default function ScrollerFeed({ showFilters }: { showFilters?: boolean }) {
+  const { t } = useTranslation();
   const { isAuthenticated, openLoginModal } = useAuth();
+  const navigate = useNavigate();
+  const mobile = useIsMobile();
   const [friends, setFriends] = useState(false);
   const [liveOpen, setLiveOpen] = useState(false);
   const [postType, setType] = useState<PostType>('all');
   const following = friends && isAuthenticated;
-  const choose = (next: boolean, type: PostType = 'all') => {
-    if (next && !isAuthenticated) { openLoginModal(); return; }
-    setFriends(next);
-    setType(type);
-  };
-  // The query keeps previous pages while fetching. A new source needs its own
-  // observer so For You can never appear under the Following label.
-  if (liveOpen) return <ScrollerLive onClose={() => setLiveOpen(false)} />;
-  return <ScrollerSource key={String(following) + postType} openLive={() => setLiveOpen(true)} {...{ following, postType, choose, showFilters }} />;
-}
-
-function ScrollerSource({ following, postType, choose, showFilters, openLive }: {
-  openLive: () => void;
-  following: boolean; postType: PostType; choose: (next: boolean, type?: PostType) => void; showFilters?: boolean;
-}) {
-  const { t } = useTranslation();
-  const { isAuthenticated, openLoginModal } = useAuth();
+  const current = order(following, postType);
   const [menu, setMenu] = useState(false);
   const openMenu = useCallback(() => setMenu(true), []);
   const onClose = useCallback(() => setMenu(false), []);
@@ -63,8 +60,213 @@ function ScrollerSource({ following, postType, choose, showFilters, openLive }: 
     if (showFilters && !previousFilters.current) openMenu();
     previousFilters.current = showFilters;
   }, [showFilters, openMenu]);
-  const select = (next: boolean, type?: PostType) => { onClose(); choose(next, type); };
-  const navigate = useNavigate();
+  // Both main sources stay warm, so flicking between them lands on slides
+  // that are already loaded instead of a loading frame.
+  useUnifiedFeed({ sortBy: 'createdAt', followingOnly: true, limit: 20, postType: 'all', status: 'all', enabled: isAuthenticated });
+  useUnifiedFeed({ sortBy: 'score', followingOnly: undefined, limit: 20, postType: 'all', status: 'all' });
+
+  const enterTimer = useRef(0);
+  const choose = useCallback((next: boolean, type: PostType = 'all') => {
+    if (next && !isAuthenticated) { openLoginModal(); return; }
+    if (next === following && type === postType) return;
+    const to = order(next, type);
+    // The new slides come in from the side of the tab that was picked.
+    const root = document.documentElement;
+    root.dataset.scrollerEnter = to > current ? 'right' : 'left';
+    window.clearTimeout(enterTimer.current);
+    enterTimer.current = window.setTimeout(() => { delete root.dataset.scrollerEnter; }, 420);
+    setFriends(next);
+    setType(type);
+  }, [current, following, postType, isAuthenticated, openLoginModal]);
+  const select = useCallback((next: boolean, type?: PostType) => { onClose(); choose(next, type); }, [onClose, choose]);
+  const followFeed = () => select(true);
+
+  // Activity only opens on a second tap of Following, or a press and hold on it.
+  const [activityOpen, setActivityOpen] = useState(false);
+  const hold = useRef<{ timer: number; fired: boolean }>({ timer: 0, fired: false });
+  const followingPress = {
+    onPointerDown: () => {
+      hold.current.fired = false;
+      window.clearTimeout(hold.current.timer);
+      hold.current.timer = window.setTimeout(() => {
+        hold.current.fired = true;
+        if (!isAuthenticated) { openLoginModal(); return; }
+        if (!following) select(true);
+        setActivityOpen(open => !open);
+      }, HOLD_MS);
+    },
+    onPointerUp: () => window.clearTimeout(hold.current.timer),
+    onPointerLeave: () => window.clearTimeout(hold.current.timer),
+    onPointerCancel: () => window.clearTimeout(hold.current.timer),
+    onContextMenu: (e: MouseEvent) => e.preventDefault(),
+    onClick: () => {
+      if (hold.current.fired) { hold.current.fired = false; return; }
+      if (following) setActivityOpen(open => !open);
+      else followFeed();
+    },
+  };
+  useEffect(() => { if (!following) setActivityOpen(false); }, [following]);
+  const activity = following && activityOpen && (
+    <div className="scroller-activity" data-shorts-scrollable data-no-swipe>
+      <StoryShelf />
+    </div>
+  );
+
+  // A sideways flick on the slides moves to the next or previous tab.
+  const flick = useRef({ current, step: (to: number) => { const [next, type] = sourceAt(to); select(next, type); }, authed: isAuthenticated });
+  flick.current = { current, step: (to: number) => { const [next, type] = sourceAt(to); select(next, type); }, authed: isAuthenticated };
+  useEffect(() => {
+    let start: { x: number; y: number; at: number } | null = null;
+    const down = (e: TouchEvent) => {
+      const target = e.target as Element | null;
+      start = e.touches.length === 1 && target?.closest?.('[data-scroller-home] [data-shorts-pager]')
+        && !target.closest('[data-no-swipe], [data-shorts-scrollable], [data-shorts-seek-slot], input, textarea, [role="slider"]')
+        ? { x: e.touches[0].clientX, y: e.touches[0].clientY, at: Date.now() } : null;
+    };
+    const up = (e: TouchEvent) => {
+      if (!start) return;
+      const dx = e.changedTouches[0].clientX - start.x;
+      const dy = e.changedTouches[0].clientY - start.y;
+      const quick = Date.now() - start.at < 700;
+      start = null;
+      if (!quick || Math.abs(dx) < 64 || Math.abs(dx) < Math.abs(dy) * 1.6) return;
+      const { current: at, step, authed } = flick.current;
+      const to = at + (dx < 0 ? 1 : -1);
+      if (to < (authed ? 0 : 1) || to > types.length - 1) return;
+      step(to);
+    };
+    document.addEventListener('touchstart', down, { passive: true, capture: true });
+    document.addEventListener('touchend', up, { passive: true, capture: true });
+    return () => {
+      document.removeEventListener('touchstart', down, true);
+      document.removeEventListener('touchend', up, true);
+    };
+  }, []);
+
+  const [compact, setCompact] = useState(false);
+  const liveButton = (
+    <button className="scroller-live-entry" onClick={() => setLiveOpen(true)} aria-label={t('arcade.goLive.live')}>
+      <span>{t('arcade.goLive.live')}</span>
+    </button>
+  );
+  // The whole row scrolls sideways; the picked tab glides to the middle.
+  const rail = useRef<HTMLDivElement>(null);
+  const placed = useRef(false);
+  const centerTab = useCallback(() => {
+    const el = rail.current;
+    const tab = el?.querySelector<HTMLElement>('[aria-pressed="true"]');
+    if (!el || !tab) return;
+    const left = el.scrollLeft + tab.getBoundingClientRect().left - el.getBoundingClientRect().left + (tab.offsetWidth - el.clientWidth) / 2;
+    el.scrollTo({ left, behavior: placed.current ? 'smooth' : 'auto' });
+    placed.current = true;
+  }, []);
+  const replace = useCallback(() => { placed.current = false; centerTab(); }, [centerTab]);
+  useEffect(() => {
+    centerTab();
+    const resize = () => { placed.current = false; centerTab(); };
+    window.addEventListener('resize', resize);
+    return () => window.removeEventListener('resize', resize);
+  }, [centerTab, mobile, current]);
+  const links = [
+    ['explore', Search, t('nav.explore')],
+    ['upload', Plus, t('nav.create')],
+    ['messages', MessageEnvelope, t('nav.messages')],
+    ['notifications', Bell, t('nav.notifications')],
+    ['bookmarks', Bookmark, t('nav.bookmarks')],
+    ['profile', User, t('nav.profile')],
+    ['settings', Settings, t('nav.settings')],
+  ] as const;
+  const categories = (
+    <div className="scroller-categories" ref={rail} data-shorts-scrollable data-no-swipe>
+      {liveButton}
+      <button aria-pressed={following} aria-expanded={following ? activityOpen : undefined} {...followingPress}>
+        {t('filters.following', 'Following')}
+      </button>
+      <button aria-pressed={!following && postType === 'all'} onClick={() => select(false)}>{t('filters.forYou', 'For You')}</button>
+      {types.slice(1).map(([type, label]) => (
+        <button key={type} aria-pressed={!following && postType === type} onClick={() => select(false, type)}>{t(label)}</button>
+      ))}
+    </div>
+  );
+  const topRows = (
+    <div className={mobile ? 'scroller-head' : 'scroller-head scroller-desktop-categories'}
+      data-no-swipe data-shorts-scrollable onPointerDown={e => e.stopPropagation()}>
+      <button onClick={openMenu} aria-haspopup="dialog" aria-label={t('quickActions.title')}><Settings size={20} /></button>
+      <img className="scroller-mark" src="/brand/riftn-icon-white.svg" alt="Riftn" width={22} height={22} />
+      <button aria-label={t('nav.explore')} onClick={() => navigate('/app/explore')}><Search size={20} /></button>
+      {categories}
+      {activity}
+    </div>
+  );
+  const header = !mobile ? (<>
+    <nav className="scroller-menu" data-shorts-scrollable data-compact={compact || undefined}
+      aria-label={t('nav.home')} onPointerDown={e => e.stopPropagation()}>
+      <div className="scroller-brand">
+        <img src="/brand/riftn-icon-white.svg" width={22} height={22} alt="Riftn" />
+        <button className="scroller-collapse" onClick={() => setCompact(v => !v)}
+          aria-expanded={!compact} aria-label={t('copy.041aefc44394', 'Toggle sidebar')}><Menu size={19} /></button>
+      </div>
+      <form role="search" onSubmit={e => {
+        e.preventDefault();
+        const q = String(new FormData(e.currentTarget).get('q') || '').trim();
+        navigate('/app/explore' + (q ? '?q=' + encodeURIComponent(q) : ''));
+      }}>
+        <button type="submit" aria-label={t('common.search')}><Search size={20} /></button>
+        <input name="q" type="search" placeholder={t('common.search')} aria-label={t('common.search')} />
+      </form>
+      <button onClick={openMenu} aria-haspopup="dialog" aria-label={t('quickActions.title')}><Settings /><span>{t('quickActions.title')}</span></button>
+      <button onClick={() => select(false)} aria-pressed={!following && postType === 'all'} title={t('filters.forYou')} aria-label={t('filters.forYou')}>
+        <House /><span>{t('filters.forYou')}</span>
+      </button>
+      <button {...followingPress} aria-expanded={following ? activityOpen : undefined} aria-pressed={following} title={t('filters.following')} aria-label={t('filters.following')}>
+        <Following /><span>{t('filters.following')}</span>
+      </button>
+      {links.map(([path, Icon, label]) => (
+        <Link key={path} to={'/app/' + path} aria-label={label} title={label}><Icon /><span>{label}</span></Link>
+      ))}
+      {!isAuthenticated && <button className="scroller-login" onClick={() => openLoginModal()} aria-label={t('nav.login')}>
+        <User /><span>{t('nav.login')}</span>
+      </button>}
+    </nav>
+    {topRows}
+  </>) : topRows;
+  const [host] = useState(() => {
+    if (typeof document === 'undefined') return null;
+    const el = document.createElement('div');
+    el.style.display = 'contents';
+    return el;
+  });
+
+  if (liveOpen) return <ScrollerLive onClose={() => setLiveOpen(false)} />;
+  // The query keeps previous pages while fetching. A new source needs its own
+  // observer so For You can never appear under the Following label.
+  return (<>
+    {host && createPortal(header, host)}
+    <ScrollerSource key={String(following) + postType} header={host ? <HeaderSlot host={host} onPlaced={replace} /> : header}
+      {...{ following, postType, select, menu, setMenu, openMenu, onClose, links }} />
+  </>);
+}
+
+/** Where the shared header shows inside the current viewer, skeleton or empty screen. */
+function HeaderSlot({ host, onPlaced }: { host: HTMLElement; onPlaced: () => void }) {
+  const place = useCallback((el: HTMLDivElement | null) => {
+    if (!el || host.parentNode === el) return;
+    // Moving the row resets its sideways scroll, so it is put back at once.
+    el.appendChild(host);
+    onPlaced();
+  }, [host, onPlaced]);
+  return <div ref={place} style={{ display: 'contents' }} />;
+}
+
+type Links = readonly (readonly [string, typeof Search, string])[];
+
+function ScrollerSource({ following, postType, select, menu, setMenu, openMenu, onClose, header, links }: {
+  following: boolean; postType: PostType; select: (next: boolean, type?: PostType) => void;
+  menu: boolean; setMenu: (open: boolean) => void; openMenu: () => void; onClose: () => void;
+  header: ReactNode; links: Links;
+}) {
+  const { t } = useTranslation();
+  const followFeed = () => select(true);
   const publicPost = useHomePostFilter();
   const feed = useUnifiedFeed({
     sortBy: following ? 'createdAt' : 'score', followingOnly: following || undefined,
@@ -101,99 +303,6 @@ function ScrollerSource({ following, postType, choose, showFilters, openLive }: 
     if (!slides.length && hasNextPage && !isFetching && !isError) void fetchNextPage();
   }, [slides.length, hasNextPage, isFetching, isError, fetchNextPage]);
 
-  const mobile = useIsMobile();
-  const [compact, setCompact] = useState(false);
-  const followFeed = () => select(true);
-  const [activityOpen, setActivityOpen] = useState(false);
-  const pressFollowing = () => following ? setActivityOpen(open => !open) : followFeed();
-  const activity = following && activityOpen && (
-    <div className="scroller-activity" data-shorts-scrollable data-no-swipe>
-      <StoryShelf />
-    </div>
-  );
-  const liveButton = (
-    <button className="scroller-live-entry" onClick={openLive} aria-label={t('arcade.goLive.live')}>
-      <span>{t('arcade.goLive.live')}</span>
-    </button>
-  );
-  const rail = useRef<HTMLDivElement>(null);
-  const centerTab = useCallback(() => {
-    const el = rail.current;
-    const tab = el?.querySelector<HTMLElement>('[aria-pressed="true"]') ?? el?.querySelector('button');
-    if (!el || !tab) return;
-    el.scrollLeft += tab.getBoundingClientRect().left - el.getBoundingClientRect().left + (tab.offsetWidth - el.clientWidth) / 2;
-  }, []);
-  useEffect(() => {
-    centerTab();
-    window.addEventListener('resize', centerTab);
-    return () => window.removeEventListener('resize', centerTab);
-  }, [centerTab, mobile, !!slides.length]);
-  const links = [
-    ['explore', Search, t('nav.explore')],
-    ['upload', Plus, t('nav.create')],
-    ['messages', MessageEnvelope, t('nav.messages')],
-    ['notifications', Bell, t('nav.notifications')],
-    ['bookmarks', Bookmark, t('nav.bookmarks')],
-    ['profile', User, t('nav.profile')],
-    ['settings', Settings, t('nav.settings')],
-  ] as const;
-  const categories = (
-    <div className="scroller-categories" data-shorts-scrollable data-no-swipe>
-      {liveButton}
-      <button aria-pressed={following} aria-expanded={following ? activityOpen : undefined} onClick={pressFollowing}>
-        {t('filters.following', 'Following')}
-        {following && <span className="scroller-activity-label">{t('nav.activity', 'Activity')} {activityOpen ? '−' : '+'}</span>}
-      </button>
-      <div className="scroller-category-track" ref={rail}>
-        {types.slice(1).map(([type, label]) => (
-          <button key={type} aria-pressed={!following && postType === type} onClick={() => select(false, type)}>{t(label)}</button>
-        ))}
-      </div>
-      <button aria-pressed={!following && postType === 'all'} onClick={() => select(false)}>{t('filters.forYou', 'For You')}</button>
-    </div>
-  );
-  const topRows = (
-    <div className={mobile ? 'scroller-head' : 'scroller-head scroller-desktop-categories'}
-      data-no-swipe data-shorts-scrollable onPointerDown={e => e.stopPropagation()}>
-      <button onClick={openMenu} aria-haspopup="dialog" aria-label={t('quickActions.title')}><Settings size={20} /></button>
-      <img className="scroller-mark" src="/brand/riftn-icon-white.svg" alt="Riftn" width={22} height={22} />
-      <button aria-label={t('nav.explore')} onClick={() => navigate('/app/explore')}><Search size={20} /></button>
-      {categories}
-      {activity}
-    </div>
-  );
-  const header = !mobile ? (<>
-    <nav className="scroller-menu" data-shorts-scrollable data-compact={compact || undefined}
-      aria-label={t('nav.home')} onPointerDown={e => e.stopPropagation()}>
-      <div className="scroller-brand">
-        <img src="/brand/riftn-icon-white.svg" width={22} height={22} alt="Riftn" />
-        <button className="scroller-collapse" onClick={() => setCompact(v => !v)}
-          aria-expanded={!compact} aria-label={t('copy.041aefc44394', 'Toggle sidebar')}><Menu size={19} /></button>
-      </div>
-      <form role="search" onSubmit={e => {
-        e.preventDefault();
-        const q = String(new FormData(e.currentTarget).get('q') || '').trim();
-        navigate('/app/explore' + (q ? '?q=' + encodeURIComponent(q) : ''));
-      }}>
-        <button type="submit" aria-label={t('common.search')}><Search size={20} /></button>
-        <input name="q" type="search" placeholder={t('common.search')} aria-label={t('common.search')} />
-      </form>
-      <button onClick={openMenu} aria-haspopup="dialog" aria-label={t('quickActions.title')}><Settings /><span>{t('quickActions.title')}</span></button>
-      <button onClick={() => select(false)} aria-pressed={!following && postType === 'all'} title={t('filters.forYou')} aria-label={t('filters.forYou')}>
-        <House /><span>{t('filters.forYou')}</span>
-      </button>
-      <button onClick={pressFollowing} aria-expanded={following ? activityOpen : undefined} aria-pressed={following} title={t('filters.following')} aria-label={t('filters.following')}>
-        <Following /><span>{t('filters.following')}</span>
-      </button>
-      {links.map(([path, Icon, label]) => (
-        <Link key={path} to={'/app/' + path} aria-label={label} title={label}><Icon /><span>{label}</span></Link>
-      ))}
-      {!isAuthenticated && <button className="scroller-login" onClick={() => openLoginModal()} aria-label={t('nav.login')}>
-        <User /><span>{t('nav.login')}</span>
-      </button>}
-    </nav>
-    {topRows}
-  </>) : topRows;
   const options = (
     <section className="scroller-options">
       <div className="scroller-sources">

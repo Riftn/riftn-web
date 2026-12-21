@@ -3585,9 +3585,12 @@ export function DirectMessageChat({ conversation, onBack, fullscreen = false, in
   // frame around the list, not every bubble in it.
   const threadRows = useMemo(() => {
     const searchLower = searchQuery.toLowerCase().trim();
+    // A deleted line simply disappears, for you and for everyone (no "Message
+    // deleted" marker). Opened view-once photos keep their pill.
+    const visible = messages.filter(m => !m.isDeleted || m.destruct?.marker);
     const filtered = searchLower
-      ? messages.filter(m => (m.content || '').toLowerCase().includes(searchLower))
-      : messages;
+      ? visible.filter(m => (m.content || '').toLowerCase().includes(searchLower))
+      : visible;
 
     if (filtered.length === 0 && searchLower) {
       return (
