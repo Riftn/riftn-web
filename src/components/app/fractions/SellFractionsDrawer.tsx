@@ -19,7 +19,7 @@ import { DhbCoin } from '@/components/app/DhbAmount';
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from '@/components/ui/drawer';
 import { Button } from '@/components/ui/button';
 import { Slider } from '@/components/ui/slider';
-import { Loader2, Tag, AlertTriangle, Gavel } from 'lucide-react';
+import { Loader2, Tag, AlertTriangle, Gavel, Send } from 'lucide-react';
 import Gift from '@/components/ui/cut-icons/gifts';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
@@ -30,6 +30,7 @@ import { useTokenPrices } from '@/hooks/use-token-prices';
 import { useAuth } from '@/contexts/AuthContext';
 import dehubCoin from '@/assets/dehub-coin.png';
 import { WholeSaleForm } from './WholeSaleDrawer';
+import { SendFractionsDrawer } from './SendFractionsDrawer';
 
 interface SellFractionsDrawerProps {
   tokenId: string;
@@ -57,6 +58,8 @@ export function SellFractionsDrawer({
   const [free, setFree] = useState(false);
   // "Whole post": all 1,000 fractions as one lot, fixed price or auction.
   const [whole, setWhole] = useState(false);
+  // Gift straight to one person instead of listing a free claim for anyone.
+  const [sendOpen, setSendOpen] = useState(false);
 
   const { data: balance, isLoading: loadingBalance } = useFractionBalance(tokenId, chainId);
   const { data: listings = [] } = useFractionListings(tokenId);
@@ -126,7 +129,8 @@ export function SellFractionsDrawer({
   };
 
   return (
-    <Drawer open={open} onOpenChange={onOpenChange}>
+    <>
+    <Drawer open={open && !sendOpen} onOpenChange={onOpenChange}>
       <DrawerContent column glass className="px-4 pb-8">
         <DrawerHeader className="px-0">
           <DrawerTitle className="text-white text-lg">{t('fractions.sellFractions')}</DrawerTitle>
@@ -233,6 +237,14 @@ export function SellFractionsDrawer({
                 )}
               </div>
 
+              {!whole && sellable > 0 && (
+                <button type="button" onClick={() => setSendOpen(true)}
+                  className="w-full h-9 rounded-xl text-sm text-white/70 hover:text-white flex items-center justify-center gap-1.5">
+                  <Send className="w-4 h-4" />
+                  {t('fractions.giftTitle', 'Send fractions')}
+                </button>
+              )}
+
               {whole ? (
                 <WholeSaleForm tokenId={tokenId} chainId={chainId} post={post} onDone={() => { onOpenChange(false); onSuccess?.(); }} />
               ) : (
@@ -317,5 +329,9 @@ export function SellFractionsDrawer({
         </div>
       </DrawerContent>
     </Drawer>
+    <SendFractionsDrawer tokenId={tokenId} chainId={chainId} post={post} open={sendOpen}
+      onOpenChange={(v) => { setSendOpen(v); if (!v) onOpenChange(false); }}
+      presetQuantity={quantity > 0 ? Math.min(quantity, sellable) : undefined} />
+    </>
   );
 }

@@ -7,7 +7,8 @@
  * and one tap to do it (signed in as the person, at /api/assistant-actions).
  * Big cards keep running after the tap, so the card follows their progress.
  */
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useContext, useEffect, useRef, useState } from 'react';
+import { QueryClientContext } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import CutCheck from '@/components/ui/cut-icons/check';
@@ -114,17 +115,32 @@ export function AssistantActionCard({ actionId, initial }: { actionId: string; i
   const [choice, setChoice] = useState<Choice | null>(null);
   const alive = useRef(true);
   const poll = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // Bare renders (state gallery, tests) have no query client.
+  const queryClient = useContext(QueryClientContext);
+  const ranHere = useRef(false);
+
+  // Once a card this screen confirmed has finished, the posts and profiles
+  // behind it still hold their old likes and follows. Refetch them so the
+  // hearts fill in, instead of looking like nothing happened.
+  const settle = useCallback((next: AssistantAction) => {
+    if (!ranHere.current || next.status !== 'done') return;
+    ranHere.current = false;
+    if (next.kind === 'react' || next.kind === 'follow' || next.kind === 'unfollow') {
+      void queryClient?.invalidateQueries();
+    }
+  }, [queryClient]);
 
   const load = useCallback(async () => {
     try {
       const next = await getAssistantAction(actionId);
       setAction(next);
+      settle(next);
       setError(null);
       if (alive.current && next.status === 'running') poll.current = setTimeout(load, 1200);
     } catch {
       setError(t('assistantCards.loadFailed', { defaultValue: 'This card could not be loaded. Sign in, or ask again.' }));
     }
-  }, [actionId, t]);
+  }, [actionId, t, settle]);
 
   useEffect(() => {
     alive.current = true;
@@ -148,7 +164,9 @@ export function AssistantActionCard({ actionId, initial }: { actionId: string; i
         action.id,
         action.kind === 'request_post' ? { requestPost: true } : action.kind === 'react' ? { reaction: picked } : {},
       );
+      ranHere.current = true;
       setAction(next);
+      settle(next);
       if (alive.current && next.status === 'running') poll.current = setTimeout(load, 1200);
     } catch (e: any) {
       setError(e?.message || t('assistantCards.failed', { defaultValue: 'That did not work. Try again.' }));

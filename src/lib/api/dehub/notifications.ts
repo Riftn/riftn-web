@@ -41,6 +41,7 @@ export type NotificationType =
   | 'video_milestone'
   | 'new_message'
   | 'livestream_start'
+  | 'creator_post'
   | 'signal_flare'
   | 'game_turn'
   | 'badge_delegated'

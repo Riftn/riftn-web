@@ -14,7 +14,7 @@ import { tokenLabel } from '@/lib/token-label';
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { Link, useParams, useNavigate, useSearchParams, useLocation } from 'react-router-dom';
-import { Loader2, Tag, Hash, HandCoins, Globe, Ticket, CreativeCommons } from "lucide-react";
+import { Loader2, Tag, Hash, HandCoins, Globe, Ticket, CreativeCommons, Network } from "lucide-react";
 import { CC_LICENSE_NAMES, CC_LICENSE_URLS, ccLicense, parsePostLicense } from "@/lib/post-license";
 import Copy from "@/components/ui/cut-icons/copy";
 import ExternalLink from "@/components/ui/cut-icons/open-externally";
@@ -60,6 +60,7 @@ const collectionFor = (chainId: number) => {
 };
 import { buildAvatarUrl } from '@/lib/media-url';
 import { fractionDistribution, fractionOwnership } from '@/lib/fractionOwnership';
+import { FractionHistoryDrawer } from '@/components/app/fractions/FractionHistoryDrawer';
 import { getTokenHolders, TOTAL_FRACTIONS } from '@/lib/api/token-holders';
 import { useNamedRows } from '@/hooks/use-person-name';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -227,6 +228,7 @@ export default function PostInfoPage() {
   const [showEditModal, setShowEditModal] = useState(false);
   // Owner only: Post Info is split into tabs, and the per-day numbers follow
   // one date range across them.
+  const [historyOpen, setHistoryOpen] = useState(false);
   const [infoTab, setInfoTab] = useState<StatsPart | 'ownership'>(() => {
     const v = searchParams.get('tab');
     return v === 'reach' || v === 'audience' || v === 'earnings' || v === 'ownership' ? v : 'overview';
@@ -819,8 +821,22 @@ export default function PostInfoPage() {
           <section className="bg-white/5 rounded-xl p-4 border border-white/10">
             <div className="flex items-center justify-between mb-3">
               <h2 className="text-sm font-medium text-white/60">{t('postInfo.fractionOwnership')}</h2>
-              <span className="text-xs font-mono text-white/40">{t('postInfo.total', { count: editionSupply })}</span>
+              <div className="flex items-center gap-3">
+                <span className="text-xs font-mono text-white/40">{t('postInfo.total', { count: editionSupply })}</span>
+                <button
+                  type="button"
+                  onClick={() => setHistoryOpen(true)}
+                  data-fraction-history
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 px-2.5 py-1 text-xs font-medium text-white hover:bg-white/10"
+                >
+                  <Network className="h-3.5 w-3.5" />
+                  {t('fractionHistory.button', 'History')}
+                </button>
+              </div>
             </div>
+            {nftInfo?.tokenId != null && (
+              <FractionHistoryDrawer tokenId={nftInfo.tokenId} open={historyOpen} onOpenChange={setHistoryOpen} />
+            )}
             
             <div className="mb-1.5 flex items-center justify-between">
               <span className="text-xs text-white/60">{t('postInfo.distribution')}</span>

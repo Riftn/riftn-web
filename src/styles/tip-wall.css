@@ -54,6 +54,7 @@ html:is([data-theme="war"], [data-theme="hacker"]) .dh-tip-rail { --tip-r: 4px; 
   background: color-mix(in srgb, currentColor 12%, transparent);
   border-color: color-mix(in srgb, currentColor 65%, transparent);
 }
+.dh-tip-pill.is-silent { cursor: default; }
 .dh-tip-pill:focus-visible { outline: 2px solid color-mix(in srgb, currentColor 60%, transparent); outline-offset: 2px; }
 
 .dh-tip-pill-avatar {
@@ -85,17 +86,14 @@ html:is([data-theme="war"], [data-theme="hacker"]) .dh-tip-rail { --tip-r: 4px; 
   object-fit: contain;
 }
 
-/* The amount next to a tipped comment's name. A small box on its own, so
-   the same small corner as the other badges in that row (Pinned). */
+/* The amount next to a tipped comment's name: the coin and the figure, no
+   box (the gold box read as a loud yellow button). */
 .dh-tip-chip {
   display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0;
-  padding: 2px 6px 2px 3px; border-radius: 6px;
   font-size: 11px; font-weight: 700; line-height: 1.2; white-space: nowrap;
-  background: color-mix(in srgb, #f5c542 18%, transparent);
-  border: 1px solid color-mix(in srgb, #f5c542 40%, transparent);
   font-variant-numeric: tabular-nums;
+  opacity: 0.85;
 }
-html:is([data-theme="war"], [data-theme="hacker"]) .dh-tip-chip { border-radius: 2px; }
 
 /* The landing: one soft glow that rises and settles. Used by tip cards and by
    every comment the viewer just sent, wherever it lands. */

@@ -301,6 +301,17 @@ body[data-fullscreen-chat-up] .call-mini { z-index: 80; }
 .call-mini__time { display: block; font-size: 12px; font-variant-numeric: tabular-nums; color: var(--cs-mu); }
 .call-mini .call-wave { margin: 0 2px 0 0; height: 16px; }
 .call-mini .call-btn { width: 38px; height: 38px; flex: 0 0 auto; }
+body .call-mini.call-incoming {
+  top: calc(12px + env(safe-area-inset-top));
+  bottom: auto;
+  inset-inline: 0;
+  margin-inline: auto;
+  width: min(420px, calc(100vw - 24px));
+  z-index: 120;
+  touch-action: auto;
+}
+.call-incoming .call-btn { width: 44px; height: 44px; }
+.call-incoming .call-mini__time { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 html[data-theme="hacker"] .call-mini { --cs-fg: #39ff88; --cs-on-fg: #001a0a; --cs-mu: rgb(57 255 136 / 0.62); --cs-glass-2: rgb(57 255 136 / 0.14); --cs-line: rgb(57 255 136 / 0.28); --cs-dock: rgb(0 14 6 / 0.82); }
 
 /* ---------- Call cards in a chat ---------- */

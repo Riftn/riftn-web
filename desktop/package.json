@@ -1,7 +1,7 @@
 {
   "name": "riftn-desktop",
   "private": true,
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Riftn for Windows, macOS and Linux",
   "scripts": {
     "tauri": "tauri",

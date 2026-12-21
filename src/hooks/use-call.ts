@@ -4,6 +4,7 @@ import { useTranslation as _useCopy } from 'react-i18next';
 import { useState, useRef, useCallback, useEffect, useMemo } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { apiCall, getAuthToken } from '@/lib/api/dehub/core';
+import { peerTakesMyCalls, takesCallFrom } from '@/lib/api/dehub/call-privacy';
 import { useAuth } from '@/contexts/AuthContext';
 import { toast } from 'sonner';
 import { simpleCallCheck, debugAllCalls } from '@/utils/simple-call-check';
@@ -1014,6 +1015,9 @@ export const useCall = (): UseCallReturn => {
     if (!userAddress || currentCallRef.current) return;
     // Still inside the tap, so the waiting tone is allowed to sound later.
     primeCallAudio();
+    // "Who can call me": asked alongside placing the call, so hanging up
+    // early still works the same; a "no" ends the call before it rings.
+    const allowed = peerTakesMyCalls(recipientAddress);
     const ringStartedAt = Date.now();
     dismissCallSummary();
     const generation = ++generationRef.current;
@@ -1033,6 +1037,13 @@ export const useCall = (): UseCallReturn => {
       const call = data as CallSession;
       if (generationRef.current !== generation) { await markEnded(call); return; }
       publishCall(call);
+      if (!(await allowed)) {
+        if (generationRef.current !== generation) { await markEnded(call); return; }
+        toast(_copy('settings.callsLimited', "They aren't taking calls from you right now"));
+        await endCall();
+        return;
+      }
+      if (generationRef.current !== generation) return;
       void ensureWalletSession(call.caller_address, { preferCached: true }).then(session => {
         if (!session) throw new Error('Signed call session unavailable');
         return apiCall('/api/push/call-ring', { method: 'POST', body: { sessionId: call.id, walletSession: session.token }, requiresAuth: true });
@@ -1078,7 +1089,7 @@ export const useCall = (): UseCallReturn => {
         console.warn('Call start failed', error); setCallFailureReason('technical_error'); await endCall();
       }
     }
-  }, [userAddress, callClient, publishCall, markEnded, joinAgoraChannel, endCall, finishCall, armDirectJoinTimeout, remoteClosed, dismissCallSummary]);
+  }, [userAddress, callClient, publishCall, markEnded, joinAgoraChannel, endCall, finishCall, armDirectJoinTimeout, remoteClosed, dismissCallSummary, _copy]);
 
   const acceptCall = useCallback(async () => {
     const call = currentCallRef.current;
@@ -1118,6 +1129,15 @@ export const useCall = (): UseCallReturn => {
       if (!call || generationRef.current !== generation || currentCallRef.current || !callChecksVisible()) return;
       const age = Date.now() - new Date(call.created_at).getTime();
       if (!Number.isFinite(age) || age > 45_000) return;
+      // "Who can call me": a one-to-one ring the setting doesn't take never
+      // sounds, and the caller sees it end.
+      if (!call.group_id && !(await takesCallFrom(call.caller_address))) {
+        if (generationRef.current === generation && !currentCallRef.current) {
+          await callClient.from('call_sessions').update({ status: 'ended' }).eq('id', call.id).eq('status', 'ringing');
+        }
+        return;
+      }
+      if (generationRef.current !== generation || currentCallRef.current || !callChecksVisible()) return;
       ++generationRef.current;
       // Start the alert before reporting delivery, without waiting for the call UI.
       const video = call.call_type === 'video' && !call.group_id;

@@ -6,13 +6,18 @@ const button = 'rounded-lg px-2.5 py-1.5 text-xs font-medium text-zinc-100 bg-wh
 export function CommunityChatTools(props: ChatToolsProps) {
   const action = useCommunityTools(props);
   const { copy, open, extra } = action;
+  const inTopBar = props.open !== undefined;
   return (
     <div className="mb-1">
-      <button type="button" aria-expanded={open} onClick={action.toggle}
-        className="py-1 pr-3 text-xs font-medium text-zinc-300 hover:text-white">
-        {copy.tools} {open ? '−' : '+'}
-        {!open && action.sprint && <span className="ml-2 tabular-nums">{action.sprint}</span>}
-      </button>
+      {/* In a group's chat the tools open from the + menu beside search, so
+          this line only shows while they are open or a writing sprint runs. */}
+      {(!inTopBar || open || !!action.sprint) && (
+        <button type="button" aria-expanded={open} onClick={action.toggle}
+          className="py-1 pr-3 text-xs font-medium text-zinc-300 hover:text-white">
+          {(!inTopBar || open) && <>{copy.tools} {open ? '−' : '+'}</>}
+          {!open && action.sprint && <span className={inTopBar ? 'tabular-nums' : 'ml-2 tabular-nums'}>{action.sprint}</span>}
+        </button>
+      )}
       {action.join && <button type="button" className={button} onClick={action.join}>{action.session.join}</button>}
       {action.localTimes && (
         <p className="text-xs whitespace-pre-line text-zinc-200 py-1" aria-live="polite">
