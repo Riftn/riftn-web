@@ -523,6 +523,14 @@ export function ShortsViewer({ dedicatedShorts, onBrowse, scrollerHeader, onFeed
   const currentIndex = selectedIndex >= 0 ? selectedIndex : Math.min(selection.index, Math.max(0, shorts.length - 1));
   const [slideRatio, setSlideRatio] = useState<{ id: string | number; ratio: number } | null>(null);
   const selected = shorts[currentIndex];
+  // Where the phone overlay of a newly current short starts: where its slide
+  // starts (one page below on a swipe up, above on a swipe down). Settled once
+  // per page change, so later renders of the same page keep it.
+  const overlayPage = useRef<{ index: number; from: string | number }>({ index: currentIndex, from: 0 });
+  if (overlayPage.current.index !== currentIndex) {
+    overlayPage.current = { index: currentIndex, from: currentIndex > overlayPage.current.index ? '100%' : '-100%' };
+  }
+  const overlayEnterFrom = overlayPage.current.from;
   const aspect = slideRatio && selected?.id === slideRatio.id ? slideRatio.ratio : selected?.storedAspect;
   const immersiveReel = !scrollerHeader && isReel(theme, !!dedicatedShorts || !!selected?.isShort, aspect);
   const prefMuted = useMediaMuted();
@@ -2119,7 +2127,11 @@ export function ShortsViewer({ dedicatedShorts, onBrowse, scrollerHeader, onFeed
   const followBadge = canFollow && !isMobile &&
     <button className="scroller-follow" onClick={handleFollow} aria-label={t('follow.follow')}>{'+'}</button>;
   const phoneVideo = isMobile && playableVideo;
-  const phoneControl = phoneVideo
+  // A photo post with a song plays like a video on a phone: same scrubber,
+  // time, pause and sound buttons, so every slide that plays has one player row.
+  const photoSong = !!currentShort?.soundtrackUrl && !!currentShort?.imageUrls?.length && !currentShort?.reelPost && !currentShort?.live;
+  const phonePlayer = phoneVideo || (isMobile && photoSong);
+  const phoneControl = phonePlayer
     ? PHONE_VIEWER_CONTROL
     : VIEWER_CONTROL;
   const actionRail = (inInfo: boolean, desktop = false) => (
@@ -2367,17 +2379,17 @@ export function ShortsViewer({ dedicatedShorts, onBrowse, scrollerHeader, onFeed
                 />
 
                 {/* Keep the same subtitle portal for the side and bottom layouts. */}
-                {(phoneVideo || (!scrollerPost && !(side && isMobile))) && (
+                {(phonePlayer || (!scrollerPost && !(side && isMobile))) && (
                 <div
                   data-shorts-tools
                   data-on-media
-                  data-shorts-playback={phoneVideo || undefined}
-                  className={cn("flex items-center pointer-events-auto", phoneVideo ? "px-2 min-h-11" : "px-4 justify-between", autoFade(inInfo), (showComments || chromeInert || autoHidden) && "pointer-events-none")}
+                  data-shorts-playback={phonePlayer || undefined}
+                  className={cn("flex items-center pointer-events-auto", phonePlayer ? "px-2 min-h-11" : "px-4 justify-between", autoFade(inInfo), (showComments || chromeInert || autoHidden) && "pointer-events-none")}
                   onTouchStart={handleOverlayGestureTouchStart}
                   onTouchEnd={handleOverlayGestureTouchEnd}
                   onTouchCancel={() => { overlaySwipeStartY.current = null; overlaySwipeStartX.current = null; }}
                 >
-                  {phoneVideo && <>
+                  {phonePlayer && <>
                     <button type="button" className={phoneControl}
                       aria-label={isPaused ? t('audioPost.play') : t('audioPost.pause')}
                       onClick={event => { event.stopPropagation(); togglePlayPause(); }}>
@@ -2407,7 +2419,7 @@ export function ShortsViewer({ dedicatedShorts, onBrowse, scrollerHeader, onFeed
                     open={volumeOpen} onOpenChange={setVolumeOpen}
                     label={speakerSilent ? _copy("copy.ce4ee4efc5e3", { defaultValue: "Unmute" }) : _copy("copy.8dd6857baf02", { defaultValue: "Mute" })}
                     sliderLabel={t('videoPlayer.volume')}
-                    buttonClassName={phoneVideo ? phoneControl : cn(VIEWER_CONTROL, ROUND_GLASS)}
+                    buttonClassName={phonePlayer ? phoneControl : cn(VIEWER_CONTROL, ROUND_GLASS)}
                     buttonData={{ 'data-keep-dark': true }}
                   >
                     {speakerSilent ? (
@@ -2422,7 +2434,7 @@ export function ShortsViewer({ dedicatedShorts, onBrowse, scrollerHeader, onFeed
                     <div ref={setCaptionSlot} data-shorts-caption-slot className="relative flex size-11 max-[350px]:w-10 shrink-0 items-center justify-center empty:hidden" />
                   )}
 
-                  {document.pictureInPictureEnabled && <button
+                  {document.pictureInPictureEnabled && !(isMobile && photoSong) && <button
                     className={phoneControl}
                     aria-label={_copy("copy.c49677dc5ccd", { defaultValue: "Picture in picture" })}
                     onClick={(event) => {
@@ -2433,7 +2445,7 @@ export function ShortsViewer({ dedicatedShorts, onBrowse, scrollerHeader, onFeed
                     }}
                   ><PictureInPicture2 className="w-5 h-5" /></button>}
                   {/* Full screen: a wide video also turns sideways where the browser allows it. */}
-                  {(isMobile || !currentShort?.imageUrls?.length) && <button
+                  {(isMobile || !currentShort?.imageUrls?.length) && !(isMobile && photoSong) && <button
                     onClick={(event) => {
                       event.stopPropagation();
                       if (currentShort?.imageUrls?.length || currentShort?.reelPost) { toast(_copy("toasts.not_available_for_this_post", { defaultValue: "Not available for this post" })); return; }
@@ -2731,7 +2743,7 @@ export function ShortsViewer({ dedicatedShorts, onBrowse, scrollerHeader, onFeed
                       // where nothing can see it anyway.
                       progressLayer={isActive ? videoContainer : null}
                       seekLayer={isActive && isMobile && !overlaysHidden && !showComments ? seekSlot : null}
-                      timeLayer={isActive && phoneVideo && !overlaysHidden && !showComments ? timeSlot : null}
+                      timeLayer={isActive && phonePlayer && !overlaysHidden && !showComments ? timeSlot : null}
                       // Buffer the current slide + the next one so a swipe lands
                       // on an already-loaded video. The previous slide (offset
                       // -1) is almost always still in the browser cache from
@@ -3111,6 +3123,20 @@ export function ShortsViewer({ dedicatedShorts, onBrowse, scrollerHeader, onFeed
                   )}
                 </AnimatePresence>
 
+                {/* The creator row, caption, actions and player row belong to
+                    their slide: they ride in with it from below (or above) on a
+                    page change and follow the finger during a drag, instead of
+                    swapping in over the old video while the next is still on
+                    its way. Same curve as the slide (pageTransitionRef). */}
+                <motion.div
+                  key={currentShort?.id ?? currentIndex}
+                  data-shorts-overlay-slide
+                  className="absolute inset-0 pointer-events-none"
+                  initial={{ y: overlayEnterFrom }}
+                  animate={{ y: 0 }}
+                  transition={pageTransitionRef.current}
+                >
+                <motion.div className="absolute inset-0 pointer-events-none" style={{ y: dragOffset }}>
                 {/* Bottom gradient overlay - fades from transparent to black */}
                 {<div data-scroller-fade={scrollerPost ? "" : undefined} className={cn("absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-black/80 via-black/40 to-transparent pointer-events-none transition-opacity duration-[250ms] ease-out", autoHidden && "opacity-0")} />}
                 
@@ -3120,6 +3146,8 @@ export function ShortsViewer({ dedicatedShorts, onBrowse, scrollerHeader, onFeed
                     pointer-events-none and carries the bottom padding, so the
                     strip under the action row stays free for the timeline seek. */}
                 {phoneStack(false)}
+                </motion.div>
+                </motion.div>
               </motion.div>
             </>
           )}
