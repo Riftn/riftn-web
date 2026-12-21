@@ -7259,8 +7259,18 @@ html[data-theme="minimal"] [data-profile-single-row] [data-feed-tab-btn] {
 }
 /* The chrome title is gradient-clipped text; the light themes turn all text
    inside [data-keep-dark] white, which would flatten the chrome. */
-html:root [data-stage-generated-cover] [data-gsc-chrome] {
+html:root [data-stage-generated-cover] [data-gsc-chrome],
+html:root [data-event-cover] [data-gsc-chrome] {
   color: transparent !important;
+}
+/* Generated event covers: a small frame keeps the date, headline and logo,
+   drawn larger, and drops the fine print. */
+[data-gec-when] { font-size: calc(var(--u) * 2.5); }
+[data-gec-logo] { height: calc(var(--u) * 4); }
+@container (max-width: 420px) or (max-height: 200px) {
+  [data-gec-fine] { display: none !important; }
+  [data-gec-when] { font-size: max(calc(var(--u) * 3.6), 9px); }
+  [data-gec-logo] { height: calc(var(--u) * 5.4); }
 }
 
 /* Only measured, single-column wide feeds opt in. Creator, copy and actions

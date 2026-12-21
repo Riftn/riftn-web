@@ -201,6 +201,8 @@ import { findDehubLinks } from '@/lib/dehub-links';
 import { ProposalOptions } from '@/components/app/governance/ProposalOptions';
 import { ProposalAnswersEditor } from '@/components/app/governance/ProposalAnswersEditor';
 import type { GovernanceProposal } from '@/hooks/use-governance';
+import { GeneratedEventCover } from '@/components/app/events/GeneratedEventCover';
+import { EventCard } from '@/components/app/events/EventCard';
 import { GeneratedStageCover } from '@/components/app/stages/GeneratedStageCover';
 import { PastStageCard } from '@/components/app/stages/PastStageCard';
 import type { AudioSpace } from '@/types/audio-spaces.types';
@@ -2091,6 +2093,41 @@ function StageCoversGallery() {
   );
 }
 
+/** Events without a picture: the banner drawn from the event, in each frame it is used in. */
+const GALLERY_EVENTS = [
+  { id: 'gallery-event-1', title: 'Rooftop photo walk', location: 'Lisbon', starts_at: '2027-01-09T18:00:00Z', creator_username: 'juno' },
+  { id: 'gallery-event-2', title: 'Riftn creators meetup', location: 'London', starts_at: '2027-01-14T19:00:00Z', creator_username: 'maldoteth' },
+  { id: 'gallery-event-3', title: 'Friday game night', location: 'https://riftn.com/live', starts_at: '2027-01-15T20:30:00Z', creator_username: 'marco_v' },
+  { id: 'gallery-event-4', title: 'How to grow from zero to your first thousand fans on Riftn', location: null, starts_at: '2027-02-02T17:00:00Z', creator_username: 'kira' },
+];
+
+function EventCoversGallery() {
+  const { t: _copy } = _useCopy();
+  return (
+    <section data-page-bento data-event-covers-gallery className="mb-5 rounded-3xl border border-white/10 bg-white/[0.04] p-4">
+      <h2 className="mb-3 text-sm font-semibold">{_copy('events.title')}</h2>
+      <div className="grid gap-3 sm:grid-cols-2">
+        {GALLERY_EVENTS.map((event) => (
+          <div key={event.id} className="aspect-video overflow-hidden rounded-2xl"><GeneratedEventCover event={event} /></div>
+        ))}
+        <AuthContext.Provider value={GALLERY_AUTH}>
+          {GALLERY_EVENTS.map((event, i) => (
+            <EventCard
+              key={event.id}
+              onClick={() => undefined}
+              event={{ ...event, event_number: 900 + i, community_id: null, creator_wallet_address: '0x', creator_avatar: null, description: null, cover_image_url: null, ends_at: null, going_count: 12, interested_count: 5, gate_fee: 0, is_private: i === 1, created_at: event.starts_at }}
+            />
+          ))}
+        </AuthContext.Provider>
+        <div className="flex items-start gap-3">
+          <div className="h-24 w-40 shrink-0 overflow-hidden rounded-xl"><GeneratedEventCover event={GALLERY_EVENTS[2]} variant="day" /></div>
+          <div className="aspect-[9/16] w-40 shrink-0 overflow-hidden rounded-xl"><GeneratedEventCover event={GALLERY_EVENTS[2]} variant="art" /></div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 /**
  * Hover tooltips: every one is liquid glass (styles/glass-surfaces.css). The
  * pinned labels sit over a bright stripe so the frost and tint floor show; the
@@ -3694,6 +3731,7 @@ export default function StateGalleryPage() {
         <AltPillGallery />
         <VoiceNotesGallery />
         <StageCoversGallery />
+        <EventCoversGallery />
         <CaptureCardGallery />
         <MenuReorderGallery />
         <LiveAvatarsGallery />

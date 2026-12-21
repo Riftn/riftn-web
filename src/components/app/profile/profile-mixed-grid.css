@@ -420,8 +420,6 @@ html[data-theme='osaka'] [data-profile-mixed-grid] .pmg-adrop-cap { color: #ff6f
 [data-profile-mixed-grid] .pmg-mini-cover > img,
 [data-profile-mixed-grid] .pmg-mini-cover > div { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; aspect-ratio: auto; }
 [data-profile-mixed-grid] .pmg-mini-cover > img.pmg-mini-avatar { inset: 12% auto auto 50%; width: auto; height: 76%; aspect-ratio: 1; border-radius: 50%; transform: translateX(-50%); }
-[data-profile-mixed-grid] .pmg-mini-date { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 1em; font-weight: 700; text-transform: uppercase; color: var(--pmg-sub); }
-[data-profile-mixed-grid] .pmg-mini-date b { font-size: 2.6em; line-height: 1; color: var(--pmg-ink); }
 [data-profile-mixed-grid] .pmg-mini-host { position: absolute; inset: 0; display: grid; place-items: center; padding: 0 0.6em; font-size: 1.1em; font-weight: 800; color: var(--pmg-sub); overflow: hidden; text-overflow: ellipsis; }
 [data-profile-mixed-grid] .pmg-mini-body { flex: 1; display: flex; flex-direction: column; gap: 0.3em; padding: 0.65em 0.75em 0.7em; min-height: 0; }
 [data-profile-mixed-grid] .pmg-mini-title { font-size: 1.25em; font-weight: 800; line-height: 1.2; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }

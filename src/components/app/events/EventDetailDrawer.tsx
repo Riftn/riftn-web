@@ -46,6 +46,7 @@ import { BadgeIcon } from '@/components/app/BadgeIcon';
 import { buildAvatarUrl } from '@/lib/media-url';
 import { useNavigate } from 'react-router-dom';
 import dehubCoin from '@/assets/dehub-coin.png';
+import { GeneratedEventCover } from './GeneratedEventCover';
 import { FriendsAtEvent } from './FriendsAtEvent';
 import { EditEventDrawer } from './EditEventDrawer';
 import { EventTranslateControl, useEventTranslation } from './EventTranslation';
@@ -245,7 +246,6 @@ export function EventDetailDrawer({ event, open, onOpenChange }: EventDetailDraw
 
           <div className="overflow-y-auto">
             {/* Cover */}
-            {event.cover_image_url && (
             <div className="h-48 lg:h-56 bg-gradient-to-br from-white/5 to-white/10 relative">
               {event.cover_image_url ? (
                 <img
@@ -265,7 +265,9 @@ export function EventDetailDrawer({ event, open, onOpenChange }: EventDetailDraw
                     }
                   }}
                 />
-              ) : null}
+              ) : (
+                <GeneratedEventCover event={event} />
+              )}
               {/* Private badge on cover */}
               {isPrivate && (
                 <div className="absolute top-2 left-2 flex items-center gap-1 px-2 py-1 rounded-lg bg-black/60 backdrop-blur-sm">
@@ -274,15 +276,8 @@ export function EventDetailDrawer({ event, open, onOpenChange }: EventDetailDraw
                 </div>
               )}
             </div>
-            )}
 
             <div className="px-4 py-4 space-y-4">
-              {isPrivate && !event.cover_image_url && (
-                <div className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-white/[0.06]">
-                  <Lock className="w-3 h-3 text-zinc-400" />
-                  <span className="text-[10px] font-medium text-zinc-400">{t('events.private')}</span>
-                </div>
-              )}
               {/* Date/time + share */}
               <div className="flex items-start gap-3">
                 <div className="bg-white/10 rounded-lg px-3 py-2 text-center shrink-0">
