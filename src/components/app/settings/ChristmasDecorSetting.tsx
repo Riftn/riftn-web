@@ -18,12 +18,12 @@ export function ChristmasDecorSetting() {
   return (
     <SettingsRow
       as="label"
-      className="relative cursor-pointer pt-6"
+      className="relative cursor-pointer pt-10"
       icon={<Gifts />}
       anchor="christmas-decor"
       title={
         <>
-          <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-4 motion-safe:transition-opacity" style={{ opacity: on ? 1 : 0.4 }}>
+          <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-3 h-2 motion-safe:transition-opacity" style={{ opacity: on ? 1 : 0.4 }}>
             <LazyXmasPillDecor />
           </span>
           {t('settings.christmasDecor', 'Christmas decorations')}

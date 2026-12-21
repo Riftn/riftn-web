@@ -41,7 +41,7 @@ import { isOwnProfilePath } from '@/lib/own-profile-path';
 import { openStageModal } from '@/contexts/StageContext';
 import { useAppTheme } from '@/contexts/ThemeContext';
 import { useChristmasDecor } from '@/lib/christmas-decor';
-import { LazyXmasGiftIcon } from '@/components/app/christmas/xmas-decor-lazy';
+import { LazyXmasGiftIcon, LazyXmasPillDecor } from '@/components/app/christmas/xmas-decor-lazy';
 import { isLightChoice } from '@/lib/theme-light';
 
 import { useUnreadNotificationCount } from '@/hooks/use-notifications';
@@ -1097,7 +1097,8 @@ export function DesktopSidebar({ onPostClick, onSignOut }: DesktopSidebarProps) 
         {/* Post / Login Button — w-full with no side padding so the button's box
             is the rail's content box, i.e. identical to the nav bento above it
             in both collapsed and expanded mode, on every theme. */}
-        {!immersive && <div className="mt-3 w-full">
+        {!immersive && <div className={cn("relative mt-3 w-full", xmas && "mb-3")}>
+          {xmas && <LazyXmasPillDecor />}
           <button
             type="button"
             /* The rail's primary action. Tagged so themes can treat it as one:

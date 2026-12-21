@@ -59,7 +59,7 @@ import { useNavBarColour, useNavCentre, useNavShrink } from "@/lib/nav-bar-style
 import riftnMark from '@/assets/dehub-mark-tight.png';
 import { useAppTheme } from '@/contexts/ThemeContext';
 import { useChristmasDecor } from '@/lib/christmas-decor';
-import { LazyXmasGiftIcon, LazyXmasHat, LazyXmasHomeIcon, LazyXmasPillDecor } from '@/components/app/christmas/xmas-decor-lazy';
+import { LazyXmasGiftIcon, LazyXmasHomeIcon, LazyXmasPillDecor } from '@/components/app/christmas/xmas-decor-lazy';
 // "My badge colour" only: reads your badge tier, so it loads when picked.
 const NavBadgeTint = lazy(() => import("@/components/app/NavBadgeTint"));
 import "@/styles/nav-gold.css";
@@ -281,7 +281,7 @@ export function MobileBottomNav() {
   const { theme, themeChoice } = useAppTheme();
   const { shortsEnabled } = useShortsEnabled();
   // Christmas decorations (Settings > Appearance): snowy Home, a gift on
-  // Create, a hat on the bell, a bow and lights on the bar. Off by default.
+  // Create, snow on the bar and lights under it. Off by default.
   const seasonal = useChristmasDecor();
   const navCentre = useNavCentre(themeChoice === 'colourful');
   const navColour = useNavBarColour();
@@ -508,7 +508,7 @@ export function MobileBottomNav() {
       <div
         data-bottom-nav
         data-media-nav={media ? theme : undefined}
-        className="lg:hidden fixed bottom-0 left-0 right-0 z-50 p-2 transition-transform duration-300 ease-in-out"
+        className={cn("lg:hidden fixed bottom-0 left-0 right-0 z-50 p-2 transition-transform duration-300 ease-in-out", xmas && "pb-4")}
         style={{
           transform: (navVisible || compact || (scroller && onHome) || inReels) && !keyboardOpen && !chatOpen && !navHeld ? 'translateY(0)' : 'translateY(110%)',
           willChange: 'transform',
@@ -518,7 +518,8 @@ export function MobileBottomNav() {
       >
         <nav
           className={cn("relative bg-zinc-900/10 backdrop-blur-2xl border border-white/10 rounded-2xl mx-auto max-w-[72%] md:max-w-md shadow-xl", hasStageChip && "flex items-center max-w-[calc(72%_+_48px)] md:max-w-[calc(28rem_+_56px)]",
-            foldHome && "overflow-hidden pointer-events-auto motion-safe:transition-[width] duration-300 ease-out ml-[14%] md:ml-[calc(50%_-_14rem)]",
+            foldHome && (xmas ? "overflow-clip [overflow-clip-margin:24px]" : "overflow-hidden"),
+            foldHome && "pointer-events-auto motion-safe:transition-[width] duration-300 ease-out ml-[14%] md:ml-[calc(50%_-_14rem)]",
             foldHome && (compact ? "w-[50px] md:w-[58px]" : "w-[72%] md:w-[28rem]"))}
         >
           {/* Nav items container */}
@@ -661,7 +662,6 @@ export function MobileBottomNav() {
                         className={glyphClass}
                       />
                     )}
-                    {xmas && item.label === 'Notifications' && <LazyXmasHat />}
                     {badge > 0 && (media || item.label !== 'Messages') && (
                       <span data-unread-chip className={cn("absolute -top-1.5 -right-2.5 min-w-[16px] h-[16px] px-[3px] bg-red-500 text-white text-[9px] font-bold rounded-full flex items-center justify-center leading-none whitespace-nowrap")}>
                         {badge > 99 ? '99+' : badge}
@@ -694,7 +694,7 @@ export function MobileBottomNav() {
             </button>
           )}
           {hasStageChip && <StageNavChip />}
-          {xmas && <LazyXmasPillDecor />}
+          {xmas && <LazyXmasPillDecor size="16" />}
         </nav>
       </div>
 
