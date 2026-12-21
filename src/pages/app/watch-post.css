@@ -64,8 +64,11 @@
 
   /* Keep the corners, replay badge and controls on the picture when the
      viewport height limits a portrait player before it fills its half. */
-  [data-watch-split] > [data-media-full]:not([data-live-fullscreen]) {
-    width: min(calc((100% + var(--watch-extension) - 16px) / 2), calc(var(--post-media-max-h) * var(--watch-stream-ratio)));
+  /* A portrait stream beside its chat is as tall as the same video in the
+     feed (75% of the screen), never a smaller tile. */
+  [data-watch-body][data-watch-split] > [data-media-full]:not([data-live-fullscreen]) {
+    width: min(calc((100% + var(--watch-extension) - 16px) / 2), calc(max(var(--post-media-max-h), 75svh) * var(--watch-stream-ratio)));
+    max-height: max(var(--post-media-max-h), 75svh);
     aspect-ratio: var(--watch-stream-ratio);
     background-color: transparent;
   }

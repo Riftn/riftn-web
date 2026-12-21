@@ -347,7 +347,7 @@ export function ImmersiveLiveChrome({
               </button>
             ) : null}
           </span>
-          <button type="button" onClick={openCreatorProfile} className={cn('min-w-0 flex-1 text-left', TEXT_SHADOW)}>
+          <button type="button" onClick={openCreatorProfile} className={cn('min-w-0 shrink text-left', TEXT_SHADOW)}>
             <span className="flex min-w-0 items-baseline gap-1 text-[14px] font-extrabold leading-tight text-white">
               <span className="truncate">{streamerName}</span>
               <BadgeIcon badgeBalance={badgeBalance} username={creatorUsername} className="-top-px shrink-0" />
