@@ -209,9 +209,10 @@
               localStorage.getItem('dehub.halloween2026.optOut') !== '1') t = 'horror';
           // System Light runs as System with a light tone (ThemeContext SYSTEM_LIGHT).
           // Scroller Light runs as Scroller with the same light tone (SCROLLER_LIGHT).
-          var tone = t === 'system-light' || t === 'scroller-light' ? 'light' : 'dark';
+          var tone = t === 'system-light' || t === 'scroller-light' || t === 'immersive-light' ? 'light' : 'dark';
           if (t === 'system-light') t = 'system';
           if (t === 'scroller-light') t = 'scroller';
+          if (t === 'immersive-light') t = 'immersive';
           // Colourful runs as System with colour on top (ThemeContext COLOURFUL).
           if (t === 'colourful') { t = 'system'; d.dataset.colourful = ''; }
           d.dataset.theme = t;

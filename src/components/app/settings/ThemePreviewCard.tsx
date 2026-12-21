@@ -53,6 +53,7 @@ export const THEME_SWATCHES: Record<string, Swatch> = {
   winter: { ...winterSwatch, wash: `url("${winterPreview.uri}") center / cover` },
   war: { page: '#060a09', image: 'war', bento: 'rgba(14,20,18,0.82)', border: 'rgba(79,227,224,0.4)', line: 'rgba(214,208,190,0.9)', faint: 'rgba(79,227,224,0.3)', accent: '#4fe3e0', square: true },
   scroller: { page: '#000000', bento: '#1c1c1e', border: '#333333', line: '#ffffff', faint: '#888888', accent: '#c1ff39' },
+  'immersive-light': { page: '#ffffff', bento: '#f4f4f6', border: '#e2e2e6', line: '#171717', faint: '#717171', accent: '#171717', flat: true },
   'scroller-light': { page: '#ffffff', bento: '#f1f1f3', border: '#e2e2e6', line: '#0b0b0d', faint: '#a1a1aa', accent: '#c1ff39' },
   osaka: { page: '#0a0812', image: 'osaka', bento: 'rgba(17,14,28,0.8)', border: 'rgba(255,111,181,0.28)', line: 'rgba(236,233,245,0.9)', faint: 'rgba(176,170,196,0.35)', accent: '#ff6fb5' },
   island: { page: '#1a2a4a', image: 'island', bento: 'rgba(220,245,255,0.16)', border: 'rgba(255,255,255,0.4)', line: 'rgba(255,255,255,0.9)', faint: 'rgba(255,255,255,0.4)', accent: '#ff7a8a' },
@@ -91,7 +92,7 @@ const previewMedia = [
 
 // Scale a complete desktop layout into the swatch. All coordinates use a 16:10 viewport.
 function DesktopPreview({ value, s }: { value: string; s: Swatch }) {
-  const immersive = value === 'immersive';
+  const immersive = value === 'immersive' || value === 'immersive-light';
   const player = value === 'scroller' || value === 'scroller-light';
   const radius = s.square ? 0 : 4;
   const panel = { fill: s.flat ? 'none' : s.bento, stroke: s.border, strokeWidth: 0.6, rx: radius };
@@ -180,6 +181,7 @@ interface ThemePreviewCardProps {
 export function ThemePreviewCard({ desktop = false, value, label, active, available, onSelect }: ThemePreviewCardProps) {
   const { t } = useTranslation();
   const { themeHues } = useAppTheme();
+  const immersive = value === 'immersive' || value === 'immersive-light';
   const previewLabel = t('welcome.preview', { defaultValue: 'Preview' });
   const base = THEME_SWATCHES[value] ?? COMING_SOON;
   const scrollerPick = value === 'scroller' || value === 'scroller-light';
@@ -223,9 +225,9 @@ export function ThemePreviewCard({ desktop = false, value, label, active, availa
             <div
               style={{
                 height: 12,
-                ...(value === 'immersive' ? { marginInline: -7 } : {}),
-                borderRadius: value === 'immersive' ? 0 : pad,
-                background: s.flat && value !== 'immersive' ? 'transparent' : s.bento,
+                ...(immersive ? { marginInline: -7 } : {}),
+                borderRadius: immersive ? 0 : pad,
+                background: s.flat && !immersive ? 'transparent' : s.bento,
                 border: `1px solid ${s.border}`,
                 display: 'flex',
                 alignItems: 'center',
@@ -237,21 +239,21 @@ export function ThemePreviewCard({ desktop = false, value, label, active, availa
                 <div key={i} style={{ width: 4, height: 4, borderRadius: s.square ? 0 : 999, background: i === 0 ? s.accent : s.faint }} />
               ))}
             </div>
-            {value === 'immersive' && (
+            {immersive && (
               <div className="flex h-[6px] items-center gap-1">
                 {[0, 1, 2, 3].map(i => (
                   <div key={i} style={{ flex: 1, height: i ? 2 : 6, borderRadius: 3, background: i ? s.faint : s.line }} />
                 ))}
               </div>
             )}
-            <MockPost s={s} media edge={value === 'immersive'} />
+            <MockPost s={s} media edge={immersive} />
             <MockPost s={s} />
             <div className="flex-1" />
             <div
               style={{
                 height: 14,
-                margin: value === 'immersive' ? '0 -7px' : '0 10px',
-                borderRadius: s.square || value === 'immersive' ? 0 : 7,
+                margin: immersive ? '0 -7px' : '0 10px',
+                borderRadius: s.square || immersive ? 0 : 7,
                 background: s.flat ? 'transparent' : s.bento,
                 border: `1px solid ${s.border}`,
                 display: 'flex',

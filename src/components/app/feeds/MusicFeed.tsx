@@ -137,6 +137,7 @@ const RADIO_CHART_SIZE = 30;
 function videoRows(items: VideoItem[], withViews: boolean): ChartDeskRow[] {
   return items.map(item => ({
     id: item.id,
+    artist: item.creatorId || item.creatorUsername,
     title: item.title,
     subtitle: withViews && item.views ? `${item.channel} · ${formatCount(item.views)}` : item.channel,
     thumb: item.thumbnail,

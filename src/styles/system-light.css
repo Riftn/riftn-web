@@ -11,7 +11,7 @@
    The :not(#_) runs are specificity, not logic: they outrank the System sheets
    (system-immersive.css, theme-controls.css), which use the same trick. */
 
-html:is([data-theme="system"], [data-theme="scroller"])[data-system-tone="light"] {
+html:is([data-theme="system"], [data-theme="scroller"], [data-theme="immersive"])[data-system-tone="light"] {
   --paper: #ffffff;
   --paper-deep: #f4f4f6;
   --ink: #0b0b0d;
@@ -44,7 +44,7 @@ html:is([data-theme="system"], [data-theme="scroller"])[data-system-tone="light"
 html:is([data-theme="system"], [data-theme="scroller"])[data-system-tone="light"] body::after { display: none !important; }
 html:is([data-theme="system"], [data-theme="scroller"])[data-system-tone="light"]:not(#_):not(#_) [data-vaul-drawer]:not([data-keep-dark]) { background-color: var(--float-glass) !important; backdrop-filter: blur(24px) saturate(180%) !important; color: var(--ink) !important; }
 
-html:is([data-theme="system"], [data-theme="scroller"])[data-system-tone="light"] { --sl-page: #ffffff; --sl-card: #f4f4f6; --sl-ink: #0b0b0d; --sl-ink-2: rgba(11,11,13,.76); --sl-line: rgba(11,11,13,.09); --sl-bento-line: rgba(11,11,13,.11); }
+html:is([data-theme="system"], [data-theme="scroller"], [data-theme="immersive"])[data-system-tone="light"] { --sl-page: #ffffff; --sl-card: #f4f4f6; --sl-ink: #0b0b0d; --sl-ink-2: rgba(11,11,13,.76); --sl-line: rgba(11,11,13,.09); --sl-bento-line: rgba(11,11,13,.11); }
 html:is([data-theme="system"], [data-theme="scroller"])[data-system-tone="light"], html:is([data-theme="system"], [data-theme="scroller"])[data-system-tone="light"] body, html:is([data-theme="system"], [data-theme="scroller"])[data-system-tone="light"] #root,
 html:is([data-theme="system"], [data-theme="scroller"])[data-system-tone="light"] #app-root, html:is([data-theme="system"], [data-theme="scroller"])[data-system-tone="light"] #app-root > div:not([data-bottom-nav]),
 html:is([data-theme="system"], [data-theme="scroller"])[data-system-tone="light"] main, html:is([data-theme="system"], [data-theme="scroller"])[data-system-tone="light"] main > div { background-color: var(--sl-page) !important; color: var(--sl-ink) !important; }

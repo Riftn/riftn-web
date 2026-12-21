@@ -1,3 +1,4 @@
+import { spaceMusicChart } from '../feeds/spaceMusicArtists';
 import { useHomePostFilter } from '@/hooks/use-home-post-filter';
 import { translateCopy as _translateCopy } from '@/i18n/copy';
 import { useTranslation as _useCopy } from 'react-i18next';
@@ -290,8 +291,9 @@ export function CinematicMusic({ radioStations, blockedAddresses, showFilters = 
 
   const renderTracks = (chart: { items: VideoItem[]; isLoading: boolean }, title: string, found: { items: VideoItem[]; isSearching: boolean }, header?: React.ReactNode) => {
     // Chart matches keep their rank; matches from the rest of the zone follow.
-    const chartMatches = chart.items.map((item, i) => ({ item, rank: i + 1 as number | null }))
+    const matches = chart.items.map((item, i) => ({ item, artist: item.creatorId || item.creatorUsername, rank: i + 1 as number | null }))
       .filter(({ item }) => !query || `${item.title} ${item.channel}`.toLocaleLowerCase().includes(query));
+    const chartMatches = chip === 'videos' ? spaceMusicChart(matches, videoSort) : matches;
     const shown = new Set(chartMatches.map(({ item }) => item.id));
     const rows = query.length >= 2
       ? [...chartMatches, ...found.items.filter(item => !shown.has(item.id) && (shown.add(item.id), true)).map(item => ({ item, rank: null }))]

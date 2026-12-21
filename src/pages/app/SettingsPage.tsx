@@ -2961,6 +2961,7 @@ const THEME_OPTIONS = [
   { value: 'scroller', labelKey: 'settings.scroller', available: true },
   { value: 'scroller-light', labelKey: 'settings.scroller', available: true },
   { value: 'immersive', labelKey: 'settings.immersive', available: true },
+  { value: 'immersive-light', labelKey: 'settings.immersive', available: true },
 ];
 
 const availableThemes = THEME_OPTIONS.filter(option => option.available).map(option => option.value);

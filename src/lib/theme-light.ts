@@ -6,15 +6,16 @@
  * Shorts slides on Home stay dark, as video does in every light theme.
  */
 export const SCROLLER_LIGHT = 'scroller-light';
+export const IMMERSIVE_LIGHT = 'immersive-light';
 
 // Scroller Light shares the Scroller layout but keeps the standard avatar corners.
 export function usesRoundProfileAvatar(choice: string): boolean {
-  return choice === 'scroller' || choice === 'immersive';
+  return choice === 'scroller' || choice === 'immersive' || choice === IMMERSIVE_LIGHT;
 }
 
 /** Choices that paint ink on white. */
 export function isLightChoice(choice: string): boolean {
-  return choice === 'system-light' || choice === SCROLLER_LIGHT || choice === 'light';
+  return choice === IMMERSIVE_LIGHT || choice === 'system-light' || choice === SCROLLER_LIGHT || choice === 'light';
 }
 
 /**
@@ -26,4 +27,5 @@ export const LIGHT_PAIRS: Record<string, string> = {
   system: 'system-light',
   minimal: 'light',
   scroller: SCROLLER_LIGHT,
+  immersive: IMMERSIVE_LIGHT,
 };
