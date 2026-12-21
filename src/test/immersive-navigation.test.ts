@@ -96,7 +96,7 @@ it('orders both Shorts rails without relying on desktop-only aria-expanded', () 
     expect(css).toContain(`[data-scroller-rail] > ${action} { order: ${index - 3}; }`);
     expect(viewer).toContain(action.replace(/[\[\]]/g, ''));
   });
-  expect(css).toContain('right: max(36px, env(safe-area-inset-right)); width: 52px');
+  expect(css).toContain('right: max(12px, env(safe-area-inset-right)); width: 52px');
 });
 
 it('keeps the browse header off the loading stage and leaves both controls accessible', () => {
