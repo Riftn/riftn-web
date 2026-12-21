@@ -74,21 +74,37 @@ function destinationDailyCap(): number {
 }
 
 /**
- * Optional destination-country allowlist, as calling codes WITHOUT the plus:
- * set SMS_ALLOWED_COUNTRY_PREFIXES="1,44,353" to permit +1/+44/+353 only.
- * Unset means every country not on the block list is allowed.
+ * Hard block list only. Which countries can get a code is decided by the
+ * public.sms_price_ceiling table (reserve_sms_send answers 'unpriced' for any
+ * country without a price), so adding a country is one row, not a secret
+ * change plus a redeploy. SMS_ALLOWED_COUNTRY_PREFIXES used to narrow this
+ * further and silently refused every country missing from it.
  */
 function countryAllowed(phone: string): boolean {
   const blocked = blockedPrefixes(
     Deno.env.get("SMS_BLOCKED_COUNTRY_PREFIXES"),
     Deno.env.get("SMS_UNBLOCK_COUNTRY_PREFIXES"),
   );
-  if (isBlockedDestination(phone, blocked)) return false;
-  const raw = Deno.env.get("SMS_ALLOWED_COUNTRY_PREFIXES");
-  if (!raw) return true;
-  const prefixes = raw.split(",").map((s) => s.trim().replace(/^\+/, "")).filter(Boolean);
-  if (prefixes.length === 0) return true;
-  return prefixes.some((p) => phone.startsWith(`+${p}`));
+  return !isBlockedDestination(phone, blocked);
+}
+
+/** Every refused request is logged (masked number + reason) so a country or
+ * step that blocks real people shows up without dashboard access. */
+async function recordRefusal(
+  supabase: ReturnType<typeof serviceClient> | null,
+  phone: string,
+  reason: string,
+): Promise<void> {
+  try {
+    await (supabase ?? serviceClient()).from("client_error_logs").insert({
+      level: "warn",
+      component: "edge:request-phone-otp",
+      message: `Phone code refused (${reason})`,
+      metadata: { to: maskPhone(phone), prefix: destinationBucket(phone), reason },
+    });
+  } catch {
+    // Logging must never break sign-in.
+  }
 }
 
 /**
@@ -207,6 +223,7 @@ serve(async (req) => {
   }
 
   if (!countryAllowed(phone)) {
+    await recordRefusal(null, phone, "blocked-country");
     return errorResponse("Phone sign-in is not available for this country yet.");
   }
 
@@ -224,11 +241,15 @@ serve(async (req) => {
 
   const ip = callerIp(req);
   if (!/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/.test(device) || !token) {
+    await recordRefusal(supabase, phone, device ? "no-check-token" : "no-device-id");
     return errorResponse("Update the app or refresh this page to verify your request.");
   }
   const attempt = await checkRateLimit(supabase, `ip:${ip}`, "request-phone-otp", PER_IP_LIMIT);
   if (!attempt.allowed) return errorResponse("Too many requests. Please try again later.");
-  if (!(await humanVerified(token, ip))) return errorResponse("Complete the security check and try again.");
+  if (!(await humanVerified(token, ip))) {
+    await recordRefusal(supabase, phone, "security-check");
+    return errorResponse("Complete the security check and try again.");
+  }
 
   const utcDay = new Date().toISOString().slice(0, 10);
   const utcHour = new Date().toISOString().slice(0, 13);
@@ -292,9 +313,10 @@ serve(async (req) => {
   if (!singleFragment(message)) return errorResponse("Text sign-in is unavailable.");
   const reserved = await reserveText(supabase, "login", phone, { device, ip, token });
   if (reserved !== "reserved") {
-    return errorResponse(reserved === "cooldown"
-      ? "Please wait 90 seconds between codes."
-      : "Text sign-in is unavailable right now. Use a passkey or another sign-in method.");
+    if (reserved !== "cooldown") await recordRefusal(supabase, phone, `reserve-${reserved}`);
+    if (reserved === "cooldown") return errorResponse("Please wait 90 seconds between codes.");
+    if (reserved === "unpriced") return errorResponse("Phone sign-in is not available for this country yet.");
+    return errorResponse("Text sign-in is unavailable right now. Use a passkey or another sign-in method.");
   }
   const codeHash = await sha256Hex(code);
 
