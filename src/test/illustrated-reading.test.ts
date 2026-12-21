@@ -3,7 +3,7 @@ import { draw, edition } from '../pages/app/storyPages';
 
 describe('Illustrated reading', () => {
   it('draws finite geometry and changes the composition within each shot', () => {
-    const ranges = [[0,22],[30,43],[50,62],[70,75],[80,84],[90,112]];
+    const ranges = [[0,22],[30,43],[50,62],[70,75],[80,84],[90,112],[120,127],[130,144]];
     for (const [first,last] of ranges) {
       for (let scene=first;scene<=last;scene++) {
         const frames = [0,.28,.69,1].map(time=>JSON.stringify(draw(scene,time)));

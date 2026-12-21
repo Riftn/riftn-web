@@ -18,6 +18,41 @@ const cuts = [
 
 type Cut = readonly [number,string,string];
 const chapters: {slug:string; end:string; shots:Cut[]}[] = [
+  {slug:'the-bell-of-alderbrook-a-tale-of-unlikely-allies-clever-gear',end:'ALDERBROOK',shots:[
+    [120,'THE BELL','A brass bell swings across the title, its clapper trailing the movement.'],
+  ]},
+  {slug:'the-bell-of-alderbrook-a-tale-of-unlikely-allies-clever-gear',end:'apart."',shots:[
+    [121,'By GIGA','The same rain falls on opposite slopes and runs into the Silverstream.'],
+    [122,'Frontispiece Illustration','A tiny green carriage descends at upper left. Late light hits the Golden Chime above the bridge.'],
+  ]},
+  {slug:'the-bell-of-alderbrook-a-tale-of-unlikely-allies-clever-gear',end:'valleys.',shots:[
+    [123,'The Eastbankers','A brass escapement ticks beside crimson wool in the clockmakers’ quarter.'],
+    [124,'Maren Lind','Folded drawing paper opens beside a baker’s loaf and an apricot tart.'],
+    [125,'The Westbankers','A warming glow travels along the iron in a Westbank forge.'],
+    [126,'The Bridge and the Belfry','The mayor’s silver watch keeps time between crimson and russet cloth.'],
+    [127,'The Visitors','The folds of a charcoal cloak part to reveal a leather sketchbook.'],
+  ]},
+  {slug:'the-only-exit-is-execution',end:'Many',shots:[
+    [130,'One Road','Several paths branch at the same starting point. Only one continues into the book.'],
+  ]},
+  {slug:'the-only-exit-is-execution',end:'advice.',shots:[
+    [131,'Harvesting Spite','A flywheel gathers speed as the book introduces its mechanical metaphor.'],
+    [132,'About This Book','Other paths fade from the diagram as a single mechanism takes the foreground.'],
+    [133,'The Only Exit Is Execution\n','The moving diagram stops at a firm boundary, leaving room for the author’s disclaimer.'],
+  ]},
+  {slug:'the-only-exit-is-execution',end:'rivets.',shots:[
+    [134,'Start with','Different routes climb to the same summit.'],
+    [135,'This book is not','A doorway closes between the warm landscape and the machinery.'],
+    [136,'Suppose you','The journal slides aside as a screen begins scrolling.'],
+    [137,'Ask a plain','A circuit links a dial to an output counter.'],
+    [138,'The Thesis','Two fuel gauges fall at different rates in the book’s analogy.'],
+    [139,'This book lays','A paper record slips inside a closed dossier.'],
+    [140,'From there','The instrument panel registers resistance as the mechanism works.'],
+    [141,'A Pure Engine','The output gauge rises while a second indicator falls.'],
+    [142,'A commercial jet','Turbine blades accelerate and then throttle back.'],
+    [143,'The exact same','A wall switch stops the mechanism.'],
+    [144,'Every chapter','A cutaway separates into three stages along the line of rivets.'],
+  ]},
   {slug:'the-time-machine',end:'Filby’s anecdote collapsed.',shots:[
     [90,'The Time Traveller (for','Grey eyes catch the firelight. Bubbles pass up through the glass beneath a silver lily lamp.'],
     [91,'“You must follow me','The Traveller raises a lean finger. Red-haired Filby leans in to challenge him.'],
@@ -174,6 +209,179 @@ export function draw(page:number, t:number) {
   }
   const beat = (a:number,b:number) => Math.sin(Math.PI*ease(a,b));
   const creamPaper = '#f1deb3';
+  if(page>=130) {
+    const carbon='#17191a', ash='#dfdacc', red='#dc4d36', steel='#666962';
+    const p=ease(.03,.93);
+    paint('M0 0H480V240H0Z',carbon);
+    for(let i=0;i<20;i++) line('M0 0v7',shift(50+i*20,216),steel,1);
+    function rotor(x:number,y:number,angle:number,r:number) {
+      const axle=shift(x,y)+rotate(angle)+scale(r/89);
+      disc(0,0,94,carbon,axle,ash);
+      for(let j=0;j<16;j++) paint('M11-4Q36-19 76-42L85-19Q43-8 12 4Z',j===0?red:steel,axle+rotate(j*22.5),carbon);
+      disc(0,0,16,ash,axle);disc(0,0,7,carbon,axle);
+    }
+    function dial(x:number,amount:number) {
+      disc(x,121,68,carbon,'',ash);
+      for(let j=0;j<=12;j++) line('M0-57v9',shift(x,121)+rotate(j*20-120),j>9?red:steel,3);
+      line('M0 6V-48',shift(x,121)+rotate(amount*240-120),red,4);
+      disc(x,121,7,ash);
+    }
+    if(page===130||page===134||page===135) {
+      for(let i=-2;i<=2;i++) {
+        const path='M240 210Q'+(240+i*116)+' 122 '+(240+(page===130?i*80:0))+' 31';
+        line(path,'',i===0?red:ash,3);
+        const u=page===130&&i!==0?.34*p:p;
+        disc(240+2*(1-u)*u*i*116+(page===130?i*80*u*u:0),210-179*u,6,i===0?red:ash);
+      }
+      if(page===135) {
+        const door=shift(-480+480*p,0);
+        paint('M0 0H480V240H0Z',carbon,door);
+        rotor(240-480*(1-p),120,27*t,81);
+        line('M478 0V240',door,red,4);
+      }
+    } else if(page===131||page===142||page===143) {
+      const off=page===143;
+      rotor(off?165:240,118,off?320*ease(0,.63):page===142?930*p:480*t*t,91);
+      if(off) {
+        paint('M310 49H406V187H310Z',steel);
+        disc(358,118,18,carbon);
+        const lever=shift(358,118)+rotate(134*ease(.41,.59));
+        line('M0 0V-48',lever,ash,8);
+        disc(0,-50,13,red,lever);
+      }
+      if(page===142) for(let j=0;j<6;j++) line('M0 0h63',shift(342+53*Math.sin(16*t+j),67+18*j),steel,2);
+    } else if(page===132) {
+      for(const side of [-1,1]) for(let i=0;i<4;i++) line('M0 0L91 87L0 164',shift(62+side*264*p+267*(side+1)/2,34)+scale(-side,1)+shift(i*12,0),ash);
+      rotor(240,118,144*p,12+73*p);
+    } else if(page===133) {
+      for(let i=0;i<4;i++) line('M0 0H116',shift(30+137*ease(0,.51),67+32*i),ash,6);
+      line('M305 34V203','',red,9);
+    } else if(page===136) {
+      const book=shift(186-92*p,116)+rotate(-11*p);
+      paint('M-65-84H65V84H-65Z',ash,book);
+      for(let j=0;j<8;j++) line('M-41 0H38',book+shift(0,j*15-58),steel);
+      const phone=shift(541-216*p,112);
+      paint('M-54-88H54V88H-54Z',carbon,phone,ash,4);
+      for(let j=0;j<4;j++) line('M-39 0H39',phone+shift(0,59-(j*34+t*175)%137),j===1?red:steel,22);
+    } else if(page===137) {
+      dial(130,p);line('M198 121H247V66H352','',ash,2);
+      for(let i=0;i<6*p;i++) line('M0 0V55',shift(276+18*i,98),red,12);
+    } else if(page===138||page===141) {
+      dial(145,page===138?1-p:p);dial(333,page===138?1-.22*p:1-p);
+    } else if(page===139) {
+      paint('M90 73H208L226 95H381V212H90Z',steel);
+      const file=shift(94+39*p,11+84*p);
+      paint('M0 0H185V107H0Z',ash,file);
+      for(let j=0;j<4;j++) line('M14 0H165',file+shift(0,24+j*18),carbon,4);
+      paint('M90 212L73 111H358L381 212Z',red);
+    } else if(page===140) {
+      rotor(125,124,80*p+4*Math.sin(39*t),68);
+      dial(344,.56+.21*Math.sin(23*t));line('M193 119H274','',steel,13);
+    } else if(page===144) {
+      for(const side of [-1,0,1]) {
+        const panel=shift(190+side*(12+129*p),51);
+        paint('M0 0H100V134H0Z',side===0?red:steel,panel);
+        for(const x of [10,90]) for(const y of [10,124]) disc(x,y,4,ash,panel);
+        for(let i=0;i<side+2;i++) line('M21 0H79',panel+shift(0,44+17*i),carbon,6);
+      }
+    }
+    return marks;
+  }
+  if(page>=120) {
+    const amber='#e7a545', pine='#345245', slate='#445369', stone='#999083';
+    const p=ease(.02,.95);
+    const bell=(tr:string,angle:number)=>{
+      disc(0,36,6,amber,tr+rotate(-angle*.72),ink);
+      paint('M-28 33Q-18 25-18 7Q-15-16 0-15Q18-14 18 7Q18 25 28 33Z',amber,tr+rotate(angle,0,-15));
+      line('M-21 27H21M-8-7Q-14 8-11 17',tr+rotate(angle,0,-15),cream,2);
+    };
+    const wheel=(tr:string)=>{
+      disc(0,0,56,amber,tr,ink);disc(0,0,44,creamPaper,tr,ink);
+      for(let i=0;i<12;i++){
+        const tooth=tr+rotate(30*i);
+        paint('M-7-55V-64H7V-55Z',amber,tooth);
+        line('M0 0V-44',tooth,gold,5);
+      }
+      disc(0,0,11,ink,tr);
+    };
+    if(page===120) {
+      paint('M88 240V52L240 3L392 52V240H354V71H126V240Z',pine);
+      bell(shift(240,99)+scale(2.6),20*Math.sin(17*t)*(1-t));
+      line('M110 57H370','',ink,8);
+    } else if(page===121||page===122) {
+      disc(352,41,33,amber);
+      paint('M0 22L67 6L157 53L215 18L280 69L373 19L480 55V240H0Z','#87958a');
+      paint('M0 44L169 77L228 130L312 87L480 40V240H0Z','#a0a168');
+      paint('M0 157Q136 139 211 189L309 166L480 100V241H0Z','#b88b50');
+      paint('M257 65Q148 102 242 123Q312 150 168 197L94 241H364Q219 215 279 175Q341 126 237 112Q189 100 257 65Z','#779c9f');
+      line('M0 32L94 40L28 60L161 81L90 99','',cream,5);
+      if(page===121) {
+        for(let i=0;i<66;i++) line('M0 0l-7 12',shift(i*97%480,(i*47+205*t)%240),cream,1);
+        for(let j=0;j<6;j++) disc(235+j*7,122+j*9,2+9*((t+j*.2)%1), 'none',scale(1,1),cream);
+      } else {
+        const coach=shift(23+60*p,34+6*p);
+        paint('M-5-6H6V0H-5Z',pine,coach);
+        disc(-4,1,2,ink,coach);disc(4,1,2,ink,coach);
+        for(let i=0;i<6;i++) {
+          const east=i>=3;
+          const house=shift(east?335+(i-3)*48:6+i*45,93+(i%3)*16);
+          paint('M0 32V0L19-21L39 0V32Z',east?cream:'#94523e',house);
+          paint('M-5 0L19-24L43 0Z',slate,house);
+          if(east) {
+            line('M0 0L39 31M39 0L0 31M20-18V32',house,ink,2);
+            paint('M0 8H40L45 18H-4Z',i%2?rose:amber,house);
+            disc(39,-5,7,cream,house,ink);line('M39-10V-5L43-2',house);
+          } else paint('M3-6V-31H12V-9Z',rose,house);
+        }
+        for(const x of [26,54,93]) {
+          line('M0 0V29',shift(x,185),ink,4);disc(x,183,21,pine);
+          for(let j=0;j<5;j++) disc(x-13+6*j,179+j*7%16,3,'#ea6345');
+        }
+        paint('M97 127H383V173H97Z',stone);
+        for(let j=0;j<7;j++){
+          const arch=shift(102+40*j,173);
+          paint('M0 0V-13A15 15 0 0 1 30-13V0Z',j<2||j>4?'#625048':'#55777f',arch);
+          for(let k=0;k<4;k++) line('M0 0l5-6',arch+shift(3+k*6,-31),slate,.75);
+        }
+        paint('M196 126V99H251V126ZM244 126V47H276V126Z',creamPaper);
+        paint('M188 99L221 79L254 99ZM237 47L260 14L282 47Z',slate);
+        paint('M248 80V58Q260 45 272 58V80Z',ink);
+        bell(shift(260,62)+scale(.41),0);
+        line('M240 126V139','',cream,2);
+        line('M0 0L6 10',shift(253+12*p,59),cream,2);
+      }
+    } else if(page===123) {
+      paint('M265 0H480V240H265Z','#903348');
+      for(let i=0;i<23;i++) line('M0 0l53 240',shift(263+9*i,0),'#bf6568',1);
+      wheel(shift(169,115)+rotate(Math.floor(t*9)*10));
+      line('M100 53L149 28L215 49',rotate(8*Math.sin(t*56),149,28),ink,8);
+    } else if(page===124) {
+      paint('M20 144Q9 56 111 68Q178 70 174 144Z',gold);
+      for(let i=0;i<4;i++) line('M0 0l20 32',shift(54+23*i,81),cream,4);
+      disc(161,167,42,amber,'',ink);
+      for(let j=0;j<7;j++) disc(0,-21,10,rose,shift(161,167)+rotate(j*52));
+      paint('M279 38H382V203H279Z',cream);
+      paint('M0 0H94V165H0Z',cream,shift(279,38)+scale(1-2*p,1));
+      line('M281 47V197','',gold);
+    } else if(page===125) {
+      paint('M0 0H480V240H0Z',ink);
+      paint('M94 118H360L301 160L314 206H164L179 160Z',slate);
+      line('M23 104H419','',stone,16);line('M419 104H'+(411-276*p),'',amber,14);
+      for(let i=0;i<12;i++) disc(397-95*t+i*6,93-(i*17+128*t)%81,1.8,amber);
+    } else if(page===126) {
+      paint('M0 0H240V240H0Z',rose);paint('M240 0H480V240H240Z','#99532d');
+      disc(240,119,94,'#bcc7cd','',ink);disc(240,119,79,cream,'',ink);
+      for(let i=0;i<12;i++) line('M240 45V54',rotate(i*30,240,119));
+      line('M240 66V119L284 141','',ink,5);
+      line('M240 119V51',rotate(Math.floor(t*5)*6,240,119),rose,2);
+    } else {
+      paint('M111 41H364V213H111Z','#744435');
+      paint('M122 28H371V194H122Z','#ab734a');
+      line('M164 32V191M139 55H353V173H139Z','',cream);
+      for(const side of [-1,1]) paint('M0 0H265L224 240H0Z','#343837',shift(side===1?-178*p:480+178*p,0)+scale(side,1));
+    }
+    return marks;
+  }
   if(page>=80) {
     // Wells, cut paper with squared architectural contours and two dried flowers.
     const soot='#16182b', amber='#e5a152', cyan='#6da8a4', wine='#9c4346';
