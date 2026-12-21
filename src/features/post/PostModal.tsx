@@ -8,6 +8,7 @@ import { VisuallyHidden } from '@radix-ui/react-visually-hidden';
 import { usePostForm } from './hooks/usePostForm';
 import { useVideoSuggestions, withHashtags, withoutHashtag, hasHashtag } from './hooks/useVideoSuggestions';
 import { usePostSound, type AttachedSound } from './hooks/usePostSound';
+import { useSheetHeightEase } from './hooks/useSheetHeightEase';
 import { buildSoundtrackTag } from '@/lib/soundtrack';
 import type { PollData, LiveStreamHandoff } from './types';
 import './post-composer.css';
@@ -144,6 +145,21 @@ function PostModalForAccount({ lyricSongFile, isOpen, onClose, initialFiles, onF
   const [soundPickerOpen, setSoundPickerOpen] = useState(false);
   const [planDrawerOpen, setPlanDrawerOpen] = useState(false);
   const [mediaFullscreenOpen, setMediaFullscreenOpen] = useState(false);
+  const [mediaEditorOpen, setMediaEditorOpen] = useState(false);
+  // On desktop the sheet stands taller once a photo or video is in it
+  // (post-composer.css). A new photo or video opens its editor first, so the
+  // sheet waits for that to close and then slides up where it can be seen;
+  // once grown it stays grown while anything is attached.
+  const hasMedia = state.media.length > 0;
+  const [mediaRoom, setMediaRoom] = useState(hasMedia);
+  useEffect(() => {
+    if (!hasMedia) { setMediaRoom(false); return; }
+    if (mediaRoom || mediaEditorOpen) return;
+    // Two frames: a fresh photo opens its editor in the render after it lands.
+    let live = true;
+    requestAnimationFrame(() => afterNextFrame(() => { if (live) setMediaRoom(true); }));
+    return () => { live = false; };
+  }, [hasMedia, mediaEditorOpen, mediaRoom]);
   const [articleImagePreview, setArticleImagePreview] = useState('');
   // Credit line a free cover photo added to the body, dropped again when the cover changes.
   const articleCoverCredit = useRef<string | null>(null);
@@ -531,6 +547,7 @@ function PostModalForAccount({ lyricSongFile, isOpen, onClose, initialFiles, onF
         quiz={state.quiz}
         onQuizChange={actions.setQuiz}
         onMediaFullscreenChange={setMediaFullscreenOpen}
+        onMediaEditorChange={setMediaEditorOpen}
         draftVideo={state.draftVideo}
         mediaSlot={comicMode ? (
           <div className="space-y-3">
@@ -762,6 +779,10 @@ function PostModalForAccount({ lyricSongFile, isOpen, onClose, initialFiles, onF
     </>
   );
 
+  const composeSheet = !articleMode && !state.liveMode && !isQuoting && !isBanned && !keyboardOpen;
+  // Slides to the taller height rather than jumping.
+  useSheetHeightEase(composerRef, isOpen && composeSheet && mediaRoom, isOpen && composeSheet);
+
   const canDismiss = () => !state.isCameraModalOpen && !mediaFullscreenOpen && !freeImagesTarget;
   const closePendingRef = useRef(false);
   const handleDrawerChange = (open: boolean) => {
@@ -796,6 +817,7 @@ function PostModalForAccount({ lyricSongFile, isOpen, onClose, initialFiles, onF
           hideClose={!articleMode && !isBanned}
           ref={composerRef}
           data-post-modal
+          data-has-media={mediaRoom || undefined}
           data-no-navigate
           onPointerDown={flick.onPointerDown}
           onPointerMove={flick.onPointerMove}
@@ -806,7 +828,7 @@ function PostModalForAccount({ lyricSongFile, isOpen, onClose, initialFiles, onF
           column
           className={cn(
             "max-h-[90dvh] overflow-y-auto overscroll-contain",
-            !articleMode && !state.liveMode && !isQuoting && !isBanned && !keyboardOpen && "post-compose-sheet",
+            composeSheet && "post-compose-sheet",
             // The article writer is its own page, so it takes the full sheet.
             articleMode && "h-[92dvh] max-h-[92dvh] flex flex-col",
             // Setting up a live: one height from the first frame, so toggles,

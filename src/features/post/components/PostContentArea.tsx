@@ -118,6 +118,7 @@ interface PostContentAreaProps {
   quiz?: QuizDraft | null;
   onQuizChange?: (quiz: QuizDraft | null) => void;
   onMediaFullscreenChange?: (open: boolean) => void;
+  onMediaEditorChange?: (open: boolean) => void;
   /** The attached video's early upload. */
   draftVideo?: DraftVideoSnapshot | null;
 }
@@ -257,6 +258,7 @@ export function PostContentArea({
   quiz,
   onQuizChange,
   onMediaFullscreenChange,
+  onMediaEditorChange,
   draftVideo,
 }: PostContentAreaProps) {
   // A fresh composer starts with emoji going into the post text.
@@ -839,6 +841,7 @@ export function PostContentArea({
             onReplaceImage={onReplaceImage}
             onSetDescription={onSetMediaDescription}
             onFullscreenChange={onMediaFullscreenChange}
+            onEditorChange={onMediaEditorChange}
             draftVideo={draftVideo}
           />}
         </div>

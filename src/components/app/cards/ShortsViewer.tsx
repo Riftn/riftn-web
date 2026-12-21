@@ -2384,7 +2384,12 @@ export function ShortsViewer({ dedicatedShorts, onBrowse, scrollerHeader, onFeed
                   data-shorts-tools
                   data-on-media
                   data-shorts-playback={phonePlayer || undefined}
-                  className={cn("flex items-center pointer-events-auto", phonePlayer ? "px-2 min-h-11" : "px-4 justify-between", autoFade(inInfo), (showComments || chromeInert || autoHidden) && "pointer-events-none")}
+                  // Scroller's home feed on phones has no button row (owner pick): speed,
+                  // subtitles and picture in picture live in the ⋯ menu and the
+                  // sound sits top right. The row stays mounted, hidden, so the
+                  // subtitle button the ⋯ menu presses is still there.
+                  data-scroller-no-row={scrollerHeader && isMobile ? "" : undefined}
+                  className={cn("flex items-center pointer-events-auto", !!scrollerHeader && isMobile && "hidden", phonePlayer ? "px-2 min-h-11" : "px-4 justify-between", autoFade(inInfo), (showComments || chromeInert || autoHidden) && "pointer-events-none")}
                   onTouchStart={handleOverlayGestureTouchStart}
                   onTouchEnd={handleOverlayGestureTouchEnd}
                   onTouchCancel={() => { overlaySwipeStartY.current = null; overlaySwipeStartX.current = null; }}

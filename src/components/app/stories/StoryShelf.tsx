@@ -50,6 +50,7 @@ function VisibleStoryShelf({ dismissed, todayHidden, showCreateAboveActivity }: 
   todayHidden: boolean;
   showCreateAboveActivity: boolean;
 }) {
+  const { expanded } = useActivityShelfPreferences();
   const { t } = useTranslation();
   const { isAuthenticated, walletAddress, user, openLoginModal } = useAuth();
   const { items: live, open: openLive, loading: liveLoading } = useLiveNowItems();
@@ -171,12 +172,26 @@ function VisibleStoryShelf({ dismissed, todayHidden, showCreateAboveActivity }: 
   const addMoment = () => (isAuthenticated ? openCreator() : openLoginModal());
 
   const showMe = storiesEnabled && isAuthenticated && !!(pending || ownWatchable);
-  const shownOthers = storiesEnabled ? others : [];
-  const upCount = isLoading ? 0 : (showMe ? 1 : 0) + eligibleLive.length + lobbies.length + shownOthers.length + more.length;
+  // One tile per person (owner rule): a live or stage first, then a game
+  // lobby, then Moments, then the newest other activity. Your own tile counts
+  // as you, so none of your other activity repeats beside it.
+  const seen = new Set<string>(showMe && walletAddress ? [walletAddress.toLowerCase()] : []);
+  const firstFor = (wallet?: string | null) => {
+    const key = (wallet || '').toLowerCase();
+    if (!key) return true;
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  };
+  const liveOne = eligibleLive.filter(item => firstFor(item.wallet));
+  const lobbyOne = lobbies.filter(room => firstFor(room.hostAddress));
+  const shownOthers = (storiesEnabled ? others : []).filter(entry => firstFor(entry.author.address));
+  const moreOne = more.filter(row => firstFor(row.wallet));
+  const upCount = isLoading ? 0 : (showMe ? 1 : 0) + liveOne.length + lobbyOne.length + shownOthers.length + moreOne.length;
 
   // Desktop has room for twice the pills, so the row stays full pills up to 12
   // there and only turns into single avatars past that (6 on phones).
-  const avatarsOnly = upCount > (isDesktop ? 12 : 6);
+  const avatarsOnly = !expanded && upCount > (isDesktop ? 12 : 6);
 
   return (
     <>
@@ -202,15 +217,15 @@ function VisibleStoryShelf({ dismissed, todayHidden, showCreateAboveActivity }: 
           <PersonTile key={entry.author.address} entry={entry} onOpen={el => openEntry(entry, el)}
             onMenu={event => openMenu(event, storyTarget(entry, event.currentTarget))} />
         ))}
-        {eligibleLive.map(item => (
+        {liveOne.map(item => (
           <LiveTile key={liveKey(item)} item={item} onOpen={() => openLive(item)}
             onMenu={event => openMenu(event, {
               kind: item.kind, ids: [liveKey(item)], open: () => openLive(item),
               creator: { address: item.wallet, name: item.displayName || item.username },
             })} />
         ))}
-        {lobbies.map(room => (
-          <button key={room.code} type="button" data-story-tile data-kind="live" aria-label={`${room.host}, Chartopia, ${room.players}/${room.max}`} onClick={() => select(room.code)}
+        {lobbyOne.map(room => (
+          <button key={room.code} type="button" data-story-tile data-kind="live" {...activityTag('lobby')} aria-label={`${room.host}, Chartopia, ${room.players}/${room.max}`} onClick={() => select(room.code)}
             {...menuEvents(event => openMenu(event, { kind: 'activity', ids: ['lobby:' + room.code], open: () => select(room.code), creator: { address: room.hostAddress, name: room.host } }))}>
             <span data-live-orbit="shelf" data-game-lobby>
               <span data-live-orbit-ring aria-hidden />
@@ -222,8 +237,8 @@ function VisibleStoryShelf({ dismissed, todayHidden, showCreateAboveActivity }: 
             </span>
           </button>
         ))}
-        {more.map(row => (
-          <button key={row.kind + ':' + row.id} type="button" data-story-tile data-kind="person" onClick={row.open}
+        {moreOne.map(row => (
+          <button key={row.kind + ':' + row.id} type="button" data-story-tile data-kind="person" {...activityTag(row.kind)} onClick={row.open}
             {...menuEvents(event => openMenu(event, { kind: 'activity', ids: [row.kind + ':' + row.id], open: row.open, creator: { address: row.wallet, name: row.name } }))}>
             <ShelfAvatar src={row.avatar ? buildAvatarUrl(row.wallet, row.avatar, deviceWidth(36)) : buildAvatarCdnFallbackUrl(row.wallet, undefined)} />
             <span data-st-text>
@@ -250,6 +265,12 @@ function LoadingPill() {
 
 const symbols = { moment: Camera, stage: Mic, stream: Video, lobby: Gamepad2, scheduledStage: Mic,
   scheduledLive: Video, replay: RotateCcw, mint: Gem, event: Calendar, post: MessageCircle };
+
+/** Tags a tile with its activity colour, which the faces-only row draws as the ring. */
+const activityTag = (kind: ActivityKind) => ({
+  'data-activity': kind,
+  style: { '--activity-dark': colors[kind][0], '--activity-light': colors[kind][1] } as CSSProperties,
+});
 
 function ActivityLine({ kind, detail }: { kind: ActivityKind; detail?: string }) {
   const { t } = useTranslation();
@@ -295,6 +316,7 @@ function MeTile({ address, handle, avatar, entry, processing, pending, onAdd, on
       type="button"
       data-story-tile
       data-kind="me"
+      {...activityTag('moment')}
       aria-label={you}
       {...(onMenu && menuEvents(onMenu))}
       onClick={e => (entry && !pending ? onOpen(e.currentTarget) : !busy ? (pending?.retry ? pending.retry() : onAdd()) : undefined)}
@@ -350,7 +372,7 @@ function LiveTile({ item, onOpen, onMenu }: { item: LiveNowItem; onOpen: () => v
         item.views != null ? t('stories.spot.views', { count: item.views, n: formatCount(item.views) }) : '',
       ];
   return (
-    <button type="button" data-story-tile data-kind="live" onClick={onOpen} aria-label={item.title} {...menuEvents(onMenu)}>
+    <button type="button" data-story-tile data-kind="live" {...activityTag(item.kind)} onClick={onOpen} aria-label={item.title} {...menuEvents(onMenu)}>
       <span data-live-orbit="shelf" role="img" aria-label={t('stages.liveBadge', { defaultValue: 'LIVE' })}>
         <span data-live-orbit-ring aria-hidden />
         <ShelfAvatar src={face} />
@@ -372,6 +394,7 @@ function PersonTile({ entry, onOpen, onMenu }: { entry: ShelfEntry; onOpen: (el:
       type="button"
       data-story-tile
       data-kind="person"
+      {...activityTag('moment')}
       data-seen={entry.seen ? 'true' : 'false'}
       data-close-friends={entry.closeFriends && !entry.own ? '' : undefined}
       onClick={e => onOpen(e.currentTarget)}

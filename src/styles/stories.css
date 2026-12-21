@@ -53,8 +53,12 @@ html:is([data-theme='light'], [data-system-tone='light']) [data-story-shelf] {
 }
 [data-story-shelf] [data-live-orbit] > [data-live-orbit-ring] { border-radius: 50%; }
 /* A busy row (more than 6 up on phones, 12 on desktop) shows faces only. */
+html [data-story-shelf][data-avatars-only] { margin: 4px 0 4px; }
+@media (min-width: 1024px) { html [data-story-shelf][data-avatars-only] { margin: 4px 0 14px; } }
 html [data-story-shelf][data-avatars-only] > [data-story-tile]:not([data-kind='create']) {
-  flex: 0 0 46px;
+  --st-avatar-size: 44px;
+  flex: 0 0 52px;
+  height: 52px;
   justify-content: center;
   padding: 0;
   border: none;
@@ -64,6 +68,18 @@ html [data-story-shelf][data-avatars-only] > [data-story-tile]:not([data-kind='c
   -webkit-backdrop-filter: none;
 }
 html [data-story-shelf][data-avatars-only] :is([data-st-text], [data-st-fill]) { display: none; }
+/* Faces only: each face's ring is its activity colour, as in the pill's label. */
+html [data-story-shelf][data-avatars-only] [data-story-tile][data-activity]:not(:has([data-live-orbit])) [data-st-avatar] {
+  box-shadow: 0 0 0 var(--st-ring-gap-width) var(--st-ring-gap), 0 0 0 calc(var(--st-ring-gap-width) + 2px) var(--activity-dark);
+}
+html:is([data-theme='light'], [data-system-tone='light']) [data-story-shelf][data-avatars-only] [data-story-tile][data-activity]:not(:has([data-live-orbit])) [data-st-avatar] {
+  box-shadow: 0 0 0 var(--st-ring-gap-width) var(--st-ring-gap), 0 0 0 calc(var(--st-ring-gap-width) + 2px) var(--activity-light);
+}
+/* A stage keeps its moving ring, in the stage's teal rather than live red. */
+html [data-story-shelf][data-avatars-only] [data-story-tile][data-activity='stage'] [data-live-orbit] { --live-orbit-base: #0f9e8a; }
+html [data-story-shelf][data-avatars-only] [data-story-tile][data-activity='stage'] [data-live-orbit-ring]::before {
+  background: conic-gradient(var(--live-orbit-base) 268deg, #66e3ce 301deg, #c8fff4 326deg, #66e3ce 339deg, var(--live-orbit-base));
+}
 [data-story-shelf] [data-st-label] { padding-inline-end: 21px; }
 [data-activity-icon] { position: absolute; inset-inline-end: 14px; top: 9px; }
 [data-activity-icon], [data-st-line] strong { color: var(--activity-dark); }

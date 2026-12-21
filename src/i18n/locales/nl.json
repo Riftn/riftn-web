@@ -9552,7 +9552,7 @@
     "deleteTitle": "Dit moment verwijderen?",
     "deleteBody": "Het verdwijnt uit je dag en je archief.",
     "noViewersYet": "Nog niemand heeft het bekeken.",
-    "activity": {"hideBar": "Activiteitenbalk verbergen", "hideStory": "Verhaal verbergen", "hideLive": "Live verbergen", "storyHidden": "Verhaal verborgen", "liveHidden": "Live verborgen", "join": "Meedoen", "watch": "Kijken", "options": "Activiteitsopties"},
+    "activity": {"expand": "Activiteitsinfo uitklappen", "compact": "Activiteitsinfo inklappen", "hideBar": "Activiteitenbalk verbergen", "hideStory": "Verhaal verbergen", "hideLive": "Live verbergen", "storyHidden": "Verhaal verborgen", "liveHidden": "Live verborgen", "join": "Meedoen", "watch": "Kijken", "options": "Activiteitsopties"},
     "ask": {"prompt": "Wat is er vandaag?", "appearance": "Achtergrond van de balk", "hide": "“Wat is er vandaag?” verbergen", "create": "Maken", "promptNamed": "Wat is er vandaag, {{name}}?"},
     "repliesOff": "Reacties staan uit",
     "repliesOn": "Reacties staan aan",

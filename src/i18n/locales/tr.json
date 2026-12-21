@@ -9366,7 +9366,7 @@
     "deleteTitle": "Bu an silinsin mi?",
     "deleteBody": "Gününden ve arşivinden kaldırılır.",
     "noViewersYet": "Henüz kimse izlemedi.",
-    "activity": {"hideBar": "Etkinlik çubuğunu gizle", "hideStory": "Hikayeyi gizle", "hideLive": "Canlıyı gizle", "storyHidden": "Hikaye gizlendi", "liveHidden": "Canlı gizlendi", "join": "Katıl", "watch": "İzle", "options": "Etkinlik seçenekleri"},
+    "activity": {"expand": "Etkinlik bilgisini genişlet", "compact": "Etkinlik bilgisini daralt", "hideBar": "Etkinlik çubuğunu gizle", "hideStory": "Hikayeyi gizle", "hideLive": "Canlıyı gizle", "storyHidden": "Hikaye gizlendi", "liveHidden": "Canlı gizlendi", "join": "Katıl", "watch": "İzle", "options": "Etkinlik seçenekleri"},
     "ask": {"prompt": "Bugün neler var?", "appearance": "Çubuk arka planı", "hide": "“Bugün neler var?” gizle", "create": "Oluştur", "promptNamed": "Bugün neler var, {{name}}?"},
     "repliesOff": "Yanıtlar kapalı",
     "repliesOn": "Yanıtlar açık",

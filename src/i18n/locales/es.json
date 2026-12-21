@@ -9363,7 +9363,7 @@
     "deleteTitle": "¿Eliminar este momento?",
     "deleteBody": "Se quita de tu día y de tu archivo.",
     "noViewersYet": "Nadie lo ha visto todavía.",
-    "activity": {"hideBar": "Ocultar barra de actividad", "hideStory": "Ocultar historia", "hideLive": "Ocultar directo", "storyHidden": "Historia oculta", "liveHidden": "Directo oculto", "join": "Unirse", "watch": "Ver", "options": "Opciones de actividad"},
+    "activity": {"expand": "Ampliar info de actividad", "compact": "Compactar info de actividad", "hideBar": "Ocultar barra de actividad", "hideStory": "Ocultar historia", "hideLive": "Ocultar directo", "storyHidden": "Historia oculta", "liveHidden": "Directo oculto", "join": "Unirse", "watch": "Ver", "options": "Opciones de actividad"},
     "ask": {"prompt": "¿Qué hay hoy?", "appearance": "Fondo de la barra", "hide": "Ocultar “¿Qué hay hoy?”", "create": "Crear", "promptNamed": "¿Qué hay hoy, {{name}}?"},
     "repliesOff": "Las respuestas están desactivadas",
     "repliesOn": "Las respuestas están activadas",

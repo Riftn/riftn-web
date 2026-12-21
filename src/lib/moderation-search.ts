@@ -40,17 +40,30 @@ export function actionMatcher(query: string, person: string, period: LogPeriod, 
 }
 
 const labels = {
-  en: ['Action, wallet or YYYY-MM-DD', 'Any date', 'Today', 'Last 7 days', 'Clear filters', 'Filter by this person', 'Matching recent actions'],
-  es: ['Acción, cartera o AAAA-MM-DD', 'Cualquier fecha', 'Hoy', 'Últimos 7 días', 'Borrar filtros', 'Filtrar por esta persona', 'Acciones recientes coincidentes'],
-  fr: ['Action, portefeuille ou AAAA-MM-JJ', 'Toutes dates', 'Aujourd’hui', '7 derniers jours', 'Effacer les filtres', 'Filtrer par cette personne', 'Résultats parmi les actions récentes'],
-  nl: ['Actie, wallet of JJJJ-MM-DD', 'Alle datums', 'Vandaag', 'Afgelopen 7 dagen', 'Filters wissen', 'Filter op deze persoon', 'Gevonden recente acties'],
-  tr: ['İşlem, cüzdan veya YYYY-AA-GG', 'Tüm tarihler', 'Bugün', 'Son 7 gün', 'Filtreleri temizle', 'Bu kişiye göre filtrele', 'Eşleşen son işlemler'],
-  ar: ['إجراء أو محفظة أو YYYY-MM-DD', 'كل التواريخ', 'اليوم', 'آخر 7 أيام', 'مسح الفلاتر', 'تصفية حسب هذا الشخص', 'الإجراءات الأخيرة المطابقة'],
+  en: ['Action, wallet or YYYY-MM-DD', 'Any date', 'Today', 'Last 7 days', 'Clear filters', 'Filter by this person', 'Matching recent actions', 'Load older actions', 'Export CSV'],
+  es: ['Acción, cartera o AAAA-MM-DD', 'Cualquier fecha', 'Hoy', 'Últimos 7 días', 'Borrar filtros', 'Filtrar por esta persona', 'Acciones recientes coincidentes', 'Cargar acciones anteriores', 'Exportar CSV'],
+  fr: ['Action, portefeuille ou AAAA-MM-JJ', 'Toutes dates', 'Aujourd’hui', '7 derniers jours', 'Effacer les filtres', 'Filtrer par cette personne', 'Résultats parmi les actions récentes', 'Charger les actions plus anciennes', 'Exporter en CSV'],
+  nl: ['Actie, wallet of JJJJ-MM-DD', 'Alle datums', 'Vandaag', 'Afgelopen 7 dagen', 'Filters wissen', 'Filter op deze persoon', 'Gevonden recente acties', 'Oudere acties laden', 'CSV exporteren'],
+  tr: ['İşlem, cüzdan veya YYYY-AA-GG', 'Tüm tarihler', 'Bugün', 'Son 7 gün', 'Filtreleri temizle', 'Bu kişiye göre filtrele', 'Eşleşen son işlemler', 'Daha eski işlemleri yükle', 'CSV olarak dışa aktar'],
+  ar: ['إجراء أو محفظة أو YYYY-MM-DD', 'كل التواريخ', 'اليوم', 'آخر 7 أيام', 'مسح الفلاتر', 'تصفية حسب هذا الشخص', 'الإجراءات الأخيرة المطابقة', 'تحميل الإجراءات الأقدم', 'تصدير CSV'],
 } as const;
 
 export function logLabels(language = 'en') {
   const code = language.toLowerCase().slice(0, 2);
-  const [search, all, today, week, clear, byPerson, matches] =
+  const [search, all, today, week, clear, byPerson, matches, older, exportCsv] =
     Object.prototype.hasOwnProperty.call(labels, code) ? labels[code as keyof typeof labels] : labels.en;
-  return { search, all, today, week, clear, byPerson, matches };
+  return { search, all, today, week, clear, byPerson, matches, older, exportCsv };
+}
+
+// One row per action; quote every cell and neutralise spreadsheet formulas.
+export function actionsCsv(rows: readonly (Action & { label?: string })[]): string {
+  const cell = (value: string | null | undefined) => {
+    const text = String(value ?? '');
+    return '"' + (/^[=+\-@\t\r]/.test(text) ? "'" + text : text).replace(/"/g, '""') + '"';
+  };
+  const lines = [['time_utc', 'action', 'moderator', 'member'].map(cell).join(',')];
+  for (const row of rows) {
+    lines.push([row.created_at, row.label ?? row.action, row.actor_wallet_address, row.target_wallet_address].map(cell).join(','));
+  }
+  return lines.join('\r\n') + '\r\n';
 }

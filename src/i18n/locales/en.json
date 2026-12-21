@@ -9361,7 +9361,7 @@
     "deleteTitle": "Delete this moment?",
     "deleteBody": "It goes from your day and your archive.",
     "noViewersYet": "No one has watched it yet.",
-    "activity": {"hideBar": "Hide activity bar", "hideStory": "Hide story", "hideLive": "Hide live", "storyHidden": "Story hidden", "liveHidden": "Live hidden", "join": "Join", "watch": "Watch", "options": "Activity options"},
+    "activity": {"expand": "Expand activity info", "compact": "Compact activity info", "hideBar": "Hide activity bar", "hideStory": "Hide story", "hideLive": "Hide live", "storyHidden": "Story hidden", "liveHidden": "Live hidden", "join": "Join", "watch": "Watch", "options": "Activity options"},
     "ask": {"prompt": "What's on today?", "appearance": "Bar background", "hide": "Hide What’s on today?", "create": "Create", "promptNamed": "What's on today, {{name}}?"},
     "repliesOff": "Replies are off",
     "repliesOn": "Replies are on",
