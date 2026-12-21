@@ -1,3 +1,5 @@
+import { followSelection as watchStrip } from '@/lib/immersive-rail';
+import { useAppTheme } from '@/contexts/ThemeContext';
 import { FeedSwallowMotion } from '@/components/app/feeds/FeedSwallowMotion';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useImmersivePage } from '../navigation/ImmersiveSearch';
@@ -405,14 +407,8 @@ function ImmersiveTabs<T extends string>({ tabs, value, onChange, beforeTabs }: 
   const strip = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const row = strip.current;
-    const active = row?.querySelector<HTMLElement>('[data-im-tab][aria-pressed=true]');
-    if (!active || !row || !row.clientWidth) return;
-    const box = active.getBoundingClientRect();
-    const bounds = row.getBoundingClientRect();
-    if (box.left < bounds.left || box.right > bounds.right) {
-      row.scrollBy({ left: (box.left + box.right - bounds.left - bounds.right) / 2 });
-    }
-  }, [value, tabs.length]);
+    if (row) return watchStrip(row, row, 4);
+  }, []);
   return (
     <div data-im-tabs ref={strip}>
       {beforeTabs}
@@ -447,6 +443,13 @@ function DefaultTabs<T extends string>({
   const [glide, setGlide] = useState(false);
   const reduceMotion = useReducedMotion();
   const scrollRef = useRef<HTMLDivElement>(null);
+  const { theme } = useAppTheme();
+  useEffect(() => {
+    const row = scrollRef.current;
+    if (row && theme === 'immersive' && !(inPill && followSelection)) {
+      return watchStrip(row, row, inPill ? 28 : 4);
+    }
+  }, [theme, inPill, followSelection, variant]);
   const [overflow, setOverflow] = useState(false);
   useEffect(() => {
     const el = scrollRef.current;
@@ -575,6 +578,7 @@ function DefaultTabs<T extends string>({
   }
   return (
     <div
+      ref={scrollRef}
       role="tablist"
       data-kit-tabs
       // `relative` keeps icon-only tabs' sr-only labels (position: absolute)

@@ -63,7 +63,7 @@ export const LiveShortTile = memo(function LiveShortTile({ stream, disabled, onO
       ) : null}
 
       <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent" />
-      <span className="absolute left-2 top-2 rounded-[5px] bg-red-600 px-1.5 py-0.5 text-[10px] font-bold leading-none tracking-wide text-white">
+      <span data-tile-label="live" className="absolute left-2 top-2 rounded-[5px] bg-red-600 px-1.5 py-0.5 text-[10px] font-bold leading-none tracking-wide text-white">
         {t('liveStudio.vertical.live')}
       </span>
       <div className="absolute bottom-[6px] left-2 right-2 flex min-w-0 items-end gap-1">
@@ -71,11 +71,11 @@ export const LiveShortTile = memo(function LiveShortTile({ stream, disabled, onO
           {stream.avatar && <img src={stream.avatar} alt="" className="h-full w-full object-cover" />}
         </div>
         <div className="flex min-w-0 flex-1 flex-col gap-1">
-          <span className="truncate text-[10px] font-medium leading-[11px] text-white">
+          <span data-tile-label="author" className="truncate text-[10px] font-medium leading-[11px] text-white">
             @{stream.creatorUsername || stream.streamer}
           </span>
           {stream.watching ? (
-            <span className="inline-flex items-center gap-0.5 text-[9px] leading-[10px] text-white/90">
+            <span data-tile-label="stats" className="inline-flex items-center gap-0.5 text-[9px] leading-[10px] text-white/90">
               <Eye className="h-[9px] w-[9px] shrink-0" strokeWidth={1.6} aria-hidden="true" />
               {stream.watching}
             </span>

@@ -1,3 +1,4 @@
+import { useAppTheme } from '@/contexts/ThemeContext';
 import React from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { PieChart, Pie, Cell, ResponsiveContainer, Legend, Tooltip } from 'recharts';
@@ -15,6 +16,7 @@ const RAMP = {
 
 const TokenEconomics = () => {
   const { t } = useLanguage();
+  const immersive = useAppTheme().theme === 'immersive';
   const { resolvedTheme, forcedTheme } = useTheme();
   const isDark = (forcedTheme ?? resolvedTheme) !== 'light';
   const ramp = isDark ? RAMP.dark : RAMP.light;
@@ -42,7 +44,7 @@ const TokenEconomics = () => {
         <h1 className="text-4xl font-bold text-foreground mb-4">{t('tokenEconomics.title')}</h1>
       </div>
 
-      <div className="grid gap-6">
+      <div data-supply-grid className="grid gap-6">
         <Card>
           <CardHeader>
             <CardTitle className="text-xl">{t('tokenEconomics.supplyDistribution')}</CardTitle>
@@ -54,7 +56,7 @@ const TokenEconomics = () => {
                 <PieChart>
                   <Pie data={supplyData} cx="50%" cy="50%" labelLine={false} label={({ value, x, y, textAnchor }) => (
                     <text x={x} y={y} textAnchor={textAnchor} dominantBaseline="central" fill={labelInk} fontSize={14} fontWeight={600}>{`${value}%`}</text>
-                  )} outerRadius={120} fill="#8884d8" dataKey="value">
+                  )} outerRadius={immersive ? "60%" : 120} fill="#8884d8" dataKey="value">
                     {supplyData.map((entry, index) => <Cell key={`cell-${index}`} fill={entry.fill} />)}
                   </Pie>
                   <Tooltip content={({ active, payload }) => {
@@ -69,7 +71,7 @@ const TokenEconomics = () => {
                   }} />
                   <Legend 
                     verticalAlign="bottom" 
-                    height={36} 
+                    height={immersive ? undefined : 36}
                     content={(props) => {
                       const { payload } = props;
                       return (

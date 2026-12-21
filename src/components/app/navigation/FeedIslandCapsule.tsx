@@ -1,3 +1,5 @@
+import { useAppTheme } from '@/contexts/ThemeContext';
+import { followSelection } from '@/lib/immersive-rail';
 import { isHomeFeedRoute } from '@/lib/home-routes';
 import { isHomePath } from '@/lib/home-path';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
@@ -11,7 +13,7 @@ import { useFeedRefresh } from '@/lib/feed-refresh';
 import { ElectricLogo } from './ElectricLogo';
 import { FeedRefreshLogo } from './FeedRefreshLogo';
 import { FeedPillPullEffect } from './FeedPillPullEffect';
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 import { NotificationBell } from './NotificationBell';
 import Menu from "@/components/ui/cut-icons/menu";
@@ -67,6 +69,14 @@ export function FeedIslandCapsule({
   const inbox = useChatInboxToggle();
   const refresh = useFeedRefresh();
   const show = visible || refresh.refreshing || refresh.progress > 0;
+  const { theme } = useAppTheme();
+  const filters = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const row = filters.current;
+    if (row && theme === 'immersive') {
+      return followSelection(row, row, 8);
+    }
+  }, [home, theme]);
   const [tabValue, setTabValue] = useState(readActiveTab);
   useEffect(() => {
     const sync = () => setTabValue(readActiveTab());
@@ -123,7 +133,7 @@ export function FeedIslandCapsule({
           </button>
           <Link to="/app/explore" aria-label={_copy('common.search')} className="grid size-11 place-items-center"><Search className="size-[22px]" /></Link>
         </div>
-        <div className="flex h-[46px] items-center overflow-x-auto px-2 gap-1 scroll-px-2 [scrollbar-width:none]">
+        <div ref={filters} className="flex h-[46px] items-center overflow-x-auto px-2 gap-1 scroll-px-2 [scrollbar-width:none]">
           {tabs.map(({ value, label }) => (
             <button key={value} aria-pressed={tabValue === value} className="h-11 shrink-0 text-sm font-semibold"
               onClick={event => {
@@ -131,7 +141,7 @@ export function FeedIslandCapsule({
                 // to its start, so the tabs after it read from the beginning
                 // again. Home itself stays a normal tab in the row (not pinned).
                 if (value === 'home') event.currentTarget.parentElement?.scrollTo({ left: 0, behavior: 'smooth' });
-                else event.currentTarget.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+                else if (theme !== 'immersive') event.currentTarget.scrollIntoView({ block: 'nearest', inline: 'nearest' });
                 window.dispatchEvent(new CustomEvent('home-feed-select', { detail: value }));
               }}>
               <span className={`rounded-lg px-2 py-2 ${tabValue === value ? 'bg-white text-black' : 'bg-zinc-800'}`}>{label}</span>

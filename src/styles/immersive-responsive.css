@@ -1,0 +1,97 @@
+/* This stylesheet remains loaded after a theme change. Keep every rule scoped. */
+html[data-theme='immersive'] {
+  --kit-chip-bg: #292929;
+  --kit-chip-ink: #f1f1f1;
+}
+html[data-theme='immersive'][data-system-tone='light'] {
+  --kit-chip-bg: #eee;
+  --kit-chip-ink: #171717;
+}
+
+html[data-theme='immersive'] :is([data-kit-section], [data-im-section]) > header {
+  flex-wrap: wrap;
+  row-gap: 8px;
+}
+html[data-theme='immersive'] :is([data-kit-section], [data-im-section]) > header > * {
+  max-width: 100%;
+}
+html[data-theme='immersive'] :is([data-kit-section], [data-im-section]) > header h2,
+html[data-theme='immersive'] :is([data-im-heading], [data-im-empty], [data-kit-empty], [data-profile-identity], .fvl-title) {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+html[data-theme='immersive'] [data-kit-section] > header h2,
+html[data-theme='immersive'] [data-kit-empty] > p:first-of-type {
+  font-size: 18px;
+  line-height: 23px;
+}
+html[data-theme='immersive'] [data-kit-eyebrow] { font-size: 12px; }
+html[data-theme='immersive'] [data-kit-empty] > p + p { font-size: 14px; line-height: 20px; }
+html[data-theme='immersive']:not([data-system-tone='light']) :is([data-kit-eyebrow], [data-kit-empty] > p + p) {
+  color: #aaa;
+}
+
+html[data-theme='immersive'] :is([data-kit-button], [data-im-button]):not(#_):not(#_) {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  max-width: 100%;
+  height: auto;
+  min-height: 40px;
+  padding-block: 8px;
+}
+html[data-theme='immersive'] :is([data-kit-tabs], [data-im-tabs], [data-immersive-header], [data-im-guide], [data-watch-discussion], [data-phone-home-bar]) :focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -3px;
+}
+html[data-theme='immersive'] :is([data-kit-tabs], [data-im-tabs]) {
+  overscroll-behavior-inline: contain;
+  scroll-padding-inline: 8px;
+}
+
+/* Overlay copy stays light in either tone because it sits directly on media. */
+html[data-theme='immersive'] [data-tile-label] {
+  font-size: 12px;
+  line-height: 15px;
+  text-shadow: 0 1px 3px #000;
+}
+html[data-theme='immersive'] [data-tile-label='author'] {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+html[data-theme='immersive'] [data-tile-label='stats'] svg { width: 11px; height: 11px; }
+html[data-theme='immersive'] [data-tile-label='caption'] { right: 68px; }
+html[data-theme='immersive'] [data-tile-label='title'] { font-size: 14px; line-height: 18px; }
+
+@media (max-width: 1023px) {
+  html[data-theme='immersive'] [data-kit-title] { font-size: 16px; line-height: 20px; }
+  html[data-theme='immersive'] [data-kit-chip]:not(#_):not(#_) {
+    min-height: 36px;
+    font-size: 14px;
+  }
+  html[data-theme='immersive'] [data-kit-button]:not(#_):not(#_) { min-height: 44px; }
+  html[data-theme='immersive'] [data-profile-actions] {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    min-width: 0;
+    margin-right: 0;
+  }
+  /* Prevent focus zoom from displacing search results and comment sheets. */
+  html[data-theme='immersive'] :is([data-explore-pill-search], [data-comment-field], [data-search-surface]) :is(input, textarea) {
+    font-size: 16px;
+  }
+}
+
+/* A 400px tall aspect-video chart otherwise forces a 711px grid track. */
+html[data-theme='immersive'] :is([data-supply-grid], [data-press-grid]) > * {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+html[data-theme='immersive'] [data-supply-grid] [data-chart] { aspect-ratio: auto; }
+html[data-theme='immersive'] [data-press-outlet] { flex-wrap: wrap; }
+html[data-theme='immersive'] [data-press-grid] a {
+  max-width: 100%;
+  white-space: normal;
+  height: auto;
+  min-height: 44px;
+}
