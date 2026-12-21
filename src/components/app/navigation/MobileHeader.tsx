@@ -207,7 +207,7 @@ export function MobileHeader({ isOpen, onOpenChange, children }: MobileHeaderPro
     </Avatar>
   ) : null;
   const menuFace = avatarFace ? (
-    xmas ? <span className="relative inline-flex">{avatarFace}<LazyXmasHat /></span> : avatarFace
+    xmas ? <span className="relative inline-flex">{avatarFace}<LazyXmasHat avatar /></span> : avatarFace
   ) : menuIcon;
 
   // The centre logo opens the login drawer for guests. Warm it on touch-start

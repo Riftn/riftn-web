@@ -4,7 +4,7 @@
  */
 
 import { useTranslation } from 'react-i18next';
-import { LazyXmasPillDecor } from '@/components/app/christmas/xmas-decor-lazy';
+import { LazyChristmasControls, LazyXmasPillDecor } from '@/components/app/christmas/xmas-decor-lazy';
 import Gifts from '@/components/ui/cut-icons/gifts';
 
 import { SettingsRow } from '@/components/app/settings/SettingsRow';
@@ -16,6 +16,7 @@ export function ChristmasDecorSetting() {
   const on = useChristmasDecorSetting();
   if (!isChristmasDecorSeason()) return null;
   return (
+    <>
     <SettingsRow
       as="label"
       className="relative cursor-pointer pt-6"
@@ -32,5 +33,7 @@ export function ChristmasDecorSetting() {
       description={t('settings.christmasDecorDesc', 'Festive icons and lights until 6 January')}
       action={<Switch checked={on} onCheckedChange={setChristmasDecor} />}
     />
+    {on && <LazyChristmasControls />}
+    </>
   );
 }

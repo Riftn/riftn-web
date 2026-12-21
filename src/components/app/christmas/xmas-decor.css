@@ -83,3 +83,51 @@ html:is([data-theme='minimal'], [data-theme='light'], [data-theme='scroller'], [
   transform: translateX(-50%);
 }
 .xmas-bow-sm { width: 20px; height: 12px; }
+
+.xmas-lights g { fill: var(--lamp); }
+.x-window { fill: #ffce68; filter: drop-shadow(0 0 2px #ffc14c); }
+.x-gold { color: #e6b951; }
+.x-wreath {
+  position:absolute; inset:-2px; border:3px dotted #399869; border-radius:50%;
+  box-shadow:inset 0 0 0 2px #185739;
+  background:radial-gradient(circle at 12% 72%,#fc4157 2px,transparent 2.5px),
+             radial-gradient(circle at 90% 30%,#fc4157 2px,transparent 2.5px);
+}
+.x-controls { position:relative; overflow:hidden; padding:6px 8px 14px; text-align:center; }
+.x-controls small { opacity:.76; font-size:12px; }
+.x-strand,.x-tools { display:flex; align-items:center; justify-content:space-between; position:relative; }
+.x-strand { touch-action:pan-y; user-select:none; }
+.x-strand::before { content:''; position:absolute; inset:0 6% 60%; border-bottom:2px solid #33745a; border-radius:50%; pointer-events:none; }
+.x-controls button { position:relative; min-height:48px; display:grid; place-items:center; font-size:13px; }
+.x-tools button { min-width:44px; padding:0 6px; }
+.x-strand button { flex:1; }
+.x-strand .xmas-bow { top:10px; width:100%; height:28px; }
+.x-tools .xmas-hat { left:12%; top:20%; }
+.x-bulb {
+  color:var(--lamp); width:15px; height:22px; border-radius:45% 45% 60% 60%;
+  background:radial-gradient(ellipse at 30% 26%,white 5%,transparent 23%),currentColor;
+  box-shadow:inset -3px -4px 4px #0004,0 0 14px currentColor; margin-top:10px;
+}
+.x-bulb::before { content:''; display:block; margin:-5px auto; width:9px; height:6px; background:#866632; border-radius:2px; }
+.x-snow,.x-sleigh { position:absolute; inset:0; pointer-events:none; opacity:0; }
+.x-sleigh { position:fixed; top:28%; bottom:auto; font-size:34px; z-index:9999; }
+html:is([data-theme='minimal'],[data-theme='light'],[data-theme='scroller'],[data-theme='hacker'],[data-theme='war']) {
+  & .xmas-lights g,& .x-window { fill:currentColor; filter:none; }
+  & .x-bulb,& .x-gold { color:inherit; }
+  & .x-wreath,& .x-strand::before { border-color:currentColor; box-shadow:none; background:none; }
+  & .x-bulb::before { background:currentColor; }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .x-present { transition:transform .14s; }
+  .x-snow { animation:x-fall 1s ease-out; }
+  .x-sleigh { animation:x-ride 2s linear; }
+  .x-bounce,.x-tools button:active .x-pom { animation:x-pop .36s ease-out; transform-box:fill-box; transform-origin:center; }
+  .x-smoke { animation:x-rise 3s ease-out infinite; }
+  .xmas-pill-decor::after { content:''; position:absolute; top:0; width:10%; height:12px; background:radial-gradient(ellipse,#fff9,transparent 65%); animation:x-shimmer 14s linear infinite; }
+  :is(button,a):active .x-present { transform:translateY(-3px) rotate(-9deg); transform-origin:6px 16px; }
+}
+@keyframes x-fall { from {opacity:1} to {transform:translateY(45px);opacity:0} }
+@keyframes x-ride { from {transform:translateX(-55%);opacity:1} to {transform:translateX(55%);opacity:1} }
+@keyframes x-pop { 45% {transform:translateY(-5px) scale(1.25)} }
+@keyframes x-rise { from {opacity:.65} to {transform:translate(-3px,-3px);opacity:0} }
+@keyframes x-shimmer { 0%,80% {left:-12%} 100% {left:105%} }

@@ -9,6 +9,11 @@ import type { LucideProps } from 'lucide-react';
 import type { XmasHat, XmasPillDecor } from './XmasDecor';
 
 const load = () => import('./XmasDecor');
+const Controls = lazy(() => load().then(m => ({ default: m.ChristmasControls })));
+export function LazyChristmasControls() {
+  return <Suspense fallback={null}><Controls /></Suspense>;
+}
+
 const Hat = lazy(() => load().then((m) => ({ default: m.XmasHat })));
 const PillDecor = lazy(() => load().then((m) => ({ default: m.XmasPillDecor })));
 const HomeIcon = lazy(() => load().then((m) => ({ default: m.XmasHomeIcon })));
