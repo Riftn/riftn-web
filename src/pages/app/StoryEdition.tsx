@@ -30,7 +30,7 @@ export function StoryEdition({ slug, paragraphs, title, size }: {slug:string; pa
     <dialog ref={dialog} onClose={()=>show(false)} aria-label={title} className="m-auto w-[min(94vw,640px)] rounded-xl bg-[#183c33] p-0 text-[#ffe8bf] backdrop:bg-black/70">
       <div className="flex h-[88dvh] flex-col">
         <header className="flex items-center justify-between gap-4 px-5 py-3"><strong className="truncate">{title}</strong><button type="button" onClick={()=>dialog.current?.close()}>Close</button></header>
-        {open && <Illustration key={index} page={index} description={page.description}/>}
+        {open && <Illustration key={page.scene} page={page.scene} description={page.description}/>}
         <div key={'page'+index} tabIndex={0} className="flex-1 overflow-y-auto whitespace-pre-wrap break-words bg-[#faf5e8] px-6 py-5 font-serif text-[#29241e]" style={{fontSize:size,lineHeight:1.65}}>{page.body}</div>
         <footer className="flex items-center justify-between px-5 py-4">
           <button type="button" disabled={!index} className="disabled:opacity-40" onClick={()=>turn(index-1)}>Previous</button>
