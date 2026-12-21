@@ -7608,6 +7608,46 @@ function ssrCachePut(ctx, key, resp) {
 }
 
 /**
+ * /app/post/<number> -> /app/post/<slug>, remembered at the edge.
+ *
+ * Every share, notification and push links a post by number, and the 301 to
+ * its slug was worked out by rendering the whole page first (the SSR fn plus
+ * a post read): 300-600 ms of worker time before the browser was even told
+ * where to go, then a second request for the real page. Measured Dec 21 on a
+ * Pixel 7 profile: 1.5 s to first byte on a post link vs 0.25 s for /app.
+ * The answer only changes when an article's slug does, so it is held for six
+ * hours per colo and answered before any rendering.
+ */
+const POST_SLUG_CACHE_SECONDS = 6 * 60 * 60;
+
+function postSlugCacheKey(tokenId) {
+  return new Request(`https://riftn.com/__dh_post_slug/${encodeURIComponent(tokenId)}`, { method: 'GET' });
+}
+
+export async function postSlugCacheGet(tokenId) {
+  try {
+    if (typeof caches === 'undefined' || !caches.default) return null;
+    const hit = await caches.default.match(postSlugCacheKey(tokenId));
+    const slug = hit ? (await hit.text()).trim() : '';
+    return /^[a-z0-9-]{1,140}$/.test(slug) && /[a-z]/.test(slug) ? slug : null;
+  } catch {
+    return null;
+  }
+}
+
+export function postSlugCachePut(ctx, tokenId, slug) {
+  try {
+    if (typeof caches === 'undefined' || !caches.default) return;
+    const put = caches.default
+      .put(postSlugCacheKey(tokenId), new Response(slug, { headers: { 'Content-Type': 'text/plain', 'Cache-Control': `public, s-maxage=${POST_SLUG_CACHE_SECONDS}` } }))
+      .catch((e) => console.error('[Edge] post slug cache put failed:', e));
+    if (ctx && typeof ctx.waitUntil === 'function') ctx.waitUntil(put);
+  } catch (e) {
+    console.error('[Edge] post slug cache put failed:', e);
+  }
+}
+
+/**
  * API reads a browser's page waits on, held at the edge.
  *
  * /explore, /videos and /shorts list the feed, and a profile or article link
@@ -9667,6 +9707,16 @@ async function handleRequest(request, env, ctx) {
   const ssrHit = isBot ? await ssrCacheGet(ssrKey) : null;
   if (ssrHit) return ssrHit;
 
+  // A post asked for by number whose slug this colo already knows moves
+  // there at once (see postSlugCacheGet).
+  const numberedPost = pathname.match(/^\/(?:app\/)?post\/(\d+)\/?$/);
+  if (numberedPost) {
+    const knownSlug = await postSlugCacheGet(numberedPost[1]);
+    if (knownSlug) {
+      return guard(new Response(null, { status: 301, headers: { Location: `${APP_URL}/app/post/${knownSlug}${new URL(request.url).search}` } }));
+    }
+  }
+
   let ssrPath = pathname;
   const newPostSlug = pathname.match(/^\/(?:app\/)?newpost\/(\d+)\/?$/);
   const shortPostPath = pathname.match(/^\/posts\/(\d+)(?:\/b(?:\/[^/]+)?)?\/?$/);
@@ -9911,6 +9961,7 @@ async function handleRequest(request, env, ctx) {
       if (recordSlug && /^[a-z0-9-]+$/.test(recordSlug)) {
         if (articleSlug !== recordSlug && (articleSlug || /^\/(?:app\/)?(?:post|newpost)\/\d+\/?$/.test(pathname))) {
           const search = new URL(request.url).search;
+          if (numberedPost && numberedPost[1] === String(proxiedPostId)) postSlugCachePut(ctx, numberedPost[1], recordSlug);
           return guard(new Response(null, { status: 301, headers: { Location: `${APP_URL}/app/post/${recordSlug}${search}` } }));
         }
         html = html.split(`${APP_URL}/app/post/${proxiedPostId}"`).join(`${APP_URL}/app/post/${recordSlug}"`);

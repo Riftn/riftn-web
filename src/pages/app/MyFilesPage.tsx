@@ -13,7 +13,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type MouseEvent as R
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { toast } from 'sonner';
 import {
-  Check, ChevronRight, Clock, Download, Folder, FolderPlus, FolderUp, Info, LayoutGrid, List as ListIcon,
+  Check, CheckCheck, ChevronRight, Clock, Download, Folder, FolderPlus, FolderUp, Info, LayoutGrid, List as ListIcon,
   MoreHorizontal, Pencil, Plus, RotateCcw, Search, Share2, Shield, Star, Trash2, Upload, Users, X, Link2, Lock, FolderInput, Network,
 } from 'lucide-react';
 import { SEOHead } from '@/components/SEOHead';
@@ -79,6 +79,7 @@ export default function MyFilesPage() {
   const [folderOpen, setFolderOpen] = useState(false);
   const [folderName, setFolderName] = useState('');
   const [moveOpen, setMoveOpen] = useState(false);
+  const [confirmDel, setConfirmDel] = useState<{ ids: string[]; folderIds: string[]; name: string | null; bytes: number; fromTrash: boolean } | null>(null);
   const [renameTarget, setRenameTarget] = useState<{ kind: 'file' | 'folder'; id: string; name: string } | null>(null);
   const [shareTarget, setShareTarget] = useState<{ kind: 'file' | 'folder'; id: string; name: string } | null>(null);
   const [infoOpen, setInfoOpen] = useState(false);
@@ -197,6 +198,37 @@ export default function MyFilesPage() {
     } catch (err) { toast.error(errorText(tx, err)); }
   };
 
+  /** Every delete asks first. "Delete for good" erases it everywhere and gives the space back. */
+  const askDelete = (ids = selectedFiles.map((f) => f.id), folderIds = selectedFolders.map((f) => f.id)) => {
+    if (!ids.length && !folderIds.length) return;
+    const all = [...(listing?.files || []), ...(focus ? [focus] : [])];
+    const picked = ids.map((id) => all.find((f) => f.id === id)).filter(Boolean) as DriveFile[];
+    const folderNames = folderIds.map((id) => (listing?.folders || []).find((f) => f.id === id)?.name).filter(Boolean) as string[];
+    const n = ids.length + folderIds.length;
+    setConfirmDel({
+      ids,
+      folderIds,
+      name: n === 1 ? (picked[0]?.name || folderNames[0] || null) : null,
+      // Folder sizes are not in the listing, so only files-only deletes show the space line.
+      bytes: folderIds.length ? 0 : picked.reduce((sum, f) => sum + (f.size || 0), 0),
+      fromTrash: filter === 'trash' || (picked.length === n && picked.every((f) => !!f.trashedAt)),
+    });
+  };
+
+  const confirmErase = async (mode: 'erase' | 'trash') => {
+    const c = confirmDel;
+    if (!c) return;
+    setConfirmDel(null);
+    setInfoOpen(false);
+    await bulk(mode, c.ids, c.folderIds);
+    if (mode === 'erase') toast.success(c.bytes ? tx('deletedToastSize', { size: formatBytes(c.bytes) }) : tx('deletedToast'));
+  };
+
+  const selectAll = () => {
+    setSelectMode(true);
+    setSelected(new Set([...(listing?.folders || []).map((f) => f.id), ...(listing?.files || []).map((f) => f.id)]));
+  };
+
   const download = async (file: DriveFile) => {
     try {
       const { url } = await driveApi.download(file.id);
@@ -301,12 +333,17 @@ export default function MyFilesPage() {
     </nav>
   ) : null;
 
-  const selectionBar = selected.size ? (
+  const itemCount = (listing?.files.length || 0) + (listing?.folders.length || 0);
+  const selectAllButton = selected.size < itemCount ? (
+    <BarButton icon={<CheckCheck className="h-[18px] w-[18px]" />} label={tx('selectAll')} onClick={selectAll} />
+  ) : null;
+  const selectionBar = selected.size || selectMode ? (
     <div data-files-selection className="fixed inset-x-3 bottom-[calc(env(safe-area-inset-bottom)+84px)] z-40 mx-auto flex max-w-md items-center justify-around rounded-xl p-1.5 lg:static lg:mx-0 lg:mb-3 lg:max-w-none lg:justify-start lg:gap-1" data-glass-menu="" style={CHIP}>
-      {filter === 'trash' ? (
+      {selectAllButton}
+      {!selected.size ? null : filter === 'trash' ? (
         <>
           <BarButton icon={<RotateCcw className="h-[18px] w-[18px]" />} label={tx('restore')} onClick={() => bulk('restore')} />
-          <BarButton icon={<Trash2 className="h-[18px] w-[18px]" />} label={tx('eraseNow')} danger onClick={() => bulk('erase')} />
+          <BarButton icon={<Trash2 className="h-[18px] w-[18px]" />} label={tx('eraseNow')} danger onClick={() => askDelete()} />
         </>
       ) : (
         <>
@@ -319,7 +356,7 @@ export default function MyFilesPage() {
           <BarButton icon={<FolderInput className="h-[18px] w-[18px]" />} label={tx('move')} onClick={() => setMoveOpen(true)} />
           {selectedFiles.length === 1 && !selectedFolders.length ? <BarButton icon={<Download className="h-[18px] w-[18px]" />} label={tx('download')} onClick={() => download(selectedFiles[0])} /> : null}
           {selectedFiles.length ? <BarButton icon={<Star className="h-[18px] w-[18px]" />} label={tx('star')} onClick={() => bulk(selectedFiles.every((f) => f.starred) ? 'unstar' : 'star')} /> : null}
-          <BarButton icon={<Trash2 className="h-[18px] w-[18px]" />} label={tx('delete')} danger onClick={() => bulk('trash')} />
+          <BarButton icon={<Trash2 className="h-[18px] w-[18px]" />} label={tx('delete')} danger onClick={() => askDelete()} />
         </>
       )}
     </div>
@@ -357,7 +394,7 @@ export default function MyFilesPage() {
               <DropdownMenuContent align="end" className="min-w-[160px]">
                 <DropdownMenuItem onSelect={() => setRenameTarget({ kind: 'folder', id: f.id, name: f.name })}><Pencil className="mr-2 h-4 w-4" />{tx('rename')}</DropdownMenuItem>
                 <DropdownMenuItem onSelect={() => { setSelected(new Set([f.id])); setMoveOpen(true); }}><FolderInput className="mr-2 h-4 w-4" />{tx('move')}</DropdownMenuItem>
-                <DropdownMenuItem onSelect={() => void bulk('trash', [], [f.id])} className="text-red-400 focus:text-red-400"><Trash2 className="mr-2 h-4 w-4" />{tx('delete')}</DropdownMenuItem>
+                <DropdownMenuItem onSelect={() => askDelete([], [f.id])} className="text-red-400 focus:text-red-400"><Trash2 className="mr-2 h-4 w-4" />{tx('delete')}</DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
           ) : null}
@@ -371,15 +408,20 @@ export default function MyFilesPage() {
     <section data-files-list className="mt-5">
       <div className="mb-1 flex items-center justify-between">
         <h2 className="text-[13px] font-semibold text-zinc-400">{filter === 'all' && !folderId ? tx('recent') : tx('files')}</h2>
+        <span className="flex items-center gap-1">
+        {!selectMode && filter !== 'trash' ? (
+          <button type="button" data-files-select onClick={() => setSelectMode(true)} className="h-9 rounded-lg px-2 text-[13px] font-semibold text-zinc-300 [@media(hover:hover)]:hover:text-white">{tx('select')}</button>
+        ) : null}
         <button type="button" aria-label={layout === 'list' ? tx('grid') : tx('list')} title={layout === 'list' ? tx('grid') : tx('list')} onClick={() => setLayout(layout === 'list' ? 'grid' : 'list')} className="flex h-9 w-9 items-center justify-center rounded-lg text-zinc-400 [@media(hover:hover)]:hover:text-white">
           {layout === 'list' ? <LayoutGrid className="h-4 w-4" /> : <ListIcon className="h-4 w-4" />}
         </button>
+        </span>
       </div>
       {layout === 'grid' ? (
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
           {files.map((f) => (
             <button key={f.id} type="button" onClick={() => openFile(f)} {...longPress(() => { setSelectMode(true); toggle(f.id); })} data-selected={selected.has(f.id) ? 'true' : undefined} className={cn('flex flex-col gap-3 rounded-xl p-3 text-left', selected.has(f.id) && 'ring-2 ring-white/70')} style={CHIP}>
-              <FileBadge file={f} size={44} />
+              <FileBadge file={f} size={64} thumb />
               <span className="min-w-0">
                 <span className="block truncate text-[14px] font-semibold text-white">{f.name}</span>
                 <span className="text-[12px] text-zinc-400">{formatBytes(f.size)}</span>
@@ -393,7 +435,7 @@ export default function MyFilesPage() {
             <li key={f.id} style={HAIRLINE}>
               <div className="flex items-center gap-3 py-2.5" data-selected={selected.has(f.id) ? 'true' : undefined}>
                 <button type="button" onClick={() => openFile(f)} {...longPress(() => { setSelectMode(true); toggle(f.id); })} className="flex min-w-0 flex-1 items-center gap-3 text-left">
-                  <FileBadge file={f} />
+                  <FileBadge file={f} thumb />
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-[15px] font-semibold text-white">{f.name}</span>
                     <span className="mt-0.5 flex items-center gap-1 text-[12.5px] text-zinc-400">
@@ -508,6 +550,23 @@ export default function MyFilesPage() {
         }}
       />
 
+      <FilesSheet
+        open={!!confirmDel}
+        onOpenChange={(o) => { if (!o) setConfirmDel(null); }}
+        title={confirmDel?.name ? tx('deleteTitleOne', { name: confirmDel.name }) : tx('deleteTitleMany', { n: shortCount((confirmDel?.ids.length || 0) + (confirmDel?.folderIds.length || 0)) })}
+        subtitle={confirmDel?.bytes ? tx('deleteBodySize', { size: formatBytes(confirmDel.bytes) }) : tx('deleteBody')}
+      >
+        <div data-files-delete-confirm className="mt-2 flex flex-col gap-2">
+          <button type="button" data-kit-button="primary" className="w-full" onClick={() => void confirmErase('erase')}>
+            <Trash2 className="mr-2 h-4 w-4" />{tx('deleteForGood')}
+          </button>
+          {confirmDel && !confirmDel.fromTrash ? (
+            <button type="button" data-kit-button="quiet" className="w-full" onClick={() => void confirmErase('trash')}>{tx('trashInstead')}</button>
+          ) : null}
+          <button type="button" data-kit-button="quiet" className="w-full" onClick={() => setConfirmDel(null)}>{tx('cancel')}</button>
+        </div>
+      </FilesSheet>
+
       <ShareSheet open={!!shareTarget} onOpenChange={(o) => { if (!o) setShareTarget(null); }} target={shareTarget} onChanged={() => void load()} />
 
       <FilesSheet open={uploadsOpen && uploads.length > 0} onOpenChange={setUploadsOpen} title={running ? (running === 1 ? tx('uploadingOne') : tx('uploadingCount', { n: running })) : tx('upload')}>
@@ -535,7 +594,7 @@ export default function MyFilesPage() {
               onDownload={() => download(focus)}
               onStar={async () => { await driveApi.updateFile(focus.id, { starred: !focus.starred }); setFocus({ ...focus, starred: !focus.starred }); void load(); }}
               onRename={() => { setInfoOpen(false); setRenameTarget({ kind: 'file', id: focus.id, name: focus.name }); }}
-              onTrash={() => { setInfoOpen(false); void bulk(focus.trashedAt ? 'erase' : 'trash', [focus.id], []); }}
+              onTrash={() => askDelete([focus.id], [])}
             />
           ) : null}
         </FilesSheet>
@@ -549,10 +608,10 @@ export default function MyFilesPage() {
       back
       backFallback="/app"
       icon="files"
-      title={selected.size ? tx('selected', { n: selected.size }) : (listing?.path.length ? listing.path[listing.path.length - 1].name : null) || tx('title')}
+      title={selected.size || selectMode ? tx('selected', { n: selected.size }) : (listing?.path.length ? listing.path[listing.path.length - 1].name : null) || tx('title')}
       drawerOpen={searchOpen}
       actions={
-        selected.size ? (
+        selected.size || selectMode ? (
           <IslandAction label={tx('done')} onClick={() => { setSelected(new Set()); setSelectMode(false); }}><X className="h-4 w-4" /></IslandAction>
         ) : (
           <>
@@ -675,7 +734,7 @@ export default function MyFilesPage() {
                     {files.map((f) => (
                       <tr key={f.id} data-selected={selected.has(f.id) || focus?.id === f.id ? 'true' : undefined} onClick={() => setFocus(f)} onDoubleClick={() => download(f)} className={cn('cursor-default border-b text-[14px]', focus?.id === f.id && '[&>td]:bg-white/[0.04]')} style={HAIRLINE}>
                         <td className="py-2.5"><Tick on={selected.has(f.id)} onClick={(e) => { e?.stopPropagation(); setSelectMode(true); toggle(f.id); }} /></td>
-                        <td className="py-2.5"><span className="flex min-w-0 items-center gap-3"><FileBadge file={f} size={36} /><span className="truncate font-semibold text-white">{f.name}</span>{f.starred ? <Star className="h-3.5 w-3.5 shrink-0 fill-current text-zinc-400" /> : null}</span></td>
+                        <td className="py-2.5"><span className="flex min-w-0 items-center gap-3"><FileBadge file={f} size={36} thumb /><span className="truncate font-semibold text-white">{f.name}</span>{f.starred ? <Star className="h-3.5 w-3.5 shrink-0 fill-current text-zinc-400" /> : null}</span></td>
                         <td className="py-2.5 text-zinc-400"><span className="flex items-center gap-1.5">{f.shared ? <><Link2 className="h-3.5 w-3.5" />{tx('whoShared')}</> : <><Lock className="h-3.5 w-3.5" />{tx('whoOnlyMe')}</>}</span></td>
                         <td className="py-2.5 text-zinc-400">{formatBytes(f.size)}</td>
                         <td className="py-2.5 text-zinc-400">{when(filter === 'trash' ? f.trashedAt : f.updatedAt)}</td>
@@ -702,7 +761,7 @@ export default function MyFilesPage() {
                 onDownload={() => download(focus)}
                 onStar={async () => { await driveApi.updateFile(focus.id, { starred: !focus.starred }); setFocus({ ...focus, starred: !focus.starred }); void load(); }}
                 onRename={() => setRenameTarget({ kind: 'file', id: focus.id, name: focus.name })}
-                onTrash={() => void bulk(focus.trashedAt ? 'erase' : 'trash', [focus.id], [])}
+                onTrash={() => askDelete([focus.id], [])}
               />
             </div>
         </aside>

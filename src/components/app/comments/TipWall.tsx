@@ -1,6 +1,7 @@
 /**
- * The coin rail: messages people sent with a tip on this post, as one slim row
- * of chips above the comments, biggest tip first. Each chip is the tipper's
+ * The coin rail: everyone who tipped this post, as one slim row of chips above
+ * the comments, biggest tip first. Tips sent with a message open that comment;
+ * tips sent without one show the tipper's name and amount. Each chip is the tipper's
  * face, the coin and amount, and the start of their message. Tapping a
  * chip opens that comment (and its replies) at the top of the list; tapping it
  * again closes it.
@@ -90,6 +91,9 @@ export const TipWall = memo(function TipWall({ postTotal, rows, openId, onToggle
             const name = row.displayName || row.username || '';
             const avatar = row.avatar;
             const landed = id === landedId;
+            // A tip sent without a message has no comment to open: the server
+            // gives it a negative id (see the tip_wall API).
+            const silent = Number(row.id) < 0;
             return (
               <motion.button
                 key={id}
@@ -99,10 +103,11 @@ export const TipWall = memo(function TipWall({ postTotal, rows, openId, onToggle
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 exit={{ opacity: 0, scale: 0.9 }}
                 transition={{ type: 'spring', stiffness: 420, damping: 30, mass: 0.8 }}
-                onClick={() => onToggle(id)}
-                aria-pressed={openId === id}
+                onClick={silent ? undefined : () => onToggle(id)}
+                aria-disabled={silent || undefined}
+                aria-pressed={silent ? undefined : openId === id}
                 aria-label={`${name}, ${row.tip ? tipAmountLabel(row.tip) : ''}: ${row.text || ''}`}
-                className={cn('dh-tip-pill', index === 0 && 'is-top', openId === id && 'is-open', landed && 'dh-land-glow')}
+                className={cn('dh-tip-pill', silent && 'is-silent', index === 0 && 'is-top', openId === id && 'is-open', landed && 'dh-land-glow')}
                 data-tip-card={id}
               >
                 {avatar ? <img src={avatar} alt="" className="dh-tip-pill-avatar" /> : <span className="dh-tip-pill-avatar" aria-hidden>{name.slice(0, 1).toUpperCase()}</span>}

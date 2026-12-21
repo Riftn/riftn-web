@@ -1,4 +1,5 @@
-import { moveChoice } from '@/lib/community-choices';
+import { choiceClears, moveChoice } from '@/lib/community-choices';
+import { setCommunityReaction } from '@/lib/community-reactions';
 import { useTranslation as _useCopy } from 'react-i18next';
 /**
  * Community Chat Hook
@@ -370,13 +371,19 @@ export function useCommunityChat(
       (old = []) => old.map(m => m.id === messageId ? { ...m, reactions } : m)
     );
 
-    const { error } = await withWalletHeader(
-      supabase
-        .from('community_chat_messages')
-        .update({ reactions } as any)
-        .eq('id', messageId),
-      walletAddress
-    );
+    const clear = msg.message_type === 'text' && !msg.edited_at ? choiceClears(msg.content, emoji) : [];
+    const { error, reactions: saved } = await setCommunityReaction(messageId, emoji, true, clear, walletAddress,
+      () => withWalletHeader(
+        supabase
+          .from('community_chat_messages')
+          .update({ reactions } as any)
+          .eq('id', messageId),
+        walletAddress
+      ));
+    if (saved) {
+      updateCommunityChatCache<CommunityChatMessage>(queryClient, messagesKey,
+        (old = []) => old.map(m => m.id === messageId ? { ...m, reactions: saved } : m));
+    }
 
     if (error) {
       toast.error(adminErrorMessage(error, _translateCopy("copy.13931898084d", { defaultValue: "Failed to react" })));
@@ -404,13 +411,18 @@ export function useCommunityChat(
       (old = []) => old.map(m => m.id === messageId ? { ...m, reactions } : m)
     );
 
-    const { error } = await withWalletHeader(
-      supabase
-        .from('community_chat_messages')
-        .update({ reactions } as any)
-        .eq('id', messageId),
-      walletAddress
-    );
+    const { error, reactions: saved } = await setCommunityReaction(messageId, emoji, false, [], walletAddress,
+      () => withWalletHeader(
+        supabase
+          .from('community_chat_messages')
+          .update({ reactions } as any)
+          .eq('id', messageId),
+        walletAddress
+      ));
+    if (saved) {
+      updateCommunityChatCache<CommunityChatMessage>(queryClient, messagesKey,
+        (old = []) => old.map(m => m.id === messageId ? { ...m, reactions: saved } : m));
+    }
 
     if (error) {
       toast.error(adminErrorMessage(error, _translateCopy("copy.bf206a215a1f", { defaultValue: "Failed to remove reaction" })));

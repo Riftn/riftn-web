@@ -33,7 +33,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { markCommunityChatSeen, COMMUNITY_CHAT_SEEN_INTERVAL_MS } from '@/lib/community-chat-notify';
 import { useRoomChatReading } from '@/hooks/use-room-chat-summaries';
 import { InlineEmoji } from '@/components/app/emoji/EmojiText';
-import { Loader2, SmilePlus, CornerDownRight, LogIn, Pin, PinOff, ImagePlus } from "lucide-react";
+import { Loader2, SmilePlus, CornerDownRight, LogIn, Pin, PinOff, ImagePlus, Wrench } from "lucide-react";
 import Reply from "@/components/ui/cut-icons/reply";
 import Pencil from "@/components/ui/cut-icons/edit";
 import Check from "@/components/ui/cut-icons/check";
@@ -62,7 +62,7 @@ import { toast } from 'sonner';
 import { BadgeIcon } from '@/components/app/BadgeIcon';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
-import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent } from '@/components/ui/dropdown-menu';
+import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem } from '@/components/ui/dropdown-menu';
 import { CHAT_MENU_CONTENT } from '@/components/app/chat/ChatOptionsMenu';
 import Plus from '@/components/ui/cut-icons/add';
 import { ChatTextSizeButton } from '@/components/app/chat/ChatTextSizeButton';
@@ -290,6 +290,7 @@ export function CommunityChat({ communityId, community, membership, isMember, me
 
   const [searchQuery, setSearchQuery] = useSurfaceDraft("components/app/communities/CommunityChat.tsx:searchQuery", '', communityId);
   const [showSearch, setShowSearch] = useState(false);
+  const [toolsOpen, setToolsOpen] = useState(false);
   const [adminThinking, setAdminThinking] = useState(false);
   const PAGE_SIZE = 15;
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
@@ -1286,6 +1287,10 @@ export function CommunityChat({ communityId, community, membership, isMember, me
                   </button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end" sideOffset={6} data-chat-options-menu className={CHAT_MENU_CONTENT}>
+                  <DropdownMenuItem data-chat-tools-toggle onSelect={() => setToolsOpen(!toolsOpen)}
+                    className="flex items-center gap-3 rounded-xl px-2.5 py-2 text-sm text-zinc-100">
+                    <Wrench aria-hidden="true" />{toolCopy(i18n.language).tools}{toolsOpen ? ' −' : ''}
+                  </DropdownMenuItem>
                   <CatchUpSubmenu communityId={communityId} walletAddress={walletAddress}
                     className="flex items-center gap-3 rounded-xl px-2.5 py-2 text-sm text-zinc-100" />
                 </DropdownMenuContent>
@@ -1855,6 +1860,7 @@ export function CommunityChat({ communityId, community, membership, isMember, me
                 </div>
               )}
               <CommunityChatTools key={communityId + ':' + walletAddress} room={communityId} language={i18n.language}
+                open={toolsOpen} onOpenChange={setToolsOpen}
                 cleanOnSend={cleanOnSend} toggleCleaning={() => setCleanOnSend(!cleanOnSend)}
                 clearReply={() => setReplyTo.complete(replyTo, null)}
                 source={replyTo?.message_type === 'text' && replyTo.content?.trim() ? {

@@ -129,6 +129,7 @@ export function localizedNotificationContent(
     subscription: 'notifications.subscribedPlan',
     ppv_purchase: 'notifications.purchasedContent',
     livestream_start: 'notifications.startedStreaming',
+    creator_post: 'notifications.creatorPosted',
     repost: 'reactionInfo.repostedPost',
     quote: 'reactionInfo.quotedPost',
     mention: 'reactionInfo.mentionedYou',

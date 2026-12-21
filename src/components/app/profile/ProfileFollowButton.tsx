@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 import type { ProfileHeaderProps } from './ProfileHeader';
+import { ProfileBellButton } from './ProfileBellButton';
 
 export type ProfileFollowProps = Pick<ProfileHeaderProps, 'profile' | 'apiProfile' | 'isViewingOwnProfile' | 'isBlocked' | 'isFetchingProfile' | 'isFollowing' | 'isPending' | 'isTargetPrivate' | 'isFollowLoading' | 'handleFollow' | 'handleUnfollow'>;
 
@@ -63,6 +64,7 @@ export function ProfileFollowButton({ profile, apiProfile, isViewingOwnProfile, 
                       {t('profile.following')}
                     </Button>
                   )}
+                  {isFollowing && (apiProfile?.walletAddress ?? profile.walletAddress) && <ProfileBellButton address={(apiProfile?.walletAddress ?? profile.walletAddress)!} name={profile.name} />}
 
       {/* Unfollow confirmation */}
       <AlertDialog open={showUnfollowConfirm} onOpenChange={setShowUnfollowConfirm}>

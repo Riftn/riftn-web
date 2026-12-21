@@ -16,11 +16,11 @@ const IMAGE_LIMITS_BY_BADGE_INDEX = [
 export const BASE_POST_IMAGE_LIMIT = 4;
 
 /**
- * Comics carry more pages than a photo carousel: 50 for any badge holder,
- * 10 without one. Keep aligned with the backend's post-image-allowance.ts.
+ * Comics carry more pages than a photo carousel: 50 for everyone, badge or
+ * not. Keep aligned with the backend's post-image-allowance.ts.
  */
 export const COMIC_IMAGE_LIMIT = 50;
-export const BASE_COMIC_IMAGE_LIMIT = 10;
+export const BASE_COMIC_IMAGE_LIMIT = 50;
 
 export function getComicImageLimitForBadge(
   badgeBalance: number | string | null | undefined,

@@ -29,6 +29,7 @@ const TYPE_KEY: Record<string, NotificationKey> = {
   video_milestone: 'milestones',
   livestream_start: 'livestreamStart',
   signal_flare: 'livestreamStart',
+  creator_post: 'livestreamStart',
 };
 
 export function notificationMuteKey(type: string | undefined | null): NotificationKey | null {

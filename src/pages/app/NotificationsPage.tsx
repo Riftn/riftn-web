@@ -27,7 +27,7 @@ import { NotificationRequestCard } from '@/components/app/notifications/Notifica
 import { notificationHasRequestCard } from '@/lib/notification-request';
 import { useFollow } from '@/hooks/use-follow';
 import { useFollowStatus } from '@/hooks/use-follow-status';
-import { Music, FileText, AtSign, Heart, Loader2, AlertTriangle, Zap, Star, ShoppingBag, PieChart, Scale, Siren, Award, ChevronDown, Sparkles, Filter as FilterIcon } from "lucide-react";
+import { Music, FileText, AtSign, Heart, Loader2, AlertTriangle, Zap, BellRing, Star, ShoppingBag, PieChart, Scale, Siren, Award, ChevronDown, Sparkles, Filter as FilterIcon } from "lucide-react";
 import MessageSquareText from "@/components/ui/cut-icons/messages";
 import Users from "@/components/ui/cut-icons/communities";
 import Check from "@/components/ui/cut-icons/check";
@@ -583,6 +583,8 @@ function getNotificationIcon(type: string, reaction?: PostReaction) {
       return <AlertTriangle className="w-4 h-4 text-white/70" />;
     case 'livestream_start':
       return <Zap className="w-4 h-4 text-white/70" />;
+    case 'creator_post':
+      return <BellRing className="w-4 h-4 text-white/70" />;
     case 'signal_flare':
       return <Siren className="w-4 h-4 text-white/70" />;
     case 'coauthor_invite':
@@ -1057,6 +1059,8 @@ function getNotificationContent(
         || notificationCelebration(tr, 'notifications.postMilestone');
     case 'livestream_start':
       return tr('notifications.startedStreaming', { name: actorName });
+    case 'creator_post':
+      return tr('notifications.creatorPosted', { name: actorName });
     case 'comment_like': {
       const commentPreview = (notification as any).commentPreview;
       const count = (notification as any).aggregatedCount || 1;
@@ -1290,6 +1294,7 @@ function getNavigationLink(notification: DeHubNotification): string | null {
           : '/app/command-centre';
     case 'livestream_start':
     case 'signal_flare':
+    case 'creator_post':
       return notification.tokenId ? `/app/post/${notification.tokenId}` : null;
     case 'video_removal':
       return '/app/settings';

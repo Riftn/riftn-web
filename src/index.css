@@ -650,6 +650,8 @@ html {
    overflowed its own padding-right and slid under the hero art, so no amount
    of reserved padding kept the copy clear of the globe on a phone. */
 .dehub-intro-stage { grid-template-columns: minmax(0, 1fr); }
+/* Story bar fill as an image, so forced browser dark modes keep it white. */
+.dehub-intro .dehub-intro-pills .dehub-intro-pill-fill { background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8'%3E%3Crect width='8' height='8' fill='%23fff'/%3E%3C/svg%3E") center / 100% 100%; }
 .dehub-intro-stage > * { min-width: 0; overflow-wrap: anywhere; }
 
 /* Smallest phones (~320px): the globe sits fully INSIDE the panel at the top
@@ -6931,8 +6933,20 @@ html[data-theme="horror"] [data-creator-page] { --cr-accent: linear-gradient(135
   .dehub-intro .dehub-intro-desc { margin-left: auto; margin-right: auto; margin-top: 8px; font-size: 13.5px; }
   .dehub-intro .dehub-intro-ctas { flex-wrap: nowrap; margin-top: 16px; }
   .dehub-intro .dehub-intro-ctas > * { flex: 1 1 0; min-width: 0; height: 42px; border-radius: 10px; }
+  /* White Join, drawn so forced browser dark modes (Samsung Internet, Chrome
+     auto dark) leave it white: they darken white background COLOURS and
+     lighten all text, which turned this button into a dark slab. An image
+     fill is left alone, and white text blended with difference over it lands
+     as near-black ink in every browser. */
   .dehub-intro .dehub-intro-ctas > .dehub-intro-join:not(#_):not(#_) {
-    background: #fff !important; color: #0b0b0c !important; border-color: transparent !important; box-shadow: none !important;
+    background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8'%3E%3Crect width='8' height='8' fill='%23fff'/%3E%3C/svg%3E") center / 100% 100% !important; color: #0b0b0c !important; border-color: transparent !important; box-shadow: none !important;
+    isolation: isolate;
+  }
+  .dehub-intro .dehub-intro-ctas > .dehub-intro-join:not(#_):not(#_) .dehub-intro-join-label {
+    color: #fff; mix-blend-mode: difference;
+  }
+  html:is([data-theme="hazy"], [data-theme="swarms"], [data-theme="lavalamp"], [data-theme="island"], [data-theme="glass"], [data-theme="cosmic"], [data-theme="winter"], [data-theme="war"], [data-theme="osaka"], [data-theme="jungle"], [data-theme="hacker"], [data-theme="horror"], [data-theme="light"], [data-system-tone="light"]) .dehub-intro .dehub-intro-ctas > .dehub-intro-join:not(#_):not(#_) .dehub-intro-join-label {
+    color: inherit; mix-blend-mode: normal;
   }
   .dehub-intro .dehub-intro-about { margin-top: 14px; padding-top: 12px; text-align: center; }
   .dehub-intro .dehub-intro-about .dehub-intro-clamp { -webkit-line-clamp: 2; font-size: 12.5px; }
@@ -6966,8 +6980,10 @@ html[data-theme="horror"] [data-creator-page] { --cr-accent: linear-gradient(135
   }
   html[data-theme="light"] .dehub-intro.dehub-intro .dehub-intro-brand img { filter: invert(1); }
   html[data-system-tone="light"] .dehub-intro.dehub-intro .dehub-intro-brand img { filter: invert(1); }
-  html[data-theme="light"] .dehub-intro.dehub-intro .dehub-intro-head { background-image: linear-gradient(180deg, #111114 30%, #6b6b72 100%) !important; filter: none !important; }
-  html[data-system-tone="light"] .dehub-intro.dehub-intro .dehub-intro-head { background-image: linear-gradient(180deg, #111114 30%, #6b6b72 100%) !important; filter: none !important; }
+  html[data-theme="light"] .dehub-intro.dehub-intro .dehub-intro-head { color: #111114 !important; filter: none !important; }
+  html[data-theme="light"] .dehub-intro.dehub-intro .dehub-intro-head-sub { color: #6b6b72 !important; }
+  html[data-system-tone="light"] .dehub-intro.dehub-intro .dehub-intro-head { color: #111114 !important; filter: none !important; }
+  html[data-system-tone="light"] .dehub-intro.dehub-intro .dehub-intro-head-sub { color: #6b6b72 !important; }
   html[data-theme="light"] .dehub-intro.dehub-intro :is(.text-white, .dehub-intro-desc, [class~="text-zinc-300"], [class~="text-zinc-400"], [class~="text-zinc-500"], [class~="text-white/50"], button, button svg) {
     color: rgb(0 0 0 / 0.6) !important;
   }

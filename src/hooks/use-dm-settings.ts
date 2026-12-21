@@ -26,7 +26,11 @@ interface DmStatusResponse {
   disables?: string[];
   perMessageFee?: number;
   freeAccessUsers?: string[];
+  callsFrom?: WhoCanCall;
 }
+
+/** Who may ring you for a one-to-one call (backend src/dm/dm-call-privacy.ts). */
+export type WhoCanCall = 'everyone' | 'following' | 'nobody';
 
 /**
  * Derives the WhoCanMessage value from the API's disables array, using the
@@ -81,6 +85,7 @@ export function useDmSettings() {
 
   const whoCanMessage = deriveWhoCanMessage(dmStatus?.disables);
   const messageFee = dmStatus?.perMessageFee ?? 0;
+  const whoCanCall: WhoCanCall = dmStatus?.callsFrom === 'following' || dmStatus?.callsFrom === 'nobody' ? dmStatus.callsFrom : 'everyone';
   const doNotDisturb = useDmMute();
 
   // Update DM status (who can message)
@@ -124,12 +129,34 @@ export function useDmSettings() {
     },
   });
 
+  // Only "who can call me": the DM switches are left as they are.
+  const updateCallsMutation = useMutation({
+    mutationFn: async (callsFrom: WhoCanCall) => {
+      if (!walletAddress) throw new Error(_translateCopy("copy.76d1efbeed2d", { defaultValue: "Not authenticated" }));
+      await apiCall<any>(`/api/dm/user-status/${walletAddress.toLowerCase()}`, {
+        method: 'POST',
+        body: { callsFrom },
+        requiresAuth: true,
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['dm-user-status', walletAddress] });
+      toast.success(_copy("copy.0f88edcda292", { defaultValue: "DM settings updated" }));
+    },
+    onError: (error) => {
+      console.error('[useDmSettings] Failed to update call settings:', error);
+      toast.error(_copy("copy.6191770d00b1", { defaultValue: "Failed to update DM settings" }));
+    },
+  });
+
   return {
     whoCanMessage,
+    whoCanCall,
+    updateWhoCanCall: (value: WhoCanCall) => updateCallsMutation.mutate(value),
     messageFee,
     doNotDisturb,
     isLoading,
-    isUpdating: updateMutation.isPending || updateFeeMutation.isPending,
+    isUpdating: updateMutation.isPending || updateFeeMutation.isPending || updateCallsMutation.isPending,
     updateWhoCanMessage: (value: WhoCanMessage) => {
       const payload = toStatusPayload(value);
       updateMutation.mutate(payload);

@@ -5,7 +5,8 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
-import { Globe, Link2, Lock, Users, Check, Copy } from 'lucide-react';
+import { Globe, Link2, Lock, Users, Check, Copy, Play } from 'lucide-react';
+import { cachedThumb, canThumb, thumbUrl } from './file-thumbs';
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from '@/components/ui/drawer';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Switch } from '@/components/ui/switch';
@@ -82,14 +83,51 @@ const BADGE_TONE: Record<string, string> = {
   text: 'text-sky-300', archive: 'text-zinc-300', program: 'text-zinc-300', other: 'text-zinc-300',
 };
 
-export function FileBadge({ file, size = 40 }: { file: Pick<DriveFile, 'name' | 'kind'>; size?: number }) {
+/**
+ * The file's type badge. With `thumb`, photos and videos the owner keeps show a
+ * small preview instead once the row scrolls near the screen.
+ */
+export function FileBadge({ file, size = 40, thumb = false }: { file: Pick<DriveFile, 'name' | 'kind'> & Partial<Pick<DriveFile, 'id' | 'size' | 'trashedAt'>>; size?: number; thumb?: boolean }) {
+  const thumbable = thumb && canThumb({ id: file.id, kind: file.kind, size: file.size || 0, trashedAt: file.trashedAt || null });
+  const [url, setUrl] = useState<string | null>(() => (thumbable && file.id ? cachedThumb(file.id) ?? null : null));
+  const [broken, setBroken] = useState(false);
+  const [box, setBox] = useState<HTMLSpanElement | null>(null);
+
+  useEffect(() => {
+    setBroken(false);
+    if (!thumbable || !file.id || !box) { setUrl(null); return; }
+    const id = file.id;
+    const known = cachedThumb(id);
+    if (known !== undefined) { setUrl(known); return; }
+    let live = true;
+    const load = () => { void thumbUrl(id).then((u) => { if (live) setUrl(u); }); };
+    if (typeof IntersectionObserver === 'undefined') { load(); return () => { live = false; }; }
+    const io = new IntersectionObserver((entries) => {
+      if (entries.some((e) => e.isIntersecting)) { io.disconnect(); load(); }
+    }, { rootMargin: '200px' });
+    io.observe(box);
+    return () => { live = false; io.disconnect(); };
+  }, [thumbable, file.id, box]);
+
+  const showThumb = thumbable && !!url && !broken;
   return (
     <span
+      ref={setBox}
       data-file-badge
-      className={cn('flex shrink-0 items-center justify-center rounded-lg text-[10px] font-bold tracking-wide', BADGE_TONE[file.kind] || BADGE_TONE.other)}
+      data-file-thumb={showThumb ? file.kind : undefined}
+      className={cn('relative flex shrink-0 items-center justify-center overflow-hidden rounded-lg text-[10px] font-bold tracking-wide', BADGE_TONE[file.kind] || BADGE_TONE.other)}
       style={{ width: size, height: size, background: 'var(--kit-chip-bg)', boxShadow: 'inset 0 0 0 1px var(--kit-hairline)' }}
     >
-      {fileBadge(file.name)}
+      {showThumb && file.kind === 'image' ? (
+        <img src={url!} alt="" loading="lazy" decoding="async" draggable={false} onError={() => setBroken(true)} className="absolute inset-0 h-full w-full object-cover" />
+      ) : showThumb && file.kind === 'video' ? (
+        <>
+          <video src={`${url}#t=0.5`} preload="metadata" muted playsInline disablePictureInPicture onError={() => setBroken(true)} className="pointer-events-none absolute inset-0 h-full w-full object-cover" />
+          <span data-media-icon className="absolute inset-0 flex items-center justify-center">
+            <Play className="h-[38%] w-[38%] fill-white text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.6)]" />
+          </span>
+        </>
+      ) : fileBadge(file.name)}
     </span>
   );
 }

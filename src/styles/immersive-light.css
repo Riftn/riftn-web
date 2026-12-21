@@ -45,6 +45,50 @@ html[data-theme="immersive"][data-system-tone="light"]:not([data-im-standalone])
    No geometry changes, including when Home and Explore share the header. */
 @layer immersive-frame {
   html[data-theme="immersive"][data-system-tone="light"]:not([data-im-standalone]) {
+    [data-follow-cards] [data-fc-follow] {
+      background: var(--fc-btn) !important;
+      color: var(--fc-btn-ink) !important;
+      border-color: transparent !important;
+      text-shadow: none !important;
+      box-shadow: none !important;
+      backdrop-filter: none !important;
+    }
+    [data-follow-cards] [data-fc-follow]:disabled {
+      background: var(--fc-btn-done) !important;
+      color: var(--fc-btn-done-ink) !important;
+    }
+
+    /* Even a white banner stays below #5a5a5a. The avatar and badges sit above it. */
+    [data-community-card][data-keep-dark] {
+      background: #101010 !important;
+      color: #fff !important;
+      & > [data-community-cover] {
+        opacity: 0.3 !important;
+        mask-image: none !important;
+        -webkit-mask-image: none !important;
+      }
+      & :is(span, p, a, svg):not([data-community-joined], [data-community-art] *) {
+        color: #fff !important;
+      }
+    }
+
+    /* The phone feed moves the author out of the picture into row two. */
+    @media (max-width: 639px) {
+      [data-cinematic] [data-video-card][data-feed-video]:has(> [data-media-full]) > [data-card-head] {
+        background: var(--sl-page) !important;
+        & > :first-child, & [data-opens-page], & [data-opens-page] > span,
+        & :is([data-head-options], [data-head-boost]) {
+          color: var(--sl-ink) !important;
+          text-shadow: none !important;
+        }
+        & :is([data-head-options], [data-head-boost]) {
+          background: transparent !important;
+          box-shadow: none !important;
+          & svg { color: inherit !important; filter: none !important; }
+        }
+      }
+    }
+
     :is([data-phone-home-bar], [data-media-nav="immersive"], [data-media-nav="immersive"] > nav,
         [data-feed-nav-outer]:has([data-feed-nav]), [data-im-heading], [data-immersive-header],
         [data-im-directory], [data-im-search] #settings-search-results, [data-fsc-list]) {

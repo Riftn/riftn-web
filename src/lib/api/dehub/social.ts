@@ -382,6 +382,28 @@ export async function getFollowStatus(targetAddress: string): Promise<FollowStat
   };
 }
 
+/** Your bell for one creator: every post and live, lives only (default) or nothing. */
+export type CreatorBell = 'all' | 'live' | 'off';
+
+/** null when you don't follow them (or the server doesn't know the bell yet). */
+export async function getCreatorBell(targetAddress: string): Promise<CreatorBell | null> {
+  const response = await apiCall<{ result?: { bell?: CreatorBell | null } }>('/api/bell', {
+    params: { target: targetAddress },
+    requiresAuth: true,
+  });
+  const bell = response?.result?.bell;
+  return bell === 'all' || bell === 'live' || bell === 'off' ? bell : null;
+}
+
+export async function setCreatorBell(targetAddress: string, mode: CreatorBell): Promise<CreatorBell> {
+  const response = await apiCall<{ result?: { bell?: CreatorBell } }>('/api/bell', {
+    method: 'POST',
+    body: { target: targetAddress, mode },
+    requiresAuth: true,
+  });
+  return response?.result?.bell ?? mode;
+}
+
 export async function isFollowing(targetAddress: string): Promise<boolean> {
   return (await getFollowStatus(targetAddress)).isFollowing;
 }

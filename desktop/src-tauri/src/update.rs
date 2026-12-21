@@ -4,16 +4,18 @@
 //! the window around it (this program) needs updating now and then. A short
 //! while after launch, and every six hours after that, the app reads
 //! `latest.json` from the newest release. When that names a higher version it
-//! asks once per version. On Windows "Update" downloads the new installer,
+//! asks, at most once every 15 minutes across restarts, and "Later" waits a
+//! day before asking about the same version again. On Windows "Update" downloads the new installer,
 //! checks it against the published SHA-256 and runs it quietly, which closes
 //! and reopens the app. On macOS and Linux it opens the download page.
 
 use std::io::Read;
-use std::time::Duration;
+use std::path::PathBuf;
+use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
-use tauri::AppHandle;
+use tauri::{AppHandle, Manager};
 use tauri_plugin_dialog::{DialogExt, MessageDialogButtons, MessageDialogKind};
 use tauri_plugin_opener::OpenerExt;
 
@@ -47,6 +49,53 @@ fn is_newer(remote: &str, current: &str) -> bool {
     parse_version(remote) > parse_version(current)
 }
 
+/// Shortest gap between two update questions, even across restarts.
+const ASK_GAP_SECS: u64 = 15 * 60;
+/// After "Later", the same version is not offered again for a day.
+const LATER_SECS: u64 = 24 * 60 * 60;
+
+/// The last question asked, kept on disk so a restart (or an update that did
+/// not take) cannot ask again straight away.
+#[derive(Serialize, Deserialize, Default, Clone, PartialEq, Debug)]
+struct Asked {
+    version: String,
+    at: u64,
+    later: bool,
+}
+
+fn now_secs() -> u64 {
+    SystemTime::now().duration_since(UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0)
+}
+
+fn should_ask(last: Option<&Asked>, version: &str, now: u64) -> bool {
+    let Some(last) = last else { return true };
+    let since = now.saturating_sub(last.at);
+    if since < ASK_GAP_SECS {
+        return false;
+    }
+    !(last.later && last.version == version && since < LATER_SECS)
+}
+
+fn asked_path(app: &AppHandle) -> Option<PathBuf> {
+    app.path().app_data_dir().ok().map(|d| d.join("update-asked.json"))
+}
+
+fn read_asked(app: &AppHandle) -> Option<Asked> {
+    let text = std::fs::read_to_string(asked_path(app)?).ok()?;
+    serde_json::from_str(&text).ok()
+}
+
+fn write_asked(app: &AppHandle, asked: &Asked) {
+    if let Some(path) = asked_path(app) {
+        if let Some(dir) = path.parent() {
+            let _ = std::fs::create_dir_all(dir);
+        }
+        if let Ok(text) = serde_json::to_string(asked) {
+            let _ = std::fs::write(path, text);
+        }
+    }
+}
+
 fn agent() -> ureq::Agent {
     ureq::AgentBuilder::new()
         .timeout_connect(Duration::from_secs(10))
@@ -65,13 +114,18 @@ pub fn start(app: AppHandle) {
     }
     std::thread::spawn(move || {
         std::thread::sleep(Duration::from_secs(20));
-        let mut asked: Option<String> = None;
         loop {
             if let Some(latest) = fetch_latest() {
                 let current = app.package_info().version.to_string();
-                if is_newer(&latest.version, &current) && asked.as_deref() != Some(&latest.version) {
-                    asked = Some(latest.version.clone());
-                    offer(&app, latest);
+                if is_newer(&latest.version, &current)
+                    && should_ask(read_asked(&app).as_ref(), &latest.version, now_secs())
+                {
+                    let mut asked = Asked { version: latest.version.clone(), at: now_secs(), later: false };
+                    write_asked(&app, &asked);
+                    if !offer(&app, latest) {
+                        asked.later = true;
+                        write_asked(&app, &asked);
+                    }
                 }
             }
             std::thread::sleep(Duration::from_secs(6 * 60 * 60));
@@ -79,7 +133,8 @@ pub fn start(app: AppHandle) {
     });
 }
 
-fn offer(app: &AppHandle, latest: Latest) {
+/// Shows the question. Returns false when the person picked "Later".
+fn offer(app: &AppHandle, latest: Latest) -> bool {
     let yes = app
         .dialog()
         .message(format!(
@@ -94,7 +149,7 @@ fn offer(app: &AppHandle, latest: Latest) {
         ))
         .blocking_show();
     if !yes {
-        return;
+        return false;
     }
 
     #[cfg(target_os = "windows")]
@@ -102,13 +157,14 @@ fn offer(app: &AppHandle, latest: Latest) {
         match install_windows(&asset) {
             Ok(()) => {
                 app.exit(0);
-                return;
+                return true;
             }
             Err(_) => { /* fall through to the download page */ }
         }
     }
 
     let _ = app.opener().open_url(crate::DOWNLOAD_PAGE, None::<&str>);
+    true
 }
 
 #[allow(dead_code)]
@@ -144,7 +200,24 @@ fn install_windows(asset: &Asset) -> Result<(), String> {
 
 #[cfg(test)]
 mod tests {
-    use super::is_newer;
+    use super::{is_newer, should_ask, Asked};
+
+    #[test]
+    fn asks_at_most_every_15_minutes() {
+        let last = Asked { version: "0.1.1".into(), at: 1_000, later: false };
+        assert!(should_ask(None, "0.1.1", 1_000));
+        assert!(!should_ask(Some(&last), "0.1.1", 1_000 + 60));
+        assert!(!should_ask(Some(&last), "0.1.2", 1_000 + 14 * 60));
+        assert!(should_ask(Some(&last), "0.1.1", 1_000 + 15 * 60));
+    }
+
+    #[test]
+    fn later_waits_a_day_for_that_version() {
+        let last = Asked { version: "0.1.1".into(), at: 1_000, later: true };
+        assert!(!should_ask(Some(&last), "0.1.1", 1_000 + 3_600));
+        assert!(should_ask(Some(&last), "0.1.2", 1_000 + 3_600));
+        assert!(should_ask(Some(&last), "0.1.1", 1_000 + 24 * 3_600));
+    }
 
     #[test]
     fn compares_versions() {

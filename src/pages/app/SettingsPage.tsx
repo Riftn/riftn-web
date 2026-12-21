@@ -118,7 +118,7 @@ import { useAuth as useAuthContext } from '@/contexts/AuthContext';
 import { useMatureContent } from '@/hooks/use-mature-content';
 import { useKidsMode } from '@/hooks/use-kids-mode';
 import { KidsModeDrawer } from '@/components/app/settings/KidsModeDrawer';
-import { Baby, Heart, RectangleHorizontal, ThumbsDown, UserCheck, Hash, PawPrint, Images, CreativeCommons } from 'lucide-react';
+import { Baby, Heart, RectangleHorizontal, ThumbsDown, UserCheck, Hash, PawPrint, Images, CreativeCommons, Phone } from 'lucide-react';
 import { CC_LICENSE_NAMES, POST_LICENSES, type PostLicense } from '@/lib/post-license';
 import { useShortsPhotos } from '@/lib/shorts-photos-pref';
 import { getMyPet, saveMyPet } from '@/lib/api/dehub/stream-pet';
@@ -169,7 +169,7 @@ import { GithubLinkSetting } from '@/components/app/settings/GithubLinkSetting';
 import { getInAppPref, type NotificationKey } from '@/lib/api/dehub';
 import { getQuietHours, QH_ENABLED_KEY, QH_START_KEY, QH_END_KEY } from '@/lib/quiet-hours';
 import { PROFILE_TAB_OPTIONS } from '@/components/app/profile/ProfileConstants';
-import { useDmSettings, type WhoCanMessage } from '@/hooks/use-dm-settings';
+import { useDmSettings, type WhoCanCall, type WhoCanMessage } from '@/hooks/use-dm-settings';
 import { useSidebarCollapse } from '@/contexts/SidebarCollapseContext';
 import { useAutoplay } from '@/contexts/AutoplayContext';
 import { useConnectionQuality, setLiteModePref } from '@/hooks/use-connection-quality';
@@ -225,6 +225,12 @@ const TAB_KEYS: Record<string, string> = {
  * drift. Mirrors mobile's three-state DM model (`DMSettingsSection`): open,
  * existing-threads-only, and fully disabled.
  */
+const CALL_ACCESS_OPTIONS = (t: TFunction) => [
+  { value: 'everyone', label: t('settings.everyone', 'Everyone'), description: t('settings.callsEveryoneHelp', 'Anyone can call you') },
+  { value: 'following', label: t('settings.callsFollowing', 'People I follow'), description: t('settings.callsFollowingHelp', 'Only people you follow can call you') },
+  { value: 'nobody', label: t('settings.callsNobody', 'Nobody'), description: t('settings.callsNobodyHelp', 'Nobody can call you') },
+];
+
 const DM_ACCESS_OPTIONS = (t: TFunction) => [
   {
     value: 'everyone',
@@ -4309,7 +4315,7 @@ function SmartRepliesToggle() {
 function MessagesSettings() {
   const { statusesHidden } = useActivityShelfPreferences();
   const { t } = useTranslation();
-  const { whoCanMessage, doNotDisturb, isUpdating: isDmUpdating, updateWhoCanMessage, updateDoNotDisturb } = useDmSettings();
+  const { whoCanMessage, whoCanCall, doNotDisturb, isUpdating: isDmUpdating, updateWhoCanMessage, updateWhoCanCall, updateDoNotDisturb } = useDmSettings();
 
   return (
     <div className="space-y-6">
@@ -4333,6 +4339,20 @@ function MessagesSettings() {
               disabled={isDmUpdating}
               title={t('settings.allowDirectMessages', 'Allow direct messages')}
               options={DM_ACCESS_OPTIONS(t)}
+            />}
+          />
+
+          <SettingsRow
+            icon={<Phone />}
+            anchor="who-can-call"
+            title={t('settings.whoCanCall', 'Who can call me')}
+            description={t('settings.whoCanCallDesc', 'Choose who can ring you for voice and video calls')}
+            action={<SettingDrawerSelect
+              value={whoCanCall}
+              onValueChange={(value) => updateWhoCanCall(value as WhoCanCall)}
+              disabled={isDmUpdating}
+              title={t('settings.whoCanCall', 'Who can call me')}
+              options={CALL_ACCESS_OPTIONS(t)}
             />}
           />
 

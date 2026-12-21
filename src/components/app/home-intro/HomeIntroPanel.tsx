@@ -135,20 +135,20 @@ const PRESS = [
 
 /* --- design tokens, lifted verbatim from kit/compose.mjs ------------------ */
 const MONO = "'Cascadia Mono','Consolas','DejaVu Sans Mono','Menlo',monospace";
-const HEAD_FILL = 'linear-gradient(180deg,#fff 4%,#dcdcdf 38%,#8b8b92 78%,#6f6f76 100%)';
-const SUB_FILL = 'linear-gradient(180deg,#e8e8ea,#9a9aa1)';
+/* Solid inks, not the kit's gradient-clipped text. Browsers that force their
+   own dark mode on pages (Samsung Internet, Chrome's auto dark) invert
+   background gradients, and a gradient clipped to text is a background: the
+   white top of the headline turned near-black on the dark card and the
+   welcome copy became unreadable. Plain text colours survive those filters. */
+const HEAD_INK = '#f4f4f5';
+const HEAD_SUB_INK = '#a1a1aa';
+const SUB_INK = '#d4d4d8';
 /** Keeps the left column readable over the hero art. */
 const SCRIM =
   'linear-gradient(90deg,rgba(0,0,0,.74) 0%,rgba(0,0,0,.6) 32%,rgba(0,0,0,.12) 58%,transparent 72%)';
 const VIGNETTE = 'radial-gradient(120% 130% at 50% 40%, transparent 40%, rgba(0,0,0,.72) 100%)';
 const DOTS = 'radial-gradient(rgba(255,255,255,.07) 1px, transparent 1.4px)';
 const GLOW = 'radial-gradient(closest-side,rgba(255,255,255,.17),transparent 70%)';
-const clipText = (fill: string) => ({
-  backgroundImage: fill,
-  WebkitBackgroundClip: 'text' as const,
-  backgroundClip: 'text' as const,
-  color: 'transparent',
-});
 
 /** Scattered ✕ / + / · marks — deterministic positions from compose.mjs marks(). */
 const MARKS = [[6, 16], [22, 8], [47, 12], [70, 9], [88, 18], [9, 52], [90, 48], [14, 84], [38, 90], [63, 86], [84, 80], [52, 46]] as const;
@@ -355,7 +355,7 @@ export function HomeIntroPanel({
               <span className="block h-2 w-full overflow-hidden rounded-full bg-white/25">
                 <span
                   key={`${i}-${runId}`}
-                  className={cn('block h-full rounded-full bg-white', i === active && 'motion-safe:animate-[dehub-pill_var(--pill-ms)_linear_forwards]')}
+                  className={cn('dehub-intro-pill-fill block h-full rounded-full bg-white', i === active && 'motion-safe:animate-[dehub-pill_var(--pill-ms)_linear_forwards]')}
                   style={{ '--pill-ms': `${SLIDE_MS}ms`, transform: i > active ? 'translateX(-100%)' : 'none' } as CSSProperties}
                 />
               </span>
@@ -378,18 +378,18 @@ export function HomeIntroPanel({
             >
               <p
                 className="dehub-intro-head font-exo font-bold uppercase leading-[0.92] tracking-[-0.015em]"
-                style={{ ...clipText(HEAD_FILL), filter: 'drop-shadow(0 2px 24px rgba(255,255,255,.09))' }}
+                style={{ color: HEAD_INK, filter: 'drop-shadow(0 2px 24px rgba(255,255,255,.09))' }}
               >
                 {s.title}
                 <br />
-                {s.subtitle}
+                <span className="dehub-intro-head-sub" style={{ color: HEAD_SUB_INK }}>{s.subtitle}</span>
               </p>
 
               {/* Sub row: //snake_case + mono extra + ✕. */}
               <div className="dehub-intro-sub mt-3 flex flex-wrap items-baseline gap-x-4 gap-y-1 sm:gap-x-8">
                 <span
                   className="font-exo text-base font-semibold uppercase tracking-[0.01em] sm:text-xl"
-                  style={clipText(SUB_FILL)}
+                  style={{ color: SUB_INK }}
                 >
                   <span style={{ color: 'rgba(255,255,255,.45)', WebkitTextFillColor: 'rgba(255,255,255,.45)' }}>//</span>
                   {s.sub}
@@ -428,7 +428,7 @@ export function HomeIntroPanel({
             onClick={onJoin}
             onPointerDown={onWarmLogin}
             onMouseEnter={onWarmLogin}
-          >{_copy("copy.3e87484b3183", { defaultValue: "Join Riftn" })}</Button>
+          ><span className="dehub-intro-join-label">{_copy("copy.3e87484b3183", { defaultValue: "Join Riftn" })}</span></Button>
           {/* Secondary CTA points at the docs home, not /guide. Relabelled with
               it: a button promising a "tour" that lands on documentation is a
               broken promise, and the honest label is the cheap half of the
