@@ -22,24 +22,26 @@ export function phoneStyles(css: string) {
   });
 }
 
-// Inline in the existing critical style loader. The browser fetches in
-// parallel, then attaches one sheet per task. Switch them on together so
-// that no partial cascade is ever painted. Fall back to the original URL.
+// Start the transfers with the app after the inline welcome has painted.
+// Keep the full sheet as a disabled fallback in its original position.
+// Vite checks for the stylesheet URL when a route imports the entry. Without
+// the link, the route downloads and applies the entire cascade a second time.
 export function phoneStyleLoader(files: string[]) {
   if (!files.length) return '';
   return [
     'if(s.phoneWelcome==="on"&&!d.hidden&&!(navigator.connection&&navigator.connection.saveData)){',
     'var parts=' + JSON.stringify(files.map(file => '/assets/' + file)) + ';',
-    'parts.forEach(function(url){var a=d.createElement("link");a.rel="preload";a.as="style";a.crossOrigin="";a.fetchPriority="low";a.href=url;d.head.appendChild(a);});',
     'window.__mainCss=function(){if(p)return p;',
+    'parts.forEach(function(url){var a=d.createElement("link");a.rel="preload";a.as="style";a.crossOrigin="";a.href=url;d.head.appendChild(a);});',
     'var anchor=d.querySelector("style[data-critical]"),links=[];',
-    'function attach(url,off){return new Promise(function(resolve,reject){',
-    'var l=d.createElement("link");l.rel="stylesheet";l.crossOrigin="";l.href=url;l.setAttribute("data-main-css","");',
-    'if(off)l.media="not all";l.onload=resolve;l.onerror=reject;links.push(l);',
-    'if(anchor)anchor.insertAdjacentElement("afterend",l);else d.head.appendChild(l);anchor=l;});}',
-    'var critical=anchor;',
-    'p=parts.reduce(function(ready,url){return ready.then(function(){return new Promise(function(next){setTimeout(next,0);});}).then(function(){return attach(url,true);});},Promise.resolve())',
-    '.then(function(){links.forEach(function(l){l.media="all";});},function(){links.forEach(function(l){l.remove();});anchor=critical;return attach(h,false).catch(function(){});});',
+    'function sheet(url){var l=d.createElement("link");l.rel="stylesheet";l.crossOrigin="";l.href=url;l.setAttribute("data-main-css","");return l;}',
+    'function insert(l){if(anchor)anchor.insertAdjacentElement("afterend",l);else d.head.appendChild(l);anchor=l;}',
+    'var fallback=sheet(h);fallback.setAttribute("disabled","");insert(fallback);',
+    'function attach(url){return new Promise(function(resolve,reject){',
+    'var l=sheet(url);l.media="not all";l.onload=resolve;l.onerror=reject;links.push(l);insert(l);});}',
+    'p=parts.reduce(function(ready,url){return ready.then(function(){return new Promise(function(next){setTimeout(next,0);});}).then(function(){return attach(url);});},Promise.resolve())',
+    '.then(function(){links.forEach(function(l){l.media="all";});},function(){links.forEach(function(l){l.remove();});',
+    'return new Promise(function(done){fallback.onload=fallback.onerror=done;fallback.removeAttribute("disabled");});});',
     'return p;};return;}',
   ].join('');
 }

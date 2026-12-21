@@ -29,15 +29,19 @@ function setup(phone: boolean) {
   const loader = new Function('d', 's', 'window', 'navigator',
     'var p,h="/assets/index.css";' + phoneStyleLoader(files));
   loader(doc, { phoneWelcome: phone ? 'on' : undefined }, target, {});
-  const links = () => Array.from(doc.head.querySelectorAll<HTMLLinkElement>('link[rel=stylesheet]'));
+  const links = () => Array.from(doc.head.querySelectorAll<HTMLLinkElement>('link[rel=stylesheet]:not([disabled])'));
   return { doc, target, links };
 }
 
 it('keeps desktop on its normal loader and activates the phone sheets in order as a unit', async () => {
   expect(setup(false).target.__mainCss).toBeUndefined();
   const { doc, target, links } = setup(true);
+  expect(doc.querySelectorAll('link')).toHaveLength(0);
   const done = target.__mainCss!();
   expect(target.__mainCss!()).toBe(done);
+  expect(doc.querySelectorAll('link[rel=preload]')).toHaveLength(3);
+  const original = 'link[href="/assets/index.css"][rel="stylesheet"]';
+  expect(doc.querySelector(original)?.hasAttribute('disabled')).toBe(true);
   for (const file of files) {
     await vi.runAllTimersAsync();
     const active = links();
@@ -47,19 +51,23 @@ it('keeps desktop on its normal loader and activates the phone sheets in order a
     link.dispatchEvent(new Event('load'));
   }
   await done;
+  expect(doc.querySelectorAll(original)).toHaveLength(1);
+  expect(doc.querySelector(original)?.hasAttribute('disabled')).toBe(true);
   expect(links().map(node => node.media)).toEqual(['all', 'all', 'all']);
   expect(links()[2].nextElementSibling).toBe(doc.querySelector('[data-wide-utilities]'));
 });
 
 it('discards partial sheets and waits for the full stylesheet on a failed part', async () => {
-  const { target, links } = setup(true);
+  const { doc, target, links } = setup(true);
   const done = target.__mainCss!();
+  const fallback = doc.querySelector('link[disabled]');
   await vi.runAllTimersAsync();
   links()[0].dispatchEvent(new Event('load'));
   await vi.runAllTimersAsync();
   links()[1].dispatchEvent(new Event('error'));
   await vi.runAllTimersAsync();
   expect(links().map(node => node.getAttribute('href'))).toEqual(['/assets/index.css']);
+  expect(links()[0]).toBe(fallback);
   links()[0].dispatchEvent(new Event('load'));
   await done;
 });
