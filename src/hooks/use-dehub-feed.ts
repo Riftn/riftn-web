@@ -34,6 +34,7 @@ import { hlsUrlFor, liveProviderOf, liveThumbnailFor, noteLatencyMode } from '@/
 import { toStoryboard } from '@/lib/storyboard';
 import { storedVideoAspect, storedVideoSizeShown } from '@/lib/video-aspect';
 import { translateCopy as _translateCopy } from '@/i18n/copy';
+import { postVideoSet } from '@/features/post/lib/video-set';
 
 // Fallback thumbnails for when API doesn't return one
 const FALLBACK_THUMBNAILS = [
@@ -200,6 +201,7 @@ export function mapNFTToVideoItem(nft: DeHubNFT, index: number): VideoItem {
     thumbnail,
     videoUrl,
     hlsUrl: isLivePost ? undefined : buildHlsUrl(nft.hlsUrl),
+    videoSet: postVideoSet(nft),
     transcodingStatus: nft.transcodingStatus,
     storyboard: toStoryboard(nft.storyboard),
     storedAspect: storedVideoAspect(nft.videoInfo),

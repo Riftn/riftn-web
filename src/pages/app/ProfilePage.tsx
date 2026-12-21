@@ -84,6 +84,7 @@ import { usePrivacySettings } from '@/hooks/use-privacy-settings';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { storedVideoAspect, storedVideoSizeShown } from '@/lib/video-aspect';
 import { checkUsernameAvailability } from '@/lib/api/dehub/auth';
+import { postVideoSet } from '@/features/post/lib/video-set';
 
 // Only the creator on their own profile ever opens this, so it stays out of every visitor's download.
 const ProfileArrangeSheet = lazy(() => import('@/components/app/profile/ProfileArrangeSheet').then((m) => ({ default: m.ProfileArrangeSheet })));
@@ -116,6 +117,7 @@ function PinnedPostItem({ pin }: { pin: any }) {
           thumbnail: buildImageUrl(post.tokenId, post.imageUrl) || '/placeholder.svg',
           videoUrl: buildVideoUrl(post.tokenId),
           hlsUrl: buildHlsUrl(post.hlsUrl),
+          videoSet: postVideoSet(post),
           storedAspect: storedVideoAspect(post.videoInfo),
           storedAspectShown: storedVideoSizeShown(post.videoInfo),
           title: post.title || post.name || '',

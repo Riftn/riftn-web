@@ -193,6 +193,10 @@ export interface VideoItem extends BaseFeedItem {
   videoUrl?: string;
   /** Full HLS master playlist URL; plays instead of videoUrl where it can (lib/hls-vod). */
   hlsUrl?: string;
+  /** The post's other videos (tokenIds), swiped after this one — see features/post/lib/video-set. */
+  videoSet?: number[];
+  /** On a carousel slide: the tokenId whose file plays (signed access asks for this one). */
+  playbackId?: string;
   /** Formatted duration string (e.g., "1:23") */
   duration: string;
   /** Raw duration in seconds for caching/filtering */
@@ -574,6 +578,10 @@ export interface ShortVideo extends BaseFeedItem {
   gated?: boolean;
   /** Full HLS master playlist URL; plays instead of videoUrl where it can (lib/hls-vod). */
   hlsUrl?: string;
+  /** The post's other videos (tokenIds), swiped after this one — see features/post/lib/video-set. */
+  videoSet?: number[];
+  /** On a carousel slide: the tokenId whose file plays (signed access asks for this one). */
+  playbackId?: string;
   /** Async video transcode state, written optimistically before the CDN file
    *  exists. Absent on posts predating this field — treat as 'done'. */
   transcodingStatus?: 'pending' | 'on' | 'done' | 'failed';

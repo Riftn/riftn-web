@@ -68,6 +68,7 @@ import { resolveViewCount } from '@/lib/engagement';
 import { toStoryboard } from '@/lib/storyboard';
 import { storedVideoAspect } from '@/lib/video-aspect';
 import { orderByInterests, useFeedInterests } from '@/lib/feed-interests';
+import { postVideoSet } from '@/features/post/lib/video-set';
 
 // ============================================================================
 // TYPES
@@ -727,6 +728,7 @@ export function VideosFeed({ topicsHost = null, showFilters = false, refreshKey 
           ? getMediaUrl(item.videoUrl)!
           : `https://dehubcdn.ams3.cdn.digitaloceanspaces.com/videos/${id}.mp4`,
         hlsUrl: buildHlsUrl(item.hlsUrl),
+        videoSet: postVideoSet(item),
         transcodingStatus: item.transcodingStatus,
         storyboard: toStoryboard(item.storyboard),
         storedAspect: storedVideoAspect(item.videoInfo),

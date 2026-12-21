@@ -133,6 +133,7 @@ import { displayPostTitle } from '@/lib/post-caption';
  * painted. Each now loads on its own, behind the post.
  */
 import { LiveShelf } from './LiveShelf';
+import { postVideoSet } from '@/features/post/lib/video-set';
 const LiveStreamCard = lazyWithRetry(() =>
   import('@/components/app/cards/LiveStreamCard').then((m) => ({ default: m.LiveStreamCard })),
 );
@@ -338,6 +339,7 @@ function toVideoItem(nft: DeHubNFT): VideoItem {
     thumbnail: buildImageUrl(nft.tokenId, nft.imageUrl) || '/placeholder.svg',
     videoUrl: isAudioPost ? undefined : (nft.tokenId ? buildVideoUrl(nft.tokenId) : undefined),
     hlsUrl: isAudioPost ? undefined : buildHlsUrl(nft.hlsUrl),
+    videoSet: postVideoSet(nft),
     audioUrl,
     audioDuration: isAudioPost ? (typeof durationSeconds === 'number' ? durationSeconds : 0) : undefined,
     isAudio: isAudioPost,

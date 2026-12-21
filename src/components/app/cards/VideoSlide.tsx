@@ -49,6 +49,8 @@ import { isVideoAccessExpiring, useResumeAcrossRefresh, useVideoAccess } from '@
 import { useMediaLooping } from '@/lib/video-preferences';
 import { bindSoundWindow } from '@/lib/sound-window';
 import { useDirectStream } from '@/hooks/use-direct-stream';
+import { VideoSetControls, useSideSwipe, useVideoSetIndex } from '@/features/post/components/VideoSetControls';
+import { videoSlideSource } from '@/features/post/lib/video-slide';
 
 interface VideoSlideProps {
   short: ShortVideo;
@@ -939,17 +941,41 @@ const VideoSlideBody = memo(function VideoSlideBody({
  */
 function SignedVideoSlide(props: VideoSlideProps) {
   const viewer = useContext(AuthContext)?.walletAddress;
-  const { data, refetch } = useVideoAccess(props.short.id, true, viewer);
+  const { data, refetch } = useVideoAccess(props.short.playbackId ?? props.short.id, true, viewer);
   const onPlaybackFailed = useCallback(() => {
     if (data?.private && isVideoAccessExpiring(data)) void refetch();
   }, [data, refetch]);
   return <VideoSlideBody {...props} playbackSrc={data?.url ?? null} onPlaybackFailed={onPlaybackFailed} />;
 }
 
-export const VideoSlide = memo(function VideoSlide(props: VideoSlideProps) {
+function OneVideoSlide(props: VideoSlideProps) {
   return props.short.gated && !props.short.soundtrackUrl
     ? <SignedVideoSlide {...props} />
     : <VideoSlideBody {...props} />;
+}
+
+/**
+ * A post with more than one video (features/post/lib/video-set): the slide
+ * keeps the post (likes, comments, caption) and only swaps the file it plays.
+ */
+function VideoSetSlide(props: VideoSlideProps) {
+  const { short } = props;
+  const set = useVideoSetIndex(short.videoSet ?? []);
+  const swipe = useSideSwipe(set.go);
+  const source = set.slide ? videoSlideSource(set.slide) : null;
+  const shown: ShortVideo = source
+    ? { ...short, playbackId: source.playbackId, thumbnail: source.thumbnail ?? short.thumbnail, videoUrl: source.videoUrl ?? short.videoUrl, hlsUrl: source.hlsUrl, transcodingStatus: source.transcodingStatus }
+    : short;
+  return (
+    <div data-video-set={set.total} className="relative h-full w-full" {...swipe}>
+      <OneVideoSlide key={set.index} {...props} short={shown} handoffKey={set.index ? undefined : props.handoffKey} />
+      {props.isActive && <VideoSetControls index={set.index} total={set.total} onPick={set.setIndex} onStep={set.go} overlay />}
+    </div>
+  );
+}
+
+export const VideoSlide = memo(function VideoSlide(props: VideoSlideProps) {
+  return props.short.videoSet?.length && !props.short.live ? <VideoSetSlide {...props} /> : <OneVideoSlide {...props} />;
 });
 
 export default VideoSlide;

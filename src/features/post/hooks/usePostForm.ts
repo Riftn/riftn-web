@@ -1,4 +1,5 @@
 import { useTranslation as _useCopy } from 'react-i18next';
+import { MAX_VIDEO_SET_EXTRAS, moveExtra, readClip, videoSetIds, type ExtraVideo } from '../lib/video-set';
 import { emojiTarget, titleCaret, titleWithEmoji } from '@/features/post/lib/emoji-target';
 import { mp3Thumbnail } from '../lib/mp3Artwork';
 import type { StudioEdits } from '../lib/studioPaint';
@@ -258,6 +259,9 @@ export function usePostForm(
   const [text, setText] = useDraftState(textScope, d?.text ?? '');
   const [isSubscribersOnly, setIsSubscribersOnly] = useState(d?.isSubscribersOnly ?? false);
   const [media, setMedia] = useState<MediaFile[]>([]);
+  /** Videos two to four of a video carousel (lib/video-set). The ref is read by the async picker. */
+  const [extraVideos, setExtraVideos] = useState<ExtraVideo[]>([]);
+  const extraVideosRef = useRef<ExtraVideo[]>([]);
   const [isPPV, setIsPPV] = useState(d?.isPPV ?? false);
   const [ppvAmount, setPpvAmount] = useDraftState(draftScope + ":ppvAmount", d?.ppvAmount ?? '');
   const [ppvPreviewSeconds, setPpvPreviewSeconds] = useDraftState(draftScope + ":ppvPreviewSeconds", d?.ppvPreviewSeconds ?? '');
@@ -718,9 +722,25 @@ export function usePostForm(
       return;
     }
 
-    // Can't add more than 1 video
+    // A second, third or fourth video rides along as a carousel slide.
     if (hasVideo && !replace) {
-      toast.error(_copy("copy.ffbd0be1d6f7", { defaultValue: "Only 1 video allowed per post" }));
+      if (liveMode || isQuoting || extraVideosRef.current.length >= MAX_VIDEO_SET_EXTRAS) {
+        toast.error(_copy("videoSet.max", { defaultValue: "Up to {{n}} videos in one post", n: MAX_VIDEO_SET_EXTRAS + 1 }));
+        return;
+      }
+      if (file.size > mediaUploadLimit) {
+        toast.error(_copy("copy.8be9a68e0703", { defaultValue: "Video is too large — your {{value1}} tier allows {{value2}}", value1: mediaUploadTier, value2: mediaUploadLimitLabel }));
+        return;
+      }
+      const preview = URL.createObjectURL(file);
+      extraVideosRef.current = [...extraVideosRef.current, { file, preview }];
+      setExtraVideos(extraVideosRef.current);
+      const clip = await readClip(preview);
+      setExtraVideos((prev) => {
+        const next = prev.map((v) => (v.preview === preview ? { ...v, ...clip } : v));
+        extraVideosRef.current = next;
+        return next;
+      });
       return;
     }
 
@@ -824,7 +844,37 @@ export function usePostForm(
     } finally {
       setIsGeneratingThumbnail(false);
     }
-  }, [hasImage, hasVideo, text, titleText, editorRef, mediaUploadLimit, mediaUploadLimitLabel, mediaUploadTier, setText, setTitleText, _copy]);
+  }, [hasImage, hasVideo, liveMode, isQuoting, text, titleText, editorRef, mediaUploadLimit, mediaUploadLimitLabel, mediaUploadTier, setText, setTitleText, _copy]);
+
+  const removeExtraVideo = useCallback((index: number) => {
+    setExtraVideos((prev) => {
+      const gone = prev[index];
+      if (gone) {
+        URL.revokeObjectURL(gone.preview);
+        if (gone.thumbnail) URL.revokeObjectURL(gone.thumbnail);
+      }
+      const next = prev.filter((_, i) => i !== index);
+      extraVideosRef.current = next;
+      return next;
+    });
+  }, []);
+
+  const moveExtraVideo = useCallback((index: number, step: -1 | 1) => {
+    setExtraVideos((prev) => {
+      const next = moveExtra(prev, index, step);
+      extraVideosRef.current = next;
+      return next;
+    });
+  }, []);
+
+  // The post's own video was taken out: the next one moves up and becomes it.
+  useEffect(() => {
+    if (hasVideo || !extraVideos.length) return;
+    const [first, ...rest] = extraVideos;
+    extraVideosRef.current = rest;
+    setExtraVideos(rest);
+    void processVideoFile(first.file);
+  }, [hasVideo, extraVideos, processVideoFile]);
 
   const handleVideoSelect = useCallback(async (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = e.target.files;
@@ -1266,6 +1316,8 @@ export function usePostForm(
     postAttemptRef.current = null;
     setText.complete(text, '');
     setMedia([]);
+    extraVideosRef.current = [];
+    setExtraVideos([]);
     setIsSubscribersOnly(false);
     setIsPPV(false);
     setPpvAmount.complete(ppvAmount, '');
@@ -2218,6 +2270,36 @@ export function usePostForm(
         return;
       }
 
+      // A video carousel: videos two to four go up first as hidden slides,
+      // then the post names them. Each slide has its own key, so a retry
+      // after a failure halfway does not post the ones already up twice.
+      if (postType === 'video' && extraVideosRef.current.length) {
+        const slides = extraVideosRef.current;
+        const ids: Array<number | string | undefined> = [];
+        for (let i = 0; i < slides.length; i++) {
+          toast.loading(_copy("videoSet.uploading", { defaultValue: "Uploading video {{n}} of {{total}}", n: i + 2, total: slides.length + 1 }), { id: 'mint-progress', duration: Infinity });
+          const slide = await mintPost(
+            {
+              name: submittedTitle,
+              description: '',
+              postType: 'video',
+              chainId: uploadChainId,
+              category: mergedCategories,
+              files: [slides[i].file],
+              thumbnail: slides[i].thumbnailBlob,
+              minterAddress,
+              mintOptOut: true,
+              videoSlide: true,
+              idempotencyKey: `${postAttemptRef.current.key}-v${i + 2}`,
+            } as Parameters<typeof mintPost>[0],
+            (percent) => setUploadProgress(Math.round(((i + percent / 100) / (slides.length + 1)) * 50)),
+          );
+          ids.push(slide.createdTokenId);
+        }
+        mintParams.videoSet = videoSetIds(ids);
+        toast.dismiss('mint-progress');
+      }
+
       let mintResponse: MintResponse;
       if (draftVideoId) {
         try {
@@ -3064,6 +3146,7 @@ export function usePostForm(
     state: {
       text,
       media,
+      extraVideos,
       isSubscribersOnly,
       isPPV,
       ppvAmount,
@@ -3168,6 +3251,9 @@ export function usePostForm(
       applyTrimToMedia,
       replaceImageFile,
       replaceVideoFile,
+      removeExtraVideo,
+      moveExtraVideo,
+      addExtraVideo: (file: File) => { void processVideoFile(file); },
       updateMediaItem,
       setMediaDescription,
       setMediaCaption,

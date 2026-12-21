@@ -13,6 +13,7 @@ import type { VideoItem, ImagePost, TextPost, FeedItem } from '@/types/feed.type
 import { toStoryboard } from '@/lib/storyboard';
 import { storedVideoAspect, storedVideoSizeShown } from '@/lib/video-aspect';
 import { translateCopy as _translateCopy } from '@/i18n/copy';
+import { postVideoSet } from '@/features/post/lib/video-set';
 
 function detectPostType(nft: DeHubNFT): 'video' | 'image' | 'text' {
   const postType = (nft.postType || nft.media_type) as string | undefined;
@@ -56,6 +57,7 @@ function mapNFTToVideoItem(nft: DeHubNFT): VideoItem {
     thumbnail,
     videoUrl: videoUrl || nft.videoUrl || undefined,
     hlsUrl: buildHlsUrl(nft.hlsUrl),
+    videoSet: postVideoSet(nft),
     transcodingStatus: nft.transcodingStatus,
     storyboard: toStoryboard(nft.storyboard),
     storedAspect: storedVideoAspect(nft.videoInfo),

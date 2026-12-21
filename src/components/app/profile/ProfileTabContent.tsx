@@ -92,6 +92,7 @@ import { toStoryboard } from '@/lib/storyboard';
 import { storedVideoAspect, storedVideoSizeShown } from '@/lib/video-aspect';
 
 import { formatCount } from '@/lib/format-count';
+import { postVideoSet } from '@/features/post/lib/video-set';
 /** Empty-state copy when the channel toolbar's sort/search is what emptied the tab. */
 const NO_MATCHES_COPY = {
   get title() { return _translateCopy("copy.965b516df3ba", { defaultValue: "Nothing matches" }); },
@@ -1397,6 +1398,7 @@ function PinnedPostCard({ pin }: { pin: any }) {
           thumbnail: buildImageUrl(post.tokenId, post.imageUrl) || '/placeholder.svg',
           videoUrl: buildVideoUrl(post.tokenId),
           hlsUrl: buildHlsUrl(post.hlsUrl),
+          videoSet: postVideoSet(post),
           transcodingStatus: post.transcodingStatus,
           storyboard: toStoryboard((post as { storyboard?: unknown }).storyboard),
           storedAspect: storedVideoAspect((post as { videoInfo?: unknown }).videoInfo),

@@ -36,6 +36,7 @@ import { storedVideoAspect, storedVideoSizeShown } from '@/lib/video-aspect';
 import { translateCopy as _translateCopy } from '@/i18n/copy';
 import { duetOfPost } from '@/lib/duet';
 import { API_ORIGIN } from '@/lib/api/api-origin';
+import { postVideoSet } from '@/features/post/lib/video-set';
 export { parseSoundtrackTag } from '@/lib/soundtrack';
 
 const stripSoundtrackTag = (text?: string | null) => text?.replace(/\[soundtrack:[^\]]*\]/g, '').trim() || undefined;
@@ -341,6 +342,7 @@ function mapVideoItem(item: UnifiedFeedItem, index: number): VideoItem {
     thumbnail,
     videoUrl,
     hlsUrl: buildHlsUrl(item.hlsUrl),
+    videoSet: postVideoSet(item),
     audioUrl,
     audioDuration: isAudioPost ? item.audioDuration : undefined,
     isAudio: isAudioPost,
