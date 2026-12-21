@@ -5969,6 +5969,21 @@ async function resolveArticleSlugTokenId(slug, timeoutMs = 6000) {
   }
 }
 
+/** riftn.com/<handle>/<title> to the post's canonical slug, or null when the
+ *  API does not know it (or could not answer: the request then falls through). */
+async function resolveHandlePostLink(handle, slug, timeoutMs = 5000) {
+  try {
+    const res = await fetch(`${DEHUB_API}/article/${encodeURIComponent(handle)}/${encodeURIComponent(slug)}`, {
+      signal: AbortSignal.timeout(timeoutMs),
+    });
+    if (!res.ok) return null;
+    const data = await res.json();
+    return typeof data?.articleSlug === 'string' && /^[a-z0-9][a-z0-9-]{0,140}$/.test(data.articleSlug) ? data.articleSlug : null;
+  } catch {
+    return null;
+  }
+}
+
 /** Riftn Books for crawlers: the shelf, a book (cover card, description,
  *  chapter list) or a chapter's free opening, never a paid chapter's text. */
 async function booksEntityHtml(cleanPath, bookMatch) {
@@ -7867,6 +7882,20 @@ async function handleRequest(request, env, ctx) {
       Location: `${APP_URL}/app/post/${token}/${child[2].toLowerCase()}${url.search}`, 'Cache-Control': 'no-store',
     } });
     return new Response(null, { status: token === null ? 404 : 503, headers: { 'Cache-Control': 'no-store' } });
+  }
+  // A creator's own address for a post, riftn.com/<handle>/<title>. The API
+  // finds that creator's post with the title (theirs may carry a number when
+  // someone used the title first), follows old usernames after a rename, and
+  // falls back to the title alone. It answers with a 301 to the one canonical
+  // /app/post/<slug>, so search engines never see two copies. Anything it does
+  // not know falls through to the profile handling below.
+  const handlePost = pathname.match(/^\/@?([a-z0-9_.-]{1,40})\/([a-z0-9][a-z0-9-]{0,120})\/?$/i);
+  if (handlePost && ['GET', 'HEAD'].includes(request.method) && /[a-z]/i.test(handlePost[2])
+    && couldBeProfileSegment(handlePost[1].toLowerCase(), SYSTEM_ROUTES) && handlePost[2].toLowerCase() !== 'live') {
+    const target = await resolveHandlePostLink(handlePost[1], handlePost[2].toLowerCase());
+    if (target) return new Response(null, { status: 301, headers: {
+      Location: `${APP_URL}/app/post/${encodeURIComponent(target)}${url.search}`, 'Cache-Control': 'public, max-age=300',
+    } });
   }
   const liveHandle = pathname.match(/^\/@([a-z0-9_.-]{1,64})\/live\/?$/i);
   if (liveHandle && ['GET', 'HEAD'].includes(request.method)) {

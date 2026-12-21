@@ -401,6 +401,28 @@ describe('post asked for by its slug', () => {
   });
 });
 
+describe('a creator\'s own post address, /<handle>/<title>', () => {
+  it('301s to the canonical post and keeps the query', async () => {
+    upstream = (u) => u.pathname === '/api/article/moggel/bottomless-abyss'
+      ? Response.json({ result: true, tokenId: 42, articleSlug: 'bottomless-abyss-42', handle: 'moggel' })
+      : undefined;
+    for (const ua of [GOOGLEBOT, CHROME]) {
+      const res = await get('/moggel/Bottomless-Abyss?ref=x', ua);
+      expect(res.status).toBe(301);
+      expect(res.location).toBe('https://riftn.com/app/post/bottomless-abyss-42?ref=x');
+    }
+  });
+
+  it('leaves app routes and unknown titles alone', async () => {
+    upstream = (u) => u.pathname.startsWith('/api/article/') ? new Response('{}', { status: 404 }) : undefined;
+    const res = await get('/moggel/not-a-post', CHROME);
+    expect(res.location ?? '').not.toContain('/app/post/');
+    upstreamCalls.length = 0;
+    await get('/docs/terms-of-service', CHROME);
+    expect(upstreamCalls.some((c) => c.includes('/api/article/docs/'))).toBe(false);
+  });
+});
+
 describe('files that are not there', () => {
   for (const path of ['/x.pdf', '/missing.xhtml', '/.env', '/index.php', '/wp-login.php', '/ads.txt', '/sitemap-blog.xml', '/.well-known/security.txt', '/og-missing.png', '/.git/config']) {
     it(`404s ${path} for crawlers and browsers alike`, async () => {

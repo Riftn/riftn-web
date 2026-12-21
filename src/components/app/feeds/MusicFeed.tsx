@@ -60,6 +60,7 @@ import { usePersistedFeedFilter } from '@/hooks/use-persisted-feed-filter';
 import { formatCount } from '@/lib/format-count';
 import { FeedViewFilterRow } from '@/components/app/feeds/FeedViewFilterRow';
 import { useFeedViewMode, type FeedViewMode } from '@/lib/feed-view-mode';
+import { MusicVideoModeSwitch } from '@/components/app/music/MusicVideoModeSwitch';
 
 const FeedListCard = lazy(() => import('@/components/app/feeds/FeedListCard').then((m) => ({ default: m.FeedListCard })));
 const ProfileMixedGrid = lazy(() => import('@/components/app/profile/ProfileMixedGrid').then((m) => ({ default: m.ProfileMixedGrid })));
@@ -152,6 +153,7 @@ function AudioChart({ items, total, isLoading, sort, onSort }: { items: VideoIte
   const find = (id: string) => items.find(i => i.id === id) || found.items.find(i => i.id === id);
   return (
     <ChartDesk
+      compact
       searchLabel={_copy("copy.302b4ce5c73d", { defaultValue: "Audio Uploads" })}
       header={<SectionHeader icon={Disc3} title={_copy("copy.302b4ce5c73d", { defaultValue: "Audio Uploads" })} count={Math.max(total ?? 0, items.length)} />}
       sorts={[
@@ -181,6 +183,7 @@ function MusicVideoChart({ items, isLoading, sort, onSort }: { items: VideoItem[
   const find = (id: string) => items.find(i => i.id === id) || found.items.find(i => i.id === id);
   return (
     <ChartDesk
+      compact
       searchLabel={_copy("copy.ab4d6796dbbe", { defaultValue: "Music Videos" })}
       header={<SectionHeader icon={Play} title={_copy("copy.ab4d6796dbbe", { defaultValue: "Music Videos" })} />}
       sorts={MUSIC_VIDEO_CHART_SORTS}
@@ -195,7 +198,7 @@ function MusicVideoChart({ items, isLoading, sort, onSort }: { items: VideoItem[
       onSearchChange={setSearch}
       moreRows={videoRows(found.items, true)}
       isSearchingMore={found.isSearching}
-      renderSelected={id => { const item = find(id); return item ? <VideoCard key={item.id} video={item} hideActions /> : null; }}
+      renderSelected={id => { const item = find(id); return item ? <MusicVideoModeSwitch key={item.id} artwork={item.thumbnail}><VideoCard video={item} hideActions /></MusicVideoModeSwitch> : null; }}
     />
   );
 }
