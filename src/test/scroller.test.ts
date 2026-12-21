@@ -351,3 +351,16 @@ it('moves the phone overlay with its own slide and gives photo songs the player 
   expect(viewer).toContain('const phonePlayer = phoneVideo || (isMobile && photoSong)');
   expect(viewer).toContain('timeLayer={isActive && phonePlayer');
 });
+
+it('keeps one header across tab switches, with Following next to For You and Activity only on a second tap or hold', () => {
+  const feed = read('components/app/feeds/ScrollerFeed.tsx');
+  expect(feed).toContain('createPortal(header, host)');
+  expect(feed).toContain('<HeaderSlot host={host}');
+  expect(feed).not.toContain('scroller-activity-label');
+  expect(feed).not.toContain('scroller-category-track');
+  const row = feed.slice(feed.indexOf('const categories ='), feed.indexOf('const topRows ='));
+  expect(row.indexOf("filters.following")).toBeLessThan(row.indexOf("filters.forYou"));
+  expect(row.indexOf("filters.forYou")).toBeLessThan(row.indexOf('types.slice(1)'));
+  expect(feed).toContain('HOLD_MS');
+  expect(read('styles/scroller.css')).toContain('@keyframes scroller-enter-right');
+});

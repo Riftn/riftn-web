@@ -241,23 +241,23 @@ html[data-theme="scroller"] {
 .scroller-categories {
   grid-column: 1 / -1;
   display: flex;
-  justify-content: center;
+  align-items: center;
+  justify-content: safe center;
   min-width: 0;
   pointer-events: auto;
-  gap: 8px;
+  gap: 18px;
+  /* The whole row scrolls sideways; the picked tab glides to the middle. */
+  overflow-x: auto;
+  scrollbar-width: none;
+  touch-action: pan-x;
+  overscroll-behavior-x: contain;
+  padding-inline: 12px;
+  margin-inline: -12px;
+  mask-image: linear-gradient(90deg, transparent, black 14px, black calc(100% - 14px), transparent);
 }
-.scroller-categories > button { max-width: 36%; text-overflow: ellipsis; overflow: hidden; }
+.scroller-categories::-webkit-scrollbar { display: none; }
+.scroller-categories > button { flex: none; }
 .scroller-categories > .scroller-live-entry { flex: 0 0 44px; }
-.scroller-activity-label {
-  display: block;
-  font-size: 11px;
-  line-height: 15px;
-  border-radius: 12px;
-  background: rgb(0 0 0 / 48%);
-  color: white;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
 .scroller-activity {
   grid-column: 1 / -1;
   min-width: 0;
@@ -269,17 +269,6 @@ html[data-theme="scroller"] {
 }
 html[data-system-tone='light'] .scroller-activity { background: rgb(255 255 255 / 92%); color: black; }
 .scroller-activity [data-story-shelf] { margin: 0; padding: 6px; }
-.scroller-category-track {
-  display: flex;
-  min-width: 0;
-  width: 82px;
-  overflow-x: auto;
-  scrollbar-width: none;
-  scroll-snap-type: x mandatory;
-  touch-action: pan-x;
-  overscroll-behavior-x: contain;
-  mask-image: linear-gradient(90deg, transparent, black 4px, black calc(100% - 4px), transparent);
-}
 .scroller-categories button {
   background: transparent !important;
   border: 0 !important;
@@ -288,18 +277,6 @@ html[data-system-tone='light'] .scroller-activity { background: rgb(255 255 255 
   padding: 0;
   white-space: nowrap;
 }
-.scroller-category-track button {
-  flex: 0 0 100%;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  scroll-snap-align: center;
-  scroll-snap-stop: always;
-  display: grid;
-  place-items: center;
-}
-.scroller-desktop-categories .scroller-category-track { width: auto; gap: 18px; padding: 0 10px; }
-.scroller-desktop-categories .scroller-category-track button { flex: none; }
 .scroller-head.scroller-desktop-categories {
   left: calc(50% + var(--menu-width, 0px) / 2);
   width: calc(100% - var(--menu-width, 0px));
@@ -329,6 +306,18 @@ html[data-system-tone='light'] .scroller-activity { background: rgb(255 255 255 
 .scroller-head [aria-pressed] { overflow-wrap: anywhere; }
 .scroller-head [aria-pressed=true]::after {
   content: ""; position: absolute; inset: auto 0 2px; width: 26px; margin: auto; height: 2px; background: white; border-radius: 4px;
+}
+/* A new tab's slides come in from the side of the tab that was picked;
+   the header above them stays still. `translate` leaves the pager's own
+   drag transform alone. */
+html[data-scroller-enter] [data-scroller-home] [data-shorts-pager],
+html[data-scroller-enter] .ssk-stage { animation: scroller-enter-right 320ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+html[data-scroller-enter='left'] [data-scroller-home] [data-shorts-pager],
+html[data-scroller-enter='left'] .ssk-stage { animation-name: scroller-enter-left; }
+@keyframes scroller-enter-right { from { translate: 22% 0; opacity: 0; } }
+@keyframes scroller-enter-left { from { translate: -22% 0; opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  html[data-scroller-enter] :is([data-shorts-pager], .ssk-stage) { animation: none; }
 }
 /* Same layer as the viewer it stands in for, so the normal Home header and
    filter row never show through while the first slides load. */
@@ -398,13 +387,15 @@ html[data-theme="scroller"] [data-scroller-rail] > span > button {
   display: flex; align-items: center; justify-content: center;
   flex-direction: column; width: 48px; min-height: 44px; gap: 2px;
 }
-/* Phones: larger rail icons that stand out over any video, spaced evenly. */
+/* Phones: smaller rail icons packed closer, low on the screen (owner OK
+   12-21, Requests bf4f0e14). The avatar stays round. */
 @media (max-width: 767px) {
-  html[data-theme="scroller"] [data-scroller-rail] svg:not([data-lucide]) { width: 31px; height: 31px; }
+  html[data-theme="scroller"] [data-scroller-rail] svg:not([data-lucide]) { width: 25px; height: 25px; }
   html[data-theme="scroller"] [data-scroller-rail] > button,
   html[data-theme="scroller"] [data-scroller-rail] > [data-shorts-views],
-  html[data-theme="scroller"] [data-scroller-rail] > span > button { width: 56px; min-height: 52px; gap: 3px; }
-  html[data-theme="scroller"] [data-scroller-rail] .scroller-count { font-size: 13px; }
+  html[data-theme="scroller"] [data-scroller-rail] > span > button { width: 48px; min-height: 44px; gap: 2px; }
+  html[data-theme="scroller"] [data-scroller-rail] .scroller-count { font-size: 12px; }
+  html[data-theme="scroller"] [data-scroller-rail][data-scroller-compact] { gap: 4px; }
 }
 /* Keep the caption and the action rail in separate columns, even when expanded. */
 html[data-theme="scroller"] [data-scroller-stack] { padding-bottom: 14px; }
