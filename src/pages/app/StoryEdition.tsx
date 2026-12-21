@@ -1,27 +1,37 @@
-import { useMemo, useRef, useState } from 'react';
-import { scene, storyPages } from './storyPages';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { draw, edition, usePlayhead } from './storyPages';
+
+function Illustration({page,description}: {page:number;description:string}) {
+  const [still,stop] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const [take,replay] = useState(0);
+  const time = usePlayhead(true,still,page,take);
+  return <div className="relative shrink-0">
+    <svg viewBox="0 0 480 240" className="mx-auto max-h-[34dvh] w-full" role="img" aria-label={description}>
+      {draw(page,time).map((mark,i)=><path key={i} {...mark}/>)}
+    </svg>
+    <button type="button" className="absolute bottom-1 right-2 rounded-full bg-black/80 px-3 py-1 text-xs text-white" onClick={()=>{
+      if (time===1) { stop(false); replay(take+1); } else stop(true);
+    }}>{time===1?'Replay':'Skip animation'}</button>
+  </div>;
+}
 
 export function StoryEdition({ slug, paragraphs, title, size }: {slug:string; paragraphs:string[]; title:string; size:number}) {
-  const pages = useMemo(() => storyPages(paragraphs), [paragraphs]);
+  const pages = useMemo(() => edition(slug, paragraphs), [slug,paragraphs]);
   const [index, turn] = useState(0);
+  const [open,show] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
-  const s = scene(slug, pages[index] || '');
-  if (!s || !pages[index]) return null;
+  useEffect(()=>{
+    if (open) dialog.current?.showModal();
+  },[open]);
+  const page = pages[index];
+  if (!page) return null;
   return <>
-    <button type="button" className="mt-4 rounded-full px-4 py-2 text-sm" style={{background:s.sky,color:s.light}} onClick={()=>dialog.current?.showModal()}>Animated pages</button>
-    <dialog ref={dialog} aria-label={title} className="m-auto w-[min(94vw,640px)] rounded-xl p-0 backdrop:bg-black/70" style={{background:s.sky,color:s.light}}>
+    <button type="button" className="mt-4 rounded-full bg-[#183c33] px-4 py-2 text-sm text-[#ffe8bf]" onClick={()=>show(true)}>Animated pages</button>
+    <dialog ref={dialog} onClose={()=>show(false)} aria-label={title} className="m-auto w-[min(94vw,640px)] rounded-xl bg-[#183c33] p-0 text-[#ffe8bf] backdrop:bg-black/70">
       <div className="flex h-[88dvh] flex-col">
         <header className="flex items-center justify-between gap-4 px-5 py-3"><strong className="truncate">{title}</strong><button type="button" onClick={()=>dialog.current?.close()}>Close</button></header>
-        <style>{'@media(prefers-reduced-motion:no-preference){dialog[open] [data-story-art]{animation:storyArrival 3s ease-out both}}@keyframes storyArrival{from{transform:var(--arrival);opacity:.2}to{transform:none;opacity:1}}'}</style>
-        <svg key={index} aria-hidden="true" viewBox="0 0 360 130" className="max-h-[24dvh] w-full shrink-0">
-          <circle cx={s.left} cy="57" r="44" fill={s.land}/>
-          <path d={s.horizon} fill={s.land}/>
-          <g stroke={s.light} fill="none" strokeWidth="1.7" strokeLinejoin="round">
-            <path transform={'translate('+s.left+' 57)'} d={s.emblem}/>
-            <g transform={'translate('+s.x+' 60)'}><path data-story-art="" d={s.subject} style={{'--arrival':'translate('+s.dx+'px,'+s.dy+'px) rotate('+s.angle+'deg)'} as import('react').CSSProperties}/></g>
-          </g>
-        </svg>
-        <div key={'page'+index} tabIndex={0} className="flex-1 overflow-y-auto whitespace-pre-wrap break-words bg-[#faf5e8] px-6 py-5 font-serif text-[#29241e]" style={{fontSize:size,lineHeight:1.65}}>{pages[index]}</div>
+        {open && <Illustration key={index} page={index} description={page.description}/>}
+        <div key={'page'+index} tabIndex={0} className="flex-1 overflow-y-auto whitespace-pre-wrap break-words bg-[#faf5e8] px-6 py-5 font-serif text-[#29241e]" style={{fontSize:size,lineHeight:1.65}}>{page.body}</div>
         <footer className="flex items-center justify-between px-5 py-4">
           <button type="button" disabled={!index} className="disabled:opacity-40" onClick={()=>turn(index-1)}>Previous</button>
           <span aria-live="polite">{index+1} / {pages.length}</span>
