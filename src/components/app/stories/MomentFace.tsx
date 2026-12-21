@@ -30,7 +30,7 @@ export function useOpenMoments(address: string | null | undefined) {
       const ready = playable(items);
       if (!author || !ready.length) {
         refreshMomentPeeks([address]);
-        toast(t('stories.momentEnded', { defaultValue: 'That Moment has ended' }));
+        toast(t('stories.momentEnded', { defaultValue: 'That Story has ended' }));
         return;
       }
       const own = !!walletAddress && walletAddress.toLowerCase() === author.address.toLowerCase();
@@ -40,7 +40,7 @@ export function useOpenMoments(address: string | null | undefined) {
         { from: rect },
       );
     } catch {
-      toast.error(t('stories.momentOpenFailed', { defaultValue: "Couldn't open that Moment" }));
+      toast.error(t('stories.momentOpenFailed', { defaultValue: "Couldn't open that Story" }));
     } finally {
       busy.current = false;
     }
@@ -90,7 +90,7 @@ export function MomentFace({ address, children, className, name, orbit = false }
       onPointerDown={peek ? () => { downAt.current = Date.now(); held.current = false; } : undefined}
       onPointerUp={peek ? () => { held.current = Date.now() - downAt.current > HOLD_MS; } : undefined}
       onClickCapture={peek ? onClickCapture : undefined}
-      aria-label={peek ? t('stories.watchMomentsOf', { defaultValue: "Watch {{name}}'s Moments", name: name || '' }) : undefined}
+      aria-label={peek ? t('stories.watchMomentsOf', { defaultValue: "Watch {{name}}'s Stories", name: name || '' }) : undefined}
       className={cn('relative inline-flex shrink-0 align-top', peek && 'cursor-pointer', className)}
     >
       {children}

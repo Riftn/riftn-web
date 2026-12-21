@@ -6,7 +6,7 @@
     "resetTheme": "รีเซ็ตเป็นค่าเริ่มต้นของธีม"
   },
   "composerKit": {
-    "discardMoment": "ทิ้งโมเมนต์นี้ไหม?",
+    "discardMoment": "ทิ้งสตอรี่นี้หรือไม่?",
     "days": "วัน",
     "hours": "ชั่วโมง"
   },

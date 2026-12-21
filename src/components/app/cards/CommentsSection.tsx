@@ -554,6 +554,8 @@ const CommentItemBody = memo(function CommentItem({ comment, tokenId, onLike, on
     editCaret.current = null;
   }, [isEditing]);
   const [imageFullscreen, setImageFullscreen] = useState(false);
+  const [imageStart, setImageStart] = useState(0);
+  const photoGrid = comment.photoUrls && comment.photoUrls.length > 1 ? comment.photoUrls : null;
   const assistant = isAssistantAddress(comment.address);
   const picture = useSocialAvatar(assistant ? undefined : comment.address, comment.avatar);
   const avatarUrl = assistant ? ASSISTANT_AVATAR : picture;
@@ -996,20 +998,44 @@ const CommentItemBody = memo(function CommentItem({ comment, tokenId, onLike, on
             <AssetRefCards refs={commentAssetRefs} />
             {comment.imageUrl && (
               <>
+                {photoGrid ? (
+                  // Several photos sent together: one even grid of square
+                  // tiles, two across for 2 or 4, three across otherwise.
+                  <div
+                    data-comment-photo-grid={photoGrid.length}
+                    className={cn(
+                      'mt-1.5 grid w-full max-w-[300px] gap-1',
+                      photoGrid.length === 2 || photoGrid.length === 4 ? 'grid-cols-2' : 'grid-cols-3',
+                    )}
+                  >
+                    {photoGrid.map((url, index) => (
+                      <button
+                        key={`${url}-${index}`}
+                        type="button"
+                        onClick={(e) => { e.stopPropagation(); setImageStart(index); setImageFullscreen(true); }}
+                        className="block aspect-square overflow-hidden rounded-lg bg-white/[0.04] cursor-zoom-in"
+                        aria-label={i18n.t('comments.imageAlt')}
+                      >
+                        <img src={url} alt="" className="block h-full w-full object-cover" loading="lazy" decoding="async" />
+                      </button>
+                    ))}
+                  </div>
+                ) : (
                 <img
                   src={comment.imageUrl}
                   alt={i18n.t('comments.imageAlt')}
                   className="mt-1.5 rounded-lg max-w-[240px] max-h-[200px] object-contain cursor-zoom-in"
-                  onClick={() => setImageFullscreen(true)}
+                  onClick={() => { setImageStart(0); setImageFullscreen(true); }}
                   loading="lazy"
                 />
+                )}
                 {/* The app's own viewer rather than a new browser tab: it
                     portals to the body, so it covers the whole page even from
                     inside the comments drawer, and closing it returns to the
                     thread instead of a tab showing a bare image URL. */}
                 <FullscreenImageViewerLazy
-                  images={[comment.imageUrl]}
-                  initialIndex={0}
+                  images={photoGrid ?? [comment.imageUrl]}
+                  initialIndex={imageStart}
                   isOpen={imageFullscreen}
                   onClose={() => setImageFullscreen(false)}
                 />

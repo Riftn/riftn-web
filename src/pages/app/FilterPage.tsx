@@ -70,7 +70,7 @@ export default function FilterPage() {
   const by = filter.author.username ? `@${filter.author.username}` : filter.author.displayName || t('madeFilters.someone', { defaultValue: 'someone' });
   const face = CALL_FACE_FILTERS.find(choice => choice.id === filter.face && choice.id !== 'none');
   const title = t('madeFilters.metaTitle', { name: filter.name, by, defaultValue: '{{name}}: a filter by {{by}} on Riftn' });
-  const description = t('madeFilters.metaDescription', { name: filter.name, defaultValue: 'Try the {{name}} filter on your Moments, or make and share your own filter on Riftn.' });
+  const description = t('madeFilters.metaDescription', { name: filter.name, defaultValue: 'Try the {{name}} filter on your Stories, or make and share your own filter on Riftn.' });
 
   const useInMoment = () => {
     const go = () => { setPendingFilter(filter); openCreator(); };
@@ -128,14 +128,14 @@ export default function FilterPage() {
                 <p className="text-[13px] text-red-300">{t('madeFilters.hiddenNote', { defaultValue: 'Hidden after reports while it is looked at. Only you can see it.' })}</p>
               )}
               <p className="text-[14px] leading-snug opacity-80">
-                {t('madeFilters.pageBody', { defaultValue: 'Use it on a photo or video Moment. Photos get the whole look; videos get the wash, edges and frame.' })}
+                {t('madeFilters.pageBody', { defaultValue: 'Use it on a photo or video Story. Photos get the whole look; videos get the wash, edges and frame.' })}
               </p>
               {face && (
                 <p className="text-[14px] leading-snug opacity-80">
                   {t('madeFilters.facePropNote', { prop: t(face.labelKey, face.label), defaultValue: 'Comes with a face prop ({{prop}}) that follows your face on video calls.' })}
                 </p>
               )}
-              <KitButton onClick={useInMoment}>{t('madeFilters.useInMoment', { defaultValue: 'Use in a Moment' })}</KitButton>
+              <KitButton onClick={useInMoment}>{t('madeFilters.useInMoment', { defaultValue: 'Use in a Story' })}</KitButton>
               <KitButton variant="quiet" onClick={() => void copyFilterLink(filter, t)}>{t('madeFilters.share', { defaultValue: 'Share' })}</KitButton>
               {filter.mine ? (
                 <button type="button" data-kit-button="quiet" className="text-red-300" disabled={busy} onClick={() => void remove()}>

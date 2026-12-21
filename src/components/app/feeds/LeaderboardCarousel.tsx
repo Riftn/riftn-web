@@ -123,7 +123,7 @@ export const LeaderboardCarousel = memo(function LeaderboardCarousel() {
   const { data, isLoading, isError } = useQuery({
     queryKey: ['leaderboard', 'holdings', 'all'],
     queryFn: () => getLeaderboard('holdings', 'all'),
-    staleTime: 60 * 60 * 1000,
+    staleTime: 5 * 60 * 1000,
     gcTime: 2 * 60 * 60 * 1000,
     refetchOnMount: false,
   });

@@ -671,9 +671,11 @@ async function computeSnapshotDelta(
     }
 
     // ── Current values ──
-    // Today's snapshot (API totals, pool stake included) when it exists;
-    // otherwise raw chain + pool stake for holdings, or the API row itself.
-    const todaySnap = await fetchSnapshotDay(supabase, todayStr(), snapshotField);
+    // Holdings: today's snapshot (API totals, pool stake included) when it
+    // exists, otherwise raw chain + pool stake. Every other board reads the
+    // API row it was just given: those boards are rebuilt every hour, and
+    // today's snapshot is frozen at the first run of the day.
+    const todaySnap = isHoldings ? await fetchSnapshotDay(supabase, todayStr(), snapshotField) : new Map<string, number>();
     let currentMap: Map<string, number> | null = null;
     let currentFromChain = false;
     if (todaySnap.size > 0) {

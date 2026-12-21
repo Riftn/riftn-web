@@ -39,7 +39,7 @@ export default function FiltersPage() {
     <div className="min-h-screen">
       <SEOHead
         title={t('madeFilters.listMetaTitle', { defaultValue: 'Filters people made | Riftn' })}
-        description={t('madeFilters.listMetaDescription', { defaultValue: 'Make your own filter for an event, a brand or just for fun, share the link, and use filters other people made on your Moments and video calls.' })}
+        description={t('madeFilters.listMetaDescription', { defaultValue: 'Make your own filter for an event, a brand or just for fun, share the link, and use filters other people made on your Stories and video calls.' })}
         url="https://riftn.com/filters"
         image="https://riftn.com/og/filters.jpg"
       />
@@ -52,7 +52,7 @@ export default function FiltersPage() {
       <PageBody measure className="mx-auto">
         <PageSection>
           <p className="text-[14px] leading-snug opacity-80 mb-3">
-            {t('madeFilters.listIntro', { defaultValue: 'To make one, start a Moment, tap Effects, then Make a filter. Every filter gets its own link to share.' })}
+            {t('madeFilters.listIntro', { defaultValue: 'To make one, start a Story, tap Effects, then Make a filter. Every filter gets its own link to share.' })}
           </p>
           <KitButton onClick={make}>{t('madeFilters.make', { defaultValue: 'Make a filter' })}</KitButton>
         </PageSection>
@@ -76,7 +76,7 @@ export default function FiltersPage() {
           </div>
         </PageSection>
         {query.isSuccess && !items.length ? (
-          <PageEmpty icon="wand" title={t('madeFilters.none', { defaultValue: 'No filters yet' })} body={t('madeFilters.noneBody', { defaultValue: 'Be the first: make one in a Moment.' })} />
+          <PageEmpty icon="wand" title={t('madeFilters.none', { defaultValue: 'No filters yet' })} body={t('madeFilters.noneBody', { defaultValue: 'Be the first: make one in a Story.' })} />
         ) : (
           <div className="grid grid-cols-2 gap-3 px-3 pb-6 sm:grid-cols-3">
             {items.map(filter => (

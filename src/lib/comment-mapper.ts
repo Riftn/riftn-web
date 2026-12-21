@@ -29,6 +29,11 @@ export interface Comment {
   avatar?: string;
   text: string;
   imageUrl?: string;
+  /**
+   * Every photo the comment was sent with, when it was more than one
+   * (imageUrl is the first). Drawn as one grid instead of a stack of rows.
+   */
+  photoUrls?: string[];
   /** A video clip attached with the paperclip. */
   videoUrl?: string;
   likes: number;

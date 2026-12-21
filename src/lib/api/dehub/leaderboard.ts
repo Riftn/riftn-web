@@ -148,24 +148,37 @@ export async function getLeaderboard(
     }
     return { ...board, result: { byWalletBalance: rows.filter(row => visible.has(row.account.toLowerCase())) } };
   }
-  const cached = sort === 'followers' ? null : await fetchCache();
-  if (cached) return cached;
-
-  // For non-"all" periods, the API doesn't support period filtering
-  // so return empty rather than incorrect all-time data
-  if (period !== 'all') {
-    console.warn(`[Leaderboard] Cache unavailable for period="${period}", returning empty (API has no period support)`);
-    return { result: { byWalletBalance: [] }, hasHistoricalData: false };
+  // All-time boards come straight from the API, which recomputes each board
+  // at most once a minute. The `leaderboard_cache` copy is only rebuilt once
+  // a day, so reading it first showed a board up to a day old. It stays as
+  // the fallback when the API is down, and as the only source of the
+  // day/week/month/year boards (the API has no period support).
+  if (period === 'all') {
+    try {
+      return await fetchLiveBoard(sort);
+    } catch (liveError) {
+      console.warn('[Leaderboard] Live board unavailable, using the cache:', liveError);
+      const cached = sort === 'followers' ? null : await fetchCache();
+      if (cached) return cached;
+      throw liveError;
+    }
   }
 
-  // Fall back to direct API call (only for "all" period)
-  const params: Record<string, string> = { sort };
-  const raw = await apiCall<any>('/api/leaderboard', { params });
+  const cached = await fetchCache();
+  if (cached) return cached;
+  // Return empty rather than all-time data dressed as a period board.
+  console.warn(`[Leaderboard] Cache unavailable for period="${period}", returning empty (API has no period support)`);
+  return { result: { byWalletBalance: [] }, hasHistoricalData: false };
+}
+
+async function fetchLiveBoard(sort: LeaderboardSortMode): Promise<LeaderboardResponse> {
+  const raw = await apiCall<any>('/api/leaderboard', { params: { sort } });
   const entries = Array.isArray(raw?.result)
     ? raw.result
     : Array.isArray(raw?.result?.byWalletBalance)
       ? raw.result.byWalletBalance
-      : Array.isArray(raw) ? raw : [];
+      : Array.isArray(raw) ? raw : null;
+  if (!entries) throw new Error('Leaderboard response had no rows');
   return {
     result: { byWalletBalance: entries },
     hasHistoricalData: true,

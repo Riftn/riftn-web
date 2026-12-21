@@ -6,7 +6,7 @@
     "resetTheme": "Palauta teeman oletus"
   },
   "composerKit": {
-    "discardMoment": "Hylätäänkö tämä hetki?",
+    "discardMoment": "Poistetaanko tämä tarina?",
     "days": "Päivät",
     "hours": "Tunnit"
   },

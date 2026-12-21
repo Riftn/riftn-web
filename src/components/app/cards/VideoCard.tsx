@@ -202,6 +202,8 @@ import { useBlankPoster, BLANK_PROBE_WIDTH } from '@/hooks/use-blank-poster';
 import { useMediaAspect, getMeasuredMediaAspect, rememberPosterAspect, rememberVideoAspect, isWideVideoPost, fitReplayPoster, DEFAULT_ASPECT, THIN_MIN_RATIO } from '@/hooks/use-media-aspect';
 import { fitPortraitStream, useFeedFrameAspect } from '@/hooks/use-feed-frame-aspect';
 import { FEED_VIDEO_MIN_ASPECT, useFeedVideoShape } from '@/lib/feed-video-shape';
+import { WatchDiscussion } from '@/components/app/post-stage/WatchDiscussion';
+import { LiveWatchPanelContext } from '@/components/app/live/live-viewer-actions';
 import { useWideVideoMode, WIDE_RAILS_MAX_ASPECT } from '@/lib/wide-video-mode';
 import { useIsDesktopViewport } from '@/hooks/use-is-desktop';
 import { WideAmbientFill } from '@/components/app/video/WideAmbientFill';
@@ -1863,15 +1865,38 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, inlineP
   // The size preference sets the preview frame independently of the clip.
   const feedVideoShape = useFeedVideoShape();
   const showWholePhoneVideo = isPhone && !video.isAudio && !video.isLivePost && (measuredAspect < 1 || feedVideoShape !== 'original');
-  const streamFit = desktopStream && desktopFeedHug && !postPage
+  // Desktop feed: a tall clip, live or replay gets the post page layout,
+  // the picture at feed height with its comments or chat beside it, instead
+  // of a narrow frame and empty space. The post page's WatchDiscussion and
+  // watch-post.css place both.
+  const inMasonryColumn = useInMasonryColumn();
+  const watchClip = resolvedVideoAspect ?? measuredAspect;
+  const feedWatch = !postPage && !onPostPlayback && !onOpenComments && isDesktopViewport && desktopFeedHug
+    && !inMasonryColumn && !stage && !hideActions && !video.isAd && watchClip > 0 && watchClip < 1;
+  const streamFit = desktopStream && desktopFeedHug && !postPage && !feedWatch
     ? fitPortraitStream(mediaAspect, measuredAspect)
     : null;
-  const pictureAspect = streamFit?.aspect ?? mediaAspect;
+  const pictureAspect = feedWatch ? watchClip : streamFit?.aspect ?? mediaAspect;
+  // The room joins once the card comes near the screen and stays mounted, so
+  // a half-written comment survives scrolling. Comment focuses its box.
+  const [feedRoomClosed, setFeedRoomClosed] = useState(false);
+  const [feedRoomSeen, setFeedRoomSeen] = useState(false);
+  if (feedWatch && nearViewport && !feedRoomSeen) setFeedRoomSeen(true);
+  const feedRoomMounted = feedWatch && feedRoomSeen;
+  useEffect(() => {
+    if (!feedWatch || !showComments) return;
+    setShowComments(false);
+    setFeedRoomClosed(false);
+    requestAnimationFrame(() => scrubEventRef.current
+      ?.querySelector<HTMLTextAreaElement>('[data-watch-discussion] textarea')
+      ?.focus({ preventScroll: true }));
+  }, [feedWatch, showComments]);
   const portraitStream = desktopStream && pictureAspect < 1;
   // A feed shape preference may crop a preview. An opened square or wide
   // clip keeps its own ratio and fits inside the height cap on short screens.
   const wholeInlineVideo = inlinePostCard && cropFeedVideo && !video.isLivePost && !video.isAd && mediaAspect >= 1;
   const feedFrameAspect = wholeInlineVideo ? mediaAspect
+    : feedWatch ? watchClip
     : portraitStream ? pictureAspect : Math.max(mediaAspect, FEED_VIDEO_MIN_ASPECT[feedVideoShape]);
   const pictureWidth = (streamFit?.widthFraction ?? 1) * 100;
 
@@ -1880,13 +1905,12 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, inlineP
   // width with the blurred picture beside it; rails hug the picture between
   // two glass pills, and only where there is room beside it.
   const wideVideoMode = useWideVideoMode();
-  const inMasonryColumn = useInMasonryColumn();
   const wideViewport = isDesktopViewport && !isPhone && !inMasonryColumn;
   // Worked out as if the player were inline, so going full screen does not
   // change which layout the card is in underneath.
   const wideSlot = wideViewport && !video.isAudio && !stage && !hideActions
     && !(video.isLivePost && video.isLiveNow) && ((!isPhone && !isImmersive) || (isImmersive && !showComments));
-  const wideEligible = wideSlot && !isFullscreen;
+  const wideEligible = wideSlot && !isFullscreen && !feedWatch;
   const wideAmbient = wideEligible && !portraitStream && wideVideoMode === 'ambient';
   // The row and its panel stay mounted while the player is full screen: the
   // panel keeps a half-written comment and the page keeps its height, so
@@ -1930,7 +1954,7 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, inlineP
   const fillVideo = fitsPost(intrinsicAspect ?? video.storedAspect);
   const fillPoster = fitsPost(posterShape && posterShape.url === thumbnail ? posterShape.ratio : getMeasuredMediaAspect(thumbnail));
   // The base poster, loading effects and moving picture share the same fit.
-  const fillPreview = cropFeedVideo && (!postPage || inlinePostCard) && !video.isLivePost && !video.isAd;
+  const fillPreview = cropFeedVideo && (!postPage || inlinePostCard) && !video.isLivePost && !video.isAd && !feedWatch;
   const letterboxedFeed = !fillPreview && !isFullscreen && !isImmersive && !video.isAudio && !wideCentered
     && (desktopFeedHug || showWholePhoneVideo) && feedFrameAspect > mediaAspect * 1.02;
   const pictureFit = wholeInlineVideo ? 'object-contain'
@@ -2737,6 +2761,8 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, inlineP
         }
       }}
       data-tablet-portrait={tabletPortrait || undefined}
+      data-watch-body={feedWatch || undefined}
+      data-watch-feed={feedWatch || undefined}
       style={tabletPortrait ? { ['--tablet-video-width' as string]: `min(44%, calc(65svh * ${mediaAspect.toFixed(4)}))` } : undefined}
     >
       {!isImmersive && !hideActions && !stage && !postPage && <FeedRepostedLine tokenId={videoTokenId} repostCount={video.repostCount} />}
@@ -2790,6 +2816,33 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, inlineP
           postHeadSlot,
         )}
 
+        {feedWatch && (
+          <WatchDiscussion open={!feedRoomClosed} streamKey={video.isLivePost ? `video:${video.id}` : undefined} inlineOnly
+            label={video.isLivePost ? t("copy.c4ea7311107b", "Live Chat") : t('postInfo.comments')}>
+            {feedRoomMounted && (video.isLivePost ? (
+              <Suspense fallback={null}>
+                <LiveAudienceProfileContext.Provider value={openAudienceProfile}>
+                  <LiveWatchPanelContext.Provider value={true}>
+                    <LivePostChat tokenId={video.id} streamId={video.liveStreamId} isOffline={!video.isLiveNow} />
+                  </LiveWatchPanelContext.Provider>
+                </LiveAudienceProfileContext.Provider>
+              </Suspense>
+            ) : (
+              <CommentsWrapper
+                open={!feedRoomClosed}
+                onOpenChange={open => setFeedRoomClosed(!open)}
+                watchPanel
+                forceInline
+                tokenId={video.id}
+                commentsDisabled={!!(video as { commentsDisabled?: boolean }).commentsDisabled}
+                replyPolicy={video.replyPolicy}
+                forKids={!!video.forKids}
+                knownCount={video.commentCount}
+              />
+            ))}
+          </WatchDiscussion>
+        )}
+
         {/* Video Player / Thumbnail. On desktop it sits in a row that holds the
             wide-screen rails when they are on (display: contents otherwise, so
             nothing else sees the wrapper). Phones never get the wrapper: their
@@ -2832,7 +2885,7 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, inlineP
         data-media-frame-key={!postPage && !isImmersive && !isFullscreen ? `video:${video.id}` : undefined}
         data-media-frame-measured={resolvedVideoAspect == null ? undefined : measuredAspect}
         data-audio-frame={video.isAudio || undefined}
-        data-watch-aspect={onPostPlayback && splitControls && !isFullscreen ? mediaAspect : undefined}
+        data-watch-aspect={feedWatch && !isFullscreen ? watchClip : onPostPlayback && splitControls && !isFullscreen ? mediaAspect : undefined}
         data-video-pointer-hidden={(isFullscreen && overlayControls && !controlsVisible) || undefined}
         data-no-navigate
         data-feed-video-frame={cropFeedVideo || undefined}
@@ -2877,6 +2930,14 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, inlineP
                     maxHeight: FEED_PREVIEW_MAX_HEIGHT,
                     marginLeft: 0,
                     marginRight: 'auto',
+                  }
+              : feedWatch
+                ? {
+                    // Same frame as the post page: full width, the picture
+                    // and the discussion share it (watch-post.css).
+                    aspectRatio: watchClip,
+                    width: '100%',
+                    maxHeight: DESKTOP_FEED_MAX_HEIGHT,
                   }
               : desktopFeedHug
                 ? {
@@ -2932,7 +2993,7 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, inlineP
         onFocus={() => setIsFocused(true)}
         onBlur={() => setIsFocused(false)}
       >
-        <div data-video-picture className={splitControls ? "absolute inset-x-0 top-0 bottom-[47px]" : "contents"}>
+        <div data-video-picture className={splitControls ? "absolute inset-x-0 top-0 bottom-[47px]" : feedWatch && !isFullscreen ? "absolute inset-0" : "contents"}>
         {!postPage && !isImmersive && !isFullscreen && !hideActions && !video.isAudio && !isContentGated && !liveFeedPreview && (
           <div ref={tapLayer} aria-hidden="true" className="pointer-events-none absolute inset-0 z-30 overflow-hidden" />
         )}
@@ -3463,7 +3524,7 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, inlineP
             from the centered Play button; seeking enables once the length is
             known. Audio posts and live streams own their transport. */}
         {!feedPreview && !video.isAudio && !(video.isLivePost && (video.isLiveNow || !video.videoUrl)) && (
-          <div data-video-controls data-video-control-strip={splitControls || undefined} data-strip-idle={(splitControls && isPlaying && !showControls && !subsMenuOpen && !volumeOpen) || undefined} data-no-swipe data-controls-hidden={!controlsVisible ? "true" : undefined} data-video-scrubber={bareControls ? 'line' : undefined} className={cn("absolute bottom-0 left-0 right-0 z-10", bareControls ? "pb-1.5" : "px-2 pb-3 pt-6 bg-gradient-to-t from-black/80 to-transparent", bareControls && overlayControls && "pt-8 bg-gradient-to-t from-black/60 to-transparent")}>
+          <div data-video-controls data-video-control-strip={splitControls || (feedWatch && !isFullscreen) || undefined} data-strip-idle={(splitControls && isPlaying && !showControls && !subsMenuOpen && !volumeOpen) || undefined} data-no-swipe data-controls-hidden={!controlsVisible ? "true" : undefined} data-video-scrubber={bareControls ? 'line' : undefined} className={cn("absolute bottom-0 left-0 right-0 z-10", bareControls ? "pb-1.5" : "px-2 pb-3 pt-6 bg-gradient-to-t from-black/80 to-transparent", bareControls && overlayControls && "pt-8 bg-gradient-to-t from-black/60 to-transparent")}>
 
             {bareControls && <div data-video-scrub-surface className="absolute bottom-0 left-0 right-0 h-16 touch-pan-y" />}
 
@@ -3933,7 +3994,7 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, inlineP
 
             {/* Comments — drawer in immersive mode (video shrinks to make room),
                 inline bento expansion in the feed. */}
-            {!onOpenComments && video.isLivePost ? (
+            {feedWatch ? null : !onOpenComments && video.isLivePost ? (
               /* A live post keeps one conversation: its chat room, the one the
                  post page, the feed's live card and the app all join. This
                  card still opened the comments drawer for a live post, so a

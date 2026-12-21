@@ -183,28 +183,8 @@ function launchPoint(lane: HTMLElement | null): FountainLane {
   // Another card's button further down the feed is not this live's.
   const near = best as { x: number; y: number; d: number } | null;
   const from = !near || near.d > 520 || near.y < box.top ? fallback : { w, h, fromX: near.x - box.left, fromY: near.y - box.top };
-  return { ...from, ...likeCounter(box) };
-}
-
-/**
- * The like counter the reactions are pulled into: the one in this live's top
- * row, above the lane. None on screen (a feed card, the desktop player) and
- * the reactions climb and fade as before.
- */
-function likeCounter(box: DOMRect): { toX?: number; toY?: number } {
-  let best: { x: number; y: number; d: number } | null = null;
-  document.querySelectorAll<HTMLElement>('[data-live-likes]').forEach(chip => {
-    const r = chip.getBoundingClientRect();
-    if (!r.width || !r.height) return;
-    const x = r.left + 10;
-    const y = r.top + r.height / 2;
-    const d = Math.hypot(x - box.left, y - box.top);
-    if (y < box.top && (!best || d < best.d)) best = { x, y, d };
-  });
-  const chip = best as { x: number; y: number; d: number } | null;
-  // Another live's counter, a screen away, is not this one's.
-  if (!chip || chip.d > 1100) return {};
-  return { toX: chip.x - box.left, toY: chip.y - box.top };
+  // They drift up the side and fade there; the counter ticks on its own.
+  return from;
 }
 
 /** Frames sampled from fountainPose per climb; the browser eases between them. */
@@ -230,8 +210,11 @@ function ReactionParticleView({ item, lane, still }: { item: ReactionParticle; l
     const frames: Keyframe[] = [];
     for (let i = 0; i <= POSE_FRAMES; i++) {
       const pose = fountainPose(seed, own, i / POSE_FRAMES, from);
+      // Reduced motion (Windows with animation effects off, for one) still
+      // floats: the climb is the point of a reaction. It only drops the
+      // tilt and the swell.
       frames.push(still
-        ? { opacity: pose.opacity, transform: `translate3d(${left.toFixed(2)}px, ${(top - 24).toFixed(2)}px, 0)` }
+        ? { opacity: pose.opacity, transform: `translate3d(${(left + pose.x).toFixed(2)}px, ${(top + pose.y).toFixed(2)}px, 0)` }
         : {
             opacity: pose.opacity,
             transform: `translate3d(${(left + pose.x).toFixed(2)}px, ${(top + pose.y).toFixed(2)}px, 0) rotate(${pose.rotate.toFixed(2)}deg) scale(${pose.scale.toFixed(4)})`,
@@ -275,7 +258,7 @@ function ValueTag({ item, size, lane, still }: { item: ReactionParticle; size: n
       frames.push({
         opacity: pose.opacity,
         transform: still
-          ? `translate3d(${left.toFixed(2)}px, ${(top - 24).toFixed(2)}px, 0) translate(-50%, -50%)`
+          ? `translate3d(${(left + pose.x).toFixed(2)}px, ${(top + pose.y).toFixed(2)}px, 0) translate(-50%, -50%)`
           : `translate3d(${(left + pose.x).toFixed(2)}px, ${(top + pose.y).toFixed(2)}px, 0) translate(-50%, -50%) scale(${(0.72 + 0.28 * Math.min(1, pose.scale)).toFixed(4)})`,
       });
     }

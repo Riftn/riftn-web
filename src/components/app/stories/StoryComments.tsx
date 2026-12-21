@@ -184,7 +184,7 @@ export function StoryComments({ item, signedIn, onOpen, onClose, onSignIn, onCou
         </div>
         </>
       ) : (
-        <p className="mt-2 text-[13px] opacity-60">{t('stories.commentsOff', { defaultValue: 'Comments are off for this moment' })}</p>
+        <p className="mt-2 text-[13px] opacity-60">{t('stories.commentsOff', { defaultValue: 'Comments are off for this story' })}</p>
       )}
     </div>
   );

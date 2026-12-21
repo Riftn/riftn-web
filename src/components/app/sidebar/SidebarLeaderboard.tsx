@@ -67,13 +67,15 @@ const PeriodList = memo(function PeriodList({ period, isActive }: { period: Peri
   const { data, isError } = useQuery({
     queryKey: holdingsKey(apiPeriod),
     queryFn: () => getLeaderboard('holdings', apiPeriod),
-    staleTime: 60 * 60 * 1000,
+    // The all-time board is live from the API (rebuilt once a minute); the
+    // period boards are a daily cache row.
+    staleTime: isTimeDelta ? 60 * 60 * 1000 : 5 * 60 * 1000,
     gcTime: 2 * 60 * 60 * 1000,
     retry: 1,
     refetchOnMount: false,
     // Only the visible period fetches — all periods used to fire at boot and
     // compete with the feed request on one connection (LCP audit 7/14). Switching
-    // periods fetches on demand; the 1h staleTime keeps revisits instant.
+    // periods fetches on demand; the staleTime keeps revisits instant.
     enabled: isActive,
   });
 

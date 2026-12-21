@@ -19,7 +19,7 @@ import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
-import { ChevronLeft, ChevronRight, Eye, Heart, Link2, Loader2, Repeat2, Star, Volume2, VolumeX, Wand2 } from 'lucide-react';
+import { ArrowRight, ChevronLeft, ChevronRight, Eye, EyeOff, Gamepad2, Heart, Link2, Loader2, Mic, Play, Repeat2, Star, Volume2, VolumeX, Wand2 } from 'lucide-react';
 import Close from '@/components/ui/cut-icons/close';
 import MoreVertical from '@/components/ui/cut-icons/morevertical';
 import Plus from '@/components/ui/cut-icons/add';
@@ -58,8 +58,12 @@ import Languages from '@/components/ui/cut-icons/language';
 import { toggleFollowFor } from '@/hooks/use-follow';
 import '@/styles/live-audience.css';
 import { MomentComment, MomentHeart, MomentShare } from './moment-icons';
+import { ActivityPage } from './ActivityPage';
+import { hideLabel, playLabel } from './activity-play';
+import { setActivityItemsHidden } from '@/lib/activity-shelf-preferences';
 import '@/styles/stories.css';
 import { lockBodyScroll } from '@/lib/body-scroll-lock';
+import { colors as activityColors } from './activity';
 import { personName } from '@/lib/person-name';
 import { setMediaMuted, useMediaMuted } from '@/lib/video-preferences';
 
@@ -331,7 +335,7 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
       items: e.items.map(it => it.id === item.id ? { ...it, viewed: true } : it),
       seen: e.items.every(it => it.id === item.id || it.viewed),
     }));
-    markStoryViewed(item.id).catch(() => {});
+    if (!item.activity) markStoryViewed(item.id).catch(() => {});
   }, [item, loaded, own, isAuthenticated, authorIdx]);
 
   // ── The clock ─────────────────────────────────────────────────────
@@ -463,6 +467,7 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
     setDrag(null);
     if (Math.abs(dy) > Math.abs(dx) && Math.abs(dy) > 90) {
       if (dy > 0) close();
+      else if (item?.activity) item.activity.main.run();
       else if (own) setSheet('viewers');
       return;
     }
@@ -519,7 +524,7 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
     setSending(true);
     const input = replyInput.current;
     try {
-      const outcome = await sendStoryReply(item, text, t('stories.repliedToYourMoment', { defaultValue: 'Replied to your moment' }));
+      const outcome = await sendStoryReply(item, text, t('stories.repliedToYourMoment', { defaultValue: 'Replied to your story' }));
       if (outcome === 'paid-chat') {
         toast(t('stories.paidChat', { defaultValue: 'This person charges for messages. Open the chat to send it.' }));
       } else {
@@ -547,7 +552,7 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
       setEntries(list => list.map((e, i) => (i === authorIdx ? { ...e, items: remaining } : e)));
       setItemIdx(i => Math.min(i, remaining.length - 1));
       setSheet(null);
-      toast.success(t('stories.deleted', { defaultValue: 'Moment deleted' }));
+      toast.success(t('stories.deleted', { defaultValue: 'Story deleted' }));
     } catch {
       toast.error(t('stories.deleteFailed', { defaultValue: "Couldn't delete it. Try again." }));
     }
@@ -576,7 +581,7 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
       .then(result => {
         if (!result?.status) throw new Error('mute failed');
         changedRef.current = true;
-        toast.success(t('stories.mutedToast', { defaultValue: "Muted. You won't see their Moments or posts." }));
+        toast.success(t('stories.mutedToast', { defaultValue: "Muted. You won't see their Stories or posts." }));
         goAuthor(1);
       })
       .catch(() => toast.error(t('common.tryAgain', { defaultValue: 'Try again' })));
@@ -637,6 +642,23 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
     });
   };
 
+  // "Hide live", "Hide story"...: the same hide as the row's menu, and on to the next page.
+  const hideCurrent = (ids: string[]) => {
+    setActivityItemsHidden(ids, true);
+    setSheet(null);
+    const gone = entries[authorIdx]?.items[itemIdx]?.id;
+    const left = entries.map(e => ({ ...e, items: e.items.filter(it => it.id !== gone) }));
+    if (!left[authorIdx]?.items.length) {
+      const rest = left.filter(e => e.items.length > 0);
+      if (!rest.length) return close();
+      setEntries(rest);
+      setAuthorIdx(Math.min(authorIdx, rest.length - 1));
+      setItemIdx(0);
+      return;
+    }
+    setEntries(left);
+    setItemIdx(Math.min(itemIdx, left[authorIdx].items.length - 1));
+  };
   if (!entry || !item) return null;
   const a = entry.author;
   const shareable = item.shareable && Date.parse(item.expiresAt) > Date.now();
@@ -668,7 +690,7 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
       dismissSheet();
       toast.success(t('stories.linkCopied', { defaultValue: 'Link copied' }));
     } catch {
-      toast.error(t('stories.copyLinkFailed', { defaultValue: "Couldn't copy the moment link." }));
+      toast.error(t('stories.copyLinkFailed', { defaultValue: "Couldn't copy the story link." }));
     }
   };
   const shareOutside = async () => {
@@ -697,7 +719,7 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
         { item: 0 },
       );
     } catch {
-      if (originalRequest.current === request) toast.error(t('stories.originalUnavailable', { defaultValue: 'The original moment is no longer available.' }));
+      if (originalRequest.current === request) toast.error(t('stories.originalUnavailable', { defaultValue: 'The original story is no longer available.' }));
     } finally {
       if (originalRequest.current === request) {
         originalRequest.current = null;
@@ -829,6 +851,8 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
                 {boxedPhoto && mentionTargets}
               </SharedMomentCard>
             </>
+          ) : item.activity ? (
+            <ActivityPage play={item.activity} cover={item.posterUrl} author={a} face={face} muted={muted} onReady={setLoaded} />
           ) : media}
           {item.overlayUrl && <img data-sv-media src={item.overlayUrl} alt="" draggable={false} style={{ pointerEvents: 'none' }} />}
           {item.song && (
@@ -888,6 +912,12 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
           </span>
           <button type="button" data-sv-who onClick={() => openProfile(a.address)}>
             <b>{own ? t('stories.yourDay', { defaultValue: 'Your day' }) : nameOf(a)}</b>
+            {item.activity ? (
+              <small>
+                <span data-sv-activity-chip style={{ '--activity-dark': activityColors[item.activity.kind][0] } as React.CSSProperties}>{playLabel(item.activity.kind, t)}</span>
+                {item.activity.detail ? ` · ${item.activity.detail}` : ''}
+              </small>
+            ) : (
             <small>
               {/* Other languages bring their own "ago" ("9 sa. önce"); "now" never takes one. */}
               {/* From a day on, "1 day ago", "2 days ago": an archived moment never reads "30h ago". */}
@@ -901,13 +931,14 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
                 <span data-sv-close-friends> <Star className="inline size-3 -mt-px" fill="currentColor" aria-hidden /> {t('stories.closeFriends', { defaultValue: 'Close friends' })}</span>
               ) : null}
             </small>
+            )}
           </button>
-          {(item.type === 'video' && !item.muted) || item.song ? (
+          {(item.type === 'video' && !item.muted) || item.song || item.activity?.live ? (
             <button type="button" data-sv-icon onClick={toggleMuted} aria-label={muted ? t('stages.unmute', { defaultValue: 'Unmute' }) : t('stages.mute', { defaultValue: 'Mute' })}>
               {muted ? <VolumeX className="w-[18px] h-[18px]" /> : <Volume2 className="w-[18px] h-[18px]" />}
             </button>
           ) : null}
-          <button ref={moreButtonRef} type="button" data-sv-icon onClick={() => setSheet('more')} aria-label={t('stories.moreActions', { defaultValue: 'Moment options' })} aria-expanded={sheet === 'more'}>
+          <button ref={moreButtonRef} type="button" data-sv-icon onClick={() => setSheet('more')} aria-label={t('stories.moreActions', { defaultValue: 'Story options' })} aria-expanded={sheet === 'more'}>
             <MoreVertical className="w-5 h-5" />
           </button>
           <button ref={closeButtonRef} type="button" data-sv-icon onClick={close} aria-label={t('common.close', { defaultValue: 'Close' })}>
@@ -917,9 +948,11 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
 
         {/* Status on one line, text on the picture like the live pills. */}
         <div data-sv-status>
-          <span data-sv-pill>
-            <span data-sv-tag>{t('stories.momentTag', { defaultValue: 'MOMENT' })}</span>
-          </span>
+          {!item.activity && (
+            <span data-sv-pill>
+              <span data-sv-tag>{t('stories.momentTag', { defaultValue: 'STORY' })}</span>
+            </span>
+          )}
           {own && (
             <button type="button" data-sv-pill data-sv-viewers-trigger onClick={() => setSheet('viewers')} aria-label={t('stories.whoWatched', { defaultValue: 'Who watched' })}>
               <Eye className="w-3.5 h-3.5" />
@@ -947,7 +980,7 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
             {item.remixSourceId && (
               <button type="button" data-sv-original data-st-dark-glass onClick={openOriginal} disabled={openingOriginal}>
                 <Repeat2 className="w-4 h-4" />
-                {t('stories.watchOriginal', { defaultValue: 'Watch original moment' })}
+                {t('stories.watchOriginal', { defaultValue: 'Watch original story' })}
               </button>
             )}
             {item.caption && <MomentCaption key={item.id} text={item.caption} publicContent={item.shareable === true} />}
@@ -961,6 +994,14 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
         </div>
 
 
+        {item.activity ? (
+          <div data-sv-reply style={sheet ? { visibility: 'hidden' } : undefined}>
+            <button type="button" data-sv-cta onClick={item.activity.main.run}>
+              {CTA_ICONS[item.activity.main.icon]}
+              {item.activity.main.label}
+            </button>
+          </div>
+        ) : (
         <div data-sv-reply style={sheet ? { visibility: 'hidden' } : undefined}>
           {own ? (
             <button type="button" data-sv-field data-sv-viewers-trigger onClick={() => setSheet('viewers')} aria-label={t('stories.whoWatched', { defaultValue: 'Who watched' })}>
@@ -1011,6 +1052,7 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
             </button>
           ) : null}
         </div>
+        )}
 
 
         {sheet === 'share-dm' && (
@@ -1050,12 +1092,21 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
                   {isAuthenticated && <SheetButton onClick={() => setSheet('share-dm')}><Send className="size-[18px]" />{t('copy.20e392c29da3', { defaultValue: 'Send in a message' })}</SheetButton>}
                   <SheetButton onClick={copyLink}><Link2 className="size-[18px]" />{t('postOptions.copyLink', { defaultValue: 'Copy link' })}</SheetButton>
                   {typeof navigator.share === 'function' && <SheetButton onClick={shareOutside}><ShareIcon className="size-[18px]" />{t('stories.share', { defaultValue: 'Share' })}</SheetButton>}
-                  <SheetButton onClick={remix}><Repeat2 className="size-[18px]" />{t('stories.addToMoment', { defaultValue: 'Add to your Moment' })}</SheetButton>
+                  <SheetButton onClick={remix}><Repeat2 className="size-[18px]" />{t('stories.addToMoment', { defaultValue: 'Add to your Story' })}</SheetButton>
                   <SheetButton onClick={dismissSheet}>{t('common.cancel', { defaultValue: 'Cancel' })}</SheetButton>
                 </div>
               )}
-              {sheet === 'more' && (
+              {sheet === 'more' && item.activity && (
                 <div className="flex flex-col">
+                  <SheetButton onClick={() => hideCurrent(item.activity!.hideIds)}><EyeOff className="w-[18px] h-[18px]" />{hideLabel(item.activity.kind, t)}</SheetButton>
+                  {!own && <SheetButton onClick={() => openProfile(a.address)}>{t('stories.viewProfile', { defaultValue: 'View profile' })}</SheetButton>}
+                  {!own && isAuthenticated && <SheetButton onClick={() => muteAuthor(a.address)}>{t('stories.mute', { defaultValue: 'Mute' })}</SheetButton>}
+                  <SheetButton onClick={dismissSheet}>{t('common.cancel', { defaultValue: 'Cancel' })}</SheetButton>
+                </div>
+              )}
+              {sheet === 'more' && !item.activity && (
+                <div className="flex flex-col">
+                  {!own && <SheetButton onClick={() => hideCurrent([`story:${item.id}`])}><EyeOff className="w-[18px] h-[18px]" />{hideLabel('moment', t)}</SheetButton>}
                   {shareable && (
                     <>
                       <SheetButton onClick={remix}><Repeat2 className="w-[18px] h-[18px]" />{t('stories.remix', { defaultValue: 'Remix' })}</SheetButton>
@@ -1066,7 +1117,7 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
                   {own ? (
                     <>
                       <SheetButton onClick={() => setSheet('viewers')}>{t('stories.whoWatched', { defaultValue: 'Who watched' })}</SheetButton>
-                      <SheetButton danger onClick={() => setSheet('delete')}>{t('stories.deleteMoment', { defaultValue: 'Delete moment' })}</SheetButton>
+                      <SheetButton danger onClick={() => setSheet('delete')}>{t('stories.deleteMoment', { defaultValue: 'Delete story' })}</SheetButton>
                     </>
                   ) : (
                     <>
@@ -1085,7 +1136,7 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
               )}
               {sheet === 'report' && (
                 <div className="flex flex-col">
-                  <p className="text-[15px] font-semibold mb-2">{t('stories.whyReport', { defaultValue: "What's wrong with this moment?" })}</p>
+                  <p className="text-[15px] font-semibold mb-2">{t('stories.whyReport', { defaultValue: "What's wrong with this story?" })}</p>
                   {REPORT_REASONS.map(([key, label]) => (
                     <SheetButton key={key} onClick={() => report(key)}>{t(`stories.reasons.${key}`, { defaultValue: label })}</SheetButton>
                   ))}
@@ -1093,7 +1144,7 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
               )}
               {sheet === 'delete' && (
                 <div className="flex flex-col">
-                  <p className="text-[15px] font-semibold mb-1">{t('stories.deleteTitle', { defaultValue: 'Delete this moment?' })}</p>
+                  <p className="text-[15px] font-semibold mb-1">{t('stories.deleteTitle', { defaultValue: 'Delete this story?' })}</p>
                   <p className="text-[13px] opacity-70 mb-3">{t('stories.deleteBody', { defaultValue: 'It goes from your day and your archive.' })}</p>
                   <SheetButton danger onClick={removeMoment}>{t('common.delete', { defaultValue: 'Delete' })}</SheetButton>
                   <SheetButton onClick={() => setSheet(null)}>{t('common.cancel', { defaultValue: 'Cancel' })}</SheetButton>
@@ -1138,6 +1189,13 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
 
   return createPortal(body, document.body);
 }
+
+const CTA_ICONS = {
+  play: <Play aria-hidden fill="currentColor" />,
+  mic: <Mic aria-hidden />,
+  game: <Gamepad2 aria-hidden />,
+  go: <ArrowRight aria-hidden />,
+};
 
 function SheetButton({ children, onClick, danger }: { children: React.ReactNode; onClick: () => void; danger?: boolean }) {
   return (

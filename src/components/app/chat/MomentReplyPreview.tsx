@@ -42,11 +42,11 @@ export function MomentReplyPreview({ id, mention = false }: { id: string; mentio
       </span>
       <span className="flex min-w-0 flex-1 flex-col">
         <span className="text-xs opacity-70">{mention
-          ? t('stories.mentionedYou', { defaultValue: 'Mentioned you in their moment' })
-          : t('stories.watchOriginal', { defaultValue: 'Watch original moment' })}</span>
+          ? t('stories.mentionedYou', { defaultValue: 'Mentioned you in their story' })
+          : t('stories.watchOriginal', { defaultValue: 'Watch original story' })}</span>
         {author && <span dir="auto" className="truncate text-sm font-semibold">{author}</span>}
         {mention && isSuccess && !item && (
-          <span className="text-xs opacity-70">{t('stories.originalUnavailable', { defaultValue: 'The original moment is no longer available.' })}</span>
+          <span className="text-xs opacity-70">{t('stories.originalUnavailable', { defaultValue: 'The original story is no longer available.' })}</span>
         )}
       </span>
       <ChevronRight size={14} className="shrink-0 opacity-70 rtl:rotate-180" aria-hidden />
