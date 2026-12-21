@@ -863,7 +863,11 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, inlineP
     video.id, video.title, video.creatorUsername ? `@${video.creatorUsername}` : video.channel, video.channelAvatar,
   );
   const { t: _copy } = _useCopy();
-  const playbackAllowed = useFeedPlaybackAllowed();
+  // Written by useHandoffVideo, which owns the element rather than React — the
+  // feed card and the post page share one <video> so opening a post doesn't
+  // restart the clip (lib/video-handoff).
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+  const playbackAllowed = useFeedPlaybackAllowed(videoRef);
   const playbackAllowedRef = useRef(playbackAllowed);
   playbackAllowedRef.current = playbackAllowed;
   const instanceId = useId();
@@ -1001,10 +1005,6 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, inlineP
   const [playbackRate, setPlaybackRate] = useState(() => getPlaybackRateFor(video.creatorId));
   const [isLooping, setIsLooping] = useState(() => getVideoPreferences().isLooping);
   const [isFocused, setIsFocused] = useState(false);
-  // Written by useHandoffVideo, which owns the element rather than React — the
-  // feed card and the post page share one <video> so opening a post doesn't
-  // restart the clip (lib/video-handoff).
-  const videoRef = useRef<HTMLVideoElement | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   // Desktop post page: the page draws the creator row above this card, so
   // boost + options go in that row (via a portal) instead of under the caption.
@@ -1358,7 +1358,7 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, inlineP
   }, []);
 
   const handlePlayClick = useCallback(() => {
-    if (!playbackAllowedRef.current || !visualActivity.isFeedPlaybackAllowed()) return;
+    if (!playbackAllowedRef.current || !visualActivity.isFeedPlaybackAllowed(isPlaying ? videoRef.current : null)) return;
     // Audio posts use AudioVisualizer which handles its own playback
     if (video.isAudio) {
       if (isContentGated) return;
@@ -1416,9 +1416,10 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, inlineP
       if (vidEl) attachPostMedia(vidEl);
       setHasError(false);
       if (!vidEl) { setIsLoading(false); return; }
+      vidEl.dataset.userStarted = 'true';
       requestVideoPlayback(vidEl).then(() => {
         if (videoRef.current !== vidEl || vidEl.dataset.userPaused === 'true' ||
-          ((!playbackAllowedRef.current || !visualActivity.isFeedPlaybackAllowed()) && !isVideoInPictureInPicture(vidEl))) {
+          ((!playbackAllowedRef.current || !visualActivity.isFeedPlaybackAllowed(vidEl)) && !isVideoInPictureInPicture(vidEl))) {
           if (videoRef.current === vidEl) { vidEl.pause(); setIsLoading(false); }
           return;
         }
@@ -2061,7 +2062,7 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, inlineP
         entries.forEach((entry) => {
           isIntersectingRef.current = entry.isIntersecting;
           if (isVideoInPictureInPicture(videoRef.current) && !visualActivity.isCallBusy()) return;
-          if (!playbackAllowedRef.current || !visualActivity.isFeedPlaybackAllowed()) { pauseVideo(); return; }
+          if (!playbackAllowedRef.current || !visualActivity.isFeedPlaybackAllowed(videoRef.current)) { pauseVideo(); return; }
           // Backgrounding is not a scroll-away; PiP owns its own visible surface.
           if (isVideoOutsideFeed(videoRef.current)) return;
           // A playing song on a feed card is not stopped here: once it is
@@ -2099,6 +2100,7 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, inlineP
               // on that frame; covering it with the poster loader for the length
               // of play() is the flash seen while scrolling.
               setIsLoading(vid.readyState < HTMLMediaElement.HAVE_CURRENT_DATA);
+              delete vid.dataset.userStarted;
               autoStartedRef.current = true;
               requestVideoPlayback(vid).catch((error) => {
                 // Landed on a post link with no tap yet: the browser refuses
@@ -2203,6 +2205,7 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, inlineP
     const el = ownsVideoElement ? videoRef.current : null;
     const sync = () => {
       const playing = !!el && !el.paused;
+      if (el?.paused) delete el.dataset.userStarted;
       if (isPlayingRef.current === playing) return;
       isPlayingRef.current = playing;
       setIsPlaying(playing);

@@ -11,3 +11,12 @@ it('requests content without redundant people work, keeping account and combined
   for (const type of ['videos', 'accounts', undefined] as const) await universalSearch({ q: 'music', type });
   expect(vi.mocked(apiCall).mock.calls.map(([, options]) => options?.params?.type)).toEqual(['content', 'accounts', undefined]);
 });
+
+it('keeps the video constraint and viewer on later pages and rejects a failed search', async () => {
+  vi.mocked(apiCall).mockResolvedValueOnce({ status: false });
+  await expect(universalSearch({ q: 'mix', type: 'videos', postType: 'video', page: 2, address: 'viewer' }))
+    .rejects.toThrow('Video search failed');
+  expect(vi.mocked(apiCall).mock.calls[0][1]?.params).toMatchObject({
+    q: 'mix', type: 'content', postType: 'video', page: 3, address: 'viewer',
+  });
+});

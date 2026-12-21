@@ -17,7 +17,7 @@ export const CallProvider: React.FC<PropsWithChildren> = ({ children }) => {
     const sync = () => {
       if (!visualActivity.isVisualActive()) { release ??= acquireBackgroundPause(); }
       else { release?.(); release = null; }
-      if (!visualActivity.isFeedPlaybackAllowed()) videoPlaybackManager.pauseAll();
+      if (!visualActivity.isFeedPlaybackAllowed()) videoPlaybackManager.pauseAll('activity');
     };
     const unsubscribe = visualActivity.subscribe(sync);
     sync();

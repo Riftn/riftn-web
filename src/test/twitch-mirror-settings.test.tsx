@@ -32,4 +32,37 @@ describe('Twitch mirroring controls', () => {
     expect(screen.getByRole('button', { name: 'twitchMirror.connect' })).toBeDisabled();
     expect(mocks.connect).not.toHaveBeenCalled();
   });
+  it('hides cached live status and playback after a failed refresh', async () => {
+    mocks.status.mockResolvedValueOnce({ available: true, connected: true, enabled: true, live: true, postUrl: '/live' })
+      .mockRejectedValueOnce(new Error('offline'));
+    show();
+    await screen.findByText('twitchMirror.live');
+    fireEvent.click(screen.getByText('twitchMirror.refresh'));
+    await screen.findByRole('alert');
+    expect(screen.queryByText('twitchMirror.live')).toBeNull();
+    expect(screen.queryByText('twitchMirror.open')).toBeNull();
+  });
+
+  it('gives a relay error priority over the live flag', async () => {
+    mocks.status.mockResolvedValue({ available: true, connected: true, enabled: true, live: true, state: 'error', postUrl: '/live' });
+    show();
+    await screen.findByText('twitchMirror.error');
+    expect(screen.queryByText('twitchMirror.live')).toBeNull();
+    expect(screen.queryByText('twitchMirror.open')).toBeNull();
+  });
+
+  it('does not claim readiness when the relay is unavailable', async () => {
+    mocks.status.mockResolvedValue({ available: false, connected: true, enabled: true, state: 'idle' });
+    show();
+    await screen.findByText('twitchMirror.unavailable');
+    expect(screen.queryByText('twitchMirror.waiting')).toBeNull();
+    expect(screen.getByRole('switch')).not.toBeDisabled();
+  });
+
+  it('reports a failed link even without a connected account', async () => {
+    mocks.status.mockResolvedValue({ available: true, connected: false, state: 'error' });
+    show();
+    expect(await screen.findByRole('alert')).toHaveTextContent('twitchMirror.failed');
+    expect(screen.getByText('twitchMirror.connect')).toBeEnabled();
+  });
 });

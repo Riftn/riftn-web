@@ -195,6 +195,7 @@ export function useNotificationPermission(): BrowserNotificationPermission {
 
 export function useBrowserNotifications() {
   const isEnabled = useStoredEnabled();
+  const permission = useNotificationPermission();
   // Track shown notification IDs to avoid duplicates within a session
   const shownRef = useRef<Set<string>>(new Set());
 
@@ -204,7 +205,7 @@ export function useBrowserNotifications() {
     setStoredEnabled(enabled);
   }, []);
 
-  // Re-assert the subscription once per page load.
+  // Reconcile once per page load and again if permission is restored.
   //
   // A push subscription is not permanent: the browser rotates it, clearing site
   // data drops it, and a rotated VAPID key invalidates it. The event for that
@@ -225,17 +226,19 @@ export function useBrowserNotifications() {
   // comes back to the tab — which is both free and the moment they are most
   // likely to have just signed in.
   useEffect(() => {
-    if (!isEnabled || reconciledThisLoad) return;
+    // Chrome can discard the subscription when site permission is revoked.
+    // A previous success or cached 'off' cannot tell us whether it works now.
+    if (!isEnabled || permission !== 'granted') {
+      reconciledThisLoad = false;
+      return;
+    }
+    if (reconciledThisLoad) return;
 
     let cancelled = false;
     const attempt = async () => {
       if (cancelled || reconciledThisLoad || document.hidden) return;
-      // Nothing to retry for a browser that cannot do push, or one holding no
-      // permission: both answer locally, change only through an event we
-      // already listen for, and would otherwise retry on every focus forever.
-      const state = getWebPushState();
-      if (state === 'unsupported' || state === 'off') return;
-      if (await subscribeToWebPush()) reconciledThisLoad = true;
+      if (!getStoredEnabled() || getWebPushState() === 'unsupported') return;
+      if (await subscribeToWebPush() && !cancelled) reconciledThisLoad = true;
     };
 
     void attempt();
@@ -246,7 +249,7 @@ export function useBrowserNotifications() {
       window.removeEventListener('focus', attempt);
       document.removeEventListener('visibilitychange', attempt);
     };
-  }, [isEnabled]);
+  }, [isEnabled, permission]);
 
   /**
    * @param onClick Where clicking the notification should take the reader.

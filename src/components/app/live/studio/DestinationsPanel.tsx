@@ -55,7 +55,7 @@ export function DestinationsPanel({ address }: { address: string | null | undefi
   const queryClient = useQueryClient();
   const [adding, setAdding] = useState(false);
 
-  const { data: rows = [], isLoading } = useQuery({
+  const { data: rows = [], isLoading, isError } = useQuery({
     queryKey: QUERY_KEY,
     queryFn: listDestinations,
     enabled: !!address,
@@ -106,6 +106,8 @@ export function DestinationsPanel({ address }: { address: string | null | undefi
 
       {isLoading ? (
         <Loader2 className="h-4 w-4 animate-spin text-zinc-400" />
+      ) : isError ? (
+        <p role="alert" className="text-sm text-red-400">{t('common.failedToLoad')}</p>
       ) : rows.length === 0 ? (
         !adding && <p className="text-sm text-zinc-500">{t('liveStudio.destinations.empty')}</p>
       ) : (
