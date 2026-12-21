@@ -4,6 +4,29 @@ import { describe, expect, it } from 'vitest';
 import { readableSlug, listingPreview, postSummary, profileSummary, requestPreview, searchCopy, searchDocument } from '../../server/search-copy.js';
 
 describe('public search results', () => {
+  it('uses the public caption to distinguish short bylines without changing the thread', () => {
+    const render = (caption: string) => searchDocument(
+      '<title>Post #42 by Pabs on Riftn</title><meta name="description" content="' + caption +
+      '"><meta property="og:title" content="Old"><main><h1>Original</h1></main>',
+      '/app/post/gm-42', 'en', '42',
+    );
+    const result = render('Gm');
+    expect(result).toContain('<title>Gm | Community post by Pabs on Riftn</title>');
+    expect(result).toContain('property="og:title" content="Gm | Community post by Pabs on Riftn"');
+    expect(result).toContain('<h1>Original</h1>');
+    expect(render('A &amp; B')).toContain('<title>A &amp; B | Community post by Pabs on Riftn</title>');
+    expect(render('https://example.org')).toContain('<title>Post by Pabs on Riftn</title>');
+    const long = render('🎧 Music '.repeat(20)).match(/<title>(.*?)<\/title>/)?.[1] || '';
+    expect(Array.from(long).length).toBeLessThanOrEqual(70);
+    expect(long).toMatch(/Community post by Pabs on Riftn$/);
+  });
+
+  it('keeps the devices in the English Live Studio snippet and respects localized copy', () => {
+    const doc = '<title>Live Studio</title><meta name="description" content="Studio">';
+    const html = searchDocument(doc, '/live-studio', 'en');
+    expect(html).toContain('capture card or encoder.');
+    expect(searchDocument(doc, '/live-studio', 'fr')).toBe(doc);
+  });
   it('keeps short item descriptions and gives shoppers useful context', () => {
     const { title, description } = listingPreview('Cup', 'Art', 'Hand painted');
     expect(title).toContain('Cup, Art');
