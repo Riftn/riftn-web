@@ -1,14 +1,13 @@
 /* Desktop zoom can take the viewport below the tablet breakpoint. */
 @media (pointer: fine) {
-  /* Aim for half the viewport, with space for the controls and a few lines
-     of text. The drawer still caps the sheet at 90dvh and scrolls it. */
+  /* Grow with the post up to the existing desktop and drawer limits. */
   .post-compose-sheet[data-post-modal] {
-    height: max(50dvh, 25rem);
+    max-height: min(90dvh, max(50dvh, 25rem));
   }
 
   .post-compose-sheet [data-post-editor] {
-    flex: auto;
-    min-height: 6rem;
+    /* One tappable line plus the editor padding and top margin. */
+    min-height: calc(44px + 1.75rem);
   }
 
   /* At high zoom a wheel reaching either end should continue in the sheet. */
@@ -20,7 +19,7 @@
 /* Short windows already use a single row of options. */
 @media (pointer: fine) and (max-height: 480px) {
   .post-compose-sheet[data-post-modal] {
-    height: 20rem;
+    max-height: min(90dvh, 20rem);
   }
 }
 

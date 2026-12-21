@@ -64,3 +64,21 @@ it('focuses the quote textbox and scrolls a tall source with it, separately from
   expect(setText).toHaveBeenCalledWith('');
   expect(editor.matches(':empty')).toBe(true);
 });
+
+it('starts a regular post with a compact, naturally growing body and clears it after deletion', () => {
+  const setText = vi.fn();
+  const props = {
+    text: '', setText, editorRef: createRef<HTMLDivElement>(), media: [], destinations: [], liveMode: null,
+  } as unknown as ComponentProps<typeof PostContentArea>;
+  render(<TooltipProvider><PostContentArea {...props} /></TooltipProvider>);
+  const editor = screen.getByRole('textbox');
+  expect(editor).toHaveClass('min-h-[44px]');
+  expect(editor.style.height).toBe('');
+  expect(editor.style.whiteSpace).toBe('pre-wrap');
+  editor.append('First', document.createElement('br'), 'Second', document.createElement('br'), 'Third');
+  fireEvent.input(editor);
+  expect(setText).toHaveBeenLastCalledWith('First\nSecond\nThird');
+  editor.replaceChildren(document.createElement('br'));
+  fireEvent.input(editor, { inputType: 'deleteContentBackward' });
+  expect(editor.matches(':empty')).toBe(true);
+});

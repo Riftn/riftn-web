@@ -139,6 +139,7 @@ function ScrollerSource({ following, postType, choose, showFilters, openLive }: 
   ] as const;
   const categories = (
     <div className="scroller-categories" data-shorts-scrollable data-no-swipe>
+      {liveButton}
       <button aria-pressed={following} aria-expanded={following ? activityOpen : undefined} onClick={pressFollowing}>
         {t('filters.following', 'Following')}
         {following && <span className="scroller-activity-label">{t('nav.activity', 'Activity')} {activityOpen ? '−' : '+'}</span>}
@@ -147,16 +148,25 @@ function ScrollerSource({ following, postType, choose, showFilters, openLive }: 
         {types.slice(1).map(([type, label]) => (
           <button key={type} aria-pressed={!following && postType === type} onClick={() => select(false, type)}>{t(label)}</button>
         ))}
-        {mobile && <button onClick={openMenu} aria-haspopup="dialog" aria-label={t('quickActions.title')}><Settings size={19} /></button>}
       </div>
       <button aria-pressed={!following && postType === 'all'} onClick={() => select(false)}>{t('filters.forYou', 'For You')}</button>
+    </div>
+  );
+  const topRows = (
+    <div className={mobile ? 'scroller-head' : 'scroller-head scroller-desktop-categories'}
+      data-no-swipe data-shorts-scrollable onPointerDown={e => e.stopPropagation()}>
+      <button onClick={openMenu} aria-haspopup="dialog" aria-label={t('quickActions.title')}><Settings size={20} /></button>
+      <img className="scroller-mark" src="/brand/riftn-icon-white.svg" alt="Riftn" width={22} height={22} />
+      <button aria-label={t('nav.explore')} onClick={() => navigate('/app/explore')}><Search size={20} /></button>
+      {categories}
+      {activity}
     </div>
   );
   const header = !mobile ? (<>
     <nav className="scroller-menu" data-shorts-scrollable data-compact={compact || undefined}
       aria-label={t('nav.home')} onPointerDown={e => e.stopPropagation()}>
       <div className="scroller-brand">
-        {liveButton}
+        <img src="/brand/riftn-icon-white.svg" width={22} height={22} alt="Riftn" />
         <button className="scroller-collapse" onClick={() => setCompact(v => !v)}
           aria-expanded={!compact} aria-label={t('copy.041aefc44394', 'Toggle sidebar')}><Menu size={19} /></button>
       </div>
@@ -182,15 +192,8 @@ function ScrollerSource({ following, postType, choose, showFilters, openLive }: 
         <User /><span>{t('nav.login')}</span>
       </button>}
     </nav>
-    <div className="scroller-head scroller-desktop-categories" onPointerDown={e => e.stopPropagation()}>{categories}{activity}</div>
-  </>) : (
-    <div className="scroller-head" data-no-swipe data-shorts-scrollable onPointerDown={e => e.stopPropagation()}>
-      {liveButton}
-      {categories}
-      <button aria-label={t('nav.explore')} onClick={() => navigate('/app/explore')}><Search /></button>
-      {activity}
-    </div>
-  );
+    {topRows}
+  </>) : topRows;
   const options = (
     <section className="scroller-options">
       <div className="scroller-sources">

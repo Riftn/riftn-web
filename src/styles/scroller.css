@@ -197,7 +197,9 @@ html[data-theme="scroller"] {
 }
 .scroller-head button { pointer-events: auto; position: relative; min-height: 44px; }
 .scroller-head > button { width: 44px; display: grid; place-items: center; }
+.scroller-mark { justify-self: center; filter: drop-shadow(0 1px 3px #0008); }
 .scroller-categories {
+  grid-column: 1 / -1;
   display: flex;
   justify-content: center;
   min-width: 0;
@@ -205,6 +207,7 @@ html[data-theme="scroller"] {
   gap: 8px;
 }
 .scroller-categories > button { max-width: 36%; text-overflow: ellipsis; overflow: hidden; }
+.scroller-categories > .scroller-live-entry { flex: 0 0 44px; }
 .scroller-activity-label {
   display: block;
   font-size: 11px;
@@ -259,11 +262,14 @@ html[data-system-tone='light'] .scroller-activity { background: rgb(255 255 255 
 .scroller-desktop-categories .scroller-category-track button { flex: none; }
 .scroller-head.scroller-desktop-categories {
   left: calc(50% + var(--menu-width, 0px) / 2);
-  width: min(620px, calc(100% - var(--menu-width, 0px) - 128px));
-  grid-template-columns: minmax(0, 1fr);
+  width: calc(100% - var(--menu-width, 0px));
   font-size: 15px;
 }
-.scroller-desktop-categories .scroller-categories { justify-content: safe center; }
+.scroller-desktop-categories :is(.scroller-categories, .scroller-activity) {
+  width: min(100%, 620px);
+  justify-self: center;
+  justify-content: safe center;
+}
 .scroller-live-entry > span {
   display: inline-flex !important;
   align-items: center;
