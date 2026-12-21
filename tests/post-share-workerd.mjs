@@ -102,25 +102,6 @@ try {
   }
   assert.equal(passes.size, 10, 'styles must not collide in the image cache');
   const backgrounds = new Set();
-// Prepare the actual static assets for the worker render fixtures.
-const { default: sharp } = await import('sharp');
-for (const id of ['many', 'legion', 'ascii']) {
-  const output = 'public/brand-kit/bg/' + id + '.jpg';
-  if (id === 'ascii') {
-    const mask = await sharp('public/brand-kit/brand/mark-white.png').trim().resize({ width: 720 }).png().toBuffer();
-    const chars = '@#%*+0=RIFTN';
-    const rows = Array.from({ length: 60 }, (_, i) => {
-      const row = Array.from({length: 80}, (_, j) => chars[(i*71+j*53+i*j*17)%chars.length]).join('');
-      return `<text x="0" y="${i*17+14}" font-family="monospace" font-size="17" font-weight="bold" fill="#fff">${row}</text>`;
-    }).join('');
-    const glyphs = Buffer.from(`<svg width="720" height="1000" xmlns="http://www.w3.org/2000/svg"><rect width="720" height="1000" fill="#343434"/>${rows}</svg>`);
-    const texture = await sharp(glyphs).ensureAlpha().composite([{ input: mask, gravity: 'north', blend: 'dest-in' }]).png().toBuffer();
-    await sharp(texture).flatten({ background: '#000' }).jpeg({quality: 96}).toFile(output);
-  } else {
-    await sharp('public/brand-kit/bg/' + id + '.png').resize(920).greyscale().jpeg({ quality: 91 }).toFile(output);
-  }
-  writeFileSync('post-card-checks/' + id + '.jpg', readFileSync(output));
-}
   for (const bg of ['many', 'legion', 'ascii', 'rift', 'vortex', 'sound', 'reactor', 'shatterfall', 'warp', 'phase']) {
     const response = await dispatch('https://dehub.io/_og/invite/v1/EXAMPLE1/wide.png?pass=steel&bg=' + bg);
     assert.equal(response.status, 200, 'Guest pass background: ' + bg);
