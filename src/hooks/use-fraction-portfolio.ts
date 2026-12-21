@@ -12,7 +12,10 @@ import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { getNotifications } from '@/lib/api/dehub/notifications';
 import { getMyPosts, searchNFTs } from '@/lib/api/dehub/feed';
-import { getFractionBalance, getFractionBalances } from '@/lib/api/token-holders';
+import { fetchCollected, type CollectedPage } from '@/lib/market/collected';
+import { fetchEditions } from '@/lib/api/dehub/collect';
+import { ownershipKind } from '@/lib/ownership-kind';
+import { DEHUB_CONTRACTS, getFractionBalance, getFractionBalances } from '@/lib/api/token-holders';
 import { fractionImageFor } from '@/lib/fraction-thumb';
 import { getAuthToken, DEHUB_API_REQUEST_BASE } from '@/lib/api/dehub/core';
 import { useAuth } from '@/contexts/AuthContext';
@@ -173,9 +176,68 @@ async function receivedGifts(wallet: string) {
   return gifts;
 }
 
+// Direct transfers can leave no trade or inbox record. Only use the owner's
+// indexed wallet to discover IDs. Never copy wallet metadata or balances.
+async function addWalletFractions(wallet: string, candidates: Map<string, Candidate>) {
+  const contracts: Readonly<Record<number, string>> = DEHUB_CONTRACTS;
+  const found = new Map<string, Set<number>>();
+  const first = await fetchCollected(wallet).catch(() => null);
+  if (!first || first.hidden) return;
+
+  function addPage(page: CollectedPage, chain?: number) {
+    for (const item of page.items ?? []) {
+      const { tokenId, chainId } = item;
+      if (!Number.isSafeInteger(chainId) || (chain != null && chainId !== chain)) continue;
+      const contract = contracts[chainId];
+      if (!contract || item.contract?.toLowerCase() !== contract.toLowerCase()) continue;
+      if (item.standard !== 'erc1155' || item.riftnPost !== true || !/^[1-9]\d*$/.test(tokenId)) continue;
+      if (candidates.has(positionKey(tokenId, chainId))) continue;
+      const chains = found.get(tokenId) ?? new Set<number>();
+      chains.add(chainId);
+      found.set(tokenId, chains);
+    }
+  }
+
+  addPage(first);
+  for (const [chain, cursor] of Object.entries(first.more ?? {})) {
+    const chainId = Number(chain);
+    if (!contracts[chainId]) continue;
+    const visited = new Set<string>();
+    let next = cursor;
+    while (next && !visited.has(next)) {
+      visited.add(next);
+      const page = await fetchCollected(wallet, chainId, next).catch(() => null);
+      if (!page) break;
+      if (page.hidden) return;
+      addPage(page, chainId);
+      next = page.more?.[chain];
+    }
+  }
+
+  // The editions endpoint accepts at most 100 token IDs per read.
+  const ids = [...found.keys()];
+  for (let i = 0; i < ids.length; i += 100) {
+    const batch = ids.slice(i, i + 100);
+    const editions = await fetchEditions(batch).catch(() => null);
+    for (const tokenId of batch) {
+      const edition = editions?.items?.[tokenId];
+      if (!edition?.minted || !edition.chainId || ownershipKind(null, edition) !== 'fraction') continue;
+      if (!found.get(tokenId)?.has(edition.chainId)) continue;
+      candidates.set(positionKey(tokenId, edition.chainId), {
+        tokenId,
+        chainId: edition.chainId,
+        isCreator: edition.creator?.toLowerCase() === wallet,
+        title: null,
+        imageUrl: null,
+        postType: null,
+      });
+    }
+  }
+}
+
 export function useFractionPortfolio(
   address: string | null | undefined,
-  options: { enabled?: boolean; refreshOnMount?: boolean } = {},
+  options: { enabled?: boolean; refreshOnMount?: boolean; includeWallet?: boolean } = {},
 ) {
   const key = (address || '').toLowerCase();
   const { walletAddress } = useAuth();
@@ -183,9 +245,9 @@ export function useFractionPortfolio(
   // to your OWN portfolio. Reading it while looking at someone else's profile
   // would file your uploads under their name.
   const isSelf = !!key && key === walletAddress?.toLowerCase();
-
+  const includeWallet = isSelf && options.includeWallet === true && /^0x[0-9a-f]{40}$/.test(key);
   return useQuery({
-    queryKey: ['fraction-portfolio', key, isSelf],
+    queryKey: includeWallet ? ['fraction-portfolio', key, isSelf, 'owned'] : ['fraction-portfolio', key, isSelf],
     queryFn: async (): Promise<PortfolioPosition[]> => {
       const candidates = new Map<string, Candidate>();
 
@@ -246,8 +308,6 @@ export function useFractionPortfolio(
           .select('token_id, chain_id, post_title, post_image_url, post_type')
           .limit(200),
       ]);
-      // Keep the existing error state when both market reads fail and no gift is known.
-      if (trades.error && ownListings.error && !gifts.length) throw trades.error;
 
       const snapshots = new Map<string, { title: string | null; imageUrl: string | null; type: string | null }>();
       for (const l of listings.data || []) {
@@ -276,6 +336,9 @@ export function useFractionPortfolio(
         });
       }
 
+      const knownCount = candidates.size;
+      if (includeWallet) await addWalletFractions(key, candidates);
+      if (trades.error && ownListings.error && !gifts.length && candidates.size === knownCount) throw trades.error;
       return resolveBalances(Array.from(candidates.values()), key);
     },
     enabled: !!key && options.enabled !== false,
