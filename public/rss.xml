@@ -9,7 +9,23 @@
     <copyright>Copyright 2026 Riftn</copyright>
     <managingEditor>dev@riftn.com (Riftn Team)</managingEditor>
     <webMaster>dev@riftn.com (Riftn Team)</webMaster>
-    <lastBuildDate>Wed, 16 Dec 2026 14:00:00 GMT</lastBuildDate>
+    <lastBuildDate>Sun, 20 Dec 2026 22:48:00 GMT</lastBuildDate>
+    <item>
+      <title>Which livestream payments leave creators 90% or more? A $1,000 comparison</title>
+      <description>Compare $1,000 in KICK subscriptions and Ko-fi tips, see why payment size costs one band $54, and calculate the host’s share of a Riftn tip in RIFT.</description>
+      <link>https://riftn.com/guides/livestream-revenue-share-what-creators-keep-from-1000</link>
+      <guid>https://riftn.com/guides/livestream-revenue-share-what-creators-keep-from-1000</guid>
+      <pubDate>Sun, 20 Dec 2026 22:48:00 GMT</pubDate>
+      <dc:creator>Mal Jan</dc:creator>
+    </item>
+    <item>
+      <title>How long does it take to earn from livestreaming? From first tip to bank payout</title>
+      <description>Follow a weekend of shows through KICK subscription setup, Ko-fi payments and Riftn token rewards. Find out which receipt you can use to plan a bank payment.</description>
+      <link>https://riftn.com/guides/first-livestream-tip-token-reward-and-bank-payout</link>
+      <guid>https://riftn.com/guides/first-livestream-tip-token-reward-and-bank-payout</guid>
+      <pubDate>Sun, 20 Dec 2026 22:47:00 GMT</pubDate>
+      <dc:creator>Mal Jan</dc:creator>
+    </item>
     <item>
       <title>Riftn: The First Truly User-Owned Social Network</title>
       <description>Riftn is a user-owned social network: anyone can build features, shape the app to their needs and share the profits. How it compares with Mastodon and Bluesky.</description>
@@ -152,22 +168,6 @@
       <link>https://riftn.com/guides/which-creator-tools-let-you-keep-90-or-more-of-a-payment</link>
       <guid>https://riftn.com/guides/which-creator-tools-let-you-keep-90-or-more-of-a-payment</guid>
       <pubDate>Sun, 13 Dec 2026 05:32:51 GMT</pubDate>
-      <dc:creator>Mal Jan</dc:creator>
-    </item>
-    <item>
-      <title>How soon can you earn from your first Riftn livestream?</title>
-      <description>Follow a first Riftn broadcast from camera setup to a supporter’s purchase. Check when credit appears and how it differs from a viewer reward.</description>
-      <link>https://riftn.com/guides/how-soon-can-you-earn-from-your-first-riftn-livestream</link>
-      <guid>https://riftn.com/guides/how-soon-can-you-earn-from-your-first-riftn-livestream</guid>
-      <pubDate>Sun, 13 Dec 2026 05:32:50 GMT</pubDate>
-      <dc:creator>Mal Jan</dc:creator>
-    </item>
-    <item>
-      <title>Watch-to-earn for live broadcasters and their audiences</title>
-      <description>See who funds a live viewing bounty and who receives a tip. Rehearse a viewer claim on Riftn and compare Nostr and PeerTube integrations.</description>
-      <link>https://riftn.com/guides/watch-to-earn-for-live-broadcasters-and-their-audiences</link>
-      <guid>https://riftn.com/guides/watch-to-earn-for-live-broadcasters-and-their-audiences</guid>
-      <pubDate>Sun, 13 Dec 2026 05:32:49 GMT</pubDate>
       <dc:creator>Mal Jan</dc:creator>
     </item>
   </channel>
