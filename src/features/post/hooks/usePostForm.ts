@@ -2728,6 +2728,7 @@ export function usePostForm(
           dislikeCount: 0,
           commentCount: 0,
           isOptimistic: true,
+          contentRating: isMature ? 'mature' : undefined,
           ...(isQuoting ? { isQuotePost: true, quotedPost } : {}),
         };
         addOptimisticPost({ id: optimisticId, type: 'video', data: videoPost, createdAt: new Date() });
@@ -2768,6 +2769,7 @@ export function usePostForm(
           dislikeCount: 0,
           commentCount: 0,
           isOptimistic: true,
+          contentRating: isMature ? 'mature' : undefined,
           ...(isQuoting ? { isQuotePost: true, quotedPost } : {}),
         };
         addOptimisticPost({ id: optimisticId, type: 'video', data: audioPost, createdAt: new Date() });
@@ -2795,6 +2797,7 @@ export function usePostForm(
           isLiked: false,
           createdAt: new Date().toISOString(),
           isOptimistic: true,
+          contentRating: isMature ? 'mature' : undefined,
           ...(isQuoting ? { isQuotePost: true, quotedPost } : {}),
         };
         addOptimisticPost({ id: optimisticId, type: 'image', data: imagePost, createdAt: new Date() });
@@ -2827,6 +2830,7 @@ export function usePostForm(
             articleImageUrl: extra.articleImage ? URL.createObjectURL(extra.articleImage) : undefined,
           } : {}),
           isOptimistic: true,
+          contentRating: isMature ? 'mature' : undefined,
           ...(isQuoting ? { isQuotePost: true, quotedPost } : {}),
         };
         addOptimisticPost({ id: optimisticId, type: 'post', data: textPost, createdAt: new Date() });

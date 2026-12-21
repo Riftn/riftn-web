@@ -631,6 +631,10 @@
               try {
                 var first = d && Array.isArray(d.result) ? d.result[0] : null;
                 if (!first || document.hidden || (navigator.connection && navigator.connection.saveData)) return;
+                // The viewer's preference is unknown until the profile loads.
+                if (first.contentRating && first.contentRating !== "safe" ||
+                    first.stream && first.stream.contentRating && first.stream.contentRating !== "safe" ||
+                    !first.quoteRevoked && first.quotedPost && first.quotedPost.contentRating && first.quotedPost.contentRating !== "safe") return;
                 // The welcome panel defers the feed until interaction.
                 // Do not compete with its artwork for the first connection.
                 if (document.documentElement.dataset.phoneWelcome === "on") return;
@@ -640,7 +644,7 @@
                     sessionStorage.getItem("dehub:image-transforms-down") === "1") return;
                 var cdn = "https://dehubcdn.ams3.cdn.digitaloceanspaces.com/";
                 if (first.postType === "feed-images") {
-                  if (first.layout || first.spoilerText || first.contentRating && first.contentRating !== "safe" ||
+                  if (first.layout || first.spoilerText ||
                       first.visibility && first.visibility !== "public" || first.isLocked || first.isPPV ||
                       first.isHidden || first.isPrivate || first.isPayPerView || first.gated ||
                       first.plansDetails && first.plansDetails.length || first.streamInfo &&

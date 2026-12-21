@@ -1,3 +1,4 @@
+import { useHomePostFilter } from '@/hooks/use-home-post-filter';
 import { spaceMusicArtists } from './spaceMusicArtists';
 import { WindowedFeedItem } from '@/components/app/feeds/WindowedFeedItem';
 import '@/components/app/audio/audio-studio.css';
@@ -328,13 +329,14 @@ function MusicVideosSection({ walletAddress, viewMode = 'posts' }: { walletAddre
     staleTime: 5 * 60 * 1000,
   });
 
+  const publicPost = useHomePostFilter();
   // Flatten pages to video items
   const videos = useMemo(() => {
     if (!data?.pages) return [];
     return data.pages.flatMap((page, pageIndex) =>
-      spaceMusicArtists(page.items).map((nft, index) => mapNFTToVideoItem(nft, pageIndex * VIDEOS_PAGE_SIZE + index))
+      spaceMusicArtists(page.items.filter(publicPost)).map((nft, index) => mapNFTToVideoItem(nft, pageIndex * VIDEOS_PAGE_SIZE + index))
     );
-  }, [data]);
+  }, [data, publicPost]);
 
   // Infinite scroll observer
   useEffect(() => {
@@ -532,15 +534,16 @@ export function MusicFeed({ showFilters = false, tab, tabRequest, searchQuery = 
     staleTime: 5 * 60 * 1000,
   });
 
+  const publicPost = useHomePostFilter();
   const audioUploads = useMemo(() => {
     if (!audioUploadsData) return [];
     return audioUploadsData.items
-      .filter(nft => !isBlockedCreator(nft, blockedAddresses))
+      .filter(nft => publicPost(nft) && !isBlockedCreator(nft, blockedAddresses))
       .map((nft, index) => {
         const item = mapNFTToVideoItem(nft, index);
         return { ...item, isAudio: true };
       });
-  }, [audioUploadsData, blockedAddresses]);
+  }, [audioUploadsData, blockedAddresses, publicPost]);
 
   // Music video charts, ranked on the server.
   const { data: videoChartData, isLoading: isLoadingVideoChart } = useQuery({
@@ -550,8 +553,8 @@ export function MusicFeed({ showFilters = false, tab, tabRequest, searchQuery = 
   });
 
   const videoChart = useMemo(() => (videoChartData || [])
-    .filter(nft => !isBlockedCreator(nft, blockedAddresses))
-    .map((nft, index) => mapNFTToVideoItem(nft, index)), [videoChartData, blockedAddresses]);
+    .filter(nft => publicPost(nft) && !isBlockedCreator(nft, blockedAddresses))
+    .map((nft, index) => mapNFTToVideoItem(nft, index)), [videoChartData, blockedAddresses, publicPost]);
 
 
   // Drag-to-swipe for music sub-tab indicator (must be before conditional returns)
