@@ -7,7 +7,7 @@ import { deleteNotificationIds } from '@/lib/delete-notifications';
 import { formatCount } from '@/lib/format-count';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { recordAcceptedFollow } from '@/lib/accepted-follow-requests';
-import { fractionSaleContent, likedPostCount, likedPostTokenIds, notificationCelebration, localizedNotificationContent } from "@/lib/notification-content";
+import { fractionSaleContent, likedPostCount, likedPostTokenIds, notificationCelebration, notificationDisplayText, localizedNotificationContent } from "@/lib/notification-content";
 import appI18n from '@/i18n';
 import { ThemedIcon } from '@/components/app/war/WarHudIcon';
 import { lazy, memo, Suspense, useContext, useState, useEffect, useLayoutEffect, useRef, useCallback, useMemo } from 'react';
@@ -1053,7 +1053,7 @@ function getNotificationContent(
     // The server's sentence names the milestone ("reached 100 likes") but is
     // English, so other languages get the shared "a new milestone" instead.
     case 'video_milestone':
-      return ((appI18n.language || 'en').startsWith('en') && (notification as any).content)
+      return ((appI18n.language || 'en').startsWith('en') && notificationDisplayText(notification.type, notification.content || ''))
         || notificationCelebration(tr, 'notifications.postMilestone');
     case 'livestream_start':
       return tr('notifications.startedStreaming', { name: actorName });
@@ -1779,7 +1779,7 @@ export const NotificationItem = memo(function NotificationItem({
           type="button"
           className="absolute inset-0 z-10 flex items-center justify-end rounded-2xl pr-3 focus-visible:outline focus-visible:-outline-offset-2 focus-visible:outline-2 focus-visible:outline-ring"
           aria-pressed={selected}
-          aria-label={fractionSaleContent(notification, t) || notification.content || t('notifications.title')}
+          aria-label={fractionSaleContent(notification, t) || notificationDisplayText(notification.type, notification.content || '') || t('notifications.title')}
           disabled={selectionDisabled}
           onClick={() => onSelect?.(bundle.allIds)}
         >

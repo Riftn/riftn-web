@@ -132,7 +132,7 @@
     [data-im-tabs] > button[aria-pressed=true] { background: #f3f3f3 !important; color: #101010 !important; }
     [data-im-tabs] > button:focus-visible { outline-offset: -2px; }
     [data-im-tabs] .sr-only { position: static; width: auto; height: auto; margin: 0; clip: auto; overflow: visible; }
-    [data-im-categories] { margin-inline-start: 18px; vertical-align: middle; letter-spacing: 0; }
+    [data-im-categories] { letter-spacing: 0; }
     [data-im-body] :is(h2,h3,[id]) { scroll-margin-top: 188px; }
     [data-im-section] { min-width: 0; padding-block: 12px !important; }
     [data-im-section][data-flush] { padding-block: 0 !important; }

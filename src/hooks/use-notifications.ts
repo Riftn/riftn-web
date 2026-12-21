@@ -19,7 +19,7 @@ import {
 } from '@/lib/api/dehub';
 import { useBrowserNotifications, getLastSeenTimestamp, setLastSeenTimestamp } from '@/hooks/use-browser-notifications';
 import { fractionOfferPath } from '@/lib/fraction-post-path';
-import { fractionSaleContent } from '@/lib/notification-content';
+import { fractionSaleContent, notificationDisplayText } from '@/lib/notification-content';
 import { acceptedFollowRows, useAcceptedFollows } from '@/lib/accepted-follow-requests';
 import { buildDigest, type DigestItem } from '@/lib/notification-digest';
 
@@ -171,7 +171,7 @@ export function useNotifications(
             offerPath: n.type === 'fraction_offer' ? fractionOfferPath(n.tokenId, n) : null,
             item: {
               from: n.actorUsername || undefined,
-              text: fractionSaleContent(n, t) ?? n.content ?? '',
+              text: fractionSaleContent(n, t) ?? notificationDisplayText(n.type, n.content ?? ''),
               avatar: n.actorAvatar || undefined,
             },
           });

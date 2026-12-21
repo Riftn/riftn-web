@@ -2,7 +2,7 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 import { WatchDock } from '@/components/app/WatchDock';
-import { dockWatch, getDock } from '@/lib/watch-dock';
+import { adoptWatchAudio, dockVideoForRestore, dockWatch, getDock } from '@/lib/watch-dock';
 import { claimHandoffVideo, releaseHandoffVideo } from '@/lib/video-handoff';
 
 const mocks = vi.hoisted(() => ({
@@ -85,5 +85,61 @@ it('restores zero volume, reports hours and displays discontinuous buffers', asy
   expect(segments[1].style.width).toBe('25%');
   fireEvent.click(screen.getByRole('button', { name: 'Unmute' }));
   expect(video.volume).toBe(1);
+  expect(video.muted).toBe(false);
+});
+
+it('owns Home and End on the seek range, including a fractional end time', async () => {
+  mocks.verify.mockResolvedValue({ tokenId: 10, visibility: 'public' });
+  const video = await start('10', 95.27);
+  const seek = screen.getByLabelText('Seek');
+  fireEvent.change(seek, { target: { value: '18' } });
+  expect(fireEvent.keyDown(seek, { key: 'Home' })).toBe(false);
+  expect(video.currentTime).toBe(0);
+  expect(seek.getAttribute('aria-valuetext')).toBe('0:00 / 1:35');
+  expect(fireEvent.keyDown(seek, { key: 'End' })).toBe(false);
+  expect(video.currentTime).toBe(95.27);
+  expect(fireEvent.keyDown(seek, { key: 'Tab' })).toBe(true);
+});
+
+it.each([
+  { id: '11', paused: true, muted: true },
+  { id: '12', paused: false, muted: false },
+  { id: '13', paused: false, muted: true },
+  { id: '14', paused: true, muted: false },
+])('restores at 18s with paused=$paused and muted=$muted', async ({ id, paused, muted }) => {
+  mocks.verify.mockResolvedValue({ tokenId: Number(id), visibility: 'public' });
+  const video = await start(id);
+  Object.defineProperty(video, 'paused', { value: paused });
+  fireEvent.change(screen.getByLabelText('Seek'), { target: { value: '18' } });
+  fireEvent.change(screen.getByLabelText('Volume'), { target: { value: '0.3' } });
+  fireEvent.volumeChange(video);
+  if (muted) fireEvent.click(screen.getByText('Mute'));
+  fireEvent.click(screen.getByText('Restore'));
+  expect(mocks.navigate).toHaveBeenLastCalledWith('/app/post/' + id);
+  const slot = document.createElement('div');
+  expect(dockVideoForRestore(id, slot)).toBeNull();
+  slot.dataset.watchPage = '';
+  expect(dockVideoForRestore('other', slot)).toBeNull();
+  const restored = dockVideoForRestore(id, slot);
+  expect(restored).toBe(video);
+  let claim!: ReturnType<typeof claimHandoffVideo>;
+  act(() => { claim = claimHandoffVideo(id, slot); });
+  expect(getDock()).toBeNull();
+  expect(claim.el).toBe(video);
+  expect(adoptWatchAudio(claim.el, restored, true)).toEqual({ muted, level: 0.3 });
+  expect(video.currentTime).toBe(18);
+  expect(video.muted).toBe(muted);
+  expect(video.volume).toBeCloseTo(0.3);
+  expect(video.paused).toBe(paused);
+  expect(video.dataset.userPaused === 'true').toBe(paused);
+  expect(video.play).not.toHaveBeenCalled();
+  expect(video.pause).not.toHaveBeenCalled();
+  releaseHandoffVideo(id, claim.token);
+});
+
+it('still opens a silent feed preview with sound when requested', () => {
+  const video = document.createElement('video');
+  video.muted = true;
+  expect(adoptWatchAudio(video, null, true)).toEqual({ muted: false, level: null });
   expect(video.muted).toBe(false);
 });

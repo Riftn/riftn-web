@@ -10,6 +10,14 @@ export function notificationCelebration(
     .replace(/{{\s*(title|tier)\s*}}/g, (_, field: 'title' | 'tier') => values[field] ?? '');
 }
 
+// The numbered English milestone comes preformatted, bypassing the locale
+// template. Only remove its known prefix, never emoji in arbitrary previews.
+export function notificationDisplayText(type: string, content: string): string {
+  return type === 'video_milestone'
+    ? content.replace(/^🎉\s+(?=Your post reached (?:\d|a new milestone))/, '')
+    : content;
+}
+
 type NotificationContent = {
   type: string;
   actorUsername?: string;

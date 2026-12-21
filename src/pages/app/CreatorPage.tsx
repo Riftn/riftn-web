@@ -6,6 +6,8 @@ import { createPortal } from 'react-dom';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
 import { SEOHead } from '@/components/SEOHead';
+import { useAppTheme } from '@/contexts/ThemeContext';
+import { planKey } from '@/components/pricing/plan-key';
 import { PricingSection } from '@/components/pricing/PricingSection';
 import { SubscriptionCreditsPill } from '@/components/app/credits/SubscriptionCreditsWidget';
 import { CreatorStudio } from '@/components/app/creator/studio/CreatorStudio';
@@ -24,18 +26,6 @@ import { GenerationMosaic } from '@/components/app/creator/GenerationMosaic';
 import { CreatorBento, CreatorHeroWall, MediumDoors } from '@/components/app/creator/CreatorStage';
 
 const hot = '#ff2c91';
-// Metallic liquid glass surface — replaces the old lime green accent for backgrounds
-const metallicBg =
-  'linear-gradient(135deg, rgba(255,255,255,0.92) 0%, rgba(228,228,231,0.85) 22%, rgba(161,161,170,0.75) 50%, rgba(212,212,216,0.85) 78%, rgba(255,255,255,0.92) 100%)';
-const metallicStyle: React.CSSProperties = {
-  backgroundImage: metallicBg,
-  backgroundColor: 'rgba(228,228,231,0.6)',
-  backdropFilter: 'blur(14px) saturate(160%)',
-  WebkitBackdropFilter: 'blur(14px) saturate(160%)',
-  boxShadow:
-    'inset 0 1px 0 rgba(255,255,255,0.9), inset 0 -1px 0 rgba(0,0,0,0.12), 0 4px 18px rgba(0,0,0,0.35)',
-};
-
 type Preset = 'image' | 'edit' | 'video' | 'song' | 'poster' | 'skills' | 'chat' | 'voice';
 type ToolAction = { kind: 'assistant'; preset: Preset } | { kind: 'navigate'; to: string };
 
@@ -289,6 +279,7 @@ function CreatorLogoMenu({ active, onPick, onPricing, onEditor, onHome }: {
 }
 
 export default function CreatorPage() {
+  const { theme } = useAppTheme();
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { isAuthenticated, openLoginModal, walletAddress } = useAuth();
@@ -433,7 +424,7 @@ export default function CreatorPage() {
                       type="button"
                       onClick={() => openLoginModal()}
                       className="rounded-lg px-4 py-2 text-sm font-bold text-black hover:brightness-95"
-                      style={metallicStyle}
+                      style={planKey(theme)}
                     >
                       {t('creator.signUp')}
                     </button>

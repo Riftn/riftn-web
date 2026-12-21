@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { createInstance } from 'i18next';
 import en from '@/i18n/locales/en.json';
 import tr from '@/i18n/locales/tr.json';
-import { localizedNotificationContent, notificationCelebration } from '@/lib/notification-content';
+import { localizedNotificationContent, notificationCelebration, notificationDisplayText } from '@/lib/notification-content';
 
 describe('notification content', () => {
   const translate = (language: string) => {
@@ -26,6 +26,29 @@ describe('notification content', () => {
     expect(acceptedFollowRows([row, row], accepted)).toEqual([follow]);
     const server = { ...follow, _id: 'server', metadata: { followId: 'req' } };
     expect(acceptedFollowRows([row, server], accepted)).toEqual([server]);
+  });
+
+  it('removes the numbered milestone decoration only from the system sentence', () => {
+    const text = '🎉 Your post reached 1,000 likes!';
+    expect(notificationDisplayText('video_milestone', text)).toBe('Your post reached 1,000 likes!');
+    expect(notificationDisplayText('video_milestone', '🎉 A custom title')).toBe('🎉 A custom title');
+    for (const type of ['comment', 'new_message', 'system', 'like', 'repost', 'following']) {
+      expect(notificationDisplayText(type, text)).toBe(text);
+    }
+  });
+
+  it('keeps emoji in social display names, reactions and comment previews', () => {
+    const t = translate('en');
+    const actor = { displayName: '🎉 Jo 🔥' };
+    for (const type of ['like', 'following', 'repost']) {
+      const row = Object.freeze({ type, actor, reaction: 'hot' });
+      const sentence = localizedNotificationContent(row, t)!;
+      expect(sentence).toContain(actor.displayName);
+      expect(sentence.replace(actor.displayName, '')).not.toMatch(/\p{Extended_Pictographic}/u);
+      expect(row.reaction).toBe('hot');
+    }
+    const commentPreview = '🎉 Keep this 🔥';
+    expect(localizedNotificationContent({ type: 'comment_like', actor, commentPreview }, t)).toContain(commentPreview);
   });
 
   it('removes only template decorations and keeps user emoji and literal replacement text', () => {

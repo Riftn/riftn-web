@@ -39,7 +39,7 @@ import { cn } from '@/lib/utils';
 import { useAutoOpenComments } from '@/hooks/use-auto-open-comments';
 import { openWhySeeing, usePostMenuContext, type PostMenuTarget } from '@/lib/post-menu';
 import { useNavigate } from 'react-router-dom';
-import { dockWatch } from '@/lib/watch-dock';
+import { adoptWatchAudio, dockVideoForRestore, dockWatch } from '@/lib/watch-dock';
 import { useKidsModeLock } from '@/hooks/use-kids-mode';
 import { useHandoffVideo } from '@/hooks/use-handoff-video';
 import { useVideoCardOpen } from '@/hooks/use-video-card-open';
@@ -975,6 +975,8 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, inlineP
     setVideoShape(previous => previous?.id === video.id && previous.ratio === ratio ? previous : { id: video.id, ratio });
   }, [video.id]);
   const { volume, changeVolume } = useCardVolume(video.id);
+  const restoredDock = useRef<HTMLVideoElement | null>(null);
+  const pendingDockVolume = useRef<number | null>(null);
   /**
    * The control row mounts the subtitle button through this node, so it shares
    * the row's mount instead of fading in on a timer of its own.
@@ -1404,7 +1406,8 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, inlineP
       // Claim audio ownership for this video (user-initiated play)
       if (videoRef.current) delete videoRef.current.dataset.userPaused;
       videoPlaybackManager.claimAudio(instanceId);
-      const shouldMute = openedVideoMuted();
+      const resumed = videoRef.current;
+      const shouldMute = resumed && restoredDock.current === resumed ? resumed.muted : openedVideoMuted();
       setIsMuted(shouldMute);
       if (videoRef.current) {
         videoRef.current.muted = shouldMute;
@@ -1473,7 +1476,7 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, inlineP
   // unless the viewer muted it themselves.
   useEffect(() => {
     const vid = videoRef.current;
-    if (!isFullscreen || !vid || !vid.muted || openedVideoMuted() || video.isAudio) return;
+    if (!isFullscreen || !vid || !vid.muted || restoredDock.current === vid || openedVideoMuted() || video.isAudio) return;
     vid.muted = false;
     setIsMuted(false);
     videoPlaybackManager.claimAudio(instanceId);
@@ -1642,6 +1645,10 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, inlineP
   // adjustment, so a viewer who had turned a video down got full volume back on
   // the next one. Apply it whenever this card owns the shared <video>.
   useEffect(() => {
+    // The ref callback adopts the dock level before React commits the local slider state.
+    if (restoredDock.current && restoredDock.current === videoRef.current &&
+        pendingDockVolume.current !== null && pendingDockVolume.current !== volume) return;
+    pendingDockVolume.current = null;
     if (videoRef.current) applyVideoVolume(videoRef.current, volume);
   }, [volume, isPlaying, mediaAttached]);
 
@@ -1964,15 +1971,18 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, inlineP
       setNearViewport(true);
       isPlayingRef.current = !el.paused;
       setIsPlaying(!el.paused);
-      const handedMuted = video.soundtrackUrl ? handoffAudioFor(`synced:${video.id}:${video.soundtrackUrl}`)?.muted ?? el.muted : el.muted;
-      // Opened from a feed that played it silently: the sound comes on here,
-      // unless the viewer muted it themselves.
-      if (openedRef.current && handedMuted && !openedVideoMuted() && !video.soundtrackUrl) {
-        el.muted = false;
-        setIsMuted(false);
-        if (!el.paused) videoPlaybackManager.claimAudio(instanceId);
+      if (video.soundtrackUrl) {
+        setIsMuted(handoffAudioFor(`synced:${video.id}:${video.soundtrackUrl}`)?.muted ?? el.muted);
       } else {
-        setIsMuted(handedMuted);
+        const wasMuted = el.muted;
+        const audio = adoptWatchAudio(el, restoredDock.current, openedRef.current && wasMuted && !openedVideoMuted());
+        if (audio.level !== null) {
+          autoMutedRef.current = false;
+          pendingDockVolume.current = audio.level !== volume ? audio.level : null;
+          changeVolume(audio.level, true);
+        }
+        setIsMuted(audio.muted);
+        if (wasMuted && !audio.muted && !el.paused) videoPlaybackManager.claimAudio(instanceId);
       }
       setPlaybackRate(el.playbackRate);
       setIsLooping(el.loop);
@@ -1996,8 +2006,10 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, inlineP
   const watch = useRef({ id: video.id, path: '', account: walletAddress, canDock });
   watch.current.canDock = canDock;
   const attachPostSlot = useCallback((node: HTMLDivElement | null) => {
-    if (node) watch.current = { ...watch.current, id: video.id, path: window.location.pathname, account: walletAddress };
-    else if (watch.current.canDock) dockWatch(watch.current, videoRef.current);
+    if (node) {
+      watch.current = { ...watch.current, id: video.id, path: window.location.pathname, account: walletAddress };
+      restoredDock.current = dockVideoForRestore(video.id, node);
+    } else if (watch.current.canDock) dockWatch(watch.current, videoRef.current);
     attachVideoSlot(node);
     setPostSlot(node);
   }, [attachVideoSlot, video.id, walletAddress]);
@@ -2069,11 +2081,21 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, inlineP
   useEffect(() => {
     if (!playbackAllowed) pauseVideo();
     videoPlaybackManager.register(instanceId, pauseVideo, (muted: boolean) => {
-      // Callback for manager to force mute/unmute this video
+      // Audio-owner promotion must not undo the dock's explicit mute.
+      if (!muted && videoRef.current?.muted && restoredDock.current === videoRef.current) return;
       if (videoRef.current) videoRef.current.muted = muted;
       if (!muted) autoMutedRef.current = false;
       setIsMuted(muted);
     }, () => isProminent(containerRef.current), () => videoRef.current);
+
+    const restored = restoredDock.current;
+    if (restored && restored === videoRef.current && !restored.paused && playbackAllowed) {
+      if (restored.muted || !restored.volume) videoPlaybackManager.playMuted(instanceId);
+      else {
+        videoPlaybackManager.play(instanceId);
+        videoPlaybackManager.claimAudio(instanceId);
+      }
+    }
 
     // Auto-pause when scrolled out of view + auto-play when scrolled into view (if enabled)
     const observer = new IntersectionObserver(

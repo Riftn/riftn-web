@@ -393,3 +393,16 @@ html[data-theme='immersive'] {
     [data-im-body] [data-earnings-page] .overflow-x-auto:has(> [data-im-tabs]) { margin-inline: 0; padding-inline: 0; }
   }
 }
+
+/* The selector is inside the heading, so the surrounding toolbar gap cannot
+   separate it from the title. Allow long translations to wrap. */
+html[data-theme='immersive'] [data-im-settings] [data-im-title] h1 {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+}
+html[data-theme='immersive'] [data-im-settings] [data-im-categories] {
+  margin-inline-start: 0;
+  max-width: 100%;
+}

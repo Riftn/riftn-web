@@ -90,6 +90,30 @@ html:is([data-system-tone='light'], [data-theme='light'], [data-theme='minimal']
   --cg-accent-ink: #0b0b0c;
 }
 
+/* The gallery nests another gallery-look in its preview. Set the surface
+   tokens on each owner, leaving the image, stage glow and metadata scrim alone. */
+html[data-theme='immersive'] body [data-gallery-look] {
+  --cg-card: #202020;
+  --cg-bar: #181818;
+  --cg-rim: none;
+  --cg-shadow: none;
+}
+html[data-theme='immersive'][data-system-tone='light'] [data-gallery-look]:not([data-creator-page] *) {
+  --cg-card: #f2f2f2;
+  --cg-bar: #fff;
+}
+html[data-theme='immersive'] [data-gallery-bar-pill] {
+  background-image: none;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+html[data-theme='immersive'] [data-gallery-tile]:hover { box-shadow: none; }
+html[data-theme='immersive'] [data-gallery-tile]:focus-visible {
+  outline: 2px solid var(--cg-accent);
+  outline-offset: 2px;
+}
+
 /* ---- Page ---- */
 [data-gallery-page] {
   position: relative;

@@ -7906,6 +7906,17 @@ html[data-theme="immersive"] {
   --control-raised: #3f3f3f !important;
 }
 
+html[data-theme="immersive"][data-system-tone="light"]:not([data-im-standalone="reader"]) {
+  --control-fill: #ededed !important;
+  --control-raised: #dedede !important;
+  --control-ink: #101010 !important;
+}
+html[data-theme="immersive"][data-system-tone="light"] :is([data-keep-dark], [data-on-media]) {
+  --control-fill: #272727;
+  --control-raised: #3f3f3f;
+  --control-ink: #fff;
+}
+
 /* Keep the outgoing guide out of phone flow even before the theme chunk loads. */
 @media (width < 1024px) {
   html[data-theme="immersive"] :is([data-immersive-header], [data-im-guide]) { display: none !important; }

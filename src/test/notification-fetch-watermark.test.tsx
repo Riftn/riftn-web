@@ -36,3 +36,25 @@ it('does not acknowledge an unseen notification during an unrelated rerender', a
   expect(mocks.notify.mock.calls[1][4]).toBeTypeOf('function');
   hook.unmount(); client.clear();
 });
+
+it('shows a numbered milestone without changing a private preview or sender name', async () => {
+  mocks.seen = 0;
+  mocks.notify.mockClear();
+  mocks.rows = [{ id: 'old', createdAt: new Date(1000).toISOString(), read: true }];
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: Infinity } } });
+  const wrapper = ({ children }: { children: React.ReactNode }) => React.createElement(QueryClientProvider, { client, children });
+  const hook = renderHook(() => useNotifications(), { wrapper });
+  await waitFor(() => expect(mocks.seen).toBe(1000));
+  const content = '🎉 Your post reached 100 likes!';
+  const actorUsername = '🎉 Jo';
+  for (const [index, type] of ['video_milestone', 'new_message'].entries()) {
+    mocks.rows = [{ id: type, type, content, actorUsername, createdAt: new Date(2000 + index).toISOString(), read: false }, ...mocks.rows];
+    await act(async () => { await hook.result.current.refetch(); });
+    await waitFor(() => expect(mocks.notify).toHaveBeenCalledTimes(index + 1));
+    expect(mocks.notify.mock.calls[index].slice(0, 2)).toEqual([
+      actorUsername, type === 'video_milestone' ? 'Your post reached 100 likes!' : content,
+    ]);
+  }
+  hook.unmount();
+  client.clear();
+});
