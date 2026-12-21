@@ -9,6 +9,8 @@ import { useSurfaceDraft, draftIdentity } from '@/hooks/use-surface-draft';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { rosterCopy, rosterFilters } from '@/lib/community-rights-reason';
+import { useMemberRoster } from '@/lib/use-member-roster';
 import { ChevronDown, Crown, Loader2, Shield } from "lucide-react";
 import Check from "@/components/ui/cut-icons/check";
 import Undo2 from "@/components/ui/cut-icons/undo";
@@ -274,7 +276,8 @@ export interface MembersTabProps {
 }
 
 export function MembersTab({ community, membership }: MembersTabProps) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const labels = rosterCopy(i18n?.language);
   const abilities = useCommunityAbilities(community, membership);
   const canRestrict = abilities.can('restrict_members');
 
@@ -300,10 +303,6 @@ export function MembersTab({ community, membership }: MembersTabProps) {
   const [rightsTarget, setRightsTarget] = useState<CommunityMember | null>(null);
   const [rightsOpen, setRightsOpen] = useState(false);
 
-  useEffect(() => {
-    setVisible(PAGE_SIZE);
-  }, [search]);
-
   const sorted = useMemo(
     () =>
       [...members].sort((a, b) => {
@@ -314,14 +313,20 @@ export function MembersTab({ community, membership }: MembersTabProps) {
     [members],
   );
 
+  const { selected: roster, filter, choose } = useMemberRoster(community.id, sorted);
+  useEffect(() => {
+    setVisible(PAGE_SIZE);
+  }, [search, filter, community.id]);
+
   const query = search.trim().toLowerCase();
+  const narrowed = !!query || filter !== 'all';
   const filtered = useMemo(() => {
-    if (!query) return sorted;
-    return sorted.filter(member => {
+    if (!query) return roster;
+    return roster.filter(member => {
       const address = member.wallet_address.toLowerCase();
       return address.includes(query) || (profileIndex[member.wallet_address] ?? '').includes(query);
     });
-  }, [sorted, query, profileIndex]);
+  }, [roster, query, profileIndex]);
 
   const shown = filtered.slice(0, visible);
 
@@ -368,6 +373,16 @@ export function MembersTab({ community, membership }: MembersTabProps) {
               />
             </div>
 
+            <div className="flex flex-wrap gap-1.5 px-1 pb-1">
+              {rosterFilters.map(key => (
+                <button key={key} type="button" aria-pressed={filter === key}
+                  onClick={() => choose(key)}
+                  className={`min-h-9 rounded-full border px-3 text-xs font-medium focus-visible:outline ${filter === key
+                    ? 'border-white/60 bg-white/15 text-white' : 'border-white/10 text-zinc-300 hover:bg-white/10'}`}>
+                  {labels[key]}
+                </button>
+              ))}
+            </div>
             {isLoading ? (
               <div className="space-y-1.5 p-1">
                 {[0, 1, 2].map(row => (
@@ -382,11 +397,11 @@ export function MembersTab({ community, membership }: MembersTabProps) {
               </div>
             ) : shown.length === 0 ? (
               <AppState
-                icon={query ? 'search' : 'accounts'}
-                title={query
+                icon={narrowed ? 'search' : 'accounts'}
+                title={narrowed
                   ? t('communities.manage.noMatchingMembers', { defaultValue: 'No members match that search' })
                   : t('communities.manage.noMembers', { defaultValue: 'Nobody here yet' })}
-                kind={query ? 'search-empty' : 'empty'}
+                kind={narrowed ? 'search-empty' : 'empty'}
                 size="section"
               />
             ) : (
