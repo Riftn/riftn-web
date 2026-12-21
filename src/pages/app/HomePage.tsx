@@ -1172,6 +1172,7 @@ export default function HomePage() {
         ref={homeNavRef}
         data-feed-nav-outer
         data-home-tabs
+        hidden={islandTopBar && isMobile && !islandFiltersOpen && !showNavBack && !meltOpen}
         className={cn("sticky top-11 lg:top-0 bg-black px-2 sm:px-3 pt-1 pb-3 sm:pt-1 sm:pb-3 lg:px-3 lg:pt-2 lg:mt-0 transition-transform duration-300 ease-in-out", anyOverlayOpen ? "z-[40]" : "z-[110]", isCollapsed && "lg:pl-2 lg:pr-0", isCollapsed && "lg:hidden")}
         style={{
           transform: linkedSystemHeader ? 'translateY(var(--system-feed-header-offset, 0px))' : hideHomeNav ? 'translateY(calc(-100% - 3rem))' : 'translateY(0)',
@@ -1179,12 +1180,12 @@ export default function HomePage() {
           // Island mode: the pill drops in under the capsule rather than at the very top.
           // Fixed, not sticky, so it takes no room in the page: posts run to
           // the very top of the screen with no band above the first one.
-          ...(islandTopBar && isMobile && !isPostOverlayActive ? { position: 'fixed', left: 0, right: 0, top: 'calc(env(safe-area-inset-top, 0px) + 3rem)' } : null),
+          ...(islandTopBar && isMobile && !isPostOverlayActive ? { position: 'fixed', left: 0, right: 0, top: 'calc(env(safe-area-inset-top, 0px) + 96px)' } : null),
         }}
       >
         <FeedFilterAnchor behindNav={theme === 'system'}>
         <div data-feed-nav className="flex flex-col bg-zinc-900 overflow-visible rounded-xl relative" style={theme === 'system' ? { zIndex: 10 } : undefined}>
-          <span data-nav-glass-backdrop aria-hidden="true" />
+          {!islandTopBar && <span data-nav-glass-backdrop aria-hidden="true" />}
 
           <HomeTabLayer collapsed={isCollapsed} drag={homeDrag}>
             {({ rect: homeTabRect, setRef: setHomeTabRef }, {
@@ -1212,7 +1213,7 @@ export default function HomePage() {
                 onContextMenu={(event) => event.preventDefault()}
               />
             )}
-            <div data-feed-search-tabs data-immersive-tabs={immersive ? '' : undefined} data-hidden={meltOpen ? '' : undefined} className="relative z-20 flex scrollbar-hide">
+            <div style={islandTopBar && isMobile && !showNavBack ? { display: 'none' } : undefined} data-feed-search-tabs data-immersive-tabs={immersive ? '' : undefined} data-hidden={meltOpen ? '' : undefined} className="relative z-20 flex scrollbar-hide">
               {/* Settings Button - toggles current tab's filters.
                   When a post overlay is open on top of the feed — or the images
                   tab has swapped its grid for the scroll view — this slot becomes
@@ -1238,7 +1239,7 @@ export default function HomePage() {
                 {/* Phones: a soft glow behind the icon says filters are on
                     without looking like a second selected tab. Desktop keeps
                     the glass pill. */}
-                {hasActiveFilters && !showNavBack && (
+                {!islandTopBar && hasActiveFilters && !showNavBack && (
                   <span
                     aria-hidden
                     data-feed-filters-glow
@@ -1246,7 +1247,7 @@ export default function HomePage() {
                     style={{ background: 'radial-gradient(closest-side, color-mix(in srgb, currentColor 55%, transparent), color-mix(in srgb, currentColor 15%, transparent) 60%, transparent)' }}
                   />
                 )}
-                {hasActiveFilters && !showNavBack && (
+                {!islandTopBar && hasActiveFilters && !showNavBack && (
                   <div className={cn(
                     "hidden lg:block absolute inset-0 translate-y-[0.6px] lg:translate-y-[0.25px] rounded-xl bg-gradient-to-br from-white/20 via-white/10 to-white/5 backdrop-blur-xl border border-white/30",
                     isLightTheme

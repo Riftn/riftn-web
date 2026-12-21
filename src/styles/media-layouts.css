@@ -63,7 +63,7 @@ html[data-theme="immersive"] [data-kit-search-drawer] [data-feed-new-posts-shade
 }
 html[data-theme="immersive"] [data-phone-home-bar] [aria-pressed] > span {
   border-radius: 8px;
-  margin-inline: 3px;
+  margin-inline: 0;
   background: #272727;
   font-size: 14px;
 }

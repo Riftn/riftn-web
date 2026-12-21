@@ -318,12 +318,12 @@ export function ImmersiveShorts({ requested }: { requested?: string }) {
   }, 0);
   if (kidsLocked) return <button type="button" onClick={leave}>{t('common.back')}</button>;
   return <section data-im-reels>
-    <header>
+    {(browse || !shortsEnabled) && <header>
       <button type="button" onClick={leave} aria-label={t('common.back')}><Back /></button>
       <h1>{t('feed.shorts')}</h1>
       {shortsEnabled && <button type="button" onClick={() => setBrowse(!browse)} aria-label={t('explorePage.filters')}
         aria-pressed={browse}><Filter /></button>}
-    </header>
+    </header>}
     {shortsEnabled ? <ShortsFeed stage={browse ? undefined : { leave, browse: () => setBrowse(true) }}
       showFilters={browse} startShortId={browse ? undefined : requested} /> :
       <button type="button" onClick={() => navigate('/app/settings')}>{t('settings.title')}</button>}
@@ -687,9 +687,14 @@ export function ShortsFeed({ stage, topicsHost = null, showFilters = false, isRe
   const slides = useMemo(() => stageLive ? interleaveLive(shorts, stageLive) : shorts, [shorts, stageLive]);
   if (stage) {
     const index = initialSlide(slides.map(item => String(item.id)), startShortId);
-    if (index < 0 && (isLoading || isAutoRetrying)) return <div data-im-reel-loading aria-busy="true" />;
-    if (index < 0) return <><EmptyState /><button type="button" onClick={stage.browse}>{t('explorePage.filters')}</button></>;
-    return <Suspense fallback={<div data-im-reel-loading aria-busy="true" />}>
+    const controls = <div className="flex items-center justify-between p-2">
+      <button className="grid size-11 place-items-center" onClick={stage.leave} aria-label={t('common.back')}><Back /></button>
+      <button className="grid size-11 place-items-center" onClick={stage.browse} aria-label={t('explorePage.filters')}><Filter /></button>
+    </div>;
+    const loading = <div data-im-reel-loading aria-busy="true">{controls}</div>;
+    if (index < 0 && (isLoading || isAutoRetrying)) return loading;
+    if (index < 0) return <>{controls}<EmptyState /></>;
+    return <Suspense fallback={loading}>
       <ShortsViewer dedicatedShorts onBrowse={stage.browse} shorts={slides} initialIndex={index}
         onClose={stage.leave} onLoadMore={() => fetchNextPage()} hasMore={hasNextPage ?? false}
         isLoadingMore={isFetchingNextPage} />
