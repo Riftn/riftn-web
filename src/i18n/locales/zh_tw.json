@@ -5917,7 +5917,18 @@
     "launched": "{{symbol}} 已發行",
     "createFailed": "建立失敗"
   },
+  "earnings": {
+    "grossBySource": "依來源分類的總收入",
+    "paymentsBySource": "依來源分類的付款筆數",
+    "unavailable": "暫無資料"
+  },
   "fractions": {
+    "noticeExpired": "此出價已過期。",
+    "noticeFailed": "無法確認此出價。請稍後再試。",
+    "noticeUnavailable": "原出價已無法使用。",
+    "noticeUnknown": "此通知未指明特定出價。僅顯示目前有效的出價。",
+    "noticeWithdrawn": "此出價已撤回。",
+    "notifiedOffer": "通知中的出價",
     "seoTitle": "碎片 | Riftn",
     "seoDescription": "買賣 Riftn 貼文的碎片。一個已鑄造的貼文就是 1000 份鏈上碎片, 擁有一段影片、音樂或圖片的一部分，並用 代幣 交易。",
     "nftsSubtitle": "任何 NFT，一鍵兌換",

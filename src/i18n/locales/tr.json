@@ -1529,6 +1529,9 @@
     "portfolioHint": "Sana ödenen her gönderi kazancı payı"
   },
   "earnings": {
+    "grossBySource": "Kaynağa göre brüt kazanç",
+    "paymentsBySource": "Kaynağa göre ödemeler",
+    "unavailable": "Kullanılamıyor",
     "today": "Bugün",
     "yesterday": "Dün",
     "last7": "7 gün",
@@ -7353,6 +7356,12 @@
     "watchlist": "Takip listesi"
   },
   "fractions": {
+    "noticeExpired": "Bu teklifin süresi doldu.",
+    "noticeFailed": "Teklif doğrulanamadı. Daha sonra tekrar deneyin.",
+    "noticeUnavailable": "İlk teklif artık mevcut değil.",
+    "noticeUnknown": "Bu bildirim belirli bir teklifi belirtmiyor. Yalnızca güncel teklifler gösteriliyor.",
+    "noticeWithdrawn": "Bu teklif geri çekildi.",
+    "notifiedOffer": "Bildirimdeki teklif",
     "sendStillOnItsWay": "Bu gönderim hâlâ yolda. Birkaç dakika bekleyip tekrar dene.",
     "feed": {
       "tipped": "bahşiş gönderdi:",

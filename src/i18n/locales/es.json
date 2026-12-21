@@ -1529,6 +1529,9 @@
     "portfolioHint": "Cada parte de ganancias de publicaciones que te pagaron"
   },
   "earnings": {
+    "grossBySource": "Ingresos brutos por fuente",
+    "paymentsBySource": "Pagos por fuente",
+    "unavailable": "No disponible",
     "today": "Hoy",
     "yesterday": "Ayer",
     "last7": "7 días",
@@ -7350,6 +7353,12 @@
     "watchlist": "Seguimiento"
   },
   "fractions": {
+    "noticeExpired": "Esta oferta ha caducado.",
+    "noticeFailed": "No se pudo verificar la oferta. Vuelve a intentarlo más tarde.",
+    "noticeUnavailable": "La oferta original ya no está disponible.",
+    "noticeUnknown": "Esta notificación no identifica una oferta concreta. Solo se muestran las ofertas vigentes.",
+    "noticeWithdrawn": "Se ha retirado esta oferta.",
+    "notifiedOffer": "Oferta de la notificación",
     "sendStillOnItsWay": "Este envío todavía está en camino. Espera unos minutos y vuelve a intentarlo.",
     "feed": {
       "tipped": "dio propina a",

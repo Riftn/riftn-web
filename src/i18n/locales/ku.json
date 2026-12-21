@@ -1495,6 +1495,9 @@
     "portfolioHint": "Her parvekirina dahata postê hatî dayîn ji te re"
   },
   "earnings": {
+    "grossBySource": "Qezenca giştî li gorî çavkaniyê",
+    "paymentsBySource": "Dravdan li gorî çavkaniyê",
+    "unavailable": "Ne berdest e",
     "today": "Îro",
     "yesterday": "Duh",
     "last7": "7 roj",
@@ -7444,6 +7447,12 @@
     "watchlist": "Lîsteya temaşeyê"
   },
   "fractions": {
+    "noticeExpired": "Dema vê pêşniyarê bi dawî bû.",
+    "noticeFailed": "Pêşniyar nehat piştrastkirin. Paşê dîsa biceribîne.",
+    "noticeUnavailable": "Pêşniyara destpêkê êdî ne berdest e.",
+    "noticeUnknown": "Ev hişyarî pêşniyareke diyarkirî nîşan nade. Tenê pêşniyarên heyî tên nîşandan.",
+    "noticeWithdrawn": "Ev pêşniyar hat vekişandin.",
+    "notifiedOffer": "Pêşniyara di hişyariyê de",
     "sendStillOnItsWay": "This send is still on its way. Give it a few minutes, then try again.",
     "feed": {
       "tipped": "qertîlk daye",

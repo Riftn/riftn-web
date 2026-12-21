@@ -1529,6 +1529,9 @@
     "portfolioHint": "Every share of post earnings paid to you"
   },
   "earnings": {
+    "grossBySource": "Gross earnings by source",
+    "paymentsBySource": "Payments by source",
+    "unavailable": "Unavailable",
     "today": "Today",
     "yesterday": "Yesterday",
     "last7": "7 days",
@@ -7349,6 +7352,12 @@
     "watchlist": "Watchlist"
   },
   "fractions": {
+    "noticeExpired": "This offer expired.",
+    "noticeFailed": "Could not verify the offer. Try again later.",
+    "noticeUnavailable": "The original offer is no longer available.",
+    "noticeUnknown": "This notification does not identify a specific offer. Only current offers are shown.",
+    "noticeWithdrawn": "This offer was withdrawn.",
+    "notifiedOffer": "Offer from notification",
     "sendStillOnItsWay": "This send is still on its way. Give it a few minutes, then try again.",
     "feed": {
       "tipped": "tipped",
