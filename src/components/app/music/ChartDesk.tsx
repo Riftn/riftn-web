@@ -1,3 +1,4 @@
+import { spaceMusicChart } from '../feeds/spaceMusicArtists';
 /**
  * ChartDesk
  * =========
@@ -23,6 +24,7 @@ import '@/components/app/audio/audio-studio.css';
 
 export interface ChartDeskRow {
   id: string;
+  artist?: string;
   title: string;
   subtitle?: string;
   /** Artwork beside the title; rows without one show only the number. */
@@ -71,7 +73,9 @@ export function ChartDesk<S extends string>({
   const search = onSearchChange ? searchProp ?? '' : ownSearch;
   const setSearch = onSearchChange ?? setOwnSearch;
   const query = search.trim().toLocaleLowerCase();
-  const chartMatches = rows.filter(row => !query || `${row.title} ${row.subtitle ?? ''}`.toLocaleLowerCase().includes(query));
+  const matches = rows.filter(row => !query || `${row.title} ${row.subtitle ?? ''}`.toLocaleLowerCase().includes(query));
+  // Keep rows in score order for rank labels, and unranked search hits last.
+  const chartMatches = spaceMusicChart(matches, sort);
   const chartIds = new Set(chartMatches.map(row => row.id));
   const matchingRows = query && moreRows?.length
     ? [...chartMatches, ...moreRows.filter(row => !chartIds.has(row.id) && (chartIds.add(row.id), true))]
