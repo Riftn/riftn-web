@@ -905,7 +905,17 @@ export default function PostInfoPage() {
           )}
 
           {/* Who reacted - only the author gets person rows */}
-          {isOwner && onTab('audience') && nftInfo.tokenId != null && <PostReactorsSection tokenId={nftInfo.tokenId} />}
+          {isOwner && onTab('audience') && nftInfo.tokenId != null && (
+            <PostReactorsSection
+              tokenId={nftInfo.tokenId}
+              photoUrl={
+                walletAddress && walletAddress.toLowerCase() === nftInfo.minter?.toLowerCase() &&
+                (nftInfo.postType === "image" || nftInfo.postType === "feed-images")
+                  ? fractionImageFor(nftInfo, 400)
+                  : undefined
+              }
+            />
+          )}
 
           {/* PPV Sales Info - shown for PPV content */}
           {isPPV && onTab('earnings') && (

@@ -11334,6 +11334,8 @@
     }
   },
   "reactionInfo": {
+    "hidePreview": "Hide preview",
+    "previewLikes": "Preview large-badge likes",
     "title": "Reactions",
     "seeWhoReacted": "See who reacted",
     "privateTitle": "Reactions are private",
