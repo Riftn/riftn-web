@@ -170,7 +170,7 @@ export function formatPostCardCount(value) {
 }
 
 // Conservative Exo advances keep text inside the panel, including long URLs.
-function textWidth(text, size) {
+export function textWidth(text, size) {
   return Array.from(text).reduce((width, c) => width + (/[ilI.,!':;| ]/.test(c) ? .3
     : /[MW@%]/.test(c) ? .94 : c.codePointAt(0) > 0x2fff ? 1 : /[A-Z]/.test(c) ? .7 : .58) * size, 0);
 }
@@ -325,7 +325,16 @@ function authorChip(data, avatar, badges) {
   const x = M.x, y = M.footY;
   const initials = Array.from(data.author).slice(0, 2).join('').toUpperCase();
   const name = wrapBold(data.author, 20, 230, 1)[0] || '';
-  let at = x + 66 + textWidth(name, 20) * BOLD + 6;
+  const { svg: badgeArt, end: at } = profileBadgeRow(badges, x + 66 + textWidth(name, 20) * BOLD + 6, y);
+  const handle = data.handle ? wrapPostText(`@${data.handle}`, 16, 230, 1)[0] : '';
+  const face = avatar
+    ? `<rect x="${x}" y="${y - 26}" width="52" height="52" rx="14" fill="#25262c"/><image x="${x}" y="${y - 26}" width="52" height="52" preserveAspectRatio="xMidYMid slice" clip-path="url(#face)" xlink:href="${avatar}"/>`
+    : `<rect x="${x}" y="${y - 26}" width="52" height="52" rx="14" fill="#25262c" stroke="#5d5f69"/><text x="${x + 26}" y="${y + 7}" text-anchor="middle" font-size="19" fill="#dedee3">${escape(initials)}</text>`;
+  const svg = `<g data-author="">${face}<text x="${x + 66}" y="${y - 6}" font-size="20" font-weight="700" fill="#f4f4f6">${escape(name)}</text>${badgeArt}${handle ? `<text x="${x + 66}" y="${y + 17}" font-size="16" fill="#a1a3ad">${escape(handle)}</text>` : ''}</g>`;
+  return { svg, end: Math.max(at, x + 66 + textWidth(handle, 16)) };
+}
+
+export function profileBadgeRow(badges, at, y) {
   const badgeArt = badges.map((badge) => {
     const left = at;
     if (badge.kind === 'new') {
@@ -338,12 +347,7 @@ function authorChip(data, avatar, badges) {
     const [l, t, r, b] = badge.bounds;
     return `<svg data-profile-badge="${escape(badge.name)}" x="${left}" y="${y - 27}" width="${w}" height="${h}" viewBox="${l} ${t} ${r - l} ${b - t}" overflow="visible"><image width="${badge.canvas}" height="${badge.canvas}" xlink:href="${badge.uri}"/></svg>`;
   }).join('');
-  const handle = data.handle ? wrapPostText(`@${data.handle}`, 16, 230, 1)[0] : '';
-  const face = avatar
-    ? `<rect x="${x}" y="${y - 26}" width="52" height="52" rx="14" fill="#25262c"/><image x="${x}" y="${y - 26}" width="52" height="52" preserveAspectRatio="xMidYMid slice" clip-path="url(#face)" xlink:href="${avatar}"/>`
-    : `<rect x="${x}" y="${y - 26}" width="52" height="52" rx="14" fill="#25262c" stroke="#5d5f69"/><text x="${x + 26}" y="${y + 7}" text-anchor="middle" font-size="19" fill="#dedee3">${escape(initials)}</text>`;
-  const svg = `<g data-author="">${face}<text x="${x + 66}" y="${y - 6}" font-size="20" font-weight="700" fill="#f4f4f6">${escape(name)}</text>${badgeArt}${handle ? `<text x="${x + 66}" y="${y + 17}" font-size="16" fill="#a1a3ad">${escape(handle)}</text>` : ''}</g>`;
-  return { svg, end: Math.max(at, x + 66 + textWidth(handle, 16)) };
+  return { svg: badgeArt, end: at };
 }
 
 /**

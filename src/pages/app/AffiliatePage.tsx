@@ -39,6 +39,8 @@ import { AFFILIATE_COMMISSION_PCT, AFFILIATE_L1_COMMISSION_PCT, AFFILIATE_L2_COM
 import { getAffiliateShareImageUrl, type InviteLayout } from "@/lib/affiliateShareImage";
 import { buildReferralDeepLink, sanitizeDeepLinkPath } from "@/lib/affiliateDeepLink";
 import { buildInviteUrl, inviteProfileTag } from "@/lib/inviteLink";
+import { DEFAULT_PASS, PASS_KEY, PASS_STYLES, passStyle, withPass, type PassStyle } from "@/lib/guestPass";
+import { useSyncedPreference } from "@/contexts/UserPreferencesContext";
 import { streamerInviteLink } from "@/lib/streamer-page.js";
 import { Input } from "@/components/ui/input";
 import { PageBody } from "@/components/app/page-kit/PageKit";
@@ -92,6 +94,8 @@ function WalletAffiliatePage({ wallet }: { wallet: string | null }) {
   const statsRef = useRef(stats);
   useEffect(() => { statsRef.current = stats; }, [stats]);
   const [format, setFormat] = useState<InviteLayout>("wide");
+  const [design, setDesign] = useState<PassStyle>(DEFAULT_PASS);
+  const { push } = useSyncedPreference<PassStyle>(PASS_KEY, design, value => setDesign(passStyle(value)), DEFAULT_PASS, { resetOnLogout: true });
   const [imgVersion, setImgVersion] = useState("1");
   const [loadedImage, setLoadedImage] = useState("");
   const [failedImage, setFailedImage] = useState("");
@@ -141,9 +145,9 @@ function WalletAffiliatePage({ wallet }: { wallet: string | null }) {
   };
 
   const inviteName = displayName || stats?.shareName || null;
-  const shareUrl = stats?.code ? buildInviteUrl("https://riftn.com", stats.code, inviteName, user) : "";
+  const shareUrl = stats?.code ? withPass(buildInviteUrl("https://riftn.com", stats.code, inviteName, user), design) : "";
   const revision = inviteProfileTag(inviteName, user) + "-" + imgVersion;
-  const shareImageUrl = stats?.code ? getAffiliateShareImageUrl(stats.code, format, revision) : "";
+  const shareImageUrl = stats?.code ? withPass(getAffiliateShareImageUrl(stats.code, format, revision), design) : "";
   const imgLoaded = !!shareImageUrl && loadedImage === shareImageUrl;
   const imgFailed = !!shareImageUrl && failedImage === shareImageUrl;
   const formats = [
@@ -154,10 +158,10 @@ function WalletAffiliatePage({ wallet }: { wallet: string | null }) {
   const qrImage = useMemo(() => {
     if (!stats?.code) return "";
     const qr = qrcode(0, "M");
-    qr.addData(`https://riftn.com/r/${stats.code}`);
+    qr.addData(withPass(`https://riftn.com/r/${stats.code}`, design));
     qr.make();
     return qr.createDataURL(12, 48);
-  }, [stats?.code]);
+  }, [stats?.code, design]);
 
   const copy = async (txt: string, label?: string) => {
     try {
@@ -251,6 +255,18 @@ function WalletAffiliatePage({ wallet }: { wallet: string | null }) {
                       </DialogContent>
                     </Dialog>
                   )}
+                  <div role="group" aria-label={t("common.style", "Pass style")} className="grid grid-cols-3 gap-2 min-[540px]:grid-cols-5">
+                    {PASS_STYLES.map(({ id, name, motif, dark }) => (
+                      <button key={id} type="button" aria-pressed={design === id}
+                        onClick={() => { setDesign(id); push(id); }}
+                        className="rounded-xl border border-white/15 p-1.5 text-white/65 transition-colors hover:border-white/50 aria-pressed:border-white aria-pressed:bg-white/10 aria-pressed:text-white">
+                        <svg viewBox="0 0 80 32" aria-hidden="true" className={`w-full rounded-md ${dark ? "bg-black text-white" : "bg-neutral-200 text-black"}`}>
+                          <path d={motif} stroke="currentColor" fill="none" strokeWidth="1.25" />
+                        </svg>
+                        <span className="mt-1.5 block text-[11px] font-semibold">{design === id ? "✓ " : ""}{name}</span>
+                      </button>
+                    ))}
+                  </div>
                   <div className="flex flex-wrap items-center justify-center gap-1 text-sm">
                     {formats.map(([value, label]) => (
                       <button type="button" key={value} aria-pressed={format === value} onClick={() => setFormat(value)}
@@ -258,7 +274,7 @@ function WalletAffiliatePage({ wallet }: { wallet: string | null }) {
                     ))}
                     {imgLoaded && (
                       <a className="inline-flex min-h-10 items-center gap-1.5 px-2 text-white/80 hover:text-white"
-                        href={`${shareImageUrl}&download=1`} download={`riftn-${stats.code}-${format}.png`}>
+                        href={`${shareImageUrl}&download=1`} download={`riftn-${stats.code}-${design}-${format}.png`}>
                         <Download className="h-4 w-4" />{t("common.download")}
                       </a>
                     )}
@@ -289,7 +305,7 @@ function WalletAffiliatePage({ wallet }: { wallet: string | null }) {
             <CardContent className="p-5 md:p-6 space-y-5">
               {stats?.code && (
                 <>
-                  <DeepLinkBuilder code={stats.code} onCopy={copy} />
+                  <DeepLinkBuilder code={stats.code} design={design} onCopy={copy} />
                   <StreamerInviteKit code={stats.code} onCopy={copy} />
                 </>
               )}
@@ -507,13 +523,13 @@ function LabeledField({ label, count, children }: { label: string; count?: strin
  * hyperlink can point at one docs section or app page instead of always dumping
  * people on the generic invite splash.
  */
-function DeepLinkBuilder({ code, onCopy }: { code: string; onCopy: (text: string, label?: string) => void }) {
+function DeepLinkBuilder({ code, design, onCopy }: { code: string; design: PassStyle; onCopy: (text: string, label?: string) => void }) {
   const { t: _copy } = _useCopy();
   const [target, setTarget] = useSurfaceDraft("pages/app/AffiliatePage.tsx:target", "");
   const trimmed = target.trim();
   const path = sanitizeDeepLinkPath(trimmed);
   const invalid = trimmed.length > 0 && !path;
-  const link = buildReferralDeepLink(SITE, code, trimmed);
+  const link = withPass(buildReferralDeepLink(SITE, code, trimmed), design);
 
   return (
     <div className="mt-5 pt-5 border-t border-white/10 space-y-3">
