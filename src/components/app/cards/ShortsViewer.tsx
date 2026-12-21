@@ -1,4 +1,4 @@
-import { isReel, useImmersiveViewer } from '@/lib/immersive-viewer';
+import { isReel, reelPlayerStyle, useImmersiveViewer } from '@/lib/immersive-viewer';
 import { canQuotePost, openQuoteComposer } from '@/features/post/lib/quote-composer';
 import { canShareToMoment } from '@/lib/moment-share';
 import { useTranslation as _useCopy } from 'react-i18next';
@@ -2599,9 +2599,7 @@ export function ShortsViewer({ dedicatedShorts, onBrowse, scrollerHeader, onFeed
           </div>
         )}
 
-        {/* Video Container - Vertical Carousel Stack.
-            On mobile, when comments are open it shrinks to the top half so the
-            comments panel below can take the bottom half (Instagram-style split). */}
+        {/* Vertical carousel. Phone comments share the available height with the player. */}
         <motion.div
           ref={attachVideoContainer}
           data-shorts-player
@@ -2633,7 +2631,8 @@ export function ShortsViewer({ dedicatedShorts, onBrowse, scrollerHeader, onFeed
           // grew from zero on every open, dragging the caption and spinner
           // down the screen for a third of a second.
           initial={false}
-          animate={isMobile ? { height: showComments ? (theme === 'scroller' ? '41%' : '25%') : '100%' } : undefined}
+          style={immersiveReel ? reelPlayerStyle(isMobile, showComments, isFullscreen, mini.minimized) : undefined}
+          animate={isMobile && !immersiveReel ? { height: showComments ? (theme === 'scroller' ? '41%' : '25%') : '100%' } : undefined}
           transition={SMOOTH_TRANSITION}
           onPointerDownCapture={!onFeedMenu ? () => { holdOwnsGesture.current = false; } : undefined}
           onPointerCancelCapture={() => { cancelFeedPress(); mini.cancel(); resetDragOffset(); endTimelineSeek(); }}

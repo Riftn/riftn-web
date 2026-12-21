@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { Suspense, useEffect, useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useAnimations } from '@/contexts/AnimationsContext';
 import { useAuth } from '@/contexts/AuthContext';
@@ -11,15 +11,14 @@ import {
   claimChristmasIntro,
   markChristmasIntroSeen,
 } from '@/lib/christmas-intro';
-
-const ChristmasIntro = lazy(() => import('./ChristmasIntro'));
+import ChristmasIntro from './ChristmasIntro';
 
 /** The account answered "seen" this soon after the start: stop it. */
 const LATE_STOP_MS = 1500;
 
 /**
  * December only: decides once per page load whether the snowy intro plays
- * (once per person, switched on, motion allowed) and loads it only then.
+ * (once per person, switched on, motion allowed). Only then load the scene.
  *
  * Decides from this device straight away, never waiting for the account.
  * When the account says it was already seen elsewhere, it is skipped, or

@@ -37,7 +37,8 @@ import { formatPostDate, parsePostTimestamp } from '@/i18n/post-timestamp';
 import { toast } from 'sonner';
 import { DhbAmount } from '@/components/app/DhbAmount';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { DeHubNFT, getNFTInfo, updateTokenVisibility, TokenVisibility } from '@/lib/api/dehub';
+import { publicTipNames } from '@/lib/public-tip-names';
+import { DeHubNFT, getTipWall, getNFTInfo, updateTokenVisibility, TokenVisibility } from '@/lib/api/dehub';
 import { findCachedFeedPost } from '@/hooks/use-unified-feed';
 import { loadPostData } from '@/lib/post-warm';
 import { useMintExistingPost } from '@/hooks/use-mint-existing-post';
@@ -284,12 +285,26 @@ export default function PostInfoPage() {
       const { data, error } = await supabase
         .from('tip_records')
         .select('amount')
-        .eq('token_id', postId!);
+        .eq('token_id', postId!)
+        .is('comment_id', null);
       return (error || !data) ? 0 : data.reduce((sum, r) => sum + Number(r.amount), 0);
     },
     enabled: !!postId && (!fromOffer || !!nftInfo),
     staleTime: 2 * 60 * 1000,
   });
+  const showTipNames = !!postId && !!nftInfo && !isOwner && !fromOffer && !isPlaceholderData &&
+    !error && !nftInfo.commentsDisabled && !nftInfo.minterUser?.hideBadgeAndBalance;
+  const tipViewer = walletAddress?.toLowerCase();
+  const tipMessages = useQuery({
+    queryKey: ['tip-wall', postId, tipViewer ?? null],
+    queryFn: () => getTipWall(postId!, tipViewer),
+    enabled: showTipNames,
+    staleTime: 60_000,
+    retry: false,
+    select: publicTipNames,
+  });
+  const tipNames = showTipNames && tipMessages.isSuccess && !tipMessages.isPlaceholderData ? tipMessages.data : [];
+
   // Recomputed every render, so it picks up nftInfo the moment it arrives —
   // never a ceiling, just a floor under whatever tip_records currently has.
   const postTipTotal = Math.max(recordedTipTotal, nftInfo?.totalTips ?? 0);
@@ -916,6 +931,9 @@ export default function PostInfoPage() {
                 <div>
                   <p className="text-lg font-bold text-white">{postTipTotal.toLocaleString()}</p>
                   <p className="text-xs text-white/60">{t('postInfo.tipsOnPost')}</p>
+                  {tipNames.length > 0 && (
+                    <p className="mt-1 break-words text-sm text-white/80">{t('tip.wallLabel')} · {tipNames.join(', ')}</p>
+                  )}
                 </div>
               </div>
             </div>

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { claimLiveMini, closeLiveMini, getLiveMini, openLiveMini, setLiveMiniMode } from '@/lib/live-mini';
+import { claimLiveMini, closeLiveMini, getLiveMini, openLiveMini, setLiveMiniMode, setLiveMiniVideo } from '@/lib/live-mini';
 
 const base = (streamId: string, seat: { leave: () => void } | null = null) => ({
   streamId,
@@ -20,6 +20,16 @@ describe('live mini', () => {
     expect(getLiveMini()?.mode).toBe('listen');
     closeLiveMini();
     expect(getLiveMini()).toBeNull();
+  });
+
+  it('silences the old window immediately on account change or end', () => {
+    const video = { muted: false, pause: vi.fn() };
+    openLiveMini(base('a'));
+    setLiveMiniVideo(video as unknown as HTMLVideoElement);
+    closeLiveMini();
+    closeLiveMini();
+    expect(video.muted).toBe(true);
+    expect(video.pause).toHaveBeenCalledTimes(1);
   });
 
   it('gives up the seat when closed', () => {

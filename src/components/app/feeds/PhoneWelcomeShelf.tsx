@@ -1,9 +1,12 @@
-import { useEffect, useRef } from 'react';
-import { HomeShortcuts } from '../navigation/HomeShortcuts';
+import { lazy, Suspense, useEffect, useRef } from 'react';
+import { useNavOrder } from '@/lib/nav-order';
 import { StoryShelf } from '../stories/StoryShelf';
+
+const HomeShortcuts = lazy(() => import('../navigation/HomeShortcuts').then(m => ({ default: m.HomeShortcuts })));
 
 // Keep the interactive shelf mounted as the first post comes into view.
 export default function PhoneWelcomeShelf({ waiting, resume }: { waiting: boolean; resume: () => void }) {
+  const pins = useNavOrder('home');
   const firstPost = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!waiting) return;
@@ -31,7 +34,7 @@ export default function PhoneWelcomeShelf({ waiting, resume }: { waiting: boolea
   return (
     <>
       <div className="relative px-2 sm:px-3 pb-3">
-        <HomeShortcuts />
+        {pins.length > 0 && <Suspense fallback={null}><HomeShortcuts /></Suspense>}
         <StoryShelf showCreateAboveActivity={false} />
       </div>
       {waiting && (

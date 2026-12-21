@@ -64,6 +64,7 @@ import { warmPostPage } from '@/lib/preload-post-page';
 // welcome panel and navigation stay interactive while the cards load.
 import { HomeFeed } from '@/lib/home-feed-code';
 import { isPhoneWelcome, useWelcomeFocus, watchPhoneWelcome } from '@/hooks/use-welcome-focus';
+import { PhoneWelcomeShelf } from '@/lib/phone-welcome-code';
 import { FeedBodySkeleton } from '@/components/app/PageSkeletons';
 import { closeCommentsSplit } from '@/lib/comments-split';
 import { FeedSearchBar } from '@/components/app/navigation/FeedSearchBar';
@@ -99,7 +100,6 @@ const TOPIC_TABS = new Set(['home', 'videos']);
 // Wider layouts and every visible loading state keep their usual card count.
 const CoveredFeedSkeleton = memo(FeedBodySkeleton);
 const MemoHomeIntro = memo(HomeIntro);
-const PhoneWelcomeShelf = lazy(() => import('@/components/app/feeds/PhoneWelcomeShelf'));
 const MemoHomeFeed    = memo(HomeFeed);
 // Search results (and their music shelves) only show once someone types, so
 // they load then rather than at startup.

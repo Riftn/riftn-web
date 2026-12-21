@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest';
-import { isLightCopyUrl, lightCopyUrlFor, stallCounter, STALL_WINDOW_MS } from './light-copy';
+import { describe, expect, it, vi } from 'vitest';
+import { onWeakConnection, isLightCopyUrl, lightCopyUrlFor, stallCounter, STALL_WINDOW_MS } from './light-copy';
 
 const id = '0123456789abcdef01234567';
 
@@ -30,4 +30,25 @@ describe('the light copy of a live', () => {
     now += 5_000;
     expect(counter.note()).toBe(true);
   });
+});
+
+it('rechecks bandwidth on reconnect even when the effective type stays 3g', () => {
+  const connection = { effectiveType: '3g', downlink: 20, saveData: false };
+  let pref = 'auto';
+  vi.stubGlobal('navigator', { connection });
+  vi.stubGlobal('localStorage', { getItem: () => pref });
+  try {
+    expect(onWeakConnection()).toBe(false);
+    connection.downlink = 1;
+    expect(onWeakConnection()).toBe(true);
+    connection.downlink = 20;
+    expect(onWeakConnection()).toBe(false);
+    pref = 'on';
+    expect(onWeakConnection()).toBe(true);
+    pref = 'auto';
+    connection.saveData = true;
+    expect(onWeakConnection()).toBe(true);
+  } finally {
+    vi.unstubAllGlobals();
+  }
 });

@@ -31,3 +31,11 @@ export function useImmersiveViewer(active: boolean) {
 export function isReel(theme: string, dedicated: boolean, aspect?: number) {
   return theme === 'immersive' && (dedicated || !(aspect && aspect > 1));
 }
+
+// The phone player has only positioned children. Size it on the resize commit,
+// before Motion gets a frame, and let percentages follow the layout's safe area.
+export function reelPlayerStyle(phone: boolean, comments: boolean, fullscreen: boolean, minimized: boolean) {
+  if (!phone) return undefined;
+  if (fullscreen || minimized) return { height: '100%' };
+  return { height: comments ? '25%' : '100%', transition: 'height 350ms ease' };
+}

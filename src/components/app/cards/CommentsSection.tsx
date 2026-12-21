@@ -3338,7 +3338,7 @@ function CommentsSectionForAccount({ tokenId, onClose, initialTab, onSelectionCh
             ) : (
               <>
               {showTipWall ? (
-                <TipWall rows={tipWallCards} openId={openTipId} onToggle={toggleTipCard} landedId={landedTipId} />
+                <TipWall postTotal={postInfo?.minterUser?.hideBadgeAndBalance ? undefined : postInfo?.totalTips} rows={tipWallCards} openId={openTipId} onToggle={toggleTipCard} landedId={landedTipId} />
               ) : null}
               <AnimatePresence mode="popLayout">
                 {isAssistantReplying && (

@@ -1795,7 +1795,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
     if (streamEnded) return;
     const resume = () => {
       const video = videoRef.current;
-      if (!video || !playbackRequestedRef.current || !visualActivity.isLivePlaybackAllowed()) return;
+      if (!video || !playbackRequestedRef.current || broadcastPausedRef.current || !visualActivity.isLivePlaybackAllowed()) return;
       // Behind on purpose (rewound along the timeline): stay there.
       if (!timeshiftRef.current.active) catchUpToLiveEdge(video, hlsRef.current);
       if (video.paused) void video.play().catch(() => undefined);
@@ -1874,6 +1874,8 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
     openLiveMini({
       streamId,
       playbackId: whepPlaybackId,
+      muted: video.muted || video.volume === 0,
+      paused: !playbackRequestedRef.current,
       urls,
       title: stream.title,
       host: stream.creatorUsername ? `@${stream.creatorUsername}` : stream.streamer,

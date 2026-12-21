@@ -42,6 +42,22 @@ describe('getNotifications', () => {
     expect(result.items[1].actor).toBeUndefined();
   });
 
+  it('keeps a read follower row from wrapped history and respects later deletion', async () => {
+    const row = {
+      _id: 'follow-1', address: 'owner', actorAddress: 'ada', type: 'following', category: 'social',
+      content: 'Ada started following you', read: true, createdAt: '2026-01-01', updatedAt: '2026-01-02',
+    };
+    const fetch = mockFetch({ success: true, data: { result: [row] } });
+    const { getNotifications } = await import('@/lib/api/dehub/notifications');
+    const page = await getNotifications(1, 1, undefined, false, ['following']);
+    expect(page.items).toMatchObject([{ ...row, id: row._id }]);
+    expect(page.hasMore).toBe(true);
+    fetch.mockResolvedValueOnce(new Response(JSON.stringify({ success: true, data: { result: [] } })));
+    expect((await getNotifications()).items).toEqual([]);
+    fetch.mockResolvedValueOnce(new Response(JSON.stringify({ success: false, data: { result: [row] } })));
+    expect((await getNotifications()).items).toEqual([]);
+  });
+
   it('normalizes flat array response', async () => {
     mockFetch([
       { _id: 'n1', type: 'tip', category: 'monetization', content: 'tipped', read: false, createdAt: '2025-01-01', updatedAt: '2025-01-01', address: '0x1', tokenId: 42, tokenTitle: 'My Post' },

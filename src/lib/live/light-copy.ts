@@ -90,7 +90,7 @@ export function onWeakConnection(): boolean {
     const conn = (navigator as any).connection || (navigator as any).mozConnection || (navigator as any).webkitConnection;
     if (!conn) return false;
     if (conn.saveData) return true;
-    if (conn.effectiveType === '3g') return true;
+    // High latency alone can produce a 3g rating even with ample downlink.
     if (conn.effectiveType === '2g' || conn.effectiveType === 'slow-2g') return true;
     // Chrome's own estimate, in Mbps; the full stream needs several.
     return typeof conn.downlink === 'number' && conn.downlink > 0 && conn.downlink < 3;
