@@ -1,9 +1,11 @@
 import { resvgReady } from './resvg.js';
-import { bytesToUri, loadAssets, loadCdnImage, renderPng } from './post-share-image.js';
+import { passStyle, backgroundId } from '../src/lib/guestPass.ts';
+import { bytesToUri, loadAssets, loadCdnImage, renderPng, shareBadgeAsset } from './post-share-image.js';
+import { profileShareDetails } from './post-share-details.js';
 import { resolveInviteProfile } from './invite-share-card.js';
 import { renderInviteSvg } from './invite-pass.js';
 
-export async function handleInviteImage(request, env, ctx, code, layout, rows, fetchAccount) {
+export async function handleInviteImage(request, env, ctx, code, layout, rows, fetchAccount, price) {
   const headers = {
     'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'GET, HEAD, OPTIONS',
     'X-Content-Type-Options': 'nosniff', 'X-Robots-Tag': 'noindex', 'Cache-Control': 'no-store',
@@ -12,24 +14,33 @@ export async function handleInviteImage(request, env, ctx, code, layout, rows, f
   if (!['GET', 'HEAD'].includes(request.method)) return new Response(null, { status: 405, headers });
   try {
     // Resolve the active owner before any cache read, including old shared links.
-    const profile = await resolveInviteProfile(code, rows, fetchAccount);
-    if (!profile) return new Response(null, { status: profile === null ? 404 : 503, headers });
-    const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(JSON.stringify(profile)));
+    const owner = await resolveInviteProfile(code, rows, fetchAccount);
+    if (!owner) return new Response(null, { status: owner === null ? 404 : 503, headers });
+    const { account, ...profile } = owner;
+    const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(JSON.stringify([
+      profile, account.hideBadgeAndBalance, account.badgeBalance, account.badgeLock,
+    ])));
     const fingerprint = Array.from(new Uint8Array(hash), n => n.toString(16).padStart(2, '0')).join('');
-    const key = new Request(`https://riftn.com/_og/invite/v1/${code}/${layout}.png?profile=${fingerprint}`);
+    const params = new URL(request.url).searchParams;
+    const design = passStyle(layout === 'welcome' ? null : params.get('pass'));
+    const background = backgroundId(params.get('bg'));
+    const key = new Request(`https://riftn.com/_og/invite/v1/${code}/${layout}.png?edition=4&pass=${design}&bg=${background}&profile=${fingerprint}`);
     const cache = globalThis.caches?.default;
     let response = await cache?.match(key);
     if (!response) {
-      const [, [font, mark, bold, mono], avatar, banner] = await Promise.all([
+      const [, [font, mark, bold, mono], avatar, banner, details] = await Promise.all([
         resvgReady(), loadAssets(env),
         loadCdnImage(profile.avatar, { folder: '/avatars/', limit: 1500000, timeout: 3500,
           resize: { width: 256, fit: 'scale-down', format: 'jpeg', quality: 90 } }),
-        loadCdnImage(profile.banner, { folder: '/covers/', limit: 4000000, timeout: 3500,
+        background !== 'cover' ? '' : loadCdnImage(profile.banner, { folder: '/covers/', limit: 4000000, timeout: 3500,
           resize: { width: 1600, fit: 'scale-down', format: 'jpeg', quality: 88 } }),
+        price().catch(() => null).then(value => profileShareDetails(account, rows, value))
+          .catch(() => ({ badges: [], complete: false })),
       ]);
-      const svg = renderInviteSvg(profile, layout, { logo: bytesToUri(mark, 'image/png'), avatar, banner });
+      const badges = (await Promise.all(details.badges.map(badge => shareBadgeAsset(env, badge).catch(() => null)))).filter(Boolean);
+      const svg = renderInviteSvg(profile, layout, { logo: bytesToUri(mark, 'image/png'), avatar, banner, badges, design, background });
       const png = renderPng(svg, [font, bold, mono]);
-      const complete = (!profile.avatar || avatar) && (!profile.banner || banner);
+      const complete = details.complete && badges.length === details.badges.length && (!profile.avatar || avatar) && (background !== 'cover' || !profile.banner || banner);
       response = new Response(png, { headers: {
         ...headers, 'Content-Type': 'image/png',
         'Cache-Control': complete ? 'public, max-age=60, s-maxage=300' : 'no-store',

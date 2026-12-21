@@ -28,7 +28,7 @@ export async function resolveInviteProfile(code, rows, fetchAccount) {
   return {
     code, id: account._id || owner,
     name: clean(account.displayName || account.display_name) || username || 'Riftn',
-    username,
+    username, account,
     avatar: inviteMediaUrl(account.avatarImageUrl || account.avatarUrl || account.avatar_url, 'avatars'),
     banner: inviteMediaUrl(account.coverImageUrl || account.coverUrl || account.cover_url, 'covers'),
   };

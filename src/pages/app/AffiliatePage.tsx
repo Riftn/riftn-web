@@ -39,6 +39,9 @@ import { AFFILIATE_COMMISSION_PCT, AFFILIATE_L1_COMMISSION_PCT, AFFILIATE_L2_COM
 import { getAffiliateShareImageUrl, type InviteLayout } from "@/lib/affiliateShareImage";
 import { buildReferralDeepLink, sanitizeDeepLinkPath } from "@/lib/affiliateDeepLink";
 import { buildInviteUrl, inviteProfileTag } from "@/lib/inviteLink";
+import { DEFAULT_PASS, PASS_KEY, PASS_STYLES, passStyle, withPass, type PassStyle } from "@/lib/guestPass";
+import { BACKGROUNDS, BACKGROUND_KEY, backgroundId, type Background } from "@/lib/guestPass";
+import { useSyncedPreference } from "@/contexts/UserPreferencesContext";
 import { streamerInviteLink } from "@/lib/streamer-page.js";
 import { Input } from "@/components/ui/input";
 import { PageBody } from "@/components/app/page-kit/PageKit";
@@ -92,6 +95,13 @@ function WalletAffiliatePage({ wallet }: { wallet: string | null }) {
   const statsRef = useRef(stats);
   useEffect(() => { statsRef.current = stats; }, [stats]);
   const [format, setFormat] = useState<InviteLayout>("wide");
+  const [design, setDesign] = useState<PassStyle>(DEFAULT_PASS);
+  const [background, setBackground] = useState<Background>("cover");
+  const [showArt, setShowArt] = useState(true);
+  const { push: saveBackground } = useSyncedPreference<Background>(
+    BACKGROUND_KEY, background, value => setBackground(backgroundId(value)), "cover", { resetOnLogout: true },
+  );
+  const { push } = useSyncedPreference<PassStyle>(PASS_KEY, design, value => setDesign(passStyle(value)), DEFAULT_PASS, { resetOnLogout: true });
   const [imgVersion, setImgVersion] = useState("1");
   const [loadedImage, setLoadedImage] = useState("");
   const [failedImage, setFailedImage] = useState("");
@@ -141,9 +151,9 @@ function WalletAffiliatePage({ wallet }: { wallet: string | null }) {
   };
 
   const inviteName = displayName || stats?.shareName || null;
-  const shareUrl = stats?.code ? buildInviteUrl("https://riftn.com", stats.code, inviteName, user) : "";
+  const shareUrl = stats?.code ? withPass(buildInviteUrl("https://riftn.com", stats.code, inviteName, user), design, background) : "";
   const revision = inviteProfileTag(inviteName, user) + "-" + imgVersion;
-  const shareImageUrl = stats?.code ? getAffiliateShareImageUrl(stats.code, format, revision) : "";
+  const shareImageUrl = stats?.code ? withPass(getAffiliateShareImageUrl(stats.code, format, revision), design, background) : "";
   const imgLoaded = !!shareImageUrl && loadedImage === shareImageUrl;
   const imgFailed = !!shareImageUrl && failedImage === shareImageUrl;
   const formats = [
@@ -154,10 +164,10 @@ function WalletAffiliatePage({ wallet }: { wallet: string | null }) {
   const qrImage = useMemo(() => {
     if (!stats?.code) return "";
     const qr = qrcode(0, "M");
-    qr.addData(`https://riftn.com/r/${stats.code}`);
+    qr.addData(withPass(`https://riftn.com/r/${stats.code}`, design, background));
     qr.make();
     return qr.createDataURL(12, 48);
-  }, [stats?.code]);
+  }, [stats?.code, design, background]);
 
   const copy = async (txt: string, label?: string) => {
     try {
@@ -251,6 +261,42 @@ function WalletAffiliatePage({ wallet }: { wallet: string | null }) {
                       </DialogContent>
                     </Dialog>
                   )}
+                  <div className="grid grid-cols-2 gap-1 rounded-xl bg-white/5 p-1">
+                    {[true, false].map(art => (
+                      <button key={String(art)} type="button" aria-pressed={showArt === art} onClick={() => setShowArt(art)}
+                        className="rounded-lg py-2 text-sm text-white/65 aria-pressed:bg-white/10 aria-pressed:text-white">
+                        {art ? t("affiliate.background", "Background") : t("affiliate.ticket", "Ticket style")}
+                        <span className="block text-xs opacity-70">{art ? BACKGROUNDS.find(item => item.id === background)?.name : PASS_STYLES.find(item => item.id === design)?.name}</span>
+                      </button>
+                    ))}
+                  </div>
+                  {showArt ? (
+                    <div className="grid grid-cols-3 gap-2 min-[540px]:grid-cols-4">
+                      {BACKGROUNDS.map(({ id, name, icon }) => (
+                        <button key={id} type="button" aria-pressed={background === id}
+                          onClick={() => { setBackground(id); saveBackground(id); }}
+                          className="rounded-xl border border-white/15 bg-black/50 p-2 text-white/65 hover:border-white/50 aria-pressed:border-white aria-pressed:bg-white/10 aria-pressed:text-white">
+                          <svg viewBox="0 0 32 32" className="mx-auto h-8 w-8" aria-hidden="true">
+                            <path d={icon} fill="none" stroke="currentColor" strokeWidth="1.5" />
+                          </svg>
+                          <span className="block text-[11px] font-semibold">{background === id ? "✓ " : ""}{name}</span>
+                        </button>
+                      ))}
+                    </div>
+                  ) : (
+                  <div role="group" aria-label={t("common.style", "Pass style")} className="grid grid-cols-3 gap-2 min-[540px]:grid-cols-5">
+                    {PASS_STYLES.map(({ id, name, motif, dark }) => (
+                      <button key={id} type="button" aria-pressed={design === id}
+                        onClick={() => { setDesign(id); push(id); }}
+                        className="rounded-xl border border-white/15 p-1.5 text-white/65 transition-colors hover:border-white/50 aria-pressed:border-white aria-pressed:bg-white/10 aria-pressed:text-white">
+                        <svg viewBox="0 0 80 32" aria-hidden="true" className={`w-full rounded-md ${dark ? "bg-black text-white" : "bg-neutral-200 text-black"}`}>
+                          <path d={motif} stroke="currentColor" fill="none" strokeWidth="1.25" />
+                        </svg>
+                        <span className="mt-1.5 block text-[11px] font-semibold">{design === id ? "✓ " : ""}{name}</span>
+                      </button>
+                    ))}
+                  </div>
+                  )}
                   <div className="flex flex-wrap items-center justify-center gap-1 text-sm">
                     {formats.map(([value, label]) => (
                       <button type="button" key={value} aria-pressed={format === value} onClick={() => setFormat(value)}
@@ -258,7 +304,7 @@ function WalletAffiliatePage({ wallet }: { wallet: string | null }) {
                     ))}
                     {imgLoaded && (
                       <a className="inline-flex min-h-10 items-center gap-1.5 px-2 text-white/80 hover:text-white"
-                        href={`${shareImageUrl}&download=1`} download={`riftn-${stats.code}-${format}.png`}>
+                        href={`${shareImageUrl}&download=1`} download={`riftn-${stats.code}-${background}-${design}-${format}.png`}>
                         <Download className="h-4 w-4" />{t("common.download")}
                       </a>
                     )}
@@ -289,7 +335,7 @@ function WalletAffiliatePage({ wallet }: { wallet: string | null }) {
             <CardContent className="p-5 md:p-6 space-y-5">
               {stats?.code && (
                 <>
-                  <DeepLinkBuilder code={stats.code} onCopy={copy} />
+                  <DeepLinkBuilder code={stats.code} design={design} background={background} onCopy={copy} />
                   <StreamerInviteKit code={stats.code} onCopy={copy} />
                 </>
               )}
@@ -433,7 +479,7 @@ function WalletAffiliatePage({ wallet }: { wallet: string | null }) {
                 </div>
                 <div className="rounded-2xl border border-white/10 bg-black p-6 flex min-h-72 flex-col items-center justify-center text-center">
                   <p className="text-xs uppercase tracking-[0.25em] text-white/40">{t('affiliateLanding.preview')}</p>
-                  {stats?.code && <img loading="lazy" className="mt-4 aspect-[5/2] w-full rounded-xl" alt="" src={getAffiliateShareImageUrl(stats.code, "welcome", revision)} />}
+                  {stats?.code && <img loading="lazy" className="mt-4 aspect-[5/2] w-full rounded-xl" alt="" src={withPass(getAffiliateShareImageUrl(stats.code, "welcome", revision), design, background)} />}
                   <h3 className="mt-4 text-3xl font-bold text-white whitespace-pre-line">{landing.headline || DEFAULT_AFFILIATE_LANDING.headline}</h3>
                   <p className="mt-3 max-w-md text-sm text-white/65 whitespace-pre-line">{landing.message || DEFAULT_AFFILIATE_LANDING.message}</p>
                   {landingCtas.length > 0 && (
@@ -507,13 +553,13 @@ function LabeledField({ label, count, children }: { label: string; count?: strin
  * hyperlink can point at one docs section or app page instead of always dumping
  * people on the generic invite splash.
  */
-function DeepLinkBuilder({ code, onCopy }: { code: string; onCopy: (text: string, label?: string) => void }) {
+function DeepLinkBuilder({ code, design, background, onCopy }: { code: string; design: PassStyle; background: Background; onCopy: (text: string, label?: string) => void }) {
   const { t: _copy } = _useCopy();
   const [target, setTarget] = useSurfaceDraft("pages/app/AffiliatePage.tsx:target", "");
   const trimmed = target.trim();
   const path = sanitizeDeepLinkPath(trimmed);
   const invalid = trimmed.length > 0 && !path;
-  const link = buildReferralDeepLink(SITE, code, trimmed);
+  const link = withPass(buildReferralDeepLink(SITE, code, trimmed), design, background);
 
   return (
     <div className="mt-5 pt-5 border-t border-white/10 space-y-3">
