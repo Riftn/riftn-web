@@ -1,5 +1,11 @@
 import { useHomePostFilter } from '@/hooks/use-home-post-filter';
 import { translateCopy as _translateCopy } from '@/i18n/copy';
+import { useLocation, useNavigate } from 'react-router-dom';
+import { initialSlide } from '@/lib/immersive-shorts';
+import { useKidsModeLock } from '@/hooks/use-kids-mode';
+import { useShortsEnabled } from '@/contexts/ShortsEnabledContext';
+import Back from '@/components/ui/cut-icons/back';
+import Filter from '@/components/ui/cut-icons/filter';
 import { topicLabel } from '@/lib/topic-label';
 import { ImmersiveCategoryRow } from '@/components/app/navigation/ImmersiveCategoryRow';
 import { scrollDocumentTo } from '@/lib/document-scroll';
@@ -297,7 +303,35 @@ function UploadDateFilterSection({ selected, onSelect }: { selected: DateFilterO
 
 const NO_CATEGORIES: readonly string[] = [];
 
+export function ImmersiveShorts({ requested }: { requested?: string }) {
+  const { t } = useI18n();
+  const navigate = useNavigate();
+  const location = useLocation();
+  const { shortsEnabled } = useShortsEnabled();
+  const kidsLocked = useKidsModeLock();
+  const [browse, setBrowse] = useState(false);
+  const leave = () => window.setTimeout(() => {
+    // Profile and share actions can navigate before closing the viewer.
+    if (window.location.pathname !== location.pathname || window.location.search !== location.search) return;
+    if (window.history.state?.idx > 0) navigate(-1);
+    else navigate('/app', { replace: true });
+  }, 0);
+  if (kidsLocked) return <button type="button" onClick={leave}>{t('common.back')}</button>;
+  return <section data-im-reels>
+    <header>
+      <button type="button" onClick={leave} aria-label={t('common.back')}><Back /></button>
+      <h1>{t('feed.shorts')}</h1>
+      {shortsEnabled && <button type="button" onClick={() => setBrowse(!browse)} aria-label={t('explorePage.filters')}
+        aria-pressed={browse}><Filter /></button>}
+    </header>
+    {shortsEnabled ? <ShortsFeed stage={browse ? undefined : { leave, browse: () => setBrowse(true) }}
+      showFilters={browse} startShortId={browse ? undefined : requested} /> :
+      <button type="button" onClick={() => navigate('/app/settings')}>{t('settings.title')}</button>}
+  </section>;
+}
+
 interface ShortsFeedProps {
+  stage?: { leave: () => void; browse: () => void };
   /** Immersive desktop: where the category carousel goes, after the feed buttons. */
   topicsHost?: HTMLElement | null;
   showFilters?: boolean;
@@ -310,7 +344,7 @@ interface ShortsFeedProps {
   searchQuery?: string;
 }
 
-export function ShortsFeed({ topicsHost = null, showFilters = false, isRefreshing = false, refreshKey = 0, startShortId, onStartShortConsumed, searchQuery = '' }: ShortsFeedProps) {
+export function ShortsFeed({ stage, topicsHost = null, showFilters = false, isRefreshing = false, refreshKey = 0, startShortId, onStartShortConsumed, searchQuery = '' }: ShortsFeedProps) {
   const { t: _copy } = _useCopy();
   const { t } = useI18n();
   const { isCollapsed } = useSidebarCollapse();
@@ -580,10 +614,10 @@ export function ShortsFeed({ topicsHost = null, showFilters = false, isRefreshin
   // Open the viewer on the short that was tapped elsewhere. It waits until the
   // list holds that short; if it never does, the feed simply stays as it is.
   useEffect(() => {
-    if (!startShortId || shorts.length === 0) return;
+    if (stage || !startShortId || shorts.length === 0) return;
     if (!openViewerAt(startShortId)) return;
     onStartShortConsumed?.();
-  }, [startShortId, shorts, onStartShortConsumed, openViewerAt]);
+  }, [stage, startShortId, shorts, onStartShortConsumed, openViewerAt]);
 
   // Reset client-side filters
   const clearFilters = () => {
@@ -641,6 +675,26 @@ export function ShortsFeed({ topicsHost = null, showFilters = false, isRefreshin
     isError,
     refetch,
   });
+
+  // Mount the existing gesture and playback owner directly. Grid previews
+  // must never start behind a route player, including while its chunk loads.
+  // Keep the live mix stable for this entry as the query refetches.
+  const [stageLive, setStageLive] = useState<ShortVideo[] | null>(null);
+  useEffect(() => {
+    if (!stage) setStageLive(null);
+    else if (!stageLive && shorts.length) setStageLive(hasActiveFilters ? [] : liveShorts.map(liveToShort));
+  }, [stage, stageLive, shorts.length, hasActiveFilters, liveShorts]);
+  const slides = useMemo(() => stageLive ? interleaveLive(shorts, stageLive) : shorts, [shorts, stageLive]);
+  if (stage) {
+    const index = initialSlide(slides.map(item => String(item.id)), startShortId);
+    if (index < 0 && (isLoading || isAutoRetrying)) return <div data-im-reel-loading aria-busy="true" />;
+    if (index < 0) return <><EmptyState /><button type="button" onClick={stage.browse}>{t('explorePage.filters')}</button></>;
+    return <Suspense fallback={<div data-im-reel-loading aria-busy="true" />}>
+      <ShortsViewer dedicatedShorts onBrowse={stage.browse} shorts={slides} initialIndex={index}
+        onClose={stage.leave} onLoadMore={() => fetchNextPage()} hasMore={hasNextPage ?? false}
+        isLoadingMore={isFetchingNextPage} />
+    </Suspense>;
+  }
 
   if ((isLoading || isAutoRetrying) && !showFilters && !searchQuery) {
     return (
@@ -754,6 +808,7 @@ export function ShortsFeed({ topicsHost = null, showFilters = false, isRefreshin
         <AnimatePresence>
           {viewerSelection && viewerOpen && (
             <ShortsViewer
+              dedicatedShorts
               key={viewerSelection.id}
               shorts={viewerShorts}
               initialIndex={selectedIndex}

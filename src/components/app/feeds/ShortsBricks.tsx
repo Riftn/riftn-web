@@ -103,14 +103,14 @@ export function ShortTile({ short, viewerOpen, onOpen, className, still }: TileP
           </div>
           <div className="flex min-h-6 min-w-0 flex-1 flex-col justify-between gap-1">
             <div className="flex min-w-0 items-center gap-1">
-              <span className="min-w-0 break-words font-medium text-white text-[10px] leading-[11px] tracking-[-0.1px]">@{(short as ShortVideo & { handle?: string }).handle || short.creatorUsername || short.username}</span>
+              <span data-tile-label="author" className="min-w-0 break-words font-medium text-white text-[10px] leading-[11px] tracking-[-0.1px]">@{(short as ShortVideo & { handle?: string }).handle || short.creatorUsername || short.username}</span>
               {short.verified && (
                 <svg className="w-[9px] h-[9px] shrink-0 text-white self-end" fill="currentColor" viewBox="0 0 24 24">
                   <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z" />
                 </svg>
               )}
             </div>
-            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-white/90 text-[9px] leading-[10px]">
+            <div data-tile-label="stats" className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-white/90 text-[9px] leading-[10px]">
               <span className="inline-flex items-center gap-0.5" aria-label={_copy("copy.e90f7c8c03b8", { defaultValue: "{{value1}} views", value1: short.views || '0' })}>
                 <Eye className="w-[9px] h-[9px] shrink-0" strokeWidth={1.6} aria-hidden="true" />
                 <span>{short.views || '0'}</span>
@@ -173,18 +173,18 @@ export function WideShortTile({ short, viewerOpen, onOpen, className, still, her
       <span aria-hidden="true" className="absolute right-1.5 top-1.5 flex h-5 w-5 items-center justify-center rounded-md backdrop-blur-md" style={OVER_MEDIA_BADGE}>
         <svg viewBox="0 0 24 24" className="h-[11px] w-[11px]" fill="none" stroke="currentColor" strokeWidth={2.4}><rect x="2" y="6" width="20" height="12" rx="2" /></svg>
       </span>
-      <div className="absolute bottom-[6px] left-2 right-12 min-w-0 text-white">
+      <div data-tile-label="caption" className="absolute bottom-[6px] left-2 right-12 min-w-0 text-white">
         {hero && short.title ? (
-          <p className="truncate text-[12px] font-semibold leading-[15px]">{short.title}</p>
+          <p data-tile-label="title" className="truncate text-[12px] font-semibold leading-[15px]">{short.title}</p>
         ) : null}
-        <p className="truncate text-[9px] leading-[11px] text-white/90" aria-label={_copy("copy.e90f7c8c03b8", { defaultValue: "{{value1}} views", value1: short.views || '0' })}>
+        <p data-tile-label="stats" className="truncate text-[9px] leading-[11px] text-white/90" aria-label={_copy("copy.e90f7c8c03b8", { defaultValue: "{{value1}} views", value1: short.views || '0' })}>
           {hero ? `@${handle} · ` : ''}
           <Eye className="mr-0.5 inline h-[9px] w-[9px] align-[-1px]" strokeWidth={1.6} aria-hidden="true" />
           {short.views || '0'}
         </p>
       </div>
       {seconds > 0 && (
-        <span className="absolute bottom-1.5 right-1.5 rounded-[5px] px-1.5 py-[1px] text-[10px] font-semibold tabular-nums" style={OVER_MEDIA_CHIP}>
+        <span data-tile-label="duration" className="absolute bottom-1.5 right-1.5 rounded-[5px] px-1.5 py-[1px] text-[10px] font-semibold tabular-nums" style={OVER_MEDIA_CHIP}>
           {formatDuration(seconds)}
         </span>
       )}

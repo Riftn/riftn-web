@@ -4,6 +4,7 @@ import { expect, it, vi } from 'vitest';
 import { CATEGORIES, FEATURES, PLATFORMS } from '@/data/platform-comparison';
 import ComparePage from '@/pages/app/ComparePage';
 
+vi.mock('@/contexts/ThemeContext', () => ({ useAppTheme: () => ({ theme: 'system' }) }));
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({
     i18n: { language: 'en' },

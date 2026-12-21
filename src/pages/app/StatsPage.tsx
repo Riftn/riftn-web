@@ -1,3 +1,5 @@
+import { followSelection } from '@/lib/immersive-rail';
+import { useImmersivePage } from '@/components/app/navigation/ImmersiveSearch';
 import { translateCopy as _translateCopy } from '@/i18n/copy';
 
 /**
@@ -849,6 +851,24 @@ function readSection() {
 }
 
 export default function StatsPage() {
+  const immersive = useImmersivePage();
+  const sectionStrip = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const row = sectionStrip.current;
+    if (!immersive || !row) return;
+    const stop = followSelection(row, row, 8);
+    const heading = row.closest('[data-im-stats]')?.querySelector<HTMLElement>('[data-im-heading]');
+    if (!heading || typeof ResizeObserver === 'undefined') return stop;
+    const align = () => {
+      const style = getComputedStyle(heading);
+      const bottom = style.position === 'sticky' ? (parseFloat(style.top) || 0) + heading.offsetHeight : 0;
+      row.style.top = bottom + 'px';
+    };
+    const observer = new ResizeObserver(align);
+    observer.observe(heading);
+    align();
+    return () => { stop(); observer.disconnect(); row.style.removeProperty('top'); };
+  }, [immersive]);
 
   const { t, i18n } = useTranslation();
   const [range, setRange] = useState<Range>('all');
@@ -974,7 +994,7 @@ export default function StatsPage() {
   const today = stats?.daily.length ? stats.daily[stats.daily.length - 1] : null;
 
   return (
-    <div className="min-h-screen">
+    <div data-im-stats={immersive || undefined} className="min-h-screen">
       <SEOHead
         title="RIFTN Insights"
         description={t('copy.e1110847f32e')}
@@ -1016,7 +1036,7 @@ export default function StatsPage() {
         {/* Section row: plain labels, the open one lit by the thin glowing
             underline (chat-tabs.css), same as profile and Messages tabs. */}
         <div ref={navTopRef} aria-hidden className="h-0" />
-        <nav aria-label="Insights sections" data-chat-tabs data-stats-sections
+        <nav ref={sectionStrip} aria-label="Insights sections" data-chat-tabs data-stats-sections
           className="scrollbar-hide sticky top-0 z-10 flex overflow-x-auto border-b border-[color-mix(in_srgb,currentColor_10%,transparent)] bg-zinc-950 px-1 pt-1">
           {sections.map(([id, title]) => (
             <a key={id} href={'?section=' + id} data-chat-tab aria-selected={section === id}
@@ -1033,7 +1053,8 @@ export default function StatsPage() {
                 const row = tab.parentElement;
                 if (row) row.scrollTo({ left: tab.offsetLeft - (row.clientWidth - tab.offsetWidth) / 2, behavior: 'smooth' });
                 const top = navTopRef.current ? navTopRef.current.getBoundingClientRect().top + window.scrollY : 0;
-                if (window.scrollY > top) window.scrollTo({ top, behavior: 'instant' as ScrollBehavior });
+                const offset = immersive && row ? parseFloat(row.style.top) || 0 : 0;
+                if (window.scrollY > top - offset) window.scrollTo({ top: Math.max(0, top - offset), behavior: 'instant' as ScrollBehavior });
                 setSection(id);
               }}>{title}</a>
           ))}

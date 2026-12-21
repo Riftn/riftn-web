@@ -1,3 +1,4 @@
+import { useImmersivePage } from '@/components/app/navigation/ImmersiveSearch';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
 import { CachedPageActiveContext } from "@/contexts/CachedPageActiveContext";
@@ -66,6 +67,9 @@ export default function AffiliatePage() {
 }
 
 function WalletAffiliatePage({ wallet }: { wallet: string | null }) {
+  const immersive = useImmersivePage();
+  const InvitePanel = immersive ? 'section' : Card;
+  const InviteContent = immersive ? 'div' : CardContent;
   const active = useContext(CachedPageActiveContext);
   const requestId = useRef(0);
   const { t: _copy } = _useCopy();
@@ -211,8 +215,9 @@ function WalletAffiliatePage({ wallet }: { wallet: string | null }) {
       ) : (
         <PageBody className="mx-auto max-w-5xl pt-6 md:pt-10">
           <InviteCodeClaimCard className="mx-auto w-full max-w-2xl" />
-          <Card data-kit-section className="mx-auto w-full max-w-2xl border-white/10 bg-white/[0.03]">
-            <CardContent className="space-y-4 p-4 sm:p-6">
+          <InvitePanel data-kit-section={immersive ? undefined : ''} data-im-section={immersive || undefined}
+            className={immersive ? 'mx-auto w-full max-w-2xl' : 'mx-auto w-full max-w-2xl border-white/10 bg-white/[0.03]'}>
+            <InviteContent className={immersive ? 'space-y-4' : 'space-y-4 p-4 sm:p-6'}>
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h1 className="text-lg font-bold text-white sm:text-2xl">{_copy("copy.1ed61b786730", { defaultValue: "Your invite link" })}</h1>
                 {stats?.code && (
@@ -281,8 +286,8 @@ function WalletAffiliatePage({ wallet }: { wallet: string | null }) {
                 <summary className="cursor-pointer font-medium text-white/90">{_copy("affiliate.headline", { defaultValue: "Earn {{l1}}% from everyone you invite, and {{l2}}% from everyone they invite.", l1: AFFILIATE_L1_COMMISSION_PCT, l2: AFFILIATE_L2_COMMISSION_PCT })}</summary>
                 <p className="pt-2">{_copy("copy.5d677d55b064", { defaultValue: "Every time someone uses any Riftn revenue-generating feature, you earn residually and perpetually." })}</p>
               </details>
-            </CardContent>
-          </Card>
+            </InviteContent>
+          </InvitePanel>
           <AffiliateGuideCard autoOpen={guideRequested} />
 
           <Card data-kit-section className="border-white/10 bg-white/[0.03] backdrop-blur">

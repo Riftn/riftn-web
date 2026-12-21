@@ -1,3 +1,4 @@
+import { isReel, useImmersiveViewer } from '@/lib/immersive-viewer';
 import { canQuotePost, openQuoteComposer } from '@/features/post/lib/quote-composer';
 import { canShareToMoment } from '@/lib/moment-share';
 import { useTranslation as _useCopy } from 'react-i18next';
@@ -36,6 +37,7 @@ import MoreHorizontal from "@/components/ui/cut-icons/more";
 import PictureInPicture2 from "@/components/ui/cut-icons/picture-in-picture";
 import { VIEWER_CONTROL } from '@/lib/viewer-chrome';
 import { installFirstTap } from '@/lib/first-tap';
+import ReelFilter from '@/components/ui/cut-icons/filter';
 import { useAppTheme } from '@/contexts/ThemeContext';
 import { GlassBackground } from '@/components/app/GlassBackground';
 import Eye from "@/components/ui/cut-icons/visibility";
@@ -159,6 +161,8 @@ import { profilePath } from '@/lib/profile-path';
 import { BoldText } from '@/lib/bold-markup';
 
 interface ShortsViewerProps {
+  dedicatedShorts?: boolean;
+  onBrowse?: () => void;
   onFeedMenu?: () => void;
   /** Scroller Home: pulling down on the first slide loads a fresh set. */
   onPullRefresh?: () => void;
@@ -494,7 +498,7 @@ const SHARE_ROW =
  */
 const followAnswers = new Map<string, boolean>();
 
-export function ShortsViewer({ scrollerHeader, onFeedMenu, onPullRefresh, feedOptions, menuOpen: filtersOpen, shorts: entries, initialIndex, onClose, onLoadMore, hasMore, isLoadingMore, reuseInitialVideo = false }: ShortsViewerProps) {
+export function ShortsViewer({ dedicatedShorts, onBrowse, scrollerHeader, onFeedMenu, onPullRefresh, feedOptions, menuOpen: filtersOpen, shorts: entries, initialIndex, onClose, onLoadMore, hasMore, isLoadingMore, reuseInitialVideo = false }: ShortsViewerProps) {
   const kidsMode = useKidsModeLock();
   const [revealed, setRevealed] = useState<ShortVideo | null>(null);
   useEffect(() => { if (kidsMode) setRevealed(null); }, [kidsMode]);
@@ -517,6 +521,10 @@ export function ShortsViewer({ scrollerHeader, onFeedMenu, onPullRefresh, feedOp
   const [selection, setSelection] = useState(() => ({ id: shorts[initialIndex]?.id, index: initialIndex }));
   const selectedIndex = shorts.findIndex(short => short.id === selection.id);
   const currentIndex = selectedIndex >= 0 ? selectedIndex : Math.min(selection.index, Math.max(0, shorts.length - 1));
+  const [slideRatio, setSlideRatio] = useState<{ id: string | number; ratio: number } | null>(null);
+  const selected = shorts[currentIndex];
+  const aspect = slideRatio && selected?.id === slideRatio.id ? slideRatio.ratio : selected?.storedAspect;
+  const immersiveReel = !scrollerHeader && isReel(theme, !!dedicatedShorts || !!selected?.isShort, aspect);
   const prefMuted = useMediaMuted();
   // The browser refused sound on a short (iPhone, fast swiping), so it plays
   // silent until the viewer taps the speaker. Not saved as their choice.
@@ -680,9 +688,11 @@ export function ShortsViewer({ scrollerHeader, onFeedMenu, onPullRefresh, feedOp
       return saved === 'side' || saved === 'bottom' ? saved : null;
     } catch { return null; }
   });
-  const preferSide = buttonPosition ? buttonPosition === 'side' : theme === 'scroller';
+  const [reelSide, setReelSide] = useState(true);
+  const preferSide = immersiveReel ? reelSide : buttonPosition ? buttonPosition === 'side' : theme === 'scroller';
   const toggleLayout = () => {
     const next = preferSide ? 'bottom' : 'side';
+    if (immersiveReel) return setReelSide(!reelSide);
     setButtonPosition(next);
     try { localStorage.setItem('shorts-button-position', next); } catch { /* Session only */ }
   };
@@ -692,7 +702,7 @@ export function ShortsViewer({ scrollerHeader, onFeedMenu, onPullRefresh, feedOp
     window.addEventListener('resize', resize);
     return () => window.removeEventListener('resize', resize);
   }, []);
-  const side = preferSide && railFits;
+  const side = preferSide && (immersiveReel || railFits);
   // A phone stays a phone when it is turned sideways, where it is wider than
   // the phone layout's breakpoint.
   const [isTouchPhone] = useState(() => typeof window !== 'undefined'
@@ -705,7 +715,6 @@ export function ShortsViewer({ scrollerHeader, onFeedMenu, onPullRefresh, feedOp
     : theme === 'scroller' || theme === 'system' || theme === 'minimal' || theme === 'light' ? 'clean' as const
     : theme === 'osaka' || theme === 'glass' ? 'floor' as const
     : 'glow' as const;
-  const [slideRatio, setSlideRatio] = useState<{ id: string | number; ratio: number } | null>(null);
   const commentsViewport = useVisualViewportBox(isMobile && showComments);
 
   /**
@@ -783,7 +792,7 @@ export function ShortsViewer({ scrollerHeader, onFeedMenu, onPullRefresh, feedOp
     // rather than a dead button.
     allowSimulated: true,
   });
-  const mini = useInAppVideoMini(containerRef, currentIndex, !scrollerHeader && !isFullscreen && !showComments, isMobile);
+  const mini = useInAppVideoMini(containerRef, currentIndex, !(theme === 'immersive' && dedicatedShorts) && !scrollerHeader && !isFullscreen && !showComments, isMobile);
 
   /**
    * Phones: a wide video and the way the phone is held.
@@ -903,6 +912,7 @@ export function ShortsViewer({ scrollerHeader, onFeedMenu, onPullRefresh, feedOp
   // What one reaction from this viewer counts for — their badge multiplier.
   const voteWeight = useEngagementWeight();
 
+  useImmersiveViewer(theme === 'immersive' && !scrollerHeader && !mini.minimized && !!shorts.length);
   const currentShort = shorts[currentIndex];
   // A stream that is live right now, mixed in among the shorts. It draws its
   // own chrome, and none of the post machinery below (votes, tips, comments,
@@ -913,9 +923,9 @@ export function ShortsViewer({ scrollerHeader, onFeedMenu, onPullRefresh, feedOp
   const wideRatio = slideRatio && currentShort && slideRatio.id === currentShort.id && slideRatio.ratio > 1.1 ? slideRatio.ratio : 0;
   // Neighbours use their own dimensions during the drag. Only the controls
   // depend on the active slide reporting its ratio back to the viewer.
-  const watchLayout = theme === 'immersive' && isMobile && !scrollerHeader
+  const watchLayout = theme === 'immersive' && isMobile && !scrollerHeader && !dedicatedShorts
     && !isFullscreen && !showComments && !mini.minimized;
-  const watch = watchLayout && !isLiveSlide && !currentShort?.reelPost && !currentShort?.imageUrls?.length
+  const watch = watchLayout && !currentShort?.isShort && !isLiveSlide && !currentShort?.reelPost && !currentShort?.imageUrls?.length
     && slideRatio?.id === currentShort?.id && (slideRatio?.ratio ?? 0) > 1;
   const cleanWide = isMobile && phoneStage === 'clean' && wideRatio > 0 && !isLiveSlide && !currentShort?.imageUrls?.length && !isFullscreen;
   const downloadVideo = useVideoDownload();
@@ -959,6 +969,7 @@ export function ShortsViewer({ scrollerHeader, onFeedMenu, onPullRefresh, feedOp
   const { data: linkCopyCount = 0 } = usePostLinkCopyCount(postId);
   const linkCopyFloor = useLinkCopyFloor(postId);
   const trackLinkCopy = useTrackPostLinkCopy();
+  const sheetOpen = menuOpen || shareToDmOpen || showReportModal || showDeleteModal || showBoostModal || showTipModal;
   const [shareDelta, setShareDelta] = useState(0);
   const displayShareCount =
     (currentShort?.repostCount ?? 0) +
@@ -1922,7 +1933,7 @@ export function ShortsViewer({ scrollerHeader, onFeedMenu, onPullRefresh, feedOp
    */
   useEffect(() => {
     if (
-      scrollerHeader || !isMobile ||
+      immersiveReel || scrollerHeader || !isMobile ||
       isPaused ||
       autoHidden ||
       overlaysHidden ||
@@ -1941,7 +1952,7 @@ export function ShortsViewer({ scrollerHeader, onFeedMenu, onPullRefresh, feedOp
     const timer = setTimeout(() => setAutoHidden(true), AUTO_HIDE_MS);
     return () => clearTimeout(timer);
   }, [
-    scrollerHeader, isMobile, isPaused, autoHidden, overlaysHidden, isTransitioning,
+    immersiveReel, scrollerHeader, isMobile, isPaused, autoHidden, overlaysHidden, isTransitioning,
     isTimelineSeeking, isDescriptionExpanded, showComments, shareSheetOpen, shareToDmOpen,
     showReportModal, showDeleteModal,
   ]);
@@ -1959,11 +1970,12 @@ export function ShortsViewer({ scrollerHeader, onFeedMenu, onPullRefresh, feedOp
 
   const scheduleDesktopHide = useCallback(() => {
     if (desktopHideTimer.current) clearTimeout(desktopHideTimer.current);
+    if (immersiveReel && !isFullscreen) return;
     desktopHideTimer.current = setTimeout(() => {
       if (seekingRef.current) return;
       setAutoHidden(true);
     }, DESKTOP_AUTO_HIDE_MS);
-  }, []);
+  }, [immersiveReel, isFullscreen]);
 
   // Read through a ref so the handler keeps one identity for the life of the
   // viewer instead of a new one per slide.
@@ -1987,9 +1999,9 @@ export function ShortsViewer({ scrollerHeader, onFeedMenu, onPullRefresh, feedOp
     // nothing left to hold mounted.
     setPointerPinnedIndex(null);
     if (desktopHideTimer.current) clearTimeout(desktopHideTimer.current);
-    if (seekingRef.current) return;
+    if (seekingRef.current || (immersiveReel && !isFullscreen)) return;
     setAutoHidden(true);
-  }, []);
+  }, [immersiveReel, isFullscreen]);
 
   // Every short arrives with its chrome up and clears it again on its own, so
   // a cleared frame never carries into the next one.
@@ -2011,7 +2023,7 @@ export function ShortsViewer({ scrollerHeader, onFeedMenu, onPullRefresh, feedOp
 
   // What the overlay actually reads. The gesture handlers stay keyed on
   // `overlaysHidden` alone, so the tap-to-restore band belongs to the swipe.
-  const chromeHidden = overlaysHidden || (autoHidden && !(scrollerHeader && !isMobile && !isFullscreen));
+  const chromeHidden = overlaysHidden || (autoHidden && !((scrollerHeader || immersiveReel) && !isMobile && !isFullscreen));
   // The auto-clear only fades the buttons: they keep taking taps, so Back,
   // mute or like work on the first tap instead of first fetching the chrome
   // back. A deliberate swipe-down clear (overlaysHidden) still switches them off.
@@ -2099,7 +2111,7 @@ export function ShortsViewer({ scrollerHeader, onFeedMenu, onPullRefresh, feedOp
   // never rested, and the scrubber's row is left out on purpose.
   const autoFade = (inInfo: boolean) => cn("transition-opacity duration-[250ms] ease-out", !inInfo && autoHidden && "opacity-0");
   const scrollerPost = !!scrollerHeader && !isLiveSlide && !isFullscreen;
-  const desktopFeed = !!scrollerHeader && !isMobile && !isFullscreen && !mini.minimized;
+  const desktopFeed = (!!scrollerHeader || immersiveReel) && !isMobile && !isFullscreen && !mini.minimized;
   keepCommentsRef.current = desktopFeed;
   const scrollerAvatar = theme === 'scroller' && side;
   const canFollow = !isOwnShort && !!currentShort?.creatorId && !followCheckingCreators.has(currentShort.creatorId) &&
@@ -2113,11 +2125,12 @@ export function ShortsViewer({ scrollerHeader, onFeedMenu, onPullRefresh, feedOp
   const actionRail = (inInfo: boolean, desktop = false) => (
     <div
       data-shorts-actions
+      data-im-covered={immersiveReel && (sheetOpen || (showComments && !desktop)) || undefined}
       data-scroller-rail={desktop || side ? "" : undefined}
       data-scroller-compact={scrollerPost && side && !desktop ? "" : undefined}
       data-on-media
-      data-shorts-scrollable={desktop || undefined}
-      className={desktop ? "scroller-side-actions" : cn(side
+      data-shorts-scrollable={desktop || (immersiveReel && side) || undefined}
+      className={desktop ? (immersiveReel ? "im-reel-actions" : "scroller-side-actions") : cn(side
         ? "absolute right-2 bottom-28 flex flex-col items-center gap-[clamp(2px,4dvh_-_21px,12px)] pointer-events-auto [&>button]:flex-col [&>span>button]:flex-col [&>button]:min-h-11 [&>span>button]:min-h-11 [&>button]:w-12 [&>span>button]:w-12 [&>span]:order-first"
         : "mt-3 px-4 flex items-center justify-between pointer-events-auto [&_button]:min-h-11 max-[420px]:[&>button]:flex-col max-[420px]:[&>span>button]:flex-col max-[420px]:[&>div]:flex-col", autoFade(inInfo), isTimelineSeeking && "opacity-0", (showComments || chromeInert) && "pointer-events-none")}
       onTouchStart={handleOverlayGestureTouchStart}
@@ -2135,7 +2148,7 @@ export function ShortsViewer({ scrollerHeader, onFeedMenu, onPullRefresh, feedOp
           {followBadge}
         </div>
       )}
-      {desktop && theme === 'scroller' && (
+      {desktop && (immersiveReel || theme === 'scroller') && (
         <button data-scroller-save onClick={() => toggleBookmark()} disabled={isBookmarkLoading}
           aria-pressed={isBookmarked} aria-label={_copy("copy.1bac4007880b", { defaultValue: "Bookmark" })}>
           <Bookmark className={isBookmarked ? "fill-yellow-500 text-yellow-500" : "text-white"} />
@@ -2470,10 +2483,13 @@ export function ShortsViewer({ scrollerHeader, onFeedMenu, onPullRefresh, feedOp
       // colours, so in System Light they read ink on white and the scrim
       // becomes the white page instead of letting the feed show through.
       data-media-full={isMobile ? '' : undefined}
-      data-scroller-desktop={desktopFeed ? "" : undefined}
-      data-scroller-thread-open={desktopFeed && showComments && !!postId && !isLiveSlide ? "" : undefined}
+      data-im-reel={immersiveReel && !mini.minimized && !isFullscreen ? (isMobile ? 'phone' : 'desktop') : undefined}
+      data-im-reel-nav={immersiveReel && dedicatedShorts && !sheetOpen && isMobile && !isLiveSlide && !isFullscreen && !showComments ? '' : undefined}
+      data-im-thread={immersiveReel && desktopFeed && showComments && postId && !isLiveSlide ? '' : undefined}
+      data-scroller-desktop={desktopFeed && !immersiveReel ? "" : undefined}
+      data-scroller-thread-open={desktopFeed && !immersiveReel && showComments && !!postId && !isLiveSlide ? "" : undefined}
       data-scroller-home={scrollerHeader ? "" : undefined}
-      data-no-quick-actions={scrollerHeader ? "" : undefined}
+      data-no-quick-actions={scrollerHeader || immersiveReel ? "" : undefined}
       data-scroller-dock={scrollerHeader && isMobile && !isLiveSlide && !mini.minimized && !isFullscreen && !showComments && !chromeHidden ? "" : undefined}
       data-shorts-viewer
       data-immersive-watch={watch || undefined}
@@ -2703,7 +2719,7 @@ export function ShortsViewer({ scrollerHeader, onFeedMenu, onPullRefresh, feedOp
                       // keep their stage. Desktop shows the whole frame.
                       letterbox={!phoneStage}
                       phoneStage={phoneStage}
-                      watchLayout={watchLayout}
+                      watchLayout={watchLayout && !short.isShort}
                       stageInsetTop={0}
                       onRatio={isActive ? (ratio: number) => setSlideRatio({ id: short.id, ratio }) : undefined}
                       isFullscreen={isFullscreen}
@@ -2856,7 +2872,7 @@ export function ShortsViewer({ scrollerHeader, onFeedMenu, onPullRefresh, feedOp
                   )}>
                     <div className="flex items-center gap-3 mb-2">
                       {/* The desktop feed keeps the face in the action column. */}
-                      {!desktopFeed && <button onClick={() => handleNavigateToProfile()} className="flex-shrink-0">
+                      {(!desktopFeed || immersiveReel) && <button onClick={() => handleNavigateToProfile()} className="flex-shrink-0">
                         <Avatar className="w-11 h-11 border-2 border-white/20" key={currentShort.avatar || currentShort.id}>
                           <AvatarImage src={currentShort.avatar} alt={currentShort.creatorUsername || currentShort.username} />
                           <AvatarFallback data-keep-dark className="bg-zinc-700 text-white font-medium">{(currentShort.creatorUsername || currentShort.username)[0]?.toUpperCase()}</AvatarFallback>
@@ -3181,7 +3197,7 @@ export function ShortsViewer({ scrollerHeader, onFeedMenu, onPullRefresh, feedOp
                   actions slide left to stay centred in what is left. */}
               <AnimatePresence initial={false}>
                 {showComments && postId && (
-                  <motion.section key="scroller-thread" className="scroller-thread" data-shorts-scrollable
+                  <motion.section key="scroller-thread" className={immersiveReel ? "im-reel-thread" : "scroller-thread"} data-shorts-scrollable
                     aria-label={_copy("copy.355f79f29d7d", { defaultValue: "Comments" })}
                     initial={{ x: '100%' }} animate={{ x: 0 }} exit={{ x: '100%' }}
                     transition={{ duration: 0.2, ease: [0.25, 0.8, 0.25, 1] }}>
@@ -3368,7 +3384,7 @@ export function ShortsViewer({ scrollerHeader, onFeedMenu, onPullRefresh, feedOp
       )}
 
       {/* The desktop feed has its own Home control. */}
-      {!isMobile && !desktopFeed && (
+      {!isMobile && (!desktopFeed || immersiveReel) && (
         <button
           onClick={onClose}
           aria-label={t('common.close')}
@@ -3410,6 +3426,9 @@ export function ShortsViewer({ scrollerHeader, onFeedMenu, onPullRefresh, feedOp
           )}
           {filtersOpen || isLiveSlide ? feedOptions : (
           <div className="flex flex-col gap-1">
+            {onBrowse && <button type="button" className="flex items-center gap-3 p-3" onClick={() => { closeOptions(); onBrowse(); }}>
+              <ReelFilter className="size-5" />{t('explorePage.filters')}
+            </button>}
             {scrollerHeader && (
               <div className="scroller-shortcuts">
                 <button type="button" disabled={isVoting} aria-pressed={thumbMine}

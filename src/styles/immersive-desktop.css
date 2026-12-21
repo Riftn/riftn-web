@@ -112,7 +112,8 @@
   [data-immersive-header] .im-unread {
     position: absolute;
     top: 1px;
-    inset-inline-start: 21px;
+    inset-inline-end: 0;
+    white-space: nowrap;
     border: 2px solid var(--im-page);
     border-radius: 10px;
     padding-inline: 4px;
@@ -192,6 +193,10 @@
   [data-immersive-desktop] [data-home-tabs]::before { display: none; }
   html[data-theme='immersive'] [data-immersive-desktop] [data-home-tabs] [data-feed-nav] {
     --feed-nav-fill: transparent;
+  }
+  [data-immersive-desktop] .messages-nav-glyph__count {
+    top: -6px;
+    right: -8px;
   }
   [data-immersive-tabs] {
     gap: 10px;

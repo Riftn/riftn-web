@@ -8,6 +8,7 @@ const source = vi.hoisted(() => ({ conversations: [] as DeHubConversation[], isA
 
 vi.mock('@/contexts/AuthContext', async (importOriginal) => ({
   ...await importOriginal<typeof import('@/contexts/AuthContext')>(), useAuth: () => ({ isAuthenticated: source.isAuthenticated, walletAddress: source.isAuthenticated ? 'me' : null }) }));
+vi.mock('@/contexts/ThemeContext', () => ({ useAppTheme: () => ({ theme: 'immersive' }) }));
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 // Notes translate through the i18n stack this file mocks away; not under test here.
 vi.mock('@/components/app/chat/note-translate', () => ({

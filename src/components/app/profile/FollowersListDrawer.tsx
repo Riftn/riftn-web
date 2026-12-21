@@ -32,6 +32,7 @@ import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from '@/components/ui/drawer';
 import { GlassFilterRow } from '@/components/app/feeds/GlassFilterRow';
+import { useImmersivePage } from '@/components/app/navigation/ImmersiveSearch';
 import { PageTabs } from '@/components/app/page-kit/PageKit';
 import {
   getFollowList,
@@ -1370,20 +1371,26 @@ export function FollowersListDrawer({
     );
   };
 
+  const immersiveNetwork = useImmersivePage() && inline;
+  const selectTab = (key: DisplayTab) => {
+    setTab(key === 'notBack' ? 'following' : key);
+    setFilter(key === 'notBack' ? 'notBack' : 'all');
+    setActiveListId(null);
+  };
   const content = (
     <>
         <div className="px-3 pb-2">
-          <GlassFilterRow<DisplayTab>
+          {immersiveNetwork ? <PageTabs<DisplayTab>
+            tabs={tabs.map(id => ({ id, label: tabLabel[id], count: tabCount(id) ?? undefined }))}
+            value={tab === 'following' && filter === 'notBack' ? 'notBack' : tab}
+            onChange={selectTab}
+          /> : <GlassFilterRow<DisplayTab>
             items={tabItems}
             activeKey={inline && tab === 'following' && filter === 'notBack' ? 'notBack' : tab}
-            onSelect={(key) => {
-              setTab(key === 'notBack' ? 'following' : key);
-              setFilter(key === 'notBack' ? 'notBack' : 'all');
-              setActiveListId(null);
-            }}
+            onSelect={selectTab}
             borderRadius="0.625rem"
             buttonClassName="min-w-max flex-1 px-2 py-2"
-          />
+          />}
         </div>
 
         {inListView && activeList && (
@@ -1448,7 +1455,7 @@ export function FollowersListDrawer({
                 type="search"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder={inListView ? t('network.searchList', 'Search this list') : t('network.searchPlaceholder', 'Search name, @username or bio')}
+                placeholder={immersiveNetwork && !inListView ? t('common.search', 'Search') : inListView ? t('network.searchList', 'Search this list') : t('network.searchPlaceholder', 'Search name, @username or bio')}
                 aria-label={inListView ? t('network.searchList', 'Search this list') : t('network.searchPlaceholder', 'Search name, @username or bio')}
                 className="h-10 w-full rounded-[10px] border border-white/10 bg-white/[0.05] pl-9 pr-8 text-[16px] text-white placeholder:text-zinc-500 focus:outline-none focus-visible:ring-1 focus-visible:ring-white/30 md:text-sm [&::-webkit-search-cancel-button]:hidden"
               />

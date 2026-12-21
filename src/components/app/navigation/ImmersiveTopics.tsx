@@ -1,3 +1,4 @@
+import { followSelection } from '@/lib/immersive-rail';
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import ChevronLeft from '@/components/ui/cut-icons/back';
@@ -16,12 +17,14 @@ export function ImmersiveTopics({ children }: { children: ReactNode }) {
       const offset = Math.abs(row.scrollLeft);
       setEdges((offset > 1 ? 1 : 0) | (offset + row.clientWidth < row.scrollWidth - 1 ? 2 : 0));
     };
+    const stop = followSelection(row, track.current!, 36);
     measure();
     const resize = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(measure);
     resize?.observe(row);
     resize?.observe(track.current!);
     row.addEventListener('scroll', measure, { passive: true });
     return () => {
+      stop();
       resize?.disconnect();
       row.removeEventListener('scroll', measure);
     };

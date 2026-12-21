@@ -546,6 +546,8 @@ export interface ReelPost {
 }
 
 export interface ShortVideo extends BaseFeedItem {
+  /** Explicit post format survives mixed playlists and missing video dimensions. */
+  isShort?: boolean;
   /** Set on profile-reel slides that are not videos. */
   reelPost?: ReelPost;
   imageUrls?: string[];

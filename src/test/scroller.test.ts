@@ -149,10 +149,11 @@ it('reserves phone navigation space and keeps all rail controls available', () =
 it('shares post actions and keeps the desktop feed separate from fullscreen and mini mode', () => {
   const viewer = read('components/app/cards/ShortsViewer.tsx');
   const feed = read('components/app/feeds/ScrollerFeed.tsx');
-  expect(viewer).toContain('!!scrollerHeader && !isMobile && !isFullscreen && !mini.minimized');
+  expect(viewer).toContain('const desktopFeed = (!!scrollerHeader || immersiveReel) && !isMobile && !isFullscreen && !mini.minimized');
+  expect(viewer).toContain('data-scroller-desktop={desktopFeed && !immersiveReel ? "" : undefined}');
   expect(viewer).toContain('{actionRail(false, true)}');
   expect(viewer).toContain('{actionRail(inInfo)}');
-  expect(viewer).toContain('className="scroller-thread" data-shorts-scrollable');
+  expect(viewer).toContain('className={immersiveReel ? "im-reel-thread" : "scroller-thread"} data-shorts-scrollable');
   expect(feed).toContain('className="scroller-menu" data-shorts-scrollable');
   const css = read('styles/scroller.css');
   expect(css).toMatch(/button\.scroller-login\s*\{[^}]*color: var\(--scroller-ink-on\)/);
@@ -316,7 +317,8 @@ it('pages the desktop feed by keyboard and keeps the docked comments open betwee
   expect(viewer).toContain("if (tag === 'INPUT' || tag === 'TEXTAREA' || (e.target as HTMLElement)?.isContentEditable) return;");
   expect(viewer).toContain('if (!keepCommentsRef.current) setShowComments(false);');
   expect(viewer).toContain('keepCommentsRef.current = desktopFeed;');
-  expect(viewer).toContain('data-scroller-thread-open={desktopFeed && showComments');
+  expect(viewer).toContain('data-scroller-thread-open={desktopFeed && !immersiveReel && showComments');
+  expect(viewer).toContain('data-im-thread={immersiveReel && desktopFeed && showComments');
   expect(viewer).toContain("t('comments.panelCount'");
   const css = read('styles/scroller.css');
   expect(css).toContain('[data-scroller-desktop][data-scroller-thread-open] { padding-right: calc(var(--pager-width) + var(--thread-width)); }');

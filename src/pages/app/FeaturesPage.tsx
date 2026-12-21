@@ -1,3 +1,6 @@
+import { PageSearch, useImmersivePage } from '@/components/app/navigation/ImmersiveSearch';
+import { followSelection } from '@/lib/immersive-rail';
+import { PageTabs } from '@/components/app/page-kit/PageKit';
 import { ClientSource } from './ClientSource';
 import { BuildActivity } from './BuildActivity';
 import { translateCopy as _translateCopy } from '@/i18n/copy';
@@ -1203,6 +1206,7 @@ const loadOffice = () => import('./hq/Office');
 const NightOffice = lazy(loadOffice);
 
 function BuildBoard() {
+  const immersive = useImmersivePage();
   const receiveDraft = useRef<((value: string) => boolean) | null>(null);
   const [office, setOffice] = useState(false);
   const { t: _copy } = _useCopy();
@@ -1247,8 +1251,11 @@ function BuildBoard() {
   const { ref: featuresCatFadeRef, style: featuresCatFadeStyle } = useScrollFadeMask<HTMLDivElement>();
   useEffect(() => {
     const row = featuresCatFadeRef.current;
-    if (row) return bindMouseDrag(row);
-  }, [featuresCatFadeRef]);
+    if (!row) return;
+    const unbind = bindMouseDrag(row);
+    const stop = immersive ? followSelection(row, row, 6) : undefined;
+    return () => { unbind(); stop?.(); };
+  }, [featuresCatFadeRef, immersive]);
   // Prompts / Queued / Shipped. Counts arriving change the tab widths, which
   // the hook's ResizeObserver picks up.
   const { layerRef: pageTabLayerRef, setRef: setPageTabRef, rect: pageTabRect } = useTabIndicator(activeTab);
@@ -1483,7 +1490,7 @@ function BuildBoard() {
   // Swallow the feature-request list at the sticky header bento's top edge under
   // the glass themes, exactly like the home feed cuts at its nav pill.
   const contentRef = useRef<HTMLDivElement>(null);
-  useFeedSwallowClip(contentRef, '[data-feed-nav-outer] > [data-page-bento]', [], { allThemes: true });
+  useFeedSwallowClip(contentRef, '[data-feed-nav-outer] > [data-page-bento]', [], { allThemes: true, off: immersive });
 
   return (
     <div data-requests-page className="min-h-screen">
@@ -1515,9 +1522,12 @@ function BuildBoard() {
           three tabs, category pills and sort tabs — `data-nav-return-top`
           keeps it hidden until the page reaches the top instead of covering a
           request after any small upward correction. */}
-      <div data-feed-nav-outer data-nav-hide-desktop data-nav-return-top className="sticky top-11 lg:top-0 z-50 bg-black px-2 pt-1 pb-0 sm:px-3 sm:pt-1 sm:pb-0 lg:pt-2">
-        <div data-page-bento className="bg-zinc-900 rounded-2xl p-4 sm:p-6">
-        <div className="flex items-center justify-between mb-4">
+      <div {...(immersive ? { 'data-im-heading': '', 'data-im-build': '' } : {
+        'data-feed-nav-outer': '', 'data-nav-hide-desktop': '', 'data-nav-return-top': '',
+        className: 'sticky top-11 lg:top-0 z-50 bg-black px-2 pt-1 pb-0 sm:px-3 sm:pt-1 sm:pb-0 lg:pt-2',
+      })}>
+        <div data-page-bento={immersive ? undefined : ''} className={immersive ? 'contents' : 'bg-zinc-900 rounded-2xl p-4 sm:p-6'}>
+        <div data-im-title={immersive || undefined} className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-3">
             <BrandIcon src={featuresLightbulb} alt={_copy("copy.5697d03daef4", { defaultValue: "Features" })} className="w-12 h-12 object-contain" />
             <h1 className="text-xl font-bold text-white">{t('features.promptPageTitle', 'Build')}</h1>
@@ -1537,7 +1547,8 @@ function BuildBoard() {
         </div>
 
         {/* Search */}
-        <div className="mb-3 flex items-center gap-2">
+        <div data-build-filters className="mb-3 flex items-center gap-2">
+          <PageSearch path="/build">
           <div className="relative min-w-[112px] flex-1">
             <Search aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <Input
@@ -1549,6 +1560,7 @@ function BuildBoard() {
               className="block rounded-xl py-0 pl-10 text-white"
             />
           </div>
+          </PageSearch>
           {wallet && (
             <Button type="button" variant="glass" aria-pressed={mineOnly}
               onClick={() => { setPerson(null); setSavedOnly(false); setMineOnly(previous => !previous); }}
@@ -1565,7 +1577,11 @@ function BuildBoard() {
         </div>
 
         {/* Page Tabs: Requests / Shipping / Shipped */}
-        <div ref={pageTabLayerRef} role="tablist" aria-label={t('features.promptPageTitle', 'Build')} className="relative flex gap-1 bg-zinc-800/40 rounded-xl p-1 mb-3">
+        {immersive ? <PageTabs<PageTab> value={activeTab} onChange={openTab} tabs={[
+          { id: 'requests', label: t('features.prompts', 'Prompts'), count: remainingCount },
+          { id: 'shipping', label: t('features.queued', 'Queued'), count: inProgressCount, icon: <QueuedIcon className="size-4" /> },
+          { id: 'shipped', label: t('features.shipped'), count: shippedCount, icon: <ShippedIcon className="size-4" /> },
+        ]} /> : <div ref={pageTabLayerRef} role="tablist" aria-label={t('features.promptPageTitle', 'Build')} className="relative flex gap-1 bg-zinc-800/40 rounded-xl p-1 mb-3">
           {/* Measured from the active tab, so the glass hugs it however wide
               the labels and counts render (iPhone Safari draws them wider). */}
           <GlassIndicator rect={pageTabRect} borderRadius="0.5rem" className="left-0 top-0" enableTransition />
@@ -1597,7 +1613,7 @@ function BuildBoard() {
               </button>
             );
           })}
-        </div>
+        </div>}
 
 
         {/* Category chips filter every tab. Shipped holds most of the board, so
@@ -1618,12 +1634,13 @@ function BuildBoard() {
             )}
             <div className="relative min-w-0 flex-1">
               <div ref={setFilterLayerRef} className="relative" style={{ overflowX: 'clip', overflowClipMargin: '8px' }}>
-                {!showNotFeasible && <GlassIndicator rect={featuresSortRect} borderRadius="0.5rem" />}
-                <GlassIndicator rect={featuresCatRect} borderRadius="0.5rem" />
+                {!immersive && !showNotFeasible && <GlassIndicator rect={featuresSortRect} borderRadius="0.5rem" />}
+                {!immersive && <GlassIndicator rect={featuresCatRect} borderRadius="0.5rem" />}
                 <div
+                  data-im-tabs={immersive || undefined}
                   ref={featuresCatFadeRef}
                   className="relative z-20 flex items-center gap-2 overflow-x-auto scrollbar-invisible select-none cursor-grab active:cursor-grabbing [&_button]:[cursor:inherit]"
-                  style={featuresCatFadeStyle}
+                  style={immersive ? undefined : featuresCatFadeStyle}
                   onScroll={onFilterRowScroll}
                 >
                   {!showNotFeasible && <>

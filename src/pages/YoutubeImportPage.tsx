@@ -1,3 +1,6 @@
+import { useImmersivePage } from '@/components/app/navigation/ImmersiveSearch';
+import { PageIsland, PageTabs } from '@/components/app/page-kit/PageKit';
+import DownloadIcon from '@/components/ui/cut-icons/download';
 import { FeedbackLink } from '@/components/app/FeedbackLink';
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
 /**
@@ -129,6 +132,7 @@ function sourceLabelFor(job: YoutubeImportStatusResponse): string | null {
 }
 
 export default function YoutubeImportPage() {
+  const immersive = useImmersivePage();
   const { t } = useTranslation();
   const { isAuthenticated } = useAuth();
   const { requireAuth } = useAuthPrompt();
@@ -354,6 +358,15 @@ export default function YoutubeImportPage() {
       />
 
       <div className="max-w-3xl mx-auto px-4 py-6 flex flex-col gap-6">
+        {immersive ? <>
+          <PageIsland title={<><DownloadIcon className="inline size-5" /> {t('converter.title')}</>}
+            actions={<Link to="/app/migrate-youtube">{t('converter.migrateAll')}</Link>}
+            subtitle={t('converter.subtitle')}
+            tabs={<PageTabs value={activeTab} onChange={setActiveTab} tabs={[
+              { id: 'link', label: t('converter.title') }, { id: 'podcast', label: t('converter.podcast.tab') },
+            ]} />} />
+          <FeedbackLink source="converter" />
+        </> : <>
         <header className="flex flex-col gap-2">
           <div className="flex items-center justify-between gap-3">
             <h1 className="text-xl font-bold text-white flex items-center gap-2">
@@ -398,6 +411,7 @@ export default function YoutubeImportPage() {
           </button>
         </div>
 
+        </>}
         {activeTab === 'podcast' ? (
           <PodcastImportSection />
         ) : (

@@ -1,3 +1,5 @@
+import { useImmersivePage } from '@/components/app/navigation/ImmersiveSearch';
+import { ComparisonCells } from '@/components/app/ComparisonCells';
 import { memo, useCallback, useDeferredValue, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -58,6 +60,7 @@ const FeatureRow = memo(function FeatureRow({ feature, name, labels, onOpen, sub
   labels: Record<Mark, string>;
   onOpen: (feature: ComparisonFeature) => void;
 }) {
+  const immersive = useImmersivePage();
   return (
     <tr className="group cursor-pointer" onClick={() => onOpen(feature)}>
       <th scope="row" className="sticky left-0 z-10 border-b border-r border-white/10 bg-zinc-950 p-0 text-left font-normal group-hover:bg-zinc-900">
@@ -66,7 +69,9 @@ const FeatureRow = memo(function FeatureRow({ feature, name, labels, onOpen, sub
           {subtitle && <span className="mt-1 block text-[11px] text-zinc-400">{subtitle}</span>}
         </button>
       </th>
-      {COLUMNS.map(col => {
+      <ComparisonCells defer={immersive} columns={COLUMNS.length}
+        summary={() => COLUMNS.map(col => col.name + ' ' + labels[markFor(entryFor(feature, col.id))]).join(', ')}>
+      {() => COLUMNS.map(col => {
         const mark = markFor(entryFor(feature, col.id));
         return (
           <td key={col.id} title={`${col.name}: ${labels[mark]}`} aria-label={labels[mark]}
@@ -76,6 +81,7 @@ const FeatureRow = memo(function FeatureRow({ feature, name, labels, onOpen, sub
           </td>
         );
       })}
+      </ComparisonCells>
     </tr>
   );
 });
