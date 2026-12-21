@@ -117,7 +117,7 @@ export function MomentFace({ address, children, className, name, orbit = false, 
           quickReactions={null}
           label={t('profileImage.avatar', 'Profile picture')}
           actions={[
-            { key: 'moment', label: t('profileImage.viewMoment', 'View Moment'), icon: <Play />, onSelect: () => { void open(faceRef.current); } },
+            { key: 'moment', label: t('profileImage.viewMoment', 'View story'), icon: <Play />, onSelect: () => { void open(faceRef.current); } },
             { key: 'view', label: t('profileImage.view', 'View photo'), icon: <Maximize2 />, onSelect: onViewPhoto },
           ]}
         />
