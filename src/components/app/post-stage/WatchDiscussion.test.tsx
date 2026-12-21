@@ -176,3 +176,29 @@ it('starts with a split behind a wide cover and remembers the actual stream acro
   expect(revisit.container.querySelector('[data-watch-split]')).toBeNull();
   expect(revisit.container.querySelector('[data-watch-joined]')).toBeTruthy();
 });
+
+it('leaves the page width to the opened post when a related video has its own room', () => {
+  vi.stubGlobal('ResizeObserver', class { observe() {} disconnect() {} });
+  const view = (related: boolean) => (
+    <div data-post-overlay=""><div data-post-page="">
+      <div data-app-columns=""><div data-desktop-right-rail="" />
+        <div data-feed-item=""><div data-watch-body="">
+          <WatchDiscussion open label="Comments"><textarea /></WatchDiscussion>
+        </div></div>
+        {related && <div data-feed-item=""><div data-watch-body="">
+          <WatchDiscussion open inlineOnly label="Related"><textarea /></WatchDiscussion>
+        </div></div>}
+      </div>
+    </div></div>
+  );
+  vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
+    return { top: 0, left: 0, width: this.hasAttribute('data-desktop-right-rail') ? 288 : 583, height: 500, right: 0, bottom: 0, x: 0, y: 0, toJSON: () => ({}) };
+  });
+  const { container, rerender } = render(view(false));
+  const page = container.querySelector<HTMLElement>('[data-post-page]')!;
+  expect(page.style.getPropertyValue('--watch-extension')).toBe('284px');
+  rerender(view(true));
+  expect(page.style.getPropertyValue('--watch-extension')).toBe('284px');
+  rerender(view(false));
+  expect(page.style.getPropertyValue('--watch-extension')).toBe('284px');
+});

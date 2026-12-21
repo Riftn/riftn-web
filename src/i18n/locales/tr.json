@@ -1942,6 +1942,7 @@
     "compareRiftn": "Riftn’i karşılaştır"
   },
   "feed": {
+    "youReposted": "Yeniden paylaştın",
     "repostedBy": "{{name}} yeniden paylaştı",
     "viewProfile": "{{name}} adlı kişinin profilini görüntüleyin",
     "home": "Ana Sayfa",

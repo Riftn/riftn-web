@@ -143,6 +143,8 @@ import { useAppTheme } from '@/contexts/ThemeContext';
 import { immersiveDestination, immersivePath } from '@/lib/immersive-destinations';
 import { ImmersiveSearchProvider } from './navigation/ImmersiveSearch';
 import { useRetainedPost, type RetainedPostEntry } from '@/lib/retained-post-surface';
+import { useQueryClient } from '@tanstack/react-query';
+import { openedPostTokenId } from '@/lib/post-cache';
 import { RetainedPostDock } from '@/components/app/feeds/RetainedPostSurface';
 import { QuietPostLoading } from '@/components/app/QuietPostLoading';
 import '@/pages/app/watch-post.css';
@@ -334,6 +336,7 @@ function AppLayoutContent({ children }: AppLayoutContentProps) {
   // Before any route matching below: /<your username> is your cached profile.
   useOwnProfileUrl();
   const location = useLocation();
+  const queryClient = useQueryClient();
   const navigationType = useNavigationType();
   const mainRef = useRef<HTMLElement | null>(null);
   // Gate for the corner player's chunk — see its lazy import above.
@@ -627,6 +630,9 @@ function AppLayoutContent({ children }: AppLayoutContentProps) {
   // layer, so reset it explicitly there, before paint.
   const overlayPostId = postMatch?.params.postId ?? videoMatch?.params.tokenId ?? shortPost?.params.postId ?? shortVideo?.params.tokenId ?? null;
   const retainedPost = useRetainedPost(overlayPostId);
+  // Players are kept by token id, but a post opens at its readable address.
+  // The feed saves which id that is before it navigates.
+  const overlayMediaKey = openedPostTokenId(queryClient, overlayPostId);
 
   const isCached = isCachedPageRoute(location.pathname);
   // Messages owns its viewport and scrollable nav clearance, both for the
@@ -697,7 +703,7 @@ function AppLayoutContent({ children }: AppLayoutContentProps) {
             <PersistentPageCache
               suspendPages={!!shortsEntry}
               keepHomeVisible={showHomePagePersisted}
-              overlayKey={overlayPostId}
+              overlayKey={overlayMediaKey}
               retainedPostKey={showHomePagePersisted && retainedPost ? overlayPostId : null}
             />
           </GlobalFeedNavProvider>

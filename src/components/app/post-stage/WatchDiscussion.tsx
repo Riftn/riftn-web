@@ -19,10 +19,13 @@ export function WatchDiscussion({ open, label, streamKey, inlineOnly = false, ch
     const slot = anchor.current!;
     const body = slot.closest<HTMLElement>('[data-watch-body]')!;
     const card = body.closest<HTMLElement>('[data-feed-item]') ?? body;
-    const overlay = card.closest<HTMLElement>('[data-post-overlay]');
+    // A related video further down the page keeps its room to itself. Only the
+    // opened post may size the page, or scrolling to that video closes the
+    // space the post's own comments sit in.
+    const overlay = inlineOnly ? null : card.closest<HTMLElement>('[data-post-overlay]');
     // The related list under the card reads the same width, so it lines up
     // with the joined card instead of stopping at the middle column.
-    const page = card.closest<HTMLElement>('[data-post-page]');
+    const page = inlineOnly ? null : card.closest<HTMLElement>('[data-post-page]');
     const columns = body.closest('[data-app-columns]');
     const picture = body.querySelector<HTMLElement>('[data-video-picture]');
     const frame = picture?.closest<HTMLElement>('[data-media-full]')
@@ -55,6 +58,9 @@ export function WatchDiscussion({ open, label, streamKey, inlineOnly = false, ch
       const width = Math.ceil(pictureHeight * ratio);
       const inline = !!picture && portrait && pictureHeight >= 280 && origin.width - width - gap >= 256;
       if (inlineOnly && !inline) { tall = false; tallHeight = 0; }
+      // The picture sits at the left of a wider frame: cut the player to it, so
+      // both sides are rounded and the transport ends where the picture does.
+      const hug = !stream && portrait && !!picture && width > 0 && (inline || !!frame?.hasAttribute('data-picture-left'));
       const split = stream && portrait && !frame?.hasAttribute('data-live-fullscreen');
       // Preserve the middle column. If both halves fit, the usual right
       // panels stay visible. Otherwise the same card extends under search.
@@ -77,12 +83,13 @@ export function WatchDiscussion({ open, label, streamKey, inlineOnly = false, ch
       body.toggleAttribute('data-watch-tall', tall);
       if (tall) body.style.setProperty('--watch-tall-height', tallHeight + 'px');
       else body.style.removeProperty('--watch-tall-height');
-      if (inline || tall) body.style.setProperty('--watch-picture-width', width + 'px');
+      body.toggleAttribute('data-watch-hug', hug);
+      if (inline || tall || hug) body.style.setProperty('--watch-picture-width', width + 'px');
       else body.style.removeProperty('--watch-picture-width');
       const frameWidth = frame?.getBoundingClientRect().width ?? origin.width;
-      if (tall) body.style.setProperty('--watch-picture-left', (inline ? 0 : Math.max(0, (frameWidth - width) / 2)) + 'px');
+      if (tall) body.style.setProperty('--watch-picture-left', (inline || frame?.hasAttribute('data-picture-left') ? 0 : Math.max(0, (frameWidth - width) / 2)) + 'px');
       else body.style.removeProperty('--watch-picture-left');
-      if (tall && frame) body.style.setProperty('--watch-picture-radius', getComputedStyle(frame).borderBottomLeftRadius);
+      if ((tall || hug) && frame) body.style.setProperty('--watch-picture-radius', getComputedStyle(frame).borderBottomLeftRadius);
       else body.style.removeProperty('--watch-picture-radius');
 
       const rect = frame?.getBoundingClientRect();
@@ -106,7 +113,7 @@ export function WatchDiscussion({ open, label, streamKey, inlineOnly = false, ch
     if (frame) sizes?.observe(frame);
     const changes = new MutationObserver(place);
     if (columns) changes.observe(columns, { childList: true });
-    if (frame) changes.observe(frame, { attributeFilter: ['data-watch-aspect', 'data-live-fullscreen'] });
+    if (frame) changes.observe(frame, { attributeFilter: ['data-watch-aspect', 'data-live-fullscreen', 'data-picture-left'] });
     // A broadcast can rotate or switch to a recording without a new card.
     if (stream) {
       frame?.addEventListener('loadedmetadata', place, true);
@@ -126,6 +133,7 @@ export function WatchDiscussion({ open, label, streamKey, inlineOnly = false, ch
       body.removeAttribute('data-watch-split');
       body.removeAttribute('data-watch-cover');
       body.removeAttribute('data-watch-tall');
+      body.removeAttribute('data-watch-hug');
       body.style.removeProperty('--watch-tall-height');
       body.style.removeProperty('--watch-picture-left');
       body.style.removeProperty('--watch-picture-radius');

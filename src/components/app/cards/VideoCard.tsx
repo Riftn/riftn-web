@@ -114,7 +114,6 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { CardHeader } from './CardHeader';
 import { PostHeaderBoostButton, PostHeaderOptionsButton } from './PostHeaderOptionsButton';
 import { useBoostedPost } from './boosted-post';
-import { FeedRepostedLine } from './FeedRepostedLine';
 import { MatureContentGate, useMatureGate } from './MatureContentGate';
 import { ContentWarningGate, useContentWarning } from './ContentWarningGate';
 import { BadgedName } from '@/components/app/BadgedName';
@@ -1618,6 +1617,10 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, inlineP
   const volumeInRow = splitControls || (bareControls && !isContentGated && overlayControls);
   const isDesktopViewport = useIsDesktopViewport();
   const desktopStream = isDesktopViewport && video.isLivePost;
+  // Desktop draws the transport over the picture for every shape. Phones and
+  // tablets keep it in its own strip underneath, where a finger can reach it
+  // without covering the clip.
+  const stripBelow = splitControls && !isDesktopViewport;
   const showCenterPlay = !feedPreview && !splitControls && !isLoading && !!video.videoUrl && !video.isAudio && !isVideoNotReady && !(video.isLivePost && video.isLiveNow) && (!desktopStream || hasError);
   const controlsVisible = splitControls || !isPlaying || showControls || subsMenuOpen || volumeOpen;
   useEffect(() => {
@@ -1964,6 +1967,10 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, inlineP
     : fillPreview ? 'object-cover'
     : isFullscreen || phoneFeedFrame || showWholePhoneVideo || letterboxedFeed || desktopStream ? 'object-contain'
     : isPhone ? 'object-cover' : wideCentered ? 'object-contain' : 'object-contain object-left';
+  // The picture can sit on the left of a wider frame. Its controls follow it.
+  const pictureOnLeft = pictureFit === 'object-contain object-left';
+  const pictureRatio = intrinsicAspect ?? video.storedAspect ?? mediaAspect;
+  const pictureCentre = pictureOnLeft && slotAspect > pictureRatio ? `${(50 * pictureRatio) / slotAspect}%` : undefined;
   const replayCover = video.isLivePost && !video.isLiveNow && thumbnail && !isFullscreen
     && fitReplayPoster(measuredAspect, isPlaying, currentTime);
   const posterFit = fillPoster || posterOffShape || replayCover ? 'object-cover' : pictureFit;
@@ -2768,7 +2775,6 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, inlineP
       data-watch-feed={feedWatch || undefined}
       style={tabletPortrait ? { ['--tablet-video-width' as string]: `min(44%, calc(65svh * ${mediaAspect.toFixed(4)}))` } : undefined}
     >
-      {!isImmersive && !hideActions && !stage && !postPage && <FeedRepostedLine tokenId={videoTokenId} repostCount={video.repostCount} />}
       {/* Header with AI and menu buttons - hidden in immersive mode and carousel (hideActions) mode */}
       {!isImmersive && !hideActions && !stage && (
         <div data-card-head={headerAboveMedia ? 'plain' : ''} className="flex items-start justify-between">
@@ -2907,8 +2913,8 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, inlineP
                   // least 260px (plus the 12px gap).
                   // The control strip under the picture takes 47px of the height.
                   aspectRatio: pictureAspect,
-                  width: `min(calc((${wideMaxHeight}${splitControls ? ' - 47px' : ''}) * ${pictureAspect.toFixed(4)}), calc((100% - 272px) * ${streamFit?.widthFraction ?? 1}))`,
-                  maxHeight: splitControls ? `calc(${wideMaxHeight} - 47px)` : wideMaxHeight,
+                  width: `min(calc((${wideMaxHeight}${stripBelow ? ' - 47px' : ''}) * ${pictureAspect.toFixed(4)}), calc((100% - 272px) * ${streamFit?.widthFraction ?? 1}))`,
+                  maxHeight: stripBelow ? `calc(${wideMaxHeight} - 47px)` : wideMaxHeight,
                   flex: 'none',
                 }
             : wideAmbient && desktopFeedHug
@@ -2922,7 +2928,7 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, inlineP
               ? {
                   aspectRatio: mediaAspect,
                   width: '100%',
-                  maxHeight: splitControls
+                  maxHeight: stripBelow
                     ? `calc(${isPhone ? FEED_PREVIEW_MAX_HEIGHT : IMMERSIVE_MAX_MEDIA_HEIGHT} - 47px)`
                     : isPhone ? FEED_PREVIEW_MAX_HEIGHT : IMMERSIVE_MAX_MEDIA_HEIGHT,
                 }
@@ -2956,7 +2962,7 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, inlineP
                 ? {
                     aspectRatio: feedFrameAspect,
                     width: '100%',
-                    maxHeight: splitControls ? 'calc(75svh - 47px)' : '75svh',
+                    maxHeight: stripBelow ? 'calc(75svh - 47px)' : '75svh',
                   }
                 : {
                   aspectRatio: mediaAspect,
@@ -2964,9 +2970,11 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, inlineP
                   // Backstop for the minimal theme, which forces media to full
                   // bleed with !important width: the box letterboxes there rather
                   // than growing past a screen.
-                  maxHeight: splitControls ? MAX_MEDIA_HEIGHT - 47 : MAX_MEDIA_HEIGHT,
+                  maxHeight: stripBelow ? MAX_MEDIA_HEIGHT - 47 : MAX_MEDIA_HEIGHT,
                 }
-        ), ...(splitControls ? { paddingBottom: 47, boxSizing: 'content-box' as const, ...(isFullscreen ? { height: 'calc(100dvh - 47px)' } : {}) } : {}) }}
+        ), ...(stripBelow ? { paddingBottom: 47, boxSizing: 'content-box' as const, ...(isFullscreen ? { height: 'calc(100dvh - 47px)' } : {}) } : {}) }}
+        data-picture-left={pictureOnLeft || undefined}
+        data-video-strip-below={stripBelow || undefined}
         onClick={video.isAudio ? undefined : handleVideoAreaClick}
         onTouchStart={video.isAudio ? undefined : handleTouchStart}
         onTouchEnd={video.isAudio ? undefined : handleTouchEnd}
@@ -2996,7 +3004,7 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, inlineP
         onFocus={() => setIsFocused(true)}
         onBlur={() => setIsFocused(false)}
       >
-        <div data-video-picture className={splitControls ? "absolute inset-x-0 top-0 bottom-[47px]" : feedWatch && !isFullscreen ? "absolute inset-0" : "contents"}>
+        <div data-video-picture className={stripBelow ? "absolute inset-x-0 top-0 bottom-[47px]" : splitControls || (feedWatch && !isFullscreen) ? "absolute inset-0" : "contents"}>
         {!postPage && !isImmersive && !isFullscreen && !hideActions && !video.isAudio && !isContentGated && !liveFeedPreview && (
           <div ref={tapLayer} aria-hidden="true" className="pointer-events-none absolute inset-0 z-30 overflow-hidden" />
         )}
@@ -3443,6 +3451,7 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, inlineP
             onTouchStart={(event) => event.stopPropagation()}
             onTouchEnd={(event) => event.stopPropagation()}
             onClick={(event) => { event.stopPropagation(); showControlsBriefly(); handlePlayClick(); }}
+            style={pictureCentre ? { left: pictureCentre } : undefined}
             className="absolute left-1/2 top-1/2 z-20 flex h-14 w-14 -translate-x-1/2 -translate-y-1/2 items-center justify-center bg-transparent text-white"
           >
             {hasError ? <span className="rounded-full bg-black/70 px-4 py-2 text-sm">{t('common.retry')}</span> : <MediaControlIcon icon={isPlaying ? Pause : Play} size={32} plain />}
@@ -3527,7 +3536,7 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, inlineP
             from the centered Play button; seeking enables once the length is
             known. Audio posts and live streams own their transport. */}
         {!feedPreview && !video.isAudio && !(video.isLivePost && (video.isLiveNow || !video.videoUrl)) && (
-          <div data-video-controls data-video-control-strip={splitControls || (feedWatch && !isFullscreen) || undefined} data-strip-idle={(splitControls && isPlaying && !showControls && !subsMenuOpen && !volumeOpen) || undefined} data-no-swipe data-controls-hidden={!controlsVisible ? "true" : undefined} data-video-scrubber={bareControls ? 'line' : undefined} className={cn("absolute bottom-0 left-0 right-0 z-10", bareControls ? "pb-1.5" : "px-2 pb-3 pt-6 bg-gradient-to-t from-black/80 to-transparent", bareControls && overlayControls && "pt-8 bg-gradient-to-t from-black/60 to-transparent")}>
+          <div data-video-controls data-video-control-strip={splitControls || (feedWatch && !isFullscreen) || undefined} data-strip-idle={((splitControls || feedWatch) && isPlaying && !showControls && !subsMenuOpen && !volumeOpen) || undefined} data-no-swipe data-controls-hidden={!controlsVisible ? "true" : undefined} data-video-scrubber={bareControls ? 'line' : undefined} className={cn("absolute bottom-0 left-0 right-0 z-10", bareControls ? "pb-1.5" : "px-2 pb-3 pt-6 bg-gradient-to-t from-black/80 to-transparent", bareControls && overlayControls && "pt-8 bg-gradient-to-t from-black/60 to-transparent")}>
 
             {bareControls && <div data-video-scrub-surface className="absolute bottom-0 left-0 right-0 h-16 touch-pan-y" />}
 

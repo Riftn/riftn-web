@@ -1942,6 +1942,7 @@
     "compareRiftn": "قارن Riftn"
   },
   "feed": {
+    "youReposted": "أعدت النشر",
     "repostedBy": "أعاد {{name}} النشر",
     "viewProfile": "عرض ملف {{name}} الشخصي",
     "home": "الرئيسية",

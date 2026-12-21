@@ -225,6 +225,14 @@ function applyVoteCache(postId: string, nft: Partial<DeHubNFT>): Partial<DeHubNF
   };
 }
 
+/** The token id behind a post address: the id itself, or the one saved for its slug. */
+export function openedPostTokenId(queryClient: QueryClient, param: string | null): string | null {
+  if (!param || /^\d+$/.test(param)) return param;
+  const saved = queryClient.getQueryData<{ tokenId?: number | string } | null>(['article-slug', param])
+    ?? queryClient.getQueryData<{ tokenId?: number | string } | null>(['article-slug', param.toLowerCase()]);
+  return saved?.tokenId ? String(saved.tokenId) : param;
+}
+
 /**
  * Seed the cache then mark it stale (without refetching now), so
  * SinglePostPage renders the shell instantly but still fetches the full
