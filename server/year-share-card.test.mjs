@@ -1,0 +1,54 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { pickYearPictures, renderYearCardSvg, yearCardData, yearShareImageUrl } from './year-share-card.js';
+
+const address = '0x9324840523a5d17dd12a2f11a9472e5a199c1937';
+const account = { username: 'ada', displayName: 'Ada <Vale>', address, avatarImageUrl: 'avatars/ada.jpg', badgeBalance: 0 };
+const post = (tokenId, extra = {}) => ({ tokenId, minter: address, postType: 'feed-images', imageUrls: [`${tokenId}.jpg`], createdAt: '2026-05-01T00:00:00Z', totalViews: tokenId, mintername: 'ada', ...extra });
+const names = (data) => data.pictures.map((url) => url.split('/').pop());
+
+test('only this year, only their own, only what a stranger may open', () => {
+  const data = yearCardData(account, [
+    post(1), post(9), post(3, { createdAt: '2025-12-31T23:59:00Z' }), post(4, { minter: '0x0' }), post(5, { contentRating: 'mature' }),
+    post(6, { isLocked: true }), post(7, { isHidden: true }), post(8, { streamInfo: { isPayPerView: true } }),
+  ], 2026);
+  assert.deepEqual(names(data), ['9.jpg', '1.jpg']);
+});
+
+test('a private account shows none of its posts, a banned one has no card', () => {
+  assert.deepEqual(yearCardData({ ...account, isPrivate: true }, [post(1)], 2026).pictures, []);
+  assert.equal(yearCardData({ ...account, isBanned: true }, [post(1)], 2026), null);
+});
+
+test('a name the font cannot draw becomes the handle', () => {
+  const named = (displayName) => yearCardData({ ...account, displayName }, [], 2026).name;
+  assert.equal(named('محمد الكردي'), '@ada');
+  assert.equal(named('Şükrü 2nd'), 'Şükrü 2nd');
+});
+
+test('a hidden badge stays hidden', () => {
+  assert.ok(yearCardData({ ...account, badgeBalance: 5e7 }, [], 2026).badge);
+  assert.equal(yearCardData({ ...account, badgeBalance: 5e7, hideBadgeAndBalance: true }, [], 2026).badge, null);
+});
+
+const row = (squares) => {
+  const pixels = new Uint8Array(squares.length * 12 * 12 * 4);
+  squares.forEach((at, i) => { for (let y = 0; y < 12; y += 1) for (let x = 0; x < 12; x += 1) pixels.fill(at(x, y), (y * squares.length * 12 + i * 12 + x) * 4, (y * squares.length * 12 + i * 12 + x) * 4 + 4); });
+  return pixels;
+};
+const across = (x) => x * 20, down = (_, y) => y * 20, back = (x) => 230 - x * 20, up = (_, y) => 230 - y * 20;
+
+test('dark, white and repeated pictures are passed over', () => {
+  const squares = [() => 5, across, across, () => 250, down, back, up];
+  assert.deepEqual(pickYearPictures([...'abcdefg'], row(squares)), ['b', 'e', 'f', 'g']);
+  assert.deepEqual(pickYearPictures([...'abc'], row([across, down, back])), []);
+});
+
+test('the card escapes the name and falls back to their own picture', () => {
+  const data = yearCardData(account, [], 2026);
+  const svg = renderYearCardSvg(data, { avatar: 'data:x' });
+  assert.match(svg, /data-pictures="avatar"/);
+  assert.match(svg, /Ada &lt;Vale&gt;&apos;s year on Riftn|Ada&apos;s year on Riftn/);
+  assert.match(renderYearCardSvg(data, { pictures: ['1', '2', '3', '4'] }), /data-pictures="posts"/);
+  assert.equal(yearShareImageUrl('ada', 2026), 'https://riftn.com/_og/year/v1/ada/2026.png');
+});
