@@ -2990,6 +2990,50 @@ export const blogPostsMetadata: BlogPost[] = [
 // arrays at runtime in blogUtils.ts — metadata-only logic, no third copy here.
 export const newPostsMetadata: BlogPost[] = [
   {
+    "id": "livestream-revenue-share-what-creators-keep-from-1000",
+    "slug": "livestream-revenue-share-what-creators-keep-from-1000",
+    "title": "Which livestream payments leave creators 90% or more? A $1,000 comparison",
+    "excerpt": "Compare $1,000 in KICK subscriptions and Ko-fi tips, see why payment size costs one band $54, and calculate the host’s share of a Riftn tip in RIFT.",
+    "seoDescription": "Compare $1,000 in KICK subscriptions and Ko-fi tips, see why payment size costs one band $54, and calculate the host’s share of a Riftn tip in RIFT.",
+    "bannerImage": "/media/creator-guides/which-creator-tools-let-you-keep-90-or-more-of-a-payment-figure.jpg",
+    "bannerImageAlt": "A 100-unit Riftn tip leaves 90 units at the standard rate and 99 at Megalodon.",
+    "author": {
+      "name": "Mal Jan"
+    },
+    "publishedAt": "2026-12-20T22:48:00.000Z",
+    "readingTime": 3,
+    "tags": [
+      "Live streaming",
+      "Creator income",
+      "Fees"
+    ],
+    "status": "published",
+    "featured": false,
+    "content": ""
+  },
+  {
+    "id": "first-livestream-tip-token-reward-and-bank-payout",
+    "slug": "first-livestream-tip-token-reward-and-bank-payout",
+    "title": "How long does it take to earn from livestreaming? From first tip to bank payout",
+    "excerpt": "Follow a weekend of shows through KICK subscription setup, Ko-fi payments and Riftn token rewards. Find out which receipt you can use to plan a bank payment.",
+    "seoDescription": "Follow a weekend of shows through KICK subscription setup, Ko-fi payments and Riftn token rewards. Find out which receipt you can use to plan a bank payment.",
+    "bannerImage": "/media/creator-guides/how-soon-can-you-earn-from-your-first-riftn-livestream-figure.jpg",
+    "bannerImageAlt": "The first payment trail from a live broadcast to viewer support and a wallet credit.",
+    "author": {
+      "name": "Mal Jan"
+    },
+    "publishedAt": "2026-12-20T22:47:00.000Z",
+    "readingTime": 3,
+    "tags": [
+      "Live streaming",
+      "Creator income",
+      "Viewer rewards"
+    ],
+    "status": "published",
+    "featured": false,
+    "content": ""
+  },
+  {
     "id": "riftn-vs-hive-blog-vs-3speak-creator-rewards",
     "slug": "riftn-vs-hive-blog-vs-3speak-creator-rewards",
     "title": "Riftn vs Hive Blog vs 3Speak for creator rewards",
@@ -5741,32 +5785,26 @@ export const newPostsMetadata: BlogPost[] = [
 
 // getLatestPost() result — docs home hero.
 export const latestPostMetadata: BlogPost | undefined = {
-  "id": "first-user-owned-social-network",
-  "slug": "first-user-owned-social-network",
-  "title": "Riftn: The First Truly User-Owned Social Network",
-  "excerpt": "Most \"decentralized\" networks let you run your own server. Riftn lets you change the app everyone already uses. Here is the case, with real numbers from the Build board, and where it still falls short.",
-  "content": "",
-  "bannerImage": "/media/first-user-owned-social-network-banner-r2.jpg",
-  "bannerImageAlt": "Owned by its users: why Riftn is the first truly user-owned social network",
+  "id": "livestream-revenue-share-what-creators-keep-from-1000",
+  "slug": "livestream-revenue-share-what-creators-keep-from-1000",
+  "title": "Which livestream payments leave creators 90% or more? A $1,000 comparison",
+  "excerpt": "Compare $1,000 in KICK subscriptions and Ko-fi tips, see why payment size costs one band $54, and calculate the host’s share of a Riftn tip in RIFT.",
+  "seoDescription": "Compare $1,000 in KICK subscriptions and Ko-fi tips, see why payment size costs one band $54, and calculate the host’s share of a Riftn tip in RIFT.",
+  "bannerImage": "/media/creator-guides/which-creator-tools-let-you-keep-90-or-more-of-a-payment-figure.jpg",
+  "bannerImageAlt": "A 100-unit Riftn tip leaves 90 units at the standard rate and 99 at Megalodon.",
   "author": {
     "name": "Mal Jan"
   },
-  "publishedAt": "2026-12-16T14:00:00.000Z",
-  "updatedAt": "2026-12-16T14:00:00.000Z",
+  "publishedAt": "2026-12-20T22:48:00.000Z",
+  "readingTime": 3,
   "tags": [
-    "User-Owned Social Network",
-    "Decentralized Social",
-    "Build",
-    "Mastodon",
-    "Fediverse",
-    "Bluesky",
-    "Riftn"
+    "Live streaming",
+    "Creator income",
+    "Fees"
   ],
-  "readingTime": 9,
-  "featured": false,
   "status": "published",
-  "seoTitle": "The First User-Owned Social Network: Why Riftn Beats Mastodon",
-  "seoDescription": "Riftn is a user-owned social network: anyone can build features, shape the app to their needs and share the profits. How it compares with Mastodon and Bluesky."
+  "featured": false,
+  "content": ""
 };
 
 export const excludedTitles: string[] = [
