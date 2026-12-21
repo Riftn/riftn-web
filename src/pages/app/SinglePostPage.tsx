@@ -1,3 +1,4 @@
+import { articleRestrictions } from '@/lib/article-translation';
 import { peekPendingChatLink, setPendingChatLink } from '@/lib/chat-message-link-core';
 import { isReelVideo } from '@/lib/profile-reel';
 import { liveShareCopy } from '../../../server/live-share-copy.js';
@@ -550,6 +551,7 @@ function toTextPost(nft: DeHubNFT): TextPost {
     rawName,
     rawDescription,
     articleBody: nft.articleBody,
+    articleRestrictions: nft.articleBody ? articleRestrictions(nft) : undefined,
     articleImageUrl: nft.articleImageUrl ? buildFeedImageUrls([nft.articleImageUrl])?.[0] : undefined,
     stats: {
       comments: nft.commentCount || nft.comment_count || 0,

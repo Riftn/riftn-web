@@ -1,3 +1,4 @@
+import { articleRestrictions } from '@/lib/article-translation';
 import { spaceHomeAuthors } from "./spaceHomeAuthors";
 import { isReelVideo } from '@/lib/profile-reel';
 import { isDesktopPointer } from '@/lib/desktop-pointer';
@@ -674,6 +675,7 @@ function nftToFeedItem(pinnedPost: any): FeedItemType {
         // drew as a plain text post with no title, cover or Read button.
         title: pinnedPost.articleBody ? (pinnedPost.name || '').trim() || undefined : undefined,
         articleBody: pinnedPost.articleBody || undefined,
+        articleRestrictions: pinnedPost.articleBody ? articleRestrictions(pinnedPost) : undefined,
         articleSlug: pinnedPost.articleSlug,
         articleImageUrl: pinnedPost.articleImageUrl ? buildFeedImageUrls([pinnedPost.articleImageUrl])?.[0] : undefined,
         createdAt: timeAgo,
