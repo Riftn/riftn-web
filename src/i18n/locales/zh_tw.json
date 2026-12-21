@@ -9405,6 +9405,7 @@
     "lyricsNone": "未找到歌詞"
   },
   "converter": {
+    "previousAttempt": "上一次嘗試",
     "seoTitle": "轉換器: 將影片匯入 Riftn",
     "seoDescription": "貼上來自 YouTube、TikTok、Instagram、X 等平臺的連結，並將其發佈為 Riftn 貼文。",
     "title": "匯入影片",

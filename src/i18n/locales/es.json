@@ -11411,6 +11411,7 @@
     "playVideos": "Reproducir vídeos"
   },
   "converter": {
+    "previousAttempt": "Intento anterior",
     "seoTitle": "Convertidor: importar un video a Riftn",
     "seoDescription": "Pega un enlace de YouTube, TikTok, Instagram, X y más, y publícalo como una publicación de Riftn.",
     "title": "Importar un video",

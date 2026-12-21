@@ -11600,6 +11600,7 @@
     "playVideos": "Video's afspelen"
   },
   "converter": {
+    "previousAttempt": "Vorige poging",
     "seoTitle": "Converter: importeer een video naar Riftn",
     "seoDescription": "Plak een link van YouTube, TikTok, Instagram, X en meer, en publiceer het als een Riftn-bericht.",
     "title": "Video importeren",
