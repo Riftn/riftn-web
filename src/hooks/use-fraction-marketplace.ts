@@ -209,7 +209,7 @@ function useRealtimeInvalidate(
 
 // ── One post's book ─────────────────────────────────────────────────────────
 
-export function useFractionListings(tokenId: string | undefined) {
+export function useFractionListings(tokenId: string | undefined, fromOffer = false) {
   const query = useQuery({
     queryKey: fractionKeys.listings(tokenId || ''),
     queryFn: async () => {
@@ -223,7 +223,8 @@ export function useFractionListings(tokenId: string | undefined) {
       return ((data || []) as FractionListing[]).filter(hasAvailableFractions);
     },
     enabled: !!tokenId,
-    staleTime: 30_000,
+    staleTime: fromOffer ? 0 : 30_000,
+    ...(fromOffer && { refetchOnMount: 'always' as const }),
   });
 
   useRealtimeInvalidate(
@@ -237,21 +238,26 @@ export function useFractionListings(tokenId: string | undefined) {
   return query;
 }
 
-export function useFractionOffers(tokenId: string | undefined) {
+export function useFractionOffers(tokenId: string | undefined, entry?: { viewer: string; offerId?: string }) {
+  const key = fractionKeys.offers(tokenId || '');
   const query = useQuery({
-    queryKey: fractionKeys.offers(tokenId || ''),
+    queryKey: entry ? [...key, 'notification', entry.viewer, entry.offerId] : key,
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from('fraction_offers')
-        .select('*')
-        .eq('token_id', tokenId!)
-        .eq('status', 'pending')
-        .order('price_per_fraction', { ascending: false });
+      let request = supabase.from('fraction_offers').select('*').eq('token_id', tokenId!);
+      if (entry) {
+        request = request.or(`target_seller.is.null,target_seller.ilike.${entry.viewer}`);
+      }
+      // Include only the referenced bid outside the pending set, to explain its status.
+      request = entry?.offerId
+        ? request.or(`status.eq.pending,id.eq.${entry.offerId}`)
+        : request.eq('status', 'pending');
+      const { data, error } = await request.order('price_per_fraction', { ascending: false });
       if (error) throw error;
       return (data || []) as FractionOffer[];
     },
-    enabled: !!tokenId,
-    staleTime: 30_000,
+    enabled: !!tokenId && (!entry || /^0x[0-9a-f]{40}$/i.test(entry.viewer)),
+    staleTime: entry ? 0 : 30_000,
+    ...(entry && { refetchOnMount: 'always' as const }),
   });
 
   useRealtimeInvalidate(

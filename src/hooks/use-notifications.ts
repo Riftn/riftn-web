@@ -18,6 +18,7 @@ import {
   type UnreadNotificationCount,
 } from '@/lib/api/dehub';
 import { useBrowserNotifications, getLastSeenTimestamp, setLastSeenTimestamp } from '@/hooks/use-browser-notifications';
+import { fractionOfferPath } from '@/lib/fraction-post-path';
 import { fractionSaleContent } from '@/lib/notification-content';
 import { buildDigest, type DigestItem } from '@/lib/notification-digest';
 
@@ -153,7 +154,7 @@ export function useNotifications(
     const isFirstLoad = !initialized.current;
     initialized.current = true;
 
-    const arrived: { at: number; id: string; item: DigestItem }[] = [];
+    const arrived: { at: number; id: string; offerPath?: string | null; item: DigestItem }[] = [];
 
     for (const n of notifications) {
       if (prevIdsRef.current.has(n.id)) continue;
@@ -164,6 +165,7 @@ export function useNotifications(
           arrived.push({
             at: createdAt,
             id: n.id,
+            offerPath: n.type === 'fraction_offer' ? fractionOfferPath(n.tokenId, n) : null,
             item: {
               from: n.actorUsername || undefined,
               text: fractionSaleContent(n, t) ?? n.content ?? '',
@@ -180,11 +182,13 @@ export function useNotifications(
     const newest = arrived[arrived.length - 1];
 
     if (arrived.length === 1 && newest) {
+      const path = newest.offerPath;
       showNotification(
         newest.item.from || 'Riftn',
         newest.item.text || '',
         newest.item.avatar,
         newest.id,
+        path ? () => window.location.assign(path) : undefined,
       );
     } else if (arrived.length > 1 && newest) {
       const digest = buildDigest(arrived.map((a) => a.item));

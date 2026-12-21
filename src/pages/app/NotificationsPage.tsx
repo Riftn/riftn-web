@@ -1,4 +1,5 @@
 import './notification-tabs.css';
+import { fractionOfferPath } from '@/lib/fraction-post-path';
 import { ReplyThreadSettings } from '@/components/app/notifications/ReplyThreadSettings';
 import { NotificationMuteMenu } from '@/components/app/notifications/NotificationMuteMenu';
 import { publicChatMentionPath } from '@/lib/chat-message-link-core';
@@ -1246,13 +1247,14 @@ function getNavigationLink(notification: DeHubNotification): string | null {
     case 'tip':
     case 'video_milestone':
       return notification.tokenId ? `/app/post/${notification.tokenId}${commentSuffix}` : null;
+    case 'fraction_offer':
+      return fractionOfferPath(notification.tokenId, notification);
     // Every remaining post-bound type lands on the post it refers to. Without
     // these the rows rendered fine but were inert on click.
     case 'repost':
     case 'quote':
     case 'bounty_available':
     case 'bounty_claimed':
-    case 'fraction_offer':
     case 'fraction_offer_accepted':
     case 'fraction_offer_rejected':
     case 'fraction_purchased':
@@ -1556,7 +1558,8 @@ export const NotificationItem = memo(function NotificationItem({
     : !notification.read;
   const { walletAddress } = useAuth();
   const postId = notification.tokenId ?? notification.comment?.tokenId;
-  const hasSinglePost = postId != null && bundle.bundleType !== 'same-actor';
+  const hasSinglePost = postId != null && bundle.bundleType !== 'same-actor' &&
+    (notification.type !== 'fraction_offer' || !!fractionOfferPath(notification.tokenId, notification));
   const [threadSettingsOpen, setThreadSettingsOpen] = useState(false);
   const threadCommentId = notification.parentCommentId ?? notification.commentId ?? notification.comment?.id;
   const canOpenThreadSettings = !!walletAddress && !selecting && hasSinglePost && threadCommentId != null &&
@@ -1704,7 +1707,7 @@ export const NotificationItem = memo(function NotificationItem({
   // comments chunk and the page pinned on the linked comment can all start
   // loading in that gap instead of one after another once the page mounts.
   const warmTarget = () => {
-    if (!notification.tokenId || isFollowRequest) return;
+    if (!notification.tokenId || isFollowRequest || notification.type === 'fraction_offer') return;
     warmNotificationTarget(queryClient, {
       tokenId: notification.tokenId,
       commentId: notification.commentId,
