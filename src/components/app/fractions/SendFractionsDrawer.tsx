@@ -10,6 +10,7 @@
  * never leave a live listing without the fractions behind it.
  */
 
+import { FractionPostNumber } from './FractionPostNumber';
 import { useContext, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useQueryClient } from '@tanstack/react-query';
@@ -176,6 +177,7 @@ export function SendFractionsDrawer({ tokenId, chainId = 8453, post, open, onOpe
           </div>
           <div className="min-w-0 flex-1">
             <p className="text-sm font-medium text-white truncate">{title}</p>
+            <FractionPostNumber title={post?.title} tokenId={tokenId} />
             <p className="text-xs text-zinc-400">
               {loadingBalance
                 ? ' '

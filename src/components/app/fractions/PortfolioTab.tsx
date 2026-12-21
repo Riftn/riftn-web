@@ -1,3 +1,4 @@
+import { FractionPostNumber } from './FractionPostNumber';
 import { tokenLabel } from '@/lib/token-label';
 /**
  * Portfolio
@@ -81,6 +82,7 @@ function PositionCard({
           <h3 className="text-sm font-medium text-white truncate">
             {position.title?.trim() || t('fractions.postNumber', { id: position.tokenId })}
           </h3>
+          <FractionPostNumber title={position.title} tokenId={position.tokenId} />
           <p className="text-xs text-zinc-400">{t('fractions.pctOfPost', { pct: position.percentage.toFixed(1) })}</p>
         </div>
       </button>
@@ -286,6 +288,7 @@ export function PortfolioTab({ part = 'all' }: { part?: 'all' | 'owned' | 'liste
                     <p className="text-sm text-white truncate">
                       {listing.post_title?.trim() || t('fractions.postNumber', { id: listing.token_id })}
                     </p>
+                    <FractionPostNumber title={listing.post_title} tokenId={listing.token_id} />
                     <p className="text-xs text-white/50 flex items-center gap-1">
                       {t('fractions.fractionCountDot', { count: available })}
                       <img src={dehubCoin} alt={tokenLabel()} className="w-3 h-3" />

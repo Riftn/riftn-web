@@ -176,6 +176,69 @@ describe('call media lifecycle', () => {
     expect(mocks.publish).not.toHaveBeenCalled();
   });
 
+  it.each(['resolve', 'reject'])('ignores stale speaker selection on voice track replacement (%s)', async outcome => {
+    mocks.insert.mockResolvedValueOnce({ data: { ...session, call_type: 'audio' }, error: null });
+    const { result } = renderHook(useCall);
+    await act(async () => { await result.current.startCall('bob'); });
+    await act(async () => { await result.current.setPlaybackDevice('headset'); });
+    const routing = deferred<void>();
+    const old = { ...track(), setPlaybackDevice: vi.fn(async () => {
+      await routing.promise;
+      if (outcome === 'reject') throw new Error('Old track detached');
+    }) };
+    const next = { ...track(), setPlaybackDevice: vi.fn().mockResolvedValue(undefined) };
+    let pending!: Promise<void>;
+    await act(async () => { pending = mocks.handlers['user-published']({ uid: 42, audioTrack: old }, 'audio'); });
+    expect(old.setPlaybackDevice).toHaveBeenCalledWith('headset');
+    act(() => { mocks.handlers['user-unpublished']({ uid: 42 }, 'audio'); });
+    await act(async () => { await mocks.handlers['user-published']({ uid: 42, audioTrack: next }, 'audio'); });
+    expect(next.setPlaybackDevice).toHaveBeenCalledWith('headset');
+    expect(next.play).toHaveBeenCalledTimes(1);
+    await advance(2000);
+    await act(async () => { routing.resolve(); await pending; });
+    expect(old.play).not.toHaveBeenCalled();
+    expect(next.stop).not.toHaveBeenCalled();
+    expect(result.current.playbackDevice).toBe('headset');
+  });
+
+  it.each(['resolve', 'reject'])('ignores a delayed subscription after a voice peer reconnects (%s)', async outcome => {
+    mocks.insert.mockResolvedValueOnce({ data: { ...session, call_type: 'audio' }, error: null });
+    const { result } = renderHook(useCall);
+    await act(async () => { await result.current.startCall('bob'); });
+    act(() => { mocks.handlers['user-joined']({ uid: 42 }); });
+    const subscription = deferred<void>();
+    const old = track();
+    const next = track();
+    mocks.subscribe.mockImplementationOnce(async () => {
+      await subscription.promise;
+      if (outcome === 'reject') throw new Error('Stale subscription');
+    });
+    const pending = mocks.handlers['user-published']({ uid: 42, audioTrack: old }, 'audio');
+    act(() => { mocks.handlers['user-left']({ uid: 42 }, 'ServerTimeOut'); });
+    await advance(1000);
+    act(() => { mocks.handlers['user-joined']({ uid: 42 }); });
+    await act(async () => { await mocks.handlers['user-published']({ uid: 42, audioTrack: next }, 'audio'); });
+    expect(next.play).toHaveBeenCalledTimes(1);
+    await act(async () => { subscription.resolve(); await pending; });
+    expect(old.play).not.toHaveBeenCalled();
+    expect(result.current.isCallActive).toBe(true);
+    await act(async () => { await result.current.endCall(); });
+    expect(next.stop).toHaveBeenCalledTimes(1);
+  });
+
+  it('stops the previous voice track before starting its replacement', async () => {
+    mocks.insert.mockResolvedValueOnce({ data: { ...session, call_type: 'audio' }, error: null });
+    const { result } = renderHook(useCall);
+    await act(async () => { await result.current.startCall('bob'); });
+    const old = track();
+    const next = track();
+    await act(async () => { await mocks.handlers['user-published']({ uid: 42, audioTrack: old }, 'audio'); });
+    await act(async () => { await mocks.handlers['user-published']({ uid: 42, audioTrack: next }, 'audio'); });
+    expect(old.stop).toHaveBeenCalledTimes(1);
+    expect(old.stop.mock.invocationCallOrder[0]).toBeLessThan(next.play.mock.invocationCallOrder[0]);
+    expect(next.play).toHaveBeenCalledTimes(1);
+  });
+
   it('keeps audio selections made before answering and connects to a silent peer', async () => {
     mocks.check.mockResolvedValueOnce({
       ...session, call_type: 'audio', caller_address: 'bob', recipient_address: 'alice', created_at: new Date().toISOString(),

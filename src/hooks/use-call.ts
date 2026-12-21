@@ -635,6 +635,14 @@ export const useCall = (): UseCallReturn => {
           markLive();
         });
       }
+      // A voice peer can republish while subscription or speaker selection is pending.
+      const directVoice = !groupId && call.call_type === 'audio';
+      let voiceRevision = 0;
+      const dropVoiceTrack = () => {
+        voiceRevision++;
+        try { ownedMedia.remoteAudio?.stop(); } catch { /* already stopped */ }
+        ownedMedia.remoteAudio = null;
+      };
       client.on('user-published', async (remoteUser: any, mediaType: 'audio' | 'video') => {
         if (!current() || ownedMedia.closed) return;
         if (ownScreen(remoteUser.uid)) return;
@@ -667,8 +675,11 @@ export const useCall = (): UseCallReturn => {
           } catch (error) { console.warn('Screen share subscription failed', error); }
           return;
         }
+        const revision = directVoice && mediaType === 'audio' ? ++voiceRevision : null;
+        const superseded = () => revision !== null && revision !== voiceRevision;
         try {
           await client.subscribe(remoteUser, mediaType);
+          if (superseded()) return;
           if (!current() || ownedMedia.closed) {
             remoteUser[mediaType === 'audio' ? 'audioTrack' : 'videoTrack']?.stop();
             return;
@@ -685,19 +696,22 @@ export const useCall = (): UseCallReturn => {
             setMediaRevision(revision => revision + 1);
           } else if (mediaType === 'audio') {
             const track = remoteUser.audioTrack;
+            if (directVoice && ownedMedia.remoteAudio !== track) {
+              try { ownedMedia.remoteAudio?.stop(); } catch { /* already stopped */ }
+            }
             ownedMedia.remoteAudio = track;
             const deviceId = playbackDeviceRef.current;
             if (track && deviceId) {
               try {
                 await track.setPlaybackDevice(deviceId);
               } catch {
-                if (current() && !ownedMedia.closed && playbackDeviceRef.current === deviceId) {
+                if (!superseded() && current() && !ownedMedia.closed && playbackDeviceRef.current === deviceId) {
                   playbackDeviceRef.current = '';
                   setPlaybackDeviceState('');
                 }
               }
             }
-            if (!current() || ownedMedia.closed) return;
+            if (superseded() || !current() || ownedMedia.closed) return;
             track?.play();
           } else {
             ownedMedia.remoteVideo = remoteUser.videoTrack;
@@ -712,6 +726,7 @@ export const useCall = (): UseCallReturn => {
           }
           markLive();
         } catch (error) {
+          if (superseded()) return;
           if (current() && !groupId) { console.warn('Call subscription failed', error); void endCall(); }
           else if (current()) console.warn('Group call subscription failed', error);
         }
@@ -745,6 +760,7 @@ export const useCall = (): UseCallReturn => {
           setMediaRevision(revision => revision + 1);
           return;
         }
+        if (directVoice && type === 'audio') dropVoiceTrack();
         if (type === 'video') {
           ownedMedia.remoteVideo?.stop();
           ownedMedia.remoteVideo = null; setMediaRevision(revision => revision + 1);
@@ -793,6 +809,7 @@ export const useCall = (): UseCallReturn => {
           // Match mobile's reconnect window for a network drop. A quit still ends immediately.
           if (reason === 'ServerTimeOut' && startedAtRef.current != null) {
             if (ownedMedia.peerLostTimer) return;
+            if (directVoice) dropVoiceTrack();
             setIsReconnecting(true);
             ownedMedia.peerLostTimer = setTimeout(() => {
               ownedMedia.peerLostTimer = null;

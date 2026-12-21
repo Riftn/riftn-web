@@ -17,6 +17,7 @@ import { useInfiniteQuery } from '@tanstack/react-query';
 import { Loader2 } from 'lucide-react';
 import { SEOHead } from '@/components/SEOHead';
 import { KitButton, PageBody, PageEmpty, PageIsland, PageSection, PageTabs } from '@/components/app/page-kit/PageKit';
+import { FractionPostNumber } from '@/components/app/fractions/FractionPostNumber';
 import { FractionThumb } from '@/components/app/fractions/FractionThumb';
 import { useAuth } from '@/contexts/AuthContext';
 import { formatCount } from '@/lib/format-count';
@@ -89,6 +90,7 @@ function EarningRow({ item, role, locale }: { item: FractionEarning; role: Fract
         <Link to={`/app/post/${item.tokenId}`} className="block truncate text-[14px] font-semibold leading-5 text-white">
           {title}
         </Link>
+        {!item.post?.deleted && <FractionPostNumber title={item.post?.name} tokenId={item.tokenId} />}
         <p className="truncate text-[12px] leading-[18px] text-zinc-400">
           {sourceLabel(t, item.source)} ·{' '}
           <Link to={profilePath(item.counterparty.username || item.counterparty.address)} className="text-zinc-300">

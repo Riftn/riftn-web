@@ -10,6 +10,7 @@
  * The server decides every number; this file only shows them.
  */
 
+import { FractionPostNumber } from './FractionPostNumber';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
@@ -175,6 +176,7 @@ export function WholeSaleDrawer({ sale: initial, open, onOpenChange }: WholeSale
             )}
             <div className="min-w-0">
               <p className="text-white text-sm font-semibold truncate">{sale.post?.title?.trim() || `#${sale.tokenId}`}</p>
+              <FractionPostNumber title={sale.post?.title} tokenId={sale.tokenId} />
               <p className="text-white/60 text-xs mt-0.5">
                 {t('wholeSale.allFractions', 'All 1,000 fractions')} · <PersonName address={sale.seller} />
               </p>
