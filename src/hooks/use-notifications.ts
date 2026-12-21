@@ -19,6 +19,7 @@ import {
 } from '@/lib/api/dehub';
 import { useBrowserNotifications, getLastSeenTimestamp, setLastSeenTimestamp } from '@/hooks/use-browser-notifications';
 import { fractionSaleContent } from '@/lib/notification-content';
+import { acceptedFollowRows, useAcceptedFollows } from '@/lib/accepted-follow-requests';
 import { buildDigest, type DigestItem } from '@/lib/notification-digest';
 
 import { applyMarkedAllRead, rememberRead } from './notification-read-state';
@@ -119,16 +120,18 @@ export function useNotifications(
   // Flatten pages into single array, filtering out any undefined items
   // A row can slide onto the next page while the reader scrolls (a new one
   // pushes everything down), so a row already listed is not listed twice.
+  const accepted = useAcceptedFollows(walletAddress);
   const notifications = useMemo(() => {
     const seen = new Set<string>();
-    return applyMarkedAllRead(queryClient, walletAddress, (query.data?.pages ?? [])
+    const rows = applyMarkedAllRead(queryClient, walletAddress, (query.data?.pages ?? [])
       .flatMap((page) => page?.items || [])
       .filter((item): item is DeHubNotification => {
         if (!item?.id || seen.has(item.id)) return false;
         seen.add(item.id);
         return true;
       }));
-  }, [query.data, queryClient, walletAddress]);
+    return acceptedFollowRows(rows, accepted);
+  }, [query.data, queryClient, walletAddress, accepted]);
   const processedData = useRef<typeof query.data>();
   const initialized = useRef(false);
 
