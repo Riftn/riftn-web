@@ -292,6 +292,9 @@ html[data-theme="scroller"]:has(.scroller-empty) [data-bottom-nav] { z-index: 61
 body:has(> .scroller-empty) :is([data-feed-nav-outer], [data-mobile-header]) { visibility: hidden; }
 .scroller-follow { position: absolute; bottom: -9px; left: 9px; border-radius: 50%; width: 22px; height: 22px; font: bold 20px/22px sans-serif; }
 .scroller-follow, html[data-theme="scroller"] [data-live-follow] { background: var(--scroller-accent); color: var(--scroller-ink-on); }
+@media (max-width: 767px) {
+  .scroller-follow { background: rgb(0 0 0 / 72%); color: #fff; box-shadow: 0 0 0 1px rgb(255 255 255 / 65%); }
+}
 html[data-theme="scroller"] [data-bottom-nav] { padding: 0 0 env(safe-area-inset-bottom); background: #000; }
 html[data-theme="scroller"] [data-bottom-nav] nav { max-width: 540px; background: #000; border: none; box-shadow: none; border-radius: 0; }
 html[data-theme="scroller"] [data-bottom-nav] nav > div:first-child { height: 60px; }
