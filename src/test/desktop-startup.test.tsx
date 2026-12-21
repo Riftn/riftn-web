@@ -3,7 +3,7 @@ import { afterEach, expect, it, vi } from 'vitest';
 import { RadioPlayerProvider, useRadioPlayer } from '@/hooks/use-radio-player';
 import type { RadioStation } from '@/lib/api/radio-browser';
 import { captureAffiliateRefFromUrl } from '@/lib/affiliateRef';
-import { prepareThemeGatedStyles, syncThemeGatedStyles } from '@/lib/theme-gated-styles';
+import { prepareHomeStyles, prepareThemeGatedStyles, syncThemeGatedStyles } from '@/lib/theme-gated-styles';
 
 vi.mock('@/lib/api/radio-browser', () => ({ registerStationClick: vi.fn() }));
 vi.mock('@/lib/api/dehub/core', () => ({ apiCall: vi.fn(), getAuthToken: () => null }));
@@ -18,6 +18,29 @@ afterEach(() => {
   vi.useRealTimers();
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
+});
+
+it('primes only the inactive Home sheets and retains their gates for theme changes', async () => {
+  class Media {
+    media = { mediaText: '(min-width:0)' };
+    cssRules = [{ selectorText: 'html[data-theme="war"] .panel' }];
+  }
+  vi.stubGlobal('CSSMediaRule', Media);
+  const active = new Media();
+  const pending = new Media();
+  const sheet = { cssRules: [pending] };
+  const matches = vi.spyOn(document.documentElement, 'matches').mockReturnValue(false);
+  await prepareHomeStyles([
+    { media: 'all', sheet: { cssRules: [active] } },
+    { media: 'not all', sheet },
+    { media: 'not all', sheet: null },
+  ] as unknown as HTMLLinkElement[]);
+  expect(active.media.mediaText).toBe('(min-width:0)');
+  expect(pending.media.mediaText).toBe('not all');
+  vi.spyOn(document, 'styleSheets', 'get').mockReturnValue([sheet] as unknown as StyleSheetList);
+  matches.mockReturnValue(true);
+  syncThemeGatedStyles();
+  expect(pending.media.mediaText).toBe('(min-width:0)');
 });
 
 it('allows input between startup media changes and reconciles a later theme switch', async () => {

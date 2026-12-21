@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from 'vitest';
-import { phoneStyleLoader, phoneStyles } from '../build/phone-styles';
+import { activateStyles, phoneStyleLoader, phoneStyles } from '../build/phone-styles';
 
 const rule = '@media (min-width:0){.panel{background:url(./panel.png);color:blue}}';
 const sheet = rule.repeat(9000);
@@ -25,9 +25,9 @@ function setup(phone: boolean) {
   const doc = document.implementation.createHTMLDocument();
   Object.defineProperty(doc, 'hidden', { value: false });
   doc.head.innerHTML = '<style data-critical></style><style data-wide-utilities></style>';
-  const target: { __mainCss?: () => Promise<void> } = {};
+  const target: { __mainCss?: (prepare?: (links: HTMLLinkElement[]) => Promise<void>) => Promise<void> } = {};
   const loader = new Function('d', 's', 'window', 'navigator',
-    'var p,h="/assets/index.css";' + phoneStyleLoader(files));
+    'var p,h="/assets/index.css";' + activateStyles + phoneStyleLoader(files));
   loader(doc, { phoneWelcome: phone ? 'on' : undefined }, target, {});
   const links = () => Array.from(doc.head.querySelectorAll<HTMLLinkElement>('link[rel=stylesheet]:not([disabled])'));
   return { doc, target, links };
@@ -55,6 +55,22 @@ it('keeps desktop on its normal loader and activates the phone sheets in order a
   expect(doc.querySelector(original)?.hasAttribute('disabled')).toBe(true);
   expect(links().map(node => node.media)).toEqual(['all', 'all', 'all']);
   expect(links()[2].nextElementSibling).toBe(doc.querySelector('[data-wide-utilities]'));
+});
+
+it.each([true, false])('keeps the sheets inactive until theme setup settles (success %s)', async success => {
+  const { target, links } = setup(true);
+  const before: string[][] = [];
+  const done = target.__mainCss!(async sheets => {
+    before.push(sheets.map(sheet => sheet.media));
+    if (!success) throw new Error('theme setup unavailable');
+  });
+  for (let i = 0; i < files.length; i++) {
+    await vi.runAllTimersAsync();
+    links()[i].dispatchEvent(new Event('load'));
+  }
+  await done;
+  expect(before).toEqual([['not all', 'not all', 'not all']]);
+  expect(links().map(sheet => sheet.media)).toEqual(['all', 'all', 'all']);
 });
 
 it('discards partial sheets and waits for the full stylesheet on a failed part', async () => {

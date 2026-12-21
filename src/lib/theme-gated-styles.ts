@@ -107,9 +107,9 @@ function gatesOf(sheet: CSSStyleSheet): Gate[] {
 }
 
 /** Prime only complete sheets. Install rechecks the current theme before render. */
-export async function prepareThemeGatedStyles(apply = false): Promise<void> {
+export async function prepareThemeGatedStyles(apply = false, sheets = Array.from(document.styleSheets)): Promise<void> {
   let start = performance.now();
-  for (const sheet of Array.from(document.styleSheets)) {
+  for (const sheet of sheets) {
     const iterator = scan(sheet);
     while (!iterator.next().done) {
       if (performance.now() - start < 4) continue;
@@ -118,13 +118,25 @@ export async function prepareThemeGatedStyles(apply = false): Promise<void> {
     }
   }
   if (apply) {
-    const iterator = applySheets(Array.from(document.styleSheets));
+    const iterator = applySheets(sheets);
     while (!iterator.next().done) {
       if (performance.now() - start < 4) continue;
       await new Promise<void>(resolve => setTimeout(resolve, 0));
       start = performance.now();
     }
   }
+}
+
+// The Home loader imports this independent chunk while the CSS downloads.
+// Make the expensive media edits while the links are still inactive. Their
+// CSSOM objects and cached gates survive activation and later theme switches.
+export async function prepareHomeStyles(links: HTMLLinkElement[]): Promise<void> {
+  const sheets = links.flatMap(link => link.media === 'not all' && link.sheet ? [link.sheet] : []);
+  await prepareThemeGatedStyles(true, sheets);
+}
+
+if (typeof window !== 'undefined') {
+  (window as Window & { __prepareHomeStyles?: typeof prepareHomeStyles }).__prepareHomeStyles = prepareHomeStyles;
 }
 
 /** Switches every wrapper to match the look `<html>` has now. */
