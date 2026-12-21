@@ -441,9 +441,11 @@ export function useLiveChatMessages(roomId: string | null, options: LiveChatPagi
   // Only a server-confirmed delete wins over a delayed batch or history page.
   // An optimistic delete can still be refused and restored by a refresh.
   const deletedIds = useRef(new Set<string>());
+  const [deletedMessageIds, setDeletedMessageIds] = useState<ReadonlySet<string>>(() => new Set());
   const historyScope = useRef(0);
   useLayoutEffect(() => {
     deletedIds.current = new Set();
+    setDeletedMessageIds(previous => previous.size ? new Set<string>() : previous);
     return () => { historyScope.current += 1; };
   }, [roomId]);
   const messages = loadedRoom === roomId ? messageRows : (roomId && liveChatMessagesCache.get(roomId)) || [];
@@ -870,6 +872,8 @@ export function useLiveChatMessages(roomId: string | null, options: LiveChatPagi
       if (!data?.messageId) return;
       globalReactions(walletRef.current, roomId)?.forget(data.messageId);
       deletedIds.current.add(data.messageId);
+      // Room details and the moderator's local pin can outlive a removed row.
+      setDeletedMessageIds(new Set(deletedIds.current));
       setMessages((prev) => {
         const next = prev.filter((m) => m.id !== data.messageId);
         cacheRoomMessages(roomId, next);
@@ -1307,7 +1311,7 @@ export function useLiveChatMessages(roomId: string | null, options: LiveChatPagi
   const refetch = useCallback(() => fetchMessages(true), [fetchMessages]);
 
   return {
-    messages, isLoading, historyError, isSending, isConnected, isBanned, isModerator, mutedUntil, staff, isSuperModerator,
+    messages, deletedMessageIds, isLoading, historyError, isSending, isConnected, isBanned, isModerator, mutedUntil, staff, isSuperModerator,
     communityMute, toggleDownvote,
     send, retrySend, discardSend, addReaction, removeReaction, editMessage, deleteMessage,
     refetch, catchUp,

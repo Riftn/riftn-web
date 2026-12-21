@@ -10,6 +10,7 @@ import { ROUTE_SEGMENTS, WORKER_ASSET_ROUTES } from "./src/lib/reserved-username
 import { PAGES_WITHOUT_HOME_PATTERN } from "./src/lib/home-code-route";
 import { inlineStartupStyle } from "./src/lib/inline-startup-style";
 import { activateStyles, phoneStyleLoader, phoneStyles } from "./src/build/phone-styles";
+import { compactBootHead } from "./src/build/boot-html";
 
 /**
  * Serve /war-game/* with `Access-Control-Allow-Origin: *` in dev and preview.
@@ -917,6 +918,7 @@ export default defineConfig(({ mode, command }) => ({
     },
   },
   plugins: [
+    { name: 'compact-boot-head', apply: 'build', transformIndexHtml: { order: 'pre', handler: compactBootHead } },
     react(),
     blogManifestPlugin(),
     buildVersionPlugin(),

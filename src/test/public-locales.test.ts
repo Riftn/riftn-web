@@ -3,6 +3,17 @@ import { validatePageTranslation } from '../../scripts/build-public-locales.mjs'
 import { localizePublicChrome, localizePageJsonLd } from '../../server/public-page-locales.js';
 
 describe('public page language consistency', () => {
+  it('localizes the creator blog navigation without renaming older articles', () => {
+    const html = '<h2>More from the Riftn Blog</h2><a>← All Riftn blog posts</a><a>Riftn home</a><p>DeHub in 2024</p>';
+    expect(localizePublicChrome(html, '/guides/riftn-vs-rift-chat', 'nl', {})).toBe(
+      '<h2>Meer van het Riftn-blog</h2><a>Alle Riftn-artikelen</a><a>Startpagina van Riftn</a><p>DeHub in 2024</p>',
+    );
+    for (const [lang, label] of [['fr', 'Accueil de Riftn'], ['ar', 'الصفحة الرئيسية لـ Riftn'],
+      ['es', 'Inicio de Riftn'], ['tr', 'Riftn ana sayfası'], ['en', 'Riftn home']]) {
+      expect(localizePublicChrome('<a>Riftn home</a>', '/guides/riftn-vs-rift-chat', lang, {})).toBe('<a>' + label + '</a>');
+    }
+  });
+
   const page = { title: 'Guía de Riftn', h1: 'Una guía', description: 'Descripción traducida', body: '<h2>¿Cómo funciona?</h2><p>Así funciona.</p>' };
   it('updates nested article identifiers without changing publisher identity', () => {
     const localized = localizePageJsonLd({ '@graph': [{ '@type': 'Article', headline: 'A guide', description: 'English', mainEntityOfPage: { '@type': 'WebPage', '@id': 'https://riftn.com/guides/example' }, publisher: { '@type': 'Organization', name: 'Riftn', url: 'https://riftn.com' } }] }, '/guides/example', 'es', page);

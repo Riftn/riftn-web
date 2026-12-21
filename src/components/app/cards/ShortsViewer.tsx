@@ -2157,7 +2157,7 @@ export function ShortsViewer({ dedicatedShorts, onBrowse, scrollerHeader, onFeed
       )}
       {/* Views. On the phone row (owner 12-18): tips far left, then save,
           share, views in the old three-dot seat, messages, heart far right. */}
-      {((!scrollerPost && !side) || desktop) && <div data-scroller-views className={cn("flex min-w-10 items-center justify-center gap-1", !desktop && "order-4")}>
+      {((!scrollerPost && !side && !desktop) || (desktop && !immersiveReel)) && <div data-scroller-views className={cn("flex min-w-10 items-center justify-center gap-1", !desktop && "order-4")}>
         <Eye className="w-5 h-5 text-white drop-shadow-lg" />
         <span className="text-xs font-medium text-white/70 [text-shadow:0_10px_8px_rgb(0_0_0/0.04),0_4px_3px_rgb(0_0_0/0.1)]">{formatCount(Number(currentShort.views) || 0)}</span>
       </div>}
@@ -2189,7 +2189,7 @@ export function ShortsViewer({ dedicatedShorts, onBrowse, scrollerHeader, onFeed
         </button>
       )}
       {/* On the side rail the view count sits straight under the bookmark. */}
-      {side && !desktop && (
+      {side && !desktop && !immersiveReel && (
         <div data-scroller-views data-shorts-views className="flex min-h-11 w-12 flex-col items-center justify-center gap-1">
           <Eye className="w-5 h-5 text-white drop-shadow-lg" />
           <span className="text-xs font-medium text-white/70 [text-shadow:0_10px_8px_rgb(0_0_0/0.04),0_4px_3px_rgb(0_0_0/0.1)]">{formatCount(Number(currentShort.views) || 0)}</span>
@@ -2209,6 +2209,7 @@ export function ShortsViewer({ dedicatedShorts, onBrowse, scrollerHeader, onFeed
 
       {/* Comments */}
       <button
+        data-shorts-comments
         aria-expanded={desktop ? showComments : undefined}
         onClick={() => { if (desktop) setCommentsInitialTab("replies"); setShowComments(v => desktop ? !v : true); }}
         className={cn("flex min-w-10 items-center justify-center gap-1", !side && !desktop && "order-5")}
@@ -2258,8 +2259,11 @@ export function ShortsViewer({ dedicatedShorts, onBrowse, scrollerHeader, onFeed
           <span className="text-xs font-medium text-white/70 [text-shadow:0_10px_8px_rgb(0_0_0/0.04),0_4px_3px_rgb(0_0_0/0.1)]">{formatCount(thumbCount)}</span>
         </motion.button>
       </span>
-      {desktop && <button onClick={() => { openPostInfo(navigate, currentShort.id); onClose(); }}
-        aria-label={_copy("copy.8ec595494efe", { defaultValue: "Post info" })}><Info /></button>}
+      {(desktop || (immersiveReel && side)) && <button data-shorts-info onClick={() => { openPostInfo(navigate, currentShort.id); onClose(); }}
+        aria-label={_copy("copy.8ec595494efe", { defaultValue: "Post info" })}>
+        {immersiveReel && !desktop ? <Eye /> : <Info />}
+        {immersiveReel && <span>{formatCount(Number(currentShort.views) || 0)}</span>}
+      </button>}
       {theme === 'scroller' && !!currentShort.soundtrackUrl && !!currentShort.imageUrls?.length && (
         <div className="order-last">
           <button type="button" className="grid h-11 w-11 place-items-center"
@@ -2284,7 +2288,7 @@ export function ShortsViewer({ dedicatedShorts, onBrowse, scrollerHeader, onFeed
                   // Hidden chrome is opacity-0, which still takes taps — kill
                   // pointer events too so a restore tap can't hit an invisible
                   // avatar / follow button on its way in.
-                  className={cn("px-4 pointer-events-auto", side && "mr-16 pr-1 [overflow-wrap:anywhere]", autoFade(inInfo), !isDescriptionExpanded && "touch-none", (showComments || chromeInert) && "pointer-events-none")}
+                  className={cn("px-4 pointer-events-auto", side && "mr-16 pr-1 [overflow-wrap:anywhere]", immersiveReel && side && isMobile && "mr-24", autoFade(inInfo), !isDescriptionExpanded && "touch-none", (showComments || chromeInert) && "pointer-events-none")}
                   onTouchStart={handleOverlayGestureTouchStart}
                   onTouchEnd={handleOverlayGestureTouchEnd}
                   onTouchCancel={() => { overlaySwipeStartY.current = null; overlaySwipeStartX.current = null; }}

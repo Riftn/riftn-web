@@ -1,7 +1,42 @@
 import { readFileSync } from 'node:fs';
-import { expect, it } from 'vitest';
+import { expect, it, vi } from 'vitest';
+import { compactBootHead } from '../build/boot-html';
 
 const html = readFileSync('index.html', 'utf8');
+
+it('removes author notes while retaining route placeholders and inline code', () => {
+  const built = compactBootHead(html);
+  expect(html.length - built.length).toBeGreaterThan(10000);
+  expect(built).toContain('var code = "__POST_LINK_CODE__"');
+  expect(built.slice(built.indexOf('</head>'))).toBe(html.slice(html.indexOf('</head>')));
+  const template = '<head><script>const text = ' + String.fromCharCode(96) +
+    '\n// keep this line\n' + String.fromCharCode(96) + '</script></head>';
+  expect(compactBootHead(template)).toBe(template);
+});
+
+it.each([true, false])('publishes one feed promise and defers only a covered phone (covered %s)', async covered => {
+  const built = compactBootHead(html);
+  const start = built.indexOf('function fetchFirstFeed()');
+  const end = built.indexOf('window.__DEHUB_FEED__.then(function (d)', start);
+  const frames: Array<() => void> = [];
+  const raf = (fn: () => void) => frames.push(fn);
+  const fetch = vi.fn(async () => ({ ok: true, json: () => 123 }));
+  const win = { requestAnimationFrame: raf, __DEHUB_FEED__: undefined as Promise<number> | undefined };
+  const doc = { documentElement: { dataset: { phoneWelcome: covered ? 'on' : undefined } } };
+  new Function('document', 'window', 'fetch', 'requestAnimationFrame', 'h', built.slice(start, end))(
+    doc, win, fetch, raf, {},
+  );
+  const pending = win.__DEHUB_FEED__;
+  expect(pending).toBeDefined();
+  expect(fetch).toHaveBeenCalledTimes(covered ? 0 : 1);
+  if (covered) {
+    frames.shift()!();
+    expect(fetch).not.toHaveBeenCalled();
+    frames.shift()!();
+  }
+  await expect(pending).resolves.toBe(123);
+  expect(fetch).toHaveBeenCalledTimes(1);
+});
 
 function firstMedia(item: Record<string, unknown>, covered = false, saveData = false, phoneWelcome = false) {
   const start = html.indexOf('window.__DEHUB_FEED__.then(function (d)');

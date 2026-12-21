@@ -607,17 +607,31 @@
             window.__DEHUB_FEED_VIEWER__ = live
               ? (localStorage.getItem("dehub_wallet") || "").toLowerCase() || null
               : null;
-            var feedAbort = new AbortController();
-            var feedTimer = setTimeout(function () { feedAbort.abort(); }, 6000);
-            window.__DEHUB_FEED__ = fetch(
-              "https://api.dehub.io/api/feed?page=1&limit=10&sortBy=createdAt&sortOrder=desc&status=all",
-              { headers: h, signal: feedAbort.signal,
-                priority: document.documentElement.dataset.phoneWelcome === "on" ||
-                  (document.documentElement.dataset.feedLoading === "on" && window.matchMedia("(min-width: 1024px)").matches &&
-                   (!location.search || /^\?hl=[a-z]{2,3}(?:-[a-z]{2,4})?$/i.test(location.search)) && !location.hash) ? "low" : "auto" }
-            ).then(function (r) { return r.ok ? r.json() : null; })
-             .catch(function () { return null; })
-             .finally(function () { clearTimeout(feedTimer); });
+            // The phone welcome draws from inline HTML. Give it the first
+            // frame before starting the speculative feed request. Publish
+            // the promise immediately so early dismissal still joins it.
+            function fetchFirstFeed() {
+              var feedAbort = new AbortController();
+              var feedTimer = setTimeout(function () { feedAbort.abort(); }, 6000);
+              return fetch(
+                "https://api.dehub.io/api/feed?page=1&limit=10&sortBy=createdAt&sortOrder=desc&status=all",
+                { headers: h, signal: feedAbort.signal,
+                  priority: document.documentElement.dataset.phoneWelcome === "on" ||
+                    (document.documentElement.dataset.feedLoading === "on" && window.matchMedia("(min-width: 1024px)").matches &&
+                     (!location.search || /^\?hl=[a-z]{2,3}(?:-[a-z]{2,4})?$/i.test(location.search)) && !location.hash) ? "low" : "auto" }
+              ).then(function (r) { return r.ok ? r.json() : null; })
+               .catch(function () { return null; })
+               .finally(function () { clearTimeout(feedTimer); });
+            }
+            window.__DEHUB_FEED__ = document.documentElement.dataset.phoneWelcome === "on" &&
+              !document.hidden && window.requestAnimationFrame
+              ? new Promise(function (resolve) {
+                  var timer = setTimeout(resolve, 300);
+                  requestAnimationFrame(function () {
+                    requestAnimationFrame(function () { clearTimeout(timer); resolve(); });
+                  });
+                }).then(fetchFirstFeed).catch(function () { return null; })
+              : fetchFirstFeed();
 
             // First poster: on phones the first feed card's <video poster> is
             // the LCP, and the app only names it after the entry bundle has
@@ -702,7 +716,17 @@
     </script>
 
     <!-- LCP: header logo — same URL as DesktopSidebar / MobileHeader so browser discovers early -->
-    <link rel="preload" as="image" href="/dehub-header-logo.png" fetchpriority="low">
+    <link rel="preload" as="image" href="/dehub-header-logo.png" fetchpriority="low" media="(min-width: 768px)">
+    <script>
+      if (document.documentElement.dataset.phoneWelcome !== 'on' && window.matchMedia('(max-width: 767px)').matches) {
+        var headerLogo = document.createElement('link');
+        headerLogo.rel = 'preload';
+        headerLogo.as = 'image';
+        headerLogo.href = '/dehub-header-logo.png';
+        headerLogo.fetchPriority = 'low';
+        document.head.appendChild(headerLogo);
+      }
+    </script>
     <!-- Phone welcome card silk (.dehub-intro-silk in index.css), inlined so the
          prerendered card paints it in the first frame. It is the page's LCP on
          phones; fetched, the app could replace the prerendered card before the
