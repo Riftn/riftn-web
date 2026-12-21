@@ -147,9 +147,23 @@ export function listColumnsFor(width: number): number {
   return 1;
 }
 
+// React checks external stores again during commit. In that phase a fresh
+// innerWidth read can force layout of the entire newly mounted feed.
+// Invalidate even between mounts and before subscribers can read the cache.
+let viewportWidth: number | undefined;
+const resizeListeners = new Set<() => void>();
+function invalidateWidth() {
+  viewportWidth = undefined;
+  resizeListeners.forEach(notify => notify());
+}
+if (typeof window !== 'undefined') {
+  window.addEventListener('resize', invalidateWidth);
+  window.addEventListener('pageshow', invalidateWidth);
+}
+
 function subscribeResize(onChange: () => void) {
-  window.addEventListener('resize', onChange);
-  return () => window.removeEventListener('resize', onChange);
+  resizeListeners.add(onChange);
+  return () => { resizeListeners.delete(onChange); };
 }
 
 export function immersiveColumnsFor(width: number): number {
@@ -180,5 +194,5 @@ export function wideImagesColumnsFor(width: number, mode: FeedViewMode): number 
 
 /** A column count that follows the window width. */
 export function useWidthColumns(columnsFor: (width: number) => number): number {
-  return useSyncExternalStore(subscribeResize, () => columnsFor(window.innerWidth), () => columnsFor(0));
+  return useSyncExternalStore(subscribeResize, () => columnsFor(viewportWidth ??= window.innerWidth), () => columnsFor(0));
 }
