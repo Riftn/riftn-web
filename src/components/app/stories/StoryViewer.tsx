@@ -48,7 +48,7 @@ import { useRefreshStoryShelf } from '@/hooks/use-story-shelf';
 import { ageDays, ageLabel, localAge, nameOf, startIndex } from './story-utils';
 import { sendStoryReply } from './story-reply';
 import { muteUser } from '@/lib/api/dehub/mutes';
-import { unfollowUser } from '@/lib/api/dehub/social';
+import { unfollowUser, voteOnPost } from '@/lib/api/dehub/social';
 import { StoryComments } from './StoryComments';
 import { MomentCaption } from './MomentCaption';
 import { translateMoment, type MomentTranslation } from './moment-translate';
@@ -59,11 +59,13 @@ import { toggleFollowFor } from '@/hooks/use-follow';
 import '@/styles/live-audience.css';
 import { MomentComment, MomentHeart, MomentShare } from './moment-icons';
 import { ActivityPage } from './ActivityPage';
+import { ActivityToggleButton } from './ActivityToggleButton';
 import { hideLabel, playLabel } from './activity-play';
-import { setActivityItemsHidden } from '@/lib/activity-shelf-preferences';
+import { setActivityBarHidden, setActivityItemsHidden } from '@/lib/activity-shelf-preferences';
+import { useBlockAuthor } from '@/hooks/use-block-author';
 import '@/styles/stories.css';
 import { lockBodyScroll } from '@/lib/body-scroll-lock';
-import { colors as activityColors } from './activity';
+import { activityLabel, colors as activityColors } from './activity';
 import { personName } from '@/lib/person-name';
 import { setMediaMuted, useMediaMuted } from '@/lib/video-preferences';
 
@@ -109,9 +111,9 @@ function useFrameSize() {
   return [ref, size] as const;
 }
 
-/** Wide screens show the next creators beside the Moment. */
+/** Desktop: the people before and after peek at both sides of the viewer. */
 function useDocked(): boolean {
-  const query = '(min-width: 1200px)';
+  const query = '(min-width: 1024px)';
   const [docked, setDocked] = useState(() => typeof window !== 'undefined' && !!window.matchMedia?.(query).matches);
   useEffect(() => {
     const mq = window.matchMedia?.(query);
@@ -160,6 +162,8 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
     setAutoMuted(false);
     setMediaMuted(!muted);
   };
+  const toggleMutedRef = useRef(toggleMuted);
+  toggleMutedRef.current = toggleMuted;
   // Which moment has its picture in, by id: a cached image can report in before
   // the reset for a new moment runs, so a plain flag could stick at "loading".
   const [loadedId, setLoadedId] = useState<string | null>(null);
@@ -416,6 +420,7 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
       if (e.key === 'ArrowRight') goItem(1);
       else if (e.key === 'ArrowLeft') goItem(-1);
       else if (e.key === ' ') { e.preventDefault(); setHeld(h => !h); }
+      else if (e.key === 'm' || e.key === 'M') toggleMutedRef.current();
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
@@ -575,6 +580,7 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
 
   // Mute hides this person's Moments and posts (the shelf already leaves out
   // muted accounts); they are never told. Moves on to the next person.
+  const { blockAuthor } = useBlockAuthor();
   const muteAuthor = (address: string) => {
     setSheet(null);
     void muteUser(address)
@@ -646,6 +652,9 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
   const hideCurrent = (ids: string[]) => {
     setActivityItemsHidden(ids, true);
     setSheet(null);
+    toast(t('stories.play.hidden', { defaultValue: 'Hidden from your activity bar' }), {
+      action: { label: t('common.undo', { defaultValue: 'Undo' }), onClick: () => setActivityItemsHidden(ids, false) },
+    });
     const gone = entries[authorIdx]?.items[itemIdx]?.id;
     const left = entries.map(e => ({ ...e, items: e.items.filter(it => it.id !== gone) }));
     if (!left[authorIdx]?.items.length) {
@@ -812,6 +821,7 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
       ref={viewerRef}
       data-stories
       data-story-viewer
+      data-docked={docked ? 'true' : undefined}
       data-keep-dark
       role="dialog"
       aria-modal="true"
@@ -996,10 +1006,29 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
 
         {item.activity ? (
           <div data-sv-reply style={sheet ? { visibility: 'hidden' } : undefined}>
-            <button type="button" data-sv-cta onClick={item.activity.main.run}>
-              {CTA_ICONS[item.activity.main.icon]}
-              {item.activity.main.label}
-            </button>
+            {item.activity.toggle ? (
+              <>
+                <ActivityToggleButton key={item.id} toggle={item.activity.toggle} />
+                <button type="button" data-sv-cta data-sv-cta-second onClick={item.activity.main.run}>
+                  {item.activity.main.label}
+                  {CTA_ICONS[item.activity.main.icon]}
+                </button>
+              </>
+            ) : (
+              <button type="button" data-sv-cta onClick={item.activity.main.run}>
+                {CTA_ICONS[item.activity.main.icon]}
+                {item.activity.main.label}
+              </button>
+            )}
+            {!item.activity.toggle && item.activity.second && (
+              <button type="button" data-sv-cta data-sv-cta-second onClick={item.activity.second.run}>
+                {item.activity.second.label}
+                {CTA_ICONS[item.activity.second.icon]}
+              </button>
+            )}
+            {item.activity.heart && (
+              <ActivityHeart key={item.id} tokenId={item.activity.heart} signedIn={isAuthenticated} onSignIn={openLoginModal} label={t('stories.like', { defaultValue: 'Like' })} />
+            )}
           </div>
         ) : (
         <div data-sv-reply style={sheet ? { visibility: 'hidden' } : undefined}>
@@ -1099,8 +1128,10 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
               {sheet === 'more' && item.activity && (
                 <div className="flex flex-col">
                   <SheetButton onClick={() => hideCurrent(item.activity!.hideIds)}><EyeOff className="w-[18px] h-[18px]" />{hideLabel(item.activity.kind, t)}</SheetButton>
+                  <SheetButton onClick={() => { setActivityBarHidden(true); close(); }}><EyeOff className="w-[18px] h-[18px]" />{t('stories.activity.hideBar', { defaultValue: 'Hide activity bar' })}</SheetButton>
                   {!own && <SheetButton onClick={() => openProfile(a.address)}>{t('stories.viewProfile', { defaultValue: 'View profile' })}</SheetButton>}
-                  {!own && isAuthenticated && <SheetButton onClick={() => muteAuthor(a.address)}>{t('stories.mute', { defaultValue: 'Mute' })}</SheetButton>}
+                  {!own && isAuthenticated && <SheetButton onClick={() => muteAuthor(a.address)}>{t('stories.play.muteCreator', { defaultValue: 'Mute creator' })}</SheetButton>}
+                  {!own && isAuthenticated && <SheetButton danger onClick={() => { setSheet(null); void blockAuthor(a.address, nameOf(a), () => hideCurrent(item.activity!.hideIds)); }}>{t('stories.play.blockCreator', { defaultValue: 'Block creator' })}</SheetButton>}
                   <SheetButton onClick={dismissSheet}>{t('common.cancel', { defaultValue: 'Cancel' })}</SheetButton>
                 </div>
               )}
@@ -1155,24 +1186,47 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
         )}
       </div>
 
-      {docked && entries.length > authorIdx + 1 && (
-        <nav data-sv-next aria-label={t('stories.upNext', { defaultValue: 'Up next' })}>
-          {entries.slice(authorIdx + 1, authorIdx + 4).map((e, k) => {
-            const nextFace = e.author.avatarImageUrl ? buildAvatarUrl(e.author.address, e.author.avatarImageUrl) : buildAvatarCdnFallbackUrl(e.author.address, undefined);
+      {docked && (
+        <>
+          {/* Desktop (concept 12-21): the people before and after peek at the
+              sides, the way they sit in the row; tap one to jump to them. */}
+          {([-2, -1, 1, 2] as const).map(step => {
+            const e = entries[authorIdx + step];
+            if (!e) return null;
+            const first = e.items[startIndex(e)] ?? e.items[0];
+            const peekFace = e.author.avatarImageUrl ? buildAvatarUrl(e.author.address, e.author.avatarImageUrl) : buildAvatarCdnFallbackUrl(e.author.address, undefined);
+            const kind = first?.activity?.kind ?? 'moment';
+            const cover = first?.posterUrl || (first?.type === 'photo' ? first.mediaUrl : null);
+            const detail = first?.activity ? first.activity.detail : first ? (ageLabel(first.createdAt) === 'now' ? localAge(first.createdAt, i18n.language) : t('stories.agoLabel', { time: ageLabel(first.createdAt), defaultValue: '{{time}} ago' })) : null;
             return (
               <button
                 key={e.author.address}
                 type="button"
+                data-sv-peek={step}
                 data-seen={e.seen ? 'true' : undefined}
-                onClick={() => { setAuthorIdx(authorIdx + 1 + k); setItemIdx(startIndex(e)); }}
+                onClick={() => { setAuthorIdx(authorIdx + step); setItemIdx(startIndex(e)); }}
                 aria-label={nameOf(e.author)}
               >
-                {nextFace && <img src={nextFace} alt="" />}
+                {cover && <img data-sv-peek-cover src={cover} alt="" draggable={false} onError={ev => { ev.currentTarget.style.display = 'none'; }} />}
+                <span data-sv-peek-face>{peekFace && <img src={peekFace} alt="" draggable={false} />}</span>
+                <b>{nameOf(e.author)}</b>
+                <small style={{ color: activityColors[kind][0] }}>
+                  {kind === 'moment' ? t('stories.play.story', { defaultValue: 'Story' }) : activityLabel(kind, t)}
+                  {detail ? ` · ${detail}` : ''}
+                </small>
               </button>
             );
           })}
-          <span>{t('stories.upNext', { defaultValue: 'Up next' })}</span>
-        </nav>
+          {authorIdx > 0 && (
+            <button type="button" data-sv-peek-arrow="prev" data-st-dark-glass onClick={() => goAuthor(-1)} aria-label={t('common.previous', { defaultValue: 'Previous' })}><ChevronLeft className="w-5 h-5" /></button>
+          )}
+          {nextEntry && (
+            <button type="button" data-sv-peek-arrow="next" data-st-dark-glass onClick={() => goAuthor(1)} aria-label={t('common.next', { defaultValue: 'Next' })}><ChevronRight className="w-5 h-5" /></button>
+          )}
+          <button type="button" data-sv-window-close onClick={close} aria-label={t('common.close', { defaultValue: 'Close' })}>
+            <Close className="w-6 h-6" />
+          </button>
+        </>
       )}
       {authorIdx > 0 && !docked && (
         <div data-sv-nav style={{ left: 'calc(50% - min(92vh, 900px) * 9 / 32 - 64px)' }}>
@@ -1196,6 +1250,22 @@ const CTA_ICONS = {
   game: <Gamepad2 aria-hidden />,
   go: <ArrowRight aria-hidden />,
 };
+
+/** The heart beside an activity's button: likes the post behind it. */
+function ActivityHeart({ tokenId, signedIn, onSignIn, label }: { tokenId: string; signedIn: boolean; onSignIn: () => void; label: string }) {
+  const [on, setOn] = useState(false);
+  const press = () => {
+    if (!signedIn) return onSignIn();
+    const next = !on;
+    setOn(next);
+    voteOnPost({ tokenId: Number(tokenId), voteType: 'for' }).catch(() => setOn(!next));
+  };
+  return (
+    <button type="button" data-sv-key data-on={on ? 'true' : 'false'} onClick={press} aria-label={label} aria-pressed={on}>
+      <MomentHeart className="w-[22px] h-[22px]" filled={on} />
+    </button>
+  );
+}
 
 function SheetButton({ children, onClick, danger }: { children: React.ReactNode; onClick: () => void; danger?: boolean }) {
   return (
