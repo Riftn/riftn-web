@@ -14,6 +14,8 @@ import { warmPostComposer } from '@/lib/preload-post-composer';
 import { warmLoginSheet } from '../LoginModal';
 import { NAV_LABEL_KEYS } from './SidebarNavItem';
 import { filterNavItems, exploreSearchHref, SEARCH_ONLY_ITEMS } from './nav-search';
+import { isOwnProfilePath } from '@/lib/own-profile-path';
+import { isHomeFeedRoute } from '@/lib/home-routes';
 import { ImmersiveHeader } from './ImmersiveHeader';
 import { immersiveDestination, immersivePath } from '@/lib/immersive-destinations';
 
@@ -57,7 +59,10 @@ function Guide({ storage, onCreate, onSignOut, unread, messages }: Props & { sto
   const dialog = useRef<HTMLDialogElement>(null);
   const menu = useRef<HTMLElement>(null);
   const path = immersivePath(pathname);
-  const parent = immersiveDestination(pathname)?.parent;
+  const home = isHomeFeedRoute(pathname);
+  const ownChannel = isAuthenticated && isOwnProfilePath(pathname);
+  const currentPath = home ? '/app' : ownChannel ? '/profile' : path;
+  const parent = ownChannel ? '/app' : immersiveDestination(pathname)?.parent;
   const collapsed = compact ?? (narrow || (path === '/messages' && new URLSearchParams(search).has('chat')));
   const allowed = canManageAgents(walletAddress);
   const items = filterNavItems(directory, '', t, allowed);
@@ -65,7 +70,7 @@ function Guide({ storage, onCreate, onSignOut, unread, messages }: Props & { sto
     .filter(item => item.path !== '/live-studio') : items;
   const pinned = pins.map(p => items.find(i => i.path === p)).filter((i): i is NavItem => !!i);
   const active = pinned.find(i => i.path.includes('?') && i.path === path + search)
-    ?? pinned.find(i => immersivePath(i.path) === path)
+    ?? pinned.find(i => immersivePath(i.path) === immersivePath(currentPath))
     ?? pinned.find(i => parent && parent !== '/app' && immersivePath(i.path) === immersivePath(parent));
   const displayName = user?.displayName || user?.username || t('nav.profile');
   const avatar = user?.avatarImageUrl && user.address ? buildAvatarUrl(user.address, user.avatarImageUrl) : null;
@@ -125,8 +130,11 @@ function Guide({ storage, onCreate, onSignOut, unread, messages }: Props & { sto
   }
 
   return <>
-    <ImmersiveHeader post={!kids} guide={{ collapsed, toggle: () => setCompact(!collapsed), parent: parent ?? '/app', kids }}
-      onHome={() => navigate('/app')} onCreate={() => {
+    <ImmersiveHeader post={!kids && !home} guide={{ collapsed, toggle: () => setCompact(!collapsed), parent: parent ?? '/app', kids }}
+      onHome={() => {
+        if (path === '/') window.dispatchEvent(new CustomEvent('home-refresh'));
+        else navigate('/app');
+      }} onCreate={() => {
         if (isAuthenticated) onCreate();
         else void Promise.resolve(connect()).catch(() => undefined);
       }} onWarm={() => isAuthenticated ? warmPostComposer() : warmLoginSheet()}

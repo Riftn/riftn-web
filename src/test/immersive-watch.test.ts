@@ -21,7 +21,7 @@ describe('Immersive feed and post routes', () => {
     expect(home).toContain('data-home-feed-body data-feed-swallow-bounds');
     expect(css).toMatch(/\[data-home-feed-body\] \{\s*padding-top: calc\(env\(safe-area-inset-top, 0px\) \+ 100px\)/);
     expect(css).toMatch(/\[data-home-feed-body\].*\[data-cinematic-first\] \{\s*padding-top: 0 !important/);
-    expect(home).toContain('immersive && !isPhoneWidth ? [...tabs, TEXT_FEED_TAB]');
+    expect(home).toContain('(immersive || tablet) && !isPhoneWidth ? [...tabs, TEXT_FEED_TAB]');
   });
 
   it('keeps ordinary shared video links out of the phone Shorts viewer', () => {

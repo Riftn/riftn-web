@@ -94,7 +94,7 @@ export function CommunityCard({ community, isMember, role, unreadCount, onClick 
               <span className={`flex items-center gap-1 text-xs ${isLight ? 'text-amber-800' : 'text-amber-400/80'}`}>
                 <Crown className="w-3 h-3" />{_copy("copy.4b1b8aa3608a", { defaultValue: "Owner" })}</span>
             ) : (
-              <span className={`text-xs ${isLight ? 'text-emerald-800' : 'text-emerald-500/80'}`}>{t('communities.joined')}</span>
+              <span data-community-joined className={`text-xs ${isLight ? 'text-emerald-800' : 'text-emerald-500/80'}`}>{t('communities.joined')}</span>
             )
           )}
         </div>

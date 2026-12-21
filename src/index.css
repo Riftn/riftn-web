@@ -7820,7 +7820,7 @@ html[data-text-dir="rtl"] [data-explore-list-section] > header [data-explore-lis
   transform: scaleX(-1);
 }
 
-@media (max-width: 639px) {
+@media (max-width: 1023px) {
   html[data-theme="immersive"] [data-feed-island][data-phone-home] {
     top: env(safe-area-inset-top, 0px) !important;
     width: 100%;
@@ -7839,6 +7839,8 @@ html[data-text-dir="rtl"] [data-explore-list-section] > header [data-explore-lis
     padding-top: 4px;
     margin-top: 0;
   }
+}
+@media (max-width: 639px) {
   html[data-theme="immersive"] body:has([data-post-route] :is([data-post-loading], .post-quiet-loader, [data-post-stage="video"]))
     :is([data-feed-island], [data-feed-nav-outer], [data-feed-nav]) {
     display: none !important;

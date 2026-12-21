@@ -43,7 +43,7 @@ import { uniqueShortsCreators } from '@/lib/shorts-rotation';
 import { AutoplayVideo } from '@/components/app/AutoplayVideo';
 import '@/components/app/feeds/feed-view.css';
 import { FeedViewFilterRow } from '@/components/app/feeds/FeedViewFilterRow';
-import { useFeedViewMode, useImmersiveDesktop, useListColumns } from '@/lib/feed-view-mode';
+import { useFeedViewMode, useImmersiveDesktop, useImmersiveTablet, useListColumns } from '@/lib/feed-view-mode';
 // List and Grid views (lib/feed-view-mode): only loaded once a reader picks one.
 const FeedListCard = lazy(() => import('@/components/app/feeds/FeedListCard').then((m) => ({ default: m.FeedListCard })));
 const ProfileMixedGrid = lazy(() => import('@/components/app/profile/ProfileMixedGrid').then((m) => ({ default: m.ProfileMixedGrid })));
@@ -463,7 +463,8 @@ function CategoryFilterSection({
 export function VideosFeed({ topicsHost = null, showFilters = false, refreshKey = 0, searchQuery = '' }: VideosFeedProps) {
   // Posts, List or Grid (lib/feed-view-mode), picked in the View row.
   const viewMode = useFeedViewMode();
-  const immersive = useImmersiveDesktop();
+  const tablet = useImmersiveTablet();
+  const immersive = useImmersiveDesktop() ?? tablet;
   // List rows hold several videos: shelves wait for the end of a row.
   const listCols = useListColumns();
   const rowEnd = (after: number) => viewMode === 'list' && listCols > 1 ? Math.ceil(after / listCols) * listCols : after;

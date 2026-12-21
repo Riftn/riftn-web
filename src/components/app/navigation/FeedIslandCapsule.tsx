@@ -20,7 +20,8 @@ import Menu from "@/components/ui/cut-icons/menu";
 
 import { useIsMobile } from '@/hooks/use-mobile';
 import { useShortsEnabled } from '@/contexts/ShortsEnabledContext';
-import { feedTabsFor } from '@/constants/app.constants';
+import { useImmersiveTablet } from '@/lib/feed-view-mode';
+import { TEXT_FEED_TAB, feedTabsFor } from '@/constants/app.constants';
 import { setFeedTabsOpen } from '@/lib/feed-tabs-reveal';
 
 import { setFeedIslandPortal } from '@/lib/feed-island-portal';
@@ -80,9 +81,10 @@ export function FeedIslandCapsule({
   const [tabValue, setTabValue] = useState(readActiveTab);
   useEffect(() => {
     const sync = () => setTabValue(readActiveTab());
+    sync();
     window.addEventListener('home-tab-changed', sync);
     return () => window.removeEventListener('home-tab-changed', sync);
-  }, []);
+  }, [pathname]);
   const navigate = useNavigate();
   // The mark goes Home. Already on Home: another feed goes back to the Home
   // feed at its top; the Home feed itself scrolls up and refreshes.
@@ -107,7 +109,9 @@ export function FeedIslandCapsule({
     window.dispatchEvent(new CustomEvent('home-refresh'));
   };
   const { shortsEnabled } = useShortsEnabled();
-  const tabs = feedTabsFor(useIsMobile(), shortsEnabled);
+  const tablet = useImmersiveTablet();
+  const phone = useIsMobile();
+  const tabs = tablet ? [...feedTabsFor(false, shortsEnabled), TEXT_FEED_TAB] : feedTabsFor(phone, shortsEnabled);
 
   return (
     <div
@@ -117,7 +121,7 @@ export function FeedIslandCapsule({
       className={`lg:hidden fixed left-1/2 z-[120] w-max h-11 isolate overflow-visible rounded-2xl transition-[opacity,transform] duration-300 ease-out ${show ? 'opacity-100 -translate-x-1/2 translate-y-0 scale-100' : 'pointer-events-none opacity-0 -translate-x-1/2 -translate-y-3 scale-90'}`}
       style={{ top: 'calc(env(safe-area-inset-top, 0px) + 0.375rem)' }}
     >
-      {home && <div data-phone-home-bar className="relative z-10 bg-black text-white sm:hidden">
+      {home && <div data-phone-home-bar className="relative z-10 bg-black text-white lg:hidden">
         <div className="flex h-[50px] items-center pl-4 pr-1">
           <button type="button" onClick={goHome} aria-label={_copy('nav.home')} className="mr-auto flex h-11 items-center">
             <FeedRefreshLogo><ElectricLogo active={show}><img src={wordmark} alt="Riftn" className="w-24 object-contain" /></ElectricLogo></FeedRefreshLogo>

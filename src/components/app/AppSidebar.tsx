@@ -18,7 +18,6 @@ import { useSidebarCollapse } from '@/contexts/SidebarCollapseContext';
 import { DesktopSidebar } from './navigation/DesktopSidebar';
 import { ImmersiveNavigation } from './navigation/ImmersiveNavigation';
 import { useImmersiveDesktop } from '@/lib/feed-view-mode';
-import { isHomeFeedRoute } from '@/lib/home-routes';
 import { favoritesGroup, groupMenuItems } from './navigation/menu-groups';
 import { useMenuFavorites } from '@/lib/menu-favorites';
 import { useMenuGroupMoves } from '@/lib/menu-group-moves';
@@ -81,8 +80,7 @@ interface AppSidebarProps {
 const menuReturns = new Map<string, { account: string | undefined; tab: string | undefined; query: string; top: number }>();
 
 export function AppSidebar(props: AppSidebarProps) {
-  const location = useLocation();
-  const independent = !!useImmersiveDesktop() && !isHomeFeedRoute(location.pathname);
+  const independent = !!useImmersiveDesktop();
   return independent ? <ImmersiveSidebar /> : <DefaultSidebar {...props} />;
 }
 

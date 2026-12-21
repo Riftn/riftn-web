@@ -95,3 +95,137 @@ html[data-theme='immersive'] [data-press-grid] a {
   height: auto;
   min-height: 44px;
 }
+
+html[data-theme='immersive'] [data-community-joined] {
+  flex: none;
+  background: #103d30 !important;
+  color: #d1fae5 !important;
+  padding: 3px 8px;
+  border-radius: 12px;
+  font-weight: 600;
+}
+
+@media (min-width: 640px) {
+  html[data-theme='immersive'] [data-home-feed-body] [data-story-shelf] { margin-bottom: 0; }
+  html[data-theme='immersive'] [data-home-feed-body] [data-feed-view-list-grid] {
+    margin-top: 8px;
+    row-gap: 24px;
+  }
+  html[data-theme='immersive'] [data-home-feed-body] [data-feed-list-card] { gap: 9px; }
+  html[data-theme='immersive'] [data-home-feed-body] .fvl-title {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+    margin-bottom: 2px;
+    line-height: 1.3;
+  }
+  html[data-theme='immersive'] [data-home-feed-body] :is(.fvl-meta, .fvl-channel) {
+    font-size: 13px;
+    line-height: 18px;
+  }
+}
+@media (min-width: 640px) and (max-width: 1023px) {
+  html[data-theme='immersive'] [data-home-feed-body] [data-feed-view-list-grid] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 14px;
+  }
+  html[data-theme='immersive'] [data-home-feed-body] .fvl-thumb { aspect-ratio: 16 / 9; }
+}
+
+@layer immersive-pages {
+  @media (min-width: 1024px) {
+    html[data-theme='immersive'] [data-home-tabs] { padding-block: 4px !important; }
+    html[data-theme='immersive'] [data-home-feed-body] [data-feed-pull-motion] { padding-top: 4px; }
+    html[data-theme='immersive'] [data-im-guide] b { flex-shrink: 0; }
+    html[data-theme='immersive'] [data-im-guide]:not([data-compact]) > a:is([href="/app/messages"], [href="/app/profile"]) {
+      margin-top: 12px;
+      box-shadow: 0 -7px 0 -6px #444;
+    }
+    /* Legacy utilities otherwise stack the avatar, identity and actions. */
+    html[data-theme='immersive'] [data-media-profile] [data-profile-cover] {
+      max-height: 164px !important;
+      aspect-ratio: 7 / 1 !important;
+    }
+    html[data-theme='immersive'] [data-media-profile] [data-channel-info] {
+      --im-face: 96px;
+      display: grid !important;
+      align-items: center;
+      padding-block: 14px 4px !important;
+      gap: 8px 18px;
+    }
+    html[data-theme='immersive'] [data-media-profile] [data-channel-controls] { display: contents !important; }
+    html[data-theme='immersive'] [data-media-profile] [data-profile-body] { min-width: 0; }
+    html[data-theme='immersive'] [data-media-profile] [data-profile-counts] { margin-top: 6px; }
+    html[data-theme='immersive'] [data-channel-tabs] {
+      max-width: 100%;
+      overscroll-behavior-inline: contain;
+      overflow-x: auto !important;
+    }
+  }
+}
+
+/* Each chart keeps its own query and transport. Stack the track list when
+   the chart itself is narrow, even on a wide monitor with two charts. */
+html[data-theme='immersive'] [data-listening-desk] { container-type: inline-size; min-width: 0; }
+html[data-theme='immersive'] [data-listening-desk-tracks] { min-height: 260px; }
+html[data-theme='immersive'] [data-listening-desk] [data-audio-frame]:not([data-video-fullscreen]) {
+  height: clamp(196px, 42cqw, 300px) !important;
+  min-height: 0 !important;
+  aspect-ratio: auto !important;
+}
+html[data-theme='immersive'] [data-audio-player] [data-audio-button-row] {
+  flex-wrap: wrap;
+  justify-content: space-between;
+  background: linear-gradient(transparent, rgb(0 0 0 / .8));
+}
+html[data-theme='immersive'] [data-audio-button-row] [data-audio-style-picker] {
+  order: -1;
+  flex: 0 0 100%;
+  padding-block: 4px;
+}
+@container (max-width: 659px) {
+  html[data-theme='immersive'] [data-listening-desk-layout] { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+}
+
+/* The range covers the full seek target. Its transparent track lets gaps
+   between buffered ranges remain visible underneath the thumb. */
+html[data-theme='immersive'] [data-mini-timeline] { position: relative; height: 24px; }
+html[data-theme='immersive'] [data-mini-timeline] > div {
+  position: absolute;
+  inset: 10px 6px;
+  background: #52525b;
+  overflow: hidden;
+  border-radius: 4px;
+}
+html[data-theme='immersive'] [data-mini-timeline] :is(i,b) { position: absolute; inset: 0 auto 0 0; background: #a1a1aa; }
+html[data-theme='immersive'] [data-mini-timeline] b { background: #ff3656; }
+html[data-theme='immersive'] [data-mini-timeline] input {
+  position: relative;
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
+  margin: 0;
+  width: 100%;
+  height: 24px;
+}
+html[data-theme='immersive'] [data-mini-timeline] input::-webkit-slider-thumb {
+  appearance: none; width: 12px; height: 12px; background: #ff3656; border-radius: 50%;
+}
+html[data-theme='immersive'] [data-mini-timeline] input::-moz-range-thumb {
+  width: 12px; height: 12px; background: #ff3656; border: 0; border-radius: 50%;
+}
+html[data-theme='immersive'] [data-mini-tools] { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+html[data-theme='immersive'] [data-mini-tools] button {
+  position: relative; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%;
+}
+html[data-theme='immersive'] [data-mini-tools] button:is(:hover,:focus-visible) { background: #3f3f46; }
+html[data-theme='immersive'] [data-mini-tools] button span {
+  position: absolute; bottom: calc(100% + 28px); background: #18181b;
+  font-size: 12px; padding: 4px 8px; border-radius: 6px; visibility: hidden;
+  width: max-content; max-width: 140px; overflow-wrap: anywhere;
+}
+html[data-theme='immersive'] [data-mini-tools] button:nth-of-type(-n+2) span { left: 0; }
+html[data-theme='immersive'] [data-mini-tools] button:nth-last-of-type(-n+2) span { right: 0; }
+html[data-theme='immersive'] [data-mini-tools] button:is(:hover,:focus-visible) span { visibility: visible; }
+html[data-theme='immersive'] body:has([data-chat-dock-pill]) [data-mini-player] { bottom: 76px; }

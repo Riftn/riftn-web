@@ -4,7 +4,7 @@ import { act, fireEvent, render, renderHook } from '@testing-library/react';
 import { MemoryRouter, useLocation } from 'react-router-dom';
 import { afterEach, expect, it, vi } from 'vitest';
 import {
-  ImmersiveDesktopContext, immersiveColumnsFor, listColumnsFor,
+  ImmersiveDesktopContext, ImmersiveTabletContext, immersiveColumnsFor, listColumnsFor,
   useFeedViewMode, useFeedViewModes, writeFeedViewModes,
 } from '@/lib/feed-view-mode';
 import { ImmersiveHeader } from '@/components/app/navigation/ImmersiveHeader';
@@ -40,9 +40,24 @@ it('keeps the synced phone view when Immersive changes the desktop presentation'
   probe.unmount();
 });
 
+it('preserves tablet view changes without changing the saved phone mode', () => {
+  writeFeedViewModes({ home: 'posts', videos: 'posts' });
+  const tablet = { mode: 'list' as 'list' | 'grid', select: vi.fn() };
+  const probe = renderHook(() => [useFeedViewMode(), useFeedViewModes().home], {
+    wrapper: ({ children }) => (
+      <ImmersiveTabletContext.Provider value={tablet}>{children}</ImmersiveTabletContext.Provider>
+    ),
+  });
+  expect(probe.result.current).toEqual(['list', 'posts']);
+  tablet.mode = 'grid';
+  probe.rerender();
+  expect(probe.result.current).toEqual(['grid', 'posts']);
+  probe.unmount();
+});
+
 it('keeps the other themes and narrow screens on their original column counts', () => {
-  expect([390, 768, 1023, 1024, 1199, 1200, 1440, 1680, 2200].map(immersiveColumnsFor))
-    .toEqual([1, 2, 2, 2, 2, 3, 3, 4, 5]);
+  expect([390, 639, 640, 659, 768, 1023, 1024, 1199, 1200, 1440, 1680, 2200].map(immersiveColumnsFor))
+    .toEqual([1, 1, 2, 2, 2, 2, 2, 2, 3, 3, 4, 5]);
   expect(listColumnsFor(1440)).toBe(4);
 });
 

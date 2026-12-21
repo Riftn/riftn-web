@@ -23,10 +23,10 @@ vi.mock('@/lib/video-playback-manager', () => ({ videoPlaybackManager: {
 
 afterEach(cleanup);
 
-async function start(id: string) {
+async function start(id: string, duration = 95) {
   render(<WatchDock />);
   const { el, token } = claimHandoffVideo(id, document.createElement('div'));
-  Object.defineProperty(el, 'duration', { value: 95 });
+  Object.defineProperty(el, 'duration', { value: duration });
   el.play = vi.fn().mockResolvedValue(undefined);
   el.pause = vi.fn();
   await act(async () => {
@@ -64,4 +64,26 @@ it('stops playback when a public post becomes private', async () => {
   const video = await start('8');
   expect(video.pause).toHaveBeenCalled();
   expect(getDock()).toBeNull();
+});
+
+it('restores zero volume, reports hours and displays discontinuous buffers', async () => {
+  mocks.verify.mockResolvedValue({ tokenId: 9, visibility: 'public' });
+  const video = await start('9', 7200);
+  video.currentTime = 3661;
+  await act(async () => {
+    video.volume = 0;
+    video.muted = false;
+  });
+  Object.defineProperty(video, 'buffered', { value: {
+    length: 2, start: (i: number) => i * 3600, end: (i: number) => i * 3600 + 1800,
+  } });
+  fireEvent.progress(video);
+  expect(screen.getByText('1:01:01 / 2:00:00')).toBeTruthy();
+  const segments = document.querySelectorAll<HTMLElement>('[data-mini-timeline] i');
+  expect(segments).toHaveLength(2);
+  expect(segments[1].style.left).toBe('50%');
+  expect(segments[1].style.width).toBe('25%');
+  fireEvent.click(screen.getByRole('button', { name: 'Unmute' }));
+  expect(video.volume).toBe(1);
+  expect(video.muted).toBe(false);
 });

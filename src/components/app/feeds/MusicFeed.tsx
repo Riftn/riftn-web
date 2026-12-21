@@ -150,6 +150,7 @@ function AudioChart({ items, total, isLoading, sort, onSort }: { items: VideoIte
   const find = (id: string) => items.find(i => i.id === id) || found.items.find(i => i.id === id);
   return (
     <ChartDesk
+      searchLabel={_copy("copy.302b4ce5c73d", { defaultValue: "Audio Uploads" })}
       header={<SectionHeader icon={Disc3} title={_copy("copy.302b4ce5c73d", { defaultValue: "Audio Uploads" })} count={Math.max(total ?? 0, items.length)} />}
       sorts={[
         { value: 'trending', label: _copy('music.mostPlayed', { defaultValue: 'Most played' }) },
@@ -178,6 +179,7 @@ function MusicVideoChart({ items, isLoading, sort, onSort }: { items: VideoItem[
   const find = (id: string) => items.find(i => i.id === id) || found.items.find(i => i.id === id);
   return (
     <ChartDesk
+      searchLabel={_copy("copy.ab4d6796dbbe", { defaultValue: "Music Videos" })}
       header={<SectionHeader icon={Play} title={_copy("copy.ab4d6796dbbe", { defaultValue: "Music Videos" })} />}
       sorts={MUSIC_VIDEO_CHART_SORTS}
       sort={sort}
@@ -227,6 +229,7 @@ function RadioChart({ picks }: { picks: RadioStation[] }) {
   });
   return (
     <ChartDesk
+      searchLabel={_copy("copy.42ee912bff23", { defaultValue: "Radio Stations" })}
       header={<SectionHeader icon={Radio} title={_copy("copy.42ee912bff23", { defaultValue: "Radio Stations" })} />}
       sorts={[
         { value: 'picks', label: _copy('music.radioPicks', { defaultValue: 'Our picks' }) },

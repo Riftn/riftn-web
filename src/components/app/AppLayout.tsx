@@ -136,7 +136,7 @@ import { PersistentPageCache, isCachedPageRoute } from './PersistentPageCache';
 import { useOwnProfileUrl } from '@/hooks/use-own-profile-url';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
 import { isHomeFeedRoute } from '@/lib/home-routes';
-import { useFeedWide, ImmersiveDesktopContext, type FeedViewMode } from '@/lib/feed-view-mode';
+import { useFeedWide, ImmersiveDesktopContext, ImmersiveTabletContext, useWidthColumns, type FeedViewMode } from '@/lib/feed-view-mode';
 import { useAppTheme } from '@/contexts/ThemeContext';
 import { immersiveDestination, immersivePath } from '@/lib/immersive-destinations';
 import { ImmersiveSearchProvider } from './navigation/ImmersiveSearch';
@@ -538,7 +538,10 @@ function AppLayoutContent({ children }: AppLayoutContentProps) {
   const immersive = React.useMemo(() => theme === 'immersive' && desktop
     ? { mode: desktopMode, select: setDesktopMode, post: isPostRoute }
     : null, [theme, desktop, desktopMode, isPostRoute]);
-  const feedWideShell = !!immersive || (feedWide && (isHomeFeedRoute(location.pathname) || showHomePagePersisted));
+  const tabletWidth = useWidthColumns(width => width >= 640 && width < 1024 ? 1 : 0);
+  const tablet = React.useMemo(() => theme === 'immersive' && tabletWidth
+    ? { mode: desktopMode, select: setDesktopMode } : null, [theme, tabletWidth, desktopMode]);
+  const feedWideShell = !!immersive || (!!tablet && onHomeFeed) || (feedWide && (isHomeFeedRoute(location.pathname) || showHomePagePersisted));
 
   const hideFeedRail = isWideMainRoute || isBooksRoute || feedWideShell;
 
@@ -613,6 +616,7 @@ function AppLayoutContent({ children }: AppLayoutContentProps) {
   return (
     <div id="app-root" className="min-h-screen bg-black text-white overflow-x-clip" style={{ touchAction: 'manipulation', overscrollBehavior: 'none' }}>
       <ImmersiveDesktopContext.Provider value={immersive}>
+      <ImmersiveTabletContext.Provider value={tablet}>
       <ImmersiveSearchProvider path={destination ? imPath : undefined}>
       <div
         data-app-columns
@@ -765,6 +769,7 @@ function AppLayoutContent({ children }: AppLayoutContentProps) {
         {!hideFeedRail && <DesktopRightRail />}
       </div>
       </ImmersiveSearchProvider>
+      </ImmersiveTabletContext.Provider>
       </ImmersiveDesktopContext.Provider>
       
       <NotificationsDrawer />
