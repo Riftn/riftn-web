@@ -239,11 +239,18 @@ self.addEventListener('message', (event) => {
 // everything except the deep link is re-fetchable the moment the tab opens.
 function pushTarget(payload) {
   if (payload.type !== 'fraction_offer') return payload.url || '/app/notifications';
-  const id = payload.tokenId ?? (typeof payload.url === 'string'
-    ? payload.url.match(/^\/(?:app\/)?post\/(\d+)(?:[?#]|$)/)?.[1] : undefined);
+  const path = payload.url ?? payload.deepLink ?? payload.metadata?.deepLink;
+  const match = typeof path === 'string'
+    ? path.match(/^\/(?:app\/)?post\/(\d+)(?:\/info)?(?:\?([^#]*))?(?:#.*)?$/) : null;
+  const id = payload.tokenId ?? match?.[1];
+  if (match && match[1] !== String(id)) return '/app/notifications';
   if ((typeof id !== 'number' && typeof id !== 'string') ||
       !/^[1-9]\d*$/.test(String(id)) || !Number.isSafeInteger(Number(id))) return '/app/notifications';
-  const offer = payload.offerId ?? payload.offer_id ?? payload.metadata?.offerId ?? payload.metadata?.offer_id;
+  const explicit = payload.offerId ?? payload.offer_id ?? payload.metadata?.offerId ?? payload.metadata?.offer_id;
+  const linked = match?.[2] ? new URLSearchParams(match[2]).getAll('offerId') : [];
+  if (linked.length > 1 || (explicit != null && linked.length && linked[0] !== String(explicit))) return '/app/notifications';
+  if (linked.length && !/^[a-zA-Z0-9_-]{1,128}$/.test(linked[0])) return '/app/notifications';
+  const offer = explicit ?? linked[0];
   const valid = typeof offer === 'string' ? /^[a-zA-Z0-9_-]{1,128}$/.test(offer) : Number.isSafeInteger(offer) && offer > 0;
   return `/app/post/${id}/info?tab=ownership&from=fraction-offer${valid ? '&offerId=' + offer : ''}`;
 }

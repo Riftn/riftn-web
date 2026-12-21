@@ -66,6 +66,17 @@ export async function loadPostShareDetails(data, { rows, price } = {}) {
     price?.().catch(() => null),
   ]);
   const profile = account?.status !== false ? account?.result : null;
+  const { badges, complete } = await profileShareDetails(profile, rows, tokenPrice);
+  return {
+    ...data,
+    author: plainPostText(profile?.displayName || profile?.display_name) || data.author,
+    badges,
+    poll: publicPollResult(pollResponse?.status !== false ? pollResponse?.result : null, data.tokenId),
+    detailsComplete: !!account && !!pollResponse && complete,
+  };
+}
+
+export async function profileShareDetails(profile, rows, tokenPrice) {
   const rawAddress = profile?.address || profile?.wallet_address;
   const address = typeof rawAddress === 'string' && /^0x[\da-f]{40}$/i.test(rawAddress) ? rawAddress.toLowerCase() : '';
   const [progress, memberRows] = address ? await Promise.all([
@@ -75,13 +86,9 @@ export async function loadPostShareDetails(data, { rows, price } = {}) {
     }),
     rows?.(`new_members?select=joined_at&wallet_address=eq.${address}&joined_at=gte.${encodeURIComponent(new Date(Date.now() - 30 * 86400000).toISOString())}&limit=1`).catch(() => null),
   ]) : [null, []];
-  const complete = !!account && !!pollResponse && (!address || (!!progress && Array.isArray(memberRows)));
   return {
-    ...data,
-    author: plainPostText(profile?.displayName || profile?.display_name) || data.author,
     badges: publicProfileBadges(profile, progress, tokenPrice?.prices?.DHB, !!memberRows?.length),
-    poll: publicPollResult(pollResponse?.status !== false ? pollResponse?.result : null, data.tokenId),
-    detailsComplete: complete,
+    complete: !address || (!!progress && Array.isArray(memberRows)),
   };
 }
 
