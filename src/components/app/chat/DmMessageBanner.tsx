@@ -129,8 +129,10 @@ function AccountBanner({ walletAddress }: { walletAddress: string }) {
       if (msg._id && seen.current.includes(msg._id)) return;
       if (msg._id) seen.current = [...seen.current.slice(-19), msg._id];
 
-      const cached = (queryClient.getQueryData(messagesKeys.conversations()) as DeHubConversation[] | undefined)
-        ?.find((c) => c.id === conversationId || (c as { _id?: string })._id === conversationId);
+      const conversations = queryClient.getQueryData<DeHubConversation[]>(messagesKeys.conversations());
+      const cached = Array.isArray(conversations)
+        ? conversations.find(c => c?.id === conversationId || (c as { _id?: string })?._id === conversationId)
+        : undefined;
       const isGroup = !!cached?.isGroup || (typeof msg.conversation === 'object' && msg.conversation?.conversationType === 'group');
       const paid = !!cached?.dmFee?.required && !cached?.dmFee?.hasFreeAccess;
       const name = isGroup
@@ -212,9 +214,12 @@ function AccountBanner({ walletAddress }: { walletAddress: string }) {
       const failed = t('quickReply.failedTitle', { defaultValue: "Your reply wasn't sent" });
       if (!/^[\w-]+$/.test(id) || id.startsWith('new_')) throw new Error(failed);
       const thread = await getConversation(id, walletAddress);
-      const members = thread.participants.map(p => lower(p.address));
-      if (thread.id !== id || thread.isGroup || thread.isBlocked || (thread.dmFee?.required && !thread.dmFee.hasFreeAccess)
-        || members.length !== 2 || !members.includes(walletAddress) || !members.includes(current.address)) {
+      if (thread?.id !== id || thread.isGroup || thread.isBlocked || (thread.dmFee?.required && !thread.dmFee.hasFreeAccess)
+        || !Array.isArray(thread.participants) || thread.participants.length !== 2) {
+        throw new Error(failed);
+      }
+      const members = thread.participants.map(p => lower(p?.address));
+      if (!members.includes(walletAddress) || !members.includes(current.address)) {
         throw new Error(failed);
       }
       if (bannerRef.current?.conversationId !== id) return;
@@ -231,7 +236,8 @@ function AccountBanner({ walletAddress }: { walletAddress: string }) {
     } catch (error) {
       if (bannerRef.current?.conversationId !== current.conversationId) return;
       setSendState('idle');
-      toast.error((error as Error)?.message || t('quickReply.failedTitle', { defaultValue: "Your reply wasn't sent" }), {
+      const message = error instanceof Error && !(error instanceof TypeError) ? error.message : '';
+      toast.error(message || t('quickReply.failedTitle', { defaultValue: "Your reply wasn't sent" }), {
         action: {
           label: t('quickReply.open', { defaultValue: 'Open chat' }),
           onClick: () => { if (bannerRef.current?.conversationId === current.conversationId) openChat(); },

@@ -1,7 +1,16 @@
 import { describe, expect, it, vi } from 'vitest';
-import { formatCount } from '@/lib/format-count';
+import { formatAffiliateViews, formatCount } from '@/lib/format-count';
 import { shortenCounterPlaceholder } from '@/i18n/counter-placeholders';
 import { formatCount as feedFormatCount, formatViews, parseFormattedCount } from '@/lib/feed-utils';
+
+describe('formatAffiliateViews', () => {
+  it('keeps exact counts for internal language keys and falls back for invalid tags', () => {
+    expect(formatAffiliateViews(1017, 'zh_tw')).toBe('1,017');
+    expect(formatAffiliateViews(1017, 'de_DE')).toBe('1.017');
+    expect(formatAffiliateViews(1017, 'bad_tag_!')).toBe('1,017');
+    expect(formatAffiliateViews(1017)).toBe('1,017');
+  });
+});
 
 describe('formatCount', () => {
   it('initializes the device-locale formatter only on first menu use', async () => {

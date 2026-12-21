@@ -62,7 +62,7 @@ import {
   type RankedEntry,
 } from '@/lib/leaderboard-rules';
 
-import { formatCount } from '@/lib/format-count';
+import { formatAffiliateViews, formatCount } from '@/lib/format-count';
 import { profilePath } from '@/lib/profile-path';
 import { someone } from '@/lib/person-name';
 // Same project URL and fallback as src/integrations/supabase/client.ts.
@@ -119,7 +119,7 @@ const FOCUS_RING = 'focus-visible:outline-none focus-visible:ring-2 focus-visibl
 
 export default function LeaderboardPage() {
   const { t: _copy } = _useCopy();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   useLayoutEffect(() => {
     // Force scroll to top immediately and repeatedly to override any residual scroll position
     window.scrollTo(0, 0);
@@ -358,7 +358,8 @@ export default function LeaderboardPage() {
         return String(t('leaderboard.linkViewsCount', {
           defaultValue: '{{views}} views',
           count: affiliate.linkViews,
-          views: formatCount(affiliate.linkViews),
+          views: formatAffiliateViews(affiliate.linkViews, i18n.language),
+          interpolation: { alwaysFormat: false }, // Keep the counter formatter from shortening views.
         }));
       }
       const direct = t('leaderboard.directReferrals', {
@@ -678,7 +679,7 @@ export default function LeaderboardPage() {
                       <span className="block truncate text-xs text-zinc-500">{getHandle(entry)}</span>
                     </div>
                   </div>
-                  <div role="cell" className={`shrink-0 whitespace-nowrap text-right text-sm font-bold tabular-nums ${valueTone(entry)}`}>
+                  <div role="cell" className={`shrink-0 ${showLinkViews ? "max-w-[45%] [overflow-wrap:anywhere]" : "whitespace-nowrap"} text-right text-sm font-bold tabular-nums ${valueTone(entry)}`}>
                     {category === 'ogChallenge' ? (() => {
                       const [holders, dhb] = ogValueParts(entry);
                       return (
@@ -741,7 +742,7 @@ export default function LeaderboardPage() {
                   </div>
 
                   {/* Value */}
-                  <div role="cell" className={`col-span-3 sm:col-span-6 text-right font-medium tabular-nums ${valueTone(entry)}`}>
+                  <div role="cell" className={`col-span-3 sm:col-span-6 text-right font-medium tabular-nums ${showLinkViews ? "[overflow-wrap:anywhere]" : ""} ${valueTone(entry)}`}>
                     {formatDisplayValue(entry)}
                   </div>
                 </>
