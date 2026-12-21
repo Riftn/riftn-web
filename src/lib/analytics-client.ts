@@ -4,9 +4,9 @@
  * A handful of growth events, sent only when `VITE_POSTHOG_KEY` is set. With
  * no key this module does nothing and posthog-js is never downloaded.
  *
- * The library is loaded with a dynamic import once the browser is idle after
- * first paint, so it never joins the entry bundle or the boot path. Events
- * raised before it arrives are queued and replayed in order.
+ * A fresh welcome visit only needs the page view and vitals. The first
+ * navigation, account or product event starts the full client. Other visits
+ * load it at idle. Events raised while loading are replayed in order.
  *
  * Components call it through the tiny wrappers in analytics.ts, which do not
  * even fetch this module without a key.
@@ -16,6 +16,7 @@
  */
 
 import { scrubAnalyticsProperties } from './analytics-privacy';
+import { captureWelcome, newWelcomeVisit } from './welcome-analytics';
 
 type PostHog = typeof import('posthog-js').default;
 
@@ -32,6 +33,7 @@ const MAX_QUEUED = 50;
 let client: PostHog | null = null;
 let loading = false;
 let identified: string | null = null;
+let welcomeId: string | null = null;
 const queue: Call[] = [];
 
 function run(call: Call): void {
@@ -41,19 +43,26 @@ function run(call: Call): void {
     return;
   }
   if (queue.length < MAX_QUEUED) queue.push(call);
-  initAnalytics();
+  initAnalytics(true);
 }
 
 function load(): void {
   void import('posthog-js')
     .then(({ default: posthog }) => {
+      const visit = welcomeId;
+      let firstPage = true;
       posthog.init(KEY as string, {
         api_host: HOST,
+        ...(visit ? { bootstrap: { distinctID: visit, isIdentifiedID: false } } : {}),
         person_profiles: 'identified_only',
         capture_pageview: 'history_change',
         save_referrer: false,
         store_google: false,
         before_send(event) {
+          if (visit && firstPage && event.event === '$pageview') {
+            firstPage = false;
+            if (location.pathname === '/') return null;
+          }
           return {
             ...event,
             properties: scrubAnalyticsProperties(event.properties),
@@ -70,6 +79,7 @@ function load(): void {
         persistence: 'localStorage+cookie',
       });
       client = posthog;
+      welcomeId = null;
       for (const call of queue.splice(0)) {
         try { call(posthog); } catch { /* ignore */ }
       }
@@ -78,8 +88,16 @@ function load(): void {
 }
 
 /** Start loading PostHog once the page is idle. Safe to call repeatedly. */
-export function initAnalytics(): void {
+export function initAnalytics(requireClient = false): void {
   if (!KEY || loading || typeof window === 'undefined') return;
+  if (!requireClient) {
+    if (welcomeId) return;
+    welcomeId = newWelcomeVisit();
+    if (welcomeId) {
+      captureWelcome(HOST, KEY, welcomeId, '$pageview');
+      return;
+    }
+  }
   loading = true;
   const ric = (window as { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => void })
     .requestIdleCallback;
@@ -109,6 +127,10 @@ export function trackEvent(event: AnalyticsEvent, properties?: Record<string, un
  * hidden, so it is handed to the browser to deliver after the page is gone.
  */
 export function trackVitals(properties: Record<string, unknown>): void {
+  if (KEY && welcomeId && !client) {
+    captureWelcome(HOST, KEY, welcomeId, 'web_vitals', properties);
+    return;
+  }
   run((ph) => { ph.capture('web_vitals' satisfies AnalyticsEvent, properties, { transport: 'sendBeacon' }); });
 }
 

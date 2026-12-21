@@ -106,13 +106,21 @@ function gatesOf(sheet: CSSStyleSheet): Gate[] {
   return gatesBySheet.get(sheet) ?? [];
 }
 
-/** Prime only complete sheets. Install still applies the current theme in one pass. */
-export async function prepareThemeGatedStyles(): Promise<void> {
+/** Prime only complete sheets. Install rechecks the current theme before render. */
+export async function prepareThemeGatedStyles(apply = false): Promise<void> {
   let start = performance.now();
   for (const sheet of Array.from(document.styleSheets)) {
     const iterator = scan(sheet);
     while (!iterator.next().done) {
-      if (performance.now() - start < 8) continue;
+      if (performance.now() - start < 4) continue;
+      await new Promise<void>(resolve => setTimeout(resolve, 0));
+      start = performance.now();
+    }
+  }
+  if (apply) {
+    const iterator = applySheets(Array.from(document.styleSheets));
+    while (!iterator.next().done) {
+      if (performance.now() - start < 4) continue;
       await new Promise<void>(resolve => setTimeout(resolve, 0));
       start = performance.now();
     }
@@ -125,6 +133,11 @@ export function syncThemeGatedStyles(): void {
 }
 
 function syncSheets(sheets: CSSStyleSheet[]): void {
+  const iterator = applySheets(sheets);
+  while (!iterator.next().done) { /* Theme switches stay synchronous. */ }
+}
+
+function* applySheets(sheets: CSSStyleSheet[]): Generator<void> {
   const html = document.documentElement;
   const answers = new Map<string, boolean>();
   const meets = (condition: string): boolean => {
@@ -135,8 +148,10 @@ function syncSheets(sheets: CSSStyleSheet[]): void {
     }
     return answer;
   };
+  let processed = 0;
   for (const sheet of sheets) {
     for (const gate of gatesOf(sheet)) {
+      if (++processed % 32 === 0) yield;
       const on = gate.conditions.some(meets);
       if (on === gate.on) continue;
       try {

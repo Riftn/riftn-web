@@ -1007,6 +1007,9 @@ export default defineConfig(({ mode, command }) => ({
             { name: 'AppLayout', test: /[\\/]src[\\/]components[\\/]app[\\/]AppLayout\.tsx$/, priority: 2 },
             { name: 'HomePage', test: /[\\/]src[\\/]pages[\\/]app[\\/]HomePage\.tsx$/, priority: 1 },
             { name: 'MobileBottomNav', test: /[\\/]src[\\/]components[\\/]app[\\/]MobileBottomNav\.tsx$/, priority: 0 },
+            // Moments shares many small utilities with the full feed. Fetch
+            // them with the row, leaving the viewer and post cards lazy.
+            { name: 'StoryShelf', test: /[\\/]src[\\/]components[\\/]app[\\/]stories[\\/]StoryShelf\.tsx$/, priority: 0 },
           ],
         },
       },
