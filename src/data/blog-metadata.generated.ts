@@ -2990,6 +2990,31 @@ export const blogPostsMetadata: BlogPost[] = [
 // arrays at runtime in blogUtils.ts — metadata-only logic, no third copy here.
 export const newPostsMetadata: BlogPost[] = [
   {
+    "id": "riftn-vs-rift-chat",
+    "slug": "riftn-vs-rift-chat",
+    "title": "Riftn vs Rift Chat — Give us 100 fans and one Friday night",
+    "excerpt": "Riftn vs Rift Chat, from the first fan vote to the final payout. We compare 13 features, break down a $1,000 live show and explain where each app wins for creators, gamers and community hosts.",
+    "content": "",
+    "bannerImage": "/media/creator-guides/riftn-vs-rift-chat-cover.svg",
+    "bannerImageAlt": "Riftn vs Rift Chat — a silver stage microphone for a Friday night show",
+    "author": {
+      "name": "Mal Jan"
+    },
+    "publishedAt": "2026-12-21T04:07:00.000Z",
+    "updatedAt": "2026-12-21T04:07:00.000Z",
+    "tags": [
+      "Riftn",
+      "Rift Chat",
+      "Live Streaming",
+      "Creator Economy"
+    ],
+    "readingTime": 8,
+    "featured": false,
+    "status": "published",
+    "seoTitle": "Riftn vs Rift Chat | Live shows, communities and payouts",
+    "seoDescription": "Compare 13 features in Riftn and Rift Chat and see how a $1,000 live show works for creators, gamers and community hosts."
+  },
+  {
     "id": "livestream-revenue-share-what-creators-keep-from-1000",
     "slug": "livestream-revenue-share-what-creators-keep-from-1000",
     "title": "Which livestream payments leave creators 90% or more? A $1,000 comparison",
@@ -5785,26 +5810,29 @@ export const newPostsMetadata: BlogPost[] = [
 
 // getLatestPost() result — docs home hero.
 export const latestPostMetadata: BlogPost | undefined = {
-  "id": "livestream-revenue-share-what-creators-keep-from-1000",
-  "slug": "livestream-revenue-share-what-creators-keep-from-1000",
-  "title": "Which livestream payments leave creators 90% or more? A $1,000 comparison",
-  "excerpt": "Compare $1,000 in KICK subscriptions and Ko-fi tips, see why payment size costs one band $54, and calculate the host’s share of a Riftn tip in RIFT.",
-  "seoDescription": "Compare $1,000 in KICK subscriptions and Ko-fi tips, see why payment size costs one band $54, and calculate the host’s share of a Riftn tip in RIFT.",
-  "bannerImage": "/media/creator-guides/which-creator-tools-let-you-keep-90-or-more-of-a-payment-figure.jpg",
-  "bannerImageAlt": "A 100-unit Riftn tip leaves 90 units at the standard rate and 99 at Megalodon.",
+  "id": "riftn-vs-rift-chat",
+  "slug": "riftn-vs-rift-chat",
+  "title": "Riftn vs Rift Chat — Give us 100 fans and one Friday night",
+  "excerpt": "Riftn vs Rift Chat, from the first fan vote to the final payout. We compare 13 features, break down a $1,000 live show and explain where each app wins for creators, gamers and community hosts.",
+  "content": "",
+  "bannerImage": "/media/creator-guides/riftn-vs-rift-chat-cover.svg",
+  "bannerImageAlt": "Riftn vs Rift Chat — a silver stage microphone for a Friday night show",
   "author": {
     "name": "Mal Jan"
   },
-  "publishedAt": "2026-12-20T22:48:00.000Z",
-  "readingTime": 3,
+  "publishedAt": "2026-12-21T04:07:00.000Z",
+  "updatedAt": "2026-12-21T04:07:00.000Z",
   "tags": [
-    "Live streaming",
-    "Creator income",
-    "Fees"
+    "Riftn",
+    "Rift Chat",
+    "Live Streaming",
+    "Creator Economy"
   ],
-  "status": "published",
+  "readingTime": 8,
   "featured": false,
-  "content": ""
+  "status": "published",
+  "seoTitle": "Riftn vs Rift Chat | Live shows, communities and payouts",
+  "seoDescription": "Compare 13 features in Riftn and Rift Chat and see how a $1,000 live show works for creators, gamers and community hosts."
 };
 
 export const excludedTitles: string[] = [

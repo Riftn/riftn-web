@@ -1,3 +1,4 @@
+import { riftChatPost } from './posts/riftChatPost';
 import { livePaymentGuides } from './posts/livePaymentGuides';
 import { creatorComparisonGuides } from './posts/creatorComparisonGuides';
 import { illustratedCreatorGuides } from './posts/illustratedCreatorGuides';
@@ -1352,6 +1353,7 @@ const bnbPoolUpdatePost: BlogPostType = {
 };
 
 export const newPosts: BlogPostType[] = [
+  riftChatPost,
   ...livePaymentGuides,
   ...creatorComparisonGuides,
   ...illustratedCreatorGuides,

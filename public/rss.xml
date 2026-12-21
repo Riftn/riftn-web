@@ -9,7 +9,15 @@
     <copyright>Copyright 2026 Riftn</copyright>
     <managingEditor>dev@riftn.com (Riftn Team)</managingEditor>
     <webMaster>dev@riftn.com (Riftn Team)</webMaster>
-    <lastBuildDate>Sun, 20 Dec 2026 22:48:00 GMT</lastBuildDate>
+    <lastBuildDate>Mon, 21 Dec 2026 04:07:00 GMT</lastBuildDate>
+    <item>
+      <title>Riftn vs Rift Chat — Give us 100 fans and one Friday night</title>
+      <description>Compare 13 features in Riftn and Rift Chat and see how a $1,000 live show works for creators, gamers and community hosts.</description>
+      <link>https://riftn.com/guides/riftn-vs-rift-chat</link>
+      <guid>https://riftn.com/guides/riftn-vs-rift-chat</guid>
+      <pubDate>Mon, 21 Dec 2026 04:07:00 GMT</pubDate>
+      <dc:creator>Mal Jan</dc:creator>
+    </item>
     <item>
       <title>Which livestream payments leave creators 90% or more? A $1,000 comparison</title>
       <description>Compare $1,000 in KICK subscriptions and Ko-fi tips, see why payment size costs one band $54, and calculate the host’s share of a Riftn tip in RIFT.</description>
@@ -160,14 +168,6 @@
       <link>https://riftn.com/guides/social-platforms-for-daos-that-pay-members-for-creative-work</link>
       <guid>https://riftn.com/guides/social-platforms-for-daos-that-pay-members-for-creative-work</guid>
       <pubDate>Sun, 13 Dec 2026 05:32:52 GMT</pubDate>
-      <dc:creator>Mal Jan</dc:creator>
-    </item>
-    <item>
-      <title>Which creator tools let you keep 90% or more of a payment?</title>
-      <description>Compare the cost of a 100-unit payment on Riftn, a Nostr Lightning setup and a self-hosted Owncast show, including fees that affect the final margin.</description>
-      <link>https://riftn.com/guides/which-creator-tools-let-you-keep-90-or-more-of-a-payment</link>
-      <guid>https://riftn.com/guides/which-creator-tools-let-you-keep-90-or-more-of-a-payment</guid>
-      <pubDate>Sun, 13 Dec 2026 05:32:51 GMT</pubDate>
       <dc:creator>Mal Jan</dc:creator>
     </item>
   </channel>

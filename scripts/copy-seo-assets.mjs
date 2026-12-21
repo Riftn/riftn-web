@@ -5,6 +5,14 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+// Keep the cover as vector artwork. Chat crawlers need a raster copy.
+const comparisonCover = 'media/creator-guides/riftn-vs-rift-chat-cover';
+const { default: sharp } = await import('sharp');
+await sharp(resolve(root, 'public', comparisonCover + '.svg'))
+  .resize(1200, 630)
+  .jpeg({ quality: 92 })
+  .toFile(resolve(root, 'dist', comparisonCover + '.jpg'));
+
 for (const file of ['seo-i18n.json', 'sitemap-static.xml', 'blog-manifest.json', 'rss.xml']) {
   copyFileSync(resolve(root, 'public', file), resolve(root, 'dist', file));
 }

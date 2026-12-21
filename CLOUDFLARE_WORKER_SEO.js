@@ -723,7 +723,9 @@ function blogCardImageResponse(request, image, via) {
 }
 const isImage = (r) => !!r?.ok && !!r.headers.get('Content-Type')?.startsWith('image/');
 async function blogCardResponse(request, env, post) {
-  const banner = absolutize(post.bannerImage);
+  const banner = absolutize(post.bannerImage === '/media/creator-guides/riftn-vs-rift-chat-cover.svg'
+    ? '/media/creator-guides/riftn-vs-rift-chat-cover.jpg'
+    : post.bannerImage);
   const localPath = banner && banner.startsWith(`${APP_URL}/media/`) ? banner.slice(APP_URL.length) : null;
   const w = Number(post.bannerWidth), h = Number(post.bannerHeight);
   const ratio = w > 0 && h > 0 ? w / h : 0;

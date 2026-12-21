@@ -1,5 +1,5 @@
 {
-  "version": "f0ef11935d4e85d5",
+  "version": "0882e064fada1481",
   "routes": {
     "/": [
       "ar",
@@ -1968,6 +1968,13 @@
       "tr"
     ],
     "/guides/riftn-vs-nostr-censorship-resistance-token-incentives": [
+      "ar",
+      "es",
+      "fr",
+      "nl",
+      "tr"
+    ],
+    "/guides/riftn-vs-rift-chat": [
       "ar",
       "es",
       "fr",
