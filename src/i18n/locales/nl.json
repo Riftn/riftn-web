@@ -11536,6 +11536,8 @@
     }
   },
   "reactionInfo": {
+    "hidePreview": "Voorbeeld verbergen",
+    "previewLikes": "Likes van gebruikers met grote badges bekijken",
     "title": "Reacties",
     "seeWhoReacted": "Zie wie reageerde",
     "privateTitle": "Reacties zijn privé",

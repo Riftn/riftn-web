@@ -11350,6 +11350,8 @@
     }
   },
   "reactionInfo": {
+    "hidePreview": "Önizlemeyi gizle",
+    "previewLikes": "Büyük rozet sahiplerinin beğenilerini önizle",
     "title": "Tepkiler",
     "seeWhoReacted": "Kimlerin tepki verdiğini gör",
     "privateTitle": "Tepkiler gizlidir",
