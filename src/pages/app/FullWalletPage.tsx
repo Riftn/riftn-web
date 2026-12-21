@@ -1,3 +1,4 @@
+import { useImmersivePage } from '@/components/app/navigation/ImmersiveSearch';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
 import { tokenLabel } from '@/lib/token-label';
@@ -123,6 +124,7 @@ const PEER_METHODS = [
 const BASE_USDC_ADDRESS = '0x833589fcd6edb6e08f4c7c32d4f71b54bda02913';
 
 export default function FullWalletPage() {
+  const immersive = useImmersivePage();
   const { t: _copy } = _useCopy();
   const { isAuthenticated, walletAddress } = useAuth();
   const { isCollapsed } = useSidebarCollapse();
@@ -371,7 +373,9 @@ export default function FullWalletPage() {
       <BackupReminderBanner />
 
       {/* Wallet balance bar */}
-      <div data-page-bento data-kit-section className="bg-zinc-900 p-4 border border-zinc-800">
+      <div {...(immersive ? { 'data-im-section': '', 'data-im-balance': '' } : {
+        'data-page-bento': '', 'data-kit-section': '', className: 'bg-zinc-900 p-4 border border-zinc-800',
+      })}>
         <div className="flex items-center justify-between">
           <div className="min-w-0">
             <div className="flex items-center gap-2">

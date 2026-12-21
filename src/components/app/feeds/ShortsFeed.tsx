@@ -324,13 +324,12 @@ export function ImmersiveShorts({ requested }: { requested?: string }) {
         aria-pressed={browse}><Filter /></button>}
     </header>
     {shortsEnabled ? <ShortsFeed stage={browse ? undefined : { leave, browse: () => setBrowse(true) }}
-      browseMode={browse} showFilters={browse} startShortId={browse ? undefined : requested} /> :
+      showFilters={browse} startShortId={browse ? undefined : requested} /> :
       <button type="button" onClick={() => navigate('/app/settings')}>{t('settings.title')}</button>}
   </section>;
 }
 
 interface ShortsFeedProps {
-  browseMode?: boolean;
   stage?: { leave: () => void; browse: () => void };
   /** Immersive desktop: where the category carousel goes, after the feed buttons. */
   topicsHost?: HTMLElement | null;
@@ -344,7 +343,7 @@ interface ShortsFeedProps {
   searchQuery?: string;
 }
 
-export function ShortsFeed({ browseMode, stage, topicsHost = null, showFilters = false, isRefreshing = false, refreshKey = 0, startShortId, onStartShortConsumed, searchQuery = '' }: ShortsFeedProps) {
+export function ShortsFeed({ stage, topicsHost = null, showFilters = false, isRefreshing = false, refreshKey = 0, startShortId, onStartShortConsumed, searchQuery = '' }: ShortsFeedProps) {
   const { t: _copy } = _useCopy();
   const { t } = useI18n();
   const { isCollapsed } = useSidebarCollapse();
@@ -807,7 +806,7 @@ export function ShortsFeed({ browseMode, stage, topicsHost = null, showFilters =
         <AnimatePresence>
           {viewerSelection && viewerOpen && (
             <ShortsViewer
-              dedicatedShorts={!!browseMode}
+              dedicatedShorts
               key={viewerSelection.id}
               shorts={viewerShorts}
               initialIndex={selectedIndex}

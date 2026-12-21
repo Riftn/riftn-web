@@ -113,6 +113,7 @@ export function mapToShortVideo(nft: any, index: number): ShortVideo & { duratio
       visibility: nft.visibility,
     }),
     storyboard: toStoryboard(nft.storyboard),
+    isShort: nft.postType === 'short' || nft.isShort === true,
     storedAspect: storedVideoAspect(nft.videoInfo),
     // Title and body separately, and both are rendered: the caption usually
     // lives in the title, but a short that has both used to show only one.
@@ -173,6 +174,7 @@ export function videoItemToShort(video: VideoItem): ShortVideo {
     transcodingStatus: video.transcodingStatus,
     gated: videoNeedsAccess(video),
     storyboard: video.storyboard,
+    isShort: video.isShort,
     storedAspect: video.storedAspect,
     title: video.title || '',
     description: video.description || '',

@@ -1,3 +1,5 @@
+import { followSelection } from '@/lib/immersive-rail';
+import { useImmersivePage } from '@/components/app/navigation/ImmersiveSearch';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
@@ -75,6 +77,7 @@ export function ChatGroupsSwitch({ on, onChange }: { on: boolean; onChange: (nex
 
 export function ChatTabBar(p: ChatTabBarProps) {
   const { t } = useTranslation();
+  const immersive = useImmersivePage();
   const scroller = useRef<HTMLDivElement>(null);
   const [dropOn, setDropOn] = useState<string | null>(null);
   const visible = p.tabs.filter(x => !x.hidden);
@@ -83,12 +86,13 @@ export function ChatTabBar(p: ChatTabBarProps) {
   // Keep the open tab in view when it changes (a new tab lands at the end).
   useEffect(() => {
     const box = scroller.current;
+    if (immersive && box) return followSelection(box, box, 20);
     const el = box?.querySelector<HTMLElement>(`[data-chat-tab="${p.active.replace(/"/g, '')}"]`);
     if (!box || !el) return;
     // Sideways only: scrollIntoView would also scroll the page.
     if (el.offsetLeft < box.scrollLeft) box.scrollLeft = el.offsetLeft - 12;
     else if (el.offsetLeft + el.offsetWidth > box.scrollLeft + box.clientWidth) box.scrollLeft = el.offsetLeft + el.offsetWidth - box.clientWidth + 12;
-  }, [p.active, p.tabs.length]);
+  }, [p.active, p.tabs.length, immersive]);
 
   return (
     <Ctx.ContextMenu>

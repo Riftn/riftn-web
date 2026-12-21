@@ -1,3 +1,4 @@
+import { useImmersiveViewerOpen } from '@/lib/immersive-viewer';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { NotificationsDrawer } from './NotificationsDrawer';
 import { MagneticDockEntry } from './MagneticDockEntry';
@@ -274,6 +275,8 @@ const SidebarHost = React.memo(function SidebarHost() {
   const { isCollapsed } = useSidebarCollapse();
   // Standard guests open sign-in directly. Keep the header usable without
   // downloading the desktop rail, account menu and search registry.
+  const viewerOpen = useImmersiveViewerOpen();
+  if (viewerOpen && theme === 'immersive') return null;
   const header = <MobileHeader isOpen={false} onOpenChange={setSidebarOpen}>{null}</MobileHeader>;
   if (phoneGuest && !desktop && !isAuthenticated && !sidebarOpen &&
       theme === 'system' && themeChoice !== 'colourful') return header;

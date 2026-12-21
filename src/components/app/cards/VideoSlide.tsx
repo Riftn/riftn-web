@@ -94,6 +94,7 @@ interface VideoSlideProps {
    * (desktop), the blurred cover fill stays.
    */
   phoneStage?: 'glow' | 'clean' | 'floor' | 'watch';
+  watchLayout?: boolean;
   /** Space kept clear above the picture (the info stage's top buttons). */
   stageInsetTop?: number;
   /** The video's width over its height, once known. */
@@ -166,6 +167,7 @@ const VideoSlideBody = memo(function VideoSlideBody({
   showPlayIndicator,
   letterbox = false,
   phoneStage,
+  watchLayout,
   stageInsetTop = 0,
   onRatio,
   preload,
@@ -357,11 +359,11 @@ const VideoSlideBody = memo(function VideoSlideBody({
   }, [onTimeUpdate, isSeeking]);
 
   const slideId = useId();
-  const watch = phoneStage === 'watch' && !isFullscreen && videoRatio > 1 && !short.imageUrls?.length;
+  const watch = (watchLayout || phoneStage === 'watch') && !isFullscreen && videoRatio > 1 && !short.imageUrls?.length;
   const fitWhole = watch || letterbox || videoAspect !== 'portrait';
   // Photo slides sit on a plain theme backdrop: tall photos fill the screen, wide ones letterbox.
   const isPhotoSlide = !!short.imageUrls?.length;
-  const glowStage = (phoneStage === 'glow' || phoneStage === 'floor') && fitWhole && !isPhotoSlide;
+  const glowStage = !watch && (phoneStage === 'glow' || phoneStage === 'floor') && fitWhole && !isPhotoSlide;
   const cleanStage = phoneStage === 'clean' && fitWhole && !isPhotoSlide;
   // Clean stage: the picture is a rounded card with a little room at the
   // sides. Cut on the slot's inner box, so taps above and below the picture

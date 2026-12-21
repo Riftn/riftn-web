@@ -244,7 +244,7 @@ export function ShortsReel({ shorts, pool, onLoadMore, hasMore, isLoadingMore }:
         <Suspense fallback={null}>
           <AnimatePresence>
             {viewerOpen && (
-              <ShortsViewer
+              <ShortsViewer dedicatedShorts
                 shorts={viewerShorts}
                 initialIndex={selectedIndex}
                 onClose={() => setViewerOpen(false)}

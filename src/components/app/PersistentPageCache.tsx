@@ -1,3 +1,4 @@
+import { useImmersivePage } from '@/components/app/navigation/ImmersiveSearch';
 /**
  * Persistent Page Cache
  * =====================
@@ -177,6 +178,14 @@ const HeldRoute = memo(function HeldRoute({ live, children }: { live: boolean; c
   );
 });
 
+function ImmersiveLoading() {
+  return <div data-im-loading aria-busy="true" className="space-y-4 p-3">
+    <div className="theme-skeleton h-7 w-40" />
+    <div className="theme-skeleton h-10 w-full" />
+    <div className="theme-skeleton h-48 w-full" />
+  </div>;
+}
+
 /** The route's Suspense fallback; notes when its placeholder started to show. */
 function FallbackSkeleton({ shown, skeleton: Skeleton }: { shown: MutableRefObject<number>; skeleton: ComponentType }) {
   const [since] = useState(() => shown.current || placeholderSince());
@@ -203,7 +212,8 @@ const CachedPage = memo(function CachedPage({
   resetToken?: unknown;
 }) {
   const Component = config.component;
-  const SkeletonComponent = config.skeleton;
+  const immersive = useImmersivePage();
+  const SkeletonComponent = immersive && config.key !== 'home' ? ImmersiveLoading : config.skeleton;
   // Show/hide must not re-render the page itself.
   const page = useMemo(() => <Component />, [Component]);
   // When the skeleton went up before the page (0 = never): the gate then

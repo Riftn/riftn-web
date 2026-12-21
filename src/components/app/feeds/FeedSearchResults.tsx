@@ -426,7 +426,7 @@ function FeedSearchResultsGrid({ tab, query, extras }: { tab: FeedSearchTab; que
         <Suspense fallback={null}>
           <AnimatePresence>
             {viewerIndex !== null && (
-              <ShortsViewer
+              <ShortsViewer dedicatedShorts
                 shorts={shorts}
                 initialIndex={viewerIndex}
                 onClose={() => setViewerIndex(null)}

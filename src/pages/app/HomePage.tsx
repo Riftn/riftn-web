@@ -1,3 +1,4 @@
+import { useImmersiveViewerOpen } from '@/lib/immersive-viewer';
 import { FeedSwallowMotion } from '@/components/app/feeds/FeedSwallowMotion';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useTabLongPress } from '@/hooks/use-tab-long-press';
@@ -159,6 +160,7 @@ export default function HomePage() {
   const isLightTheme = isLightChoice(themeChoice);
   // Immersive theme on phones: the tab pill rests hidden and the island capsule
   // (FeedIslandCapsule) opens it.
+  const viewerOpen = useImmersiveViewerOpen();
   const islandTopBar = theme === 'immersive';
   const navVisible = useScrollDirection();
   // While any overlay (share/options drawers, dialogs — bottom sheets on
@@ -1170,7 +1172,7 @@ export default function HomePage() {
         </>
       )}
       {/* The Immersive watch view owns its back control during cached navigation. */}
-      {!(islandTopBar && isPostOverlayActive) && <div
+      {!(islandTopBar && (isPostOverlayActive || viewerOpen)) && <div
         ref={homeNavRef}
         data-feed-nav-outer
         data-home-tabs
