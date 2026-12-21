@@ -6,11 +6,11 @@ import { resolveInviteProfile } from './invite-share-card.js';
 import { renderInviteSvg } from './invite-pass.js';
 
 async function backgroundArtwork(env, id) {
-  const asset = { many: 'bg/many.png', legion: 'bg/legion.png', ascii: 'brand/mark-white.png' }[id];
+  const asset = { many: 'bg/many.jpg', legion: 'bg/legion.jpg', ascii: 'bg/ascii.jpg' }[id];
   if (!asset) return '';
   const res = await env.ASSETS.fetch(new Request('https://riftn.com/brand-kit/' + asset));
-  if (!res.ok || !res.headers.get('Content-Type')?.startsWith('image/png')) throw new Error('Guest pass art unavailable');
-  return bytesToUri(new Uint8Array(await res.arrayBuffer()), 'image/png');
+  if (!res.ok || !res.headers.get('Content-Type')?.startsWith('image/jpeg')) throw new Error('Guest pass art unavailable');
+  return bytesToUri(new Uint8Array(await res.arrayBuffer()), 'image/jpeg');
 }
 
 export async function handleInviteImage(request, env, ctx, code, layout, rows, fetchAccount, price) {

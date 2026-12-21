@@ -14,22 +14,9 @@ const circle = (x, y, r, fill, opacity = 1) =>
 const light = (x, y) => `<g transform="translate(${x} ${y})">
   ${circle(0, 0, 140, glow)}<path fill="white" d="M-148 0L-5 -3L-32 -36L-3 -5L0 -82L3 -5L25 -27L5 -3L148 0L5 3L34 36L3 5L0 82L-3 5L-28 32L-5 3Z"/></g>`;
 
-// Apply the original transparent split U as a luminance mask. Do not draw a power button.
 function ascii(mark, width, height) {
-  const scale = Math.min(height / 1600, width * .75 / 1920);
-  const x = width * .745 - 964 * scale;
-  const y = height * .44 - 820 * scale;
-  const rows = draw(49, row => {
-    const glyphs = draw(70, col => '@#%*+0=RIFTN'[Math.floor(noise(row*70+col)*12)]);
-    return `<text x="${round(width*.49)}" y="${round(height*(.05+row*.0165))}" font-family="Consolas" font-size="${height*.0175}" fill="white">${glyphs}</text>`;
-  });
-  return `<defs><mask id="broadcast" maskUnits="userSpaceOnUse" x="0" y="0" width="${width}" height="${height}">
-    <image x="${x}" y="${y}" width="${1920*scale}" height="${1640*scale}" xlink:href="${mark}"/>
-    </mask></defs>
-    ${circle(width*.745,height*.44,height*.56,glow,.34)}
-    <g opacity=".055">${rows}</g>
-    <g mask="url(#broadcast)"><rect width="100%" height="100%" fill="#444"/>${rows}</g>
-    ${path(draw(110,i=>`M0 ${i*7}h${width}`),'#000',2,.38)}`;
+  const w = Math.min(height * .53, width * .39);
+  return `<image x="${width*.75-w/2}" y="${height*.08}" width="${w}" height="${w*1000/720}" xlink:href="${mark}"/>`;
 }
 
 function reactor() {

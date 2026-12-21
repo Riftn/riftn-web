@@ -26,7 +26,7 @@ const mf = new Miniflare(convertV4MiniflareOptions({
   serviceBindings: { ASSETS: request => {
     const path = decodeURIComponent(new URL(request.url).pathname);
     assert.ok(['/brand-kit/font/manrope-500.ttf', '/brand-kit/font/manrope-700.ttf', '/brand-kit/font/mono.ttf', '/brand-kit/brand/riftn-logo-white.png', '/brand-kit/bg/bg-12.jpg', '/brand-kit/bg/bg-10.jpg', '/og/riftn-share.png',
-      '/brand-kit/bg/many.png', '/brand-kit/bg/legion.png', '/brand-kit/brand/mark-white.png'].includes(path) || /^\/brand\/share-badges\/[a-z-]+\.png$/.test(path));
+      '/brand-kit/bg/many.jpg', '/brand-kit/bg/legion.jpg', '/brand-kit/bg/ascii.jpg'].includes(path) || /^\/brand\/share-badges\/[a-z-]+\.png$/.test(path));
     return new WorkerResponse(readFileSync(new URL(`../public${path}`, import.meta.url)), { headers: { 'Content-Type': path.endsWith('.png') ? 'image/png' : path.endsWith('.jpg') ? 'image/jpeg' : 'font/ttf' } });
   } },
   outboundService: request => {
@@ -102,9 +102,28 @@ try {
   }
   assert.equal(passes.size, 10, 'styles must not collide in the image cache');
   const backgrounds = new Set();
+// Prepare the actual static assets for the worker render fixtures.
+const { default: sharp } = await import('sharp');
+for (const id of ['many', 'legion', 'ascii']) {
+  const output = 'public/brand-kit/bg/' + id + '.jpg';
+  if (id === 'ascii') {
+    const mask = await sharp('public/brand-kit/brand/mark-white.png').trim().resize({ width: 720 }).png().toBuffer();
+    const chars = '@#%*+0=RIFTN';
+    const rows = Array.from({ length: 60 }, (_, i) => {
+      const row = Array.from({length: 80}, (_, j) => chars[(i*71+j*53+i*j*17)%chars.length]).join('');
+      return `<text x="0" y="${i*17+14}" font-family="monospace" font-size="17" font-weight="bold" fill="#fff">${row}</text>`;
+    }).join('');
+    const glyphs = Buffer.from(`<svg width="720" height="1000" xmlns="http://www.w3.org/2000/svg"><rect width="720" height="1000" fill="#343434"/>${rows}</svg>`);
+    const texture = await sharp(glyphs).ensureAlpha().composite([{ input: mask, gravity: 'north', blend: 'dest-in' }]).png().toBuffer();
+    await sharp(texture).flatten({ background: '#000' }).jpeg({quality: 96}).toFile(output);
+  } else {
+    await sharp('public/brand-kit/bg/' + id + '.png').resize(920).greyscale().jpeg({ quality: 91 }).toFile(output);
+  }
+  writeFileSync('post-card-checks/' + id + '.jpg', readFileSync(output));
+}
   for (const bg of ['many', 'legion', 'ascii', 'rift', 'vortex', 'sound', 'reactor', 'shatterfall', 'warp', 'phase']) {
     const response = await dispatch('https://dehub.io/_og/invite/v1/EXAMPLE1/wide.png?pass=steel&bg=' + bg);
-    assert.equal(response.status, 200);
+    assert.equal(response.status, 200, 'Guest pass background: ' + bg);
     const art = Buffer.from(await response.arrayBuffer());
     assert.equal(art.readUInt32BE(16), 1200);
     assert.equal(art.readUInt32BE(20), 630);
