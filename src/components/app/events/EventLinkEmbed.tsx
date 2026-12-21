@@ -18,6 +18,7 @@ import type { ReactNode } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useEventRsvps, type CommunityEvent } from '@/hooks/use-events';
 import { FriendsAtEvent } from './FriendsAtEvent';
+import { GeneratedEventCover } from './GeneratedEventCover';
 
 interface EventLinkEmbedProps {
   eventNumber: string;
@@ -66,13 +67,15 @@ export function EventLinkEmbed({ eventNumber, fallback = null }: EventLinkEmbedP
     >
       {/* Banner */}
       <div className="relative h-28 bg-gradient-to-br from-white/5 to-white/10">
-        {event.cover_image_url && (
+        {event.cover_image_url ? (
           <img
             src={event.cover_image_url}
             alt={event.title}
             className="w-full h-full object-cover"
             loading="lazy"
           />
+        ) : (
+          <GeneratedEventCover event={event} />
         )}
         {event.is_private && (
           <div className="absolute top-2 left-2 flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-black/60 backdrop-blur-sm">

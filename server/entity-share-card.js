@@ -9,6 +9,7 @@
  * Every card is drawn from a row the worker reads with the anon key, never
  * from the URL, so nobody can make riftn.com draw words of their choosing.
  */
+import { buildEventCover } from '../src/lib/event-cover.ts';
 import { M, ctaPill, monolithFrame, statRow, textLines, wrapBold, wrapPostText } from './post-share-card.js';
 
 export const ENTITY_CARD_VERSION = 'v1';
@@ -33,6 +34,18 @@ function utcWhen(value) {
   const date = new Date(value || '');
   if (Number.isNaN(date.getTime())) return '';
   return `${date.toLocaleString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'UTC' })} UTC`;
+}
+
+/**
+ * The brand-kit pictures behind a card. An event with no picture uses the same
+ * object and backdrop as its banner on the site (src/lib/event-cover.ts).
+ */
+export function entityCardAssets(kind, row) {
+  const event = kind === 'event' ? buildEventCover(row, 'en-GB') : null;
+  return {
+    art: `/brand-kit/icons/${event?.hero || ENTITY_ART[kind]}.png`,
+    backdrop: `/brand-kit/bg/${event?.background || 'bg-12'}.jpg`,
+  };
 }
 
 /** What a row says on its card; null when the row cannot have one. */

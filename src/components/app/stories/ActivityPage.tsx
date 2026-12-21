@@ -11,6 +11,7 @@ import { getLiveChatMessagePage, streamChatRoomId } from '@/lib/api/dehub/livech
 import { buildAvatarUrl, buildAvatarCdnFallbackUrl } from '@/lib/media-url';
 import { useEventRsvps } from '@/hooks/use-events';
 import { useStageReminderFaces } from '@/hooks/use-stage-reminders';
+import { GeneratedEventCover } from '@/components/app/events/GeneratedEventCover';
 import { NftArt } from '@/components/app/nft-market/NftCard';
 import { formatCount } from '@/lib/format-count';
 
@@ -295,7 +296,11 @@ function EventSlide({ eventId, place, going, play, cover, onReady }: { eventId: 
   useEffect(() => { if (!cover) onReady(); }, [cover, onReady]);
   return (
     <>
-      {cover && <img data-sv-activity-full src={cover} alt="" draggable={false} onLoad={onReady} onError={onReady} />}
+      {cover ? (
+        <img data-sv-activity-full src={cover} alt="" draggable={false} onLoad={onReady} onError={onReady} />
+      ) : (
+        <div data-sv-activity-full><GeneratedEventCover event={{ id: eventId, title: play.title }} variant="art" /></div>
+      )}
       <div data-sv-event>
         {play.title && <b>{play.title}</b>}
         <span>{[play.detail, place].filter(Boolean).join(' · ')}</span>

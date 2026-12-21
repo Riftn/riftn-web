@@ -37,6 +37,7 @@ import LiveTv from '@/components/ui/cut-icons/live-tv';
 import Apps from '@/components/ui/cut-icons/apps';
 import Governance from '@/components/ui/cut-icons/governance';
 import { supabase } from '@/integrations/supabase/client';
+import { GeneratedEventCover } from '@/components/app/events/GeneratedEventCover';
 import { StageCoverArt } from '@/components/app/stages/StageCoverArt';
 import { usePoll } from '@/hooks/use-polls';
 import { useCommunity } from '@/hooks/use-communities';
@@ -167,7 +168,7 @@ function EventFace({ eventNumber, chip, fallback }: FaceProps & { eventNumber: s
     queryFn: async () => {
       const { data, error } = await supabase.from('community_events').select('*').eq('event_number', num).single();
       if (error) throw error;
-      return data as { title: string; starts_at: string; cover_image_url?: string | null };
+      return data as { id: string; title: string; starts_at: string; location?: string | null; cover_image_url?: string | null };
     },
   });
   if (!event) return <>{fallback}</>;
@@ -180,7 +181,7 @@ function EventFace({ eventNumber, chip, fallback }: FaceProps & { eventNumber: s
       sub={format(start, 'EEE d MMM · HH:mm')}
       cover={event.cover_image_url
         ? <img src={thumb(event.cover_image_url)} alt="" loading="lazy" decoding="async" />
-        : <span className="pmg-mini-date"><b>{format(start, 'd')}</b>{format(start, 'MMM')}</span>}
+        : <GeneratedEventCover event={event} variant="day" />}
     />
   );
 }

@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { Resvg, initWasm } from '@resvg/resvg-wasm';
-import { ENTITY_ART, entityCardProps, entityQuery, entityShareImageUrl, renderEntityCardSvg } from './entity-share-card.js';
+import { entityCardAssets, entityCardProps, entityQuery, entityShareImageUrl, renderEntityCardSvg } from './entity-share-card.js';
 
 
 const rows = {
@@ -36,11 +36,11 @@ test('renders every kind as a 1200 by 630 PNG with escaped text', async () => {
   const file = (p, t) => `data:${t};base64,${readFileSync(new URL(`../public${p}`, import.meta.url)).toString('base64')}`;
   const font = ['manrope-500', 'manrope-700', 'mono'].map(f => readFileSync(new URL(`../public/brand-kit/font/${f}.ttf`, import.meta.url)));
   const logo = file('/brand-kit/brand/riftn-logo-white.png', 'image/png');
-  const backdrop = file('/brand-kit/bg/bg-12.jpg', 'image/jpeg');
   mkdirSync('post-card-checks', { recursive: true });
   for (const [kind, row] of Object.entries(rows)) {
     const props = entityCardProps(kind, kind === 'community' ? { ...row, name: 'Synth <b>Lab</b> & co' } : row);
-    const svg = renderEntityCardSvg(props, { logo, backdrop, art: file(`/brand-kit/icons/${ENTITY_ART[kind]}.png`, 'image/png') });
+    const assets = entityCardAssets(kind, row);
+    const svg = renderEntityCardSvg(props, { logo, backdrop: file(assets.backdrop, 'image/jpeg'), art: file(assets.art, 'image/png') });
     if (kind === 'community') assert.ok(svg.includes('&amp;') && !svg.includes('<b>'));
     const renderer = new Resvg(svg, { font: { fontBuffers: font, defaultFontFamily: 'Manrope' } });
     const image = renderer.render();

@@ -1,6 +1,6 @@
 import { Resvg } from '@resvg/resvg-wasm';
 import { resvgReady } from './resvg.js';
-import { ENTITY_ART, ENTITY_CARD_VERSION, entityCardProps, entityQuery, renderEntityCardSvg } from './entity-share-card.js';
+import { ENTITY_CARD_VERSION, entityCardAssets, entityCardProps, entityQuery, renderEntityCardSvg } from './entity-share-card.js';
 
 const SHARE_IMAGE = 'https://riftn.com/og/riftn-share.png';
 const FONTS = ['/brand-kit/font/manrope-500.ttf', '/brand-kit/font/manrope-700.ttf', '/brand-kit/font/mono.ttf'];
@@ -38,9 +38,11 @@ export async function handleEntityShareImage(request, env, ctx, kind, id, lookup
   const fallback = () => Response.redirect(SHARE_IMAGE, 302);
   try {
     const query = entityQuery(kind, id);
-    const props = query ? entityCardProps(kind, await lookup(query)) : null;
+    const row = query ? await lookup(query) : null;
+    const props = entityCardProps(kind, row);
     if (!props) return fallback();
-    const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(JSON.stringify({ revision: 2, kind, props })));
+    const assets = entityCardAssets(kind, row);
+    const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(JSON.stringify({ revision: 3, kind, props, assets })));
     const fingerprint = Array.from(new Uint8Array(hash), (b) => b.toString(16).padStart(2, '0')).join('').slice(0, 32);
     const key = new Request(`https://riftn.com/_og/${kind}/${ENTITY_CARD_VERSION}/${encodeURIComponent(id)}.png?data=${fingerprint}`);
     const cache = typeof caches !== 'undefined' ? caches.default : undefined;
@@ -53,7 +55,7 @@ export async function handleEntityShareImage(request, env, ctx, kind, id, lookup
     }
     const [, fontBuffers, logo, backdrop, art] = await Promise.all([
       resvgReady(), loadFonts(env), dataUri(env, '/brand-kit/brand/riftn-logo-white.png'),
-      dataUri(env, '/brand-kit/bg/bg-12.jpg'), dataUri(env, `/brand-kit/icons/${ENTITY_ART[kind]}.png`),
+      dataUri(env, assets.backdrop), dataUri(env, assets.art),
     ]);
     const renderer = new Resvg(renderEntityCardSvg(props, { logo, backdrop, art }), { font: { fontBuffers, defaultFontFamily: 'Manrope' } });
     let png;
