@@ -3308,6 +3308,8 @@
     "loadingMore": "Laden van ketenactiviteit…"
   },
   "wallet": {
+    "cardEligibility": "Controleer of {{provider}} je betaalpas of creditcard accepteert.",
+    "peerCardEligibility": "Bekijk per aanbieding op Peer of je met een betaalpas of creditcard kunt betalen.",
     "peer": {
       "address": "Je Riftn-adres op Base",
       "balance": "USDC-saldo op Base",

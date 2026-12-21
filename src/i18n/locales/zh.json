@@ -2140,6 +2140,8 @@
     "loadingMore": "链上活动加载中…"
   },
   "wallet": {
+    "cardEligibility": "请确认 {{provider}} 是否接受你的借记卡或信用卡。",
+    "peerCardEligibility": "请逐一查看 Peer 上的报价，确认是否可以使用借记卡或信用卡付款。",
     "title": "钱包",
     "loginRequired": "登录以访问您的钱包。",
     "addressCopied": "地址已复制",

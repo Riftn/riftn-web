@@ -3070,6 +3070,8 @@
     "loadingMore": "Çalakiya li ser zincîrê tê barkirin…"
   },
   "wallet": {
+    "cardEligibility": "Kontrol bike ka {{provider}} karta te ya debît an krediyê qebûl dike an na.",
+    "peerCardEligibility": "Li her pêşniyara Peer binêre ka tu dikarî bi karta debît an krediyê bidî an na.",
     "peer": {
       "error": "Peer venebû. Dîsa biceribîne.",
       "title": "USDC bi Peer ve bikire",

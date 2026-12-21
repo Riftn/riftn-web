@@ -3119,6 +3119,8 @@
     "loadingMore": "جارٍ تحميل النشاط على السلسلة..."
   },
   "wallet": {
+    "cardEligibility": "تحقّق مما إذا كان {{provider}} يقبل بطاقة الخصم أو الائتمان الخاصة بك.",
+    "peerCardEligibility": "راجع كل عرض على Peer لمعرفة ما إذا كان بإمكانك الدفع ببطاقة الخصم أو الائتمان.",
     "peer": {
       "address": "عنوان Riftn الخاص بك على Base",
       "balance": "رصيد USDC على Base",

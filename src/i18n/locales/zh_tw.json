@@ -2140,6 +2140,8 @@
     "loadingMore": "鏈上活動載入中…"
   },
   "wallet": {
+    "cardEligibility": "請確認 {{provider}} 是否接受你的簽帳金融卡或信用卡。",
+    "peerCardEligibility": "請逐一查看 Peer 上的報價，確認是否可以使用簽帳金融卡或信用卡付款。",
     "title": "錢包",
     "loginRequired": "登入以訪問您的錢包。",
     "addressCopied": "地址已複製",

@@ -3119,6 +3119,8 @@
     "loadingMore": "Cargando actividad en cadena…"
   },
   "wallet": {
+    "cardEligibility": "Comprueba si {{provider}} acepta tu tarjeta de débito o crédito.",
+    "peerCardEligibility": "Consulta cada oferta de Peer para ver si puedes pagar con tarjeta de débito o crédito.",
     "peer": {
       "address": "Tu dirección de Riftn en Base",
       "balance": "Saldo de USDC en Base",

@@ -3119,6 +3119,8 @@
     "loadingMore": "Zincirde aktivite yükleniyor…"
   },
   "wallet": {
+    "cardEligibility": "{{provider}} banka kartınızı veya kredi kartınızı kabul ediyor mu diye kontrol edin.",
+    "peerCardEligibility": "Banka kartıyla veya kredi kartıyla ödeme yapıp yapamayacağınızı her Peer teklifinde kontrol edin.",
     "peer": {
       "address": "Base üzerindeki Riftn adresiniz",
       "balance": "Base üzerindeki USDC bakiyesi",
