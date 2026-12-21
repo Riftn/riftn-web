@@ -485,6 +485,17 @@ export async function resolveArticleSlug(slug: string): Promise<ArticleSlugResol
   }
 }
 
+/** riftn.com/<handle>/<title>: the creator's post with that title, its
+ * canonical slug and the creator's current handle. Null when unknown. */
+export async function resolveHandlePostLink(handle: string, slug: string): Promise<(ArticleSlugResolution & { handle: string | null }) | null> {
+  try {
+    const res = await apiCall<any>(`/api/article/${encodeURIComponent(handle)}/${encodeURIComponent(slug)}`);
+    return res && typeof res.tokenId === 'number' && typeof res.articleSlug === 'string' ? res : null;
+  } catch {
+    return null;
+  }
+}
+
 export async function resolveNewPost(n: number | string): Promise<NewPostResolution | null> {
   try {
     const res = await apiCall<any>(`/api/newpost/${encodeURIComponent(String(n))}`);

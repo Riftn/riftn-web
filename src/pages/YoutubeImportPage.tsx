@@ -44,7 +44,6 @@ import { cn } from '@/lib/utils';
 import { SEOHead } from '@/components/SEOHead';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Checkbox } from '@/components/ui/checkbox';
 import { useAuth } from '@/contexts/AuthContext';
 import { useAuthPrompt } from '@/components/app/AuthPrompt';
 import {
@@ -60,19 +59,6 @@ import {
   listYoutubeImports,
   type YoutubeImportStatusResponse,
 } from '@/lib/api/dehub/youtube-import';
-
-/** Two attempts at a theme-token color (`border-primary`, then
- * `border-foreground`) both went invisible on some Riftn theme — this app
- * remaps named colors per theme, so any semantic token can end up close to
- * its own background. Bracket syntax below is a literal, unthemed color:
- * black border, white fill, on every theme, full stop.
- *
- * No top margin: the box is 20px and `text-sm` sets a 20px line-height, so
- * under the row's `items-start` it already centres on the label's first line
- * and stays centred when the label wraps. The `mt-0.5` that used to be here
- * pushed it 2px low, which read as the text sitting high. */
-const CHECKBOX_CLASS =
-  'h-5 w-5 shrink-0 rounded border-[2.5px] border-[#000] bg-[#fff] shadow-[0_0_0_1px_rgba(255,255,255,0.6)] data-[state=checked]:bg-[#000] data-[state=checked]:text-[#fff]';
 
 /** Tiles a creator has waved off, per browser. Finished and failed imports
  * stay on the server for a day and a week respectively — long enough to be
@@ -152,7 +138,6 @@ function ConverterSession() {
   const { isAuthenticated } = useAuth();
   const { requireAuth } = useAuthPrompt();
   const [url, setUrl] = useSurfaceDraft("pages/YoutubeImportPage.tsx:url", '');
-  const [ownershipConfirmed, setOwnershipConfirmed] = useState(false);
   /** What the creator picked, or null while they have not. Null means "follow
    * the link" — a SoundCloud paste should not need a click to say audio, and a
    * Pinterest one should not need a click to say pictures. */
@@ -277,9 +262,8 @@ function ConverterSession() {
     }
   };
 
-  /** Sends one link. `ownershipConfirmed` is always true here: the primary
-   * path gates on the checkbox below, and "Try again" re-runs a link whose
-   * attestation was made when it was first queued. */
+  /** Sends one link. `ownershipConfirmed` is sent as true: there is no rights
+   * tick any more, and imports fall under the copyright policy shown below. */
   const queueImport = useCallback(
     (rawUrl: string, kind?: MediaKind, details?: { name: string; description: string; rotation?: 0 | 90 | 180 | 270 }, retryId?: string) => {
       requireAuth(async () => {
@@ -329,10 +313,6 @@ function ConverterSession() {
     // server re-detects regardless; this is speed, not enforcement.
     if (!detectConverterSource(url)) {
       toast.error(t('converter.errorUnsupported', { sources: converterSourceList() }));
-      return;
-    }
-    if (!ownershipConfirmed) {
-      toast.error(t('converter.errorNeedRights'));
       return;
     }
     // One paste gets reviewed before it posts. "Try again" on a failed tile
@@ -522,40 +502,17 @@ function ConverterSession() {
             ))}
           </div>
 
-          {/* The whole line toggles the checkbox, not just the tiny box —
-              Radix's Checkbox renders a <button>, and wrapping a <button> in
-              a <label> does not forward clicks the way a native <input>
-              would, so the box itself was the only clickable pixel here.
-              It stays ticked between imports on purpose: the attestation is
-              re-made by pressing Import with it visibly ticked, and a page
-              that invites you to queue several should not make you re-tick it
-              for every one. */}
-          <div
-            role="checkbox"
-            aria-checked={ownershipConfirmed}
-            tabIndex={0}
-            onClick={() => setOwnershipConfirmed(v => !v)}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' || e.key === ' ') {
-                e.preventDefault();
-                setOwnershipConfirmed(v => !v);
-              }
-            }}
-            className="flex items-start gap-2 text-sm text-zinc-400 cursor-pointer select-none"
-          >
-            <Checkbox
-              checked={ownershipConfirmed}
-              className={cn(CHECKBOX_CLASS, 'pointer-events-none')}
-                // Black box, white tick in every theme: Light's ink pass turned the tick black, so a ticked box read as a filled square.
-                data-keep-dark
-            />
-            <span>{t('converter.ownership')}</span>
-          </div>
+          {/* No rights tick (owner 2026-12-21): imports are covered by the
+              copyright policy and its takedown route instead. */}
+          <p className="text-xs text-zinc-500">
+            {t('converter.copyrightNote')}{' '}
+            <Link to="/docs/terms-of-service" className="font-semibold text-zinc-300 underline-offset-2 hover:underline">{t('converter.copyrightLink')}</Link>
+          </p>
 
           <Button
             variant="glass"
             onClick={handleSubmit}
-            disabled={submitting || !url.trim() || !ownershipConfirmed}
+            disabled={submitting || !url.trim()}
             className="w-full"
           >
             {submitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}

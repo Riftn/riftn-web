@@ -50,6 +50,7 @@ export function ChartDesk<S extends string>({
   onSearchChange,
   moreRows,
   isSearchingMore = false,
+  compact = false,
 }: {
   header: ReactNode;
   searchLabel?: string;
@@ -71,6 +72,8 @@ export function ChartDesk<S extends string>({
   /** Matches from the whole zone, listed after the chart's own matches. */
   moreRows?: ChartDeskRow[];
   isSearchingMore?: boolean;
+  /** Songs start as a plain list; the player opens over the chosen row. */
+  compact?: boolean;
 }) {
   const { t } = useTranslation();
   const { theme } = useAppTheme();
@@ -88,6 +91,21 @@ export function ChartDesk<S extends string>({
     ? [...chartMatches, ...moreRows.filter(row => !chartIds.has(row.id) && (chartIds.add(row.id), true))]
     : chartMatches;
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  // Compact charts open the player on the first tap and keep it mounted
+  // after it folds away, so a playing song carries on.
+  const [opened, setOpened] = useState(!compact);
+  const [everOpened, setEverOpened] = useState(!compact);
+  const pick = (id: string) => {
+    if (!compact) { setSelectedId(id); return; }
+    if (opened && id === selected?.id) { setOpened(false); return; }
+    if (id !== selected?.id || !everOpened) startOnOpen.current = true;
+    setSelectedId(id);
+    setOpened(true);
+    setEverOpened(true);
+  };
+  // A tap on a compact row is a tap on play: start the song once its player
+  // has mounted (the tap still counts as the listener's own gesture).
+  const startOnOpen = useRef(false);
   const selected = matchingRows.find(row => row.id === selectedId) || matchingRows[0];
   const selectedIndex = selected ? matchingRows.indexOf(selected) : -1;
   const next = () => {
@@ -106,6 +124,23 @@ export function ChartDesk<S extends string>({
     const timer = window.setTimeout(save, 1500);
     return () => { window.clearTimeout(timer); save(); };
   }, [isLoading, shapeKey, selected?.id]);
+
+  useEffect(() => {
+    if (!startOnOpen.current || !opened) return;
+    let tries = 0;
+    const timer = window.setInterval(() => {
+      const box = playerRef.current;
+      const button = box?.querySelector<HTMLButtonElement>('[data-audio-studio-play]');
+      const video = button ? null : box?.querySelector('video');
+      if (button || video || ++tries > 60) {
+        window.clearInterval(timer);
+        startOnOpen.current = false;
+        if (button) button.click();
+        else if (video?.paused) void video.play().catch(() => undefined);
+      }
+    }, 100);
+    return () => window.clearInterval(timer);
+  }, [opened, selected?.id]);
 
   // A new order starts at its number one, scrolled back to the top.
   useEffect(() => {
@@ -148,12 +183,12 @@ export function ChartDesk<S extends string>({
       ) : (rows.length === 0 && !query) || !selected ? (
         <AppState icon={empty.icon} title={query ? t('explorePage.noResults', { defaultValue: 'No results found' }) : empty.title} size="compact" />
       ) : (
-        <div data-listening-desk-layout data-chart-thumbs={thumbs}>
-          <div data-listening-desk-player ref={playerRef}>
+        <div data-listening-desk-layout data-chart-thumbs={thumbs} data-chart-compact={compact && !opened ? '' : undefined}>
+          {everOpened && <div data-listening-desk-player ref={playerRef} hidden={!opened}>
             {renderSelected(selected.id, { next })}
-          </div>
+          </div>}
           <div data-listening-desk-tracks><div data-listening-desk-scroll ref={scrollRef}>
-            {matchingRows.map(row => <button type="button" key={row.id} data-selected={row.id === selected.id} onClick={() => setSelectedId(row.id)} aria-pressed={row.id === selected.id}>
+            {matchingRows.map(row => <button type="button" key={row.id} data-selected={(!compact || opened) && row.id === selected.id} onClick={() => pick(row.id)} aria-pressed={compact ? undefined : row.id === selected.id} aria-expanded={compact ? opened && row.id === selected.id : undefined}>
               <span data-track-number>{rows.includes(row) ? String(rows.indexOf(row) + 1).padStart(2, '0') : '–'}</span>
               {thumbs !== 'none' && <span data-chart-thumb={thumbs}>{row.thumb ? <img src={row.thumb} alt="" loading="lazy" /> : <Play className="h-4 w-4" />}</span>}
               <span data-track-info><strong>{row.title}</strong>{row.subtitle && <small>{row.subtitle}</small>}</span>

@@ -234,6 +234,7 @@ const OAuthAuthorizePage = React.lazy(() => import("./pages/OAuthAuthorizePage")
 const CreatorsPage = React.lazy(() => import("./pages/app/CreatorsPage"));
 const SkillPage = React.lazy(() => import("./pages/SkillPage"));
 const NotFound = React.lazy(() => import("./pages/NotFound"));
+const HandlePostRedirect = React.lazy(() => import("./pages/HandlePostRedirect"));
 // One persistent docs/blog surface for both /docs/* and the canonical
 // /guides/<slug> blog posts — providers + sidebar mount ONCE and stay mounted
 // across the /docs ↔ /guides boundary (see DocsSurface + the shared parent
@@ -1249,6 +1250,8 @@ function AppContent() {
 
             {/* Username profiles — inside shared layout so header never remounts */}
             <Route path="/:username" element={<Suspense fallback={<SeededProfileSkeleton />}><ProfilePage /></Suspense>} />
+            {/* A creator's own post address, /<handle>/<title>: opens the post. */}
+            <Route path="/:username/:postSlug" element={<Suspense fallback={<PageLoader />}><HandlePostRedirect /></Suspense>} />
             </>}
           </Route>
 

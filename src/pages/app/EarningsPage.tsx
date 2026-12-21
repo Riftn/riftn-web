@@ -30,6 +30,8 @@ import {
   downloadEarningsCsv,
   getEarnings,
   getEarningsTransactions,
+  filterSources,
+  type EarningFilter,
   type EarningSource,
   type EarningsRangeQuery,
   type EarningsSummary,
@@ -174,8 +176,9 @@ const SHADES = ['bg-white', 'bg-white opacity-70', 'bg-white opacity-50', 'bg-wh
 function SourceMix({ data, onPick }: { data: EarningsSummary; onPick: (s: EarningSource) => void }) {
   const { t, i18n } = useTranslation();
   const gross = data.totals.gross;
-  // The four main sources show on every range, at 0 when nothing came in.
-  const always: EarningSource[] = ['tips', 'fractionSales', 'fractionShares', 'ppv'];
+  // The main sources show on every range, at 0 when nothing came in. Affiliate is
+  // always there too, so it can be picked on its own before the first referral pays.
+  const always: EarningSource[] = ['tips', 'fractionSales', 'fractionShares', 'ppv', 'affiliate'];
   const zero = { gross: 0, fees: 0, holders: 0, net: 0, pending: 0, count: 0, payers: 0 };
   const listed = [
     ...data.sources,
@@ -419,7 +422,75 @@ function TxRow({ tx }: { tx: EarningsTx }) {
   );
 }
 
-function Transactions({ range, tz, source, setSource }: { range: EarningsRangeQuery; tz: string; source: EarningSource | null; setSource: (s: EarningSource | null) => void }) {
+/** The Transactions chips: the six the page is read by, then the rarer ones. */
+const TX_FILTERS = ['tips', 'ppv', 'subscriptions', 'ads', 'fractions', 'affiliate', 'shop', 'bounties', 'storage', 'rewards'] as const satisfies readonly EarningFilter[];
+const BREAKDOWN: EarningFilter[] = ['tips', 'ppv', 'subscriptions', 'ads', 'fractions', 'affiliate'];
+/** Distinct hues so the pie reads without the legend; same order as BREAKDOWN, then Other. */
+const PIE = ['#60a5fa', '#f472b6', '#a78bfa', '#fbbf24', '#34d399', '#fb923c', '#a1a1aa'];
+
+function filterLabel(t: TFunction, f: EarningFilter): string {
+  return f === 'fractions' ? t('earnings.srcFractions', 'Fractions') : sourceLabel(t, f);
+}
+
+/** Payment count, then one line per category with a pie on the right (Requests: compact payments chart). */
+function Breakdown({ summary, onPick }: { summary: EarningsSummary; onPick: (f: EarningFilter) => void }) {
+  const { t, i18n } = useTranslation();
+  const by = new Map(summary.sources.map((s) => [s.source, s]));
+  const sum = (srcs: readonly EarningSource[]) => srcs.reduce((a, s) => ({ gross: a.gross + (by.get(s)?.gross ?? 0), count: a.count + (by.get(s)?.count ?? 0) }), { gross: 0, count: 0 });
+  const rows = BREAKDOWN.map((f) => ({ id: f as EarningFilter | 'other', ...sum(filterSources(f)!) }));
+  const named = new Set(BREAKDOWN.flatMap((f) => filterSources(f)!));
+  const other = sum(summary.sources.map((s) => s.source).filter((s) => !named.has(s)));
+  if (other.gross > 0 || other.count > 0) rows.push({ id: 'other', ...other });
+  const total = rows.reduce((a, r) => a + Math.max(0, r.gross), 0);
+  const payments = rows.reduce((a, r) => a + r.count, 0);
+  // Donut slices as stroke dashes on one circle (r chosen so the circumference is 100).
+  let start = 0;
+  const slices = total > 0 ? rows.map((r, i) => {
+    const pct = (Math.max(0, r.gross) / total) * 100;
+    const s = { pct, start, color: PIE[i] };
+    start += pct;
+    return s;
+  }) : [];
+  const fractionsLine = (by.get('fractionSales')?.gross ?? 0) > 0 && (by.get('fractionShares')?.gross ?? 0) > 0
+    ? t('earnings.fractionsSplit', { defaultValue: 'sales {{sales}} · held {{held}}', sales: money(by.get('fractionSales')!.gross, i18n.language), held: money(by.get('fractionShares')!.gross, i18n.language) })
+    : null;
+  return (
+    <div className="flex items-start gap-4 px-4 pt-4" data-earnings-breakdown>
+      <div className="min-w-0 flex-1">
+        <p className="mb-1 text-[13px] font-semibold text-white">{t('earnings.txCount', { defaultValue: '{{n}} payments', n: formatCount(payments) })}</p>
+        <ul className="flex flex-col">
+          {rows.map((r, i) => (
+            <li key={r.id}>
+              <button
+                type="button"
+                disabled={r.id === 'other'}
+                onClick={() => r.id !== 'other' && onPick(r.id)}
+                className="flex min-h-[32px] w-full items-center gap-2 text-left text-[13px]"
+              >
+                <i className="block h-2.5 w-2.5 shrink-0 rounded-full" style={{ backgroundColor: PIE[i] }} />
+                <span className="min-w-0 flex-1 truncate text-white">
+                  {r.id === 'other' ? t('earnings.srcOther', 'Other') : filterLabel(t, r.id)}
+                  <span className="ml-1.5 text-zinc-400">{formatCount(r.count)}</span>
+                  {r.id === 'fractions' && fractionsLine ? <span className="ml-1.5 text-[11px] text-zinc-500">{fractionsLine}</span> : null}
+                </span>
+                <span className="shrink-0 tabular-nums text-white">{money(r.gross, i18n.language)}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <svg viewBox="0 0 42 42" className="h-24 w-24 shrink-0 -rotate-90" role="img" aria-label={t('earnings.pieLabel', 'Share of earnings by category')}>
+        <circle cx="21" cy="21" r="15.9155" fill="none" stroke="rgba(255,255,255,0.1)" strokeWidth="7" />
+        {slices.map((s, i) => s.pct > 0 ? (
+          <circle key={i} cx="21" cy="21" r="15.9155" fill="none" stroke={s.color} strokeWidth="7"
+            strokeDasharray={`${s.pct} ${100 - s.pct}`} strokeDashoffset={-s.start} />
+        ) : null)}
+      </svg>
+    </div>
+  );
+}
+
+function Transactions({ range, tz, source, setSource, summary }: { range: EarningsRangeQuery; tz: string; source: EarningFilter | null; setSource: (s: EarningFilter | null) => void; summary: EarningsSummary }) {
   const { t } = useTranslation();
   const [q, setQ] = useState('');
   const [query, setQuery] = useState('');
@@ -434,6 +505,7 @@ function Transactions({ range, tz, source, setSource }: { range: EarningsRangeQu
   const total = list.data?.pages[0]?.total ?? 0;
   return (
     <PageSection flush>
+      {!source && !query ? <Breakdown summary={summary} onPick={setSource} /> : null}
       <div className="flex flex-col gap-2 px-4 pt-4">
         <form onSubmit={(e) => { e.preventDefault(); setQuery(q); }} className="flex gap-2">
           <input
@@ -447,12 +519,12 @@ function Transactions({ range, tz, source, setSource }: { range: EarningsRangeQu
         <div className="-mx-4 overflow-x-auto px-4 pb-1">
           <PageTabs
             size="sm"
-            value={source ?? 'all'}
-            onChange={(id) => setSource(id === 'all' ? null : (id as EarningSource))}
-            tabs={[{ id: 'all', label: t('earnings.allSourcesShort', 'All') }, ...EARNING_SOURCES.map((s) => ({ id: s, label: sourceLabel(t, s) }))]}
+            value={source === 'fractionSales' || source === 'fractionShares' ? 'fractions' : source ?? 'all'}
+            onChange={(id) => setSource(id === 'all' ? null : (id as EarningFilter))}
+            tabs={[{ id: 'all', label: t('earnings.allSourcesShort', 'All') }, ...TX_FILTERS.map((f) => ({ id: f, label: filterLabel(t, f) }))]}
           />
         </div>
-        <p className="text-[12px] text-zinc-400">{t('earnings.txCount', { defaultValue: '{{n}} payments', n: formatCount(total) })}</p>
+        {source || query ? <p className="text-[12px] text-zinc-400">{t('earnings.txCount', { defaultValue: '{{n}} payments', n: formatCount(total) })}</p> : null}
       </div>
       {list.isLoading ? (
         <div className="flex justify-center py-10"><Loader2 className="h-5 w-5 animate-spin text-zinc-500" /></div>
@@ -505,7 +577,7 @@ export default function EarningsPage() {
   const [tab, setTab] = useState<Tab>('overview');
   const [preset, setPreset] = useState<Preset>('30');
   const [custom, setCustom] = useState({ from: daysAgo(29), to: localDay(new Date()) });
-  const [source, setSource] = useState<EarningSource | null>(null);
+  const [source, setSource] = useState<EarningFilter | null>(null);
   const [exporting, setExporting] = useState(false);
   const [compare, setCompare] = useState(false);
   const range = useMemo(() => presetRange(preset, custom), [preset, custom]);
@@ -590,16 +662,13 @@ export default function EarningsPage() {
                   {preset === 'custom' ? (
                     <DateRangeInputs value={custom} onChange={setCustom} max={localDay(new Date())} />
                   ) : null}
-                  <div className="flex items-center justify-between gap-3">
+                  {data?.previousRange || data?.range.all ? (
                     <p className="min-w-0 truncate text-[12px] text-zinc-400">
                       {data?.previousRange
                         ? t('earnings.comparedWith', { defaultValue: 'Compared with {{from}} – {{to}}', from: shortDay(data.previousRange.from, i18n.language), to: shortDay(data.previousRange.to, i18n.language) })
-                        : data?.range.all ? t('earnings.sinceStart', 'Everything since your first payment') : ''}
+                        : t('earnings.sinceStart', 'Everything since your first payment')}
                     </p>
-                    <KitButton variant="quiet" onClick={() => void exportCsv()} disabled={exporting || !data} className="shrink-0">
-                      {exporting ? <Loader2 className="h-4 w-4 animate-spin" /> : t('earnings.downloadCsv', 'Download CSV')}
-                    </KitButton>
-                  </div>
+                  ) : null}
                 </div>
                 {isLoading ? (
                   <div data-page-loading className="flex justify-center py-16"><Loader2 className="h-6 w-6 animate-spin text-zinc-500" /></div>
@@ -618,7 +687,7 @@ export default function EarningsPage() {
                 ) : tab === 'posts' ? (
                   <Posts data={data} />
                 ) : (
-                  <Transactions range={range} tz={tz} source={source} setSource={setSource} />
+                  <Transactions range={range} tz={tz} source={source} setSource={setSource} summary={data} />
                 )}
                 {data?.truncated ? (
                   <p className="text-center text-[12px] text-zinc-400">{t('earnings.truncated', 'Showing the latest 20K payments. Pick a shorter range for the rest.')}</p>
@@ -627,6 +696,15 @@ export default function EarningsPage() {
                   {t('earnings.howCounted', 'Counted from your payment history: transfers, refunds, deposits and staking are not earnings. Amounts are in Tokens; the CSV has every payment to 6 decimals.')}{' '}
                   <Link to="/app/week" className="font-semibold text-white">{t('earnings.viewsLink', 'Views and likes: Your week')}</Link>
                 </p>
+                {/* The spreadsheet export sits under the note that describes it,
+                    not above the content where it pushed everything down. */}
+                {data ? (
+                  <div className="px-1">
+                    <KitButton variant="quiet" onClick={() => void exportCsv()} disabled={exporting}>
+                      {exporting ? <Loader2 className="h-4 w-4 animate-spin" /> : t('earnings.downloadCsv', 'Download CSV')}
+                    </KitButton>
+                  </div>
+                ) : null}
               </>
             )}
           </div>

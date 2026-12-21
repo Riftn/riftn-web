@@ -7,6 +7,13 @@ export const EARNING_SOURCES = [
 ] as const;
 export type EarningSource = (typeof EARNING_SOURCES)[number];
 
+/** A Transactions filter: one source, or 'fractions' = sales and holdings together. */
+export type EarningFilter = EarningSource | 'fractions';
+export const FRACTION_SOURCES: readonly EarningSource[] = ['fractionSales', 'fractionShares'];
+export const filterSources = (f: EarningFilter | null | undefined): readonly EarningSource[] | null =>
+  !f ? null : f === 'fractions' ? FRACTION_SOURCES : [f];
+const filterParam = (f: EarningFilter | null | undefined) => filterSources(f)?.join(',') ?? undefined;
+
 /** Token amounts are exact numbers (6 decimals at most). */
 export interface EarningsTotals {
   gross: number;
@@ -104,17 +111,17 @@ export async function getEarnings(range: EarningsRangeQuery, timeZone: string): 
 export async function getEarningsTransactions(
   range: EarningsRangeQuery,
   timeZone: string,
-  filters: { source?: EarningSource | null; q?: string; offset?: number },
+  filters: { source?: EarningFilter | null; q?: string; offset?: number },
 ): Promise<EarningsTxPage> {
-  const qs = rangeParams(range, timeZone, { source: filters.source ?? undefined, q: filters.q?.trim(), offset: filters.offset });
+  const qs = rangeParams(range, timeZone, { source: filterParam(filters.source), q: filters.q?.trim(), offset: filters.offset });
   const res = await apiCall<{ result: EarningsTxPage }>(`/api/earnings/transactions?${qs}`, { requiresAuth: true });
   return res.result;
 }
 
 /** Download the statement as a CSV file (same range and source filter). */
-export async function downloadEarningsCsv(range: EarningsRangeQuery, timeZone: string, source?: EarningSource | null): Promise<void> {
+export async function downloadEarningsCsv(range: EarningsRangeQuery, timeZone: string, source?: EarningFilter | null): Promise<void> {
   const token = getAuthToken();
-  const res = await fetch(`${DEHUB_API_REQUEST_BASE}/api/earnings/export?${rangeParams(range, timeZone, { source: source ?? undefined })}`, {
+  const res = await fetch(`${DEHUB_API_REQUEST_BASE}/api/earnings/export?${rangeParams(range, timeZone, { source: filterParam(source) })}`, {
     headers: token ? { Authorization: `Bearer ${token}` } : {},
   });
   if (!res.ok) throw new Error(`Export failed (${res.status})`);

@@ -1197,6 +1197,67 @@ export function AudioVisualizer({
     setScrubRatio(null);
   }, []);
 
+  /* ─── Scratching (Vinyl, mouse or pen) ─────────────────────────────────────
+     Grab the record and turn it: each turn of the hand moves the song by one
+     revolution of a 33⅓ record (1.8 s), backwards too, across any number of
+     wraps. Touch keeps scrolling the feed and seeking as before, so phones
+     are unchanged. The song keeps whatever play state it had. */
+  const SECONDS_PER_TURN = 1.8;
+  const scratchRef = useRef<{ angle: number; pointerId: number } | null>(null);
+  const angleIn = (el: HTMLElement, e: React.PointerEvent) => {
+    const rect = el.getBoundingClientRect();
+    return Math.atan2(e.clientY - rect.top - rect.height / 2, e.clientX - rect.left - rect.width / 2);
+  };
+  const onRecord = (el: HTMLElement, e: React.PointerEvent) => {
+    const rect = el.getBoundingClientRect();
+    // Same disc size the Vinyl style draws, plus the rim.
+    const r = Math.min(rect.height * 0.37, rect.width * 0.28) * 1.1;
+    return Math.hypot(e.clientX - rect.left - rect.width / 2, e.clientY - rect.top - rect.height / 2) <= r;
+  };
+  const beginPress = useCallback((el: HTMLElement, e: React.PointerEvent) => {
+    if (style === 'vinyl' && e.pointerType !== 'touch' && onRecord(el, e)) {
+      e.preventDefault();
+      scratchRef.current = { angle: angleIn(el, e), pointerId: e.pointerId };
+      (extraStateRef.current as { held?: boolean }).held = true;
+      try { el.setPointerCapture(e.pointerId); } catch { /* moves still arrive */ }
+      return;
+    }
+    beginScrub(el, e, false);
+  }, [style, beginScrub]);
+  const movePress = useCallback((el: HTMLElement, e: React.PointerEvent) => {
+    const scratch = scratchRef.current;
+    if (!scratch) { moveScrub(el, e); return; }
+    const angle = angleIn(el, e);
+    // Shortest way round, so crossing the 9 o'clock seam is a small step, not a full turn.
+    let delta = angle - scratch.angle;
+    if (delta > Math.PI) delta -= 2 * Math.PI;
+    else if (delta < -Math.PI) delta += 2 * Math.PI;
+    scratch.angle = angle;
+    if (!delta) return;
+    const S = extraStateRef.current as { r?: number };
+    S.r = (S.r || 0) + delta;
+    const audio = ensureAudioElement();
+    const total = audio && Number.isFinite(audio.duration) ? audio.duration : 0;
+    if (!audio || !total) return;
+    const next = Math.min(total - 0.05, Math.max(0, audio.currentTime + (delta / (2 * Math.PI)) * SECONDS_PER_TURN));
+    audio.currentTime = next;
+    setCurrentTime(next);
+  }, [moveScrub, ensureAudioElement]);
+  const endPress = useCallback((el: HTMLElement, e: React.PointerEvent) => {
+    if (!scratchRef.current) { endScrub(el, e); return; }
+    scratchRef.current = null;
+    (extraStateRef.current as { held?: boolean }).held = false;
+    try { el.releasePointerCapture(e.pointerId); } catch { /* already released */ }
+  }, [endScrub]);
+  const cancelPress = useCallback(() => {
+    if (scratchRef.current) {
+      scratchRef.current = null;
+      (extraStateRef.current as { held?: boolean }).held = false;
+      return;
+    }
+    cancelScrub();
+  }, [cancelScrub]);
+
   const bottomScrub = useVideoScrubZone({
     enabled: duration > 0,
     duration,
@@ -1331,9 +1392,9 @@ export function AudioVisualizer({
       <div data-audio-studio-motion data-keep-dark>
       <canvas ref={canvasRef} width={canvasSize.w} height={canvasSize.h}
         style={{ touchAction: 'pan-y' }}
-        onPointerDown={e => beginScrub(e.currentTarget, e, false)}
-        onPointerMove={e => moveScrub(e.currentTarget, e)}
-        onPointerUp={e => endScrub(e.currentTarget, e)} onPointerCancel={cancelScrub} />
+        onPointerDown={e => beginPress(e.currentTarget, e)}
+        onPointerMove={e => movePress(e.currentTarget, e)}
+        onPointerUp={e => endPress(e.currentTarget, e)} onPointerCancel={cancelPress} />
         {showLyrics && popoutTrack && <AudioLyrics tokenId={popoutTrack.tokenId} currentTime={currentTime} />}
         {/* Fullscreen is the animation alone: play and exit over it, the card hidden. */}
         {isFullscreen && onFullscreen && <div data-audio-studio-fs-bar>
@@ -1390,10 +1451,10 @@ export function AudioVisualizer({
         height={canvasSize.h}
         className="w-full h-full rounded-xl bg-black/40 select-none"
         style={{ touchAction: 'pan-y' }}
-        onPointerDown={(e) => beginScrub(e.currentTarget, e, false)}
-        onPointerMove={(e) => moveScrub(e.currentTarget, e)}
-        onPointerUp={(e) => endScrub(e.currentTarget, e)}
-        onPointerCancel={cancelScrub}
+        onPointerDown={(e) => beginPress(e.currentTarget, e)}
+        onPointerMove={(e) => movePress(e.currentTarget, e)}
+        onPointerUp={(e) => endPress(e.currentTarget, e)}
+        onPointerCancel={cancelPress}
       />
 
       {showLyrics && popoutTrack && <AudioLyrics tokenId={popoutTrack.tokenId} currentTime={currentTime} />}

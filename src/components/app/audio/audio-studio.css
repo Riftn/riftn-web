@@ -152,6 +152,15 @@ html[data-theme="minimal"] [data-audio-chart-sort] button[aria-pressed='true']::
 [data-listening-desk-tracks] { position:relative; min-width:0; min-height:360px; }
 [data-listening-desk-scroll] { position:absolute; inset:0; overflow:auto; overscroll-behavior:contain; scrollbar-width:none; -ms-overflow-style:none; -webkit-mask-image:linear-gradient(180deg,#000 calc(100% - 48px),transparent); mask-image:linear-gradient(180deg,#000 calc(100% - 48px),transparent); padding-bottom:40px; }
 [data-listening-desk-scroll]::-webkit-scrollbar { display:none; }
+[data-listening-desk-layout][data-chart-compact] { grid-template-columns:minmax(0,1fr); }
+[data-listening-desk-layout][data-chart-compact] [data-listening-desk-tracks] { min-height:0; height:420px; }
+[data-music-mode-switch] { display:inline-flex; gap:2px; padding:2px; margin:0 0 8px; border-radius:999px; background:#ffffff14; }
+html:is([data-theme="light"],[data-system-tone="light"]) [data-music-mode-switch] { background:#0000000d; }
+[data-music-mode-switch] > button { padding:4px 12px; border-radius:999px; font-size:12px; font-weight:600; line-height:16px; color:inherit; opacity:.65; background:transparent; }
+[data-music-mode-switch] > button[aria-checked='true'] { opacity:1; background:#ffffff1f; }
+html:is([data-theme="light"],[data-system-tone="light"]) [data-music-mode-switch] > button[aria-checked='true'] { background:#00000014; }
+[data-music-video-mode='song'] video { opacity:0 !important; }
+[data-music-video-mode='song'] :has(> video) { background:var(--music-song-art, #000) center/contain no-repeat #000 !important; }
 [data-listening-desk-scroll] > button { display:flex; width:100%; gap:12px; align-items:center; text-align:left; padding:10px; border-bottom:1px solid #ffffff0f; color:inherit; background:transparent; border-radius:10px; }
 html:is([data-theme="light"],[data-system-tone="light"]) [data-listening-desk-scroll] > button { border-bottom-color:#0000000f; }
 [data-listening-desk-scroll] > button:hover { background:#ffffff08; }
