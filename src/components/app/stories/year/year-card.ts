@@ -4,6 +4,7 @@ import wordmark from '@/assets/riftn-wordmark-white.png';
 import { formatCount } from '@/lib/format-count';
 import { badgeImage } from '@/lib/staking-badges';
 import type { YearSlide, YearStat } from './year';
+import { spent, yearWords, type YearVoice } from './year-words';
 
 const W = 1080;
 const H = 1350;
@@ -136,6 +137,171 @@ export async function drawYearCard(card: Extract<YearSlide, { type: 'card' }>, w
   const blob = await new Promise<Blob | null>(done => canvas.toBlob(done, 'image/png'));
   if (!blob) throw new Error('Card not drawn');
   return new File([blob], `riftn-${who.year}.png`, { type: 'image/png' });
+}
+
+/** Words over up to `most` lines, the last one cut short. */
+function lines(ctx: CanvasRenderingContext2D, text: string, width: number, most: number): string[] {
+  const out: string[] = [];
+  let line = '';
+  for (const word of text.split(/\s+/)) {
+    const longer = line ? `${line} ${word}` : word;
+    if (line && ctx.measureText(longer).width > width) {
+      out.push(line);
+      line = word;
+    } else line = longer;
+  }
+  if (line) out.push(line);
+  if (out.length > most) out.splice(most - 1, out.length, out.slice(most - 1).join(' '));
+  return out.map(l => fit(ctx, l, width));
+}
+
+/** The rows a page lists, for the picture of it. Chat counts stay private. */
+function slideRows(slide: YearSlide, t: TFunction): { name: string; avatar: string | null; value: string }[] {
+  switch (slide.type) {
+    case 'people': return slide.people.map(p => ({ ...p, value: spent(p.minutes, t) }));
+    case 'likers': return slide.people.map(p => ({ ...p, value: formatCount(p.likes) }));
+    case 'friends': return slide.people.map(p => ({ ...p, value: '' }));
+    default: return [];
+  }
+}
+
+export interface YearFrame extends YearVoice { face: string | null }
+
+/** Any page but the last as a picture to post. Token amounts never go on it. */
+export async function drawYearSlide(slide: YearSlide, frame: YearFrame): Promise<File> {
+  const canvas = document.createElement('canvas');
+  canvas.width = W;
+  canvas.height = H;
+  const ctx = canvas.getContext('2d')!;
+  const font = (weight: number, size: number) => { ctx.font = `${weight} ${size}px Manrope, system-ui, sans-serif`; };
+  const words = yearWords(slide, frame);
+  const rows = slideRows(slide, frame.t).slice(0, 5);
+  const whole = slide.type === 'post' ? slide.picture : null;
+  const backdrop = slide.type === 'cover' ? slide.pictures[0] : whole ?? slide.back;
+  const hero = slide.type === 'fan' ? slide.avatar : slide.type === 'badge' ? badgeImage(slide.steps[slide.steps.length - 1].tier) : null;
+  const [back, face, mark, top, ...faces] = await Promise.all([
+    load(backdrop), load(frame.face), load(wordmark), load(hero), ...rows.map(p => load(p.avatar)),
+    Promise.all([600, 700, 800].map(w => document.fonts?.load(`${w} 40px Manrope`).catch(() => null))).then(() => null),
+  ]);
+
+  ctx.fillStyle = '#0b0b0c';
+  ctx.fillRect(0, 0, W, H);
+  if (back) {
+    // Shrunk and stretched back up: a soft picture without a filter Safari lacks.
+    if (whole) {
+      const small = document.createElement('canvas');
+      small.width = 27; small.height = 34;
+      const s = small.getContext('2d')!;
+      s.imageSmoothingQuality = 'high';
+      cover(s, back, 0, 0, 27, 34);
+      ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(small, 0, 0, W, H);
+    } else cover(ctx, back, 0, 0, W, H);
+    const shade = ctx.createLinearGradient(0, 0, 0, H);
+    for (const [at, a] of [[0, 0.6], [0.3, 0.4], [0.62, 0.84], [1, 0.97]]) shade.addColorStop(at, `rgba(0,0,0,${a})`);
+    ctx.fillStyle = shade;
+    ctx.fillRect(0, 0, W, H);
+  }
+
+  // From the bottom up, so the words sit where they do on the page.
+  const foot = H - PAD - 36;
+  ctx.textBaseline = 'middle';
+  const tile = (img: ImageBitmap | null, x: number, y: number, size: number, round: number) => {
+    ctx.save();
+    ctx.beginPath();
+    ctx.roundRect(x, y, size, size, round);
+    ctx.clip();
+    ctx.fillStyle = 'rgba(255,255,255,0.14)';
+    ctx.fillRect(x, y, size, size);
+    if (img) cover(ctx, img, x, y, size, size);
+    ctx.restore();
+  };
+  tile(face, PAD, foot - 36, 72, 16);
+  ctx.fillStyle = '#fff';
+  font(700, 36);
+  ctx.fillText(fit(ctx, frame.name, 480), PAD + 96, foot);
+  ctx.textAlign = 'right';
+  ctx.fillStyle = 'rgba(255,255,255,0.8)';
+  font(600, 34);
+  ctx.fillText('riftn.com', W - PAD, foot);
+  ctx.textAlign = 'left';
+
+  let y = foot - 110;
+  if (rows.length) {
+    y -= rows.length * 104;
+    rows.forEach((p, i) => {
+      const mid = y + 104 * i + 62;
+      tile(faces[i] as ImageBitmap | null, PAD, mid - 38, 76, 16);
+      ctx.fillStyle = '#fff';
+      font(700, 40);
+      ctx.fillText(fit(ctx, p.name, 600), PAD + 104, mid);
+      ctx.textAlign = 'right';
+      ctx.fillStyle = 'rgba(255,255,255,0.82)';
+      font(600, 38);
+      ctx.fillText(p.value, W - PAD, mid);
+      ctx.textAlign = 'left';
+    });
+    y -= 30;
+  }
+  if (words.detail) {
+    font(600, 38);
+    ctx.fillStyle = 'rgba(255,255,255,0.84)';
+    for (const l of lines(ctx, words.detail, W - PAD * 2, 2).reverse()) { ctx.fillText(l, PAD, y); y -= 52; }
+    y -= 14;
+  }
+  ctx.fillStyle = '#fff';
+  font(700, 60);
+  for (const l of lines(ctx, words.title, W - PAD * 2, 2).reverse()) { ctx.fillText(l, PAD, y); y -= 74; }
+  if (words.big !== undefined) {
+    const big = typeof words.big === 'number' ? formatCount(words.big) : words.big;
+    let size = 320;
+    font(800, size);
+    while (size > 90 && ctx.measureText(big).width > W - PAD * 2) font(800, (size -= 10));
+    y -= size * 0.36;
+    ctx.fillText(fit(ctx, big, W - PAD * 2), PAD - size * 0.03, y);
+    y -= size * 0.5;
+  }
+  const room = y - (PAD + 100);
+  if (whole && back && room > 200) {
+    const k = Math.min((W - PAD * 2) / back.width, room / back.height);
+    const [w, h] = [back.width * k, back.height * k];
+    ctx.save();
+    ctx.beginPath();
+    ctx.roundRect((W - w) / 2, PAD + 90 + (room - h) / 2, w, h, 28);
+    ctx.clip();
+    ctx.drawImage(back, (W - w) / 2, PAD + 90 + (room - h) / 2, w, h);
+    ctx.restore();
+  } else if (top && room > 280) {
+    if (slide.type === 'fan') tile(top as ImageBitmap, PAD, y - 270, 250, 36);
+    else ctx.drawImage(top as ImageBitmap, PAD, y - 270, 250, 250);
+  }
+
+  if (mark) ctx.drawImage(mark, PAD, PAD, (mark.width / mark.height) * 60, 60);
+  ctx.textAlign = 'right';
+  ctx.fillStyle = '#fff';
+  font(700, 48);
+  ctx.fillText(frame.year, W - PAD, PAD + 30);
+
+  const blob = await new Promise<Blob | null>(done => canvas.toBlob(done, 'image/png'));
+  if (!blob) throw new Error('Slide not drawn');
+  return new File([blob], `riftn-${frame.year}-${slide.type}.png`, { type: 'image/png' });
+}
+
+const drawn = new WeakMap<YearSlide, Promise<File | null>>();
+
+/** A page's picture, drawn once and kept for as long as the page is. */
+export function prepareYearSlide(slide: YearSlide, frame: YearFrame): Promise<File | null> {
+  const had = drawn.get(slide);
+  if (had) return had;
+  const work = (slide.type === 'card'
+    ? drawYearCard(slide, { name: frame.name, face: frame.face, year: Number(frame.year) }, frame.t)
+    : drawYearSlide(slide, frame)
+  ).catch(() => {
+    drawn.delete(slide);
+    return null;
+  });
+  drawn.set(slide, work);
+  return work;
 }
 
 /** Share sheet with the picture where there is one, a saved file everywhere else. */

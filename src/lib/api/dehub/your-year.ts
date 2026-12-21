@@ -8,11 +8,20 @@ interface YearFace { address: string; username: string | null; displayName: stri
 export interface YearNumbers {
   year: number;
   pictures: YearPicture[];
-  watched: { hours: number; months: number[] };
+  watched: { hours: number; months: number[]; moreThan?: number | null };
   clock: { hours: number[]; nightShare: number };
   people: (YearFace & { minutes: number })[];
   lives: number;
-  longestLive: { host: YearFace; title: string; minutes: number; at: string; picture: YearPicture | null } | null;
+  /** The live by somebody else they stayed in longest. */
+  stayed?: { host: YearFace; title: string; minutes: number; at: string; picture: YearPicture | null } | null;
+  /** Their own lives. */
+  hosted?: { lives: number; minutes: number; crowd: number; longest: { title: string; minutes: number; at: string; picture: YearPicture | null } } | null;
+  fan?: (YearFace & { likes: number; comments: number; tips: number; lives: number }) | null;
+  /** Who they message most. Only ever for them. */
+  friends?: (YearFace & { messages: number })[];
+  likers?: (YearFace & { likes: number })[];
+  reach?: { views: number; likes: number; comments: number; followers: number };
+  streak?: { days: number; active: number; busiest: { day: string; plays: number } | null };
   posts: number;
   bestPost: (YearPicture & { picture: boolean; text: string; views: number; likes: number; comments: number; reposts: number }) | null;
   tips: { sent: number; earned: number; people: number; months: number[] };
