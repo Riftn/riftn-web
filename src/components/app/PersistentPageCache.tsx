@@ -1,3 +1,4 @@
+import { useImmersivePage } from '@/components/app/navigation/ImmersiveSearch';
 /**
  * Persistent Page Cache
  * =====================
@@ -177,6 +178,14 @@ const HeldRoute = memo(function HeldRoute({ live, children }: { live: boolean; c
   );
 });
 
+function ImmersiveLoading() {
+  return <div data-im-loading aria-busy="true" className="space-y-4 p-3">
+    <div className="theme-skeleton h-7 w-40" />
+    <div className="theme-skeleton h-10 w-full" />
+    <div className="theme-skeleton h-48 w-full" />
+  </div>;
+}
+
 /** The route's Suspense fallback; notes when its placeholder started to show. */
 function FallbackSkeleton({ shown, skeleton: Skeleton }: { shown: MutableRefObject<number>; skeleton: ComponentType }) {
   const [since] = useState(() => shown.current || placeholderSince());
@@ -203,7 +212,8 @@ const CachedPage = memo(function CachedPage({
   resetToken?: unknown;
 }) {
   const Component = config.component;
-  const SkeletonComponent = config.skeleton;
+  const immersive = useImmersivePage();
+  const SkeletonComponent = immersive && config.key !== 'home' ? ImmersiveLoading : config.skeleton;
   // Show/hide must not re-render the page itself.
   const page = useMemo(() => <Component />, [Component]);
   // When the skeleton went up before the page (0 = never): the gate then
@@ -306,10 +316,12 @@ const CachedPage = memo(function CachedPage({
 });
 
 export function PersistentPageCache({
+  suspendPages = false,
   keepHomeVisible = false,
   overlayKey = null,
   retainedPostKey = null,
 }: {
+  suspendPages?: boolean;
   keepHomeVisible?: boolean;
   /** Post id the overlay is opening — its media is handed up, not paused. */
   overlayKey?: string | null;
@@ -326,7 +338,7 @@ export function PersistentPageCache({
   // timed imports here so unopened pages do not compete with the first feed.
 
   // Find which cached page matches current path
-  const activeCachedPage = CACHED_PAGES.find(p => matchesPath(p, pathname));
+  const activeCachedPage = suspendPages ? undefined : CACHED_PAGES.find(p => matchesPath(p, pathname));
 
   // Render the destination in the SAME pass that saw the new pathname: waiting
   // for the effect below cost a render cycle (~1s on a busy thread) before the
@@ -360,7 +372,7 @@ export function PersistentPageCache({
         // Home stays mounted (state preserved) but hidden when a post overlay is shown above it —
         // except when `keepHomeVisible` is set, in which case we keep home visible so its
         // sticky top nav bar remains anchored to the top during the overlay.
-        const isActive = matchesPath(config, pathname);
+        const isActive = !suspendPages && matchesPath(config, pathname);
         const forceVisible = config.key === 'home' && keepHomeVisible;
 
         return (

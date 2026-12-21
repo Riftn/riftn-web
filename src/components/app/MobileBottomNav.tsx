@@ -3,6 +3,7 @@ import { useBottomNavHeld } from '@/lib/bottom-nav-hold';
 import { setPublicChatOnBar } from '@/lib/public-chat-on-bar';
 import { getFeedSearchState, parkFeedSearch } from '@/lib/feed-search';
 import Film from "@/components/ui/cut-icons/editor";
+import { immersiveShortsEntry } from '@/lib/immersive-shorts';
 import Shorts from "@/components/ui/cut-icons/shorts";
 import Zap from "@/components/ui/cut-icons/superpowers";
 import { useTranslation as _useCopy } from 'react-i18next';
@@ -410,7 +411,13 @@ export function MobileBottomNav() {
   }, [media]);
 
 
+  const inReels = !!immersiveShortsEntry(theme, location.pathname, location.search);
   const handleNavClick = (e: React.MouseEvent, path: string) => {
+    if (inReels && path === '/app') {
+      // The dedicated player has no active Home tab listener.
+      window.dispatchEvent(new CustomEvent('switch-home-tab', { detail: 'home' }));
+      return;
+    }
     // On another feed (Videos, Shorts, Music...) Home goes back to the Home feed.
     if (path === '/app' && isHomeFeedRoute(location.pathname) && getFeedSearchState().open) {
       // A feed search is up: Home puts it away (words kept for the next open)
@@ -505,7 +512,7 @@ export function MobileBottomNav() {
         data-media-nav={media ? theme : undefined}
         className="lg:hidden fixed bottom-0 left-0 right-0 z-50 p-2 transition-transform duration-300 ease-in-out"
         style={{
-          transform: (navVisible || compact || (scroller && onHome)) && !keyboardOpen && !chatOpen && !navHeld ? 'translateY(0)' : 'translateY(110%)',
+          transform: (navVisible || compact || (scroller && onHome) || inReels) && !keyboardOpen && !chatOpen && !navHeld ? 'translateY(0)' : 'translateY(110%)',
           willChange: 'transform',
           containerType: 'inline-size',
           pointerEvents: compact ? 'none' : undefined,
@@ -594,7 +601,7 @@ export function MobileBottomNav() {
               const drag = media ? { style: {} } : barDragProps(id);
               const inPublicChat = location.pathname === '/app/messages' &&
                 new URLSearchParams(location.search).get('chat') === 'public';
-              const isActive = item.path === '/app'
+              const isActive = inReels ? item.path === '/shorts' : item.path === '/app'
                 ? isHomePath(location.pathname)
                 : item.path === '/app/profile'
                   ? isOwnProfilePath(location.pathname)

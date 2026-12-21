@@ -839,7 +839,7 @@ return () => rail.removeEventListener('wheel', onWheel);
           }),
         }}
       />
-            <CollapsingProfileHeader tabsPinned={isTabsStuck} />
+            {!immersiveChannel && <CollapsingProfileHeader tabsPinned={isTabsStuck} />}
       <div data-profile-pull-body className={cn('p-2 sm:p-3 space-y-3', (theme === 'system' || theme === 'immersive') && 'max-sm:pt-0')}>
         {/* Profile Card Bento */}
         <div
@@ -895,10 +895,12 @@ return () => rail.removeEventListener('wheel', onWheel);
         <div data-page-bento={mediaProfile ? undefined : true} data-feed-nav data-profile-single-row className={cn('relative p-1', !mediaProfile && 'bg-zinc-900 rounded-xl', isTabsStuck && 'flex items-center gap-1')} style={{ overflowX: 'clip', overflowClipMargin: '8px' }}>
           {!mediaProfile && <div data-nav-glass-backdrop aria-hidden />}
           {isTabsStuck && <>
+            {!immersiveChannel && <>
             <div className="relative shrink-0 w-9 h-11">
               <PageHeader overlay plainBack className="!top-1/2 !-translate-y-1/2 !left-0 !right-auto" />
             </div>
 <span aria-hidden data-profile-back-divider className="mx-1 h-6 w-px shrink-0 bg-white/20" />
+            </>}
             {!data.isViewingOwnProfile && <div className="flex shrink-0 items-center gap-2 pr-1" title={`${data.profile.name} ${data.profile.handle}`}>
               <UserAvatar name={data.profile.name} handle={data.profile.handle} avatarUrl={data.profile.avatarUrl} size="sm" />
               <div className="hidden min-w-0 max-w-24 md:block">
@@ -935,6 +937,7 @@ return () => rail.removeEventListener('wheel', onWheel);
               />
             )}
             <div
+              data-channel-tabs
               ref={tabsFadeRef}
               className="relative z-20 flex overflow-x-auto scrollbar-hide"
               style={{ touchAction: 'pan-x pan-y', WebkitOverflowScrolling: 'touch', ...tabsFadeStyle } as React.CSSProperties}

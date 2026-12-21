@@ -21,6 +21,8 @@ import Play from '@/components/ui/cut-icons/play';
 import { AppState } from '@/components/app/AppState';
 import '@/components/app/audio/audio-studio.css';
 
+import { useAppTheme } from '@/contexts/ThemeContext';
+
 export interface ChartDeskRow {
   id: string;
   title: string;
@@ -32,6 +34,7 @@ export interface ChartDeskRow {
 
 export function ChartDesk<S extends string>({
   header,
+  searchLabel,
   sorts,
   sort,
   onSort,
@@ -47,6 +50,7 @@ export function ChartDesk<S extends string>({
   isSearchingMore = false,
 }: {
   header: ReactNode;
+  searchLabel?: string;
   sorts: { value: NoInfer<S>; label: string }[];
   sort: S;
   onSort: (sort: NoInfer<S>) => void;
@@ -67,6 +71,9 @@ export function ChartDesk<S extends string>({
   isSearchingMore?: boolean;
 }) {
   const { t } = useTranslation();
+  const { theme } = useAppTheme();
+  const searchHint = theme === 'immersive' && searchLabel
+    ? t('common.search', { defaultValue: 'Search' }) + ' · ' + searchLabel : undefined;
   const [ownSearch, setOwnSearch] = useState('');
   const search = onSearchChange ? searchProp ?? '' : ownSearch;
   const setSearch = onSearchChange ?? setOwnSearch;
@@ -109,8 +116,8 @@ export function ChartDesk<S extends string>({
         type="search"
         value={search}
         onChange={event => setSearch(event.target.value)}
-        aria-label={`${t('common.search', { defaultValue: 'Search' })}: ${sortLabel}`}
-        placeholder={t('common.search', { defaultValue: 'Search' })}
+        aria-label={searchHint ?? `${t('common.search', { defaultValue: 'Search' })}: ${sortLabel}`}
+        placeholder={searchHint ?? t('common.search', { defaultValue: 'Search' })}
         className="mb-3"
       />
       <div data-audio-chart-sort role="group" aria-label={sortLabel}>

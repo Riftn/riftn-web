@@ -30,13 +30,13 @@ interface Props {
 }
 
 export function ImmersiveHeader(props: Props) {
-  return props.guide ? <Toolbar {...props} rail={props.guide} /> : <FeedToolbar {...props} />;
+  return props.guide && (props.post || props.guide.kids) ? <Toolbar {...props} rail={props.guide} /> : <FeedToolbar {...props} />;
 }
 
 function FeedToolbar(props: Props) {
   const { toggleCollapse, isCollapsed } = useSidebarCollapse();
   const inbox = useChatInboxToggle();
-  return <Toolbar {...props} rail={{ toggle: toggleCollapse, collapsed: isCollapsed }} inbox={inbox} />;
+  return <Toolbar {...props} rail={props.guide ?? { toggle: toggleCollapse, collapsed: isCollapsed }} inbox={inbox} />;
 }
 
 function Toolbar({ rail, inbox, post, guide, logo, onHome, onCreate, onWarm, actionLabel, connecting, signedIn, account }: Props & {
@@ -91,7 +91,7 @@ function Toolbar({ rail, inbox, post, guide, logo, onHome, onCreate, onWarm, act
           <span className="truncate">{actionLabel}</span>
         </button>}
         {account && <>
-          {guide ? <Link className="im-icon" to="/app/messages" aria-label={t('nav.messages')}>
+          {guide && !inbox ? <Link className="im-icon" to="/app/messages" aria-label={t('nav.messages')}>
             <MessageEnvelope className="size-[22px]" />
             {messages > 0 && <span className="im-unread">{messages > 99 ? '99+' : messages}</span>}
           </Link> : <button type="button" className="im-icon" data-chat-inbox-toggle onClick={inbox?.toggle}

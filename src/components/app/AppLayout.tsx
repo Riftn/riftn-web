@@ -1,3 +1,4 @@
+import { useImmersiveViewerOpen } from '@/lib/immersive-viewer';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { NotificationsDrawer } from './NotificationsDrawer';
 import { MagneticDockEntry } from './MagneticDockEntry';
@@ -135,8 +136,9 @@ import { DmDockMount } from '@/components/app/chat/DmDockMount';
 import { PersistentPageCache, isCachedPageRoute } from './PersistentPageCache';
 import { useOwnProfileUrl } from '@/hooks/use-own-profile-url';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
+import { immersiveShortsEntry } from '@/lib/immersive-shorts';
 import { isHomeFeedRoute } from '@/lib/home-routes';
-import { useFeedWide, ImmersiveDesktopContext, type FeedViewMode } from '@/lib/feed-view-mode';
+import { useFeedWide, ImmersiveDesktopContext, ImmersiveTabletContext, useWidthColumns, type FeedViewMode } from '@/lib/feed-view-mode';
 import { useAppTheme } from '@/contexts/ThemeContext';
 import { immersiveDestination, immersivePath } from '@/lib/immersive-destinations';
 import { ImmersiveSearchProvider } from './navigation/ImmersiveSearch';
@@ -273,6 +275,8 @@ const SidebarHost = React.memo(function SidebarHost() {
   const { isCollapsed } = useSidebarCollapse();
   // Standard guests open sign-in directly. Keep the header usable without
   // downloading the desktop rail, account menu and search registry.
+  const viewerOpen = useImmersiveViewerOpen();
+  if (viewerOpen && theme === 'immersive') return null;
   const header = <MobileHeader isOpen={false} onOpenChange={setSidebarOpen}>{null}</MobileHeader>;
   if (phoneGuest && !desktop && !isAuthenticated && !sidebarOpen &&
       theme === 'system' && themeChoice !== 'colourful') return header;
@@ -281,6 +285,8 @@ const SidebarHost = React.memo(function SidebarHost() {
     : header;
   return <Suspense fallback={fallback}><AppSidebar isOpen={sidebarOpen} onOpenChange={setSidebarOpen} /></Suspense>;
 });
+
+const ImmersiveShorts = React.lazy(() => import('./feeds/ShortsFeed').then(module => ({ default: module.ImmersiveShorts })));
 
 function AppLayoutContent({ children }: AppLayoutContentProps) {
   const { t: _copy } = _useCopy();
@@ -393,7 +399,8 @@ function AppLayoutContent({ children }: AppLayoutContentProps) {
   // Track if we're on a post overlay route
   const { theme } = useAppTheme();
   const desktop = useIsDesktopViewport(theme === 'immersive');
-  const imPath = theme === 'immersive' && desktop ? immersivePath(location.pathname) : '/';
+  const shortsEntry = immersiveShortsEntry(theme, location.pathname, location.search);
+  const imPath = theme === 'immersive' ? immersivePath(location.pathname) : '/';
   const destination = React.useMemo(() => immersiveDestination(imPath), [imPath]);
   const postMatch = useMatch('/app/post/:postId');
   const videoMatch = useMatch('/app/video/:tokenId');
@@ -538,9 +545,12 @@ function AppLayoutContent({ children }: AppLayoutContentProps) {
   const immersive = React.useMemo(() => theme === 'immersive' && desktop
     ? { mode: desktopMode, select: setDesktopMode, post: isPostRoute }
     : null, [theme, desktop, desktopMode, isPostRoute]);
-  const feedWideShell = !!immersive || (feedWide && (isHomeFeedRoute(location.pathname) || showHomePagePersisted));
+  const tabletWidth = useWidthColumns(width => width >= 640 && width < 1024 ? 1 : 0);
+  const tablet = React.useMemo(() => theme === 'immersive' && tabletWidth
+    ? { mode: desktopMode, select: setDesktopMode } : null, [theme, tabletWidth, desktopMode]);
+  const feedWideShell = !!immersive || (!!tablet && onHomeFeed) || (feedWide && (isHomeFeedRoute(location.pathname) || showHomePagePersisted));
 
-  const hideFeedRail = isWideMainRoute || isBooksRoute || feedWideShell;
+  const hideFeedRail = !!shortsEntry || isWideMainRoute || isBooksRoute || feedWideShell;
 
   // A Wide/Grid feed widens <main> the same way: sheets, the login modal and
   // dialogs keep the normal column width, centred on the feed.
@@ -622,12 +632,13 @@ function AppLayoutContent({ children }: AppLayoutContentProps) {
   // inbox and open chats. Outer padding would add a dead band below it.
   const isMessagesRoute = location.pathname === '/app/messages' || imPath === '/messages';
   // Dynamic routes: post overlay, single post, post info, or username profiles
-  const isDynamicRoute = !isCached && !showHomePagePersisted;
+  const isDynamicRoute = !shortsEntry && !isCached && !showHomePagePersisted;
 
   return (
     <div id="app-root" className="min-h-screen bg-black text-white overflow-x-clip" style={{ touchAction: 'manipulation', overscrollBehavior: 'none' }}>
       <ImmersiveDesktopContext.Provider value={immersive}>
-      <ImmersiveSearchProvider path={destination ? imPath : undefined}>
+      <ImmersiveTabletContext.Provider value={tablet}>
+      <ImmersiveSearchProvider path={desktop && destination && !onHomeFeed ? imPath : undefined}>
       <div
         data-app-columns
         data-immersive-desktop={immersive?.mode}
@@ -650,10 +661,10 @@ function AppLayoutContent({ children }: AppLayoutContentProps) {
           maxWidth: immersive ? '100%' : isWideMainRoute ? '112rem' : feedWideShell || (isCollapsed && (isHomeFeedRoute(location.pathname) || showHomePagePersisted)) ? '100%' : '80rem',
         }}
       >
-        <SidebarHost />
+        {!shortsEntry && <SidebarHost />}
         
          <main ref={mainRef} data-main-panel
-          data-immersive-page={immersive && !onHomeFeed && !isPostRoute ? (isWideMainRoute ? 'wide' : 'standard') : undefined}
+          data-immersive-page={theme === 'immersive' && !onHomeFeed && !isPostRoute ? (isWideMainRoute ? 'wide' : 'standard') : undefined}
           data-post-route={isPostRoute ? '' : undefined} className={cn(
           "flex-1 min-h-screen lg:pt-0 lg:pb-0 min-w-0 w-full bg-black pt-11 relative",
           isMessagesRoute ? "pb-0" : "pb-16"
@@ -667,7 +678,7 @@ function AppLayoutContent({ children }: AppLayoutContentProps) {
                 bar slide up instead of clipping. isCollapsed is desktop-only, so
                 on mobile/tablet the home page's own tab bar shows instead. */}
             {(() => {
-              if (immersive) return null;
+              if (theme === 'immersive') return null;
               const isHome = isHomeFeedRoute(location.pathname);
               if (isHome && isCollapsed) return <GlobalFeedNav />;
               // Directly-loaded post/video pages have no home feed mounted
@@ -679,7 +690,11 @@ function AppLayoutContent({ children }: AppLayoutContentProps) {
             })()}
 
             {/* Persistent page cache — all visited pages stay mounted */}
+            {shortsEntry && <Suspense fallback={<div data-im-reel-loading aria-busy="true" />}>
+              <ImmersiveShorts key={location.key} requested={shortsEntry.id} />
+            </Suspense>}
             <PersistentPageCache
+              suspendPages={!!shortsEntry}
               keepHomeVisible={showHomePagePersisted}
               overlayKey={overlayPostId}
               retainedPostKey={showHomePagePersisted && retainedPost ? overlayPostId : null}
@@ -779,6 +794,7 @@ function AppLayoutContent({ children }: AppLayoutContentProps) {
         {!hideFeedRail && <DesktopRightRail />}
       </div>
       </ImmersiveSearchProvider>
+      </ImmersiveTabletContext.Provider>
       </ImmersiveDesktopContext.Provider>
       
       <NotificationsDrawer />

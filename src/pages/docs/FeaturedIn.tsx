@@ -76,11 +76,11 @@ const FeaturedIn = () => {
       </div>
 
       {/* PRESS FEATURES */}
-      <div className="grid md:grid-cols-2 gap-6">
+      <div data-press-grid className="grid md:grid-cols-2 gap-6">
         {features.map((f) => (
           <Card key={f.outlet} className="flex flex-col">
             <CardHeader>
-              <div className="flex items-center justify-between gap-3">
+              <div data-press-outlet className="flex items-center justify-between gap-3">
                 <CardTitle className="flex items-center gap-2 text-2xl">
                   <Newspaper className="w-5 h-5 shrink-0" />
                   {f.outlet}

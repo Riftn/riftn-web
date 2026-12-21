@@ -13,7 +13,7 @@ export function ImmersiveStandalone({ pathname }: { pathname: string }) {
   const desktop = useIsDesktopViewport(theme === 'immersive');
   const navigate = useNavigate();
   const { t } = useTranslation();
-  const target = theme === 'immersive' && desktop ? immersiveDestination(pathname) : null;
+  const target = theme === 'immersive' ? immersiveDestination(pathname) : null;
   const layout = target?.standalone ? target.layout : undefined;
   useLayoutEffect(() => {
     if (!layout) return;
@@ -21,7 +21,7 @@ export function ImmersiveStandalone({ pathname }: { pathname: string }) {
     root.dataset.imStandalone = layout;
     return () => { delete root.dataset.imStandalone; };
   }, [layout]);
-  if (!layout || !target || /^\/(?:docs|guides)(?:\/|$)/.test(pathname)) return null;
+  if (!desktop || !layout || !target || /^\/(?:docs|guides)(?:\/|$)/.test(pathname)) return null;
   const label = t('copy.6aadac2f2b7a', { defaultValue: 'Go back' });
   return (
     <button data-im-return type="button" aria-label={label} title={label}

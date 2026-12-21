@@ -39,6 +39,8 @@ import { cn } from '@/lib/utils';
 import { useAutoOpenComments } from '@/hooks/use-auto-open-comments';
 import { openWhySeeing, usePostMenuContext, type PostMenuTarget } from '@/lib/post-menu';
 import { useNavigate } from 'react-router-dom';
+import { dockWatch } from '@/lib/watch-dock';
+import { useKidsModeLock } from '@/hooks/use-kids-mode';
 import { useHandoffVideo } from '@/hooks/use-handoff-video';
 import { useVideoCardOpen } from '@/hooks/use-video-card-open';
 import { handoffVideoHolder } from '@/lib/video-handoff';
@@ -164,6 +166,7 @@ import { useImpressionRef, useVideoViewTracking } from '@/hooks/use-view-trackin
 import { usePostTipCount } from '@/hooks/use-post-tip-count';
 import { videoPlaybackManager } from '@/lib/video-playback-manager';
 import { getVideoPreferences, openedVideoMuted, getPlaybackRateFor, setPlaybackRate as vpSetPlaybackRate, setIsLooping as vpSetIsLooping, nextPlaybackRate } from '@/lib/video-preferences';
+import { useAppTheme } from '@/contexts/ThemeContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { usePostLinkCopyCount, useTrackPostLinkCopy } from '@/hooks/use-link-copy-count';
 import { useAutoplay } from '@/contexts/AutoplayContext';
@@ -1491,6 +1494,7 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, inlineP
   // page with Shorts off), where the full controls are. Desktop keeps normal
   // in-feed playback with hover controls, and its posts open the post page.
   const isPhone = useIsMobile();
+  const { theme } = useAppTheme();
   const feedShortsTarget = isPhone && shortsEnabled && !postPage && !isImmersive && !isFullscreen && !hideActions
     && !video.isAudio && !video.isAd && !(video.isLivePost && video.isLiveNow) && !!video.videoUrl
     && !isContentGated && !isVideoNotReady;
@@ -1983,10 +1987,20 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, inlineP
     },
   });
 
+  const kidsMode = useKidsModeLock();
+  const canDock = theme === 'immersive' && isDesktopViewport && postPage && !!onPostPlayback &&
+    !kidsMode && !video.forKids && !video.isShort && !video.isAd && !video.isLivePost && !video.isAudio &&
+    !video.soundtrackUrl && !isContentGated && !video.isLocked && !requiresVideoAccess &&
+    !accessFallback && !!playableVideoUrl && !hasError && !isVideoNotReady;
+  const stageBack = !!stage && theme === 'immersive';
+  const watch = useRef({ id: video.id, path: '', account: walletAddress, canDock });
+  watch.current.canDock = canDock;
   const attachPostSlot = useCallback((node: HTMLDivElement | null) => {
+    if (node) watch.current = { ...watch.current, id: video.id, path: window.location.pathname, account: walletAddress };
+    else if (watch.current.canDock) dockWatch(watch.current, videoRef.current);
     attachVideoSlot(node);
     setPostSlot(node);
-  }, [attachVideoSlot]);
+  }, [attachVideoSlot, video.id, walletAddress]);
 
   // Handing the element to the post page has to hand the audio over with it.
   // The playback manager tracks audio ownership per card instance, so the feed
@@ -2301,7 +2315,7 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, inlineP
       // air always opens its live page: Shorts lists lives under their stream
       // id, so it would not find this one and stopped on the Shorts grid.
       const onAir = !!video.isLivePost && !!video.isLiveNow;
-      if (mediaAspect <= 1 && !isPPVLocked && !onAir) {
+      if ((theme === 'immersive' ? shortsEnabled && (video.isShort || mediaAspect < 1) : mediaAspect <= 1) && !isPPVLocked && !onAir) {
         navigate(`/app?short=${encodeURIComponent(video.id)}`);
         return;
       }
@@ -2315,10 +2329,10 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, inlineP
     cacheVideoForNavigation(queryClient, video);
     noteProfileFeedOpen(profileFeed, video.id);
     navigate(`/app/post/${video.articleSlug || video.id}`, { state: { fromFeed: true, ...(video.isLivePost && { liveRoom: true }) } });
-  }, [navigate, queryClient, video, mediaAspect, isPPVLocked, profileFeed, contentWarning.hidden, contentWarning.reveal, shortsEnabled, postPage]);
+  }, [navigate, queryClient, video, mediaAspect, theme, isPPVLocked, profileFeed, contentWarning.hidden, contentWarning.reveal, shortsEnabled, postPage]);
   const openPost = useVideoCardOpen({
     mediaRef: containerRef,
-    shorts: feedShortsTarget,
+    shorts: feedShortsTarget && (theme !== 'immersive' || !!video.isShort || mediaAspect < 1),
     blocked: showBountyDrawer || showPPVDrawer || showLockedDrawer,
     wasDismissed: wasDrawerJustDismissed,
     openShorts: openPreviewInShorts,
@@ -3172,6 +3186,7 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, inlineP
                   />
                 )}
                 <div
+                  data-watch-page={canDock ? '' : undefined}
                   ref={postPage ? attachPostSlot : attachVideoSlot}
                   aria-hidden={!mediaAttached || undefined}
                   className={cn("absolute inset-0 w-full h-full", hasError && "invisible")}
@@ -3258,7 +3273,16 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, inlineP
           </button>
         )}
         
-        {onBack && !stage && !video.isAudio && !isFullscreen && (controlsVisible || isContentGated) && (
+        {canDock && ownsVideoElement && !isFullscreen && (
+          <button type="button" data-video-controls className="absolute right-3 top-3 z-30 rounded-lg bg-black/80 px-3 py-2 text-sm font-semibold text-white hover:bg-black"
+            onClick={event => {
+              event.stopPropagation();
+              if (dockWatch(watch.current, videoRef.current, true)) navigate('/app/explore');
+            }}>
+            {t('videoPlayer.mini', 'Mini player')}
+          </button>
+        )}
+        {onBack && (!stage || stageBack) && !video.isAudio && !isFullscreen && (controlsVisible || isContentGated || stageBack) && (
           <button
             type="button"
             data-video-controls

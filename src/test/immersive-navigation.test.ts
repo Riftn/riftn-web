@@ -66,8 +66,24 @@ describe('Immersive desktop paths', () => {
     expect(guide).toContain('filterNavItems(');
     expect(guide).toContain('immersive.desktop.pins.');
     expect(source('components/app/navigation/ImmersiveHeader.tsx')).toContain('to="/app/messages"');
-    expect(source('components/app/AppSidebar.tsx')).toContain("immersivePath(location.pathname) !== '/'");
+    expect(source('components/app/AppSidebar.tsx')).toContain("const independent = !!useImmersiveDesktop();");
     expect(source('pages/app/SettingsPage.tsx')).toContain('<select data-im-categories');
     expect(source('pages/app/MessagesPage.tsx')).toContain('data-fsc-list hidden={inThread}');
   });
+});
+
+it('resolves the signed-in channel before the public Explore fallback and keeps a single desktop back control', () => {
+  const guide = source('components/app/navigation/ImmersiveNavigation.tsx');
+  expect(guide).toContain('isOwnProfilePath(pathname)');
+  expect(guide).toContain("ownChannel ? '/profile' : path");
+  const profile = source('pages/app/ProfilePage.tsx');
+  expect(profile).toContain('!immersiveChannel && <CollapsingProfileHeader');
+  expect(profile).toMatch(/isTabsStuck && <>\s*\{!immersiveChannel && <>[\s\S]*?data-profile-back-divider/);
+});
+
+it('keeps the tablet bar and feed clearance together on cached routes', () => {
+  const header = source('components/app/navigation/FeedIslandCapsule.tsx');
+  expect(header).toMatch(/data-phone-home-bar[^>]*lg:hidden/);
+  expect(header).toContain('}, [pathname]);');
+  expect(source('index.css')).toMatch(/@media \(max-width: 1023px\) \{\s*html\[data-theme="immersive"\] \[data-feed-island\]\[data-phone-home\]/);
 });

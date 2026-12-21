@@ -1,3 +1,6 @@
+import { useImmersivePage } from '@/components/app/navigation/ImmersiveSearch';
+import { PageIsland } from '@/components/app/page-kit/PageKit';
+import DownloadIcon from '@/components/ui/cut-icons/download';
 import { FeedSwallowMotion } from '@/components/app/feeds/FeedSwallowMotion';
 import { FeedbackLink } from '@/components/app/FeedbackLink';
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
@@ -210,6 +213,7 @@ function formatPublishedAt(iso?: string): string | null {
 }
 
 export default function YoutubeMigratePage() {
+  const immersive = useImmersivePage();
   const { t } = useTranslation();
   const { user, isAuthenticated } = useAuth();
   const { requireAuth } = useAuthPrompt();
@@ -542,7 +546,7 @@ export default function YoutubeMigratePage() {
   // Swallow the page content at the sticky header bento's top edge under the
   // glass themes, exactly like the home feed cuts at its nav pill.
   const contentRef = useRef<HTMLDivElement>(null);
-  useFeedSwallowClip(contentRef, '[data-feed-nav-outer] > [data-page-bento]', [], { allThemes: true });
+  useFeedSwallowClip(contentRef, '[data-feed-nav-outer] > [data-page-bento]', [], { allThemes: true, off: immersive });
 
   return (
     <>
@@ -557,7 +561,9 @@ export default function YoutubeMigratePage() {
           mobile top bar and flush under the desktop chrome. The wrapper stays
           transparent on purpose (see the swallow clip): the bento is the only
           surface. */}
-      <div data-feed-nav-outer className="sticky top-11 lg:top-0 z-50 bg-black px-2 pt-1 pb-0 sm:px-3 lg:pt-2">
+      {immersive ? <PageIsland title={<><DownloadIcon className="inline size-5" /> {t('migrate.title')}</>}
+        subtitle={t('migrate.subtitle')} actions={<Link to="/converter">{t('migrate.justOne')}</Link>} />
+        : <div data-feed-nav-outer className="sticky top-11 lg:top-0 z-50 bg-black px-2 pt-1 pb-0 sm:px-3 lg:pt-2">
         <div data-page-bento className="bg-zinc-900 rounded-2xl p-4 sm:p-6">
           {/* Stacks under 640px. Side by side, the button ate half a phone's
               width and left the title to truncate to "Migrate all f…" with the
@@ -579,7 +585,7 @@ export default function YoutubeMigratePage() {
             </Button>
           </div>
         </div>
-      </div>
+      </div>}
 
       <div data-feed-swallow-bounds>
 <div ref={contentRef} className="px-2 sm:px-3 pt-2 pb-3 flex flex-col gap-2 sm:gap-3">

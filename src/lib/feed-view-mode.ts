@@ -106,12 +106,17 @@ export const ImmersiveDesktopContext = createContext<{
   post: boolean;
 } | null>(null);
 
+// Tablet discovery uses list cards without mounting the desktop guide.
+export const ImmersiveTabletContext = createContext<{ mode: FeedViewMode; select: (mode: FeedViewMode) => void } | null>(null);
+export const useImmersiveTablet = () => useContext(ImmersiveTabletContext);
+
 export const useImmersiveDesktop = () => useContext(ImmersiveDesktopContext);
 
 /** The feed's view, the same on every tab. */
 export function useFeedViewMode(): FeedViewMode {
   const saved = useFeedViewModes();
-  return useImmersiveDesktop()?.mode ?? saved.home;
+  const tablet = useImmersiveTablet();
+  return useImmersiveDesktop()?.mode ?? tablet?.mode ?? saved.home;
 }
 
 // ── Wide feed ───────────────────────────────────────────────────────────────
@@ -151,11 +156,12 @@ export function immersiveColumnsFor(width: number): number {
   if (width >= 2200) return 5;
   if (width >= 1680) return 4;
   if (width >= 1200) return 3;
-  return width >= 1024 ? 2 : listColumnsFor(width);
+  return width >= 640 ? 2 : 1;
 }
 
 export function useListColumns(): number {
-  return useWidthColumns(useImmersiveDesktop() ? immersiveColumnsFor : listColumnsFor);
+  const tablet = useImmersiveTablet();
+  return useWidthColumns(useImmersiveDesktop() || tablet ? immersiveColumnsFor : listColumnsFor);
 }
 
 // ── Wide columns for the other tabs ─────────────────────────────────────────

@@ -16,6 +16,7 @@ import {
   feedViewModesFor,
   useFeedViewMode,
   useImmersiveDesktop,
+  useImmersiveTablet,
   writeFeedViewModes,
   type FeedViewMode,
 } from '@/lib/feed-view-mode';
@@ -25,7 +26,8 @@ export function FeedViewFilterRow({ tab }: { tab: string }) {
   const { t } = useTranslation();
   const mode = useFeedViewMode();
   const prefs = useUserPreferences();
-  const immersive = useImmersiveDesktop();
+  const tablet = useImmersiveTablet();
+  const immersive = useImmersiveDesktop() ?? tablet;
 
   const select = useCallback((next: string) => {
     if (next !== 'posts' && next !== 'list' && next !== 'grid') return;

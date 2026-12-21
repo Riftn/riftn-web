@@ -1,3 +1,6 @@
+import { useAppTheme } from '@/contexts/ThemeContext';
+import { followSelection } from '@/lib/immersive-rail';
+import { isHomeFeedRoute } from '@/lib/home-routes';
 import { isHomePath } from '@/lib/home-path';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { scrollDocumentToSmooth } from '@/lib/document-scroll';
@@ -10,14 +13,15 @@ import { useFeedRefresh } from '@/lib/feed-refresh';
 import { ElectricLogo } from './ElectricLogo';
 import { FeedRefreshLogo } from './FeedRefreshLogo';
 import { FeedPillPullEffect } from './FeedPillPullEffect';
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 import { NotificationBell } from './NotificationBell';
 import Menu from "@/components/ui/cut-icons/menu";
 
 import { useIsMobile } from '@/hooks/use-mobile';
 import { useShortsEnabled } from '@/contexts/ShortsEnabledContext';
-import { feedTabsFor } from '@/constants/app.constants';
+import { useImmersiveTablet } from '@/lib/feed-view-mode';
+import { TEXT_FEED_TAB, feedTabsFor } from '@/constants/app.constants';
 import { setFeedTabsOpen } from '@/lib/feed-tabs-reveal';
 
 import { setFeedIslandPortal } from '@/lib/feed-island-portal';
@@ -62,22 +66,32 @@ export function FeedIslandCapsule({
 }: FeedIslandCapsuleProps) {
   const { t: _copy } = _useCopy();
   const { pathname } = useLocation();
-  const home = isHomePath(pathname);
+  const home = isHomeFeedRoute(pathname);
   const inbox = useChatInboxToggle();
   const refresh = useFeedRefresh();
   const show = visible || refresh.refreshing || refresh.progress > 0;
+  const { theme } = useAppTheme();
+  const flatHeader = theme === 'immersive';
+  const filters = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const row = filters.current;
+    if (row && theme === 'immersive') {
+      return followSelection(row, row, 8);
+    }
+  }, [home, theme]);
   const [tabValue, setTabValue] = useState(readActiveTab);
   useEffect(() => {
     const sync = () => setTabValue(readActiveTab());
+    sync();
     window.addEventListener('home-tab-changed', sync);
     return () => window.removeEventListener('home-tab-changed', sync);
-  }, []);
+  }, [pathname]);
   const navigate = useNavigate();
   // The mark goes Home. Already on Home: another feed goes back to the Home
   // feed at its top; the Home feed itself scrolls up and refreshes.
   const goHome = () => {
     setFeedTabsOpen(false);
-    if (!home) {
+    if (!isHomePath(pathname)) {
       // Land on the Home feed, not whichever feed Home last showed.
       try {
         const saved = JSON.parse(sessionStorage.getItem(HOME_STATE_STORAGE_KEY) || '{}');
@@ -96,17 +110,20 @@ export function FeedIslandCapsule({
     window.dispatchEvent(new CustomEvent('home-refresh'));
   };
   const { shortsEnabled } = useShortsEnabled();
-  const tabs = feedTabsFor(useIsMobile(), shortsEnabled);
+  const tablet = useImmersiveTablet();
+  const phone = useIsMobile();
+  const tabs = tablet ? [...feedTabsFor(false, shortsEnabled), TEXT_FEED_TAB] : feedTabsFor(phone, shortsEnabled);
 
   return (
     <div
       data-feed-island
       data-phone-home={home ? '' : undefined}
+      data-im-toolbar={flatHeader && !home ? '' : undefined}
       aria-hidden={!show}
       className={`lg:hidden fixed left-1/2 z-[120] w-max h-11 isolate overflow-visible rounded-2xl transition-[opacity,transform] duration-300 ease-out ${show ? 'opacity-100 -translate-x-1/2 translate-y-0 scale-100' : 'pointer-events-none opacity-0 -translate-x-1/2 -translate-y-3 scale-90'}`}
       style={{ top: 'calc(env(safe-area-inset-top, 0px) + 0.375rem)' }}
     >
-      {home && <div data-phone-home-bar className="relative z-10 bg-black text-white sm:hidden">
+      {(home || flatHeader) && <div data-phone-home-bar className="relative z-10 bg-black text-white lg:hidden">
         <div className="flex h-[50px] items-center pl-4 pr-1">
           <button type="button" onClick={goHome} aria-label={_copy('nav.home')} className="mr-auto flex h-11 items-center">
             <FeedRefreshLogo><ElectricLogo active={show}><img src={wordmark} alt="Riftn" className="w-24 object-contain" /></ElectricLogo></FeedRefreshLogo>
@@ -122,27 +139,31 @@ export function FeedIslandCapsule({
           </button>
           <Link to="/app/explore" aria-label={_copy('common.search')} className="grid size-11 place-items-center"><Search className="size-[22px]" /></Link>
         </div>
-        <div className="flex h-[46px] items-center overflow-x-auto px-1 [scrollbar-width:none]">
+        {home && <div ref={filters} className="flex h-[46px] items-center overflow-x-auto px-2 gap-1 scroll-px-2 [scrollbar-width:none]">
           {tabs.map(({ value, label }) => (
-            <button key={value} aria-pressed={tabValue === value} className="h-11 shrink-0 text-[15px] font-semibold"
+            <button key={value} aria-pressed={tabValue === value} className="h-11 shrink-0 text-sm font-semibold"
               onClick={event => {
+                if (theme === 'immersive' && value === 'shorts') {
+                  navigate('/shorts');
+                  return;
+                }
                 // Home is the first tab: tapping it brings the whole strip back
                 // to its start, so the tabs after it read from the beginning
                 // again. Home itself stays a normal tab in the row (not pinned).
                 if (value === 'home') event.currentTarget.parentElement?.scrollTo({ left: 0, behavior: 'smooth' });
-                else event.currentTarget.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+                else if (theme !== 'immersive') event.currentTarget.scrollIntoView({ block: 'nearest', inline: 'nearest' });
                 window.dispatchEvent(new CustomEvent('home-feed-select', { detail: value }));
               }}>
-              <span className={`rounded-full px-3 py-2 ${tabValue === value ? 'bg-white/10' : ''}`}>{label}</span>
+              <span className={`rounded-lg px-2 py-2 ${tabValue === value ? 'bg-white text-black' : 'bg-zinc-800'}`}>{label}</span>
             </button>
           ))}
-        </div>
+        </div>}
       </div>}
       {/* Centre crest: avatar left, bell right, mark dead centre. Guests
           and members alike go Home from the mark.
           The pill hugs its contents and the two side columns share one
           width, so the mark sits in the true middle. */}
-      <div data-feed-island-surface className="relative z-10 grid h-11 w-max grid-cols-[1fr_auto_1fr] items-center rounded-2xl border border-white/10 px-[10px] text-white">
+      {!flatHeader && <div data-feed-island-surface className="relative z-10 grid h-11 w-max grid-cols-[1fr_auto_1fr] items-center rounded-2xl border border-white/10 px-[10px] text-white">
         <div className="flex min-w-[28px] items-center justify-start">
           {isAuthenticated ? <button onClick={onAvatarClick} tabIndex={visible ? 0 : -1} aria-label={_copy("copy.c02651240c87", { defaultValue: "Toggle menu" })} className="flex shrink-0 items-center justify-center">
             {avatar ?? <Menu className="w-6 h-6" />}
@@ -172,7 +193,7 @@ export function FeedIslandCapsule({
             <MobileAccountButton action="signin" onClick={onBellClick} onPointerDown={onLogoPointerDown} tabIndex={visible ? 0 : -1} />
           )}
         </div>
-      </div>
+      </div>}
       <FeedPillPullEffect distance={refresh.distance ?? 0} pulling={refresh.pulling ?? false} refreshing={refresh.refreshing} />
       <div className="absolute inset-x-0 top-0 z-0 overflow-visible pointer-events-none">
       <div ref={setFeedIslandPortal} className="w-full pointer-events-auto" />
