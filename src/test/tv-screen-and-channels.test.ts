@@ -1,5 +1,12 @@
 import { describe, expect, it, beforeEach } from 'vitest';
-import { isTvBrowserUa, tvGuideHtml, tvScreenDecision } from '../../CLOUDFLARE_WORKER_SEO.js';
+import { isTvBrowserUa, tvGuideHtml, tvScreenDecision, tvViewingHelp } from '../../CLOUDFLARE_WORKER_SEO.js';
+
+it('links to installation instructions in each supported TV guide without mixing languages', () => {
+  const guides = ['en', 'es', 'fr', 'nl', 'tr', 'ar'].map(tvViewingHelp);
+  expect(new Set(guides).size).toBe(6);
+  for (const html of guides) expect(html).toContain('href="https://riftn.com/tv-app"');
+  expect(tvViewingHelp('unknown')).toBe('');
+});
 import { channelGenre, channelThemes, isThemeGroup, themeFilterId, themeOfFilter } from '@/lib/api/live-tv';
 import { isTvBrowser, addressFromToken } from '@/lib/tv-browser-pair';
 import { getStarredChannelIds, toggleChannelStar, TV_STARRED_KEY } from '@/lib/tv-starred';

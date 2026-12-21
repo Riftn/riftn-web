@@ -74,12 +74,19 @@ export function liveShareCopy(post, name, { titleMax = 70, now = Date.now() } = 
   const about = own ? `: "${caption}".` : '.';
   const streamed = date ? ` Streamed on ${date}.` : '';
   if (state === 'replay') {
+    const start = Date.parse(post.stream.startedAt);
+    const end = Date.parse(post.stream.endedAt);
+    const minutes = Math.round((end - start) / 60000);
+    const duration = minutes > 0 ? ` The broadcast lasted ${minutes} minute${minutes === 1 ? '' : 's'}.` : '';
+    const summary = `Watch ${who}'s live replay on Riftn${about}${streamed}${duration}`;
     return {
       state,
       title: own
         ? fit(`${caption} · ${who} | Riftn Replay`, `${caption} | ${who} on Riftn`, caption)
         : fit(`${who}'s Live Replay${date ? ` · ${date}` : ''} | Riftn`, `${who}'s live replay on Riftn`, `${who}'s live replay`),
-      description: `Watch ${who}'s live replay on Riftn${about}${streamed}`,
+      description: summary.length < 100
+        ? summary + ' Follow the creator on Riftn to catch their next live stream.'
+        : summary,
     };
   }
   return {
