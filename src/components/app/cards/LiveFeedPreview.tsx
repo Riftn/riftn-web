@@ -200,6 +200,7 @@ export function LiveFeedPreview({ eager = false, urls, thumbnail, className, fal
     const ladder = [...new Set(urls.filter((url): url is string => !!url && url.includes('.m3u8')))];
     openLiveMini({
       ...live,
+      muted: video.muted || video.volume === 0,
       streamId,
       playbackId: source?.playbackId ?? null,
       urls: ladder,

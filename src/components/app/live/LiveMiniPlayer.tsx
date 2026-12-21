@@ -102,7 +102,7 @@ function LiveMiniSession({ mini }: { mini: LiveMini }) {
   const [hasPicture, setHasPicture] = useState(false);
   const [aspect, setAspect] = useState(16 / 9);
   const [pipAvailable, setPipAvailable] = useState(false);
-  const wantPlayRef = useRef(true);
+  const wantPlayRef = useRef(!mini.paused);
   const modeRef = useRef(mini.mode);
   modeRef.current = mini.mode;
   const livePlaybackAllowed = useLivePlaybackAllowed();
@@ -121,11 +121,14 @@ function LiveMiniSession({ mini }: { mini: LiveMini }) {
 
   const play = useCallback(() => {
     const video = videoRef.current;
-    if (!video || broadcastPaused.current || !visualActivity.isLivePlaybackAllowed()) return;
+    if (!video || getLiveMini()?.streamId !== streamId || broadcastPaused.current || !visualActivity.isLivePlaybackAllowed()) return;
     wantPlayRef.current = true;
-    video.muted = false;
-    videoPlaybackManager.play(OWNER);
-    videoPlaybackManager.claimAudio(OWNER);
+    video.muted = !!mini.muted;
+    if (video.muted) videoPlaybackManager.playMuted(OWNER);
+    else {
+      videoPlaybackManager.play(OWNER);
+      videoPlaybackManager.claimAudio(OWNER);
+    }
     void video.play().catch(async (error: unknown) => {
       if (!wantPlayRef.current || !video.isConnected) return;
       if (error instanceof DOMException && error.name === 'AbortError') return;
@@ -149,7 +152,7 @@ function LiveMiniSession({ mini }: { mini: LiveMini }) {
         setBuffering(false);
       }
     });
-  }, []);
+  }, [mini.muted, streamId]);
 
   const pause = useCallback(() => {
     wantPlayRef.current = false;
@@ -399,10 +402,11 @@ function LiveMiniSession({ mini }: { mini: LiveMini }) {
   // Back from another tab: the live edge, not where it was left.
   useEffect(() => onReturnToTab(() => {
     const video = videoRef.current;
-    if (!video || !wantPlayRef.current) return;
+    if (!video || !wantPlayRef.current || broadcastPaused.current ||
+        getLiveMini()?.streamId !== streamId || !visualActivity.isLivePlaybackAllowed()) return;
     catchUpToLiveEdge(video, hlsRef.current);
     if (video.paused) void video.play().catch(() => undefined);
-  }), []);
+  }), [streamId]);
 
   // Float by itself on tab switch while the picture is up.
   useAutoPictureInPicture(videoRef, playing && mini.mode === 'video');

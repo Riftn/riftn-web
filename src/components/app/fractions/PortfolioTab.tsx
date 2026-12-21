@@ -144,7 +144,7 @@ export function PortfolioTab({ part = 'all' }: { part?: 'all' | 'owned' | 'liste
     isError: positionsFailed,
     isFetching: positionsFetching,
     refetch: refetchPositions,
-  } = useFractionPortfolio(walletAddress, { refreshOnMount: part === 'owned' });
+  } = useFractionPortfolio(walletAddress, { refreshOnMount: part === 'owned', includeWallet: isAuthenticated && part === 'owned' });
   const { data: listings = [] } = useMyListings(walletAddress);
   const { data: offers } = useMyOffers(walletAddress);
   const cancelListing = useCancelListing();

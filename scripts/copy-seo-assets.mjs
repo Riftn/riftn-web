@@ -1,10 +1,15 @@
 // Vite's public/ copy may run before buildStart generators finish. Publish the
 // sitemap and table generated during this build, regardless of hook timing.
-import { copyFileSync, cpSync, rmSync } from 'node:fs';
+import { copyFileSync, cpSync, rmSync, writeFileSync } from 'node:fs';
+import { inviteArtwork } from './invite-artwork.mjs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+for (const [path, bytes] of await inviteArtwork()) {
+  writeFileSync(resolve(root, 'dist', '.' + path), bytes);
+}
+
 // Keep the cover as vector artwork. Chat crawlers need a raster copy.
 const comparisonCover = 'media/creator-guides/riftn-vs-rift-chat-cover';
 const { default: sharp } = await import('sharp');

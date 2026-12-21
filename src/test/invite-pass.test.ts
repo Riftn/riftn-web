@@ -3,6 +3,7 @@ import { inviteMediaUrl, resolveInviteProfile } from "../../server/invite-share-
 import { renderInviteSvg } from "../../server/invite-pass.js";
 import { getAffiliateShareImageUrl } from "../lib/affiliateShareImage";
 import { buildInviteUrl } from "../lib/inviteLink";
+import { DEFAULT_PASS, PASS_STYLES, BACKGROUNDS, backgroundId, passStyle, withPass } from "../lib/guestPass";
 
 const cdn = "https://dehubcdn.ams3.cdn.digitaloceanspaces.com";
 const lookup = async () => [{ owner_address: "0xAA" }];
@@ -12,6 +13,34 @@ const account = {
 };
 
 describe("Personal invite artwork", () => {
+  it("keeps background and ticket independent without exposing the original cover", async () => {
+    const profile = await resolveInviteProfile("ABCD", lookup, async () => account);
+    expect(backgroundId("constructor")).toBe("cover");
+    const links = new Set<string>();
+    for (const { id } of BACKGROUNDS) {
+      for (const style of PASS_STYLES) links.add(withPass("/r/ABCD?n=123", style.id, id));
+      const svg = renderInviteSvg(profile, "wide", { logo: "mark", avatar: "", banner: "cover.jpg", design: "echo", background: id });
+      expect(svg.includes("M-148 0L-5 -3")).toBe(id === "rift" || id === "warp");
+      expect(svg.includes('xlink:href="cover.jpg"')).toBe(id === "cover");
+      expect(svg).not.toMatch(/NaN|undefined|Infinity/);
+    }
+    expect(links.size).toBe(110);
+  });
+  it("uses a bounded set of styles across all three exports, keeping the welcome image clean", async () => {
+    const profile = await resolveInviteProfile("W".repeat(40), lookup, async () => account);
+    expect(passStyle("bad&pass=echo")).toBe(DEFAULT_PASS);
+    expect(withPass("/r/ABCD?n=123#end", "cut")).toBe("/r/ABCD?n=123&pass=cut#end");
+    for (const layout of ["wide", "story", "square", "welcome"]) {
+      const results = PASS_STYLES.map(({ id }) => {
+        const svg = renderInviteSvg(profile, layout, { logo: "mark", avatar: "", banner: "", design: id });
+        expect(svg).not.toMatch(/NaN|undefined|Infinity/);
+        if (layout !== "welcome") expect(svg.replace(/<[^>]+>/g, "").replace(/\s/g, "")).toContain("W".repeat(40));
+        return svg;
+      });
+      expect(new Set(results).size).toBe(layout === "welcome" ? 1 : 10);
+    }
+  });
+
   it("uses the active owner's stored photo and cover, including the upload suffix", async () => {
     const rows = vi.fn(lookup);
     const profile = await resolveInviteProfile("ABCD", rows, async () => account);
@@ -42,13 +71,24 @@ describe("Personal invite artwork", () => {
   it("keeps both photos and the identity in every layout and omits the ticket on arrival", async () => {
     const profile = await resolveInviteProfile("ABCD", lookup, async () => account);
     for (const [layout, width, height] of [["wide", 1200, 630], ["square", 1080, 1080], ["story", 1080, 1920], ["welcome", 1200, 480]]) {
-      const svg = renderInviteSvg(profile, layout, { logo: "mark", avatar: "portrait.png", banner: "cover.jpg" });
+      const svg = renderInviteSvg(profile, layout, {
+        logo: "mark", avatar: "portrait.png", banner: "cover.jpg",
+        badges: [{ kind: "staking", name: "Crab", bounds: [0, 0, 128, 128], canvas: 128, uri: "crab.png" }],
+      });
+      expect(svg).toContain('font-family="Manrope"');
+      expect(svg).toContain('xlink:href="mark"');
+      for (const [, hex] of svg.matchAll(/(?:fill|stroke|stop-color)="#([a-f0-9]{3,6})"/gi)) {
+        expect(hex).toMatch(/^([a-f0-9]{1,2})\1\1$/i);
+      }
+      expect(svg).toContain('data-profile-badge="Crab"');
+      expect(svg).toContain('xlink:href="crab.png"');
+      expect(svg.indexOf('data-profile-badge')).toBeGreaterThan(svg.indexOf("Kim &amp; Co"));
       expect(svg).toContain(`viewBox="0 0 ${width} ${height}"`);
       expect(svg).toContain('xlink:href="portrait.png"');
       expect(svg).toContain('xlink:href="cover.jpg"');
       expect(svg).toContain("Kim &amp; Co");
       expect(svg).toContain("@kim");
-      expect(svg.includes("GUEST PASS")).toBe(layout !== "welcome");
+      expect(svg.includes("GUEST") && svg.includes("PASS")).toBe(layout !== "welcome");
       expect(svg.includes("ABCD")).toBe(layout !== "welcome");
     }
   });

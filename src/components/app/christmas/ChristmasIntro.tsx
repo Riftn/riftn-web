@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { christmasIntroPlan } from '@/lib/christmas-intro';
-import { playChristmasScene } from './christmasScene';
 import './christmas-intro.css';
 
 const PLAY_MS = 4500;
@@ -22,27 +21,32 @@ export default function ChristmasIntro({ onDone }: { onDone: () => void }) {
   doneRef.current = onDone;
 
   useEffect(() => {
-    if (!canvas.current) return;
-    try {
-      const stop = playChristmasScene(canvas.current, scene, greeting, rtl);
-      // The first frame is drawn synchronously, so the page never sees an empty cover.
+    if (leaving) return;
+    let active = true;
+    let stop: (() => void) | undefined;
+    // Keep the first render independent of the canvas chunk. A late import
+    // must never start a scene after a skip or an account-level cancellation.
+    void import('./christmasScene').then(({ playChristmasScene }) => {
+      if (!active || !canvas.current) return;
+      stop = playChristmasScene(canvas.current, scene, greeting, rtl);
       setReady(true);
-      return stop;
-    } catch {
-      // The intro is optional on devices without a working canvas.
-      doneRef.current();
-    }
-  }, [scene, greeting, rtl]);
+    }).catch(() => {
+      if (active) setLeaving(true);
+    });
+    return () => {
+      active = false;
+      stop?.();
+    };
+  }, [scene, greeting, rtl, leaving]);
 
   useEffect(() => {
     if (leaving) {
       const timer = window.setTimeout(() => doneRef.current(), FADE_MS);
       return () => window.clearTimeout(timer);
     }
-    if (!ready) return;
     const timer = window.setTimeout(() => setLeaving(true), PLAY_MS);
     return () => window.clearTimeout(timer);
-  }, [leaving, ready]);
+  }, [leaving]);
 
   return createPortal(
     <button
@@ -56,6 +60,7 @@ export default function ChristmasIntro({ onDone }: { onDone: () => void }) {
       onClick={() => setLeaving(true)}
     >
       <canvas ref={canvas} aria-hidden="true" />
+      <span aria-hidden="true" dir={rtl ? 'rtl' : 'ltr'}>{greeting}</span>
     </button>,
     document.body,
   );

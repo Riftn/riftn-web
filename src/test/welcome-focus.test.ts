@@ -2,6 +2,7 @@ import { fireEvent, renderHook } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 import { isPhoneWelcome, isWelcomeFocused, useWelcomeFocus, watchPhoneWelcome } from '@/hooks/use-welcome-focus';
 import { HomeFeed } from '@/lib/home-feed-code';
+import { PhoneWelcomeShelf } from '@/lib/phone-welcome-code';
 import { HomePage, preloadHomePage } from '@/lib/home-page-code';
 
 afterEach(() => {
@@ -54,11 +55,13 @@ it('waits through unrelated taps and handles a phone dismissal before or after m
 it('loads the phone shell first only when the welcome card is present', async () => {
   const shell = { default: vi.fn() };
   vi.spyOn(HomePage, 'preload').mockResolvedValue(shell);
+  const moments = vi.spyOn(PhoneWelcomeShelf, 'preload').mockResolvedValue({ default: vi.fn() });
   const feed = vi.spyOn(HomeFeed, 'preload').mockResolvedValue({ default: vi.fn() });
   vi.stubGlobal('innerWidth', 390);
   vi.stubGlobal('IntersectionObserver', class {});
   document.documentElement.dataset.phoneWelcome = 'on';
   expect(await preloadHomePage()).toBe(shell);
+  expect(moments).toHaveBeenCalledOnce();
   expect(feed).not.toHaveBeenCalled();
   vi.stubGlobal('IntersectionObserver', undefined);
   await preloadHomePage();
@@ -67,6 +70,23 @@ it('loads the phone shell first only when the welcome card is present', async ()
   vi.stubGlobal('IntersectionObserver', class {});
   await preloadHomePage();
   expect(feed).toHaveBeenCalledTimes(2);
+  expect(moments).toHaveBeenCalledOnce();
+});
+
+it('keeps phone navigation available if Moments has not finished downloading', async () => {
+  vi.useFakeTimers();
+  try {
+    const shell = { default: vi.fn() };
+    document.documentElement.dataset.phoneWelcome = 'on';
+    vi.stubGlobal('IntersectionObserver', class {});
+    vi.spyOn(HomePage, 'preload').mockResolvedValue(shell);
+    vi.spyOn(PhoneWelcomeShelf, 'preload').mockReturnValue(new Promise(() => {}));
+    const ready = preloadHomePage();
+    await vi.advanceTimersByTimeAsync(120);
+    expect(await ready).toBe(shell);
+  } finally {
+    vi.useRealTimers();
+  }
 });
 
 it('skips only the feed behind the desktop welcome panel', async () => {

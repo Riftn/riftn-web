@@ -268,7 +268,7 @@ export function PublicChat({ onBack, embedded = false, phoneB = false, headerAct
   }, [rooms, location.key, location.search, pendingShareId]);
 
   const {
-    messages: apiMessages, isLoading: messagesLoading, historyError, isBanned,
+    messages: apiMessages, isLoading: messagesLoading, historyError, isBanned, isConnected,
     staff, communityMute, toggleDownvote,
     send, retrySend, discardSend, addReaction, removeReaction, editMessage, deleteMessage, refetch,
     hasOlder, loadingOlder, loadOlder, signInWall,
@@ -650,7 +650,7 @@ export function PublicChat({ onBack, embedded = false, phoneB = false, headerAct
   }, [hasNewer]);
   const reaction = useReactionJump(isAuthenticated ? walletAddress : null, selectedRoomId,
     !messagesLoading && !isBanned && !whalesOn && !isSearchOpen && !historyError,
-    hiddenLines, reactionPosition);
+    hiddenLines, reactionPosition, isConnected, id => apiMessages.some(m => m.id === id));
   useEffect(() => {
     if (!reaction.index || messagesLoading) return;
     for (const m of apiMessages) {

@@ -1,3 +1,5 @@
+import { motion } from 'framer-motion';
+import { reelPlayerStyle } from '@/lib/immersive-viewer';
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 import { immersiveShortsEntry, initialSlide } from '@/lib/immersive-shorts';
@@ -47,4 +49,24 @@ it('keeps presentation through resize and gives only the active page the desktop
   view.rerender(<Layout />);
   expect(screen.getByText('Immersive')).toBeTruthy();
   expect(screen.getAllByRole('textbox')).toHaveLength(1);
+});
+
+it('sizes the same reel before the next animation frame across resize and comments changes', () => {
+  const player = (phone: boolean, comments = false, fullscreen = false, mini = false) =>
+    <motion.div initial={false} style={reelPlayerStyle(phone, comments, fullscreen, mini)} />;
+  const view = render(player(false));
+  const node = view.container.firstElementChild as HTMLElement;
+  for (const [props, height] of [
+    [player(true), '100%'],
+    [player(true, true), '25%'],
+    [player(true, true, true), '100%'],
+    [player(true, true, false, true), '100%'],
+    [player(false, true), ''],
+    [player(true), '100%'],
+    [player(false), ''],
+  ] as const) {
+    view.rerender(props);
+    expect(view.container.firstElementChild).toBe(node);
+    expect(node.style.height).toBe(height);
+  }
 });

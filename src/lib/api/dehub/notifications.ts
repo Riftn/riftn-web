@@ -318,11 +318,15 @@ export async function getNotifications(
     params.filtered = 'true';
   }
 
-  const response = await apiCall<NotificationsApiResponse | { result: RawNotification[] } | RawNotification[]>("/api/notification", {
+  type WrappedNotifications = { success: boolean; data: NotificationsApiResponse };
+  const pageResponse = await apiCall<NotificationsApiResponse | WrappedNotifications | RawNotification[]>("/api/notification", {
     params,
     requiresAuth: true,
   });
   
+  const response = pageResponse && typeof pageResponse === 'object' && 'data' in pageResponse && pageResponse.success === true
+    ? pageResponse.data
+    : pageResponse;
   if (response && typeof response === 'object' && 'result' in response) {
     const result = response.result;
     if (Array.isArray(result)) {

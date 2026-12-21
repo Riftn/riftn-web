@@ -32,7 +32,7 @@ function amountText(amount: number): string {
 
 /** "5,000 tokens" / "12.5 USDC"; six figures and up shorten like every other count. */
 export function tipAmountLabel(tip: { amount: number; symbol: string }): string {
-  return `${amountText(Number(tip.amount))} ${unitFor(tip.symbol)}`;
+  return `${Number(tip.amount).toLocaleString(undefined, { maximumFractionDigits: 20 })} ${unitFor(tip.symbol)}`;
 }
 
 /** "25K" / "250" / "5 USDC": the rail's tag, where space is tight. */
@@ -57,6 +57,7 @@ export function TipChip({ tip, className }: { tip: { amount: number; symbol: str
 }
 
 interface TipWallProps {
+  postTotal?: number;
   rows: Comment[];
   /** The chip whose comment is open in the list. */
   openId: string | null;
@@ -65,13 +66,16 @@ interface TipWallProps {
   landedId: string | null;
 }
 
-export const TipWall = memo(function TipWall({ rows, openId, onToggle, landedId }: TipWallProps) {
+export const TipWall = memo(function TipWall({ postTotal, rows, openId, onToggle, landedId }: TipWallProps) {
   const { t } = useTranslation();
   const reduceMotion = useReducedMotion();
-  if (!rows.length) return null;
-  const tokenTotal = rows.reduce((sum, row) => sum + (row.tip && (!row.tip.symbol || row.tip.symbol.toUpperCase() === 'DHB') ? Number(row.tip.amount) || 0 : 0), 0);
+  const messageTotal = rows.reduce((sum, row) => sum + (row.tip && (!row.tip.symbol || row.tip.symbol.toUpperCase() === 'DHB') ? Number(row.tip.amount) || 0 : 0), 0);
+  // The post total includes tips with no message. The wall can be fresher
+  // than the post, so use the larger token total without counting tips twice.
+  const tokenTotal = Math.max(Number(postTotal) || 0, messageTotal);
+  if (!rows.length && !tokenTotal) return null;
   return (
-    <section className="dh-tip-rail" aria-label={t('tip.wallLabel', 'Tip messages')} data-tip-wall>
+    <section className="dh-tip-rail" aria-label={rows.length ? t('tip.wallLabel', 'Tip messages') : t('tip.railTitle', 'Tips')} data-tip-wall>
       <header className="dh-tip-rail-head">
         <GoldCoin className="w-4 h-4" />
         <span>{t('tip.railTitle', 'Tips')}</span>
@@ -79,7 +83,7 @@ export const TipWall = memo(function TipWall({ rows, openId, onToggle, landedId 
           <span className="dh-tip-rail-total">{t('tip.railTotal', '{{amount}} tokens', { amount: amountText(tokenTotal) })}</span>
         ) : null}
       </header>
-      <div className="dh-tip-rail-row">
+      {rows.length > 0 && <div className="dh-tip-rail-row">
         <AnimatePresence initial={false}>
           {rows.map((row, index) => {
             const id = String(row.id);
@@ -113,7 +117,7 @@ export const TipWall = memo(function TipWall({ rows, openId, onToggle, landedId 
             );
           })}
         </AnimatePresence>
-      </div>
+      </div>}
     </section>
   );
 });

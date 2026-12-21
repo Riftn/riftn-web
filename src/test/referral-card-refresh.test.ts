@@ -47,6 +47,12 @@ function stubLookups(account: Record<string, unknown> | null) {
 afterEach(() => vi.unstubAllGlobals());
 
 describe('refreshReferralCard', () => {
+  it('carries the selected background and ticket through a shared preview', async () => {
+    stubLookups(MART);
+    const out = await refreshReferralCard(FN_HTML, '/r/YWXRY67Q', 'https://riftn.com/r/YWXRY67Q?n=abc&pass=echo&bg=ascii');
+    expect(out).toMatch(/wide\.png\?v=[0-9a-z]+&pass=echo&bg=ascii/);
+    expect(out).toContain('/r/YWXRY67Q?n=abc&pass=echo&bg=ascii');
+  });
   it('names the live profile everywhere the snapshot name was', async () => {
     stubLookups(MART);
     const out = await refreshReferralCard(FN_HTML, '/r/YWXRY67Q', 'https://riftn.com/r/YWXRY67Q');

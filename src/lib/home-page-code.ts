@@ -1,6 +1,7 @@
 import { lazyWithRetry } from '@/lib/lazy-with-retry';
 import { isPhoneWelcome, isWelcomeFocused } from '@/hooks/use-welcome-focus';
 import { HomeFeed } from '@/lib/home-feed-code';
+import { PhoneWelcomeShelf } from '@/lib/phone-welcome-code';
 
 /**
  * Home's feed, in a file of its own so Messages, Explore, Settings and the
@@ -13,7 +14,19 @@ export const HomePage = lazyWithRetry(() => import('@/pages/app/HomePage'));
 export async function preloadHomePage() {
   // The phone welcome page mounts its own Moments row above the posts.
   const page = HomePage.preload();
-  if (isWelcomeFocused() || isPhoneWelcome()) return page;
+  if (isPhoneWelcome()) {
+    // Load the visible Moments row with Home, without mounting a temporary
+    // post card and replacing it on a second layout pass.
+    const shelf = PhoneWelcomeShelf.preload().catch(() => undefined);
+    const ready = await page;
+    // Keep the normal Suspense fallback on a slow connection. Sign-in and
+    // navigation must stay usable if the row is still downloading.
+    let timer: number | undefined;
+    await Promise.race([shelf, new Promise<void>(resolve => { timer = window.setTimeout(resolve, 120); })]);
+    window.clearTimeout(timer);
+    return ready;
+  }
+  if (isWelcomeFocused()) return page;
   const [ready] = await Promise.all([page, HomeFeed.preload()]);
   return ready;
 }

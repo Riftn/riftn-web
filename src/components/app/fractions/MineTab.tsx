@@ -63,7 +63,7 @@ export function MineTab({
   const signedIn = isAuthenticated && !!me;
   const [part, setPart] = useState<MinePart>(initialPart ?? 'owned');
 
-  const { data: allPositions = [], isLoading: positionsLoading } = useFractionPortfolio(walletAddress, { enabled: signedIn });
+  const { data: allPositions = [], isLoading: positionsLoading } = useFractionPortfolio(walletAddress, { enabled: signedIn && part !== 'owned' });
   const { data: fractionListings = [] } = useMyListings(signedIn ? walletAddress : null);
   // Same key as the market's Create tab, so both share one list.
   const creations = useQuery({

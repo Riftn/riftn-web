@@ -30,6 +30,9 @@ export interface LiveMini {
   /** Where the full viewer lives. */
   path: string;
   mode: LiveMiniMode;
+  /** Viewer intent survives source swaps and tab visibility changes. */
+  muted?: boolean;
+  paused?: boolean;
   /** The page's running WebRTC session, if it had one. */
   session: WhepSubscription | null;
   /** Last frame the page showed, drawn until the window's first. */
@@ -81,6 +84,12 @@ export function closeLiveMini(handBack?: { video: HTMLVideoElement | null }): vo
   if (!current) return;
   const closing = current;
   current = null;
+  // Silence HLS too, before React unmounts the old account's window.
+  if (windowVideo) {
+    windowVideo.muted = true;
+    windowVideo.pause();
+    windowVideo = null;
+  }
   if (handBack && closing.session && closing.playbackId && handBack.video) {
     stashLiveSession(closing.playbackId, closing.session, handBack.video);
   } else if (closing.session) {

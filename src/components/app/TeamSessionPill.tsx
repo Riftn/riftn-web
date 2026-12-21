@@ -8,6 +8,7 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import TeamIcon from '@/components/ui/cut-icons/team';
 import { AuthContext } from '@/contexts/AuthContext';
+import { useKeyboardOpen, useVisualViewportBox } from '@/hooks/use-keyboard-open';
 import { switchBackFromTeam, useLiveTeamSession } from '@/lib/team-session';
 
 export default function TeamSessionPill() {
@@ -15,9 +16,16 @@ export default function TeamSessionPill() {
   const auth = useContext(AuthContext);
   const navigate = useNavigate();
   const session = useLiveTeamSession();
+  const keyboardOpen = useKeyboardOpen(!!session);
+  const { height, offsetTop } = useVisualViewportBox(keyboardOpen, { keepPageScroll: true });
   const [busy, setBusy] = useState(false);
   if (!session) return null;
   const owner = session.ownerUsername || auth?.user?.username || '';
+
+  // Safari pans the visible area over a full-height layout viewport.
+  // Keep the usual composer clearance where the visible height allows it.
+  const gap = height == null ? 0 : Math.min(84, Math.max(8, height - 56));
+  const bottom = height == null ? undefined : `calc(100% - ${offsetTop + height}px + ${gap}px)`;
 
   const back = async () => {
     if (busy || !auth?.switchToProfile) return;
@@ -33,6 +41,7 @@ export default function TeamSessionPill() {
   return (
     <div
       data-team-session-pill
+      style={{ bottom }}
       data-glass-menu
       className="fixed left-1/2 z-[60] flex -translate-x-1/2 items-center gap-2 rounded-xl py-1.5 pl-3 pr-1.5 text-[13px] text-white bottom-[calc(env(safe-area-inset-bottom)+84px)] lg:bottom-6"
     >
