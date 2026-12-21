@@ -8,6 +8,7 @@ import { englishCoreFallbacks } from "./src/i18n/plural-fallback";
 // @ts-expect-error plain .js module shared with the edge worker, no types
 import { ROUTE_SEGMENTS, WORKER_ASSET_ROUTES } from "./src/lib/reserved-usernames.js";
 import { PAGES_WITHOUT_HOME_PATTERN } from "./src/lib/home-code-route";
+import { inlineStartupStyle } from "./src/lib/inline-startup-style";
 
 /**
  * Serve /war-game/* with `Access-Control-Allow-Origin: *` in dev and preview.
@@ -737,6 +738,11 @@ function inlineCriticalCssPlugin() {
             `<noscript><link rel="stylesheet" crossorigin href="${href}"></noscript>`,
           ].join('');
           console.log(`[inline-critical-css] ${Math.round(css.length / 1024)} KB stylesheet, ${Math.round(critical.length / 1024)} KB inlined for the first frame`);
+          html = inlineStartupStyle(html, file => {
+            const sheet = ctx.bundle?.[file];
+            if (sheet?.type !== 'asset' || sheet.source == null) return;
+            return typeof sheet.source === 'string' ? sheet.source : Buffer.from(sheet.source).toString('utf8');
+          });
           if (!wide) return html.replace(tag, () => loader);
           const output = html.replace(tag, () => loader + '<style data-wide-utilities>' + wide + '</style>');
           asset.source = root.toString();
