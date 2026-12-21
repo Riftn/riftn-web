@@ -23,6 +23,7 @@ import { applyRenderOpMotion, computeRenderOps } from "./transitions";
 import { drawClip, clipBox, getTransform } from "./render";
 import { timelineDuration } from "./pages";
 import { loadBrandOutroArtwork } from "./brandOutroArtwork";
+import { outroBadgeUrl } from "./outroBadge";
 import { BRAND_OUTRO_DURATION, BRAND_OUTRO_SETTLED, drawBrandOutro, outroSoundSample, outroUsername } from "./brandOutro";
 import { GIF_CONTENT_LIMIT, gifPlan, gifFrameDelay, gifWorkerSession } from "./gif";
 import { GIF_WORKER } from "./gifRuntime";
@@ -335,7 +336,7 @@ export async function exportProject(opts: ExportOptions): Promise<ExportResult> 
   let audioEncoder: AudioEncoder | undefined;
   let encoderFailure: Error | undefined;
   try {
-  const artwork = await loadBrandOutroArtwork(opts.avatarUrl, signal);
+  const artwork = await loadBrandOutroArtwork(opts.avatarUrl, signal, outroBadgeUrl(opts.username, signal));
   const logo = artwork.logo;
   checkAbort(signal);
 
@@ -583,7 +584,7 @@ async function exportGif(opts: ExportOptions): Promise<ExportResult> {
   let session: ReturnType<typeof gifWorkerSession> | undefined;
   const abort = () => session?.close();
   try {
-    const artwork = await loadBrandOutroArtwork();
+    const artwork = await loadBrandOutroArtwork(undefined, signal, outroBadgeUrl(opts.username, signal));
     const logo = artwork.logo;
     if (document.fonts?.ready) await Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 3000))]);
     checkAbort(signal);

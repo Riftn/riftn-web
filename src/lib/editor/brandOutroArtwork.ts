@@ -52,7 +52,54 @@ function loadOutroAvatar(url?: string, signal?: AbortSignal): Promise<HTMLCanvas
 
 let artworkPromise: Promise<BrandOutroLogo> | undefined;
 
-export async function loadBrandOutroArtwork(avatarUrl?: string, signal?: AbortSignal): Promise<BrandOutroArtwork> {
+/** Draws a badge still and trims it to its artwork, so every tier sits at the same height. */
+function loadOutroBadge(url: string, signal?: AbortSignal): Promise<HTMLCanvasElement | undefined> {
+  return new Promise(resolve => {
+    const image = new Image();
+    const finish = (badge?: HTMLCanvasElement) => {
+      clearTimeout(timer);
+      signal?.removeEventListener("abort", cancel);
+      image.onload = image.onerror = null;
+      resolve(badge);
+    };
+    const cancel = () => { finish(); image.removeAttribute("src"); };
+    const timer = setTimeout(cancel, 2500);
+    signal?.addEventListener("abort", cancel, { once: true });
+    if (!url.startsWith("data:")) image.crossOrigin = "anonymous";
+    image.onerror = () => finish();
+    image.onload = () => {
+      try {
+        const scale = Math.min(1, 256 / Math.max(image.naturalWidth, image.naturalHeight));
+        const w = Math.round(image.naturalWidth * scale), h = Math.round(image.naturalHeight * scale);
+        const full = document.createElement("canvas");
+        full.width = w; full.height = h;
+        const ctx = full.getContext("2d");
+        if (!ctx) return finish();
+        ctx.imageSmoothingQuality = "high";
+        ctx.drawImage(image, 0, 0, w, h);
+        const { data } = ctx.getImageData(0, 0, w, h);
+        let left = w, top = h, right = -1, bottom = -1;
+        for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+          if (data[(y * w + x) * 4 + 3] <= 16) continue;
+          if (x < left) left = x;
+          if (x > right) right = x;
+          if (y < top) top = y;
+          if (y > bottom) bottom = y;
+        }
+        if (right < left) return finish();
+        const badge = document.createElement("canvas");
+        badge.width = right - left + 1; badge.height = bottom - top + 1;
+        const out = badge.getContext("2d");
+        if (!out) return finish();
+        out.drawImage(full, -left, -top);
+        finish(badge);
+      } catch { finish(); }
+    };
+    image.src = url;
+  });
+}
+
+export async function loadBrandOutroArtwork(avatarUrl?: string, signal?: AbortSignal, badgeUrl?: Promise<string | null>): Promise<BrandOutroArtwork> {
   if (!artworkPromise) {
     const sources = BRAND_OUTRO_SOURCES;
     const font = typeof FontFace === "function" && document.fonts
@@ -61,7 +108,7 @@ export async function loadBrandOutroArtwork(avatarUrl?: string, signal?: AbortSi
     artworkPromise = font.then(() => prepareOutroLogo(sources.mark))
       .catch(error => { artworkPromise = undefined; throw error; });
   }
-  // Share only the outlines and font. An avatar belongs to exactly one download.
-  const [logo, avatar] = await Promise.all([artworkPromise, loadOutroAvatar(avatarUrl, signal)]);
-  return { logo, avatar };
+  // Share only the outlines and font. An avatar and a badge belong to exactly one download.
+  const [logo, avatar, badge] = await Promise.all([artworkPromise, loadOutroAvatar(avatarUrl, signal), badgeUrl?.then(url => url ? loadOutroBadge(url, signal) : undefined)]);
+  return { logo, avatar, badge };
 }

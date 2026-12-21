@@ -4,6 +4,7 @@ import type { ProjectSnapshot } from "./types";
 const calls = vi.hoisted(() => ({ draw: vi.fn(), outro: vi.fn() }));
 vi.mock("./render", () => ({ drawClip: calls.draw }));
 vi.mock("./brandOutro", async () => ({ ...await vi.importActual<typeof import("./brandOutro")>("./brandOutro"), drawBrandOutro: calls.outro }));
+vi.mock("./outroBadge", () => ({ outroBadgeUrl: async () => null }));
 vi.mock("./brandOutroArtwork", () => ({ loadBrandOutroArtwork: async () => ({ logo: {}, background: {}, globe: {}, star: {} }) }));
 vi.mock("./endingFile", () => ({ stampEnding: (blob: Blob) => blob }));
 const muxers = vi.hoisted(() => ({ options: [] as Array<{ video: { codec: string }; audio?: { codec: string } }> }));
