@@ -1,5 +1,5 @@
 {
-  "version": "6329c57d2b54e23f",
+  "version": "f0ef11935d4e85d5",
   "routes": {
     "/": [
       "ar",
@@ -1239,6 +1239,13 @@
       "nl",
       "tr"
     ],
+    "/guides/first-livestream-tip-token-reward-and-bank-payout": [
+      "ar",
+      "es",
+      "fr",
+      "nl",
+      "tr"
+    ],
     "/guides/first-user-owned-social-network": [
       "ar",
       "es",
@@ -1618,6 +1625,13 @@
       "tr"
     ],
     "/guides/live-platforms-with-direct-payments-and-clear-moderation-roles": [
+      "ar",
+      "es",
+      "fr",
+      "nl",
+      "tr"
+    ],
+    "/guides/livestream-revenue-share-what-creators-keep-from-1000": [
       "ar",
       "es",
       "fr",
