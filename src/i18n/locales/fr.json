@@ -9074,7 +9074,7 @@
     "forSaleCount_one": "{{count}} en vente",
     "forSaleCount_other": "{{count}} en vente",
     "noSearchMatch": "Aucune poignée à vendre ne correspond à cela.",
-    "examplesOnly": "Exemples uniquement · @orbitfox · @mintwave",
+    "examplesHeading": "Exemples uniquement",
     "noneForSale": "Aucune poignée n'est à vendre pour le moment.",
     "charCount_one": "{{count}} caractère",
     "charCount_other": "{{count}} caractères",
