@@ -7,13 +7,14 @@ export function phoneStyles(css: string) {
   if (css.length < 512 * 1024) return [];
   const { nodes } = parse(css);
   if (nodes.some(n => n.type === 'atrule' && /^(namespace|import|charset)$/i.test(n.name))) return [];
+  const count = 5;
   const cuts = [0];
   for (const node of nodes) {
     const offset = node.source?.start?.offset;
     if (offset == null) return [];
-    if (cuts.length < 3 && offset >= css.length * cuts.length / 3) cuts.push(offset);
+    if (cuts.length < count && offset >= css.length * cuts.length / count) cuts.push(offset);
   }
-  if (cuts.length !== 3) return [];
+  if (cuts.length !== count) return [];
   const parts = cuts.map((start, i) => css.slice(start, cuts[i + 1]));
   if (parts.some(part => part.length > css.length / 2)) return [];
   return parts.map((source, i) => {

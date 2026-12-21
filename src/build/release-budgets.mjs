@@ -11,6 +11,11 @@ export function measure(report, device) {
     result[key] = Math.round(score * 100);
   }
   const scripts = report.audits['resource-summary'].details.items.find(item => item.resourceType === 'script');
+  const styles = report.audits['network-requests'].details.items
+    .filter(item => item.resourceType === 'Stylesheet' && item.statusCode === 200)
+    .map(item => new URL(item.url).pathname);
+  result.duplicateStyles = styles.some(path => path.startsWith('/assets/phone-shell-')) &&
+    styles.some(path => /^\/assets\/index-[\w.-]+\.css$/.test(path)) ? 1 : 0;
   result.jsBytes = scripts?.transferSize;
   result.tbt = report.audits['total-blocking-time'].numericValue;
   result.bootMs = report.audits['bootup-time'].numericValue;
@@ -22,6 +27,7 @@ export function measure(report, device) {
 export function failures(rows) {
   if (rows.length !== 3) throw Error('Expected three cold loads');
   const failed = [];
+  if (rows.some(row => row.duplicateStyles)) failed.push('duplicate Home stylesheet');
   for (const key of categories) {
     if (!rows.every(row => Number.isFinite(row[key]) && row[key] > 90)) failed.push(key);
   }

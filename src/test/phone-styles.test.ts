@@ -7,7 +7,7 @@ const files = ['first.css', 'second.css', 'third.css'];
 
 it('preserves the original CSS exactly and cuts only between complete rules', () => {
   const parts = phoneStyles(sheet);
-  expect(parts).toHaveLength(3);
+  expect(parts).toHaveLength(5);
   expect(parts.map(part => part.source).join('')).toBe(sheet);
   for (const part of parts) {
     expect(part.source).toBe(rule.repeat(part.source.length / rule.length));
