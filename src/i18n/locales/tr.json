@@ -5351,6 +5351,13 @@
     "statsLoadFailed": "Staking istatistikleri yüklenemedi"
   },
   "communities": {
+    "club": {
+      "more": "Daha fazla",
+      "nextEvent": "Sıradaki etkinlik",
+      "people": "Kişiler",
+      "seeAll": "Tümünü gör ({{value}})",
+      "going": "{{value}} katılıyor"
+    },
     "muteChat": "Sessize al",
     "mutedChat": "Sessizde",
     "muteChatHint": "Bu topluluğun sohbetinden bildirim alma. Sohbeti okumaya devam edebilirsin",

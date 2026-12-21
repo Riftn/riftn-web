@@ -5351,6 +5351,13 @@
     "statsLoadFailed": "Couldn't load staking stats"
   },
   "communities": {
+    "club": {
+      "more": "More",
+      "nextEvent": "Next event",
+      "people": "People",
+      "seeAll": "See all {{value}}",
+      "going": "{{value}} going"
+    },
     "muteChat": "Mute",
     "mutedChat": "Muted",
     "muteChatHint": "Stop alerts from this community's chat. You can still read it",

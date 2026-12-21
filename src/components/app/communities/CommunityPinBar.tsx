@@ -62,7 +62,7 @@ export function CommunityPinBar({ pins, canUnpin, pendingId, seenAt, onJump, onU
       data-collapsed={collapsed ? '' : undefined}
       role="region"
       aria-label={t('communities.chat.pinnedMessages', { defaultValue: 'Pinned messages' })}
-      className="relative z-10 flex w-full shrink-0 items-stretch gap-2 border-b border-border bg-card px-3 py-1.5 text-card-foreground"
+      className="relative z-10 flex w-full shrink-0 items-stretch gap-2.5 border-b border-border bg-card px-4 py-2 text-card-foreground"
       onTouchStart={(e) => { swipeX.current = e.touches[0].clientX; }}
       onTouchEnd={(e) => {
         const x0 = swipeX.current;
@@ -78,7 +78,7 @@ export function CommunityPinBar({ pins, canUnpin, pendingId, seenAt, onJump, onU
         </div>
       )}
       <span className="relative mt-0.5 shrink-0">
-        <Pin className="h-3.5 w-3.5 text-primary" />
+        <Pin className="h-4 w-4 text-muted-foreground" />
         {unread && <span data-pin-unread className="absolute -right-1 -top-1 h-2 w-2 rounded-full bg-primary" />}
       </span>
       <button
@@ -88,13 +88,13 @@ export function CommunityPinBar({ pins, canUnpin, pendingId, seenAt, onJump, onU
         title={t('communities.chat.jumpToPinned', { defaultValue: 'Jump to the pinned message' })}
       >
         {!collapsed && (
-          <span className="block text-[10px] font-medium text-primary">
+          <span className="block text-[11px] font-bold text-muted-foreground">
             {pins.length > 1
               ? t('communities.chat.pinnedCount', { defaultValue: 'Pinned message {{n}} of {{total}}', n: at + 1, total: pins.length })
               : t('communities.chat.pinnedMessage', { defaultValue: 'Pinned message' })}
           </span>
         )}
-        <span data-pin-preview className="block truncate text-[12px] text-muted-foreground">
+        <span data-pin-preview className="block truncate text-[13px] text-card-foreground">
           <span className="font-medium text-card-foreground">{pin.sender}</span>{' '}{pin.preview}
         </span>
       </button>
