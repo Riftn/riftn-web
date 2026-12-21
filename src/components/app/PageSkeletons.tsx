@@ -1,5 +1,4 @@
 import { cdnImageSrcSet } from '@/lib/media-url';
-import { InboxRows } from './chat/ChatLoading';
 /** Route fallbacks reserve space for the page chrome and its first content. */
 import { Skeleton } from '@/components/ui/skeleton';
 import '@/styles/home-skeleton.css';
@@ -395,34 +394,6 @@ export function SeededProfileSkeleton() {
     }
   }
   return <ProfileSkeleton seed={seed} />;
-}
-
-// ─── Messages ───────────────────────────────────────────────────────────────
-
-/** Messages page skeleton — full-height bento with header, search, conversation list */
-export function MessagesSkeleton() {
-  return (
-    <div className="h-full p-3 sm:p-4">
-      <div data-page-bento data-bento-flat data-msg-cards data-glass-loading-surface className="w-full h-[calc(100dvh-120px)] lg:h-[calc(100dvh-32px)] rounded-2xl flex flex-col overflow-hidden">
-        {/* Header */}
-        <div className="p-4">
-          <div className="flex items-center justify-between mb-4">
-            <div className="flex items-center gap-3">
-              <Skeleton className={`w-10 h-10 rounded-xl ${SK}`} />
-              <Skeleton className={`h-6 w-28 ${SK}`} />
-            </div>
-            <Skeleton className={`w-8 h-8 rounded-lg ${SK}`} />
-          </div>
-          {/* Search bar */}
-          <Skeleton className={`h-10 w-full rounded-xl ${SK}`} />
-        </div>
-
-        <div data-chat-list-scroll className="flex-1 min-h-0 overflow-hidden">
-          <InboxRows />
-        </div>
-      </div>
-    </div>
-  );
 }
 
 // ─── Notifications ──────────────────────────────────────────────────────────

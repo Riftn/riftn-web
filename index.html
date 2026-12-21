@@ -875,6 +875,7 @@
       html[data-boot-post] .bskel-post-loader { display: flex; align-items: center; gap: 12px; padding: 12px 24px; }
       .bskel-post-loader > :last-child { width: 112px; height: 12px; }
       @media (max-width: 1023px) { html[data-boot-page] .bskel-main > * { display: none; } }
+      html[data-boot-msgs] .bskel-main > * { display: none; }
       /* riftn.com/<name> on a phone or tablet waits in the profile's own shape:
          the sizes of ProfileSkeleton (src/components/app/PageSkeletons.tsx),
          which is what the app draws next, so nothing moves when it takes over.
@@ -1231,6 +1232,9 @@
         }
         else if (bootPath !== '/chat' && !/^(?:|\/app|\/videos|\/images|\/shorts)$/.test(bootPath)) {
           document.documentElement.setAttribute('data-boot-page', '');
+          // Messages draws its own header and chat rows once its code lands,
+          // so the main column waits empty instead of showing feed cards.
+          if (/^\/(?:app\/)?messages$/i.test(bootPath)) document.documentElement.setAttribute('data-boot-msgs', '');
           // riftn.com/<name> is a profile when <name> is not one of the app's
           // own pages. The build fills the list in (vite.config.ts
           // bootProfileRoutesPlugin); left unfilled, nothing is marked.
