@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import type { YearData } from '@/lib/api/dehub/your-year';
-import { badgeSteps, yearSlides } from './year';
+import { badgeSteps, yearKind, yearSlides } from './year';
 
 const empty: YearData = {
   year: 2026, pictures: [], watched: { hours: 0, months: Array(12).fill(0) },
-  clock: { hours: Array(24).fill(0), nightShare: 0 }, people: [], lives: 0, longestLive: null, posts: 0, bestPost: null,
+  clock: { hours: Array(24).fill(0), nightShare: 0 }, people: [], lives: 0, posts: 0, bestPost: null,
   tips: { sent: 0, earned: 0, people: 0, months: Array(12).fill(0) }, ideas: [], runs: [], balances: [],
 };
 const me = { tier: null, hideBadge: false, invite: 'https://riftn.com/ada' };
@@ -22,6 +22,18 @@ describe('yearSlides', () => {
   it('keeps token amounts off the shared card', () => {
     const card = yearSlides({ ...empty, posts: 4, tips: { ...empty.tips, sent: 900, earned: 50 } }, me).pop();
     expect(card).toMatchObject({ stats: [{ kind: 'posts', value: 4 }] });
+  });
+
+  it("never calls somebody else's live your own", () => {
+    const host = { address: '0x1', username: 'kai', displayName: 'Kai', avatarImageUrl: null };
+    const slides = yearSlides({ ...empty, stayed: { host, title: 'Drive', minutes: 90, at: '2026-05-01T00:00:00Z', picture: null } }, me);
+    expect(slides.find(s => s.type === 'stayed')).toMatchObject({ host: 'Kai', minutes: 90 });
+    expect(slides.some(s => s.type === 'hosted')).toBe(false);
+  });
+
+  it('names someone after what they did most', () => {
+    expect(yearKind({ ...empty, posts: 60, lives: 5 })).toEqual({ kind: 'creator', value: 60 });
+    expect(yearKind(empty).kind).toBe('explorer');
   });
 
   it('counts only shipped ideas as live', () => {
