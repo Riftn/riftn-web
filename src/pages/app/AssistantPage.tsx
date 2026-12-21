@@ -2190,6 +2190,32 @@ function AssistantPageForAccount() {
   // follow the whole conversation, reply included.
   const isEmptyChat = messages.length === 0 && !isLoading && !isImageLoading && !isVideoLoading && !restoringConversation;
   const showVoiceStage = isEmptyChat || voiceAssistant.isVoiceMode;
+  const startPanel = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const panel = startPanel.current;
+    const field = inputRef.current;
+    if (!panel || !field || !window.matchMedia('(pointer: coarse)').matches) return;
+
+    // Android can resize the start panel after focusing the first prompt.
+    // Scroll only this panel, leaving the page and existing chats alone.
+    const revealPrompt = () => {
+      if (document.activeElement !== field) return;
+      const bounds = panel.getBoundingClientRect();
+      const prompt = field.getBoundingClientRect();
+      const viewport = window.visualViewport;
+      const bottom = viewport ? Math.min(bounds.bottom, viewport.offsetTop + viewport.height) : bounds.bottom;
+      if (prompt.bottom > bottom) panel.scrollTop += Math.ceil(prompt.bottom - bottom);
+    };
+    const observer = typeof ResizeObserver === 'function' ? new ResizeObserver(revealPrompt) : null;
+    observer?.observe(panel);
+    field.addEventListener('focus', revealPrompt);
+    window.visualViewport?.addEventListener('resize', revealPrompt);
+    return () => {
+      observer?.disconnect();
+      field.removeEventListener('focus', revealPrompt);
+      window.visualViewport?.removeEventListener('resize', revealPrompt);
+    };
+  }, [isAuthenticated, isEmptyChat, showCommandCentre, voiceAssistant.isVoiceMode]);
   const toggleVoiceMode = () => {
     if (voiceAssistant.isVoiceMode) voiceAssistant.stopVoiceMode();
     else void voiceAssistant.startVoiceMode();
@@ -2898,7 +2924,7 @@ function AssistantPageForAccount() {
         </ScrollArea>
       ) : (
         showVoiceStage ? (
-          <div className="flex-1 min-h-0 overflow-y-auto scrollbar-hide px-4 pb-24 lg:pb-6">
+          <div ref={startPanel} className="flex-1 min-h-0 overflow-y-auto scrollbar-hide px-4 pb-24 lg:pb-6">
             <div className="mx-auto flex min-h-full w-full max-w-[640px] flex-col items-center justify-center gap-5 lg:gap-6 py-6">
               <LiquidOrb
                 size={isMobile ? 136 : 176}
