@@ -66,7 +66,7 @@ describe('Immersive desktop paths', () => {
     expect(guide).toContain('filterNavItems(');
     expect(guide).toContain('immersive.desktop.pins.');
     expect(source('components/app/navigation/ImmersiveHeader.tsx')).toContain('to="/app/messages"');
-    expect(source('components/app/AppSidebar.tsx')).toContain("immersivePath(location.pathname) !== '/'");
+    expect(source('components/app/AppSidebar.tsx')).toContain("!isHomeFeedRoute(location.pathname)");
     expect(source('pages/app/SettingsPage.tsx')).toContain('<select data-im-categories');
     expect(source('pages/app/MessagesPage.tsx')).toContain('data-fsc-list hidden={inThread}');
   });

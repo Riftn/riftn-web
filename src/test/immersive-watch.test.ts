@@ -11,3 +11,23 @@ describe('Immersive watch mode', () => {
     expect(viewer).toContain('onClick={mini.minimize}');
   });
 });
+
+describe('Immersive feed and post routes', () => {
+  it('reserves the phone bar before the whole feed, including the first activity row', () => {
+    const css = readFileSync('src/index.css', 'utf8');
+    const header = readFileSync('src/components/app/navigation/FeedIslandCapsule.tsx', 'utf8');
+    const home = readFileSync('src/pages/app/HomePage.tsx', 'utf8');
+    expect(header).toContain('const home = isHomeFeedRoute(pathname)');
+    expect(home).toContain('data-home-feed-body data-feed-swallow-bounds');
+    expect(css).toMatch(/\[data-home-feed-body\] \{\s*padding-top: calc\(env\(safe-area-inset-top, 0px\) \+ 100px\)/);
+    expect(css).toMatch(/\[data-home-feed-body\].*\[data-cinematic-first\] \{\s*padding-top: 0 !important/);
+    expect(home).toContain('immersive && !isPhoneWidth ? [...tabs, TEXT_FEED_TAB]');
+  });
+
+  it('keeps ordinary shared video links out of the phone Shorts viewer', () => {
+    const page = readFileSync('src/pages/app/SinglePostPage.tsx', 'utf8');
+    expect(page).toContain("theme !== 'immersive' || vertical");
+    expect(page).toContain("!(theme === 'immersive' && isVideoPost)");
+    expect(page).toContain('video?.isShort || (video?.storedAspect ?? 1) < 1');
+  });
+});

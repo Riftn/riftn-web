@@ -7828,8 +7828,33 @@ html[data-text-dir="rtl"] [data-explore-list-section] > header [data-explore-lis
   }
   html[data-theme="immersive"] [data-phone-home] > [data-feed-island-surface] { display: none; }
   html[data-theme="immersive"] [data-phone-home] > .absolute { top: 52px; }
-  html[data-theme="immersive"]:has([data-phone-home]) #app-root [data-feed-root] [data-feed-item][data-cinematic-first] {
-    padding-top: calc(env(safe-area-inset-top, 0px) + 96px) !important;
+  /* Reserve the two rows once, before activity, mosaic or text. */
+  html[data-theme="immersive"] [data-home-feed-body] {
+    padding-top: calc(env(safe-area-inset-top, 0px) + 100px);
+  }
+  html[data-theme="immersive"] #app-root [data-home-feed-body] [data-feed-root] [data-feed-item][data-cinematic-first] {
+    padding-top: 0 !important;
+  }
+  html[data-theme="immersive"] [data-home-feed-body] [data-cinematic] [data-video-card] > [data-card-info] {
+    padding-top: 4px;
+    margin-top: 0;
+  }
+  html[data-theme="immersive"] body:has([data-post-route] :is([data-post-loading], .post-quiet-loader, [data-post-stage="video"]))
+    :is([data-feed-island], [data-feed-nav-outer], [data-feed-nav]) {
+    display: none !important;
+  }
+  html[data-theme="immersive"] [data-post-stage="video"] {
+    padding-top: env(safe-area-inset-top, 0px);
+  }
+  html[data-theme="immersive"] [data-post-stage="video"] > [data-stage-post] {
+    padding-inline: 0;
+  }
+  html[data-theme="immersive"] [data-post-stage="video"] [data-video-back] {
+    background: rgb(0 0 0 / 55%);
+    border-radius: 50%;
+  }
+  html[data-theme="immersive"] [data-post-stage="video"] [data-card-info] {
+    padding-top: 8px;
   }
   html[data-theme="immersive"] #app-root [data-bottom-nav] {
     padding: 0 0 env(safe-area-inset-bottom, 0px);

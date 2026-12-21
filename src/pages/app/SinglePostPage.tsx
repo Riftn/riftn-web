@@ -106,6 +106,7 @@ import { warmLiveStandbyFor } from '@/lib/live/hls-standby';
 import { FocusCommentProvider, NoFocusComment } from '@/lib/focus-comment';
 import { bringIntoView } from '@/lib/focus-scroll';
 import { canonicalUrl } from '@/lib/seo/route-meta';
+import { useAppTheme } from '@/contexts/ThemeContext';
 import { usePostStagePhone } from '@/hooks/use-post-stage-phone';
 import { PostStagePhone } from '@/components/app/post-stage/PostStagePhone';
 import { setPostFeedLook } from '@/lib/post-feed-look';
@@ -353,6 +354,7 @@ function toVideoItem(nft: DeHubNFT): VideoItem {
     status: nft.status,
     transcodingStatus: nft.transcodingStatus,
     storyboard: toStoryboard(nft.storyboard),
+    isShort: postType === 'short',
     storedAspect: storedVideoAspect(nft.videoInfo),
     storedAspectShown: storedVideoSizeShown(nft.videoInfo),
     creatorId: resolvedAddress,
@@ -1157,6 +1159,7 @@ function SinglePostPageContent({ inOverlay = false, overrideId, detailsOnly = fa
   // Phones (<640px) get the "Stage" layout (PostStagePhone). Tablets and
   // desktop keep the layouts below exactly as they were.
   const isStagePhone = usePostStagePhone();
+  const { theme } = useAppTheme();
 
   // Scrolling content root. Used for the swallow clip on the standalone route,
   // where the page itself scrolls; in overlay mode AppLayout's fixed layer is
@@ -1419,7 +1422,8 @@ function SinglePostPageContent({ inOverlay = false, overrideId, detailsOnly = fa
     }
     const video = isVideoPost ? videoItem : null;
     const phone = window.matchMedia('(max-width: 767px)').matches;
-    const playable = !!video && phone && shortsEnabled && !!video.videoUrl && !video.spoilerText
+    const vertical = video?.isShort || (video?.storedAspect ?? 1) < 1;
+    const playable = !!video && (theme !== 'immersive' || vertical) && phone && shortsEnabled && !!video.videoUrl && !video.spoilerText
       && post.status !== 'pending' && isBrainrotPlayable(post as Parameters<typeof isBrainrotPlayable>[0]);
     if (!video || !playable) {
       onSharedHold?.(false);
@@ -1429,7 +1433,7 @@ function SinglePostPageContent({ inOverlay = false, overrideId, detailsOnly = fa
     const viewer = { seen: false, release: () => {} };
     viewer.release = holdBackForViewer(closeBrainrotFeed, () => !!sharedViewer.current);
     sharedViewer.current = viewer;
-  }, [post, inOverlay, detailsOnly, isVideoPost, videoItem, shortsEnabled, onSharedHold]);
+  }, [post, inOverlay, detailsOnly, isVideoPost, videoItem, shortsEnabled, onSharedHold, theme]);
   useEffect(() => {
     const viewer = sharedViewer.current;
     if (!viewer) return;
@@ -1495,7 +1499,7 @@ function SinglePostPageContent({ inOverlay = false, overrideId, detailsOnly = fa
   // with Back on top, the same bento card at the same spot, no floating back
   // square or options square. Video too: its player sits in the bento like a
   // feed card instead of running edge to edge under a floating back button.
-  const feedLookPhone = isStagePhone && !inOverlay && !detailsOnly && !!post &&
+  const feedLookPhone = !(theme === 'immersive' && isVideoPost) && isStagePhone && !inOverlay && !detailsOnly && !!post &&
     post.status !== 'pending' && (isTextPost || isImagePost || isAudioPost || isVideoPost);
   useLayoutEffect(() => {
     if (!feedLookPhone) return;

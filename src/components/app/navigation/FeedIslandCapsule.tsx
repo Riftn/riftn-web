@@ -1,3 +1,4 @@
+import { isHomeFeedRoute } from '@/lib/home-routes';
 import { isHomePath } from '@/lib/home-path';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { scrollDocumentToSmooth } from '@/lib/document-scroll';
@@ -62,7 +63,7 @@ export function FeedIslandCapsule({
 }: FeedIslandCapsuleProps) {
   const { t: _copy } = _useCopy();
   const { pathname } = useLocation();
-  const home = isHomePath(pathname);
+  const home = isHomeFeedRoute(pathname);
   const inbox = useChatInboxToggle();
   const refresh = useFeedRefresh();
   const show = visible || refresh.refreshing || refresh.progress > 0;
@@ -77,7 +78,7 @@ export function FeedIslandCapsule({
   // feed at its top; the Home feed itself scrolls up and refreshes.
   const goHome = () => {
     setFeedTabsOpen(false);
-    if (!home) {
+    if (!isHomePath(pathname)) {
       // Land on the Home feed, not whichever feed Home last showed.
       try {
         const saved = JSON.parse(sessionStorage.getItem(HOME_STATE_STORAGE_KEY) || '{}');
@@ -122,9 +123,9 @@ export function FeedIslandCapsule({
           </button>
           <Link to="/app/explore" aria-label={_copy('common.search')} className="grid size-11 place-items-center"><Search className="size-[22px]" /></Link>
         </div>
-        <div className="flex h-[46px] items-center overflow-x-auto px-1 [scrollbar-width:none]">
+        <div className="flex h-[46px] items-center overflow-x-auto px-2 gap-1 scroll-px-2 [scrollbar-width:none]">
           {tabs.map(({ value, label }) => (
-            <button key={value} aria-pressed={tabValue === value} className="h-11 shrink-0 text-[15px] font-semibold"
+            <button key={value} aria-pressed={tabValue === value} className="h-11 shrink-0 text-sm font-semibold"
               onClick={event => {
                 // Home is the first tab: tapping it brings the whole strip back
                 // to its start, so the tabs after it read from the beginning
@@ -133,7 +134,7 @@ export function FeedIslandCapsule({
                 else event.currentTarget.scrollIntoView({ block: 'nearest', inline: 'nearest' });
                 window.dispatchEvent(new CustomEvent('home-feed-select', { detail: value }));
               }}>
-              <span className={`rounded-full px-3 py-2 ${tabValue === value ? 'bg-white/10' : ''}`}>{label}</span>
+              <span className={`rounded-lg px-2 py-2 ${tabValue === value ? 'bg-white text-black' : 'bg-zinc-800'}`}>{label}</span>
             </button>
           ))}
         </div>

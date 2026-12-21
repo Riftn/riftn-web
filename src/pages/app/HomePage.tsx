@@ -25,7 +25,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import Settings2 from "@/components/ui/cut-icons/settings";
 import ArrowLeft from "@/components/ui/cut-icons/back";
 
-import { FEED_TAB_ICON_SCALE, feedTabIconTransform, feedTabsFor } from '@/constants/app.constants';
+import { FEED_TAB_ICON_SCALE, feedTabIconTransform, TEXT_FEED_TAB, feedTabsFor } from '@/constants/app.constants';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { useShortsEnabled } from '@/contexts/ShortsEnabledContext';
 import { useAppTheme } from '@/contexts/ThemeContext';
@@ -241,15 +241,17 @@ export default function HomePage() {
   const [activeTab, setActiveTab] = useState(getInitialTab);
   const { shortsEnabled } = useShortsEnabled();
   const isPhoneWidth = useIsMobile();
-  const feedTabs = useMemo(() => feedTabsFor(isPhoneWidth, shortsEnabled), [isPhoneWidth, shortsEnabled]);
+  const feedTabs = useMemo(() => {
+    const tabs = feedTabsFor(isPhoneWidth, shortsEnabled);
+    return immersive && !isPhoneWidth ? [...tabs, TEXT_FEED_TAB] : tabs;
+  }, [immersive, isPhoneWidth, shortsEnabled]);
 
-  // Phones have no Videos tab (wide videos live in Shorts), wider screens no
-  // Text tab: a tab restored from the other layout lands on its stand-in.
+  // Immersive desktop keeps both Text and Videos after a resize.
   useEffect(() => {
     if (isPhoneWidth && activeTab === 'videos' && tabFromPathname(location.pathname) !== 'videos') setActiveTab('shorts');
-    else if (!isPhoneWidth && activeTab === 'text') setActiveTab('home');
+    else if (!immersive && !isPhoneWidth && activeTab === 'text') setActiveTab('home');
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isPhoneWidth, activeTab]);
+  }, [immersive, isPhoneWidth, activeTab]);
 
   // If Shorts gets disabled while active, fall back to Home
   useEffect(() => {
@@ -1332,7 +1334,7 @@ export default function HomePage() {
           Root only: this one instance also serves /app, /videos and /shorts, and
           "/" is both the canonical indexable URL and the 301 target — the others
           are noindex app chrome (see shouldServeSSR in the worker). */}
-      <div data-feed-swallow-bounds data-feed-welcome-bounds={location.pathname === '/' ? '' : undefined}>
+      <div data-home-feed-body data-feed-swallow-bounds data-feed-welcome-bounds={location.pathname === '/' ? '' : undefined}>
       <div ref={swallowContentRef} data-feed-swallow-shell>
       <FeedSwallowMotion>
       {location.pathname === '/' && <MemoHomeIntro tab={activeTab} />}

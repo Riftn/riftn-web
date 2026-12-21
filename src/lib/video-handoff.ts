@@ -173,6 +173,12 @@ export function claimHandoffVideo(key: string, slot: HTMLElement): { el: HTMLVid
   if (i !== -1) parked.splice(i, 1);
 
   const token = {};
+  // A cached or newly mounted preview must not steal a docked video.
+  const top = entry.claims[entry.claims.length - 1];
+  if (top?.slot.hasAttribute('data-watch-dock') && !slot.hasAttribute('data-watch-page')) {
+    entry.claims.splice(entry.claims.length - 1, 0, { token, slot });
+    return { el: entry.el, token };
+  }
   entry.claims.push({ token, slot });
   // Synchronous, same-task move — see the note at the top of the file.
   if (entry.el.parentNode !== slot) slot.appendChild(entry.el);

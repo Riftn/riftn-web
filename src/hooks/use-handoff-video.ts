@@ -127,8 +127,8 @@ export function useHandoffVideo({
       elRef.current = el;
       // Set during the commit's ref phase, before this card's own effects and
       // before any sibling that reads the ref (the subtitle overlay) runs.
-      videoRef.current = el;
-      handlersRef.current.onAdopt?.(el);
+      videoRef.current = el.parentNode === node ? el : null;
+      if (videoRef.current) handlersRef.current.onAdopt?.(el);
       trackWatchTime(el, watchTokenRef.current);
 
       // Every listener no-ops unless this card currently holds the element.
