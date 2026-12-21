@@ -195,6 +195,7 @@ const POSTER_WIDTH = 640;
 interface GoLiveBroadcasterProps {
   cameraEnabled: boolean;
   micEnabled: boolean;
+  fillViewport?: boolean;
   streamKey: string;
   /**
    * Which ingest this stream lives on, and its public id. The self-hosted
@@ -488,6 +489,7 @@ function saveDeskState(state: DeskState) {
 }
 
 export function GoLiveBroadcaster({
+  fillViewport = false,
   streamKey,
   playbackId,
   provider,
@@ -2352,10 +2354,10 @@ export function GoLiveBroadcaster({
    * cropping a desktop to a phone's aspect would cut the sides off the thing
    * being demonstrated.
    *
-   * Desktop is untouched: there the card is the right answer, and a portrait
-   * video filling a monitor is not.
+   * Keep the whole camera frame on a monitor, including portrait inputs.
    */
-  const fullBleed = useIsMobile();
+  const phone = useIsMobile();
+  const fullBleed = phone || fillViewport;
 
   const { walletAddress, user } = useAuth();
   const onAir = phase === 'live' || phase === 'reconnecting';
@@ -2595,7 +2597,7 @@ export function GoLiveBroadcaster({
           playsInline
           className={cn(
             'h-full w-full',
-            isWide ? 'object-contain' : 'object-cover',
+            isWide || (fullBleed && !phone) ? 'object-contain' : 'object-cover',
             mirror && 'scale-x-[-1]',
             !videoOn && 'opacity-0'
           )}
@@ -3021,7 +3023,7 @@ export function GoLiveBroadcaster({
       {openPanel === 'chat' && tokenId && fullBleed && (
         <div
           aria-hidden
-          className="pointer-events-none absolute inset-x-0 bottom-0 z-[9] h-3/5 bg-gradient-to-t from-black/85 via-black/45 to-transparent"
+          className="pointer-events-none absolute inset-x-0 bottom-0 z-[9] h-3/5 bg-gradient-to-t from-black/60 via-black/25 to-transparent"
         />
       )}
 
@@ -3030,9 +3032,8 @@ export function GoLiveBroadcaster({
           // Above the floating controls, not below the video — there is no
           // "below the video" once the video is the whole screen. Bottom-
           // aligned so a quiet room keeps the composer where a busy one has
-          // it, rather than floating the pair up the frame. A computer shows
-          // the chat beside the picture instead (above).
-          className="absolute inset-x-3 bottom-24 z-20 flex max-h-[55vh] flex-col justify-end"
+          // it even when the first viewer has yet to join.
+          className="absolute inset-x-3 bottom-24 z-20 flex max-h-[55dvh] max-w-lg flex-col justify-end"
         >
           <Suspense
             fallback={

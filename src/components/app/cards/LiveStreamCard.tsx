@@ -305,6 +305,7 @@ interface LiveStreamCardProps {
    * ladder, the presence socket and the gift flow.
    */
   immersive?: boolean;
+  exitOverlay?: () => void;
   /**
    * Set when the stream is a slide in the Shorts swipe viewer: the viewer's
    * swipe owns the vertical drag (so the chrome clears on a tap only), the
@@ -321,7 +322,7 @@ const giftCostIn = (dhb: number) => Math.round(dhb * DHB_PRELISTING_USD * 1e6) /
 /** A tip stays for as long as its coins take to fly. */
 const coinFlightDuration = (amount: number) => coinFlightPlan(amount).totalMs;
 
-export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersive = false, swipeFeed, roomPreview }: LiveStreamCardProps) {
+export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersive = false, swipeFeed, roomPreview, exitOverlay }: LiveStreamCardProps) {
   const { t: _copy } = _useCopy();
   // A replay is saved a minute or so after the End button. A card loaded in
   // that gap (the creator's own profile, straight after ending) used to sit on
@@ -645,7 +646,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
   // In the Shorts swipe a landscape stream fills the phone, cropped to the box
   // the creator chose. Turned to landscape it is the whole picture again.
   const cropToVertical = immersive && rotation === 'none' && swipeFeed?.verticalCrop?.enabled ? swipeFeed.verticalCrop : null;
-  const coverPortrait = immersive && !swipeFeed && rotation === 'none' && portraitLive;
+  const coverPortrait = immersive && !exitOverlay && !swipeFeed && rotation === 'none' && portraitLive;
   const unrotate = useCallback(() => {
     setRotation((current) => {
       if (current === 'native') {
@@ -2521,7 +2522,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
   const pictureRatio = streamEnded ? (replaySize?.key === replayKey ? replaySize?.ratio : 0) : liveRatio;
   const coverAspect = watchRoom && replayKey && !pictureRatio ? streamPostAspect(replayKey) : measuredReplayAspect;
   const fillReplayPoster = stream.thumbnail && !isFullscreen && fitReplayPoster(coverAspect, replayPlaying, replayClock?.position);
-  const roomLimit = pictureRatio && pictureRatio > 1 && !cropToVertical && rotation === 'none'
+  const roomLimit = !exitOverlay && pictureRatio && pictureRatio > 1 && !cropToVertical && rotation === 'none'
     ? `clamp(7.5rem, calc(50% - ${50 / pictureRatio}vw - 6px), 45%)`
     : undefined;
   const titleFirst = desktop && postPage && stream.isLive && !streamEnded && !!displayTitle;
@@ -3103,6 +3104,12 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
           />
         )}
         {immersive && !roomPreview && (
+          <div aria-hidden className={cn(
+            'pointer-events-none absolute inset-x-0 bottom-0 z-10 h-1/2 bg-gradient-to-t from-black/60 via-black/20 to-transparent',
+            chromeHidden && !clearedChat && 'invisible'
+          )} />
+        )}
+        {immersive && !roomPreview && (
           <ImmersiveLiveChrome
             streamerName={stream.streamer}
             creatorUsername={stream.creatorUsername}
@@ -3119,7 +3126,13 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
             startedAt={stream.startedAt ?? null}
             isMuted={isMuted}
             onToggleMute={toggleMute}
-            optionsSlot={optionsMenu}
+            optionsSlot={exitOverlay ? <>
+              <button type="button" className="grid h-10 w-10 place-items-center text-white"
+                aria-label={t('stages.exitFullscreen', 'Exit fullscreen')} onClick={exitOverlay}>
+                <Minimize size={18} />
+              </button>
+              {optionsMenu}
+            </> : optionsMenu}
             likeCount={stream.likeCount}
             progress={streamEnded && replayClock ? replayClock.position / replayClock.duration : undefined}
             replayDuration={streamEnded ? replayClock?.duration : undefined}
@@ -3152,6 +3165,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
           onClick={(e) => e.stopPropagation()}
           className={cn(
             'absolute inset-x-3 bottom-0 z-20 flex max-h-[45%] flex-col justify-end transition-opacity duration-300',
+            exitOverlay && 'max-w-lg',
             keyboardOpen ? 'pb-2' : streamEnded && replayClock
               ? 'pb-[var(--replay-room-pb)]'
               : 'pb-[var(--live-room-pb)]',

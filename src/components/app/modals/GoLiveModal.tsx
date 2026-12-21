@@ -611,14 +611,10 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream, ini
   const mintRequired = isWatch2Earn && !appBounty;
   const effectiveShouldMint = shouldMint || mintRequired;
 
-  /**
-   * Broadcasting from a phone: the sheet becomes the screen. Only while
-   * actually on air — the setup form still wants to be a normal sheet, and
-   * desktop keeps the card at every step.
-   */
+  // Keep the game dock reachable while the regular studio fills the viewport.
   const isMobile = useIsMobile();
-  const liveFullScreen = isMobile && step === 'broadcasting';
-  const desktopBroadcast = !isMobile && step === 'broadcasting';
+  const liveFullScreen = step === 'broadcasting' && (isMobile || (!gameDock && !gameDrawer));
+  const desktopBroadcast = !isMobile && step === 'broadcasting' && !liveFullScreen;
 
   /** Published plans only — an unpublished plan gates a stream nobody can open. */
   const { planIds: myPlanIds } = useCreatorPlansLite(walletAddress);
@@ -1339,29 +1335,18 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream, ini
         aria-hidden={docked || undefined}
         // On a computer the broadcast takes a wide window of its own (picture
         // plus the chat / boards column) instead of the feed column.
-        column={!desktopBroadcast && !gameDrawer}
+        column={!liveFullScreen && !desktopBroadcast && !gameDrawer}
+        hideClose={liveFullScreen}
         glass
         className={cn(
           gameDrawer && 'md:inset-x-0 md:mx-auto md:w-[min(640px,calc(100vw-3rem))]',
           !gameDrawer && desktopBroadcast && 'md:inset-x-0 md:mx-auto md:w-[min(1120px,calc(100vw-3rem))]',
-          // Broadcasting from a phone takes the whole device. The sheet's own
-          // chrome — height cap, padding, title bar — is what turned a portrait
-          // camera into a wide strip with two thirds of the screen given over
-          // to furniture, so on that one step it all comes off and the
-          // broadcaster fills the frame. Every other step, and every desktop,
-          // keeps the sheet it has always been.
-          // 90dvh, not 90vh, for the setup step: vh is the LARGE viewport — the
-          // height the page would have with the browser's URL bar hidden — so a
-          // sheet pinned to bottom:0 and capped at 90vh is taller than what is
-          // actually visible while that bar is up, and the overflow goes off the
-          // TOP. The reported symptom was the "Go Live" title sliced in half by
-          // the address bar. dvh measures what the reader can see.
           // mt-0 and rounded-none are not cosmetic: DrawerContent ships
           // `mt-24 rounded-t-[20px]`, and with bottom:0 plus a full-viewport
           // height that margin resolves to top:-96px, clipping the first 96px
           // of the broadcast off the top of the screen.
           liveFullScreen
-            ? 'h-[100dvh] max-h-[100dvh] mt-0 rounded-none px-0 pb-0'
+            ? 'inset-x-0 w-full max-w-none h-[100dvh] max-h-[100dvh] mt-0 rounded-none p-0'
             : isMobile
               ? 'mt-0 h-[100dvh] max-h-[100dvh] rounded-none px-4 pt-[env(safe-area-inset-top)] pb-[max(1rem,env(safe-area-inset-bottom))]'
               : 'max-h-[90dvh] px-4 pb-8',
@@ -1743,6 +1728,7 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream, ini
                   }
                 >
                   <GoLiveBroadcaster
+                    fillViewport={liveFullScreen}
                     streamKey={streamData.streamKey}
                     playbackId={streamData.playbackId}
                     provider={streamData.provider}

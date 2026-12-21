@@ -724,14 +724,14 @@ function toLiveStream(nft: DeHubNFT): LiveStream {
 /**
  * Live post wrapper: merges Supabase live status when api.dehub.io /start fails
  */
-function LivePostWithStatus({ liveData, post, chatSlot, immersive }: { liveData: LiveStream; post: DeHubNFT; chatSlot?: React.ReactNode; immersive?: boolean }) {
+function LivePostWithStatus({ liveData, post, chatSlot, immersive, exitOverlay }: { liveData: LiveStream; post: DeHubNFT; chatSlot?: React.ReactNode; immersive?: boolean; exitOverlay?: () => void }) {
   const tokenId = String(post.tokenId ?? (post as any).tokenId ?? liveData.id);
   const { data: isLiveFromSupabase } = useStreamLiveStatus(tokenId);
   const mergedStream: LiveStream = {
     ...liveData,
     isLive: !hasStreamEnded((post as any).stream) && (liveData.isLive || !!isLiveFromSupabase),
   };
-  return <Suspense fallback={<LiveRoomLoading />}><LiveStreamCard key={liveData.streamId ?? tokenId} stream={mergedStream} postPage chatSlot={chatSlot} immersive={immersive} /></Suspense>;
+  return <Suspense fallback={<LiveRoomLoading />}><LiveStreamCard key={liveData.streamId ?? tokenId} stream={mergedStream} postPage chatSlot={chatSlot} immersive={immersive} exitOverlay={exitOverlay} /></Suspense>;
 }
 
 /**
@@ -1399,7 +1399,10 @@ function SinglePostPageContent({ inOverlay = false, overrideId, detailsOnly = fa
       badgeBalance={videoItem.creatorBadgeBalance}
     />
   ), [videoItem]);
-  const watchLive = !isMobileView && !!liveData && !detailsOnly && post?.status !== 'pending';
+  const [windowedRoom, setWindowedRoom] = useState<string | null>(null);
+  const desktopRoom = !isMobileView && !!liveData && !detailsOnly && post?.status !== 'pending';
+  const openOverlay = desktopRoom && !inOverlay && liveData.isLive && windowedRoom !== liveRoomTokenId;
+  const watchLive = desktopRoom && !openOverlay;
   const isImagePost = contentType === 'image';
   const isTextPost = contentType === 'post' || contentType === null;
   // Text and photo posts: time on the page and how far down it got, for the
@@ -1494,7 +1497,7 @@ function SinglePostPageContent({ inOverlay = false, overrideId, detailsOnly = fa
    * they reserve; a full-bleed live post needs exactly the same thing and
    * shipped without asking for it.
    */
-  const isFullBleedLive = contentType === 'live' && isMobileView;
+  const isFullBleedLive = contentType === 'live' && (isMobileView || openOverlay);
   // An image post opens the same way a video post does on phone and tablet:
   // picture first, full width, the app's top chrome out of the way.
   // Phones: every post page looks like the post on the feed: logo bar and pill
@@ -1606,10 +1609,8 @@ function SinglePostPageContent({ inOverlay = false, overrideId, detailsOnly = fa
           <LivePostWithStatus
             liveData={liveData}
             post={post}
-            /* Phone and tablet get the full-bleed viewer — picture edge to
-               edge with the chrome floating on it, the same layout the app
-               draws. Desktop keeps the card. */
-            immersive={isMobileView}
+            immersive={isFullBleedLive}
+            exitOverlay={openOverlay ? () => setWindowedRoom(liveRoomTokenId) : undefined}
             chatSlot={
               id ? (
                 <Suspense fallback={null}>
@@ -1626,7 +1627,7 @@ function SinglePostPageContent({ inOverlay = false, overrideId, detailsOnly = fa
                        its own, messages riding the shade at the foot of the
                        frame. The broadcaster's phone layout has drawn it this
                        way since the chat moved onto the picture. */
-                    overlay={isMobileView}
+                    overlay={isFullBleedLive}
                   />
                 </Suspense>
               ) : undefined
@@ -2133,7 +2134,7 @@ function SinglePostPageContent({ inOverlay = false, overrideId, detailsOnly = fa
         <div className="px-2 sm:px-3">{pageComments}</div>
         {showRelated && id && <div className="px-2 sm:px-3"><NoFocusComment><RelatedImagesFeed currentPostId={id} /></NoFocusComment></div>}
       </div>
-    ) : isLivePost && isMobileView ? (
+    ) : isFullBleedLive ? (
       /* The viewer is `fixed inset-0` and owns the screen: wrapping it in
          the post bento would draw a card border around nothing, and the
          poll and shop rails below would sit under a layer they cannot be

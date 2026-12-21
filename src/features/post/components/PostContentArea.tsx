@@ -810,7 +810,8 @@ export function PostContentArea({
                 }
               }}
               data-placeholder={placeholder}
-              className="relative block w-full min-h-[72px] cursor-text resize-none bg-transparent text-base text-white outline-none sm:text-lg empty:before:pointer-events-none empty:before:absolute empty:before:text-white/50 sm:empty:before:text-white/70 empty:before:content-[attr(data-placeholder)]"
+              className={cn("relative block w-full cursor-text resize-none bg-transparent text-base text-white outline-none sm:text-lg empty:before:pointer-events-none empty:before:absolute empty:before:text-white/50 sm:empty:before:text-white/70 empty:before:content-[attr(data-placeholder)]",
+                isLive ? "min-h-[72px]" : "min-h-[44px]")}
               style={{ whiteSpace: 'pre-wrap', wordBreak: 'break-word', caretColor: 'currentColor' }}
             />
             </PostTextContextMenu>

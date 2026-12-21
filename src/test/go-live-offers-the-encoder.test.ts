@@ -54,6 +54,15 @@ describe('the composer live menu', () => {
 describe('the Go Live sheet', () => {
   const src = read(GO_LIVE);
 
+  it('fills the studio when broadcasting and keeps the host in the post chat', () => {
+    expect(src).toContain("step === 'broadcasting' && (isMobile || (!gameDock && !gameDrawer))");
+    expect(src).toContain('fillViewport={liveFullScreen}');
+    const studio = read('src/components/app/modals/GoLiveBroadcaster.tsx');
+    expect(studio).toContain('const fullBleed = phone || fillViewport');
+    expect(studio).toContain('const [chatVisible, setChatVisible] = useState(true)');
+    expect(studio).toMatch(/<LivePostChat tokenId=\{tokenId\}[^>]*isHost overlay/);
+  });
+
   it('accepts the source its caller picked', () => {
     expect(src).toContain('initialSource?: StreamSource;');
     expect(src).toContain("initialSource ?? 'camera'");

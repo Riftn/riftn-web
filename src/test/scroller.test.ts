@@ -146,6 +146,15 @@ it('reserves phone navigation space and keeps all rail controls available', () =
   expect(css).toContain('--kit-primary-bg: var(--scroller-accent)');
 });
 
+it('keeps quick actions, the mark and search above the same feed tabs on both widths', () => {
+  const feed = read('components/app/feeds/ScrollerFeed.tsx');
+  const header = feed.slice(feed.indexOf('const topRows ='), feed.indexOf('const header ='));
+  expect(header).toMatch(/onClick=\{openMenu\}[\s\S]*riftn-icon-white\.svg[\s\S]*nav\.explore[\s\S]*\{categories\}/);
+  expect(feed).toMatch(/className="scroller-categories"[^>]*>\s*\{liveButton\}/);
+  expect(feed.match(/\{topRows\}/g)).toHaveLength(1);
+  expect(feed).toContain('</>) : topRows');
+});
+
 it('shares post actions and keeps the desktop feed separate from fullscreen and mini mode', () => {
   const viewer = read('components/app/cards/ShortsViewer.tsx');
   const feed = read('components/app/feeds/ScrollerFeed.tsx');

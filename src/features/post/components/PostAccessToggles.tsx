@@ -323,6 +323,7 @@ export function PostAccessToggles({
   // Community slug is stored as a plain category (e.g. "dehub" not "community:dehub")
   const communitySlugs = new Set(userCommunities.map(m => m.communities?.slug).filter(Boolean));
   const selectedCommunitySlug = selectedCategoriesArray.find(c => communitySlugs.has(c)) || null;
+  const postCategories = selectedCategoriesArray.filter(c => !communitySlugs.has(c));
 
   const MAX_CATEGORIES = 5;
 
@@ -346,7 +347,7 @@ export function PostAccessToggles({
       setCategorySearch.complete(categorySearch, '');
       setCategoryDrawerOpen(true);
     } else {
-      setSelectedCategory('');
+      setSelectedCategory(selectedCategoriesArray.filter(c => communitySlugs.has(c)).join('|||'));
     }
   };
 
@@ -537,17 +538,17 @@ export function PostAccessToggles({
   return (
     <>
       <div className="relative border-t border-white/10">
-        {/* Reserve the faded 56px at the end of the desktop list. In compact mode leave 40px for the row. */}
+        {/* Keep the first two controls above the scroll fade. */}
         <div
           data-composer-options
           className={cn(
-            "px-4 py-2 space-y-1 overflow-y-auto overscroll-contain [touch-action:pan-y] scrollbar-none transition-[max-height] duration-200",
+            "px-4 py-1 space-y-1 overflow-y-auto overscroll-contain [touch-action:pan-y] scrollbar-none transition-[max-height] duration-200",
             "md:pb-4 md:scroll-pb-4",
             compact
-              ? "max-h-[56px]"
-              : "max-h-[140px] [@media(max-height:480px)]:max-h-[56px] md:[@media(min-height:481px)]:pb-14 md:[@media(min-height:481px)]:scroll-pb-14",
+              ? "max-h-[104px]"
+              : "max-h-[140px] [@media(max-height:480px)]:max-h-[104px] md:[@media(min-height:481px)]:pb-14 md:[@media(min-height:481px)]:scroll-pb-14",
           )}
-          style={{ maskImage: 'linear-gradient(to bottom, black 60%, transparent 100%)', WebkitMaskImage: 'linear-gradient(to bottom, black 60%, transparent 100%)' }}
+          style={{ maskImage: 'linear-gradient(to bottom, black calc(100% - 12px), transparent 100%)', WebkitMaskImage: 'linear-gradient(to bottom, black calc(100% - 12px), transparent 100%)' }}
         >
         {/* Mint post — off by default, so a first post needs no wallet at all */}
         <label
@@ -575,17 +576,6 @@ export function PostAccessToggles({
         </label>
         {(shouldMint || mintRequired) && <MintHomeAllowance className="pl-6 -mt-0.5 pb-0.5" />}
 
-        {/* Title - forced on for video/audio, toggleable for others */}
-        {!hasVideoOrAudio && (
-          <label className="flex min-h-10 items-center justify-between py-0.5 cursor-pointer">
-            <div className="flex items-center gap-2 shrink-0">
-              <Type className="w-4 h-4 text-white" />
-              <span className="text-sm text-white">{_copy("copy.7e8cd2056da7", { defaultValue: "Title" })}</span>
-            </div>
-            <Switch aria-label={_copy("copy.7e8cd2056da7", { defaultValue: "Title" })} checked={showTitle} onCheckedChange={setShowTitle} className="data-[state=checked]:bg-white" />
-          </label>
-        )}
-
         {/* Category */}
         <div className="space-y-1.5">
           <label className="flex min-h-10 items-center justify-between py-0.5 cursor-pointer">
@@ -593,16 +583,16 @@ export function PostAccessToggles({
               <Hash className="w-4 h-4 text-white" />
               <span className="text-sm text-white">{_copy("copy.292c06f0045a", { defaultValue: "Category" })}</span>
             </div>
-            <Switch aria-label={_copy("copy.292c06f0045a", { defaultValue: "Category" })} checked={selectedCategoriesArray.length > 0} onCheckedChange={handleCategoryToggle} className="data-[state=checked]:bg-white" />
+            <Switch aria-label={_copy("copy.292c06f0045a", { defaultValue: "Category" })} checked={postCategories.length > 0} onCheckedChange={handleCategoryToggle} className="data-[state=checked]:bg-white" />
           </label>
-            {selectedCategoriesArray.length > 0 && (
+            {postCategories.length > 0 && (
             <div className="flex flex-wrap items-center gap-1.5 pl-6">
               {selectedCategoriesArray.length < MAX_CATEGORIES && (
                 <button type="button" onClick={() => { setCategoryDrawerOpen(true); }} className="text-xs text-white/50 hover:text-white">
                   <Plus className="w-3.5 h-3.5" />
                 </button>
               )}
-              {selectedCategoriesArray.map((cat) => (
+              {postCategories.map((cat) => (
                 <span key={cat} className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] bg-white/10 text-white/80 border border-white/10">
                   {cat}
                   <button type="button" onClick={() => removeCategory(cat)} className="hover:text-red-400 transition-colors">
@@ -624,6 +614,17 @@ export function PostAccessToggles({
             </div>
           )}
         </div>
+
+        {/* Title - forced on for video/audio, toggleable for others */}
+        {!hasVideoOrAudio && (
+          <label className="flex min-h-10 items-center justify-between py-0.5 cursor-pointer">
+            <div className="flex items-center gap-2 shrink-0">
+              <Type className="w-4 h-4 text-white" />
+              <span className="text-sm text-white">{_copy("copy.7e8cd2056da7", { defaultValue: "Title" })}</span>
+            </div>
+            <Switch aria-label={_copy("copy.7e8cd2056da7", { defaultValue: "Title" })} checked={showTitle} onCheckedChange={setShowTitle} className="data-[state=checked]:bg-white" />
+          </label>
+        )}
 
         {/* Community */}
         {hasCommunities && !quoteMode && (
