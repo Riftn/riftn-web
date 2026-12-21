@@ -36,7 +36,11 @@ export function createVisualActivity() {
         if (--publishers === 0) notify();
       };
     },
-    isFeedPlaybackAllowed: () => foreground && focused && settled && !callBusy && !publishers,
+    // A focus change may interrupt autoplay, but never starts or resumes a player.
+    isFeedPlaybackAllowed: (video?: HTMLVideoElement | null) => !callBusy && !publishers && (
+      (foreground && focused && settled) ||
+      (video?.dataset.userStarted === 'true' && !video.paused && !video.ended && video.dataset.userPaused !== 'true')
+    ),
     /**
      * A live someone is watching keeps playing with the tab in the background
      * or the window unfocused: a live has nothing to come back to, so pausing
@@ -57,9 +61,9 @@ export function createVisualActivity() {
 }
 
 export const visualActivity = createVisualActivity();
-export const useFeedPlaybackAllowed = () => {
+export const useFeedPlaybackAllowed = (player?: { current: HTMLVideoElement | null }) => {
   const surfaceActive = useContext(CachedPageActiveContext);
-  const appActive = useSyncExternalStore(visualActivity.subscribe, visualActivity.isFeedPlaybackAllowed, () => true);
+  const appActive = useSyncExternalStore(visualActivity.subscribe, () => visualActivity.isFeedPlaybackAllowed(player?.current), () => true);
   return surfaceActive && appActive;
 };
 /** {@link useFeedPlaybackAllowed} for a live the viewer is watching: hidden tabs and blur don't stop it. */

@@ -13,7 +13,10 @@ export function TwitchMirrorSettings() {
   const { user } = useAuth();
   const [busy, setBusy] = useState(false);
   const status = useQuery({ queryKey: ['twitch-mirror', user?.address], queryFn: twitchMirror.status, enabled: !!user?.address, staleTime: 10_000 });
-  const data = status.data;
+  // A failed refresh can leave the previous account and live flag in the query cache.
+  const data = status.isError ? undefined : status.data;
+  const failed = status.isError || (data && !data.connected && (data.state === 'error' || data.lastError));
+  const live = data?.available && data.live && data.state !== 'error';
   const action = async (run: () => Promise<unknown>) => {
     setBusy(true);
     try { await run(); await status.refetch(); }
@@ -22,7 +25,7 @@ export function TwitchMirrorSettings() {
   };
   return <div className="space-y-4">
     <p className="text-sm text-zinc-400">{t('twitchMirror.intro')}</p>
-    {status.isPending ? <p className="text-sm text-zinc-400">{t('common.loading')}</p> : status.isError ?
+    {status.isPending ? <p className="text-sm text-zinc-400">{t('common.loading')}</p> : failed ?
       <p role="alert" className="text-sm text-zinc-400">{t('twitchMirror.failed')}</p> :
       !data?.available ? <p className="text-sm text-zinc-400">{t('twitchMirror.unavailable')}</p> : null}
     {data?.connected ? <>
@@ -32,11 +35,11 @@ export function TwitchMirrorSettings() {
         <Switch id="twitch-auto-mirror" checked={data.enabled} disabled={busy || (!data.available && !data.enabled)}
           onCheckedChange={enabled => void action(() => twitchMirror.enable(enabled))} />
       </div>
-      <p role="status" className="text-sm text-zinc-400">{t(data.live ? 'twitchMirror.live' : data.state === 'error' ? 'twitchMirror.error' :
-        data.state === 'starting' ? 'twitchMirror.starting' : data.enabled ? 'twitchMirror.waiting' : 'twitchMirror.disabled')}</p>
+      {(data.available || data.state === 'error') && <p role="status" className="text-sm text-zinc-400">{t(data.state === 'error' ? 'twitchMirror.error' : live ? 'twitchMirror.live' :
+        data.state === 'starting' ? 'twitchMirror.starting' : data.enabled ? 'twitchMirror.waiting' : 'twitchMirror.disabled')}</p>}
       {data.lastError ? <p className="text-sm text-zinc-400">{data.lastError}</p> : null}
       <div className="flex flex-wrap gap-2">
-        {data.postUrl && data.live ? <Button asChild className={SETTINGS_CONTROL_CLASS}><a href={data.postUrl}>{t('twitchMirror.open')}</a></Button> : null}
+        {data.postUrl && live ? <Button asChild className={SETTINGS_CONTROL_CLASS}><a href={data.postUrl}>{t('twitchMirror.open')}</a></Button> : null}
         {data.enabled && data.state === 'error' ? <Button className={SETTINGS_CONTROL_CLASS} disabled={busy || !data.available}
           onClick={() => void action(() => twitchMirror.enable(true))}>{t('twitchMirror.retry')}</Button> : null}
         <Button className={SETTINGS_CONTROL_CLASS} disabled={busy} onClick={() => void action(twitchMirror.disconnect)}>{t('twitchMirror.disconnect')}</Button>

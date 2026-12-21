@@ -89,6 +89,9 @@ export async function universalSearch(params: UniversalSearchParams): Promise<Un
     },
   });
   
+  if (params.postType === 'video' && response?.status === false) {
+    throw new Error('Video search failed');
+  }
   const isAccountSearch = params.type === 'accounts';
   
   // Handle account search - API returns { accounts: { items: [...], pagination: {...} } }

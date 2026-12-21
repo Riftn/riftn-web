@@ -90,14 +90,19 @@ export default function CommunityPage() {
   const chatId = community ? roomChatId(community.id) : '';
   const chatMuted = isMuted(preferences.byId.get(chatId));
   const askedTab = searchParams.get('tab');
+  // A new community link can reuse the page while Chat is still selected.
+  const askedManage = searchParams.get('manage');
   useEffect(() => {
-    if (kind !== 'community' && !askedTab && !searchParams.get('manage')) activateTab('chat');
+    if (askedTab === 'chat' || askedTab === 'posts') {
+      activateTab(askedTab);
+    } else if (!askedTab && !askedManage) {
+      activateTab(kind === 'community' ? 'posts' : 'chat');
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [kind, askedTab, community?.id]);
+  }, [slug, kind, askedTab, askedManage]);
   const autoInvite = searchParams.get('invite') === '1';
   // A join request notification lands here with ?manage=members: open Manage
   // on Members, where requests wait (a group would otherwise open on its chat).
-  const askedManage = searchParams.get('manage');
   useEffect(() => {
     if (askedManage && abilities.canManage) setManageOpen(true);
   }, [askedManage, abilities.canManage]);

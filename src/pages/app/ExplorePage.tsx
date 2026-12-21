@@ -1,3 +1,5 @@
+import { useVideoRefresh } from '@/hooks/use-video-refresh';
+import { universalSearch } from '@/lib/api/dehub/feed';
 import { byAuthor, parseAuthorSearch } from '@/lib/author-search';
 import { PageSearch } from '@/components/app/navigation/ImmersiveSearch';
 import { useImmersiveDesktop } from '@/lib/feed-view-mode';
@@ -190,6 +192,8 @@ const ExploreSearchInput = memo(function ExploreSearchInput({
     </div>
   );
 });
+
+const SEARCH_PAGE_SIZE = 15;
 
 export default function ExplorePage() {
   const { t: _copy } = _useCopy();
@@ -485,19 +489,20 @@ export default function ExplorePage() {
     [activeTab, effectiveQuery],
   );
 
-  // API search hook - using new universal search
+  const searchTerm = authorSearch?.keywords ?? effectiveQuery;
   const {
     data: searchData,
     isLoading: isSearchLoading,
     isPlaceholderData: isSearchPlaceholder,
-    fetchNextPage,
-    hasNextPage,
-    isFetchingNextPage,
+    fetchNextPage: fetchSearchPage,
+    hasNextPage: hasSearchPage,
+    isFetchingNextPage: fetchingSearchPage,
     error: searchError,
-    refetch: refetchSearch,
+    refetch: retrySearch,
     isEnabled: isSearchEnabled,
   } = useDeHubSearch({
-    query: authorSearch?.keywords ?? effectiveQuery,
+    query: searchTerm,
+    limit: SEARCH_PAGE_SIZE,
     type: effectiveSearchType ?? 'videos',
     postType: isShortSearch ? undefined : getPostTypeForTab(activeTab),
     address: walletAddress || undefined,
@@ -505,10 +510,63 @@ export default function ExplorePage() {
     minQueryLength: isShortSearch || authorSearch ? 1 : 3,
   });
 
-  const refreshVideoSearch = useCallback(() => {
-    if (activeTab !== 'videos' || !isFullSearch || !isSearchEnabled || isDebouncingSearch || isResolvingContract) return;
-    void refetchSearch();
-  }, [activeTab, isFullSearch, isSearchEnabled, isDebouncingSearch, isResolvingContract, refetchSearch]);
+  const filterPosts = useCallback((videos: DeHubNFT[]) => {
+    // Narrow and order the posts with the same helpers the feeds use, so a
+    // filter row means the same thing here as it does on Home.
+    let filteredPosts = videos.filter(p => p && (p.id || p.tokenId));
+
+    if (filters.category) {
+      const wanted = filters.category.toLowerCase();
+      filteredPosts = filteredPosts.filter(nft => {
+        const cat = nft.category;
+        if (!cat) return false;
+        const list = Array.isArray(cat) ? cat : [cat];
+        return list.some(c => String(c).toLowerCase() === wanted);
+      });
+    }
+
+    filteredPosts = filterByContentType(filteredPosts, {
+      ppv: filters.ppv,
+      w2e: filters.w2e,
+      locked: filters.locked,
+    });
+    filteredPosts = filterByDate(filteredPosts, filters.date);
+
+    // Search comes back in relevance order; the page reads chronologically
+    // unless someone picks another sort.
+    return applySorting(filteredPosts, filters.sort);
+  }, [filters]);
+
+  const videoScope = activeTab === 'videos' && isFullSearch && isSearchEnabled && !isDebouncingSearch && !isResolvingContract
+    ? JSON.stringify([trimmedQuery, effectiveQuery, walletAddress, isAuthenticated, filters])
+    : null;
+  const lastPage = searchData?.pages.at(-1);
+  const loadedVideos = useMemo(() => flattenSearchVideos(searchData), [searchData]);
+  const video = useVideoRefresh<DeHubNFT>(videoScope, {
+    page: (lastPage?.page ?? 0) + 1,
+    hasMore: !!hasSearchPage,
+    items: loadedVideos,
+  }, async page => {
+    const response = await universalSearch({
+      q: searchTerm.trim(),
+      type: 'videos', postType: 'video', address: walletAddress || undefined,
+      page: page - 1, unit: SEARCH_PAGE_SIZE,
+    });
+    const items = response.videos ?? [];
+    return { page, hasMore: !!response.has_more, items: authorSearch ? byAuthor(items, authorSearch.author) : items };
+  }, filterPosts);
+
+  const refreshVideoSearch = () => {
+    if (!videoScope || isSearchPlaceholder || isSearchLoading || fetchingSearchPage) return;
+    if (!lastPage) void retrySearch();
+    else void video.advance();
+  };
+  const hasNextPage = video.results?.hasMore ?? hasSearchPage;
+  const isFetchingNextPage = fetchingSearchPage || !!video.pending;
+  const fetchNextPage = useCallback(
+    () => video.results || video.pending ? video.advance(true) : fetchSearchPage(),
+    [video.results, video.pending, video.advance, fetchSearchPage],
+  );
 
   // Additional account search specifically for "All" tab
   // The primary query requests content only; fetch the full people list once.
@@ -571,7 +629,7 @@ export default function ExplorePage() {
     const allTabAccounts = isAllTabAccountPlaceholder ? [] : (flattenSearchAccounts(allTabAccountData) || []);
     
     // For short search, don't include video results
-    const pagePosts = isShortSearch ? [] : flattenSearchVideos(searchData);
+    const pagePosts = isShortSearch ? [] : video.results?.items ?? loadedVideos;
     const videos = authorSearch ? byAuthor(pagePosts, authorSearch.author) : pagePosts;
     
     // Map both account sources to SearchCreator format
@@ -650,37 +708,14 @@ export default function ExplorePage() {
       });
     }
     
-    // Narrow and order the posts with the same helpers the feeds use, so a
-    // filter row means the same thing here as it does on Home.
-    let filteredPosts = videos.filter(p => p && (p.id || p.tokenId));
-
-    if (filters.category) {
-      const wanted = filters.category.toLowerCase();
-      filteredPosts = filteredPosts.filter(nft => {
-        const cat = nft.category;
-        if (!cat) return false;
-        const list = Array.isArray(cat) ? cat : [cat];
-        return list.some(c => String(c).toLowerCase() === wanted);
-      });
-    }
-
-    filteredPosts = filterByContentType(filteredPosts, {
-      ppv: filters.ppv,
-      w2e: filters.w2e,
-      locked: filters.locked,
-    });
-    filteredPosts = filterByDate(filteredPosts, filters.date);
-
-    // Search comes back in relevance order; the page reads chronologically
-    // unless someone picks another sort.
-    filteredPosts = applySorting(filteredPosts, filters.sort);
+    const filteredPosts = filterPosts(videos);
 
     return {
       users: authorSearch ? [] : peopleResults.filter(u => u && u.id),
       posts: filteredPosts,
       total: authorSearch ? filteredPosts.length : searchData?.pages?.[0]?.total || 0,
     };
-  }, [authorSearch, searchData, allTabAccountData, isAllTabAccountPlaceholder, exactUser, brandUser, isShortSearch, effectiveQuery, filters]);
+  }, [authorSearch, searchData, allTabAccountData, isAllTabAccountPlaceholder, exactUser, brandUser, isShortSearch, effectiveQuery, filterPosts, video.results, loadedVideos]);
 
   const handlePeopleCardClick = useCallback((handle: string) => addToHistory(`@${handle}`, 'user'), [addToHistory]);
 
@@ -697,7 +732,7 @@ export default function ExplorePage() {
 
   // Infinite scroll observer
   useEffect(() => {
-    if (!isSearching || showLoading || authorSearch || activeTab === 'people') return;
+    if (!isSearching || showLoading || authorSearch || activeTab === 'people' || video.pending || video.notice) return;
     
     const observer = new IntersectionObserver(
       (entries) => {
@@ -720,7 +755,7 @@ export default function ExplorePage() {
     return () => {
       if (currentRef) observer.unobserve(currentRef);
     };
-  }, [isSearching, showLoading, authorSearch, activeTab, hasNextPage, fetchNextPage]);
+  }, [isSearching, showLoading, authorSearch, activeTab, hasNextPage, fetchNextPage, video.pending, video.notice]);
 
   // Map NFTs to feed items
   const mappedFeedItems = useMemo(() => {
@@ -1020,6 +1055,15 @@ export default function ExplorePage() {
                   </div>
                 )}
 
+                {video.notice && (
+                  <div role="status" className="text-center py-3 text-sm text-zinc-400">
+                    {video.notice === 'end' ? t('explorePage.noMoreResults') : (
+                      <button onClick={refreshVideoSearch}>
+                        {video.notice === 'error' ? t('explorePage.searchError') : t('common.loadMore')}
+                      </button>
+                    )}
+                  </div>
+                )}
                 {/* Error State */}
                 {!isDebouncingSearch && searchError && (
                   <div className="text-center py-8">
@@ -1097,7 +1141,7 @@ export default function ExplorePage() {
                           <span className="text-sm">{t('explorePage.loadingMore')}</span>
                         </div>
                       )}
-                      {!hasNextPage && mappedFeedItems.length > 0 && (
+                      {!hasNextPage && !video.notice && mappedFeedItems.length > 0 && (
                         <p className="text-zinc-500 text-sm">{t('explorePage.noMoreResults')}</p>
                       )}
                     </div>

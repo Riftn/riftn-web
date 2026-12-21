@@ -39,3 +39,38 @@ it('still pauses the profile for window blur, backgrounding and calls', () => {
   act(() => { visualActivity.setForeground(true); visualActivity.setCall(true, false); vi.advanceTimersByTime(250); });
   expect(result.current).toBe(false);
 });
+
+it('keeps only a running user-started video through blur and refocus', () => {
+  const video = document.createElement('video');
+  const player = { current: video };
+  let paused = false;
+  Object.defineProperty(video, 'paused', { get: () => paused });
+  video.dataset.userStarted = 'true';
+  let active = true;
+  const manual = renderHook(() => useFeedPlaybackAllowed(player), {
+    wrapper: ({ children }) => <CachedPageActiveContext.Provider value={active}>{children}</CachedPageActiveContext.Provider>,
+  });
+  const preview = renderHook(() => useFeedPlaybackAllowed());
+  act(() => visualActivity.setFocused(false));
+  expect(manual.result.current).toBe(true);
+  expect(preview.result.current).toBe(false);
+  act(() => visualActivity.setFocused(true));
+  expect(manual.result.current).toBe(true);
+  expect(preview.result.current).toBe(false);
+  act(() => visualActivity.setForeground(false));
+  expect(manual.result.current).toBe(true);
+  active = false;
+  manual.rerender();
+  expect(manual.result.current).toBe(false);
+  active = true;
+  manual.rerender();
+  expect(manual.result.current).toBe(true);
+  let release!: () => void;
+  act(() => { release = visualActivity.holdLivePublisher(); });
+  expect(manual.result.current).toBe(false);
+  act(() => release());
+  expect(manual.result.current).toBe(true);
+  paused = true;
+  manual.rerender();
+  expect(manual.result.current).toBe(false);
+});

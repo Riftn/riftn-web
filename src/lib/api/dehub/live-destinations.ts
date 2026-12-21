@@ -47,7 +47,8 @@ const unwrap = <T>(res: Envelope<T>): T =>
 
 export async function listDestinations(): Promise<StreamDestination[]> {
   const rows = unwrap(await apiCall<Envelope<StreamDestination[]>>('/api/live/destinations', { requiresAuth: true }));
-  return Array.isArray(rows) ? rows : [];
+  if (!Array.isArray(rows)) throw new Error("Invalid stream destinations");
+  return rows;
 }
 
 export async function addDestination(input: {

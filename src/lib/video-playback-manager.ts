@@ -145,9 +145,10 @@ class VideoPlaybackManager {
     return this.audioOwnerId;
   }
 
-  pauseAll(): void {
+  pauseAll(reason?: 'activity'): void {
     const videos = [...this.registeredVideos.values()];
     videos.forEach(video => {
+      if (reason === 'activity' && visualActivity.isFeedPlaybackAllowed(video.element?.())) return;
       if (visualActivity.isLivePlaybackAllowed() && (video.keepsPlayingInBackground || isVideoInPictureInPicture(video.element?.() ?? null))) return;
       this.activeVideos.delete(video.id);
       if (this.audioOwnerId === video.id) this.audioOwnerId = null;
