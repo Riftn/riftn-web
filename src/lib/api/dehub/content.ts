@@ -9,6 +9,8 @@ export interface StreamInfo {
   lockContentTokenSymbol?: string;
   lockContentAmount?: number;
   lockContentChainIds?: number[];
+  /** Holders of this NFT id (or lockContentAmount of its fractions) only. */
+  lockContentNftTokenId?: string;
   isPayPerView?: boolean;
   payPerViewContractAddress?: string;
   payPerViewTokenSymbol?: string;

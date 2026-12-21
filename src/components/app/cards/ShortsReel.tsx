@@ -81,7 +81,7 @@ export function ShortsReelPlaceholder() {
   );
 }
 
-function ShortAvatar({ avatar, username }: { avatar?: string; username?: string }) {
+export function ShortAvatar({ avatar, username }: { avatar?: string; username?: string }) {
   const [imgFailed, setImgFailed] = useState(false);
   const showImg = avatar && !imgFailed;
   return (

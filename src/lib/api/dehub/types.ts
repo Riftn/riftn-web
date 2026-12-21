@@ -245,6 +245,8 @@ export interface DeHubNFT {
     lockContentTokenSymbol?: string;
     lockContentContractAddress?: string;
     lockContentChainIds?: number[];
+    /** Holders of this NFT id (or lockContentAmount of its fractions) only. */
+    lockContentNftTokenId?: string;
     isPayPerView?: boolean;
     payPerViewAmount?: number;
     /** The token a PPV price is denominated in. Absent means the chain's DHB. */

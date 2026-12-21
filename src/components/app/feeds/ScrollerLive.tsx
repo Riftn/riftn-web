@@ -3,7 +3,6 @@ import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
-import Play from '@/components/ui/cut-icons/play';
 import Next from '@/components/ui/cut-icons/next';
 import RefreshCw from '@/components/ui/cut-icons/refresh';
 import UserRound from '@/components/ui/cut-icons/profile';
@@ -16,6 +15,8 @@ import { useDeHubLive, mapApiLiveStreamToLocal } from '@/hooks/use-dehub-feed';
 import { useVerticalOptOuts } from '@/hooks/use-stream-overlay';
 import { scrollerRooms } from '@/lib/live-shorts';
 import { LiveSwipeSlide } from '../cards/LiveSwipeSlide';
+import { LiveReelTile } from '../cards/LiveReel';
+import { SwipeableCarousel } from '@/components/app/SwipeableCarousel';
 
 const GoLiveModal = lazy(() => import('../modals/GoLiveModal').then(m => ({ default: m.GoLiveModal })));
 
@@ -127,19 +128,10 @@ export function ScrollerLive({ onClose }: { onClose: () => void }) {
           </div>
           {replays.length > 0 && <section className="scroller-live-recent" aria-label={t('live.progress.recentTitle')}>
             <h2>{t('live.progress.recentTitle')}</h2>
-            <div className="scroller-live-recent-row">
-              {replays.map(r => (
-                <button key={r.id} type="button" className="scroller-live-replay" aria-label={r.title || r.streamer}
-                  onClick={() => navigate(`/app/post/${r.id}`, { state: { fromFeed: true, liveRoom: true } })}>
-                  <span className="scroller-live-replay-thumb">
-                    {r.thumbnail && <img src={r.thumbnail} alt="" loading="lazy" decoding="async" />}
-                    <span className="scroller-live-replay-play"><Play size={12} /></span>
-                  </span>
-                  <span className="scroller-live-replay-title">{r.title || r.streamer}</span>
-                  {r.title && <span className="scroller-live-replay-name">{r.streamer}</span>}
-                </button>
-              ))}
-            </div>
+            <SwipeableCarousel className="scroller-live-recent-row flex gap-3 overflow-x-auto scrollbar-hide pb-1">
+              {replays.map(r => <LiveReelTile key={r.id} stream={r}
+                onOpen={stream => navigate(`/app/post/${stream.id}`, { state: { fromFeed: true, liveRoom: true } })} />)}
+            </SwipeableCarousel>
           </section>}
         </div>}
         {visibleRooms.map((room, i) => (

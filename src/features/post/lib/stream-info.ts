@@ -24,6 +24,7 @@ import { isSolanaChain, findLockToken, isValidEvmAddress } from '@/lib/chains/co
 import { isValidSolanaAddress } from '@/lib/solana/wallet';
 import type { Currency } from '../types';
 import { DIRECT_TIP_TOKENS } from '@/lib/direct-tip-tokens';
+import { decodeNftGateRef, nftGateCopies, nftGateLabel } from '@/lib/nft-gate';
 
 export interface BuildStreamInfoInput {
   /** The chain the post mints on — decides DHB vs SPL, and EVM-only features. */
@@ -107,7 +108,18 @@ export function buildStreamInfo(input: BuildStreamInfoInput): BuildStreamInfoRes
    * fail: readers get a lock badge over an unlock sheet with no button in it,
    * while the API serves the body in full regardless.
    */
-  if (isTokenGated && tokenAmount) {
+  const nftGate = isTokenGated ? decodeNftGateRef(tokenContract) : null;
+  if (nftGate) {
+    // Holders of one NFT (or this many of its fractions). The NFT's own chain
+    // and collection, not the chain this post mints on; the server reads
+    // balanceOf there at every view.
+    streamInfo.isLockContent = true;
+    streamInfo.lockContentAmount = nftGateCopies(tokenAmount);
+    streamInfo.lockContentContractAddress = nftGate.contract;
+    streamInfo.lockContentTokenSymbol = nftGateLabel(nftGate.tokenId);
+    streamInfo.lockContentChainIds = [nftGate.chainId];
+    streamInfo.lockContentNftTokenId = nftGate.tokenId;
+  } else if (isTokenGated && tokenAmount) {
     const amount = parseFloat(tokenAmount);
     if (amount > 0) {
       let contract = tokenContract.trim();

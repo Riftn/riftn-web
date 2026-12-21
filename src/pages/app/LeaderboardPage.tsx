@@ -45,6 +45,7 @@ import { cn } from '@/lib/utils';
 import { useAuthPrompt, AuthPrompt } from '@/components/app/AuthPrompt';
 import { LeaderboardUserAvatar } from '@/components/app/LeaderboardUserAvatar';
 import { apiCall } from '@/lib/api/dehub/core';
+import { useLeaderboardLive } from '@/hooks/use-leaderboard-live';
 import { getLeaderboard, type LeaderboardSortMode, type LeaderboardEntry, type LeaderboardPeriod } from '@/lib/api/dehub';
 import { dehubAuthHeaders } from '@/lib/ai-invoke';
 import { getAffiliateLeaderboard, getAffiliateLinkViewsLeaderboard, type AffiliateLeaderboardEntry } from '@/lib/api/affiliate-leaderboard';
@@ -225,13 +226,14 @@ export default function LeaderboardPage() {
   // refetchOnMount only ever fires once — the route gate below is the only
   // automatic refresh path after the first visit.
   const isLeaderboardRouteActive = useRouteVisible('leaderboard');
+  useLeaderboardLive(isLeaderboardRouteActive);
 
   // The key is shared with the sidebar widget and the home-feed carousel, so
   // whichever surface fetched first feeds the others.
   const { data, isLoading, error } = useQuery({
     queryKey: ['leaderboard', apiSortMode, timePeriod, apiSortMode === 'likes' ? metric : null],
     queryFn: () => getLeaderboard(apiSortMode, timePeriod, metric),
-    staleTime: apiSortMode === 'followers' ? 0 : timePeriod === 'all' || apiSortMode === 'likes' ? 60_000 : 5 * 60_000,
+    staleTime: apiSortMode === 'followers' ? 0 : timePeriod === 'all' || apiSortMode === 'likes' || apiSortMode === 'sentTips' || apiSortMode === 'receivedTips' ? 60_000 : 5 * 60_000,
     gcTime: 2 * 60 * 60 * 1000,
     refetchOnMount: true,
     // Focus-refetch only while the leaderboard is actually on screen — an
@@ -244,7 +246,7 @@ export default function LeaderboardPage() {
     // which rebuilds each board once a minute; period boards are a daily
     // cache row, so polling those faster only re-reads the same row.
     refetchInterval: isLeaderboardRouteActive
-      ? (apiSortMode === 'followers' || timePeriod === 'all' || apiSortMode === 'likes' ? 60_000 : 15 * 60_000)
+      ? (apiSortMode === 'followers' || timePeriod === 'all' || apiSortMode === 'likes' || apiSortMode === 'sentTips' || apiSortMode === 'receivedTips' ? 60_000 : 15 * 60_000)
       : false,
     placeholderData: undefined,
     enabled: !isAffiliates,

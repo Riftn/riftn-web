@@ -68,6 +68,20 @@ html [data-story-shelf][data-avatars-only] > [data-story-tile]:not([data-kind='c
   -webkit-backdrop-filter: none;
 }
 html [data-story-shelf][data-avatars-only] :is([data-st-text], [data-st-fill]) { display: none; }
+/* Faces only: the name's badge moves onto the face's corner. */
+[data-st-face-badge] { display: none; }
+html [data-story-shelf][data-avatars-only] [data-st-face-badge] {
+  display: block;
+  position: absolute;
+  inset-inline-end: 0;
+  bottom: 0;
+  z-index: 2;
+  width: 19px;
+  height: 19px;
+  object-fit: contain;
+  pointer-events: none;
+  filter: drop-shadow(0 1px 1.5px rgb(0 0 0 / 0.55));
+}
 /* The + stays in a busy row: a circle as wide as a ringed face. */
 html [data-story-shelf][data-avatars-only] > [data-story-tile][data-kind='create'] { flex: 0 0 52px; width: 52px; height: 52px; border-radius: 50%; }
 html [data-story-shelf][data-avatars-only] > [data-story-tile][data-kind='create'] [data-create-key] { width: 52px; height: 52px; border-radius: 50%; }
