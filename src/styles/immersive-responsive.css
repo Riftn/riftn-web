@@ -249,6 +249,14 @@ html[data-theme='immersive'] body:has([data-chat-dock-pill]) [data-mini-player] 
     [data-im-title], [data-im-section] > header { flex-wrap: wrap; }
     [data-im-title] h1 { font-size: 20px; font-weight: 700; min-width: 0; max-width: 100%; }
     [data-im-actions] { margin-inline-start: auto; overflow-x: auto; }
+    /* Keep both History actions beside the title even when the count wraps. */
+    [data-im-path=bookmarks] [data-im-title] {
+      display: grid; grid-template-columns: auto minmax(0, 1fr) auto; row-gap: 0;
+    }
+    [data-im-path=bookmarks] [data-im-title] > button { grid-area: 1 / 1 / 3 / 2; }
+    [data-im-path=bookmarks] [data-im-title] h1 { grid-area: 1 / 2; overflow-wrap: anywhere; }
+    [data-im-path=bookmarks] [data-im-subtitle] { grid-area: 2 / 2; margin: 0; overflow-wrap: anywhere; }
+    [data-im-path=bookmarks] [data-im-actions] { grid-area: 1 / 3 / 3 / 4; }
     [data-im-title] button, [data-im-button] {
       display: inline-flex; align-items: center; justify-content: center; gap: 6px;
       min-height: 44px; min-width: 44px; flex: none;

@@ -210,8 +210,9 @@ export const TEXT_FEED_TAB: SearchTab = {
 };
 
 /** The home tab row: phones show Text where wider screens show Videos. */
-export function feedTabsFor(isPhone: boolean, shortsEnabled: boolean): SearchTab[] {
+export function feedTabsFor(isPhone: boolean, shortsEnabled: boolean, immersive = false): SearchTab[] {
   const tabs = shortsEnabled ? FEED_TABS : FEED_TABS.filter(t => t.value !== 'shorts');
+  if (immersive) return [...tabs, TEXT_FEED_TAB];
   return isPhone ? tabs.map(t => (t.value === 'videos' ? TEXT_FEED_TAB : t)) : tabs;
 }
 

@@ -1,3 +1,4 @@
+import { feedTabsFor } from '@/constants/app.constants';
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
@@ -24,7 +25,29 @@ describe('Immersive feed and post routes', () => {
     expect(home).toContain('data-home-feed-body data-feed-swallow-bounds');
     expect(css).toMatch(/\[data-home-feed-body\] \{\s*padding-top: calc\(env\(safe-area-inset-top, 0px\) \+ 100px\)/);
     expect(css).toMatch(/\[data-home-feed-body\].*\[data-cinematic-first\] \{\s*padding-top: 0 !important/);
-    expect(home).toContain('(immersive || tablet) && !isPhoneWidth ? [...tabs, TEXT_FEED_TAB]');
+    expect(home).toContain('feedTabsFor(isPhoneWidth, shortsEnabled, islandTopBar)');
+    expect(header).toContain('feedTabsFor(phone, shortsEnabled, flatHeader)');
+    expect(header).toContain("pathname === '/videos' ? 'videos' : tabValue");
+    expect(header).toContain('aria-pressed={selectedTab === value}');
+  });
+
+  it('keeps Videos and Text available across resize, including with Shorts off', () => {
+    const values = (phone: boolean, shorts: boolean, immersive: boolean) =>
+      feedTabsFor(phone, shorts, immersive).map(tab => tab.value);
+    const all = ['home', 'shorts', 'images', 'videos', 'music', 'live', 'text'];
+    for (const phone of [true, false]) {
+      expect(values(phone, true, true)).toEqual(all);
+      expect(values(phone, false, true)).toEqual(all.filter(tab => tab !== 'shorts'));
+    }
+    expect(values(true, true, false)).toEqual(['home', 'shorts', 'images', 'text', 'music', 'live']);
+    expect(values(false, true, false)).toEqual(all.slice(0, -1));
+  });
+
+  it('keeps library actions in the title grid and gives Cinema a phone back destination', () => {
+    const css = readFileSync('src/styles/immersive-responsive.css', 'utf8');
+    expect(css).toContain('[data-im-path=bookmarks] [data-im-actions] { grid-area: 1 / 3 / 3 / 4; }');
+    const cinema = readFileSync('src/pages/CinemaPage.tsx', 'utf8');
+    expect(cinema).toContain("immersivePhone && <PageIsland back backFallback={filmId ? '/cinema' : '/app/explore'}");
   });
 
   it('keeps ordinary shared video links out of the phone Shorts viewer', () => {

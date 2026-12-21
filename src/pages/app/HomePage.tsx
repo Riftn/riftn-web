@@ -26,7 +26,7 @@ import Settings2 from "@/components/ui/cut-icons/settings";
 import ArrowLeft from "@/components/ui/cut-icons/back";
 
 import { useImmersiveTablet } from '@/lib/feed-view-mode';
-import { FEED_TAB_ICON_SCALE, feedTabIconTransform, TEXT_FEED_TAB, feedTabsFor } from '@/constants/app.constants';
+import { FEED_TAB_ICON_SCALE, feedTabIconTransform, feedTabsFor } from '@/constants/app.constants';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { useShortsEnabled } from '@/contexts/ShortsEnabledContext';
 import { useAppTheme } from '@/contexts/ThemeContext';
@@ -254,17 +254,15 @@ export default function HomePage() {
   const { shortsEnabled } = useShortsEnabled();
   const tablet = useImmersiveTablet();
   const isPhoneWidth = useIsMobile() && !tablet;
-  const feedTabs = useMemo(() => {
-    const tabs = feedTabsFor(isPhoneWidth, shortsEnabled);
-    return (immersive || tablet) && !isPhoneWidth ? [...tabs, TEXT_FEED_TAB] : tabs;
-  }, [immersive, tablet, isPhoneWidth, shortsEnabled]);
+  const feedTabs = useMemo(() => feedTabsFor(isPhoneWidth, shortsEnabled, islandTopBar),
+    [isPhoneWidth, shortsEnabled, islandTopBar]);
 
   // Immersive desktop keeps both Text and Videos after a resize.
   useEffect(() => {
     if (!islandTopBar && isPhoneWidth && activeTab === 'videos' && tabFromPathname(location.pathname) !== 'videos') setActiveTab('shorts');
-    else if (!immersive && !tablet && !isPhoneWidth && activeTab === 'text') setActiveTab('home');
+    else if (!islandTopBar && !isPhoneWidth && activeTab === 'text') setActiveTab('home');
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [immersive, tablet, isPhoneWidth, activeTab]);
+  }, [islandTopBar, isPhoneWidth, activeTab]);
 
   // If Shorts gets disabled while active, fall back to Home
   useEffect(() => {

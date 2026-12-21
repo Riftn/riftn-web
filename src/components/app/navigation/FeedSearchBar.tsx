@@ -19,6 +19,7 @@ import Settings2 from '@/components/ui/cut-icons/settings';
 import X from '@/components/ui/cut-icons/close';
 import { cn } from '@/lib/utils';
 import { FEED_TABS, FEED_TAB_ICON_SCALE, TEXT_FEED_TAB, feedTabIconTransform, feedTabsFor } from '@/constants/app.constants';
+import { useAppTheme } from '@/contexts/ThemeContext';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { useShortsEnabled } from '@/contexts/ShortsEnabledContext';
 import { FEED_SEARCH_TABS, closeFeedSearch, setFeedSearchQuery, useFeedSearch, type FeedSearchTab } from '@/lib/feed-search';
@@ -133,7 +134,7 @@ export function FeedSearchBar({ tab, hasActiveFilters, filtersOpen, onToggleFilt
   const { shortsEnabled } = useShortsEnabled();
   const isPhone = useIsMobile();
   // The picker offers the feeds the tab row shows (Text on phones, Videos wider).
-  const rowTabs = feedTabsFor(isPhone, shortsEnabled);
+  const rowTabs = feedTabsFor(isPhone, shortsEnabled, useAppTheme().theme === 'immersive');
   const Icon = [...FEED_TABS, TEXT_FEED_TAB].find((t) => t.value === tab)?.icon;
   const placeholder = {
     home: _copy("copy.57e2faa5ec63", { defaultValue: "Search Riftn" }),
