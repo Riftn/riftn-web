@@ -110,3 +110,51 @@ html[data-theme='immersive'] [data-kit-section] [data-page-bento]:not(#_):not(#_
     border-bottom: 0 !important;
   }
 }
+
+/* Target the material owners, never the artwork or a media overlay inside them. */
+@layer immersive-frame {
+  html[data-theme='immersive'] {
+    --im-panel-fill: #202020;
+    --im-selection: #f1f1f1;
+    --im-selection-ink: #101010;
+
+    :is([data-glass-menu], [data-creator-logo-menu], [data-vaul-drawer], [data-sonner-toast],
+        :is([role='dialog'], [role='alertdialog'], [data-radix-popper-content-wrapper] > *)[class*='bg-']):not(.bg-transparent):not([data-keep-dark], [data-on-media], [data-keep-dark] *, [data-on-media] *, [style*='url(']) {
+      background-color: var(--im-panel-fill) !important;
+      box-shadow: none !important;
+      -webkit-backdrop-filter: none !important;
+      backdrop-filter: none !important;
+      &:focus-visible { outline: 2px solid currentColor !important; }
+    }
+
+    :is([data-immersive-page], [data-theme-page-surface], [data-glass-page],
+        [role='dialog'], [role='alertdialog'], [data-vaul-drawer])
+      :is([data-theme-button], [data-theme-control-surface], [data-im-tabs] > button,
+          [data-page-tabs] [role='tab'], [data-im-section]):not([data-keep-dark], [data-on-media], [data-keep-dark] *, [data-on-media] *, [style*='url(']) {
+      background-image: none !important;
+      box-shadow: none !important;
+      -webkit-backdrop-filter: none !important;
+      backdrop-filter: none !important;
+      &:focus-visible { outline: 2px solid currentColor !important; }
+    }
+
+    :is([data-immersive-page], [data-theme-page-surface], [data-glass-page], [role='dialog'], [data-vaul-drawer])
+      [data-page-tabs] [role='tab'][data-state='active']:not([data-keep-dark] *, [data-on-media] *) {
+      background-color: var(--im-selection) !important;
+      color: var(--im-selection-ink) !important;
+    }
+
+    [data-plan-options] [class*='backdrop-blur'],
+    [data-creator-page] button[class*='backdrop-blur'] {
+      background: var(--im-panel-fill) !important;
+      box-shadow: none !important;
+      -webkit-backdrop-filter: none !important;
+      backdrop-filter: none !important;
+    }
+    [data-creator-page], [data-creator-logo-menu] { --im-panel-fill: #202020; }
+    [data-creator-page] button[aria-pressed='true'][class*='backdrop-blur'] {
+      background: #f1f1f1 !important;
+      color: #101010 !important;
+    }
+  }
+}

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import Check from "@/components/ui/cut-icons/check";
 
+import { planKey } from './plan-key';
 import { cn } from '@/lib/utils';
 import { useAuth } from '@/contexts/AuthContext';
 import { useAppTheme } from '@/contexts/ThemeContext';
@@ -12,20 +13,6 @@ import { usePlanFromLink } from '@/hooks/usePlanFromLink';
 import { aiPlanBreakdownVars, getAiPlanOffer, type AiPlanTier } from '@/lib/ai-plan-offers';
 
 type Billing = 'monthly' | 'annual';
-
-const metallicBg =
-  'linear-gradient(135deg, rgba(255,255,255,0.92) 0%, rgba(228,228,231,0.85) 22%, rgba(161,161,170,0.75) 50%, rgba(212,212,216,0.85) 78%, rgba(255,255,255,0.92) 100%)';
-
-const INK_KEY_STYLE: React.CSSProperties = { background: '#111114', color: '#ffffff' };
-
-const metallicStyle: React.CSSProperties = {
-  backgroundImage: metallicBg,
-  backgroundColor: 'rgba(228,228,231,0.6)',
-  backdropFilter: 'blur(14px) saturate(160%)',
-  WebkitBackdropFilter: 'blur(14px) saturate(160%)',
-  boxShadow:
-    'inset 0 1px 0 rgba(255,255,255,0.9), inset 0 -1px 0 rgba(0,0,0,0.12), 0 4px 18px rgba(0,0,0,0.35)',
-};
 
 /** A translated line: a key plus whatever numbers or model names it interpolates. */
 interface Line {
@@ -209,7 +196,7 @@ export function PricingSection({ showHeader = true }: Props) {
   };
 
   return (
-    <section className="w-full px-3 py-10 sm:px-6 sm:py-14">
+    <section data-plan-options className="w-full px-3 py-10 sm:px-6 sm:py-14">
       {showHeader && (
         <div className="mx-auto mb-8 max-w-3xl text-center">
           <h2 className="text-3xl font-black tracking-tight text-white sm:text-5xl">
@@ -279,7 +266,7 @@ function BillingToggle({
         'inline-flex min-h-[34px] items-center justify-center rounded-[10px] px-2 py-1.5 text-sm font-semibold transition sm:px-5',
         active ? (light ? '' : 'text-black') : 'text-white/70 hover:text-white'
       )}
-      style={active ? (light ? INK_KEY_STYLE : metallicStyle) : undefined}
+      style={active ? planKey(theme, light) : undefined}
     >
       <Check aria-hidden="true" className={cn('me-1 size-3 shrink-0', !active && 'invisible')} />
       {label}
@@ -296,6 +283,7 @@ function BillingToggle({
 
 function PlanCard({ plan, billing, onSelect }: { plan: Plan; billing: Billing; onSelect: (priceId: string) => void }) {
   const { t } = useTranslation();
+  const { theme } = useAppTheme();
   const price = getAiPlanOffer(plan.id, billing).displayPriceUsd;
   const strike = billing === 'annual' ? plan.monthly : null;
   const priceId = billing === 'annual' ? plan.annualPriceId : plan.monthlyPriceId;
@@ -312,7 +300,7 @@ function PlanCard({ plan, billing, onSelect }: { plan: Plan; billing: Billing; o
       {plan.featured && (
         <div
           className="absolute right-4 top-4 rounded-full px-3 py-1 text-[10px] font-black uppercase tracking-widest text-black"
-          style={metallicStyle}
+          style={planKey(theme)}
         >
           {t(plan.taglineKey ?? 'pricing.featured')}
         </div>
@@ -358,7 +346,7 @@ function PlanCard({ plan, billing, onSelect }: { plan: Plan; billing: Billing; o
             ? 'text-black hover:opacity-90'
             : 'border border-white/15 bg-white/5 text-white hover:bg-white/10'
         )}
-        style={plan.featured ? metallicStyle : undefined}
+        style={plan.featured ? planKey(theme) : undefined}
       >
         {t(plan.cta.key, plan.cta.vars)}
       </button>

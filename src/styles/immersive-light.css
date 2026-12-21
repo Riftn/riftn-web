@@ -1,3 +1,9 @@
+html[data-theme="immersive"][data-system-tone="light"] {
+  --im-panel-fill: #f2f2f2;
+  --im-selection: #111;
+  --im-selection-ink: #fff;
+}
+
 /* The chunk survives theme changes. Keep the palette on the Immersive
    layout and let standalone readers and dark media holds own their colors. */
 html[data-theme="immersive"][data-system-tone="light"]:not([data-im-standalone]) {

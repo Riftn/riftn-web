@@ -98,7 +98,7 @@ export function WatchDock() {
   const silent = video?.muted || !video?.volume;
   const ranges = video?.buffered;
   const percent = (seconds: number) => duration ? Math.min(100, 100 * seconds / duration) : 0;
-  return <aside data-mini-player hidden={!video || isVideoInPictureInPicture(video ?? null)}
+  return <aside data-mini-player data-keep-dark hidden={!video || isVideoInPictureInPicture(video ?? null)}
     style={{ right: `min(${20 + 392 * chats}px, 100vw - min(380px, 40vw, 90dvh) - 16px)` }}
     aria-label={t('videoPlayer.mini', 'Mini player')}
     className="fixed bottom-5 right-5 z-[200] w-[min(380px,40vw,90dvh)] overflow-hidden rounded-xl bg-zinc-950 text-white shadow-2xl ring-1 ring-white/20">
@@ -113,11 +113,16 @@ export function WatchDock() {
         <input aria-label={t('videoPlayer.seek', 'Seek')} aria-valuetext={time(position) + ' / ' + time(duration)}
           type="range" min={0} max={duration} step={0.1} disabled={!duration} value={Math.min(position, duration)}
           onKeyDown={event => {
-            if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+            if (!['Home', 'End', 'ArrowLeft', 'ArrowRight'].includes(event.key)) return;
             event.preventDefault();
             event.stopPropagation();
-            const delta = event.key === 'ArrowRight' ? 5 : -5;
-            video.currentTime = Math.max(0, Math.min(duration, video.currentTime + delta));
+            if (event.key === 'Home') video.currentTime = 0;
+            else if (event.key === 'End') video.currentTime = duration;
+            else {
+              const delta = event.key === 'ArrowRight' ? 5 : -5;
+              video.currentTime = Math.max(0, Math.min(duration, video.currentTime + delta));
+            }
+            refresh();
           }}
           onChange={event => { video.currentTime = event.currentTarget.valueAsNumber; }} />
       </div>

@@ -14,6 +14,24 @@ const listeners = new Set<() => void>();
 const notify = () => listeners.forEach(fn => fn());
 
 export const getDock = () => current;
+// Read before claiming the slot. The claim synchronously dismisses the dock.
+export function dockVideoForRestore(id: string, slot: HTMLElement) {
+  if (!slot.hasAttribute('data-watch-page') || current?.id !== id) return null;
+  const { video } = current;
+  // A manual dock can start paused without ever receiving a dock Pause click.
+  if (video.paused) video.dataset.userPaused = 'true';
+  else delete video.dataset.userPaused;
+  return video;
+}
+
+// Only silent previews pick up the opened-post preference. A docked video
+// already has an explicit level and mute choice, including when paused.
+export function adoptWatchAudio(video: HTMLVideoElement, restored: HTMLVideoElement | null, openWithSound: boolean) {
+  if (video === restored) return { muted: video.muted, level: video.volume };
+  if (openWithSound) video.muted = false;
+  return { muted: video.muted, level: null };
+}
+
 export function subscribeDock(fn: () => void) {
   listeners.add(fn);
   return () => { listeners.delete(fn); };
