@@ -1,3 +1,4 @@
+import { useImmersiveShellDesktop } from '@/hooks/use-is-desktop';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { act, fireEvent, render, renderHook } from '@testing-library/react';
@@ -136,4 +137,36 @@ it('opens, minimises and restores the Messages window from the button beside the
   act(() => { registerChatInboxMinimize(null); closeChatInbox(); });
   view.unmount();
   rail.unmount();
+});
+
+it('switches the Immersive shell in both directions without waiting for the feed transition', () => {
+  const media = Object.assign(new EventTarget(), { matches: true });
+  const match = vi.spyOn(window, 'matchMedia').mockReturnValue(media as MediaQueryList);
+  try {
+    const shell = renderHook((enabled: boolean) => useImmersiveShellDesktop(enabled), { initialProps: true });
+    expect(match).toHaveBeenCalledWith('(min-width: 1024px)');
+    expect(shell.result.current).toBe(true);
+    for (const width of [390, 1366, 1023, 1024]) {
+      act(() => {
+        media.matches = width >= 1024;
+        media.dispatchEvent(new Event('change'));
+      });
+      expect(shell.result.current).toBe(width >= 1024);
+    }
+    shell.rerender(false);
+    expect(shell.result.current).toBe(false);
+    shell.unmount();
+  } finally {
+    match.mockRestore();
+  }
+});
+
+it('keeps the directory after pinned links and distinguishes browse topics from search types', () => {
+  const read = (file: string) => readFileSync(resolve(__dirname, '..', file), 'utf8');
+  const nav = read('components/app/navigation/ImmersiveNavigation.tsx').split('<nav ref={menu}')[1].split('</nav>')[0];
+  expect(nav.indexOf('pinned).map')).toBeLessThan(nav.indexOf('showModal()'));
+  const explore = read('pages/app/ExplorePage.tsx');
+  expect(explore).toContain("(phonePill || immersive) && exploreCategories.length");
+  expect(explore).toContain("!phonePill && !immersive && exploreCategories.length");
+  expect(explore).toMatch(/theme === 'immersive' && phonePill\s+\? t\('common.search'\)/);
 });

@@ -135,8 +135,8 @@ html[data-theme='immersive'] [data-community-joined] {
 
 @layer immersive-pages {
   @media (min-width: 1024px) {
-    html[data-theme='immersive'] [data-home-tabs] { padding-block: 4px !important; }
-    html[data-theme='immersive'] [data-home-feed-body] [data-feed-pull-motion] { padding-top: 4px; }
+    /* 56px toolbar, 56px chip strip, then 24px to the media grid. */
+    html[data-theme='immersive'] [data-home-tabs] { padding-block: 12px !important; }
     html[data-theme='immersive'] [data-im-guide] b { flex-shrink: 0; }
     html[data-theme='immersive'] [data-im-guide]:not([data-compact]) > a:is([href="/app/messages"], [href="/app/profile"]) {
       margin-top: 12px;

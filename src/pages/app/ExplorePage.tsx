@@ -819,7 +819,9 @@ export default function ExplorePage() {
   }, [phonePill, showTrending]);
   // On phones the type tabs sit behind the sliders button with the filters,
   // so a lit button also counts a type other than All.
-  const searchPlaceholder = activeTab === 'all'
+  const searchPlaceholder = theme === 'immersive' && phonePill
+    ? t('common.search')
+    : activeTab === 'all'
     ? t('explorePage.searchPlaceholder')
     : t('explorePage.searchType', { type: t(`explore.${activeTab}`), defaultValue: 'Search {{type}}' });
   const optionCount = activeFilterCount + (phonePill && activeTab !== 'all' ? 1 : 0);
@@ -1182,9 +1184,8 @@ export default function ExplorePage() {
               exit={{ opacity: 0, y: -10 }}
               className="space-y-2"
             >
-              {/* Phones: the categories are a line of words under the pill,
-                  the lit one underlined. Desktop keeps its chip bento. */}
-              {phonePill && exploreCategories.length > 0 && (
+              {/* Keep browse topics (For You) distinct from the search type tabs (All). */}
+              {(phonePill || immersive) && exploreCategories.length > 0 && (
                 <ExploreCategoryWords
                   categories={exploreCategories}
                   value={exploreCategoryId}
@@ -1196,7 +1197,7 @@ export default function ExplorePage() {
               )}
 
               {/* Category Carousel */}
-              {!phonePill && exploreCategories.length > 0 && (
+              {!phonePill && !immersive && exploreCategories.length > 0 && (
                 <div data-page-bento className="bg-zinc-900 rounded-2xl p-1">
                   <div data-fade-edges>
                   <SwipeableCarousel className="flex gap-2 overflow-x-auto scrollbar-hide">

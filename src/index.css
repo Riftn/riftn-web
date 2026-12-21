@@ -7896,3 +7896,8 @@ html[data-theme="light"] .riftn-heart__fill { filter: drop-shadow(0 0 4px rgba(2
   .riftn-heart__line, .riftn-heart__fill { transition: none; }
   .riftn-heart[data-liked][data-grow] .riftn-heart__fill { animation: none; }
 }
+
+/* Keep the outgoing guide out of phone flow even before the theme chunk loads. */
+@media (width < 1024px) {
+  html[data-theme="immersive"] :is([data-immersive-header], [data-im-guide]) { display: none !important; }
+}

@@ -205,7 +205,7 @@
     gap: 10px;
     align-items: center;
     white-space: nowrap;
-    min-height: 36px;
+    min-height: 32px;
     overflow-x: auto;
   }
   [data-immersive-tabs] > button,
@@ -223,6 +223,7 @@
     transition: background-color 120ms;
   }
   [data-immersive-tabs] > button:first-child { padding: 0 9px; }
+  [data-immersive-tabs] > [data-feed-tab-btn]:nth-child(2) { order: -1; }
   [data-immersive-tabs] button:hover { background-color: var(--im-hover); }
   [data-immersive-tabs] button:is([data-active='true'], [aria-pressed='true'], [aria-expanded='true']) {
     background-color: var(--im-ink);
@@ -259,7 +260,7 @@
   .im-topics:dir(rtl) svg { transform: rotate(180deg); }
   [data-immersive-desktop] [data-feed-pull-motion] {
     padding-inline: calc(var(--im-gutter) - 12px);
-    padding-top: 12px;
+    padding-top: 24px;
   }
   [data-immersive-desktop='posts'] [data-feed-pull-motion] { max-width: 800px; margin-inline: auto; }
 

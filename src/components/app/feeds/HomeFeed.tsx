@@ -220,6 +220,8 @@ const CLASSIC_INSERT_INTERVAL = 6;
 
 interface HomeFeedProps {
   momentsAbove?: boolean;
+  /** Desktop renders the Activity toggle alongside the feed chips. */
+  activityOpen?: boolean;
   /** The viewer portals to the document, outside the hidden cached tab. */
   scrollerVisible?: boolean;
   active?: boolean;
@@ -707,7 +709,7 @@ export function HomeFeed(props: HomeFeedProps) {
   return <Suspense fallback={<ScrollerSkeleton />}><ScrollerFeed showFilters={props.showFilters} /></Suspense>;
 }
 
-function StandardHomeFeed({ active = true, shuffleKey, isRefreshing, showFilters = false, pinnedPostId, filtersPortalRef, chipsPortalRef, topicsHost, momentsAbove }: HomeFeedProps) {
+function StandardHomeFeed({ active = true, shuffleKey, isRefreshing, showFilters = false, pinnedPostId, filtersPortalRef, chipsPortalRef, topicsHost, momentsAbove, activityOpen }: HomeFeedProps) {
   // Posts, List or Grid (lib/feed-view-mode), picked in the View row.
   const viewMode = useFeedViewMode();
   const listCols = useListColumns();
@@ -2477,7 +2479,12 @@ function StandardHomeFeed({ active = true, shuffleKey, isRefreshing, showFilters
           }}
         />
       )}
-      {!momentsAbove && renderMoments()}
+      {!momentsAbove && (theme === 'immersive' && activityOpen === undefined ? (
+        <details className="col-span-full">
+          <summary className="cursor-pointer py-3 text-sm font-medium">{t('nav.activity', { defaultValue: 'Activity' })}</summary>
+          {renderMoments()}
+        </details>
+      ) : activityOpen !== false && renderMoments())}
       {deferredPostType === MODERATE_FEED ? (
         <Suspense fallback={<FeedCardSkeletonList count={3} columns={colCount} />}>
           <div className="px-1 pb-28" data-home-moderate>
