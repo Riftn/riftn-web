@@ -36,7 +36,7 @@ type Kind = 'moment' | 'post' | 'nft' | 'live' | 'stage' | 'status';
 type IconType = ComponentType<{ className?: string }>;
 
 const OPTIONS: ReadonlyArray<{ kind: Kind; icon: IconType; label: string; hint: string }> = [
-  { kind: 'moment', icon: Camera, label: 'Moment', hint: 'Photo or video for 24 hours' },
+  { kind: 'moment', icon: Camera, label: 'Story', hint: 'Photo or video for 24 hours' },
   { kind: 'post', icon: Edit, label: 'Post', hint: 'Words, photos or video on your feed' },
   { kind: 'nft', icon: Diamond, label: 'Create NFT', hint: 'An NFT or fractions, posted only if you want' },
   { kind: 'live', icon: Live, label: 'Live', hint: 'Go live with video right now' },
@@ -221,7 +221,7 @@ export function StoryCreatePill() {
             ? t('stories.ask.promptNamed', { name: firstName, defaultValue: "What's on today, {{name}}?" })
             : t('stories.ask.prompt', { defaultValue: "What's on today?" })}
         </button>
-        <button type="button" data-ask-icon aria-label={label('moment', 'Moment')} onClick={() => pick('moment')}>
+        <button type="button" data-ask-icon aria-label={label('moment', 'Story')} onClick={() => pick('moment')}>
           <Camera className="h-5 w-5" />
         </button>
         <button type="button" data-ask-icon aria-label={label('live', 'Live')} onPointerEnter={event => { if (event.pointerType === 'mouse') warmLive(); }} onClick={() => pick('live')}>

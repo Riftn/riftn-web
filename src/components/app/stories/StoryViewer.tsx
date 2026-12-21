@@ -892,7 +892,7 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
                 <>
                   <i style={{ transform: `scaleX(${Math.min(1, progress)})` }} />
                   <input type="range" min={0} max={1000} value={Math.round(progress * 1000)}
-                    aria-label={t('stories.seek', { defaultValue: 'Moment progress' })}
+                    aria-label={t('stories.seek', { defaultValue: 'Story progress' })}
                     aria-valuetext={entry.items.length > 1
                       ? `${t('stories.nOfM', { n: itemIdx + 1, m: entry.items.length, defaultValue: '{{n}} of {{m}}' })}, ${Math.round(progress * 100)}%`
                       : `${Math.round(progress * 100)}%`}
@@ -900,7 +900,7 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
                 </>
               ) : (
                 <button type="button" onClick={() => setItemIdx(index)}
-                  aria-label={t('stories.jumpTo', { defaultValue: 'Go to Moment {{number}}', number: index + 1 })} />
+                  aria-label={t('stories.jumpTo', { defaultValue: 'Go to story {{number}}', number: index + 1 })} />
               )}
             </span>
           ))}
