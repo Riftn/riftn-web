@@ -17,6 +17,7 @@ import { resolve } from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
 import worker from '../../CLOUDFLARE_WORKER_SEO.js';
 import { MILESTONE_REDIRECTS, cleanBlogSlug } from '@/lib/blog-redirects.js';
+import { getBlogShareImageUrl } from '@/lib/blogShareImage';
 
 const ROOT = resolve(__dirname, '../..');
 const APP_SHELL = readFileSync(resolve(ROOT, 'index.html'), 'utf8')
@@ -81,6 +82,34 @@ const meta = (html: string, key: string) =>
   (html.match(new RegExp(`<meta (?:property|name)="${key}" content="([^"]*)">`)) || [])[1];
 
 describe('blog share cards', () => {
+  it('shares the comparison from the same address in the app and crawler markup', async () => {
+    const slug = 'riftn-vs-rift-chat';
+    const post = manifest.find((p) => p.slug === slug)!;
+    expect([post.bannerWidth, post.bannerHeight]).toEqual([1200, 630]);
+    const response = await get('/guides/' + slug);
+    expect(response.status).toBe(200);
+    const jpeg = 'https://riftn.com/_og/blog-card/' + slug + '.jpg';
+    expect(getBlogShareImageUrl(post)).toBe(jpeg);
+    expect(meta(response.body, 'og:image')).toBe(jpeg);
+    expect(meta(response.body, 'twitter:image')).toBe(jpeg);
+    expect(meta(response.body, 'og:image:alt')).toBe(post.bannerImageAlt);
+  });
+
+  it('publishes five distinct translations with the article body and source links', () => {
+    const { version } = JSON.parse(readFileSync(resolve(ROOT, 'src/i18n/public-locales.json'), 'utf8'));
+    const titles = new Set<string>();
+    for (const language of ['ar', 'es', 'fr', 'nl', 'tr']) {
+      const file = resolve(ROOT, 'public/locale-pages', version, language, 'guides/riftn-vs-rift-chat.json');
+      const page = JSON.parse(readFileSync(file, 'utf8'));
+      expect(page.h1, language).toContain('Rift Chat');
+      expect(page.md.length, language).toBeGreaterThan(2000);
+      expect(page.md, language).toContain('therift.chat/plans/');
+      expect(page.md, language).toContain('riftn.com/premium');
+      titles.add(page.title);
+    }
+    expect(titles.size).toBe(5);
+  });
+
   it('every published post has its own banner file with alt text', () => {
     for (const p of manifest) {
       expect(p.bannerImage, p.slug).toMatch(/^\/media\//);
@@ -332,6 +361,15 @@ describe('/_og/blog-card share images', () => {
   }
   const card = (slug: string, env = cardEnv()) =>
     worker.fetch(new Request(`https://riftn.com/_og/blog-card/${slug}.jpg`, { headers: { 'User-Agent': 'facebookexternalhit/1.1' } }), env, { waitUntil() {} });
+
+  it('reads the comparison JPEG built from the vector cover', async () => {
+    const env = cardEnv();
+    const res = await card('riftn-vs-rift-chat', env);
+    expect(res.headers.get('X-Blog-Card')).toBe('file');
+    expect(env.ASSETS.fetch.mock.calls.some(([request]) =>
+      (request instanceof Request ? request.url : String(request)).endsWith('/media/creator-guides/riftn-vs-rift-chat-cover.jpg')
+    )).toBe(true);
+  });
 
   it('serves a 1.91:1 JPEG banner straight from the static files, no transform', async () => {
     const post = manifest.find((p) => /\.jpe?g$/i.test(p.bannerImage || '') && p.bannerWidth === 1200 && p.bannerHeight === 630)!;
