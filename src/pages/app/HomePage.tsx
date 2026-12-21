@@ -17,8 +17,7 @@ import { CachedPageActiveContext } from '@/contexts/CachedPageActiveContext';
 import { useSidebarCollapse } from '@/contexts/SidebarCollapseContext';
 import { useImmersiveDesktop } from '@/lib/feed-view-mode';
 import { motion, AnimatePresence } from 'framer-motion';
-import { useTabIndicator } from '@/hooks/use-tab-indicator';
-import { useDragTabIndicator } from '@/hooks/use-drag-tab-indicator';
+import { HomeTabLayer } from './HomeTabLayer';
 import { GlassIndicator, glideOnTabClick } from '@/components/app/feeds/GlassIndicator';
 import { useSearchParams, useNavigationType, useLocation, useNavigate, useMatch } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
@@ -261,7 +260,6 @@ export default function HomePage() {
   const homeFiltersRef = useRef<HTMLDivElement>(null);
   const homeChipsRef = useRef<HTMLDivElement>(null);
   const globalFeedNav = useGlobalFeedNav();
-  const { layerRef: homeTabLayerRef, setRef: setHomeTabRef, rect: homeTabRect, onScroll: onHomeTabScroll } = useTabIndicator(activeTab, isCollapsed, homeIsDraggingRef, 5);
 
   // Deferred tab value: tab indicator moves instantly, content swap is deferred
   // so heavy feeds (e.g. Videos) don't block the tab animation
@@ -1078,19 +1076,15 @@ export default function HomePage() {
   const homeTabButtonPositions = useRef<Partial<Record<string, HTMLElement | null>>>({});
 
   const homeTabTappedRef = useRef(false);
-  const { isDragging: isHomeDragging, indicatorRef: homeIndicatorRef, handleDragStart: handleHomeDragStart, handleDragMove: handleHomeDragMove, handleDragEnd: handleHomeDragEnd } = useDragTabIndicator({
-    tabRect: homeTabRect,
-    tabLayerRef: homeTabLayerRef,
+  const homeDrag = {
     tabButtonPositions: homeTabButtonPositions,
     tabValues: feedTabs.map(t => t.value),
     activeTab,
-    onTabChange: (tab) => {
+    onTabChange: (tab: string) => {
       setActiveTab(tab);
       resetFilters();
     },
     isDraggingRef: homeIsDraggingRef,
-    indicatorFixedHeightPx: 35,
-    shrinkWidthByPercent: 5,
     onTap: () => {
       homeTabTappedRef.current = true;
       if (!homeLongPress.fired.current) handleTabClick(activeTab);
@@ -1112,7 +1106,7 @@ export default function HomePage() {
       if (homeTabTappedRef.current) homeTabTappedRef.current = false;
       else scrollDocumentTo(0);
     },
-  });
+  };
 
 
   // --------------------------------------------------------------------------
@@ -1171,7 +1165,11 @@ export default function HomePage() {
         <div data-feed-nav className="flex flex-col bg-zinc-900 overflow-visible rounded-xl relative" style={theme === 'system' ? { zIndex: 10 } : undefined}>
           <span data-nav-glass-backdrop aria-hidden="true" />
 
-          <div ref={homeTabLayerRef} className="relative overflow-visible">
+          <HomeTabLayer collapsed={isCollapsed} drag={homeDrag}>
+            {({ rect: homeTabRect, setRef: setHomeTabRef }, {
+              isDragging: isHomeDragging, indicatorRef: homeIndicatorRef, handleDragStart: handleHomeDragStart,
+              handleDragMove: handleHomeDragMove, handleDragEnd: handleHomeDragEnd,
+            }) => <>
             <div data-feed-search-tabs data-hidden={searchOpen ? '' : undefined} className="absolute inset-0 pointer-events-none">
             {!immersive && <GlassIndicator ref={homeIndicatorRef} rect={homeTabRect} borderRadius="0.75rem" layoutKey={`home-${isCollapsed}-${activeTab}`} enableTransition={!isHomeDragging && enableHomeTransition} fixedHeightPx={35} variant="nav" />}
             {/* Drag handle overlay */}
@@ -1310,7 +1308,8 @@ export default function HomePage() {
                 onPickFeed={handleTabClick}
               />
             )}
-        </div>
+            </>}
+          </HomeTabLayer>
         {theme !== 'system' && <div ref={homeFiltersRef} className="contents" />}
         {!islandTopBar && <FeedPillGlow refreshing={isRefreshing} />}
         {xmas && <LazyXmasPillDecor bow="sm" />}
