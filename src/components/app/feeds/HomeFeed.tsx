@@ -111,7 +111,7 @@ import { PostCard } from '@/components/app/cards/PostCard';
 import { VideoCard } from '@/components/app/cards/VideoCard';
 import { ImageCard } from '@/components/app/cards/ImageCard';
 import { ShortsReel, ShortsReelPlaceholder } from '@/components/app/cards/ShortsReel';
-import { LiveCard } from '@/components/app/cards/LiveCard';
+import { LiveReel } from '@/components/app/cards/LiveReel';
 import { MasonrySegment } from '@/components/app/feeds/MasonrySegment';
 
 
@@ -205,8 +205,7 @@ const SCROLL_REEL_FETCH_LIMIT = 50;
 function insertEstimate(key: string): number {
   // A tile is 120px wide on phones and 180px from tablets up, 9:16, plus the
   // strip's 4px foot. A wrong guess here moves the posts under the row.
-  if (key.startsWith('shorts-')) return (typeof window !== 'undefined' && window.innerWidth >= 768 ? 180 : 120) * 16 / 9 + 4;
-  if (key === 'live-now') return 260;
+  if (key.startsWith('shorts-') || key === 'live-now') return (typeof window !== 'undefined' && window.innerWidth >= 768 ? 180 : 120) * 16 / 9 + 4;
   return 220;
 }
 const RADIO_INSERT_AFTER = 8;
@@ -2249,17 +2248,8 @@ function StandardHomeFeed({ active = true, shuffleKey, isRefreshing, showFilters
           <RadioCarouselSection key="radio" stations={radioStations} />,
         );
         if (slot === LIVE_INSERT_AFTER && liveNowStreams.length) inserts.push(
-          <div key="live-now" className="space-y-2">
-            <div className="flex items-center gap-2 px-1">
-              {liveNowStreams.some(stream => stream.isLive) && <span data-live-pulse className="w-2 h-2 bg-red-500 rounded-full animate-pulse" />}
-              <h3 className="text-white font-semibold text-sm">{_copy("copy.e4629246c285", { defaultValue: "Livestreams" })}</h3>
-            </div>
-            <SwipeableCarousel>
-              <div className="flex gap-3 overflow-x-auto scrollbar-hide pr-4">
-                {liveNowStreams.map(stream => <div key={stream.id} className="flex-shrink-0 w-72 sm:w-80"><LiveCard stream={stream} /></div>)}
-              </div>
-            </SwipeableCarousel>
-          </div>,
+          // Same tiles as the Shorts reel, no card around it; each tile carries its own LIVE badge.
+          <div key="live-now"><LiveReel streams={liveNowStreams} /></div>,
         );
         if (slot === NEW_MEMBERS_INSERT_AFTER) inserts.push(<NewMembersCarousel key="new-members" />);
         if (slot === LEADERBOARD_INSERT_AFTER) inserts.push(<LeaderboardCarousel key="leaderboard" />);

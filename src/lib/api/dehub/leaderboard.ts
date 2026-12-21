@@ -110,6 +110,17 @@ export async function getLeaderboard(
     }
   };
 
+  // Tips and followers have period boards counted live on the API (rebuilt
+  // once a minute, and straight away after a tip or follow). The older
+  // sources below stay as the fallback while the API is down.
+  if (period !== 'all' && LIVE_PERIOD_SORTS.has(sort)) {
+    try {
+      return await fetchLiveBoard(sort, period);
+    } catch (liveError) {
+      console.warn('[Leaderboard] Live period board unavailable, using the daily copy:', liveError);
+    }
+  }
+
   if (sort === 'followers' && period !== 'all') {
     const { supabase } = await import('@/integrations/supabase/client');
     const { data, error } = await supabase.functions.invoke<LeaderboardResponse>('follower-rankings', { body: { period } });
@@ -171,8 +182,14 @@ export async function getLeaderboard(
   return { result: { byWalletBalance: [] }, hasHistoricalData: false };
 }
 
-async function fetchLiveBoard(sort: LeaderboardSortMode): Promise<LeaderboardResponse> {
-  const raw = await apiCall<any>('/api/leaderboard', { params: { sort } });
+const LIVE_PERIOD_SORTS = new Set<LeaderboardSortMode>(['sentTips', 'receivedTips', 'followers']);
+
+async function fetchLiveBoard(sort: LeaderboardSortMode, period: LeaderboardPeriod = 'all'): Promise<LeaderboardResponse> {
+  const params: Record<string, string> = period === 'all' ? { sort } : { sort, period };
+  const raw = await apiCall<any>('/api/leaderboard', { params });
+  // An API without period boards ignores `period` and answers all-time rows,
+  // so only trust a period answer that names the period it counted.
+  if (period !== 'all' && raw?.period !== period) throw new Error('API has no live period boards yet');
   const entries = Array.isArray(raw?.result)
     ? raw.result
     : Array.isArray(raw?.result?.byWalletBalance)

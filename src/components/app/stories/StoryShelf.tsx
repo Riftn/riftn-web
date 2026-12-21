@@ -331,6 +331,7 @@ function VisibleStoryShelf({ dismissed, todayHidden, showCreateAboveActivity }: 
               <span data-live-orbit-ring aria-hidden />
               <ShelfAvatar src={lobbyFace(room)} />
             </span>
+            <FaceBadge address={room.hostAddress} username={room.host.replace(/^@/, '')} />
             <span data-st-text>
               <TileIdentity address={room.hostAddress} username={room.host.replace(/^@/, '')} displayName={room.host} />
               <ActivityLine kind="lobby" detail={room.players + '/' + room.max} />
@@ -341,8 +342,9 @@ function VisibleStoryShelf({ dismissed, todayHidden, showCreateAboveActivity }: 
           <button key={row.kind + ':' + row.id} type="button" data-story-tile data-kind="person" {...activityTag(row.kind)} onClick={e => openPlaylist(row.wallet, e.currentTarget, row.open)}
             {...menuEvents(event => openMenu(event, { kind: 'activity', ids: [row.kind + ':' + row.id], open: row.open, creator: { address: row.wallet, name: row.name } }))}>
             <ShelfAvatar src={row.avatar ? buildAvatarUrl(row.wallet, row.avatar, deviceWidth(36)) : buildAvatarCdnFallbackUrl(row.wallet, undefined)} />
+            <FaceBadge address={row.wallet} username={null} />
             <span data-st-text>
-              <span data-st-label><span data-st-name>{row.name}</span></span>
+              <TileIdentity address={row.wallet} username={null} displayName={row.name && row.name.toLowerCase() !== row.wallet.toLowerCase() ? row.name : null} />
               <ActivityLine kind={row.kind} detail={detailOf(row)} />
             </span>
           </button>
@@ -422,8 +424,9 @@ function MeTile({ address, handle, avatar, entry, processing, pending, onAdd, on
       onClick={e => (entry && !pending ? onOpen(e.currentTarget) : !busy ? (pending?.retry ? pending.retry() : onAdd()) : undefined)}
     >
       {failed && !avatarsOnly ? <span data-st-avatar className="grid place-items-center"><Refresh className="w-5 h-5" /></span> : <ShelfAvatar src={face} />}
+      {address && <FaceBadge address={address} username={null} />}
       <span data-st-text>
-        <span data-st-label><span data-st-name>{you}</span></span>
+        {address ? <TileIdentity address={address} username={null} displayName={you} /> : <span data-st-label><span data-st-name>{you}</span></span>}
         {!failed && !busy && !processing && <ActivityLine kind="moment" detail={elapsed(entry?.latestAt)} />}
         {(failed || busy || processing) && (
           <span data-st-line>
@@ -438,28 +441,43 @@ function MeTile({ address, handle, avatar, entry, processing, pending, onAdd, on
   );
 }
 
+/**
+ * One person's badge, from the tile's own payload when it has one, else looked
+ * up by wallet. Every tile asks the same way, so no kind of activity draws a
+ * name without its badge.
+ */
+function useTileBadge(address: string, username: string | null, live?: LiveNowItem) {
+  const account = useBadgeBalance(address, live?.badgeBalance);
+  const badge = useBadgeVisual({
+    badgeBalance: live?.badgeBalance ?? account.badgeBalance,
+    badgeLock: live?.badgeLock ?? account.badgeLock,
+    username: username || account.username,
+    lookupId: address,
+  });
+  const hidden = !!live?.hideBadgeAndBalance || !!account.hideBadgeAndBalance;
+  return { account, url: hidden ? null : badge.url, name: badge.name };
+}
+
 function TileIdentity({ address, username, displayName, live }: {
   address: string;
   username: string | null;
   displayName?: string | null;
   live?: LiveNowItem;
 }) {
-  const account = useBadgeBalance(address, live?.badgeBalance);
-  const badge = useBadgeVisual({
-    badgeBalance: live?.badgeBalance ?? account.badgeBalance,
-    badgeLock: live?.badgeLock ?? account.badgeLock,
-    username: username ?? account.username,
-    lookupId: address,
-  });
-  const label = displayName?.trim() || account.displayName?.trim() || handleOf({ address, username });
+  const { account, url, name } = useTileBadge(address, username, live);
+  const label = displayName?.trim() || account.displayName?.trim() || handleOf({ address, username: username || account.username || null });
   return (
     <span data-st-label>
       <span data-st-name>{label}</span>
-      {badge.url && !live?.hideBadgeAndBalance && !account.hideBadgeAndBalance && (
-        <img data-st-badge src={badge.url} alt={badge.name ?? ''} draggable={false} />
-      )}
+      {url && <img data-st-badge src={url} alt={name ?? ''} draggable={false} />}
     </span>
   );
+}
+
+/** The same badge on the face's corner, shown only when the row is faces only. */
+function FaceBadge({ address, username, live }: { address: string; username: string | null; live?: LiveNowItem }) {
+  const { url } = useTileBadge(address, username, live);
+  return url ? <img data-st-face-badge src={url} alt="" aria-hidden="true" draggable={false} /> : null;
 }
 
 function LiveTile({ item, onOpen, onMenu }: { item: LiveNowItem; onOpen: (el: HTMLElement) => void; onMenu: OpenActivityMenu }) {
@@ -477,6 +495,7 @@ function LiveTile({ item, onOpen, onMenu }: { item: LiveNowItem; onOpen: (el: HT
         <span data-live-orbit-ring aria-hidden />
         <ShelfAvatar src={face} />
       </span>
+      <FaceBadge address={item.wallet} username={item.username} live={item} />
       <span data-st-text>
         <TileIdentity address={item.wallet} username={item.username} displayName={item.displayName} live={item} />
         <ActivityLine kind={item.kind} detail={line.find(Boolean) || undefined} />
@@ -502,6 +521,7 @@ function PersonTile({ entry, onOpen, onMenu }: { entry: ShelfEntry; onOpen: (el:
       aria-label={name}
     >
       <ShelfAvatar src={face} />
+      <FaceBadge address={a.address} username={a.username} />
       <span data-st-text>
         <TileIdentity address={a.address} username={a.username} displayName={name} />
         <ActivityLine kind="moment" detail={elapsed(entry.latestAt)} />

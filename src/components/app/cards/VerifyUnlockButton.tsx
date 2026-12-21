@@ -26,6 +26,8 @@ import type { ChainId } from '@/components/app/ChainSelector';
 import { PPVTopUpStep } from './PPVTopUpStep';
 import type { PPVShortfall } from '@/hooks/use-ppv-payment';
 import { DHB_HOLDINGS_TOKENS, isDhbHoldingsGate, ownedDhbHoldings } from '@/lib/holdings-gate';
+import { nftGateIdFromLabel } from '@/lib/nft-gate';
+import { Link } from 'react-router-dom';
 
 interface VerifyUnlockButtonProps {
   requiredAmount: number;
@@ -53,6 +55,8 @@ export function VerifyUnlockButton({
   const [isChecking, setIsChecking] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [shortfall, setShortfall] = useState<PPVShortfall | null>(null);
+  // "NFT #<id>": holders of one NFT (or this many of its fractions).
+  const nftId = nftGateIdFromLabel(currency);
 
   const verify = useCallback(async () => {
     if (!walletAddress) {
@@ -65,6 +69,25 @@ export function VerifyUnlockButton({
     setShortfall(null);
 
     try {
+      if (nftId) {
+        if (!tokenAddress) {
+          setMessage(_copy("copy.98cb227936d7", { defaultValue: "This post does not say which token it is gated on." }));
+          return;
+        }
+        const [{ readContract }, { Interface }] = await Promise.all([
+          import('@/lib/contracts/aa-utils'),
+          import('ethers'),
+        ]);
+        const erc1155 = new Interface(['function balanceOf(address account, uint256 id) view returns (uint256)']);
+        const held = await readContract<bigint>(tokenAddress, erc1155, 'balanceOf', [walletAddress, BigInt(nftId)], chainId as ChainId);
+        if (BigInt(held) >= BigInt(Math.max(1, Math.ceil(requiredAmount)))) {
+          toast.success(_copy("copy.3aefdd5f5915", { defaultValue: "Content unlocked! 🎉" }));
+          onUnlocked();
+        } else {
+          setMessage(_copy("copy.d936cc7bbca7", { defaultValue: "You don't hold this NFT yet. Get it, or enough of its fractions, to unlock this." }));
+        }
+        return;
+      }
       const [{ getERC20Balance }, { isAutoSwapSupported }] = await Promise.all([
         import('@/lib/contracts/aa-utils'),
         import('@/lib/contracts/uniswap-swap'),
@@ -126,7 +149,7 @@ export function VerifyUnlockButton({
     } finally {
       setIsChecking(false);
     }
-  }, [walletAddress, openLoginModal, tokenAddress, chainId, requiredAmount, currency, onUnlocked, _copy]);
+  }, [walletAddress, openLoginModal, tokenAddress, chainId, requiredAmount, currency, onUnlocked, _copy, nftId]);
 
   if (shortfall) {
     return (
@@ -155,6 +178,15 @@ export function VerifyUnlockButton({
       </LiquidGlassBubble>
       {message && (
         <p className="text-center text-red-400 text-xs">{message}</p>
+      )}
+      {nftId && (
+        <Link
+          to={`/app/post/${nftId}`}
+          data-nft-gate-view
+          className="w-full py-3 rounded-full border border-white/20 text-center text-white text-sm font-medium hover:bg-white/10 transition-colors"
+        >
+          {_copy("copy.1cc4d68c38ef", { defaultValue: "View the NFT" })}
+        </Link>
       )}
     </div>
   );

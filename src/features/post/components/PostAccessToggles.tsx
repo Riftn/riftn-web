@@ -54,6 +54,9 @@ import { Star } from 'lucide-react';
 import { normalizeCategoryName } from '@/lib/category-names';
 import { storageImage, deviceWidth } from '@/lib/media-url';
 import { MintHomeAllowance } from '@/components/app/mint/MintHomeAllowance';
+import { decodeNftGateRef, encodeNftGateRef, nftGateCopies, nftGateLabel, parseNftGateInput } from '@/lib/nft-gate';
+import { getNFTInfo } from '@/lib/api/dehub/feed';
+import { getChainConfig } from '@/lib/contracts/dhb-token';
 
 interface PostAccessTogglesProps {
   draftScope?: string;
@@ -275,7 +278,34 @@ export function PostAccessToggles({
   const [tempTokenAmount, setTempTokenAmount] = useSurfaceDraft("src/features/post/components/PostAccessToggles.tsx:tempTokenAmount", tokenAmount, draftScope);
   const [tempTokenSymbol, setTempTokenSymbol] = useSurfaceDraft("src/features/post/components/PostAccessToggles.tsx:tempTokenSymbol", tokenSymbol || 'DHB', draftScope);
   const [tempTokenContract, setTempTokenContract] = useSurfaceDraft("src/features/post/components/PostAccessToggles.tsx:tempTokenContract", tokenContract, draftScope);
-  const [useCustomToken, setUseCustomToken] = useState(!!tokenContract);
+  const [useCustomToken, setUseCustomToken] = useState(!!tokenContract && !decodeNftGateRef(tokenContract));
+  // Coin balance or holders of one NFT. The NFT gate rides the same fields
+  // (see lib/nft-gate), so drafts, Go Live and the reader cards need nothing new.
+  const [gateKind, setGateKind] = useState<'coin' | 'nft'>(decodeNftGateRef(tokenContract) ? 'nft' : 'coin');
+  const [nftInput, setNftInput] = useState(decodeNftGateRef(tokenContract)?.tokenId ?? '');
+  const nftId = gateKind === 'nft' ? parseNftGateInput(nftInput) : null;
+  const nftLookup = useQuery({
+    queryKey: ['nft-gate-pick', nftId],
+    queryFn: () => getNFTInfo(nftId as string),
+    enabled: tokenDrawerOpen && !!nftId,
+    staleTime: 60_000,
+    retry: false,
+  });
+  const nftPicked = (() => {
+    const nft = nftLookup.data as (typeof nftLookup.data & { chainId?: number; contractAddress?: string; status?: string; title?: string }) | undefined;
+    if (!nftId || !nft || String(nft.tokenId) !== nftId) return null;
+    let contract = nft.contractAddress || '';
+    if (!isValidEvmAddress(contract) && nft.chainId) {
+      try { contract = getChainConfig(nft.chainId as ChainId).streamCollection; } catch { contract = ''; }
+    }
+    const picture = [nft.imageUrl, ...(nft.imageUrls ?? []), nft.thumbnail_url].find((u) => typeof u === 'string' && /^https?:\/\//.test(u));
+    return {
+      name: (nft.title || nft.name || nftGateLabel(nftId)).trim(),
+      picture,
+      minted: nft.status === 'minted',
+      ref: nft.chainId && isValidEvmAddress(contract) ? { chainId: nft.chainId, tokenId: nftId, contract } : null,
+    };
+  })();
 
   const lockTokens = useMemo(() => getLockTokensForChain(postChainId), [postChainId]);
   const chainLabel = getChainById(postChainId)?.name ?? 'chain';
@@ -407,7 +437,11 @@ export function PostAccessToggles({
       const custom = !!tokenContract && !preset;
       setTempTokenSymbol.initialize(custom ? tokenSymbol : preset?.symbol ?? lockTokens[0]?.symbol ?? '');
       setTempTokenContract.initialize(tokenContract);
-      setUseCustomToken(custom);
+      const nftRef = decodeNftGateRef(tokenContract);
+      setGateKind(nftRef ? 'nft' : 'coin');
+      setNftInput(nftRef?.tokenId ?? '');
+      if (nftRef) setTempTokenAmount.initialize(String(nftGateCopies(tokenAmount)));
+      setUseCustomToken(custom && !nftRef);
       setTokenDrawerOpen(true);
     } else {
       setIsTokenGated(false);
@@ -443,6 +477,26 @@ export function PostAccessToggles({
   };
 
   const confirmToken = () => {
+    if (gateKind === 'nft') {
+      if (!nftId) {
+        toast.error(_copy("copy.923ae97019ab", { defaultValue: "Paste a post link or post number" }));
+        return;
+      }
+      if (!nftPicked) {
+        toast.error(_copy("copy.85a0861a7075", { defaultValue: "We couldn't find that post" }));
+        return;
+      }
+      if (!nftPicked.minted || !nftPicked.ref) {
+        toast.error(_copy("copy.75f65d2210fe", { defaultValue: "That post isn't minted as an NFT yet" }));
+        return;
+      }
+      setTokenContract(encodeNftGateRef(nftPicked.ref));
+      setTokenSymbol(nftGateLabel(nftPicked.ref.tokenId));
+      setTokenAmount(String(nftGateCopies(tempTokenAmount)));
+      setIsTokenGated(true);
+      setTokenDrawerOpen(false);
+      return;
+    }
     if (!tempTokenAmount.trim() || parseFloat(tempTokenAmount) <= 0) {
       toast.error(_copy("copy.6871d495c634", { defaultValue: "Enter a valid minimum token amount" }));
       return;
@@ -1397,6 +1451,80 @@ export function PostAccessToggles({
             </DrawerTitle>
           </DrawerHeader>
           <div className="px-4 pb-4 space-y-4 overflow-y-auto flex-1 min-h-0 overscroll-contain">
+            <div className="flex gap-2" role="tablist">
+              {(['coin', 'nft'] as const).map((kind) => (
+                <button
+                  key={kind}
+                  type="button"
+                  role="tab"
+                  aria-selected={gateKind === kind}
+                  data-nft-gate-kind={kind}
+                  onClick={() => setGateKind(kind)}
+                  className={cn(
+                    'flex-1 px-3 py-2 rounded-xl text-sm font-medium border transition-colors',
+                    gateKind === kind
+                      ? 'bg-white/15 text-white border-white/30'
+                      : 'bg-white/5 text-zinc-400 border-white/10 hover:bg-white/10',
+                  )}
+                >
+                  {kind === 'coin'
+                    ? _copy("copy.bc407a9def6b", { defaultValue: "Coin balance" })
+                    : _copy("copy.adf7c90284e3", { defaultValue: "Holders of an NFT" })}
+                </button>
+              ))}
+            </div>
+
+            {gateKind === 'nft' ? (
+              <>
+                <div className="flex items-center gap-2 p-3 rounded-lg bg-zinc-800/30 border border-white/10">
+                  <Info className="w-4 h-4 text-white/50 shrink-0" />
+                  <span className="text-xs text-white/50">{_copy("copy.6abe6e978b53", { defaultValue: "Only people who hold this NFT, or enough of its fractions, can see this. It's checked every time, so selling or sending it removes access." })}</span>
+                </div>
+                <div className="space-y-2">
+                  <label className="text-sm text-white/70">{_copy("copy.c949271b11e4", { defaultValue: "NFT post link or number" })}</label>
+                  <input
+                    type="text"
+                    inputMode="url"
+                    value={nftInput}
+                    onChange={(e) => setNftInput(e.target.value)}
+                    placeholder="riftn.com/app/post/9679"
+                    className={cn(inputClass, 'text-sm')}
+                  />
+                </div>
+                {nftId && (
+                  <div data-nft-gate-preview className="flex items-center gap-3 p-3 rounded-xl border border-white/10">
+                    {nftPicked?.picture ? (
+                      <img src={storageImage(nftPicked.picture, deviceWidth(44))} alt="" className="w-11 h-11 rounded-lg object-cover shrink-0" loading="lazy" decoding="async" />
+                    ) : (
+                      <span className="w-11 h-11 rounded-lg bg-white/10 shrink-0 flex items-center justify-center"><Shield className="w-5 h-5 text-white/60" /></span>
+                    )}
+                    <div className="min-w-0 flex-1">
+                      <p className="text-sm text-white truncate">
+                        {nftLookup.isLoading ? _copy("copy.99f5118fdeef", { defaultValue: "Looking it up…" }) : nftPicked ? nftPicked.name : _copy("copy.85a0861a7075", { defaultValue: "We couldn't find that post" })}
+                      </p>
+                      <p className="text-xs text-white/50 truncate">
+                        {nftPicked && !nftPicked.minted
+                          ? _copy("copy.75f65d2210fe", { defaultValue: "That post isn't minted as an NFT yet" })
+                          : nftGateLabel(nftId)}
+                      </p>
+                    </div>
+                  </div>
+                )}
+                <div className="space-y-2">
+                  <label className="text-sm text-white/70">{_copy("copy.4b5b3ec4552e", { defaultValue: "Fractions needed" })}</label>
+                  <input
+                    type="number"
+                    min={1}
+                    step={1}
+                    value={tempTokenAmount}
+                    onChange={(e) => setTempTokenAmount(e.target.value)}
+                    placeholder="1"
+                    className={cn(inputClass, "[appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none")}
+                  />
+                </div>
+              </>
+            ) : (
+            <>
             <div className="flex items-center gap-2 p-3 rounded-lg bg-zinc-800/30 border border-white/10">
               <Info className="w-4 h-4 text-white/50 shrink-0" />
               <span className="text-xs text-white/50">{_copy("copy.c39e7a48904a", { defaultValue: "Viewers need the minimum balance of the selected token on " })}{chainLabel}.
@@ -1465,6 +1593,8 @@ export function PostAccessToggles({
                 className={cn(inputClass, "[appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none")}
               />
             </div>
+            </>
+            )}
           </div>
           <DrawerFooter className="flex-row gap-2 shrink-0 border-t border-white/10 p-4 pb-[max(1rem,env(safe-area-inset-bottom,0px))]">
             <Button variant="glass" onClick={cancelToken} className="flex-1 rounded-xl min-h-[48px] touch-manipulation">
@@ -1472,7 +1602,7 @@ export function PostAccessToggles({
             </Button>
             <Button 
               onClick={confirmToken} 
-              disabled={!tempTokenAmount.trim()}
+              disabled={gateKind === 'nft' ? !nftPicked?.ref || !nftPicked.minted : !tempTokenAmount.trim()}
               variant="glass"
               className="flex-1 rounded-xl min-h-[48px] touch-manipulation disabled:opacity-50 disabled:cursor-not-allowed"
             >
