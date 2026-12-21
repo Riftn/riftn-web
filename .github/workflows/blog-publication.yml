@@ -41,7 +41,7 @@ jobs:
           node scripts/generate-blog-manifest.mjs
           node scripts/build-seo-i18n.mjs
           version=$(node -p "require('./src/i18n/public-locales.json').version")
-          git add -A -- public/locale-pages public/blog-content public/blog-manifest.json public/seo-i18n.json public/sitemap-static.xml public/rss.xml src/data/blog-metadata.generated.ts src/components/blog/content/figureSizes.generated.ts src/i18n/public-locales.json
+          git add -A -- public/locale-pages public/blog-content public/blog-manifest.json public/seo-i18n.json public/sitemap-static.xml public/sitemap-guides.xml public/rss.xml src/data/blog-metadata.generated.ts src/components/blog/content/figureSizes.generated.ts src/i18n/public-locales.json
           git diff --cached --stat --stat-count=12
           git diff --cached --binary --full-index --find-renames=100% > /tmp/blog-locale-assets.patch
           test -s /tmp/blog-locale-assets.patch
