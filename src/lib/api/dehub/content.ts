@@ -45,6 +45,10 @@ export interface MintPostParams {
   minterAddress: string;
   /** Made in the NFT market's Create tab: an NFT, never shown as a post. */
   nftOnly?: boolean;
+  /** One of a video carousel's extra videos: hidden until its post names it in `videoSet`. */
+  videoSlide?: boolean;
+  /** A video post's extra videos (tokenIds from `videoSlide` mints), in swipe order. */
+  videoSet?: number[];
   creationKind?: 'nft' | 'fraction';
   /**
    * Live posts only. 'livepeer' reports that this browser probed the
@@ -270,6 +274,8 @@ export async function mintPost(
   if (params.mintOptOut) {
     formData.append('mintOptOut', 'true');
   }
+  if (params.videoSlide) formData.append('videoSlide', 'true');
+  if (params.videoSet?.length) formData.append('videoSet', JSON.stringify(params.videoSet));
   if (params.nftOnly) {
     formData.append('nftOnly', 'true');
     if (params.creationKind) formData.append('creationKind', params.creationKind);

@@ -1,4 +1,6 @@
 import { useTranslation as _useCopy } from 'react-i18next';
+import { ExtraVideosStrip } from './ExtraVideosStrip';
+import type { ExtraVideo } from '../lib/video-set';
 import { emojiTarget, titleCaret } from '@/features/post/lib/emoji-target';
 import type { StudioEdits } from '../lib/studioPaint';
 import { translateCopy as _translateCopy } from '@/i18n/copy';
@@ -121,6 +123,11 @@ interface PostContentAreaProps {
   onMediaEditorChange?: (open: boolean) => void;
   /** The attached video's early upload. */
   draftVideo?: DraftVideoSnapshot | null;
+  /** Videos two to four of a video carousel, and their controls. */
+  extraVideos?: ExtraVideo[];
+  onAddExtraVideo?: (file: File) => void;
+  onRemoveExtraVideo?: (index: number) => void;
+  onMoveExtraVideo?: (index: number, step: -1 | 1) => void;
 }
 
 // Links the editor turns into chips: the same matcher the feed renders with
@@ -260,6 +267,10 @@ export function PostContentArea({
   onMediaFullscreenChange,
   onMediaEditorChange,
   draftVideo,
+  extraVideos,
+  onAddExtraVideo,
+  onRemoveExtraVideo,
+  onMoveExtraVideo,
 }: PostContentAreaProps) {
   // A fresh composer starts with emoji going into the post text.
   useEffect(() => { emojiTarget.current = 'body'; }, []);
@@ -844,6 +855,9 @@ export function PostContentArea({
             onEditorChange={onMediaEditorChange}
             draftVideo={draftVideo}
           />}
+          {!mediaSlot && !isLive && !isQuote && media[0]?.type === 'video' && onAddExtraVideo && onRemoveExtraVideo && onMoveExtraVideo && (
+            <ExtraVideosStrip extras={extraVideos ?? []} onAdd={onAddExtraVideo} onRemove={onRemoveExtraVideo} onMove={onMoveExtraVideo} />
+          )}
         </div>
 
         {isLive && (

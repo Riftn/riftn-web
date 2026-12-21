@@ -12,6 +12,7 @@ import { resolveViewCount } from '@/lib/engagement';
 import type { VideoItem, ImagePost, TextPost, FeedItem } from '@/types/feed.types';
 import { translateCopy as _translateCopy } from '@/i18n/copy';
 import { bumpSaveCount } from '@/hooks/use-post-save-count';
+import { postVideoSet } from '@/features/post/lib/video-set';
 
 export type BookmarkType = 'all' | 'liked' | 'history' | 'folders' | 'recent' | 'oldest' | 'ppv' | 'images' | 'videos' | 'music' | 'text';
 
@@ -72,6 +73,7 @@ function mapNFTToVideoItem(nft: DeHubNFT): VideoItem {
     thumbnail,
     videoUrl: videoUrl || nft.videoUrl,
     hlsUrl: buildHlsUrl(nft.hlsUrl),
+    videoSet: postVideoSet(nft),
     duration: formatDuration(nft.videoDuration || nft.duration),
     title: nft.name || nft.title || nft.description?.split('\n')[0] || '',
     channel: nft.minterDisplayName || nft.mintername || _translateCopy("copy.056823642989", { defaultValue: "Unknown Creator" }),

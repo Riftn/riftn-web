@@ -178,6 +178,7 @@ import {
   type PresetAccess,
 } from '@/lib/feed-presets';
 import { orderByInterests, useFeedInterests } from '@/lib/feed-interests';
+import { postVideoSet } from '@/features/post/lib/video-set';
 
 // ============================================================================
 // TYPES & CONSTANTS
@@ -611,6 +612,7 @@ function nftToFeedItem(pinnedPost: any): FeedItemType {
         thumbnail,
         videoUrl,
         hlsUrl: buildHlsUrl(pinnedPost.hlsUrl),
+        videoSet: postVideoSet(pinnedPost),
         storedAspect: storedVideoAspect(pinnedPost.videoInfo),
         storedAspectShown: storedVideoSizeShown(pinnedPost.videoInfo),
         duration: formatDuration(pinnedPost.videoDuration || pinnedPost.duration || 0),
@@ -1430,6 +1432,7 @@ function StandardHomeFeed({ active = true, shuffleKey, isRefreshing, showFilters
           ? getMediaUrl(item.videoUrl)!
           : `https://dehubcdn.ams3.cdn.digitaloceanspaces.com/videos/${id}.mp4`,
         hlsUrl: buildHlsUrl(item.hlsUrl),
+        videoSet: postVideoSet(item),
         transcodingStatus: item.transcodingStatus,
         storyboard: toStoryboard(item.storyboard),
         storedAspect: storedVideoAspect(item.videoInfo),

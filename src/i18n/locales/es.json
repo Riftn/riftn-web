@@ -1,4 +1,5 @@
 {
+  "videoSet": {"max": "Hasta {{n}} vídeos en una publicación", "uploading": "Subiendo vídeo {{n}} de {{total}}", "order": "La gente desliza tus vídeos en este orden", "addMore": "Añade hasta {{n}} vídeos más a esta publicación", "remove": "Quitar este vídeo", "earlier": "Mostrar antes", "later": "Mostrar después", "add": "Vídeo", "previous": "Vídeo anterior", "next": "Vídeo siguiente", "nOfTotal": "Vídeo {{n}} de {{total}}"},
   "year": {
     "label": "Tu año",
     "pageTitle": "Tu {{year}}",

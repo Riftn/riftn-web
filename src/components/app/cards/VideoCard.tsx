@@ -71,6 +71,8 @@ import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { useQueryClient } from '@tanstack/react-query';
 import MoreVertical from '@/components/ui/cut-icons/morevertical';
 import { ListPlus, Clock, Zap, Ticket, Star, Code } from "lucide-react";
+import { VideoSetControls, useSideSwipe, useVideoSetIndex } from "@/features/post/components/VideoSetControls";
+import { videoSlideSource } from "@/features/post/lib/video-slide";
 import { copyPostEmbedCode } from '@/lib/post-embed-code';
 import { soundFromPost } from '@/lib/soundtrack';
 import { useOptionalGlobalDropZone } from '@/hooks/use-global-drop-zone';
@@ -1305,7 +1307,8 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, inlineP
   // not public again yet.
   const requiresVideoAccess = !video.isAudio && !!video.videoUrl && !(video.isLivePost && video.isLiveNow) && videoNeedsAccess(video);
   const [accessFallback, setAccessFallback] = useState(false);
-  const videoAccess = useVideoAccess(video.id, (requiresVideoAccess && !isContentGated) || accessFallback, walletAddress);
+  // A carousel slide plays its own file (VideoSetCard); everything else stays on the post.
+  const videoAccess = useVideoAccess(video.playbackId ?? video.id, (requiresVideoAccess && !isContentGated) || accessFallback, walletAddress);
   const playableVideoUrl = requiresVideoAccess || accessFallback
     ? videoAccess.data?.url ?? (requiresVideoAccess ? undefined : video.videoUrl)
     : video.videoUrl;
@@ -4507,7 +4510,33 @@ export const VideoCard = memo(function FilteredVideoCard(props: VideoCardProps) 
       texts={[video.title, video.description, video.spoilerText, ...(video.mediaDescriptions ?? [])]}
       authorId={video.creatorId}
     >
-      <VideoCardBody {...props} video={replay.video} replayPhase={replay.replayPhase} onLiveEnded={replay.onLiveEnded} />
+      {video.videoSet?.length && !video.isLivePost
+        ? <VideoSetCard {...props} video={replay.video} />
+        : <VideoCardBody {...props} video={replay.video} replayPhase={replay.replayPhase} onLiveEnded={replay.onLiveEnded} />}
     </KeywordFilterGate>
   );
 });
+
+/**
+ * A post with more than one video (features/post/lib/video-set): the card
+ * stays the post's own (title, likes, comments), and only the picture swaps
+ * to the video picked. Swipe sideways on the card, or use the arrows and dots.
+ */
+function VideoSetCard(props: VideoCardProps) {
+  const { video } = props;
+  const set = useVideoSetIndex(video.videoSet ?? []);
+  const swipe = useSideSwipe(set.go);
+  const shown: VideoItem = set.slide ? { ...video, ...videoSlideSource(set.slide) } : video;
+  // Full-screen cards have nothing under the picture: the dots and arrows go on it.
+  const overlay = !!(props.isImmersive || props.postPage);
+  return (
+    <div data-video-set={set.total} className={overlay ? 'relative h-full w-full' : 'relative'} {...swipe}>
+      <VideoCardBody {...props} video={shown} />
+      {/* Wide screens put comments beside the picture: the controls sit under the card there. */}
+      {overlay && <div className="contents lg:hidden"><VideoSetControls index={set.index} total={set.total} onPick={set.setIndex} onStep={set.go} overlay /></div>}
+      <div className={overlay ? 'hidden lg:block' : undefined}>
+        <VideoSetControls index={set.index} total={set.total} onPick={set.setIndex} onStep={set.go} overlay={false} />
+      </div>
+    </div>
+  );
+}

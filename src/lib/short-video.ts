@@ -9,6 +9,7 @@
  */
 
 import { getMediaUrl } from '@/lib/api/dehub';
+import { postVideoSet } from '@/features/post/lib/video-set';
 import { buildAvatarUrl, buildHlsUrl } from '@/lib/media-url';
 import { resolveViewCount } from '@/lib/engagement';
 import { shortsPhotoMedia } from '@/lib/shorts-photos';
@@ -104,6 +105,7 @@ export function mapToShortVideo(nft: any, index: number): ShortVideo & { duratio
     thumbnail: getMediaUrl(nft.imageUrl) || getMediaUrl(nft.thumbnail_url) || '',
     videoUrl: getMediaUrl(nft.videoUrl) || getMediaUrl(nft.media_url) || (id ? `https://dehubcdn.ams3.cdn.digitaloceanspaces.com/videos/${id}.mp4` : ''),
     hlsUrl: buildHlsUrl(nft.hlsUrl),
+    videoSet: postVideoSet(nft),
     transcodingStatus: nft.transcodingStatus,
     gated: videoNeedsAccess({
       isPPV: nft.streamInfo?.isPayPerView,
@@ -171,6 +173,7 @@ export function videoItemToShort(video: VideoItem): ShortVideo {
     thumbnail: video.thumbnail,
     videoUrl: video.videoUrl || '',
     hlsUrl: video.hlsUrl,
+    videoSet: video.videoSet,
     transcodingStatus: video.transcodingStatus,
     gated: videoNeedsAccess(video),
     storyboard: video.storyboard,

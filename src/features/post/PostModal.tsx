@@ -549,6 +549,10 @@ function PostModalForAccount({ lyricSongFile, isOpen, onClose, initialFiles, onF
         onMediaFullscreenChange={setMediaFullscreenOpen}
         onMediaEditorChange={setMediaEditorOpen}
         draftVideo={state.draftVideo}
+        extraVideos={state.extraVideos}
+        onAddExtraVideo={actions.addExtraVideo}
+        onRemoveExtraVideo={actions.removeExtraVideo}
+        onMoveExtraVideo={actions.moveExtraVideo}
         mediaSlot={comicMode ? (
           <div className="space-y-3">
             <ComicPagesEditor

@@ -1,3 +1,4 @@
+import type { ExtraVideo } from './lib/video-set';
 import type { PostVideoEdits } from './lib/video-edits';
 import type { ComicBorder } from '@/lib/comic-borders';
 import type { PostQuotaStatus } from '@/lib/api/dehub';
@@ -78,6 +79,8 @@ export type LiveMode = 'video' | 'townhall' | null;
 export interface PostFormState {
   text: string;
   media: MediaFile[];
+  /** Videos two to four of a video carousel (lib/video-set). */
+  extraVideos: ExtraVideo[];
   /** Gate this post behind the creator's own subscription plans. */
   isSubscribersOnly: boolean;
   isPPV: boolean;
@@ -184,6 +187,9 @@ export interface PostFormActions {
   replaceImageFile: (index: number, file: File, studio?: { original: File; edits: StudioEdits }) => void;
   /** Swaps the attached video for another file. */
   replaceVideoFile: (file: File) => Promise<void>;
+  addExtraVideo: (file: File) => void;
+  removeExtraVideo: (index: number) => void;
+  moveExtraVideo: (index: number, step: -1 | 1) => void;
   /** Merges fields into one attached item (video edits, post timer). */
   updateMediaItem: (index: number, patch: Partial<MediaFile>) => void;
   /** Alt text for one attached image or video; blank clears it. */

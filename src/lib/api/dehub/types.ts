@@ -189,6 +189,8 @@ export interface DeHubNFT {
   videoUrl?: string;
   /** HLS master playlist key, on public posts with a rendition ready. See buildHlsUrl. */
   hlsUrl?: string;
+  /** A video post's other videos (tokenIds), swiped after its own. */
+  videoSet?: number[];
   media_url?: string;
   thumbnail_url?: string;
   postType: "video" | "image" | "audio";
