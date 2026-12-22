@@ -1,4 +1,8 @@
 {
+  "linkTv": {
+    "nowOn": "En ce moment sur {{device}}",
+    "tipNow": "Pourboire"
+  },
   "videoSet": {"max": "Jusqu'à {{n}} vidéos dans une publication", "uploading": "Envoi de la vidéo {{n}} sur {{total}}", "order": "Les gens font défiler tes vidéos dans cet ordre", "addMore": "Ajoute jusqu'à {{n}} vidéos de plus à cette publication", "remove": "Retirer cette vidéo", "earlier": "Afficher plus tôt", "later": "Afficher plus tard", "add": "Vidéo", "previous": "Vidéo précédente", "next": "Vidéo suivante", "nOfTotal": "Vidéo {{n}} sur {{total}}"},
   "year": {
     "label": "Ton année",
@@ -10358,7 +10362,7 @@
       "inApp": "Dans l'application Riftn",
       "inAppHint": "Chaque application de spectateur les dessine sur votre flux. Fonctionne depuis votre téléphone, le navigateur, une carte de capture ou OBS, et ne vous coûte rien.",
       "inVideo": "Dans ma vidéo (OBS ou live Riftn)",
-      "inVideoHint": "OBS les intègre dans votre image, donc elles apparaissent dans vos replays et partout où votre flux est regardé.",
+      "inVideoHint": "OBS les intègre dans votre image, donc elles apparaissent dans vos replays et partout où votre flux est regardé. Le chat n'y est pas : Riftn l'affiche aux spectateurs en plein écran et sur téléphone.",
       "warnDoubles": "Votre superposition OBS est connectée, mais vos widgets sont aussi configurés pour s'afficher dans l'application Riftn, donc les spectateurs voient chaque alerte deux fois.",
       "switchToVideo": "Afficher les alertes dans ma vidéo à la place",
       "warnNoObs": "Aucune superposition OBS n'est connectée. En live depuis Riftn dans votre navigateur, vos widgets sont dessinés dans la vidéo pour vous ; depuis OBS, ajoutez la source navigateur ci-dessous.",
@@ -27943,5 +27947,13 @@
     "readArticle": "Lire l'article",
     "openPost": "Ouvrir la publication",
     "openToUnlock": "Ouvrir pour débloquer"
+  },
+  "scrollerMenu": {
+    "more": "Plus",
+    "live": "Direct",
+    "getTokens": "Obtenir des tokens",
+    "getApp": "Obtenir l'appli",
+    "followingAccounts": "Comptes suivis",
+    "post": "Publication"
   }
 }

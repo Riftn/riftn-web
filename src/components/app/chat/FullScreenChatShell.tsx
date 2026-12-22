@@ -51,6 +51,7 @@ export function FullScreenChatShell({
     <div
       id={inline ? undefined : 'app-root'}
       data-fullscreen-chat
+      data-fsc-inline={inline || undefined}
       ref={shellRef}
       style={style}
       className={cn(

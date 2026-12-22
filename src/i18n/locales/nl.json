@@ -1,4 +1,8 @@
 {
+  "linkTv": {
+    "nowOn": "Nu op {{device}}",
+    "tipNow": "Fooi"
+  },
   "videoSet": {"max": "Tot {{n}} video's in één bericht", "uploading": "Video {{n}} van {{total}} uploaden", "order": "Mensen swipen in deze volgorde door je video's", "addMore": "Voeg tot {{n}} extra video's toe aan dit bericht", "remove": "Deze video verwijderen", "earlier": "Eerder tonen", "later": "Later tonen", "add": "Video", "previous": "Vorige video", "next": "Volgende video", "nOfTotal": "Video {{n}} van {{total}}"},
   "year": {
     "label": "Jouw jaar",
@@ -10543,7 +10547,7 @@
       "inApp": "In de Riftn-app",
       "inAppHint": "Elke kijker's app tekent ze bovenop je stream. Werkt vanaf je telefoon, de browser, een capturekaart of OBS, en kost je niets.",
       "inVideo": "In mijn video (OBS of live via Riftn)",
-      "inVideoHint": "OBS brandt ze in je beeld, zodat ze in je herhalingen en overal waar je stream wordt bekeken zitten.",
+      "inVideoHint": "OBS brandt ze in je beeld, zodat ze in je herhalingen en overal waar je stream wordt bekeken zitten. De chat blijft erbuiten: Riftn toont die aan kijkers in volledig scherm en op telefoons.",
       "warnDoubles": "Je OBS overlay is verbonden, maar je widgets zijn ook ingesteld om in de Riftn-app te worden getoond, dus kijkers zien elke alert twee keer.",
       "switchToVideo": "Toon ze in mijn video in plaats daarvan",
       "warnNoObs": "Er is geen OBS-overlay verbonden. Ga je live vanuit Riftn in je browser, dan worden je widgets automatisch in de video getekend; vanuit OBS voeg je hieronder de browserbron toe.",
@@ -28187,5 +28191,13 @@
     "readArticle": "Artikel lezen",
     "openPost": "Bericht openen",
     "openToUnlock": "Open om te ontgrendelen"
+  },
+  "scrollerMenu": {
+    "more": "Meer",
+    "live": "Live",
+    "getTokens": "Tokens kopen",
+    "getApp": "App downloaden",
+    "followingAccounts": "Gevolgde accounts",
+    "post": "Bericht"
   }
 }

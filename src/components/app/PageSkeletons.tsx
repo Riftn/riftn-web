@@ -598,6 +598,7 @@ export function FeaturesSkeleton() {
 
 /** Grid-style skeleton for media pages — header + category pills + video grid */
 export function GridSkeleton() {
+  if (useAppTheme().theme === 'scroller') return <ScrollerPageSkeleton grid />;
   return (
     <div className="p-3 sm:p-4 space-y-4">
       {/* Header bento */}
@@ -619,10 +620,23 @@ export function GridSkeleton() {
   );
 }
 
+/** Scroller: a title line, then the page's tiles or cards, where they will land. */
+function ScrollerPageSkeleton({ grid = false }: { grid?: boolean }) {
+  return (
+    <div aria-hidden data-scroller-page-loading className="p-3 lg:px-0 lg:py-6">
+      <Skeleton className={`mx-auto h-6 w-32 rounded-md lg:mx-0 lg:h-8 lg:w-52 ${SK}`} />
+      <div className={grid ? 'mt-6 grid grid-cols-2 gap-2 lg:grid-cols-5 lg:gap-4' : 'mt-6 grid gap-4 lg:grid-cols-2'}>
+        {Array.from({ length: grid ? 10 : 4 }, (_, index) => <Skeleton key={index} className={`${grid ? 'aspect-[3/4] rounded-lg' : 'h-40 rounded-2xl'} ${SK}`} />)}
+      </div>
+    </div>
+  );
+}
+
 // ─── Generic Fallback ───────────────────────────────────────────────────────
 
 /** Generic page skeleton fallback */
 export function GenericPageSkeleton() {
+  if (useAppTheme().theme === 'scroller') return <ScrollerPageSkeleton />;
   return (
     <div className="p-3 sm:p-4 space-y-4">
       <div data-page-bento data-glass-loading-surface className="bg-zinc-900 rounded-2xl p-4 sm:p-6">

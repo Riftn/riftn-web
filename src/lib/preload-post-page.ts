@@ -14,6 +14,12 @@ export function warmPostPage(): void {
   void loadPostPage().catch(() => {});
 }
 
+/** A live is on screen and one tap from its room: have the room's code ready. */
+export function warmLiveRoom(): void {
+  if ((navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData) return;
+  void loadPostPage().then(page => page.preloadLiveRoom()).catch(() => {});
+}
+
 let pendingInfo: Promise<typeof import('@/pages/app/PostInfoPage')> | undefined;
 
 export function loadPostInfoPage() {

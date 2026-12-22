@@ -158,6 +158,49 @@ export function PageIsland({
   const phone = usePhonePill();
   const showBack = back ?? (phone && !isPhoneRootPath(location.pathname));
   const immersive = useImmersivePage();
+  const { theme } = useAppTheme();
+  // Scroller: a plain heading on the page itself. Computers get a large title
+  // with its actions on the right, phones a 52px bar with the title centred.
+  // Tabs run as an underlined row below.
+  if (theme === 'scroller') {
+    const deep = location.pathname.replace(/^\/app/, '').split('/').length > 2;
+    const arrow = phone ? !isPhoneRootPath(location.pathname) || showBack : showBack && (!!onBack || deep);
+    return (
+      <div data-scroller-heading={phone ? 'phone' : 'desktop'} className={className}>
+        <div data-scroller-bar>
+          {arrow ? (
+            <button type="button" data-kit-square data-swipe-back
+              onClick={showBack ? handleBack : () => (location.key !== 'default' ? navigate(-1) : navigate(backFallback, { replace: true }))}
+              aria-label={_copy('copy.6aadac2f2b7a', { defaultValue: 'Go back' })}>
+              <ArrowLeft className="size-6" />
+            </button>
+          ) : phone ? <span /> : null}
+          {phone && pillLine ? (
+            <><h1 className="sr-only">{title}</h1><div data-scroller-line>{pillLine}</div></>
+          ) : (
+            <div data-scroller-title>
+              <h1 data-kit-title>{title}</h1>
+              {subtitle ? <div data-kit-subtitle>{subtitle}</div> : null}
+            </div>
+          )}
+          <div data-scroller-actions>
+            {actions}
+            {phone && children && !drawerControlled ? (
+              <IslandAction
+                label={drawerOpen ? _copy('search.close', { defaultValue: 'Close search' }) : _copy('search.open', { defaultValue: 'Search' })}
+                active={drawerOpen || drawerFilled}
+                onClick={toggleDrawer}
+              >
+                {drawerOpen ? <X /> : <Search />}
+              </IslandAction>
+            ) : null}
+          </div>
+        </div>
+        {tabs ? <div data-scroller-tabs>{tabs}</div> : null}
+        {children ? <div ref={drawerRef} data-scroller-tools hidden={phone && !drawerOpen}>{children}</div> : null}
+      </div>
+    );
+  }
   if (immersive) {
     return (
       <div data-im-heading>
@@ -654,7 +697,9 @@ export function PageBody({
 } & HTMLAttributes<HTMLDivElement>) {
   const ref = useRef<HTMLDivElement>(null);
   const immersive = useImmersivePage();
-  useFeedSwallowClip(ref, KIT_TOP_CUT, [], { allThemes: !immersive, frameOnly: frameClip });
+  const { theme } = useAppTheme();
+  // Scroller's heading is part of the page: nothing floats over the content.
+  useFeedSwallowClip(ref, KIT_TOP_CUT, [], { allThemes: !immersive && theme !== 'scroller', frameOnly: frameClip });
   if (immersive) return (
     <div {...bodyProps} data-im-body data-measure={measure || undefined} className={className}>
       {children}

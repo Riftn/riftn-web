@@ -67,6 +67,7 @@ import { isVideoInPictureInPicture, releaseAfterPictureInPicture } from '@/lib/p
 import { useStreamPresence } from '@/hooks/use-stream-presence';
 import { LiveReactionFlow, type SelfReaction } from '@/components/app/live/LiveReactionFlow';
 import { useAuth } from '@/contexts/AuthContext';
+import { rememberLiveAspect } from '@/hooks/use-media-aspect';
 import { useLivePlaybackFeedback } from '@/hooks/use-live-playback-feedback';
 
 interface LiveFeedPreviewProps {
@@ -226,9 +227,13 @@ export function LiveFeedPreview({ eager = false, urls, thumbnail, live, coverVar
   // The host can rotate without starting a new broadcast.
   useEffect(() => {
     const el = videoRef.current;
-    if (!el || !onAspectChange) return;
+    if (!el || (!onAspectChange && !streamId)) return;
     const measure = () => {
-      if (el.videoWidth && el.videoHeight) onAspectChange(el.videoWidth / el.videoHeight);
+      if (!el.videoWidth || !el.videoHeight) return;
+      const ratio = el.videoWidth / el.videoHeight;
+      // Joining from here opens the room in this shape from the first frame.
+      if (streamId) rememberLiveAspect(streamId, ratio);
+      onAspectChange?.(ratio);
     };
     measure();
     el.addEventListener('loadedmetadata', measure);
@@ -237,7 +242,7 @@ export function LiveFeedPreview({ eager = false, urls, thumbnail, live, coverVar
       el.removeEventListener('loadedmetadata', measure);
       el.removeEventListener('resize', measure);
     };
-  }, [src, onAspectChange, broadcastEnded]);
+  }, [src, streamId, onAspectChange, broadcastEnded]);
 
   // Only attach while the card is on screen. A feed can hold dozens of live
   // cards; each attached session is a rolling download either way.

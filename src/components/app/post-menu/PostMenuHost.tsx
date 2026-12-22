@@ -116,6 +116,7 @@ function PostMenuBody({ open, target, sheet, setSheet }: {
   const { walletAddress, isAuthenticated, openLoginModal } = useAuth();
   const signedIn = !!walletAddress && isAuthenticated;
   const showing = !!open && open.target.id === target.id;
+  const [tipUsed, setTipUsed] = useState(false);
 
   const tokenId = parseInt(target.id, 10) || 0;
   const isOwn = !!target.isOwn || !!(walletAddress && target.authorId && target.authorId.toLowerCase() === walletAddress.toLowerCase());
@@ -277,7 +278,7 @@ function PostMenuBody({ open, target, sheet, setSheet }: {
     add(canQuotePost(tokenId, target.visibility, target.quotePolicy, isOwn) && { key: 'quote', label: t('postStage.quote', 'Quote'), icon: <Quote />, hint: 'Q', onSelect: quote });
     add(!isOwn && !!target.authorId && !target.noTip && {
       key: 'tip', label: t('postOptions.sendTip', 'Send Tip'), icon: <Diamond />, hint: 'T',
-      onSelect: () => { if (needLogin()) return; if (target.actions?.tip) target.actions.tip(); else setSheet('tip'); },
+      onSelect: () => { if (needLogin()) return; if (target.actions?.tip) target.actions.tip(); else { setTipUsed(true); setSheet('tip'); } },
     });
     add({
       key: 'bookmark', label: isBookmarked ? t('postOptions.removeBookmark', 'Remove bookmark') : t('postOptions.bookmark', 'Bookmark'),
@@ -432,9 +433,10 @@ function PostMenuBody({ open, target, sheet, setSheet }: {
           <ShareToDmModal open onOpenChange={(o) => { if (!o) setSheet(null); }} url={shareLink(target, tokenId)} />
         </Suspense>
       )}
-      {sheet === 'tip' && (
+      {/* Stays once opened: a gift to a live plays after its sheet has closed. */}
+      {tipUsed && (
         <Suspense fallback={null}>
-          <TipModal open onOpenChange={(o) => { if (!o) setSheet(null); }} creatorAddress={target.authorId ?? undefined} creatorName={authorName} tokenId={target.id} />
+          <TipModal open={sheet === 'tip'} onOpenChange={(o) => { if (!o) setSheet(null); }} creatorAddress={target.authorId ?? undefined} creatorName={authorName} tokenId={target.id} liveGift={target.onAir} />
         </Suspense>
       )}
       <ReportModal open={sheet === 'report'} onOpenChange={(o) => { if (!o) setSheet(null); }} tokenId={target.id} contentType="post" />

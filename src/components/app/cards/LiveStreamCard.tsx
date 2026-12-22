@@ -18,7 +18,7 @@ import { lazy, Suspense, useState, useCallback, useRef, useEffect, useMemo } fro
 import { getNFTInfo } from '@/lib/api/dehub/feed';
 import { useFeedFrameAspect } from '@/hooks/use-feed-frame-aspect';
 import { useIsDesktopViewport } from '@/hooks/use-is-desktop';
-import { fitReplayPoster, rememberVideoAspect, streamPostAspect, THIN_MIN_RATIO, useMediaAspect } from '@/hooks/use-media-aspect';
+import { fitReplayPoster, rememberVideoAspect, streamPostAspect, THIN_MIN_RATIO, useLiveShape, useMediaAspect } from '@/hooks/use-media-aspect';
 import { useLiveReplay } from '@/hooks/use-live-replay';
 import { SEEK_JUMP_SECONDS } from '@/lib/video-hold-gestures';
 import { useLiveTapGestures, type LiveSeekFlash } from '@/hooks/use-live-tap-gestures';
@@ -143,13 +143,14 @@ import { useFeedViewTracking } from '@/hooks/use-view-tracking';
 import { useStreamPresence } from '@/hooks/use-stream-presence';
 import { useLivePlaybackFeedback } from '@/hooks/use-live-playback-feedback';
 import { useStreamGifts } from '@/hooks/use-stream-gifts';
-import { useGiftAnimations } from '@/hooks/use-gift-animations';
+import { useGiftAnimations, type IncomingGift } from '@/hooks/use-gift-animations';
 import { TipCoinFlight } from '@/components/app/live/TipCoinFlight';
 import { GiftShow } from '@/components/app/live/GiftShow';
 import { bumpLiveLikes, useLiveLikes } from '@/lib/live/like-count';
 import { coinFlightPlan } from '@/lib/live/coin-flight';
 import { useStreamOverlay } from '@/hooks/use-stream-overlay';
-import { overlayOwnsCelebration as overlayReplacesCelebration } from '@/lib/live-overlay/built-in';
+import { hidesTipMessage, playsGift, showsPaidTipsOnly } from '@/lib/live-overlay/built-in';
+import { noteSentGift, sentFromHere } from '@/lib/live/sent-gifts';
 import { LiveReactionFlow, type SelfReaction } from '@/components/app/live/LiveReactionFlow';
 import { useEngagementWeight } from '@/hooks/use-engagement-weight';
 import type { PostReaction } from '@/lib/reactions';
@@ -309,7 +310,6 @@ interface LiveStreamCardProps {
    * ladder, the presence socket and the gift flow.
    */
   immersive?: boolean;
-  exitOverlay?: () => void;
   /**
    * Set when the stream is a slide in the Shorts swipe viewer: the viewer's
    * swipe owns the vertical drag (so the chrome clears on a tap only), the
@@ -326,7 +326,7 @@ const giftCostIn = (dhb: number) => Math.round(dhb * DHB_PRELISTING_USD * 1e6) /
 /** A tip stays for as long as its coins take to fly. */
 const coinFlightDuration = (amount: number) => coinFlightPlan(amount).totalMs;
 
-export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersive = false, swipeFeed, roomPreview, exitOverlay }: LiveStreamCardProps) {
+export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersive = false, swipeFeed, roomPreview }: LiveStreamCardProps) {
   const { t: _copy } = _useCopy();
   // A replay is saved a minute or so after the End button. A card loaded in
   // that gap (the creator's own profile, straight after ending) used to sit on
@@ -612,7 +612,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
   // (useLiveTapGestures, wired up once the playback actions exist below).
   const liveTapRef = useRef<((x: number, y: number, width: number, height: number) => void) | null>(null);
   // A phone, not the desktop overlay, which keeps its own chat button.
-  const phoneRoom = immersive && !exitOverlay;
+  const phoneRoom = immersive;
   // Holding the picture opens the options drawer, where Clear screen lives.
   const [holdMenuOpen, setHoldMenuOpen] = useState(false);
   const pictureHold = usePictureHold(phoneRoom && !roomPreview && !keyboardOpen, () => {
@@ -658,7 +658,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
   // In the Shorts swipe a landscape stream fills the phone, cropped to the box
   // the creator chose. Turned to landscape it is the whole picture again.
   const cropToVertical = immersive && rotation === 'none' && swipeFeed?.verticalCrop?.enabled ? swipeFeed.verticalCrop : null;
-  const coverPortrait = immersive && !exitOverlay && !swipeFeed && rotation === 'none' && portraitLive;
+  const coverPortrait = immersive && !swipeFeed && rotation === 'none' && portraitLive;
   const unrotate = useCallback(() => {
     setRotation((current) => {
       if (current === 'native') {
@@ -780,12 +780,13 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
   const automatic = [stream.creatorUsername, stream.streamer].some(name =>
     name && caption?.toLowerCase() === name.trim().replace(/^@/, '').toLowerCase() + ' is live'
   );
+  const liveShape = useLiveShape(stream, watchRoom && !!stream.isLive && !streamEnded);
   const displayTitle = watchRoom && automatic ? '' : caption;
   // Records the view once the player has been on screen long enough to mean it.
   const viewRef = useFeedViewTracking(stream.tokenId || stream.id);
   // Read here rather than below the presence hook: whether this viewer is the
   // creator decides whether presence runs at all.
-  const { isAuthenticated, walletAddress, openLoginModal } = useAuth();
+  const { isAuthenticated, walletAddress, openLoginModal, user } = useAuth();
   useEffect(() => { setGiftPayWith(null); }, [walletAddress, showGiftDrawer]);
   const isOwnStream = Boolean(
     walletAddress &&
@@ -902,14 +903,25 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
    * `streamer.tip`, whose echo of the sender's own is dropped below.
    */
   const { items: giftCelebrations, enqueue: enqueueGift } = useGiftAnimations({ durationMs: coinFlightDuration });
-  // A creator's own tip alert replaces the built-in celebration, never both.
+  // Whether a tip plays its full gift here depends on the creator's own alert (built-in.ts).
   // A replay draws the overlay too, from the stream's own log (ReplayOverlayLayer).
   const { data: streamOverlay } = useStreamOverlay(stream.streamId, (!!stream.isLive && !streamEnded) || (streamEnded && !!stream.replayUrl));
   const [showChatOverlay, setShowChatOverlay] = useState(true);
-  const canToggleChatOverlay = !!stream.isLive && !streamEnded && !!stream.streamId && !!streamOverlay &&
-    streamOverlay.version > 0 && streamOverlay.renderIn === 'app' &&
+  // Desktop has the chat beside the picture. The creator's chat box joins the
+  // picture only in full screen, and not next to the full screen chat column.
+  const chatOnPicture = !desktop || immersive || (isFullscreen && !chatBeside);
+  const canToggleChatOverlay = chatOnPicture && !!stream.isLive && !streamEnded && !!stream.streamId && !!streamOverlay &&
+    streamOverlay.version > 0 &&
     streamOverlay.widgets.some((widget) => widget.enabled && widget.kind === 'chat_box');
-  const overlayOwnsCelebration = overlayReplacesCelebration(streamOverlay);
+  const overlayRef = useRef(streamOverlay);
+  overlayRef.current = streamOverlay;
+  /** Tips waiting to be paid, for a creator who only wants paid ones on screen. */
+  const unpaidGifts = useRef(new Map<string, IncomingGift>());
+  const playGift = useCallback((gift: IncomingGift, own = false) => {
+    const overlay = overlayRef.current;
+    if (!playsGift(overlay, Number(gift.amount) || 0, own)) return;
+    enqueueGift(!own && hidesTipMessage(overlay) ? { ...gift, message: undefined } : gift);
+  }, [enqueueGift]);
   /**
    * The tier the amount currently in the box will play — whether it was
    * picked from a tile or typed. A custom amount is not a lesser gift; it
@@ -922,17 +934,13 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
   }, [giftAmount]);
   /**
    * Hashes of the gifts this card itself submitted. The broadcast carries
-   * the tx hash back, and that is the one key that says "mine" whatever
-   * address form the backend stamped on the row — the wallet compare below
-   * misses when the row carries the signer EOA and the session the Safe,
-   * and the miss was a paid-for celebration playing twice.
+   * the hash back, and that alone says "already played here". Never the
+   * wallet: the same person tipping from the feed, or from another device,
+   * has seen nothing on this player yet.
    */
   const ownGiftHashes = useRef<Set<string>>(new Set());
-  const isOwnGift = (gift: { address?: string; transactionHash?: string }) => {
-    if (gift.transactionHash && ownGiftHashes.current.has(gift.transactionHash)) return true;
-    const me = walletAddress?.toLowerCase();
-    return !!(me && gift.address && gift.address === me);
-  };
+  const isOwnGift = (gift: { transactionHash?: string }) =>
+    !!gift.transactionHash && (ownGiftHashes.current.has(gift.transactionHash) || sentFromHere(gift.transactionHash));
   useStreamGifts(
     stream.streamId,
     !!stream.isLive,
@@ -941,12 +949,23 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
       // Someone else's gift: the tip counter moves with its celebration,
       // not on the next fetch. The sender's own is added when it is sent.
       queryClient.setQueryData(['post-tip-count', stream.id], (old: number | undefined) => addTipAmount(old, Number(gift.amount)));
-      enqueueGift(gift);
+      if (showsPaidTipsOnly(overlayRef.current) && gift.transactionHash) {
+        unpaidGifts.current.set(gift.transactionHash, gift);
+        return;
+      }
+      playGift(gift);
     },
     // Read aloud only once PAID: the unpaid broadcast carries whatever any
     // client posted. The sender's own copy is spoken at submit time below.
     (paid) => {
-      if (isOwnGift(paid) || streamOverlay?.controls?.readAloudMuted) return;
+      if (isOwnGift(paid)) return;
+      const waiting = paid.transactionHash ? unpaidGifts.current.get(paid.transactionHash) : undefined;
+      if (waiting) {
+        unpaidGifts.current.delete(paid.transactionHash!);
+        // What was paid, not what was claimed, and the gift that amount buys.
+        playGift({ ...waiting, amount: paid.paidAmount, selectedTier: undefined });
+      }
+      if (streamOverlay?.controls?.readAloudMuted) return;
       speakTipMessage(paid.message);
     },
   );
@@ -2036,12 +2055,14 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
       // Play the celebration the sender paid for straight away, before the
       // record round-trips.
       const spokenMessage = giftMessage.trim().slice(0, MAX_TTS_CHARS);
-      enqueueGift({
+      playGift({
         amount,
         selectedTier: tierFromAmount(amount).name,
         username: t('liveGift.you', 'You'),
+        avatarImageUrl: user?.avatarImageUrl,
+        address: walletAddress ?? undefined,
         message: spokenMessage || undefined,
-      });
+      }, true);
       // The sender hears their own message on the same beat as the celebration
       // they paid for. Their echo off `streamer.tip` is dropped on the wallet
       // address, so this is the only place it is spoken for them.
@@ -2097,6 +2118,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
   const sendAppGift = async (amount: number) => {
     if (!numericTokenId || !stream.creatorId) return;
     if (!appGiftKey.current) appGiftKey.current = newAppTokenKey();
+    noteSentGift(appGiftKey.current);
     setSendingAppGift(true);
     try {
       const res = await tipWithAppTokens({
@@ -2112,17 +2134,19 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
       queryClient.setQueryData(['post-tip-count', stream.id], (old: number | undefined) => addTipAmount(old, paid));
       queryClient.invalidateQueries({ queryKey: [APP_TOKENS_QUERY_KEY] });
       const spokenMessage = giftMessage.trim().slice(0, MAX_TTS_CHARS);
-      enqueueGift({
+      playGift({
         amount: paid,
         selectedTier: tierFromAmount(paid).name,
         username: t('liveGift.you', 'You'),
+        avatarImageUrl: user?.avatarImageUrl,
+        address: walletAddress ?? undefined,
         message: spokenMessage || undefined,
-      });
+      }, true);
       speakTipMessage(spokenMessage);
       toast.success(t('tip.appSent', 'Tip of {{amount}} tokens sent!', { amount: paid.toLocaleString() }));
-      // Record it on the stream with the tip's receipt, so the activity log
-      // and the room's celebration fire for everyone else too. The server
-      // checks the receipt against the tip it just took; nothing moves here.
+      // The server puts a paid tip in the room itself. This second record is
+      // for the window where the stream is on air but the server has not
+      // marked it so yet; a receipt already recorded changes nothing.
       if (res.receipt && apiStreamId) {
         ownGiftHashes.current.add(res.receipt.toLowerCase());
         const payload = {
@@ -2551,7 +2575,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
   const pictureRatio = streamEnded ? (replaySize?.key === replayKey ? replaySize?.ratio : 0) : liveRatio;
   const coverAspect = watchRoom && replayKey && !pictureRatio ? streamPostAspect(replayKey) : measuredReplayAspect;
   const fillReplayPoster = stream.thumbnail && !isFullscreen && fitReplayPoster(coverAspect, replayPlaying, replayClock?.position);
-  const roomLimit = !exitOverlay && pictureRatio && pictureRatio > 1 && !cropToVertical && rotation === 'none'
+  const roomLimit = pictureRatio && pictureRatio > 1 && !cropToVertical && rotation === 'none'
     ? `clamp(7.5rem, calc(50% - ${50 / pictureRatio}vw - 6px), 45%)`
     : undefined;
   const titleFirst = desktop && postPage && stream.isLive && !streamEnded && !!displayTitle;
@@ -3031,8 +3055,8 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
             stream the viewer has not unlocked (they can see the room tipping)
             and INSIDE the fullscreen container so it follows the player into
             fullscreen. */}
-        {!overlayOwnsCelebration && <GiftShow items={giftCelebrations} />}
-        {!overlayOwnsCelebration && <TipCoinFlight items={giftCelebrations} lift={immersive ? 'calc(45% + 0.75rem)' : '3.5rem'} />}
+        <GiftShow items={giftCelebrations} />
+        <TipCoinFlight items={giftCelebrations} lift={immersive ? 'calc(45% + 0.75rem)' : '3.5rem'} />
         {/* Only once the creator has saved an overlay (version > 0). */}
         {streamOverlay && streamOverlay.version > 0 && stream.streamId && stream.isLive && !streamEnded && (
           <Suspense fallback={null}>
@@ -3040,7 +3064,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
               streamId={stream.streamId}
               tokenId={stream.id}
               overlay={streamOverlay}
-              showChatOverlay={showChatOverlay}
+              showChatOverlay={showChatOverlay && chatOnPicture}
               videoRef={videoRef}
               initialViewers={Number(livePresence) || 0}
               creator={stream.creatorId}
@@ -3181,13 +3205,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
             startedAt={stream.startedAt ?? null}
             isMuted={isMuted}
             onToggleMute={toggleMute}
-            optionsSlot={exitOverlay ? <>
-              <button type="button" className="grid h-10 w-10 place-items-center text-white"
-                aria-label={t('stages.exitFullscreen', 'Exit fullscreen')} onClick={exitOverlay}>
-                <Minimize size={18} />
-              </button>
-              {optionsMenu}
-            </> : optionsMenu}
+            optionsSlot={optionsMenu}
             likeCount={stream.likeCount}
             progress={streamEnded && replayClock ? replayClock.position / replayClock.duration : undefined}
             replayDuration={streamEnded ? replayClock?.duration : undefined}
@@ -3220,7 +3238,6 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
           onClick={(e) => e.stopPropagation()}
           className={cn(
             'absolute inset-x-3 bottom-0 z-20 flex max-h-[45%] flex-col justify-end transition-opacity duration-300',
-            exitOverlay && 'max-w-lg',
             keyboardOpen ? 'pb-2' : streamEnded && replayClock
               ? 'pb-[var(--replay-room-pb)]'
               : 'pb-[var(--live-room-pb)]',
@@ -3317,7 +3334,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
           same slot while they are on screen. The player stays mounted. */}
       {watchRoom ? (
         !chatBeside && (
-          <WatchDiscussion open={roomOpen} streamKey={roomMediaKey} label={t("copy.c4ea7311107b", "Live Chat")}>
+          <WatchDiscussion open={roomOpen} streamKey={roomMediaKey} streamAspect={liveShape} label={t("copy.c4ea7311107b", "Live Chat")}>
             <LiveWatchPanelContext.Provider value={true}>
               {chatSlot}
             </LiveWatchPanelContext.Provider>

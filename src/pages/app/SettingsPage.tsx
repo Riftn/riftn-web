@@ -451,6 +451,15 @@ export default function SettingsPage({ initialTab }: { initialTab?: string } = {
   });
 
   const phonePill = usePhonePill();
+  // Scroller names every group: a list beside the page on a computer, a row of
+  // words under the title on a phone.
+  const namedGroups = theme === 'scroller' && !initialTab;
+  const groupsRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const row = groupsRef.current;
+    const open = row?.querySelector<HTMLElement>('[aria-current]');
+    if (row && open && row.scrollWidth > row.clientWidth) row.scrollTo({ left: open.offsetLeft - (row.clientWidth - open.offsetWidth) / 2, behavior: 'smooth' });
+  }, [activeTab, namedGroups]);
   const settingsRootRef = useRef<HTMLDivElement>(null);
   useWheelSideways(settingsRootRef, isAuthenticated);
   const settingsTabRow = (
@@ -626,14 +635,24 @@ export default function SettingsPage({ initialTab }: { initialTab?: string } = {
           </div>
           </PageSearch>
 
-        {!phonePill && !immersiveSettings && settingsTabRow}
+        {!phonePill && !immersiveSettings && !namedGroups && settingsTabRow}
       </PageIsland>
 
       {/* Phones: the island folds into a pill whose extra rows only show
           while its search is open, which left the tab row out of reach and
           Settings looking like just Profile. The row sits under the pill. */}
-      {phonePill && <div data-settings-phone-tabs className="px-2 pb-2">{settingsTabRow}</div>}
+      {phonePill && !namedGroups && <div data-settings-phone-tabs className="px-2 pb-2">{settingsTabRow}</div>}
 
+      <div data-scroller-settings={namedGroups || undefined}>
+      {namedGroups && (
+        <nav ref={groupsRef} data-scroller-groups aria-label={t('settings.title')}>
+          {tabs.map(({ value, label, icon: Icon }) => (
+            <button key={value} type="button" aria-current={activeTab === value ? 'page' : undefined} onClick={() => selectCategory(value)}>
+              <Icon aria-hidden /><span>{t(label)}</span>
+            </button>
+          ))}
+        </nav>
+      )}
       <PageBody>
       <div data-page-bento data-kit-section className="bg-zinc-900 p-4 sm:p-6">
         {activeTab === 'profile' && <ProfileSettings />}
@@ -650,6 +669,7 @@ export default function SettingsPage({ initialTab }: { initialTab?: string } = {
         {activeTab === 'support' && <SupportSettings />}
       </div>
       </PageBody>
+      </div>
     </div>
   );
 }

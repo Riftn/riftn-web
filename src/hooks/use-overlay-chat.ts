@@ -10,10 +10,14 @@
 import { useEffect, useRef } from 'react';
 import type { LiveRoomEvent } from '@/lib/api/dehub/stream-presence';
 
+const RECENT_LINES = 20;
+
 export function useOverlayChat(
   tokenId: string | number | null | undefined,
   enabled: boolean,
   publish: (event: LiveRoomEvent) => void,
+  /** Start with the latest lines: the box can open mid-conversation. */
+  recent = false,
 ) {
   const publishRef = useRef(publish);
   useEffect(() => {
@@ -30,7 +34,7 @@ export function useOverlayChat(
         if (cancelled) return;
         const room = `stream:${tokenId}`;
         joinRoom(room);
-        const offMessage = onLiveChatMessage(room, (raw: any) => {
+        const publishLine = (raw: any) => {
           const text = typeof raw?.content === 'string' ? raw.content.trim() : '';
           const id = String(raw?.id ?? raw?._id ?? '');
           // Images, GIFs and voice notes have nothing to show in a line of text.
@@ -47,7 +51,25 @@ export function useOverlayChat(
               avatarImageUrl: sender.avatarImageUrl || sender.avatarUrl || undefined,
             },
           });
+        };
+        // New lines wait for the recent ones, so the box fills oldest first.
+        let waiting: any[] | null = recent ? [] : null;
+        const offMessage = onLiveChatMessage(room, (raw: any) => {
+          if (waiting) waiting.push(raw);
+          else publishLine(raw);
         });
+        if (recent) {
+          void import('@/lib/api/dehub/livechat')
+            .then(({ getLiveChatMessages }) => getLiveChatMessages(room, { limit: RECENT_LINES }))
+            .catch(() => [])
+            .then((lines) => {
+              if (cancelled) return;
+              const held = waiting ?? [];
+              waiting = null;
+              [...lines].sort((a, b) => Date.parse(a.createdAt) - Date.parse(b.createdAt)).forEach(publishLine);
+              held.forEach(publishLine);
+            });
+        }
         const offDeleted = onMessageDeleted(room, (data) => {
           if (data?.messageId) publishRef.current({ type: 'chatDeleted', id: String(data.messageId) });
         });
@@ -63,5 +85,5 @@ export function useOverlayChat(
       cancelled = true;
       cleanup();
     };
-  }, [tokenId, enabled]);
+  }, [tokenId, enabled, recent]);
 }

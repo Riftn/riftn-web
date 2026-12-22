@@ -1,4 +1,8 @@
 {
+  "linkTv": {
+    "nowOn": "Now on {{device}}",
+    "tipNow": "Tip"
+  },
   "videoSet": {"max": "Up to {{n}} videos in one post", "uploading": "Uploading video {{n}} of {{total}}", "order": "People swipe through your videos in this order", "addMore": "Add up to {{n}} more videos to this post", "remove": "Remove this video", "earlier": "Show earlier", "later": "Show later", "add": "Video", "previous": "Previous video", "next": "Next video", "nOfTotal": "Video {{n}} of {{total}}"},
   "year": {
     "label": "Your year",
@@ -10352,7 +10356,7 @@
       "inApp": "In the Riftn app",
       "inAppHint": "Each viewer's app draws them over your stream. Works from your phone, the browser, a capture card or OBS, and costs you nothing.",
       "inVideo": "In my video (OBS or Riftn go-live)",
-      "inVideoHint": "OBS burns them into your picture, so they are in your replays and anywhere your stream is watched.",
+      "inVideoHint": "OBS burns them into your picture, so they are in your replays and anywhere your stream is watched. Chat stays out: Riftn shows it to viewers in full screen and on phones.",
       "warnDoubles": "Your OBS overlay is connected, but your widgets are also set to show in the Riftn app, so viewers see every alert twice.",
       "switchToVideo": "Show them in my video instead",
       "warnNoObs": "No OBS overlay is connected. Going live from Riftn in your browser draws your widgets into the video for you; from OBS, add the browser source below.",
@@ -27910,5 +27914,13 @@
     "readArticle": "Read article",
     "openPost": "Open post",
     "openToUnlock": "Open to unlock"
+  },
+  "scrollerMenu": {
+    "more": "More",
+    "live": "Live",
+    "getTokens": "Get tokens",
+    "getApp": "Get app",
+    "followingAccounts": "Following accounts",
+    "post": "Post"
   }
 }

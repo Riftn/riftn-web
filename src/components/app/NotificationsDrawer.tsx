@@ -4,6 +4,9 @@ import { X } from 'lucide-react';
 import { useLocation } from 'react-router-dom';
 
 import { Drawer, DrawerClose, DrawerContent, DrawerTitle, DrawerDescription } from '@/components/ui/drawer';
+import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet';
+import { useAppTheme } from '@/contexts/ThemeContext';
+import { useImmersiveShellDesktop } from '@/hooks/use-is-desktop';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
 import { lazyWithRetry } from '@/lib/lazy-with-retry';
 import { preloadRoute } from '@/lib/route-preload';
@@ -84,6 +87,24 @@ export function NotificationsDrawer() {
   const close = useCallback(() => setOpen(false), []);
   // The header remains draggable even when the list is scrolled.
   useDrawerPullClose(sheetRef, scrollRef, open, close, DRAWER_PULL);
+  // Scroller on a computer opens the bell beside its menu, over the page.
+  const beside = useImmersiveShellDesktop(useAppTheme().theme === 'scroller');
+  const list = (
+    <ErrorBoundary compact resetKey={String(open)} label={_copy("copy.788011833a5a", { defaultValue: "Notifications" })}>
+      <Suspense fallback={<div role="status" className="p-4">{_copy("copy.eae12e0d3bab", { defaultValue: "Loading notifications…" })}</div>}>
+        {/* The content keeps the list mounted through its exit. */}
+        <NotificationsPage drawerOpen={open} />
+      </Suspense>
+    </ErrorBoundary>
+  );
+  if (beside) return (
+    <Sheet open={open} onOpenChange={setOpen}>
+      <SheetContent side="left" data-scroller-side data-notifications-page data-notification-surface aria-describedby={undefined}>
+        <SheetTitle className="sr-only">{_copy("copy.788011833a5a", { defaultValue: "Notifications" })}</SheetTitle>
+        {list}
+      </SheetContent>
+    </Sheet>
+  );
   return (
     <Drawer open={open} onOpenChange={setOpen} handleOnly animatedExit>
       <DrawerContent ref={sheetRef} glass hideClose overlayClassName="backdrop-blur-[24px] backdrop-saturate-[1.6]" data-notifications-drawer data-notifications-page data-notification-surface data-expanded="" className="!mt-0 h-[100dvh] max-h-[100dvh] max-lg:h-[var(--top-swipe-sheet-h)] max-lg:max-h-[var(--top-swipe-sheet-h)] !border-x-0 !border-b-0 flex flex-col" style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}>
@@ -97,12 +118,7 @@ export function NotificationsDrawer() {
           </DrawerClose>
         </div>
         <div ref={scrollRef} className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain">
-          <ErrorBoundary compact resetKey={String(open)} label={_copy("copy.788011833a5a", { defaultValue: "Notifications" })}>
-            <Suspense fallback={<div role="status" className="p-4">{_copy("copy.eae12e0d3bab", { defaultValue: "Loading notifications…" })}</div>}>
-              {/* DrawerContent keeps the list mounted through its exit. */}
-              <NotificationsPage drawerOpen={open} />
-            </Suspense>
-          </ErrorBoundary>
+          {list}
         </div>
       </DrawerContent>
     </Drawer>

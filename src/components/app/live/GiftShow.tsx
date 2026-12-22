@@ -18,29 +18,12 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { cn } from '@/lib/utils';
-import dehubCoin from '@/assets/dehub-coin.png';
+import { loadGiftEngine } from '@/lib/live/gift-engine';
+import { TipperFace } from './TipperFace';
 import type { GiftCelebration } from '@/components/app/live/GiftAnimationOverlay';
 
-/** Bump when public/gift-show/engine.js changes, so nobody plays a stale copy. */
-export const GIFT_SHOW_ENGINE = '/gift-show/engine.js?v=2';
 /** The most gifts waiting their turn. Older ones give way in a flood. */
 const MAX_WAITING = 3;
-
-interface GiftShowOptions { name?: string; target?: { x: number; y: number }; lift?: number; stage?: boolean }
-interface GiftShowEngine {
-  GIFT_SECONDS: Record<string, number>;
-  playGift(canvas: HTMLCanvasElement, key: string, opts?: GiftShowOptions): { done: Promise<void>; stop(): void };
-}
-
-let engine: Promise<GiftShowEngine | null> | null = null;
-function loadEngine(): Promise<GiftShowEngine | null> {
-  if (!engine) {
-    // A full address, so the bundler leaves this file in /public alone.
-    const url = new URL(GIFT_SHOW_ENGINE, window.location.origin).href;
-    engine = (import(/* @vite-ignore */ url) as Promise<GiftShowEngine>).catch(() => null);
-  }
-  return engine;
-}
 
 /** A desktop-sized screen and a landscape player: room to play the gift centre stage. */
 function wideStage(canvas: HTMLElement): boolean {
@@ -62,10 +45,26 @@ function streamerPoint(canvas: HTMLElement): { x: number; y: number } | undefine
   return undefined;
 }
 
-export function GiftShow({ items, lift = 0, className }: {
+/** How far down the banner starts: below a site bar that floats over the top of the player. */
+function bannerTop(canvas: HTMLElement): number {
+  const rest = 16;
+  const frame = canvas.closest('[data-live-frame], [data-live-card]');
+  if (!frame) return rest;
+  const base = canvas.getBoundingClientRect();
+  let el = document.elementFromPoint?.(base.left + base.width / 2, base.top + rest + 24) ?? null;
+  if (!el || frame.contains(el)) return rest;
+  while (el && !['fixed', 'sticky'].includes(getComputedStyle(el).position)) el = el.parentElement;
+  if (!el || el.contains(frame)) return rest;
+  const below = el.getBoundingClientRect().bottom - base.top + 12;
+  return below < base.height * 0.3 ? Math.max(rest, below) : rest;
+}
+
+export function GiftShow({ items, lift = 0, boxed = false, className }: {
   items: GiftCelebration[];
   /** px to raise the small gifts, clear of whatever sits at the foot of the player. */
   lift?: number;
+  /** Drawn in a box over a bigger picture (a stream overlay) instead of over a whole player. */
+  boxed?: boolean;
   className?: string;
 }) {
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -105,12 +104,12 @@ export function GiftShow({ items, lift = 0, className }: {
       // Held from here, so a second gift landing while the file loads waits its turn.
       const slot = { stop() {} };
       playing.current = slot;
-      void loadEngine().then(mod => {
+      void loadGiftEngine().then(mod => {
         if (!alive.current || playing.current !== slot) return;
         const key = job.tier.key;
         if (!mod || !mod.GIFT_SECONDS[key]) { playing.current = null; return next(); }
-        const stage = wideStage(el);
-        const run = mod.playGift(el, key, { name: job.username, target: streamerPoint(el), lift: liftRef.current, stage });
+        const stage = boxed || wideStage(el);
+        const run = mod.playGift(el, key, { name: job.username, target: boxed ? undefined : streamerPoint(el), lift: liftRef.current, stage, boxed });
         slot.stop = run.stop;
         if (stage) setShown(job);
         // The banner leaves with the last half second of the gift.
@@ -129,16 +128,17 @@ export function GiftShow({ items, lift = 0, className }: {
       });
     };
     next();
-  }, [items]);
+  }, [items, boxed]);
 
   // Each centre-stage gift slides its banner in once.
   useEffect(() => {
     const b = banner.current;
     if (!shown || !b) return;
+    if (!boxed && canvas.current) b.style.top = `${bannerTop(canvas.current)}px`;
     b.getAnimations().forEach(a => a.cancel());
     b.animate([{ opacity: 0, transform: 'translate(-50%, -8px)' }, { opacity: 1, transform: 'translate(-50%, 0)' }],
       { duration: 280, delay: 120, easing: 'cubic-bezier(0.25,0.8,0.25,1)', fill: 'both' });
-  }, [shown]);
+  }, [shown, boxed]);
 
   return (
     <>
@@ -153,10 +153,11 @@ export function GiftShow({ items, lift = 0, className }: {
       >
         {shown && (
           <>
-            <img src={dehubCoin} alt="" className="h-7 w-7 shrink-0" />
-            <span className="truncate">
+            <TipperFace key={shown.id} item={shown} className="h-7 w-7" />
+            <span className="min-w-0 truncate">
               {shown.username && <span className="font-semibold">{shown.username} · </span>}
               <span className="text-white/80">{t(shown.tier.labelKey, shown.tier.name)}</span>
+              {boxed && shown.message && <span className="block truncate text-[13px] leading-4 text-white/90">{shown.message}</span>}
             </span>
             <span className="shrink-0 font-extrabold tabular-nums">{shown.amount.toLocaleString()}</span>
           </>

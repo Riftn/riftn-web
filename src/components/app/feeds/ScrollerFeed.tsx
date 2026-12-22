@@ -5,18 +5,18 @@ import { useCallback, useEffect, useMemo, useRef, useState, type MouseEvent, typ
 import { useIsMobile } from '@/hooks/use-mobile';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { ScrollerMenu } from '../navigation/ScrollerMenu';
+import { onScrollerSource, takeScrollerSource } from '@/lib/scroller-source';
 import { ScrollerLive } from './ScrollerLive';
+import { ScrollerLiveHub } from './ScrollerLiveHub';
 import { StoryShelf } from '../stories/StoryShelf';
 import Bell from '@/components/ui/cut-icons/alerts';
 import Bookmark from '@/components/ui/cut-icons/save';
-import House from '@/components/ui/cut-icons/home';
 import MessageEnvelope from '@/components/ui/cut-icons/message-envelope';
-import Menu from '@/components/ui/cut-icons/menu';
 import Search from '@/components/ui/cut-icons/search';
 import Settings from '@/components/ui/cut-icons/settings-cog';
 import Plus from '@/components/ui/cut-icons/add';
 import User from '@/components/ui/cut-icons/profile';
-import Following from '@/components/ui/cut-icons/communities';
 import { useAuth } from '@/contexts/AuthContext';
 import { useUnifiedFeed } from '@/hooks/use-unified-feed';
 import { useDeHubLive, mapApiLiveStreamToLocal } from '@/hooks/use-dehub-feed';
@@ -49,6 +49,7 @@ export default function ScrollerFeed({ showFilters }: { showFilters?: boolean })
   const mobile = useIsMobile();
   const [friends, setFriends] = useState(false);
   const [liveOpen, setLiveOpen] = useState(false);
+  const [swipeLive, setSwipeLive] = useState(false);
   const [postType, setType] = useState<PostType>('all');
   const following = friends && isAuthenticated;
   const current = order(following, postType);
@@ -83,8 +84,21 @@ export default function ScrollerFeed({ showFilters }: { showFilters?: boolean })
     setFriends(next);
     setType(type);
   }, [current, following, postType, isAuthenticated, openLoginModal]);
-  const select = useCallback((next: boolean, type?: PostType) => { onClose(); choose(next, type); }, [onClose, choose]);
+  const select = useCallback((next: boolean, type?: PostType) => { onClose(); setLiveOpen(false); choose(next, type); }, [onClose, choose]);
   const followFeed = () => select(true);
+  // The menu on another page can ask for a feed before this one is mounted.
+  const pickSource = useRef<() => void>(() => {});
+  pickSource.current = () => {
+    const pick = takeScrollerSource();
+    if (!pick) return;
+    setLiveOpen(pick === 'live');
+    setSwipeLive(false);
+    if (pick !== 'live') select(pick === 'following');
+  };
+  useEffect(() => {
+    pickSource.current();
+    return onScrollerSource(() => pickSource.current());
+  }, []);
 
   // Activity only opens on a second tap of Following, or a press and hold on it.
   const [activityOpen, setActivityOpen] = useState(false);
@@ -148,7 +162,6 @@ export default function ScrollerFeed({ showFilters }: { showFilters?: boolean })
     };
   }, []);
 
-  const [compact, setCompact] = useState(false);
   const liveButton = (
     <button className="scroller-live-entry" onClick={() => setLiveOpen(true)} aria-label={t('arcade.goLive.live')}>
       <span>{t('arcade.goLive.live')}</span>
@@ -203,38 +216,16 @@ export default function ScrollerFeed({ showFilters }: { showFilters?: boolean })
       {activity}
     </div>
   );
-  const header = !mobile ? (<>
-    <nav className="scroller-menu" data-shorts-scrollable data-compact={compact || undefined}
-      aria-label={t('nav.home')} onPointerDown={e => e.stopPropagation()}>
-      <div className="scroller-brand">
-        <img src="/brand/riftn-icon-white.svg" width={22} height={22} alt="Riftn" />
-        <button className="scroller-collapse" onClick={() => setCompact(v => !v)}
-          aria-expanded={!compact} aria-label={t('copy.041aefc44394', 'Toggle sidebar')}><Menu size={19} /></button>
-      </div>
-      <form role="search" onSubmit={e => {
-        e.preventDefault();
-        const q = String(new FormData(e.currentTarget).get('q') || '').trim();
-        navigate('/app/explore' + (q ? '?q=' + encodeURIComponent(q) : ''));
-      }}>
-        <button type="submit" aria-label={t('common.search')}><Search size={20} /></button>
-        <input name="q" type="search" placeholder={t('common.search')} aria-label={t('common.search')} />
-      </form>
-      <button onClick={openMenu} aria-haspopup="dialog" aria-label={t('quickActions.title')}><Settings /><span>{t('quickActions.title')}</span></button>
-      <button onClick={() => select(false)} aria-pressed={!following && postType === 'all'} title={t('filters.forYou')} aria-label={t('filters.forYou')}>
-        <House /><span>{t('filters.forYou')}</span>
-      </button>
-      <button {...followingPress} aria-expanded={following ? activityOpen : undefined} aria-pressed={following} title={t('filters.following')} aria-label={t('filters.following')}>
-        <Following /><span>{t('filters.following')}</span>
-      </button>
-      {links.map(([path, Icon, label]) => (
-        <Link key={path} to={'/app/' + path} aria-label={label} title={label}><Icon /><span>{label}</span></Link>
-      ))}
-      {!isAuthenticated && <button className="scroller-login" onClick={() => openLoginModal()} aria-label={t('nav.login')}>
-        <User /><span>{t('nav.login')}</span>
-      </button>}
-    </nav>
-    {topRows}
-  </>) : topRows;
+  const sideMenu = !mobile && (
+    <ScrollerMenu feed={{
+      live: liveOpen,
+      following: following && !liveOpen, forYou: !following && postType === 'all' && !liveOpen, onForYou: () => select(false), followingPress, activityOpen,
+      options: <button onClick={openMenu} aria-haspopup="dialog" title={t('quickActions.title')} aria-label={t('quickActions.title')}>
+        <i className="scroller-glyph"><Settings /></i><span>{t('quickActions.title')}</span>
+      </button>,
+    }} />
+  );
+  const header = sideMenu ? <>{sideMenu}{topRows}</> : topRows;
   const [host] = useState(() => {
     if (typeof document === 'undefined') return null;
     const el = document.createElement('div');
@@ -242,7 +233,8 @@ export default function ScrollerFeed({ showFilters }: { showFilters?: boolean })
     return el;
   });
 
-  if (liveOpen) return <ScrollerLive onClose={() => setLiveOpen(false)} />;
+  if (liveOpen && mobile && swipeLive) return <ScrollerLive onClose={() => setSwipeLive(false)} />;
+  if (liveOpen) return <ScrollerLiveHub menu={sideMenu || undefined} onClose={() => setLiveOpen(false)} onSwipe={() => setSwipeLive(true)} />;
   // The query keeps previous pages while fetching. A new source needs its own
   // observer so For You can never appear under the Following label.
   return (<>

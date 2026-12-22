@@ -15,6 +15,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Loader2, ShieldAlert } from 'lucide-react';
+import { NowOnTv } from '@/components/app/tv/NowOnTv';
 import { SEOHead } from '@/components/SEOHead';
 import { PageBody, PageEmpty, PageIsland, PageSection, KitButton } from '@/components/app/page-kit/PageKit';
 import { useAuth } from '@/contexts/AuthContext';
@@ -36,6 +37,7 @@ export default function LinkTvPage() {
       <div className="min-h-screen">
         <PageIsland back icon="tv" title={t('linkTv.tips', { defaultValue: 'TV requests' })} />
         <PageBody measure>
+          <NowOnTv />
           <PageEmpty
             icon="tv"
             title={t('linkTv.reviewTip', { defaultValue: 'Review your tip on your phone' })}
@@ -130,6 +132,7 @@ function PairTv() {
       />
       <PageIsland back icon="tv" title={t('linkTv.title', { defaultValue: 'Sign in a TV' })} />
       <PageBody measure>
+        <NowOnTv />
         {!isAuthenticated ? (
           <PageEmpty
             icon="tv"

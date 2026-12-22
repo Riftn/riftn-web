@@ -16,7 +16,7 @@ const ROW_FADE: CSSProperties = {
 /** The same art fading in from the right behind a row, where an uploaded banner would. */
 export function EntityRowCover({ kind, id, title }: { kind: CoverEntity; id?: string | null; title?: string | null }) {
   return (
-    <div aria-hidden className="pointer-events-none absolute inset-0" style={ROW_FADE}>
+    <div aria-hidden className="pointer-events-none absolute inset-0" data-entity-cover style={ROW_FADE}>
       <EntityCover kind={kind} source={{ id, title }} variant="scene" />
     </div>
   );

@@ -18,7 +18,7 @@ it('uses the original artwork without replacing the media navigation or its moti
   expect(bar).toContain("icon: Shorts, label: 'Shorts'");
   expect(bar).toContain('media ? <Plus size={23}');
   expect(bar).toContain('popNavGlyph(e.currentTarget)');
-  expect(read('components/app/feeds/ScrollerFeed.tsx')).toContain('cut-icons/message-envelope');
+  expect(read('components/app/navigation/ScrollerMenu.tsx')).toContain('cut-icons/message-envelope');
   expect(read('components/app/profile/ScrollerProfileMenu.tsx')).toContain('cut-icons/menu');
   expect(read('components/app/navigation/ImmersiveHeader.tsx')).toContain('cut-icons/add');
   expect(read('styles/immersive-pages.css')).not.toContain('[data-kit-island-icon]');
@@ -37,13 +37,13 @@ it('keeps the profile drawer on filtered destinations and flat page tabs', () =>
   const drawer = read('components/app/profile/ScrollerProfileMenu.tsx');
   expect(drawer).toContain("filterNavItems(NAV_ITEMS, query, t, canManageAgents(walletAddress))");
   expect(drawer).toContain('useKidsModeLock()');
-  expect(drawer).toContain('side="right"');
+  expect(drawer).toContain('side: "right"');
   expect(drawer).toContain('!w-[85vw]');
   expect(drawer).toContain('data-on-media data-keep-dark');
   expect(drawer).not.toContain('open && <DrawerRows');
   expect(drawer).toContain('onTouchCancel=');
   expect(drawer).toContain('drag.x = point.clientX');
-  expect(read('styles/scroller.css')).toContain('[data-kit-tabs] [role="tab"][aria-selected="true"]');
+  expect(read('styles/scroller-pages.css')).toMatch(/\[data-scroller-tabs\] \[role="tablist"\][\s\S]*aria-selected="true"[^}]*box-shadow: inset 0 -2px var\(--scroller-accent/);
 });
 
 it('previews three bio lines until More reveals the banner and full text', () => {
@@ -152,7 +152,7 @@ it('keeps quick actions, the mark and search above the same feed tabs on both wi
   expect(header).toMatch(/onClick=\{openMenu\}[\s\S]*riftn-icon-white\.svg[\s\S]*nav\.explore[\s\S]*\{categories\}/);
   expect(feed).toMatch(/className="scroller-categories"[^>]*>\s*\{liveButton\}/);
   expect(feed.match(/\{topRows\}/g)).toHaveLength(1);
-  expect(feed).toContain('</>) : topRows');
+  expect(feed).toContain('sideMenu ? <>{sideMenu}{topRows}</> : topRows');
 });
 
 it('shares post actions and keeps the desktop feed separate from fullscreen and mini mode', () => {
@@ -163,12 +163,13 @@ it('shares post actions and keeps the desktop feed separate from fullscreen and 
   expect(viewer).toContain('{actionRail(false, true)}');
   expect(viewer).toContain('{actionRail(inInfo)}');
   expect(viewer).toContain('className={immersiveReel ? "im-reel-thread" : "scroller-thread"} data-shorts-scrollable');
-  expect(feed).toContain('className="scroller-menu" data-shorts-scrollable');
+  const menu = read('components/app/navigation/ScrollerMenu.tsx');
+  expect(menu).toContain('className="scroller-menu" data-shorts-scrollable');
   const css = read('styles/scroller.css');
   expect(css).toMatch(/button\.scroller-login\s*\{[^}]*color: var\(--scroller-ink-on\)/);
   expect(css).not.toMatch(/button\.scroller-login\s*\{[^}]*color: #000/);
-  expect(feed).toContain('encodeURIComponent(q)');
-  expect(read('pages/app/ExplorePage.tsx')).toContain("theme === 'scroller' && !mobileViewport");
+  expect(menu).toContain('encodeURIComponent(q)');
+  expect(read('pages/app/ExplorePage.tsx')).toContain("const scrollerWall = theme === 'scroller'");
 });
 
 it('resolves saved Scroller colors and falls back to black and white for missing or unknown values', () => {

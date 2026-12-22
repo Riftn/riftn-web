@@ -13,6 +13,7 @@ import { useStageReminderFaces } from '@/hooks/use-stage-reminders';
 import { GeneratedEventCover } from '@/components/app/events/GeneratedEventCover';
 import { NftArt } from '@/components/app/nft-market/NftCard';
 import { formatCount } from '@/lib/format-count';
+import { warmLiveRoom } from '@/lib/preload-post-page';
 
 const YearPage = lazy(() => import('./year/YearPage').then(m => ({ default: m.YearPage })));
 const LiveFeedPreview = lazy(() => import('@/components/app/cards/LiveFeedPreview').then(m => ({ default: m.LiveFeedPreview })));
@@ -70,6 +71,8 @@ export function ActivityPage({ play, cover, author, face, muted, onReady, onVide
 function LiveSlide({ play, cover, author, muted, onReady }: { play: ActivityPlay; cover: string | null; author: StoryAuthor; muted: boolean; onReady: () => void }) {
   const { t } = useTranslation();
   useEffect(() => { onReady(); }, [onReady]);
+  // Join live is one tap away: its code loads while the preview plays.
+  useEffect(warmLiveRoom, []);
   const live = play.live!;
   const chat = useQuery({
     queryKey: ['story-live-chat', live.streamId],

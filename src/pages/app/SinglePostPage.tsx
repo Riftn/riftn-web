@@ -75,6 +75,8 @@ import { LazyQuizCard } from '@/components/app/quiz/LazyQuizCard';
 import { useStreamLiveStatus } from '@/hooks/use-stream-live-status';
 
 import { buildAvatarUrl, extractAvatarPath, buildImageUrl, buildFeedImageUrls, buildVideoUrl, buildHlsUrl } from '@/lib/media-url';
+import { isLiveCapture, loadLiveShape, useLiveShape } from '@/hooks/use-media-aspect';
+import { getMediaUrl } from '@/lib/api/dehub/core';
 import { extractReplayUrl, isReplayTruncated, replayRecordOf } from '@/lib/live-replay';
 import { hasStreamEnded, isStreamLive, streamRefreshInterval } from '@/lib/live-status';
 import { PageHeader } from '@/components/app/PageHeader';
@@ -243,7 +245,9 @@ function preloadLiveFromPrefetch() {
         if (stream?.playbackId) hlsUrlFor(stream);
         // And the stream itself starts loading now, not once the page has
         // rendered its way down to the player.
-        warmLiveStandbyFor(toLiveStream(nft as DeHubNFT));
+        const live = toLiveStream(nft as DeHubNFT);
+        warmLiveStandbyFor(live);
+        if (live.isLive) void loadLiveShape(live);
       })
       .catch(() => undefined);
   } catch {
@@ -251,6 +255,11 @@ function preloadLiveFromPrefetch() {
   }
 }
 if (typeof window !== 'undefined') preloadLiveFromPrefetch();
+
+/** The player and its chat, for a screen one tap away from a live room. */
+export function preloadLiveRoom() {
+  return Promise.all([LiveStreamCard.preload(), LivePostChat.preload()]);
+}
 
 /**
  * Detect content type from API response
@@ -686,6 +695,8 @@ function toLiveStream(nft: DeHubNFT): LiveStream {
     tags: [],
     isLive: deriveIsLive(nft),
     liveStatus: streamObj?.status,
+    frameAspect: storedVideoAspect(streamObj?.frameSize),
+    capture: [streamObj?.thumbnail, nft.imageUrl].map((path) => getMediaUrl(path)).find(isLiveCapture),
     creatorId: resolvedAddress,
     creatorUsername: nft.minterUsername || nft.mintername || creatorObj?.username || ownerObj?.username,
     creatorBadgeBalance: (nft as any).minterUser?.hideBadgeAndBalance ? 0 : ((nft as any).minterUser?.badgeBalance ?? (nft as any).badgeBalance),
@@ -724,17 +735,31 @@ function toLiveStream(nft: DeHubNFT): LiveStream {
   };
 }
 
+/** Longest a live waits for its shape before it opens on a guess. */
+const LIVE_SHAPE_WAIT_MS = 700;
+
 /**
  * Live post wrapper: merges Supabase live status when api.dehub.io /start fails
  */
-function LivePostWithStatus({ liveData, post, chatSlot, immersive, exitOverlay }: { liveData: LiveStream; post: DeHubNFT; chatSlot?: React.ReactNode; immersive?: boolean; exitOverlay?: () => void }) {
+function LivePostWithStatus({ liveData, post, chatSlot, immersive }: { liveData: LiveStream; post: DeHubNFT; chatSlot?: React.ReactNode; immersive?: boolean }) {
   const tokenId = String(post.tokenId ?? (post as any).tokenId ?? liveData.id);
   const { data: isLiveFromSupabase } = useStreamLiveStatus(tokenId);
   const mergedStream: LiveStream = {
     ...liveData,
     isLive: !hasStreamEnded((post as any).stream) && (liveData.isLive || !!isLiveFromSupabase),
   };
-  return <Suspense fallback={<LiveRoomLoading />}><LiveStreamCard key={liveData.streamId ?? tokenId} stream={mergedStream} postPage chatSlot={chatSlot} immersive={immersive} exitOverlay={exitOverlay} /></Suspense>;
+  // A wide live and a tall one are two different pages. Keep the ring for the
+  // moment it takes to learn which, rather than open one and turn into the other.
+  const shape = useLiveShape(mergedStream, mergedStream.isLive);
+  const [opened, setOpened] = useState(false);
+  const wait = !opened && !immersive && mergedStream.isLive && !!mergedStream.capture && !shape;
+  useEffect(() => {
+    if (!wait) { setOpened(true); return; }
+    const timer = setTimeout(() => setOpened(true), LIVE_SHAPE_WAIT_MS);
+    return () => clearTimeout(timer);
+  }, [wait]);
+  if (wait) return <LiveRoomLoading />;
+  return <Suspense fallback={<LiveRoomLoading />}><LiveStreamCard key={liveData.streamId ?? tokenId} stream={mergedStream} postPage chatSlot={chatSlot} immersive={immersive} /></Suspense>;
 }
 
 /**
@@ -1392,7 +1417,10 @@ function SinglePostPageContent({ inOverlay = false, overrideId, detailsOnly = fa
   const isVideoPost = contentType === 'video' && !isAudioPost;
   const postPlayback = isVideoPost && playback?.id === String(post?.tokenId) ? playback : null;
   const videoItem = useMemo(() => post && contentType === 'video' ? toVideoItem(post) : null, [post, contentType]);
-  const watchPost = !isMobileView && isVideoPost && !!post && !detailsOnly && post.status !== 'pending';
+  // Scroller on a computer: the post on the left, its comments in a card of
+  // their own on the right, for every kind of post.
+  const sideComments = theme === 'scroller' && !isMobileView && !!post && !detailsOnly && contentType !== 'live' && post.status !== 'pending';
+  const watchPost = !sideComments && !isMobileView && isVideoPost && !!post && !detailsOnly && post.status !== 'pending';
   const desktopWatch = useImmersiveDesktop()?.post && watchPost;
   const creator = useMemo(() => videoItem && (
     <DesktopCreatorInfo
@@ -1404,10 +1432,9 @@ function SinglePostPageContent({ inOverlay = false, overrideId, detailsOnly = fa
       badgeBalance={videoItem.creatorBadgeBalance}
     />
   ), [videoItem]);
-  const [windowedRoom, setWindowedRoom] = useState<string | null>(null);
-  const desktopRoom = !isMobileView && !!liveData && !detailsOnly && post?.status !== 'pending';
-  const openOverlay = desktopRoom && !inOverlay && liveData.isLive && windowedRoom !== liveRoomTokenId;
-  const watchLive = desktopRoom && !openOverlay;
+  // The live and its chat side by side. The picture only takes the whole
+  // screen, with chat on it, when the viewer presses full screen.
+  const watchLive = !isMobileView && !!liveData && !detailsOnly && post?.status !== 'pending';
   const isImagePost = contentType === 'image';
   const isTextPost = contentType === 'post' || contentType === null;
   // Text and photo posts: time on the page and how far down it got, for the
@@ -1502,7 +1529,7 @@ function SinglePostPageContent({ inOverlay = false, overrideId, detailsOnly = fa
    * they reserve; a full-bleed live post needs exactly the same thing and
    * shipped without asking for it.
    */
-  const isFullBleedLive = contentType === 'live' && (isMobileView || openOverlay);
+  const isFullBleedLive = contentType === 'live' && isMobileView;
   // An image post opens the same way a video post does on phone and tablet:
   // picture first, full width, the app's top chrome out of the way.
   // Phones: every post page looks like the post on the feed: logo bar and pill
@@ -1571,7 +1598,7 @@ function SinglePostPageContent({ inOverlay = false, overrideId, detailsOnly = fa
   // "Type here" bar. Live keeps its chat.
   const splitComments = splitPhone && contentType !== 'live';
   const openPageComments = useCallback((tab?: 'replies' | 'quotes' | 'reposts' | 'search') => {
-    if (watchPost) {
+    if (watchPost || sideComments) {
       setPageCommentsInitialTab(tab);
       setWatchClosed(false);
       if (!tab) setComposerAsked(asked => asked + 1);
@@ -1584,7 +1611,7 @@ function SinglePostPageContent({ inOverlay = false, overrideId, detailsOnly = fa
     setPageCommentsInitialTab(tab ?? 'replies');
     setShowPageComments(true);
     setCommentsSplit(true);
-  }, [watchPost, splitComments, handleOpenPageComments]);
+  }, [watchPost, sideComments, splitComments, handleOpenPageComments]);
 
   const renderContent = () => {
     // Only show loading if we have no data at all (not even cached)
@@ -1616,7 +1643,6 @@ function SinglePostPageContent({ inOverlay = false, overrideId, detailsOnly = fa
             liveData={liveData}
             post={post}
             immersive={isFullBleedLive}
-            exitOverlay={openOverlay ? () => setWindowedRoom(liveRoomTokenId) : undefined}
             chatSlot={
               id ? (
                 <Suspense fallback={null}>
@@ -1725,11 +1751,11 @@ function SinglePostPageContent({ inOverlay = false, overrideId, detailsOnly = fa
   ) : null;
   const pageComments = post && id && commentsReady ? (
     <VideoMoments.Provider value={postPlayback}>
-    {!watchPost && earnStrip}
+    {!watchPost && !sideComments && earnStrip}
     <CommentsWrapper
-      open={watchPost || showPageComments}
-      onOpenChange={watchPost ? open => setWatchClosed(!open) : setShowPageComments}
-      watchPanel={watchPost}
+      open={watchPost || sideComments || showPageComments}
+      onOpenChange={watchPost || sideComments ? open => setWatchClosed(!open) : setShowPageComments}
+      watchPanel={watchPost || sideComments}
       composerAsked={composerAsked}
       tokenId={String(id)}
       initialTab={pageCommentsInitialTab}
@@ -1741,6 +1767,9 @@ function SinglePostPageContent({ inOverlay = false, overrideId, detailsOnly = fa
       knownCount={Number((post as { commentCount?: number; comment_count?: number }).commentCount ?? (post as { comment_count?: number }).comment_count) || 0}
     />
     </VideoMoments.Provider>
+  ) : null;
+  const sidePanel = sideComments ? (
+    <aside data-scroller-comments aria-label={t('postInfo.comments')}><div>{pageComments}</div></aside>
   ) : null;
   const commentsSplitSheet = (
     <AnimatePresence>
@@ -1898,7 +1927,7 @@ function SinglePostPageContent({ inOverlay = false, overrideId, detailsOnly = fa
           /* Desktop: flush layout — top nav bar handles chrome, no floating back-button bento */
           <div data-post-page data-watch-post={watchPost || undefined} ref={inOverlay ? undefined : postRootRef} className="flex flex-col">
             <div className={cn('px-2 sm:px-3', chromeClearance)}>
-              <div className="w-full" data-immersive-watch={desktopWatch || undefined}>
+              <div className="w-full" data-immersive-watch={desktopWatch || undefined} data-scroller-post={sideComments || undefined}>
                 {/* One bento around the whole post — creator row included — with
                     the exact className HomeFeed wraps every feed card in, so the
                     canvas themes' shared [data-feed-item] glass frosts it
@@ -1923,10 +1952,12 @@ function SinglePostPageContent({ inOverlay = false, overrideId, detailsOnly = fa
                       <WatchDiscussion open={!watchClosed} label={t('postInfo.comments')}>
                         {pageComments}
                       </WatchDiscussion>
-                    ) : pageComments}
+                    ) : !sideComments && pageComments}
+                    {sideComments && earnStrip}
                   </div>
                 </div>
                 {/* Related Videos Feed */}
+                {sidePanel}
                 <div data-watch-related>
                   {showRelated && id && <NoFocusComment><RelatedVideosFeed currentVideoId={id} /></NoFocusComment>}
                 </div>
@@ -2154,7 +2185,7 @@ function SinglePostPageContent({ inOverlay = false, overrideId, detailsOnly = fa
     <>
       {/* Header removed — top nav bar provides chrome; no floating back-button bento on any breakpoint */}
       <div className={cn('px-2 sm:px-3', chromeClearance)}>
-        <div className="w-full">
+        <div className="w-full" data-scroller-post={sideComments || undefined}>
           {/* The post's bento — deliberately the same markup HomeFeed wraps every
               feed card in, className and all, so the canvas themes' shared
               [data-feed-item] glass paints it identically on both surfaces.
@@ -2175,8 +2206,10 @@ function SinglePostPageContent({ inOverlay = false, overrideId, detailsOnly = fa
             {!isTextPost && contentType !== 'video' && id && parseInt(id, 10) > 0 && <PollCard tokenId={parseInt(id, 10)} />}
           {!isTextPost && contentType !== 'video' && id && parseInt(id, 10) > 0 && <LazyQuizCard tokenId={parseInt(id, 10)} />}
             {/* Desktop: comments open inside the post's bento, attached to it like on the feed. */}
-            {!isMobileView && !isLivePost && !commentsSplit && pageComments}
+            {!isMobileView && !isLivePost && !commentsSplit && !sideComments && pageComments}
+            {sideComments && earnStrip}
           </div>
+          {sidePanel}
           {/* A live post has one conversation, the room in LiveStreamCard. */}
           {showRelated && watchLive && liveData?.isLive && liveData.streamId && (
             <LiveShelf current={liveData.streamId} />

@@ -30,6 +30,11 @@ export async function searchNFTs(params: SearchNFTsParams = {}): Promise<Paginat
       sortBy = 'views';
       sortOrder = 'desc';
       break;
+    // The home feed's own ranking: what is good right now, not all-time views.
+    case 'hot':
+      sortBy = 'score';
+      sortOrder = 'desc';
+      break;
     case 'by-comments':
       sortBy = 'comments';
       sortOrder = 'desc';

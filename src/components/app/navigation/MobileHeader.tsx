@@ -139,7 +139,7 @@ export function MobileHeader({ isOpen, onOpenChange, children }: MobileHeaderPro
   // A phone text, image or audio post opened from anywhere else (a
   // notification, a profile) keeps the bar too, so it looks the same.
   const postFeedLook = usePostFeedLook();
-  const showBar = isHomeFeedRoute(location.pathname) || isOverlayFromFeed || (isPostPage && postFeedLook);
+  const showBar = !(theme === 'scroller' && isPostPage) && (isHomeFeedRoute(location.pathname) || isOverlayFromFeed || (isPostPage && postFeedLook));
   // Pages read this to drop the bar's 2.75rem clearance (index.css).
   useLayoutEffect(() => {
     document.documentElement.toggleAttribute('data-no-top-bar', !showBar || islandBar);

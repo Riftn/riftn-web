@@ -60,6 +60,7 @@ import {
 } from './draw';
 import { LINE_HEIGHT, ellipsize, fontOf, type TextKit } from './text';
 import { MAX_CELEBRATIONS, celebrationLife, paintCelebration, type Celebration } from './celebration';
+import { preloadGiftArt } from './gift-art';
 import type { Translate } from './strings';
 
 import { formatCount } from '@/lib/format-count';
@@ -334,7 +335,9 @@ class TipAlert implements Widget {
   constructor(
     private sh: Shared,
     public settings: Record<string, unknown>,
-  ) {}
+  ) {
+    if (setting(settings, 'style', 'celebration') !== 'banner') preloadGiftArt();
+  }
 
   onEvent(event: LiveRoomEvent, now: number) {
     const confirmedOnly = setting(this.settings, 'confirmedOnly', false);
@@ -375,6 +378,7 @@ class TipAlert implements Widget {
       id: this.seq,
       tier,
       amount,
+      name: username,
       title: `${tier.emoji} ${label}`,
       sub: `${username ? `${username} · ` : ''}${amount.toLocaleString()}`,
       message,

@@ -18,6 +18,8 @@ export interface IncomingGift {
   amount?: number | string;
   selectedTier?: string;
   username?: string;
+  avatarImageUrl?: string;
+  address?: string;
   message?: string;
 }
 
@@ -50,6 +52,8 @@ export function useGiftAnimations(options?: {
       tier,
       amount,
       username: gift.username,
+      avatarUrl: gift.avatarImageUrl,
+      address: gift.address,
       message: gift.message,
     };
 
