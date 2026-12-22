@@ -10524,6 +10524,7 @@
     "devices": "Bu yayında kullanılacak cihazlar",
     "micOff": "Mikrofon kapalı",
     "microphone": "Mikrofon",
+    "nowHintMic": "Go Live'a dokunduğunda yalnızca mikrofonun açılır.",
     "selectDevice": "Canlı yayına başlamak için bir kamera veya mikrofon seçin.",
     "connectionFailed": "Yayını gönderme bağlantısı başarısız oldu.",
     "bigEvent": "Büyük etkinlik",
@@ -23437,7 +23438,8 @@
     "joinedAgo": "{{time}} katıldı",
     "nobodyYet": "Henüz kimse yok",
     "rotate": "Ekranı döndür",
-    "showControls": "Kontrolleri göster"
+    "showControls": "Kontrolleri göster",
+    "clearScreen": "Ekranı temizle"
   },
   "postProcessing": {
     "uploading": "Yükleniyor…",

@@ -2563,6 +2563,8 @@ export function ShortsViewer({ dedicatedShorts, onBrowse, scrollerHeader, onFeed
         // Scrubbing, text entry and holding Like each have their own gesture.
         if (menuOpen || showComments || isFullscreen || isTransitioning || likeTray.open ||
           target.closest('input,textarea,select,[contenteditable=true],[role="slider"],[aria-haspopup="menu"],[data-shorts-scrubber],[data-shorts-seek-slot],.scroller-menu') ||
+          // A live room opens its own drawer on a hold, with Filters as a row in it.
+          (isLiveSlide && isMobile) ||
           (isLiveSlide && target.closest('button,a,[data-no-swipe]'))) return;
         feedPress.current = {
           x: event.clientX, y: event.clientY,
@@ -2717,7 +2719,7 @@ export function ShortsViewer({ dedicatedShorts, onBrowse, scrollerHeader, onFeed
                       {...(short.live || short.reelPost ? {} : postTileMenuProps(() => shortMenuTarget(short), { touch: false }))}
                     >
                     {short.live ? (
-                      <LiveSwipeSlide stream={short.live} isActive={isActive && !menuOpen} onClose={onClose} />
+                      <LiveSwipeSlide stream={short.live} isActive={isActive && !menuOpen} onClose={onClose} onFilters={isMobile ? onFeedMenu : undefined} />
                     ) : short.reelPost ? (
                       <PostSwipeSlide short={short} isActive={isActive} onReveal={() => {
                         if (!isActive || kidsMode) return;

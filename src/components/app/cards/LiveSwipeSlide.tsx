@@ -26,6 +26,8 @@ interface Props {
   preview?: boolean;
   /** Close the Shorts viewer (the room's close button). */
   onClose: () => void;
+  /** The feed's filters, offered in the room's hold drawer. */
+  onFilters?: () => void;
 }
 
 /**
@@ -53,7 +55,7 @@ function useKeepChatGestures(active: boolean) {
   return ref;
 }
 
-export const LiveSwipeSlide = memo(function LiveSwipeSlide({ stream, isActive, onClose, preview }: Props) {
+export const LiveSwipeSlide = memo(function LiveSwipeSlide({ stream, isActive, onClose, onFilters, preview }: Props) {
   const { t } = useTranslation();
   const { data: overlay } = useStreamOverlay(stream.streamId, true);
   const crop = overlay?.verticalCrop?.enabled ? overlay.verticalCrop : null;
@@ -66,7 +68,7 @@ export const LiveSwipeSlide = memo(function LiveSwipeSlide({ stream, isActive, o
           stream={stream}
           immersive
           roomPreview={preview}
-          swipeFeed={{ onClose, verticalCrop: crop }}
+          swipeFeed={{ onClose, verticalCrop: crop, onFilters }}
           chatSlot={
             <Suspense fallback={null}>
               <LivePostChat tokenId={String(stream.tokenId ?? stream.id)} streamId={stream.streamId} overlay />

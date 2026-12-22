@@ -10519,6 +10519,7 @@
     "devices": "Devices to use for this broadcast",
     "micOff": "Microphone off",
     "microphone": "Microphone",
+    "nowHintMic": "Only your mic comes on when you tap Go Live.",
     "selectDevice": "Choose a camera or microphone to go live.",
     "connectionFailed": "The broadcast connection failed.",
     "bigEvent": "Big event",
@@ -23403,7 +23404,8 @@
     "joinedAgo": "joined {{time}}",
     "nobodyYet": "No one yet",
     "rotate": "Rotate screen",
-    "showControls": "Show controls"
+    "showControls": "Show controls",
+    "clearScreen": "Clear screen"
   },
   "postProcessing": {
     "uploading": "Uploading…",

@@ -10525,6 +10525,7 @@
     "devices": "Appareils pour ce direct",
     "micOff": "Micro coupé",
     "microphone": "Micro",
+    "nowHintMic": "Seul votre micro s'active quand vous touchez Go Live.",
     "selectDevice": "Choisissez une caméra ou un micro pour lancer le direct.",
     "connectionFailed": "La connexion de diffusion a échoué.",
     "bigEvent": "Grand événement",
@@ -23434,7 +23435,8 @@
     "joinedAgo": "a rejoint {{time}}",
     "nobodyYet": "Personne pour le moment",
     "rotate": "Faire pivoter l'écran",
-    "showControls": "Afficher les commandes"
+    "showControls": "Afficher les commandes",
+    "clearScreen": "Épurer l’écran"
   },
   "postProcessing": {
     "uploading": "Envoi…",

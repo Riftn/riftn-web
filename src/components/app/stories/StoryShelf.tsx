@@ -1,4 +1,4 @@
-import { colors, detailOf, elapsed, isSoftTag, tagFills, tagWord, timeLeft, type ActivityKind, type Extra } from './activity';
+import { byLatest, colors, detailOf, elapsed, isSoftTag, tagFills, tagWord, timeLeft, type ActivityKind, type Extra } from './activity';
 import { activityItem, groupFor, type ActivityPlay } from './activity-play';
 import { useExtraActivity } from './useExtraActivity';
 import { useGameLobbies } from '@/hooks/use-game-lobbies';
@@ -65,7 +65,7 @@ function VisibleStoryShelf({ dismissed, todayHidden, showCreateAboveActivity }: 
   const more = extras.filter(row => data?.liveHosts?.includes(row.wallet.toLowerCase()) && !dismissed.includes(row.kind + ":" + row.id) && !live.some(item => item.id === row.id));
   const { select, details } = useLobbyDetails(lobbies);
   const eligibleLive = live.filter(item => !dismissed.includes(liveKey(item)) && data?.liveHosts?.includes((item.wallet || '').toLowerCase()))
-    .sort((a, b) => Number(a.kind === "stream") - Number(b.kind === "stream"));
+    .sort(byLatest(Date.now()));
   const openViewer = useStoriesStore(s => s.openViewer);
   const openCreator = useStoriesStore(s => s.openCreator);
   const pending = useStoriesStore(s => s.pending);
@@ -172,6 +172,7 @@ function VisibleStoryShelf({ dismissed, todayHidden, showCreateAboveActivity }: 
   const addMoment = () => (isAuthenticated ? openCreator() : openLoginModal());
 
   const showMe = storiesEnabled && isAuthenticated && !!(pending || ownWatchable);
+  // On air first, then the rest newest first (owner 2026-12-22).
   // One tile per person (owner rule): a live or stage first, then a game
   // lobby, then Moments, then the newest other activity. Your own tile counts
   // as you, so none of your other activity repeats beside it.
@@ -187,6 +188,10 @@ function VisibleStoryShelf({ dismissed, todayHidden, showCreateAboveActivity }: 
   const lobbyOne = lobbies.filter(room => firstFor(room.hostAddress));
   const shownOthers = (storiesEnabled ? others : []).filter(entry => firstFor(entry.author.address));
   const moreOne = more.filter(row => firstFor(row.wallet));
+  const rest = [
+    ...shownOthers.map(entry => ({ at: entry.latestAt, wallet: entry.author.address, entry, row: null })),
+    ...moreOne.map(row => ({ at: row.at, wallet: row.wallet, entry: null, row })),
+  ].sort(byLatest(Date.now()));
   const upCount = isLoading ? 0 : (showMe ? 1 : 0) + liveOne.length + lobbyOne.length + shownOthers.length + moreOne.length;
 
   // Every tile plays in the Moments viewer (owner 2026-12-21): one page per
@@ -271,11 +276,10 @@ function VisibleStoryShelf({ dismissed, todayHidden, showCreateAboveActivity }: 
     const author = authorOf(row.wallet, row.name, row.avatar);
     person(author).activity.push(activityItem(author, row.kind + ':' + row.id, row.at, row.cover, extraPlay(row)));
   }
-  // Row order: you, Moments, lives, lobbies, then the rest.
+  // Row order: you, lives, lobbies, then the rest newest first.
   const rowOrder = [
     ...(showMe && walletAddress ? [walletAddress] : []),
-    ...shownOthers.map(entry => entry.author.address), ...liveOne.map(item => item.wallet),
-    ...lobbyOne.map(room => room.hostAddress), ...moreOne.map(row => row.wallet),
+    ...liveOne.map(item => item.wallet), ...lobbyOne.map(room => room.hostAddress), ...rest.map(item => item.wallet),
   ].map(address => address.toLowerCase());
   const playlist = rowOrder.map(address => people.get(address)).filter(Boolean)
     .map(p => groupFor(p!.author, p!.stories, p!.activity, p!.base)).filter(entry => entry.items.length > 0);
@@ -312,10 +316,6 @@ function VisibleStoryShelf({ dismissed, todayHidden, showCreateAboveActivity }: 
           />
         )}
         {storiesEnabled && isLoading && [0, 1, 2].map(index => <LoadingPill key={index} />)}
-        {shownOthers.map(entry => (
-          <PersonTile key={entry.author.address} entry={entry} avatarsOnly={avatarsOnly} onOpen={el => openPlaylist(entry.author.address, el, () => openEntry(entry, el))}
-            onMenu={event => openMenu(event, storyTarget(entry, event.currentTarget))} />
-        ))}
         {liveOne.map(item => (
           <LiveTile key={liveKey(item)} item={item} avatarsOnly={avatarsOnly} onOpen={el => openPlaylist(item.wallet, el, () => openLive(item))}
             onMenu={event => openMenu(event, {
@@ -334,7 +334,10 @@ function VisibleStoryShelf({ dismissed, todayHidden, showCreateAboveActivity }: 
             </span>
           </button>
         ))}
-        {moreOne.map(row => (
+        {rest.map(({ entry, row }) => entry ? (
+          <PersonTile key={entry.author.address} entry={entry} avatarsOnly={avatarsOnly} onOpen={el => openPlaylist(entry.author.address, el, () => openEntry(entry, el))}
+            onMenu={event => openMenu(event, storyTarget(entry, event.currentTarget))} />
+        ) : row && (
           <button key={row.kind + ':' + row.id} type="button" data-story-tile data-kind="person" {...activityTag(row.kind)} onClick={e => openPlaylist(row.wallet, e.currentTarget, row.open)}
             {...menuEvents(event => openMenu(event, { kind: 'activity', ids: [row.kind + ':' + row.id], open: row.open, creator: { address: row.wallet, name: row.name } }))}>
             <ShelfAvatar src={row.avatar ? buildAvatarUrl(row.wallet, row.avatar, deviceWidth(36)) : buildAvatarCdnFallbackUrl(row.wallet, undefined)} />

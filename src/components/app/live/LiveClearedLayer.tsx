@@ -1,8 +1,7 @@
 /**
  * The phone live viewer once its chrome is cleared: nothing but the picture,
- * a small rotate button in the top corner and the chat button in the bottom
- * one. A tap on the picture
- * brings the controls back. The app's LiveStreamPlayer draws the same thing.
+ * and a small rotate button in the top corner. A tap on the picture, or Show
+ * controls in the hold drawer, brings the controls back. The app's LiveStreamPlayer draws the same thing.
  *
  * Rotate used to sit bottom-right, where the like button is: tapping likes
  * fast, one tap that missed cleared the screen and the next turned the live
@@ -23,7 +22,9 @@ interface Props {
   onTouchEnd?: (e: React.TouchEvent) => void;
   onTouchCancel?: (e: React.TouchEvent) => void;
   swipeRooms?: boolean;
-  /** Shows the room over the cleared picture, YouTube style. */
+  /** Press-and-hold handlers: the picture's options drawer. */
+  holdBind?: React.HTMLAttributes<HTMLDivElement>;
+  /** Desktop overlay only: shows the room over the cleared picture. */
   onToggleChat?: () => void;
   chatOpen?: boolean;
 }
@@ -31,7 +32,7 @@ interface Props {
 /** A tap this soon after the layer appears was aimed at the button that was there. */
 export const CLEARED_ARM_MS = 700;
 
-export function LiveClearedLayer({ onRestore, onPictureClick, onRotate, onTouchStart, onTouchEnd, onTouchCancel, swipeRooms, onToggleChat, chatOpen = false }: Props) {
+export function LiveClearedLayer({ onRestore, onPictureClick, onRotate, onTouchStart, onTouchEnd, onTouchCancel, swipeRooms, holdBind, onToggleChat, chatOpen = false }: Props) {
   const { t } = useTranslation();
   const shownAt = useRef(Date.now());
   const armed = () => Date.now() - shownAt.current >= CLEARED_ARM_MS;
@@ -40,6 +41,7 @@ export function LiveClearedLayer({ onRestore, onPictureClick, onRotate, onTouchS
       <div
         data-no-navigate
         data-live-restore
+        {...holdBind}
         role="button"
         tabIndex={0}
         aria-label={t('liveAudience.showControls', 'Show controls')}

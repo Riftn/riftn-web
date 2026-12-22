@@ -10553,6 +10553,7 @@
     "devices": "أجهزة هذا البث",
     "micOff": "الميكروفون مغلق",
     "microphone": "الميكروفون",
+    "nowHintMic": "يعمل الميكروفون فقط عند النقر على Go Live.",
     "selectDevice": "اختر كاميرا أو ميكروفونًا لبدء البث المباشر.",
     "connectionFailed": "فشل اتصال البث.",
     "bigEvent": "حدث كبير",
@@ -23486,7 +23487,8 @@
     "joinedAgo": "انضم {{time}}",
     "nobodyYet": "لا أحد بعد",
     "rotate": "تدوير الشاشة",
-    "showControls": "إظهار الأزرار"
+    "showControls": "إظهار الأزرار",
+    "clearScreen": "إخلاء الشاشة"
   },
   "postProcessing": {
     "uploading": "جارٍ الرفع…",

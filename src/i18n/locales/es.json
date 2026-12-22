@@ -10521,6 +10521,7 @@
     "devices": "Dispositivos para esta transmisión",
     "micOff": "Micrófono apagado",
     "microphone": "Micrófono",
+    "nowHintMic": "Solo se enciende tu micrófono al tocar Go Live.",
     "selectDevice": "Elige una cámara o un micrófono para transmitir en vivo.",
     "connectionFailed": "La conexión de difusión ha fallado.",
     "bigEvent": "Gran evento",
@@ -23430,7 +23431,8 @@
     "joinedAgo": "se unió {{time}}",
     "nobodyYet": "Aún no hay nadie",
     "rotate": "Girar pantalla",
-    "showControls": "Mostrar controles"
+    "showControls": "Mostrar controles",
+    "clearScreen": "Despejar pantalla"
   },
   "postProcessing": {
     "uploading": "Subiendo…",

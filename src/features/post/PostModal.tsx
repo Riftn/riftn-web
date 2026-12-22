@@ -10,7 +10,7 @@ import { useVideoSuggestions, withHashtags, withoutHashtag, hasHashtag } from '.
 import { usePostSound, type AttachedSound } from './hooks/usePostSound';
 import { useSheetHeightEase } from './hooks/useSheetHeightEase';
 import { buildSoundtrackTag } from '@/lib/soundtrack';
-import type { PollData, LiveStreamHandoff } from './types';
+import type { PollData, LiveDevices, LiveStreamHandoff } from './types';
 import './post-composer.css';
 import { PostContentArea } from './components/PostContentArea';
 import { PostDictationButton } from './components/PostDictationButton';
@@ -91,6 +91,8 @@ function PostModalForAccount({ lyricSongFile, isOpen, onClose, initialFiles, onF
   // rather than in the action bar so it survives the bar's own re-renders, and
   // cleared on close so reopening the composer never reopens a dead broadcast.
   const [liveStream, setLiveStream] = useState<LiveStreamHandoff | null>(null);
+  const [liveDevices, setLiveDevices] = useState<LiveDevices>({ camera: true, mic: true });
+  const goOnAir = useCallback((stream: LiveStreamHandoff) => setLiveStream({ ...stream, devices: liveDevices }), [liveDevices]);
   const [articleMode, setArticleMode] = useDraftState(draftScope + ':articleMode', false);
   const [articleBody, setArticleBody] = useDraftState(draftScope + ':articleBody', '');
   const [articleImage, setArticleImage] = useState<File | null>(null);
@@ -100,7 +102,7 @@ function PostModalForAccount({ lyricSongFile, isOpen, onClose, initialFiles, onF
     setArticleBody.complete(articleBody, ''); setArticleBody.clear(); setArticleMode(false); setArticleMode.clear(); setArticleImage(null); onClose();
   };
   const { user: authUser, walletAddress } = useAuth();
-  const { state, actions, computed, refs } = usePostForm(finishPost, setLiveStream, draftScope, quotedPost, onPosted, isOpen, articleMode);
+  const { state, actions, computed, refs } = usePostForm(finishPost, goOnAir, draftScope, quotedPost, onPosted, isOpen, articleMode);
   const suggestVideo = state.media.find((m) => m.type === 'video');
   const videoSuggestions = useVideoSuggestions(suggestVideo, state.titleText, state.text);
   const queryClient = useQueryClient();
@@ -510,6 +512,8 @@ function PostModalForAccount({ lyricSongFile, isOpen, onClose, initialFiles, onF
         hiddenLinkPreviews={state.hiddenLinkPreviews}
         onHiddenLinkPreviewsChange={actions.setHiddenLinkPreviews}
         liveMode={state.liveMode}
+        liveDevices={liveDevices}
+        onLiveDevicesChange={setLiveDevices}
         canPost={computed.canPost}
         destinations={computed.destinations}
         hasVideo={computed.hasVideo}
@@ -684,6 +688,11 @@ function PostModalForAccount({ lyricSongFile, isOpen, onClose, initialFiles, onF
           onAddAllHashtags: (tags) => actions.setText((cur) => withHashtags(cur, tags)),
         } : undefined}
         onPost={() => {
+          // Going live now needs a camera or a mic; a scheduled live is asked when it starts.
+          if (state.liveMode === 'video' && !state.scheduledDate && !liveDevices.camera && !liveDevices.mic) {
+            toast.error(_copy('goLive.selectDevice', { defaultValue: 'Choose a camera or microphone to go live.' }));
+            return;
+          }
           const soundtrackTag = attachedSound ? buildSoundtrackTag(attachedSound) : undefined;
           actions.handlePost({
             soundtrackTag,

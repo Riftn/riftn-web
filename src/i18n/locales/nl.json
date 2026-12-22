@@ -10710,6 +10710,7 @@
     "devices": "Apparaten voor deze uitzending",
     "micOff": "Microfoon uit",
     "microphone": "Microfoon",
+    "nowHintMic": "Alleen je microfoon gaat aan als je op Go Live tikt.",
     "selectDevice": "Kies een camera of microfoon om live te gaan.",
     "connectionFailed": "De uitzendverbinding is mislukt.",
     "bigEvent": "Groot evenement",
@@ -23678,7 +23679,8 @@
     "joinedAgo": "deelgenomen {{time}}",
     "nobodyYet": "Nog niemand",
     "rotate": "Scherm draaien",
-    "showControls": "Bediening tonen"
+    "showControls": "Bediening tonen",
+    "clearScreen": "Scherm leegmaken"
   },
   "postProcessing": {
     "uploading": "Uploaden…",
