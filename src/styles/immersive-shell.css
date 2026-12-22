@@ -45,8 +45,13 @@
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
     [data-im-guide] b {
-      margin-inline-start: auto; font-size: 11px; background: #bb1427; color: white;
-      border-radius: 10px; padding: 1px 5px;
+      /* The page reset strips padding from this layer, which left the pill
+         as wide as the digit alone. */
+      margin-inline-start: auto !important; padding: 0 6px !important;
+      box-sizing: border-box; flex: none; min-width: 20px; height: 20px;
+      font-size: 11px; font-weight: 700; line-height: 20px; text-align: center;
+      font-variant-numeric: tabular-nums; white-space: nowrap;
+      background: var(--unread-chip-bg); color: var(--unread-chip-fg); border-radius: 10px;
     }
     [data-im-guide][data-compact] :is(button,a) {
       flex-direction: column; justify-content: center; gap: 6px; width: 64px;
@@ -55,7 +60,7 @@
     [data-im-guide][data-compact] span {
       display: block; max-width: 60px; font-size: 10px !important; line-height: 14px;
     }
-    [data-im-guide][data-compact] b { position: absolute; top: 2px; inset-inline-end: 0; }
+    [data-im-guide][data-compact] b { position: absolute; top: 4px; inset-inline-start: 36px; margin: 0 !important; padding-inline: 4px !important; }
     [data-im-guide] a[aria-current] { background: #272727 !important; font-weight: 600 !important; }
     :is([data-im-guide],[data-im-directory]) :is(button,a):hover { background: #353535 !important; }
     [data-im-directory] {

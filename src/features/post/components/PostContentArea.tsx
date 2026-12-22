@@ -19,6 +19,7 @@ import type { MediaFile, AudioFile, LiveDevices, LiveMode, PollData } from '../t
 import type { FilterSettings, CropSettings } from '../types/filters';
 import type { DraftVideoSnapshot } from '../lib/draft-video';
 import { useEffect, useCallback, useRef, useState } from 'react';
+import { PostCharCounter } from './PostCharCounter';
 import { Save, Clock, Square, Hash, AlertTriangle, AlignLeft, Layers } from "lucide-react";
 import { CONTENT_WARNING_MAX } from '@/components/app/cards/ContentWarningGate';
 import Upload from "@/components/ui/cut-icons/upload";
@@ -56,6 +57,8 @@ interface PostContentAreaProps {
   text: string;
   /** Longest text this author may post — scales with their badge tier. */
   maxChars?: number;
+  draftsOpen: boolean;
+  onDraftsOpenChange: (open: boolean) => void;
   setText: (text: string) => void;
   editorRef: React.RefObject<HTMLDivElement>;
   media: MediaFile[];
@@ -212,6 +215,8 @@ export function PostContentArea({
   modeTabs,
   quotedContent,
   maxChars = BASE_POST_TEXT_CHARS,
+  draftsOpen,
+  onDraftsOpenChange,
   text,
   setText,
   editorRef,
@@ -290,7 +295,6 @@ export function PostContentArea({
   const [isDragging, setIsDragging] = useState(false);
   const dragCounterRef = useRef(0);
   const [showSchedule, setShowSchedule] = useState(false);
-  const [showDrafts, setShowDrafts] = useState(false);
   
   // Get user info for avatar - exactly like DesktopSidebar
   const { user } = useAuth();
@@ -972,35 +976,31 @@ export function PostContentArea({
         </div>
       </div>
 
-      {/* Keep both actions in reach while the editor and original scroll. */}
-      <div className="flex shrink-0 items-center gap-2 px-4 py-1">
+      {/* Keep both actions in reach while the editor and original scroll. A live
+          carries them in its tools row instead. */}
+      {!isLive && <div className="flex shrink-0 items-center gap-2 px-4 py-1">
         <div data-post-planning className="mr-auto flex shrink-0 items-center">
           <Tooltip>
             <TooltipTrigger asChild>
-              <button type="button" aria-label={_copy('drafts.title')} onClick={() => setShowDrafts(true)} className={iconButton}>
+              <button type="button" aria-label={_copy('drafts.title')} onClick={() => onDraftsOpenChange(true)} className={iconButton}>
                 <Save className="h-[18px] w-[18px]" />
               </button>
             </TooltipTrigger>
             <TooltipContent>{_copy('drafts.title')}</TooltipContent>
           </Tooltip>
-          {!isLive && (
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <button type="button" onClick={() => setShowSchedule(true)} aria-label={scheduleLabel}
-                  className={cn(iconButton, scheduledDate && "text-amber-400 hover:text-amber-300")}>
-                  <Calendar className="h-[18px] w-[18px]" />
-                </button>
-              </TooltipTrigger>
-              <TooltipContent>{scheduleLabel}</TooltipContent>
-            </Tooltip>
-          )}
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <button type="button" onClick={() => setShowSchedule(true)} aria-label={scheduleLabel}
+                className={cn(iconButton, scheduledDate && "text-amber-400 hover:text-amber-300")}>
+                <Calendar className="h-[18px] w-[18px]" />
+              </button>
+            </TooltipTrigger>
+            <TooltipContent>{scheduleLabel}</TooltipContent>
+          </Tooltip>
         </div>
         {dictation}
-        <span className={cn("shrink-0 text-xs", charCount >= maxChars ? "text-amber-400" : "text-white/60")}>
-          {/* exact-number: the writer needs the exact character limit */}
-          {charCount.toLocaleString('en-US')}/{maxChars.toLocaleString('en-US')}
-        </span>
-      </div>
+        <PostCharCounter count={charCount} max={maxChars} />
+      </div>}
 
       {/* Schedule Sheet */}
       <ScheduleSheet
@@ -1018,8 +1018,8 @@ export function PostContentArea({
 
       {/* Drafts Sheet */}
       <DraftsSheet
-        isOpen={showDrafts}
-        onClose={() => setShowDrafts(false)}
+        isOpen={draftsOpen}
+        onClose={() => onDraftsOpenChange(false)}
         drafts={drafts}
         onSaveDraft={onSaveDraft}
         onLoadDraft={onLoadDraft}

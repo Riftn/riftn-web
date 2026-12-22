@@ -15,6 +15,7 @@ import './post-composer.css';
 import { PostContentArea } from './components/PostContentArea';
 import { PostDictationButton } from './components/PostDictationButton';
 import { TranslatedDraftNote } from './components/TranslatedDraftNote';
+import { PostCharCounter } from './components/PostCharCounter';
 import { PostAccessToggles } from './components/PostAccessToggles';
 import { PostActionBar } from './components/PostActionBar';
 import { ArticleComposer } from './components/ArticleComposer';
@@ -143,6 +144,7 @@ function PostModalForAccount({ lyricSongFile, isOpen, onClose, initialFiles, onF
   useEffect(() => {
     if (!canOfferLyrics) setAllowLyricSongs(false);
   }, [canOfferLyrics]);
+  const [draftsOpen, setDraftsOpen] = useState(false);
   const [previewOpen, setPreviewOpen] = useState(false);
   const [soundPickerOpen, setSoundPickerOpen] = useState(false);
   const [planDrawerOpen, setPlanDrawerOpen] = useState(false);
@@ -473,6 +475,8 @@ function PostModalForAccount({ lyricSongFile, isOpen, onClose, initialFiles, onF
         quotedContent={original}
         text={state.text}
         maxChars={postTextLimit(computed.postQuota)}
+        draftsOpen={draftsOpen}
+        onDraftsOpenChange={setDraftsOpen}
         dictation={isOpen && authUser && !state.isPosting && !state.isRecording && !state.isCameraModalOpen && !state.liveMode && (
           <>
           {state.translatedDraft && (
@@ -658,6 +662,8 @@ function PostModalForAccount({ lyricSongFile, isOpen, onClose, initialFiles, onF
       />
 
       <PostActionBar
+        onOpenDrafts={() => setDraftsOpen(true)}
+        charCounter={<PostCharCounter count={state.text.length} max={postTextLimit(computed.postQuota)} />}
         extraTool={!state.liveMode && !isQuoting && state.visibility === 'public' ? <CrossPostPicker /> : undefined}
         quoteMode={isQuoting}
         imageInputRef={refs.imageInputRef}

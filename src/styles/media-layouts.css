@@ -20,6 +20,17 @@
 [data-media-nav] a { flex-direction: column; gap: 3px; }
 [data-media-nav] [data-nav-glyph] { width: 23px; height: 23px; }
 [data-media-nav] [data-nav-glyph] svg { filter: none !important; }
+/* Starts at the icon's corner and grows outwards, so "99+" leaves the icon in view. */
+[data-media-nav="immersive"] [data-unread-chip] {
+  top: -6px;
+  right: auto;
+  left: 13px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
 [data-media-nav] a:not([data-nav-active]) { color: #b6b6bd; }
 [data-media-nav] .scroller-label {
   max-width: 100%;
@@ -28,7 +39,7 @@
   white-space: nowrap;
   font-size: 11px;
   font-weight: 600;
-  line-height: 13px;
+  line-height: 14px;
 }
 [data-media-nav="immersive"] [data-nav-create] { border-radius: 50%; background: #292929; }
 

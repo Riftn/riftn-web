@@ -20,6 +20,7 @@ import { buildAvatarUrl, buildAvatarCdnFallbackUrl, deviceWidth } from '@/lib/me
 import type { ShelfEntry, StoryAuthor, StoryItem } from '@/lib/api/dehub/stories';
 import { handleOf, nameOf, playable } from './story-utils';
 import { expectedShelfSeat, rememberShelfSeat, type ShelfSeat } from '@/lib/story-shelf-seat';
+import { useImmersiveDesktop } from '@/lib/feed-view-mode';
 import { useTodayBarHidden } from '@/lib/today-bar';
 import { StoryCreatePill, StoryCreateTile } from './StoryCreatePill';
 import { formatCount } from '@/lib/format-count';
@@ -57,6 +58,7 @@ function VisibleStoryShelf({ dismissed, todayHidden, showCreateAboveActivity }: 
   const { isAuthenticated, walletAddress, user, openLoginModal } = useAuth();
   const { items: live, open: openLive, loading: liveLoading } = useLiveNowItems();
   const isDesktop = useIsDesktopViewport();
+  const immersiveDesktop = useImmersiveDesktop();
   const canSeeMature = useHomeMatureAllowed();
   const rooms = useGameLobbies();
   const { rows: extras, loading: extrasLoading } = useExtraActivity(walletAddress || '', true);
@@ -303,7 +305,8 @@ function VisibleStoryShelf({ dismissed, todayHidden, showCreateAboveActivity }: 
   // or downloaded for them.
   // Desktop has room for twice the pills, so the row stays full pills up to 12
   // there and only turns into single avatars past that (6 on phones).
-  const avatarsOnly = !expanded && upCount > (isDesktop ? 12 : 6);
+  // Immersive's wider desktop feed keeps them up to 25 (owner 2026-12-22).
+  const avatarsOnly = !expanded && upCount > (isDesktop ? (immersiveDesktop ? 25 : 12) : 6);
 
   return (
     <>

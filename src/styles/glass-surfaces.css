@@ -442,6 +442,11 @@ html[data-theme='war'] {
   --unread-chip-bg: rgb(var(--war-hud, 79 227 224));
   --unread-chip-fg: rgb(var(--war-void, 6 10 9));
 }
+/* A deeper red: white digits reach 4.5:1 on it, and it still stands out on
+   both the black and the white Immersive page. */
+html[data-theme='immersive'] {
+  --unread-chip-bg: rgb(224 20 45);
+}
 html[data-theme] [data-unread-chip]:not(#_):not(#_):not(#_) {
   background: var(--unread-chip-bg) !important;
   color: var(--unread-chip-fg) !important;

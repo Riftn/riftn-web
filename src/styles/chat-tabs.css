@@ -8,7 +8,7 @@
   --ct-ink: #fff;
   --ct-idle: rgb(161 161 170);
 }
-html:is([data-theme='system'], [data-theme='minimal']) [data-chat-tabs] { --ct-accent: #fff; --ct-accent-ink: #0b0b0c; }
+html:is([data-theme='system'], [data-theme='minimal'], [data-theme='immersive'], [data-theme='scroller']) [data-chat-tabs] { --ct-accent: #fff; --ct-accent-ink: #0b0b0c; }
 /* Minimal is the black theme; only Minimal Light ('light') takes ink. */
 html:is([data-system-tone='light'], [data-theme='light']) [data-chat-tabs] {
   --ct-accent: #0b0b0c;

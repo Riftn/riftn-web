@@ -30,6 +30,8 @@ afterEach(cleanup);
 it('focuses the quote textbox and scrolls a tall source with it, separately from the close button', () => {
   const setText = vi.fn();
   const props = {
+    draftsOpen: false,
+    onDraftsOpenChange: vi.fn(),
     text: '', setText, editorRef: createRef<HTMLDivElement>(), media: [], destinations: [],
     liveMode: null, dictation: <button>Dictate</button>, quotedContent: <div style={{ height: 1200 }}>Original</div>,
   } as unknown as ComponentProps<typeof PostContentArea>;
@@ -68,6 +70,8 @@ it('focuses the quote textbox and scrolls a tall source with it, separately from
 it('starts a regular post with a compact, naturally growing body and clears it after deletion', () => {
   const setText = vi.fn();
   const props = {
+    draftsOpen: false,
+    onDraftsOpenChange: vi.fn(),
     text: '', setText, editorRef: createRef<HTMLDivElement>(), media: [], destinations: [], liveMode: null,
   } as unknown as ComponentProps<typeof PostContentArea>;
   render(<TooltipProvider><PostContentArea {...props} /></TooltipProvider>);
