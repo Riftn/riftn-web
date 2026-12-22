@@ -503,9 +503,8 @@ function Meter({ desk, channel }: { desk: AudioDesk; channel: DeskChannel }) {
 }
 
 /** Keep sending a shared tab's sound to viewers while it stays quiet here. */
-function HearSharedToggle({ hear, changing, onChange }: {
+function HearSharedToggle({ hear, onChange }: {
   hear: boolean;
-  changing: boolean;
   onChange: (hear: boolean) => void;
 }) {
   const { t } = useTranslation();
@@ -516,11 +515,10 @@ function HearSharedToggle({ hear, changing, onChange }: {
         <span>{t('studioDeck.audio.hearShared')}</span>
         <Switch
           checked={hear}
-          disabled={changing}
           onCheckedChange={onChange}
         />
       </label>
-      <p className="text-[11px] text-white/50">{t('studioDeck.audio.hearSharedHint')}</p>
+      <p className="text-[11px] text-white/50">{t('studioDeck.audio.hearSharedLevelHint')}</p>
     </div>
   );
 }
@@ -537,8 +535,11 @@ export function AudioPanel({
   onVolume,
   onMute,
   onGate,
+  micMusic,
+  changingMic,
+  onMicMusic,
   hearSharedTab,
-  changingSharedTabMonitor,
+  sharedTabPlaysHere,
   onHearSharedTab,
 }: {
   desk: AudioDesk | null;
@@ -546,8 +547,12 @@ export function AudioPanel({
   onVolume: (channel: DeskChannel, volume: number) => void;
   onMute: (channel: DeskChannel, muted: boolean) => void;
   onGate: (gate: GateStrength) => void;
+  micMusic: boolean;
+  changingMic: boolean;
+  onMicMusic: (on: boolean) => void;
   hearSharedTab: boolean;
-  changingSharedTabMonitor: boolean;
+  /** The share is a tab played back at the mixer's level, not by its own app. */
+  sharedTabPlaysHere: boolean;
   onHearSharedTab: (hear: boolean) => void;
 }) {
   const { t } = useTranslation();
@@ -585,13 +590,23 @@ export function AudioPanel({
                 </div>
                 <Meter desk={desk} channel={channel} />
                 {!present && <p className="text-[11px] text-white/40">{t(`studioDeck.audio.absent.${channel}`)}</p>}
+                {present && channel === 'game' && !sharedTabPlaysHere && (
+                  <p className="text-[11px] text-white/50">{t('studioDeck.audio.gameViewersOnly')}</p>
+                )}
               </div>
             );
           })}
         </div>
       </Section>
-      <HearSharedToggle hear={hearSharedTab} changing={changingSharedTabMonitor} onChange={onHearSharedTab} />
-      {desk.gateSupported() && (
+      <HearSharedToggle hear={hearSharedTab} onChange={onHearSharedTab} />
+      <div className="space-y-1">
+        <label className="flex items-center justify-between gap-3 text-sm text-white">
+          <span>{t('studioDeck.audio.micMusic')}</span>
+          <Switch checked={micMusic} disabled={changingMic} onCheckedChange={onMicMusic} />
+        </label>
+        <p className="text-[11px] text-white/50">{t('studioDeck.audio.micMusicHint')}</p>
+      </div>
+      {desk.gateSupported() && !micMusic && (
         <Section title={t('studioDeck.audio.gate')}>
           <div className="flex gap-1.5">
             {(['off', 'low', 'high'] as const).map((g) => (

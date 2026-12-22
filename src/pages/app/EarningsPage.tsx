@@ -10,7 +10,7 @@
  * Views and likes stay on Your week (/app/week), linked from here.
  * Personal, so it is noindex; the share card is the Stats one.
  */
-import { useMemo, useState } from 'react';
+import { Fragment, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { EarningsComparison } from '@/components/app/command-centre/EarningsComparison';
 import { EngagementChart } from '@/components/app/command-centre/EngagementChart';
@@ -18,13 +18,16 @@ import { StatsBar } from '@/components/app/command-centre/StatsBar';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import { keepPreviousData, useInfiniteQuery, useQuery } from '@tanstack/react-query';
-import { Loader2 } from 'lucide-react';
+import { Info, Loader2 } from 'lucide-react';
 import { SEOHead } from '@/components/SEOHead';
 import { KitButton, PageBody, PageEmpty, PageIsland, PageSection, PageTabs } from '@/components/app/page-kit/PageKit';
 import { FractionThumb } from '@/components/app/fractions/FractionThumb';
 import { TokenAmount } from '@/components/app/DhbAmount';
+import { Popover, PopoverAnchor, PopoverContent } from '@/components/ui/popover';
 import { useAuth } from '@/contexts/AuthContext';
 import { formatCount } from '@/lib/format-count';
+import { tokensWord } from '@/lib/token-label';
+import { earningPostLink } from '@/lib/earning-post-link';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 import { ChartChange, CompareToggle, DateRangeInputs, TrendChart } from '@/components/app/charts/TrendChart';
@@ -374,6 +377,7 @@ function TxRow({ tx }: { tx: EarningsTx }) {
   const locale = i18n.language || 'en';
   const [open, setOpen] = useState(false);
   const aff = tx.affiliate ?? null;
+  const link = earningPostLink(tx);
   const who = tx.from ? personHandle(tx.from, personName(tx.from)) : null;
   const what = aff
     ? [affiliateMove(t, aff), aff.post?.name].filter(Boolean).join(' · ')
@@ -397,7 +401,7 @@ function TxRow({ tx }: { tx: EarningsTx }) {
         <span className="shrink-0 text-[15px] font-bold tabular-nums text-white">+{money(tx.net, locale)}</span>
       </button>
       {open ? (
-        <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 px-4 pb-3 text-[12.5px]">
+        <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1 px-4 pb-3 text-[12.5px] [&>dt]:whitespace-nowrap">
           <dt className="text-zinc-400">{t('earnings.gross', 'Gross')}</dt><dd className="text-right tabular-nums text-white">{money(tx.gross, locale)}</dd>
           {/* An affiliate payment has no fee or holder cut of its own; the fee
               it was cut from is shown below instead of two zero rows. */}
@@ -431,6 +435,16 @@ function TxRow({ tx }: { tx: EarningsTx }) {
           <dt className="text-zinc-400">{t('earnings.paidTo', 'Paid to')}</dt>
           <dd className="text-right text-white">{tx.paidTo === 'wallet' ? t('earnings.paidWallet', 'Your wallet') : t('earnings.paidBalance', 'Your Tokens balance')}</dd>
           <dt className="text-zinc-400">{t('earnings.reference', 'Reference')}</dt><dd className="truncate text-right font-mono text-[11px] text-zinc-300" title={tx.id}>{tx.id}</dd>
+          {link ? (
+            <>
+              <dt className="sr-only">{t('earnings.affPost', 'Post')}</dt>
+              <dd className="col-span-2">
+                <Link to={link.to} data-earning-view-post className="inline-flex min-h-[32px] items-center font-semibold text-white underline underline-offset-2">
+                  {link.kind === 'post' ? t('earnings.viewPost', 'View post') : t('earnings.viewSale', 'View fraction sale')}
+                </Link>
+              </dd>
+            </>
+          ) : null}
         </dl>
       ) : null}
     </li>
@@ -447,9 +461,44 @@ function filterLabel(t: TFunction, f: EarningFilter): string {
   return f === 'fractions' ? t('earnings.srcFractions', 'Fractions') : sourceLabel(t, f);
 }
 
-/** Payment count, then one line per category with a pie on the right (Requests: compact payments chart). */
+/** Filled slice from `from` to `to` (0-1, clockwise from 12) on a 42x42 box. */
+export function pieSlice(from: number, to: number): string {
+  // A full circle has no arc between its two ends, so it stops a hair short.
+  const end = Math.min(to, from + 0.9999);
+  const at = (f: number) => {
+    const a = 2 * Math.PI * f - Math.PI / 2;
+    return `${(21 + 20 * Math.cos(a)).toFixed(3)} ${(21 + 20 * Math.sin(a)).toFixed(3)}`;
+  };
+  return `M21 21L${at(from)}A20 20 0 ${end - from > 0.5 ? 1 : 0} 1 ${at(end)}Z`;
+}
+
+const BREAKDOWN_GRID = 'grid w-full grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1.1fr)] items-center gap-x-3 text-left';
+
+/** What the Fractions line is made of: sold fractions, and shares paid on the ones you hold. */
+function FractionsDetail({ sales, held }: { sales: { gross: number; count: number }; held: { gross: number; count: number } }) {
+  const { t, i18n } = useTranslation();
+  return (
+    <div className={cn(BREAKDOWN_GRID, 'gap-y-1.5 text-[12.5px]')} data-fractions-detail>
+      <span />
+      <span className="truncate text-zinc-400">{t('earnings.colPayments', 'Payments')}</span>
+      <span className="truncate text-zinc-400">{tokensWord()}</span>
+      {([[t('earnings.srcFractionSales', 'Fraction sales'), sales], [t('earnings.srcFractionShares', 'Fractions you hold'), held]] as const).map(([label, row]) => (
+        <Fragment key={label}>
+          <span className="text-white">{label}</span>
+          <span className="tabular-nums text-white">{formatCount(row.count)}</span>
+          <span className="truncate tabular-nums text-white">{money(row.gross, i18n.language)}</span>
+        </Fragment>
+      ))}
+    </div>
+  );
+}
+
+/** One line per category: how many payments and how much, in two left-aligned columns, beside a filled pie. */
 function Breakdown({ summary, onPick }: { summary: EarningsSummary; onPick: (f: EarningFilter) => void }) {
   const { t, i18n } = useTranslation();
+  const [detail, setDetail] = useState(false);
+  const fractionsRow = useRef<HTMLLIElement>(null);
+  const pressedWith = useRef('');
   const by = new Map(summary.sources.map((s) => [s.source, s]));
   const sum = (srcs: readonly EarningSource[]) => srcs.reduce((a, s) => ({ gross: a.gross + (by.get(s)?.gross ?? 0), count: a.count + (by.get(s)?.count ?? 0) }), { gross: 0, count: 0 });
   const rows = BREAKDOWN.map((f) => ({ id: f as EarningFilter | 'other', ...sum(filterSources(f)!) }));
@@ -458,48 +507,77 @@ function Breakdown({ summary, onPick }: { summary: EarningsSummary; onPick: (f: 
   if (other.gross > 0 || other.count > 0) rows.push({ id: 'other', ...other });
   const total = rows.reduce((a, r) => a + Math.max(0, r.gross), 0);
   const payments = rows.reduce((a, r) => a + r.count, 0);
-  // Donut slices as stroke dashes on one circle (r chosen so the circumference is 100).
   let start = 0;
-  const slices = total > 0 ? rows.map((r, i) => {
-    const pct = (Math.max(0, r.gross) / total) * 100;
-    const s = { pct, start, color: PIE[i] };
-    start += pct;
-    return s;
-  }) : [];
-  const fractionsLine = (by.get('fractionSales')?.gross ?? 0) > 0 && (by.get('fractionShares')?.gross ?? 0) > 0
-    ? t('earnings.fractionsSplit', { defaultValue: 'sales {{sales}} · held {{held}}', sales: money(by.get('fractionSales')!.gross, i18n.language), held: money(by.get('fractionShares')!.gross, i18n.language) })
-    : null;
+  const slices = rows.map((r) => {
+    const from = start;
+    if (total > 0) start += Math.max(0, r.gross) / total;
+    return { from, to: start };
+  });
+  const hover = (on: boolean) => (e: React.PointerEvent) => { if (e.pointerType === 'mouse') setDetail(on); };
   return (
-    <div className="flex items-start gap-4 px-4 pt-4" data-earnings-breakdown>
+    <div className="flex flex-col gap-4 px-4 pt-4 sm:flex-row sm:items-center sm:gap-6" data-earnings-breakdown>
       <div className="min-w-0 flex-1">
-        <p className="mb-1 text-[13px] font-semibold text-white">{t('earnings.txCount', { defaultValue: '{{n}} payments', n: formatCount(payments) })}</p>
+        <div className={cn(BREAKDOWN_GRID, 'min-h-[28px] text-[12px] font-semibold text-zinc-400')}>
+          <span />
+          <span className="truncate">{t('earnings.colPayments', 'Payments')}</span>
+          <span className="truncate">{tokensWord()}</span>
+        </div>
         <ul className="flex flex-col">
-          {rows.map((r, i) => (
-            <li key={r.id}>
-              <button
-                type="button"
-                disabled={r.id === 'other'}
-                onClick={() => r.id !== 'other' && onPick(r.id)}
-                className="flex min-h-[32px] w-full items-center gap-2 text-left text-[13px]"
-              >
-                <i className="block h-2.5 w-2.5 shrink-0 rounded-full" style={{ backgroundColor: PIE[i] }} />
-                <span className="min-w-0 flex-1 truncate text-white">
-                  {r.id === 'other' ? t('earnings.srcOther', 'Other') : filterLabel(t, r.id)}
-                  <span className="ml-1.5 text-zinc-400">{formatCount(r.count)}</span>
-                  {r.id === 'fractions' && fractionsLine ? <span className="ml-1.5 text-[11px] text-zinc-500">{fractionsLine}</span> : null}
-                </span>
-                <span className="shrink-0 tabular-nums text-white">{money(r.gross, i18n.language)}</span>
-              </button>
-            </li>
-          ))}
+          {rows.map((r, i) => {
+            const fractions = r.id === 'fractions' && r.count > 0;
+            const line = (
+              <li key={r.id} ref={fractions ? fractionsRow : undefined} onPointerEnter={fractions ? hover(true) : undefined} onPointerLeave={fractions ? hover(false) : undefined}>
+                <button
+                  type="button"
+                  disabled={r.id === 'other'}
+                  // A mouse sees the split on hover and clicks through to the list. A
+                  // finger or key has no hover, so there the row opens the split.
+                  onPointerDown={(e) => { pressedWith.current = e.pointerType; }}
+                  onClick={() => {
+                    const mouse = pressedWith.current === 'mouse';
+                    pressedWith.current = '';
+                    if (fractions && !mouse) setDetail((v) => !v);
+                    else if (r.id !== 'other') onPick(r.id);
+                  }}
+                  aria-expanded={fractions ? detail : undefined}
+                  className={cn(BREAKDOWN_GRID, 'min-h-[36px] text-[13px]')}
+                >
+                  <span className="flex min-w-0 items-center gap-2 text-white">
+                    <i className="block h-2.5 w-2.5 shrink-0 rounded-full" style={{ backgroundColor: PIE[i] }} />
+                    <span className="truncate">{r.id === 'other' ? t('earnings.srcOther', 'Other') : filterLabel(t, r.id)}</span>
+                    {fractions ? <Info className="h-3.5 w-3.5 shrink-0 text-zinc-400" aria-hidden /> : null}
+                  </span>
+                  <span className="tabular-nums text-white">{formatCount(r.count)}</span>
+                  <span className="truncate tabular-nums text-white">{money(r.gross, i18n.language)}</span>
+                </button>
+              </li>
+            );
+            if (!fractions) return line;
+            return (
+              <Popover key={r.id} open={detail} onOpenChange={setDetail}>
+                <PopoverAnchor asChild>{line}</PopoverAnchor>
+                <PopoverContent
+                  align="start"
+                  side="top"
+                  className="pointer-events-none w-[min(340px,calc(100vw-32px))] p-3"
+                  onOpenAutoFocus={(e) => e.preventDefault()}
+                  onPointerDownOutside={(e) => { if (fractionsRow.current?.contains(e.target as Node)) e.preventDefault(); }}
+                >
+                  <FractionsDetail sales={sum(['fractionSales'])} held={sum(['fractionShares'])} />
+                </PopoverContent>
+              </Popover>
+            );
+          })}
+          <li className={cn(BREAKDOWN_GRID, 'min-h-[36px] border-t border-white/10 text-[13px] font-semibold text-white')}>
+            <span className="truncate">{t('earnings.breakdownTotal', 'Total')}</span>
+            <span className="tabular-nums">{formatCount(payments)}</span>
+            <span className="truncate tabular-nums">{money(total, i18n.language)}</span>
+          </li>
         </ul>
       </div>
-      <svg viewBox="0 0 42 42" className="h-24 w-24 shrink-0 -rotate-90" role="img" aria-label={t('earnings.pieLabel', 'Share of earnings by category')}>
-        <circle cx="21" cy="21" r="15.9155" fill="none" stroke="rgba(255,255,255,0.1)" strokeWidth="7" />
-        {slices.map((s, i) => s.pct > 0 ? (
-          <circle key={i} cx="21" cy="21" r="15.9155" fill="none" stroke={s.color} strokeWidth="7"
-            strokeDasharray={`${s.pct} ${100 - s.pct}`} strokeDashoffset={-s.start} />
-        ) : null)}
+      <svg viewBox="0 0 42 42" className="h-32 w-32 shrink-0 self-center sm:h-36 sm:w-36" role="img" aria-label={t('earnings.pieLabel', 'Share of earnings by category')}>
+        <circle cx="21" cy="21" r="20" fill="rgba(255,255,255,0.1)" />
+        {slices.map((s, i) => s.to > s.from ? <path key={rows[i].id} d={pieSlice(s.from, s.to)} fill={PIE[i]} /> : null)}
       </svg>
     </div>
   );
@@ -531,9 +609,11 @@ function Transactions({ range, tz, source, setSource, summary }: { range: Earnin
             className="h-10 min-w-0 flex-1 rounded-[10px] border border-white/10 bg-white/5 px-3 text-[16px] text-white placeholder:text-zinc-500 focus:outline-none sm:text-[14px]"
           />
         </form>
-        <div className="-mx-4 overflow-x-auto px-4 pb-1">
+        {/* Every type stays in view: the row wraps instead of scrolling sideways. */}
+        <div className="pb-1">
           <PageTabs
             size="sm"
+            className="flex-wrap overflow-visible"
             value={source === 'fractionSales' || source === 'fractionShares' ? 'fractions' : source ?? 'all'}
             onChange={(id) => setSource(id === 'all' ? null : (id as EarningFilter))}
             tabs={[{ id: 'all', label: t('earnings.allSourcesShort', 'All') }, ...TX_FILTERS.map((f) => ({ id: f, label: filterLabel(t, f) }))]}

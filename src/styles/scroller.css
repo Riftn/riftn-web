@@ -339,6 +339,8 @@ html[data-theme="scroller"] [data-comment-sheet] button[type=submit]:enabled { b
 html[data-theme="scroller"] [data-slide-author] button > span:last-child { color: white; font-size: 16px; font-weight: 700; }
 html[data-theme="scroller"] [data-scroller-rail] svg:not([data-lucide]) { width: 26px; height: 26px; }
 html[data-theme="scroller"] [data-shorts-seek-slot] .origin-left { background-color: var(--scroller-accent); }
+/* The timeline is drawn on the video, so black and white keeps it white on Scroller Light too. */
+html[data-theme="scroller"][data-scroller-mono] [data-shorts-seek-slot] [data-shorts-scrubber] .bg-white { background-color: #fff !important; }
 @media (max-height: 650px) {
   html[data-theme="scroller"] [data-scroller-rail] { gap: 0; bottom: 42px; }
 }
@@ -393,7 +395,7 @@ html[data-theme="scroller"] [data-scroller-rail] > span > button {
 /* Keep the caption and the action rail in separate columns, even when expanded. */
 html[data-theme="scroller"] [data-scroller-stack] { padding-bottom: 14px; }
 html[data-theme="scroller"] [data-scroller-stack]:has([data-shorts-seek-slot]:not(:empty)) { padding-bottom: 0; }
-html[data-theme="scroller"] [data-scroller-stack]:has([data-shorts-seek-slot]:not(:empty)):has([data-shorts-playback]) { padding-bottom: env(safe-area-inset-bottom); }
+html[data-theme="scroller"] [data-scroller-stack]:has([data-shorts-seek-slot]:not(:empty)):has([data-shorts-playback]:not([data-scroller-no-row])) { padding-bottom: env(safe-area-inset-bottom); }
 html[data-theme="scroller"] [data-scroller-stack]:has([data-scroller-compact]) [data-scroller-caption] {
   margin-right: 64px;
   padding-right: 4px;
@@ -434,7 +436,7 @@ html[data-theme="scroller"] [data-scroller-compact] [data-scroller-save][aria-pr
   fill: currentColor;
 }
 html[data-theme="scroller"] [data-scroller-stack]:has([data-shorts-seek-slot]:not(:empty)) [data-scroller-compact] { bottom: 52px; }
-html[data-theme="scroller"] [data-scroller-stack]:has([data-shorts-seek-slot]:not(:empty)):has([data-shorts-playback]) [data-scroller-compact] { bottom: 96px; }
+html[data-theme="scroller"] [data-scroller-stack]:has([data-shorts-seek-slot]:not(:empty)):has([data-shorts-playback]:not([data-scroller-no-row])) [data-scroller-compact] { bottom: 96px; }
 html[data-theme="scroller"] [data-scroller-home] [data-shorts-player] { -webkit-touch-callout: none; }
 html[data-theme="scroller"] [data-scroller-home] [data-shorts-player] img { -webkit-user-drag: none; }
 html[data-theme="scroller"] [data-scroller-dock] :is([data-reel-text] > div.relative, [data-reel-article]) { padding-right: 72px; }
@@ -797,6 +799,7 @@ html[data-theme="scroller"][data-system-tone="light"] {
   --accent-foreground: 240 8% 5%;
   --scroller-panel: #f4f4f6;
   --scroller-raised: #eaeaed;
+  --search-fill-focus: #e4e4e9;
   --scroller-line: #e0e0e5;
   --scroller-ink: #0b0b0d;
   --scroller-ink-2: #4b4b53;

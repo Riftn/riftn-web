@@ -55,6 +55,11 @@ export default function ScrollerFeed({ showFilters }: { showFilters?: boolean })
   const [menu, setMenu] = useState(false);
   const openMenu = useCallback(() => setMenu(true), []);
   const onClose = useCallback(() => setMenu(false), []);
+  useEffect(() => {
+    const closeLive = () => setLiveOpen(false);
+    window.addEventListener('home-refresh', closeLive);
+    return () => window.removeEventListener('home-refresh', closeLive);
+  }, []);
   const previousFilters = useRef(showFilters);
   useEffect(() => {
     if (showFilters && !previousFilters.current) openMenu();
@@ -298,6 +303,14 @@ function ScrollerSource({ following, postType, select, menu, setMenu, openMenu, 
     setRound(n => n + 1);
     void feed.refetch();
   }, [slides, feed]);
+  // Home pressed while already here starts the feed again, like the pull.
+  const restart = useRef(pullRefresh);
+  restart.current = pullRefresh;
+  useEffect(() => {
+    const again = () => { onClose(); restart.current(); };
+    window.addEventListener('home-refresh', again);
+    return () => window.removeEventListener('home-refresh', again);
+  }, [onClose]);
   const { hasNextPage, isFetching, isError, fetchNextPage } = feed;
   useEffect(() => {
     if (!slides.length && hasNextPage && !isFetching && !isError) void fetchNextPage();

@@ -1687,7 +1687,10 @@
     "affOther": "Un pago de {{name}}",
     "srcFractions": "Fracciones",
     "srcOther": "Otros",
-    "fractionsSplit": "ventas {{sales}} · en tu poder {{held}}",
+    "colPayments": "Pagos",
+    "breakdownTotal": "Total",
+    "viewPost": "Ver publicación",
+    "viewSale": "Ver venta de fracciones",
     "pieLabel": "Reparto de ganancias por categoría",
     "srcBounties": "Recompensas de bounty",
     "srcStorage": "Nodo de almacenamiento",
@@ -9896,10 +9899,12 @@
         "low": "Suave",
         "high": "Fuerte"
       },
+      "micMusic": "Mantener la música y los graves en mi micro",
+      "micMusicHint": "Para tocar o cantar cerca del micro. Usa auriculares para que tus espectadores no oigan dos veces el sonido compartido.",
       "gateHint": "Silencia tu micro entre palabras para que el teclado y los ventiladores no se oigan.",
       "hearShared": "Escuchar la pestaña compartida en este ordenador",
-      "hearSharedHint": "Desactívalo para silenciar la pestaña en este ordenador mientras tus espectadores siguen oyéndola. Si ya estás compartiendo, vuelve a seleccionar la misma pestaña con el audio activado.",
-      "hearSharedFailed": "Selecciona una pestaña del navegador con el audio activado para cambiar la reproducción local."
+      "hearSharedLevelHint": "El control del juego también cambia el volumen de la pestaña para ti. Desactívalo para silenciarla aquí mientras tus espectadores siguen oyéndola.",
+      "gameViewersOnly": "Esto cambia lo que oyen los espectadores. Para cambiarlo para ti, usa el volumen de la aplicación que compartes."
     }
   },
   "liveStudio": {

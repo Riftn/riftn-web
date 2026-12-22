@@ -50,9 +50,9 @@ export const FractionListingCard = memo(function FractionListingCard({
   return (
     <button
       onClick={onClick}
-      className="text-left rounded-xl border border-white/10 bg-white/5 backdrop-blur-sm overflow-hidden hover:border-white/20 transition-colors group"
+      className="flex flex-col text-left rounded-xl border border-white/10 bg-white/5 backdrop-blur-sm overflow-hidden hover:border-white/20 transition-colors group"
     >
-      <div className="aspect-square bg-white/5 relative overflow-hidden">
+      <div className="aspect-square w-full bg-white/5 relative overflow-hidden">
         <FractionThumb
           tokenId={String(listing.token_id)}
           imageUrl={listing.post_image_url}
@@ -71,13 +71,13 @@ export const FractionListingCard = memo(function FractionListingCard({
           )}
         </div>
         {free && !isMine && (
-          <span data-on-media className="absolute top-2 right-2 text-[10px] font-semibold bg-emerald-500/90 text-white px-1.5 py-0.5 rounded">
+          <span data-on-media className="absolute top-2 right-2 text-[10px] font-semibold bg-black/70 text-white/90 px-1.5 py-0.5 rounded backdrop-blur-sm">
             {t('fractions.freeBadge')}
           </span>
         )}
       </div>
 
-      <div className="p-3 space-y-1">
+      <div className="w-full p-3 space-y-1">
         <h3 className="text-sm font-medium text-white truncate">
           {listing.post_title?.trim() || t('fractions.postNumber', { id: listing.token_id })}
         </h3>

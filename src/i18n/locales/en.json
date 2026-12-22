@@ -1687,7 +1687,10 @@
     "affOther": "A payment by {{name}}",
     "srcFractions": "Fractions",
     "srcOther": "Other",
-    "fractionsSplit": "sales {{sales}} · held {{held}}",
+    "colPayments": "Payments",
+    "breakdownTotal": "Total",
+    "viewPost": "View post",
+    "viewSale": "View fraction sale",
     "pieLabel": "Share of earnings by category",
     "srcBounties": "Bounties",
     "srcStorage": "Storage node",
@@ -9553,7 +9556,7 @@
     "createDescription": "Choose what you want to create: a livestream, a story, or a post.",
     "goLive": "Go Live",
     "goLiveDescription": "Choose between starting a video livestream or an audio stage.",
-    "addStory": "Add Story",
+    "addStory": "Add a story",
     "uploading": "Uploading...",
     "createPost": "Create Post",
     "video": "Video",
@@ -9894,10 +9897,12 @@
         "low": "Light",
         "high": "Strong"
       },
+      "micMusic": "Keep music and bass in my mic",
+      "micMusicHint": "For playing or singing music near your mic. Use headphones, so viewers don't hear shared sound twice.",
       "gateHint": "Silences your mic between words so keyboard clicks and fans stay off stream.",
       "hearShared": "Hear shared tab on this computer",
-      "hearSharedHint": "Turn off to silence the tab on this computer while viewers still hear it. If you’re already sharing, select the same tab again with tab audio enabled.",
-      "hearSharedFailed": "Select a browser tab with tab audio enabled to change local playback."
+      "hearSharedLevelHint": "The game slider also changes how loud the tab is for you. Turn this off to silence it here while viewers still hear it.",
+      "gameViewersOnly": "This changes what viewers hear. To change it for yourself, use the volume in the app you are sharing."
     }
   },
   "liveStudio": {

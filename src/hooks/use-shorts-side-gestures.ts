@@ -14,7 +14,7 @@
  * hold owns the finger.
  */
 import { useCallback, useEffect, useRef, useState, type RefObject } from 'react';
-import { HOLD_BASE_RATE, REWIND_TICK_MS, SEEK_JUMP_SECONDS, heldRate, seekSideAt } from '@/lib/video-hold-gestures';
+import { HOLD_BASE_RATE, REWIND_TICK_MS, SEEK_JUMP_SECONDS, heldRate, inSideZone, seekSideAt } from '@/lib/video-hold-gestures';
 
 /** Same timings as useTapGestures, so both halves of the frame feel alike. */
 const TAP_WINDOW_MS = 360;
@@ -136,7 +136,9 @@ export function useShortsSideGestures(
       return;
     }
     const rect = event.currentTarget.getBoundingClientRect();
-    const side = isMediaControl(event.target) ? 0 : seekSideAt(event.clientX - rect.left, rect.width);
+    // A wide clip is a short strip, so its sides work from top to bottom.
+    const reachable = rect.width >= rect.height || inSideZone(event.clientY - rect.top, rect.height);
+    const side = !reachable || isMediaControl(event.target) ? 0 : seekSideAt(event.clientX - rect.left, rect.width);
     toCentre.current = side === 0;
     if (side === 0) { centre.onPointerDown(event); return; }
     origin.current = { x: event.clientX, y: event.clientY, id: event.pointerId, side };

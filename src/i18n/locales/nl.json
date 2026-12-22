@@ -1687,7 +1687,10 @@
     "affOther": "Een betaling van {{name}}",
     "srcFractions": "Fracties",
     "srcOther": "Overig",
-    "fractionsSplit": "verkocht {{sales}} · in bezit {{held}}",
+    "colPayments": "Betalingen",
+    "breakdownTotal": "Totaal",
+    "viewPost": "Bericht bekijken",
+    "viewSale": "Fractieverkoop bekijken",
     "pieLabel": "Verdeling van inkomsten per categorie",
     "srcBounties": "Bounties",
     "srcStorage": "Opslagnode",
@@ -10085,10 +10088,12 @@
         "low": "Licht",
         "high": "Sterk"
       },
+      "micMusic": "Muziek en bas in mijn microfoon behouden",
+      "micMusicHint": "Voor muziek of zang dicht bij je microfoon. Gebruik een koptelefoon, zodat kijkers gedeeld geluid niet dubbel horen.",
       "gateHint": "Dempt je microfoon tussen woorden, zodat toetsenbord en ventilatoren niet te horen zijn.",
       "hearShared": "Gedeeld tabblad horen op deze computer",
-      "hearSharedHint": "Schakel dit uit om het tabblad op deze computer te dempen terwijl kijkers het blijven horen. Deel je al? Selecteer hetzelfde tabblad opnieuw met tabbladaudio ingeschakeld.",
-      "hearSharedFailed": "Selecteer een browsertabblad met tabbladaudio ingeschakeld om het lokale afspelen te wijzigen."
+      "hearSharedLevelHint": "De schuif voor de game verandert ook hoe hard het tabblad voor jou klinkt. Schakel dit uit om het hier te dempen terwijl kijkers het blijven horen.",
+      "gameViewersOnly": "Dit verandert wat kijkers horen. Gebruik voor jezelf het volume in de app die je deelt."
     }
   },
   "liveStudio": {

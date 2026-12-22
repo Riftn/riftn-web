@@ -14,6 +14,8 @@ export interface DisplayPacerStats {
   repeats: number;
   avgWriteMs: number;
   maxWriteMs: number;
+  /** True when the studio layer was being drawn over the picture. */
+  mixed?: boolean;
 }
 
 let latestStats: DisplayPacerStats | null = null;
@@ -21,6 +23,11 @@ let latestStats: DisplayPacerStats | null = null;
 /** The running screen share's pump reading, or null when none is running. */
 export function displayPacerStats(): DisplayPacerStats | null {
   return latestStats;
+}
+
+/** The studio mixer takes over the reading while it feeds the sender. */
+export function setDisplayPacerStats(stats: DisplayPacerStats | null): void {
+  latestStats = stats;
 }
 
 export interface DisplayFramePacer {

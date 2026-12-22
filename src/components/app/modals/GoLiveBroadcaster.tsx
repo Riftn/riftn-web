@@ -50,13 +50,11 @@ import {
   displaySurfaceOf,
   hearSharedAudioLocally,
   isSharedTabAudioSuppressed,
-  liveSharedTabAudio,
   requestDisplayCapture,
-  requestSharedTabCapture,
-  setHearSharedAudioLocally,
   tuneDisplayAudio,
   tuneDisplayTrack,
 } from '@/lib/livepeer/display-capture';
+import { createSharedAudioMonitor } from '@/lib/livepeer/shared-audio-monitor';
 import {
   composeCameraBubble,
   BUBBLE_CORNERS,
@@ -320,6 +318,25 @@ const RAW_AUDIO_CONSTRAINTS: MediaTrackConstraints = {
   autoGainControl: false,
   channelCount: { ideal: 2 },
 };
+
+const MIC_MUSIC_KEY = 'riftn.live.micMusic';
+
+/**
+ * "Keep music and bass". Speech processing removes nearly everything under
+ * 60 Hz and treats a song in the room as background noise, so a creator
+ * playing or singing music needs the microphone untouched.
+ */
+function micKeepsMusic(): boolean {
+  try {
+    return window.localStorage.getItem(MIC_MUSIC_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+function micConstraints(): MediaTrackConstraints {
+  return micKeepsMusic() ? RAW_AUDIO_CONSTRAINTS : AUDIO_CONSTRAINTS;
+}
 
 function isLineLevelInput(track: MediaStreamTrack): boolean {
   return LINE_LEVEL_INPUT.test(track.label ?? '');
@@ -591,7 +608,7 @@ export function GoLiveBroadcaster({
   const [desk, setDesk] = useState<AudioDesk | null>(null);
   const [deskState, setDeskState] = useState<DeskState>(loadDeskState);
   const [hearSharedTab, setHearSharedTab] = useState(hearSharedAudioLocally);
-  const [changingSharedTabMonitor, setChangingSharedTabMonitor] = useState(false);
+  const [sharedAudioMonitor] = useState(createSharedAudioMonitor);
   const [activeScene, setActiveScene] = useState<SceneId | null>(null);
   const [sceneBusy, setSceneBusy] = useState(false);
   const [sceneCustoms, setSceneCustoms] = useState<Partial<Record<SceneId, SceneCustom>>>(loadSceneCustoms);
@@ -902,12 +919,13 @@ export function GoLiveBroadcaster({
     cardStreamRef.current?.getTracks().forEach((t) => t.stop());
     cardStreamRef.current = null;
     systemAudioRef.current = null;
+    sharedAudioMonitor.setTrack(null);
     audioMixRef.current?.track.stop();
     void audioMixRef.current?.ctx.close().catch(() => undefined);
     audioMixRef.current = null;
     deskRef.current?.close();
     deskRef.current = null;
-  }, [releaseWakeLock, releaseBubble, releaseLook, cleanupVoice, guestMixer, program]);
+  }, [releaseWakeLock, releaseBubble, releaseLook, cleanupVoice, guestMixer, program, sharedAudioMonitor]);
 
   /**
    * Captures the mic and runs it through the voice-effect graph. What comes
@@ -925,7 +943,7 @@ export function GoLiveBroadcaster({
       let raw = existing ?? null;
       if (!raw) {
         try {
-          raw = await navigator.mediaDevices.getUserMedia({ audio: AUDIO_CONSTRAINTS });
+          raw = await navigator.mediaDevices.getUserMedia({ audio: micConstraints() });
         } catch (error) {
           logger.warn('Microphone unavailable; broadcasting without it', error);
           return null;
@@ -980,6 +998,7 @@ export function GoLiveBroadcaster({
     // Remembered so a voice-effect switch, which produces a brand-new mic
     // track, can rebuild the same mix without being handed the share again.
     systemAudioRef.current = systemTrack;
+    sharedAudioMonitor.setTrack(systemTrack);
 
     // With the desk, the published track never changes: only its inputs do.
     const deskNow = deskRef.current;
@@ -1010,7 +1029,7 @@ export function GoLiveBroadcaster({
       previous.track.stop();
       void previous.ctx.close().catch(() => undefined);
     }
-  }, []);
+  }, [sharedAudioMonitor]);
 
   /**
    * Puts `track` on air and into the preview, retiring what it replaces.
@@ -1271,8 +1290,8 @@ export function GoLiveBroadcaster({
   const releaseScreenCapture = useCallback(() => {
     screenStreamRef.current?.getTracks().forEach((t) => t.stop());
     screenStreamRef.current = null;
-    setHearSharedTab(hearSharedAudioLocally());
-  }, []);
+    sharedAudioMonitor.setTrack(null);
+  }, [sharedAudioMonitor]);
 
   /**
    * Back to the webcam. Also the landing point for the browser's own "Stop
@@ -1395,8 +1414,6 @@ export function GoLiveBroadcaster({
       screenStreamRef.current = display;
       watchForShareStop(track);
       await applySystemAudio(display.getAudioTracks()[0] ?? null);
-      const tabAudio = liveSharedTabAudio(display);
-      if (tabAudio) setHearSharedTab(!isSharedTabAudioSuppressed(tabAudio));
 
       setMirror(false);
       setVideoOn(true);
@@ -1412,72 +1429,9 @@ export function GoLiveBroadcaster({
     }
   }, [canShareScreen, swapVideoTrack, applySystemAudio, watchForShareStop, releaseLook]);
 
-  const changeSharedTabMonitor = async (hear: boolean) => {
-    if (videoSwapRef.current) return;
-    const previous = screenStreamRef.current;
-    if (!previous || !liveSharedTabAudio(previous)) {
-      setHearSharedAudioLocally(hear);
-      setHearSharedTab(hear);
-      return;
-    }
-
-    videoSwapRef.current = true;
-    setChangingSharedTabMonitor(true);
-
-    let replacement: MediaStream | null = null;
-    let bubble: CameraBubble | null = null;
-    try {
-      replacement = await requestSharedTabCapture(SCREEN_CONSTRAINTS, hear);
-      const track = replacement.getVideoTracks()[0];
-      const audio = replacement.getAudioTracks()[0];
-      const previousBubble = bubbleRef.current;
-      const camera = bubbleCameraRef.current;
-      const previousVideo = previousBubble?.track ?? previous.getVideoTracks()[0];
-      if (previousBubble && camera) {
-        bubble = await composeCameraBubble({ screen: track, camera, corner: bubbleCorner });
-      }
-      const currentDesk = deskRef.current;
-      if (screenStreamRef.current !== previous || !currentDesk) return;
-      if (!liveSharedTabAudio(replacement)) throw new Error('The replacement tab share ended');
-      if (!(await swapVideoTrack(bubble?.track ?? track, false))) return;
-
-      // Keep the original capture live until the new game input is connected
-      // to the same published mixer output.
-      if (screenStreamRef.current !== previous) return;
-      try {
-        if (!liveSharedTabAudio(replacement)) throw new Error('The replacement tab share ended');
-        currentDesk.setInput('game', audio);
-      } catch (error) {
-        await swapVideoTrack(previousVideo, false);
-        throw error;
-      }
-      systemAudioRef.current = audio;
-      screenStreamRef.current = replacement;
-      watchForShareStop(track);
-      if (bubble) {
-        previousBubble?.stop();
-        bubbleRef.current = bubble;
-        bubble = null;
-      }
-      replacement = null;
-      previous.getTracks().forEach((oldTrack) => oldTrack.stop());
-      setHearSharedAudioLocally(hear);
-      setHearSharedTab(hear);
-    } catch (error) {
-      if ((error as DOMException | null)?.name !== 'NotAllowedError') {
-        logger.warn('Could not change shared tab monitoring', error);
-        toast.error(t('studioDeck.audio.hearSharedFailed'));
-      }
-    } finally {
-      bubble?.stop();
-      replacement?.getTracks().forEach((track) => track.stop());
-      videoSwapRef.current = false;
-      setChangingSharedTabMonitor(false);
-      // The creator can stop the old share from the browser while the picker is open.
-      if (screenStreamRef.current?.getVideoTracks()[0]?.readyState === 'ended') {
-        void stopScreenShare();
-      }
-    }
+  const changeSharedTabMonitor = (hear: boolean) => {
+    sharedAudioMonitor.setHear(hear);
+    setHearSharedTab(hear);
   };
 
   /**
@@ -1596,8 +1550,7 @@ export function GoLiveBroadcaster({
           // capture card, not the camera default, to stay smooth for viewers.
           videoEncodingRef.current = encodingForTrack(screenTrack);
           systemAudio = handed?.getAudioTracks()[0] ?? null;
-          const tabAudio = liveSharedTabAudio(handed);
-          if (tabAudio) setHearSharedTab(!isSharedTabAudioSuppressed(tabAudio));
+          sharedAudioMonitor.setTrack(systemAudio);
           // A denied mic must not sink a screen share — the tab's own audio is
           // often the whole point. The camera path has no such fallback.
           micTrack = micEnabled ? await acquireMic() : null;
@@ -1623,7 +1576,7 @@ export function GoLiveBroadcaster({
           if (card.choice.micId) {
             const mic = await navigator.mediaDevices
               .getUserMedia({
-                audio: { ...AUDIO_CONSTRAINTS, deviceId: { exact: card.choice.micId } },
+                audio: { ...micConstraints(), deviceId: { exact: card.choice.micId } },
               })
               .catch((error) => {
                 logger.warn('Picked microphone unavailable; streaming the card alone', error);
@@ -1648,7 +1601,7 @@ export function GoLiveBroadcaster({
           if (handed) handed.getTracks().forEach((t) => t.stop());
           const capture = await navigator.mediaDevices.getUserMedia({
             video: cameraEnabled ? { ...cameraConstraints(), facingMode } : false,
-            audio: micEnabled ? AUDIO_CONSTRAINTS : false,
+            audio: micEnabled ? micConstraints() : false,
           });
           if (cancelled) {
             capture.getTracks().forEach((t) => t.stop());
@@ -2258,6 +2211,51 @@ export function GoLiveBroadcaster({
     }
   };
 
+  /** Swaps the microphone between speech processing and untouched sound, live. */
+  const [micMusic, setMicMusic] = useState(micKeepsMusic);
+  const changeMicMusic = async (on: boolean) => {
+    if (switchingEffect) return;
+    try {
+      window.localStorage.setItem(MIC_MUSIC_KEY, on ? '1' : '0');
+    } catch {
+      /* private mode: the choice lasts for this broadcast */
+    }
+    setMicMusic(on);
+    const current = rawMicStreamRef.current;
+    if (!current) return;
+    setSwitchingEffect(true);
+    try {
+      const deviceId = current.getAudioTracks()[0]?.getSettings?.().deviceId;
+      const next = await navigator.mediaDevices.getUserMedia({
+        audio: {
+          ...(on ? RAW_AUDIO_CONSTRAINTS : AUDIO_CONSTRAINTS),
+          ...(deviceId ? { deviceId: { exact: deviceId } } : {}),
+        },
+      });
+      // The broadcast may have ended while the microphone was reopening.
+      if (rawMicStreamRef.current !== current) {
+        next.getTracks().forEach((track) => track.stop());
+        return;
+      }
+      next.getAudioTracks().forEach((track) => { track.enabled = micOn; });
+      cleanupVoice();
+      setEffect('none');
+      micTrackRef.current = await acquireMic(next);
+      await applySystemAudio(systemAudioRef.current);
+      current.getTracks().forEach((track) => track.stop());
+    } catch (error) {
+      logger.warn('Could not change how the microphone sounds', error);
+      setMicMusic(!on);
+      try {
+        window.localStorage.setItem(MIC_MUSIC_KEY, on ? '0' : '1');
+      } catch {
+        /* private mode */
+      }
+    } finally {
+      setSwitchingEffect(false);
+    }
+  };
+
   /**
    * Soundboard clips ride the published track — see SoundboardPanel. Without a
    * graph (mic denied, or the fallback to the bare capture) injectSound is a
@@ -2402,6 +2400,16 @@ export function GoLiveBroadcaster({
     deskRef.current?.setGate(gate);
     updateDesk((s) => ({ ...s, gate }));
   };
+
+  // The noise gate would chop a song up between its notes.
+  useEffect(() => {
+    desk?.setGate(micMusic ? 'off' : deskState.gate);
+  }, [desk, micMusic, deskState.gate]);
+
+  // The creator hears a shared tab at the level viewers get.
+  useEffect(() => {
+    sharedAudioMonitor.setLevel(deskState.volume.game, deskState.muted.game);
+  }, [sharedAudioMonitor, deskState.volume.game, deskState.muted.game]);
 
   const studioSources = useStudioSources(program, desk, onAir);
 
@@ -3137,8 +3145,11 @@ export function GoLiveBroadcaster({
             onVolume={setChannelVolume}
             onMute={setChannelMuted}
             onGate={setGate}
+            micMusic={micMusic}
+            changingMic={switchingEffect}
+            onMicMusic={changeMicMusic}
             hearSharedTab={hearSharedTab}
-            changingSharedTabMonitor={changingSharedTabMonitor}
+            sharedTabPlaysHere={!!systemAudioRef.current && isSharedTabAudioSuppressed(systemAudioRef.current)}
             onHearSharedTab={changeSharedTabMonitor}
           />
         </div>

@@ -61,10 +61,10 @@ export const SHARED_AUDIO_CONSTRAINTS: MediaTrackConstraints = {
 };
 
 /**
- * "Hear shared sound on this computer". Turned off, a shared tab keeps
- * sending its sound to viewers but goes quiet on the creator's own speakers
- * (Chromium's suppressLocalAudioPlayback), so they can listen to something
- * else in another tab. Muting the tab itself would silence the live too.
+ * "Hear shared sound on this computer". A shared tab is captured with its own
+ * speakers off (Chromium's suppressLocalAudioPlayback) and played back by
+ * shared-audio-monitor, so the creator can lower it or turn it off here.
+ * Muting the tab itself would silence the live too.
  */
 const HEAR_SHARED_KEY = 'riftn.live.hearSharedAudio';
 
@@ -93,9 +93,9 @@ export function setHearSharedAudioLocally(hear: boolean): void {
   }
 }
 
-function sharedAudioConstraints(hear: boolean): MediaTrackConstraints {
+function sharedAudioConstraints(quiet: boolean): MediaTrackConstraints {
   if (!canSilenceSharedAudioLocally()) return SHARED_AUDIO_CONSTRAINTS;
-  return { ...SHARED_AUDIO_CONSTRAINTS, suppressLocalAudioPlayback: !hear } as MediaTrackConstraints;
+  return { ...SHARED_AUDIO_CONSTRAINTS, suppressLocalAudioPlayback: quiet } as MediaTrackConstraints;
 }
 
 export function liveSharedTabAudio(stream: MediaStream | null): MediaStreamTrack | null {
@@ -108,19 +108,6 @@ export function liveSharedTabAudio(stream: MediaStream | null): MediaStreamTrack
 export function isSharedTabAudioSuppressed(audio: MediaStreamTrack): boolean {
   const settings: MediaTrackSettings & { suppressLocalAudioPlayback?: boolean } = audio.getSettings();
   return settings.suppressLocalAudioPlayback === true;
-}
-
-/** Chromium selects local playout when the picker opens. Re-select with audio
- * before handing anything back to the publisher. */
-export async function requestSharedTabCapture(
-  video: MediaTrackConstraints,
-  hear: boolean
-): Promise<MediaStream> {
-  const stream = await requestDisplayCapture(video, hear);
-  const audio = liveSharedTabAudio(stream);
-  if (audio && isSharedTabAudioSuppressed(audio) === !hear) return stream;
-  stream.getTracks().forEach((track) => track.stop());
-  throw new Error('The selected tab did not provide audio with the requested local playback');
 }
 
 /** Web Audio destinations create fresh tracks without their inputs' music hint. */
@@ -139,7 +126,6 @@ export function tuneDisplayAudio(track: MediaStreamTrack | null | undefined, mus
  */
 export async function requestDisplayCapture(
   video: MediaTrackConstraints,
-  tabHear?: boolean,
   /**
    * `preferCurrentTab`: the arcade streams the game in this very tab, so the
    * picker offers it first (Chrome shows a one-step "share this tab" prompt)
@@ -161,8 +147,10 @@ export async function requestDisplayCapture(
   }
 
   const options = {
-    video: tabHear === undefined ? video : { ...video, displaySurface: 'browser' as const },
-    audio: sharedAudioConstraints(tabHear ?? hearSharedAudioLocally()),
+    video,
+    // A game shares this very tab: its sound must keep playing here, and
+    // playing a copy of it in the same tab would echo into the live.
+    audio: sharedAudioConstraints(!extra?.preferCurrentTab),
     // Sharing the Riftn tab itself only shows the stream inside the stream,
     // except from a game, where this tab IS the picture.
     selfBrowserSurface: extra?.preferCurrentTab ? ('include' as const) : ('exclude' as const),
@@ -170,9 +158,7 @@ export async function requestDisplayCapture(
     // Lets the creator switch to another tab from Chrome's sharing bar
     // without ending the share.
     surfaceSwitching: 'include' as const,
-    ...(tabHear === undefined
-      ? { systemAudio: 'include' as const }
-      : { systemAudio: 'exclude' as const, windowAudio: 'exclude' as const, monitorTypeSurfaces: 'exclude' as const }),
+    systemAudio: 'include' as const,
     ...(controller ? { controller } : {}),
   };
 
@@ -181,7 +167,6 @@ export async function requestDisplayCapture(
     stream = await navigator.mediaDevices.getDisplayMedia(options);
   } catch (error) {
     // A browser that rejects the sound settings still gets its share.
-    if (tabHear !== undefined) throw error;
     if ((error as { name?: string } | null)?.name !== 'OverconstrainedError' && !(error instanceof TypeError)) throw error;
     stream = await navigator.mediaDevices.getDisplayMedia({ ...options, audio: true });
   }
