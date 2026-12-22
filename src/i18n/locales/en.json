@@ -16697,6 +16697,17 @@
     "reminderLater": "Not now"
   },
   "copy": {
+    "eaa20eb0c2e7": "Reconnecting to the stage…",
+    "4c5e15d0a7c0": "You're back on the stage",
+    "2aa5f8816f35": "Lost connection to the stage",
+    "075d9c33fd43": "Join again when you're back online.",
+    "a2e794ed2ce7": "The host moved you back to the audience",
+    "aa8ca1cc3aa2": "Voice effect: {{value1}}",
+    "34d4b3d82d04": "Couldn't bring them up. They may have left the stage.",
+    "27093551e5bd": "Couldn't decline that request. Try again.",
+    "f75e1d21aee8": "Couldn't remove that speaker. Try again.",
+    "44337551f194": "Remove {{value1}} from the speakers",
+    "a2d285b35287": "Decline",
     "923ae97019ab": "Paste a post link or post number",
     "85a0861a7075": "We couldn't find that post",
     "75f65d2210fe": "That post isn't minted as an NFT yet",

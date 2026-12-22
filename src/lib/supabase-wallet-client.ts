@@ -113,3 +113,31 @@ export function endStageOnExit(
     /* noop */
   }
 }
+
+/**
+ * Give a stage seat back as the page goes away.
+ *
+ * A listener who closes the tab never runs the ordinary leave, so their seat
+ * stayed taken and the room kept counting them until the stage ended. Same
+ * keepalive PATCH as [[endStageOnExit]], and best-effort for the same reason.
+ */
+export function leaveStageSeatOnExit(spaceId: string, walletAddress: string) {
+  try {
+    const wallet = walletAddress.toLowerCase();
+    const query = `space_id=eq.${encodeURIComponent(spaceId)}&wallet_address=ilike.${encodeURIComponent(wallet)}&left_at=is.null`;
+    void fetch(`${SUPABASE_URL}/rest/v1/space_participants?${query}`, {
+      method: 'PATCH',
+      keepalive: true,
+      headers: {
+        apikey: SUPABASE_PUBLISHABLE_KEY,
+        Authorization: `Bearer ${SUPABASE_PUBLISHABLE_KEY}`,
+        'Content-Type': 'application/json',
+        Prefer: 'return=minimal',
+        'x-wallet-address': wallet,
+      },
+      body: JSON.stringify({ left_at: new Date().toISOString() }),
+    }).catch(() => { /* the page is leaving; there is nobody left to tell */ });
+  } catch {
+    /* noop */
+  }
+}

@@ -263,10 +263,13 @@ export function RealtimeChatPanel({
   const scrollToBottom = useCallback(() => {
     requestAnimationFrame(() => {
       requestAnimationFrame(() => {
-        // `nearest`, not `end`: this panel is nested inside taller scrollers
-        // (the Stages drawer), and `end` walks up the ancestor chain and drags
-        // the whole room down to reach it.
-        bottomRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        // Move the list itself, never scrollIntoView: this panel is nested
+        // inside taller scrollers (the Stages drawer), and scrollIntoView
+        // walks up the ancestor chain and drags the whole room down with it,
+        // on open and again on every new message.
+        const list = scrollRef.current;
+        if (list) list.scrollTo({ top: list.scrollHeight, behavior: 'smooth' });
+        else bottomRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       });
     });
   }, []);

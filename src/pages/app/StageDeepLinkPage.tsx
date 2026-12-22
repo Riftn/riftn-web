@@ -35,7 +35,7 @@ import { useTranslation as _useCopy } from 'react-i18next';
 import { BrandIcon, ThemedIcon } from '@/components/app/war/WarHudIcon';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link, useParams, useNavigate } from 'react-router-dom';
+import { Link, useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { format, formatDistanceToNowStrict } from 'date-fns';
 import { CalendarPlus, Loader2, BellRing, Headphones, Square, Clock, PictureInPicture2, FileText } from "lucide-react";
@@ -79,6 +79,7 @@ import {
   closeStagePopout,
   popOutStageRecording,
   seekStageRecording,
+  seekStageRecordingToTime,
   stopStageRecording,
   toggleStageRecording,
   useStagePlayback,
@@ -105,6 +106,13 @@ export default function StageDeepLinkPage() {
   } = useStage();
   const { isAuthenticated, walletAddress, openLoginModal } = useAuth();
   const joinedRef = useRef(false);
+  // A link copied from a transcript line carries the moment it points at
+  // (?t=<seconds>). The first press of play starts there, once.
+  const [searchParams] = useSearchParams();
+  const linkedSecond = useRef<number | null>((() => {
+    const raw = Number(searchParams.get('t'));
+    return Number.isFinite(raw) && raw > 0 ? raw : null;
+  })());
   const [starting, setStarting] = useState(false);
 
   const { data: stage, isLoading } = useQuery({
@@ -289,7 +297,7 @@ export default function StageDeepLinkPage() {
 
   if (isScheduled && stage) {
     return (
-      <div data-glass-page className="min-h-screen bg-black p-4">
+      <div data-glass-page className="min-h-screen bg-black p-4 max-lg:pb-[calc(96px+env(safe-area-inset-bottom))]">
         <SEOHead
           title={_copy("copy.11dfcc380023", { defaultValue: "{{value1}}: Upcoming Stage on Riftn", value1: stage.title })}
           description={
@@ -383,7 +391,7 @@ export default function StageDeepLinkPage() {
                 </Button>
               ) : (
                 <button
-                  onClick={() => navigate('/app')}
+                  onClick={() => openLoginModal()}
                   className="flex-1 px-4 py-2.5 rounded-xl bg-white text-black hover:bg-white/90 text-sm font-medium transition-colors"
                 >
                   {t('stages.logInToGetNotified')}
@@ -450,7 +458,7 @@ export default function StageDeepLinkPage() {
         : null;
 
     return (
-      <div data-glass-page className="min-h-screen bg-black p-4">
+      <div data-glass-page className="min-h-screen bg-black p-4 max-lg:pb-[calc(96px+env(safe-area-inset-bottom))]">
         <SEOHead
           title={_copy("copy.52b73dabadb9", { defaultValue: "{{value1}}: Stage on Riftn", value1: stage.title })}
           description={
@@ -530,7 +538,12 @@ export default function StageDeepLinkPage() {
                     corner player, which no longer appears on its own. */}
                 <div className="flex items-center gap-3 mt-5">
                   <button
-                    onClick={() => toggleStageRecording(stage)}
+                    onClick={() => {
+                      const from = linkedSecond.current;
+                      linkedSecond.current = null;
+                      if (from !== null && !isPlaying) seekStageRecordingToTime(stage, from);
+                      else toggleStageRecording(stage);
+                    }}
                     aria-label={isPlaying ? t('stages.pauseRecording') : t('stages.playRecording')}
                     className="shrink-0 w-11 h-11 rounded-xl bg-white text-black hover:bg-white/90 flex items-center justify-center transition-colors"
                   >
@@ -580,8 +593,10 @@ export default function StageDeepLinkPage() {
                   </button>
                 </div>
 
-                <div className="flex gap-2 mt-4">
-                  <StageRecordingLanguage space={stage} />
+                {/* On a phone the language picker takes its own line: beside
+                    Transcript and Share it had room for "Origi…" and no more. */}
+                <div className="flex flex-wrap gap-2 mt-4">
+                  <StageRecordingLanguage space={stage} className="max-sm:basis-full" />
                   <button
                     onClick={() => setTranscriptOpen(true)}
                     className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-sm font-medium transition-colors"
@@ -658,7 +673,7 @@ export default function StageDeepLinkPage() {
     const inRoom = Math.max(1, (stage.speaker_count || 1) + (stage.listener_count || 0));
 
     return (
-      <div data-glass-page className="min-h-screen bg-black p-4">
+      <div data-glass-page className="min-h-screen bg-black p-4 max-lg:pb-[calc(96px+env(safe-area-inset-bottom))]">
         <SEOHead
           title={_copy("copy.82d0da87f78c", { defaultValue: "{{value1}}: Live on Riftn", value1: stage.title })}
           description={
@@ -784,7 +799,7 @@ export default function StageDeepLinkPage() {
             )}
 
             <button
-              onClick={() => navigate('/app')}
+              onClick={() => openLoginModal()}
               className="w-full mt-3 px-4 py-2 rounded-xl text-zinc-400 hover:text-white text-xs transition-colors"
             >{_copy("copy.206245cb4b8e", { defaultValue: "Log in to take the mic" })}</button>
           </div>

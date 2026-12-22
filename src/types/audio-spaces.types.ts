@@ -64,6 +64,8 @@ export interface AgoraTokenResponse {
   appId: string;
   channel: string;
   uid: number;
+  /** Lets this client ask for another token for the seat it already holds. */
+  uidProof?: string;
 }
 
 export interface CreateSpacePayload {
