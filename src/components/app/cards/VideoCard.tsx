@@ -2896,6 +2896,7 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, inlineP
       <div 
         ref={containerRef}
         data-wide-rails-frame={wideRails || undefined}
+        data-ambient-bleed={(wideAmbient && !fillPreview && !isFullscreen) || undefined}
         data-video-volume-frame={desktopVideo || undefined}
         tabIndex={0}
         data-feed-preview={(phoneFeedFrame && !tabletPortrait) || undefined}
