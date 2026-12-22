@@ -8489,6 +8489,30 @@ export type Database = {
           },
         ]
       }
+      stage_host_heartbeats: {
+        Row: {
+          seen_at: string
+          space_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          seen_at?: string
+          space_id: string
+        }
+        Update: {
+          seen_at?: string
+          space_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "stage_host_heartbeats_space_id_fkey"
+            columns: ["space_id"]
+            isOneToOne: true
+            referencedRelation: "audio_spaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       stage_reminders: {
         Row: {
           created_at: string
@@ -9136,6 +9160,31 @@ export type Database = {
           sender_address?: string
           token_id?: string | null
           tx_hash?: string
+        }
+        Relationships: []
+      }
+      token_entry_checks: {
+        Row: {
+          kind: string
+          request_id: number | null
+          requested_at: string
+          target_id: string
+          wallet: string
+        }
+        ComputedFields: never
+        Insert: {
+          kind: string
+          request_id?: number | null
+          requested_at?: string
+          target_id: string
+          wallet: string
+        }
+        Update: {
+          kind?: string
+          request_id?: number | null
+          requested_at?: string
+          target_id?: string
+          wallet?: string
         }
         Relationships: []
       }
@@ -12326,6 +12375,7 @@ export type Database = {
         Returns: undefined
       }
       editor_cloud_wallet: { Args: Record<PropertyKey, never>; Returns: string }
+      end_hostless_stages: { Args: Record<PropertyKey, never>; Returns: number }
       end_inactive_stages: { Args: Record<PropertyKey, never>; Returns: number }
       erase_account_app_data: {
         Args: { p_user_id?: string; p_wallet: string }
@@ -12797,6 +12847,10 @@ export type Database = {
         Args: { p_enabled: boolean }
         Returns: boolean
       }
+      set_stage_chat_reaction: {
+        Args: { p_emoji: string; p_message_id: string; p_on: boolean }
+        Returns: Json
+      }
       social_credit_add: {
         Args: {
           p_chain: string
@@ -12851,10 +12905,16 @@ export type Database = {
       }
       tick_agent_lives: { Args: Record<PropertyKey, never>; Returns: undefined }
       tick_agent_tasks: { Args: Record<PropertyKey, never>; Returns: undefined }
+      token_entry_confirm: {
+        Args: { p_kind: string; p_target: string }
+        Returns: Json
+      }
+      token_entry_ready: { Args: Record<PropertyKey, never>; Returns: boolean }
       touch_post_translation: {
         Args: { p_target_lang: string; p_text_hash: string }
         Returns: undefined
       }
+      touch_stage_host: { Args: { space_id: string }; Returns: boolean }
       touch_stage_speech: { Args: { space_id: string }; Returns: boolean }
       track_post_link_copy: {
         Args: { p_actor: string; p_token_id: number; p_wallet?: string }
