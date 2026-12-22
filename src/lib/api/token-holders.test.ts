@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from 'vitest';
-import { getTokenHolders } from './token-holders';
+import { getAllOwners, getTokenHolders } from './token-holders';
 
 const client = vi.hoisted(() => ({
   getBlockNumber: vi.fn(),
@@ -52,4 +52,20 @@ it('drops the original owner after two claims exhaust the supply', async () => {
     { address: first, balance: 600, percentage: 60 },
     { address: second, balance: 400, percentage: 40 },
   ]);
+});
+
+it('lists owners older than the transfer scan from the chain index', async () => {
+  const [older, recent] = ['d', 'e'].map(c => '0x' + c.repeat(40));
+  vi.stubGlobal('localStorage', { getItem: () => null, setItem: () => undefined });
+  const fetchOwners = vi.fn()
+    .mockResolvedValueOnce({ ok: true, json: async () => ({ owners: [older], pageKey: 'next' }) })
+    .mockResolvedValueOnce({ ok: true, json: async () => ({ owners: [recent], pageKey: null }) });
+  vi.stubGlobal('fetch', fetchOwners);
+  expect(await getAllOwners('https://base-mainnet.g.alchemy.com/v2/key', '0xc', 42)).toEqual([older, recent]);
+  expect(fetchOwners.mock.calls[0][0]).toBe('https://base-mainnet.g.alchemy.com/nft/v3/key/getOwnersForNFT?contractAddress=0xc&tokenId=42');
+
+  // Part of a list is not a list: the caller scans transfers instead.
+  fetchOwners.mockReset().mockResolvedValueOnce({ ok: true, json: async () => ({ owners: [older], pageKey: 'next' }) }).mockResolvedValueOnce({ ok: false });
+  expect(await getAllOwners('https://base-mainnet.g.alchemy.com/v2/key', '0xc', 42)).toBeNull();
+  expect(await getAllOwners('https://mainnet.base.org', '0xc', 42)).toBeNull();
 });

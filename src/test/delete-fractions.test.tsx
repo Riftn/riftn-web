@@ -76,6 +76,14 @@ describe('deleteFractions', () => {
     expect(h.steps).toEqual([]);
   });
 
+  it('burns just the ones held when a part is fine', async () => {
+    h.balance = 40;
+    await deleteFractions(ME, post, true);
+    expect(h.steps).toEqual(['unlist', 'burn 40 of 77 on 8453']);
+    h.balance = 0;
+    await expect(deleteFractions(ME, post, true)).rejects.toMatchObject({ problem: 'not-all' });
+  });
+
   it('only offers it for a post held whole', async () => {
     expect(await wholePostOf(ME, '77')).toEqual(post);
     h.balance = 999;

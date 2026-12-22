@@ -82,14 +82,13 @@ export default function FractionsMarket({ controlSlot, searchSlot, onOpenNft }: 
       />
       {view === 'browse' ? (
         <>
-          <div className="flex items-center gap-3">
-            <ChipRow>
-              {sorts.map(([id, label]) => (
-                <MarketChip key={id} on={sort === id} onClick={() => setSort(id)}>{label}</MarketChip>
-              ))}
-            </ChipRow>
-            {searchSlot ? null : <div className="ml-auto hidden w-72 shrink-0 lg:block">{searchBox}</div>}
-          </div>
+          {/* Its own row, edge to edge: beside the sorts it cut the last one off. */}
+          {searchSlot ? null : <div className="hidden lg:block">{searchBox}</div>}
+          <ChipRow>
+            {sorts.map(([id, label]) => (
+              <MarketChip key={id} on={sort === id} onClick={() => setSort(id)}>{label}</MarketChip>
+            ))}
+          </ChipRow>
           <ChainChips chains={CHAIN_ORDER} labels={CHAIN_LABEL} value={chains} onChange={setChains} />
         </>
       ) : null}

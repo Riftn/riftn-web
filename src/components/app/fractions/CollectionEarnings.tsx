@@ -167,11 +167,11 @@ export function FractionEarnings() {
   return (
     <div data-fraction-earnings className="space-y-6 lg:grid lg:grid-cols-2 lg:gap-8 lg:space-y-0">
       <section>
-        <p className="text-[12px] text-zinc-400">
-          {since
-            ? t('fractions.earnKeptSince', { date: new Date(since).toLocaleDateString(locale, { day: 'numeric', month: 'long', year: 'numeric' }), defaultValue: 'Kept since {{date}}' })
-            : t('fractions.earnKept', { defaultValue: 'Kept so far' })}
-        </p>
+        {since ? (
+          <p className="text-[12px] text-zinc-400">
+            {t('stores.since', { date: new Date(since).toLocaleDateString(locale, { day: 'numeric', month: 'long', year: 'numeric' }), defaultValue: 'Since {{date}}' })}
+          </p>
+        ) : null}
         <p className="mb-3 mt-0.5 flex items-center gap-1.5 text-[28px] font-bold leading-tight tabular-nums text-white">
           {kept < 0 ? `−${money(-kept, locale)}` : money(kept, locale)} <DhbCoin className="h-7 w-7" />
         </p>

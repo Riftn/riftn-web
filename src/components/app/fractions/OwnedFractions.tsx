@@ -27,6 +27,7 @@ import { formatCount } from '@/lib/format-count';
 import { cardKey } from '@/lib/hidden-cards';
 import { filterOwned, type OwnedFilter } from '@/lib/owned-fractions';
 import { cn } from '@/lib/utils';
+import { BulkDeleteDrawer } from './BulkDeleteDrawer';
 import { BulkSellDrawer } from './BulkSellDrawer';
 import { DeleteFractionsDrawer } from './DeleteFractionsDrawer';
 import { FractionPostNumber } from './FractionPostNumber';
@@ -195,6 +196,7 @@ export function OwnedFractions({ wallet, positions, deletedPosts = [], listings,
   /** Null = not selecting. */
   const [picked, setPicked] = useState<Set<string> | null>(null);
   const [selling, setSelling] = useState(false);
+  const [removing, setRemoving] = useState(false);
   const { hidden, setHidden, saving } = useHiddenCards(wallet);
   const { data: earners } = useQuery({
     queryKey: ['earning-posts', wallet?.toLowerCase()],
@@ -291,12 +293,32 @@ export function OwnedFractions({ wallet, positions, deletedPosts = [], listings,
           <button type="button" data-owned-bulk-sell disabled={!chosen.length} onClick={() => setSelling(true)} className={BAR_BUTTON}>
             <Tag />{t('fractions.sell')}
           </button>
+          <button
+            type="button"
+            data-owned-bulk-delete
+            disabled={!chosen.length}
+            onClick={() => setRemoving(true)}
+            aria-label={t('fractions.delFractions', { defaultValue: 'Delete fractions' })}
+            title={t('fractions.delFractions', { defaultValue: 'Delete fractions' })}
+            className={BAR_BUTTON}
+          >
+            <Trash2 />
+          </button>
           <button type="button" onClick={() => setPicked(null)} aria-label={t('fractions.cancel')} className={BAR_BUTTON}>
             <X />
           </button>
         </div>
       )}
       {wallet ? <DeleteFractionsDrawer wallet={wallet} position={deleting} onClose={() => setDeleting(null)} /> : null}
+      {wallet ? (
+        <BulkDeleteDrawer
+          wallet={wallet}
+          open={removing}
+          onOpenChange={setRemoving}
+          positions={chosen}
+          onDone={() => { setRemoving(false); setPicked(null); }}
+        />
+      ) : null}
       <BulkSellDrawer
         open={selling}
         onOpenChange={setSelling}

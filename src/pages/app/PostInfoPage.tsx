@@ -801,7 +801,6 @@ export default function PostInfoPage() {
             <div className="flex items-center justify-between mb-3">
               <h2 className="text-sm font-medium text-white/60">{t('postInfo.fractionOwnership')}</h2>
               <div className="flex items-center gap-3">
-                <span className="text-xs font-mono text-white/40">{t('postInfo.total', { count: editionSupply })}</span>
                 <button
                   type="button"
                   onClick={() => setHistoryOpen(true)}
@@ -824,8 +823,8 @@ export default function PostInfoPage() {
                   <span className="sr-only" role="status">{t('postInfo.loading')}</span>
                 ) : holders.length > 0 ? (
                   <>
-                    {coverage < 100 && '≥ '}{t('postInfo.owner', { count: holders.length })}
-                    {coverage < 100 && ` · ${coverage}%`}
+                    {/* The count is only shown when every fraction is accounted for. */}
+                    {coverage < 100 ? `${coverage}%` : t('postInfo.owner', { count: holders.length })}
                   </>
                 ) : t('postInfo.unavailable')}
               </span>
