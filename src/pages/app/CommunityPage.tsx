@@ -22,7 +22,7 @@ import { useCommunityAbilities, isEffectivelyActive, isActivelyBanned } from '@/
 import { CommunityManageSheet } from '@/components/app/communities/manage/CommunityManageSheet';
 import { holderGateOf, holderGateMessage, runHolderCheck } from '@/hooks/use-holder-gate';
 import { publicRoom } from '@/lib/community-sessions';
-import { communityKindOf, entryPriceOf, isPublicChatCommunity, payCommunityEntry } from '@/lib/community-kinds';
+import { communityKindOf, entryPriceOf, entryStatus, isPublicChatCommunity, payCommunityEntry } from '@/lib/community-kinds';
 import { adminErrorMessage } from '@/hooks/use-community-admin';
 import { CommunityHeader } from '@/components/app/communities/CommunityHeader';
 import { CommunityTopBar } from '@/components/app/communities/CommunityTopBar';
@@ -36,6 +36,8 @@ import { CommunityChat } from '@/components/app/communities/CommunityChat';
 import { PublicChat } from '@/components/app/chat/PublicChat';
 import { CommunityEvents } from '@/components/app/communities/CommunityEvents';
 import { CommunityTabEmptyState, type CommunityTab } from '@/components/app/communities/CommunityTabEmptyState';
+import { TokenEntryDrawer } from '@/components/app/token-entry/TokenEntryDrawer';
+import { useAppTokensConfig } from '@/hooks/use-app-tokens';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
 import { SEOHead } from '@/components/SEOHead';
@@ -98,6 +100,9 @@ export default function CommunityPage() {
   const membershipLoading = isMembershipLoading(membershipQuery);
   const joinMutation = useJoinCommunity();
   const [checkingHolder, setCheckingHolder] = useState(false);
+  const [payingEntry, setPayingEntry] = useState(false);
+  const { data: tokensConfig } = useAppTokensConfig(!!community && entryPriceOf(community) > 0);
+  const entryWithTokens = tokensConfig?.enabled === true && tokensConfig.markets === true;
   const leaveMutation = useLeaveCommunity();
 
   // Membership resolves through the same helper the permission mirror uses, so
@@ -195,15 +200,22 @@ export default function CommunityPage() {
       const join = () => joinMutation.mutate({ communityId: community.id, isPrivate: community.is_private });
       // Holder groups: the database reads the wallet's balance first, and only
       // a passing read lets the membership row in.
-      const holderThenJoin = async () => {
-        if (!gate || abilities.isOwner) { join(); return; }
+      const holderThenJoin = async (then: () => void = join) => {
+        if (!gate || abilities.isOwner) { then(); return; }
         const result = await runHolderCheck(community.id, walletAddress)
           .catch(() => ({ status: 'failed' as const }));
-        if (result.status === 'open' || ('eligible' in result && result.eligible)) join();
+        if (result.status === 'open' || ('eligible' in result && result.eligible)) then();
         else toast.error(holderGateMessage(result, gate));
       };
       setCheckingHolder(true);
       (async () => {
+        // From the Tokens balance: anything that would keep them out is checked
+        // first, then one sheet asks for the yes.
+        if (price > 0 && entryWithTokens) {
+          const already = await entryStatus(community.id, walletAddress).catch(() => null);
+          await holderThenJoin(already?.status === 'paid' || already?.status === 'free' ? join : () => setPayingEntry(true));
+          return;
+        }
         // Paid entry: tokens go straight to the owner, and the database reads
         // the transfer off the chain before it lets the member in.
         if (price > 0) {
@@ -414,6 +426,17 @@ export default function CommunityPage() {
         onOpenEvents={() => activateTab('events')}
         onOpenMembers={() => activateTab('members')}
       />
+      )}
+      {entryWithTokens && (
+        <TokenEntryDrawer
+          open={payingEntry}
+          onOpenChange={setPayingEntry}
+          kind="community"
+          id={community.id}
+          name={community.name}
+          price={entryPriceOf(community)}
+          onPaid={() => joinMutation.mutate({ communityId: community.id, isPrivate: community.is_private })}
+        />
       )}
     </div>
   );

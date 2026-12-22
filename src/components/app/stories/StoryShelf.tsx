@@ -181,7 +181,11 @@ function VisibleStoryShelf({ dismissed, todayHidden, showCreateAboveActivity }: 
 
   const addMoment = () => (isAuthenticated ? openCreator() : openLoginModal());
 
-  const showMe = storiesEnabled && isAuthenticated && !!(pending || ownWatchable);
+  // While you are on air your tile is your live, like everybody else sees it;
+  // your Moments stay behind it in the viewer.
+  const me = (walletAddress ?? '').toLowerCase();
+  const onAir = !!me && eligibleLive.some(item => (item.wallet || '').toLowerCase() === me);
+  const showMe = storiesEnabled && isAuthenticated && !!(pending || (ownWatchable && !onAir));
   // On air first, then the rest newest first (owner 2026-12-22).
   // One tile per person (owner rule): a live or stage first, then a game
   // lobby, then Moments, then the newest other activity. Your own tile counts
@@ -270,7 +274,7 @@ function VisibleStoryShelf({ dismissed, todayHidden, showCreateAboveActivity }: 
       if (!people.has(key)) people.set(key, { author, stories: [], activity: [] });
       return people.get(key)!;
     };
-    if (showMe && ownWatchable) Object.assign(person(ownWatchable.author), { stories: ownWatchable.items, base: ownWatchable });
+    if (storiesEnabled && isAuthenticated && ownWatchable) Object.assign(person(ownWatchable.author), { stories: ownWatchable.items, base: ownWatchable });
     for (const entry of storiesEnabled ? others : []) Object.assign(person(entry.author), { stories: entry.items, base: entry });
     for (const item of eligibleLive) {
       if (!item.wallet) continue;

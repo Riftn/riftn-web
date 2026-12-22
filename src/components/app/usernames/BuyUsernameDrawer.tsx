@@ -14,13 +14,15 @@ import { tokenLabel } from '@/lib/token-label';
  * every open — a listing can sit in the grid for days and the seller can
  * reprice it. Nothing here computes an amount.
  *
- * There is no network picker. The payment goes out on whichever chain the
- * buyer's DHB is actually sitting on, Base first, so the drawer only reports
- * which one that is — still worth saying out loud before somebody spends, but
+ * With in-app Tokens on, the price comes out of the balance and is held until
+ * the name has moved. Otherwise there is no network picker: the payment goes
+ * out on whichever chain the buyer's coins are actually sitting on, Base first,
+ * so the drawer only reports which one that is — still worth saying out loud before somebody spends, but
  * not a decision to hand them.
  */
 
 import { useEffect, useRef, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from '@/components/ui/drawer';
 import { Button } from '@/components/ui/button';
@@ -33,6 +35,8 @@ import dehubCoin from '@/assets/dehub-coin.png';
 import { ShareEntityDrawer } from '@/components/app/ShareEntityDrawer';
 import { useAuth } from '@/contexts/AuthContext';
 import { useBuyUsername } from '@/hooks/use-username-market';
+import { TokenPayRows } from '@/components/app/token-entry/TokenPayRows';
+import { useTokenCheckout } from '@/hooks/use-token-checkout';
 import { usePayChain } from '@/hooks/use-pay-chain';
 import { SUPPORTED_CHAINS } from '@/components/app/ChainSelector';
 import type { UsernameListing, UsernameQuote } from '@/lib/api/dehub/username-market';
@@ -47,13 +51,15 @@ export function BuyUsernameDrawer({ listing, open, onClose }: Props) {
   const { t: _copy } = _useCopy();
   const { t } = useTranslation();
   const { walletAddress, isAuthenticated, openLoginModal } = useAuth();
-  const { getQuote, buy, stage } = useBuyUsername();
+  const navigate = useNavigate();
+  const [quote, setQuote] = useState<UsernameQuote | null>(null);
+  const tokenPay = useTokenCheckout(quote?.priceDhb ?? 0, open, 'markets');
+  const { getQuote, buy, stage } = useBuyUsername(tokenPay.on);
   const paying = useRef(false);
   paying.current = buy.isPending;
-  const [quote, setQuote] = useState<UsernameQuote | null>(null);
   const [quoteError, setQuoteError] = useState<string | null>(null);
   const [shareOpen, setShareOpen] = useState(false);
-  const payChain = usePayChain(quote?.priceDhb, quote?.chains.map(c => c.chainId));
+  const payChain = usePayChain(tokenPay.on ? null : quote?.priceDhb, quote?.chains.map(c => c.chainId));
 
   const isOwn = !!walletAddress && walletAddress.toLowerCase() === listing?.seller.address.toLowerCase();
   const listingId = listing?.id;
@@ -88,8 +94,15 @@ export function BuyUsernameDrawer({ listing, open, onClose }: Props) {
   const busy = stage === 'quoting' || stage === 'paying' || stage === 'confirming';
   const payChainMeta = SUPPORTED_CHAINS.find(c => c.id === payChain?.chainId);
 
+  // The tokens page takes cards, bank and crypto.
+  const buyTokens = () => {
+    onClose();
+    navigate('/app/buy');
+  };
+
   const handleBuy = async () => {
     if (!isAuthenticated) return openLoginModal();
+    if (tokenPay.short) return buyTokens();
     if (!quote) return;
     const fresh = await getQuote.mutateAsync(quote.listingId).catch((err: Error) => { setQuoteError(err.message); return null; });
     if (!fresh) return;
@@ -127,7 +140,7 @@ export function BuyUsernameDrawer({ listing, open, onClose }: Props) {
               <p className="text-xs text-zinc-500 mt-1 flex items-center gap-1">
                 <img src={dehubCoin} alt={tokenLabel()} className="w-4 h-4" />
                 {(quote?.priceDhb ?? listing.priceDhb).toLocaleString(undefined, { maximumFractionDigits: 6 })}
-                {' · '}{t('usernames.tokensPaidToSeller', 'Paid directly to the seller')}
+                {!tokenPay.on && <>{' · '}{t('usernames.tokensPaidToSeller', 'Paid directly to the seller')}</>}
               </p>
             </div>
 
@@ -153,6 +166,15 @@ export function BuyUsernameDrawer({ listing, open, onClose }: Props) {
                 </div>
                 <p className="text-[11px] text-zinc-500 mt-2">{t('usernames.postsStayWithYou')}</p>
               </div>
+            )}
+
+            {tokenPay.on && quote && !isOwn && (
+              <TokenPayRows
+                label={t('subscriptions.youPayNow')}
+                cost={quote.priceDhb}
+                balance={tokenPay.balance}
+                note={tokenPay.short ? t('appTokens.errorInsufficient') : t('tokenHold.username')}
+              />
             )}
 
             {/* Network — reported, not chosen. */}
@@ -187,17 +209,27 @@ export function BuyUsernameDrawer({ listing, open, onClose }: Props) {
                     ? t('usernames.confirmingOnChain')
                     : !isAuthenticated
                       ? t('usernames.signInToBuy')
-                      : t('usernames.buyHandle', { handle: listing.username })}
+                      : tokenPay.short
+                        ? t('badgeShowcase.buyTokens')
+                        : t('usernames.buyHandle', { handle: listing.username })}
               </Button>
               <Button variant="outline" size="icon" onClick={() => setShareOpen(true)} disabled={busy}>
                 <Share2 className="w-4 h-4" />
               </Button>
             </div>
 
-            <p className="text-[11px] text-zinc-500 flex items-start gap-1.5">
-              <ShieldCheck className="w-3.5 h-3.5 shrink-0 mt-px" />
-              {t('usernames.transferGuarantee')}
-            </p>
+            {tokenPay.on && !tokenPay.short && !isOwn && (
+              <Button variant="ghost" className="w-full text-zinc-300 hover:text-white" disabled={busy} onClick={buyTokens}>
+                {t('agents.fee.otherCurrencies')}
+              </Button>
+            )}
+
+            {!tokenPay.on && (
+              <p className="text-[11px] text-zinc-500 flex items-start gap-1.5">
+                <ShieldCheck className="w-3.5 h-3.5 shrink-0 mt-px" />
+                {t('usernames.transferGuarantee')}
+              </p>
+            )}
           </div>
         </DrawerContent>
       </Drawer>

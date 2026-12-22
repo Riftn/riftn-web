@@ -35,6 +35,7 @@ import { createLogger } from '@/lib/logger';
 import { translateCopy as _translateCopy } from '@/i18n/copy';
 import {
   browseAccounts,
+  buyAccountWithTokens,
   cancelAccountListing,
   checkReceiveAddress,
   claimAccount,
@@ -46,6 +47,10 @@ import {
   type AccountQuote,
   type BrowseAccountsResult,
 } from '@/lib/api/dehub/account-market';
+
+import { APP_TOKENS_QUERY_KEY } from '@/hooks/use-app-tokens';
+import { tokenPayError } from '@/hooks/use-subscriptions';
+import { buyWithTokens } from '@/lib/token-purchase';
 
 const logger = createLogger('AccountMarket');
 
@@ -192,7 +197,7 @@ export type BuyAccountStage = 'idle' | 'quoting' | 'paying' | 'confirming' | 'do
  * a failure while quoting has cost them nothing, and a failure while
  * confirming has already cost them the account's price.
  */
-export function useBuyAccount() {
+export function useBuyAccount(withTokens = false) {
   const { t: _copy } = _useCopy();
   const qc = useQueryClient();
   const { refreshUser } = useAuth();
@@ -218,6 +223,11 @@ export function useBuyAccount() {
       /** Omitted only when the paying wallet is itself vacant (`selfReceivable`). */
       receiveAddress?: string;
     }) => {
+      if (withTokens) {
+        setStage('confirming');
+        return buyWithTokens(`account:${quote.listingId}:${receiveAddress ?? 'self'}`, key =>
+          buyAccountWithTokens({ listingId: quote.listingId, price: quote.priceDhb, receiveAddress, key }));
+      }
       // Imported at call time: this hook is reachable from a cached page, and
       // scripts/check-entry-bundle.mjs fails the build if wagmi lands in the
       // entry chunk.
@@ -266,6 +276,7 @@ export function useBuyAccount() {
       // identity just changed wholesale — refresh it and drop every
       // profile-shaped cache with it. Harmless when delivery went elsewhere.
       await refreshUser().catch(() => {});
+      qc.invalidateQueries({ queryKey: [APP_TOKENS_QUERY_KEY] });
       qc.invalidateQueries({ queryKey: ['account-market-browse'] });
       qc.invalidateQueries({ queryKey: ['account-market-mine'] });
       qc.invalidateQueries({ queryKey: ['user'] });
@@ -274,7 +285,8 @@ export function useBuyAccount() {
     },
     onError: (err: Error) => {
       setStage('idle');
-      toast.error(err.message, { duration: 12000 });
+      if (withTokens) void qc.invalidateQueries({ queryKey: [APP_TOKENS_QUERY_KEY] });
+      toast.error(tokenPayError(err) ?? err.message, { duration: 12000 });
     },
   });
 
