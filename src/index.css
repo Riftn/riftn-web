@@ -6141,10 +6141,11 @@ handled separately in the render loops (the WebGL theme backgrounds already gate
 on prefers-reduced-motion). Placed last so it wins the cascade over equal-
 specificity animation declarations above.
 */
+/* The yearly wrap up is left out: it is a film someone chose to open, and a still one reads as broken. */
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
+  *:not(:where([data-year-page], [data-year-page] *)),
+  *:not(:where([data-year-page], [data-year-page] *))::before,
+  *:not(:where([data-year-page], [data-year-page] *))::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;

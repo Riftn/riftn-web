@@ -34,13 +34,10 @@ function Face({ src, ...rest }: { src: string | null } & React.HTMLAttributes<HT
   return src ? <img src={src} alt="" draggable={false} {...rest} /> : <i {...rest} />;
 }
 
-const calm = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
-
 /** Runs from 0 to 1 once, after `wait`. */
 function useRun(length: number, wait = 0) {
-  const [p, setP] = useState(() => (calm() ? 1 : 0));
+  const [p, setP] = useState(0);
   useEffect(() => {
-    if (calm()) return setP(1);
     let frame = 0;
     const from = performance.now() + wait;
     const step = (now: number) => {

@@ -1982,7 +1982,6 @@ html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-sv-page]:has([data-ye
 @keyframes year-turn { from { transform: perspective(700px) translateY(5px) rotateY(-24deg); } to { transform: perspective(700px) translateY(-9px) rotateY(24deg); } }
 @keyframes year-sway { from { transform: perspective(900px) rotateY(-5deg) rotateX(2deg); } to { transform: perspective(900px) rotateY(5deg) translateY(-6px); } }
 @media (max-height: 700px) { [data-year-page] [data-sv-activity-body] { gap: 12px; } [data-year-rows] > div { min-height: 48px; } }
-@media (prefers-reduced-motion: reduce) { [data-year-page] * { animation: none !important; } }
 
 /* Themes that recolour icons or drop filters on dark surfaces must not reach these two. */
 html:not(#_):not(#_):not(#_) [data-sv-cta]:not([data-sv-cta-second]) :is(svg, svg *) { color: #111114 !important; }
