@@ -70,8 +70,9 @@
   display: none !important;
 }
 
-/* Wide photos in Shorts letterbox on plain white in light themes (black otherwise). */
-:is(html[data-theme="light"], html[data-system-tone="light"]) :is([data-shorts-photo-slide], [data-shorts-clean-slide]) {
+/* Wide photos in Shorts letterbox on plain white in light themes (black otherwise).
+   Videos stay on black: their names, counts and buttons are white. */
+:is(html[data-theme="light"], html[data-system-tone="light"]) [data-shorts-photo-slide] {
   background-color: #fff;
 }
 
