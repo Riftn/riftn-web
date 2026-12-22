@@ -20,13 +20,13 @@ function tile(sheet: Storyboard, seconds: number) {
   };
 }
 
-export default function WatchChapters({ video, player }: { video: VideoItem; player: HTMLVideoElement }) {
+export default function WatchChapters({ video, player, auto = true }: { video: VideoItem; player: HTMLVideoElement; auto?: boolean }) {
   const { t } = useTranslation();
   const { transcript } = useVideoTranscript(Number(video.id));
   const duration = player.duration;
   const chapters = useMemo(() => watchChapters(
-    video.description ?? '', transcript?.status === 'ready' ? transcript.chapters : [], duration,
-  ), [video.description, transcript, duration]);
+    video.description ?? '', auto && transcript?.status === 'ready' ? transcript.chapters : [], duration,
+  ), [video.description, transcript, duration, auto]);
   const second = useVideoSecond(player);
   if (!chapters.length) return null;
   return (

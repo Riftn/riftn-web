@@ -12,6 +12,7 @@ import { getShowOnline, mergeShowOnline } from '@/lib/online-presence';
 import { getShowLastSeen, mergeShowLastSeen } from '@/lib/last-seen';
 import { getShowListening, mergeShowListening } from '@/lib/now-playing';
 import { BOOKS_ROW_VISIBILITY_KEY, STREAMER_LEVEL_VISIBILITY_KEY, booksRowShown, streamerLevelShown } from '@/lib/profile-cards';
+import { AUTO_CHAPTERS_KEY, autoChaptersShown } from '@/lib/watch-chapters';
 import { COLLECTED_VISIBILITY_KEY, collectedIsPublic } from '@/lib/market/collected';
 import { translateCopy as _translateCopy } from '@/i18n/copy';
 import { DEFAULT_LICENSE_KEY, getDefaultLicense, type PostLicense } from '@/lib/post-license';
@@ -135,6 +136,7 @@ export function usePrivacySettings({ refreshOnMount = true } = {}) {
       show_collected?: boolean;
       show_streamer_level?: boolean;
       show_books?: boolean;
+      auto_chapters?: boolean;
     }) => {
       let listUpdates: Record<string, string> = {};
       if (!walletAddress) throw new Error(_translateCopy("copy.76d1efbeed2d", { defaultValue: "Not authenticated" }));
@@ -227,6 +229,9 @@ export function usePrivacySettings({ refreshOnMount = true } = {}) {
         const existingCustoms = (customs ?? {}) as Record<string, string>;
         mergedCustoms = { ...existingCustoms, ...customsUpdates };
       }
+      if (updates.auto_chapters !== undefined) {
+        mergedCustoms = { ...(mergedCustoms ?? (customs as Record<string, string>)), [AUTO_CHAPTERS_KEY]: updates.auto_chapters ? 'shown' : 'hidden' };
+      }
       if (updates.ai_scraping !== undefined) {
         mergedCustoms = mergeAiScrapingPreference(mergedCustoms ?? (customs as Record<string, string>), updates.ai_scraping);
       }
@@ -280,6 +285,7 @@ export function usePrivacySettings({ refreshOnMount = true } = {}) {
     show_collected?: boolean;
     show_streamer_level?: boolean;
     show_books?: boolean;
+    auto_chapters?: boolean;
   }) => {
     updateMutation.mutate(updates);
   };
@@ -302,6 +308,7 @@ export function usePrivacySettings({ refreshOnMount = true } = {}) {
     showCollected: collectedIsPublic(customs as Record<string, unknown> | undefined),
     showStreamerLevel: streamerLevelShown(customs as Record<string, unknown> | undefined),
     showBooks: booksRowShown(customs),
+    autoChapters: autoChaptersShown(customs),
     defaultPostVisibility: (customs?.defaultPostVisibility as 'public' | 'private') ?? 'public',
     defaultLicense: getDefaultLicense(customs as Record<string, unknown> | undefined),
     defaultProfileTab: parseDefaultProfileTab(customs?.defaultProfileTab),

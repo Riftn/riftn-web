@@ -1,5 +1,16 @@
 import { commentTime } from './video-comment-time';
 
+/**
+ * A creator's switch for the chapters Riftn works out from speech. Public
+ * `customs`, same key on web and the app; absent = shown. Times the creator
+ * wrote in the caption always show.
+ */
+export const AUTO_CHAPTERS_KEY = 'autoChapters';
+
+export function autoChaptersShown(customs: unknown): boolean {
+  return (customs as Record<string, unknown> | null | undefined)?.[AUTO_CHAPTERS_KEY] !== 'hidden';
+}
+
 type Chapter = { start: number; title: string };
 
 export function watchChapters(description: string, chapters: readonly Chapter[], duration: number): Chapter[] {

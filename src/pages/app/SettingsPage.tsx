@@ -120,7 +120,7 @@ import { useKidsMode } from '@/hooks/use-kids-mode';
 import { CallAccessSetting } from '@/components/app/settings/CallAccessSetting';
 import { RingtoneSetting } from '@/components/app/settings/RingtoneSetting';
 import { KidsModeDrawer } from '@/components/app/settings/KidsModeDrawer';
-import { Baby, BookOpen, Heart, RectangleHorizontal, ThumbsDown, UserCheck, Hash, PawPrint, Images, CreativeCommons, Phone, BellRing } from 'lucide-react';
+import { Baby, BookOpen, Heart, ListTree, RectangleHorizontal, ThumbsDown, UserCheck, Hash, PawPrint, Images, CreativeCommons, Phone, BellRing } from 'lucide-react';
 import { CC_LICENSE_NAMES, POST_LICENSES, type PostLicense } from '@/lib/post-license';
 import { useShortsPhotos } from '@/lib/shorts-photos-pref';
 import { getMyPet, saveMyPet } from '@/lib/api/dehub/stream-pet';
@@ -2016,7 +2016,7 @@ function ActivityPrivacyToggle() {
 function PrivacySettings() {
   const { t: _copy } = _useCopy();
   const { t } = useTranslation();
-  const { showFollowersList, showFollowingList, hideFollowerCounts, isPrivate, hideBadgeAndBalance, defaultPostVisibility, defaultLicense, aiScraping, showOnline, showLastSeen, showListening, showDislikes, showLikes, showCollected, showStreamerLevel, showBooks, updateSettings, isUpdating, isLoading } = usePrivacySettings();
+  const { showFollowersList, showFollowingList, hideFollowerCounts, isPrivate, hideBadgeAndBalance, defaultPostVisibility, defaultLicense, aiScraping, showOnline, showLastSeen, showListening, showDislikes, showLikes, showCollected, showStreamerLevel, showBooks, autoChapters, updateSettings, isUpdating, isLoading } = usePrivacySettings();
   const { option: walletUnlockInterval, setOption: setWalletUnlockInterval } = useWalletUnlockInterval();
   const [isUpdatingVisibility, setIsUpdatingVisibility] = useState(false);
   const { user } = useAuthContext();
@@ -2208,6 +2208,15 @@ function PrivacySettings() {
             description={t('settings.showListeningDesc')}
             defaultChecked={showListening}
             onCheckedChange={(checked) => updateSettings({ show_listening: checked })}
+            disabled={isUpdating || isLoading}
+          />
+          <SettingToggle
+            icon={ListTree}
+            anchor="auto-chapters"
+            title={t('settings.autoChapters')}
+            description={t('settings.autoChaptersDesc')}
+            defaultChecked={autoChapters}
+            onCheckedChange={(checked) => updateSettings({ auto_chapters: checked })}
             disabled={isUpdating || isLoading}
           />
           <SettingToggle
