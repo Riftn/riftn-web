@@ -39,8 +39,8 @@ import { RadioSection } from '@/components/app/radio/RadioSection';
 import { StagesChart } from '@/components/app/music/StagesCarousel';
 import { ChartDesk, type ChartDeskRow } from '@/components/app/music/ChartDesk';
 import { useChartSearch } from '@/hooks/use-chart-search';
-import { CinematicMusic } from '@/components/app/music/CinematicMusic';
-import { useCinematicPhone } from '@/hooks/use-cinematic-phone';
+import { ImmersiveMusic } from '@/components/app/music/ImmersiveMusic';
+import { useIsMobile } from '@/hooks/use-mobile';
 import { openStageModal } from '@/contexts/StageContext';
 
 import { RadioStage } from '@/components/app/music/RadioStage';
@@ -87,6 +87,7 @@ const VIDEOS_PAGE_SIZE = 10; // Page size for videos tab - small for fast initia
 // render up front and the rest are revealed on horizontal scroll, so fetching
 // 50 rows per carousel only cost mount latency.
 const CAROUSEL_PAGE_SIZE = 12;
+const IMMERSIVE_SONGS = 50;
 
 // ============================================================================
 // HELPERS
@@ -490,10 +491,13 @@ export function MusicFeed({ showFilters = false, tab, tabRequest, searchQuery = 
   const { layerRef: musicSubTabLayerRef, setRef: setMusicSubTabRef, rect: musicSubTabRect, onScroll: onMusicSubTabScroll } = useTabIndicator(activeSubTab, undefined, musicSubIsDraggingRef);
 
   const { walletAddress, isAuthenticated } = useAuth();
-  const cinematic = useCinematicPhone();
+  const isPhone = useIsMobile();
   // The feed's View pick: Wide/Grid spread the charts and the videos across the width.
   const viewMode = useFeedViewMode();
   const { theme } = useAppTheme();
+  const immersive = theme === 'immersive';
+  // The Immersive chart lists every song it can; the other themes show a page.
+  const songPage = immersive ? IMMERSIVE_SONGS : CAROUSEL_PAGE_SIZE;
   const { t } = useTranslation();
 
   // Fetch dynamic block list for authenticated users
@@ -521,11 +525,11 @@ export function MusicFeed({ showFilters = false, tab, tabRequest, searchQuery = 
 
   // Fetch audio uploads for carousel (try both postType values)
   const { data: audioUploadsData, isLoading: isLoadingAudio } = useQuery({
-    queryKey: ['music-audio-uploads', walletAddress, chartSort],
+    queryKey: ['music-audio-uploads', walletAddress, chartSort, songPage],
     queryFn: async () => {
       const [audioRes, feedAudioRes] = await Promise.all([
-        searchNFTs({ postType: 'audio', unit: CAROUSEL_PAGE_SIZE, sortMode: chartSort }).catch(() => ({ data: [] })),
-        searchNFTs({ postType: 'feed-audio', unit: CAROUSEL_PAGE_SIZE, sortMode: chartSort }).catch(() => ({ data: [] })),
+        searchNFTs({ postType: 'audio', unit: songPage, sortMode: chartSort }).catch(() => ({ data: [] })),
+        searchNFTs({ postType: 'feed-audio', unit: songPage, sortMode: chartSort }).catch(() => ({ data: [] })),
       ]);
       // Merge and dedupe by tokenId. Blocked creators are filtered on render.
       const seen = new Set<string | number>();
@@ -554,7 +558,7 @@ export function MusicFeed({ showFilters = false, tab, tabRequest, searchQuery = 
       .filter(nft => publicPost(nft) && !isBlockedCreator(nft, blockedAddresses))
       .map((nft, index) => {
         const item = mapNFTToVideoItem(nft, index);
-        return { ...item, isAudio: true };
+        return { ...item, isAudio: true, isLiked: nft.isLiked, isDisliked: nft.isDisliked, likeCount: resolveLikeCount(nft) };
       });
   }, [audioUploadsData, blockedAddresses, publicPost]);
 
@@ -584,12 +588,22 @@ export function MusicFeed({ showFilters = false, tab, tabRequest, searchQuery = 
   });
 
 
-  // System theme on phones: radio hero and a chart instead of carousels.
-  if (cinematic) {
+  // Immersive: the turntable leads, with the charts and shelves around it.
+  if (immersive && !searchQuery) {
     return (
-      <div className="px-2">
-        <CinematicMusic radioStations={radioStations} blockedAddresses={blockedAddresses} showFilters={showFilters} />
-      </div>
+      <ImmersiveMusic
+        tab={activeSubTab}
+        onTab={setActiveSubTab}
+        tabs={MUSIC_SUB_TABS}
+        songs={{ items: audioUploads, isLoading: isLoadingAudio, sort: chartSort, onSort: setChartSort }}
+        videos={{ items: videoChart, isLoading: isLoadingVideoChart, sort: videoChartSort, onSort: setVideoChartSort }}
+        stations={radioStations}
+        radio={isPhone
+          ? <section><RadioFavoritesRow className="pb-3" /><RadioChart picks={radioStations} /></section>
+          : <section><RadioSection showFilters={showFilters} /></section>}
+        stages={<section><StagesChart onOpenStages={() => openStageModal('browse')} /></section>}
+        moreVideos={<MusicVideosSection walletAddress={walletAddress} viewMode="list" />}
+      />
     );
   }
 

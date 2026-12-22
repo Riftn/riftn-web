@@ -29,6 +29,7 @@ import { isVideoInPictureInPicture } from '@/lib/picture-in-picture';
 
 import { audioStudioPlaceholderHeight } from '@/components/app/audio/audio-studio-shape';
 import { useState, useRef, useCallback, useMemo, memo, useEffect, useLayoutEffect, useId, lazy, Suspense, useContext, type ReactNode } from 'react';
+import type { AudioDeck } from '../audio/AudioVisualizer';
 import type { PostPlayback } from '@/components/app/post-stage/VideoMoments';
 import { tagVideoTime } from '@/lib/video-time-tag';
 import { createPortal } from 'react-dom';
@@ -831,6 +832,8 @@ interface VideoCardProps {
   hideActions?: boolean;
   /** Keep audio on this card even when it scrolls away (no hand-off to the corner player). */
   playAudioInline?: boolean;
+  /** The Music page's player: the song drawn as the deck, with nothing under it. */
+  audioDeck?: AudioDeck;
   /** First few feed items — skip lazy loading so LCP thumbnail loads immediately */
   aboveFold?: boolean;
   /** On Home, keep nearby cards on posters until the visitor uses the feed. */
@@ -866,7 +869,7 @@ function WideRailsRow({ enabled, rails, panel, children }: { enabled: boolean; r
   );
 }
 
-const VideoCardBody = memo(function VideoCard({ video, postPage = false, inlinePostCard = false, postCreator, onBack, isImmersive = false, disableAutoplay = false, hideActions = false, playAudioInline = false, aboveFold = false, deferMediaOnBoot = false, firstFeedPost = false, onOpenComments, onPostPlayback, replayPhase, onLiveEnded }: VideoCardProps) {
+const VideoCardBody = memo(function VideoCard({ video, postPage = false, inlinePostCard = false, postCreator, onBack, isImmersive = false, disableAutoplay = false, hideActions = false, playAudioInline = false, audioDeck, aboveFold = false, deferMediaOnBoot = false, firstFeedPost = false, onOpenComments, onPostPlayback, replayPhase, onLiveEnded }: VideoCardProps) {
   const { previewHandoff, openAudienceProfile } = usePreviewAudienceProfile(
     video.id, video.title, video.creatorUsername ? `@${video.creatorUsername}` : video.channel, video.channelAvatar,
   );
@@ -3208,6 +3211,7 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, inlineP
                       requiresAccess={!!video.isPPV || isHoldGated(video.isLocked, video.lockedPrice) || !!video.subscriberPlans?.length || (!!video.visibility && video.visibility !== 'public')}
                       audioUrl={video.audioUrl}
                       artworkUrl={thumbnail || undefined}
+                      deck={audioDeck}
                       isPlaying={isPlaying}
                       onPlayPause={handlePlayClick}
                       className="w-full h-full"
@@ -3784,7 +3788,7 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, inlineP
       </WideRailsRow>
 
       {/* Compact avatar row for carousel mode (hideActions) - avatar + AI + dots below thumbnail */}
-      {hideActions && !isImmersive && (
+      {hideActions && !isImmersive && !audioDeck && (
         <div className="flex items-center justify-between pt-2">
           <button
             onClick={(e) => {
@@ -3829,7 +3833,7 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, inlineP
           padding, so keeping px-3 there indented the title and action bar 12px
           further than the video above them — the one place this layout didn't
           line up with the home feed card. Drop it back to the bento's gutter. */}
-      <div data-card-info className={`pt-3${isImmersive || stage ? ' px-3 lg:px-0' : ''}`}>
+      <div data-card-info hidden={!!audioDeck || undefined} className={`pt-3${isImmersive || stage ? ' px-3 lg:px-0' : ''}`}>
         {/* System theme phone feed only (index.css): the options button sits
             here, top right of the caption, instead of on the media. */}
         {!isImmersive && !postPage && !stage && !hideActions && (

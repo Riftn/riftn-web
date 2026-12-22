@@ -38,4 +38,12 @@ describe('mint scheduling transport', () => {
     expect(body.has('scheduledAt')).toBe(false);
     expect(body.has('scheduledFor')).toBe(false);
   });
+
+  it('sends the attached file with its price, and nothing when there is none', async () => {
+    await mintPost({ ...base, postType: 'feed-images', postFile: { fileId: 'b'.repeat(24), price: 25 } });
+    await mintPost({ ...base, postType: 'feed-images' });
+    const [first, second] = vi.mocked(authedUpload).mock.calls.map((call) => call[1] as FormData);
+    expect(JSON.parse(String(first.get('postFile')))).toEqual({ fileId: 'b'.repeat(24), price: 25 });
+    expect(second.has('postFile')).toBe(false);
+  });
 });

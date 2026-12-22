@@ -21,6 +21,7 @@
 [data-audio-studio][data-material='light']:not([data-audio-studio-fullscreen]) [data-audio-studio-motion] {
   mask-image:linear-gradient(to bottom,#000 calc(100% - 44px),transparent);
 }
+[data-audio-studio][data-material='light'][data-audio-studio-paper]:not([data-audio-studio-fullscreen]) [data-audio-studio-motion] { background:none; box-shadow:none; mask-image:none; }
 [data-material='light'] [data-audio-studio-deck] {
   background:linear-gradient(180deg,rgb(233 238 243 / 0),#e9eef3 44px);
   box-shadow:inset 0 -1px 0 #14202a16;

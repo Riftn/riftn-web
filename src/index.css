@@ -7151,8 +7151,7 @@ html[data-theme="immersive"] [data-feed-filter-panel] {
   border-radius: 15px;
 }
 @media (max-width: 1023px) {
-  html[data-theme="immersive"] [data-feed-root] [data-feed-filter-panel],
-  html[data-theme="immersive"] [data-cinematic-music] > [data-feed-filter-panel] {
+  html[data-theme="immersive"] [data-feed-root] [data-feed-filter-panel] {
     margin-top: calc(env(safe-area-inset-top, 0px) + 5.75rem);
   }
 }

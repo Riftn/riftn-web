@@ -59,7 +59,7 @@ export default function BookPage() {
 
   const book = data?.book;
   const url = `https://riftn.com/app/book/${slug}`;
-  const readChapter = (no: number) => navigate(`/app/book/${slug}/${no}`);
+  const readChapter = (no: number) => navigate(`/app/book/${slug}/${no}`, { state: { fromBook: true } });
 
   const share = async () => {
     try {

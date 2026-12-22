@@ -1,3 +1,5 @@
+import { pairCells } from './year-world';
+import { pullOf, turnsOver } from './year-turn';
 import { describe, expect, it } from 'vitest';
 import type { YearData } from '@/lib/api/dehub/your-year';
 import { badgeSteps, yearKind, yearSlides } from './year';
@@ -57,5 +59,34 @@ describe('badgeSteps', () => {
     const steps = badgeSteps([day(0, 1), day(1e12, 2), day(1, 3), day(1e12, 4)], 1);
     expect(steps).toHaveLength(1);
     expect(steps[0].at).toBe('2026-02-02');
+  });
+});
+
+describe('turning a page', () => {
+  it('gives every character on both pages somewhere to go', () => {
+    const cells = (n: number, x: number) => Array.from({ length: n }, (_, i): [number, number] => [x + (i % 20), Math.floor(i / 20)]);
+    const [from, to] = [cells(300, 0), cells(900, 40)];
+    const pairs = pairCells(from, to, [80, 60], 1);
+    const seen = [new Set<string>(), new Set<string>()];
+    for (let i = 0; i < pairs.length; i += 4) {
+      seen[0].add(`${pairs[i]},${pairs[i + 1]}`);
+      seen[1].add(`${pairs[i + 2]},${pairs[i + 3]}`);
+    }
+    expect([seen[0].size, seen[1].size]).toEqual([300, 900]);
+  });
+
+  it('comes in from past the edge when the old page had nothing marked', () => {
+    const pairs = pairCells([], [[10, 5]], [80, 60], 1);
+    expect([...pairs]).toEqual([90, 5, 10, 5]);
+    expect(pairCells([], [], [80, 60], 1)).toHaveLength(0);
+  });
+
+  it('turns when pulled far enough or thrown, and springs back otherwise', () => {
+    expect(pullOf(-140, 1, 400)).toBeCloseTo(0.5);
+    expect(pullOf(140, 1, 400)).toBe(0);
+    expect(turnsOver(0.4, 0)).toBe(true);
+    expect(turnsOver(0.1, 1.5)).toBe(true);
+    expect(turnsOver(0.1, 0)).toBe(false);
+    expect(turnsOver(0.5, -1)).toBe(false);
   });
 });
