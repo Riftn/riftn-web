@@ -10,7 +10,7 @@ import { useTranslation } from 'react-i18next';
 import { cn } from '@/lib/utils';
 import { SoundCreditLink } from './SoundCreditLink';
 import { PhotoBars } from './PhotoBars';
-import { releaseSoundWindow, soundCredit } from '@/lib/sound-window';
+import { soundCredit, soundPart } from '@/lib/sound-window';
 
 interface Props {
   title?: string;
@@ -25,14 +25,15 @@ interface Props {
   layout?: 'overlay' | 'corner' | 'bar' | 'inline';
 }
 
-function useProgress(audioRef: RefObject<HTMLAudioElement | null> | undefined, active: boolean) {
+/** The clock runs over the post's part of the song, not all of it. */
+function useProgress(audioRef: RefObject<HTMLAudioElement | null> | undefined, url: string | undefined, active: boolean) {
   const [state, setState] = useState({ current: 0, duration: 0 });
   const read = useCallback(() => {
     const a = audioRef?.current;
-    const duration = a && a.duration > 0 && Number.isFinite(a.duration) ? a.duration : 0;
-    const current = duration ? a!.currentTime : 0;
+    const { start, length: duration } = soundPart(url, a?.duration ?? 0);
+    const current = duration ? Math.min(duration, Math.max(0, a!.currentTime - start)) : 0;
     setState(prev => prev.current === current && prev.duration === duration ? prev : { current, duration });
-  }, [audioRef]);
+  }, [audioRef, url]);
   useEffect(() => {
     if (!active) return;
     read();
@@ -52,7 +53,7 @@ export function SoundtrackControl({ title, creator, url, playing, loading, error
   const label = `${action}: ${name}${creator ? ` — ${creator}` : ''}`;
   const open = playing || loading;
   const corner = layout === 'corner';
-  const { current, duration, read } = useProgress(audioRef, open && (corner || layout === 'bar'));
+  const { current, duration, read } = useProgress(audioRef, url, open && (corner || layout === 'bar'));
   const [reveal, setReveal] = useState(false);
   useEffect(() => {
     if (!corner) return;
@@ -73,11 +74,7 @@ export function SoundtrackControl({ title, creator, url, playing, loading, error
   const seek = (seconds: number) => {
     const a = audioRef?.current;
     if (!a || !duration) return;
-    // Moving through the song themselves means the listener wants the whole
-    // song, not the post's part: without this the part's guard pulled every
-    // seek past its end straight back to the start.
-    releaseSoundWindow(a);
-    a.currentTime = Math.min(duration, Math.max(0, seconds));
+    a.currentTime = soundPart(url, a.duration).start + Math.min(duration - 0.25, Math.max(0, seconds));
     read();
   };
   const onScrubDown = (event: React.PointerEvent<HTMLDivElement>) => {

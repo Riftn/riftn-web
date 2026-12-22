@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { buildSoundtrackTag, parseSoundtrackTag } from '@/lib/soundtrack';
-import { bindSoundWindow, releaseSoundWindow, soundCredit, soundMix, soundTimeFor, soundWindow, suggestedSoundStart, withSoundMix, withSoundWindow } from '@/lib/sound-window';
+import { bindSoundWindow, soundCredit, soundMix, soundPart, soundTimeFor, soundWindow, suggestedSoundStart, withSoundMix, withSoundWindow } from '@/lib/sound-window';
 
 const AUDIUS = 'https://api.audius.co/v1/tracks/ZlwB7/stream?app_name=Riftn';
 
@@ -65,6 +65,19 @@ describe('sound mix', () => {
   });
 });
 
+describe('sound part', () => {
+  it('measures the part a post plays, and the whole song when there is none', () => {
+    expect(soundPart('https://x/a.wav#t=33&end=48', 108)).toEqual({ start: 33, length: 15 });
+    expect(soundPart('https://x/a.wav#t=33', 108)).toEqual({ start: 33, length: 75 });
+    expect(soundPart('https://x/a.wav', 108)).toEqual({ start: 0, length: 108 });
+  });
+  it('never runs past the end of the file, or before its length is known', () => {
+    expect(soundPart('https://x/a.wav#t=100&end=130', 108)).toEqual({ start: 100, length: 8 });
+    expect(soundPart('https://x/a.wav#t=200&end=230', 108)).toEqual({ start: 0, length: 108 });
+    expect(soundPart('https://x/a.wav#t=33&end=48', NaN)).toEqual({ start: 0, length: 0 });
+  });
+});
+
 describe('sound window guard', () => {
   const fakeAudio = (src: string) => {
     const el = new EventTarget() as unknown as HTMLMediaElement & { currentTime: number };
@@ -81,19 +94,9 @@ describe('sound window guard', () => {
     expect(el.currentTime).toBe(0);
   });
 
-  it('lets a listener who scrubbed play the whole song', () => {
-    const el = fakeAudio(SONG);
-    bindSoundWindow(el);
-    releaseSoundWindow(el);
-    el.currentTime = 600;
-    el.dispatchEvent(new Event('timeupdate'));
-    expect(el.currentTime).toBe(600);
-  });
-
   it('keeps the next song to its part', () => {
     const el = fakeAudio(SONG);
     bindSoundWindow(el);
-    releaseSoundWindow(el);
     const next = 'https://example.com/other.mp3#t=10&end=40';
     Object.assign(el, { src: next, currentSrc: next, currentTime: 600 });
     el.dispatchEvent(new Event('timeupdate'));

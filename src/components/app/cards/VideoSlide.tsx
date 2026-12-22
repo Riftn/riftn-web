@@ -48,7 +48,7 @@ import { useHandoffVideo } from '@/hooks/use-handoff-video';
 import { AuthContext } from '@/contexts/AuthContext';
 import { isVideoAccessExpiring, useResumeAcrossRefresh, useVideoAccess } from '@/lib/api/dehub/video-access';
 import { useMediaLooping } from '@/lib/video-preferences';
-import { bindSoundWindow } from '@/lib/sound-window';
+import { bindSoundWindow, soundPart } from '@/lib/sound-window';
 import { useDirectStream } from '@/hooks/use-direct-stream';
 import { VideoSetControls, useSideSwipe, useVideoSetIndex } from '@/features/post/components/VideoSetControls';
 import { videoSlideSource } from '@/features/post/lib/video-slide';
@@ -355,17 +355,23 @@ const VideoSlideBody = memo(function VideoSlideBody({
     }
   }, [playbackRate]);
 
+  // A photo short plays one part of a song: its clock and bar run over that
+  // part, not over the whole file.
+  const soundtrackUrl = short.soundtrackUrl;
+  const clipOf = useCallback((video: HTMLVideoElement | null) => soundPart(soundtrackUrl, video?.duration ?? 0), [soundtrackUrl]);
+
   // Handle time update for view tracking + progress
   const handleTimeUpdate = useCallback(() => {
     if (videoRef.current && !isSeeking) {
       const ct = videoRef.current.currentTime;
       const dur = videoRef.current.duration;
       if (dur > 0) {
-        setProgress(ct / dur);
+        const clip = clipOf(videoRef.current);
+        setProgress(clip.length > 0 ? Math.max(0, Math.min(1, (ct - clip.start) / clip.length)) : ct / dur);
         onTimeUpdate?.(ct, dur, videoRef.current.loop);
       }
     }
-  }, [onTimeUpdate, isSeeking]);
+  }, [onTimeUpdate, isSeeking, clipOf]);
 
   const slideId = useId();
   const watch = (watchLayout || phoneStage === 'watch') && !isFullscreen && videoRatio > 1 && !short.imageUrls?.length;
@@ -438,9 +444,11 @@ const VideoSlideBody = memo(function VideoSlideBody({
     if (!bar || !video || !video.duration) return;
     const rect = bar.getBoundingClientRect();
     const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
-    video.currentTime = ratio * video.duration;
+    const clip = clipOf(video);
+    if (!clip.length) return;
+    video.currentTime = clip.start + ratio * clip.length;
     setProgress(ratio);
-  }, []);
+  }, [clipOf]);
 
   // Use a ref to track seeking so native listeners always see latest value
   const isSeekingRef = useRef(false);
@@ -632,6 +640,8 @@ const VideoSlideBody = memo(function VideoSlideBody({
   // frame: always in `letterbox` mode (desktop), otherwise only for non-portrait.
   // For a true 9:16 short this fills edge-to-edge, so the glass fill stays hidden.
 
+  const clipDuration = clipOf(videoRef.current).length;
+
   // Pinned to the very bottom of whichever box it lands in — the seek zone in
   // place, or the viewer's video container through the portal below. `z-20`
   // clears the action bar's gradient (`z-10`) once it is a sibling of it, and
@@ -651,7 +661,7 @@ const VideoSlideBody = memo(function VideoSlideBody({
       <StoryboardPreview
         storyboard={short.storyboard}
         fraction={progress}
-        duration={isSeeking ? videoRef.current?.duration || 0 : 0}
+        duration={isSeeking ? clipDuration : 0}
         visible={isSeeking}
         armed={isActive}
       />
@@ -662,7 +672,6 @@ const VideoSlideBody = memo(function VideoSlideBody({
   // with a dot, which swells into a glass lens while a finger is on it. The
   // lens shows the line under it enlarged, the way the app's drag toggles do.
   const fraction = Math.min(1, Math.max(0, progress));
-  const clipDuration = Number.isFinite(videoRef.current?.duration) ? videoRef.current?.duration ?? 0 : 0;
   const lensUp = isSeeking || seekPressed;
   const remainingTime = `−${formatDuration(Math.ceil((1 - fraction) * clipDuration))}`;
   const slotScrubber = (
@@ -701,7 +710,7 @@ const VideoSlideBody = memo(function VideoSlideBody({
       <StoryboardPreview
         storyboard={short.storyboard}
         fraction={progress}
-        duration={isSeeking ? videoRef.current?.duration || 0 : 0}
+        duration={isSeeking ? clipDuration : 0}
         visible={isSeeking}
         armed={isActive}
         showTotal
@@ -719,7 +728,7 @@ const VideoSlideBody = memo(function VideoSlideBody({
           onClick={event => {
             event.stopPropagation();
             const el = videoRef.current;
-            if (el) onTimeTag(el.currentTime);
+            if (el) onTimeTag(el.currentTime - clipOf(el).start);
           }}
         >
           {formatDuration(Math.floor(fraction * clipDuration))} / {formatDuration(Math.floor(clipDuration))}
@@ -733,13 +742,13 @@ const VideoSlideBody = memo(function VideoSlideBody({
           {formatDuration(Math.floor(fraction * clipDuration))} / {formatDuration(Math.floor(clipDuration))}
         </span>
       ))}
-      {lensUp && !(isSeeking && short.storyboard) && !!videoRef.current?.duration && (
+      {lensUp && !(isSeeking && short.storyboard) && clipDuration > 0 && (
         <span
           aria-hidden="true"
           className="pointer-events-none absolute bottom-full mb-1 -translate-x-1/2 whitespace-nowrap rounded bg-black/60 px-1.5 py-0.5 text-xs font-medium tabular-nums text-white"
           style={{ left: `clamp(40px, ${fraction * 100}%, calc(100% - 40px))` }}
         >
-          {formatDuration(Math.floor(fraction * videoRef.current.duration))} / {formatDuration(Math.floor(videoRef.current.duration))}
+          {formatDuration(Math.floor(fraction * clipDuration))} / {formatDuration(Math.floor(clipDuration))}
         </span>
       )}
     </div>
@@ -927,7 +936,7 @@ const VideoSlideBody = memo(function VideoSlideBody({
           onClick={event => {
             event.stopPropagation();
             const el = videoRef.current;
-            if (el) onTimeTag?.(el.currentTime);
+            if (el) onTimeTag?.(el.currentTime - clipOf(el).start);
           }}
         >{remainingTime}</button>,
         timeLayer,
