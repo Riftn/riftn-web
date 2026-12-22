@@ -169,6 +169,8 @@ import { LiveClearedLayer } from '@/components/app/live/LiveClearedLayer';
 import { ImmersiveLiveChrome } from '@/components/app/live/ImmersiveLiveChrome';
 import type { LiveTimeshift } from '@/components/app/live/LiveTimeline';
 import { LivePostChat } from '@/components/app/cards/LivePostChat';
+import type { LiveStream } from '@/types/feed.types';
+import { LiveCard } from '@/components/app/cards/LiveCard';
 import { LiveViewerActionsProvider, LiveWatchPanelContext } from '@/components/app/live/live-viewer-actions';
 import { RewardsSheet } from '@/components/app/live/points/RewardsSheet';
 import { RewardsPanel } from '@/components/app/live/studio/RewardsPanel';
@@ -3613,6 +3615,7 @@ export default function StateGalleryPage() {
         <LiveViewerGallery />
         <LivePointsGallery initiallyOpen={params.get('sheet') === 'rewards'} />
         <LiveChatFlowGallery />
+        <LiveListGallery />
         <StreamPetGallery />
         <HolderGroupGallery />
         <GroupsChannelsGallery />
@@ -4067,6 +4070,49 @@ function LiveChatFlowGallery() {
               </LiveWatchPanelContext.Provider>
             </div>
           </div>
+        </div>
+      </AuthContext.Provider>
+    </section>
+  );
+}
+
+const GALLERY_LIVE_CARDS = [
+  { id: 'gallery-card-wide', title: 'Late night city run', thumbnail: '/creator-hero/hero-16x9-poster.jpg' },
+  { id: 'gallery-card-tall', title: 'Test', thumbnail: '/creator-hero/hero-9x16-poster.jpg' },
+  { id: 'gallery-card-long', title: 'A very long stream title that keeps going well past the second line of the card and has to be cut short', thumbnail: '/creator-hero/hero-9x16-poster.jpg' },
+].map((row) => ({
+  ...row, type: 'live', streamer: 'Kira', avatar: '', creatorUsername: 'kira', game: 'Just Chatting', viewers: '34',
+  tags: [], isLive: false, streamId: row.id, likeCount: 0, postLikes: 43, replayUrl: undefined,
+}) as unknown as LiveStream);
+
+/** The Live list: one card height for every shape and title, and a replay nobody chatted in. */
+function LiveListGallery() {
+  return (
+    <section data-page-bento data-live-list-gallery className="mb-5 rounded-3xl border border-white/10 bg-white/[0.04] p-4">
+      <h2 className="mb-3 text-sm font-semibold">Live list</h2>
+      <AuthContext.Provider value={GALLERY_AUTH}>
+        <div className="flex gap-3 overflow-x-auto scrollbar-hide">
+          {GALLERY_LIVE_CARDS.map((stream) => (
+            <div key={stream.id} className="w-72 shrink-0 sm:w-80"><LiveCard stream={stream} /></div>
+          ))}
+        </div>
+        <div className="mt-4 flex gap-3 overflow-x-auto scrollbar-hide">
+          {['radio', 'Potentially the most important Town Hall in our 5-year history', 'A stage title long enough to need a third line on a card this narrow, so it ends early'].map((title, i) => (
+            <PastStageCard
+              key={title}
+              className="w-[260px] shrink-0 self-start"
+              space={{
+                id: `gallery-list-stage-${i}`, short_id: null, channel_name: 'gallery', title, status: 'ended',
+                host_wallet_address: '0x00000000000000000000000000000000000000a1', host_username: 'marco_v', listener_count: 0, speaker_count: 1,
+                started_at: '2026-10-17T21:00:00Z', created_at: '2026-10-17T21:00:00Z', ended_at: '2026-10-17T22:10:00Z', total_listens: 128, cover_image_url: null,
+              } as AudioSpace}
+            />
+          ))}
+        </div>
+        <div data-live-ended-chat className="relative mt-4 h-[420px] w-[300px] max-w-full">
+          <LiveWatchPanelContext.Provider value={true}>
+            <LivePostChat tokenId="0" streamId="gallery-ended-stream" isOffline />
+          </LiveWatchPanelContext.Provider>
         </div>
       </AuthContext.Provider>
     </section>

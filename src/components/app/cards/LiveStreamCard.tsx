@@ -3334,7 +3334,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
           same slot while they are on screen. The player stays mounted. */}
       {watchRoom ? (
         !chatBeside && (
-          <WatchDiscussion open={roomOpen} streamKey={roomMediaKey} streamAspect={liveShape} label={t("copy.c4ea7311107b", "Live Chat")}>
+          <WatchDiscussion open={roomOpen} streamKey={roomMediaKey} streamAspect={liveShape} label={t('live.streamChat', 'Stream Chat')}>
             <LiveWatchPanelContext.Provider value={true}>
               {chatSlot}
             </LiveWatchPanelContext.Provider>

@@ -83,7 +83,7 @@ export function PastStageCard({ space, className }: { space: AudioSpace; classNa
           )}
         </div>
 
-        <h3 className="font-semibold text-white text-sm line-clamp-2">{space.title}</h3>
+        <h3 className="font-semibold text-white text-sm line-clamp-2 min-h-[2lh] break-words">{space.title}</h3>
 
         <StageHostLink
           space={space}

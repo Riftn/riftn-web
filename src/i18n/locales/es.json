@@ -10676,6 +10676,8 @@
     "swipeHint": "Desliza hacia arriba para el siguiente directo",
     "chatJoined": "se unió",
     "chatSentGift": "envió",
+    "streamChat": "Chat del directo",
+    "chatEmptyReplay": "Nadie escribió en el chat de este directo",
     "shop": "Tienda",
     "shopThisStream": "Compra en esta retransmisión",
     "streamShop": "Tienda de la retransmisión",

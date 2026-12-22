@@ -4,6 +4,7 @@ import { outsideImage } from '@/lib/outside-image';
 import { FullscreenImageViewerLazy } from '@/components/app/cards/FullscreenImageViewerLazy';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { formatCount } from '@/lib/format-count';
+import { AppState } from '@/components/app/AppState';
 import { InPlaceEditField, editOnClick } from '@/components/app/chat/InPlaceEdit';
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
 /**
@@ -475,6 +476,7 @@ export function LivePostChat({ tokenId, streamId: liveStreamId, totalViews, isOf
   const [showAllLines, setShowAllLines] = useState(() => new URLSearchParams(window.location.search).has('chatMessage'));
   const shownMessages = showAllLines || messages.length <= CHAT_TAIL_LINES ? messages : messages.slice(-CHAT_TAIL_LINES);
   const tailOnly = shownMessages.length < messages.length;
+  const emptyRoom = !overlay && !isLoading && messages.length === 0;
   // The stream's real audience, shared with the host's broadcast console. This
   // slot used to hold `useLiveChatPresence`, which ignores the room it is given
   // and returns the number of people connected to the ONE global platform chat
@@ -955,10 +957,10 @@ export function LivePostChat({ tokenId, streamId: liveStreamId, totalViews, isOf
           numbers over the picture, and a title bar is the panel this layout
           is trying not to be. */}
       <div className={cn('flex items-center justify-between', overlay && 'hidden',
-        watchPanel ? 'mb-2 shrink-0 flex-wrap gap-1 py-1' : 'mb-3')}>
+        watchPanel ? 'mb-2 shrink-0 flex-wrap gap-2 border-b border-white/[0.08] pb-2.5 pt-1' : 'mb-3')}>
         <div className="flex min-w-0 items-center gap-2">
-          {!watchPanel && <MessageSquare className="w-4 h-4 text-zinc-400" />}
-          {!watchPanel && <h3 className="font-semibold text-white text-sm">{_copy("copy.c4ea7311107b", { defaultValue: "Live Chat" })}</h3>}
+          <MessageSquare className="w-4 h-4 shrink-0 text-zinc-400" aria-hidden="true" />
+          <h3 data-stream-chat-title className="min-w-0 truncate text-[17px] font-bold leading-6 text-white">{t('live.streamChat', { defaultValue: 'Stream Chat' })}</h3>
           {isOffline && !watchPanel && (
             <span className="text-xs text-zinc-500 px-2 py-0.5 rounded-full bg-zinc-800">{_copy("copy.a1794783aab7", { defaultValue: "Offline" })}</span>
           )}
@@ -966,7 +968,7 @@ export function LivePostChat({ tokenId, streamId: liveStreamId, totalViews, isOf
         {/* The audience, not the platform. A bare people-icon-plus-number is
             exactly what the old global count looked like, so this one says
             what it is counting. */}
-        <div className={cn("flex items-center gap-2", watchPanel && "w-full flex-wrap justify-between empty:hidden")}>
+        <div className={cn("flex items-center gap-2", watchPanel && "ms-auto flex-wrap justify-end empty:hidden")}>
         {!isHost && !isOffline && <PointsButton streamId={liveStreamId} variant="chip" />}
         {watchPanel && !isOffline && typeof totalViews === 'number' && Number.isFinite(totalViews) && (
           <span className="ml-auto text-xs font-medium tabular-nums">
@@ -1048,11 +1050,21 @@ export function LivePostChat({ tokenId, streamId: liveStreamId, totalViews, isOf
             : watchPanel ? 'min-h-0 flex-1 space-y-1' : 'h-64 space-y-1 mb-3'
         )}
       >
-        {!tailOnly && <p className="py-1.5 px-1 text-xs text-zinc-300">{_copy("copy.4ff3e008d45e", { defaultValue: "Live started" })}</p>}
+        {!tailOnly && !(emptyRoom && isOffline) && <p className="py-1.5 px-1 text-xs text-zinc-300">{_copy("copy.4ff3e008d45e", { defaultValue: "Live started" })}</p>}
         {isLoading ? (
           <div className="flex items-center justify-center h-full">
             <Loader2 className="w-5 h-5 animate-spin text-zinc-500" />
           </div>
+        ) : emptyRoom ? (
+          <AppState
+            icon="messages"
+            size="drawer"
+            title={isOffline
+              ? t('live.chatEmptyReplay', { defaultValue: 'No one chatted in this stream' })
+              : _copy('copy.f42e0f66017d', { defaultValue: 'No messages yet' })}
+            description={isOffline ? undefined : _copy('copy.39e31bf6b245', { defaultValue: 'Be the first to say something.' })}
+            className={isOffline ? 'h-full' : 'h-[calc(100%-2.5rem)]'}
+          />
         ) : (
           shownMessages.map((msg) => {
             if (msg.message_type === 'system' && msg.id.startsWith('activity:report:')) {
