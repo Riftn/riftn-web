@@ -15,7 +15,7 @@ import { LinkPreviews } from './LinkPreviews';
 import { PollEditor } from './PollEditor';
 import { QuizEditor } from './QuizEditor';
 import type { QuizDraft } from '@/lib/api/dehub';
-import type { MediaFile, AudioFile, LiveMode, PollData } from '../types';
+import type { MediaFile, AudioFile, LiveDevices, LiveMode, PollData } from '../types';
 import type { FilterSettings, CropSettings } from '../types/filters';
 import type { DraftVideoSnapshot } from '../lib/draft-video';
 import { useEffect, useCallback, useRef, useState } from 'react';
@@ -25,6 +25,8 @@ import Upload from "@/components/ui/cut-icons/upload";
 import Calendar from "@/components/ui/cut-icons/events";
 
 import Mic from "@/components/ui/cut-icons/mic";
+import Video from "@/components/ui/cut-icons/video";
+import { Switch } from '@/components/ui/switch';
 import Plus from "@/components/ui/cut-icons/add";
 import X from "@/components/ui/cut-icons/close";
 
@@ -82,6 +84,8 @@ interface PostContentAreaProps {
   hiddenLinkPreviews?: string[];
   onHiddenLinkPreviewsChange?: (urls: string[]) => void;
   liveMode: LiveMode;
+  liveDevices?: LiveDevices;
+  onLiveDevicesChange?: (devices: LiveDevices) => void;
   canPost: boolean;
   destinations: string[];
   hasVideo: boolean;
@@ -235,6 +239,8 @@ export function PostContentArea({
   hiddenLinkPreviews,
   onHiddenLinkPreviewsChange,
   liveMode,
+  liveDevices,
+  onLiveDevicesChange,
   canPost,
   destinations,
   hasVideo,
@@ -883,8 +889,30 @@ export function PostContentArea({
                 ? _copy("liveTiming.laterHint", { defaultValue: "Followers can set a reminder. You start it yourself when it's time." })
                 : liveMode === 'townhall'
                   ? _copy("liveTiming.nowHintStage", { defaultValue: "Your stage opens as soon as you tap Start." })
-                  : _copy("liveTiming.nowHint", { defaultValue: "Your camera comes on as soon as you tap Go Live." })}
+                  : liveDevices && !liveDevices.camera
+                    ? liveDevices.mic
+                      ? _copy("goLive.nowHintMic", { defaultValue: "Only your mic comes on when you tap Go Live." })
+                      : _copy("goLive.selectDevice", { defaultValue: "Choose a camera or microphone to go live." })
+                    : _copy("liveTiming.nowHint", { defaultValue: "Your camera comes on as soon as you tap Go Live." })}
             </p>
+            {liveMode === 'video' && liveDevices && onLiveDevicesChange && (
+              // Dimmed, not removed, once a time is picked: the row keeps its
+              // seat so nothing below jumps. A scheduled live asks when it starts.
+              <div className={cn('mt-2 flex gap-2 transition-opacity', scheduledDate && 'opacity-45')} data-live-devices>
+                {([
+                  { key: 'camera', Glyph: Video, label: _copy("goLive.sourceCamera", { defaultValue: "Camera" }) },
+                  { key: 'mic', Glyph: Mic, label: _copy("goLive.microphone", { defaultValue: "Microphone" }) },
+                ] as const).map(({ key, Glyph, label }) => (
+                  <label key={key} className="flex h-11 min-w-0 flex-auto cursor-pointer items-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-3 text-xs font-medium text-white">
+                    <Glyph className="h-4 w-4 shrink-0" />
+                    <span className="min-w-0 flex-1 truncate">{label}</span>
+                    <Switch aria-label={label} checked={liveDevices[key]} disabled={!!scheduledDate}
+                      onCheckedChange={(on) => onLiveDevicesChange({ ...liveDevices, [key]: on })}
+                      className="shrink-0 data-[state=checked]:bg-white" />
+                  </label>
+                ))}
+              </div>
+            )}
           </div>
         )}
         {/* Link previews follow the same full-width column as the editor. */}

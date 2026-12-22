@@ -49,6 +49,8 @@ export interface LiveNowItem {
   count: string;
   /** Someone you follow hosts it, streams it, or is in it. */
   followed: boolean;
+  /** When it went on air, so the shelf can put the newest first. */
+  at?: string | null;
   size: number;
   /** A frame of the broadcast when the stream has one; Stages never do. */
   cover?: string | null;
@@ -126,6 +128,7 @@ export function useLiveNowItems(): { items: LiveNowItem[]; open: (item: LiveNowI
         kind: 'stage',
         id: String(stage.id),
         title: stage.title,
+        at: stage.started_at || stage.created_at || null,
         wallet: stage.host_wallet_address,
         username: stage.host_username,
         avatar: stage.host_avatar,
@@ -148,6 +151,7 @@ export function useLiveNowItems(): { items: LiveNowItem[]; open: (item: LiveNowI
           kind: 'stream',
           id,
           title: stream.title,
+          at: raw.startedAt || raw.createdAt || null,
           wallet: String(stream.creatorId ?? ''),
           username: stream.creatorUsername ?? null,
           avatar: stream.avatar || null,

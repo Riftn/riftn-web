@@ -140,8 +140,8 @@ interface GoLiveModalProps {
   /**
    * A stream the post composer's mint already provisioned.
    *
-   * Ask only for devices. The composer already collected the title,
-   * description and cover.
+   * The composer already collected the title, description, cover and, for a
+   * live that starts now, the devices. Without devices the sheet asks for them.
    */
   initialStream?: {
     tokenId: string;
@@ -152,6 +152,8 @@ interface GoLiveModalProps {
     hlsUrl?: string;
     playbackId?: string;
     provider?: string;
+    /** Picked in the composer: go on air at once with these. */
+    devices?: { camera: boolean; mic: boolean };
   } | null;
 }
 
@@ -459,17 +461,31 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream, ini
     }, 60_000);
   };
 
-  // The composer provisions the post before opening this sheet. Wait for
-  // device confirmation before marking it live or mounting the publisher.
+  // The composer provisions the post before opening this sheet. With the
+  // devices already picked there, Go Live means live: straight on air, once
+  // per stream. Without them (a scheduled one started later) ask first.
+  const autoStartedRef = useRef<string | null>(null);
   useEffect(() => {
     if (!isOpen || !initialStream || step !== 'setup') return;
     setSource('camera');
     setStreamData(initialStream);
+    const picked = initialStream.devices;
+    if (picked) {
+      setCameraEnabled(picked.camera);
+      setMicEnabled(picked.mic);
+    }
+    if (picked && (picked.camera || picked.mic) && autoStartedRef.current !== initialStream.streamId) {
+      autoStartedRef.current = initialStream.streamId;
+      startComposerStream(picked.camera, picked.mic);
+      return;
+    }
     setStep('devices');
+    // startComposerStream is remade every render; the guards above decide.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isOpen, initialStream, step]);
 
-  const startComposerStream = () => {
-    if (!initialStream || (!cameraEnabled && !micEnabled)) return;
+  const startComposerStream = (camera = cameraEnabled, mic = micEnabled) => {
+    if (!initialStream || (!camera && !mic)) return;
     setStep('broadcasting');
     // The title lives on the published post now, so a pending copy of it must
     // not resurface in the next go-live.
@@ -1346,7 +1362,7 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream, ini
           // height that margin resolves to top:-96px, clipping the first 96px
           // of the broadcast off the top of the screen.
           liveFullScreen
-            ? 'inset-x-0 w-full max-w-none h-[100dvh] max-h-[100dvh] mt-0 rounded-none p-0'
+            ? 'inset-x-0 w-full max-w-none h-[100dvh] max-h-[100dvh] mt-0 rounded-none border-0 p-0'
             : isMobile
               ? 'mt-0 h-[100dvh] max-h-[100dvh] rounded-none px-4 pt-[env(safe-area-inset-top)] pb-[max(1rem,env(safe-area-inset-bottom))]'
               : 'max-h-[90dvh] px-4 pb-8',
@@ -1357,8 +1373,9 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream, ini
       >
         <DrawerHeader
           className={cn(
-            'border-b border-white/10 mb-4 relative',
-            liveFullScreen && 'sr-only'
+            // Read out, never drawn. Not `sr-only`: the header's own padding,
+            // margin and position outlive it and left a black strip above the picture.
+            liveFullScreen ? 'absolute h-px w-px overflow-hidden border-0 p-0' : 'border-b border-white/10 mb-4 relative'
           )}
         >
           <DrawerTitle className={cn('text-white flex items-center gap-2', liveFullScreen && 'sr-only')}>
@@ -1842,7 +1859,7 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream, ini
             <LiquidGlassBubble2
               label={isLoading ? '' : t('goLive.goLive')}
               icon={isLoading ? <Loader2 className="w-5 h-5 animate-spin" /> : <Radio className="w-5 h-5" />}
-              onClick={step === 'devices' ? startComposerStream : handleStartStream}
+              onClick={step === 'devices' ? () => startComposerStream() : handleStartStream}
               disabled={screenInApp || noInput || (step === 'setup' && !title.trim()) || isLoading}
               width="100%"
               height="56px"

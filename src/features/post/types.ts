@@ -244,6 +244,15 @@ export interface LiveStreamHandoff {
   hlsUrl?: string;
   playbackId?: string;
   provider?: string;
+  /** Picked in the composer. Present means go on air at once; a scheduled
+   *  stream started later has none, so the sheet asks first. */
+  devices?: LiveDevices;
+}
+
+/** What a phone or browser livestream goes on air with. */
+export interface LiveDevices {
+  camera: boolean;
+  mic: boolean;
 }
 
 /**

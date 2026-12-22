@@ -5,9 +5,9 @@ import { StoryShelf } from './StoryShelf';
 import { useStoriesStore } from '@/store/storiesStore';
 import { setActivityBarHidden, setActivityItemsHidden } from '@/lib/activity-shelf-preferences';
 
-vi.mock('./useExtraActivity', () => ({ useExtraActivity: () => [] }));
+vi.mock('./useExtraActivity', () => ({ useExtraActivity: () => prefs.rows }));
 vi.mock('@/hooks/use-game-lobbies', () => ({ useGameLobbies: () => [] }));
-const prefs = vi.hoisted(() => ({ storiesEnabled: true, hiddenBadge: false, extra: 0 }));
+const prefs = vi.hoisted(() => ({ storiesEnabled: true, hiddenBadge: false, extra: 0, rows: [] as unknown[] }));
 const actions = vi.hoisted(() => ({ openLive: vi.fn(), mute: vi.fn(), block: vi.fn() }));
 vi.mock('@/hooks/use-mute-author', () => ({ useMuteAuthor: () => ({ muteAuthor: actions.mute }) }));
 vi.mock('@/hooks/use-block-author', () => ({ useBlockAuthor: () => ({ blockAuthor: actions.block }) }));
@@ -30,7 +30,7 @@ vi.mock('@/components/app/feeds/LiveNowBar', () => ({
   faceUrlOf: () => null,
 }));
 vi.mock('@/hooks/use-story-shelf', () => ({
-  useStoryShelf: () => ({ data: { askedHosts: 'host', liveHosts: ['host'], shelf: [{
+  useStoryShelf: () => ({ data: { askedHosts: 'host', liveHosts: ['host', 'late', 'soon'], shelf: [{
     author: { address: 'reader', username: 'creator', displayName: 'River Song' }, latestAt: new Date().toISOString(), items: [
       { id: 'seen', status: 'ready', type: 'photo', mediaUrl: '/seen.jpg', viewed: true },
       { status: 'ready', type: 'video', mediaUrl: '/private.mp4', posterUrl: '/mature.jpg', isMature: true },
@@ -95,7 +95,7 @@ it('keeps Moment media off the shelf, opens Moments on tap, and keeps lives when
   expect(moment.querySelector('[data-st-stack], img[src="/seen.jpg"], img[src="/opening.jpg"]')).toBeNull();
   expect(moment.querySelector('[data-st-name]')?.textContent).toBe('@creator');
   fireEvent.click(moment);
-  expect(useStoriesStore.getState().viewer?.entries[0].items.map(item => item.id)).toEqual(['seen', 'clip']);
+  expect(useStoriesStore.getState().viewer?.entries[1].items.map(item => item.id)).toEqual(['seen', 'clip']);
   useStoriesStore.setState({ viewer: null });
   prefs.storiesEnabled = false;
   view.rerender(<StoryShelf />);
@@ -156,7 +156,20 @@ it('shows Moment handles and live display names with visible badges', () => {
   expect(screen.queryByAltText('Dolphin')).toBeNull();
 });
 
-it('shows Moment details before live rooms and keeps the word tags separate from avatars', () => {
+it('puts what is on air first, then the rest closest to now', () => {
+  const row = (id: string, kind: string, minutes: number) => ({
+    id, kind, wallet: id, name: id, at: new Date(Date.now() + minutes * 60_000).toISOString(), open: vi.fn(),
+  });
+  prefs.rows = [row('late', 'replay', -600), row('soon', 'scheduledStage', 30)];
+  try {
+    const { container } = render(<StoryShelf />);
+    expect([...container.querySelectorAll('[data-story-tile] [data-st-tag]')].map(tag => tag.textContent)).toEqual(['Stage', 'Story', 'Stage', 'Replay']);
+  } finally {
+    prefs.rows = [];
+  }
+});
+
+it('shows Moment details and live rooms and keeps the word tags separate from avatars', () => {
   prefs.storiesEnabled = true;
   const { container } = render(<StoryShelf />);
   for (const kind of ['live', 'person']) {

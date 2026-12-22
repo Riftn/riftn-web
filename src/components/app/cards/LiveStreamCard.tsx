@@ -41,7 +41,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import MoreVertical from "@/components/ui/cut-icons/morevertical";
 import VideoIcon from "@/components/ui/cut-icons/video";
 import CheckIcon from "@/components/ui/cut-icons/check";
-import { Heart, StopCircle, Activity, Loader2, ChevronDown, Headphones } from "lucide-react";
+import { Heart, StopCircle, Activity, Loader2, ChevronDown, Headphones, Eye, EyeOff } from "lucide-react";
 import AssistantNavIcon from "@/components/ui/AssistantNavIcon";
 import Flag from "@/components/ui/cut-icons/report";
 import Ban from "@/components/ui/cut-icons/blocked";
@@ -55,6 +55,7 @@ import Info from "@/components/ui/cut-icons/information";
 
 import Bell from "@/components/ui/cut-icons/alerts";
 import Play from "@/components/ui/cut-icons/play";
+import ReelFilter from "@/components/ui/cut-icons/filter";
 import Bookmark from "@/components/ui/cut-icons/save";
 import Gem from "@/components/ui/cut-icons/diamond";
 
@@ -77,6 +78,8 @@ import { ImmersiveLiveChrome } from '../live/ImmersiveLiveChrome';
 import { LiveAudienceProfileContext } from '../live/live-audience-profile';
 import { PASS_THROUGH_STYLE, VERTICAL_FRAME_STYLE, VERTICAL_WINDOW_STYLE, verticalCropStyle, type VerticalCrop } from '@/lib/live-overlay/vertical-crop';
 import { LiveClearedLayer } from '../live/LiveClearedLayer';
+import { LiveHoldDrawer, LiveHoldRow } from '../live/LiveHoldDrawer';
+import { usePictureHold } from '@/hooks/use-picture-hold';
 import { WatchDiscussion } from '@/components/app/post-stage/WatchDiscussion';
 import { ReplayTransport } from '@/components/app/video/ReplayTransport';
 import { LiveRoomOfflineContext, LiveWatchPanelContext, LiveViewerActionsProvider, ReplayChatOverlayContext } from '../live/live-viewer-actions';
@@ -313,7 +316,7 @@ interface LiveStreamCardProps {
    * close button leaves the viewer, and the picture is cropped to the
    * creator's Vertical view box instead of letterboxed.
    */
-  swipeFeed?: { onClose: () => void; verticalCrop: VerticalCrop | null };
+  swipeFeed?: { onClose: () => void; verticalCrop: VerticalCrop | null; onFilters?: () => void };
   roomPreview?: boolean;
 }
 
@@ -608,6 +611,14 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
   // One tap on the picture pauses or plays, a double tap on a side jumps
   // (useLiveTapGestures, wired up once the playback actions exist below).
   const liveTapRef = useRef<((x: number, y: number, width: number, height: number) => void) | null>(null);
+  // A phone, not the desktop overlay, which keeps its own chat button.
+  const phoneRoom = immersive && !exitOverlay;
+  // Holding the picture opens the options drawer, where Clear screen lives.
+  const [holdMenuOpen, setHoldMenuOpen] = useState(false);
+  const pictureHold = usePictureHold(phoneRoom && !roomPreview && !keyboardOpen, () => {
+    if (Date.now() - heartTappedAt.current < HEART_SAFE_MS) return;
+    setHoldMenuOpen(true);
+  });
   // The click that follows the touch which cleared the chrome would land on
   // the restore layer and bring it straight back.
   const chromeToggledAt = useRef(0);
@@ -623,7 +634,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
   const heartTappedAt = useRef(0);
   const onPictureClick = (e: React.MouseEvent<HTMLDivElement>) => {
     e.stopPropagation();
-    if (keyboardOpen || Date.now() - chromeToggledAt.current < 400) return;
+    if (pictureHold.held() || keyboardOpen || Date.now() - chromeToggledAt.current < 400) return;
     if (!chromeHidden) {
       if (Date.now() - heartTappedAt.current < HEART_SAFE_MS) return;
       const row = heartRowRef.current?.getBoundingClientRect();
@@ -2288,8 +2299,19 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
     </DropdownMenuSub>
   ) : null;
 
-  const chatOverlayOption = canToggleChatOverlay ? (
-    <DropdownMenuItem
+  const clearScreenRow = (Item: typeof DropdownMenuItem | typeof LiveHoldRow) => phoneRoom ? (
+    <Item
+      data-live-clear-screen
+      onSelect={() => { chromeToggledAt.current = 0; setHidden(!chromeHidden); }}
+      className="text-white hover:bg-zinc-700 focus:bg-zinc-700 focus:text-white cursor-pointer gap-2"
+    >
+      {chromeHidden ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />}
+      {chromeHidden ? t('liveAudience.showControls', 'Show controls') : t('liveAudience.clearScreen', 'Clear screen')}
+    </Item>
+  ) : null;
+
+  const chatOverlayRow = (Item: typeof DropdownMenuItem | typeof LiveHoldRow) => canToggleChatOverlay ? (
+    <Item
       role="menuitemcheckbox"
       aria-checked={showChatOverlay}
       onSelect={(e) => { e.preventDefault(); setShowChatOverlay(!showChatOverlay); }}
@@ -2298,11 +2320,11 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
       <MessageSquare className="w-4 h-4" />
       <span className="flex-1">{t('liveOverlay.showCreatorChat', 'Show creator’s chat overlay')}</span>
       {showChatOverlay && <CheckIcon className="w-4 h-4" />}
-    </DropdownMenuItem>
+    </Item>
   ) : null;
 
   const onOptionsClick = (event: React.MouseEvent<HTMLButtonElement>) => {
-    if (!walletAddress && !canToggleChatOverlay && !lightOption) {
+    if (!walletAddress && !canToggleChatOverlay && !lightOption && !phoneRoom) {
       event.preventDefault();
       event.stopPropagation();
       openLoginModal();
@@ -2321,144 +2343,147 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
     </DropdownMenuTrigger>
   );
 
-  const optionsMenu = !walletAddress && (canToggleChatOverlay || lightOption) ? (
+  // The same rows in the three-dot menu and in the drawer a hold opens on a phone.
+  const optionRows = (Item: typeof DropdownMenuItem | typeof LiveHoldRow) => (
+    <>
+      {/* The host renames the live, while it runs or on the saved replay. */}
+      {isOwnStream && editTokenId && (
+        <Item
+          onClick={() => setEditOpen(true)}
+          className="text-white hover:bg-zinc-700 cursor-pointer gap-2"
+        >
+          <Pencil className="w-4 h-4" /> {t('postOptions.editPost')}
+        </Item>
+      )}
+      {/* Bookmark / Post info. Also on the action bar as icons on desktop —
+          the menu carries them at every width so there is one
+          reliable place to look. */}
+      <Item
+        onClick={() => { if (!walletAddress) { openLoginModal(); return; } setShowAIChat(true); }}
+        className="text-white hover:bg-zinc-700 cursor-pointer gap-2"
+      >
+        <AssistantNavIcon className="w-4 h-4" /> {t("postOptions.aiOverview", "AI overview")}
+      </Item>
+      <Item
+        onClick={() => toggleBookmark()}
+        disabled={isBookmarkLoading}
+        className={cn(
+          "hover:bg-zinc-700 cursor-pointer gap-2",
+          isBookmarked ? "text-yellow-500" : "text-white"
+        )}
+      >
+        <Bookmark className={cn("w-4 h-4", isBookmarked && "fill-current")} />
+        {isBookmarked ? t("postOptions.removeBookmark", "Remove bookmark") : t("postOptions.bookmark", "Bookmark")}
+      </Item>
+      <Item
+        onClick={openPostInfoPage}
+        className="text-white hover:bg-zinc-700 cursor-pointer gap-2"
+      >
+        <Info className="w-4 h-4" /> {t("postInfo.title", "Post info")}
+      </Item>
+      {pipAvailable && !streamEnded && (
+        <Item
+          onClick={togglePip}
+          className="text-white hover:bg-zinc-700 cursor-pointer gap-2"
+        >
+          <PictureInPicture2 className="w-4 h-4" />
+          {_copy("copy.c49677dc5ccd", { defaultValue: "Picture in picture" })}
+        </Item>
+      )}
+      {canMinimise && (
+        <Item
+          onClick={() => { void minimiseLive('video'); }}
+          className="text-white hover:bg-zinc-700 cursor-pointer gap-2"
+        >
+          <ChevronDown className="w-4 h-4" /> {t('liveMini.minimiseHint', 'Keep watching while you browse')}
+        </Item>
+      )}
+      {canMinimise && (
+        <Item
+          onClick={() => { void minimiseLive('listen'); }}
+          className="text-white hover:bg-zinc-700 cursor-pointer gap-2"
+        >
+          <Headphones className="w-4 h-4" /> {t('liveMini.soundOnly', 'Sound only')}
+        </Item>
+      )}
+      {clippable && (
+        <Item
+          onClick={() => { void liveClip.start(); }}
+          className="text-white hover:bg-zinc-700 cursor-pointer gap-2"
+        >
+          <Scissors className="w-4 h-4" /> {t('liveClips.button', 'Clip this moment')}
+        </Item>
+      )}
+      <Item
+        onClick={() => setShowActivityLog(true)}
+        className="text-white hover:bg-zinc-700 cursor-pointer gap-2"
+      >
+        <Activity className="w-4 h-4" /> {t('postOptions.activityLog')}
+      </Item>
+      {!isStreamOwner && (
+        <Item
+          onClick={() => { void notifyWhenLive(stream.creatorId, stream.streamer); }}
+          className="text-white hover:bg-zinc-700 cursor-pointer gap-2"
+        >
+          <Bell className="w-4 h-4" /> {t('postOptions.notifyWhenLive')}
+        </Item>
+      )}
+      <Item
+        onClick={() => setShowReportModal(true)}
+        className="text-white hover:bg-zinc-700 cursor-pointer gap-2"
+      >
+        <Flag className="w-4 h-4" /> {t('postOptions.report')}
+      </Item>
+      {!isStreamOwner && (
+        <Item
+          onClick={() => {
+            if (!walletAddress) { openLoginModal(); return; }
+            if (!stream.creatorId) return;
+            blockAuthor(stream.creatorId, stream.streamer || undefined);
+          }}
+          className="text-white hover:bg-zinc-700 cursor-pointer gap-2"
+        >
+          <Ban className="w-4 h-4" /> {t('postOptions.blockCreator')}
+        </Item>
+      )}
+      {/* End stream - only for the stream creator while live */}
+      {!streamEnded && isAuthenticated && isStreamOwner && (
+        <Item
+          onSelect={(e) => {
+            // Keep the menu's own close from unmounting the dialog it
+            // opens — Radix closes the content on select by default.
+            e.preventDefault();
+            setHoldMenuOpen(false);
+            setConfirmEnd(true);
+          }}
+          disabled={isEnding}
+          className="text-red-400 hover:bg-zinc-700 cursor-pointer gap-2"
+        >
+          {isEnding ? <Loader2 className="w-4 h-4 animate-spin" /> : <StopCircle className="w-4 h-4" />}
+          {t('postOptions.endStream')}
+        </Item>
+      )}
+    </>
+  );
+  const signInRow = (Item: typeof DropdownMenuItem | typeof LiveHoldRow) => (
+    <Item
+      onSelect={() => openLoginModal()}
+      className="cursor-pointer text-white focus:bg-zinc-700 focus:text-white"
+    >
+      {t('auth.signIn', 'Sign in')}
+    </Item>
+  );
+
+  const optionsMenu = (
     <DropdownMenu>
       {optionsTrigger}
       <DropdownMenuContent align="end" className={optionsClassName}>
-        {chatOverlayOption}
+        {clearScreenRow(DropdownMenuItem)}
+        {chatOverlayRow(DropdownMenuItem)}
         {lightOption}
-        <DropdownMenuItem
-          onSelect={() => openLoginModal()}
-          className="cursor-pointer text-white focus:bg-zinc-700 focus:text-white"
-        >
-          {t('auth.signIn', 'Sign in')}
-        </DropdownMenuItem>
+        {!walletAddress && (canToggleChatOverlay || lightOption || phoneRoom) ? signInRow(DropdownMenuItem) : optionRows(DropdownMenuItem)}
       </DropdownMenuContent>
     </DropdownMenu>
-  ) : (
-          <DropdownMenu>
-            {optionsTrigger}
-            <DropdownMenuContent align="end" className={optionsClassName}>
-              {chatOverlayOption}
-              {lightOption}
-              {/* The host renames the live, while it runs or on the saved replay. */}
-              {isOwnStream && editTokenId && (
-                <DropdownMenuItem
-                  onClick={() => setEditOpen(true)}
-                  className="text-white hover:bg-zinc-700 cursor-pointer gap-2"
-                >
-                  <Pencil className="w-4 h-4" /> {t('postOptions.editPost')}
-                </DropdownMenuItem>
-              )}
-              {/* Bookmark / Post info. Also on the action bar as icons on desktop —
-                  the menu carries them at every width so there is one
-                  reliable place to look. */}
-              <DropdownMenuItem
-                onClick={() => { if (!walletAddress) { openLoginModal(); return; } setShowAIChat(true); }}
-                className="text-white hover:bg-zinc-700 cursor-pointer gap-2"
-              >
-                <AssistantNavIcon className="w-4 h-4" /> {t("postOptions.aiOverview", "AI overview")}
-              </DropdownMenuItem>
-              <DropdownMenuItem
-                onClick={() => toggleBookmark()}
-                disabled={isBookmarkLoading}
-                className={cn(
-                  "hover:bg-zinc-700 cursor-pointer gap-2",
-                  isBookmarked ? "text-yellow-500" : "text-white"
-                )}
-              >
-                <Bookmark className={cn("w-4 h-4", isBookmarked && "fill-current")} />
-                {isBookmarked ? t("postOptions.removeBookmark", "Remove bookmark") : t("postOptions.bookmark", "Bookmark")}
-              </DropdownMenuItem>
-              <DropdownMenuItem
-                onClick={openPostInfoPage}
-                className="text-white hover:bg-zinc-700 cursor-pointer gap-2"
-              >
-                <Info className="w-4 h-4" /> {t("postInfo.title", "Post info")}
-              </DropdownMenuItem>
-              {pipAvailable && !streamEnded && (
-                <DropdownMenuItem
-                  onClick={togglePip}
-                  className="text-white hover:bg-zinc-700 cursor-pointer gap-2"
-                >
-                  <PictureInPicture2 className="w-4 h-4" />
-                  {_copy("copy.c49677dc5ccd", { defaultValue: "Picture in picture" })}
-                </DropdownMenuItem>
-              )}
-              {canMinimise && (
-                <DropdownMenuItem
-                  onClick={() => { void minimiseLive('video'); }}
-                  className="text-white hover:bg-zinc-700 cursor-pointer gap-2"
-                >
-                  <ChevronDown className="w-4 h-4" /> {t('liveMini.minimiseHint', 'Keep watching while you browse')}
-                </DropdownMenuItem>
-              )}
-              {canMinimise && (
-                <DropdownMenuItem
-                  onClick={() => { void minimiseLive('listen'); }}
-                  className="text-white hover:bg-zinc-700 cursor-pointer gap-2"
-                >
-                  <Headphones className="w-4 h-4" /> {t('liveMini.soundOnly', 'Sound only')}
-                </DropdownMenuItem>
-              )}
-              {clippable && (
-                <DropdownMenuItem
-                  onClick={() => { void liveClip.start(); }}
-                  className="text-white hover:bg-zinc-700 cursor-pointer gap-2"
-                >
-                  <Scissors className="w-4 h-4" /> {t('liveClips.button', 'Clip this moment')}
-                </DropdownMenuItem>
-              )}
-              <DropdownMenuItem
-                onClick={() => setShowActivityLog(true)}
-                className="text-white hover:bg-zinc-700 cursor-pointer gap-2"
-              >
-                <Activity className="w-4 h-4" /> {t('postOptions.activityLog')}
-              </DropdownMenuItem>
-              {!isStreamOwner && (
-                <DropdownMenuItem
-                  onClick={() => { void notifyWhenLive(stream.creatorId, stream.streamer); }}
-                  className="text-white hover:bg-zinc-700 cursor-pointer gap-2"
-                >
-                  <Bell className="w-4 h-4" /> {t('postOptions.notifyWhenLive')}
-                </DropdownMenuItem>
-              )}
-              <DropdownMenuItem
-                onClick={() => setShowReportModal(true)}
-                className="text-white hover:bg-zinc-700 cursor-pointer gap-2"
-              >
-                <Flag className="w-4 h-4" /> {t('postOptions.report')}
-              </DropdownMenuItem>
-              {!isStreamOwner && (
-                <DropdownMenuItem
-                  onClick={() => {
-                    if (!walletAddress) { openLoginModal(); return; }
-                    if (!stream.creatorId) return;
-                    blockAuthor(stream.creatorId, stream.streamer || undefined);
-                  }}
-                  className="text-white hover:bg-zinc-700 cursor-pointer gap-2"
-                >
-                  <Ban className="w-4 h-4" /> {t('postOptions.blockCreator')}
-                </DropdownMenuItem>
-              )}
-              {/* End stream - only for the stream creator while live */}
-              {!streamEnded && isAuthenticated && isStreamOwner && (
-                <DropdownMenuItem
-                  onSelect={(e) => {
-                    // Keep the menu's own close from unmounting the dialog it
-                    // opens — Radix closes the content on select by default.
-                    e.preventDefault();
-                    setConfirmEnd(true);
-                  }}
-                  disabled={isEnding}
-                  className="text-red-400 hover:bg-zinc-700 cursor-pointer gap-2"
-                >
-                  {isEnding ? <Loader2 className="w-4 h-4 animate-spin" /> : <StopCircle className="w-4 h-4" />}
-                  {t('postOptions.endStream')}
-                </DropdownMenuItem>
-              )}
-            </DropdownMenuContent>
-          </DropdownMenu>
   );
 
   const playing = streamEnded ? replayPlaying : isPlaying;
@@ -3109,6 +3134,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
             onTouchEnd={swipeFeed ? undefined : onSwipeEnd}
             onTouchCancel={swipeFeed ? undefined : onSwipeCancel}
             onClick={onPictureClick}
+            {...pictureHold.bind}
           />
         )}
         {immersive && swipeHint && (
@@ -3120,7 +3146,8 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
         )}
         {immersive && chromeHidden && (
           <LiveClearedLayer
-            onToggleChat={chatSlot && rotation !== 'css' ? () => setClearedChat(open => !open) : undefined}
+            holdBind={pictureHold.bind}
+            onToggleChat={!phoneRoom && chatSlot && rotation !== 'css' ? () => setClearedChat(open => !open) : undefined}
             chatOpen={clearedChat}
             onRestore={() => setHidden(false)}
             onPictureClick={onPictureClick}
@@ -3242,7 +3269,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
               )
             }
           >
-            <ReplayChatOverlayContext.Provider value={!!replayKey}>
+            <ReplayChatOverlayContext.Provider value={!!replayKey && !phoneRoom}>
               {chatSlot}
             </ReplayChatOverlayContext.Provider>
           </LiveViewerActionsProvider>
@@ -3308,6 +3335,26 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
           onOpenChange={setShowComments}
           tokenId={stream.id}
         />
+      )}
+
+      {phoneRoom && (
+        <LiveHoldDrawer open={holdMenuOpen} onOpenChange={setHoldMenuOpen} title={t('postOptions.options')}>
+          {clearScreenRow(LiveHoldRow)}
+          {swipeFeed?.onFilters && (
+            <LiveHoldRow onSelect={swipeFeed.onFilters}>
+              <ReelFilter className="w-4 h-4" /> {t('explorePage.filters')}
+            </LiveHoldRow>
+          )}
+          {chatOverlayRow(LiveHoldRow)}
+          {lightUrl && !streamEnded && (['auto', 'light', 'source'] as const).map((quality) => (
+            <LiveHoldRow key={quality} role="menuitemradio" aria-checked={lightPick === quality} onSelect={() => setLightChoice(quality)}>
+              <VideoIcon className="w-4 h-4" />
+              <span className="flex-1">{t('music.quality', 'Quality')}: {qualityLabels[quality]}</span>
+              {lightPick === quality && <CheckIcon className="w-4 h-4" />}
+            </LiveHoldRow>
+          ))}
+          {walletAddress ? optionRows(LiveHoldRow) : signInRow(LiveHoldRow)}
+        </LiveHoldDrawer>
       )}
 
       {/* Gift Drawer */}
