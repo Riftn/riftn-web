@@ -39,6 +39,7 @@ import { cn } from '@/lib/utils';
 import { SEOHead } from '@/components/SEOHead';
 import { COLOURFUL, useAppTheme } from '@/contexts/ThemeContext';
 import { useStage } from '@/contexts/StageContext';
+import { useStageConfirm } from '@/components/app/spaces/StageConfirm';
 import { useAuth } from '@/contexts/AuthContext';
 import { ShareEntityDrawer } from '@/components/app/ShareEntityDrawer';
 import { stageRoomStyle } from '@/lib/stage-room-colour';
@@ -419,6 +420,7 @@ export default function StagesPage() {
     cancelScheduledSpace,
     endStageById,
   } = useStage();
+  const { ask: askFirst, dialog: confirmDialog } = useStageConfirm();
   const { isAuthenticated, walletAddress } = useAuth();
   const queryClient = useQueryClient();
   const [joiningId, setJoiningId] = useState<string | null>(null);
@@ -501,13 +503,21 @@ export default function StagesPage() {
     space.host_wallet_address?.toLowerCase() === walletAddress.toLowerCase() &&
     currentSpace?.id !== space.id;
 
-  const handleEndLive = async (space: AudioSpace) => {
-    if (!confirm(_copy("copy.2996d70c40ce", { defaultValue: "End \"{{value1}}\"? It comes off the air for everyone.", value1: space.title }))) return;
-    // The Hosting tab is its own query, so the context's own refresh does not
-    // reach it — the row would sit there still labelled LIVE.
-    if (await endStageById(space.id)) {
-      await queryClient.invalidateQueries({ queryKey: myStagesKeys.all });
-    }
+  const handleEndLive = (space: AudioSpace) => {
+    askFirst({
+      title: t('stages.endStage'),
+      text: _copy("copy.2996d70c40ce", { defaultValue: "End \"{{value1}}\"? It comes off the air for everyone.", value1: space.title }),
+      confirmLabel: t('stages.endStage'),
+      run: () => {
+        void (async () => {
+          // The Hosting tab is its own query, so the context's own refresh does
+          // not reach it — the row would sit there still labelled LIVE.
+          if (await endStageById(space.id)) {
+            await queryClient.invalidateQueries({ queryKey: myStagesKeys.all });
+          }
+        })();
+      },
+    });
   };
 
   /**
@@ -532,15 +542,24 @@ export default function StagesPage() {
     }
   };
 
-  const handleCancelScheduled = async (space: AudioSpace) => {
-    if (!confirm(_copy("copy.becca700f302", { defaultValue: "Cancel \"{{value1}}\"? The link stops working.", value1: space.title }))) return;
-    setBusyScheduledId(space.id);
-    try {
-      await cancelScheduledSpace(space.id);
-    } finally {
-      setBusyScheduledId(null);
-      await queryClient.invalidateQueries({ queryKey: myStagesKeys.all });
-    }
+  const handleCancelScheduled = (space: AudioSpace) => {
+    askFirst({
+      title: _copy("copy.3f84a1d2d692", { defaultValue: "Cancel stage" }),
+      text: _copy("copy.becca700f302", { defaultValue: "Cancel \"{{value1}}\"? The link stops working.", value1: space.title }),
+      confirmLabel: _copy("copy.3f84a1d2d692", { defaultValue: "Cancel stage" }),
+      cancelLabel: _copy("copy.fdce5da2cec2", { defaultValue: "Keep it" }),
+      run: () => {
+        void (async () => {
+          setBusyScheduledId(space.id);
+          try {
+            await cancelScheduledSpace(space.id);
+          } finally {
+            setBusyScheduledId(null);
+            await queryClient.invalidateQueries({ queryKey: myStagesKeys.all });
+          }
+        })();
+      },
+    });
   };
 
   const renderUpcoming = () => {
@@ -830,6 +849,7 @@ export default function StagesPage() {
         url={shareSpace ? dehubLinkFor.stage(shareSpace) : ''}
         shareTitle={shareSpace?.title}
       />
+      {confirmDialog}
     </div>
   );
 }

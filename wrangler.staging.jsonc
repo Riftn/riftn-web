@@ -68,7 +68,8 @@
       "!/street-slayer-game/*",
       "!/trenchstar-game/*",
       "!/love-lock-bridge-game/*",
-      "!/faultline-game/*"
+      "!/faultline-game/*",
+      "!/tide-crown-game/*"
     ]
   }
 }

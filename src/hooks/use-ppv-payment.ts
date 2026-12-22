@@ -32,7 +32,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import type { ChainId } from '@/components/app/ChainSelector';
 import { DIRECT_TIP_TOKENS } from '@/lib/direct-tip-tokens';
 import { APP_TOKENS_QUERY_KEY, useAppTokensEnabled } from '@/hooks/use-app-tokens';
-import { payPpvWithAppTokens } from '@/lib/api/dehub/app-tokens';
+import { getMyAppTokens, payPpvWithAppTokens } from '@/lib/api/dehub/app-tokens';
 import { isDhbSymbol } from '@/lib/market/dhb-symbols';
 
 interface UsePPVPaymentOptions {
@@ -128,6 +128,15 @@ export function usePPVPayment({
         onSuccess?.();
       } catch (error: any) {
         const code = error?.errorCode;
+        // Short of Tokens is a step, not an error: show the gap and where to buy.
+        const held = code === 'INSUFFICIENT' ? await getMyAppTokens().catch(() => null) : null;
+        if (held && Number(held.balance) < price) {
+          toast.dismiss('ppv-payment');
+          setShortfall({
+            needDhb: price - Number(held.balance), balanceDhb: Number(held.balance), priceDhb: price, chainId, canTopUpInApp: false,
+          });
+          return;
+        }
         toast.error(
           code === 'INSUFFICIENT' ? i18n.t('appTokens.errorInsufficient')
             : code === 'RATE_LIMIT' ? i18n.t('appTokens.errorRateLimit')

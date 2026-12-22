@@ -24,6 +24,16 @@ import {
   dismissRecordingToast,
 } from '@/lib/stage-recording-toast';
 import { withWalletHeader, endStageOnExit, leaveStageSeatOnExit } from '@/lib/supabase-wallet-client';
+import {
+  SAVED_RECORDING_MAX_AGE_MS,
+  clearSavedRecording,
+  holdStageRecordingLock,
+  listSavedRecordings,
+  loadSavedRecording,
+  saveRecordingChunk,
+  withFreeStageRecording,
+  type StageRecordingWindow,
+} from '@/lib/stage-recording-store';
 import { holdMicAudioSession } from '@/lib/audio-session';
 import {
   RECORDING_BITS_PER_SECOND,
@@ -725,6 +735,10 @@ export function StageProvider({ children }: { children: ReactNode }) {
   }>>([]);
   /** True while the finished recording is being uploaded — read by the unload guard. */
   const recordingUploadInFlightRef = useRef(false);
+  /** Settles once the part saved before a refresh has been put back in front of the new chunks. */
+  const recordingRestoreRef = useRef<Promise<void>>(Promise.resolve());
+  /** Lets go of the "this tab is recording" lock other tabs check before recovering a saved part. */
+  const releaseRecordingLockRef = useRef<() => void>(() => {});
   /** What the recorder listens to: the host's voice plus every remote speaker. */
   const recordingMixRef = useRef<RecordingMix | null>(null);
   /** A join or go-live in progress; a second tap must not start another. */
@@ -864,6 +878,38 @@ export function StageProvider({ children }: { children: ReactNode }) {
     [],
   );
 
+  // The host's device checks in twice a minute for as long as it is in the
+  // room. A stage whose host stopped checking in (tab closed, laptop asleep)
+  // and where nobody is talking is closed by the server a few minutes later,
+  // instead of sitting "live" and silent.
+  const hostingSpaceId = currentSpace?.status === 'live' && myRole === 'host' ? currentSpace.id : null;
+  useEffect(() => {
+    if (!hostingSpaceId) return;
+    let stopped = false;
+    const checkIn = () => {
+      if (stopped) return;
+      (signed(
+        supabase.rpc('touch_stage_host' as never, { space_id: hostingSpaceId } as never) as never,
+      ) as unknown as PromiseLike<{ error: { code?: string; message?: string } | null }>).then(
+        ({ error }) => {
+          // Not there yet on this database: nothing to check in to.
+          if (error?.code === 'PGRST202') stopped = true;
+        },
+        () => { /* offline; the next round retries */ },
+      );
+    };
+    checkIn();
+    const timer = window.setInterval(checkIn, 30_000);
+    // A tab coming back from the background checks in at once rather than
+    // waiting out a throttled timer.
+    const onVisible = () => { if (document.visibilityState === 'visible') checkIn(); };
+    document.addEventListener('visibilitychange', onVisible);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener('visibilitychange', onVisible);
+    };
+  }, [hostingSpaceId, signed]);
+
   /** Avoid re-subscribing realtime on every currentSpace object change (leaveSpace depends on currentSpace). */
   const leaveSpaceRef = useRef<() => Promise<void>>(async () => {});
   const upgradeSpeakerRef = useRef<() => Promise<void>>(async () => {});
@@ -990,8 +1036,44 @@ export function StageProvider({ children }: { children: ReactNode }) {
       recordingTimelineRef.current = [];
       recordingStartMsRef.current = Date.now();
 
+      // Held until the upload is over, so another tab never mistakes this
+      // stage's saved chunks for a recording somebody left behind.
+      releaseRecordingLockRef.current();
+      releaseRecordingLockRef.current = holdStageRecordingLock(spaceId);
+
+      // A host back after a refresh: whatever was recorded before it is still
+      // on disk. Put it in front of the new chunks so the upload is the whole
+      // stage, and move the clock back so speaker windows keep lining up.
+      const recorderType = recorder.mimeType || mimeType || '';
+      recordingRestoreRef.current = (async () => {
+        const saved = await loadSavedRecording(spaceId);
+        if (!saved) return;
+        const joins =
+          recordingFileFor(saved.mimeType).ext === 'webm' && recordingFileFor(recorderType).ext === 'webm';
+        if (!joins || recordingSpaceIdRef.current !== spaceId || mediaRecorderRef.current !== recorder) {
+          // Two files that cannot be joined: the new one is the recording.
+          if (!joins) await clearSavedRecording(spaceId);
+          return;
+        }
+        const shiftSeconds = saved.audioMs / 1000;
+        recordingStartMsRef.current -= saved.audioMs;
+        recordingTimelineRef.current = [
+          ...saved.timeline,
+          ...recordingTimelineRef.current.map((w) => ({ ...w, start: w.start + shiftSeconds, end: w.end + shiftSeconds })),
+        ];
+        recordingChunksRef.current = [...saved.chunks, ...recordingChunksRef.current];
+        console.log(`[Stage] Recording picked up again after ${Math.round(shiftSeconds)}s already saved`);
+      })().catch(() => {});
+
       recorder.ondataavailable = (e) => {
-        if (e.data.size > 0) recordingChunksRef.current.push(e.data);
+        if (e.data.size === 0) return;
+        recordingChunksRef.current.push(e.data);
+        void saveRecordingChunk(e.data, {
+          spaceId,
+          mimeType: recorderType,
+          audioMs: Math.max(0, Date.now() - recordingStartMsRef.current),
+          timeline: recordingTimelineRef.current.slice(),
+        });
       };
 
       recorder.start(1000); // collect chunks every 1s
@@ -1020,15 +1102,117 @@ export function StageProvider({ children }: { children: ReactNode }) {
     }
   }, []); // stable — reads voiceEffectsHookRef.current at call time
 
+  /**
+   * File a finished recording: make it seekable, upload it, point the stage at
+   * it and hand it on for the transcript. True once it is safely stored.
+   *
+   * Shared by the End flow and by the pass that picks up a recording a host
+   * left behind (a crashed tab, a stage closed while they were away).
+   */
+  const uploadRecordedStage = useCallback(async (
+    spaceId: string,
+    chunks: Blob[],
+    recordedType: string,
+    timeline: StageRecordingWindow[],
+    quiet = false,
+  ): Promise<boolean> => {
+    // MediaRecorder muxes for streaming, not for filing: no Duration in
+    // Info and no Cues index. Browsers hide that by bisecting clusters,
+    // which is why web's scrub bar works — ExoPlayer does not, so on
+    // Android the recording lands with duration 0 and a dead scrubber.
+    // This is the last moment the file is still ours, so finalise it
+    // here; the container, the mime and the path are all unchanged, so
+    // the transcriber and both players see exactly what they saw before,
+    // only seekable. Loaded on demand — it runs once per stage, for
+    // hosts only, and has no business in the main bundle.
+    const file = recordingFileFor(recordedType || chunks[0]?.type || '');
+    let blob = new Blob(chunks, { type: file.contentType });
+    if (file.ext === 'webm') {
+      try {
+        const { makeWebmSeekable } = await import('@/lib/webm-seekable');
+        const finalised = await makeWebmSeekable(blob);
+        if (finalised.changed) {
+          blob = finalised.blob;
+          console.log(
+            `[Stage] Recording finalised: ${finalised.durationMs}ms, ${finalised.cuePoints} cue points`, // exact-number
+          );
+        } else {
+          console.warn('[Stage] Recording uploaded as recorded:', finalised.reason);
+        }
+      } catch (err) {
+        // An unseekable recording beats no recording. Nothing this pass
+        // can go wrong with is worth failing the only upload over.
+        console.warn('[Stage] Recording finalise skipped:', err);
+      }
+    }
+
+    const path = `${spaceId}/recording.${file.ext}`;
+
+    // One retry, and a visible failure. A single retry absorbs the transient
+    // blip that is the common failure here; a persistent toast covers the
+    // rest honestly. The chunks saved on this device are kept when it fails,
+    // so the next visit gets another go at it.
+    let uploadErr: { message: string } | null = null;
+    for (let attempt = 0; attempt < 2; attempt++) {
+      const { error } = await supabase.storage
+        .from('stage-recordings')
+        .upload(path, blob, { contentType: file.contentType, upsert: true });
+      uploadErr = error;
+      if (!uploadErr) break;
+      console.warn(`[Stage] Upload attempt ${attempt + 1} failed:`, uploadErr.message);
+    }
+
+    if (uploadErr) {
+      console.error('[Stage] Upload failed:', uploadErr.message);
+      if (!quiet) showRecordingFailed();
+      return false;
+    }
+
+    const { data: urlData } = supabase.storage
+      .from('stage-recordings')
+      .getPublicUrl(path);
+    if (!urlData?.publicUrl) return false;
+
+    await signed(
+      supabase
+        .from('audio_spaces')
+        .update({ recording_url: urlData.publicUrl })
+        .eq('id', spaceId),
+    );
+    console.log('[Stage] Recording saved:', urlData.publicUrl);
+    showRecordingSaved();
+
+    // Trigger transcription as soon as the recording is uploaded.
+    // Pass the timeline so the edge function can label diarized speakers
+    // (host vs AI/TTS/soundboard) instead of "Speaker 1/2".
+    // A WebM always goes through finalize-stage-recording now, even
+    // when the pass above indexed it: iPhones cannot play WebM at all,
+    // and that function re-files the same Opus packets as an MP4 every
+    // player can use, then chains into transcription itself. Safari's
+    // MP4 needs none of that and goes straight to the transcriber.
+    const next = file.ext === 'webm' ? 'finalize-stage-recording' : 'transcribe-stage';
+    // Signed as the host: the speaker timeline is only believed from
+    // the person who ran the stage.
+    const hostToken = getAuthToken();
+    supabase.functions
+      .invoke(next, {
+        body: { stageId: spaceId, timeline },
+        ...(hostToken && walletAddressRef.current
+          ? { headers: { 'x-dehub-token': hostToken, 'x-wallet-address': walletAddressRef.current.toLowerCase() } }
+          : {}),
+      })
+      .catch((err) => console.warn(`[Stage] ${next} trigger failed:`, err));
+    return true;
+  }, [signed]);
+
   const stopAndUploadRecording = useCallback(async (spaceId: string, recorderArg?: MediaRecorder) => {
     const recorder = recorderArg ?? mediaRecorderRef.current;
     if (!recorder || recorder.state === 'inactive') return;
 
-    // Read by the beforeunload guard: from here until the finally below, a
-    // one- to two-hour recording exists ONLY as in-memory chunks and an
-    // in-flight fetch. The End flow deliberately resets the UI before this
-    // finishes, which makes closing the tab feel natural at exactly the moment
-    // it destroys the recording.
+    // Read by the beforeunload guard: from here until the finally below the
+    // upload is an in-flight fetch. The End flow deliberately resets the UI
+    // before this finishes, which makes closing the tab feel natural at
+    // exactly the moment it interrupts the upload.
     recordingUploadInFlightRef.current = true;
     // The unload guard's browser dialog is the last line of defence; this is
     // the first — a corner card with the app's preloader, so the after-End
@@ -1040,101 +1224,19 @@ export function StageProvider({ children }: { children: ReactNode }) {
       recorder.onstop = async () => {
         closeRecordingMix(mix);
         try {
+          // The part saved before a refresh, if it is still being read back.
+          await recordingRestoreRef.current;
           const chunks = recordingChunksRef.current;
           if (chunks.length === 0) { dismissRecordingToast(); resolve(); return; }
 
-          // MediaRecorder muxes for streaming, not for filing: no Duration in
-          // Info and no Cues index. Browsers hide that by bisecting clusters,
-          // which is why web's scrub bar works — ExoPlayer does not, so on
-          // Android the recording lands with duration 0 and a dead scrubber.
-          // This is the last moment the file is still ours, so finalise it
-          // here; the container, the mime and the path are all unchanged, so
-          // the transcriber and both players see exactly what they saw before,
-          // only seekable. Loaded on demand — it runs once per stage, for
-          // hosts only, and has no business in the main bundle.
-          const file = recordingFileFor(recorder.mimeType || chunks[0]?.type || '');
-          let blob = new Blob(chunks, { type: file.contentType });
-          if (file.ext === 'webm') {
-            try {
-              const { makeWebmSeekable } = await import('@/lib/webm-seekable');
-              const finalised = await makeWebmSeekable(blob);
-              if (finalised.changed) {
-                blob = finalised.blob;
-                console.log(
-                  `[Stage] Recording finalised: ${finalised.durationMs}ms, ${finalised.cuePoints} cue points`, // exact-number
-                );
-              } else {
-                console.warn('[Stage] Recording uploaded as recorded:', finalised.reason);
-              }
-            } catch (err) {
-              // An unseekable recording beats no recording. Nothing this pass
-              // can go wrong with is worth failing the only upload over.
-              console.warn('[Stage] Recording finalise skipped:', err);
-            }
-          }
-
-          const path = `${spaceId}/recording.${file.ext}`;
-
-          // One retry, and a visible failure. This upload is the only copy of
-          // the stage in existence, the finally below wipes the chunks
-          // whatever happens, and until now the only trace of a failed upload
-          // was a console line nobody was looking at — the host walked away
-          // believing the recording existed. A single retry absorbs the
-          // transient blip that is the common failure here; a persistent toast
-          // covers the rest honestly.
-          let uploadErr: { message: string } | null = null;
-          for (let attempt = 0; attempt < 2; attempt++) {
-            const { error } = await supabase.storage
-              .from('stage-recordings')
-              .upload(path, blob, { contentType: file.contentType, upsert: true });
-            uploadErr = error;
-            if (!uploadErr) break;
-            console.warn(`[Stage] Upload attempt ${attempt + 1} failed:`, uploadErr.message);
-          }
-
-          if (uploadErr) {
-            console.error('[Stage] Upload failed:', uploadErr.message);
-            showRecordingFailed();
-            resolve();
-            return;
-          }
-
-          const { data: urlData } = supabase.storage
-            .from('stage-recordings')
-            .getPublicUrl(path);
-
-          if (urlData?.publicUrl) {
-            await signed(
-              supabase
-                .from('audio_spaces')
-                .update({ recording_url: urlData.publicUrl })
-                .eq('id', spaceId),
-            );
-            console.log('[Stage] Recording saved:', urlData.publicUrl);
-            showRecordingSaved();
-
-            // Trigger transcription as soon as the recording is uploaded.
-            // Pass the timeline so the edge function can label diarized speakers
-            // (host vs AI/TTS/soundboard) instead of "Speaker 1/2".
-            const timeline = recordingTimelineRef.current.slice();
-            // A WebM always goes through finalize-stage-recording now, even
-            // when the pass above indexed it: iPhones cannot play WebM at all,
-            // and that function re-files the same Opus packets as an MP4 every
-            // player can use, then chains into transcription itself. Safari's
-            // MP4 needs none of that and goes straight to the transcriber.
-            const next = file.ext === 'webm' ? 'finalize-stage-recording' : 'transcribe-stage';
-            // Signed as the host: the speaker timeline is only believed from
-            // the person who ran the stage.
-            const hostToken = getAuthToken();
-            supabase.functions
-              .invoke(next, {
-                body: { stageId: spaceId, timeline },
-                ...(hostToken && walletAddressRef.current
-                  ? { headers: { 'x-dehub-token': hostToken, 'x-wallet-address': walletAddressRef.current.toLowerCase() } }
-                  : {}),
-              })
-              .catch((err) => console.warn(`[Stage] ${next} trigger failed:`, err));
-          }
+          const stored = await uploadRecordedStage(
+            spaceId,
+            chunks,
+            recorder.mimeType || chunks[0]?.type || '',
+            recordingTimelineRef.current.slice(),
+          );
+          // Only a stored recording lets go of the copy on this device.
+          if (stored) await clearSavedRecording(spaceId);
         } catch (err) {
           console.error('[Stage] Recording upload error:', err);
           showRecordingFailed();
@@ -1144,6 +1246,8 @@ export function StageProvider({ children }: { children: ReactNode }) {
           recordingTimelineRef.current = [];
           recordingSpaceIdRef.current = null;
           mediaRecorderRef.current = null;
+          releaseRecordingLockRef.current();
+          releaseRecordingLockRef.current = () => {};
           resolve();
         }
       };
@@ -1154,7 +1258,54 @@ export function StageProvider({ children }: { children: ReactNode }) {
       if (recordingMixRef.current === mix) recordingMixRef.current = null;
       recorder.stop();
     });
-  }, []);
+  }, [uploadRecordedStage]);
+
+  // A recording left behind on this device — the tab crashed, or the stage was
+  // closed while its host was away — is filed the next time they are here.
+  useEffect(() => {
+    if (!walletAddress) return;
+    const wallet = walletAddress.toLowerCase();
+    const timer = window.setTimeout(() => {
+      void (async () => {
+        for (const meta of await listSavedRecordings()) {
+          if (meta.spaceId === recordingSpaceIdRef.current || meta.spaceId === currentSpaceIdRef.current) continue;
+          await withFreeStageRecording(meta.spaceId, async () => {
+            const { data, error } = await supabase
+              .from('audio_spaces')
+              .select('id,status,recording_url,host_wallet_address')
+              .eq('id', meta.spaceId)
+              .maybeSingle();
+            if (error) return;
+            const row = data as {
+              status?: string; recording_url?: string | null; host_wallet_address?: string | null;
+            } | null;
+            const old = Date.now() - meta.savedAt > SAVED_RECORDING_MAX_AGE_MS;
+            // Still on the air (the host may yet come back to it), unless it
+            // has been sitting here for days.
+            if (!row || row.status !== 'ended') {
+              if (old) await clearSavedRecording(meta.spaceId);
+              return;
+            }
+            if (row.recording_url) {
+              await clearSavedRecording(meta.spaceId);
+              return;
+            }
+            // Another account in this browser hosted it: theirs to file when
+            // they are next signed in.
+            if (row.host_wallet_address?.toLowerCase() !== wallet) {
+              if (old) await clearSavedRecording(meta.spaceId);
+              return;
+            }
+            const saved = await loadSavedRecording(meta.spaceId);
+            if (!saved) { await clearSavedRecording(meta.spaceId); return; }
+            const stored = await uploadRecordedStage(meta.spaceId, saved.chunks, saved.mimeType, saved.timeline, true);
+            if (stored) await clearSavedRecording(meta.spaceId);
+          });
+        }
+      })().catch(() => {});
+    }, 8_000);
+    return () => window.clearTimeout(timer);
+  }, [walletAddress, uploadRecordedStage]);
 
   // ─── Fetch live stages ───────────────────────────────────────────────────
 
@@ -2307,7 +2458,17 @@ export function StageProvider({ children }: { children: ReactNode }) {
             if (mimeType) options.mimeType = mimeType;
             const newRecorder = new MediaRecorder(newStream, options);
             newRecorder.ondataavailable = (e) => {
-              if (e.data.size > 0) recordingChunksRef.current.push(e.data);
+              if (e.data.size === 0) return;
+              recordingChunksRef.current.push(e.data);
+              const savingFor = recordingSpaceIdRef.current;
+              if (savingFor) {
+                void saveRecordingChunk(e.data, {
+                  spaceId: savingFor,
+                  mimeType: newRecorder.mimeType || mimeType || '',
+                  audioMs: Math.max(0, Date.now() - recordingStartMsRef.current),
+                  timeline: recordingTimelineRef.current.slice(),
+                });
+              }
             };
             newRecorder.start(1000);
             mediaRecorderRef.current = newRecorder;

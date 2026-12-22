@@ -16706,6 +16706,10 @@
     "reminderLater": "Şimdi değil"
   },
   "copy": {
+    "3e06692d4a86": "Sesli odadan ayrılsın mı?",
+    "d189c278dc02": "Konuşmacı koltuğunu bırakırsın. Yeniden konuşmak için elini kaldırıp sunucuyu beklersin.",
+    "3f84a1d2d692": "Sesli odayı iptal et",
+    "fdce5da2cec2": "Kalsın",
     "eaa20eb0c2e7": "Sahneye yeniden bağlanılıyor…",
     "4c5e15d0a7c0": "Sahneye geri döndün",
     "2aa5f8816f35": "Sahne bağlantısı koptu",
@@ -24163,6 +24167,7 @@
     "kindDeposit": "Yatırma",
     "kindAdjust": "Riftn düzeltmesi",
     "kindReward": "Depolama düğümü ödülü",
+    "kindEarned": "Riftn'de kazanıldı",
     "sendTitle": "jeton gönder",
     "to": "Alıcı",
     "toPlaceholder": "@kullanıcıadı veya 0x adresi",

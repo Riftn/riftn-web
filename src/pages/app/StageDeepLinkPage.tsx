@@ -95,6 +95,7 @@ import { StageAvatar } from '@/components/app/stages/StageAvatar';
 
 import { formatCount } from '@/lib/format-count';
 import { PersonName } from '@/components/app/person/PersonName';
+import { useStageConfirm } from '@/components/app/spaces/StageConfirm';
 export default function StageDeepLinkPage() {
   const { t: _copy } = _useCopy();
   const { t } = useTranslation();
@@ -171,9 +172,8 @@ export default function StageDeepLinkPage() {
 
   // The host can delete a stage once it has ended, recorded or not. Files go
   // first so the row is never removed on top of recordings still stored.
-  const handleDeleteStage = useCallback(async () => {
+  const deleteStage = useCallback(async () => {
     if (!stage || !walletAddress || deleting) return;
-    if (!confirm(t(stage.recording_url ? 'stages.deleteRecordingConfirm' : 'stages.deleteStageConfirm'))) return;
     setDeleting(true);
     try {
       if (playback.spaceId === stage.id) stopStageRecording();
@@ -199,6 +199,16 @@ export default function StageDeepLinkPage() {
       setDeleting(false);
     }
   }, [stage, walletAddress, deleting, t, playback.spaceId, queryClient, navigate]);
+
+  const { ask: askFirst, dialog: confirmDialog } = useStageConfirm();
+  const handleDeleteStage = useCallback(() => {
+    if (!stage || !walletAddress || deleting) return;
+    askFirst({
+      title: t(stage.recording_url ? 'stages.deleteRecordingConfirm' : 'stages.deleteStageConfirm'),
+      confirmLabel: t('common.delete'),
+      run: () => { void deleteStage(); },
+    });
+  }, [stage, walletAddress, deleting, t, askFirst, deleteStage]);
 
   // Stop a listen-only session when the page unmounts — for a guest, this page
   // IS the player, and audio with no visible control is a haunting, not a
@@ -641,6 +651,7 @@ export default function StageDeepLinkPage() {
                 {t('stages.deleteStage')}
               </button>
             )}
+            {confirmDialog}
           </div>
         </div>
 

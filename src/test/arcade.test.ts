@@ -29,6 +29,7 @@ const repo = (...parts: string[]) => resolve(__dirname, '../..', ...parts);
 /** Vendored game directory for a slug, as `_headers` and the URLs spell it. */
 const GAME_DIRS: Record<string, string> = {
   faultline: 'faultline-game',
+  'tide-crown': 'tide-crown-game',
   'gods-eye': 'gods-eye-game',
   'kings-gambit': 'chess-game',
   'claude-of-duty': 'war-game',
@@ -269,6 +270,7 @@ describe('arcade exit bridge', () => {
   // mismatch is silent — the button just does nothing — so it is asserted here.
   const GAME_ENTRY: Record<string, string> = {
     faultline: 'faultline-game/game.js',
+    'tide-crown': 'tide-crown-game/index.html',
     'gods-eye': 'gods-eye-game/assets',
     'kings-gambit': 'chess-game/assets',
     'claude-of-duty': 'war-game/assets',

@@ -2,9 +2,10 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { VerifyUnlockButton } from './VerifyUnlockButton';
 
-const mocks = vi.hoisted(() => ({ account: vi.fn(), balance: vi.fn(), metadata: vi.fn() }));
+const mocks = vi.hoisted(() => ({ account: vi.fn(), balance: vi.fn(), metadata: vi.fn(), tokens: vi.fn() }));
 vi.mock('@/contexts/AuthContext', () => ({ useAuth: () => ({ walletAddress: '0xviewer', openLoginModal: vi.fn() }) }));
 vi.mock('@/lib/api/dehub/users', () => ({ getAccountInfo: mocks.account }));
+vi.mock('@/lib/api/dehub/app-tokens', () => ({ getMyAppTokens: mocks.tokens }));
 vi.mock('@/lib/contracts/aa-utils', () => ({ getERC20Balance: mocks.balance }));
 vi.mock('@/lib/contracts/uniswap-swap', () => ({ isAutoSwapSupported: () => false }));
 vi.mock('@/lib/wallet/tokens', () => ({ getERC20Metadata: mocks.metadata }));
@@ -17,7 +18,7 @@ vi.mock('@/components/ui/liquid-glass-bubble', () => ({ LiquidGlassBubble: ({ ch
 vi.mock('./PPVTopUpStep', () => ({ PPVTopUpStep: () => <div>Top up</div> }));
 vi.mock('sonner', () => ({ toast: { success: vi.fn() } }));
 
-beforeEach(() => { vi.clearAllMocks(); });
+beforeEach(() => { vi.clearAllMocks(); mocks.tokens.mockResolvedValue({ balance: '0' }); });
 
 describe('holdings verification', () => {
   it('unlocks a Base gate from BNB staking without needing a working wallet RPC', async () => {
@@ -25,6 +26,16 @@ describe('holdings verification', () => {
     mocks.balance.mockRejectedValue(new Error('RPC unavailable'));
     const onUnlocked = vi.fn();
     render(<VerifyUnlockButton requiredAmount={5} currency="DHB" tokenAddress="0xD20ab1015f6a2De4a6FdDEbAB270113F689c2F7c" chainId={8453} onUnlocked={onUnlocked} />);
+    fireEvent.click(screen.getByText('Verify & Unlock'));
+    await waitFor(() => expect(onUnlocked).toHaveBeenCalledOnce());
+    expect(mocks.balance).not.toHaveBeenCalled();
+  });
+
+  it('counts in-app Tokens, balance plus staked, without asking the chain', async () => {
+    mocks.account.mockResolvedValue({ balanceData: [] });
+    mocks.tokens.mockResolvedValue({ balance: '600', staked: '400' });
+    const onUnlocked = vi.fn();
+    render(<VerifyUnlockButton requiredAmount={1000} currency="RIFT" onUnlocked={onUnlocked} />);
     fireEvent.click(screen.getByText('Verify & Unlock'));
     await waitFor(() => expect(onUnlocked).toHaveBeenCalledOnce());
     expect(mocks.balance).not.toHaveBeenCalled();

@@ -1,5 +1,5 @@
 import { translateCopy as _translateCopy } from '@/i18n/copy';
-import { COCHRANIZ3R, type ArcadeCreator } from './arcade-creators';
+import { ARNOUD, COCHRANIZ3R, type ArcadeCreator } from './arcade-creators';
 /**
  * The Arcade registry.
  * ====================
@@ -162,6 +162,11 @@ export interface ArcadeGame {
    * has both; kept separate so a game can have one bridge without the other.
    */
   exitSource?: string;
+  /**
+   * The game asks this page to keep its unfinished match, under its
+   * `exitSource` name, because its frame has no storage. See lib/game-save-bridge.
+   */
+  saves?: boolean;
   /** Extra `allow` permissions beyond the baseline. */
   allow: string;
   /**
@@ -372,6 +377,23 @@ export const ARCADE_GAMES: ArcadeGame[] = [
     bootTauMs: 200,
     buildUrl: () => '/faultline-game/index.html',
     exitSource: 'faultline-game',
+    allow: 'fullscreen',
+    checkCapability: () => ({ ok: true, reason: '', detail: '' }),
+  },
+  {
+    slug: 'tide-crown',
+    creator: ARNOUD,
+    title: 'Tide Crown',
+    tagline: 'Rule an island in 15 turns.',
+    description: 'Settle an island of random hexes, found cities and research new ideas, then finish 15 turns with a higher score than Ember, the computer.',
+    action: 'Play',
+    art: '/arcade/tide-crown.jpg',
+    artAlt: 'Turquoise and coral cities facing each other across the Tide Crown island',
+    credit: { name: 'Tide Crown', author: 'arnoud', licence: 'Proprietary', licenceFile: 'LICENSE-TideCrown' },
+    bootTauMs: 200,
+    buildUrl: () => '/tide-crown-game/index.html',
+    exitSource: 'tide-crown-game',
+    saves: true,
     allow: 'fullscreen',
     checkCapability: () => ({ ok: true, reason: '', detail: '' }),
   },

@@ -40,6 +40,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import './RiftoffBoot.css';
 import { useBootProgress } from '@/lib/game-boot-progress';
 import { useGameExitRequest } from '@/lib/game-exit-request';
+import { useGameSaves } from '@/lib/game-save-bridge';
 import { useGameHostBridge } from '@/lib/game-host-bridge';
 import { useGameRun } from '@/lib/game-run-report';
 import { formatProgress } from '@/lib/api/arcade-leaderboard';
@@ -326,6 +327,8 @@ export default function ArcadeGamePage() {
     frameRef,
     useCallback(() => navigate('/arcade'), [navigate]),
   );
+
+  useGameSaves(game?.saves ? game.exitSource : undefined, game?.slug ?? '', frameRef);
 
   // "Take me to this post", "give me the feed", "here is what I typed" —
   // Trenchstar's desk monitors are Riftn, and neither the data nor the click

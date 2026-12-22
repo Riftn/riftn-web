@@ -20,6 +20,7 @@ import { motion, useDragControls } from 'framer-motion';
 import { cn } from '@/lib/utils';
 import { useTranslation } from 'react-i18next';
 import { useStage } from '@/contexts/StageContext';
+import { useStageConfirm } from './StageConfirm';
 import stagesMicIcon from '@/assets/icons/stages-mic-icon.webp';
 
 import { formatCount } from '@/lib/format-count';
@@ -40,8 +41,10 @@ export function StageMiniPlayer() {
   } = useStage();
 
   const dragControls = useDragControls();
+  const { ask: askFirst, dialog: confirmDialog } = useStageConfirm();
 
-  if (!currentSpace) return null;
+  // The dialog outlives the player so it can close properly after End.
+  if (!currentSpace) return <>{confirmDialog}</>;
 
   const speakers = participants.filter(p => p.role === 'host' || p.role === 'speaker');
   const totalCount = participants.length;
@@ -50,13 +53,27 @@ export function StageMiniPlayer() {
     if (myRole === 'host') {
       // One tap here took the room off the air for every listener; the full
       // stage view already asks first.
-      if (window.confirm(t('stages.endForEveryone'))) endSpace();
+      askFirst({
+        title: t('stages.endStage'),
+        text: t('stages.endForEveryone'),
+        confirmLabel: t('stages.endStage'),
+        run: () => { endSpace(); },
+      });
+    } else if (myRole === 'speaker') {
+      askFirst({
+        title: _copy("copy.3e06692d4a86", { defaultValue: "Leave the stage?" }),
+        text: _copy("copy.d189c278dc02", { defaultValue: "You give up your speaker seat. To speak again you raise your hand and wait for the host." }),
+        confirmLabel: t('stages.leaveStage'),
+        run: () => { leaveSpace(); },
+      });
     } else {
       leaveSpace();
     }
   };
 
   return (
+    <>
+    {confirmDialog}
     <motion.div
       drag
       dragControls={dragControls}
@@ -186,5 +203,6 @@ export function StageMiniPlayer() {
         </div>
       </div>
     </motion.div>
+    </>
   );
 }
