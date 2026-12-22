@@ -15,7 +15,7 @@ export async function auditRelease(sha, origin) {
   }
   const root = await mkdtemp(join(process.env.RUNNER_TEMP, 'lighthouse-'));
   const run = (bin, args) => execFileSync(bin, args, { cwd: root, stdio: 'inherit', timeout: 90000 });
-  run('npm', ['install', '--prefix', root, '--no-save', '--no-package-lock', '--ignore-scripts', 'lighthouse@13.7.0']);
+  run('npm', ['install', '--prefix', root, '--no-save', '--no-package-lock', '--ignore-scripts', 'lighthouse@13.9.1']);
   const results = { desktop: [], mobile: [] };
   const output = 'performance-results/';
   for (let i = 1; i <= 3; i++) {
@@ -26,7 +26,9 @@ export async function auditRelease(sha, origin) {
       run(join(root, 'node_modules/.bin/lighthouse'), [
         origin + '/', ...(device === 'desktop' ? ['--preset=desktop'] : []),
         '--gather-mode=' + directory, '--audit-mode=' + directory,
-        '--chrome-flags=--headless --no-sandbox', '--output=json', '--output-path=' + path, '--quiet',
+        // Load the page as a visitor does. Anything the site holds back from an
+        // automated browser (a seasonal intro) must count against the score here.
+        '--chrome-flags=--headless --no-sandbox --disable-blink-features=AutomationControlled', '--output=json', '--output-path=' + path, '--quiet',
       ]);
       await verify();
       const report = JSON.parse(await readFile(path, 'utf8'));

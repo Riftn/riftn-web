@@ -1,5 +1,7 @@
-export const limits = { jsBytes: 1048576, tbt: 150, bootMs: 2000 };
-export const categories = ['performance', 'accessibility', 'best-practices', 'seo'];
+// Page weight and requests barely vary between runs, so they catch a heavy
+// picture or a chatty row that a noisy timing would hide.
+export const limits = { jsBytes: 1048576, tbt: 150, bootMs: 2000, lcp: 2500, pageBytes: 2097152, requests: 100 };
+export const categories = ['performance', 'accessibility', 'best-practices', 'seo', 'agentic-browsing'];
 
 export function measure(report, device) {
   if (report.runtimeError || report.configSettings?.formFactor !== device ||
@@ -19,6 +21,9 @@ export function measure(report, device) {
   result.jsBytes = scripts?.transferSize;
   result.tbt = report.audits['total-blocking-time'].numericValue;
   result.bootMs = report.audits['bootup-time'].numericValue;
+  result.lcp = report.audits['largest-contentful-paint'].numericValue;
+  result.pageBytes = report.audits['total-byte-weight'].numericValue;
+  result.requests = report.audits['network-requests'].details.items.length;
   if (!Object.values(result).every(value => Number.isFinite(value) && value >= 0) ||
       !result.jsBytes || !result.bootMs) throw Error('Incomplete production measurements');
   return result;

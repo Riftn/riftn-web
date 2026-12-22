@@ -113,6 +113,25 @@ export function christmasIntroSeenCustoms(now: Date = new Date()): Record<string
   return { [CHRISTMAS_INTRO_SEEN_FIELD]: christmasSeason(now) };
 }
 
+const VISITED_KEY = 'riftn.xmasIntroVisited';
+
+/**
+ * A signed-out person's very first load goes straight to the page: a full
+ * screen scene there covers what they came to see for five seconds. This load
+ * is only noted, and the intro plays the next time they open Riftn.
+ */
+export function holdChristmasIntroForNewVisitor(now: Date = new Date()): boolean {
+  if (!isDecember(now)) return false;
+  try {
+    if (window.localStorage.getItem('dehub_wallet')) return false;
+    if (window.localStorage.getItem(VISITED_KEY) === christmasSeason(now)) return false;
+    window.localStorage.setItem(VISITED_KEY, christmasSeason(now));
+  } catch {
+    // Storage blocked: claiming would skip it too.
+  }
+  return true;
+}
+
 /**
  * Whether to play the intro on this load, and if so marks it seen right away
  * (closing it mid-way still counts): December, switched on, not seen yet this

@@ -54,14 +54,26 @@ const steps = [
   [525600, "year", "y"], [43200, "month", "mo"], [10080, "week", "w"], [1440, "day", "d"], [60, "hour", "h"], [1, "minute", "m"],
 ] as const;
 
+// The first relative formatter loads its language tables, a long pause on a
+// slow phone. Plain American English reads the same without one.
+const plainEnglish = typeof navigator !== "undefined" && /^en(-US)?$/.test(navigator.language);
+
+// Building a formatter costs far more than using one, and the row asks for a
+// dozen on every redraw, so each kind is made once.
+let ago: Intl.RelativeTimeFormat | undefined;
+let clock: Intl.DateTimeFormat | undefined;
+let dayClock: Intl.DateTimeFormat | undefined;
+
 /** How long ago in one short unit: 59m, 2h, 3d, 1w, 1mo. */
 export function elapsed(at?: string | null) {
   const age = Math.floor((Date.now() - Date.parse(at || "")) / 60000);
   if (!Number.isFinite(age) || age < 0) return "";
   const [size, unit, short] = steps.find(step => age >= step[0]) ?? steps[5];
   const n = Math.max(1, Math.floor(age / size));
+  if (plainEnglish) return n + short + " ago";
   if (typeof Intl.RelativeTimeFormat !== "function") return n + short;
-  return new Intl.RelativeTimeFormat(undefined, { style: "narrow" }).format(-n, unit);
+  ago ??= new Intl.RelativeTimeFormat(undefined, { style: "narrow" });
+  return ago.format(-n, unit);
 }
 
 export interface Extra {
@@ -123,8 +135,11 @@ export function detailOf(row: Extra) {
   if (row.detail) return row.detail;
   if (row.kind !== "event" && !row.kind.startsWith("scheduled")) return elapsed(row.at);
   const date = new Date(row.at);
-  return date.toLocaleString(undefined, {
-    ...(date.toDateString() === new Date().toDateString() ? {} : { weekday: "short" as const }),
-    hour: "numeric", minute: "2-digit",
-  });
+  if (!Number.isFinite(date.getTime())) return "";
+  if (date.toDateString() === new Date().toDateString()) {
+    clock ??= new Intl.DateTimeFormat(undefined, { hour: "numeric", minute: "2-digit" });
+    return clock.format(date);
+  }
+  dayClock ??= new Intl.DateTimeFormat(undefined, { weekday: "short", hour: "numeric", minute: "2-digit" });
+  return dayClock.format(date);
 }

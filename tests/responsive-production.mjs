@@ -167,18 +167,30 @@ async function audit() {
   // Comments render inside the card on desktop and in a portal on phones.
   // Wait for the new surface before checking the tab, not the outgoing tree.
   await page.locator('[data-trending-sort] [role=tab]').first().click();
-  const card = page.locator('[data-explore-trending-videos] [data-video-card]').first();
-  await card.getByRole('button', { name: 'Comment', exact: true }).first().click();
-  const quotes = page.getByRole('tab', { name: 'Quotes', exact: true });
-  await quotes.click();
-  for (const width of [740, 1440, 740, 1440]) {
-    await page.setViewportSize({ width, height: 900 });
-    const surface = width === 740 ? 'html[data-comments-split-open] [data-comments-wrapper]' : '[data-comments-inline]';
-    const current = page.locator(surface).getByRole('tab', { name: 'Quotes', exact: true });
-    await current.waitFor({ state: 'visible' });
-    assert.equal(await current.getAttribute('aria-selected'), 'true', 'Comments lost the Quotes tab');
+  // Tall videos keep their comments beside the picture on desktop, with Quotes
+  // as a button there. Only the other cards open the tabbed comments.
+  const cards = page.locator('[data-explore-trending-videos] [data-video-card]');
+  await cards.first().waitFor({ state: 'visible' });
+  const tabbed = cards.filter({ hasNot: page.locator('[data-watch-discussion]') });
+  if (await tabbed.count()) {
+    const card = tabbed.first();
+    await card.getByRole('button', { name: 'Comment', exact: true }).first().click();
+    const quotes = page.getByRole('tab', { name: 'Quotes', exact: true });
+    await quotes.click();
+    for (const width of [740, 1440, 740, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      const surface = width === 740 ? 'html[data-comments-split-open] [data-comments-wrapper]' : '[data-comments-inline]';
+      const current = page.locator(surface).getByRole('tab', { name: 'Quotes', exact: true });
+      await current.waitFor({ state: 'visible' });
+      assert.equal(await current.getAttribute('aria-selected'), 'true', 'Comments lost the Quotes tab');
+    }
+    await page.getByRole('button', { name: 'Close comments', exact: true }).click();
+  } else {
+    const panel = cards.first().locator('[data-watch-discussion]');
+    await cards.first().scrollIntoViewIfNeeded();
+    await panel.getByRole('button', { name: 'Quotes', exact: true }).click();
+    await panel.getByRole('button', { name: 'Back to comments', exact: true }).waitFor({ state: 'visible' });
   }
-  await page.getByRole('button', { name: 'Close comments', exact: true }).click();
   report.commentsRetained = true;
   report.sidebarWidths = [];
   for (const name of ['Toggle sidebar', 'Expand sidebar']) {
@@ -200,8 +212,13 @@ async function audit() {
   assert.equal(await version(), report.revision, 'Production changed during the welcome check');
 }
 
+let interactionError;
 try {
   await audit();
+} catch (error) {
+  // The speed scores below must still be measured and saved.
+  interactionError = error;
+  console.error(error);
 } finally {
   console.log(JSON.stringify(report));
   await mkdir('performance-results', { recursive: true });
@@ -215,3 +232,4 @@ if (process.env.DEPLOYED_SHA) {
   const { auditRelease } = await import('../src/build/audit-release.mjs');
   await auditRelease(process.env.DEPLOYED_SHA, origin);
 }
+if (interactionError) throw interactionError;

@@ -3,7 +3,7 @@ import {
   christmasIntroPlan,
   christmasIntroSeenHere,
   christmasIntroSeenOnAccount,
-  claimChristmasIntro,
+  claimChristmasIntro, holdChristmasIntroForNewVisitor,
   isChristmasDay,
   isDecember,
 } from './christmas-intro';
@@ -49,6 +49,16 @@ describe('Christmas intro once per person', () => {
     expect(window.localStorage.getItem('riftn.xmasIntroSeen')).toBe('2026');
     expect(claimChristmasIntro(dec)).toBe(false);
     expect(claimChristmasIntro(new Date(2026, 11, 20))).toBe(false);
+  });
+
+  it('leaves a new signed-out visitor alone on the first load, then plays on the next', () => {
+    const day = new Date(2026, 11, 22);
+    expect(holdChristmasIntroForNewVisitor(day)).toBe(true);
+    expect(holdChristmasIntroForNewVisitor(day)).toBe(false);
+    expect(claimChristmasIntro(day)).toBe(true);
+    window.localStorage.clear();
+    window.localStorage.setItem('dehub_wallet', '0xabc');
+    expect(holdChristmasIntroForNewVisitor(day)).toBe(false);
   });
 
   it('skips on a new device when the account has seen it this season', () => {
