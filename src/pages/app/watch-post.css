@@ -90,7 +90,7 @@
     display: none;
   }
 
-  [data-watch-inline] [data-watch-aspect] > [data-video-picture] {
+  :is([data-watch-inline], [data-watch-hug]) [data-watch-aspect] > [data-video-picture] {
     width: var(--watch-picture-width);
     right: auto;
     overflow: hidden;
@@ -130,16 +130,16 @@
 
   /* Only the picture is black. The frame behind the comments stays clear in
      every theme, light ones included (they force the player frame black). */
-  html[data-theme] body [data-watch-inline] [data-watch-aspect]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) {
+  html[data-theme] body :is([data-watch-inline], [data-watch-hug]) [data-watch-aspect]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) {
     background-color: transparent !important;
     background-image: none !important;
   }
 
-  html[data-theme] body [data-watch-inline] [data-watch-aspect] > [data-video-picture]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) {
+  html[data-theme] body :is([data-watch-inline], [data-watch-hug]) [data-watch-aspect] > [data-video-picture]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) {
     background-color: #000;
   }
 
-  html[data-theme] body [data-watch-tall] [data-watch-aspect] [data-video-control-strip]:not(#_):not(#_) {
+  html[data-theme] body :is([data-watch-tall], [data-watch-hug]) [data-watch-aspect] [data-video-control-strip]:not(#_):not(#_) {
     left: var(--watch-picture-left, 0px);
     right: auto;
     width: var(--watch-picture-width);
@@ -151,7 +151,7 @@
     clip-path: inset(-100vh 0 0 round 0 0 var(--watch-picture-radius, 0px) var(--watch-picture-radius, 0px));
   }
 
-  html[data-theme] body [data-watch-tall] [data-watch-aspect] [data-video-control-strip][data-strip-idle]:not(#_):not(#_) {
+  html[data-theme] body :is([data-watch-tall], [data-watch-hug]) [data-watch-aspect] [data-video-control-strip][data-strip-idle]:not(#_):not(#_) {
     opacity: 0;
     pointer-events: none;
   }
@@ -194,6 +194,12 @@
     scrollbar-width: none;
     overscroll-behavior: contain;
     overflow-wrap: anywhere;
+  }
+
+  /* In the feed the comments never hold the wheel: at their end it carries on
+     down the feed. */
+  [data-watch-feed] [data-watch-discussion] [data-comments-list] > div {
+    overscroll-behavior: auto;
   }
 
   [data-watch-discussion] [data-comments-list] > div::-webkit-scrollbar {

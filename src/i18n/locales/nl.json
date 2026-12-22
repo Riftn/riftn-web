@@ -1942,6 +1942,7 @@
     "compareRiftn": "Vergelijk Riftn"
   },
   "feed": {
+    "youReposted": "Jij hebt gerepost",
     "repostedBy": "{{name}} heeft gerepost",
     "viewProfile": "Bekijk het profiel van {{name}}",
     "home": "Home",

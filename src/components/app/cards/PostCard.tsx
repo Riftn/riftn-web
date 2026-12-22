@@ -46,7 +46,6 @@ import { cn } from '@/lib/utils';
 import { CardHeader } from './CardHeader';
 import { PostHeaderBoostButton, PostHeaderOptionsButton } from './PostHeaderOptionsButton';
 import { useBoostedPost } from './boosted-post';
-import { FeedRepostedLine } from './FeedRepostedLine';
 import { MatureContentGate, useMatureGate } from './MatureContentGate';
 import { ContentWarningGate, useContentWarning } from './ContentWarningGate';
 import { ActionBar } from './ActionBar';
@@ -533,7 +532,6 @@ const PostCardBody = memo(function PostCard({ post, postPage, threadSlot, onOpen
       onPointerDownCapture={warmPostPage}
       className="overflow-visible relative cursor-pointer isolate"
     >
-      {!stage && !postPage && <FeedRepostedLine tokenId={postTokenId} repostCount={post.stats.reposts} />}
       <div className={stage ? 'contents' : 'flex items-start min-w-0'}>
       {stage ? (
         /* Phone post page: no media to float on, so back / boost

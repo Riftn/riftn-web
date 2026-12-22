@@ -1884,6 +1884,27 @@ function CommentsSectionForAccount({ tokenId, onClose, initialTab, onSelectionCh
     if (hasUnresolvedParent(apiComments)) fetchNextPage();
   }, [apiComments, commentPages, hasNextPage, isFetchingNextPage, isPlaceholderData, fetchNextPage, focusCommentId, showAllThreads]);
 
+  // Beside a video in the feed the list opens at its end, so scrolling down
+  // over it moves the feed. It stays there until the reader touches the list.
+  const repliesScroller = useRef<HTMLDivElement>(null);
+  const repliesReady = activeTab === 'replies' && !isLoading;
+  useLayoutEffect(() => {
+    const list = repliesScroller.current;
+    if (!watchPanel || focusCommentId || !repliesReady || !list?.closest('[data-watch-feed]')) return;
+    const toEnd = () => { list.scrollTop = list.scrollHeight; };
+    toEnd();
+    if (typeof ResizeObserver === 'undefined') return;
+    const sizes = new ResizeObserver(toEnd);
+    sizes.observe(list);
+    const stop = () => sizes.disconnect();
+    const touches = ['wheel', 'touchstart', 'pointerdown', 'keydown'] as const;
+    touches.forEach((type) => list.addEventListener(type, stop, { passive: true }));
+    return () => {
+      stop();
+      touches.forEach((type) => list.removeEventListener(type, stop));
+    };
+  }, [watchPanel, focusCommentId, repliesReady]);
+
   const loadMoreRow = !isLoading && !error && hasNextPage ? (
     <div className="flex justify-center py-3">
       <button
@@ -3378,7 +3399,7 @@ function CommentsSectionForAccount({ tokenId, onClose, initialTab, onSelectionCh
       <div data-comments-list className={`relative flex-1 min-h-0 ${!isMobile && activeTab === 'search' ? 'max-h-[272px]' : ''}`}>
         {/* Replies Tab */}
         {activeTab === 'replies' && (
-          <div className={page ? "pb-2" : "absolute inset-0 overflow-y-auto pt-2 pb-2"}>
+          <div ref={repliesScroller} className={page ? "pb-2" : "absolute inset-0 overflow-y-auto pt-2 pb-2"}>
             {isLoadingReplies ? (
               hideEmptyInline ? null : (
                 // The shape of the thread while it arrives, not a spinner.

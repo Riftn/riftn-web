@@ -1942,6 +1942,7 @@
     "compareRiftn": "Compare Riftn"
   },
   "feed": {
+    "youReposted": "You reposted",
     "repostedBy": "{{name}} reposted",
     "viewProfile": "View {{name}}'s profile",
     "home": "Home",

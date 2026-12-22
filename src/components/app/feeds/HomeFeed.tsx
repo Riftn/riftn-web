@@ -6,7 +6,7 @@ import { isDesktopPointer } from '@/lib/desktop-pointer';
 import { namedFeedLabel } from '@/i18n/named-feed-label';
 import { topicLabel } from '@/lib/topic-label';
 import { BoostedPostContext } from '@/components/app/cards/boosted-post';
-import { FeedRepostLineContext } from '@/components/app/cards/FeedRepostedLine';
+import { FeedRepostedLine } from '@/components/app/cards/FeedRepostedLine';
 import { shouldSkipInlineAutoplay } from '@/lib/embedded-browser';
 import { renamedCategory } from '@/lib/category-names';
 import { WindowedFeedItem } from '@/components/app/feeds/WindowedFeedItem';
@@ -2107,7 +2107,6 @@ function StandardHomeFeed({ active = true, shuffleKey, isRefreshing, showFilters
     return (
       <WindowedFeedItem
         key={key}
-        {...(retained ? {} : frameProps)}
         eager={eager} estimatedHeight={parseInt(intrinsicH, 10)}
         // A card arriving with a new page eases in once (the slot outlives
         // windowing, so scrolling back never replays it). Single column only:
@@ -2116,11 +2115,11 @@ function StandardHomeFeed({ active = true, shuffleKey, isRefreshing, showFilters
         vanishOnDislike={item.type === 'ad' ? undefined : (item.data as any)?.id}
       >
         <BoostedPostContext.Provider value={boosted}>
-          <FeedRepostLineContext.Provider value={item.type !== 'ad'}>
-            {retained
-              ? <RetainedPostSurface id={String(item.data.id)} frameProps={frameProps}>{card}</RetainedPostSurface>
-              : card}
-          </FeedRepostLineContext.Provider>
+          {item.type !== 'ad' && <FeedRepostedLine tokenId={item.data.id} isReposted={item.data.isReposted}
+            repostCount={item.type === 'post' ? (item.data as TextPost).stats?.reposts : (item.data as VideoItem | ImagePost).repostCount} />}
+          {retained
+            ? <RetainedPostSurface id={String(item.data.id)} frameProps={frameProps}>{card}</RetainedPostSurface>
+            : <div data-feed-root=""><div {...frameProps}>{card}</div></div>}
         </BoostedPostContext.Provider>
       </WindowedFeedItem>
     );
