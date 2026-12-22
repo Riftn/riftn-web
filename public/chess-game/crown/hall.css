@@ -1,0 +1,62 @@
+*{box-sizing:border-box}
+body{margin:0;background:#040811;color:#fff3d9;font:15px system-ui;user-select:none}
+main{height:100dvh;overflow:hidden;display:grid;place-items:center;position:relative;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+#sky,main:before{position:absolute;width:100%;height:100%;object-fit:cover;z-index:-2}
+main:before{content:"";z-index:-1;background:linear-gradient(#03091688,transparent 32%,#040a16ed 90%)}
+header,footer,.player{display:flex;align-items:center;justify-content:space-between;width:100%;gap:6px}
+header{position:absolute;top:max(8px,env(safe-area-inset-top));padding:0 12px;z-index:2}
+b,small{letter-spacing:.32em;font-weight:bold;font-size:11px;color:#f9ce90}
+b{position:absolute;left:50%;transform:translateX(-50%)}
+button,a{cursor:pointer;font:600 13px system-ui;border:1px solid #b3ddf043;color:#e2f5ff;background:#0a182bd9;border-radius:5px;padding:10px 14px;touch-action:manipulation;text-decoration:none}
+button:focus-visible,a:focus-visible{outline:2px solid #f6cd77;z-index:5}
+nav,dialog div{display:grid;gap:9px;width:min(80vw,310px);margin:4vh auto 0}
+nav button,dialog button{padding:13px;letter-spacing:.06em;font-size:15px}
+nav button:first-child,dialog button:first-child,button:hover:not(.cell),a:hover{color:#291403;background:linear-gradient(115deg,#c08443,#ffecb9 43%,#da994b);border-color:#fff1c4;box-shadow:0 0 30px #f7ab5336}
+nav a{background:none;border:none;color:#b5c7d7}
+#menu{text-align:center;margin-top:17vh;text-shadow:0 3px 15px black}
+h1{font:normal min(13vw,12vh,108px)/1 Georgia,serif;text-transform:uppercase;letter-spacing:.05em;margin:.12em 0;color:#fff2cb;text-shadow:0 2px #bb7336,0 6px 24px #070509}
+#arena{display:none;position:relative;margin-top:46px;width:min(97vw,calc((100dvh - 200px)*1.14),900px)}
+.playing #arena{display:block}
+.playing #menu,[hidden]{display:none!important}
+.playing #sky{opacity:.45}
+#table{width:100%;aspect-ratio:1.14;position:relative}
+canvas,#grid{position:absolute;inset:0;width:100%;height:100%}
+#grid{display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);z-index:1}
+.cell{position:relative;padding:0;border:none;border-radius:0;background:none;font:normal min(8vw,7vh) serif}
+.cell:hover{box-shadow:inset 0 0 0 2px #fff8}
+.cell i{position:absolute;bottom:0;right:3%;font:600 clamp(8px,1vw,12px) monospace;color:white;text-shadow:0 1px 2px black}
+.flat .cell{background:#53738a;color:#040714;text-shadow:0 1px 2px #eee}
+.flat .light{background:#bba481}
+.flat .white{color:white;text-shadow:0 2px 3px #000}
+.flat .marked{box-shadow:inset 0 0 0 3px #f7c375}
+.target:after{content:"";position:absolute;inset:38%;background:#52ffe1;border-radius:100%;box-shadow:0 0 9px #0ef}
+.capture:after{inset:6%;background:none;border:3px solid #ff785a;box-shadow:0 0 12px #ef6747}
+.player,footer{padding:5px 4%;font-size:14px}
+.player span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.player span:before{content:"◆";margin-right:10px;color:#66ddff}
+.player span.ivory:before{color:#ffc780}
+time{font:600 19px monospace}
+.active{color:#ffda98;text-shadow:0 0 16px #ff9a34}
+output{text-align:center;font-size:13px}
+dialog{background:#081523;color:#ffeac8;border:1px solid #b7874b;text-align:center;border-radius:8px}
+dialog::backdrop{background:#010712bb}
+h2{font:26px Georgia;margin:.45em}
+@media(max-height:540px) and (orientation:landscape){
+#menu{display:flex;align-items:center;gap:5vw;margin:20px 0 0}
+#menu small,header b{display:none}
+nav{width:38vw;gap:4px}
+nav button,nav a{padding:8px}
+#arena{width:100vw;margin:0;display:none}
+.playing #arena{display:grid;grid-template-columns:1fr min(110vh,58vw) 1fr;align-items:center}
+#table{grid-column:2;grid-row:1}
+.player{min-width:0;flex-direction:column;margin-bottom:60px}
+.player span{max-width:100%}
+footer{position:absolute;right:0;width:max(21vw,calc(50vw - 55vh));padding:0;top:52%;flex-direction:column}
+}
+@media(max-height:650px){#menu{margin-top:40px}nav{margin-top:12px;gap:4px}nav button{padding:9px}}
+
+.native header{justify-content:flex-end}
+.native header b{display:none}
+.native #sound{margin-right:46px}
+@media(max-width:475px){.native:not(.playing) #sound{margin-top:46px}}
+@media(max-height:540px) and (orientation:landscape){.native #sound{margin-right:45px}}
