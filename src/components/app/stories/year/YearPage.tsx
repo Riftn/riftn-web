@@ -8,7 +8,7 @@ import { formatCount } from '@/lib/format-count';
 import { MomentHeart } from '../moment-icons';
 import { useBadgeTierLabel } from '@/i18n/badge-tier-label';
 import { inviteText, prepareYearSlide, qrModules, yearStatLabel } from './year-card';
-import { hourName, spent, yearWords, yearLabels } from './year-words';
+import { hourName, spent, yearWishes, yearWords, yearLabels } from './year-words';
 import { YearScene } from './YearScene';
 import type { YearSlide } from './year';
 
@@ -256,6 +256,20 @@ export function YearPage({ slide, name, face, year, onReady }: {
         slide.sent > 0 && <Bars values={slide.months} labels={months} peak={top(slide.months)} />,
       ];
       case 'kind': return [<><div data-year-ring data-year-held aria-hidden />{big}{say}</>];
+      case 'wishes': {
+        const wishes = yearWishes(t);
+        const longest = (lines: string[]) => Math.max(...lines.map(l => [...l].length));
+        return [
+          <>
+            <strong data-year-wishes style={{ '--len': longest(wishes.flat()), '--line': longest(wishes.map(w => w.join(' '))) } as React.CSSProperties}>
+              {wishes.map((lines, i) => (
+                <span key={i} aria-label={lines.join(' ')}>{lines.map((l, j) => <span key={l}>{l.split(' ').map(w => <span key={w} data-mark="word" data-wait={(i * 1.5 + j * 0.35).toFixed(2)}>{w}</span>)}</span>)}</span>
+              ))}
+            </strong>
+            {say}
+          </>,
+        ];
+      }
       case 'card': return [
         <strong data-year-digits data-year-held aria-label={year}><span data-mark="word">{year}</span></strong>,
         <>

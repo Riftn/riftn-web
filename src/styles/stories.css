@@ -1740,7 +1740,7 @@ html:is([data-theme='hazy'], [data-theme='osaka'], [data-theme='jungle'], [data-
 /* --m is the width a scene is measured in: 1 across a phone, and never more than the window is tall. */
 [data-year-page] { --activity-dark: #fff; --m: min(100cqw, 62cqh); container-type: size; background: #000 !important; color: #fff; }
 [data-sv-page]:has([data-year-page]), [data-sv-page]:has([data-year-page]) :is(b, strong, span, small, p, button) { font-family: 'JetBrains Mono', Manrope, ui-monospace, monospace; }
-[data-sv-page]:has([data-year-page]) :is([data-year-big], [data-year-digits], [data-year-big] span, [data-year-digits] span) { font-family: Manrope, system-ui, sans-serif; }
+[data-sv-page]:has([data-year-page]) :is([data-year-big], [data-year-digits], [data-year-wishes], [data-year-big] span, [data-year-digits] span, [data-year-wishes] span) { font-family: Manrope, system-ui, sans-serif; }
 [data-sv-media-frame]:has([data-year-page]) [data-sv-shade] { display: none; }
 [data-year-scene], [data-year-scene] canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 [data-year-page]::before { content: ''; position: absolute; z-index: 1; inset: 0; pointer-events: none; background: linear-gradient(rgb(0 0 0 / 0.8), transparent 16%); }
@@ -1773,6 +1773,10 @@ html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-sv-page]:has([data-ye
 [data-year-digits] span { display: block; }
 [data-year-page='card'] [data-year-digits] { margin-bottom: 14px; font-size: min(42cqw, 26cqh); }
 
+/* Four lines on a phone, two in a wide window. */
+[data-year-wishes] { align-self: center; display: flex; flex-direction: column; align-items: center; gap: 0.3em; margin: 3cqh 0 auto; font-weight: 800; letter-spacing: -0.05em; line-height: 0.96; white-space: nowrap; font-size: max(48px, min(calc(142cqw / var(--len)), 9cqh)); }
+[data-year-wishes] > span { display: flex; flex-direction: column; align-items: center; }
+[data-year-wishes] > span > span { display: flex; gap: 0.26em; }
 [data-year-bars] { width: 100%; flex: 0 1 36cqh; min-height: 100px; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 6px; }
 [data-year-bars] span { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; min-width: 0; }
 [data-year-bars] i { width: 100%; background: color-mix(in srgb, var(--year, #fff) 60%, #000); }
@@ -1906,6 +1910,8 @@ html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-sv-page]:has([data-ye
   [data-year-big] { font-size: clamp(72px, calc(112cqw / var(--len)), min(30cqw, 42cqh)); }
   [data-shown] [data-year-big] { font-size: clamp(64px, calc(68cqw / var(--len)), min(20cqw, 34cqh)); }
   [data-year-digits] { display: flex; font-size: min(40cqw, 64cqh); white-space: nowrap; }
+  [data-year-wishes] { margin: 0 0 6cqh; font-size: max(48px, min(calc(130cqw / var(--line)), 17cqh)); }
+  [data-year-wishes] > span { flex-direction: row; gap: 0.26em; }
   [data-year-page='card'] [data-year-digits] { margin: 0; font-size: min(20cqw, 48cqh); }
   /* Faces stand first, so the names start right beside them. */
   [data-year-page]:is([data-year-page='people'], [data-year-page='friends'], [data-year-page='fan']) [data-sv-activity-body] { flex-direction: row-reverse; gap: min(56px, 4cqw); }

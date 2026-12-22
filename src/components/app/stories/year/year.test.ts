@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { YearData } from '@/lib/api/dehub/your-year';
 import { badgeSteps, yearKind, yearSlides } from './year';
+import { yearWishes } from './year-words';
 
 const empty: YearData = {
   year: 2026, pictures: [], watched: { hours: 0, months: Array(12).fill(0) },
@@ -11,16 +12,16 @@ const me = { tier: null, hideBadge: false, invite: 'https://riftn.com/ada' };
 
 describe('yearSlides', () => {
   it('leaves out every page with nothing on it', () => {
-    expect(yearSlides(empty, me).map(s => s.type)).toEqual(['cover', 'card']);
+    expect(yearSlides(empty, me).map(s => s.type)).toEqual(['cover', 'card', 'wishes']);
   });
 
   it('never puts a hidden badge on the card that gets shared', () => {
-    const card = yearSlides(empty, { ...me, tier: 'Octopus', hideBadge: true }).pop();
+    const card = yearSlides(empty, { ...me, tier: 'Octopus', hideBadge: true }).find(s => s.type === 'card');
     expect(card).toMatchObject({ type: 'card', tier: null });
   });
 
   it('keeps token amounts off the shared card', () => {
-    const card = yearSlides({ ...empty, posts: 4, tips: { ...empty.tips, sent: 900, earned: 50 } }, me).pop();
+    const card = yearSlides({ ...empty, posts: 4, tips: { ...empty.tips, sent: 900, earned: 50 } }, me).find(s => s.type === 'card');
     expect(card).toMatchObject({ stats: [{ kind: 'posts', value: 4 }] });
   });
 
@@ -39,6 +40,14 @@ describe('yearSlides', () => {
   it('counts only shipped ideas as live', () => {
     const idea = (status: string) => ({ title: status, status, created_at: '2026-05-01', vote_count: 1 });
     expect(yearSlides({ ...empty, ideas: [idea('shipped'), idea('open')] }, me)[1]).toMatchObject({ posted: 2, live: 1, ideas: [{ title: 'shipped' }] });
+  });
+});
+
+describe('yearWishes', () => {
+  it('breaks a greeting where its halves are most even', () => {
+    const t = ((_: string, o: { defaultValue: string }) => o.defaultValue) as unknown as Parameters<typeof yearWishes>[0];
+    expect(yearWishes(t)).toEqual([['Merry', 'Christmas'], ['Happy', 'New Year']]);
+    expect(yearWishes((() => 'Noel') as unknown as Parameters<typeof yearWishes>[0])[0]).toEqual(['Noel']);
   });
 });
 
