@@ -327,3 +327,12 @@ html[data-theme] body [data-media-full] [data-ambient-glow]:not(#_) {
 html[data-theme] body [data-media-full] img.rounded-none:not(#_):not(#_):not(#_) {
   border-radius: 0 !important;
 }
+
+/* Glass rails: title, description and comments sit straight on the post card.
+   Some themes box every comments section; here that box is one too many. */
+html[data-theme] body [data-wide-rail] [data-comments-section]:not(#_):not(#_):not(#_) {
+  background: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+}

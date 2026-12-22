@@ -122,3 +122,21 @@ it('shares a batch across feed, likes and grouped actors and isolates the next v
   expect(view.getByAltText('B').getAttribute('src')).toBe('old.jpg');
   auth.walletAddress = null;
 });
+
+it('has Follow on an opened post only, never on a feed card or your own post', async () => {
+  auth.walletAddress = null;
+  const client = new QueryClient();
+  const header = (postPage: boolean) => (
+    <QueryClientProvider client={client}>
+      <CardHeader username="Araf" creatorId="0xAB" creatorUsername="araf" avatarSeed="" contentType="post" postPage={postPage} />
+    </QueryClientProvider>
+  );
+  const view = render(header(false));
+  expect(view.queryByRole('button', { name: 'follow.follow' })).toBeNull();
+  view.rerender(header(true));
+  expect(await view.findByRole('button', { name: 'follow.follow' })).toBeTruthy();
+  auth.walletAddress = '0xab';
+  view.rerender(header(true));
+  expect(view.queryByRole('button', { name: 'follow.follow' })).toBeNull();
+  auth.walletAddress = null;
+});

@@ -2,8 +2,8 @@
  * The animation a tip gift plays over a live: a heart that bursts, a box of
  * chocolates, a marching shield wall, a trophy with fireworks.
  *
- * Every gift has its own. The small ones stay in the bottom third of the
- * picture and the four biggest take the whole screen. They are drawn on one
+ * Every gift has its own. On a phone the small ones fill the bottom half and
+ * fade out towards the top; the four biggest take the whole screen. They are drawn on one
  * canvas by /gift-show/engine.js, the same file the app plays, so a gift looks
  * the same everywhere. The file is fetched the first time a gift lands, never
  * with the page.
@@ -61,7 +61,7 @@ function bannerTop(canvas: HTMLElement): number {
 
 export function GiftShow({ items, lift = 0, boxed = false, className }: {
   items: GiftCelebration[];
-  /** px to raise the small gifts, clear of whatever sits at the foot of the player. */
+  /** px covered at the foot of the player, which the small gifts clear. */
   lift?: number;
   /** Drawn in a box over a bigger picture (a stream overlay) instead of over a whole player. */
   boxed?: boolean;
@@ -109,7 +109,7 @@ export function GiftShow({ items, lift = 0, boxed = false, className }: {
         const key = job.tier.key;
         if (!mod || !mod.GIFT_SECONDS[key]) { playing.current = null; return next(); }
         const stage = boxed || wideStage(el);
-        const run = mod.playGift(el, key, { name: job.username, target: boxed ? undefined : streamerPoint(el), lift: liftRef.current, stage, boxed });
+        const run = mod.playGift(el, key, { name: job.username, target: boxed ? undefined : streamerPoint(el), lift: liftRef.current, boxed });
         slot.stop = run.stop;
         if (stage) setShown(job);
         // The banner leaves with the last half second of the gift.

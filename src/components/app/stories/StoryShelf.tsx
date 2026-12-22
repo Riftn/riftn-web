@@ -5,7 +5,7 @@ import { useGameLobbies } from '@/hooks/use-game-lobbies';
 import { useIsDesktopViewport } from '@/hooks/use-is-desktop';
 import { isPhoneWelcome } from '@/hooks/use-welcome-focus';
 import { lobbyFace, useLobbyDetails } from '@/components/app/arcade/LobbyDetails';
-import { lazy, Suspense, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
 import { personHandle, personName } from '@/lib/person-name';
 import Refresh from '@/components/ui/cut-icons/refresh';
@@ -53,7 +53,7 @@ function VisibleStoryShelf({ dismissed, todayHidden, showCreateAboveActivity }: 
   todayHidden: boolean;
   showCreateAboveActivity: boolean;
 }) {
-  const { expanded } = useActivityShelfPreferences();
+  const { view } = useActivityShelfPreferences();
   const { t } = useTranslation();
   const { isAuthenticated, walletAddress, user, openLoginModal } = useAuth();
   const { items: live, open: openLive, loading: liveLoading } = useLiveNowItems();
@@ -74,11 +74,11 @@ function VisibleStoryShelf({ dismissed, todayHidden, showCreateAboveActivity }: 
   const openCreator = useStoriesStore(s => s.openCreator);
   const pending = useStoriesStore(s => s.pending);
   const { request: menu, open: openMenu, close: closeMenu } = useActivityMenu();
-  const menuElement = menu !== undefined && (
-    <Suspense fallback={null}><ActivityShelfMenu request={menu} onClose={closeMenu} /></Suspense>
+  const menuElement = (compact = view === 'faces') => menu !== undefined && (
+    <Suspense fallback={null}><ActivityShelfMenu request={menu} onClose={closeMenu} compact={compact} /></Suspense>
   );
   const createBar = todayHidden ? null : <StoryCreatePill />;
-  const createPill = () => <>{createBar}{menuElement}</>;
+  const createPill = () => <>{createBar}{menuElement()}</>;
 
   const shelf = useMemo(() => data?.shelf ?? [], [data]);
   const own = shelf.find(e => e.own) ?? null;
@@ -151,11 +151,11 @@ function VisibleStoryShelf({ dismissed, todayHidden, showCreateAboveActivity }: 
     return (
       <>
         {showCreateBar ? createBar : placeholder}
-        <div data-stories data-story-shelf data-no-swipe data-no-pull role="group" aria-label={t('nav.activity', { defaultValue: 'Activity' })} aria-busy="true" {...menuEvents(openMenu)}>
+        <div data-stories data-story-shelf data-no-swipe data-no-pull role="group" aria-label={t('nav.activity', { defaultValue: 'Activity' })} aria-busy="true" data-avatars-only={view === 'faces' || undefined} {...menuEvents(openMenu)}>
           {isAuthenticated && !showCreateBar && <StoryCreateTile />}
           {[0, 1, 2].map(index => <LoadingPill key={index} />)}
         </div>
-        {menuElement}
+        {menuElement()}
       </>
     );
   }
@@ -308,7 +308,8 @@ function VisibleStoryShelf({ dismissed, todayHidden, showCreateAboveActivity }: 
   // Desktop has room for twice the pills, so the row stays full pills up to 12
   // there and only turns into single avatars past that (6 on phones).
   // Immersive's wider desktop feed keeps them up to 25 (owner 2026-12-22).
-  const avatarsOnly = !expanded && upCount > (isDesktop ? (immersiveDesktop ? 25 : 12) : 6);
+  // The row's menu can fix either look, whatever the count.
+  const avatarsOnly = view === 'faces' || (view === 'auto' && upCount > (isDesktop ? (immersiveDesktop ? 25 : 12) : 6));
 
   return (
     <>
@@ -364,7 +365,7 @@ function VisibleStoryShelf({ dismissed, todayHidden, showCreateAboveActivity }: 
         ))}
       </div>
       {details}
-      {menuElement}
+      {menuElement(avatarsOnly)}
     </>
   );
 }
@@ -411,10 +412,22 @@ function ActivityLine({ kind, detail, startsAt }: { kind: ActivityKind; detail?:
   );
 }
 
-/** Faces only: the same word on the face, scheduled or not. */
+/** Faces only: the same word on the face, scheduled or not. Its width goes on
+    the tile, which cuts the face and ring out around it (stories.css). */
 function FaceTag({ kind }: { kind: ActivityKind }) {
   const { t } = useTranslation();
-  return <span data-st-face-tag data-st-tag={isSoftTag(kind) ? 'soft' : 'solid'} aria-hidden="true">{tagWord(kind, t)}</span>;
+  const ref = useRef<HTMLSpanElement>(null);
+  useLayoutEffect(() => {
+    const tag = ref.current;
+    if (!tag || typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(([entry]) => {
+      const width = entry.borderBoxSize?.[0]?.inlineSize ?? tag.offsetWidth;
+      if (width) tag.parentElement?.style.setProperty('--tag-width', `${width}px`);
+    });
+    observer.observe(tag, { box: 'border-box' });
+    return () => observer.disconnect();
+  }, []);
+  return <span ref={ref} data-st-face-tag data-st-tag={isSoftTag(kind) ? 'soft' : 'solid'} aria-hidden="true">{tagWord(kind, t)}</span>;
 }
 
 /** Scheduled Stages, Lives and events count down; everything else says its detail. */

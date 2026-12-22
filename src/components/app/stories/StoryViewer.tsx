@@ -57,7 +57,8 @@ import { translateMoment, type MomentTranslation } from './moment-translate';
 import { ImageTranslationSheet } from '@/components/app/cards/ImageTranslationSheet';
 import { useUserLanguage } from '@/hooks/use-user-language';
 import Languages from '@/components/ui/cut-icons/language';
-import { toggleFollowFor } from '@/hooks/use-follow';
+import { setFollowOverride, toggleFollowFor, useFollow } from '@/hooks/use-follow';
+import { useFollowStatuses } from '@/hooks/use-follow-status';
 import '@/styles/live-audience.css';
 import { MomentComment, MomentHeart, MomentShare } from './moment-icons';
 import { ActivityPage } from './ActivityPage';
@@ -206,6 +207,14 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
   const loaded = !!item && loadedId === item.id;
   const setLoaded = useCallback(() => setLoadedId(item?.id ?? null), [item?.id]);
   const own = !!entry && !!me && entry.author.address === me;
+  // Activity rows do not say who you follow, so ask, one person ahead each way.
+  // Until the answer is in, Follow stays hidden instead of flashing.
+  const followStates = useFollowStatuses([authorIdx, authorIdx + 1, authorIdx - 1]
+    .map(index => entries[index]?.author.address).filter((address): address is string => !!address && address !== me));
+  const followState = entry && followStates[entry.author.address.toLowerCase()];
+  const { isFollowing: followOverride } = useFollow(entry?.author.address);
+  const following = !!me && (followOverride ?? followState?.isFollowing ?? entry?.following ?? false);
+  const canFollow = !own && !entry?.own && !following && (!me || followOverride === false || (!!followState && !followState.isFollowRequestPending));
   const audience = useInfiniteQuery({
     queryKey: ['moment-viewers', item?.id, me],
     queryFn: ({ pageParam }) => getStoryViewers(item!.id, pageParam),
@@ -616,6 +625,7 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
       .then(result => {
         if (!result?.result) throw new Error('unfollow failed');
         changedRef.current = true;
+        setFollowOverride(address, false);
         setEntries(list => list.map(e => e.author.address === address ? { ...e, following: false } : e));
         toast.success(t('stories.unfollowedToast', { defaultValue: 'Unfollowed' }));
       })
@@ -932,9 +942,9 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
             <button type="button" onClick={() => openProfile(a.address)} aria-label={nameOf(a)}>
               {face ? <img src={face} alt="" /> : <span />}
             </button>
-            {!own && !entry.own && !entry.following && (
+            {canFollow && (
               <button type="button" data-live-follow onClick={followAuthor} aria-label={t('follow.follow', { defaultValue: 'Follow' })}>
-                <Plus className="h-3 w-3" />
+                <Plus />
               </button>
             )}
           </span>
@@ -1042,7 +1052,7 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
               <>
                 <button type="button" className="sr-only" onClick={item.activity.main.run}>{item.activity.main.label}</button>
                 <ActivityControls key={item.id} play={item.activity} author={a} face={face ?? null} own={own}
-                  following={entry.following} video={replayVideo} onFocus={setFocus} />
+                  following={following} video={replayVideo} onFocus={setFocus} />
               </>
             )}
           </div>
@@ -1169,7 +1179,7 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
                   ) : (
                     <>
                       <SheetButton onClick={() => openProfile(a.address)}>{t('stories.viewProfile', { defaultValue: 'View profile' })}</SheetButton>
-                      {isAuthenticated && entry.following && (
+                      {isAuthenticated && following && (
                         <SheetButton onClick={() => unfollowAuthor(a.address)}>{t('stories.unfollow', { defaultValue: 'Unfollow' })}</SheetButton>
                       )}
                       {isAuthenticated && (

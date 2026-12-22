@@ -39,11 +39,27 @@ import { getAccountInfo } from '@/lib/api/dehub';
 import { useAuth } from '@/contexts/AuthContext';
 import { fundTipFromSource } from '@/lib/tip-funding-run';
 import type { TipFundingSource } from '@/lib/tip-funding';
+import { useChatTokenPay } from '@/hooks/use-chat-token-pay';
+import { settleChatPayment } from '@/lib/chat-token-pay';
+import { DhbCoin } from '@/components/app/DhbAmount';
 import { DIRECT_QUICK_AMOUNTS, MIN_DIRECT_TIP } from '@/hooks/use-tip-payment';
 import usdcLogo from '@/assets/usdc-logo.png';
 import usdtLogo from '@/assets/usdt-logo.png';
 
 const TipPayWith = lazy(() => import('@/components/app/tips/TipPayWith'));
+
+/** Tell the chat about a paid tip. Tried again on a bad connection: the tip is already paid. */
+async function notifyChat(body: { txHash: string; conversationId: string; senderAddress: string }) {
+  for (let attempt = 0; ; attempt++) {
+    try {
+      await apiCall('/api/dm/tip-notify', { method: 'POST', body, requiresAuth: true });
+      return;
+    } catch (err) {
+      if (attempt >= 2) throw err;
+      await new Promise(resolve => setTimeout(resolve, 1500 * (attempt + 1)));
+    }
+  }
+}
 
 const QUICK_AMOUNTS = [500, 1_000, 5_000, 10_000, 25_000, 50_000, 100_000, 1_000_000];
 
@@ -72,6 +88,8 @@ export function DmTipDialog({
   const [isSending, setIsSending] = useState(false);
   // Another token to pay with; it becomes DHB on Base before the tip.
   const [payWith, setPayWith] = useState<TipFundingSource | null>(null);
+  // Token tips come out of the in-app balance; USDC and USDT still go from the wallet.
+  const inApp = useChatTokenPay(open);
   const [recipientPrivate, setRecipientPrivate] = useState(false);
   // Each open starts in DHB, so a saved DHB draft is never read as USDC.
   useEffect(() => { if (open) setPayWith(null); }, [open]);
@@ -100,7 +118,8 @@ export function DmTipDialog({
   const parsedAmount = parseFloat(amount);
   const directBalance = directToken && payWith ? Number(payWith.balance) / 10 ** payWith.decimals : null;
   const isValidAmount = !Number.isNaN(parsedAmount) && parsedAmount >= (directToken ? MIN_DIRECT_TIP : 1)
-    && (directBalance == null || parsedAmount <= directBalance);
+    && (directBalance == null || parsedAmount <= directBalance)
+    && (!inApp.enabled || !!directToken || inApp.balance == null || parsedAmount <= inApp.balance);
 
   const handleQuickAmount = (val: number) => {
     setAmount(String(val));
@@ -125,6 +144,24 @@ export function DmTipDialog({
     }
 
     setIsSending(true);
+    if (inApp.enabled && !directToken) {
+      const ref = `tip:${conversationId}:${parsedAmount}`;
+      try {
+        toast.loading(t('tip.sending'), { id: 'dm-tip' });
+        const receipt = await inApp.pay({ ref, to: recipientAddress, amount: parsedAmount });
+        await notifyChat({ txHash: receipt, conversationId, senderAddress: walletAddress ?? '' })
+          .catch(err => console.warn('[DmTip] tip-notify failed (non-fatal):', err));
+        settleChatPayment(ref);
+        toast.success(dhbText(t('tip.dmSent', 'Sent {{amount}} tokens to {{name}}!', { amount: parsedAmount.toLocaleString(), name: recipientName })), { id: 'dm-tip' });
+        setAmount.complete(amount, '');
+        onOpenChange(false);
+      } catch (err) {
+        toast.error((err instanceof Error && err.message) || t('tip.appFailed', 'Your tip was not sent. Try again.'), { id: 'dm-tip' });
+      } finally {
+        setIsSending(false);
+      }
+      return;
+    }
     try {
       const chainId = (directToken?.chainId ?? BASE_CHAIN_ID) as typeof BASE_CHAIN_ID;
 
@@ -225,7 +262,12 @@ export function DmTipDialog({
 
           {/* Custom amount */}
           <div>
-            <p className="text-white/60 text-xs mb-2">{_copy("copy.ddb09d30c5c6", { defaultValue: "Or enter amount" })}</p>
+            <div className="flex items-center justify-between mb-2">
+              <p className="text-white/60 text-xs">{_copy("copy.ddb09d30c5c6", { defaultValue: "Or enter amount" })}</p>
+              {inApp.balance != null && !directToken ? (
+                <p className="text-white/60 text-xs" data-dm-tip-balance>{inApp.balance.toLocaleString()} <DhbCoin /></p>
+              ) : null}
+            </div>
             <div className="relative">
               <img src={coin} alt={directToken?.symbol ?? tokenLabel()} className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5" />
               <Input
@@ -238,11 +280,14 @@ export function DmTipDialog({
                 className="pl-11 bg-white/5 border-white/10 text-white placeholder:text-white/40 h-12"
               />
             </div>
+            {!directToken && inApp.balance != null && parsedAmount > inApp.balance ? (
+              <p role="alert" className="mt-2 text-xs text-white/80">{t('tip.insufficientDhb', 'Not enough tokens')}</p>
+            ) : null}
           </div>
 
-          {open && walletAddress && !recipientPrivate ? (
+          {open && walletAddress && !recipientPrivate && !(inApp.enabled && minAmount > 0) ? (
             <Suspense fallback={null}>
-              <TipPayWith amountDhb={isValidAmount && !directToken ? parsedAmount : 0} value={payWith} onChange={changePayWith} direct={minAmount <= 0} recipientName={recipientName} />
+              <TipPayWith amountDhb={isValidAmount && !directToken ? parsedAmount : 0} value={payWith} onChange={changePayWith} direct={inApp.enabled || minAmount <= 0} recipientName={recipientName} tokenBalance={inApp.balance ?? undefined} />
             </Suspense>
           ) : null}
 

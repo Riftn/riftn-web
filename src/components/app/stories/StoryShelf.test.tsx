@@ -4,7 +4,7 @@ import { expectedShelfSeat } from '@/lib/story-shelf-seat';
 import { ImmersiveDesktopContext } from '@/lib/feed-view-mode';
 import { StoryShelf } from './StoryShelf';
 import { useStoriesStore } from '@/store/storiesStore';
-import { setActivityBarHidden, setActivityItemsHidden } from '@/lib/activity-shelf-preferences';
+import { setActivityBarHidden, setActivityItemsHidden, setActivityView } from '@/lib/activity-shelf-preferences';
 
 vi.mock('./useExtraActivity', () => ({ useExtraActivity: () => ({ rows: prefs.rows, loading: false }) }));
 vi.mock('@/hooks/use-game-lobbies', () => ({ useGameLobbies: () => [] }));
@@ -195,6 +195,28 @@ it('shows Moment handles and live display names with visible badges', () => {
   prefs.hiddenBadge = true;
   view.rerender(<StoryShelf />);
   expect(screen.queryByAltText('Dolphin')).toBeNull();
+});
+
+it('offers the look the row does not have, and keeps the choice however busy it gets', async () => {
+  const busy = () => screen.getByRole('group', { name: 'Activity' }).hasAttribute('data-avatars-only');
+  const pick = async (name: string) => {
+    fireEvent.contextMenu(screen.getByRole('group', { name: 'Activity' }));
+    fireEvent.click(await screen.findByRole('menuitem', { name }));
+  };
+  try {
+    const view = render(<StoryShelf />);
+    expect(busy()).toBe(false);
+    await pick('Compact activity bar');
+    expect(busy()).toBe(true);
+    await pick('Expand activity info');
+    expect(busy()).toBe(false);
+    prefs.extra = 20;
+    view.rerender(<StoryShelf />);
+    expect(busy()).toBe(false);
+  } finally {
+    prefs.extra = 0;
+    act(() => setActivityView('auto'));
+  }
 });
 
 it('puts what is on air first, then the rest closest to now', () => {

@@ -12,7 +12,7 @@ import { MomentFace } from '@/components/app/stories/MomentFace';
  * Badge is fetched on-chain via useBadgeBalance hook.
  */
 
-import { useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { AtSign, CheckCircle, Lock } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
@@ -37,6 +37,9 @@ import { useCoAuthors } from '@/lib/co-author-store';
 import { CoAuthorAvatarBadge, CoAuthorNames } from './CoAuthorByline';
 import { profilePath } from '@/lib/profile-path';
 
+// Opened posts only: its profile read stays out of the feed's code.
+const PostFollowButton = lazy(() => import('./PostFollowButton').then(m => ({ default: m.PostFollowButton })));
+
 interface CardHeaderProps {
   /** Display name or username */
   username: string;
@@ -48,7 +51,7 @@ interface CardHeaderProps {
   verified?: boolean;
   /** Type of content for badge display */
   contentType: ContentType;
-  /** An opened post uses its avatar as a profile control. */
+  /** An opened post uses its avatar as a profile control, and has Follow beside its menu. */
   postPage?: boolean;
   /** Whether this is a live stream (shows pulsing indicator) */
   isLive?: boolean;
@@ -293,6 +296,7 @@ export function CardHeader({
           </div>
         )}
       </div>
+      {postPage && creatorId && <Suspense fallback={null}><PostFollowButton creatorId={creatorId} name={username} /></Suspense>}
     </div>
   );
 }

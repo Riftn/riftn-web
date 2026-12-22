@@ -343,7 +343,7 @@ export function ImmersiveLiveChrome({
                 data-live-follow
                 aria-label={t('follow.follow', 'Follow')}
               >
-                <Plus className="h-3 w-3" />
+                <Plus />
               </button>
             ) : null}
           </span>
