@@ -16,7 +16,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { CHAT_MENU_CONTENT } from '@/components/app/chat/ChatOptionsMenu';
-import ArrowLeft from '@/components/ui/cut-icons/back';
+import { IslandAction, PageIsland, PILL_ACTION_CLASS } from '@/components/app/page-kit/PageKit';
 import { ChatTextSizeSlider } from '@/components/app/chat/ChatTextSizeSlider';
 import { cn } from '@/lib/utils';
 
@@ -52,8 +52,8 @@ export function PhoneChatListTop({
 }: {
   title: string;
   /**
-   * /app/messages on phones: a big title with the menu and new chat next to
-   * it, the search field always showing under it, then the tabs on their own
+   * /app/messages on phones: every page's own header with the menu and new
+   * chat in it, the search field always showing under it, then the tabs on their own
    * row (underlined, as everywhere). riftn.com/chat keeps the single row.
    */
   big?: boolean;
@@ -95,7 +95,7 @@ export function PhoneChatListTop({
     <DropdownMenu modal={false}>
       <DropdownMenuTrigger asChild>
         <button type="button" data-phone-chat-tool="menu" aria-label={menuLabel}
-          className={cn(TOOL, picking && 'bg-white/15 text-white')}>
+          className={cn(big ? PILL_ACTION_CLASS : TOOL, picking && 'bg-white/15 text-white')}>
           <SlidersHorizontal strokeWidth={1.9} />
         </button>
       </DropdownMenuTrigger>
@@ -145,18 +145,20 @@ export function PhoneChatListTop({
 
   if (big) {
     return (
-      <div data-phone-chat-top data-phone-chat-big className={cn('shrink-0 pt-1', className)}>
-        <div className="flex h-12 items-center gap-1.5 pl-4 pr-3">
-          <button type="button" data-swipe-back aria-label={t('common.goBack')} onClick={onBack} className={TOOL}><ArrowLeft /></button>
-          <h1 data-phone-chat-title className="min-w-0 flex-1 truncate text-[30px] font-extrabold leading-none tracking-[-0.02em] text-white">{title}</h1>
-          <div data-phone-chat-tools className="flex shrink-0 items-center gap-1.5">
-            {menu}
-            <button type="button" data-phone-chat-tool="new" onClick={onNewChat} aria-label={newChatLabel} className={TOOL}>
-              <Plus />
-            </button>
-          </div>
-        </div>
-        <div className="relative mx-4 mt-1.5 flex items-center">
+      <div data-phone-chat-top data-phone-chat-big className={cn('shrink-0', className)}>
+        <PageIsland
+          back
+          onBack={onBack}
+          className="relative top-0 shrink-0"
+          title={title}
+          actions={(
+            <>
+              {menu}
+              <IslandAction label={newChatLabel} onClick={onNewChat}><Plus /></IslandAction>
+            </>
+          )}
+        />
+        <div className="relative mx-3 mt-1.5 flex items-center">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-500" />
           <input
             ref={inputRef}

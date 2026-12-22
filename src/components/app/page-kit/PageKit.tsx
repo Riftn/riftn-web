@@ -44,7 +44,7 @@ import { formatCount } from '@/lib/format-count';
  */
 export const usePhonePill = useIsTabletOrMobile;
 
-/** Main dock pages: on phones these are where you go back to, so no arrow. */
+/** Main dock pages: these are where you go back to, so no arrow. */
 const PHONE_ROOT_PATHS = new Set(['/', '/app', '/app/explore', '/app/messages', '/chat', '/app/assistant']);
 export const isPhoneRootPath = (pathname: string) => PHONE_ROOT_PATHS.has(pathname.replace(/\/+$/, '') || '/');
 
@@ -71,9 +71,9 @@ export interface PageIslandProps {
   subtitle?: ReactNode;
   /** A theme icon key (drawn in every theme's style) or a custom node. */
   icon?: IconKey | ReactNode;
-  /** Show the back arrow. On computers it defaults to off. On phones every
-   *  page shows it except the main dock pages (not every phone has a system
-   *  back button, iPhones especially); pass false to hide it. */
+  /** Show the back arrow. Every page shows it, phones and computers alike,
+   *  so titles always start in the same place; only the main dock pages leave
+   *  it out. Pass false to hide it. */
   back?: boolean;
   /** Where back goes when there is no history (direct link). */
   backFallback?: string;
@@ -156,7 +156,7 @@ export function PageIsland({
   };
 
   const phone = usePhonePill();
-  const showBack = back ?? (phone && !isPhoneRootPath(location.pathname));
+  const showBack = back ?? !isPhoneRootPath(location.pathname);
   const immersive = useImmersivePage();
   const { theme } = useAppTheme();
   // Scroller: a plain heading on the page itself. Computers get a large title

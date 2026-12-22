@@ -10,7 +10,7 @@ import Check from "@/components/ui/cut-icons/check";
 import Pencil from "@/components/ui/cut-icons/edit";
 import Wallet from "@/components/ui/cut-icons/wallet";
 
-import ArrowLeft from "@/components/ui/cut-icons/back";
+import { PageIsland } from '@/components/app/page-kit/PageKit';
 import X from "@/components/ui/cut-icons/close";
 
 import {
@@ -133,7 +133,7 @@ export default function WorkJobDetailPage() {
   const requireAuth = () => { if (!me) { openLoginModal(); return false; } return true; };
 
   return (
-    <div data-work-surface className="max-w-3xl mx-auto px-4 py-6">
+    <div data-work-surface className="max-w-3xl mx-auto pb-6">
       {/* Same title, description, canonical and indexability the edge worker
           serves crawlers for this URL — see src/features/work/seo.ts. */}
       <SEOHead
@@ -143,9 +143,8 @@ export default function WorkJobDetailPage() {
         image={job.cover_image_url || 'https://riftn.com/og/work.jpg'}
         noindex={!isBountyIndexable(job)}
       />
-      <button onClick={() => navigate('/work')} className="inline-flex items-center gap-2 text-sm text-white/60 hover:text-white mb-4">
-        <ArrowLeft className="w-4 h-4" /> {t('work.back')}
-      </button>
+      <PageIsland back icon="bounties" backFallback="/work" title={t('work.title')} />
+      <div className="px-3 pt-3">
 
       {/* Header */}
       <div className="bg-black/60 backdrop-blur-[24px] border border-white/10 rounded-2xl p-6 mb-4">
@@ -417,6 +416,7 @@ export default function WorkJobDetailPage() {
           </button>
         </div>
       )}
+      </div>
     </div>
   );
 }

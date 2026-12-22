@@ -39,48 +39,30 @@ interface ShowPageProps {
 }
 
 export function ShowPage({ title, subtitle, icon, back, backFallback = '/', onBack, actions, tabs, className, children }: ShowPageProps) {
-  const { t } = useTranslation();
-  const navigate = useNavigate();
-  const location = useLocation();
-  const phone = usePhonePill();
-  if (useOwnHeading()) {
+  const own = useOwnHeading();
+  const island = (
+    <PageIsland className="max-w-7xl mx-auto w-full" icon={icon} title={title} subtitle={subtitle} back={back} backFallback={backFallback} onBack={onBack} actions={actions} tabs={tabs} />
+  );
+  if (own) {
     return (
       <>
-        <PageIsland className="max-w-7xl mx-auto" icon={icon} title={title} subtitle={subtitle} back={back} backFallback={backFallback} onBack={onBack} actions={actions} tabs={tabs} />
+        {island}
         <PageBody className="max-w-7xl mx-auto"><div className={cn('show-body text-white', className)}>{children}</div></PageBody>
       </>
     );
   }
-  const goBack = () => {
-    if (onBack) onBack();
-    else if (location.key !== 'default') navigate(-1);
-    else navigate(backFallback, { replace: true });
-  };
   return (
-    <div className="show-page text-white">
-      <header className="show-top">
-        {(back ?? (phone && !isPhoneRootPath(location.pathname))) && (
-          <button type="button" className="show-action" data-swipe-back onClick={goBack} aria-label={t('copy.6aadac2f2b7a', { defaultValue: 'Go back' })}>
-            <ArrowLeft className="size-[22px]" />
-          </button>
-        )}
-        <div className="min-w-0 flex-1">
-          <p className="show-title">{title}</p>
-          {subtitle && <p className="show-muted">{subtitle}</p>}
-        </div>
-        {actions && <div className="show-actions">{actions}</div>}
-      </header>
-      {tabs && <div className="show-tabs">{tabs}</div>}
-      <div className={cn('show-body', className)}>{children}</div>
-    </div>
+    <>
+      {island}
+      <div className="show-page text-white">
+        <div className={cn('show-body', className)}>{children}</div>
+      </div>
+    </>
   );
 }
 
 export function ShowAction({ label, onClick, active, children }: { label: string; onClick: () => void; active?: boolean; children: ReactNode }) {
-  if (useOwnHeading()) return <IslandAction label={label} onClick={onClick} active={active}>{children}</IslandAction>;
-  return (
-    <button type="button" className="show-action" aria-label={label} title={label} aria-pressed={active} onClick={onClick}>{children}</button>
-  );
+  return <IslandAction label={label} onClick={onClick} active={active}>{children}</IslandAction>;
 }
 
 export interface ShowSlide {
