@@ -44,6 +44,8 @@ interface StoryboardPreviewProps {
   armed?: boolean;
   /** Show the time chip even for a post with no sheet (a mouse hovering the timeline). */
   timeWithoutSheet?: boolean;
+  /** Write the clip's length after the time: "0:04 / 0:34". */
+  showTotal?: boolean;
 }
 
 /**
@@ -55,7 +57,7 @@ interface StoryboardPreviewProps {
  * public storyboard. While the sheet is still loading, or if it fails, only
  * the time chip shows.
  */
-export function StoryboardPreview({ storyboard, fraction, duration, visible, armed = false, timeWithoutSheet = false }: StoryboardPreviewProps) {
+export function StoryboardPreview({ storyboard, fraction, duration, visible, armed = false, timeWithoutSheet = false, showTotal = false }: StoryboardPreviewProps) {
   const url = storyboard?.url;
   const [status, setStatus] = useState<SheetStatus | undefined>(() => (url ? sheetStatus.get(url) : undefined));
 
@@ -77,7 +79,7 @@ export function StoryboardPreview({ storyboard, fraction, duration, visible, arm
   // Until the sheet is in (a quick scrub on a slow phone connection), or if it
   // never arrives, the time alone still follows the finger.
   const showTile = !!storyboard && status === 'loaded';
-  const half = showTile && storyboard ? storyboard.spriteWidth / 2 + 4 : 24;
+  const half = showTile && storyboard ? storyboard.spriteWidth / 2 + 4 : showTotal ? 44 : 24;
 
   return (
     <div
@@ -96,8 +98,8 @@ export function StoryboardPreview({ storyboard, fraction, duration, visible, arm
           backgroundRepeat: 'no-repeat',
         }}
       />}
-      <span className="rounded bg-black/60 px-1.5 py-0.5 text-xs font-medium tabular-nums text-white">
-        {formatDuration(Math.floor(seconds))}
+      <span className="whitespace-nowrap rounded bg-black/60 px-1.5 py-0.5 text-xs font-medium tabular-nums text-white">
+        {formatDuration(Math.floor(seconds))}{showTotal && ` / ${formatDuration(Math.floor(duration))}`}
       </span>
     </div>
   );

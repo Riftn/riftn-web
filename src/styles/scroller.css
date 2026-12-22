@@ -363,6 +363,10 @@ html[data-theme="scroller"] [data-comment-sheet] { height: 59%; background: #1c1
 html[data-theme="scroller"] [data-comment-sheet] button[type=submit]:enabled { background: var(--scroller-accent); color: var(--scroller-ink-on); border-radius: 50%; }
 html[data-theme="scroller"] [data-slide-author] button > span:last-child { color: white; font-size: 16px; font-weight: 700; }
 html[data-theme="scroller"] [data-scroller-rail] svg:not([data-lucide]) { width: 26px; height: 26px; }
+/* While a clip plays the feed keeps a bare line. The dot and the time are back
+   on a pause, and the lens with its time while a finger is on the line. */
+html[data-theme="scroller"] [data-shorts-line-rest] { transition: opacity 160ms ease-out; }
+html[data-theme="scroller"] [data-shorts-line-clean] [data-shorts-line-rest] { opacity: 0; pointer-events: none; }
 html[data-theme="scroller"] [data-shorts-seek-slot] .origin-left { background-color: var(--scroller-accent); }
 /* The timeline is drawn on the video, so black and white keeps it white on Scroller Light too. */
 html[data-theme="scroller"][data-scroller-mono] [data-shorts-seek-slot] [data-shorts-scrubber] .bg-white { background-color: #fff !important; }

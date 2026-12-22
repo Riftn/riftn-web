@@ -325,14 +325,14 @@ function ShortCaption({
   // way back — not a button asking for something that already happened. Taking
   // it holds the original until you swipe off this short and return.
   const control = isLoading ? (
-    <span className="mt-1 flex items-center gap-1 text-white/50 text-[11px]">
+    <span className="mt-1 flex items-center gap-1 text-[rgba(255,255,255,0.6)] text-[11px]">
       <Loader2 className="w-3 h-3 animate-spin" />
       {t('common.translating')}
     </span>
   ) : isTranslated ? (
     <button
       onClick={handleShowOriginal}
-      className="mt-1 flex items-center gap-1 text-white/50 hover:text-white text-[11px] transition-colors"
+      className="mt-1 flex items-center gap-1 text-[rgba(255,255,255,0.6)] hover:text-white text-[11px] transition-colors"
     >
       <RotateCcw className="w-3 h-3" />
       {t('common.showOriginal')}
@@ -2394,6 +2394,7 @@ export function ShortsViewer({ dedicatedShorts, onBrowse, scrollerHeader, onFeed
                 <div
                   ref={setSeekSlot}
                   data-shorts-seek-slot
+                  data-shorts-line-clean={(!!onFeedMenu && !isPaused) || undefined}
                   className={cn("relative z-10 mx-4 mt-1 h-11 empty:hidden pointer-events-auto", autoFade(inInfo), (showComments || chromeInert) && "pointer-events-none")}
                 />
 

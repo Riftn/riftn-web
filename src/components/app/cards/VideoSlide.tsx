@@ -679,9 +679,12 @@ const VideoSlideBody = memo(function VideoSlideBody({
         "absolute inset-x-0 top-1/2 -translate-y-1/2 overflow-hidden rounded-full bg-white/30 shadow-[0_0_0_1px_rgba(128,128,128,0.3)] transition-[height] duration-200",
         lensUp ? "h-1" : "h-[3px]",
       )}>
-        <div className="absolute inset-0 origin-left bg-white" style={{ transform: `scaleX(${fraction})` }} />
+        {/* Drawn on the video, so light themes keep it white. */}
+        <div data-keep-white className="absolute inset-0 origin-left bg-white" style={{ transform: `scaleX(${fraction})` }} />
       </div>
       <div
+        data-keep-white
+        data-shorts-line-rest={lensUp ? undefined : ''}
         className={cn(
           "pointer-events-none absolute top-1/2 -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-full transition-[width,height,background-color,box-shadow] duration-200 ease-[cubic-bezier(0.3,1.5,0.5,1)] motion-reduce:transition-none",
           lensUp
@@ -701,12 +704,14 @@ const VideoSlideBody = memo(function VideoSlideBody({
         duration={isSeeking ? videoRef.current?.duration || 0 : 0}
         visible={isSeeking}
         armed={isActive}
+        showTotal
       />
       {/* Standalone timelines retain the elapsed and total label. */}
       {!timeLayer && !lensUp && clipDuration > 0 && (onTimeTag ? (
         <button
           type="button"
           data-video-time-tag
+          data-shorts-line-rest=""
           className="absolute -left-1 bottom-1/2 mb-0.5 px-1 py-1.5 text-[11px] font-semibold tabular-nums text-white/85 [text-shadow:0_1px_3px_rgba(0,0,0,0.6)]"
           aria-label={t('videoPlayer.tagTimeInReply', { defaultValue: 'Add this moment to your reply' })}
           title={t('videoPlayer.tagTimeInReply', { defaultValue: 'Add this moment to your reply' })}
@@ -722,18 +727,19 @@ const VideoSlideBody = memo(function VideoSlideBody({
       ) : (
         <span
           aria-hidden="true"
+          data-shorts-line-rest=""
           className="pointer-events-none absolute left-0 bottom-1/2 mb-2 text-[11px] font-semibold tabular-nums text-white/85 [text-shadow:0_1px_3px_rgba(0,0,0,0.6)]"
         >
           {formatDuration(Math.floor(fraction * clipDuration))} / {formatDuration(Math.floor(clipDuration))}
         </span>
       ))}
-      {isSeeking && !short.storyboard && !!videoRef.current?.duration && (
+      {lensUp && !(isSeeking && short.storyboard) && !!videoRef.current?.duration && (
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute bottom-full mb-1 -translate-x-1/2 rounded bg-black/60 px-1.5 py-0.5 text-xs font-medium tabular-nums text-white"
-          style={{ left: `clamp(20px, ${fraction * 100}%, calc(100% - 20px))` }}
+          className="pointer-events-none absolute bottom-full mb-1 -translate-x-1/2 whitespace-nowrap rounded bg-black/60 px-1.5 py-0.5 text-xs font-medium tabular-nums text-white"
+          style={{ left: `clamp(40px, ${fraction * 100}%, calc(100% - 40px))` }}
         >
-          {formatDuration(Math.floor(fraction * videoRef.current.duration))}
+          {formatDuration(Math.floor(fraction * videoRef.current.duration))} / {formatDuration(Math.floor(videoRef.current.duration))}
         </span>
       )}
     </div>

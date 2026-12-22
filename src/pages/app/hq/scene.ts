@@ -1,23 +1,57 @@
 import * as T from 'three';
+import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
+import { GTAOPass } from 'three/examples/jsm/postprocessing/GTAOPass.js';
+import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
+import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import { desks, nearby, walkable, route } from './floor';
-import { fitOut, surface } from './atrium';
-import { colleague } from './tailor';
+import { fitOut } from './atrium';
+import { at, confetti, ease, surface } from './kit';
+import { person } from './people';
 import skyline from './night.webp';
 
 export type Screen = { title: string; count?: string; busy: boolean; rows: { text: string; note?: string; color?: string }[] };
 
+const looks=[
+  {coat:'#4b3f74',trim:'#191a2a'},
+  {coat:'#c9d6e6',trim:'#1d2740'},
+  {coat:'#2b5f86',trim:'#141c2c'},
+  {coat:'#b4533c',trim:'#231a24'},
+  {coat:'#6d7486',trim:'#181b28'},
+];
+
 export function enter(host: HTMLElement, proximity: (index: number) => void, inspect: (i: number) => void) {
   const compact = matchMedia('(pointer:coarse)').matches || innerWidth<780;
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const renderer = new T.WebGLRenderer({antialias:!compact,powerPreference:'high-performance'});
+  const renderer = new T.WebGLRenderer({antialias:false,powerPreference:'high-performance'});
   const canvas = renderer.domElement;
   host.appendChild(canvas);
+  renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
+  renderer.toneMapping=T.NeutralToneMapping;renderer.toneMappingExposure=1.12;
   const scene = new T.Scene();
   const camera = new T.PerspectiveCamera(60,1,.04,86);
   camera.rotation.order='YXZ';
   camera.position.set(0,1.56,7.45);
   camera.rotation.set(-.064,0,0);
   scene.background=new T.Color(0x05101a);
+  const composer=new EffectComposer(renderer,new T.WebGLRenderTarget(4,4,{type:T.HalfFloatType,samples:compact?2:4}));
+  const contact=compact?null:new GTAOPass(scene,camera,4,4);
+  composer.addPass(new RenderPass(scene,camera));
+  if(contact){
+    contact.updateGtaoMaterial({radius:.5,distanceExponent:1.4,thickness:1.2,scale:1.2,samples:12});
+    // Glass and glow sit out of the contact shading, or they would leave dark outlines.
+    const shadeCorners=contact.render.bind(contact);
+    contact.render=(...args)=>{
+      const hidden:T.Object3D[]=[];
+      scene.traverseVisible(o=>{if(o.userData.airy)hidden.push(o);});
+      hidden.forEach(o=>{o.visible=false;});
+      shadeCorners(...args);
+      hidden.forEach(o=>{o.visible=true;});
+    };
+    composer.addPass(contact);
+  }
+  composer.addPass(new UnrealBloomPass(new T.Vector2(4,4),.38,.7,1));
+  composer.addPass(new OutputPass());
   const sky=new T.TextureLoader().load(skyline);
   sky.colorSpace=T.SRGBColorSpace;
   const env=surface(768,384);
@@ -31,16 +65,28 @@ export function enter(host: HTMLElement, proximity: (index: number) => void, ins
   g.fillStyle='white';g.fillRect(30,40,705,18);
   env.map.mapping=T.EquirectangularReflectionMapping;
   scene.environment=env.map;scene.environmentIntensity=.52;
-  scene.add(new T.HemisphereLight(0xceddff,0x40516a,1.08));
+  scene.add(new T.HemisphereLight(0xceddff,0x4a5580,1.5));
   for(const [x,y,z,tint,power] of [[-5,4,2,0xbeaaff,2.1],[4,2,-3,0x71ddff,2.4]]){
     const sun=new T.DirectionalLight(tint,power);
     sun.position.set(x,y,z);scene.add(sun);
   }
-  const lamp=new T.PointLight(0xb9dbff,6,5,2);
-  scene.add(lamp);
-  const {mirror,orbit}=fitOut(scene,sky,compact);
+  // Every desk lamp throws light and shadow. A phone keeps one, which follows you from desk to desk.
+  const lamps=(compact?desks.slice(0,1):desks).map(desk=>{
+    const lamp=new T.SpotLight(0xdce8ff,26,5.5,1.12,.75,1.7);
+    lamp.castShadow=true;lamp.shadow.mapSize.setScalar(compact?768:1024);
+    lamp.shadow.camera.near=.12;lamp.shadow.bias=-.0006;lamp.shadow.normalBias=.012;lamp.shadow.radius=4;
+    scene.add(lamp,lamp.target);
+    return {lamp,light({x,z}:{x:number;z:number}){
+      const s=Math.sign(x);
+      lamp.position.set(x+s*1.145,2.1,z);lamp.target.position.set(x+s*.35,.7,z-.08);
+    },desk};
+  });
+  lamps.forEach(({light,desk})=>light(desk));
+  const {gloss,orbit}=fitOut(scene,sky,compact);
+  const paper=confetti(scene);
   const people=desks.map(({x,z},i)=>{
-    const actor=colleague(i,x<0?0xc096ff:0x83efff);
+    const actor=person({...looks[i],shoe:'#e8eefb',glow:x<0?'#c096ff':'#83efff'});
+    actor.finish();
     actor.root.position.set(x-Math.sign(x)*.56,0,z-.609);
     scene.add(actor.root);
     return actor;
@@ -64,14 +110,22 @@ export function enter(host: HTMLElement, proximity: (index: number) => void, ins
   const stop=()=>{ path=[];marker.visible=false;keys.clear();analog.set(0,0);velocity.set(0,0); };
   const controls=new AbortController();
   const options={signal:controls.signal};
-  const busy=desks.map(()=>false);
+  const busy=desks.map(()=>false), hello=desks.map(()=>0), facing=desks.map(()=>0);
   let paused=false, last=-1, previous=0, step=0;
   let focus=-1,remembered=false;
   const before=new T.Vector3(), rotation=new T.Euler();
+  const cheer=()=>{
+    if(!still){
+      const ahead=at(0,0,-2.6).applyEuler(new T.Euler(0,camera.rotation.y,0)).add(camera.position);
+      paper.throwAt(ahead.setY(1.9),130,3.4);
+    }
+    hello.fill(2.4);
+  };
   window.addEventListener('keydown',e=>{
     if(paused || e.metaKey || e.ctrlKey || e.altKey || (e.target as HTMLElement)?.closest?.('input,textarea'))return;
     if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.code))e.preventDefault();
     if(e.code==='KeyE' && !e.repeat && last>=0)inspect(last);
+    if(e.code==='KeyC' && !e.repeat)cheer();
     keys.add(e.code);
   },options);
   window.addEventListener('keyup',e=>keys.delete(e.code),options);
@@ -99,23 +153,32 @@ export function enter(host: HTMLElement, proximity: (index: number) => void, ins
     stop();path=steps;
     marker.position.set(ground.x,.026,ground.z);marker.visible=true;
   },options);
-  const observer=new ResizeObserver(()=>{
+  let sharpness=1;
+  const resize=()=>{
     const {clientWidth:w,clientHeight:h}=host;
     if(!w||!h)return;
-    renderer.setPixelRatio(Math.min(devicePixelRatio,compact?1.55:1.75,Math.sqrt((compact?1000000:2200000)/(w*h))));
-    renderer.setSize(w,h);camera.aspect=w/h;camera.fov=w<h?74:61;camera.updateProjectionMatrix();
-  });
+    const ratio=Math.min(devicePixelRatio,compact?1.6:1.75,Math.sqrt((compact?1100000:2600000)/(w*h)))*sharpness;
+    renderer.setPixelRatio(ratio);renderer.setSize(w,h);composer.setPixelRatio(ratio);composer.setSize(w,h);
+    camera.aspect=w/h;camera.fov=w<h?74:61;camera.updateProjectionMatrix();
+  };
+  const observer=new ResizeObserver(resize);
   observer.observe(host);
   const moving=new T.Vector2();
-  let frameCount=0, measuredAt=0;
+  let frameCount=0, measuredAt=0, odd=false;
   function frame(time:number) {
-    if(document.hidden || time-previous<(compact?29:14))return;
+    if(document.hidden){previous=time;measuredAt=0;return;}
+    if(time-previous<(compact?29:11))return;
     if(!measuredAt){measuredAt=time;frameCount=0;}
     frameCount++;
     if(time-measuredAt>3000){
       const fps=1000*frameCount/(time-measuredAt);
-      if(fps<26 && mirror?.visible)mirror.visible=false;
-      else if(fps<22 && renderer.getPixelRatio()>.9) renderer.setPixelRatio(Math.max(.9,renderer.getPixelRatio()*.8));
+      // The costliest extras go first when a device can't keep up.
+      if(fps<(compact?24:38)){
+        if(contact?.enabled)contact.enabled=false;
+        else if(sharpness>.7){sharpness*=.82;resize();}
+        else if(gloss.layer.visible)gloss.layer.visible=false;
+        else if(sharpness>.5){sharpness*=.82;resize();}
+      }
       measuredAt=time;frameCount=0;
     }
     const dt=Math.min(.095,(time-previous)/1000);previous=time;
@@ -143,31 +206,31 @@ export function enter(host: HTMLElement, proximity: (index: number) => void, ins
       step+=velocity.length()*speed*4;
       p.y=1.56+(still?0:Math.sin(step)*.018*velocity.length());
       const next=nearby(p.x,p.z);
-      if(last!==next){last=next;proximity(next);}
+      if(last!==next){last=next;proximity(next);if(next>=0)hello[next]=1.5;}
     }
     if(!still)orbit.rotation.y=time*.00018;
     const active=focus>=0?focus:last;
     const current=desks[active];
-    if(current)lamp.position.set(current.x+Math.sign(current.x)*1.145,2.02,current.z+.32);
-    lamp.intensity=current?5.4:0;
-    people.forEach(({head,root,body,arms},i)=>{
+    if(current && compact)lamps[0].light(current);
+    const clock=still?0:time*.001;
+    people.forEach(({head,root,pose},i)=>{
       const subject=i===active;
-      const tick=time*.001+i*3;
+      hello[i]=Math.max(0,hello[i]-dt);
+      facing[i]+=(Number(subject||hello[i]>0)-facing[i])*(still?1:ease(5,dt));
+      // Hands type only at a desk with work in progress.
+      pose({time:clock+(still?0:i*3),typing:1,tapping:busy[i]?1-facing[i]:0,hand:root.position.x>0?0:1,wave:still?0:Math.min(1,hello[i]*1.6)});
       const turn=Math.atan2(p.x-root.position.x,Math.max(.15,p.z-root.position.z));
-      const alpha=still?1:1-Math.exp(-5*dt);
-      head.rotation.y+=((subject?T.MathUtils.clamp(turn,-1.1,1):Math.sign(root.position.x)*.5)-head.rotation.y)*alpha;
-      head.rotation.x+=((subject ? .06 : .32)-head.rotation.x)*alpha;
-      body.position.y=still?0:Math.sin(tick*1.6)*.005;
-      arms.forEach((arm,j)=>{
-        // Hands type only at a desk with work in progress.
-        arm.rotation.x=still?0:subject || !busy[i] ? .03 : Math.sin(tick*13+j*3)*.035;
-      });
+      head.rotation.y=T.MathUtils.lerp(Math.sign(root.position.x)*.5,T.MathUtils.clamp(turn,-1.1,1.1),facing[i]);
+      head.rotation.x=T.MathUtils.lerp(.28,.02,facing[i]);
     });
-    renderer.render(scene,camera);
+    paper.step(dt);
+    // Phones refresh shadows every other picture.
+    odd=!odd;renderer.shadowMap.autoUpdate=!compact||odd;
+    gloss.next();composer.render(dt);
   }
   renderer.setAnimationLoop(frame);
   return {
-    keys,analog,
+    analog,cheer,
     pause(value:boolean,index=-1){
       const leaving=paused && !value;
       paused=value;focus=index;stop();
@@ -175,6 +238,7 @@ export function enter(host: HTMLElement, proximity: (index: number) => void, ins
       if(index>=0 && !leaving && !remembered){before.copy(camera.position);rotation.copy(camera.rotation);remembered=true;}
       if(leaving)remembered=false;
       if(index>=0){
+        hello[index]=1.5;
         const {x,z}=desks[index];
         camera.position.set(x,1.57,z+1.17);
         camera.rotation.set(compact ? -.30 : -.052,Math.atan2(x-people[index].root.position.x,1.78)-(compact?0:.31),0);
@@ -190,8 +254,8 @@ export function enter(host: HTMLElement, proximity: (index: number) => void, ins
         const accent=desks[i].x<0?'#d3acff':'#78e0ef';
         const grad=c.createLinearGradient(0,0,875,440);
         grad.addColorStop(0,'#142d39');grad.addColorStop(1,'#060d16');c.fillStyle=grad;c.fillRect(0,0,896,448);
-        c.fillStyle=accent;c.font='600 24px system-ui';c.fillText('R I F T N    /    0'+(i+1),42,53);
-        c.font='600 47px system-ui';c.fillStyle='white';c.fillText(title,42,124,count===undefined?810:640);
+        c.fillStyle=accent;c.font='600 24px Manrope,system-ui';c.fillText('R I F T N    /    0'+(i+1),42,53);
+        c.font='600 47px Manrope,system-ui';c.fillStyle='white';c.fillText(title,42,124,count===undefined?810:640);
         if(count!==undefined){
           c.textAlign='right';c.fillText(count,852,124);
           c.fillStyle='#5dffa8';c.beginPath();c.arc(838-c.measureText(count).width-8,107,10,0,7);c.fill();
@@ -200,27 +264,28 @@ export function enter(host: HTMLElement, proximity: (index: number) => void, ins
         rows.slice(0,4).forEach(({text,note,color},j)=>{
           c.fillStyle='#9fb9c526';c.fillRect(42,158+j*70,810,2);
           c.fillStyle=color??accent;c.fillRect(44,184+j*70,9,note?30:9);
-          c.font='30px system-ui';c.fillStyle='#dae5e9';
+          c.font='30px Manrope,system-ui';c.fillStyle='#dae5e9';
           let line=text;
           while(line && c.measureText(line).width>767)line=line.slice(0,-2).trimEnd()+'…';
           c.fillText(line,78,note?192+j*70:202+j*70);
-          if(note){c.font='22px system-ui';c.fillStyle=color??accent;c.fillText(note,78,219+j*70,767);}
+          if(note){c.font='22px Manrope,system-ui';c.fillStyle=color??accent;c.fillText(note,78,219+j*70,767);}
         });
         map.needsUpdate=true;
       });
     },
     dispose(){
       renderer.setAnimationLoop(null);controls.abort();observer.disconnect();
-      mirror?.getRenderTarget().dispose();
+      gloss.layer.getRenderTarget().dispose();
       const resources=new Set<{dispose():void}>([sky,env.map]);
       scene.traverse(o=>{
-        if(o instanceof T.InstancedMesh)resources.add(o);
+        if(o instanceof T.InstancedMesh||o instanceof T.SpotLight)resources.add(o);
         if(o instanceof T.Mesh||o instanceof T.Sprite||o instanceof T.Points){
           resources.add(o.geometry);resources.add(o.material);
           if(o.material.map)resources.add(o.material.map);
         }
       });
-      resources.forEach(r=>r.dispose());renderer.dispose();canvas.remove();
+      resources.forEach(r=>r.dispose());
+      composer.passes.forEach(pass=>pass.dispose());composer.dispose();renderer.dispose();canvas.remove();
     },
   };
 }
