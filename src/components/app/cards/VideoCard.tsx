@@ -1875,11 +1875,13 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, inlineP
   // Desktop feed: a tall clip, live or replay gets the post page layout,
   // the picture at feed height with its comments or chat beside it, instead
   // of a narrow frame and empty space. The post page's WatchDiscussion and
-  // watch-post.css place both.
+  // watch-post.css place both. With Ambient on, a clip keeps the glow of
+  // itself on both sides instead; a stream still needs its chat.
   const inMasonryColumn = useInMasonryColumn();
+  const wideVideoMode = useWideVideoMode();
   const watchClip = resolvedVideoAspect ?? measuredAspect;
   const feedWatch = !postPage && !onPostPlayback && !onOpenComments && isDesktopViewport && desktopFeedHug
-    && !inMasonryColumn && !stage && !hideActions && !video.isAd && watchClip > 0 && watchClip < 1;
+    && (video.isLivePost || wideVideoMode !== 'ambient') && !inMasonryColumn && !stage && !hideActions && !video.isAd && watchClip > 0 && watchClip < 1;
   const streamFit = desktopStream && desktopFeedHug && !postPage && !feedWatch
     ? fitPortraitStream(mediaAspect, measuredAspect)
     : null;
@@ -1911,7 +1913,6 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, inlineP
   // only: the feed card and the post page player. Ambient runs the frame full
   // width with the blurred picture beside it; rails hug the picture between
   // two glass pills, and only where there is room beside it.
-  const wideVideoMode = useWideVideoMode();
   const wideViewport = isDesktopViewport && !isPhone && !inMasonryColumn;
   // Worked out as if the player were inline, so going full screen does not
   // change which layout the card is in underneath.
@@ -1961,7 +1962,10 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, inlineP
   const fillVideo = fitsPost(intrinsicAspect ?? video.storedAspect);
   const fillPoster = fitsPost(posterShape && posterShape.url === thumbnail ? posterShape.ratio : getMeasuredMediaAspect(thumbnail));
   // The base poster, loading effects and moving picture share the same fit.
-  const fillPreview = cropFeedVideo && (!postPage || inlinePostCard) && !video.isLivePost && !video.isAd && !feedWatch;
+  // Ambient shows the whole clip over its glow, unless the viewer picked a
+  // cropped feed shape in Settings.
+  const ambientWhole = wideAmbient && feedVideoShape === 'original';
+  const fillPreview = cropFeedVideo && !ambientWhole && (!postPage || inlinePostCard) && !video.isLivePost && !video.isAd && !feedWatch;
   const letterboxedFeed = !fillPreview && !isFullscreen && !isImmersive && !video.isAudio && !wideCentered
     && (desktopFeedHug || showWholePhoneVideo) && feedFrameAspect > mediaAspect * 1.02;
   const pictureFit = wholeInlineVideo ? 'object-contain'

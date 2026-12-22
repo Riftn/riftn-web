@@ -54,6 +54,9 @@ export function WatchDiscussion({ open, label, streamKey, inlineOnly = false, ch
       let tallHeight = tall
         ? Math.floor(Math.min(origin.width / ratio, Math.max(screen * 0.75, Math.min(screen * 0.8, Math.max(288, screen - 240)))))
         : 0;
+      // In the feed the chat always fits beside it: on a tall screen the
+      // picture gives up a little height instead of losing the chat.
+      if (tall && inlineOnly) tallHeight = Math.min(tallHeight, Math.floor((origin.width - gap - 256) / ratio));
       const pictureHeight = tall ? tallHeight : picture?.getBoundingClientRect().height ?? 0;
       const width = Math.ceil(pictureHeight * ratio);
       const inline = !!picture && portrait && pictureHeight >= 280 && origin.width - width - gap >= 256;

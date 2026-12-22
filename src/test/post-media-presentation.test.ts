@@ -11,7 +11,10 @@ describe('post media presentation', () => {
 
     expect(card).toContain('const cropFeedVideo = !isImmersive && !isFullscreen && !video.isAudio');
     expect(readSource('pages/app/SinglePostPage.tsx')).toContain('postPage inlinePostCard={feedLookPhone}');
-    expect(card).toContain('const fillPreview = cropFeedVideo && (!postPage || inlinePostCard) && !video.isLivePost && !video.isAd');
+    expect(card).toContain('const fillPreview = cropFeedVideo && !ambientWhole && (!postPage || inlinePostCard) && !video.isLivePost && !video.isAd');
+    // Ambient on a desktop shows the whole clip over its glow, never beside comments.
+    expect(card).toContain("const ambientWhole = wideAmbient && feedVideoShape === 'original'");
+    expect(card).toContain("(video.isLivePost || wideVideoMode !== 'ambient')");
     expect(card).toContain('const wholeInlineVideo = inlinePostCard && cropFeedVideo && !video.isLivePost && !video.isAd && mediaAspect >= 1');
     expect(card).toContain('const feedFrameAspect = wholeInlineVideo ? mediaAspect');
     expect(card).toContain("const pictureFit = wholeInlineVideo ? 'object-contain'");
