@@ -7260,7 +7260,7 @@ html[data-theme="minimal"] [data-profile-single-row] [data-feed-tab-btn] {
 /* The chrome title is gradient-clipped text; the light themes turn all text
    inside [data-keep-dark] white, which would flatten the chrome. */
 html:root [data-stage-generated-cover] [data-gsc-chrome],
-html:root [data-event-cover] [data-gsc-chrome] {
+html:root [data-drawn-cover] [data-gsc-chrome] {
   color: transparent !important;
 }
 /* Generated event covers: a small frame keeps the date, headline and logo,

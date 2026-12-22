@@ -201,6 +201,9 @@ import { findDehubLinks } from '@/lib/dehub-links';
 import { ProposalOptions } from '@/components/app/governance/ProposalOptions';
 import { ProposalAnswersEditor } from '@/components/app/governance/ProposalAnswersEditor';
 import type { GovernanceProposal } from '@/hooks/use-governance';
+import { CommunityCard } from '@/components/app/communities/CommunityCard';
+import { LiveEndedMedia } from '@/components/app/cards/LiveEndedMedia';
+import { EntityCover } from '@/components/app/covers/EntityCover';
 import { GeneratedEventCover } from '@/components/app/events/GeneratedEventCover';
 import { EventCard } from '@/components/app/events/EventCard';
 import { GeneratedStageCover } from '@/components/app/stages/GeneratedStageCover';
@@ -2128,6 +2131,28 @@ function EventCoversGallery() {
   );
 }
 
+/** Communities, shops, bounties and lives without a picture, in the frames they are drawn in. */
+function EntityCoversGallery() {
+  const { t } = useTranslation();
+  const community = (id: string, name: string) => ({ id, slug: id, name, description: 'A place to share what you are making.', avatar_url: null, banner_url: null, member_count: 1240, is_private: false, created_at: '2026-12-01T00:00:00Z' }) as unknown as Community;
+  return (
+    <section data-page-bento data-entity-covers-gallery className="mb-5 rounded-3xl border border-white/10 bg-white/[0.04] p-4">
+      <h2 className="mb-3 text-sm font-semibold">{t('profile.gridCard.community')}</h2>
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <div className="min-w-0 space-y-2">
+          <CommunityCard isMember community={community('night-shooters', 'Night Shooters')} onClick={() => undefined} />
+          <CommunityCard isMember community={community('indie-game-makers', 'Indie game makers')} onClick={() => undefined} />
+          <div className="h-28 overflow-hidden rounded-xl"><EntityCover kind="community" source={{ id: 'night-shooters', title: 'Night Shooters' }} variant="scene" /></div>
+          <div className="aspect-[3/1] overflow-hidden rounded-xl"><EntityCover kind="store" source={{ id: 'studio-prints', title: 'Studio prints' }} variant="scene" /></div>
+        </div>
+        <div className="aspect-video overflow-hidden rounded-xl"><EntityCover kind="bounty" tag={t('profile.gridCard.bounty')} source={{ id: 'gallery-bounty', title: 'Clip my best stream moments', type: 'clipping', kicker: '500 USDC' }} /></div>
+        <div className="aspect-video overflow-hidden rounded-xl"><EntityCover kind="bounty" tag={t('profile.gridCard.bounty')} source={{ id: 'gallery-bounty-2', title: 'Design a merch drop', type: 'contract', kicker: '1,200 USDC' }} /></div>
+        <div className="relative aspect-video"><LiveEndedMedia live={{ id: 'gallery-live', title: 'Late night build session', host: 'juno' }} /></div>
+      </div>
+    </section>
+  );
+}
+
 /**
  * Hover tooltips: every one is liquid glass (styles/glass-surfaces.css). The
  * pinned labels sit over a bright stripe so the frost and tint floor show; the
@@ -3732,6 +3757,7 @@ export default function StateGalleryPage() {
         <VoiceNotesGallery />
         <StageCoversGallery />
         <EventCoversGallery />
+        <EntityCoversGallery />
         <CaptureCardGallery />
         <MenuReorderGallery />
         <LiveAvatarsGallery />

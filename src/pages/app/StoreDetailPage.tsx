@@ -8,6 +8,7 @@ import { useTranslation as _useCopy } from 'react-i18next';
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { EntityCover } from '@/components/app/covers/EntityCover';
 import MapPin from "@/components/ui/cut-icons/location";
 
 import Share2 from "@/components/ui/cut-icons/feedshare";
@@ -144,10 +145,10 @@ export default function StoreDetailPage() {
 
       <PageBody>
       <section className="rounded-xl border border-white/[0.12] bg-white/[0.03] backdrop-blur-[24px] overflow-hidden relative">
-        <div className="aspect-[3/1] w-full bg-gradient-to-br from-primary/20 to-primary/5">
-          {store.banner_url && failedBanner !== store.banner_url && (
+        <div className="aspect-[3/1] w-full bg-zinc-950">
+          {store.banner_url && failedBanner !== store.banner_url ? (
             <img src={storageImage(store.banner_url, deviceWidth(isMdUp() ? 600 : 430))} className="w-full h-full object-cover" alt="" fetchPriority="high" onError={() => setFailedBanner(store.banner_url)} />
-          )}
+          ) : <EntityCover kind="store" source={{ id: store.id, title: store.name }} variant="scene" />}
         </div>
 
         <div className="px-4 sm:px-6 pb-4">

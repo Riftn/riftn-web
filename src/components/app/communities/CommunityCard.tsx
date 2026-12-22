@@ -1,5 +1,6 @@
 import { useTranslation as _useCopy } from 'react-i18next';
 import { Crown, Clock } from "lucide-react";
+import { EntityRowCover } from '@/components/app/covers/EntityCover';
 import Users from "@/components/ui/cut-icons/communities";
 import Lock from "@/components/ui/cut-icons/privacy";
 import { DescriptionWithLinks } from "./DescriptionWithLinks";
@@ -46,7 +47,7 @@ export function CommunityCard({ community, isMember, role, unreadCount, onClick 
       onClick={onClick}
       className="w-full flex items-center gap-3 p-3 pr-20 rounded-xl bg-white/[0.04] border border-white/[0.08] hover:bg-white/[0.08] transition-colors text-left relative overflow-hidden"
     >
-      {community.banner_url && (
+      {community.banner_url ? (
         <div
           data-community-cover
           className="absolute inset-0 pointer-events-none"
@@ -59,7 +60,7 @@ export function CommunityCard({ community, isMember, role, unreadCount, onClick 
             WebkitMaskImage: 'linear-gradient(to right, transparent 30%, black 70%)',
           }}
         />
-      )}
+      ) : <EntityRowCover kind="community" id={community.id} title={community.name} />}
       <div className="absolute top-2 right-2 flex items-center gap-1 px-2 py-1 rounded-lg bg-black/70 backdrop-blur-sm border border-white/10 z-10">
         <Clock className="w-3 h-3 text-zinc-400" />
         <span className="text-xs text-zinc-200 font-semibold leading-none">{formatRelativeTime(community.created_at)}</span>

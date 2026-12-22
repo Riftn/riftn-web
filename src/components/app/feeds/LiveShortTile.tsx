@@ -12,6 +12,7 @@ import { memo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import Eye from '@/components/ui/cut-icons/visibility';
+import { EntityCover } from '@/components/app/covers/EntityCover';
 import { AutoplayVideo } from '@/components/app/AutoplayVideo';
 import { useStreamOverlay } from '@/hooks/use-stream-overlay';
 import { verticalCropStyle } from '@/lib/live-overlay/vertical-crop';
@@ -60,7 +61,7 @@ export const LiveShortTile = memo(function LiveShortTile({ stream, disabled, onO
         </div>
       ) : stream.thumbnail ? (
         <img src={stream.thumbnail} alt="" className="h-full w-full object-cover" />
-      ) : null}
+      ) : <EntityCover kind="live" source={{ id: stream.streamId, title: stream.title }} variant="art" />}
 
       <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent" />
       <span data-tile-label="live" className="absolute left-2 top-2 rounded-[5px] bg-red-600 px-1.5 py-0.5 text-[10px] font-bold leading-none tracking-wide text-white">

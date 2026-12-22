@@ -20,6 +20,7 @@ import { useEffect, useRef, type ComponentType, type ReactNode } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { formatDistanceToNowStrict, format, isPast } from 'date-fns';
+import { EntityCover } from '@/components/app/covers/EntityCover';
 import Mic from '@/components/ui/cut-icons/mic';
 import Calendar from '@/components/ui/cut-icons/events';
 import Stats from '@/components/ui/cut-icons/stats';
@@ -353,7 +354,7 @@ function CommunityFace({ slug, chip, fallback }: FaceProps & { slug: string }) {
       chip={chip}
       title={community.name}
       sub={t('profile.gridCard.members', { count: community.member_count ?? 0, value: short(community.member_count ?? 0), defaultValue: '{{value}} members' })}
-      cover={art ? <img src={storageImage(art, deviceWidth(260))} alt="" loading="lazy" decoding="async" /> : null}
+      cover={art ? <img src={storageImage(art, deviceWidth(260))} alt="" loading="lazy" decoding="async" /> : <EntityCover kind="community" source={{ id: community.id, title: community.name }} variant="scene" />}
     />
   );
 }
@@ -369,7 +370,7 @@ function InviteFace({ code, chip, fallback }: FaceProps & { code: string }) {
       chip={chip}
       title={invite.name}
       sub={typeof invite.member_count === 'number' ? t('profile.gridCard.members', { count: invite.member_count, value: short(invite.member_count), defaultValue: '{{value}} members' }) : undefined}
-      cover={art ? <img src={storageImage(art, deviceWidth(260))} alt="" loading="lazy" decoding="async" /> : null}
+      cover={art ? <img src={storageImage(art, deviceWidth(260))} alt="" loading="lazy" decoding="async" /> : <EntityCover kind="community" source={{ id: code, title: invite.name }} variant="scene" />}
     />
   );
 }
@@ -400,7 +401,7 @@ function StoreFace({ storeId, chip, fallback }: FaceProps & { storeId: string })
       kind="shop"
       chip={chip}
       title={store.name || t('stores.store', 'Store')}
-      cover={art ? <img src={storageImage(art, deviceWidth(260))} alt="" loading="lazy" decoding="async" /> : null}
+      cover={art ? <img src={storageImage(art, deviceWidth(260))} alt="" loading="lazy" decoding="async" /> : <EntityCover kind="store" source={{ id: store.id, title: store.name }} variant="scene" />}
     />
   );
 }

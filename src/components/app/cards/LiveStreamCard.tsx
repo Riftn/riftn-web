@@ -2747,10 +2747,12 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
           </div>
         ) : streamEnded ? (
           /* Past live with nothing recorded: show the stream's cover image if
-             there is one, otherwise a staticy TV screen — never an empty
-             black frame. */
+             there is one, otherwise its drawn banner, never an empty black
+             frame. */
           <LiveEndedMedia
             thumbnail={stream.thumbnail}
+            live={{ id: stream.streamId, title: stream.title, host: stream.creatorUsername }}
+            coverVariant={immersive ? 'art' : undefined}
             replay={replay?.phase}
             // A status that is not live but not ended either (the post is out
             // before ingest connects, or the broadcaster is reconnecting) is
