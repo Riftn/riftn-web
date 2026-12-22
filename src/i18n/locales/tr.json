@@ -15807,11 +15807,19 @@
     "videoNoteSending": "Görüntülü not gönderiliyor...",
     "videoNoteFailedSend": "Görüntülü not gönderilemedi",
     "shareGroups": "Gruplar",
+    "playOnce": {
+      "on": "Bir kez oynat: açık",
+      "button": "Bir kez oynat",
+      "voice": "Sesli not",
+      "videoNote": "Video not"
+    },
     "opened": {
       "photoA11y": "Fotoğraf, {{time}} açıldı",
       "videoA11y": "Video, {{time}} açıldı",
       "seenAt": "Görüldü {{time}}",
       "replyCamera": "Kamerayla yanıtla",
+      "quoteVoice": "Sesli not · Açıldı",
+      "quoteVideoNote": "Video not · Açıldı",
       "quotePhoto": "Fotoğraf · Açıldı",
       "quoteVideo": "Video · Açıldı",
       "cameraTitle": "Bu fotoğrafa yanıt ver",

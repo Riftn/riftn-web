@@ -18,6 +18,7 @@ import { useSidebarCollapse } from '@/contexts/SidebarCollapseContext';
 import { DesktopSidebar } from './navigation/DesktopSidebar';
 import { ImmersiveNavigation } from './navigation/ImmersiveNavigation';
 import { useImmersiveDesktop } from '@/lib/feed-view-mode';
+import { useAppTheme } from '@/contexts/ThemeContext';
 import { favoritesGroup, groupMenuItems } from './navigation/menu-groups';
 import { useMenuFavorites } from '@/lib/menu-favorites';
 import { useMenuGroupMoves } from '@/lib/menu-group-moves';
@@ -191,7 +192,14 @@ function DefaultSidebar({ isOpen, onOpenChange }: AppSidebarProps) {
   const tabsHeader = menuLayout === 'tabs' && !isKidsMode && menuGroups.length > 1;
   const [searchOpen, setSearchOpen] = useState(false);
   const searchInputRef = useRef<HTMLInputElement>(null);
-  const showSearchField = !tabsHeader || searchOpen || !!menuQuery;
+  // Immersive keeps the field open above the tabs, like the Scroller menu.
+  const searchOnTop = useAppTheme().theme === 'immersive';
+  const showSearchField = searchOnTop || !tabsHeader || searchOpen || !!menuQuery;
+  const menuTabs = tabsHeader && (
+    <Suspense fallback={<div className="min-w-0 flex-1 rounded-xl border border-white/10 bg-white/5" />}>
+      <MenuTabs groups={menuGroups} activeTab={menuTab} onTabChange={setMenuTab} onReorder={reorderMenuTabs} />
+    </Suspense>
+  );
   const closeSearch = useCallback(() => {
     searchInputRef.current?.blur();
     setMenuQuery('');
@@ -353,9 +361,7 @@ function DefaultSidebar({ isOpen, onOpenChange }: AppSidebarProps) {
           >
             <Search className="h-[18px] w-[18px]" />
           </button>
-          <Suspense fallback={<div className="min-w-0 flex-1 rounded-xl border border-white/10 bg-white/5" />}>
-            <MenuTabs groups={menuGroups} activeTab={menuTab} onTabChange={setMenuTab} onReorder={reorderMenuTabs} />
-          </Suspense>
+          {menuTabs}
         </div>
       ) : (
       <div data-vaul-no-drag className="relative mb-3 px-1">
@@ -387,6 +393,7 @@ function DefaultSidebar({ isOpen, onOpenChange }: AppSidebarProps) {
         )}
       </div>
       )}
+      {searchOnTop && !menuQuery.trim() && menuTabs && <div className="mb-3 flex min-h-[42px] items-stretch px-1">{menuTabs}</div>}
 
       </div>
 

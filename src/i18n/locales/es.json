@@ -15800,11 +15800,19 @@
     "videoNoteSending": "Enviando videonota...",
     "videoNoteFailedSend": "No se pudo enviar la videonota",
     "shareGroups": "Grupos",
+    "playOnce": {
+      "on": "Reproducir una vez: activado",
+      "button": "Reproducir una vez",
+      "voice": "Nota de voz",
+      "videoNote": "Nota de vídeo"
+    },
     "opened": {
       "photoA11y": "Foto, abierta {{time}}",
       "videoA11y": "Video, abierto {{time}}",
       "seenAt": "Visto {{time}}",
       "replyCamera": "Responder con la cámara",
+      "quoteVoice": "Nota de voz · Abierta",
+      "quoteVideoNote": "Nota de vídeo · Abierta",
       "quotePhoto": "Foto · Abierta",
       "quoteVideo": "Video · Abierto",
       "cameraTitle": "Responder a esta foto",

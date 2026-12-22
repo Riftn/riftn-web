@@ -16048,11 +16048,19 @@
     "videoNoteSending": "Videobericht versturen...",
     "videoNoteFailedSend": "Het videobericht kon niet worden verstuurd",
     "shareGroups": "Groepen",
+    "playOnce": {
+      "on": "Eén keer afspelen: aan",
+      "button": "Eén keer afspelen",
+      "voice": "Spraakbericht",
+      "videoNote": "Videobericht"
+    },
     "opened": {
       "photoA11y": "Foto, geopend {{time}}",
       "videoA11y": "Video, geopend {{time}}",
       "seenAt": "Gezien {{time}}",
       "replyCamera": "Antwoord met de camera",
+      "quoteVoice": "Spraakbericht · Geopend",
+      "quoteVideoNote": "Videobericht · Geopend",
       "quotePhoto": "Foto · Geopend",
       "quoteVideo": "Video · Geopend",
       "cameraTitle": "Antwoord op deze foto",

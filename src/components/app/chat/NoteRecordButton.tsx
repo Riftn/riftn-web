@@ -10,6 +10,7 @@ import { LiveMicBars } from '@/components/app/audio/LiveMicBars';
 import { createVoiceRecorder, voiceRecordingBlob } from '@/lib/voice-recording';
 import { formatNoteTime, pickVideoNoteMime, videoNoteFile, VIDEO_NOTE_SECONDS } from '@/lib/video-note';
 import { cn } from '@/lib/utils';
+import { PlayOnceMark } from './PlayOnce';
 
 type NoteMode = 'voice' | 'video';
 const MODE_KEY = 'riftn.chat.noteMode';
@@ -29,19 +30,23 @@ function savedMode(): NoteMode {
  * whichever it shows; let go and the note sends. Slide up while holding to
  * lock it, then Send or Cancel when done. A keyboard press starts a locked
  * recording. Video notes record up to a minute from the front camera and show
- * as a circle while recording, the way they show in the chat.
+ * as a circle while recording, the way they show in the chat. With
+ * `allowPlayOnce`, a locked recording has a dashed 1 next to Send: switched on,
+ * the note can be played one time and is then gone for both people.
  */
 export function NoteRecordButton({
   onVoice,
   onVideo,
   disabled,
   voiceMaxSeconds = 59,
+  allowPlayOnce = false,
   className,
 }: {
-  onVoice: (blob: Blob, duration: number) => void;
-  onVideo: (file: File, duration: number) => void;
+  onVoice: (blob: Blob, duration: number, playOnce: boolean) => void;
+  onVideo: (file: File, duration: number, playOnce: boolean) => void;
   disabled?: boolean;
   voiceMaxSeconds?: number;
+  allowPlayOnce?: boolean;
   className?: string;
 }) {
   const { t } = useTranslation();
@@ -49,6 +54,9 @@ export function NoteRecordButton({
   const [phase, setPhase] = useState<'idle' | 'starting' | 'recording'>('idle');
   const [locked, setLocked] = useState(false);
   const [elapsed, setElapsed] = useState(0);
+  const [playOnce, setPlayOnce] = useState(false);
+  const playOnceRef = useRef(false);
+  playOnceRef.current = allowPlayOnce && playOnce;
   const [stream, setStream] = useState<MediaStream | null>(null);
   const holdTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const press = useRef<{ y: number; released: boolean } | null>(null);
@@ -71,7 +79,7 @@ export function NoteRecordButton({
     lockedRef.current = false;
     press.current = null;
     if (!mounted.current) return;
-    setPhase('idle'); setLocked(false); setElapsed(0); setStream(null);
+    setPhase('idle'); setLocked(false); setElapsed(0); setStream(null); setPlayOnce(false);
   }, []);
 
   useEffect(() => {
@@ -137,12 +145,13 @@ export function NoteRecordButton({
         recorder.stream.getTracks().forEach(track => track.stop());
         const send = sendOnStop.current && mounted.current && seconds > 0.7 && chunks.current.length > 0;
         const parts = chunks.current;
+        const once = playOnceRef.current;
         chunks.current = [];
         reset();
         if (!send) return;
         const duration = Math.round(seconds * 10) / 10;
-        if (kind === 'voice') callbacks.current.onVoice(voiceRecordingBlob(parts, recorder.mimeType), duration);
-        else callbacks.current.onVideo(videoNoteFile(parts, recorder.mimeType), duration);
+        if (kind === 'voice') callbacks.current.onVoice(voiceRecordingBlob(parts, recorder.mimeType), duration, once);
+        else callbacks.current.onVideo(videoNoteFile(parts, recorder.mimeType), duration, once);
       };
       recorder.onerror = () => { sendOnStop.current = false; try { recorder.stop(); } catch { reset(); } };
       startedAt.current = Date.now();
@@ -224,10 +233,29 @@ export function NoteRecordButton({
     : t('dm.voiceNoteButton', { defaultValue: 'Voice note. Hold to record, tap for video' });
 
   const controls = locked ? (
-    <div className="pointer-events-auto flex items-center gap-2">
+    <div className="pointer-events-auto relative flex items-center gap-2">
+      {allowPlayOnce && playOnce ? (
+        <span role="status" className={cn('absolute right-0 whitespace-nowrap rounded-[8px] border border-white/10 bg-[rgb(18_18_22/0.94)] px-2.5 py-1 text-xs font-semibold text-white motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-1 motion-safe:duration-200', recordingMode.current === 'video' ? 'left-0 top-full mx-auto mt-3 w-fit' : 'bottom-[calc(100%+56px)]')}>
+          {t('dm.playOnce.on', { defaultValue: 'Play once: on' })}
+        </span>
+      ) : null}
       <button type="button" onClick={() => finish(false)} className="h-[42px] rounded-[10px] border border-white/10 bg-white/[0.08] px-4 text-sm font-semibold text-white active:scale-[0.97]">
         {t('common.cancel', { defaultValue: 'Cancel' })}
       </button>
+      {allowPlayOnce ? (
+        <button
+          type="button"
+          data-play-once
+          aria-pressed={playOnce}
+          aria-label={t('dm.playOnce.button', { defaultValue: 'Play once' })}
+          title={t('dm.playOnce.button', { defaultValue: 'Play once' })}
+          onClick={() => { setPlayOnce(on => !on); try { tapVibrate(8); } catch { /* no vibration */ } }}
+          className={cn('relative flex h-[42px] w-[42px] items-center justify-center rounded-[10px] border transition-colors duration-200 active:scale-[0.97] after:absolute after:-inset-px',
+            playOnce ? 'border-transparent bg-white text-[#0a0a0c]' : 'border-white/10 bg-white/[0.08] text-white')}
+        >
+          <PlayOnceMark className="h-[22px] w-[22px]" />
+        </button>
+      ) : null}
       <button type="button" onClick={() => finish(true)} className="h-[42px] rounded-[10px] bg-white px-5 text-sm font-semibold text-[#0a0a0c] active:scale-[0.97]">
         {t('dm.send', { defaultValue: 'Send' })}
       </button>

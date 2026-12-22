@@ -34,7 +34,7 @@ import {
   checkRateLimit,
 } from "../_shared/auth.ts";
 import { sessionForUser } from "../_shared/auth-user-session.ts";
-import { authDateIsFresh, decodeTgAuthResult, parseBotToken, verifyTelegramPayload } from "./verify.ts";
+import { authDateIsFresh, decodeTgAuthResult, parseBotToken, verifyTelegramPayload } from "../_shared/telegram-verify.ts";
 
 // Same shape as the phone pair: supabase-js only surfaces a body on 2xx, so
 // every failure is a 200 carrying { error } rather than a status the client

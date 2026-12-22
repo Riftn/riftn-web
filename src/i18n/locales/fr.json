@@ -15804,11 +15804,19 @@
     "videoNoteSending": "Envoi de la note vidéo...",
     "videoNoteFailedSend": "Impossible d'envoyer la note vidéo",
     "shareGroups": "Groupes",
+    "playOnce": {
+      "on": "Lecture unique : activée",
+      "button": "Lecture unique",
+      "voice": "Note vocale",
+      "videoNote": "Note vidéo"
+    },
     "opened": {
       "photoA11y": "Photo, ouverte {{time}}",
       "videoA11y": "Vidéo, ouverte {{time}}",
       "seenAt": "Vu {{time}}",
       "replyCamera": "Répondre avec la caméra",
+      "quoteVoice": "Note vocale · Ouverte",
+      "quoteVideoNote": "Note vidéo · Ouverte",
       "quotePhoto": "Photo · Ouverte",
       "quoteVideo": "Vidéo · Ouverte",
       "cameraTitle": "Répondre à cette photo",

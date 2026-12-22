@@ -169,6 +169,8 @@ interface ChatInputProps {
   allowLock?: boolean;
   /** The mic also records round video notes: tap to switch, hold to record, slide up to lock. */
   videoNotes?: boolean;
+  /** Notes can be sent to play one time (one-to-one chats). */
+  playOnceNotes?: boolean;
   /**
    * Photos work like "Attach images" on Build: a pick lands as a thumbnail
    * with remove and crop & draw instead of opening the edit screen, big
@@ -178,7 +180,7 @@ interface ChatInputProps {
   quickPhotos?: boolean;
 }
 
-export function ChatInput({ onSendMessage, onTypingActivity, groupPhotos = false, onTipClick, onScheduleClick, scheduledCount = 0, onPollClick, onNoteClick, sendDisabled, sendDisabledReason, isSendingFee, feeAmount, confirmBeforeSend, canSend, replyTo, onCancelReply, incomingFile, initialText, incomingLink, onIncomingLinkApplied, thread, peerName, draftKey, allowDocuments = true, allowTimer = allowDocuments, voiceMaxDuration = 59, allowLock = false, videoNotes = false, quickPhotos = false, autoFocus = false, phoneB = false, voiceAsPrimaryAction = phoneB }: ChatInputProps) {
+export function ChatInput({ onSendMessage, onTypingActivity, groupPhotos = false, onTipClick, onScheduleClick, scheduledCount = 0, onPollClick, onNoteClick, sendDisabled, sendDisabledReason, isSendingFee, feeAmount, confirmBeforeSend, canSend, replyTo, onCancelReply, incomingFile, initialText, incomingLink, onIncomingLinkApplied, thread, peerName, draftKey, allowDocuments = true, allowTimer = allowDocuments, voiceMaxDuration = 59, allowLock = false, videoNotes = false, playOnceNotes = false, quickPhotos = false, autoFocus = false, phoneB = false, voiceAsPrimaryAction = phoneB }: ChatInputProps) {
   const { t: _copy } = _useCopy();
   const { t } = useTranslation();
   const [message, setMessage] = useDraft(draftKey, initialText ?? '');
@@ -758,11 +760,11 @@ export function ChatInput({ onSendMessage, onTypingActivity, groupPhotos = false
     sendInFlight.current = true;
     try { await onSendMessage(args); } finally { sendInFlight.current = false; }
   };
-  const handleVoiceNote = (blob: Blob, duration: number) => {
-    void sendNote({ content: '', type: 'voice', mediaFile: voiceRecordingFile(blob), duration });
+  const handleVoiceNote = (blob: Blob, duration: number, playOnce: boolean) => {
+    void sendNote({ content: '', type: 'voice', mediaFile: voiceRecordingFile(blob), duration, ...(playOnce ? { destruct: 'view' as const } : {}) });
   };
-  const handleVideoNote = (file: File) => {
-    void sendNote({ content: '', type: 'media', mediaFile: file, mediaOptions: { round: true } });
+  const handleVideoNote = (file: File, _duration: number, playOnce: boolean) => {
+    void sendNote({ content: '', type: 'media', mediaFile: file, mediaOptions: { round: true }, ...(playOnce ? { destruct: 'view' as const } : {}) });
   };
 
   const handleVoiceRecordingComplete = (blob: Blob, duration: number) => {
@@ -1244,6 +1246,7 @@ export function ChatInput({ onSendMessage, onTypingActivity, groupPhotos = false
                   voiceMaxSeconds={voiceMaxDuration}
                   onVoice={handleVoiceNote}
                   onVideo={handleVideoNote}
+                  allowPlayOnce={playOnceNotes}
                   disabled={sendDisabled || isSendingFee}
                   className={cn(ROW_A_BUTTON, 'text-zinc-400')}
                 />
@@ -1512,6 +1515,7 @@ export function ChatInput({ onSendMessage, onTypingActivity, groupPhotos = false
               voiceMaxSeconds={voiceMaxDuration}
               onVoice={handleVoiceNote}
               onVideo={handleVideoNote}
+              allowPlayOnce={playOnceNotes}
               disabled={sendDisabled}
             />
           ) : (
@@ -1611,6 +1615,7 @@ export function ChatInput({ onSendMessage, onTypingActivity, groupPhotos = false
               voiceMaxSeconds={voiceMaxDuration}
               onVoice={handleVoiceNote}
               onVideo={handleVideoNote}
+              allowPlayOnce={playOnceNotes}
               disabled={sendDisabled || isSendingFee}
             />
           ) : null) : (
