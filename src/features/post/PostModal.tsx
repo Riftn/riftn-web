@@ -5,12 +5,13 @@ import { postTextLimit } from '@/lib/post-text-limit';
 import X from '@/components/ui/cut-icons/close';
 import { Drawer, DrawerClose, DrawerContent, DrawerTitle } from '@/components/ui/drawer';
 import { VisuallyHidden } from '@radix-ui/react-visually-hidden';
+import { useLiveHandoff } from './hooks/useLiveHandoff';
 import { usePostForm } from './hooks/usePostForm';
 import { useVideoSuggestions, withHashtags, withoutHashtag, hasHashtag } from './hooks/useVideoSuggestions';
 import { usePostSound, type AttachedSound } from './hooks/usePostSound';
 import { useSheetHeightEase } from './hooks/useSheetHeightEase';
 import { buildSoundtrackTag } from '@/lib/soundtrack';
-import type { PollData, LiveDevices, LiveStreamHandoff } from './types';
+import type { PollData, LiveDevices } from './types';
 import './post-composer.css';
 import { PostContentArea } from './components/PostContentArea';
 import { PostDictationButton } from './components/PostDictationButton';
@@ -91,9 +92,8 @@ function PostModalForAccount({ lyricSongFile, isOpen, onClose, initialFiles, onF
   // Where a live post goes once its mint has provisioned the stream. Held here
   // rather than in the action bar so it survives the bar's own re-renders, and
   // cleared on close so reopening the composer never reopens a dead broadcast.
-  const [liveStream, setLiveStream] = useState<LiveStreamHandoff | null>(null);
   const [liveDevices, setLiveDevices] = useState<LiveDevices>({ camera: true, mic: true });
-  const goOnAir = useCallback((stream: LiveStreamHandoff) => setLiveStream({ ...stream, devices: liveDevices }), [liveDevices]);
+  const { liveStream, goOnAir, openLiveStream, clearLiveStream } = useLiveHandoff(isOpen, liveDevices);
   const [articleMode, setArticleMode] = useDraftState(draftScope + ':articleMode', false);
   const [articleBody, setArticleBody] = useDraftState(draftScope + ':articleBody', '');
   const [articleImage, setArticleImage] = useState<File | null>(null);
@@ -333,7 +333,7 @@ function PostModalForAccount({ lyricSongFile, isOpen, onClose, initialFiles, onF
   const handleClose = () => {
     // A finished broadcast must not be able to reopen itself the next time the
     // composer is opened.
-    setLiveStream(null);
+    clearLiveStream();
     setPlanDrawerOpen(false);
     setFreeImagesTarget(null);
     onClose();
@@ -583,7 +583,7 @@ function PostModalForAccount({ lyricSongFile, isOpen, onClose, initialFiles, onF
       />
       {/* Under the editor, not above it: if it arrives late it takes room
           from the editor's box instead of pushing the editor down. */}
-      {isOpen && state.liveMode === 'video' && <Suspense fallback={null}><ScheduledLivestreams onStart={setLiveStream} /></Suspense>}
+      {isOpen && state.liveMode === 'video' && <Suspense fallback={null}><ScheduledLivestreams onStart={openLiveStream} /></Suspense>}
       <PostAccessToggles
         // While typing, the options shrink so the post itself (title and
         // every line) has room to show and scroll.

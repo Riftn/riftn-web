@@ -2082,6 +2082,8 @@ export function GoLiveBroadcaster({
         if (cancelled) return;
         setPhase('error');
         setErrorMessage(describeMediaError(error));
+        // Nothing is going out: let go of the camera and the microphone.
+        void teardown();
       }
     })();
 

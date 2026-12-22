@@ -10560,6 +10560,7 @@
     "coverTooLarge": "Kapak görseli 8 MB'ın altında olmalı",
     "enterTitle": "Lütfen bir yayın başlığı girin",
     "screenShareCancelled": "Ekran paylaşımı iptal edildi.",
+    "cancelled": "Canlı yayın iptal edildi",
     "shopItemsNotAttached_one": "{{count}} mağaza ürünü eklenemedi — mağaza panelinden ekleyin.",
     "shopItemsNotAttached_other": "{{count}} mağaza ürünü eklenemedi — mağaza panelinden ekleyin.",
     "publishing": "Merkeziyetsiz veritabanına yayımlanıyor...",

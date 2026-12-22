@@ -15,6 +15,13 @@ describe('dedicated post continuation', () => {
     expect(detail.match(/onOpenComments=\{openPageComments\}/g)).toHaveLength(3);
   });
 
+  it('never closes the discussion from the Comment button, and asks for the box', () => {
+    expect(detail).not.toContain('setWatchClosed(closed =>');
+    expect(detail).not.toContain('setShowPageComments((open) => !open)');
+    expect(detail).toContain('composerAsked={composerAsked}');
+    expect(commentsWrapper).toContain('composerAsked={composerAsked}');
+  });
+
   it('keeps the page-owned comments surface inline on phones and immersive video', () => {
     expect(commentsWrapper).toContain('const immersiveSheet = !forceInline && isTabletOrMobile && immersive');
     expect(commentsWrapper).toContain('const phoneSheet = !forceInline && isPhone && !immersive');

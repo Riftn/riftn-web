@@ -31,10 +31,10 @@ export function yearCardData(account, posts, year, price) {
 
 const THUMB = 12;
 
-/** Every candidate as a small square in one row, so the renderer can say how light each one is. */
+/** Every candidate squeezed whole into a small square in one row, so the renderer can say how light each one is. */
 export function yearThumbsSvg(images) {
   return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${images.length * THUMB}" height="${THUMB}">${images.map((uri, i) =>
-    `<svg x="${i * THUMB}" width="${THUMB}" height="${THUMB}"><image width="${THUMB}" height="${THUMB}" preserveAspectRatio="xMidYMid slice" xlink:href="${uri}"/></svg>`).join('')}</svg>`;
+    `<svg x="${i * THUMB}" width="${THUMB}" height="${THUMB}"><image width="${THUMB}" height="${THUMB}" preserveAspectRatio="none" xlink:href="${uri}"/></svg>`).join('')}</svg>`;
 }
 
 /** How a square of the row looks: its light, and whether a digit cut from it would stand out on black. */

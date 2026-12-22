@@ -1668,10 +1668,12 @@ html:is([data-theme='light'], [data-system-tone='light']) :is([data-create-ask],
 
 /* Your year: black pages with one moving picture each, its size counted in --art so words can sit on it. */
 [data-year-page] { --activity-dark: #8a8a94; --art: max(100cqw, 56.25cqh); container-type: size; background: #000 !important; color: #fff; }
-[data-year-page] [data-sv-activity-body] { z-index: 1; inset: 72px 0 88px; padding: 0 24px; align-items: flex-start; justify-content: flex-end; gap: 20px; }
+[data-year-page] [data-sv-activity-body] { z-index: 2; inset: 72px 0 88px; padding: 0 24px; align-items: flex-start; justify-content: flex-end; gap: 20px; }
 [data-sv-media-frame]:has([data-year-page]) [data-sv-shade] { display: none; }
 [data-year-art] { position: absolute; left: 50%; top: 50%; width: var(--art); height: calc(var(--art) * 16 / 9); max-width: none; transform: translate(-50%, -50%); object-fit: cover; animation: year-in 500ms ease-out; }
-[data-year-page]:has([data-year-art])::after { content: ''; position: absolute; inset: 0; background: linear-gradient(0deg, #000 4%, rgb(0 0 0 / 0.8) 30%, rgb(0 0 0 / 0) 58%, rgb(0 0 0 / 0) 84%, rgb(0 0 0 / 0.55)); }
+[data-year-page]:has([data-year-art])::before { content: ''; position: absolute; z-index: 1; inset: 0; background: linear-gradient(0deg, rgb(0 0 0 / 0.86) 4%, rgb(0 0 0 / 0.8) 30%, rgb(0 0 0 / 0) 58%, rgb(0 0 0 / 0) 84%, rgb(0 0 0 / 0.55)); }
+/* Under the share button every page ends in black, whatever is moving behind it. */
+[data-year-page]::after { content: ''; position: absolute; z-index: 1; inset: auto 0 0; height: 200px; background: linear-gradient(0deg, #000 44%, rgb(0 0 0 / 0.75) 62%, transparent); pointer-events: none; }
 
 [data-year-words] { display: flex; flex-direction: column; align-items: flex-start; width: 100%; color: #fff; animation: year-rise 520ms cubic-bezier(0.25, 0.8, 0.25, 1) backwards; }
 [data-year-words] > b { text-wrap: balance; font-size: 26px; line-height: 32px; font-weight: 700; letter-spacing: -0.02em; overflow-wrap: anywhere; }
