@@ -65,7 +65,7 @@ describe('Immersive desktop paths', () => {
     expect(guide).not.toContain('useNavOrderEditor');
     expect(guide).toContain('filterNavItems(');
     expect(guide).toContain('immersive.desktop.pins.');
-    expect(source('components/app/navigation/ImmersiveHeader.tsx')).toContain('to="/app/messages"');
+    expect(source('components/app/navigation/ImmersiveHeader.tsx')).not.toContain('to="/app/messages"');
     expect(source('components/app/AppSidebar.tsx')).toContain("const independent = !!useImmersiveDesktop();");
     expect(source('pages/app/SettingsPage.tsx')).toContain('<select data-im-categories');
     expect(source('pages/app/MessagesPage.tsx')).toContain('<div data-fsc-list>{listColumn}</div>');

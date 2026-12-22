@@ -242,6 +242,43 @@ html[data-theme='immersive'] [data-mini-tools] button:nth-last-of-type(-n+2) spa
 html[data-theme='immersive'] [data-mini-tools] button:is(:hover,:focus-visible) span { visibility: visible; }
 html[data-theme='immersive'] body:has([data-chat-dock-pill]) [data-mini-player] { bottom: 76px; }
 
+/* The docked chat floats over the page: a flat panel like the Immersive
+   menus, rows without boxes or lines, the header's red on unread counts. */
+html[data-theme='immersive'] [data-dm-dock-window] {
+  --dock-hover: rgb(255 255 255 / .08);
+  background: #181818 !important;
+  backdrop-filter: none !important;
+}
+html[data-theme='immersive'][data-system-tone='light'] [data-dm-dock-window] {
+  --dock-hover: #ededf0;
+  background: #fff !important;
+}
+html[data-theme='immersive'][data-theme] [data-dm-dock-window] [data-chat-list-row]:not(#_) {
+  background: transparent !important;
+  border-color: transparent !important;
+}
+html[data-theme='immersive'][data-theme] [data-dm-dock-window] [data-chat-list-row]:not(#_):is(:hover, :focus-visible) {
+  background: var(--dock-hover) !important;
+}
+html[data-theme='immersive'] [data-chat-inbox-dock] label input {
+  --search-fill: transparent;
+  --search-depth: none;
+}
+html[data-theme='immersive'][data-theme] [data-dm-dock-window] > .group:not(#_) > div,
+html[data-theme='immersive'][data-theme] [data-dm-dock-window] > .cursor-ew-resize:not(#_, :hover) { background: transparent !important; }
+html[data-theme='immersive'][data-theme] [data-chat-dock-pills]:not(#_):not(#_) { background: transparent !important; }
+html[data-theme='immersive'][data-theme] [data-chat-dock-pill]:not(#_) {
+  background: #181818 !important;
+  backdrop-filter: none !important;
+}
+html[data-theme='immersive'] [data-chat-dock-pill] img[src*='chat-bubble'] { filter: invert(1); }
+html[data-theme='immersive'][data-theme] [data-chat-dock-pill]:not(#_):hover { background: #2a2a2a !important; }
+html[data-theme='immersive'][data-theme] :is([data-dm-dock-window] [data-chat-list-row] .unread-count-chip, [data-chat-dock-pill] [data-count-badge]):not(#_) {
+  background: var(--unread-chip-bg) !important;
+  color: var(--unread-chip-fg) !important;
+}
+html[data-theme='immersive'][data-theme] [data-dm-dock-window] [data-chat-list-row] .unread-count-chip:not(#_) * { color: inherit !important; }
+
 /* PageKit uses the same controls on both sides of the desktop breakpoint. */
 @media (max-width: 1023px) {
   html[data-theme='immersive'] {

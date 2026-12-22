@@ -128,6 +128,8 @@ import {
 import { toastTxError } from '@/lib/tx-error-toast';
 import { getChainConfig, BASE_CHAIN_ID, BNB_CHAIN_ID } from '@/lib/contracts/dhb-token';
 import { sendTip } from '@/lib/contracts/stream-controller';
+import { useChatTokenPay } from '@/hooks/use-chat-token-pay';
+import { settleChatPayment } from '@/lib/chat-token-pay';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -2116,8 +2118,10 @@ export function DirectMessageChat({ conversation, onBack, fullscreen = false, in
   // Best balance across both chains for send-disable check.
   // Only disable when balances have loaded AND both are insufficient.
   // While loading (both null), keep enabled so the payment attempt does its own live balance check.
-  const bestFeeBalance = Math.max(feeBalanceBase ?? -1, feeBalanceBnb ?? -1);
-  const balancesLoaded = feeBalanceBase !== null || feeBalanceBnb !== null;
+  // Paid from the in-app balance while that is switched on.
+  const inApp = useChatTokenPay(!!feeRequired);
+  const bestFeeBalance = inApp.enabled ? inApp.balance ?? -1 : Math.max(feeBalanceBase ?? -1, feeBalanceBnb ?? -1);
+  const balancesLoaded = inApp.enabled ? inApp.balance !== null : feeBalanceBase !== null || feeBalanceBnb !== null;
   const feeSendDisabled = feeRequired && balancesLoaded && (bestFeeBalance < activeFee);
 
   /**
@@ -2159,7 +2163,7 @@ export function DirectMessageChat({ conversation, onBack, fullscreen = false, in
 
   // Check DHB balance on both Base and BNB when fee is required
   useEffect(() => {
-    if (!feeRequired) return;
+    if (!feeRequired || inApp.enabled) return;
     const addr = walletAddress;
     if (!addr) return;
     setFeeBalanceLoading(true);
@@ -2173,7 +2177,7 @@ export function DirectMessageChat({ conversation, onBack, fullscreen = false, in
       setFeeBalanceBnb(bnbBal !== null ? Number(bnbBal) / 1e18 : null);
       setFeeBalanceLoading(false);
     });
-  }, [feeRequired, walletAddress]);
+  }, [feeRequired, walletAddress, inApp.enabled]);
 
   // When parent upgrades conversation to one with real dmId (e.g. after getContacts returns Riftn data), use it
   useEffect(() => {
@@ -3402,14 +3406,21 @@ export function DirectMessageChat({ conversation, onBack, fullscreen = false, in
         console.log('[DM Fee] Paying', activeFee, 'DHB to recipient:', recipientAddress, '| chain:', chainId);
         toast.loading(_copy("copy.c03dae247d6d", { defaultValue: "Processing payment..." }), { id: 'dm-fee-send' });
 
-        const tipResult = await sendTip({
-          tokenId: 0,
-          amount: activeFee,
-          to: recipientAddress,
-          chainId,
-          skipBalanceCheck: true,
-        });
-        feeTxHash = tipResult.hash;
+        if (inApp.enabled) {
+          const ref = `fee:${recipientAddress.toLowerCase()}:${content.trim()}`;
+          feeTxHash = await inApp.pay({ ref, to: recipientAddress, amount: activeFee });
+          // From here the message itself carries the receipt, through its own Retry too.
+          settleChatPayment(ref);
+        } else {
+          const tipResult = await sendTip({
+            tokenId: 0,
+            amount: activeFee,
+            to: recipientAddress,
+            chainId,
+            skipBalanceCheck: true,
+          });
+          feeTxHash = tipResult.hash;
+        }
 
         // Track this tx as locally confirmed so we don't show "confirming payment..." forever.
         // bump forces a render so the memoized bubble receives txConfirmed=true —
@@ -3422,7 +3433,9 @@ export function DirectMessageChat({ conversation, onBack, fullscreen = false, in
         toast.success(dhbText(_copy("copy.ab9b7678406a", { defaultValue: "Paid {{value1}} DHB", value1: activeFee.toLocaleString() })), { id: 'dm-fee-send', duration: 2000 });
 
         // Update balance after payment
-        if (chainId === BASE_CHAIN_ID) {
+        if (inApp.enabled) {
+          // The in-app balance was updated with the payment.
+        } else if (chainId === BASE_CHAIN_ID) {
           setFeeBalanceBase(prev => prev !== null ? prev - activeFee : null);
         } else {
           setFeeBalanceBnb(prev => prev !== null ? prev - activeFee : null);
@@ -3435,7 +3448,9 @@ export function DirectMessageChat({ conversation, onBack, fullscreen = false, in
         // STF (SafeTransferFrom) can be caused by DHB being paused — check on-chain
         const isSTF = errStr.includes('stf') || errStr.includes('535446') || errStr.includes('safetransfer') || errStr.includes('token transfer failed');
 
-        if (isSessionExpired) {
+        if (inApp.enabled && !isSessionExpired) {
+          toast.error((error instanceof Error && error.message) || _copy("copy.17aadc092fe6", { defaultValue: "Payment failed" }), { id: 'dm-fee-send' });
+        } else if (isSessionExpired) {
           toast.error(_copy("copy.e5ee1e7e84aa", { defaultValue: "Session expired" }), {
             id: 'dm-fee-send',
             description: _copy("copy.b216dbf4649b", { defaultValue: "Please sign in again to send this message" }),
@@ -4136,9 +4151,9 @@ export function DirectMessageChat({ conversation, onBack, fullscreen = false, in
               recipientName={displayName}
               customTipAmount={customTipAmount}
               onCustomTipChange={setCustomTipAmount}
-              balanceBase={feeBalanceBase}
-              balanceBnb={feeBalanceBnb}
-              balanceLoading={feeBalanceLoading}
+              balanceBase={inApp.enabled ? inApp.balance : feeBalanceBase}
+              balanceBnb={inApp.enabled ? null : feeBalanceBnb}
+              balanceLoading={inApp.enabled ? inApp.balanceLoading : feeBalanceLoading}
             />
           )}
 

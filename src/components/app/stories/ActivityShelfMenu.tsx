@@ -9,7 +9,7 @@ import Mic from '@/components/ui/cut-icons/mic';
 import { useAuth } from '@/contexts/AuthContext';
 import { useBlockAuthor } from '@/hooks/use-block-author';
 import { useMuteAuthor } from '@/hooks/use-mute-author';
-import { setActivityBarHidden, setActivityExpanded, setActivityItemsHidden, useActivityShelfPreferences } from '@/lib/activity-shelf-preferences';
+import { setActivityBarHidden, setActivityItemsHidden, setActivityView, useActivityShelfPreferences } from '@/lib/activity-shelf-preferences';
 
 export type ActivityTarget = {
   kind: 'story' | 'stage' | 'stream' | 'status' | 'activity';
@@ -25,14 +25,16 @@ export type ActivityMenuRequest = {
   target?: ActivityTarget;
 };
 
-export function ActivityShelfMenu({ request, onClose, bar = 'activity', onModerated }: {
+export function ActivityShelfMenu({ request, onClose, bar = 'activity', compact = false, onModerated }: {
   request: ActivityMenuRequest | null;
   onClose: () => void;
   bar?: 'activity' | 'status';
+  /** The row is showing faces only right now. */
+  compact?: boolean;
   onModerated?: () => void;
 }) {
   const { t } = useTranslation();
-  const { statusesHidden, expanded } = useActivityShelfPreferences();
+  const { statusesHidden } = useActivityShelfPreferences();
   const restoring = bar === 'status' && statusesHidden;
   const { isAuthenticated, walletAddress, openLoginModal } = useAuth();
   const { blockAuthor } = useBlockAuthor();
@@ -45,12 +47,12 @@ export function ActivityShelfMenu({ request, onClose, bar = 'activity', onModera
     icon: restoring ? <Eye /> : <EyeOff />,
     onSelect: () => setActivityBarHidden(!restoring, bar),
   }];
-  // A busy row turns into faces only; this keeps the full pills instead.
+  // Always offers the look the row does not have right now.
   if (bar === 'activity') actions.push({
     key: 'expand',
-    label: expanded ? t('stories.activity.compact', 'Compact activity info') : t('stories.activity.expand', 'Expand activity info'),
-    icon: expanded ? <Minimize2 /> : <Maximize2 />,
-    onSelect: () => setActivityExpanded(!expanded),
+    label: compact ? t('stories.activity.expand', 'Expand activity info') : t('stories.activity.compact', 'Compact activity bar'),
+    icon: compact ? <Maximize2 /> : <Minimize2 />,
+    onSelect: () => setActivityView(compact ? 'full' : 'faces'),
   });
 
   if (target) {

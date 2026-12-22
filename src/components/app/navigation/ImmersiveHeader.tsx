@@ -35,19 +35,18 @@ export function ImmersiveHeader(props: Props) {
 
 function FeedToolbar(props: Props) {
   const { toggleCollapse, isCollapsed } = useSidebarCollapse();
-  const inbox = useChatInboxToggle();
-  return <Toolbar {...props} rail={props.guide ?? { toggle: toggleCollapse, collapsed: isCollapsed }} inbox={inbox} />;
+  return <Toolbar {...props} rail={props.guide ?? { toggle: toggleCollapse, collapsed: isCollapsed }} />;
 }
 
-function Toolbar({ rail, inbox, post, guide, logo, onHome, onCreate, onWarm, actionLabel, connecting, signedIn, account }: Props & {
+function Toolbar({ rail, post, guide, logo, onHome, onCreate, onWarm, actionLabel, connecting, signedIn, account }: Props & {
   rail: { toggle: () => void; collapsed: boolean };
-  inbox?: ReturnType<typeof useChatInboxToggle>;
 }) {
   const { t } = useTranslation();
   const { addToHistory } = useSearchHistory();
   const navigate = useNavigate();
   const input = useRef<HTMLInputElement>(null);
   const overlay = useAnyOverlayOpen();
+  const inbox = useChatInboxToggle();
   const messages = account?.messages ?? 0;
   const defaultLogo = <img src={wordmark} alt="Riftn" width={108} height={36} />;
 
@@ -91,14 +90,11 @@ function Toolbar({ rail, inbox, post, guide, logo, onHome, onCreate, onWarm, act
           <span className="truncate">{actionLabel}</span>
         </button>}
         {account && <>
-          {guide && !inbox ? <Link className="im-icon" to="/app/messages" aria-label={t('nav.messages')}>
+          <button type="button" className="im-icon" data-chat-inbox-toggle onClick={inbox.toggle}
+            aria-label={t('nav.messages')} aria-pressed={inbox.open}>
             <MessageEnvelope className="size-[22px]" />
             {messages > 0 && <span className="im-unread">{messages > 99 ? '99+' : messages}</span>}
-          </Link> : <button type="button" className="im-icon" data-chat-inbox-toggle onClick={inbox?.toggle}
-            aria-label={t('nav.messages')} aria-pressed={inbox?.open}>
-            <MessageEnvelope className="size-[22px]" />
-            {messages > 0 && <span className="im-unread">{messages > 99 ? '99+' : messages}</span>}
-          </button>}
+          </button>
           <Link className="im-icon" to="/app/notifications" aria-label={t('nav.notifications')}>
             <Bell className="size-[22px]" />
             {account.unread > 0 && <span className="im-unread">{account.unread > 99 ? '99+' : account.unread}</span>}

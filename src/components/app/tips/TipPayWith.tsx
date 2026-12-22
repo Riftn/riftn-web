@@ -92,9 +92,11 @@ interface TipPayWithProps {
   direct?: boolean;
   /** Who receives a direct tip, for the line under the picker. */
   recipientName?: string;
+  /** Tokens held in the app, when that is what a token tip is paid from. */
+  tokenBalance?: number;
 }
 
-export default function TipPayWith({ amountDhb, value, onChange, requireSource = false, direct = false, recipientName }: TipPayWithProps) {
+export default function TipPayWith({ amountDhb, value, onChange, requireSource = false, direct = false, recipientName, tokenBalance }: TipPayWithProps) {
   const { t, i18n } = useTranslation();
   const { walletAddress } = useAuth();
   const { allTokens, isLoading: tokensLoading } = useAllChainsTokens();
@@ -245,7 +247,7 @@ export default function TipPayWith({ amountDhb, value, onChange, requireSource =
           >
             <img src={dehubCoin} alt="" className="h-6 w-6" />
             <span className="flex-1 text-sm text-white">{tokenLabel()}</span>
-            <span className="text-xs tabular-nums text-white/50">{dhbHeld.toLocaleString(undefined, { maximumFractionDigits: 2 })}</span>
+            <span className="text-xs tabular-nums text-white/50">{(tokenBalance ?? dhbHeld).toLocaleString(undefined, { maximumFractionDigits: 2 })}</span>
           </button>}
           {rows.map(r => (
             <button

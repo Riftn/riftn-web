@@ -152,11 +152,14 @@ it('uses the same watch layout for the feed overlay and a direct video link', ()
   expect(css).toContain('top: var(--im-height)');
 });
 
-it('opens, minimises and restores the Messages window from the button beside the bell', () => {
+it.each([
+  ['Home', false, undefined],
+  ['every other page', true, { collapsed: false, toggle: vi.fn(), parent: '/app', kids: false }],
+])('opens, minimises and restores the Messages window from the button beside the bell on %s', (_page, post, guide) => {
   const minimize = vi.fn();
   const rail = renderHook(() => useMinimizedChats());
   const view = render(<MemoryRouter>
-    <ImmersiveHeader post={false} onHome={vi.fn()} onCreate={vi.fn()} onWarm={vi.fn()}
+    <ImmersiveHeader post={post} guide={guide} onHome={vi.fn()} onCreate={vi.fn()} onWarm={vi.fn()}
       connecting={false} signedIn actionLabel="Create" account={{ name: 'Viewer', avatar: null, unread: 0, messages: 3 }} />
   </MemoryRouter>);
   const button = view.getByRole('button', { name: 'nav.messages' });

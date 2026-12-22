@@ -15,7 +15,7 @@ import { useSurfaceDraft, draftIdentity } from '@/hooks/use-surface-draft';
  * ```
  */
 
-import { useState, memo, useCallback, useEffect, useRef, useMemo, lazy, Suspense, type ReactNode } from 'react';
+import { useState, memo, useCallback, useEffect, useRef, useMemo, lazy, Suspense, useId, type ReactNode } from 'react';
 const BountyClaimActions = lazy(() => import('./BountyClaimActions'));
 const PhotoTagger = lazy(() => import('@/components/app/photo-tags/PhotoTagger').then((module) => ({ default: module.PhotoTagger })));
 import { DhbAmount } from '@/components/app/DhbAmount';
@@ -727,7 +727,7 @@ function ImageCarousel({
       </>
     );
   }
-  return wideRails ? <div data-wide-rails-row className="flex items-stretch gap-3">{railPanel}{gallery}</div> : gallery;
+  return wideRails ? <div data-wide-rails-row className="flex items-stretch gap-4">{gallery}{railPanel}</div> : gallery;
 }
 
 /**
@@ -1082,6 +1082,19 @@ const ImageCardBody = memo(function ImageCard({ post, aboveFold = false, onOpenC
     ? wideVideoMode : undefined;
   const [singlePhotoRatio] = useGalleryAspects(widePhoto ? images : NO_IMAGES, !!widePhoto);
   const widePhotoRails = widePhoto === 'rails' && !!singlePhotoRatio && singlePhotoRatio < WIDE_RAILS_MAX_ASPECT;
+  // The comments sit beside the photo, as beside a tall video in the feed.
+  // The post page has its own below. Comment focuses the box.
+  const railsRoom = widePhotoRails && !onOpenComments;
+  const railsRoomId = useId();
+  const [railsRoomClosed, setRailsRoomClosed] = useState(false);
+  useEffect(() => {
+    if (!railsRoom || !showComments) return;
+    setShowComments(false);
+    setRailsRoomClosed(false);
+    requestAnimationFrame(() => document.getElementById(railsRoomId)
+      ?.querySelector<HTMLTextAreaElement>('textarea')
+      ?.focus({ preventScroll: true }));
+  }, [railsRoom, showComments]);
 
   const [isDownloading, setIsDownloading] = useState(false);
   const handleDownloadImage = useCallback(async () => {
@@ -1713,9 +1726,6 @@ const ImageCardBody = memo(function ImageCard({ post, aboveFold = false, onOpenC
               railPanel={widePhoto === 'rails' ? (
                 <WideVideoPanel
                   video={{ id: post.id, title: post.title, description: post.description, commentCount: post.comments, creatorId: post.creatorId, channel: post.username, creatorUsername: post.username } as unknown as VideoItem}
-                  walletAddress={walletAddress}
-                  onLogin={openLoginModal}
-                  isOwnPost={isOwnPost}
                   hideCaption={contentWarning.hidden}
                   title={railTitle}
                   body={railDescription ? (
@@ -1729,11 +1739,22 @@ const ImageCardBody = memo(function ImageCard({ post, aboveFold = false, onOpenC
                     />
                   ) : null}
                   translate={translateControl}
-                  onOpenComments={() => {
-                    if (onOpenComments) { onOpenComments(); return; }
-                    setCommentsInitialTab(undefined);
-                    setShowComments(true);
-                  }}
+                  onOpenComments={onOpenComments ? () => onOpenComments() : undefined}
+                  discussionId={railsRoomId}
+                  discussion={railsRoom && !railsRoomClosed ? (
+                    <CommentsWrapper
+                      open
+                      onOpenChange={(open) => setRailsRoomClosed(!open)}
+                      watchPanel
+                      forceInline
+                      tokenId={post.id}
+                      initialTab={commentsInitialTab}
+                      commentsDisabled={!!(post as { commentsDisabled?: boolean }).commentsDisabled}
+                      replyPolicy={post.replyPolicy}
+                      forKids={!!post.forKids}
+                      knownCount={post.comments}
+                    />
+                  ) : undefined}
                 />
               ) : undefined}
             />
@@ -1862,7 +1883,7 @@ const ImageCardBody = memo(function ImageCard({ post, aboveFold = false, onOpenC
         
 
         {/* Comments */}
-        {!onOpenComments && (
+        {!onOpenComments && !railsRoom && (
           <CommentsWrapper
             open={showComments}
             onOpenChange={setShowComments}

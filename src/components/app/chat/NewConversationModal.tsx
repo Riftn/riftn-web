@@ -52,9 +52,14 @@ import {
 } from '@/lib/contracts/aa-utils';
 import { toastTxError } from '@/lib/tx-error-toast';
 import { DHB_TOKEN, toWei, getChainConfig, BASE_CHAIN_ID } from '@/lib/contracts/dhb-token';
+import { useChatTokenPay } from '@/hooks/use-chat-token-pay';
+import { settleChatPayment } from '@/lib/chat-token-pay';
 import { sendTip } from '@/lib/contracts/stream-controller';
 import { emitSendMessage } from '@/lib/api/dehub/dm-socket';
 import { prepareOutgoing } from '@/lib/dm-e2ee/keys';
+
+/** One payment opens one chat, however many tries that takes. */
+const startRef = (address?: string) => `start:${(address ?? '').toLowerCase()}`;
 
 interface NewConversationModalProps {
   myAddress?: string | null;
@@ -168,10 +173,16 @@ function FeePaymentStep({
   const [messageText, setMessageText] = useSurfaceDraft("components/app/chat/NewConversationModal.tsx:messageText", '');
   const [customAmount, setCustomAmount] = useSurfaceDraft("components/app/chat/NewConversationModal.tsx:customAmount", '');
   const [isSending, setIsSending] = useState(false);
-  const [balanceInfo, setBalanceInfo] = useState<{ checked: boolean; balance: number; sufficient: boolean }>({
+  const inApp = useChatTokenPay(true);
+  const [walletInfo, setBalanceInfo] = useState<{ checked: boolean; balance: number; sufficient: boolean }>({
     checked: false, balance: 0, sufficient: false,
   });
-  const [isCheckingBalance, setIsCheckingBalance] = useState(false);
+  const [walletChecking, setIsCheckingBalance] = useState(false);
+  // Paid from the in-app balance, so that is the one shown and checked.
+  const balanceInfo = inApp.enabled
+    ? { checked: inApp.balance != null, balance: inApp.balance ?? 0, sufficient: (inApp.balance ?? 0) >= fee }
+    : walletInfo;
+  const isCheckingBalance = inApp.enabled ? inApp.balanceLoading : walletChecking;
 
   const avatarPath = extractAvatarPath(user);
   const avatarUrl = user.address ? buildAvatarUrl(user.address, avatarPath) : undefined;
@@ -218,6 +229,24 @@ function FeePaymentStep({
     }
 
     setIsSending(true);
+    if (inApp.enabled) {
+      try {
+        toast.loading(_copy("copy.aa3489b23c1c", { defaultValue: "Sending tip to unlock DMs..." }), { id: 'dm-fee-gate' });
+        const receipt = await inApp.pay({ ref: startRef(user.address), to: user.address!, amount });
+        toast.success(dhbText(_copy("copy.a247af008271", { defaultValue: "Paid {{value1}} DHB — opening chat! 🎉", value1: amount.toLocaleString() })), { id: 'dm-fee-gate' });
+        try {
+          localStorage.setItem(DM_FEE_WARNING_SEEN_KEY, '1');
+        } catch {
+          /* already paid — never block opening the chat */
+        }
+        onPaid(messageText.trim(), receipt);
+      } catch (err) {
+        toast.error((err instanceof Error && err.message) || _copy("copy.17aadc092fe6", { defaultValue: "Payment failed" }), { id: 'dm-fee-gate' });
+      } finally {
+        setIsSending(false);
+      }
+      return;
+    }
     try {
       const chainId = BASE_CHAIN_ID;
       const chainConfig = getChainConfig(chainId);
@@ -480,6 +509,7 @@ export function NewConversationModal({
         });
       }
 
+      settleChatPayment(startRef(userAddress));
       onConversationCreated(conversation);
       onOpenChange(false);
       setSearchQuery.complete(searchQuery, '');

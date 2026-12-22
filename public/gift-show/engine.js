@@ -3,8 +3,9 @@
  *
  * One drawing routine for web and app. Every gift is drawn on a 2D canvas from
  * the time since it started, so the same code draws the same frame anywhere.
- * Small gifts play in the bottom third of the picture; the four biggest take
- * the whole screen.
+ * On a phone the small gifts fill the bottom half of the picture and fade out
+ * towards the top; on a wide player they play big in the middle. The four
+ * biggest take the whole screen.
  *
  * Sizes are written for a 390 wide phone and scaled to the canvas.
  */
@@ -59,7 +60,7 @@ function disco(t,cx,cy,r,o){if(o<=0)return;x.save();x.globalAlpha=o;x.strokeStyl
 function bokeh(t,col,o,full){x.save();x.globalCompositeOperation='lighter';const y0=full?0:B-120;for(let i=0;i<(full?16:11);i++){const r=14+rnd(i,21)*34,px=((rnd(i,22)*W*1.4+t*(14+rnd(i,23)*26)*(i%2?1:-1))%(W+160)+W+160)%(W+160)-80,py=y0+rnd(i,24)*(H-y0)-Math.sin(t*.8+i)*14,a=o*(.10+.12*rnd(i,25))*(.6+.4*Math.sin(t*1.7+i*2));const g=x.createRadialGradient(px,py,r*.55,px,py,r);g.addColorStop(0,`rgba(${col},${a})`);g.addColorStop(.85,`rgba(${col},${a*1.25})`);g.addColorStop(1,`rgba(${col},0)`);x.fillStyle=g;x.beginPath();x.arc(px,py,r,0,7);x.fill()}x.restore()}
 function floorLight(cx,y,rx,col,o){if(o<=0)return;x.save();x.globalCompositeOperation='lighter';x.translate(cx,y);x.scale(1,.22);const g=x.createRadialGradient(0,0,0,0,0,rx);g.addColorStop(0,`rgba(${col},${.75*o})`);g.addColorStop(1,`rgba(${col},0)`);x.fillStyle=g;x.beginPath();x.arc(0,0,rx,0,7);x.fill();x.restore()}
 function refl(k,cx,fy,w,o,sx=1){const i=IM[k];if(!i||o<=0)return;const h=w*i.height/i.width;x.save();x.globalAlpha=cl(o*.22);x.translate(cx,fy+h*.36);x.scale(sx,-.72);x.drawImage(i,-w/2,-h/2,w,h);x.restore()}
-function vign(o,full){if(BOXED)return;if(!full){const g=x.createLinearGradient(0,B-170,0,H);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,`rgba(0,0,0,${.34*o})`);x.fillStyle=g;x.fillRect(0,B-170,W,H);return}const g=x.createRadialGradient(W/2,H*.45,180,W/2,H*.45,560);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,`rgba(0,0,0,${.5*o})`);x.fillStyle=g;x.fillRect(0,0,W,H)}
+function vign(o){if(BOXED)return;const g=x.createRadialGradient(W/2,H*.45,180,W/2,H*.45,560);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,`rgba(0,0,0,${.5*o})`);x.fillStyle=g;x.fillRect(0,0,W,H)}
 const FX={heart:['255,90,130',[.5,1.6]],chocolate:['255,190,110',[1.1]],bouquet:['255,170,205',[1.2]],crown:['255,215,110',[.7,3.35]],magicRing:['190,150,255',[1.5]],spartans:['255,140,80',[1.89,2.74,3.59]],party:['170,150,255',[.7,.95,2.3,2.55,3.6]],gold3:['255,215,110',[.5]],gold10:['255,215,110',[.5]],ultimate:['255,215,110',[1.02]]};
 // ---- the ten gifts
 const G={
@@ -173,17 +174,15 @@ export const GIFT_KEYS=Object.keys(G);
  * Draws gift `key`, `t` seconds in, onto `ctx` for a canvas `w` x `h` CSS px.
  * `opts.name` is the sender (shown on the Ultimate ribbon); `opts.target` is
  * the middle of the streamer's picture in canvas CSS px (where the crown lands);
- * `opts.lift` raises the small gifts clear of whatever sits at the foot.
- * `opts.stage` (wide desktop players) plays a small gift big in the middle.
+ * `opts.lift` is how much of the foot is covered, which the small gifts clear.
  * `opts.boxed` is for a box inside a bigger picture (a stream overlay): the
  * picture under it is not dimmed and the drawing fades out at the box's edges.
  */
 /** Small gifts drawn with their anchor here, in design units (the rest sit at the right). */
 const CENTRED={bouquet:1,spartans:1};
 /**
- * Centre stage, for a wide player (desktop): a small gift plays big in the
- * middle of the picture over a dimmed frame, instead of in the bottom corner
- * it was laid out for on a phone. The four full-screen gifts are unchanged.
+ * Centre stage, for a wide player: a small gift plays big in the middle of the
+ * picture over a dimmed frame. The four full-screen gifts are unchanged.
  */
 function drawStage(g,key,t,w,h,opts){const k=opts.boxed?Math.min(h/270,w/300):h/270;W=w/k;H=h*.6/k+160;B=H-281;
  const fx=CENTRED[key]?W/2:W-130,tx=w/2-fx*k;PADX=Math.abs(tx)/k+40;
@@ -200,16 +199,35 @@ function drawStage(g,key,t,w,h,opts){const k=opts.boxed?Math.min(h/270,w/300):h/
 /** Fades the finished drawing out towards the edges of its box. */
 function feather(w,h){x.save();x.globalAlpha=1;x.globalCompositeOperation='destination-in';for(const[a,b]of[[w,0],[0,h]]){const g=x.createLinearGradient(0,0,a,b);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(.08,'#000');g.addColorStop(.92,'#000');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,w,h)}x.restore()}
 
-export function drawGift(ctx,key,t,w,h,opts={}){const g=G[key];if(!g)return;x=ctx;BOXED=!!opts.boxed;try{if(opts.stage&&!g.full)drawStage(g,key,t,w,h,opts);else drawFoot(g,key,t,w,h,opts);if(BOXED)feather(w,h)}finally{BOXED=false}}
+export function drawGift(ctx,key,t,w,h,opts={}){const g=G[key];if(!g)return;x=ctx;BOXED=!!opts.boxed;try{if(g.full)drawFull(g,key,t,w,h,opts);else if(BOXED||w>h)drawStage(g,key,t,w,h,opts);else drawHalf(g,key,t,w,h,opts);if(BOXED)feather(w,h)}finally{BOXED=false}}
 
-/** As laid out for a phone: small gifts along the foot, the biggest four over everything. */
-function drawFoot(g,key,t,w,h,opts){const s=Math.min(w/390,h/620);W=w/s;H=h/s;const lift=g.full?0:(opts.lift||0)/s;B=H-281;
- NAME=String(opts.name||'').toUpperCase().slice(0,14);TARGET=opts.target?{x:opts.target.x/s,y:opts.target.y/s+lift}:{x:34,y:40+lift};
- x.save();x.scale(s,s);x.clearRect(0,0,W,H);x.translate(0,-lift);
+/** Clear floor under a small gift, in design units: a chat box or button row fits there. */
+const FLOOR=62;
+/**
+ * A tall picture (a phone): a small gift fills the bottom half, centred. The
+ * dark behind it is deepest at the foot and gone by the middle, so the top of
+ * the live stays clear. It rises into place as it fades in.
+ */
+function drawHalf(g,key,t,w,h,opts){const k=Math.min(h*.5/270,w/250);W=w/k;H=h/k-Math.max(0,(opts.lift||0)/k-FLOOR)+18;B=H-281;
+ const fx=CENTRED[key]?W/2:W-130,tx=w/2-fx*k;PADX=Math.abs(tx)/k+40;
+ NAME=String(opts.name||'').toUpperCase().slice(0,14);TARGET=opts.target?{x:(opts.target.x-tx)/k,y:opts.target.y/k}:{x:(34-tx)/k,y:40/k};
+ x.save();x.clearRect(0,0,w,h);
  const o=fd(t,0,g.D-.02,.4);const [tint,hits]=FX[key];let pn=0;for(const hh of hits)if(t>=hh)pn=Math.max(pn,1-out(u(t,hh,hh+.45)));
- if(!g.full&&!BOXED){x.fillStyle=`rgba(0,0,0,${.16*o})`;x.fillRect(0,-lift,W,H+lift)}vign(o,g.full);
- x.save();const pz=1+pn*(g.full?.035:.028),py0=g.full?H/2:H*.82;x.translate(W/2,py0);x.scale(pz,pz);x.translate(-W/2,-py0);g.f(t,o);x.restore();
- bokeh(t,tint,o,g.full);for(const hh of hits)if(t>=hh&&t<hh+.22){x.fillStyle=`rgba(${tint},${.16*(1-u(t,hh,hh+.22))})`;x.fillRect(0,g.full?0:B,W,H)}
+ const shade=(col,a,from=.4)=>{const v=x.createLinearGradient(0,h*from,0,h);v.addColorStop(0,`rgba(${col},0)`);v.addColorStop(.35,`rgba(${col},${a*.45})`);v.addColorStop(1,`rgba(${col},${a})`);x.fillStyle=v;x.fillRect(0,h*from,w,h*(1-from))};
+ shade('0,0,0',.4*o);shade(tint,.2*o,.45);
+ x.save();x.translate(tx,(1-out(u(t,0,.5)))*h*.05);x.scale(k,k);const pz=1+pn*.03,py0=H-120;x.translate(fx,py0);x.scale(pz,pz);x.translate(-fx,-py0);g.f(t,o);x.restore();
+ x.save();x.scale(k,k);B+=100;bokeh(t,tint,o*.8,false);x.restore();
+ for(const hh of hits)if(t>=hh&&t<hh+.22)shade(tint,.3*(1-u(t,hh,hh+.22)));
+ PADX=0;x.restore()}
+
+/** The biggest four, over everything. */
+function drawFull(g,key,t,w,h,opts){const s=Math.min(w/390,h/620);W=w/s;H=h/s;B=H-281;
+ NAME=String(opts.name||'').toUpperCase().slice(0,14);
+ x.save();x.scale(s,s);x.clearRect(0,0,W,H);
+ const o=fd(t,0,g.D-.02,.4);const [tint,hits]=FX[key];let pn=0;for(const hh of hits)if(t>=hh)pn=Math.max(pn,1-out(u(t,hh,hh+.45)));
+ vign(o);
+ x.save();const pz=1+pn*.035;x.translate(W/2,H/2);x.scale(pz,pz);x.translate(-W/2,-H/2);g.f(t,o);x.restore();
+ bokeh(t,tint,o,true);for(const hh of hits)if(t>=hh&&t<hh+.22){x.fillStyle=`rgba(${tint},${.16*(1-u(t,hh,hh+.22))})`;x.fillRect(0,0,W,H)}
  x.restore()}
 
 /**

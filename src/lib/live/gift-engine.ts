@@ -5,14 +5,12 @@
 import { useEffect, useState } from 'react';
 
 /** Bump when public/gift-show/engine.js changes, so nobody plays a stale copy. */
-export const GIFT_SHOW_ENGINE = '/gift-show/engine.js?v=3';
+export const GIFT_SHOW_ENGINE = '/gift-show/engine.js?v=4';
 
 export interface GiftDrawOptions {
   name?: string;
   target?: { x: number; y: number };
   lift?: number;
-  /** A small gift plays big in the middle instead of along the foot. */
-  stage?: boolean;
   /** For a box inside a bigger picture: nothing is dimmed and the edges fade out. */
   boxed?: boolean;
 }

@@ -486,9 +486,9 @@ function LiveReminder({ toggle, following }: { toggle: Extract<ActivityToggle, {
   const { t } = useTranslation();
   const { isAuthenticated, openLoginModal } = useAuth();
   const notify = useNotifyWhenLive();
-  const [on, setOn] = useState(following);
-  return <RemindRow on={on} detail={t('stories.do.whenLive', { defaultValue: 'When it goes live' })}
-    onClick={() => { if (!isAuthenticated) return openLoginModal(); void notify(toggle.creator, toggle.name).then(() => setOn(true)); }} />;
+  const [asked, setAsked] = useState(false);
+  return <RemindRow on={asked || following} detail={t('stories.do.whenLive', { defaultValue: 'When it goes live' })}
+    onClick={() => { if (!isAuthenticated) return openLoginModal(); void notify(toggle.creator, toggle.name).then(() => setAsked(true)); }} />;
 }
 
 function PostControl({ tokenId, share, onFocus }: { tokenId: string; share?: string; onFocus: Props['onFocus'] }) {

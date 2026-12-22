@@ -84,11 +84,10 @@ html[data-theme='jungle'] [data-sonner-toaster] {
    jungle-theme.css.
    ========================================================================== */
 
-html[data-theme='jungle'] [data-comment-composer] {
-  border-radius: var(--jungle-r-card) !important;
-  border-color: transparent !important;
-  background: rgb(var(--jungle-loam) / 0.72) !important;
-  box-shadow: var(--jungle-edge-carved) !important;
+/* The strip around the box is bare: the box itself is the one field. */
+html[data-theme='jungle'] [data-comment-composer]:not([data-comment-composer-pin], [data-stage-composer]) {
+  background: transparent !important;
+  box-shadow: none !important;
 }
 
 /* The tool row under the composer. Icons sit ON the wood, not in the trough,
@@ -559,6 +558,19 @@ html[data-theme='jungle'] #app-root [data-comment-field] textarea:not(#_) {
   color: rgb(var(--jungle-bone)) !important;
   border-radius: 0 !important;
 }
-html[data-theme='jungle'] #app-root [data-comment-field]:has(textarea:focus-visible) {
+/* One flat field: a quiet fill and a hairline, no bark and no carving. */
+html[data-theme='jungle'] #app-root [data-comment-field]:not(#_) {
+  background: rgb(var(--jungle-loam) / 0.72) !important;
+  border: 1px solid rgb(var(--jungle-sand) / 0.18) !important;
+  border-radius: var(--jungle-r-input) !important;
+  box-shadow: none !important;
+}
+html[data-theme='jungle'] #app-root [data-comment-field]:not(#_):has(textarea:focus-visible) {
   border-color: rgb(var(--jungle-leaf-c) / 0.62) !important;
+}
+
+/* Chat boxes: the words sit straight on their own bar, with no second trough. */
+html[data-theme='jungle'] #app-root :is([data-sidebar-chat-composer] :is(input, textarea), [data-chat-composer-input]):not(#_) {
+  background: transparent !important;
+  box-shadow: none !important;
 }

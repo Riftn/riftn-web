@@ -85,6 +85,8 @@ interface LiveFeedPreviewProps {
   /** Poster frame, shown until the first video frame lands. */
   thumbnail?: string;
   className?: string;
+  /** Show the whole picture instead of filling the box: the glow behind it shows on both sides. */
+  whole?: boolean;
   /** The live's title and host, for the banner drawn when it has no cover. */
   live?: Pick<LiveCoverSource, 'title' | 'host'>;
   coverVariant?: CoverVariant;
@@ -135,7 +137,7 @@ function mayPlayNow(el: HTMLVideoElement, muted: boolean): boolean {
   return visualActivity.isFeedPlaybackAllowed() || isVideoInPictureInPicture(el) || (!muted && visualActivity.isLivePlaybackAllowed());
 }
 
-export function LiveFeedPreview({ eager = false, urls, thumbnail, live, coverVariant, className, fallbackLabel, muted = true, controlsVisible = false, onToggleMute, streamId, streamStatus, creatorId, isOwner, selfReaction, onViewerCount, audienceHandoff, onAspectChange, onEnded }: LiveFeedPreviewProps) {
+export function LiveFeedPreview({ eager = false, urls, thumbnail, live, coverVariant, className, whole = false, fallbackLabel, muted = true, controlsVisible = false, onToggleMute, streamId, streamStatus, creatorId, isOwner, selfReaction, onViewerCount, audienceHandoff, onAspectChange, onEnded }: LiveFeedPreviewProps) {
   const { t: _copy } = _useCopy();
   const { pathname } = useLocation();
   const videoRef = useRef<HTMLVideoElement | null>(null);
@@ -538,7 +540,7 @@ export function LiveFeedPreview({ eager = false, urls, thumbnail, live, coverVar
   if (!src) {
     return (
       <div className="absolute inset-0">
-        <LiveEndedMedia thumbnail={thumbnail} label={fallbackLabel} live={liveCover} coverVariant={coverVariant} hideBadge={!!liveCover && !broadcastPaused} />
+        <LiveEndedMedia whole={whole} thumbnail={thumbnail} label={fallbackLabel} live={liveCover} coverVariant={coverVariant} hideBadge={!!liveCover && !broadcastPaused} />
         {liveBadge}
       </div>
     );
@@ -552,7 +554,7 @@ export function LiveFeedPreview({ eager = false, urls, thumbnail, live, coverVar
             src={thumbnail}
             alt=""
             aria-hidden="true"
-            className="absolute inset-0 w-full h-full object-cover"
+            className={`absolute inset-0 w-full h-full ${whole ? 'object-contain' : 'object-cover'}`}
             loading={eager ? 'eager' : 'lazy'}
           />
         ) : (
@@ -566,7 +568,7 @@ export function LiveFeedPreview({ eager = false, urls, thumbnail, live, coverVar
         ))}
       <video
         ref={videoRef}
-        className={`absolute inset-0 w-full h-full ${isFullscreen ? 'object-contain' : 'object-cover'}`}
+        className={`absolute inset-0 w-full h-full ${isFullscreen || whole ? 'object-contain' : 'object-cover'}`}
         muted={muted}
         playsInline
         autoPlay

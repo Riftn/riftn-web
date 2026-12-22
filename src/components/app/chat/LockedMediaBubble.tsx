@@ -29,6 +29,8 @@ import {
 import { onDmMediaUnlocked } from '@/lib/api/dehub/dm-socket';
 import { getERC20Balance } from '@/lib/contracts/aa-utils';
 import { getChainConfig, BASE_CHAIN_ID, BNB_CHAIN_ID } from '@/lib/contracts/dhb-token';
+import { useChatTokenPay } from '@/hooks/use-chat-token-pay';
+import { settleChatPayment } from '@/lib/chat-token-pay';
 import { sendTip } from '@/lib/contracts/stream-controller';
 import { toastTxError } from '@/lib/tx-error-toast';
 import type { ChainId } from '@/components/app/ChainSelector';
@@ -67,6 +69,14 @@ async function pickChain(address: string, price: number): Promise<ChainId | null
   return null;
 }
 
+type UnlockResult = Awaited<ReturnType<typeof unlockLockedMedia>>;
+
+/** A paid lock the server turned down can't open with that payment. */
+const wasRefused = (err: unknown) => {
+  const status = Number((err as { httpStatus?: number } | null)?.httpStatus);
+  return (status >= 400 && status < 500) || (err as Error | null)?.name === 'PaymentRequiredError';
+};
+
 interface LockedMediaBubbleProps {
   message: DmMessage;
   onOpenImage?: (url: string) => void;
@@ -80,6 +90,7 @@ export function LockedMediaBubble({ message, onOpenImage }: LockedMediaBubblePro
   const mine = message.author === 'me';
   const isTemp = message._id.startsWith('temp-');
   const [paying, setPaying] = useState(false);
+  const inApp = useChatTokenPay();
   // Phones confirm in a sheet and finish with a reveal on the photo; desktop pays on the tap as before.
   const isMobile = useIsMobile();
   const [sheetOpen, setSheetOpen] = useState(false);
@@ -94,6 +105,13 @@ export function LockedMediaBubble({ message, onOpenImage }: LockedMediaBubblePro
     // While a payment is confirming, look again every few seconds.
     refetchInterval: q => (q.state.data?.pendingTxHash ? 4000 : false),
   });
+
+  const failed = (err: unknown, id?: string) => {
+    const title = t('dmPaidLock.lockedPayFailed', 'Could not unlock');
+    // The server's own words ("Not enough tokens") are already plain; only a wallet error needs reading.
+    if (inApp.enabled) toast.error((err instanceof Error && err.message) || title, { id });
+    else toastTxError(err, title, id ? { id } : undefined);
+  };
 
   const signedIn = !!auth?.walletAddress;
   useEffect(() => (!signedIn ? undefined : onDmMediaUnlocked(data => {
@@ -111,6 +129,33 @@ export function LockedMediaBubble({ message, onOpenImage }: LockedMediaBubblePro
   const dhbNow = status?.lock?.price ?? lockDhbForUsd(usd);
   const kindWord = lock.kind === 'video' ? t('dmPaidLock.lockedVideo', 'video') : t('dmPaidLock.lockedPhoto', 'photo');
 
+  /** Pay from the in-app balance and open it. A retry after a dropped connection never pays twice. */
+  const payFromBalance = async (payTo: string, onPaid?: () => void): Promise<UnlockResult> => {
+    const ref = `lock:${message._id}`;
+    const receipt = await inApp.pay({ ref, to: payTo, amount: dhbNow });
+    onPaid?.();
+    try {
+      const res = await unlockLockedMedia(message._id, receipt);
+      settleChatPayment(ref);
+      return res;
+    } catch (err) {
+      if (wasRefused(err)) settleChatPayment(ref);
+      throw err;
+    }
+  };
+
+  /** Pay from the wallet, waiting for the payment to confirm. Null when no chain holds enough. */
+  const payFromWallet = async (me: string, payTo: string, onPaid?: () => void): Promise<UnlockResult | null> => {
+    const chainId = await pickChain(me, dhbNow);
+    if (!chainId) return null;
+    const tip = await sendTip({ tokenId: 0, amount: dhbNow, to: payTo, chainId, skipBalanceCheck: true });
+    onPaid?.();
+    const res = await unlockLockedMedia(message._id, tip.hash);
+    if (res.status !== 'pending') return res;
+    await tip.confirmed?.catch(() => null);
+    return unlockLockedMedia(message._id, tip.hash).catch(() => res);
+  };
+
   // Phone flow: Pay in the sheet → Paying → Confirming → tick → sheet closes → reveal on the photo.
   const handleSheetPay = async () => {
     if (paying || !status?.payTo) return;
@@ -122,18 +167,14 @@ export function LockedMediaBubble({ message, onOpenImage }: LockedMediaBubblePro
     setPaying(true);
     setPhase('paying');
     try {
-      const chainId = await pickChain(me, dhbNow);
-      if (!chainId) {
+      const confirming = () => setPhase('confirming');
+      const res = inApp.enabled
+        ? await payFromBalance(status.payTo, confirming)
+        : await payFromWallet(me, status.payTo, confirming);
+      if (!res) {
         toast.error(t('dmPaidLock.lockedNotEnoughUsd', { defaultValue: 'You need {{dhb}} ({{price}}) on Base or BNB to unlock this.', dhb: formatLockDhb(dhbNow), price: formatLockUsd(usd) }));
         setPhase('idle');
         return;
-      }
-      const tip = await sendTip({ tokenId: 0, amount: dhbNow, to: status.payTo, chainId, skipBalanceCheck: true });
-      setPhase('confirming');
-      let res = await unlockLockedMedia(message._id, tip.hash);
-      if (res.status === 'pending') {
-        await tip.confirmed?.catch(() => null);
-        res = await unlockLockedMedia(message._id, tip.hash).catch(() => res);
       }
       // Paid either way: whenever the real file arrives, it opens with a reveal.
       setRevealKind(nextUnlockRevealKind());
@@ -154,7 +195,7 @@ export function LockedMediaBubble({ message, onOpenImage }: LockedMediaBubblePro
       }
     } catch (err) {
       setPhase('idle');
-      toastTxError(err, t('dmPaidLock.lockedPayFailed', 'Could not unlock'));
+      failed(err);
     } finally {
       setPaying(false);
     }
@@ -175,23 +216,19 @@ export function LockedMediaBubble({ message, onOpenImage }: LockedMediaBubblePro
     const toastId = `dm-unlock-${message._id}`;
     try {
       toast.loading(t('dmPaidLock.lockedPayingUsd', { defaultValue: 'Paying {{dhb}} ({{price}})…', dhb: formatLockDhb(dhbNow), price: formatLockUsd(usd) }), { id: toastId });
-      const chainId = await pickChain(me, dhbNow);
-      if (!chainId) {
+      const confirming = () => toast.loading(t('dmPaidLock.lockedConfirming', 'Confirming payment…'), { id: toastId });
+      const res = inApp.enabled
+        ? await payFromBalance(status.payTo, confirming)
+        : await payFromWallet(me, status.payTo, confirming);
+      if (!res) {
         toast.error(t('dmPaidLock.lockedNotEnoughUsd', { defaultValue: 'You need {{dhb}} ({{price}}) on Base or BNB to unlock this.', dhb: formatLockDhb(dhbNow), price: formatLockUsd(usd) }), { id: toastId });
         return;
-      }
-      const tip = await sendTip({ tokenId: 0, amount: dhbNow, to: status.payTo, chainId, skipBalanceCheck: true });
-      let res = await unlockLockedMedia(message._id, tip.hash);
-      if (res.status === 'pending') {
-        toast.loading(t('dmPaidLock.lockedConfirming', 'Confirming payment…'), { id: toastId });
-        await tip.confirmed?.catch(() => null);
-        res = await unlockLockedMedia(message._id, tip.hash).catch(() => res);
       }
       queryClient.setQueryData(lockedMediaKey(message._id), res);
       if (res.status === 'unlocked') toast.success(t('dmPaidLock.lockedUnlocked', 'Unlocked'), { id: toastId, duration: 2000 });
       else toast.message(t('dmPaidLock.lockedStillConfirming', 'Payment sent. It opens as soon as it confirms.'), { id: toastId });
     } catch (err) {
-      toastTxError(err, t('dmPaidLock.lockedPayFailed', 'Could not unlock'), { id: toastId });
+      failed(err, toastId);
     } finally {
       setPaying(false);
     }

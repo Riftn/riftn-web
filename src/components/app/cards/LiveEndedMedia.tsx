@@ -49,6 +49,8 @@ interface LiveEndedMediaProps {
    * already carries the state.
    */
   hideBadge?: boolean;
+  /** Show the whole cover over whatever is behind, instead of filling the box. */
+  whole?: boolean;
   /**
    * Where the replay stands. Overrides the label: "Preparing replay…" while
    * the capture processes, and a plain answer once it is known that none is
@@ -121,6 +123,7 @@ export function LiveEndedMedia({
   className,
   rounded = 'rounded-lg',
   hideBadge = false,
+  whole = false,
   replay,
   live,
   coverVariant,
@@ -136,7 +139,7 @@ export function LiveEndedMedia({
   const showCover = showImage || !!live;
 
   return (
-    <div data-media-scrim={showCover || undefined} data-replay-phase={replay} className={cn('absolute inset-0 overflow-hidden bg-black', rounded, className)}>
+    <div data-media-scrim={showCover || undefined} data-replay-phase={replay} className={cn('absolute inset-0 overflow-hidden', !(whole && showImage) && 'bg-black', rounded, className)}>
       {showCover ? (
         <>
           {showImage ? <img
@@ -146,7 +149,7 @@ export function LiveEndedMedia({
                state was where nearly all the live-thumbnail bytes actually went. */
             src={cdnImage(thumbnail as string, { width: deviceWidth(isMdUp() ? 680 : 360) })}
             alt=""
-            className="w-full h-full object-cover"
+            className={cn('w-full h-full', whole ? 'object-contain' : 'object-cover')}
             loading="lazy"
             decoding="async"
             draggable={false}

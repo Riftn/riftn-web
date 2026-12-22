@@ -6,9 +6,9 @@
  *
  * - ambient: the frame runs the full column width and the space beside the
  *   picture shows the playing video itself, blurred and dimmed.
- * - rails:   two panels side by side: one glass panel on the left with what
- *   it is, a Follow button and the top comments, and the picture on the right
- *   at its real shape with curved corners. Wide videos already fill the column and show as
+ * - rails:   the picture on the left at its real shape with curved corners,
+ *   and beside it, with no box, the title, description, Follow and the
+ *   comments, the way the feed shows a tall video. Wide videos already fill the column and show as
  *   normal.
  *
  * Theatre was a choice for a day and was dropped; a stored 'theatre' is not a
@@ -21,16 +21,18 @@ import { useSyncExternalStore } from 'react';
 
 export type WideVideoMode = 'standard' | 'ambient' | 'rails';
 export const WIDE_VIDEO_MODES: readonly WideVideoMode[] = ['standard', 'ambient', 'rails'];
-/**
- * Ambient for anyone who has not picked one in Settings. A stored pick
- * (ambient, rails or standard) always wins, so people who chose keep their look.
- */
+/** Ambient for anyone who has not picked one in Settings. */
 export const DEFAULT_WIDE_VIDEO_MODE: WideVideoMode = 'ambient';
 
 /** Rails need room beside the picture: anything wider than this shows as normal. */
 export const WIDE_RAILS_MAX_ASPECT = 1.25;
 
-const STORAGE_KEY = 'dehub.wideVideoMode';
+const STORAGE_KEY = 'dehub.wideVideoMode.v2';
+/**
+ * Picks made before 22 December 2026. Only Glass rails carries over: everyone
+ * else starts on Ambient again, and a new pick in Settings is kept as usual.
+ */
+const OLD_STORAGE_KEY = 'dehub.wideVideoMode';
 const CHANGE_EVENT = 'dehub:wide-video-mode';
 
 export function isWideVideoMode(value: unknown): value is WideVideoMode {
@@ -40,7 +42,8 @@ export function isWideVideoMode(value: unknown): value is WideVideoMode {
 export function readWideVideoMode(): WideVideoMode {
   try {
     const stored = localStorage.getItem(STORAGE_KEY);
-    return isWideVideoMode(stored) ? stored : DEFAULT_WIDE_VIDEO_MODE;
+    if (isWideVideoMode(stored)) return stored;
+    return localStorage.getItem(OLD_STORAGE_KEY) === 'rails' ? 'rails' : DEFAULT_WIDE_VIDEO_MODE;
   } catch {
     return DEFAULT_WIDE_VIDEO_MODE;
   }

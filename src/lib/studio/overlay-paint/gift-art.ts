@@ -35,7 +35,7 @@ export function paintGiftArt(
   }
   const own = surface.getContext('2d');
   if (!own) return false;
-  engine.drawGift(own, tier.key, elapsed / 1000, pw, ph, { name, stage: true, boxed: true });
+  engine.drawGift(own, tier.key, elapsed / 1000, pw, ph, { name, boxed: true });
   ctx.globalAlpha = 1;
   ctx.drawImage(surface, x, y, w, h);
   return true;
