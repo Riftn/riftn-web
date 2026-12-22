@@ -1,3 +1,4 @@
+import { OutArrow } from '@/components/ui/out-arrow';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { SEOHead } from '@/components/SEOHead';
@@ -26,7 +27,7 @@ function AudienceStats() {
   ] as const;
   const ready = data && metrics.every(([, n]) => Number.isSafeInteger(n) && Number(n) >= 0);
   return <section className="ap-stats">
-    <div className="ap-row"><h2>Who’s on Riftn?</h2><a href="/stats">Platform stats ↗</a></div>
+    <div className="ap-row"><h2>Who’s on Riftn?</h2><a href="/stats">Platform stats <OutArrow /></a></div>
     {ready && <dl>{metrics.map(([label, count]) =>
       <div key={label}><dt>{label}</dt><dd>{formatCount(count)}</dd></div>)}</dl>}
     {ready && <small>{new Date(data.fetchedAt).toLocaleString()} · Distinct accounts with recorded activity. Ad eligibility varies.</small>}
@@ -56,7 +57,7 @@ export default function AdvertisePage() {
     else openLoginModal({ path });
   }
 
-  const action = <button className="ap-action" disabled={!impressions} onClick={openManager}>Open Ads Manager ↗</button>;
+  const action = <button className="ap-action" disabled={!impressions} onClick={openManager}>Open Ads Manager <OutArrow /></button>;
   const amountField = <label className="ap-amount">$<input className="text-3xl" aria-label="Campaign budget in USD" type="number" inputMode="numeric"
     min={1} max={9999} step={1} value={amount} aria-invalid={!budget}
     onChange={event => {
@@ -71,7 +72,7 @@ export default function AdvertisePage() {
       <header className="ap-row">
         <a href="/" className="ap-brand"><img alt="Riftn" src="/brand/riftn-wordmark-white.svg" /> Ads</a>
         <nav><a href="#rates">Rates</a><a href="#example">Ad preview</a><a href="#questions">FAQ</a></nav>
-        <button disabled={!impressions} onClick={openManager}>Ads Manager ↗</button>
+        <button disabled={!impressions} onClick={openManager}>Ads Manager <OutArrow /></button>
       </header>
       <main>
         <section className="ap-hero" id="plan">
@@ -141,7 +142,7 @@ export default function AdvertisePage() {
           <figure><strong>Signal Radio <mark>AD</mark></strong>
             {image ? <div className="ap-art">Late<br />Signal<img alt="" src="/brand-kit/icons/mic-480.webp" /></div> :
               <p>When the city goes quiet, the studio gets loud. Join us for a live set and meet the artists behind the tracks.</p>}
-            <div className="ap-row"><strong>Late Signal is back</strong><span>Listen now ↗</span></div>
+            <div className="ap-row"><strong>Late Signal is back</strong><span>Listen now <OutArrow /></span></div>
             <figcaption>Example sponsored post</figcaption>
           </figure>
         </section>

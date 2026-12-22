@@ -1,3 +1,4 @@
+import { OutArrow } from '@/components/ui/out-arrow';
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useQuery } from '@tanstack/react-query';
@@ -180,7 +181,7 @@ export default function Office({lists,errors,close,draft,open,embedded}: Props) 
         {answer.lines.map((line,i) => {
           const id = line.id;
           const label = names[line.feed] + ' · ' + line.title;
-          return id && !embedded ? <button key={id} onClick={()=>open(id)}>{label} ↗</button> :
+          return id && !embedded ? <button key={id} onClick={()=>open(id)}>{label} <OutArrow /></button> :
             <p key={i}>{label}</p>;
         })}
         {speech.unavailable && !embedded && <small>{t('debates.listen')} · {unavailable}</small>}
@@ -191,7 +192,7 @@ export default function Office({lists,errors,close,draft,open,embedded}: Props) 
       <small>{feed===3?t('hq.mirror','GitHub mirror · Recent commits, not deployment status'):t('hq.loaded','Public results loaded from Build · Up to 16 per list')}</small>
       <div className="hq-list">{feeds[feed].map((line,i)=>{
         const row=items[feed]?.[i];
-        return row&&!embedded&&!errors[feed]?<button key={row.id} onClick={()=>open(row.id)}>{line} ↗</button>:<p key={i}>{line}</p>;
+        return row&&!embedded&&!errors[feed]?<button key={row.id} onClick={()=>open(row.id)}>{line} <OutArrow /></button>:<p key={i}>{line}</p>;
       })}</div>
       </>}
       {embedded ? <button onClick={()=>draft(person.name)}>{t('hq.native','Start a voice or text draft')}</button> :

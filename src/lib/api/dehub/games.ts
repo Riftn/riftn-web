@@ -8,7 +8,7 @@
  *
  * @module lib/api/dehub/games
  */
-import { apiCall, DEHUB_API_BASE } from './core';
+import { apiCall, apiRelayBase, DEHUB_API_BASE } from './core';
 import type { SpendAction, SpendCreate, SpendGame, SpendLobby } from '@/lib/spend';
 
 const SPEND_API = '/api/games/spend';
@@ -653,9 +653,10 @@ export interface PlayCoinState {
 const PC_API = '/api/games/playcoins';
 const pcPath = (symbol: string, tail = '') => `${PC_API}/${encodeURIComponent(symbol.toUpperCase())}${tail}`;
 
-/** The generated coin picture for a seed (or a server art path). */
+/** The generated coin picture for a seed (or a server art path).
+ *  The API marks these same-origin, so an <img> only loads them through the site's own relay. */
 export const playCoinArtUrl = (seedOrPath: number | string) =>
-  `${DEHUB_API_BASE}${typeof seedOrPath === 'number' ? `${PC_API}/art/${seedOrPath}.png` : seedOrPath}`;
+  `${apiRelayBase()}${typeof seedOrPath === 'number' ? `${PC_API}/art/${seedOrPath}.png` : seedOrPath}`;
 /** A fresh picture to try: same range the server accepts. */
 export const randomPlayCoinSeed = () => 1 + Math.floor(Math.random() * 2_147_483_646);
 

@@ -1,3 +1,4 @@
+import { OutArrow } from '@/components/ui/out-arrow';
 import { useImmersivePage } from '@/components/app/navigation/ImmersiveSearch';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
@@ -657,9 +658,9 @@ export default function FullWalletPage() {
             <p className="text-xs text-zinc-300">{t('wallet.peerCardEligibility', { defaultValue: 'Check each Peer offer to see whether you can pay by debit or credit card.' })}</p>
             <div className="grid grid-cols-2 gap-2">
               {PEER_METHODS.map(([name, path]) => (
-                <a key={path} href={PEER_BUY + path} target="_blank" rel="noopener noreferrer" className="rounded-xl bg-white/10 p-3 text-center text-sm hover:bg-white/20">{name} ↗</a>
+                <a key={path} href={PEER_BUY + path} target="_blank" rel="noopener noreferrer" className="rounded-xl bg-white/10 p-3 text-center text-sm hover:bg-white/20">{name} <OutArrow /></a>
               ))}
-              <a href={PEER_BUY} target="_blank" rel="noopener noreferrer" className="rounded-xl bg-white p-3 text-center text-sm text-black">{t('wallet.peer.more', { defaultValue: 'All payment methods' })} ↗</a>
+              <a href={PEER_BUY} target="_blank" rel="noopener noreferrer" className="rounded-xl bg-white p-3 text-center text-sm text-black">{t('wallet.peer.more', { defaultValue: 'All payment methods' })} <OutArrow /></a>
             </div>
             <p aria-live="polite" className="text-sm">{t('wallet.peer.balance', { defaultValue: 'Base USDC balance' })} · {peerUsdc ? peerUsdc.formattedBalance : '—'}</p>
             <Button variant="glass" onClick={() => void refetch()}>{t('wallet.peer.refresh', { defaultValue: 'Refresh balance' })}</Button>

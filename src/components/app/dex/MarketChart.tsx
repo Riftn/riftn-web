@@ -1,3 +1,4 @@
+import { OutArrow } from '@/components/ui/out-arrow';
 import { tokenLabel } from '@/lib/token-label';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -17,7 +18,7 @@ export function MarketChart({ candles, bids, asks, depth, symbol = 'DHB' }: { ca
   const [hover, setHover] = useState<number | null>(null);
   const data = depth ? [...bids, ...asks].map((level) => ({ x: level.price, y: level.cumulativeDhb }))
     : candles.map((p) => ({ x: p.time, y: p.close }));
-  if (!data.length) return <div className="dex-chart-empty"><span className="dex-empty-icon">↗</span><strong>{depth ? t('dex.chart.bookStarts') : t('dex.chart.waiting')}</strong><p>{depth ? t('dex.chart.firstOrder') : t('dex.chart.candlesStart')}</p></div>;
+  if (!data.length) return <div className="dex-chart-empty"><span className="dex-empty-icon"><OutArrow /></span><strong>{depth ? t('dex.chart.bookStarts') : t('dex.chart.waiting')}</strong><p>{depth ? t('dex.chart.firstOrder') : t('dex.chart.candlesStart')}</p></div>;
   const minX = Math.min(...data.map((p) => p.x)), maxX = Math.max(...data.map((p) => p.x));
   const low = depth ? 0 : Math.min(...candles.map((p) => p.low));
   const high = depth ? Math.max(...data.map((p) => p.y)) : Math.max(...candles.map((p) => p.high));

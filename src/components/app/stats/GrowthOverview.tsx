@@ -103,13 +103,13 @@ function MissionCard({ mission, label, period, formatDate }: {
         </p>
       )}
 
-      <ol className="mt-3 flex flex-wrap gap-1.5">
+      <ol className="mt-3 flex flex-wrap gap-1 sm:gap-1.5">
         {mission.steps.map((step, index) => {
           const open = !mission.done && index === mission.stage - 1;
           return (
             <li key={step.target} aria-current={open ? 'step' : undefined}
               className={cn(
-                'inline-flex h-7 items-center gap-1 rounded-lg border px-2 text-xs tabular-nums',
+                'inline-flex h-7 items-center gap-1 rounded-lg border px-1.5 text-xs tabular-nums sm:px-2',
                 step.reached
                   ? 'border-transparent bg-[color-mix(in_srgb,currentColor_8%,transparent)] text-white'
                   : open
@@ -183,7 +183,7 @@ export function GrowthOverview({ stats }: { stats: UserStats }) {
       </div>
       <p role="status" className="px-1 text-sm empty:hidden">{message}</p>
 
-      <div data-kit-flat-skip className="grid grid-cols-1 lg:grid-cols-2 gap-0 sm:gap-3">
+      <div data-kit-flat-skip className="grid grid-cols-1 lg:grid-cols-2 gap-3">
         {missions.map(mission => (
           <MissionCard key={mission.key} mission={mission}
             label={labelOf(mission.key, mission.label)}

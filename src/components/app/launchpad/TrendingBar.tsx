@@ -19,18 +19,18 @@ function CoinCard({
   i,
   base,
 }: {
-  t: LaunchpadToken | undefined;
+  t: LaunchpadToken;
   i: number;
   base: string;
 }) {
   return (
     <Link
-      to={t ? `${base}/${t.id}` : '#'}
-      className={`group flex items-center gap-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/5 hover:border-white/20 px-2.5 py-1.5 transition-colors shrink-0 ${t ? '' : 'pointer-events-none opacity-60'}`}
+      to={`${base}/${t.id}`}
+      className="group flex items-center gap-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/5 hover:border-white/20 px-2.5 py-1.5 transition-colors shrink-0"
     >
       <span className="text-white/40 text-[10px] font-bold tabular-nums w-4">#{i + 1}</span>
       <div className="h-7 w-7 rounded-lg overflow-hidden border border-white/10 bg-white/5 shrink-0">
-        {t?.image_url ? (
+        {t.image_url ? (
           <img
             src={t.image_url}
             alt={t.symbol}
@@ -45,11 +45,11 @@ function CoinCard({
       </div>
       <div className="flex flex-col">
         <span className="text-white text-xs font-semibold leading-tight">
-          {t ? `$${t.symbol}` : '—'}
+          {`$${t.symbol}`}
         </span>
         <span className="text-white/50 text-[10px] tabular-nums flex items-center gap-1 leading-tight">
           <TrendingUp className="h-2.5 w-2.5" />
-          {t ? fmtUsd(t.volume_24h) : '—'}
+          {fmtUsd(t.volume_24h)}
         </span>
       </div>
     </Link>
@@ -79,6 +79,8 @@ export function TrendingBar() {
     staleTime: 30_000,
     refetchInterval: active ? 30_000 : false,
   });
+
+  const hasTokens = tokens.length > 0;
 
   const pause = useCallback(() => {
     isPaused.current = true;
@@ -116,10 +118,12 @@ export function TrendingBar() {
       track.removeEventListener('touchstart', onTouchStart);
       track.removeEventListener('touchend', onTouchEnd);
     };
-  }, [pause, resume]);
+  }, [pause, resume, hasTokens]);
 
-  const items = Array.from({ length: 20 }, (_, i) => tokens[i]);
-  // Duplicate for seamless loop
+  if (!tokens.length) return null;
+
+  // Repeat a short list so half the track always fills the row, then double it for a seamless loop.
+  const items = Array.from({ length: Math.max(1, Math.ceil(12 / tokens.length)) }, () => tokens).flat();
   const allItems = [...items, ...items];
 
   return (
@@ -147,7 +151,7 @@ export function TrendingBar() {
           }}
         >
           {allItems.map((t, i) => (
-            <CoinCard key={i} t={t} i={i % 20} base={base} />
+            <CoinCard key={i} t={t} i={i % tokens.length} base={base} />
           ))}
         </div>
       </div>

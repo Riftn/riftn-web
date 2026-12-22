@@ -1,3 +1,4 @@
+import { OutArrow } from '@/components/ui/out-arrow';
 import { useState } from 'react';
 import { MessageCircle, RefreshCw } from 'lucide-react';
 import { useAdCampaigns } from '@/hooks/use-ads';
@@ -40,7 +41,7 @@ export function AdDashboard({ campaign, select, openInbox }: Props) {
       {openInbox ? <>
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
           {metrics.map((label, i) => <button type="button" key={label} aria-pressed={metric === i}
-            className="min-w-0 rounded-xl border border-foreground/10 p-3 text-left aria-pressed:border-orange-400 aria-pressed:bg-orange-400/10"
+            className="min-w-0 rounded-xl border border-foreground/10 p-3 text-left aria-pressed:border-foreground/50 aria-pressed:bg-foreground/10"
             onClick={() => setMetric(i)}>
             <span className="text-xs">{label}</span>
             <strong className="mt-1 block break-words text-xl tracking-tight tabular-nums">{showValue(i, totals[i])}</strong>
@@ -55,7 +56,7 @@ export function AdDashboard({ campaign, select, openInbox }: Props) {
             aria-label={d.day + ' ' + showValue(metric, d.values[metric]) + ' ' + metrics[metric]}
             className="min-w-0 flex-1 text-xs" onClick={() => setDay(i)}>
             <span className="flex h-24 items-end justify-center border-b border-foreground/20">
-              <span className={'w-4/5 rounded-t-md ' + (day === i ? 'bg-orange-400' : 'bg-orange-400/50')}
+              <span className={'w-4/5 rounded-t-md ' + (day === i ? 'bg-foreground' : 'bg-foreground/35')}
                 style={{ height: (100 * d.values[metric] / max) + '%' }}/>
             </span>
             <span className={'mt-2 block truncate ' + (day === i ? 'font-bold underline' : '')}>{d.label}</span>
@@ -67,13 +68,13 @@ export function AdDashboard({ campaign, select, openInbox }: Props) {
         {choices.map(key => <div key={key} className="flex items-center gap-3 text-sm">
           <span className="w-28">{reasons[key]}</span>
           <span className="h-2 flex-1 overflow-hidden rounded-full bg-foreground/10">
-            <span className="block h-full bg-orange-400" style={{ width: (100 * counts[key] / Math.max(1, totals[3])) + '%' }}/>
+            <span className="block h-full bg-foreground" style={{ width: (100 * counts[key] / Math.max(1, totals[3])) + '%' }}/>
           </span><strong>{counts[key]}</strong>
         </div>)}
       </>}
       <div className="flex items-center justify-between gap-2 border-t border-foreground/10 pt-4">
         <h3 className="font-bold">{openInbox ? 'Latest feedback' : 'All responses'}</h3>
-        {openInbox && <button className="text-sm font-semibold" type="button" onClick={openInbox}>View all ↗</button>}
+        {openInbox && <button className="text-sm font-semibold" type="button" onClick={openInbox}>View all <OutArrow /></button>}
       </div>
       {!notes.length && <p className="text-sm text-muted-foreground">No feedback yet. Responses from sponsored ads will appear here.</p>}
       {(openInbox ? notes.slice(0, 2) : notes).map(n => <article key={n.id} className="flex gap-3 border-t border-foreground/10 pt-3">

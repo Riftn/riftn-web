@@ -1,3 +1,4 @@
+import { OutArrow } from '@/components/ui/out-arrow';
 import { translateCopy as _translateCopy } from '@/i18n/copy';
 import { DHB_SALES_PAUSED } from '@/lib/dhb-sales';
 import { TokenComingSoonPage } from '@/components/app/token-launch/TokenComingSoonPage';
@@ -449,7 +450,7 @@ function DexPageMarket() {
         {side === 'buy' && bnbHeld && !pending && <div role="status" className="dex-alert dex-warning">{t('dex.convertBnbNote')}<button type="button" disabled={busy} onClick={() => setConvertOpen(true)}>{t('dex.convertBnb')}</button></div>}
         {balanceError && <div className="dex-alert">{balanceError}<button onClick={() => setBalanceRevision((n) => n + 1)} disabled={busy}>{t('dex.retry')}</button></div>}
         {review && !pending && <div className="dex-review"><strong>{t(side === 'buy' ? 'dex.reviewYourBuy' : 'dex.reviewYourSell')}</strong><br />{fundingQuote && fundingQuote.asset.symbol !== 'USDC' ? <>{t('dex.reviewSwap', { amountIn: formatSize(Number(formatUnits(fundingQuote.amountIn, fundingQuote.asset.decimals))), symbol: fundingQuote.asset.symbol, usdc: amount })}<br /></> : null}{t('dex.reviewDeposit', { amount, token: tokenLabel(fundingToken), chain: DEX_CHAINS[review.chainId].name })}<br />{t('dex.reviewRange', { min: formatPrice(Number(minPrice)), max: formatPrice(Number(maxPrice)) })}{priceWarning && <><br />{priceWarning}</>}{review.willCreatePool && <><br />{t('dex.initializes')}</>}</div>}
-        {pending && <div className="dex-review">{pending.txHash ? t('dex.pendingNote') : t('dex.pendingSwapNote', { symbol: pending.funding?.symbol ?? '' })} <a href={`${DEX_CHAINS[pending.input.chainId].explorer}/tx/${pending.txHash ?? pending.funding?.swapTxHash}`} target="_blank" rel="noreferrer">{t('dex.viewTransaction')} ↗</a></div>}
+        {pending && <div className="dex-review">{pending.txHash ? t('dex.pendingNote') : t('dex.pendingSwapNote', { symbol: pending.funding?.symbol ?? '' })} <a href={`${DEX_CHAINS[pending.input.chainId].explorer}/tx/${pending.txHash ?? pending.funding?.swapTxHash}`} target="_blank" rel="noreferrer">{t('dex.viewTransaction')} <OutArrow /></a></div>}
         {formError && <div role="alert" className="dex-alert dex-error">{formError}</div>}
         <button type="button" className={`dex-submit ${side === 'sell' ? 'sell' : ''}`} disabled={busy || checking || !!withdrawing || (!!walletAddress && !chainId && !pending)} onClick={() => void handleCreate()}>{submitLabel}</button>
         <p className="dex-help">{t('dex.reversalNote')}</p>

@@ -609,7 +609,7 @@ function CommunitySection({ range, custom, section }: { range: Range; custom: Da
           previously wedged into the right half of the members card at a
           smaller type scale than any comparable figure on the page. */}
       <GroupHeading icon={Activity} title={activeLabel} />
-      <p className="text-xs text-zinc-400">{t('statsGrowth.estimateNote')}</p>
+      <p className="px-1 text-xs text-zinc-400">{t('statsGrowth.estimateNote')}</p>
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3">
         {activeTiles.map((tile) => (
           <StatTile
@@ -855,8 +855,9 @@ export default function StatsPage() {
   const sectionStrip = useRef<HTMLElement>(null);
   useEffect(() => {
     const row = sectionStrip.current;
-    if (!immersive || !row) return;
+    if (!row) return;
     const stop = followSelection(row, row, 8);
+    if (!immersive) return stop;
     const heading = row.closest('[data-im-stats]')?.querySelector<HTMLElement>('[data-im-heading]');
     if (!heading || typeof ResizeObserver === 'undefined') return stop;
     const align = () => {
@@ -1035,9 +1036,12 @@ export default function StatsPage() {
       <PageBody className="min-h-[100svh]">
         {/* Section row: plain labels, the open one lit by the thin glowing
             underline (chat-tabs.css), same as profile and Messages tabs. */}
-        <div ref={navTopRef} aria-hidden className="h-0" />
-        <nav ref={sectionStrip} aria-label="Insights sections" data-chat-tabs data-stats-sections
-          className="scrollbar-hide sticky top-0 z-10 flex overflow-x-auto border-b border-[color-mix(in_srgb,currentColor_10%,transparent)] bg-zinc-950 px-1 pt-1">
+        <div ref={navTopRef} aria-hidden data-stats-top className="h-0" />
+        <nav ref={sectionStrip} aria-label="Insights sections" data-chat-tabs data-tabs-flush data-kit-flat-skip data-stats-sections
+          // Pinned only on desktop. On phones the header pill comes and goes, so a
+          // pinned row slid up over the cards and dropped back behind the pill.
+          className={cn('scrollbar-hide z-10 flex overflow-x-auto border-b border-[color-mix(in_srgb,currentColor_10%,transparent)] px-1 pt-1 lg:bg-zinc-950',
+            immersive ? 'sticky top-0 bg-zinc-950' : 'lg:sticky lg:top-0')}>
           {sections.map(([id, title]) => (
             <a key={id} href={'?section=' + id} data-chat-tab aria-selected={section === id}
               aria-current={section === id ? 'page' : undefined}
@@ -1218,7 +1222,7 @@ export default function StatsPage() {
           <>
             {show('traffic') && <>
             {/* Where people are, and what they browse with */}
-            <div data-kit-flat-skip className="grid grid-cols-1 lg:grid-cols-2 gap-0 sm:gap-3">
+            <div data-kit-flat-skip className="grid grid-cols-1 lg:grid-cols-2 gap-3">
               <div data-page-bento data-kit-section className="bg-zinc-900 border border-zinc-800 p-4">
                 <div className="flex items-center gap-2 mb-2">
                   <Globe className="w-4 h-4 text-zinc-400" />

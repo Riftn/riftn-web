@@ -487,7 +487,7 @@ export function DaoProposalExperience({ proposeOpen, onProposeOpenChange }: {
             <h2 className="text-lg font-semibold text-white">{_copy("copy.554f86eedd6d", { defaultValue: "DAO proposals" })}</h2>
             <p className="text-xs text-zinc-500">{_copy("copy.37bd766fa812", { defaultValue: "Anyone can propose. Contributors accept or reject with their recorded contribution weight." })}</p>
           </div>
-          <span className="text-xs text-zinc-500">{isLoading ? '\u00a0' : <>{proposals.length}{_copy("copy.88c4fa961179", { defaultValue: " total" })}</>}</span>
+          <span className="shrink-0 whitespace-nowrap text-xs text-zinc-500">{isLoading ? '\u00a0' : <>{proposals.length}{_copy("copy.88c4fa961179", { defaultValue: " total" })}</>}</span>
         </div>
         {isLoading ? (
           placeholderCards === 0 ? (

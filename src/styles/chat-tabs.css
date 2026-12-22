@@ -20,6 +20,12 @@ html:is([data-system-tone='light'], [data-theme='light']) [data-chat-tabs] {
 html:is([data-system-tone='light'], [data-theme='light']) [data-chat-tabs] { --ct-idle: rgb(11 11 13 / 0.7); }
 html[data-theme='osaka'] [data-chat-tabs] { --ct-accent: #ff6fb5; }
 
+/* A sideways row only moves sideways. The underline hangs a pixel below its tab,
+   which was enough to let a finger drag the whole row up and down. */
+[data-chat-tabs].overflow-x-auto { overflow-y: hidden; overscroll-behavior-x: contain; }
+[data-chat-tabs][data-tabs-flush] [data-chat-tab][aria-selected='true']::after { bottom: 0; }
+[data-stats-top] + [data-stats-sections]:not(#_) { margin-top: 0; }
+
 [data-chat-tabs] [data-chat-tab] {
   position: relative;
   display: inline-flex;

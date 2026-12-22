@@ -633,7 +633,7 @@ export function FinanceSection({ range }: { range: Range }) {
       />
 
       {/* Today and this month: live figures only, never the 2021–2023 history. */}
-      <div data-kit-flat-skip className="grid grid-cols-1 lg:grid-cols-2 gap-0 sm:gap-3">
+      <div data-kit-flat-skip className="grid grid-cols-1 lg:grid-cols-2 gap-3">
         <FigureCard
           title={t('stats.money.todayTitle')}
           hint={t('stats.money.today', 'today so far, UTC')}
@@ -652,7 +652,7 @@ export function FinanceSection({ range }: { range: Range }) {
         rows={split.liveMonths}
       />
 
-      <div data-kit-flat-skip className="grid grid-cols-1 lg:grid-cols-2 gap-0 sm:gap-3">
+      <div data-kit-flat-skip className="grid grid-cols-1 lg:grid-cols-2 gap-3">
         <SourceList
           title={t('stats.money.inTitle', 'Where the money comes from')}
           icon={ArrowUpRight}

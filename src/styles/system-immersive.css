@@ -115,3 +115,14 @@ html[data-theme='system'][data-system-tone='light']:not(#_):not(#_):not(#_):not(
 html[data-theme='system'][data-system-tone='light']:not(#_):not(#_):not(#_):not(#_) [data-post-metadata] > :is(span:not([class*='bg-']), button:not(.text-red-400)) * {
   color: var(--post-meta-grey, #71717a) !important;
 }
+
+/* Apps on dark System only: the header is plain text on the page, like Messages, not a glass pill. */
+html[data-theme='system']:not([data-system-tone='light']):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-apps-page] [data-kit-pill] {
+  background: #000 !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+}
+html[data-theme='system']:not([data-system-tone='light']):not(#_):not(#_) [data-apps-page] [data-kit-pill]:is(::before, ::after) {
+  display: none !important;
+}

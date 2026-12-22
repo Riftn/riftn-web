@@ -170,7 +170,7 @@ export default function CinemaPage() {
           {notConfigured ? (
             <div className="mt-10 max-w-2xl rounded-2xl border border-white/10 p-8">
               <h2 className="text-lg font-semibold text-white">{_copy("copy.5bbcc826384b", { defaultValue: "Opening soon" })}</h2>
-              <p className="mt-3 text-sm leading-6 text-zinc-400">{_copy("copy.a2031a0257fb", { defaultValue: "Cinema is built and waiting on the data partnership that supplies availability and pricing. It goes live here the moment that completes — no further changes needed." })}</p>
+              <p className="mt-3 text-sm leading-6 text-zinc-400">{_copy("copy.cinemaOpeningSoon", { defaultValue: "Soon you can look up any film or series here and see where to watch it and what it costs." })}</p>
             </div>
           ) : (
             <>

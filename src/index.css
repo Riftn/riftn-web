@@ -455,6 +455,11 @@ All colors MUST be HSL.
   .scrollbar-hide::-webkit-scrollbar {
     display: none;
   }
+  /* A sideways strip never moves up and down, even when a glow or underline
+     hangs a pixel below its row. */
+  .scrollbar-hide.overflow-x-auto:not([class*='overflow-y-']):not([class*='max-h-']) {
+    overflow-y: hidden;
+  }
 
   /* DM hidden video: the light that runs up the glass as it lifts */
   @keyframes dm-reveal-sweep {

@@ -33,7 +33,7 @@ const KNOWN_LOGOS: Record<string, string> = {
   RIFTN: dhbCoinIcon,
 };
 
-/** Stock/ETF symbol → company domain for Clearbit logo fallback */
+/** Stock/ETF symbol → company domain, for its site icon */
 const STOCK_DOMAINS: Record<string, string> = {
   AAPL: 'apple.com',
   MSFT: 'microsoft.com',
@@ -133,15 +133,12 @@ async function fetchCoinGeckoLogo(symbol: string): Promise<string | null> {
 /**
  * Displays a token/stock logo with multiple fallback sources:
  * 0. Known hardcoded logos (instant, no fetch)
- * 1. Synth Finance (stocks)
- * 2. Clearbit (stocks — domain-based fallback)
- * 3. CoinGecko (crypto)
- * 4. DexScreener (crypto)
- * 5. First-letter fallback
+ * 1. The company's site icon (stocks)
+ * 2. CoinGecko (crypto)
+ * 3. DexScreener (crypto)
+ * 4. First-letter fallback
  */
 export function TickerLogo({ symbol, size = 16, className = '' }: TickerLogoProps) {
-  const [synthFailed, setSynthFailed] = useState(false);
-  const [clearbitFailed, setClearbitFailed] = useState(false);
   const [faviconFailed, setFaviconFailed] = useState(false);
   const [cgImgFailed, setCgImgFailed] = useState(false);
   const [dexFailed, setDexFailed] = useState(false);
@@ -151,11 +148,11 @@ export function TickerLogo({ symbol, size = 16, className = '' }: TickerLogoProp
   const knownLogo = KNOWN_LOGOS[clean];
   const stockDomain = STOCK_DOMAINS[clean];
 
-  // 1. CoinGecko — always fetch (fast, reliable for crypto)
+  // 1. CoinGecko (fast, reliable for crypto)
   const { data: cgLogo, isFetched: cgFetched } = useQuery({
     queryKey: ['ticker-logo-cg', clean],
     queryFn: () => fetchCoinGeckoLogo(clean),
-    enabled: !knownLogo, // skip if we already know this token
+    enabled: !knownLogo && (!stockDomain || faviconFailed), // skip if we already know this one
     staleTime: 5 * 60_000,
     retry: false,
   });
@@ -164,7 +161,7 @@ export function TickerLogo({ symbol, size = 16, className = '' }: TickerLogoProp
   const { data: dexLogo } = useQuery({
     queryKey: ['ticker-logo-dex', clean],
     queryFn: () => fetchDexLogo(clean),
-    enabled: !knownLogo && cgFetched && !cgLogo && synthFailed && (!stockDomain || clearbitFailed),
+    enabled: !knownLogo && cgFetched && !cgLogo,
     staleTime: 5 * 60_000,
     retry: false,
   });
@@ -180,39 +177,7 @@ export function TickerLogo({ symbol, size = 16, className = '' }: TickerLogoProp
     );
   }
 
-  // Synth Finance (stocks) — try first render
-  const synthUrl = `https://logo.synthfinance.com/ticker/${clean}`;
-  if (!synthFailed) {
-    return (
-      <img
-        src={synthUrl}
-        alt=""
-        width={size}
-        height={size}
-        className={imgClass}
-        onError={() => setSynthFailed(true)}
-        loading="lazy"
-      />
-    );
-  }
-
-  // Clearbit (stocks) — domain-based fallback
-  if (stockDomain && !clearbitFailed) {
-    const clearbitUrl = `https://logo.clearbit.com/${stockDomain}`;
-    return (
-      <img
-        src={clearbitUrl}
-        alt=""
-        width={size}
-        height={size}
-        className={`shrink-0 rounded-full object-contain bg-white p-0.5 ${className}`}
-        onError={() => setClearbitFailed(true)}
-        loading="lazy"
-      />
-    );
-  }
-
-  // Google Favicon fallback (stocks with known domain)
+  // Site icon (stocks with known domain)
   if (stockDomain && !faviconFailed) {
     const faviconUrl = `https://www.google.com/s2/favicons?domain=${stockDomain}&sz=128`;
     return (
