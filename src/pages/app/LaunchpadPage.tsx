@@ -99,7 +99,7 @@ export default function LaunchpadPage() {
       </div>
 
       {/* Trending bar */}
-      <div data-kit-section>
+      <div data-kit-section className="empty:hidden">
         <TrendingBar />
       </div>
 

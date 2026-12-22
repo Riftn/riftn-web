@@ -5,7 +5,9 @@ const clientToken = import.meta.env.VITE_PAYMENTS_CLIENT_TOKEN as
 
 export function PaymentTestModeBanner() {
   const { t: _copy } = _useCopy();
+  // A setup note for us, never for visitors: checkout says its own piece when it can't open.
   if (!clientToken) {
+    if (!import.meta.env.DEV) return null;
     return (
       <div className="w-full bg-red-900/40 border-b border-red-500/30 px-4 py-2 text-center text-xs text-red-200">{_copy("copy.013a3f9c574a", { defaultValue: "Production checkout is not configured yet. Complete payments go-live to accept real payments." })}</div>
     );

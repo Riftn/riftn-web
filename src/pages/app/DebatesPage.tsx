@@ -335,9 +335,12 @@ export default function DebatesPage() {
             <p className="mb-3 text-[14px] leading-snug opacity-80">
               {t('debates.intro', { defaultValue: 'Take a side on a topic, or tap someone on the other side to challenge them. When they accept, you both go on a Stage.' })}
             </p>
-            <KitButton onClick={() => (me ? setCreating(true) : signIn(() => setCreating(true)))}>
-              {t('debates.startTitle', { defaultValue: 'Start a debate' })}
-            </KitButton>
+            {/* the empty state below carries its own button */}
+            {board?.debates.length ? (
+              <KitButton onClick={() => (me ? setCreating(true) : signIn(() => setCreating(true)))}>
+                {t('debates.startTitle', { defaultValue: 'Start a debate' })}
+              </KitButton>
+            ) : null}
           </PageSection>
         )}
 

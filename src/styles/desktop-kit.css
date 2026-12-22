@@ -332,6 +332,14 @@
   /* a flat section is only a hairline between blocks on System, so the line runs straight to both ends */
   html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):is([data-theme='system']:not([data-system-tone='light']),[data-theme='immersive']) [data-kit-body] [data-kit-section] { border-radius: 0 !important; }
 
+  /* cards that sit side by side (bounties) keep their own thin line box, so neighbours never run together */
+  html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):is([data-theme='system'], [data-theme='immersive']) [data-kit-body] .grid > [data-kit-section][data-kit-tile] {
+    box-shadow: inset 0 0 0 1px var(--g-post-line) !important;
+    border: 0 !important;
+    border-radius: var(--dk-panel) !important;
+    padding: var(--dk-pad) !important;
+  }
+
   /* The sidebar selection and its row share the menu search's control radius.
      Right-rail tabs follow the corner of their enclosing panel. */
   html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):where(:not([data-theme='minimal'],[data-theme='light'],[data-theme='war'],[data-theme='jungle'])) [data-side-panel] [data-sidebar-active-indicator],

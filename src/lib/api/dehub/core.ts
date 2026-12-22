@@ -15,7 +15,7 @@ export const DEHUB_API_BASE = API_ORIGIN;
 // The relay remains a fallback for reads, never a replay path for mutations.
 export const DEHUB_API_REQUEST_BASE = DEHUB_API_BASE;
 
-function apiRelayBase(): string {
+export function apiRelayBase(): string {
   const backup = backupRelayBase();
   if (backup) return backup;
   return typeof window !== 'undefined' && window.location.hostname === 'staging.dehub.io'

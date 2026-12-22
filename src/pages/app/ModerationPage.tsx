@@ -206,7 +206,7 @@ export default function ModerationPage() {
 
         {overview.data?.me?.isBanned ? <YourBan overview={overview.data} /> : null}
 
-        <div className="mt-3 space-y-3">
+        <div className="space-y-3 pt-3">
           <ModerationTabs value={tab} onChange={setTab} counts={overview.data?.counts} />
           <ModerationTabBody tab={tab} overview={overview.data} />
         </div>

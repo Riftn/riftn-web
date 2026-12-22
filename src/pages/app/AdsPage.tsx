@@ -1,3 +1,4 @@
+import { OutArrow } from '@/components/ui/out-arrow';
 import { useTranslation as _useCopy } from 'react-i18next';
 /**
  * Ads Manager Page (/app/ads)
@@ -101,7 +102,7 @@ export default function AdsPage() {
       {/* Content */}
       <PageBody className="max-w-4xl mx-auto">
         <div data-kit-section className="rounded-xl border border-foreground/10 p-4">
-          <Link className="font-semibold underline underline-offset-4" to="/advertise">Plan a campaign ↗</Link>
+          <Link className="font-semibold underline underline-offset-4" to="/advertise">Plan a campaign <OutArrow /></Link>
           {input && !isAuthenticated && <button className="ml-4" onClick={() => openLoginModal({ path: location.pathname + location.search })}>Sign in to continue</button>}
           {input && isAuthenticated && !ready && <p role="status" className="mt-2 text-sm">
             {prices.isFetching ? 'Checking current prices…' : 'This plan could not be verified. Check the current rates before continuing.'}

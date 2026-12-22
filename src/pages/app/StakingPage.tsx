@@ -910,7 +910,7 @@ function LegacyStakingPage({ withdrawalsOnly = false, embedded = false }: { with
       )}
 
       {/* Stake / Unstake Actions */}
-      <div data-kit-flat-skip className={cn("grid gap-0 sm:gap-4", !withdrawalsOnly && userStaked > 0 ? "grid-cols-1 lg:grid-cols-2" : "grid-cols-1")}>
+      <div data-kit-flat-skip className={cn("grid gap-3 sm:gap-4", !withdrawalsOnly && userStaked > 0 ? "grid-cols-1 lg:grid-cols-2" : "grid-cols-1")}>
         {/* Keep the receipt controls available for deposits started before the switch. */}
         {(!withdrawalsOnly || (pendingStake && pendingStake.wallet.toLowerCase() === currentWallet)) && (
         <motion.div

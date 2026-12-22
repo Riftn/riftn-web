@@ -1,3 +1,4 @@
+import { OutArrow } from '@/components/ui/out-arrow';
 import { TokenAmount, TokenText, tokenSlot } from '@/components/app/DhbAmount';
 import { tokenLabel, tokensWord } from '@/lib/token-label';
 import { useContext, useEffect, useRef, useState } from 'react';
@@ -66,7 +67,7 @@ function EntryRow({ entry }: { entry: AppTokenEntry }) {
         </p>
         {url && (
           <a className="text-sm text-white underline underline-offset-2" href={url} target="_blank" rel="noopener noreferrer">
-            {t("postInfo.viewOnExplorer", { explorer: "BscScan" })} ↗
+            {t("postInfo.viewOnExplorer", { explorer: "BscScan" })} <OutArrow />
           </a>
         )}
       </div>

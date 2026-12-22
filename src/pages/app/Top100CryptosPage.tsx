@@ -3,7 +3,7 @@ import { useEffect, useRef, useCallback, useMemo, useState } from 'react';
 import { useCmcTop100, type CmcCoin } from '@/hooks/use-cmc-top-100';
 import { useTopAssets, type TopAsset } from '@/hooks/use-top-assets';
 import { useNavigate } from 'react-router-dom';
-import { TrendingUp, TrendingDown, Loader2 } from 'lucide-react';
+import { Droplet, TrendingUp, TrendingDown, Loader2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { SEOHead } from '@/components/SEOHead';
 import { TickerLogo } from '@/components/app/TickerLogo';
@@ -102,6 +102,14 @@ function NaturalGasIcon() {
   );
 }
 
+function OilIcon() {
+  return (
+    <div className="w-6 h-6 rounded-full flex items-center justify-center bg-gradient-to-br from-[#5A5A5A] to-[#1C1C1C] text-white">
+      <Droplet aria-hidden="true" className="h-[55%] w-[55%]" fill="currentColor" />
+    </div>
+  );
+}
+
 function AssetLogoElement({ asset }: { asset: TopAsset }) {
   const { t: _copy } = _useCopy();
   if (asset.symbol === 'GOLD') return <GoldIcon />;
@@ -109,6 +117,7 @@ function AssetLogoElement({ asset }: { asset: TopAsset }) {
   if (asset.symbol === 'COPPER') return <CopperIcon />;
   if (asset.symbol === 'PLATINUM') return <PlatinumIcon />;
   if (asset.symbol === 'NATGAS') return <NaturalGasIcon />;
+  if (asset.symbol === 'OIL') return <OilIcon />;
   if (asset.symbol === 'AAPL') return <img src={appleLogoImg} alt={_copy("copy.f223faa96f22", { defaultValue: "Apple" })} className="w-6 h-6 rounded-full bg-white p-0.5 object-contain" />;
   if (asset.symbol === 'GOOGL') return <img src={googleLogoImg} alt="Google" className="w-6 h-6 rounded-full bg-white p-0.5 object-contain" />;
   if (asset.symbol === 'MSFT') return <img src={microsoftLogoImg} alt={_copy("copy.c7bac46904be", { defaultValue: "Microsoft" })} className="w-6 h-6 rounded-full bg-white p-0.5 object-contain" />;
