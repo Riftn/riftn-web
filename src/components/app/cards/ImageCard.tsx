@@ -630,7 +630,7 @@ function ImageCarousel({
   const wideCap = immersive ? IMMERSIVE_IMAGE_MAX_HEIGHT : FEED_IMAGE_CAP;
 
   const gallery = (
-    <div ref={rootRef} data-media-full data-wide-ambient-photo={wideAmbient || undefined}
+    <div ref={rootRef} data-media-full data-wide-ambient-photo={wideAmbient || undefined} data-ambient-bleed={wideAmbient || undefined}
       style={wideRails && singleRatio ? { flex: 'none', width: `min(calc(${wideCap} * ${singleRatio.toFixed(4)}), calc(100% - 272px))` } : undefined} data-gallery-frame={framed || undefined} data-sound-playing={soundPlaying || undefined} className={cn('relative overflow-hidden', immersive && !wideRails && !wideAmbient ? 'rounded-none' : 'rounded-2xl')} onWheel={handleWheel} data-no-navigate data-no-swipe={hasMultiple ? true : undefined}>
       {wideAmbient && (
         // The photo itself, blurred and dimmed, fills the space beside it.
