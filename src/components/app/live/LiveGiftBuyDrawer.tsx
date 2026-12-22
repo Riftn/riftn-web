@@ -10,9 +10,11 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { NearIntentBuy } from '@/components/app/NearIntentBuy';
 import { DHB_SALES_PAUSED } from '@/lib/dhb-sales';
+import { CryptoTokenBuy, useCryptoTopupState } from '@/components/app/wallet/CryptoTokenBuy';
 import { TokenLaunchNotify } from '@/components/app/token-launch/TokenLaunchNotify';
 import { createCheckoutSession, getDPayPrice, getDPaySessionStatus } from '@/lib/api/dpay';
 import { getStripe, isPaymentsConfigured } from '@/lib/stripe';
+import { APP_TOKENS_QUERY_KEY } from '@/hooks/use-app-tokens';
 import { useAuth } from '@/contexts/AuthContext';
 import { useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
@@ -36,6 +38,7 @@ export function LiveGiftBuyDrawer({ open, onOpenChange, neededDhb, onFunded, ret
     : returnTo === 'post'
       ? _copy("copy.72231043bc18", { defaultValue: "post" })
       : returnTo;
+  const tokenSale = useCryptoTopupState(open && DHB_SALES_PAUSED);
   const [method, setMethod] = useState<'card' | 'crypto'>('card');
   const [amountUsd, setAmountUsd] = useSurfaceDraft("components/app/live/LiveGiftBuyDrawer.tsx:amountUsd", '10');
   const [tokenPrice, setTokenPrice] = useState(0);
@@ -48,7 +51,7 @@ export function LiveGiftBuyDrawer({ open, onOpenChange, neededDhb, onFunded, ret
   const estimatedDhb = tokenPrice > 0 ? (Number(amountUsd) / tokenPrice) * 0.9 : 0;
 
   useEffect(() => {
-    if (!open) return;
+    if (!open || DHB_SALES_PAUSED) return;
     let cancelled = false;
     getDPayPrice().then(({ price }) => {
       if (!cancelled) setTokenPrice(price);
@@ -60,6 +63,7 @@ export function LiveGiftBuyDrawer({ open, onOpenChange, neededDhb, onFunded, ret
 
   const delivered = useCallback(() => {
     queryClient.invalidateQueries({ queryKey: ['wallet-tokens'] });
+    queryClient.invalidateQueries({ queryKey: [APP_TOKENS_QUERY_KEY] });
     setClientSecret('');
     setSessionId('');
     onFunded();
@@ -121,8 +125,13 @@ export function LiveGiftBuyDrawer({ open, onOpenChange, neededDhb, onFunded, ret
         <DrawerHeader className="border-b border-white/10 mb-4">
           <DrawerTitle className="text-white">{_copy("copy.1dffe3aad33c", { defaultValue: "Buy tokens" })}</DrawerTitle>
         </DrawerHeader>
-        {/* While sales are closed the drawer offers the launch list instead. */}
-        {DHB_SALES_PAUSED ? (
+        {/* In-app Tokens are what is on sale; the launch list shows only when the server has them off. */}
+        {DHB_SALES_PAUSED && tokenSale !== 'off' ? (
+          <div data-wallet-page className="overflow-y-auto space-y-4 pb-3">
+            {open && <CryptoTokenBuy active={open} onDelivered={delivered} />}
+            <Button variant="glass" className="w-full" onClick={() => onOpenChange(false)}>{_copy("copy.7ff60540f666", { defaultValue: "Back to {{value1}}", value1: returnLabel })}</Button>
+          </div>
+        ) : DHB_SALES_PAUSED ? (
           <div className="overflow-y-auto pb-3"><TokenLaunchNotify compact /></div>
         ) : (
         <div className="overflow-y-auto space-y-4 pb-3">

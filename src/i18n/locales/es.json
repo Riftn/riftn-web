@@ -16699,6 +16699,10 @@
     "reminderLater": "Ahora no"
   },
   "copy": {
+    "3e06692d4a86": "¿Salir de la sala de audio?",
+    "d189c278dc02": "Dejas tu asiento de orador. Para volver a hablar levantas la mano y esperas al anfitrión.",
+    "3f84a1d2d692": "Cancelar sala de audio",
+    "fdce5da2cec2": "Mantenerla",
     "eaa20eb0c2e7": "Reconectando con el escenario…",
     "4c5e15d0a7c0": "Has vuelto al escenario",
     "2aa5f8816f35": "Se perdió la conexión con el escenario",
@@ -24156,6 +24160,7 @@
     "kindDeposit": "Depósito",
     "kindAdjust": "Ajuste de Riftn",
     "kindReward": "Recompensa de nodo de almacenamiento",
+    "kindEarned": "Ganado en Riftn",
     "sendTitle": "Enviar tokens",
     "to": "Para",
     "toPlaceholder": "@usuario o dirección 0x",

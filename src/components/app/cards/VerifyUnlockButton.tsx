@@ -3,12 +3,12 @@ import { useTranslation as _useCopy } from 'react-i18next';
 /**
  * Verify & Unlock Button for hold-gated content drawers.
  * =====================================================
- * DHB gates count wallet balances and stakes across Base and BNB. Other tokens
- * use their own contract, chain and decimals. Delegated badges are not holdings.
+ * Token gates count the in-app balance and stake plus older on-chain holdings
+ * across Base and BNB, the same sum the server checks. Other tokens use their
+ * own contract, chain and decimals. Delegated badges are not holdings.
  *
- * Falling short used to end at a line of red text. When the gate is DHB it now
- * turns into the same top-up step PPV uses, so the missing DHB can be bought out
- * of whatever is already in the wallet without leaving the sheet.
+ * Falling short turns into the same top-up step PPV uses, which shows the gap
+ * and where to buy the missing Tokens.
  *
  * Bundle note: this renders inside eager feed cards, so nothing here may
  * statically import the wallet stack (scripts/check-entry-bundle.mjs fails the
@@ -88,11 +88,6 @@ export function VerifyUnlockButton({
         }
         return;
       }
-      const [{ getERC20Balance }, { isAutoSwapSupported }] = await Promise.all([
-        import('@/lib/contracts/aa-utils'),
-        import('@/lib/contracts/uniswap-swap'),
-      ]);
-
       const gateToken = tokenAddress || getChainConfig(chainId as ChainId).dhbToken;
       if (!gateToken) {
         setMessage(_copy("copy.98cb227936d7", { defaultValue: "This post does not say which token it is gated on." }));
@@ -107,13 +102,22 @@ export function VerifyUnlockButton({
         const staked = ownedDhbHoldings((account.balanceData ?? []).map(row => ({ ...row, walletBalance: 0 })));
         balance = staked;
         if (balance < requiredAmount) {
+          const { getMyAppTokens } = await import('@/lib/api/dehub/app-tokens');
+          const inApp = await getMyAppTokens();
+          balance += Number(inApp.balance) + Number(inApp.staked || 0);
+        }
+        if (balance < requiredAmount) {
+          const { getERC20Balance } = await import('@/lib/contracts/aa-utils');
           const liquid = await Promise.all(DHB_HOLDINGS_TOKENS.map(token =>
             getERC20Balance(token.address, walletAddress, token.chainId as ChainId),
           ));
           balance += liquid.reduce((sum, value) => sum + Number(fromWei(value, 18)), 0);
         }
       } else {
-        const { getERC20Metadata } = await import('@/lib/wallet/tokens');
+        const [{ getERC20Balance }, { getERC20Metadata }] = await Promise.all([
+          import('@/lib/contracts/aa-utils'),
+          import('@/lib/wallet/tokens'),
+        ]);
         const [balanceWei, metadata] = await Promise.all([
           getERC20Balance(gateToken, walletAddress, chainId as ChainId),
           getERC20Metadata(gateToken, chainId as ChainId),
@@ -130,6 +134,7 @@ export function VerifyUnlockButton({
       // Only DHB can be bought from inside the sheet — the swap routes are
       // DHB's. A gate on someone else's token still gets the honest numbers.
       if (isDhb) {
+        const { isAutoSwapSupported } = await import('@/lib/contracts/uniswap-swap');
         setShortfall({
           needDhb: requiredAmount - balance,
           balanceDhb: balance,

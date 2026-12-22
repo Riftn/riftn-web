@@ -16703,6 +16703,10 @@
     "reminderLater": "Pas maintenant"
   },
   "copy": {
+    "3e06692d4a86": "Quitter le salon audio ?",
+    "d189c278dc02": "Vous laissez votre place d'intervenant. Pour reparler, levez la main et attendez l'hôte.",
+    "3f84a1d2d692": "Annuler le salon audio",
+    "fdce5da2cec2": "Le garder",
     "eaa20eb0c2e7": "Reconnexion à la scène…",
     "4c5e15d0a7c0": "Vous êtes de retour sur la scène",
     "2aa5f8816f35": "Connexion à la scène perdue",
@@ -24160,6 +24164,7 @@
     "kindDeposit": "Dépôt",
     "kindAdjust": "Ajustement par Riftn",
     "kindReward": "Récompense de nœud de stockage",
+    "kindEarned": "Gagné sur Riftn",
     "sendTitle": "Envoyer des jetons",
     "to": "À",
     "toPlaceholder": "@nom ou adresse 0x",

@@ -373,7 +373,7 @@ export const NAV_KEYWORDS: Record<string, string[]> = {
   Arcade: [
     'games', 'game', 'play', 'gaming', 'play to earn', 'p2e', 'arcade', 'fun', 'mini games', 'minigames', 'bored',
     "king's gambit", 'chess', 'claude of duty', 'fps', 'shooter', 'jungle trail',
-    'street slayer', 'beat em up', 'fighting', 'trenchstar', 'chartopia', 'trading floor', 'faultline',
+    'street slayer', 'beat em up', 'fighting', 'trenchstar', 'chartopia', 'trading floor', 'faultline', 'tide crown',
   ],
   Glossary: ['terms', 'definitions', 'dictionary', 'jargon', 'meaning', 'what is', 'acronyms', 'abbreviations', 'words', 'explain'],
   'Compare Riftn': ['comparison', 'compare', 'vs', 'versus', 'alternative', 'alternatives', 'why riftn', 'difference', 'youtube', 'twitter', 'kick', 'twitch', 'facebook', 'instagram', 'tiktok', 'rumble', 'mastodon', 'bluesky', 'farcaster'],
@@ -413,6 +413,7 @@ export const NAV_KEYWORDS: Record<string, string[]> = {
   'Jungle Trail': ['walk', 'rainforest', 'jungle', 'exploration', 'first person', 'nature'],
   'Street Slayer': ['beat em up', 'brawler', 'fighting', 'fighter', 'side scroller', 'arcade fighter'],
   Faultline: ['crystal', 'crystals', 'puzzle', 'falling blocks', 'match four', 'chain reaction', 'puyo'],
+  'Tide Crown': ['strategy', 'hex', 'island', 'turn based', 'civilization', 'cities', 'kingdom'],
   Chartopia: ['trenchstar', 'trading floor', 'trading', 'charts', 'markets', 'binance', 'dexscreener', 'trenches', 'vr'],
 };
 
@@ -509,6 +510,7 @@ export const SEARCH_ONLY_ITEMS: readonly NavItem[] = [
   { icon: Gamepad2, label: "Street Slayer", path: '/arcade/street-slayer' },
   { icon: Gamepad2, label: "Chartopia", path: '/arcade/trenchstar' },
   { icon: Gamepad2, label: "Faultline", path: '/arcade/faultline' },
+  { icon: Gamepad2, label: "Tide Crown", path: '/arcade/tide-crown' },
 ];
 
 // ---------------------------------------------------------------------------

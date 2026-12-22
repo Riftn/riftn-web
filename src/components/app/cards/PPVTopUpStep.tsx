@@ -9,6 +9,9 @@
  * Riftn Pay first and the Uniswap pool only if DPay cannot fill it (see
  * lib/tip-funding). No wallet page, no buy page, no second decision.
  *
+ * With in-app Tokens on, the balance is the in-app one and nothing on chain can
+ * top it up, so the step shows the gap and one button to the buy page.
+ *
  * Bundle note: this renders inside eager feed cards, so nothing here may
  * statically import the wallet stack. The picker is lazy and the funding code
  * is imported on use (scripts/check-entry-bundle.mjs fails the build otherwise).
@@ -28,6 +31,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { fundTipFromSource } from '@/lib/tip-funding-run';
 import type { TipFundingSource } from '@/lib/tip-funding';
 import type { PPVShortfall } from '@/hooks/use-ppv-payment';
+import { useAppTokensEnabled } from '@/hooks/use-app-tokens';
 
 const TipPayWith = lazy(() => import('@/components/app/tips/TipPayWith'));
 
@@ -48,10 +52,12 @@ export function PPVTopUpStep({ shortfall, formatCompact, onFunded, onCancel, onC
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { walletAddress } = useAuth();
+  const appTokens = useAppTokensEnabled();
   const [phase, setPhase] = useState<Phase>('checking');
   const [payWith, setPayWith] = useState<TipFundingSource | null>(null);
 
   useEffect(() => {
+    if (appTokens) return;
     let cancelled = false;
     // Funding lands DHB on Base; a post that settles elsewhere needs tokens there.
     if (!shortfall.canTopUpInApp || shortfall.chainId !== BASE_CHAIN_ID) {
@@ -66,7 +72,7 @@ export function PPVTopUpStep({ shortfall, formatCompact, onFunded, onCancel, onC
       .then(paused => { if (!cancelled) setPhase(paused ? 'paused' : 'ready'); })
       .catch(() => { if (!cancelled) setPhase('ready'); });
     return () => { cancelled = true; };
-  }, [shortfall]);
+  }, [shortfall, appTokens]);
 
   const handleTopUp = useCallback(async () => {
     if (!payWith || !walletAddress) return;
@@ -136,6 +142,16 @@ export function PPVTopUpStep({ shortfall, formatCompact, onFunded, onCancel, onC
         </div>
       </div>
 
+      {appTokens ? (
+        <div className="flex gap-3">
+          <Button variant="glass" className="flex-1" onClick={onCancel}>
+            {t('ppvTopUp.notNow', 'Not now')}
+          </Button>
+          <Button className="flex-1" onClick={() => goTo('/app/buy')}>
+            {t('badgeShowcase.buyTokens')}
+          </Button>
+        </div>
+      ) : (<>
       {phase === 'checking' && (
         <div className="flex items-center justify-center gap-2 py-3 text-sm text-zinc-400">
           <Loader2 className="w-4 h-4 animate-spin" />
@@ -203,6 +219,7 @@ export function PPVTopUpStep({ shortfall, formatCompact, onFunded, onCancel, onC
           </Button>
         </>
       )}
+      </>)}
     </div>
   );
 }

@@ -358,6 +358,11 @@ https://riftn.com/*
 /year/midnight-1.mp3
   Cache-Control: public, max-age=31536000, immutable
 
+/tide-crown-game/*
+  Access-Control-Allow-Origin: *
+  Cache-Control: public, max-age=0, must-revalidate
+  X-Robots-Tag: noindex
+
 /faultline-game/*
   Access-Control-Allow-Origin: *
   Cache-Control: public, max-age=0, must-revalidate

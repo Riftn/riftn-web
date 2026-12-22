@@ -16947,6 +16947,10 @@
     "reminderLater": "Niet nu"
   },
   "copy": {
+    "3e06692d4a86": "Audioruimte verlaten?",
+    "d189c278dc02": "Je geeft je sprekersplek op. Om weer te spreken steek je je hand op en wacht je op de host.",
+    "3f84a1d2d692": "Audioruimte annuleren",
+    "fdce5da2cec2": "Behouden",
     "eaa20eb0c2e7": "Opnieuw verbinden met de stage…",
     "4c5e15d0a7c0": "Je bent terug op de stage",
     "2aa5f8816f35": "Verbinding met de stage verbroken",
@@ -24404,6 +24408,7 @@
     "kindDeposit": "Storting",
     "kindAdjust": "Correctie door Riftn",
     "kindReward": "Beloning voor opslagnode",
+    "kindEarned": "Verdiend op Riftn",
     "sendTitle": "tokens versturen",
     "to": "Aan",
     "toPlaceholder": "@gebruikersnaam of 0x-adres",

@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>Tide Crown | Riftn Arcade</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1020px;padding:2%;background:#081d27;color:#fff4d6;font:16px system-ui}header,nav,footer{display:flex;align-items:center;justify-content:space-between;gap:6px}h1,h2{font: bold 32px Georgia;margin:8px 0}small{color:#90c7c7;letter-spacing:2px;font-size:11px}button,dialog{background:#163743;color:inherit;border:1px solid #39616a;border-radius:10px;padding:11px;font:bold 14px system-ui;cursor:pointer}button:enabled:hover{border-color:white;filter:brightness(1.2)}button:disabled{opacity:.55;cursor:default}nav{padding:14px 0;font-weight:bold}main{display:grid;grid-template-columns:1fr 285px;gap:14px}svg{width:100%;display:block;background:radial-gradient(#237883,#104356);border-radius:16px}g[role]{cursor:pointer}g[role]:hover polygon,g[role]:focus polygon{stroke:white;stroke-width:4}aside{padding:16px;background:#102e39;border-radius:16px;display:grid;gap:8px}aside button{text-align:left}b,h1{color:#ffda8b}i{color:#63ecd7;font-style:normal}em{color:#ff9583;font-style:normal}p{line-height:1.55;margin:5px 0;font-size:14px}footer{margin-top:12px}#end,.gold{background:#ffda8b;color:#142e36}dialog{max-width:min(420px,95vw);padding:24px;color:#fff4d6;cursor:auto}dialog::backdrop{background:#021018cc}#msg{padding:10px;color:#cbe4de} @media(max-width:760px){main{display:block}aside{grid-template-columns:1fr 1fr;padding:10px}aside div,aside small{grid-column:span 2}h1,h2{font-size:23px}nav,button,aside button{font-size:13px}header button{padding:8px}#msg{font-size:13px}footer{position:sticky;bottom:0;background:#081d27;padding:8px}}
+/* Riftn frame: the page itself never scrolls (the app's web view cannot), the middle does. */
+html,body{height:100%}body{height:100dvh;max-width:1200px;display:flex;flex-direction:column;padding:12px 16px}main{flex:0 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;align-content:start}header,nav,footer{flex:none}button{touch-action:manipulation}dialog{margin:auto}
+#leave[hidden]{display:none}footer{justify-content:flex-end;gap:16px}
+@media(min-width:761px){section{max-width:calc((100dvh - 250px)*1.4)}section{width:100%;margin:0 auto}}
+/* The host's own controls sit in this top strip on phones, and bottom left on a computer. */
+@media(max-width:1023px){body{padding-top:56px}#leave{position:fixed;top:10px;left:16px}}
+@media(max-width:760px){main{flex:1}footer{position:static;justify-content:space-between;padding:8px 0 0}aside button{min-height:44px}header button{min-height:40px}nav{padding:8px 0}}
+@media(max-width:1023px) and (hover:hover){.framed footer{padding-left:112px}}
+/* A phone on its side: the title moves up between the host's controls, the board sits beside the panel. */
+@media(max-height:500px) and (orientation:landscape){body{padding-top:8px}header{margin:0 116px 0 170px}header small{display:none}h1{font-size:20px;margin:0}nav{padding:4px 0}main{display:grid;flex:1}section{max-width:calc((100dvh - 130px)*1.4)}aside{grid-template-columns:1fr}aside div,aside small{grid-column:auto}footer{padding:6px 0 0}}
+</style>
+<header><div><small>BY @ARNOUD</small><h1>♛ Tide Crown</h1></div><div><button id=leave hidden onclick="leave()">Leave game</button> <button onclick="help()">Rules</button> <button onclick="resetGame()">New map</button></div></header>
+<nav id=stats></nav><main><section><svg viewBox="0 0 640 456" id=board></svg><p id=msg aria-live=polite></p></section><aside id=panel></aside></main><footer><span id=turn></span><button id=end onclick="advance()">End turn →</button></footer><dialog id=popup></dialog>
+<script>
+const $=id=>document.getElementById(id), types=['Meadow','Pines','Highlands','Ruins'], paints=['#abc867','#71aa75','#a6adb0','#d9b677'],tech=['Forestry','Writing','Engineering'];
+let s,sel,tiles=[];
+// Inside Riftn the game runs in a sandboxed frame with no storage of its own, so the page around it keeps the match.
+const framed=window.parent!==window,tell=m=>window.parent.postMessage(Object.assign({source:'tide-crown-game'},m),'*');
+let store=null,waiting=false;try{store=window.localStorage}catch{}
+function save(data){if(store)try{store.tideCrown1=data}catch{}else if(framed&&!waiting)tell({type:'save',data})}
+function leave(){tell({source:'tide-crown-game',type:'exit'})}
+for(let r=-3;r<=3;r++)for(let q=-4;q<=4;q++)if(Math.abs(q+r/2)<=4)tiles.push({q,r,x:320+68*(q+r/2),y:228+r*59})
+const near=(a,b)=>Math.max(Math.abs(a.q-b.q),Math.abs(a.r-b.r),Math.abs(a.q+a.r-b.q-b.r))===1;
+function start(){
+s={t:1,a:2,g:6,k:0,u:[],done:false,m:'Choose a dotted tile beside your turquoise capital to expand.',b:tiles.map(({q,r})=>({o:r===0&&Math.abs(q)===3?Math.sign(q):0,c:r===0&&Math.abs(q)===3,h:Math.floor(Math.random()*4)}))};sel=tiles.findIndex(p=>p.q===-2&&!p.r);s.b[sel].h=0;draw()}
+function frontier(i,o){return tiles.some((p,j)=>s.b[j].o===o&&near(p,tiles[i]))}
+function count(o,c=false){return s.b.filter(b=>b.o===o&&(!c||b.c)).length}
+function score(o){return count(o)+3*count(o,true)+(o===-1?s.u.length*3:0)}
+function income(){let g=1,k=0;for(let b of s.b)if(b.o===-1){g+=b.c?2:b.h===1?1+Number(s.u.includes(0)):0;k+=b.c?1:b.h===3?1+Number(s.u.includes(1)):0}return [g,k]}
+function cost(b){return b.o===1?(s.u.includes(2)?5:8):b.h===2?4:2}
+function pick(i){sel=i;draw()}
+function draw(){
+let [g,k]=income(),b=s.b[sel],own=b.o===-1,reach=frontier(sel,-1),price=own?7:cost(b);
+$('stats').innerHTML='<i>You '+score(-1)+'</i><em>Ember '+score(1)+'</em><b>Gold '+s.g+' (+'+g+')</b><span>Science '+s.k+' (+'+k+')</span>';
+let art='<defs><pattern id="sea" width="70" height="48" patternUnits="userSpaceOnUse"><path d="M7 15q6 5 12 0q6 5 12 0" fill="none" stroke="#8bdad8" opacity=".24"/></pattern></defs><rect width="640" height="456" fill="url(#sea)"/>';
+s.b.forEach((v,i)=>{
+let {x,y}=tiles[i],color=v.o===1?'#ff8065':'#43f5d6',active=frontier(i,-1)&&!v.o;
+let icon=['<path d="M-17 8l-3-7 6 4 3-10 1 11 6-4-4 7M7 2l-3-7 6 4 3-10 1 11 6-4-4 7" fill="#627f38"/>','<path fill="#235946" d="M-24 10l11-25 11 25M0 10l10-31 13 31"/><path fill="#114637" d="M-14 16L0-14 14 16"/>','<path fill="#526476" d="M-25 11L-6-18 14 11M0 11L12-9 25 11"/><path fill="white" d="M-15-4L-6-18 3-4-4-7-8-3Z"/>','<path stroke="#866340" stroke-width="6" d="M-12 10V-9H6M0-9V6M12 0V10M-19 12H19"/><path fill="#fff3b6" d="M11-19l3 6 6 3-6 2-3 6-2-6-6-2 6-3Z"/>'][v.h];
+if(v.c)icon='<path fill="#fff4cc" stroke="#283c40" stroke-width="2" d="M-19 15V-9H-9V0H-6V-17H6V0H9V-9H19V15Z"/><path fill="#263e48" d="M-4 15V5Q0 0 4 5V15"/><path fill="'+color+'" d="M0-17V-30L16-24Z"/>';
+art+='<g role="button" aria-label="'+(v.o===1?'Ember ':v.o?'Your ':'')+(v.c?'City':types[v.h])+' '+i+'" tabindex="0" onclick="pick('+i+')" onkeydown="if(event.keyCode===13)pick('+i+')" transform="translate('+x+' '+y+')"><polygon points="0,-37 32,-18 32,18 0,37 -32,18 -32,-18" fill="'+(v.c?'#29515a':paints[v.h])+'" stroke="'+(i===sel?'#fff5ab':v.o?color:active?'white':'#153f44')+'" stroke-width="'+(i===sel?5:v.o?4:2)+'" '+(active&&i!==sel?'stroke-dasharray="4 4"':'')+'/>'+icon+(v.o?'<circle cy="23" r="5" fill="'+color+'" stroke="#123"/>':'')+'</g>'
+});$('board').innerHTML=art;
+let button=(label,fn,ok)=>'<button onclick="'+fn+'" '+(ok&&s.a&&!s.done?'':'disabled')+'>'+label+'</button>';
+$('panel').innerHTML='<div><small>'+(own?'YOUR REALM':b.o?'EMBER REALM':'UNCLAIMED')+'</small><h2>'+(b.c?'City':types[b.h])+'</h2><p>'+(b.c?'Protected · 4 points': ['Gain 2 gold on settlement.','Produces gold each turn.','Costs 4 gold to settle.','Produces science each turn.'][b.h])+'</p></div>'+button(b.c?'City established':!own&&!reach?'Outside your borders':(own?'Found city':b.o?'Capture':'Settle')+' · '+price+' gold','act()',!b.c&&(own||reach)&&s.g>=price)+button('Trade · gain 3 gold','trade()',true)+'<small>RESEARCH · 3 POINTS EACH</small>'+tech.map((n,j)=>button(n+(s.u.includes(j)?' ✓':' · '+[4,5,7][j]+' science')+'<br>'+['+1 gold per pine tile','+1 science per ruin','Capture for 5 gold'][j],'learn('+j+')',!s.u.includes(j)&&s.k>=[4,5,7][j])).join('');
+$('turn').innerHTML='<b>Turn '+s.t+' / 15</b>　'+s.a+' actions left';$('msg').textContent=s.m;$('end').textContent=s.done?'Results':s.t===15?'Finish game':'End turn →';save(JSON.stringify({s,sel}))
+}
+function spend(m){s.a--;s.m=m+(s.a?'':' End your turn.');draw()}
+function act(){let b=s.b[sel];if(b.o===-1){b.c=true;s.g-=7;spend('City founded. Its income replaces the tile yield.')}else{s.g-=cost(b);if(!b.h&&!b.o)s.g+=2;b.o=-1;spend('Your borders have grown.')}}
+function trade(){s.g+=3;spend('Merchants delivered 3 gold.')}
+function learn(i){s.k-=[4,5,7][i];s.u.push(i);spend(tech[i]+' discovered.')}
+function advance(){
+if(s.done)return result();
+let [g,k]=income();s.g+=g;s.k+=k;
+let candidates=s.b.map((b,i)=>({b,i,w:Math.random()+Number(b.h===3)})).filter(({b,i})=>!b.o&&frontier(i,1)).sort((a,b)=>b.w-a.w);
+let v=candidates[0]?.b;if(v){v.o=1;v.c=s.t%3===0}
+s.m=v?'Ember '+(v.c?'founded a city.':'expanded.'):'Ember is surrounded.';
+if(s.t===15){s.done=true;s.a=0;draw();result()}else{s.t++;s.a=2;draw()}}
+function show(title,body,again=false){$('popup').innerHTML='<h2>'+title+'</h2><p>'+body+'</p><br><button onclick="$(\'popup\').close()">Back</button> '+(again?'<button class=gold onclick="$(\'popup\').close();start()">New map</button>':'');$('popup').showModal()}
+function result(){let d=score(-1)-score(1);show(d>0?'The crown is yours':d?'Ember wins':'Shared crown','You '+score(-1)+' · Ember '+score(1)+'<br>'+count(-1)+' territories, '+count(-1,true)+' cities and '+s.u.length+' discoveries.',true)}
+function resetGame(){show('Start over?','A new island will replace this match.',true)}
+function help(){show('Rule the island','Lead turquoise for 15 turns. Highest score wins after Ember’s final move.<br><br>Spend two actions each turn. Settle adjacent land, capture a coral tile, trade, research or turn your own land into a city. Cities cannot be captured.<br><br>Each tile scores 1. Cities add 3 and replace terrain income with 2 gold and 1 science. Discoveries add 3 each. Your treasury also earns 1 gold per turn.<br><br>Ember claims one free tile per turn and builds a city every third turn. Cut off its expansion to win.')}
+function restore(data){try{({s,sel}=JSON.parse(data));draw()}catch{start()}}
+if(framed){$('leave').hidden=false;document.documentElement.className='framed'}
+if(store||!framed){let data;try{data=store.tideCrown1}catch{}restore(data)}
+else{
+waiting=true;start();const fresh=s.m;
+addEventListener('message',e=>{
+if(!waiting||e.source!==window.parent||!e.data||e.data.source!=='arcade-save')return;
+waiting=false;if(e.data.data&&s.t===1&&s.a===2&&s.m===fresh)restore(e.data.data);else draw()});
+tell({type:'load'})}
+</script></html>

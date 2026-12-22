@@ -42,10 +42,7 @@ import Pause from "@/components/ui/cut-icons/pause";
 import { StageTranscriptDrawer } from './StageTranscriptDrawer';
 import { useMediaQuery } from '@/hooks/use-media-query';
 import { formatCount } from '@/lib/format-count';
-import {
-  AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
-  AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
-} from '@/components/ui/alert-dialog';
+import { useStageConfirm } from './StageConfirm';
 import { StageRecordingLanguage } from '../stages/StageRecordingLanguage';
 import { StageScreenShare } from './StageScreenShare';
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from '@/components/ui/drawer';
@@ -234,7 +231,7 @@ export function AudioSpacesModalBody() {
   // ─── Handlers ─────────────────────────────────────────────────────────────
 
   /** Ending a stage is one-way, so it is asked once, in the app's own dialog. */
-  const [endPrompt, setEndPrompt] = useState<{ text: string; run: () => void } | null>(null);
+  const { ask: askFirst, dialog: confirmDialog } = useStageConfirm('room');
 
   const handleMinimize = () => {
     closeModal();
@@ -277,17 +274,30 @@ export function AudioSpacesModalBody() {
    * one you could never connect to in the first place.
    */
   const handleEndFromList = (space: AudioSpace) => {
-    setEndPrompt({
+    askFirst({
+      title: t('stages.endStage'),
       text: _copy("copy.2996d70c40ce", { defaultValue: "End \"{{value1}}\"? It comes off the air for everyone.", value1: space.title }),
+      confirmLabel: t('stages.endStage'),
       run: () => { void endStageById(space.id); },
     });
   };
 
   const handleEndOrLeave = () => {
     if (myRole === 'host') {
-      setEndPrompt({
+      askFirst({
+        title: t('stages.endStage'),
         text: t('stages.endForEveryone'),
+        confirmLabel: t('stages.endStage'),
         run: () => { endSpace(); setView('browse'); },
+      });
+    } else if (myRole === 'speaker') {
+      // A speaker who leaves gives the seat up; a listener loses nothing and
+      // is never asked.
+      askFirst({
+        title: _copy("copy.3e06692d4a86", { defaultValue: "Leave the stage?" }),
+        text: _copy("copy.d189c278dc02", { defaultValue: "You give up your speaker seat. To speak again you raise your hand and wait for the host." }),
+        confirmLabel: t('stages.leaveStage'),
+        run: () => { leaveSpace(); setView('browse'); },
       });
     } else {
       leaveSpace();
@@ -661,31 +671,38 @@ export function AudioSpacesModalBody() {
                         {walletAddress && space.host_wallet_address &&
                           walletAddress.toLowerCase() === space.host_wallet_address.toLowerCase() && (
                           <button
-                            onClick={async (e) => {
+                            onClick={(e) => {
                               e.stopPropagation();
-                              if (!confirm(t('stages.deleteRecordingConfirm'))) return;
-                              if (playingStageId === space.id) {
-                                stopStageRecording();
-                              }
-                              if (walletAddress) {
-                                // Everything under the stage's folder — see
-                                // deleteStageRecordings. Finalising leaves the
-                                // original beside the indexed copy, and only
-                                // the copy was being removed.
-                                const { error } = await deleteStageRecordings(space.id, walletAddress);
-                                if (error) {
-                                  toast.error(t('stages.deleteRecordingFailed', 'Could not delete the recording'));
-                                  return;
-                                }
-                              }
-                              const { error: rowError } = await supabase.from('audio_spaces').delete().eq('id', space.id)
-                                .setHeader('x-wallet-address', (walletAddress || '').toLowerCase());
-                              if (rowError) {
-                                toast.error(t('stages.deleteStageFailed', 'Could not delete the stage'));
-                                return;
-                              }
-                              queryClient.invalidateQueries({ queryKey: ['past-stages'] });
-                              toast.success(t('stages.stageDeleted'));
+                              askFirst({
+                                title: t('stages.deleteRecordingConfirm'),
+                                confirmLabel: t('common.delete'),
+                                run: () => {
+                                  void (async () => {
+                                    if (playingStageId === space.id) {
+                                      stopStageRecording();
+                                    }
+                                    if (walletAddress) {
+                                      // Everything under the stage's folder — see
+                                      // deleteStageRecordings. Finalising leaves the
+                                      // original beside the indexed copy, and only
+                                      // the copy was being removed.
+                                      const { error } = await deleteStageRecordings(space.id, walletAddress);
+                                      if (error) {
+                                        toast.error(t('stages.deleteRecordingFailed', 'Could not delete the recording'));
+                                        return;
+                                      }
+                                    }
+                                    const { error: rowError } = await supabase.from('audio_spaces').delete().eq('id', space.id)
+                                      .setHeader('x-wallet-address', (walletAddress || '').toLowerCase());
+                                    if (rowError) {
+                                      toast.error(t('stages.deleteStageFailed', 'Could not delete the stage'));
+                                      return;
+                                    }
+                                    queryClient.invalidateQueries({ queryKey: ['past-stages'] });
+                                    toast.success(t('stages.stageDeleted'));
+                                  })();
+                                },
+                              });
                             }}
                             className="shrink-0 w-8 h-8 rounded-lg flex items-center justify-center text-white/30 hover:text-red-400 hover:bg-red-500/10 transition-all"
                             title={t('stages.deleteStage')}
@@ -1223,23 +1240,7 @@ export function AudioSpacesModalBody() {
           creatorName={currentSpace.host_username || undefined} tokenId="0" />
       )}
 
-      <AlertDialog open={!!endPrompt} onOpenChange={(open) => { if (!open) setEndPrompt(null); }}>
-        <AlertDialogContent className="z-[10000] border-white/10 bg-zinc-950/95 backdrop-blur-xl">
-          <AlertDialogHeader>
-            <AlertDialogTitle className="text-white">{t('stages.endStage')}</AlertDialogTitle>
-            <AlertDialogDescription className="text-zinc-400">{endPrompt?.text}</AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>{t('common.cancel')}</AlertDialogCancel>
-            <AlertDialogAction
-              onClick={() => { endPrompt?.run(); setEndPrompt(null); }}
-              className="bg-red-600 text-white hover:bg-red-500"
-            >
-              {t('stages.endStage')}
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      {confirmDialog}
 
       <StageTranscriptDrawer
         space={transcriptStage}

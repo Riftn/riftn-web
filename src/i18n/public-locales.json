@@ -1,5 +1,5 @@
 {
-  "version": "0882e064fada1481",
+  "version": "b55881d43bf8b3dc",
   "routes": {
     "/": [
       "ar",
@@ -170,6 +170,13 @@
       "tr"
     ],
     "/arcade/street-slayer": [
+      "ar",
+      "es",
+      "fr",
+      "nl",
+      "tr"
+    ],
+    "/arcade/tide-crown": [
       "ar",
       "es",
       "fr",

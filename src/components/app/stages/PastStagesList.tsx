@@ -54,6 +54,7 @@ import { myStagesKeys } from '@/hooks/use-my-stages';
 import stagesMicIcon from '@/assets/icons/stages-mic-icon.webp';
 import type { AudioSpace } from '@/types/audio-spaces.types';
 import { toast } from 'sonner';
+import { useStageConfirm } from '@/components/app/spaces/StageConfirm';
 import { profilePath } from '@/lib/profile-path';
 import { stageRoomStyle } from '@/lib/stage-room-colour';
 
@@ -150,9 +151,8 @@ export function PastStagesList({
     [navigate],
   );
 
-  const handleDelete = useCallback(
+  const deleteStage = useCallback(
     async (space: AudioSpace) => {
-      if (!confirm(t(space.recording_url ? 'stages.deleteRecordingConfirm' : 'stages.deleteStageConfirm'))) return;
       if (playingStageId === space.id) stopStageRecording();
       if (walletAddress) {
         // Everything under the stage's folder, not only the object the URL
@@ -186,6 +186,18 @@ export function PastStagesList({
     [playingStageId, walletAddress, queryClient, t],
   );
 
+  const { ask: askFirst, dialog: confirmDialog } = useStageConfirm();
+  const handleDelete = useCallback(
+    (space: AudioSpace) => {
+      askFirst({
+        title: t(space.recording_url ? 'stages.deleteRecordingConfirm' : 'stages.deleteStageConfirm'),
+        confirmLabel: t('common.delete'),
+        run: () => { void deleteStage(space); },
+      });
+    },
+    [askFirst, deleteStage, t],
+  );
+
   // Skeleton rows while the first load is in flight — without this the list
   // flashed the "No recorded stages yet" empty state before data arrived.
   if (isLoadingStages) {
@@ -213,6 +225,7 @@ export function PastStagesList({
 
   return (
     <>
+      {confirmDialog}
       <div className="space-y-2 sm:space-y-3">
         {pastStages.map((space) => {
           // Loaded and playing are different states now: a paused recording
