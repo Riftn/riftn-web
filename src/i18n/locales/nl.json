@@ -21,6 +21,7 @@
     "minutesShort": "{{minutes}} min",
     "hoursMinutes": "{{h}} u {{m}} min",
     "postTitle": "Je grootste post",
+    "postViews": "weergaven op je grootste post",
     "buildsPosted_one": "Je plaatste {{posted}} idee",
     "buildsPosted_other": "Je plaatste {{posted}} ideeën",
     "buildsTitle_one": "van je ideeën ging live",

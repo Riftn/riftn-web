@@ -21,6 +21,7 @@
     "minutesShort": "{{minutes}}m",
     "hoursMinutes": "{{h}}h {{m}}m",
     "postTitle": "Your biggest post",
+    "postViews": "views on your biggest post",
     "buildsPosted_one": "You posted {{posted}} idea",
     "buildsPosted_other": "You posted {{posted}} ideas",
     "buildsTitle_one": "of your ideas went live",

@@ -1,35 +1,56 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Check, Eye, MessageCircle } from 'lucide-react';
+import { Check, MessageCircle } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import Repeat2 from '@/components/ui/cut-icons/repost';
 import wordmark from '@/assets/riftn-wordmark-white.png';
-import { ThemedIcon } from '@/components/app/war/WarHudIcon';
 import { badgeImage } from '@/lib/staking-badges';
 import { formatCount } from '@/lib/format-count';
 import { MomentHeart } from '../moment-icons';
 import { useBadgeTierLabel } from '@/i18n/badge-tier-label';
-import type { ThemeIconKey } from '@/components/app/war/WarHudIcon';
 import { inviteText, prepareYearSlide, qrModules, yearStatLabel } from './year-card';
-import { hourName, spent, yearWords } from './year-words';
-import type { YearKind, YearSlide } from './year';
+import { hourName, spent, yearWords, yearLabels } from './year-words';
+import { artLoop, artStill, CUT_ART, PAGE_ART, warmYearArt, type YearArt } from './year-art';
+import { DIAL_HOURS, dialRays } from './year-shapes';
+import type { YearSlide } from './year';
 
-const KIND_ICONS: Record<YearKind, ThemeIconKey> = {
-  owl: 'pinned', builder: 'features', host: 'live', creator: 'images', regular: 'stages', supporter: 'trophy', explorer: 'search',
-};
-
-/** The bars from My week: grey, with the one that matters in the theme's colour. */
-function Bars({ values, labels, peak }: { values: number[]; labels: string[]; peak: number }) {
+/** The year as twelve windows onto one picture: the biggest month lit, the rest dimmed. */
+function Bars({ values, labels, peak, art }: { values: number[]; labels: string[]; peak: number; art: string }) {
   const max = Math.max(1, ...values);
+  const n = values.length;
   return (
-    <div data-year-bars role="presentation" style={{ '--n': values.length } as React.CSSProperties}>
+    <div data-year-bars role="presentation" style={{ '--n': n } as React.CSSProperties}>
       {values.map((v, i) => (
         <span key={i} data-peak={i === peak || undefined}>
-          <i style={{ height: `calc((100% - 24px) * ${Math.max(0.02, v / max)})`, animationDelay: `${i * 18}ms` }} />
+          <i style={{
+            height: `calc((100% - 24px) * ${Math.max(0.025, v / max)})`, animationDelay: `${120 + i * 40}ms`,
+            backgroundImage: `url(${art})`, backgroundSize: `${n * 100}% auto`, backgroundPosition: `${(i / (n - 1)) * 100}% 100%`,
+          }} />
           <small>{labels[i]}</small>
         </span>
       ))}
     </div>
   );
+}
+
+function Dial({ hours, peak, locale }: { hours: number[]; peak: number; locale: string }) {
+  return (
+    <svg data-year-dial viewBox="-200 -200 400 400" aria-hidden>
+      {dialRays(hours, peak).map((ray, h) => <path key={h} d={ray.d} data-peak={ray.peak || undefined} style={{ animationDelay: `${200 + h * 24}ms` }} />)}
+      {DIAL_HOURS.map(({ hour, x, y }) => <text key={hour} x={x} y={y} textAnchor="middle">{hourName(hour, locale)}</text>)}
+    </svg>
+  );
+}
+
+/** A full-page loop. The still is there from the first frame and stays for anyone who asks for less motion. */
+function Art({ art }: { art: YearArt }) {
+  const still = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  return still
+    ? <img data-year-art src={artStill(art)} alt="" aria-hidden draggable={false} />
+    : <video data-year-art src={artLoop(art)} poster={artStill(art)} autoPlay muted loop playsInline disablePictureInPicture aria-hidden />;
+}
+
+function Face({ src, ...rest }: { src: string | null } & React.HTMLAttributes<HTMLElement>) {
+  return src ? <img src={src} alt="" draggable={false} {...rest} /> : <i {...rest} />;
 }
 
 /** A number that runs up to where it lands, or a word drawn just as large. */
@@ -49,18 +70,17 @@ function Big({ value }: { value: number | string }) {
     return () => cancelAnimationFrame(frame);
   }, [target]);
   const text = typeof value === 'number' ? formatCount(n) : value;
-  const size = typeof value === 'number' || value.length <= 5 ? 'xl' : value.length <= 14 ? 'l' : 'm';
-  return <strong data-year-big={size} aria-label={typeof value === 'number' ? formatCount(value) : undefined}>{text}</strong>;
+  const whole = typeof value === 'number' ? formatCount(value) : value;
+  return <strong data-year-big style={{ '--len': [...whole].length } as React.CSSProperties} aria-label={typeof value === 'number' ? formatCount(value) : undefined}>{text}</strong>;
 }
 
-function Rows({ people }: { people: { name: string; avatar: string | null; value: React.ReactNode }[] }) {
-  return (
-    <div data-year-rows data-ranked>
-      {people.map((p, i) => (
-        <div key={i}><em>{i + 1}</em>{p.avatar ? <img src={p.avatar} alt="" draggable={false} /> : <i />}<b>{p.name}</b><span>{p.value}</span></div>
-      ))}
+/** Everyone after the first, smaller and in order. */
+function Rows({ people, from = 1 }: { people: { name: string; avatar: string | null; value: React.ReactNode }[]; from?: number }) {
+  return people.length ? (
+    <div data-year-rows>
+      {people.map((p, i) => <div key={i} style={{ animationDelay: `${160 + i * 60}ms` }}><em>{i + from}</em><Face src={p.avatar} /><b>{p.name}</b><span>{p.value}</span></div>)}
     </div>
-  );
+  ) : null;
 }
 
 /** A few numbers side by side. Zeros are left out. */
@@ -89,6 +109,7 @@ export function YearPage({ slide, name, face, year, onReady }: {
   const locale = i18n.language || 'en';
   const tierLabel = useBadgeTierLabel();
   useEffect(() => { onReady(); }, [slide, onReady]);
+  useEffect(warmYearArt, []);
   // Drawn once they settle on a page: a share sheet only opens right inside a tap.
   useEffect(() => {
     const id = window.setTimeout(() => void prepareYearSlide(slide, { t, locale, year, name, tier: tierLabel, face: face ?? null }), 500);
@@ -98,72 +119,119 @@ export function YearPage({ slide, name, face, year, onReady }: {
   const top = (values: number[]) => values.indexOf(Math.max(...values));
   const day = (at: string, options: Intl.DateTimeFormatOptions) => new Date(at).toLocaleDateString(locale, options);
   const words = yearWords(slide, { t, locale, year, name, tier: tierLabel });
-  const heading = (
+  const cut = (type: 'cover' | 'card' | 'likers') => ({ backgroundImage: `url(${artStill(CUT_ART[type]!)})` });
+  /** The words of the page, with the big one unless the page draws that itself. */
+  const heading = (withBig = true) => (
     <div data-year-words>
-      {words.big !== undefined && <Big value={words.big} />}
+      {withBig && words.big !== undefined && <Big value={words.big} />}
       <b>{words.title}</b>
       {words.detail && <span>{words.detail}</span>}
     </div>
   );
-  const label = {
-    likes: t('year.likes', { defaultValue: 'Likes' }), comments: t('year.comments', { defaultValue: 'Comments' }),
-    tips: t('year.tips', { defaultValue: 'Tips' }), lives: t('year.lives', { defaultValue: 'Lives' }),
-    followers: t('year.newFollowers', { defaultValue: 'New followers' }), onAir: t('year.onAir', { defaultValue: 'On air' }), longest: t('year.longest', { defaultValue: 'Longest' }),
-  };
+  const label = yearLabels(t);
   const page = () => {
     switch (slide.type) {
-      case 'cover': {
-        // A full wall of twelve, else four, else one, else just their face.
-        const wall = slide.pictures.length >= 12 ? 12 : slide.pictures.length >= 4 ? 4 : slide.pictures.length ? 1 : 0;
+      case 'cover': return (
+        <>
+          <strong data-year-digits aria-hidden style={cut('cover')}><span>{year.slice(0, 2)}</span><span>{year.slice(2)}</span></strong>
+          {heading(false)}
+        </>
+      );
+      case 'hours': return <>{heading()}<Bars values={slide.months} labels={months} peak={top(slide.months)} art={artStill('silk')} /></>;
+      case 'clock': return (
+        <>
+          <div data-year-sun><Dial hours={slide.hours} peak={slide.peak} locale={locale} /><strong>{words.big}</strong></div>
+          {heading(false)}
+        </>
+      );
+      case 'streak': return (
+        <>
+          {heading()}
+          <div data-year-days aria-hidden>{Array.from({ length: Math.min(slide.days, 60) }, (_, i) => <i key={i} style={{ animationDelay: `${i * 18}ms` }} />)}</div>
+          <p data-year-pair><b>{formatCount(slide.active)}</b><small>{t('year.daysActive', { defaultValue: 'Days on Riftn' })}</small></p>
+        </>
+      );
+      case 'people': {
+        const [first, ...rest] = slide.people;
         return (
           <>
-            {wall > 0 && <div data-year-grid={wall}>{slide.pictures.slice(0, wall).map(src => <img key={src} src={src} alt="" draggable={false} />)}</div>}
-            {!wall && face && <img data-year-portrait src={face} alt="" draggable={false} />}
-            {heading}
+            {heading()}
+            <Face src={first.avatar} data-year-lead />
+            <div data-year-first><strong style={{ '--len': [...first.name].length } as React.CSSProperties}>{first.name}</strong><b>{spent(first.minutes, t)}</b></div>
+            {rest.length > 0 && (
+              <div data-year-tiles style={{ '--n': Math.max(rest.length, 3) } as React.CSSProperties}>
+                {rest.map((p, i) => <div key={i} style={{ animationDelay: `${160 + i * 60}ms` }}><Face src={p.avatar} /><b>{p.name}</b><small>{spent(p.minutes, t)}</small></div>)}
+              </div>
+            )}
           </>
         );
       }
-      case 'hours': return <>{heading}<Bars values={slide.months} labels={months} peak={top(slide.months)} /></>;
-      case 'clock': return <>{heading}<Bars values={slide.hours} labels={slide.hours.map((_, h) => (h % 6 === 0 ? hourName(h, locale) : ''))} peak={slide.peak} /></>;
-      case 'streak': return <>{heading}<Totals items={[[slide.active, t('year.daysActive', { defaultValue: 'Days on Riftn' })]]} /></>;
-      case 'people': return <>{heading}<Rows people={slide.people.map(p => ({ ...p, value: spent(p.minutes, t) }))} /></>;
-      case 'likers': return <>{heading}<Rows people={slide.people.map(p => ({ ...p, value: <><MomentHeart className="size-[16px]" filled />{formatCount(p.likes)}</> }))} /></>;
-      case 'friends': return <>{heading}<Rows people={slide.people.map(p => ({ ...p, value: <><MessageCircle className="size-[16px]" />{formatCount(p.messages)}</> }))} /></>;
-      case 'stayed': return <>{heading}{slide.title && <p data-year-note>{slide.title}</p>}</>;
-      case 'hosted': return <>{heading}<Totals items={[[slide.lives, label.lives], [spent(slide.minutes, t), label.onAir], [spent(slide.longest, t), label.longest]]} /></>;
-      case 'reach': return <>{heading}<Totals items={[[slide.likes, label.likes], [slide.comments, label.comments], [slide.followers, label.followers]]} /></>;
+      case 'stayed': return (
+        <>
+          <div data-year-core><Face src={slide.avatar} /></div>
+          {heading()}
+          {slide.title && <p data-year-note>{slide.title}</p>}
+        </>
+      );
+      case 'hosted': return <>{heading()}<Totals items={[[slide.lives, label.lives], [spent(slide.minutes, t), label.onAir], [spent(slide.longest, t), label.longest]]} /></>;
+      case 'reach': return <>{heading()}<Totals items={[[slide.views ? slide.likes : 0, label.likes], [slide.comments, label.comments], [slide.followers, label.followers]]} /></>;
       case 'fan': return (
         <>
-          {slide.avatar && <img data-year-portrait src={slide.avatar} alt="" draggable={false} />}
-          {heading}
+          <Face src={slide.avatar} data-year-hero />
+          {heading()}
           <Totals items={[[slide.likes, label.likes], [slide.comments, label.comments], [slide.lives, label.lives], [slide.tips, label.tips]]} />
         </>
       );
+      case 'likers': {
+        const most = Math.max(1, ...slide.people.map(p => p.likes));
+        return (
+          <>
+            {heading()}
+            <div data-year-race>
+              {slide.people.map((p, i) => (
+                <div key={i}>
+                  <i style={{ width: `calc(64px + (100% - 64px) * ${(p.likes / most).toFixed(3)})`, animationDelay: `${i * 90}ms`, ...cut('likers') }}><Face src={p.avatar} /></i>
+                  <p><b>{p.name}</b><span><MomentHeart className="size-[14px]" filled />{formatCount(p.likes)}</span></p>
+                </div>
+              ))}
+            </div>
+          </>
+        );
+      }
+      case 'friends': {
+        const [first, ...rest] = slide.people;
+        return (
+          <>
+            {heading()}
+            <div data-year-duo><Face src={face ?? null} /><Face src={first.avatar} /></div>
+            <div data-year-first><strong style={{ '--len': [...first.name].length } as React.CSSProperties}>{first.name}</strong><b><MessageCircle className="size-[18px]" />{formatCount(first.messages)}</b></div>
+            <Rows from={2} people={rest.map(p => ({ ...p, value: <><MessageCircle className="size-[16px]" />{formatCount(p.messages)}</> }))} />
+          </>
+        );
+      }
       case 'post': return (
         <>
           {slide.picture && <img data-year-whole src={slide.picture} alt="" draggable={false} />}
-          {heading}
+          {heading()}
           <div data-year-counts>
-            <span><MomentHeart className="size-[18px]" filled />{formatCount(slide.likes)}</span>
-            <span><MessageCircle className="size-[18px]" />{formatCount(slide.comments)}</span>
-            <span><Repeat2 className="size-[18px]" />{formatCount(slide.reposts)}</span>
-            <span><Eye className="size-[18px]" />{formatCount(slide.views)}</span>
+            <span><MomentHeart className="size-[20px]" filled />{formatCount(slide.likes)}</span>
+            <span><MessageCircle className="size-[20px]" />{formatCount(slide.comments)}</span>
+            <span><Repeat2 className="size-[20px]" />{formatCount(slide.reposts)}</span>
           </div>
         </>
       );
       case 'builds': return (
         <>
-          <ThemedIcon icon="features" data-year-icon />
-          {heading}
-          <div data-year-rows>
-            {slide.ideas.map((idea, i) => <div key={i}>{idea.live && <Check className="size-[18px]" aria-hidden />}<b>{idea.title}</b><span>{day(idea.at, { month: 'short' })}</span></div>)}
+          {heading()}
+          <div data-year-rows data-plain>
+            {slide.ideas.map((idea, i) => <div key={i} style={{ animationDelay: `${160 + i * 60}ms` }}>{idea.live && <Check className="size-[18px]" aria-hidden />}<b>{idea.title}</b><span>{day(idea.at, { month: 'short' })}</span></div>)}
           </div>
         </>
       );
       case 'badge': return (
         <>
           <img data-year-badge src={badgeImage(slide.steps[slide.steps.length - 1].tier) ?? undefined} alt="" draggable={false} />
-          {heading}
+          {heading()}
           {slide.steps.length > 1 && (
             <div data-year-steps>
               {slide.steps.map(s => <span key={s.tier}><img src={badgeImage(s.tier) ?? undefined} alt="" draggable={false} /><b>{tierLabel(s.tier)}</b>
@@ -174,30 +242,30 @@ export function YearPage({ slide, name, face, year, onReady }: {
       );
       case 'games': return (
         <>
-          {heading}
-          <div data-year-rows data-covers>
-            {slide.games.map(g => <div key={g.name}><img src={g.cover} alt="" draggable={false} /><b>{g.name}</b>
-              <span>{t('year.best', { score: g.best, defaultValue: 'Best {{score}}' })}</span></div>)}
+          {heading()}
+          <div data-year-games>
+            {slide.games.map(g => <div key={g.name}><img src={g.cover} alt="" draggable={false} /><p><b>{g.name}</b>
+              <span>{t('year.best', { score: g.best, defaultValue: 'Best {{score}}' })}</span></p></div>)}
           </div>
         </>
       );
       case 'tips': return (
         <>
-          {heading}
+          {heading()}
           <Totals items={[[slide.sent, t('year.tokensSent', { defaultValue: 'Tokens sent' })], [slide.earned, t('year.tokensEarned', { defaultValue: 'Tokens earned' })]]} />
-          {slide.sent > 0 && <Bars values={slide.months} labels={months} peak={top(slide.months)} />}
+          {slide.sent > 0 && <Bars values={slide.months} labels={months} peak={top(slide.months)} art={artStill('silk')} />}
         </>
       );
-      case 'kind': return <><ThemedIcon icon={KIND_ICONS[slide.kind]} data-year-icon />{heading}</>;
+      case 'kind': return heading();
       case 'card':
         return (
           <div data-year-card>
             <div data-year-card-art>
-              {slide.picture ? <img src={slide.picture} alt="" draggable={false} /> : <i />}
-              <img src={wordmark} alt="Riftn" draggable={false} /><span>{year}</span>
+              <img src={wordmark} alt="Riftn" draggable={false} />
+              <strong aria-label={year} style={cut('card')}>{year}</strong>
             </div>
             <div data-year-card-who>
-              {face ? <img src={face} alt="" draggable={false} /> : <i />}
+              <Face src={face ?? null} />
               <b>{name}</b>{slide.tier && <img data-tier src={badgeImage(slide.tier) ?? undefined} alt={tierLabel(slide.tier)} draggable={false} />}
             </div>
             {slide.stats.length > 0 && (
@@ -212,10 +280,12 @@ export function YearPage({ slide, name, face, year, onReady }: {
     }
   };
 
-  const back = slide.type === 'post' ? slide.picture : slide.back;
+  const art = PAGE_ART[slide.type];
+  const soft = slide.type === 'fan' ? slide.avatar : null;
   return (
     <div data-sv-activity data-activity-kind="year" data-year-page={slide.type}>
-      {back && <img key={back} {...(slide.type === 'post' ? { 'data-sv-activity-blur': '' } : { 'data-year-back': '' })} src={back} alt="" aria-hidden draggable={false} />}
+      {art && <Art key={art} art={art} />}
+      {soft && <img key={soft} data-sv-activity-blur src={soft} alt="" aria-hidden draggable={false} />}
       <div key={slide.type} data-sv-activity-body>{page()}</div>
     </div>
   );
