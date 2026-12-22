@@ -303,7 +303,19 @@
     font-size: 14px;
     line-height: 20px;
   }
-  [data-immersive-desktop] .fvl-channel { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  /* The name keeps its badge beside it, in greys so it stays as quiet as the line. */
+  [data-immersive-desktop] .fvl-byline {
+    display: flex;
+    align-items: baseline;
+    gap: 5px;
+    min-width: 0;
+    font-size: 14px;
+    line-height: 20px;
+  }
+  [data-immersive-desktop] .fvl-badge { flex: none; line-height: 1; filter: grayscale(1) brightness(1.5); }
+  html[data-system-tone='light'] [data-immersive-desktop] .fvl-badge { filter: grayscale(1); }
+  [data-immersive-desktop] .fvl-badge:empty { display: none; }
+  [data-immersive-desktop] .fvl-channel { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   [data-immersive-desktop] a.fvl-channel:hover { color: var(--im-ink); }
   [data-immersive-desktop] .fvl-more { color: var(--im-ink); border-radius: 50%; }
 
@@ -340,7 +352,7 @@
   [data-immersive-watch] .fvl-thumb { border-radius: 8px; }
   [data-immersive-watch] .fvl-more { width: 24px; margin-right: 0; }
   [data-immersive-watch] .fvl-title { font-size: 14px; line-height: 19px; }
-  [data-immersive-watch] :is(.fvl-channel, .fvl-meta) { font-size: 12px; line-height: 17px; }
+  [data-immersive-watch] :is(.fvl-byline, .fvl-channel, .fvl-meta) { font-size: 12px; line-height: 17px; }
   [data-immersive-watch] .fvl-poster-text { font-size: 12px; -webkit-line-clamp: 2; }
 }
 

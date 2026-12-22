@@ -563,6 +563,8 @@ export interface ShortVideo extends BaseFeedItem {
   reelPost?: ReelPost;
   imageUrls?: string[];
   soundtrackUrl?: string;
+  /** An audio post: `soundtrackUrl` is the post itself and `imageUrls` its cover. */
+  audioPost?: boolean;
   soundtrackTitle?: string;
   soundtrackCreator?: string;
   /** Readable URL: /app/post/<articleSlug>. */

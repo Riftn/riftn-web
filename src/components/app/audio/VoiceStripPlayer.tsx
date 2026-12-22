@@ -104,10 +104,17 @@ export const VoiceStripPlayer = memo(function VoiceStripPlayer({ src, duration: 
     const Ctx = typeof window !== 'undefined' ? (window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext) : undefined;
     if (!Ctx || typeof fetch !== 'function') return;
     let ctx: AudioContext | null = null;
-    try { ctx = new Ctx(); } catch { return; }
+    let decoder: BaseAudioContext;
+    try {
+      // Bars need no fidelity. Decoding at 8 kHz keeps a five minute note at a
+      // few megabytes instead of a hundred.
+      decoder = typeof OfflineAudioContext === 'function' ? new OfflineAudioContext(1, 1, 8000) : (ctx = new Ctx());
+    } catch {
+      try { decoder = ctx = new Ctx(); } catch { return; }
+    }
     fetch(src)
       .then((r) => r.arrayBuffer())
-      .then((buf) => ctx!.decodeAudioData(buf))
+      .then((buf) => decoder.decodeAudioData(buf))
       .then((decoded) => {
         if (cancelled) return;
         setPeaks(peaksOf(decoded, BAR_COUNT));

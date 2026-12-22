@@ -11882,6 +11882,8 @@
     "unlike": "Je n'aime plus"
   },
   "audioPost": {
+    "back15": "Reculer de 15 secondes",
+    "forward15": "Avancer de 15 secondes",
     "popOut": "Sortez — continuez à écouter pendant que vous naviguez",
     "closeCornerPlayer": "Fermez le lecteur de coin",
     "cornerPlayer": "Lecture audio après lecture",

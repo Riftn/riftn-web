@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { toReelShort } from '@/lib/profile-reel';
-import { asViewerSlide, mapToShortVideo, matureVideoForReveal, videoItemToShort } from '@/lib/short-video';
+import { asViewerSlide, mapToShortVideo, matureSlideForReveal, videoItemToShort } from '@/lib/short-video';
 
 const post = { tokenId: 42, postType: 'short', videoUrl: 'https://example.org/video.mp4', imageUrl: 'https://example.org/poster.jpg' };
 
@@ -10,7 +10,7 @@ describe('mature posts in Shorts', () => {
     for (const short of [asViewerSlide(mapToShortVideo(row, 0)), toReelShort(row, 0)]) {
       expect(short).toMatchObject({ id: '42', reelPost: { kind: 'mature' }, videoUrl: '', thumbnail: '', gated: paid });
       expect(short?.hlsUrl).toBeUndefined();
-      expect(matureVideoForReveal(short!)?.videoUrl).toBe(paid ? undefined : post.videoUrl);
+      expect(matureSlideForReveal(short!)?.videoUrl).toBe(paid ? undefined : post.videoUrl);
     }
   });
 
@@ -22,15 +22,16 @@ describe('mature posts in Shorts', () => {
 });
 
 it.each([
-  { postType: 'feed-images' }, { postType: 'live' }, { isBlocked: true }, { blockedYou: true },
+  { postType: 'live' }, { isBlocked: true }, { blockedYou: true },
   { isHidden: true }, { isLocked: true }, { is_ppv: true }, { plansDetails: [{}] },
   { streamInfo: { isPayPerView: true } }, { streamInfo: { isAddBounty: true } },
   { streamInfo: { isLockContent: true, lockContentAmount: 1 } },
   { visibility: 'followers' }, { visibility: 'direct' }, { transcodingStatus: 'pending' },
-  { transcodingStatus: 'failed' }, { spoilerText: 'Another warning' },
+  { transcodingStatus: 'failed' },
+  { postType: 'feed-images', streamInfo: { isPayPerView: true } }, { postType: 'feed-simple', isLocked: true },
 ])('keeps restricted mature posts out of inline playback: %j', flags => {
   const slide = toReelShort({ ...post, contentRating: 'mature', ...flags }, 0)!;
-  expect(matureVideoForReveal(slide)).toBeUndefined();
+  expect(matureSlideForReveal(slide)).toBeUndefined();
 });
 
 it('keeps a seeded video covered until reveal and never restores a paid seed', () => {
@@ -40,6 +41,28 @@ it('keeps a seeded video covered until reveal and never restores a paid seed', (
   } as const;
   const slide = asViewerSlide(videoItemToShort(seed));
   expect(slide.videoUrl).toBe('');
-  expect(matureVideoForReveal(slide)?.videoUrl).toBe(post.videoUrl);
-  expect(matureVideoForReveal(asViewerSlide(videoItemToShort({ ...seed, isPPV: true })))).toBeUndefined();
+  expect(matureSlideForReveal(slide)?.videoUrl).toBe(post.videoUrl);
+  expect(matureSlideForReveal(asViewerSlide(videoItemToShort({ ...seed, isPPV: true })))).toBeUndefined();
+});
+
+it('opens mature photos, words and warned videos in place, covered until then', () => {
+  const reveal = (flags: object) => {
+    const slide = toReelShort({ ...post, contentRating: 'mature', ...flags }, 0)!;
+    expect(slide).toMatchObject({ reelPost: { kind: 'mature' }, videoUrl: '', thumbnail: '' });
+    expect(slide.imageUrls).toBeUndefined();
+    return matureSlideForReveal(slide);
+  };
+  expect(reveal({ postType: 'feed-images' })).toMatchObject({ contentRating: 'mature', reelPost: { kind: 'photo' } });
+  expect(reveal({ postType: 'feed-simple', description: 'Words' })).toMatchObject({ reelPost: { kind: 'text', text: 'Words' } });
+  expect(reveal({ spoilerText: 'Blood' })?.videoUrl).toBe(post.videoUrl);
+});
+
+it('plays an audio post full screen behind its cover, and never a paid one', () => {
+  const song = { tokenId: 7, postType: 'feed-audio', audioUrl: 'feed-audio/7-audio.mp3', description: 'New single', minterAvatarUrl: 'avatars/a.jpg' };
+  const slide = toReelShort(song, 0)!;
+  expect(slide).toMatchObject({ audioPost: true, description: 'New single', videoUrl: '' });
+  expect(slide.soundtrackUrl).toMatch(/^https:.*7-audio\.mp3$/);
+  expect(slide.imageUrls).toHaveLength(1);
+  expect(slide.reelPost).toBeUndefined();
+  expect(toReelShort({ ...song, isLocked: true }, 0)?.reelPost?.kind).toBe('locked');
 });

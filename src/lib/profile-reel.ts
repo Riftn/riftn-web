@@ -13,7 +13,7 @@
  */
 
 import type { ShortVideo, ReelPost } from '@/types/feed.types';
-import { asViewerSlide, mapToShortVideo } from '@/lib/short-video';
+import { asViewerSlide, isOpenRow, keepMatureSlide, mapToShortVideo } from '@/lib/short-video';
 import { buildFeedImageUrls } from '@/lib/media-url';
 import { isBrainrotPlayable } from '@/lib/brainrot-feed';
 import { extractReplayUrl } from '@/lib/live-replay';
@@ -62,7 +62,16 @@ export function toReelShort(row: Row, index: number, bgId?: string | null): Shor
   const text = String(row.description || '').replace(/\[soundtrack:[^\]]*\]/g, '').trim();
   const title = String(row.name || row.title || '').trim();
 
-  if (base.contentRating === 'mature') return asViewerSlide(base);
+  if (base.contentRating === 'mature') {
+    const cover = asViewerSlide(base);
+    // Photos, words and articles open in place too, as the slide they would
+    // have been. Videos are kept by asViewerSlide.
+    if (!isReelVideo(row) && row.postType !== 'live' && !base.gated && isOpenRow(row)) {
+      const open = toReelShort({ ...row, contentRating: undefined }, index, bgId);
+      if (open) keepMatureSlide(cover, { ...open, contentRating: 'mature' });
+    }
+    return cover;
+  }
   if (isReelVideo(row)) {
     if (isBrainrotPlayable(row)) return base;
     const reelPost: ReelPost = { kind: 'locked', cover: base.thumbnail || undefined };
@@ -111,6 +120,14 @@ export function toReelShort(row: Row, index: number, bgId?: string | null): Shor
       };
     }
     return { ...base, thumbnail: images[0], videoUrl: '', hlsUrl: undefined, reelPost: { kind: 'photo', images } };
+  }
+
+  // An audio post plays full screen like a video, behind its cover (or its
+  // creator's picture): see ShortsAudioStage.
+  const audio = row.postType === 'audio' || row.postType === 'feed-audio' ? row.audioUrl || row.videoUrl || row.media_url : undefined;
+  if (audio) {
+    const cover = imagesOf(row)[0] || base.avatar || '/brand/riftn-icon-white.svg';
+    return { ...base, title, description: text, audioPost: true, soundtrackUrl: getMediaUrl(audio) || audio, imageUrls: [cover], thumbnail: cover, videoUrl: '', hlsUrl: undefined, transcodingStatus: undefined };
   }
 
   // Text post: the words are the slide, so the caption under it stays empty.

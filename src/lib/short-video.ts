@@ -40,13 +40,30 @@ export function isVideoSlide(short?: ShortVideo | null): boolean {
 
 // Profile reels arrive already covered. Keep the original out of serialized
 // slides, posters and preloaders, and never reconstruct it from a token ID.
-const matureVideos = new WeakMap<ShortVideo, ShortVideo>();
+const matureSlides = new WeakMap<ShortVideo, ShortVideo>();
 
-export function matureVideoForReveal(slide: ShortVideo): ShortVideo | undefined {
-  const video = matureVideos.get(slide);
-  if (video && video.id === slide.id && video.contentRating === 'mature'
-    && !video.spoilerText?.trim() && (!video.transcodingStatus || video.transcodingStatus === 'done')
-    && !slide.gated && !video.gated && isVideoSlide(video)) return video;
+export function matureSlideForReveal(slide: ShortVideo): ShortVideo | undefined {
+  const open = matureSlides.get(slide);
+  if (!open || open.id !== slide.id || open.contentRating !== 'mature' || slide.gated || open.gated) return;
+  if (isVideoSlide(open)) return !open.transcodingStatus || open.transcodingStatus === 'done' ? open : undefined;
+  const kind = open.reelPost?.kind;
+  if (kind ? kind !== 'locked' && kind !== 'mature' : !!open.imageUrls?.length) return open;
+}
+
+/** What "Show post" puts in place of this cover. */
+export function keepMatureSlide(cover: ShortVideo, open: ShortVideo) {
+  matureSlides.set(cover, open);
+}
+
+/** A row anyone can see: not paid, held, subscriber-only, hidden, blocked or on air. */
+export function isOpenRow(nft: any): boolean {
+  const info = nft.streamInfo ?? nft.stream?.streamInfo;
+  return !!(nft.tokenId || nft.id || nft.token_id)
+    && !nft.isPPV && !nft.isW2E && !nft.subscriberPlans?.length
+    && !nft.isBlocked && !nft.blockedYou && !nft.isHidden && !nft.isDeleted && !nft.isRemoved
+    && !nft.isLocked && !nft.is_ppv && !nft.is_w2e && !nft.plans?.length && !nft.plansDetails?.length
+    && !nft.streamKey && !info?.isLive && !info?.isPayPerView && !info?.isAddBounty
+    && !(info?.isLockContent && Number(info.lockAmount ?? info.lockContentAmount) > 0);
 }
 
 /** Cover mature media before any viewer player, poster or preloader receives it. */
@@ -63,8 +80,8 @@ export function asViewerSlide(short: ShortVideo): ShortVideo {
     soundtrackUrl: undefined,
     duetOf: undefined,
   };
-  const video = matureVideoForReveal(short);
-  if (video) matureVideos.set(cover, video);
+  const open = matureSlideForReveal(short);
+  if (open) matureSlides.set(cover, open);
   return cover;
 }
 
@@ -139,15 +156,9 @@ export function mapToShortVideo(nft: any, index: number): ShortVideo & { duratio
   } as ShortVideo & { durationSeconds: number; uploadedAgo: string; handle: string };
 
   // Only the original feed row has the post type and all access flags.
-  const info = nft.streamInfo ?? nft.stream?.streamInfo;
-  if (short.contentRating === 'mature' && !!(nft.tokenId || nft.id || nft.token_id)
-    && (nft.postType === 'short' || nft.postType === 'video' || (!nft.postType && (nft.videoUrl || nft.videoExt)))
-    && !short.gated && !nft.isPPV && !nft.isW2E && !nft.subscriberPlans?.length
-    && !nft.isBlocked && !nft.blockedYou && !nft.isHidden && !nft.isDeleted && !nft.isRemoved
-    && !nft.isLocked && !nft.is_ppv && !nft.is_w2e && !nft.plans?.length && !nft.plansDetails?.length
-    && !nft.streamKey && !info?.isLive && !info?.isPayPerView && !info?.isAddBounty
-    && !(info?.isLockContent && Number(info.lockAmount ?? info.lockContentAmount) > 0)) {
-    matureVideos.set(short, short);
+  if (short.contentRating === 'mature' && !short.gated && isOpenRow(nft)
+    && (nft.postType === 'short' || nft.postType === 'video' || (!nft.postType && (nft.videoUrl || nft.videoExt)) || !!short.imageUrls?.length)) {
+    matureSlides.set(short, short);
   }
   return short;
 }
@@ -199,7 +210,7 @@ export function videoItemToShort(video: VideoItem): ShortVideo {
   };
   if (video.contentRating === 'mature' && video.id && !short.gated && !video.isW2E
     && !video.isLocked && !video.isLivePost && !video.isAudio && !video.isAd) {
-    matureVideos.set(short, short);
+    matureSlides.set(short, short);
   }
   return short;
 }

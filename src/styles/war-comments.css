@@ -354,6 +354,11 @@ html[data-theme='war'] [data-comments-section] [data-comment-recording] button {
   letter-spacing: 0.08em;
 }
 
+/* Stop is a white key on every theme; its square stays ink, not HUD teal. */
+html[data-theme='war'] [data-comment-recording] button[data-keep-white]:not(#_):not(#_) :is(svg, svg *) {
+  color: rgb(var(--war-void)) !important;
+}
+
 /* Search field. Same well, same armed rail, so the panel's two inputs read as
    one control family. */
 html[data-theme='war'] [data-comments-section] [data-comment-search] {

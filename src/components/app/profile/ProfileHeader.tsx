@@ -48,6 +48,7 @@ import {
   DrawerTrigger,
 } from '@/components/ui/drawer';
 import { cn } from '@/lib/utils';
+import { useImmersiveDesktop } from '@/lib/feed-view-mode';
 import { PROFILE_BADGE_SIZE } from '@/lib/badge-poster-bounds';
 import { buildAvatarCdnFallbackUrl, cdnImageSrcSet } from '@/lib/media-url';
 import { BadgeIcon } from '@/components/app/BadgeIcon';
@@ -71,6 +72,7 @@ import { LiveRipple } from '@/components/app/LiveRipple';
 import { MomentFace, useFaceMoment } from '@/components/app/stories/MomentFace';
 import { viewerShareUrl } from '@/lib/share-url';
 import { trackShare } from '@/lib/analytics';
+import './immersive-profile.css';
 
 import { formatCount } from '@/lib/format-count';
 import { usesRoundProfileAvatar } from '@/lib/theme-light';
@@ -234,6 +236,10 @@ export function ProfileHeader({
   }, [expanded, theme]);
   useEffect(() => setExpanded(false), [profile.walletAddress, theme]);
   const showDetails = !media || expanded;
+  // Immersive: phones hang the avatar over the banner's edge, desktop writes
+  // the whole identity on the banner. What "more" reveals opens under both.
+  const stage = theme === 'immersive';
+  const wideStage = !!useImmersiveDesktop() && stage;
   // The links pill sits in the card's bottom corner: on the mutuals row when
   // one shows, otherwise at the end of the Following/Followers line.
   const mutualFollowers = useMutualFollowers({ profileAddress: apiProfile?.walletAddress, enabled: !isViewingOwnProfile });
@@ -411,8 +417,152 @@ export function ProfileHeader({
     );
   })() : null;
 
+  const followingLink = (showFollowingList || isViewingOwnProfile) ? (
+    <button 
+      onClick={() => {
+        setFollowListType('following');
+        setFollowListDrawerOpen(true);
+      }}
+      className="hover:underline"
+    >
+      {profile.following != null ? (
+        <><span className="font-bold text-white">{formatCount(profile.following)}</span><span className="text-zinc-500 ml-1">{t('profile.following')}</span></>
+      ) : (
+        <Skeleton className="h-4 w-16 rounded bg-white/10" />
+      )}
+    </button>
+  ) : (
+    <div className="flex items-center">
+      {profile.following != null ? (
+        <><span className="font-bold text-white">{formatCount(profile.following)}</span><span className="text-zinc-500 ml-1">{t('profile.following')}</span></>
+      ) : (
+        <Skeleton className="h-4 w-16 rounded bg-white/10" />
+      )}
+    </div>
+  );
+  const followersLink = (showFollowersList || isViewingOwnProfile) ? (
+    <button 
+      onClick={() => {
+        setFollowListType('followers');
+        setFollowListDrawerOpen(true);
+      }}
+      className="hover:underline"
+    >
+      {profile.followers != null ? (
+        <><span className="font-bold text-white">{formatCount(profile.followers)}</span><span className="text-zinc-500 ml-1">{t('profile.followers')}</span></>
+      ) : (
+        <Skeleton className="h-4 w-16 rounded bg-white/10" />
+      )}
+    </button>
+  ) : (
+    <div className="flex items-center">
+      {profile.followers != null ? (
+        <><span className="font-bold text-white">{formatCount(profile.followers)}</span><span className="text-zinc-500 ml-1">{t('profile.followers')}</span></>
+      ) : (
+        <Skeleton className="h-4 w-16 rounded bg-white/10" />
+      )}
+    </div>
+  );
+  const aboutTop = (
+    <>
+      {/* The song under the bio: tap to play; may start by itself for visitors. */}
+      <ProfileSong customs={profile.customs as Record<string, unknown> | undefined} isOwn={!!isViewingOwnProfile} profileKey={profile.walletAddress} />
+      {/* What they're playing on Riftn right now, with Listen along. */}
+      <ListeningCard address={profile.walletAddress} isOwn={!!isViewingOwnProfile} customs={profile.customs as Record<string, unknown> | undefined} />
+
+      <ProfileFieldsList fields={profile.profileFields} />
+      {/* Where they work: company logos, tap for every job and its dates. */}
+      <ProfileExperience experience={profile.experience} />
+      {localTime && (
+        <p className="mt-1 text-sm text-zinc-400" title={String(profile.customs?.publicTimeZone)}>
+          {localTimeLine(t as never, localTime, profile.customs?.publicTimeZone)}
+        </p>
+      )}
+
+      {/* Pinned Communities */}
+      {profile.walletAddress && (
+        <PinnedCommunities
+          walletAddress={profile.walletAddress}
+          isOwnProfile={!!isViewingOwnProfile}
+        featuredId={featuredCommunity?.id}
+          pickerOpen={pinPickerOpen}
+          onPickerOpenChange={setPinPickerOpen}
+          moreOpen={pinMoreOpen}
+          onMoreOpenChange={setPinMoreOpen}
+        />
+      )}
+    </>
+  );
+  const aboutBottom = (
+    <>
+      {/* Under the counts: the joined date, bio translate and the social links. */}
+      <div data-profile-joined-row className="flex flex-wrap items-center gap-x-3 gap-y-2 mt-2 text-zinc-500 text-sm">
+        {!(colourful && (!hideFollowerCounts || isViewingOwnProfile)) && <JoinedInfo date={profile.joinedDate} />}
+        {hasTranslatableText(profile.bio) && !isViewingOwnProfile && (
+          <BioTranslateButton
+            bio={profile.bio}
+            isTranslated={!!translatedBio}
+            onTranslated={(t) => setTranslatedBio(t)}
+            onShowOriginal={() => setTranslatedBio(null)}
+          />
+        )}
+        {linksOnCountsRow && (
+          <ProfileLinksPill customs={profile.customs} githubLogin={profile.githubLogin} fields={profile.profileFields} className="shrink-0" />
+        )}
+      </div>
+
+      {/* The bottom row: mutual followers on the left, the creator's
+          social icons tucked into the right-hand corner. The icons
+          take this row whenever mutuals show, or the counts line is hidden. Each side
+          carries its own top margin, so an empty row takes no space. */}
+      <div className="flex items-center gap-3">
+        <div className="min-w-0 flex-1">
+          {!isViewingOwnProfile && (
+            <MutualFollowers profileAddress={apiProfile?.walletAddress} />
+          )}
+        </div>
+        {!linksOnCountsRow && (
+          <ProfileLinksPill customs={profile.customs} githubLogin={profile.githubLogin} fields={profile.profileFields} className="shrink-0 mt-2" />
+        )}
+      </div>
+
+      {/* Badge Museum: the rarest earned medals under the counts, only
+          when the owner has switched it on in Settings (off by default). */}
+      {profile.walletAddress && <BadgeMuseumPanel address={profile.walletAddress} />}
+
+      {isViewingOwnProfile && profile.walletAddress && <MomentArchive key={profile.walletAddress} profileAddress={profile.walletAddress} />}
+
+      {/* The streamer ladder. Renders nothing for a profile that has
+          never ended a stream, so a non-streamer's page is unchanged. */}
+      {isViewingOwnProfile && (
+        <StreamerLevelCard address={profile.walletAddress} className="mt-4" />
+      )}
+
+      {/* The creator's stream pet. Nothing for someone without one. */}
+      {profile.walletAddress && (
+        <Suspense fallback={null}>
+          <ProfilePetCard address={profile.walletAddress} own={!!isViewingOwnProfile} className="mt-4" />
+        </Suspense>
+      )}
+    </>
+  );
+  const bio = profile.bio && (
+    <TranslatableText publicContent text={translatedBio || profile.bio} as="p"
+      className={cn("profile-summary-bio mt-3 text-white/90 text-base leading-6",
+        stage && !expanded ? (wideStage ? 'line-clamp-1' : 'line-clamp-2')
+          : theme === 'scroller' && !expanded ? 'line-clamp-3' : 'block')} />
+  );
+  const expandButton = (
+    <button type="button" data-profile-expand aria-expanded={expanded} onClick={toggleDetails}>
+      {expanded ? t('copy.4fdd3b6201a2', { defaultValue: 'less' }) : t('copy.187897ce0afc', { defaultValue: 'more' })}
+      <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden>
+        <path d={expanded ? 'm2 8 4-4 4 4' : 'm2 4 4 4 4-4'} stroke="currentColor" fill="none" strokeWidth="1.5" />
+      </svg>
+    </button>
+  );
+
   return (
-    <div ref={header} data-profile-header data-media-profile={media ? theme : undefined} data-profile-art={featuredCommunity ? true : undefined} data-keep-dark={featuredCommunity ? true : undefined} className="rounded-xl border border-white/[0.12] bg-white/[0.03] backdrop-blur-[24px] overflow-hidden relative">
+    <div ref={header} data-profile-header data-media-profile={media ? theme : undefined} data-profile-stage={wideStage ? '' : undefined} data-profile-art={featuredCommunity ? true : undefined} data-keep-dark={featuredCommunity ? true : undefined} className="rounded-xl border border-white/[0.12] bg-white/[0.03] backdrop-blur-[24px] overflow-hidden relative">
       {/* Cover Photo */}
       {(theme !== 'scroller' || expanded) && (isFetchingProfile && !profile.coverUrl ? (
         <Skeleton data-profile-cover className="aspect-[3/1] w-full bg-white/[0.06] rounded-none" />
@@ -427,7 +577,7 @@ export function ProfileHeader({
           <img
             src={coverSrc}
             srcSet={cdnImageSrcSet(profile.coverUrl, [480, 736, 1100, 1500])}
-            sizes="(min-width: 1024px) 700px, 100vw"
+            sizes={wideStage ? '(min-width: 1700px) 1500px, 82vw' : '(min-width: 1024px) 700px, 100vw'}
             alt={_copy("copy.fa8d84566676", { defaultValue: "Cover" })}
             className="w-full h-full object-cover"
             fetchPriority="high"
@@ -495,6 +645,7 @@ export function ProfileHeader({
                 <Button
                   variant="glass"
                   size="sm"
+                  data-profile-edit
                   className="rounded-xl gap-2"
                   onClick={() => navigate('/app/settings?highlight=display-name')}
                 >
@@ -673,93 +824,17 @@ export function ProfileHeader({
             </div>
           </div>
           
-          {showDetails && !colourful && walletButton}
+          {showDetails && !stage && !colourful && walletButton}
           
-          {profile.bio && (
-            <TranslatableText publicContent text={translatedBio || profile.bio} as="p"
-              className={cn("profile-summary-bio mt-3 text-white/90 text-base leading-6",
-                theme === 'scroller' && !expanded ? 'line-clamp-3' : 'block')} />
-          )}
-          {showDetails && <>
-          {/* The song under the bio: tap to play; may start by itself for visitors. */}
-          <ProfileSong customs={profile.customs as Record<string, unknown> | undefined} isOwn={!!isViewingOwnProfile} profileKey={profile.walletAddress} />
-          {/* What they're playing on Riftn right now, with Listen along. */}
-          <ListeningCard address={profile.walletAddress} isOwn={!!isViewingOwnProfile} customs={profile.customs as Record<string, unknown> | undefined} />
-
-          <ProfileFieldsList fields={profile.profileFields} />
-          {/* Where they work: company logos, tap for every job and its dates. */}
-          <ProfileExperience experience={profile.experience} />
-          {localTime && (
-            <p className="mt-1 text-sm text-zinc-400" title={String(profile.customs?.publicTimeZone)}>
-              {localTimeLine(t as never, localTime, profile.customs?.publicTimeZone)}
-            </p>
-          )}
-
-          {/* Pinned Communities */}
-          {profile.walletAddress && (
-            <PinnedCommunities
-              walletAddress={profile.walletAddress}
-              isOwnProfile={!!isViewingOwnProfile}
-            featuredId={featuredCommunity?.id}
-              pickerOpen={pinPickerOpen}
-              onPickerOpenChange={setPinPickerOpen}
-              moreOpen={pinMoreOpen}
-              onMoreOpenChange={setPinMoreOpen}
-            />
-          )}
-          </>}
+          {!stage && bio}
+          {showDetails && !stage && aboutTop}
           
           
 
           {/* Followers/Following */}
           {(!hideFollowerCounts || isViewingOwnProfile) ? (
             <div data-profile-counts className={cn("flex flex-wrap items-center gap-y-2 mt-3", colourful ? "gap-x-3" : "gap-x-4")}>
-              {(showFollowingList || isViewingOwnProfile) ? (
-                <button 
-                  onClick={() => {
-                    setFollowListType('following');
-                    setFollowListDrawerOpen(true);
-                  }}
-                  className="hover:underline"
-                >
-                  {profile.following != null ? (
-                    <><span className="font-bold text-white">{formatCount(profile.following)}</span><span className="text-zinc-500 ml-1">{t('profile.following')}</span></>
-                  ) : (
-                    <Skeleton className="h-4 w-16 rounded bg-white/10" />
-                  )}
-                </button>
-              ) : (
-                <div className="flex items-center">
-                  {profile.following != null ? (
-                    <><span className="font-bold text-white">{formatCount(profile.following)}</span><span className="text-zinc-500 ml-1">{t('profile.following')}</span></>
-                  ) : (
-                    <Skeleton className="h-4 w-16 rounded bg-white/10" />
-                  )}
-                </div>
-              )}
-              {(showFollowersList || isViewingOwnProfile) ? (
-                <button 
-                  onClick={() => {
-                    setFollowListType('followers');
-                    setFollowListDrawerOpen(true);
-                  }}
-                  className="hover:underline"
-                >
-                  {profile.followers != null ? (
-                    <><span className="font-bold text-white">{formatCount(profile.followers)}</span><span className="text-zinc-500 ml-1">{t('profile.followers')}</span></>
-                  ) : (
-                    <Skeleton className="h-4 w-16 rounded bg-white/10" />
-                  )}
-                </button>
-              ) : (
-                <div className="flex items-center">
-                  {profile.followers != null ? (
-                    <><span className="font-bold text-white">{formatCount(profile.followers)}</span><span className="text-zinc-500 ml-1">{t('profile.followers')}</span></>
-                  ) : (
-                    <Skeleton className="h-4 w-16 rounded bg-white/10" />
-                  )}
-                </div>
-              )}
+              {stage ? <>{followersLink}{followingLink}</> : <>{followingLink}{followersLink}</>}
               {/* Riftn followers plus the counts of the creator's linked
                   socials (verified, else entered in the app). Absent until
                   one carries a count. */}
@@ -775,67 +850,19 @@ export function ProfileHeader({
             </div>
           ) : null}
 
-          {media && (
-            <button type="button" data-profile-expand aria-expanded={expanded} onClick={toggleDetails}>
-              {expanded ? t('copy.4fdd3b6201a2', { defaultValue: 'less' }) : t('copy.187897ce0afc', { defaultValue: 'more' })}
-              <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden>
-                <path d={expanded ? 'm2 8 4-4 4 4' : 'm2 4 4 4 4-4'} stroke="currentColor" fill="none" strokeWidth="1.5" />
-              </svg>
-            </button>
-          )}
-          {showDetails && <>
-          {/* Under the counts: the joined date, bio translate and the social links. */}
-          <div data-profile-joined-row className="flex flex-wrap items-center gap-x-3 gap-y-2 mt-2 text-zinc-500 text-sm">
-            {!(colourful && (!hideFollowerCounts || isViewingOwnProfile)) && <JoinedInfo date={profile.joinedDate} />}
-            {hasTranslatableText(profile.bio) && !isViewingOwnProfile && (
-              <BioTranslateButton
-                bio={profile.bio}
-                isTranslated={!!translatedBio}
-                onTranslated={(t) => setTranslatedBio(t)}
-                onShowOriginal={() => setTranslatedBio(null)}
-              />
-            )}
-            {linksOnCountsRow && (
-              <ProfileLinksPill customs={profile.customs} githubLogin={profile.githubLogin} fields={profile.profileFields} className="shrink-0" />
-            )}
-          </div>
-
-          {/* The bottom row: mutual followers on the left, the creator's
-              social icons tucked into the right-hand corner. The icons
-              take this row whenever mutuals show, or the counts line is hidden. Each side
-              carries its own top margin, so an empty row takes no space. */}
-          <div className="flex items-center gap-3">
-            <div className="min-w-0 flex-1">
-              {!isViewingOwnProfile && (
-                <MutualFollowers profileAddress={apiProfile?.walletAddress} />
-              )}
-            </div>
-            {!linksOnCountsRow && (
-              <ProfileLinksPill customs={profile.customs} githubLogin={profile.githubLogin} fields={profile.profileFields} className="shrink-0 mt-2" />
-            )}
-          </div>
-
-          {/* Badge Museum: the rarest earned medals under the counts, only
-              when the owner has switched it on in Settings (off by default). */}
-          {profile.walletAddress && <BadgeMuseumPanel address={profile.walletAddress} />}
-
-          {isViewingOwnProfile && profile.walletAddress && <MomentArchive key={profile.walletAddress} profileAddress={profile.walletAddress} />}
-
-          {/* The streamer ladder. Renders nothing for a profile that has
-              never ended a stream, so a non-streamer's page is unchanged. */}
-          {isViewingOwnProfile && (
-            <StreamerLevelCard address={profile.walletAddress} className="mt-4" />
-          )}
-
-          {/* The creator's stream pet. Nothing for someone without one. */}
-          {profile.walletAddress && (
-            <Suspense fallback={null}>
-              <ProfilePetCard address={profile.walletAddress} own={!!isViewingOwnProfile} className="mt-4" />
-            </Suspense>
-          )}
-          </>}
+          {stage ? <div data-profile-bio-row>{!(wideStage && expanded) && bio}{expandButton}</div> : media && expandButton}
+          {showDetails && !stage && aboutBottom}
         </div>
       </div>
+
+      {stage && expanded && (
+        <div data-profile-more>
+          {wideStage && bio}
+          {!colourful && walletButton}
+          {aboutTop}
+          {aboutBottom}
+        </div>
+      )}
 
       {featuredCommunity && (
         <PinnedCommunityStrip

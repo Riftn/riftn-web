@@ -12067,6 +12067,8 @@
     "unlike": "Niet meer leuk"
   },
   "audioPost": {
+    "back15": "15 seconden terug",
+    "forward15": "15 seconden vooruit",
     "popOut": "Pop out — blijf luisteren terwijl je surft",
     "closeCornerPlayer": "Sluit de hoekspeler",
     "cornerPlayer": "Afspelen van audiopost",

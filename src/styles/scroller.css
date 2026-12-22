@@ -230,7 +230,9 @@ html[data-theme="scroller"] {
 }
 .scroller-head button { pointer-events: auto; position: relative; min-height: 44px; }
 .scroller-head > button { width: 44px; display: grid; place-items: center; }
-.scroller-mark { justify-self: center; filter: drop-shadow(0 1px 3px #0008); }
+.scroller-mark { justify-self: center; }
+/* The tabs' soft shadow, so the white icons hold on a white post. */
+.scroller-head > img, .scroller-head > button > :is(svg, img) { filter: drop-shadow(0 0 1px #0008) drop-shadow(0 1px 4px #000b); }
 .scroller-categories {
   grid-column: 1 / -1;
   display: flex;
@@ -270,16 +272,38 @@ html[data-system-tone='light'] .scroller-activity { background: rgb(255 255 255 
   padding: 0;
   white-space: nowrap;
 }
-.scroller-head.scroller-desktop-categories {
+.scroller-head.scroller-desktop-head {
   left: calc(50% + var(--menu-width, 0px) / 2);
   width: calc(100% - var(--menu-width, 0px));
-  font-size: 15px;
+  background: none;
+  text-shadow: none;
+  & > button { grid-column: 3; }
+  & > .scroller-activity { width: min(100%, 620px); justify-self: center; }
 }
-.scroller-desktop-categories :is(.scroller-categories, .scroller-activity) {
-  width: min(100%, 620px);
-  justify-self: center;
-  justify-content: safe center;
+/* Scroller Light on a wide screen: the page beside the slide is white, so the
+   tabs carry their own dark bar instead of fading the whole page. The rail
+   already shows the logo, so the bar takes its row and stays clear of the
+   slide's own buttons. */
+html[data-system-tone='light'] .scroller-desktop-categories {
+  padding-top: 4px;
+  background: none;
+  text-shadow: none;
+  & > button { color: #111114; }
+  & > .scroller-mark { display: none; }
+  & > .scroller-categories {
+    grid-area: 1 / 2;
+    align-self: start;
+    width: fit-content;
+    max-width: 100%;
+    margin-inline: 0;
+    padding-inline: 16px;
+    border-radius: 12px;
+    background: rgb(12 12 16 / 82%);
+    mask-image: none;
+    & > button { min-height: 34px; }
+  }
 }
+html[data-system-tone='light'] .scroller-desktop-head > button { color: #111114; }
 .scroller-live-entry > span {
   display: inline-flex !important;
   align-items: center;
@@ -607,7 +631,7 @@ html[data-theme="scroller"] .scroller-drawer {
   background: #151517; border-bottom: 1px solid #ffffff14; padding: 0 4px 0 12px; margin-bottom: 12px;
 }
 .scroller-drawer-head button { min-height: 48px; min-width: 44px; color: #b6b6bd; font-weight: 600; }
-.scroller-drawer-head [aria-pressed=true] { color: white; box-shadow: inset 0 -3px var(--scroller-accent); }
+.scroller-drawer-head [aria-pressed=true] { color: white; box-shadow: inset 0 -2px var(--scroller-accent); }
 .scroller-drawer-head button:last-child { display: grid; place-items: center; margin-inline-start: auto; }
 .scroller-drawer-head svg { width: 20px; height: 20px; }
 .scroller-options { display: grid; gap: 14px; padding: 0 4px 10px; }
@@ -686,7 +710,7 @@ html[data-theme="scroller"] {
     box-shadow: inset 0 -2px var(--scroller-accent);
   }
   & :is([data-kit-tabs], [data-comment-tabs], [data-menu-tabs], [data-chat-tabs]) :is([aria-selected="true"], [data-state="active"]) {
-    box-shadow: inset 0 -3px var(--scroller-accent);
+    box-shadow: inset 0 -2px var(--scroller-accent);
     font-weight: 650;
   }
   & :is([data-theme-page-surface], [role="dialog"], [data-main-panel]) :is(input, textarea, [contenteditable="true"]) {
@@ -735,8 +759,9 @@ html[data-theme="scroller"] :is([data-glass-page], [data-main-panel], [data-them
   & :is(input, textarea)::placeholder { color: #aaaab2; opacity: 1; }
   /* Settings' icon tabs already sit on the sliding tile: an underline on
      those rounded keys read as a shadow under the icon. */
-  & [role="tablist"]:not([data-settings-tabs]) [role="tab"][aria-selected="true"] {
+  & [role="tablist"]:not([data-settings-tabs], [data-chat-tabs]) [role="tab"][aria-selected="true"] {
     box-shadow: inset 0 -3px var(--scroller-accent-ink, var(--scroller-accent));
+    box-shadow: inset 0 -2px var(--scroller-accent-ink, var(--scroller-accent));
     font-weight: 650;
   }
 }
@@ -797,7 +822,7 @@ html[data-theme="scroller"] {
       &[aria-selected="true"] {
         color: hsl(var(--foreground));
         font-weight: 700;
-        box-shadow: inset 0 -3px var(--scroller-accent-ink, var(--scroller-accent));
+        box-shadow: inset 0 -2px var(--scroller-accent-ink, var(--scroller-accent));
       }
     }
   }
@@ -899,9 +924,11 @@ html[data-theme="scroller"][data-system-tone="light"]:not(#_):not(#_):not(#_):no
     box-shadow: inset 0 -2px var(--scroller-accent-ink);
   }
   & :is([data-kit-tabs], [data-comment-tabs], [data-menu-tabs], [data-chat-tabs], [role="tablist"]):not([data-settings-tabs]) :is([aria-selected="true"], [data-state="active"]) {
-    box-shadow: inset 0 -3px var(--scroller-accent-ink);
+    box-shadow: inset 0 -2px var(--scroller-accent-ink);
     color: var(--scroller-ink);
   }
+  /* The shared chat row draws its own line, as on dark Scroller. */
+  & [data-chat-tabs]:not([data-settings-tabs]) [data-chat-tab][aria-selected="true"] { box-shadow: none; }
   & :is(button, a, input:is([type="checkbox"], [type="radio"], [type="range"]), select, [role="tab"], [role="menuitem"]):focus-visible { outline-color: var(--scroller-accent-ink); }
   & :is([data-theme-page-surface], [role="dialog"], [data-main-panel]) :is(input, textarea, [contenteditable="true"]) { caret-color: var(--scroller-ink); }
   & :is([data-theme-overlay], [data-vaul-drawer], [data-glass-page], [data-main-panel], [data-theme-page-surface]) :is(input:not([type]), input[type="text"], input[type="search"], input[type="email"], textarea):not(.bg-transparent):not([data-on-media] *) {
@@ -974,7 +1001,7 @@ html[data-theme="scroller"][data-system-tone="light"]:not(#_):not(#_):not(#_):no
   & .scroller-drawer { background: #fff; color: var(--scroller-ink); border-color: var(--scroller-line); }
   & .scroller-drawer .scroller-drawer-head { background: #fff; border-bottom-color: var(--scroller-line); }
   & .scroller-drawer-head button { color: #55555d; }
-  & .scroller-drawer-head [aria-pressed=true] { color: var(--scroller-ink); box-shadow: inset 0 -3px var(--scroller-accent-ink); }
+  & .scroller-drawer-head [aria-pressed=true] { color: var(--scroller-ink); box-shadow: inset 0 -2px var(--scroller-accent-ink); }
   & :is(.scroller-options :is(button, a), .scroller-shortcuts button) { background: #f1f1f3; color: var(--scroller-ink); }
   & .scroller-options a { background: transparent; }
   & .scroller-options [aria-pressed=true] { background: var(--scroller-accent); color: var(--scroller-ink-on); }
@@ -1033,6 +1060,8 @@ html[data-theme="scroller"] {
 
 /* Sections, tabs and chips inside a page: scroller-pages.css. */
 html[data-theme="scroller"]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) {
+  /* Above the phone feed (60) and its bottom bar (61). */
+  & :is([data-scroller-drawer], [data-radix-dialog-overlay]:has(+ [data-scroller-drawer])) { z-index: 62; }
   & [data-scroller-drawer][data-theme-overlay] {
     background: hsl(var(--background)) !important;
     color: hsl(var(--foreground)) !important;

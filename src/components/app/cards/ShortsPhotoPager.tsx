@@ -16,7 +16,8 @@ export function ShortsPhotoPager({ images, galleryKey = '' }: { images: string[]
     if (galleryKey) rememberGalleryIndex(galleryKey, next);
     return next;
   });
-  return <div className="absolute inset-0 z-[3] overflow-hidden" data-shorts-photos
+  return <div className={`absolute inset-0 z-[3] overflow-hidden${images.length > 1 ? ' touch-none' : ''}`} data-shorts-photos
+    data-swipe-prev={index > 0 || undefined} data-swipe-next={index < images.length - 1 || undefined}
     tabIndex={images.length > 1 ? 0 : undefined} aria-label={t('feed.images')}
     onKeyDown={event => {
       if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;

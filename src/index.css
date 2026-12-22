@@ -7494,8 +7494,33 @@ html[data-theme='minimal'] [data-comment-composer-pin] {
   border-top-width: 0;
 }
 [data-comment-composer-pin] [data-comment-field] {
+  background: linear-gradient(rgb(255 255 255 / 0.07), rgb(255 255 255 / 0.07)),
+    color-mix(in srgb, var(--float-solid) 95%, transparent);
   backdrop-filter: var(--float-glass-blur);
-  -webkit-backdrop-filter: var(--float-glass-blur);
+}
+:is(html[data-theme='light'], html[data-system-tone='light']) [data-comment-composer-pin] [data-comment-field] {
+  background: color-mix(in srgb, var(--float-solid) 95%, transparent);
+}
+html:is([data-theme='system'], [data-theme='minimal']):not([data-system-tone='light']) [data-comment-composer-pin]::before {
+  background: rgb(0 0 0 / 0.97);
+}
+/* Comments fade out before they reach the box, so no cut-off line shows in
+   the gaps around it or behind the bottom nav. It has no edge of its own:
+   the mask fades it in. */
+[data-comment-composer-pin]::before {
+  content: '';
+  position: absolute;
+  inset: -12px 0 0;
+  z-index: -1;
+  pointer-events: none;
+  background: hsl(var(--background) / 0.97);
+  backdrop-filter: blur(14px);
+  mask-image: linear-gradient(to bottom, transparent, #000 24px);
+}
+@media (max-width: 1023.98px) {
+  html:not([data-nav-hidden='true']) [data-comment-composer-pin]:not(:focus-within)::before {
+    bottom: -4.125rem;
+  }
 }
 
 /* Your own 👍 / 👎 (ThumbIcon): a small nod once every 5 seconds. It tips up

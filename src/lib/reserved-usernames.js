@@ -119,6 +119,8 @@ export const RESERVED_LINK_SEGMENTS = new Set([
 export const WORKER_ASSET_ROUTES = [
   'assets', 'favicon.ico', 'og-image.png', 'og', 'skill.md',
   'docs-content', 'blog-content', 'version.json',
+  // The page the app draws tip gifts from (public/gift-show/index.html).
+  'gift-show',
 ];
 
 /**

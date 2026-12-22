@@ -24,6 +24,7 @@ import { useVerticalOptOuts } from '@/hooks/use-stream-overlay';
 import { interleaveLive, isVerticalFeedLive, liveToShort } from '@/lib/live-shorts';
 import { toReelShorts } from '@/lib/profile-reel';
 import { ShortsViewer } from '../cards/ShortsViewer';
+import { ScrollerLogoMenu } from '../profile/ScrollerProfileMenu';
 import { ScrollerSkeleton } from './ScrollerSkeleton';
 
 const types = [
@@ -56,6 +57,7 @@ export default function ScrollerFeed({ showFilters }: { showFilters?: boolean })
   const [menu, setMenu] = useState(false);
   const openMenu = useCallback(() => setMenu(true), []);
   const onClose = useCallback(() => setMenu(false), []);
+  const [logoMenu, setLogoMenu] = useState(false);
   useEffect(() => {
     const closeLive = () => setLiveOpen(false);
     window.addEventListener('home-refresh', closeLive);
@@ -135,20 +137,23 @@ export default function ScrollerFeed({ showFilters }: { showFilters?: boolean })
   const flick = useRef({ current, step: (to: number) => { const [next, type] = sourceAt(to); select(next, type); }, authed: isAuthenticated });
   flick.current = { current, step: (to: number) => { const [next, type] = sourceAt(to); select(next, type); }, authed: isAuthenticated };
   useEffect(() => {
-    let start: { x: number; y: number; at: number } | null = null;
+    let start: { x: number; y: number; at: number; next: boolean; prev: boolean } | null = null;
     const down = (e: TouchEvent) => {
       const target = e.target as Element | null;
       start = e.touches.length === 1 && target?.closest?.('[data-scroller-home] [data-shorts-pager]')
         && !target.closest('[data-no-swipe], [data-shorts-scrollable], [data-shorts-seek-slot], input, textarea, [role="slider"]')
-        ? { x: e.touches[0].clientX, y: e.touches[0].clientY, at: Date.now() } : null;
+        ? { x: e.touches[0].clientX, y: e.touches[0].clientY, at: Date.now(),
+          // Photos and audio looks turn first; the tabs only move past their ends.
+          next: !!target.closest('[data-swipe-next]'), prev: !!target.closest('[data-swipe-prev]') } : null;
     };
     const up = (e: TouchEvent) => {
       if (!start) return;
       const dx = e.changedTouches[0].clientX - start.x;
       const dy = e.changedTouches[0].clientY - start.y;
       const quick = Date.now() - start.at < 700;
+      const taken = dx < 0 ? start.next : start.prev;
       start = null;
-      if (!quick || Math.abs(dx) < 64 || Math.abs(dx) < Math.abs(dy) * 1.6) return;
+      if (!quick || taken || Math.abs(dx) < 64 || Math.abs(dx) < Math.abs(dy) * 1.6) return;
       const { current: at, step, authed } = flick.current;
       const to = at + (dx < 0 ? 1 : -1);
       if (to < (authed ? 0 : 1) || to > types.length - 1) return;
@@ -206,11 +211,22 @@ export default function ScrollerFeed({ showFilters }: { showFilters?: boolean })
       ))}
     </div>
   );
-  const topRows = (
-    <div className={mobile ? 'scroller-head' : 'scroller-head scroller-desktop-categories'}
+  // Wide screens have the side panel for sources, options and the logo, so
+  // only search sits over the feed there.
+  const topRows = !mobile ? (
+    <div className="scroller-head scroller-desktop-head" data-no-swipe data-shorts-scrollable onPointerDown={e => e.stopPropagation()}>
+      <button aria-label={t('nav.explore')} onClick={() => navigate('/app/explore')}><Search size={20} /></button>
+      {activity}
+    </div>
+  ) : (
+    <div className="scroller-head"
       data-no-swipe data-shorts-scrollable onPointerDown={e => e.stopPropagation()}>
       <button onClick={openMenu} aria-haspopup="dialog" aria-label={t('quickActions.title')}><Settings size={20} /></button>
-      <img className="scroller-mark" src="/brand/riftn-icon-white.svg" alt="Riftn" width={22} height={22} />
+      {mobile
+        ? <button className="scroller-mark" onClick={() => setLogoMenu(true)} aria-haspopup="dialog" aria-label={t('profileDrawer.profileMenu')}>
+          <img src="/brand/riftn-icon-white.svg" alt="" width={22} height={22} />
+        </button>
+        : <img className="scroller-mark" src="/brand/riftn-icon-white.svg" alt="Riftn" width={22} height={22} />}
       <button aria-label={t('nav.explore')} onClick={() => navigate('/app/explore')}><Search size={20} /></button>
       {categories}
       {activity}
@@ -239,6 +255,7 @@ export default function ScrollerFeed({ showFilters }: { showFilters?: boolean })
   // observer so For You can never appear under the Following label.
   return (<>
     {host && createPortal(header, host)}
+    <ScrollerLogoMenu open={logoMenu} onOpenChange={setLogoMenu} />
     <ScrollerSource key={String(following) + postType} header={host ? <HeaderSlot host={host} onPlaced={replace} /> : header}
       {...{ following, postType, select, menu, setMenu, openMenu, onClose, links }} />
   </>);

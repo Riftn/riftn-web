@@ -243,6 +243,7 @@ const barItemId = (item: MobileNavItem) => item.label === 'Compare Riftn'
 /** The bar's default order. */
 export const DEFAULT_BAR_IDS = BAR_ITEMS.map(barItemId);
 const EXPLORE_ID = liveNavId('nav.explore');
+const NOTIFICATIONS_ID = liveNavId('nav.notifications');
 const PROFILE_ID = liveNavId('nav.profile');
 
 /**
@@ -321,13 +322,14 @@ export function MobileBottomNav() {
   });
   const barOrder = useMemo(() => {
     if (media) {
-      const first = [liveNavId('nav.home'), EXPLORE_ID, CREATE_ID, liveNavId('nav.messages'), PROFILE_ID];
+      // Scroller has Explore at its top right, so the bar carries notifications.
+      const first = [liveNavId('nav.home'), scroller ? NOTIFICATIONS_ID : EXPLORE_ID, CREATE_ID, liveNavId('nav.messages'), PROFILE_ID];
       return [...first, ...liveBarOrder.filter(id => !first.includes(id))];
     }
     const out = [...liveBarOrder];
     out.splice(Math.min(CREATE_SLOT, out.length), 0, CREATE_ID);
     return out;
-  }, [liveBarOrder, media]);
+  }, [liveBarOrder, media, scroller]);
 
   const dmUnread = useTotalUnreadCount();
   const publicChatUnread = usePublicChatUnreadCount();
