@@ -2,11 +2,39 @@ import type { TFunction } from "i18next";
 
 export const RIFTN_ACCOUNT = "0x06da979225262715ed57449d0573329a1e685140";
 export type ActivityKind = "moment" | "stage" | "stream" | "lobby" | "scheduledStage" | "scheduledLive" | "replay" | "mint" | "event" | "post" | "year";
+/** Words and rings per kind, [on dark, on light]: Stage and Lobby sit far apart. */
 export const colors = {
-  moment: ["#ca9aff", "#7738ac"], stage: ["#66e3ce", "#006e61"], stream: ["#ff8282", "#b62c36"],
-  lobby: ["#ace480", "#407315"], scheduledStage: ["#92cdff", "#18649b"], scheduledLive: ["#92cdff", "#18649b"],
-  replay: ["#c59bff", "#7441ae"], mint: ["#f4c368", "#855600"], event: ["#ffad7e", "#964010"], post: ["#81ebbc", "#116744"], year: ["#ffffff", "#0e0e12"],
+  moment: ["#7db4ff", "#1254b8"], stage: ["#b79bff", "#5b21b6"], stream: ["#ff7385", "#b3142c"],
+  lobby: ["#4ade80", "#126b32"], scheduledStage: ["#b79bff", "#5b21b6"], scheduledLive: ["#ff7385", "#b3142c"],
+  replay: ["#c9ced8", "#4a505b"], mint: ["#ffd15c", "#7a5200"], event: ["#ffa24d", "#a34508"], post: ["#ffffff", "#111114"], year: ["#ffffff", "#0e0e12"],
 };
+
+/** The tag's fill and its ink: [fill on dark, ink on dark, fill on light, ink on light]. */
+const STAGE = ["#7c3aed", "#ffffff", "#6d28d9", "#ffffff"];
+const LIVE = ["#e0243f", "#ffffff", "#d31c37", "#ffffff"];
+export const tagFills = {
+  moment: ["#1d6ff0", "#ffffff", "#1463dc", "#ffffff"], stage: STAGE, stream: LIVE,
+  lobby: ["#1fc55b", "#0c0c10", "#127a37", "#ffffff"], scheduledStage: STAGE, scheduledLive: LIVE,
+  replay: ["#c9ced8", "#0c0c10", "#565c68", "#ffffff"], mint: ["#ffc21a", "#0c0c10", "#ffc21a", "#0c0c10"],
+  event: ["#ff8a1f", "#0c0c10", "#c2540a", "#ffffff"], post: ["#ffffff", "#0c0c10", "#111114", "#ffffff"], year: ["#ffffff", "#0c0c10", "#111114", "#ffffff"],
+};
+
+/** Later or already over: a soft tag instead of a solid one. */
+export const isSoftTag = (kind: ActivityKind) => kind === "event" || kind === "replay" || kind.startsWith("scheduled");
+
+/** The word on the tag. */
+export const tagWord = (kind: ActivityKind, t: TFunction) =>
+  kind === "moment" ? t("stories.play.story", { defaultValue: "Story" }) : activityLabel(kind, t);
+
+/** Time left in one short unit: 2d, 1d, 24h, 59m, then seconds in the last minute. */
+export function timeLeft(at: string, now: number) {
+  const s = Math.max(0, Math.ceil((Date.parse(at) - now) / 1000));
+  if (!Number.isFinite(s)) return "";
+  if (s < 60) return s + "s";
+  if (s < 3600) return Math.floor(s / 60) + "m";
+  // Days hand over to hours at 24h, so it reads 1d, 24h, 23h.
+  return s < 90000 ? Math.floor(s / 3600) + "h" : Math.floor(s / 86400) + "d";
+}
 
 export function activityLabel(kind: ActivityKind, t: TFunction) {
   switch (kind) {
@@ -18,20 +46,22 @@ export function activityLabel(kind: ActivityKind, t: TFunction) {
     case "mint": return t("nftPro.kindMint", { defaultValue: "Mint" });
     case "event": return t("profile.gridCard.event", { defaultValue: "Event" });
     case "year": return t("year.label", { defaultValue: "Your year" });
-    case "post": return t("sidebar.post", { defaultValue: "Post" });
+    case "post": return t("welcome.topic.news", { defaultValue: "News" });
   }
 }
 
+const steps = [
+  [525600, "year", "y"], [43200, "month", "mo"], [10080, "week", "w"], [1440, "day", "d"], [60, "hour", "h"], [1, "minute", "m"],
+] as const;
+
+/** How long ago in one short unit: 59m, 2h, 3d, 1w, 1mo. */
 export function elapsed(at?: string | null) {
   const age = Math.floor((Date.now() - Date.parse(at || "")) / 60000);
   if (!Number.isFinite(age) || age < 0) return "";
-  if (typeof Intl.RelativeTimeFormat !== "function") {
-    return age < 60 ? age + "m" : age < 1440 ? Math.floor(age / 60) + "h" : Math.floor(age / 1440) + "d";
-  }
-  return new Intl.RelativeTimeFormat(undefined, { style: "narrow", numeric: "auto" }).format(
-    age < 60 ? -age : age < 1440 ? -Math.floor(age / 60) : -Math.floor(age / 1440),
-    age < 60 ? "minute" : age < 1440 ? "hour" : "day",
-  );
+  const [size, unit, short] = steps.find(step => age >= step[0]) ?? steps[5];
+  const n = Math.max(1, Math.floor(age / size));
+  if (typeof Intl.RelativeTimeFormat !== "function") return n + short;
+  return new Intl.RelativeTimeFormat(undefined, { style: "narrow" }).format(-n, unit);
 }
 
 export interface Extra {
