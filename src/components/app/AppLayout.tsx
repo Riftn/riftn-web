@@ -9,6 +9,8 @@ import { MobileHeader } from './navigation/MobileHeader';
 import { useAuth } from '@/contexts/AuthContext';
 import { MobileBottomNav } from '@/lib/bottom-nav-code';
 import '@/styles/nav-gold.css';
+import { PageIsland } from '@/components/app/page-kit/PageKit';
+import { scrollerPageKey, scrollerPageLayout, scrollerPageWidth } from '@/lib/scroller-pages';
 import { useImmersiveShellDesktop, useIsDesktopViewport } from '@/hooks/use-is-desktop';
 
 // The right rail (search, chat, trending, suggestions) renders only from lg up
@@ -284,7 +286,7 @@ const SidebarHost = React.memo(function SidebarHost() {
   const header = <MobileHeader isOpen={false} onOpenChange={setSidebarOpen}>{null}</MobileHeader>;
   if (phoneGuest && !desktop && !isAuthenticated && !sidebarOpen &&
       theme === 'system' && themeChoice !== 'colourful') return header;
-  const fallback = desktop
+  const fallback = desktop && theme === 'scroller' ? <div aria-hidden="true" className="scroller-menu-host" /> : desktop
     ? <div aria-hidden="true" className={isCollapsed ? 'w-[68px] shrink-0' : 'w-[231px] shrink-0'} />
     : header;
   return <Suspense fallback={fallback}><AppSidebar isOpen={sidebarOpen} onOpenChange={setSidebarOpen} /></Suspense>;
@@ -553,7 +555,9 @@ function AppLayoutContent({ children }: AppLayoutContentProps) {
   const tabletWidth = useWidthColumns(width => width >= 640 && width < 1024 ? 1 : 0);
   const tablet = React.useMemo(() => theme === 'immersive' && tabletWidth
     ? { mode: desktopMode, select: setDesktopMode } : null, [theme, tabletWidth, desktopMode]);
-  const feedWideShell = !!immersive || (!!tablet && onHomeFeed) || (feedWide && (isHomeFeedRoute(location.pathname) || showHomePagePersisted));
+  // Scroller draws every desktop page in the full window beside its own menu.
+  const scrollerShell = useImmersiveShellDesktop(theme === 'scroller');
+  const feedWideShell = !!immersive || scrollerShell || (!!tablet && onHomeFeed) || (feedWide && (isHomeFeedRoute(location.pathname) || showHomePagePersisted));
 
   const hideFeedRail = !!shortsEntry || isWideMainRoute || isBooksRoute || feedWideShell;
 
@@ -653,6 +657,9 @@ function AppLayoutContent({ children }: AppLayoutContentProps) {
         data-im-layout={destination?.layout}
         data-im-path={destination ? imPath.split('/')[1] : undefined}
         data-no-right-rail={hideFeedRail || undefined}
+        data-scroller-shell={scrollerShell && !isHomeFeedRoute(location.pathname) ? scrollerPageLayout(location.pathname) : undefined}
+        data-scroller-page={scrollerShell ? scrollerPageKey(location.pathname) : undefined}
+        data-scroller-width={scrollerShell ? scrollerPageWidth(location.pathname) : undefined}
         className="flex w-full relative min-h-screen mx-auto"
         style={{
           // Full-bleed width only where the mosaic uses it (home feed).
@@ -693,7 +700,9 @@ function AppLayoutContent({ children }: AppLayoutContentProps) {
               // underneath to supply the top pill, so render the shared feed nav
               // here (post variant) as their top chrome. Suppressed for the
               // from-feed overlay, which already shows the home pill above.
-              if (isPostRoute && !showHomePagePersisted) return <GlobalFeedNav postPage />;
+              if (isPostRoute && !showHomePagePersisted) return theme === 'scroller'
+                ? <PageIsland back title={_copy('scrollerMenu.post', { defaultValue: 'Post' })} className="scroller-post-heading" />
+                : <GlobalFeedNav postPage />;
               return null;
             })()}
 

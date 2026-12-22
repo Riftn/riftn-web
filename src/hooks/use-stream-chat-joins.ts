@@ -59,7 +59,7 @@ export function appendMoment(rows: StreamActivity[], event: StreamActivity): Str
       return rows.map(row => row === existing ? {
         ...row, anonymous, displayName, giftAmount: event.giftAmount,
         username: anonymous ? undefined : displayName || event.username || row.username,
-        address: anonymous ? '' : row.address, avatarUrl: anonymous ? undefined : row.avatarUrl,
+        address: anonymous ? '' : row.address, avatarUrl: anonymous ? undefined : row.avatarUrl || event.avatarUrl,
         message: event.message || row.message,
       } : row);
     }
@@ -127,7 +127,7 @@ export function useStreamChatJoins(streamId?: string, offline = false) {
         id: gift.transactionHash ? `gift:${gift.transactionHash}` : `gift:${streamId}:${++sequence}`,
         type: 'gift', address: gift.anonymous ? '' : gift.address || '',
         anonymous: gift.anonymous, displayName: gift.displayName,
-        username: gift.username,
+        username: gift.username, avatarUrl: gift.anonymous ? undefined : gift.avatarImageUrl,
         message: gift.message,
         giftAmount: gift.amount,
         giftCurrency: 'DHB',
@@ -161,7 +161,7 @@ export function useStreamChatJoins(streamId?: string, offline = false) {
         const sender = tipSender(event.user, undefined, event);
         push({
           id: `gift:${event.transactionHash}`, type: 'gift', address: sender.anonymous ? '' : event.address,
-          ...sender, message: event.message,
+          ...sender, avatarUrl: sender.anonymous ? undefined : event.user?.avatarImageUrl, message: event.message,
           giftAmount: event.paidAmount, giftCurrency: 'DHB', timestamp: new Date().toISOString(),
         });
         return;

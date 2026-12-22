@@ -27939,5 +27939,13 @@
     "readArticle": "Leer artículo",
     "openPost": "Abrir publicación",
     "openToUnlock": "Abrir para desbloquear"
+  },
+  "scrollerMenu": {
+    "more": "Más",
+    "live": "En vivo",
+    "getTokens": "Conseguir tokens",
+    "getApp": "Descargar app",
+    "followingAccounts": "Cuentas que sigues",
+    "post": "Publicación"
   }
 }

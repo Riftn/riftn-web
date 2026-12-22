@@ -21,7 +21,7 @@
  */
 const loaders: Record<string, () => Promise<unknown>> = {
   immersive: () => import('@/styles/immersive.css'),
-  scroller: () => import('@/styles/scroller.css'),
+  scroller: () => Promise.all([import('@/styles/scroller.css'), import('@/styles/scroller-pages.css')]),
   glass: () => import('@/styles/glass.css'),
   war: () => import('@/styles/war.css'),
   osaka: () => import('@/styles/osaka.css'),

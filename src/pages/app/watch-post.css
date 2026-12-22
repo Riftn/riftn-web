@@ -73,6 +73,13 @@
     background-color: transparent;
   }
 
+  /* The room takes its shape at once. Reduced motion sets a tiny duration on
+     every element, and the default property list then animates aspect-ratio:
+     the frame was measured and painted at its old 16:9 height first. */
+  [data-watch-body][data-live-card] > [data-media-full] {
+    transition-property: none !important;
+  }
+
   /* Only the temporary cover fills the column. Never crop the recording. */
   [data-watch-cover] > [data-media-full] video {
     object-fit: cover;

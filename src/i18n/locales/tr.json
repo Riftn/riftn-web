@@ -27946,5 +27946,13 @@
     "readArticle": "Makaleyi oku",
     "openPost": "Gönderiyi aç",
     "openToUnlock": "Kilidi açmak için aç"
+  },
+  "scrollerMenu": {
+    "more": "Daha fazla",
+    "live": "Canlı",
+    "getTokens": "Token al",
+    "getApp": "Uygulamayı al",
+    "followingAccounts": "Takip edilen hesaplar",
+    "post": "Gönderi"
   }
 }

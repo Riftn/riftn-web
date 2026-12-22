@@ -2,10 +2,33 @@ import type { PublicOverlay } from './types';
 
 // On the boot path (the live card reads it); keep the rest of the registry off it.
 
-/** Kinds that replace the built-in corner celebration, so a gift never lands twice. */
-export const REPLACES_BUILT_IN_CELEBRATION: readonly string[] = ['tip_alert'];
+type OverlayRead = Pick<PublicOverlay, 'widgets' | 'controls' | 'renderIn'> | undefined | null;
 
-/** True when the creator's overlay plays gifts itself, or has paused alerts for everyone. */
-export function overlayOwnsCelebration(overlay: Pick<PublicOverlay, 'widgets' | 'controls'> | undefined | null): boolean {
-  return !!overlay?.controls?.alertsPaused || !!overlay?.widgets.some((w) => w.enabled && REPLACES_BUILT_IN_CELEBRATION.includes(w.kind));
+const tipAlertOf = (overlay: OverlayRead) => overlay?.widgets.find((w) => w.enabled && w.kind === 'tip_alert');
+
+/**
+ * True when this creator's tip alert is a banner the viewer's own player draws.
+ * It stands in for the full gift; every other tip alert leaves the gift to play.
+ */
+export function overlayDrawsTipBanner(overlay: OverlayRead): boolean {
+  const alert = tipAlertOf(overlay);
+  return !!alert && overlay?.renderIn === 'app' && alert.settings?.style === 'banner';
 }
+
+/**
+ * Whether a tip plays its full gift over the player. An alert burned into the
+ * video never cancels it: that one is small, arrives seconds later, and nobody
+ * here can tell whether it is really in the picture. The sender always sees
+ * the gift they paid for, even one under the creator's smallest alert.
+ */
+export function playsGift(overlay: OverlayRead, amount: number, own = false): boolean {
+  if (overlay?.controls?.alertsPaused || overlayDrawsTipBanner(overlay)) return false;
+  if (own) return true;
+  return amount >= (Number(tipAlertOf(overlay)?.settings?.minAmount) || 0);
+}
+
+/** The creator only wants tips shown once they are paid. */
+export const showsPaidTipsOnly = (overlay: OverlayRead): boolean => tipAlertOf(overlay)?.settings?.confirmedOnly === true;
+
+/** The creator keeps what tippers write off the screen. */
+export const hidesTipMessage = (overlay: OverlayRead): boolean => tipAlertOf(overlay)?.settings?.showMessage === false;

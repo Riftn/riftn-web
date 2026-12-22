@@ -62,6 +62,9 @@ import { getAccountInfo, registerTipMessage, bindTipMessage, cancelTipMessage, T
 import { emitTipMessageSent } from '@/lib/tip-events';
 import { Globe, Lock } from 'lucide-react';
 import { toast } from 'sonner';
+import { useGiftAnimations } from '@/hooks/use-gift-animations';
+import { coinFlightPlan } from '@/lib/live/coin-flight';
+import { noteSentGift } from '@/lib/live/sent-gifts';
 import { fundTipFromSource } from '@/lib/tip-funding-run';
 import type { TipFundingSource } from '@/lib/tip-funding';
 import usdcLogo from '@/assets/usdc-logo.png';
@@ -69,6 +72,8 @@ import usdtLogo from '@/assets/usdt-logo.png';
 
 // Reads wallet balances (wallet stack), so it loads with the open drawer.
 const TipPayWith = lazy(() => import('@/components/app/tips/TipPayWith'));
+// Only a tip on a live that is on air plays a gift.
+const SentGiftStage = lazy(() => import('@/components/app/live/SentGiftStage'));
 const CreatorSupportAd = lazy(() => import('@/components/app/tips/CreatorSupportAd'));
 
 const QUICK_AMOUNTS = [500, 1000, 5000, 10000, 25000, 50000, 100000, 1000000];
@@ -88,6 +93,8 @@ interface TipModalProps {
   commentId?: string;
   /** Tipping a live that is on air: the quick amounts become the gift ladder. */
   liveGift?: boolean;
+  /** The tip went through, in tokens. Not called for a tip paid in USDC or USDT. */
+  onTipped?: (amount: number) => void;
 }
 
 /**
@@ -107,11 +114,12 @@ function TipModalBody({
   liveGift = false,
   context,
   commentId,
+  onTipped,
 }: TipModalProps) {
   const { t: _copy } = _useCopy();
   const { t } = useTranslation();
   const queryClient = useQueryClient();
-  const { walletAddress } = useAuth();
+  const { walletAddress, user } = useAuth();
   const [amount, setAmount] = useSurfaceDraft("components/app/modals/TipModal.tsx:amount", '', JSON.stringify([creatorAddress, tokenId, commentId]));
   // The message that goes with a post tip. Kept as a draft like a reply, so
   // closing the sheet doesn't lose it.
@@ -147,6 +155,9 @@ function TipModalBody({
   const appBalance = appTokens && appAccount ? Math.floor(Number(appAccount.balance) * 100) / 100 : null;
   /** One key per tip attempt, kept across a retry so the tip can't be paid twice. */
   const appTipKey = useRef<string | null>(null);
+  /** The gift just sent to a live, played over the screen it was sent from. */
+  const [giftStage, setGiftStage] = useState(false);
+  const { items: sentGifts, enqueue: playSentGift } = useGiftAnimations({ durationMs: (sent) => coinFlightPlan(sent).totalMs });
 
   // USDC/USDT: paid as is to the creator; the typed amount is in that token.
   const directToken = payWith?.direct ?? null;
@@ -179,6 +190,7 @@ function TipModalBody({
     }
     if (commentId) emitPostTipped(commentTipKey(commentId));
     else if (resolvedTokenId) emitPostTipped(resolvedTokenId);
+    if (!directToken && lastTipAmount.current > 0) onTipped?.(lastTipAmount.current);
     setAmount.complete(amount, '');
     tipLanded.current = true;
     if (tipMessageId.current) setMessage.complete(message, '');
@@ -216,6 +228,7 @@ function TipModalBody({
   const sendAppTip = async (dhb: number) => {
     if (!walletAddress || !creatorAddress) return;
     if (!appTipKey.current) appTipKey.current = newAppTokenKey();
+    if (liveGift) noteSentGift(appTipKey.current);
     const postId = /^[1-9]\d*$/.test(String(resolvedTokenId ?? '')) ? String(resolvedTokenId) : undefined;
     try {
       const res = await tipWithAppTokens({
@@ -238,6 +251,17 @@ function TipModalBody({
       // The server wrote the tip's record with the tip itself, so the post's
       // and comments' tip figures can be read back straight away.
       afterTipConfirmed(res.receipt);
+      if (liveGift) {
+        // Stays up from the first gift: the art outlasts its place in the list.
+        setGiftStage(true);
+        playSentGift({
+          amount: paid,
+          username: t('liveGift.you', 'You'),
+          avatarImageUrl: user?.avatarImageUrl,
+          address: walletAddress,
+          message: messagePrivate ? undefined : message.trim() || undefined,
+        });
+      }
       toast.success(t('tip.appSent', 'Tip of {{amount}} tokens sent!', { amount: paid.toLocaleString() }));
       afterTipSent();
     } catch (err: any) {
@@ -384,6 +408,8 @@ function TipModalBody({
   };
 
   return (
+    <>
+    {giftStage && <Suspense fallback={null}><SentGiftStage items={sentGifts} /></Suspense>}
     <Drawer open={open} onOpenChange={onOpenChange}>
       <DrawerContent
         column
@@ -594,5 +620,6 @@ function TipModalBody({
         </div>
       </DrawerContent>
     </Drawer>
+    </>
   );
 }

@@ -22,6 +22,8 @@ import Ban from "@/components/ui/cut-icons/blocked";
 import Search from "@/components/ui/cut-icons/search";
 import Plus from "@/components/ui/cut-icons/add";
 import MessageCircle from "@/components/ui/cut-icons/message-envelope";
+import { useAppTheme } from '@/contexts/ThemeContext';
+import { useImmersiveShellDesktop } from '@/hooks/use-is-desktop';
 import { useImmersiveDesktop } from '@/lib/feed-view-mode';
 import Fullscreen from "@/components/ui/cut-icons/fullscreen";
 import MessagesIcon from '@/components/ui/cut-icons/messages';
@@ -330,7 +332,9 @@ export default function MessagesPage({ fullscreen: standalone = false, immersive
   const { t: _copy } = _useCopy();
   const { t } = useTranslation();
   const location = useLocation();
-  const embedded = !!useImmersiveDesktop() && !standalone;
+  // Scroller on a computer: the same two panes as /chat, beside its menu.
+  const beside = useImmersiveShellDesktop(useAppTheme().theme === 'scroller') && !standalone;
+  const embedded = (!!useImmersiveDesktop() || beside) && !standalone;
   const fullscreen = standalone || embedded;
   const [selectedConversation, setSelectedConversation] = useState<DeHubConversation | null>(null);
   /** Saved messages open as its own chat page. */
@@ -2136,7 +2140,7 @@ export default function MessagesPage({ fullscreen: standalone = false, immersive
     </>
   );
 
-  if (embedded || (standalone && immersiveWindow)) {
+  if ((embedded && !beside) || (standalone && immersiveWindow)) {
     // Immersive desktop: a smaller /chat. The list stays on the left and the
     // open chat fills the free space beside it.
     const thread = settingsPane ?? savedView ?? publicChatPane ?? roomPane ?? dmPane;

@@ -28031,5 +28031,13 @@
     "readArticle": "اقرأ المقال",
     "openPost": "افتح المنشور",
     "openToUnlock": "افتح لإلغاء القفل"
+  },
+  "scrollerMenu": {
+    "more": "المزيد",
+    "live": "مباشر",
+    "getTokens": "احصل على الرموز",
+    "getApp": "احصل على التطبيق",
+    "followingAccounts": "الحسابات المتابَعة",
+    "post": "منشور"
   }
 }

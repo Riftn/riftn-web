@@ -149,8 +149,13 @@ function resolveBuildVersion() {
   // subject if a merge was made with an empty body.
   const headline = merge ? body.split('\n')[0].trim() : subject;
 
+  // Newest merge this build carries. Riftn HQ marks work as live from it.
+  const carried = git(['log', '-1', '--grep=^Riftn revision: [0-9a-f]', '--format=%b', target || 'HEAD']);
+  const revision = carried.match(/^Riftn revision: ([0-9a-f]{40})\b/m)?.[1].slice(0, 12) ?? '';
+
   return {
     id: sha.slice(0, 8),
+    revision,
     // Release labels, commit ids, branch names and code names never reach
     // readers: lib/release-note blanks them and the toast shows its generic line.
     note: releaseNote(headline, body),

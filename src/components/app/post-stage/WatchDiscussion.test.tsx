@@ -202,3 +202,16 @@ it('leaves the page width to the opened post when a related video has its own ro
   rerender(view(false));
   expect(page.style.getPropertyValue('--watch-extension')).toBe('284px');
 });
+
+it('opens a live in its known shape before the video loads', () => {
+  const view = (streamAspect?: number) => (
+    <div data-app-columns><main data-feed-item><div data-watch-body data-live-card>
+      <div data-media-full><video /></div>
+      <WatchDiscussion open streamKey="live:unseen" streamAspect={streamAspect} label="Live Chat"><textarea /></WatchDiscussion>
+    </div></main></div>
+  );
+  const { container, rerender } = render(view(16 / 9));
+  expect(container.querySelector('[data-watch-split]')).toBeNull();
+  rerender(view(9 / 16));
+  expect(container.querySelector('[data-watch-split]')).toBeTruthy();
+});

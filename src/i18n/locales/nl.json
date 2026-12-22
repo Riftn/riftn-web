@@ -28187,5 +28187,13 @@
     "readArticle": "Artikel lezen",
     "openPost": "Bericht openen",
     "openToUnlock": "Open om te ontgrendelen"
+  },
+  "scrollerMenu": {
+    "more": "Meer",
+    "live": "Live",
+    "getTokens": "Tokens kopen",
+    "getApp": "App downloaden",
+    "followingAccounts": "Gevolgde accounts",
+    "post": "Bericht"
   }
 }

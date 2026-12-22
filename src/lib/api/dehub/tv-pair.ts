@@ -47,3 +47,28 @@ export async function resolveTvPairing(code: string, approve: boolean): Promise<
     requiresAuth: true,
   });
 }
+
+/** A post one of this account's televisions is showing right now. */
+export interface TvNowPlaying {
+  id: string;
+  deviceName: string;
+  tokenId: number;
+  title: string;
+  /** Read from the post by the server, never sent by the television. */
+  creatorAddress: string;
+  creatorName: string | null;
+}
+
+export async function getTvNowPlaying(): Promise<TvNowPlaying[]> {
+  const res = await apiCall<{ playing?: TvNowPlaying[] }>('/api/tv/now', { requiresAuth: true });
+  return Array.isArray(res?.playing) ? res.playing : [];
+}
+
+/** The tip already went through; this only lets the television say so. */
+export async function tellTvAboutTip(id: string, amount: number, recipientName?: string | null): Promise<void> {
+  await apiCall(`/api/tv/now/${encodeURIComponent(id)}/tipped`, {
+    method: 'POST',
+    body: { amount, recipientName },
+    requiresAuth: true,
+  });
+}

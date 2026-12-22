@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { Search, X } from 'lucide-react';
 import ChevronRight from '@/components/ui/cut-icons/next';
@@ -35,7 +35,12 @@ export function ScrollerProfileMenu() {
   );
 }
 
-function DrawerRows({ close }: { close: () => void }) {
+export function DrawerRows({ close, menu = false, children }: {
+  close: () => void;
+  /** Opened from the desktop menu: slides out beside it instead of from the right. */
+  menu?: boolean;
+  children?: ReactNode;
+}) {
   const { t } = useTranslation();
   const { walletAddress } = useAuth();
   const start = useRef<{ x: number; y: number; dx: number; active: boolean } | null>(null);
@@ -69,7 +74,7 @@ function DrawerRows({ close }: { close: () => void }) {
   if (!searching) sections.splice(3, 0, { id: 'settings', title: '', items: rows.filter(item => item.label === 'Settings') });
   const row = 'flex min-h-12 w-full items-center gap-3 py-2 text-start text-base font-semibold leading-5 text-foreground hover:text-primary active:opacity-60';
   return (
-    <SheetContent side="right" aria-describedby={undefined} data-scroller-drawer
+    <SheetContent {...(menu ? { side: 'left', 'data-scroller-side': 'more' } : { side: "right" })} aria-describedby={undefined} data-scroller-drawer
       className="touch-pan-y data-[state=open]:!duration-[280ms] data-[state=closed]:!duration-[215ms] !ease-out !w-[85vw] !max-w-[420px] overflow-y-auto overscroll-contain !rounded-none !border-0 !bg-background px-6 pb-[calc(env(safe-area-inset-bottom)+24px)] pt-0 !shadow-none !backdrop-blur-none motion-reduce:!animate-none"
       // Opening the menu must not raise the keyboard.
       onOpenAutoFocus={e => { e.preventDefault(); (e.currentTarget as HTMLElement).focus(); }}
@@ -96,7 +101,7 @@ function DrawerRows({ close }: { close: () => void }) {
       }}
       onTouchCancel={e => release(e.currentTarget, true)}
       onTouchEnd={e => release(e.currentTarget)}>
-      <SheetTitle className="sr-only">{t('profileDrawer.profileMenu')}</SheetTitle>
+      <SheetTitle className={menu ? undefined : 'sr-only'}>{menu ? t('scrollerMenu.more', { defaultValue: 'More' }) : t('profileDrawer.profileMenu')}</SheetTitle>
       <div className="sticky top-0 z-[1] -mx-6 bg-background px-6 pb-3 pt-[calc(env(safe-area-inset-top)+14px)]">
         <div className="relative">
           <Search className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
@@ -137,6 +142,7 @@ function DrawerRows({ close }: { close: () => void }) {
           </section>
         ))}
       </nav>
+      {!searching && children}
     </SheetContent>
   );
 }

@@ -32,6 +32,7 @@ import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from '@/components/ui/drawer';
 import { GlassFilterRow } from '@/components/app/feeds/GlassFilterRow';
+import { useAppTheme } from '@/contexts/ThemeContext';
 import { useImmersivePage } from '@/components/app/navigation/ImmersiveSearch';
 import { PageTabs } from '@/components/app/page-kit/PageKit';
 import {
@@ -1371,7 +1372,8 @@ export function FollowersListDrawer({
     );
   };
 
-  const immersiveNetwork = useImmersivePage() && inline;
+  const scrollerNetwork = useAppTheme().theme === 'scroller' && inline;
+  const immersiveNetwork = (useImmersivePage() || scrollerNetwork) && inline;
   const selectTab = (key: DisplayTab) => {
     setTab(key === 'notBack' ? 'following' : key);
     setFilter(key === 'notBack' ? 'notBack' : 'all');
@@ -1379,7 +1381,7 @@ export function FollowersListDrawer({
   };
   const content = (
     <>
-        <div className="px-3 pb-2">
+        <div className="px-3 pb-2" data-scroller-tabs={scrollerNetwork || undefined}>
           {immersiveNetwork ? <PageTabs<DisplayTab>
             tabs={tabs.map(id => ({ id, label: tabLabel[id], count: tabCount(id) ?? undefined }))}
             value={tab === 'following' && filter === 'notBack' ? 'notBack' : tab}

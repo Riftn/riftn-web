@@ -1392,7 +1392,10 @@ function SinglePostPageContent({ inOverlay = false, overrideId, detailsOnly = fa
   const isVideoPost = contentType === 'video' && !isAudioPost;
   const postPlayback = isVideoPost && playback?.id === String(post?.tokenId) ? playback : null;
   const videoItem = useMemo(() => post && contentType === 'video' ? toVideoItem(post) : null, [post, contentType]);
-  const watchPost = !isMobileView && isVideoPost && !!post && !detailsOnly && post.status !== 'pending';
+  // Scroller on a computer: the post on the left, its comments in a card of
+  // their own on the right, for every kind of post.
+  const sideComments = theme === 'scroller' && !isMobileView && !!post && !detailsOnly && contentType !== 'live' && post.status !== 'pending';
+  const watchPost = !sideComments && !isMobileView && isVideoPost && !!post && !detailsOnly && post.status !== 'pending';
   const desktopWatch = useImmersiveDesktop()?.post && watchPost;
   const creator = useMemo(() => videoItem && (
     <DesktopCreatorInfo
@@ -1571,7 +1574,7 @@ function SinglePostPageContent({ inOverlay = false, overrideId, detailsOnly = fa
   // "Type here" bar. Live keeps its chat.
   const splitComments = splitPhone && contentType !== 'live';
   const openPageComments = useCallback((tab?: 'replies' | 'quotes' | 'reposts' | 'search') => {
-    if (watchPost) {
+    if (watchPost || sideComments) {
       setPageCommentsInitialTab(tab);
       setWatchClosed(false);
       if (!tab) setComposerAsked(asked => asked + 1);
@@ -1584,7 +1587,7 @@ function SinglePostPageContent({ inOverlay = false, overrideId, detailsOnly = fa
     setPageCommentsInitialTab(tab ?? 'replies');
     setShowPageComments(true);
     setCommentsSplit(true);
-  }, [watchPost, splitComments, handleOpenPageComments]);
+  }, [watchPost, sideComments, splitComments, handleOpenPageComments]);
 
   const renderContent = () => {
     // Only show loading if we have no data at all (not even cached)
@@ -1725,11 +1728,11 @@ function SinglePostPageContent({ inOverlay = false, overrideId, detailsOnly = fa
   ) : null;
   const pageComments = post && id && commentsReady ? (
     <VideoMoments.Provider value={postPlayback}>
-    {!watchPost && earnStrip}
+    {!watchPost && !sideComments && earnStrip}
     <CommentsWrapper
-      open={watchPost || showPageComments}
-      onOpenChange={watchPost ? open => setWatchClosed(!open) : setShowPageComments}
-      watchPanel={watchPost}
+      open={watchPost || sideComments || showPageComments}
+      onOpenChange={watchPost || sideComments ? open => setWatchClosed(!open) : setShowPageComments}
+      watchPanel={watchPost || sideComments}
       composerAsked={composerAsked}
       tokenId={String(id)}
       initialTab={pageCommentsInitialTab}
@@ -1741,6 +1744,9 @@ function SinglePostPageContent({ inOverlay = false, overrideId, detailsOnly = fa
       knownCount={Number((post as { commentCount?: number; comment_count?: number }).commentCount ?? (post as { comment_count?: number }).comment_count) || 0}
     />
     </VideoMoments.Provider>
+  ) : null;
+  const sidePanel = sideComments ? (
+    <aside data-scroller-comments aria-label={t('postInfo.comments')}><div>{pageComments}</div></aside>
   ) : null;
   const commentsSplitSheet = (
     <AnimatePresence>
@@ -1898,7 +1904,7 @@ function SinglePostPageContent({ inOverlay = false, overrideId, detailsOnly = fa
           /* Desktop: flush layout — top nav bar handles chrome, no floating back-button bento */
           <div data-post-page data-watch-post={watchPost || undefined} ref={inOverlay ? undefined : postRootRef} className="flex flex-col">
             <div className={cn('px-2 sm:px-3', chromeClearance)}>
-              <div className="w-full" data-immersive-watch={desktopWatch || undefined}>
+              <div className="w-full" data-immersive-watch={desktopWatch || undefined} data-scroller-post={sideComments || undefined}>
                 {/* One bento around the whole post — creator row included — with
                     the exact className HomeFeed wraps every feed card in, so the
                     canvas themes' shared [data-feed-item] glass frosts it
@@ -1923,10 +1929,12 @@ function SinglePostPageContent({ inOverlay = false, overrideId, detailsOnly = fa
                       <WatchDiscussion open={!watchClosed} label={t('postInfo.comments')}>
                         {pageComments}
                       </WatchDiscussion>
-                    ) : pageComments}
+                    ) : !sideComments && pageComments}
+                    {sideComments && earnStrip}
                   </div>
                 </div>
                 {/* Related Videos Feed */}
+                {sidePanel}
                 <div data-watch-related>
                   {showRelated && id && <NoFocusComment><RelatedVideosFeed currentVideoId={id} /></NoFocusComment>}
                 </div>
@@ -2154,7 +2162,7 @@ function SinglePostPageContent({ inOverlay = false, overrideId, detailsOnly = fa
     <>
       {/* Header removed — top nav bar provides chrome; no floating back-button bento on any breakpoint */}
       <div className={cn('px-2 sm:px-3', chromeClearance)}>
-        <div className="w-full">
+        <div className="w-full" data-scroller-post={sideComments || undefined}>
           {/* The post's bento — deliberately the same markup HomeFeed wraps every
               feed card in, className and all, so the canvas themes' shared
               [data-feed-item] glass paints it identically on both surfaces.
@@ -2175,8 +2183,10 @@ function SinglePostPageContent({ inOverlay = false, overrideId, detailsOnly = fa
             {!isTextPost && contentType !== 'video' && id && parseInt(id, 10) > 0 && <PollCard tokenId={parseInt(id, 10)} />}
           {!isTextPost && contentType !== 'video' && id && parseInt(id, 10) > 0 && <LazyQuizCard tokenId={parseInt(id, 10)} />}
             {/* Desktop: comments open inside the post's bento, attached to it like on the feed. */}
-            {!isMobileView && !isLivePost && !commentsSplit && pageComments}
+            {!isMobileView && !isLivePost && !commentsSplit && !sideComments && pageComments}
+            {sideComments && earnStrip}
           </div>
+          {sidePanel}
           {/* A live post has one conversation, the room in LiveStreamCard. */}
           {showRelated && watchLive && liveData?.isLive && liveData.streamId && (
             <LiveShelf current={liveData.streamId} />

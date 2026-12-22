@@ -5,8 +5,9 @@
  * creator's widgets locally from the stream's room events, whatever the stream
  * is coming from — a phone, a browser, a capture card or OBS. The other half is
  * the OBS browser source, which burns the same widgets into the video; when the
- * creator has switched to that (`renderIn: 'video'`), this layer draws nothing,
- * or every alert would land twice.
+ * creator has switched to that (`renderIn: 'video'`), this layer draws only the
+ * chat box, or every alert would land twice. Chat is never burned in: whether it
+ * belongs on the picture depends on where the viewer is watching.
  *
  * Loaded on demand by the live card, which is on the boot path.
  */
@@ -49,15 +50,15 @@ export default function LiveOverlayLayer({ streamId, tokenId, overlay, videoRef,
 
   const visible = useMemo(
     () =>
-      overlay.renderIn === 'app'
-        ? drawOrder(
-            overlay.widgets.filter(
-              (w) => w.enabled && w.kind !== 'poll' && isKnownKind(w.kind) &&
-                (showChatOverlay || w.kind !== 'chat_box') &&
-                !(overlay.controls?.alertsPaused && isAlertKind(w.kind)),
-            ),
-          )
-        : [],
+      drawOrder(
+        overlay.widgets.filter(
+          (w) => w.enabled && w.kind !== 'poll' && isKnownKind(w.kind) &&
+            (w.kind === 'chat_box' ? showChatOverlay : overlay.renderIn === 'app') &&
+            // The full gift over the player is this alert here; only a banner is drawn in its place.
+            (w.kind !== 'tip_alert' || w.settings?.style === 'banner') &&
+            !(overlay.controls?.alertsPaused && isAlertKind(w.kind)),
+        ),
+      ),
     [overlay, showChatOverlay],
   );
 
@@ -83,7 +84,7 @@ export default function LiveOverlayLayer({ streamId, tokenId, overlay, videoRef,
     }
     bus.publish(event);
   });
-  useOverlayChat(tokenId, visible.some((w) => w.kind === 'chat_box'), bus.publish);
+  useOverlayChat(tokenId, visible.some((w) => w.kind === 'chat_box'), bus.publish, true);
 
   // Fired stream rules: heard here only while the overlay is drawn in the app.
   // When OBS burns it into the video, the OBS page plays them — once.

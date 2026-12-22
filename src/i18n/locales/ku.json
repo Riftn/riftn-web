@@ -1,4 +1,8 @@
 {
+  "linkTv": {
+    "nowOn": "Niha li ser {{device}}",
+    "tipNow": "Bexşîş"
+  },
   "composerKit": {
     "discardMoment": "Vê çîrokê jê bîr bikim?",
     "days": "Roj",

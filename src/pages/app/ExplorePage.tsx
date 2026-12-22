@@ -1,6 +1,7 @@
 import { useVideoRefresh } from '@/hooks/use-video-refresh';
 import { universalSearch } from '@/lib/api/dehub/feed';
 import { byAuthor, parseAuthorSearch } from '@/lib/author-search';
+import { ScrollerTiles, ScrollerTilesLoading, spreadCreators } from '@/components/app/scroller/ScrollerTiles';
 import { PageSearch } from '@/components/app/navigation/ImmersiveSearch';
 import { useImmersiveDesktop } from '@/lib/feed-view-mode';
 import { useIsMobile } from '@/hooks/use-mobile';
@@ -225,9 +226,10 @@ export default function ExplorePage() {
   });
 
   const mobileViewport = useIsMobile();
-  const scrollerGrid = theme === 'scroller' && !mobileViewport;
-  // Show a finite preview above the discovery sections. Categories still paginate.
-  const previewAll = scrollerGrid && !exploreCategoryId;
+  // Scroller's Explore is one endless wall of posts. With no topic picked the
+  // discovery lists sit part of the way down it.
+  const scrollerWall = theme === 'scroller';
+  const wallHead = mobileViewport ? 8 : 21;
   const categoryBrowseFeed = useInfiniteQuery({
     queryKey: ['explore-category-feed', exploreCategoryId],
     queryFn: async ({ pageParam = 0 }) => {
@@ -235,7 +237,7 @@ export default function ExplorePage() {
         page: pageParam,
         unit: 15,
         category: exploreCategoryId || undefined,
-        sortMode: 'new',
+        sortMode: scrollerWall && !exploreCategoryId ? 'hot' : 'new',
         status: 'minted',
       });
       return {
@@ -246,13 +248,14 @@ export default function ExplorePage() {
     },
     getNextPageParam: (lastPage) => lastPage.hasMore ? lastPage.page + 1 : undefined,
     initialPageParam: 0,
-    enabled: (!!exploreCategoryId || previewAll) && !searchQuery.trim(),
+    enabled: (!!exploreCategoryId || scrollerWall) && !searchQuery.trim(),
     staleTime: 1000 * 60 * 2,
   });
 
   const categoryFeedItems = useMemo(() => {
     if (!categoryBrowseFeed.data?.pages) return [];
-    const allNfts = categoryBrowseFeed.data.pages.flatMap(p => p.items || []);
+    // One busy creator should not fill whole rows of the wall.
+    const allNfts = categoryBrowseFeed.data.pages.flatMap(p => scrollerWall ? spreadCreators(p.items || [], nft => nft.minter) : p.items || []);
     return allNfts.map((nft, index) => {
       const contentType = getContentType(nft);
       if (contentType === 'video' || contentType === 'audio') {
@@ -261,13 +264,13 @@ export default function ExplorePage() {
         return { type: 'image' as const, item: mapNFTToImagePost(nft, index) };
       }
     });
-  }, [categoryBrowseFeed.data]);
+  }, [categoryBrowseFeed.data, scrollerWall]);
   const categoryCardsDrawn = useStagedCount(categoryFeedItems.length, FIRST_RESULT_CARDS, exploreCategoryId ?? '');
 
   // Infinite scroll for category browse
   const categoryLoaderRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    if (!exploreCategoryId || searchQuery.trim()) return;
+    if (!(exploreCategoryId || scrollerWall) || searchQuery.trim()) return;
     const el = categoryLoaderRef.current;
     if (!el) return;
     const observer = new IntersectionObserver(
@@ -276,11 +279,11 @@ export default function ExplorePage() {
           categoryBrowseFeed.fetchNextPage();
         }
       },
-      { threshold: 0.1, rootMargin: '200px' }
+      { threshold: 0.1, rootMargin: scrollerWall ? '900px' : '200px' }
     );
     observer.observe(el);
     return () => observer.disconnect();
-  }, [exploreCategoryId, searchQuery, categoryBrowseFeed.hasNextPage, categoryBrowseFeed.isFetchingNextPage, categoryBrowseFeed.fetchNextPage]);
+  }, [exploreCategoryId, scrollerWall, searchQuery, categoryBrowseFeed.data, categoryBrowseFeed.hasNextPage, categoryBrowseFeed.isFetchingNextPage, categoryBrowseFeed.fetchNextPage]);
 
   // Search history hook
   const { recentSearches, addToHistory, removeFromHistory, clearHistory } = useSearchHistory();
@@ -838,10 +841,10 @@ export default function ExplorePage() {
       }}
       tabs={EXPLORE_TABS.map((tab) => ({
         id: tab.value,
-        label: <span className={immersive ? undefined : 'sr-only'}>{t(`explore.${tab.value}`)}</span>,
-        icon: <tab.icon className="h-4 w-4" aria-hidden="true" />,
+        label: <span className={immersive || scrollerWall ? undefined : 'sr-only'}>{t(`explore.${tab.value}`)}</span>,
+        icon: scrollerWall ? undefined : <tab.icon className="h-4 w-4" aria-hidden="true" />,
       }))}
-      className="[&>button]:flex-1 [&>button]:justify-center"
+      className={scrollerWall ? undefined : "[&>button]:flex-1 [&>button]:justify-center"}
     />
   );
   const filterToggle = (
@@ -920,7 +923,9 @@ export default function ExplorePage() {
           it to change the query. It still moves — up by the header's height,
           so it lands flush at the top rather than hanging in the gap the
           header left. See the "Mobile chrome" block in index.css. */}
-      <div ref={islandHostRef} className="contents">
+      {/* Scroller on a computer searches from its menu, so the wall starts at
+          the topics and this heading only joins the results. */}
+      <div ref={islandHostRef} className="contents" data-scroller-search={scrollerWall && !phonePill ? (isSearching ? 'results' : 'idle') : undefined}>
         <PageIsland
           back
           onBack={immersive ? undefined : () => {
@@ -931,6 +936,7 @@ export default function ExplorePage() {
           icon={theme === 'scroller' && phonePill ? <Search aria-hidden="true" /> : "search"}
           title={t('nav.explore')}
           tabs={phonePill ? undefined : exploreTabs}
+          actions={scrollerWall && !phonePill ? filterToggle : undefined}
           pillLine={phonePill ? (
             <ExploreSearchInput
               bare
@@ -955,7 +961,7 @@ export default function ExplorePage() {
             <>
               {/* The filter toggle is a plain icon inside the search field, the
                   same quiet treatment as the messages search. */}
-          <PageSearch path="/explore">
+          {!scrollerWall && <PageSearch path="/explore">
                 <ExploreSearchInput
                   value={searchQuery}
                   onChange={setSearchQuery}
@@ -963,7 +969,7 @@ export default function ExplorePage() {
                   placeholder={searchPlaceholder}
                   trailing={filterToggle}
                 />
-          </PageSearch>
+          </PageSearch>}
             <AnimatePresence initial={false}>
               {showFilters && (
                 <motion.div
@@ -998,7 +1004,7 @@ export default function ExplorePage() {
               className="space-y-2"
             >
               {/* Search Results Header */}
-              <div data-page-bento className="bg-zinc-900 rounded-2xl p-4 sm:p-6">
+              <div data-page-bento={scrollerWall ? undefined : true} className={scrollerWall ? 'pt-2' : 'bg-zinc-900 rounded-2xl p-4 sm:p-6'}>
                 <div className="flex items-center justify-between mb-4">
                   <div>
                     <h2 className="text-lg sm:text-xl font-bold text-white break-all">
@@ -1084,7 +1090,7 @@ export default function ExplorePage() {
                 {/* People Results */}
                 {showResults && (activeTab === 'all' || activeTab === 'people') && searchResults.users.length > 0 && (
                   <div className="mb-6">
-                    <h3 className="text-sm text-zinc-400 uppercase tracking-wider mb-3">
+                    <h3 className={scrollerWall ? 'text-lg font-bold mb-3' : 'text-sm text-zinc-400 uppercase tracking-wider mb-3'}>
                       {t('explorePage.people')} ({searchResults.users.length})
                     </h3>
                     <SearchPeopleCards
@@ -1106,12 +1112,12 @@ export default function ExplorePage() {
                 {/* Content Results - Using Feed Cards */}
                 {showResults && activeTab !== 'people' && mappedFeedItems.length > 0 && (
                   <div className="space-y-4">
-                    <h3 className="text-sm text-zinc-400 uppercase tracking-wider mb-3">
+                    <h3 className={scrollerWall ? 'text-lg font-bold mb-3' : 'text-sm text-zinc-400 uppercase tracking-wider mb-3'}>
                       {activeTab === 'all' ? t('explorePage.content') : activeTab.charAt(0).toUpperCase() + activeTab.slice(1)} ({mappedFeedItems.length}{hasNextPage ? '+' : ''})
                     </h3>
                     
                     {/* Feed Cards */}
-                    <div className="space-y-4">
+                    {scrollerWall ? <ScrollerTiles items={mappedFeedItems} /> : <div className="space-y-4">
                       {mappedFeedItems.map((feedItem, index) => {
                         // Off-screen results skip layout/paint until scrolled
                         // near (same technique as the home feed).
@@ -1133,7 +1139,7 @@ export default function ExplorePage() {
                           );
                         }
                       })}
-                    </div>
+                    </div>}
 
                     {/* Infinite scroll trigger */}
                     <div ref={loadMoreRef} className="h-10 flex items-center justify-center">
@@ -1185,7 +1191,7 @@ export default function ExplorePage() {
               className="space-y-2"
             >
               {/* Keep browse topics (For You) distinct from the search type tabs (All). */}
-              {(phonePill || immersive) && exploreCategories.length > 0 && (
+              {(phonePill || immersive) && !scrollerWall && exploreCategories.length > 0 && (
                 <ExploreCategoryWords
                   categories={exploreCategories}
                   value={exploreCategoryId}
@@ -1197,12 +1203,13 @@ export default function ExplorePage() {
               )}
 
               {/* Category Carousel */}
-              {!phonePill && !immersive && exploreCategories.length > 0 && (
-                <div data-page-bento className="bg-zinc-900 rounded-2xl p-1">
+              {(scrollerWall || (!phonePill && !immersive)) && exploreCategories.length > 0 && (
+                <div data-page-bento={scrollerWall ? undefined : true} data-scroller-topics={scrollerWall || undefined} className={scrollerWall ? undefined : "bg-zinc-900 rounded-2xl p-1"}>
                   <div data-fade-edges>
                   <SwipeableCarousel className="flex gap-2 overflow-x-auto scrollbar-hide">
                     <button
                       onClick={() => setExploreCategoryId(null)}
+                      aria-pressed={!exploreCategoryId}
                       className={cn(
                         'flex-shrink-0 px-4 py-2 rounded-xl text-sm font-medium transition-all whitespace-nowrap',
                         !exploreCategoryId
@@ -1218,6 +1225,7 @@ export default function ExplorePage() {
                     {exploreCategories.slice(0, categoryLimit).map((cat) => (
                       <button
                         key={cat.id}
+                        aria-pressed={exploreCategoryId === cat.id}
                         onClick={() => {
                           setExploreCategoryId(cat.id);
                           scrollDocumentTo(0);
@@ -1248,8 +1256,22 @@ export default function ExplorePage() {
                 </div>
               )}
 
+              {scrollerWall && (
+                categoryBrowseFeed.isLoading ? <ScrollerTilesLoading /> : categoryBrowseFeed.isError && !categoryFeedItems.length ? (
+                  <AppState kind="error" title={t('common.failedToLoad')}
+                    primaryAction={{ label: t('common.retry'), onClick: () => void categoryBrowseFeed.refetch() }} />
+                ) : exploreCategoryId && !categoryFeedItems.length ? (
+                  <AppState
+                    icon="search"
+                    title={_copy("copy.9b5b63048faa", { defaultValue: "No content found in this category" })}
+                    description={_copy("copy.cc4d2b473cad", { defaultValue: "Try another category or check back later." })}
+                    kind="search-empty"
+                    size="section"
+                  />
+                ) : <ScrollerTiles items={exploreCategoryId ? categoryFeedItems : categoryFeedItems.slice(0, wallHead)} lead={!mobileViewport} />
+              )}
               {/* Category Browse Feed */}
-              {(exploreCategoryId || previewAll) && (
+              {exploreCategoryId && !scrollerWall && (
                 <div
                   data-page-bento={phonePill ? undefined : true}
                   className={phonePill ? 'pt-2' : 'bg-zinc-900 rounded-2xl p-4 sm:p-6'}
@@ -1257,7 +1279,7 @@ export default function ExplorePage() {
                   {/* Phones name the category in the lit word above already. */}
                   {/* The picked topic replaces the suggestions below with its
                       newest posts; the heading says so and X goes back. */}
-                  {!phonePill && exploreCategoryId && (
+                  {!phonePill && (
                   <div className="mb-4 flex items-center justify-between gap-3">
                     <h2 className="text-lg sm:text-xl font-bold text-white">
                       {topicLabel(exploreCategories.find(c => c.id === exploreCategoryId)?.name || exploreCategoryId, _copy)}
@@ -1295,8 +1317,8 @@ export default function ExplorePage() {
                       size="section"
                     />
                   ) : (
-                    <div className={scrollerGrid ? "scroller-explore-grid" : "space-y-4"}>
-                      {(previewAll ? categoryFeedItems.slice(0, 6) : categoryFeedItems).map((feedItem, index) => {
+                    <div className="space-y-4">
+                      {categoryFeedItems.map((feedItem, index) => {
                         const drawn = index < categoryCardsDrawn;
                         const cvStyle = !drawn ? PENDING_RESULT_STYLE : index < 3 ? undefined : OFFSCREEN_RESULT_STYLE;
                         if (feedItem.type === 'video') {
@@ -1307,7 +1329,7 @@ export default function ExplorePage() {
                           return <div key={image.id} style={cvStyle}>{drawn && <ImageCard post={image} />}</div>;
                         }
                       })}
-                      {!previewAll && <div data-category-loader ref={categoryLoaderRef} className="h-10 flex items-center justify-center">
+                      <div ref={categoryLoaderRef} className="h-10 flex items-center justify-center">
                         {categoryBrowseFeed.isFetchingNextPage && (
                           <div className="flex items-center gap-2 text-zinc-400">
                             <Loader2 className="w-4 h-4 animate-spin" />
@@ -1317,7 +1339,7 @@ export default function ExplorePage() {
                         {!categoryBrowseFeed.hasNextPage && categoryFeedItems.length > 0 && (
                           <p className="text-zinc-500 text-sm">{t('explorePage.noMoreResults')}</p>
                         )}
-                      </div>}
+                      </div>
                     </div>
                   )}
                 </div>
@@ -1411,6 +1433,14 @@ export default function ExplorePage() {
                       <NewMembersBento />
                     </>
                   )}
+                </>
+              )}
+              {scrollerWall && !categoryBrowseFeed.isLoading && (
+                <>
+                  {!exploreCategoryId && categoryFeedItems.length > wallHead && <ScrollerTiles items={categoryFeedItems.slice(wallHead)} />}
+                  <div ref={categoryLoaderRef} className="flex h-16 items-center justify-center">
+                    {categoryBrowseFeed.isFetchingNextPage && <Loader2 className="size-5 animate-spin" aria-label={t('explorePage.loadingMore')} />}
+                  </div>
                 </>
               )}
             </motion.div>

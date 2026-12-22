@@ -3,7 +3,8 @@ import { spaceMusicArtists } from './spaceMusicArtists';
 import { WindowedFeedItem } from '@/components/app/feeds/WindowedFeedItem';
 import '@/components/app/audio/audio-studio.css';
 import { translateCopy as _translateCopy } from '@/i18n/copy';
-import { useTranslation as _useCopy } from 'react-i18next';
+import { useTranslation, useTranslation as _useCopy } from 'react-i18next';
+import { useAppTheme } from '@/contexts/ThemeContext';
 /**
  * Music Feed Component
  * ====================
@@ -58,6 +59,7 @@ import type { VideoItem } from '@/types/feed.types';
 import { usePersistedFeedFilter } from '@/hooks/use-persisted-feed-filter';
 
 import { formatCount } from '@/lib/format-count';
+import { PageBody, PageIsland, PageTabs } from '@/components/app/page-kit/PageKit';
 import { FeedViewFilterRow } from '@/components/app/feeds/FeedViewFilterRow';
 import { useFeedViewMode, type FeedViewMode } from '@/lib/feed-view-mode';
 import { MusicVideoModeSwitch } from '@/components/app/music/MusicVideoModeSwitch';
@@ -148,6 +150,7 @@ function videoRows(items: VideoItem[], withViews: boolean): ChartDeskRow[] {
 
 function AudioChart({ items, total, isLoading, sort, onSort }: { items: VideoItem[]; total?: number; isLoading: boolean; sort: AudioChartSort; onSort: (sort: AudioChartSort) => void }) {
   const { t: _copy } = _useCopy();
+  const scroller = useAppTheme().theme === 'scroller';
   const [search, setSearch] = useState('');
   const found = useChartSearch('audio', search, searchAudioUploads);
   const find = (id: string) => items.find(i => i.id === id) || found.items.find(i => i.id === id);
@@ -165,6 +168,7 @@ function AudioChart({ items, total, isLoading, sort, onSort }: { items: VideoIte
       onSort={onSort}
       sortLabel={_copy('music.chartOrder', { defaultValue: 'Audio chart order' })}
       rows={videoRows(items, false)}
+      thumbs={scroller ? 'square' : undefined}
       isLoading={isLoading}
       empty={{ icon: 'audio', title: _copy("copy.cccec0619e2d", { defaultValue: "No audio uploads yet" }) }}
       search={search}
@@ -489,6 +493,8 @@ export function MusicFeed({ showFilters = false, tab, tabRequest, searchQuery = 
   const cinematic = useCinematicPhone();
   // The feed's View pick: Wide/Grid spread the charts and the videos across the width.
   const viewMode = useFeedViewMode();
+  const { theme } = useAppTheme();
+  const { t } = useTranslation();
 
   // Fetch dynamic block list for authenticated users
   const { data: blockList } = useQuery({
@@ -619,6 +625,19 @@ export function MusicFeed({ showFilters = false, tab, tabRequest, searchQuery = 
         );
     }
   };
+
+  // Scroller's Music page: a plain title and underlined tabs on one scroll.
+  if (theme === 'scroller' && tabRequest) {
+    return (
+      <div data-scroller-music>
+        <PageIsland title={t('feed.music')} tabs={
+          <PageTabs<MusicSubTab> value={activeSubTab} onChange={setActiveSubTab}
+            tabs={MUSIC_SUB_TABS.map(item => ({ id: item.value, label: item.label }))} />
+        } />
+        <PageBody>{searchQuery ? <FeedSearchResults tab="music" query={searchQuery} /> : renderContent()}</PageBody>
+      </div>
+    );
+  }
 
   return (
     <div className="flex flex-col h-[calc(100vh-2.75rem)] lg:h-[calc(100vh-0rem)]">

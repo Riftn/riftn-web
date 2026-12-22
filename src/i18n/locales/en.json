@@ -27910,5 +27910,13 @@
     "readArticle": "Read article",
     "openPost": "Open post",
     "openToUnlock": "Open to unlock"
+  },
+  "scrollerMenu": {
+    "more": "More",
+    "live": "Live",
+    "getTokens": "Get tokens",
+    "getApp": "Get app",
+    "followingAccounts": "Following accounts",
+    "post": "Post"
   }
 }

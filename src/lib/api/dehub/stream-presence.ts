@@ -466,6 +466,8 @@ export interface StreamGiftBroadcast {
   /** The tier the sender picked, by its English name. May be absent. */
   selectedTier?: string;
   username?: string;
+  /** The sender's own picture. Absent for an anonymous tip. */
+  avatarImageUrl?: string;
   message?: string;
   /** Sender's wallet, lowercased, so a card can spot its own gift. */
   address?: string;
@@ -525,10 +527,12 @@ export function watchStreamGifts(
     const amount = Number(meta.amount ?? payload?.amount ?? 0);
     if (!Number.isFinite(amount) || amount <= 0) return;
     const account = payload?.gift?.user ?? payload?.gift?.account ?? payload?.user ?? undefined;
+    const sender = tipSender(account, meta, payload.gift, payload);
     onGift({
       amount,
       selectedTier: meta.selectedTier || undefined,
-      ...tipSender(account, meta, payload.gift, payload),
+      ...sender,
+      avatarImageUrl: sender.anonymous ? undefined : account?.avatarImageUrl || payload?.user?.avatarImageUrl || meta.avatarImageUrl || undefined,
       message: meta.message || undefined,
       address: String(meta.address || payload?.gift?.address || payload?.address || '').toLowerCase() || undefined,
       transactionHash: String(meta.transactionHash || payload?.transactionHash || '').toLowerCase() || undefined,

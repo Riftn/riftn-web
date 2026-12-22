@@ -317,7 +317,7 @@ html[data-scroller-enter='left'] .ssk-stage { animation-name: scroller-enter-lef
 .scroller-empty { position: fixed; inset: 0; display: grid; place-items: center; background: black; color: white; z-index: 60; }
 .scroller-empty.ssk { display: block; }
 html[data-theme="scroller"]:has(.scroller-empty) [data-bottom-nav] { z-index: 61; }
-body:has(> .scroller-empty) :is([data-feed-nav-outer], [data-mobile-header]) { visibility: hidden; }
+body:has(> :is(.scroller-empty, .scroller-hub:not([hidden]))) :is([data-feed-nav-outer], [data-mobile-header]) { visibility: hidden; }
 .scroller-follow { position: absolute; bottom: -9px; left: 9px; border-radius: 50%; width: 22px; height: 22px; font: bold 20px/22px sans-serif; }
 .scroller-follow, html[data-theme="scroller"] [data-live-follow] { background: var(--scroller-accent); color: var(--scroller-ink-on); }
 @media (max-width: 767px) {
@@ -460,36 +460,67 @@ html[data-theme="scroller"]:has([data-scroller-dock]) [data-bottom-nav] {
   .scroller-menu {
     position: absolute;
     inset: 0 auto 0 0;
+    z-index: 3;
     width: var(--menu-width);
-    padding: 12px 16px;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    scrollbar-width: thin;
+    display: flex;
+    flex-direction: column;
     background: black;
     color: white;
   }
-  .scroller-brand, .scroller-menu form, .scroller-menu > :is(button,a) {
-    display: flex; align-items: center; width: 100%; gap: 16px;
-    height: 44px; border-radius: 10px; padding-inline: 8px;
-    font-size: 16px; font-weight: 600; text-align: start;
+  .scroller-menu-top { flex: 1; min-height: 0; padding: 16px 16px 8px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
+  .scroller-menu-top::-webkit-scrollbar { display: none; }
+  .scroller-brand { display: flex; align-items: center; justify-content: space-between; height: 36px; padding-inline: 8px; margin-bottom: 12px; }
+  .scroller-brand button { display: grid; place-items: center; height: 40px; min-width: 26px; }
+  .scroller-brand img { height: 24px; width: auto; }
+  .scroller-collapse { color: #8a8a90; }
+  .scroller-menu form {
+    display: flex; align-items: center; gap: 10px; height: 40px; margin-bottom: 12px; padding-inline: 12px;
+    border-radius: 20px; background: #222; color: #a2a2aa;
   }
-  .scroller-brand { justify-content: space-between; }
-  .scroller-brand button, .scroller-menu form button { display: grid; place-items: center; height: 40px; min-width: 26px; }
-  .scroller-menu form { gap: 6px; background: #222; height: 40px; margin-block: 8px 12px; border-radius: 22px; }
+  .scroller-menu form button { display: grid; place-items: center; }
+  .scroller-menu form svg { width: 18px; height: 18px; }
   .scroller-menu form:focus-within { outline: 1px solid var(--scroller-accent); }
-  .scroller-menu input { background: transparent; outline: none; font-size: 14px; min-width: 0; width: 100%; }
-  .scroller-menu svg { flex-shrink: 0; }
+  .scroller-menu input { background: transparent; outline: none; font-size: 14px; min-width: 0; width: 100%; color: inherit; }
+  .scroller-menu-top > :is(button, a) {
+    display: flex; align-items: center; gap: 16px; width: 100%; height: 40px; margin-bottom: 4px; padding-inline: 8px;
+    border-radius: 8px; font-size: 16px; font-weight: 600; text-align: start; color: #d6d6da;
+  }
   .scroller-menu span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .scroller-menu > :is(a,button):hover { background: rgb(255 255 255 / 0.06); }
-  /* The current feed reads by colour and weight alone: no box. */
-  .scroller-menu > [aria-pressed=true] { color: var(--scroller-accent); font-weight: 700; }
-  .scroller-menu > :is(a,button) { margin-block: 3px; }
-  .scroller-menu > :is(a,button) svg { width: 21px; height: 21px; }
-  .scroller-menu { border-right: 1px solid #ffffff14; }
-  .scroller-menu > button.scroller-login { margin-top: 12px; justify-content: center; background: var(--scroller-accent); color: var(--scroller-ink-on); }
+  .scroller-glyph { position: relative; display: grid; place-items: center; flex: none; width: 24px; height: 24px; }
+  .scroller-glyph > svg { width: 23px; height: 23px; }
+  .scroller-glyph > b {
+    position: absolute; left: 13px; top: -5px; min-width: 17px; padding-inline: 4px; border-radius: 9px;
+    background: #fe2c55; color: #fff; font: 700 11px/17px Manrope, sans-serif; text-align: center;
+  }
+  .scroller-me { width: 26px; height: 26px; border-radius: 50%; margin: -1px; }
+  .scroller-me * { border-radius: 50%; }
+  @media (hover: hover) { .scroller-menu-top > :is(a,button):hover { background: rgb(255 255 255 / 0.06); } }
+  /* The current page reads by weight and colour alone: no box. */
+  .scroller-menu-top > :is([aria-pressed=true], [aria-current=page]) { color: var(--scroller-accent); font-weight: 800; }
+  .scroller-menu-top > button.scroller-login { height: 44px; margin-top: 12px; justify-content: center; background: var(--scroller-accent); color: var(--scroller-ink-on); }
   .scroller-menu:not([data-compact]) .scroller-login svg { display: none; }
-  .scroller-menu[data-compact] :is(span,input) { display: none; }
-  .scroller-menu[data-compact] .scroller-brand { height: auto; flex-direction: column; gap: 0; }
+  .scroller-follows { margin-top: 12px; padding-top: 14px; border-top: 1px solid #1f1f21; }
+  .scroller-follows h2 { padding-inline: 8px; margin-bottom: 6px; font-size: 13px; font-weight: 600; color: #9d9da5; }
+  .scroller-follows a { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 4px 8px; border-radius: 8px; }
+  @media (hover: hover) { .scroller-follows a:hover { background: rgb(255 255 255 / 0.06); } }
+  .scroller-follows a > :first-child { width: 32px; height: 32px; border-radius: 50%; flex: none; }
+  .scroller-follows a > :first-child * { border-radius: 50%; }
+  .scroller-follows span { min-width: 0; line-height: 1.25; }
+  .scroller-follows b { display: block; overflow: hidden; text-overflow: ellipsis; font-size: 14px; font-weight: 700; }
+  .scroller-follows small { display: block; overflow: hidden; text-overflow: ellipsis; font-size: 12px; color: #9d9da5; }
+  .scroller-menu-foot { display: flex; gap: 6px; padding: 12px 12px 16px; }
+  .scroller-menu-foot a {
+    flex: 1 1 auto; min-width: 0; height: 32px; padding-inline: 8px; border-radius: 16px; background: #222;
+    display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 12.5px; font-weight: 700;
+  }
+  .scroller-menu-foot svg { width: 15px; height: 15px; flex: none; }
+  @media (hover: hover) { .scroller-menu-foot a:hover { background: #2e2e31; } }
+  .scroller-menu[data-compact] { border-right: 1px solid #222; }
+  .scroller-menu[data-compact] .scroller-menu-top { padding-inline: 14px; }
+  .scroller-menu[data-compact] :is(span, input, .scroller-menu-foot) { display: none; }
+  .scroller-menu[data-compact] .scroller-brand { height: auto; flex-direction: column; padding: 0; }
+  .scroller-menu[data-compact] form { justify-content: center; padding: 0; }
+  .scroller-menu[data-compact] .scroller-menu-top > :is(button, a) { justify-content: center; padding: 0; }
   [data-scroller-desktop], .scroller-empty { --thread-width: clamp(360px, 30vw, 440px); transition: padding-right .2s cubic-bezier(0.25, 0.8, 0.25, 1); }
   /* Comments open: the panel takes the right edge and the video, its actions
      and the pager move left so the video stays centred in what is left. */
@@ -541,9 +572,7 @@ html[data-theme="scroller"]:has([data-scroller-dock]) [data-bottom-nav] {
 /* Icon-only rail below 1280px, so the video keeps its height. */
 @media (min-width: 768px) and (max-width: 1279px) {
   [data-scroller-desktop], .scroller-empty { --menu-width: 72px; --pager-width: 64px; }
-  .scroller-menu :is(span,input), .scroller-menu .scroller-brand .scroller-collapse { display: none; }
-  .scroller-menu:not([data-compact]) .scroller-login svg { display: block; }
-  .scroller-menu .scroller-brand { flex-direction: row; }
+  [data-scroller-desktop] .scroller-menu :is(span, input, .scroller-menu-foot, .scroller-follows, .scroller-collapse), .scroller-empty .scroller-menu :is(span, input, .scroller-menu-foot, .scroller-follows, .scroller-collapse) { display: none; }
 }
 
 /* Page kit controls share the same hit targets and ink as the Home sheet. */
@@ -912,9 +941,17 @@ html[data-theme="scroller"][data-system-tone="light"]:not(#_):not(#_):not(#_):no
   & .scroller-menu .scroller-brand img { filter: invert(1); }
   & .scroller-menu form { background: #f1f1f3; }
   & .scroller-menu form input { background: transparent !important; border: 0 !important; }
-  & .scroller-menu > :is(a,button):hover { background: rgb(0 0 0 / 0.05); }
-  & .scroller-menu > [aria-pressed=true] { color: var(--scroller-accent-ink); background: transparent; }
-  & .scroller-menu > button.scroller-login:hover { color: #000; }
+  & .scroller-menu-top > :is(a, button):not(.scroller-login) { color: var(--scroller-ink-2); }
+  & .scroller-menu-top > :is([aria-pressed=true], [aria-current=page]):not(.scroller-login) { color: var(--scroller-accent-ink); background: transparent; }
+  & .scroller-menu-top > button.scroller-login:hover { color: #000; }
+  & .scroller-follows { border-top-color: var(--scroller-line); }
+  & .scroller-follows :is(h2, small) { color: var(--scroller-ink-2); }
+  & .scroller-menu-foot a { background: #ededf0; color: var(--scroller-ink); }
+  & .scroller-menu[data-compact] { border-right-color: var(--scroller-line); }
+  @media (hover: hover) {
+    & :is(.scroller-menu-top > :is(a, button):not(.scroller-login), .scroller-follows a):hover { background: rgb(0 0 0 / 0.05); }
+    & .scroller-menu-foot a:hover { background: #e2e2e7; }
+  }
   /* The rail sits beside the video on white here, not over it. */
   & [data-scroller-desktop] .scroller-side-actions :is(button, span):not([data-live-follow], .scroller-follow, .scroller-follow *) { color: var(--scroller-ink) !important; text-shadow: none !important; }
   & [data-scroller-desktop] .scroller-side-actions svg { filter: none !important; }
@@ -994,28 +1031,8 @@ html[data-theme="scroller"] {
   }
 }
 
-/* Page sections and tabs share the profile's edge-to-edge treatment. */
+/* Sections, tabs and chips inside a page: scroller-pages.css. */
 html[data-theme="scroller"]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) {
-  & [data-kit-section]:not([data-on-media], [data-on-media] *, [data-keep-dark], [data-keep-dark] *) {
-    background: transparent !important;
-    border: 0 !important;
-    border-bottom: 1px solid var(--scroller-line) !important;
-    border-radius: 0 !important;
-    box-shadow: none !important;
-    backdrop-filter: none !important;
-  }
-  & [data-kit-tabs] [role="tab"]:not([data-on-media] *, [data-keep-dark] *) {
-    background: transparent !important;
-    border-radius: 0 !important;
-    border-color: transparent !important;
-    color: hsl(var(--muted-foreground)) !important;
-    box-shadow: none !important;
-    font-weight: 600;
-  }
-  & [data-kit-tabs] [role="tab"][aria-selected="true"]:not([data-on-media] *, [data-keep-dark] *) {
-    color: hsl(var(--foreground)) !important;
-    box-shadow: inset 0 -2px currentColor !important;
-  }
   & [data-scroller-drawer][data-theme-overlay] {
     background: hsl(var(--background)) !important;
     color: hsl(var(--foreground)) !important;
