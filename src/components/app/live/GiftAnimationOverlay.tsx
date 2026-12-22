@@ -777,6 +777,11 @@ function TierEffect({ tier }: { tier: GiftTier }) {
       return <GoldenScreen durationMs={d} long />;
     case 'gold3':
       return <GoldenScreen durationMs={d} />;
+    case 'nice':
+    case 'iceOut':
+    case 'smokeOut':
+    case 'supercar':
+    case 'champagne':
     case 'party':
       return <PartyScreen durationMs={d} />;
     case 'spartans':
@@ -807,6 +812,11 @@ const FLOAT_COUNT: Record<string, number> = {
   gold3: 12,
   gold10: 16,
   ultimate: 18,
+  champagne: 9,
+  supercar: 10,
+  smokeOut: 12,
+  iceOut: 14,
+  nice: 14,
 };
 
 const Celebration = memo(({ item }: { item: GiftCelebration }) => {
