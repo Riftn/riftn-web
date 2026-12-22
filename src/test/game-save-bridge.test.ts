@@ -24,7 +24,7 @@ describe('arcade save bridge', () => {
     say({ source: 'tide-crown-game', type: 'save', data: 'x' }, window);
     say({ source: 'other-game', type: 'save', data: 'x' });
     say({ source: 'tide-crown-game', type: 'save', data: { a: 1 } });
-    say({ source: 'tide-crown-game', type: 'save', data: 'x'.repeat(20_001) });
+    say({ source: 'tide-crown-game', type: 'save', data: 'x'.repeat(200_001) });
     expect(localStorage.length).toBe(0);
   });
 

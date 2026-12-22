@@ -13,7 +13,8 @@
  */
 import { useEffect, type RefObject } from 'react';
 
-const MAX_SAVE = 20_000;
+// Room for a long match and a shelf of maps the player drew.
+const MAX_SAVE = 200_000;
 
 export function useGameSaves(source: string | undefined, slug: string, frame: RefObject<HTMLIFrameElement>): void {
   useEffect(() => {
