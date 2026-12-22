@@ -71,6 +71,7 @@ import { lockBodyScroll } from '@/lib/body-scroll-lock';
 import { activityLabel, colors as activityColors } from './activity';
 import { personName } from '@/lib/person-name';
 import { setMediaMuted, useMediaMuted } from '@/lib/video-preferences';
+import { useYearSong } from './year/year-song';
 
 interface Props {
   entries: ShelfEntry[];
@@ -165,6 +166,7 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
   const [autoMuted, setAutoMuted] = useState(false);
   const muted = sharedMuted || autoMuted;
   const toggleMuted = () => {
+    if (item?.activity?.year) return yearSong.toggle();
     setAutoMuted(false);
     setMediaMuted(!muted);
   };
@@ -237,6 +239,8 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
     retry: false,
   });
   const paused = covered || held || typing || focus !== null || sending || sheet !== null || openingOriginal || !loaded;
+
+  const yearSong = useYearSong(!!item?.activity?.year && !covered);
 
   const viewerRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -976,6 +980,11 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
               {muted ? <VolumeX className="w-[18px] h-[18px]" /> : <Volume2 className="w-[18px] h-[18px]" />}
             </button>
           ) : null}
+          {item.activity?.year && !yearSong.broken && (
+            <button type="button" data-sv-icon data-year-sound onClick={yearSong.toggle} aria-label={yearSong.heard ? t('stages.mute', { defaultValue: 'Mute' }) : t('stages.unmute', { defaultValue: 'Unmute' })}>
+              {yearSong.heard ? <Volume2 className="w-[18px] h-[18px]" /> : <VolumeX className="w-[18px] h-[18px]" />}
+            </button>
+          )}
           {!item.activity?.year && <button ref={moreButtonRef} type="button" data-sv-icon onClick={() => setSheet('more')} aria-label={t('stories.moreActions', { defaultValue: 'Story options' })} aria-expanded={sheet === 'more'}>
             <MoreVertical className="w-5 h-5" />
           </button>}
