@@ -24,7 +24,16 @@ html[data-theme='system']:not([data-system-tone='light']):not(#_):not(#_):not(#_
   & :is([data-kit-island], [data-kit-pill], [data-profile-tabs] > [data-feed-nav])::after,
   & :is([data-kit-island], [data-kit-pill], [data-profile-tabs] > [data-feed-nav], [data-kit-search-drawer]) > [data-nav-glass-backdrop] { display: none !important; }
   & [data-kit-island-icon] { display: none; }
+  /* The assistant keeps its mark; its title starts where every title does. */
+  @media (min-width: 1024px) {
+    & [data-assistant-page] > div:first-of-type:has(h1[data-kit-title]) { padding: 14px 12px 0; }
+    & [data-assistant-page] > div:first-of-type button > h1[data-kit-title] { margin-top: 0; }
+    & [data-assistant-page] > div:first-of-type button:has(> h1[data-kit-title]) > :first-child { width: 32px; height: 32px; }
+  }
   & [data-kit-island] [data-kit-title] { font-size: 30px; line-height: 38px; letter-spacing: -0.02em; }
+  /* The arrow and the buttons stay level with the title when a line sits under it. */
+  & [data-kit-island] > .min-h-9:has([data-kit-subtitle]) { align-items: flex-start; }
+  & [data-kit-island] > .min-h-9:has([data-kit-subtitle]) > :not(.flex-1) { margin-top: 1px; }
   & [data-kit-subtitle] { font-size: 13px; line-height: 18px; color: var(--lo-mute) !important; }
 
   /* ── Bare icons ──────────────────────────────────────────────────────── */
@@ -98,12 +107,8 @@ html[data-theme='system']:not([data-system-tone='light']):not(#_):not(#_):not(#_
   & [data-main-panel] aside > nav.flex-col > button { padding-inline: 0; }
 
   /* ── Stores, Ads, Careers ────────────────────────────────────────────── */
-  & .show-title { font-size: 24px; letter-spacing: -0.02em; }
   & .show-words > [data-kit-button] { padding-inline: 0; }
   & .show-page .careers-note[data-kit-section] { padding-bottom: 14px !important; }
-  @media (min-width: 1024px) {
-    & .show-title { font-size: 30px; line-height: 38px; }
-  }
 
   & .show-hero { background: #000; }
 
@@ -252,7 +257,7 @@ html[data-theme='system']:not([data-system-tone='light']):not(#_):not(#_):not(#_
   }
 
   /* Pages with a hand-made title row: same size as the shared header. */
-  & [data-main-panel] :is([data-assistant-page] > div:first-of-type, [data-cached-page='buy'], [data-apps-page], [data-cached-page='features'] [data-feed-nav-outer], [data-page-bento]:not([data-kit-section])) h1:not(.sr-only) { font-size: 30px; line-height: 38px; font-weight: 700; letter-spacing: -0.02em; }
+  & [data-main-panel] :is([data-assistant-page] > div:first-of-type, [data-cached-page='buy'], [data-apps-page], [data-cached-page='features'] [data-feed-nav-outer], [data-page-bento]:not([data-kit-section])) h1:not(.sr-only, [data-kit-pill] *) { font-size: 30px; line-height: 38px; font-weight: 700; letter-spacing: -0.02em; }
 
   /* ── Posts and game cards away from Home ─────────────────────────────── */
   & [data-main-panel] [data-feed-item]:not([data-cached-page='home'] *) {
@@ -347,12 +352,16 @@ html[data-theme='system']:not([data-system-tone='light']):not(#_):not(#_):not(#_
   /* ── Chat list ───────────────────────────────────────────────────────── */
   & [data-msg-cards] [data-chat-list-body] { gap: 0; }
   & [data-msg-cards] [data-chat-list-scroll] :is([data-chat-list-row], [data-chat-list-body] > button) {
-    padding-inline: 0 !important;
     border-radius: 0 !important;
     background: transparent !important;
     box-shadow: inset 0 -1px 0 var(--lo-line) !important;
   }
+  /* Phones keep the 16px sides from messages-phone-list.css. */
+  @media (min-width: 1024px) {
+    & [data-msg-cards] [data-chat-list-scroll] :is([data-chat-list-row], [data-chat-list-body] > button) { padding-inline: 0 !important; }
+  }
   & [data-msg-cards-select] { background: transparent !important; }
+  & [data-msg-cards] [data-kit-island] > .min-h-9 { padding-left: 0; }
 
   /* ── Profile tabs (the header card above keeps its box) ──────────────── */
   & [data-profile-tabs] > [data-feed-nav] {
@@ -378,7 +387,7 @@ html[data-theme='system']:not([data-system-tone='light']):not(#_):not(#_):not(#_
     & [data-kit-pill] > .h-9 { height: auto; min-height: 44px; }
     & [data-kit-pill] > .h-9:has(> [data-kit-pill-tabs-slot]) { flex-wrap: wrap; }
     & [data-kit-pill] span[data-kit-pill-lead] { display: none; }
-    & [data-kit-pill] button[data-kit-pill-lead] { min-height: 44px; margin-inline-start: -8px; padding-inline: 8px; }
+    & [data-kit-pill] button[data-kit-pill-lead] { width: 32px; min-width: 0; min-height: 44px; margin-inline-start: -8px; padding-inline: 8px; }
     & [data-kit-pill] > .h-9 > h1:is([data-kit-title], .sr-only:has(~ [data-kit-pill-tabs-slot])) {
       position: static;
       flex: 1 1 0;
@@ -397,6 +406,8 @@ html[data-theme='system']:not([data-system-tone='light']):not(#_):not(#_):not(#_
       white-space: nowrap;
       color: #fff;
     }
+    & [data-kit-pill] > .h-9 > :not(h1) h1[data-kit-title] { font-size: 24px; line-height: 44px; font-weight: 700; letter-spacing: -0.02em; }
+    & [data-kit-pill] > .h-9 > div:has(> button > h1[data-kit-title]) > button { padding-inline-start: 0; gap: 6px; }
     & [data-kit-pill-actions] { margin-inline-end: -10px; }
     & [data-kit-pill-tabs-slot] { flex: 1 0 100%; order: 3; }
     & [data-kit-pill-tabs] { gap: 22px; }
