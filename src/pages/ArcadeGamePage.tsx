@@ -245,18 +245,19 @@ export default function ArcadeGamePage() {
   const hostingRoom = arenaChoice?.mode === 'private' && !arenaChoice.code && !invitedTo;
   const inLobby = Boolean(game?.online) && !solo && !(arena.room && (entered || !hostingRoom));
   const arenaSeed = arena.room?.seed ?? null;
+  const openManual = Boolean(game?.manual) && search.get('manual') === '1';
 
   const gameUrl = useMemo(() => {
     const built=game?.buildUrl() ?? '';
     // The game shows its own name on its pause menu; it is handed the listing's.
     const raw=game?.online?`${built}${built.includes('?')?'&':'?'}title=${encodeURIComponent(game.title)}`:built;
     if(game?.online&&arenaSeed!==null&&!solo)return `${raw}&mp=1&seed=${arenaSeed}`;
-    if(game?.slug!=='trenchstar')return raw;
+    if(game?.slug!=='trenchstar')return openManual?`${raw}#manual`:raw;
     const url=new URL(raw,window.location.origin);
     const params=new URLSearchParams(window.location.search);
     for(const key of ['room','symbol','lobby'])if(params.has(key))url.searchParams.set(key,params.get(key)!);
     return url.href;
-  }, [game, arenaSeed, solo]);
+  }, [game, arenaSeed, solo, openManual]);
   useTrenchstarHost(game?.slug==='trenchstar',frameRef);
   // Chartopia's floor keeps its own socket inside the frame; it hands this page
   // the room's voice (who is in it, how loud) and the talking happens here, the

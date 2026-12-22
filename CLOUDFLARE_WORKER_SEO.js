@@ -1496,7 +1496,7 @@ const MARKETING_PAGES = {
     bodyHtml: `<p>A collection of Riftn built and open sourced games, worlds or experiences. They run in the browser tab, nothing to install, nothing to buy, all served from Riftn itself.</p>
 <ul>
 <li><a href="${APP_URL}/arcade/faultline">Faultline</a>, a falling-crystal puzzle with a custom grid.</li>
-<li><a href="${APP_URL}/arcade/tide-crown">Tide Crown</a>, a 15-turn island strategy game against the computer, by @arnoud.</li>
+<li><a href="${APP_URL}/arcade/tide-crown">Tide Crown</a>, an island kingdom strategy game for one to four players, by @arnoud.</li>
 <li><a href="${APP_URL}/arcade/gods-eye">God's Eye</a>, a live spatial-intelligence globe where you can find the Riftn community across a 3D Earth.</li>
 <li><a href="${APP_URL}/arcade/kings-gambit">King's Gambit</a>, cinematic 3D chess with three rigged civilisations, four battlegrounds and three engine strengths.</li>
 <li><a href="${APP_URL}/arcade/claude-of-duty">Riftoff</a>, a first-person shooter that generates every mesh, texture and sound on your machine as it loads.</li>
@@ -1668,10 +1668,10 @@ const MARKETING_PAGES = {
   'arcade/tide-crown': {
     title: 'Tide Crown Strategy Game | Riftn Arcade',
     heading: 'Tide Crown',
-    description: 'Settle a random island, found cities and beat Ember, the computer, in 15 turns. A free strategy game by arnoud in the Riftn Arcade.',
-    ...arcadeGameLd('/arcade/tide-crown.jpg'),
-    bodyHtml: `<p>Pick a tile next to your turquoise capital to grow your borders. You get two actions each turn: settle land, capture a coral tile, trade, research, or turn your own land into a city.</p>
-<p>Ember grows too, and cities can never be captured. After 15 turns the highest score takes the crown. Made by @arnoud, a member of the Riftn community.</p>`,
+    description: 'Build an island kingdom, train knights and sail to new shores. Play up to four computer rivals or pass one screen between four friends. Free, by arnoud.',
+    ...arcadeGameLd('/arcade/tide-crown-2.jpg'),
+    bodyHtml: `<p>Start with one city and one knight. Claim gold, iron, wheat and fish, grow your cities, build walls and ships, and settle the outer isles. Play a random map or draw your own.</p>
+<p>Capture every rival city, or lead on points after 60 rounds. New here? The game has a guided preview and a full manual. Made by @arnoud, a member of the Riftn community.</p>`,
   },
   'arcade/chestard': {
     title: 'Chestard Dice Drop Game | Riftn Arcade',

@@ -167,6 +167,11 @@ export interface ArcadeGame {
    * `exitSource` name, because its frame has no storage. See lib/game-save-bridge.
    */
   saves?: boolean;
+  /**
+   * The game has its own manual, which its page opens on `#manual`. The card
+   * grows a quiet "How to play" button that goes straight there.
+   */
+  manual?: boolean;
   /** Extra `allow` permissions beyond the baseline. */
   allow: string;
   /**
@@ -384,16 +389,17 @@ export const ARCADE_GAMES: ArcadeGame[] = [
     slug: 'tide-crown',
     creator: ARNOUD,
     title: 'Tide Crown',
-    tagline: 'Rule an island in 15 turns.',
-    description: 'Settle an island of random hexes, found cities and research new ideas, then finish 15 turns with a higher score than Ember, the computer.',
+    tagline: 'Build an island kingdom in 60 rounds.',
+    description: 'Raise cities, train knights and sail to the outer isles. Take on up to four computer rivals, share one screen with three friends, or draw your own map.',
     action: 'Play',
-    art: '/arcade/tide-crown.jpg',
-    artAlt: 'Turquoise and coral cities facing each other across the Tide Crown island',
+    art: '/arcade/tide-crown-2.jpg',
+    artAlt: 'A castle and a knight on the Tide Crown isles, with a river running past to the sea',
     credit: { name: 'Tide Crown', author: 'arnoud', licence: 'Proprietary', licenceFile: 'LICENSE-TideCrown' },
     bootTauMs: 200,
     buildUrl: () => '/tide-crown-game/index.html',
     exitSource: 'tide-crown-game',
     saves: true,
+    manual: true,
     allow: 'fullscreen',
     checkCapability: () => ({ ok: true, reason: '', detail: '' }),
   },
