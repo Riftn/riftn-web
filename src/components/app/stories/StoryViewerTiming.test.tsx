@@ -150,3 +150,31 @@ it('uses native landscape dimensions and seeks within or between Moments', () =>
   view.unmount();
   client.clear();
 });
+
+it('lets the post opened over it play, and takes playback back on return', () => {
+  const pause = vi.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(() => undefined);
+  const paused = vi.spyOn(HTMLMediaElement.prototype, 'paused', 'get').mockReturnValue(false);
+  const live = document.body.appendChild(document.createElement('video'));
+  const client = new QueryClient();
+  const entries = [entry('first', ['one'])];
+  const ui = (covered: boolean) => <MemoryRouter><QueryClientProvider client={client}>
+    <StoryViewer entries={entries} startAuthor={0} startItem={0} covered={covered} onClose={vi.fn()} />
+  </QueryClientProvider></MemoryRouter>;
+  const stopped = () => {
+    pause.mockClear();
+    live.dispatchEvent(new Event('play'));
+    return pause.mock.contexts.includes(live);
+  };
+  const view = render(ui(false));
+  expect(stopped()).toBe(true);
+  view.rerender(ui(true));
+  expect(stopped()).toBe(false);
+  view.rerender(ui(false));
+  expect(stopped()).toBe(true);
+  view.unmount();
+  expect(stopped()).toBe(false);
+  client.clear();
+  live.remove();
+  pause.mockRestore();
+  paused.mockRestore();
+});

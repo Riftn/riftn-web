@@ -135,7 +135,32 @@ export function useFeedSwallowClip(
         // of the driver), minus the shift it already carries.
         const layerY = cutY - (cutLayer.getBoundingClientRect().top - shiftPx);
         writeClip('', cutLayer, layerY > 0.5 ? layerY : null);
-      } else writeClip(y > 0.5 ? shape(y) : '');
+      } else {
+        const rail = railCut();
+        writeClip(rail && rail.y > 0.5 ? railShape(y, rail) : y > 0.5 ? shape(y) : '');
+      }
+    };
+    // The overhang passes the search box, which has no nav strip behind it to
+    // hide the card. Stop that part under the box, level with the nav strip
+    // where the strip is solid.
+    const railCut = () => {
+      if (!(parseFloat(el.style.getPropertyValue('--watch-extension')) > 0)) return null;
+      const search = document.querySelector<HTMLElement>('[data-desktop-right-rail] [data-search-bento]');
+      const column = search?.closest<HTMLElement>('[data-desktop-right-rail]');
+      if (!search || !column) return null;
+      const box = search.getBoundingClientRect();
+      const page = el.getBoundingClientRect();
+      const x = column.getBoundingClientRect().left - page.left;
+      if (!box.height || x <= 0) return null;
+      const strip = cut?.closest<HTMLElement>('[data-feed-nav-outer]');
+      const solid = !!strip && /^rgb\(/.test(getComputedStyle(strip).backgroundColor);
+      const bottom = solid ? Math.max(box.bottom, strip.getBoundingClientRect().bottom) : box.bottom;
+      return { x, y: bottom - page.top };
+    };
+    const railShape = (y: number, rail: { x: number; y: number }) => {
+      const reach = parseFloat(el.style.getPropertyValue('--watch-extension')) || 0;
+      const top = `${y.toFixed(2)}px`, side = `${rail.x.toFixed(2)}px`, low = `${rail.y.toFixed(2)}px`, end = `calc(100% + ${reach}px)`;
+      return `polygon(0 ${top}, ${side} ${top}, ${side} ${low}, ${end} ${low}, ${end} 100%, 0 100%)`;
     };
     // A desktop video post whose comments open beside it reaches past the
     // middle column into the right rail (--watch-extension, set by
