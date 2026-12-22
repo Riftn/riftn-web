@@ -1,0 +1,307 @@
+import { act, fireEvent, render, screen } from '@testing-library/react';
+import { beforeAll, expect, it, vi } from 'vitest';
+import { expectedShelfSeat } from '@/lib/story-shelf-seat';
+import { ImmersiveDesktopContext } from '@/lib/feed-view-mode';
+import { StoryShelf } from './StoryShelf';
+import { useStoriesStore } from '@/store/storiesStore';
+import { markActivityViewed } from '@/lib/activity-viewed';
+import { setActivityBarHidden, setActivityItemsHidden, setActivityView } from '@/lib/activity-shelf-preferences';
+
+vi.mock('./useExtraActivity', () => ({ useExtraActivity: () => ({ rows: prefs.rows, loading: false }) }));
+vi.mock('@/hooks/use-game-lobbies', () => ({ useGameLobbies: () => [] }));
+const prefs = vi.hoisted(() => ({ storiesEnabled: true, hiddenBadge: false, extra: 0, rows: [] as unknown[] }));
+const actions = vi.hoisted(() => ({ openLive: vi.fn(), mute: vi.fn(), block: vi.fn() }));
+vi.mock('@/hooks/use-mute-author', () => ({ useMuteAuthor: () => ({ muteAuthor: actions.mute }) }));
+vi.mock('@/hooks/use-block-author', () => ({ useBlockAuthor: () => ({ blockAuthor: actions.block }) }));
+vi.mock('@/hooks/use-badge-balance', () => ({
+  useBadgeBalance: (address: string) => ({
+    displayName: address === 'host' ? 'Stage Host' : undefined,
+    hideBadgeAndBalance: prefs.hiddenBadge,
+  }),
+  useBadgeVisual: () => ({ url: '/tier.png', name: 'Dolphin' }),
+}));
+vi.mock('@/hooks/use-stories-enabled', () => ({ useStoriesEnabled: () => prefs }));
+vi.mock('@/contexts/AuthContext', () => ({ useAuth: () => ({ isAuthenticated: true, walletAddress: 'owner' }) }));
+vi.mock('@/hooks/use-home-post-filter', () => ({ useHomeMatureAllowed: () => false }));
+let desktop = false;
+vi.mock('@/hooks/use-is-desktop', () => ({ useIsDesktopViewport: () => desktop }));
+vi.mock('@/hooks/use-kids-mode', () => ({ useKidsModeLock: () => false }));
+vi.mock('@/hooks/use-global-drop-zone', () => ({ useGlobalDropZone: () => ({ openPostModal: vi.fn() }) }));
+vi.mock('@/components/app/feeds/LiveNowBar', () => ({
+  useLiveNowItems: () => ({ items: [{ wallet: 'host', id: '1', kind: 'stage', title: 'Live now' }], open: actions.openLive }),
+  faceUrlOf: () => null,
+}));
+vi.mock('@/hooks/use-story-shelf', () => ({
+  useStoryShelf: () => ({ data: { askedHosts: 'host', liveHosts: ['host', 'minter', 'late', 'soon'], shelf: [{
+    author: { address: 'reader', username: 'creator', displayName: 'River Song' }, latestAt: new Date().toISOString(), items: [
+      { id: 'seen', status: 'ready', type: 'photo', mediaUrl: '/seen.jpg', viewed: true },
+      { status: 'ready', type: 'video', mediaUrl: '/private.mp4', posterUrl: '/mature.jpg', isMature: true },
+      { id: 'clip', status: 'ready', type: 'video', mediaUrl: '/clip.mp4', posterUrl: '/opening.jpg' },
+    ],
+  }, ...Array.from({ length: prefs.extra }, (_, i) => ({
+    author: { address: 'friend' + i, username: 'friend' + i },
+    items: [{ id: 'photo' + i, status: 'ready', type: 'photo', mediaUrl: '/photo.jpg' }],
+  }))] } }),
+}));
+
+// The context menu is code-split; load it once so the first menu test does not
+// race a cold import against findByRole's one-second wait on slow machines.
+beforeAll(() => import('./ActivityShelfMenu'));
+
+it('keeps names and word tags up to six on phones, then faces only with Create kept', () => {
+  prefs.storiesEnabled = true;
+  prefs.extra = 4;
+  try {
+    const view = render(<StoryShelf />);
+    const row = () => screen.getByRole('group', { name: 'Activity' });
+    expect(row()).toHaveAttribute('data-up', '6');
+    expect(row()).not.toHaveAttribute('data-avatars-only');
+    expect(row().querySelectorAll('[data-st-line] [data-st-tag]')).toHaveLength(6);
+    expect(row().querySelector('[data-st-face-tag]')).toBeNull();
+    expect(row().querySelector('[data-kind="create"]')).toBeTruthy();
+    prefs.extra = 5;
+    view.rerender(<StoryShelf />);
+    expect(row()).toHaveAttribute('data-avatars-only');
+    expect(row().querySelectorAll('[data-st-face-tag]')).toHaveLength(7);
+    expect(row().querySelector('[data-kind="create"]')).not.toBeNull();
+    expect(screen.getByRole('button', { name: '@creator' })).toBeTruthy();
+  } finally {
+    prefs.extra = 0;
+  }
+});
+
+it('names every tile when the row is faces only, never by wallet', () => {
+  prefs.storiesEnabled = true;
+  prefs.extra = 6;
+  const row = { kind: 'scheduledStage', id: 's1', wallet: 'minter', at: new Date(Date.now() + 9e6).toISOString(), open: vi.fn() };
+  prefs.rows = [{ ...row, name: 'Night Owl' }];
+  try {
+    const view = render(<StoryShelf />);
+    const tiles = () => [...view.container.querySelectorAll('button[data-story-tile]')];
+    expect(screen.getByRole('button', { name: 'Night Owl, Stage' })).toBeTruthy();
+    expect(tiles().filter(tile => !tile.getAttribute('aria-label')?.trim())).toEqual([]);
+    prefs.rows = [{ ...row, name: '0x06da979225262715ed57449d0573329a1e685140' }];
+    view.rerender(<StoryShelf />);
+    expect(screen.getByRole('button', { name: 'Someone, Stage' })).toBeTruthy();
+  } finally {
+    prefs.extra = 0;
+    prefs.rows = [];
+  }
+});
+
+it('keeps full pills up to twelve on desktop', () => {
+  prefs.storiesEnabled = true;
+  prefs.extra = 5;
+  desktop = true;
+  try {
+    const view = render(<StoryShelf />);
+    const row = () => screen.getByRole('group', { name: 'Activity' });
+    expect(row()).not.toHaveAttribute('data-avatars-only');
+    expect(row().querySelector('[data-kind="create"]')).not.toBeNull();
+    prefs.extra = 11;
+    view.rerender(<StoryShelf />);
+    expect(row()).toHaveAttribute('data-avatars-only');
+  } finally {
+    prefs.extra = 0;
+    desktop = false;
+  }
+});
+
+it('keeps full pills up to 25 on Immersive desktop, and still six on phones', () => {
+  const tree = (key: string) => <ImmersiveDesktopContext.Provider key={key} value={{ mode: 'list', select: vi.fn(), post: false }}><StoryShelf /></ImmersiveDesktopContext.Provider>;
+  const busy = () => view.container.querySelector('[data-story-shelf]')?.hasAttribute('data-avatars-only');
+  desktop = true;
+  prefs.extra = 23;
+  const view = render(tree('25'));
+  try {
+    expect(busy()).toBe(false);
+    prefs.extra = 24;
+    view.rerender(tree('26'));
+    expect(busy()).toBe(true);
+    desktop = false;
+    prefs.extra = 5;
+    view.rerender(tree('phone'));
+    expect(busy()).toBe(true);
+  } finally {
+    desktop = false;
+    prefs.extra = 0;
+  }
+});
+
+it('keeps Moment media off the shelf, opens Moments on tap, and keeps lives when Stories are hidden', () => {
+  prefs.storiesEnabled = true;
+  const view = render(<StoryShelf />);
+  const activity = screen.getByRole('group', { name: 'Activity' });
+  expect(activity.querySelector('button[role="listitem"]')).toBeNull();
+  const moment = screen.getByRole('button', { name: '@creator' });
+  expect(moment.querySelector('[data-st-stack], img[src="/seen.jpg"], img[src="/opening.jpg"]')).toBeNull();
+  expect(moment.querySelector('[data-st-name]')?.textContent).toBe('@creator');
+  fireEvent.click(moment);
+  expect(useStoriesStore.getState().viewer?.entries[1].items.map(item => item.id)).toEqual(['seen', 'clip']);
+  useStoriesStore.setState({ viewer: null });
+  prefs.storiesEnabled = false;
+  view.rerender(<StoryShelf />);
+  expect(screen.queryByRole('button', { name: '@creator' })).toBeNull();
+  expect(view.container.querySelector('[data-kind="me"]')).toBeNull();
+  expect(screen.getByRole('button', { name: 'Live now' })).toBeTruthy();
+});
+
+it('opens the stage context menu from the keyboard and joins the selected stage', async () => {
+  prefs.storiesEnabled = true;
+  render(<StoryShelf />);
+  fireEvent.keyDown(screen.getByRole('button', { name: 'Live now' }), { key: 'F10', shiftKey: true });
+  expect(await screen.findByRole('menuitem', { name: 'Hide live' })).toBeTruthy();
+  expect(screen.queryByRole('menuitem', { name: 'Hide story' })).toBeNull();
+  fireEvent.click(screen.getByRole('menuitem', { name: 'Join' }));
+  expect(actions.openLive).toHaveBeenCalledWith(expect.objectContaining({ id: '1', kind: 'stage' }));
+});
+
+it('hides a story without hiding live activity and can restore the full bar', async () => {
+  prefs.storiesEnabled = true;
+  const view = render(<StoryShelf />);
+  try {
+    fireEvent.contextMenu(screen.getByRole('button', { name: '@creator' }));
+    expect(await screen.findByRole('menuitem', { name: 'Watch' })).toBeTruthy();
+    expect(screen.getByRole('menuitem', { name: 'Mute Account' })).toBeTruthy();
+    expect(screen.getByRole('menuitem', { name: 'Block Creator' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Hide story' }));
+    expect(screen.queryByRole('button', { name: '@creator' })).toBeNull();
+    const live = screen.getByRole('button', { name: 'Live now' });
+    fireEvent.contextMenu(live);
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Hide activity bar' }));
+    expect(screen.queryByRole('button', { name: 'Live now' })).toBeNull();
+    expect(view.container.querySelector('[data-create-ask]')).toBeTruthy();
+    expect(expectedShelfSeat()).toBe('ask');
+    expect(view.container.querySelector('[data-story-shelf]')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Show activity bar' })).toBeNull();
+    act(() => setActivityBarHidden(false));
+    expect(screen.getByRole('button', { name: 'Live now' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: '@creator' })).toBeNull();
+  } finally {
+    view.unmount();
+    setActivityBarHidden(false);
+    setActivityItemsHidden(['story:seen', 'story:clip'], false);
+  }
+});
+
+it('shows Moment handles and live display names with visible badges', () => {
+  prefs.storiesEnabled = true;
+  prefs.hiddenBadge = false;
+  const view = render(<StoryShelf />);
+  for (const name of ['@creator', 'Stage Host']) {
+    const caption = screen.getByText(name).parentElement;
+    expect(caption?.querySelector('img')).toHaveAttribute('alt', 'Dolphin');
+  }
+  expect(screen.queryByText('River Song')).toBeNull();
+  prefs.hiddenBadge = true;
+  view.rerender(<StoryShelf />);
+  expect(screen.queryByAltText('Dolphin')).toBeNull();
+});
+
+it('offers the look the row does not have, and keeps the choice however busy it gets', async () => {
+  const busy = () => screen.getByRole('group', { name: 'Activity' }).hasAttribute('data-avatars-only');
+  const pick = async (name: string) => {
+    fireEvent.contextMenu(screen.getByRole('group', { name: 'Activity' }));
+    fireEvent.click(await screen.findByRole('menuitem', { name }));
+  };
+  try {
+    const view = render(<StoryShelf />);
+    expect(busy()).toBe(false);
+    await pick('Compact activity bar');
+    expect(busy()).toBe(true);
+    await pick('Expand activity info');
+    expect(busy()).toBe(false);
+    prefs.extra = 20;
+    view.rerender(<StoryShelf />);
+    expect(busy()).toBe(false);
+  } finally {
+    prefs.extra = 0;
+    act(() => setActivityView('auto'));
+  }
+});
+
+it('hides the word tags from the menu while the row is faces only, and keeps the rings', async () => {
+  act(() => setActivityView('faces'));
+  try {
+    render(<StoryShelf />);
+    const row = () => screen.getByRole('group', { name: 'Activity' });
+    const tags = () => row().querySelectorAll('[data-st-face-tag]').length;
+    const faces = row().querySelectorAll('[data-activity] [data-st-avatar]').length;
+    expect(tags()).toBe(faces);
+    fireEvent.contextMenu(row());
+    fireEvent.click(await screen.findByRole('menuitem', { name: 'Hide tags' }));
+    expect(tags()).toBe(0);
+    expect(row()).toHaveAttribute('data-tags-hidden');
+    expect(row().querySelectorAll('[data-activity] [data-st-avatar]')).toHaveLength(faces);
+    fireEvent.contextMenu(row());
+    fireEvent.click(await screen.findByRole('menuitem', { name: 'Show tags' }));
+    expect(tags()).toBe(faces);
+    // Full pills say the kind in words, so there is nothing to hide there.
+    act(() => setActivityView('full'));
+    fireEvent.contextMenu(row());
+    await screen.findByRole('menuitem', { name: 'Compact activity bar' });
+    expect(screen.queryByRole('menuitem', { name: 'Hide tags' })).toBeNull();
+  } finally {
+    act(() => setActivityView('auto'));
+  }
+});
+
+it('puts what is on air first, then the rest closest to now', () => {
+  const row = (id: string, kind: string, minutes: number) => ({
+    id, kind, wallet: id, name: id, at: new Date(Date.now() + minutes * 60_000).toISOString(), open: vi.fn(),
+  });
+  prefs.rows = [row('late', 'replay', -600), row('soon', 'scheduledStage', 30)];
+  try {
+    const { container } = render(<StoryShelf />);
+    expect([...container.querySelectorAll('[data-story-tile] [data-st-tag]')].map(tag => tag.textContent)).toEqual(['Stage', 'Story', 'Stage', 'Replay']);
+  } finally {
+    prefs.rows = [];
+  }
+});
+
+it('takes the ring off anything already viewed and leaves its word tag', () => {
+  prefs.rows = [{ id: 'm1', kind: 'mint', wallet: 'minter', name: 'Otto', at: new Date().toISOString(), open: vi.fn() }];
+  try {
+    const { container } = render(<StoryShelf />);
+    const tile = (kind: string) => container.querySelector(`[data-activity="${kind}"]`);
+    for (const kind of ['moment', 'mint']) expect(tile(kind)).toHaveAttribute('data-seen', 'false');
+    act(() => markActivityViewed(['mint:m1', 'stage:1']));
+    for (const kind of ['stage', 'mint']) {
+      expect(tile(kind)).toHaveAttribute('data-seen', 'true');
+      expect(tile(kind)?.querySelector('[data-st-tag]')).toBeTruthy();
+    }
+    // One of their two Stories is still new, so that ring stays until the last one.
+    expect(tile('moment')).toHaveAttribute('data-seen', 'false');
+    act(() => markActivityViewed(['story:clip']));
+    expect(tile('moment')).toHaveAttribute('data-seen', 'true');
+  } finally {
+    prefs.rows = [];
+  }
+});
+
+it('shows Moment details and live rooms and keeps the word tags separate from avatars', () => {
+  prefs.storiesEnabled = true;
+  const { container } = render(<StoryShelf />);
+  for (const kind of ['live', 'person']) {
+    const tile = container.querySelector(`[data-kind="${kind}"]`);
+    expect(tile?.querySelector('[data-st-line]')).toBeTruthy();
+    expect(tile?.querySelector('[data-st-tag="solid"]')).toBeTruthy();
+    expect(tile?.querySelector('[data-st-avatar]')).toBeTruthy();
+    expect(tile?.querySelector('[data-st-label]')).toBeTruthy();
+  }
+  // Every ring is the same plain circle, live or not.
+  expect(container.querySelector('[data-live-orbit]')).toBeNull();
+  // Your own tile only shows with a Moment up; the Create tile leads the row.
+  expect(container.querySelector('[data-kind="me"]')).toBeNull();
+  expect(screen.getByRole('button', { name: 'Create' })).toHaveAttribute('aria-haspopup', 'menu');
+});
+
+it('reserves both rows on immersive home and clears the extra space on ordinary home', () => {
+  prefs.storiesEnabled = true;
+  const view = render(<StoryShelf showCreateAboveActivity />);
+  expect(view.container.querySelector('[data-create-ask]')).toBeTruthy();
+  expect(view.container.querySelector('[data-story-shelf]')).toBeTruthy();
+  expect(expectedShelfSeat()).toBe('both');
+  view.rerender(<StoryShelf />);
+  expect(expectedShelfSeat()).toBe('row');
+});
