@@ -1,0 +1,80 @@
+(() => {
+  const key = location.hash.slice(1);
+  const LOGS = 'https://aigxuutjaqsywioxjefr.supabase.co/functions/v1/client-logs';
+  let sent = false;
+  let errors = 0;
+  let widget = null;
+
+  // The check runs inside the app's WebView and the web login's iframe, where
+  // nothing else can see why it failed, so every failure is reported here.
+  function log(level, message, extra) {
+    try {
+      fetch(LOGS, {
+        method: 'POST',
+        keepalive: true,
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ logs: [{
+          level,
+          component: 'PhoneCheck',
+          message,
+          metadata: Object.assign({
+            app: !!window.ReactNativeWebView,
+            ua: navigator.userAgent.slice(0, 200),
+            client_time: new Date().toISOString(),
+          }, extra || {}),
+        }] }),
+      }).catch(() => {});
+    } catch (_) { /* logging must never break the check */ }
+  }
+
+  function reply(token) {
+    if (sent) return;
+    sent = true;
+    const data = { type: 'riftn-phone-check', token };
+    if (window.ReactNativeWebView) {
+      window.ReactNativeWebView.postMessage(JSON.stringify(data));
+    } else if (parent !== window) {
+      parent.postMessage(data, location.origin);
+    }
+  }
+
+  window.renderCheck = () => {
+    if (!/^[\w-]{10,100}$/.test(key)) {
+      log('warn', 'phone check: bad site key');
+      return reply('');
+    }
+    widget = window.turnstile.render('#check', {
+      sitekey: key,
+      action: 'phone_login',
+      theme: 'dark',
+      size: 'flexible',
+      'refresh-expired': 'auto',
+      'refresh-timeout': 'auto',
+      callback: (token) => {
+        if (errors) log('info', 'phone check: passed after retries', { errors });
+        reply(token);
+      },
+      // A first error is common in phone WebViews and clears on a retry, so
+      // only give up after a few in a row.
+      'error-callback': (code) => {
+        errors += 1;
+        log('warn', 'phone check: turnstile error', { code: String(code), errors });
+        if (errors >= 4) reply('');
+        else setTimeout(() => { try { window.turnstile.reset(widget); } catch (_) { reply(''); } }, 1200);
+        return true;
+      },
+      'unsupported-callback': () => {
+        log('warn', 'phone check: browser unsupported');
+        reply('');
+      },
+      'timeout-callback': () => log('info', 'phone check: challenge timed out, refreshing'),
+    });
+  };
+
+  setTimeout(() => {
+    if (!window.turnstile) {
+      log('warn', 'phone check: verification script did not load');
+      reply('');
+    }
+  }, 20000);
+})();

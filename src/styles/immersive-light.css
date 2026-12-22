@@ -1,0 +1,135 @@
+html[data-theme="immersive"][data-system-tone="light"] {
+  --im-panel-fill: #f2f2f2;
+  --im-selection: #111;
+  --im-selection-ink: #fff;
+}
+
+/* The chunk survives theme changes. Keep the palette on the Immersive
+   layout and let standalone readers and dark media holds own their colors. */
+html[data-theme="immersive"][data-system-tone="light"]:not([data-im-standalone]) {
+  --immersive-nav: var(--sl-page);
+  --immersive-hairline: var(--sl-line);
+  --im-canvas: var(--sl-page);
+  --im-surface: var(--sl-card);
+  --im-chip: var(--kit-chip-bg);
+  --im-line: var(--sl-line);
+  --im-muted: #52525b;
+  --im-white: var(--sl-ink);
+  --im-item: var(--kit-chip-bg);
+
+  &, body, #root, #app-root {
+    background-color: var(--sl-page) !important;
+    color: var(--sl-ink);
+  }
+  body { background-image: none !important; }
+  body::after { display: none !important; }
+  [data-immersive-desktop] {
+    --im-page: var(--sl-page);
+    --im-control: var(--kit-chip-bg);
+    --im-hover: #dedee2;
+    --im-ink: var(--sl-ink);
+    --im-secondary: #52525b;
+  }
+  [data-im-layout] {
+    color-scheme: light;
+    --im-line: var(--sl-line);
+    --im-muted: #52525b;
+    --im-item: var(--kit-chip-bg);
+  }
+  :is([data-immersive-header], [data-phone-home-bar]) img[alt="Riftn"] {
+    filter: brightness(0);
+  }
+}
+
+/* Use the frame's layer for the controls whose dark styles are important.
+   No geometry changes, including when Home and Explore share the header. */
+@layer immersive-frame {
+  html[data-theme="immersive"][data-system-tone="light"]:not([data-im-standalone]) {
+    [data-follow-cards] [data-fc-follow] {
+      background: var(--fc-btn) !important;
+      color: var(--fc-btn-ink) !important;
+      border-color: transparent !important;
+      text-shadow: none !important;
+      box-shadow: none !important;
+      backdrop-filter: none !important;
+    }
+    [data-follow-cards] [data-fc-follow]:disabled {
+      background: var(--fc-btn-done) !important;
+      color: var(--fc-btn-done-ink) !important;
+    }
+
+    /* Even a white banner stays below #5a5a5a. The avatar and badges sit above it. */
+    [data-community-card][data-keep-dark] {
+      background: #101010 !important;
+      color: #fff !important;
+      & > [data-community-cover] {
+        opacity: 0.3 !important;
+        mask-image: none !important;
+        -webkit-mask-image: none !important;
+      }
+      & :is(span, p, a, svg):not([data-community-joined], [data-community-art] *) {
+        color: #fff !important;
+      }
+    }
+
+    /* The phone feed moves the author out of the picture into row two. */
+    @media (max-width: 639px) {
+      [data-cinematic] [data-video-card][data-feed-video]:has(> [data-media-full]) > [data-card-head] {
+        background: var(--sl-page) !important;
+        & > :first-child, & [data-opens-page], & [data-opens-page] > span,
+        & :is([data-head-options], [data-head-boost]) {
+          color: var(--sl-ink) !important;
+          text-shadow: none !important;
+        }
+        & :is([data-head-options], [data-head-boost]) {
+          background: transparent !important;
+          box-shadow: none !important;
+          & svg { color: inherit !important; filter: none !important; }
+        }
+      }
+    }
+
+    :is([data-phone-home-bar], [data-media-nav="immersive"], [data-media-nav="immersive"] > nav,
+        [data-feed-nav-outer]:has([data-feed-nav]), [data-im-heading], [data-immersive-header],
+        [data-im-directory], [data-im-search] #settings-search-results, [data-fsc-list]) {
+      background-color: var(--sl-page) !important;
+      color: var(--sl-ink) !important;
+    }
+    [data-feed-nav-outer]::before { background: var(--sl-page) !important; }
+    [data-media-nav="immersive"] a { color: #52525b !important; }
+    [data-media-nav="immersive"] a[data-nav-active] { color: var(--sl-ink) !important; }
+    [data-media-nav="immersive"] [data-nav-create] {
+      background: var(--sl-ink) !important;
+      &, & svg { color: white !important; }
+    }
+    :is([data-im-guide], [data-im-directory]) :is(button, a),
+    [data-im-title] h1, [data-im-section] > header h2, [data-im-empty] h2 { color: var(--sl-ink) !important; }
+    [data-im-guide] > button, [data-im-guide] a[aria-current],
+    [data-immersive-header] form button, [data-im-directory] button[aria-pressed=true],
+    [data-fsc-list] [data-chat-list-row][data-selected] { background: var(--sl-card) !important; }
+    :is([data-im-guide], [data-im-directory]) :is(button, a):hover,
+    [data-fsc-list] [data-chat-list-row]:hover, [data-im-layout] tbody tr:hover {
+      background: var(--kit-chip-bg) !important;
+    }
+    [data-im-search] input, [data-immersive-page] input[data-search-surface],
+    [data-im-layout=form] [data-im-body] :is(input:not([type=checkbox],[type=radio],[type=range]), textarea, select) {
+      background: var(--sl-card) !important;
+      color: var(--sl-ink) !important;
+    }
+    [data-immersive-header] form, [data-immersive-header] form button,
+    [data-im-search] input:not(:focus), [data-im-directory], [data-im-directory] form {
+      border-color: var(--hairline-strong) !important;
+    }
+    [data-im-tabs] > button, [data-im-heading] select, [data-im-action], [data-im-button],
+    [data-phone-home-bar] [aria-pressed] > span, [data-immersive-page] :is([data-kit-square], [data-kit-chip]):hover {
+      background: var(--kit-chip-bg) !important;
+      color: var(--kit-chip-ink) !important;
+    }
+    [data-im-tabs] > button[aria-pressed=true], [data-im-button=primary],
+    [data-im-action][aria-pressed=true], [data-phone-home-bar] [aria-pressed=true] > span,
+    [data-immersive-page] [data-kit-chip][data-active=true] {
+      background: var(--kit-chip-ink) !important;
+      color: var(--sl-page) !important;
+    }
+  }
+}

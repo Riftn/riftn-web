@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>STREET SLAYER</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="robots" content="noindex" />
+<link rel="icon" href="icon-256.png" />
+<style>
+  * { padding: 0; margin: 0; box-sizing: border-box; }
+  html, body { width: 100%; height: 100%; background: #000; color: #fff; overflow: hidden; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  #game { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; image-rendering: pixelated; }
+  /* The way back to the arcade. Top centre: the two life panels own the corners. */
+  #dehub-exit {
+    position: fixed; top: max(8px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); z-index: 10;
+    padding: 5px 14px; border: 0; border-radius: 999px; background: rgba(0, 0, 0, 0.55);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18); color: #fff;
+    font: 600 11px/1 system-ui, -apple-system, "Segoe UI", sans-serif; letter-spacing: 0.08em; text-transform: uppercase;
+    opacity: 0.55; cursor: pointer; touch-action: manipulation; transition: opacity 150ms ease;
+  }
+  #dehub-exit:hover, #dehub-exit:focus-visible { opacity: 1; outline: none; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.45); }
+  #boot { position: fixed; inset: 0; z-index: 20; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 26px; background: #000; transition: opacity 260ms ease; }
+  #boot.is-done { opacity: 0; pointer-events: none; }
+  #boot img { width: min(62vw, 310px); height: auto; image-rendering: pixelated; }
+  #boot-track { width: min(52vw, 260px); height: 3px; border-radius: 999px; background: rgba(255, 255, 255, 0.14); overflow: hidden; }
+  #boot-bar { height: 100%; width: 0%; border-radius: 999px; background: #fff; transition: width 180ms ease-out; }
+  /* Landscape game: a portrait phone gets a hint, and can play anyway. */
+  #rotate { position: fixed; inset: 0; z-index: 30; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 18px; padding: 0 32px; background: #000; text-align: center; font: 400 13px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; color: #d4d4d8; }
+  @media (orientation: portrait) and (max-width: 900px) { body:not(.rotate-dismissed) #rotate { display: flex; } }
+  #rotate-icon { width: 40px; height: 62px; border: 2px solid #52525b; border-radius: 7px; animation: tip 2.4s ease-in-out infinite; }
+  @keyframes tip { 0%, 40% { transform: rotate(0deg); } 60%, 100% { transform: rotate(-90deg); } }
+  @media (prefers-reduced-motion: reduce) { #rotate-icon { animation: none; transform: rotate(-90deg); } }
+  #rotate strong { display: block; font-size: 15px; font-weight: 600; color: #fff; }
+  #rotate button { margin-top: 4px; padding: 7px 16px; border: 0; border-radius: 999px; background: rgba(255, 255, 255, 0.1); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.2); color: #fff; font: 600 11px/1 system-ui, -apple-system, "Segoe UI", sans-serif; letter-spacing: 0.08em; text-transform: uppercase; cursor: pointer; touch-action: manipulation; }
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+<div id="boot">
+  <img src="dehub-loader-wordmark.png" alt="Street Slayer" />
+  <div id="boot-track"><div id="boot-bar"></div></div>
+</div>
+<div id="rotate">
+  <div id="rotate-icon"></div>
+  <p><strong>Turn your phone sideways</strong>Street Slayer is a landscape game.</p>
+  <button type="button" onclick="document.body.classList.add('rotate-dismissed')">Play anyway</button>
+</div>
+<!-- Street Slayer engine. Source: packages/street-slayer (build with node packages/street-slayer/build.mjs).
+     Run messages to the arcade: "run-start", "run-progress", "run-end" from source "street-slayer", only when window.parent is the arcade. -->
+<script src="slayer.68334d61a3.js"></script>
+</body>
+</html>
