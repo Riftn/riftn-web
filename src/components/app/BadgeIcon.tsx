@@ -176,7 +176,7 @@ export function BadgeIcon({ badgeBalance, username, lookupId, holder, badgeLock,
   // The still is painted as the box's background, cut at the resting line, so
   // that line shares the baseline's pixel row at every size and scroll offset.
   // A second slice below the box paints the tips that hang under the line.
-  const smallSet = gold ? undefined : badgeSmallSrcSet(visualName);
+  const smallSet = badgeSmallSrcSet(gold ? 'Riftn Gold' : visualName);
   const stillImage = smallSet
     ? `-webkit-image-set(${smallSet.split(', ').map((entry) => {
         const [source, density] = entry.split(' ');
@@ -220,7 +220,7 @@ export function BadgeIcon({ badgeBalance, username, lookupId, holder, badgeLock,
         style={imageStyle}
         data-badge-icon
         src={poster}
-        srcSet={gold ? undefined : badgeSmallSrcSet(visualName)}
+        srcSet={smallSet}
         alt={displayName}
         width={16}
         height={16}

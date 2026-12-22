@@ -27,6 +27,8 @@ os.makedirs(OUT, exist_ok=True)
 sources = {os.path.basename(p)[:-4]: p for p in glob.glob(os.path.join(ROOT, 'hover', '*.png'))}
 # Killer Whale is drawn from its original still, not the hover poster.
 sources['killer-whale'] = os.path.join(ROOT, 'Killer Whale.webp')
+# Riftn's own gold seal. Its master is 1254px and 2 MB, far too much for a name badge.
+sources['riftn-gold'] = os.path.join(ROOT, 'Megalodon-riftn.png')
 for name, path in sorted(sources.items()):
     master = Image.open(path)
     for size, suffix in SIZES:

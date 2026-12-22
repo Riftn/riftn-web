@@ -9,6 +9,7 @@ import {
   christmasIntroSeenHere,
   christmasIntroSeenOnAccount,
   claimChristmasIntro,
+  holdChristmasIntroForNewVisitor,
   markChristmasIntroSeen,
 } from '@/lib/christmas-intro';
 import ChristmasIntro from './ChristmasIntro';
@@ -43,6 +44,7 @@ export function ChristmasIntroGate() {
     if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return false;
     // Not inside someone else's page (embeds, previews).
     try { if (window.self !== window.top) return false; } catch { return false; }
+    if (holdChristmasIntroForNewVisitor()) return false;
     return claimChristmasIntro(new Date(), customs);
   });
   const startedAt = useRef(play ? Date.now() : 0);

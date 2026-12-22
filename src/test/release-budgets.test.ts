@@ -21,7 +21,7 @@ it('keeps simulated timings separate from observed renderer events and excludes 
   });
 });
 
-const pass = { ...limits, performance: 91, accessibility: 100, 'best-practices': 100, seo: 100 };
+const pass = { ...limits, performance: 91, accessibility: 100, 'best-practices': 100, seo: 100, 'agentic-browsing': 100 };
 
 it('rejects a single score of 90 in any category even when the median passes', () => {
   expect(failures([pass, pass, pass])).toEqual([]);
@@ -45,7 +45,8 @@ it('rejects incomplete or redirected reports and mixed form factors', () => {
     audits: { 'network-requests': { details: { items: [
       { url: 'https://riftn.com/assets/phone-shell-0-test.css', statusCode: 200, resourceType: 'Stylesheet' },
     ] } }, 'resource-summary': { details: { items: [{ resourceType: 'script', transferSize: 123 }] } },
-      'total-blocking-time': { numericValue: 0 }, 'bootup-time': { numericValue: 500 } } };
+      'total-blocking-time': { numericValue: 0 }, 'bootup-time': { numericValue: 500 },
+      'largest-contentful-paint': { numericValue: 1400 }, 'total-byte-weight': { numericValue: 1200000 } } };
   expect(measure(report, 'mobile')).toMatchObject({ jsBytes: 123, tbt: 0, performance: 100 });
   report.audits['network-requests'].details.items.push({
     url: 'https://riftn.com/assets/index-ABC.s5.css', statusCode: 200, resourceType: 'Stylesheet',

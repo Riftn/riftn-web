@@ -5,7 +5,7 @@ import { StoryShelf } from './StoryShelf';
 import { useStoriesStore } from '@/store/storiesStore';
 import { setActivityBarHidden, setActivityItemsHidden } from '@/lib/activity-shelf-preferences';
 
-vi.mock('./useExtraActivity', () => ({ useExtraActivity: () => prefs.rows }));
+vi.mock('./useExtraActivity', () => ({ useExtraActivity: () => ({ rows: prefs.rows, loading: false }) }));
 vi.mock('@/hooks/use-game-lobbies', () => ({ useGameLobbies: () => [] }));
 const prefs = vi.hoisted(() => ({ storiesEnabled: true, hiddenBadge: false, extra: 0, rows: [] as unknown[] }));
 const actions = vi.hoisted(() => ({ openLive: vi.fn(), mute: vi.fn(), block: vi.fn() }));
@@ -30,7 +30,7 @@ vi.mock('@/components/app/feeds/LiveNowBar', () => ({
   faceUrlOf: () => null,
 }));
 vi.mock('@/hooks/use-story-shelf', () => ({
-  useStoryShelf: () => ({ data: { askedHosts: 'host', liveHosts: ['host', 'late', 'soon'], shelf: [{
+  useStoryShelf: () => ({ data: { askedHosts: 'host', liveHosts: ['host', 'minter', 'late', 'soon'], shelf: [{
     author: { address: 'reader', username: 'creator', displayName: 'River Song' }, latestAt: new Date().toISOString(), items: [
       { id: 'seen', status: 'ready', type: 'photo', mediaUrl: '/seen.jpg', viewed: true },
       { status: 'ready', type: 'video', mediaUrl: '/private.mp4', posterUrl: '/mature.jpg', isMature: true },
@@ -65,6 +65,25 @@ it('keeps names and word tags up to six on phones, then faces only with Create k
     expect(screen.getByRole('button', { name: '@creator' })).toBeTruthy();
   } finally {
     prefs.extra = 0;
+  }
+});
+
+it('names every tile when the row is faces only, never by wallet', () => {
+  prefs.storiesEnabled = true;
+  prefs.extra = 6;
+  const row = { kind: 'scheduledStage', id: 's1', wallet: 'minter', at: new Date(Date.now() + 9e6).toISOString(), open: vi.fn() };
+  prefs.rows = [{ ...row, name: 'Night Owl' }];
+  try {
+    const view = render(<StoryShelf />);
+    const tiles = () => [...view.container.querySelectorAll('button[data-story-tile]')];
+    expect(screen.getByRole('button', { name: 'Night Owl, Stage' })).toBeTruthy();
+    expect(tiles().filter(tile => !tile.getAttribute('aria-label')?.trim())).toEqual([]);
+    prefs.rows = [{ ...row, name: '0x06da979225262715ed57449d0573329a1e685140' }];
+    view.rerender(<StoryShelf />);
+    expect(screen.getByRole('button', { name: 'Someone, Stage' })).toBeTruthy();
+  } finally {
+    prefs.extra = 0;
+    prefs.rows = [];
   }
 });
 

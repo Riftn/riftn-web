@@ -19,7 +19,7 @@ type ShelfData = Awaited<ReturnType<typeof getStoryShelf>> & { askedHosts?: stri
  * refetches in place while the row stays up. The single entry is also what
  * query-persist saves, so a return visit paints the shelf with the feed.
  */
-export function useStoryShelf(liveHosts: string, canSeeMature: boolean, enabled = true) {
+export function useStoryShelf(liveHosts: string, canSeeMature: boolean, enabled = true, hostsLoading = false) {
   const { walletAddress, isAuthenticated } = useAuth();
   const { pathname } = useLocation();
   const onHome = isHomeFeedRoute(pathname);
@@ -42,8 +42,13 @@ export function useStoryShelf(liveHosts: string, canSeeMature: boolean, enabled 
   });
   const { data, isFetching, isPlaceholderData, refetch } = query;
   useEffect(() => {
-    if (enabled && data && !isFetching && !isPlaceholderData && (data.askedHosts ?? '') !== liveHosts) void refetch();
-  }, [enabled, data, isFetching, isPlaceholderData, liveHosts, refetch]);
+    if (enabled && data && !isFetching && !isPlaceholderData && (data.askedHosts ?? '') !== liveHosts) {
+      // Lives, stages, mints and events each add hosts as they land. Ask once
+      // for all of them, without letting one slow list hold the row back.
+      const id = window.setTimeout(() => void refetch(), hostsLoading ? 800 : 50);
+      return () => window.clearTimeout(id);
+    }
+  }, [enabled, data, isFetching, isPlaceholderData, liveHosts, hostsLoading, refetch]);
   return query;
 }
 
