@@ -56,6 +56,7 @@ const MenuAccountSwitcher = React.lazy(() =>
 const FollowersListDrawer = React.lazy(() =>
   import('./profile/FollowersListDrawer').then((m) => ({ default: m.FollowersListDrawer })),
 );
+const ScrollerRail = lazy(() => import('./navigation/ScrollerMenu').then(m => ({ default: m.ScrollerRail })));
 const PostModal = React.lazy(() =>
   import('@/features/post/PostModal').then(m => ({ default: m.PostModal }))
 );
@@ -143,6 +144,7 @@ function DefaultSidebar({ isOpen, onOpenChange }: AppSidebarProps) {
   // on the bar, Messages counts direct messages only.
   const isDesktop = useIsDesktopViewport();
   const { isCollapsed } = useSidebarCollapse();
+  const { theme } = useAppTheme();
   const dmUnread = useTotalUnreadCount();
   const publicChatUnread = usePublicChatUnreadCount();
   const publicChatOnBar = usePublicChatOnBar();
@@ -513,7 +515,7 @@ function DefaultSidebar({ isOpen, onOpenChange }: AppSidebarProps) {
           skips that work; the hook is live, so a rotation or resize past lg
           mounts it at that moment, exactly where the CSS would have revealed
           it. Same gate the right rail uses. */}
-      {isDesktop ? <DesktopSidebar onPostClick={openPostModal} onSignOut={requestSignOut} /> : (
+      {isDesktop && theme === 'scroller' ? <Suspense fallback={<div aria-hidden="true" className="scroller-menu-host" />}><ScrollerRail onCreate={openPostModal} /></Suspense> : isDesktop ? <DesktopSidebar onPostClick={openPostModal} onSignOut={requestSignOut} /> : (
         <div aria-hidden="true" className={isCollapsed ? 'hidden lg:block w-[68px] shrink-0' : 'hidden lg:block w-[231px] shrink-0'} />
       )}
 

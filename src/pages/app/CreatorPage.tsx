@@ -1,6 +1,6 @@
 import { useTranslation as _useCopy } from 'react-i18next';
 import { lockBodyScroll } from '@/lib/body-scroll-lock';
-import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, memo, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { createPortal } from 'react-dom';
 import { Link, useNavigate } from 'react-router-dom';
@@ -22,8 +22,11 @@ import Music2 from "@/components/ui/cut-icons/music";
 import Sparkles from "@/components/ui/cut-icons/assistant";
 
 import { cn } from '@/lib/utils';
+import { useIsDesktopViewport } from '@/hooks/use-is-desktop';
 import { GenerationMosaic } from '@/components/app/creator/GenerationMosaic';
 import { CreatorBento, CreatorHeroWall, MediumDoors } from '@/components/app/creator/CreatorStage';
+
+const ScrollerRail = lazy(() => import('@/components/app/navigation/ScrollerMenu').then(m => ({ default: m.ScrollerRail })));
 
 const hot = '#ff2c91';
 type Preset = 'image' | 'edit' | 'video' | 'song' | 'poster' | 'skills' | 'chat' | 'voice';
@@ -280,6 +283,7 @@ function CreatorLogoMenu({ active, onPick, onPricing, onEditor, onHome }: {
 
 export default function CreatorPage() {
   const { theme } = useAppTheme();
+  const rail = useIsDesktopViewport() && theme === 'scroller';
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { isAuthenticated, openLoginModal, walletAddress } = useAuth();
@@ -384,7 +388,8 @@ export default function CreatorPage() {
           layers at z-0, so a static <main> painted UNDER them and every
           unpositioned heading and label vanished, leaving big empty gaps.
           data-glass-page lets the canvas through on those themes. */}
-      <main data-creator-page data-glass-page className="relative z-[1] min-h-screen overflow-x-clip text-white" style={{ backgroundColor: '#090a0b' }}>
+      {rail && <Suspense fallback={null}><ScrollerRail onCreate={() => navigate('/app/upload')} /></Suspense>}
+      <main data-creator-page data-scroller-beside={rail || undefined} data-glass-page className="relative z-[1] min-h-screen overflow-x-clip text-white" style={{ backgroundColor: '#090a0b' }}>
         <h1 className="sr-only">{t('creator.srHeading')}</h1>
 
         {/* Scrolled: the bar turns solid. Once the composer scrolls

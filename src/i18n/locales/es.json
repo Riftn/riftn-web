@@ -1,4 +1,8 @@
 {
+  "linkTv": {
+    "nowOn": "Ahora en {{device}}",
+    "tipNow": "Propina"
+  },
   "videoSet": {"max": "Hasta {{n}} vídeos en una publicación", "uploading": "Subiendo vídeo {{n}} de {{total}}", "order": "La gente desliza tus vídeos en este orden", "addMore": "Añade hasta {{n}} vídeos más a esta publicación", "remove": "Quitar este vídeo", "earlier": "Mostrar antes", "later": "Mostrar después", "add": "Vídeo", "previous": "Vídeo anterior", "next": "Vídeo siguiente", "nOfTotal": "Vídeo {{n}} de {{total}}"},
   "year": {
     "label": "Tu año",
@@ -10354,7 +10358,7 @@
       "inApp": "En la aplicación Riftn",
       "inAppHint": "La aplicación de cada espectador los dibuja sobre tu transmisión. Funciona desde tu teléfono, el navegador, una tarjeta de captura u OBS, y no te cuesta nada.",
       "inVideo": "En mi vídeo (OBS o directo de Riftn)",
-      "inVideoHint": "OBS los graba en su imagen, por lo que están en sus repeticiones y en cualquier lugar donde se vea su transmisión.",
+      "inVideoHint": "OBS los graba en su imagen, por lo que están en sus repeticiones y en cualquier lugar donde se vea su transmisión. El chat queda fuera: Riftn lo muestra a los espectadores en pantalla completa y en el móvil.",
       "warnDoubles": "Tu superposición OBS está conectada, pero tus widgets también están configurados para mostrarse en la aplicación Riftn, por lo que los espectadores ven cada alerta dos veces.",
       "switchToVideo": "Mostrarlas en mi vídeo en su lugar",
       "warnNoObs": "No hay ninguna superposición de OBS conectada. Si sales en directo desde Riftn en el navegador, tus widgets se dibujan en el vídeo automáticamente; desde OBS, añade la fuente de navegador de abajo.",
@@ -27939,5 +27943,13 @@
     "readArticle": "Leer artículo",
     "openPost": "Abrir publicación",
     "openToUnlock": "Abrir para desbloquear"
+  },
+  "scrollerMenu": {
+    "more": "Más",
+    "live": "En vivo",
+    "getTokens": "Conseguir tokens",
+    "getApp": "Descargar app",
+    "followingAccounts": "Cuentas que sigues",
+    "post": "Publicación"
   }
 }

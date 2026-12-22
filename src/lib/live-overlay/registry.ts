@@ -41,7 +41,7 @@ export function isKnownKind(kind: string): kind is OverlayKind {
   return (OVERLAY_KINDS as readonly string[]).includes(kind);
 }
 
-export { REPLACES_BUILT_IN_CELEBRATION, overlayOwnsCelebration } from './built-in';
+export { playsGift } from './built-in';
 
 /** What quick controls' "pause alerts" hides. Counters, goals and the chat box keep going. */
 export const ALERT_KINDS: readonly OverlayKind[] = ['tip_alert', 'follow_alert', 'subscribe_alert', 'share_alert', 'join_alert', 'rule_alert', 'spin_wheel'];

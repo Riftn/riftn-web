@@ -1,6 +1,7 @@
 import { PageSearch, useImmersivePage } from '@/components/app/navigation/ImmersiveSearch';
 import { followSelection } from '@/lib/immersive-rail';
-import { PageTabs } from '@/components/app/page-kit/PageKit';
+import { PageIsland, PageTabs } from '@/components/app/page-kit/PageKit';
+import { useAppTheme } from '@/contexts/ThemeContext';
 import { ClientSource } from './ClientSource';
 import { BuildActivity } from './BuildActivity';
 import { translateCopy as _translateCopy } from '@/i18n/copy';
@@ -1219,6 +1220,7 @@ const NightOffice = lazy(loadOffice);
 
 function BuildBoard() {
   const immersive = useImmersivePage();
+  const scroller = useAppTheme().theme === 'scroller';
   const receiveDraft = useRef<((value: string) => boolean) | null>(null);
   const [office, setOffice] = useState(false);
   const { t: _copy } = _useCopy();
@@ -1519,7 +1521,28 @@ function BuildBoard() {
   // Swallow the feature-request list at the sticky header bento's top edge under
   // the glass themes, exactly like the home feed cuts at its nav pill.
   const contentRef = useRef<HTMLDivElement>(null);
-  useFeedSwallowClip(contentRef, '[data-feed-nav-outer] > [data-page-bento]', [], { allThemes: true, off: immersive });
+  useFeedSwallowClip(contentRef, '[data-feed-nav-outer] > [data-page-bento]', [], { allThemes: true, off: immersive || scroller });
+
+  const buildTabs = <PageTabs<PageTab> value={activeTab} onChange={openTab} tabs={[
+    { id: 'requests', label: t('features.prompts', 'Prompts'), count: remainingCount },
+    { id: 'options', label: t('features.options'), count: optionsCount, icon: <OptionsIcon className="size-4" /> },
+    { id: 'shipping', label: t('features.queued', 'Queued'), count: inProgressCount, icon: <QueuedIcon className="size-4" /> },
+    { id: 'shipped', label: t('features.shipped'), count: shippedCount, icon: <ShippedIcon className="size-4" /> },
+  ]} />;
+  const buildActions = <>
+    <Button type="button" variant="glass" size="sm" data-hq-enter className="ml-auto mr-2 shrink-0 text-sm" onPointerEnter={() => void loadOffice().catch(() => {})} onFocus={() => void loadOffice().catch(() => {})} onClick={() => setOffice(true)}>
+      {t('hq.enter', 'Enter HQ')}
+    </Button>
+    <Button
+      onClick={handleSubmitClick}
+      aria-label={t('features.promptNew', 'New prompt')}
+      variant="glass"
+      className="shrink-0"
+      size="iconCompact"
+    >
+      <Plus className="h-4 w-4" aria-hidden="true" />
+    </Button>
+  </>;
 
   return (
     <div data-requests-page className="min-h-screen">
@@ -1551,29 +1574,20 @@ function BuildBoard() {
           three tabs, category pills and sort tabs — `data-nav-return-top`
           keeps it hidden until the page reaches the top instead of covering a
           request after any small upward correction. */}
-      <div {...(immersive ? { 'data-im-heading': '', 'data-im-build': '' } : {
+      {scroller && <PageIsland title={t('features.promptPageTitle', 'Build')}
+        actions={buildActions} tabs={buildTabs} />}
+      <div {...(immersive ? { 'data-im-heading': '', 'data-im-build': '' } : scroller ? { 'data-build-tools': '' } : {
         'data-feed-nav-outer': '', 'data-nav-hide-desktop': '', 'data-nav-return-top': '',
         className: 'sticky top-11 lg:top-0 z-50 bg-black px-2 pt-1 pb-0 sm:px-3 sm:pt-1 sm:pb-0 lg:pt-2',
       })}>
-        <div data-page-bento={immersive ? undefined : ''} className={immersive ? 'contents' : 'bg-zinc-900 rounded-2xl p-4 sm:p-6'}>
-        <div data-im-title={immersive || undefined} className="flex items-center justify-between mb-4">
+        <div data-page-bento={immersive || scroller ? undefined : ''} className={immersive || scroller ? 'contents' : 'bg-zinc-900 rounded-2xl p-4 sm:p-6'}>
+        {!scroller && <div data-im-title={immersive || undefined} className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-3">
             <BrandIcon src={featuresLightbulb} alt={_copy("copy.5697d03daef4", { defaultValue: "Features" })} className="w-12 h-12 object-contain" />
             <h1 className="text-xl font-bold text-white">{t('features.promptPageTitle', 'Build')}</h1>
           </div>
-          <Button type="button" variant="glass" size="sm" data-hq-enter className="ml-auto mr-2 shrink-0 text-sm" onPointerEnter={() => void loadOffice().catch(() => {})} onFocus={() => void loadOffice().catch(() => {})} onClick={() => setOffice(true)}>
-            {t('hq.enter', 'Enter HQ')}
-          </Button>
-          <Button
-            onClick={handleSubmitClick}
-            aria-label={t('features.promptNew', 'New prompt')}
-            variant="glass"
-            className="shrink-0"
-            size="iconCompact"
-          >
-            <Plus className="h-4 w-4" aria-hidden="true" />
-          </Button>
-        </div>
+          {buildActions}
+        </div>}
 
         {/* Search */}
         <div data-build-filters className="mb-3 flex items-center gap-2">
@@ -1606,12 +1620,7 @@ function BuildBoard() {
         </div>
 
         {/* Page Tabs: Requests / Shipping / Shipped */}
-        {immersive ? <PageTabs<PageTab> value={activeTab} onChange={openTab} tabs={[
-          { id: 'requests', label: t('features.prompts', 'Prompts'), count: remainingCount },
-          { id: 'options', label: t('features.options'), count: optionsCount, icon: <OptionsIcon className="size-4" /> },
-          { id: 'shipping', label: t('features.queued', 'Queued'), count: inProgressCount, icon: <QueuedIcon className="size-4" /> },
-          { id: 'shipped', label: t('features.shipped'), count: shippedCount, icon: <ShippedIcon className="size-4" /> },
-        ]} /> : <div ref={pageTabLayerRef} role="tablist" aria-label={t('features.promptPageTitle', 'Build')} className="relative flex gap-1 bg-zinc-800/40 rounded-xl p-1 mb-3">
+        {immersive ? buildTabs : !scroller && <div ref={pageTabLayerRef} role="tablist" aria-label={t('features.promptPageTitle', 'Build')} className="relative flex gap-1 bg-zinc-800/40 rounded-xl p-1 mb-3">
           {/* Measured from the active tab, so the glass hugs it however wide
               the labels and counts render (iPhone Safari draws them wider). */}
           <GlassIndicator rect={pageTabRect} borderRadius="0.5rem" className="left-0 top-0" enableTransition />

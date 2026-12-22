@@ -16,6 +16,7 @@ import { useTranslation } from 'react-i18next';
 import { cn } from '@/lib/utils';
 import dehubCoin from '@/assets/dehub-coin.png';
 import { COIN_FLIGHT_ENTER_MS, COIN_FLIGHT_LEAVE_MS, coinFlightPlan, coinPose } from '@/lib/live/coin-flight';
+import { TipperFace } from '@/components/app/live/TipperFace';
 import type { GiftCelebration } from '@/components/app/live/GiftAnimationOverlay';
 
 const TRAVEL = 'cubic-bezier(0.45,0,0.1,1)';
@@ -59,7 +60,7 @@ const Flight = memo(({ item, slot, still, lift }: { item: GiftCelebration; slot:
   const { t } = useTranslation();
   const plan = coinFlightPlan(item.amount);
   const card = useRef<HTMLDivElement>(null);
-  const mark = useRef<HTMLImageElement>(null);
+  const mark = useRef<HTMLSpanElement>(null);
   const coins = useRef<HTMLDivElement>(null);
   const amount = useRef<HTMLSpanElement>(null);
 
@@ -144,7 +145,7 @@ const Flight = memo(({ item, slot, still, lift }: { item: GiftCelebration; slot:
           } : null),
         }}
       >
-        <img ref={mark} src={dehubCoin} alt="" className="mt-0.5 h-8 w-8 shrink-0" />
+        <span ref={mark} className="mt-0.5 shrink-0"><TipperFace item={item} className="h-8 w-8" /></span>
         <div className="min-w-0 flex-1">
           <p className="truncate text-xs font-semibold leading-4 text-white/75">
             {item.username ? `${item.username} · ` : ''}{gift}

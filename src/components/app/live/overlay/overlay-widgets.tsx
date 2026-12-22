@@ -15,6 +15,8 @@ import { useQueryClient } from '@tanstack/react-query';
 import { Clock, Eye, Heart } from 'lucide-react';
 import { DhbCoin } from '@/components/app/DhbAmount';
 import { GiftAnimationOverlay } from '@/components/app/live/GiftAnimationOverlay';
+import { GiftShow } from '@/components/app/live/GiftShow';
+import { useGiftEngine } from '@/lib/live/gift-engine';
 import { useGiftAnimations } from '@/hooks/use-gift-animations';
 import { useLiveAudience } from '@/hooks/use-live-audience';
 import type { LiveAudience } from '@/lib/api/dehub/livestream';
@@ -80,6 +82,7 @@ function TipAlert({ settings }: WidgetProps) {
   const confirmedOnly = setting(settings, 'confirmedOnly', false);
 
   const { items: celebrations, enqueue } = useGiftAnimations();
+  const drawn = useGiftEngine();
   const banner = useAlertQueue<TipItem>((item) => tierFromGift(item).durationMs);
   const held = useRef(new Map<string, { item: TipItem; at: number }>());
 
@@ -87,7 +90,7 @@ function TipAlert({ settings }: WidgetProps) {
     if (item.amount < minAmount) return;
     const shown = showMessage ? item : { ...item, message: undefined };
     if (style === 'banner') banner.push(shown);
-    else enqueue({ amount: shown.amount, selectedTier: shown.selectedTier, username: shown.user.displayName || shown.user.username, message: shown.message });
+    else enqueue({ amount: shown.amount, selectedTier: shown.selectedTier, username: shown.user.displayName || shown.user.username, avatarImageUrl: shown.user.avatarImageUrl, address: shown.user.address, message: shown.message });
   };
 
   useOverlayEvent((event: LiveRoomEvent) => {
@@ -108,7 +111,8 @@ function TipAlert({ settings }: WidgetProps) {
   });
 
   if (style !== 'banner') {
-    return <GiftAnimationOverlay items={celebrations} className="inset-0 h-full w-full" />;
+    // The emoji version only while the gift art has not arrived.
+    return drawn ? <GiftShow items={celebrations} boxed /> : <GiftAnimationOverlay items={celebrations} className="inset-0 h-full w-full" />;
   }
   return banner.current ? <TipBanner key={banner.current.id} item={banner.current.item} leaving={banner.current.leaving} /> : null;
 }

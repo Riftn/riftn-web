@@ -1,4 +1,8 @@
 {
+  "linkTv": {
+    "nowOn": "Şu anda {{device}} üzerinde",
+    "tipNow": "Bahşiş ver"
+  },
   "videoSet": {"max": "Bir gönderide en fazla {{n}} video", "uploading": "Video yükleniyor: {{n}}/{{total}}", "order": "Videoların bu sırayla kaydırılır", "addMore": "Bu gönderiye {{n}} video daha ekleyebilirsin", "remove": "Bu videoyu kaldır", "earlier": "Daha önce göster", "later": "Daha sonra göster", "add": "Video", "previous": "Önceki video", "next": "Sonraki video", "nOfTotal": "Video {{n}}/{{total}}"},
   "year": {
     "label": "Yılın",
@@ -10357,7 +10361,7 @@
       "inApp": "Riftn uygulamasında",
       "inAppHint": "Her izleyicinin uygulaması onları akışınızın üzerine çeker. Telefonunuzdan, tarayıcınızdan, bir yakalama kartından veya OBS'den çalışır ve size hiçbir maliyeti yoktur.",
       "inVideo": "Videomda (OBS veya Riftn canlı yayın)",
-      "inVideoHint": "OBS bunları resminize yakar, böylece tekrarlarınızdadırlar ve akışınızın izlendiği her yerdedirler.",
+      "inVideoHint": "OBS bunları resminize yakar, böylece tekrarlarınızdadırlar ve akışınızın izlendiği her yerdedirler. Sohbet videoya girmez: Riftn onu izleyicilere tam ekranda ve telefonlarda gösterir.",
       "warnDoubles": "OBS yer paylaşımınız bağlandı, ancak widget'larınız Riftn uygulamasında da gösterilecek şekilde ayarlandı, böylece izleyiciler her uyarıyı iki kez görüyor.",
       "switchToVideo": "Bunun yerine onları videomda göster",
       "warnNoObs": "Bağlı bir OBS katmanı yok. Riftn'da tarayıcından yayına geçersen widget'ların videoya otomatik çizilir; OBS'ten yayın yapıyorsan aşağıdaki tarayıcı kaynağını ekle.",
@@ -27946,5 +27950,13 @@
     "readArticle": "Makaleyi oku",
     "openPost": "Gönderiyi aç",
     "openToUnlock": "Kilidi açmak için aç"
+  },
+  "scrollerMenu": {
+    "more": "Daha fazla",
+    "live": "Canlı",
+    "getTokens": "Token al",
+    "getApp": "Uygulamayı al",
+    "followingAccounts": "Takip edilen hesaplar",
+    "post": "Gönderi"
   }
 }

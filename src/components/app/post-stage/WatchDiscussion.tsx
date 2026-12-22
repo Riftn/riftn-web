@@ -5,6 +5,8 @@ interface Props {
   open: boolean;
   label: string;
   streamKey?: string;
+  /** The stream's shape, when it is known before the video has loaded. */
+  streamAspect?: number;
   /** Feed cards: sit beside the picture or not at all, never under the rail. */
   inlineOnly?: boolean;
   children: ReactNode;
@@ -12,7 +14,7 @@ interface Props {
 
 // Keep the room and its draft in the post. Only the space reserved for the
 // room changes when metadata arrives or the desktop columns resize.
-export function WatchDiscussion({ open, label, streamKey, inlineOnly = false, children }: Props) {
+export function WatchDiscussion({ open, label, streamKey, streamAspect, inlineOnly = false, children }: Props) {
   const anchor = useRef<HTMLDivElement>(null);
 
   useLayoutEffect(() => {
@@ -44,7 +46,7 @@ export function WatchDiscussion({ open, label, streamKey, inlineOnly = false, ch
       const video = stream ? frame?.querySelector('video') : null;
       const measured = video?.videoWidth && video.videoHeight ? video.videoWidth / video.videoHeight : 0;
       if (measured && streamKey) rememberVideoAspect(streamKey, measured);
-      const ratio = measured || (streamKey ? streamPostAspect(streamKey) : Number(frame?.dataset.watchAspect));
+      const ratio = measured || (streamKey ? streamPostAspect(streamKey, streamAspect) : Number(frame?.dataset.watchAspect));
       const portrait = ratio > 0 && ratio < 1;
       const origin = body.getBoundingClientRect();
       // A tall clip on the post page is never shorter than the same clip in
@@ -143,7 +145,7 @@ export function WatchDiscussion({ open, label, streamKey, inlineOnly = false, ch
       body.style.removeProperty('--watch-picture-width');
       body.style.removeProperty('--watch-stream-ratio');
     };
-  }, [open, streamKey, inlineOnly]);
+  }, [open, streamKey, streamAspect, inlineOnly]);
 
   return (
     <div data-watch-anchor ref={anchor} onClick={event => event.stopPropagation()}>

@@ -95,6 +95,7 @@ function BuyTokensWithCrypto() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { isAuthenticated } = useAuth();
+  const scroller = useAppTheme().theme === 'scroller';
   const url = 'https://riftn.com/buy';
   return (
     <div className="min-h-screen" data-buy-tokens-crypto-page>
@@ -104,14 +105,15 @@ function BuyTokensWithCrypto() {
         url={url}
         jsonLd={{ '@context': 'https://schema.org', '@type': 'WebPage', name: 'Buy Tokens with crypto', url, description: t('cryptoTopup.seoDescription'), isPartOf: { '@type': 'WebSite', name: 'Riftn', url: 'https://riftn.com' } }}
       />
-      <PageBody className="mx-auto max-w-3xl px-3 sm:px-6">
-        <header className="mb-5 flex items-center gap-3 pb-3 text-white">
+      {scroller && <PageIsland back title={t('tokenPacks.title', { defaultValue: 'Buy Tokens' })} />}
+      <PageBody className={scroller ? undefined : 'mx-auto max-w-3xl px-3 sm:px-6'}>
+        {!scroller && <header className="mb-5 flex items-center gap-3 pb-3 text-white">
           <button type="button" data-swipe-back className="-ml-2 grid size-10 place-items-center" aria-label={t('common.back', { defaultValue: 'Go back' })} onClick={() => navigate(-1)}>
             <ArrowLeft className="size-5" />
           </button>
           <ThemedIcon icon="buy" alt="" className="size-8 object-contain" />
           <h1 className="text-xl font-bold">{t('tokenPacks.title', { defaultValue: 'Buy Tokens' })}</h1>
-        </header>
+        </header>}
         {isAuthenticated
           ? <CryptoTokenBuy />
           : <AuthGate description={t('cryptoTopup.subtitle')} />}

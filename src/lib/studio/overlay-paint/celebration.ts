@@ -12,6 +12,7 @@
  * the Spartans are left out (each would cost a blur per glyph per frame), and
  * the gold siren's inset glow is a radial gradient.
  */
+import { giftArtMs, paintGiftArt } from './gift-art';
 import type { GiftTier, GiftTierKey } from '@/lib/live/gift-tiers';
 import { clamp01, cubicBezier, easeInOut, easeOut, keyframes, linear, type Easing } from './motion';
 import { drawCoin, roundRectPath, white, type EmojiSprites, type ImageStore } from './draw';
@@ -23,6 +24,8 @@ export interface Celebration {
   id: number;
   tier: GiftTier;
   amount: number;
+  /** The sender, for the art that writes a name. */
+  name?: string;
   /** "🏆 Ultimate Celebration", already translated. */
   title: string;
   /** "name · 1,000,000", the coin drawn after it. */
@@ -438,9 +441,15 @@ export function paintCelebration(
   images: ImageStore,
   text: TextKit,
 ): void {
+  const elapsed = now - c.start;
+  // The same art the players show. The emoji below stand in until it has loaded.
+  if (paintGiftArt(ctx, c.tier, c.name, x, y, w, h, elapsed)) {
+    ctx.globalAlpha = 1;
+    paintCaption(ctx, c, x, y, w, h, elapsed, unit, images, text);
+    return;
+  }
   const fx = effectFor(c.tier);
   const d = c.tier.durationMs;
-  const elapsed = now - c.start;
 
   // Washes over the whole stage.
   const washAlpha = wash(elapsed, 0, d, easeInOut);
@@ -875,4 +884,4 @@ function paintCaption(
 const NO_LINES: string[] = [];
 
 /** How long a celebration stays: its tier's duration, plus the DOM's 250ms grace. */
-export const celebrationLife = (tier: GiftTier) => tier.durationMs + 250;
+export const celebrationLife = (tier: GiftTier) => Math.max(tier.durationMs, giftArtMs(tier)) + 250;

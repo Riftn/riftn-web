@@ -39,6 +39,9 @@ export interface GiftCelebration {
   amount: number;
   /** Who sent it — a username when we have one, never a raw address. */
   username?: string;
+  /** The sender's own picture and wallet, for the face on the tip. */
+  avatarUrl?: string;
+  address?: string;
   message?: string;
 }
 

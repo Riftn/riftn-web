@@ -4,7 +4,7 @@
  * The painter draws the creator's overlay into the outgoing video (see
  * lib/studio/overlay-painter.ts); this hook gives it everything
  * LiveOverlayLayer gives the DOM widgets — the overlay itself, refetched when
- * the creator saves; the stream's room events; chat when there is a chat box;
+ * the creator saves; the stream's room events;
  * fired rules; the poll, subathon and hype train; and the creator's own
  * points board, level and top supporters, through the same queries and query
  * keys the DOM widgets use, so the two share a cache.
@@ -19,14 +19,12 @@ import { useTranslation } from 'react-i18next';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useLiveAudience } from '@/hooks/use-live-audience';
 import { useLiveRoomEvents } from '@/hooks/use-live-room-events';
-import { useOverlayChat } from '@/hooks/use-overlay-chat';
 import { streamOverlayKey, useStreamOverlay } from '@/hooks/use-stream-overlay';
 import { useStreamPoll } from '@/components/app/live/overlay/poll';
 import { useStreamSubathon } from '@/components/app/live/overlay/subathon';
 import { useStreamHype } from '@/components/app/live/overlay/hype-train';
 import { getPointsBoard } from '@/lib/api/dehub/live-subathon';
 import { getStreamerProgress } from '@/lib/api/dehub/livestream';
-import type { LiveRoomEvent } from '@/lib/api/dehub/stream-presence';
 import { setting } from '@/lib/live-overlay/registry';
 import { createOverlayPainter, visibleWidgets, type OverlayPainter } from '@/lib/studio/overlay-painter';
 
@@ -70,7 +68,9 @@ export function useOverlayPainter({ streamId, tokenId, creator, enabled, initial
   }, [painter, t]);
 
   // ── The overlay, and what it asks for ──────────────────────────────────────
-  const { data: overlay } = useStreamOverlay(streamId, live);
+  const { data: saved } = useStreamOverlay(streamId, live);
+  // Viewers' players draw the chat box themselves, so it never goes into the video.
+  const overlay = useMemo(() => saved && { ...saved, widgets: saved.widgets.filter((w) => w.kind !== 'chat_box') }, [saved]);
   useEffect(() => {
     painter?.setOverlay(overlay ?? null);
   }, [painter, overlay]);
@@ -106,9 +106,6 @@ export function useOverlayPainter({ streamId, tokenId, creator, enabled, initial
       }, 1500);
     }
   });
-
-  const publishChat = useMemo(() => (event: LiveRoomEvent) => painterRef.current?.publish(event), []);
-  useOverlayChat(tokenId, live && kinds.has('chat_box'), publishChat);
 
   // Fired stream rules: alerts and wheels. Sounds and read-aloud are the
   // studio's to play into the broadcast's audio, not the painter's.

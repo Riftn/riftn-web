@@ -166,7 +166,8 @@ export default function ObsOverlayPage() {
             (w) =>
               w.enabled &&
               isKnownKind(w.kind) &&
-              (!onlyWidget || w.id === onlyWidget) &&
+              // Viewers' players draw the chat. A source made for the chat alone still shows it.
+              (onlyWidget ? w.id === onlyWidget : w.kind !== 'chat_box') &&
               !(data.controls?.alertsPaused && isAlertKind(w.kind)),
           ),
         )

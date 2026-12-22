@@ -141,7 +141,7 @@ it('uses the same watch layout for the feed overlay and a direct video link', ()
   expect(read('pages/app/MessagesPage.tsx')).toContain('inline={embedded}');
   expect(read('pages/app/SettingsPage.tsx')).toContain('data-im-categories');
   const profile = read('pages/app/ProfilePage.tsx');
-  expect(profile).toContain("theme === 'immersive' || (colourfulTabs && !isTabsStuck)");
+  expect(profile).toContain("theme === 'immersive' || namedTabs || (colourfulTabs && !isTabsStuck)");
   expect(profile).toContain('!immersiveChannel && !mediaProfile && <TabBeam');
   const css = read('styles/immersive-desktop.css');
   expect(css).toContain('@media (min-width: 1024px)');
@@ -204,7 +204,7 @@ it('keeps the directory after pinned links and distinguishes browse topics from 
   const nav = read('components/app/navigation/ImmersiveNavigation.tsx').split('<nav ref={menu}')[1].split('</nav>')[0];
   expect(nav.indexOf('pinned).map')).toBeLessThan(nav.indexOf('showModal()'));
   const explore = read('pages/app/ExplorePage.tsx');
-  expect(explore).toContain("(phonePill || immersive) && exploreCategories.length");
-  expect(explore).toContain("!phonePill && !immersive && exploreCategories.length");
+  expect(explore).toContain("(phonePill || immersive) && !scrollerWall && exploreCategories.length");
+  expect(explore).toContain("(scrollerWall || (!phonePill && !immersive)) && exploreCategories.length");
   expect(explore).toMatch(/theme === 'immersive' && phonePill\s+\? t\('common.search'\)/);
 });

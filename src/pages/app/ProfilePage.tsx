@@ -1,3 +1,4 @@
+import { useImmersiveShellDesktop } from '@/hooks/use-is-desktop';
 import { profileSearchTitle, profileSummary } from '../../../server/search-copy.js';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
@@ -209,6 +210,8 @@ export default function ProfilePage() {
   // Colourful (Requests 58430b4a): the open tab row names each tab beside its icon.
   const immersiveChannel = !!useImmersiveDesktop();
   const mediaProfile = theme === 'scroller' || theme === 'immersive';
+  // Scroller names its tabs where there is room for the words.
+  const namedTabs = useImmersiveShellDesktop(theme === 'scroller');
   const colourfulTabs = themeChoice === 'colourful';
   // UI-only state managed in orchestrator
   const location = useLocation();
@@ -971,15 +974,15 @@ return () => rail.removeEventListener('wheel', onWheel);
                     data-cf-named-tab={colourfulTabs && !isTabsStuck ? '' : undefined}
                     className={cn(
                       'relative z-40 flex items-center justify-center rounded-xl transition-[color,opacity] duration-300 text-white',
-                      theme === 'immersive' || (colourfulTabs && !isTabsStuck)
+                      theme === 'immersive' || namedTabs || (colourfulTabs && !isTabsStuck)
                         ? 'shrink-0 flex-row gap-1.5 px-3 h-11'
                         // Same tab size as the pinned bar, so the open pill doesn't squeeze them.
                         : cn('flex-col gap-px px-2', isTabsStuck ? 'shrink-0 w-14 h-11' : 'flex-1 min-w-14 h-11'),
                     )}
                   >
-                    {theme === 'immersive' || (colourfulTabs && !isTabsStuck) ? (
+                    {theme === 'immersive' || namedTabs || (colourfulTabs && !isTabsStuck) ? (
                       <>
-                        {colourfulTabs && <tab.icon data-tab-glyph className="relative z-10 size-[18px] shrink-0" />}
+                        {(colourfulTabs || namedTabs) && <tab.icon data-tab-glyph className="relative z-10 size-[18px] shrink-0" />}
                         <span className="relative z-10 whitespace-nowrap text-sm font-semibold leading-tight">{t(`profile.tabs.${tab.value}`, tab.label)}</span>
                         {colourfulTabs && tab.count != null && <span data-cf-tab-count className="relative z-10 text-xs font-medium leading-tight">{formatCount(tab.count)}</span>}
                       </>

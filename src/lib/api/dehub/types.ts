@@ -433,7 +433,7 @@ export interface SearchNFTsParams {
   page?: number;
   unit?: number;
   category?: string;
-  sortMode?: "new" | "popular" | "trending" | "by-comments" | "by-tips";
+  sortMode?: "new" | "popular" | "trending" | "hot" | "by-comments" | "by-tips";
   /** Only posts created inside this window (the server's /feed `range`). */
   range?: "day" | "week" | "month" | "year";
   creator_id?: string;

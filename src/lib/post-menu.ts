@@ -50,6 +50,8 @@ export interface PostMenuTarget {
   title?: string | null;
   isOwn?: boolean;
   isLivePost?: boolean;
+  /** A live that is on air right now: a tip on it is a gift to the room. */
+  onAir?: boolean;
   visibility?: PostVisibility | null;
   quotePolicy?: QuotePolicy | null;
   myReaction?: PostReaction | null;
