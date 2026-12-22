@@ -28,6 +28,8 @@ export default function Office({lists,errors,close,draft,open,embedded}: Props) 
   const modal = useRef<HTMLDialogElement>(null);
   const game = useRef<ReturnType<typeof enter> | null>(null);
   const [near,setNear] = useState(0);
+  const [section,setSection] = useState(-1);
+  const [picked,setPicked] = useState('');
   const [desk,select] = useState(-1);
   const speech = useDeskSpeech(desk, i18n.resolvedLanguage || i18n.language || 'en');
   const [answer, setAnswer] = useState<{ lines: Evidence[]; text: string } | null>(null);
@@ -51,7 +53,7 @@ export default function Office({lists,errors,close,draft,open,embedded}: Props) 
     const surface=host.current!;
     const unavailable=()=>fail(true);
     surface.addEventListener('webglcontextlost',unavailable,true);
-    try { game.current=enter(surface,setNear,inspect); } catch { fail(true); }
+    try { game.current=enter(surface,{proximity:setNear,inspect,wall:setSection,pick:setPicked}); } catch { fail(true); }
     return ()=>{
       surface.removeEventListener('webglcontextlost',unavailable,true);
       game.current?.dispose();game.current=null;root.close();
@@ -111,6 +113,15 @@ export default function Office({lists,errors,close,draft,open,embedded}: Props) 
   });
   const signature=JSON.stringify(screens);
   useEffect(()=>{game.current?.update(JSON.parse(signature));},[signature]);
+  // The back wall: everything still on its way out, up to fifty per app.
+  const lots=apps.map(app=>{
+    const mine=work.filter(item=>item.app===app && item.stage!=='released'), open=mine.filter(isOpen);
+    return {name:appNames[app],count:progress+' '+formatCount(live.data?.apps[app]?.open ?? open.length),idle,
+      lines:[...open,...mine.filter(item=>!isOpen(item))].slice(0,50).map(item=>({id:item.id,text:label(item),note:steps[step(item)]+' · '+age(item),color:tint[step(item)]}))};
+  });
+  const stocked=JSON.stringify(lots);
+  useEffect(()=>{game.current?.stock(JSON.parse(stocked));},[stocked]);
+  const chosen=section>=0?lots.flatMap(lot=>lot.lines).find(line=>line.id===picked):undefined;
   const person=desks[desk];
   const feeds=[...rows,code,overview];
   const answerRef = useRef<HTMLDivElement>(null);
@@ -190,13 +201,16 @@ export default function Office({lists,errors,close,draft,open,embedded}: Props) 
     <header><strong><i aria-hidden="true"/>Riftn HQ</strong><button onClick={close}>{t('hq.leave','Exit HQ')} ×</button></header>
     {desk<0 && <>
       <nav aria-label={t('hq.travel','Visit a desk')}>{desks.map((d,i)=>
-        <button key={d.name} aria-pressed={near===i} onClick={()=>visit(i)}><span aria-hidden="true">0{i+1}</span>{d.name}</button>)}</nav>
-      {latest && <button className="hq-ticker" key={latest.id+latest.at} data-stale={live.isError || undefined}
+        <button key={d.name} aria-pressed={section<0 && near===i} onClick={()=>visit(i)}><span aria-hidden="true">0{i+1}</span>{d.name}</button>)}
+        {!failed && <button aria-pressed={section>=0} onClick={()=>game.current?.wall()}><span aria-hidden="true">06</span>{t('hq.wall','Wall')}</button>}</nav>
+      {section>=0 && <nav className="hq-apps" aria-label={t('hq.wall','Wall')}>{apps.map((app,i)=>
+        <button key={app} aria-pressed={section===i} onClick={()=>game.current?.wall(i)}>{appNames[app]} <b>{formatCount(lots[i].lines.length)}</b></button>)}</nav>}
+      {latest && section<0 && <button className="hq-ticker" key={latest.id+latest.at} data-stale={live.isError || undefined}
         aria-label={names[3]+' · '+progress+' '+formatCount(openTotal)} onClick={()=>inspect(4)}>
         <i aria-hidden="true"/><b>{live.isError?t('hq.reconnecting','Reconnecting'):names[3]} {openTotal>0 && formatCount(openTotal)}</b>
         <span>{appNames[latest.app]} · {steps[step(latest)]} · {label(latest)}</span><small>{age(latest)}</small></button>}
       {failed ? <p className="hq-help">{t('hq.no3d','3D unavailable. Choose a name to open their desk.')}</p> :
-        <button className="hq-stick" aria-label={t('hq.move','Drag to look · Move with arrows or WASD')}
+        section<0 && <button className="hq-stick" aria-label={t('hq.move','Drag to look · Move with arrows or WASD')}
           onPointerDown={e=>{
             const el=e.currentTarget,r=el.getBoundingClientRect();
             el.setPointerCapture(e.pointerId);
@@ -223,7 +237,14 @@ export default function Office({lists,errors,close,draft,open,embedded}: Props) 
           }}><svg aria-hidden="true" viewBox="0 0 100 100" fill="none" stroke="currentColor" strokeWidth="2">
             <path d="M45 13l5-5 5 5M45 87l5 5 5-5M13 45l-5 5 5 5M87 45l5 5-5 5"/>
           </svg><span/></button>}
-      {!failed && <footer>
+      {chosen && <p className="hq-pick" aria-live="polite"><b>{chosen.text}</b><small style={{color:chosen.color}}>{chosen.note}</small></p>}
+      {!failed && section>=0 && <footer className="hq-slide">
+        <small>{t('hq.slide','Swipe or scroll sideways')}</small>
+        <div><button className="hq-cheer" aria-label={t('common.previous','Previous')} onClick={()=>game.current?.slide(-1)}>‹</button>
+          <button className="hq-cheer" onClick={()=>game.current?.leaveWall()}>{t('hq.back','Back')}</button>
+          <button className="hq-cheer" aria-label={t('common.next','Next')} onClick={()=>game.current?.slide(1)}>›</button></div>
+      </footer>}
+      {!failed && section<0 && <footer>
         <small>{t('hq.move','Drag to look · Move with arrows or WASD')}</small>
         <div>{near>=0 && <button onClick={()=>inspect(near)}>
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true">

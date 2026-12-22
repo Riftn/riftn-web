@@ -34,7 +34,7 @@ import { createLogger } from '@/lib/logger';
 import type { ChainId } from '@/components/app/ChainSelector';
 import { translateCopy as _translateCopy } from '@/i18n/copy';
 import { APP_TOKENS_QUERY_KEY } from '@/hooks/use-app-tokens';
-import { buyShopItemWithAppTokens, getAppTokensConfig } from '@/lib/api/dehub/app-tokens';
+import { type ShopRecipient, buyShopItemWithAppTokens, getAppTokensConfig } from '@/lib/api/dehub/app-tokens';
 
 const logger = createLogger('ProductCheckout');
 
@@ -134,9 +134,10 @@ export function useProductCheckout(tokenId: string | null) {
     mutationFn: async (params: {
       quote: ProductQuote;
       shippingAddress?: string;
+      recipient?: ShopRecipient;
       notes?: string;
     }) => {
-      const { quote, shippingAddress, notes } = params;
+      const { quote, shippingAddress, recipient, notes } = params;
 
       if (quote.payWithTokens) {
         const paid = await buyShopItemWithAppTokens({
@@ -144,6 +145,7 @@ export function useProductCheckout(tokenId: string | null) {
           variantId: quote.variantId,
           tokenId,
           shippingAddress,
+          recipient,
           notes,
           tokens: quote.dhbAmount,
           key: orderKey(),

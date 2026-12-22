@@ -51,7 +51,7 @@ class ClipJobTests(unittest.TestCase):
     def test_video_graph_ignores_image(self):
         cmd = clips.render_cmd("rec", 5, 30, True, "img", "out.mp4")
         self.assertEqual(cmd.count("-i"), 1)
-        self.assertIn("[0:v]split", cmd[cmd.index("-filter_complex") + 1])
+        self.assertIn("[0:v]fps=30,split=2", cmd[cmd.index("-filter_complex") + 1])
 
     def test_unreachable_recording_fails_every_clip(self):
         job = {"recordingUrl": "http://insecure", "callbackUrl": "https://cb", "secret": "s", "clips": [clip(), clip(clipId="c2")]}

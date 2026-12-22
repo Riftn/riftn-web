@@ -215,7 +215,7 @@ export function HomeRightSidebarSkeleton() {
 /** Home and its feed tabs. */
 const FEED_PATH = /^\/(?:app|videos|images|shorts)?\/?$/;
 /** Pages AppLayout widens over the right rail's place. */
-const NO_RIGHT_RAIL = /^\/(?:app\/)?(?:dex|nftmarket|tv|books|book)(?:\/|$)/;
+const NO_RIGHT_RAIL = /^\/(?:app\/)?(?:dex|nftmarket|tv|books|book|stores|ads|jobs|careers)(?:\/|$)/;
 
 /**
  * Full app-shell skeleton — used by App-level Suspense fallbacks

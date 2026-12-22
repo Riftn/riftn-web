@@ -1,16 +1,17 @@
 /**
  * Careers (riftn.com/jobs)
  * ========================
- * Every company with open jobs, Riftn first. Each row opens that company's own
- * "Careers at" page.
+ * Riftn's own jobs in the large picture, then every company that is hiring.
+ * Each one opens that company's own "Careers at" page.
  */
 import { Link, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { ChevronRight } from 'lucide-react';
+import Plus from '@/components/ui/cut-icons/add';
 import { SEOHead } from '@/components/SEOHead';
-import { KitButton, PageBody, PageIsland, PageSection } from '@/components/app/page-kit/PageKit';
-import { CompanyLogo, InterviewNote, RIFTN_SLUG, VerifiedTick } from '@/components/app/careers/CareersParts';
+import { KitButton } from '@/components/app/page-kit/PageKit';
+import { ShowAction, ShowHero, ShowLine, ShowPage, ShowShelf } from '@/components/app/page-kit/Showroom';
+import { CompanyCover, CompanyLogo, InterviewNote, RIFTN_SLUG, VerifiedTick } from '@/components/app/careers/CareersParts';
 import { RIFTN_ROLES } from '@/components/app/careers/RiftnRoles';
 import { getCompanies } from '@/lib/api/dehub/careers';
 
@@ -30,46 +31,50 @@ export default function CareersPage() {
         jsonLd={{ '@context': 'https://schema.org', '@type': 'WebPage', name: 'Careers at Riftn', url: 'https://riftn.com/jobs', description: t('copy.668281a1d0d0', { defaultValue: 'Open positions at Riftn, building the future of decentralized media.' }), isPartOf: { '@type': 'WebSite', name: 'Riftn', url: 'https://riftn.com' } }}
       />
       <h1 className="sr-only">{title}</h1>
-      <PageIsland icon="careers" title={title} subtitle={t('careers.pageSubtitle', 'Jobs at Riftn and verified companies')} />
-      <PageBody measure className="mx-auto space-y-3">
-        <PageSection flush>
-          <ul className="careers-list text-white">
-            <li>
-              <Link to={`/careers/${RIFTN_SLUG}`} className="careers-row">
+      <ShowPage
+        icon="careers"
+        title={title}
+        actions={isSuccess && <ShowAction label={t('careers.postJob', 'Post a job')} onClick={() => navigate('/jobs/post')}><Plus /></ShowAction>}
+      >
+        <ShowHero
+          label={t('careers.workAtRiftn', 'Work at Riftn')}
+          slides={[{
+            id: RIFTN_SLUG,
+            cover: <CompanyCover slug={RIFTN_SLUG} />,
+            content: (
+              <>
                 <CompanyLogo company="riftn" />
-                <span className="careers-row-text">
-                  <span className="careers-row-title"><span>{t('careers.title')}</span><VerifiedTick /></span>
-                  <span className="careers-muted">{roles(RIFTN_ROLES)}</span>
-                </span>
-                <ChevronRight className="size-5 shrink-0 opacity-70 rtl:rotate-180" aria-hidden />
-              </Link>
-            </li>
+                <h2>{t('careers.workAtRiftn', 'Work at Riftn')}</h2>
+                <p>{roles(RIFTN_ROLES)}. {t('careers.interviewsOnVideo', 'Interviews happen on Riftn video.')}</p>
+                <KitButton onClick={() => navigate(`/careers/${RIFTN_SLUG}`)}>{t('careers.seeRoles', 'See roles')}</KitButton>
+              </>
+            ),
+          }]}
+        />
+        {companies.length > 0 && (
+          <ShowShelf wide title={t('careers.companiesHiring', 'Companies hiring')}>
             {companies.map((company) => (
-              <li key={company.id}>
-                <Link to={`/careers/${company.slug}`} className="careers-row">
-                  <CompanyLogo company={company} />
-                  <span className="careers-row-text">
-                    <span className="careers-row-title">
-                      <span>{t('careers.careersAt', { defaultValue: 'Careers at {{company}}', company: company.name })}</span><VerifiedTick />
-                    </span>
-                    <span className="careers-muted">{company.domain} · {roles(company.openRoles)}</span>
-                  </span>
-                  <ChevronRight className="size-5 shrink-0 opacity-70 rtl:rotate-180" aria-hidden />
-                </Link>
-              </li>
+              <Link key={company.id} to={`/careers/${company.slug}`} className="show-tile">
+                <span className="show-art" data-wide data-keep-dark>
+                  <CompanyCover slug={company.slug} />
+                  <span className="careers-tile-logo"><CompanyLogo company={company} /></span>
+                </span>
+                <span className="show-tile-words">
+                  <span className="careers-row-title"><span>{company.name}</span><VerifiedTick /></span>
+                  <span className="show-muted">{roles(company.openRoles)}</span>
+                </span>
+              </Link>
             ))}
-          </ul>
-        </PageSection>
-        <InterviewNote />
+          </ShowShelf>
+        )}
         {/* Only once the server can take a job. */}
         {isSuccess && (
-          <PageSection className="space-y-3 text-white">
-            <p className="text-[15px] font-semibold">{t('careers.hiringTitle', 'Hiring?')}</p>
-            <p className="careers-muted">{t('careers.hiringBody', 'Confirm your work email and your company gets its own Careers page with a link to share. Free.')}</p>
-            <KitButton className="w-full" onClick={() => navigate('/jobs/post')}>{t('careers.postJob', 'Post a job')}</KitButton>
-          </PageSection>
+          <ShowLine action={<KitButton variant="quiet" onClick={() => navigate('/jobs/post')}>{t('careers.postJob', 'Post a job')}</KitButton>}>
+            {t('careers.hiringLine', 'Hiring? Get your own Careers page, free.')}
+          </ShowLine>
         )}
-      </PageBody>
+        <InterviewNote />
+      </ShowPage>
     </div>
   );
 }

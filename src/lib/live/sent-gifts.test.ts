@@ -1,6 +1,6 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { hidesTipMessage, playsGift, showsPaidTipsOnly } from '@/lib/live-overlay/built-in';
-import { noteSentGift, sentFromHere } from './sent-gifts';
+import { noteSentGift, openSentGiftStage, playSentGift, sentFromHere, sentGiftStageWanted, watchSentGiftStage } from './sent-gifts';
 
 type Overlay = Parameters<typeof playsGift>[0];
 const overlay = (settings: Record<string, unknown>, renderIn: 'app' | 'video' = 'app', alertsPaused = false) => ({
@@ -15,6 +15,45 @@ describe('tips sent from this tab', () => {
     expect(sentFromHere('app:send:0xme:w-abc-1')).toBe(true);
     expect(sentFromHere('app:send:0xme:w-abc-2')).toBe(false);
     expect(sentFromHere(undefined)).toBe(false);
+  });
+
+  it('knows a gift it paid on chain by its transaction', () => {
+    const hash = `0x${'AB'.repeat(32)}`;
+    noteSentGift(hash);
+    expect(sentFromHere(hash.toLowerCase())).toBe(true);
+    expect(sentFromHere(`0x${'cd'.repeat(32)}`)).toBe(false);
+  });
+});
+
+describe('the gift a sender sees over the whole window', () => {
+  it('asks for its stage once, when the first live tip sheet opens or the first gift is paid', () => {
+    const told = vi.fn();
+    const stop = watchSentGiftStage(told);
+    expect(sentGiftStageWanted()).toBe(false);
+    playSentGift({ amount: 1000 }, 1_000);
+    playSentGift({ amount: 2000 }, 1_500);
+    expect(sentGiftStageWanted()).toBe(true);
+    expect(told).toHaveBeenCalledTimes(1);
+    stop();
+  });
+
+  it('plays what was paid while the stage loaded, and lets a gift that waited too long go', () => {
+    playSentGift({ amount: 3000 }, 20_000);
+    const play = vi.fn();
+    // 1,000 and 2,000 were paid 19 s ago; 3,000 half a second ago.
+    const close = openSentGiftStage(play, 20_500);
+    expect(play.mock.calls.map(([gift]) => gift.amount)).toEqual([3000]);
+    playSentGift({ amount: 4000 });
+    expect(play).toHaveBeenLastCalledWith({ amount: 4000 });
+    close();
+  });
+
+  it('keeps a gift paid after its stage closed for the next one', () => {
+    playSentGift({ amount: 5000 }, 30_000);
+    const play = vi.fn();
+    const close = openSentGiftStage(play, 30_100);
+    expect(play).toHaveBeenCalledWith({ amount: 5000 });
+    close();
   });
 });
 

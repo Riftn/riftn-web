@@ -6,9 +6,10 @@ Runs beside the Stage clips on the dub host, with the same ffmpeg, secret and
 nginx route. Two kinds of job, both answered through the live-clips edge
 function's callback; the worker holds no database key and no state.
 
-  grab    Pull the newest segments of a live HLS stream (whatever the CDN still
-          holds, up to `maxSeconds`), join them and remux to one MP4 with no
-          re-encode. That file is what the clipper trims in the editor.
+  grab    Pull up to `maxSeconds` of a live HLS stream, ending now or
+          `behindSeconds` ago for a viewer who has rewound, join picture and
+          sound and remux to one MP4 with no re-encode. That file is what the
+          clipper trims in the editor.
   render  Cut [start, end] out of a source MP4 (a grabbed window or a whole
           replay; ffmpeg seeks it over HTTP), fit it to 1080x1920 over a
           blurred copy of itself, burn in the overlay and end card, and write a
@@ -20,11 +21,13 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
 import time
 import traceback
+from dataclasses import dataclass, field
 from urllib.parse import urljoin
 
 import requests
@@ -32,6 +35,8 @@ import requests
 import clips
 
 MAX_GRAB_S = 90.0
+# The live server keeps a few minutes; a viewer can rewind this far.
+MAX_BEHIND_S = 600.0
 MAX_SEGMENT_BYTES = 40 * 1024 * 1024
 MAX_GRAB_BYTES = 250 * 1024 * 1024
 MIN_CLIP_S, MAX_CLIP_S = 3.0, 75.0
@@ -46,58 +51,106 @@ def fetch_text(url: str) -> str:
     return r.text
 
 
-def parse_master(text: str, base: str) -> str | None:
-    """The highest-bandwidth variant of a master playlist, or None for a media playlist."""
-    best: tuple[int, str] | None = None
+def attributes(line: str) -> dict[str, str]:
+    """The KEY=VALUE list of an HLS tag; quoted values may hold commas."""
+    return {k: v.strip('"') for k, v in re.findall(r'([A-Z0-9-]+)=("[^"]*"|[^,]*)', line.split(":", 1)[-1])}
+
+
+def parse_master(text: str, base: str) -> tuple[str, str | None] | None:
+    """The highest-bandwidth variant of a master playlist and the playlist its
+    sound is in, or None for a media playlist. The live server keeps each track
+    in a playlist of its own, so the picture alone would make a silent clip."""
+    best: tuple[int, str, str | None] | None = None
+    audio: dict[str, tuple[bool, str]] = {}
     lines = [ln.strip() for ln in text.splitlines()]
+    for line in lines:
+        if not line.startswith("#EXT-X-MEDIA:"):
+            continue
+        a = attributes(line)
+        if a.get("TYPE") != "AUDIO" or not a.get("URI"):
+            continue
+        group, default = a.get("GROUP-ID", ""), a.get("DEFAULT") == "YES"
+        if group not in audio or (default and not audio[group][0]):
+            audio[group] = (default, urljoin(base, a["URI"]))
     for i, line in enumerate(lines):
         if not line.startswith("#EXT-X-STREAM-INF"):
             continue
-        bw = 0
-        for part in line.split(":", 1)[-1].split(","):
-            if part.startswith("BANDWIDTH="):
-                try:
-                    bw = int(part.split("=", 1)[1])
-                except ValueError:
-                    bw = 0
+        a = attributes(line)
+        try:
+            bw = int(a.get("BANDWIDTH", "0"))
+        except ValueError:
+            bw = 0
         uri = next((ln for ln in lines[i + 1:] if ln and not ln.startswith("#")), None)
         if uri and (best is None or bw > best[0]):
-            best = (bw, urljoin(base, uri))
-    return best[1] if best else None
+            sound = audio.get(a.get("AUDIO", ""))
+            best = (bw, urljoin(base, uri), sound[1] if sound else None)
+    return (best[1], best[2]) if best else None
 
 
-def parse_media(text: str, base: str) -> tuple[str | None, list[tuple[float, str]]]:
-    """(init segment URL or None, [(duration, segment URL)]) of a media playlist."""
-    init = None
-    segments: list[tuple[float, str]] = []
-    pending: float | None = None
+@dataclass
+class Segment:
+    seq: int
+    duration: float
+    url: str
+
+
+@dataclass
+class Media:
+    init: str | None = None
+    segments: list[Segment] = field(default_factory=list)
+    # Pieces of the segment still being made: what happened in the last seconds.
+    parts: list[tuple[float, str]] = field(default_factory=list)
+
+
+def parse_media(text: str, base: str) -> Media:
+    """The segments of a media playlist that exist. A broadcast's first minutes
+    are padded with gap entries whose files were never made."""
+    media = Media()
+    seq = 0
+    duration: float | None = None
+    gap = False
     for raw in text.splitlines():
         line = raw.strip()
-        if line.startswith("#EXT-X-MAP:"):
-            for part in line.split(":", 1)[1].split(","):
-                if part.startswith("URI="):
-                    init = urljoin(base, part.split("=", 1)[1].strip('"'))
+        if line.startswith("#EXT-X-MEDIA-SEQUENCE:"):
+            seq = int(line.split(":", 1)[1])
+        elif line.startswith("#EXT-X-MAP:"):
+            uri = attributes(line).get("URI")
+            media.init = urljoin(base, uri) if uri else None
+        elif line == "#EXT-X-GAP":
+            gap = True
+        elif line.startswith("#EXT-X-PART:"):
+            a = attributes(line)
+            if a.get("URI") and a.get("GAP") != "YES":
+                media.parts.append((float(a.get("DURATION") or 0), urljoin(base, a["URI"])))
         elif line.startswith("#EXTINF:"):
             try:
-                pending = float(line.split(":", 1)[1].split(",", 1)[0])
+                duration = float(line.split(":", 1)[1].split(",", 1)[0])
             except ValueError:
-                pending = None
-        elif line and not line.startswith("#") and pending is not None:
-            segments.append((pending, urljoin(base, line)))
-            pending = None
-    return init, segments
+                duration = None
+        elif line and not line.startswith("#"):
+            if duration is not None and not gap:
+                media.segments.append(Segment(seq, duration, urljoin(base, line)))
+            seq += 1
+            duration, gap = None, False
+            media.parts = []
+    return media
 
 
-def tail(segments: list[tuple[float, str]], seconds: float) -> list[tuple[float, str]]:
-    """The newest segments covering at least `seconds` (or all of them)."""
-    out: list[tuple[float, str]] = []
+def window(segments: list[Segment], seconds: float, behind: float = 0.0) -> list[Segment]:
+    """The segments covering `seconds` up to the moment `behind` seconds before
+    the newest one ends (or as far back as they go)."""
+    out: list[Segment] = []
     total = 0.0
+    skip = behind
     for seg in reversed(segments):
+        if not out and skip >= seg.duration and seg is not segments[0]:
+            skip -= seg.duration
+            continue
         out.append(seg)
-        total += seg[0]
+        total += seg.duration
         if total >= seconds:
             break
-    return list(reversed(out))
+    return out[::-1]
 
 
 def download_bytes(url: str, limit: int) -> bytes:
@@ -113,48 +166,85 @@ def download_bytes(url: str, limit: int) -> bytes:
         return bytes(buf)
 
 
-def probe_duration(path: str) -> float:
-    out = clips.sh("ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", path)
+def probe(path: str, entry: str) -> float:
+    out = clips.sh("ffprobe", "-v", "error", "-show_entries", f"format={entry}", "-of", "csv=p=0", path)
     try:
         return float(out.strip())
     except ValueError:
         return 0.0
 
 
-def grab(job: dict, tmp: str) -> dict:
-    """Join the newest live segments into one faststart MP4 and upload it."""
-    want = max(5.0, min(MAX_GRAB_S, float(job.get("maxSeconds") or 60)))
-    url = job["hlsUrl"]
-    text = fetch_text(url)
-    variant = parse_master(text, url)
-    if variant:
-        url = variant
-        text = fetch_text(url)
-    init, segments = parse_media(text, url)
-    picked = tail(segments, want)
-    if not picked:
-        raise RuntimeError("live playlist has no segments")
-
-    joined = os.path.join(tmp, "joined" + (".mp4" if init else ".ts"))
+def join(media: Media, picked: list[Segment], parts: list[tuple[float, str]], path: str, limit: int) -> int:
+    """Write the init segment, the picked segments and any newest pieces to one file."""
     size = 0
-    with open(joined, "wb") as f:
-        if init:
-            data = download_bytes(init, MAX_SEGMENT_BYTES)
-            f.write(data)
-        for _, seg in picked:
-            data = download_bytes(seg, MAX_SEGMENT_BYTES)
+    with open(path, "wb") as f:
+        if media.init:
+            f.write(download_bytes(media.init, MAX_SEGMENT_BYTES))
+        for seg in picked:
+            data = download_bytes(seg.url, MAX_SEGMENT_BYTES)
             size += len(data)
-            if size > MAX_GRAB_BYTES:
+            if size > limit:
                 raise RuntimeError("live window exceeds download limit")
             f.write(data)
+        for _, url in parts:
+            try:
+                data = download_bytes(url, MAX_SEGMENT_BYTES)
+            except requests.RequestException:
+                # Pieces are dropped soon after their segment is done. The
+                # window is whole without them.
+                break
+            size += len(data)
+            if size > limit:
+                break
+            f.write(data)
+    return size
+
+
+def grab(job: dict, tmp: str) -> dict:
+    """Join the live segments up to the clipper's moment into one faststart MP4 and upload it."""
+    want = max(5.0, min(MAX_GRAB_S, float(job.get("maxSeconds") or 60)))
+    behind = max(0.0, min(MAX_BEHIND_S, float(job.get("behindSeconds") or 0)))
+    url = job["hlsUrl"]
+    text = fetch_text(url)
+    master = parse_master(text, url)
+    sound = None
+    if master:
+        url, sound_url = master
+        text = fetch_text(url)
+        if sound_url:
+            sound = parse_media(fetch_text(sound_url), sound_url)
+    video = parse_media(text, url)
+    fresh = behind < 1
+    # The unfinished segment counts towards the distance from live.
+    late = max(0.0, behind - sum(d for d, _ in video.parts))
+    picked = window(video.segments, want, late)
+    parts = video.parts if fresh and video.init else []
+    if not picked and not parts:
+        raise RuntimeError("live window too short to clip")
+
+    ext = ".mp4" if video.init else ".ts"
+    joined = os.path.join(tmp, "video" + ext)
+    size = join(video, picked, parts, joined, MAX_GRAB_BYTES)
+    inputs = ["-i", joined]
+    maps: list[str] = []
+    if sound:
+        # Both playlists cut at the same moments, so the same numbers are the same seconds.
+        wanted = {s.seq for s in picked}
+        heard = [s for s in sound.segments if s.seq in wanted] or window(sound.segments, sum(s.duration for s in picked), late)
+        joined_sound = os.path.join(tmp, "sound" + (".mp4" if sound.init else ".ts"))
+        join(sound, heard, sound.parts if parts else [], joined_sound, MAX_GRAB_BYTES - size)
+        # Each file is read as if it began at zero; put back how far apart the two really start.
+        offset = probe(joined_sound, "start_time") - probe(joined, "start_time")
+        inputs += ["-itsoffset", f"{offset:.6f}", "-i", joined_sound]
+        maps = ["-map", "0:v:0", "-map", "1:a:0"]
 
     out = os.path.join(tmp, "source.mp4")
     try:
-        clips.sh("ffmpeg", "-y", "-v", "error", "-i", joined, "-c", "copy", "-bsf:a", "aac_adtstoasc", "-movflags", "+faststart", out)
+        clips.sh("ffmpeg", "-y", "-v", "error", *inputs, *maps, "-c", "copy", "-bsf:a", "aac_adtstoasc", "-movflags", "+faststart", out)
     except subprocess.CalledProcessError:
         # Opus audio or a codec MP4 will not carry: re-encode the audio only.
-        clips.sh("ffmpeg", "-y", "-v", "error", "-i", joined, "-c:v", "copy", "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart", out)
-    duration = probe_duration(out)
+        clips.sh("ffmpeg", "-y", "-v", "error", *inputs, *maps, "-c:v", "copy", "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart", out)
+    duration = probe(out, "duration")
     if duration < MIN_CLIP_S:
         raise RuntimeError("live window too short to clip")
     put(job["uploadUrl"], out, "video/mp4")

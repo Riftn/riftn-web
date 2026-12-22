@@ -42,6 +42,7 @@ import { setBackgroundPaused, scheduleBackgroundResume } from "@/lib/background-
 import { QuickActionsHost } from "./components/app/QuickActionsHost";
 import { QuoteComposerHost } from "./components/app/modals/QuoteComposerHost";
 import { PostMenuGate } from "./components/app/post-menu/PostMenuGate";
+import { SentGiftGate } from "./components/app/live/SentGiftGate";
 import { LoginModal } from "@/components/app/LoginModal";
 import { AfterSignIn } from "@/components/app/AfterSignIn";
 import { SignInHandoff } from "@/components/app/login/SignInHandoff";
@@ -737,6 +738,7 @@ function AppContent() {
       <DefaultChainSync />
       <QuickActionsHost />
       <PostMenuGate />
+      <SentGiftGate />
       <QuoteComposerHost />
       <BadgeShowcaseHost />
       <CoAuthorSheetHost />

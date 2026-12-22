@@ -12,13 +12,16 @@
 .ads-line { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 14px; }
 .ads-advanced { display: inline-flex; align-items: center; gap: 8px; min-height: 36px; padding-inline: 6px; font-size: 13px; cursor: pointer; }
 
-.ads-picture { display: flex; align-items: center; justify-content: center; flex: none; width: 48px; height: 48px; overflow: hidden; border-radius: 10px; background: color-mix(in srgb, currentColor 9%, transparent); }
+.ads-picture { display: flex; align-items: center; justify-content: center; flex: none; width: 40px; height: 40px; overflow: hidden; border-radius: 8px; background: color-mix(in srgb, currentColor 9%, transparent); }
 .ads-picture[data-wide] { width: 100%; height: auto; aspect-ratio: 16 / 10; }
 .ads-picture > :is(img, video) { width: 100%; height: 100%; object-fit: cover; }
 
-.ads-card { display: grid; gap: 12px; width: 100%; color: inherit; text-align: start; font-size: 14px; }
-.ads-card-top { display: flex; align-items: center; gap: 12px; min-width: 0; text-align: start; }
-.ads-card-name { display: block; font-size: 15px; font-weight: 600; line-height: 1.35; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ads-card .ads-picture { height: 100%; aspect-ratio: auto; border-radius: 0; }
+.ads-card .ads-bar { margin-top: 7px; }
+.ads-card-badge { position: absolute; top: 8px; inset-inline-start: 8px; padding: 3px 7px; border-radius: 6px; font-size: 11px; font-weight: 600; line-height: 1.3; color: #fff; background: rgb(0 0 0 / 0.7); }
+.ads-card-top { display: flex; align-items: center; gap: 10px; min-width: 0; text-align: start; }
+.ads-card-name { display: block; font-size: 13.5px; font-weight: 600; line-height: 1.35; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ads-balance-amount { font-size: 19px; font-weight: 700; }
 .ads-bar { display: block; height: 6px; overflow: hidden; border-radius: 3px; background: color-mix(in srgb, currentColor 18%, transparent); }
 .ads-bar > span { display: block; height: 100%; border-radius: 3px; background: currentColor; }
 
@@ -46,10 +49,14 @@
 .ads-posts { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 14px 12px; }
 .ads-posts > button { display: grid; gap: 6px; min-width: 0; font-size: 13px; text-align: start; }
 
-.ads-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; color: #fff; }
-.ads-tiles > button { display: grid; gap: 2px; padding: 12px; border-radius: 12px; text-align: start; color: inherit; background: color-mix(in srgb, currentColor 6%, transparent); border: 1px solid transparent; }
-.ads-tiles > button[aria-pressed='true'] { border-color: color-mix(in srgb, currentColor 55%, transparent); }
-.ads-tiles b { font-size: 18px; line-height: 1.3; }
+/* One card of numbers. In Advanced, picking one draws it in the chart below. */
+.ads-strip { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); overflow: hidden; }
+.ads-strip > * { position: relative; display: grid; gap: 1px; min-width: 0; padding: 12px 14px; text-align: start; color: inherit; }
+.ads-strip > * + * { border-inline-start: 1px solid color-mix(in srgb, currentColor 12%, transparent); }
+.ads-strip :is(b, dd) { font-size: 18px; font-weight: 700; line-height: 1.35; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ads-strip > button::before { content: ''; position: absolute; inset: 0 0 auto; height: 2px; background: currentColor; opacity: 0; transition: opacity 160ms ease-out; }
+.ads-strip > button[aria-pressed='true']::before { opacity: 1; }
+.ads-strip > button[aria-pressed='false'] { opacity: 0.82; }
 .ads-trend { margin-inline-start: -6px; }
 
 .ads-table-box { overflow-x: auto; }
@@ -61,10 +68,9 @@
 .ads-table tbody tr { border-top: 1px solid color-mix(in srgb, currentColor 12%, transparent); }
 .ads-table tbody th { width: 44%; max-width: 0; }
 .ads-table tbody th > button { display: flex; width: 100%; min-width: 0; min-height: 36px; text-align: start; }
-.ads-table tbody th > button:not(.ads-card-top) { display: block; }
 .ads-table td.ads-wrap { white-space: normal; min-width: 84px; }
 
-:is([data-system-tone='light'], [data-theme='light']) :is(.ads-segment, .ads-tiles) { color: #111114; }
+:is([data-system-tone='light'], [data-theme='light']) .ads-segment { color: #111114; }
 :is([data-system-tone='light'], [data-theme='light']) :is(.ads-segment, .ads-chips) > button[aria-pressed='true'] { background: #111114; color: #fff; }
 /* The top pill clears its buttons on the light themes with seven :not(#_), and a switch must keep its two looks. */
 html:is([data-system-tone='light'], [data-theme='light']):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .ads-advanced [data-switch-track] { background: #a1a1aa !important; }
@@ -73,3 +79,13 @@ html:is([data-system-tone='light'], [data-theme='light']):not(#_):not(#_):not(#_
 /* The flat themes have no boxes, so rows line up with the page edge. */
 :is([data-theme='system'], [data-theme='minimal'], [data-theme='light']) .ads-table :is(th, td):first-child { padding-inline-start: 0; }
 :is([data-theme='system'], [data-theme='minimal'], [data-theme='light']) .ads-table :is(th, td):last-child { padding-inline-end: 0; }
+
+html:is([data-theme='immersive'], [data-theme='system'], [data-theme='minimal'], [data-theme='light']):not(#_):not(#_):not(#_) {
+  & :is(.ads-chart, .ads-panel, .ads-strip) { border-radius: 0; }
+  & :is(.ads-chart, .ads-panel) { padding: 0; }
+  & .ads-strip > :first-child { padding-inline-start: 0; }
+  & .ads-table-box { padding-block: 0 !important; }
+}
+html[data-theme='scroller']:not(#_):not(#_):not(#_) {
+  & :is(.ads-chart, .ads-panel, .ads-strip) { background: var(--page-card) !important; border: 0 !important; border-radius: 16px; box-shadow: none !important; }
+}

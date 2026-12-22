@@ -4,6 +4,7 @@ import { expectedShelfSeat } from '@/lib/story-shelf-seat';
 import { ImmersiveDesktopContext } from '@/lib/feed-view-mode';
 import { StoryShelf } from './StoryShelf';
 import { useStoriesStore } from '@/store/storiesStore';
+import { markActivityViewed } from '@/lib/activity-viewed';
 import { setActivityBarHidden, setActivityItemsHidden, setActivityView } from '@/lib/activity-shelf-preferences';
 
 vi.mock('./useExtraActivity', () => ({ useExtraActivity: () => ({ rows: prefs.rows, loading: false }) }));
@@ -227,6 +228,26 @@ it('puts what is on air first, then the rest closest to now', () => {
   try {
     const { container } = render(<StoryShelf />);
     expect([...container.querySelectorAll('[data-story-tile] [data-st-tag]')].map(tag => tag.textContent)).toEqual(['Stage', 'Story', 'Stage', 'Replay']);
+  } finally {
+    prefs.rows = [];
+  }
+});
+
+it('takes the ring off anything already viewed and leaves its word tag', () => {
+  prefs.rows = [{ id: 'm1', kind: 'mint', wallet: 'minter', name: 'Otto', at: new Date().toISOString(), open: vi.fn() }];
+  try {
+    const { container } = render(<StoryShelf />);
+    const tile = (kind: string) => container.querySelector(`[data-activity="${kind}"]`);
+    for (const kind of ['moment', 'mint']) expect(tile(kind)).toHaveAttribute('data-seen', 'false');
+    act(() => markActivityViewed(['mint:m1', 'stage:1']));
+    for (const kind of ['stage', 'mint']) {
+      expect(tile(kind)).toHaveAttribute('data-seen', 'true');
+      expect(tile(kind)?.querySelector('[data-st-tag]')).toBeTruthy();
+    }
+    // One of their two Stories is still new, so that ring stays until the last one.
+    expect(tile('moment')).toHaveAttribute('data-seen', 'false');
+    act(() => markActivityViewed(['story:clip']));
+    expect(tile('moment')).toHaveAttribute('data-seen', 'true');
   } finally {
     prefs.rows = [];
   }

@@ -65,6 +65,7 @@ import "./styles/grid-hover.css";
 import "./styles/notifications-feed.css";
 import "./styles/desktop-kit.css";
 import "./styles/feed-separator.css";
+import "./styles/legacy-open.css";
 // Mirrors the saved post separator onto <html> before the feed paints.
 import "./lib/feed-separator";
 import "./styles/chat-own-bubble.css";

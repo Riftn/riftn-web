@@ -382,6 +382,8 @@ function AppLayoutContent({ children }: AppLayoutContentProps) {
   const isWideMainRoute = location.pathname === '/dex' || location.pathname.startsWith('/dex/') || location.pathname === '/nftmarket' || location.pathname === '/app/nftmarket' || location.pathname === '/tv' || location.pathname === '/app/tv';
   // Books supplies its own right rail inside the standard shell.
   const isBooksRoute = /^\/(?:app\/)?(?:books|book\/[^/]+)\/?$/.test(location.pathname);
+  // Stores, Ads and Careers use the whole width, with no right rail.
+  const isShowroomRoute = /^\/(?:app\/)?(?:stores|ads|jobs|careers)(?:\/|$)/.test(location.pathname);
   // Avoid inheriting resize-driven variables through every feed card. One
   // rule also covers portals and overlays opened after the last resize.
   const boundsStyle = useRef<CSSStyleDeclaration | null>(null);
@@ -571,7 +573,7 @@ function AppLayoutContent({ children }: AppLayoutContentProps) {
   const scrollerShell = useImmersiveShellDesktop(theme === 'scroller');
   const feedWideShell = !!immersive || scrollerShell || (!!tablet && onHomeFeed) || (feedWide && (isHomeFeedRoute(location.pathname) || showHomePagePersisted));
 
-  const hideFeedRail = !!shortsEntry || isWideMainRoute || isBooksRoute || feedWideShell;
+  const hideFeedRail = !!shortsEntry || isWideMainRoute || isBooksRoute || isShowroomRoute || feedWideShell;
 
   // A Wide/Grid feed widens <main> the same way: sheets, the login modal and
   // dialogs keep the normal column width, centred on the feed.

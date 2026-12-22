@@ -10,14 +10,16 @@ import { useTranslation } from 'react-i18next';
 import { SEOHead } from '@/components/SEOHead';
 import { BrowseTab } from '@/components/app/stores/BrowseTab';
 import { MyStoreTab } from '@/components/app/stores/MyStoreTab';
-import { IslandAction, PageBody, PageIsland, PageTabs } from '@/components/app/page-kit/PageKit';
+import { ShowAction, ShowPage } from '@/components/app/page-kit/Showroom';
 import { useMyStores } from '@/hooks/use-stores';
 import { useAuth } from '@/contexts/AuthContext';
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from '@/components/ui/drawer';
 import { ThemedIcon } from '@/components/app/war/WarHudIcon';
 import Plus from '@/components/ui/cut-icons/add';
 import ChevronRight from '@/components/ui/cut-icons/next';
+import Search from '@/components/ui/cut-icons/search';
 import { Package } from 'lucide-react';
+import StoreFrontIcon from '@/components/ui/cut-icons/store';
 
 export default function StoresPage() {
   const { t: _copy } = _useCopy();
@@ -29,6 +31,8 @@ export default function StoresPage() {
   const [createListingOpen, setCreateListingOpen] = useState(false);
   const [createStoreOpen, setCreateStoreOpen] = useState(false);
   const [plusOpen, setPlusOpen] = useState(false);
+  const [searching, setSearching] = useState(false);
+  const selling = tab === 'my-store';
 
   // One + for both jobs. "Add a product" without a store yet walks through
   // store setup first; the product form then opens on its own once the new
@@ -45,43 +49,40 @@ export default function StoresPage() {
         url="https://riftn.com/app/stores"
         image="https://riftn.com/og/stores.jpg"
       />
-      <PageIsland
-        className="max-w-4xl mx-auto"
+      <h1 className="sr-only">{t('stores.title')}</h1>
+      <ShowPage
         icon="stores"
-        title={t('stores.title')}
+        title={selling ? storeLabel : t('stores.title')}
+        back={selling || undefined}
+        onBack={selling ? () => setTab('browse') : undefined}
         actions={
-          <IslandAction
-            label={t('stores.plusLabel', { defaultValue: 'Open a store or add a product' })}
-            onClick={() => (isAuthenticated ? setPlusOpen(true) : openLoginModal())}
-          >
-            <Plus className="h-[18px] w-[18px]" />
-          </IslandAction>
+          <>
+            {!selling && (
+              <>
+                <ShowAction label={t('stores.searchListings')} active={searching} onClick={() => setSearching(!searching)}><Search /></ShowAction>
+                <ShowAction label={storeLabel} onClick={() => setTab('my-store')}><StoreFrontIcon /></ShowAction>
+              </>
+            )}
+            <ShowAction
+              label={t('stores.plusLabel', { defaultValue: 'Open a store or add a product' })}
+              onClick={() => (isAuthenticated ? setPlusOpen(true) : openLoginModal())}
+            >
+              <Plus />
+            </ShowAction>
+          </>
         }
-        tabs={
-          <PageTabs
-            value={tab}
-            onChange={setTab}
-            tabs={[
-              { id: 'browse', label: t('stores.browse'), icon: 'stores' },
-              { id: 'my-store', label: storeLabel, icon: 'profile' },
-            ]}
-          />
-        }
-      />
-
-      {/* Content */}
-      <PageBody className="max-w-4xl mx-auto">
-        {tab === 'browse' ? (
-          <BrowseTab />
-        ) : (
+      >
+        {selling ? (
           <MyStoreTab
             createListingOpen={createListingOpen}
             onCreateListingClose={() => setCreateListingOpen(false)}
             createStoreOpen={createStoreOpen}
             onCreateStoreClose={() => setCreateStoreOpen(false)}
           />
+        ) : (
+          <BrowseTab searching={searching} onOpenStore={() => (isAuthenticated ? openStore() : openLoginModal())} />
         )}
-      </PageBody>
+      </ShowPage>
 
       <Drawer open={plusOpen} onOpenChange={setPlusOpen}>
         <DrawerContent column glass className="border-t border-white/10">

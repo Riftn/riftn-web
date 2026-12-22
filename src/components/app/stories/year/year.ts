@@ -41,6 +41,7 @@ export type YearSlide =
 
 export interface YearActions {
   share: (slide: YearSlide) => void;
+  save: (slide: YearSlide) => void;
   open: (path: string) => void;
 }
 
@@ -65,6 +66,7 @@ export function yearEntry(author: StoryAuthor, year: number, slides: YearSlide[]
         icon: 'share',
         run: () => actions.share(slide),
       },
+      save: { label: t('common.download', { defaultValue: 'Download' }), icon: 'save', run: () => actions.save(slide) },
       second: extra(slide),
     }), ...(slide.type === 'wishes' && { durationMs: 16_000 }) })),
   };

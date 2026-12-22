@@ -21,6 +21,7 @@ import { Drawer, DrawerClose, DrawerContent, DrawerHeader, DrawerTitle } from '@
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import type { ShopRecipient } from '@/lib/api/dehub/app-tokens';
 import { ShippingAddressForm } from '@/components/app/live/ShippingAddressForm';
 import { ShoppingCart, Loader2, ChevronLeft, Package, Truck, PauseCircle } from "lucide-react";
 import ExternalLink from "@/components/ui/cut-icons/open-externally";
@@ -81,6 +82,7 @@ export function ListingDetailDrawer({ listing, open, onClose }: Props) {
   const [imgIdx, setImgIdx] = useState(0);
   const [failedImage, setFailedImage] = useState<string | null>(null);
   const [shippingAddress, setShippingAddress] = useState('');
+  const [recipient, setRecipient] = useState<ShopRecipient>();
   const [notes, setNotes] = useSurfaceDraft("components/app/stores/ListingDetailDrawer.tsx:notes", '', draftIdentity(listing));
   const [shareOpen, setShareOpen] = useState(false);
   const [variantId, setVariantId] = useState<string | null>(null);
@@ -160,6 +162,7 @@ export function ListingDetailDrawer({ listing, open, onClose }: Props) {
       await buy.mutateAsync({
         quote,
         shippingAddress: shippingAddress.trim() || undefined,
+        recipient: needsShipping ? recipient : undefined,
         notes: notes.trim() || undefined,
       });
       onClose();
@@ -368,7 +371,7 @@ export function ListingDetailDrawer({ listing, open, onClose }: Props) {
           {!isSelf && !soldOut && !podUrl && quote && !quote.paymentsFrozen && (
             <>
               {needsShipping && (
-                <ShippingAddressForm onChange={setShippingAddress} />
+                <ShippingAddressForm onChange={(line, fields) => { setShippingAddress(line); setRecipient(fields); }} />
               )}
               <div>
                 <Label className="text-foreground">{t('stores.noteToSeller')}</Label>

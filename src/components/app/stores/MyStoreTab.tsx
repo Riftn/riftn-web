@@ -8,7 +8,7 @@ import { tokenLabel } from '@/lib/token-label';
  * Seller dashboard: manage listings and view orders across multiple stores.
  */
 
-import { useState, useCallback } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { DhbCoin } from '@/components/app/DhbAmount';
 import { Package, ShoppingBag, MoreVertical, Archive, CheckCircle } from "lucide-react";
@@ -31,8 +31,8 @@ import { CreateListingDrawer } from './CreateListingDrawer';
 import { EditListingDrawer } from './EditListingDrawer';
 import { EditStoreDrawer } from './EditStoreDrawer';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
-import { useTabIndicator } from '@/hooks/use-tab-indicator';
-import { GlassIndicator } from '@/components/app/feeds/GlassIndicator';
+import { ShowEmpty } from '@/components/app/page-kit/Showroom';
+import { PageSection, PageTabs, type PageTab } from '@/components/app/page-kit/PageKit';
 import { toast } from 'sonner';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { LiquidGlassBubble } from '@/components/ui/liquid-glass-bubble';
@@ -62,18 +62,9 @@ export function MyStoreTab({ createListingOpen = false, onCreateListingClose, cr
   const [editListing, setEditListing] = useState<any>(null);
   const [editStore, setEditStore] = useState<any>(null);
   const [subTab, setSubTab] = useState<StoreSubTab>('listings');
-  const [enableTransition, setEnableTransition] = useState(false);
   const [showSetupFlow, setShowSetupFlow] = useState(false);
   // One share drawer for the store link and every product link.
   const [shareTarget, setShareTarget] = useState<{ url: string; title: string } | null>(null);
-
-  const { layerRef, setRef, rect } = useTabIndicator(subTab);
-
-  const handleTabClick = useCallback((tab: StoreSubTab) => {
-    setEnableTransition(true);
-    setSubTab(tab);
-    setTimeout(() => setEnableTransition(false), 450);
-  }, []);
 
   // Resolve active store
   const activeStore = stores.find(s => s.id === selectedStoreId) || stores[0] || null;
@@ -126,14 +117,15 @@ export function MyStoreTab({ createListingOpen = false, onCreateListingClose, cr
     updateListing.mutate({ id, status: 'sold' }, { onSuccess: () => toast.success(t('stores.markedAsSold')) });
   };
 
-  const TABS: { key: StoreSubTab; label: string; count: number }[] = [
-    { key: 'listings', label: t('stores.tabMyListings'), count: storeListings.length },
-    { key: 'orders', label: t('stores.tabOrders'), count: sellerOrders.length },
-    { key: 'purchases', label: t('stores.tabPurchases'), count: buyerOrders.length },
+  const tabs: PageTab<StoreSubTab>[] = [
+    { id: 'listings', label: t('stores.tabMyListings'), count: storeListings.length },
+    { id: 'orders', label: t('stores.tabOrders'), count: sellerOrders.length },
+    { id: 'purchases', label: t('stores.tabPurchases'), count: buyerOrders.length },
   ];
 
   return (
-    <div className="space-y-4">
+    <div className="flex flex-col gap-3">
+      <PageTabs variant="underline" size="sm" value={subTab} onChange={setSubTab} tabs={tabs} />
       {/* Store header with avatar + info + edit */}
       <div data-keep-dark className="relative rounded-xl overflow-hidden border border-white/[0.12] bg-zinc-950">
         {/* Full banner background */}
@@ -170,7 +162,7 @@ export function MyStoreTab({ createListingOpen = false, onCreateListingClose, cr
             ) : (
               <h2 className="text-sm font-semibold text-white truncate">{activeStore?.name}</h2>
             )}
-            <p className="text-[10px] text-zinc-300 mt-0.5 flex items-center gap-2">
+            <p className="mt-0.5 flex flex-wrap items-center gap-x-2 text-[12px] text-zinc-300">
               <span>{t('stores.listingCount', { count: storeListings.length })}</span>
               <span>·</span>
               <span>{sellerOrders.reduce((sum: number, o: any) => sum + Number(o.amount || 0), 0).toLocaleString()} <DhbCoin /> {t('stores.earned')}</span>
@@ -199,38 +191,17 @@ export function MyStoreTab({ createListingOpen = false, onCreateListingClose, cr
         </div>
       </div>
 
-      {/* Toggle bar with glass indicator */}
-      <div className="bg-zinc-900 rounded-xl p-1">
-        <div ref={layerRef} className="relative">
-          <GlassIndicator rect={rect} borderRadius="0.5rem" enableTransition={enableTransition} />
-          <div className="relative z-20 flex">
-            {TABS.map(t => (
-              <button
-                key={t.key}
-                ref={setRef(t.key)}
-                onClick={() => handleTabClick(t.key)}
-                className={`flex-1 px-3 py-2 text-xs font-medium rounded-lg transition-colors ${
-                  subTab === t.key ? 'text-white' : 'text-zinc-400'
-                }`}
-              >
-                {t.label} ({t.count})
-              </button>
-            ))}
-          </div>
-        </div>
-      </div>
-
       {/* Content */}
       {subTab === "listings" && activeStore && (
         <StoreImport key={activeStore.id} store={activeStore} listings={storeListings} />
       )}
       {subTab === 'listings' && (
         storeListings.length === 0 ? (
-          <AppState icon="stores" title={_copy("copy.38975ad4e835", { defaultValue: "No listings yet" })} description={_copy("copy.791685ccbc92", { defaultValue: "Create your first listing to start selling." })} size="section" />
+          <ShowEmpty small object="gift" title={_copy("copy.38975ad4e835", { defaultValue: "No listings yet" })} body={_copy("copy.791685ccbc92", { defaultValue: "Create your first listing to start selling." })} />
         ) : (
-          <div className="space-y-2">
+          <PageSection flush>
             {storeListings.map((l: any) => (
-              <div key={l.id} className="flex items-center gap-3 p-3 rounded-lg border border-white/10 bg-white/5">
+              <div key={l.id} className="flex items-center gap-3 border-b border-white/10 px-3 py-2.5 last:border-b-0">
                 <div className="w-12 h-12 rounded-lg bg-white/10 overflow-hidden shrink-0">
                   {(l.images as string[])?.[0] && <img src={(l.images as string[])[0]} className="w-full h-full object-cover" alt="" />}
                 </div>
@@ -277,31 +248,31 @@ export function MyStoreTab({ createListingOpen = false, onCreateListingClose, cr
                 </DropdownMenu>
               </div>
             ))}
-          </div>
+          </PageSection>
         )
       )}
 
       {subTab === 'orders' && (
         sellerOrders.length === 0 ? (
-          <div className="text-center py-12 text-zinc-400 text-sm">{t('stores.noOrders')}</div>
+          <ShowEmpty small object="coin-bag" title={t('stores.noOrders')} />
         ) : (
-          <div className="space-y-2">
+          <PageSection flush>
             {sellerOrders.map((o: any) => (
               <OrderRow key={o.id} order={o} type="seller" onUpdateStatus={(id, status) => updateOrderStatus.mutate({ id, status })} />
             ))}
-          </div>
+          </PageSection>
         )
       )}
 
       {subTab === 'purchases' && (
         buyerOrders.length === 0 ? (
-          <div className="text-center py-12 text-zinc-400 text-sm">{t('stores.noPurchases')}</div>
+          <ShowEmpty small object="card" title={t('stores.noPurchases')} />
         ) : (
-          <div className="space-y-2">
+          <PageSection flush>
             {buyerOrders.map((o: any) => (
               <OrderRow key={o.id} order={o} type="buyer" onUpdateStatus={(id, status) => updateOrderStatus.mutate({ id, status })} />
             ))}
-          </div>
+          </PageSection>
         )
       )}
 
@@ -343,7 +314,7 @@ function OrderRow({ order, type, onUpdateStatus }: { order: any; type: 'buyer' |
   };
 
   return (
-    <div className="flex items-center gap-3 p-3 rounded-lg border border-white/10 bg-white/5">
+    <div className="flex items-center gap-3 border-b border-white/10 px-3 py-2.5 last:border-b-0">
       <div className="w-10 h-10 rounded-lg bg-white/10 overflow-hidden shrink-0">
         {(listing?.images as string[])?.[0] && <img src={(listing.images as string[])[0]} className="w-full h-full object-cover" alt="" />}
       </div>

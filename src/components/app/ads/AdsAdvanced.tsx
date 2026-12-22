@@ -1,13 +1,15 @@
 /** Ads Manager with everything on: numbers, a chart and a table per level. */
 import { useMemo, useState, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { Download } from 'lucide-react';
-import { KitButton, PageEmpty, PageSection } from '@/components/app/page-kit/PageKit';
+import { KitButton, PageSection } from '@/components/app/page-kit/PageKit';
+import { ShowEmpty } from '@/components/app/page-kit/Showroom';
 import { AbTestCard } from '@/components/app/ads/AbTestCard';
 import { AdsFailed } from '@/components/app/ads/AdsFailed';
 import { AdMoney } from '@/components/app/ads/AdMoney';
 import { AdPicture } from '@/components/app/ads/AdPicture';
-import { AdSegment } from '@/components/app/ads/AdSegment';
+import { ChipRow, MarketChip } from '@/components/app/market/MarketChips';
 import { AdTrend } from '@/components/app/ads/AdTrend';
 import { targetingLines } from '@/components/app/ads/CampaignDetail';
 import { useAbTestsReady } from '@/hooks/use-ads';
@@ -34,7 +36,7 @@ function download(name: string, text: string) {
   URL.revokeObjectURL(url);
 }
 
-export function AdsAdvanced({ level, data, onOpen, onNew }: { level: AdsLevel; data: AdsData; onOpen: (id: string) => void; onNew: () => void }) {
+export function AdsAdvanced({ controlSlot, level, data, onOpen, onNew }: { /** Where the period and the currency go. */ controlSlot: HTMLElement | null; level: AdsLevel; data: AdsData; onOpen: (id: string) => void; onNew: () => void }) {
   const { t, i18n } = useTranslation();
   const [payWith, setPayWith] = useAdPayWith();
   const [range, setRange] = useState<Range>('7');
@@ -56,24 +58,37 @@ export function AdsAdvanced({ level, data, onOpen, onNew }: { level: AdsLevel; d
     return pair ? [{ campaign, pair }] : [];
   });
 
+  const ranges: [Range, string][] = [['7', t('ads.range7', '7 days')], ['30', t('ads.range30', '30 days')], ['all', t('ads.rangeAll', 'All')]];
+  const controls = level !== 'tests' && controlSlot && createPortal(
+    <div className="flex items-center gap-2">
+      <ChipRow label={t('ads.period', 'Period')}>
+        {ranges.map(([id, label]) => <MarketChip key={id} on={range === id} onClick={() => setRange(id)}>{label}</MarketChip>)}
+      </ChipRow>
+      <div className="ml-auto flex shrink-0 gap-2" role="group" aria-label={t('ads.showIn', 'Show amounts in')}>
+        <MarketChip on={payWith === 'tokens'} onClick={() => setPayWith('tokens')}>{t('ads.tokensWord', 'Tokens')}</MarketChip>
+        <MarketChip on={payWith === 'usd'} onClick={() => setPayWith('usd')}>$</MarketChip>
+      </div>
+    </div>, controlSlot);
+
   if (data.isLoading) return <PageSection className="h-60 animate-pulse"><span className="sr-only">{t('ads.loading')}</span></PageSection>;
   if (data.failed) return <AdsFailed retry={data.retry} />;
   if (!campaigns.length) {
-    return <PageEmpty icon="ads" title={t('ads.noCampaigns')} action={<KitButton onClick={onNew}>{t('ads.newCampaign')}</KitButton>} />;
+    return <ShowEmpty object="megaphone" title={t('ads.noCampaigns')} action={<KitButton onClick={onNew}>{t('ads.newCampaign')}</KitButton>} />;
   }
 
   if (level === 'tests') {
     if (!abReady || !tests.length) {
-      return <PageEmpty icon="ads" title={t('ads.noTests', 'No A/B tests yet')} body={abReady ? t('ads.noTestsBody', 'Add a second ad to a campaign, then turn its test on here.') : t('ads.testsSoon', 'A/B tests open shortly.')} />;
+      return <ShowEmpty small object="star" title={t('ads.noTests', 'No A/B tests yet')} body={abReady ? t('ads.noTestsBody', 'Add a second ad to a campaign, then turn its test on here.') : t('ads.testsSoon', 'A/B tests open shortly.')} />;
     }
     return (
       <>
+        {controls}
         {tests.map(({ campaign, pair }) => {
           const rows = shown.filter((row) => row.campaign_id === campaign.id);
           const views = (id: string) => perDay(rows.filter((row) => row.creative_id === id), days, metricOf.views);
           const other = views(pair[1].id);
           return (
-            <PageSection key={campaign.id}>
+            <div key={campaign.id} data-page-bento className="ads-panel rounded-xl bg-zinc-900 p-3">
               <AbTestCard showName campaign={campaign} creatives={pair} stats={stats.filter((row) => row.campaign_id === campaign.id)} />
               {abState(campaign, pair).step !== 'off' && (
                 <div className="mt-4">
@@ -81,7 +96,7 @@ export function AdsAdvanced({ level, data, onOpen, onNew }: { level: AdsLevel; d
                   <p className="ads-muted text-white">{t('ads.trendKey', 'Views each day. Version A is solid, Version B is dashed.')}</p>
                 </div>
               )}
-            </PageSection>
+            </div>
           );
         })}
       </>
@@ -106,13 +121,8 @@ export function AdsAdvanced({ level, data, onOpen, onNew }: { level: AdsLevel; d
 
   return (
     <>
-      <div className="ads-between">
-        <AdSegment<Range> value={range} onChange={setRange} label={t('ads.period', 'Period')} options={[
-          { id: '7', label: t('ads.range7', '7 days') }, { id: '30', label: t('ads.range30', '30 days') }, { id: 'all', label: t('ads.rangeAll', 'All') },
-        ]} />
-        <AdSegment value={payWith} onChange={setPayWith} label={t('ads.showIn', 'Show amounts in')} options={[{ id: 'tokens', label: t('ads.tokensWord', 'Tokens') }, { id: 'usd', label: '$' }]} />
-      </div>
-      <div className="ads-tiles">
+      {controls}
+      <div data-page-bento className="ads-strip rounded-xl bg-zinc-900 text-white">
         {tiles.map(([id, value]) => (
           <button key={id} type="button" aria-pressed={metric === id} onClick={() => setMetric(id)}>
             <span className="ads-muted">{names[id]}</span>
@@ -120,9 +130,9 @@ export function AdsAdvanced({ level, data, onOpen, onNew }: { level: AdsLevel; d
           </button>
         ))}
       </div>
-      <PageSection>
-        <AdTrend name={names[metric]} points={perDay(shown, days, metricOf[metric])} format={metric === 'spend' ? money : formatCompact} />
-      </PageSection>
+      <div data-page-bento className="ads-chart rounded-xl bg-zinc-900 p-3">
+        <AdTrend fill name={names[metric]} points={perDay(shown, days, metricOf[metric])} format={metric === 'spend' ? money : formatCompact} />
+      </div>
       <PageSection flush className="ads-table-box">
         <table className="ads-table text-white">
           <thead><tr><th>{level === 'ads' ? t('ads.adWord', 'Ad') : t('ads.campaignWord', 'Campaign')}</th>{heads.map((head) => <th key={head}>{head}</th>)}</tr></thead>
@@ -143,9 +153,12 @@ export function AdsAdvanced({ level, data, onOpen, onNew }: { level: AdsLevel; d
             }) : campaigns.map((campaign) => (
               <tr key={campaign.id}>
                 <th scope="row">
-                  <button type="button" onClick={() => onOpen(campaign.id)}>
-                    <span className="ads-cut ads-strong">{campaign.name}</span>
-                    <span className="ads-muted ads-cut">{CAMPAIGN_STATUS_LABELS[campaign.status]}{campaign.ab_test && ` · ${t('ads.abTest', 'A/B test')}`}</span>
+                  <button type="button" className="ads-card-top" onClick={() => onOpen(campaign.id)}>
+                    <AdPicture creative={creatives.find((creative) => creative.campaign_id === campaign.id)} />
+                    <span className="min-w-0">
+                      <span className="ads-cut ads-strong">{campaign.name}</span>
+                      <span className="ads-muted ads-cut">{CAMPAIGN_STATUS_LABELS[campaign.status]}{campaign.ab_test && ` · ${t('ads.abTest', 'A/B test')}`}</span>
+                    </span>
                   </button>
                 </th>
                 {level === 'campaigns' ? numbers(adTotals(shown.filter((row) => row.campaign_id === campaign.id))) : (

@@ -61,9 +61,10 @@ export function fitOut(scene:T.Scene, sky:T.Texture, compact:boolean) {
   const glass=new T.MeshPhysicalMaterial({color:0x6abbbb,metalness:.4,roughness:.12,
     transparent:true,opacity:.115,side:T.DoubleSide,depthWrite:false});
   const pane=new T.PlaneGeometry(1,1);
+  const outside:T.Object3D[]=[];
   for(let i=0;i<4;i++){
     const a=i*Math.PI/2;
-    sign(-Math.sin(a)*22,2,-Math.cos(a)*22,44.1,22,sky,a);
+    outside[i]=sign(-Math.sin(a)*22,2,-Math.cos(a)*22,44.1,22,sky,a);
   }
   // Open the spine of the canopy to the skyline.
   sign(0,12,-2,34,32,sky).rotation.x=Math.PI/2;
@@ -106,7 +107,7 @@ export function fitOut(scene:T.Scene, sky:T.Texture, compact:boolean) {
   }
   // Suspended orbital display beyond the observation glass.
   const orbit=new T.Group();
-  orbit.position.set(0,2.48,-11.8);
+  orbit.position.set(0,2.48,-12.7);
   scene.add(orbit);
   const points=new Float32Array(5400*3);
   for(let i=0;i<5400;i++){
@@ -122,7 +123,7 @@ export function fitOut(scene:T.Scene, sky:T.Texture, compact:boolean) {
   for(let i=0;i<5;i++){
     const arc=new T.Mesh(new T.TorusGeometry(2.2+i*.27,i===0?.042:.014,6,112,Math.PI*(1.3+i*.15)),
       new T.MeshBasicMaterial({color:new T.Color(i%2?gold:ice).multiplyScalar(neon)}));
-    arc.rotation.set(.95+i*.09,.3,i*.75);orbit.add(arc);
+    arc.rotation.set(.95+i*.09,.3,i*.75);orbit.add(airy(arc));
   }
   glow(0,2.5,-12,9,9,0x3461ff,.94);
   glow(-1.3,2.5,-11,5,4,gold,.52);
@@ -227,7 +228,7 @@ export function fitOut(scene:T.Scene, sky:T.Texture, compact:boolean) {
     mesh.frustumCulled=false;scene.add(mesh);
   }
   bake(fittings);
-  return {gloss,orbit};
+  return {gloss,orbit,behind:[outside[0],orbit]};
 }
 
 type Blade={x:number;z:number;turn:number;reach:number;height:number;tone:number};

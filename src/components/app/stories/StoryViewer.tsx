@@ -25,6 +25,7 @@ import MoreVertical from '@/components/ui/cut-icons/morevertical';
 import Plus from '@/components/ui/cut-icons/add';
 import Send from '@/components/ui/cut-icons/send';
 import ShareIcon from '@/components/ui/cut-icons/feedshare';
+import DownloadIcon from '@/components/ui/cut-icons/download';
 import { SharedMomentCard } from './SharedMomentCard';
 import { getPostMomentDetails } from './post-moment';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -63,7 +64,8 @@ import '@/styles/live-audience.css';
 import { MomentComment, MomentHeart, MomentShare } from './moment-icons';
 import { ActivityPage } from './ActivityPage';
 import { ActivityControls, HeartKey, type ActivityFocus } from './ActivityControls';
-import { hideLabel, playLabel } from './activity-play';
+import { markActivityViewed } from '@/lib/activity-viewed';
+import { hideLabel, playLabel, viewedKey } from './activity-play';
 import { setActivityBarHidden, setActivityItemsHidden } from '@/lib/activity-shelf-preferences';
 import { useBlockAuthor } from '@/hooks/use-block-author';
 import '@/styles/stories.css';
@@ -350,6 +352,10 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
   }, [sheet]);
 
   // ── Counting the view ─────────────────────────────────────────────
+  // Its tile in the activity bar loses its ring, for every kind and signed out too.
+  useEffect(() => {
+    if (item && loaded) markActivityViewed([viewedKey(item)]);
+  }, [item, loaded]);
   useEffect(() => {
     if (!item || !loaded || own || !isAuthenticated || viewedRef.current.has(item.id)) return;
     viewedRef.current.add(item.id);
@@ -1049,6 +1055,12 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
                   {CTA_ICONS[item.activity.main.icon]}
                   {item.activity.main.label}
                 </button>
+                {item.activity.save && (
+                  <button type="button" data-sv-cta data-sv-cta-second data-year-save={item.activity.second ? 'icon' : ''} onClick={item.activity.save.run} aria-label={item.activity.save.label}>
+                    {CTA_ICONS[item.activity.save.icon]}
+                    {!item.activity.second && item.activity.save.label}
+                  </button>
+                )}
                 {item.activity.second && (
                   <button type="button" data-sv-cta data-sv-cta-second onClick={item.activity.second.run}>
                     {item.activity.second.label}
@@ -1290,6 +1302,7 @@ const CTA_ICONS = {
   game: <Gamepad2 aria-hidden />,
   go: <ArrowRight aria-hidden />,
   share: <ShareIcon aria-hidden />,
+  save: <DownloadIcon aria-hidden />,
 };
 
 function SheetButton({ children, onClick, danger }: { children: React.ReactNode; onClick: () => void; danger?: boolean }) {

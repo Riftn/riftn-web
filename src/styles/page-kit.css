@@ -211,3 +211,6 @@ html:is([data-theme='glass'], [data-theme='cosmic'], [data-theme='hazy'], [data-
     display: none !important;
   }
 }
+
+/* Minimal Light: the picked filter chip is ink, as on System Light. */
+html[data-theme='light'] [data-market-chip][aria-pressed='true']:not(#_):not(#_) { background: #111114 !important; color: #fff !important; border-color: transparent !important; }

@@ -62,8 +62,10 @@ export function liveSwipeDirection(dx: number, dy: number): 1 | -1 | null {
   return distance > 40 && distance > Math.abs(dx) ? (dy < 0 ? 1 : -1) : null;
 }
 
-/** The room a swipe lands on, in Live tab order. Null at either end: the list does not wrap. */
+/**
+ * The room a swipe lands on, in Live tab order. Null at either end: the list does not wrap.
+ * A room that is not on the list itself (locked, unlisted) sits above the first one.
+ */
 export function liveSwipeNeighbour(rooms: readonly string[], index: number, direction: 1 | -1): string | null {
-  if (index < 0) return null;
   return rooms[index + direction] ?? null;
 }

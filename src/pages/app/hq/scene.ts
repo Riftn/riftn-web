@@ -7,20 +7,27 @@ import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPa
 import { desks, nearby, walkable, route } from './floor';
 import { fitOut } from './atrium';
 import { at, confetti, ease, surface } from './kit';
-import { person } from './people';
+import { dances, person, type Move } from './people';
+import { glass, workWall, type Section } from './wall';
 import skyline from './night.webp';
 
 export type Screen = { title: string; count?: string; busy: boolean; rows: { text: string; note?: string; color?: string }[] };
 
 const looks=[
-  {coat:'#4b3f74',trim:'#191a2a'},
+  {coat:'#5d4d92',trim:'#191a2a'},
   {coat:'#c9d6e6',trim:'#1d2740'},
   {coat:'#2b5f86',trim:'#141c2c'},
   {coat:'#b4533c',trim:'#231a24'},
   {coat:'#6d7486',trim:'#181b28'},
 ];
 
-export function enter(host: HTMLElement, proximity: (index: number) => void, inspect: (i: number) => void) {
+type Report={proximity:(index:number)=>void;inspect:(index:number)=>void;
+  /** The app the wall shows while you stand at it, or -1, and the piece of work you tapped. */
+  wall:(section:number)=>void;pick:(id:string)=>void};
+/** Where you stand to read the wall. */
+const front={x:0,z:-6.3};
+
+export function enter(host: HTMLElement, {proximity,inspect,...report}: Report) {
   const compact = matchMedia('(pointer:coarse)').matches || innerWidth<780;
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const renderer = new T.WebGLRenderer({antialias:false,powerPreference:'high-performance'});
@@ -82,14 +89,23 @@ export function enter(host: HTMLElement, proximity: (index: number) => void, ins
     },desk};
   });
   lamps.forEach(({light,desk})=>light(desk));
-  const {gloss,orbit}=fitOut(scene,sky,compact);
+  // Two coloured lamps over the aisle that only wake up for a dance.
+  const party=[[0xb36bff,-.9,2.4],[0x2ff0ff,.9,-2.2]].map(([tint,x,z])=>{
+    const glow=new T.PointLight(tint,0,9,1.4);
+    glow.position.set(x,3.1,z);scene.add(glow);
+    return glow;
+  });
+  const {gloss,orbit,behind}=fitOut(scene,sky,compact);
+  const wall=workWall(scene,behind,compact);
   const paper=confetti(scene);
   const people=desks.map(({x,z},i)=>{
-    const actor=person({...looks[i],shoe:'#e8eefb',glow:x<0?'#c096ff':'#83efff'});
-    actor.finish();
-    actor.root.position.set(x-Math.sign(x)*.56,0,z-.609);
+    const s=Math.sign(x), actor=person({...looks[i],shoe:'#e8eefb',glow:x<0?'#c096ff':'#83efff'},i*1.7);
+    const post=at(x-s*.56,0,z-.609);
+    actor.root.position.copy(post);
     scene.add(actor.root);
-    return actor;
+    // Round the back of the desk and into the aisle.
+    const free=s*Math.min(1,Math.abs(x)-1.72), way=[at(post.x,0,z-1.32),at(free,0,z-1.32),at(free,0,z-.4)];
+    return {...actor,s,post,way,busy:false,state:'desk' as 'desk'|'out'|'party'|'home',leg:0,until:0,jam:0,again:5+i*3.7,move:dances[i],from:at()};
   });
   const displays=desks.map(({x,z})=>{
     const display=surface(896,448);
@@ -107,10 +123,24 @@ export function enter(host: HTMLElement, proximity: (index: number) => void, ins
   });
   const keys=new Set<string>();
   const analog=new T.Vector2(),velocity=new T.Vector2();
+  const leaveWall=()=>{ if(!atWall)return;atWall=false;holding=false;wall.pick('');report.wall(-1); };
+  /** Walk up to the wall and face it. */
+  const toWall=(section=wall.section())=>{
+    if(paused)return;
+    stop();
+    if(!atWall){
+      Object.assign(glide,{time:still?1:0,yaw:camera.rotation.y,pitch:camera.rotation.x});glide.from.copy(camera.position);
+      glide.yaw=Math.atan2(Math.sin(glide.yaw),Math.cos(glide.yaw));
+      atWall=true;wall.look(innerWidth<innerHeight?1:4);
+    }
+    wall.to(section);report.wall(section);
+  };
   const stop=()=>{ path=[];marker.visible=false;keys.clear();analog.set(0,0);velocity.set(0,0); };
   const controls=new AbortController();
   const options={signal:controls.signal};
-  const busy=desks.map(()=>false), hello=desks.map(()=>0), facing=desks.map(()=>0);
+  const hello=desks.map(()=>0);
+  let clock=0, atWall=false, near=0, holding=false;
+  const glide={time:1,from:at(),yaw:0,pitch:0};
   let paused=false, last=-1, previous=0, step=0;
   let focus=-1,remembered=false;
   const before=new T.Vector3(), rotation=new T.Euler();
@@ -119,11 +149,19 @@ export function enter(host: HTMLElement, proximity: (index: number) => void, ins
       const ahead=at(0,0,-2.6).applyEuler(new T.Euler(0,camera.rotation.y,0)).add(camera.position);
       paper.throwAt(ahead.setY(1.9),130,3.4);
     }
-    hello.fill(2.4);
+    // Everyone leaves the desk for the aisle, each with a dance of their own.
+    const shuffle=Math.floor(Math.random()*dances.length);
+    people.forEach((actor,i)=>{
+      actor.move=dances[(shuffle+i)%dances.length];actor.until=clock+11+i*.4;
+      if(still||focus===i||actor.state==='out'||actor.state==='party')return;
+      if(actor.state==='desk'){actor.leg=0;actor.jam=0;}
+      actor.state='out';
+    });
   };
   window.addEventListener('keydown',e=>{
     if(paused || e.metaKey || e.ctrlKey || e.altKey || (e.target as HTMLElement)?.closest?.('input,textarea'))return;
     if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.code))e.preventDefault();
+    if(atWall && (e.code==='ArrowLeft'||e.code==='ArrowRight')){wall.nudge(e.code==='ArrowLeft'?-1:1);report.wall(wall.section());return;}
     if(e.code==='KeyE' && !e.repeat && last>=0)inspect(last);
     if(e.code==='KeyC' && !e.repeat)cheer();
     keys.add(e.code);
@@ -131,21 +169,49 @@ export function enter(host: HTMLElement, proximity: (index: number) => void, ins
   window.addEventListener('keyup',e=>keys.delete(e.code),options);
   window.addEventListener('blur',stop,options);
   let startX=0,startY=0,px=0,py=0;
+  const ray=new T.Raycaster();
+  /** Where a pointer touches the glass, if it does. */
+  const touch=(e:MouseEvent)=>{
+    const r=canvas.getBoundingClientRect();
+    ray.setFromCamera(new T.Vector2(2*(e.clientX-r.left)/r.width-1,1-2*(e.clientY-r.top)/r.height),camera);
+    return ray.intersectObject(wall.pane,false)[0]?.point;
+  };
+  const metres=(pixels:number)=>pixels*2*Math.tan(camera.fov*Math.PI/360)*Math.abs(camera.position.z-glass.z)/canvas.clientHeight;
   canvas.addEventListener('pointerdown',e=>{
     canvas.setPointerCapture(e.pointerId);px=startX=e.clientX;py=startY=e.clientY;
+    if(!paused && (atWall || camera.position.z<-1) && touch(e)){holding=true;wall.grab();}
   },options);
   canvas.addEventListener('pointermove',e=>{
     if(paused||!canvas.hasPointerCapture(e.pointerId))return;
-    camera.rotation.y-=(e.clientX-px)*.0042;
-    camera.rotation.x=T.MathUtils.clamp(camera.rotation.x-(e.clientY-py)*.0037,-1.1,1);
+    if(holding)wall.drag(metres(e.clientX-px));
+    else if(!atWall){
+      camera.rotation.y-=(e.clientX-px)*.0042;
+      camera.rotation.x=T.MathUtils.clamp(camera.rotation.x-(e.clientY-py)*.0037,-1.1,1);
+    }
     px=e.clientX;py=e.clientY;
   },options);
+  const release=()=>{ if(!holding)return;holding=false;wall.letGo();if(atWall)report.wall(wall.section()); };
+  canvas.addEventListener('pointercancel',release,options);
+  // A trackpad swipe or a wheel over the glass slides it along.
+  canvas.addEventListener('wheel',e=>{
+    if(paused||!touch(e))return;
+    e.preventDefault();
+    const amount=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY;
+    wall.wheel(amount*(e.deltaMode?.12:.004));
+    if(atWall)report.wall(wall.section());
+  },{...options,passive:false});
   canvas.addEventListener('pointerup',e=>{
+    release();
     if(paused||Math.hypot(e.clientX-startX,e.clientY-startY)>6)return;
-    const r=canvas.getBoundingClientRect(), ray=new T.Raycaster();
-    ray.setFromCamera(new T.Vector2(2*(e.clientX-r.left)/r.width-1,1-2*(e.clientY-r.top)/r.height),camera);
-    const hit=ray.intersectObjects(targets,false)[0];
-    if(hit){inspect(hit.object.userData.index);return;}
+    const spot=touch(e), hit=ray.intersectObjects(targets,false)[0];
+    if(hit && !atWall && (!spot || hit.distance<spot.distanceTo(camera.position))){inspect(hit.object.userData.index);return;}
+    if(spot){
+      if(!atWall){toWall();return;}
+      const id=wall.find(spot)??'';
+      wall.pick(id);report.pick(id);
+      return;
+    }
+    if(atWall)return;
     const ground=ray.ray.intersectPlane(new T.Plane(new T.Vector3(0,1,0),0),new T.Vector3());
     if(!ground)return;
     const steps=route(camera.position,ground);
@@ -153,13 +219,20 @@ export function enter(host: HTMLElement, proximity: (index: number) => void, ins
     stop();path=steps;
     marker.position.set(ground.x,.026,ground.z);marker.visible=true;
   },options);
-  let sharpness=1;
+  let sharpness=1, turned=0;
+  /** Wide enough up close to take in the whole wall, or one column of it on a phone. */
+  function lens(){
+    const normal=camera.aspect<1?74:61, gap=front.z-glass.z, tall=camera.aspect<1?5.1:4.5, wide=camera.aspect<1?2.2:glass.width+.2;
+    const close=T.MathUtils.radToDeg(2*Math.atan(Math.max(tall,wide/camera.aspect)/2/gap));
+    const fov=T.MathUtils.lerp(normal,close,near);
+    if(Math.abs(fov-camera.fov)>.001||turned!==camera.aspect){turned=camera.aspect;camera.fov=fov;camera.updateProjectionMatrix();}
+  }
   const resize=()=>{
     const {clientWidth:w,clientHeight:h}=host;
     if(!w||!h)return;
     const ratio=Math.min(devicePixelRatio,compact?1.6:1.75,Math.sqrt((compact?1100000:2600000)/(w*h)))*sharpness;
     renderer.setPixelRatio(ratio);renderer.setSize(w,h);composer.setPixelRatio(ratio);composer.setSize(w,h);
-    camera.aspect=w/h;camera.fov=w<h?74:61;camera.updateProjectionMatrix();
+    camera.aspect=w/h;lens();
   };
   const observer=new ResizeObserver(resize);
   observer.observe(host);
@@ -184,12 +257,12 @@ export function enter(host: HTMLElement, proximity: (index: number) => void, ins
     const dt=Math.min(.095,(time-previous)/1000);previous=time;
     const held=(code:string)=>Number(keys.has(code));
     const p=camera.position;
+    if(!paused && !atWall)camera.rotation.y+=(held('ArrowLeft')-held('ArrowRight'))*dt*1.85;
     if(!paused){
-      camera.rotation.y+=(held('ArrowLeft')-held('ArrowRight'))*dt*1.85;
       const f=Math.max(held('KeyW'),held('ArrowUp'))-Math.max(held('KeyS'),held('ArrowDown'))-analog.y;
       const s=held('KeyD')-held('KeyA')+analog.x, a=camera.rotation.y;
       moving.set(s*Math.cos(a)-f*Math.sin(a),-f*Math.cos(a)-s*Math.sin(a)).clampLength(0,1);
-      if(moving.lengthSq()>0){path=[];marker.visible=false;}
+      if(moving.lengthSq()>.02){leaveWall();path=[];marker.visible=false;}
       if(!path.length)velocity.lerp(moving,still?1:1-Math.exp(-20*dt));
       const speed=dt*(keys.has('ShiftLeft')?4.8:2.9);
       const goal=path[0];
@@ -204,7 +277,15 @@ export function enter(host: HTMLElement, proximity: (index: number) => void, ins
       if(walkable(x,p.z))p.x=x;
       if(walkable(p.x,z))p.z=z;
       step+=velocity.length()*speed*4;
-      p.y=1.56+(still?0:Math.sin(step)*.018*velocity.length());
+      p.y+=((atWall?glass.y+(camera.aspect<1?.2:0):1.56)-p.y)*(still?1:ease(4,dt));
+      if(!atWall)p.y+=(still?0:Math.sin(step)*.018*velocity.length())*.2;
+      if(atWall){
+        glide.time=Math.min(1,glide.time+dt/.9);
+        const go=glide.time*glide.time*(3-2*glide.time);
+        p.x=T.MathUtils.lerp(glide.from.x,front.x,go);p.z=T.MathUtils.lerp(glide.from.z,front.z,go);
+        camera.rotation.set(T.MathUtils.lerp(glide.pitch,0,go),T.MathUtils.lerp(glide.yaw,0,go),0);
+      }
+      near+=(Number(atWall)-near)*(still?1:ease(5,dt));lens();
       const next=nearby(p.x,p.z);
       if(last!==next){last=next;proximity(next);if(next>=0)hello[next]=1.5;}
     }
@@ -212,27 +293,60 @@ export function enter(host: HTMLElement, proximity: (index: number) => void, ins
     const active=focus>=0?focus:last;
     const current=desks[active];
     if(current && compact)lamps[0].light(current);
-    const clock=still?0:time*.001;
-    people.forEach(({head,root,pose},i)=>{
-      const subject=i===active;
+    clock+=still?0:dt;
+    people.forEach((actor,i)=>{
+      const {root,s,post,way,act}=actor, here=root.position;
       hello[i]=Math.max(0,hello[i]-dt);
-      facing[i]+=(Number(subject||hello[i]>0)-facing[i])*(still?1:ease(5,dt));
-      // Hands type only at a desk with work in progress.
-      pose({time:clock+(still?0:i*3),typing:1,tapping:busy[i]?1-facing[i]:0,hand:root.position.x>0?0:1,wave:still?0:Math.min(1,hello[i]*1.6)});
-      const turn=Math.atan2(p.x-root.position.x,Math.max(.15,p.z-root.position.z));
-      head.rotation.y=T.MathUtils.lerp(Math.sign(root.position.x)*.5,T.MathUtils.clamp(turn,-1.1,1.1),facing[i]);
-      head.rotation.x=T.MathUtils.lerp(.28,.02,facing[i]);
+      const watched=i===active && actor.state==='desk';
+      let move:Move|undefined, heading=0;
+      if(actor.state==='out'||actor.state==='home'){
+        const goal=actor.state==='out'?way[actor.leg]:actor.leg<0?post:way[actor.leg];
+        const gap=goal.clone().sub(here).setY(0), pace=1.55*dt;
+        move='walk';heading=Math.atan2(gap.x,gap.z);
+        if(gap.length()<=pace){
+          here.copy(goal);
+          if(actor.state==='out'){ if(++actor.leg===way.length){actor.state='party';actor.leg--;} }
+          else if(--actor.leg<-1)actor.state='desk';
+        }else here.addScaledVector(gap.normalize(),pace);
+      }else if(actor.state==='party'){
+        move=actor.move;
+        // Dance towards whoever is watching.
+        heading=Math.atan2(p.x-here.x,p.z-here.z);
+        if(clock>actor.until || focus===i)actor.state='home';
+      }else{
+        // A quick jam at the desk now and then, more often with nothing to work on.
+        if(!still && !watched && clock>actor.again){actor.jam=clock+6;actor.again=clock+(actor.busy?26:13)+i;actor.move=dances[Math.floor(Math.random()*dances.length)];}
+        if(watched)actor.jam=Math.min(actor.jam,clock+.2);
+        if(clock<actor.jam)move=actor.move;
+        here.lerp(at(post.x,0,post.z-(move?.5:0)),still?1:ease(5,dt));
+      }
+      const turn=heading-root.rotation.y;
+      root.rotation.y+=Math.atan2(Math.sin(turn),Math.cos(turn))*(still?1:ease(8,dt));
+      act({time:clock,dt,move,typing:actor.busy,groove:still?0:watched?.7:1,wave:!still && hello[i]>0 && !move,turn:s*.5,
+        // Back to the keys while you watch, with a look up now and then.
+        see:hello[i]>0||(watched && Math.sin(clock*.55+i)>.25)?root.worldToLocal(p.clone()):undefined});
     });
+    const dancing=people.some(actor=>actor.state==='party');
+    party.forEach((glow,i)=>{
+      const beat=.72+.28*Math.cos(clock*1.8*Math.PI*2+i*Math.PI);
+      glow.intensity+=((dancing?22*beat:0)-glow.intensity)*ease(6,dt);
+      glow.position.x=Math.sin(clock*1.1+i*Math.PI)*1.3;
+    });
+    wall.step(dt,clock,!atWall && !still && !holding);
     paper.step(dt);
     // Phones refresh shadows every other picture.
     odd=!odd;renderer.shadowMap.autoUpdate=!compact||odd;
+    wall.render(renderer,camera);
     gloss.next();composer.render(dt);
   }
   renderer.setAnimationLoop(frame);
   return {
     analog,cheer,
+    wall:toWall,leaveWall,
+    slide(amount:number){wall.nudge(amount);report.wall(wall.section());},
     pause(value:boolean,index=-1){
       const leaving=paused && !value;
+      if(value)leaveWall();
       paused=value;focus=index;stop();
       if(leaving){camera.position.copy(before);camera.rotation.copy(rotation);}
       if(index>=0 && !leaving && !remembered){before.copy(camera.position);rotation.copy(camera.rotation);remembered=true;}
@@ -241,16 +355,17 @@ export function enter(host: HTMLElement, proximity: (index: number) => void, ins
         hello[index]=1.5;
         const {x,z}=desks[index];
         camera.position.set(x,1.57,z+1.17);
-        camera.rotation.set(compact ? -.30 : -.052,Math.atan2(x-people[index].root.position.x,1.78)-(compact?0:.31),0);
+        camera.rotation.set(compact ? -.30 : -.052,Math.atan2(x-people[index].post.x,1.78)-(compact?0:.31),0);
       }
     },
     visit(i:number){
-      stop();const d=desks[i];camera.position.set(d.x,1.56,d.z+2.45);camera.rotation.set(-.09,0,0);last=i;proximity(i);
+      stop();leaveWall();const d=desks[i];camera.position.set(d.x,1.56,d.z+2.45);camera.rotation.set(-.09,0,0);last=i;proximity(i);
     },
+    stock(sections:Section[]){wall.update(sections);},
     update(screens:Screen[]){
       displays.forEach(({ctx:c,map},i)=>{
         const {title,count,rows}=screens[i];
-        busy[i]=screens[i].busy;
+        people[i].busy=screens[i].busy;
         const accent=desks[i].x<0?'#d3acff':'#78e0ef';
         const grad=c.createLinearGradient(0,0,875,440);
         grad.addColorStop(0,'#142d39');grad.addColorStop(1,'#060d16');c.fillStyle=grad;c.fillRect(0,0,896,448);
@@ -275,7 +390,7 @@ export function enter(host: HTMLElement, proximity: (index: number) => void, ins
     },
     dispose(){
       renderer.setAnimationLoop(null);controls.abort();observer.disconnect();
-      gloss.layer.getRenderTarget().dispose();
+      gloss.layer.getRenderTarget().dispose();wall.dispose();
       const resources=new Set<{dispose():void}>([sky,env.map]);
       scene.traverse(o=>{
         if(o instanceof T.InstancedMesh||o instanceof T.SpotLight)resources.add(o);

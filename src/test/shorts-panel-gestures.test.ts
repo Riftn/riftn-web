@@ -4,6 +4,7 @@ import { runInNewContext } from 'node:vm';
 import ts from 'typescript';
 import { describe, expect, it, vi } from 'vitest';
 import { commitsDismiss } from '@/lib/video-hold-gestures';
+import { swipeStep } from '@/lib/swipe-step';
 
 function motionValue() {
   let value = 0;
@@ -21,8 +22,8 @@ function viewer(overrides: Record<string, unknown> = {}) {
     RESTORE_ZONE_TOP: 0.61, RESTORE_ZONE_BOTTOM: 0.85,
     setDragOffset: vi.fn(), resetDragOffset: vi.fn(), setOverlaysHidden: vi.fn(), setAutoHidden: vi.fn(),
     mini: { drag: vi.fn(() => false), finish: vi.fn(() => false), cancel: vi.fn() },
-    goToNext: vi.fn(), goToPrev: vi.fn(), currentIndex: 3, holdOwnsGesture: { current: false },
-    leaveY: motionValue(), animate: vi.fn(), leaveViewer: vi.fn(), DISMISS_SPRING: {}, commitsDismiss,
+    goToNext: vi.fn(() => true), goToPrev: vi.fn(() => true), release: { current: null }, currentIndex: 3, holdOwnsGesture: { current: false },
+    leaveY: motionValue(), animate: vi.fn(), leaveViewer: vi.fn(), DISMISS_SPRING: {}, commitsDismiss, swipeStep,
     shorts: { length: 10 }, PEEK_START_PX: 8, startPeek: vi.fn(), stopPeek: vi.fn(), promotePeek: vi.fn(),
     minimizedRef: { current: false }, transitioningRef: { current: false }, onPullRefresh: undefined,
     pageTransitionRef: { current: null }, releaseTransition: (velocity: number, remaining: number) => ({ velocity, remaining }),
@@ -45,7 +46,9 @@ describe('shorts panel swipe arbitration', () => {
       const v = viewer(state);
       v.handleDrag({ type: 'pointermove' }, drag(700, -60));
       v.handleDragEnd({ type: 'pointerup' }, drag(700, -60));
-      expect(v.resetDragOffset).toHaveBeenCalled();
+      // The pull is let go by the page change itself, never before it.
+      expect(v.resetDragOffset).not.toHaveBeenCalled();
+      expect((v.release as { current: unknown }).current).toEqual({});
       expect(v.setOverlaysHidden).toHaveBeenCalledWith(false);
       expect(v.setAutoHidden).toHaveBeenCalledWith(false);
       expect(v.goToNext).toHaveBeenCalledTimes(1);
@@ -278,6 +281,8 @@ describe('video tap zones', () => {
     const v = viewer();
     v.handleDragEnd({ type: 'pointerup' }, { point: { x: 150, y: 640 }, offset: { x: 0, y: -40 }, velocity: { x: 0, y: 50 } });
     expect((v.pageTransitionRef as { current: unknown }).current).toEqual({ velocity: 50, remaining: 40 });
+    expect(v.resetDragOffset).toHaveBeenCalled();
+    expect((v.release as { current: unknown }).current).toBeNull();
     expect(v.goToNext).not.toHaveBeenCalled();
   });
 });

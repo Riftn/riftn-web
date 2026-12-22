@@ -7,9 +7,10 @@ import { Share2 } from 'lucide-react';
 import { SEOHead } from '@/components/SEOHead';
 import { AppState } from '@/components/app/AppState';
 import { ShareEntityDrawer } from '@/components/app/ShareEntityDrawer';
-import { IslandAction, KitButton, PageBody, PageEmpty, PageIsland, PageSection } from '@/components/app/page-kit/PageKit';
+import { KitButton, PageEmpty, PageSection } from '@/components/app/page-kit/PageKit';
+import { ShowAction, ShowEmpty, ShowHero, ShowPage } from '@/components/app/page-kit/Showroom';
 import { ApplyDrawer } from '@/components/app/careers/ApplyDrawer';
-import { CompanyLogo, InterviewNote, RIFTN_SLUG, VerifiedTick } from '@/components/app/careers/CareersParts';
+import { CompanyCover, CompanyLogo, InterviewNote, RIFTN_SLUG, VerifiedTick } from '@/components/app/careers/CareersParts';
 import { RiftnRoles } from '@/components/app/careers/RiftnRoles';
 import { useAuth } from '@/contexts/AuthContext';
 import { getAppliedJobs, getCompany, type Job } from '@/lib/api/dehub/careers';
@@ -72,15 +73,16 @@ export default function CompanyCareersPage() {
   return (
     <div className="min-h-screen">
       <SEOHead title={`${title} | Riftn`} description={description} url={url} noindex={!ours && !company?.jobs.length} />
-      <PageIsland
+      <h1 className="sr-only">{title}</h1>
+      <ShowPage
+        className="[overflow-wrap:anywhere]"
         back
         backFallback="/jobs"
         icon="careers"
         title={title}
-        subtitle={ours ? t('careers.subtitle') : company?.domain}
-        actions={name && <IslandAction label={t('careers.share', 'Share')} onClick={() => setShareOpen(true)}><Share2 className="h-[18px] w-[18px]" /></IslandAction>}
-      />
-      <PageBody measure className="mx-auto space-y-3 [overflow-wrap:anywhere]">
+        subtitle={ours && t('careers.subtitle')}
+        actions={name && <ShowAction label={t('careers.share', 'Share')} onClick={() => setShareOpen(true)}><Share2 /></ShowAction>}
+      >
         {ours && <RiftnRoles />}
         {!ours && isLoading && (
           <PageSection className="h-40 animate-pulse" aria-hidden><span className="sr-only">{t('common.loading', 'Loading...')}</span></PageSection>
@@ -97,16 +99,23 @@ export default function CompanyCareersPage() {
         ))}
         {company && (
           <>
-            <PageSection className="flex items-center gap-3 text-white">
-              <CompanyLogo company={company} />
-              <div className="careers-row-text">
-                <p className="careers-row-title"><span>{company.name}</span><VerifiedTick /></p>
-                <p className="careers-muted">
-                  {t('careers.confirmedDomain', { defaultValue: 'Email confirmed at {{domain}}', domain: company.domain })}
-                  {company.username && <> · <Link to={`/${company.username}`} className="underline underline-offset-2">@{company.username}</Link></>}
-                </p>
-              </div>
-            </PageSection>
+            <ShowHero
+              label={company.name}
+              slides={[{
+                id: company.id,
+                cover: <CompanyCover slug={company.slug} />,
+                content: (
+                  <>
+                    <CompanyLogo company={company} />
+                    <h2>{company.name}</h2>
+                    <p>
+                      {t('careers.confirmedDomain', { defaultValue: 'Email confirmed at {{domain}}', domain: company.domain })}
+                      {company.username && <> · <Link to={`/${company.username}`} className="underline underline-offset-2">@{company.username}</Link></>}
+                    </p>
+                  </>
+                ),
+              }]}
+            />
             {company.jobs.length ? (
               <PageSection flush>
                 <ul className="careers-list text-white">
@@ -116,12 +125,12 @@ export default function CompanyCareersPage() {
                 </ul>
               </PageSection>
             ) : (
-              <PageEmpty icon="careers" title={t('careers.noJobs', 'No open jobs right now')} body={t('careers.noJobsBody', 'Check back soon.')} />
+              <ShowEmpty small object="suitcase" title={t('careers.noJobs', 'No open jobs right now')} body={t('careers.noJobsBody', 'Check back soon.')} />
             )}
           </>
         )}
         {(ours || company) && <InterviewNote anywhere={!!company?.jobs.length && company.jobs.every((job) => !job.riftnInterview)} />}
-      </PageBody>
+      </ShowPage>
       {applyTo && company && <ApplyDrawer key={applyTo.id} job={applyTo} companyName={company.name} onClose={() => setApplyTo(null)} />}
       <ShareEntityDrawer open={shareOpen} onOpenChange={setShareOpen} url={url} shareTitle={title} />
     </div>

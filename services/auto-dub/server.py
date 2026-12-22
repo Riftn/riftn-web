@@ -29,10 +29,12 @@ def hold(change: int) -> None:
 # room for one more stage to wait its turn.
 clip_slots = BoundedSemaphore(2)
 clip_executor = ThreadPoolExecutor(max_workers=1)
-# Live clips: a grab is a few seconds of downloads, a render half a minute of
-# ffmpeg. Two at a time, a short line behind them; a viewer waits on these.
-live_clip_slots = BoundedSemaphore(6)
-live_clip_executor = ThreadPoolExecutor(max_workers=2)
+# Live clips: a grab is a few seconds of downloads, a render up to a minute of
+# ffmpeg. Two renders at a time, a short line behind them; a viewer waits on
+# these. Grabs have a line of their own: behind two renders, the moment someone
+# clipped would have moved on by the time its turn came.
+live_clip_slots = {"grab": BoundedSemaphore(8), "render": BoundedSemaphore(6)}
+live_clip_executors = {"grab": ThreadPoolExecutor(max_workers=3), "render": ThreadPoolExecutor(max_workers=2)}
 
 
 @app.get("/")
@@ -66,7 +68,7 @@ def run_live_clip(job):
     try:
         live_clips.handler(job)
     finally:
-        live_clip_slots.release()
+        live_clip_slots[job["kind"]].release()
 
 
 def run_clips(job):
@@ -120,12 +122,13 @@ def submit_live_clip(body: dict, authorization: str = Header(default="")):
     job = body.get("input") or {}
     if not live_clips.valid(job):
         raise HTTPException(400, "Incomplete job")
-    if not live_clip_slots.acquire(blocking=False):
+    kind = job["kind"]
+    if not live_clip_slots[kind].acquire(blocking=False):
         raise HTTPException(503, "Worker busy", headers={"Retry-After": "30"})
     job["secret"] = secret
     try:
-        live_clip_executor.submit(run_live_clip, job)
+        live_clip_executors[kind].submit(run_live_clip, job)
     except Exception:
-        live_clip_slots.release()
+        live_clip_slots[kind].release()
         raise
     return {"id": job["jobId"]}

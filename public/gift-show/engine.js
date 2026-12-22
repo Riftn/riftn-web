@@ -230,14 +230,33 @@ function drawFull(g,key,t,w,h,opts){const s=Math.min(w/390,h/620);W=w/s;H=h/s;B=
  bokeh(t,tint,o,true);for(const hh of hits)if(t>=hh&&t<hh+.22){x.fillStyle=`rgba(${tint},${.16*(1-u(t,hh,hh+.22))})`;x.fillRect(0,0,W,H)}
  x.restore()}
 
+/** For anyone who asked for less motion: the moment of each gift that is held as a still picture. */
+const STILL={heart:1.4,chocolate:2,bouquet:2.1,crown:1.6,magicRing:2.4,spartans:2.8,party:1.9,gold3:1.4,gold10:1.4,ultimate:1.9};
+/** The most one frame moves a gift on, and the gap between frames that means the page was put away. */
+const STEP_MS=100,AWAY_MS=4000;
+/** How long that still picture stays, fades included. */
+export const GIFT_STILL_SECONDS=2.8;
+
 /**
  * Plays gift `key` on `canvas` and resolves when it has finished. The canvas
- * is sized to its own box. Returns `{ done, stop }`.
+ * is sized to its own box. Returns `{ done, stop, seconds }`.
+ *
+ * A gift plays in full for everyone, also on a device set to show less
+ * motion: it is the whole point of sending one, and with nothing on screen a
+ * paid gift reads as broken. `opts.calm` is there for a caller that wants one
+ * still picture that fades in and out instead.
  */
 export function playGift(canvas,key,opts={}){let raf=0,stopped=false,finish;const done=new Promise(r=>{finish=r});const g=G[key];
- if(!g||!canvas.getContext){finish();return{done,stop(){}}}
- const ctx=canvas.getContext('2d');const end=()=>{if(stopped)return;stopped=true;cancelAnimationFrame(raf);ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,canvas.width,canvas.height);finish()};
- loadGiftArt().then(()=>{if(stopped)return;const start=performance.now();const frame=now=>{if(stopped)return;const t=(now-start)/1000;if(t>=g.D)return end();
+ if(!g||!canvas.getContext){finish();return{done,stop(){},seconds:0}}
+ const calm=opts.calm===true;
+ const seconds=calm?GIFT_STILL_SECONDS:g.D;
+ // The drawing is let go once the gift ends, so a full-screen canvas does not sit in memory between gifts.
+ const ctx=canvas.getContext('2d');const end=()=>{if(stopped)return;stopped=true;cancelAnimationFrame(raf);ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,canvas.width,canvas.height);if(calm)canvas.style.opacity='';canvas.width=canvas.height=1;finish()};
+ // The gift's own clock: it starts with the first frame that is drawn and never jumps. A busy
+ // moment (a sheet closing, a slow phone) holds the gift for that moment instead of eating its
+ // opening or skipping it. Only a long gap (the page was put away) ends it.
+ loadGiftArt().then(()=>{if(stopped)return;let t=0,last=0,drawn='';const frame=now=>{if(stopped)return;const gap=last?now-last:0;last=now;if(gap>AWAY_MS)return end();t+=Math.min(gap,STEP_MS)/1000;if(t>=seconds)return end();
   const box=canvas.getBoundingClientRect(),w=box.width||canvas.clientWidth,h=box.height||canvas.clientHeight;if(w>0&&h>0){const dpr=Math.min(2,window.devicePixelRatio||1),pw=Math.round(w*dpr),ph=Math.round(h*dpr);if(canvas.width!==pw||canvas.height!==ph){canvas.width=pw;canvas.height=ph}
-   ctx.setTransform(dpr,0,0,dpr,0,0);drawGift(ctx,key,t,w,h,opts)}raf=requestAnimationFrame(frame)};raf=requestAnimationFrame(frame)});
- return{done,stop:end}}
+   if(calm){canvas.style.opacity=String(fd(t,0,seconds,.5));if(drawn!==pw+'x'+ph){drawn=pw+'x'+ph;ctx.setTransform(dpr,0,0,dpr,0,0);drawGift(ctx,key,STILL[key]??g.D/2,w,h,opts)}}
+   else{ctx.setTransform(dpr,0,0,dpr,0,0);drawGift(ctx,key,t,w,h,opts)}}raf=requestAnimationFrame(frame)};raf=requestAnimationFrame(frame)});
+ return{done,stop:end,seconds}}

@@ -56,3 +56,15 @@ export function fromPrice(listingPrice: number, variants: ListingVariant[]): num
   const min = Math.min(...prices);
   return prices.some(p => p !== min) ? min : null;
 }
+
+/** What a card shows: the lowest price, and whether other options cost more. */
+export function listingPrice(listing: { price: number | string; variants?: unknown }): { usd: number; from: boolean } {
+  const lowest = fromPrice(Number(listing.price), readVariants(listing.variants));
+  return { usd: lowest ?? Number(listing.price), from: lowest !== null };
+}
+
+/** $48, or $4.50 when there are cents. */
+export function usdText(usd: number): string {
+  const digits = Number.isInteger(usd) ? 0 : 2;
+  return `$${usd.toLocaleString(undefined, { minimumFractionDigits: digits, maximumFractionDigits: 2 })}`;
+}

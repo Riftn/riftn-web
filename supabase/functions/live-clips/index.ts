@@ -17,7 +17,8 @@
 // approves (trims, titles, posts) or dismisses each one.
 //
 // Actions (POST JSON):
-//   capture    { tokenId, at? }           signed in. `at` is the replay time.
+//   capture    { tokenId, at?, behind? }  signed in. `at` is the replay time;
+//                                         `behind` how far a live viewer has rewound.
 //   get        { id }                     the clip, for the editor and its page.
 //   list       { tokenId }                the stream's clips; drafts for its streamer.
 //   render     { id, start, end, title }  the clipper, or the streamer for a highlight.
@@ -43,7 +44,9 @@ const DEFAULT_CLIP_S = 30;
 const MIN_CLIP_S = 3;
 const MAX_CLIP_S = 60;
 /** A grab or render with no callback after this long may be asked for again. */
-const STALE_JOB_MS = 10 * 60 * 1000;
+const STALE_JOB_MS = 5 * 60 * 1000;
+/** The live server keeps a few minutes; nobody can be further back than that. */
+const MAX_BEHIND_S = 600;
 /** No two live highlights closer than this. */
 const LIVE_HIGHLIGHT_GAP_S = 120;
 
@@ -140,6 +143,8 @@ async function streamPost(tokenId: number): Promise<{ post?: StreamPost; error?:
   if (gated) return { error: 'This stream cannot be clipped.' };
 
   const s = p.stream;
+  // Played straight from someone else's server: nothing of ours to cut.
+  if (s.provider === 'external') return { error: 'This stream cannot be clipped.' };
   const live = String(s.status ?? '').toUpperCase() === 'LIVE';
   const startedAt = s.startedAt ? Date.parse(s.startedAt) : NaN;
   const playbackId = typeof s.playbackId === 'string' && /^[A-Za-z0-9_-]{4,80}$/.test(s.playbackId) ? s.playbackId : null;
@@ -266,14 +271,14 @@ const owns = (row: any, wallet: string) => (row.kind === 'highlight' ? row.strea
 
 /* ──────────────────────────────── capture ───────────────────────────────── */
 
-async function dispatchGrab(db: any, worker: WorkerConfig, row: any, post: StreamPost, seconds: number): Promise<string | null> {
+async function dispatchGrab(db: any, worker: WorkerConfig, row: any, post: StreamPost, seconds: number, behind = 0): Promise<string | null> {
   const jobId = crypto.randomUUID();
   const path = `${base(row)}/${jobId}-source.mp4`;
   const uploadUrl = await signedUpload(db, path);
   if (!uploadUrl) return 'Could not prepare the clip.';
   await db.from('live_clips').update({ job_id: jobId, attempts: (row.attempts ?? 0) + 1, updated_at: now() }).eq('id', row.id);
   return await sendToWorker(worker, {
-    kind: 'grab', clipId: row.id, jobId, hlsUrl: post.hlsUrl, maxSeconds: seconds, uploadUrl, path,
+    kind: 'grab', clipId: row.id, jobId, hlsUrl: post.hlsUrl, maxSeconds: seconds, behindSeconds: behind, uploadUrl, path,
   });
 }
 
@@ -302,12 +307,13 @@ async function capture(db: any, wallet: string, body: any) {
     if (!post.hlsUrl) return json({ error: 'This stream cannot be clipped yet.' }, 409);
     const worker = await workerConfig(db);
     if (!worker.configured) return json({ error: 'Clipping is not switched on yet.' }, 503);
-    const offset = post.startedAt ? Math.max(0, (Date.now() - post.startedAt) / 1000) : null;
+    const behind = Math.min(MAX_BEHIND_S, Math.max(0, Number(body?.behind) || 0));
+    const offset = post.startedAt ? Math.max(0, (Date.now() - post.startedAt) / 1000 - behind) : null;
     const { data: row, error: insertError } = await db.from('live_clips').insert({
       ...baseRow, status: 'capturing', source_kind: 'live', broadcast_offset: offset,
     }).select(COLUMNS).single();
     if (insertError) throw insertError;
-    const failed = await dispatchGrab(db, worker, row, post, LOOKBACK_S);
+    const failed = await dispatchGrab(db, worker, row, post, LOOKBACK_S, round(behind));
     if (failed) {
       await db.from('live_clips').update({ status: 'failed', error: failed, updated_at: now() }).eq('id', row.id);
       return json({ error: failed }, 503);

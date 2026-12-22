@@ -1,4 +1,8 @@
 {
+  "show": {
+    "seeAll": "Alles bekijken",
+    "slide": "Foto {{number}}"
+  },
   "createPage": {"live": {"onlyYou": "Alleen jij ziet dit", "blocked": "Je browser blokkeert de camera", "check": "Controleer eerst je camera en microfoon", "cameraOff": "Camera uit, alleen microfoon", "turnOn": "Camera aanzetten", "private": "Niemand ziet het tot je live gaat.", "title": "Geef je live een naam", "ping": "Je volgers krijgen een seintje", "remind": "Mensen kunnen een herinnering instellen"}, "stage": {"title": "Waar ga je over praten?", "host": "Host", "seat": "Vrije plek", "blocked": "Je browser blokkeert de microfoon", "say": "Zeg iets om hem te testen", "only": "Alleen jij hoort de test", "test": "Test je microfoon"}, "cover": {"add": "Omslag toevoegen", "title": "Omslag", "stage": "Te zien op je stage", "live": "Te zien tot je live gaat", "now": "De huidige omslag. Kies een ander moment", "hint": "Kies een moment of gebruik je eigen afbeelding"}, "change": "Wijzigen", "upload": "Uploaden", "remove": "Verwijderen", "type": {"post": "Bericht", "photos": "Foto's", "video": "Video", "short": "Short", "song": "Nummer", "poll": "Poll", "quiz": "Quiz", "comic": "Strip", "article": "Artikel", "live": "Live", "stage": "Stage", "story": "Story", "status": "Status", "nft": "NFT"}, "do": {"quote": "Citaat plaatsen", "poll": "Poll plaatsen", "quiz": "Quiz plaatsen", "comic": "Strip plaatsen", "live": "Ga live", "stage": "Stage starten", "post": "Plaatsen", "publish": "Publiceren"}, "comic": {"page": "Pagina {{n}}", "room": "{{total}} van {{limit}}", "title": "Geef je strip een naam", "every": "Te zien op elke pagina"}, "edit": {"alt": "Alt-tekst", "swap": "Vervangen", "crop": "Bijsnijden", "looks": "Looks", "draw": "Tekenen", "trim": "Inkorten", "words": "Tekst", "soundOff": "Geluid uit", "sound": "Geluid", "look": "Look"}, "accounts": "{{total}} accounts", "none": "Geen", "photos": {"open": "Bekijk deze foto schermvullend", "remove": "Deze foto verwijderen", "place": "{{n}} van {{total}}", "pick": "Foto {{n}}"}, "add": "Toevoegen", "pause": "Pauzeren", "play": "Afspelen", "video": {"remove": "Deze video verwijderen"}, "trim": {"end": "Einde", "start": "Begin"}, "allLooks": "Alle looks", "short": {"words": "Tekst in beeld", "addWords": "Tekst toevoegen", "length": "Lengte", "of": "{{now}} van {{max}}"}, "song": {"title": "Titel van het nummer", "remove": "Dit nummer verwijderen"}, "types": "Wat je maakt", "signIn": "Log in om dit te maken", "signInCta": "Inloggen", "dropHere": "Laat het hier ergens los", "empty": {"photos": "Sleep je foto's hierheen", "song": "Sleep je nummer hierheen", "short": "Sleep je Short hierheen", "video": "Sleep je video hierheen", "shortHint": "Tot 90 seconden, staand is het mooist", "story": "Sleep een foto of video hierheen", "storyHint": "Of maak er een met de camera. Stories blijven 24 uur staan"}, "choose": "Kies van deze computer", "record": "Opnemen", "camera": "Camera gebruiken", "pickUp": "Ga verder met een concept", "saved": "{{total}} opgeslagen", "untitled": "Nog geen tekst", "gif": "GIF", "gifHint": "Zoek een GIF", "poll": {"remove": "Deze optie verwijderen", "length": "Hoelang hij loopt", "day": "1 dag", "days": "{{n}} dagen", "many": "Je kunt er meer dan één kiezen", "after": "Nadat iemand stemt", "example": "Voorbeeldcijfers"}, "quiz": {"write": "Schrijf de vragen voor mij", "place": "Vraag {{n}} van {{total}}", "ask": "Wat wil je vragen?", "pick": "Klik op een letter om die het juiste antwoord te maken.", "empty": "Schrijf zelf de eerste vraag", "points": "Punten per goed antwoord"}, "status": {"quick": {"call": "Aan het bellen", "out": "Aan het wandelen", "live": "Vanavond live", "deep": "Diep aan het werk", "monday": "Maandag terug", "ask": "Vraag me alles"}, "used": "{{used}} van {{max}}", "gif": "GIF en emoji", "added": "Toegevoegd", "photo": "Profielfoto", "where": "Waar het te zien is", "day": "24 uur zichtbaar", "sits": "Het staat boven je foto, bovenaan Berichten.", "who": "Mensen die je volgen", "only": "Alleen zij kunnen het zien", "quicker": "Zeg het sneller", "replaces": "Dit vervangt je huidige status.", "share": "Status delen"}, "addOne": "Voeg toe", "article": {"words": "{{total}} woorden", "shared": "Als iemand het deelt", "summary": "Samenvatting"}, "tools": "Schrijfhulpmiddelen", "off": "Uit", "on": "Aan", "keepForNext": "Ook voor mijn volgende berichten gebruiken", "words": {"video": "Voeg een beschrijving toe", "short": "Voeg een bijschrift toe", "poll": "Vertel meer (optioneel)", "with": "Zeg er iets bij (optioneel)", "live": "Waar gaat het over?"}, "story": {"who": "Wie het ziet"}, "nft": {"picture": "Maak een afbeelding van mijn woorden", "about": "Wat is het? Schrijf er een regel over.", "splits": "Hoe het wordt verdeeld", "setup": "Instellen", "feed": "Op je feed plaatsen", "market": "Op de markt", "cost": "Kosten om te maken", "fractions": "Fracties maken", "create": "NFT maken"}, "metaTitle": "Een bericht maken", "metaDescription": "Plaats foto's, video's, Shorts, nummers, polls, strips, artikelen en livestreams op Riftn."},
   "linkTv": {
     "nowOn": "Nu op {{device}}",
@@ -138,7 +142,7 @@
     "days": "Dagen",
     "hours": "Uren"
   },
-  "hq": {"celebrate": "Vieren", "all": "Alles", "back": "Terug", "building": "In aanbouw", "cancel": "Laden van HQ annuleren", "commits": "commits", "done": "Uitgebracht", "empty": "Geen overeenkomende verzoeken", "enter": "HQ binnengaan", "fixing": "Wordt hersteld", "full": "Build is bezig of het concept is te lang. Kort je bericht in of probeer het opnieuw.", "inProgress": "Mee bezig", "inReview": "In beoordeling", "isLive": "Online", "leave": "HQ verlaten", "live": "Nu live", "liveNote": "Werkt zichzelf bij · Web, mobiel, TV en Xbox", "loaded": "Openbare Build-resultaten · Maximaal 16 per lijst", "loading": "Laden…", "merged": "Samengevoegd", "mobile": "Mobiel", "move": "Sleep om rond te kijken en beweeg met de pijltjes of WASD", "native": "Start een concept met spraak of tekst", "no3d": "3D niet beschikbaar. Kies een naam om het bureau te openen.", "passed": "Tests geslaagd", "prompt": "Beschrijf een wijziging voor het team…", "queue": "In de wachtrij", "quiet": "Er wordt nu nergens aan gewerkt", "reconnecting": "Opnieuw verbinden", "requests": "Verzoeken", "review": "Controleren in Build", "summary": "Overzicht", "talk": "Praat met", "testing": "Wordt getest", "today": "Klaar in 24 uur", "travel": "Bezoek een bureau", "tv": "TV", "unavailable": "Niet beschikbaar", "unnamed": "Een update die we delen zodra hij klaar is", "web": "Web", "xbox": "Xbox"},
+  "hq": {"slide": "Veeg of scroll opzij", "wall": "Muur", "celebrate": "Vieren", "all": "Alles", "back": "Terug", "building": "In aanbouw", "cancel": "Laden van HQ annuleren", "commits": "commits", "done": "Uitgebracht", "empty": "Geen overeenkomende verzoeken", "enter": "HQ binnengaan", "fixing": "Wordt hersteld", "full": "Build is bezig of het concept is te lang. Kort je bericht in of probeer het opnieuw.", "inProgress": "Mee bezig", "inReview": "In beoordeling", "isLive": "Online", "leave": "HQ verlaten", "live": "Nu live", "liveNote": "Werkt zichzelf bij · Web, mobiel, TV en Xbox", "loaded": "Openbare Build-resultaten · Maximaal 16 per lijst", "loading": "Laden…", "merged": "Samengevoegd", "mobile": "Mobiel", "move": "Sleep om rond te kijken en beweeg met de pijltjes of WASD", "native": "Start een concept met spraak of tekst", "no3d": "3D niet beschikbaar. Kies een naam om het bureau te openen.", "passed": "Tests geslaagd", "prompt": "Beschrijf een wijziging voor het team…", "queue": "In de wachtrij", "quiet": "Er wordt nu nergens aan gewerkt", "reconnecting": "Opnieuw verbinden", "requests": "Verzoeken", "review": "Controleren in Build", "summary": "Overzicht", "talk": "Praat met", "testing": "Wordt getest", "today": "Klaar in 24 uur", "travel": "Bezoek een bureau", "tv": "TV", "unavailable": "Niet beschikbaar", "unnamed": "Een update die we delen zodra hij klaar is", "web": "Web", "xbox": "Xbox"},
   "market": {"rankings": "Ranglijst"},
   "shortsLayout": {"side": "Shorts-knoppen aan de zijkant"},
   "whySeeing": {"menu": "Waarom zie ik dit?", "title": "Waarom zie ik dit?", "subtitle": "De belangrijkste redenen dat dit bericht in je feed staat.", "reasonBoosted": "Het is geboost: iemand heeft betaald om het aan meer mensen te tonen.", "reasonFollowing": "Je volgt {{name}}.", "reasonFollowedTag": "Je volgt {{topic}}.", "reasonTopic": "Het gaat over {{topic}}.", "reasonPopular": "Veel mensen liken en reageren erop.", "reasonNewCreator": "Het komt van een nieuwere maker die we mensen helpen ontdekken.", "reasonRecent": "Het is in de afgelopen dag geplaatst.", "reasonDiscover": "Het staat hier om je te helpen makers te vinden buiten degenen die je volgt.", "tuneTitle": "Je feed afstemmen", "more": "Meer zoals dit", "moreTopicHint": "Volg {{topic}} zodat berichten erover in je Volgend-feed komen", "moreCreatorHint": "Volg {{name}}", "moreDone": "Begrepen. Je ziet meer berichten over {{topic}}.", "fewer": "Minder zoals dit", "fewerHint": "Verberg dit bericht en zie er minder van", "mute": "{{topic}} dempen", "muteHint": "Verberg berichten met deze tag in je feeds. Altijd ongedaan te maken bij Gedempte woorden.", "muteDone": "{{topic}} gedempt. Berichten ermee zijn verborgen in je feeds."},
@@ -4979,6 +4983,12 @@
     "walletWaitOpen": "{{wallet}} openen"
   },
   "careers": {
+    "workAtRiftn": "Werken bij Riftn",
+    "interviewsOnVideo": "Gesprekken gaan via Riftn-video.",
+    "seeRoles": "Bekijk functies",
+    "companiesHiring": "Bedrijven met vacatures",
+    "hiringLine": "Zoek je mensen? Krijg gratis je eigen vacaturepagina.",
+    "view": "Bekijken",
     "jobTitle": "Functie",
     "jobTitleExample": "Video-editor",
     "workplace": "Waar",
@@ -6978,6 +6988,8 @@
     "resolve": "Oplossen"
   },
   "stores": {
+    "justDropped": "Net binnen",
+    "moreToSee": "Meer om te zien",
     "newFrom": "Nieuw van {{store}}",
     "optionsCheckoutSoon": "Kopen met opties komt er zo aan. Probeer het over een poosje opnieuw.",
     "payWithTokens": "Betalen met tokens",
@@ -7491,6 +7503,10 @@
     "deleteStageFailed": "Kon de stage niet verwijderen"
   },
   "ads": {
+    "thisWeek": "Deze week",
+    "soFar": "Tot nu toe",
+    "heroViews": "Je advertenties kregen {{views}} weergaven",
+    "yourAds": "Je advertenties",
     "loadFailed": "Er ging iets mis. Probeer het opnieuw.",
     "abTest": "A/B-test",
     "aboutViews": "Ongeveer {{from}} tot {{to}} weergaven",
@@ -9973,7 +9989,7 @@
     "noViewersYet": "Nog niemand heeft het bekeken.",
     "play": {"joinStage": "Stage joinen", "joinLive": "Live joinen", "joinGame": "Meedoen met spel", "watchReplay": "Replay kijken", "goToPost": "Naar post", "goToEvent": "Naar event", "collect": "Verzamelen", "openStage": "Stage openen", "hideStage": "Stage verbergen", "hideGame": "Spel verbergen", "hideReplay": "Replay verbergen", "hideMint": "Mint verbergen", "hideEvent": "Event verbergen", "hidePost": "Post verbergen", "live": "LIVE", "story": "Story", "swipeJoin": "Veeg omhoog om mee te doen", "swipeWatch": "Veeg omhoog om verder te kijken", "swipeOpen": "Veeg omhoog om te openen", "liveNow": "Nu live", "lobbyPlayers": "{{players}} van {{max}} spelers · start als het vol is", "startsIn": "Begint over", "reminded": "{{n}} herinneringen", "going": "{{n}} gaan", "collectPrice": "Verzamelen · {{price}}", "imGoing": "Ik ga", "youreGoing": "Je gaat", "muteCreator": "Maker dempen", "blockCreator": "Maker blokkeren", "hidden": "Verborgen uit je activiteitenbalk"},
     "do": {"tapJoin": "Tik om mee te doen", "tapWatch": "Tik om verder te kijken", "tapOpen": "Tik om te openen", "sayTo": "Zeg iets tegen {{name}}", "send": "Versturen", "gift": "Stuur een cadeau", "askToSpeak": "Vraag het woord", "handUp": "Hand is omhoog", "onStage": "Je staat op het podium", "takeSeat": "Neem een plek", "lobbyFull": "Lobby vol", "seats": "{{n}} van {{max}}", "slideMoment": "Schuif naar elk moment", "slideCollect": "Schuif om te verzamelen", "going": "Ik ga", "maybe": "Misschien", "cant": "Kan niet", "beforeStart": "10 minuten voor de start", "whenLive": "Zodra het live gaat", "comment": "Voeg een reactie toe", "commented": "Reactie geplaatst"},
-    "activity": {"inTime": "over {{time}}", "replay": "Herhaling", "expand": "Activiteitsinfo uitklappen", "compact": "Activiteitenbalk compact maken", "hideBar": "Activiteitenbalk verbergen", "hideStory": "Verhaal verbergen", "hideLive": "Live verbergen", "storyHidden": "Verhaal verborgen", "liveHidden": "Live verborgen", "join": "Meedoen", "watch": "Kijken", "options": "Activiteitsopties"},
+    "activity": {"inTime": "over {{time}}", "replay": "Herhaling", "expand": "Activiteitsinfo uitklappen", "compact": "Activiteitenbalk compact maken", "hideBar": "Activiteitenbalk verbergen", "showBar": "Activiteitenbalk tonen", "hideStory": "Verhaal verbergen", "hideLive": "Live verbergen", "storyHidden": "Verhaal verborgen", "liveHidden": "Live verborgen", "join": "Meedoen", "watch": "Kijken", "options": "Activiteitsopties"},
     "ask": {"moment": "Story", "prompt": "Wat is er vandaag?", "appearance": "Achtergrond van de balk", "hide": "“Wat is er vandaag?” verbergen", "create": "Maken", "promptNamed": "Wat is er vandaag, {{name}}?"},
     "repliesOff": "Reacties staan uit",
     "repliesOn": "Reacties staan aan",
@@ -10869,6 +10885,8 @@
     "swipeHint": "Veeg omhoog voor de volgende live",
     "chatJoined": "is erbij gekomen",
     "chatSentGift": "heeft gestuurd",
+    "streamChat": "Streamchat",
+    "chatEmptyReplay": "Niemand heeft in deze stream gechat",
     "shop": "Winkel",
     "shopThisStream": "Shop deze stream",
     "streamShop": "Stream winkel",

@@ -1,4 +1,8 @@
 {
+  "show": {
+    "seeAll": "See all",
+    "slide": "Picture {{number}}"
+  },
   "createPage": {"live": {"onlyYou": "Only you can see this", "blocked": "Your browser is blocking the camera", "check": "Check your camera and mic first", "cameraOff": "Camera off, mic only", "turnOn": "Turn on camera", "private": "Nobody sees it until you go live.", "title": "Name your live", "ping": "Your followers get a ping", "remind": "People can set a reminder"}, "stage": {"title": "What will you talk about?", "host": "Host", "seat": "Open seat", "blocked": "Your browser is blocking the mic", "say": "Say something to test it", "only": "Only you hear the test", "test": "Test your mic"}, "cover": {"add": "Add a cover", "title": "Cover", "stage": "Shown on your stage", "live": "Shown until you go live", "now": "The cover now. Pick another moment", "hint": "Pick a moment, or use your own picture"}, "change": "Change", "upload": "Upload", "remove": "Remove", "type": {"post": "Post", "photos": "Photos", "video": "Video", "short": "Short", "song": "Song", "poll": "Poll", "quiz": "Quiz", "comic": "Comic", "article": "Article", "live": "Live", "stage": "Stage", "story": "Story", "status": "Status", "nft": "NFT"}, "do": {"quote": "Post quote", "poll": "Post poll", "quiz": "Post quiz", "comic": "Post comic", "live": "Go Live", "stage": "Start stage", "post": "Post", "publish": "Publish"}, "comic": {"page": "Page {{n}}", "room": "{{total}} of {{limit}}", "title": "Name your comic", "every": "Shows on every page"}, "edit": {"alt": "Alt text", "swap": "Swap", "crop": "Crop", "looks": "Looks", "draw": "Draw", "trim": "Trim", "words": "Words", "soundOff": "Sound off", "sound": "Sound", "look": "Look"}, "accounts": "{{total}} accounts", "none": "None", "photos": {"open": "See this photo full screen", "remove": "Remove this photo", "place": "{{n}} of {{total}}", "pick": "Photo {{n}}"}, "add": "Add", "pause": "Pause", "play": "Play", "video": {"remove": "Remove this video"}, "trim": {"end": "End", "start": "Start"}, "allLooks": "All looks", "short": {"words": "Words on screen", "addWords": "Add words", "length": "Length", "of": "{{now}} of {{max}}"}, "song": {"title": "Song title", "remove": "Remove this song"}, "types": "What to make", "signIn": "Sign in to make this", "signInCta": "Sign in", "dropHere": "Drop it anywhere here", "empty": {"photos": "Drop your photos here", "song": "Drop your song here", "short": "Drop your Short here", "video": "Drop your video here", "shortHint": "Up to 90 seconds, tall video looks best", "story": "Drop a photo or video here", "storyHint": "Or take one with the camera. Stories stay up for 24 hours"}, "choose": "Choose from this computer", "record": "Record", "camera": "Use camera", "pickUp": "Pick up a draft", "saved": "{{total}} saved", "untitled": "No words yet", "gif": "GIF", "gifHint": "Find a GIF", "poll": {"remove": "Remove this option", "length": "How long it runs", "day": "1 day", "days": "{{n}} days", "many": "People can pick more than one", "after": "After someone votes", "example": "Example numbers"}, "quiz": {"write": "Write questions for me", "place": "Question {{n}} of {{total}}", "ask": "What do you want to ask?", "pick": "Click a letter to make it the right answer.", "empty": "Write the first question yourself", "points": "Points for each right answer"}, "status": {"quick": {"call": "On a call", "out": "Out walking", "live": "Live tonight", "deep": "Deep work", "monday": "Back Monday", "ask": "Ask me anything"}, "used": "{{used}} of {{max}}", "gif": "GIF and emoji", "added": "Added", "photo": "Profile picture", "where": "Where it shows", "day": "Up for 24 hours", "sits": "It sits over your picture at the top of Messages.", "who": "People who follow you", "only": "Only they can see it", "quicker": "Say it quicker", "replaces": "This takes the place of the status you have up now.", "share": "Share status"}, "addOne": "Add one", "article": {"words": "{{total}} words", "shared": "When someone shares it", "summary": "Summary"}, "tools": "Writing tools", "off": "Off", "on": "On", "keepForNext": "Use for my next posts too", "words": {"video": "Add a description", "short": "Add a caption", "poll": "Say more (optional)", "with": "Say something with it (optional)", "live": "What is it about?"}, "story": {"who": "Who sees it"}, "nft": {"picture": "Make a picture from my words", "about": "What is it? Write a line about it.", "splits": "How it splits", "setup": "Set it up", "feed": "Post to your feed", "market": "On the market", "cost": "Cost to make it", "fractions": "Create fractions", "create": "Create NFT"}, "metaTitle": "Create a post", "metaDescription": "Post photos, videos, Shorts, songs, polls, comics, articles and live streams on Riftn."},
   "linkTv": {
     "nowOn": "Now on {{device}}",
@@ -138,7 +142,7 @@
     "days": "Days",
     "hours": "Hours"
   },
-  "hq": {"celebrate": "Celebrate", "all": "All", "back": "Back", "building": "Building", "cancel": "Cancel loading HQ", "commits": "commits", "done": "Shipped", "empty": "No matching requests", "enter": "Enter HQ", "fixing": "Fixing", "full": "Build is busy or the draft is too long. Shorten your message or try again.", "inProgress": "In progress", "inReview": "In review", "isLive": "Live", "leave": "Exit HQ", "live": "Live now", "liveNote": "Updates by itself · Web, mobile, TV and Xbox", "loaded": "Public Build results · Up to 16 per list", "loading": "Loading…", "merged": "Merged", "mobile": "Mobile", "move": "Drag to look · Move with arrows or WASD", "native": "Start a voice or text draft", "no3d": "3D unavailable. Choose a name to open their desk.", "passed": "Tests passed", "prompt": "Describe a change for the team…", "queue": "Queued", "quiet": "Nothing in progress right now", "reconnecting": "Reconnecting", "requests": "Requests", "review": "Review in Build", "summary": "Overview", "talk": "Talk to", "testing": "Testing", "today": "Done in 24 hours", "travel": "Visit a desk", "tv": "TV", "unavailable": "Unavailable", "unnamed": "An update we will share when it is ready", "web": "Web", "xbox": "Xbox"},
+  "hq": {"slide": "Swipe or scroll sideways", "wall": "Wall", "celebrate": "Celebrate", "all": "All", "back": "Back", "building": "Building", "cancel": "Cancel loading HQ", "commits": "commits", "done": "Shipped", "empty": "No matching requests", "enter": "Enter HQ", "fixing": "Fixing", "full": "Build is busy or the draft is too long. Shorten your message or try again.", "inProgress": "In progress", "inReview": "In review", "isLive": "Live", "leave": "Exit HQ", "live": "Live now", "liveNote": "Updates by itself · Web, mobile, TV and Xbox", "loaded": "Public Build results · Up to 16 per list", "loading": "Loading…", "merged": "Merged", "mobile": "Mobile", "move": "Drag to look · Move with arrows or WASD", "native": "Start a voice or text draft", "no3d": "3D unavailable. Choose a name to open their desk.", "passed": "Tests passed", "prompt": "Describe a change for the team…", "queue": "Queued", "quiet": "Nothing in progress right now", "reconnecting": "Reconnecting", "requests": "Requests", "review": "Review in Build", "summary": "Overview", "talk": "Talk to", "testing": "Testing", "today": "Done in 24 hours", "travel": "Visit a desk", "tv": "TV", "unavailable": "Unavailable", "unnamed": "An update we will share when it is ready", "web": "Web", "xbox": "Xbox"},
   "market": {"rankings": "Rankings"},
   "shortsLayout": {"side": "Shorts buttons on the side"},
   "whySeeing": {"menu": "Why am I seeing this?", "title": "Why am I seeing this?", "subtitle": "The main reasons this post is in your feed.", "reasonBoosted": "It's boosted: someone paid to show it to more people.", "reasonFollowing": "You follow {{name}}.", "reasonFollowedTag": "You follow {{topic}}.", "reasonTopic": "It's about {{topic}}.", "reasonPopular": "Lots of people are liking and commenting on it.", "reasonNewCreator": "It's from a newer creator we're helping people discover.", "reasonRecent": "It was posted in the last day.", "reasonDiscover": "It's here to help you find creators beyond the ones you follow.", "tuneTitle": "Tune your feed", "more": "More like this", "moreTopicHint": "Follow {{topic}} so its posts reach your Following feed", "moreCreatorHint": "Follow {{name}}", "moreDone": "Got it. You'll see more posts about {{topic}}.", "fewer": "Fewer like this", "fewerHint": "Hide this post and see fewer like it", "mute": "Mute {{topic}}", "muteHint": "Hide posts with this tag from your feeds. Undo any time in Muted words.", "muteDone": "Muted {{topic}}. Posts with it are hidden from your feeds."},
@@ -4790,6 +4794,12 @@
     "walletWaitOpen": "Open {{wallet}}"
   },
   "careers": {
+    "workAtRiftn": "Work at Riftn",
+    "interviewsOnVideo": "Interviews happen on Riftn video.",
+    "seeRoles": "See roles",
+    "companiesHiring": "Companies hiring",
+    "hiringLine": "Hiring? Get your own Careers page, free.",
+    "view": "View",
     "jobTitle": "Job title",
     "jobTitleExample": "Video editor",
     "workplace": "Where",
@@ -6788,6 +6798,8 @@
     "resolve": "Resolve"
   },
   "stores": {
+    "justDropped": "Just dropped",
+    "moreToSee": "More to see",
     "newFrom": "New from {{store}}",
     "optionsCheckoutSoon": "Buying with options opens shortly. Please try again in a little while.",
     "payWithTokens": "Pay with tokens",
@@ -7301,6 +7313,10 @@
     "deleteStageFailed": "Could not delete the stage"
   },
   "ads": {
+    "thisWeek": "This week",
+    "soFar": "So far",
+    "heroViews": "Your ads got {{views}} views",
+    "yourAds": "Your ads",
     "loadFailed": "Something went wrong. Please try again.",
     "abTest": "A/B test",
     "aboutViews": "About {{from}} to {{to}} views",
@@ -9782,7 +9798,7 @@
     "noViewersYet": "No one has watched it yet.",
     "play": {"joinStage": "Join stage", "joinLive": "Join live", "joinGame": "Join game", "watchReplay": "Watch replay", "goToPost": "Go to post", "goToEvent": "Go to event", "collect": "Collect", "openStage": "Open stage", "hideStage": "Hide stage", "hideGame": "Hide game", "hideReplay": "Hide replay", "hideMint": "Hide mint", "hideEvent": "Hide event", "hidePost": "Hide post", "live": "LIVE", "story": "Story", "swipeJoin": "Swipe up to join", "swipeWatch": "Swipe up to keep watching", "swipeOpen": "Swipe up to open", "liveNow": "Live now", "lobbyPlayers": "{{players}} of {{max}} players · starts when full", "startsIn": "Starts in", "reminded": "{{n}} reminded", "going": "{{n}} going", "collectPrice": "Collect · {{price}}", "imGoing": "I'm going", "youreGoing": "You're going", "muteCreator": "Mute creator", "blockCreator": "Block creator", "hidden": "Hidden from your activity bar"},
     "do": {"tapJoin": "Tap to join", "tapWatch": "Tap to keep watching", "tapOpen": "Tap to open", "sayTo": "Say something to {{name}}", "send": "Send", "gift": "Send a gift", "askToSpeak": "Ask to speak", "handUp": "Hand is up", "onStage": "You're on stage", "takeSeat": "Take a seat", "lobbyFull": "Lobby full", "seats": "{{n}} of {{max}}", "slideMoment": "Slide to any moment", "slideCollect": "Slide to collect", "going": "Going", "maybe": "Maybe", "cant": "Can't", "beforeStart": "10 minutes before it starts", "whenLive": "When it goes live", "comment": "Add a comment", "commented": "Comment posted"},
-    "activity": {"inTime": "in {{time}}", "replay": "Replay", "expand": "Expand activity info", "compact": "Compact activity bar", "hideBar": "Hide activity bar", "hideStory": "Hide story", "hideLive": "Hide live", "storyHidden": "Story hidden", "liveHidden": "Live hidden", "join": "Join", "watch": "Watch", "options": "Activity options"},
+    "activity": {"inTime": "in {{time}}", "replay": "Replay", "expand": "Expand activity info", "compact": "Compact activity bar", "hideBar": "Hide activity bar", "showBar": "Show activity bar", "hideStory": "Hide story", "hideLive": "Hide live", "storyHidden": "Story hidden", "liveHidden": "Live hidden", "join": "Join", "watch": "Watch", "options": "Activity options"},
     "ask": {"moment": "Story", "prompt": "What's on today?", "appearance": "Bar background", "hide": "Hide What’s on today?", "create": "Create", "promptNamed": "What's on today, {{name}}?"},
     "repliesOff": "Replies are off",
     "repliesOn": "Replies are on",
@@ -10678,6 +10694,8 @@
     "swipeHint": "Swipe up for the next live",
     "chatJoined": "joined",
     "chatSentGift": "sent",
+    "streamChat": "Stream Chat",
+    "chatEmptyReplay": "No one chatted in this stream",
     "shop": "Shop",
     "shopThisStream": "Shop this stream",
     "streamShop": "Stream shop",

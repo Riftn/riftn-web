@@ -3,7 +3,7 @@ import { tokenLabel } from '@/lib/token-label';
  * Store Listing Card
  * ===================
  * Grid card for a single listing in the browse view.
- * Price is stored in USD; displayed as DHB equivalent with USD subtitle.
+ * Price is stored in USD and shown with what it comes to in tokens.
  */
 
 import { memo, useState } from 'react';
@@ -12,7 +12,9 @@ import { useTokenPrices } from '@/hooks/use-token-prices';
 import dehubCoin from '@/assets/dehub-coin.png';
 import { ThemedIcon } from '@/components/app/war/WarHudIcon';
 import { podProviderLabel } from '@/lib/pod-providers';
-import { fromPrice, readVariants } from '@/lib/store-variants';
+import { listingPrice, usdText } from '@/lib/store-variants';
+import { formatCount } from '@/lib/format-count';
+import '@/components/app/page-kit/showroom.css';
 import './store-front.css';
 
 interface StoreListingCardProps {
@@ -28,15 +30,11 @@ export const StoreListingCard = memo(function StoreListingCard({ listing, onClic
   const storeName = listing.stores?.name || t('stores.unknownStore');
   const { data: prices } = useTokenPrices();
   const dhbPrice = prices?.DHB ?? 0;
-  // Options with different prices show the lowest one as "From".
-  const lowest = fromPrice(Number(listing.price), readVariants(listing.variants));
-  const priceUsd = lowest ?? Number(listing.price);
-  const usdLabel = `$${priceUsd.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-  const priceDhb = dhbPrice > 0 ? priceUsd / dhbPrice : 0;
+  const { usd, from } = listingPrice(listing);
 
   return (
-    <button type="button" onClick={onClick} className="store-tile text-white">
-      <div className="store-tile-photo">
+    <button type="button" data-store-card onClick={onClick} className="show-tile text-white">
+      <div className="show-art">
         {firstImage && firstImage !== failedImage ? (
           <img src={firstImage} alt={listing.title} loading="lazy" onError={() => setFailedImage(firstImage)} />
         ) : (
@@ -45,30 +43,24 @@ export const StoreListingCard = memo(function StoreListingCard({ listing, onClic
           </div>
         )}
         {listing.is_digital && (
-          <span data-keep-dark className="absolute start-2 top-2 rounded-md bg-black/70 px-1.5 py-0.5 text-[11px] font-semibold text-white">{t('stores.digital')}</span>
+          <span data-keep-dark className="store-tile-badge start-2">{t('stores.digital')}</span>
         )}
         {listing.external_url && (
-          <span data-keep-dark className="absolute end-2 top-2 rounded-md bg-black/70 px-1.5 py-0.5 text-[11px] font-semibold text-white">
+          <span data-keep-dark className="store-tile-badge end-2">
             {podProviderLabel(listing.pod_provider) ?? t('stores.podBadge')}
           </span>
         )}
         {listing.stock_quantity === 0 && (
-          <div data-keep-dark className="absolute inset-0 flex items-center justify-center bg-black/60">
-            <span className="text-xs font-bold text-white">{t('stores.soldOut')}</span>
-          </div>
+          <div data-keep-dark className="store-tile-sold">{t('stores.soldOut')}</div>
         )}
       </div>
-      <div className="store-tile-words">
-        <h3 className="store-tile-name">{listing.title}</h3>
+      <div className="show-tile-words">
+        <h3 className="show-name">{listing.title}</h3>
+        <p className="show-muted">{storeName}</p>
         <p className="store-tile-price">
-          {lowest != null && <span className="font-medium opacity-80">{t('stores.fromPrice', { defaultValue: 'From' })}</span>}
-          {dhbPrice > 0 ? (
-            <><img src={dehubCoin} alt={tokenLabel()} className="h-4 w-4" />{Math.ceil(priceDhb).toLocaleString()}<span className="font-medium opacity-80">{usdLabel}</span></>
-          ) : (
-            usdLabel
-          )}
+          <b>{from && `${t('stores.fromPrice', { defaultValue: 'From' })} `}{usdText(usd)}</b>
+          {dhbPrice > 0 && <span><img src={dehubCoin} alt={tokenLabel()} />{formatCount(Math.ceil(usd / dhbPrice))}</span>}
         </p>
-        <p className="store-tile-muted">{storeName}</p>
       </div>
     </button>
   );

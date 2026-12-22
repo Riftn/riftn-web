@@ -1,6 +1,7 @@
 import { lazy, useCallback, Suspense, useEffect, useRef, useState, type HTMLAttributes, type ReactNode, type PointerEvent } from 'react';
 import { stepTodayBackground, todayBackgrounds, useCreateBackground, useTodayBackground } from '@/lib/today-bar';
 import { useConnectionQuality } from '@/hooks/use-connection-quality';
+import type { TodayPickerRequest } from './TodayBarPicker';
 
 const TodayBarPicker = lazy(() => import('./TodayBarPicker'));
 
@@ -76,7 +77,15 @@ const holdMs = 480;
 const slop = 10;
 
 function useTodayGestures(index: number, icon: boolean) {
-  const [open, setOpen] = useState(false);
+  const [request, setRequest] = useState<TodayPickerRequest | null>();
+  // A mouse gets the same small menu as the activity bar, a finger gets the sheet.
+  const [mouse, setMouse] = useState(false);
+  const pointer = useRef('mouse');
+  const open = !!request;
+  const show = (x: number, y: number) => {
+    setMouse(pointer.current === 'mouse');
+    setRequest({ point: { x, y } });
+  };
   const gesture = useRef<{ id: number; x: number; y: number; timer: number; held: boolean } | null>(null);
   const suppressTap = useRef(false);
 
@@ -90,6 +99,7 @@ function useTodayGestures(index: number, icon: boolean) {
 
   function begin(event: PointerEvent<HTMLElement>) {
     cancel();
+    pointer.current = event.pointerType || 'mouse';
     suppressTap.current = !event.isPrimary;
     if (!event.isPrimary || event.button !== 0) return;
     window.addEventListener('blur', cancel);
@@ -100,7 +110,7 @@ function useTodayGestures(index: number, icon: boolean) {
       if (!gesture.current) return;
       gesture.current.held = true;
       suppressTap.current = true;
-      setOpen(true);
+      show(gesture.current.x, gesture.current.y);
     }, holdMs);
     gesture.current = { id: event.pointerId, x: event.clientX, y: event.clientY, held: false, timer };
   }
@@ -141,26 +151,30 @@ function useTodayGestures(index: number, icon: boolean) {
       suppressTap.current = false;
     },
     onContextMenu(event) {
+      // The round + sits in the activity bar: a right click there opens the bar's own menu.
+      if (icon && pointer.current === 'mouse') { cancel(); return; }
       event.preventDefault();
       event.stopPropagation();
       if (icon || (suppressTap.current && !gesture.current?.held)) return;
       cancel();
       suppressTap.current = true;
-      setOpen(true);
+      show(event.clientX, event.clientY);
     },
     onKeyDown(event) {
       if (event.key === 'ContextMenu' || (event.shiftKey && event.key === 'F10')) {
         event.preventDefault();
         event.stopPropagation();
-        setOpen(true);
+        const rect = event.currentTarget.getBoundingClientRect();
+        pointer.current = 'mouse';
+        show(rect.left, rect.bottom);
       } else if (!icon && index >= 0 && (event.key === 'ArrowLeft' || event.key === 'ArrowRight')) {
         event.preventDefault();
         stepTodayBackground(event.key === 'ArrowRight' ? 1 : -1);
       }
     },
   };
-  const picker = open && (
-    <Suspense fallback={null}><TodayBarPicker icon={icon} index={index} onClose={() => setOpen(false)} /></Suspense>
+  const picker = request !== undefined && (
+    <Suspense fallback={null}><TodayBarPicker request={request} mouse={mouse} icon={icon} index={index} onClose={() => setRequest(null)} /></Suspense>
   );
   return { events, picker, open };
 }
