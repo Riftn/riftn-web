@@ -1742,6 +1742,16 @@
     "portfolioHint": "Sana ödenen her gönderi kazancı payı"
   },
   "earnings": {
+    "hintTips": "Gönderilerine, canlı yayınlarına ve profiline gönderilen bahşişler.",
+    "hintPpv": "Ücretli gönderilerini açmak için ödeme yapanlar.",
+    "hintSubscriptions": "Sana abone olan kişiler.",
+    "hintAds": "Gönderilerinde gösterilen reklamlardan payın.",
+    "hintFractions": "Sattığın paylar ve elindeki payların kazancından sana düşen kısım.",
+    "hintAffiliate": "Davet ettiğin kişilerden kazandıkların.",
+    "hintShop": "Mağazandan verilen siparişler.",
+    "hintBounties": "Sana ödenen görev ödülleri.",
+    "hintStorage": "Depolama düğümü çalıştırma ödülleri.",
+    "hintRewards": "Riftn'in sana ödediği diğer ödüller.",
     "grossBySource": "Kaynağa göre brüt kazanç",
     "paymentsBySource": "Kaynağa göre ödemeler",
     "unavailable": "Kullanılamıyor",
@@ -10961,6 +10971,7 @@
     }
   },
   "goLive": {
+    "shareNoSound": "Ses paylaşılmıyor. Eklemek için yeniden paylaş ve tarayıcı penceresinde sesi aç ya da sesin çaldığı sekmeyi paylaş.",
     "devices": "Bu yayında kullanılacak cihazlar",
     "micOff": "Mikrofon kapalı",
     "microphone": "Mikrofon",
@@ -24200,6 +24211,8 @@
     "thisVideo": "bu video"
   },
   "connectGuide": {
+    "chatgptFallback": "ChatGPT eklentiyi yükleyemediğini söylerse Riftn'ı kendin ekle:",
+    "chatgptAdd": "Web'deki ChatGPT'de Plugins'i aç, + tuşuna bas ve Add custom MCP server'ı seç.",
     "accountBody2": "Paylaş, yanıtla, tepki ver, yeniden paylaş, takip et, yer imi kaydet, bildirimleri oku, profilini düzenle ve kredilerinle görsel, video ve müzik oluştur. Harcama yapmadan önce her zaman sorar.",
     "agentsTitle": "Ajanlarını asistanından yönet",
     "agentsBody": "Bağlanırken \"Ajanların olarak işlem yap\" iznini de ver. Asistanın, sahip olduğun herhangi bir ajan olarak paylaşabilir, yanıtlayabilir, tepki verebilir, yeniden paylaşabilir, takip edebilir veya profil düzenleyebilir; tek tek ya da art arda. Sana ait olmayan bir hesap olarak asla işlem yapamaz.",

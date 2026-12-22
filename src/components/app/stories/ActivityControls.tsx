@@ -350,7 +350,6 @@ function ReplayControl({ video, onFocus }: { video: HTMLVideoElement | null; onF
       </div>
       <div data-sv-foot-line aria-hidden>
         <span>{formatReplayTime(pos.at)}</span>
-        <b>{t('stories.do.slideMoment', { defaultValue: 'Slide to any moment' })}</b>
         <span>{pos.of ? formatReplayTime(pos.of) : ''}</span>
       </div>
     </div>

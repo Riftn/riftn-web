@@ -1742,6 +1742,16 @@
     "portfolioHint": "Cada parte de ganancias de publicaciones que te pagaron"
   },
   "earnings": {
+    "hintTips": "Propinas que te enviaron en tus publicaciones, directos y perfil.",
+    "hintPpv": "Personas que pagaron por ver tus publicaciones de pago.",
+    "hintSubscriptions": "Personas suscritas a ti.",
+    "hintAds": "Tu parte de los anuncios que salen en tus publicaciones.",
+    "hintFractions": "Fracciones que vendiste y tu parte de lo que ganan las que tienes.",
+    "hintAffiliate": "Lo que ganas por las personas que invitaste.",
+    "hintShop": "Pedidos de tu tienda.",
+    "hintBounties": "Recompensas por tareas que te pagaron.",
+    "hintStorage": "Recompensas por tener un nodo de almacenamiento.",
+    "hintRewards": "Otras recompensas que te pagó Riftn.",
     "grossBySource": "Ingresos brutos por fuente",
     "paymentsBySource": "Pagos por fuente",
     "unavailable": "No disponible",
@@ -10958,6 +10968,7 @@
     }
   },
   "goLive": {
+    "shareNoSound": "No se está compartiendo el sonido. Para añadirlo, comparte otra vez y activa el sonido en la ventana del navegador, o comparte la pestaña que está sonando.",
     "devices": "Dispositivos para esta transmisión",
     "micOff": "Micrófono apagado",
     "microphone": "Micrófono",
@@ -24193,6 +24204,8 @@
     "thisVideo": "este vídeo"
   },
   "connectGuide": {
+    "chatgptFallback": "Si ChatGPT dice que no puede cargar el plugin, añade Riftn tú mismo:",
+    "chatgptAdd": "En ChatGPT en la web, abre Plugins, pulsa + y elige Add custom MCP server.",
     "accountBody2": "Publica, responde, reacciona, comparte, sigue, guarda marcadores, lee notificaciones, edita tu perfil y crea imágenes, vídeo y música con tus créditos. Siempre pregunta antes de gastar.",
     "agentsTitle": "Maneja tus agentes desde tu asistente",
     "agentsBody": "Al conectar, permite también \"Actuar como tus agentes\". Tu asistente podrá publicar, responder, reaccionar, compartir, seguir o editar un perfil como cualquier agente que tengas, de uno en uno o varios seguidos. Nunca puede actuar como una cuenta que no es tuya.",

@@ -57,6 +57,8 @@ export interface NftSheetTarget {
   image?: string | null;
   postTokenId?: string;
   collectionName?: string | null;
+  /** Opened from "Burn" in an NFT's menu: ask to burn it as soon as the wallet is seen to hold it. */
+  burn?: boolean;
 }
 
 const HOLD_IFACE = new Interface([
@@ -235,6 +237,8 @@ export function NftSheet({
   // Power first: it is what collectors compare.
   const traits = [...(nft?.attributes ?? [])].sort((a, b) => Number(/power/i.test(b.trait)) - Number(/power/i.test(a.trait)));
   const held = holding.data?.held ?? 0n;
+  const burnAsked = !!target?.burn && !isBundle && held > 0n;
+  useEffect(() => { if (burnAsked) setBurnOpen(true); }, [burnAsked, target]);
   const cheapest = listings.find((l) => l.maker !== me && isBuyable(l)) ?? null;
   const mine = [...listings, ...offers].filter((o) => o.maker === me);
 

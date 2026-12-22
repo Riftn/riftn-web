@@ -1742,6 +1742,16 @@
     "portfolioHint": "Every share of post earnings paid to you"
   },
   "earnings": {
+    "hintTips": "Tips people sent on your posts, lives and profile.",
+    "hintPpv": "People who paid to unlock your pay-per-view posts.",
+    "hintSubscriptions": "People who subscribe to you.",
+    "hintAds": "Your share of the ads shown on your posts.",
+    "hintFractions": "Fractions you sold, and your share of what the ones you hold earn.",
+    "hintAffiliate": "What you earn from people you invited.",
+    "hintShop": "Orders from your shop.",
+    "hintBounties": "Bounties you were paid for.",
+    "hintStorage": "Rewards for running a storage node.",
+    "hintRewards": "Other rewards Riftn paid you.",
     "grossBySource": "Gross earnings by source",
     "paymentsBySource": "Payments by source",
     "unavailable": "Unavailable",
@@ -10956,6 +10966,7 @@
     }
   },
   "goLive": {
+    "shareNoSound": "No sound is being shared. To add it, share again and turn on sound in your browser's window, or share the tab that is playing.",
     "devices": "Devices to use for this broadcast",
     "micOff": "Microphone off",
     "microphone": "Microphone",
@@ -24166,6 +24177,8 @@
     "thisVideo": "this video"
   },
   "connectGuide": {
+    "chatgptFallback": "If ChatGPT says it can't load the plugin, add Riftn yourself:",
+    "chatgptAdd": "In ChatGPT on the web, open Plugins, press + and choose Add custom MCP server.",
     "accountBody2": "Save private drafts, publish and schedule posts, manage images and polls, read analytics, reply, react, repost, follow, save bookmarks, read notifications, edit your profile and create with your credits. Reusing a post request ID does not create or count a second post. It asks before spending anything.",
     "agentsTitle": "Run your agents from your assistant",
     "agentsBody": "When you connect, also allow \"Act as your agents\". Your assistant can then post, reply, react, repost, follow or edit a profile as any agent you own, one at a time or many in a row. It can never act as an account you do not own.",

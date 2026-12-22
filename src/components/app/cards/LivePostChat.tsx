@@ -1054,8 +1054,8 @@ export function LivePostChat({ tokenId, streamId: liveStreamId, totalViews, isOf
             // the top edge while messages travel under it. -webkit- kept for
             // the iOS Safari this layout exists for.
             // Flowing (TikTok style): lines rise over the foot of the video
-            // and fade out across the top third. No boxes behind the lines.
-            ? 'min-h-0 flex-1 max-h-[42vh] space-y-1 mb-2 pr-1 [text-shadow:0_1px_3px_rgb(0_0_0/0.85)] [mask-image:linear-gradient(to_bottom,transparent,#000_40%)] [-webkit-mask-image:linear-gradient(to_bottom,transparent,#000_40%)]'
+            // and fade out at the very top. No boxes behind the lines.
+            ? 'min-h-0 flex-1 max-h-[55vh] space-y-1 mb-2 pr-1 [text-shadow:0_1px_3px_rgb(0_0_0/0.85)] [mask-image:linear-gradient(to_bottom,transparent,#000_15%)] [-webkit-mask-image:linear-gradient(to_bottom,transparent,#000_15%)]'
             : watchPanel ? 'min-h-0 flex-1 space-y-1' : 'h-64 space-y-1 mb-3'
         )}
       >

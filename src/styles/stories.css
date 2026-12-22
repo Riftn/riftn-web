@@ -1693,9 +1693,12 @@ html:is([data-theme='light'], [data-system-tone='light']) :is([data-create-ask],
 
 [data-sv-scrub] { flex: 1; min-width: 0; display: flex; flex-direction: column; color: #fff; }
 [data-sv-scrub-track] { position: relative; height: 44px; display: flex; align-items: center; }
-[data-sv-scrub-track] > span { flex: 1; height: 6px; border-radius: 3px; overflow: hidden; background: rgb(255 255 255 / 0.36); box-shadow: 0 0 3px rgb(0 0 0 / 0.4); }
+[data-sv-scrub-track] > span { flex: 1; height: 3px; border-radius: 1.5px; overflow: hidden; background: rgb(255 255 255 / 0.36); box-shadow: 0 0 3px rgb(0 0 0 / 0.4); }
 [data-sv-scrub-track] > span i { display: block; height: 100%; width: calc(var(--at) * 100%); background: #fff; }
-[data-sv-scrub-track] > em { position: absolute; top: 9px; bottom: 9px; width: 4px; inset-inline-start: calc((100% - 4px) * var(--at)); border-radius: 2px; background: #fff; box-shadow: 0 0 0 2px rgb(0 0 0 / 0.35); pointer-events: none; }
+[data-sv-scrub-track] > em { position: absolute; top: 16px; width: 12px; height: 12px; inset-inline-start: calc((100% - 12px) * var(--at)); border-radius: 50%; background: #fff; box-shadow: 0 0 3px rgb(0 0 0 / 0.4); pointer-events: none; }
+/* The thin line keeps its 44px touch height; the times tuck up under it. */
+[data-sv-scrub] > [data-sv-foot-line] { margin-top: -12px; font-size: 11px; line-height: 14px; pointer-events: none; }
+[data-sv-scrub] > [data-sv-foot-line] span { font-size: 11px; line-height: 14px; }
 [data-sv-reply] [data-sv-scrub-track] input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; opacity: 0; cursor: pointer; touch-action: none; }
 [data-sv-scrub-track]:has(input:focus-visible) > em { outline: 2px solid #fff; outline-offset: 3px; }
 

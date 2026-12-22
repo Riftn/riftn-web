@@ -518,6 +518,11 @@ html[data-system-tone] [data-comments-split] [data-comments-wrapper] {
   border-top: 0 !important;
   box-shadow: none !important;
 }
+/* The page pin's backing hangs off a pinned composer. Unpinned here, it stretched
+   over the whole sheet: a square black patch on top of the comments. */
+html[data-theme] [data-comments-split] [data-comment-composer]:not(#_)::before {
+  content: none !important;
+}
 /* The sheet's composer replaces the bottom nav while it is up, like Shorts. */
 html[data-comments-split-open] [data-bottom-nav] {
   display: none !important;

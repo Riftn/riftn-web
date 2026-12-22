@@ -1742,6 +1742,16 @@
     "portfolioHint": "Elk aandeel in postverdiensten dat jij kreeg"
   },
   "earnings": {
+    "hintTips": "Fooien die mensen stuurden op je posts, lives en profiel.",
+    "hintPpv": "Mensen die betaalden om je betaalde posts te openen.",
+    "hintSubscriptions": "Mensen die op je geabonneerd zijn.",
+    "hintAds": "Jouw deel van de advertenties bij je posts.",
+    "hintFractions": "Fracties die je verkocht, en jouw deel van wat de fracties die je hebt opbrengen.",
+    "hintAffiliate": "Wat je verdient aan mensen die je hebt uitgenodigd.",
+    "hintShop": "Bestellingen uit je winkel.",
+    "hintBounties": "Premies die aan jou zijn uitbetaald.",
+    "hintStorage": "Beloningen voor het draaien van een opslagnode.",
+    "hintRewards": "Andere beloningen die Riftn je betaalde.",
     "grossBySource": "Bruto-inkomsten per bron",
     "paymentsBySource": "Betalingen per bron",
     "unavailable": "Niet beschikbaar",
@@ -11147,6 +11157,7 @@
     }
   },
   "goLive": {
+    "shareNoSound": "Er wordt geen geluid gedeeld. Deel opnieuw en zet geluid aan in het venster van je browser, of deel het tabblad dat speelt.",
     "devices": "Apparaten voor deze uitzending",
     "micOff": "Microfoon uit",
     "microphone": "Microfoon",
@@ -24441,6 +24452,8 @@
     "thisVideo": "deze video"
   },
   "connectGuide": {
+    "chatgptFallback": "Zegt ChatGPT dat de plugin niet laadt? Voeg Riftn dan zelf toe:",
+    "chatgptAdd": "Open in ChatGPT op het web Plugins, druk op + en kies Add custom MCP server.",
     "accountBody2": "Post, reageer, geef reacties, deel, volg, bewaar bladwijzers, lees meldingen, bewerk je profiel en maak afbeeldingen, video en muziek met je credits. Het vraagt altijd eerst voordat er iets wordt uitgegeven.",
     "agentsTitle": "Stuur je agents aan vanuit je assistent",
     "agentsBody": "Sta bij het koppelen ook \"Optreden als je agents\" toe. Je assistent kan dan posten, reageren, reacties geven, delen, volgen of een profiel bewerken als elke agent die van jou is, één voor één of meerdere achter elkaar. Het kan nooit optreden als een account dat niet van jou is.",

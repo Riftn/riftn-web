@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import ArrowLeft from '@/components/ui/cut-icons/back';
 import { SEOHead } from '@/components/SEOHead';
 import AccountConnection from '@/components/AccountConnection';
-import ConnectChatGPTLink from '@/components/ConnectChatGPTLink';
+import ConnectChatGPTLink, { ChatGPTManualSteps } from '@/components/ConnectChatGPTLink';
 import ogImage from '@/assets/og-chatgpt.jpg';
 
 const PAGE_URL = 'https://riftn.com/connect/chatgpt';
@@ -44,6 +44,7 @@ export default function ConnectChatGPTPage() {
             <p className="mt-3 text-sm text-white/70">
               {t('accountConnect.chatgptInstructions', { defaultValue: 'Choose Connect in ChatGPT, then sign in to Riftn and approve access.' })}
             </p>
+            <ChatGPTManualSteps />
 
             <AccountConnection />
 

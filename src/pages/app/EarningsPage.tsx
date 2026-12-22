@@ -461,6 +461,22 @@ function filterLabel(t: TFunction, f: EarningFilter): string {
   return f === 'fractions' ? t('earnings.srcFractions', 'Fractions') : sourceLabel(t, f);
 }
 
+/** What one category covers: the chip's hover text, and a line under the chips once it is picked. */
+function filterHint(t: TFunction, f: EarningFilter): string {
+  switch (f) {
+    case 'tips': return t('earnings.hintTips', 'Tips people sent on your posts, lives and profile.');
+    case 'ppv': return t('earnings.hintPpv', 'People who paid to unlock your pay-per-view posts.');
+    case 'subscriptions': return t('earnings.hintSubscriptions', 'People who subscribe to you.');
+    case 'ads': return t('earnings.hintAds', 'Your share of the ads shown on your posts.');
+    case 'fractions': case 'fractionSales': case 'fractionShares': return t('earnings.hintFractions', 'Fractions you sold, and your share of what the ones you hold earn.');
+    case 'affiliate': return t('earnings.hintAffiliate', 'What you earn from people you invited.');
+    case 'shop': return t('earnings.hintShop', 'Orders from your shop.');
+    case 'bounties': return t('earnings.hintBounties', 'Bounties you were paid for.');
+    case 'storage': return t('earnings.hintStorage', 'Rewards for running a storage node.');
+    default: return t('earnings.hintRewards', 'Other rewards Riftn paid you.');
+  }
+}
+
 /** Filled slice from `from` to `to` (0-1, clockwise from 12) on a 42x42 box. */
 export function pieSlice(from: number, to: number): string {
   // A full circle has no arc between its two ends, so it stops a hair short.
@@ -616,9 +632,10 @@ function Transactions({ range, tz, source, setSource, summary }: { range: Earnin
             className="flex-wrap overflow-visible"
             value={source === 'fractionSales' || source === 'fractionShares' ? 'fractions' : source ?? 'all'}
             onChange={(id) => setSource(id === 'all' ? null : (id as EarningFilter))}
-            tabs={[{ id: 'all', label: t('earnings.allSourcesShort', 'All') }, ...TX_FILTERS.map((f) => ({ id: f, label: filterLabel(t, f) }))]}
+            tabs={[{ id: 'all', label: t('earnings.allSourcesShort', 'All') }, ...TX_FILTERS.map((f) => ({ id: f, label: filterLabel(t, f), hint: filterHint(t, f) }))]}
           />
         </div>
+        {source ? <p className="text-[13px] text-zinc-300" data-earning-hint>{filterHint(t, source)}</p> : null}
         {source || query ? <p className="text-[12px] text-zinc-400">{t('earnings.txCount', { defaultValue: '{{n}} payments', n: formatCount(total) })}</p> : null}
       </div>
       {list.isLoading ? (
