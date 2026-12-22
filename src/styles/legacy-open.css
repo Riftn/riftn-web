@@ -254,8 +254,8 @@ html[data-theme='system']:not([data-system-tone='light']):not(#_):not(#_):not(#_
   /* Pages with a hand-made title row: same size as the shared header. */
   & [data-main-panel] :is([data-assistant-page] > div:first-of-type, [data-cached-page='buy'], [data-apps-page], [data-cached-page='features'] [data-feed-nav-outer], [data-page-bento]:not([data-kit-section])) h1:not(.sr-only) { font-size: 30px; line-height: 38px; font-weight: 700; letter-spacing: -0.02em; }
 
-  /* ── Posts and game cards away from Home ─────────────────────────────── */
-  & [data-main-panel] [data-feed-item]:not([data-cached-page='home'] *) {
+  /* ── Posts and game cards away from Home and post pages ─────────────────────────────── */
+  & [data-main-panel] [data-feed-item]:not([data-cached-page='home'] *, [data-post-page] *) {
     --g-post-line: transparent;
     border: 0 !important;
     border-bottom: 1px solid var(--lo-line) !important;

@@ -3950,7 +3950,7 @@ function CommentsSectionForAccount({ tokenId, onClose, initialTab, onSelectionCh
                     }
                   }}
                   className={cn(
-                    "bg-transparent text-white text-sm resize-none focus:outline-none placeholder:text-zinc-500 w-full min-w-0",
+                    "bg-transparent text-white text-sm resize-none outline-none placeholder:text-zinc-500 w-full min-w-0",
                     composerExpanded
                       ? cn("col-span-2 shrink-0 pb-1 pr-1 leading-5", "row-start-3", replyTo || voiceNote ? "pt-1" : "pt-2.5", isMobile ? "max-h-[114px] text-[15px] transition-[height] duration-200 ease-out" : cn("ps-2 max-h-[180px]", replyTo ? "min-h-[28px]" : "min-h-[44px]"))
                       : "flex-1 self-center h-5 min-h-5 py-0 leading-5 overflow-hidden whitespace-nowrap text-ellipsis pr-0"
