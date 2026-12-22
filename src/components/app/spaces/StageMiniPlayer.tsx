@@ -155,9 +155,10 @@ export function StageMiniPlayer() {
               onClick={toggleMute}
               className={cn(
                 "w-8 h-8 rounded-xl flex items-center justify-center transition-all",
+                // Same reading as the room's own mic key: red means muted.
                 isMuted
-                  ? "bg-white/10 hover:bg-white/20 text-white/60"
-                  : "bg-white/20 hover:bg-white/30 text-white ring-2 ring-white/30"
+                  ? "bg-red-500/80 hover:bg-red-500 text-white"
+                  : "bg-white/15 hover:bg-white/25 text-white"
               )}
               title={isMuted ? t('stages.unmute') : t('stages.mute')}
             >

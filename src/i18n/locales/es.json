@@ -16699,6 +16699,17 @@
     "reminderLater": "Ahora no"
   },
   "copy": {
+    "eaa20eb0c2e7": "Reconectando con el escenario…",
+    "4c5e15d0a7c0": "Has vuelto al escenario",
+    "2aa5f8816f35": "Se perdió la conexión con el escenario",
+    "075d9c33fd43": "Vuelve a unirte cuando tengas conexión.",
+    "a2e794ed2ce7": "El anfitrión te devolvió al público",
+    "aa8ca1cc3aa2": "Efecto de voz: {{value1}}",
+    "34d4b3d82d04": "No se pudo subir a esta persona. Puede que haya salido del escenario.",
+    "27093551e5bd": "No se pudo rechazar la solicitud. Inténtalo de nuevo.",
+    "f75e1d21aee8": "No se pudo quitar a ese orador. Inténtalo de nuevo.",
+    "44337551f194": "Quitar a {{value1}} de los oradores",
+    "a2d285b35287": "Rechazar",
     "923ae97019ab": "Pega el enlace o el número de una publicación",
     "85a0861a7075": "No encontramos esa publicación",
     "75f65d2210fe": "Esa publicación aún no está acuñada como NFT",

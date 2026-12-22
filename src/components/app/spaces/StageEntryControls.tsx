@@ -8,6 +8,8 @@ import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { getAccountSummaries } from '@/lib/api/dehub/users';
 import { withWalletHeader } from '@/lib/supabase-wallet-client';
+import { personName } from '@/lib/person-name';
+import { formatCount } from '@/lib/format-count';
 import { supabase } from '@/integrations/supabase/client';
 import { KitButton } from '@/components/app/page-kit/PageKit';
 
@@ -22,7 +24,6 @@ export function StageEntryControls({ spaceId, wallet, refreshSpaces }: { spaceId
   const requestsKey = ['stage-entry-requests', spaceId, wallet] as const;
   const lock = useQuery({
     queryKey: lockKey,
-    enabled: expanded,
     queryFn: async () => {
       const { data, error } = await supabase.from('audio_spaces').select('entry_locked, title, topic').eq('id', spaceId).single();
       if (error) throw error;
@@ -45,8 +46,10 @@ export function StageEntryControls({ spaceId, wallet, refreshSpaces }: { spaceId
   });
   const pending = useQuery({
     queryKey: requestsKey,
-    enabled: expanded && lock.data?.entry_locked === true,
-    refetchInterval: expanded && lock.data?.entry_locked === true ? 10_000 : false,
+    // Watched whether or not the panel is open: a request to join a locked
+    // room used to arrive only while the host happened to have settings up.
+    enabled: lock.data?.entry_locked === true,
+    refetchInterval: lock.data?.entry_locked === true ? 10_000 : false,
     queryFn: async () => {
       const { data, error } = await withWalletHeader(supabase.from('stage_entry_requests')
         .select('wallet_address').eq('space_id', spaceId).is('approved_at', null)
@@ -58,7 +61,7 @@ export function StageEntryControls({ spaceId, wallet, refreshSpaces }: { spaceId
   const addresses = pending.data ?? [];
   const { data: profiles } = useQuery({
     queryKey: ['stage-entry-profiles', addresses],
-    enabled: expanded && lock.data?.entry_locked === true && addresses.length > 0,
+    enabled: lock.data?.entry_locked === true && addresses.length > 0,
     queryFn: () => getAccountSummaries(addresses),
     staleTime: 5 * 60_000,
   });
@@ -96,8 +99,13 @@ export function StageEntryControls({ spaceId, wallet, refreshSpaces }: { spaceId
   return (
     <div className="mt-3">
       <button type="button" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}
-        className="rounded-lg border border-white/20 px-3 py-2 text-sm text-white hover:bg-white/10">
+        className="inline-flex items-center gap-2 rounded-lg border border-white/20 px-3 py-2 text-sm text-white [@media(hover:hover)]:hover:bg-white/10">
         {stageRoomLabel(t, 'entrySettings')}
+        {addresses.length > 0 && (
+          <span className="min-w-5 h-5 px-1.5 rounded-full bg-white text-[#111114] text-[11px] font-bold leading-5 text-center tabular-nums">
+            {formatCount(addresses.length)}
+          </span>
+        )}
       </button>
       {expanded && (
         <section className="mt-2 space-y-3 rounded-xl border border-white/15 p-3 text-sm text-white">
@@ -143,10 +151,10 @@ export function StageEntryControls({ spaceId, wallet, refreshSpaces }: { spaceId
               {pending.isSuccess && addresses.length === 0 && <p>{stageRoomLabel(t, 'noEntryRequests')}</p>}
               {addresses.map((address) => {
                 const profile = profiles?.find((item) => item.address.toLowerCase() === address);
-                const name = profile?.username ? '@' + profile.username.replace(/^@+/, '') : address;
+                const name = personName(profile);
                 return (
                   <div key={address} className="flex items-center justify-between gap-2">
-                    <span className="min-w-0 break-all">{name}</span>
+                    <span className="min-w-0 truncate">{name}</span>
                     <KitButton variant="quiet" disabled={approve.isPending} onClick={() => approve.mutate(address)}>
                       {stageRoomLabel(t, 'approveEntry')}
                     </KitButton>

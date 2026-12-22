@@ -14,15 +14,15 @@ import { useAuth } from '@/contexts/AuthContext';
 import { noteCrowdReaction, readCrowdEnergy } from '@/lib/stage-crowd-energy';
 
 const REACTIONS = [
+  { id: 'heart', emoji: '❤️' },
+  { id: 'fire', emoji: '🔥' },
+  { id: 'clap', emoji: '👏' },
+  { id: 'party', emoji: '🎉' },
+  { id: 'rocket', emoji: '🚀' },
+  { id: 'cold', emoji: '🥶' },
   { id: 'thumbsup', emoji: '👍' },
   { id: 'thumbsdown', emoji: '👎' },
-  { id: 'fire', emoji: '🔥' },
   { id: 'poop', emoji: '💩' },
-  { id: 'rocket', emoji: '🚀' },
-  { id: 'party', emoji: '🎉' },
-  { id: 'cold', emoji: '🥶' },
-  { id: 'heart', emoji: '❤️' },
-  { id: 'clap', emoji: '👏' },
 ];
 
 interface FloatingReaction {
@@ -136,7 +136,10 @@ export function StageReactions({ spaceId, onAvatarReaction }: StageReactionsProp
     <>
       {/* Floating reactions — spread across full stage width */}
       {floating.length > 0 && (
-        <div className="absolute inset-x-0 bottom-0 pointer-events-none overflow-hidden" style={{ height: 200 }}>
+        // Pinned to the sheet, just above its control bar. Anchored to the
+        // scrolling content it rose from the very bottom of the page, which
+        // on a phone is far below anything on screen.
+        <div className="fixed inset-x-0 bottom-[76px] z-10 pointer-events-none overflow-hidden" style={{ height: 240 }}>
           {floating.map(r => (
             <span
               key={r.id}
@@ -155,7 +158,7 @@ export function StageReactions({ spaceId, onAvatarReaction }: StageReactionsProp
       )}
 
       {/* Reactions bento card */}
-      <div className="p-3 bg-white/5 rounded-xl border border-white/10">
+      <div className="max-lg:!order-5 p-3 bg-white/5 rounded-xl border border-white/10">
         <h3 className="text-sm font-medium text-white flex items-center gap-2 mb-2.5">
           <Smile className="w-4 h-4" />{_copy("copy.8a7ede6b5f07", { defaultValue: "Reactions" })}</h3>
         <div className="flex items-center gap-1.5 w-full">

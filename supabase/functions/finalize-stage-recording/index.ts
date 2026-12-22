@@ -32,6 +32,7 @@ import { repairWebm, AlreadyIndexed } from './webm.ts';
 import { parseAdts, isAdts, AAC_SAMPLES_PER_FRAME } from './adts.ts';
 import { buildM4a, buildOpusMp4 } from './mp4.ts';
 import { extractOpus } from './opus.ts';
+import { trustedStageTimeline } from '../_shared/stage-timeline.ts';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -137,8 +138,8 @@ Deno.serve(async (req) => {
     // not the repair worked — a stage that cannot be remuxed must still get its
     // transcript, exactly as before this function existed.
     const thenTranscribe = body?.transcribe !== false;
-    const timeline = Array.isArray(body?.timeline) ? body.timeline : [];
     if (!stageId) throw new Error('stageId required');
+    const timeline = await trustedStageTimeline(req, stageId, body?.timeline);
 
     const admin = createClient(SUPABASE_URL, SERVICE_KEY);
 

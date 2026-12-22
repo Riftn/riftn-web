@@ -62,6 +62,7 @@ import { toast } from 'sonner';
 import type { AudioSpace } from '@/types/audio-spaces.types';
 import { formatTimestamp, formatTxt, formatSrt, downloadFile } from '@/lib/transcript-format';
 import { useAuth } from '@/contexts/AuthContext';
+import { withWalletHeader } from '@/lib/supabase-wallet-client';
 import { useStagePlayback, seekStageRecordingToTime } from '@/lib/stage-playback';
 import { useStageRecordingLanguage, setStageRecordingLanguage } from '@/lib/stage-recording-language';
 import { StageRecordingPlayer } from '../stages/StageRecordingPlayer';
@@ -551,12 +552,18 @@ export function StageTranscriptDrawer({ space, open, onOpenChange }: Props) {
     const next = { ...overrides };
     if (username) next[renamingFor] = { username };
     else delete next[renamingFor];
-    const { error } = await supabase
-      .from('transcripts')
-      .update({ speaker_overrides: next as never })
-      .eq('source_kind', 'stage')
-      .eq('source_ref', stageId!);
-    if (error) toast.error(t('stages.couldNotSave', { error: error.message }));
+    // Signed as the host, and checked for a row: a refused write comes back
+    // as no rows and no error, and used to be reported as saved.
+    const { data: saved, error } = await withWalletHeader(
+      supabase
+        .from('transcripts')
+        .update({ speaker_overrides: next as never })
+        .eq('source_kind', 'stage')
+        .eq('source_ref', stageId!)
+        .select('source_ref'),
+      walletAddress,
+    );
+    if (error || !saved?.length) toast.error(t('stages.couldNotSave', { error: error?.message ?? '' }));
     else toast.success(t('stages.speakerUpdated'));
     setRenamingFor(null);
     queryClient.invalidateQueries({ queryKey: ['stage-transcript', stageId] });
@@ -569,12 +576,16 @@ export function StageTranscriptDrawer({ space, open, onOpenChange }: Props) {
   /* ────── privacy ────── */
   const setPrivacy = async (next: 'public' | 'members' | 'private') => {
     if (!stageId) return;
-    const { error } = await supabase
-      .from('transcripts')
-      .update({ visibility: next })
-      .eq('source_kind', 'stage')
-      .eq('source_ref', stageId);
-    if (error) toast.error(t('stages.couldNotUpdatePrivacy'));
+    const { data: saved, error } = await withWalletHeader(
+      supabase
+        .from('transcripts')
+        .update({ visibility: next })
+        .eq('source_kind', 'stage')
+        .eq('source_ref', stageId)
+        .select('source_ref'),
+      walletAddress,
+    );
+    if (error || !saved?.length) toast.error(t('stages.couldNotUpdatePrivacy'));
     else toast.success(
       next === 'private'
         ? t("copy.c637105c2e69", { defaultValue: "Transcript is now private" })

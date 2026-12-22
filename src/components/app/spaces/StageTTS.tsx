@@ -112,7 +112,7 @@ export function StageTTS() {
     const recognition = new SpeechRecognitionAPI();
     recognition.continuous = false;
     recognition.interimResults = false;
-    recognition.lang = 'en-US';
+    recognition.lang = i18n.resolvedLanguage || i18n.language || 'en-US';
     recognition.onresult = (e: any) => {
       const t = (e.results[0][0].transcript as string).trim();
       if (t) setText(prev => (prev ? prev + ' ' + t : t).slice(0, 500));
@@ -139,11 +139,26 @@ export function StageTTS() {
       const res = await fetch(voice.preview_url);
       if (!res.ok) throw new Error('fetch failed');
       const blob = await res.blob();
-      await injectAudio(blob, { kind: 'ai', source: 'tts-preview', label: `AI · ${voice.name || t('stages.voicePreview')}` });
+      // A preview is for the person choosing the voice. It plays on this
+      // device only, never into the room.
+      const url = URL.createObjectURL(blob);
+      const audio = new Audio(url);
+      previewAudioRef.current = audio;
+      try {
+        await new Promise<void>((resolve, reject) => {
+          audio.onended = () => resolve();
+          audio.onpause = () => resolve();
+          audio.onerror = () => reject(new Error('playback failed'));
+          audio.play().catch(reject);
+        });
+      } finally {
+        URL.revokeObjectURL(url);
+        if (previewAudioRef.current === audio) previewAudioRef.current = null;
+      }
     } catch {
       toast.error(t('stages.previewFailed'));
     } finally {
-      setPreviewingId(null);
+      setPreviewingId((current) => (current === voice.voice_id ? null : current));
     }
   };
 
@@ -295,11 +310,14 @@ export function StageTTS() {
           ) : (
             <div className="space-y-1 pr-2">
               {voices.map((voice) => (
-                <button
+                <div
                   key={voice.voice_id}
+                  role="button"
+                  tabIndex={0}
                   onClick={() => setSelectedVoice(voice.voice_id)}
+                  onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setSelectedVoice(voice.voice_id); } }}
                   className={cn(
-                    "w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-left transition-all text-xs",
+                    "w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-left transition-all text-xs cursor-pointer",
                     selectedVoice === voice.voice_id
                       ? "bg-white/20 text-white border border-white/30"
                       : "bg-white/5 text-white/70 hover:bg-white/10 border border-transparent"
@@ -311,7 +329,9 @@ export function StageTTS() {
                   </div>
                   {voice.preview_url && (
                     <button
+                      type="button"
                       onClick={(e) => { e.stopPropagation(); handlePreview(voice); }}
+                      aria-label={t('stages.voicePreview')}
                       className="shrink-0 p-1 rounded hover:bg-white/10"
                     >
                       {previewingId === voice.voice_id ? (
@@ -321,7 +341,7 @@ export function StageTTS() {
                       )}
                     </button>
                   )}
-                </button>
+                </div>
               ))}
             </div>
           )}

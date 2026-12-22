@@ -16706,6 +16706,17 @@
     "reminderLater": "Şimdi değil"
   },
   "copy": {
+    "eaa20eb0c2e7": "Sahneye yeniden bağlanılıyor…",
+    "4c5e15d0a7c0": "Sahneye geri döndün",
+    "2aa5f8816f35": "Sahne bağlantısı koptu",
+    "075d9c33fd43": "Tekrar çevrimiçi olduğunda yeniden katıl.",
+    "a2e794ed2ce7": "Sunucu seni dinleyicilere geri aldı",
+    "aa8ca1cc3aa2": "Ses efekti: {{value1}}",
+    "34d4b3d82d04": "Konuşmacı yapılamadı. Sahneden ayrılmış olabilir.",
+    "27093551e5bd": "İstek reddedilemedi. Tekrar dene.",
+    "f75e1d21aee8": "Konuşmacı kaldırılamadı. Tekrar dene.",
+    "44337551f194": "{{value1}} adlı kişiyi konuşmacılardan çıkar",
+    "a2d285b35287": "Reddet",
     "923ae97019ab": "Bir gönderi bağlantısı veya numarası yapıştır",
     "85a0861a7075": "O gönderiyi bulamadık",
     "75f65d2210fe": "Bu gönderi henüz NFT olarak basılmadı",
