@@ -368,7 +368,7 @@ export function InviteLinksTab({ community, membership }: InviteLinksTabProps) {
             checked={requiresApproval}
             onCheckedChange={setRequiresApproval}
             aria-label={t('communities.manage.invites.approvalLabel', { defaultValue: 'Require admin approval' })}
-            className="data-[state=checked]:bg-white scale-75 flex-shrink-0"
+            className="data-[state=checked]:bg-white flex-shrink-0"
           />
         </div>
 
