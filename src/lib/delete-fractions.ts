@@ -34,8 +34,11 @@ export async function wholePostOf(wallet: string, tokenId: string): Promise<Whol
   return balance !== null && balance >= TOTAL_FRACTIONS ? { tokenId, chainId: edition.chainId } : null;
 }
 
-/** Throws unless the wallet that signs holds all of them and owes none to a buyer. */
-export async function checkDeletable(wallet: string, post: WholePost): Promise<void> {
+/**
+ * How many this wallet can delete. Throws unless it is the one that signs, owes
+ * none to a buyer, and holds all of them (any at all when `part` is fine).
+ */
+export async function checkDeletable(wallet: string, post: WholePost, part = false): Promise<number> {
   const { walletAddress } = await import('@/lib/market/market');
   const signer = await walletAddress();
   if (signer !== wallet.toLowerCase()) throw new DeleteFractionsError('wallet');
@@ -51,13 +54,14 @@ export async function checkDeletable(wallet: string, post: WholePost): Promise<v
       .limit(1),
   ]);
   if (balance === null || owed.error) throw new DeleteFractionsError('unread');
-  if (balance < TOTAL_FRACTIONS) throw new DeleteFractionsError('not-all');
+  if (balance < (part ? 1 : TOTAL_FRACTIONS)) throw new DeleteFractionsError('not-all');
   if (owed.data?.length) throw new DeleteFractionsError('owed');
+  return part ? balance : TOTAL_FRACTIONS;
 }
 
-/** Take the listings down, then burn every fraction. Resolves once it is on-chain. */
-export async function deleteFractions(wallet: string, post: WholePost): Promise<void> {
-  await checkDeletable(wallet, post);
+/** Take the listings down, then burn every fraction (with `part`, every one held here). Resolves once it is on-chain. */
+export async function deleteFractions(wallet: string, post: WholePost, part = false): Promise<void> {
+  const amount = await checkDeletable(wallet, post, part);
   const { error } = await withWalletHeader(
     supabase
       .from('fraction_listings')
@@ -73,7 +77,7 @@ export async function deleteFractions(wallet: string, post: WholePost): Promise<
   const sent = await burnNft(
     { chainId: post.chainId, contract: DEHUB_CONTRACTS[post.chainId], tokenId: post.tokenId, standard: 'erc1155' },
     wallet,
-    BigInt(TOTAL_FRACTIONS),
+    BigInt(amount),
   );
   const mined = await sent.wait(1);
   if (mined.status !== 1) throw new Error('The transaction failed');

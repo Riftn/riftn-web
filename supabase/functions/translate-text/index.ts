@@ -295,6 +295,30 @@ Rules:
 - If there is nothing to translate (only links, tags, numbers, emoji, or a name), or the text is already in ${targetLanguageName}, return the input EXACTLY as given
 - Never refuse and never ask for clarification: your entire output must work as a drop-in replacement for the input`;
 
+// Set phrasings native readers asked for, keyed by comparable target language.
+const TARGET_LANGUAGE_RULES: Record<string, string> = {
+  ku: `
+- "Good morning" and "GM" are "Roj Baş" in Kurdish.`,
+  es: `
+- "Town Hall" is a live meeting with the community: "Evento público en vivo". Use "Ayuntamiento" only for a city's own government or its building.`,
+};
+
+// Older cached Kurdish answers used other wordings for "good morning".
+const KURDISH_GOOD_MORNING = /(?<!\p{L})(?:sibeh|sibê|sibe|spêde|beyanî)\s+(?:a\s+)?baş(?!\p{L})/giu;
+
+// The title on its own ("Riftn Town Hall") carries no hint that it is a live
+// meeting, and answers cached before the rule above still name the city hall.
+const TOWN_HALL_TITLE = /^\W*(?:(?:riftn|dehub|weekly|the)\s+)*town\s?hall\W*$/iu;
+
+function withSetPhrasing<T extends TranslateResponse>(result: T, target: string, source: string): T {
+  if (target === 'es' && typeof result.translatedText === 'string' && TOWN_HALL_TITLE.test(source)) {
+    return { ...result, translatedText: result.translatedText.replace(/ayuntamiento/giu, 'Evento público en vivo') };
+  }
+  if (target !== 'ku' || typeof result.translatedText !== 'string') return result;
+  const translatedText = result.translatedText.replace(KURDISH_GOOD_MORNING, 'Roj Baş');
+  return translatedText === result.translatedText ? result : { ...result, translatedText };
+}
+
 const CHAT_TRANSLATION_RULES = `
 - Read the whole message before translating, including any code-switching. Use idiomatic equivalents for slang, jokes and idioms when the meaning is clear from the message.
 - Keep the speaker's tone and level of formality, including sarcasm, affection, anger and hesitation. Keep questions, uncertainty and negation intact.
@@ -850,13 +874,13 @@ serve(async (req) => {
     const textHash = await getTextHash(text, namespace);
     const cacheKey = `${textHash}:${targetLang}:${sourceLang}`;
     const cached = translationCache.get(cacheKey);
-    if (cached) return json({ ...cached, cached: true });
+    if (cached) return json({ ...withSetPhrasing(cached, comparableTarget, text), cached: true });
 
     const loadTranslation = () => readCachedTranslation(textHash, targetLang, !isLocaleFill, acceptsCached);
     const persisted = await loadTranslation();
     if (persisted) {
       rememberInIsolate(cacheKey, persisted);
-      return json({ ...persisted, cached: true });
+      return json({ ...withSetPhrasing(persisted, comparableTarget, text), cached: true });
     }
 
     // Only a request about to reach a provider is counted. The limiter costs two
@@ -886,10 +910,11 @@ serve(async (req) => {
     const completed = await loadTranslation();
     if (completed) {
       rememberInIsolate(cacheKey, completed);
-      return json({ ...completed, cached: true });
+      return json({ ...withSetPhrasing(completed, comparableTarget, text), cached: true });
     }
 
-    async function respond(result: TranslateResponse, provider: string): Promise<Response> {
+    async function respond(answer: TranslateResponse, provider: string): Promise<Response> {
+      const result = withSetPhrasing(answer, comparableTarget, text);
       if (result.translatedText.trim() !== text.trim()) {
         await writeCachedTranslation(textHash, targetLang, result, provider);
         rememberInIsolate(cacheKey, result);
@@ -899,7 +924,8 @@ serve(async (req) => {
 
     // Models see full context for long, ambiguous, dialect and mixed-language
     // text. Each attempt reserves capacity before its network request.
-    const systemPrompt = TRANSLATOR_SYSTEM_PROMPT(targetLanguageName) + (isChat ? CHAT_TRANSLATION_RULES : '');
+    const systemPrompt = TRANSLATOR_SYSTEM_PROMPT(targetLanguageName) + (TARGET_LANGUAGE_RULES[comparableTarget] ?? '')
+      + (isChat ? CHAT_TRANSLATION_RULES : '');
     usage = createTranslationUsage(isLocaleFill, workStarted + 240000);
     const maxOutputTokens = Math.max(4000, Math.min(12000, new TextEncoder().encode(text).length));
     const luna = await translateWithLuna(text, systemPrompt, accepts, maxOutputTokens, usage);
