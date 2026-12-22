@@ -7,8 +7,8 @@
 // secret (x-email-link-secret header) — not a Supabase JWT, so verify_jwt is
 // off in config.toml.
 //
-// Phone signups already have an identity. A phoneSubject request may only
-// replace its confirmed phone placeholder, never create or transfer an ID.
+// Phone and Telegram signups already have an identity. A phoneSubject request
+// may only replace its own placeholder mailbox, never create or transfer an ID.
 //
 // For wallet signups the backend owns all policy: exclusivity checks against Mongo accounts,
 // what gets written to web3AuthMeta. This function answers one question —
@@ -83,15 +83,26 @@ Deno.serve(async (req) => {
     const user = data?.user
     if (error || !user || user.id !== subject) return json(503, { error: 'Identity unavailable' })
     const digits = user.phone?.replace(/^\+/, '')
-    if (!digits || !/^\d{7,15}$/.test(digits) || !user.phone_confirmed_at) {
-      return json(409, { error: 'Confirmed phone required' })
-    }
+    const hasPhone = !!digits && /^\d{7,15}$/.test(digits) && !!user.phone_confirmed_at
+    // A Telegram sign-up is filed under a made-up mailbox too.
+    const telegramId = /^tg(\d{1,20})@telegram\.dehub\.internal$/.exec(user.email ?? '')?.[1]
     // Recover from a lost response after the first successful write.
     if (user.email === email && user.email_confirmed_at) {
       return json(200, { userId: subject, phoneLinked: true })
     }
-    if (user.email !== 'p' + digits + '@phone.dehub.internal' || user.new_email) {
+    if (!hasPhone && !telegramId) {
+      return json(409, { error: 'Confirmed phone required' })
+    }
+    if ((!telegramId && user.email !== 'p' + digits + '@phone.dehub.internal') || user.new_email) {
       return json(409, { error: 'Email already set' })
+    }
+    if (telegramId) {
+      // The made-up mailbox is how Telegram finds this person. Write the link
+      // that replaces it first, or their next Telegram login opens an empty
+      // new account. The username is only a label, so it can stay empty.
+      const { error: linkError } = await supabase.from('login_telegram_links')
+        .upsert({ telegram_id: telegramId, user_id: subject, username: user.user_metadata?.telegram_username ?? null }, { onConflict: 'telegram_id' })
+      if (linkError) return json(503, { error: 'Could not attach email' })
     }
     const updated = await supabase.auth.admin.updateUserById(subject, { email, email_confirm: true })
     if (updated.error) {

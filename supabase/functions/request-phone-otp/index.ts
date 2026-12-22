@@ -17,6 +17,8 @@ import {
   maskPhone,
   otpSmsMessage,
 } from "../_shared/cloudtalk.ts";
+import { realEmail } from "../login-methods/methods.ts";
+import { sendTemplateEmail } from "../_shared/transactional-email-templates/send-email.ts";
 import {
   blockedPrefixes,
   destinationBucket,
@@ -170,6 +172,54 @@ function generateOtp(): string {
   return String(bytes[0] % 1_000_000).padStart(6, "0");
 }
 
+/**
+ * The text did not arrive: mail the code to the address linked to that number
+ * instead. Same code store, so verify-phone-otp checks it like a texted one.
+ *
+ * Always answers the same, whether or not the number has an account or an
+ * address, and never says which address. No text is sent, so the SMS caps and
+ * country list do not apply; the security check and its own limits do.
+ */
+async function sendBackupEmail(req: Request, phone: string, device: string, token: string): Promise<Response> {
+  const supabase = serviceClient();
+  const ip = callerIp(req);
+  if (!/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/.test(device) || !token) {
+    return errorResponse("Update the app or refresh this page to verify your request.");
+  }
+  const utcDay = new Date().toISOString().slice(0, 10);
+  const limits: [string, string, { limit: number; windowMs: number }][] = [
+    [`ip:${ip}`, "phone-otp-email", PER_IP_LIMIT],
+    [`phone:${phone}`, "phone-otp-email", PER_PHONE_LIMIT],
+    [`phone-daily:${utcDay}:${phone}`, "phone-otp-email-daily", { limit: DAILY_PHONE_CAP, windowMs: DAY_MS }],
+  ];
+  for (const [key, action, limit] of limits) {
+    if (!(await checkRateLimit(supabase, key, action, limit)).allowed) {
+      return errorResponse("Too many codes requested for this number. Please try again later.");
+    }
+  }
+  if (!(await humanVerified(token, ip))) return errorResponse("Complete the security check and try again.");
+
+  const deliver = async () => {
+    const { data: userId } = await supabase.rpc("get_user_id_by_phone", { p_phone: phone.slice(1) });
+    if (!userId) return;
+    const { data } = await supabase.auth.admin.getUserById(userId);
+    const to = data?.user ? realEmail(data.user) : null;
+    if (!to) return;
+    const code = generateOtp();
+    const { error } = await supabase.rpc("upsert_phone_otp", {
+      p_phone: phone, p_code_hash: await sha256Hex(code), p_ttl_ms: 2 * OTP_TTL_MS,
+    });
+    if (error) throw error;
+    await sendTemplateEmail("email-link-code", to, { templateData: { code, signIn: true }, idempotencyKey: crypto.randomUUID() });
+    console.log("request-phone-otp: backup code mailed", { to: maskPhone(phone) });
+  };
+  // Finished after the answer, so how long it takes says nothing either.
+  const work = deliver().catch((error) => console.error("request-phone-otp: backup email failed", { message: error?.message }));
+  // deno-lint-ignore no-explicit-any
+  (globalThis as any).EdgeRuntime?.waitUntil(work);
+  return jsonResponse({ success: true }, 200);
+}
+
 serve(async (req) => {
   const preflight = handleCorsPreflight(req);
   if (preflight) return preflight;
@@ -181,6 +231,7 @@ serve(async (req) => {
   let phone: string;
   let token: string;
   let device: string;
+  let byEmail = false;
   try {
     const body = await req.json();
     if (body?.action === "challenge") {
@@ -190,6 +241,7 @@ serve(async (req) => {
     device = typeof body?.deviceId === "string" ? body.deviceId : "";
     token = typeof body?.turnstileToken === "string" ? body.turnstileToken : "";
     phone = String(body?.phone || "").trim();
+    byEmail = body?.channel === "email";
   } catch {
     return errorResponse("Invalid request body");
   }
@@ -221,6 +273,8 @@ serve(async (req) => {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   }
+
+  if (byEmail) return await sendBackupEmail(req, phone, device, token);
 
   if (!countryAllowed(phone)) {
     await recordRefusal(null, phone, "blocked-country");
