@@ -450,6 +450,9 @@ export interface LiveStream extends BaseFeedItem {
    * `viewers` counts every join, so a room of 8 read 32 there.
    */
   watching?: string;
+  /** Views and likes of the post itself, as its feed card shows them. */
+  postViews?: number;
+  postLikes?: number;
   thumbnail: string;
   tags: string[];
   isLive: boolean;

@@ -24,9 +24,11 @@ import { pauseMediaIn, pauseOffDocumentMediaIn, resumeMedia } from '@/lib/pause-
 import { handoffVideoFor } from '@/lib/video-handoff';
 import { isOwnHandlePath } from '@/lib/own-profile-path';
 import {
+  FeedBodySkeleton,
   FeedSkeleton,
   ExploreSkeleton as ExploreSkeletonDesktop,
   SeededProfileSkeleton,
+  NotificationRowsSkeleton,
   NotificationsSkeleton as NotificationsSkeletonDesktop,
   LeaderboardSkeleton as LeaderboardSkeletonDesktop,
   SettingsSkeleton as SettingsSkeletonDesktop,
@@ -41,13 +43,13 @@ import { MessagesPageSkeleton } from './chat/MessagesPageSkeleton';
 // Phones draw every page pill page's loading state as its real (empty) top
 // pill, so the pill holds still between pages; desktop keeps each layout.
 const ExploreSkeleton = withPhonePill(ExploreSkeletonDesktop);
-const NotificationsSkeleton = withPhonePill(NotificationsSkeletonDesktop);
+const NotificationsSkeleton = withPhonePill(NotificationsSkeletonDesktop, NotificationRowsSkeleton);
 const LeaderboardSkeleton = withPhonePill(LeaderboardSkeletonDesktop);
 const SettingsSkeleton = withPhonePill(SettingsSkeletonDesktop);
 const FeaturesSkeleton = withPhonePill(FeaturesSkeletonDesktop);
 const GridSkeleton = withPhonePill(GridSkeletonDesktop);
 const GenericPageSkeleton = withPhonePill(GenericPageSkeletonDesktop);
-const BookmarksSkeleton = withPhonePill(FeedSkeleton);
+const BookmarksSkeleton = withPhonePill(FeedSkeleton, () => <FeedBodySkeleton count={3} />);
 
 // Lazy page imports with chunk-load retry
 const ExplorePage = lazyWithRetry(() => import('@/pages/app/ExplorePage'));
@@ -108,9 +110,9 @@ const CACHED_PAGES: CachedPageConfig[] = [
   { key: 'assistant', path: ['/app/assistant', '/assistant'], component: AssistantPage, skeleton: withPageBones('assistant', GenericPageSkeleton) },
   { key: 'leaderboard', path: ['/app/leaderboard', '/leaderboard'], component: LeaderboardPage, skeleton: withPageBones('leaderboard', LeaderboardSkeleton) },
   { key: 'bookmarks', path: ['/app/bookmarks', '/bookmarks'], component: BookmarksPage, skeleton: BookmarksSkeleton },
-  { key: 'settings', path: ['/app/settings', '/settings'], component: SettingsPage, skeleton: SettingsSkeleton },
-  { key: 'command-centre', path: ['/app/command-centre', '/command-centre'], component: CommandCentrePage, skeleton: GenericPageSkeleton },
-  { key: 'wallet', path: '/app/wallet', component: FullWalletPage, skeleton: GenericPageSkeleton },
+  { key: 'settings', path: ['/app/settings', '/settings'], component: SettingsPage, skeleton: withPageBones('settings', SettingsSkeleton) },
+  { key: 'command-centre', path: ['/app/command-centre', '/command-centre'], component: CommandCentrePage, skeleton: withPageBones('command-centre', GenericPageSkeleton) },
+  { key: 'wallet', path: '/app/wallet', component: FullWalletPage, skeleton: withPageBones('wallet', GenericPageSkeleton) },
   // Bare aliases (/music, /tv, …) match the worker's canonical URLs — the bot
   // layer links and sitemaps the bare form, so the SPA must serve it too.
   // Every /app child now carries its twin, private pages included: the pair is
@@ -129,20 +131,20 @@ const CACHED_PAGES: CachedPageConfig[] = [
   { key: 'careers', path: ['/app/jobs', '/jobs'], component: CareersPage, skeleton: withPageBones('careers', GenericPageSkeleton) },
   { key: 'glossary', path: ['/app/glossary', '/glossary'], component: GlossaryPage, skeleton: withPageBones('glossary', GenericPageSkeleton) },
   { key: 'stats', path: ['/stats', '/app/stats'], component: StatsPage, skeleton: withPageBones('stats', GenericPageSkeleton) },
-  { key: 'live-studio', path: ['/live-studio', '/app/live-studio'], component: LiveStudioPage, skeleton: GenericPageSkeleton },
-  { key: 'planned', path: ['/app/planned', '/planned'], component: PlannedPage, skeleton: GenericPageSkeleton },
+  { key: 'live-studio', path: ['/live-studio', '/app/live-studio'], component: LiveStudioPage, skeleton: withPageBones('live-studio', GenericPageSkeleton) },
+  { key: 'planned', path: ['/app/planned', '/planned'], component: PlannedPage, skeleton: withPageBones('planned', GenericPageSkeleton) },
   { key: 'feedback', path: ['/feedback', '/app/feedback'], component: FeedbackPage, skeleton: withPageBones('feedback', GenericPageSkeleton) },
   { key: 'stake', path: ['/app/stake', '/stake'], component: StakingPage, skeleton: withPageBones('stake', GenericPageSkeleton) },
   { key: 'bridge', path: ['/app/bridge', '/bridge'], component: BridgePage, skeleton: withPageBones('bridge', GenericPageSkeleton) },
   { key: 'top-100', path: ['/app/top-100', '/top-100'], component: Top100CryptosPage, skeleton: withPageBones('top-100', LeaderboardSkeleton) },
   { key: 'communities', path: ['/app/communities', '/communities'], component: CommunitiesPage, skeleton: withPageBones('communities', GenericPageSkeleton) },
   { key: 'events', path: ['/app/events', '/events'], component: EventsPage, skeleton: withPageBones('events', GenericPageSkeleton) },
-  { key: 'stores', path: ['/app/stores', '/stores'], component: StoresPage, skeleton: GenericPageSkeleton },
+  { key: 'stores', path: ['/app/stores', '/stores'], component: StoresPage, skeleton: withPageBones('stores', GenericPageSkeleton) },
   { key: 'fractions', path: ['/app/fractions', '/fractions'], component: FractionsPage, skeleton: withPageBones('fractions', GridSkeleton) },
   { key: 'usernames', path: ['/app/usernames', '/usernames'], component: UsernamesPage, skeleton: withPageBones('usernames', GridSkeleton) },
   { key: 'accounts', path: ['/app/accounts', '/accounts'], component: AccountsPage, skeleton: withPageBones('accounts', GridSkeleton) },
   { key: 'work', path: ['/app/work', '/work'], component: WorkPage, skeleton: withPageBones('work', GenericPageSkeleton) },
-  { key: 'affiliate', path: ['/app/affiliate', '/affiliate'], component: AffiliatePage, skeleton: GenericPageSkeletonDesktop },
+  { key: 'affiliate', path: ['/app/affiliate', '/affiliate'], component: AffiliatePage, skeleton: withPageBones('affiliate', GenericPageSkeletonDesktop) },
   { key: 'ads', path: ['/app/ads', '/ads'], component: AdsPage, skeleton: withPageBones('ads', GenericPageSkeleton) },
   { key: 'arcade', path: ['/arcade', '/app/arcade'], component: ArcadePage, skeleton: withPageBones('arcade', GridSkeleton) },
   { key: 'profile', path: ['/app/profile', '/profile'], component: ProfilePage, skeleton: SeededProfileSkeleton },
@@ -185,6 +187,14 @@ function ImmersiveLoading() {
   </div>;
 }
 
+/** Immersive's own measured layout of a page, else the plain blocks. */
+const immersiveSkeletons = new Map<string, ComponentType>();
+function immersiveSkeleton(key: string): ComponentType {
+  let skeleton = immersiveSkeletons.get(key);
+  if (!skeleton) immersiveSkeletons.set(key, (skeleton = withPageBones(key, ImmersiveLoading)));
+  return skeleton;
+}
+
 /** The route's Suspense fallback; notes when its placeholder started to show. */
 function FallbackSkeleton({ shown, skeleton: Skeleton }: { shown: MutableRefObject<number>; skeleton: ComponentType }) {
   const [since] = useState(() => shown.current || placeholderSince());
@@ -212,7 +222,7 @@ const CachedPage = memo(function CachedPage({
 }) {
   const Component = config.component;
   const immersive = useImmersivePage();
-  const SkeletonComponent = immersive && config.key !== 'home' ? ImmersiveLoading : config.skeleton;
+  const SkeletonComponent = immersive && config.key !== 'home' ? immersiveSkeleton(config.key) : config.skeleton;
   // Show/hide must not re-render the page itself.
   const page = useMemo(() => <Component />, [Component]);
   // When the skeleton went up before the page (0 = never): the gate then

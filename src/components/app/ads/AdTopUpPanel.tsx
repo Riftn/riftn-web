@@ -39,6 +39,8 @@ import { toast } from 'sonner';
 import { Interface } from 'ethers';
 import { useTopUpCredit, useAdsTopUpQuote } from '@/hooks/use-ads';
 import { AdFundingStep } from '@/components/app/ads/AdFundingStep';
+import { AdPayPanel } from '@/components/app/ads/AdPayPanel';
+import { useAppTokensConfig } from '@/hooks/use-app-tokens';
 import dhbCoinImage from '@/assets/dehub-coin.png';
 import {
   checkDHBPaused,
@@ -68,7 +70,7 @@ const PRESETS = [25, 100, 500] as const;
  */
 const TRANSFER_HEADROOM = 1.02;
 
-interface AdTopUpPanelProps {
+export interface AdTopUpPanelProps {
   /** Preselects an amount — what the caller needs in the balance. */
   suggestedUsd?: number;
   /** Balance credited. The caller resumes whatever it was doing. */
@@ -81,7 +83,14 @@ interface AdTopUpPanelProps {
   onBusyChange?: (busy: boolean) => void;
 }
 
-export function AdTopUpPanel({
+/** Pays from the app balance or a card. The on-chain route stays for when app tokens are off. */
+export function AdTopUpPanel(props: AdTopUpPanelProps) {
+  const config = useAppTokensConfig();
+  if (config.isLoading) return <div className="flex justify-center py-10"><Loader2 className="size-6 animate-spin text-white" /></div>;
+  return config.data?.enabled ? <AdPayPanel {...props} adsTopup={config.data.adsTopup === true} /> : <ChainTopUpPanel {...props} />;
+}
+
+function ChainTopUpPanel({
   suggestedUsd,
   onCredited,
   onCancel,

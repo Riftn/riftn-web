@@ -1,7 +1,9 @@
-import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useState, type ReactNode } from 'react';
+import i18next from 'i18next';
+import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { scrollerAccent } from '@/lib/scroller-colors';
 import { IMMERSIVE_LIGHT, LIGHT_PAIRS, SCROLLER_LIGHT, isLightChoice } from '@/lib/theme-light';
 import { loadThemeCss } from '@/lib/theme-css';
+import { isSwitchingTheme, switchBehindCurtain } from '@/lib/theme-curtain';
 import { badgeLightArtworkCss } from '@/lib/badge-light-artwork';
 import { THEME_COLOR, themeTintAccent } from '@/lib/theme-color';
 import { useSyncedPreference } from '@/contexts/UserPreferencesContext';
@@ -249,11 +251,14 @@ export function ThemeProvider({ children, preview }: { children: ReactNode; prev
   }, []);
   const { push: pushBrandColors } = useSyncedPreference('brandColors', brandColors, applyBrandColors, [], { resetOnLogout: true });
 
+  const shownTheme = useRef(theme);
+  shownTheme.current = theme;
   const setTheme = useCallback((value: string) => {
     // A pick during Halloween means they want their own look back today.
     if (isHalloweenDay()) writeHalloweenOptOut();
-    setHalloween(false);
-    setThemeState(value);
+    const change = () => { setHalloween(false); setThemeState(value); };
+    if (value === shownTheme.current && !isSwitchingTheme()) change();
+    else void switchBehindCurtain(i18next.t('copy.dc380888c4e2', { defaultValue: 'Loading' }), () => loadThemeCss(themeCssKey(value)), change);
     try {
       window.localStorage.setItem(THEME_STORAGE_KEY, value);
     } catch {

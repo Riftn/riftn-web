@@ -53,6 +53,9 @@ import { HelmetProvider } from "react-helmet-async";
 import { SEOHead } from "@/components/SEOHead";
 import { ClientNavigateBridge } from "@/components/app/ClientNavigateBridge";
 import { HomeShellSkeleton, SeededProfileSkeleton } from "@/components/app/PageSkeletons";
+import { RouteBones, useInAppShell } from "@/components/app/PageBonesLoader";
+import { SkeletonAppear, placeholderSince } from "@/components/app/CopyGate";
+import { isStandalonePath } from "@/lib/standalone-route";
 import { DocsLoadingSkeleton } from "@/components/DocsLoadingSkeleton";
 import { ThemePreviewProvider, ThemeProvider, useAppTheme } from "@/contexts/ThemeContext";
 import { isReservedUsername } from "@/lib/reserved-usernames";
@@ -374,19 +377,33 @@ const AppsDevPage = React.lazy(() => import("./pages/app/AppsDevPage"));
 
 
 
-// A route wait should not introduce a separate branded opening screen.
+// For the few pages with no measured shape (scripts/page-bones-pages.mjs).
+const PlainPageShapes = () => (
+  <div aria-hidden="true" className="mx-auto max-w-xl space-y-4 px-4 py-16">
+    <div className="theme-skeleton h-10 w-2/3 rounded-xl" />
+    <div className="theme-skeleton h-48 w-full rounded-xl" />
+    <div className="theme-skeleton h-4 w-4/5 rounded" />
+    <div className="theme-skeleton h-4 w-3/5 rounded" />
+  </div>
+);
+
+// A route wait should not introduce a separate branded opening screen: it
+// draws the shape of the page being opened, where that page will be.
 const PageLoader = () => {
   const { t: copy } = _useCopy();
   const { pathname } = useLocation();
+  const inShell = useInAppShell();
+  const [since] = useState(placeholderSince);
   if (isPostPagePath(pathname)) return <PostPageLoading />;
+  if (!inShell) {
+    if (pathname === '/chat') return <ChatPageLoader />;
+    if (/^\/(?:docs|guides)(?:\/|$)/.test(pathname)) return <DocsLoadingSkeleton pathname={pathname} />;
+    // The app's own frame is still on its way; the page's shape comes inside it.
+    if (!isStandalonePath(pathname)) return <HomeShellSkeleton />;
+  }
   return (
-    <div role="status" aria-label={copy('copy.dc380888c4e2', { defaultValue: 'Loading' })} data-startup-skeleton className="min-h-[100dvh] w-full px-4 py-16">
-      <div aria-hidden="true" className="mx-auto max-w-xl space-y-4">
-        <div className="theme-skeleton h-10 w-2/3 rounded-xl" />
-        <div className="theme-skeleton h-48 w-full rounded-xl" />
-        <div className="theme-skeleton h-4 w-4/5 rounded" />
-        <div className="theme-skeleton h-4 w-3/5 rounded" />
-      </div>
+    <div role="status" aria-label={copy('copy.dc380888c4e2', { defaultValue: 'Loading' })} data-startup-skeleton className="min-h-[100dvh] w-full">
+      <SkeletonAppear since={since}><RouteBones pathname={pathname} fallback={PlainPageShapes} /></SkeletonAppear>
     </div>
   );
 };

@@ -7,7 +7,8 @@ import { useAuth } from '@/contexts/AuthContext';
 type Options = { packs: number[]; methods: string[]; card: 'card' | 'peer_wallet' | null };
 type Receipt = { tokens: number; state: 'credited' | 'created' | 'pending' | 'cancelled' };
 
-export function usePackCheckout(tokens: number) {
+/** `from`: where the shop sends the buyer back to. */
+export function usePackCheckout(tokens: number, from: 'buy' | 'ads' = 'buy') {
   const { walletAddress } = useAuth();
   const buyer = useRef(walletAddress);
   buyer.current = walletAddress;
@@ -48,7 +49,7 @@ export function usePackCheckout(tokens: number) {
     setError(false);
     try {
       const result = await apiCall<{ url: string; id: string }>('/api/app-tokens/fiat/start', {
-        method: 'POST', requiresAuth: true, body: { method, tokens, currency, key: crypto.randomUUID() },
+        method: 'POST', requiresAuth: true, body: { method, tokens, currency, from, key: crypto.randomUUID() },
       });
       const url = new URL(result.url);
       if (buyer.current !== walletAddress || url.username || url.password ||

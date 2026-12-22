@@ -9,6 +9,8 @@ export interface LiveStream {
   tokenId?: number | string;
   /** Views of the associated post. */
   postViews?: number;
+  /** Likes on the associated post. */
+  postLikes?: number;
   playbackId?: string;
   provider?: string;
   address: string;

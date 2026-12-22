@@ -52,16 +52,16 @@ export function PhonePillSkeleton() {
   );
 }
 
-/** A page skeleton that draws the empty pill + loader on phones and its own
- *  desktop layout above the phone width. */
-export function withPhonePill(Desktop: ComponentType): ComponentType {
+/** A page skeleton that draws the empty pill + the page's rows (`Phone`) on
+ *  phones and its own desktop layout above the phone width. */
+export function withPhonePill(Desktop: ComponentType, Phone: ComponentType = ContentLoader): ComponentType {
   function PhoneAwareSkeleton() {
     const phone = useIsPhoneWidth();
     if (!phone) return <Desktop />;
     return (
       <div data-phone-page-skeleton>
         <PhonePillSkeleton />
-        <ContentLoader />
+        <Phone />
       </div>
     );
   }
@@ -212,13 +212,30 @@ export function HomeRightSidebarSkeleton() {
   );
 }
 
+/** Home and its feed tabs. */
+const FEED_PATH = /^\/(?:app|videos|images|shorts)?\/?$/;
+/** Pages AppLayout widens over the right rail's place. */
+const NO_RIGHT_RAIL = /^\/(?:app\/)?(?:dex|nftmarket|tv|books|book)(?:\/|$)/;
+
 /**
- * Full app-shell home skeleton — used by App-level Suspense fallbacks
+ * Full app-shell skeleton — used by App-level Suspense fallbacks
  * (before AppLayout mounts) so first paint matches the real layout
- * with both sidebars on desktop.
+ * with both sidebars on desktop. Home fills the middle with feed cards; any
+ * other page leaves it empty for that page's own placeholder.
  */
 export function HomeShellSkeleton() {
   if (scrollerHomeLoading()) return <ScrollerSkeleton />;
+  const path = typeof window === 'undefined' ? '/' : window.location.pathname;
+  if (!FEED_PATH.test(path)) {
+    return (
+      <div data-page-shell-skeleton aria-hidden="true" className="flex w-full mx-auto" style={{ maxWidth: '80rem' }}>
+        <HomeLeftSidebarSkeleton />
+        {/* index.html has already drawn the profile shape at a profile's address. */}
+        <div className="min-w-0 flex-1">{'bootProfile' in document.documentElement.dataset ? <ProfileSkeleton /> : null}</div>
+        {NO_RIGHT_RAIL.test(path) ? null : <HomeRightSidebarSkeleton />}
+      </div>
+    );
+  }
   return (
     <div data-home-shell-skeleton aria-hidden="true" className="flex w-full mx-auto pt-11 lg:pt-0" style={{ maxWidth: '80rem' }}>
       <div className="home-skeleton-island">
@@ -398,6 +415,23 @@ export function SeededProfileSkeleton() {
 
 // ─── Notifications ──────────────────────────────────────────────────────────
 
+/** The notification rows on their own, the size NotificationsPage draws while its list loads. */
+export function NotificationRowsSkeleton() {
+  return (
+    <div className="pt-6">
+      {Array.from({ length: 9 }, (_, i) => (
+        <div key={i} className="flex items-center gap-3 py-3 pl-[18px] pr-4">
+          <div className={`h-[46px] w-[46px] shrink-0 rounded-full ${SK}`} />
+          <div className="min-w-0 flex-1">
+            <div className={`mb-2 h-3.5 w-2/3 rounded ${SK}`} />
+            <div className={`h-3 w-1/3 rounded ${SK}`} />
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 /** Notifications skeleton — header bento + scrollable tab bar + notification rows */
 export function NotificationsSkeleton() {
   return (
@@ -430,9 +464,7 @@ export function NotificationsSkeleton() {
       </div>
 
       {/* Notification rows */}
-      <div className="px-3 sm:px-4">
-        <ContentLoader />
-      </div>
+      <NotificationRowsSkeleton />
     </div>
   );
 }

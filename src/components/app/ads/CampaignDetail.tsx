@@ -1,20 +1,18 @@
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
 /**
- * CampaignsTab
- * ============
- * Campaign list + full campaign detail: status lifecycle actions
+ * CampaignDetail
+ * ==============
+ * One campaign: status lifecycle actions
  * (submit / withdraw / pause / resume / archive / delete), real analytics
  * (daily chart, per-tier POVR breakdown), budget & targeting editing, and
  * creative management (add / delete — edits re-enter moderation via the DB
  * guard trigger).
  */
 
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
+import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
-import {
-  LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid,
-} from 'recharts';
 import { ChevronLeft, Loader2, Rocket, Archive, PencilLine, AlertTriangle, ImageIcon, Film, Type } from "lucide-react";
 import Trash2 from "@/components/ui/cut-icons/delete";
 import Upload from "@/components/ui/cut-icons/upload";
@@ -32,12 +30,16 @@ import { Textarea } from '@/components/ui/textarea';
 import { cn } from '@/lib/utils';
 import { useAuth } from '@/contexts/AuthContext';
 import {
-  useAdAccount, useAdCampaign, useAdCampaigns, useAdCreatives, useCampaignStats,
+  useAdAccount, useAdCampaign, useAdCreatives, useCampaignStats,
   useCreateCreative, useDeleteCampaign, useDeleteCreative, useUpdateCampaign,
   uploadAdMedia,
 } from '@/hooks/use-ads';
 import { AdTopUpModal } from '@/components/app/ads/AdTopUpModal';
-import { StatusPill } from '@/components/app/ads/AdsOverviewTab';
+import { StatusPill } from '@/components/app/ads/StatusPill';
+import { AdTrend } from '@/components/app/ads/AdTrend';
+import { perDay, sinceDay } from '@/lib/ads/manager';
+import { AbTestCard } from '@/components/app/ads/AbTestCard';
+import { rememberPendingAd } from '@/lib/ads/pending-ad';
 import { TargetingEditor } from '@/components/app/ads/TargetingEditor';
 import { SponsoredAdCard } from '@/components/app/cards/SponsoredAdCard';
 import {
@@ -45,79 +47,11 @@ import {
   type AdCreative, type AdTargeting, type CreativeKind, type ServedAd,
 } from '@/lib/ads/povr';
 
-interface CampaignsTabProps {
-  focusCampaignId: string | null;
-  onFocusHandled: () => void;
-  onNewCampaign: () => void;
-}
-
-export function CampaignsTab({ focusCampaignId, onFocusHandled, onNewCampaign }: CampaignsTabProps) {
-  const { t: _copy } = _useCopy();
-  const { t } = useTranslation();
-  const [selectedId, setSelectedId] = useState<string | null>(null);
-  const { data: campaigns = [], isLoading } = useAdCampaigns();
-
-  useEffect(() => {
-    if (focusCampaignId) {
-      setSelectedId(focusCampaignId);
-      onFocusHandled();
-    }
-  }, [focusCampaignId, onFocusHandled]);
-
-  if (selectedId) {
-    return <CampaignDetail id={selectedId} onBack={() => setSelectedId(null)} />;
-  }
-
-  return (
-    <div className="space-y-3">
-      {isLoading ? (
-        <p className="text-sm text-muted-foreground py-8 text-center">{t('ads.loadingCampaigns')}</p>
-      ) : campaigns.length === 0 ? (
-        <div className="rounded-2xl border border-foreground/10 bg-foreground/[0.03] p-10 text-center space-y-3">
-          <Rocket className="w-8 h-8 text-muted-foreground mx-auto" />
-          <p className="text-sm text-muted-foreground">{t('ads.noCampaigns')}</p>
-          <Button variant="glass" size="sm" onClick={onNewCampaign}>
-            <Plus className="w-4 h-4 mr-1" />{_copy("copy.c270b43aa0ca", { defaultValue: " Create your first campaign" })}</Button>
-        </div>
-      ) : (
-        campaigns.map((c) => {
-          const progress = Math.min(Number(c.spent_usd) / Math.max(Number(c.total_budget_usd), 0.01), 1);
-          return (
-            <button
-              key={c.id}
-              type="button"
-              onClick={() => setSelectedId(c.id)}
-              className="w-full rounded-2xl border border-foreground/10 bg-foreground/[0.03] p-4 hover:bg-foreground/[0.06] transition-colors text-left"
-            >
-              <div className="flex items-center justify-between gap-3 mb-2">
-                <p className="text-sm font-semibold text-foreground truncate">{c.name}</p>
-                <StatusPill status={c.status} />
-              </div>
-              <div className="flex items-center justify-between gap-3 text-xs text-muted-foreground mb-2">
-                <span>{formatUsd(c.spent_usd)}{_copy("copy.a4282e4b2298", { defaultValue: " of " })}{formatUsd(c.total_budget_usd)}</span>
-                <span>{formatUsd(c.daily_budget_usd)}{_copy("copy.ea30d1c554b8", { defaultValue: "/day" })}</span>
-              </div>
-              <div className="h-1.5 rounded-full bg-foreground/10 overflow-hidden">
-                <div className="h-full rounded-full bg-foreground/50" style={{ width: `${progress * 100}%` }} />
-              </div>
-              {c.status === 'rejected' && c.review_note && (
-                <p className="text-xs text-red-400 mt-2 flex items-center gap-1">
-                  <AlertTriangle className="w-3 h-3 shrink-0" /> {c.review_note}
-                </p>
-              )}
-            </button>
-          );
-        })
-      )}
-    </div>
-  );
-}
-
 // ---------------------------------------------------------------------------
 // Campaign detail
 // ---------------------------------------------------------------------------
 
-function CampaignDetail({ id, onBack }: { id: string; onBack: () => void }) {
+export function CampaignDetail({ id, onBack }: { id: string; onBack: () => void }) {
   const { t: _copy } = _useCopy();
   const { t } = useTranslation();
   const { data: campaign, isLoading } = useAdCampaign(id);
@@ -156,9 +90,12 @@ function CampaignDetail({ id, onBack }: { id: string; onBack: () => void }) {
     return { impressions, clicks, spend, ctr: impressions ? (clicks / impressions) * 100 : 0, byTier };
   }, [stats]);
 
-  const chartData = useMemo(() =>
-    stats.map((s) => ({ day: s.day.slice(5), impressions: s.impressions, clicks: s.clicks, spend: Number(s.spend_usd) })),
-  [stats]);
+  // A campaign can run several ads, so each day adds up its ads.
+  const trend = useMemo(() => {
+    if (!stats.length) return [];
+    const days = Math.round((Date.parse(sinceDay(1)) - Date.parse(stats[0].day)) / 86_400_000) + 1;
+    return perDay(stats, Math.max(2, days), (row) => row.impressions);
+  }, [stats]);
 
   if (isLoading || !campaign) {
     return (
@@ -170,6 +107,7 @@ function CampaignDetail({ id, onBack }: { id: string; onBack: () => void }) {
     );
   }
 
+  const suggestedUsd = Math.max(5, Math.ceil(Number(campaign.daily_budget_usd)));
   const setStatus = (status: string, successMsg: string) =>
     updateCampaign.mutate({ id, status }, { onSuccess: () => toast.success(successMsg) });
 
@@ -182,6 +120,7 @@ function CampaignDetail({ id, onBack }: { id: string; onBack: () => void }) {
   const setStatusFunded = (status: string, successMsg: string) => {
     if (unfunded) {
       setPendingStatus({ status, message: successMsg });
+      rememberPendingAd({ id, status, usd: suggestedUsd });
       setTopUpOpen(true);
       return;
     }
@@ -296,23 +235,9 @@ function CampaignDetail({ id, onBack }: { id: string; onBack: () => void }) {
       {/* Performance chart */}
       <div className="rounded-2xl border border-foreground/10 bg-foreground/[0.03] p-4">
         <p className="text-sm font-semibold text-foreground mb-3">{t('ads.dailyPerformance')}</p>
-        {chartData.length === 0 ? (
+        {trend.length === 0 ? (
           <p className="text-sm text-muted-foreground py-6 text-center">{t('ads.noDeliveryYet')}</p>
-        ) : (
-          <ResponsiveContainer width="100%" height={200}>
-            <LineChart data={chartData} margin={{ top: 4, right: 8, bottom: 0, left: -18 }}>
-              <CartesianGrid strokeDasharray="3 3" strokeOpacity={0.15} />
-              <XAxis dataKey="day" tick={{ fontSize: 11 }} stroke="currentColor" strokeOpacity={0.35} />
-              <YAxis tick={{ fontSize: 11 }} stroke="currentColor" strokeOpacity={0.35} allowDecimals={false} />
-              <Tooltip
-                contentStyle={{ background: 'rgba(24,24,27,0.95)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: 12, fontSize: 12 }}
-                labelStyle={{ color: '#a1a1aa' }}
-              />
-              <Line type="monotone" dataKey="impressions" stroke="#3b82f6" strokeWidth={2} dot={false} name={_copy("copy.c6310e909e40", { defaultValue: "Impressions" })} />
-              <Line type="monotone" dataKey="clicks" stroke="#22c55e" strokeWidth={2} dot={false} name={_copy("copy.921fc9804ed3", { defaultValue: "Clicks" })} />
-            </LineChart>
-          </ResponsiveContainer>
-        )}
+        ) : <AdTrend points={trend} name={t('ads.viewsTile', 'Views')} />}
       </div>
 
       {/* POVR tier breakdown */}
@@ -379,6 +304,8 @@ function CampaignDetail({ id, onBack }: { id: string; onBack: () => void }) {
           <InlineCreativeForm campaignId={id} onDone={() => setAddingCreative(false)} />
         )}
 
+        <AbTestCard campaign={campaign} creatives={creatives} stats={stats} />
+
         {creatives.length === 0 && !addingCreative ? (
           <p className="text-sm text-muted-foreground py-3 text-center">{t('ads.noCreatives')}</p>
         ) : (
@@ -390,8 +317,8 @@ function CampaignDetail({ id, onBack }: { id: string; onBack: () => void }) {
 
       <AdTopUpModal
         open={topUpOpen}
-        onOpenChange={(o) => { setTopUpOpen(o); if (!o) setPendingStatus(null); }}
-        suggestedUsd={Math.max(25, Math.ceil(Number(campaign.daily_budget_usd)))}
+        onOpenChange={(o) => { setTopUpOpen(o); if (!o) { setPendingStatus(null); rememberPendingAd(null); } }}
+        suggestedUsd={suggestedUsd}
         onCredited={() => {
           if (pendingStatus) setStatus(pendingStatus.status, pendingStatus.message);
           setPendingStatus(null);
@@ -401,8 +328,8 @@ function CampaignDetail({ id, onBack }: { id: string; onBack: () => void }) {
   );
 }
 
-function TargetingSummary({ targeting }: { targeting: AdTargeting }) {
-  const { t } = useTranslation();
+/** Who a campaign is for, one line per filter. Empty means everyone. */
+export function targetingLines(t: TFunction, targeting: AdTargeting): string[] {
   const rows: string[] = [];
   if (targeting.tiers?.length) rows.push(t("copy.1546afc33325", { defaultValue: "Tiers: {{value1}}", value1: targeting.tiers.map(tierLabel).join(', ') }));
   if (targeting.followerMin != null || targeting.followerMax != null) {
@@ -414,6 +341,12 @@ function TargetingSummary({ targeting }: { targeting: AdTargeting }) {
   if (targeting.behaviors?.length) rows.push(t("copy.8b9ea7c3fa4a", { defaultValue: "Behaviors: {{value1}}", value1: targeting.behaviors.join(', ') }));
   if (targeting.categories?.length) rows.push(t("copy.f1aa43ed0599", { defaultValue: "Categories: {{value1}}", value1: targeting.categories.map((c) => `#${c}`).join(' ') }));
   if (targeting.followedCreators?.length) rows.push(t("copy.31141bd66490", { count: targeting.followedCreators.length, defaultValue: "Followers of {{count}} creators" }));
+  return rows;
+}
+
+function TargetingSummary({ targeting }: { targeting: AdTargeting }) {
+  const { t } = useTranslation();
+  const rows = targetingLines(t, targeting);
   if (rows.length === 0) return <p className="text-sm text-muted-foreground">{t('ads.everyoneNoFilters')}</p>;
   return (
     <ul className="text-sm text-muted-foreground space-y-1">

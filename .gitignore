@@ -109,6 +109,7 @@ scripts/*
 !scripts/build-home-intro-html.mjs
 !scripts/page-bones.mjs
 !scripts/page-bones-extract.js
+!scripts/page-bones-pages.mjs
 !scripts/boot-path-report.mjs
 !scripts/boot-path-baseline.json
 !scripts/i18n-coverage.mjs

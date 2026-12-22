@@ -178,6 +178,7 @@ const StoriesHost = React.lazy(() => import('@/components/app/stories/StoriesHos
 const TeamSessionPill = React.lazy(() => import('@/components/app/TeamSessionPill'));
 const teamSessionLive = (() => { try { return !!localStorage.getItem('dehub_team_session'); } catch { return false; } })();
 import { useBrainrotEverOpened } from '@/lib/brainrot-feed';
+import { InAppShellContext } from './PageBonesLoader';
 
 
 interface AppLayoutContentProps {
@@ -793,7 +794,7 @@ function AppLayoutContent({ children }: AppLayoutContentProps) {
               resetKey=pathname lets it self-heal on the next navigation. */}
           {isDynamicRoute && (
             <ErrorBoundary compact resetKey={location.pathname}>
-              {children || <Outlet />}
+              <InAppShellContext.Provider value>{children || <Outlet />}</InAppShellContext.Provider>
             </ErrorBoundary>
           )}
         </main>

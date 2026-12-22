@@ -14,9 +14,8 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import { useInfiniteQuery } from '@tanstack/react-query';
-import { Loader2 } from 'lucide-react';
 import { SEOHead } from '@/components/SEOHead';
-import { KitButton, PageBody, PageEmpty, PageIsland, PageSection, PageTabs } from '@/components/app/page-kit/PageKit';
+import { KitButton, PageBody, PageEmpty, PageIsland, PageRowsLoading, PageSection, PageTabs } from '@/components/app/page-kit/PageKit';
 import { FractionPostNumber } from '@/components/app/fractions/FractionPostNumber';
 import { FractionThumb } from '@/components/app/fractions/FractionThumb';
 import { useAuth } from '@/contexts/AuthContext';
@@ -184,7 +183,7 @@ export default function FractionEarningsPage() {
                   ]}
                 />
                 {query.isLoading ? (
-                  <div data-page-loading className="flex justify-center py-16"><Loader2 className="h-6 w-6 animate-spin text-zinc-500" /></div>
+                  <PageSection><PageRowsLoading /></PageSection>
                 ) : query.isError || !first ? (
                   <PageSection>
                     <PageEmpty

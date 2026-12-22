@@ -3,6 +3,7 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { ThemeProvider, useAppTheme } from '../ThemeContext';
 
+vi.mock('@/lib/theme-curtain', () => ({ isSwitchingTheme: () => false, switchBehindCurtain: (_label: string, _ready: unknown, change: () => void) => change() }));
 vi.mock('@/contexts/UserPreferencesContext', () => ({
   useSyncedPreference: () => ({ push: vi.fn() }),
 }));

@@ -3,8 +3,10 @@
  * ========
  * Everything happening on the market as a social feed (see ActivityFeed),
  * under the market pulse: six plain numbers about real sales (MarketPulse).
+ * `only` narrows it to one market (Fractions > Activity).
  */
 
+import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Activity } from 'lucide-react';
 import { MARKET_ACTIVITY_PAGE, useMarketActivity } from '@/hooks/use-market-activity';
@@ -13,18 +15,28 @@ import { KitButton } from '@/components/app/page-kit/PageKit';
 import { AppState } from '@/components/app/AppState';
 import { MarketPulse } from './MarketPulse';
 
-export function ActivityTab({ onOpenNft, includePayments }: {
+export function ActivityTab({ onOpenNft, includePayments, only }: {
   onOpenNft?: (n: ActivityNftTarget) => void;
   includePayments: boolean;
+  only?: 'fractions';
 }) {
   const { t } = useTranslation();
   const feed = useMarketActivity(MARKET_ACTIVITY_PAGE, includePayments);
-  const events = feed.data?.pages.flatMap((p) => p.items) ?? [];
+  const all = feed.data?.pages.flatMap((p) => p.items) ?? [];
+  const events = only ? all.filter((e) => e.market === only) : all;
+  // One list carries both markets, so keep reading until a narrowed one has
+  // something to show. Six pages is far enough back to stop looking.
+  const { hasNextPage, isFetchingNextPage, isFetchNextPageError, fetchNextPage } = feed;
+  const pages = feed.data?.pages.length ?? 0;
+  const looking = !!only && events.length < MARKET_ACTIVITY_PAGE / 2 && hasNextPage && !isFetchNextPageError && pages < 6;
+  useEffect(() => {
+    if (looking && !isFetchingNextPage) void fetchNextPage();
+  }, [looking, isFetchingNextPage, fetchNextPage]);
   return (
     <div className="space-y-4">
-      <MarketPulse />
+      {only ? null : <MarketPulse />}
 
-      {feed.isLoading ? (
+      {feed.isLoading || (looking && events.length === 0) ? (
         <ul className="divide-y divide-white/[0.06]">
           {Array.from({ length: 8 }, (_, i) => <ActivityRowSkeleton key={i} />)}
         </ul>

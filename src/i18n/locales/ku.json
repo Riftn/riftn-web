@@ -25323,6 +25323,10 @@
       "musicBody": "Wekî vîdyoya muzîkê nîşan bike da ku di beşa muzîkê de bê lîstekirin."
     },
     "media": {
+      "soundOff": "Deng girtî",
+      "soundRemove": "Bê deng parve bike",
+      "soundBack": "Dengî vegerîne",
+      "soundOffFailed": "Dengê vê vîdyoyê nehat rakirin",
       "replaceVideo": "Vîdyoyê biguherîne",
       "suggestedCovers": "Bergêk hilbijêre",
       "useFrameAsCover": "Vê çarçoveyê wekî berg bikar bîne"

@@ -50,6 +50,7 @@ import {
 } from '@/lib/ads/povr';
 
 import { campaignCpm, dailyLimit, type Plan } from '@/lib/ads/plan';
+import { rememberPendingAd } from '@/lib/ads/pending-ad';
 import { managerRates, useFeedRates } from '@/lib/ads/use-feed-rates';
 
 interface CampaignWizardProps {
@@ -86,6 +87,7 @@ export function CampaignWizard({ open, onOpenChange, onCreated, plan }: Campaign
   // Step 3 — budget (defaults sized to crypto-native CPMs — $100+ per 1000)
   const [dailyBudget, setDailyBudget] = useSurfaceDraft("src/components/app/ads/CampaignWizard.tsx:dailyBudget", plan ? dailyLimit(plan.budget) : 250, plan ? null : undefined);
   const [totalBudget, setTotalBudget] = useSurfaceDraft("src/components/app/ads/CampaignWizard.tsx:totalBudget", plan?.budget ?? 2500, plan ? null : undefined);
+  const [startDay, setStartDay] = useState('');
   const [durationDays, setDurationDays] = useState(14);
   const [frequencyCap, setFrequencyCap] = useState(4);
 
@@ -112,6 +114,8 @@ export function CampaignWizard({ open, onOpenChange, onCreated, plan }: Campaign
   // Unknown is not the same as empty — don't send a funded advertiser to a
   // top-up because their account row hasn't come back yet.
   const unfunded = !loadingAccount && balanceUsd <= 0;
+
+  const suggestedUsd = Math.max(5, Math.ceil(dailyBudget));
 
   const previewAd: ServedAd = useMemo(() => ({
     serveId: 'preview',
@@ -205,11 +209,12 @@ export function CampaignWizard({ open, onOpenChange, onCreated, plan }: Campaign
     setMediaUrl(null); setThumbnailUrl(null); setHeadline.complete(headline, ''); setBodyText.complete(bodyText, '');
     setMediaDuration(null);
     setCtaLabel('Learn more'); setCtaUrl.complete(ctaUrl, ''); setTargeting({});
-    setDailyBudget(250); setTotalBudget(2500); setDurationDays(14); setFrequencyCap(4);
+    setDailyBudget(250); setTotalBudget(2500); setDurationDays(14); setStartDay(''); setFrequencyCap(4);
     setFundingCampaignId(null);
   };
 
   const finish = (campaignId: string, message: string) => {
+    rememberPendingAd(null);
     toast.success(message);
     onOpenChange(false);
     onCreated?.(campaignId);
@@ -225,13 +230,16 @@ export function CampaignWizard({ open, onOpenChange, onCreated, plan }: Campaign
     setSubmitting(true);
     try {
       await ensureAccount.mutateAsync(undefined);
-      const endAt = new Date(Date.now() + durationDays * 86_400_000).toISOString();
+      // A picked day starts at midnight where the advertiser is.
+      const start = startDay ? Math.max(Date.now(), new Date(`${startDay}T00:00:00`).getTime()) : Date.now();
+      const endAt = new Date(start + durationDays * 86_400_000).toISOString();
       const campaign = await createCampaign.mutateAsync({
         name: name.trim(),
         objective,
         status: asDraft || holdForFunding ? 'draft' : 'pending_review',
         daily_budget_usd: dailyBudget,
         total_budget_usd: totalBudget,
+        ...(startDay ? { start_at: new Date(start).toISOString() } : {}),
         end_at: endAt,
         targeting,
         frequency_cap: frequencyCap,
@@ -250,6 +258,7 @@ export function CampaignWizard({ open, onOpenChange, onCreated, plan }: Campaign
       });
 
       if (holdForFunding) {
+        rememberPendingAd({ id: campaign.id, status: 'pending_review', usd: suggestedUsd });
         setFundingCampaignId(campaign.id);
         return;
       }
@@ -294,7 +303,7 @@ export function CampaignWizard({ open, onOpenChange, onCreated, plan }: Campaign
         {fundingCampaignId ? (
           <div className="max-w-md w-full mx-auto py-2">
             <AdTopUpPanel
-              suggestedUsd={Math.max(25, Math.ceil(dailyBudget))}
+              suggestedUsd={suggestedUsd}
               onBusyChange={setFunding}
               cancelLabel={t('ads.leaveAsDraft')}
               onCancel={() => finish(fundingCampaignId, t('ads.draftTopUpFromCampaigns'))}
@@ -468,6 +477,11 @@ export function CampaignWizard({ open, onOpenChange, onCreated, plan }: Campaign
                   <p className="text-xs text-red-400 mt-1">{t('ads.totalAtLeastDaily')}</p>
                 )}
               </div>
+            </div>
+
+            <div>
+              <Label htmlFor="wiz-start" className="text-white">{t('ads.startDay', 'Start day (empty starts now)')}</Label>
+              <Input id="wiz-start" type="date" min={new Date().toLocaleDateString('en-CA')} value={startDay} onChange={(e) => setStartDay(e.target.value)} className="mt-1" />
             </div>
 
             <div>

@@ -20,7 +20,7 @@ import type { TFunction } from 'i18next';
 import { keepPreviousData, useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { Info, Loader2 } from 'lucide-react';
 import { SEOHead } from '@/components/SEOHead';
-import { KitButton, PageBody, PageEmpty, PageIsland, PageSection, PageTabs } from '@/components/app/page-kit/PageKit';
+import { KitButton, PageBody, PageEmpty, PageIsland, PageRowsLoading, PageSection, PageTabs } from '@/components/app/page-kit/PageKit';
 import { FractionThumb } from '@/components/app/fractions/FractionThumb';
 import { TokenAmount } from '@/components/app/DhbAmount';
 import { Popover, PopoverAnchor, PopoverContent } from '@/components/ui/popover';
@@ -655,7 +655,7 @@ function Audience({ tz }: { tz: string }) {
   return (
     <PageSection title={t('audienceWeeks.title')} action={q.data?.weeks?.length ? <span className="text-[12px] text-zinc-400">{t('audienceWeeks.last7')}</span> : undefined}>
       {q.isLoading ? (
-        <div data-page-loading className="flex justify-center py-8"><Loader2 className="h-5 w-5 animate-spin text-zinc-500" /></div>
+        <PageRowsLoading rows={3} />
       ) : (
         <AudienceWeeks data={q.data} failed={q.isError} onRetry={() => void q.refetch()} />
       )}
@@ -775,7 +775,7 @@ export default function EarningsPage() {
                   ) : null}
                 </div>
                 {isLoading ? (
-                  <div data-page-loading className="flex justify-center py-16"><Loader2 className="h-6 w-6 animate-spin text-zinc-500" /></div>
+                  <PageSection><PageRowsLoading /></PageSection>
                 ) : isError || !data ? (
                   <PageSection>
                     <PageEmpty

@@ -12,12 +12,14 @@
  *   - NFTs (no `?tab=`, or `?tab=nfts`): the NFT market, its own sections in
  *     `?view=` (Browse, Create, Earn, Sell, My orders, Rankings, Activity).
  *     /nfts and /app/nfts redirect here.
- *   - Fractions (`?tab=fractions`): every fraction listing.
- *   - Mine (`?tab=mine`, part in `?sub=`): owned, created, for sale, on auction.
+ *   - Fractions (`?tab=fractions`): every fraction listing, with the same
+ *     sections in `?view=` (Browse, Create, Sell, My orders, Activity).
+ *   - My collection (`?tab=mine`): NFTs or fractions in `?kind=`, then owned,
+ *     created, for sale or earnings in `?sub=`.
  *   - Activity (`?tab=activity`): the whole market tape, NFTs and fractions.
  *     /activity redirects here.
  * Old links keep working: `?tab=browse` opens Fractions, `?tab=portfolio`
- * opens Mine, `?tab=marketplace` and `?tab=collect` open NFTs, `?tab=drops`
+ * opens My collection, `?tab=marketplace` and `?tab=collect` open NFTs, `?tab=drops`
  * opens the weekly drop under Fractions. Accounts, usernames and stores have
  * their own pages and menu rows, so `?tab=accounts|usernames|stores` goes there.
  */
@@ -33,9 +35,8 @@ import ChevronRight from "@/components/ui/cut-icons/next";
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from '@/components/ui/drawer';
 
 import { SEOHead } from '@/components/SEOHead';
-import { IslandAction, PageBody, PageIsland, PageTabs } from '@/components/app/page-kit/PageKit';
-import { BrowseFractionsTab } from '@/components/app/fractions/BrowseFractionsTab';
-import { MineTab, asMinePart } from '@/components/app/fractions/MineTab';
+import { IslandAction, PageBody, PageIsland, PageTabs, usePhonePill } from '@/components/app/page-kit/PageKit';
+import { MyCollection } from '@/components/app/fractions/MyCollection';
 import { ActivityTab } from '@/components/app/fractions/ActivityTab';
 import { DropsTab } from '@/components/app/collect/DropsTab';
 import type { NftTarget } from '@/components/app/fractions/FractionsOverview';
@@ -46,6 +47,7 @@ import { lazyWithRetry } from '@/lib/lazy-with-retry';
 
 // The market is the heavier half (Seaport builder, viem); load it on first visit.
 const NftMarket = lazyWithRetry(() => import('@/pages/app/NftMarketPage'));
+const FractionsMarket = lazyWithRetry(() => import('@/components/app/fractions/FractionsMarket'));
 
 /** The Market's tabs. */
 type Group = 'nfts' | 'fractions' | 'mine' | 'activity';
@@ -100,8 +102,14 @@ export default function FractionsPage() {
   const [view, setViewState] = useState<View>(() => viewOf(params));
   const group = GROUP_OF[view];
   const part: Part | null = isPart(view) ? view : null;
-  // The island slot the NFT market portals its own sections and filters into.
+  // Where the open tab puts its own sections and filters: the island on
+  // computers, right on the page under the top bar on phones. Phones keep the
+  // search itself behind the bar's search button.
+  const phone = usePhonePill();
   const [slot, setSlot] = useState<HTMLDivElement | null>(null);
+  const [searchSlot, setSearchSlot] = useState<HTMLDivElement | null>(null);
+  const section = params.get('view');
+  const searchable = (view === 'nfts' || view === 'fractions') && (!section || section === 'browse');
   const location = useLocation();
   // The page stays mounted (hidden) on other routes, so only follow the URL
   // while it is the page on screen: a link into the open page, like a tile
@@ -126,10 +134,8 @@ export default function FractionsPage() {
     else p.set('tab', next);
     // Only the old menu Activity link included wallet payments.
     if (next !== 'activity') p.delete('scope');
-    // Market-only params do not belong to the other views.
-    if (next !== 'nfts') MARKET_PARAMS.forEach((k) => p.delete(k));
-    // Mine keeps its part in ?sub=; a new view starts fresh.
-    if (next !== view) ['sub', 'username', 'handle'].forEach((k) => p.delete(k));
+    // A section, a chain or a part belongs to the tab it was picked on.
+    if (next !== view) [...MARKET_PARAMS, 'sub', 'kind', 'username', 'handle'].forEach((k) => p.delete(k));
     for (const [k, v] of Object.entries(extra ?? {})) p.set(k, v);
     setParams(p, { replace: true });
   };
@@ -157,7 +163,7 @@ export default function FractionsPage() {
   };
   const { data: openTrades } = useOpenTrades(walletAddress);
 
-  // Open trades waiting on you: counted on the Mine tab.
+  // Open trades waiting on you: counted on My collection.
   const needsAction =
     (openTrades?.toDeliver.length || 0) + (openTrades?.toPay.length || 0);
 
@@ -170,7 +176,8 @@ export default function FractionsPage() {
     return <Navigate to={`${OWN_PAGES[asked]}${rest ? `?${rest}` : ''}`} replace />;
   }
 
-  const wide = view === 'nfts';
+  const wide = view !== 'activity' && view !== 'drops';
+  const controls = wide ? <div ref={setSlot} data-market-controls className={phone ? 'mb-4 space-y-2.5 empty:hidden' : 'space-y-2.5'} /> : null;
 
   return (
     <div className="min-h-screen">
@@ -227,7 +234,6 @@ export default function FractionsPage() {
         }
         back={part ? true : undefined}
         onBack={part ? () => openFull(group) : undefined}
-        subtitle={view === 'fractions' ? t('fractions.perUpload') : undefined}
         tabs={
           <PageTabs
             variant="underline"
@@ -239,29 +245,37 @@ export default function FractionsPage() {
               { id: 'fractions', label: t('fractions.title', { defaultValue: 'Fractions' }), icon: 'fractions' },
               // Anything with a clock on it gets a count, so a delivery window
               // cannot quietly run out while the user is on another tab.
-              { id: 'mine', label: t('fractions.tabMine', { defaultValue: 'Mine' }), icon: 'wallet', count: needsAction > 0 ? needsAction : undefined },
+              { id: 'mine', label: t('fractions.tabCollection', { defaultValue: 'My collection' }), icon: 'wallet', count: needsAction > 0 ? needsAction : undefined },
               { id: 'activity', label: t('fractions.tabActivity'), icon: 'stats' },
             ]}
           />
         }
       >
-        {view === 'nfts' ? <div ref={setSlot} data-nft-island-slot className="space-y-2.5" /> : null}
+        {phone ? (searchable ? <div ref={setSearchSlot} /> : null) : controls}
       </PageIsland>
 
       <PageBody className={wide ? 'max-w-7xl mx-auto' : 'max-w-4xl mx-auto'}>
+        {phone ? controls : null}
         {view === 'nfts' && (
           <Suspense fallback={spinner}>
-            <NftMarket key={nftKey} embedded islandSlot={slot} />
+            <NftMarket key={nftKey} embedded controlSlot={slot} searchSlot={searchSlot} />
           </Suspense>
         )}
-        {view === 'fractions' && <BrowseFractionsTab />}
+        {view === 'fractions' && (
+          <Suspense fallback={spinner}>
+            <FractionsMarket controlSlot={slot} searchSlot={searchSlot} onOpenNft={openNft} />
+          </Suspense>
+        )}
         {view === 'drops' && <DropsTab />}
         {view === 'mine' && (
-          <MineTab
-            initialPart={asMinePart(params.get('sub'))}
+          <MyCollection
+            controlSlot={slot}
             onOpenNft={openNft}
-            onOpenWallet={() => { openFull('nfts', { view: 'sell' }); setNftKey((k) => k + 1); }}
-            onOpenMaker={() => { openFull('nfts', { view: 'create' }); setNftKey((k) => k + 1); }}
+            onOpenMaker={(kind) => {
+              if (kind === 'fractions') return openFull('fractions', { view: 'create' });
+              openFull('nfts', { view: 'create' });
+              setNftKey((k) => k + 1);
+            }}
           />
         )}
         {view === 'activity' && <ActivityTab includePayments={params.get('scope') === 'all'} onOpenNft={openNft} />}

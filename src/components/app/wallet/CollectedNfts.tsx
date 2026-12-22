@@ -5,7 +5,10 @@
  */
 import { lazy, Suspense, useEffect, useMemo, useRef, useState, type MutableRefObject } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Loader2, X } from 'lucide-react';
+import { Eye, EyeOff, Loader2, X } from 'lucide-react';
+import MoreVertical from '@/components/ui/cut-icons/morevertical';
+import { ChipRow, MarketChip } from '@/components/app/market/MarketChips';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { PageEmpty, KitButton, PageTabs } from '@/components/app/page-kit/PageKit';
 import { GlowTabs } from '@/components/app/page-kit/GlowTabs';
 import { NftCard } from '@/components/app/nft-market/NftCard';
@@ -119,7 +122,7 @@ function useGridColumns(): number {
 /** Full rows shown before "Show more". */
 const PREVIEW_ROWS = 3;
 
-export default function CollectedNfts({ address, own, showSwitch, quickRemove }: {
+export default function CollectedNfts({ address, own, showSwitch, quickRemove, manage, skip }: {
   address: string;
   /** The signed-in person is looking at their own wallet. */
   own: boolean;
@@ -127,6 +130,10 @@ export default function CollectedNfts({ address, own, showSwitch, quickRemove }:
   showSwitch?: boolean;
   /** An X on every shown NFT, outside the editor too, to take it off the list in one tap. */
   quickRemove?: boolean;
+  /** My collection: All / Hidden chips on top and a menu on each NFT to hide it or bring it back. */
+  manage?: boolean;
+  /** Leaves these out, as `chainId:tokenId` of Riftn posts (the ones held as fractions). */
+  skip?: Set<string>;
 }) {
   const { t } = useTranslation();
   const q = useCollectedNfts(address);
@@ -135,11 +142,17 @@ export default function CollectedNfts({ address, own, showSwitch, quickRemove }:
   // Stays mounted after the first open so the sheet can play its close.
   const [sheetUsed, setSheetUsed] = useState(false);
 
-  const chainsHeld = useMemo(
-    () => COLLECTED_CHAINS.filter((c) => q.items.some((n) => n.chainId === c)),
-    [q.items],
+  const items = useMemo(
+    () => (skip?.size ? q.items.filter((n) => !n.riftnPost || !skip.has(`${n.chainId}:${n.tokenId}`)) : q.items),
+    [q.items, skip],
   );
-  const storageKey = own && showSwitch ? `wallet-hidden-nfts:${address.toLowerCase()}` : "";
+  const chainsHeld = useMemo(
+    () => COLLECTED_CHAINS.filter((c) => items.some((n) => n.chainId === c)),
+    [items],
+  );
+  const [list, setList] = useState<'all' | 'hidden'>('all');
+  const onHidden = !!manage && list === 'hidden';
+  const storageKey = own && (showSwitch || manage) ? `wallet-hidden-nfts:${address.toLowerCase()}` : "";
   const [editing, setEditing] = useState(false);
   const [visibility, setVisibility] = useState<{ key: string; hidden: string[] } | null>(null);
   useEffect(() => {
@@ -179,9 +192,9 @@ export default function CollectedNfts({ address, own, showSwitch, quickRemove }:
   const pickSort = (next: CollectedSort) => { sortPicked.current = true; setSort(next); };
   const receiveSort = (next: CollectedSort) => { if (!sortPicked.current) setSort(next); };
   const order = canEdit ? sort : 'newest';
-  const sorted = useMemo(() => (order === 'oldest' ? oldestMintedFirst : newestMintedFirst)(q.items), [q.items, order]);
+  const sorted = useMemo(() => (order === 'oldest' ? oldestMintedFirst : newestMintedFirst)(items), [items, order]);
   const selected = chain === 'all' ? sorted : sorted.filter((n) => n.chainId === chain);
-  const shown = editing || !canEdit ? selected : selected.filter(n => !hidden.has(assetId(n)));
+  const shown = editing || !canEdit ? selected : selected.filter(n => hidden.has(assetId(n)) === onHidden);
 
   // Preview is always whole rows: columns x PREVIEW_ROWS, then a row block per "Show more".
   const columns = useGridColumns();
@@ -237,13 +250,19 @@ export default function CollectedNfts({ address, own, showSwitch, quickRemove }:
       {switchRow}
       {canEdit ? <HiddenNftsSync address={address} hidden={visibility.hidden} onRemote={receiveHidden} pushRef={pushHidden} /> : null}
       {canEdit ? <NftSortSync sort={sort} onRemote={receiveSort} /> : null}
-      {canEdit && q.items.length > 0 ? (
+      {manage && canEdit ? (
+        <ChipRow>
+          <MarketChip on={!onHidden} onClick={() => setList('all')}>{t('collected.all', { defaultValue: 'All' })}</MarketChip>
+          <MarketChip on={onHidden} count={items.filter((n) => hidden.has(assetId(n))).length} onClick={() => setList('hidden')}>{t('fractions.ownHidden', { defaultValue: 'Hidden' })}</MarketChip>
+        </ChipRow>
+      ) : null}
+      {canEdit && !manage && items.length > 0 ? (
         <div className="flex items-center justify-between gap-2 px-1 text-sm">
           <span>{t("wallet.title")}</span>
           <KitButton variant="quiet" onClick={() => setEditing(!editing)}>{editing ? t("common.done") : t("common.edit")}</KitButton>
         </div>
       ) : null}
-      {chainsHeld.length > 1 ? (
+      {chainsHeld.length > 1 && !manage ? (
         <GlowTabs
           label={t('collected.chains', { defaultValue: 'Chains' })}
           value={String(chain)}
@@ -254,7 +273,7 @@ export default function CollectedNfts({ address, own, showSwitch, quickRemove }:
           ]}
         />
       ) : null}
-      {editing && canEdit && q.items.length > 1 ? (
+      {editing && canEdit && items.length > 1 ? (
         <PageTabs<CollectedSort>
           size="sm"
           value={sort}
@@ -279,6 +298,11 @@ export default function CollectedNfts({ address, own, showSwitch, quickRemove }:
           title={t('collected.error', { defaultValue: 'Could not read NFTs right now' })}
           action={<KitButton variant="quiet" onClick={() => void q.refetch()}>{t('common.retry', { defaultValue: 'Retry' })}</KitButton>}
         />
+      ) : onHidden && !shown.length && !hasNextPage ? (
+        <div className="rounded-xl border border-white/10 bg-white/5 px-4 py-10 text-center">
+          <p className="text-sm text-zinc-300">{t('fractions.ownNoneHidden', { defaultValue: 'Nothing hidden' })}</p>
+          <p className="mt-1 text-xs text-zinc-400">{t('fractions.noneHiddenNftHint', { defaultValue: 'NFTs you hide from this list wait here. You still own them.' })}</p>
+        </div>
       ) : shown.length === 0 && selected.length > 0 ? null : shown.length === 0 ? (
         <PageEmpty
           icon="nfts"
@@ -306,6 +330,7 @@ export default function CollectedNfts({ address, own, showSwitch, quickRemove }:
               chainId={n.chainId}
               badge={!removable && n.standard === 'erc1155' && n.balance !== '1' ? `×${n.balance}` : null}
               dimmed={off}
+              menuRoom={manage && canEdit}
               onClick={() => editable ? toggle(id) : open(n)}
             />
             {removable ? (
@@ -322,6 +347,26 @@ export default function CollectedNfts({ address, own, showSwitch, quickRemove }:
                   <X className="h-3.5 w-3.5" strokeWidth={2.5} aria-hidden="true" />
                 </span>
               </button>
+            ) : null}
+            {manage && canEdit ? (
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <button
+                    type="button"
+                    data-collected-menu
+                    aria-label={t('fractions.ownMore', { name: label, defaultValue: 'More options for {{name}}' })}
+                    className="absolute bottom-1 right-0 flex h-11 w-9 items-center justify-center text-zinc-300 transition-colors [@media(hover:hover)]:hover:text-white"
+                  >
+                    <MoreVertical className="h-4 w-4" />
+                  </button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                  <DropdownMenuItem onSelect={() => toggle(id)}>
+                    {onHidden ? <Eye className="mr-2 h-4 w-4" /> : <EyeOff className="mr-2 h-4 w-4" />}
+                    {onHidden ? t('fractions.ownShow', { defaultValue: 'Show in list' }) : t('fractions.ownHide', { defaultValue: 'Hide from list' })}
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
             ) : null}
             {editable ? (
               <div className="flex min-h-11 items-center justify-center">

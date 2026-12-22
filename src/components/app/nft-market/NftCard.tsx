@@ -1,3 +1,4 @@
+import { CHAIN_DOT } from '@/lib/market/chain-dot';
 import { TokenAmount } from '@/components/app/DhbAmount';
 import { ppvTokenLabel } from '@/lib/token-label';
 /**
@@ -68,8 +69,6 @@ export function NftArt({ src, fallback, postTokenId, alt, className }: {
 }
 
 const BADGE = { background: 'rgba(0,0,0,0.62)', color: '#fff' } as const;
-// One dot per chain so a mixed grid reads at a glance without a label on every tile.
-const CHAIN_DOT: Record<number, string> = { 56: '#F0B90B', 8453: '#0052FF', 1: '#8A92B2', 4663: '#CCFF00', 137: '#8247E5' };
 
 export function NftCard({
   name,
@@ -84,12 +83,15 @@ export function NftCard({
   index = 0,
   selected,
   dimmed,
+  menuRoom,
   onClick,
 }: {
   /** In the cart (bulk buy). */
   selected?: boolean;
   /** Cannot join the cart (other chain or currency, or your own). */
   dimmed?: boolean;
+  /** Leaves space beside the text for a menu button laid over the card. */
+  menuRoom?: boolean;
   /** Art first, name and price on the image: the market grids. */
   compact?: boolean;
   name: string;
@@ -152,7 +154,7 @@ export function NftCard({
           </div>
         ) : null}
       </div>
-      {compact ? null : <div className="flex min-w-0 flex-col gap-0.5 p-2.5">
+      {compact ? null : <div className={`flex min-w-0 flex-col gap-0.5 p-2.5${menuRoom ? ' pr-9' : ''}`}>
         {collection ? <p className="truncate text-[11px] text-zinc-500">{collection}</p> : null}
         <p className="truncate text-[13.5px] font-semibold text-white">{label}</p>
         {price ? (

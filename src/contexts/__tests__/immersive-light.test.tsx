@@ -7,6 +7,7 @@ import { ThemeFamilyPicker } from '@/components/app/settings/ThemeFamilyPicker';
 import { useThemeToggle } from '@/hooks/use-theme-toggle';
 import { usesRoundProfileAvatar } from '@/lib/theme-light';
 
+vi.mock('@/lib/theme-curtain', () => ({ isSwitchingTheme: () => false, switchBehindCurtain: (_label: string, _ready: unknown, change: () => void) => change() }));
 vi.mock('@/contexts/UserPreferencesContext', () => ({ useSyncedPreference: () => ({ push: vi.fn() }) }));
 vi.mock('@/lib/theme-css', () => ({ loadThemeCss: () => null }));
 vi.mock('@/hooks/use-is-desktop', () => ({ useIsDesktopViewport: () => true }));

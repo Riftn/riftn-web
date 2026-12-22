@@ -11,12 +11,13 @@ import { useTranslation as _useCopy } from 'react-i18next';
 import { useMemo, useState } from 'react';
 import { GlassFilterRow } from '@/components/app/feeds/GlassFilterRow';
 import { useNavigate } from 'react-router-dom';
-import Eye from "@/components/ui/cut-icons/visibility";
 import Radio from "@/components/ui/cut-icons/live";
 
 import ChevronRight from "@/components/ui/cut-icons/next";
 
 import { cn } from '@/lib/utils';
+import { BadgedName } from '@/components/app/BadgedName';
+import { LiveTileBadge, LiveTileStats } from '@/components/app/cards/LiveReel';
 import { StagesCarousel } from '@/components/app/music/StagesCarousel';
 import { TVPreviewCard } from '@/components/app/tv/TVPreviewCard';
 import { SwipeableCarousel } from '@/components/app/SwipeableCarousel';
@@ -111,19 +112,18 @@ function StreamTile({ stream, onClick }: { stream: LiveStream; onClick: () => vo
         {stream.isLive ? (
           <LiveBadge active={stream.liveStatus?.toUpperCase() !== 'PAUSED'} className="absolute left-1.5 top-1.5" />
         ) : stream.replayUrl ? (
-          <span className="absolute left-1.5 top-1.5 rounded-[5px] bg-black/65 px-1.5 py-px text-[10px] font-bold uppercase tracking-wide text-white">{_copy("copy.92d23f5381ea", { defaultValue: "REPLAY" })}</span>
+          <LiveTileBadge isLive={false} className="absolute left-1.5 top-1.5" />
         ) : null}
-        {stream.watching ? (
-          <span className="absolute bottom-1.5 right-1.5 flex items-center gap-1 rounded-[5px] bg-black/60 px-1.5 py-0.5 text-[10px] text-white">
-            <Eye className="h-2.5 w-2.5" /> {stream.watching}
-          </span>
-        ) : null}
+        <span data-on-media className="absolute bottom-1.5 right-1.5 rounded-[5px] bg-black/60 px-1.5 py-0.5">
+          <LiveTileStats stream={stream} className="gap-2 text-[10px] leading-4" />
+        </span>
       </span>
       <span className="mt-1.5 flex gap-1.5">
         <Avatar src={stream.avatar} name={stream.streamer} className="h-[22px] w-[22px] shrink-0" />
         <span className="min-w-0">
           <span className="block truncate text-[13px] font-semibold text-white">{stream.title || _copy("copy.558192c9f69f", { defaultValue: "{{value1}} is live", value1: stream.streamer })}</span>
-          <span className="block truncate text-[11px] text-zinc-400">{stream.streamer} · {stream.game}</span>
+          <BadgedName lookupId={stream.creatorUsername || stream.creatorId || stream.streamer} username={stream.creatorUsername || stream.streamer}
+            wrapperClassName="flex text-[11px]" className="text-zinc-400">{stream.streamer}</BadgedName>
         </span>
       </span>
     </button>

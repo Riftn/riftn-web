@@ -15,6 +15,8 @@ export interface AppTokensConfig {
   bankTopup?: boolean;
   /** Tokens on sale for crypto on the web. */
   cryptoTopup?: boolean;
+  /** The ads balance can be paid from the app balance. */
+  adsTopup?: boolean;
 }
 
 export interface AppTokenPerson {
@@ -175,6 +177,16 @@ export function buyShopItemWithAppTokens(body: {
     body: { ...body, variantId: body.variantId ?? undefined, tokenId: body.tokenId ?? undefined },
     requiresAuth: true,
   });
+}
+
+/**
+ * Add to the ads balance from the app balance: 1,000 tokens = $1. `key` makes a
+ * double tap one payment. `pending` = tokens held, the balance follows shortly.
+ */
+export function topUpAdsWithAppTokens(body: { usd: number; key: string }): Promise<{
+  ok: true; state: 'paid' | 'pending'; usd: number; amount: string; balance: string; already?: boolean;
+}> {
+  return apiCall('/api/app-tokens/ads/topup', { method: 'POST', body, requiresAuth: true });
 }
 
 /** Which of these fractions trades are paid in tokens (public). */

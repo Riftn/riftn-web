@@ -92,10 +92,10 @@ export function BillingTab() {
                 <div className="min-w-0">
                   <p className="text-sm font-medium text-foreground">+{formatUsd(p.usd_value)}</p>
                   <p className="text-xs text-muted-foreground">
-                    {formatCompact(Number(p.dhb_amount))} <DhbCoin /> · {p.chain} · {new Date(p.created_at).toLocaleDateString()}
+                    {formatCompact(Number(p.dhb_amount))} <DhbCoin /> · {p.chain === 'App' ? t('ads.fromApp', 'Riftn balance') : p.chain} · {new Date(p.created_at).toLocaleDateString()}
                   </p>
                 </div>
-                <a
+                {p.chain !== 'App' && <a
                   href={`${EXPLORERS[p.chain] ?? EXPLORERS.Base}${p.tx_hash}`}
                   target="_blank"
                   rel="noopener noreferrer"
@@ -103,7 +103,7 @@ export function BillingTab() {
                   aria-label={t('ads.viewTransaction')}
                 >
                   <ExternalLink className="w-4 h-4" />
-                </a>
+                </a>}
               </div>
             ))}
           </div>

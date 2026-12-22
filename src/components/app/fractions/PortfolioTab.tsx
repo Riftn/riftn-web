@@ -18,8 +18,7 @@ import { Loader2, ImageIcon, HandCoins } from "lucide-react";
 import Wallet from "@/components/ui/cut-icons/wallet";
 
 import X from "@/components/ui/cut-icons/close";
-import ChevronRight from "@/components/ui/cut-icons/next";
-import { ThemedIcon } from "@/components/app/war/WarHudIcon";
+import { PageEmpty } from '@/components/app/page-kit/PageKit';
 
 import { Button } from '@/components/ui/button';
 import { AppState } from '@/components/app/AppState';
@@ -42,11 +41,6 @@ import { SettlementRail } from './SettlementRail';
 import { toast } from 'sonner';
 import dehubCoin from '@/assets/dehub-coin.png';
 
-/**
- * `part`: the Market's Mine tab shows this in pieces. 'owned' is what you hold
- * (and offers on it), 'listed' only your open asks. Both leave the settlement
- * rail to the Mine tab, which keeps it above every piece.
- */
 /**
  * An offer aimed at you is dead once you hold none of that post (you sold or
  * sent them all): close it on the market and drop it from the list. Only a
@@ -75,20 +69,27 @@ function useCloseDeadOffers(wallet: string | null | undefined, received: Fractio
   return closed;
 }
 
-export function PortfolioTab({ part = 'all' }: { part?: 'all' | 'owned' | 'listed' } = {}) {
+/**
+ * The Market shows this in pieces. 'owned' is what you hold (and offers on
+ * it), 'sell' only what you hold, 'listed' only your open asks, 'orders' your
+ * asks and every open offer with the trades still waiting on someone. 'owned'
+ * and 'listed' leave those trades to My collection, which keeps them on top.
+ */
+export function PortfolioTab({ part }: { part: 'owned' | 'sell' | 'listed' | 'orders' }) {
   const { t } = useTranslation();
   const { walletAddress, isAuthenticated } = useAuth();
   const navigate = useNavigate();
   const [selling, setSelling] = useState<PortfolioPosition | null>(null);
   const [sending, setSending] = useState<PortfolioPosition | null>(null);
 
+  const held = part === 'owned' || part === 'sell';
   const {
     data: allPositions = [],
     isLoading,
     isError: positionsFailed,
     isFetching: positionsFetching,
     refetch: refetchPositions,
-  } = useFractionPortfolio(walletAddress, { refreshOnMount: part === 'owned', includeWallet: isAuthenticated && part === 'owned' });
+  } = useFractionPortfolio(walletAddress, { refreshOnMount: held, includeWallet: isAuthenticated && held });
   const { data: listings = [] } = useMyListings(walletAddress);
   const { data: offers } = useMyOffers(walletAddress);
   const cancelListing = useCancelListing();
@@ -105,8 +106,8 @@ export function PortfolioTab({ part = 'all' }: { part?: 'all' | 'owned' | 'liste
   const deletedPosts = wholeDeletedPositions(allPositions);
   const activeListings = listings.filter(l => l.status === 'active');
   const totalHeld = positions.reduce((sum, p) => sum + p.balance, 0);
-  const showOwned = part !== 'listed';
-  const showListed = part !== 'owned';
+  const showListed = part === 'listed' || part === 'orders';
+  const showOffers = part === 'owned' || part === 'orders';
 
   if (!isAuthenticated) {
     return (
@@ -147,26 +148,10 @@ export function PortfolioTab({ part = 'all' }: { part?: 'all' | 'owned' | 'liste
         />
       )}
 
-      {part === 'all' ? <SettlementRail /> : null}
-
-      {/* Every share of post earnings paid for the fractions held here. */}
-      {showOwned && (
-      <button
-        type="button"
-        onClick={() => navigate('/app/fraction-earnings')}
-        className="flex w-full items-center gap-3 rounded-xl border border-white/10 bg-white/5 p-3 text-left motion-safe:transition-transform motion-safe:active:scale-[0.98] [@media(hover:hover)]:hover:border-white/20"
-      >
-        <ThemedIcon icon="fractions" alt="" className="h-7 w-7 shrink-0 object-contain" />
-        <span className="min-w-0 flex-1">
-          <span className="block truncate text-sm font-medium text-white">{t('fractionEarnings.title', { defaultValue: 'Fraction earnings' })}</span>
-          <span className="block truncate text-xs text-white/50">{t('fractionEarnings.portfolioHint', { defaultValue: 'Every share of post earnings paid to you' })}</span>
-        </span>
-        <ChevronRight className="h-4 w-4 shrink-0 text-white/40" />
-      </button>
-      )}
+      {part === 'orders' ? <SettlementRail /> : null}
 
       {/* Holdings */}
-      {showOwned && (
+      {held && (
       <section className="space-y-3">
         <div className="flex items-baseline justify-between">
           <h2 className="text-sm font-medium text-white/60">{t('fractions.yourFractions')}</h2>
@@ -262,12 +247,8 @@ export function PortfolioTab({ part = 'all' }: { part?: 'all' | 'owned' | 'liste
         </section>
       )}
 
-      {/* Mine > Owned: open trades sit under the wallet and earnings rows,
-          right above the offers you've made. */}
-      {part === 'owned' ? <SettlementRail /> : null}
-
       {/* Your bids */}
-      {showOwned && !!offers?.made.length && (
+      {showOffers && !!offers?.made.length && (
         <section className="space-y-3">
           <h2 className="text-sm font-medium text-white/60">{t('fractions.offersYouMade')}</h2>
           <div className="space-y-2">
@@ -311,7 +292,7 @@ export function PortfolioTab({ part = 'all' }: { part?: 'all' | 'owned' | 'liste
       )}
 
       {/* Bids aimed at you */}
-      {showOwned && !!receivedOffers.length && (
+      {showOffers && !!receivedOffers.length && (
         <section className="space-y-3">
           <h2 className="text-sm font-medium text-white/60">{t('fractions.offersForYourFractions')}</h2>
           <div className="space-y-2">
@@ -338,6 +319,10 @@ export function PortfolioTab({ part = 'all' }: { part?: 'all' | 'owned' | 'liste
           </div>
         </section>
       )}
+
+      {part === 'orders' && !activeListings.length && !offers?.made.length && !receivedOffers.length ? (
+        <PageEmpty icon="stores" title={t('nftMarket.noOrders', { defaultValue: 'No open listings or offers' })} />
+      ) : null}
     </div>
   );
 }

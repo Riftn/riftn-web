@@ -1,0 +1,168 @@
+/** Ads Manager with everything on: numbers, a chart and a table per level. */
+import { useMemo, useState, type ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Download } from 'lucide-react';
+import { KitButton, PageEmpty, PageSection } from '@/components/app/page-kit/PageKit';
+import { AbTestCard } from '@/components/app/ads/AbTestCard';
+import { AdsFailed } from '@/components/app/ads/AdsFailed';
+import { AdMoney } from '@/components/app/ads/AdMoney';
+import { AdPicture } from '@/components/app/ads/AdPicture';
+import { AdSegment } from '@/components/app/ads/AdSegment';
+import { AdTrend } from '@/components/app/ads/AdTrend';
+import { targetingLines } from '@/components/app/ads/CampaignDetail';
+import { useAbTestsReady } from '@/hooks/use-ads';
+import { TOKENS_PER_USD, abPair, abState, adTotals, ctrText, perDay, reportCsv, sinceDay, type AdTotals } from '@/lib/ads/manager';
+import { useAdPayWith } from '@/lib/ads/pay-with';
+import { CAMPAIGN_STATUS_LABELS, formatCompact, formatUsd, type AdDailyStat } from '@/lib/ads/povr';
+import type { AdsData } from '@/lib/ads/use-ads-data';
+import './ads-manager.css';
+
+export type AdsLevel = 'campaigns' | 'sets' | 'ads' | 'tests';
+type Metric = 'spend' | 'views' | 'clicks';
+type Range = '7' | '30' | 'all';
+
+const metricOf: Record<Metric, (row: AdDailyStat) => number> = {
+  spend: (row) => Number(row.spend_usd), views: (row) => row.impressions, clicks: (row) => row.clicks,
+};
+
+function download(name: string, text: string) {
+  const url = URL.createObjectURL(new Blob([`\ufeff${text}`], { type: 'text/csv;charset=utf-8' }));
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = name;
+  link.click();
+  URL.revokeObjectURL(url);
+}
+
+export function AdsAdvanced({ level, data, onOpen, onNew }: { level: AdsLevel; data: AdsData; onOpen: (id: string) => void; onNew: () => void }) {
+  const { t, i18n } = useTranslation();
+  const [payWith, setPayWith] = useAdPayWith();
+  const [range, setRange] = useState<Range>('7');
+  const [metric, setMetric] = useState<Metric>('views');
+  const abReady = useAbTestsReady();
+  const { campaigns, creatives, stats } = data;
+
+  const shown = useMemo(() => {
+    const from = range === 'all' ? '' : sinceDay(Number(range));
+    return stats.filter((row) => row.day >= from);
+  }, [stats, range]);
+  const days = useMemo(() => {
+    if (range !== 'all') return Number(range);
+    const first = stats.reduce((day, row) => (row.day < day ? row.day : day), sinceDay(7));
+    return Math.max(7, Math.round((Date.parse(sinceDay(1)) - Date.parse(first)) / 86_400_000) + 1);
+  }, [stats, range]);
+  const tests = campaigns.flatMap((campaign) => {
+    const pair = abPair(creatives.filter((creative) => creative.campaign_id === campaign.id));
+    return pair ? [{ campaign, pair }] : [];
+  });
+
+  if (data.isLoading) return <PageSection className="h-60 animate-pulse"><span className="sr-only">{t('ads.loading')}</span></PageSection>;
+  if (data.failed) return <AdsFailed retry={data.retry} />;
+  if (!campaigns.length) {
+    return <PageEmpty icon="ads" title={t('ads.noCampaigns')} action={<KitButton onClick={onNew}>{t('ads.newCampaign')}</KitButton>} />;
+  }
+
+  if (level === 'tests') {
+    if (!abReady || !tests.length) {
+      return <PageEmpty icon="ads" title={t('ads.noTests', 'No A/B tests yet')} body={abReady ? t('ads.noTestsBody', 'Add a second ad to a campaign, then turn its test on here.') : t('ads.testsSoon', 'A/B tests open shortly.')} />;
+    }
+    return (
+      <>
+        {tests.map(({ campaign, pair }) => {
+          const rows = shown.filter((row) => row.campaign_id === campaign.id);
+          const views = (id: string) => perDay(rows.filter((row) => row.creative_id === id), days, metricOf.views);
+          const other = views(pair[1].id);
+          return (
+            <PageSection key={campaign.id}>
+              <AbTestCard showName campaign={campaign} creatives={pair} stats={stats.filter((row) => row.campaign_id === campaign.id)} />
+              {abState(campaign, pair).step !== 'off' && (
+                <div className="mt-4">
+                  <AdTrend name={t('ads.versionA', 'Version A')} otherName={t('ads.versionB', 'Version B')} points={views(pair[0].id).map((point, index) => ({ ...point, other: other[index].value }))} />
+                  <p className="ads-muted text-white">{t('ads.trendKey', 'Views each day. Version A is solid, Version B is dashed.')}</p>
+                </div>
+              )}
+            </PageSection>
+          );
+        })}
+      </>
+    );
+  }
+
+  const totals = adTotals(shown);
+  const tokens = payWith === 'tokens';
+  const money = (usd: number) => (tokens ? formatCompact(Math.round(usd * TOKENS_PER_USD)) : formatUsd(usd));
+  const names: Record<Metric, string> = { spend: t('ads.spentTile', 'Spent'), views: t('ads.viewsTile', 'Views'), clicks: t('ads.clicks') };
+  const tiles: [Metric, ReactNode][] = [['spend', <AdMoney key="spend" usd={totals.spend} />], ['views', formatCompact(totals.views)], ['clicks', formatCompact(totals.clicks)]];
+  const date = (value: string) => new Date(value).toLocaleDateString(i18n.language, { day: 'numeric', month: 'short' });
+  const numbers = (sum: AdTotals) => (
+    <>
+      <td><AdMoney usd={sum.spend} /></td>
+      <td>{formatCompact(sum.views)}</td>
+      <td>{ctrText(sum)}</td>
+    </>
+  );
+  const heads = level === 'sets' ? [t('ads.whoSees', 'Who sees it'), t('ads.dailyCap', 'Daily cap'), t('ads.schedule', 'Schedule')]
+    : [names.spend, names.views, t('ads.ctr', 'CTR')];
+
+  return (
+    <>
+      <div className="ads-between">
+        <AdSegment<Range> value={range} onChange={setRange} label={t('ads.period', 'Period')} options={[
+          { id: '7', label: t('ads.range7', '7 days') }, { id: '30', label: t('ads.range30', '30 days') }, { id: 'all', label: t('ads.rangeAll', 'All') },
+        ]} />
+        <AdSegment value={payWith} onChange={setPayWith} label={t('ads.showIn', 'Show amounts in')} options={[{ id: 'tokens', label: t('ads.tokensWord', 'Tokens') }, { id: 'usd', label: '$' }]} />
+      </div>
+      <div className="ads-tiles">
+        {tiles.map(([id, value]) => (
+          <button key={id} type="button" aria-pressed={metric === id} onClick={() => setMetric(id)}>
+            <span className="ads-muted">{names[id]}</span>
+            <b>{value}</b>
+          </button>
+        ))}
+      </div>
+      <PageSection>
+        <AdTrend name={names[metric]} points={perDay(shown, days, metricOf[metric])} format={metric === 'spend' ? money : formatCompact} />
+      </PageSection>
+      <PageSection flush className="ads-table-box">
+        <table className="ads-table text-white">
+          <thead><tr><th>{level === 'ads' ? t('ads.adWord', 'Ad') : t('ads.campaignWord', 'Campaign')}</th>{heads.map((head) => <th key={head}>{head}</th>)}</tr></thead>
+          <tbody>
+            {level === 'ads' ? creatives.map((creative) => {
+              const campaign = campaigns.find((row) => row.id === creative.campaign_id);
+              return (
+                <tr key={creative.id}>
+                  <th scope="row">
+                    <button type="button" className="ads-card-top" onClick={() => onOpen(creative.campaign_id)}>
+                      <AdPicture creative={creative} />
+                      <span className="min-w-0"><span className="ads-cut ads-strong">{creative.headline}</span><span className="ads-muted ads-cut">{campaign?.name}</span></span>
+                    </button>
+                  </th>
+                  {numbers(adTotals(shown.filter((row) => row.creative_id === creative.id)))}
+                </tr>
+              );
+            }) : campaigns.map((campaign) => (
+              <tr key={campaign.id}>
+                <th scope="row">
+                  <button type="button" onClick={() => onOpen(campaign.id)}>
+                    <span className="ads-cut ads-strong">{campaign.name}</span>
+                    <span className="ads-muted ads-cut">{CAMPAIGN_STATUS_LABELS[campaign.status]}{campaign.ab_test && ` · ${t('ads.abTest', 'A/B test')}`}</span>
+                  </button>
+                </th>
+                {level === 'campaigns' ? numbers(adTotals(shown.filter((row) => row.campaign_id === campaign.id))) : (
+                  <>
+                    <td className="ads-wrap">{targetingLines(t, campaign.targeting || {}).join(', ') || t('ads.everyone', 'Everyone')}</td>
+                    <td><AdMoney usd={campaign.daily_budget_usd} /><span className="ads-muted block">{t('ads.perPerson', { defaultValue: '{{amount}} a day each', amount: campaign.frequency_cap })}</span></td>
+                    <td className="ads-wrap">{date(campaign.start_at)}{campaign.end_at && ` - ${date(campaign.end_at)}`}</td>
+                  </>
+                )}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </PageSection>
+      <div className="ads-inset"><KitButton variant="quiet" disabled={!shown.length} onClick={() => download(`riftn-ads-${sinceDay(1)}.csv`, reportCsv(campaigns, creatives, shown))}>
+        <Download className="size-4" aria-hidden />{t('ads.downloadReport', 'Download report')}
+      </KitButton></div>
+    </>
+  );
+}
