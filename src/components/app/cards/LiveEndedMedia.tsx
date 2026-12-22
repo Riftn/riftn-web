@@ -6,7 +6,9 @@
  * - If a cover/thumbnail image exists, it's shown as the frame with a small
  *   "Live ended" badge so viewers can tell it was a past live — not an empty,
  *   still-loading, or currently-live card.
- * - If there's no cover (or it fails to load), it falls back to a "staticy TV
+ * - If there's no cover (or it fails to load), the live's own drawn banner
+ *   stands in (`live`), with the same badge.
+ * - With neither, it falls back to a "staticy TV
  *   screen" of animated snow with a centered "Live ended" chip.
  *
  * Fully self-contained: the static texture is an inline feTurbulence SVG data
@@ -15,6 +17,8 @@
  */
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation as _useCopy } from 'react-i18next';
+import type { CoverVariant } from '@/components/app/covers/GeneratedCover';
+import { EntityCover } from '@/components/app/covers/EntityCover';
 import Radio from "@/components/ui/cut-icons/live";
 
 import { cn } from '@/lib/utils';
@@ -51,7 +55,13 @@ interface LiveEndedMediaProps {
    * coming. `ready` never reaches here — the card plays it instead.
    */
   replay?: ReplayPhase;
+  /** The live this is, so one without a picture gets its own drawn banner instead of the TV snow. */
+  live?: LiveCoverSource;
+  /** "art" on a tall page that writes the title itself. */
+  coverVariant?: CoverVariant;
 }
+
+export interface LiveCoverSource { id?: string | null; title?: string | null; host?: string | null }
 
 
 /** Animated TV-snow screen shown when there's no usable cover image. */
@@ -112,6 +122,8 @@ export function LiveEndedMedia({
   rounded = 'rounded-lg',
   hideBadge = false,
   replay,
+  live,
+  coverVariant,
 }: LiveEndedMediaProps) {
   const { t: _copy } = _useCopy();
   const replayLabel = useReplayLabel(replay);
@@ -120,13 +132,14 @@ export function LiveEndedMedia({
   const [imgFailed, setImgFailed] = useState(false);
   useEffect(() => setImgFailed(false), [thumbnail]);
 
-  const showCover = !!thumbnail && !imgFailed;
+  const showImage = !!thumbnail && !imgFailed;
+  const showCover = showImage || !!live;
 
   return (
     <div data-media-scrim={showCover || undefined} data-replay-phase={replay} className={cn('absolute inset-0 overflow-hidden bg-black', rounded, className)}>
       {showCover ? (
         <>
-          <img
+          {showImage ? <img
             /* Straight off the API as a raw CDN path. LiveCard transforms the
                still-live branch but handed this one the untransformed original,
                and most live cards in a feed are past broadcasts — so the ended
@@ -138,7 +151,13 @@ export function LiveEndedMedia({
             decoding="async"
             draggable={false}
             onError={() => setImgFailed(true)}
-          />
+          /> : (
+            <EntityCover
+              kind="live"
+              source={{ id: live?.id, title: live?.title, facts: [['host', live?.host ? `@${live.host.replace(/^@/, '')}` : null]] }}
+              variant={coverVariant}
+            />
+          )}
           {/* Subtle scrim so the badge always reads over bright covers */}
           <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent" />
           {/* "Live ended" badge — top-left, so a past live is never mistaken

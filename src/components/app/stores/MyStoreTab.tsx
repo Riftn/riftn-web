@@ -1,5 +1,6 @@
 import { StoreImport } from "./StoreImport";
 import { useTranslation as _useCopy } from 'react-i18next';
+import { EntityCover } from '@/components/app/covers/EntityCover';
 import { tokenLabel } from '@/lib/token-label';
 /**
  * My Store Tab
@@ -134,15 +135,15 @@ export function MyStoreTab({ createListingOpen = false, onCreateListingClose, cr
   return (
     <div className="space-y-4">
       {/* Store header with avatar + info + edit */}
-      <div data-keep-dark={activeStore?.banner_url ? true : undefined} className={`relative rounded-xl overflow-hidden border border-white/[0.12] ${activeStore?.banner_url ? 'bg-zinc-950' : ''}`}>
+      <div data-keep-dark className="relative rounded-xl overflow-hidden border border-white/[0.12] bg-zinc-950">
         {/* Full banner background */}
         <div className="absolute inset-0">
           {activeStore?.banner_url ? (
             <img src={activeStore.banner_url} className="w-full h-full object-cover" alt="" />
           ) : (
-            <div className="w-full h-full bg-gradient-to-br from-white/5 to-white/[0.02]" />
+            <EntityCover kind="store" source={{ id: activeStore?.id, title: activeStore?.name }} variant="scene" />
           )}
-          <div className="absolute inset-0 bg-black/65" />
+          <div className={`absolute inset-0 ${activeStore?.banner_url ? 'bg-black/65' : 'bg-black/30'}`} />
         </div>
 
         {/* Content on top */}

@@ -1,3 +1,4 @@
+import type { CoverVariant } from '@/components/app/covers/GeneratedCover';
 import { LiveDot } from '@/components/app/live/LiveDot';
 import { useTranslation as _useCopy } from 'react-i18next';
 /**
@@ -37,7 +38,7 @@ import { startOnKeyframe } from '@/lib/live/keyframe-start';
 import { useFeedPlaybackAllowed, useLivePlaybackAllowed, visualActivity } from '@/lib/visual-activity';
 import { useLocation } from 'react-router-dom';
 import type Hls from 'hls.js';
-import { LiveEndedMedia } from './LiveEndedMedia';
+import { LiveEndedMedia, type LiveCoverSource } from './LiveEndedMedia';
 import { LiveBufferRing } from '../live/LiveBufferRing';
 import {
   liveSourceFromHlsUrl,
@@ -83,6 +84,9 @@ interface LiveFeedPreviewProps {
   /** Poster frame, shown until the first video frame lands. */
   thumbnail?: string;
   className?: string;
+  /** The live's title and host, for the banner drawn when it has no cover. */
+  live?: Pick<LiveCoverSource, 'title' | 'host'>;
+  coverVariant?: CoverVariant;
   /** Chip shown when there is nothing playable. */
   fallbackLabel?: string;
   /**
@@ -130,7 +134,7 @@ function mayPlayNow(el: HTMLVideoElement, muted: boolean): boolean {
   return visualActivity.isFeedPlaybackAllowed() || isVideoInPictureInPicture(el) || (!muted && visualActivity.isLivePlaybackAllowed());
 }
 
-export function LiveFeedPreview({ eager = false, urls, thumbnail, className, fallbackLabel, muted = true, controlsVisible = false, onToggleMute, streamId, streamStatus, creatorId, isOwner, selfReaction, onViewerCount, audienceHandoff, onAspectChange, onEnded }: LiveFeedPreviewProps) {
+export function LiveFeedPreview({ eager = false, urls, thumbnail, live, coverVariant, className, fallbackLabel, muted = true, controlsVisible = false, onToggleMute, streamId, streamStatus, creatorId, isOwner, selfReaction, onViewerCount, audienceHandoff, onAspectChange, onEnded }: LiveFeedPreviewProps) {
   const { t: _copy } = _useCopy();
   const { pathname } = useLocation();
   const videoRef = useRef<HTMLVideoElement | null>(null);
@@ -516,7 +520,8 @@ export function LiveFeedPreview({ eager = false, urls, thumbnail, className, fal
     };
   }, [transport, src, visible, postOpen, failed, selfHosted, bigEvent, broadcastEnded, broadcastPaused]);
 
-  if (broadcastEnded) return <LiveEndedMedia thumbnail={thumbnail} />;
+  const liveCover = live && { id: streamId, ...live };
+  if (broadcastEnded) return <LiveEndedMedia thumbnail={thumbnail} live={liveCover} coverVariant={coverVariant} />;
 
   const liveBadge = !broadcastPaused && (
     <span data-on-media className="pointer-events-none absolute left-2 top-2 z-10 inline-flex items-center gap-1.5 rounded-full border border-white/30 bg-black/80 px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-white">
@@ -528,7 +533,7 @@ export function LiveFeedPreview({ eager = false, urls, thumbnail, className, fal
   if (!src) {
     return (
       <div className="absolute inset-0">
-        <LiveEndedMedia thumbnail={thumbnail} label={fallbackLabel} />
+        <LiveEndedMedia thumbnail={thumbnail} label={fallbackLabel} live={liveCover} coverVariant={coverVariant} hideBadge={!!liveCover && !broadcastPaused} />
         {liveBadge}
       </div>
     );
@@ -552,7 +557,7 @@ export function LiveFeedPreview({ eager = false, urls, thumbnail, className, fal
              as the connection takes to open, and permanently when autoplay is
              refused. The static screen says what the card is instead, and is
              replaced by the first frame. */
-          <LiveEndedMedia label={fallbackLabel} />
+          <LiveEndedMedia label={fallbackLabel} live={liveCover} coverVariant={coverVariant} hideBadge={!!liveCover} />
         ))}
       <video
         ref={videoRef}

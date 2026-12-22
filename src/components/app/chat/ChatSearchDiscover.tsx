@@ -2,6 +2,7 @@ import { useTranslation as _useCopy } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
 import { ChevronRight } from 'lucide-react';
+import { EntityRowCover } from '@/components/app/covers/EntityCover';
 import { supabase } from '@/integrations/supabase/client';
 import type { Community } from '@/hooks/use-communities';
 import type { DeHubUser } from '@/lib/api/dehub';
@@ -144,13 +145,13 @@ export function ChatSearchDiscover({ query, users, usersLoading, onMessageUser, 
                     onClick={() => navigate(`/app/communities/${c.slug}?tab=chat`)}
                     className={`${GLASS} relative flex h-[104px] flex-col justify-between overflow-hidden p-3 text-left transition-colors hover:bg-white/[0.08]`}
                   >
-                    {c.banner_url && (
+                    {c.banner_url ? (
                       <span
                         aria-hidden
                         className="pointer-events-none absolute inset-0 bg-cover bg-center opacity-35"
                         style={{ backgroundImage: `url(${storageImage(c.banner_url, deviceWidth(240))})` }}
                       />
-                    )}
+                    ) : <EntityRowCover kind="community" id={c.id} title={c.name} />}
                     <span aria-hidden className="pointer-events-none absolute inset-0 bg-gradient-to-b from-transparent to-black/80" />
                     <span className="relative h-7 w-7 overflow-hidden rounded-avatar bg-zinc-800 shadow-[inset_0_0_0_1px_rgba(255,255,255,0.18)]">
                       {c.avatar_url

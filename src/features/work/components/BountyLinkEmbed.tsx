@@ -1,3 +1,4 @@
+import { EntityCover } from '@/components/app/covers/EntityCover';
 import { tokenLabel } from '@/lib/token-label';
 /**
  * Bounty Link Embed
@@ -46,8 +47,21 @@ export function BountyLinkEmbed({ jobKey, path, fallback = null }: BountyLinkEmb
       data-no-navigate
       className="w-full mt-2 rounded-xl bg-white/[0.04] border border-white/[0.08] hover:bg-white/[0.07] transition-colors text-left overflow-hidden"
     >
-      {job.cover_image_url && (
+      {job.cover_image_url ? (
         <img src={job.cover_image_url} alt="" loading="lazy" className="w-full aspect-video object-contain bg-black/20" />
+      ) : (
+        <div className="aspect-video w-full">
+          <EntityCover
+            kind="bounty"
+            tag={t('profile.gridCard.bounty', { defaultValue: 'Bounty' })}
+            source={{
+              id: job.id,
+              title: job.title,
+              type: job.job_type,
+              kicker: `${budget.toLocaleString(undefined, { maximumFractionDigits: 2 })} ${job.currency === 'DHB' ? tokenLabel() : job.currency}`,
+            }}
+          />
+        </div>
       )}
       <div className="flex items-start gap-3 p-4">
       <div className="w-12 h-12 rounded-lg bg-white/[0.06] flex items-center justify-center flex-shrink-0 overflow-visible">

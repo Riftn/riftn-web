@@ -4,6 +4,7 @@ import { brandCard, bytesToUri, loadAssets, loadCdnImage, renderPng, shareBadgeA
 import { YEAR_CARD_VERSION, pickYearPictures, renderYearCardSvg, yearCardData, yearThumbsSvg, yearWordsSvg } from './year-share-card.js';
 
 const PAGE = 'public, max-age=300, s-maxage=1800';
+const FRESH = 30 * 60_000;
 const picture = (url, width, height) => loadCdnImage(url, { limit: 3_000_000, timeout: 5000, resize: { width, height, fit: 'cover', format: 'jpeg', quality: 84 } });
 
 /** The account's own posts, read signed out: whatever a stranger cannot see never reaches the card. */
@@ -36,8 +37,20 @@ export async function handleYearShareImage(request, env, ctx, handle, year, fetc
   const headers = { 'Access-Control-Allow-Origin': '*', 'X-Content-Type-Options': 'nosniff', 'X-Robots-Tag': 'noindex', 'Cache-Control': 'no-store' };
   if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: { ...headers, 'Access-Control-Allow-Methods': 'GET, HEAD, OPTIONS' } });
   if (!['GET', 'HEAD'].includes(request.method)) return new Response(null, { status: 405, headers });
+  const cache = typeof caches !== 'undefined' ? caches.default : undefined;
+  const latest = new Request(`https://riftn.com/_og/year/${YEAR_CARD_VERSION}/${encodeURIComponent(handle.toLowerCase())}/${year}.png?latest=1`);
+  const answer = (stored) => {
+    const hit = new Response(request.method === 'HEAD' ? null : stored.body, stored);
+    hit.headers.set('Cache-Control', PAGE);
+    return hit;
+  };
+  // A link preview gives up after a few seconds, so a card drawn in the last half hour goes out before anything is looked up.
+  const last = await cache?.match(latest).catch(() => null);
+  if (last && Date.now() - Number(last.headers.get('X-DeHub-Drawn')) < FRESH) return answer(last);
   try {
-    const account = await fetchAccount(handle);
+    const account = await fetchAccount(handle) || await fetchAccount(handle);
+    // A lookup that fails must not swap someone's card for the brand's. The stored one lasts six hours at most.
+    if (!account && last) return answer(last);
     // A slow post list must not cost the person their card: their own picture fills the digits.
     let complete = true;
     const [posts, tokenPrice] = await Promise.all([
@@ -46,16 +59,6 @@ export async function handleYearShareImage(request, env, ctx, handle, year, fetc
     ]);
     const data = yearCardData(account, posts, year, tokenPrice?.prices?.DHB);
     if (!data || data.handle.toLowerCase() !== handle.toLowerCase()) return brandCard(request, env, headers, 'unavailable');
-    const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(JSON.stringify({ revision: 1, data })));
-    const fingerprint = Array.from(new Uint8Array(hash), (b) => b.toString(16).padStart(2, '0')).join('');
-    const key = new Request(`https://riftn.com/_og/year/${YEAR_CARD_VERSION}/${encodeURIComponent(data.handle)}/${year}.png?data=${fingerprint}`);
-    const cache = typeof caches !== 'undefined' ? caches.default : undefined;
-    const cached = complete ? await cache?.match(key) : null;
-    if (cached) {
-      const hit = new Response(request.method === 'HEAD' ? null : cached.body, cached);
-      hit.headers.set('Cache-Control', PAGE);
-      return hit;
-    }
     const [, [font, mark, bold], avatar, badge, loaded] = await Promise.all([
       resvgReady(), loadAssets(env), picture(data.avatar, 1000, 1000),
       data.badge ? shareBadgeAsset(env, data.badge) : null,
@@ -67,20 +70,21 @@ export async function handleYearShareImage(request, env, ctx, handle, year, fetc
     const png = renderPng(renderYearCardSvg(data, {
       logo: bytesToUri(mark, 'image/png'), avatar, badge, pictures, wordsEnd: badge ? wordsEnd(yearWordsSvg(data), fonts) : 0,
     }), fonts);
-    const cacheable = complete && (!data.avatar || !!avatar) && candidates.length === data.pictures.length;
+    const cacheable = complete && (!data.avatar || !!avatar) && (pictures.length > 0 || candidates.length === data.pictures.length);
     const response = new Response(png, { headers: {
       ...headers, 'Content-Type': 'image/png', 'Cache-Control': cacheable ? PAGE : 'public, max-age=60',
-      'ETag': `"year-${YEAR_CARD_VERSION}-${fingerprint}"`, 'X-DeHub-Share-Card': `year-${YEAR_CARD_VERSION}`,
+      'X-DeHub-Drawn': String(Date.now()), 'X-DeHub-Share-Card': `year-${YEAR_CARD_VERSION}`,
       'X-DeHub-Year-Pictures': pictures.length ? 'posts' : avatar ? 'avatar' : 'none',
     } });
     if (cache && cacheable) {
       const stored = new Response(response.clone().body, response);
-      stored.headers.set('Cache-Control', 'public, max-age=604800, immutable');
-      ctx.waitUntil(cache.put(key, stored).catch(() => {}));
+      stored.headers.set('Cache-Control', 'public, max-age=21600');
+      ctx.waitUntil(cache.put(latest, stored).catch(() => {}));
     }
     return request.method === 'HEAD' ? new Response(null, response) : response;
   } catch (error) {
     console.error('[Year share image]', error);
+    if (last) return answer(last);
     try { return await brandCard(request, env, headers, 'error'); }
     catch { return new Response('Share image temporarily unavailable', { status: 503, headers: { ...headers, 'Retry-After': '30' } }); }
   }

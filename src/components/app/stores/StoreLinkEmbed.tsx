@@ -1,3 +1,4 @@
+import { EntityRowCover } from '@/components/app/covers/EntityCover';
 import { tokenLabel } from '@/lib/token-label';
 /**
  * Store / Listing Link Embeds
@@ -114,7 +115,7 @@ function StoreEmbed({ storeId, fallback }: { storeId: string; fallback?: ReactNo
       data-no-navigate
       className="w-full flex items-center gap-3 p-3 mt-2 rounded-xl bg-white/[0.04] border border-white/[0.08] hover:bg-white/[0.07] transition-colors text-left relative overflow-hidden"
     >
-      {store.banner_url && (
+      {store.banner_url ? (
         <div
           className="absolute inset-0 pointer-events-none"
           style={{
@@ -126,7 +127,7 @@ function StoreEmbed({ storeId, fallback }: { storeId: string; fallback?: ReactNo
             WebkitMaskImage: 'linear-gradient(to right, transparent 30%, black 70%)',
           }}
         />
-      )}
+      ) : <EntityRowCover kind="store" id={store.id} title={store.name} />}
       <div className="w-12 h-12 rounded-lg bg-white/[0.06] flex items-center justify-center overflow-hidden flex-shrink-0">
         {store.avatar_url ? (
           <img src={storageImage(store.avatar_url, deviceWidth(48))} alt="" className="w-full h-full object-cover" loading="lazy" decoding="async" />

@@ -214,6 +214,7 @@ export function LiveCard({ stream }: LiveCardProps) {
               urls={[stream.playbackUrl, ...(stream.playbackUrls || [])]}
               thumbnail={stream.thumbnail ? cdnImage(stream.thumbnail, { width: 720 }) : undefined}
               fallbackLabel={t('feed.live')}
+              live={{ title: stream.title, host: stream.creatorUsername }}
               audienceHandoff={previewHandoff}
             />
           </Suspense>
@@ -234,9 +235,10 @@ export function LiveCard({ stream }: LiveCardProps) {
           />
         ) : (
           /* Ended live (or a live post missing its cover): show the cover image
-             if there is one, otherwise a staticy TV screen — never an empty box. */
+             if there is one, otherwise its drawn banner — never an empty box. */
           <LiveEndedMedia
             thumbnail={stream.thumbnail}
+            live={{ id: stream.streamId, title: stream.title, host: stream.creatorUsername }}
             label={stream.replayUrl
               ? (stream.replayTruncated ? _copy("copy.7874ebc95c83", { defaultValue: "PARTIAL REPLAY" }) : _copy("copy.92d23f5381ea", { defaultValue: "REPLAY" }))
               : undefined}

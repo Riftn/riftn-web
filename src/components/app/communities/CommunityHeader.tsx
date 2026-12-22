@@ -1,3 +1,4 @@
+import { EntityCover } from '@/components/app/covers/EntityCover';
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
 import { holderGateOf } from '@/hooks/use-holder-gate';
 import { HolderGateChip } from './HolderGateChip';
@@ -79,62 +80,51 @@ export function CommunityHeader({ community, canEdit, onOpenAbout }: CommunityHe
 
   return (
     <div data-community-card className="relative p-4">
-      {/* Hero: the banner when there is one. Without one, a soft glow made from
-          the community photo itself, so every page gets colour, not a grey box. */}
-      {hasBanner ? (
-        <div
-          data-community-banner
-          className="h-28 rounded-xl bg-white/[0.04] overflow-hidden relative group"
-          onClick={canEdit ? () => bannerInputRef.current?.click() : undefined}
-          style={canEdit ? { cursor: 'pointer' } : undefined}
-        >
-          <img src={storageImage(community.banner_url, deviceWidth(isMdUp() ? 680 : 430))} alt="" className="w-full h-full object-cover" fetchPriority="high" />
-          {canEdit && (
-            <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-              <Camera className="w-6 h-6 text-white" />
-            </div>
-          )}
-          {canEdit && uploading !== 'banner' && (
-            <button
-              type="button"
-              data-community-banner-remove
-              onClick={e => { e.stopPropagation(); void handleMediaRemove('banner'); }}
-              aria-label={t('common.remove', { defaultValue: 'Remove' })}
-              title={t('common.remove', { defaultValue: 'Remove' })}
-              className="absolute top-2 right-2 z-10 w-7 h-7 rounded-full bg-black/70 border border-white/20 flex items-center justify-center text-white sm:opacity-0 sm:group-hover:opacity-100 focus-visible:opacity-100 transition-opacity"
-            >
-              <X className="w-3.5 h-3.5" />
-            </button>
-          )}
-          {uploading === 'banner' && (
-            <div className="absolute inset-0 bg-black/60 flex items-center justify-center">
-              <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
-            </div>
-          )}
-        </div>
-      ) : (
-        <div data-community-aura className="h-20 relative">
-          <div aria-hidden className="pointer-events-none absolute -inset-x-3 -top-3 h-72 overflow-hidden [mask-image:radial-gradient(ellipse_60%_55%_at_50%_35%,black_40%,transparent_100%)]">
-            {avatarSrc ? (
-              <img src={avatarSrc} alt="" className="absolute left-1/2 top-6 w-72 h-72 -translate-x-1/2 object-cover rounded-full blur-3xl opacity-60 scale-150 saturate-150" />
-            ) : (
-              <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_40%,rgba(255,255,255,0.10),transparent_65%)]" />
-            )}
+      {/* Hero: the uploaded banner, or the one drawn for this community. */}
+      <div
+        data-community-banner
+        className="h-28 rounded-xl bg-white/[0.04] overflow-hidden relative group"
+        onClick={canEdit ? () => bannerInputRef.current?.click() : undefined}
+        style={canEdit ? { cursor: 'pointer' } : undefined}
+      >
+        {hasBanner
+          ? <img src={storageImage(community.banner_url, deviceWidth(isMdUp() ? 680 : 430))} alt="" className="w-full h-full object-cover" fetchPriority="high" />
+          : <EntityCover kind="community" source={{ id: community.id, title: community.name }} variant="scene" />}
+        {canEdit && (
+          <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+            <Camera className="w-6 h-6 text-white" />
           </div>
-          {canEdit && (
-            <button
-              type="button"
-              onClick={() => bannerInputRef.current?.click()}
-              className="absolute right-0 top-0 inline-flex items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-xs text-zinc-300 bg-black/40 border border-white/15 hover:text-white hover:bg-black/60 transition-colors"
-            >
-              {uploading === 'banner'
-                ? <div className="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                : <Camera className="w-3.5 h-3.5" />}
-              {t('communities.addBanner', { defaultValue: 'Add banner' })}
-            </button>
-          )}
-        </div>
-      )}
+        )}
+        {hasBanner && canEdit && uploading !== 'banner' && (
+          <button
+            type="button"
+            data-community-banner-remove
+            onClick={e => { e.stopPropagation(); void handleMediaRemove('banner'); }}
+            aria-label={t('common.remove', { defaultValue: 'Remove' })}
+            title={t('common.remove', { defaultValue: 'Remove' })}
+            className="absolute top-2 right-2 z-10 w-7 h-7 rounded-full bg-black/70 border border-white/20 flex items-center justify-center text-white sm:opacity-0 sm:group-hover:opacity-100 focus-visible:opacity-100 transition-opacity"
+          >
+            <X className="w-3.5 h-3.5" />
+          </button>
+        )}
+        {!hasBanner && canEdit && (
+          <button
+            type="button"
+            onClick={e => { e.stopPropagation(); bannerInputRef.current?.click(); }}
+            className="absolute right-2 top-2 z-10 inline-flex items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-xs text-white bg-black/40 border border-white/15 hover:text-white hover:bg-black/60 transition-colors"
+          >
+            {uploading === 'banner'
+              ? <div className="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin" />
+              : <Camera className="w-3.5 h-3.5" />}
+            {t('communities.addBanner', { defaultValue: 'Add banner' })}
+          </button>
+        )}
+        {uploading === 'banner' && (
+          <div className="absolute inset-0 bg-black/60 flex items-center justify-center">
+            <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
+          </div>
+        )}
+      </div>
       {canEdit && (
         <input
           ref={bannerInputRef}
@@ -150,7 +140,7 @@ export function CommunityHeader({ community, canEdit, onOpenAbout }: CommunityHe
       )}
 
       {/* Centered identity: photo, name, chips, description, members, actions */}
-      <div className={`relative z-10 flex flex-col items-start px-1 text-left ${hasBanner ? '-mt-9' : '-mt-12'}`}>
+      <div className="relative z-10 -mt-9 flex flex-col items-start px-1 text-left">
         <div
           className="w-[72px] h-[72px] rounded-avatar bg-black border-[3px] border-black flex items-center justify-center overflow-hidden flex-shrink-0 relative group"
           onClick={canEdit ? () => avatarInputRef.current?.click() : undefined}
