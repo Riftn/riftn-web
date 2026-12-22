@@ -145,6 +145,7 @@ import { getVideoPreferences, getPlaybackRateFor, setPlaybackRate as vpSetPlayba
 import { VideoVolumeControl } from '@/components/app/video/VideoVolumeControl';
 import { videoPlaybackManager } from '@/lib/video-playback-manager';
 import { createWheelPager } from '@/lib/wheel-pager';
+import { swallowReleaseClick } from '@/lib/swallow-release-click';
 import { swipeStep } from '@/lib/swipe-step';
 import { commitsDismiss } from '@/lib/video-hold-gestures';
 import { useAnyOverlayOpen } from '@/lib/overlay-open';
@@ -2627,6 +2628,7 @@ export function ShortsViewer({ dedicatedShorts, onBrowse, scrollerHeader, onFeed
           timer: window.setTimeout(() => {
             feedPress.current = null;
             holdOwnsGesture.current = true;
+            swallowReleaseClick();
             overlaySwipeStartX.current = overlaySwipeStartY.current = null;
             if (isLiveSlide) onFeedMenu();
             else setShareSheetOpen(true);

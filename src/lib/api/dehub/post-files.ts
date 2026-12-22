@@ -45,6 +45,21 @@ export const postFilesApi = {
   download: (tokenId: string) => call<{ url: string; name: string; size: number; mime: string }>(`${tokenId}/download`, { method: 'POST', requiresAuth: true }),
 };
 
+/**
+ * Whether the server can take a file on a post yet. A server without the
+ * feature answers "Cannot GET ..."; one with it answers about the post, even
+ * if only to say there is none. Any other trouble counts as not yet.
+ */
+export async function postFilesReady(): Promise<boolean> {
+  try {
+    await postFilesApi.state('0');
+    return true;
+  } catch (err) {
+    const { httpStatus, message } = err as Error & { httpStatus?: number };
+    return !!httpStatus && httpStatus < 500 && httpStatus !== 429 && !/^cannot get\b/i.test(message);
+  }
+}
+
 export const postFileKey = (tokenId: string, viewer?: string | null) => ['post-file', tokenId, viewer?.toLowerCase() ?? 'guest'] as const;
 
 /** Asks for a fresh link and hands it to the browser, which saves the file. */

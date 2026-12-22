@@ -17,6 +17,7 @@
  * stream would break all three. Instead a pointer that travels more than
  * `MOVE_SLOP_PX` stops being a tap and is left entirely to those layers.
  */
+import { swallowReleaseClick } from '@/lib/swallow-release-click';
 import { useCallback, useEffect, useRef } from 'react';
 import { isInTapReactionCenter } from '@/lib/tap-reaction-center';
 import {
@@ -219,6 +220,7 @@ export function useTapGestures({
             tapTimer.current = null;
           }
           taps.current = 0;
+          swallowReleaseClick();
           emitOpenReactions(id);
         }, SPEED_HOLD_MS);
       }
@@ -247,6 +249,7 @@ export function useTapGestures({
           tapTimer.current = null;
         }
         taps.current = 0;
+        swallowReleaseClick();
         emitOpenReactions(id);
       }, LONG_PRESS_MS);
     },
