@@ -64,7 +64,7 @@ vi.mock('@/components/app/feeds/FeedSwallowMotion', () => ({ FeedSwallowMotion: 
 vi.mock('@/hooks/use-wallet-profiles', () => ({ useWalletProfiles: () => ({}) }));
 vi.mock('@/hooks/use-feature-requests', () => ({
   useFeatureRequests: () => ({}), useShippedFeatures: () => ({}), useInProgressFeatures: () => ({}),
-  useNotFeasibleFeatures: () => ({}), useFeatureRequest: () => ({}), useUserVotes: () => ({}),
+  useNotFeasibleFeatures: () => ({}), useOptionFeatures: () => ({}), useFeatureRequest: () => ({}), useUserVotes: () => ({}),
   useVoteFeatureRequest: () => ({}), useFeatureCounts: () => ({}), useSubmitFeatureRequest: () => ({}), usePrivateFeatureRequests: () => ({}), useFeatureRequestsByIds: () => ({}),
 }));
 

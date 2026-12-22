@@ -64,6 +64,7 @@ const destinations: Destination[] = [
   { layout: 'list', parent: '/app/wallet', paths: ['/superpowers'] },
   { layout: 'list', parent: '/app', paths: ['/jobs', '/build', '/dao', '/work', '/notifications'] },
   { layout: 'list', parent: '/app', paths: ['/docs', '/download'], standalone: true },
+  { layout: 'list', parent: '/jobs', paths: ['/jobs/post', '/careers/:slug'] },
   { layout: 'list', parent: '/build', paths: ['/feedback'] },
   { layout: 'list', parent: '/profile', paths: ['/migrate-youtube'] },
   { layout: 'list', parent: '/communities', paths: ['/moderation'] },

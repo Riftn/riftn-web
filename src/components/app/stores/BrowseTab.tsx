@@ -3,7 +3,8 @@ import { useSurfaceDraft } from '@/hooks/use-surface-draft';
 /**
  * Browse Tab
  * ===========
- * Public marketplace grid with category filters, search, sort, and price range.
+ * The shop front: a banner of new products, a row of stores, then every
+ * product with category filters, search, sort and price range.
  */
 
 import { useState, useMemo } from 'react';
@@ -15,8 +16,9 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { LiquidGlassBubble } from '@/components/ui/liquid-glass-bubble';
+import { PageTabs } from '@/components/app/page-kit/PageKit';
 import { useBrowseListings } from '@/hooks/use-stores';
+import { StoreFront } from './StoreFront';
 import { StoreListingCard } from './StoreListingCard';
 import { ListingDetailDrawer } from './ListingDetailDrawer';
 import { ThemedIcon } from '@/components/app/war/WarHudIcon';
@@ -84,12 +86,15 @@ export function BrowseTab() {
     setSort('newest');
   };
 
+  // The banner and the row of stores belong to the shop front, not to a search.
+  const front = category === 'all' && !search.trim() && !hasActiveFilters;
+
   const priceLabel = hasPriceFilter
     ? `$${minPrice || '0'}${maxPrice ? ` – $${maxPrice}` : '+'}`
     : null;
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-5 text-white">
       <PageSearch path="/stores">
       <div className="relative">
         <ThemedIcon icon="search" alt="" className="absolute left-2.5 top-1/2 -translate-y-1/2 w-5 h-5 object-contain opacity-60 z-10" />
@@ -103,46 +108,20 @@ export function BrowseTab() {
       </div>
 
       </PageSearch>
-      {/* Category chips + filter button */}
-      <div className="flex gap-2 overflow-x-auto pb-1 no-scrollbar items-center">
-        {CATEGORIES.map(c => (
-          <LiquidGlassBubble
-            key={c.value}
-            shimmer
-            noBorder
-            onClick={() => setCategory(c.value)}
-            className={`cursor-pointer flex-shrink-0 [&>div]:!rounded-xl [&>div]:!h-full [&>div]:!flex [&>div]:!items-center [&>div]:!justify-center [&>div]:before:!rounded-xl [&>div]:after:!rounded-xl ${
-              category === c.value ? '[&>div]:!ring-1 [&>div]:!ring-inset [&>div]:!ring-white/60' : 'opacity-60'
-            }`}
-            style={{ height: '32px', width: 'auto' }}
-          >
-            <span className="text-white text-xs font-medium px-3 whitespace-nowrap">
-              {t(c.labelKey)}
-            </span>
-          </LiquidGlassBubble>
-        ))}
+      {front && <StoreFront listings={listings} onOpen={setSelectedListing} />}
+
+      <div className="flex items-center gap-2">
+        <div className="min-w-0 flex-1">
+          <PageTabs value={category} onChange={setCategory} tabs={CATEGORIES.map(c => ({ id: c.value, label: t(c.labelKey) }))} />
+        </div>
 
         {/* Filter/Sort button */}
         <Popover open={filterOpen} onOpenChange={setFilterOpen}>
           <PopoverTrigger asChild>
-            <div className="flex-shrink-0">
-              <LiquidGlassBubble
-                shimmer
-                noBorder
-                onClick={() => setFilterOpen(!filterOpen)}
-                className={`cursor-pointer [&>div]:!rounded-xl [&>div]:!h-full [&>div]:!flex [&>div]:!items-center [&>div]:!justify-center [&>div]:before:!rounded-xl [&>div]:after:!rounded-xl ${
-                  hasActiveFilters ? '[&>div]:!ring-1 [&>div]:!ring-inset [&>div]:!ring-white/60' : 'opacity-60'
-                }`}
-                style={{ height: '32px', width: 'auto' }}
-              >
-                <span className="flex items-center gap-1.5 text-white text-xs font-medium px-3 whitespace-nowrap">
-                  <SlidersHorizontal className="w-3.5 h-3.5" />
-                  {hasActiveFilters && (
-                    <span className="w-1.5 h-1.5 rounded-full bg-primary" />
-                  )}
-                </span>
-              </LiquidGlassBubble>
-            </div>
+            <button type="button" data-kit-button="quiet" className="relative shrink-0 !px-3" aria-label={t('stores.sortBy')}>
+              <SlidersHorizontal className="h-4 w-4" />
+              {hasActiveFilters && <span className="absolute end-1.5 top-1.5 h-1.5 w-1.5 rounded-full bg-current" />}
+            </button>
           </PopoverTrigger>
           <PopoverContent className="w-72 bg-black/80 backdrop-blur-2xl border-white/10 p-4 space-y-4" align="end">
             {/* Sort */}
@@ -252,11 +231,11 @@ export function BrowseTab() {
 
       {/* Grid */}
       {isLoading ? (
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
+        <div className="store-grid">
           {Array.from({ length: 8 }).map((_, i) => (
-            <div data-skeleton-group key={i} className="rounded-xl border border-white/10 bg-white/5 animate-pulse">
-              <div className="aspect-square bg-white/5" />
-              <div className="p-3 space-y-2">
+            <div data-skeleton-group key={i} className="animate-pulse">
+              <div className="aspect-square rounded-xl bg-white/5" />
+              <div className="space-y-2 px-0.5 pt-2">
                 <div className="h-3 bg-white/10 rounded w-3/4" />
                 <div className="h-3 bg-white/10 rounded w-1/2" />
               </div>
@@ -269,7 +248,7 @@ export function BrowseTab() {
           {hasPriceFilter ? t('stores.emptyPriceRange') : t('stores.emptyNoListings')}
         </div>
       ) : (
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
+        <div className="store-grid">
           {filteredListings.map((listing: any) => (
             <StoreListingCard
               key={listing.id}

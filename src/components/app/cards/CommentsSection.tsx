@@ -3199,6 +3199,31 @@ function CommentsSectionForAccount({ tokenId, onClose, initialTab, onSelectionCh
   // showing the header and a spinner only to remove them a moment later moved
   // everything under the post up and down on every open.
   const showTipWall = !searchQuery.trim();
+  // Who the reply goes to: the first line of the field itself, so the target
+  // and the text read as one box.
+  const replyTag = replyTo && (
+    <div
+      data-comment-reply-tag
+      className={cn(
+        "flex items-center gap-1.5 min-w-0",
+        isRecording ? "mb-2 px-1" : "col-span-2 row-start-1 pt-2",
+        !isRecording && !isMobile && "ps-2"
+      )}
+    >
+      <Reply className="w-3.5 h-3.5 shrink-0 text-zinc-400" />
+      <span className="min-w-0 truncate text-xs text-zinc-400">
+        {t('features.replyingTo', { name: `@${replyTo.username}` })}
+      </span>
+      <button
+        type="button"
+        onClick={handleClearReply}
+        className="ms-auto -my-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-zinc-400 hover:text-white transition-colors"
+        aria-label={t('comments.cancelReply')}
+      >
+        <X className="w-3.5 h-3.5" />
+      </button>
+    </div>
+  );
   const isLoadingReplies = isLoading || (!error && filteredGroupedComments.length === 0
     && tipWallCards.length === 0 && (isPlaceholderData || (showTipWall && isTipWallLoading)));
   const knownEmpty = (stageCount ?? knownCount) === 0;
@@ -3426,7 +3451,7 @@ function CommentsSectionForAccount({ tokenId, onClose, initialTab, onSelectionCh
       <div data-comments-list className={`relative flex-1 min-h-0 ${!isMobile && activeTab === 'search' ? 'max-h-[272px]' : ''}`}>
         {/* Replies Tab */}
         {activeTab === 'replies' && (
-          <div ref={repliesScroller} className={page ? "pb-2" : "absolute inset-0 overflow-y-auto pt-2 pb-2"}>
+          <div ref={repliesScroller} className={page ? "pb-2" : "absolute inset-0 overflow-y-auto pt-2 pb-2 [&:has(>[data-app-state])]:flex flex-col [&>[data-app-state]]:my-auto [&>[data-app-state]]:shrink-0"}>
             {isLoadingReplies ? (
               hideEmptyInline ? null : (
                 // The shape of the thread while it arrives, not a spinner.
@@ -3476,7 +3501,7 @@ function CommentsSectionForAccount({ tokenId, onClose, initialTab, onSelectionCh
 
         {/* Quotes Tab (#13) */}
         {activeTab === 'quotes' && (
-          <div className={page ? "pb-2" : "absolute inset-0 overflow-y-auto pt-2 pb-2"}>
+          <div className={page ? "pb-2" : "absolute inset-0 overflow-y-auto pt-2 pb-2 [&:has(>[data-app-state])]:flex flex-col [&>[data-app-state]]:my-auto [&>[data-app-state]]:shrink-0"}>
             {isLoadingQuotes ? (
               <div className="flex items-center justify-center py-8">
                 <Loader2 className="w-5 h-5 text-zinc-500 animate-spin" />
@@ -3539,7 +3564,7 @@ function CommentsSectionForAccount({ tokenId, onClose, initialTab, onSelectionCh
 
         {/* Reposts Tab */}
         {activeTab === 'reposts' && (
-          <div className={page ? "pb-2" : "absolute inset-0 overflow-y-auto pt-2 pb-2"}>
+          <div className={page ? "pb-2" : "absolute inset-0 overflow-y-auto pt-2 pb-2 [&:has(>[data-app-state])]:flex flex-col [&>[data-app-state]]:my-auto [&>[data-app-state]]:shrink-0"}>
             {isLoadingReposters ? (
               <div className="flex items-center justify-center py-8">
                 <Loader2 className="w-5 h-5 text-zinc-500 animate-spin" />
@@ -3620,7 +3645,7 @@ function CommentsSectionForAccount({ tokenId, onClose, initialTab, onSelectionCh
 
         {/* Search Tab */}
         {activeTab === 'search' && (
-          <div className={page ? "pb-2" : "absolute inset-0 overflow-y-auto pt-2 pb-2"}>
+          <div className={page ? "pb-2" : "absolute inset-0 overflow-y-auto pt-2 pb-2 [&:has(>[data-app-state])]:flex flex-col [&>[data-app-state]]:my-auto [&>[data-app-state]]:shrink-0"}>
             {isLoading ? (
               <div className="flex items-center justify-center py-8">
                 <Loader2 className="w-5 h-5 text-zinc-500 animate-spin" />
@@ -3712,33 +3737,8 @@ function CommentsSectionForAccount({ tokenId, onClose, initialTab, onSelectionCh
               <p className="text-xs text-zinc-300">{t('conversation.commonGround.banner')}</p>
             </div>
           )}
-          {/* Reply indicator */}
-          {replyTo && (
-            <div
-              data-comment-reply-tag
-              className={cn(
-                // Solid, not glass: it sits inside the frosted reply bar, where its own
-                // blur can't reach the page, so the post read straight through it.
-                "flex items-center gap-1.5 px-3 bg-[var(--float-solid)] border border-white/[0.12] rounded-xl",
-                isMobile ? "mb-1 py-1.5" : "mb-2 py-2"
-              )}
-            >
-              <Reply className="w-3.5 h-3.5 text-zinc-400" />
-              <span className={cn(
-                "text-xs text-zinc-400",
-                isMobile && "truncate max-w-[70%]"
-              )}>
-                {t('features.replyingTo', { name: `@${replyTo.username}` })}
-              </span>
-              <button
-                onClick={handleClearReply}
-                className="ml-auto text-zinc-500 hover:text-white transition-colors"
-                aria-label={t('comments.cancelReply')}
-              >
-                <X className="w-3.5 h-3.5" />
-              </button>
-            </div>
-          )}
+          {/* The recorder replaces the field, so the target shows above it. */}
+          {isRecording && replyTag}
 
           {/* Voice note review: hear it back, scrub it, or bin it before posting. */}
           {voiceNote && (
@@ -3898,13 +3898,14 @@ function CommentsSectionForAccount({ tokenId, onClose, initialTab, onSelectionCh
                   composerExpanded
                     // Text on top across the full width, then one row: tools
                     // on the left, AI and Post on the right, all the same height.
-                    ? "grid grid-cols-[minmax(0,1fr)_auto] grid-rows-[auto_auto] gap-x-2 items-center px-3 pb-2"
+                    ? "grid grid-cols-[minmax(0,1fr)_auto] gap-x-2 items-center px-3 pb-2"
                     : "flex items-center flex-row px-3 pr-1 gap-1.5",
                   isMobile
                     ? "bg-zinc-800/80 border-zinc-700"
                     : "bg-white/[0.08] border-white/[0.12]",
                   composerExpanded ? "min-h-0" : "min-h-0 h-10"
                 )}>
+                {replyTag}
                 <textarea
                   ref={inputRef}
                   data-vaul-no-drag
@@ -3935,7 +3936,7 @@ function CommentsSectionForAccount({ tokenId, onClose, initialTab, onSelectionCh
                   className={cn(
                     "bg-transparent text-white text-sm resize-none focus:outline-none placeholder:text-zinc-500 w-full min-w-0",
                     composerExpanded
-                      ? cn("col-span-2 shrink-0 pt-2.5 pb-1 pr-1 leading-5", isMobile ? "max-h-[114px] text-[15px] transition-[height] duration-200 ease-out" : "min-h-[44px] max-h-[180px]")
+                      ? cn("col-span-2 shrink-0 pb-1 pr-1 leading-5", replyTo ? "row-start-2 pt-1" : "row-start-1 pt-2.5", isMobile ? "max-h-[114px] text-[15px] transition-[height] duration-200 ease-out" : cn("ps-2 max-h-[180px]", replyTo ? "min-h-[28px]" : "min-h-[44px]"))
                       : "flex-1 self-center h-5 min-h-5 py-0 leading-5 overflow-hidden whitespace-nowrap text-ellipsis pr-0"
                   )}
                   rows={1}
@@ -3984,7 +3985,7 @@ function CommentsSectionForAccount({ tokenId, onClose, initialTab, onSelectionCh
                 <div className={cn(
                   "flex items-center gap-1.5",
                   composerExpanded
-                    ? cn("col-start-1 row-start-2 min-w-0 shrink-0 justify-start pt-1", isMobile && "animate-in fade-in-0 slide-in-from-top-1 duration-200")
+                    ? cn("col-start-1 min-w-0 shrink-0 justify-start pt-1", replyTo ? "row-start-3" : "row-start-2", isMobile && "animate-in fade-in-0 slide-in-from-top-1 duration-200")
                     : "shrink-0 ml-1.5"
                 )}>
                   {isMobile ? (
@@ -4138,7 +4139,7 @@ function CommentsSectionForAccount({ tokenId, onClose, initialTab, onSelectionCh
                     </button>
                   </FadeSlot>
                 </div>
-                <div data-comment-actions className={cn("shrink-0 flex items-center", composerExpanded ? cn("col-start-2 row-start-2 flex-row gap-1.5 pt-1", isMobile && "animate-in fade-in-0 slide-in-from-top-1 duration-200") : "ml-1.5")}>
+                <div data-comment-actions className={cn("shrink-0 flex items-center", composerExpanded ? cn("col-start-2 flex-row gap-1.5 pt-1", replyTo ? "row-start-3" : "row-start-2", isMobile && "animate-in fade-in-0 slide-in-from-top-1 duration-200") : "ml-1.5")}>
                   <FadeSlot show={isMobile && composerExpanded} gap={0} gapSide="right">
                     <button
                       type="button"

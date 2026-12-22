@@ -22,6 +22,8 @@ export function RequestStatusRow({
   earlyAccessUntil,
   isPoster = false,
   shippedModel,
+  awaitingPick = false,
+  onPick,
 }: {
   status: FeatureStatus;
   note: string;
@@ -31,6 +33,9 @@ export function RequestStatusRow({
   isPoster?: boolean;
   /** Model that built it, shown on Shipped rows beside a brain icon. */
   shippedModel?: string | null;
+  /** One of the options in the replies still has to be chosen. */
+  awaitingPick?: boolean;
+  onPick?: () => void;
 }) {
   const { t } = useTranslation();
   const earlyHours = status === 'shipped' || status === 'completed' ? earlyAccessHoursLeft(earlyAccessUntil) : null;
@@ -48,6 +53,12 @@ export function RequestStatusRow({
             <Brain className="rq-model-icon" aria-hidden strokeWidth={2.2} />
             {model}
           </span>
+        )}
+        {awaitingPick && (
+          <button type="button" className="rq-pick" data-awaiting-pick onClick={onPick}>
+            <i className="rq-pick-dot" aria-hidden />
+            {isPoster ? t('features.waitingForPick') : t('features.pickAnOption')}
+          </button>
         )}
         {status === 'declined' && (
           <span className="rq-flat-status">

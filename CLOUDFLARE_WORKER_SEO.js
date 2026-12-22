@@ -4263,6 +4263,72 @@ async function sharedItemPreview(section, url) {
   return null;
 }
 
+/** A Careers read from the API: the result, null when there is no such company, undefined when it could not be read. */
+async function careersRead(path) {
+  try {
+    const res = await fetch(`${DEHUB_API}/careers${path}`, { signal: AbortSignal.timeout(5000) });
+    if (res.status === 404) {
+      const body = await res.json().catch(() => null);
+      return body?.code === 'NOT_FOUND' ? null : undefined;
+    }
+    if (!res.ok) return undefined;
+    return (await res.json())?.result;
+  } catch {
+    return undefined;
+  }
+}
+
+/** Every company page with open jobs, linked from /jobs so crawlers can reach it. */
+export function careersListHtml(companies) {
+  const items = (Array.isArray(companies) ? companies : []).slice(0, 200).map((c) =>
+    `<li><a href="${APP_URL}/careers/${encodeURIComponent(c.slug)}">Careers at ${escHtml(truncate(c.name, 60))}</a>, open roles: ${Number(c.openRoles) || 0}</li>`);
+  return `<h2>Companies hiring on Riftn</h2>
+<p>Every company here confirmed a work email on its own domain. Apply with your Riftn account, interview on Riftn video, and never pay to apply.</p>
+<ul><li><a href="${APP_URL}/careers/riftn">Careers at Riftn</a></li>${items.join('')}</ul>`;
+}
+
+/** riftn.com/careers/<company>: the company and its open jobs. */
+export function buildCompanyCareersHtml(company) {
+  const canonicalUrl = `${APP_URL}/careers/${company.slug}`;
+  const name = truncate(company.name, 60);
+  const jobs = Array.isArray(company.jobs) ? company.jobs : [];
+  const description = jobs.length
+    ? `Open jobs at ${name}: ${jobs.slice(0, 5).map((j) => j.title).join(', ')}. Apply with your Riftn account and interview on Riftn video.`
+    : `Careers at ${name} on Riftn. No open jobs right now.`;
+  const list = jobs.map((j) => `<h2>${escHtml(j.title)}</h2>
+<p>${escHtml([j.location, j.workplace === 'onsite' ? 'On site' : j.workplace, String(j.employment || '').replace('_', ' '), j.salary].filter(Boolean).join(', '))}</p>
+<p>${escHtml(truncate(j.description, 1200))}</p>`).join('\n');
+  return entityHtml({
+    canonicalUrl,
+    title: `Careers at ${name} | Riftn`,
+    description,
+    image: shareImage('jobs'),
+    noindex: !jobs.length,
+    heading: `Careers at ${name}`,
+    breadcrumb: `<a href="${APP_URL}">Riftn</a> › <a href="${APP_URL}/jobs">Careers</a>`,
+    bodyHtml: `<p>${escHtml(name)}, email confirmed at ${escHtml(company.domain || '')}.</p>
+${list}`,
+    jsonLd: {
+      '@context': 'https://schema.org',
+      '@type': 'CollectionPage',
+      name: `Careers at ${name}`,
+      url: canonicalUrl,
+      description,
+      about: { '@type': 'Organization', name, ...(company.domain ? { url: `https://${company.domain}` } : {}) },
+      isPartOf: { '@type': 'WebSite', name: 'Riftn', url: APP_URL },
+    },
+  });
+}
+
+/** Riftn's own roles, which live in the app rather than in the jobs list. */
+const RIFTN_CAREERS = {
+  name: 'Riftn', slug: 'riftn', domain: 'riftn.com',
+  jobs: [
+    { title: 'Business Development Managers', workplace: 'remote', employment: 'full_time', description: 'Drive our partnerships: find and secure the companies, sponsors and integrations that fit Riftn. Negotiable salary plus commission, flexible hours, fully remote.' },
+    { title: 'Brand Ambassador', workplace: 'remote', employment: 'contract', description: 'Be the face and voice of Riftn in your community, online and at events. Negotiable monthly pay, flexible hours, fully remote.' },
+  ],
+};
+
 function buildStoreHtml(store) {
   const canonicalUrl = `${APP_URL}/stores/${store.id}`;
   const name = store.name || 'Store';
@@ -9495,6 +9561,10 @@ async function handleRequest(request, env, ctx) {
         'tv_channels_verified?is_active=eq.true&select=name,country&order=name&limit=3000',
       )));
     }
+    // Company pages hang off /jobs, so its bot HTML links to each of them.
+    if (sectionKey === 'jobs') {
+      html = injectBeforeCta(html, careersListHtml(await careersRead('/companies')));
+    }
     // Same for the music page: the latest tracks, from the same feed the
     // app's music lane reads.
     if (sectionKey === 'music') {
@@ -9511,6 +9581,18 @@ async function handleRequest(request, env, ctx) {
       headers: MARKETING_PAGES[sectionKey].noindex
         ? { ...blogHeaders, 'X-Robots-Tag': 'noindex, follow' }
         : blogHeaders,
+    }));
+  }
+
+  // A company's own job page, from the API.
+  const careersMatch = cleanPath.match(/^\/(?:app\/)?careers\/([a-z0-9-]{1,80})$/i);
+  if (careersMatch) {
+    const slug = careersMatch[1].toLowerCase();
+    const company = slug === 'riftn' ? RIFTN_CAREERS : await careersRead(`/companies/${encodeURIComponent(slug)}`);
+    if (!company) return entityMiss(company);
+    return guard(new Response(buildCompanyCareersHtml(company), {
+      status: 200,
+      headers: company.jobs?.length ? blogHeaders : { ...blogHeaders, 'X-Robots-Tag': 'noindex, follow' },
     }));
   }
 

@@ -13,6 +13,7 @@ import dehubCoin from '@/assets/dehub-coin.png';
 import { ThemedIcon } from '@/components/app/war/WarHudIcon';
 import { podProviderLabel } from '@/lib/pod-providers';
 import { fromPrice, readVariants } from '@/lib/store-variants';
+import './store-front.css';
 
 interface StoreListingCardProps {
   listing: any;
@@ -34,47 +35,40 @@ export const StoreListingCard = memo(function StoreListingCard({ listing, onClic
   const priceDhb = dhbPrice > 0 ? priceUsd / dhbPrice : 0;
 
   return (
-    <button
-      onClick={onClick}
-      className="w-full text-left rounded-xl border border-white/10 bg-white/5 backdrop-blur-sm overflow-hidden hover:border-white/20 transition-colors group"
-    >
-      {/* Image */}
-      <div className="aspect-square bg-white/5 relative overflow-hidden">
+    <button type="button" onClick={onClick} className="store-tile text-white">
+      <div className="store-tile-photo">
         {firstImage && firstImage !== failedImage ? (
-          <img src={firstImage} alt={listing.title} className="w-full h-full object-cover rounded-lg group-hover:scale-105 transition-transform duration-300" loading="lazy" onError={() => setFailedImage(firstImage)} />
+          <img src={firstImage} alt={listing.title} loading="lazy" onError={() => setFailedImage(firstImage)} />
         ) : (
-          <div className="w-full h-full flex items-center justify-center text-muted-foreground">
-            <ThemedIcon icon="images" alt="" className="w-14 h-14 object-contain opacity-70" />
+          <div className="flex h-full w-full items-center justify-center">
+            <ThemedIcon icon="stores" alt="" className="h-14 w-14 object-contain opacity-80" />
           </div>
         )}
         {listing.is_digital && (
-          <span className="absolute top-2 left-2 text-[10px] font-semibold bg-primary/80 text-primary-foreground px-1.5 py-0.5 rounded">{t('stores.digital')}</span>
+          <span data-keep-dark className="absolute start-2 top-2 rounded-md bg-black/70 px-1.5 py-0.5 text-[11px] font-semibold text-white">{t('stores.digital')}</span>
         )}
         {listing.external_url && (
-          <span data-keep-dark className="absolute top-2 right-2 text-[10px] font-semibold bg-black/70 text-white px-1.5 py-0.5 rounded">
+          <span data-keep-dark className="absolute end-2 top-2 rounded-md bg-black/70 px-1.5 py-0.5 text-[11px] font-semibold text-white">
             {podProviderLabel(listing.pod_provider) ?? t('stores.podBadge')}
           </span>
         )}
         {listing.stock_quantity === 0 && (
-          <div data-keep-dark className="absolute inset-0 bg-black/60 flex items-center justify-center">
-            <span className="text-xs font-bold text-white/80">{t('stores.soldOut')}</span>
+          <div data-keep-dark className="absolute inset-0 flex items-center justify-center bg-black/60">
+            <span className="text-xs font-bold text-white">{t('stores.soldOut')}</span>
           </div>
         )}
       </div>
-
-      {/* Info */}
-      <div className="p-3 space-y-0.5">
-        <h3 className="text-sm font-medium text-white truncate">{listing.title}</h3>
-        <p className="text-xs text-zinc-400 truncate">{storeName}</p>
-        <p className="text-sm font-semibold text-white flex items-center gap-1">
-          {lowest != null && <span className="text-xs font-medium text-zinc-400">{t('stores.fromPrice', { defaultValue: 'From' })}</span>}
+      <div className="store-tile-words">
+        <h3 className="store-tile-name">{listing.title}</h3>
+        <p className="store-tile-price">
+          {lowest != null && <span className="font-medium opacity-80">{t('stores.fromPrice', { defaultValue: 'From' })}</span>}
           {dhbPrice > 0 ? (
-            <><img src={dehubCoin} alt={tokenLabel()} className="w-4 h-4" />{Math.ceil(priceDhb).toLocaleString()}</>
+            <><img src={dehubCoin} alt={tokenLabel()} className="h-4 w-4" />{Math.ceil(priceDhb).toLocaleString()}<span className="font-medium opacity-80">{usdLabel}</span></>
           ) : (
             usdLabel
           )}
         </p>
-        {dhbPrice > 0 && <p className="text-[10px] text-zinc-500">{usdLabel}</p>}
+        <p className="store-tile-muted">{storeName}</p>
       </div>
     </button>
   );

@@ -34,6 +34,19 @@ export const fetchEditions = (tokenIds: (string | number)[]) =>
     params: { tokenIds: [...new Set(tokenIds.map(String))].slice(0, 100).join(',') },
   });
 
+export interface DeletedPost {
+  tokenId: number;
+  chainId: number;
+  name?: string | null;
+  imageUrl?: string | null;
+  imageUrls?: string[] | null;
+  postType?: string | null;
+}
+
+/** Your deleted posts that still have minted fractions. */
+export const fetchDeletedPosts = () =>
+  apiCall<{ items: DeletedPost[] }>('/api/collect/deleted-posts', { requiresAuth: true });
+
 export interface UnlockableFile {
   id: string;
   name: string;

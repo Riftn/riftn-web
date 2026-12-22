@@ -19,7 +19,7 @@ vi.mock('@/lib/api/dehub/feed', () => ({
 }));
 vi.mock('@/lib/api/dehub/notifications', () => ({ getNotifications: mock.notifications }));
 vi.mock('@/lib/market/collected', () => ({ fetchCollected: mock.collected }));
-vi.mock('@/lib/api/dehub/collect', () => ({ fetchEditions: mock.editions }));
+vi.mock('@/lib/api/dehub/collect', () => ({ fetchEditions: mock.editions, fetchDeletedPosts: async () => null }));
 vi.mock('@/lib/api/token-holders', () => ({
   DEHUB_CONTRACTS: { 8453: '0xcollection' },
   getFractionBalances: async () => null,
