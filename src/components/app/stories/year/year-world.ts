@@ -8,8 +8,8 @@ const SOLID = '#%@&8B$WM0Q';
 export const MONO = "'JetBrains Mono', Manrope, ui-monospace, monospace";
 
 export type Box = [x: number, y: number, w: number, h: number];
-/** What a page marks over its world. Drawn in page units; the engine keeps one spot per character. */
-export interface Marks { paint: (ctx: CanvasRenderingContext2D) => void; pics?: Box[] }
+/** What a page marks over its world, in page units. `foot` is where a picture as wide as the page crumbles away. */
+export interface Marks { paint: (ctx: CanvasRenderingContext2D) => void; foot?: number }
 
 const rgb = (hex: string) => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255) as [number, number, number];
 
@@ -55,11 +55,15 @@ export class YearWorld {
   private cell = [1, 1];
   private grid = [1, 1];
   private dpr = 1;
-  private pics: Box[] = [];
+  private foot = 0;
+  /** Marks keep their own edges, so words stay sharp whatever size the characters are. */
+  private sharp = 1;
   /** Where the scene goes dark, as heights: gone below the first, whole from the second, dark again from the third to the fourth. */
   shade: [number, number, number, number] = [0.11, 0.46, 1.1, 1.2];
-  /** How far the scene is moved from the middle, right and up, in the scene's own measure. */
-  aside: [number, number] = [0, 0];
+  /** The spot of the scene that is held, and where on the page it is held: both 0 in the middle, 1 across a phone, y up. */
+  hold: { spot: [number, number]; at: [number, number] } = { spot: [0, 0], at: [0, 0] };
+  /** Blocks of text the scene goes quiet behind, in page units. */
+  quiet: Box[] = [];
 
   /** Null where the browser cannot draw it; the page then shows its plain words. */
   static make(): YearWorld | null {
@@ -74,13 +78,13 @@ export class YearWorld {
     const gl = this.canvas.getContext('webgl2', { alpha: false, antialias: false, depth: false, preserveDrawingBuffer: true, powerPreference: 'low-power' });
     if (!gl) throw new Error('No WebGL2');
     this.gl = gl;
-    this.marks = document.createElement('canvas').getContext('2d', { willReadFrequently: true })!;
+    this.marks = document.createElement('canvas').getContext('2d')!;
     this.type = compile(gl, TYPE_SHADER);
     gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
     gl.enableVertexAttribArray(0);
     gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
-    this.textures = [gl.LINEAR, gl.NEAREST, gl.NEAREST].map((filter, unit) => {
+    this.textures = [gl.LINEAR, gl.LINEAR, gl.NEAREST].map((filter, unit) => {
       const texture = gl.createTexture()!;
       gl.activeTexture(gl.TEXTURE0 + unit);
       gl.bindTexture(gl.TEXTURE_2D, texture);
@@ -111,8 +115,8 @@ export class YearWorld {
     if (this.canvas.width !== w || this.canvas.height !== h) Object.assign(this.canvas, { width: w, height: h });
     this.cell = [Math.max(3, Math.round(cell * dpr)), Math.max(5, Math.round(cell * dpr * 1.7))];
     this.grid = [Math.ceil(w / this.cell[0]), Math.ceil(h / this.cell[1])];
-    this.marks.canvas.width = this.grid[0];
-    this.marks.canvas.height = this.grid[1];
+    this.sharp = Math.min(1, Math.sqrt(1.6e6 / (w * h)));
+    Object.assign(this.marks.canvas, { width: Math.ceil(w * this.sharp), height: Math.ceil(h * this.sharp) });
     gl.activeTexture(gl.TEXTURE0);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, this.grid[0], this.grid[1], 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
     this.sheet();
@@ -137,19 +141,19 @@ export class YearWorld {
   }
 
   mark(marks: Marks | null) {
-    const { gl, marks: ctx, cell: [cw, ch], grid, dpr } = this;
+    const { gl, marks: ctx, dpr, sharp } = this;
     ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.clearRect(0, 0, grid[0], grid[1]);
-    ctx.scale(dpr / cw, dpr / ch);
+    ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
+    ctx.scale(dpr * sharp, dpr * sharp);
     ctx.imageSmoothingQuality = 'high';
     marks?.paint(ctx);
-    this.pics = (marks?.pics ?? []).slice(0, 3).map(([x, y, w, h]) => [(x * dpr) / cw, (y * dpr) / ch, ((x + w) * dpr) / cw, ((y + h) * dpr) / ch]);
+    this.foot = (marks?.foot ?? 0) * dpr;
     gl.activeTexture(gl.TEXTURE1);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, ctx.canvas);
   }
 
-  /** `time` runs one unit every eight seconds; `reveal` goes from 0 to 1 as the page types itself in. */
-  draw(time: number, reveal = 1, finger?: [number, number] | null, tap?: [number, number, number] | null) {
+  /** `time` runs one unit every eight seconds; `reveal` goes from 0 to 1 as the page types itself in; `zoom` above 1 is further away. */
+  draw(time: number, reveal = 1, zoom = 1, finger?: [number, number] | null, tap?: [number, number, number] | null) {
     const { gl, canvas, dpr, grid, cell } = this;
     const { scene, tones, gain, wild } = WORLDS[this.slide];
     const { width, height } = canvas;
@@ -162,8 +166,8 @@ export class YearWorld {
     gl.viewport(0, 0, grid[0], grid[1]);
     gl.uniform2f(at(first, 'grid'), grid[0], grid[1]);
     gl.uniform2f(at(first, 'size'), width, height);
-    const [x, y] = finger ? [(finger[0] * dpr) / width - 0.5, 0.5 - (finger[1] * dpr) / height] : [0, 0];
-    gl.uniform2f(at(first, 'lean'), x * 0.05 - this.aside[0], y * 0.05 - this.aside[1]);
+    const { spot, at: place } = this.hold;
+    gl.uniform3f(at(first, 'lean'), spot[0] - place[0] * zoom, spot[1] - place[1] * zoom, zoom);
     gl.uniform1f(at(first, 'T'), time);
     gl.uniform1f(at(first, 'gain'), gain);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
@@ -179,9 +183,10 @@ export class YearWorld {
     gl.uniform2f(at(type, 'glyphs'), RAMP.length, SOLID.length);
     ['low', 'mid', 'high'].forEach((name, i) => gl.uniform3fv(at(type, name), rgb(tones[i])));
     gl.uniform4fv(at(type, 'shade'), this.shade);
-    const boxes = new Float32Array(12);
-    this.pics.forEach((box, i) => boxes.set(box, i * 4));
-    gl.uniform4fv(at(type, 'pics'), boxes);
+    const quiet = new Float32Array(32);
+    this.quiet.slice(0, 8).forEach(([x, y, w, h], i) => quiet.set([x * dpr, y * dpr, (x + w) * dpr, (y + h) * dpr], i * 4));
+    gl.uniform4fv(at(type, 'quiet'), quiet);
+    gl.uniform1f(at(type, 'foot'), this.foot);
     gl.uniform2f(at(type, 'finger'), finger ? finger[0] * dpr : -1e5, finger ? finger[1] * dpr : -1e5);
     gl.uniform3f(at(type, 'tap'), (tap?.[0] ?? 0) * dpr, (tap?.[1] ?? 0) * dpr, tap?.[2] ?? 0);
     gl.uniform1f(at(type, 'T'), time);
@@ -196,43 +201,115 @@ export class YearWorld {
   }
 }
 
-/** Big words for the marks: `middle` is where their capitals are centred. */
-export function markWord(ctx: CanvasRenderingContext2D, text: string, x: number, middle: number, font: string, align: CanvasTextAlign = 'left', spacing = '-0.05em') {
+const TURN = Math.PI * 2;
+const part = (v: number) => Math.min(1, Math.max(0, v));
+/** Comes in fast and settles. */
+const settle = (p: number) => 1 - (1 - part(p)) ** 4;
+/** Goes a little past where it stops, then comes back. */
+const spring = (p: number) => { const q = part(p) - 1; return 1 + 2.4 * q ** 3 + 1.4 * q ** 2; };
+
+/**
+ * Big words for the marks: `middle` is where their capitals are centred. With `t`, the seconds the page
+ * has been open, numbers roll to their place, letters climb up, and then a ripple keeps running along them.
+ */
+export function markWord(ctx: CanvasRenderingContext2D, text: string, x: number, middle: number, font: string, align: CanvasTextAlign = 'left', spacing = '-0.05em', t?: number) {
   ctx.save();
   ctx.font = font;
   if ('letterSpacing' in ctx) ctx.letterSpacing = spacing;
-  ctx.textAlign = align;
+  ctx.textAlign = 'left';
   ctx.textBaseline = 'alphabetic';
-  ctx.fillStyle = '#fff';
+  ctx.lineJoin = 'round';
   const { actualBoundingBoxAscent: up } = ctx.measureText('0');
-  ctx.fillText(text, x, middle + up / 2);
+  const from = align === 'center' ? x - ctx.measureText(text).width / 2 : x;
+  const letters = [...text];
+  // A letter with neighbours it joins, or one that sits on another, cannot be moved on its own.
+  if (t === undefined || !/^[\u0020-\u024f]*$/.test(text)) {
+    outlined(ctx, up, [[text, from, middle + up / 2]]);
+    ctx.restore();
+    return;
+  }
+  const still: Placed[] = [];
+  letters.forEach((letter, i) => {
+    const at = from + ctx.measureText(letters.slice(0, i).join('')).width;
+    const age = t - 0.12 - i * 0.08;
+    const wave = (t - i * 0.09) % 4.5;
+    const hop = t > 3 && wave < 0.55 ? Math.sin((wave / 0.55) * Math.PI) * up * 0.1 : 0;
+    const base = middle + up / 2 + Math.sin(t * 1.9 - i * 0.75) * up * 0.018 - hop;
+    if (age >= 1) return void still.push([letter, at, base]);
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(at - up, base - up * 1.12, up * 3, up * 1.24);
+    ctx.clip();
+    if (/\d/.test(letter)) {
+      const wide = ctx.measureText(letter).width;
+      const v = Number(letter) - (1 - settle(age)) * (7 + i * 2);
+      const low = Math.floor(v);
+      outlined(ctx, up, [low, low + 1].map((n, k): Placed => {
+        const digit = String(((n % 10) + 10) % 10);
+        return [digit, at + (wide - ctx.measureText(digit).width) / 2, base + (k - (v - low)) * up * 1.3];
+      }));
+    } else if (age > 0) outlined(ctx, up, [[letter, at, base + (1 - spring(age / 0.7)) * up * 1.3]]);
+    ctx.restore();
+  });
+  outlined(ctx, up, still);
   ctx.restore();
 }
 
-export function markBox(ctx: CanvasRenderingContext2D, [x, y, w, h]: Box, bright: boolean) {
+type Placed = [text: string, x: number, y: number];
+/** Letters with black round them, all the black first. */
+function outlined(ctx: CanvasRenderingContext2D, size: number, words: Placed[]) {
+  ctx.strokeStyle = '#000';
+  ctx.lineWidth = Math.max(6, size * 0.12);
+  for (const [text, x, y] of words) ctx.strokeText(text, x, y);
+  ctx.fillStyle = '#fff';
+  for (const [text, x, y] of words) ctx.fillText(text, x, y);
+}
+
+export function markBox(ctx: CanvasRenderingContext2D, [x, y, w, h]: Box, bright: boolean, round = 3) {
+  ctx.fillStyle = '#000';
+  ctx.fillRect(x - round, y - round, w + round * 2, h + round * 2);
   ctx.fillStyle = bright ? '#fff' : '#999';
   ctx.fillRect(x, y, w, h);
 }
 
-export function markPicture(ctx: CanvasRenderingContext2D, img: CanvasImageSource & { width: number; height: number }, [x, y, w, h]: Box, whole = false) {
-  const k = (whole ? Math.min : Math.max)(w / img.width, h / img.height);
+/** A column that springs up from its foot and then never quite stands still. */
+export function markBar(ctx: CanvasRenderingContext2D, [x, y, w, h]: Box, bright: boolean, order: number, t?: number) {
+  const k = t === undefined ? 1 : spring((t - 0.25 - order * 0.05) / 0.9) * (1 + 0.025 * Math.sin(t * 2.6 - order * 0.6));
+  if (k > 0) markBox(ctx, [x, y + h * (1 - k), w, h * k], bright);
+}
+
+/** A picture. It is laid on a little thinner than anything else, which is how the engine knows it is one. */
+export function markPicture(ctx: CanvasRenderingContext2D, img: CanvasImageSource & { width: number; height: number }, [x, y, w, h]: Box, tilt = 0, edge = 5) {
+  const k = Math.max(w / img.width, h / img.height);
   ctx.save();
+  ctx.translate(x + w / 2, y + h / 2);
+  ctx.rotate(tilt);
+  ctx.translate(-w / 2, -h / 2);
+  ctx.fillStyle = '#000';
+  ctx.fillRect(-edge, -edge, w + edge * 2, h + edge * 2);
   ctx.beginPath();
-  ctx.rect(x, y, w, h);
+  ctx.rect(0, 0, w, h);
   ctx.clip();
-  ctx.drawImage(img, x + (w - img.width * k) / 2, y + (h - img.height * k) / 2, img.width * k, img.height * k);
+  ctx.clearRect(0, 0, w, h);
+  ctx.globalAlpha = 0.8;
+  ctx.drawImage(img, (w - img.width * k) / 2, (h - img.height * k) / 2, img.width * k, img.height * k);
   ctx.restore();
 }
 
-/** Twenty-four rays round a circle, midnight at the top, each as long as its hour was busy. */
-export function markDial(ctx: CanvasRenderingContext2D, x: number, y: number, radius: number, hours: number[], peak: number) {
+/** Twenty-four rays round a circle, midnight at the top, each as long as its hour was busy. A hand goes round and lifts them. */
+export function markDial(ctx: CanvasRenderingContext2D, x: number, y: number, radius: number, hours: number[], peak: number, t?: number) {
   const max = Math.max(1, ...hours);
   hours.forEach((v, h) => {
+    const grown = t === undefined ? 1 : spring((t - 0.2 - h * 0.045) / 0.7);
+    if (grown <= 0) return;
+    const behind = t === undefined ? 1 : (((t * 0.16 - h / 24) % 1) + 1) % 1;
+    const lift = t === undefined ? 0 : Math.exp(-behind * 9) * part(t - 1.6);
+    const beat = t !== undefined && h === peak ? 0.05 * Math.sin(t * 5) : 0;
     ctx.save();
     ctx.translate(x, y);
-    ctx.rotate(((h - 6) / 24) * Math.PI * 2);
-    const thick = radius * (h === peak ? 0.13 : 0.085);
-    markBox(ctx, [radius * 1.08, -thick / 2, radius * (0.09 + 0.5 * (v / max)), thick], h === peak);
+    ctx.rotate(((h - 6) / 24) * TURN);
+    const thick = radius * (h === peak ? 0.15 : 0.1);
+    markBox(ctx, [radius * 1.08, -thick / 2, radius * (0.09 + 0.5 * (v / max) + 0.1 * lift + beat) * grown, thick], h === peak || lift > 0.45, 2);
     ctx.restore();
   });
 }

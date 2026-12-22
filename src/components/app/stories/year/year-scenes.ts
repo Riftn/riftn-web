@@ -395,7 +395,8 @@ export const WORLDS: Record<YearSlide['type'], World> = {
 export const sceneShader = (scene: string) => `#version 300 es
 precision highp float;
 out vec4 O;
-uniform vec2 grid,size,lean;
+uniform vec2 grid,size;
+uniform vec3 lean;
 uniform float gain;
 ${COMMON}
 ${scene}
@@ -403,7 +404,7 @@ void main(){
   float c=0.;
   for(int k=0;k<6;k++){
     vec2 j=vec2(fract(float(k)/6.+.08),fract(float(k)*.618+.3))-.5;
-    c+=min(scene(((gl_FragCoord.xy+j)/grid-.5)*size/min(size.x,size.y*.62)+lean),4.);
+    c+=min(scene(((gl_FragCoord.xy+j)/grid-.5)*size/min(size.x,size.y*.62)*lean.z+lean.xy),4.);
   }
   c=max(c/6.-.012,0.)*1.1;
   c=clamp((c*(2.51*c+.03))/(c*(2.43*c+.59)+.14),0.,1.);
@@ -420,11 +421,10 @@ uniform vec2 cell,grid,size,glyphs;
 uniform vec4 shade;
 uniform vec3 low,mid,high,tap;
 uniform vec2 finger;
-uniform vec4 pics[3];
-uniform float T,reveal;
+uniform vec4 quiet[8];
+uniform float T,reveal,foot;
 uniform bool wild;
 float h1(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
-float mark(ivec2 id){return texelFetch(marks,clamp(id,ivec2(0),ivec2(grid)-1),0).a;}
 float glyph(float i,float row,vec2 at){return texelFetch(atlas,ivec2(vec2(min(i,glyphs[row>1.5?1:0]-1.),row)*cell+at),0).a;}
 vec3 tone(float l){return l<.55?mix(low,mid,l/.55):mix(mid,high,(l-.55)/.45);}
 void main(){
@@ -433,34 +433,38 @@ void main(){
   float z=h1(c+.5),n=h1(vec2(c.x*3.1+c.y,floor(T*15.+z*7.)+.5));
   if(z>reveal){O=vec4(0,0,0,1);return;}
   bool fresh=reveal<1.&&z>reveal-.12;
-  vec4 m=texelFetch(marks,id,0);
+  vec4 m=texture(marks,px/size);
   float k=min(size.x,size.y*.62);
   vec3 back,ink;float g;
-  if(m.a>.35){
-    vec3 q=m.rgb/m.a;
-    bool pic=false;
-    for(int i=0;i<3;i++)if(c.x>=pics[i].x&&c.y>=pics[i].y&&c.x<pics[i].z&&c.y<pics[i].w){
-      pic=true;
+  if(m.a>.5){
+    float turn=fract(T*1.5);
+    if(m.a<.9){
       // A face as wide as the page crumbles at its foot.
-      if(pics[i].x<1.&&z>(pics[i].w-c.y)/(grid.y*.09)){O=vec4(0,0,0,1);return;}
-    }
-    if(pic){
-      q=clamp((q-.5)*1.12+.5,0.,1.);
-      float l=dot(q,vec3(.35,.5,.15));
+      if(foot>0.&&z>(foot-mid2.y)/(size.y*.09)){O=vec4(0,0,0,1);return;}
+      vec4 b=texture(marks,mid2/size);
+      vec3 q=m.rgb/m.a,far=b.a>.5&&b.a<.9?b.rgb/b.a:q;
+      q=clamp((q-.5)*1.08+.5,0.,1.);
+      float l=dot(far,vec3(.35,.5,.15));
       g=glyph(l<.06?1.:5.+floor(l*(glyphs.x-5.)),1.,at);
-      back=q*.5;ink=min(q*1.12+.055,1.);
+      // Every few seconds the picture falls back into characters, one line of it at a time.
+      float scan=exp(-pow((c.y/grid.y-turn*1.5+.25)*11.,2.));
+      back=mix(q*.74,far*.12,scan);ink=min(mix(q*1.14+.05,far*1.3+.10+mid*.18,scan),1.);
     }else{
-      float sh=.5+.5*sin(c.x*.16-c.y*.11+T*12.566);
-      ink=q.r>.8?mix(mid,high,.25+.75*sh):mid*.74;
-      back=ink*.42;
+      // Black round a mark, and the soft edge of the mark itself.
+      float edge=min(m.r/.55,1.);
+      if(edge<.02){O=vec4(0,0,0,1);return;}
+      float sh=.5+.5*sin(px.x/size.y*9.-px.y/size.y*7.+T*12.566);
+      float glint=exp(-pow((px.x+px.y*.5)/(size.x+size.y*.5)*3.-turn*5.+.6,2.)*9.);
+      vec3 full=mix(mid,high,.12+.62*sh);
+      ink=m.r>.8?full:mid*.66;
+      ink=mix(ink,vec3(1),glint*.55);
       g=glyph(floor(n*glyphs.y),2.,at);
+      back=ink*.70*edge;ink=min(ink*1.12,1.)*edge;
     }
   }else{
-    float near=max(max(mark(id+ivec2(1,0)),mark(id-ivec2(1,0))),max(mark(id+ivec2(0,1)),mark(id-ivec2(0,1))));
-    near=max(near,max(mark(id+ivec2(2,0)),mark(id-ivec2(2,0))));
-    if(near>.3){O=vec4(0,0,0,1);return;}
     // Words need quiet behind them: the scene sinks at the foot, and where a page starts with its title.
     float up=1.-mid2.y/size.y,dim=smoothstep(shade.x,shade.y,up)*(1.-.88*smoothstep(shade.z,shade.w,up));
+    for(int i=0;i<8;i++)if(quiet[i].z>0.){vec2 o=max(max(quiet[i].xy-mid2,mid2-quiet[i].zw),0.);dim*=1.-.86*smoothstep(.20,.0,length(o)/k);}
     float l=texelFetch(world,ivec2(id.x,int(grid.y)-1-id.y),0).r*dim;
     float hd=length(mid2-finger)/k,td=length(mid2-tap.xy)/k;
     l+=.30*exp(-hd*hd*34.)*(.4+n)+exp(-pow((td-tap.z*1.7)*11.,2.))*max(1.-tap.z,0.)*step(.001,tap.z)*.8;
