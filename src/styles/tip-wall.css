@@ -1,0 +1,134 @@
+/* Coin rail (tipped comments) + the landing glow every new comment gets.
+
+   Glass colours come from currentColor, so the chips read on every theme
+   without a per-theme sheet; the gold stays gold everywhere. */
+
+.dh-tip-rail {
+  --tip-r: 12px;
+  --tip-pad: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 0 8px;
+}
+html:is([data-theme="war"], [data-theme="hacker"]) .dh-tip-rail { --tip-r: 4px; }
+
+.dh-tip-rail-head {
+  display: flex; align-items: center; gap: 6px;
+  font-size: 12px; font-weight: 700; letter-spacing: 0.01em;
+}
+.dh-tip-rail-total {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.7;
+}
+
+.dh-tip-rail-row {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  /* Lines up with the comment rows below; chips scroll under the edge. */
+  padding: 2px 0;
+  scrollbar-width: none;
+}
+.dh-tip-rail-row::-webkit-scrollbar { display: none; }
+
+.dh-tip-pill {
+  position: relative;
+  flex: 0 0 auto;
+  scroll-snap-align: start;
+  display: flex; align-items: center; gap: 7px;
+  max-width: 240px;
+  padding: var(--tip-pad) 10px var(--tip-pad) var(--tip-pad);
+  border-radius: var(--tip-r);
+  color: inherit; text-align: left;
+  background: color-mix(in srgb, currentColor 7%, transparent);
+  border: 1px solid color-mix(in srgb, currentColor 13%, transparent);
+  backdrop-filter: blur(18px) saturate(150%);
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+.dh-tip-pill.is-top { border-color: color-mix(in srgb, currentColor 30%, transparent); }
+.dh-tip-pill.is-open {
+  background: color-mix(in srgb, currentColor 12%, transparent);
+  border-color: color-mix(in srgb, currentColor 65%, transparent);
+}
+.dh-tip-pill.is-silent { cursor: default; }
+.dh-tip-pill:focus-visible { outline: 2px solid color-mix(in srgb, currentColor 60%, transparent); outline-offset: 2px; }
+
+.dh-tip-pill-avatar {
+  width: 26px; height: 26px; flex: none; object-fit: cover;
+  border-radius: max(0px, calc(var(--tip-r) - var(--tip-pad)));
+  display: grid; place-items: center; font-size: 11px; font-weight: 700;
+  background: color-mix(in srgb, currentColor 14%, transparent);
+}
+.dh-tip-pill-tag {
+  display: inline-flex; align-items: center; gap: 4px; flex: none;
+  height: 26px; padding: 0 7px 0 5px;
+  font-size: 12px; font-weight: 700; line-height: 1; white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.dh-tip-pill-coin { width: 15px; height: 15px; }
+.dh-tip-pill-text {
+  min-width: 0;
+  font-size: 13px; line-height: 1.2;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  opacity: 0.88;
+}
+
+/* The gold coin: a struck disc with Riftn's mark, used wherever a tip shows. */
+.dh-gold-coin {
+  flex: none;
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  object-fit: contain;
+}
+
+/* The amount next to a tipped comment's name: the coin and the figure, no
+   box (the gold box read as a loud yellow button). */
+.dh-tip-chip {
+  display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0;
+  font-size: 11px; font-weight: 700; line-height: 1.2; white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.85;
+}
+
+/* The landing: one soft glow that rises and settles. Used by tip cards and by
+   every comment the viewer just sent, wherever it lands. */
+@keyframes dh-land-glow {
+  0% { box-shadow: 0 0 0 0 transparent; }
+  30% { box-shadow: 0 0 0 1.5px color-mix(in srgb, currentColor 55%, transparent), 0 0 22px 2px color-mix(in srgb, currentColor 35%, transparent); }
+  70% { box-shadow: 0 0 0 1.5px color-mix(in srgb, currentColor 35%, transparent), 0 0 10px 0 color-mix(in srgb, currentColor 15%, transparent); }
+  100% { box-shadow: 0 0 0 0 transparent; }
+}
+.dh-land-glow { animation: dh-land-glow 1.6s cubic-bezier(.3,.7,.2,1) 0.15s both; }
+@media (prefers-reduced-motion: reduce) {
+  .dh-land-glow { animation: none; }
+}
+
+/* A comment the viewer just sent: the text itself glows and settles. Text
+   shadow only, about two thirds of the old row glow, so the row has no edge
+   for the sheet to clip. */
+@keyframes dh-sent-text-glow {
+  0% { text-shadow: 0 0 0 transparent; }
+  30% { text-shadow: 0 0 8px color-mix(in srgb, currentColor 45%, transparent); }
+  70% { text-shadow: 0 0 5px color-mix(in srgb, currentColor 20%, transparent); }
+  100% { text-shadow: 0 0 0 transparent; }
+}
+.dh-sent-text-glow { animation: dh-sent-text-glow 1.6s cubic-bezier(.3,.7,.2,1) 0.15s both; }
+@media (prefers-reduced-motion: reduce) {
+  .dh-sent-text-glow { animation: none; }
+}
+
+/* A new line in a chat glides up into its place. */
+@keyframes dh-chat-land {
+  from { opacity: 0; transform: translateY(12px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+.dh-chat-land { animation: dh-chat-land 0.42s cubic-bezier(.2,.8,.2,1) both; }
+.dh-chat-land.dh-land-glow { animation: dh-chat-land 0.42s cubic-bezier(.2,.8,.2,1) both, dh-land-glow 1.6s cubic-bezier(.3,.7,.2,1) 0.15s both; }
+@media (prefers-reduced-motion: reduce) {
+  .dh-chat-land, .dh-chat-land.dh-land-glow { animation: none; }
+}

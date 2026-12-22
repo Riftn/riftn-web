@@ -1,0 +1,297 @@
+import { OutArrow } from '@/components/ui/out-arrow';
+import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { useQueryClient } from '@tanstack/react-query';
+import { useTranslation } from 'react-i18next';
+import { HoldToTalkButton } from '@/components/app/features/HoldToTalkButton';
+import { formatCount } from '@/lib/format-count';
+import { useActivity } from '../useActivity';
+import { desks } from './floor';
+import { enter, type Screen } from './scene';
+import { briefing, type Evidence } from './briefing';
+import { ago, apps, beats, covering, isOpen, newest, step, tint, useLiveWork, type App, type Work } from './live';
+import { useDeskSpeech } from './useDeskSpeech';
+import './office.css';
+
+type Row = { id: string; title: string; description: string; is_private?: boolean | null };
+type Props = {
+  lists: (Row[] | undefined)[];
+  errors: boolean[];
+  close: () => void;
+  draft: (message: string) => boolean;
+  open: (id: string) => void;
+  embedded: boolean;
+};
+export default function Office({lists,errors,close,draft,open,embedded}: Props) {
+  const { t, i18n } = useTranslation();
+  const host = useRef<HTMLDivElement>(null);
+  const modal = useRef<HTMLDialogElement>(null);
+  const game = useRef<ReturnType<typeof enter> | null>(null);
+  const [near,setNear] = useState(0);
+  const [section,setSection] = useState(-1);
+  const [picked,setPicked] = useState('');
+  const [desk,select] = useState(-1);
+  const speech = useDeskSpeech(desk, i18n.resolvedLanguage || i18n.language || 'en');
+  const [answer, setAnswer] = useState<{ lines: Evidence[]; text: string } | null>(null);
+  const [failed,fail] = useState(false);
+  const [prompt,write] = useState('');
+  const [full,setFull] = useState(false);
+  const [feed,show] = useState(0);
+  const [only,setOnly] = useState<App | null>(null);
+  const activity = useActivity();
+  const live = useLiveWork();
+  const client = useQueryClient();
+  const language = i18n.resolvedLanguage || i18n.language || 'en';
+  function inspect(i:number) {
+    if(i<0)return;
+    setAnswer(null);
+    setOnly(null);select(i);show(i===0?0:3);
+  }
+  useEffect(()=>{
+    const root=modal.current!;
+    root.showModal();
+    const surface=host.current!;
+    const unavailable=()=>fail(true);
+    surface.addEventListener('webglcontextlost',unavailable,true);
+    try { game.current=enter(surface,{proximity:setNear,inspect,wall:setSection,pick:setPicked}); } catch { fail(true); }
+    return ()=>{
+      surface.removeEventListener('webglcontextlost',unavailable,true);
+      game.current?.dispose();game.current=null;root.close();
+    };
+  },[]);
+  useEffect(()=>{
+    // Requests move too: pick up new, queued and shipped ones while HQ is open.
+    const timer=setInterval(()=>{
+      if(document.hidden)return;
+      for(const list of ['feature-requests','feature-requests-in-progress','feature-requests-shipped'])
+        void client.invalidateQueries({queryKey:[list],refetchType:'active'});
+    },30000);
+    return ()=>clearInterval(timer);
+  },[client]);
+  useEffect(()=>game.current?.pause(desk>=0||failed,desk),[desk,failed]);
+  const names=[t('hq.requests','Requests'),t('hq.queue','Queued'),t('hq.done','Shipped'),t('hq.live','Live now'),t('hq.summary','Overview')];
+  const waiting=t('hq.loading','Loading…'), unavailable=t('hq.unavailable','Unavailable');
+  const items=lists.map(list=>list?.filter(row=>!row.is_private).slice(0,16));
+  const rows=items.map((list,i)=>errors[i]?[unavailable]:!list?[waiting]:list.length?list.map(r=>r.title||r.description):[t('hq.empty','No matching requests')]);
+  const appNames:Record<App,string>={web:t('hq.web','Web'),mobile:t('hq.mobile','Mobile'),tv:t('hq.tv','TV'),xbox:t('hq.xbox','Xbox')};
+  const steps={building:t('hq.building','Building'),review:t('hq.inReview','In review'),testing:t('hq.testing','Testing'),
+    passed:t('hq.passed','Tests passed'),fixing:t('hq.fixing','Fixing'),merged:t('hq.merged','Merged'),live:t('hq.isLive','Live')};
+  const now=live.data?.asOf ?? '';
+  const work=live.data?.items ?? [];
+  const label=(item:Work)=>item.title ?? t('hq.unnamed','An update we will share when it is ready');
+  const age=(item:Work)=>ago(item.at,now,language);
+  const idle=live.data?t('hq.quiet','Nothing in progress right now'):live.isError?unavailable:waiting;
+  const totals=apps.map(app=>({app,open:live.data?.apps[app]?.open ?? 0,done:live.data?.apps[app]?.done ?? 0}));
+  const openTotal=totals.reduce((sum,entry)=>sum+entry.open,0);
+  const latest=newest(work);
+  // The team celebrates when something merges or goes live while you watch.
+  const finished=work.filter(item=>!isOpen(item)).map(item=>item.id+item.stage).join();
+  const seen=useRef<Set<string> | null>(null);
+  useEffect(()=>{
+    if(!live.data)return;
+    const all=finished.split(',').filter(Boolean);
+    if(seen.current && all.some(entry=>!seen.current!.has(entry)))game.current?.cheer();
+    seen.current=new Set(all);
+  },[finished,live.data]);
+  const progress=t('hq.inProgress','In progress'), today=t('hq.today','Done in 24 hours');
+  const code=work.length?work.map(item=>appNames[item.app]+' · '+steps[step(item)]+' · '+label(item)):[idle];
+  const overview=[...(live.data?totals.map(({app,open,done})=>appNames[app]+' · '+progress+' '+formatCount(open)+' · '+today+' '+formatCount(done)):[idle]),
+    ...items.map((list,i)=>names[i]+' · '+(errors[i]?unavailable:list?.length??waiting)),
+    activity.history?'Riftn Git · '+formatCount(activity.history.commits)+' '+t('hq.commits','commits')+' · '+activity.history.asOf:activity.error?unavailable:waiting];
+  const screens:Screen[]=desks.map((_,i)=>{
+    if(i===0)return {title:names[0],rows:rows[0].map(text=>({text})),busy:!!openTotal};
+    const mine=covering(work,beats[i]), open=mine.filter(isOpen);
+    const lines=open.length?open:mine;
+    return {
+      title:i===4?names[3]:beats[i].map(app=>appNames[app]).join(' + '),
+      count:live.data?formatCount(open.length):undefined,
+      busy:!!open.length,
+      rows:lines.length?lines.slice(0,4).map(item=>({
+        text:(beats[i].length>1?appNames[item.app]+' · ':'')+label(item),note:steps[step(item)]+' · '+age(item),color:tint[step(item)],
+      })):[{text:idle}],
+    };
+  });
+  const signature=JSON.stringify(screens);
+  useEffect(()=>{game.current?.update(JSON.parse(signature));},[signature]);
+  // The back wall: everything still on its way out, up to fifty per app.
+  const lots=apps.map(app=>{
+    const mine=work.filter(item=>item.app===app && item.stage!=='released'), open=mine.filter(isOpen);
+    return {name:appNames[app],count:progress+' '+formatCount(live.data?.apps[app]?.open ?? open.length),idle,
+      lines:[...open,...mine.filter(item=>!isOpen(item))].slice(0,50).map(item=>({id:item.id,text:label(item),note:steps[step(item)]+' · '+age(item),color:tint[step(item)]}))};
+  });
+  const stocked=JSON.stringify(lots);
+  useEffect(()=>{game.current?.stock(JSON.parse(stocked));},[stocked]);
+  const chosen=section>=0?lots.flatMap(lot=>lot.lines).find(line=>line.id===picked):undefined;
+  const person=desks[desk];
+  const feeds=[...rows,code,overview];
+  const answerRef = useRef<HTMLDivElement>(null);
+  const ask = (question: string, requestId?: string) => {
+    if (!person) return;
+    const evidence: Evidence[] = lists.flatMap((list,index) =>
+      errors[index] ? [] : (list ?? []).filter(r => !r.is_private).map(r => ({
+        id:r.id, title:(r.title || r.description).slice(0,180), details:r.description, feed:index,
+      })));
+    for (const item of work) evidence.push({feed:3,title:appNames[item.app]+' · '+steps[step(item)]+' · '+label(item),details:item.app});
+    const lines = briefing(desk,question,evidence);
+    const empty = errors.some(Boolean) || live.isError ? unavailable :
+      lists.includes(undefined) || live.isLoading ? waiting : t('filters.noMatches');
+    const text = lines.length ? lines.map(line => names[line.feed] + ' · ' + line.title.slice(0,90)).join('. ') : empty;
+    setAnswer({lines:lines.map(({title,id,feed})=>({title,id,feed})),text});
+    if (requestId) {
+      const bridge = (window as Window & { ReactNativeWebView?: {postMessage:(s:string)=>void} }).ReactNativeWebView;
+      bridge?.postMessage(JSON.stringify({type:'hq:reply',requestId,desk:person.name,text:text.slice(0,420)}));
+    } else speech.speak(text);
+    requestAnimationFrame(()=>answerRef.current?.scrollIntoView({block:'nearest'}));
+  };
+  useEffect(()=>{
+    if(!embedded || !person) return;
+    const receive = (event:Event) => {
+      const message = event as MessageEvent;
+      if (message.origin && message.origin !== location.origin && message.origin !== 'null') return;
+      const raw = message.data;
+      if (typeof raw !== 'string' || raw.length > 5000) return;
+      try {
+        const data = JSON.parse(raw);
+        if (data?.type === 'hq:ask' && data.desk === person.name &&
+            typeof data.requestId === 'string' && /^\d{1,18}$/.test(data.requestId) &&
+            typeof data.question === 'string') ask(data.question.slice(0,1500),data.requestId);
+      } catch { return; }
+    };
+    document.addEventListener('message',receive);
+    window.addEventListener('message',receive);
+    return () => {
+      document.removeEventListener('message',receive);
+      window.removeEventListener('message',receive);
+    };
+  });
+  useEffect(()=>{
+    if (!embedded || desk >= 0) return;
+    (window as Window & {ReactNativeWebView?: {postMessage:(s:string)=>void}}).ReactNativeWebView?.postMessage('hq:walk');
+  },[desk,embedded]);
+  function visit(i:number){
+    if(failed){inspect(i);return;}
+    select(-1);setNear(i);game.current?.visit(i);
+  }
+  const board=(chosen:readonly App[])=>{
+    const shown=covering(work,only?[only]:chosen);
+    const groups=[{name:progress,list:shown.filter(isOpen)},{name:today,list:shown.filter(item=>!isOpen(item))}];
+    return <>
+      {chosen.length>1 && <nav aria-label={names[3]}>{[null,...chosen].map(app=>
+        <button key={app ?? 'all'} aria-pressed={only===app} onClick={()=>setOnly(app)}>{app?appNames[app]:t('hq.all','All')}</button>)}</nav>}
+      <div className="hq-list hq-board">
+        {!shown.length && <p>{idle}</p>}
+        {groups.map(({name,list},i)=>(list.length>0 || (i===0 && shown.length>0)) && <div key={name}>
+          <h3>{name}{list.length>0 && <span>{formatCount(list.length)}</span>}</h3>
+          {!list.length && <p>{idle}</p>}
+          <ul>{list.map(item=>{
+            const at=step(item);
+            return <li key={item.id+at+item.at} data-fresh={Date.parse(now)-Date.parse(item.at)<120000 || undefined}>
+              <i style={{background:tint[at]}} aria-hidden="true"/>
+              <div><b>{label(item)}</b><small>{chosen.length>1 && !only && <>{appNames[item.app]} · </>}
+                <span style={{color:tint[at]}}>{steps[at]}</span> · {age(item)}</small></div>
+            </li>;
+          })}</ul>
+        </div>)}
+      </div>
+    </>;
+  };
+  return createPortal(<dialog ref={modal} className="night-hq" aria-label="Riftn HQ"
+    onCancel={e=>{e.preventDefault();if(desk>=0)select(-1);else close();}}>
+    <div className="hq-world" ref={host}/>
+    <header><strong><i aria-hidden="true"/>Riftn HQ</strong><button onClick={close}>{t('hq.leave','Exit HQ')} ×</button></header>
+    {desk<0 && <>
+      <nav aria-label={t('hq.travel','Visit a desk')}>{desks.map((d,i)=>
+        <button key={d.name} aria-pressed={section<0 && near===i} onClick={()=>visit(i)}><span aria-hidden="true">0{i+1}</span>{d.name}</button>)}
+        {!failed && <button aria-pressed={section>=0} onClick={()=>game.current?.wall()}><span aria-hidden="true">06</span>{t('hq.wall','Wall')}</button>}</nav>
+      {section>=0 && <nav className="hq-apps" aria-label={t('hq.wall','Wall')}>{apps.map((app,i)=>
+        <button key={app} aria-pressed={section===i} onClick={()=>game.current?.wall(i)}>{appNames[app]} <b>{formatCount(lots[i].lines.length)}</b></button>)}</nav>}
+      {latest && section<0 && <button className="hq-ticker" key={latest.id+latest.at} data-stale={live.isError || undefined}
+        aria-label={names[3]+' · '+progress+' '+formatCount(openTotal)} onClick={()=>inspect(4)}>
+        <i aria-hidden="true"/><b>{live.isError?t('hq.reconnecting','Reconnecting'):names[3]} {openTotal>0 && formatCount(openTotal)}</b>
+        <span>{appNames[latest.app]} · {steps[step(latest)]} · {label(latest)}</span><small>{age(latest)}</small></button>}
+      {failed ? <p className="hq-help">{t('hq.no3d','3D unavailable. Choose a name to open their desk.')}</p> :
+        section<0 && <button className="hq-stick" aria-label={t('hq.move','Drag to look · Move with arrows or WASD')}
+          onPointerDown={e=>{
+            const el=e.currentTarget,r=el.getBoundingClientRect();
+            el.setPointerCapture(e.pointerId);
+            const x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2;
+            const scale=Math.max(32,Math.hypot(x,y));
+            game.current?.analog.set(x/scale,y/scale);
+            el.style.setProperty('--dx',32*x/scale+'px');
+            el.style.setProperty('--dy',32*y/scale+'px');
+          }}
+          onPointerMove={e=>{
+            const el=e.currentTarget;
+            if(!el.hasPointerCapture(e.pointerId))return;
+            const r=el.getBoundingClientRect();
+            const x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2;
+            const scale=Math.max(32,Math.hypot(x,y));
+            game.current?.analog.set(x/scale,y/scale);
+            el.style.setProperty('--dx',32*x/scale+'px');
+            el.style.setProperty('--dy',32*y/scale+'px');
+          }}
+          onLostPointerCapture={e=>{
+            game.current?.analog.set(0,0);
+            e.currentTarget.style.removeProperty('--dx');
+            e.currentTarget.style.removeProperty('--dy');
+          }}><svg aria-hidden="true" viewBox="0 0 100 100" fill="none" stroke="currentColor" strokeWidth="2">
+            <path d="M45 13l5-5 5 5M45 87l5 5 5-5M13 45l-5 5 5 5M87 45l5 5-5 5"/>
+          </svg><span/></button>}
+      {chosen && <p className="hq-pick" aria-live="polite"><b>{chosen.text}</b><small style={{color:chosen.color}}>{chosen.note}</small></p>}
+      {!failed && section>=0 && <footer className="hq-slide">
+        <small>{t('hq.slide','Swipe or scroll sideways')}</small>
+        <div><button className="hq-cheer" aria-label={t('common.previous','Previous')} onClick={()=>game.current?.slide(-1)}>‹</button>
+          <button className="hq-cheer" onClick={()=>game.current?.leaveWall()}>{t('hq.back','Back')}</button>
+          <button className="hq-cheer" aria-label={t('common.next','Next')} onClick={()=>game.current?.slide(1)}>›</button></div>
+      </footer>}
+      {!failed && section<0 && <footer>
+        <small>{t('hq.move','Drag to look · Move with arrows or WASD')}</small>
+        <div>{near>=0 && <button onClick={()=>inspect(near)}>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true">
+            <path d="M3 10v4m4-8v12m5-15v18m5-14v10m4-7v4"/>
+          </svg>{t('hq.talk','Talk to')} {desks[near].name} <kbd>E</kbd></button>}
+          <button className="hq-cheer" onClick={()=>game.current?.cheer()}>{t('hq.celebrate','Celebrate')} <kbd>C</kbd></button></div>
+      </footer>}
+    </>}
+    {person && <section>
+      <div className="hq-line"><strong>{person.name} · {person.role}</strong><button onClick={()=>select(-1)}>{t('hq.back','Back')}</button></div>
+      <nav>{desks.map((d,i)=><button key={d.name} aria-pressed={desk===i} onClick={()=>{
+        if(i===desk)return;
+        speech.stop();
+        game.current?.visit(i);
+        inspect(i);
+        if(embedded)draft(d.name);
+      }}>{d.name}</button>)}</nav>
+      <nav>{names.map((name,i)=><button key={i} aria-pressed={feed===i} onClick={()=>{speech.stop();setAnswer(null);show(i);}}>{name}</button>)}</nav>
+      {answer ? <div className="hq-list hq-answer" ref={answerRef} aria-live="polite">
+        <small>{person.name} · {t('messages.reply')}</small>
+        {!answer.lines.length && <p>{answer.text}</p>}
+        {answer.lines.map((line,i) => {
+          const id = line.id;
+          const label = names[line.feed] + ' · ' + line.title;
+          return id && !embedded ? <button key={id} onClick={()=>open(id)}>{label} <OutArrow /></button> :
+            <p key={i}>{label}</p>;
+        })}
+        {speech.unavailable && !embedded && <small>{t('debates.listen')} · {unavailable}</small>}
+        {!embedded && <button onClick={()=>speech.speaking?speech.stop():speech.speak(answer.text)}>
+          {speech.speaking?t('prompt.stop'):t('debates.listen')}
+        </button>}
+      </div> : <>
+      <small>{feed===3?(live.isError && live.data?t('hq.reconnecting','Reconnecting'):t('hq.liveNote','Updates by itself · Web, mobile, TV and Xbox')):t('hq.loaded','Public results loaded from Build · Up to 16 per list')}</small>
+      {feed===3 ? board(beats[desk]) : <div className="hq-list">{feeds[feed].map((line,i)=>{
+        const row=items[feed]?.[i];
+        return row&&!embedded&&!errors[feed]?<button key={row.id} onClick={()=>open(row.id)}>{line} <OutArrow /></button>:<p key={i}>{line}</p>;
+      })}</div>}
+      </>}
+      {embedded ? <button onClick={()=>draft(person.name)}>{t('hq.native','Start a voice or text draft')}</button> :
+        <>
+          <textarea value={prompt} onChange={e=>write(e.target.value)} maxLength={1500} placeholder={t('hq.prompt','Describe a change for the team…')}/>
+          {full && <small role="alert">{t('hq.full','Build is busy or the combined draft is too long. Shorten your message or try again.')}</small>}
+          <div className="hq-line"><HoldToTalkButton beforeStart={()=>{speech.stop();return false;}} disabled={prompt.length>=1500}
+            onText={text=>write(prev=>(prev+' '+text).trim().slice(0,1500))}/>
+            <button className="hq-ask" onClick={()=>ask(prompt)}>{t('notifications.catchUp.ask')}</button>
+            <button disabled={!prompt.trim()} onClick={()=>setFull(!draft(person.name+' · '+prompt.trim()))}>{t('hq.review','Review in Build')} →</button></div>
+        </>}
+    </section>}
+  </dialog>,document.body);
+}
