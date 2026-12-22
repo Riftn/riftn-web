@@ -132,7 +132,7 @@ async function fetchOutside(source: 'audius' | 'commons', q: string, offset: num
   };
 }
 
-async function fetchRiftn(q: string, page: number) {
+export async function fetchRiftn(q: string, page: number) {
   const searchParams = { page, unit: PAGE, sortMode: 'popular' as const, status: 'all' as const, ...(q ? { search: q } : {}) };
   type Row = DeHubNFT & Record<string, unknown> & { audioUrl?: string; audioDuration?: number; media_url?: string; token_id?: string | number; minterDisplayName?: string; mintername?: string };
   const empty = { data: [] as DeHubNFT[], has_more: false };
@@ -191,7 +191,7 @@ async function fetchAll(q: string, cursor: Cursor) {
 }
 
 /** Stable bar heights per song, so the same song always draws the same wave. */
-function waveFor(seed: string, count: number): number[] {
+export function waveFor(seed: string, count: number): number[] {
   let h = 2166136261;
   for (let i = 0; i < seed.length; i++) h = Math.imul(h ^ seed.charCodeAt(i), 16777619);
   return Array.from({ length: count }, (_, i) => {

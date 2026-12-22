@@ -184,6 +184,8 @@ export const SETTINGS_SEARCH_INDEX: SettingsSearchEntry[] = [
   // Team
   { tab: 'team', anchor: 'team', label: 'Team', labelKey: 'teamAccess.title', keywords: 'team members helpers manager assistant staff admin editor contributor roles permissions share account delegate access invite agency social media manager' },
   { tab: 'messages', anchor: 'allow-dms', label: 'Allow direct messages', labelKey: 'settings.allowDirectMessages', keywords: 'dm who can message inbox' },
+  { tab: 'messages', anchor: 'who-can-call', label: 'Who can call me', labelKey: 'settings.whoCanCall', keywords: 'call list allow block ring voice video people choose' },
+  { tab: 'messages', anchor: 'ringtone', label: 'Ringtone', labelKey: 'ringtone.title', keywords: 'call sound ring tone music upload song' },
   { tab: 'messages', anchor: 'message-fee', label: 'Message fee', labelKey: 'settings.messageFee', keywords: 'paid dm price dhb' },
   { tab: 'messages', anchor: 'free-dm-access', label: 'Free DM Access List', labelKey: 'settings.freeAccessList', keywords: 'free list bypass fee add remove username' },
   { tab: 'messages', anchor: 'do-not-disturb', label: 'Do not disturb', labelKey: 'settings.doNotDisturb', keywords: 'dnd mute silence' },
