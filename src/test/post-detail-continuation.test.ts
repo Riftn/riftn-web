@@ -27,6 +27,10 @@ describe('dedicated post continuation', () => {
     expect(commentsWrapper).toContain('const phoneSheet = !forceInline && isPhone && !immersive');
   });
 
+  it('drops the pinned reply bar backing inside the phone comments sheet, where it covered the list', () => {
+    expect(readSource('styles/post-stage.css')).toMatch(/\[data-comments-split\] \[data-comment-composer\]:not\(#_\)::before \{\s*content: none !important;/);
+  });
+
   it('lays the page comments on the page itself: no box, no scroll of their own', () => {
     const pageBranch = commentsWrapper.slice(commentsWrapper.indexOf('if (forceInline) {'));
     const block = pageBranch.slice(0, pageBranch.indexOf('\n  }\n'));
