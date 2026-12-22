@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { ago, beats, covering, newest, step, type Work } from './live';
+import { ago, beats, covering, landed, newest, step, type Work } from './live';
 
 const work = (over: Partial<Work>): Work => ({ id: '1', app: 'web', title: 'Menu', stage: 'review', startedAt: '2026-01-01T00:00:00Z', at: '2026-01-01T00:00:00Z', ...over });
 
@@ -21,4 +21,14 @@ it('finds the latest change and says how old it is', () => {
   expect(newest([])).toBeUndefined();
   expect(ago('2026-01-01T00:00:00Z', '2026-01-01T02:10:00Z', 'en')).toContain('2');
   expect(ago('2026-01-01T03:00:00Z', '2026-01-01T02:10:00Z', 'en')).toBe('this minute');
+});
+it('cheers once for each new version, never for one you already had', () => {
+  const at = '2026-01-01T02:00:00Z', none = { open: 0, done: 0 };
+  const look = (site: string, phones?: { id: string; at?: string }) => ({ asOf: at, items: [], apps: { web: none, mobile: none, tv: none, xbox: none }, releases: { site: { id: site }, ...(phones ? { phones } : {}) } });
+  const seen = new Set<string>();
+  expect(landed(look('a', { id: '1', at: '2026-01-01T01:00:00Z' }), seen, true)).toEqual([]);
+  expect(landed(look('a'), seen, false)).toEqual([]);
+  expect(landed(look('b', { id: '2', at }), seen, false)).toEqual(['site', 'phones']);
+  expect(landed(look('a', { id: '1' }), seen, false)).toEqual([]);
+  expect(landed(look('c', { id: '3', at: '2026-01-01T01:55:00Z' }), new Set(), true)).toEqual(['phones']);
 });

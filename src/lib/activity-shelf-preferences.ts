@@ -4,7 +4,7 @@ const KEY = 'dehub.activityShelf';
 /** How the row draws: full pills until it gets busy (auto), or always one look. */
 export type ActivityView = 'auto' | 'full' | 'faces';
 /** All of it is kept on this device only. */
-type Preferences = { hidden: boolean; statusesHidden: boolean; view: ActivityView; dismissed: string[] };
+type Preferences = { hidden: boolean; statusesHidden: boolean; view: ActivityView; /** Faces only without their word tags. */ tagsHidden: boolean; dismissed: string[] };
 
 function readPreferences(): Preferences {
   try {
@@ -14,10 +14,11 @@ function readPreferences(): Preferences {
       statusesHidden: saved?.statusesHidden === true,
       // `expanded` is how earlier versions saved the full pills choice.
       view: saved?.view === 'full' || saved?.view === 'faces' ? saved.view : saved?.expanded === true ? 'full' : 'auto',
+      tagsHidden: saved?.tagsHidden === true,
       dismissed: Array.isArray(saved?.dismissed) ? saved.dismissed.filter((id: unknown) => typeof id === 'string') : [],
     };
   } catch {
-    return { hidden: false, statusesHidden: false, view: 'auto', dismissed: [] };
+    return { hidden: false, statusesHidden: false, view: 'auto', tagsHidden: false, dismissed: [] };
   }
 }
 
@@ -53,4 +54,8 @@ export function setActivityItemsHidden(ids: string[], hidden: boolean) {
 
 export function setActivityView(view: ActivityView) {
   save({ ...preferences, view });
+}
+
+export function setActivityTagsHidden(tagsHidden: boolean) {
+  save({ ...preferences, tagsHidden });
 }
