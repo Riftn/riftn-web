@@ -220,6 +220,32 @@ it('offers the look the row does not have, and keeps the choice however busy it 
   }
 });
 
+it('hides the word tags from the menu while the row is faces only, and keeps the rings', async () => {
+  act(() => setActivityView('faces'));
+  try {
+    render(<StoryShelf />);
+    const row = () => screen.getByRole('group', { name: 'Activity' });
+    const tags = () => row().querySelectorAll('[data-st-face-tag]').length;
+    const faces = row().querySelectorAll('[data-activity] [data-st-avatar]').length;
+    expect(tags()).toBe(faces);
+    fireEvent.contextMenu(row());
+    fireEvent.click(await screen.findByRole('menuitem', { name: 'Hide tags' }));
+    expect(tags()).toBe(0);
+    expect(row()).toHaveAttribute('data-tags-hidden');
+    expect(row().querySelectorAll('[data-activity] [data-st-avatar]')).toHaveLength(faces);
+    fireEvent.contextMenu(row());
+    fireEvent.click(await screen.findByRole('menuitem', { name: 'Show tags' }));
+    expect(tags()).toBe(faces);
+    // Full pills say the kind in words, so there is nothing to hide there.
+    act(() => setActivityView('full'));
+    fireEvent.contextMenu(row());
+    await screen.findByRole('menuitem', { name: 'Compact activity bar' });
+    expect(screen.queryByRole('menuitem', { name: 'Hide tags' })).toBeNull();
+  } finally {
+    act(() => setActivityView('auto'));
+  }
+});
+
 it('puts what is on air first, then the rest closest to now', () => {
   const row = (id: string, kind: string, minutes: number) => ({
     id, kind, wallet: id, name: id, at: new Date(Date.now() + minutes * 60_000).toISOString(), open: vi.fn(),

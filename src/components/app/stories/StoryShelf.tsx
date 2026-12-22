@@ -54,7 +54,7 @@ function VisibleStoryShelf({ dismissed, todayHidden, showCreateAboveActivity }: 
   todayHidden: boolean;
   showCreateAboveActivity: boolean;
 }) {
-  const { view } = useActivityShelfPreferences();
+  const { view, tagsHidden } = useActivityShelfPreferences();
   const { t } = useTranslation();
   const { isAuthenticated, walletAddress, user, openLoginModal } = useAuth();
   const { items: live, open: openLive, loading: liveLoading } = useLiveNowItems();
@@ -321,7 +321,7 @@ function VisibleStoryShelf({ dismissed, todayHidden, showCreateAboveActivity }: 
   return (
     <>
       {showCreateBar && createBar}
-      <div data-stories data-story-shelf data-no-swipe data-no-pull role="group" aria-label={t('nav.activity', { defaultValue: 'Activity' })} data-up={upCount || undefined} data-avatars-only={avatarsOnly || undefined} {...menuEvents(openMenu)}>
+      <div data-stories data-story-shelf data-no-swipe data-no-pull role="group" aria-label={t('nav.activity', { defaultValue: 'Activity' })} data-up={upCount || undefined} data-avatars-only={avatarsOnly || undefined} data-tags-hidden={tagsHidden || undefined} {...menuEvents(openMenu)}>
         {storiesEnabled && isAuthenticated && !showCreateBar && <StoryCreateTile />}
         {showMe && (
           <MeTile
@@ -421,8 +421,13 @@ function ActivityLine({ kind, detail, startsAt }: { kind: ActivityKind; detail?:
 }
 
 /** Faces only: the same word on the face, scheduled or not. Its width goes on
-    the tile, which cuts the face and ring out around it (stories.css). */
+    the tile, which cuts the face and ring out around it (stories.css). The row's
+    menu can hide them all. */
 function FaceTag({ kind }: { kind: ActivityKind }) {
+  return useActivityShelfPreferences().tagsHidden ? null : <FaceTagWord kind={kind} />;
+}
+
+function FaceTagWord({ kind }: { kind: ActivityKind }) {
   const { t } = useTranslation();
   const ref = useRef<HTMLSpanElement>(null);
   useLayoutEffect(() => {
