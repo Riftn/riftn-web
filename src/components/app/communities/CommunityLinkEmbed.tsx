@@ -7,6 +7,7 @@ import { useTranslation as _useCopy } from 'react-i18next';
  */
 
 import { useNavigate } from 'react-router-dom';
+import { EntityRowCover } from '@/components/app/covers/EntityCover';
 import Users from "@/components/ui/cut-icons/communities";
 
 import type { ReactNode } from 'react';
@@ -49,7 +50,7 @@ export function CommunityLinkEmbed({ slug, fallback = null }: CommunityLinkEmbed
       className="w-full flex items-center gap-3 p-3 mt-2 rounded-xl bg-white/[0.04] border border-white/[0.08] hover:bg-white/[0.07] transition-colors text-left relative overflow-hidden"
     >
       {/* Subtle banner background fade */}
-      {community.banner_url && (
+      {community.banner_url ? (
         <div
           className="absolute inset-0 pointer-events-none"
           style={{
@@ -61,7 +62,7 @@ export function CommunityLinkEmbed({ slug, fallback = null }: CommunityLinkEmbed
             WebkitMaskImage: 'linear-gradient(to right, transparent 30%, black 70%)',
           }}
         />
-      )}
+      ) : <EntityRowCover kind="community" id={community.id} title={community.name} />}
       {/* Community avatar */}
       <div className="w-12 h-12 rounded-lg bg-white/[0.06] flex items-center justify-center overflow-hidden flex-shrink-0">
         {community.avatar_url ? (

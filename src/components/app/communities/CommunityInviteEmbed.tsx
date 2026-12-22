@@ -1,4 +1,5 @@
 import { useTranslation as _useCopy } from 'react-i18next';
+import { EntityRowCover } from '@/components/app/covers/EntityCover';
 import { translateCopy as _translateCopy } from '@/i18n/copy';
 /**
  * Community Invite Embed
@@ -68,7 +69,7 @@ export function CommunityInviteEmbed({ code, fallback = null }: CommunityInviteE
           : 'bg-white/[0.02] border-white/[0.06] hover:bg-white/[0.04]'
       }`}
     >
-      {isValid && preview.banner_url && (
+      {isValid && (preview.banner_url ? (
         <div
           className="absolute inset-0 pointer-events-none"
           style={{
@@ -80,7 +81,7 @@ export function CommunityInviteEmbed({ code, fallback = null }: CommunityInviteE
             WebkitMaskImage: 'linear-gradient(to right, transparent 30%, black 70%)',
           }}
         />
-      )}
+      ) : <EntityRowCover kind="community" id={code} title={preview.name} />)}
 
       <div className="w-12 h-12 rounded-lg bg-white/[0.06] flex items-center justify-center overflow-hidden flex-shrink-0">
         {isValid && preview.avatar_url ? (

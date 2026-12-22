@@ -3307,6 +3307,7 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, inlineP
                   urls={video.livePlaybackUrls || [video.livePlaybackUrl]}
                   thumbnail={thumbnail}
                   fallbackLabel={t('feed.live')}
+                  live={{ title: video.title, host: video.creatorUsername }}
                   muted={liveFeedPreview ? !liveSoundOn : isMuted}
                   controlsVisible={liveFeedPreview ? false : controlsVisible}
                   onToggleMute={toggleMute}
@@ -3316,10 +3317,12 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, inlineP
               </Suspense>
             ) : (
               /* No playable URL — a past live (or url-less video). Show the
-                 cover image if there is one, otherwise a staticy TV screen.
+                 cover image if there is one, otherwise a live's drawn banner
+                 or a staticy TV screen.
                  Never an empty black box. */
               <LiveEndedMedia
                 thumbnail={thumbnail}
+                live={video.isLivePost ? { id: video.liveStreamId, title: video.title, host: video.creatorUsername } : undefined}
                 replay={video.isLivePost ? replayPhase : undefined}
                 label={video.isLivePost ? _copy("copy.b8b7b20faac9", { defaultValue: "Live ended" }) : _copy("copy.ca1844969742", { defaultValue: "Unavailable" })}
               />

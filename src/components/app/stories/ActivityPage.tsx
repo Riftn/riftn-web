@@ -79,6 +79,7 @@ function LiveSlide({ play, cover, author, muted, onReady }: { play: ActivityPlay
     <>
       <Suspense fallback={cover ? <img data-sv-media src={cover} alt="" draggable={false} /> : null}>
         <LiveFeedPreview eager urls={live.urls} streamId={live.streamId} creatorId={author.address}
+          live={{ title: play.title, host: author.username }} coverVariant="art"
           thumbnail={cover ?? undefined} muted={muted} className="absolute inset-0 w-full h-full" />
       </Suspense>
       <div data-sv-live-badges>

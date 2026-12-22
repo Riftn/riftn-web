@@ -10,6 +10,7 @@ import { useTranslation as _useCopy } from 'react-i18next';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Loader2 } from "lucide-react";
+import { EntityCover } from '@/components/app/covers/EntityCover';
 import Users from "@/components/ui/cut-icons/communities";
 
 import { Button } from '@/components/ui/button';
@@ -139,9 +140,9 @@ export default function CommunityInvitePage() {
 
       <div className="rounded-xl border border-white/10 bg-white/[0.04] overflow-hidden">
         <div className="h-24 bg-white/[0.06]">
-          {preview.banner_url && (
+          {preview.banner_url ? (
             <img src={storageImage(preview.banner_url, deviceWidth(480))} alt="" className="w-full h-full object-cover" />
-          )}
+          ) : <EntityCover kind="community" source={{ id: code, title: preview.name }} variant="scene" />}
         </div>
 
         <div className="p-3.5 space-y-3">

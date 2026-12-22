@@ -33,12 +33,13 @@ it('gives the people rail dark ink and distinct Follow, Follow back and Followin
 });
 
 it('limits dark media treatment to covered Immersive Light communities', () => {
+  // Only the row itself counts: the drawn banner inside it is always dark art.
   const render = (banner_url?: string) => renderToStaticMarkup(
     <CommunityCard isMember onClick={() => {}} community={{
       name: 'Group', description: 'About', is_private: true, member_count: 7,
       created_at: '2025-01-01', banner_url,
     } as Community} />
-  );
+  ).split('>')[0];
   expect(render('/banner.jpg')).toContain('data-keep-dark');
   expect(render()).not.toContain('data-keep-dark');
   try {
