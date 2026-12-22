@@ -8,7 +8,7 @@
  * arrives from the server as a preview only.
  */
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactElement } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { toast } from 'sonner';
 import { ChevronLeft, ChevronRight, Globe, Lock, MessageCircle, Quote, Share2, StickyNote, Type } from 'lucide-react';
 import { SEOHead } from '@/components/SEOHead';
@@ -83,6 +83,7 @@ export default function BookReaderPage() {
   const ahead = useAhead();
   useBookFonts();
   const navigate = useNavigate();
+  const location = useLocation();
   const { isAuthenticated, openLoginModal } = useAuth();
   const { language } = useUserLanguage();
   const [data, setData] = useState<ChapterRead | null>(null);
@@ -254,13 +255,19 @@ export default function BookReaderPage() {
     setSnippet({ text, out });
   };
 
-  const goChapter = (n: number) => navigate(`/app/book/${slug}/${n}`);
+  // One reader entry in history however many chapters are turned, so Back from
+  // the reader and then from the book never bounces between the two.
+  const goChapter = (n: number) => navigate(`/app/book/${slug}/${n}`, { replace: true, state: location.state });
+  const toBook = () => {
+    if ((location.state as { fromBook?: boolean } | null)?.fromBook) navigate(-1);
+    else navigate(`/app/book/${slug}`, { replace: true });
+  };
 
   if (missing) {
     return (
       <div className="mx-auto w-full max-w-2xl">
         <PageIsland back backFallback={`/app/book/${slug}`} icon="books" title={tx('title')} />
-        <PageBody><PageEmpty icon="books" title={tx('notFoundTitle')} body={tx('notFoundBody')} action={<button type="button" data-kit-button="primary" onClick={() => navigate(`/app/book/${slug}`)}>{tx('backToBook')}</button>} /></PageBody>
+        <PageBody><PageEmpty icon="books" title={tx('notFoundTitle')} body={tx('notFoundBody')} action={<button type="button" data-kit-button="primary" onClick={toBook}>{tx('backToBook')}</button>} /></PageBody>
       </div>
     );
   }
@@ -308,7 +315,7 @@ export default function BookReaderPage() {
         <PageIsland
           back
           backFallback={`/app/book/${slug}`}
-          onBack={() => navigate(`/app/book/${slug}`)}
+          onBack={toBook}
           icon="books"
           title={showTranslated ? `${tx('chapterShort', { n: no })} · ${LANGUAGE_NAMES[readerLang] || readerLang}` : tx('chapterShort', { n: no })}
           actions={
@@ -370,7 +377,7 @@ export default function BookReaderPage() {
                     muted={muted}
                     onNext={() => data.next && goChapter(data.next.no)}
                     onPrev={data.prev ? () => goChapter(data.prev!.no) : undefined}
-                    onBook={() => navigate(`/app/book/${slug}`)}
+                    onBook={toBook}
                     onAsk={() => (isAuthenticated ? setAskOpen({}) : needSignIn(tx('signInToAsk')))}
                     onShare={async () => {
                       const url = `https://riftn.com/app/book/${slug}/${no}`;

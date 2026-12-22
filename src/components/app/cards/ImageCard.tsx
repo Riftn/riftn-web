@@ -76,6 +76,7 @@ import { ActionBar } from './ActionBar';
 import { ShopBoardLazy } from '../live/ShopBoardLazy';
 import { PollCard } from './PollCard';
 import { LazyQuizCard } from '@/components/app/quiz/LazyQuizCard';
+import { LazyPostFile } from '@/components/app/post-file/LazyPostFile';
 import { PhotoTagsOverlay } from '@/components/app/photo-tags/PhotoTagsOverlay';
 import type { PhotoTag } from '@/lib/api/dehub';
 import { CommentsWrapper } from './CommentsWrapper';
@@ -1805,6 +1806,11 @@ const ImageCardBody = memo(function ImageCard({ post, aboveFold = false, onOpenC
           translatedText={translatedText}
           stage={!!stage}
         />
+        )}
+
+        {/* The file this post hands out. Its first photo is the cover. */}
+        {post.postFile && !contentWarning.hidden && !matureGate.isGated && !isLocked && !isSubGated && !isPPV && (
+          <LazyPostFile tokenId={post.id} file={post.postFile} isOwnPost={isOwnPost} />
         )}
 
         {/* Quoted post embed (Twitter-style) */}

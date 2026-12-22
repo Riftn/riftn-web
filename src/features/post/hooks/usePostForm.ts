@@ -70,6 +70,7 @@ import type { Draft } from '../components/DraftsSheet';
 import type { TextPost, ImagePost, VideoItem } from '@/types/feed.types';
 import type { DeHubNFT, PostVisibility, QuotePolicy, ReplyPolicy } from '@/lib/api/dehub/types';
 import { getDefaultLicense, type PostLicense } from '@/lib/post-license';
+import type { PostFileDraft } from '@/lib/api/dehub/post-files';
 import type { PostChainId } from '@/components/app/ChainSelector';
 import { normalizeCategoryList } from '@/lib/category-names';
 import { trackFirstPost } from '@/lib/analytics';
@@ -143,6 +144,8 @@ interface ActiveDraft {
   tokenAmount: string;
   /** Absent on drafts saved before polls were kept. */
   poll?: PollData | null;
+  /** The file the post hands out; absent on older drafts. */
+  postFile?: PostFileDraft | null;
   /** ISO string; absent on drafts saved before schedules were kept. */
   scheduledDate?: string | null;
 }
@@ -281,6 +284,8 @@ export function usePostForm(
   const [tokenAmount, setTokenAmount] = useDraftState(draftScope + ":tokenAmount", d?.tokenAmount ?? '');
   const [liveMode, setLiveMode] = useState<LiveMode>(null);
   const [poll, setPoll] = useDraftState<PollData | null>(draftScope + ":poll", d?.poll ?? null);
+  /** A file from My Files the post hands out, free or for tokens. */
+  const [postFile, setPostFile] = useDraftState<PostFileDraft | null>(draftScope + ":postFile", d?.postFile ?? null);
   /** Create Post > Quiz: questions attached to the post once it is out. */
   const [quiz, setQuiz] = useState<QuizDraft | null>(null);
   /** People tagged on the photos, by photo index; saved once the post is out. */
@@ -567,7 +572,7 @@ export function usePostForm(
     selectedCategory, isSubscribersOnly, isPPV, ppvAmount, ppvPreviewSeconds, ppvCurrency,
     isWatch2Earn, w2eViews, w2eComments, w2eLikes, w2eFollows, w2eTotal, w2eCurrency,
     isTokenGated, tokenContract, tokenSymbol, tokenAmount,
-    poll, scheduledDate: scheduledDate ? scheduledDate.toISOString() : null,
+    poll, postFile, scheduledDate: scheduledDate ? scheduledDate.toISOString() : null,
   });
   const latestActiveSnapshot = useRef(activeSnapshotJson);
   latestActiveSnapshot.current = activeSnapshotJson;
@@ -580,12 +585,13 @@ export function usePostForm(
         isWatch2Earn, w2eViews, w2eComments, w2eLikes, w2eFollows, w2eTotal, w2eCurrency,
         isTokenGated, tokenContract, tokenSymbol, tokenAmount,
         poll,
+        postFile,
         scheduledDate: scheduledDate ? scheduledDate.toISOString() : null,
       };
       // Only save if there's meaningful content
       const hasContent = text.length || titleText.length ||
         selectedCategory || isPPV || isWatch2Earn || isTokenGated || isSubscribersOnly ||
-        shopLinks.length > 0 || shopListingIds.length > 0 || poll || scheduledDate;
+        shopLinks.length > 0 || shopListingIds.length > 0 || poll || postFile || scheduledDate;
       if (hasContent) {
         saveActiveDraft(activeKey, draft);
       } else {
@@ -601,7 +607,7 @@ export function usePostForm(
   }, [text, titleText, showTitle, isMature, isForKids, shopLinks, shopListingIds,
     selectedCategory, isSubscribersOnly, isPPV, ppvAmount, ppvPreviewSeconds, ppvCurrency,
     isWatch2Earn, w2eViews, w2eComments, w2eLikes, w2eFollows, w2eTotal, w2eCurrency,
-    isTokenGated, tokenContract, tokenSymbol, tokenAmount, poll, scheduledDate]);
+    isTokenGated, tokenContract, tokenSymbol, tokenAmount, poll, postFile, scheduledDate]);
 
   // Page exits do not always unmount React before the browser stops work.
   useEffect(() => {
@@ -651,7 +657,7 @@ export function usePostForm(
   // Enough in the composer to publish or save. Drafts key off this, so running
   // out of posts for the day still leaves the draft path open.
   const quizIsValid = isQuizDraftValid(quiz);
-  const hasContent = Boolean((articleMode || text.trim() || media.length > 0 || isLive || pollIsValid || quizIsValid) && !isGeneratingThumbnail);
+  const hasContent = Boolean((articleMode || text.trim() || media.length > 0 || isLive || pollIsValid || quizIsValid || postFile) && !isGeneratingThumbnail);
   // Never post the sound someone just switched off: wait for the silent copy.
   const canPost = hasContent && !media.some((m) => m.soundPending);
 
@@ -716,7 +722,15 @@ export function usePostForm(
     e.target.value = '';
   }, [processImageFiles]);
 
+  /** A file goes on a text or photo post: say so instead of quietly dropping it. */
+  const refusedForFile = useCallback(() => {
+    if (!postFile || liveMode || articleMode || isQuoting) return false;
+    toast.error(t('postFile.textOrPhoto', { defaultValue: 'A file goes on a text or photo post. Remove it to add a video or a song.' }));
+    return true;
+  }, [postFile, liveMode, articleMode, isQuoting, t]);
+
   const processVideoFile = useCallback(async (file: File, replace = false) => {
+    if (refusedForFile()) return;
     // Can't add video if there are already images
     if (hasImage && !replace) {
       toast.error(_copy("copy.e38adb0be028", { defaultValue: "Remove images first to add a video" }));
@@ -845,7 +859,7 @@ export function usePostForm(
     } finally {
       setIsGeneratingThumbnail(false);
     }
-  }, [hasImage, hasVideo, liveMode, isQuoting, text, titleText, editorRef, mediaUploadLimit, mediaUploadLimitLabel, mediaUploadTier, setText, setTitleText, _copy]);
+  }, [hasImage, hasVideo, liveMode, isQuoting, text, titleText, editorRef, mediaUploadLimit, mediaUploadLimitLabel, mediaUploadTier, setText, setTitleText, refusedForFile, _copy]);
 
   const removeExtraVideo = useCallback((index: number) => {
     setExtraVideos((prev) => {
@@ -904,6 +918,7 @@ export function usePostForm(
   }, []);
 
   const processAudioFile = useCallback((file: File) => {
+    if (refusedForFile()) return;
     if (file.size > mediaUploadLimit) {
       toast.error(_copy("copy.7de82e4f914f", { defaultValue: "Audio is too large — your {{value1}} tier allows {{value2}}", value1: mediaUploadTier, value2: mediaUploadLimitLabel }));
       return;
@@ -939,7 +954,7 @@ export function usePostForm(
         toast.success(_copy("copy.8697acaccf6a", { defaultValue: "Audio uploaded" }));
       }
     };
-  }, [hasImage, text, titleText, editorRef, mediaUploadLimit, mediaUploadLimitLabel, mediaUploadTier, setText, setTitleText, _copy]);
+  }, [hasImage, text, titleText, editorRef, mediaUploadLimit, mediaUploadLimitLabel, mediaUploadTier, setText, setTitleText, refusedForFile, _copy]);
 
   const handleFileDrop = useCallback((files: FileList) => {
     const fileArray = Array.from(files);
@@ -1337,6 +1352,7 @@ export function usePostForm(
     setTokenAmount.complete(tokenAmount, '');
     setLiveMode(null);
     setPoll.complete(poll, null);
+    setPostFile.complete(postFile, null);
     setQuiz(null);
     setPhotoTags([]);
     setContentWarning(null);
@@ -1375,7 +1391,7 @@ export function usePostForm(
     persistDraftRef.current = null;
     // Compare fresh disk state as another tab may have continued this draft.
     if (activeKey && readCurrentDraft(activeKey) === activeSnapshotJson) clearActiveDraft(activeKey);
-  }, [activeSnapshotJson, activeKey, setPoll, setPpvAmount, setPpvPreviewSeconds, setSelectedCategory, setShopLinks, setText, setTitleText, setTokenAmount, setTokenContract, setTokenSymbol, setW2eComments, setW2eLikes, setW2eFollows, setW2eTotal, setW2eViews, poll, ppvAmount, ppvPreviewSeconds, selectedCategory, text, titleText, tokenAmount, tokenContract, w2eComments, w2eLikes, w2eFollows, w2eTotal, w2eViews, shopLinks, tokenSymbol]);
+  }, [activeSnapshotJson, activeKey, setPoll, setPpvAmount, setPpvPreviewSeconds, setSelectedCategory, setShopLinks, setText, setTitleText, setTokenAmount, setTokenContract, setTokenSymbol, setW2eComments, setW2eLikes, setW2eFollows, setW2eTotal, setW2eViews, poll, ppvAmount, ppvPreviewSeconds, selectedCategory, text, titleText, tokenAmount, tokenContract, w2eComments, w2eLikes, w2eFollows, w2eTotal, w2eViews, shopLinks, tokenSymbol, postFile, setPostFile]);
 
   // Load drafts from DB on mount
   useEffect(() => {
@@ -1417,6 +1433,7 @@ export function usePostForm(
         isWatch2Earn, w2eViews, w2eComments, w2eLikes, w2eFollows, w2eTotal, w2eCurrency,
         isTokenGated, tokenContract, tokenSymbol, tokenAmount,
         poll,
+        postFile,
         scheduledDate: scheduledDate ? scheduledDate.toISOString() : null,
         chainId,
         shopLinks,
@@ -1452,7 +1469,7 @@ export function usePostForm(
   }, [text, hasImage, hasVideo, hasAudio, drafts, draftsKey, user?.address,
     titleText, showTitle, selectedCategory, isMature, isForKids, isSubscribersOnly,
     isPPV, ppvAmount, ppvPreviewSeconds, ppvCurrency, isWatch2Earn, w2eViews, w2eComments, w2eLikes, w2eFollows, w2eTotal,
-    w2eCurrency, isTokenGated, tokenContract, tokenSymbol, tokenAmount, poll,
+    w2eCurrency, isTokenGated, tokenContract, tokenSymbol, tokenAmount, poll, postFile,
     scheduledDate, chainId, shopLinks, shopListingIds,
     visibility, contentWarning, quotePolicy, replyPolicy, licenseChoice, quotedPost]);
 
@@ -1489,6 +1506,7 @@ export function usePostForm(
     if (p.tokenSymbol !== undefined) setTokenSymbol(p.tokenSymbol);
     if (p.tokenAmount !== undefined) setTokenAmount(p.tokenAmount);
     if (p.poll !== undefined) setPoll(p.poll ?? null);
+    if (p.postFile !== undefined) setPostFile(p.postFile ?? null);
     if (p.shopLinks !== undefined) setShopLinks(p.shopLinks as ShopLink[]);
     if (p.shopListingIds !== undefined) setShopListingIds(p.shopListingIds);
     if (p.visibility !== undefined) setVisibility(p.visibility);
@@ -1502,7 +1520,7 @@ export function usePostForm(
       const when = p.scheduledDate ? new Date(p.scheduledDate) : null;
       setScheduledDate(when && !Number.isNaN(when.getTime()) && when.getTime() > Date.now() ? when : null);
     }
-  }, [setPoll, setPpvAmount, setPpvPreviewSeconds, setSelectedCategory, setShopLinks, setText, setTitleText, setTokenAmount, setTokenContract, setTokenSymbol, setW2eComments, setW2eLikes, setW2eFollows, setW2eTotal, setW2eViews]);
+  }, [setPoll, setPostFile, setPpvAmount, setPpvPreviewSeconds, setSelectedCategory, setShopLinks, setText, setTitleText, setTokenAmount, setTokenContract, setTokenSymbol, setW2eComments, setW2eLikes, setW2eFollows, setW2eTotal, setW2eViews]);
 
   const deleteDraft = useCallback((id: string) => {
     const updatedDrafts = drafts.filter(d => d.id !== id);
@@ -2108,9 +2126,16 @@ export function usePostForm(
        * moment it was made. Signing over that would mint a new key on every
        * retry and deduplicate nothing.
        */
+      // A file goes on a text or photo post only.
+      const sentFile = postFile && !isQuoting && !liveMode && !extra?.articleBody && postLayout !== 'comic'
+        && (postType === 'feed-simple' || postType === 'feed-images')
+        ? { fileId: postFile.fileId, price: Number(postFile.price) || 0 } : undefined;
+      const shownFile = sentFile && { name: postFile!.name, size: postFile!.size, mime: postFile!.mime, kind: postFile!.kind, price: sentFile.price };
+
       const attemptSignature = [
         extra?.allowLyricSongs ? 'lyrics' : '',
         extra?.lyricSong ? 'song' : '',
+        sentFile ? `${sentFile.fileId}:${sentFile.price}` : '',
         quotedPost?.tokenId ?? '',
         postType,
         chainId,
@@ -2199,6 +2224,7 @@ export function usePostForm(
         replyPolicy,
         // A live has nothing lasting to license.
         license: liveMode ? undefined : license,
+        postFile: sentFile,
         visibility: liveMode ? undefined : visibility,
       };
       const uploadWithFile = (percent: number) => setUploadProgress(Math.round(percent * 0.6)); // XHR bytes map to 0-60%
@@ -2239,7 +2265,7 @@ export function usePostForm(
        * photo has its own key, so tapping Post again after a failure halfway
        * picks up where it stopped instead of posting the first ones twice.
        */
-      if (dripGap && postType === 'feed-images' && !isQuoting && !liveMode && postLayout !== 'comic' && !mintingThisPost && files.length > 1) {
+      if (dripGap && postType === 'feed-images' && !isQuoting && !liveMode && postLayout !== 'comic' && !mintingThisPost && !sentFile && files.length > 1) {
         const times = dripTimes(scheduledDate ?? new Date(), files.length, dripGap);
         const imageMedia = media.filter(m => m.type === 'image');
         const baseKey = postAttemptRef.current.key;
@@ -2881,6 +2907,7 @@ export function usePostForm(
           createdAt: new Date().toISOString(),
           isOptimistic: true,
           contentRating: isMature ? 'mature' : undefined,
+          postFile: shownFile,
           ...(isQuoting ? { isQuotePost: true, quotedPost } : {}),
         };
         addOptimisticPost({ id: optimisticId, type: 'image', data: imagePost, createdAt: new Date() });
@@ -2914,6 +2941,7 @@ export function usePostForm(
           } : {}),
           isOptimistic: true,
           contentRating: isMature ? 'mature' : undefined,
+          postFile: shownFile,
           ...(isQuoting ? { isQuotePost: true, quotedPost } : {}),
         };
         addOptimisticPost({ id: optimisticId, type: 'post', data: textPost, createdAt: new Date() });
@@ -3124,7 +3152,7 @@ export function usePostForm(
     isWatch2Earn, w2eViews, w2eComments, w2eLikes, w2eFollows, w2eTotal,
     isTokenGated, tokenContract, tokenSymbol, tokenAmount, liveMode, scheduledDate, dripGap,
     hasVideo, hasImage, hasAudio, isPosting, resetForm, onClose, navigate, addOptimisticPost, user,
-    showTitle, titleText, connectionSource, poll, pollIsValid, quiz, quizIsValid, photoTags, chainId,
+    showTitle, titleText, connectionSource, poll, postFile, pollIsValid, quiz, quizIsValid, photoTags, chainId,
     refreshSession, openLoginModal, requestWalletUnlock,
     effectiveShouldMint, appBounty, queryClient, t, mintFee, isMature, isForKids,
     selectedCategory, shopLinks, shopListingIds, myPlanIds,
@@ -3167,6 +3195,7 @@ export function usePostForm(
       tokenAmount,
       liveMode,
       poll,
+      postFile,
       quiz,
       photoTags,
       contentWarning,
@@ -3224,6 +3253,7 @@ export function usePostForm(
       setLiveMode,
       setPoll,
       setQuiz,
+      setPostFile,
       setPhotoTags,
       setContentWarning,
       setHideAssetCards,

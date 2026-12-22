@@ -91,6 +91,7 @@ import { warmPostPage } from '@/lib/preload-post-page';
 import { useCreatePoll } from '@/hooks/use-polls';
 import { PollCard } from './PollCard';
 import { LazyQuizCard } from '@/components/app/quiz/LazyQuizCard';
+import { LazyPostFile } from '@/components/app/post-file/LazyPostFile';
 import { PostUtilityMenuItems } from './PostUtilityMenuItems';
 import { openWhySeeing, usePostMenuContext, type PostMenuTarget } from '@/lib/post-menu';
 import { useBlockAuthor } from '@/hooks/use-block-author';
@@ -931,6 +932,11 @@ const PostCardBody = memo(function PostCard({ post, postPage, threadSlot, onOpen
         </>
         )}
         </div>
+
+        {/* The file this post hands out. */}
+        {post.postFile && !contentWarning.hidden && !matureGate.isGated && !isLocked && !isSubGated && (
+          <LazyPostFile tokenId={post.id} file={post.postFile} isOwnPost={isOwnPost} />
+        )}
 
         {/* Metadata: timestamp and views */}
         <PostMetadata

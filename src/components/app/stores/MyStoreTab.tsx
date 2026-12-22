@@ -1,4 +1,5 @@
 import { StoreImport } from "./StoreImport";
+import { PrintShopEntry } from "./PrintShopDrawer";
 import { useTranslation as _useCopy } from 'react-i18next';
 import { EntityCover } from '@/components/app/covers/EntityCover';
 import { tokenLabel } from '@/lib/token-label';
@@ -193,7 +194,10 @@ export function MyStoreTab({ createListingOpen = false, onCreateListingClose, cr
 
       {/* Content */}
       {subTab === "listings" && activeStore && (
-        <StoreImport key={activeStore.id} store={activeStore} listings={storeListings} />
+        <div className="flex flex-wrap items-start gap-x-4 gap-y-2">
+          <PrintShopEntry key={`print-${activeStore.id}`} storeId={activeStore.id} listingIds={storeListings.map((l) => l.id)} />
+          <StoreImport key={activeStore.id} store={activeStore} listings={storeListings} />
+        </div>
       )}
       {subTab === 'listings' && (
         storeListings.length === 0 ? (

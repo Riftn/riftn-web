@@ -17,6 +17,13 @@ export interface LeaderboardEntry extends AudienceFields {
   subscribers?: number;
   delta?: number;
   badgeBalance?: number;
+  /** Live board: seconds of the longest stream, all live time, and how many streams. */
+  liveLongest?: number;
+  liveTotal?: number;
+  liveStreams?: number;
+  liveTitle?: string;
+  liveAt?: string;
+  isLive?: boolean;
 }
 
 export interface LeaderboardResponse {
@@ -26,7 +33,7 @@ export interface LeaderboardResponse {
   hasHistoricalData?: boolean;
 }
 
-export type LeaderboardSortMode = 'holdings' | 'sentTips' | 'receivedTips' | 'followers' | 'likes' | 'subscribers';
+export type LeaderboardSortMode = 'holdings' | 'sentTips' | 'receivedTips' | 'followers' | 'likes' | 'subscribers' | 'live';
 export type LeaderboardPeriod = 'day' | 'week' | 'month' | 'year' | 'all';
 
 const CACHE_TIMEOUT_MS = 2500;
@@ -55,6 +62,8 @@ export async function getLeaderboard(
     if (board?.metric !== metric || !Array.isArray(board.result?.byWalletBalance)) throw new Error('Ranking unavailable');
     return board;
   }
+  // Time on air is counted on the API for every period; it has no daily copy.
+  if (sort === 'live') return fetchLiveBoard(sort, period);
   // Try server cache first for all periods (cache has enriched on-chain balances)
   const fetchCache = async (attempt = 1): Promise<LeaderboardResponse | null> => {
     if (Date.now() < skipCacheUntil) {

@@ -23,13 +23,13 @@ import { PostBgLayer, postBgHostProps } from '@/components/app/profile/PostBackg
 import { postBgFromToken } from '@/lib/post-backgrounds';
 import { closeBrainrotFeed } from '@/lib/brainrot-feed';
 import { cn } from '@/lib/utils';
-import { createLinkScanRegex, isOwnLanguage, renderTextWithLinks, splitLeadingUrlBoundary, useTranslation as useContentTranslation } from '@/components/app/TranslatableText';
+import { isOwnLanguage, renderTextWithLinks, useTranslation as useContentTranslation } from '@/components/app/TranslatableText';
 import { PollCard } from './PollCard';
 import { QuotedPostMedia, resolveQuotedPostMedia } from './QuotedPostEmbed';
 import { buildAvatarUrl, extractAvatarPath } from '@/lib/media-url';
 import { formatTimeAgo } from '@/lib/feed-utils';
 import { extractUrlsFromText, fetchLinkPreview, getLinkPreviewFavicon, peekLinkPreview, type LinkPreviewData } from '@/lib/api/link-preview';
-import { parseDehubLink } from '@/lib/dehub-links';
+import { ownSitePath } from '@/lib/dehub-links';
 import { outsideImage } from '@/lib/outside-image';
 import type { DeHubNFT } from '@/lib/api/dehub/types';
 import { VIEWER_CONTROL, VIEWER_PILL } from '@/lib/viewer-chrome';
@@ -56,25 +56,19 @@ function readable(text: string): string {
 }
 
 /**
- * The poster's words with their links kept: markdown marks dropped, a bare
- * address written as `<address>` so it prints as tappable text (not the feed's
- * link icon), and @names, $tags and #tags left for the link renderer.
+ * The poster's words with their links kept: markdown marks dropped, an address
+ * never printed (the link renderer shows it as its small link icon), and
+ * @names, $tags, #tags and `[words](https://…)` left for that renderer.
  */
 function posterText(text: string): string {
   return text
     .replace(/!\[[^\]]*]\([^)]*\)/g, '')
-    .replace(/\[([^\]]+)]\(([^)\s]+)\)/g, '$1 <$2>')
     .replace(/<([^\s<>]+\.[^\s<>]+)>/g, '$1')
     .replace(/^\s{0,3}(#{1,6}|>)\s+/gm, '')
     .replace(/(\*\*|__|`|~~)/g, '')
     .replace(/\r/g, '')
     .replace(/\n{3,}/g, '\n\n')
-    .trim()
-    .replace(createLinkScanRegex(), (match) => {
-      const { leadingBoundary, url } = splitLeadingUrlBoundary(match);
-      const tail = url.match(/[.,:;?!)]+$/)?.[0] ?? '';
-      return `${leadingBoundary}<${url.slice(0, url.length - tail.length)}>${tail}`;
-    });
+    .trim();
 }
 
 /** Behind a text post when the creator has not picked a post background. */
@@ -94,6 +88,8 @@ function posterSize(length: number): string {
 function withoutLink(text: string, url: string): string {
   const bare = url.replace(/^https?:\/\/(www\.)?/i, '').replace(/\/$/, '');
   return text
+    // `[words](address)` keeps its words.
+    .replace(/\[([^\]]+)]\(([^)\s]+)\)/g, (all, label: string, to: string) => (to === url ? label : all))
     .split(url).join('')
     .split(bare).join('')
     .replace(/<\s*>/g, '')
@@ -102,12 +98,12 @@ function withoutLink(text: string, url: string): string {
     .trim();
 }
 
-/** The first outside link in the words whose card the poster did not close. */
-function firstOutsideLink(text: string, hidden?: string[]): string | undefined {
-  return extractUrlsFromText(text).find((url) => !parseDehubLink(url) && !hidden?.includes(url));
+/** The first link in the words whose card the poster did not close, our own links included. */
+function firstLink(text: string, hidden?: string[]): string | undefined {
+  return extractUrlsFromText(text).find((url) => !hidden?.includes(url));
 }
 
-/** The link's preview, from this session's cache at once, else fetched. */
+/** The link's preview, from this session's cache at once, else its site until it is read. */
 function useSlidePreview(url: string | undefined): LinkPreviewData | null {
   const [preview, setPreview] = useState<LinkPreviewData | null>(() => (url ? peekLinkPreview(url) : null));
   useLayoutEffect(() => {
@@ -118,34 +114,52 @@ function useSlidePreview(url: string | undefined): LinkPreviewData | null {
     if (!known) void fetchLinkPreview(url).then((data) => { if (!cancelled) setPreview(data); });
     return () => { cancelled = true; };
   }, [url]);
-  return preview && !preview.prediction && (preview.title || preview.image) ? preview : null;
+  if (!url) return null;
+  return preview ?? { url, title: '', description: '', image: null, siteName: hostOf(url) };
 }
 
 function hostOf(url: string): string {
   try { return new URL(url).hostname.replace(/^www\./, ''); } catch { return url; }
 }
 
-/** Preview card: the page picture, its site and title, then Open link. */
+/** The page's share picture, or its site icon and name on a plain tile when it has none. */
+function LinkPicture({ url, image, className }: { url: string; image?: string | null; className?: string }) {
+  const src = image ? outsideImage(image) : undefined;
+  const favicon = getLinkPreviewFavicon(url);
+  const [broken, setBroken] = useState<string>();
+  if (src && broken !== src) return <img src={src} alt="" onError={() => setBroken(src)} className={cn('block w-full object-cover', className)} />;
+  return (
+    <span className={cn('flex w-full flex-col items-center justify-center gap-2 bg-white/[0.06]', className)}>
+      {favicon && <img src={favicon} alt="" onError={(event) => { event.currentTarget.hidden = true; }} className="h-10 w-10 rounded-[10px] [&[hidden]]:hidden" />}
+      <span className="max-w-full truncate px-3 text-[15px] font-semibold text-white">{hostOf(url)}</span>
+    </span>
+  );
+}
+
+/** Preview card: the page picture, its site, title and opening words, then Open link. */
 function SlideLinkCard({ url, preview }: { url: string; preview: LinkPreviewData }) {
   const { t } = useTranslation();
-  const image = preview.image ? outsideImage(preview.image) : undefined;
-  const favicon = getLinkPreviewFavicon(url);
-  const [broken, setBroken] = useState(false);
+  const navigate = useNavigate();
+  const site = preview.siteName || hostOf(url);
+  const title = preview.title.trim();
+  // Our own pages open here, not in a new tab.
+  const inside = ownSitePath(url);
+  const link = {
+    href: url, target: '_blank', rel: 'noopener noreferrer nofollow',
+    onClick: inside ? (event: React.MouseEvent) => { event.preventDefault(); closeBrainrotFeed(); navigate(inside); } : undefined,
+  };
   return (
-    <div data-reel-link-card data-no-swipe className="flex min-h-0 flex-col gap-4">
-      <a href={url} target="_blank" rel="noopener noreferrer nofollow" className="flex min-h-0 flex-col overflow-hidden rounded-2xl border border-white/[0.16] transition-transform active:scale-[0.98]">
+    <div data-reel-link-card data-no-swipe className="flex min-h-0 flex-col gap-3">
+      <a {...link} className="flex min-h-0 flex-col overflow-hidden rounded-2xl border border-white/[0.16] transition-transform active:scale-[0.98]">
         {/* The picture gives way first, so the words never run up under the tabs. */}
-        {image && !broken && <img src={image} alt="" onError={() => setBroken(true)} className="block aspect-[1.91/1] min-h-0 w-full object-cover [@media(max-height:700px)]:hidden" />}
-        <span className="block shrink-0 px-3.5 pb-3.5 pt-3">
-          <span className="flex items-center gap-2 text-[13px] text-white/65">
-            {favicon && <img src={favicon} alt="" className="h-3.5 w-3.5 rounded-[3px]" />}
-            {preview.siteName || hostOf(url)}
-          </span>
-          {preview.title && <span className="mt-1.5 line-clamp-2 block text-[17px] font-bold leading-snug text-white">{preview.title}</span>}
-          {preview.description && <span className="mt-1 line-clamp-2 block text-[13px] leading-snug text-white/65">{preview.description}</span>}
+        <LinkPicture url={url} image={preview.image} className="aspect-[1.91/1] min-h-0" />
+        <span className="block shrink-0 px-3 py-2">
+          <span className="block truncate text-[12px] leading-snug text-white/65">{site}</span>
+          {title && title !== site && <span className="block truncate text-[14px] font-semibold leading-snug text-white">{title}</span>}
+          {preview.description && <span className="block truncate text-[12px] leading-snug text-white/65">{preview.description}</span>}
         </span>
       </a>
-      <a href={url} target="_blank" rel="noopener noreferrer nofollow" className={cn(VIEWER_PILL, 'h-[52px] w-full shrink-0 rounded-[10px]')}>
+      <a {...link} className={cn(VIEWER_PILL, 'h-11 w-full shrink-0 rounded-[10px]')}>
         <ExternalLink className="h-4 w-4" />
         {t('shorts.openLink', { defaultValue: 'Open link' })}
       </a>
@@ -163,8 +177,13 @@ function QuoteChain({ short, quoted, words }: { short: ShortVideo; quoted: DeHub
     quoted.minter || quoted.minterUser?.address || '',
     extractAvatarPath(quoted) || extractAvatarPath(quoted.minterUser) || extractAvatarPath(quoted.creator),
   );
-  const text = readable(String(quoted.description || '').replace(/\[soundtrack:[^\]]*\]/g, '') || quoted.name || '');
+  const said = String(quoted.description || '').replace(/\[soundtrack:[^\]]*\]/g, '') || quoted.name || '';
   const media = resolveQuotedPostMedia(quoted);
+  const hasMedia = !!media.thumbnailUrl || media.hasVideo;
+  // An address is never printed: the page's picture stands in for it.
+  const linkUrl = hasMedia ? undefined : firstLink(said, quoted.hiddenLinkPreviews);
+  const linkPreview = useSlidePreview(linkUrl);
+  const text = readable(said.replace(/\[([^\]]+)]\(https?:[^)]*\)/g, '$1').replace(/<?https?:\/\/[^\s>]+>?/g, ''));
   const when = (quoted as { createdAt?: string; created_at?: string }).createdAt || (quoted as { created_at?: string }).created_at;
   const open = () => { warmPostData(String(quoted.tokenId)); closeBrainrotFeed(); navigate(`/app/post/${quoted.tokenId}`, { state: { fromFeed: true } }); };
   return (
@@ -180,7 +199,13 @@ function QuoteChain({ short, quoted, words }: { short: ShortVideo; quoted: DeHub
             <span className="shrink-0 text-white/65">{handle ? `@${handle}` : ''}{when ? ` · ${formatTimeAgo(when)}` : ''}</span>
           </span>
           {text && <span className="mt-1.5 line-clamp-4 block whitespace-pre-line text-[15px] leading-snug">{text}</span>}
-          {(media.thumbnailUrl || media.hasVideo) && (
+          {linkUrl && linkPreview && (
+            <span className="mt-2.5 block overflow-hidden rounded-[10px] border border-white/[0.16]">
+              <LinkPicture url={linkUrl} image={linkPreview.image} className="aspect-[2/1] [@media(max-height:700px)]:hidden" />
+              <span className="block truncate px-3 py-2 text-[13px] font-semibold">{linkPreview.title || linkPreview.siteName}</span>
+            </span>
+          )}
+          {hasMedia && (
             <span className="mt-2.5 block overflow-hidden rounded-[10px] [@media(max-height:700px)]:hidden">
               <QuotedPostMedia post={quoted} className="aspect-[2/1] w-full" />
             </span>
@@ -213,7 +238,7 @@ function TextPoster({ short }: { short: ShortVideo }) {
   const words = useMemo(() => posterText(shownText), [shownText]);
   const body = useMemo(() => renderTextWithLinks(words), [words]);
   const quoted = post.quoted;
-  const linkUrl = quoted ? undefined : firstOutsideLink(post.text || '', post.hiddenLinks);
+  const linkUrl = quoted ? undefined : firstLink(post.text || '', post.hiddenLinks);
   const linkPreview = useSlidePreview(linkUrl);
   const tokenId = parseInt(short.id, 10);
   const [hasPoll, setHasPoll] = useState(false);
@@ -349,15 +374,15 @@ function ArticleSlide({ short }: { short: ShortVideo }) {
   const navigate = useNavigate();
   const post = short.reelPost!;
   return (
-    <div data-reel-article className="absolute inset-0 flex flex-col justify-center bg-zinc-950 px-4 pb-[170px] pt-[84px] text-white">
-      {post.cover && <img src={post.cover} alt="" className="mb-5 aspect-[16/9] w-full rounded-2xl object-cover" />}
+    <div data-reel-article className="absolute inset-0 flex flex-col bg-zinc-950 px-4 [justify-content:safe_center] pb-[170px] pt-[84px] text-white">
+      {post.cover && <img src={post.cover} alt="" className="mb-5 aspect-[16/9] min-h-0 w-full rounded-2xl object-cover" />}
       <span className="mb-2 text-xs font-semibold uppercase tracking-[0.14em] text-white/55">{t('profile.articleShort', 'Article')}</span>
-      <h2 className="text-[24px] font-bold leading-tight">{readable(post.title || '')}</h2>
-      <p className="mt-3 line-clamp-4 text-[15px] leading-relaxed text-white/75">{readable(post.text || '')}</p>
+      <h2 className="line-clamp-3 shrink-0 text-[24px] font-bold leading-tight">{readable(post.title || '')}</h2>
+      <p className="mt-3 line-clamp-4 shrink-0 text-[15px] leading-relaxed text-white/75">{readable(post.text || '')}</p>
       <button
         type="button"
         onClick={() => { warmPostData(short.id); closeBrainrotFeed(); navigate(`/app/post/${short.articleSlug || short.id}`, { state: { fromFeed: true } }); }}
-        className={cn(VIEWER_PILL, 'mt-5 self-start')}
+        className={cn(VIEWER_PILL, 'mt-5 shrink-0 self-start')}
       >
         {t('reel.readArticle', 'Read article')}
       </button>

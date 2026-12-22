@@ -42,7 +42,8 @@ import { StreamBotCommands } from './StreamBotCommands';
 import { UserMentionDropdown } from '@/components/app/mentions';
 import { useMention } from '@/hooks/use-mention';
 import { useDraft } from '@/hooks/use-draft';
-import { LiveChatFlowContext, LiveRoomOfflineContext, LiveWatchPanelContext, ReplayChatOverlayContext, useLiveViewerActions } from '@/components/app/live/live-viewer-actions';
+import { LiveClearedLine, newestSpokenLine } from '@/components/app/live/LiveClearedLine';
+import { LiveChatFlowContext, LiveClearedLineContext, LiveRoomOfflineContext, LiveWatchPanelContext, ReplayChatOverlayContext, useLiveViewerActions } from '@/components/app/live/live-viewer-actions';
 import { PointsIcon } from '@/components/app/live/points/PointsIcon';
 import { GivePointsSheet, type GiveTarget } from '@/components/app/live/points/GivePointsSheet';
 import { useQuery as useGivingQuery } from '@tanstack/react-query';
@@ -476,6 +477,10 @@ export function LivePostChat({ tokenId, streamId: liveStreamId, totalViews, isOf
   const [showAllLines, setShowAllLines] = useState(() => new URLSearchParams(window.location.search).has('chatMessage'));
   const shownMessages = showAllLines || messages.length <= CHAT_TAIL_LINES ? messages : messages.slice(-CHAT_TAIL_LINES);
   const tailOnly = shownMessages.length < messages.length;
+  // Screen cleared: the newest line alone stays, drawn on the picture.
+  const clearedSlot = useContext(LiveClearedLineContext);
+  const clearedLine = clearedSlot && !hideMessages ? newestSpokenLine(shownMessages) : null;
+  const clearedName = clearedLine ? personName({ displayName: clearedLine.sender_display_name, username: clearedLine.sender_username }) : '';
   const emptyRoom = !overlay && !isLoading && messages.length === 0;
   // The stream's real audience, shared with the host's broadcast console. This
   // slot used to hold `useLiveChatPresence`, which ignores the room it is given
@@ -953,6 +958,10 @@ export function LivePostChat({ tokenId, streamId: liveStreamId, totalViews, isOf
             : 'relative mt-3 border-t border-white/[0.08] pt-3'
       )}
     >
+      {clearedSlot && clearedLine && createPortal(
+        <LiveClearedLine key={clearedLine.id} message={clearedLine} name={clearedName} nameColor={liveNameColor(clearedName)} />,
+        clearedSlot,
+      )}
       {/* Header — the overlay has none. The host already has the room's
           numbers over the picture, and a title bar is the panel this layout
           is trying not to be. */}
