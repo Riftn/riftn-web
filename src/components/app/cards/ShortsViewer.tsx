@@ -545,6 +545,7 @@ export function ShortsViewer({ dedicatedShorts, onBrowse, scrollerHeader, onFeed
   if (pageFrom.current.index !== currentIndex) pageFrom.current = { index: currentIndex, from: pageFrom.current.index };
   const aspect = slideRatio && selected?.id === slideRatio.id ? slideRatio.ratio : selected?.storedAspect;
   const immersiveReel = !scrollerHeader && isReel(theme, !!dedicatedShorts || !!selected?.isShort, aspect);
+  const cssPlayerHeight = immersiveReel || (theme === 'immersive' && !scrollerHeader);
   const prefMuted = useMediaMuted();
   // The browser refused sound on a short (iPhone, fast swiping), so it plays
   // silent until the viewer taps the speaker. Not saved as their choice.
@@ -2746,8 +2747,10 @@ export function ShortsViewer({ dedicatedShorts, onBrowse, scrollerHeader, onFeed
           // grew from zero on every open, dragging the caption and spinner
           // down the screen for a third of a second.
           initial={false}
-          style={immersiveReel ? reelPlayerStyle(isMobile, showComments, isFullscreen, mini.minimized) : undefined}
-          animate={isMobile && !immersiveReel ? { height: showComments ? (theme === 'scroller' ? '41%' : '25%') : '100%' } : undefined}
+          // Immersive keeps one owner for the height on every slide. Handing it
+          // over between a tall and a wide video left the player 0 px high.
+          style={cssPlayerHeight ? reelPlayerStyle(isMobile, showComments, isFullscreen, mini.minimized) : undefined}
+          animate={isMobile && !cssPlayerHeight ? { height: showComments ? (theme === 'scroller' ? '41%' : '25%') : '100%' } : undefined}
           transition={SMOOTH_TRANSITION}
           onPointerDownCapture={!onFeedMenu ? () => { holdOwnsGesture.current = false; } : undefined}
           onPointerCancelCapture={() => { cancelFeedPress(); mini.cancel(); resetDragOffset(); endTimelineSeek(); }}
@@ -2855,6 +2858,28 @@ export function ShortsViewer({ dedicatedShorts, onBrowse, scrollerHeader, onFeed
               })}
             </AnimatePresence>
           </motion.div>
+
+          {/* Immersive: a wide video sits in the middle with its full screen
+              button right under the picture. A long caption pushes the button
+              up over the picture instead of hiding it. */}
+          {watch && !isDescriptionExpanded && (
+            <button
+              type="button"
+              data-watch-fullscreen
+              data-keep-dark
+              onClick={event => { event.stopPropagation(); toggleFullscreen(); }}
+              className={cn(
+                "absolute left-1/2 z-20 flex h-11 -translate-x-1/2 items-center",
+                autoFade(false), chromeHidden && "opacity-0", chromeInert && "pointer-events-none",
+              )}
+              style={{ top: `min(calc(50% + ${(50 / (slideRatio?.ratio ?? 1)).toFixed(3)}vw + 6px), calc(100% - var(--shorts-info-h, 34%) - 48px))` }}
+            >
+              <span className="flex items-center gap-2 rounded-xl border border-white/15 bg-black/[0.72] px-4 py-2 text-sm font-semibold leading-[18px] !text-white">
+                <Maximize className="size-4" />
+                {t('videoPlayer.fullScreen')}
+              </span>
+            </button>
+          )}
 
           {/* Desktop overlays — mute top-right on the video + feed-card style
               action bar evenly spread across the bottom (replaces the old left

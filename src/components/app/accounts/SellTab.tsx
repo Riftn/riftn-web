@@ -203,7 +203,9 @@ export function SellTab() {
 function SaleRow({ sale, kind }: { sale: AccountSale; kind: 'sold' | 'bought' }) {
   const { t } = useTranslation();
   const resume = useResumeAccountClaim();
-  const failed = kind === 'bought' && sale.status === 'failed';
+  // Chain 0 is a sale paid from the Tokens balance: a failed one was refunded.
+  const refunded = kind === 'bought' && sale.status === 'failed' && sale.chainId === 0;
+  const failed = kind === 'bought' && sale.status === 'failed' && !refunded;
 
   return (
     <div className="rounded-xl border border-white/10 bg-white/5 p-3 space-y-2">
@@ -219,8 +221,10 @@ function SaleRow({ sale, kind }: { sale: AccountSale; kind: 'sold' | 'bought' })
                 ? t('accounts.bought')
                 : sale.status === 'transferring'
                   ? t('accounts.boughtTransferring')
-                  : t('accounts.boughtTransferFailed')}
-            {failed && sale.failureReason ? ` · ${sale.failureReason}` : ''}
+                  : refunded
+                    ? t('appTokens.kindRefund')
+                    : t('accounts.boughtTransferFailed')}
+            {(failed || refunded) && sale.failureReason ? ` · ${sale.failureReason}` : ''}
           </p>
         </div>
         <p className="text-sm font-semibold text-white flex items-center gap-1.5 shrink-0">

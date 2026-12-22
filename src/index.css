@@ -6338,7 +6338,7 @@ html[data-theme="immersive"] [data-cinematic] [data-preview-mute] {
 @media (max-width: 639px) {
   :root {
     --post-media-max-h: max(80dvh, calc(100vw * 16 / 9));
-    --feed-image-max-h: min(600px, 55svh);
+    --feed-image-max-h: min(600px, max(55svh, 125vw));
   }
 }
 

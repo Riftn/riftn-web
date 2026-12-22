@@ -1,6 +1,7 @@
 import { TokenAmount, TokenText, tokenSlot } from '@/components/app/DhbAmount';
-import { useQuery } from '@tanstack/react-query';
-import { useAppTokens, useAppTokensConfig } from '@/hooks/use-app-tokens';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { TokenEntryDrawer } from '@/components/app/token-entry/TokenEntryDrawer';
+import { useTokenCheckout } from '@/hooks/use-token-checkout';
 import { ppvTokenLabel } from '@/lib/token-label';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useTranslation } from 'react-i18next';
@@ -149,11 +150,12 @@ export function EventDetailDrawer({ event, open, onOpenChange }: EventDetailDraw
   const { data: hasPaid = false, isLoading: checkingPayment } = useHasPaidGate(hasGateFee ? event?.id : undefined);
   const isGated = hasGateFee && !isCreator && !hasPaid;
   const showBalance = open && isGated && !!walletAddress;
-  const creditsEnabled = useAppTokensConfig(showBalance).data?.enabled === true;
-  const { data: credits } = useAppTokens(showBalance && creditsEnabled);
+  const tokenPay = useTokenCheckout(event?.gate_fee ?? 0, showBalance, 'markets');
+  const [payOpen, setPayOpen] = useState(false);
+  const queryClient = useQueryClient();
   const walletBalance = useQuery({
     queryKey: ['event-entry-base-balance', walletAddress],
-    enabled: showBalance,
+    enabled: showBalance && !tokenPay.on,
     staleTime: 0,
     retry: 1,
     queryFn: async () => {
@@ -329,7 +331,9 @@ export function EventDetailDrawer({ event, open, onOpenChange }: EventDetailDraw
                     <div className="flex items-center gap-2">
                       <img src={dehubCoin} alt={_copy("copy.7ae57d9d0e8c", { defaultValue: "Coins" })} className="w-5 h-5" />
                       <span className="text-sm font-medium text-white">
-                        {t('events.entryFeeCoins', { count: event.gate_fee })}
+                        {tokenPay.on
+                          ? `${t('tokenEntry.fee')} · ${event.gate_fee.toLocaleString(undefined, { maximumFractionDigits: 3 })}`
+                          : t('events.entryFeeCoins', { count: event.gate_fee })}
                       </span>
                     </div>
                     {isCreator ? (
@@ -340,7 +344,7 @@ export function EventDetailDrawer({ event, open, onOpenChange }: EventDetailDraw
                     ) : (
                       <Button
                         size="sm"
-                        onClick={payGateFee}
+                        onClick={() => (tokenPay.on && walletAddress ? setPayOpen(true) : payGateFee())}
                         disabled={isPaying || checkingPayment || Boolean(isPrivateBlocked && walletAddress)}
                         className="rounded-xl gap-1.5"
                       >
@@ -353,7 +357,7 @@ export function EventDetailDrawer({ event, open, onOpenChange }: EventDetailDraw
                       </Button>
                     )}
                   </div>
-                  {showBalance && (
+                  {showBalance && !tokenPay.on && (
                     <div className="mt-2 space-y-1 text-xs text-foreground" aria-live="polite">
                       <p>{t('mintChain.paidFromWalletPlain')} · Base</p>
                       {walletBalance.isError ? (
@@ -361,7 +365,6 @@ export function EventDetailDrawer({ event, open, onOpenChange }: EventDetailDraw
                           {t('nearBuy.balanceUnknown')} · {t('common.retry')}
                         </button>
                       ) : <p><TokenAmount amount={walletBalance.data ?? '…'} /></p>}
-                      {creditsEnabled && credits && <p>{t('appTokens.rowHint')} · <TokenAmount amount={credits.balance} /></p>}
                     </div>
                   )}
                 </div>
@@ -555,6 +558,18 @@ export function EventDetailDrawer({ event, open, onOpenChange }: EventDetailDraw
           </div>
         </DrawerContent>
       </Drawer>
+
+      {tokenPay.on && (
+        <TokenEntryDrawer
+          open={payOpen}
+          onOpenChange={setPayOpen}
+          kind="event"
+          id={event.id}
+          name={event.title}
+          price={event.gate_fee}
+          onPaid={() => { void queryClient.invalidateQueries({ queryKey: ['event-gate-paid', event.id] }); }}
+        />
+      )}
 
       {/* Deleting takes the guest list and the chat with it, so it asks first. */}
       <AlertDialog open={confirmingDelete} onOpenChange={setConfirmingDelete}>

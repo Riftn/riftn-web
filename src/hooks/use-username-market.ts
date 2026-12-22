@@ -35,6 +35,7 @@ import { translateCopy as _translateCopy } from '@/i18n/copy';
 import {
   activateUsernameHolding,
   browseUsernames,
+  buyUsernameWithTokens,
   cancelUsernameListing,
   claimUsername,
   createUsernameListing,
@@ -46,6 +47,10 @@ import {
   type BrowseUsernamesResult,
   type UsernameQuote,
 } from '@/lib/api/dehub/username-market';
+
+import { APP_TOKENS_QUERY_KEY } from '@/hooks/use-app-tokens';
+import { tokenPayError } from '@/hooks/use-subscriptions';
+import { buyWithTokens } from '@/lib/token-purchase';
 
 const logger = createLogger('UsernameMarket');
 
@@ -210,7 +215,7 @@ export type BuyStage = 'idle' | 'quoting' | 'paying' | 'confirming' | 'done';
  * a failure while quoting has cost them nothing, and a failure while
  * confirming has already cost them the handle's price.
  */
-export function useBuyUsername() {
+export function useBuyUsername(withTokens = false) {
   const qc = useQueryClient();
   const { refreshUser } = useAuth();
   const [stage, setStage] = useState<BuyStage>('idle');
@@ -230,6 +235,11 @@ export function useBuyUsername() {
     mutationFn: async (quote: UsernameQuote) => {
       if (!quote.quoteId || Date.parse(quote.expiresAt) < Date.now() + 30_000) {
         throw new Error(_translateCopy("copy.afeb474eaf8c", { defaultValue: "Refresh the checkout price before paying." }));
+      }
+      if (withTokens) {
+        setStage('paying');
+        return buyWithTokens(`username:${quote.listingId}`, key =>
+          buyUsernameWithTokens({ listingId: quote.listingId, quoteId: quote.quoteId, key }));
       }
       // Imported at call time: this hook is reachable from a cached page, and
       // scripts/check-entry-bundle.mjs fails the build if wagmi lands in the
@@ -309,6 +319,7 @@ export function useBuyUsername() {
       // the offer that was just paid for certainly did. A stale offers list is
       // what left "Pay and claim" on screen after paying.
       await refreshUser().catch(() => {});
+      qc.invalidateQueries({ queryKey: [APP_TOKENS_QUERY_KEY] });
       qc.invalidateQueries({ queryKey: ['username-holdings'] });
       qc.invalidateQueries({ queryKey: ['username-offers-mine'] });
       qc.invalidateQueries({ queryKey: ['username-market-browse'] });
@@ -319,7 +330,8 @@ export function useBuyUsername() {
     },
     onError: (err: Error) => {
       setStage('idle');
-      toast.error(err.message, { duration: 12000 });
+      if (withTokens) void qc.invalidateQueries({ queryKey: [APP_TOKENS_QUERY_KEY] });
+      toast.error(tokenPayError(err) ?? err.message, { duration: 12000 });
     },
   });
 

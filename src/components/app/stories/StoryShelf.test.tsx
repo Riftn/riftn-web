@@ -9,7 +9,7 @@ import { setActivityBarHidden, setActivityItemsHidden, setActivityView } from '@
 
 vi.mock('./useExtraActivity', () => ({ useExtraActivity: () => ({ rows: prefs.rows, loading: false }) }));
 vi.mock('@/hooks/use-game-lobbies', () => ({ useGameLobbies: () => [] }));
-const prefs = vi.hoisted(() => ({ storiesEnabled: true, hiddenBadge: false, extra: 0, rows: [] as unknown[] }));
+const prefs = vi.hoisted(() => ({ storiesEnabled: true, hiddenBadge: false, extra: 0, rows: [] as unknown[], ownStory: false, onAir: false }));
 const actions = vi.hoisted(() => ({ openLive: vi.fn(), mute: vi.fn(), block: vi.fn() }));
 vi.mock('@/hooks/use-mute-author', () => ({ useMuteAuthor: () => ({ muteAuthor: actions.mute }) }));
 vi.mock('@/hooks/use-block-author', () => ({ useBlockAuthor: () => ({ blockAuthor: actions.block }) }));
@@ -28,11 +28,14 @@ vi.mock('@/hooks/use-is-desktop', () => ({ useIsDesktopViewport: () => desktop }
 vi.mock('@/hooks/use-kids-mode', () => ({ useKidsModeLock: () => false }));
 vi.mock('@/hooks/use-global-drop-zone', () => ({ useGlobalDropZone: () => ({ openPostModal: vi.fn() }) }));
 vi.mock('@/components/app/feeds/LiveNowBar', () => ({
-  useLiveNowItems: () => ({ items: [{ wallet: 'host', id: '1', kind: 'stage', title: 'Live now' }], open: actions.openLive }),
+  useLiveNowItems: () => ({ items: [{ wallet: 'host', id: '1', kind: 'stage', title: 'Live now' }, ...(prefs.onAir ? [{ wallet: 'Owner', id: '6b2a692a735fe7767824e663', tokenId: 7, kind: 'stream', title: 'My show', playbackUrls: ['x'] }] : [])], open: actions.openLive }),
   faceUrlOf: () => null,
 }));
 vi.mock('@/hooks/use-story-shelf', () => ({
-  useStoryShelf: () => ({ data: { askedHosts: 'host', liveHosts: ['host', 'minter', 'late', 'soon'], shelf: [{
+  useStoryShelf: () => ({ data: { askedHosts: 'host', liveHosts: ['host', 'minter', 'late', 'soon', 'owner'], shelf: [...(prefs.ownStory ? [{
+    own: true, author: { address: 'owner', username: 'owner' }, latestAt: new Date().toISOString(),
+    items: [{ id: 'mine', status: 'ready', type: 'photo', mediaUrl: '/mine.jpg' }],
+  }] : []), {
     author: { address: 'reader', username: 'creator', displayName: 'River Song' }, latestAt: new Date().toISOString(), items: [
       { id: 'seen', status: 'ready', type: 'photo', mediaUrl: '/seen.jpg', viewed: true },
       { status: 'ready', type: 'video', mediaUrl: '/private.mp4', posterUrl: '/mature.jpg', isMature: true },
@@ -256,6 +259,32 @@ it('puts what is on air first, then the rest closest to now', () => {
     expect([...container.querySelectorAll('[data-story-tile] [data-st-tag]')].map(tag => tag.textContent)).toEqual(['Stage', 'Story', 'Stage', 'Replay']);
   } finally {
     prefs.rows = [];
+  }
+});
+
+it('shows your own live as your tile, with your Moments behind it', () => {
+  prefs.ownStory = true;
+  try {
+    const view = render(<StoryShelf />);
+    expect(view.container.querySelector('[data-kind="me"]')).not.toBeNull();
+    prefs.onAir = true;
+    view.rerender(<StoryShelf key="live" />);
+    expect(view.container.querySelector('[data-kind="me"]')).toBeNull();
+    const tags = [...view.container.querySelectorAll('[data-story-tile] [data-st-tag]')].map(tag => tag.textContent);
+    expect(tags).toEqual(['Stage', 'Live', 'Story']);
+    const openViewer = vi.fn();
+    const before = useStoriesStore.getState().openViewer;
+    useStoriesStore.setState({ openViewer });
+    view.rerender(<StoryShelf key="open" />);
+    fireEvent.click(view.container.querySelectorAll('[data-story-tile][data-kind="live"]')[1]);
+    useStoriesStore.setState({ openViewer: before });
+    const [playlist, index] = openViewer.mock.calls[0];
+    expect(playlist[index].author.address).toBe('owner');
+    expect(playlist[index].items[0].activity).toMatchObject({ heart: '7', live: { tokenId: 7 } });
+    expect(playlist[index].items[1].id).toBe('mine');
+  } finally {
+    prefs.ownStory = false;
+    prefs.onAir = false;
   }
 });
 
