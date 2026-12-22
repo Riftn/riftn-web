@@ -6705,6 +6705,28 @@ export type Database = {
         }
         Relationships: []
       }
+      login_telegram_links: {
+        Row: {
+          linked_at: string
+          telegram_id: string
+          user_id: string
+          username: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          linked_at?: string
+          telegram_id: string
+          user_id: string
+          username?: string | null
+        }
+        Update: {
+          linked_at?: string
+          telegram_id?: string
+          user_id?: string
+          username?: string | null
+        }
+        Relationships: []
+      }
       maboroshi_stage_payments: {
         Row: {
           created_at: string
@@ -12667,6 +12689,15 @@ export type Database = {
       set_builder_app_arcade: {
         Args: { p_on: boolean; p_project: string }
         Returns: string
+      }
+      set_community_chat_reaction: {
+        Args: {
+          p_add: boolean
+          p_clear?: string[]
+          p_emoji: string
+          p_message: string
+        }
+        Returns: Json
       }
       set_dex_pool_image: {
         Args: { p_image_url: string; p_pool_id: string }
