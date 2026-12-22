@@ -870,6 +870,8 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream, ini
         // what is being streamed, and the sheet tucks away once live.
         const capture = await requestDisplayCapture(SCREEN_CONSTRAINTS, { preferCurrentTab: gameDock });
         pendingScreenRef.current = capture;
+        // The browser leaves sound off for a whole screen until it is ticked, and says nothing.
+        if (!capture.getAudioTracks().length) toast.info(t('goLive.shareNoSound', { defaultValue: "No sound is being shared. To add it, share again and turn on sound in your browser's window, or share the tab that is playing." }), { duration: 10_000 });
       } catch (error) {
         logger.info('Screen picker dismissed', error);
         toast.error(t('goLive.screenShareCancelled'));

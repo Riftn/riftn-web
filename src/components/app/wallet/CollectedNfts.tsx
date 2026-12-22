@@ -5,7 +5,7 @@
  */
 import { lazy, Suspense, useEffect, useMemo, useRef, useState, type MutableRefObject } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Eye, EyeOff, Loader2, X } from 'lucide-react';
+import { Eye, EyeOff, Flame, Loader2, X } from 'lucide-react';
 import MoreVertical from '@/components/ui/cut-icons/morevertical';
 import { ChipRow, MarketChip } from '@/components/app/market/MarketChips';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
@@ -221,7 +221,7 @@ export default function CollectedNfts({ address, own, showSwitch, quickRemove, m
   };
 
 
-  const open = (n: CollectedNft) => {
+  const open = (n: CollectedNft, burn = false) => {
     if (TRADED.has(n.chainId)) {
       setSheetUsed(true);
       setSheet({
@@ -233,6 +233,7 @@ export default function CollectedNfts({ address, own, showSwitch, quickRemove, m
         image: n.image,
         collectionName: n.collectionName,
         postTokenId: n.riftnPost ? n.tokenId : undefined,
+        burn,
       });
     } else {
       window.open(outsideNftUrl(n), '_blank', 'noopener,noreferrer');
@@ -371,6 +372,12 @@ export default function CollectedNfts({ address, own, showSwitch, quickRemove, m
                     {onHidden ? <Eye className="mr-2 h-4 w-4" /> : <EyeOff className="mr-2 h-4 w-4" />}
                     {onHidden ? t('fractions.ownShow', { defaultValue: 'Show in list' }) : t('fractions.ownHide', { defaultValue: 'Hide from list' })}
                   </DropdownMenuItem>
+                  {TRADED.has(n.chainId) ? (
+                    <DropdownMenuItem data-collected-burn onSelect={() => open(n, true)}>
+                      <Flame className="mr-2 h-4 w-4" />
+                      {t('nftMarket.burn', { defaultValue: 'Burn' })}
+                    </DropdownMenuItem>
+                  ) : null}
                 </DropdownMenuContent>
               </DropdownMenu>
             ) : null}

@@ -3290,8 +3290,10 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
           style={{ maxHeight: roomLimit }}
           onClick={(e) => e.stopPropagation()}
           className={cn(
-            'absolute inset-x-3 bottom-0 z-20 flex max-h-[45%] flex-col justify-end transition-opacity duration-300',
-            keyboardOpen ? 'pb-2' : streamEnded && replayClock
+            // The message box counts towards this, so it is taller than the
+            // 55vh the chat list itself may take.
+            'absolute inset-x-3 bottom-0 z-20 flex max-h-[66%] flex-col justify-end transition-opacity duration-300',
+            keyboardOpen ? 'max-h-[45%] pb-2' : streamEnded && replayClock
               ? 'pb-[var(--replay-room-pb)]'
               : 'pb-[var(--live-room-pb)]',
             (roomPreview || (chromeHidden && !(clearedChat && rotation !== 'css'))) && 'invisible pointer-events-none opacity-0',

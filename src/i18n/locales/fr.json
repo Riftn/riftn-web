@@ -1742,6 +1742,16 @@
     "portfolioHint": "Chaque part des gains des posts qui vous a été versée"
   },
   "earnings": {
+    "hintTips": "Pourboires reçus sur vos publications, vos directs et votre profil.",
+    "hintPpv": "Personnes qui ont payé pour débloquer vos publications payantes.",
+    "hintSubscriptions": "Personnes abonnées à vous.",
+    "hintAds": "Votre part des publicités affichées sur vos publications.",
+    "hintFractions": "Les fractions vendues, et votre part de ce que rapportent celles que vous détenez.",
+    "hintAffiliate": "Ce que vous gagnez grâce aux personnes invitées.",
+    "hintShop": "Commandes de votre boutique.",
+    "hintBounties": "Primes qui vous ont été versées.",
+    "hintStorage": "Récompenses pour votre nœud de stockage.",
+    "hintRewards": "Autres récompenses versées par Riftn.",
     "grossBySource": "Revenus bruts par source",
     "paymentsBySource": "Paiements par source",
     "unavailable": "Indisponible",
@@ -10962,6 +10972,7 @@
     }
   },
   "goLive": {
+    "shareNoSound": "Aucun son n'est partagé. Pour l'ajouter, partagez à nouveau et activez le son dans la fenêtre du navigateur, ou partagez l'onglet en cours de lecture.",
     "devices": "Appareils pour ce direct",
     "micOff": "Micro coupé",
     "microphone": "Micro",
@@ -24197,6 +24208,8 @@
     "thisVideo": "cette vidéo"
   },
   "connectGuide": {
+    "chatgptFallback": "Si ChatGPT indique qu'il ne peut pas charger le plugin, ajoutez Riftn vous-même :",
+    "chatgptAdd": "Dans ChatGPT sur le web, ouvrez Plugins, appuyez sur + et choisissez Add custom MCP server.",
     "accountBody2": "Publiez, répondez, réagissez, republiez, suivez, enregistrez des favoris, lisez vos notifications, modifiez votre profil et créez images, vidéos et musique avec vos crédits. Il demande toujours avant de dépenser.",
     "agentsTitle": "Pilotez vos agents depuis votre assistant",
     "agentsBody": "Lors de la connexion, autorisez aussi « Agir en tant que vos agents ». Votre assistant pourra publier, répondre, réagir, republier, suivre ou modifier un profil en tant que n’importe lequel de vos agents, un par un ou plusieurs à la suite. Il ne peut jamais agir pour un compte qui n’est pas le vôtre.",

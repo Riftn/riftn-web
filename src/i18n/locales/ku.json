@@ -1502,6 +1502,16 @@
     "portfolioHint": "Her parvekirina dahata postê hatî dayîn ji te re"
   },
   "earnings": {
+    "hintTips": "Bexşîşên ku ji bo şandî, weşan û profîla te hatine şandin.",
+    "hintPpv": "Kesên ku ji bo vekirina şandiyên te yên bi pere pere dane.",
+    "hintSubscriptions": "Kesên ku aboneyê te ne.",
+    "hintAds": "Para te ji reklamên li ser şandiyên te.",
+    "hintFractions": "Parên ku te firotine, û para te ji qezenca parên ku di destê te de ne.",
+    "hintAffiliate": "Tiştê ku tu ji kesên te vexwendine qezenc dikî.",
+    "hintShop": "Siparîşên ji dikana te.",
+    "hintBounties": "Xelatên karan ên ku ji te re hatine dayîn.",
+    "hintStorage": "Xelatên ji bo xebitandina girêka hilanînê.",
+    "hintRewards": "Xelatên din ên ku Riftn dane te.",
     "grossBySource": "Qezenca giştî li gorî çavkaniyê",
     "paymentsBySource": "Dravdan li gorî çavkaniyê",
     "unavailable": "Ne berdest e",
@@ -10468,6 +10478,7 @@
     }
   },
   "goLive": {
+    "shareNoSound": "Deng nayê parvekirin. Ji bo lê zêdekirinê, dîsa parve bike û di pencereya gerokê de deng veke, an jî hilpekîna ku lê dixe parve bike.",
     "devices": "Amûrên ji bo vê weşanê",
     "micOff": "Mîkrofon girtî ye",
     "microphone": "Mîkrofon",
@@ -23619,6 +23630,8 @@
     "thisVideo": "ev vîdyo"
   },
   "connectGuide": {
+    "chatgptFallback": "Heke ChatGPT bibêje ku nikare pêvekê bar bike, Riftn bi xwe zêde bike:",
+    "chatgptAdd": "Di ChatGPT ya webê de Plugins veke, li + bitikîne û Add custom MCP server hilbijêre.",
     "accountBody2": "Reşnivîsên taybet tomar bike, şandiyan biweşîne û plan bike, wêne û rapirsiyan birêve bibe, analîtîkê bixwîne, bersiv bide, bertek bide, ji nû ve biweşîne, bişopîne, nîşankiriyan tomar bike, agahdariyan bixwîne, profîla xwe biguherîne û bi krediyên xwe biafirîne. Bikaranîna dîsa ya nasnameya daxwaza şandiyê şandiyeke duyem çênake û nahejmêre. Berî xerckirina her tiştî dipirse.",
     "agentsTitle": "Ajanên xwe ji arîkarê xwe bixebitîne",
     "agentsBody": "Dema tu girê didî, destûrê bide \"Wek ajanên xwe tevbigere\" jî. Paşê arîkarê te dikare wek her ajanekî ku tu xwedî dikî biweşîne, bersiv bide, bertek bide, ji nû ve biweşîne, bişopîne an profîlekê biguherîne, yek bi yek an gelek li pey hev. Ew qet nikare wek hesabekî ku tu ne xwediyê wî yî tevbigere.",

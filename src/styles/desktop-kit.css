@@ -50,7 +50,7 @@
   /* inner: things that sit inside a control or a card */
   html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):where(:not([data-theme='minimal'],[data-theme='light'],[data-theme='war'],[data-theme='jungle'])) [data-desktop-nav-list] :is(a, button) > :is(div.w-9, [data-own-avatar]),
   html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):where(:not([data-theme='minimal'],[data-theme='light'],[data-theme='war'],[data-theme='jungle'])) [data-kit-chip],
-  html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):where(:not([data-theme='minimal'],[data-theme='light'],[data-theme='war'],[data-theme='jungle'])) [data-feed-item] [data-media-frame-key] { border-radius: var(--dk-inner) !important; }
+  html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):where(:not([data-theme='minimal'],[data-theme='light'],[data-theme='war'],[data-theme='jungle'])) [data-feed-item] [data-media-frame-key]:not([data-ambient-bleed]) { border-radius: var(--dk-inner) !important; }
   [data-desktop-nav-list] [data-own-avatar] > :is(img, span) { border-radius: inherit; }
   /* the sliding tab pill hugs its bar: bar corner minus its 1px inset */
   html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):where(:not([data-theme='minimal'],[data-theme='light'],[data-theme='war'],[data-theme='jungle'])) [data-feed-nav-indicator],
@@ -269,7 +269,7 @@
     border-radius: var(--dk-panel) !important;
     box-shadow: inset 0 0 0 1px var(--g-post-line) !important;
   }
-  html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):where(:not([data-theme='minimal'],[data-theme='light'],[data-theme='war'],[data-theme='jungle'])) [data-feed-item] [data-media-frame-key] { border-radius: var(--dk-control) !important; }
+  html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):where(:not([data-theme='minimal'],[data-theme='light'],[data-theme='war'],[data-theme='jungle'])) [data-feed-item] [data-media-frame-key]:not([data-ambient-bleed]) { border-radius: var(--dk-control) !important; }
   /* colour themes: posts need a backing over the moving backdrop, so they are panes too */
   html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):is([data-theme='glass'],[data-theme='cosmic'],[data-theme='hazy'],[data-theme='swarms'],[data-theme='lavalamp'],[data-theme='winter'],[data-theme='osaka'],[data-theme='island'],[data-theme='hacker'],[data-theme='horror']) [data-feed-item] { background: var(--g-pane) !important; box-shadow: var(--g-pane-edge) !important; }
   /* cards inside a page (members, communities) are light panes */

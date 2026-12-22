@@ -1413,6 +1413,7 @@ export function GoLiveBroadcaster({
       screenStreamRef.current = display;
       watchForShareStop(track);
       await applySystemAudio(display.getAudioTracks()[0] ?? null);
+      if (!display.getAudioTracks().length) toast.info(t('goLive.shareNoSound', { defaultValue: "No sound is being shared. To add it, share again and turn on sound in your browser's window, or share the tab that is playing." }), { duration: 10_000 });
 
       setMirror(false);
       setVideoOn(true);

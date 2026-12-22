@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 import { SEOHead } from "@/components/SEOHead";
 import { toast } from "sonner";
 import PersonalKeys, { MCP_URL } from "@/components/PersonalKeys";
-import ConnectChatGPTLink from "@/components/ConnectChatGPTLink";
+import ConnectChatGPTLink, { ChatGPTManualSteps } from "@/components/ConnectChatGPTLink";
 import AgentsIcon from "@/components/ui/cut-icons/agents";
 
 const CLAUDE_CODE = `claude mcp add --transport http riftn ${MCP_URL}`;
@@ -65,6 +65,7 @@ export default function ConnectPage() {
           <p className="mt-3 text-sm text-white/70">
             {t('accountConnect.chatgptInstructions', { defaultValue: 'Choose Connect in ChatGPT, then sign in to Riftn and approve access.' })}
           </p>
+          <ChatGPTManualSteps />
         </section>
 
         {/* MCP URL card */}

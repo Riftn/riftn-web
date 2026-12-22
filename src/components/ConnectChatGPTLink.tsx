@@ -1,6 +1,7 @@
 import { ArrowUpRight } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import openaiLogo from '@/assets/ai-logos/openai.png';
+import { MCP_URL } from '@/components/PersonalKeys';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 
@@ -19,5 +20,25 @@ export default function ConnectChatGPTLink({ className }: { className?: string }
         <ArrowUpRight className="size-4" aria-hidden="true" />
       </a>
     </Button>
+  );
+}
+
+/** Adding Riftn by its address, for accounts where ChatGPT does not open the listing. */
+export function ChatGPTManualSteps() {
+  const { t } = useTranslation();
+  const steps = [
+    t('connectGuide.chatgptAdd', { defaultValue: 'In ChatGPT on the web, open Plugins, press + and choose Add custom MCP server.' }),
+    t('connectGuide.chatgpt3'),
+    t('connectGuide.chatgpt4'),
+    t('connectGuide.chatgpt5'),
+  ];
+  return (
+    <div className="mt-5 rounded-2xl border border-white/10 bg-white/[0.03] p-5" data-chatgpt-manual>
+      <p className="text-sm font-semibold">{t('connectGuide.chatgptFallback', { defaultValue: "If ChatGPT says it can't load the plugin, add Riftn yourself:" })}</p>
+      <code className="mt-3 block select-all break-all font-mono text-sm">{MCP_URL}</code>
+      <ol className="mt-3 list-inside list-decimal space-y-2 text-sm text-white/80">
+        {steps.map((step) => <li key={step}>{step}</li>)}
+      </ol>
+    </div>
   );
 }
