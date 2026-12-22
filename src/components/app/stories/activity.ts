@@ -96,6 +96,8 @@ export interface Extra {
   /** What its page plays or shows (concept 12-21). */
   replayUrl?: string | null;
   price?: string | null;
+  /** The minted item, to collect it without leaving the page. */
+  nft?: { chainId: number; contract: string; tokenId: string };
   place?: string | null;
   going?: number;
   /** Paid or approval events can't be joined with one tap. */

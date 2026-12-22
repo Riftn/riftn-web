@@ -43,6 +43,7 @@ import Superpowers from '@/components/ui/cut-icons/superpowers';
 import Help from '@/components/ui/cut-icons/help';
 import AssistantNavIcon from '@/components/ui/AssistantNavIcon';
 import { useAuth } from '@/contexts/AuthContext';
+import { isContentModerator } from '@/lib/content-moderator';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { useBookmarkPost } from '@/hooks/use-bookmarks';
 import { useTogglePin, useIsPostPinned } from '@/hooks/use-pins';
@@ -61,6 +62,7 @@ import { REACTION_LIST, type PostReaction } from '@/lib/reactions';
 import { askPostBar, closePostMenu, openPostLook, openWhySeeing, usePostMenuState, type PostMenuOpen, type PostMenuTarget } from '@/lib/post-menu';
 import { canQuotePost, openQuoteComposer } from '@/features/post/lib/quote-composer';
 import { ReportModal } from '@/components/app/modals/ReportModal';
+import { DeletePostModal } from '@/components/app/modals/DeletePostModal';
 
 const ShareToDmModal = lazy(() => import('@/components/app/modals/ShareToDmModal').then((m) => ({ default: m.ShareToDmModal })));
 const TipModal = lazy(() => import('@/components/app/modals/TipModal').then((m) => ({ default: m.TipModal })));
@@ -73,7 +75,7 @@ const MENU_WIDTH = 304;
 /** Rows a phone leaves out because the post's action bar already has them. */
 const ON_ACTION_BAR = new Set(['comment', 'repost', 'quote', 'tip', 'bookmark', 'info']);
 
-type Sheet = null | 'dm' | 'tip' | 'report' | 'boost';
+type Sheet = null | 'dm' | 'tip' | 'report' | 'boost' | 'delete';
 
 function postPath(target: PostMenuTarget) {
   if (target.articleSlug) return `/app/post/${target.articleSlug}`;
@@ -117,6 +119,7 @@ function PostMenuBody({ open, target, sheet, setSheet }: {
 
   const tokenId = parseInt(target.id, 10) || 0;
   const isOwn = !!target.isOwn || !!(walletAddress && target.authorId && target.authorId.toLowerCase() === walletAddress.toLowerCase());
+  const canModerate = signedIn && !isOwn && tokenId > 0 && isContentModerator(walletAddress);
   const isPublic = !target.visibility || target.visibility === 'public';
   const authorLabel = target.authorHandle ? `@${target.authorHandle}` : target.authorName || '';
   const authorName = target.authorName || target.authorHandle || undefined;
@@ -360,12 +363,17 @@ function PostMenuBody({ open, target, sheet, setSheet }: {
       });
     }
 
+    add(canModerate && {
+      key: 'delete', label: t('postOptions.deletePost', 'Delete post'), icon: <Trash2 />, destructive: true, divided: !target.authorId,
+      onSelect: () => setSheet('delete'),
+    });
+
     if (isOwn) {
       add(!!target.actions?.edit && { key: 'edit', label: t('postOptions.editPost', 'Edit post'), icon: <Pencil />, divided: true, onSelect: () => target.actions!.edit!() });
       add(!!target.actions?.delete && { key: 'delete', label: t('postOptions.deletePost', 'Delete post'), icon: <Trash2 />, destructive: true, divided: !target.actions?.edit, onSelect: () => target.actions!.delete!() });
     }
     return list;
-  }, [phone, target, tokenId, isPublic, isOwn, reposted, isBookmarked, isPinned, words, canShare, canGiftBoost, following, authorLabel, authorName, linkCopyCount, walletAddress,
+  }, [phone, target, tokenId, isPublic, isOwn, canModerate, reposted, isBookmarked, isPinned, words, canShare, canGiftBoost, following, authorLabel, authorName, linkCopyCount, walletAddress,
     t, navigate, sendInDm, repost, quote, needLogin, setSheet, toggleBookmark, togglePin, copy, copyPostMedia, trackLinkCopy, toggleFollow, muteAuthor, blockAuthor, markNotInterested, open?.point]);
 
   const narrowActions = useMemo<MessageMenuAction[]>(() => {
@@ -430,6 +438,7 @@ function PostMenuBody({ open, target, sheet, setSheet }: {
         </Suspense>
       )}
       <ReportModal open={sheet === 'report'} onOpenChange={(o) => { if (!o) setSheet(null); }} tokenId={target.id} contentType="post" />
+      {canModerate && <DeletePostModal moderator open={sheet === 'delete'} onOpenChange={(o) => { if (!o) setSheet(null); }} tokenId={tokenId} />}
       {sheet === 'boost' && tokenId > 0 && (
         <Suspense fallback={null}>
           <BoostModal open onOpenChange={(o) => { if (!o) setSheet(null); }} tokenId={tokenId} postTitle={target.title ?? target.text ?? ''} />

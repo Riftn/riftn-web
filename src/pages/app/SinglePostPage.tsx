@@ -90,6 +90,7 @@ import { PostUtilityMenuItems } from '@/components/app/cards/PostUtilityMenuItem
 import { TipModal } from '@/components/app/modals/TipModal';
 import { applyOptimisticEdit } from '@/lib/optimistic-edit';
 import { DeletePostModal } from '@/components/app/modals/DeletePostModal';
+import { ModeratorDeleteRow } from '@/components/app/post-menu/ModeratorDeleteRow';
 import {
   Drawer,
   DrawerContent,
@@ -1864,6 +1865,7 @@ function SinglePostPageContent({ inOverlay = false, overrideId, detailsOnly = fa
   // Both include the related videos feed below the main content
   if (isVideoPost && post && !feedLookPhone) {
     const videoData = videoItem ?? toVideoItem(post);
+    const isOwnVideo = !!walletAddress && videoData.creatorId?.toLowerCase() === walletAddress.toLowerCase();
     // This branch returns before the shared SEOHead below — without its own,
     // shared video links get the generic app title and no OG tags.
     const videoSeoTitle = searchTitle;
@@ -2015,6 +2017,7 @@ function SinglePostPageContent({ inOverlay = false, overrideId, detailsOnly = fa
                 </button>
               )}
               {/* Block Creator removed until implemented — dead button. */}
+              <ModeratorDeleteRow isOwn={isOwnVideo} tokenId={id} onSelect={() => { setShowDesktopOptionsDrawer(false); setShowDeleteModal(true); }} />
               {walletAddress && videoData.creatorId?.toLowerCase() === walletAddress.toLowerCase() && (
                 <>
                   <div className="border-t border-white/10 my-1" />
@@ -2058,6 +2061,7 @@ function SinglePostPageContent({ inOverlay = false, overrideId, detailsOnly = fa
 
         {/* Delete Post Modal */}
         <DeletePostModal
+          moderator={!isOwnVideo}
           open={showDeleteModal}
           onOpenChange={setShowDeleteModal}
           tokenId={id || ''}

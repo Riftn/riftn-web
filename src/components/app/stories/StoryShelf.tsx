@@ -210,7 +210,7 @@ function VisibleStoryShelf({ dismissed, todayHidden, showCreateAboveActivity }: 
   const livePlay = (item: LiveNowItem): ActivityPlay => item.kind === 'stage' ? {
     kind: 'stage', hideIds: [liveKey(item)], title: item.title,
     detail: item.count ? t('stories.spot.listening', { n: item.count, defaultValue: '{{n}} listening' }) : null,
-    show: { type: 'stage', spaceId: item.id },
+    show: { type: 'stage', spaceId: item.id }, share: '/stages/' + item.id,
     main: { label: t('stories.play.joinStage', { defaultValue: 'Join stage' }), icon: 'mic', run: () => { closeViewer(); openLive(item); } },
   } : {
     kind: 'stream', hideIds: [liveKey(item)], title: item.title,
@@ -234,7 +234,7 @@ function VisibleStoryShelf({ dismissed, todayHidden, showCreateAboveActivity }: 
         show: row.replayUrl ? { type: 'replay', url: row.replayUrl } : undefined,
         main: go(t('stories.play.watchReplay', { defaultValue: 'Watch replay' }), 'play') };
       case 'mint': return { ...base,
-        show: { type: 'mint', postId: row.id, price: row.price },
+        show: { type: 'mint', postId: row.id, price: row.price, image: row.cover, nft: row.nft },
         main: go(row.price ? t('stories.play.collectPrice', { price: row.price, defaultValue: 'Collect · {{price}}' }) : t('stories.play.collect', { defaultValue: 'Collect' })),
         second: goPost };
       case 'event': return { ...base,
@@ -250,7 +250,7 @@ function VisibleStoryShelf({ dismissed, todayHidden, showCreateAboveActivity }: 
         toggle: { type: 'notifyLive', creator: row.wallet, name: row.name },
         main: go(toPost) };
       default: return { ...base, heart: row.tokenId ?? undefined,
-        show: { type: 'post', text: row.text, video: row.video },
+        show: { type: 'post', text: row.text, video: row.video }, share: postPath,
         main: go(toPost) };
     }
   };
@@ -276,7 +276,8 @@ function VisibleStoryShelf({ dismissed, todayHidden, showCreateAboveActivity }: 
       const author = authorOf(room.hostAddress, room.host.replace(/^@/, ''), lobbyFace(room));
       person(author).activity.push(activityItem(author, 'lobby:' + room.code, null, null, {
         kind: 'lobby', hideIds: ['lobby:' + room.code], title: room.name || null, detail: room.players + '/' + room.max,
-        show: { type: 'lobby', game: 'Chartopia', players: room.players, max: room.max, cover: '/arcade/chartopia-brand-v1.webp' },
+        show: { type: 'lobby', game: 'Chartopia', players: room.players, max: room.max, cover: '/arcade/chartopia-brand-v1.webp',
+          seat: () => window.location.assign('/arcade/trenchstar?lobby=' + room.code) },
         main: { label: t('stories.play.joinGame', { defaultValue: 'Join game' }), icon: 'game', run: () => { closeViewer(); select(room.code); } },
       }));
     }

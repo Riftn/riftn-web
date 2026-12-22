@@ -3,7 +3,7 @@ import { useTranslation as _useCopy } from 'react-i18next';
  * Delete Post Modal
  * =================
  * Confirmation dialog for deleting (soft-deleting) a post.
- * Only visible to the post creator (minter).
+ * For the post's creator, and for a moderator taking down somebody else's post.
  */
 
 import { useState } from 'react';
@@ -19,7 +19,7 @@ import {
   DrawerTitle,
   DrawerDescription,
 } from '@/components/ui/drawer';
-import { deletePost } from '@/lib/api/dehub';
+import { deletePost, modDeletePost } from '@/lib/api/dehub';
 import { toast } from 'sonner';
 import { useQueryClient } from '@tanstack/react-query';
 import { markPostDeleted } from '@/lib/deleted-posts-store';
@@ -29,6 +29,8 @@ interface DeletePostModalProps {
   onOpenChange: (open: boolean) => void;
   tokenId: number | string;
   onSuccess?: () => void;
+  /** A moderator removing somebody else's post. */
+  moderator?: boolean;
 }
 
 /** Closed in every post card: built the first time it opens. */
@@ -41,6 +43,7 @@ function DeletePostModalBody({
   onOpenChange,
   tokenId,
   onSuccess,
+  moderator = false,
 }: DeletePostModalProps) {
   const { t: _copy } = _useCopy();
   const [isDeleting, setIsDeleting] = useState(false);
@@ -49,7 +52,7 @@ function DeletePostModalBody({
   const handleDelete = async () => {
     setIsDeleting(true);
     try {
-      const result = await deletePost(tokenId);
+      const result = await (moderator ? modDeletePost(tokenId) : deletePost(tokenId));
       if (result.result) {
         markPostDeleted(tokenId);
         void queryClient.invalidateQueries({ queryKey: ['fraction-portfolio'] });
@@ -80,7 +83,9 @@ function DeletePostModalBody({
         <DrawerHeader className="text-left">
           <DrawerTitle className="flex items-center gap-2 text-white">
             <Trash2 className="w-5 h-5 text-red-500" />{_copy("copy.e139251e4f5b", { defaultValue: "Delete Post" })}</DrawerTitle>
-          <DrawerDescription className="text-zinc-400">{_copy("copy.b3661ad568df", { defaultValue: "This action cannot be undone. Your post will be permanently removed." })}</DrawerDescription>
+          <DrawerDescription className="text-zinc-400">{moderator
+            ? _copy('modDelete.postBody', { defaultValue: "This removes someone else's post for everyone, and they are told about it. You can bring it back from the admin panel." })
+            : _copy("copy.b3661ad568df", { defaultValue: "This action cannot be undone. Your post will be permanently removed." })}</DrawerDescription>
         </DrawerHeader>
 
         <div className="px-4 pb-6 space-y-4">

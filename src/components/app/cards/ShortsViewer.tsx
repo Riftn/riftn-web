@@ -110,6 +110,7 @@ import { CommentsSection } from './CommentsSection';
 import { TipModalLazy as TipModal } from '../modals/TipModalLazy';
 import { ReportModal } from '../modals/ReportModal';
 import { DeletePostModal } from '../modals/DeletePostModal';
+import { ModeratorDeleteRow } from '@/components/app/post-menu/ModeratorDeleteRow';
 import { usePostTipCount } from '@/hooks/use-post-tip-count';
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from '@/components/ui/drawer';
 import Quote from "@/components/ui/cut-icons/quote";
@@ -3664,6 +3665,7 @@ export function ShortsViewer({ dedicatedShorts, onBrowse, scrollerHeader, onFeed
                 <Gift className="w-5 h-5" /> {t('postOptions.giftBoost', { defaultValue: 'Gift a boost' })}
               </button>
             )}
+            <ModeratorDeleteRow isOwn={isOwnShort} tokenId={currentShort?.id} onSelect={() => { setShareSheetOpen(false); setTimeout(() => setShowDeleteModal(true), 300); }} />
             {isOwnShort && (
               <>
                 <div className="border-t border-white/10 my-1" />
@@ -3805,6 +3807,7 @@ export function ShortsViewer({ dedicatedShorts, onBrowse, scrollerHeader, onFeed
 
       {/* Delete Modal — own shorts only */}
       <DeletePostModal
+        moderator={!isOwnShort}
         open={showDeleteModal}
         onOpenChange={setShowDeleteModal}
         tokenId={currentShort?.id || ''}

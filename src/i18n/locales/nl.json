@@ -130,7 +130,7 @@
     "days": "Dagen",
     "hours": "Uren"
   },
-  "hq": {"back": "Terug", "cancel": "Laden van HQ annuleren", "code": "Code", "commits": "commits", "done": "Uitgebracht", "empty": "Geen overeenkomende verzoeken", "enter": "HQ binnengaan", "full": "Build is bezig of het concept is te lang. Kort je bericht in of probeer het opnieuw.", "leave": "HQ verlaten", "loaded": "Openbare Build-resultaten · Maximaal 16 per lijst", "loading": "Laden…", "mirror": "GitHub-spiegel · Recente commits zonder publicatiestatus", "move": "Sleep om rond te kijken en beweeg met de pijltjes of WASD", "native": "Start een concept met spraak of tekst", "no3d": "3D niet beschikbaar. Kies een naam om het bureau te openen.", "prompt": "Beschrijf een wijziging voor het team…", "queue": "In de wachtrij", "requests": "Verzoeken", "review": "Controleren in Build", "summary": "Overzicht", "talk": "Praat met", "travel": "Bezoek een bureau", "unavailable": "Niet beschikbaar"},
+  "hq": {"all": "Alles", "back": "Terug", "building": "In aanbouw", "cancel": "Laden van HQ annuleren", "commits": "commits", "done": "Uitgebracht", "empty": "Geen overeenkomende verzoeken", "enter": "HQ binnengaan", "fixing": "Wordt hersteld", "full": "Build is bezig of het concept is te lang. Kort je bericht in of probeer het opnieuw.", "inProgress": "Mee bezig", "inReview": "In beoordeling", "isLive": "Online", "leave": "HQ verlaten", "live": "Nu live", "liveNote": "Werkt zichzelf bij · Web, mobiel, TV en Xbox", "loaded": "Openbare Build-resultaten · Maximaal 16 per lijst", "loading": "Laden…", "merged": "Samengevoegd", "mobile": "Mobiel", "move": "Sleep om rond te kijken en beweeg met de pijltjes of WASD", "native": "Start een concept met spraak of tekst", "no3d": "3D niet beschikbaar. Kies een naam om het bureau te openen.", "passed": "Tests geslaagd", "prompt": "Beschrijf een wijziging voor het team…", "queue": "In de wachtrij", "quiet": "Er wordt nu nergens aan gewerkt", "reconnecting": "Opnieuw verbinden", "requests": "Verzoeken", "review": "Controleren in Build", "summary": "Overzicht", "talk": "Praat met", "testing": "Wordt getest", "today": "Klaar in 24 uur", "travel": "Bezoek een bureau", "tv": "TV", "unavailable": "Niet beschikbaar", "unnamed": "Een update die we delen zodra hij klaar is", "web": "Web", "xbox": "Xbox"},
   "market": {"rankings": "Ranglijst"},
   "shortsLayout": {"side": "Shorts-knoppen aan de zijkant"},
   "whySeeing": {"menu": "Waarom zie ik dit?", "title": "Waarom zie ik dit?", "subtitle": "De belangrijkste redenen dat dit bericht in je feed staat.", "reasonBoosted": "Het is geboost: iemand heeft betaald om het aan meer mensen te tonen.", "reasonFollowing": "Je volgt {{name}}.", "reasonFollowedTag": "Je volgt {{topic}}.", "reasonTopic": "Het gaat over {{topic}}.", "reasonPopular": "Veel mensen liken en reageren erop.", "reasonNewCreator": "Het komt van een nieuwere maker die we mensen helpen ontdekken.", "reasonRecent": "Het is in de afgelopen dag geplaatst.", "reasonDiscover": "Het staat hier om je te helpen makers te vinden buiten degenen die je volgt.", "tuneTitle": "Je feed afstemmen", "more": "Meer zoals dit", "moreTopicHint": "Volg {{topic}} zodat berichten erover in je Volgend-feed komen", "moreCreatorHint": "Volg {{name}}", "moreDone": "Begrepen. Je ziet meer berichten over {{topic}}.", "fewer": "Minder zoals dit", "fewerHint": "Verberg dit bericht en zie er minder van", "mute": "{{topic}} dempen", "muteHint": "Verberg berichten met deze tag in je feeds. Altijd ongedaan te maken bij Gedempte woorden.", "muteDone": "{{topic}} gedempt. Berichten ermee zijn verborgen in je feeds."},
@@ -1995,6 +1995,21 @@
     "doubleTapReactionDesc": "Tik op telefoons twee keer op een bericht om deze te sturen. Houd ingedrukt om een andere reactie te kiezen.",
     "doubleTapReaction": "Reactie met dubbeltikken",
     "phoneEmailDesc": "Voeg een e-mailadres toe om in te loggen met je telefoon of je e-mail.",
+    "signInWays": {
+      "title": "Manieren om in te loggen",
+      "phone": "Telefoon",
+      "phoneDesc": "Een 6-cijferige code per sms",
+      "telegramDesc": "Inloggen met één tik",
+      "emailFirst": "Voeg een e-mailadres toe en log daarmee in om dit aan te zetten",
+      "add": "Toevoegen",
+      "link": "Koppelen",
+      "active": "Actief",
+      "hint": "Koppel er meer dan één en je komt altijd weer binnen, ook als een sms niet aankomt.",
+      "popupBlocked": "Je browser heeft het Telegram-venster geblokkeerd. Sta pop-ups voor Riftn toe en probeer het opnieuw.",
+      "phoneAdded": "Je kunt nu inloggen met dit nummer",
+      "telegramAdded": "Je kunt nu inloggen met Telegram",
+      "telegramRemoved": "Je kunt niet meer inloggen met Telegram"
+    },
     "failedUpdateSetting": "Privacy-instellingen konden niet worden bijgewerkt",
     "activityPrivacy": "Transacties verbergen in Activiteit",
     "activityPrivacyHelp": "Verbergt eerdere en toekomstige transacties in de openbare Activiteit-feed. On-chain gegevens blijven openbaar.",
@@ -3040,6 +3055,10 @@
     "railTitle": "Fooien",
     "railTotal": "{{amount}} tokens",
     "tokensUnit": "tokens"
+  },
+  "modDelete": {
+    "postBody": "Dit verwijdert het bericht van iemand anders voor iedereen, en diegene krijgt daar bericht van. Je kunt het terugzetten via het beheerpaneel.",
+    "storyBody": "Dit verwijdert het verhaal van iemand anders voor iedereen."
   },
   "postOptions": {
     "copyImage": "Afbeelding kopiëren",
@@ -4837,6 +4856,10 @@
     "failedSubmit": "Aanvraag indienen mislukt. Probeer het opnieuw."
   },
   "loginModal": {
+    "noText": "Geen sms? Kom op een andere manier binnen",
+    "codeByEmail": "Stuur de code naar mijn e-mail",
+    "codeByEmailSent": "Als er een e-mailadres aan dit nummer is gekoppeld, is de code onderweg. Kijk ook in je spam.",
+    "textAgain": "Stuur nog een sms",
     "passkeyLinked": "Toegangssleutel opgeslagen. Gebruik de volgende keer biometrie.",
     "passkeySkipped": "Toegangssleutel niet opgeslagen. Je gaat verder met inloggen via je telefoon.",
     "phoneCheckFailed": "De code kon niet worden verzonden. Probeer het opnieuw of log op een andere manier in.",
@@ -7722,6 +7745,30 @@
     "watchlist": "Volglijst"
   },
   "fractions": {
+    "ownPhotos": "Foto's",
+    "ownVideos": "Video's",
+    "ownMusic": "Muziek",
+    "ownEarning": "Met inkomsten",
+    "ownHidden": "Verborgen",
+    "ownNoneMatch": "Geen van je fracties hier",
+    "ownNoneHidden": "Niets verborgen",
+    "ownNoneHiddenHint": "Posts die je uit deze lijst verbergt staan hier. Ze verdwijnen ook van je profiel en blijven van jou.",
+    "ownHide": "Verbergen uit lijst",
+    "ownShow": "Tonen in lijst",
+    "ownHideShort": "Verbergen",
+    "ownShowShort": "Tonen",
+    "ownSelect": "Selecteren",
+    "ownSelected": "{{n}} geselecteerd",
+    "ownMore": "Meer opties voor {{name}}",
+    "bulkTitle": "Samen verkopen",
+    "bulkHint": "Elke post krijgt een eigen aanbieding, allemaal voor dezelfde prijs.",
+    "bulkShare": "Hoeveel van elk",
+    "bulkListed": "Al aangeboden",
+    "bulkIfAllSell": "Als alles verkoopt",
+    "bulkList": "Alles aanbieden",
+    "bulkProgress": "Bezig met {{done}} van {{total}}",
+    "bulkDone": "Te koop gezet: {{n}}",
+    "bulkPartial": "{{done}} van {{total}} aangeboden. De rest is nog geselecteerd.",
     "noticeExpired": "Dit aanbod is verlopen.",
     "noticeFailed": "Het aanbod kon niet worden gecontroleerd. Probeer het later opnieuw.",
     "noticeUnavailable": "Het oorspronkelijke aanbod is niet meer beschikbaar.",
@@ -9664,6 +9711,7 @@
     "deleteBody": "Het verdwijnt uit je dag en je archief.",
     "noViewersYet": "Nog niemand heeft het bekeken.",
     "play": {"joinStage": "Stage joinen", "joinLive": "Live joinen", "joinGame": "Meedoen met spel", "watchReplay": "Replay kijken", "goToPost": "Naar post", "goToEvent": "Naar event", "collect": "Verzamelen", "openStage": "Stage openen", "hideStage": "Stage verbergen", "hideGame": "Spel verbergen", "hideReplay": "Replay verbergen", "hideMint": "Mint verbergen", "hideEvent": "Event verbergen", "hidePost": "Post verbergen", "live": "LIVE", "story": "Story", "swipeJoin": "Veeg omhoog om mee te doen", "swipeWatch": "Veeg omhoog om verder te kijken", "swipeOpen": "Veeg omhoog om te openen", "liveNow": "Nu live", "lobbyPlayers": "{{players}} van {{max}} spelers · start als het vol is", "startsIn": "Begint over", "reminded": "{{n}} herinneringen", "going": "{{n}} gaan", "collectPrice": "Verzamelen · {{price}}", "imGoing": "Ik ga", "youreGoing": "Je gaat", "muteCreator": "Maker dempen", "blockCreator": "Maker blokkeren", "hidden": "Verborgen uit je activiteitenbalk"},
+    "do": {"tapJoin": "Tik om mee te doen", "tapWatch": "Tik om verder te kijken", "tapOpen": "Tik om te openen", "sayTo": "Zeg iets tegen {{name}}", "send": "Versturen", "gift": "Stuur een cadeau", "askToSpeak": "Vraag het woord", "handUp": "Hand is omhoog", "onStage": "Je staat op het podium", "takeSeat": "Neem een plek", "lobbyFull": "Lobby vol", "seats": "{{n}} van {{max}}", "slideMoment": "Schuif naar elk moment", "slideCollect": "Schuif om te verzamelen", "going": "Ik ga", "maybe": "Misschien", "cant": "Kan niet", "beforeStart": "10 minuten voor de start", "whenLive": "Zodra het live gaat", "comment": "Voeg een reactie toe", "commented": "Reactie geplaatst"},
     "activity": {"inTime": "over {{time}}", "replay": "Herhaling", "expand": "Activiteitsinfo uitklappen", "compact": "Activiteitsinfo inklappen", "hideBar": "Activiteitenbalk verbergen", "hideStory": "Verhaal verbergen", "hideLive": "Live verbergen", "storyHidden": "Verhaal verborgen", "liveHidden": "Live verborgen", "join": "Meedoen", "watch": "Kijken", "options": "Activiteitsopties"},
     "ask": {"moment": "Story", "prompt": "Wat is er vandaag?", "appearance": "Achtergrond van de balk", "hide": "“Wat is er vandaag?” verbergen", "create": "Maken", "promptNamed": "Wat is er vandaag, {{name}}?"},
     "repliesOff": "Reacties staan uit",
@@ -27016,6 +27064,7 @@
     "endBeforeStart": "De einddatum ligt voor de begindatum"
   },
   "cards": {
+    "hiddenListFull": "Je verborgen lijst is vol. Zet eerst wat posts terug.",
     "tab": "Kaarten",
     "rarityNew": "Nog niet in omloop",
     "rarity": {

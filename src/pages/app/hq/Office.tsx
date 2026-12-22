@@ -1,13 +1,15 @@
 import { OutArrow } from '@/components/ui/out-arrow';
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { useQuery } from '@tanstack/react-query';
+import { useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { HoldToTalkButton } from '@/components/app/features/HoldToTalkButton';
+import { formatCount } from '@/lib/format-count';
 import { useActivity } from '../useActivity';
 import { desks } from './floor';
-import { enter } from './scene';
+import { enter, type Screen } from './scene';
 import { briefing, type Evidence } from './briefing';
+import { ago, apps, beats, covering, isOpen, newest, step, tint, useLiveWork, type App, type Work } from './live';
 import { useDeskSpeech } from './useDeskSpeech';
 import './office.css';
 
@@ -20,14 +22,6 @@ type Props = {
   open: (id: string) => void;
   embedded: boolean;
 };
-type Commit = { sha: string; commit: { message: string } };
-async function changes(client: string, signal: AbortSignal) {
-  const response = await fetch('https://api.github.com/repos/Riftn/riftn-' + client + '/commits?per_page=6', { signal, credentials: 'omit' });
-  if (!response.ok) throw new Error('GitHub unavailable');
-  const data: Commit[] = await response.json();
-  return data.map(item => client + ' · ' + item.sha.slice(0,7) + '  ' + item.commit.message.split('\n')[0]);
-}
-
 export default function Office({lists,errors,close,draft,open,embedded}: Props) {
   const { t, i18n } = useTranslation();
   const host = useRef<HTMLDivElement>(null);
@@ -41,13 +35,15 @@ export default function Office({lists,errors,close,draft,open,embedded}: Props) 
   const [prompt,write] = useState('');
   const [full,setFull] = useState(false);
   const [feed,show] = useState(0);
+  const [only,setOnly] = useState<App | null>(null);
   const activity = useActivity();
-  const web = useQuery({queryKey:['hq','web'],queryFn:({signal})=>changes('web',signal),staleTime:300000,retry:false});
-  const mobile = useQuery({queryKey:['hq','mobile'],queryFn:({signal})=>changes('mobile',signal),staleTime:300000,retry:false});
+  const live = useLiveWork();
+  const client = useQueryClient();
+  const language = i18n.resolvedLanguage || i18n.language || 'en';
   function inspect(i:number) {
     if(i<0)return;
     setAnswer(null);
-    select(i);show([0,1,3,2,4][i]);
+    setOnly(null);select(i);show(i===0?0:3);
   }
   useEffect(()=>{
     const root=modal.current!;
@@ -61,15 +57,49 @@ export default function Office({lists,errors,close,draft,open,embedded}: Props) 
       game.current?.dispose();game.current=null;root.close();
     };
   },[]);
+  useEffect(()=>{
+    // Requests move too: pick up new, queued and shipped ones while HQ is open.
+    const timer=setInterval(()=>{
+      if(document.hidden)return;
+      for(const list of ['feature-requests','feature-requests-in-progress','feature-requests-shipped'])
+        void client.invalidateQueries({queryKey:[list],refetchType:'active'});
+    },30000);
+    return ()=>clearInterval(timer);
+  },[client]);
   useEffect(()=>game.current?.pause(desk>=0||failed,desk),[desk,failed]);
-  const names=[t('hq.requests','Requests'),t('hq.queue','Queued'),t('hq.done','Shipped'),t('hq.code','Code'),t('hq.summary','Overview')];
+  const names=[t('hq.requests','Requests'),t('hq.queue','Queued'),t('hq.done','Shipped'),t('hq.live','Live now'),t('hq.summary','Overview')];
   const waiting=t('hq.loading','Loading…'), unavailable=t('hq.unavailable','Unavailable');
   const items=lists.map(list=>list?.filter(row=>!row.is_private).slice(0,16));
   const rows=items.map((list,i)=>errors[i]?[unavailable]:!list?[waiting]:list.length?list.map(r=>r.title||r.description):[t('hq.empty','No matching requests')]);
-  const code=[...(web.data??['Web · '+(web.isError?unavailable:waiting)]),...(mobile.data??['Mobile · '+(mobile.isError?unavailable:waiting)])];
-  const overview=[...items.map((list,i)=>names[i]+' · '+(errors[i]?unavailable:list?.length??waiting)),
-    activity.history?'Riftn Git · '+activity.history.commits.toLocaleString()+' '+t('hq.commits','commits')+' · '+activity.history.asOf:activity.error?unavailable:waiting];
-  const screens=[rows[0],rows[1],code,rows[2],overview];
+  const appNames:Record<App,string>={web:t('hq.web','Web'),mobile:t('hq.mobile','Mobile'),tv:t('hq.tv','TV'),xbox:t('hq.xbox','Xbox')};
+  const steps={building:t('hq.building','Building'),review:t('hq.inReview','In review'),testing:t('hq.testing','Testing'),
+    passed:t('hq.passed','Tests passed'),fixing:t('hq.fixing','Fixing'),merged:t('hq.merged','Merged'),live:t('hq.isLive','Live')};
+  const now=live.data?.asOf ?? '';
+  const work=live.data?.items ?? [];
+  const label=(item:Work)=>item.title ?? t('hq.unnamed','An update we will share when it is ready');
+  const age=(item:Work)=>ago(item.at,now,language);
+  const idle=live.data?t('hq.quiet','Nothing in progress right now'):live.isError?unavailable:waiting;
+  const totals=apps.map(app=>({app,open:live.data?.apps[app]?.open ?? 0,done:live.data?.apps[app]?.done ?? 0}));
+  const openTotal=totals.reduce((sum,entry)=>sum+entry.open,0);
+  const latest=newest(work);
+  const progress=t('hq.inProgress','In progress'), today=t('hq.today','Done in 24 hours');
+  const code=work.length?work.map(item=>appNames[item.app]+' · '+steps[step(item)]+' · '+label(item)):[idle];
+  const overview=[...(live.data?totals.map(({app,open,done})=>appNames[app]+' · '+progress+' '+formatCount(open)+' · '+today+' '+formatCount(done)):[idle]),
+    ...items.map((list,i)=>names[i]+' · '+(errors[i]?unavailable:list?.length??waiting)),
+    activity.history?'Riftn Git · '+formatCount(activity.history.commits)+' '+t('hq.commits','commits')+' · '+activity.history.asOf:activity.error?unavailable:waiting];
+  const screens:Screen[]=desks.map((_,i)=>{
+    if(i===0)return {title:names[0],rows:rows[0].map(text=>({text})),busy:!!openTotal};
+    const mine=covering(work,beats[i]), open=mine.filter(isOpen);
+    const lines=open.length?open:mine;
+    return {
+      title:i===4?names[3]:beats[i].map(app=>appNames[app]).join(' + '),
+      count:live.data?formatCount(open.length):undefined,
+      busy:!!open.length,
+      rows:lines.length?lines.slice(0,4).map(item=>({
+        text:(beats[i].length>1?appNames[item.app]+' · ':'')+label(item),note:steps[step(item)]+' · '+age(item),color:tint[step(item)],
+      })):[{text:idle}],
+    };
+  });
   const signature=JSON.stringify(screens);
   useEffect(()=>{game.current?.update(JSON.parse(signature));},[signature]);
   const person=desks[desk];
@@ -81,10 +111,10 @@ export default function Office({lists,errors,close,draft,open,embedded}: Props) 
       errors[index] ? [] : (list ?? []).filter(r => !r.is_private).map(r => ({
         id:r.id, title:(r.title || r.description).slice(0,180), details:r.description, feed:index,
       })));
-    for (const title of [...(web.data ?? []),...(mobile.data ?? [])]) evidence.push({feed:3,title});
+    for (const item of work) evidence.push({feed:3,title:appNames[item.app]+' · '+steps[step(item)]+' · '+label(item),details:item.app});
     const lines = briefing(desk,question,evidence);
-    const empty = errors.some(Boolean) || web.isError || mobile.isError ? unavailable :
-      lists.includes(undefined) || web.isLoading || mobile.isLoading ? waiting : t('filters.noMatches');
+    const empty = errors.some(Boolean) || live.isError ? unavailable :
+      lists.includes(undefined) || live.isLoading ? waiting : t('filters.noMatches');
     const text = lines.length ? lines.map(line => names[line.feed] + ' · ' + line.title.slice(0,90)).join('. ') : empty;
     setAnswer({lines:lines.map(({title,id,feed})=>({title,id,feed})),text});
     if (requestId) {
@@ -122,6 +152,29 @@ export default function Office({lists,errors,close,draft,open,embedded}: Props) 
     if(failed){inspect(i);return;}
     select(-1);setNear(i);game.current?.visit(i);
   }
+  const board=(chosen:readonly App[])=>{
+    const shown=covering(work,only?[only]:chosen);
+    const groups=[{name:progress,list:shown.filter(isOpen)},{name:today,list:shown.filter(item=>!isOpen(item))}];
+    return <>
+      {chosen.length>1 && <nav aria-label={names[3]}>{[null,...chosen].map(app=>
+        <button key={app ?? 'all'} aria-pressed={only===app} onClick={()=>setOnly(app)}>{app?appNames[app]:t('hq.all','All')}</button>)}</nav>}
+      <div className="hq-list hq-board">
+        {!shown.length && <p>{idle}</p>}
+        {groups.map(({name,list},i)=>(list.length>0 || (i===0 && shown.length>0)) && <div key={name}>
+          <h3>{name}{list.length>0 && <span>{formatCount(list.length)}</span>}</h3>
+          {!list.length && <p>{idle}</p>}
+          <ul>{list.map(item=>{
+            const at=step(item);
+            return <li key={item.id+at+item.at} data-fresh={Date.parse(now)-Date.parse(item.at)<120000 || undefined}>
+              <i style={{background:tint[at]}} aria-hidden="true"/>
+              <div><b>{label(item)}</b><small>{chosen.length>1 && !only && <>{appNames[item.app]} · </>}
+                <span style={{color:tint[at]}}>{steps[at]}</span> · {age(item)}</small></div>
+            </li>;
+          })}</ul>
+        </div>)}
+      </div>
+    </>;
+  };
   return createPortal(<dialog ref={modal} className="night-hq" aria-label="Riftn HQ"
     onCancel={e=>{e.preventDefault();if(desk>=0)select(-1);else close();}}>
     <div className="hq-world" ref={host}/>
@@ -129,6 +182,10 @@ export default function Office({lists,errors,close,draft,open,embedded}: Props) 
     {desk<0 && <>
       <nav aria-label={t('hq.travel','Visit a desk')}>{desks.map((d,i)=>
         <button key={d.name} aria-pressed={near===i} onClick={()=>visit(i)}><span aria-hidden="true">0{i+1}</span>{d.name}</button>)}</nav>
+      {latest && <button className="hq-ticker" key={latest.id+latest.at} data-stale={live.isError || undefined}
+        aria-label={names[3]+' · '+progress+' '+formatCount(openTotal)} onClick={()=>inspect(4)}>
+        <i aria-hidden="true"/><b>{live.isError?t('hq.reconnecting','Reconnecting'):names[3]} {openTotal>0 && formatCount(openTotal)}</b>
+        <span>{appNames[latest.app]} · {steps[step(latest)]} · {label(latest)}</span><small>{age(latest)}</small></button>}
       {failed ? <p className="hq-help">{t('hq.no3d','3D unavailable. Choose a name to open their desk.')}</p> :
         <button className="hq-stick" aria-label={t('hq.move','Drag to look · Move with arrows or WASD')}
           onPointerDown={e=>{
@@ -166,7 +223,7 @@ export default function Office({lists,errors,close,draft,open,embedded}: Props) 
       </footer>}
     </>}
     {person && <section>
-      <div className="hq-line"><strong>{person.name} · {person.role}</strong><button onClick={()=>select(-1)}>{t('hq.back','Back')} ↩</button></div>
+      <div className="hq-line"><strong>{person.name} · {person.role}</strong><button onClick={()=>select(-1)}>{t('hq.back','Back')}</button></div>
       <nav>{desks.map((d,i)=><button key={d.name} aria-pressed={desk===i} onClick={()=>{
         if(i===desk)return;
         speech.stop();
@@ -189,11 +246,11 @@ export default function Office({lists,errors,close,draft,open,embedded}: Props) 
           {speech.speaking?t('prompt.stop'):t('debates.listen')}
         </button>}
       </div> : <>
-      <small>{feed===3?t('hq.mirror','GitHub mirror · Recent commits, not deployment status'):t('hq.loaded','Public results loaded from Build · Up to 16 per list')}</small>
-      <div className="hq-list">{feeds[feed].map((line,i)=>{
+      <small>{feed===3?(live.isError && live.data?t('hq.reconnecting','Reconnecting'):t('hq.liveNote','Updates by itself · Web, mobile, TV and Xbox')):t('hq.loaded','Public results loaded from Build · Up to 16 per list')}</small>
+      {feed===3 ? board(beats[desk]) : <div className="hq-list">{feeds[feed].map((line,i)=>{
         const row=items[feed]?.[i];
         return row&&!embedded&&!errors[feed]?<button key={row.id} onClick={()=>open(row.id)}>{line} <OutArrow /></button>:<p key={i}>{line}</p>;
-      })}</div>
+      })}</div>}
       </>}
       {embedded ? <button onClick={()=>draft(person.name)}>{t('hq.native','Start a voice or text draft')}</button> :
         <>

@@ -151,7 +151,7 @@ import { ResetWalletSettings } from '@/components/app/settings/ResetWalletSettin
 import { BiometricUnlockSettings } from '@/components/app/settings/BiometricUnlockSettings';
 import { EmailNotificationsSetting } from '@/components/app/settings/EmailNotificationsSetting';
 import { SmsNotificationsSetting } from '@/components/app/settings/SmsNotificationsSetting';
-import { EmailSignInSettings } from '@/components/app/settings/EmailSignInSettings';
+import { SignInMethods } from '@/components/app/settings/SignInMethods';
 import { EnsHandleSettings } from '@/components/app/settings/EnsHandleSettings';
 import { SolanaWalletSettings } from '@/components/app/settings/SolanaWalletSettings';
 import { StreamKeySettings } from '@/components/app/settings/StreamKeySettings';
@@ -1440,8 +1440,8 @@ function ProfileSettings() {
 
         {/* How you get back in. */}
         <div data-setting-anchor="sign-in">
-          <h3 className={SETTINGS_HEADING_CLASS}>{t('settings.signIn', 'Sign-in')}</h3>
-          <EmailSignInSettings />
+          <h3 className={SETTINGS_HEADING_CLASS}>{t('settings.signInWays.title')}</h3>
+          <SignInMethods />
         </div>
 
         {/* An ENS name is an alias for the profile URL, not a rename. */}

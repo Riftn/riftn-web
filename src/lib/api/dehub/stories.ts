@@ -224,6 +224,11 @@ export function deleteStory(id: string): Promise<{ ok: boolean }> {
   return apiCall(`/api/stories/${encodeURIComponent(id)}`, { method: 'DELETE', requiresAuth: true });
 }
 
+/** Take down somebody else's story. Moderators only, checked on the server. */
+export function modDeleteStory(id: string): Promise<{ ok: boolean }> {
+  return apiCall(`/api/mod-content/story/${encodeURIComponent(id)}`, { method: 'DELETE', requiresAuth: true });
+}
+
 export function markStoryViewed(id: string): Promise<{ ok: boolean }> {
   return apiCall(`/api/stories/${encodeURIComponent(id)}/view`, { method: 'POST', requiresAuth: true });
 }

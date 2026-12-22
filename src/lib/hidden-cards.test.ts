@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { HIDDEN_CARDS_KEY, cardKey, readHiddenCards, withHiddenCards } from './hidden-cards';
+import { HIDDEN_CARDS_KEY, HiddenListFullError, cardKey, readHiddenCards, withHiddenCards } from './hidden-cards';
 
 describe('hidden cards', () => {
   it('round-trips through customs and keeps other settings', () => {
@@ -14,10 +14,21 @@ describe('hidden cards', () => {
     expect(readHiddenCards(merged).size).toBe(0);
   });
 
-  it('stays under the server value cap', () => {
-    const many = new Set(Array.from({ length: 200 }, (_, i) => `56:${100000 + i}`));
-    const value = String(withHiddenCards({}, many)[HIDDEN_CARDS_KEY]);
-    expect(value.length).toBeLessThanOrEqual(480);
-    expect(readHiddenCards({ [HIDDEN_CARDS_KEY]: value }).has('56:100199')).toBe(true);
+  it('carries a long list over to more values, each under the server cap', () => {
+    const many = new Set(Array.from({ length: 100 }, (_, i) => `56:${100000 + i}`));
+    const merged = withHiddenCards({}, many);
+    for (const value of Object.values(merged)) expect(String(value).length).toBeLessThanOrEqual(480);
+    expect(readHiddenCards(merged)).toEqual(many);
+  });
+
+  it('clears the extra values again when the list gets short', () => {
+    const long = withHiddenCards({}, new Set(Array.from({ length: 100 }, (_, i) => `56:${100000 + i}`)));
+    expect(readHiddenCards(withHiddenCards(long, new Set(['56:1'])))).toEqual(new Set(['56:1']));
+    expect(Object.keys(withHiddenCards({}, new Set(['56:1'])))).toEqual([HIDDEN_CARDS_KEY]);
+  });
+
+  it('refuses a list that does not fit instead of dropping the oldest', () => {
+    const tooMany = new Set(Array.from({ length: 400 }, (_, i) => `56:${100000 + i}`));
+    expect(() => withHiddenCards({}, tooMany)).toThrow(HiddenListFullError);
   });
 });

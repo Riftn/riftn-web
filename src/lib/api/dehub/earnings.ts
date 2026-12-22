@@ -136,3 +136,13 @@ export async function downloadEarningsCsv(range: EarningsRangeQuery, timeZone: s
   a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 10_000);
 }
+
+/** Every post that ever earned you something, best first. Null while the server has no such list. */
+export async function getEarningPosts(): Promise<{ tokenId: number; net: number }[] | null> {
+  try {
+    const res = await apiCall<{ result: { items: { tokenId: number; net: number }[] } }>('/api/earnings/posts', { requiresAuth: true });
+    return res.result?.items ?? null;
+  } catch {
+    return null;
+  }
+}

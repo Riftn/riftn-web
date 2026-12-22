@@ -36,6 +36,8 @@ import { type LoginStep, isInlineLoginStep } from './steps';
 import type { DiscoveredWallet, WalletId } from './LoginWalletsStep';
 import { createLogger } from '@/lib/logger';
 import { suggestEmailFix } from '@/lib/email-typo';
+import { loginMethodsEnabled } from '@/lib/login-methods';
+import { toE164Phone } from '@/lib/phone-e164';
 import { toast } from 'sonner';
 import { PROFILE_MOVED_EVENT, WALLET_SIGNUP_BLOCKED_EVENT } from '@/lib/api/dehub/auth';
 
@@ -47,17 +49,6 @@ import { PROFILE_MOVED_EVENT, WALLET_SIGNUP_BLOCKED_EVENT } from '@/lib/api/dehu
  */
 let lastEmailCode: { email: string; resendAt: number } | null = null;
 
-// "+961 71 123 456", "+44 (0)7911 123456" and "00961…" are how people type
-// and autofill numbers; the server takes bare E.164 only. A number with no
-// "+" or "00" is left as typed so it fails with the country-code hint.
-function toE164Phone(raw: string): string {
-  const text = raw.replace(/\(\s*0\s*\)/g, '').trim();
-  const digits = text.replace(/\D/g, '');
-  if (text.startsWith('+')) return `+${digits}`;
-  if (digits.startsWith('00')) return `+${digits.slice(2)}`;
-  return text;
-}
-
 function normalizeCodeDigits(value: string) {
   return value
     .replace(/[٠-٩]/g, digit => String('٠١٢٣٤٥٦٧٨٩'.indexOf(digit)))
@@ -68,6 +59,10 @@ function normalizeCodeDigits(value: string) {
 function loginCodeDigits(value: string) {
   return normalizeCodeDigits(value).slice(0, 6);
 }
+
+// The server lets one number have a text every 90 seconds.
+const SMS_WAIT_SECONDS = 90;
+const SMS_LATE_SECONDS = 30;
 
 const flowLog = createLogger('LoginFlow');
 
@@ -220,11 +215,11 @@ function LoginModalBodyInner({ open, step, setStep, layout = 'default', signingU
   const [phoneError, setPhoneError] = useState('');
   const [addPhonePasskey, setAddPhonePasskey] = useState(false);
   const [recentPhone, setRecentPhone] = useState({ number: '', until: 0 });
-  const phoneCheck = usePhoneCheck(open && step === 'phone');
+  const phoneCheck = usePhoneCheck(open && (step === 'phone' || step === 'phone-code'));
   const smsWait = recentPhone.number === toE164Phone(phone)
     ? Math.max(0, Math.ceil((recentPhone.until - nowMs) / 1000)) : 0;
   useEffect(() => {
-    if (!open || step !== 'phone' || recentPhone.until <= Date.now()) {
+    if (!open || (step !== 'phone' && step !== 'phone-code') || recentPhone.until <= Date.now()) {
       setNowMs(Date.now());
       return;
     }
@@ -513,8 +508,38 @@ function LoginModalBodyInner({ open, step, setStep, layout = 'default', signingU
     }
   };
 
-  const handlePhoneSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  // The text never came: offer the email or Telegram linked to the account,
+  // straight away when it could not be sent, else once it is clearly late.
+  const [emailBackup, setEmailBackup] = useState(false);
+  const [codeByEmail, setCodeByEmail] = useState(false);
+  useEffect(() => {
+    if (!open || step !== 'phone') return;
+    let cancelled = false;
+    void loginMethodsEnabled().then(on => { if (!cancelled) setEmailBackup(on); });
+    return () => { cancelled = true; };
+  }, [open, step]);
+  const textIsLate = smsWait <= SMS_WAIT_SECONDS - SMS_LATE_SECONDS;
+
+  const handlePhoneByEmail = async () => {
+    setPhoneError('');
+    setActiveProvider('phone-email');
+    try {
+      const number = toE164Phone(phone);
+      await connectWithSMS(number, await phoneCheck.check(), 'email');
+      setPhone(number);
+      setPhoneCode('');
+      setAddPhonePasskey(false);
+      setCodeByEmail(true);
+      setStep('phone-code');
+    } catch {
+      setPhoneError(t('loginModal.phoneCheckFailed', 'Could not send a code. Try again or use another sign-in method.'));
+    } finally {
+      setActiveProvider(null);
+    }
+  };
+
+  const handlePhoneSubmit = async (e?: React.FormEvent) => {
+    e?.preventDefault();
     setPhoneError('');
 
     const e164Regex = /^\+[1-9]\d{6,14}$/;
@@ -531,7 +556,9 @@ function LoginModalBodyInner({ open, step, setStep, layout = 'default', signingU
       await connectWithSMS(number, proof);
       const now = Date.now();
       setNowMs(now);
-      setRecentPhone({ number, until: now + 90000 });
+      setRecentPhone({ number, until: now + SMS_WAIT_SECONDS * 1000 });
+      setCodeByEmail(false);
+      setPhoneCode('');
       setAddPhonePasskey(false);
       setPhone(number);
       setStep('phone-code');
@@ -1226,6 +1253,27 @@ function LoginModalBodyInner({ open, step, setStep, layout = 'default', signingU
     </div>
   );
 
+  const phoneIsComplete = /^\+[1-9]\d{6,14}$/.test(toE164Phone(phone));
+  const backupClass = 'w-full h-12 gap-2 bg-transparent hover:bg-white/10 border border-white/20 text-white font-semibold rounded-xl';
+  const renderPhoneBackups = () => (
+    <div className="space-y-2" data-phone-backups>
+      <p className="text-center text-sm text-white/60">{t('loginModal.noText')}</p>
+      {emailBackup && !codeByEmail && (
+        <Button type="button" onClick={handlePhoneByEmail} disabled={isConnecting || !!activeProvider} className={backupClass}>
+          {activeProvider === 'phone-email' ? <Loader2 className="w-4 h-4 animate-spin" /> : <Mail className="w-5 h-5" />}
+          {t('loginModal.codeByEmail')}
+        </Button>
+      )}
+      {/* The phone sheet has its Telegram button right under this. */}
+      {layout !== 'stack' && (
+        <Button type="button" onClick={handleTelegramLogin} disabled={isConnecting || !!activeProvider} className={backupClass}>
+          {activeProvider === 'telegram' ? <Loader2 className="w-4 h-4 animate-spin" /> : <TelegramIcon />}
+          {t('loginModal.continueTelegram', 'Continue with Telegram')}
+        </Button>
+      )}
+    </div>
+  );
+
   const renderPhoneStep = (compact = false) => (
     <div className="space-y-4">
       <form onSubmit={handlePhoneSubmit} className="space-y-4">
@@ -1264,6 +1312,7 @@ function LoginModalBodyInner({ open, step, setStep, layout = 'default', signingU
         {smsWait > 0 && <p className="text-center text-sm text-white/70">
           {t('loginModal.resendCodeIn', 'Send a new code in {{seconds}}s', { seconds: smsWait })}
         </p>}
+        {phoneError && phoneIsComplete && renderPhoneBackups()}
         {!compact && <p className="text-white/40 text-xs text-center">
           {t('loginModal.phoneCodeInfo', "We'll text you a 6-digit verification code.")}
         </p>}
@@ -1275,8 +1324,12 @@ function LoginModalBodyInner({ open, step, setStep, layout = 'default', signingU
     <div className="space-y-4">
       <form onSubmit={handlePhoneCodeSubmit} className="space-y-4">
         <p className="text-white/60 text-sm text-center">
-          {t('loginModal.codeSentTo', 'Enter the 6-digit code sent to')}{' '}
-          <span className="text-white">{phone}</span>
+          {codeByEmail ? t('loginModal.codeByEmailSent') : (
+            <>
+              {t('loginModal.codeSentTo', 'Enter the 6-digit code sent to')}{' '}
+              <span className="text-white">{phone}</span>
+            </>
+          )}
         </p>
         <div className="space-y-2">
           <Input
@@ -1295,7 +1348,7 @@ function LoginModalBodyInner({ open, step, setStep, layout = 'default', signingU
           )}
         </div>
 
-        {passkeyAvailable && (
+        {passkeyAvailable && !codeByEmail && (
           <label className="flex items-center gap-3 text-sm text-white/90">
             <input type="checkbox" className="h-4 w-4 accent-white" checked={addPhonePasskey}
               disabled={isConnecting} onChange={(event) => setAddPhonePasskey(event.target.checked)} />
@@ -1317,9 +1370,21 @@ function LoginModalBodyInner({ open, step, setStep, layout = 'default', signingU
           )}
         </Button>
 
+        {phoneCheck.widget}
+        {(textIsLate || codeByEmail) && renderPhoneBackups()}
         <button
           type="button"
-          onClick={() => { setPhoneCode(''); setStep('phone'); }}
+          onClick={() => handlePhoneSubmit()}
+          disabled={isConnecting || !!activeProvider || smsWait > 0}
+          className="w-full text-center text-sm text-white/70 hover:text-white disabled:text-white/30 disabled:hover:text-white/30 transition-colors"
+        >
+          {smsWait > 0
+            ? t('loginModal.resendCodeIn', 'Send a new code in {{seconds}}s', { seconds: smsWait })
+            : t('loginModal.textAgain')}
+        </button>
+        <button
+          type="button"
+          onClick={() => { setPhoneCode(''); setCodeByEmail(false); setStep('phone'); }}
           className="w-full text-center text-xs text-white/40 hover:text-white/70 transition-colors"
         >
           {t('loginModal.resendCodePhone', 'Wrong number or no code? Go back')}

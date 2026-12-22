@@ -130,7 +130,7 @@
     "days": "Días",
     "hours": "Horas"
   },
-  "hq": {"back": "Volver", "cancel": "Cancelar la carga de la sede", "code": "Código", "commits": "cambios", "done": "Publicado", "empty": "No hay solicitudes coincidentes", "enter": "Entrar en la sede", "full": "Build está ocupado o el borrador es demasiado largo. Acorta el mensaje o inténtalo de nuevo.", "leave": "Salir de la sede", "loaded": "Resultados públicos de Build · Hasta 16 por lista", "loading": "Cargando…", "mirror": "Réplica de GitHub · Cambios recientes, sin estado de despliegue", "move": "Arrastra para mirar y usa las flechas o WASD para moverte", "native": "Crear un borrador de voz o texto", "no3d": "3D no disponible. Elige un nombre para abrir su escritorio.", "prompt": "Describe un cambio para el equipo…", "queue": "En cola", "requests": "Solicitudes", "review": "Revisar en Build", "summary": "Resumen", "talk": "Hablar con", "travel": "Visitar un escritorio", "unavailable": "No disponible"},
+  "hq": {"all": "Todo", "back": "Volver", "building": "En desarrollo", "cancel": "Cancelar la carga de la sede", "commits": "cambios", "done": "Publicado", "empty": "No hay solicitudes coincidentes", "enter": "Entrar en la sede", "fixing": "Corrigiendo", "full": "Build está ocupado o el borrador es demasiado largo. Acorta el mensaje o inténtalo de nuevo.", "inProgress": "En curso", "inReview": "En revisión", "isLive": "Publicado", "leave": "Salir de la sede", "live": "En vivo ahora", "liveNote": "Se actualiza solo · Web, móvil, TV y Xbox", "loaded": "Resultados públicos de Build · Hasta 16 por lista", "loading": "Cargando…", "merged": "Integrado", "mobile": "Móvil", "move": "Arrastra para mirar y usa las flechas o WASD para moverte", "native": "Crear un borrador de voz o texto", "no3d": "3D no disponible. Elige un nombre para abrir su escritorio.", "passed": "Pruebas superadas", "prompt": "Describe un cambio para el equipo…", "queue": "En cola", "quiet": "No hay nada en curso ahora mismo", "reconnecting": "Reconectando", "requests": "Solicitudes", "review": "Revisar en Build", "summary": "Resumen", "talk": "Hablar con", "testing": "En pruebas", "today": "Hecho en 24 horas", "travel": "Visitar un escritorio", "tv": "TV", "unavailable": "No disponible", "unnamed": "Una mejora que mostraremos cuando esté lista", "web": "Web", "xbox": "Xbox"},
   "market": {"rankings": "Clasificaciones"},
   "shortsLayout": {"side": "Botones de Shorts en el lateral"},
   "whySeeing": {"menu": "¿Por qué veo esto?", "title": "¿Por qué veo esto?", "subtitle": "Los principales motivos por los que esta publicación está en tu feed.", "reasonBoosted": "Está promocionada: alguien pagó para mostrarla a más personas.", "reasonFollowing": "Sigues a {{name}}.", "reasonFollowedTag": "Sigues {{topic}}.", "reasonTopic": "Trata sobre {{topic}}.", "reasonPopular": "A mucha gente le gusta y la comenta.", "reasonNewCreator": "Es de un creador nuevo que ayudamos a la gente a descubrir.", "reasonRecent": "Se publicó en el último día.", "reasonDiscover": "Está aquí para ayudarte a encontrar creadores más allá de los que sigues.", "tuneTitle": "Ajusta tu feed", "more": "Más como esto", "moreTopicHint": "Sigue {{topic}} para que sus publicaciones lleguen a tu feed de Siguiendo", "moreCreatorHint": "Seguir a {{name}}", "moreDone": "Entendido. Verás más publicaciones sobre {{topic}}.", "fewer": "Menos como esto", "fewerHint": "Oculta esta publicación y ve menos parecidas", "mute": "Silenciar {{topic}}", "muteHint": "Oculta de tus feeds las publicaciones con esta etiqueta. Deshazlo cuando quieras en Palabras silenciadas.", "muteDone": "{{topic}} silenciado. Las publicaciones con él están ocultas en tus feeds."},
@@ -1995,6 +1995,21 @@
     "doubleTapReactionDesc": "En el móvil, toca dos veces una publicación para enviarla. Mantén pulsado para elegir otra reacción.",
     "doubleTapReaction": "Reacción con doble toque",
     "phoneEmailDesc": "Añade un correo para iniciar sesión con tu teléfono o con tu correo.",
+    "signInWays": {
+      "title": "Formas de entrar",
+      "phone": "Teléfono",
+      "phoneDesc": "Un código de 6 cifras por SMS",
+      "telegramDesc": "Entra con un toque",
+      "emailFirst": "Añade un correo y entra con él para activar esto",
+      "add": "Añadir",
+      "link": "Vincular",
+      "active": "Activo",
+      "hint": "Vincula más de una y siempre podrás volver a entrar, aunque no llegue el SMS.",
+      "popupBlocked": "Tu navegador ha bloqueado la ventana de Telegram. Permite las ventanas emergentes de Riftn e inténtalo de nuevo.",
+      "phoneAdded": "Ya puedes entrar con este número",
+      "telegramAdded": "Ya puedes entrar con Telegram",
+      "telegramRemoved": "Ya no puedes entrar con Telegram"
+    },
     "failedUpdateSetting": "No se pudo actualizar la privacidad",
     "activityPrivacy": "Ocultar transacciones de Actividad",
     "activityPrivacyHelp": "Oculta tus transacciones pasadas y futuras de la Actividad pública. Los registros en la cadena siguen siendo públicos.",
@@ -2851,6 +2866,10 @@
     "railTitle": "Propinas",
     "railTotal": "{{amount}} tokens",
     "tokensUnit": "tokens"
+  },
+  "modDelete": {
+    "postBody": "Se quita para todos la publicación de otra persona, y se le avisa. Puedes recuperarla desde el panel de administración.",
+    "storyBody": "Se quita para todos la historia de otra persona."
   },
   "postOptions": {
     "copyImage": "Copiar imagen",
@@ -4648,6 +4667,10 @@
     "failedSubmit": "Error al enviar solicitud. Inténtalo de nuevo."
   },
   "loginModal": {
+    "noText": "¿No llega? Pruébalo de otra forma",
+    "codeByEmail": "Enviar el código a mi correo",
+    "codeByEmailSent": "Si este número tiene un correo vinculado, el código va de camino. Mira también en Spam.",
+    "textAgain": "Reenviar SMS",
     "passkeyLinked": "Clave de acceso guardada. Usa la biometría la próxima vez.",
     "passkeySkipped": "No se guardó la clave de acceso. Continuamos con el inicio de sesión por teléfono.",
     "phoneCheckFailed": "No se pudo enviar el código. Inténtalo de nuevo o inicia sesión de otra forma.",
@@ -7533,6 +7556,30 @@
     "watchlist": "Seguimiento"
   },
   "fractions": {
+    "ownPhotos": "Fotos",
+    "ownVideos": "Vídeos",
+    "ownMusic": "Música",
+    "ownEarning": "Con ganancias",
+    "ownHidden": "Ocultos",
+    "ownNoneMatch": "Ninguna de tus fracciones aquí",
+    "ownNoneHidden": "Nada oculto",
+    "ownNoneHiddenHint": "Las publicaciones que ocultes de esta lista esperan aquí. También salen de tu perfil y siguen siendo tuyas.",
+    "ownHide": "Ocultar de la lista",
+    "ownShow": "Mostrar en la lista",
+    "ownHideShort": "Ocultar",
+    "ownShowShort": "Mostrar",
+    "ownSelect": "Seleccionar",
+    "ownSelected": "{{n}} seleccionadas",
+    "ownMore": "Más opciones para {{name}}",
+    "bulkTitle": "Vender juntas",
+    "bulkHint": "Cada publicación tendrá su propia oferta, todas al mismo precio.",
+    "bulkShare": "Cuánto de cada una",
+    "bulkListed": "Ya en venta",
+    "bulkIfAllSell": "Si se venden todas",
+    "bulkList": "Poner todas en venta",
+    "bulkProgress": "Publicando {{done}} de {{total}}",
+    "bulkDone": "Puestas en venta: {{n}}",
+    "bulkPartial": "{{done}} de {{total}} en venta. El resto sigue seleccionado.",
     "noticeExpired": "Esta oferta ha caducado.",
     "noticeFailed": "No se pudo verificar la oferta. Vuelve a intentarlo más tarde.",
     "noticeUnavailable": "La oferta original ya no está disponible.",
@@ -9475,6 +9522,7 @@
     "deleteBody": "Se quita de tu día y de tu archivo.",
     "noViewersYet": "Nadie lo ha visto todavía.",
     "play": {"joinStage": "Unirse al escenario", "joinLive": "Unirse al directo", "joinGame": "Unirse a la partida", "watchReplay": "Ver repetición", "goToPost": "Ir a la publicación", "goToEvent": "Ir al evento", "collect": "Coleccionar", "openStage": "Abrir escenario", "hideStage": "Ocultar escenario", "hideGame": "Ocultar partida", "hideReplay": "Ocultar repetición", "hideMint": "Ocultar mint", "hideEvent": "Ocultar evento", "hidePost": "Ocultar publicación", "live": "EN VIVO", "story": "Historia", "swipeJoin": "Desliza hacia arriba para unirte", "swipeWatch": "Desliza hacia arriba para seguir viendo", "swipeOpen": "Desliza hacia arriba para abrir", "liveNow": "En vivo", "lobbyPlayers": "{{players}} de {{max}} jugadores · empieza cuando esté lleno", "startsIn": "Empieza en", "reminded": "{{n}} recordatorios", "going": "{{n}} asistirán", "collectPrice": "Coleccionar · {{price}}", "imGoing": "Voy a ir", "youreGoing": "Vas a ir", "muteCreator": "Silenciar creador", "blockCreator": "Bloquear creador", "hidden": "Oculto de tu barra de actividad"},
+    "do": {"tapJoin": "Toca para unirte", "tapWatch": "Toca para seguir viendo", "tapOpen": "Toca para abrir", "sayTo": "Dile algo a {{name}}", "send": "Enviar", "gift": "Enviar un regalo", "askToSpeak": "Pedir la palabra", "handUp": "Mano levantada", "onStage": "Estás en el escenario", "takeSeat": "Toma asiento", "lobbyFull": "Sala llena", "seats": "{{n}} de {{max}}", "slideMoment": "Desliza a cualquier momento", "slideCollect": "Desliza para coleccionar", "going": "Voy", "maybe": "Quizás", "cant": "No puedo", "beforeStart": "10 minutos antes de que empiece", "whenLive": "Cuando empiece el directo", "comment": "Añade un comentario", "commented": "Comentario publicado"},
     "activity": {"inTime": "en {{time}}", "replay": "Repetición", "expand": "Ampliar info de actividad", "compact": "Compactar info de actividad", "hideBar": "Ocultar barra de actividad", "hideStory": "Ocultar historia", "hideLive": "Ocultar directo", "storyHidden": "Historia oculta", "liveHidden": "Directo oculto", "join": "Unirse", "watch": "Ver", "options": "Opciones de actividad"},
     "ask": {"moment": "Historia", "prompt": "¿Qué hay hoy?", "appearance": "Fondo de la barra", "hide": "Ocultar “¿Qué hay hoy?”", "create": "Crear", "promptNamed": "¿Qué hay hoy, {{name}}?"},
     "repliesOff": "Las respuestas están desactivadas",
@@ -26768,6 +26816,7 @@
     "endBeforeStart": "La fecha de fin es anterior a la de inicio"
   },
   "cards": {
+    "hiddenListFull": "Tu lista de ocultos está llena. Recupera algunas publicaciones primero.",
     "tab": "Cartas",
     "rarityNew": "Aún no circula",
     "rarity": {

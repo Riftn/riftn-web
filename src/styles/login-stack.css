@@ -224,6 +224,8 @@ html[data-system-tone="light"] .login-stack__title {
   overflow-y: auto;
   overscroll-behavior: contain;
 }
+/* Room for "no text yet?" and its way in, without scrolling to find them. */
+.login-stack-method:has([data-phone-backups]) { max-height: 344px; }
 
 @keyframes ls-up {
   from { transform: translateY(0); }

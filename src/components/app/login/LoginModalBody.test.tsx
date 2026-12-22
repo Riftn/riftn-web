@@ -5,7 +5,9 @@ import { LoginModalBody } from './LoginModalBody';
 import type { LoginStep } from './steps';
 
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
-vi.mock('./usePhoneCheck', () => ({ usePhoneCheck: () => ({ widget: null }) }));
+vi.mock('./usePhoneCheck', () => ({ usePhoneCheck: () => ({ widget: null, check: async () => ({ deviceId: 'd', turnstileToken: 't' }) }) }));
+const loginMethods = vi.hoisted(() => ({ loginMethodsEnabled: vi.fn(async () => true)}));
+vi.mock('@/lib/login-methods', () => loginMethods);
 vi.mock('wagmi', () => ({
   useAccount: () => ({ isConnected: false }), useConnectors: () => [],
   useConnect: () => ({ connectAsync: vi.fn() }), useDisconnect: () => ({ disconnectAsync: vi.fn() }),
@@ -17,6 +19,7 @@ const auth = vi.hoisted(() => ({
   cancelEmailMagicLink: vi.fn(),
   connectWithEmail: vi.fn(),
   verifyEmailOtp: vi.fn(),
+  connectWithSMS: vi.fn(),
   verifyPhoneOtp: vi.fn(),
   connectWithWallet: vi.fn(),
   supabaseUserId: null as string | null,
@@ -184,6 +187,37 @@ it('keeps the code on a limited email resend and clears it after replacement', a
     await act(async () => { fireEvent.click(resend); });
     expect(field.value).toBe('');
     expect(auth.connectWithEmail).toHaveBeenCalledTimes(3);
+  } finally {
+    vi.useRealTimers();
+  }
+});
+
+const sendText = async () => {
+  fireEvent.change(screen.getByPlaceholderText('loginModal.phonePlaceholder'), { target: { value: '+34600111340' } });
+  await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'loginModal.continue' })); });
+};
+
+it('offers the email backup when the text cannot be sent, and says nothing about which address', async () => {
+  auth.connectWithSMS.mockRejectedValueOnce(new Error('no'));
+  render(<SheetBody initialStep="phone" />);
+  expect(screen.queryByText('loginModal.codeByEmail')).toBeNull();
+  await sendText();
+  await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'loginModal.codeByEmail' })); });
+  expect(auth.connectWithSMS).toHaveBeenLastCalledWith('+34600111340', { deviceId: 'd', turnstileToken: 't' }, 'email');
+  expect(screen.getByText('loginModal.codeByEmailSent')).toBeInTheDocument();
+  expect(screen.queryByText('+34600111340')).toBeNull();
+});
+
+it('waits until the text is late before offering another way', async () => {
+  vi.useFakeTimers();
+  try {
+    auth.connectWithSMS.mockResolvedValueOnce(undefined);
+    render(<SheetBody initialStep="phone" />);
+    await sendText();
+    expect(screen.queryByText('loginModal.noText')).toBeNull();
+    await act(async () => { vi.advanceTimersByTime(31_000); });
+    expect(screen.getByRole('button', { name: 'loginModal.codeByEmail' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: 'loginModal.continueTelegram' })).toBeEnabled();
   } finally {
     vi.useRealTimers();
   }

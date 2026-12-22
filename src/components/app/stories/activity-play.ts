@@ -6,7 +6,7 @@ import type { YearSlide } from './year/year';
 /**
  * Activity that plays inside the Moments viewer (owner 2026-12-21): a live,
  * stage, lobby, replay, mint, event or post gets its own page in the viewer
- * instead of opening a new screen, with one button to go further.
+ * instead of opening a new screen. A tap on the picture goes further.
  */
 export interface ActivityAction {
   label: string;
@@ -17,14 +17,14 @@ export interface ActivityAction {
 /** What the page itself shows, beyond the picture (concept 12-21). */
 export type ActivityShow =
   | { type: 'stage'; spaceId: string }
-  | { type: 'lobby'; game: string; players: number; max: number; cover: string }
+  | { type: 'lobby'; game: string; players: number; max: number; cover: string; /** Straight into the game, past the lobby card. */ seat?: () => void }
   | { type: 'countdown'; at: string; spaceId?: string }
   | { type: 'replay'; url: string; durationSec?: number }
-  | { type: 'mint'; postId: string; price?: string | null }
+  | { type: 'mint'; postId: string; price?: string | null; image?: string | null; nft?: { chainId: number; contract: string; tokenId: string } }
   | { type: 'event'; eventId: string; place?: string | null; going?: number }
   | { type: 'post'; text?: string | null; video?: string | null };
 
-/** A main button that is a switch: it reads its own state. */
+/** An answer given in place at the foot of the page: it reads its own state. */
 export type ActivityToggle =
   | { type: 'stageReminder'; spaceId: string }
   | { type: 'notifyLive'; creator: string; name?: string | null }
@@ -43,12 +43,14 @@ export interface ActivityPlay {
   /** A page of "Your year". */
   year?: YearSlide;
   show?: ActivityShow;
-  /** Replaces the main button with a switch (Remind me, I'm going). */
+  /** Remind me, or Going / Maybe / Can't, at the foot of the page. */
   toggle?: ActivityToggle;
   main: ActivityAction;
   second?: ActivityAction;
-  /** Post id behind it: a heart beside the button likes the post. */
+  /** Post id behind it: a heart at the foot likes the post. */
   heart?: string;
+  /** Link to the page itself, for a share key at the foot. */
+  share?: string;
 }
 
 export const ACTIVITY_ID = 'activity:';

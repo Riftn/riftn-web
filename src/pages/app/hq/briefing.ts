@@ -1,14 +1,14 @@
 export type Evidence = { title: string; details?: string; feed: number; id?: string };
 const focus = [
   /request|report|support|feedback|account|profile/i,
-  /screen|layout|menu|button|theme|interface|design|style|display|scroll|navigation|frontend|header/i,
-  /backend|server|network|database|query|cache|api\b|auth|storage|upload|latency|sync/i,
-  /clip|video|reel|shorts|stream|audio|music|caption|player|media|playback|editor/i,
+  /\bweb\b/i,
+  /\bmobile\b/i,
+  /\btv\b|xbox/i,
   /./,
 ];
 const filler = new Set(('what whats s did does is the a an can could you we me i are was were has have been there to for about with of in on our my ' +
   'show tell give update updates status any latest recently recent new changed changes happening going yet please how which work working team today ' +
-  'echo mira kai juno atlas at and do it this that').split(' '));
+  'echo mira kai juno atlas at and do it this that right everyone everybody').split(' '));
 
 const tokens = (line: string) => line.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [];
 
@@ -20,10 +20,10 @@ export function briefing(desk: number, question: string, evidence: Evidence[]) {
     if (/^(shipped|completed|released)$/.test(word)) wanted.add(2);
     else if (/^(queue|queued|pending|shipping)$/.test(word)) wanted.add(1);
     else if (/^(requests?|open|reports?)$/.test(word)) wanted.add(0);
-    else if (/^(github|commits?|git|code)$/.test(word)) wanted.add(3);
+    else if (/^(live|now|progress|building|testing|merged|commits?|git|code)$/.test(word)) wanted.add(3);
     else if (!filler.has(word)) terms.add(word);
   }
-  const preferred = [0,1,3,2,4][desk];
+  const preferred = [0,3,3,3,3][desk];
   const matches = evidence.flatMap(item => {
     if (wanted.size && !wanted.has(item.feed)) return [];
     const text = item.title + ' ' + (item.details ?? '');
@@ -35,7 +35,7 @@ export function briefing(desk: number, question: string, evidence: Evidence[]) {
   });
   const sorted = matches.sort((a,b) => b.score-a.score).map(entry => entry.item);
   if (desk === 4 && !wanted.size && !terms.size) {
-    return [1,2,3,0].flatMap(feed => sorted.filter(row => row.feed === feed).slice(0,1));
+    return [3,1,2,0].flatMap(feed => sorted.filter(row => row.feed === feed).slice(0,1));
   }
   return sorted.slice(0,3);
 }

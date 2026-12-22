@@ -65,6 +65,7 @@ import {
 } from '@/lib/connection-source';
 import { isWalletReconnectGuardActive } from '@/lib/wallet-reconnect';
 import { fetchTelegramLoginConfig, startTelegramLogin, takeStoredTelegramResult, type TelegramUser } from '@/lib/telegram-login';
+import { requestPhoneCode } from '@/lib/login-methods';
 import { predictSafeAddress } from '@/lib/smart-account-address';
 import { isMidSessionUnlock } from '@/lib/session-unlock';
 import { authenticateProfileSession, SupabaseSessionMissingError } from '@/lib/profile-login';
@@ -3068,7 +3069,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
    * management surface, so request-phone-otp/verify-phone-otp do the same
    * job directly (see their source for the full explanation).
    */
-  const connectWithSMS = async (phone: string, proof: { deviceId: string; turnstileToken: string }) => {
+  const connectWithSMS = async (phone: string, proof: { deviceId: string; turnstileToken: string }, channel?: 'email') => {
     beginAuthTrace('phone');
     authLogger.trace?.('identity-start');
     const previousSource = readConnectionSource();
@@ -3084,12 +3085,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         clearWagmiStorage();
       } catch { /* ignore */ }
 
-      const { data, error } = await supabase.functions.invoke('request-phone-otp', {
-        body: { phone, ...proof },
-      });
-      if (error) throw error;
-      if (data?.error) throw new Error(data.error);
-      toast.success(_copy("copy.d3ce02621d9c", { defaultValue: "Verification code sent — check your phone" }));
+      await requestPhoneCode(phone, proof, channel);
+      if (!channel) toast.success(_copy("copy.d3ce02621d9c", { defaultValue: "Verification code sent — check your phone" }));
     } catch (error: any) {
       console.error('Phone login error:', error);
       authLogger.trace?.('identity-error', { reason: error?.message, code: error?.code });

@@ -112,14 +112,17 @@ async function resolveBalances(
   return positions.sort((a, b) => b.balance - a.balance);
 }
 
-// Keep balances intact even when the underlying post is gone.
+// Keep balances intact even when the underlying post is gone. The same answer
+// fills in the post type where trades and gifts do not carry one.
 async function markDeletedPosts(positions: PortfolioPosition[]): Promise<void> {
   const STEP = 8;
   for (let i = 0; i < positions.length; i += STEP) {
     await Promise.all(positions.slice(i, i + STEP).map(async (position) => {
       try {
         const res = await fetch(`${DEHUB_API_REQUEST_BASE}/api/nft_info/${encodeURIComponent(position.tokenId)}`);
+        const body = position.postType || !res.ok ? null : res.clone();
         if (await confirmedMissingPost(res, position.tokenId)) position.postDeleted = true;
+        else if (body) position.postType = (await body.json())?.result?.postType || null;
       } catch {
         // Unknown is not deleted.
       }

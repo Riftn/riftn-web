@@ -427,6 +427,9 @@ project_id = "aigxuutjaqsywioxjefr"
   # Auth is the Telegram login payload's HMAC, verified in-function; IP-limited.
   [functions.telegram-auth]
     verify_jwt = false
+  # GET is a public "is it deployed"; every POST resolves the caller itself.
+  [functions.login-methods]
+    verify_jwt = false
   # Public read-only market quotes.
   [functions.top-assets]
     verify_jwt = false

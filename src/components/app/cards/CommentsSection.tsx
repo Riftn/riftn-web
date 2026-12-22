@@ -111,7 +111,8 @@ import { BadgedName } from '@/components/app/BadgedName';
 import { parseBadgeLock } from '@/lib/staking-badges';
 import { NewMemberChip } from '@/components/app/NewMemberChip';
 import { useIsMobile } from '@/hooks/use-mobile';
-import { getNFTCommentPage, postComment, reactToComment, editComment, deleteComment, addImageComment, addMediaComment, addGifComment, addVoiceComment, getPostReposters, recordCommentViews, getPostQuotes, getNFTInfo, pinComment, hideReply, getTipWall, type ApiCommentResponse } from '@/lib/api/dehub';
+import { isContentModerator } from '@/lib/content-moderator';
+import { getNFTCommentPage, postComment, reactToComment, editComment, deleteComment, modDeleteComment, addImageComment, addMediaComment, addGifComment, addVoiceComment, getPostReposters, recordCommentViews, getPostQuotes, getNFTInfo, pinComment, hideReply, getTipWall, type ApiCommentResponse } from '@/lib/api/dehub';
 import { TipWall, TipChip } from '@/components/app/comments/TipWall';
 import { subscribeTipMessageSent } from '@/lib/tip-events';
 import {
@@ -632,7 +633,9 @@ const CommentItemBody = memo(function CommentItem({ comment, tokenId, onLike, on
   // the foot of the comment, nowhere near the click).
   const rowRef = useRef<HTMLDivElement>(null);
   const [holdOpen, setHoldOpen] = useState(false);
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, walletAddress } = useAuth();
+  // On your own thread `onHide` already carries Delete.
+  const canModerate = isAuthenticated && !isOwnComment && !onHide && !permalink && isContentModerator(walletAddress);
   const [threadSettingsOpen, setThreadSettingsOpen] = useState(false);
   const menuPoint = useMenuPoint();
   const hold = useHoldMenu((point, target) => {
@@ -666,7 +669,7 @@ const CommentItemBody = memo(function CommentItem({ comment, tokenId, onLike, on
   if (isOwnComment) {
     holdActions.push({ key: 'edit', icon: <Pencil />, label: i18n.t('common.edit'), onSelect: () => startEdit() });
   }
-  if (isOwnComment || onHide) {
+  if (isOwnComment || onHide || canModerate) {
     holdActions.push({ key: 'delete', destructive: true, icon: <Trash2 />, label: i18n.t('common.delete'), onSelect: () => onDelete(comment.id) });
   }
   if (!isOwnComment && onReport) {
@@ -1257,6 +1260,15 @@ const CommentItemBody = memo(function CommentItem({ comment, tokenId, onLike, on
                   >
                     {comment.hiddenByCreator ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />}
                     {comment.hiddenByCreator ? i18n.t('hideReply.unhide', 'Unhide') : i18n.t('hideReply.hide', 'Hide reply')}
+                  </DropdownMenuItem>
+                )}
+                {canModerate && (
+                  <DropdownMenuItem
+                    onClick={() => onDelete(comment.id)}
+                    className="text-red-400 rounded-lg cursor-pointer focus:bg-transparent focus:text-red-300 gap-2"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                    {i18n.t('common.delete')}
                   </DropdownMenuItem>
                 )}
                 {onReport && !isOwnComment && (
@@ -2794,6 +2806,13 @@ function CommentsSectionForAccount({ tokenId, onClose, initialTab, onSelectionCh
   /** The comment whose trash button was tapped, waiting on the confirmation. */
   const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null);
 
+  /** Somebody else's comment on somebody else's post: only a moderator can remove it. */
+  const isModeratorDelete = (commentId: string) => {
+    if (isOwnThread || !isContentModerator(walletAddress)) return false;
+    const author = allComments.find(c => c.id === commentId)?.address;
+    return author?.toLowerCase() !== walletAddress?.toLowerCase();
+  };
+
   const handleDeleteComment = async (commentId: string) => {
     // The server deletes the comment's whole reply subtree with it, so hide
     // all of it now. Hiding the comment alone promoted its replies to
@@ -2818,7 +2837,7 @@ function CommentsSectionForAccount({ tokenId, onClose, initialTab, onSelectionCh
     // Optimistic: hide the rows instantly, restore them if the server refuses.
     setDeletedCommentIds(prev => new Set([...prev, ...removed]));
     try {
-      await deleteComment(commentId);
+      await (isModeratorDelete(commentId) ? modDeleteComment(commentId) : deleteComment(commentId));
       // Rows still posting were never counted, so they come off nothing.
       emitCommentsDeleted(tokenId, [...removed].filter(id => !id.startsWith('temp-')).length);
       queryClient.invalidateQueries({ queryKey: ['comments', tokenId] });

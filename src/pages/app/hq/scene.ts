@@ -4,6 +4,8 @@ import { fitOut, surface } from './atrium';
 import { colleague } from './tailor';
 import skyline from './night.webp';
 
+export type Screen = { title: string; count?: string; busy: boolean; rows: { text: string; note?: string; color?: string }[] };
+
 export function enter(host: HTMLElement, proximity: (index: number) => void, inspect: (i: number) => void) {
   const compact = matchMedia('(pointer:coarse)').matches || innerWidth<780;
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -62,6 +64,7 @@ export function enter(host: HTMLElement, proximity: (index: number) => void, ins
   const stop=()=>{ path=[];marker.visible=false;keys.clear();analog.set(0,0);velocity.set(0,0); };
   const controls=new AbortController();
   const options={signal:controls.signal};
+  const busy=desks.map(()=>false);
   let paused=false, last=-1, previous=0, step=0;
   let focus=-1,remembered=false;
   const before=new T.Vector3(), rotation=new T.Euler();
@@ -156,7 +159,8 @@ export function enter(host: HTMLElement, proximity: (index: number) => void, ins
       head.rotation.x+=((subject ? .06 : .32)-head.rotation.x)*alpha;
       body.position.y=still?0:Math.sin(tick*1.6)*.005;
       arms.forEach((arm,j)=>{
-        arm.rotation.x=still?0:subject ? .03 : Math.sin(tick*13+j*3)*.035;
+        // Hands type only at a desk with work in progress.
+        arm.rotation.x=still?0:subject || !busy[i] ? .03 : Math.sin(tick*13+j*3)*.035;
       });
     });
     renderer.render(scene,camera);
@@ -179,18 +183,28 @@ export function enter(host: HTMLElement, proximity: (index: number) => void, ins
     visit(i:number){
       stop();const d=desks[i];camera.position.set(d.x,1.56,d.z+2.45);camera.rotation.set(-.09,0,0);last=i;proximity(i);
     },
-    update(rows:string[][]){
+    update(screens:Screen[]){
       displays.forEach(({ctx:c,map},i)=>{
+        const {title,count,rows}=screens[i];
+        busy[i]=screens[i].busy;
         const accent=desks[i].x<0?'#d3acff':'#78e0ef';
         const grad=c.createLinearGradient(0,0,875,440);
         grad.addColorStop(0,'#142d39');grad.addColorStop(1,'#060d16');c.fillStyle=grad;c.fillRect(0,0,896,448);
         c.fillStyle=accent;c.font='600 24px system-ui';c.fillText('R I F T N    /    0'+(i+1),42,53);
-        c.font='600 47px system-ui';c.fillStyle='white';c.fillText(desks[i].feed,42,124);
-        c.font='30px system-ui';
-        rows[i].slice(0,4).forEach((line,j)=>{
-          c.fillStyle='#9fb9c526';c.fillRect(42,158+j*66,810,2);
-          c.fillStyle=accent;c.fillRect(44,187+j*66,9,9);
-          c.fillStyle='#dae5e9';c.fillText(line.slice(0,47),78,202+j*66,767);
+        c.font='600 47px system-ui';c.fillStyle='white';c.fillText(title,42,124,count===undefined?810:640);
+        if(count!==undefined){
+          c.textAlign='right';c.fillText(count,852,124);
+          c.fillStyle='#5dffa8';c.beginPath();c.arc(838-c.measureText(count).width-8,107,10,0,7);c.fill();
+          c.textAlign='left';
+        }
+        rows.slice(0,4).forEach(({text,note,color},j)=>{
+          c.fillStyle='#9fb9c526';c.fillRect(42,158+j*70,810,2);
+          c.fillStyle=color??accent;c.fillRect(44,184+j*70,9,note?30:9);
+          c.font='30px system-ui';c.fillStyle='#dae5e9';
+          let line=text;
+          while(line && c.measureText(line).width>767)line=line.slice(0,-2).trimEnd()+'…';
+          c.fillText(line,78,note?192+j*70:202+j*70);
+          if(note){c.font='22px system-ui';c.fillStyle=color??accent;c.fillText(note,78,219+j*70,767);}
         });
         map.needsUpdate=true;
       });

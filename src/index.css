@@ -6917,6 +6917,12 @@ html[data-theme="horror"] [data-creator-page] { --cr-accent: linear-gradient(135
   .dehub-intro .dehub-intro-plate.dehub-intro-silk {
     display: block; opacity: .32;
     background-image: var(--silk-phone, url(/brand-kit/bg/bg-16-phone.jpg)) !important;
+    /* A set height, not the card's. The card grows by a pixel or less with the
+       font or rounding, and a larger silk in the app's copy counts as a second,
+       late LCP (7.8 s on PSI). It fades out before the end so no edge shows. */
+    bottom: auto; height: 560px;
+    -webkit-mask-image: linear-gradient(#000 80%, transparent);
+    mask-image: linear-gradient(#000 80%, transparent);
   }
   /* The app's copy keeps the silk as a background too, so it is an LCP
      candidate: when the entry runs before the first frame (PSI's observed run
