@@ -31,6 +31,7 @@ import {
 } from '../_shared/povr.ts';
 import { rateLimitByIp, requireDeHubAuth } from '../_shared/auth.ts';
 import { resolveVoteWeight } from '../_shared/badge-weight.ts';
+import { AB_TEST_MS, abPair, abVersion, abWinner } from '../_shared/ad-ab.ts';
 
 /** Crocodile is the 7th rung from the top of thirteen: it and every tier above get Premium free. */
 const FREE_PREMIUM_MIN_TIER = 7;
@@ -310,7 +311,8 @@ Deno.serve(async (req) => {
       .from('ad_creatives')
       .select('id, campaign_id, kind, media_url, thumbnail_url, headline, body, cta_label, cta_url, width, height, duration_seconds')
       .in('campaign_id', eligible.map((c) => c.id))
-      .eq('status', 'approved');
+      .eq('status', 'approved')
+      .order('created_at');
     const creativesByCampaign = new Map<string, NonNullable<typeof creatives>>();
     for (const cr of creatives || []) {
       if (support && (cr.kind !== 'video' || !cr.media_url || Number(cr.duration_seconds) < 30)) continue;
@@ -351,13 +353,44 @@ Deno.serve(async (req) => {
       if (row.key === 'serve_token_ttl_seconds') ttlSeconds = Number(row.value) || ttlSeconds;
     }
 
+    // ---- A/B tests ------------------------------------------------------------
+    // Read on its own so an ad still serves if this ever fails.
+    const { data: tests } = await supabase
+      .from('ad_campaigns')
+      .select('id, ab_started_at, ab_winner_id')
+      .in('id', picked.map((c) => c.id))
+      .eq('ab_test', true);
+    const testByCampaign = new Map((tests || []).map((row) => [row.id, row]));
+    const chooseCreative = async (campaignId: string) => {
+      const options = creativesByCampaign.get(campaignId)!;
+      const test = testByCampaign.get(campaignId);
+      if (!test || options.length < 2) return options[Math.floor(Math.random() * options.length)];
+      const winner = options.find((option) => option.id === test.ab_winner_id);
+      if (winner) return winner;
+      if (!test.ab_started_at) {
+        await supabase.from('ad_campaigns').update({ ab_started_at: new Date().toISOString() })
+          .eq('id', campaignId).is('ab_started_at', null);
+      } else if (Date.now() - Date.parse(test.ab_started_at) >= AB_TEST_MS) {
+        const pair = abPair(options);
+        const { data: stats } = await supabase.from('ad_daily_stats')
+          .select('creative_id, impressions, clicks')
+          .in('creative_id', pair.map((option) => option.id))
+          .gte('day', test.ab_started_at.slice(0, 10));
+        const won = abWinner(pair, stats || []);
+        if (won) {
+          await supabase.from('ad_campaigns').update({ ab_winner_id: won }).eq('id', campaignId).is('ab_winner_id', null);
+          return pair.find((option) => option.id === won)!;
+        }
+      }
+      return abVersion(options, viewerKey);
+    };
+
     const price = impressionPriceUsd(viewerTier);
     const share = wallet ? Math.round(price * shareBps) / 10000 : 0; // bps → usd, 6dp-safe
     const exp = Math.floor(Date.now() / 1000) + ttlSeconds;
 
     const ads = await Promise.all(picked.map(async (c) => {
-      const options = creativesByCampaign.get(c.id)!;
-      const creative = options[Math.floor(Math.random() * options.length)];
+      const creative = await chooseCreative(c.id);
       const serveId = crypto.randomUUID();
       const token = await signServeToken({
         sid: serveId,
