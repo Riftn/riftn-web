@@ -75,6 +75,9 @@ export type Database = {
       }
       ad_campaigns: {
         Row: {
+          ab_started_at: string | null
+          ab_test: boolean
+          ab_winner_id: string | null
           approved_at: string | null
           created_at: string
           cta_url: string | null
@@ -95,6 +98,9 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          ab_started_at?: string | null
+          ab_test?: boolean
+          ab_winner_id?: string | null
           approved_at?: string | null
           created_at?: string
           cta_url?: string | null
@@ -114,6 +120,9 @@ export type Database = {
           wallet_address: string
         }
         Update: {
+          ab_started_at?: string | null
+          ab_test?: boolean
+          ab_winner_id?: string | null
           approved_at?: string | null
           created_at?: string
           cta_url?: string | null
@@ -12601,6 +12610,10 @@ export type Database = {
       release_translation_work: {
         Args: { p_key: string; p_token: string }
         Returns: undefined
+      }
+      remind_request_options: {
+        Args: Record<PropertyKey, never>
+        Returns: number
       }
       replace_user_wallet: {
         Args: {
