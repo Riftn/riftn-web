@@ -144,7 +144,10 @@ import { ReportModal } from '@/components/app/modals/ReportModal';
 import { CommentLikersDrawer } from './CommentLikersDrawer';
 import { FullscreenImageViewerLazy } from './FullscreenImageViewerLazy';
 import { toast } from 'sonner';
-import { createVoiceRecorder, voiceRecordingBlob, VOICE_RECORDING_SECONDS } from '@/lib/voice-recording';
+import { createVoiceRecorder, voiceRecordingBlob } from '@/lib/voice-recording';
+import { formatVoiceClock, voiceReplyMaxBytes } from '@/lib/voice-reply-limit';
+import { useVoiceReplyLimit } from '@/hooks/use-voice-reply-limit';
+import { useScreenAwake } from '@/hooks/use-screen-awake';
 import { emitCommentsDeleted } from '@/lib/comment-count-events';
 import { deliverReply, replyIdOf, useReplyDelivery } from '@/lib/reply-delivery';
 import { useCommentCount } from '@/lib/comment-count-store';
@@ -1635,7 +1638,7 @@ function CommentsSectionForAccount({ tokenId, onClose, initialTab, onSelectionCh
   }, () => onScreen(inputRef.current));
   // A reply, or anything typed, keeps the open layout too: a reply used to
   // stay in the one-line well with five buttons squeezed beside the text.
-  const composerExpanded = isInputExpanded || !!replyTo || newComment.length > 0;
+  const composerExpanded = isInputExpanded || !!replyTo || !!voiceNote || newComment.length > 0;
   const mention = useMention({
     inputRef,
     onMentionInsert: (_user, newText) => setNewComment(newText),
@@ -1703,7 +1706,12 @@ function CommentsSectionForAccount({ tokenId, onClose, initialTab, onSelectionCh
   }, [hasUnsentContent, onDirtyChange]);
   useEffect(() => () => onDirtyChange?.(false), [onDirtyChange]);
 
-  const MAX_VOICE_DURATION = VOICE_RECORDING_SECONDS;
+  // By badge: 30 seconds with none, 5 minutes for the top one. The running
+  // timer reads the ref, so a limit that lands mid-take still counts.
+  const maxVoiceDuration = useVoiceReplyLimit(isAuthenticated && (isInputExpanded || !!replyTo || isRecording), walletAddress);
+  const maxVoiceDurationRef = useRef(maxVoiceDuration);
+  maxVoiceDurationRef.current = maxVoiceDuration;
+  useScreenAwake(isRecording);
 
   /**
    * Every comment tip on this post, in one query, plus the five best-tipped
@@ -2228,14 +2236,14 @@ function CommentsSectionForAccount({ tokenId, onClose, initialTab, onSelectionCh
       setRecordingTime(0);
       recordingTimeRef.current = 0;
 
+      // Off the clock, not a tick count: a background tab slows its timers.
+      const startedAt = Date.now();
       timerRef.current = setInterval(() => {
-        recordingTimeRef.current += 1;
+        const elapsed = Math.floor((Date.now() - startedAt) / 1000);
+        recordingTimeRef.current = Math.min(elapsed, maxVoiceDurationRef.current);
         setRecordingTime(recordingTimeRef.current);
-        
-        if (recordingTimeRef.current >= MAX_VOICE_DURATION) {
-          stopRecording();
-        }
-      }, 1000);
+        if (elapsed >= maxVoiceDurationRef.current) stopRecording();
+      }, 250);
     } catch (err) {
       mediaRecorderRef.current?.stream.getTracks().forEach(track => track.stop());
       console.error('Failed to start recording:', err);
@@ -2960,8 +2968,9 @@ function CommentsSectionForAccount({ tokenId, onClose, initialTab, onSelectionCh
         // Voice note comment via /api/comment_audio
         const audioBlob = await fetch(voiceNote.url).then(r => r.blob());
         // A refused upload keeps its original attachment available for Retry.
-        if (audioBlob.size > 2 * 1024 * 1024) {
-          throw new Error(t('comments.voiceNoteTooLarge'));
+        const maxVoiceBytes = voiceReplyMaxBytes(maxVoiceDurationRef.current);
+        if (audioBlob.size > maxVoiceBytes) {
+          throw new Error(t('comments.attachTooLarge', { defaultValue: 'That file is over the {{size}} MB limit.', size: Math.round(maxVoiceBytes / 1024 / 1024) }));
         }
         return await addVoiceComment({
           tokenId: parseInt(tokenId, 10),
@@ -3206,7 +3215,7 @@ function CommentsSectionForAccount({ tokenId, onClose, initialTab, onSelectionCh
       data-comment-reply-tag
       className={cn(
         "flex items-center gap-1.5 min-w-0",
-        isRecording ? "mb-2 px-1" : "col-span-2 row-start-1 pt-2",
+        isRecording ? "pt-2" : "col-span-2 row-start-1 pt-2",
         !isRecording && !isMobile && "ps-2"
       )}
     >
@@ -3737,24 +3746,6 @@ function CommentsSectionForAccount({ tokenId, onClose, initialTab, onSelectionCh
               <p className="text-xs text-zinc-300">{t('conversation.commonGround.banner')}</p>
             </div>
           )}
-          {/* The recorder replaces the field, so the target shows above it. */}
-          {isRecording && replyTag}
-
-          {/* Voice note review: hear it back, scrub it, or bin it before posting. */}
-          {voiceNote && (
-            <div data-voice-review className="mb-3 flex items-center gap-1.5 w-full md:max-w-[380px]">
-              <button
-                type="button"
-                onClick={removeVoiceNote}
-                aria-label={t('comments.remove')}
-                className="shrink-0 w-8 h-8 rounded-[10px] border border-white/10 bg-white/[0.08] text-white/70 hover:text-white flex items-center justify-center transition-colors"
-              >
-                <Trash2 className="w-3.5 h-3.5" />
-              </button>
-              <VoiceStripPlayer src={voiceNote.url} duration={voiceNote.duration} className="flex-1 max-w-none" />
-            </div>
-          )}
-
           {/* Attachment preview: photo, clip or audio file */}
           {commentImagePreview && commentAttachKind === 'audio' && (
             <div data-attach-preview="audio" className="mb-3 flex items-center gap-1.5 w-full md:max-w-[380px]">
@@ -3863,9 +3854,18 @@ function CommentsSectionForAccount({ tokenId, onClose, initialTab, onSelectionCh
             />
             {isRecording ? (
               /* Recording: live bars of what you're saying, bin or stop. */
-              <div data-comment-recording className="flex-1 flex items-center gap-2 rounded-xl border border-white/[0.08] bg-white/[0.08] pl-3 pr-1 h-11 min-w-0">
+              <div
+                data-comment-field
+                data-glass-stack
+                data-war-cut="sm"
+                className={cn("w-full min-w-0 border rounded-xl pl-3 pr-1.5", isMobile ? "bg-zinc-800/80 border-zinc-700" : "bg-white/[0.08] border-white/[0.12]")}
+              >
+              {/* The recorder takes the field's place in the same box, so the
+                  target stays its first line. */}
+              {replyTag}
+              <div data-comment-recording className="flex items-center gap-2 h-11 min-w-0 rounded-lg">
                 <div data-live-pulse className="shrink-0 w-2 h-2 bg-red-500 rounded-full animate-pulse" />
-                <span className="shrink-0 text-[11px] font-mono tabular-nums text-red-400">{`0:${String(recordingTime).padStart(2, '0')}`}</span>
+                <span className="shrink-0 text-[11px] font-mono tabular-nums text-red-400">{formatVoiceClock(recordingTime)}<span className="text-zinc-400">{` / ${formatVoiceClock(maxVoiceDuration)}`}</span></span>
                 <LiveMicBars stream={recordingStream} className="flex-1" />
                 <button
                   type="button"
@@ -3879,10 +3879,12 @@ function CommentsSectionForAccount({ tokenId, onClose, initialTab, onSelectionCh
                   type="button"
                   onClick={stopRecording}
                   aria-label={t('comments.stopRecording')}
+                  data-keep-white
                   className="shrink-0 w-8 h-8 rounded-[10px] bg-white text-black flex items-center justify-center"
                 >
                   <Square className="w-3 h-3 fill-current" />
                 </button>
+              </div>
               </div>
             ) : (
             <div
@@ -3906,6 +3908,20 @@ function CommentsSectionForAccount({ tokenId, onClose, initialTab, onSelectionCh
                   composerExpanded ? "min-h-0" : "min-h-0 h-10"
                 )}>
                 {replyTag}
+                {/* Voice note review: hear it back, scrub it, or bin it before posting. */}
+                {voiceNote && (
+                  <div data-voice-review className={cn("col-span-2 row-start-2 flex items-center gap-1.5 min-w-0 pt-2", !isMobile && "ps-2")}>
+                    <button
+                      type="button"
+                      onClick={removeVoiceNote}
+                      aria-label={t('comments.remove')}
+                      className="shrink-0 w-8 h-8 rounded-[10px] border border-white/10 bg-white/[0.08] text-white/70 hover:text-white flex items-center justify-center transition-colors"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                    <VoiceStripPlayer src={voiceNote.url} duration={voiceNote.duration} className="flex-1 min-w-0 max-w-[420px]" />
+                  </div>
+                )}
                 <textarea
                   ref={inputRef}
                   data-vaul-no-drag
@@ -3936,7 +3952,7 @@ function CommentsSectionForAccount({ tokenId, onClose, initialTab, onSelectionCh
                   className={cn(
                     "bg-transparent text-white text-sm resize-none focus:outline-none placeholder:text-zinc-500 w-full min-w-0",
                     composerExpanded
-                      ? cn("col-span-2 shrink-0 pb-1 pr-1 leading-5", replyTo ? "row-start-2 pt-1" : "row-start-1 pt-2.5", isMobile ? "max-h-[114px] text-[15px] transition-[height] duration-200 ease-out" : cn("ps-2 max-h-[180px]", replyTo ? "min-h-[28px]" : "min-h-[44px]"))
+                      ? cn("col-span-2 shrink-0 pb-1 pr-1 leading-5", "row-start-3", replyTo || voiceNote ? "pt-1" : "pt-2.5", isMobile ? "max-h-[114px] text-[15px] transition-[height] duration-200 ease-out" : cn("ps-2 max-h-[180px]", replyTo ? "min-h-[28px]" : "min-h-[44px]"))
                       : "flex-1 self-center h-5 min-h-5 py-0 leading-5 overflow-hidden whitespace-nowrap text-ellipsis pr-0"
                   )}
                   rows={1}
@@ -3985,7 +4001,7 @@ function CommentsSectionForAccount({ tokenId, onClose, initialTab, onSelectionCh
                 <div className={cn(
                   "flex items-center gap-1.5",
                   composerExpanded
-                    ? cn("col-start-1 min-w-0 shrink-0 justify-start pt-1", replyTo ? "row-start-3" : "row-start-2", isMobile && "animate-in fade-in-0 slide-in-from-top-1 duration-200")
+                    ? cn("col-start-1 min-w-0 shrink-0 justify-start pt-1", "row-start-4", isMobile && "animate-in fade-in-0 slide-in-from-top-1 duration-200")
                     : "shrink-0 ml-1.5"
                 )}>
                   {isMobile ? (
@@ -4098,11 +4114,11 @@ function CommentsSectionForAccount({ tokenId, onClose, initialTab, onSelectionCh
                       </div>
                     </DrawerContent>
                   </Drawer>
-                  {!voiceNote && (!isMobile || !newComment.trim()) && (
+                  {!voiceNote && (!isMobile || !dropReplyMention(newComment, replyTo?.username).trim()) && (
                     <button
                       onClick={startRecording}
                       data-comment-tool="mic"
-                      className={cn("flex-shrink-0 flex items-center justify-center text-zinc-400 hover:text-red-400 transition-colors", isMobile ? "w-9 h-9 rounded-[10px]" : "w-8 h-8 rounded-lg hover:bg-white/[0.06]")}
+                      className={cn("flex-shrink-0 flex items-center justify-center text-zinc-400 hover:text-white transition-colors", isMobile ? "w-9 h-9 rounded-[10px]" : "w-8 h-8 rounded-lg hover:bg-white/[0.06]")}
                       aria-label={t('comments.recordVoiceNote')}
                     >
                       <Mic className={isMobile ? "w-5 h-5" : "w-4 h-4"} />
@@ -4139,7 +4155,7 @@ function CommentsSectionForAccount({ tokenId, onClose, initialTab, onSelectionCh
                     </button>
                   </FadeSlot>
                 </div>
-                <div data-comment-actions className={cn("shrink-0 flex items-center", composerExpanded ? cn("col-start-2 flex-row gap-1.5 pt-1", replyTo ? "row-start-3" : "row-start-2", isMobile && "animate-in fade-in-0 slide-in-from-top-1 duration-200") : "ml-1.5")}>
+                <div data-comment-actions className={cn("shrink-0 flex items-center", composerExpanded ? cn("col-start-2 flex-row gap-1.5 pt-1", "row-start-4", isMobile && "animate-in fade-in-0 slide-in-from-top-1 duration-200") : "ml-1.5")}>
                   <FadeSlot show={isMobile && composerExpanded} gap={0} gapSide="right">
                     <button
                       type="button"

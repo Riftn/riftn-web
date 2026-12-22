@@ -127,7 +127,7 @@ import { cn } from '@/lib/utils';
 import type { ShortVideo } from '@/types/feed.types';
 import { useQueryClient } from '@tanstack/react-query';
 import { useKidsModeLock } from '@/hooks/use-kids-mode';
-import { asViewerSlide, isVideoSlide, matureVideoForReveal } from '@/lib/short-video';
+import { asViewerSlide, isVideoSlide, matureSlideForReveal } from '@/lib/short-video';
 import { VideoSlide } from './VideoSlide';
 import { tagVideoTime } from '@/lib/video-time-tag';
 import { RailBars } from './PhotoBars';
@@ -504,7 +504,7 @@ export function ShortsViewer({ dedicatedShorts, onBrowse, scrollerHeader, onFeed
   const [revealed, setRevealed] = useState<ShortVideo | null>(null);
   useEffect(() => { if (kidsMode) setRevealed(null); }, [kidsMode]);
   const shorts = useMemo(() => entries.map(entry => {
-    if (!kidsMode && entry === revealed) return matureVideoForReveal(entry) ?? asViewerSlide(entry);
+    if (!kidsMode && entry === revealed) return matureSlideForReveal(entry) ?? asViewerSlide(entry);
     return asViewerSlide(entry);
   }), [entries, kidsMode, revealed]);
   const { t: _copy } = _useCopy();
@@ -2149,6 +2149,11 @@ export function ShortsViewer({ dedicatedShorts, onBrowse, scrollerHeader, onFeed
   const phoneControl = phonePlayer
     ? PHONE_VIEWER_CONTROL
     : VIEWER_CONTROL;
+  /** Play or pause a slide's song; a muted one comes on instead of pausing. */
+  const toggleSong = () => {
+    if (speakerSilent) handleSpeakerClick();
+    if (!speakerSilent || isPaused) togglePlayPause();
+  };
   const actionRail = (inInfo: boolean, desktop = false) => (
     <div
       data-shorts-actions
@@ -2290,16 +2295,12 @@ export function ShortsViewer({ dedicatedShorts, onBrowse, scrollerHeader, onFeed
         {immersiveReel && !desktop ? <Eye /> : <Info />}
         {immersiveReel && <span>{formatCount(Number(currentShort.views) || 0)}</span>}
       </button>}
-      {theme === 'scroller' && !!currentShort.soundtrackUrl && !!currentShort.imageUrls?.length && (
+      {theme === 'scroller' && !!currentShort.soundtrackUrl && !!currentShort.imageUrls?.length && !currentShort.audioPost && (
         <div className="order-last">
           <button type="button" className="grid h-11 w-11 place-items-center"
             aria-label={speakerSilent || isPaused ? t('audioPost.play') : t('audioPost.pause')}
             aria-pressed={!speakerSilent && !isPaused}
-            onClick={event => {
-              event.stopPropagation();
-              if (speakerSilent) handleSpeakerClick();
-              if (!speakerSilent || isPaused) togglePlayPause();
-            }}>
+            onClick={event => { event.stopPropagation(); toggleSong(); }}>
             <RailBars key={currentShort.id} player={activePlayer} enabled={!speakerSilent && !isPaused} />
           </button>
         </div>
@@ -2743,6 +2744,7 @@ export function ShortsViewer({ dedicatedShorts, onBrowse, scrollerHeader, onFeed
                       feedMenuEnabled={!!onFeedMenu && !isFullscreen}
                       sideGestures={isMobile && (!onFeedMenu || isFullscreen)}
                       onHoldChange={handleHoldChange}
+                      onAudioToggle={isActive ? toggleSong : undefined}
                       onSeekStart={beginTimelineSeek}
                       onSeekEnd={endTimelineSeek}
                       onTimeTag={isActive ? (seconds: number) => {

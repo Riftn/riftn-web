@@ -11878,6 +11878,8 @@
     "unlike": "Unlike"
   },
   "audioPost": {
+    "back15": "Back 15 seconds",
+    "forward15": "Forward 15 seconds",
     "popOut": "Pop out — keep listening while you browse",
     "closeCornerPlayer": "Close the corner player",
     "cornerPlayer": "Audio post playback",

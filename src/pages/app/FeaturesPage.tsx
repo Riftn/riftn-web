@@ -1673,7 +1673,7 @@ function BuildBoard() {
               />
             )}
             <div className="relative min-w-0 flex-1">
-              <div ref={setFilterLayerRef} className="relative" style={{ overflowX: 'clip', overflowClipMargin: '8px' }}>
+              <div ref={setFilterLayerRef} data-build-chips className="relative" style={{ overflowX: 'clip', overflowClipMargin: '8px' }}>
                 {!immersive && !showNotFeasible && <GlassIndicator rect={featuresSortRect} borderRadius="0.5rem" />}
                 {!immersive && <GlassIndicator rect={featuresCatRect} borderRadius="0.5rem" />}
                 <div

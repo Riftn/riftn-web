@@ -154,21 +154,6 @@ html[data-theme='immersive'] [data-home-feed-body] [data-story-shelf] { margin-t
       margin-top: 12px;
       box-shadow: 0 -7px 0 -6px #444;
     }
-    /* Legacy utilities otherwise stack the avatar, identity and actions. */
-    html[data-theme='immersive'] [data-media-profile] [data-profile-cover] {
-      max-height: 164px !important;
-      aspect-ratio: 7 / 1 !important;
-    }
-    html[data-theme='immersive'] [data-media-profile] [data-channel-info] {
-      --im-face: 96px;
-      display: grid !important;
-      align-items: center;
-      padding-block: 14px 4px !important;
-      gap: 8px 18px;
-    }
-    html[data-theme='immersive'] [data-media-profile] [data-channel-controls] { display: contents !important; }
-    html[data-theme='immersive'] [data-media-profile] [data-profile-body] { min-width: 0; }
-    html[data-theme='immersive'] [data-media-profile] [data-profile-counts] { margin-top: 6px; }
     html[data-theme='immersive'] [data-channel-tabs] {
       max-width: 100%;
       overscroll-behavior-inline: contain;

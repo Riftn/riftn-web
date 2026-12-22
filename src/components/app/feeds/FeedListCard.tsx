@@ -17,6 +17,7 @@ import { useTranslation } from 'react-i18next';
 import { EllipsisVertical, Lock } from 'lucide-react';
 import Music from '@/components/ui/cut-icons/music';
 import ImagesIcon from '@/components/ui/cut-icons/images';
+import { BadgeIcon } from '@/components/app/BadgeIcon';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { cdnImage, deviceWidth } from '@/lib/media-url';
 import { formatCount } from '@/lib/format-count';
@@ -47,6 +48,7 @@ interface Face {
   channel: string;
   handle?: string;
   avatar?: string;
+  badgeBalance?: number;
   views: number;
   age: string;
   duration?: string;
@@ -92,6 +94,7 @@ function faceOf(entry: FeedListEntry, fallbackTitle: string): Face {
       channel: v.channel,
       handle: v.creatorUsername,
       avatar: v.channelAvatar,
+      badgeBalance: v.creatorBadgeBalance,
       views: parseFormattedCount(v.views),
       age: v.createdAt ? formatTimeAgo(v.createdAt) : v.uploadedAgo,
       duration: live || !v.durationSeconds ? undefined : v.duration,
@@ -112,6 +115,7 @@ function faceOf(entry: FeedListEntry, fallbackTitle: string): Face {
       channel: p.username,
       handle: p.creatorUsername,
       avatar: p.avatar,
+      badgeBalance: p.creatorBadgeBalance,
       views: parseFormattedCount(p.views),
       age: p.createdAt ? formatTimeAgo(p.createdAt) : p.timeAgo,
       photos: photos > 1 ? photos : undefined,
@@ -130,6 +134,7 @@ function faceOf(entry: FeedListEntry, fallbackTitle: string): Face {
     channel: p.author?.name,
     handle: p.author?.handle,
     avatar: p.author?.avatarSeed,
+    badgeBalance: p.author?.badgeBalance,
     views: parseFormattedCount(p.views),
     age: formatTimeAgo(p.createdAt),
     menu: () => textPostMenuTarget(p),
@@ -241,9 +246,14 @@ function ListCard({ entry, eager = false, immersive, mature }: ListProps & { imm
         {immersive ? (
           <div className="fvl-words">
             <Link to={face.href} state={{ fromFeed: true, ...(face.live && { liveRoom: true }) }} onClick={() => warmPostData(face.id)} className="fvl-title">{face.title}</Link>
-            {face.handle
-              ? <Link className="fvl-channel" to={profilePath(face.handle)}>{face.channel}</Link>
-              : <span className="fvl-channel">{face.channel}</span>}
+            <span className="fvl-byline">
+              {face.handle
+                ? <Link className="fvl-channel" to={profilePath(face.handle)}>{face.channel}</Link>
+                : <span className="fvl-channel">{face.channel}</span>}
+              <span className="fvl-badge">
+                <BadgeIcon badgeBalance={face.badgeBalance} username={face.handle || face.channel} />
+              </span>
+            </span>
             <span className="fvl-meta">{meta}</span>
           </div>
         ) : <button type="button" className="fvl-words" onClick={open}>

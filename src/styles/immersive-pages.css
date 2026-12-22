@@ -186,7 +186,7 @@
     }
     [data-im-settings] [data-setting-anchor] { scroll-margin-top: 164px; }
 
-    /* Channels keep the artwork, but move identity and actions off the cover. */
+    /* Channels: the banner and identity live in immersive-profile.css. */
     [data-immersive-page] [data-profile-pull-body] {
       padding: 12px 0 0 !important;
     }
@@ -197,50 +197,7 @@
       box-shadow: none !important;
       border-radius: 0 !important;
     }
-    [data-immersive-page] [data-profile-cover] {
-      aspect-ratio: 6 / 1 !important;
-      height: auto !important;
-      min-height: 118px;
-      max-height: 240px;
-      border-radius: 16px !important;
-      overflow: hidden;
-    }
     [data-immersive-page] [data-profile-cover-blur] { display: none !important; }
-    [data-immersive-page] [data-channel-info] {
-      --im-face: clamp(100px, 9vw, 144px);
-      display: grid;
-      grid-template-columns: var(--im-face) minmax(0, 1fr) auto;
-      gap: 10px 24px;
-      align-items: start;
-      padding: 24px 0 4px !important;
-    }
-    [data-immersive-page] [data-channel-controls] { display: contents; }
-    [data-immersive-page] [data-profile-avatar] {
-      grid-area: 1 / 1;
-      --profile-avatar-size: var(--im-face) !important;
-      --profile-avatar-radius: 50% !important;
-    }
-    [data-immersive-page] [data-channel-controls] + div {
-      grid-area: 1 / 2;
-      min-width: 0;
-    }
-    [data-immersive-page] [data-profile-actions] {
-      grid-area: 1 / 3;
-      margin: 6px 0 0 !important;
-    }
-    [data-immersive-page] [data-profile-actions] button {
-      border-radius: 24px !important;
-    }
-    [data-immersive-page] [data-profile-identity] {
-      font-size: clamp(26px, 2.3vw, 36px) !important;
-      letter-spacing: -.04em;
-      line-height: 1.15 !important;
-    }
-    [data-immersive-page] [data-channel-info] p {
-      font-size: 14px !important;
-      line-height: 1.5 !important;
-      margin-top: 6px !important;
-    }
     [data-immersive-page] [data-profile-joined-row] { color: var(--im-muted) !important; }
     [data-immersive-page] [data-profile-tabs] {
       margin-inline: 0 !important;
@@ -254,16 +211,10 @@
       width: auto !important;
       flex: none !important;
       padding: 0 14px !important;
-      color: white !important;
+      color: var(--ip-ink) !important;
       opacity: 1 !important;
       background: transparent !important;
       border-radius: 0 !important;
-      border-bottom: 2px solid transparent !important;
-    }
-    [data-immersive-page] [data-profile-tabs] [data-feed-tab-btn]:hover { color: white !important; }
-    [data-immersive-page] [data-profile-tabs] [aria-pressed="true"] {
-      color: white !important;
-      border-bottom-color: white !important;
     }
     [data-immersive-page] [data-profile-tabs] [data-tab-glyph] { display: none !important; }
 
@@ -318,9 +269,5 @@
       font-size: 24px !important;
       letter-spacing: -.03em;
     }
-  }
-  @media (min-width: 1024px) and (max-width: 1279px) {
-    [data-immersive-page] [data-channel-info] { grid-template-columns: var(--im-face) minmax(0, 1fr); }
-    [data-immersive-page] [data-profile-actions] { grid-area: 2 / 2; }
   }
 }

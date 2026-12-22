@@ -89,7 +89,7 @@ it('takes a queued-board reader to the existing request field on every tap', () 
 });
 
 it.each([
-  ['scroller', true, '/app/explore'],
+  ['scroller', true, '/app/notifications'],
   ['immersive', true, '/shorts'],
   ['immersive', false, '/app/explore'],
 ] as const)('uses the %s primary destinations with Shorts enabled = %s', (theme, enabled, second) => {

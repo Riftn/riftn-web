@@ -57,7 +57,9 @@ import type { Comment } from '@/lib/comment-mapper';
 import type { CommentLikersResponse } from '@/lib/api/dehub';
 import { CommentPhotoEditor, EditPhotoBadge, useEditPhotoLabel, type CommentPhotoEdit, type CommentPhotoSource } from './CommentPhotoEditor';
 import { COMMENT_ATTACH_ACCEPT, COMMENT_ATTACH_LIMITS, commentAttachmentKind, dragHasFiles, firstAttachableFile } from '@/lib/comment-attachments';
-import { createVoiceRecorder, voiceRecordingBlob, voiceRecordingFile, VOICE_RECORDING_SECONDS } from '@/lib/voice-recording';
+import { createVoiceRecorder, voiceRecordingBlob, voiceRecordingFile } from '@/lib/voice-recording';
+import { useVoiceReplyLimit } from '@/hooks/use-voice-reply-limit';
+import { useScreenAwake } from '@/hooks/use-screen-awake';
 import { writeUpTake } from '@/lib/dictation-take';
 import {
   countThreadComments,
@@ -271,7 +273,9 @@ export function ThreadedComments<C extends ThreadedComment>({
   const [recording, setRecording] = useState(false);
   const [transcribing, setTranscribing] = useState(false);
   const [recordSeconds, setRecordSeconds] = useState(0);
-  const recordLimit = dictate ? DICTATION_SECONDS : VOICE_RECORDING_SECONDS;
+  const voiceLimit = useVoiceReplyLimit(isAuthenticated && recording && !dictate, walletAddress);
+  const recordLimit = dictate ? DICTATION_SECONDS : voiceLimit;
+  useScreenAwake(recording);
   const [dragOver, setDragOver] = useState(false);
   const recordSecondsRef = useRef(0);
   recordSecondsRef.current = recordSeconds;

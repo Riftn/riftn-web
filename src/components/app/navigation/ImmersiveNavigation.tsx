@@ -118,7 +118,7 @@ function Guide({ storage, onCreate, onSignOut, unread, messages }: Props & { sto
   }
   function link(item: NavItem, rail = false) {
     const count = item.label === 'Messages' ? messages : item.label === 'Notifications' ? unread : 0;
-    return <Link key={item.path} to={item.path} title={label(item)} aria-label={label(item)}
+    return <Link key={item.path} to={item.path} aria-label={label(item)}
       aria-current={rail && active === item ? 'page' : undefined}
       onClick={event => {
         if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
@@ -145,7 +145,7 @@ function Guide({ storage, onCreate, onSignOut, unread, messages }: Props & { sto
       account={isAuthenticated && !kids ? { name: displayName, avatar, unread, messages } : undefined} />
     <nav ref={menu} data-im-guide data-compact={collapsed || undefined} aria-label={t('sidebar.searchMenu')}>
       {(kids ? filterNavItems(NAV_ITEMS, '', t, allowed) : pinned).map(item => link(item, true))}
-      {!kids && <button type="button" onClick={() => dialog.current?.showModal()} title={t('sidebar.searchMenu')} aria-label={t('sidebar.searchMenu')}>
+      {!kids && <button type="button" onClick={() => dialog.current?.showModal()} aria-label={t('sidebar.searchMenu')}>
         <LayoutGrid size={21} /><span>{t('sidebar.searchMenu')}</span>
       </button>}
     </nav>

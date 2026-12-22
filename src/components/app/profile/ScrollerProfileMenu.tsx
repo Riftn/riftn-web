@@ -35,6 +35,17 @@ export function ScrollerProfileMenu() {
   );
 }
 
+/** The same menu, opened by the logo on Home. */
+export function ScrollerLogoMenu({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
+  return (
+    <Sheet open={open} onOpenChange={onOpenChange}>
+      <OverlayContentPresent.Consumer>
+        {present => present ? <DrawerRows close={() => onOpenChange(false)} /> : null}
+      </OverlayContentPresent.Consumer>
+    </Sheet>
+  );
+}
+
 export function DrawerRows({ close, menu = false, children }: {
   close: () => void;
   /** Opened from the desktop menu: slides out beside it instead of from the right. */

@@ -17,7 +17,7 @@ import { lazy, memo, Suspense, useCallback, useLayoutEffect, useMemo, useRef, us
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { ExternalLink, EyeOff, Languages, Loader2, Lock, RotateCcw } from 'lucide-react';
-import { matureVideoForReveal } from '@/lib/short-video';
+import { matureSlideForReveal } from '@/lib/short-video';
 import { useKidsModeLock } from '@/hooks/use-kids-mode';
 import type { ShortVideo } from '@/types/feed.types';
 import { PostBgLayer, postBgHostProps } from '@/components/app/profile/PostBackground';
@@ -369,7 +369,7 @@ function RestrictedSlide({ short, onReveal }: { short: ShortVideo; onReveal?: ()
   const navigate = useNavigate();
   const mature = short.reelPost?.kind === 'mature';
   const kidsMode = useKidsModeLock();
-  const reveal = mature && matureVideoForReveal(short) ? onReveal : undefined;
+  const reveal = mature && matureSlideForReveal(short) ? onReveal : undefined;
   const cover = short.reelPost?.cover;
   const StatusIcon = mature ? EyeOff : Lock;
   return (
@@ -378,7 +378,7 @@ function RestrictedSlide({ short, onReveal }: { short: ShortVideo; onReveal?: ()
       <div className="relative flex flex-col items-center gap-3 px-8 text-center">
         <span className={cn(VIEWER_CONTROL, 'h-14 w-14 rounded-2xl')}><StatusIcon className="h-6 w-6" /></span>
         <p className="text-base font-semibold">{mature ? t('copy.9b8b53102e77', 'Mature content') : t('profile.lockedPost', 'Locked post')}</p>
-        {mature && <p>{t('copy.5ca2fd8dd3f8', 'The creator marked this post as adult or graphic.')}</p>}
+        {mature && <p className="line-clamp-4">{short.spoilerText?.trim() || t('copy.5ca2fd8dd3f8', 'The creator marked this post as adult or graphic.')}</p>}
         {(!mature || !kidsMode) && <button
           type="button"
           onClick={(event) => {

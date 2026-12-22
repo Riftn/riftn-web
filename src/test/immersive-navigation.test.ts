@@ -63,6 +63,8 @@ describe('Immersive desktop paths', () => {
     const guide = source('components/app/navigation/ImmersiveNavigation.tsx');
     expect(guide).not.toContain('useSidebarCollapse');
     expect(guide).not.toContain('useNavOrderEditor');
+    // Every row prints its label, open or collapsed, so a hover label only repeats it.
+    expect(guide).not.toContain('title=');
     expect(guide).toContain('filterNavItems(');
     expect(guide).toContain('immersive.desktop.pins.');
     expect(source('components/app/navigation/ImmersiveHeader.tsx')).not.toContain('to="/app/messages"');

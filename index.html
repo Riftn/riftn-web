@@ -1088,11 +1088,11 @@
       .ssk-head { position: absolute; z-index: 2; top: calc(env(safe-area-inset-top, 0px) + 6px); left: 50%; transform: translateX(-50%); width: min(100%, 500px); height: 44px; padding: 0 12px; display: grid; grid-template-columns: 1fr auto auto 1fr; align-items: center; gap: clamp(8px, 3.5vw, 24px); }
       .ssk-head i:nth-child(1) { width: 24px; height: 30px; margin-inline-start: 16px; }
       .ssk-head i:nth-child(2), .ssk-head i:nth-child(3) { width: 64px; height: 13px; }
-      .ssk-head i:nth-child(3) { box-shadow: 0 13px 0 -10px var(--scroller-color, #c1ff39); }
+      .ssk-head i:nth-child(3) { box-shadow: 0 13px 0 -10px var(--scroller-color, #fff); }
       .ssk-head i:nth-child(4) { width: 22px; height: 22px; border-radius: 50%; justify-self: end; margin-inline-end: 11px; }
       .ssk-nav { position: absolute; inset: auto 0 0; height: calc(60px + env(safe-area-inset-bottom, 0px)); padding-bottom: env(safe-area-inset-bottom, 0px); border-top: 1px solid #ffffff14; display: flex; align-items: center; justify-content: space-around; }
       .ssk-nav i { width: 22px; height: 22px; }
-      .ssk-nav i:nth-child(3) { width: 46px; height: 36px; border-radius: 12px; background: var(--scroller-color, #c1ff39); }
+      .ssk-nav i:nth-child(3) { width: 46px; height: 36px; border-radius: 12px; background: var(--scroller-color, #fff); }
       .ssk-menu { display: none; }
       @media (prefers-reduced-motion: no-preference) {
         .ssk i { animation: bskel-pulse 2s ease-in-out infinite; }
@@ -1111,6 +1111,11 @@
         .ssk-menu i { height: 20px; width: 110px; margin: 12px 8px; }
         .ssk-menu i:first-child { width: 24px; height: 31px; margin: 6px 8px 8px; }
         .ssk-menu i:nth-child(2) { width: auto; height: 40px; border-radius: 22px; margin: 8px 0 14px; }
+      }
+      /* Scroller Light: wide screens have a white page around the slide. */
+      @media (min-width: 768px) {
+        html[data-system-tone="light"] .ssk { background: #fff; --ssk: #e9e9ec; }
+        html[data-system-tone="light"] .ssk-card { background: #f1f1f3; --ssk: #dedee3; }
       }
       @media (min-width: 768px) and (max-width: 1279px) {
         .ssk { --menu-width: 72px; --pager-width: 64px; }
