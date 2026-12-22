@@ -69,7 +69,7 @@ import { DmUndecryptableMessages } from './DmLockedState';
 import { useChatPrefs } from '@/hooks/use-chat-prefs';
 import { ChatBackgroundEditor, ChatBackgroundLayer } from '@/components/app/chat/ChatBackground';
 import { ChatBubbleColorDrawer } from '@/components/app/chat/ChatBubbleColorDrawer';
-import { chatBubbleVars, useChatBubbleColor } from '@/lib/chat-bubble-color';
+import { chatBubbleVars, openBubblePicker, useChatBubbleColor } from '@/lib/chat-bubble-color';
 import '@/styles/chat-bubble-look.css';
 import { DehubLinkEmbed } from '@/components/app/cards/DehubLinkEmbed';
 import { AssetRefCards, useAssetRefsInText } from '@/components/app/cards/AssetRefCards';
@@ -673,6 +673,7 @@ function revealDmMessage(container: HTMLElement | null, id: string) {
 
 const MessageBubble = memo(function MessageBubble({
   message,
+  chatId,
   isOwnMessage,
   highlightText,
   txConfirmed = false,
@@ -741,6 +742,8 @@ const MessageBubble = memo(function MessageBubble({
   onForward?: (message: DmMessage) => void;
   /** "Save message": puts this line in Saved messages. */
   onSaveMessage?: (message: DmMessage) => void;
+  /** This chat's id, for the bubble colour picker in your own messages' menu. */
+  chatId?: string;
   /** "Mark unread from here"": the chat shows unread from this line on. */
   onMarkUnread?: (message: DmMessage) => void;
   onReply?: (message: DmMessage) => void;
@@ -1173,6 +1176,10 @@ const MessageBubble = memo(function MessageBubble({
     if (downloadTarget && !playOnceNote) {
       menuActions.push({ key: 'download', icon: menuIcons.download, label: L.download, onSelect: () => void handleDownloadMedia() });
       holdActions.push({ key: 'download', icon: menuIcons.download, label: L.download, onSelect: () => void handleDownloadMedia() });
+    }
+    if (isOwnMessage && chatId) {
+      menuActions.push({ key: 'bubble-color', icon: menuIcons.bubble, label: tr('chatBubble.title'), onSelect: () => openBubblePicker(chatId) });
+      holdActions.push({ key: 'bubble-color', icon: menuIcons.bubble, label: tr('chatBubble.title'), onSelect: () => openBubblePicker(chatId) });
     }
     // Every line can be deleted for yourself; your own can also go for everyone.
     const canDeleteThis = !!onDelete;
@@ -3708,6 +3715,7 @@ export function DirectMessageChat({ conversation, onBack, fullscreen = false, in
       {unreadMarker}
       <MessageBubble
         message={message}
+        chatId={conversation.id}
         isOwnMessage={isOwnMessage}
         cozy={cozyPos}
         highlightText={searchLower}

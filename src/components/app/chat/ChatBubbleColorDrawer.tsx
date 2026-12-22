@@ -3,11 +3,13 @@ import { Check } from 'lucide-react';
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from '@/components/ui/drawer';
 import {
   ALL_CHATS_BUBBLE,
-  CHAT_BUBBLE_COLORS,
+  CHAT_BUBBLE_BASE,
+  CHAT_BUBBLE_LIGHT,
   CHAT_BUBBLE_HEX,
   bubbleInk,
   setChatBubbleColor,
   useOwnChatBubbleColor,
+  type ChatBubbleBase,
   type ChatBubbleColor,
 } from '@/lib/chat-bubble-color';
 
@@ -18,7 +20,7 @@ interface Props {
 }
 
 /**
- * Chat menu > Bubble colour: Default or one of six colours for your own
+ * Chat menu > Bubble colour: Default or one of six colours, each strong or light, for your own
  * bubbles in this chat. With ALL_CHATS_BUBBLE (Messages menu) it sets the
  * colour for every chat; a chat's own colour still wins.
  */
@@ -31,7 +33,7 @@ export function ChatBubbleColorDrawer({ chatId, open, onOpenChange }: Props) {
     setChatBubbleColor(chatId, color);
     onOpenChange(false);
   };
-  const names: Record<ChatBubbleColor, string> = {
+  const names: Record<ChatBubbleBase, string> = {
     violet: t('chatBubble.violet'),
     blue: t('chatBubble.blue'),
     teal: t('chatBubble.teal'),
@@ -41,8 +43,35 @@ export function ChatBubbleColorDrawer({ chatId, open, onOpenChange }: Props) {
   };
   const options: Array<{ id: ChatBubbleColor | null; label: string }> = [
     { id: null, label: all ? t('chatBubble.resetTheme') : t('chatBubble.default') },
-    ...CHAT_BUBBLE_COLORS.map((id) => ({ id, label: names[id] })),
+    ...CHAT_BUBBLE_BASE.map((id) => ({ id, label: names[id] })),
   ];
+  const light: typeof options = CHAT_BUBBLE_LIGHT.map((id) => ({ id, label: names[id.replace('-light', '') as ChatBubbleBase] }));
+  const swatch = ({ id, label }: (typeof options)[number], shade?: string) => {
+    const selected = current === id;
+    const hex = id ? CHAT_BUBBLE_HEX[id] : null;
+    return (
+      <button
+        key={id ?? 'default'}
+        type="button"
+        role="radio"
+        aria-checked={selected}
+        aria-label={shade ? `${label}, ${shade}` : label}
+        data-bubble-swatch={id ?? 'default'}
+        onClick={() => choose(id)}
+        className="flex min-h-[72px] flex-col items-center justify-center gap-1.5 rounded-xl px-1 py-2 text-xs text-white/80 [@media(hover:hover)]:hover:bg-white/[0.06]"
+      >
+        <span
+          className="flex h-9 w-9 items-center justify-center rounded-full"
+          style={hex
+            ? { background: hex, color: bubbleInk(hex) }
+            : { background: 'color-mix(in srgb, currentColor 8%, transparent)', boxShadow: 'inset 0 0 0 1px color-mix(in srgb, currentColor 30%, transparent)' }}
+        >
+          {selected && <Check className="h-4 w-4" aria-hidden />}
+        </span>
+        <span className="max-w-full truncate">{label}</span>
+      </button>
+    );
+  };
   return (
     <Drawer open={open} onOpenChange={onOpenChange}>
       <DrawerContent column glass data-chat-bubble-color className="px-4 pb-6">
@@ -50,32 +79,10 @@ export function ChatBubbleColorDrawer({ chatId, open, onOpenChange }: Props) {
           <DrawerTitle className="text-left text-lg text-white">{title}</DrawerTitle>
           <p className="text-left text-sm text-white/70">{all ? t('chatBubble.allHint') : t('chatBubble.onlyYou')}</p>
         </DrawerHeader>
-        <div role="radiogroup" aria-label={title} className="grid grid-cols-4 gap-2 sm:grid-cols-7">
-          {options.map(({ id, label }) => {
-            const selected = current === id;
-            const hex = id ? CHAT_BUBBLE_HEX[id] : null;
-            return (
-              <button
-                key={id ?? 'default'}
-                type="button"
-                role="radio"
-                aria-checked={selected}
-                data-bubble-swatch={id ?? 'default'}
-                onClick={() => choose(id)}
-                className="flex min-h-[72px] flex-col items-center justify-center gap-1.5 rounded-xl px-1 py-2 text-xs text-white/80 [@media(hover:hover)]:hover:bg-white/[0.06]"
-              >
-                <span
-                  className="flex h-9 w-9 items-center justify-center rounded-full"
-                  style={hex
-                    ? { background: hex, color: bubbleInk(hex) }
-                    : { background: 'rgb(255 255 255 / 0.08)', boxShadow: 'inset 0 0 0 1px rgb(255 255 255 / 0.24)', color: '#fff' }}
-                >
-                  {selected && <Check className="h-4 w-4" aria-hidden />}
-                </span>
-                <span className="max-w-full truncate">{label}</span>
-              </button>
-            );
-          })}
+        <div role="radiogroup" aria-label={title}>
+          <div className="grid grid-cols-4 gap-2 sm:grid-cols-7">{options.map((o) => swatch(o))}</div>
+          <p className="mb-1 mt-3 text-sm text-white/70">{t('chatBubble.light', { defaultValue: 'Light' })}</p>
+          <div className="grid grid-cols-4 gap-2 sm:grid-cols-7">{light.map((o) => swatch(o, t('chatBubble.light', { defaultValue: 'Light' })))}</div>
         </div>
       </DrawerContent>
     </Drawer>

@@ -40,7 +40,7 @@ import Check from "@/components/ui/cut-icons/check";
 import Trash2 from "@/components/ui/cut-icons/delete";
 import MicOff from "@/components/ui/cut-icons/mic-off";
 import Megaphone from "@/components/ui/cut-icons/advertising";
-import { communityKindOf } from "@/lib/community-kinds";
+import { communityKindOf, isPublicChatCommunity } from "@/lib/community-kinds";
 import { GroupCallButtons } from "@/components/app/chat/calls/GroupCallButtons";
 import Ban from "@/components/ui/cut-icons/blocked";
 
@@ -175,7 +175,7 @@ import { CommunityPinBar } from './CommunityPinBar';
 import { CommunityPinsPanel } from './CommunityPinsPanel';
 import { typingLine, useAnnounceTyping, useRoomTypers } from '@/lib/community-typing';
 import { BoldText, stripBold } from '@/lib/bold-markup';
-import { chatBubbleVars, useChatBubbleColor } from '@/lib/chat-bubble-color';
+import { chatBubbleVars, openBubblePicker, useChatBubbleColor } from '@/lib/chat-bubble-color';
 import '@/styles/chat-bubble-look.css';
 
 function ChatAvatar({ src, address, name }: { src?: string | null; address?: string; name: string }) {
@@ -1181,6 +1181,7 @@ export function CommunityChat({ communityId, community, membership, isMember, me
       label: _copy('msgMenu.markUnreadFromHere', { defaultValue: 'Mark unread from here' }),
       onSelect: () => markUnreadFrom(msg),
     });
+    if (mine) list.push({ key: 'bubble-color', icon: menuIcons.bubble, label: _copy('chatBubble.title', { defaultValue: 'Bubble colour' }), onSelect: () => openBubblePicker(roomChatId(communityId)) });
     if (isAuthenticated && isMember) list.push({ key: 'delete', divided: true, destructive: true, secondary: phone, icon: menuIcons.delete, label: t('communities.chat.delete', { defaultValue: 'Delete' }), onSelect: () => setDeleteTarget(msg) });
     return list;
   };
@@ -1251,8 +1252,8 @@ export function CommunityChat({ communityId, community, membership, isMember, me
 
   const chatToolbar = (
         <div data-live-chat-toolbar className={toolbarHost && active && !showSearch ? "flex items-center gap-0.5" : "px-1 pb-1 flex items-center justify-end gap-1"}>
-          {!showSearch && isMember && communityKindOf(community) === 'group' ? (
-            <GroupCallButtons groupId={communityId} groupName={community?.name ?? ''} groupTopic={community?.description} canStart={abilities.isOwner || abilities.isAdmin || abilities.can('start_calls')} />
+          {!showSearch && isMember && communityKindOf(community) !== 'channel' && !isPublicChatCommunity(communityId) ? (
+            <GroupCallButtons roomOnly={communityKindOf(community) !== 'group'} groupId={communityId} groupName={community?.name ?? ''} groupTopic={community?.description} canStart={abilities.isOwner || abilities.isAdmin || abilities.can('start_calls')} />
           ) : null}
           {showSearch ? (
             <div className="flex-1 min-w-0">

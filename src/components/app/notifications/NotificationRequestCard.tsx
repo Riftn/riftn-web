@@ -23,6 +23,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useReactToComment, useSubmitComment } from '@/hooks/use-feature-request-comments';
 import { useUserVotes, useVoteFeatureRequest } from '@/hooks/use-feature-requests';
 import { isPositiveReaction, type PostReaction } from '@/lib/reactions';
+import { replyIsEmpty, replyMention } from '@/lib/reply-mention';
 import { cn } from '@/lib/utils';
 import {
   loadRequest,
@@ -90,7 +91,11 @@ export function NotificationRequestCard({ notification, onEngaged }: Props) {
     setLikes(comment.likeCount);
   }, [comment]);
   useEffect(() => {
-    if (replyOpen) inputRef.current?.focus({ preventScroll: true });
+    const box = inputRef.current;
+    if (!replyOpen || !box) return;
+    box.focus({ preventScroll: true });
+    // Type after the name, not in front of it.
+    box.setSelectionRange(box.value.length, box.value.length);
   }, [replyOpen]);
 
   if (isNew ? !request : !comment) return null;
@@ -142,7 +147,7 @@ export function NotificationRequestCard({ notification, onEngaged }: Props) {
 
   const send = async () => {
     const body = draft.trim();
-    if (!body || submit.isPending) return;
+    if (replyIsEmpty(body, replyTo) || submit.isPending) return;
     try {
       await submit.mutateAsync({
         featureRequestId: fid,
@@ -206,7 +211,7 @@ export function NotificationRequestCard({ notification, onEngaged }: Props) {
           {canReply && (
             <button
               type="button"
-              onClick={(e) => { e.stopPropagation(); onEngaged?.(); setReplyOpen((v) => !v); }}
+              onClick={(e) => { e.stopPropagation(); onEngaged?.(); if (!replyOpen && !draft) setDraft(replyMention(replyTo)); setReplyOpen((v) => !v); }}
               data-active={replyOpen ? '' : undefined}
               className="flex h-8 items-center gap-1.5 rounded-full px-2 text-[13px]"
               aria-label={t('messages.reply', { defaultValue: 'Reply' })}
@@ -255,9 +260,10 @@ export function NotificationRequestCard({ notification, onEngaged }: Props) {
       )}
 
       {canReply && replyOpen && (
-        <div data-feed-reply className="mt-1.5 flex items-end gap-2 rounded-2xl px-3 py-2" onClick={stop}>
+        <div data-feed-reply className="mt-1.5 flex items-end gap-2 rounded-2xl py-1.5 pl-3 pr-1.5" onClick={stop}>
           <textarea
             ref={inputRef}
+            data-bare-field
             value={draft}
             rows={1}
             maxLength={5000}
@@ -276,12 +282,12 @@ export function NotificationRequestCard({ notification, onEngaged }: Props) {
             placeholder={replyTo
               ? t('features.replyingTo', { name: `@${replyTo}`, defaultValue: 'Replying to {{name}}' })
               : t('features.writeReply', { defaultValue: 'Write a reply...' })}
-            className="min-h-[24px] flex-1 resize-none bg-transparent text-[14.5px] leading-[1.4] outline-none placeholder:opacity-60"
+            className="min-h-[32px] min-w-0 flex-1 resize-none bg-transparent px-0 py-[6px] text-[14.5px] leading-[1.4] outline-none placeholder:opacity-60"
           />
           <button
             type="button"
             onClick={() => void send()}
-            disabled={!draft.trim() || submit.isPending}
+            disabled={replyIsEmpty(draft, replyTo) || submit.isPending}
             data-feed-pill="primary"
             className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full transition-opacity disabled:opacity-40"
             aria-label={t('tip.send', { defaultValue: 'Send' })}
