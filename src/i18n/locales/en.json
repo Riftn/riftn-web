@@ -4194,6 +4194,7 @@
     "undecryptableRun": "{{count}} messages can't be opened on this device",
     "unreadMarkerOne": "1 unread message",
     "unreadMarkerMany": "{{value}} unread messages",
+    "jumpToReaction": "Jump to new reaction",
     "jumpToUnread": "Jump to first unread message",
     "jumpToLatest": "Jump to latest message"
   },

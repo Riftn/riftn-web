@@ -4194,6 +4194,7 @@
     "undecryptableRun": "{{count}} mesaj bu cihazda açılamıyor",
     "unreadMarkerOne": "1 okunmamış mesaj",
     "unreadMarkerMany": "{{value}} okunmamış mesaj",
+    "jumpToReaction": "Yeni tepkiye git",
     "jumpToUnread": "İlk okunmamış mesaja git",
     "jumpToLatest": "En son mesaja git"
   },

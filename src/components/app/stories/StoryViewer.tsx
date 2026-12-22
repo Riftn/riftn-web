@@ -64,6 +64,8 @@ import '@/styles/live-audience.css';
 import { MomentComment, MomentHeart, MomentShare } from './moment-icons';
 import { pullOf, turnsOver, yearTurn } from './year/year-turn';
 import { ActivityPage } from './ActivityPage';
+import { TipModalLazy } from '@/components/app/modals/TipModalLazy';
+import Gem from '@/components/ui/cut-icons/diamond';
 import { ActivityControls, HeartKey, type ActivityFocus } from './ActivityControls';
 import { markActivityViewed } from '@/lib/activity-viewed';
 import { hideLabel, playLabel, viewedKey } from './activity-play';
@@ -159,7 +161,7 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
   // What the reader is doing with an activity's own controls at the foot.
   const [focus, setFocus] = useState<ActivityFocus>(null);
   const [replayVideo, setReplayVideo] = useState<HTMLVideoElement | null>(null);
-  const [sheet, setSheet] = useState<null | 'viewers' | 'comments' | 'more' | 'report' | 'delete' | 'share' | 'share-dm' | 'translate'>(openComments ? 'comments' : null);
+  const [sheet, setSheet] = useState<null | 'viewers' | 'comments' | 'more' | 'report' | 'delete' | 'share' | 'share-dm' | 'translate' | 'tip'>(openComments ? 'comments' : null);
   const { language } = useUserLanguage();
   const [translation, setTranslation] = useState<{ id: string; loading: boolean; error: string | null; result: MomentTranslation | null } | null>(null);
   // The same sound switch as feed and post videos: a viewer who turned video
@@ -1141,6 +1143,12 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
           ) : (
             <span data-sv-field data-off>{t('stories.repliesOff', { defaultValue: 'Replies are off' })}</span>
           )}
+          {/* Makes room for the words while a reply is being typed. */}
+          {!own && !typing && !reply && !sending && (
+            <button type="button" data-sv-key data-sv-tip onClick={() => (isAuthenticated ? setSheet('tip') : openLoginModal())} aria-label={t('comments.tip', { defaultValue: 'Tip' })}>
+              <Gem className="w-[22px] h-[22px]" />
+            </button>
+          )}
           {!own && (
             <button type="button" data-sv-key data-on={item.liked ? 'true' : 'false'} onClick={toggleLike} aria-label={t('stories.like', { defaultValue: 'Like' })} aria-pressed={item.liked}>
               <MomentHeart className="w-[22px] h-[22px]" filled={item.liked} />
@@ -1180,7 +1188,11 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
             result={translation.result}
           />
         )}
-        {sheet && sheet !== 'share-dm' && sheet !== 'translate' && (
+        {!own && (
+          <TipModalLazy key={`tip-${a.address}`} open={sheet === 'tip'} onOpenChange={open => { if (!open) setSheet(null); }}
+            creatorAddress={a.address} creatorName={nameOf(a)} />
+        )}
+        {sheet && sheet !== 'share-dm' && sheet !== 'translate' && sheet !== 'tip' && (
           <div data-sv-sheet-backdrop data-inline-comments={sheet === 'comments' || undefined} onClick={dismissSheet}>
             <div ref={sheetRef} data-sv-sheet onClick={e => e.stopPropagation()}>
               {sheet === 'viewers' && own && <ViewersList item={item} audience={audience} viewsLabel={viewsLabel} onOpen={openProfile} onClose={dismissSheet} />}

@@ -2,6 +2,7 @@ import { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ArrowDown } from 'lucide-react';
 import { formatUnreadCount } from '@/lib/unread-count';
+import { HeartIcon } from '@/components/app/cards/HeartIcon';
 
 /**
  * The line a chat opens on when you missed messages: a hairline that brightens
@@ -39,18 +40,23 @@ export function UnreadMarker({ count }: { count: number }) {
  * It stays mounted and glides in and out (fade, lift, slight blur) instead of
  * popping, and the number changes in place without re-animating, so scrolling
  * and tapping it feel smooth. Pass `show={false}` to hide it.
+ *
+ * `reaction` pins a small heart on it: the tap goes up to a line of yours that
+ * someone reacted to.
  */
 export function UnreadJumpButton({
   count,
   up,
   onClick,
   show = true,
+  reaction = false,
   className = '',
 }: {
   count: number;
   up: boolean;
   onClick: () => void;
   show?: boolean;
+  reaction?: boolean;
   className?: string;
 }) {
   const { t } = useTranslation();
@@ -58,7 +64,9 @@ export function UnreadJumpButton({
   const lastCount = useRef(count);
   if (show) lastCount.current = count;
   const shown = show ? count : lastCount.current;
-  const label = up
+  const label = reaction
+    ? t('messages.jumpToReaction', { defaultValue: 'Jump to new reaction' })
+    : up
     ? t('messages.jumpToUnread', { defaultValue: 'Jump to first unread message' })
     : t('messages.jumpToLatest', { defaultValue: 'Jump to latest message' });
   return (
@@ -73,7 +81,7 @@ export function UnreadJumpButton({
         onClick={onClick}
         tabIndex={show ? 0 : -1}
         aria-label={shown > 0 ? `${label} (${formatUnreadCount(shown)})` : label}
-        className="chat-jump-press flex h-11 items-center rounded-full bg-zinc-900/70 text-white shadow-lg shadow-black/30 ring-1 ring-white/10 backdrop-blur-md backdrop-saturate-150"
+        className="chat-jump-press relative flex h-11 items-center rounded-full bg-zinc-900/70 text-white shadow-lg shadow-black/30 ring-1 ring-white/10 backdrop-blur-md backdrop-saturate-150"
       >
         <span
           data-jump-count
@@ -86,6 +94,13 @@ export function UnreadJumpButton({
             aria-hidden
             className={`h-4 w-4 transition-transform duration-300 ease-out ${up ? 'rotate-180' : ''}`}
           />
+        </span>
+        <span
+          aria-hidden
+          data-jump-heart
+          className={`pointer-events-none absolute -right-1 -top-1 transition duration-200 ease-out ${reaction ? 'scale-100 opacity-100' : 'scale-50 opacity-0'}`}
+        >
+          <HeartIcon liked className="block h-[18px] w-[18px]" />
         </span>
       </button>
     </div>

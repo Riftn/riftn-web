@@ -825,8 +825,8 @@ function FullScreenChatGallery() {
       </div>
       <h3 className="text-sm font-semibold">Unread marker + jump button</h3>
       <div data-unread-jump-gallery className="grid gap-3 sm:grid-cols-2">
-        {[{ up: true, count: 3 }, { up: false, count: 2 }].map(({ up, count }) => (
-          <div key={String(up)} className="relative h-[26rem] overflow-hidden rounded-2xl border border-white/10">
+        {[{ up: true, count: 3, reaction: false }, { up: false, count: 2, reaction: false }, { up: true, count: 0, reaction: true }].map(({ up, count, reaction }) => (
+          <div key={count} className="relative h-[26rem] overflow-hidden rounded-2xl border border-white/10">
             <div data-chat-wallpaper className="chat-text-zone h-full overflow-y-auto px-4 pb-4">
               {thread.map(({ m, mine, first, last, day }) => (
                 <div key={m._id}>
@@ -836,7 +836,7 @@ function FullScreenChatGallery() {
                 </div>
               ))}
             </div>
-            <UnreadJumpButton up={up} count={count} onClick={noop} className="absolute bottom-4 right-4 z-10" />
+            <UnreadJumpButton up={up} count={count} reaction={reaction} onClick={noop} className="absolute bottom-4 right-4 z-10" />
           </div>
         ))}
       </div>
