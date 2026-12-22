@@ -46,7 +46,7 @@ vi.mock('@/hooks/use-story-shelf', () => ({
 // race a cold import against findByRole's one-second wait on slow machines.
 beforeAll(() => import('./ActivityShelfMenu'));
 
-it('keeps names and activity icons up to six on phones, then faces only with Create kept', () => {
+it('keeps names and word tags up to six on phones, then faces only with Create kept', () => {
   prefs.storiesEnabled = true;
   prefs.extra = 4;
   try {
@@ -54,11 +54,13 @@ it('keeps names and activity icons up to six on phones, then faces only with Cre
     const row = () => screen.getByRole('group', { name: 'Activity' });
     expect(row()).toHaveAttribute('data-up', '6');
     expect(row()).not.toHaveAttribute('data-avatars-only');
-    expect(row().querySelectorAll('[data-activity-icon]')).toHaveLength(6);
+    expect(row().querySelectorAll('[data-st-line] [data-st-tag]')).toHaveLength(6);
+    expect(row().querySelector('[data-st-face-tag]')).toBeNull();
     expect(row().querySelector('[data-kind="create"]')).toBeTruthy();
     prefs.extra = 5;
     view.rerender(<StoryShelf />);
     expect(row()).toHaveAttribute('data-avatars-only');
+    expect(row().querySelectorAll('[data-st-face-tag]')).toHaveLength(7);
     expect(row().querySelector('[data-kind="create"]')).not.toBeNull();
     expect(screen.getByRole('button', { name: '@creator' })).toBeTruthy();
   } finally {
@@ -154,13 +156,13 @@ it('shows Moment handles and live display names with visible badges', () => {
   expect(screen.queryByAltText('Dolphin')).toBeNull();
 });
 
-it('shows Moment details before live rooms and keeps the activity icons separate from avatars', () => {
+it('shows Moment details before live rooms and keeps the word tags separate from avatars', () => {
   prefs.storiesEnabled = true;
   const { container } = render(<StoryShelf />);
   for (const kind of ['live', 'person']) {
     const tile = container.querySelector(`[data-kind="${kind}"]`);
     expect(tile?.querySelector('[data-st-line]')).toBeTruthy();
-    expect(tile?.querySelector('[data-activity-icon]')).toBeTruthy();
+    expect(tile?.querySelector('[data-st-tag="solid"]')).toBeTruthy();
     expect(tile?.querySelector('[data-st-avatar]')).toBeTruthy();
     expect(tile?.querySelector('[data-st-label]')).toBeTruthy();
   }

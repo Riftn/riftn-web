@@ -1,5 +1,4 @@
-import { Camera, Mic, Video, Gamepad2, RotateCcw, Gem, Calendar, MessageCircle } from 'lucide-react';
-import { activityLabel, colors, detailOf, elapsed, type ActivityKind, type Extra } from './activity';
+import { colors, detailOf, elapsed, isSoftTag, tagFills, tagWord, timeLeft, type ActivityKind, type Extra } from './activity';
 import { activityItem, groupFor, type ActivityPlay } from './activity-play';
 import { useExtraActivity } from './useExtraActivity';
 import { useGameLobbies } from '@/hooks/use-game-lobbies';
@@ -314,11 +313,11 @@ function VisibleStoryShelf({ dismissed, todayHidden, showCreateAboveActivity }: 
         )}
         {storiesEnabled && isLoading && [0, 1, 2].map(index => <LoadingPill key={index} />)}
         {shownOthers.map(entry => (
-          <PersonTile key={entry.author.address} entry={entry} onOpen={el => openPlaylist(entry.author.address, el, () => openEntry(entry, el))}
+          <PersonTile key={entry.author.address} entry={entry} avatarsOnly={avatarsOnly} onOpen={el => openPlaylist(entry.author.address, el, () => openEntry(entry, el))}
             onMenu={event => openMenu(event, storyTarget(entry, event.currentTarget))} />
         ))}
         {liveOne.map(item => (
-          <LiveTile key={liveKey(item)} item={item} onOpen={el => openPlaylist(item.wallet, el, () => openLive(item))}
+          <LiveTile key={liveKey(item)} item={item} avatarsOnly={avatarsOnly} onOpen={el => openPlaylist(item.wallet, el, () => openLive(item))}
             onMenu={event => openMenu(event, {
               kind: item.kind, ids: [liveKey(item)], open: () => openLive(item),
               creator: { address: item.wallet, name: item.displayName || item.username },
@@ -331,7 +330,7 @@ function VisibleStoryShelf({ dismissed, todayHidden, showCreateAboveActivity }: 
               <span data-live-orbit-ring aria-hidden />
               <ShelfAvatar src={lobbyFace(room)} />
             </span>
-            <FaceBadge address={room.hostAddress} username={room.host.replace(/^@/, '')} />
+            {avatarsOnly && <FaceTag kind="lobby" />}
             <span data-st-text>
               <TileIdentity address={room.hostAddress} username={room.host.replace(/^@/, '')} displayName={room.host} />
               <ActivityLine kind="lobby" detail={room.players + '/' + room.max} />
@@ -342,10 +341,10 @@ function VisibleStoryShelf({ dismissed, todayHidden, showCreateAboveActivity }: 
           <button key={row.kind + ':' + row.id} type="button" data-story-tile data-kind="person" {...activityTag(row.kind)} onClick={e => openPlaylist(row.wallet, e.currentTarget, row.open)}
             {...menuEvents(event => openMenu(event, { kind: 'activity', ids: [row.kind + ':' + row.id], open: row.open, creator: { address: row.wallet, name: row.name } }))}>
             <ShelfAvatar src={row.avatar ? buildAvatarUrl(row.wallet, row.avatar, deviceWidth(36)) : buildAvatarCdnFallbackUrl(row.wallet, undefined)} />
-            <FaceBadge address={row.wallet} username={null} />
+            {avatarsOnly && <FaceTag kind={row.kind} />}
             <span data-st-text>
               <TileIdentity address={row.wallet} username={null} displayName={row.name && row.name.toLowerCase() !== row.wallet.toLowerCase() ? row.name : null} />
-              <ActivityLine kind={row.kind} detail={detailOf(row)} />
+              <ActivityLine kind={row.kind} detail={detailOf(row)} startsAt={countdownOf(row)} />
             </span>
           </button>
         ))}
@@ -365,25 +364,47 @@ function LoadingPill() {
   );
 }
 
-const symbols = { moment: Camera, stage: Mic, stream: Video, lobby: Gamepad2, scheduledStage: Mic,
-  scheduledLive: Video, replay: RotateCcw, mint: Gem, event: Calendar, post: MessageCircle };
-
-/** Tags a tile with its activity colour, which the faces-only row draws as the ring. */
+/** Tags a tile with its activity colours, used by its ring and its word tag. */
 const activityTag = (kind: ActivityKind) => ({
   'data-activity': kind,
-  style: { '--activity-dark': colors[kind][0], '--activity-light': colors[kind][1] } as CSSProperties,
+  style: {
+    '--activity-dark': colors[kind][0], '--activity-light': colors[kind][1],
+    '--tag-dark': tagFills[kind][0], '--tag-dark-ink': tagFills[kind][1],
+    '--tag-light': tagFills[kind][2], '--tag-light-ink': tagFills[kind][3],
+  } as CSSProperties,
 });
 
-function ActivityLine({ kind, detail }: { kind: ActivityKind; detail?: string }) {
+/** Time left until `at`. Ticks each second only in the last minute or two. */
+function TimeLeft({ at }: { at: string }) {
+  const [now, setNow] = useState(() => Date.now());
+  const near = Date.parse(at) - now < 120_000;
+  useEffect(() => {
+    const id = window.setInterval(() => setNow(Date.now()), near ? 1000 : 15_000);
+    return () => window.clearInterval(id);
+  }, [near]);
+  return <>{timeLeft(at, now)}</>;
+}
+
+/** The pill's second line: a word tag, then the detail or a countdown. */
+function ActivityLine({ kind, detail, startsAt }: { kind: ActivityKind; detail?: string; startsAt?: string }) {
   const { t } = useTranslation();
-  const SymbolIcon = symbols[kind];
+  const [before, after] = t('stories.activity.inTime', { time: '\n', defaultValue: 'in {{time}}' }).split('\n');
   return (
-    <span data-st-line style={{ '--activity-dark': colors[kind][0], '--activity-light': colors[kind][1] } as CSSProperties}>
-      <SymbolIcon data-activity-icon={kind} aria-hidden="true" size={16} strokeWidth={2.2} />
-      <strong>{activityLabel(kind, t)}</strong>{detail && ' · ' + detail}
+    <span data-st-line>
+      <span data-st-tag={isSoftTag(kind) ? 'soft' : 'solid'}>{tagWord(kind, t)}</span>
+      {startsAt ? <span data-st-detail>{before}<TimeLeft at={startsAt} />{after}</span> : detail && <span data-st-detail>{detail}</span>}
     </span>
   );
 }
+
+/** Faces only: the same word on the face, scheduled or not. */
+function FaceTag({ kind }: { kind: ActivityKind }) {
+  const { t } = useTranslation();
+  return <span data-st-face-tag data-st-tag={isSoftTag(kind) ? 'soft' : 'solid'} aria-hidden="true">{tagWord(kind, t)}</span>;
+}
+
+/** Scheduled Stages and Lives count down; everything else says its detail. */
+const countdownOf = (row: Extra) => (row.kind.startsWith('scheduled') ? row.at : undefined);
 
 function ShelfAvatar({ src }: { src?: string | null }) {
   const [brokenSrc, setBrokenSrc] = useState<string | null>(null);
@@ -424,7 +445,7 @@ function MeTile({ address, handle, avatar, entry, processing, pending, onAdd, on
       onClick={e => (entry && !pending ? onOpen(e.currentTarget) : !busy ? (pending?.retry ? pending.retry() : onAdd()) : undefined)}
     >
       {failed && !avatarsOnly ? <span data-st-avatar className="grid place-items-center"><Refresh className="w-5 h-5" /></span> : <ShelfAvatar src={face} />}
-      {address && <FaceBadge address={address} username={null} />}
+      {avatarsOnly && <FaceTag kind="moment" />}
       <span data-st-text>
         {address ? <TileIdentity address={address} username={null} displayName={you} /> : <span data-st-label><span data-st-name>{you}</span></span>}
         {!failed && !busy && !processing && <ActivityLine kind="moment" detail={elapsed(entry?.latestAt)} />}
@@ -474,17 +495,11 @@ function TileIdentity({ address, username, displayName, live }: {
   );
 }
 
-/** The same badge on the face's corner, shown only when the row is faces only. */
-function FaceBadge({ address, username, live }: { address: string; username: string | null; live?: LiveNowItem }) {
-  const { url } = useTileBadge(address, username, live);
-  return url ? <img data-st-face-badge src={url} alt="" aria-hidden="true" draggable={false} /> : null;
-}
-
-function LiveTile({ item, onOpen, onMenu }: { item: LiveNowItem; onOpen: (el: HTMLElement) => void; onMenu: OpenActivityMenu }) {
+function LiveTile({ item, avatarsOnly, onOpen, onMenu }: { item: LiveNowItem; avatarsOnly: boolean; onOpen: (el: HTMLElement) => void; onMenu: OpenActivityMenu }) {
   const { t } = useTranslation();
   const face = faceUrlOf(item);
   const line = item.kind === 'stage'
-    ? [item.count && t('stories.spot.listening', { n: item.count, defaultValue: '{{n}} listening' })]
+    ? [item.count && t('stories.play.going', { n: item.count, defaultValue: '{{n}} going' })]
     : [
         item.count && t('stories.spot.watching', { n: item.count, defaultValue: '{{n}} watching' }),
         item.views != null ? t('stories.spot.views', { count: item.views, n: formatCount(item.views) }) : '',
@@ -495,7 +510,7 @@ function LiveTile({ item, onOpen, onMenu }: { item: LiveNowItem; onOpen: (el: HT
         <span data-live-orbit-ring aria-hidden />
         <ShelfAvatar src={face} />
       </span>
-      <FaceBadge address={item.wallet} username={item.username} live={item} />
+      {avatarsOnly && <FaceTag kind={item.kind} />}
       <span data-st-text>
         <TileIdentity address={item.wallet} username={item.username} displayName={item.displayName} live={item} />
         <ActivityLine kind={item.kind} detail={line.find(Boolean) || undefined} />
@@ -504,7 +519,7 @@ function LiveTile({ item, onOpen, onMenu }: { item: LiveNowItem; onOpen: (el: HT
   );
 }
 
-function PersonTile({ entry, onOpen, onMenu }: { entry: ShelfEntry; onOpen: (el: HTMLElement) => void; onMenu: OpenActivityMenu }) {
+function PersonTile({ entry, avatarsOnly, onOpen, onMenu }: { entry: ShelfEntry; avatarsOnly: boolean; onOpen: (el: HTMLElement) => void; onMenu: OpenActivityMenu }) {
   const a = entry.author;
   const name = personHandle(a) || nameOf(a);
   const face = a.avatarImageUrl ? buildAvatarUrl(a.address, a.avatarImageUrl, deviceWidth(36)) : buildAvatarCdnFallbackUrl(a.address, undefined);
@@ -521,7 +536,7 @@ function PersonTile({ entry, onOpen, onMenu }: { entry: ShelfEntry; onOpen: (el:
       aria-label={name}
     >
       <ShelfAvatar src={face} />
-      <FaceBadge address={a.address} username={a.username} />
+      {avatarsOnly && <FaceTag kind="moment" />}
       <span data-st-text>
         <TileIdentity address={a.address} username={a.username} displayName={name} />
         <ActivityLine kind="moment" detail={elapsed(entry.latestAt)} />
