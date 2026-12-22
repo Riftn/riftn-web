@@ -16569,6 +16569,7 @@
     "planTypeNotAllowed": "Het abonnement van deze maker staat dit soort bericht niet toe.",
     "planMinTip": "De fooi voor deze maker moet minstens {{amount}} tokens zijn.",
     "attachTooLarge": "\"{{name}}\" is groter dan de limiet van {{size}} MB.",
+    "recordingVoice": "neemt een spraakbericht op…",
     "attachAnything": "Voeg een foto, video, audio of bestand toe"
   },
   "credits": {

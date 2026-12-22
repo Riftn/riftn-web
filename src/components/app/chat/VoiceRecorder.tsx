@@ -15,9 +15,11 @@ interface VoiceRecorderProps {
   triggerLabel?: string;
   triggerClassName?: string;
   hideTrigger?: boolean;
+  /** Told when a recording starts and when it ends. */
+  onRecordingChange?: (recording: boolean) => void;
 }
 
-export function VoiceRecorder({ onRecordingComplete, disabled, triggerLabel, triggerClassName, hideTrigger, maxDuration = VOICE_RECORDING_SECONDS }: VoiceRecorderProps) {
+export function VoiceRecorder({ onRecordingComplete, disabled, triggerLabel, triggerClassName, hideTrigger, maxDuration = VOICE_RECORDING_SECONDS, onRecordingChange }: VoiceRecorderProps) {
   const { t: _copy } = _useCopy();
   const [armed, setArmed] = useState(false);
   useEffect(() => {
@@ -27,6 +29,13 @@ export function VoiceRecorder({ onRecordingComplete, disabled, triggerLabel, tri
     return () => window.clearTimeout(timer);
   }, [armed, disabled, hideTrigger]);
   const [isRecording, setIsRecording] = useState(false);
+  const recordingChange = useRef(onRecordingChange);
+  recordingChange.current = onRecordingChange;
+  useEffect(() => {
+    if (!isRecording) return;
+    recordingChange.current?.(true);
+    return () => recordingChange.current?.(false);
+  }, [isRecording]);
   const [recordingDuration, setRecordingDuration] = useState(0);
   const [liveStream, setLiveStream] = useState<MediaStream | null>(null);
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);

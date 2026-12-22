@@ -31,6 +31,8 @@ import { PUBLIC_CHAT_ACCEPT, validatePublicChatMedia } from '@/lib/public-chat-m
 import { SendStatus } from '@/components/app/chat/SendStatus';
 import { sendPublicChatImage } from '@/lib/public-chat-attachment';
 import { buildAvatarUrl, buildAvatarCdnFallbackUrl } from '@/lib/media-url';
+import { usePublicTyping } from '@/hooks/use-public-typing';
+import { typingLine } from '@/lib/community-typing';
 import { useAuth } from '@/contexts/AuthContext';
 import { usePublicChatReading } from '@/hooks/use-public-chat-unread';
 import { dblClickReply } from '@/lib/dblclick-reply';
@@ -240,6 +242,8 @@ export function SidebarChat({ isActive }: SidebarChatProps) {
 
   const { rooms, isLoading: roomsLoading } = useLiveChatRooms();
   const roomId = rooms[0]?.id || null;
+  const { typingNames, onTypingActivity } = usePublicTyping(roomId, walletAddress);
+  const typingText = typingLine(typingNames, _copy);
   const [newMessage, setNewMessage] = useDraft(roomId ? `room:${roomId}` : null);
 
   // A saved draft of only spaces hides the placeholder and looks like an empty,
@@ -374,6 +378,7 @@ export function SidebarChat({ isActive }: SidebarChatProps) {
   }, [isAuthenticated, openLoginModal, send, replyTo, _copy]);
 
   const handleSend = async () => {
+    onTypingActivity(false);
     if (!isAuthenticated) { openLoginModal(); return; }
     const trimmed = newMessage.trim();
     if ((!trimmed && !imageFile) || !roomId || mediaSendInFlight.current) return;
@@ -784,6 +789,10 @@ export function SidebarChat({ isActive }: SidebarChatProps) {
         </div>
       )}
 
+      {typingText && (
+        <p role="status" aria-live="polite" data-public-typing className="truncate px-3 pt-1 text-xs text-zinc-400">{typingText}</p>
+      )}
+
       {/* Input */}
       {/* One 12px inset on every side. The 32px buttons keep their hit area but
           sit out by their 6px of air (-mr/-mb-1.5), so the glyphs land on that
@@ -817,6 +826,7 @@ export function SidebarChat({ isActive }: SidebarChatProps) {
               const val = e.target.value;
               if (val.length <= 500) {
                 setNewMessage(val);
+                onTypingActivity(!!val.trim());
                 mention.handleInput(val, e.target.selectionStart);
               }
               // Auto-resize — deferred to avoid forced synchronous reflow

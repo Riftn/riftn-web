@@ -6,7 +6,7 @@
  * seconds while you type and "stop" when you send or clear the box, and
  * everyone else shows "Araf is typing…" under the chat's name. Nothing is
  * stored. A typer nobody hears from for a few seconds drops off by itself.
- * Public Chat never uses this (too many people at once).
+ * Public Chat says it over its own connection (hooks/use-public-typing).
  */
 
 import { useEffect, useRef, useSyncExternalStore } from 'react';

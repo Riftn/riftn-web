@@ -527,16 +527,17 @@ export function onDmSendMessage(cb: (msg: DmMessage) => void): () => void {
   return addPersistentListener('sendMessage', cb as AnyFn);
 }
 
-export function emitDmTyping(dmId: string, typing: boolean): void {
+/** `voice`: a voice note is being recorded rather than words typed. */
+export function emitDmTyping(dmId: string, typing: boolean, voice = false): void {
   const socket = getDmSocket();
-  if (socket.connected) socket.emit(typing ? 'typing' : 'stopTyping', { dmId });
+  if (socket.connected) socket.emit(typing ? 'typing' : 'stopTyping', { dmId, ...(typing && voice ? { kind: 'voice' } : {}) });
 }
 
 export function onDmScreenshot(cb: (data: { dmId: string; userId: string }) => void): () => void {
   return addPersistentListener('dmScreenshot', cb as AnyFn);
 }
 
-export function onDmTyping(cb: (data: { dmId: string; userId: string }, typing: boolean) => void): () => void {
+export function onDmTyping(cb: (data: { dmId: string; userId: string; kind?: 'voice' }, typing: boolean) => void): () => void {
   const start = addPersistentListener('typing', (data) => cb(data, true));
   const stop = addPersistentListener('stopTyping', (data) => cb(data, false));
   return () => {

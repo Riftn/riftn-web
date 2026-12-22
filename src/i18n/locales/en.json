@@ -16319,6 +16319,7 @@
     "planTypeNotAllowed": "This creator's plan doesn't allow this kind of message.",
     "planMinTip": "Tip must be at least {{amount}} tokens for this creator.",
     "attachTooLarge": "\"{{name}}\" is over the {{size}} MB limit.",
+    "recordingVoice": "recording a voice note…",
     "attachAnything": "Attach a photo, video, audio or file"
   },
   "credits": {

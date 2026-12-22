@@ -46,6 +46,8 @@ import { buildAvatarUrl } from '@/lib/media-url';
 import { sendPublicChatImage } from '@/lib/public-chat-attachment';
 import { validatePublicChatMedia } from '@/lib/public-chat-media';
 import { useAuth } from '@/contexts/AuthContext';
+import { usePublicTyping } from '@/hooks/use-public-typing';
+import { typingLine } from '@/lib/community-typing';
 import { Skeleton } from '@/components/ui/skeleton';
 import { toast } from 'sonner';
 import { wasShownToUser } from '@/lib/chat-refusal';
@@ -249,6 +251,8 @@ export function PublicChat({ onBack, embedded = false, phoneB = false, headerAct
   // Fetch rooms, use the first available room
   const { rooms, isLoading: roomsLoading, error: roomsError, refetch: refetchRooms } = useLiveChatRooms();
   const [selectedRoomId, setSelectedRoomId] = useState<string | null>(null);
+  const { typingNames, onTypingActivity } = usePublicTyping(selectedRoomId, walletAddress);
+  const typingText = typingLine(typingNames, t);
   const [replyTo, setReplyTo] = useDraftState<Message | null>(selectedRoomId ? `room:${selectedRoomId}:reply` : null, null);
   const [createRoomOpen, setCreateRoomOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
@@ -1366,8 +1370,15 @@ export function PublicChat({ onBack, embedded = false, phoneB = false, headerAct
         {selectedRoomId === 'global' && isCommunityMuted(communityMute) ? (
           <CommunityMuteNotice mute={communityMute} className="m-3" />
         ) : (
+        <>
+        {typingText && (
+          <p role="status" aria-live="polite" data-public-typing className="truncate px-4 pb-1 text-xs text-zinc-400">
+            {typingText}
+          </p>
+        )}
         <ChatInput
         voiceMaxDuration={29}
+          onTypingActivity={onTypingActivity}
           onSendMessage={handleSendMessage}
           canSend={canSendPublic}
           quickPhotos
@@ -1379,6 +1390,7 @@ export function PublicChat({ onBack, embedded = false, phoneB = false, headerAct
           onIncomingLinkApplied={clearSharedLive}
           phoneB={phoneB}
         />
+        </>
         )}
       </div>
       </WhaleChatPanes>

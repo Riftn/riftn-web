@@ -210,7 +210,13 @@ function RingtoneMaker({ preview, onSave }: { preview: Preview; onSave: (own: No
       if (duration > RING_SOURCE_MAX_SECONDS) return;
       // Opened whole when the song can be read; its link rings otherwise.
       const buffer = await fetch(song.url, { signal: AbortSignal.timeout(30_000) })
-        .then(res => { if (!res.ok) throw new Error(`song ${res.status}`); return res.arrayBuffer(); })
+        .then(res => {
+          // A big video is not pulled in whole just for its sound.
+          const tooBig = Number(res.headers.get('content-length')) > RING_FILE_MAX_MB * 1024 * 1024;
+          if (tooBig) void res.body?.cancel();
+          if (!res.ok || tooBig) throw new Error(`song ${res.status}`);
+          return res.arrayBuffer();
+        })
         .then(openSound).catch(() => undefined);
       if (job.current === mine && buffer) setSource({ ...base, duration: buffer.duration, buffer });
     } catch {
@@ -337,7 +343,7 @@ function SongList({ preview, busy, onPick }: { preview: Preview; busy: boolean; 
   const term = useDebouncedValue(search.trim(), 350);
   const songs = useInfiniteQuery({
     queryKey: ['ringtone-songs', term],
-    queryFn: ({ pageParam }) => fetchRiftn(term, pageParam),
+    queryFn: ({ pageParam }) => fetchRiftn(term, pageParam, true),
     initialPageParam: 0,
     getNextPageParam: page => page.next,
     staleTime: 5 * 60_000,

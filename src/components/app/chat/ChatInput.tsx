@@ -94,6 +94,8 @@ interface ChatInputProps {
   groupPhotos?: boolean;
   onSendMessage: (args: ChatInputSendArgs) => Promise<boolean>;
   onTypingActivity?: (hasText: boolean) => void;
+  /** A voice note started or ended, so the chat can tell the other person. */
+  onRecordingActivity?: (recording: boolean) => void;
   onTipClick?: () => void;
   /**
    * The clock beside the tip gem: send this message later. Handed what is
@@ -180,7 +182,7 @@ interface ChatInputProps {
   quickPhotos?: boolean;
 }
 
-export function ChatInput({ onSendMessage, onTypingActivity, groupPhotos = false, onTipClick, onScheduleClick, scheduledCount = 0, onPollClick, onNoteClick, sendDisabled, sendDisabledReason, isSendingFee, feeAmount, confirmBeforeSend, canSend, replyTo, onCancelReply, incomingFile, initialText, incomingLink, onIncomingLinkApplied, thread, peerName, draftKey, allowDocuments = true, allowTimer = allowDocuments, voiceMaxDuration = 59, allowLock = false, videoNotes = false, playOnceNotes = false, quickPhotos = false, autoFocus = false, phoneB = false, voiceAsPrimaryAction = phoneB }: ChatInputProps) {
+export function ChatInput({ onSendMessage, onTypingActivity, onRecordingActivity, groupPhotos = false, onTipClick, onScheduleClick, scheduledCount = 0, onPollClick, onNoteClick, sendDisabled, sendDisabledReason, isSendingFee, feeAmount, confirmBeforeSend, canSend, replyTo, onCancelReply, incomingFile, initialText, incomingLink, onIncomingLinkApplied, thread, peerName, draftKey, allowDocuments = true, allowTimer = allowDocuments, voiceMaxDuration = 59, allowLock = false, videoNotes = false, playOnceNotes = false, quickPhotos = false, autoFocus = false, phoneB = false, voiceAsPrimaryAction = phoneB }: ChatInputProps) {
   const { t: _copy } = _useCopy();
   const { t } = useTranslation();
   const [message, setMessage] = useDraft(draftKey, initialText ?? '');
@@ -1245,6 +1247,7 @@ export function ChatInput({ onSendMessage, onTypingActivity, groupPhotos = false
                 <NoteRecordButton
                   voiceMaxSeconds={voiceMaxDuration}
                   onVoice={handleVoiceNote}
+                  onRecordingChange={onRecordingActivity}
                   onVideo={handleVideoNote}
                   allowPlayOnce={playOnceNotes}
                   disabled={sendDisabled || isSendingFee}
@@ -1254,6 +1257,7 @@ export function ChatInput({ onSendMessage, onTypingActivity, groupPhotos = false
                 <VoiceRecorder
                   maxDuration={voiceMaxDuration}
                   onRecordingComplete={handleVoiceRecordingComplete}
+                  onRecordingChange={onRecordingActivity}
                   disabled={sendDisabled || isSendingFee}
                   triggerLabel={_copy('dm.trayVoice', { defaultValue: 'Voice note' })}
                   triggerClassName={cn(ROW_A_BUTTON, 'text-zinc-400')}
@@ -1514,6 +1518,7 @@ export function ChatInput({ onSendMessage, onTypingActivity, groupPhotos = false
             <NoteRecordButton
               voiceMaxSeconds={voiceMaxDuration}
               onVoice={handleVoiceNote}
+              onRecordingChange={onRecordingActivity}
               onVideo={handleVideoNote}
               allowPlayOnce={playOnceNotes}
               disabled={sendDisabled}
@@ -1522,6 +1527,7 @@ export function ChatInput({ onSendMessage, onTypingActivity, groupPhotos = false
             <VoiceRecorder
               maxDuration={voiceMaxDuration}
               onRecordingComplete={handleVoiceRecordingComplete}
+              onRecordingChange={onRecordingActivity}
               disabled={sendDisabled}
             />
           ))}
@@ -1614,6 +1620,7 @@ export function ChatInput({ onSendMessage, onTypingActivity, groupPhotos = false
             <NoteRecordButton
               voiceMaxSeconds={voiceMaxDuration}
               onVoice={handleVoiceNote}
+              onRecordingChange={onRecordingActivity}
               onVideo={handleVideoNote}
               allowPlayOnce={playOnceNotes}
               disabled={sendDisabled || isSendingFee}
@@ -1622,6 +1629,7 @@ export function ChatInput({ onSendMessage, onTypingActivity, groupPhotos = false
             <VoiceRecorder
               maxDuration={voiceMaxDuration}
               onRecordingComplete={handleVoiceRecordingComplete}
+              onRecordingChange={onRecordingActivity}
               disabled={sendDisabled || isSendingFee}
               hideTrigger={!showVoiceAction}
               triggerLabel={_copy('dm.trayVoice', { defaultValue: 'Voice note' })}

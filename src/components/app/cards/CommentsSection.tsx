@@ -3236,6 +3236,8 @@ function CommentsSectionForAccount({ tokenId, onClose, initialTab, onSelectionCh
   const isLoadingReplies = isLoading || (!error && filteredGroupedComments.length === 0
     && tipWallCards.length === 0 && (isPlaceholderData || (showTipWall && isTipWallLoading)));
   const knownEmpty = (stageCount ?? knownCount) === 0;
+  // The window under a feed post is short until it has replies in it.
+  const emptySize = page || isMobile || embedded ? 'section' : 'compact';
   const hideEmptyInline = !!page && !error && activeTab === 'replies' && !isAssistantReplying
     && (isLoadingReplies ? knownEmpty : filteredGroupedComments.length === 0);
 
@@ -3257,8 +3259,12 @@ function CommentsSectionForAccount({ tokenId, onClose, initialTab, onSelectionCh
           : embedded
             ? "flex flex-col h-full min-h-0 p-0 mt-0 relative"
             // The list inside is absolutely positioned, so this min height is the
-            // visible window. Desktop (lg+) gets a ~70% taller one than tablets.
-            : "flex flex-col min-h-[280px] lg:min-h-[476px] max-h-[600px] px-3 py-3 sm:px-4 relative"
+            // visible window. Desktop (lg+) gets a ~70% taller one than tablets,
+            // but only once there is something to read.
+            : cn(
+                "flex flex-col min-h-[280px] max-h-[600px] px-3 py-3 sm:px-4 relative transition-[min-height] duration-200 ease-out motion-reduce:transition-none",
+                (repliesWithActivity.length > 0 || tipWallCards.length > 0) && "lg:min-h-[476px]",
+              )
       )}
     >
 
@@ -3499,7 +3505,7 @@ function CommentsSectionForAccount({ tokenId, onClose, initialTab, onSelectionCh
                 {repliesWithActivity.length > 0 ? (
                   renderReplies()
                 ) : hideEmptyInline || tipWallCards.length ? null : (
-                  <AppState icon="posts" title={t('comments.emptyRepliesTitle')} description={t('comments.emptyRepliesBody')} size="section" />
+                  <AppState icon="posts" title={t('comments.emptyRepliesTitle')} description={t('comments.emptyRepliesBody')} size={emptySize} />
                 )}
               </AnimatePresence>
               </>
@@ -3566,7 +3572,7 @@ function CommentsSectionForAccount({ tokenId, onClose, initialTab, onSelectionCh
                 })}
               </div>
             ) : (
-              <AppState icon="posts" title={t('comments.emptyQuotesTitle')} description={t('comments.emptyQuotesBody')} size="section" />
+              <AppState icon="posts" title={t('comments.emptyQuotesTitle')} description={t('comments.emptyQuotesBody')} size={emptySize} />
             )}
           </div>
         )}
@@ -3647,7 +3653,7 @@ function CommentsSectionForAccount({ tokenId, onClose, initialTab, onSelectionCh
                 })}
               </div>
             ) : (
-              <AppState icon="subscriptions" title={t('comments.emptyRepostsTitle')} description={t('comments.emptyRepostsBody')} size="section" />
+              <AppState icon="subscriptions" title={t('comments.emptyRepostsTitle')} description={t('comments.emptyRepostsBody')} size={emptySize} />
             )}
           </div>
         )}
@@ -3669,7 +3675,7 @@ function CommentsSectionForAccount({ tokenId, onClose, initialTab, onSelectionCh
                     title={searchQuery ? t('comments.searchEmptyTitle') : t('comments.emptySearchTabTitle')}
                     description={searchQuery ? t('comments.searchEmptyBody') : t('comments.emptySearchTabBody')}
                     kind={searchQuery ? 'search-empty' : 'empty'}
-                    size="section"
+                    size={emptySize}
                   />
                 )}
               </AnimatePresence>
