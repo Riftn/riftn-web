@@ -122,6 +122,11 @@ const FLOAT_COUNT: Record<GiftTierKey, number> = {
   gold3: 12,
   gold10: 16,
   ultimate: 18,
+  champagne: 9,
+  supercar: 10,
+  smokeOut: 12,
+  iceOut: 14,
+  nice: 14,
 };
 
 const base = (p: Partial<Particle> & Pick<Particle, 'glyph' | 'motion'>): Particle => ({
@@ -297,6 +302,12 @@ function buildEffect(tier: GiftTier): Effect {
       fx.glints.push({ delay: 200, gate: -1 });
       break;
     }
+    /* The newer gifts have their full show in the gift engine; here they share the party's. */
+    case 'nice':
+    case 'iceOut':
+    case 'smokeOut':
+    case 'supercar':
+    case 'champagne':
     case 'party':
       fx.washes.push({ dir: 'br', stops: ['rgba(217,70,239,0.2)', 'rgba(0,0,0,0)', 'rgba(34,211,238,0.2)'] });
       fx.streamers = true;

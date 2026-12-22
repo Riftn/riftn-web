@@ -24,6 +24,11 @@ export type GiftTierKey =
   | 'spartans'
   | 'party'
   | 'gold3'
+  | 'iceOut'
+  | 'nice'
+  | 'smokeOut'
+  | 'supercar'
+  | 'champagne'
   | 'gold10'
   | 'ultimate';
 
@@ -73,6 +78,28 @@ export const GIFT_TIERS: readonly GiftTier[] = [
     accent: 'text-zinc-100',
   },
   {
+    key: 'nice',
+    min: 690_000,
+    name: 'Nice',
+    labelKey: 'liveGift.tier.nice',
+    descKey: 'liveGift.tierDesc.nice',
+    descFallback: 'A neon NICE sign lights up and kisses land all over the screen.',
+    emoji: '💋',
+    durationMs: 8000,
+    accent: 'text-pink-200',
+  },
+  {
+    key: 'iceOut',
+    min: 600_000,
+    name: 'Ice Out',
+    labelKey: 'liveGift.tier.iceOut',
+    descKey: 'liveGift.tierDesc.iceOut',
+    descFallback: 'The screen freezes over and diamonds are thrown at it.',
+    emoji: '💎',
+    durationMs: 8000,
+    accent: 'text-sky-200',
+  },
+  {
     key: 'gold3',
     min: 500_000,
     name: 'Golden Screen (3s)',
@@ -84,6 +111,17 @@ export const GIFT_TIERS: readonly GiftTier[] = [
     accent: 'text-zinc-200',
   },
   {
+    key: 'smokeOut',
+    min: 420_000,
+    name: 'Smoke Out',
+    labelKey: 'liveGift.tier.smokeOut',
+    descKey: 'liveGift.tierDesc.smokeOut',
+    descFallback: 'Green smoke rolls in, lasers cut through it and snacks rain down.',
+    emoji: '💨',
+    durationMs: 8000,
+    accent: 'text-emerald-200',
+  },
+  {
     key: 'party',
     min: 300_000,
     name: 'Party Celebration',
@@ -93,6 +131,17 @@ export const GIFT_TIERS: readonly GiftTier[] = [
     emoji: '🎉',
     durationMs: 5000,
     accent: 'text-zinc-200',
+  },
+  {
+    key: 'supercar',
+    min: 250_000,
+    name: 'Supercar',
+    labelKey: 'liveGift.tier.supercar',
+    descKey: 'liveGift.tierDesc.supercar',
+    descFallback: 'A supercar drifts in, floods the screen with its lights and launches off.',
+    emoji: '🏎️',
+    durationMs: 7000,
+    accent: 'text-red-200',
   },
   {
     key: 'spartans',
@@ -115,6 +164,17 @@ export const GIFT_TIERS: readonly GiftTier[] = [
     emoji: '💍',
     durationMs: 3500,
     accent: 'text-zinc-300',
+  },
+  {
+    key: 'champagne',
+    min: 75_000,
+    name: 'Champagne',
+    labelKey: 'liveGift.tier.champagne',
+    descKey: 'liveGift.tierDesc.champagne',
+    descFallback: 'The cork flies at the screen, foam sprays and two glasses clink.',
+    emoji: '🍾',
+    durationMs: 6500,
+    accent: 'text-amber-100',
   },
   {
     key: 'crown',
