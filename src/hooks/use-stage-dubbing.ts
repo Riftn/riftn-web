@@ -7,19 +7,13 @@ import { useTranslation as _useCopy } from 'react-i18next';
  * charges nothing; each minute silently ticks a counter on the server; when
  * the stage ends the listener sees what they used and confirms once.
  *
- * No wallet interaction happens anywhere in here. The only on-chain step in
- * the whole feature is topping up DHB, which happens in the wallet long before
- * any of this — the tab draws against that deposit.
+ * The bill is paid from the listener's Tokens balance.
  *
  * The generating half lives in `use-stage-captions.ts`, hanging off the same
  * finalised-line trigger as translation.
  *
- * `stage-dub-payment` is imported dynamically, never at the top. This hook is
- * reached statically from AppLayout (→ AudioSpacesModal → StageCaptions), so a
- * top-level import pulls aa-utils, wagmi and RainbowKit into the ENTRY chunk and
- * `scripts/check-entry-bundle.mjs` fails the build — which is what happened
- * between #378 and #389, taking every deploy with it. Same reason
- * `use-tip-payment` and `use-ppv-payment` reach for aa-utils behind an await.
+ * Payment code is imported where it is used: this hook is reached statically
+ * from AppLayout (→ AudioSpacesModal → StageCaptions).
  */
 
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -50,44 +44,8 @@ export interface DubQuote {
   minimumDhb: number;
   treasury: string;
   clonedVoice: boolean;
-}
-
-/**
- * A transfer that has been signed for a tab but not yet confirmed by the
- * server, kept where a reload cannot lose it.
- *
- * The money leaves the wallet before the server is told about it, so the gap
- * between those two is the dangerous one: a dropped response, a closed tab, a
- * refresh. Anything that sends a fresh transfer to cover that gap charges the
- * listener twice for one session. The hash is the receipt, so it is kept until
- * the server acknowledges it and only then thrown away.
- */
-const SENT_HASH_KEY = 'dehub.dub.sentHash';
-
-function sentHashes(): Record<string, string> {
-  try {
-    return JSON.parse(localStorage.getItem(SENT_HASH_KEY) || '{}') as Record<string, string>;
-  } catch {
-    return {};
-  }
-}
-
-function readSentHash(spaceId: string): string | null {
-  return sentHashes()[spaceId] ?? null;
-}
-
-function rememberSentHash(spaceId: string, txHash: string): void {
-  try {
-    localStorage.setItem(SENT_HASH_KEY, JSON.stringify({ ...sentHashes(), [spaceId]: txHash }));
-  } catch { /* private mode — the in-flight settle below still uses the hash */ }
-}
-
-function forgetSentHash(spaceId: string): void {
-  try {
-    const all = sentHashes();
-    delete all[spaceId];
-    localStorage.setItem(SENT_HASH_KEY, JSON.stringify(all));
-  } catch { /* nothing to clean up */ }
+  /** The server takes a payment from the Tokens balance. */
+  tokensReady?: boolean;
 }
 
 /** What the listener is asked to confirm once the stage ends. */
@@ -95,8 +53,8 @@ export interface DubBill {
   spaceId: string;
   minutes: number;
   owedDhb: number;
-  /** Where the DHB goes. Served by the function so it is never hard-coded twice. */
-  treasury: string;
+  /** The server takes a payment from the Tokens balance. */
+  tokensReady?: boolean;
 }
 
 export interface StageDubbing {
@@ -191,7 +149,7 @@ export function useStageDubbing(
       const { data } = await callDub<{
         minutes: number;
         owedDhb: number;
-        treasury: string;
+        tokensReady?: boolean;
         settled: boolean;
       }>({ action: 'bill', spaceId: target }, wallet);
 
@@ -200,7 +158,7 @@ export function useStageDubbing(
         spaceId: target,
         minutes: data.minutes,
         owedDhb: data.owedDhb,
-        treasury: data.treasury,
+        tokensReady: data.tokensReady,
       });
       return true;
     },
@@ -229,7 +187,7 @@ export function useStageDubbing(
           spaceId,
           minutes: used,
           owedDhb: used * quote.pricePerMinuteDhb,
-          treasury: quote.treasury,
+          tokensReady: quote.tokensReady,
         });
         void raiseOpenTab(spaceId);
       }
@@ -266,18 +224,14 @@ export function useStageDubbing(
       setStarting(true);
       try {
         // Check the wallet can cover a reasonable session before starting one.
-        // The real enforcement is that a tab cannot be closed without a
-        // transfer landing on chain — this is here so nobody discovers they
-        // are short only after listening for twenty minutes.
-        const { readDhbBalance } = await import('@/lib/stage-dub-payment');
-        const held = await readDhbBalance();
-        if (quote && held < quote.minimumDhb) {
-          toast.error(i18n.t('dub.notEnoughTokens'), {
-            description: i18n.t('dub.notEnoughTokensDescription', {
-              needed: quote.minimumDhb.toLocaleString(),
-              held: Math.floor(held).toLocaleString(),
-            }),
-          });
+        // The real enforcement is that a tab cannot be closed unpaid — this is
+        // here so nobody discovers they are short only after listening for
+        // twenty minutes. A balance that can't be read stops nobody.
+        const { getMyAppTokens } = await import('@/lib/api/dehub/app-tokens');
+        const held = await getMyAppTokens().then(me => Number(me.balance), () => null);
+        if (quote && held !== null && held < quote.minimumDhb) {
+          const { TokensShortError, toastTokensShort } = await import('@/lib/riftn-pay');
+          toastTokensShort(new TokensShortError(quote.minimumDhb, held));
           return;
         }
 
@@ -330,36 +284,44 @@ export function useStageDubbing(
   );
 
   const settle = useCallback(async () => {
-    if (!bill || settling) return;
+    if (!bill || settling || !wallet) return;
     setSettling(true);
     try {
-      // A transfer already sent for this tab is reused rather than repeated.
-      // Confirmation can fail after the DHB has left — a lost response, an
-      // amount short of what the server counted — and the old code left the
-      // Pay button live with the bill still on screen, which invited a second
-      // transfer for the same session. The server takes the same hash twice
-      // quite happily; the wallet does not get its money back.
-      const sent = readSentHash(bill.spaceId);
-      const { payForDubbing } = await import('@/lib/stage-dub-payment');
-      const txHash = sent ?? (await payForDubbing(bill.owedDhb, bill.treasury)).txHash;
-      if (!sent) rememberSentHash(bill.spaceId, txHash);
+      // Pay exactly what the server counted. If the last minutes changed the
+      // bill, show the new one and let them say yes to that instead.
+      const { data: tab } = await callDub<{ minutes: number; owedDhb: number; tokensReady?: boolean; settled: boolean }>(
+        { action: 'bill', spaceId: bill.spaceId }, wallet,
+      );
+      if (tab?.settled) {
+        setBill(null);
+        return;
+      }
+      if (tab && tab.owedDhb > 0 && tab.owedDhb !== bill.owedDhb) {
+        setBill({ spaceId: bill.spaceId, minutes: tab.minutes, owedDhb: tab.owedDhb, tokensReady: tab.tokensReady });
+        return;
+      }
+
+      // The payment is remembered until the server closes the tab, so pressing
+      // Pay again after a lost answer confirms it rather than paying twice.
+      const { payRiftn } = await import('@/lib/riftn-pay');
+      const payment = await payRiftn({
+        wallet, purpose: 'dub', item: bill.spaceId, amount: bill.owedDhb, ready: bill.tokensReady === true,
+      });
 
       const { data, error } = await callDub<{ ok: boolean; minutes: number; paidDhb: number }>(
-        { action: 'settle', spaceId: bill.spaceId, txHash },
+        { action: 'settle', spaceId: bill.spaceId, txHash: payment.txHash },
         wallet,
       );
 
       if (error || !data?.ok) {
-        // The transfer is on chain either way — never tell them to send it
-        // again, or they will pay twice for one session. The hash is kept, so
-        // pressing Pay again retries confirmation with it rather than paying.
+        // The Tokens have left either way, so never tell them to pay again.
         toast.error(error ?? _translateCopy("copy.e56c8547b460", { defaultValue: "Payment sent but not confirmed yet." }), {
           description: i18n.t('dub.paymentLeftWallet'),
         });
         return;
       }
 
-      forgetSentHash(bill.spaceId);
+      payment.done();
       toast.success(
         data.paidDhb > 0
           ? i18n.t('dub.paidForMinutes', { amount: data.paidDhb, minutes: data.minutes })
@@ -367,7 +329,8 @@ export function useStageDubbing(
       );
       setBill(null);
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : _translateCopy("copy.4225d535fe99", { defaultValue: "Payment failed." }));
+      const { toastTokensShort } = await import('@/lib/riftn-pay');
+      if (!toastTokensShort(err)) toast.error(err instanceof Error ? err.message : _translateCopy("copy.4225d535fe99", { defaultValue: "Payment failed." }));
     } finally {
       setSettling(false);
     }
@@ -391,7 +354,7 @@ export function useStageDubbing(
       const { data } = await callDub<{
         minutes: number;
         owedDhb: number;
-        treasury: string;
+        tokensReady?: boolean;
         settled: boolean;
       }>({ action: 'bill', spaceId }, wallet);
       if (cancelled || !data || data.settled || data.minutes <= 0 || data.owedDhb <= 0) return;
@@ -399,7 +362,7 @@ export function useStageDubbing(
         spaceId,
         minutes: data.minutes,
         owedDhb: data.owedDhb,
-        treasury: data.treasury,
+        tokensReady: data.tokensReady,
       });
     })();
     return () => { cancelled = true; };

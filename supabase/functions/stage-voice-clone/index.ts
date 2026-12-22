@@ -151,7 +151,7 @@ Deno.serve(async (req) => {
       // A quote commits nothing and needs no wallet — it is the number the
       // host reads before deciding whether to do this at all.
       if (action === 'quote') {
-        return jsonResponse({ modelId: MODEL_ID, priceDhb, treasury: DHB_TREASURY });
+        return jsonResponse({ modelId: MODEL_ID, priceDhb, treasury: DHB_TREASURY, tokensReady: true });
       }
 
       const auth = await requireDeHubAuth(req);
@@ -164,6 +164,8 @@ Deno.serve(async (req) => {
         return jsonResponse({
           priceDhb,
           treasury: DHB_TREASURY,
+          /** The price can be paid from the in-app balance. */
+          tokensReady: true,
           /** Has a voice already — so no recording step, whatever is owed. */
           owned: !!voice,
           /** Has paid before. Switching on and off is free from here on. */

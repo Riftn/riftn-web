@@ -12,14 +12,11 @@ import { useSurfaceDraft } from '@/hooks/use-surface-draft';
  * doubles as proof that the route works before the reader is promised messages
  * on it.
  *
- * The deposit itself is an ordinary DHB transfer to an address the server
- * names. The client never says how much arrived — it hands over the hash and
- * the server reads the amount off the chain. Claiming is safe to repeat and
- * answers `pending` while the receipt catches up, so a dropped response is a
- * retry rather than a second payment.
+ * The deposit comes out of the Tokens balance. The server reads the amount off
+ * its own receipt, never from the client, and crediting is safe to repeat.
  */
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Loader2 } from "lucide-react";
@@ -37,6 +34,9 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { SETTINGS_FIELD_CLASS, SETTINGS_LABEL_CLASS } from '@/components/app/settings/SettingsRow';
+import { useAuth } from '@/contexts/AuthContext';
+import { APP_TOKENS_QUERY_KEY } from '@/hooks/use-app-tokens';
+import { payRiftn, toastTokensShort } from '@/lib/riftn-pay';
 import {
   claimSmsDeposit,
   getSmsNotificationStatus,
@@ -55,10 +55,6 @@ interface SmsNotificationsDialogProps {
   statusKey: readonly unknown[];
 }
 
-/** How long to keep asking the server about a transfer the chain has not shown yet. */
-const CLAIM_ATTEMPTS = 12;
-const CLAIM_GAP_MS = 5_000;
-
 const nf = (value: number) => value.toLocaleString('en-US');
 
 export function SmsNotificationsDialog({
@@ -72,18 +68,10 @@ export function SmsNotificationsDialog({
 
   const [phone, setPhone] = useSurfaceDraft("components/app/settings/SmsNotificationsDialog.tsx:phone", '');
   const [code, setCode] = useState('');
-  const [stage, setStage] = useState<'idle' | 'paying' | 'confirming'>('idle');
-  const cancelled = useRef(false);
+  const { walletAddress } = useAuth();
 
   useEffect(() => {
-    if (!open) {
-      setCode('');
-      setStage('idle');
-    }
-    cancelled.current = false;
-    return () => {
-      cancelled.current = true;
-    };
+    if (!open) setCode('');
   }, [open]);
 
   const refresh = () => queryClient.invalidateQueries({ queryKey: statusKey });
@@ -101,56 +89,21 @@ export function SmsNotificationsDialog({
 
   const deposit = useMutation({
     mutationFn: async () => {
-      if (!status?.depositAddress) throw new Error(t('settings.smsUnavailable'));
-
-      // Imported at call time: this dialog is reachable from a cached page and
-      // scripts/check-entry-bundle.mjs fails the build if wagmi lands in the
-      // entry chunk.
-      const { sendERC20Token } = await import('@/lib/wallet/send');
-      const { pickPayChain } = await import('@/lib/wallet/pay-chain');
-      const { getWalletAddress } = await import('@/lib/contracts/aa-utils');
-      const { toWei } = await import('@/lib/contracts/dhb-token');
-
-      const amount = status.minDepositDhb;
-      const payer = await getWalletAddress();
-      const { chainId } = await pickPayChain(
-        payer,
-        toWei(amount),
-        status.chains.map(chain => chain.chainId),
-      );
-      const chain = status.chains.find(entry => entry.chainId === chainId);
-      if (!chain?.tokenAddress) throw new Error(t('settings.smsChainUnsupported'));
-
-      setStage('paying');
-      const sent = await sendERC20Token(
-        chain.tokenAddress,
-        status.depositAddress,
-        String(amount),
-        18,
-        chainId,
-      );
-      if (!sent?.hash) throw new Error(t('settings.smsDepositNotSent'));
-
-      // Past this line the money has left. Giving up here would strand a real
-      // transfer with no credit behind it, so the loop runs to the end and the
-      // hash is surfaced rather than swallowed if it still has not landed.
-      setStage('confirming');
-      for (let attempt = 0; attempt < CLAIM_ATTEMPTS; attempt++) {
-        if (cancelled.current) break;
-        const result = await claimSmsDeposit(sent.hash, chainId);
-        if (!result.pending) return result;
-        await new Promise(resolve => setTimeout(resolve, CLAIM_GAP_MS));
-      }
-      throw new Error(t('settings.smsDepositSlow', { hash: sent.hash }));
+      if (!status || !walletAddress) throw new Error(t('settings.smsUnavailable'));
+      // Remembered until it is credited, so pressing again after a lost answer
+      // finishes this top-up instead of paying for another.
+      const payment = await payRiftn({ wallet: walletAddress, purpose: 'sms', item: 'deposit', amount: status.minDepositDhb });
+      const result = await claimSmsDeposit(payment.txHash, payment.chainId);
+      payment.done();
+      return result;
     },
     onSuccess: () => {
-      setStage('idle');
       toast.success(t('settings.smsUnlocked'));
       refresh();
+      void queryClient.invalidateQueries({ queryKey: [APP_TOKENS_QUERY_KEY] });
     },
     onError: (error: Error) => {
-      setStage('idle');
-      toast.error(error.message, { duration: 12000 });
+      if (!toastTokensShort(error)) toast.error(error.message, { duration: 12000 });
     },
   });
 
@@ -218,12 +171,8 @@ export function SmsNotificationsDialog({
               disabled={busy}
               onClick={() => deposit.mutate()}
             >
-              {stage !== 'idle' && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-              {stage === 'paying'
-                ? t('settings.smsDepositPaying')
-                : stage === 'confirming'
-                  ? t('settings.smsDepositConfirming')
-                  : t('settings.smsDepositAction', { dhb: nf(status.minDepositDhb) })}
+              {deposit.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+              {t('settings.smsDepositAction', { dhb: nf(status.minDepositDhb) })}
             </Button>
           </div>
         )}

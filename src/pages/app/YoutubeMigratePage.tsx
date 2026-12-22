@@ -60,53 +60,11 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { useTranslation } from 'react-i18next';
 import i18n from '@/i18n';
+import { payRiftn, toastTokensShort } from '@/lib/riftn-pay';
 import { useAuth } from '@/contexts/AuthContext';
 import { useAuthPrompt } from '@/components/app/AuthPrompt';
 import dehubCoin from '@/assets/dehub-coin.png';
 
-/**
- * A migration transfer that has been signed but not yet settled.
- *
- * The DHB leaves the wallet, and only then does settleMigration get told about
- * it. Anything that fails in that gap must not send a second transfer for the
- * same charge, so the receipt is kept until settle has acknowledged it. The
- * post-quota path stashes its settlement for the same reason.
- */
-interface SentMigrationPayment {
-  txHash: string;
-  chainId: number;
-}
-
-const MIGRATION_PAID_KEY = 'dehub.migrate.sentPayment';
-
-function sentMigrationPayments(): Record<string, SentMigrationPayment> {
-  try {
-    return JSON.parse(localStorage.getItem(MIGRATION_PAID_KEY) || '{}');
-  } catch {
-    return {};
-  }
-}
-
-function readSentMigrationPayment(chargeId: string): SentMigrationPayment | null {
-  return sentMigrationPayments()[chargeId] ?? null;
-}
-
-function rememberSentMigrationPayment(chargeId: string, payment: SentMigrationPayment): void {
-  try {
-    localStorage.setItem(
-      MIGRATION_PAID_KEY,
-      JSON.stringify({ ...sentMigrationPayments(), [chargeId]: { txHash: payment.txHash, chainId: payment.chainId } }),
-    );
-  } catch { /* private mode — the retry inside this page load still reuses it */ }
-}
-
-function forgetSentMigrationPayment(chargeId: string): void {
-  try {
-    const all = sentMigrationPayments();
-    delete all[chargeId];
-    localStorage.setItem(MIGRATION_PAID_KEY, JSON.stringify(all));
-  } catch { /* nothing to clean up */ }
-}
 import {
   listChannelVideos,
   quoteMigration,
@@ -500,34 +458,23 @@ export default function YoutubeMigratePage() {
         // Fully covered by credit — nothing to sign, just settle.
         await settleMigration(q.chargeId, '0x0', 0);
       } else {
-        if (!q.recipient) throw new Error(t('migrate.errNoPayments'));
-        const { payDhb } = await import('@/lib/dhb-payment');
+        if (!user?.address) throw new Error(t('migrate.errPayment'));
         toast.loading(t('migrate.paying', { amount: q.amountDhb.toLocaleString() }), {
           id: 'migration-pay',
           duration: Infinity,
         });
-        // A transfer already sent for this charge is reused rather than
-        // repeated. The DHB leaves the wallet before settleMigration is called,
-        // so a failure in that gap — a blip, a 5xx — used to drop back to a
-        // live Pay button and send a second transfer for the same charge.
-        const alreadySent = readSentMigrationPayment(q.chargeId);
-        const payment = alreadySent ?? await payDhb(q.amountDhb, q.recipient, {
-          context: t('migrate.payContext'),
-          expectedSigner: user?.address,
-          shortfallMessage: (amount, has) =>
-            t('migrate.shortfall', { amount: amount.toLocaleString(), has: has.toLocaleString() }),
-        });
-        if (!alreadySent) rememberSentMigrationPayment(q.chargeId, payment);
-        toast.dismiss('migration-pay');
+        // Remembered until the charge is settled, so a retry never pays twice.
+        const payment = await payRiftn({ wallet: user.address, purpose: 'migration', item: q.chargeId, amount: q.amountDhb });
         await settleMigration(q.chargeId, payment.txHash, payment.chainId);
-        forgetSentMigrationPayment(q.chargeId);
+        payment.done();
+        toast.dismiss('migration-pay');
       }
       setCharge(null);
       setStage('processing');
       pollCharge(q.chargeId);
     } catch (err) {
       toast.dismiss('migration-pay');
-      toast.error(err instanceof Error ? err.message : t('migrate.errPayment'));
+      if (!toastTokensShort(err)) toast.error(err instanceof Error ? err.message : t('migrate.errPayment'));
       // Back to the quote, not to the stage before it.
       //
       // payFallback is 'listing', and the picker only renders when there is no

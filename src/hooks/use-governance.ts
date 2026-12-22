@@ -27,21 +27,8 @@ import { useSelfBadge, preferLiveBalance } from '@/hooks/use-self-badge-balance'
 import { useBadgeScale } from '@/hooks/use-badge-scale';
 import { dehubAuthHeaders } from '@/lib/ai-invoke';
 import { escapeFilterValue } from '@/lib/postgrest-filter';
-import { Interface } from 'ethers';
-import {
-  writeContractAA,
-  getWalletAddress,
-  getERC20Balance,
-  switchChain,
-} from '@/lib/contracts/aa-utils';
 import { toastTxError } from '@/lib/tx-error-toast';
-import { DHB_TOKEN, toWei, getChainConfig, BASE_CHAIN_ID } from '@/lib/contracts/dhb-token';
-
-const GOVERNANCE_TREASURY = '0xbf3039b0bb672b268e8384e30d81b1e6a8a43b2c';
-
-const erc20TransferInterface = new Interface([
-  'function transfer(address to, uint256 amount) returns (bool)',
-]);
+import { toastTokensShort } from '@/lib/riftn-pay';
 
 export type GovernanceSort = 'most_voted' | 'newest';
 export type GovernanceStatus = 'open' | 'completed' | 'passed' | 'rejected';
@@ -221,16 +208,18 @@ async function callGovernance<T>(name: string, body: Record<string, unknown>): P
     const context = (error as { context?: Response }).context;
     let detail: string | undefined;
     let code: string | undefined;
+    let tokensReady = false;
     if (context) {
       try {
         const payload = await context.json();
         detail = payload?.error;
         code = typeof payload?.code === 'string' ? payload.code : undefined;
+        tokensReady = payload?.tokensReady === true;
       } catch {
         // Body was not JSON — fall through to the generic message.
       }
     }
-    throw Object.assign(new Error(detail || error.message || 'Request failed'), code ? { code } : {});
+    throw Object.assign(new Error(detail || error.message || 'Request failed'), { httpStatus: context?.status, tokensReady, ...(code ? { code } : {}) });
   }
   if ((data as { error?: string })?.error) throw new Error((data as { error: string }).error);
   return data as T;
@@ -331,55 +320,13 @@ export function useGovernanceUserVotes() {
 
 const GOVERNANCE_PROPOSAL_FEE = 10000; // DHB per proposal
 
-/**
- * A proposal fee that is on chain but whose proposal has not been recorded yet.
- *
- * The 10,000 DHB leaves the wallet before the edge function is told about it,
- * and that function verifies through an indexer which can lag a transfer by a
- * few seconds — so its own answer is "not on chain yet, wait a moment and
- * retry". The mutation threw on that, and pressing Submit again sent a second
- * 10,000 DHB while the first sat unclaimed with a one-hour window to be used
- * in and no way for the user to reach it.
- *
- * Keyed on the proposal's own text, because there is no id until the row
- * exists. Cleared the moment the proposal is recorded.
- */
-const PENDING_FEE_KEY = 'dehub.governance.pendingFee';
-
-/** JSON rather than a joined string, so no title and body can collide. */
-function proposalKey(title: string, description: string): string {
-  return JSON.stringify([title.trim(), description.trim()]);
-}
-
-function rememberProposalFee(title: string, description: string, txHash: string): void {
-  try {
-    localStorage.setItem(PENDING_FEE_KEY, JSON.stringify({ key: proposalKey(title, description), txHash }));
-  } catch { /* private mode — the in-flight retries below still reuse it */ }
-}
-
-function readProposalFee(title: string, description: string): string | null {
-  try {
-    const raw = JSON.parse(localStorage.getItem(PENDING_FEE_KEY) || 'null');
-    if (raw?.key !== proposalKey(title, description)) return null;
-    return typeof raw.txHash === 'string' ? raw.txHash : null;
-  } catch {
-    return null;
-  }
-}
-
-function forgetProposalFee(): void {
-  try {
-    localStorage.removeItem(PENDING_FEE_KEY);
-  } catch { /* nothing to clean up */ }
-}
-
-/** The indexer lag the server tells us to wait out. */
+/** How long to wait when the server could not read the receipt just now. */
 const FEE_RETRY_DELAYS_MS = [2000, 4000, 8000];
 
 /**
- * Record the proposal against a fee already paid, waiting out indexer lag.
+ * Record the proposal against a fee already paid.
  *
- * The server distinguishes "not indexed yet" from a real refusal, and only the
+ * The server distinguishes "could not read it yet" from a real refusal, and only the
  * first is worth retrying — a wrong amount or a spent hash will not become
  * right by asking again.
  */
@@ -406,7 +353,6 @@ async function submitWithPaidFee(
       if (!/not on chain yet|wait a moment/i.test(message)) throw err;
       const wait = FEE_RETRY_DELAYS_MS[attempt];
       if (wait === undefined) break;
-      toast.loading('Confirming your fee on chain…', { id: 'governance-proposal-fee' });
       await new Promise((resolve) => setTimeout(resolve, wait));
     }
   }
@@ -429,76 +375,48 @@ export function useSubmitGovernanceProposal() {
     }) => {
       if (!walletAddress) throw new Error('Not authenticated');
 
-      // A fee already paid for this exact proposal is reused rather than paid
-      // again. Reached when the first attempt's fee landed but recording the
-      // proposal did not — the retry below is the same call, not a new charge.
-      const alreadyPaid = readProposalFee(title, description);
-      if (alreadyPaid) {
-        const retried = await submitWithPaidFee(title, description, alreadyPaid, media, options);
-        forgetProposalFee();
-        return retried.proposal;
+      // Badge holders post free, and the server decides who that is. It answers
+      // everyone else with the fee, before anything is written or charged.
+      let tokensReady = false;
+      try {
+        const free = await submitWithPaidFee(title, description, null, media, options);
+        return free.proposal;
+      } catch (err) {
+        const message = err instanceof Error ? err.message : String(err);
+        if (!/without a staking badge/i.test(message)) throw err;
+        tokensReady = (err as { tokensReady?: boolean }).tokensReady === true;
       }
 
-      // Badge holders post free. The server decides; if it disagrees (badge
-      // lookup lagging), it answers with feeRequired and we fall through to
-      // the paid path below.
-      if (selfWeight > 0) {
-        try {
-          const free = await submitWithPaidFee(title, description, null, media, options);
-          return free.proposal;
-        } catch (err) {
-          const message = err instanceof Error ? err.message : String(err);
-          if (!/without a staking badge/i.test(message)) throw err;
-        }
+      // A fee that never bought a proposal is found again here instead of being
+      // paid a second time.
+      toast.loading(i18n.t('tokenPayments.paying', { amount: GOVERNANCE_PROPOSAL_FEE.toLocaleString() }), { id: 'governance-proposal-fee' });
+      const { payRiftn } = await import('@/lib/riftn-pay');
+      const fee = await payRiftn({
+        wallet: walletAddress, purpose: 'governance', item: 'proposal', amount: GOVERNANCE_PROPOSAL_FEE, ready: tokensReady,
+      });
+      try {
+        // The row is written by the edge function, not from here: the insert
+        // this replaced had no idea a fee existed, so posting straight to
+        // PostgREST created a free proposal.
+        const result = await submitWithPaidFee(title, description, fee.txHash, media, options);
+        fee.done();
+        return result.proposal;
+      } catch (err) {
+        // 409: this fee already bought a proposal and only the answer got lost.
+        if ((err as { httpStatus?: number }).httpStatus === 409) fee.done();
+        throw err;
       }
-
-      // ── Charge 10,000 DHB proposal fee ─────────────────────
-      const chainConfig = getChainConfig(BASE_CHAIN_ID);
-      await switchChain(BASE_CHAIN_ID);
-      const signerAddress = await getWalletAddress();
-      const amountWei = toWei(GOVERNANCE_PROPOSAL_FEE, DHB_TOKEN.decimals);
-      const balance = await getERC20Balance(chainConfig.dhbToken, signerAddress, BASE_CHAIN_ID);
-
-      if (balance < amountWei) {
-        const balanceHuman = Number(balance) / 1e18;
-        throw new Error(
-          i18n.t('governance.notEnoughUnstakedTokens', {
-            needed: GOVERNANCE_PROPOSAL_FEE.toLocaleString(),
-            held: balanceHuman.toFixed(2),
-          })
-        );
-      }
-
-      toast.loading('Processing proposal fee...', { id: 'governance-proposal-fee' });
-
-      const txResult = await writeContractAA(
-        chainConfig.dhbToken,
-        erc20TransferInterface,
-        'transfer',
-        [GOVERNANCE_TREASURY, amountWei],
-        { context: 'Governance proposal fee', chainId: BASE_CHAIN_ID }
-      );
-
-      const receipt = await txResult.wait(1);
-      toast.dismiss('governance-proposal-fee');
-      const feeTxHash = receipt?.hash || txResult.hash;
-      rememberProposalFee(title, description, feeTxHash);
-
-      // ── Record proposal, once the chain agrees the fee was paid ──
-      // The row is written by the edge function, not from here: the insert
-      // this replaced had no idea a fee existed, so posting straight to
-      // PostgREST created a free proposal.
-      const result = await submitWithPaidFee(title, description, feeTxHash, media, options);
-      forgetProposalFee();
-      return result.proposal;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['governance-proposals'] });
       queryClient.invalidateQueries({ queryKey: ['governance-proposals-total-count'] });
+      queryClient.invalidateQueries({ queryKey: ['app-tokens-me'] });
+      toast.dismiss('governance-proposal-fee');
       toast.success(_copy("copy.d866de7ac5f2", { defaultValue: "Governance proposal submitted!" }));
     },
     onError: (err: any) => {
       toast.dismiss('governance-proposal-fee');
+      if (toastTokensShort(err)) return;
       // The drawer's fields are drafts persisted per account, so nothing typed
       // is lost — say so, otherwise a failure reads as "my proposal vanished".
       toastTxError(err, err?.message || i18n.t('governance.submitFailed'), {

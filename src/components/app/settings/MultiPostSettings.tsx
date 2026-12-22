@@ -4,6 +4,7 @@ import { useQuery, useQueryClient, type QueryClient } from '@tanstack/react-quer
 import { socialReachQueryKey } from '@/hooks/use-social-reach';
 import { syncSocialReach } from '@/lib/social-reach';
 import { toast } from 'sonner';
+import { toastTokensShort } from '@/lib/riftn-pay';
 import { Clock, Unlink } from "lucide-react";
 import Coins from "@/components/ui/cut-icons/coins";
 import Link2 from "@/components/ui/cut-icons/link";
@@ -181,7 +182,7 @@ export function useMultipostSetup({ inPost = false }: { inPost?: boolean } = {})
       toast.success(t('multiPost.bought', { count: credits }));
       refresh();
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : String(err));
+      if (!toastTokensShort(err)) toast.error(err instanceof Error ? err.message : String(err));
     } finally {
       setBuying(false);
     }

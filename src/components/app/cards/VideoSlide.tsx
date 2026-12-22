@@ -238,6 +238,8 @@ const VideoSlideBody = memo(function VideoSlideBody({
     if (playbackPhase === 'failed') onPlaybackFailed?.();
   }, [playbackPhase, onPlaybackFailed]);
   const [progress, setProgress] = useState(0);
+  const [lineGlides, setLineGlides] = useState(false);
+  const lineAtRef = useRef(0);
   const [isSeeking, setIsSeeking] = useState(false);
   // A finger is down on the scrubber, before it has moved enough to seek.
   const [seekPressed, setSeekPressed] = useState(false);
@@ -367,7 +369,14 @@ const VideoSlideBody = memo(function VideoSlideBody({
       const dur = videoRef.current.duration;
       if (dur > 0) {
         const clip = clipOf(videoRef.current);
-        setProgress(clip.length > 0 ? Math.max(0, Math.min(1, (ct - clip.start) / clip.length)) : ct / dur);
+        const length = clip.length > 0 ? clip.length : dur;
+        const ratio = clip.length > 0 ? Math.max(0, Math.min(1, (ct - clip.start) / clip.length)) : ct / dur;
+        const played = (ratio - lineAtRef.current) * length;
+        lineAtRef.current = ratio;
+        // The clock ticks about four times a second. The line glides from one
+        // tick to the next; a loop, a jump or a restart still lands at once.
+        setLineGlides(!videoRef.current.paused && played > 0 && played < 1.5);
+        setProgress(ratio);
         onTimeUpdate?.(ct, dur, videoRef.current.loop);
       }
     }
@@ -447,6 +456,8 @@ const VideoSlideBody = memo(function VideoSlideBody({
     const clip = clipOf(video);
     if (!clip.length) return;
     video.currentTime = clip.start + ratio * clip.length;
+    lineAtRef.current = ratio;
+    setLineGlides(false);
     setProgress(ratio);
   }, [clipOf]);
 
@@ -646,6 +657,7 @@ const VideoSlideBody = memo(function VideoSlideBody({
   // place, or the viewer's video container through the portal below. `z-20`
   // clears the action bar's gradient (`z-10`) once it is a sibling of it, and
   // it never takes a click either way: the zone below owns the interaction.
+  const lineGlide = lineGlides && !isSeeking ? 'transform 260ms linear' : 'none';
   const progressBar = (
     <div className={cn(
       "absolute bottom-0 left-0 right-0 z-20 pointer-events-none",
@@ -655,7 +667,7 @@ const VideoSlideBody = memo(function VideoSlideBody({
       <div className="absolute inset-0 bg-white/20" />
       <div
         className="absolute inset-0 origin-left bg-white/80"
-        style={{ transform: `scaleX(${Math.min(1, Math.max(0, progress))})` }}
+        style={{ transform: `scaleX(${Math.min(1, Math.max(0, progress))})`, transition: lineGlide }}
       />
       {/* Read only while a scrub is re-rendering this on every move. */}
       <StoryboardPreview
@@ -689,23 +701,25 @@ const VideoSlideBody = memo(function VideoSlideBody({
         lensUp ? "h-1" : "h-[3px]",
       )}>
         {/* Drawn on the video, so light themes keep it white. */}
-        <div data-keep-white className="absolute inset-0 origin-left bg-white" style={{ transform: `scaleX(${fraction})` }} />
+        <div data-keep-white className="absolute inset-0 origin-left bg-white" style={{ transform: `scaleX(${fraction})`, transition: lineGlide }} />
       </div>
+      {/* A strip as wide as the line carries the dot, so it glides with the fill. */}
+      <div data-keep-white data-shorts-line-dot className="pointer-events-none absolute inset-x-0 top-1/2 h-0" style={{ transform: `translateX(${fraction * 100}%)`, transition: lineGlide }}>
       <div
         data-keep-white
         data-shorts-line-rest={lensUp ? undefined : ''}
         className={cn(
-          "pointer-events-none absolute top-1/2 -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-full transition-[width,height,background-color,box-shadow] duration-200 ease-[cubic-bezier(0.3,1.5,0.5,1)] motion-reduce:transition-none",
+          "pointer-events-none absolute left-0 top-0 -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-full transition-[width,height,background-color,box-shadow] duration-200 ease-[cubic-bezier(0.3,1.5,0.5,1)] motion-reduce:transition-none",
           lensUp
             ? "h-9 w-[62px] border border-white/60 bg-white/15 shadow-[inset_0_1px_0_rgba(255,255,255,0.75),0_10px_26px_rgba(0,0,0,0.45)] [backdrop-filter:blur(2px)_saturate(1.9)_brightness(1.25)] [-webkit-backdrop-filter:blur(2px)_saturate(1.9)_brightness(1.25)]"
             : "h-2 w-2 bg-white shadow-[0_0_2px_rgba(0,0,0,0.35)]",
         )}
-        style={{ left: `${fraction * 100}%` }}
       >
         {lensUp && <>
           <span className="absolute inset-x-1.5 top-1/2 h-[15px] -translate-y-1/2 rounded-full" style={{ background: 'linear-gradient(90deg, #fff 50%, rgba(255,255,255,0.4) 50%)' }} />
           <span className="absolute inset-0 rounded-full bg-gradient-to-b from-white/55 via-transparent to-white/15" />
         </>}
+      </div>
       </div>
       <StoryboardPreview
         storyboard={short.storyboard}
