@@ -1960,8 +1960,9 @@ export function ShortsViewer({ dedicatedShorts, onBrowse, scrollerHeader, onFeed
    * plays and pauses. Anywhere else clears every button off the video for an
    * immersive view, and the next tap there brings them all back.
    */
-  // A tap that would pause waits a moment: a second tap inside it is a like,
-  // and the short should never stop for a like. Resuming stays instant.
+  // A tap that would pause, or hide or show the buttons, waits a moment: a
+  // second tap inside it is a like, and neither the short nor the buttons
+  // should move for a like. Resuming stays instant.
   const pendingPause = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => () => {
     if (pendingPause.current) clearTimeout(pendingPause.current);
@@ -1989,9 +1990,13 @@ export function ShortsViewer({ dedicatedShorts, onBrowse, scrollerHeader, onFeed
     }
     lastVideoTap.current = { kind: 'chrome', overlaysHidden, autoHidden };
     const hide = !(overlaysHidden || autoHidden);
-    setOverlaysHidden(hide);
-    setAutoHidden(false);
-    if (hide) setIsDescriptionExpanded(false);
+    if (pendingPause.current) clearTimeout(pendingPause.current);
+    pendingPause.current = setTimeout(() => {
+      pendingPause.current = null;
+      setOverlaysHidden(hide);
+      setAutoHidden(false);
+      if (hide) setIsDescriptionExpanded(false);
+    }, PAUSE_TAP_DELAY_MS);
   }, [videoContainer, overlaysHidden, autoHidden, togglePlayPause, isPaused]);
 
   /** The second tap of a double tap turned the first into a like: undo it. */
@@ -1999,13 +2004,13 @@ export function ShortsViewer({ dedicatedShorts, onBrowse, scrollerHeader, onFeed
     const last = lastVideoTap.current;
     lastVideoTap.current = null;
     if (!last) return;
+    if (pendingPause.current) {
+      // Nothing had happened yet: drop it, nothing to put back.
+      clearTimeout(pendingPause.current);
+      pendingPause.current = null;
+      return;
+    }
     if (last.kind === 'pause') {
-      if (pendingPause.current) {
-        // The pause had not happened yet: drop it, nothing to put back.
-        clearTimeout(pendingPause.current);
-        pendingPause.current = null;
-        return;
-      }
       undoPlayPause();
       return;
     }

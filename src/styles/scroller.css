@@ -468,6 +468,10 @@ html[data-theme="scroller"] [data-scroller-stack]:has([data-shorts-seek-slot]:no
 html[data-theme="scroller"] [data-scroller-stack]:has([data-shorts-seek-slot]:not(:empty)):has([data-shorts-playback]:not([data-scroller-no-row])) [data-scroller-compact] { bottom: 96px; }
 html[data-theme="scroller"] [data-scroller-home] [data-shorts-player] { -webkit-touch-callout: none; }
 html[data-theme="scroller"] [data-scroller-home] [data-shorts-player] img { -webkit-user-drag: none; }
+/* Phones: the "1 / 4" photo count sits below the row of tabs, not on it. */
+@media (max-width: 767px) {
+  html[data-theme="scroller"] [data-scroller-home] [data-shorts-photo-count] { top: calc(env(safe-area-inset-top, 0px) + 108px); }
+}
 html[data-theme="scroller"] [data-scroller-dock] :is([data-reel-text] > div.relative, [data-reel-article]) { padding-right: 72px; }
 /* Words start under the feed tabs, never behind them. */
 @media (max-width: 767px) {
