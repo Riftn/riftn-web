@@ -13,9 +13,10 @@
  */
 
 import type { ShortVideo, ReelPost } from '@/types/feed.types';
-import { asViewerSlide, isOpenRow, keepMatureSlide, mapToShortVideo } from '@/lib/short-video';
+import { asViewerSlide, keepMatureSlide, mapToShortVideo } from '@/lib/short-video';
+import { isHoldGated, isSubscriberGated } from '@/lib/content-gate';
+import type { ContentGateInfo } from '@/components/app/cards/GatedMedia';
 import { buildFeedImageUrls } from '@/lib/media-url';
-import { isBrainrotPlayable } from '@/lib/brainrot-feed';
 import { extractReplayUrl } from '@/lib/live-replay';
 import { getMediaUrl } from '@/lib/api/dehub/core';
 
@@ -31,10 +32,38 @@ function isLockedFor(row: Row): boolean {
   if (row.isOwner || row.isUnlocked) return false;
   const info = row.streamInfo || {};
   if (row.is_ppv || info.isPayPerView) return true;
-  if (info.isLockContent && Number(info.lockContentAmount) > 0) return true;
+  if (isHoldGated(info.isLockContent, info.lockContentAmount ?? info.lockAmount)) return true;
   if (row.isLocked) return true;
-  return !!row.plansDetails?.length;
+  return isSubscriberGated(row.plansDetails, false);
 }
+
+/** The same lock as the feed card's, for the unlock sheets. */
+function gateOf(row: Row): ContentGateInfo | undefined {
+  const info = row.streamInfo || {};
+  const gate: ContentGateInfo = {
+    tokenId: String(row.tokenId ?? row.id),
+    creatorAddress: row.minter || row.minterUser?.address,
+    creatorName: row.minterDisplayName || row.minterUsername || row.mintername,
+    isPPV: !!(row.is_ppv || info.isPayPerView),
+    ppvPrice: Number(row.ppv_price ?? info.payPerViewAmount),
+    ppvCurrency: row.ppv_currency || info.payPerViewTokenSymbol || 'DHB',
+    ppvChainId: info.payPerViewChainIds?.[0] ?? row.chainId,
+    isLocked: !!(row.is_locked || info.isLockContent),
+    lockedPrice: Number(row.locked_price ?? info.lockContentAmount ?? info.lockAmount),
+    lockedCurrency: row.locked_currency || info.lockContentTokenSymbol || 'DHB',
+    lockedTokenAddress: info.lockContentContractAddress,
+    lockedChainId: info.lockContentChainIds?.[0],
+    subscriberPlans: row.plansDetails,
+  };
+  return gate.isPPV || isHoldGated(gate.isLocked, gate.lockedPrice) || isSubscriberGated(gate.subscriberPlans, false) ? gate : undefined;
+}
+
+/** Deleted, blocked, or hidden by its author: it stays out of view. */
+function isWithheld(row: Row): boolean {
+  return !!(row.isBlocked || row.blockedYou || row.isDeleted || row.isRemoved || (row.isHidden && !row.isOwner));
+}
+
+const OPEN_RATINGS = ['safe', 'general', 'mature'];
 
 function imagesOf(row: Row): string[] {
   const raw = listOf(row.imageUrls).length ? listOf(row.imageUrls) : listOf(row.imageUrl);
@@ -63,25 +92,24 @@ export function toReelShort(row: Row, index: number, bgId?: string | null): Shor
   const title = String(row.name || row.title || '').trim();
 
   if (base.contentRating === 'mature') {
+    if (isWithheld(row)) return asViewerSlide({ ...base, reelPost: { kind: 'locked', closed: true } });
+    // Every kind opens in place, as the slide it would have been: a paid one
+    // on its lock. A stream on air has no slide, mature or not.
+    const open = toReelShort({ ...row, contentRating: undefined }, index, bgId);
+    if (!open && row.postType === 'live') return null;
     const cover = asViewerSlide(base);
-    // Photos, words and articles open in place too, as the slide they would
-    // have been. Videos are kept by asViewerSlide.
-    if (!isReelVideo(row) && row.postType !== 'live' && !base.gated && isOpenRow(row)) {
-      const open = toReelShort({ ...row, contentRating: undefined }, index, bgId);
-      if (open) keepMatureSlide(cover, { ...open, contentRating: 'mature' });
-    }
+    if (open) keepMatureSlide(cover, { ...open, contentRating: 'mature' });
     return cover;
   }
-  if (isReelVideo(row)) {
-    if (isBrainrotPlayable(row)) return base;
-    const reelPost: ReelPost = { kind: 'locked', cover: base.thumbnail || undefined };
-    return { ...base, reelPost };
+  if (isWithheld(row) || (row.contentRating && !OPEN_RATINGS.includes(row.contentRating))) {
+    return { ...base, title, description: '', videoUrl: '', hlsUrl: undefined, thumbnail: '', imageUrls: undefined, reelPost: { kind: 'locked', closed: true } };
   }
-
   if (isLockedFor(row)) {
-    const cover = imagesOf(row)[0];
-    return { ...base, title, description: '', reelPost: { kind: 'locked', cover } };
+    const video = isReelVideo(row);
+    const cover = video ? base.thumbnail || undefined : imagesOf(row)[0];
+    return { ...base, ...(video ? {} : { title, description: '' }), videoUrl: '', hlsUrl: undefined, reelPost: { kind: 'locked', cover, gate: gateOf(row) } };
   }
+  if (isReelVideo(row)) return base;
 
   // A past live plays its saved replay full screen, like a video. A stream on
   // air, or one whose replay is not saved yet, has no slide: it used to read as
@@ -135,6 +163,13 @@ export function toReelShort(row: Row, index: number, bgId?: string | null): Shor
   const quoted = quotedOf(row);
   if (!words && !quoted) return null;
   return { ...base, title: '', description: '', reelPost: { kind: 'text', text: words, bgId: bgId || undefined, quoted, hiddenLinks: listOf(row.hiddenLinkPreviews) } };
+}
+
+/** A post fetched again after the viewer chose to open it: seen, and unlocked if they just paid. */
+export function toOpenedShort(row: Row, unlocked = false): ShortVideo | null {
+  if (isWithheld(row) || (row.contentRating && !OPEN_RATINGS.includes(row.contentRating))) return null;
+  const open = toReelShort({ ...row, contentRating: undefined, ...(unlocked ? { isUnlocked: true, isLocked: false } : {}) }, 0);
+  return open && { ...open, contentRating: row.contentRating };
 }
 
 /** The whole list as slides, keeping the tapped row's position. */

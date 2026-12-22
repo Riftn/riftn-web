@@ -7586,6 +7586,10 @@ html[data-theme] [data-audio-backdrop]:has([data-audio-studio-placeholder]):not(
   [data-feed-arrive] { animation: none; }
 }
 
+/* The feed is scrolling under a mouse that is not moving: tiles passing the
+   cursor keep their size (hooks/use-scroll-parked-pointer.ts). */
+[data-feed-root][data-scroll-parked] [data-media-scrim] .group-hover\:scale-105 { transform: none; }
+
 /* Chat text size (Settings → Accessibility, or the Aa button in a chat).
    Every chat's message list and composer carries .chat-text-zone; the sizes
    below are rem so the reader's own browser/phone text size still applies,

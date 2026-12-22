@@ -133,8 +133,7 @@ export function StageCreatorRow({ name, avatar, handle, creatorId, badgeBalance,
           type="button"
           onClick={onFollow}
           data-stage-follow={isFollowing ? 'following' : 'follow'}
-          data-keep-white
-          className="h-[34px] shrink-0 rounded-[10px] px-3.5 text-sm font-bold"
+          className="h-[34px] shrink-0 rounded-[10px] px-3 text-[13px] font-medium"
         >
           {isFollowing ? t('follow.following') : t('follow.follow')}
         </button>

@@ -50,7 +50,7 @@ import { VideoSoundButton } from './VideoSoundButton';
  * crop, and where the <video> sits so only the kept part shows. `placed` is
  * false for an untouched video, which keeps the plain fill.
  */
-function videoTileGeometry(ratio: number, e?: PostVideoEdits | null): { aspect: number; placed: boolean; style?: React.CSSProperties } {
+export function videoTileGeometry(ratio: number, e?: PostVideoEdits | null): { aspect: number; placed: boolean; style?: React.CSSProperties } {
   const side = e?.rotate === 90 || e?.rotate === 270;
   const shown = side ? 1 / ratio : ratio;
   const c = cropPayload(e?.crop);
@@ -96,6 +96,31 @@ interface PostMediaPreviewProps {
   /** The photo or video editor is open over the composer. */
   onEditorChange?: (open: boolean) => void;
   /** The attached video's early upload, shown under its preview. */
+  draftVideo?: DraftVideoSnapshot | null;
+  /** The create post page draws the attachments itself, with these handles. */
+  renderPage?: (api: MediaPageApi) => React.ReactNode;
+}
+
+type VideoStudioTab = NonNullable<React.ComponentProps<typeof DmMediaStudio>['initialTab']>;
+
+/** What the create post page needs to show the attachments and open their editors. */
+export interface MediaPageApi {
+  media: MediaFile[];
+  ratios: Record<string, number>;
+  noteRatio: (preview: string, video: HTMLVideoElement) => void;
+  openPhoto: (index: number, tab: StudioTab) => void;
+  openVideo: (index: number, tab: VideoStudioTab) => void;
+  viewPhoto: (index: number) => void;
+  replacePhoto: (index: number) => void;
+  replaceVideo: () => void;
+  uploadCover: (index: number) => void;
+  pickCover: (index: number, cover: string, at: number) => void;
+  setLook: (index: number, look: string) => void;
+  setTrim: (index: number, start: number, end: number) => void;
+  toggleSound: (item: MediaFile) => void;
+  editAlt: (index: number) => void;
+  move: (from: number, to: number) => void;
+  remove: (index: number) => void;
   draftVideo?: DraftVideoSnapshot | null;
 }
 
@@ -177,6 +202,7 @@ export function PostMediaPreview({
   onEditorChange,
   draftVideo,
   onSetDescription,
+  renderPage,
 }: PostMediaPreviewProps) {
   const [altEditorIndex, setAltEditorIndex] = useState<number | null>(null);
   const { t: _copy } = _useCopy();
@@ -193,18 +219,19 @@ export function PostMediaPreview({
   const [studio, setStudio] = useState<{ index: number; tab: StudioTab } | null>(null);
   // The video edit screen (Cover and Trim). It opens by itself when a video
   // is added, on Cover, and Confirm brings the choices back to the post.
-  const [videoEdit, setVideoEdit] = useState<{ index: number; item: DmStudioItem; timer: number | null; music: boolean } | null>(null);
+  const [videoEdit, setVideoEdit] = useState<{ index: number; item: DmStudioItem; timer: number | null; music: boolean; tab?: VideoStudioTab } | null>(null);
   const coverTimes = useRef(new Map<string, number>());
   const coverRequest = useRef(0);
   useEffect(() => () => { coverRequest.current++; }, [videoEdit]);
   // Covers the creator uploaded, so a later edit does not paint over them.
   const ownCovers = useRef<Set<string>>(new Set());
-  const openVideoEdit = useCallback((index: number) => {
+  const openVideoEdit = useCallback((index: number, tab?: VideoStudioTab) => {
     const m = media[index];
     if (!m || m.type !== 'video') return;
     const e = m.videoEdits;
     setVideoEdit({
       index,
+      tab,
       timer: m.destructSeconds ?? null,
       music: !!m.isMusicVideo,
       item: {
@@ -221,14 +248,16 @@ export function PostMediaPreview({
   }, [media]);
   const coverInputRef = useRef<HTMLInputElement | null>(null);
   const videoReplaceInputRef = useRef<HTMLInputElement | null>(null);
+  const onPage = !!renderPage;
   const seenVideos = useRef<Set<string> | null>(null);
   useEffect(() => {
     const videos = media.filter((m) => m.type === 'video').map((m) => m.preview);
     if (!seenVideos.current) { seenVideos.current = new Set(videos); return; }
     const fresh = media.findIndex((m) => m.type === 'video' && !seenVideos.current!.has(m.preview));
     videos.forEach((v) => seenVideos.current!.add(v));
-    if (fresh >= 0 && !videoEdit) openVideoEdit(fresh);
-  }, [media, videoEdit, openVideoEdit]);
+    // The page has room to edit in place, so it opens the editor only when asked.
+    if (fresh >= 0 && !videoEdit && !onPage) openVideoEdit(fresh);
+  }, [media, videoEdit, openVideoEdit, onPage]);
   // Photos too: a newly added photo opens straight into the photo editor.
   const seenPhotos = useRef<Set<string> | null>(null);
   useEffect(() => {
@@ -237,8 +266,8 @@ export function PostMediaPreview({
     // A painting comes straight from the Painting canvas, so it skips the editor.
     const fresh = media.findIndex((m) => m.type === 'image' && m.file.type !== 'image/gif' && !isPaintingFile(m.file.name) && !seenPhotos.current!.has(m.preview));
     photos.forEach((v) => seenPhotos.current!.add(v));
-    if (fresh >= 0 && onReplaceImage && !studio && !videoEdit) setStudio({ index: fresh, tab: 'crop' });
-  }, [media, studio, videoEdit, onReplaceImage]);
+    if (fresh >= 0 && !onPage && onReplaceImage && !studio && !videoEdit) setStudio({ index: fresh, tab: 'crop' });
+  }, [media, studio, videoEdit, onReplaceImage, onPage]);
   const confirmVideoEdit = async () => {
     if (!videoEdit) return;
     const { index, item, timer, music } = videoEdit;
@@ -595,6 +624,7 @@ export function PostMediaPreview({
     }
 
     const url = URL.createObjectURL(file);
+    ownCovers.current.add(url);
     onAddThumbnail?.(index, url);
     e.target.value = '';
     pendingThumbnailIndex.current = null;
@@ -773,7 +803,53 @@ export function PostMediaPreview({
     };
   }, []);
 
+  /** One tap on a look: keep every other edit, and paint the cover with it too. */
+  const setLook = (index: number, look: string) => {
+    const m = media[index];
+    if (!m) return;
+    const next: PostVideoEdits = { ...m.videoEdits, look: look === 'normal' ? undefined : look, strength: look === 'normal' ? undefined : m.videoEdits?.strength ?? 100 };
+    const edits = hasVideoEdits(next) ? next : undefined;
+    onUpdateMedia?.(index, { videoEdits: edits });
+    if (!onAddThumbnail || (m.thumbnail && ownCovers.current.has(m.thumbnail))) return;
+    const request = ++coverRequest.current;
+    void grabVideoFrame(m.preview, coverTimes.current.get(m.preview) ?? Math.max(0.1, m.trimStart ?? 0), edits).then((frame) => {
+      if (!frame) return;
+      const at = mediaNow.current.findIndex((item) => item.preview === m.preview);
+      if (request !== coverRequest.current || at < 0) { URL.revokeObjectURL(frame); return; }
+      onAddThumbnail(at, frame);
+    });
+  };
+
   if (media.length === 0) return null;
+
+  const pageView = renderPage?.({
+    media,
+    ratios: videoRatios,
+    noteRatio: noteVideoRatio,
+    openPhoto: (index, tab) => {
+      if (onReplaceImage && media[index]?.file.type !== 'image/gif') setStudio({ index, tab });
+      else if (tab === 'crop') setCropEditorIndex(index);
+      else if (tab === 'alt') setAltEditorIndex(index);
+      else setFilterEditorIndex(index);
+    },
+    openVideo: openVideoEdit,
+    viewPhoto: (index) => setFullscreenPreview({ index, src: media[index].preview, type: 'image', filterSettings: media[index].filterSettings, cropSettings: media[index].cropSettings }),
+    replacePhoto: chooseReplacementImage,
+    replaceVideo: () => videoReplaceInputRef.current?.click(),
+    uploadCover: triggerThumbnailUpload,
+    pickCover: (index, cover, at) => {
+      coverTimes.current.set(media[index].preview, at);
+      ownCovers.current.delete(cover);
+      onAddThumbnail?.(index, cover);
+    },
+    setLook,
+    setTrim: (index, start, end) => onApplyTrim?.(index, start, end),
+    toggleSound: (item) => { void toggleVideoSound(item); },
+    editAlt: setAltEditorIndex,
+    move: onMove,
+    remove: onRemove,
+    draftVideo,
+  });
 
   return (
     <>
@@ -821,7 +897,8 @@ export function PostMediaPreview({
           setVideoEdit((v) => (v ? { ...v, item: { ...v.item, coverUrl: url, options: { ...v.item.options, coverAt: undefined } } } : v));
         }}
       />
-      <AnimatePresence>
+      {pageView}
+      {!renderPage && <AnimatePresence>
         <motion.div
           initial={{ opacity: 0, height: 0 }}
           animate={{ opacity: 1, height: 'auto' }}
@@ -1183,7 +1260,7 @@ export function PostMediaPreview({
             ))}
           </div>
         </motion.div>
-      </AnimatePresence>
+      </AnimatePresence>}
 
       {/* Filter Editor Modal - works for both images and videos */}
       {filterEditorIndex !== null && (media[filterEditorIndex]?.type === 'image' || media[filterEditorIndex]?.type === 'video') && (
@@ -1267,7 +1344,7 @@ export function PostMediaPreview({
           onlyTabs={['cover', 'trim', 'text', 'crop', 'speed', 'looks', 'adjust', 'expire', 'alt', 'music']}
           allowSplit
           allowAlt={!!onSetDescription}
-          initialTab="cover"
+          initialTab={videoEdit.tab ?? 'cover'}
           allowTimer={false}
           postTimer={onUpdateMedia ? { value: videoEdit.timer, onChange: (t) => setVideoEdit((v) => (v ? { ...v, timer: t } : v)) } : undefined}
           music={onUpdateMedia ? { on: videoEdit.music, onChange: (on) => setVideoEdit((v) => (v ? { ...v, music: on } : v)) } : undefined}

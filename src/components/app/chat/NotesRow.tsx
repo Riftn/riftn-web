@@ -83,7 +83,7 @@ export function useNotes({ enabled = true, refreshOnStart = false } = {}): Notes
 
 const nameOf = (a: StoryAuthor) => personName(a);
 
-function songFrom(sound: AttachedSound): StorySong | null {
+export function songFrom(sound: AttachedSound): StorySong | null {
   const raw = sound.url.split('#')[0];
   const audioUrl = /^https:\/\//.test(raw) ? raw : getMediaUrl(raw);
   if (!audioUrl || !/^https:\/\//.test(audioUrl)) return null;
@@ -216,13 +216,13 @@ export function NoteTile({ author, note, label, own, onClick, inCard }: { author
 const NOTE_PAGE_MS = 7000;
 
 /** Colours a status can sit on, besides the person's own photo. */
-const BACKDROPS: Record<string, string> = {
+export const BACKDROPS: Record<string, string> = {
   violet: 'linear-gradient(160deg,#a194ff 0%,#6c52f0 55%,#3a289c 100%)',
   pink: 'linear-gradient(160deg,#ff90c2 0%,#f0477f 55%,#981e4b 100%)',
   ink: 'linear-gradient(160deg,#2a2a31 0%,#0b0b0c 100%)',
   mint: 'linear-gradient(160deg,#94e6d2 0%,#5fb0e6 55%,#3a6cb5 100%)',
 };
-const BACKDROP_KEYS = ['photo', 'violet', 'pink', 'ink', 'mint'] as const;
+export const BACKDROP_KEYS = ['photo', 'violet', 'pink', 'ink', 'mint'] as const;
 /** White words stay readable on every backdrop, the light ones too. */
 const WORD_SHADOW = '0 1px 18px rgba(0,0,0,0.35), 0 1px 2px rgba(0,0,0,0.25)';
 
@@ -261,9 +261,9 @@ function shortSpan(ms: number): string {
 }
 
 /** Bigger words for a short line, smaller for a long one. */
-const wordSize = (text: string) => (text.length <= 18 ? 36 : text.length <= 36 ? 31 : 26);
+export const wordSize = (text: string) => (text.length <= 18 ? 36 : text.length <= 36 ? 31 : 26);
 
-function Backdrop({ author, background }: { author: StoryAuthor; background?: string | null }) {
+export function Backdrop({ author, background }: { author: StoryAuthor; background?: string | null }) {
   const preset = background ? BACKDROPS[background] : undefined;
   const avatar = buildAvatarUrl(author.address, author.avatarImageUrl, 200);
   return (
@@ -321,7 +321,7 @@ function StageHead({ author, title, sub, onClose }: { author: StoryAuthor; title
 }
 
 /** A song under the words: artwork, title, and bars while it plays. Tap to play or pause. */
-function StatusSong({ song, autoPlay }: { song: StorySong; autoPlay?: boolean }) {
+export function StatusSong({ song, autoPlay }: { song: StorySong; autoPlay?: boolean }) {
   const ref = useRef<HTMLAudioElement>(null);
   const [playing, setPlaying] = useState(false);
   useEffect(() => {

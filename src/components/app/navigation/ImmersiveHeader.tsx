@@ -1,5 +1,5 @@
 import { SearchHost } from './ImmersiveSearch';
-import { Suspense, useRef, type MouseEventHandler, type ReactNode } from 'react';
+import { lazy, Suspense, useRef, useState, type MouseEventHandler, type ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import ArrowLeft from '@/components/ui/cut-icons/back';
@@ -15,6 +15,9 @@ import { useAnyOverlayOpen } from '@/lib/overlay-open';
 import { closeCommentsSplit } from '@/lib/comments-split';
 import { exploreSearchHref } from './nav-search';
 import { useChatInboxToggle } from '@/hooks/use-chat-inbox-dock';
+
+const loadCreateMenu = () => import('../stories/StoryCreatePill');
+const CreateMenu = lazy(() => loadCreateMenu().then(m => ({ default: m.CreateMenu })));
 
 interface Props {
   post: boolean;
@@ -47,8 +50,16 @@ function Toolbar({ rail, post, guide, logo, onHome, onCreate, onWarm, actionLabe
   const input = useRef<HTMLInputElement>(null);
   const overlay = useAnyOverlayOpen();
   const inbox = useChatInboxToggle();
+  const createButton = useRef<HTMLButtonElement>(null);
+  const [createPress, setCreatePress] = useState(0);
+  const [createOpen, setCreateOpen] = useState(false);
   const messages = account?.messages ?? 0;
   const defaultLogo = <img src={wordmark} alt="Riftn" width={108} height={36} />;
+
+  function warm() {
+    onWarm();
+    if (signedIn) void loadCreateMenu().catch(() => undefined);
+  }
 
   function goBack() {
     if (closeCommentsSplit()) return;
@@ -84,11 +95,16 @@ function Toolbar({ rail, post, guide, logo, onHome, onCreate, onWarm, actionLabe
         <button type="submit" aria-label={t('common.search')}><Search className="size-[22px]" /></button>
       </form>}
       <div className="flex min-w-0 items-center justify-end gap-3">
-        {!guide?.kids && <button type="button" className="im-action" onClick={onCreate} onMouseEnter={onWarm}
-          onFocus={onWarm} onPointerDown={onWarm} disabled={connecting}>
+        {!guide?.kids && <button ref={createButton} type="button" className="im-action" onMouseEnter={warm}
+          onClick={signedIn ? () => setCreatePress(n => n + 1) : onCreate}
+          aria-haspopup={signedIn ? 'menu' : undefined} aria-expanded={signedIn ? createOpen : undefined}
+          onFocus={warm} onPointerDown={warm} disabled={connecting}>
           {signedIn && <Plus className="size-5 shrink-0" />}
           <span className="truncate">{actionLabel}</span>
         </button>}
+        {createPress > 0 && <Suspense fallback={null}>
+          <CreateMenu anchor={createButton.current} press={createPress} onPost={onCreate} onOpenChange={setCreateOpen} />
+        </Suspense>}
         {account && <>
           <button type="button" className="im-icon" data-chat-inbox-toggle onClick={inbox.toggle}
             aria-label={t('nav.messages')} aria-pressed={inbox.open}>

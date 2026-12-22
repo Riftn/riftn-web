@@ -28,6 +28,10 @@ vi.mock('@/contexts/SidebarCollapseContext', () => ({
 }));
 vi.mock('@/hooks/use-search-history', () => ({ useSearchHistory: () => ({ addToHistory: mocks.history }) }));
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
+vi.mock('@/components/app/stories/StoryCreatePill', () => ({
+  CreateMenu: ({ press, onPost }: { press: number; onPost: () => void }) =>
+    <button type="button" onClick={onPost}>{`menu ${press}`}</button>,
+}));
 vi.mock('@/lib/overlay-open', () => ({ useAnyOverlayOpen: () => false }));
 vi.mock('@/lib/comments-split', () => ({ closeCommentsSplit: () => false }));
 
@@ -101,7 +105,7 @@ it('keeps the other themes and narrow screens on their original column counts', 
   expect(listColumnsFor(1440)).toBe(4);
 });
 
-it('opens the guide, uses the existing composer and sends one trimmed query to Explore', () => {
+it('opens the guide, offers the create options and sends one trimmed query to Explore', async () => {
   const create = vi.fn();
   function CurrentPath() {
     const { pathname, search } = useLocation();
@@ -114,6 +118,9 @@ it('opens the guide, uses the existing composer and sends one trimmed query to E
   </MemoryRouter>);
   fireEvent.click(view.getByRole('button', { name: 'copy.041aefc44394' }));
   fireEvent.click(view.getByRole('button', { name: 'Create' }));
+  // The options come first; Post in them opens the page's own composer.
+  expect(create).not.toHaveBeenCalled();
+  fireEvent.click(await view.findByRole('button', { name: 'menu 1' }));
   expect(mocks.toggle).toHaveBeenCalledOnce();
   expect(create).toHaveBeenCalledOnce();
   expect(view.getByRole('link', { name: 'nav.notifications' }).getAttribute('href')).toBe('/app/notifications');

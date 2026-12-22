@@ -554,6 +554,10 @@ export interface ReelPost {
   quoted?: import('@/lib/api/dehub/types').DeHubNFT;
   /** Links in the words whose preview card the poster closed. */
   hiddenLinks?: string[];
+  /** What opens a `locked` slide, so it can be paid for or verified in place. */
+  gate?: import('@/components/app/cards/GatedMedia').ContentGateInfo;
+  /** Hidden, blocked or held back by moderation: nothing opens it here. */
+  closed?: boolean;
 }
 
 export interface ShortVideo extends BaseFeedItem {

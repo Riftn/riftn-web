@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import { useCrossPostAccountCount } from './CrossPostPicker';
-import { Eye, Loader2, Save, SpellCheck, MoveVertical, Palette, Paintbrush, ChevronLeft, Type, Hash, BarChart2, MonitorPlay, Cable, AlertTriangle, ScreenShare, GraduationCap, UserRound, Image as ImageIcon } from "lucide-react";
+import { Eye, Loader2, Save, SpellCheck, MoveVertical, Palette, Paintbrush, ChevronLeft, Type, Hash, BarChart2, MonitorPlay, Cable, AlertTriangle, ScreenShare, GraduationCap, UserRound, Image as ImageIcon, Bold, Italic } from "lucide-react";
 import BookOpen from "@/components/ui/cut-icons/docs";
 import Check from "@/components/ui/cut-icons/check";
 import More from "@/components/ui/cut-icons/more";
@@ -46,6 +46,8 @@ import { SoundMixer } from './SoundMixer';
 import type { AttachedSound } from '../hooks/usePostSound';
 
 import { formatCount } from '@/lib/format-count';
+import { PageSlot, useComposerPage } from '../page/slots';
+import { MainButton, SoundCard } from '../page/PageParts';
 interface PostActionBarProps {
   imageInputRef: React.RefObject<HTMLInputElement>;
   videoInputRef: React.RefObject<HTMLInputElement>;
@@ -122,6 +124,8 @@ interface PostActionBarProps {
   extraTool?: React.ReactNode;
   /** Use the broadcast form that can carry an original post. */
   quoteMode?: boolean;
+  /** Create post page only: speak the post instead of typing it. */
+  dictation?: React.ReactNode;
 }
 
 export function PostActionBar({
@@ -178,7 +182,9 @@ export function PostActionBar({
   onOpenFreeImages,
   extraTool,
   quoteMode = false,
+  dictation,
 }: PostActionBarProps) {
+  const page = useComposerPage();
   const { t: _copy } = _useCopy();
   const { t } = useTranslation();
   const [audioPopoverOpen, setAudioPopoverOpen] = useState(false);
@@ -230,13 +236,13 @@ export function PostActionBar({
     // Not a live mode: the composer's fields are for a post, and an encoder
     // stream is set up in the Go Live sheet, which asks for the title once and
     // then hands back the ingest URL and key.
-    setLiveMode(null);
+    if (!page) setLiveMode(null);
     setLivePopoverOpen(false);
     setEncoderSetup(true);
   };
 
   const handleSelectCaptureCard = () => {
-    setLiveMode(null);
+    if (!page) setLiveMode(null);
     setLivePopoverOpen(false);
     setCaptureSetup(true);
   };
@@ -389,7 +395,7 @@ export function PostActionBar({
     // submitted. Only the broadcast handover, which published its post before
     // the camera came on, takes the composer down with it.
     const wasBroadcast = !!liveStream;
-    setLiveMode(null);
+    if (!page || wasBroadcast) setLiveMode(null);
     setEncoderSetup(false);
     setCaptureSetup(false);
     if (wasBroadcast) onCloseModal?.();
@@ -442,13 +448,7 @@ export function PostActionBar({
     </Button>
   );
 
-  return (
-    <>
-      {/* Two ways in, and they land on different steps. A provisioned stream
-          arriving from the composer's own mint opens the broadcast console —
-          the composer above was its setup form. Picking OBS opens the sheet's
-          own setup step instead, because an encoder stream needs a key handed
-          back to it and the composer has no field for that. */}
+  const goLive = (
       <GoLiveModal
         isOpen={!!liveStream || encoderSetup || captureSetup}
         onClose={handleGoLiveModalClose}
@@ -456,9 +456,8 @@ export function PostActionBar({
         {...(encoderSetup && !liveStream ? { initialSource: 'rtmp' as const } : null)}
         {...(captureSetup && !encoderSetup && !liveStream ? { initialSource: 'capture' as const } : null)}
       />
-
-      {/* Upload progress bar — liquid glass bubble style */}
-      {showUploadBar && (
+  );
+  const uploadBar = showUploadBar && (
         <div className="px-4 pt-2 pb-1">
           <LiquidGlassBubble shimmer={false} noBorder={false} className="w-full">
             <div className="flex items-center justify-between mb-1.5">
@@ -514,7 +513,235 @@ export function PostActionBar({
             )}
           </LiquidGlassBubble>
         </div>
-      )}
+      );
+  const fileInputs = (
+      <>
+        <input ref={imageInputRef} type="file" accept="image/*" multiple onChange={onImageSelect} className="hidden" />
+        <input ref={videoInputRef} type="file" accept="video/*" onChange={onVideoSelect} className="hidden" />
+        <input ref={audioInputRef} type="file" accept="audio/mp3,audio/mpeg,audio/wav,audio/ogg,audio/m4a,audio/*" onChange={onAudioSelect} className="hidden" />
+        <input
+          ref={attachmentInputRef}
+          type="file"
+          accept={hasImage ? 'image/*' : hasVideo ? 'video/*' : 'image/*,video/*'}
+          multiple={!hasVideo}
+          onChange={handleAttachmentSelect}
+          className="hidden"
+        />
+    </>
+  );
+  const optionsButton = (!isLive && (onTogglePoll || onToggleQuiz || onTagPeople || onToggleComic || onOpenPainting || onOpenFreeImages || onToggleContentWarning || extraTool)) && (
+          <button
+            type="button"
+            onClick={() => setPostOptionsOpen(true)}
+            aria-label={t('upload.postOptions', { defaultValue: 'Post options' })}
+            aria-haspopup="dialog"
+            aria-expanded={postOptionsOpen}
+            className={cn('relative flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-white transition-colors hover:bg-white/10', (hasPoll || hasQuiz || tagCount > 0 || isComic || hasContentWarning || (extraTool && crossPostCount > 0)) && 'bg-white/20')}
+          >
+            <More className="h-5 w-5" />
+            {extraTool && crossPostCount > 0 && (
+              <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-white px-1 text-[10px] font-semibold text-black">{formatCount(crossPostCount)}</span>
+            )}
+          </button>
+        );
+  const optionsDrawer = (
+      <Drawer open={postOptionsOpen} onOpenChange={setPostOptionsOpen}>
+          <DrawerContent column glass className="border-t border-white/10 max-h-[80dvh]">
+            <DrawerHeader className="border-b border-white/10">
+              <DrawerTitle>{t('upload.postOptions', { defaultValue: 'Post options' })}</DrawerTitle>
+            </DrawerHeader>
+            <div className="overflow-y-auto p-4">
+              {!isLive && !isComic && onTogglePoll && (
+                <button type="button" aria-pressed={!!hasPoll}
+                  onClick={() => { setPostOptionsOpen(false); onTogglePoll(); }}
+                  className={cn('flex w-full items-center gap-3 rounded-xl px-4 py-3 text-left text-sm text-white hover:bg-white/10', hasPoll && 'bg-white/15')}
+                >
+                  <BarChart2 className="h-5 w-5" />
+                  {hasPoll ? _copy('copy.03ed4421a6d5', { defaultValue: 'Remove poll' }) : _copy('copy.1dd3d9f671d4', { defaultValue: 'Add poll' })}
+                </button>
+              )}
+              {!isLive && !isComic && onToggleQuiz && (
+                <button type="button" aria-pressed={!!hasQuiz}
+                  onClick={() => { setPostOptionsOpen(false); onToggleQuiz(); }}
+                  className={cn('flex w-full items-center gap-3 rounded-xl px-4 py-3 text-left text-sm text-white hover:bg-white/10', hasQuiz && 'bg-white/15')}
+                >
+                  <GraduationCap className="h-5 w-5" />
+                  {hasQuiz ? t('quiz.remove', { defaultValue: 'Remove quiz' }) : t('quiz.add', { defaultValue: 'Add quiz' })}
+                </button>
+              )}
+              {!isLive && onTagPeople && (
+                <button type="button"
+                  onClick={() => { setPostOptionsOpen(false); onTagPeople(); }}
+                  className={cn('flex w-full items-center gap-3 rounded-xl px-4 py-3 text-left text-sm text-white hover:bg-white/10', tagCount > 0 && 'bg-white/15')}
+                >
+                  <UserRound className="h-5 w-5" />
+                  <span className="flex-1">{t('photoTags.title', { defaultValue: 'Tag people' })}</span>
+                  {tagCount > 0 && <span className="text-xs text-white/60">{formatCount(tagCount)}</span>}
+                </button>
+              )}
+              {!isLive && !hasVideo && !hasPoll && onToggleComic && (
+                <button type="button" aria-pressed={!!isComic}
+                  onClick={() => { setPostOptionsOpen(false); onToggleComic(); }}
+                  className={cn('flex w-full items-center gap-3 rounded-xl px-4 py-3 text-left text-sm text-white hover:bg-white/10', isComic && 'bg-white/15')}
+                >
+                  <BookOpen className="h-5 w-5" />
+                  <span className="flex-1">{_copy('comic.tab', { defaultValue: 'Comic' })}</span>
+                  {isComic && <Check className="h-4 w-4" />}
+                </button>
+              )}
+              {onTextImage && (
+                <button type="button"
+                  onClick={() => { setPostOptionsOpen(false); onTextImage(); }}
+                  className="flex w-full items-center gap-3 rounded-xl px-4 py-3 text-left text-sm text-white hover:bg-white/10"
+                >
+                  <Type className="h-5 w-5" />
+                  {t('upload.textToImage', { defaultValue: 'Turn text into an image' })}
+                </button>
+              )}
+              {!isLive && !hasVideo && onOpenPainting && (
+                <button type="button"
+                  onClick={() => { setPostOptionsOpen(false); onOpenPainting(); }}
+                  className="flex w-full items-center gap-3 rounded-xl px-4 py-3 text-left text-sm text-white hover:bg-white/10"
+                >
+                  <Paintbrush className="h-5 w-5" />
+                  <span className="flex-1">{t('painting.title', { defaultValue: 'Painting' })}</span>
+                </button>
+              )}
+              {!isLive && !hasVideo && onOpenFreeImages && (
+                <button type="button"
+                  onClick={() => { setPostOptionsOpen(false); onOpenFreeImages(); }}
+                  className="flex w-full items-center gap-3 rounded-xl px-4 py-3 text-left text-sm text-white hover:bg-white/10"
+                >
+                  <ImageIcon className="h-5 w-5" />
+                  <span className="flex-1">{t('freeImages.title', { defaultValue: 'Free images' })}</span>
+                </button>
+              )}
+              {!isLive && onToggleContentWarning && (
+                <button type="button" aria-pressed={!!hasContentWarning}
+                  onClick={() => { setPostOptionsOpen(false); onToggleContentWarning(); }}
+                  className={cn('flex w-full items-center gap-3 rounded-xl px-4 py-3 text-left text-sm text-white hover:bg-white/10', hasContentWarning && 'bg-white/15')}
+                >
+                  <AlertTriangle className="h-5 w-5" />
+                  {hasContentWarning ? t('contentWarning.remove') : t('contentWarning.add')}
+                </button>
+              )}
+              {!isLive && (
+                <button type="button"
+                  onClick={() => { setPostOptionsOpen(false); onCloseModal?.(); navigate('/fractions?tab=nfts&view=create'); }}
+                  className="flex w-full items-center gap-3 rounded-xl px-4 py-3 text-left text-sm text-white hover:bg-white/10"
+                >
+                  <ThemedIcon icon="nfts" alt="" className="h-5 w-5 object-contain" />
+                  <span className="flex-1">{t('nftMarket.createNft', { defaultValue: 'NFT' })}</span>
+                  <ChevronRight className="h-4 w-4 text-white/40" />
+                </button>
+              )}
+              {!isLive && extraTool}
+            </div>
+          </DrawerContent>
+        </Drawer>
+  );
+  const enhanceDrawer = (
+      <Drawer open={enhanceSheetOpen} onOpenChange={handleCloseEnhance}>
+          <DrawerContent column glass className="border-t border-white/10 max-h-[90dvh]">
+            <DrawerHeader className="border-b border-white/10">
+              {(styleView || langView || suggestView) && (
+                <button
+                  type="button"
+                  onClick={() => { setStyleView(false); setLangView(false); setSuggestView(false); }}
+                  className="flex items-center gap-1 text-sm text-zinc-400 hover:text-white transition-colors mb-2"
+                >
+                  <ChevronLeft className="w-4 h-4" />{_copy("copy.76900f1bfd16", { defaultValue: "Back" })}</button>
+              )}
+              <DrawerTitle className="text-white flex items-center gap-2">
+                {langView ? <Languages className="w-5 h-5 text-white" /> : <Sparkles className="w-5 h-5 text-white" />}
+                {suggestView ? _copy("post.suggest.menu", { defaultValue: "Suggest title & tags" }) : langView ? _copy("copy.1944d5ab19cd", { defaultValue: "Translate to" }) : styleView ? _copy("copy.dc7a1d57c478", { defaultValue: "Choose Style" }) : _copy("copy.a91c19f54936", { defaultValue: "Enhance" })}
+              </DrawerTitle>
+            </DrawerHeader>
+            {menuContent}
+          </DrawerContent>
+        </Drawer>
+  );
+
+  // The create post page: the tools sit under the words, the button in the side column.
+  if (page) {
+    const tool = 'cp-tool';
+    return (
+      <>
+        {goLive}
+        {fileInputs}
+        {optionsDrawer}
+        {enhanceDrawer}
+        <PageSlot name="progress">{uploadBar}</PageSlot>
+        <PageSlot name="tools">
+          <div className="cp-tools" role="toolbar" aria-label={t('createPage.tools', { defaultValue: 'Writing tools' })}>
+            <button type="button" className={tool} onMouseDown={(e) => e.preventDefault()} onClick={() => onInsertFormatting('bold')} aria-label={t('articles.format.bold', 'Bold')} title={t('articles.format.bold', 'Bold')}><Bold /></button>
+            <button type="button" className={tool} onMouseDown={(e) => e.preventDefault()} onClick={() => onInsertFormatting('italic')} aria-label={t('articles.format.italic', 'Italic')} title={t('articles.format.italic', 'Italic')}><Italic /></button>
+            <EmojiGifPicker
+              triggerLabel={t("post.insertEmoji")}
+              onEmojiSelect={onInsertEmoji}
+              onGifSelect={onInsertGif}
+              triggerClassName="cp-tool !h-9 !w-9 !p-0 backdrop-blur-none [&_svg]:size-5"
+            />
+            {dictation}
+            <button type="button" data-ai-menu className={tool} aria-busy={isEnhancing} disabled={(!hasText && !videoSuggest) || isEnhancing} onClick={() => setEnhanceSheetOpen(true)} aria-label={t("post.enhanceText")} title={t("post.enhanceText")}>
+              {isEnhancing ? <Loader2 className="animate-spin" /> : <Sparkles />}
+            </button>
+            {onTranslate && (
+              <button type="button" className={tool} disabled={!hasText || isEnhancing} onClick={() => { setLangView(true); setEnhanceSheetOpen(true); }} aria-label={_copy("copy.8fe147696fbf", { defaultValue: "Translate" })} title={_copy("copy.8fe147696fbf", { defaultValue: "Translate" })}><Languages /></button>
+            )}
+            {!isLive && (
+              <button type="button" className={tool} onClick={() => setPostOptionsOpen(true)} aria-haspopup="dialog" aria-label={t('upload.postOptions', { defaultValue: 'Post options' })} title={t('upload.postOptions', { defaultValue: 'Post options' })}><More /></button>
+            )}
+            {onPreview && !isLive && canPost && !isPosting && (
+              <button type="button" className={tool} onClick={onPreview} aria-label={_copy("upload.preview.title", { defaultValue: "Preview" })} title={_copy("upload.preview.title", { defaultValue: "Preview" })}><Eye /></button>
+            )}
+            <span className="cp-tools-end">{charCounter}</span>
+          </div>
+        </PageSlot>
+        {!isLive && (
+          <PageSlot name="sound">
+            <SoundCard
+              sound={attachedSound ?? null}
+              canAdd={!!onOpenSoundPicker && !!(hasImage || hasVideo)}
+              onOpen={onOpenSoundPicker}
+              onClear={onClearSound}
+              onMix={hasVideo ? onSoundMixChange : undefined}
+            />
+          </PageSlot>
+        )}
+        {liveMode === 'video' && !quoteMode && (
+          <PageSlot name="studio">
+            <button type="button" className="cp-media-tool" onClick={handleSelectEncoder}><MonitorPlay />{t('goLive.sourceEncoder')}</button>
+            {typeof navigator !== 'undefined' && typeof navigator.mediaDevices?.getDisplayMedia === 'function' && (
+              <button type="button" className="cp-media-tool" onClick={handleSelectCaptureCard}><Cable />{_copy("copy.4a1bd4a3aaf3", { defaultValue: "Capture card" })}</button>
+            )}
+          </PageSlot>
+        )}
+        <PageSlot name="end">
+          <MainButton
+            onClick={onPost}
+            live={isLive}
+            scheduled={!!isScheduled}
+            posting={!!isPosting}
+            disabled={(!canPost && !isLive) || !!isPosting}
+            label={isScheduled ? _copy("copy.f4830a1dae29", { defaultValue: "Schedule" }) : undefined}
+          />
+        </PageSlot>
+      </>
+    );
+  }
+
+  return (
+    <>
+      {/* Two ways in, and they land on different steps. A provisioned stream
+          arriving from the composer's own mint opens the broadcast console —
+          the composer above was its setup form. Picking OBS opens the sheet's
+          own setup step instead, because an encoder stream needs a key handed
+          back to it and the composer has no field for that. */}
+      {goLive}
+
+      {/* Upload progress bar — liquid glass bubble style */}
+      {uploadBar}
 
       {/* Attached sound chip; with a photo or video and no song yet, the way to add one. */}
       {attachedSound ? (
@@ -562,17 +789,7 @@ export function PostActionBar({
     <div data-composer-action-bar className={cn("flex shrink-0 items-center justify-between gap-1 border-t border-white/10 px-2 py-2 sm:gap-2", isLive ? "flex-wrap" : "sm:px-4")}>
       {/* Keep Post in view even when attachments or a translated label leave less room for the tools. */}
       <div data-vaul-no-drag className="flex min-w-0 flex-1 items-center gap-0.5 overflow-x-auto overscroll-x-contain scrollbar-none [&>button]:shrink-0">
-        <input ref={imageInputRef} type="file" accept="image/*" multiple onChange={onImageSelect} className="hidden" />
-        <input ref={videoInputRef} type="file" accept="video/*" onChange={onVideoSelect} className="hidden" />
-        <input ref={audioInputRef} type="file" accept="audio/mp3,audio/mpeg,audio/wav,audio/ogg,audio/m4a,audio/*" onChange={onAudioSelect} className="hidden" />
-        <input
-          ref={attachmentInputRef}
-          type="file"
-          accept={hasImage ? 'image/*' : hasVideo ? 'video/*' : 'image/*,video/*'}
-          multiple={!hasVideo}
-          onChange={handleAttachmentSelect}
-          className="hidden"
-        />
+        {fileInputs}
 
         {/* Camera button for recording - leftmost position */}
         {!isLive && !hasVideo && !hasImage && (
@@ -788,116 +1005,9 @@ export function PostActionBar({
           </button>
         )}
 
-        {(!isLive && (onTogglePoll || onToggleQuiz || onTagPeople || onToggleComic || onOpenPainting || onOpenFreeImages || onToggleContentWarning || extraTool)) && (
-          <button
-            type="button"
-            onClick={() => setPostOptionsOpen(true)}
-            aria-label={t('upload.postOptions', { defaultValue: 'Post options' })}
-            aria-haspopup="dialog"
-            aria-expanded={postOptionsOpen}
-            className={cn('relative flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-white transition-colors hover:bg-white/10', (hasPoll || hasQuiz || tagCount > 0 || isComic || hasContentWarning || (extraTool && crossPostCount > 0)) && 'bg-white/20')}
-          >
-            <More className="h-5 w-5" />
-            {extraTool && crossPostCount > 0 && (
-              <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-white px-1 text-[10px] font-semibold text-black">{formatCount(crossPostCount)}</span>
-            )}
-          </button>
-        )}
+        {optionsButton}
 
-        <Drawer open={postOptionsOpen} onOpenChange={setPostOptionsOpen}>
-          <DrawerContent column glass className="border-t border-white/10 max-h-[80dvh]">
-            <DrawerHeader className="border-b border-white/10">
-              <DrawerTitle>{t('upload.postOptions', { defaultValue: 'Post options' })}</DrawerTitle>
-            </DrawerHeader>
-            <div className="overflow-y-auto p-4">
-              {!isLive && !isComic && onTogglePoll && (
-                <button type="button" aria-pressed={!!hasPoll}
-                  onClick={() => { setPostOptionsOpen(false); onTogglePoll(); }}
-                  className={cn('flex w-full items-center gap-3 rounded-xl px-4 py-3 text-left text-sm text-white hover:bg-white/10', hasPoll && 'bg-white/15')}
-                >
-                  <BarChart2 className="h-5 w-5" />
-                  {hasPoll ? _copy('copy.03ed4421a6d5', { defaultValue: 'Remove poll' }) : _copy('copy.1dd3d9f671d4', { defaultValue: 'Add poll' })}
-                </button>
-              )}
-              {!isLive && !isComic && onToggleQuiz && (
-                <button type="button" aria-pressed={!!hasQuiz}
-                  onClick={() => { setPostOptionsOpen(false); onToggleQuiz(); }}
-                  className={cn('flex w-full items-center gap-3 rounded-xl px-4 py-3 text-left text-sm text-white hover:bg-white/10', hasQuiz && 'bg-white/15')}
-                >
-                  <GraduationCap className="h-5 w-5" />
-                  {hasQuiz ? t('quiz.remove', { defaultValue: 'Remove quiz' }) : t('quiz.add', { defaultValue: 'Add quiz' })}
-                </button>
-              )}
-              {!isLive && onTagPeople && (
-                <button type="button"
-                  onClick={() => { setPostOptionsOpen(false); onTagPeople(); }}
-                  className={cn('flex w-full items-center gap-3 rounded-xl px-4 py-3 text-left text-sm text-white hover:bg-white/10', tagCount > 0 && 'bg-white/15')}
-                >
-                  <UserRound className="h-5 w-5" />
-                  <span className="flex-1">{t('photoTags.title', { defaultValue: 'Tag people' })}</span>
-                  {tagCount > 0 && <span className="text-xs text-white/60">{formatCount(tagCount)}</span>}
-                </button>
-              )}
-              {!isLive && !hasVideo && !hasPoll && onToggleComic && (
-                <button type="button" aria-pressed={!!isComic}
-                  onClick={() => { setPostOptionsOpen(false); onToggleComic(); }}
-                  className={cn('flex w-full items-center gap-3 rounded-xl px-4 py-3 text-left text-sm text-white hover:bg-white/10', isComic && 'bg-white/15')}
-                >
-                  <BookOpen className="h-5 w-5" />
-                  <span className="flex-1">{_copy('comic.tab', { defaultValue: 'Comic' })}</span>
-                  {isComic && <Check className="h-4 w-4" />}
-                </button>
-              )}
-              {onTextImage && (
-                <button type="button"
-                  onClick={() => { setPostOptionsOpen(false); onTextImage(); }}
-                  className="flex w-full items-center gap-3 rounded-xl px-4 py-3 text-left text-sm text-white hover:bg-white/10"
-                >
-                  <Type className="h-5 w-5" />
-                  {t('upload.textToImage', { defaultValue: 'Turn text into an image' })}
-                </button>
-              )}
-              {!isLive && !hasVideo && onOpenPainting && (
-                <button type="button"
-                  onClick={() => { setPostOptionsOpen(false); onOpenPainting(); }}
-                  className="flex w-full items-center gap-3 rounded-xl px-4 py-3 text-left text-sm text-white hover:bg-white/10"
-                >
-                  <Paintbrush className="h-5 w-5" />
-                  <span className="flex-1">{t('painting.title', { defaultValue: 'Painting' })}</span>
-                </button>
-              )}
-              {!isLive && !hasVideo && onOpenFreeImages && (
-                <button type="button"
-                  onClick={() => { setPostOptionsOpen(false); onOpenFreeImages(); }}
-                  className="flex w-full items-center gap-3 rounded-xl px-4 py-3 text-left text-sm text-white hover:bg-white/10"
-                >
-                  <ImageIcon className="h-5 w-5" />
-                  <span className="flex-1">{t('freeImages.title', { defaultValue: 'Free images' })}</span>
-                </button>
-              )}
-              {!isLive && onToggleContentWarning && (
-                <button type="button" aria-pressed={!!hasContentWarning}
-                  onClick={() => { setPostOptionsOpen(false); onToggleContentWarning(); }}
-                  className={cn('flex w-full items-center gap-3 rounded-xl px-4 py-3 text-left text-sm text-white hover:bg-white/10', hasContentWarning && 'bg-white/15')}
-                >
-                  <AlertTriangle className="h-5 w-5" />
-                  {hasContentWarning ? t('contentWarning.remove') : t('contentWarning.add')}
-                </button>
-              )}
-              {!isLive && (
-                <button type="button"
-                  onClick={() => { setPostOptionsOpen(false); onCloseModal?.(); navigate('/fractions?tab=nfts&view=create'); }}
-                  className="flex w-full items-center gap-3 rounded-xl px-4 py-3 text-left text-sm text-white hover:bg-white/10"
-                >
-                  <ThemedIcon icon="nfts" alt="" className="h-5 w-5 object-contain" />
-                  <span className="flex-1">{t('nftMarket.createNft', { defaultValue: 'NFT' })}</span>
-                  <ChevronRight className="h-4 w-4 text-white/40" />
-                </button>
-              )}
-              {!isLive && extraTool}
-            </div>
-          </DrawerContent>
-        </Drawer>
+        {optionsDrawer}
 
 
 
@@ -920,25 +1030,7 @@ export function PostActionBar({
           {!isLive && <span className="hidden sm:inline">{isEnhancing ? _copy("copy.4a158b0341fe", { defaultValue: "Enhancing..." }) : 'AI'}</span>}
         </button>
         
-        <Drawer open={enhanceSheetOpen} onOpenChange={handleCloseEnhance}>
-          <DrawerContent column glass className="border-t border-white/10 max-h-[90dvh]">
-            <DrawerHeader className="border-b border-white/10">
-              {(styleView || langView || suggestView) && (
-                <button
-                  type="button"
-                  onClick={() => { setStyleView(false); setLangView(false); setSuggestView(false); }}
-                  className="flex items-center gap-1 text-sm text-zinc-400 hover:text-white transition-colors mb-2"
-                >
-                  <ChevronLeft className="w-4 h-4" />{_copy("copy.76900f1bfd16", { defaultValue: "Back" })}</button>
-              )}
-              <DrawerTitle className="text-white flex items-center gap-2">
-                {langView ? <Languages className="w-5 h-5 text-white" /> : <Sparkles className="w-5 h-5 text-white" />}
-                {suggestView ? _copy("post.suggest.menu", { defaultValue: "Suggest title & tags" }) : langView ? _copy("copy.1944d5ab19cd", { defaultValue: "Translate to" }) : styleView ? _copy("copy.dc7a1d57c478", { defaultValue: "Choose Style" }) : _copy("copy.a91c19f54936", { defaultValue: "Enhance" })}
-              </DrawerTitle>
-            </DrawerHeader>
-            {menuContent}
-          </DrawerContent>
-        </Drawer>
+        {enhanceDrawer}
         
         {onPreview && !isLive && canPost && !isPosting && (
           <button

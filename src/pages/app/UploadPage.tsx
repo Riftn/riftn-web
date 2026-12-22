@@ -11,18 +11,25 @@
  * wallet and the same quota as the button in the sidebar, which is the whole
  * point of giving it a URL rather than building a second one.
  *
- * Closing it returns to the feed. A composer dismissed on a page that is only
+ * On Immersive desktop the composer fills this page instead of opening over it
+ * (features/post/page), and ?type=photos, ?type=poll… opens it on that type.
+ *
+ * Closing it returns to where you came from, or the feed. A composer dismissed on a page that is only
  * a composer would otherwise leave an empty middle panel and no way back that
  * did not involve the browser's Back button.
  */
 
 import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
+import { useLocation, useNavigate } from 'react-router-dom';
+import { SEOHead } from '@/components/SEOHead';
 import { useGlobalDropZone } from '@/hooks/use-global-drop-zone';
 
 export default function UploadPage() {
   const { openPostModal, isPostModalOpen } = useGlobalDropZone();
   const navigate = useNavigate();
+  const { t } = useTranslation();
+  const cameFrom = (useLocation().state as { from?: string } | null)?.from;
   // Whether the modal has actually been up yet: on the first render it is
   // still closed, and treating that as "closed again" would bounce straight
   // back to the feed before the composer ever appeared.
@@ -37,8 +44,17 @@ export default function UploadPage() {
   }, [isPostModalOpen]);
 
   useEffect(() => {
-    if (wasOpen && !isPostModalOpen) navigate('/app', { replace: true });
-  }, [wasOpen, isPostModalOpen, navigate]);
+    if (!wasOpen || isPostModalOpen) return;
+    if (cameFrom) navigate(-1);
+    else navigate('/app', { replace: true });
+  }, [wasOpen, isPostModalOpen, navigate, cameFrom]);
 
-  return null;
+  return (
+    <SEOHead
+      title={t('createPage.metaTitle', { defaultValue: 'Create a post' })}
+      description={t('createPage.metaDescription', { defaultValue: 'Post photos, videos, Shorts, songs, polls, comics, articles and live streams on Riftn.' })}
+      url="https://riftn.com/app/upload"
+      image="https://riftn.com/og/creators.jpg"
+    />
+  );
 }

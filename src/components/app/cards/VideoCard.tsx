@@ -202,6 +202,7 @@ import { useBlockAuthor } from '@/hooks/use-block-author';
 import { useMuteAuthor } from '@/hooks/use-mute-author';
 import { useBlankPoster, BLANK_PROBE_WIDTH } from '@/hooks/use-blank-poster';
 import { useMediaAspect, getMeasuredMediaAspect, rememberPosterAspect, rememberVideoAspect, isWideVideoPost, fitReplayPoster, DEFAULT_ASPECT, THIN_MIN_RATIO } from '@/hooks/use-media-aspect';
+import { isFeedScrolling } from '@/lib/feed-scroll-activity';
 import { fitPortraitStream, useFeedFrameAspect } from '@/hooks/use-feed-frame-aspect';
 import { FEED_VIDEO_MIN_ASPECT, useFeedVideoShape } from '@/lib/feed-video-shape';
 import { WatchDiscussion } from '@/components/app/post-stage/WatchDiscussion';
@@ -2990,11 +2991,14 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, inlineP
         {...tapGestures}
         onMouseEnter={() => {
           isHoveringRef.current = true;
+          // The feed slid this card under a still mouse: no controls until it moves.
+          if (isFeedScrolling() && !isFullscreen) return;
           setShowControls(true);
           if (controlsTimerRef.current) clearTimeout(controlsTimerRef.current);
           controlsTimerRef.current = setTimeout(() => setShowControls(false), CONTROLS_HIDE_MS);
         }}
-        onMouseMove={() => {
+        onMouseMove={(event) => {
+          if (!event.movementX && !event.movementY && isFeedScrolling() && !isFullscreen) return;
           // Full screen opened from the keyboard never saw the pointer come in.
           if (!isHoveringRef.current) {
             if (!isFullscreen) return;

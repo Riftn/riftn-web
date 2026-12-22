@@ -1,5 +1,6 @@
 import React, { Suspense, lazy, useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { useLocation, useNavigate, useNavigationType } from 'react-router-dom';
+import { useOpenCreatePage } from '@/features/post/page/useOpenCreatePage';
 import { flushSync } from 'react-dom';
 import { isPhoneWelcome } from '@/hooks/use-welcome-focus';
 import { PenSquare, LogIn, CornerDownLeft, Eye, EyeOff } from "lucide-react";
@@ -115,14 +116,18 @@ function ImmersiveSidebar() {
   const notificationCount = (unreadCount?.total ?? 0) + (customUnread ?? 0);
   const dmUnread = useTotalUnreadCount();
   const publicChatUnread = usePublicChatUnreadCount();
-  const { openPostModal, isPostModalOpen, setIsPostModalOpen, postLiveMode, postModalMounted } = usePostComposer();
+  // Creating a post is a page here (features/post/page), opened from AppLayout.
+  const { pathname } = useLocation();
+  const navigate = useNavigate();
+  const openCreatePage = useOpenCreatePage();
+  const create = () => {
+    if (/^\/(?:app\/)?(?:work|bounty)(?:\/|$)/.test(pathname)) navigate('/work/post');
+    else openCreatePage(isOnLiveFeed(pathname) ? 'live' : undefined);
+  };
   return <>
-    <ImmersiveNavigation onCreate={openPostModal} onSignOut={requestSignOut}
+    <ImmersiveNavigation onCreate={create} onSignOut={requestSignOut}
       unread={notificationCount} messages={dmUnread + publicChatUnread} />
     {signOutDialog}
-    {postModalMounted && <Suspense fallback={null}>
-      <PostModal isOpen={isPostModalOpen} onClose={() => setIsPostModalOpen(false)} initialLiveMode={postLiveMode} />
-    </Suspense>}
   </>;
 }
 

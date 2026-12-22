@@ -17,6 +17,9 @@ import { translateCopy as _translateCopy } from '@/i18n/copy';
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
 import { useFirstInteraction } from '@/hooks/use-boot-settled';
 import { useIsDesktopViewport } from '@/hooks/use-is-desktop';
+import { useFeedAhead } from '@/hooks/use-feed-ahead';
+import { useScrollParkedPointer } from '@/hooks/use-scroll-parked-pointer';
+import { estimateDesktopRow } from '@/lib/feed-row-estimate';
 import { isFirstVisibleFeedCard } from '@/lib/feed-first-card';
 import { visibleFeedTokenIds } from '@/lib/feed-visible-counts';
 import { isShortsPhoto, shortsPhotoMedia } from '@/lib/shorts-photos';
@@ -200,6 +203,8 @@ type FeedItemType =
 // completed, so later wheel deltas had nowhere to go; 2400px with 20-post pages
 // pulled the next page in almost as soon as the first had painted.
 const INFINITE_SCROLL_PREFETCH_MARGIN = '1500px 0px';
+// A wheel flick outruns three cards, and rows are drawn 2600px ahead on desktop.
+const DESKTOP_SCROLL_PREFETCH_MARGIN = '3200px 0px';
 
 const SCROLL_REEL_FETCH_LIMIT = 50;
 /** First-render height of a carousel before it has been measured. */
@@ -207,6 +212,9 @@ function insertEstimate(key: string): number {
   // A tile is 120px wide on phones and 180px from tablets up, 9:16, plus the
   // strip's 4px foot. A wrong guess here moves the posts under the row.
   if (key.startsWith('shorts-') || key === 'live-now') return (typeof window !== 'undefined' && window.innerWidth >= 768 ? 180 : 120) * 16 / 9 + 4;
+  if (key === 'radio') return 166;
+  if (key === 'leaderboard') return 156;
+  if (key === 'new-members' || key === 'who-to-follow') return 328;
   return 220;
 }
 const RADIO_INSERT_AFTER = 8;
@@ -458,10 +466,10 @@ function OpeningReelPlaceholder({ onNear }: { onNear: () => void }) {
 }
 
 // Keep a stable component type across feed updates.
-function RadioCarouselSection({ stations }: { stations: RadioStation[] }) {
+function RadioCarouselSection({ stations, loading }: { stations: RadioStation[]; loading?: boolean }) {
   const navigate = useNavigate();
   const { t } = useI18n();
-  if (stations.length === 0) return null;
+  if (stations.length === 0 && !loading) return null;
 
   return (
     <div data-glass-stack className="bg-black/50 backdrop-blur-[24px] backdrop-saturate-[180%] border border-white/[0.12] rounded-xl p-3">
@@ -479,6 +487,9 @@ function RadioCarouselSection({ stations }: { stations: RadioStation[] }) {
         </button>
       </div>
       <SwipeableCarousel className="flex gap-3 overflow-x-auto scrollbar-hide pr-8">
+        {stations.length === 0 && [0, 1, 2].map(seat => (
+          <div key={seat} aria-hidden="true" className="flex-shrink-0 w-[280px] h-[104px] rounded-2xl bg-white/5 border border-white/10" />
+        ))}
         {stations.slice(0, 10).map((station) => (
           <div key={station.stationuuid} className="flex-shrink-0 w-[280px]">
             <RadioStationCard station={station} />
@@ -1478,10 +1489,13 @@ function StandardHomeFeed({ active = true, shuffleKey, isRefreshing, showFilters
       document.removeEventListener('scroll', want, { capture: true });
     };
   }, [radioWanted]);
-  const { data: radioStations = [] } = useQuery({
+  // Desktop asks once the first posts are up, so the row is in place long before it is reached.
+  const wideFeed = useIsDesktopViewport();
+  const radioEnabled = radioWanted || (wideFeed && railsEnabled);
+  const { data: radioStations = [], isError: radioFailed, isFetched: radioFetched } = useQuery({
     queryKey: ['radio-stations-curated'],
     queryFn: () => getCuratedCarouselStations(),
-    enabled: radioWanted,
+    enabled: radioEnabled,
     // A fixed list of stations; there is nothing to refresh within a visit.
     staleTime: 60 * 60 * 1000,
   });
@@ -1957,7 +1971,7 @@ function StandardHomeFeed({ active = true, shuffleKey, isRefreshing, showFilters
           });
         }
       },
-      { threshold: 0, rootMargin: INFINITE_SCROLL_PREFETCH_MARGIN }
+      { threshold: 0, rootMargin: isDesktopPointer() ? DESKTOP_SCROLL_PREFETCH_MARGIN : INFINITE_SCROLL_PREFETCH_MARGIN }
     );
 
     observer.observe(loaderRef.current);
@@ -2035,7 +2049,10 @@ function StandardHomeFeed({ active = true, shuffleKey, isRefreshing, showFilters
 
   // Desktop can show a row of cards. On narrow screens let viewport
   // observation mount the next cards after the first one commits.
-  const desktopFeed = useIsDesktopViewport();
+  const desktopFeed = wideFeed;
+  useFeedAhead(listedItems, desktopFeed && isHomeActive && railsEnabled);
+  const feedRootRef = useRef<HTMLDivElement>(null);
+  useScrollParkedPointer(feedRootRef);
   const renderFeedItem = (item: FeedItemType, index: number, section: 'optimistic' | 'pinned' | 'feed' = 'feed', beforeShorts = false, afterShorts = false) => {
     const firstFeedPost = isFirstVisibleFeedCard(section, index, visibleOptimisticPosts.length, !!pinnedItem);
     // The card and its media share one priority budget, including pinned posts.
@@ -2106,7 +2123,7 @@ function StandardHomeFeed({ active = true, shuffleKey, isRefreshing, showFilters
     return (
       <WindowedFeedItem
         key={key}
-        eager={eager} estimatedHeight={parseInt(intrinsicH, 10)}
+        eager={eager} estimatedHeight={desktopFeed && colCount <= 1 && item.type !== 'ad' ? estimateDesktopRow(item) : parseInt(intrinsicH, 10)}
         // A card arriving with a new page eases in once (the slot outlives
         // windowing, so scrolling back never replays it). Single column only:
         // masonry re-packs columns and would replay it.
@@ -2235,8 +2252,8 @@ function StandardHomeFeed({ active = true, shuffleKey, isRefreshing, showFilters
         );
         // Keep other inserts at least two posts away from a Shorts boundary.
         if (slot === homeSuggestedAfter(colCount) && isAuthenticated) inserts.push(<MobileWhoToFollowCarousel key="who-to-follow" />);
-        if (slot === RADIO_INSERT_AFTER && radioStations.length) inserts.push(
-          <RadioCarouselSection key="radio" stations={radioStations} />,
+        if (slot === RADIO_INSERT_AFTER && (radioStations.length || (wideFeed && !radioFetched && !radioFailed))) inserts.push(
+          <RadioCarouselSection key="radio" stations={radioStations} loading={!radioFetched} />,
         );
         if (slot === LIVE_INSERT_AFTER && liveNowStreams.length) inserts.push(
           // Same tiles as the Shorts reel, no card around it; each tile carries its own LIVE badge.
@@ -2317,7 +2334,7 @@ function StandardHomeFeed({ active = true, shuffleKey, isRefreshing, showFilters
   });
 
   return (
-    <div data-feed-root className={cn("relative p-2 sm:p-3 pt-0 sm:pt-0 space-y-3", isCollapsed && "pt-2 sm:pt-2")}>
+    <div ref={feedRootRef} data-feed-root className={cn("relative p-2 sm:p-3 pt-0 sm:pt-0 space-y-3", isCollapsed && "pt-2 sm:pt-2")}>
       {/* Filters - ALWAYS accessible so users can change settings even when feed is empty/retrying.
           When a portal target is provided, render the panel into the sticky tab bar so it stays
           visible while scrolling; otherwise fall back to the in-flow panel. */}

@@ -2,7 +2,7 @@ import { translateCopy as _translateCopy } from '@/i18n/copy';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useLayoutEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Bold, Heading1, Heading2, ImagePlus, Italic, List, ListOrdered, Loader2, PencilLine } from "lucide-react";
+import { Bold, Heading1, Heading2, ImagePlus, Italic, List, ListOrdered, Loader2, PencilLine, Save } from "lucide-react";
 import Check from "@/components/ui/cut-icons/check";
 import Eye from "@/components/ui/cut-icons/visibility";
 import Link2 from "@/components/ui/cut-icons/link";
@@ -18,10 +18,13 @@ import {
   removeArticleImage, setArticleImageCaption,
 } from '@/lib/article';
 import { uploadArticleImage } from '../lib/articleImages';
+import { formatCount } from '@/lib/format-count';
 import { ArticleBody } from '@/components/app/article/ArticleBody';
 import { ThemedIcon } from '@/components/app/war/WarHudIcon';
 import { Button } from '@/components/ui/button';
 import Images from '@/components/ui/cut-icons/images';
+import { PageSlot, useComposerPage } from '../page/slots';
+import { MainButton, Section } from '../page/PageParts';
 
 interface ArticleComposerProps {
   quotedContent?: React.ReactNode;
@@ -80,6 +83,7 @@ export function ArticleComposer(props: ArticleComposerProps) {
     onOpenFreeImages, onSaveDraft, onPublish, formReady, isPosting, uploadProgress, mintAwaitingWallet, onAbandonMint,
   } = props;
   const { t } = useTranslation();
+  const page = useComposerPage();
   const [step, setStep] = useState<'write' | 'publish'>('write');
   const [preview, setPreview] = useState(false);
   const titleRef = useRef<HTMLTextAreaElement>(null);
@@ -160,6 +164,168 @@ export function ArticleComposer(props: ArticleComposerProps) {
         : tooManyImages
             ? t('articles.imageLimit', { count: ARTICLE_IMAGE_MAX, defaultValue: 'Articles can hold up to {{count}} images' })
             : null;
+
+  const formatTools = (
+    <>
+                {TOOLS.map(tool => (
+                  <button
+                    key={tool.key}
+                    type="button"
+                    onMouseDown={e => e.preventDefault()}
+                    onClick={() => format(tool)}
+                    className="article-tool"
+                    aria-label={t(`articles.format.${tool.key}`, tool.key)}
+                    title={t(`articles.format.${tool.key}`, tool.key)}
+                  >
+                    <tool.icon />
+                  </button>
+                ))}
+                <label
+                  className={`article-tool cursor-pointer${images.length >= ARTICLE_IMAGE_MAX ? ' pointer-events-none opacity-40' : ''}`}
+                  aria-label={t('articles.format.image', 'Add images')}
+                  title={t('articles.format.image', 'Add images')}
+                  onMouseDown={e => e.preventDefault()}
+                >
+                  {uploading > 0 ? <Loader2 className="animate-spin" aria-hidden /> : <ImagePlus aria-hidden />}
+                  <input
+                    type="file"
+                    multiple
+                    accept="image/jpeg,image/png,image/webp,image/gif,image/heic,image/heif"
+                    className="sr-only"
+                    onChange={e => { void addImages(e.target.files); e.target.value = ''; }}
+                  />
+                </label>
+    </>
+  );
+  const captions = images.length > 0 && (
+              <section className="mt-4" aria-label={t('articles.imagesLabel', 'Images')}>
+                <p className="article-label mb-2">
+                  {t('articles.imagesCount', { count: images.length, max: ARTICLE_IMAGE_MAX, defaultValue: 'Images · {{count}}/{{max}}' })}
+                </p>
+                <ul className="space-y-2">
+                  {images.map(img => (
+                    <li key={img.index} className="article-caption-row">
+                      <img src={img.url} alt="" loading="lazy" decoding="async" className="h-14 w-14 shrink-0 rounded-[10px] object-cover" />
+                      <input
+                        type="text"
+                        value={img.caption}
+                        maxLength={ARTICLE_CAPTION_MAX}
+                        onChange={e => setBody(setArticleImageCaption(bodyNow.current, img.index, e.target.value))}
+                        onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); e.currentTarget.blur(); } }}
+                        placeholder={t('articles.captionPlaceholder', 'Add a caption')}
+                        aria-label={t('articles.captionLabel', { n: img.index + 1, defaultValue: 'Caption for image {{n}}' })}
+                        className="article-input min-w-0 flex-1 text-[15px]"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setBody(removeArticleImage(bodyNow.current, img.index))}
+                        className="article-tool shrink-0"
+                        aria-label={t('articles.removeInlineImage', { n: img.index + 1, defaultValue: 'Remove image {{n}}' })}
+                      >
+                        <X />
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            );
+
+  // The create post page: the article fills the work area, how it is shared sits beside it.
+  if (page) {
+    const pickCover = <input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" onChange={e => onCoverChange(e.target.files?.[0] || null)} />;
+    return (
+      <>
+        <PageSlot name="article">
+          <div data-article className="cp-article">
+            {coverPreview ? (
+              <div className="cp-media cp-article-cover" data-keep-dark>
+                <img src={coverPreview} alt="" />
+                <button type="button" className="cp-media-close" onClick={() => onCoverChange(null)} aria-label={t('articles.removeCover', 'Remove cover')}><X /></button>
+                <div className="cp-media-bar">
+                  <label className="cp-media-tool"><Images />{t('articles.changeCover', 'Change cover')}{pickCover}</label>
+                  <button type="button" className="cp-media-tool" onClick={onOpenFreeImages}><ImagePlus />{t('freeImages.title', { defaultValue: 'Free images' })}</button>
+                </div>
+              </div>
+            ) : (
+              <div className="cp-article-empty">
+                <label className="cp-drop"><Images />{t('articles.addCover', 'Add a cover')}<small>{t('articles.coverHint', 'It sits on top of your article and is the picture people see when it is shared')}</small>{pickCover}</label>
+                <button type="button" className="cp-drop" onClick={onOpenFreeImages}><ImagePlus />{t('freeImages.title', { defaultValue: 'Free images' })}</button>
+              </div>
+            )}
+            {preview ? (
+              <div className="cp-article-preview">
+                <h1 className="cp-article-title">{title.trim() || t('articles.titlePlaceholder', 'Title')}</h1>
+                {body.trim() ? <ArticleBody body={body} /> : <p className="cp-note">{t('articles.previewEmpty', 'Nothing to preview yet.')}</p>}
+              </div>
+            ) : (
+              <>
+                <textarea
+                  ref={titleRef}
+                  id="article-title"
+                  className="cp-article-title"
+                  rows={1}
+                  value={title}
+                  onChange={e => setTitle(e.target.value.replace(/\n/g, ' ').slice(0, 150))}
+                  placeholder={t('articles.titlePlaceholder', 'Title')}
+                  aria-label={t('articles.titleLabel', 'Article title')}
+                />
+                <div className="cp-tools cp-article-tools" role="toolbar" aria-label={t('articles.formatting', 'Formatting')}>
+                  {formatTools}
+                  <span className="cp-tools-end">
+                    {t('createPage.article.words', { defaultValue: '{{total}} words', total: formatCount(words) })}, {t('articles.minRead', { count: minutes, defaultValue: '{{count}} min read' })}
+                  </span>
+                </div>
+                <textarea
+                  ref={bodyRef}
+                  id="article-body"
+                  className="article-input article-body"
+                  value={body}
+                  onChange={e => setBody(e.target.value)}
+                  placeholder={t('articles.bodyPlaceholder', 'Tell your story. Select text and use the bar above for headings, bold, quotes and lists.')}
+                  aria-label={t('articles.bodyLabel', 'Article body')}
+                />
+                {captions}
+              </>
+            )}
+          </div>
+        </PageSlot>
+        <PageSlot name="articleSide">
+          {quotedContent || (
+            <Section title={t('createPage.article.shared', { defaultValue: 'When someone shares it' })}>
+              <div className="cp-share">
+                {coverPreview ? <img src={coverPreview} alt="" /> : <p>{t('articles.noCoverShare', 'No cover yet. Links will show without an image.')}</p>}
+                <div><i>riftn.com</i><b>{title.trim() || t('articles.titlePlaceholder', 'Title')}</b></div>
+              </div>
+            </Section>
+          )}
+          <label className="cp-field cp-area">
+            <i><span>{t('createPage.article.summary', { defaultValue: 'Summary' })}</span><span>{summary.length} / {ARTICLE_SUMMARY_MAX}</span></i>
+            <textarea
+              id="article-summary"
+              rows={3}
+              value={summary}
+              onChange={e => setSummary(e.target.value.slice(0, ARTICLE_SUMMARY_MAX))}
+              placeholder={t('articles.summaryPlaceholder', 'A sentence or two about your article')}
+            />
+          </label>
+        </PageSlot>
+        <PageSlot name="plan">
+          <div className="cp-plan">
+            <button type="button" className="cp-btn cp-small" onClick={onSaveDraft} disabled={!title.trim() && !body.trim()}><Save />{t('articles.saveDraft', 'Save draft')}</button>
+            <button type="button" className="cp-btn cp-small" aria-pressed={preview} onClick={() => setPreview(p => !p)}>{preview ? <PencilLine /> : <Eye />}{preview ? t('articles.edit', 'Edit') : t('articles.preview', 'Preview')}</button>
+          </div>
+        </PageSlot>
+        <PageSlot name="end">
+          {hint && (title.trim() || body.trim()) ? <p className="cp-note cp-hint">{hint}</p> : null}
+          {mintAwaitingWallet && (
+            <p className="cp-note cp-between"><span>{_copy("copy.d978a5522ce4", { defaultValue: "Confirming" })}</span><button type="button" className="cp-link" onClick={onAbandonMint}>{t('common.cancel', 'Cancel')}</button></p>
+          )}
+          {isPosting && uploadProgress > 0 && <div className="cp-bar"><i style={{ width: `${uploadProgress}%` }} /></div>}
+          <MainButton label={isPosting ? t('articles.publishing', 'Publishing…') : t('createPage.do.publish', { defaultValue: 'Publish' })} onClick={onPublish} disabled={!canPublish || uploading > 0} posting={isPosting} />
+        </PageSlot>
+      </>
+    );
+  }
 
   if (step === 'publish') {
     return (
@@ -273,34 +439,7 @@ export function ArticleComposer(props: ArticleComposerProps) {
             />
             <div className="sticky top-0 z-10 -mx-4 mt-2 flex items-center gap-0.5 overflow-x-auto bg-transparent px-3 py-1" role="toolbar" aria-label={t('articles.formatting', 'Formatting')}>
               <div className="article-pill flex items-center gap-0.5 px-1.5 py-1">
-                {TOOLS.map(tool => (
-                  <button
-                    key={tool.key}
-                    type="button"
-                    onMouseDown={e => e.preventDefault()}
-                    onClick={() => format(tool)}
-                    className="article-tool"
-                    aria-label={t(`articles.format.${tool.key}`, tool.key)}
-                    title={t(`articles.format.${tool.key}`, tool.key)}
-                  >
-                    <tool.icon />
-                  </button>
-                ))}
-                <label
-                  className={`article-tool cursor-pointer${images.length >= ARTICLE_IMAGE_MAX ? ' pointer-events-none opacity-40' : ''}`}
-                  aria-label={t('articles.format.image', 'Add images')}
-                  title={t('articles.format.image', 'Add images')}
-                  onMouseDown={e => e.preventDefault()}
-                >
-                  {uploading > 0 ? <Loader2 className="animate-spin" aria-hidden /> : <ImagePlus aria-hidden />}
-                  <input
-                    type="file"
-                    multiple
-                    accept="image/jpeg,image/png,image/webp,image/gif,image/heic,image/heif"
-                    className="sr-only"
-                    onChange={e => { void addImages(e.target.files); e.target.value = ''; }}
-                  />
-                </label>
+                {formatTools}
               </div>
             </div>
             <textarea
@@ -312,38 +451,7 @@ export function ArticleComposer(props: ArticleComposerProps) {
               aria-label={t('articles.bodyLabel', 'Article body')}
               className="article-input article-body mt-2 min-h-[40dvh] overflow-hidden"
             />
-            {images.length > 0 && (
-              <section className="mt-4" aria-label={t('articles.imagesLabel', 'Images')}>
-                <p className="article-label mb-2">
-                  {t('articles.imagesCount', { count: images.length, max: ARTICLE_IMAGE_MAX, defaultValue: 'Images · {{count}}/{{max}}' })}
-                </p>
-                <ul className="space-y-2">
-                  {images.map(img => (
-                    <li key={img.index} className="article-caption-row">
-                      <img src={img.url} alt="" loading="lazy" decoding="async" className="h-14 w-14 shrink-0 rounded-[10px] object-cover" />
-                      <input
-                        type="text"
-                        value={img.caption}
-                        maxLength={ARTICLE_CAPTION_MAX}
-                        onChange={e => setBody(setArticleImageCaption(bodyNow.current, img.index, e.target.value))}
-                        onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); e.currentTarget.blur(); } }}
-                        placeholder={t('articles.captionPlaceholder', 'Add a caption')}
-                        aria-label={t('articles.captionLabel', { n: img.index + 1, defaultValue: 'Caption for image {{n}}' })}
-                        className="article-input min-w-0 flex-1 text-[15px]"
-                      />
-                      <button
-                        type="button"
-                        onClick={() => setBody(removeArticleImage(bodyNow.current, img.index))}
-                        className="article-tool shrink-0"
-                        aria-label={t('articles.removeInlineImage', { n: img.index + 1, defaultValue: 'Remove image {{n}}' })}
-                      >
-                        <X />
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            )}
+            {captions}
           </>
         )}
         {quotedContent}

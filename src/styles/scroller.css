@@ -355,7 +355,8 @@ html[data-theme="scroller"] [data-bottom-nav] a { flex-direction: column; gap: 4
 html[data-theme="scroller"] [data-bottom-nav] { border-top: 1px solid #ffffff14; }
 html[data-theme="scroller"] [data-bottom-nav] [data-nav-active] .scroller-label { color: var(--scroller-accent); }
 html[data-theme="scroller"] [data-bottom-nav] a:not([data-nav-active]) .scroller-label { color: #b6b6bd; }
-html[data-theme="scroller"] [data-nav-create] { border-radius: 12px; width: 46px; height: 36px; background: var(--scroller-accent) !important; }
+/* As tall as an icon and its label together, edge to edge. */
+html[data-theme="scroller"] [data-nav-create] { top: 1.5px; border-radius: 12px; width: 50px; height: 38px; background: var(--scroller-accent) !important; }
 html[data-theme="scroller"] [data-nav-create] > div { display: none; }
 html[data-theme="scroller"] [data-nav-create] svg { color: var(--scroller-ink-on) !important; }
 html[data-theme="scroller"] [data-comment-sheet] { height: 59%; background: #1c1c1e; border-radius: 18px 18px 0 0; }

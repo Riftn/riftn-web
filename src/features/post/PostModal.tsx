@@ -42,6 +42,13 @@ import { PhotoTagger } from '@/components/app/photo-tags/PhotoTagger';
 import type { Draft } from './components/DraftsSheet';
 import { openQuoteComposer } from './lib/quote-composer';
 import { onOpenDraftRequest, takePendingDraft } from './lib/open-draft';
+import { useLocation, useNavigate } from 'react-router-dom';
+import { useAppTheme } from '@/contexts/ThemeContext';
+import { useImmersiveShellDesktop } from '@/hooks/use-is-desktop';
+import { ComposerPageProvider } from './page/slots';
+import { ComposerActionsContext, type ComposerActions } from './page/ComposerActions';
+import { useCreateType } from './page/useCreateType';
+import { isCreateType, isUploadPath, type CreateType } from './page/types';
 
 const PostPreviewSheet = lazy(() => import('./components/PostPreviewSheet').then((m) => ({ default: m.PostPreviewSheet })));
 
@@ -57,6 +64,7 @@ const CreatePlanModal = lazy(() =>
 );
 const ScheduledLivestreams = lazy(() => import('./components/ScheduledLivestreams'));
 const PaintingStudio = lazy(() => import('./components/PaintingStudio'));
+const CreatePage = lazy(() => import('./page/CreatePage').then((m) => ({ default: m.CreatePage })));
 const FreeImagesSheet = lazy(() => import('./components/FreeImagesSheet'));
 
 interface PostModalProps {
@@ -98,9 +106,10 @@ function PostModalForAccount({ lyricSongFile, isOpen, onClose, initialFiles, onF
   const [articleBody, setArticleBody] = useDraftState(draftScope + ':articleBody', '');
   const [articleImage, setArticleImage] = useState<File | null>(null);
   const articleCoverEdited = useRef(false);
+  const clearTypeRef = useRef<() => void>(() => undefined);
   const finishPost = () => {
     if (initialQuoteDraft) actions.deleteDraft(initialQuoteDraft.id);
-    setArticleBody.complete(articleBody, ''); setArticleBody.clear(); setArticleMode(false); setArticleMode.clear(); setArticleImage(null); onClose();
+    setArticleBody.complete(articleBody, ''); setArticleBody.clear(); setArticleMode(false); setArticleMode.clear(); setArticleImage(null); clearTypeRef.current(); onClose();
   };
   const { user: authUser, walletAddress } = useAuth();
   const { state, actions, computed, refs } = usePostForm(finishPost, goOnAir, draftScope, quotedPost, onPosted, isOpen, articleMode);
@@ -361,6 +370,7 @@ function PostModalForAccount({ lyricSongFile, isOpen, onClose, initialFiles, onF
     }
     if (!articleMode || unchanged) {
       actions.resetForm();
+      clearTypeRef.current();
       if (articleMode) finishPost();
     }
     handleClose();
@@ -428,6 +438,147 @@ function PostModalForAccount({ lyricSongFile, isOpen, onClose, initialFiles, onF
     </div>
   );
 
+  const dictation = isOpen && authUser && !state.isPosting && !state.isRecording && !state.isCameraModalOpen && !state.liveMode && (
+          <>
+          {state.translatedDraft && (
+            <TranslatedDraftNote from={state.translatedDraft.from} onUndo={actions.undoTranslateDraft} />
+          )}
+          <PostDictationButton
+            key={JSON.stringify([draftScope, openedDraftRef.current?.id])}
+            setText={actions.setText}
+            maxChars={postTextLimit(computed.postQuota)}
+            atLimit={state.text.length >= postTextLimit(computed.postQuota)}
+          />
+          </>
+        );
+
+  const form = { state, actions, computed, refs };
+  const { type: createType, select: selectType, clear: clearType } = useCreateType(form, { articleMode, setArticleMode, comicMode, selectComicMode, selectArticleMode });
+  clearTypeRef.current = clearType;
+
+  const accessToggles = (
+      <PostAccessToggles
+        // While typing, the options shrink so the post itself (title and
+        // every line) has room to show and scroll.
+        compact={keyboardOpen}
+        draftScope={draftScope}
+        isSubscribersOnly={state.isSubscribersOnly}
+        setIsSubscribersOnly={actions.setIsSubscribersOnly}
+        isPPV={state.isPPV}
+        setIsPPV={actions.setIsPPV}
+        ppvAmount={state.ppvAmount}
+        setPpvAmount={actions.setPpvAmount}
+        canConfigurePpvPreview={state.canConfigurePpvPreview}
+        ppvPreviewSeconds={state.ppvPreviewSeconds}
+        setPpvPreviewSeconds={actions.setPpvPreviewSeconds}
+        ppvCurrency={state.ppvCurrency}
+        setPpvCurrency={actions.setPpvCurrency}
+        isWatch2Earn={state.isWatch2Earn}
+        setIsWatch2Earn={actions.setIsWatch2Earn}
+        w2eViews={state.w2eViews}
+        setW2eViews={actions.setW2eViews}
+        w2eComments={state.w2eComments}
+        setW2eComments={actions.setW2eComments}
+        w2eLikes={state.w2eLikes}
+        setW2eLikes={actions.setW2eLikes}
+        w2eFollows={state.w2eFollows}
+        setW2eFollows={actions.setW2eFollows}
+        w2eTotal={state.w2eTotal}
+        setW2eTotal={actions.setW2eTotal}
+        w2eCurrency={state.w2eCurrency}
+        setW2eCurrency={actions.setW2eCurrency}
+        isTokenGated={state.isTokenGated}
+        setIsTokenGated={actions.setIsTokenGated}
+        tokenContract={state.tokenContract}
+        setTokenContract={actions.setTokenContract}
+        tokenSymbol={state.tokenSymbol}
+        setTokenSymbol={actions.setTokenSymbol}
+        tokenAmount={state.tokenAmount}
+        setTokenAmount={actions.setTokenAmount}
+        postChainId={state.chainId}
+        selectedCategory={state.selectedCategory}
+        setSelectedCategory={actions.setSelectedCategory}
+        markCategorySaved={actions.markCategorySaved}
+        showTitle={state.showTitle}
+        setShowTitle={actions.setShowTitlePref}
+        isMature={state.isMature}
+        setIsMature={actions.setIsMature}
+        allowLyricSongs={allowLyricSongs}
+        setAllowLyricSongs={canOfferLyrics ? setAllowLyricSongs : undefined}
+        quotePolicy={state.quotePolicy}
+        setQuotePolicy={actions.setQuotePolicy}
+        replyPolicy={state.replyPolicy}
+        setReplyPolicy={actions.setReplyPolicy}
+        license={state.license}
+        // A livestream has nothing lasting to license.
+        setLicense={state.liveMode ? undefined : actions.setLicense}
+        stitchPolicy={state.stitchPolicy}
+        setStitchPolicy={state.media.some(m => m.type === 'video') ? actions.setStitchPolicy : undefined}
+        visibility={state.visibility}
+        // A quote and a livestream are always public.
+        setVisibility={state.liveMode ? undefined : actions.setVisibility}
+        isForKids={state.isForKids}
+        setIsForKids={actions.setIsForKids}
+        shopLinks={state.shopLinks}
+        setShopLinks={actions.setShopLinks}
+        shopListingIds={state.shopListingIds}
+        setShopListingIds={actions.setShopListingIds}
+        hasVideoOrAudio={computed.hasVideo || computed.hasAudio}
+        categoryDrawerOpen={categoryDrawerOpen}
+        setCategoryDrawerOpen={setCategoryDrawerOpen}
+        shouldMint={state.shouldMint}
+        setShouldMint={actions.setShouldMint}
+        mintFeeLabel={computed.mintFeeLabel}
+        mintRequired={computed.mintRequired}
+        onCreatePlan={() => setPlanDrawerOpen(true)}
+        quoteMode={isQuoting}
+        crossPost={!state.liveMode && !articleMode && !isQuoting && state.visibility === 'public'}
+      />
+  );
+
+  // Immersive on a computer: creating is a page of its own, inside the shell.
+  // Phones, the other themes and pages without the shell keep the sheet.
+  const { theme } = useAppTheme();
+  const immersiveDesktop = useImmersiveShellDesktop(theme === 'immersive');
+  const asPage = immersiveDesktop && isOpen && !!document.querySelector('[data-im-guide]');
+  const { pathname, search, state: routeState } = useLocation();
+  const navigate = useNavigate();
+  // At its own address the page follows ?type=, and picking a type updates it.
+  const addressed = asPage && !isQuoting && draftScope === 'post:new' && isUploadPath(pathname);
+  const askedType = addressed ? new URLSearchParams(search).get('type') : null;
+  const followed = useRef<string | null>(null);
+  const selectTypeRef = useRef(selectType);
+  selectTypeRef.current = selectType;
+  useEffect(() => {
+    if (!asPage) { followed.current = null; return; }
+    if (askedType === followed.current) return;
+    followed.current = askedType;
+    if (isCreateType(askedType)) selectTypeRef.current(askedType);
+  }, [asPage, askedType]);
+  const pickType = (next: CreateType) => {
+    selectType(next);
+    if (!addressed) return;
+    followed.current = next;
+    navigate({ pathname, search: `?type=${next}` }, { replace: true, state: routeState });
+  };
+  // Going anywhere else in the app leaves the page, keeping what was written.
+  const leaveRef = useRef<() => void>(() => undefined);
+  const openedAt = useRef<string | null>(null);
+  useEffect(() => {
+    if (!asPage) { openedAt.current = null; return; }
+    const from = openedAt.current;
+    openedAt.current = pathname;
+    if (from !== null && from !== pathname && !isUploadPath(pathname)) leaveRef.current();
+  }, [asPage, pathname]);
+  const pageActions: ComposerActions = {
+    authorName: authUser?.displayName || authUser?.username || '',
+    pickFiles: (kind) => (kind === 'image' ? refs.imageInputRef : kind === 'video' ? refs.videoInputRef : refs.audioInputRef).current?.click(),
+    record: () => { void actions.startRecording(); },
+    camera: actions.openCameraCapture,
+    tagPeople: computed.hasImage && !comicMode ? () => setTaggerOpen(true) : undefined,
+    photoLimitLeft: true,
+  };
+
   // A banned account can read every post on Riftn and write none of them.
   // The API refuses the mint either way; showing the composer first would
   // only mean losing whatever was typed into it.
@@ -437,7 +588,7 @@ function PostModalForAccount({ lyricSongFile, isOpen, onClose, initialFiles, onF
     </div>
   ) : (
     <>
-      {articleMode && (
+      {articleMode && !asPage && (
         <div className="flex items-center px-4 pt-4">
           <div className="min-w-0 flex-1">{postModes}</div>
           <DrawerClose className="flex size-10 shrink-0 items-center justify-center text-white/70 hover:text-white" aria-label={_copy("copy.7d9eb7acb13e", { defaultValue: "Close" })}>
@@ -446,6 +597,7 @@ function PostModalForAccount({ lyricSongFile, isOpen, onClose, initialFiles, onF
         </div>
       )}
       {articleMode ? (
+        <>
         <ArticleComposer
           quotedContent={original}
           title={state.titleText}
@@ -468,6 +620,8 @@ function PostModalForAccount({ lyricSongFile, isOpen, onClose, initialFiles, onF
           mintAwaitingWallet={!!state.mintAwaitingWallet}
           onAbandonMint={actions.abandonMint}
         />
+        {asPage && accessToggles}
+        </>
       ) : (
       <>
       <PostContentArea
@@ -477,19 +631,7 @@ function PostModalForAccount({ lyricSongFile, isOpen, onClose, initialFiles, onF
         maxChars={postTextLimit(computed.postQuota)}
         draftsOpen={draftsOpen}
         onDraftsOpenChange={setDraftsOpen}
-        dictation={isOpen && authUser && !state.isPosting && !state.isRecording && !state.isCameraModalOpen && !state.liveMode && (
-          <>
-          {state.translatedDraft && (
-            <TranslatedDraftNote from={state.translatedDraft.from} onUndo={actions.undoTranslateDraft} />
-          )}
-          <PostDictationButton
-            key={JSON.stringify([draftScope, openedDraftRef.current?.id])}
-            setText={actions.setText}
-            maxChars={postTextLimit(computed.postQuota)}
-            atLimit={state.text.length >= postTextLimit(computed.postQuota)}
-          />
-          </>
-        )}
+        dictation={dictation}
         setText={actions.setText}
         editorRef={refs.editorRef}
         media={state.media}
@@ -583,85 +725,11 @@ function PostModalForAccount({ lyricSongFile, isOpen, onClose, initialFiles, onF
       />
       {/* Under the editor, not above it: if it arrives late it takes room
           from the editor's box instead of pushing the editor down. */}
-      {isOpen && state.liveMode === 'video' && <Suspense fallback={null}><ScheduledLivestreams onStart={openLiveStream} /></Suspense>}
-      <PostAccessToggles
-        // While typing, the options shrink so the post itself (title and
-        // every line) has room to show and scroll.
-        compact={keyboardOpen}
-        draftScope={draftScope}
-        isSubscribersOnly={state.isSubscribersOnly}
-        setIsSubscribersOnly={actions.setIsSubscribersOnly}
-        isPPV={state.isPPV}
-        setIsPPV={actions.setIsPPV}
-        ppvAmount={state.ppvAmount}
-        setPpvAmount={actions.setPpvAmount}
-        canConfigurePpvPreview={state.canConfigurePpvPreview}
-        ppvPreviewSeconds={state.ppvPreviewSeconds}
-        setPpvPreviewSeconds={actions.setPpvPreviewSeconds}
-        ppvCurrency={state.ppvCurrency}
-        setPpvCurrency={actions.setPpvCurrency}
-        isWatch2Earn={state.isWatch2Earn}
-        setIsWatch2Earn={actions.setIsWatch2Earn}
-        w2eViews={state.w2eViews}
-        setW2eViews={actions.setW2eViews}
-        w2eComments={state.w2eComments}
-        setW2eComments={actions.setW2eComments}
-        w2eLikes={state.w2eLikes}
-        setW2eLikes={actions.setW2eLikes}
-        w2eFollows={state.w2eFollows}
-        setW2eFollows={actions.setW2eFollows}
-        w2eTotal={state.w2eTotal}
-        setW2eTotal={actions.setW2eTotal}
-        w2eCurrency={state.w2eCurrency}
-        setW2eCurrency={actions.setW2eCurrency}
-        isTokenGated={state.isTokenGated}
-        setIsTokenGated={actions.setIsTokenGated}
-        tokenContract={state.tokenContract}
-        setTokenContract={actions.setTokenContract}
-        tokenSymbol={state.tokenSymbol}
-        setTokenSymbol={actions.setTokenSymbol}
-        tokenAmount={state.tokenAmount}
-        setTokenAmount={actions.setTokenAmount}
-        postChainId={state.chainId}
-        selectedCategory={state.selectedCategory}
-        setSelectedCategory={actions.setSelectedCategory}
-        markCategorySaved={actions.markCategorySaved}
-        showTitle={state.showTitle}
-        setShowTitle={actions.setShowTitlePref}
-        isMature={state.isMature}
-        setIsMature={actions.setIsMature}
-        allowLyricSongs={allowLyricSongs}
-        setAllowLyricSongs={canOfferLyrics ? setAllowLyricSongs : undefined}
-        quotePolicy={state.quotePolicy}
-        setQuotePolicy={actions.setQuotePolicy}
-        replyPolicy={state.replyPolicy}
-        setReplyPolicy={actions.setReplyPolicy}
-        license={state.license}
-        // A livestream has nothing lasting to license.
-        setLicense={state.liveMode ? undefined : actions.setLicense}
-        stitchPolicy={state.stitchPolicy}
-        setStitchPolicy={state.media.some(m => m.type === 'video') ? actions.setStitchPolicy : undefined}
-        visibility={state.visibility}
-        // A quote and a livestream are always public.
-        setVisibility={state.liveMode ? undefined : actions.setVisibility}
-        isForKids={state.isForKids}
-        setIsForKids={actions.setIsForKids}
-        shopLinks={state.shopLinks}
-        setShopLinks={actions.setShopLinks}
-        shopListingIds={state.shopListingIds}
-        setShopListingIds={actions.setShopListingIds}
-        hasVideoOrAudio={computed.hasVideo || computed.hasAudio}
-        categoryDrawerOpen={categoryDrawerOpen}
-        setCategoryDrawerOpen={setCategoryDrawerOpen}
-        shouldMint={state.shouldMint}
-        setShouldMint={actions.setShouldMint}
-        mintFeeLabel={computed.mintFeeLabel}
-        mintRequired={computed.mintRequired}
-        onCreatePlan={() => setPlanDrawerOpen(true)}
-        quoteMode={isQuoting}
-      />
+      {isOpen && !asPage && state.liveMode === 'video' && <Suspense fallback={null}><ScheduledLivestreams onStart={openLiveStream} /></Suspense>}
+      {accessToggles}
 
       <PostActionBar
+        dictation={asPage ? dictation : undefined}
         onOpenDrafts={() => setDraftsOpen(true)}
         charCounter={<PostCharCounter count={state.text.length} max={postTextLimit(computed.postQuota)} />}
         extraTool={!state.liveMode && !isQuoting && state.visibility === 'public' ? <CrossPostPicker /> : undefined}
@@ -798,7 +866,7 @@ function PostModalForAccount({ lyricSongFile, isOpen, onClose, initialFiles, onF
     </>
   );
 
-  const composeSheet = !articleMode && !state.liveMode && !isQuoting && !isBanned && !keyboardOpen;
+  const composeSheet = !asPage && !articleMode && !state.liveMode && !isQuoting && !isBanned && !keyboardOpen;
   // Slides to the taller height rather than jumping.
   useSheetHeightEase(composerRef, isOpen && composeSheet && mediaRoom, isOpen && composeSheet);
 
@@ -818,9 +886,39 @@ function PostModalForAccount({ lyricSongFile, isOpen, onClose, initialFiles, onF
   // A pull that is still moving down when let go closes in one motion.
   const flick = useSheetFlickClose(() => handleDrawerChange(false), canDismiss);
 
-  // Use Drawer/Sheet on ALL devices (mobile, tablet, desktop)
+  // A post on its way out, or a broadcast on air, is never closed by a move
+  // to another page: it finishes where it is.
+  leaveRef.current = () => { if (!liveStream && !state.isPosting) closeKeepingDraft(); };
+
   return (
     <>
+      {asPage ? (
+        <ComposerPageProvider type={createType} quoting={isQuoting}>
+          <ComposerActionsContext.Provider value={pageActions}>
+            <Suspense fallback={null}>
+              <CreatePage
+                type={createType}
+                onType={pickType}
+                quoting={isQuoting}
+                banned={isBanned}
+                form={form}
+                drafts={quotedPost ? [] : state.drafts}
+                onOpenDrafts={() => setDraftsOpen(true)}
+                onLoadDraft={loadDraftIntoComposer}
+                onClose={closeKeepingDraft}
+                onDone={() => { clearType(); handleClose(); }}
+                devices={liveDevices}
+                onDevices={setLiveDevices}
+                onAir={!!liveStream || state.isPosting}
+                comicLimit={comicLimit}
+                scheduledLives={<Suspense fallback={null}><ScheduledLivestreams onStart={openLiveStream} /></Suspense>}
+              >
+                {!isBanned && modalContent}
+              </CreatePage>
+            </Suspense>
+          </ComposerActionsContext.Provider>
+        </ComposerPageProvider>
+      ) : (
       <Drawer
         open={isOpen}
         onOpenChange={handleDrawerChange}
@@ -864,6 +962,7 @@ function PostModalForAccount({ lyricSongFile, isOpen, onClose, initialFiles, onF
           {modalContent}
         </DrawerContent>
       </Drawer>
+      )}
 
       <CameraCaptureModal
         isOpen={state.isCameraModalOpen}
