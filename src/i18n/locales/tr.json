@@ -27111,6 +27111,8 @@
     "snapshotFailed": "Ekran görüntüsü alınamadı. Tekrar dene."
   },
   "liveMini": {
+    "mute": "Sesi kapat",
+    "unmute": "Sesi aç",
     "minimise": "Küçült",
     "minimiseHint": "Gezinirken izlemeye devam et",
     "player": "Canlı oynatıcı",

@@ -27352,6 +27352,8 @@
     "snapshotFailed": "Momentopname mislukt. Probeer opnieuw."
   },
   "liveMini": {
+    "mute": "Dempen",
+    "unmute": "Geluid aan",
     "minimise": "Minimaliseren",
     "minimiseHint": "Blijf kijken terwijl je rondkijkt",
     "player": "Livespeler",

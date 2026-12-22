@@ -27075,6 +27075,8 @@
     "snapshotFailed": "Couldn’t take a snapshot. Try again."
   },
   "liveMini": {
+    "mute": "Mute",
+    "unmute": "Unmute",
     "minimise": "Minimise",
     "minimiseHint": "Keep watching while you browse",
     "player": "Live player",

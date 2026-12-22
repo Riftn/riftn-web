@@ -947,6 +947,15 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
     streamOverlay.widgets.some((widget) => widget.enabled && widget.kind === 'chat_box');
   const overlayRef = useRef(streamOverlay);
   overlayRef.current = streamOverlay;
+  const queryClient = useQueryClient();
+  // The total on the picture. A tip is added to what the viewer is looking at,
+  // so it always moves, also when the room's own total is ahead of the records.
+  const { data: tipCount } = usePostTipCount(stream.id, stream.totalTips);
+  const tipCountRef = useRef(tipCount);
+  tipCountRef.current = tipCount;
+  const addToTipTotal = useCallback((amount: number) => {
+    queryClient.setQueryData(['post-tip-count', stream.id], (old: number | undefined) => addTipAmount(Math.max(Number(old) || 0, tipCountRef.current), amount));
+  }, [queryClient, stream.id]);
   /** Tips waiting to be paid, for a creator who only wants paid ones on screen. */
   const unpaidGifts = useRef(new Map<string, IncomingGift>());
   const playGift = useCallback((gift: IncomingGift, own = false) => {
@@ -980,7 +989,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
       if (isOwnGift(gift)) return;
       // Someone else's gift: the tip counter moves with its celebration,
       // not on the next fetch. The sender's own is added when it is sent.
-      queryClient.setQueryData(['post-tip-count', stream.id], (old: number | undefined) => addTipAmount(old, Number(gift.amount)));
+      addToTipTotal(Number(gift.amount));
       if (showsPaidTipsOnly(overlayRef.current) && gift.transactionHash) {
         unpaidGifts.current.set(gift.transactionHash, gift);
         return;
@@ -1114,7 +1123,6 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
   const whepRouteRef = useRef<WhepRoute>('direct');
   const videoId = `live-${stream.id}`;
 
-  const queryClient = useQueryClient();
   const isStreamOwner = isOwnStream;
   const notifyWhenLive = useNotifyWhenLive();
   const { gift, end, isEnding } = useStreamActions();
@@ -1125,7 +1133,6 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
   const { activities, isLoading: activitiesLoading } = useStreamActivities(
     showActivityLog && apiStreamId ? apiStreamId : null
   );
-  const { data: tipCount = 0 } = usePostTipCount(stream.id);
 
   // stream.isLive routinely flips true AFTER mount: LivePostWithStatus merges
   // the Supabase live flag in asynchronously, and the platform marks streams
@@ -2095,7 +2102,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
       sendingGiftToken.current = null;
       // Tiers, celebrations and the stream total are all in DHB.
       const amount = paidToken ? Math.round(paid / DHB_PRELISTING_USD) : paid;
-      if (!paidToken) queryClient.setQueryData(['post-tip-count', stream.id], (old: number | undefined) => addTipAmount(old, amount));
+      if (!paidToken) addToTipTotal(amount);
       if (!apiStreamId || !stream.creatorId) return;
       // Play the celebration the sender paid for straight away, before the
       // record round-trips.
@@ -2177,7 +2184,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
       });
       appGiftKey.current = null;
       const paid = Number(res.amount) || amount;
-      queryClient.setQueryData(['post-tip-count', stream.id], (old: number | undefined) => addTipAmount(old, paid));
+      addToTipTotal(paid);
       queryClient.invalidateQueries({ queryKey: [APP_TOKENS_QUERY_KEY] });
       const spokenMessage = giftMessage.trim().slice(0, MAX_TTS_CHARS);
       playGift({
@@ -3253,7 +3260,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
             isLive={!!stream.isLive && !streamEnded}
             isEnded={streamEnded}
             viewers={livePresence}
-            giftTotal={stream.totalTips ?? 0}
+            giftTotal={tipCount}
             tapCount={liveTapCount}
             startedAt={stream.startedAt ?? null}
             isMuted={isMuted}
