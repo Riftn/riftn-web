@@ -1656,7 +1656,7 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream, ini
                 <Switch
                   checked={isBigEvent}
                   onCheckedChange={setIsBigEvent}
-                  className="data-[state=checked]:bg-white scale-75 shrink-0"
+                  className="data-[state=checked]:bg-white shrink-0"
                 />
               </label>
 

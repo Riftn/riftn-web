@@ -1559,7 +1559,7 @@ export function PostAccessToggles({
               <Switch
                 checked={useCustomToken}
                 onCheckedChange={setUseCustomToken}
-                className="data-[state=checked]:bg-white scale-75"
+                className="data-[state=checked]:bg-white"
               />
             </label>
 
@@ -1648,8 +1648,8 @@ export function ChoiceRow({
   // to on screen, and posted it believing it was public.
   const chips = [{ value: offValue, label: offLabel }, ...options];
   return (
-    <div className="py-0.5">
-      <label className="flex items-center justify-between gap-3 cursor-pointer">
+    <div>
+      <label className="flex min-h-10 items-center justify-between gap-3 py-0.5 cursor-pointer">
         <div className="flex items-center gap-2 min-w-0">
           {icon}
           <span className="text-sm text-white">{label}</span>
@@ -1659,7 +1659,7 @@ export function ChoiceRow({
           checked={on}
           onCheckedChange={(next) => onChange(next ? options[0].value : offValue)}
           aria-label={label}
-          className="data-[state=checked]:bg-white scale-75"
+          className="data-[state=checked]:bg-white"
         />
       </label>
       {on && (

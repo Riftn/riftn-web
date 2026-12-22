@@ -326,10 +326,7 @@ function VisibleStoryShelf({ dismissed, todayHidden, showCreateAboveActivity }: 
         {lobbyOne.map(room => (
           <button key={room.code} type="button" data-story-tile data-kind="live" {...activityTag('lobby')} aria-label={`${room.host}, Chartopia, ${room.players}/${room.max}`} onClick={e => openPlaylist(room.hostAddress, e.currentTarget, () => select(room.code))}
             {...menuEvents(event => openMenu(event, { kind: 'activity', ids: ['lobby:' + room.code], open: () => select(room.code), creator: { address: room.hostAddress, name: room.host } }))}>
-            <span data-live-orbit="shelf" data-game-lobby>
-              <span data-live-orbit-ring aria-hidden />
-              <ShelfAvatar src={lobbyFace(room)} />
-            </span>
+            <ShelfAvatar src={lobbyFace(room)} />
             {avatarsOnly && <FaceTag kind="lobby" />}
             <span data-st-text>
               <TileIdentity address={room.hostAddress} username={room.host.replace(/^@/, '')} displayName={room.host} />
@@ -506,10 +503,7 @@ function LiveTile({ item, avatarsOnly, onOpen, onMenu }: { item: LiveNowItem; av
       ];
   return (
     <button type="button" data-story-tile data-kind="live" {...activityTag(item.kind)} onClick={e => onOpen(e.currentTarget)} aria-label={item.title} {...menuEvents(onMenu)}>
-      <span data-live-orbit="shelf" role="img" aria-label={t('stages.liveBadge', { defaultValue: 'LIVE' })}>
-        <span data-live-orbit-ring aria-hidden />
-        <ShelfAvatar src={face} />
-      </span>
+      <ShelfAvatar src={face} />
       {avatarsOnly && <FaceTag kind={item.kind} />}
       <span data-st-text>
         <TileIdentity address={item.wallet} username={item.username} displayName={item.displayName} live={item} />

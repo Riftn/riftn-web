@@ -148,7 +148,7 @@ export function CreateCommunityModal({ open, onOpenChange }: CreateCommunityModa
 
           <label className="flex items-center justify-between py-1 cursor-pointer">
             <span className="text-sm text-white">{t('communities.privateCommunity')}</span>
-            <Switch checked={isPrivate} onCheckedChange={setIsPrivate} className="data-[state=checked]:bg-white scale-75" />
+            <Switch checked={isPrivate} onCheckedChange={setIsPrivate} className="data-[state=checked]:bg-white" />
           </label>
 
           <Button

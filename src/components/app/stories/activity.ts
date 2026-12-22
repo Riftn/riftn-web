@@ -42,7 +42,7 @@ export function activityLabel(kind: ActivityKind, t: TFunction) {
     case "stage": case "scheduledStage": return t("profile.gridCard.stage", { defaultValue: "Stage" });
     case "stream": case "scheduledLive": return t("stages.tabLive", { defaultValue: "Live" });
     case "lobby": return t("arcade.lobbyLabel", { defaultValue: "Lobby" });
-    case "replay": return t("stageCover.replay", { defaultValue: "Replay" });
+    case "replay": return t("stories.activity.replay", { defaultValue: "Replay" });
     case "mint": return t("nftPro.kindMint", { defaultValue: "Mint" });
     case "event": return t("profile.gridCard.event", { defaultValue: "Event" });
     case "year": return t("year.label", { defaultValue: "Your year" });
