@@ -3645,6 +3645,7 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, inlineP
               <TooltipTrigger asChild>
                 <button
               data-on-media
+              data-video-loop
                   className={cn(
                     "h-8 w-8 text-white flex items-center justify-center ",
                   )}
@@ -3662,6 +3663,7 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, inlineP
                 <TooltipTrigger asChild>
                   <button
               data-on-media
+              data-video-pip
                     className="h-8 w-8 text-white flex items-center justify-center"
                     onClick={handlePictureInPicture}
                     aria-label={_copy("copy.c49677dc5ccd", { defaultValue: "Picture in picture" })}
