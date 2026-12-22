@@ -132,23 +132,31 @@ async function fetchOutside(source: 'audius' | 'commons', q: string, offset: num
   };
 }
 
-export async function fetchRiftn(q: string, page: number) {
+/** A music video longer than this is a show or a set, not a song. */
+const MUSIC_VIDEO_MAX_SECONDS = 15 * 60;
+
+/** Songs on Riftn. `musicVideos` adds the ones posted as videos, open to everyone. */
+export async function fetchRiftn(q: string, page: number, musicVideos = false) {
   const searchParams = { page, unit: PAGE, sortMode: 'popular' as const, status: 'all' as const, ...(q ? { search: q } : {}) };
   type Row = DeHubNFT & Record<string, unknown> & { audioUrl?: string; audioDuration?: number; media_url?: string; token_id?: string | number; minterDisplayName?: string; mintername?: string };
   const empty = { data: [] as DeHubNFT[], has_more: false };
-  const [audioRes, feedAudioRes] = await Promise.all([
+  const [audioRes, feedAudioRes, videoRes] = await Promise.all([
     searchNFTs({ ...searchParams, postType: 'audio' }).catch(() => empty),
     searchNFTs({ ...searchParams, postType: 'feed-audio' }).catch(() => empty),
+    musicVideos ? searchNFTs({ ...searchParams, postType: 'video', category: 'music' }).catch(() => empty) : empty,
   ]);
+  const videos = new Set(videoRes.data);
   const seen = new Set<string>();
-  const items = ([...audioRes.data, ...feedAudioRes.data] as Row[]).flatMap((nft): SoundCandidate[] => {
+  const items = ([...audioRes.data, ...feedAudioRes.data, ...videoRes.data] as Row[]).flatMap((nft): SoundCandidate[] => {
     const tokenId = String(nft.tokenId || nft.id || nft.token_id);
     if (seen.has(tokenId)) return [];
     seen.add(tokenId);
+    const isVideo = videos.has(nft);
+    if (isVideo && (nft.streamInfo?.isPayPerView || nft.streamInfo?.isLockContent || Number(nft.videoDuration || nft.duration || 0) > MUSIC_VIDEO_MAX_SECONDS)) return [];
     const raw = nft.audioUrl || nft.videoUrl || nft.media_url;
     return [{
       key: `riftn:${tokenId}`, library: 'riftn', tokenId,
-      url: getMediaUrl(raw) ?? `${DEHUB_CDN_BASE}feed-audio/${tokenId}-audio.mp3`,
+      url: isVideo ? `${DEHUB_CDN_BASE}videos/${tokenId}.mp4` : getMediaUrl(raw) ?? `${DEHUB_CDN_BASE}feed-audio/${tokenId}-audio.mp3`,
       title: nft.name?.trim() || nft.title?.trim() || nft.description?.split('\n')[0]?.trim() || 'Untitled',
       creator: nft.minterUsername || nft.minterDisplayName || nft.mintername || 'Unknown',
       // The song's own cover photo when the post has one, else the uploader's photo.
@@ -156,7 +164,7 @@ export async function fetchRiftn(q: string, page: number) {
       duration: nft.audioDuration || nft.videoDuration || nft.duration,
     }];
   });
-  return { items, next: audioRes.has_more || feedAudioRes.has_more ? page + 1 : undefined };
+  return { items, next: audioRes.has_more || feedAudioRes.has_more || videoRes.has_more ? page + 1 : undefined };
 }
 
 /** Where each library's next page starts; a library with nothing left is absent. */

@@ -16328,6 +16328,7 @@
     "planTypeNotAllowed": "Bu içerik üreticisinin planı bu tür mesaja izin vermiyor.",
     "planMinTip": "Bu içerik üreticisi için bahşiş en az {{amount}} jeton olmalı.",
     "attachTooLarge": "\"{{name}}\", {{size}} MB sınırının üzerinde.",
+    "recordingVoice": "sesli not kaydediyor…",
     "attachAnything": "Fotoğraf, video, ses veya dosya ekle"
   },
   "credits": {

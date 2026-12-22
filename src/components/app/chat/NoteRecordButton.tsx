@@ -41,6 +41,7 @@ export function NoteRecordButton({
   voiceMaxSeconds = 59,
   allowPlayOnce = false,
   className,
+  onRecordingChange,
 }: {
   onVoice: (blob: Blob, duration: number, playOnce: boolean) => void;
   onVideo: (file: File, duration: number, playOnce: boolean) => void;
@@ -48,10 +49,20 @@ export function NoteRecordButton({
   voiceMaxSeconds?: number;
   allowPlayOnce?: boolean;
   className?: string;
+  /** Told when a voice note starts and when it ends. */
+  onRecordingChange?: (recording: boolean) => void;
 }) {
   const { t } = useTranslation();
   const [mode, setMode] = useState<NoteMode>(savedMode);
   const [phase, setPhase] = useState<'idle' | 'starting' | 'recording'>('idle');
+  const recordingChange = useRef(onRecordingChange);
+  recordingChange.current = onRecordingChange;
+  const recordingVoice = phase === 'recording' && mode === 'voice';
+  useEffect(() => {
+    if (!recordingVoice) return;
+    recordingChange.current?.(true);
+    return () => recordingChange.current?.(false);
+  }, [recordingVoice]);
   const [locked, setLocked] = useState(false);
   const [elapsed, setElapsed] = useState(0);
   const [playOnce, setPlayOnce] = useState(false);

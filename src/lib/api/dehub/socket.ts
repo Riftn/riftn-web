@@ -412,6 +412,24 @@ export function emitRemoveReaction(roomId: string, messageId: string, emoji: str
   s.emit('livechat:removeReaction', withToken(payload));
 }
 
+/** Tell the room you started or stopped typing. Never queued for later. */
+export function emitLiveChatTyping(roomId: string, isTyping: boolean) {
+  const s = getSocket(keyOf(roomId));
+  if (s.connected) s.emit('livechat:typing', { isTyping });
+}
+
+/** Someone else in the room started or stopped typing. */
+export function onLiveChatTyping(
+  roomId: string | undefined,
+  cb: (event: { address: string; name: string; typing: boolean }) => void,
+): () => void {
+  return subscribe(roomId, ['livechat:userTyping'], (data: any) => {
+    const address = String(data?.user?.address || '').toLowerCase();
+    const name = String(data?.user?.displayName || data?.user?.username || '').trim();
+    if (address && name) cb({ address, name, typing: !!data.isTyping });
+  });
+}
+
 /** Public Chat: downvote someone else's line, or take your downvote back. */
 export function emitDownvote(roomId: string, messageId: string, on: boolean) {
   getSocket(keyOf(roomId)).emit('livechat:downvote', withToken({ messageId, on }));

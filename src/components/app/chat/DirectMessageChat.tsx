@@ -2460,7 +2460,7 @@ export function DirectMessageChat({ conversation, onBack, fullscreen = false, in
   const typingUserId = user?._id || user?.id;
   const typingChatId = isChatActive && typingUserId && !isGroupChat && otherUser?.address
     && !isAssistantAddress(otherUser.address) ? readChatId : null;
-  const { remoteTyping, onTypingActivity } = useDmTyping(typingChatId, typingUserId);
+  const { remoteTyping, remoteRecording, onTypingActivity, onRecordingActivity } = useDmTyping(typingChatId, typingUserId);
   useEffect(() => {
     if (!typingChatId) return;
     return onDmScreenshot((event) => {
@@ -2471,7 +2471,9 @@ export function DirectMessageChat({ conversation, onBack, fullscreen = false, in
   // Sits just above the composer, where Public chat shows who is typing.
   const typingStatus = remoteTyping && (
     <p role="status" data-dm-typing className="truncate px-4 pb-1 text-xs text-zinc-400" aria-live="polite">
-      {dmTypingLabel(i18n.languages)}
+      {remoteRecording
+        ? tr('dm.recordingVoice', { defaultValue: 'recording a voice note…' })
+        : dmTypingLabel(i18n.languages)}
     </p>
   );
   const readSpot = useChatReadPosition(readChatId);
@@ -4267,6 +4269,7 @@ export function DirectMessageChat({ conversation, onBack, fullscreen = false, in
         onSendMessage={handleSendMessage}
         groupPhotos={!feeRequired}
         onTypingActivity={onTypingActivity}
+        onRecordingActivity={onRecordingActivity}
         allowLock
         videoNotes
         playOnceNotes={!isGroupChat}

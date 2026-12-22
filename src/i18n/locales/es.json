@@ -16321,6 +16321,7 @@
     "planTypeNotAllowed": "El plan de este creador no permite este tipo de mensaje.",
     "planMinTip": "La propina debe ser de al menos {{amount}} tokens para este creador.",
     "attachTooLarge": "\"{{name}}\" supera el límite de {{size}} MB.",
+    "recordingVoice": "está grabando una nota de voz…",
     "attachAnything": "Adjuntar una foto, video, audio o archivo"
   },
   "credits": {

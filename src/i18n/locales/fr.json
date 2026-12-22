@@ -16325,6 +16325,7 @@
     "planTypeNotAllowed": "L'offre de ce créateur n'autorise pas ce type de message.",
     "planMinTip": "Le pourboire doit être d'au moins {{amount}} jetons pour ce créateur.",
     "attachTooLarge": "\"{{name}}\" dépasse la limite de {{size}} Mo.",
+    "recordingVoice": "enregistre une note vocale…",
     "attachAnything": "Joindre une photo, une vidéo, un audio ou un fichier"
   },
   "credits": {
