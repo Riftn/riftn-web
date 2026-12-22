@@ -1,10 +1,11 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { Lightbulb, X } from 'lucide-react';
 import { apiCall } from '@/lib/api/dehub/core';
 import { TIP_GROUP, TIP_HEAD, TIP_TRY, pickCreatorTip, tipDue, type CreatorTip, type TipPost, type TipSide } from '@/lib/creator-tip';
 import { useCreatorTipPrefs } from '@/lib/creator-tip-prefs';
+import { useLateArrival } from '@/hooks/use-late-arrival';
 import { formatCount } from '@/lib/format-count';
 
 const chip = 'inline-flex min-h-9 items-center rounded-[10px] border border-white/15 bg-white/[0.06] px-3 text-[13px] font-medium text-white transition-transform active:scale-[0.97]';
@@ -24,8 +25,15 @@ export function CreatorTipCard({ wallet }: { wallet: string }) {
       return pickCreatorTip(res?.result ?? [], Date.now());
     },
   });
-  if (!due || !tip) return null;
-  return <CreatorTipView tip={tip} onClose={close} onPace={(pace) => { setPace(pace); close(); }} />;
+  const boxRef = useRef<HTMLDivElement>(null);
+  const shown = due && !!tip;
+  useLateArrival(boxRef, shown);
+  if (!shown) return null;
+  return (
+    <div ref={boxRef} className="flow-root">
+      <CreatorTipView tip={tip} onClose={close} onPace={(pace) => { setPace(pace); close(); }} />
+    </div>
+  );
 }
 
 export function CreatorTipView({ tip, onClose, onPace }: { tip: CreatorTip; onClose: () => void; onPace: (pace: 'month' | 'off') => void }) {

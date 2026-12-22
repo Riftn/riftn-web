@@ -3517,6 +3517,7 @@ html[data-system-tone="light"] [data-country-block-drawer] .border-white\/10 {
    Genuine dark button chips opt-out with data-keep-dark. */
 html[data-theme="light"] .bg-black:not([data-keep-dark]),
 html[data-theme="light"] .bg-zinc-950:not([data-keep-dark]),
+html[data-theme="light"] .lg\:bg-zinc-950:not([data-keep-dark]),
 html[data-theme="light"] .bg-zinc-900:not([data-keep-dark]),
 html[data-theme="light"] .bg-zinc-800:not([data-keep-dark]):not(button):not([role="button"]),
 html[data-theme="light"] .bg-zinc-700:not([data-keep-dark]):not(button):not([role="button"]) {
@@ -3524,6 +3525,7 @@ html[data-theme="light"] .bg-zinc-700:not([data-keep-dark]):not(button):not([rol
 }
 html[data-system-tone="light"] .bg-black:not([data-keep-dark]),
 html[data-system-tone="light"] .bg-zinc-950:not([data-keep-dark]),
+html[data-system-tone="light"] .lg\:bg-zinc-950:not([data-keep-dark]),
 html[data-system-tone="light"] .bg-zinc-900:not([data-keep-dark]),
 html[data-system-tone="light"] .bg-zinc-800:not([data-keep-dark]):not(button):not([role="button"]),
 html[data-system-tone="light"] .bg-zinc-700:not([data-keep-dark]):not(button):not([role="button"]) {

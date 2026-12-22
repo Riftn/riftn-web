@@ -6,9 +6,9 @@ import { useTranslation as _useCopy } from 'react-i18next';
  * Fetches profile data lazily on hover with follow/unfollow support.
  */
 
-import { useState, useCallback, useRef } from 'react';
+import { useState, useCallback, useEffect, useRef } from 'react';
 import { LiquidGlassBubble2 } from '@/components/ui/liquid-glass-bubble-2';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import { Loader2 } from "lucide-react";
 import UserPlus from "@/components/ui/cut-icons/add-account";
@@ -69,6 +69,16 @@ interface ProfileData {
   hideCounts: boolean;
 }
 
+/** Lives inside the open card only, so closed cards never follow the address. */
+function OnPageChange({ run }: { run: () => void }) {
+  const { pathname } = useLocation();
+  const opened = useRef(pathname);
+  useEffect(() => {
+    if (pathname !== opened.current) run();
+  }, [pathname, run]);
+  return null;
+}
+
 export function ProfileHoverCard({
   creatorId,
   creatorUsername,
@@ -94,7 +104,18 @@ export function ProfileHoverCard({
   const userId = creatorId || creatorUsername;
   const isOwnProfile = walletAddress && creatorId?.toLowerCase() === walletAddress.toLowerCase();
 
+  // The feed stays mounted behind the page it opens. A card that is still open,
+  // or about to open, would lose its avatar and land in the top left corner of
+  // the next page, so it goes at once and waits for the pointer to come back.
+  const [open, setOpen] = useState(false);
+  const [left, setLeft] = useState(false);
+  const leftRef = useRef(false);
+  const leave = useCallback(() => { leftRef.current = true; setLeft(true); setOpen(false); }, []);
+  const comeBack = useCallback(() => { leftRef.current = false; setLeft(false); }, []);
+
   const handleOpenChange = useCallback(async (open: boolean) => {
+    if (open && leftRef.current) return;
+    setOpen(open);
     if (!open || !userId || fetchedRef.current === userId) return;
 
     setIsLoading(true);
@@ -170,13 +191,14 @@ export function ProfileHoverCard({
   }, [walletAddress, openLoginModal, profile, toggleFollow, _copy]);
 
   const handleNavigate = useCallback(() => {
+    leave();
     const cleanUsername = (profile?.username || creatorUsername)?.replace('@', '');
     if (cleanUsername) {
       navigate(profilePath(cleanUsername));
     } else if (creatorId) {
       navigate(`/app/profile?id=${creatorId}`);
     }
-  }, [profile, creatorUsername, creatorId, navigate]);
+  }, [leave, profile, creatorUsername, creatorId, navigate]);
 
   const formatCount = (n: number) => formatShortCount(n);
 
@@ -186,17 +208,18 @@ export function ProfileHoverCard({
   const badgeUrl = profile ? getBadgeUrl(profile.badgeBalance, profile.username || '') : null;
 
   return (
-    <HoverCard openDelay={400} closeDelay={200} onOpenChange={handleOpenChange}>
-      <HoverCardTrigger asChild>
+    <HoverCard open={open} openDelay={400} closeDelay={200} onOpenChange={handleOpenChange}>
+      <HoverCardTrigger asChild onPointerEnter={comeBack} onClick={leave}>
         {children}
       </HoverCardTrigger>
-      <HoverCardContent
+      {!left && <HoverCardContent
         side="bottom"
         align="start"
         sideOffset={8}
         data-profile-hover-card
         className="w-72 rounded-2xl p-0 bg-white/[0.06] backdrop-blur-[28px] backdrop-saturate-150 border border-white/15 shadow-[0_8px_32px_rgba(0,0,0,0.45)]"
       >
+        <OnPageChange run={leave} />
         {isLoading ? (
           <div className="flex items-center justify-center py-8">
             <Loader2 className="w-5 h-5 animate-spin text-white/60" />
@@ -281,7 +304,7 @@ export function ProfileHoverCard({
             )}
           </div>
         ) : null}
-      </HoverCardContent>
+      </HoverCardContent>}
     </HoverCard>
   );
 }

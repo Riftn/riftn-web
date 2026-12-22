@@ -44,6 +44,7 @@ import type { UnifiedFeedItem } from '@/hooks/use-unified-feed';
 import { usePublicPlaylists } from '@/hooks/use-bookmark-folders';
 import { usePullToRefresh } from '@/hooks/use-pull-to-refresh';
 import { useIsMobile } from '@/hooks/use-mobile';
+import { useRepostsTurn } from '@/hooks/use-reposts-turn';
 import { getUserComments, blockUser, unblockUser, getUserReposts, getUserProposalReposts, getNFTInfo } from '@/lib/api/dehub';
 import { toast } from 'sonner';
 import type { TextPost, ImagePost, VideoItem } from '@/types/feed.types';
@@ -263,7 +264,7 @@ export function useProfilePage({ activeTab = 'home' }: UseProfilePageOptions = {
   }), [contentUserId, currentWalletAddress, contentSort, debouncedContentSearch, appliedContentFilters, isOwnContent]);
   const {
     data: userContentData,
-    isLoading: isLoadingContent,
+    isLoading: isLoadingPosts,
     fetchNextPage: fetchNextContentPage,
     hasNextPage: hasNextContentPage,
     isFetchingNextPage: isFetchingNextContentPage,
@@ -274,19 +275,14 @@ export function useProfilePage({ activeTab = 'home' }: UseProfilePageOptions = {
   // the scroll sentinel in ProfileTabContent as the visitor nears the end.
 
 
-  // Defer reposts slightly so the user's own first content page wins the wire
-  // on slow connections — reposts merge into the "All" tab a beat later instead
-  // of competing with the initial posts fetch (and its quote-post enrichment).
-  const [repostsEnabled, setRepostsEnabled] = useState(false);
-  useEffect(() => {
-    if (!apiProfile?.walletAddress) { setRepostsEnabled(false); return; }
-    const timer = setTimeout(() => setRepostsEnabled(true), 700);
-    return () => clearTimeout(timer);
-  }, [apiProfile?.walletAddress]);
+  // Reposts go right behind the first page of posts, never beside it: that page
+  // (and its quote-post enrichment) keeps the whole line on slow connections.
+  const repostsTurn = useRepostsTurn(apiProfile?.walletAddress, !!userContentData);
+  const repostsEnabled = repostsTurn.ask;
 
   // Fetch user reposts (and enrich quote posts with quoted post data)
   // Capped at 5 concurrent getNFTInfo calls to avoid N+1 API floods
-  const { data: repostsData } = useQuery({
+  const { data: repostsData, isFetched: repostsFetched } = useQuery({
     queryKey: ['user-reposts', apiProfile?.walletAddress],
     queryFn: async () => {
       if (!apiProfile?.walletAddress) throw new Error('No address');
@@ -326,13 +322,14 @@ export function useProfilePage({ activeTab = 'home' }: UseProfilePageOptions = {
 
   // Governance proposals this user reposted. They have no tokenId, so they come
   // from their own endpoint and merge into "All" as proposal cards.
-  const { data: proposalRepostsData } = useQuery({
+  const { data: proposalRepostsData, isFetched: proposalRepostsFetched } = useQuery({
     queryKey: ['user-proposal-reposts', apiProfile?.walletAddress?.toLowerCase()],
     queryFn: () => getUserProposalReposts(apiProfile!.walletAddress!, 1, 50),
     enabled: repostsEnabled && !!apiProfile?.walletAddress,
     staleTime: 2 * 60 * 1000,
     retry: false,
   });
+  const isLoadingContent = isLoadingPosts || repostsTurn.holdFor(repostsFetched && proposalRepostsFetched);
 
   const profile = apiProfile;
   const isOwnProfile = !routeUsername && (!userId || (currentUser?.address === userId) || (currentWalletAddress === userId));

@@ -53,7 +53,7 @@ export function SurfaceTransition({ children }: SurfaceTransitionProps) {
 
   // Respect reduced-motion: render the live tree with no presence animation.
   if (reduceMotion) {
-    return <>{frozenRoutes}</>;
+    return <div data-surface={surface} style={{ position: 'relative' }}>{frozenRoutes}</div>;
   }
 
   return (
@@ -67,7 +67,9 @@ export function SurfaceTransition({ children }: SurfaceTransitionProps) {
         exit={SURFACE_EXIT}
         // Opacity-only wrapper: never a transform/filter, so it can't become a
         // containing block for the fixed background canvas or mini-players.
-        style={{ transformOrigin: 'center top' }}
+        // Positioned, so pages outside the app shell paint over that canvas
+        // instead of losing their plain text behind it.
+        style={{ transformOrigin: 'center top', position: 'relative' }}
       >
         {frozenRoutes}
       </motion.div>

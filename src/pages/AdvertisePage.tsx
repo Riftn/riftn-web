@@ -74,7 +74,7 @@ export default function AdvertisePage() {
         <nav><a href="#rates">Rates</a><a href="#example">Ad preview</a><a href="#questions">FAQ</a></nav>
         <button disabled={!impressions} onClick={openManager}>Ads Manager <OutArrow /></button>
       </header>
-      <main>
+      <div role="main">
         <section className="ap-hero" id="plan">
           <div className="orbit" aria-hidden="true">
   <svg viewBox="0 0 600 500" fill="none">
@@ -157,7 +157,7 @@ export default function AdvertisePage() {
           </div>
         </section>
         <section className="ap-row ap-finish"><div><h2>Ready to run your ad?</h2><p>Your budget and audience will open in a new campaign. Review it before submitting.</p></div>{action}</section>
-      </main>
+      </div>
       <footer className="ap-row"><a href="/"><img src="/brand/riftn-wordmark-white.svg" alt="Riftn" /></a><a href="#plan">Back to top ↑</a></footer>
     </div>
   </div>;

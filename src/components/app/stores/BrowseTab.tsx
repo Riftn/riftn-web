@@ -225,7 +225,9 @@ export function BrowseTab({ searching, onOpenStore }: { searching: boolean; onOp
   return (
     <>
       {searching && searchBox}
-      {front && !isLoading && <StoreFront listings={listings} onOpen={setSelectedListing} onOpenStore={onOpenStore} />}
+      {front && (isLoading
+        ? <section className="show-hero" aria-hidden="true"><div data-skeleton-group className="h-full animate-pulse bg-white/5" /></section>
+        : <StoreFront listings={listings} onOpen={setSelectedListing} onOpenStore={onOpenStore} />)}
       {controls}
 
       {isLoading ? (

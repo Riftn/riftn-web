@@ -43,12 +43,20 @@ export function MarketPulse() {
   const { t } = useTranslation();
   const [period, setPeriod] = useState<PulsePeriod>('7d');
   const [open, setOpen] = useState<PulseKey | null>(null);
-  const { data } = useMarketPulseData();
+  const { data, isLoading } = useMarketPulseData();
   const stats = useMemo(
     () => (data ? marketPulse(data.trades, data.listings, period) : null),
     [data, period],
   );
-  if (!stats) return null;
+  // The six tiles sit on top of the feed: hold their space while they load.
+  if (!stats) return isLoading ? (
+    <div className="space-y-2.5" aria-hidden="true">
+      <div className="theme-skeleton h-7 w-64 max-w-full rounded-full" />
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+        {PULSE_PERIODS.map((p) => <div key={p} className="theme-skeleton h-[73px] rounded-xl" />)}
+      </div>
+    </div>
+  ) : null;
 
   return (
     <section className="space-y-2.5" data-market-pulse>

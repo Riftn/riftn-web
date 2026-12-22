@@ -1,14 +1,15 @@
 /* Legacy dark, every page but Home: no boxes.
    A plain page title, underlined tabs, bare icons and open rows on black.
 
-   Only `system` in its dark tone. Legacy light and the canvas themes keep
+   Only `system` in its dark tone (Colourful is built on it, with its own
+   cards and filled tabs, so it is left out). Legacy light and the canvas themes keep
    their panes, because those have a live background to show through. Home,
    the side panels, the phone bottom bar and the desktop profile card are not
    matched here on purpose.
 
    The run of :not(#_) sits one step above desktop-kit.css (ten) and
    system-rim.css, which this sheet has to replace. */
-html[data-theme='system']:not([data-system-tone='light']):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) {
+html[data-theme='system']:not([data-system-tone='light'], [data-colourful]):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) {
   --lo-line: rgb(255 255 255 / 0.08);
   --lo-mute: #a1a1aa;
 

@@ -43,6 +43,7 @@ import { useProfilePage } from '@/hooks/use-profile-page';
 import { usePinnedCommunities } from '@/hooks/use-communities';
 import { useProfileFollow } from '@/hooks/use-profile-follow';
 import { useUserPins } from '@/hooks/use-pins';
+import { useMilestones } from '@/hooks/use-milestones';
 import { Pin } from 'lucide-react';
 import { PostCard } from '@/components/app/cards/PostCard';
 import { ImageCard } from '@/components/app/cards/ImageCard';
@@ -251,6 +252,8 @@ export default function ProfilePage() {
   // page stays mounted while its cached queries revalidate.
   const revealAddress = data.apiProfile?.walletAddress;
   const { isFetched: pinsFetched } = usePinnedCommunities(revealAddress);
+  // The badge card sits above the tabs: wait for it with the rest.
+  const { isFetched: badgesFetched } = useMilestones(revealAddress);
   const [revealCapAddress, setRevealCapAddress] = useState<string>();
   const [revealedAddress, setRevealedAddress] = useState<string>();
   useEffect(() => {
@@ -259,7 +262,7 @@ export default function ProfilePage() {
     return () => clearTimeout(timer);
   }, [revealAddress]);
   const holdForDetails = !data.isProfileFromCache && revealCapAddress !== revealAddress
-    && !(data.isCountsSettled && pinsFetched);
+    && !(data.isCountsSettled && pinsFetched && badgesFetched);
   const holdForReveal = !!data.profile && !!revealAddress && revealedAddress !== revealAddress
     && (data.isAuthLoading || data.isLoadingContent || holdForDetails);
   useEffect(() => {

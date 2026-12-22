@@ -13,7 +13,7 @@ export default function ConnectChatGPTLink({ className }: { className?: string }
   const { t } = useTranslation();
 
   return (
-    <Button asChild className={cn('min-h-11 gap-2 rounded-xl bg-white px-4 font-semibold text-black hover:bg-white/90', className)}>
+    <Button asChild className={cn('min-h-11 gap-2 rounded-xl px-4 font-semibold', className)}>
       <a href={CHATGPT_APP_URL} target="_blank" rel="noopener noreferrer">
         <img src={openaiLogo} alt="" className="size-4 object-contain" />
         {t('accountConnect.connectChatGPT', { defaultValue: 'Connect to ChatGPT' })}
@@ -37,7 +37,8 @@ export function ChatGPTManualSteps() {
       <p className="text-sm font-semibold">{t('connectGuide.chatgptFallback', { defaultValue: "If ChatGPT says it can't load the plugin, add Riftn yourself:" })}</p>
       <code className="mt-3 block select-all break-all font-mono text-sm">{MCP_URL}</code>
       <ol className="mt-3 list-inside list-decimal space-y-2 text-sm text-white/80">
-        {steps.map((step) => <li key={step}>{step}</li>)}
+        {/* By position: words still loading are all blank, and equal keys left empty steps behind. */}
+        {steps.map((step, index) => <li key={index}>{step}</li>)}
       </ol>
     </div>
   );

@@ -23,6 +23,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useStableNavigate } from '@/hooks/use-stable-navigate';
 import { cn } from '@/lib/utils';
 import { topicLabel } from '@/lib/topic-label';
+import { PageBusy } from '@/components/app/page-kit/PageKit';
 import { ExploreListSection } from '@/components/app/explore/ExploreListSection';
 import { ExploreRadioShows } from '@/components/app/explore/ExploreRadioShows';
 import { TickerLogo } from '@/components/app/TickerLogo';
@@ -200,6 +201,7 @@ export function ExplorePhoneHome({
 
   return (
     <div data-explore-phone-home className="divide-y divide-zinc-800/60">
+      {!belowTokens && <PageBusy />}
       {recentSearches.length > 0 && (
         <ExploreListSection
           icon="search"

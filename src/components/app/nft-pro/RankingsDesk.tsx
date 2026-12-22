@@ -78,7 +78,7 @@ export function RankingsDesk({
             ))}
           </div>
         </div>
-        <div className="nft-pro-muted flex flex-wrap gap-x-6 gap-y-1 px-3 pb-2 pt-3 text-[12px] font-semibold">
+        <div className="nft-pro-muted flex min-h-[60px] flex-wrap content-start gap-x-6 gap-y-1 px-3 pb-2 pt-3 text-[12px] font-semibold md:min-h-0">
           {ethVolume > 0 ? <span>{t('nftPro.statVolume', { defaultValue: '{{w}} volume', w: label })} <b className="nft-pro-ink tabular-nums">{priceText(ethVolume)} ETH</b></span> : null}
           {sales > 0 ? <span>{t('nftPro.statSales', { defaultValue: 'Sales' })} <b className="nft-pro-ink tabular-nums">{formatCount(sales)}</b></span> : null}
           <span>{t('nftPro.statRiftnListed', { defaultValue: 'Riftn Posts for sale' })} <b className="nft-pro-ink tabular-nums">{formatCount(riftn.listed)}</b></span>

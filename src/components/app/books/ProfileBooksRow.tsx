@@ -3,8 +3,9 @@
  * the toolbar on the Home tab. Renders nothing for people with no books, so
  * most profiles look exactly as before.
  */
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useLateArrival } from '@/hooks/use-late-arrival';
 import { formatCount } from '@/lib/format-count';
 import { booksApi, type Book } from '@/lib/api/dehub/books';
 import { BookCover, useBooksCopy } from '@/components/app/books/BookParts';
@@ -24,9 +25,12 @@ export default function ProfileBooksRow({ address }: { address: string }) {
     return () => { live = false; };
   }, [address]);
 
+  const rowRef = useRef<HTMLElement>(null);
+  useLateArrival(rowRef, books.length > 0);
+
   if (!books.length) return null;
   return (
-    <section data-profile-books className="px-3 pb-2 pt-3">
+    <section ref={rowRef} data-profile-books className="px-3 pb-2 pt-3">
       <div className="mb-2 flex items-center justify-between gap-3">
         <p className="text-[13px] font-semibold text-zinc-400">{tx('profileBooks')}</p>
         <button type="button" onClick={() => navigate('/app/books')} className="shrink-0 text-[13px] font-semibold text-white">{tx('title')}</button>
