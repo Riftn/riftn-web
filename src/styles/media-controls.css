@@ -131,7 +131,7 @@ html[data-theme] body :is([data-video-card], [data-audio-player], [data-video-ca
 }
 
 /* Reserve a separate black transport strip; the picture ends above it. */
-[data-feed-video-frame][data-video-split-controls]:not(#_) {
+[data-feed-video-frame][data-video-strip-below]:not(#_) {
   max-height: calc(75svh - 47px) !important;
 }
 /* Glass rails size the frame beside their panel, so they keep their own width. */
@@ -139,7 +139,7 @@ html[data-theme] body [data-video-card] [data-video-split-controls]:not([data-wi
   width: 100% !important;
   margin-top: 0 !important;
 }
-html[data-theme="immersive"] [data-cinematic] [data-video-card] > [data-video-split-controls]:not([data-feed-video-frame]) {
+html[data-theme="immersive"] [data-cinematic] [data-video-card] > [data-video-strip-below]:not([data-feed-video-frame]) {
   max-height: calc(var(--post-media-max-h, 80dvh) - 47px) !important;
 }
 html[data-theme] body [data-video-card] [data-video-split-controls][data-video-fullscreen] {
@@ -150,6 +150,18 @@ html[data-theme] body [data-video-card] [data-video-control-strip] {
   padding: 0 !important;
   background: #000 !important;
   opacity: 1;
+}
+/* Desktop: the transport sits on the picture and fades out while it plays. */
+@media (min-width: 1024px) {
+  html[data-theme] body [data-video-card] [data-video-control-strip] {
+    height: auto;
+    padding: 2rem 0 0.375rem !important;
+    background: linear-gradient(to top, rgb(0 0 0 / 0.6), transparent) !important;
+  }
+  html[data-theme] body [data-video-card] [data-video-control-strip][data-strip-idle] {
+    opacity: 0;
+    pointer-events: none;
+  }
 }
 html[data-theme] body [data-video-control-strip] [data-video-button-row] {
   height: 44px;
