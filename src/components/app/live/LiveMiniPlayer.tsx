@@ -28,6 +28,8 @@ import type Hls from 'hls.js';
 import Pause from '@/components/ui/cut-icons/pause';
 import Play from '@/components/ui/cut-icons/play';
 import X from '@/components/ui/cut-icons/close';
+import Volume2 from '@/components/ui/cut-icons/volume';
+import VolumeX from '@/components/ui/cut-icons/mute';
 import Video from '@/components/ui/cut-icons/video';
 import PictureInPicture2 from '@/components/ui/cut-icons/picture-in-picture';
 import { cn } from '@/lib/utils';
@@ -36,6 +38,7 @@ import {
   dropLiveMiniSession,
   getLiveMini,
   setLiveMiniMode,
+  setLiveMiniMuted,
   setLiveMiniVideo,
   useLiveMini,
   type LiveMini,
@@ -100,6 +103,8 @@ function LiveMiniSession({ mini }: { mini: LiveMini }) {
   const [playing, setPlaying] = useState(false);
   const [buffering, setBuffering] = useState(true);
   const [hasPicture, setHasPicture] = useState(false);
+  /** The browser would not start the sound by itself: the next tap brings it back. */
+  const [soundHeld, setSoundHeld] = useState(false);
   const [aspect, setAspect] = useState(16 / 9);
   const [pipAvailable, setPipAvailable] = useState(false);
   const wantPlayRef = useRef(!mini.paused);
@@ -123,7 +128,8 @@ function LiveMiniSession({ mini }: { mini: LiveMini }) {
     const video = videoRef.current;
     if (!video || getLiveMini()?.streamId !== streamId || broadcastPaused.current || !visualActivity.isLivePlaybackAllowed()) return;
     wantPlayRef.current = true;
-    video.muted = !!mini.muted;
+    video.muted = !!getLiveMini()?.muted;
+    if (!video.muted) setSoundHeld(false);
     if (video.muted) videoPlaybackManager.playMuted(OWNER);
     else {
       videoPlaybackManager.play(OWNER);
@@ -137,6 +143,7 @@ function LiveMiniSession({ mini }: { mini: LiveMini }) {
         video.muted = true;
         try {
           await video.play();
+          if (!getLiveMini()?.muted) setSoundHeld(true);
           return;
         } catch (fallbackError) {
           if (fallbackError instanceof DOMException && fallbackError.name === 'AbortError') return;
@@ -152,7 +159,31 @@ function LiveMiniSession({ mini }: { mini: LiveMini }) {
         setBuffering(false);
       }
     });
-  }, [mini.muted, streamId]);
+  }, [streamId]);
+
+  /** Straight on the element, inside the tap, which is what lets the browser play sound. */
+  const setSound = useCallback((on: boolean) => {
+    const video = videoRef.current;
+    if (!video) return;
+    video.muted = !on;
+    if (on && video.volume === 0) video.volume = 1;
+    setSoundHeld(false);
+    setLiveMiniMuted(!on);
+    if (!wantPlayRef.current) return;
+    if (on) play();
+    else videoPlaybackManager.playMuted(OWNER);
+  }, [play]);
+
+  useEffect(() => {
+    if (!soundHeld) return;
+    const bringBack = (event: Event) => {
+      // The sound button does its own switching.
+      if (event.target instanceof Element && event.target.closest('[data-live-mini-sound]')) return;
+      setSound(true);
+    };
+    document.addEventListener('click', bringBack, true);
+    return () => document.removeEventListener('click', bringBack, true);
+  }, [soundHeld, setSound]);
 
   const pause = useCallback(() => {
     wantPlayRef.current = false;
@@ -430,9 +461,14 @@ function LiveMiniSession({ mini }: { mini: LiveMini }) {
     else resume();
   }, [playing, buffering, pause, resume]);
 
+  const silent = !!mini.muted || soundHeld;
+  const toggleSound = () => setSound(silent);
+
   return (
     <>
       <CornerWindow
+        silent={silent}
+        onToggleSound={toggleSound}
         hidden={mini.mode !== 'video'}
         aspect={aspect}
         poster={mini.poster}
@@ -463,6 +499,8 @@ function LiveMiniSession({ mini }: { mini: LiveMini }) {
       </CornerWindow>
       {mini.mode === 'listen' && (
         <ListenBar
+          silent={silent}
+          onToggleSound={toggleSound}
           mini={mini}
           playing={playing}
           loading={buffering && wantPlayRef.current}
@@ -478,6 +516,8 @@ function LiveMiniSession({ mini }: { mini: LiveMini }) {
 
 interface CornerWindowProps {
   hidden: boolean;
+  silent: boolean;
+  onToggleSound: () => void;
   aspect: number;
   poster?: string;
   avatar?: string;
@@ -499,7 +539,7 @@ const ON_PICTURE = 'grid size-8 place-items-center rounded-full text-white';
 const ON_PICTURE_STYLE: React.CSSProperties = { background: 'rgb(0 0 0 / 0.42)', backdropFilter: 'blur(12px)', WebkitBackdropFilter: 'blur(12px)' };
 
 function CornerWindow({
-  hidden, aspect, poster, avatar, host, hasPicture, loading, playing, pipAvailable,
+  hidden, silent, onToggleSound, aspect, poster, avatar, host, hasPicture, loading, playing, pipAvailable,
   onOpen, onTogglePlay, onListen, onFloat, onClose, children,
 }: CornerWindowProps) {
   const { t } = useTranslation();
@@ -617,6 +657,19 @@ function CornerWindow({
         <X className="size-3.5" />
       </button>
 
+      {/* Under the close button: the bottom row is full on an upright live. */}
+      <button
+        type="button"
+        data-live-mini-sound
+        onClick={(e) => { e.stopPropagation(); onToggleSound(); }}
+        aria-label={silent ? t('liveMini.unmute', 'Unmute') : t('liveMini.mute', 'Mute')}
+        title={silent ? t('liveMini.unmute', 'Unmute') : t('liveMini.mute', 'Mute')}
+        className={cn(ON_PICTURE, 'absolute right-1.5 top-10 size-7')}
+        style={ON_PICTURE_STYLE}
+      >
+        {silent ? <VolumeX className="size-3.5" /> : <Volume2 className="size-3.5" />}
+      </button>
+
       <div className="absolute inset-x-1.5 bottom-1.5 flex items-center gap-1.5">
         <button
           type="button"
@@ -658,6 +711,8 @@ function CornerWindow({
 
 interface ListenBarProps {
   mini: LiveMini;
+  silent: boolean;
+  onToggleSound: () => void;
   playing: boolean;
   loading: boolean;
   onOpen: () => void;
@@ -669,7 +724,7 @@ interface ListenBarProps {
 /** Controls on the bar: written for dark, light themes remap the ink and plate. */
 const ON_BAR = 'grid size-9 shrink-0 place-items-center rounded-xl text-white bg-white/10 [@media(hover:hover)]:hover:bg-white/15 transition-colors';
 
-function ListenBar({ mini, playing, loading, onOpen, onTogglePlay, onShowPicture, onClose }: ListenBarProps) {
+function ListenBar({ mini, silent, onToggleSound, playing, loading, onOpen, onTogglePlay, onShowPicture, onClose }: ListenBarProps) {
   const { t } = useTranslation();
   const reducedMotion = useReducedMotion();
   return (
@@ -703,6 +758,16 @@ function ListenBar({ mini, playing, loading, onOpen, onTogglePlay, onShowPicture
         </button>
         <button type="button" onClick={onShowPicture} className={ON_BAR} aria-label={t('liveMini.showPicture', 'Show picture')} title={t('liveMini.showPicture', 'Show picture')}>
           <Video className="size-4" />
+        </button>
+        <button
+          type="button"
+          data-live-mini-sound
+          onClick={onToggleSound}
+          className={ON_BAR}
+          aria-label={silent ? t('liveMini.unmute', 'Unmute') : t('liveMini.mute', 'Mute')}
+          title={silent ? t('liveMini.unmute', 'Unmute') : t('liveMini.mute', 'Mute')}
+        >
+          {silent ? <VolumeX className="size-4" /> : <Volume2 className="size-4" />}
         </button>
         <button
           type="button"

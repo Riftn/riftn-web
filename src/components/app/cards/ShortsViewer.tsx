@@ -731,11 +731,18 @@ export function ShortsViewer({ dedicatedShorts, onBrowse, scrollerHeader, onFeed
       return saved === 'side' || saved === 'bottom' ? saved : null;
     } catch { return null; }
   });
-  const [reelSide, setReelSide] = useState(true);
+  // Immersive opens with the buttons on the side, so it keeps a choice of its own.
+  const [reelSide, setReelSide] = useState(() => {
+    try { return localStorage.getItem('shorts-button-position-immersive') !== 'bottom'; } catch { return true; }
+  });
   const preferSide = immersiveReel ? reelSide : buttonPosition ? buttonPosition === 'side' : theme === 'scroller';
   const toggleLayout = () => {
     const next = preferSide ? 'bottom' : 'side';
-    if (immersiveReel) return setReelSide(!reelSide);
+    if (immersiveReel) {
+      setReelSide(!reelSide);
+      try { localStorage.setItem('shorts-button-position-immersive', next); } catch { /* Session only */ }
+      return;
+    }
     setButtonPosition(next);
     try { localStorage.setItem('shorts-button-position', next); } catch { /* Session only */ }
   };

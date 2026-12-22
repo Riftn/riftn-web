@@ -287,6 +287,9 @@ it('keeps Scroller search focus, follow states and horizontal tabs distinct', ()
 it('applies the phone layout choice without reserving a column for bottom actions', () => {
   const viewer = read('components/app/cards/ShortsViewer.tsx');
   expect(viewer).toContain("localStorage.setItem('shorts-button-position', next)");
+  // Immersive keeps its own choice, on the side until the reader changes it.
+  expect(viewer).toContain("localStorage.setItem('shorts-button-position-immersive', next)");
+  expect(viewer).toContain("localStorage.getItem('shorts-button-position-immersive') !== 'bottom'");
   expect(viewer).toContain('data-scroller-rail={desktop || side ?');
   expect(viewer).toContain('data-scroller-compact={scrollerPost && side && !desktop');
   expect(read('styles/scroller.css')).toContain(':has([data-scroller-compact]) [data-scroller-caption]');

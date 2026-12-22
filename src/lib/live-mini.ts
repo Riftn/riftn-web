@@ -67,6 +67,12 @@ export function setLiveMiniMode(mode: LiveMiniMode): void {
   notify();
 }
 
+export function setLiveMiniMuted(muted: boolean): void {
+  if (!current || !!current.muted === muted) return;
+  current = { ...current, muted };
+  notify();
+}
+
 /** The WebRTC session dropped and the window moved to HLS. */
 export function dropLiveMiniSession(): void {
   if (!current?.session) return;

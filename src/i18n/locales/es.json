@@ -27104,6 +27104,8 @@
     "snapshotFailed": "No se pudo hacer la captura. Inténtalo de nuevo."
   },
   "liveMini": {
+    "mute": "Silenciar",
+    "unmute": "Activar sonido",
     "minimise": "Minimizar",
     "minimiseHint": "Sigue viendo mientras navegas",
     "player": "Reproductor en directo",

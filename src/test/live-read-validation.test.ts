@@ -19,6 +19,10 @@ describe('live read requests', () => {
     expect(apiCall).toHaveBeenCalledWith(`/api/live/${id}`);
     expect(apiCall).toHaveBeenCalledWith(`/api/live/${id}/activities`, { params: { limit: 50, skip: 50, order: 'desc' } });
   });
+  it('reads the bare room the route answers with', async () => {
+    vi.mocked(apiCall).mockResolvedValueOnce({ _id: 'x', totalTips: 1200 });
+    await expect(getLiveStream('507f1f77bcf86cd799439011')).resolves.toEqual({ result: { _id: 'x', totalTips: 1200 } });
+  });
   it('uses the recorded tip display name and hides anonymous profile details', async () => {
     const tip = { status: 'TIP', address: 'a', account: { username: 'fan', avatarUrl: 'face' },
       meta: { displayName: 'Fan Name', amount: 5 } };

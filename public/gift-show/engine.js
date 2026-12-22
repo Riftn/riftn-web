@@ -37,11 +37,21 @@ shield:svg(100,100,`<defs><radialGradient id="g" cx=".35" cy=".3" r=".85"><stop 
 helmet:svg(100,104,`<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe2ad"/><stop offset=".5" stop-color="#d0903f"/><stop offset="1" stop-color="#6b3d12"/></linearGradient><linearGradient id="r" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff5a6b"/><stop offset="1" stop-color="#9c0d1e"/></linearGradient><radialGradient id="k" cx=".5" cy=".4"><stop offset="0" stop-color="#ffe0c2"/><stop offset="1" stop-color="#f0b48a"/></radialGradient></defs><path d="M22 40C14 4 58-10 84 12 92 20 90 34 80 36 66 16 40 20 36 44Z" fill="url(#r)" stroke="#5c0a14" stroke-width="2" stroke-linejoin="round"/><path d="M30 34C36 14 58 12 70 22" fill="none" stroke="rgba(255,255,255,.4)" stroke-width="3" stroke-linecap="round"/><circle cx="50" cy="62" r="32" fill="url(#k)"/><path d="M14 66C12 38 30 26 50 26s38 12 36 40c0 10-2 20-6 28H68V70c0-4-3-8-8-8H40c-5 0-8 4-8 8v24H20c-4-8-6-18-6-28Z" fill="url(#g)" stroke="#3a1f08" stroke-width="2.5" stroke-linejoin="round"/><path d="M50 62v20" stroke="#3a1f08" stroke-width="7" stroke-linecap="round"/><path d="M50 62v20" stroke="url(#g)" stroke-width="4" stroke-linecap="round"/><path d="M22 60C22 42 34 33 48 32" fill="none" stroke="rgba(255,255,255,.6)" stroke-width="3.5" stroke-linecap="round"/><ellipse cx="40" cy="72" rx="4.200" ry="5.200" fill="#2a1608"/><ellipse cx="60" cy="72" rx="4.200" ry="5.200" fill="#2a1608"/><circle cx="41.500" cy="70" r="1.600" fill="#fff"/><circle cx="61.500" cy="70" r="1.600" fill="#fff"/><ellipse cx="34" cy="80" rx="4" ry="2.500" fill="rgba(255,110,120,.55)"/><ellipse cx="66" cy="80" rx="4" ry="2.500" fill="rgba(255,110,120,.55)"/>`),
 trophy:svg(140,160,`<defs>${GOLD}<linearGradient id="k" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a3a44"/><stop offset="1" stop-color="#101014"/></linearGradient></defs><path d="M30 22C4 20 2 58 36 66" fill="none" stroke="url(#au)" stroke-width="9" stroke-linecap="round"/><path d="M110 22C136 20 138 58 104 66" fill="none" stroke="url(#au)" stroke-width="9" stroke-linecap="round"/><path d="M26 8H114C114 54 100 84 70 90 40 84 26 54 26 8Z" fill="url(#au)" stroke="#8a5200" stroke-width="2"/><path d="M34 14H56C54 46 58 70 68 84 46 76 36 50 34 14Z" fill="rgba(255,255,255,.4)"/><rect x="22" y="4" width="96" height="10" rx="5" fill="url(#au2)" stroke="#8a5200" stroke-width="1.5"/><path d="M70 30l6 13 14 1.6-10.5 9.4 3 14L70 61l-12.500 7 3-14L50 44.600 64 43Z" fill="#fff6c8" stroke="#b06c05" stroke-width="1.2"/><path d="M60 90h20l4 24H56Z" fill="url(#au2)" stroke="#8a5200" stroke-width="1.5"/><rect x="42" y="112" width="56" height="12" rx="4" fill="url(#au)" stroke="#8a5200" stroke-width="1.5"/><rect x="30" y="124" width="80" height="30" rx="5" fill="url(#k)" stroke="#000"/><rect x="44" y="132" width="52" height="14" rx="3" fill="url(#au)"/>`),
 coin:new URL('./coin.png',import.meta.url).href};
-const IM={};let loading=null;
+const IM={},SMALL={};let loading=null;
+/** Widest a small copy is drawn at, in screen pixels. */
+const SMALL_W=224;
+/**
+ * A drawing is redrawn from its shapes every time it is painted, and a gift can
+ * paint dozens of small ones in a frame (the hearts that fly out of the Love
+ * Heart). Each gets one small painted copy, so the end of a gift runs as
+ * smoothly as its start. Bigger ones keep the sharp original.
+ */
+function smallCopy(k,i){try{const c=document.createElement('canvas');c.width=SMALL_W;c.height=Math.max(1,Math.round(SMALL_W*i.height/i.width));const g=c.getContext('2d');g.drawImage(i,0,0,c.width,c.height);SMALL[k]=c}catch{/* the original is drawn instead */}}
+function art(k,w){const s=SMALL[k];if(!s||!x.getTransform)return IM[k];const m=x.getTransform();return w*Math.hypot(m.a,m.b)<=SMALL_W?s:IM[k]}
 /** Decodes the art once. Resolves when every picture is ready to draw. */
-export function loadGiftArt(){return loading||(loading=Promise.all(Object.entries(ART).map(([k,s])=>new Promise(r=>{const i=new Image();i.onload=()=>{IM[k]=i;r()};i.onerror=()=>r();i.src=s}))))}
+export function loadGiftArt(){return loading||(loading=Promise.all(Object.entries(ART).map(([k,s])=>new Promise(r=>{const i=new Image();i.onload=()=>{IM[k]=i;smallCopy(k,i);r()};i.onerror=()=>r();i.src=s}))))}
 // ---- drawing kit
-function im(k,cx,cy,w,o=1,rot=0,sx=1,sy=1){const i=IM[k];if(o<=0||!i)return;const h=w*i.height/i.width;x.save();x.globalAlpha*=cl(o);x.translate(cx,cy);if(rot)x.rotate(rot*Math.PI/180);x.scale(sx,sy);x.drawImage(i,-w/2,-h/2,w,h);x.restore()}
+function im(k,cx,cy,w,o=1,rot=0,sx=1,sy=1){if(o<=0||!IM[k])return;const i=art(k,w*Math.max(1,Math.abs(sx),Math.abs(sy))),h=w*IM[k].height/IM[k].width;x.save();x.globalAlpha*=cl(o);x.translate(cx,cy);if(rot)x.rotate(rot*Math.PI/180);x.scale(sx,sy);x.drawImage(i,-w/2,-h/2,w,h);x.restore()}
 function glow(cx,cy,r,col,o=1){if(o<=0||r<=0)return;x.save();x.globalCompositeOperation='lighter';x.globalAlpha=cl(o);const g=x.createRadialGradient(cx,cy,0,cx,cy,r);g.addColorStop(0,col);g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(cx-r,cy-r,r*2,r*2);x.restore()}
 function ell(cx,cy,rx,ry,col,o,lw=2){if(o<=0)return;x.save();x.globalCompositeOperation='lighter';x.globalAlpha=cl(o);x.strokeStyle=col;x.lineWidth=lw;x.beginPath();x.ellipse(cx,cy,rx,ry,0,0,7);x.stroke();x.restore()}
 function glint(cx,cy,s,o,rot=0,col='#fff'){if(o<=0||s<=0)return;x.save();x.globalCompositeOperation='lighter';x.globalAlpha=cl(o);x.translate(cx,cy);x.rotate(rot);x.fillStyle=col;for(let k=0;k<2;k++){x.beginPath();x.moveTo(0,-s);x.quadraticCurveTo(s*.08,-s*.08,s,0);x.quadraticCurveTo(s*.08,s*.08,0,s);x.quadraticCurveTo(-s*.08,s*.08,-s,0);x.quadraticCurveTo(-s*.08,-s*.08,0,-s);x.fill();x.rotate(Math.PI/4);x.scale(.5,.5)}x.restore();glow(cx,cy,s*1.2,'rgba(255,255,255,.7)',o*.6)}
@@ -199,7 +209,11 @@ function drawStage(g,key,t,w,h,opts){const k=opts.boxed?Math.min(h/270,w/300):h/
 /** Fades the finished drawing out towards the edges of its box. */
 function feather(w,h){x.save();x.globalAlpha=1;x.globalCompositeOperation='destination-in';for(const[a,b]of[[w,0],[0,h]]){const g=x.createLinearGradient(0,0,a,b);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(.08,'#000');g.addColorStop(.92,'#000');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,w,h)}x.restore()}
 
-export function drawGift(ctx,key,t,w,h,opts={}){const g=G[key];if(!g)return;x=ctx;BOXED=!!opts.boxed;try{if(g.full)drawFull(g,key,t,w,h,opts);else if(BOXED||w>h)drawStage(g,key,t,w,h,opts);else drawHalf(g,key,t,w,h,opts);if(BOXED)feather(w,h)}finally{BOXED=false}}
+/** Fades everything on the canvas out together, so nothing is still bright when the gift is taken away. */
+const FADE_OUT=.4;
+function fadeOut(p,w,h){if(p>=1)return;x.save();x.globalAlpha=1;x.globalCompositeOperation='destination-in';x.fillStyle=`rgba(0,0,0,${cl(p)})`;x.fillRect(0,0,w,h);x.restore()}
+
+export function drawGift(ctx,key,t,w,h,opts={}){const g=G[key];if(!g)return;x=ctx;BOXED=!!opts.boxed;try{if(g.full)drawFull(g,key,t,w,h,opts);else if(BOXED||w>h)drawStage(g,key,t,w,h,opts);else drawHalf(g,key,t,w,h,opts);fadeOut((g.D-.02-t)/FADE_OUT,w,h);if(BOXED)feather(w,h)}finally{BOXED=false}}
 
 /** Clear floor under a small gift, in design units: a chat box or button row fits there. */
 const FLOOR=62;

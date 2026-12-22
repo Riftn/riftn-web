@@ -100,7 +100,7 @@ import { SoundboardPanel } from '@/components/app/shared/SoundboardPanel';
 import { DhbAmount } from '@/components/app/DhbAmount';
 import { EndStreamConfirmDialog } from '@/components/app/modals/EndStreamConfirmDialog';
 import { getLiveStream, updateStreamThumbnail } from '@/lib/api/dehub/livestream';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { getNFTInfo } from '@/lib/api/dehub/feed';
 import { resolveLikeCount } from '@/lib/engagement';
 import { useStreamAudience } from '@/hooks/use-stream-audience';
@@ -122,6 +122,7 @@ import {
 } from '@/lib/live-ingest';
 
 import { formatCount } from '@/lib/format-count';
+import { useStreamGifts } from '@/hooks/use-stream-gifts';
 import { keepAudioRunning } from '@/lib/studio/keep-audio-running';
 // The chat is a heavy component (mentions, voice notes, realtime) and most
 // broadcasts never open it, so it stays out of the broadcaster chunk.
@@ -739,12 +740,17 @@ export function GoLiveBroadcaster({
    * Until now the only way to see any of it was to open the post in a second
    * tab, which is also the only place the chat lived.
    */
+  const queryClient = useQueryClient();
   const { data: console_ } = useQuery({
     queryKey: ['broadcast-console', streamId],
     queryFn: () => getLiveStream(streamId as string),
     enabled: !!streamId && (phase === 'live' || phase === 'reconnecting'),
     refetchInterval: CONSOLE_POLL_MS,
     staleTime: CONSOLE_POLL_MS,
+  });
+  // A paid tip moves the total with the gift, not on the next poll.
+  useStreamGifts(streamId, phase === 'live' || phase === 'reconnecting', () => undefined, () => {
+    void queryClient.invalidateQueries({ queryKey: ['broadcast-console', streamId] });
   });
   const { data: postLikes } = useQuery({
     queryKey: ['live-broadcast-post-likes', tokenId],
@@ -2965,7 +2971,7 @@ export function GoLiveBroadcaster({
           {/* No gift icon: the DHB coin already says what this number is, and
               two glyphs around one figure read as two separate stats. */}
           <DhbAmount
-            amount={<span className="tabular-nums">{room?.totalTips ?? 0}</span>}
+            amount={<span className="tabular-nums">{formatCount(room?.totalTips ?? 0)}</span>}
             iconClassName="h-3.5 w-3.5"
             className="gap-1.5 leading-none"
           />
