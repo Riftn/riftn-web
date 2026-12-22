@@ -4206,6 +4206,7 @@
     "undecryptableRun": "{{count}} رسالة لا يمكن فتحها على هذا الجهاز",
     "unreadMarkerOne": "رسالة واحدة غير مقروءة",
     "unreadMarkerMany": "{{value}} رسالة غير مقروءة",
+    "jumpToReaction": "الانتقال إلى التفاعل الجديد",
     "jumpToUnread": "الانتقال إلى أول رسالة غير مقروءة",
     "jumpToLatest": "الانتقال إلى أحدث رسالة",
     "undecryptableRun_zero": "لا يمكن فتح {{count}} رسائل على هذا الجهاز",

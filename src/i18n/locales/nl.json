@@ -4383,6 +4383,7 @@
     "undecryptableRun": "{{count}} berichten kunnen niet worden geopend op dit apparaat",
     "unreadMarkerOne": "1 ongelezen bericht",
     "unreadMarkerMany": "{{value}} ongelezen berichten",
+    "jumpToReaction": "Naar nieuwe reactie",
     "jumpToUnread": "Spring naar het eerste ongelezen bericht",
     "jumpToLatest": "Spring naar het laatste bericht"
   },

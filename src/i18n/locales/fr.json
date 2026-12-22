@@ -4194,6 +4194,7 @@
     "undecryptableRun": "{{count}} messages ne peuvent pas être ouverts sur cet appareil",
     "unreadMarkerOne": "1 message non lu",
     "unreadMarkerMany": "{{value}} messages non lus",
+    "jumpToReaction": "Aller à la nouvelle réaction",
     "jumpToUnread": "Aller au premier message non lu",
     "jumpToLatest": "Aller au dernier message"
   },

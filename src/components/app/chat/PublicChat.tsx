@@ -715,8 +715,18 @@ export function PublicChat({ onBack, embedded = false, phoneB = false, headerAct
     const container = scrollContainerRef.current;
     if (!container) return;
     followLatest.current = true;
+    reaction.cancel();
     glideToBottom(container);
-  }, []);
+  }, [reaction.cancel]);
+  const jumpToReaction = () => void reaction.jump(
+    (id, accept) => jumpTo(id, undefined, row => {
+      if (row.room_id !== 'global' || row.isDeleted || !accept(row.sender_address, row.reactions)) return false;
+      followLatest.current = false;
+      return true;
+    }),
+    focusRow,
+    () => toast.error(_copy('chatSearch.gone', { defaultValue: 'That message is no longer here' })),
+  );
 
   const handleReply = useCallback((message: Message) => {
     setReplyTo(message);
@@ -1308,43 +1318,26 @@ export function PublicChat({ onBack, embedded = false, phoneB = false, headerAct
           // then down to the newest, counting every line still below you.
           const up = !!unreadAnchor && !unreadMarkerSeen && unreadMarkerAbove;
           const below = unreadBelow;
+          const down = scrolledUp || below > 0;
+          // Resting on the newest line there is nothing below, so the same
+          // button points up at a line of yours with a new reaction.
+          const toReaction = !up && !down && !!reaction.id;
           return (
             <UnreadJumpButton
-              show={up || scrolledUp || below > 0}
-              up={up}
+              show={up || down || toReaction}
+              up={up || toReaction}
+              reaction={toReaction}
               count={below}
-              onClick={up ? jumpToUnreadMarker : jumpToNewest}
+              onClick={up ? jumpToUnreadMarker : toReaction ? jumpToReaction : jumpToNewest}
               className="absolute bottom-3 right-3 z-10"
             />
           );
         })()}
-        {reaction.id && (
-          <div className="absolute bottom-3 left-3 z-10 flex overflow-hidden rounded-full bg-white text-xs font-semibold text-black shadow-lg">
-            <button type="button" className="min-h-11 px-3" onClick={() => void reaction.jump(
-              (id, accept) => jumpTo(id, undefined, row => {
-                if (row.room_id !== 'global' || row.isDeleted || !accept(row.sender_address, row.reactions)) return false;
-                followLatest.current = false;
-                return true;
-              }),
-              focusRow,
-              () => toast.error(_copy('chatSearch.gone', { defaultValue: 'That message is no longer here' })),
-            )}>
-              ↑ {_copy('liveRecap.reactions', { defaultValue: 'Reactions' })}
-            </button>
-            <button type="button" className="min-h-11 border-l border-black/20 px-3" onClick={() => {
-              reaction.latest();
-              if (hasNewer) void goToLatest();
-              else jumpToNewest();
-            }}>
-              {_copy('filters.latest', { defaultValue: 'Latest' })} ↓
-            </button>
-          </div>
-        )}
-        {hasNewer && !showSearchList && !reaction.id && (
+        {hasNewer && !showSearchList && (
           <button
             type="button"
             data-chat-latest
-            onClick={() => void goToLatest()}
+            onClick={() => { reaction.cancel(); void goToLatest(); }}
             className="absolute right-3 z-10 flex h-9 items-center gap-1.5 rounded-full bg-white pl-3 pr-2.5 text-xs font-semibold text-black shadow-[0_8px_24px_rgba(0,0,0,0.35)]"
             style={{ bottom: isSearchOpen ? '3.75rem' : '0.75rem' }}
           >
