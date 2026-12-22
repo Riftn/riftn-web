@@ -18,6 +18,13 @@ export function spent(minutes: number, t: TFunction): string {
     : t('year.hoursMinutes', { h, m: minutes % 60, defaultValue: '{{h}}h {{m}}m' });
 }
 
+/** The names of the small numbers. */
+export const yearLabels = (t: TFunction) => ({
+  likes: t('year.likes', { defaultValue: 'Likes' }), comments: t('year.comments', { defaultValue: 'Comments' }),
+  tips: t('year.tips', { defaultValue: 'Tips' }), lives: t('year.lives', { defaultValue: 'Lives' }),
+  followers: t('year.newFollowers', { defaultValue: 'New followers' }), onAir: t('year.onAir', { defaultValue: 'On air' }), longest: t('year.longest', { defaultValue: 'Longest' }),
+});
+
 export function kindName(kind: YearKind, t: TFunction): string {
   switch (kind) {
     case 'owl': return t('year.kindOwl', { defaultValue: 'Night owl' });
@@ -74,7 +81,9 @@ export function yearWords(slide: YearSlide, { t, locale, year, name, tier }: Yea
     case 'fan': return { big: slide.name, title: t('year.fanTitle', { defaultValue: 'is your biggest fan' }) };
     case 'likers': return { title: t('year.likersTitle', { defaultValue: 'They like your posts most' }) };
     case 'friends': return { title: t('year.friendsTitle', { defaultValue: 'Your best friends' }), detail: t('year.friendsDetail', { defaultValue: 'Who you chat with most' }) };
-    case 'post': return { title: t('year.postTitle', { defaultValue: 'Your biggest post' }), detail: slide.text };
+    case 'post': return slide.views > 0
+      ? { big: slide.views, title: t('year.postViews', { defaultValue: 'views on your biggest post' }), detail: slide.text }
+      : { title: t('year.postTitle', { defaultValue: 'Your biggest post' }), detail: slide.text };
     case 'builds': return slide.live
       ? { big: slide.live, title: t('year.buildsTitle', { count: slide.live, defaultValue_one: 'of your ideas went live', defaultValue_other: 'of your ideas went live' }), detail: t('year.buildsPosted', { count: slide.posted, posted: formatCount(slide.posted), defaultValue_one: 'You posted {{posted}} idea', defaultValue_other: 'You posted {{posted}} ideas' }) }
       : { big: slide.posted, title: t('year.buildsIdeas', { count: slide.posted, defaultValue_one: 'idea posted', defaultValue_other: 'ideas posted' }), detail: t('year.buildsNone', { defaultValue: 'Next year they could go live' }) };

@@ -21,6 +21,7 @@
     "minutesShort": "{{minutes}} د",
     "hoursMinutes": "{{h}} س {{m}} د",
     "postTitle": "أكبر منشور لك",
+    "postViews": "مشاهدة لأكبر منشور لك",
     "buildsPosted_one": "نشرت {{posted}} فكرة",
     "buildsPosted_other": "نشرت {{posted}} أفكار",
     "buildsTitle_one": "من أفكارك أُطلقت",

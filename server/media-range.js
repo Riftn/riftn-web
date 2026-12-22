@@ -18,7 +18,7 @@ const MEDIA_PATH = /\.(mp4|m4v|mov|webm|m4a|mp3|aac|ogg|wav)$/i;
 const MAX_BUFFERED_BYTES = 64 * 1024 * 1024;
 
 /** Login clips never change under the same name: cache them for a week. */
-const LONG_CACHE = /^\/login-stack\//;
+const LONG_CACHE = /^\/(login-stack|year)\//;
 
 export function isMediaPath(pathname) {
   return MEDIA_PATH.test(pathname);

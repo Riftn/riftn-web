@@ -21,6 +21,7 @@
     "minutesShort": "{{minutes}} min",
     "hoursMinutes": "{{h}} h {{m}} min",
     "postTitle": "Ta plus grosse publication",
+    "postViews": "vues sur ta meilleure publication",
     "buildsPosted_one": "Tu as proposé {{posted}} idée",
     "buildsPosted_other": "Tu as proposé {{posted}} idées",
     "buildsTitle_one": "de tes idées a vu le jour",

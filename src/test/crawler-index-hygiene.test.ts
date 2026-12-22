@@ -773,7 +773,7 @@ describe("someone's year, /<username>/2026wrapup", () => {
     expect(page.status).toBe(200);
     expect(page.robots).toContain('noindex');
     expect(page.body).toContain('ada&#39;s 2026 on Riftn'.replace('&#39;', page.body.includes('&#39;') ? '&#39;' : "'"));
-    expect(page.body).toContain('/_og/year/v1/ada/2026.png');
+    expect(page.body).toContain('/_og/year/v2/ada/2026.png');
   });
   it('leaves other years and pages alone', async () => {
     expect((await get('/ada/2025wrapup', CHROME)).status).toBe(301);

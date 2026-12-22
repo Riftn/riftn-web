@@ -21,6 +21,7 @@
     "minutesShort": "{{minutes}} dk",
     "hoursMinutes": "{{h}} sa {{m}} dk",
     "postTitle": "En büyük gönderin",
+    "postViews": "en büyük gönderinin görüntülenmesi",
     "buildsPosted_one": "{{posted}} fikir paylaştın",
     "buildsPosted_other": "{{posted}} fikir paylaştın",
     "buildsTitle_one": "fikrin yayına girdi",

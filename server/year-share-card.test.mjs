@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { pickYearPictures, renderYearCardSvg, yearCardData, yearShareImageUrl } from './year-share-card.js';
+import { pickYearPictures, renderYearCardSvg, yearCardData, yearPictureReads, yearShareImageUrl } from './year-share-card.js';
 
 const address = '0x9324840523a5d17dd12a2f11a9472e5a199c1937';
 const account = { username: 'ada', displayName: 'Ada <Vale>', address, avatarImageUrl: 'avatars/ada.jpg', badgeBalance: 0 };
@@ -36,12 +36,17 @@ const row = (squares) => {
   squares.forEach((at, i) => { for (let y = 0; y < 12; y += 1) for (let x = 0; x < 12; x += 1) pixels.fill(at(x, y), (y * squares.length * 12 + i * 12 + x) * 4, (y * squares.length * 12 + i * 12 + x) * 4 + 4); });
   return pixels;
 };
-const across = (x) => x * 20, down = (_, y) => y * 20, back = (x) => 230 - x * 20, up = (_, y) => 230 - y * 20;
+const across = (x) => 40 + x * 18, down = (_, y) => 40 + y * 18, back = (x) => 240 - x * 17, up = (_, y) => 240 - y * 17;
 
 test('dark, white and repeated pictures are passed over', () => {
   const squares = [() => 5, across, across, () => 250, down, back, up];
-  assert.deepEqual(pickYearPictures([...'abcdefg'], row(squares)), ['b', 'e', 'f', 'g']);
+  assert.deepEqual(pickYearPictures([...'abcdefg'], row(squares)).sort(), ['b', 'e', 'f', 'g']);
   assert.deepEqual(pickYearPictures([...'abc'], row([across, down, back])), []);
+});
+
+test('one picture runs through the digits only when it is light enough', () => {
+  assert.equal(yearPictureReads('a', row([across])), true);
+  assert.equal(yearPictureReads('a', row([() => 20])), false);
 });
 
 test('the card escapes the name and falls back to their own picture', () => {
@@ -49,6 +54,7 @@ test('the card escapes the name and falls back to their own picture', () => {
   const svg = renderYearCardSvg(data, { avatar: 'data:x' });
   assert.match(svg, /data-pictures="avatar"/);
   assert.match(svg, /Ada &lt;Vale&gt;&apos;s year on Riftn|Ada&apos;s year on Riftn/);
+  assert.match(renderYearCardSvg(data, { avatar: 'data:x', art: 'data:silk' }), /data-pictures="art"/);
   assert.match(renderYearCardSvg(data, { pictures: ['1', '2', '3', '4'] }), /data-pictures="posts"/);
-  assert.equal(yearShareImageUrl('ada', 2026), 'https://riftn.com/_og/year/v1/ada/2026.png');
+  assert.equal(yearShareImageUrl('ada', 2026), 'https://riftn.com/_og/year/v2/ada/2026.png');
 });

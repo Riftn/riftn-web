@@ -1,7 +1,7 @@
 import { Resvg } from '@resvg/resvg-wasm';
 import { resvgReady } from './resvg.js';
 import { brandCard, bytesToUri, loadAssets, loadCdnImage, renderPng, shareBadgeAsset } from './post-share-image.js';
-import { YEAR_CARD_VERSION, pickYearPictures, renderYearCardSvg, yearCardData, yearThumbsSvg, yearWordsSvg } from './year-share-card.js';
+import { YEAR_CARD_VERSION, pickYearPictures, renderYearCardSvg, yearCardData, yearPictureReads, yearThumbsSvg, yearWordsSvg } from './year-share-card.js';
 
 const PAGE = 'public, max-age=300, s-maxage=1800';
 const FRESH = 30 * 60_000;
@@ -25,6 +25,14 @@ function pixelsOf(svg) {
   finally { rendered?.free(); renderer.free(); }
 }
 
+/** The picture on the first page of the wrap up, for people whose own would leave the digits dark. */
+async function riftnArt(env) {
+  try {
+    const response = await env.ASSETS.fetch(new Request('https://riftn.com/year/silk.jpg'));
+    return response.ok && response.headers.get('Content-Type')?.startsWith('image/') ? bytesToUri(new Uint8Array(await response.arrayBuffer()), 'image/jpeg') : '';
+  } catch { return ''; }
+}
+
 function wordsEnd(svg, fontBuffers) {
   const renderer = new Resvg(svg, { font: { fontBuffers, defaultFontFamily: 'Manrope' } });
   let box;
@@ -32,7 +40,7 @@ function wordsEnd(svg, fontBuffers) {
   finally { box?.free?.(); renderer.free(); }
 }
 
-/** /_og/year/v1/<handle>/<year>.png: the link picture for someone's year. */
+/** /_og/year/<version>/<handle>/<year>.png: the link picture for someone's year. */
 export async function handleYearShareImage(request, env, ctx, handle, year, fetchAccount, price) {
   const headers = { 'Access-Control-Allow-Origin': '*', 'X-Content-Type-Options': 'nosniff', 'X-Robots-Tag': 'noindex', 'Cache-Control': 'no-store' };
   if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: { ...headers, 'Access-Control-Allow-Methods': 'GET, HEAD, OPTIONS' } });
@@ -66,15 +74,16 @@ export async function handleYearShareImage(request, env, ctx, handle, year, fetc
     ]);
     const candidates = loaded.filter(Boolean);
     const pictures = candidates.length ? pickYearPictures(candidates, pixelsOf(yearThumbsSvg(candidates))) : [];
+    const art = pictures.length || (avatar && yearPictureReads(avatar, pixelsOf(yearThumbsSvg([avatar])))) ? '' : await riftnArt(env);
     const fonts = [font, bold];
     const png = renderPng(renderYearCardSvg(data, {
-      logo: bytesToUri(mark, 'image/png'), avatar, badge, pictures, wordsEnd: badge ? wordsEnd(yearWordsSvg(data), fonts) : 0,
+      logo: bytesToUri(mark, 'image/png'), avatar, art, badge, pictures, wordsEnd: badge ? wordsEnd(yearWordsSvg(data), fonts) : 0,
     }), fonts);
     const cacheable = complete && (!data.avatar || !!avatar) && (pictures.length > 0 || candidates.length === data.pictures.length);
     const response = new Response(png, { headers: {
       ...headers, 'Content-Type': 'image/png', 'Cache-Control': cacheable ? PAGE : 'public, max-age=60',
       'X-DeHub-Drawn': String(Date.now()), 'X-DeHub-Share-Card': `year-${YEAR_CARD_VERSION}`,
-      'X-DeHub-Year-Pictures': pictures.length ? 'posts' : avatar ? 'avatar' : 'none',
+      'X-DeHub-Year-Pictures': pictures.length ? 'posts' : art ? 'art' : avatar ? 'avatar' : 'none',
     } });
     if (cache && cacheable) {
       const stored = new Response(response.clone().body, response);

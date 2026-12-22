@@ -18,17 +18,14 @@ export type YearKind = 'owl' | 'builder' | 'host' | 'creator' | 'regular' | 'sup
 export interface YearStat { kind: 'hours' | 'lives' | 'ideas' | 'posts' | 'views'; value: number }
 
 /** The pages of someone's year. Numbers only: the words are written where they are drawn. */
-export type YearSlide = {
-  /** A picture of theirs behind the page. */
-  back?: string | null;
-} & (
-  | { type: 'cover'; pictures: string[] }
+export type YearSlide =
+  | { type: 'cover' }
   | { type: 'hours'; total: number; months: number[]; moreThan: number | null }
   | { type: 'clock'; peak: number; share: number; hours: number[] }
   | { type: 'people'; people: YearPerson[] }
   | { type: 'streak'; days: number; active: number; busiest: string | null }
-  | { type: 'stayed'; picture: string | null; host: string; title: string; minutes: number; at: string }
-  | { type: 'hosted'; picture: string | null; title: string; at: string; crowd: number; lives: number; minutes: number; longest: number }
+  | { type: 'stayed'; host: string; avatar: string | null; title: string; minutes: number; at: string }
+  | { type: 'hosted'; title: string; at: string; crowd: number; lives: number; minutes: number; longest: number }
   | { type: 'reach'; views: number; likes: number; comments: number; followers: number }
   | { type: 'fan'; name: string; avatar: string | null; likes: number; comments: number; tips: number; lives: number }
   | { type: 'likers'; people: { name: string; avatar: string | null; likes: number }[] }
@@ -39,8 +36,7 @@ export type YearSlide = {
   | { type: 'badge'; steps: { tier: string; at: string | null }[] }
   | { type: 'games'; played: number; games: { name: string; cover: string; best: string }[] }
   | { type: 'tips'; sent: number; earned: number; people: number; months: number[] }
-  | { type: 'card'; picture: string | null; stats: YearStat[]; tier: string | null; invite: string }
-);
+  | { type: 'card'; stats: YearStat[]; tier: string | null; invite: string };
 
 export interface YearActions {
   share: (slide: YearSlide) => void;
@@ -111,7 +107,7 @@ export function yearSlides(data: YearData, me: { tier: string | null; hideBadge:
   const face = (p: { address: string; avatarImageUrl: string | null }, width?: number) =>
     (p.avatarImageUrl ? buildAvatarUrl(p.address, p.avatarImageUrl, width) : buildAvatarCdnFallbackUrl(p.address)) ?? null;
   const slides: YearSlide[] = [];
-  slides.push({ type: 'cover', pictures: data.pictures.map(p => src(p, 400)).filter((u): u is string => !!u) });
+  slides.push({ type: 'cover' });
 
   const hours = data.watched.hours;
   if (hours >= 1) {
@@ -126,29 +122,27 @@ export function yearSlides(data: YearData, me: { tier: string | null; hideBadge:
 
   const people = data.people.filter(p => p.minutes > 0);
   if (people.length) {
-    slides.push({ type: 'people', back: face(people[0], 1080), people: people.map(p => ({ name: personName(p), avatar: face(p), minutes: p.minutes })) });
+    slides.push({ type: 'people', people: people.map((p, i) => ({ name: personName(p), avatar: face(p, i ? undefined : 1080), minutes: p.minutes })) });
   }
   if (data.stayed && data.stayed.minutes >= 5) {
-    const { host, title, minutes, at, picture } = data.stayed;
-    const shot = src(picture);
-    slides.push({ type: 'stayed', picture: shot, back: shot ?? face(host, 1080), host: personName(host), title, minutes, at });
+    const { host, title, minutes, at } = data.stayed;
+    slides.push({ type: 'stayed', host: personName(host), avatar: face(host, 480), title, minutes, at });
   }
 
   if (data.hosted) {
     const { lives, minutes, crowd, longest } = data.hosted;
-    const shot = src(longest.picture);
-    slides.push({ type: 'hosted', picture: shot, back: shot, title: longest.title, at: longest.at, crowd, lives, minutes, longest: longest.minutes });
+    slides.push({ type: 'hosted', title: longest.title, at: longest.at, crowd, lives, minutes, longest: longest.minutes });
   }
   if (data.reach && (data.reach.views > 0 || data.reach.likes > 0)) slides.push({ type: 'reach', ...data.reach });
   if (data.fan) {
     const { likes, comments, tips, lives } = data.fan;
-    slides.push({ type: 'fan', name: personName(data.fan), avatar: face(data.fan, 1080), back: face(data.fan, 1080), likes, comments, tips, lives });
+    slides.push({ type: 'fan', name: personName(data.fan), avatar: face(data.fan, 1080), likes, comments, tips, lives });
   }
   if (data.likers && data.likers.length > 1) {
     slides.push({ type: 'likers', people: data.likers.map(p => ({ name: personName(p), avatar: face(p), likes: p.likes })) });
   }
   if (data.friends?.length) {
-    slides.push({ type: 'friends', back: face(data.friends[0], 1080), people: data.friends.map(p => ({ name: personName(p), avatar: face(p), messages: p.messages })) });
+    slides.push({ type: 'friends', people: data.friends.map((p, i) => ({ name: personName(p), avatar: face(p, i ? undefined : 480), messages: p.messages })) });
   }
   if (data.bestPost) {
     const { text, views, likes, comments, reposts, picture } = data.bestPost;
@@ -182,14 +176,9 @@ export function yearSlides(data: YearData, me: { tier: string | null; hideBadge:
   ];
   slides.push({
     type: 'card',
-    picture: src(data.pictures[0] ?? null),
     stats: all.filter(s => s.value > 0).slice(0, 3),
     tier: me.hideBadge ? null : me.tier,
     invite: me.invite,
   });
-  // Their own pictures behind every page that has none of its own.
-  const wall = data.pictures.map(p => src(p, 1080)).filter((u): u is string => !!u);
-  const own = new Set(['cover', 'post', 'card']);
-  let next = 0;
-  return slides.map(s => (own.has(s.type) || s.back || !wall.length ? s : { ...s, back: wall[next++ % wall.length] }));
+  return slides;
 }
