@@ -1,10 +1,10 @@
 import { useEffect, useLayoutEffect, useRef } from 'react';
 import type { YearSlide } from './year';
 import { WORLDS } from './year-scenes';
-import { markBox, markDial, markPicture, markWord, monoReady, YearWorld, type Box } from './year-world';
+import { markBar, markDial, markPicture, markWord, monoReady, YearWorld, type Box } from './year-world';
 
-/** Smaller than this, letters made of letters stop being readable, and the page keeps its own text. */
-const SMALLEST = 72;
+/** Smaller than this, letters filled with letters stop being readable, and the page keeps its own text. */
+const SMALLEST = 48;
 
 type Picture = HTMLImageElement & { lit?: boolean };
 const pictures = new Map<string, Picture>();
@@ -22,11 +22,13 @@ function picture(src: string, ready: () => void): Picture | null {
   return img.lit ? img : null;
 }
 
-/** Reads where the page put its big things and paints them for the engine. */
-function readMarks(root: HTMLElement, ready: () => void) {
+/** Reads where the page put its big things and paints them for the engine, `t` seconds after it opened. */
+function readMarks(root: HTMLElement, ready: () => void, t?: number) {
   const home = root.getBoundingClientRect();
-  const pics: Box[] = [];
   const draw: ((ctx: CanvasRenderingContext2D) => void)[] = [];
+  let foot = 0;
+  let bars = 0;
+  let faces = 0;
   root.querySelectorAll<HTMLElement>('[data-mark]').forEach(el => {
     const r = el.getBoundingClientRect();
     const box: Box = [r.left - home.left, r.top - home.top, r.width, r.height];
@@ -37,25 +39,35 @@ function readMarks(root: HTMLElement, ready: () => void) {
       el.toggleAttribute('data-plain', size < SMALLEST);
       if (size < SMALLEST) return;
       const text = el.textContent ?? '';
-      draw.push(ctx => markWord(ctx, text, box[0], box[1] + box[3] / 2, `${css.fontWeight} ${size}px ${css.fontFamily}`, 'left', css.letterSpacing));
+      draw.push(ctx => markWord(ctx, text, box[0], box[1] + box[3] / 2, `${css.fontWeight} ${size}px ${css.fontFamily}`, 'left', css.letterSpacing, t));
     } else if (el.dataset.mark === 'bar') {
-      draw.push(ctx => markBox(ctx, box, 'peak' in el.dataset));
+      const order = bars++;
+      const lying = 'lying' in el.dataset;
+      draw.push(ctx => markBar(ctx, box, 'peak' in el.dataset, order, lying ? undefined : t));
     } else if (el.dataset.mark === 'dial') {
       const hours = (el.dataset.hours ?? '').split(',').map(Number);
-      draw.push(ctx => markDial(ctx, box[0] + box[2] / 2, box[1] + box[3] / 2, box[2] / 2, hours, Number(el.dataset.peak)));
+      draw.push(ctx => markDial(ctx, box[0] + box[2] / 2, box[1] + box[3] / 2, box[2] / 2, hours, Number(el.dataset.peak), t));
     } else if (el instanceof HTMLImageElement) {
       const img = picture(el.src, ready);
       el.toggleAttribute('data-lit', !!img);
       if (!img) return;
-      pics.push(box);
-      draw.push(ctx => markPicture(ctx, img, box, el.dataset.mark === 'whole'));
+      const whole = box[2] >= home.width;
+      const side = faces++ % 2 ? -1 : 1;
+      if (whole) foot = box[1] + box[3];
+      // Faces hang loose and sway; one as wide as the page breathes instead.
+      const sway = t === undefined ? 0 : Math.sin(t * 1.1 + side);
+      const grow = whole && t !== undefined ? 1.03 + 0.03 * Math.sin(t * 0.8) : 1;
+      const at: Box = whole ? [box[0] - (box[2] * (grow - 1)) / 2, box[1], box[2] * grow, box[3]] : [box[0], box[1] + sway * box[3] * 0.012, box[2], box[3]];
+      draw.push(ctx => markPicture(ctx, img, at, whole ? 0 : side * (Number(el.dataset.tilt ?? 0) + sway * 0.012)));
     }
   });
-  return { pics, paint: (ctx: CanvasRenderingContext2D) => draw.forEach(d => d(ctx)) };
+  return { foot, paint: (ctx: CanvasRenderingContext2D) => draw.forEach(d => d(ctx)) };
 }
 
-/** In a wide window some scenes step aside for what stands at the right, or for the big word at the left. */
-const ASIDE: Partial<Record<YearSlide['type'], number>> = { people: -0.42, friends: -0.5, card: -0.36, kind: 0.4 };
+/** The spot of a scene that belongs to something on the page, and how far down that thing it goes. */
+const HELD: Partial<Record<YearSlide['type'], [x: number, y: number, down: number]>> = {
+  clock: [0, 0.17, 0.5], people: [0, 0.1, 0.5], stayed: [0, 0.19, 0.5], friends: [0, 0.1, 0.5], badge: [0, -0.16, 0.92], kind: [0, 0.12, 0.5], card: [0, 0.16, 0.5],
+};
 
 const FRAME = 1000 / 30;
 const EIGHT = 8000;
@@ -82,41 +94,61 @@ export function YearScene({ type }: { type: YearSlide['type'] }) {
     const still = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     let page = first.current;
     let began = performance.now();
-    let settled = 0;
+    let settled = false;
+    let lean = [0, 0];
     let frame = 0;
     let last = 0;
     let finger: [number, number] | null = null;
     let tap: [number, number, number] | null = null;
     let gone = false;
 
-    const once = () => {
-      if (gone) return;
+    /** The still page: everything where it ends up. */
+    const again = () => {
+      if (gone || !still) return;
       world.mark(readMarks(root, again));
       world.draw(0.3);
     };
-    const again = () => { settled = performance.now() + 200; if (still) once(); };
     const measure = () => {
-      const { width, height } = root.getBoundingClientRect();
+      const home = root.getBoundingClientRect();
+      const { width, height } = home;
       if (gone || !width || !height) return;
       const wide = width >= 768 && width >= height;
-      const titled = page === 'likers' || page === 'friends' || page === 'people';
-      const faces = titled || page === 'fan';
-      // The scene is gone where the words begin. A fire keeps burning a little lower.
-      const words = root.querySelector(wide ? '[data-year-words]' : titled ? '[data-year-first]' : '[data-year-words], [data-year-card-who]')?.getBoundingClientRect().top;
-      const floor = page === 'streak' ? 0.14 : words === undefined ? 0.11 : Math.min(0.6, 1 - (words - root.getBoundingClientRect().top) / height - (wide ? 0.06 : 0.02));
-      world.shade = [floor, floor + 0.2, titled && !wide ? 0.78 : 1.1, titled && !wide ? 0.86 : 1.2];
-      world.aside = [(wide && ASIDE[page]) || 0, page === 'badge' && !wide ? 0.18 : 0];
+      const k = Math.min(width, height * 0.62);
+      const faces = page === 'likers' || page === 'friends' || page === 'people' || page === 'fan';
       world.setup(page, width, height, width >= 768 && height > 520 ? 6 : faces ? 4 : 4.6, Math.min(window.devicePixelRatio || 1, width >= 768 ? 2 : 3));
+      again();
+      const held = HELD[page];
+      const thing = held && root.querySelector('[data-year-held]')?.getBoundingClientRect();
+      world.hold = held && thing
+        ? { spot: [held[0], held[1]], at: [(thing.left + thing.width / 2 - home.left - width / 2) / k, (height / 2 - (thing.top + thing.height * held[2] - home.top)) / k] }
+        : { spot: [0, 0], at: [0, 0] };
+      // Behind what is read the scene goes quiet; on a phone it is gone below the words too.
+      world.quiet = [...root.querySelectorAll('[data-year-words], [data-year-totals], [data-year-first], [data-year-name], [data-year-pair], [data-year-counts], [data-year-tiles], [data-year-rows], [data-year-steps]')].map(el => {
+        const r = el.getBoundingClientRect();
+        return [r.left - home.left, r.top - home.top, r.width, r.height];
+      });
+      const last = root.querySelector('[data-sv-activity-body]')?.getBoundingClientRect().bottom ?? home.bottom;
+      const floor = wide ? 0 : Math.max(0, (home.bottom - last) / height - 0.02);
+      world.shade = [floor, floor + (wide ? 0.1 : 0.16), 1.1, 1.2];
       again();
     };
     const step = (now: number) => {
       frame = requestAnimationFrame(step);
       if (now - last < FRAME - 4) return;
       last = now;
-      // Numbers count up and bars grow for a moment; after that nothing on the page moves.
-      if (now < settled || now - began < 1800) world.mark(readMarks(root, again));
+      const age = (now - began) / 1000;
+      if (age > 0.6 && !settled) { settled = true; measure(); }
+      world.mark(readMarks(root, again, age));
       const since = tap ? (now - tap[2]) / 900 : 1;
-      world.draw(0.3 + now / EIGHT, Math.min(1.15, (now - began) / 650), finger, since < 1 ? [tap![0], tap![1], Math.max(0.01, since)] : null);
+      // The camera flies in, then drifts, and leans after the mouse.
+      const near = (1 - Math.min(1, age / 1.4)) ** 3;
+      const want = finger ? [finger[0] / root.clientWidth - 0.5, 0.5 - finger[1] / root.clientHeight] : [Math.sin(age * 0.5) * 0.3, Math.cos(age * 0.37) * 0.25];
+      lean = [lean[0] + (want[0] - lean[0]) * 0.08, lean[1] + (want[1] - lean[1]) * 0.08];
+      const { spot, at } = world.hold;
+      const fixed = page === 'clock' || page === 'stayed';
+      if (!fixed) world.hold = { spot, at: [at[0] - lean[0] * 0.09, at[1] - lean[1] * 0.09] };
+      world.draw(0.3 + now / EIGHT - near * 0.4, Math.min(1.15, age / 0.65), 1 + near * 1.6 + (fixed ? 0 : 0.05 * Math.sin(age * 0.6)), finger, since < 1 ? [tap![0], tap![1], Math.max(0.01, since)] : null);
+      world.hold = { spot, at };
     };
     const point = (e: PointerEvent) => {
       const r = root.getBoundingClientRect();
@@ -131,6 +163,7 @@ export function YearScene({ type }: { type: YearSlide['type'] }) {
       if (gone) return;
       page = next;
       began = performance.now();
+      settled = false;
       try {
         measure();
       } catch {

@@ -75,7 +75,7 @@ function sheet(): CanvasRenderingContext2D {
 }
 
 /** Pictures the marks are made of, and how the scene sits behind them. */
-interface Backdrop { marks: Marks['paint'][]; pics: Box[]; quiet: number; up: number; titled?: boolean }
+interface Backdrop { marks: Marks['paint'][]; faces: boolean; foot?: number; quiet: number; up: number; titled?: boolean }
 
 /** How wide the scene thinks the picture is, and its middle when moved `up`. */
 const SPAN = Math.min(W, H * 0.62);
@@ -83,7 +83,7 @@ const middle = (up: number, above: number) => H / 2 - (up + above) * SPAN;
 
 let engine: YearWorld | null | undefined;
 /** The page's world with its marks, and the words on top. Without the engine the marks are plain shapes on black. */
-async function press(type: YearSlide['type'], { marks, pics, quiet, up, titled }: Backdrop, words: CanvasRenderingContext2D, name: string): Promise<File> {
+async function press(type: YearSlide['type'], { marks, faces, foot, quiet, up, titled }: Backdrop, words: CanvasRenderingContext2D, name: string): Promise<File> {
   const out = sheet();
   out.fillStyle = '#000';
   out.fillRect(0, 0, W, H);
@@ -91,10 +91,10 @@ async function press(type: YearSlide['type'], { marks, pics, quiet, up, titled }
   try {
     engine ??= YearWorld.make();
     if (!engine) throw new Error('No scene');
-    engine.aside = [0, up];
+    engine.hold = { spot: [0, 0], at: [0, up] };
     engine.shade = [0.17, Math.max(0.3, 1 - quiet / H + 0.12), titled ? 0.74 : 1.1, titled ? 0.84 : 1.2];
-    engine.setup(type, W, H, pics.length ? 9 : 10, 1);
-    engine.mark({ paint, pics });
+    engine.setup(type, W, H, faces ? 9 : 10, 1);
+    engine.mark({ paint, foot });
     engine.draw(0.3);
     out.drawImage(engine.canvas, 0, 0);
   } catch {
@@ -168,7 +168,7 @@ export async function drawYearCard(card: Extract<YearSlide, { type: 'card' }>, w
 
   return press('card', {
     marks: [c => markWord(c, String(who.year), W / 2, 470, `800 440px ${DIGITS}`, 'center', '-0.06em')],
-    pics: [], quiet: 740, up: 0.08,
+    faces: false, quiet: 740, up: 0.08,
   }, ctx, `riftn-${who.year}.png`);
 }
 
@@ -227,11 +227,12 @@ export async function drawYearSlide(slide: YearSlide, frame: YearFrame): Promise
           : slide.type === 'games' ? slide.games[0]?.cover ?? null : null;
   const [face, mark, hero, , ...faces] = await Promise.all([load(frame.face), load(wordmark), load(lead), fonts(), ...rows.map(p => load(p.avatar))]);
 
-  const back: Backdrop = { marks: [], pics: [], quiet: 0, up: slide.type === 'badge' ? 0.15 : 0.07 };
-  const photo = (img: ImageBitmap | null, box: Box) => {
+  const back: Backdrop = { marks: [], faces: false, quiet: 0, up: slide.type === 'badge' ? 0.15 : 0.07 };
+  const photo = (img: ImageBitmap | null, box: Box, tilt = 0) => {
     if (!img) return;
-    back.pics.push(box);
-    back.marks.push(c => markPicture(c, img, box));
+    back.faces = true;
+    if (box[2] >= W) back.foot = box[1] + box[3];
+    back.marks.push(c => markPicture(c, img, box, tilt, 10));
   };
   const tile = (img: ImageBitmap | null, x: number, y: number, size: number, round = size * 0.2) => {
     ctx.save();
@@ -272,13 +273,15 @@ export async function drawYearSlide(slide: YearSlide, frame: YearFrame): Promise
   const loud = (text: string, most: number) => {
     let size = most;
     const count = /^\d/.test(text);
+    // A name keeps the face it has on its page.
+    const least = slide.type === 'fan' ? 190 : 120;
     ctx.save();
     if ('letterSpacing' in ctx) ctx.letterSpacing = '-0.05em';
-    const set = () => { ctx.font = `800 ${size}px ${count || size >= 190 ? DIGITS : MONO}`; };
+    const set = () => { ctx.font = `800 ${size}px ${count || size >= least ? DIGITS : MONO}`; };
     set();
     while (size > 80 && ctx.measureText(text).width > W - PAD * 2) { size -= 10; set(); }
     y -= size * 0.36;
-    if (size >= 190) {
+    if (size >= least) {
       const at = y;
       back.marks.push(c => markWord(c, text, PAD - size * 0.03, at, `800 ${size}px ${DIGITS}`));
     } else {
@@ -329,13 +332,18 @@ export async function drawYearSlide(slide: YearSlide, frame: YearFrame): Promise
   const first = () => {
     ctx.fillStyle = colour;
     font(700, 46);
-    right(rows[0].value, y - 24);
-    const room = W - PAD * 2 - ctx.measureText(rows[0].value).width - 40;
+    const beside = ctx.measureText(rows[0].value).width;
+    const room = W - PAD * 2 - beside - 40;
     ctx.fillStyle = '#fff';
     font(800, 92);
     if ('letterSpacing' in ctx) ctx.letterSpacing = '-0.05em';
-    ctx.fillText(fit(ctx, rows[0].name, room), PAD, y - 34);
+    const called = fit(ctx, rows[0].name, room);
+    ctx.fillText(called, PAD, y - 34);
+    const next = PAD + ctx.measureText(called).width + 32;
     if ('letterSpacing' in ctx) ctx.letterSpacing = '0em';
+    ctx.fillStyle = colour;
+    font(700, 46);
+    ctx.fillText(rows[0].value, next, y - 24);
     y -= 120;
     back.quiet = y;
   };
@@ -408,10 +416,12 @@ export async function drawYearSlide(slide: YearSlide, frame: YearFrame): Promise
       first();
       const top = headline();
       const room = y - top;
-      const size = Math.min(500, room * 0.78);
+      const size = Math.min(490, room * 0.84);
       if (size > 140) {
-        photo(face, [PAD, top, size, size]);
-        photo(hero, [W - PAD - size, top + room - size, size, size]);
+        const from = top + (room - size * 1.1) / 2;
+        const left = W / 2 - size * 0.92;
+        photo(face, [left, from, size, size], -0.05);
+        photo(hero, [left + size * 0.84, from + size * 0.1, size, size], 0.04);
       }
       break;
     }
@@ -430,8 +440,10 @@ export async function drawYearSlide(slide: YearSlide, frame: YearFrame): Promise
         ctx.fillRect(PAD, at + tall + 8, W - PAD * 2, 56);
         ctx.fillStyle = '#fff';
         font(700, 34);
-        ctx.fillText(fit(ctx, p.name, 640), PAD, at + tall + 38);
-        right(p.value, at + tall + 38);
+        const called = fit(ctx, p.name, 640);
+        ctx.fillText(called, PAD, at + tall + 38);
+        ctx.fillStyle = colour;
+        ctx.fillText(p.value, PAD + ctx.measureText(called).width + 28, at + tall + 38);
       });
       break;
     }

@@ -1748,7 +1748,7 @@ html:is([data-theme='hazy'], [data-theme='osaka'], [data-theme='jungle'], [data-
 /* The bars at the top and the button at the foot take the page's colour. */
 [data-sv-page]:has([data-year-page]) [data-sv-timing] :is(i, [data-played='true']), [data-sv-page]:has([data-year-page]) [data-sv-timing] span[data-played='true'] { background: var(--year, #fff); }
 html:not(#_):not(#_):not(#_) [data-sv-page]:has([data-year-page]) [data-sv-cta]:not([data-sv-cta-second]) { background: var(--year, #fff) !important; border-radius: 0; font-size: 15px; transition: background-color 300ms ease, transform 120ms cubic-bezier(0.25, 0.8, 0.25, 1); }
-[data-sv-page]:has([data-year-page]) [data-sv-cta-second] { border-radius: 0; }
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-sv-page]:has([data-year-page]) [data-sv-reply] > button[data-sv-cta-second] { border-radius: 0; background: #000 !important; box-shadow: inset 0 0 0 1px var(--year, #fff); }
 
 /* Drawn by the scene, so the page keeps only their place. */
 [data-live] [data-mark='word']:not([data-plain]) { color: transparent !important; -webkit-text-fill-color: transparent !important; }
@@ -1758,19 +1758,24 @@ html:not(#_):not(#_):not(#_) [data-sv-page]:has([data-year-page]) [data-sv-cta]:
 [data-year-page] [data-sv-activity-body] { z-index: 2; inset: 72px 0 88px; padding: 0 20px; align-items: flex-start; justify-content: flex-end; gap: 18px; }
 [data-year-said], [data-year-shown] { display: contents; }
 [data-year-words] { display: flex; flex-direction: column; align-items: flex-start; width: 100%; animation: year-rise 520ms cubic-bezier(0.25, 0.8, 0.25, 1) backwards; }
-[data-year-words] > b { text-wrap: balance; font-size: 23px; line-height: 30px; font-weight: 700; letter-spacing: -0.03em; overflow-wrap: anywhere; }
-[data-year-words] > span { text-wrap: pretty; margin-top: 6px; font-size: 14px; line-height: 20px; color: rgb(255 255 255 / 0.84); overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+[data-year-noise] { font-style: normal; color: var(--year, #fff); }
+[data-year-later] { font-style: normal; opacity: 0; }
+[data-year-seat], [data-year-ring] { display: none; }
+[data-year-words] > b { text-wrap: balance; font-size: 25px; line-height: 31px; font-weight: 700; letter-spacing: -0.03em; overflow-wrap: anywhere; }
+[data-year-words] > span { text-wrap: pretty; margin-top: 6px; font-size: 15px; line-height: 21px; color: rgb(255 255 255 / 0.9); overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 [data-year-big] { display: flex; flex-direction: column; align-items: flex-start; max-width: 100%; margin-left: -0.03em; font-weight: 800; letter-spacing: -0.05em; line-height: 0.86; font-variant-numeric: tabular-nums; white-space: nowrap; font-size: clamp(34px, calc(165cqw / var(--len)), min(50cqw, 25cqh)); }
+/* Letters such as p and g hang below the line. */
+[data-year-page]:not([data-year-page='clock']) [data-year-big][data-worded] { padding-bottom: 0.13em; }
 [data-year-note] { font-size: 14px; font-weight: 600; }
 
 /* Cover and card: the year itself. */
-[data-year-digits] { display: block; align-self: center; margin: auto 0; font-weight: 800; letter-spacing: -0.06em; line-height: 0.82; font-size: min(83cqw, 39cqh); }
+[data-year-digits] { display: block; align-self: center; font-weight: 800; letter-spacing: -0.06em; line-height: 0.82; font-size: min(83cqw, 39cqh); }
 [data-year-digits] span { display: block; }
-[data-year-page='card'] [data-year-digits] { font-size: min(41cqw, 24cqh); }
+[data-year-page='card'] [data-year-digits] { margin-bottom: 14px; font-size: min(42cqw, 26cqh); }
 
-[data-year-bars] { width: 100%; flex: 1; min-height: 100px; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 6px; }
+[data-year-bars] { width: 100%; flex: 0 1 36cqh; min-height: 100px; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 6px; }
 [data-year-bars] span { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; min-width: 0; }
-[data-year-bars] i { width: 100%; background: color-mix(in srgb, var(--year, #fff) 60%, #000); transform-origin: bottom; animation: year-grow 620ms cubic-bezier(0.25, 0.8, 0.25, 1) backwards; }
+[data-year-bars] i { width: 100%; background: color-mix(in srgb, var(--year, #fff) 60%, #000); }
 [data-year-bars] small { height: 16px; margin-top: 8px; padding: 0 3px; background: rgb(0 0 0 / 0.72); font-size: 12px; line-height: 16px; font-weight: 600; color: rgb(255 255 255 / 0.8); white-space: nowrap; }
 [data-year-bars] [data-peak] small { color: var(--year, #fff); }
 [data-year-bars] i[data-peak] { background: var(--year, #fff); }
@@ -1779,11 +1784,11 @@ html:not(#_):not(#_):not(#_) [data-sv-page]:has([data-year-page]) [data-sv-cta]:
 [data-year-page='hours'] [data-year-words] { order: 1; }
 [data-year-page='tips'] [data-year-bars] { flex: 0 0 17cqh; min-height: 0; }
 
-/* The clock: the moon is its face, a sixth of --m above the middle. */
-[data-year-sun] { position: absolute; left: 50%; top: calc(50cqh - 72px - var(--m) * 0.17); width: calc(var(--m) * 0.6); aspect-ratio: 1; transform: translate(-50%, -50%); }
+/* The clock: the moon is its face. Its rays reach past the box, so the box keeps room for them. */
+[data-year-sun] { position: relative; flex: none; align-self: center; width: calc(var(--m) * 0.6); aspect-ratio: 1; margin: calc(var(--m) * 0.18); }
 [data-year-sun] > i { position: absolute; inset: 0; }
 [data-year-sun] > small { position: absolute; left: 50%; translate: -50% -50%; font-size: 12px; line-height: 16px; font-weight: 600; color: rgb(255 255 255 / 0.84); white-space: nowrap; }
-[data-year-sun] > strong { position: absolute; left: 50%; top: 50%; margin: 0; translate: -50% -50%; max-width: none; font-size: max(72px, calc(var(--m) * 0.82 / var(--len))); }
+[data-year-sun] > strong { position: absolute; left: 50%; top: 50%; margin: 0; translate: -50% -50%; max-width: none; font-size: calc(var(--m) * 0.86 / var(--len)); }
 
 [data-year-days] { display: flex; flex-wrap: wrap; gap: 9px 10px; }
 [data-year-days] i { width: 18px; height: 16px; background: var(--year, #fff); animation: year-pop 360ms cubic-bezier(0.25, 0.8, 0.25, 1) backwards; }
@@ -1794,8 +1799,11 @@ html:not(#_):not(#_):not(#_) [data-sv-page]:has([data-year-page]) [data-sv-cta]:
 /* A face as the page. */
 [data-year-hero] { position: absolute; z-index: -1; left: 0; right: 0; top: -72px; width: 100%; height: 66cqh; object-fit: cover; background: #111; }
 [data-year-name] { max-width: 100%; margin-bottom: -10px; font-size: clamp(28px, calc(148cqw / var(--len)), min(15cqw, 9cqh)); line-height: 1.15; font-weight: 800; letter-spacing: -0.05em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* On a phone these start with their title, then the faces, then the names. */
+[data-year-page]:is([data-year-page='people'], [data-year-page='friends']) [data-year-words] { order: -2; }
+:is([data-year-lead], [data-year-duo]) { order: -1; }
 [data-year-lead] { flex: 0 1 auto; min-height: 0; width: 100%; aspect-ratio: 1; object-fit: cover; background: #111; }
-[data-year-first] { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; width: 100%; animation: year-rise 520ms cubic-bezier(0.25, 0.8, 0.25, 1) backwards; }
+[data-year-first] { display: flex; align-items: baseline; gap: 14px; width: 100%; animation: year-rise 520ms cubic-bezier(0.25, 0.8, 0.25, 1) backwards; }
 [data-year-first] strong { min-width: 0; font-size: clamp(22px, calc(112cqw / var(--len)), min(11cqw, 7cqh)); line-height: 1.15; font-weight: 800; letter-spacing: -0.05em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 [data-year-first] b { flex: none; display: inline-flex; align-items: center; gap: 6px; font-size: 20px; font-weight: 700; color: var(--year, #fff); }
 [data-year-tiles] { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 12px; width: 100%; }
@@ -1805,26 +1813,27 @@ html:not(#_):not(#_):not(#_) [data-sv-page]:has([data-year-page]) [data-sv-cta]:
 [data-year-tiles] small { font-size: 12px; line-height: 16px; font-weight: 500; color: rgb(255 255 255 / 0.84); }
 
 /* The host sits where the rings start. */
-[data-year-core] { position: absolute; left: 50%; top: calc(50cqh - 72px - var(--m) * 0.19); transform: translate(-50%, -50%); }
+[data-year-core] { align-self: center; margin-bottom: calc(var(--m) * 0.14); animation: year-beat 1.5s ease-in-out infinite; }
 [data-year-core] > * { display: block; width: calc(var(--m) * 0.34); height: calc(var(--m) * 0.34); border-radius: 20%; object-fit: cover; background: #1c1c20; box-shadow: 0 0 0 3px var(--year, #fff), 0 0 0 9px #000; animation: year-pop 620ms cubic-bezier(0.25, 0.8, 0.25, 1) backwards; }
 
-[data-year-duo] { position: relative; flex: 1; min-height: 0; width: 100%; }
-[data-year-duo] > * { position: absolute; width: min(56cqw, 29cqh); height: min(56cqw, 29cqh); object-fit: cover; background: #111; }
-[data-year-duo] > :first-child { left: 0; top: 4%; }
-[data-year-duo] > :last-child { right: 0; bottom: 4%; }
+/* Two friends, one a little over the other. */
+[data-year-duo] { display: flex; flex: none; align-self: center; margin: 10px 0 4px; }
+[data-year-duo] > * { width: min(50cqw, 32cqh); height: min(50cqw, 32cqh); object-fit: cover; background: #111; animation: year-meet 760ms cubic-bezier(0.3, 1.4, 0.5, 1) backwards; }
+[data-year-duo] > :first-child { --from: -60cqw; margin-right: calc(min(50cqw, 32cqh) * -0.14); }
+[data-year-duo] > :last-child { --from: 60cqw; margin-top: calc(min(50cqw, 32cqh) * 0.12); }
 
-[data-year-race] { display: flex; flex-direction: column; justify-content: center; gap: 18px; flex: 1; width: 100%; min-height: 0; }
-[data-year-race] > div { flex: 1; min-height: 0; max-height: 150px; display: flex; flex-direction: column; }
-[data-year-race] > div > i { display: flex; justify-content: flex-end; flex: 1; min-height: 0; container-type: size; background: color-mix(in srgb, var(--year, #fff) 60%, #000); transform-origin: left; animation: year-widen 720ms cubic-bezier(0.25, 0.8, 0.25, 1) backwards; }
+[data-year-race] { display: flex; flex-direction: column; gap: 14px; flex: 0 1 auto; width: 100%; min-height: 0; }
+[data-year-race] > div { flex: 0 1 118px; min-height: 0; display: flex; flex-direction: column; }
+[data-year-race] > div > i { display: flex; justify-content: flex-end; flex: 1; min-height: 0; container-type: size; background: color-mix(in srgb, var(--year, #fff) 60%, #000); animation: year-widen 900ms cubic-bezier(0.25, 0.8, 0.25, 1) backwards; }
 [data-year-race] > div > i > * { height: 100cqh; width: 100cqh; object-fit: cover; background: #1c1c20; }
-[data-year-race] p { display: flex; justify-content: space-between; gap: 12px; margin-top: 4px; padding: 2px 0; background: rgb(0 0 0 / 0.72); }
+[data-year-race] p { display: flex; align-self: flex-start; max-width: 100%; gap: 14px; margin-top: 4px; padding: 2px 0; background: rgb(0 0 0 / 0.72); }
 [data-year-race] b { min-width: 0; font-size: 15px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 [data-year-race] span { display: inline-flex; align-items: center; gap: 6px; font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; }
 [data-year-page]:is([data-year-page='likers'], [data-year-page='friends'], [data-year-page='people']) [data-sv-activity-body] { padding-top: 16px; }
 
 [data-year-shown] > [data-year-whole] { order: -1; }
-[data-year-whole] { flex: 0 1 auto; min-height: 0; max-width: 100%; max-height: 58%; object-fit: contain; align-self: center; margin: auto 0; box-shadow: 0 0 0 1px rgb(255 255 255 / 0.2), 0 0 0 10px #000; animation: year-pop 620ms cubic-bezier(0.25, 0.8, 0.25, 1) backwards; }
-[data-year-counts] { display: flex; justify-content: space-between; width: 100%; font-size: 17px; font-weight: 700; }
+[data-year-whole] { flex: 0 1 auto; min-height: 0; max-width: 100%; max-height: 58%; object-fit: contain; align-self: center; margin: 0 0 10px; box-shadow: 0 0 0 1px rgb(255 255 255 / 0.2), 0 0 0 10px #000; animation: year-pop 620ms cubic-bezier(0.25, 0.8, 0.25, 1) backwards, year-sway 7s 620ms ease-in-out infinite alternate; }
+[data-year-counts] { display: flex; gap: 26px; width: 100%; font-size: 17px; font-weight: 700; }
 [data-year-counts] span { display: inline-flex; align-items: center; gap: 6px; }
 
 [data-year-rows] { width: 100%; padding: 0 12px; background: rgb(0 0 0 / 0.78); }
@@ -1837,10 +1846,11 @@ html:not(#_):not(#_):not(#_) [data-sv-page]:has([data-year-page]) [data-sv-cta]:
 [data-year-rows] span { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 600; color: rgb(255 255 255 / 0.85); font-variant-numeric: tabular-nums; }
 [data-year-rows][data-plain] > div { min-height: 46px; }
 
-/* The badge stands on the lit floor. */
-[data-year-badge] { position: absolute; left: 50%; top: calc(50cqh - 72px - var(--m) * 0.02); width: calc(var(--m) * 0.62); height: calc(var(--m) * 0.62); object-fit: contain; translate: -50% -94%; animation: year-float 5s ease-in-out infinite alternate; }
+/* The badge stands on the lit floor, turning a little to both sides. */
+[data-year-badge] { flex: none; align-self: center; width: calc(var(--m) * 0.66); height: calc(var(--m) * 0.66); object-fit: contain; animation: year-pop 620ms cubic-bezier(0.25, 0.8, 0.25, 1) backwards, year-turn 4.5s 620ms ease-in-out infinite alternate; }
+[data-year-ring] { display: block; flex: none; align-self: center; width: calc(var(--m) * 0.8); height: calc(var(--m) * 0.78); }
 [data-year-steps] { display: flex; justify-content: center; gap: 8px; width: 100%; }
-[data-year-steps] span { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; }
+[data-year-steps] span { flex: 0 1 84px; min-width: 0; display: flex; flex-direction: column; align-items: center; }
 [data-year-steps] img { width: 44px; height: 44px; object-fit: contain; margin-bottom: 6px; }
 [data-year-steps] b { max-width: 100%; font-size: 12px; font-weight: 700; text-align: center; }
 [data-year-steps] small { font-size: 12px; font-weight: 500; color: rgb(255 255 255 / 0.84); }
@@ -1873,78 +1883,104 @@ html:not(#_):not(#_):not(#_) [data-sv-page]:has([data-year-page]) [data-sv-cta]:
   [data-story-viewer][data-docked='true'] [data-sv-page]:has([data-year-page]) [data-sv-head] > button[data-sv-icon]:last-child { display: grid; }
   [data-story-viewer]:has([data-year-page]) [data-sv-nav] { display: none; }
 }
-/* Wider than tall: the words stand at the left, the rest at the right. */
+/* Wider than tall: one group in the middle of the window. With something to show, words and that stand side by side. */
 @media (min-width: 768px) and (orientation: landscape) {
   [data-sv-page]:has([data-year-page]) :is([data-sv-timing], [data-sv-head]) { left: 40px; right: 40px; }
-  [data-sv-page]:has([data-year-page]) [data-sv-reply] { position: absolute; left: auto; right: 40px; bottom: 40px; width: max-content; min-width: 240px; padding: 0; white-space: nowrap; }
+  [data-sv-page]:has([data-year-page]) [data-sv-reply] { position: absolute; grid-area: auto; margin: 0; left: var(--seat-x); top: var(--seat-y); right: auto; bottom: auto; width: var(--seat-w); padding: 0; white-space: nowrap; justify-content: center; }
   [data-sv-page]:has([data-year-page]) [data-sv-cta] { padding: 0 20px; }
-  [data-year-page] [data-sv-activity-body] { inset: 72px 0 40px; padding: 0 40px; flex-direction: row; align-items: flex-end; justify-content: space-between; gap: 48px; }
-  [data-year-said], [data-year-shown] { display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-end; gap: 24px; height: 100%; min-width: 0; flex: 1 1 0; }
-  [data-year-shown] { justify-content: center; padding-bottom: 76px; }
-  [data-year-words] { max-width: 760px; }
-  [data-year-words] > b { font-size: 34px; line-height: 42px; }
-  [data-year-words] > span { font-size: 17px; line-height: 26px; }
-  [data-year-big] { font-size: clamp(72px, calc(110cqw / var(--len)), min(32cqw, 46cqh)); }
-  [data-shown] [data-year-big] { font-size: clamp(64px, calc(74cqw / var(--len)), min(24cqw, 40cqh)); }
-  [data-year-digits] { display: flex; font-size: min(42cqw, 74cqh); white-space: nowrap; }
-  [data-year-page='card'] [data-year-digits] { font-size: min(20.5cqw, 50cqh); }
+  [data-year-seat] { display: block; flex: none; width: 320px; max-width: 100%; height: 44px; margin-top: 8px; }
+  [data-year-page] [data-sv-activity-body], [data-year-page]:is([data-year-page='likers'], [data-year-page='friends'], [data-year-page='people']) [data-sv-activity-body] { inset: 72px 0 32px; padding: 0 40px; flex-direction: row; align-items: center; justify-content: center; gap: min(72px, 5cqw); }
+  [data-year-said], [data-year-shown] { display: flex; flex-direction: column; gap: 22px; min-width: 0; max-height: 100%; }
+  [data-year-said] { align-items: center; text-align: center; }
+  [data-year-said] [data-year-words] { align-items: center; max-width: 760px; }
+  [data-year-said] :is([data-year-big], [data-year-totals], [data-year-counts], [data-year-days], [data-year-pair]) { align-items: center; justify-content: center; width: auto; margin-left: 0; }
+  [data-year-said] [data-year-pair] { align-items: baseline; }
+  [data-year-said] [data-year-totals] p { align-items: center; margin: 0 10px; }
+  [data-shown] [data-year-said] { flex: 0 1 auto; align-items: flex-start; text-align: start; }
+  [data-shown] [data-year-said] [data-year-words] { align-items: flex-start; width: max-content; max-width: min(420px, 38cqw); }
+  [data-shown] [data-year-said] :is([data-year-big], [data-year-totals], [data-year-counts]) { align-items: flex-start; justify-content: flex-start; }
+  [data-shown] [data-year-said] [data-year-totals] p { align-items: flex-start; margin: 0 20px 0 0; }
+  [data-year-shown] { flex: 0 1 auto; align-items: flex-start; justify-content: center; }
+  [data-year-words] > b { font-size: 36px; line-height: 44px; }
+  [data-year-words] > span { font-size: 18px; line-height: 27px; }
+  [data-year-big] { font-size: clamp(72px, calc(112cqw / var(--len)), min(30cqw, 42cqh)); }
+  [data-shown] [data-year-big] { font-size: clamp(64px, calc(68cqw / var(--len)), min(20cqw, 34cqh)); }
+  [data-year-digits] { display: flex; font-size: min(40cqw, 64cqh); white-space: nowrap; }
+  [data-year-page='card'] [data-year-digits] { margin: 0; font-size: min(20cqw, 48cqh); }
+  /* Faces stand first, so the names start right beside them. */
+  [data-year-page]:is([data-year-page='people'], [data-year-page='friends'], [data-year-page='fan']) [data-sv-activity-body] { flex-direction: row-reverse; gap: min(56px, 4cqw); }
   [data-year-page='hours'] :is([data-year-big], [data-year-words]) { order: 0; margin-top: 0; }
-  [data-year-page='hours'] [data-year-big] { margin: 0 0 auto; padding-top: 6cqh; }
-  [data-year-page='hours'] [data-year-shown] { padding-top: 10cqh; }
-  [data-year-bars] { flex: 1; gap: 14px; }
+  [data-year-bars] { flex: none; width: min(560px, 44cqw); height: 50cqh; gap: 12px; }
   [data-year-bars] small { font-size: 14px; }
-  [data-year-page='tips'] [data-year-bars] { flex: 0 1 40cqh; }
+  [data-year-page='tips'] [data-year-bars] { flex: none; height: 44cqh; }
+  [data-year-page]:is([data-year-page='clock'], [data-year-page='stayed'], [data-year-page='badge'], [data-year-page='kind']) { --m: min(100cqw, 62cqh); }
+  [data-year-sun] { margin: calc(var(--m) * 0.17) 0 calc(var(--m) * 0.15); }
   [data-year-sun] > small { font-size: 14px; }
-  [data-year-days] { max-width: 760px; }
+  [data-year-page]:is([data-year-page='stayed'], [data-year-page='badge'], [data-year-page='kind']) [data-year-big] { font-size: clamp(56px, calc(90cqw / var(--len)), 21cqh); }
+  [data-year-page='kind'] [data-year-big] { flex-direction: row; gap: 0.24em; }
+  [data-year-page='badge'] { --m: 52cqh !important; }
+  [data-year-core] { margin-bottom: calc(var(--m) * 0.08); }
+  [data-year-days] { max-width: min(1090px, 86cqw); }
   [data-year-days] i { width: 24px; height: 21px; }
-  [data-year-hero] { left: 38%; right: 0; top: -72px; width: 62%; height: 100cqh; }
-  [data-year-page='fan'] [data-year-said] { max-width: 34%; }
-  [data-year-name] { font-size: clamp(28px, calc(50cqw / var(--len)), 84px); }
-  [data-year-lead] { width: auto; height: min(52cqh, 40cqw); }
-  [data-year-first] strong { font-size: clamp(28px, calc(50cqw / var(--len)), 56px); }
+  [data-year-hero] { position: static; flex: none; width: min(64cqh, 42cqw); height: min(64cqh, 42cqw); }
+  [data-year-name] { max-width: 42cqw; font-size: clamp(28px, calc(58cqw / var(--len)), 92px); }
+  [data-year-lead] { width: min(58cqh, 40cqw); height: min(58cqh, 40cqw); }
+  [data-year-first] { gap: 18px; }
+  [data-year-first] strong { font-size: clamp(28px, calc(50cqw / var(--len)), 52px); }
   [data-year-first] b { font-size: 26px; }
-  [data-year-tiles] { max-width: 440px; }
-  [data-year-duo] > * { width: min(28cqw, 38cqh); height: min(28cqw, 38cqh); }
-  [data-year-race] > div { max-height: 170px; }
+  [data-year-tiles] { grid-template-columns: repeat(var(--n), 92px); width: auto; }
+  [data-year-duo] > * { width: min(25cqw, 42cqh); height: min(25cqw, 42cqh); }
+  [data-year-duo] > :first-child { margin-right: calc(min(25cqw, 42cqh) * -0.14); }
+  [data-year-duo] > :last-child { margin-top: calc(min(25cqw, 42cqh) * 0.12); }
+  [data-year-page]:is([data-year-page='likers'], #_) [data-sv-activity-body] { flex-direction: column; gap: 24px; }
+  [data-year-page='likers'] [data-year-said] [data-year-words] { max-width: 100%; }
+  [data-year-page='likers'] :is([data-year-said], [data-year-shown]) { width: min(680px, 56cqw); min-height: 0; }
+  [data-year-page='likers'] [data-year-said] { flex: none; }
+  [data-year-race] > div { flex-basis: 132px; }
   [data-year-race] :is(b, span) { font-size: 18px; }
-  [data-year-whole] { max-height: 100%; }
-  [data-year-counts] { justify-content: flex-start; gap: 32px; font-size: 20px; }
-  [data-year-rows] { padding: 6px 20px; }
+  [data-year-shown] > [data-year-whole] { flex: none; width: auto; max-width: min(620px, 46cqw); max-height: 68cqh; margin: 0; }
+  [data-year-counts] { gap: 32px; font-size: 20px; }
+  [data-year-rows] { width: min(560px, 44cqw); padding: 6px 20px; }
+  [data-year-page='friends'] [data-year-rows] { width: min(360px, 34cqw); }
   [data-year-rows] b { font-size: 17px; }
-  [data-year-badge] { top: calc(50cqh - 72px + var(--m) * 0.16); }
-  [data-year-page='badge'] [data-year-shown] { justify-content: flex-end; }
-  [data-year-games] { max-width: 520px; align-self: flex-end; }
-  [data-year-games] img { max-height: 26cqh; }
+  [data-year-steps] span { flex: none; width: 96px; }
+  [data-year-games] { width: min(520px, 42cqw); }
+  [data-year-games] img { max-height: 30cqh; }
   [data-year-totals] { gap: 24px; }
-  [data-year-totals] b { font-size: 34px; line-height: 44px; }
-  [data-year-totals] small { font-size: 14px; line-height: 20px; }
-  [data-year-page='card'] [data-year-said] { flex: 1.5 1 0; }
-  [data-year-page='card'] [data-year-digits] { align-self: flex-start; }
-  [data-year-page='card'] [data-year-shown] { gap: 32px; flex: 0 1 460px; height: auto; align-self: center; padding: 32px; background: rgb(0 0 0 / 0.84); }
+  [data-year-totals] b { font-size: 34px; line-height: 42px; }
+  [data-year-totals] small { font-size: 15px; line-height: 20px; }
+  [data-year-page='card'] [data-year-shown] { gap: 28px; flex: none; width: min(460px, 42cqw); padding: 32px; background: rgb(0 0 0 / 0.84); }
+  [data-year-page='card'] [data-year-seat] { width: 100%; margin: 0; }
   [data-year-card-who] b { font-size: 34px; }
   [data-year-card-who] > :first-child { width: 72px; height: 72px; }
   [data-year-qr] { width: 112px; height: 112px; }
   [data-year-invite] b { font-size: 20px; }
   [data-year-invite] small { font-size: 16px; }
 }
+/* A phone on its side. */
 @media (min-width: 768px) and (orientation: landscape) and (max-height: 520px) {
-  [data-year-said], [data-year-shown] { gap: 10px; }
-  [data-year-shown] { padding-bottom: 60px; }
+  [data-year-page] [data-sv-activity-body], [data-year-page]:is([data-year-page='likers'], [data-year-page='friends'], [data-year-page='people']) [data-sv-activity-body] { inset: 56px 0 12px; }
+  [data-year-said], [data-year-shown] { gap: 8px; }
+  [data-year-seat] { margin-top: 2px; }
   [data-year-words] > b { font-size: 20px; line-height: 26px; }
   [data-year-words] > span { font-size: 13px; line-height: 18px; }
   [data-year-totals] b { font-size: 20px; line-height: 26px; }
-  [data-year-page='card'] [data-year-shown] { gap: 14px; padding: 12px 16px; flex-basis: 340px; align-self: flex-start; }
-  [data-year-page='card'] [data-year-digits] { font-size: 17cqw; }
-  [data-year-card-who] > :first-child { width: 48px; height: 48px; }
+  [data-year-totals] small { font-size: 12px; line-height: 16px; }
+  [data-year-page]:is([data-year-page='clock'], [data-year-page='stayed'], [data-year-page='badge'], [data-year-page='kind']) { --m: 44cqh !important; }
+  [data-year-sun] { margin: calc(var(--m) * 0.1) 0; }
+  [data-year-page='card'] [data-year-shown] { gap: 12px; padding: 12px 16px; width: 340px; }
+  [data-year-card-who] > :first-child { width: 44px; height: 44px; }
   [data-year-card-who] b { font-size: 22px; }
-  [data-year-tiles], [data-year-rows], [data-year-steps], [data-year-invite] { display: none; }
+  [data-year-tiles], [data-year-rows]:not([data-plain]), [data-year-steps], [data-year-invite] { display: none; }
 }
 
 @keyframes year-rise { from { opacity: 0; translate: 0 18px; } }
 @keyframes year-pop { from { opacity: 0; scale: 0.9; } }
-@keyframes year-grow { from { scale: 1 0; } }
-@keyframes year-widen { from { scale: 0 1; } }
-@keyframes year-float { from { transform: translateY(5px); } to { transform: translateY(-7px); } }
+@keyframes year-widen { from { width: 64px; } }
+@keyframes year-meet { from { translate: var(--from) 0; } }
+@keyframes year-beat { 0%, 100% { scale: 1; } 12% { scale: 1.07; } 24% { scale: 1; } 36% { scale: 1.04; } 50% { scale: 1; } }
+@keyframes year-turn { from { transform: perspective(700px) translateY(5px) rotateY(-24deg); } to { transform: perspective(700px) translateY(-9px) rotateY(24deg); } }
+@keyframes year-sway { from { transform: perspective(900px) rotateY(-5deg) rotateX(2deg); } to { transform: perspective(900px) rotateY(5deg) translateY(-6px); } }
 @media (max-height: 700px) { [data-year-page] [data-sv-activity-body] { gap: 12px; } [data-year-rows] > div { min-height: 48px; } }
 @media (prefers-reduced-motion: reduce) { [data-year-page] * { animation: none !important; } }
 
