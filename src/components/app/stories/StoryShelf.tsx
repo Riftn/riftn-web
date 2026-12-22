@@ -170,6 +170,7 @@ function VisibleStoryShelf({ dismissed, todayHidden, showCreateAboveActivity }: 
     kind: 'story',
     ids: entry.items.map(item => `story:${item.id}`),
     open: () => openEntry(entry, element),
+    add: entry.own ? addMoment : undefined,
     creator: entry.own ? undefined : { address: entry.author.address, name: nameOf(entry.author) },
   });
 
@@ -415,8 +416,8 @@ function FaceTag({ kind }: { kind: ActivityKind }) {
   return <span data-st-face-tag data-st-tag={isSoftTag(kind) ? 'soft' : 'solid'} aria-hidden="true">{tagWord(kind, t)}</span>;
 }
 
-/** Scheduled Stages and Lives count down; everything else says its detail. */
-const countdownOf = (row: Extra) => (row.kind.startsWith('scheduled') ? row.at : undefined);
+/** Scheduled Stages, Lives and events count down; everything else says its detail. */
+const countdownOf = (row: Extra) => (row.kind === 'event' || row.kind.startsWith('scheduled') ? row.at : undefined);
 
 function ShelfAvatar({ src }: { src?: string | null }) {
   const [brokenSrc, setBrokenSrc] = useState<string | null>(null);

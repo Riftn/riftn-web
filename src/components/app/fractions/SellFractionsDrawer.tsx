@@ -18,7 +18,6 @@ import { useTranslation } from 'react-i18next';
 import { DhbCoin } from '@/components/app/DhbAmount';
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from '@/components/ui/drawer';
 import { Button } from '@/components/ui/button';
-import { Slider } from '@/components/ui/slider';
 import { Loader2, Tag, AlertTriangle, Gavel, Send } from 'lucide-react';
 import Gift from '@/components/ui/cut-icons/gifts';
 import { cn } from '@/lib/utils';
@@ -31,6 +30,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import dehubCoin from '@/assets/dehub-coin.png';
 import { WholeSaleForm } from './WholeSaleDrawer';
 import { SendFractionsDrawer } from './SendFractionsDrawer';
+import { FractionQuantityPicker } from './FractionQuantityPicker';
 
 interface SellFractionsDrawerProps {
   tokenId: string;
@@ -160,46 +160,15 @@ export function SellFractionsDrawer({
             <>
               {/* Quantity */}
               {!whole && (
-              <div className="space-y-3">
-                <div className="flex items-baseline justify-between">
-                  <label className="text-sm text-white/60">{t('fractions.howMany')}</label>
-                  <span className="text-xs text-white/40">
+                <FractionQuantityPicker
+                  value={quantity}
+                  max={sellable}
+                  onChange={setQuantity}
+                  note={<>
                     {t('fractions.availableCount', { count: sellable })}
                     {alreadyListed > 0 && t('fractions.alsoAlreadyListed', { count: alreadyListed })}
-                  </span>
-                </div>
-                <div className="flex items-center gap-3">
-                  <Slider
-                    value={[quantity]}
-                    min={1}
-                    max={sellable}
-                    step={1}
-                    onValueChange={([v]) => setQuantity(v)}
-                    className="flex-1"
-                  />
-                  <input
-                    type="number"
-                    min={1}
-                    max={sellable}
-                    value={quantity || ''}
-                    onChange={(e) =>
-                      setQuantity(Math.min(sellable, Math.max(0, parseInt(e.target.value) || 0)))
-                    }
-                    className="w-20 bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-white text-center outline-none focus:border-white/30 [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none"
-                  />
-                </div>
-                <div className="flex gap-2">
-                  {[0.25, 0.5, 1].map((f) => (
-                    <button
-                      key={f}
-                      onClick={() => setQuantity(Math.max(1, Math.floor(sellable * f)))}
-                      className="flex-1 text-xs py-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-white/60 hover:text-white border border-white/10 transition-colors"
-                    >
-                      {f === 1 ? t('fractions.all') : `${f * 100}%`}
-                    </button>
-                  ))}
-                </div>
-              </div>
+                  </>}
+                />
               )}
 
               {/* Sell, give away, or sell the whole post */}

@@ -28,15 +28,17 @@
 import type { WhipSession } from '@/lib/livepeer/whip';
 import { createLogger } from '@/lib/logger';
 import { startFrameClock } from './frame-clock';
+import { coverSource, outputSize } from './frame-fit';
+import { openProgramMixer, type ProgramMixer } from './program-mixer';
 import { openCanvasOutput, openFrameSource, type CanvasOutput, type FrameSource } from '@/lib/livepeer/track-frames';
+
+export { outputSize } from './frame-fit';
 
 const logger = createLogger('ProgramOutput');
 
 const FRAME_RATE = 30;
-/** 1080p is the ceiling the ingest is tuned for; larger captures are scaled down. */
-const MAX_LONG_SIDE = 1920;
-const DEFAULT_SIZE = { width: 1280, height: 720 };
 const CARD_FADE_MS = 400;
+const FIRST_PICTURE_MS = 1000;
 
 /** A rectangle as fractions of the frame, so it survives a resolution change. */
 export interface FrameRect {
@@ -98,16 +100,6 @@ export interface ProgramOutput {
   stop: () => Promise<void>;
 }
 
-/** Even dimensions, long side capped — H.264 needs the former, the ingest the latter. */
-export function outputSize(width: number, height: number): { width: number; height: number } {
-  if (!width || !height) return { ...DEFAULT_SIZE };
-  const scale = Math.min(1, MAX_LONG_SIDE / Math.max(width, height));
-  return {
-    width: Math.max(2, Math.round((width * scale) / 2) * 2),
-    height: Math.max(2, Math.round((height * scale) / 2) * 2),
-  };
-}
-
 /** 0→1 over the fade, eased; 1 once it is done. */
 export function fadeProgress(startedAt: number, now: number, duration = CARD_FADE_MS): number {
   if (duration <= 0) return 1;
@@ -143,17 +135,15 @@ function mediaSize(el: CanvasImageSource): { w: number; h: number } {
 function drawCover(ctx: CanvasRenderingContext2D, el: CanvasImageSource, x: number, y: number, w: number, h: number, mirror = false) {
   const { w: vw, h: vh } = mediaSize(el);
   if (!vw || !vh) return false;
-  const scale = Math.max(w / vw, h / vh);
-  const sw = w / scale;
-  const sh = h / scale;
+  const { sx, sy, sw, sh } = coverSource(vw, vh, w, h);
   if (mirror) {
     ctx.save();
     ctx.translate(x + w, y);
     ctx.scale(-1, 1);
-    ctx.drawImage(el, (vw - sw) / 2, (vh - sh) / 2, sw, sh, 0, 0, w, h);
+    ctx.drawImage(el, sx, sy, sw, sh, 0, 0, w, h);
     ctx.restore();
   } else {
-    ctx.drawImage(el, (vw - sw) / 2, (vh - sh) / 2, sw, sh, x, y, w, h);
+    ctx.drawImage(el, sx, sy, sw, sh, x, y, w, h);
   }
   return true;
 }
@@ -191,12 +181,20 @@ export function createProgramOutput(): ProgramOutput {
   let baseTrack: MediaStreamTrack | null = null;
   // Read frame by frame where possible, so a hidden tab keeps feeding it.
   let baseIn: FrameSource | null = null;
+  let baseOpenedAt = 0;
 
   let card: ProgramCard | null = null;
   let cardChangedAt = 0;
   let previousCard: ProgramCard | null = null;
   let sources: ProgramSource[] = [];
   let painter: ProgramPainter | null = null;
+
+  // Where the browser allows, the picture is mixed in a worker and this page
+  // only paints the layer over it. A creator sharing a game leaves this page
+  // busy or hidden, and when it drew the whole picture viewers got 1 to 5
+  // frames a second.
+  let mixer: ProgramMixer | null = null;
+  let mixerFailed = false;
 
   let canvas: HTMLCanvasElement | null = null;
   let ctx: CanvasRenderingContext2D | null = null;
@@ -221,8 +219,16 @@ export function createProgramOutput(): ProgramOutput {
   const setBase = (track: MediaStreamTrack | null) => {
     if (track === baseTrack) return;
     baseTrack = track;
+    openBase();
+  };
+
+  /** Points whichever pipeline is running at the current base. */
+  const openBase = () => {
     baseIn?.stop();
-    baseIn = track ? openFrameSource(track) : null;
+    baseIn = null;
+    if (mixer) mixer.setBase(baseTrack);
+    else if (canvas && baseTrack) baseIn = openFrameSource(baseTrack);
+    baseOpenedAt = performance.now();
   };
 
   const size = () => {
@@ -233,8 +239,7 @@ export function createProgramOutput(): ProgramOutput {
     return outputSize(w, h);
   };
 
-  const drawCard = (c: ProgramCard, width: number, height: number, now: number) => {
-    if (!ctx) return;
+  const drawCard = (ctx: CanvasRenderingContext2D, c: ProgramCard, width: number, height: number, now: number) => {
     ctx.fillStyle = c.background || '#0b0b0f';
     ctx.fillRect(0, 0, width, height);
     if (c.image) {
@@ -261,7 +266,7 @@ export function createProgramOutput(): ProgramOutput {
       ctx.font = `600 ${subSize}px system-ui, -apple-system, "Segoe UI", sans-serif`;
       ctx.fillStyle = 'rgba(255,255,255,0.85)';
       lines.forEach((line, i) => {
-        ctx!.fillText(line, width / 2, height / 2 + titleSize * 0.55 + i * subSize * 1.4, width * 0.9);
+        ctx.fillText(line, width / 2, height / 2 + titleSize * 0.55 + i * subSize * 1.4, width * 0.9);
       });
     }
     ctx.shadowBlur = 0;
@@ -269,13 +274,8 @@ export function createProgramOutput(): ProgramOutput {
     void now;
   };
 
-  const drawFrame = () => {
-    if (!canvas || !ctx) return;
-    const { width, height } = size();
-    if (canvas.width !== width || canvas.height !== height) {
-      canvas.width = width;
-      canvas.height = height;
-    }
+  /** Everything over the live picture. `drawBase` is null when the mixer draws that. */
+  const drawStudio = (ctx: CanvasRenderingContext2D, width: number, height: number, drawBase: (() => void) | null) => {
     const now = performance.now();
 
     // The card fades in over the picture and back out of it.
@@ -285,11 +285,7 @@ export function createProgramOutput(): ProgramOutput {
     if (!card && previousCard && fade >= 1) previousCard = null;
 
     if (cardAlpha < 1) {
-      const baseImage = baseIn?.image();
-      if (!baseImage || !drawCover(ctx, baseImage, 0, 0, width, height)) {
-        ctx.fillStyle = '#000';
-        ctx.fillRect(0, 0, width, height);
-      }
+      drawBase?.();
       for (const source of sources) {
         const r = pixelRect(source.rect, width, height);
         const el = source.element;
@@ -305,7 +301,7 @@ export function createProgramOutput(): ProgramOutput {
     if (shown && cardAlpha > 0) {
       ctx.save();
       ctx.globalAlpha = cardAlpha;
-      drawCard(shown, width, height, now);
+      drawCard(ctx, shown, width, height, now);
       ctx.restore();
     }
     if (painter) {
@@ -317,17 +313,77 @@ export function createProgramOutput(): ProgramOutput {
         painter = null;
       }
     }
+  };
+
+  const drawFrame = () => {
+    if (!canvas || !ctx) return;
+    // A picture that is just starting gets a moment before black goes out.
+    if (baseIn && !baseIn.image() && performance.now() - baseOpenedAt < FIRST_PICTURE_MS) return;
+    const { width, height } = size();
+    if (canvas.width !== width || canvas.height !== height) {
+      canvas.width = width;
+      canvas.height = height;
+    }
+    const target = ctx;
+    drawStudio(target, width, height, () => {
+      const baseImage = baseIn?.image();
+      if (!baseImage || !drawCover(target, baseImage, 0, 0, width, height)) {
+        target.fillStyle = '#000';
+        target.fillRect(0, 0, width, height);
+      }
+    });
     output?.push();
   };
 
+  const drawLayer = () => {
+    if (!mixer || mixer.busy()) return;
+    mixer.paintLayer((layer, width, height) =>
+      // The painters draw with calls both kinds of context share.
+      drawStudio(layer as unknown as CanvasRenderingContext2D, width, height, null),
+    );
+  };
+
+  /** Starts the worker mix. False where it cannot run, and the canvas takes over. */
+  const openMixer = (): boolean => {
+    if (mixerFailed) return false;
+    const settings = baseTrack?.getSettings?.() ?? {};
+    mixer = openProgramMixer(FRAME_RATE, outputSize(settings.width ?? 0, settings.height ?? 0), () => {
+      logger.warn('Studio mixer stopped; drawing on the page instead');
+      mixerFailed = true;
+      void serial(async () => {
+        // The sender holds a dead track, so the canvas has to go on it afresh.
+        retireCanvas();
+        if (onSender !== 'canvas') return;
+        onSender = 'base';
+        listeners.forEach((l) => l(false));
+      }).then(sync);
+    });
+    if (!mixer) return false;
+    try {
+      openBase();
+    } catch (error) {
+      logger.warn('Studio mixer could not read the picture', error);
+      mixerFailed = true;
+      retireCanvas();
+      return false;
+    }
+    canvasTrack = mixer.track;
+    canvasStream = new MediaStream([mixer.track]);
+    drawLayer();
+    stopClock = startFrameClock(FRAME_RATE, drawLayer);
+    logger.info('Program output started', { ...mixer.size(), mixer: true });
+    return true;
+  };
+
   const ensureCanvas = () => {
-    if (canvas) return;
+    if (canvas || mixer || openMixer()) return;
     canvas = document.createElement('canvas');
     const { width, height } = size();
     canvas.width = width;
     canvas.height = height;
     ctx = canvas.getContext('2d', { alpha: false });
     if (!ctx) throw new Error('Canvas 2D is unavailable, so the studio cannot be composited.');
+    openBase();
     // Frames are pushed after each draw rather than captured off the page,
     // so the output keeps its rate while the creator is on another tab.
     output = openCanvasOutput(canvas, FRAME_RATE);
@@ -341,6 +397,10 @@ export function createProgramOutput(): ProgramOutput {
   const retireCanvas = () => {
     stopClock?.();
     stopClock = null;
+    mixer?.stop();
+    mixer = null;
+    baseIn?.stop();
+    baseIn = null;
     output?.stop();
     output = null;
     canvasTrack = null;
@@ -410,7 +470,7 @@ export function createProgramOutput(): ProgramOutput {
       painter = next;
       void sync();
     },
-    isActive: () => onSender === 'canvas' || Boolean(canvas),
+    isActive: () => onSender === 'canvas' || Boolean(canvas || mixer),
     preview: () => canvasStream,
     base: () => baseTrack,
     onActiveChange: (listener) => {
@@ -424,8 +484,6 @@ export function createProgramOutput(): ProgramOutput {
       painter = null;
       await sync();
       retireCanvas();
-      baseIn?.stop();
-      baseIn = null;
       baseTrack = null;
     },
   };

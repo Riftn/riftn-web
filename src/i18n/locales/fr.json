@@ -1687,7 +1687,10 @@
     "affOther": "Un paiement de {{name}}",
     "srcFractions": "Fractions",
     "srcOther": "Autres",
-    "fractionsSplit": "ventes {{sales}} · détenues {{held}}",
+    "colPayments": "Paiements",
+    "breakdownTotal": "Total",
+    "viewPost": "Voir la publication",
+    "viewSale": "Voir la vente de fractions",
     "pieLabel": "Répartition des gains par catégorie",
     "srcBounties": "Primes",
     "srcStorage": "Nœud de stockage",
@@ -9900,10 +9903,12 @@
         "low": "Léger",
         "high": "Fort"
       },
+      "micMusic": "Garder la musique et les basses dans mon micro",
+      "micMusicHint": "Pour jouer ou chanter près de votre micro. Utilisez un casque pour que les spectateurs n’entendent pas deux fois le son partagé.",
       "gateHint": "Coupe votre micro entre les mots pour que le clavier et les ventilateurs restent hors du live.",
       "hearShared": "Entendre l'onglet partagé sur cet ordinateur",
-      "hearSharedHint": "Désactivez cette option pour couper le son de l’onglet sur cet ordinateur tout en le laissant audible pour les spectateurs. Si le partage est en cours, sélectionnez à nouveau le même onglet en activant le partage de son.",
-      "hearSharedFailed": "Sélectionnez un onglet du navigateur avec le partage de son activé pour modifier la lecture locale."
+      "hearSharedLevelHint": "Le curseur du jeu change aussi le volume de l’onglet pour vous. Désactivez cette option pour le couper ici tout en le laissant audible pour les spectateurs.",
+      "gameViewersOnly": "Ce réglage change ce que les spectateurs entendent. Pour vous, utilisez le volume de l’application que vous partagez."
     }
   },
   "liveStudio": {

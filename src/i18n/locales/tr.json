@@ -1687,7 +1687,10 @@
     "affOther": "{{name}} tarafından bir ödeme",
     "srcFractions": "Parçalar",
     "srcOther": "Diğer",
-    "fractionsSplit": "satış {{sales}} · elde {{held}}",
+    "colPayments": "Ödemeler",
+    "breakdownTotal": "Toplam",
+    "viewPost": "Gönderiyi gör",
+    "viewSale": "Parça satışını gör",
     "pieLabel": "Kategoriye göre kazanç payı",
     "srcBounties": "Ödüllü görevler",
     "srcStorage": "Depolama düğümü",
@@ -9899,10 +9902,12 @@
         "low": "Hafif",
         "high": "Güçlü"
       },
+      "micMusic": "Mikrofonumda müziği ve bası koru",
+      "micMusicHint": "Mikrofonun yakınında müzik çalmak veya şarkı söylemek için. İzleyicilerin paylaşılan sesi iki kez duymaması için kulaklık kullan.",
       "gateHint": "Konuşmaların arasında mikrofonunu susturur; klavye ve fan sesi yayına girmez.",
       "hearShared": "Paylaşılan sekmeyi bu bilgisayarda duy",
-      "hearSharedHint": "İzleyiciler sesi duymaya devam ederken bu bilgisayarda sekmenin sesini kapatmak için bu seçeneği kapat. Zaten paylaşım yapıyorsan sekme sesi açıkken aynı sekmeyi tekrar seç.",
-      "hearSharedFailed": "Yerel oynatmayı değiştirmek için sekme sesi açık olan bir tarayıcı sekmesi seç."
+      "hearSharedLevelHint": "Oyun ses ayarı, sekmenin senin için ne kadar yüksek olduğunu da değiştirir. İzleyiciler duymaya devam ederken burada susturmak için bunu kapat.",
+      "gameViewersOnly": "Bu, izleyicilerin duyduğu sesi değiştirir. Kendin için değiştirmek istersen paylaştığın uygulamanın sesini kullan."
     }
   },
   "liveStudio": {

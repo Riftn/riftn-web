@@ -9,7 +9,8 @@
  *
  * - `navigate`    — not on home; the click is just a move.
  * - `scrollToTop` — first click while on home. No network.
- * - `refresh`     — a further click while still on home.
+ * - `refresh`     — a further click while still on home. Scroller has no page to
+ *   return to the top of, so there the first click already refreshes.
  */
 export type HomeNavIntent = 'navigate' | 'scrollToTop' | 'refresh';
 
@@ -23,7 +24,7 @@ export function resolveHomeNavIntent(onHome: boolean): HomeNavIntent {
     armed = false;
     return 'navigate';
   }
-  const intent: HomeNavIntent = armed ? 'refresh' : 'scrollToTop';
+  const intent: HomeNavIntent = armed || document.documentElement.dataset.theme === 'scroller' ? 'refresh' : 'scrollToTop';
   armed = true;
   return intent;
 }

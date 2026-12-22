@@ -868,7 +868,7 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream, ini
       try {
         // From a game, the picker offers this very tab first: the game is
         // what is being streamed, and the sheet tucks away once live.
-        const capture = await requestDisplayCapture(SCREEN_CONSTRAINTS, undefined, { preferCurrentTab: gameDock });
+        const capture = await requestDisplayCapture(SCREEN_CONSTRAINTS, { preferCurrentTab: gameDock });
         pendingScreenRef.current = capture;
       } catch (error) {
         logger.info('Screen picker dismissed', error);

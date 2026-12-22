@@ -16,8 +16,6 @@ import { useTranslation } from 'react-i18next';
 import { useQueryClient } from '@tanstack/react-query';
 import { Loader2 } from 'lucide-react';
 import Send from '@/components/ui/cut-icons/send';
-import Minus from '@/components/ui/cut-icons/minus';
-import Plus from '@/components/ui/cut-icons/add';
 import { toast } from 'sonner';
 import { Drawer, DrawerContent, DrawerDescription, DrawerHeader, DrawerTitle } from '@/components/ui/drawer';
 import { Input } from '@/components/ui/input';
@@ -32,6 +30,7 @@ import { CoAuthorFace } from '@/components/app/cards/CoAuthorByline';
 import { formatCount } from '@/lib/format-count';
 import type { ChainId } from '@/components/app/ChainSelector';
 import { FractionThumb } from './FractionThumb';
+import { FractionQuantityPicker } from './FractionQuantityPicker';
 
 interface SendFractionsDrawerProps {
   tokenId: string;
@@ -230,58 +229,15 @@ export function SendFractionsDrawer({ tokenId, chainId = 8453, post, open, onOpe
           )}
         </div>
 
-        {to && (
-          <div className="flex flex-col gap-2 pt-4">
-            <span className="text-zinc-500 text-xs font-medium uppercase tracking-wide px-1">{t('fractions.giftHowMany', 'How many')}</span>
-            <div className="flex items-center gap-2">
-              <Button
-                size="icon"
-                variant="secondary"
-                className="h-11 w-11 rounded-xl shrink-0"
-                disabled={sending || quantity <= 1}
-                onClick={() => setQuantity(q => Math.max(1, q - 1))}
-                aria-label={t('fractions.giftLess', 'One less')}
-              >
-                <Minus className="w-4 h-4" />
-              </Button>
-              <Input
-                type="number"
-                inputMode="numeric"
-                min={1}
-                max={sendable}
-                value={quantity || ''}
-                disabled={sending}
-                onChange={e => {
-                  // Zero represents a cleared field and fails the existing send guard.
-                  if (e.target.value === '') {
-                    setQuantity(0);
-                    return;
-                  }
-                  const n = Math.floor(Number(e.target.value));
-                  setQuantity(Number.isFinite(n) ? Math.min(Math.max(1, n), Math.max(1, sendable)) : 1);
-                }}
-                aria-label={t('fractions.giftHowMany', 'How many')}
-                className="h-11 rounded-xl border-zinc-500/30 bg-zinc-500/10 text-white text-center tabular-nums"
-              />
-              <Button
-                size="icon"
-                variant="secondary"
-                className="h-11 w-11 rounded-xl shrink-0"
-                disabled={sending || quantity >= sendable}
-                onClick={() => setQuantity(q => Math.min(sendable, q + 1))}
-                aria-label={t('fractions.giftMore', 'One more')}
-              >
-                <Plus className="w-4 h-4" />
-              </Button>
-              <Button
-                variant="secondary"
-                className="h-11 rounded-xl shrink-0"
-                disabled={sending || sendable < 1}
-                onClick={() => setQuantity(Math.max(1, sendable))}
-              >
-                {t('fractions.giftAll', 'All')}
-              </Button>
-            </div>
+        {to && sendable > 0 && (
+          <div className="pt-4">
+            <FractionQuantityPicker
+              value={quantity}
+              max={sendable}
+              onChange={setQuantity}
+              disabled={sending}
+              note={t('fractions.availableCount', { count: sendable })}
+            />
           </div>
         )}
 

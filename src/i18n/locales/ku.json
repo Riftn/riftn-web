@@ -9818,10 +9818,12 @@
         "low": "Ronî",
         "high": "Bihêz"
       },
+      "micMusic": "Muzîk û basê di mîkrofona min de biparêze",
+      "micMusicHint": "Ji bo lêxistin an gotina stranan li nêzî mîkrofonê. Guhguhkan bi kar bîne da ku temaşevan dengê parvekirî du caran nebihîzin.",
       "gateHint": "Mîkrofona te di navbera peyvan de bêdeng dike da ku dengê klavyeyê û fanan nekeve weşanê.",
       "hearShared": "Dengê tabloya parvekirî li ser vê komputerê bibihîze",
-      "hearSharedHint": "Ji bo bêdengkirina tabloyê li ser vê komputerê veke, lê temaşevanan hîn jî wê bibihîzin. Heke jixwe parve dikî, dîsa heman tabloyê hilbijêre û dengê tabê çalak bike.",
-      "hearSharedFailed": "Tabek gerokê ya ku dengê tabê çalak e hilbijêre da ku lêxistina herêmî biguherînî."
+      "hearSharedLevelHint": "Kontrola lîstikê dengê tabloyê ji bo te jî diguherîne. Vê bigire da ku li vir bêdeng bibe, lê temaşevan hîn jî bibihîzin.",
+      "gameViewersOnly": "Ev tiştê ku temaşevan dibihîzin diguherîne. Ji bo xwe, dengê sepana ku parve dikî bi kar bîne."
     }
   },
   "liveStudio": {

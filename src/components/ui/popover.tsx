@@ -15,6 +15,9 @@ const Popover = ({ onOpenChange, ...props }: React.ComponentProps<typeof Popover
 
 const PopoverTrigger = PopoverPrimitive.Trigger;
 
+/** What the popover sits beside, for one opened by hover or its own state. */
+const PopoverAnchor = PopoverPrimitive.Anchor;
+
 const PopoverContent = React.forwardRef<
   React.ElementRef<typeof PopoverPrimitive.Content>,
   React.ComponentPropsWithoutRef<typeof PopoverPrimitive.Content>
@@ -40,4 +43,4 @@ const PopoverContent = React.forwardRef<
 });
 PopoverContent.displayName = PopoverPrimitive.Content.displayName;
 
-export { Popover, PopoverTrigger, PopoverContent };
+export { Popover, PopoverAnchor, PopoverTrigger, PopoverContent };

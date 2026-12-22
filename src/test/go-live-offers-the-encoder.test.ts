@@ -97,7 +97,7 @@ describe('pre-live device choices', () => {
 
   it('excludes disabled inputs from capture, including screen narration', () => {
     expect(publisher).toContain('video: cameraEnabled ? { ...cameraConstraints(), facingMode } : false');
-    expect(publisher).toContain('audio: micEnabled ? AUDIO_CONSTRAINTS : false');
+    expect(publisher).toContain('audio: micEnabled ? micConstraints() : false');
     expect(publisher).toContain('micTrack = micEnabled ? await acquireMic() : null');
   });
 });

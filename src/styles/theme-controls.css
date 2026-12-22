@@ -370,13 +370,20 @@ html [data-poll-duration][aria-pressed='true']:not(#_):not(#_):not(#_) svg {
   stroke: currentColor !important;
 }
 
-/* The song / video sound sliders: a filled track that reads on every theme
-   (some themes tint the shared slider's fill nearly to the card colour). */
-html [data-sound-mixer] [data-slider-range] {
+/* The song / video sound sliders and the fraction amount slider: a filled
+   track that reads on every theme (some themes tint the shared slider's fill nearly to the card colour). */
+html :is([data-sound-mixer], [data-fraction-quantity]) [data-slider-range] {
   background: #fff;
 }
-html:is([data-theme='light'], [data-system-tone='light']) [data-sound-mixer] [data-slider-range] {
+html:is([data-theme='light'], [data-system-tone='light']) :is([data-sound-mixer], [data-fraction-quantity]) [data-slider-range] {
   background: #111114;
+}
+html [data-fraction-quantity] [data-slider-thumb] {
+  background: #fff;
+  border-color: #fff;
+}
+html:is([data-theme='light'], [data-system-tone='light']) [data-fraction-quantity] [data-slider-thumb] {
+  border-color: #111114;
 }
 
 /* Composer ALT pill (AltTextEditor). It sits on the photo, so it keeps the same

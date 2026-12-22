@@ -682,7 +682,7 @@ const VideoSlideBody = memo(function VideoSlideBody({
           "pointer-events-none absolute top-1/2 -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-full transition-[width,height,background-color,box-shadow] duration-200 ease-[cubic-bezier(0.3,1.5,0.5,1)] motion-reduce:transition-none",
           lensUp
             ? "h-9 w-[62px] border border-white/60 bg-white/15 shadow-[inset_0_1px_0_rgba(255,255,255,0.75),0_10px_26px_rgba(0,0,0,0.45)] [backdrop-filter:blur(2px)_saturate(1.9)_brightness(1.25)] [-webkit-backdrop-filter:blur(2px)_saturate(1.9)_brightness(1.25)]"
-            : "h-3.5 w-3.5 bg-white shadow-[0_1px_4px_rgba(0,0,0,0.5)]",
+            : "h-2 w-2 bg-white shadow-[0_0_2px_rgba(0,0,0,0.35)]",
         )}
         style={{ left: `${fraction * 100}%` }}
       >

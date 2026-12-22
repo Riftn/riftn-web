@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { Eye, EyeOff, Maximize2, MessageCircle, Minimize2, Play } from 'lucide-react';
+import Plus from '@/components/ui/cut-icons/add';
 import { toast } from 'sonner';
 import { MessageMenu, type MessageMenuAction } from '@/components/app/chat/MessageMenu';
 import Blocked from '@/components/ui/cut-icons/blocked';
@@ -14,6 +15,8 @@ export type ActivityTarget = {
   kind: 'story' | 'stage' | 'stream' | 'status' | 'activity';
   ids: string[];
   open: () => void;
+  /** Your own story: one tap already plays it, so the menu offers a new one. */
+  add?: () => void;
   creator?: { address: string; name?: string | null };
 };
 
@@ -65,7 +68,13 @@ export function ActivityShelfMenu({ request, onClose, bar = 'activity', onModera
           action: { label: t('common.undo', 'Undo'), onClick: () => setActivityItemsHidden(target.ids, false) },
         });
       },
-    }, {
+    }, target.add ? {
+      key: 'add',
+      label: t('stories.addStory', 'Add a story'),
+      icon: <Plus />,
+      onSelect: target.add,
+      divided: true,
+    } : {
       key: 'open',
       label: other ? t("moderationPage.open", { defaultValue: "Open" }) : status ? t('notes.viewStatus', 'View status') : stage ? t('stories.activity.join', 'Join') : t('stories.activity.watch', 'Watch'),
       icon: status ? <MessageCircle /> : stage ? <Mic /> : <Play />,

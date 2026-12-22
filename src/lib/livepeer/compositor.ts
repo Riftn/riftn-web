@@ -16,8 +16,10 @@
  */
 
 import { createLogger } from '@/lib/logger';
+import { outputSize } from '@/lib/studio/frame-fit';
 import { gapFiller, startFrameClock } from '@/lib/studio/frame-clock';
-import { openCanvasOutput, openFrameSource } from './track-frames';
+import { openProgramMixer } from '@/lib/studio/program-mixer';
+import { openCanvasOutput, openFrameSource, type FrameSource } from './track-frames';
 
 const logger = createLogger('Compositor');
 
@@ -66,11 +68,90 @@ function coverCrop(sourceWidth: number, sourceHeight: number) {
   };
 }
 
-export async function composeCameraBubble({
-  screen,
-  camera,
-  corner = 'bottom-right',
-}: ComposeOptions): Promise<CameraBubble> {
+type AnyContext = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D;
+
+/** The webcam circle, in its corner of a frame this size. */
+function drawBubble(ctx: AnyContext, cameraIn: FrameSource, corner: BubbleCorner, width: number, height: number) {
+  const cameraImage = cameraIn.image();
+  const cam = cameraIn.size();
+  if (!cameraImage || !(cam.w > 0) || !(cam.h > 0)) return;
+  const diameter = Math.max(MIN_BUBBLE_PX, Math.round(width * BUBBLE_DIAMETER));
+  const margin = Math.round(width * BUBBLE_MARGIN);
+  const x = corner.endsWith('right') ? width - diameter - margin : margin;
+  const y = corner.startsWith('bottom') ? height - diameter - margin : margin;
+  const { sx, sy, size } = coverCrop(cam.w, cam.h);
+
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(x + diameter / 2, y + diameter / 2, diameter / 2, 0, Math.PI * 2);
+  ctx.closePath();
+  ctx.clip();
+  // Not mirrored: the preview shows the composite, so the creator sees
+  // exactly what viewers see rather than a self-view that lies.
+  ctx.drawImage(cameraImage, sx, sy, size, size, x, y, diameter, diameter);
+  ctx.restore();
+
+  ctx.beginPath();
+  ctx.arc(x + diameter / 2, y + diameter / 2, diameter / 2, 0, Math.PI * 2);
+  ctx.strokeStyle = 'rgba(255,255,255,0.85)';
+  ctx.lineWidth = Math.max(2, Math.round(diameter * 0.02));
+  ctx.stroke();
+}
+
+/**
+ * The bubble as a layer over the share, mixed in a worker: a busy or hidden
+ * page can only slow the webcam circle, never the game behind it. Null where
+ * the browser cannot, and the page draws both.
+ */
+async function mixCameraBubble({ screen, camera, corner = 'bottom-right' }: ComposeOptions): Promise<CameraBubble | null> {
+  const settings = screen.getSettings?.() ?? {};
+  let failed = false;
+  const mixer = openProgramMixer(FRAME_RATE, outputSize(settings.width ?? 0, settings.height ?? 0), () => {
+    failed = true;
+    logger.warn('Camera bubble mixer stopped');
+  });
+  if (!mixer) return null;
+  let cameraIn: FrameSource | null = null;
+  try {
+    mixer.setBase(screen);
+    cameraIn = openFrameSource(camera);
+    await cameraIn.ready(3000);
+    if (failed) throw new Error('The mixer stopped while starting');
+  } catch (error) {
+    logger.warn('Camera bubble mixer unavailable; drawing on the page', error);
+    cameraIn?.stop();
+    mixer.stop();
+    return null;
+  }
+
+  const input = cameraIn;
+  let activeCorner = corner;
+  const drawLayer = () => {
+    if (mixer.busy()) return;
+    mixer.paintLayer((ctx, width, height) => drawBubble(ctx, input, activeCorner, width, height));
+  };
+  drawLayer();
+  const stopClock = startFrameClock(FRAME_RATE, drawLayer);
+  logger.info('Camera bubble composited', { ...mixer.size(), pump: 'mixer' });
+
+  return {
+    track: mixer.track,
+    setCorner: (next) => {
+      activeCorner = next;
+      drawLayer();
+    },
+    stop: () => {
+      stopClock();
+      mixer.stop();
+      input.stop();
+    },
+  };
+}
+
+export async function composeCameraBubble(options: ComposeOptions): Promise<CameraBubble> {
+  const mixed = await mixCameraBubble(options);
+  if (mixed) return mixed;
+  const { screen, camera, corner = 'bottom-right' } = options;
   // Read frame by frame where the browser allows: hidden <video> elements stop
   // updating once the creator is looking at the shared window instead of Riftn.
   const screenIn = openFrameSource(screen);
@@ -113,31 +194,7 @@ export async function composeCameraBubble({
       ctx.fillRect(0, 0, width, height);
     }
 
-    const cameraImage = cameraIn.image();
-    const cam = cameraIn.size();
-    if (cameraImage && cam.w > 0 && cam.h > 0) {
-      const diameter = Math.max(MIN_BUBBLE_PX, Math.round(width * BUBBLE_DIAMETER));
-      const margin = Math.round(width * BUBBLE_MARGIN);
-      const x = activeCorner.endsWith('right') ? width - diameter - margin : margin;
-      const y = activeCorner.startsWith('bottom') ? height - diameter - margin : margin;
-      const { sx, sy, size } = coverCrop(cam.w, cam.h);
-
-      ctx.save();
-      ctx.beginPath();
-      ctx.arc(x + diameter / 2, y + diameter / 2, diameter / 2, 0, Math.PI * 2);
-      ctx.closePath();
-      ctx.clip();
-      // Not mirrored: the preview shows the composite, so the creator sees
-      // exactly what viewers see rather than a self-view that lies.
-      ctx.drawImage(cameraImage, sx, sy, size, size, x, y, diameter, diameter);
-      ctx.restore();
-
-      ctx.beginPath();
-      ctx.arc(x + diameter / 2, y + diameter / 2, diameter / 2, 0, Math.PI * 2);
-      ctx.strokeStyle = 'rgba(255,255,255,0.85)';
-      ctx.lineWidth = Math.max(2, Math.round(diameter * 0.02));
-      ctx.stroke();
-    }
+    drawBubble(ctx, cameraIn, activeCorner, width, height);
     output.push();
   };
 

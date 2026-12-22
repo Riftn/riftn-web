@@ -164,7 +164,7 @@ export function BuyFractionDrawer({ listing, open, onOpenChange, onSuccess }: Bu
           </button>
 
           {/* Quantity */}
-          <div className="space-y-3">
+          <div className="space-y-3" data-fraction-quantity>
             <div className="flex items-baseline justify-between">
               <label className="text-sm text-white/60">{t('fractions.howMany')}</label>
               <span className="text-xs text-white/40">{t('fractions.availableCount', { count: available })}</span>
