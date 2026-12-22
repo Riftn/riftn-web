@@ -10239,6 +10239,8 @@
     "momentOpenFailed": "Dat verhaal kon niet worden geopend"
   },
   "subscriptions": {
+    "creatorPaidTokensNote": "De maker krijgt zijn deel meteen. Riftn houdt een kleine platformvergoeding.",
+    "priceChanged": "De prijs van dit abonnement is net gewijzigd. Open het opnieuw om de nieuwe prijs te zien.",
     "subscribersOnly": "Alleen voor abonnees",
     "creatorKeepsPost": "{{creator}} bewaart dit bericht voor hun abonnees.",
     "creatorNoPlans": "{{creator}} heeft momenteel geen abonnement geopend.",

@@ -10048,6 +10048,8 @@
     "momentOpenFailed": "Couldn't open that Story"
   },
   "subscriptions": {
+    "creatorPaidTokensNote": "The creator gets their share right away. Riftn keeps a small platform fee.",
+    "priceChanged": "The price of this plan just changed. Open it again to see the new price.",
     "subscribersOnly": "Subscribers only",
     "creatorKeepsPost": "{{creator}} keeps this post for their subscribers.",
     "creatorNoPlans": "{{creator}} has no subscription open right now.",

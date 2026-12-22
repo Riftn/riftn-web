@@ -10079,6 +10079,8 @@
     "momentOpenFailed": "تعذّر فتح تلك القصة"
   },
   "subscriptions": {
+    "creatorPaidTokensNote": "يحصل صانع المحتوى على حصته فورًا. تحتفظ Riftn برسوم منصة صغيرة.",
+    "priceChanged": "تغيّر سعر هذه الخطة للتو. افتحها مرة أخرى لرؤية السعر الجديد.",
     "subscribersOnly": "للمشتركين فقط",
     "creatorKeepsPost": "يحتفظ {{creator}} بهذا المنشور لمشتركيه.",
     "creatorNoPlans": "لا يوجد لدى {{creator}} اشتراك مفتوح حالياً.",

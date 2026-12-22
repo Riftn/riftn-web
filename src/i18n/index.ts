@@ -303,6 +303,8 @@ async function loadPack(lang: string, group: string, trigger = 'language-selecti
       return true;
     } catch {
       retryAfter.set(key, Date.now() + 30_000);
+      // Copy held blank for this pack now needs its stand-in words.
+      announcePacks(lang);
       return offlinePacks.has(key);
     } finally {
       clearTimeout(timeout);
@@ -361,6 +363,20 @@ export async function loadLanguage(lang: string): Promise<boolean> {
   }
   return true;
 }
+/**
+ * A label whose English pack is still on its way stays blank. Words made out
+ * of its key ("Search Placeholder", "Tab Activity") would show for a moment and
+ * then change. If the pack cannot be fetched they are used after all.
+ */
+function missingKeyText(key: string, defaultValue?: unknown): string {
+  const group = groupForKey(key);
+  const hasDefault = typeof defaultValue === 'string' && defaultValue.trim();
+  if (group && !hasDefault) {
+    const pack = `${manifest.version}:en:${group}`;
+    if (!loadedPacks.has(pack) && !offlinePacks.has(pack) && !retryAfter.has(pack)) return '';
+  }
+  return humanizeTranslationKey(key, defaultValue);
+}
 const counterFormatter = {
   type: 'formatter',
   format: (value, format, lng, options) => shortenCounterPlaceholder(value, format, lng, options) as string,
@@ -382,7 +398,7 @@ i18n.use(counterFormatter).use(initReactI18next).init({
   fallbackLng: 'en',
   postProcess: ['featurePacks'],
   react: { bindI18nStore: 'added' },
-  parseMissingKeyHandler: humanizeTranslationKey,
+  parseMissingKeyHandler: missingKeyText,
   interpolation: {
     escapeValue: false,
     // Counters in copy ({{count}} listens, {{views}} views...) read short, 1.2K

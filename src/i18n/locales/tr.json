@@ -10053,6 +10053,8 @@
     "momentOpenFailed": "Bu Hikâye açılamadı"
   },
   "subscriptions": {
+    "creatorPaidTokensNote": "İçerik üretici payını hemen alır. Riftn küçük bir platform ücreti alır.",
+    "priceChanged": "Bu planın fiyatı az önce değişti. Yeni fiyatı görmek için yeniden aç.",
     "subscribersOnly": "Yalnızca aboneler",
     "creatorKeepsPost": "{{creator}} bu gönderiyi abonelerine ayırdı.",
     "creatorNoPlans": "{{creator}} şu anda açık bir abonelik sunmuyor.",

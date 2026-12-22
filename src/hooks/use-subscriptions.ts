@@ -7,6 +7,7 @@ import {
   createPlan,
   updatePlan,
   buyPlan,
+  payPlanWithTokens,
   confirmPlanPublished,
   confirmSubscriptionPurchase,
   rememberPendingSubscriptionPayment,
@@ -20,6 +21,7 @@ import { normaliseDuration } from '@/lib/contracts/subscription-plan';
 import { BASE_CHAIN_ID } from '@/lib/contracts/dhb-token';
 import type { ChainId } from '@/components/app/ChainSelector';
 import { useAuth } from '@/contexts/AuthContext';
+import { APP_TOKENS_QUERY_KEY } from '@/hooks/use-app-tokens';
 import { toast } from 'sonner';
 import { toastTxError } from '@/lib/tx-error-toast';
 import { fundTipFromSource } from '@/lib/tip-funding-run';
@@ -126,6 +128,15 @@ export function useIsSubscribed(creatorAddress?: string, enabled: boolean = true
     isLoading: query.isLoading,
     refetch: query.refetch,
   };
+}
+
+/** What to say when a payment from the token balance is refused, or null for the usual error. */
+export function tokenPayError(error: unknown): string | null {
+  const code = (error as { errorCode?: string } | null)?.errorCode;
+  if (code === 'INSUFFICIENT') return i18n.t('appTokens.errorInsufficient');
+  if (code === 'RATE_LIMIT') return i18n.t('appTokens.errorRateLimit');
+  if (code === 'PRICE_CHANGED') return i18n.t('subscriptions.priceChanged');
+  return null;
 }
 
 /** Shared cache busting after anything that changes plans or subscriptions. */
@@ -322,16 +333,20 @@ export function useUpdatePlan() {
 }
 
 /**
- * Subscribe: reserve the row, pay on chain, then have the server verify it.
+ * Subscribe: reserve the row, then pay it from the token balance (`withTokens`),
+ * or pay on chain and have the server verify it.
  */
 export function useBuyPlan() {
   const invalidate = useSubscriptionInvalidation();
+  const queryClient = useQueryClient();
   const [stage, setStage] = useState<ChainStage>('idle');
 
   const mutation = useMutation({
-    mutationFn: async ({ plan, chainId, fundFrom }: {
+    mutationFn: async ({ plan, chainId, withTokens, fundFrom }: {
       plan: SubscriptionPlan;
       chainId?: ChainId;
+      /** Pay from the in-app token balance. */
+      withTokens?: boolean;
       /** Another token to turn into the plan's DHB first (Base plans only). */
       fundFrom?: { source: TipFundingSource; walletAddress: string; t: TFunction } | null;
     }) => {
@@ -342,6 +357,13 @@ export function useBuyPlan() {
       const intent = await buyPlan(String(planId), chainId);
       if (!intent?.id) {
         throw new Error(_translateCopy("copy.c0a8bba560b1", { defaultValue: "Could not start the subscription — please try again" }));
+      }
+
+      if (withTokens) {
+        setStage('recording');
+        await payPlanWithTokens(String(intent.id));
+        setStage('done');
+        return intent;
       }
 
       const targetChain = (intent.chainId || chainId || BASE_CHAIN_ID) as ChainId;
@@ -397,9 +419,17 @@ export function useBuyPlan() {
       setStage('idle');
       invalidate();
       if (error.message === FUNDING_ABORTED) return;
+      const refused = tokenPayError(error);
+      if (refused) {
+        toast.error(refused);
+        return;
+      }
       toastTxError(error, _translateCopy("copy.f235711b36c4", { defaultValue: "Could not subscribe" }), { context: 'subscribe' });
     },
-    onSettled: () => setStage('idle'),
+    onSettled: () => {
+      setStage('idle');
+      queryClient.invalidateQueries({ queryKey: [APP_TOKENS_QUERY_KEY] });
+    },
   });
 
   return { ...mutation, stage, stageLabel: STAGE_LABELS[stage] };
