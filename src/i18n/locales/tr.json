@@ -10346,6 +10346,17 @@
       },
       "micMusic": "Mikrofonumda müziği ve bası koru",
       "micMusicHint": "Mikrofonun yakınında müzik çalmak veya şarkı söylemek için. İzleyicilerin paylaşılan sesi iki kez duymaması için kulaklık kullan.",
+      "modes": {
+        "title": "Ses modu",
+        "titleHint": "Ne yaptığını seç, seviyeler senin için ayarlansın.",
+        "talking": "Sohbet",
+        "gaming": "Oyun",
+        "music": "Müzik",
+        "talkingHint": "Sesin önde, diğer her şey kısık.",
+        "gamingHint": "Oyun sesi ve sesin tam seviyede.",
+        "musicHint": "Müzik daha kısık başlar ve yeşilde kalır. Daha yüksek mi istiyorsun? Kaydırıcıyı yükselt."
+      },
+      "keptInGreen": "Yeşilde tutuluyor",
       "gateHint": "Konuşmaların arasında mikrofonunu susturur; klavye ve fan sesi yayına girmez.",
       "hearShared": "Paylaşılan sekmeyi bu bilgisayarda duy",
       "hearSharedLevelHint": "Oyun ses ayarı, sekmenin senin için ne kadar yüksek olduğunu da değiştirir. İzleyiciler duymaya devam ederken burada susturmak için bunu kapat.",

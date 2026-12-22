@@ -10532,6 +10532,17 @@
       },
       "micMusic": "Muziek en bas in mijn microfoon behouden",
       "micMusicHint": "Voor muziek of zang dicht bij je microfoon. Gebruik een koptelefoon, zodat kijkers gedeeld geluid niet dubbel horen.",
+      "modes": {
+        "title": "Geluidsmodus",
+        "titleHint": "Kies wat je doet en de niveaus worden voor je ingesteld.",
+        "talking": "Praten",
+        "gaming": "Gamen",
+        "music": "Muziek",
+        "talkingHint": "Je stem vooraan, de rest zacht.",
+        "gamingHint": "Gamegeluid en je stem op vol niveau.",
+        "musicHint": "Muziek begint zachter en blijft in het groen. Harder? Schuif de regelaar omhoog."
+      },
+      "keptInGreen": "Blijft in het groen",
       "gateHint": "Dempt je microfoon tussen woorden, zodat toetsenbord en ventilatoren niet te horen zijn.",
       "hearShared": "Gedeeld tabblad horen op deze computer",
       "hearSharedLevelHint": "De schuif voor de game verandert ook hoe hard het tabblad voor jou klinkt. Schakel dit uit om het hier te dempen terwijl kijkers het blijven horen.",

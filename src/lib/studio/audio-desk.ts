@@ -42,6 +42,8 @@ export interface AudioDesk {
   /** 0 – MAX_VOLUME; 1 is unchanged. */
   setVolume: (channel: DeskChannel, volume: number) => void;
   setMuted: (channel: DeskChannel, muted: boolean) => void;
+  /** The loudest peak (0 – 1) the channel may send, or null for no limit of its own. */
+  setCeiling: (channel: DeskChannel, ceiling: number | null) => void;
   setGate: (strength: GateStrength) => void;
   gateSupported: () => boolean;
   /** Peak level 0–1 of what the channel is sending right now, for meters. */
@@ -116,10 +118,70 @@ class LivePeakLimiter extends AudioWorkletProcessor {
   }
 }
 registerProcessor('riftn-live-peak-limiter', LivePeakLimiter);
+
+// Holds one channel under a ceiling. It looks 5 ms ahead, so the gain is
+// already down when a beat lands, and lets go over about a quarter of a
+// second, so bass is turned down rather than distorted.
+class LiveCeiling extends AudioWorkletProcessor {
+  static get parameterDescriptors() {
+    return [{ name: 'ceiling', defaultValue: 100, minValue: 0.01, maxValue: 100, automationRate: 'k-rate' }];
+  }
+  constructor() {
+    super();
+    this.size = Math.max(1, Math.round(sampleRate * 0.005));
+    this.audio = [new Float32Array(this.size), new Float32Array(this.size)];
+    this.gains = new Float32Array(this.size).fill(1);
+    // Smallest gain asked for in the window: a queue of falling candidates.
+    this.lowGain = new Float64Array(this.size + 1);
+    this.lowAt = new Float64Array(this.size + 1);
+    this.head = 0;
+    this.count = 0;
+    this.sum = this.size;
+    this.held = 1;
+    this.at = 0;
+    this.release = 1 - Math.exp(-1 / (sampleRate * 0.08));
+  }
+  process(inputs, outputs, parameters) {
+    const left = inputs[0]?.[0];
+    const right = inputs[0]?.[1] ?? left;
+    const [outLeft, outRight] = outputs[0];
+    const ceiling = parameters.ceiling[0];
+    const size = this.size;
+    const room = size + 1;
+    for (let i = 0; i < outLeft.length; i++) {
+      const l = left ? left[i] : 0;
+      const r = right ? right[i] : 0;
+      const peak = Math.max(Math.abs(l), Math.abs(r));
+      const wanted = peak > ceiling ? ceiling / peak : 1;
+      while (this.count && this.lowGain[(this.head + this.count - 1) % room] >= wanted) this.count--;
+      const tail = (this.head + this.count) % room;
+      this.lowGain[tail] = wanted;
+      this.lowAt[tail] = this.at;
+      this.count++;
+      if (this.lowAt[this.head] <= this.at - size) { this.head = (this.head + 1) % room; this.count--; }
+      this.held = Math.min(this.lowGain[this.head], this.held + (1 - this.held) * this.release);
+      const slot = this.at % size;
+      this.sum += this.held - this.gains[slot];
+      this.gains[slot] = this.held;
+      const next = (slot + 1) % size;
+      this.audio[0][slot] = l;
+      this.audio[1][slot] = r;
+      const gain = Math.min(1, this.sum / size);
+      outLeft[i] = this.audio[0][next] * gain;
+      outRight[i] = this.audio[1][next] * gain;
+      this.at++;
+    }
+    return true;
+  }
+}
+registerProcessor('riftn-live-ceiling', LiveCeiling);
 `;
 
 interface Strip {
   gain: GainNode;
+  /** Holds the channel under its ceiling; null where worklets are missing. */
+  keeper: AudioWorkletNode | null;
+  ceiling: number | null;
   analyser: AnalyserNode;
   buffer: Float32Array;
   source: AudioNode | null;
@@ -145,6 +207,7 @@ export async function createAudioDesk(): Promise<AudioDesk> {
   // gating music is how it ends up stuttering.
   let gate: AudioWorkletNode | null = null;
   let limiter: AudioNode | null = null;
+  let worklets = false;
   try {
     if (ctx.audioWorklet) {
       const url = URL.createObjectURL(new Blob([WORKLET_SOURCE], { type: 'text/javascript' }));
@@ -157,6 +220,7 @@ export async function createAudioDesk(): Promise<AudioDesk> {
       // Apply one gain to both channels, and only when the sum would clip.
       // A normalised music track at unity gain passes through unchanged.
       limiter = new AudioWorkletNode(ctx, 'riftn-live-peak-limiter', { outputChannelCount: [2] });
+      worklets = true;
     }
   } catch (error) {
     logger.warn('Audio desk worklets unavailable', error);
@@ -177,10 +241,17 @@ export async function createAudioDesk(): Promise<AudioDesk> {
     const gain = ctx.createGain();
     const analyser = ctx.createAnalyser();
     analyser.fftSize = 512;
-    gain.connect(analyser);
-    gain.connect(limiter);
+    // Always in the path, idle until a ceiling is set: putting it in and out
+    // would click and shift this channel against the others.
+    const keeper = worklets ? new AudioWorkletNode(ctx, 'riftn-live-ceiling', { outputChannelCount: [2] }) : null;
+    const out: AudioNode = keeper ?? gain;
+    if (keeper) gain.connect(keeper);
+    out.connect(analyser);
+    out.connect(limiter);
     strips[channel] = {
       gain,
+      keeper,
+      ceiling: null,
       analyser,
       buffer: new Float32Array(analyser.fftSize),
       source: null,
@@ -195,7 +266,10 @@ export async function createAudioDesk(): Promise<AudioDesk> {
 
   const applyGain = (channel: DeskChannel) => {
     const strip = strips[channel];
-    const value = strip.muted ? 0 : strip.volume;
+    // Without the worklet the slider itself is held: sound never peaks past
+    // full scale, so a gain at the ceiling cannot send more than the ceiling.
+    const volume = strip.keeper || strip.ceiling === null ? strip.volume : Math.min(strip.volume, strip.ceiling);
+    const value = strip.muted ? 0 : volume;
     // A short ramp: a hard step clicks.
     strip.gain.gain.setTargetAtTime(value, ctx.currentTime, 0.02);
   };
@@ -254,6 +328,13 @@ export async function createAudioDesk(): Promise<AudioDesk> {
     setMuted: (channel, muted) => {
       strips[channel].muted = muted;
       applyGain(channel);
+    },
+    setCeiling: (channel, ceiling) => {
+      const strip = strips[channel];
+      if (strip.ceiling === ceiling) return;
+      strip.ceiling = ceiling;
+      if (strip.keeper) strip.keeper.parameters.get('ceiling')?.setValueAtTime(ceiling ?? 100, ctx.currentTime);
+      else applyGain(channel);
     },
     setGate: (strength) => {
       gate?.parameters.get('threshold')?.setValueAtTime(GATE_THRESHOLD_DB[strength], ctx.currentTime);

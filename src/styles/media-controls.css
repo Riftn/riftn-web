@@ -324,9 +324,10 @@ html[data-theme] body [data-media-full] [data-ambient-glow]:not(#_) {
 }
 
 /* On desktop the glow runs to the card's outline. Inside the card's padding it
-   left a black strip down each side. The last pixel is the outline itself. */
+   left a black strip down each side. The last pixel is the outline itself.
+   An opened post has room around its media, so its frame stays rounded there. */
 @media (min-width: 1024px) {
-  html[data-theme] [data-feed-item].p-3 [data-ambient-bleed]:not(#_):not(#_):not(#_) {
+  html[data-theme] [data-feed-item].p-3 [data-ambient-bleed]:not(:where([data-post-page] *)):not(#_):not(#_):not(#_) {
     margin-inline: -11px !important;
     width: calc(100% + 22px) !important;
     max-width: none !important;

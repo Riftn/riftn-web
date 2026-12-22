@@ -424,7 +424,7 @@ export function AudioSpacesModalBody() {
                     avatar={l.avatar}
                     name={l.username}
                     size={26}
-                    className={cn('w-[26px] h-[26px] rounded-[20%] border-2 border-black bg-white/10 text-[10px]', i > 0 && '-ml-2')}
+                    className={cn('w-[26px] h-[26px] rounded-full border-2 border-black bg-white/10 text-[10px]', i > 0 && '-ml-2')}
                   />
                 ))}
                 {listeners.length === 0 && <Users className="w-4 h-4 mx-1 text-white/70" />}
@@ -943,7 +943,7 @@ export function AudioSpacesModalBody() {
                         name={featuredSpeaker.username}
                         size={heroAvatar}
                         className={cn(
-                          'relative rounded-[20%] bg-white/10 text-3xl shadow-[0_10px_40px_rgba(0,0,0,0.6)]',
+                          'relative rounded-full bg-white/10 text-3xl shadow-[0_10px_40px_rgba(0,0,0,0.6)]',
                           wideRoom ? 'w-[150px] h-[150px]' : 'w-[108px] h-[108px]',
                         )}
                       />
@@ -1101,12 +1101,6 @@ export function AudioSpacesModalBody() {
                 <StageTTS />
               )}
 
-              {/* Reactions bento card */}
-              <StageReactions
-                spaceId={currentSpace.id}
-                onAvatarReaction={setAvatarReactions}
-              />
-
               </div>
 
               {/* The audience's own channel. On desktop it is its own column,
@@ -1127,7 +1121,7 @@ export function AudioSpacesModalBody() {
 
         {/* Anchored Controls Bar — outside ScrollArea */}
         {currentSpace && (
-          <div className="shrink-0 p-3 bg-black/40 backdrop-blur-[24px]">
+          <div className="relative shrink-0 p-3 bg-black/40 backdrop-blur-[24px]">
             {/* Wraps rather than overflowing: a host on a narrow phone can have
                 mute, screen share, subtitles, minimise and leave all at once. */}
             <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-3 max-w-2xl mx-auto">
@@ -1144,7 +1138,7 @@ export function AudioSpacesModalBody() {
                   aria-label={isMuted ? t('stages.unmute') : t('stages.mute')}
                   title={isMuted ? t('stages.unmute') : t('stages.mute')}
                   className={cn(
-                    "rounded-full w-12 h-12 p-0 shrink-0",
+                    "rounded-[10px] w-11 h-11 p-0 shrink-0",
                     isMuted
                       ? "text-white shadow-none"
                       : "bg-white/10 backdrop-blur-md border border-white/10 hover:bg-white/20 text-white",
@@ -1164,11 +1158,11 @@ export function AudioSpacesModalBody() {
                   title={hasRaisedHand ? t('stages.lowerHand') : t('stages.raiseHand')}
                   data-hand-raised={hasRaisedHand || undefined}
                   className={cn(
-                    "rounded-full w-12 h-12 p-0 shrink-0",
+                    "rounded-[10px] w-11 h-11 p-0 shrink-0",
                     // Solid key while the hand is up, so it reads as on at a glance.
                     hasRaisedHand
                       ? "bg-none bg-white hover:bg-white text-[#111114] border border-white shadow-none"
-                      : "bg-white/10 hover:bg-white/20 text-white",
+                      : "bg-white/10 backdrop-blur-md border border-white/10 hover:bg-white/20 text-white",
                   )}
                 >
                   <Hand className="w-5 h-5" />
@@ -1182,13 +1176,20 @@ export function AudioSpacesModalBody() {
                 <Button
                   onClick={() => setTipSpaceId(currentSpace.id)}
                   size="lg"
-                  className="rounded-full w-12 h-12 p-0 shrink-0 bg-white/10 backdrop-blur-md border border-white/10 hover:bg-white/20 text-white"
+                  className="rounded-[10px] w-11 h-11 p-0 shrink-0 bg-white/10 backdrop-blur-md border border-white/10 hover:bg-white/20 text-white"
                   title={t('tip.toCreator', { name: currentSpace.host_username || t('stages.anonymous') })}
                   aria-label={t('tip.toCreator', { name: currentSpace.host_username || t('stages.anonymous') })}
                 >
                   <Gem className="w-5 h-5" />
                 </Button>
               )}
+
+              {/* Reactions: the heart opens the strip just above the bar, as
+                  in the app. It used to be a card far down the page. */}
+              <StageReactions
+                spaceId={currentSpace.id}
+                onAvatarReaction={setAvatarReactions}
+              />
 
               {/* Share screen (host, desktop only — canScreenShare is false
                   wherever getDisplayMedia isn't real, so no dead button). */}
@@ -1197,7 +1198,7 @@ export function AudioSpacesModalBody() {
                   onClick={() => (isScreenSharing ? void stopScreenShare() : void startScreenShare())}
                   size="lg"
                   className={cn(
-                    'rounded-full w-12 h-12 p-0 shrink-0',
+                    'rounded-[10px] w-11 h-11 p-0 shrink-0',
                     isScreenSharing
                       ? 'bg-white/20 hover:bg-white/30 text-white ring-2 ring-white/30'
                       : 'bg-white/10 backdrop-blur-md border border-white/10 hover:bg-white/20 text-white',
@@ -1222,7 +1223,7 @@ export function AudioSpacesModalBody() {
                 size="lg"
                 // Destructive variant, not red classes: see the mute key.
                 variant="destructive"
-                className="rounded-full h-12 px-5 gap-2 font-bold shadow-none"
+                className="rounded-[10px] h-11 px-4 gap-2 font-bold shadow-none"
               >
                 <X className="w-4 h-4" />
                 {myRole === 'host' ? t('stages.endStage') : t('stages.leaveStage')}
@@ -1364,16 +1365,14 @@ function ParticipantAvatar({
   return (
     <div className="flex flex-col items-center gap-1 group relative">
       <div className={cn(
-        // Squircle, not a circle: the avatar itself is the app-wide rounded
-        // tile, and a circular ring around a rounded square reads as a square
-        // photo in a hoop. Outer radius is the avatar radius plus the 2px pad
-        // so the ring stays concentric with the image inside it.
-        "relative rounded-[14px] p-0.5 ring-offset-2 ring-offset-black/60 transition-shadow duration-150",
+        // Round, like the voice lines around the host: every face in the room
+        // is a circle, so the ring and the picture inside it share one shape.
+        "relative rounded-full p-0.5 ring-offset-2 ring-offset-black/60 transition-shadow duration-150",
         // A quiet ring for an open mic, a bright one while their voice is
         // actually coming through.
         speaking ? "ring-2 ring-white" : !participant.is_muted && "ring-1 ring-white/30",
       )}>
-        <Avatar className="w-12 h-12">
+        <Avatar className="w-12 h-12 rounded-full">
           <AvatarImage
             src={activeSrc}
            
@@ -1412,7 +1411,7 @@ function ParticipantAvatar({
           // Always there: a host on a phone has no hover to reveal it with.
           className="absolute -top-2 -left-2 w-7 h-7 flex items-center justify-center before:absolute before:-inset-2 before:content-['']"
         >
-          <span className="w-5 h-5 bg-red-500 rounded-md flex items-center justify-center">
+          <span className="w-5 h-5 bg-red-500 rounded-full flex items-center justify-center">
             <X className="w-3 h-3 text-white" />
           </span>
         </button>
@@ -1443,7 +1442,7 @@ function ListenerItem({
   return (
     <div className="relative group flex flex-col items-center gap-1">
       <div className="relative">
-        <Avatar className="w-8 h-8">
+        <Avatar className="w-8 h-8 rounded-full">
           <AvatarImage
             src={activeSrc}
             onError={() => setImgFailed(true)}
@@ -1506,7 +1505,7 @@ function PreAudienceItem({ face }: { face: StageReminderFace }) {
       title={_copy("copy.b287fad7b3cd", { defaultValue: "@{{value1}} said they're coming — not in the room yet", value1: face.username || _copy("copy.5430eeed859c", { defaultValue: "anon" }) })}
     >
       <div className="relative">
-        <Avatar className="w-8 h-8">
+        <Avatar className="w-8 h-8 rounded-full">
           <AvatarImage src={activeSrc} onError={() => setImgFailed(true)} />
           <AvatarFallback className="bg-white/10 text-white text-xs">
             {face.username?.[0]?.toUpperCase() || '?'}

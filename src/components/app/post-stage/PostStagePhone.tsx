@@ -47,7 +47,7 @@ export function PostStagePhone({ value, children, comments, related, kind, title
 
   return (
     <>
-      <div ref={rootRef} data-post-page data-post-stage={kind} className="flex flex-col">
+      <div ref={rootRef} data-post-page data-keep-bento data-post-stage={kind} className="flex flex-col">
         {/* Only the post itself is on the stage. The related posts below are
             ordinary feed cards and must not pick up its layout. */}
         <PostStageContext.Provider value={value}>
