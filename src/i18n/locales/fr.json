@@ -10680,6 +10680,8 @@
     "swipeHint": "Balaie vers le haut pour le live suivant",
     "chatJoined": "a rejoint",
     "chatSentGift": "a envoyé",
+    "streamChat": "Chat du direct",
+    "chatEmptyReplay": "Personne n’a écrit dans le chat de ce direct",
     "shop": "Boutique",
     "shopThisStream": "Acheter ce flux",
     "streamShop": "Boutique Stream",

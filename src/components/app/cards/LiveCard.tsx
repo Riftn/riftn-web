@@ -11,7 +11,7 @@ import { useTranslation as _useCopy } from 'react-i18next';
  * ```
  */
 
-import { useState, useCallback, lazy, Suspense } from 'react';
+import { useState, useCallback, useRef, lazy, Suspense } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { cdnImage } from '@/lib/media-url';
 import MoreVertical from "@/components/ui/cut-icons/morevertical";
@@ -44,7 +44,8 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { useLiveReaction } from '@/hooks/use-live-reaction';
-import { useCompactLiveAspect } from '@/hooks/use-media-aspect';
+import { useLivePostEngagement } from '@/hooks/use-live-post-engagement';
+import { useOnScreen } from '@/hooks/use-on-screen';
 import { useAuth } from '@/contexts/AuthContext';
 import { useBookmarkPost } from '@/hooks/use-bookmarks';
 import { useBlockAuthor } from '@/hooks/use-block-author';
@@ -60,7 +61,11 @@ interface LiveCardProps {
 }
 
 export function LiveCard({ stream }: LiveCardProps) {
-  const cover = useCompactLiveAspect<HTMLDivElement>(stream);
+  const cardRef = useRef<HTMLDivElement>(null);
+  const engagement = useLivePostEngagement(stream, useOnScreen(cardRef));
+  // `stream.id` is the stream's own id. Votes, saves and the chat room belong to the post.
+  const postId = stream.tokenId ?? stream.id;
+  const coverUrl = stream.thumbnail ? cdnImage(stream.thumbnail, { width: 720 }) : undefined;
   const { t: _copy } = _useCopy();
   const [showComments, setShowComments] = useState(false);
   const { t } = useI18n();
@@ -78,7 +83,7 @@ export function LiveCard({ stream }: LiveCardProps) {
   // Bookmark state for the three-dot menu. The same action is an icon in the
   // ActionBar's left-anchored utility cluster on desktop; both read this one
   // shared query, so they cannot disagree.
-  const { isBookmarked, isLoading: isBookmarkLoading, toggleBookmark } = useBookmarkPost(stream.id);
+  const { isBookmarked, isLoading: isBookmarkLoading, toggleBookmark } = useBookmarkPost(postId);
   const { blockAuthor } = useBlockAuthor();
   const notifyWhenLive = useNotifyWhenLive();
   const isOwnStream = !!walletAddress && stream.creatorId?.toLowerCase() === walletAddress.toLowerCase();
@@ -104,8 +109,10 @@ export function LiveCard({ stream }: LiveCardProps) {
 
   return (
     <div 
+      ref={cardRef}
+      data-live-card-tile
       onClick={handleCardClick}
-      className="rounded-xl border border-white/[0.12] bg-white/[0.03] p-3 cursor-pointer isolate"
+      className="h-full rounded-xl border border-white/[0.12] bg-white/[0.03] p-3 cursor-pointer isolate"
     >
       {/* Header with AI and menu buttons */}
       <div className="flex items-start justify-between">
@@ -179,8 +186,7 @@ export function LiveCard({ stream }: LiveCardProps) {
           sold per view, held behind a token or marked mature stands behind the
           same sheet here, so the paywall is met before the click-through
           rather than after it. */}
-      <div ref={cover.ref} onLoadCapture={cover.onLoadCapture} className="relative mx-auto w-full bg-black rounded-lg overflow-hidden"
-        style={{ aspectRatio: cover.aspectRatio, maxWidth: cover.aspectRatio < 1 ? cover.aspectRatio * 320 : undefined }}>
+      <div data-live-card-frame className="relative aspect-video w-full bg-black rounded-lg overflow-hidden">
         <GatedMedia
           gate={{
             tokenId: stream.tokenId || stream.id,
@@ -199,20 +205,34 @@ export function LiveCard({ stream }: LiveCardProps) {
             contentRating: stream.contentRating,
             canBypass: stream.isOwner || stream.isUnlocked,
           }}
-          preview={stream.thumbnail ? cdnImage(stream.thumbnail, { width: 720 }) : undefined}
+          preview={coverUrl}
           className="rounded-lg"
         >
+        {/* Every card has the same frame. A picture that does not fill it sits
+            whole in the middle, over a blurred copy of itself. */}
+        {coverUrl && (
+          <img
+            data-live-card-ambient
+            src={coverUrl}
+            alt=""
+            aria-hidden="true"
+            loading="lazy"
+            decoding="async"
+            className="pointer-events-none absolute inset-0 h-full w-full max-w-none scale-125 object-cover blur-2xl brightness-[.55] saturate-150"
+          />
+        )}
         {stream.isLive && (stream.playbackUrl || stream.playbackUrls?.length) ? (
           /* On air: the carousel card plays the stream, not a still of it. */
-          <Suspense fallback={<div className="absolute inset-0 bg-black" />}>
+          <Suspense fallback={null}>
             <LiveFeedPreview
+              whole
               streamId={stream.streamId}
               streamStatus={stream.liveStatus}
               creatorId={stream.creatorId}
               isOwner={stream.isOwner}
               selfReaction={selfReaction}
               urls={[stream.playbackUrl, ...(stream.playbackUrls || [])]}
-              thumbnail={stream.thumbnail ? cdnImage(stream.thumbnail, { width: 720 }) : undefined}
+              thumbnail={coverUrl}
               fallbackLabel={t('feed.live')}
               live={{ title: stream.title, host: stream.creatorUsername }}
               audienceHandoff={previewHandoff}
@@ -225,7 +245,7 @@ export function LiveCard({ stream }: LiveCardProps) {
                aspect-video card at 2x. */
             src={cdnImage(stream.thumbnail, { width: 720 })}
             alt=""
-            className="w-full h-full object-cover rounded-lg"
+            className="relative w-full h-full object-contain rounded-lg"
             loading="lazy"
             decoding="async"
             onError={(e) => {
@@ -237,6 +257,7 @@ export function LiveCard({ stream }: LiveCardProps) {
           /* Ended live (or a live post missing its cover): show the cover image
              if there is one, otherwise its drawn banner — never an empty box. */
           <LiveEndedMedia
+            whole
             thumbnail={stream.thumbnail}
             live={{ id: stream.streamId, title: stream.title, host: stream.creatorUsername }}
             label={stream.replayUrl
@@ -256,26 +277,20 @@ export function LiveCard({ stream }: LiveCardProps) {
           isOwnPost={isOwnStream}
           onLiveReaction={stream.isLive ? sendLiveReaction : undefined}
           onShareToPublicChat={shareTokenId ? () => navigate('/app/messages?chat=public', { state: { shareLiveTokenId: shareTokenId } }) : undefined}
-          postId={stream.id}
-          tokenId={parseInt(stream.id, 10) || undefined}
+          postId={postId}
+          tokenId={stream.tokenId ? Number(stream.tokenId) || undefined : undefined}
           streamMomentTokenId={getStreamMomentTokenId(stream)}
           utilityDesktopAnchor
           className="p-0 mb-2"
           onComment={() => setShowComments(prev => !prev)}
-          isLiked={stream.isLiked}
-          isDisliked={stream.isDisliked}
-          myReaction={stream.myReaction}
-          reactionCounts={stream.reactionCounts}
-          likeCount={stream.isLive ? stream.likeCount : stream.postLikes ?? stream.likeCount}
-          dislikeCount={stream.dislikeCount}
-          commentCount={stream.commentCount}
+          {...engagement}
         />
         <p className="font-semibold text-white text-sm">{_copy("copy.34905eee7328", { defaultValue: "{{value1}} tuned in", value1: stream.viewers })}</p>
-        <h3 className="text-white text-sm mt-1">{stream.title}</h3>
+        <h3 className="text-white text-sm mt-1 line-clamp-2 min-h-[2lh] break-words">{stream.title}</h3>
         {stream.isQuotePost && (stream.quoteRevoked || !stream.quotedPost
           ? <RemovedQuoteNotice className="mt-2" />
           : <QuotedPostEmbed quotedPost={stream.quotedPost} quoteTokenId={stream.id} className="mt-2" />)}
-        <p className="text-zinc-500 text-xs mt-1">{stream.game}</p>
+        <p className="text-zinc-500 text-xs mt-1 truncate min-h-[1lh]">{stream.game}</p>
       </div>
 
       {/* The stream's chat — the same room the post page and the app join.
@@ -284,7 +299,7 @@ export function LiveCard({ stream }: LiveCardProps) {
         <div className="mt-3" data-no-navigate onClick={(e) => e.stopPropagation()}>
           <Suspense fallback={null}>
             <LiveAudienceProfileContext.Provider value={openAudienceProfile}>
-              <LivePostChat tokenId={stream.id} streamId={stream.streamId} isOffline={!stream.isLive} />
+              <LivePostChat tokenId={postId} streamId={stream.streamId} isOffline={!stream.isLive} />
             </LiveAudienceProfileContext.Provider>
           </Suspense>
         </div>

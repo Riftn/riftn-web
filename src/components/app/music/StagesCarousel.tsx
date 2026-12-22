@@ -116,16 +116,14 @@ function StageCard({ space, onClick, wide = false }: { space: AudioSpace; onClic
       </div>
       
       {/* Title */}
-      <h4 className="text-white font-semibold text-sm line-clamp-2 group-hover:text-zinc-300 transition-colors">
+      <h4 className="text-white font-semibold text-sm line-clamp-2 min-h-[2lh] break-words group-hover:text-zinc-300 transition-colors">
         {space.title}
       </h4>
       
-      {/* Description if available */}
-      {space.description && (
-        <p className="text-zinc-500 text-xs mt-1 line-clamp-1">
-          {space.description}
-        </p>
-      )}
+      {/* The line stays when there is no description, so every card is one height */}
+      <p className="text-zinc-500 text-xs mt-1 line-clamp-1 min-h-[1lh]">
+        {space.description}
+      </p>
       </div>
     </button>
   );

@@ -10674,6 +10674,8 @@
     "swipeHint": "Swipe up for the next live",
     "chatJoined": "joined",
     "chatSentGift": "sent",
+    "streamChat": "Stream Chat",
+    "chatEmptyReplay": "No one chatted in this stream",
     "shop": "Shop",
     "shopThisStream": "Shop this stream",
     "streamShop": "Stream shop",

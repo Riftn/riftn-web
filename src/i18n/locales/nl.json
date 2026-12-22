@@ -10865,6 +10865,8 @@
     "swipeHint": "Veeg omhoog voor de volgende live",
     "chatJoined": "is erbij gekomen",
     "chatSentGift": "heeft gestuurd",
+    "streamChat": "Streamchat",
+    "chatEmptyReplay": "Niemand heeft in deze stream gechat",
     "shop": "Winkel",
     "shopThisStream": "Shop deze stream",
     "streamShop": "Stream winkel",
