@@ -7359,6 +7359,8 @@
     "subtitles": "الترجمة النصية",
     "subtitlesIn": "الترجمة النصية · {{language}}",
     "showSubtitles": "إظهار الترجمة",
+    "handRaisedBy": "رفع {{name}} يده",
+    "handUpNote": "يدك مرفوعة. يمكن للمضيف دعوتك إلى المنصة.",
     "subtitleMyVoice": "أضف ترجمة نصية لصوتي",
     "language": "اللغة",
     "asSpoken": "كما تُقال",

@@ -7336,6 +7336,8 @@
     "subtitles": "Sous-titres",
     "subtitlesIn": "Sous-titres · {{language}}",
     "showSubtitles": "Afficher les sous-titres",
+    "handRaisedBy": "{{name}} a levé la main",
+    "handUpNote": "Votre main est levée. L’hôte peut vous faire monter sur scène.",
     "subtitleMyVoice": "Sous-titrer ma voix",
     "language": "Langue",
     "asSpoken": "Comme parlé",
