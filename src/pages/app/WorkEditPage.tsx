@@ -6,7 +6,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import Lock from "@/components/ui/cut-icons/privacy";
 
-import ArrowLeft from "@/components/ui/cut-icons/back";
+import { PageIsland } from '@/components/app/page-kit/PageKit';
 
 import { useWorkJob, useUpdateJob, isJobEditable, isBudgetEditable } from '@/features/work/hooks/use-work';
 import type { WorkJob, WorkCurrency, WorkJobType, WorkPlatform } from '@/features/work/types';
@@ -149,25 +149,20 @@ export default function WorkEditPage() {
   };
 
   return (
-    <div data-work-surface className="max-w-2xl mx-auto px-4 py-6">
+    <div data-work-surface className="max-w-2xl mx-auto pb-6">
       <SEOHead
         title={_copy("copy.5fb924a4a79f", { defaultValue: "Edit {{value1}} | Riftn Bounties", value1: job.title })}
         description={_copy("copy.dbf990b4954b", { defaultValue: "Edit a bounty you posted on Riftn." })}
         url={`${bountyUrl(job)}/edit`}
         noindex
       />
-      <button
-        onClick={() => navigate(bountyPath(job))}
-        className="inline-flex items-center gap-2 text-sm text-white/60 hover:text-white mb-4"
-      >
-        <ArrowLeft className="w-4 h-4" /> {t('work.backToBounty')}
-      </button>
+      <PageIsland back icon="bounties" onBack={() => navigate(bountyPath(job))} title={t('work.editTitle')} />
+      <div className="px-3 pt-3">
 
       <div className="bg-black/60 backdrop-blur-[24px] border border-white/10 rounded-2xl p-6">
         <div className="mb-6 flex items-center gap-3">
           <ThemedIcon icon="bounties" alt="" className="w-12 h-12 shrink-0 object-contain" />
           <div>
-            <h1 className="text-xl font-bold text-white">{t('work.editTitle')}</h1>
             <p className="text-sm text-white/60">
               {t('work.typeLockedNote', { type: t(TYPE_KEYS[job.job_type]) })}
             </p>
@@ -256,6 +251,7 @@ export default function WorkEditPage() {
             </button>
           </div>
         </div>
+      </div>
       </div>
     </div>
   );

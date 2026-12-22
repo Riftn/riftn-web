@@ -2560,7 +2560,7 @@ function AssistantPageForAccount() {
           ) : (
             <BrandIcon src={aiSparkleIcon} alt={_copy("copy.391e40515277", { defaultValue: "Assistant" })} className="w-10 h-10 object-contain group-hover:scale-110 transition-transform" />
           )}
-          <h1 className={phonePill ? cn('truncate text-white', PILL_TEXT) : 'text-lg font-semibold text-white leading-none mt-0.5'}>{t('assistant.title')}</h1>
+          <h1 data-kit-title className={phonePill ? cn('truncate text-white', PILL_TEXT) : 'text-lg font-semibold text-white leading-none mt-0.5'}>{t('assistant.title')}</h1>
         </button>
         </div>
 

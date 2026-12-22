@@ -103,7 +103,6 @@ export default function NftMarketProPage() {
         }}
       />
       <PageIsland
-        back={!!slug && tab === 'collections'}
         onBack={slug && tab === 'collections' ? () => go({}) : undefined}
         backFallback="/nftmarket"
         icon={<ThemedIcon icon="nftmarket" alt="" className="h-[18px] w-[18px] object-contain" />}

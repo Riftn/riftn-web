@@ -5,9 +5,11 @@
 import { useParams, Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
-import { ArrowLeft, Loader2, MonitorPlay, Radio } from 'lucide-react';
+import { Loader2, Radio } from 'lucide-react';
+import { PageIsland } from '@/components/app/page-kit/PageKit';
 import { SEOHead } from '@/components/SEOHead';
 import { getNFTInfo } from '@/lib/api/dehub';
+import { formatCount } from '@/lib/format-count';
 import { buildImageUrl } from '@/lib/media-url';
 import { getRemixCounts, listRemixes, type RemixLink } from '@/lib/remix-links';
 
@@ -73,7 +75,7 @@ export default function PostReactionsPage() {
   const image = original ? buildImageUrl(postId, original.thumbnail_url || original.imageUrl, 1200) : undefined;
 
   return (
-    <main className="mx-auto w-full max-w-2xl px-4 py-4 text-white">
+    <main className="mx-auto w-full max-w-2xl pb-4 text-white">
       <SEOHead
         title={t('reactions.pageTitle', { title, defaultValue: 'Reactions to {{title}} | Riftn' })}
         description={t('reactions.pageDescription', {
@@ -92,15 +94,12 @@ export default function PostReactionsPage() {
           about: { '@type': 'VideoObject', name: title, url: `https://riftn.com/app/post/${postId}` },
         }}
       />
-      <Link to={`/app/post/${postId}`} className="mb-4 inline-flex items-center gap-2 text-sm text-white/70 hover:text-white">
-        <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-        {t('reactions.backToVideo', 'Back to video')}
-      </Link>
-      <h1 className="flex items-center gap-2 text-xl font-semibold">
-        <MonitorPlay className="h-5 w-5" aria-hidden="true" />
-        {t('reactions.heading', 'Reactions')}
-        {total > 0 && <span className="text-white/50">{total}</span>}
-      </h1>
+      <PageIsland
+        back
+        backFallback={`/app/post/${postId}`}
+        title={<>{t('reactions.heading', 'Reactions')}{total > 0 && <span className="ms-2 text-white/50">{formatCount(total)}</span>}</>}
+      />
+      <div className="px-3 pt-1">
       <p className="mt-1 line-clamp-2 text-sm text-white/60">{creator ? `${title} · @${creator}` : title}</p>
 
       {reactions.isLoading ? (
@@ -117,6 +116,7 @@ export default function PostReactionsPage() {
           {t('reactions.more', 'Show more')}
         </button>
       )}
+      </div>
     </main>
   );
 }

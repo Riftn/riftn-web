@@ -5,6 +5,7 @@ import Search from '@/components/ui/cut-icons/search';
 import Plus from '@/components/ui/cut-icons/add';
 import Fullscreen from '@/components/ui/cut-icons/fullscreen';
 import RefreshCw from '@/components/ui/cut-icons/refresh';
+import { IslandAction, PageIsland, PILL_ACTION_CLASS } from '@/components/app/page-kit/PageKit';
 import { ThemedIcon } from '@/components/app/war/WarHudIcon';
 import { useIsTabletOrMobile } from '@/hooks/use-viewport-query';
 import { useFeedSeparator } from '@/lib/feed-separator';
@@ -26,8 +27,6 @@ import '@/styles/messages-phone-list.css';
  * before the page's own code has arrived.
  */
 
-/** Same as PhoneChatListTop's TOOL square. */
-const PHONE_TOOL = 'relative flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white/[0.08] text-zinc-300 [&>svg]:h-[18px] [&>svg]:w-[18px]';
 const TAB_W = [20, 44, 52, 40];
 
 function TabBars({ className }: { className: string }) {
@@ -45,18 +44,19 @@ function TabBars({ className }: { className: string }) {
 function PhoneTop() {
   const { t } = useTranslation();
   return (
-    <div data-phone-chat-top data-phone-chat-big className="shrink-0 pt-1">
-      <div className="flex h-12 items-center gap-1.5 pl-4 pr-3">
-        <button type="button" tabIndex={-1} data-swipe-back className={PHONE_TOOL}><ArrowLeft /></button>
-        <h1 data-phone-chat-title className="min-w-0 flex-1 truncate text-[30px] font-extrabold leading-none tracking-[-0.02em] text-white">
-          {t('messages.title', { defaultValue: 'Messages' })}
-        </h1>
-        <div data-phone-chat-tools className="flex shrink-0 items-center gap-1.5">
-          <button type="button" tabIndex={-1} data-phone-chat-tool="menu" className={PHONE_TOOL}><SlidersHorizontal strokeWidth={1.9} /></button>
-          <button type="button" tabIndex={-1} data-phone-chat-tool="new" className={PHONE_TOOL}><Plus /></button>
-        </div>
-      </div>
-      <div className="relative mx-4 mt-1.5 flex items-center">
+    <div data-phone-chat-top data-phone-chat-big className="shrink-0">
+      <PageIsland
+        back
+        className="relative top-0 shrink-0"
+        title={t('messages.title', { defaultValue: 'Messages' })}
+        actions={(
+          <>
+            <button type="button" tabIndex={-1} data-phone-chat-tool="menu" className={PILL_ACTION_CLASS}><SlidersHorizontal strokeWidth={1.9} /></button>
+            <IslandAction label=""><Plus /></IslandAction>
+          </>
+        )}
+      />
+      <div className="relative mx-3 mt-1.5 flex items-center">
         <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-500" />
         <div data-search-surface data-phone-chat-search className="flex h-10 w-full items-center rounded-xl border-0 bg-white/[0.06] pl-10 pr-10 text-[16px] text-zinc-500">
           <span className="truncate">{t('messages.searchConversations')}</span>
@@ -113,7 +113,7 @@ export function MessagesPageSkeleton() {
   const phone = useIsTabletOrMobile();
   const plain = useFeedSeparator() === 'line';
   return (
-    <div aria-hidden="true" data-messages-skeleton data-inbox-skeleton className="pointer-events-none h-[calc(100dvh_-_var(--app-top-bar))] overflow-hidden pt-1 lg:h-full lg:pb-3 lg:pt-2">
+    <div aria-hidden="true" data-messages-skeleton data-inbox-skeleton className="pointer-events-none h-[calc(100dvh_-_var(--app-top-bar))] overflow-hidden lg:h-full lg:pb-3 lg:pt-2">
       <div className="h-full max-h-full lg:h-[calc(100dvh-32px)]">
         <div
           data-page-bento

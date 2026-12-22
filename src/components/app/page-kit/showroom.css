@@ -1,17 +1,7 @@
 /* Showroom pages (Stores, Ads, Careers). Ink comes from the page's text colour,
    so light themes carry through; only the large picture keeps white words. */
 .show-page { max-width: 80rem; margin-inline: auto; padding: 0 12px 7rem; }
-.show-top { display: flex; align-items: center; gap: 8px; min-height: 52px; }
-.show-title { font-size: 18px; font-weight: 700; line-height: 1.3; letter-spacing: -0.4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .show-muted { font-size: 13px; line-height: 1.4; opacity: 0.78; }
-.show-top .show-muted { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.show-actions { display: flex; flex: none; align-items: center; gap: 2px; margin-inline-end: -10px; }
-.show-action { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 10px; color: inherit; transition: transform 160ms ease-out; }
-.show-action:first-child:not(.show-actions *) { margin-inline-start: -11px; }
-.show-action svg { width: 21px; height: 21px; }
-.show-action:active { transform: scale(0.92); }
-@media (hover: hover) { .show-action:hover { background: color-mix(in srgb, currentColor 8%, transparent); } }
-.show-tabs { margin-bottom: 10px; }
 .show-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
 
 .show-hero { position: relative; height: min(430px, 62svh); min-height: 340px; margin-inline: -12px; overflow: hidden; color: #fff; background: #16181d; isolation: isolate; touch-action: pan-y; }
@@ -57,9 +47,6 @@
 
 @media (min-width: 1024px) {
   .show-page { padding-inline: 16px; }
-  .show-top { min-height: 60px; }
-  .show-title { font-size: 24px; }
-  .show-action { width: 40px; height: 40px; }
   .show-body { gap: 26px; }
   .show-hero { height: 440px; margin-inline: 0; border-radius: 16px; }
   .show-picture { inset: 0 0 0 auto; width: 56%; height: 100%; object-position: 50% 40%; -webkit-mask-image: linear-gradient(90deg, transparent, #000 34%); mask-image: linear-gradient(90deg, transparent, #000 34%); }

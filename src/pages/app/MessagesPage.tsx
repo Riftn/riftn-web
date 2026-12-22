@@ -2183,7 +2183,7 @@ export default function MessagesPage({ fullscreen: standalone = false, immersive
   }
 
   return (
-    <div style={keyboardStyle} className={`${mobileChatHeight} pt-1 lg:h-full lg:pt-2 lg:pb-3 overflow-hidden`}>
+    <div style={keyboardStyle} className={`${mobileChatHeight} lg:h-full lg:pt-2 lg:pb-3 overflow-hidden`}>
       <SEOHead title={_copy("copy.3875aefdf8b8", { defaultValue: "Messages: Direct & Group Chat" })} description={_copy("copy.a058b8f54f71", { defaultValue: "Send direct messages, create group chats, share media and connect with other users privately on Riftn, your inbox on the user-owned social platform." })} url="https://riftn.com/app/messages" />
       <h1 className="sr-only">{_copy("copy.6b5c348f0adc", { defaultValue: "Riftn Messages — Decentralised Social Media, Censorship Resistant & Freedom of Speech" })}</h1>
       {listColumn}
