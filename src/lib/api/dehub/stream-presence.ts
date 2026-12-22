@@ -109,6 +109,33 @@ export function watchStreamPlayback(streamId: string, onPaused: (paused: boolean
   } };
 }
 
+/**
+ * End your own broadcast now, the same request the app sends: the room hears
+ * it at once and the replay starts saving. The server checks the owner.
+ */
+export function endStreamNow(streamId: string): void {
+  if (!getAuthToken()) return;
+  const conn = acquireStreamSocket();
+  const { socket } = conn;
+  const done = () => {
+    clearTimeout(timer);
+    socket.off('connect', send);
+    socket.off('stream.end', heard);
+    releaseStreamSocket(conn);
+  };
+  const send = () => {
+    socket.emit(EVENT.joinRoom, { streamId });
+    socket.emit('stream.end', { streamId });
+  };
+  const heard = (data: { streamId?: string }) => {
+    if (String(data?.streamId) === streamId) done();
+  };
+  const timer = setTimeout(done, 10_000);
+  socket.on('stream.end', heard);
+  if (socket.connected) send();
+  else socket.once('connect', send);
+}
+
 export function watchStreamReactions(streamId: string, onReaction: (event: StreamReactionBroadcast) => void): StreamPresence {
   const conn = acquireStreamSocket();
   const socket = conn.socket;

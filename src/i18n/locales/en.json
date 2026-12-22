@@ -10555,6 +10555,7 @@
     "coverTooLarge": "Cover image must be under 8 MB",
     "enterTitle": "Please enter a stream title",
     "screenShareCancelled": "Screen sharing was cancelled.",
+    "cancelled": "Live cancelled",
     "shopItemsNotAttached_one": "{{count}} shop item could not be attached — add it from the shop panel.",
     "shopItemsNotAttached_other": "{{count}} shop items could not be attached — add them from the shop panel.",
     "publishing": "Publishing to decentralized database...",

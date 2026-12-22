@@ -486,28 +486,39 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream, ini
 
   const startComposerStream = (camera = cameraEnabled, mic = micEnabled) => {
     if (!initialStream || (!camera && !mic)) return;
+    // Per launch: one that fails after an earlier success is still discarded.
+    wentLiveRef.current = false;
     setStep('broadcasting');
     // The title lives on the published post now, so a pending copy of it must
     // not resurface in the next go-live.
     draft.clear();
 
-    const token = getAuthToken();
-    const addr = walletAddress;
-    if (token && addr) {
-      markLivePromiseRef.current = supabase.functions
-        .invoke('mark-stream-live', {
-          body: { tokenId: initialStream.tokenId, streamId: initialStream.streamId },
-          headers: { 'x-wallet-address': addr.toLowerCase(), 'x-dehub-token': token },
-        })
-        .then(({ error }) => {
-          if (error) logger.warn('mark-stream-live failed (non-blocking)', error);
-        });
-      startHeartbeat(String(initialStream.tokenId), initialStream.streamId);
-    }
     logger.info('Broadcast handed over from the composer', {
       tokenId: initialStream.tokenId,
       streamId: initialStream.streamId,
     });
+  };
+
+  /**
+   * On air for real: only now does the post read as live. Marked when the sheet
+   * opened, a refused camera or a dead connection showed everyone a live with
+   * no picture. Reconnects land here too, and the beat already runs for them.
+   */
+  const handleOnAir = () => {
+    wentLiveRef.current = true;
+    const token = getAuthToken();
+    const addr = walletAddressRef.current?.toLowerCase();
+    if (heartbeatRef.current || !streamData?.tokenId || !token || !addr) return;
+    const { tokenId, streamId } = streamData;
+    markLivePromiseRef.current = supabase.functions
+      .invoke('mark-stream-live', {
+        body: { tokenId, streamId },
+        headers: { 'x-wallet-address': addr, 'x-dehub-token': token },
+      })
+      .then(({ error }) => {
+        if (error) logger.warn('mark-stream-live failed (non-blocking)', error);
+      });
+    startHeartbeat(String(tokenId), streamId);
   };
 
   /**
@@ -755,6 +766,15 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream, ini
     // (deriveIsLive reads it) — the backend's top-level status transitions
     // via the Livepeer idle webhook once ingest actually stops.
     if (streamData.streamId) {
+      // This browser is the broadcast, so End is the end: say so to the room.
+      // The marker alone left viewers on "Live paused" through the 90 seconds
+      // a dropped connection is given, and the replay waited for them too.
+      // An encoder keeps the marker only: cut off, it would start a new live.
+      if (step === 'broadcasting') {
+        void import('@/lib/api/dehub/stream-presence')
+          .then(({ endStreamNow }) => endStreamNow(streamData.streamId!))
+          .catch(() => undefined);
+      }
       try {
         await endLiveStream(streamData.streamId);
         logger.info('Stream end marker set', { streamId: streamData.streamId });
@@ -1756,7 +1776,7 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream, ini
                     streamId={streamData.streamId}
                     tokenId={String(streamData.tokenId)}
                     onEnd={handleEndStream}
-                    onLive={() => { wentLiveRef.current = true; }}
+                    onLive={handleOnAir}
                     // Every self-hosted route failed before any media: the
                     // same stream moves to Livepeer and the broadcaster
                     // publishes there. The props above are left alone on

@@ -10557,6 +10557,7 @@
     "coverTooLarge": "La imagen de portada debe pesar menos de 8 MB",
     "enterTitle": "Escribe un título para la retransmisión",
     "screenShareCancelled": "Se canceló compartir la pantalla.",
+    "cancelled": "Directo cancelado",
     "shopItemsNotAttached_one": "No se pudo adjuntar {{count}} artículo de la tienda: añádelo desde el panel de la tienda.",
     "shopItemsNotAttached_other": "No se pudieron adjuntar {{count}} artículos de la tienda: añádelos desde el panel de la tienda.",
     "publishing": "Publicando en la base de datos descentralizada...",

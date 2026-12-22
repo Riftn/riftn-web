@@ -10746,6 +10746,7 @@
     "coverTooLarge": "Omslagafbeelding moet kleiner zijn dan 8 MB",
     "enterTitle": "Voer een streamtitel in",
     "screenShareCancelled": "Schermsharing is geannuleerd.",
+    "cancelled": "Live geannuleerd",
     "shopItemsNotAttached_one": "{{count}} winkelitem kon niet worden bijgevoegd — voeg het toe vanuit het winkelpaneel.",
     "shopItemsNotAttached_other": "{{count}} winkelitems konden niet worden bijgevoegd — voeg ze toe vanuit het winkelpaneel.",
     "publishing": "Publiceren naar gedecentraliseerde database...",

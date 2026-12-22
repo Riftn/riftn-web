@@ -14,9 +14,14 @@ vi.mock('react-i18next', async (load) => ({
   useTranslation: () => ({ t: (key: string) => key, i18n: { language: 'en' } }),
 }));
 vi.mock('@/components/app/modals/GoLiveBroadcaster', () => ({
-  GoLiveBroadcaster: ({ cameraEnabled, micEnabled }: { cameraEnabled: boolean; micEnabled: boolean }) =>
-    <div data-testid="on-air">{`${cameraEnabled}:${micEnabled}`}</div>,
+  GoLiveBroadcaster: ({ cameraEnabled, micEnabled, onLive, onEnd }: { cameraEnabled: boolean; micEnabled: boolean; onLive: () => void; onEnd: () => void }) =>
+    <div data-testid="on-air" onClick={onLive} onDoubleClick={onEnd}>{`${cameraEnabled}:${micEnabled}`}</div>,
 }));
+const api = vi.hoisted(() => ({ endStreamNow: vi.fn(), endLiveStream: vi.fn(() => Promise.resolve({ result: true })), deletePost: vi.fn(() => Promise.resolve({ result: true })) }));
+vi.mock('@/lib/api/dehub/stream-presence', async (load) => ({ ...(await load<object>()), endStreamNow: api.endStreamNow }));
+vi.mock('@/lib/api/dehub/livestream', async (load) => ({ ...(await load<object>()), endLiveStream: api.endLiveStream }));
+vi.mock('@/lib/api/dehub/content', async (load) => ({ ...(await load<object>()), deletePost: api.deletePost }));
+vi.mock('@/lib/api/dehub', async (load) => ({ ...(await load<object>()), deletePost: api.deletePost }));
 vi.mock('@/components/app/cards/LivePostChat', () => ({ LivePostChat: () => null }));
 
 const stream = {
@@ -34,7 +39,33 @@ it('goes straight on air with the devices picked in the composer', async () => {
   open({ camera: false, mic: true });
   expect(await screen.findByTestId('on-air')).toHaveTextContent('false:true');
   expect(screen.queryByText('goLive.devices')).toBeNull();
-  expect(invoke.mock.calls.filter(([name]: unknown[]) => name === 'mark-stream-live')).toHaveLength(1);
+});
+
+const marks = () => invoke.mock.calls.filter(([name]: unknown[]) => name === 'mark-stream-live');
+
+it('reads as live only once it is really on air, and is marked once', async () => {
+  open({ camera: true, mic: true });
+  const broadcast = await screen.findByTestId('on-air');
+  expect(marks()).toHaveLength(0);
+  fireEvent.click(broadcast);
+  fireEvent.click(broadcast); // back after a drop
+  expect(marks()).toHaveLength(1);
+});
+
+it('ends for the room at once', async () => {
+  open({ camera: true, mic: true });
+  const broadcast = await screen.findByTestId('on-air');
+  fireEvent.click(broadcast);
+  fireEvent.doubleClick(broadcast);
+  await waitFor(() => expect(api.endStreamNow).toHaveBeenCalledWith('s1'));
+  expect(api.deletePost).not.toHaveBeenCalled();
+});
+
+it('takes the post down when it never got on air', async () => {
+  open({ camera: true, mic: true });
+  fireEvent.doubleClick(await screen.findByTestId('on-air'));
+  await waitFor(() => expect(api.deletePost).toHaveBeenCalledWith('1'));
+  expect(api.endStreamNow).not.toHaveBeenCalled();
 });
 
 it('still asks first when no devices were picked (a scheduled stream)', async () => {
