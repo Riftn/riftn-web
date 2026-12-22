@@ -243,17 +243,19 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
   const replyInput = useRef<HTMLInputElement>(null);
   const sendingReply = useRef(false);
 
-  const hasStory = !!entry && !!item;
+  // Covered, the open post owns playback: holding the page here paused its
+  // video again the moment anyone pressed play.
+  const ownsPlayback = !!entry && !!item && !covered;
   useLayoutEffect(() => {
     const viewer = viewerRef.current;
-    if (!hasStory || !viewer) return;
+    if (!ownsPlayback || !viewer) return;
     const releaseMedia = pauseMediaOutside(viewer);
     const releaseSessions = suspendPageMediaSessions();
     return () => {
       releaseMedia();
       releaseSessions();
     };
-  }, [hasStory]);
+  }, [ownsPlayback]);
 
   // ── Moving between moments ────────────────────────────────────────
   const close = useCallback(() => {

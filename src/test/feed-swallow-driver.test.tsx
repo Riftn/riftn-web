@@ -133,3 +133,29 @@ it('keeps content that starts below the cut line, as a profile grid does', () =>
   expect(cutLayer.style.marginBottom).toBe('');
   expect(content.style.display).toBe('');
 });
+
+it('stops a post that reaches under the search box below that box', () => {
+  vi.stubGlobal('ResizeObserver', class { observe() {} unobserve() {} disconnect() {} });
+  document.documentElement.dataset.theme = 'system';
+  document.body.innerHTML = `<div data-feed-nav-outer style="background-color: rgb(0, 0, 0)"><div data-feed-nav></div></div>
+    <aside data-desktop-right-rail><div data-search-bento></div></aside><div id="post" style="overflow-y: auto"></div>`;
+  const place = (selector: string, rect: Partial<DOMRect>) => {
+    const el = document.querySelector<HTMLElement>(selector)!;
+    el.getBoundingClientRect = () => rect as DOMRect;
+    return el;
+  };
+  place('[data-feed-nav-outer]', { top: 0, bottom: 56, height: 56 });
+  Object.defineProperty(place('[data-feed-nav]', { top: 8, bottom: 44, height: 36 }), 'offsetParent', { value: document.body });
+  place('[data-desktop-right-rail]', { left: 862, width: 288 });
+  place('[data-search-bento]', { top: 8, bottom: 44, height: 36 });
+  const post = place('#post', { top: 0, left: 231, width: 915, height: 666 });
+  post.style.setProperty('--watch-extension', '284px');
+  const first = renderHook(() => useFeedSwallowClip({ current: post }, '[data-feed-nav]'));
+  expect(post.style.clipPath).toContain('631.00px 56.00px');
+  first.unmount();
+  // A see-through nav strip hides nothing, so the box itself is the edge.
+  document.querySelector<HTMLElement>('[data-feed-nav-outer]')!.style.backgroundColor = 'transparent';
+  const second = renderHook(() => useFeedSwallowClip({ current: post }, '[data-feed-nav]'));
+  expect(post.style.clipPath).toContain('631.00px 44.00px');
+  second.unmount();
+});
