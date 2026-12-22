@@ -103,9 +103,7 @@ html[data-theme="immersive"][data-system-tone="light"]:not([data-im-standalone])
       &, & svg { color: white !important; }
     }
     :is([data-im-guide], [data-im-directory]) :is(button, a),
-    [data-im-title] h1, [data-im-section] > header h2, [data-im-empty] h2,
-    [data-profile-tabs] [data-feed-tab-btn] { color: var(--sl-ink) !important; }
-    [data-profile-tabs] [aria-pressed="true"] { border-bottom-color: var(--sl-ink) !important; }
+    [data-im-title] h1, [data-im-section] > header h2, [data-im-empty] h2 { color: var(--sl-ink) !important; }
     [data-im-guide] > button, [data-im-guide] a[aria-current],
     [data-immersive-header] form button, [data-im-directory] button[aria-pressed=true],
     [data-fsc-list] [data-chat-list-row][data-selected] { background: var(--sl-card) !important; }

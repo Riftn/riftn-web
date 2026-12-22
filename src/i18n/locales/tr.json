@@ -11881,6 +11881,8 @@
     "unlike": "Beğenmekten vazgeç"
   },
   "audioPost": {
+    "back15": "15 saniye geri",
+    "forward15": "15 saniye ileri",
     "popOut": "Açılır pencere — göz atarken dinlemeye devam edin",
     "closeCornerPlayer": "Köşedeki oyuncuyu kapat",
     "cornerPlayer": "Ses sonrası oynatma",

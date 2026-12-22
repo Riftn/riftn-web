@@ -14,7 +14,7 @@ import { openBadgeShowcase, preloadBadgeShowcase } from '@/lib/badge-showcase';
 import { badgeHoverArt } from '@/lib/badge-hover-art';
 import { useMediaQuery } from '@/hooks/use-media-query';
 import { useInlineBadgeFont } from '@/hooks/use-inline-badge-font';
-import { badgePosterSit, badgeTierScale } from '@/lib/badge-poster-bounds';
+import { badgeInk } from '@/lib/badge-poster-bounds';
 import { badgeSmallSrcSet, warmBadgeStills } from '@/lib/badge-small-art';
 
 function BadgeAnimation({ src, style, onError }: { src: string; style: CSSProperties; onError: () => void }) {
@@ -76,17 +76,6 @@ const BADGE_OPTICS: Record<string, { left: number; top: number; right: number; b
   "Megalodon": { left: 11, top: 15, right: 117, bottom: 117 },
 };
 
-// Optical resting line of the original stills, measured like badgePosterSit.
-const BADGE_SIT: Record<string, number> = {
-  "Crab": 114, "Ghost Lobster": 108, "Piranha": 112, "Giant Tortoise": 112, "King Cobra": 117, "Octopus": 118,
-  "Crocodile": 115, "Dolphin": 117, "Tiger Shark": 113, "Killer Whale": 118, "Great White Shark": 114,
-  "Blue Whale": 115, "Megalodon": 114,
-};
-
-// The gold seal ends in a thin point, so it rests on the same quarter-width
-// line as the tiers: the lowest row a quarter as wide as the seal.
-const GOLD_SIT = 117;
-
 function badgeNameFromAssetUrl(url: string | null): string | undefined {
   if (!url) return undefined;
   let decodedUrl = url;
@@ -132,15 +121,15 @@ export function BadgeIcon({ badgeBalance, username, lookupId, holder, badgeLock,
   const optics = (originalStill ? BADGE_OPTICS['Killer Whale'] : art?.posterBounds) ?? (visualName ? BADGE_OPTICS[visualName] : undefined);
   const bounds = gold ? { left: 1, top: 1, right: 127, bottom: 123 } : optics ?? { left: 0, top: 0, right: 128, bottom: 128 };
   const artworkHeight = bounds.bottom - bounds.top;
-  // Each tier's optical resting line (its body, not a dangling claw or tail tip).
-  const sitRow = gold ? GOLD_SIT : !visualName ? bounds.bottom
-    : (originalStill || !art ? BADGE_SIT[visualName] : badgePosterSit[visualName]) ?? bounds.bottom;
-  const sit = artworkSize ? 1 : Math.min(1, Math.max(0, (sitRow - bounds.top) / artworkHeight));
-  // A lone badge rests on the name baseline. In groups, fit the entire
-  // silhouette in the shared height so tails cannot pull the center down.
-  const tierScale = badgeTierScale[visualName ?? ''] ?? 1;
+  // Beside a name every badge shows the same height, from its own first visible
+  // row to its last, and that last row rests on the name's baseline. In groups,
+  // fit the entire silhouette in the shared height so tails cannot pull the
+  // center down.
+  const [inkTop, inkBottom] = badgeInk[gold ? 'Riftn Gold' : visualName ?? ''] ?? [bounds.top, bounds.bottom];
+  const sit = artworkSize ? 1 : (inkBottom - bounds.top) / artworkHeight;
+  const inkScale = artworkHeight / (inkBottom - inkTop);
   const cap = artworkSize ?? (typeof CSS !== 'undefined' && typeof CSS.supports === 'function' && CSS.supports('height', '1cap')
-    ? `${1.27 * tierScale}cap` : `${0.93 * tierScale}em`);
+    ? `${1.27 * inkScale}cap` : `${0.93 * inkScale}em`);
   const opticalStyle: CSSProperties = {
     width: `calc(${(bounds.right - bounds.left) / artworkHeight} * ${cap})`,
     height: artworkSize ?? `calc(${sit} * ${cap})`,
@@ -262,7 +251,11 @@ export function BadgeIcon({ badgeBalance, username, lookupId, holder, badgeLock,
             openBadgeShowcase(visualName ?? null, e.currentTarget, holder ?? lookupId ?? username ?? null);
           }}
         >
-          {cardTarget ? <span style={opticalStyle}>{artwork}</span> : artwork}
+          {cardTarget
+            // The card centres this tap area on the name, so a line as tall as
+            // the name's own puts the badge on the same baseline.
+            ? <span style={artworkSize ? undefined : { lineHeight: '20px', whiteSpace: 'nowrap' }}><span style={opticalStyle}>{artwork}</span></span>
+            : artwork}
         </span>
       </TooltipTrigger>
       <TooltipContent side="top" className="text-xs capitalize">

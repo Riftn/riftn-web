@@ -18,10 +18,10 @@
  * wired up; until then it is an executable statement of the contract.
  */
 
-import { readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { RESERVED_USERNAMES, isReservedUsername } from '@/lib/reserved-usernames';
+import { RESERVED_USERNAMES, ROUTE_SEGMENTS, WORKER_ASSET_ROUTES, isReservedUsername } from '@/lib/reserved-usernames';
 
 const ROOT = resolve(__dirname, '../..');
 const APP_TSX = readFileSync(resolve(ROOT, 'src/App.tsx'), 'utf8');
@@ -64,6 +64,18 @@ describe('reserved usernames', () => {
   it('reserves every path the edge worker redirects away', () => {
     const unreserved = workerRedirectSegments().filter((s) => !isReservedUsername(s));
     expect(unreserved, `unreserved worker redirects: ${unreserved.join(', ')}`).toEqual([]);
+  });
+
+  it('never reads a standalone page in public/ as a username', () => {
+    const wrangler = readFileSync(resolve(ROOT, 'wrangler.jsonc'), 'utf8');
+    const known = new Set([...ROUTE_SEGMENTS, ...WORKER_ASSET_ROUTES]);
+    const pages = readdirSync(resolve(ROOT, 'public')).filter((dir) => existsSync(resolve(ROOT, 'public', dir, 'index.html')));
+    expect(pages).toContain('gift-show');
+    // Served straight from assets, or answered by its own branch in the worker:
+    // either way it never reaches the profile check.
+    const handled = (dir: string) => wrangler.includes(`"!/${dir}/*"`) || WORKER.includes(`'/${dir}/`);
+    const missed = pages.filter((dir) => !known.has(dir) && !handled(dir));
+    expect(missed, `pages the worker answers as a missing profile: ${missed.join(', ')}`).toEqual([]);
   });
 
   it('found routes to check (guards against the parsers silently matching nothing)', () => {

@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { BadgeIcon } from './BadgeIcon';
 import { BadgedName } from './BadgedName';
 import { badgeHoverArt } from '@/lib/badge-hover-art';
+import { badgeInk } from '@/lib/badge-poster-bounds';
 import { openBadgeShowcase, preloadBadgeShowcase } from '@/lib/badge-showcase';
 
 vi.mock('@/hooks/use-badge-balance', () => ({
@@ -46,6 +47,23 @@ describe('badge hover playback', () => {
     await act(() => new Promise<void>(resolve => requestAnimationFrame(() => resolve())));
     expect(screen.getByRole('button').style.fontSize).toBe('24px');
     expect(screen.getByRole('button').style.verticalAlign).toBe('baseline');
+  });
+
+  it('draws every tier at one visible height with its last row on the name baseline', () => {
+    vi.stubGlobal('CSS', { ...globalThis.CSS, supports: () => false });
+    for (const [tier, [top, bottom]] of Object.entries(badgeInk)) {
+      if (tier === 'Riftn Gold') continue;
+      badgeTier = tier;
+      const { container, unmount } = render(<BadgeIcon />);
+      const image = container.querySelector<HTMLElement>('[data-badge-icon]')!;
+      const box = screen.getByRole('button');
+      const em = (value: string) => value.match(/-?[\d.]+(?:e-?\d+)?/g)!.slice(0, 2).map(Number).reduce((a, b) => a * b);
+      const canvas = em(image.style.height);
+      expect(canvas * (bottom - top) / 128).toBeCloseTo(0.93, 3);
+      expect(em(image.style.top) + canvas * bottom / 128).toBeCloseTo(em(box.style.height), 3);
+      unmount();
+    }
+    vi.unstubAllGlobals();
   });
 
   it('uses a shared height and center when verification is present', () => {

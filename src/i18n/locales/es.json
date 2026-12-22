@@ -11878,6 +11878,8 @@
     "unlike": "Ya no me gusta"
   },
   "audioPost": {
+    "back15": "Retroceder 15 segundos",
+    "forward15": "Avanzar 15 segundos",
     "popOut": "Pop out — sigue escuchando mientras navegas",
     "closeCornerPlayer": "Cerrar el jugador de esquina",
     "cornerPlayer": "Reproducción de post de audio",

@@ -17,6 +17,7 @@ import { applyVideoVolume } from '@/lib/dub-volume';
 import { visualActivity } from '@/lib/visual-activity';
 import { usePictureInPicture } from '@/hooks/use-picture-in-picture';
 import { isVideoInPictureInPicture, releaseAfterPictureInPicture } from '@/lib/picture-in-picture';
+const ShortsAudioStage = lazy(() => import('./ShortsAudioStage').then(m => ({ default: m.ShortsAudioStage })));
 const ShortsPhotoPager = lazy(() => import('./ShortsPhotoPager').then(m => ({ default: m.ShortsPhotoPager })));
 import { createPortal } from 'react-dom';
 import { Loader2 } from "lucide-react";
@@ -151,6 +152,8 @@ interface VideoSlideProps {
   feedMenuEnabled?: boolean;
   /** A side hold owns the finger, so the pager must not page under it. */
   onHoldChange?: (active: boolean) => void;
+  /** The play button of an audio post, which also turns the sound on. */
+  onAudioToggle?: () => void;
 }
 
 const VideoSlideBody = memo(function VideoSlideBody({
@@ -184,6 +187,7 @@ const VideoSlideBody = memo(function VideoSlideBody({
   sideGestures = false,
   feedMenuEnabled = false,
   onHoldChange,
+  onAudioToggle,
 }: VideoSlideProps) {
   const { t: _copy } = _useCopy();
   const isLooping = useMediaLooping();
@@ -790,7 +794,10 @@ const VideoSlideBody = memo(function VideoSlideBody({
         )}
         {short.imageUrls?.length ? (
           <Suspense fallback={<img src={short.imageUrls[0]} alt="" className="w-full h-full object-contain" />}>
-            <ShortsPhotoPager images={short.imageUrls} galleryKey={String(short.id)} />
+            {short.audioPost && short.soundtrackUrl
+              ? <ShortsAudioStage id={String(short.id)} cover={short.imageUrls[0]} artist={short.displayName || short.username} audioUrl={short.soundtrackUrl}
+                mediaRef={videoRef} isActive={isActive} silent={isMuted} onToggle={() => onAudioToggle?.()} />
+              : <ShortsPhotoPager images={short.imageUrls} galleryKey={String(short.id)} />}
           </Suspense>
         ) : null}
         {transcodingStatus === 'failed' ? (
@@ -884,7 +891,7 @@ const VideoSlideBody = memo(function VideoSlideBody({
       {isActive && <TapReactionBurst postId={short.id} />}
 
       {/* Play/Pause indicator - only shown on explicit tap */}
-      {showPlayIndicator && (
+      {showPlayIndicator && !short.audioPost && (
         <div className="absolute inset-0 flex items-center justify-center pointer-events-none z-10">
           <motion.div
             initial={{ scale: 0, opacity: 0 }}

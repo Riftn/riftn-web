@@ -214,23 +214,4 @@ html[data-theme="scroller"] [data-profile-pull-body] [data-profile-content] { pa
     min-width: 0;
     max-width: 100%;
   }
-  [data-media-profile="immersive"] [data-profile-cover] { aspect-ratio: 4 / 1; }
-  [data-media-profile="immersive"] [data-channel-info] {
-    display: grid;
-    grid-template-columns: 90px minmax(0, 1fr);
-    gap: 10px 16px;
-    align-items: center;
-    padding: 16px 16px 0;
-  }
-  [data-media-profile="immersive"] :is([data-channel-controls], [data-profile-body]) { display: contents; }
-  [data-media-profile="immersive"] [data-profile-body] > * { grid-column: 1 / -1; min-width: 0; }
-  [data-media-profile="immersive"] [data-profile-avatar] {
-    grid-area: 1 / 1;
-    --profile-avatar-size: 90px;
-  }
-  [data-media-profile="immersive"] [data-profile-body] > [data-profile-name] { grid-area: 1 / 2; }
-  [data-media-profile="immersive"] [data-profile-counts] { grid-row: 2; margin-top: 0; }
-  [data-media-profile="immersive"] [data-profile-actions] { grid-column: 1 / -1; margin: 0; }
-  [data-media-profile="immersive"] [data-profile-actions] button { border-radius: 24px; }
-  [data-media-profile="immersive"] .profile-summary-bio { margin-top: 0; }
 }

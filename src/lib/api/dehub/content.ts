@@ -896,6 +896,11 @@ export interface PostQuotaStatus {
    */
   textCharsPerPost?: number;
   /**
+   * Longest voice recording this tier may post as a comment or reply, in
+   * seconds. Optional for an older API; see `voiceReplySeconds`.
+   */
+  voiceReplySeconds?: number;
+  /**
    * Today's mints and how many of them reach the home feed. Only reach: a
    * mint past the number still goes through. Optional for an older API.
    */
@@ -929,7 +934,9 @@ export interface PostQuotaCost {
 export async function getPostQuota(): Promise<PostQuotaStatus | null> {
   try {
     const res = await apiCall<any>('/api/post_quota', { requiresAuth: true });
-    return res && typeof res.textPostsPerDay === 'number' ? (res as PostQuotaStatus) : null;
+    // The API answers `{ status, result }`.
+    const quota = res?.result ?? res;
+    return quota && typeof quota.textPostsPerDay === 'number' ? (quota as PostQuotaStatus) : null;
   } catch (err) {
     console.warn('[PostQuota] Could not read the allowance:', err);
     return null;

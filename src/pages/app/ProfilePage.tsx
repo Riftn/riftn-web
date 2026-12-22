@@ -56,6 +56,7 @@ import { ProfileContentToolbar } from '@/components/app/profile/ProfileContentTo
 import { ProfileSkeleton } from '@/components/app/PageSkeletons';
 import type { ProfileAsk } from '@/components/app/profile/useProfileChat';
 const ProfileChat = lazy(() => import('@/components/app/profile/ProfileChat'));
+const ProfileSpotlightRows = lazy(() => import('@/components/app/profile/ProfileSpotlightRows'));
 const ProfileBooksRow = lazy(() => import('@/components/app/books/ProfileBooksRow'));
 import { ProfileOptionsContent } from '@/components/app/profile/ProfileOptionsDrawer';
 import { parseDefaultProfileTab, isProfileTabValue, type TabValue } from '@/components/app/profile/ProfileConstants';
@@ -501,6 +502,7 @@ export default function ProfilePage() {
     };
   }, [!!data.profile, holdForReveal, tabsStickyTop]);
 
+  const spotlightCount = (tab: TabValue) => data.PROFILE_TABS.find(item => item.value === tab)?.count ?? null;
   const selectTab = useCallback((tab: TabValue) => {
     if (tab === activeTab) return;
     const content = tabContentRef.current;
@@ -1013,6 +1015,21 @@ return () => rail.removeEventListener('wheel', onWheel);
         <div ref={tabContentRef} data-feed-swallow-bounds style={{ minHeight: tabContentMinHeight || undefined, overflowAnchor: 'none' }}>
         <div ref={profileContentRef} data-profile-content>
         <FeedSwallowMotion>
+        {/* Desktop Immersive opens on rows of the newest videos, lives and images;
+            the toolbar and the whole feed carry on under them. */}
+        {immersiveChannel && activeTab === 'home' && !data.isBlocked && data.apiProfile?.walletAddress
+          && (data.isViewingOwnProfile || !data.isTargetPrivate || data.isFollowing) && (
+          <Suspense fallback={null}>
+            <ProfileSpotlightRows
+              userId={data.apiProfile.walletAddress}
+              viewerAddress={data.contentQuery.viewerAddress}
+              includeOwnScheduled={data.contentQuery.includeOwnScheduled}
+              sortMode={data.hasCustomOrder ? 'custom' : 'newest'}
+              counts={{ videos: spotlightCount('videos'), live: spotlightCount('live'), images: spotlightCount('images') }}
+              onSeeAll={selectTab}
+            />
+          </Suspense>
+        )}
         {/* Sort + search, on the four tabs actually backed by this creator's
             content. The other tabs (plans, live, fractions, pinned) come from
             their own endpoints and the toolbar would do nothing there. */}
