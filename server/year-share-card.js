@@ -1,7 +1,7 @@
 import { postCardData, plainPostText, profileCardData, wrapBold, textWidth } from './post-share-card.js';
 import { publicProfileBadges } from './post-share-details.js';
 
-export const YEAR_CARD_VERSION = 'v2';
+export const YEAR_CARD_VERSION = 'v3';
 const DIGITS = 4;
 /** Pictures looked at before four are chosen: enough to skip dark and repeated ones. */
 export const YEAR_CANDIDATES = 20;
@@ -98,21 +98,31 @@ export function yearWordsSvg(data) {
   return `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630">${yearWords(data).svg}</svg>`;
 }
 
-/** The year in giant digits cut out of the person's own pictures, their name under it. */
-export function renderYearCardSvg(data, { logo, avatar = '', art = '', badge = null, pictures = [], wordsEnd = 0 }) {
-  const own = pictures.length === DIGITS;
-  // One picture for all four: Riftn's own where theirs would leave the digits dark.
-  const through = art || avatar;
-  const back = own ? pictures[0] : through;
-  const digits = Array.from(data.year);
-  // Nudged so the first and last digit meet the card's margins; the stroke is the extra weight the font file lacks.
-  const glyph = (digit, i) => `<text x="${LEFT + SLOT * (i + .5) - 13 + i * 7.7}" y="${BASE}" text-anchor="middle" font-family="Manrope" font-weight="700" font-size="466" fill="#fff" stroke="#fff" stroke-width="12">${digit}</text>`;
-  const cuts = own
-    ? digits.map((digit, i) => `<mask id="d${i}" maskUnits="userSpaceOnUse" x="0" y="0" width="1200" height="630">${glyph(digit, i)}</mask>`).join('')
-    : `<mask id="d" maskUnits="userSpaceOnUse" x="0" y="0" width="1200" height="630">${digits.map(glyph).join('')}</mask>`;
-  const fill = own
-    ? digits.map((_, i) => `<g mask="url(#d${i})"><rect x="${LEFT + SLOT * i - 20}" y="100" width="${SLOT + 40}" height="380" fill="#25262c"/><svg x="${LEFT + SLOT * i - 10}" y="104" width="${SLOT + 20}" height="372"><image width="${SLOT + 20}" height="372" preserveAspectRatio="xMidYMid slice" xlink:href="${pictures[i]}"/></svg><rect width="1200" height="630" fill="#fff" fill-opacity=".09"/></g>`).join('')
-    : `<g mask="url(#d)"><rect width="1200" height="630" fill="#f4f4f6"/>${through ? `<svg x="${LEFT - 10}" y="104" width="${RIGHT - LEFT + 20}" height="372"><image width="${RIGHT - LEFT + 20}" height="372" preserveAspectRatio="xMidYMid slice" xlink:href="${through}"/>${art ? `<image width="${RIGHT - LEFT + 20}" height="372" preserveAspectRatio="xMidYMid slice" opacity=".55" style="mix-blend-mode:screen" xlink:href="${art}"/>` : ''}</svg>` : ''}</g>`;
+/** Characters across and down the card, as the scene files in public/year were drawn. */
+const GRID = [134, 42];
+
+/**
+ * What shows through the digits, one dot per character: four pictures, one of them through
+ * all four, or the wrap up's green for someone whose pictures would leave them dark.
+ */
+export function yearFillSvg(pictures) {
+  const wide = RIGHT - LEFT + 20;
+  const each = pictures.length === DIGITS ? SLOT : wide;
+  const body = pictures.length
+    ? pictures.map((uri, i) => `<svg x="${LEFT - 10 + each * i}" y="104" width="${each}" height="380"><image width="${each}" height="380" preserveAspectRatio="xMidYMid slice" xlink:href="${uri}"/></svg>`).join('') + '<rect width="1200" height="630" fill="#fff" fill-opacity=".14"/>'
+    : '<rect width="1200" height="630" fill="url(#g)"/>';
+  return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${GRID[0]}" height="${GRID[1]}" viewBox="0 0 ${GRID[0] * 9} ${GRID[1] * 15}" preserveAspectRatio="none"><defs><linearGradient id="g" gradientUnits="userSpaceOnUse" x1="60" y1="100" x2="230" y2="260" spreadMethod="reflect"><stop stop-color="#35f07a"/><stop offset="1" stop-color="#eafff0"/></linearGradient></defs><rect width="1206" height="630" fill="#35f07a"/>${body}</svg>`;
+}
+
+/**
+ * The year in giant digits made of characters, over the first page of the wrap up, their name
+ * under it. `ink` holds the shape of every character in the digits, `fill` their colours.
+ */
+export function renderYearCardSvg(data, { logo, avatar = '', back = '', ink = '', fill = '', look: from = 'none', badge = null, wordsEnd = 0 }) {
+  const digits = ink && fill
+    ? `<mask id="ink" maskUnits="userSpaceOnUse" x="0" y="0" width="1200" height="630"><image width="1200" height="630" xlink:href="${ink}"/></mask><g mask="url(#ink)"><image width="${GRID[0] * 9}" height="${GRID[1] * 15}" preserveAspectRatio="none" image-rendering="optimizeSpeed" xlink:href="${fill}"/></g>`
+    // Nudged so the first and last digit meet the card's margins.
+    : Array.from(data.year).map((digit, i) => `<text x="${LEFT + SLOT * (i + .5) - 13 + i * 7.7}" y="${BASE}" text-anchor="middle" font-family="Manrope" font-weight="700" font-size="466" fill="#35f07a">${digit}</text>`).join('');
   const words = yearWords(data);
   const initials = Array.from(words.name.replace(/^@/, '')).slice(0, 2).join('').toUpperCase();
   const face = avatar
@@ -123,21 +133,19 @@ export function renderYearCardSvg(data, { logo, avatar = '', art = '', badge = n
     const h = 52;
     return `<svg data-year-badge="${escape(badge.name)}" x="${wordsEnd + 18}" y="518" width="${h * (r - l) / (b - t)}" height="${h}" viewBox="${l} ${t} ${r - l} ${b - t}"><image width="${badge.canvas}" height="${badge.canvas}" xlink:href="${badge.uri}"/></svg>`;
   })() : '';
-  return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1200" height="630" viewBox="0 0 1200 630" data-look="year" data-pictures="${own ? 'posts' : art ? 'art' : avatar ? 'avatar' : 'none'}">
+  return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1200" height="630" viewBox="0 0 1200 630" data-look="year" data-pictures="${from}">
   <defs>
-    <filter id="soft" x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="60"/></filter>
     <clipPath id="face"><rect x="${LEFT}" y="502" width="84" height="84" rx="16"/></clipPath>
-    ${cuts}
   </defs>
-  <rect width="1200" height="630" fill="#060607"/>
-  ${back ? `<g opacity="${own ? .24 : .34}"><image x="-120" y="-120" width="1440" height="870" preserveAspectRatio="xMidYMid slice" filter="url(#soft)" xlink:href="${back}"/></g>` : ''}
+  <rect width="1200" height="630" fill="#000"/>
+  ${back ? `<image width="1200" height="630" xlink:href="${back}"/>` : ''}
   ${logo ? `<image data-brand="riftn-wordmark" x="${LEFT}" y="42" width="115" height="34" xlink:href="${logo}"/>` : ''}
-  ${fill}
+  ${digits}
   ${face}
   <g font-family="Manrope">
     ${words.svg}
     ${badgeArt}
-    <text x="${RIGHT}" y="553" text-anchor="end" font-size="26" font-weight="500" fill="#d3d4d9">See yours</text>
+    <text x="${RIGHT}" y="553" text-anchor="end" font-size="26" font-weight="700" fill="#35f07a">See yours</text>
   </g>
 </svg>`;
 }
