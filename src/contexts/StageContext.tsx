@@ -1,3 +1,4 @@
+import { personName } from '@/lib/person-name';
 import { ListenerTimerProvider } from '@/lib/listener-timer';
 import { stageRoomLabel } from '@/i18n/stage-room-copy';
 import { translateCopy as _translateCopy } from '@/i18n/copy';
@@ -2880,6 +2881,8 @@ export function StageProvider({ children }: { children: ReactNode }) {
   // One hand write at a time: a second tap during the round trip used to
   // lower the hand it had just raised, so the host saw it flash and vanish.
   const handBusyRef = useRef(false);
+  // And one second to see it: the second tap of a double tap lowered it again.
+  const handRaisedAtRef = useRef(0);
 
   const raiseHand = useCallback(async () => {
     if (!currentSpace || !walletAddress || myRole !== 'listener' || hasRaisedHand || handBusyRef.current) return;
@@ -2900,6 +2903,7 @@ export function StageProvider({ children }: { children: ReactNode }) {
       // hand" on every press for the rest of the stage. A duplicate pending
       // row IS the state being asked for; treat it as success.
       if (error && error.code !== '23505') throw error;
+      handRaisedAtRef.current = Date.now();
       setHasRaisedHand(true);
       toast.success(_copy("copy.548ec41068da", { defaultValue: "Hand raised! Waiting for host approval." }));
     } catch (err) {
@@ -2911,7 +2915,7 @@ export function StageProvider({ children }: { children: ReactNode }) {
   }, [currentSpace, walletAddress, user, myRole, hasRaisedHand, signed, _copy]);
 
   const lowerHand = useCallback(async () => {
-    if (!currentSpace || !walletAddress || handBusyRef.current) return;
+    if (!currentSpace || !walletAddress || handBusyRef.current || Date.now() - handRaisedAtRef.current < 1000) return;
     handBusyRef.current = true;
     try {
       await signed(
@@ -3126,6 +3130,7 @@ export function StageProvider({ children }: { children: ReactNode }) {
           if (payload.eventType === 'INSERT') {
             const r = payload.new as RaiseHandRequest;
             if (host && r.status === 'pending') {
+              toast(_copy('stages.handRaisedBy', { name: personName(r) }), { id: `hand-${r.wallet_address}` });
               setHandRequests(prev => prev.some(x => x.id === r.id) ? prev : [...prev, r]);
             }
           } else if (payload.eventType === 'UPDATE') {

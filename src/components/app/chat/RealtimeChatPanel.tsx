@@ -19,7 +19,7 @@ import { dblClickReply } from '@/lib/dblclick-reply';
  */
 
 import { useState, useRef, useEffect, useCallback, type ReactNode } from 'react';
-import { Loader2, CornerDownRight, LogIn, ArrowDown, type LucideIcon } from "lucide-react";
+import { Loader2, CornerDownRight, LogIn, ArrowDown, Languages, type LucideIcon } from "lucide-react";
 import Reply from "@/components/ui/cut-icons/reply";
 import Pencil from "@/components/ui/cut-icons/edit";
 import Check from "@/components/ui/cut-icons/check";
@@ -37,6 +37,8 @@ import { EmojiPicker } from '@/components/app/chat/EmojiPicker';
 import { formatTimeAgo } from '@/lib/feed-utils';
 import { useAuth } from '@/contexts/AuthContext';
 import { useDraft } from '@/hooks/use-draft';
+import { TRANSLATE_TO_KEY, translateTarget, useComposeTranslate } from '@/hooks/use-compose-translate';
+import { SUPPORTED_LANGUAGES } from '@/i18n';
 import { buildAvatarUrl, buildAvatarCdnFallbackUrl } from '@/lib/media-url';
 import { useNavigate } from 'react-router-dom';
 import { cn } from '@/lib/utils';
@@ -240,6 +242,8 @@ export function RealtimeChatPanel({
   };
 
   const [isSending, setIsSending] = useState(false);
+  const translator = useComposeTranslate(newMessage, (value) => setNewMessage(value.slice(0, maxLength)));
+  const [targetLang, setTargetLang] = useState(() => translateTarget());
   const [showJumpToLatest, setShowJumpToLatest] = useState(false);
 
   const bottomRef = useRef<HTMLDivElement>(null);
@@ -605,12 +609,40 @@ export function RealtimeChatPanel({
             </div>
             <div className={cn('flex items-center pt-1', showEmojiPicker ? 'justify-between' : 'justify-end')}>
               {showEmojiPicker && (
-                <EmojiPicker
-                  label={_copy('emojiPicker.tabEmoji')}
-                  onEmojiSelect={(emoji) => {
-                    setNewMessage((draft) => (draft + emoji).slice(0, maxLength));
-                  }}
-                />
+                <div className="flex min-w-0 items-center gap-1">
+                  <EmojiPicker
+                    label={_copy('emojiPicker.tabEmoji')}
+                    onEmojiSelect={(emoji) => {
+                      setNewMessage((draft) => (draft + emoji).slice(0, maxLength));
+                    }}
+                  />
+                  {!!newMessage.trim() && (
+                    <>
+                      <button
+                        type="button"
+                        disabled={isSending || translator.busy}
+                        onClick={() => { void translator.translate(targetLang); }}
+                        className="inline-flex min-h-8 items-center gap-1.5 px-1.5 text-xs text-zinc-400 hover:text-white disabled:opacity-50"
+                        data-room-translate
+                      >
+                        {translator.busy ? <Loader2 className="size-4 animate-spin" /> : <Languages className="size-4" />}
+                        {_copy('comments.translate')}
+                      </button>
+                      <select
+                        aria-label={_copy('copy.a4fe65264ef7', 'Language')}
+                        className="max-w-28 rounded-md bg-zinc-900 px-1 py-1 text-xs text-zinc-300"
+                        value={targetLang}
+                        disabled={isSending || translator.busy}
+                        onChange={(event) => {
+                          setTargetLang(event.target.value);
+                          try { localStorage.setItem(TRANSLATE_TO_KEY, event.target.value); } catch { /* Kept for this visit. */ }
+                        }}
+                      >
+                        {SUPPORTED_LANGUAGES.map((language) => <option key={language.code} value={language.code}>{language.nativeName}</option>)}
+                      </select>
+                    </>
+                  )}
+                </div>
               )}
               <Button
                 size="icon"

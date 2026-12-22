@@ -1122,6 +1122,20 @@ export function AudioSpacesModalBody() {
         {/* Anchored Controls Bar — outside ScrollArea */}
         {currentSpace && (
           <div className="relative z-20 shrink-0 p-3 bg-black/40 backdrop-blur-[24px]">
+            {/* The hand key alone never said it worked. This stays for as long
+                as the hand is up. */}
+            {myRole === 'listener' && hasRaisedHand && (
+              <div
+                role="status"
+                className="mx-auto mb-3 flex max-w-2xl items-center gap-2.5 rounded-[10px] border border-white/35 py-1.5 pl-3 pr-1.5 text-[13px] text-white"
+              >
+                <Hand className="w-[18px] h-[18px] shrink-0" />
+                <span className="min-w-0 flex-1">{t('stages.handUpNote')}</span>
+                <button type="button" onClick={lowerHand} className="min-h-9 shrink-0 px-2 font-bold hover:underline">
+                  {t('stages.lowerHand')}
+                </button>
+              </div>
+            )}
             {/* Wraps rather than overflowing: a host on a narrow phone can have
                 mute, screen share, subtitles, minimise and leave all at once. */}
             <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-3 max-w-2xl mx-auto">

@@ -7521,6 +7521,8 @@
     "subtitles": "Ondertitels",
     "subtitlesIn": "Ondertitels · {{language}}",
     "showSubtitles": "Ondertitels weergeven",
+    "handRaisedBy": "{{name}} stak een hand op",
+    "handUpNote": "Je hand is omhoog. De host kan je op het podium halen.",
     "subtitleMyVoice": "Mijn stem ondertitelen",
     "language": "Taal",
     "asSpoken": "Zoals gesproken",

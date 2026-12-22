@@ -94,12 +94,12 @@ const thumbSvg =
   `<svg class="dehub-tap-reaction-main" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 10v12" /><path d="${THUMB_PATH}" /></svg>`;
 
 const LOVE_SPARKS = [
-  [-12, -70, 15, 0],
-  [-47, -39, 11, 30],
-  [46, -42, 12, 20],
-  [-46, -5, 9, 50],
-  [49, -7, 10, 40],
-  [13, 36, 9, 60],
+  [-18, -105, 22, 0],
+  [-70, -58, 16, 30],
+  [69, -63, 18, 20],
+  [-69, -7, 13, 50],
+  [73, -10, 15, 40],
+  [19, 54, 13, 60],
 ] as const;
 
 function ensureTapReactionStyles() {
@@ -108,10 +108,10 @@ function ensureTapReactionStyles() {
   style.id = TAP_REACTION_STYLE_ID;
   style.textContent = `
     .dehub-tap-reaction-burst{position:fixed;width:0;height:0;z-index:2147483647;pointer-events:none;overflow:visible}
-    .dehub-tap-reaction-main{position:absolute;left:-36px;top:-36px;width:72px;height:72px;display:block;transform-origin:50% 50%;animation:dehub-tap-main 1.46s cubic-bezier(.22,1,.36,1) both}
+    .dehub-tap-reaction-main{position:absolute;left:-54px;top:-54px;width:108px;height:108px;display:block;transform-origin:50% 50%;animation:dehub-tap-main 1.46s cubic-bezier(.22,1,.36,1) both}
     .dehub-tap-reaction-burst--love .dehub-tap-reaction-main{color:#f43f5e;filter:drop-shadow(0 2px 5px rgba(190,18,60,.20))}
-    .dehub-tap-reaction-burst--like .dehub-tap-reaction-main{width:64px;height:64px;left:-32px;top:-32px;color:#0ea5e9;filter:drop-shadow(0 2px 5px rgba(2,132,199,.18));animation-duration:1.16s}
-    .dehub-tap-reaction-burst--emoji .dehub-tap-reaction-main{display:flex;align-items:center;justify-content:center;font-size:56px;line-height:1;filter:drop-shadow(0 2px 5px rgba(0,0,0,.18));animation-duration:1.16s}
+    .dehub-tap-reaction-burst--like .dehub-tap-reaction-main{width:96px;height:96px;left:-48px;top:-48px;color:#0ea5e9;filter:drop-shadow(0 2px 5px rgba(2,132,199,.18));animation-duration:1.16s}
+    .dehub-tap-reaction-burst--emoji .dehub-tap-reaction-main{display:flex;align-items:center;justify-content:center;font-size:84px;line-height:1;filter:drop-shadow(0 2px 5px rgba(0,0,0,.18));animation-duration:1.16s}
     .dehub-tap-reaction-spark{position:absolute;display:block;color:#fb7185;animation:dehub-tap-spark .68s cubic-bezier(.22,1,.36,1) both;animation-delay:var(--delay)}
     .dehub-tap-reaction-spark svg{display:block;width:100%;height:100%}
     @keyframes dehub-tap-main{0%{opacity:1;transform:translateY(5px) scale(.72) rotate(-5deg)}17%{opacity:1;transform:translateY(0) scale(1.1) rotate(0)}70%{opacity:.96;transform:translateY(-2px) scale(1)}100%{opacity:0;transform:translateY(-14px) scale(.92) rotate(2deg)}}
@@ -138,7 +138,9 @@ function paintTapReactionFeedback(detail: DoubleTapLikeEventDetail, layer?: HTML
     }
   });
 
-  const margin = 84;
+  const margin = 116;
+  // A finger covers what is drawn under it, so a touch draws just above.
+  const lift = window.matchMedia?.('(pointer: coarse)').matches ? 40 : 0;
   const clamp = (value: number | undefined, extent: number) =>
     extent < margin * 2 ? extent / 2 : Math.min(extent - margin, Math.max(margin, value ?? extent / 2));
   const burst = document.createElement('div');
@@ -150,13 +152,13 @@ function paintTapReactionFeedback(detail: DoubleTapLikeEventDetail, layer?: HTML
     const width = layer.clientWidth;
     const height = layer.clientHeight;
     const x = detail.x == null || !rect.width ? width / 2 : (detail.x - rect.left) * width / rect.width;
-    const y = detail.y == null || !rect.height ? height / 2 : (detail.y - rect.top) * height / rect.height;
+    const y = detail.y == null || !rect.height ? height / 2 : (detail.y - rect.top) * height / rect.height - lift;
     burst.style.position = 'absolute';
     burst.style.left = `${clamp(x, width)}px`;
     burst.style.top = `${clamp(y, height)}px`;
   } else {
     burst.style.left = `${clamp(detail.x, window.innerWidth)}px`;
-    burst.style.top = `${clamp(detail.y, window.innerHeight)}px`;
+    burst.style.top = `${clamp(detail.y == null ? undefined : detail.y - lift, window.innerHeight)}px`;
   }
 
   if (reaction === 'love') {

@@ -7331,6 +7331,8 @@
     "subtitles": "Subtitles",
     "subtitlesIn": "Subtitles · {{language}}",
     "showSubtitles": "Show subtitles",
+    "handRaisedBy": "{{name}} raised a hand",
+    "handUpNote": "Your hand is up. The host can bring you on stage.",
     "subtitleMyVoice": "Subtitle my voice",
     "language": "Language",
     "asSpoken": "As spoken",

@@ -7335,6 +7335,8 @@
     "subtitles": "Altyazılar",
     "subtitlesIn": "Altyazılar · {{language}}",
     "showSubtitles": "Altyazıları göster",
+    "handRaisedBy": "{{name}} elini kaldırdı",
+    "handUpNote": "Elin havada. Sunucu seni sahneye alabilir.",
     "subtitleMyVoice": "Sesime altyazı ekle",
     "language": "Dil",
     "asSpoken": "Konuşulduğu gibi",
