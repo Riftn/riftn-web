@@ -315,3 +315,15 @@ html[data-theme] body [data-media-label] {
   -webkit-text-stroke: 1px rgb(0 0 0 / 0.8);
   paint-order: stroke fill;
 }
+
+/* The blurred copy of a clip or photo beside itself. Osaka, Jungle and War
+   strip every filter inside a post's media, which left a sharp second picture
+   there instead of a glow. */
+html[data-theme] body [data-media-full] [data-ambient-glow]:not(#_) {
+  filter: var(--ambient-glow, blur(40px) saturate(150%)) !important;
+}
+
+/* Straight photo edges over the glow, in the themes that round every photo too. */
+html[data-theme] body [data-media-full] img.rounded-none:not(#_):not(#_):not(#_) {
+  border-radius: 0 !important;
+}

@@ -17,7 +17,7 @@
  * Drawing a cross-origin video only marks the canvas as unreadable; it still
  * shows, which is all this needs.
  */
-import { useEffect, useRef, type RefObject } from 'react';
+import { useEffect, useRef, type CSSProperties, type RefObject } from 'react';
 
 const DRAW_EVERY_MS = 120;
 const BLEND = 0.18;
@@ -51,7 +51,7 @@ export function WideAmbientFill({ videoRef, thumbnail, live }: WideAmbientFillPr
     // blur(40px) on the stretched canvas re-rasterised a frame-sized layer on
     // every draw (8 a second) and made scrolling past a playing video stutter.
     const inCanvasFilter = 'filter' in ctx;
-    canvas.style.filter = inCanvasFilter ? '' : FILL_FILTER;
+    canvas.style.setProperty('--ambient-glow', inCanvasFilter ? 'none' : FILL_FILTER);
 
     // Sized from the observer's own measurement: reading the box here forced a
     // full layout every time a card took the video over mid-scroll.
@@ -130,11 +130,13 @@ export function WideAmbientFill({ videoRef, thumbnail, live }: WideAmbientFillPr
           alt=""
           decoding="async"
           className="absolute left-[-140px] top-[-140px] h-[calc(100%+280px)] w-[calc(100%+280px)] max-w-none object-cover"
-          style={{ filter: FILL_FILTER }}
+          data-ambient-glow
+          style={{ '--ambient-glow': FILL_FILTER } as CSSProperties}
         />
       )}
       <canvas
         ref={canvasRef}
+        data-ambient-glow
         width={CANVAS_WIDTH}
         height={27}
         className="absolute left-[-140px] top-[-140px] h-[calc(100%+280px)] w-[calc(100%+280px)] opacity-0 transition-opacity duration-700"

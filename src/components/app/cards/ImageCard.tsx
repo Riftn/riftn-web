@@ -337,7 +337,7 @@ function ImageSlide({
   return (
     <div
       ref={slideRef}
-      className={cn('relative flex cursor-pointer select-none', immersive || centered ? 'justify-center' : 'justify-start', fill && 'h-full w-full')}
+      className={cn('relative flex cursor-pointer select-none', immersive || centered ? 'justify-center' : 'justify-start', fill && 'h-full w-full', backdrop && 'overflow-hidden rounded-2xl')}
       data-feed-image-frame={!immersive || undefined}
       data-tall-crop={tallCrop ? true : undefined}
       data-media-frame-key={!immersive ? `image:${postId ?? img}:${idx}` : undefined}
@@ -350,7 +350,7 @@ function ImageSlide({
         // A single tall photo only letterboxes on phones (index.css,
         // data-tall-crop); on wider screens it keeps hugging the left.
         <div aria-hidden="true" data-keep-dark className={cn('pointer-events-none absolute inset-0 overflow-hidden rounded-2xl bg-black', !backdrop && 'md:hidden')}>
-          <img data-image-backdrop src={cdnImage(img, { width: 160 })} alt="" decoding="async" className="h-full w-full scale-125 object-cover opacity-60 blur-[40px] saturate-150" />
+          <img data-image-backdrop src={cdnImage(img, { width: 160 })} alt="" decoding="async" data-ambient-glow className="h-full w-full scale-125 object-cover opacity-60" />
         </div>
       )}
       <TapReactionBurst postId={postId} />
@@ -370,7 +370,9 @@ function ImageSlide({
         sizes={FEED_IMAGE_SIZES}
         width={ratio ? Math.round(ratio * 1000) : undefined}
         height={ratio ? 1000 : undefined}
-        className={cn('block w-auto h-auto max-w-full object-contain', immersive ? 'rounded-none' : 'rounded-2xl')}
+        // Over its own glow the photo runs straight to the edge; only the
+        // frame around both is curved.
+        className={cn('block w-auto h-auto max-w-full object-contain', immersive || centered ? 'rounded-none' : 'rounded-2xl')}
         // Keep the slide's geometry when its offscreen bitmap is released.
         // An img without src otherwise collapses and changes the feed height.
         // On the post page (immersive) the photo follows the post page video
@@ -633,7 +635,7 @@ function ImageCarousel({
       {wideAmbient && (
         // The photo itself, blurred and dimmed, fills the space beside it.
         <div aria-hidden="true" data-keep-dark className="pointer-events-none absolute inset-0 overflow-hidden bg-black">
-          <img src={cdnImage(images[0], { width: 160 })} alt="" decoding="async" className="h-full w-full scale-125 object-cover opacity-60 blur-[40px] saturate-150" />
+          <img src={cdnImage(images[0], { width: 160 })} alt="" decoding="async" data-ambient-glow className="h-full w-full scale-125 object-cover opacity-60" />
         </div>
       )}
       {/* Carousel container */}
