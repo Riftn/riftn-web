@@ -5,7 +5,7 @@
  * lib/profile-reel): a text post is a poster of its own words on the creator's
  * post background, photos page sideways, a comic is its collector-card deck, an
  * article shows its cover and opening lines, and a paid post shows a lock that
- * opens the post page to unlock it.
+ * is paid for or verified right there.
  *
  * The viewer's own chrome (back, like, comments, share, caption) sits on top,
  * so the slide keeps clear of the bottom and right edges.
@@ -13,11 +13,10 @@
  * @module components/app/cards/PostSwipeSlide
  */
 
-import { lazy, memo, Suspense, useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { lazy, memo, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { ExternalLink, EyeOff, Languages, Loader2, Lock, RotateCcw } from 'lucide-react';
-import { matureSlideForReveal } from '@/lib/short-video';
 import { useKidsModeLock } from '@/hooks/use-kids-mode';
 import type { ShortVideo } from '@/types/feed.types';
 import { PostBgLayer, postBgHostProps } from '@/components/app/profile/PostBackground';
@@ -37,6 +36,7 @@ import { VIEWER_CONTROL, VIEWER_PILL } from '@/lib/viewer-chrome';
 import { warmPostData } from '@/lib/post-warm';
 
 const ShortsPhotoPager = lazy(() => import('./ShortsPhotoPager').then((m) => ({ default: m.ShortsPhotoPager })));
+const GatedMedia = lazy(() => import('./GatedMedia').then((m) => ({ default: m.GatedMedia })));
 const ComicDeck = lazy(() => import('@/components/app/comic/ComicDeck').then((m) => ({ default: m.ComicDeck })));
 
 /** Words only: links shortened, markdown marks dropped, line breaks kept. */
@@ -364,14 +364,29 @@ function ArticleSlide({ short }: { short: ShortVideo }) {
   );
 }
 
-function RestrictedSlide({ short, onReveal }: { short: ShortVideo; onReveal?: () => void }) {
+/** Stands behind the lock: it only mounts once the lock is off. */
+function Unlocked({ onOpen }: { onOpen?: () => void }) {
+  const open = useRef(onOpen);
+  useEffect(() => { open.current?.(); }, []);
+  return <div className="flex h-full items-center justify-center"><Loader2 className="h-6 w-6 animate-spin text-white" /></div>;
+}
+
+function RestrictedSlide({ short, opening, onReveal, onUnlocked }: { short: ShortVideo; opening?: boolean; onReveal?: () => void; onUnlocked?: () => void }) {
   const { t } = useTranslation();
-  const navigate = useNavigate();
   const mature = short.reelPost?.kind === 'mature';
   const kidsMode = useKidsModeLock();
-  const reveal = mature && matureSlideForReveal(short) ? onReveal : undefined;
   const cover = short.reelPost?.cover;
   const StatusIcon = mature ? EyeOff : Lock;
+  const gate = mature ? undefined : short.reelPost?.gate;
+  if (gate) {
+    return (
+      <div data-reel-locked data-no-swipe data-keep-dark className="absolute inset-0 bg-zinc-950 text-white">
+        <Suspense fallback={null}>
+          <GatedMedia gate={gate} preview={cover}><Unlocked onOpen={onUnlocked} /></GatedMedia>
+        </Suspense>
+      </div>
+    );
+  }
   return (
     <div data-reel-locked={mature ? undefined : true} data-reel-mature={mature || undefined} className="absolute inset-0 flex items-center justify-center overflow-hidden bg-zinc-950 text-white">
       {cover && <img src={cover} alt="" className="absolute inset-0 h-full w-full scale-110 object-cover opacity-60 blur-2xl" />}
@@ -379,30 +394,29 @@ function RestrictedSlide({ short, onReveal }: { short: ShortVideo; onReveal?: ()
         <span className={cn(VIEWER_CONTROL, 'h-14 w-14 rounded-2xl')}><StatusIcon className="h-6 w-6" /></span>
         <p className="text-base font-semibold">{mature ? t('copy.9b8b53102e77', 'Mature content') : t('profile.lockedPost', 'Locked post')}</p>
         {mature && <p className="line-clamp-4">{short.spoilerText?.trim() || t('copy.5ca2fd8dd3f8', 'The creator marked this post as adult or graphic.')}</p>}
-        {(!mature || !kidsMode) && <button
+        {!short.reelPost?.closed && (!mature || !kidsMode) && <button
           type="button"
+          disabled={opening}
           onClick={(event) => {
             event.stopPropagation();
-            if (reveal) return reveal();
-            warmPostData(short.id);
-            closeBrainrotFeed();
-            navigate(`/app/post/${short.articleSlug || short.id}`, { state: { fromFeed: true } });
+            onReveal?.();
           }}
           className={cn(VIEWER_PILL, 'mt-1')}
         >
-          {reveal ? t('contentWarning.show', 'Show post') : mature ? t('reel.openPost', 'Open post') : t('reel.openToUnlock', 'Open to unlock')}
+          {opening && <Loader2 className="h-4 w-4 animate-spin" />}
+          {mature ? t('contentWarning.show', 'Show post') : t('reel.openToUnlock', 'Open to unlock')}
         </button>}
       </div>
     </div>
   );
 }
 
-export const PostSwipeSlide = memo(function PostSwipeSlide({ short, isActive, onReveal }: { short: ShortVideo; isActive: boolean; onReveal?: () => void }) {
+export const PostSwipeSlide = memo(function PostSwipeSlide({ short, isActive, opening, onReveal, onUnlocked }: { short: ShortVideo; isActive: boolean; opening?: boolean; onReveal?: () => void; onUnlocked?: () => void }) {
   const post = short.reelPost;
   if (!post) return null;
   if (post.kind === 'text') return <TextPoster short={short} />;
   if (post.kind === 'article') return <ArticleSlide short={short} />;
-  if (post.kind === 'locked' || post.kind === 'mature') return <RestrictedSlide short={short} onReveal={onReveal} />;
+  if (post.kind === 'locked' || post.kind === 'mature') return <RestrictedSlide short={short} opening={opening} onReveal={onReveal} onUnlocked={onUnlocked} />;
   const images = post.images || [];
   if (post.kind === 'comic') {
     return (

@@ -12,8 +12,9 @@ function observe(element: HTMLElement, subscription: Subscription) {
     for (const entry of entries) subscriptions.get(entry.target)?.intersect(entry);
   }, {
     // On phones prepare roughly one screen ahead. Keep two screens behind
-    // for a quick reverse swipe and the full desktop grid buffer.
-    rootMargin: window.innerWidth < 768 ? '1600px 0px 800px 0px' : '1600px 0px',
+    // for a quick reverse swipe and the full desktop grid buffer. A mouse wheel
+    // covers more ground than a swipe, so desktop draws three screens ahead.
+    rootMargin: window.innerWidth < 768 ? '1600px 0px 800px 0px' : '1600px 0px 2600px 0px',
   });
   sizes ??= new ResizeObserver(entries => {
     for (const entry of entries) subscriptions.get(entry.target)?.resize(entry);

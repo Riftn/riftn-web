@@ -4,6 +4,8 @@
   let sent = false;
   let errors = 0;
   let widget = null;
+  let stall = 0;
+  const STALL_MS = 40000;
 
   // The check runs inside the app's WebView and the web login's iframe, where
   // nothing else can see why it failed, so every failure is reported here.
@@ -30,6 +32,7 @@
   function reply(token) {
     if (sent) return;
     sent = true;
+    clearTimeout(stall);
     const data = { type: 'riftn-phone-check', token };
     if (window.ReactNativeWebView) {
       window.ReactNativeWebView.postMessage(JSON.stringify(data));
@@ -38,11 +41,23 @@
     }
   }
 
+  // "Verifying..." normally takes a few seconds. If it never ends, say so and
+  // let the person try again or pick another way in.
+  function watchStall() {
+    clearTimeout(stall);
+    stall = setTimeout(() => {
+      if (sent) return;
+      log('warn', 'phone check: stuck on verifying', { errors });
+      reply('');
+    }, STALL_MS);
+  }
+
   window.renderCheck = () => {
     if (!/^[\w-]{10,100}$/.test(key)) {
       log('warn', 'phone check: bad site key');
       return reply('');
     }
+    watchStall();
     widget = window.turnstile.render('#check', {
       sitekey: key,
       action: 'phone_login',
@@ -50,6 +65,9 @@
       size: 'flexible',
       'refresh-expired': 'auto',
       'refresh-timeout': 'auto',
+      // Waiting for the person to tick the box is not a stall.
+      'before-interactive-callback': () => clearTimeout(stall),
+      'after-interactive-callback': watchStall,
       callback: (token) => {
         if (errors) log('info', 'phone check: passed after retries', { errors });
         reply(token);

@@ -57,6 +57,11 @@ import { MintHomeAllowance } from '@/components/app/mint/MintHomeAllowance';
 import { decodeNftGateRef, encodeNftGateRef, nftGateCopies, nftGateLabel, parseNftGateInput } from '@/lib/nft-gate';
 import { getNFTInfo } from '@/lib/api/dehub/feed';
 import { getChainConfig } from '@/lib/contracts/dhb-token';
+import { PageSlot, useComposerPage } from '../page/slots';
+import type { CreateType } from '../page/types';
+import { ChoiceTile, Tile } from '../page/Tile';
+import { CrossPostTile } from '../page/CrossPostTile';
+import Music from '@/components/ui/cut-icons/music';
 
 interface PostAccessTogglesProps {
   draftScope?: string;
@@ -161,7 +166,14 @@ interface PostAccessTogglesProps {
   quoteMode?: boolean;
   /** Keyboard is up: the options give most of their height to the writing area. */
   compact?: boolean;
+  /** Create post page: offer the accounts this post can also go to. */
+  crossPost?: boolean;
 }
+
+/** Types whose title is optional; the others carry a title line of their own. */
+const TITLE_TILE: ReadonlySet<CreateType> = new Set(['post', 'photos', 'poll', 'quiz']);
+/** Comics and articles are never sold per view or held behind a token. */
+const NO_PAYWALL: ReadonlySet<CreateType> = new Set(['comic', 'article']);
 
 export function PostAccessToggles({
   draftScope = "post:new",
@@ -233,7 +245,9 @@ export function PostAccessToggles({
   quoteMode = false,
   compact = false,
   onCreatePlan,
+  crossPost = false,
 }: PostAccessTogglesProps) {
+  const page = useComposerPage();
   const { t: _copy } = _useCopy();
   const { t } = useI18n();
   const { walletAddress } = useAuth();
@@ -589,8 +603,147 @@ export function PostAccessToggles({
     setShopListingIds?.(value.listingIds);
   };
 
-  return (
-    <>
+  const off = t('createPage.off', { defaultValue: 'Off' });
+  const on = t('createPage.on', { defaultValue: 'On' });
+  const none = t('createPage.none', { defaultValue: 'None' });
+  const communityName = userCommunities.find(m => m.communities?.slug === selectedCommunitySlug)?.communities.name || selectedCommunitySlug;
+  const saveDefaults = (label: string) => (
+    <button
+      type="button"
+      className="cp-tile-extra"
+      onClick={() => {
+        localStorage.setItem('post_default_categories', selectedCategory);
+        markCategorySaved?.();
+        toast.success(label);
+      }}
+      aria-label={t('createPage.keepForNext', { defaultValue: 'Use for my next posts too' })}
+      title={t('createPage.keepForNext', { defaultValue: 'Use for my next posts too' })}
+    >
+      <Save />
+    </button>
+  );
+  /** The same settings as the rows above, as tiles in the create post page's side column. */
+  const settingTiles = () => (
+    <div className="cp-tiles">
+      {setVisibility && (
+        <ChoiceTile icon={<Eye />} label={t('postVisibility.label')} value={visibility} offValue="public"
+          options={[
+            { value: 'public', label: t('postVisibility.public') },
+            { value: 'followers', label: t('postVisibility.followers') },
+            { value: 'direct', label: t('postVisibility.direct') },
+            { value: 'self', label: t('quotePolicy.nobody') },
+          ]}
+          onChange={(v) => setVisibility(v as PostVisibility)}
+          title={visibility === 'direct' ? t('postVisibility.directHint') : undefined}
+        />
+      )}
+      {setReplyPolicy && (
+        <ChoiceTile icon={<MessageSquareReply />} label={t('replyPolicy.label')} value={replyPolicy} offValue="public"
+          options={[
+            { value: 'public', label: t('replyPolicy.public') },
+            { value: 'followers', label: t('replyPolicy.followers') },
+            { value: 'following', label: t('replyPolicy.following') },
+            { value: 'mentioned', label: t('replyPolicy.mentioned') },
+          ]}
+          onChange={(v) => setReplyPolicy(v as ReplyPolicy)}
+        />
+      )}
+      {setQuotePolicy && visibility === 'public' && (
+        <ChoiceTile icon={<Quote />} label={t('quotePolicy.label')} value={quotePolicy} offValue="public"
+          options={[
+            { value: 'public', label: t('quotePolicy.public') },
+            { value: 'followers', label: t('quotePolicy.followers') },
+            { value: 'nobody', label: t('quotePolicy.nobody') },
+          ]}
+          onChange={(v) => setQuotePolicy(v as QuotePolicy)}
+        />
+      )}
+      {setStitchPolicy && visibility === 'public' && (
+        <ChoiceTile icon={<Scissors />} label={t('remixLinks.stitch.allow', 'Allow stitches')} value={stitchPolicy ?? ''} offValue=""
+          options={[
+            { value: '', label: t('remixLinks.policy.default', 'My default') },
+            { value: 'everyone', label: t('remixLinks.policy.everyone', 'Everyone') },
+            { value: 'followers', label: t('remixLinks.policy.followers', 'Followers') },
+            { value: 'nobody', label: t('remixLinks.policy.nobody', 'No one') },
+          ]}
+          onChange={(v) => setStitchPolicy((v || null) as RemixPolicy | null)}
+        />
+      )}
+      <Tile icon={<Hash />} label={_copy("copy.292c06f0045a", { defaultValue: "Category" })}
+        value={postCategories.length ? postCategories.join(', ') : none} on={postCategories.length > 0}
+        onClick={() => handleCategoryToggle(true)}
+        extra={postCategories.length > 0 ? saveDefaults(_copy("copy.879083ad80be", { defaultValue: "Default categories saved" })) : undefined}
+      />
+      {hasCommunities && !quoteMode && (
+        <Tile icon={<Users />} label={_copy("copy.bb501d7877eb", { defaultValue: "Community" })}
+          value={communityName || none} on={!!selectedCommunitySlug}
+          onClick={() => {
+            if (selectedCommunitySlug) setSelectedCategory(postCategories.join('|||'));
+            else setCommunityDrawerOpen(true);
+          }}
+          extra={selectedCommunitySlug ? saveDefaults(_copy("copy.71757eb61199", { defaultValue: "Default community saved" })) : undefined}
+        />
+      )}
+      {!hasVideoOrAudio && page && TITLE_TILE.has(page.type) && (
+        <Tile toggles icon={<Type />} label={_copy("copy.7e8cd2056da7", { defaultValue: "Title" })} value={showTitle ? on : off} on={showTitle} onClick={() => setShowTitle(!showTitle)} />
+      )}
+      {setLicense && (
+        <ChoiceTile icon={<CreativeCommons />} label={t('postLicense.label', 'License')} value={license} offValue="all-rights-reserved"
+          options={[
+            { value: 'all-rights-reserved', label: t('postLicense.allRightsReserved', 'All rights reserved') },
+            ...(Object.keys(CC_LICENSE_NAMES) as CcLicense[]).map((id) => ({ value: id, label: CC_LICENSE_NAMES[id] })),
+          ]}
+          onChange={(v) => setLicense(v as PostLicense)}
+          title={t(`postLicense.desc.${license}`)}
+        />
+      )}
+      <Tile toggles icon={<Coins />} label={_copy("copy.8059f6bc8ca0", { defaultValue: "Mint post" })}
+        value={shouldMint || mintRequired ? (mintFeeLabel || on) : off} on={shouldMint || mintRequired} disabled={mintRequired}
+        title={mintRequired ? _copy("copy.3bd09b121466", { defaultValue: "(required for bounty)" }) : undefined}
+        onClick={() => setShouldMint(!shouldMint)}
+      />
+      {!quoteMode && page && !NO_PAYWALL.has(page.type) && (
+        <Tile toggles icon={<Ticket />} label={_copy("copy.bd9e3879bc60", { defaultValue: "PPV" })}
+          value={isPPV && ppvAmount ? <TokenAmount amount={ppvAmount} currency={ppvCurrency} /> : off} on={isPPV} onClick={() => handlePpvToggle(!isPPV)} />
+      )}
+      {!solanaChain && !quoteMode && page?.type !== 'article' && (
+        <Tile toggles icon={<Star />} label={_copy("copy.a344c89d660e", { defaultValue: "Subscribers" })}
+          value={plansLoading || hasPlans ? (isSubscribersOnly ? on : off) : hasAnyPlan ? _copy("copy.6d489e3c231f", { defaultValue: "Publish your plan first" }) : _copy("copy.9976aee18383", { defaultValue: "Create a plan first" })}
+          on={isSubscribersOnly}
+          disabled={plansLoading}
+          onClick={() => {
+            if (hasPlans) setIsSubscribersOnly(!isSubscribersOnly);
+            else if (!hasAnyPlan && onCreatePlan) onCreatePlan();
+            else navigate('/app/profile?tab=subscribers');
+          }}
+        />
+      )}
+      {!solanaChain && !quoteMode && page?.type !== 'article' && (
+        <Tile toggles icon={<Gift />} label={_copy("copy.0abbc4ecb2b0", { defaultValue: "Bounty" })}
+          value={isWatch2Earn && w2eTotal ? <>{w2eTotal} <DhbCoin /></> : off} on={isWatch2Earn} onClick={() => handleBountyToggle(!isWatch2Earn)} />
+      )}
+      {!quoteMode && page && !NO_PAYWALL.has(page.type) && (
+        <Tile toggles icon={<Shield />} label={_copy("copy.b0c1d4150deb", { defaultValue: "Token Gated" })}
+          value={isTokenGated && tokenAmount ? <DhbAmount amount={tokenAmount} currency={tokenSymbol} /> : off} on={isTokenGated} onClick={() => handleTokenToggle(!isTokenGated)} />
+      )}
+      {setShopLinks && !quoteMode && (
+        <Tile icon={<ShoppingBag />} label={_copy("copy.d00aae6b7fbf", { defaultValue: "Shop" })}
+          value={shopEnabled ? `${shopRows}${_copy("copy.a4282e4b2298", { defaultValue: " of " })}${shopAllowance.allowance}` : off} on={shopEnabled} onClick={() => setShopDrawerOpen(true)} />
+      )}
+      {setAllowLyricSongs && (
+        <Tile toggles icon={<Music />} label={t('lyricSongs.label', { defaultValue: 'Lyrics' })} value={allowLyricSongs ? on : off} on={!!allowLyricSongs}
+          title={t('lyricSongs.allow', { defaultValue: 'Allow others to make and post AI songs with these words, crediting you.' })}
+          onClick={() => setAllowLyricSongs(!allowLyricSongs)} />
+      )}
+      {crossPost && <CrossPostTile />}
+      <Tile toggles icon={<Baby />} label={t('drawers.madeForKids', 'Made for kids')} value={isForKids ? on : off} on={isForKids} onClick={() => handleForKidsToggle(!isForKids)} />
+      {/* Last on purpose, like the row: a mis-tap costs the post the public feed. */}
+      <Tile toggles icon={<EyeOff />} label={_copy("copy.9b8b53102e77", { defaultValue: "Mature content" })} value={isMature ? on : off} on={isMature}
+        title={_copy("copy.214371ade41e", { defaultValue: "(not shown on the public feed)" })} onClick={() => setIsMature(!isMature)} />
+    </div>
+  );
+
+  const rows = (
       <div className="relative border-t border-white/10">
         {/* Keep the first two controls above the scroll fade. */}
         <div
@@ -989,6 +1142,11 @@ export function PostAccessToggles({
         </label>
         </div>
       </div>
+  );
+
+  return (
+    <>
+      {page ? <PageSlot name="tiles">{settingTiles()}</PageSlot> : rows}
 
       {/* Made for kids — confirm before arming.
           Short on purpose: the creator needs to know this is not a category,
@@ -1030,7 +1188,7 @@ export function PostAccessToggles({
 
       {/* Category Drawer */}
       <Drawer open={categoryDrawerOpen} onOpenChange={setCategoryDrawerOpen}>
-        <DrawerContent column glass hideHandle className="max-h-[90dvh]">
+        <DrawerContent column glass hideHandle hideClose className="max-h-[90dvh]">
           <div className="flex items-center justify-between px-4 pt-4 pb-2">
             <div className="flex items-center gap-2 text-white font-medium">
               <Hash className="w-5 h-5" />{_copy("copy.aed360004d43", { defaultValue: "Select Categories" })}</div>

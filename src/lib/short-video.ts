@@ -44,10 +44,10 @@ const matureSlides = new WeakMap<ShortVideo, ShortVideo>();
 
 export function matureSlideForReveal(slide: ShortVideo): ShortVideo | undefined {
   const open = matureSlides.get(slide);
-  if (!open || open.id !== slide.id || open.contentRating !== 'mature' || slide.gated || open.gated) return;
-  if (isVideoSlide(open)) return !open.transcodingStatus || open.transcodingStatus === 'done' ? open : undefined;
+  if (!open || open.id !== slide.id || open.contentRating !== 'mature') return;
   const kind = open.reelPost?.kind;
-  if (kind ? kind !== 'locked' && kind !== 'mature' : !!open.imageUrls?.length) return open;
+  // A paid post opens on its own lock, which is unlocked right there.
+  if (kind ? kind !== 'mature' : isVideoSlide(open) || !!open.imageUrls?.length) return open;
 }
 
 /** What "Show post" puts in place of this cover. */
@@ -71,7 +71,7 @@ export function asViewerSlide(short: ShortVideo): ShortVideo {
   if (short.contentRating !== 'mature' || short.reelPost?.kind === 'mature') return short;
   const cover: ShortVideo = {
     ...short,
-    reelPost: { kind: 'mature' },
+    reelPost: { kind: 'mature', closed: short.reelPost?.closed },
     thumbnail: '',
     videoUrl: '',
     hlsUrl: undefined,

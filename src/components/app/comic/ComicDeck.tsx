@@ -12,6 +12,7 @@
  * opens the post. The post page adds the hand of every page under the card
  * and a "Read all pages" view that lists the pages in order.
  */
+import { hintedImageRatio } from '@/lib/image-size-hints';
 import { memo, useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { cdnImage } from '@/lib/media-url';
@@ -40,6 +41,7 @@ const EASE = 'cubic-bezier(0.22, 0.8, 0.3, 1)';
 
 /** Cover URL to its clamped aspect ratio. */
 const coverRatios = new Map<string, number>();
+const clampCover = (ratio?: number) => ratio ? Math.max(0.62, Math.min(1.5, ratio)) : undefined;
 
 function prefersReducedMotion() {
   return typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -146,14 +148,14 @@ export const ComicDeck = memo(function ComicDeck({ images, captions, description
   // landscape strip is not letterboxed in a portrait card. Remembered per
   // cover, so the post page opens at the size the feed card already had
   // instead of starting portrait and jumping.
-  const [ratio, setRatio] = useState(() => coverRatios.get(images[0]) ?? 0.75);
+  const [ratio, setRatio] = useState(() => coverRatios.get(images[0]) ?? clampCover(hintedImageRatio(images[0])) ?? 0.75);
   useEffect(() => {
-    const known = coverRatios.get(images[0]);
+    const known = coverRatios.get(images[0]) ?? clampCover(hintedImageRatio(images[0]));
     if (known) { setRatio(known); return; }
     const img = new Image();
     img.onload = () => {
       if (!img.naturalWidth || !img.naturalHeight) return;
-      const next = Math.max(0.62, Math.min(1.5, img.naturalWidth / img.naturalHeight));
+      const next = clampCover(img.naturalWidth / img.naturalHeight)!;
       coverRatios.set(images[0], next);
       setRatio(next);
     };

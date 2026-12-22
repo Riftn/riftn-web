@@ -175,3 +175,34 @@ function FollowCoverCardInner({ user, phase, onOpen, onFollow, onDismiss, meta, 
 }
 
 export const FollowCoverCard = memo(FollowCoverCardInner);
+
+/**
+ * A follow row before its people are known: the row's own header and cards,
+ * blank, so it is exactly as tall in every theme and the posts under it do not
+ * move when the people arrive.
+ */
+export function FollowCardsPlaceholder() {
+  return (
+    <section data-follow-cards data-follow-surface="feed" aria-hidden="true" className="py-4 border-b border-zinc-800/50">
+      <div data-fc-head><h2 data-fc-title>&nbsp;</h2></div>
+      <div className="fc-rail flex overflow-hidden px-4 pb-2">
+        {[0, 1, 2, 3].map(card => (
+          <article key={card} data-follow-card className="pointer-events-none">
+            <div data-fc-cover />
+            <div data-fc-avatar className="w-14 h-14 rounded-2xl" />
+            <div data-fc-body>
+              {/* Same nesting as BadgedName: its line is a touch taller than the name alone. */}
+              <span className="inline-flex items-baseline">
+                <span className="truncate"><span data-fc-name>&nbsp;</span></span>
+                <span className="w-[1em] h-[1em]" />
+              </span>
+              <span data-fc-handle>&nbsp;</span>
+              <p data-fc-bio>&nbsp;</p>
+              <div data-fc-foot><span className="h-8" /></div>
+            </div>
+          </article>
+        ))}
+      </div>
+    </section>
+  );
+}

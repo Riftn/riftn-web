@@ -10,6 +10,11 @@ import Check from '@/components/ui/cut-icons/check';
 import ChevronRight from '@/components/ui/cut-icons/next';
 import { AuthContext } from '@/contexts/AuthContext';
 import { KitButton, PageEmpty } from '@/components/app/page-kit/PageKit';
+import Coins from '@/components/ui/cut-icons/coins';
+import Copy from '@/components/ui/cut-icons/copy';
+import LinkIcon from '@/components/ui/cut-icons/link';
+import Share from '@/components/ui/cut-icons/postshare';
+import { ChoiceTile, Tile } from '@/features/post/page/Tile';
 import { ThemedIcon } from '@/components/app/war/WarHudIcon';
 import { NftArt, NftCard } from '@/components/app/nft-market/NftCard';
 import type { NftSheetTarget } from '@/components/app/nft-market/NftSheet';
@@ -71,6 +76,10 @@ interface Props {
   start?: NftMakeStart | null;
   /** Open straight on the earned NFT maker (the Earn tab's "Make one"). */
   startEarn?: boolean;
+  /** Laid out on the create post page: its own work area and side column, straight on the maker. */
+  page?: boolean;
+  /** Page only: the NFT is made and there is nothing left to choose. */
+  onDone?: () => void;
   /** An earned NFT was made: show the Earn tab. */
   onEarnDone?: () => void;
   /** Override for the state gallery. */
@@ -96,7 +105,7 @@ interface Props {
  * creator's copies and royalties, so a mint that fails is finished later from
  * its tile without uploading again.
  */
-export function CreateNftPanel({ onOpen, start = null, startEarn = false, onEarnDone, preview }: Props) {
+export function CreateNftPanel({ onOpen, start = null, startEarn = false, onEarnDone, page = false, onDone, preview }: Props) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const auth = useContext(AuthContext);
@@ -109,6 +118,8 @@ export function CreateNftPanel({ onOpen, start = null, startEarn = false, onEarn
   const [kind, setKind] = useState<NftKind | null>(preview ? (preview.kind !== undefined ? preview.kind : preview.making ? 'nft' : null) : start === 'nft' || start === 'fraction' ? start : null);
   const [made, setMade] = useState<Made | null>(preview?.made ? { tokenId: 0, name: 'Neon harbour', image: preview.art ?? null, kind: preview.kind ?? 'nft' } : null);
   const [posting, setPosting] = useState(false);
+  // Page: post it to the feed as soon as it is made, instead of asking after.
+  const [postToo, setPostToo] = useState(false);
   // "Earned": people get it for joining a group, liking a post or buying a product.
   const [earning, setEarning] = useState(startEarn);
   useEffect(() => { if (startEarn) setEarning(true); }, [startEarn]);
@@ -208,8 +219,10 @@ export function CreateNftPanel({ onOpen, start = null, startEarn = false, onEarn
 
   const backToGrid = () => {
     reset();
-    setKind(null);
     setMade(null);
+    // The page has no grid behind it: it is ready for the next one, or done.
+    if (page) { setKind('nft'); setPostToo(false); if (made) onDone?.(); return; }
+    setKind(null);
     setMaking(false);
   };
 
@@ -310,6 +323,14 @@ export function CreateNftPanel({ onOpen, start = null, startEarn = false, onEarn
       const ok = await mint(tokenId, chainId, chainId, edition);
       if (ok) {
         reset();
+        if (page && postToo) {
+          await postCreation(tokenId).then(
+            () => toast.success(t('nftCreate.posted', { defaultValue: 'Posted to your feed' })),
+            (e) => toast.error((e as Error)?.message || t('nftCreate.postFailed', { defaultValue: 'Could not post it. Try again.' })),
+          );
+          onDone?.();
+          return;
+        }
         // Made. Posting it is the person's choice, asked next.
         setMade({ tokenId, name: madeName, image: madeImage, kind: kind ?? 'nft' });
       }
@@ -528,6 +549,100 @@ export function CreateNftPanel({ onOpen, start = null, startEarn = false, onEarn
             </div>
           </div>
         </div>
+      </div>
+    );
+  }
+
+  if (page && kind) {
+    const pieces = kind === 'fraction' ? FRACTION_PIECES : copies ?? 0;
+    const pick2 = (id: NftKind, icon: 'nfts' | 'fractions', title: string, hint: string) => (
+      <button type="button" className="cp-nft-kind" data-contrast-solid={kind === id ? '' : undefined} aria-pressed={kind === id} disabled={busy || !!pending} onClick={() => setKind(id)}>
+        <span><ThemedIcon icon={icon} alt="" />{kind === id && <Check />}</span>
+        <span><b>{title}</b><i>{hint}</i></span>
+      </button>
+    );
+    return (
+      <div className="cp-grid" data-nft-create data-nft-create-making data-step="form" data-kind={kind}>
+        <div className="cp-work">
+          <div className="cp-nft">
+            <div className="cp-media cp-nft-art" data-empty={!art && !text || undefined}>
+              <button type="button" className="cp-hero-open" data-nft-create-art disabled={busy || !!pending} onClick={() => fileInput.current?.click()} aria-label={t('nftCreate.pickArt', { defaultValue: 'Pick the art' })}>
+                {art ? <NftArt src={art} alt="" className="h-full w-full" /> : text ? textCard(text) : (
+                  <span className="cp-drop"><ImagePlus />{t('nftCreate.addArt', { defaultValue: 'Add a picture or GIF' })}<small>{t('nftCreate.pickArtOrText', { defaultValue: 'Or just write something: your words become the art' })}</small></span>
+                )}
+              </button>
+              {art && !pending && <button type="button" className="cp-media-close" data-nft-remove-art disabled={busy} onClick={() => { setFile(null); setArt(null); }} aria-label={t('comments.removeImage', { defaultValue: 'Remove image' })}><X /></button>}
+              {(art || text) && !pending && (
+                <div className="cp-media-bar" data-keep-dark>
+                  <button type="button" className="cp-media-tool" disabled={busy} onClick={() => fileInput.current?.click()}><ImagePlus />{art ? t('launchpad.replaceImage', { defaultValue: 'Replace image' }) : t('nftCreate.addPicture', { defaultValue: 'Add picture' })}</button>
+                  {text && <button type="button" className="cp-media-tool" disabled={busy} onClick={makePicture}>{drawing ? <Loader2 className="animate-spin" /> : <Wand2 />}{t('createPage.nft.picture', { defaultValue: 'Make a picture from my words' })}</button>}
+                </div>
+              )}
+              <input ref={fileInput} type="file" accept="image/*" className="hidden" onChange={(e) => { pick(e.target.files?.[0]); e.target.value = ''; }} />
+            </div>
+            <div className="cp-nft-kinds">
+              {pick2('nft', 'nfts', t('nftCreate.kindNft', { defaultValue: 'Normal NFT' }), t('nftCreate.kindNftHint', { defaultValue: '1 of 1, or as many copies as you like' }))}
+              {pick2('fraction', 'fractions', t('nftCreate.kindFraction', { defaultValue: 'Fraction' }), t('nftCreate.kindFractionHint', { defaultValue: 'Split into 1K pieces people can buy and sell' }))}
+              <button type="button" className="cp-nft-kind" disabled={busy || !!pending} onClick={() => setEarning(true)}>
+                <span><ThemedIcon icon="nfts" alt="" /><ChevronRight /></span>
+                <span><b>{t('earnNft.kind', { defaultValue: 'Earned NFT' })}</b><i>{t('earnNft.kindHint', { defaultValue: 'Free for people who join your group, like a post or buy a product' })}</i></span>
+              </button>
+            </div>
+          </div>
+          <input className="cp-h1" value={name} disabled={busy || !!pending} onChange={(e) => setName(e.target.value.slice(0, 120))} placeholder={t('nftCreate.namePlaceholder', { defaultValue: 'Name your NFT' })} aria-label={t('nftCreate.name', { defaultValue: 'Title' })} />
+          {!pending && <textarea className="cp-nft-text" data-nft-create-text rows={3} value={description} disabled={busy} onChange={(e) => setDescription(e.target.value.slice(0, 2000))} placeholder={t('createPage.nft.about', { defaultValue: 'What is it? Write a line about it.' })} aria-label={t('nftCreate.text', { defaultValue: 'Text' })} />}
+          {kind === 'fraction' && art && (
+            <section>
+              <div className="cp-section-head"><h3>{t('createPage.nft.splits', { defaultValue: 'How it splits' })}</h3><span>{copiesLabel}</span></div>
+              <div className="cp-media cp-nft-split" aria-hidden><img src={art} alt="" /><i /></div>
+            </section>
+          )}
+        </div>
+        <aside className="cp-side">
+          <section>
+            <div className="cp-section-head"><h3>{t('createPage.nft.setup', { defaultValue: 'Set it up' })}</h3></div>
+            <div className="cp-tiles" data-loose>
+              {kind === 'fraction' ? (
+                <div className="cp-tile" data-on><button type="button" disabled><ThemedIcon icon="fractions" alt="" /><span><i>{t('nftCreate.piecesRow', { defaultValue: 'Pieces' })}</i><b>{formatCount(pieces)}</b></span></button></div>
+              ) : (
+                <ChoiceTile icon={<Copy />} label={t('nftCreate.copiesRow', { defaultValue: 'Copies' })} value={setCopies ? 'set' : 'one'} offValue="one"
+                  options={[{ value: 'one', label: t('collect.oneOfOne', { defaultValue: '1 of 1' }) }, { value: 'set', label: t('nftCreate.setCopies', { defaultValue: 'Set number of copies' }) }]}
+                  onChange={(v) => { if (!busy) setSetCopies(v === 'set'); }} />
+              )}
+              <ChoiceTile icon={chainIcon ? <img src={chainIcon} alt="" /> : <LinkIcon />} label={t('nftCreate.chain', { defaultValue: 'Chain' })} value={String(chainId)} offValue=""
+                options={CHAINS.map((c) => { const price = costOf(c.id as number); return { value: String(c.id), label: price ? `${c.name}, ${price.primary}` : c.name }; })}
+                shown={chainName}
+                onChange={(v) => { if (!busy) setChainId(Number(v)); }} />
+              <ChoiceTile icon={<Coins />} label={t('collect.yourRoyaltyShort', { defaultValue: 'You earn on resales' })} value={String(earnBps)} offValue="0"
+                options={EARN_CHOICES.map((bps) => ({ value: String(bps), label: bps === 0 ? t('collect.noRoyalty', { defaultValue: 'Nothing' }) : pctLabel(bps) }))}
+                onChange={(v) => { if (!busy) setEarnBps(Number(v)); }} />
+              <Tile icon={<Share />} label={t('createPage.nft.feed', { defaultValue: 'Post to your feed' })} value={postToo ? t('createPage.on', { defaultValue: 'On' }) : t('createPage.off', { defaultValue: 'Off' })} on={postToo} toggles onClick={() => setPostToo((v) => !v)} />
+            </div>
+            {kind === 'nft' && setCopies && (
+              <input className="cp-field cp-copies" autoFocus inputMode="numeric" value={copiesText} disabled={busy} aria-invalid={!copies} onChange={(e) => setCopiesText(e.target.value.replace(/[^\d]/g, '').slice(0, 10))} aria-label={t('nftCreate.copiesAmount', { defaultValue: 'How many copies' })} placeholder={t('nftCreate.otherPlaceholder', { defaultValue: 'Any number, like 250 or 50000' })} />
+            )}
+          </section>
+          <section>
+            <div className="cp-section-head"><h3>{t('createPage.nft.market', { defaultValue: 'On the market' })}</h3></div>
+            <div className="cp-share cp-nft-card">
+              <span>{art ? <img src={art} alt="" /> : text ? <span data-keep-dark className="cp-nft-words" style={TEXT_ART_STYLE}>{text}</span> : null}</span>
+              <div><b>{finalName}</b><i>{copiesLabel}</i><i>{chainName}</i></div>
+            </div>
+            <p className="cp-note">{t('nftCreate.showsSoon', { defaultValue: 'Shows on the market about a minute after minting.' })}</p>
+          </section>
+          <div className="cp-end">
+            <p className="cp-between cp-cost"><span>{t('createPage.nft.cost', { defaultValue: 'Cost to make it' })}</span><b>{cost?.primary ?? t('mintChain.priceUnavailable', { defaultValue: 'Price unavailable' })}</b></p>
+            <button type="button" className="cp-btn cp-main" data-contrast-solid="" disabled={!ready || busy} onClick={() => void confirm()} aria-busy={busy}>
+              {busy && !drawing && <Loader2 className="animate-spin" />}
+              {pending ? t('nftCreate.finish', { defaultValue: 'Finish minting' }) : kind === 'fraction' ? t('createPage.nft.fractions', { defaultValue: 'Create fractions' }) : t('createPage.nft.create', { defaultValue: 'Create NFT' })}
+            </button>
+          </div>
+        </aside>
+        {payOpen ? (
+          <Suspense fallback={null}>
+            <ImagePaywallModal open={payOpen} onOpenChange={setPayOpen} model={IMAGE_MODELS[pictureModel]} selectedModelKey={pictureModel} onModelChange={setPictureModel} onConfirm={(txHash) => void draw({ txHash, model: pictureModel })} isGenerating={drawing} />
+          </Suspense>
+        ) : null}
       </div>
     );
   }

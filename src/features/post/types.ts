@@ -192,6 +192,8 @@ export interface PostFormActions {
   /** Swaps the attached video for another file. */
   replaceVideoFile: (file: File) => Promise<void>;
   addExtraVideo: (file: File) => void;
+  /** Puts another set of extra videos in place and hands back the ones that were there. */
+  swapExtraVideos: (next: ExtraVideo[]) => ExtraVideo[];
   removeExtraVideo: (index: number) => void;
   moveExtraVideo: (index: number, step: -1 | 1) => void;
   /** Merges fields into one attached item (video edits, post timer). */

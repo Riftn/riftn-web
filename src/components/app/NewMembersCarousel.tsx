@@ -24,7 +24,7 @@ import { Loader2 } from "lucide-react";
 import ChevronRight from "@/components/ui/cut-icons/next";
 
 import { useQueryClient } from '@tanstack/react-query';
-import { FollowCoverCard } from '@/components/app/FollowCoverCard';
+import { FollowCardsPlaceholder, FollowCoverCard } from '@/components/app/FollowCoverCard';
 const NewMemberRows = lazy(() => import('@/components/app/explore/NewMemberRows'));
 import { SwipeableCarousel } from '@/components/app/SwipeableCarousel';
 import { useAuth } from '@/contexts/AuthContext';
@@ -122,8 +122,9 @@ export function NewMembersCarousel({ surface = 'feed', rows }: NewMembersCarouse
     });
   }, [byAddress, handleApiError, isAuthenticated, isFollowed, openLoginModal, queryClient, relationships]);
 
-  // No skeleton: the page has already laid itself out around this slot, and a
-  // placeholder that resolves to nothing costs a reflow mid-scroll.
+  // In the feed the row opened from nothing to 328px under the reader, so its
+  // place is held. Explore lays itself out around the finished row instead.
+  if (isLoading && surface === 'feed' && !rows) return <FollowCardsPlaceholder />;
   if (isLoading || members.length === 0) return null;
 
   // "New members" while the newest of them actually is new; otherwise this is

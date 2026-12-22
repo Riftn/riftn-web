@@ -31,7 +31,7 @@ export function FeedRepostedLine({ tokenId, repostCount, isReposted }: FeedRepos
   const mineKnown = !!walletAddress && (justNow ?? !!isReposted);
   const active = valid && !mineKnown && (repostCount ?? 0) > 0;
 
-  const { data } = useQuery({
+  const { data, isLoading } = useQuery({
     queryKey: ['post-reposters-head', id],
     queryFn: () => getPostReposters(id, 1, 10),
     enabled: active,
@@ -46,7 +46,10 @@ export function FeedRepostedLine({ tokenId, repostCount, isReposted }: FeedRepos
   const mine = mineKnown || (justNow !== false && items.some((item) => isMe(item.address)));
   const others = items.filter((item) => !isMe(item.address));
   const pick = mine ? null : others.find((item) => item.isFollowing) ?? others[0];
-  if (!mine && !pick?.address) return null;
+  if (!mine && !pick?.address) {
+    // Hold the line's place while the name loads, or it pushes the post down.
+    return isLoading ? <div aria-hidden="true" className="mb-1.5 text-xs font-medium">&nbsp;</div> : null;
+  }
 
   const to = !pick ? '/app/profile' : pick.username ? profilePath(pick.username) : `/app/profile?id=${pick.address}`;
   const label = pick

@@ -258,16 +258,15 @@ html [data-stage-avatar-fallback]:not(#_) {
   background: var(--stage-avatar);
   color: #fff;
 }
+/* Follow is as quiet as the dots beside it: no fill, a thin ink hairline. */
 html [data-stage-follow]:not(#_):not(#_) {
-  background: var(--stage-accent);
-  color: var(--stage-on-accent);
-  border: 1px solid transparent;
+  background: transparent;
+  color: var(--stage-ink);
+  border: 1px solid color-mix(in srgb, var(--stage-ink) 22%, transparent);
   box-shadow: none;
 }
 html [data-stage-follow='following']:not(#_):not(#_) {
-  background: var(--stage-chip);
-  color: var(--stage-ink);
-  border-color: var(--stage-border);
+  color: color-mix(in srgb, var(--stage-ink) 76%, transparent);
 }
 
 /* --- Chips (sort, search, PPV / gate badges) --------------------------- */
