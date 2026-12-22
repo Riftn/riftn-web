@@ -17,7 +17,7 @@ export default function DesktopWordmarkPreview() {
     let disposed = false;
     void import('../components/app/navigation/desktop-wordmark-fracture.js').then(async ({ createDesktopWordmark }) => {
       if (disposed || !canvas.current) return;
-      const instance = await createDesktopWordmark(canvas.current, '/dehub-header-logo.png', { stage: .6, onError: () => setStatus('interrupted') });
+      const instance = await createDesktopWordmark(canvas.current, '/brand/riftn-wordmark-white.png', { stage: .6, onError: () => setStatus('interrupted') });
       if (disposed) { instance.dispose(); return; }
       controller.current = instance;
       instance.setHovered(hovered.current || focused.current);

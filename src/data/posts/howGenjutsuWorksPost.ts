@@ -35,7 +35,7 @@ Every upload is converted to a steady 24 frames per second and scaled to at most
 
 The clip must be 30 seconds or less and must have a sound track. On Maboroshi's Kling route it must be 3 to 15 seconds, with at least 720 pixels on each side.
 
-![Three frames of a man walking through Times Square after normalising to a steady 24 frames per second](/media/maboroshi/how/step-normalise.jpg)
+![Three frames of a man walking through Times Square after normalising to a steady 24 frames per second](/media/maboroshi/how/step-normalise-riftn.jpg)
 
 ### Step 2: Lift the soundtrack off
 
@@ -43,7 +43,7 @@ The audio comes off before any generation happens. **Demucs**, an open model, se
 
 This is the reason the finished clip sounds exactly like your original. Video models are bad at audio: they re-time it, smear it or invent new sounds. So the original track never goes through the model in the first place.
 
-![The original soundtrack is set aside before generation and laid back on, bit for bit, at the end](/media/maboroshi/how/step-audio.jpg)
+![The original soundtrack is set aside before generation and laid back on, bit for bit, at the end](/media/maboroshi/how/step-audio-riftn.jpg)
 
 ### Step 3: Map the depth
 
@@ -51,19 +51,19 @@ A depth model estimates how far every pixel is from the camera, frame by frame. 
 
 Depth is what lets the new subject stand in the same spot, at the right size, in front of the cabs and behind the lamp post. Without it, swapped characters float.
 
-![A Times Square frame next to its depth map, where the walking man is brightest because he is closest to the camera](/media/maboroshi/how/step-depth.jpg)
+![A Times Square frame next to its depth map, where the walking man is brightest because he is closest to the camera](/media/maboroshi/how/step-depth-riftn.jpg)
 
 ### Step 4: Cut out the subject
 
 **SAM 3 Video**, Meta's Segment Anything for video, finds the subject you name (for example "person") and draws a clean mask around it in every frame. Small fragments at the edges are cleaned up automatically so stray pixels don't confuse the model. The mask tells the renderer exactly what to replace and what to leave alone.
 
-![The subject in a Times Square frame cut out as one clean white mask with the street dimmed around it](/media/maboroshi/how/step-mask.jpg)
+![The subject in a Times Square frame cut out as one clean white mask with the street dimmed around it](/media/maboroshi/how/step-mask-riftn.jpg)
 
 ### Step 5: Track the face
 
 **MediaPipe Face Landmarker** traces a mesh of 478 points over each face, every frame. That mesh carries expressions, head turns and lip movement across to the new character. It is why a swapped cat can still look like it is singing the line.
 
-![A selfie on a train platform with a 478-point face mesh traced over the subject's face](/media/maboroshi/how/step-face.jpg)
+![A selfie on a train platform with a 478-point face mesh traced over the subject's face](/media/maboroshi/how/step-face-riftn.jpg)
 
 ### Step 6: You review the control video
 
@@ -71,7 +71,7 @@ Depth, mask and face mesh are combined into one **control video**, and you see i
 
 Higgsfield doesn't show you this stage. We think it is the most useful one, because a bad mask is the main reason a paid render comes back wrong.
 
-![The source frame next to the combined control video: depth in grey with the subject mask in white, plus an Approve button](/media/maboroshi/how/step-review.jpg)
+![The source frame next to the combined control video: depth in grey with the subject mask in white, plus an Approve button](/media/maboroshi/how/step-review-riftn.jpg)
 
 ### Step 7: Render
 
@@ -80,7 +80,7 @@ The render runs one of two ways:
 - **Seedance Premium route.** **Seedance 2.5 reference-to-video** renders a cheap draft from the control video plus your reference images. You only pay for 1080p if you like the draft, and the final is finished from that same draft, so what you approved is what you get.
 - **Kling route.** The original clip and one or two character images go to **Kling O3 video-to-video edit** in a single pass. There is no preparation and no draft. It is faster and cheaper, and it is our default for most swaps.
 
-![Before and after: a man on a crossing becomes a fluffy cat, with the same steps and the same street](/media/maboroshi/how/step-render.jpg)
+![Before and after: a man on a crossing becomes a fluffy cat, with the same steps and the same street](/media/maboroshi/how/step-render-riftn.jpg)
 
 ![The same crossing, before and after, as a playable clip|/media/maboroshi/cat-crosswalk.jpg](/media/maboroshi/cat-crosswalk.mp4)
 
@@ -92,7 +92,7 @@ Both routes finish by laying the **complete original audio track** back on, copi
 
 On October 12, 2026, Higgsfield launched **[Katana](https://higgsfield.ai/blog/higgsfield-katana)**, an editing skill that runs inside an AI chat. You give it a reference video, or a preset from its library, plus up to five photos of people, products or clothing. It rebuilds the whole edit around them, keeping the reference's shot structure and pacing, and only re-renders the shots you correct. It needs an active Higgsfield plan and spends that plan's credits.
 
-![Any scene, any thing: rebuild a reference edit shot by shot on Riftn](/media/maboroshi/how/fig-katana.jpg)
+![Any scene, any thing: rebuild a reference edit shot by shot on Riftn](/media/maboroshi/how/fig-katana-riftn.jpg)
 
 Riftn covers the same job with three tools, all priced per clip:
 
@@ -102,7 +102,7 @@ Riftn covers the same job with three tools, all priced per clip:
 
 The image below shows Remake's cut detection on our own promo video. It found three cuts automatically and split the clip into four shots.
 
-![Remake splits a 19-second promo into four shots at three automatically detected cut points](/media/maboroshi/how/remake-cuts.jpg)
+![Remake splits a 19-second promo into four shots at three automatically detected cut points](/media/maboroshi/how/remake-cuts-riftn.jpg)
 
 ## Why we can do it for less
 
@@ -113,7 +113,7 @@ Every step above except the render is cheap to run. Normalising, the audio split
 - **Make you check first.** You approve the mask before paying, so fewer paid renders get thrown away.
 - **Charge no subscription.** You pay for the clip in front of you, and credit topped up on Riftn [never expires](/guides/dehub-creator-vs-higgsfield-ai-credits).
 
-![Cost of a 15-second swap: Higgsfield $7.20 at 1080p, $5.20 at 720p and $2.00 at 480p, against Riftn Maboroshi at $4.55 and Riftn Creator's Kling O3 swap at $3.02](/media/maboroshi/how/cost-chart.jpg)
+![Cost of a 15-second swap: Higgsfield $7.20 at 1080p, $5.20 at 720p and $2.00 at 480p, against Riftn Maboroshi at $4.55 and Riftn Creator's Kling O3 swap at $3.02](/media/maboroshi/how/cost-chart-riftn.jpg)
 
 **A 15-second clip, side by side:**
 
@@ -129,7 +129,7 @@ Every step above except the render is cheap to run. Normalising, the audio split
 - 10 seconds: Maboroshi **$3.15**, Creator swap **$2.02**
 - 15 seconds: Maboroshi **$4.55**, Creator swap **$3.02**
 
-![Per-length prices on Riftn: $1.75, $3.15 and $4.55 on Maboroshi, and $1.01, $2.02 and $3.02 on Creator's Kling O3 swap, under Higgsfield's 15-second lines](/media/maboroshi/how/cost-per-second.jpg)
+![Per-length prices on Riftn: $1.75, $3.15 and $4.55 on Maboroshi, and $1.01, $2.02 and $3.02 on Creator's Kling O3 swap, under Higgsfield's 15-second lines](/media/maboroshi/how/cost-per-second-riftn.jpg)
 
 Two honest caveats. If all you need is a 480p clip and you already pay for a Higgsfield plan, its $2.00 is cheaper. And our Seedance Premium route at full 1080p costs much more than Higgsfield, at about $31 for 15 seconds, because it bills every input and output second at close to what the model costs us. We break that down in our [Higgsfield Genjutsu alternative guide](/guides/higgsfield-genjutsu-alternative).
 
@@ -137,7 +137,7 @@ Two honest caveats. If all you need is a 480p clip and you already pay for a Hig
 
 Higgsfield stops at the download button. On Riftn the clip is a starting point, not the end of the job.
 
-![Edit, post, earn: the Riftn video editor and feed](/media/maboroshi/how/fig-edit-post-earn.jpg)
+![Edit, post, earn: the Riftn video editor and feed](/media/maboroshi/how/fig-edit-post-earn-riftn.jpg)
 
 **The built-in video editor.** Riftn's [video editor](/editor) runs in your browser and in the Riftn app. It is a real multi-track timeline, not a trim slider. Drop your Maboroshi clip in next to your other footage, then:
 

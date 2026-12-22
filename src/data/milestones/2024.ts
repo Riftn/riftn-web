@@ -458,7 +458,7 @@ That Riftn was not dependent on its founders' full attention, which is the actua
 
 Q4 2024 also delivered [DePIN Phase 1](/guides/the-future-of-infrastructure-depin-phase-1-goes-live---a-dehub-milestone-from-q4-2024), [on-chain tradable subscriptions](/guides/revolutionizing-access-on-chain-tradable-subscriptions-launch---a-dehub-milestone-from-q4-2024) and a [Last Chad Standing teaser that passed a million views](/guides/the-hype-is-real-last-chad-standing-teaser-hits-1m-views---a-dehub-milestone-from-q4-2024). The platform did not slow down.
 
-![Riftn card reading "exclusive is the word", 1,000 streamers signed exclusively to the agency](/media/inbody-exclusive-1000.jpg)
+![Riftn card reading "exclusive is the word", 1,000 streamers signed exclusively to the agency](/media/inbody-exclusive-1000-riftn.jpg)
 
 ### The number behind the number
 

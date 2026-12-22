@@ -2,10 +2,9 @@ import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AppWindow } from 'lucide-react';
 import { toast } from 'sonner';
-import { Button } from '@/components/ui/button';
 import { useAuth } from '@/contexts/AuthContext';
 import { listConnectedApps, removeConnectedApp, type ConnectedApp } from '@/lib/api/dehub/mastodon-apps';
-import { SETTINGS_HEADING_CLASS, SETTINGS_INLINE_ACTION_CLASS } from './SettingsRow';
+import { SettingsButton, SettingsRow } from './SettingsRow';
 
 /**
  * Settings → Profile → Connected apps. The Mastodon apps this account signed
@@ -49,32 +48,22 @@ export function ConnectedAppsSetting() {
     iso ? new Date(iso).toLocaleDateString(i18n.language, { year: 'numeric', month: 'short', day: 'numeric' }) : '';
 
   return (
-    <div data-setting-anchor="connected-apps">
-      <h3 className={SETTINGS_HEADING_CLASS}>
-        <AppWindow className="size-4" />
-        {t('mastodonApps.connectedTitle')}
-      </h3>
-      <p className="-mt-2 mb-3 text-xs text-zinc-500">{t('mastodonApps.connectedDescription')}</p>
-      <ul className="space-y-2">
-          {apps.map((app) => (
-            <li key={app.clientId} className="flex items-center gap-3 rounded-xl border border-zinc-700 bg-zinc-800 px-3 py-2">
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-sm text-white">{app.name}</p>
-                {app.lastUsedAt ? (
-                  <p className="text-xs text-zinc-500">{t('mastodonApps.lastUsed', { date: when(app.lastUsedAt) })}</p>
-                ) : null}
-              </div>
-              <Button
-                type="button"
-                variant="outline"
-                className={SETTINGS_INLINE_ACTION_CLASS}
-                disabled={busy === app.clientId}
-                onClick={() => void remove(app.clientId)}
-              >
-                {t('mastodonApps.remove')}
-              </Button>
-            </li>
-          ))}
+    <div data-setting-anchor="connected-apps" className="space-y-3">
+      <SettingsRow icon={<AppWindow />} title={t('mastodonApps.connectedTitle')} info={<p>{t('mastodonApps.connectedDescription')}</p>} />
+      <ul className="space-y-3 ps-8">
+        {apps.map((app) => (
+          <li key={app.clientId} className="flex items-center gap-3">
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-sm text-white">{app.name}</p>
+              {app.lastUsedAt ? (
+                <p className="text-sm text-zinc-500">{t('mastodonApps.lastUsed', { date: when(app.lastUsedAt) })}</p>
+              ) : null}
+            </div>
+            <SettingsButton disabled={busy === app.clientId} onClick={() => void remove(app.clientId)}>
+              {t('mastodonApps.remove')}
+            </SettingsButton>
+          </li>
+        ))}
       </ul>
     </div>
   );

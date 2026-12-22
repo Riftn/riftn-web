@@ -716,18 +716,6 @@
       })();
     </script>
 
-    <!-- LCP: header logo — same URL as DesktopSidebar / MobileHeader so browser discovers early -->
-    <link rel="preload" as="image" href="/dehub-header-logo.png" fetchpriority="low" media="(min-width: 768px)">
-    <script>
-      if (document.documentElement.dataset.phoneWelcome !== 'on' && window.matchMedia('(max-width: 767px)').matches) {
-        var headerLogo = document.createElement('link');
-        headerLogo.rel = 'preload';
-        headerLogo.as = 'image';
-        headerLogo.href = '/dehub-header-logo.png';
-        headerLogo.fetchPriority = 'low';
-        document.head.appendChild(headerLogo);
-      }
-    </script>
     <!-- Phone welcome card silk (.dehub-intro-silk in index.css), inlined so the
          prerendered card paints it in the first frame. It is the page's LCP on
          phones; fetched, the app could replace the prerendered card before the

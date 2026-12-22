@@ -97,7 +97,7 @@ Stay tuned, and get ready to play. The arena awaits.`;
     newPost.bannerImage = '/media/main-event-ready-last-chad-standing-full-trailer-gains-mma-promoter-attention-banner-r3.jpg';
     newPost.bannerImageAlt = 'Last Chad Standing trailer debut';
   } else if (post.slug === 'fresh-experience-revamped-app-feed-with-audio-replies--live-talk-spaces---a-dehub-milestone-from-q2-2025') {
-    newPost.bannerImage = '/media/eeb2e5c9-2347-4865-876e-31f38fe4412a.png';
+    newPost.bannerImage = '/media/app-feed-riftn.png';
     newPost.bannerImageAlt = 'Riftn Revamped App Feed';
     newPost.publishedAt = '2025-05-03T10:00:00.000Z';
   } else if (post.slug === 'transparency-hub-dhbscancom-launches-for-contract-activity-tracking---a-dehub-milestone-from-q2-2025') {

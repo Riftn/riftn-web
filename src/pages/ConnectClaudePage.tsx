@@ -8,8 +8,6 @@ import ArrowLeft from "@/components/ui/cut-icons/back";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { SEOHead } from "@/components/SEOHead";
-import ogImage from "@/assets/og-claude.jpg";
-import dehubLogo from "@/assets/dehub-wordmark-white.png";
 import dehubIcon from "@/assets/dehub-mark-white.png";
 import anthropicLogo from "@/assets/ai-logos/anthropic.png";
 
@@ -18,7 +16,8 @@ const APP_URL =
 // Canonical + OG must live on dehub.io — pointing them at a preview mirror
 // told Google the staging host was the real page.
 const PAGE_URL = "https://riftn.com/connect/claude";
-const OG_IMAGE = "https://riftn.com" + ogImage;
+const CARD = "/og/connect-claude.jpg";
+const OG_IMAGE = "https://riftn.com" + CARD;
 
 const steps = [
   {
@@ -114,7 +113,7 @@ export default function ConnectClaudePage() {
         <div
           className="mb-8 aspect-[1200/630] w-full overflow-hidden rounded-2xl border border-white/10"
           style={{
-            backgroundImage: `url(${ogImage})`,
+            backgroundImage: `url(${CARD})`,
             backgroundSize: "cover",
             backgroundPosition: "center",
           }}

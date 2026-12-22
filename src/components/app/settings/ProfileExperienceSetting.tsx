@@ -2,7 +2,7 @@ import { useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { useQueryClient } from '@tanstack/react-query';
-import { ChevronRight, X } from 'lucide-react';
+import { Briefcase, ChevronRight, X } from 'lucide-react';
 import Plus from '@/components/ui/cut-icons/add';
 import Trash from '@/components/ui/cut-icons/delete';
 import { Button } from '@/components/ui/button';
@@ -22,7 +22,7 @@ import {
 } from '@/lib/profile-experience';
 import { ExperienceLogo } from '@/components/app/profile/ProfileExperience';
 import { CoAuthorFace } from '@/components/app/cards/CoAuthorByline';
-import { SETTINGS_HEADING_CLASS } from './SettingsRow';
+import { SettingsButton, SettingsRow } from './SettingsRow';
 import { AutoSaveStatus } from './AutoSaveStatus';
 import { useAutoSave, AUTO_SAVE_TYPING_MS } from '@/hooks/use-auto-save';
 
@@ -108,11 +108,18 @@ export function ProfileExperienceSetting() {
   const locale = i18n.language || 'en';
 
   return (
-    <div data-setting-anchor="experience">
-      <h3 className={SETTINGS_HEADING_CLASS}>{t('experience.title', { defaultValue: 'Experience' })}</h3>
-      <p className="-mt-2 mb-4 text-xs text-zinc-500">
-        {t('experience.hint', { defaultValue: 'Where you work or worked. The logos show under your bio.' })}
-      </p>
+    <div data-setting-anchor="experience" className="space-y-3">
+      <SettingsRow
+        icon={<Briefcase />}
+        title={t('experience.title', { defaultValue: 'Experience' })}
+        info={<p>{t('experience.hint', { defaultValue: 'Where you work or worked. The logos show under your bio.' })}</p>}
+        action={list.length < MAX_EXPERIENCE ? (
+          <SettingsButton onClick={() => setEditing({ index: null })}>
+            <Plus className="size-4" />
+            {t('experience.add', { defaultValue: 'Add experience' })}
+          </SettingsButton>
+        ) : null}
+      />
       <ExperienceList
         list={list}
         locale={locale}
@@ -120,19 +127,6 @@ export function ProfileExperienceSetting() {
         onOpen={(index) => setEditing({ index })}
         onRemove={(index) => void persist(list.filter((_, i) => i !== index), t('experience.removed', { defaultValue: 'Job removed' }))}
       />
-      {list.length < MAX_EXPERIENCE && (
-        <button
-          type="button"
-          onClick={() => setEditing({ index: null })}
-          className={cn(
-            'flex h-10 items-center gap-1.5 rounded-full border border-white/10 pl-3 pr-4 text-sm font-medium text-zinc-200 transition-colors [@media(hover:hover)]:hover:bg-white/5 [@media(hover:hover)]:hover:text-white',
-            list.length > 0 && 'mt-3',
-          )}
-        >
-          <Plus className="size-4" />
-          {t('experience.add', { defaultValue: 'Add experience' })}
-        </button>
-      )}
       {editing && (
         <ExperienceFormSheet
           initial={editing.index == null ? null : list[editing.index]}

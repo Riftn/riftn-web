@@ -17,7 +17,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { useTabIndicator } from '@/hooks/use-tab-indicator';
 import { GlassIndicator } from '@/components/app/feeds/GlassIndicator';
-import { Shield, Palette, Clock, Globe, Sun, Wand2, Save, FileText, AtSign, Handshake, Loader2, Lamp, Bug, Bot, Film, Hand, Paintbrush, Gauge, FastForward, LifeBuoy, ChevronDown } from "lucide-react";
+import { Shield, Palette, Clock, Globe, Sun, Wand2, Save, FileText, AtSign, Handshake, Loader2, Lamp, Bug, Bot, Film, Hand, Paintbrush, Gauge, FastForward, LifeBuoy, ChevronDown, ChevronRight } from "lucide-react";
 import Eye from "@/components/ui/cut-icons/visibility";
 import SettingsCog from "@/components/ui/cut-icons/settings-cog";
 import EyeOff from "@/components/ui/cut-icons/hidden";
@@ -87,6 +87,9 @@ import { useTipNetwork, type TipNetworkOption } from '@/hooks/use-tip-network';
 import { setSmartRepliesEnabled, useSmartRepliesEnabled } from '@/hooks/use-smart-replies-enabled';
 import { setCoachEnabled, useCoachEnabled } from '@/hooks/use-coach-enabled';
 import {
+  SettingsFieldLabel,
+  SettingsFold,
+  SettingsGroup,
   SettingsRow,
   SETTINGS_CONTROL_CLASS,
   SETTINGS_FIELD_CLASS,
@@ -160,7 +163,6 @@ import { StreamKeySettings } from '@/components/app/settings/StreamKeySettings';
 import { TwitchMirrorSettings } from '@/components/app/settings/TwitchMirrorSettings';
 import { ActiveSessions } from '@/components/app/settings/ActiveSessions';
 import { ProfilesSection } from '@/components/app/settings/ProfilesSection';
-import { CollapsibleStack } from '@/components/app/settings/CollapsibleStack';
 import { GettingStartedSetting } from '@/components/app/settings/GettingStartedSetting';
 import { DesktopAppSetting, DesktopSaveAsSetting } from '@/components/app/settings/DesktopAppSetting';
 import { TvAppSetting } from '@/components/app/settings/TvAppSetting';
@@ -1242,16 +1244,13 @@ function ProfileSettings() {
           />
           {avatarMenu.menu}
         </div>
-        <div>
-          <h3 className="font-medium text-white">{t('settings.profilePicture')}</h3>
-          <p className="text-zinc-500 text-sm">{t('settings.clickCameraUpload')}</p>
-        </div>
+        <h3 className="font-medium text-white">{t('settings.profilePicture')}</h3>
       </div>
 
       {/* Display Name & Username */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div data-setting-anchor="display-name">
-          <label htmlFor="settings-display-name" className={SETTINGS_LABEL_CLASS}>{t('settings.displayName')}</label>
+          <SettingsFieldLabel htmlFor="settings-display-name">{t('settings.displayName')}</SettingsFieldLabel>
           <Input
             id="settings-display-name"
             placeholder={t('settings.enterDisplayName')}
@@ -1261,19 +1260,10 @@ function ProfileSettings() {
           />
         </div>
         <div data-setting-anchor="username">
-          <label htmlFor="settings-username" className={SETTINGS_LABEL_CLASS}>{t('settings.username')}</label>
-          <Input
-            id="settings-username"
-            placeholder={t('settings.usernamePlaceholder')}
-            value={username}
-            onChange={(e) => setUsername(e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, ''))}
-            aria-invalid={usernameAvailable === false || undefined}
-            className={cn(
-              SETTINGS_FIELD_CLASS,
-              usernameAvailable === false ? 'border-red-500' : usernameAvailable === true ? 'border-green-500' : '',
-            )}
-          />
-          <div className="mt-1 flex items-center gap-1 min-h-[18px]">
+          <SettingsFieldLabel
+            htmlFor="settings-username"
+            info={<p>{t('settings.usernameHint')}</p>}
+            status={<>
             {isCheckingUsername && (
               <>
                 <Loader2 className="w-3 h-3 text-zinc-400 animate-spin" />
@@ -1296,16 +1286,27 @@ function ProfileSettings() {
                 </span>
               </>
             )}
-            {!isCheckingUsername && usernameAvailable === null && (
-              <span className="text-zinc-500 text-xs">{t('settings.usernameHint')}</span>
+            </>}
+          >
+            {t('settings.username')}
+          </SettingsFieldLabel>
+          <Input
+            id="settings-username"
+            placeholder={t('settings.usernamePlaceholder')}
+            value={username}
+            onChange={(e) => setUsername(e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, ''))}
+            aria-invalid={usernameAvailable === false || undefined}
+            className={cn(
+              SETTINGS_FIELD_CLASS,
+              usernameAvailable === false ? 'border-red-500' : usernameAvailable === true ? 'border-green-500' : '',
             )}
-          </div>
+          />
         </div>
       </div>
 
       {/* Bio */}
       <div data-setting-anchor="bio">
-        <label htmlFor="settings-bio" className={SETTINGS_LABEL_CLASS}>{t('settings.bio')}</label>
+        <SettingsFieldLabel htmlFor="settings-bio">{t('settings.bio')}</SettingsFieldLabel>
         <Textarea
           id="settings-bio"
           placeholder={t('settings.bioPlaceholder')}
@@ -1315,58 +1316,21 @@ function ProfileSettings() {
         />
       </div>
 
-      {/* Profile song — one song under the bio; saves on its own */}
-      <ProfileSongSetting />
-
-      {/* Profile fields — label/value lines under the bio, links verified by rel="me" */}
-      <ProfileFieldsSetting />
-
-      {/* Experience — jobs with company logos, shown as a strip under the bio */}
-      <ProfileExperienceSetting />
-
-      <div className="flex items-center justify-between gap-4">
-        <div>
-          <label htmlFor="settings-public-timezone" className={SETTINGS_LABEL_CLASS}>
-            {t('profile.shareLocalTime', { defaultValue: 'Show my local time' })}
-          </label>
-          <p className="text-sm text-zinc-400">
-            {t('profile.shareLocalTimeHint', { defaultValue: 'Show your timezone and local time on your public profile and in chat.' })}
-          </p>
-        </div>
-        <Switch
-          id="settings-public-timezone"
-          checked={!!publicTimeZone}
-          disabled={!deviceTimeZone && !publicTimeZone}
-          onCheckedChange={enabled => setPublicTimeZone(enabled ? deviceTimeZone || '' : '')}
-        />
-      </div>
-
-      {/* Badge Museum: off by default, so this is its home until it is
-          switched on for the profile. Saves on its own. */}
-      <BadgeMuseumSetting />
-
-      {/* Personal, Creator or Business: a category under the name, a Contact button */}
-      <AccountTypeSetting />
-
-      {/* Fediverse — the @username@riftn.com address Mastodon can follow */}
-      <FediverseHandleSetting />
-
-      {/* Your follows, on chain — signed by the wallet, stamped on Base daily */}
-      <SignedFollowsSetting />
-
-      {/* Connected apps — Mastodon apps signed in to this account */}
-      <ConnectedAppsSetting />
-
-      {/* Links */}
-      <div className="space-y-6">
-        {/* Only the social rows collapse — there are seven of them and most
-            people fill in one. The identity rows below are one apiece and
-            hiding them is what made them impossible to find in the first
-            place. */}
+      {/* What the profile shows: each row is one short line, the reasons sit behind its "i". */}
+      <SettingsGroup title={t('settings.groupOnProfile')}>
+        <ProfileSongSetting />
+        <ProfileFieldsSetting />
+        <ProfileExperienceSetting />
         <div data-setting-anchor="social-links">
-          <h3 className={SETTINGS_HEADING_CLASS}>{t('settings.socialLinks')}</h3>
-          <p className="-mt-2 mb-4 text-xs text-zinc-500">{t('settings.socialConnectHint')}</p>
-          <CollapsibleStack>
+          <SettingsFold
+            icon={<Link2 />}
+            title={t('settings.socialLinks')}
+            info={<p>{t('settings.socialConnectHint')}</p>}
+            description={[
+              twitterLink && 'X', instagramLink && 'Instagram', tiktokLink && 'TikTok', youtubeLink && 'YouTube',
+              discordLink && 'Discord', telegramLink && 'Telegram', facebookLink && 'Facebook',
+            ].filter(Boolean).join(', ') || null}
+          >
             <SocialLinkInput 
               label={_copy("copy.89c9b65356e3", { defaultValue: "X (Twitter)" })} 
               placeholder="https://x.com/username"
@@ -1450,49 +1414,65 @@ function ProfileSettings() {
                 </svg>
               }
             />
-          </CollapsibleStack>
-          {/* Outside the stack so it is never folded away: a verified GitHub
-              is proven by signing in, not typed, which is the point of it. */}
-          <div className="mt-6">
-            <GithubLinkSetting />
-          </div>
+          </SettingsFold>
         </div>
+        {/* Outside the fold: a verified GitHub is proven by signing in, not typed. */}
+        <GithubLinkSetting />
+        <FediverseHandleSetting />
+        <AccountTypeSetting />
+        <SettingsRow
+          icon={<Clock />}
+          title={t('profile.shareLocalTime', { defaultValue: 'Show my local time' })}
+          htmlFor="settings-public-timezone"
+          info={<p>{t('profile.shareLocalTimeHint', { defaultValue: 'Show your timezone and local time on your public profile and in chat.' })}</p>}
+          action={
+            <Switch
+              id="settings-public-timezone"
+              checked={!!publicTimeZone}
+              disabled={!deviceTimeZone && !publicTimeZone}
+              onCheckedChange={enabled => setPublicTimeZone(enabled ? deviceTimeZone || '' : '')}
+            />
+          }
+        />
+        <BadgeMuseumSetting />
+      </SettingsGroup>
 
-        {/* How you get back in. */}
-        <div data-setting-anchor="sign-in">
-          <h3 className={SETTINGS_HEADING_CLASS}>{t('settings.signInWays.title')}</h3>
-          <SignInMethods />
-        </div>
-
+      {/* How you get back in. */}
+      <SettingsGroup title={t('settings.signInWays.title')} info={<p>{t('settings.signInWays.hint')}</p>} anchor="sign-in">
+        <SignInMethods />
         {/* An ENS name is an alias for the profile URL, not a rename. */}
         <div data-setting-anchor="ens">
-          <h3 className={SETTINGS_HEADING_CLASS}>{t('settings.ensSection', 'ENS')}</h3>
           <EnsHandleSettings />
         </div>
+      </SettingsGroup>
 
-        {/* Permanent encoder credentials -- set OBS, a capture app or a
-            console up once and never re-key it again. */}
+      <SettingsGroup title={t('settings.groupStreaming')}>
+        {/* Permanent encoder credentials: set OBS, a capture app or a console
+            up once and never re-key it again. */}
         <div data-setting-anchor="stream-key">
-          <h3 className={SETTINGS_HEADING_CLASS}>{t('settings.streamKey.section', 'Stream key')}</h3>
           <StreamKeySettings />
         </div>
         <div data-setting-anchor="twitch-mirror" id="twitch-mirror">
-          <h3 className={SETTINGS_HEADING_CLASS}>{t('twitchMirror.title')}</h3>
           <TwitchMirrorSettings />
         </div>
+        <SettingsRow
+          as="button"
+          icon={<BellRing />}
+          title={t('liveStudio.settingsLinkTitle')}
+          info={<p>{t('liveStudio.settingsLinkBody')}</p>}
+          onClick={() => navigate('/live-studio')}
+          action={<ChevronRight aria-hidden className="size-4 text-zinc-400" />}
+        />
+      </SettingsGroup>
 
-        {/* Badge delegation — a badge is a profile-facing thing (who holds
-            what tier, who lent it), so it lives here rather than in Assets. */}
-        <div data-setting-anchor="badge-delegation">
+      <SettingsGroup title={t('settings.groupApps')}>
+        <SignedFollowsSetting />
+        <ConnectedAppsSetting />
+        {/* A badge is a profile-facing thing (who holds what tier, who lent
+            it), so lending lives here rather than in Assets. */}
+        <div data-setting-anchor="badge-delegation" className="empty:hidden">
           <BadgeDelegationSection />
         </div>
-
-        {/* Other accounts saved on this browser, and the control that adds one
-            — last, because adding a profile leaves this page. */}
-        <div data-setting-anchor="profiles">
-          <ProfilesSection />
-        </div>
-
         {/* Creators' own provider keys: Creator tools run on their account. */}
         <OwnAiKeysSetting />
 
@@ -1503,9 +1483,9 @@ function ProfileSettings() {
           anchor="creator"
           icon={<CreatorIcon />}
           title={t('commandCentre.creator', 'Creator')}
-          description={t('creator.heroSubtitle', 'Images, video, music and 3D. Pay per creation in tokens.')}
+          info={<p>{t('creator.heroSubtitle', 'Images, video, music and 3D. Pay per creation in tokens.')}</p>}
           onClick={() => navigate('/creator')}
-          action={<ExternalLink className="size-4 text-zinc-500" />}
+          action={<ChevronRight aria-hidden className="size-4 text-zinc-400" />}
         />
 
         {/* Use the account (and the agents you own) from an AI assistant over MCP. */}
@@ -1514,10 +1494,16 @@ function ProfileSettings() {
           anchor="connect-ai"
           icon={<ConnectIcon />}
           title={t('nav.connectAi', 'Connect AI')}
-          description={t('mcpKeys.settingsBody')}
+          info={<p>{t('mcpKeys.settingsBody')}</p>}
           onClick={() => navigate('/connect')}
-          action={<ExternalLink className="size-4 text-zinc-500" />}
+          action={<ChevronRight aria-hidden className="size-4 text-zinc-400" />}
         />
+      </SettingsGroup>
+
+      {/* Other accounts saved on this browser, and the control that adds one:
+          last, because adding a profile leaves this page. */}
+      <div data-setting-anchor="profiles" className="border-t border-zinc-800 pt-5 empty:hidden">
+        <ProfilesSection />
       </div>
 
     </div>
@@ -4016,14 +4002,14 @@ function SocialLinkInput({
 }) {
   return (
     <div>
-      <label className={SETTINGS_LABEL_CLASS}>{label}</label>
-      {/* Icon column matches SettingsRow (20px + 12px gap) so the field's
+      {/* The mark names the row; the words are there for screen readers. Icon column matches SettingsRow (20px + 12px gap) so the field's
           left edge lines up with every title on the page. */}
       <div className="flex items-center gap-3">
         <div className="flex size-5 shrink-0 items-center justify-center [&_svg]:size-5">
           {icon}
         </div>
         <Input
+          aria-label={label}
           placeholder={placeholder}
           value={value}
           onChange={(e) => onChange?.(e.target.value)}
@@ -4031,10 +4017,7 @@ function SocialLinkInput({
         />
       </div>
       {connect && (
-        <div className="mt-2 flex min-w-0 items-center gap-3">
-          <div className="size-5 shrink-0" />
-          {connect}
-        </div>
+        <div className="mt-2 flex min-w-0 items-center ps-8 empty:hidden">{connect}</div>
       )}
     </div>
   );

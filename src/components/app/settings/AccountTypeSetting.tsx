@@ -18,7 +18,7 @@ import {
   readContactEmail,
   type AccountType,
 } from '@/lib/account-type';
-import { SETTINGS_FIELD_CLASS, SETTINGS_LABEL_CLASS } from './SettingsRow';
+import { SETTINGS_FIELD_CLASS, SETTINGS_LABEL_CLASS, SettingsRow } from './SettingsRow';
 
 const TYPES: { id: AccountType; icon: typeof User }[] = [
   { id: 'personal', icon: User },
@@ -100,12 +100,12 @@ export function AccountTypeSetting() {
 
   return (
     <div data-setting-anchor="account-type" className="space-y-3">
-      <div>
-        <span className={SETTINGS_LABEL_CLASS}>{t('accountType.title', 'Account type')}</span>
-        <p className="text-sm text-zinc-400">
-          {t('accountType.hint', 'Creator and Business accounts show a category under your name. Business adds a Contact button. Every feature stays open to every account.')}
-        </p>
-      </div>
+      <SettingsRow
+        icon={<User />}
+        title={t('accountType.title', 'Account type')}
+        info={<p>{t('accountType.hint', 'Creator and Business accounts show a category under your name. Business adds a Contact button. Every feature stays open to every account.')}</p>}
+        action={<AutoSaveStatus status={autoSave.status} onRetry={autoSave.retry} className="h-5" />}
+      />
       <div role="radiogroup" aria-label={t('accountType.title', 'Account type')} className="grid grid-cols-3 gap-2">
         {TYPES.map(({ id, icon: Icon }) => (
           <button
@@ -115,13 +115,13 @@ export function AccountTypeSetting() {
             aria-checked={type === id}
             onClick={() => { setType(id); if (id !== type) setCategory(null); }}
             className={cn(
-              'flex min-h-[64px] flex-col items-center justify-center gap-1.5 rounded-xl border px-2 text-sm font-medium transition-colors',
+              'flex min-h-11 items-center justify-center gap-1.5 rounded-[10px] border px-2 text-sm font-medium transition-colors',
               type === id
                 ? 'border-foreground bg-accent text-accent-foreground'
-                : 'border-border bg-card text-card-foreground hover:bg-accent',
+                : 'border-border bg-card text-card-foreground [@media(hover:hover)]:hover:bg-accent',
             )}
           >
-            <Icon className="h-5 w-5" />
+            <Icon className="hidden size-4 shrink-0 min-[380px]:block" />
             {t(`accountType.type.${id}`, id === 'personal' ? 'Personal' : id === 'creator' ? 'Creator' : 'Business')}
           </button>
         ))}
@@ -137,7 +137,7 @@ export function AccountTypeSetting() {
                 aria-pressed={category === id}
                 onClick={() => setCategory(category === id ? null : id)}
                 className={cn(
-                  'min-h-9 rounded-full border px-3 text-sm transition-colors',
+                  'min-h-9 rounded-[8px] border px-3 text-sm transition-colors',
                   category === id
                     ? 'border-foreground bg-accent text-accent-foreground'
                     : 'border-border bg-card text-card-foreground hover:bg-accent',
@@ -167,7 +167,6 @@ export function AccountTypeSetting() {
           {!emailOk && <p className="mt-1 text-sm text-red-400">{t('accountType.badEmail', 'That email does not look right')}</p>}
         </div>
       )}
-      <AutoSaveStatus status={autoSave.status} onRetry={autoSave.retry} className="h-6" />
     </div>
   );
 }

@@ -1941,7 +1941,7 @@ function AltPillGallery() {
       <h2 className="mb-3 text-sm font-semibold">Alt text pill</h2>
       <div className="grid max-w-md grid-cols-2 gap-3">
         {saved.map((on, i) => (
-          <div key={i} className="relative h-36 overflow-hidden rounded-xl bg-cover bg-center" style={{ backgroundImage: `url(${i ? '/og-image.png' : '/dehub-header-logo.png'})`, backgroundColor: i ? '#f4f1ea' : '#1b2a3a' }}>
+          <div key={i} className="relative h-36 overflow-hidden rounded-xl bg-cover bg-center" style={{ backgroundImage: `url(${i ? '/og-image.png' : '/brand/riftn-wordmark-white.png'})`, backgroundColor: i ? '#f4f1ea' : '#1b2a3a' }}>
             <AltTextButton hasText={on} onClick={() => setSaved((s) => s.map((v, j) => (j === i ? !v : v)))} className="absolute bottom-2 right-2" />
           </div>
         ))}

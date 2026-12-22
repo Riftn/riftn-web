@@ -1665,6 +1665,7 @@
     "libraryPrompt": "Riftn Creator arşivimdeki en yeni varlıkları göster."
   },
   "twitchMirror": {
+    "connected": "Twitch bağlandı",
     "title": "Twitch yayınını yansıtma",
     "intro": "Twitch’te her zamanki gibi yayın yapın. Yayınınız ek araçlara gerek kalmadan Riftn’da otomatik olarak görünebilir.",
     "unavailable": "Twitch yayını yansıtma henüz kullanılamıyor.",
@@ -2145,6 +2146,10 @@
     "doubleTapReactionDesc": "Telefonlarda bunu göndermek için gönderiye çift dokunun. Başka bir tepki seçmek için basılı tutun.",
     "doubleTapReaction": "Çift dokunma tepkisi",
     "phoneEmailDesc": "Telefonunla ya da e-postanla giriş yapabilmek için bir e-posta ekle.",
+    "moreInfo": "Daha fazla bilgi",
+    "groupOnProfile": "Profilinde görünenler",
+    "groupStreaming": "Canlı yayın",
+    "groupApps": "Uygulamalar ve araçlar",
     "signInWays": {
       "title": "Giriş yolları",
       "phone": "Telefon",

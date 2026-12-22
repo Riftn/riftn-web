@@ -1,6 +1,6 @@
 # {{APP_NAME}}
 
-A DeHub mini app with React + Vite and [dehub-sdk](https://riftn.com/docs/developers).
+A Riftn mini app with React + Vite and [dehub-sdk](https://riftn.com/docs/developers).
 
 ```bash
 npm install

@@ -16,7 +16,8 @@ import {
   withProfileSong,
   type ProfileSong,
 } from '@/lib/profile-song';
-import { SETTINGS_INLINE_ACTION_CLASS, SETTINGS_LABEL_CLASS } from './SettingsRow';
+import { SettingInfo } from './SettingInfo';
+import { SettingsButton, SettingsRow } from './SettingsRow';
 
 /**
  * Settings > Profile > Profile song: one song under your bio. Pick it with the
@@ -71,35 +72,30 @@ export function ProfileSongSetting({ previewSong }: { /** State gallery: show th
 
   return (
     <div data-setting-anchor="profile-song" data-profile-song-setting className="space-y-3">
-      <div>
-        <span className={SETTINGS_LABEL_CLASS}>{t('profileSong.title', 'Profile song')}</span>
-        <p className="text-sm text-zinc-400">{t('profileSong.hint', 'A song under your bio. People tap it to listen.')}</p>
-      </div>
+      <SettingsRow
+        icon={<Music2 />}
+        title={t('profileSong.title', 'Profile song')}
+        info={<p>{t('profileSong.hint', 'A song under your bio. People tap it to listen.')}</p>}
+        action={song ? null : (
+          <SettingsButton data-profile-song-add disabled={song === undefined || saving} onClick={() => setPickerOpen(true)}>
+            {t('profileSong.add', 'Add a song')}
+          </SettingsButton>
+        )}
+      />
 
       {song ? (
-        <>
+        <div className="space-y-3 ps-8">
           <ProfileSongRow song={song} isOwn autoStart={false} />
-          <p className="text-xs text-zinc-500">{t('profileSong.part', { defaultValue: 'Plays {{part}}', part: profileSongPartLabel(song) })}</p>
-          <div className="flex flex-wrap gap-2">
-            <button type="button" className={SETTINGS_INLINE_ACTION_CLASS} disabled={saving} onClick={() => setPickerOpen(true)}>
-              {t('profileSong.change', 'Change song')}
-            </button>
-            <button
-              type="button"
-              className={SETTINGS_INLINE_ACTION_CLASS}
-              disabled={saving}
-              onClick={() => void save(null, t('profileSong.removed', 'Profile song removed'))}
-            >
-              {t('profileSong.remove', 'Remove')}
-            </button>
-          </div>
-          <div className="flex items-center justify-between gap-4">
-            <div>
-              <label htmlFor="settings-profile-song-autoplay" className="block text-sm text-white">
+          <p className="text-sm text-zinc-500">{t('profileSong.part', { defaultValue: 'Plays {{part}}', part: profileSongPartLabel(song) })}</p>
+          <div className="flex min-h-9 items-center justify-between gap-4">
+            <span className="flex min-w-0 items-center gap-1.5 text-sm text-white">
+              <label htmlFor="settings-profile-song-autoplay" className="min-w-0">
                 {t('profileSong.autoplay', 'Play when people visit')}
               </label>
-              <p className="mt-0.5 text-sm text-zinc-400">{t('profileSong.autoplayHint', 'Fades in softly when someone opens your profile. They can stop it with one tap.')}</p>
-            </div>
+              <SettingInfo label={t('profileSong.autoplay', 'Play when people visit')}>
+                <p>{t('profileSong.autoplayHint', 'Fades in softly when someone opens your profile. They can stop it with one tap.')}</p>
+              </SettingInfo>
+            </span>
             <Switch
               id="settings-profile-song-autoplay"
               checked={song.autoplay}
@@ -107,19 +103,16 @@ export function ProfileSongSetting({ previewSong }: { /** State gallery: show th
               onCheckedChange={(on) => void save({ ...song, autoplay: on })}
             />
           </div>
-        </>
-      ) : (
-        <button
-          type="button"
-          data-profile-song-add
-          className={`${SETTINGS_INLINE_ACTION_CLASS} inline-flex items-center gap-2`}
-          disabled={song === undefined || saving}
-          onClick={() => setPickerOpen(true)}
-        >
-          <Music2 aria-hidden className="h-4 w-4" />
-          {t('profileSong.add', 'Add a song')}
-        </button>
-      )}
+          <div className="flex flex-wrap gap-x-4 gap-y-2">
+            <SettingsButton disabled={saving} onClick={() => setPickerOpen(true)}>
+              {t('profileSong.change', 'Change song')}
+            </SettingsButton>
+            <SettingsButton disabled={saving} onClick={() => void save(null, t('profileSong.removed', 'Profile song removed'))}>
+              {t('profileSong.remove', 'Remove')}
+            </SettingsButton>
+          </div>
+        </div>
+      ) : null}
 
       {pickerOpen && (
         <SoundPicker

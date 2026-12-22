@@ -146,6 +146,8 @@ html[data-theme='system']:not([data-system-tone='light'], [data-colourful]):not(
     color: #fff !important;
   }
   & [data-kit-button='quiet'] { color: var(--lo-mute) !important; }
+  /* A settings row's action is the row's point: white, ending on the row's edge. */
+  & [data-settings-button] { padding-inline: 0 !important; color: #fff !important; }
   @media (hover: hover) {
     & [data-kit-button='quiet']:hover { color: #fff !important; }
     & [data-kit-button='primary']:hover { opacity: 0.75; }

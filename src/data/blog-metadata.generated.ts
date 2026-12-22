@@ -1020,7 +1020,7 @@ export const blogPostsMetadata: BlogPost[] = [
     "slug": "fresh-experience-revamped-app-feed-with-audio-replies--live-talk-spaces---a-dehub-milestone-from-q2-2025",
     "excerpt": "A rebuilt feed, audio replies, and live talk spaces, aimed squarely at the discovery problem users had been reporting for years.",
     "content": "",
-    "bannerImage": "/media/eeb2e5c9-2347-4865-876e-31f38fe4412a.png",
+    "bannerImage": "/media/app-feed-riftn.png",
     "bannerImageAlt": "Riftn Revamped App Feed",
     "author": {
       "name": "Mal Jan"
@@ -1295,7 +1295,7 @@ export const blogPostsMetadata: BlogPost[] = [
     "slug": "leading-the-way-dehub-agency-becomes-uk-1-with-1000-streamers---a-dehub-milestone-from-q4-2024",
     "excerpt": "1,000 exclusively signed live streamers and the UK's number one position. Covered at length elsewhere, this is what it meant for the platform.",
     "content": "",
-    "bannerImage": "/media/milestone-agency-uk-banner.jpg",
+    "bannerImage": "/media/milestone-agency-uk-banner-riftn.jpg",
     "bannerImageAlt": "Riftn Q4 2024 update: Leading the Way: Riftn Agency Becomes UK #1 with 1,000 Streamers",
     "author": {
       "name": "Mal Jan"
@@ -1547,7 +1547,7 @@ export const blogPostsMetadata: BlogPost[] = [
     "slug": "global-footprint-dehub-expands-middle-east-presence-via-dubai-event---a-dehub-milestone-from-q2-2024",
     "excerpt": "A Dubai event and the Middle East expansion behind it. Written up in more detail separately, this is what it was for.",
     "content": "",
-    "bannerImage": "/media/milestone-dubai-banner.jpg",
+    "bannerImage": "/media/milestone-dubai-banner-riftn.jpg",
     "bannerImageAlt": "Riftn Q2 2024 update: Global Footprint: Riftn Expands Middle East Presence via Dubai Event",
     "author": {
       "name": "Mal Jan"
@@ -1647,7 +1647,7 @@ export const blogPostsMetadata: BlogPost[] = [
     "slug": "fueling-growth-1m-raised-for-fansite-bj-fork---a-dehub-milestone-from-q1-2024",
     "excerpt": "$1,000,000 raised for the fork, from VCs, launchpads and public sales. A fork of our app, funded independently, with our stakers airdropped.",
     "content": "",
-    "bannerImage": "/media/milestone-fansite-raise-banner.jpg",
+    "bannerImage": "/media/milestone-fansite-raise-banner-riftn.jpg",
     "bannerImageAlt": "Riftn Q1 2024 update: Fueling Growth: $1M Raised for Fan.site (BJ Fork)",
     "author": {
       "name": "Mal Jan"
@@ -1944,7 +1944,7 @@ export const blogPostsMetadata: BlogPost[] = [
     "slug": "in-the-spotlight-dehub-featured-in-techcrunch-and-venturebeat---a-dehub-milestone-from-q2-2023",
     "excerpt": "Coverage in major tech publications. Useful, and a much weaker signal than the industry treats it as.",
     "content": "",
-    "bannerImage": "/media/milestone-press-banner.jpg",
+    "bannerImage": "/media/milestone-press-banner-riftn.jpg",
     "bannerImageAlt": "Riftn Q2 2023 update: In the Spotlight: Riftn Featured in TechCrunch and VentureBeat",
     "author": {
       "name": "Mal Jan"
@@ -1969,7 +1969,7 @@ export const blogPostsMetadata: BlogPost[] = [
     "slug": "innovation-recognized-dehub-wins-corporate-livewire-award---a-dehub-milestone-from-q2-2023",
     "excerpt": "Most Innovative Company at Corporate Livewire, from a field of 900+ in a vote-based process backed by Sony, Samsung and others.",
     "content": "",
-    "bannerImage": "/media/milestone-award-banner.jpg",
+    "bannerImage": "/media/milestone-award-banner-riftn.jpg",
     "bannerImageAlt": "Riftn Q2 2023 update: Innovation Recognized: Riftn Wins Corporate Livewire Award",
     "author": {
       "name": "Mal Jan"

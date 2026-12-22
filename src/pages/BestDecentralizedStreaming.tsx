@@ -268,7 +268,7 @@ export default function BestDecentralizedStreaming() {
           </section>
 
           <Figure
-            src="fig-streaming-rails-not-apps"
+            src="fig-streaming-rails-not-apps-riftn"
             alt={_copy("copy.7c811ca9bfc2", { defaultValue: "Theta and Livepeer are delivery rails, not streaming apps with a front door" })}
           />
 
@@ -329,7 +329,7 @@ export default function BestDecentralizedStreaming() {
           </section>
 
           <Figure
-            src="fig-streaming-production-gap"
+            src="fig-streaming-production-gap-riftn"
             alt={_copy("copy.f0f23dd6ea80", { defaultValue: "Voice changers, sound effects and camera looks built into the browser, with no plugin stack" })}
           />
 
@@ -347,7 +347,7 @@ export default function BestDecentralizedStreaming() {
           </section>
 
           <Figure
-            src="fig-streaming-paid-as-it-lands"
+            src="fig-streaming-paid-as-it-lands-riftn"
             alt={_copy("copy.5b176be7069c", { defaultValue: "Tips settle on-chain as they are sent, with no payout cycle" })}
           />
 

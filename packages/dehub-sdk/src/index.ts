@@ -1,12 +1,12 @@
 /**
- * dehub-sdk — the DeHub mini app SDK as an npm module.
+ * dehub-sdk — the Riftn mini app SDK as an npm module.
  *
  *   import { dehub } from 'dehub-sdk';
  *   dehub.ready();
  *   const { user } = await dehub.context;
  *
- * Same protocol as https://riftn.com/sdk/miniapp.js: it talks to the DeHub host
- * over postMessage (web) or the React Native WebView bridge (the DeHub app),
+ * Same protocol as https://riftn.com/sdk/miniapp.js: it talks to the Riftn host
+ * over postMessage (web) or the React Native WebView bridge (the Riftn app),
  * and never sees the person's session. Safe to import during server rendering:
  * nothing runs until a method is called in a browser.
  */
@@ -40,7 +40,7 @@ const browser = () => typeof window !== 'undefined';
 const native = (): NativeBridge | undefined => (browser() ? (window as unknown as { ReactNativeWebView?: NativeBridge }).ReactNativeWebView : undefined);
 const framed = () => browser() && window.parent && window.parent !== window;
 
-/** True when the page is running inside DeHub (web or app). */
+/** True when the page is running inside Riftn (web or app). */
 export function isInDehub(): boolean {
   return Boolean(native() || framed());
 }
@@ -53,7 +53,7 @@ const HOST_ORIGIN =
 
 function receive(event: MessageEvent) {
   let data = event.data;
-  // On the web only the parent frame is DeHub, and only when that frame is one
+  // On the web only the parent frame is Riftn, and only when that frame is one
   // of our own pages. In the app only native code can deliver a message, and
   // it arrives as a string.
   if (!native() && (event.source !== window.parent || !HOST_ORIGIN.test(event.origin))) return;
@@ -71,7 +71,7 @@ function receive(event: MessageEvent) {
   if (!slot) return;
   pending.delete(data.id);
   clearTimeout(slot.timer);
-  if (data.error) slot.reject(new DehubError(data.error.message || 'DeHub refused the request.', data.error.code));
+  if (data.error) slot.reject(new DehubError(data.error.message || 'Riftn refused the request.', data.error.code));
   else slot.resolve(data.result);
 }
 
@@ -90,13 +90,13 @@ function send(message: Record<string, unknown>) {
 }
 
 function request<T>(method: string, params: Record<string, unknown> = {}, timeoutMs = 15000): Promise<T> {
-  if (!isInDehub()) return Promise.reject(new DehubError('Not running inside DeHub.', 'not_in_dehub'));
+  if (!isInDehub()) return Promise.reject(new DehubError('Not running inside Riftn.', 'not_in_dehub'));
   start();
   return new Promise<T>((resolve, reject) => {
     const id = nextId++;
     const timer = setTimeout(() => {
       pending.delete(id);
-      reject(new DehubError(`DeHub did not answer ${method}.`, 'timeout'));
+      reject(new DehubError(`Riftn did not answer ${method}.`, 'timeout'));
     }, timeoutMs);
     pending.set(id, { resolve: resolve as (v: unknown) => void, reject, timer });
     send({ id, method, params });
@@ -140,11 +140,11 @@ export const dehub = {
   },
 
   actions: {
-    /** Open the DeHub composer with text, and optionally a link back into your app. */
+    /** Open the Riftn composer with text, and optionally a link back into your app. */
     composePost: (options: ComposePostOptions = {}) => request<{ posted: boolean; postId?: number }>('actions.composePost', { ...options }, 600_000),
-    /** Open a DeHub profile by handle. */
+    /** Open a Riftn profile by handle. */
     viewProfile: (options: { handle: string }) => request<void>('actions.viewProfile', { ...options }),
-    /** Open a DeHub post by id. */
+    /** Open a Riftn post by id. */
     viewPost: (options: { postId: number | string }) => request<void>('actions.viewPost', { ...options }),
     /** Open an external https:// link outside the mini app. */
     openUrl: (url: string) => request<void>('actions.openUrl', { url }),

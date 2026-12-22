@@ -1,6 +1,6 @@
 # dehub-sdk
 
-Build mini apps for [DeHub](https://riftn.com): sign people in, take DHB payments, post to the feed and send notifications. Your app runs inside DeHub on the web and in the DeHub app.
+Build mini apps for [Riftn](https://riftn.com): sign people in, take DHB payments, post to the feed and send notifications. Your app runs inside Riftn on the web and in the Riftn app.
 
 ```bash
 npm i https://riftn.com/sdk/dehub-sdk.tgz
@@ -37,14 +37,14 @@ const { receipt } = await dehub.actions.pay({ amount: 10, memo: 'Thanks!' });
 | `dehub.ready()` | Hide the splash screen once your first screen is on. |
 | `dehub.context` | `{ user, location, client }`. |
 | `dehub.auth.getToken()` | Signed JWT with the person's wallet, for your server. |
-| `dehub.actions.composePost({ text, embedUrl })` | Open the DeHub composer. |
+| `dehub.actions.composePost({ text, embedUrl })` | Open the Riftn composer. |
 | `dehub.actions.viewProfile({ handle })` | Open a profile. |
 | `dehub.actions.viewPost({ postId })` | Open a post. |
 | `dehub.actions.openUrl(url)` | Open a link outside the app. |
 | `dehub.actions.addApp()` | Ask to add your app (needed for notifications). |
 | `dehub.actions.pay({ amount, memo })` | Take a DHB payment, paid straight to your wallet. |
 | `dehub.haptics.impact(style)` | A tap on phones. |
-| `dehub.isInDehub()` | False when opened outside DeHub. |
+| `dehub.isInDehub()` | False when opened outside Riftn. |
 
 ## On your server
 

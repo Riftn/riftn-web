@@ -3742,11 +3742,9 @@ html[data-system-tone="light"] .bg-white\/80.text-zinc-900:not([data-keep-white]
 }
 
 /* Desktop / mobile brand logos are white PNGs — invert on paper. */
-html[data-theme="light"] img[alt="dehub"][src*="dehub-header-logo"],
 html[data-theme="light"] img[alt="dehub"][src*="dehub-logo-compact"] {
   filter: invert(1) hue-rotate(180deg) brightness(0.9);
 }
-html[data-system-tone="light"] img[alt="dehub"][src*="dehub-header-logo"],
 html[data-system-tone="light"] img[alt="dehub"][src*="dehub-logo-compact"] {
   filter: invert(1) hue-rotate(180deg) brightness(0.9);
 }

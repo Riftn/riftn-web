@@ -28,7 +28,7 @@ export default function App() {
     const res = await fetch('/api/session', { method: 'POST', headers: { Authorization: `Bearer ${token}` } });
     setStatus(res.ok ? 'Signed in on your server.' : 'Your server said no. See the server template.');
   });
-  const share = run(() => dehub.actions.composePost({ text: 'Trying {{APP_NAME}} on DeHub', embedUrl: location.href }));
+  const share = run(() => dehub.actions.composePost({ text: 'Trying {{APP_NAME}} on Riftn', embedUrl: location.href }));
   const pay = run(async () => {
     const { amount } = await dehub.actions.pay({ amount: 10, memo: 'Support {{APP_NAME}}' });
     setStatus(`Thanks for the ${amount} DHB!`);
@@ -41,8 +41,8 @@ export default function App() {
   return (
     <main style={{ width: 'min(360px, 90vw)', margin: '15vh auto', textAlign: 'center' }}>
       <h1>{user ? `Hi ${user.displayName || user.handle}` : '{{APP_NAME}}'}</h1>
-      <p style={{ color: '#aaa' }}>{inDehub ? status || 'Running inside DeHub.' : 'Open this page inside DeHub to try it.'}</p>
-      <button style={{ ...button, background: '#fff', color: '#000' }} onClick={share}>Share to DeHub</button>
+      <p style={{ color: '#aaa' }}>{inDehub ? status || 'Running inside Riftn.' : 'Open this page inside Riftn to try it.'}</p>
+      <button style={{ ...button, background: '#fff', color: '#000' }} onClick={share}>Share to Riftn</button>
       <button style={{ ...button, background: '#222', color: '#fff' }} onClick={pay}>Pay 10 DHB</button>
       <button style={{ ...button, background: '#222', color: '#fff' }} onClick={signIn}>Sign in to my server</button>
       {!added ? <button style={{ ...button, background: '#222', color: '#fff' }} onClick={add}>Add app for updates</button> : null}

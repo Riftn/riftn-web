@@ -1,4 +1,4 @@
-/** The signed-in DeHub person, or null when they are signed out. */
+/** The signed-in Riftn person, or null when they are signed out. */
 export interface DehubUser {
   wallet: string;
   handle: string | null;

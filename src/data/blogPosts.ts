@@ -68,7 +68,7 @@ const MILESTONE_BANNERS: Record<string, string> = {
   'the-future-of-infrastructure-depin-phase-1-goes-live---a-dehub-milestone-from-q4-2024':
     '/media/milestone-depin-banner-manrope.jpg',
   'leading-the-way-dehub-agency-becomes-uk-1-with-1000-streamers---a-dehub-milestone-from-q4-2024':
-    '/media/milestone-agency-uk-banner.jpg',
+    '/media/milestone-agency-uk-banner-riftn.jpg',
   'the-hype-is-real-last-chad-standing-teaser-hits-1m-views---a-dehub-milestone-from-q4-2024':
     '/media/milestone-teaser-1m-banner-manrope.jpg',
   'revolutionizing-access-on-chain-tradable-subscriptions-launch---a-dehub-milestone-from-q4-2024':
@@ -80,13 +80,13 @@ const MILESTONE_BANNERS: Record<string, string> = {
   'worldwide-creators-partnerships-spanning-15-countries---a-dehub-milestone-from-q2-2024':
     '/media/milestone-15-countries-banner-manrope.jpg',
   'global-footprint-dehub-expands-middle-east-presence-via-dubai-event---a-dehub-milestone-from-q2-2024':
-    '/media/milestone-dubai-banner.jpg',
+    '/media/milestone-dubai-banner-riftn.jpg',
   'layer-2-expansion-sdhb-lists-on-base---a-dehub-milestone-from-q2-2024':
     '/media/milestone-base-listing-banner-manrope.jpg',
   'entrepreneurial-spirit-co-founders-launch-tiktok-agency---a-dehub-milestone-from-q2-2024':
     '/media/milestone-tiktok-agency-banner-manrope.jpg',
   'fueling-growth-1m-raised-for-fansite-bj-fork---a-dehub-milestone-from-q1-2024':
-    '/media/milestone-fansite-raise-banner.jpg',
+    '/media/milestone-fansite-raise-banner-riftn.jpg',
   'expanding-reach-dhb-lists-on-ethereum-mainnet---a-dehub-milestone-from-q1-2024':
     '/media/milestone-eth-listing-banner-r2.jpg',
   'expanding-horizons-partner-airdrop-for-fansite-bj-fork---a-dehub-milestone-from-q3-2023':
@@ -106,9 +106,9 @@ const MILESTONE_BANNERS: Record<string, string> = {
   'protecting-innovation-patent-applications-for-streaming--watch2earn-tech---a-dehub-milestone-from-q2-2023':
     '/media/milestone-patents-banner-manrope.jpg',
   'in-the-spotlight-dehub-featured-in-techcrunch-and-venturebeat---a-dehub-milestone-from-q2-2023':
-    '/media/milestone-press-banner.jpg',
+    '/media/milestone-press-banner-riftn.jpg',
   'innovation-recognized-dehub-wins-corporate-livewire-award---a-dehub-milestone-from-q2-2023':
-    '/media/milestone-award-banner.jpg',
+    '/media/milestone-award-banner-riftn.jpg',
   'back-in-action-dehub-v2-trading-resumes-on-gateio---a-dehub-milestone-from-q1-2023':
     '/media/milestone-gate-resume-banner-manrope.jpg',
   'insights-for-creators-advanced-analytics-dashboard-development-begins---a-dehub-milestone-from-q1-2023':

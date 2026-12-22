@@ -1665,6 +1665,7 @@
     "libraryPrompt": "اعرض أحدث الملفات في مكتبة Riftn Creator الخاصة بي."
   },
   "twitchMirror": {
+    "connected": "تم ربط Twitch",
     "title": "إعادة بث Twitch",
     "intro": "ابث على Twitch كالمعتاد. يمكن أن يظهر بثك تلقائيًا على Riftn دون أدوات بث إضافية.",
     "unavailable": "إعادة بث Twitch غير متاحة بعد.",
@@ -2145,6 +2146,10 @@
     "doubleTapReactionDesc": "على الهواتف، انقر مرتين على منشور لإرسال هذا التفاعل. اضغط مطولًا لاختيار تفاعل آخر.",
     "doubleTapReaction": "التفاعل بالنقر المزدوج",
     "phoneEmailDesc": "أضف بريدًا إلكترونيًا لتسجّل الدخول بهاتفك أو ببريدك.",
+    "moreInfo": "مزيد من المعلومات",
+    "groupOnProfile": "يظهر في ملفك الشخصي",
+    "groupStreaming": "البث المباشر",
+    "groupApps": "التطبيقات والأدوات",
     "signInWays": {
       "title": "طرق تسجيل الدخول",
       "phone": "الهاتف",
