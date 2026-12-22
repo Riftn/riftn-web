@@ -120,7 +120,7 @@ export function RadioSection({ showFilters = false }: RadioSectionProps) {
       </div>
       
       {/* Scrollable Station List */}
-      <div className="flex-1 overflow-y-auto space-y-2 pb-32">
+      <div data-station-list className="flex-1 overflow-y-auto space-y-2 pb-32">
         {/* Hearted stations first; hidden while searching and until the first heart. */}
         {!isSearching && <RadioFavoritesRow className="pb-3" />}
 

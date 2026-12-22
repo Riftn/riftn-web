@@ -85,6 +85,14 @@ function knownMints(): Record<string, { symbol: string; name: string }> {
   return map;
 }
 
+/** The named and imported coins one by one, for a node that refuses to list them all. */
+async function readKnownAccounts(chainId: number, owner: string, mints: string[]): Promise<ParsedTokenAccount[]> {
+  const { tokenAccountAddress } = await import('@/lib/solana/token-account');
+  const addresses = mints.flatMap(mint => [SPL_TOKEN_PROGRAM_ID, SPL_TOKEN_2022_PROGRAM_ID].map(program => tokenAccountAddress(owner, mint, program)));
+  const result = await rpc(chainId, 'getMultipleAccounts', [addresses.slice(0, 100), { encoding: 'jsonParsed' }]);
+  return ((result?.value ?? []) as (ParsedTokenAccount['account'] | null)[]).flatMap(account => (account ? [{ account }] : []));
+}
+
 /**
  * Every balance the given Solana address holds, as `WalletToken`s.
  *
@@ -138,6 +146,11 @@ export async function getSolanaTokenBalances(
     ...(splAccounts?.value ?? []),
     ...(spl2022Accounts?.value ?? []),
   ];
+  if (!splAccounts || !spl2022Accounts) {
+    const listed = new Set(accounts.map(entry => entry?.account?.data?.parsed?.info?.mint));
+    const missing = [...Object.keys(named), ...customTokens.map(token => token.address)].filter(mint => !listed.has(mint));
+    accounts.push(...await readKnownAccounts(chainId, ownerAddress, missing));
+  }
 
   for (const entry of accounts) {
     const info = entry?.account?.data?.parsed?.info;

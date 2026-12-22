@@ -21,6 +21,8 @@ import { useDrawerPullClose } from '@/hooks/use-drawer-pull-close';
 import { useTranslation } from 'react-i18next';
 import { AppealDrawer } from '@/components/app/notifications/AppealDrawer';
 import { NotificationCommentCard } from '@/components/app/notifications/NotificationCommentCard';
+import { CreatorTipCard } from '@/components/app/notifications/CreatorTipCard';
+import { useCreatorTipPrefs } from '@/lib/creator-tip-prefs';
 import { NotificationCatchUp } from '@/components/app/notifications/NotificationCatchUp';
 import { notificationHasComment } from '@/lib/notification-comment';
 import { NotificationRequestCard } from '@/components/app/notifications/NotificationRequestCard';
@@ -2666,6 +2668,7 @@ export default function NotificationsPage({ drawerOpen }: { drawerOpen?: boolean
       <Settings className="size-5 text-white" />
     </button>
   );
+  const creatorTips = useCreatorTipPrefs(pageWalletAddress);
   const settingsBody = (
     <>
       {/* Actions Section */}
@@ -2747,6 +2750,19 @@ export default function NotificationsPage({ drawerOpen }: { drawerOpen?: boolean
         <p className="text-xs text-white/50 uppercase tracking-wider font-medium">{t('notifications.notificationTypes')}</p>
                 
         <div className="space-y-2">
+          <label className="flex items-center justify-between p-4 rounded-xl bg-white/10 cursor-pointer">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center">
+                <Lightbulb className="w-5 h-5 text-white" aria-hidden="true" />
+              </div>
+              <div>
+                <p className="text-white font-medium">{t('creatorTip.setting', { defaultValue: 'Creator tips' })}</p>
+                <p className="text-white/50 text-sm">{t('creatorTip.settingDesc', { defaultValue: 'One short tip a week from your own numbers' })}</p>
+              </div>
+            </div>
+            <Switch checked={creatorTips.prefs.pace !== 'off'} onCheckedChange={(on) => creatorTips.setPace(on ? 'week' : 'off')} />
+          </label>
+
           <label className="flex items-center justify-between p-4 rounded-xl bg-white/10 cursor-pointer">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center overflow-visible">
@@ -3054,6 +3070,9 @@ export default function NotificationsPage({ drawerOpen }: { drawerOpen?: boolean
         )}
         {!selection && !inDrawer && isAuthenticated && (
           <Suspense fallback={null}><InviteCodeClaimCard className="mb-3" /></Suspense>
+        )}
+        {!selection && !search && activeTab === 'all' && isAuthenticated && pageWalletAddress && (
+          <CreatorTipCard key={`tip-${pageWalletAddress}`} wallet={pageWalletAddress} />
         )}
         <div data-page-bento data-kit-section data-notification-list className="overflow-hidden">
           {loadingRows || (notifications.length === 0 && !isRequestsTab && (customLoading || isPlaceholderData)) ? (

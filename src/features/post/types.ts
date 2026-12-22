@@ -105,6 +105,8 @@ export interface PostFormState {
   tokenAmount: string;
   liveMode: LiveMode;
   poll: PollData | null;
+  /** A file from My Files the post hands out, free or for tokens. */
+  postFile: import('@/lib/api/dehub/post-files').PostFileDraft | null;
   /** Create Post > Quiz (riftn-backend src/quiz). */
   quiz: import('@/lib/api/dehub').QuizDraft | null;
   /** People tagged on the photos. */
@@ -159,6 +161,7 @@ export interface PostFormActions {
   setTokenAmount: (value: string) => void;
   setLiveMode: (value: LiveMode) => void;
   setPoll: import('@/hooks/use-draft-state').DraftSetter<PollData | null>;
+  setPostFile: import('@/hooks/use-draft-state').DraftSetter<import('@/lib/api/dehub/post-files').PostFileDraft | null>;
   setQuiz: (quiz: import('@/lib/api/dehub').QuizDraft | null) => void;
   setPhotoTags: (tags: import('@/lib/api/dehub').PhotoTag[]) => void;
   setContentWarning: (value: string | null) => void;
@@ -294,6 +297,7 @@ export interface DraftPayload {
   tokenSymbol?: string;
   tokenAmount?: string;
   poll?: PollData | null;
+  postFile?: import('@/lib/api/dehub/post-files').PostFileDraft | null;
   /** ISO string — a Date does not survive JSON. */
   scheduledDate?: string | null;
   chainId?: number;

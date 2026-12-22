@@ -62,6 +62,7 @@ import { setFollowOverride, toggleFollowFor, useFollow } from '@/hooks/use-follo
 import { useFollowStatuses } from '@/hooks/use-follow-status';
 import '@/styles/live-audience.css';
 import { MomentComment, MomentHeart, MomentShare } from './moment-icons';
+import { pullOf, turnsOver, yearTurn } from './year/year-turn';
 import { ActivityPage } from './ActivityPage';
 import { ActivityControls, HeartKey, type ActivityFocus } from './ActivityControls';
 import { markActivityViewed } from '@/lib/activity-viewed';
@@ -464,6 +465,15 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
 
   // ── Touch: tap, hold, swipe ───────────────────────────────────────
   const press = useRef<{ x: number; y: number; t: number; timer: number; onViewers: boolean; onCard: boolean } | null>(null);
+  /** A page of the year in someone's hand: which way, from which page, and how fast. */
+  const turning = useRef<{ way: 1 | -1; from: number; x: number; at: number; speed: number; width: number } | null>(null);
+  const letGo = (over: boolean) => {
+    const hand = turning.current;
+    turning.current = null;
+    if (!hand) return;
+    yearTurn.undo = over ? null : () => setItemIdx(hand.from);
+    yearTurn.pull = null;
+  };
   const onPointerDown = (e: React.PointerEvent) => {
     const target = e.target as Element;
     if (sheet || openingOriginal || typing || focus === 'typing' || !e.isPrimary || e.button !== 0
@@ -480,12 +490,30 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
     const dy = e.clientY - p.y;
     if (Math.abs(dx) > 10 || Math.abs(dy) > 10) {
       window.clearTimeout(p.timer);
+      const hand = turning.current;
+      if (hand) {
+        const now = performance.now();
+        const speed = (-(e.clientX - hand.x) * hand.way) / hand.width / Math.max(0.008, (now - hand.at) / 1000);
+        Object.assign(hand, { x: e.clientX, at: now, speed: hand.speed * 0.6 + speed * 0.4 });
+        yearTurn.pull = pullOf(dx, hand.way, hand.width);
+        return;
+      }
+      const way = dx < 0 ? 1 : -1;
+      if (item?.activity?.year && yearTurn.live && Math.abs(dx) > Math.abs(dy) && entry?.items[itemIdx + way]) {
+        Object.assign(yearTurn, { way, pull: 0, undo: null });
+        turning.current = { way, from: itemIdx, x: e.clientX, at: performance.now(), speed: 0, width: Math.min(900, (e.currentTarget as HTMLElement).clientWidth) };
+        setHeld(true);
+        setDrag(null);
+        setItemIdx(itemIdx + way);
+        return;
+      }
       setDrag({ x: Math.abs(dx) > Math.abs(dy) ? dx : 0, y: Math.abs(dy) >= Math.abs(dx) ? Math.max(0, dy) : 0 });
     }
   };
   const cancelPress = () => {
     if (press.current) window.clearTimeout(press.current.timer);
     press.current = null;
+    letGo(false);
     setHeld(false);
     setDrag(null);
   };
@@ -499,6 +527,11 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
     const wasHold = held;
     setHeld(false);
     setDrag(null);
+    const hand = turning.current;
+    if (hand) {
+      const still = performance.now() - hand.at > 120;
+      return letGo(turnsOver(pullOf(dx, hand.way, hand.width), still ? 0 : hand.speed));
+    }
     if (Math.abs(dy) > Math.abs(dx) && Math.abs(dy) > 90) {
       if (dy > 0) close();
       else if (item?.activity) { if (!item.activity.year) item.activity.main.run(); }

@@ -1,5 +1,5 @@
 import type { YearSlide } from './year';
-import { WORLDS, sceneShader, TYPE_SHADER } from './year-scenes';
+import { FLY_SHADER, FLY_VERTEX, WORLDS, sceneShader, TYPE_SHADER } from './year-scenes';
 
 /** Light to heavy: the character says how bright its spot is. */
 const RAMP = ' .\'`,:;~-=+*oxcCJO0Q#%&@';
@@ -13,10 +13,12 @@ export interface Marks { paint: (ctx: CanvasRenderingContext2D) => void; foot?: 
 
 const rgb = (hex: string) => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255) as [number, number, number];
 
-function compile(gl: WebGL2RenderingContext, fragment: string): WebGLProgram {
+const COVER = '#version 300 es\nin vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
+
+function compile(gl: WebGL2RenderingContext, fragment: string, vertex = COVER): WebGLProgram {
   const program = gl.createProgram()!;
   for (const [kind, source] of [
-    [gl.VERTEX_SHADER, '#version 300 es\nin vec2 a;void main(){gl_Position=vec4(a,0.,1.);}'],
+    [gl.VERTEX_SHADER, vertex],
     [gl.FRAGMENT_SHADER, fragment],
   ] as const) {
     const shader = gl.createShader(kind)!;
@@ -39,6 +41,42 @@ function linked(gl: WebGL2RenderingContext, program: WebGLProgram) {
 /** Every weight the characters are drawn in. */
 export const monoReady = () => Promise.all([500, 700, 800].map(w => document.fonts?.load(`${w} 20px 'JetBrains Mono'`).catch(() => null)));
 
+/** Everything a page's world is drawn from, kept while it turns into the next one. */
+interface Look {
+  slide: YearSlide['type'];
+  shade: [number, number, number, number];
+  hold: { spot: [number, number]; at: [number, number] };
+  quiet: Box[];
+  foot: number;
+}
+/** `p` runs from 0, the old page, to 1, the new one. `y` is how high up the hand is, in page units. */
+export interface Turn { p: number; way: 1 | -1; y: number; zoom: number }
+
+/** Pairs what is marked on two pages, so neighbours stay neighbours: in strips from left to right, each from top to bottom. */
+export function pairCells(from: [number, number][], to: [number, number][], grid: [number, number], way: number): Float32Array {
+  const strips = (cells: [number, number][]) => {
+    const sorted = [...cells].sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+    return Array.from({ length: 28 }, (_, i) => sorted
+      .slice(Math.floor((i / 28) * sorted.length), Math.floor(((i + 1) / 28) * sorted.length))
+      .sort((a, b) => a[1] - b[1] || a[0] - b[0]));
+  };
+  const [a, b] = [strips(from), strips(to)];
+  const out: number[] = [];
+  a.forEach((left, i) => {
+    const right = b[i];
+    const n = Math.max(left.length, right.length);
+    for (let k = 0; k < n; k++) {
+      const l = left[Math.floor((k / n) * left.length)];
+      const r = right[Math.floor((k / n) * right.length)];
+      // Nothing to come from or go to: past the edge of the page.
+      const [lx, ly] = l ?? [r[0] + way * grid[0], r[1]];
+      const [rx, ry] = r ?? [l[0] - way * grid[0], l[1]];
+      out.push(lx, ly, rx, ry);
+    }
+  });
+  return new Float32Array(out);
+}
+
 /**
  * A scene drawn entirely in characters. First the scene, one dot per character; then every dot
  * becomes the character that weighs as much, taken from a sheet drawn in our mono font.
@@ -47,6 +85,13 @@ export class YearWorld {
   readonly canvas = document.createElement('canvas');
   private readonly gl: WebGL2RenderingContext;
   private readonly type: WebGLProgram;
+  private readonly fly: WebGLProgram;
+  private readonly flight: WebGLVertexArrayObject;
+  private readonly pairs: WebGLBuffer;
+  private readonly small = document.createElement('canvas').getContext('2d', { willReadFrequently: true })!;
+  private left: Look | null = null;
+  private leaving: [number, number][] = [];
+  private flying = 0;
   private readonly scenes = new Map<string, WebGLProgram>();
   private readonly textures: WebGLTexture[];
   private readonly frame: WebGLFramebuffer;
@@ -80,11 +125,12 @@ export class YearWorld {
     this.gl = gl;
     this.marks = document.createElement('canvas').getContext('2d')!;
     this.type = compile(gl, TYPE_SHADER);
+    this.fly = compile(gl, FLY_SHADER, FLY_VERTEX);
     gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
     gl.enableVertexAttribArray(0);
     gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
-    this.textures = [gl.LINEAR, gl.LINEAR, gl.NEAREST].map((filter, unit) => {
+    this.textures = [gl.LINEAR, gl.LINEAR, gl.NEAREST, gl.LINEAR, gl.LINEAR].map((filter, unit) => {
       const texture = gl.createTexture()!;
       gl.activeTexture(gl.TEXTURE0 + unit);
       gl.bindTexture(gl.TEXTURE_2D, texture);
@@ -93,7 +139,62 @@ export class YearWorld {
     });
     gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
     this.frame = gl.createFramebuffer()!;
+    this.flight = gl.createVertexArray()!;
+    this.pairs = gl.createBuffer()!;
+    gl.bindVertexArray(this.flight);
+    gl.bindBuffer(gl.ARRAY_BUFFER, this.pairs);
+    gl.enableVertexAttribArray(0);
+    gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 0, 0);
+    gl.vertexAttribDivisor(0, 1);
+    gl.bindVertexArray(null);
   }
+
+  /** The characters something marked covers: letters, bars and pictures, not the black round them. */
+  private covered(): [number, number][] {
+    const { small, marks, grid: [w, h], cell, canvas } = this;
+    Object.assign(small.canvas, { width: w, height: h });
+    small.imageSmoothingQuality = 'medium';
+    small.drawImage(marks.canvas, 0, 0, canvas.width / cell[0], canvas.height / cell[1]);
+    const { data } = small.getImageData(0, 0, w, h);
+    const out: [number, number][] = [];
+    for (let i = 0; i < w * h; i++) {
+      const [r, a] = [data[i * 4], data[i * 4 + 3]];
+      if (a > 180 && (a < 230 || r > 90)) out.push([i % w, Math.floor(i / w)]);
+    }
+    return out;
+  }
+
+  /** Marks something more over what is there already. */
+  also(paint: (ctx: CanvasRenderingContext2D) => void) { paint(this.marks); }
+
+  /** Keeps the page that is showing, so the next one can grow out of it. Before `setup`. */
+  leave() {
+    const { gl, slide, shade, hold, quiet, foot } = this;
+    this.left = { slide, shade, hold, quiet, foot };
+    this.leaving = this.covered();
+    gl.activeTexture(gl.TEXTURE4);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, this.marks.canvas);
+  }
+
+  /** Where everything that left has to land. After the new page is marked. */
+  aim(way: 1 | -1) {
+    const { gl } = this;
+    const pairs = pairCells(this.leaving, this.covered(), [this.grid[0], this.grid[1]], way);
+    this.flying = pairs.length / 4;
+    gl.bindVertexArray(null);
+    const back = gl.getParameter(gl.ARRAY_BUFFER_BINDING);
+    gl.bindBuffer(gl.ARRAY_BUFFER, this.pairs);
+    gl.bufferData(gl.ARRAY_BUFFER, pairs, gl.STATIC_DRAW);
+    gl.bindBuffer(gl.ARRAY_BUFFER, back);
+  }
+
+  /** The turn is over. */
+  arrive() {
+    this.left = null;
+    this.flying = 0;
+  }
+
+  get turning() { return !!this.left; }
 
   /** Starts preparing a scene in the background, so turning to its page does not stall. */
   warm(slide: YearSlide['type']) {
@@ -108,6 +209,7 @@ export class YearWorld {
     this.warm(slide);
     linked(gl, this.type);
     linked(gl, this.scenes.get(scene)!);
+    if (this.left) linked(gl, this.fly);
     this.slide = slide;
     this.dpr = dpr;
     const w = Math.max(1, Math.round(width * dpr));
@@ -119,6 +221,10 @@ export class YearWorld {
     Object.assign(this.marks.canvas, { width: Math.ceil(w * this.sharp), height: Math.ceil(h * this.sharp) });
     gl.activeTexture(gl.TEXTURE0);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, this.grid[0], this.grid[1], 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+    if (this.left) {
+      gl.activeTexture(gl.TEXTURE3);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, this.grid[0], this.grid[1], 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+    }
     this.sheet();
     this.mark(null);
   }
@@ -153,46 +259,84 @@ export class YearWorld {
   }
 
   /** `time` runs one unit every eight seconds; `reveal` goes from 0 to 1 as the page types itself in; `zoom` above 1 is further away. */
-  draw(time: number, reveal = 1, zoom = 1, finger?: [number, number] | null, tap?: [number, number, number] | null) {
+  draw(time: number, reveal = 1, zoom = 1, finger?: [number, number] | null, tap?: [number, number, number] | null, turn?: Turn | null) {
     const { gl, canvas, dpr, grid, cell } = this;
-    const { scene, tones, gain, wild } = WORLDS[this.slide];
     const { width, height } = canvas;
-    const first = this.scenes.get(scene)!;
+    const { left } = this;
     const at = (program: WebGLProgram, name: string) => gl.getUniformLocation(program, name);
-
-    gl.useProgram(first);
-    gl.bindFramebuffer(gl.FRAMEBUFFER, this.frame);
-    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, this.textures[0], 0);
-    gl.viewport(0, 0, grid[0], grid[1]);
-    gl.uniform2f(at(first, 'grid'), grid[0], grid[1]);
-    gl.uniform2f(at(first, 'size'), width, height);
-    const { spot, at: place } = this.hold;
-    gl.uniform3f(at(first, 'lean'), spot[0] - place[0] * zoom, spot[1] - place[1] * zoom, zoom);
-    gl.uniform1f(at(first, 'T'), time);
-    gl.uniform1f(at(first, 'gain'), gain);
-    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    const scenery = ({ slide, hold: { spot, at: place } }: Pick<Look, 'slide' | 'hold'>, texture: WebGLTexture, zoom: number) => {
+      const { scene, gain } = WORLDS[slide];
+      const first = this.scenes.get(scene)!;
+      gl.useProgram(first);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, this.frame);
+      gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, texture, 0);
+      gl.viewport(0, 0, grid[0], grid[1]);
+      gl.uniform2f(at(first, 'grid'), grid[0], grid[1]);
+      gl.uniform2f(at(first, 'size'), width, height);
+      gl.uniform3f(at(first, 'lean'), spot[0] - place[0] * zoom, spot[1] - place[1] * zoom, zoom);
+      gl.uniform1f(at(first, 'T'), time);
+      gl.uniform1f(at(first, 'gain'), gain);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+    };
+    scenery({ slide: this.slide, hold: this.hold }, this.textures[0], zoom);
+    if (left && turn) scenery(left, this.textures[3], turn.zoom);
 
     const { type } = this;
     gl.useProgram(type);
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     gl.viewport(0, 0, width, height);
-    ['world', 'marks', 'atlas'].forEach((name, unit) => gl.uniform1i(at(type, name), unit));
+    ['world', 'marks', 'atlas', 'world0', 'marks0'].forEach((name, unit) => gl.uniform1i(at(type, name), unit));
+    const along = [left && turn ? Math.min(turn.p, 0.9999) : 1, turn?.way ?? 1, (turn?.y ?? 0) * dpr] as const;
+    gl.uniform3f(at(type, 'turn'), ...along);
     gl.uniform2f(at(type, 'cell'), cell[0], cell[1]);
     gl.uniform2f(at(type, 'grid'), grid[0], grid[1]);
     gl.uniform2f(at(type, 'size'), width, height);
     gl.uniform2f(at(type, 'glyphs'), RAMP.length, SOLID.length);
-    ['low', 'mid', 'high'].forEach((name, i) => gl.uniform3fv(at(type, name), rgb(tones[i])));
-    gl.uniform4fv(at(type, 'shade'), this.shade);
-    const quiet = new Float32Array(32);
-    this.quiet.slice(0, 8).forEach(([x, y, w, h], i) => quiet.set([x * dpr, y * dpr, (x + w) * dpr, (y + h) * dpr], i * 4));
-    gl.uniform4fv(at(type, 'quiet'), quiet);
-    gl.uniform1f(at(type, 'foot'), this.foot);
+    const dress = (look: Look, tail: string) => {
+      const { tones, wild } = WORLDS[look.slide];
+      ['low', 'mid', 'high'].forEach((name, i) => gl.uniform3fv(at(type, name + tail), rgb(tones[i])));
+      gl.uniform4fv(at(type, `shade${tail}`), look.shade);
+      const quiet = new Float32Array(32);
+      look.quiet.slice(0, 8).forEach(([x, y, w, h], i) => quiet.set([x * dpr, y * dpr, (x + w) * dpr, (y + h) * dpr], i * 4));
+      gl.uniform4fv(at(type, `quiet${tail}`), quiet);
+      gl.uniform1f(at(type, `foot${tail}`), look.foot);
+      gl.uniform1i(at(type, `wild${tail}`), wild ? 1 : 0);
+    };
+    const now: Look = { slide: this.slide, shade: this.shade, hold: this.hold, quiet: this.quiet, foot: this.foot };
+    dress(now, '');
+    dress(left ?? now, '0');
     gl.uniform2f(at(type, 'finger'), finger ? finger[0] * dpr : -1e5, finger ? finger[1] * dpr : -1e5);
     gl.uniform3f(at(type, 'tap'), (tap?.[0] ?? 0) * dpr, (tap?.[1] ?? 0) * dpr, tap?.[2] ?? 0);
     gl.uniform1f(at(type, 'T'), time);
     gl.uniform1f(at(type, 'reveal'), reveal);
-    gl.uniform1i(at(type, 'wild'), wild ? 1 : 0);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
+    if (!left || !turn || !this.flying) return;
+
+    const { fly } = this;
+    gl.useProgram(fly);
+    gl.bindVertexArray(this.flight);
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+    gl.uniform1i(at(fly, 'marks'), 1);
+    gl.uniform1i(at(fly, 'atlas'), 2);
+    gl.uniform1i(at(fly, 'marks0'), 4);
+    gl.uniform3f(at(fly, 'turn'), ...along);
+    gl.uniform2f(at(fly, 'cell'), cell[0], cell[1]);
+    gl.uniform2f(at(fly, 'size'), width, height);
+    gl.uniform2f(at(fly, 'glyphs'), RAMP.length, SOLID.length);
+    gl.uniform2f(at(fly, 'finger'), finger ? finger[0] * dpr : -1e5, finger ? finger[1] * dpr : -1e5);
+    gl.uniform1f(at(fly, 'T'), time);
+    ['mid', 'high'].forEach((name, i) => {
+      gl.uniform3fv(at(fly, name), rgb(WORLDS[this.slide].tones[i + 1]));
+      gl.uniform3fv(at(fly, `${name}0`), rgb(WORLDS[left.slide].tones[i + 1]));
+    });
+    // Two fainter copies a moment behind are the tail.
+    for (const late of [2, 1, 0]) {
+      gl.uniform1f(at(fly, 'late'), late);
+      gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, this.flying);
+    }
+    gl.disable(gl.BLEND);
+    gl.bindVertexArray(null);
   }
 
   dispose() {

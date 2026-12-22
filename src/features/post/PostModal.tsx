@@ -66,6 +66,8 @@ const ScheduledLivestreams = lazy(() => import('./components/ScheduledLivestream
 const PaintingStudio = lazy(() => import('./components/PaintingStudio'));
 const CreatePage = lazy(() => import('./page/CreatePage').then((m) => ({ default: m.CreatePage })));
 const FreeImagesSheet = lazy(() => import('./components/FreeImagesSheet'));
+const PostFilePicker = lazy(() => import('./components/PostFilePicker'));
+const PostFileEditor = lazy(() => import('./components/PostFileEditor').then((m) => ({ default: m.PostFileEditor })));
 
 interface PostModalProps {
   isOpen: boolean;
@@ -143,6 +145,7 @@ function PostModalForAccount({ lyricSongFile, isOpen, onClose, initialFiles, onF
     }
   }
   const [paintingOpen, setPaintingOpen] = useState(false);
+  const [filePickerOpen, setFilePickerOpen] = useState(false);
   const [freeImagesTarget, setFreeImagesTarget] = useState<'post' | 'article-cover' | null>(null);
   const articleFreeImagesButton = useRef<HTMLButtonElement | null>(null);
   const [allowLyricSongs, setAllowLyricSongs] = useState(false);
@@ -377,6 +380,8 @@ function PostModalForAccount({ lyricSongFile, isOpen, onClose, initialFiles, onF
   };
 
   const comicMode = !articleMode && state.liveMode === null && state.postLayout === 'comic';
+  // A file goes on a text or photo post of your own.
+  const takesFile = !articleMode && state.liveMode === null && !comicMode && !isQuoting && !computed.hasVideo && !computed.hasAudio;
   const comicLimit = getComicImageLimitForBadge(authUser?.badgeBalance, authUser?.username, authUser?.badgeLock);
 
   const selectPostMode = () => {
@@ -573,6 +578,7 @@ function PostModalForAccount({ lyricSongFile, isOpen, onClose, initialFiles, onF
   const pageActions: ComposerActions = {
     authorName: authUser?.displayName || authUser?.username || '',
     pickFiles: (kind) => (kind === 'image' ? refs.imageInputRef : kind === 'video' ? refs.videoInputRef : refs.audioInputRef).current?.click(),
+    addFile: takesFile ? () => setFilePickerOpen(true) : undefined,
     record: () => { void actions.startRecording(); },
     camera: actions.openCameraCapture,
     tagPeople: computed.hasImage && !comicMode ? () => setTaggerOpen(true) : undefined,
@@ -668,7 +674,7 @@ function PostModalForAccount({ lyricSongFile, isOpen, onClose, initialFiles, onF
         onFileDrop={actions.handleFileDrop}
         scheduledDate={state.scheduledDate}
         onSchedule={actions.setScheduledDate}
-        dripCount={!isQuoting && !comicMode && state.liveMode === null && !computed.hasVideo && !computed.hasAudio ? state.media.filter(m => m.type === 'image').length : 0}
+        dripCount={!isQuoting && !comicMode && !state.postFile && state.liveMode === null && !computed.hasVideo && !computed.hasAudio ? state.media.filter(m => m.type === 'image').length : 0}
         dripGap={state.dripGap}
         onDripChange={actions.setDripGap}
         drafts={quotedPost ? state.drafts.filter(d => Number(d.payload?.quotedTokenId) === Number(quotedPost.tokenId)) : state.drafts}
@@ -721,6 +727,17 @@ function PostModalForAccount({ lyricSongFile, isOpen, onClose, initialFiles, onF
               title={state.titleText}
             />
           </div>
+        ) : takesFile && state.postFile ? (
+          <Suspense fallback={<div className="mt-3 h-[156px]" />}>
+            <PostFileEditor
+              file={state.postFile}
+              onChange={actions.setPostFile}
+              media={state.media}
+              onAddImages={actions.addImageFiles}
+              onReplaceImage={actions.replaceImageFile}
+              onRemoveMedia={actions.removeMedia}
+            />
+          </Suspense>
         ) : undefined}
       />
       {/* Under the editor, not above it: if it arrives late it takes room
@@ -799,7 +816,9 @@ function PostModalForAccount({ lyricSongFile, isOpen, onClose, initialFiles, onF
         hasQuiz={!!state.quiz}
         onTagPeople={computed.hasImage && !comicMode ? () => setTaggerOpen(true) : undefined}
         tagCount={state.photoTags.length}
-        onToggleComic={() => (comicMode ? exitComicMode() : selectComicMode())}
+        onAddFile={takesFile ? () => setFilePickerOpen(true) : undefined}
+        hasFile={!!state.postFile}
+        onToggleComic={state.postFile && !comicMode ? undefined : () => (comicMode ? exitComicMode() : selectComicMode())}
         isComic={comicMode}
         onTextImage={state.text.trim() && !state.media.length && !state.liveMode && !state.poll && !state.quiz && !articleMode && !state.isPosting ? attachTextImage : undefined}
         onOpenPainting={() => setPaintingOpen(true)}
@@ -807,6 +826,18 @@ function PostModalForAccount({ lyricSongFile, isOpen, onClose, initialFiles, onF
         onToggleContentWarning={() => actions.setContentWarning(state.contentWarning === null ? '' : null)}
         hasContentWarning={state.contentWarning !== null}
       />
+      {isOpen && filePickerOpen && (
+        <Suspense fallback={null}>
+          <PostFilePicker
+            onClose={() => setFilePickerOpen(false)}
+            onPick={(file) => {
+              setFilePickerOpen(false);
+              // Another file keeps the price already typed.
+              actions.setPostFile((was) => ({ ...file, price: was?.price ?? '' }));
+            }}
+          />
+        </Suspense>
+      )}
       {paintingOpen && (
         <Suspense fallback={null}>
           <PaintingStudio
@@ -835,6 +866,7 @@ function PostModalForAccount({ lyricSongFile, isOpen, onClose, initialFiles, onF
         text={state.text}
         title={state.titleText}
         media={state.media}
+        file={takesFile ? state.postFile : null}
         quotedPost={quotedPost}
       />
       </Suspense>

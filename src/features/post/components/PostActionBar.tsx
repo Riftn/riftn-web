@@ -109,6 +109,9 @@ interface PostActionBarProps {
   onTagPeople?: () => void;
   /** People tagged so far, shown beside the row. */
   tagCount?: number;
+  /** Attach a file from My Files, free or for tokens. */
+  onAddFile?: () => void;
+  hasFile?: boolean;
   /** Turn Comic mode on or off (photos post as collector cards). */
   onToggleComic?: () => void;
   isComic?: boolean;
@@ -175,6 +178,8 @@ export function PostActionBar({
   onToggleContentWarning,
   hasContentWarning,
   hasPoll,
+  onAddFile,
+  hasFile,
   onToggleComic,
   isComic,
   onOpenPainting,
@@ -529,14 +534,14 @@ export function PostActionBar({
         />
     </>
   );
-  const optionsButton = (!isLive && (onTogglePoll || onToggleQuiz || onTagPeople || onToggleComic || onOpenPainting || onOpenFreeImages || onToggleContentWarning || extraTool)) && (
+  const optionsButton = (!isLive && (onAddFile || onTogglePoll || onToggleQuiz || onTagPeople || onToggleComic || onOpenPainting || onOpenFreeImages || onToggleContentWarning || extraTool)) && (
           <button
             type="button"
             onClick={() => setPostOptionsOpen(true)}
             aria-label={t('upload.postOptions', { defaultValue: 'Post options' })}
             aria-haspopup="dialog"
             aria-expanded={postOptionsOpen}
-            className={cn('relative flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-white transition-colors hover:bg-white/10', (hasPoll || hasQuiz || tagCount > 0 || isComic || hasContentWarning || (extraTool && crossPostCount > 0)) && 'bg-white/20')}
+            className={cn('relative flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-white transition-colors hover:bg-white/10', (hasPoll || hasQuiz || hasFile || tagCount > 0 || isComic || hasContentWarning || (extraTool && crossPostCount > 0)) && 'bg-white/20')}
           >
             <More className="h-5 w-5" />
             {extraTool && crossPostCount > 0 && (
@@ -551,6 +556,15 @@ export function PostActionBar({
               <DrawerTitle>{t('upload.postOptions', { defaultValue: 'Post options' })}</DrawerTitle>
             </DrawerHeader>
             <div className="overflow-y-auto p-4">
+              {!isLive && onAddFile && (
+                <button type="button"
+                  onClick={() => { setPostOptionsOpen(false); onAddFile(); }}
+                  className={cn('flex w-full items-center gap-3 rounded-xl px-4 py-3 text-left text-sm text-white hover:bg-white/10', hasFile && 'bg-white/15')}
+                >
+                  <Upload className="h-5 w-5" />
+                  {hasFile ? t('postFile.change', { defaultValue: 'Change the file' }) : t('postFile.option', { defaultValue: 'File, free or for sale' })}
+                </button>
+              )}
               {!isLive && !isComic && onTogglePoll && (
                 <button type="button" aria-pressed={!!hasPoll}
                   onClick={() => { setPostOptionsOpen(false); onTogglePoll(); }}

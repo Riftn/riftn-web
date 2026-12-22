@@ -44,15 +44,17 @@ export function errorText(tx: ReturnType<typeof useFilesCopy>, err: unknown): st
 }
 
 /** Bottom drawer on phones, centred dialog on computers. */
-export function FilesSheet({ open, onOpenChange, title, subtitle, children }: {
+export function FilesSheet({ open, onOpenChange, title, subtitle, drawer = false, children }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   title: ReactNode;
   subtitle?: ReactNode;
+  /** Always a drawer: opened from the composer, itself a drawer, a dialog would sit behind it. */
+  drawer?: boolean;
   children: ReactNode;
 }) {
   const phone = useIsTabletOrMobile();
-  if (phone) {
+  if (phone || drawer) {
     return (
       <Drawer open={open} onOpenChange={onOpenChange}>
         <DrawerContent column glass data-files-sheet>

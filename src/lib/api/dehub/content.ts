@@ -158,6 +158,8 @@ export interface MintPostParams {
   replyPolicy?: ReplyPolicy;
   /** How others may reuse it (lib/post-license). Only sent when it is not all rights reserved. */
   license?: string;
+  /** A file from My Files on a text or photo post. `price` is whole tokens, 0 is free. */
+  postFile?: { fileId: string; price: number };
   /** Who may see it. Only sent when it is not the default, everyone. Fixed once posted. */
   visibility?: PostVisibility;
 }
@@ -369,6 +371,10 @@ export async function mintPost(
 
   if (params.license && params.license !== 'all-rights-reserved') {
     formData.append('license', params.license);
+  }
+
+  if (params.postFile) {
+    formData.append('postFile', JSON.stringify(params.postFile));
   }
 
   if (params.visibility && params.visibility !== 'public') {

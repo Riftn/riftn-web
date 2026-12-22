@@ -158,6 +158,8 @@ import { CreativeCommons } from 'lucide-react';
 import { CC_LICENSE_NAMES, type CcLicense, type PostLicense } from '@/lib/post-license';
 import { useQueryClient } from '@tanstack/react-query';
 import { AppTokensRow, AppTokenSendDialog } from '@/components/app/wallet/AppTokens';
+import { SendCoinDialog, SendCoinPicker } from '@/components/app/wallet/SendCoin';
+import type { WalletToken } from '@/lib/wallet/tokens';
 import { BankTopupDialog } from '@/components/app/wallet/BankTopup';
 import { CryptoTokenBuyDialog } from '@/components/app/wallet/CryptoTokenBuy';
 import { APP_TOKENS_QUERY_KEY } from '@/hooks/use-app-tokens';
@@ -1966,12 +1968,22 @@ function VoiceNotesGallery() {
   );
 }
 
+const SENDABLE_COINS: WalletToken[] = [
+  { address: '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913', symbol: 'USDC', name: 'USD Coin', decimals: 6, balance: 250_500_000n, formattedBalance: '250.5', chainId: 8453 },
+  { address: '0x55d398326f99059fF775485246999027B3197955', symbol: 'USDT', name: 'Tether', decimals: 18, balance: 80n * 10n ** 18n, formattedBalance: '80', chainId: 56 },
+  { address: '0x0', symbol: 'SOL', name: 'Solana', decimals: 9, balance: 1_250_000_000n, formattedBalance: '1.25', isNative: true, chainId: 101 },
+  { address: '0x0', symbol: 'ETH', name: 'Ethereum', decimals: 18, balance: 42n * 10n ** 15n, formattedBalance: '0.042', isNative: true, chainId: 1 },
+];
+
 /** App tokens: the wallet's DHB row, its drawer and the send dialog, with a sample history. */
 function AppTokensGallery() {
   const queryClient = useQueryClient();
   const [sendOpen, setSendOpen] = useState(false);
   const [bankOpen, setBankOpen] = useState(false);
   const [cryptoOpen, setCryptoOpen] = useState(false);
+  const [pickerOpen, setPickerOpen] = useState(false);
+  const [coinOpen, setCoinOpen] = useState(false);
+  const [coin, setCoin] = useState<WalletToken | null>(null);
   useState(() => queryClient.setQueryData(['app-tokens-config'], {
     ...(queryClient.getQueryData(['app-tokens-config']) as object | undefined),
     enabled: true, symbol: 'RIFT', deposits: false, bankTopup: true, cryptoTopup: true,
@@ -1999,6 +2011,11 @@ function AppTokensGallery() {
       <BankTopupDialog open={bankOpen} onOpenChange={setBankOpen} />
       <Button variant="glass" className="mt-2 ml-2" data-crypto-topup-open onClick={() => setCryptoOpen(true)}>Buy tokens with crypto</Button>
       <CryptoTokenBuyDialog open={cryptoOpen} onOpenChange={setCryptoOpen} />
+      <Button variant="glass" className="mt-2 ml-2" data-send-coin-open onClick={() => setPickerOpen(true)}>Send any coin</Button>
+      <SendCoinPicker open={pickerOpen} onOpenChange={setPickerOpen} coins={SENDABLE_COINS} tokensBalance="1204500.5"
+        onPick={picked => { setPickerOpen(false); setCoin(picked); setCoinOpen(true); }}
+        onPickTokens={() => { setPickerOpen(false); setSendOpen(true); }} />
+      <SendCoinDialog open={coinOpen} onOpenChange={setCoinOpen} coin={coin} builtInWallet evmAddress={null} solanaAddress={null} />
     </section>
   );
 }

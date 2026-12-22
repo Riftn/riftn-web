@@ -513,22 +513,98 @@ void main(){
   O=vec4(pow(c,1./1.95)*gain,own/max(max(own.r,max(own.g,own.b)),1e-5)*step(1e-5,own.r+own.g+own.b));
 }`;
 
+/**
+ * How one page becomes the next. `turn` is how far along it is (1 when it is over), which way it goes
+ * (1 on, -1 back) and how high up the hand is that pulls it. What is marked on the old page leaves cell
+ * by cell in the first half and lands on the new one in the second.
+ */
+const TURNING = /* glsl */ `
+uniform vec3 turn;
+float h1(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+float n2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h1(i),h1(i+vec2(1,0)),f.x),mix(h1(i+vec2(0,1)),h1(i+vec2(1,1)),f.x),f.y);}
+float along(vec2 px){float s=turn.y>0.?1.-px.x/size.x:px.x/size.x;return clamp((s+.35*abs(px.y-turn.z)/size.y)/1.35,0.,1.);}
+float leaves(vec2 px){return .01+.40*along(px)+.07*h1(floor(px/cell)+3.);}
+float lands(vec2 px){return .52+.38*along(px)+.07*h1(floor(px/cell)+9.);}
+vec2 curl(vec2 p){return vec2(n2(p*3.1+T*2.),n2(p*3.1+vec2(19.,7.)-T*2.))*2.-1.;}
+`;
+
+/** What was marked on the old page, in flight: every character flies from its old place to one on the new page. */
+export const FLY_VERTEX = `#version 300 es
+precision highp float;
+in vec4 a;
+out vec2 spot;
+out vec4 tint;
+flat out float seed;
+out float lift;
+uniform sampler2D marks,marks0;
+uniform vec2 cell,size,finger;
+uniform vec3 mid,high,mid0,high0;
+#define P 6.2831853
+uniform float T,late;
+${TURNING}
+// In the air they take the page's own colour, lighter ones as sparks.
+vec3 colour(vec4 m,vec2 px,vec3 mi,vec3 hi,float calm){return m.a<.9&&m.a>.3?m.rgb/m.a:mix(mi,hi,(.12+.62*(.5+.5*sin(px.x/size.y*9.-px.y/size.y*7.+T*12.566)))*calm);}
+void main(){
+  vec2 from=(a.xy+.5)*cell,to=(a.zw+.5)*cell;
+  float s=h1(a.xy+a.zw*1.7),go=leaves(from),t=(turn.x-late*.045-go)/(lands(to)-go);
+  lift=0.;seed=s;spot=vec2(gl_VertexID&1,gl_VertexID>>1);
+  if(t<=0.||t>=1.){gl_Position=vec4(2.,2.,2.,1.);tint=vec4(0);return;}
+  float k=min(size.x,size.y*.62),air=sin(3.14159*t),e=t*t*(3.-2.*t);
+  lift=air;
+  vec2 at=mix(from,to,e);
+  // They travel as a flock: neighbours take nearly the same bend, and part round the hand.
+  at+=(curl(mix(from,to,.5)/k)*.30+vec2(s-.5,fract(s*7.)-.5)*.10)*k*air;
+  at+=vec2(cos(T*P*2.+s*6.3),sin(T*P*2.+s*6.3))*.012*k*air;
+  vec2 off=at-finger;float near=length(off)/k;
+  at+=off/max(length(off),1.)*exp(-near*near*26.)*.16*k*air;
+  float calm=mix(1.,step(.86,s)*1.6,air);
+  float big=1.+air*(.15+1.1*s*s)-late*.18*air;
+  vec2 px=at+(spot-.5)*cell*big;
+  gl_Position=vec4(px.x/size.x*2.-1.,1.-px.y/size.y*2.,0.,1.);
+  tint=vec4(mix(colour(textureLod(marks0,from/size,0.),from,mid0,high0,calm),colour(textureLod(marks,to/size,0.),to,mid,high,calm),smoothstep(.25,.8,t))*mix(1.,.45+.75*s,air),(1.-late*.36));
+}`;
+
+export const FLY_SHADER = `#version 300 es
+precision highp float;
+in vec2 spot;
+in vec4 tint;
+flat in float seed;
+in float lift;
+out vec4 O;
+uniform sampler2D atlas;
+uniform vec2 cell,glyphs;
+uniform float T,late;
+void main(){
+  float n=fract(seed*57.+floor(T*40.+seed*9.)*.381);
+  vec2 at=vec2(floor(n*glyphs.y),2.)*cell+min(spot*cell,cell-1.);
+  float g=texelFetch(atlas,ivec2(at),0).a;
+  O=vec4(tint.rgb*mix(.62,1.12,g),tint.a*max(g,mix(.9,.12,min(lift*3.,1.))));
+}`;
+
 /** Turns each brightness into a character, and lays whatever the page marks over the scene in solid ones. */
 export const TYPE_SHADER = `#version 300 es
 precision highp float;
 precision highp int;
 out vec4 O;
-uniform sampler2D world,marks,atlas;
+uniform sampler2D world,marks,atlas,world0,marks0;
 uniform vec2 cell,grid,size,glyphs;
-uniform vec4 shade;
-uniform vec3 low,mid,high,tap;
+uniform vec4 shade,shade0;
+uniform vec3 low,mid,high,low0,mid0,high0,tap;
 uniform vec2 finger;
-uniform vec4 quiet[8];
-uniform float T,reveal,foot;
-uniform bool wild;
-float h1(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+uniform vec4 quiet[8],quiet0[8];
+uniform float T,reveal,foot,foot0;
+uniform bool wild,wild0;
+${TURNING}
 float glyph(float i,float row,vec2 at){return texelFetch(atlas,ivec2(vec2(min(i,glyphs[row>1.5?1:0]-1.),row)*cell+at),0).a;}
-vec3 tone(float l){return l<.55?mix(low,mid,l/.55):mix(mid,high,(l-.55)/.45);}
+vec3 tone(float l,vec3 lo,vec3 mi,vec3 hi){return l<.55?mix(lo,mi,l/.55):mix(mi,hi,(l-.55)/.45);}
+bool owns(vec4 s){return max(s.g,max(s.b,s.a))>.5;}
+// Words need quiet behind them: the scene sinks at the foot, and where a page starts with its title.
+float hush(vec2 p,vec4 sh,vec4 q[8]){
+  float up=1.-p.y/size.y,dim=smoothstep(sh.x,sh.y,up)*(1.-.88*smoothstep(sh.z,sh.w,up)),k=min(size.x,size.y*.62);
+  for(int i=0;i<8;i++)if(q[i].z>0.){vec2 o=max(max(q[i].xy-p,p-q[i].zw),0.);dim*=1.-.86*smoothstep(.20,.0,length(o)/k);}
+  return dim;
+}
+vec4 spotAt(sampler2D w,vec2 p){ivec2 i=clamp(ivec2(p/cell),ivec2(0),ivec2(grid)-1);return texelFetch(w,ivec2(i.x,int(grid.y)-1-i.y),0);}
 void main(){
   vec2 px=vec2(gl_FragCoord.x,size.y-gl_FragCoord.y),c=floor(px/cell),at=floor(px-c*cell),mid2=(c+.5)*cell;
   ivec2 id=ivec2(c);
@@ -536,49 +612,71 @@ void main(){
   if(z>reveal){O=vec4(0,0,0,1);return;}
   bool fresh=reveal<1.&&z>reveal-.12;
   vec4 m=texture(marks,px/size);
+  vec3 mi=mid,hi=high;float ends=foot;
+  bool turning=turn.x<1.,old=false;
+  if(turning){
+    if(turn.x<lands(mid2))m=vec4(0);
+    if(turn.x<leaves(mid2)){vec4 b=texture(marks0,px/size);if(b.a>.5){m=b;old=true;mi=mid0;hi=high0;ends=foot0;}}
+  }
   float k=min(size.x,size.y*.62);
   vec3 back,ink;float g;
   if(m.a>.5){
     float turn=fract(T*1.5);
     if(m.a<.9){
       // A face as wide as the page crumbles at its foot.
-      if(foot>0.&&z>(foot-mid2.y)/(size.y*.09)){O=vec4(0,0,0,1);return;}
-      vec4 b=texture(marks,mid2/size);
+      if(ends>0.&&z>(ends-mid2.y)/(size.y*.09)){O=vec4(0,0,0,1);return;}
+      vec4 b=old?texture(marks0,mid2/size):texture(marks,mid2/size);
       vec3 q=m.rgb/m.a,far=b.a>.5&&b.a<.9?b.rgb/b.a:q;
       q=clamp((q-.5)*1.08+.5,0.,1.);
       float l=dot(far,vec3(.35,.5,.15));
       g=glyph(l<.06?1.:5.+floor(l*(glyphs.x-5.)),1.,at);
       // Every few seconds the picture falls back into characters, one line of it at a time.
       float scan=exp(-pow((c.y/grid.y-turn*1.5+.25)*11.,2.));
-      back=mix(q*.74,far*.12,scan);ink=min(mix(q*1.14+.05,far*1.3+.10+mid*.18,scan),1.);
+      back=mix(q*.74,far*.12,scan);ink=min(mix(q*1.14+.05,far*1.3+.10+mi*.18,scan),1.);
     }else{
       // Black round a mark, and the soft edge of the mark itself.
       float edge=min(m.r/.55,1.);
       if(edge<.02){O=vec4(0,0,0,1);return;}
       float sh=.5+.5*sin(px.x/size.y*9.-px.y/size.y*7.+T*12.566);
       float glint=exp(-pow((px.x+px.y*.5)/(size.x+size.y*.5)*3.-turn*5.+.6,2.)*9.);
-      vec3 full=mix(mid,high,.12+.62*sh);
-      ink=m.r>.8?full:mid*.66;
+      vec3 full=mix(mi,hi,.12+.62*sh);
+      ink=m.r>.8?full:mi*.66;
       ink=mix(ink,vec3(1),glint*.55);
       g=glyph(floor(n*glyphs.y),2.,at);
       back=ink*.70*edge;ink=min(ink*1.12,1.)*edge;
     }
   }else{
-    // Words need quiet behind them: the scene sinks at the foot, and where a page starts with its title.
-    float up=1.-mid2.y/size.y,dim=smoothstep(shade.x,shade.y,up)*(1.-.88*smoothstep(shade.z,shade.w,up));
-    for(int i=0;i<8;i++)if(quiet[i].z>0.){vec2 o=max(max(quiet[i].xy-mid2,mid2-quiet[i].zw),0.);dim*=1.-.86*smoothstep(.20,.0,length(o)/k);}
-    vec4 spot=texelFetch(world,ivec2(id.x,int(grid.y)-1-id.y),0);
-    float l=spot.r*dim;
+    vec3 lo=low;bool loose=wild;
+    float dim=hush(mid2,shade,quiet),l,haze,boil=0.;
+    vec4 spot,near;
+    if(turning){
+      // The two scenes push through each other. What is bright in the old one holds on longest, what is
+      // bright in the new one breaks through first, and both are swept along with the hand.
+      float both=4.*turn.x*(1.-turn.x),dim0=hush(mid2,shade0,quiet0);
+      vec2 sweep=(vec2(-turn.y*.34,0.)+curl(mid2/k)*.22)*k;
+      float q=clamp((turn.x-.03-.55*along(mid2)+(spotAt(world,mid2).r*dim-spotAt(world0,mid2).r*dim0)*.20*both+(z-.5)*.12*both)/.34,0.,1.);
+      vec4 was=spotAt(world0,mid2-sweep*q*q),now=spotAt(world,mid2+sweep*(1.-q)*(1.-q));
+      float l0=was.r*dim0,l1=now.r*dim;
+      boil=4.*q*(1.-q);
+      l=mix(l0,l1,q)+boil*(.10+.34*n*n)*max(dim,dim0);
+      lo=mix(low0,low,q);mi=mix(mid0,mid,q);hi=mix(high0,high,q);
+      loose=(q<.5?wild0:wild)||n<boil*.6;
+      vec3 c0=owns(was)?was.gba:mid0,c1=owns(now)?now.gba:mid;
+      bool own=owns(was)||owns(now);
+      spot=own?vec4(l,mix(c0,c1,q)):vec4(l,0,0,0);
+      near=vec4(mix(l0,l1,q),spot.gba);haze=near.r;
+    }else{
+      spot=spotAt(world,mid2);l=spot.r*dim;
+      near=texture(world,vec2(px.x,size.y-px.y)/size);haze=near.r*dim;
+    }
     float hd=length(mid2-finger)/k,td=length(mid2-tap.xy)/k;
     l+=.30*exp(-hd*hd*34.)*(.4+n)+exp(-pow((td-tap.z*1.7)*11.,2.))*max(1.-tap.z,0.)*step(.001,tap.z)*.8;
     l=clamp(l,0.,1.);
-    bool own=max(spot.g,max(spot.b,spot.a))>.5;
-    vec3 col=own?mix(spot.gba*min(l/.5,1.),vec3(1),smoothstep(.8,1.05,l)*.6):tone(l);
-    vec4 near=texture(world,vec2(px.x,size.y-px.y)/size);
-    float haze=near.r*dim;
-    back=(own?near.gba*.26:mid*.13)*haze*haze+col*.07*l;
-    if(l<.03){g=n>.988?glyph(1.,0.,at):0.;ink=mid*.5;}
-    else{ink=col*.92;g=wild?glyph(floor(h1(vec2(c.x*7.+c.y,floor(T*9.+z*13.)))*glyphs.y),2.,at):glyph(floor(l*glyphs.x+n*1.5-.5),l>.5?1.:0.,at);}
+    bool own=owns(spot);
+    vec3 col=own?mix(spot.gba*min(l/.5,1.),vec3(1),smoothstep(.8,1.05,l)*.6):tone(l,lo,mi,hi);
+    back=(own?near.gba*.26:mi*.13)*haze*haze+col*.07*l;
+    if(l<.03){g=n>.988?glyph(1.,0.,at):0.;ink=mi*.5;}
+    else{ink=col*.92;g=loose?glyph(floor(h1(vec2(c.x*7.+c.y,floor(T*9.+z*13.)))*glyphs.y),2.,at):glyph(floor(l*glyphs.x+n*1.5-.5),l>.5?1.:0.,at);}
   }
   if(fresh){g=glyph(floor(n*glyphs.y),2.,at);ink=high;}
   O=vec4(mix(back,ink,g),1);

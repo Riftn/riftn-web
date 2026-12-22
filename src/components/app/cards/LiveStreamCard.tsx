@@ -82,7 +82,7 @@ import { LiveHoldDrawer, LiveHoldRow } from '../live/LiveHoldDrawer';
 import { usePictureHold } from '@/hooks/use-picture-hold';
 import { WatchDiscussion } from '@/components/app/post-stage/WatchDiscussion';
 import { ReplayTransport } from '@/components/app/video/ReplayTransport';
-import { LiveRoomOfflineContext, LiveWatchPanelContext, LiveViewerActionsProvider, ReplayChatOverlayContext } from '../live/live-viewer-actions';
+import { LiveClearedLineContext, LiveRoomOfflineContext, LiveWatchPanelContext, LiveViewerActionsProvider, ReplayChatOverlayContext } from '../live/live-viewer-actions';
 import { useLiveClip } from '../live/ClipButton';
 import type { ClipMoment } from '@/lib/api/live-clips';
 import { ReactingToChip } from '../remix/LazyReactionChips';
@@ -386,6 +386,8 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
   const [fullscreenChat, setFullscreenChat] = useState(false);
   // Phone, cleared screen: the room shown back over the picture on its own.
   const [clearedChat, setClearedChat] = useState(false);
+  // Where the newest chat line is drawn while the screen is cleared.
+  const [clearedLineSlot, setClearedLineSlot] = useState<HTMLElement | null>(null);
   const [showGiftSubs, setShowGiftSubs] = useState(false);
   // Offered once the stream API takes gift checkouts; asked when the gift sheet first opens.
   const { data: giftSubsReady } = useQuery({
@@ -3227,6 +3229,12 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
             swipeRooms={canSwitchRoom && rotation === 'none'}
           />
         )}
+        {immersive && !roomPreview && chromeHidden && !clearedChat && chatSlot && (
+          <div
+            ref={setClearedLineSlot}
+            className="pointer-events-none absolute left-3 right-16 z-[41] bottom-[max(1rem,calc(env(safe-area-inset-bottom)+0.5rem))]"
+          />
+        )}
         {immersive && !roomPreview && (
           <div aria-hidden className={cn(
             'pointer-events-none absolute inset-x-0 bottom-0 z-10 h-1/2 bg-gradient-to-t from-black/60 via-black/20 to-transparent',
@@ -3332,7 +3340,9 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
             }
           >
             <ReplayChatOverlayContext.Provider value={!!replayKey && !phoneRoom}>
-              {chatSlot}
+              <LiveClearedLineContext.Provider value={clearedLineSlot}>
+                {chatSlot}
+              </LiveClearedLineContext.Provider>
             </ReplayChatOverlayContext.Provider>
           </LiveViewerActionsProvider>
         </div>

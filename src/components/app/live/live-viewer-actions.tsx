@@ -35,6 +35,12 @@ export const LiveWatchPanelContext = createContext(false);
 /** Only saved streams in the full-bleed viewer need an inline chat toggle. */
 export const ReplayChatOverlayContext = createContext(false);
 
+/**
+ * With the screen cleared, the newest chat line stays small at the foot of the
+ * picture. The player hands over the element to draw it in, null otherwise.
+ */
+export const LiveClearedLineContext = createContext<HTMLElement | null>(null);
+
 /** The player sees broadcast endings before the post cache refreshes. */
 export const LiveRoomOfflineContext = createContext<boolean | null>(null);
 

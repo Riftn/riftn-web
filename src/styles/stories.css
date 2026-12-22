@@ -1747,6 +1747,10 @@ html:is([data-theme='hazy'], [data-theme='osaka'], [data-theme='jungle'], [data-
 [data-sv-media-frame]:has([data-year-page]) [data-sv-shade] { display: none; }
 [data-year-scene], [data-year-scene] canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 [data-year-page]::before { content: ''; position: absolute; z-index: 1; inset: 0; pointer-events: none; background: linear-gradient(rgb(0 0 0 / 0.8), transparent 16%); }
+/* The page that is being left, for as long as the next one grows out of it. */
+[data-year-ghost][data-year-page] { position: absolute; inset: 0; background: none !important; pointer-events: none; }
+[data-year-ghost]::before { content: none; }
+[data-year-ghost] * { animation: none !important; }
 
 /* The bars at the top and the button at the foot take the page's colour. */
 [data-sv-page]:has([data-year-page]) [data-sv-timing] :is(i, [data-played='true']), [data-sv-page]:has([data-year-page]) [data-sv-timing] span[data-played='true'] { background: var(--year, #fff); }
@@ -1896,6 +1900,8 @@ html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-sv-page]:has([data-ye
   [data-sv-page]:has([data-year-page]) :is([data-sv-timing], [data-sv-head]) { left: 40px; right: 40px; }
   [data-sv-page]:has([data-year-page]) [data-sv-reply] { position: absolute; grid-area: auto; margin: 0; left: var(--seat-x); top: var(--seat-y); right: auto; bottom: auto; width: var(--seat-w); padding: 0; white-space: nowrap; justify-content: center; }
   [data-sv-page]:has([data-year-page]) [data-sv-cta] { padding: 0 20px; }
+  [data-sv-page]:has([data-year-page]) [data-sv-reply] { transition: opacity 180ms ease; }
+  [data-sv-page][data-year-turning]:has([data-year-page]) [data-sv-reply] { opacity: 0; }
   [data-sv-page]:has([data-year-page]) [data-sv-cta]:not([data-sv-cta-second]) { flex-shrink: 0; flex-basis: auto; }
   [data-sv-page]:has([data-year-page]) [data-sv-reply]:has([data-year-save='icon']) { justify-content: flex-start; }
   [data-year-seat] { display: block; flex: none; width: 320px; max-width: 100%; height: 44px; margin-top: 8px; }

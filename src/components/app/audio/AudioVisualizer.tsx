@@ -29,6 +29,9 @@ import Maximize from "@/components/ui/cut-icons/fullscreen";
 
 import Play from "@/components/ui/cut-icons/play";
 import Pause from "@/components/ui/cut-icons/pause";
+import NextTrack from "@/components/ui/cut-icons/next-track";
+import PreviousTrack from "@/components/ui/cut-icons/previous";
+import './audio-deck.css';
 
 import { MediaControlIcon } from '@/components/app/video/MediaControlIcon';
 import { useVideoScrubZone } from '@/hooks/use-video-scrub-zone';
@@ -85,11 +88,30 @@ import {
   drawExtra,
   isExtraStyle,
   makePalette,
+  vinylDisc,
   type ExtraStyle,
 } from './visualizer-extra';
 
 /** The original ten plus the extras. */
 type AnyStyle = VisualizerStyle | ExtraStyle;
+
+/**
+ * The Music page's player: the studio card without its box, laid out as a
+ * large turntable with the song, its waveform and its keys beside it.
+ */
+export interface AudioDeck {
+  /** Line above the title, e.g. the song's chart place. */
+  kicker?: React.ReactNode;
+  /** Artist line under the title. */
+  meta?: React.ReactNode;
+  /** Extra key at the end of the transport (the heart). */
+  aside?: React.ReactNode;
+  onPrevious?: () => void;
+  onNext?: () => void;
+  /** Counts presses of play made outside the player (a tap on a chart row). */
+  presses?: number;
+  onPlayingChange?: (playing: boolean) => void;
+}
 
 interface AudioVisualizerProps {
   audioUrl: string;
@@ -99,6 +121,8 @@ interface AudioVisualizerProps {
   displayTitle?: string;
   artworkUrl?: string;
   showStylePicker?: boolean;
+  /** Draw as the Music page's deck instead of a card. */
+  deck?: AudioDeck;
   /** When true the audio output is muted (visualizer still animates). */
   muted?: boolean;
   /** Seed for the static waveform style (e.g. post id). */
@@ -256,6 +280,7 @@ const HUE_GRADIENT =
   'linear-gradient(to right, hsl(0, 80%, 60%), hsl(60, 80%, 60%), hsl(120, 80%, 60%), hsl(180, 80%, 60%), hsl(240, 80%, 60%), hsl(300, 80%, 60%), hsl(360, 80%, 60%))';
 
 const STATIC_BAR_COUNT = 100;
+const DECK_BARS = 64;
 const MAX_WAVEFORM_DECODE_SECONDS = 120;
 const WAVEFORM_AFTER_PLAY_MS = 2500;
 /** CSS px of the studio animation that runs on under the deck (audio-studio.css). */
@@ -294,12 +319,41 @@ const formatTime = (seconds: number) => {
   return `${m}:${s.toString().padStart(2, '0')}`;
 };
 
+/**
+ * Scrolled off the screen. A card with no size is under another page and is
+ * left alone, unless it is the Music page's deck behind one of its other tabs.
+ */
+function outOfView(el: HTMLElement | null): boolean {
+  if (!el) return false;
+  const r = el.getBoundingClientRect();
+  if (!r.width || !r.height) return !!el.closest('[data-music-lead][hidden]');
+  return r.bottom <= 0 || r.top >= window.innerHeight || r.right <= 0 || r.left >= window.innerWidth;
+}
+
+/** A post without a cover carries the placeholder file; that is no cover. */
+const coverOf = (url?: string | null) => (url && !url.split('?')[0].endsWith('/placeholder.svg') ? url : undefined);
+
+/** Loads the picture for the record's label. Null until it is ready, or if it fails. */
+function useLabelArt(url?: string): HTMLImageElement | null {
+  const [art, setArt] = useState<{ url: string; image: HTMLImageElement } | null>(null);
+  useEffect(() => {
+    if (!url || typeof Image === 'undefined') return;
+    let alive = true;
+    const image = new Image();
+    image.decoding = 'async';
+    image.onload = () => { if (alive && image.naturalWidth) setArt({ url, image }); };
+    image.src = url;
+    return () => { alive = false; image.onload = null; };
+  }, [url]);
+  return art && art.url === url ? art.image : null;
+}
+
 const clamp01 = (n: number) => (Number.isFinite(n) ? Math.max(0, Math.min(1, n)) : 0);
 
 
 /** Records the studio deck's height so its loading placeholder can match it. */
 function rememberStudioHeight(el: HTMLDivElement | null) {
-  if (!el || typeof window === 'undefined') return;
+  if (!el || typeof window === 'undefined' || el.hasAttribute('data-audio-deck')) return;
   requestAnimationFrame(() => { if (el.isConnected && el.offsetHeight > 120 && !el.hasAttribute('data-audio-studio-fullscreen')) writeShape(audioStudioShapeKey(), el.offsetHeight); });
 }
 
@@ -326,6 +380,7 @@ export function AudioVisualizer({
   handoffKey,
   onPlaybackAdopted,
   initialShowLyrics = false,
+  deck,
 }: AudioVisualizerProps) {
   const { t: _copy } = _useCopy();
   const surfaceActive = useContext(CachedPageActiveContext);
@@ -394,8 +449,7 @@ export function AudioVisualizer({
 
   const { theme, themeChoice } = useAppTheme();
   const isLightTheme = isLightChoice(themeChoice);
-  const studioLayout = isCanvasTheme(theme) || theme === 'system' || isLightTheme;
-  const visualizerLight = isLightTheme && !studioLayout;
+  const studioLayout = !!deck || isCanvasTheme(theme) || theme === 'system' || isLightTheme;
   // Themes without the studio deck keep the card's own shape, so the loading
   // placeholder must not reserve the deck's height for them.
   useEffect(() => { if (!studioLayout) writeShape(audioStudioShapeKey(), 0); }, [studioLayout]);
@@ -416,6 +470,9 @@ export function AudioVisualizer({
     return 'vinyl';
   };
   const [style, setStyleState] = useState<AnyStyle>(readStyle);
+  // The deck stands on the page itself and the turntable has a silver body, so
+  // on a light theme both draw in ink instead of in a dark window.
+  const visualizerLight = isLightTheme && (!studioLayout || ((!!deck || style === 'vinyl') && !isFullscreen));
   useEffect(() => { setStyleState(readStyle()); }, [styleKey, theme]);
   const setStyle = useCallback((value: AnyStyle) => {
     setStyleState(value);
@@ -456,6 +513,11 @@ export function AudioVisualizer({
   useEffect(() => {
     onPlayPauseRef.current = onPlayPause;
   }, [onPlayPause]);
+
+  const deckRef = useRef(deck);
+  deckRef.current = deck;
+  const reportsPlaying = !!deck;
+  useEffect(() => { if (reportsPlaying) deckRef.current?.onPlayingChange?.(isPlaying); }, [isPlaying, reportsPlaying]);
 
   // Store muted prop in ref for use during setup
   const mutedRef = useRef(muted);
@@ -609,11 +671,15 @@ export function AudioVisualizer({
       }
     };
     const onEnded = () => {
-      if (isPoppedOutRef.current) return; // the corner player rests at the end
+      if (isPoppedOutRef.current) { // the corner player rests at the end
+        deckRef.current?.onNext?.();
+        return;
+      }
       if (!isActiveClaimRef.current) return; // the card holding the player owns the end
       el.currentTime = 0;
       setCurrentTime(0);
       onPlayPauseRef.current();
+      deckRef.current?.onNext?.();
     };
     el.addEventListener('timeupdate', onTime);
     el.addEventListener('seeked', onTime);
@@ -762,6 +828,21 @@ export function AudioVisualizer({
   const idleFrequency = useMemo(() => idleFrequencyData(idleShape, IDLE_BIN_COUNT), [idleShape]);
   const idleTime = useMemo(() => idleTimeData(idleShape, IDLE_BIN_COUNT), [idleShape]);
 
+  // The cover printed on the record's label; the artist's picture when the song has none.
+  const labelArt = useLabelArt(style === 'vinyl' ? coverOf(artworkUrl) || popoutTrack?.artworkUrl || undefined : undefined);
+
+  // The deck's waveform: fewer, thicker bars than the studio card, standing on
+  // the middle line and stretched to the song's own loudest and quietest parts.
+  const deckBars = useMemo(() => {
+    const bars = Array.from({ length: DECK_BARS }, (_, index) => {
+      const from = Math.floor(index / DECK_BARS * idleShape.length);
+      const to = Math.max(from + 1, Math.floor((index + 1) / DECK_BARS * idleShape.length));
+      return Math.max(...idleShape.slice(from, to));
+    });
+    const low = Math.min(...bars), span = Math.max(.01, Math.max(...bars) - low);
+    return bars.map(bar => .14 + .86 * (bar - low) / span);
+  }, [idleShape]);
+
   const drawFrame = useCallback(() => {
     // Paper flips the painters' lightness scale; see setVisualizerInk.
     setVisualizerInk(visualizerLight);
@@ -775,7 +856,7 @@ export function AudioVisualizer({
     const { width } = canvas;
     // Studio card: the animation stands on the deck's top line, and the strip
     // under the deck gets a mirrored copy for its frosted glass to bleed.
-    const studio = !isFullscreen && studioLayout;
+    const studio = !isFullscreen && studioLayout && !deck;
     const bleed = studio ? Math.round(STUDIO_BLEED * width / (canvas.clientWidth || width)) : 0;
     const height = canvas.height - bleed;
     if (!width || height <= 0) return;
@@ -800,7 +881,7 @@ export function AudioVisualizer({
       ctx.fillRect(0, height, width, bleed);
       ctx.restore();
     }
-  }, [style, hue, seed, idleFrequency, idleTime, idleShape, visualizerLight, studioLayout, theme, isFullscreen]);
+  }, [style, hue, seed, idleFrequency, idleTime, idleShape, visualizerLight, studioLayout, theme, isFullscreen, !!deck, labelArt]);
 
   function paintFrame(ctx: CanvasRenderingContext2D, canvas: HTMLCanvasElement, width: number, height: number) {
     if (style === 'static') {
@@ -883,6 +964,7 @@ export function AudioVisualizer({
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.clearRect(0, 0, width, height);
       ctx.setTransform(scale, 0, 0, scale, 0, 0);
+      if (style === 'vinyl') extraStateRef.current.art = labelArt;
       drawExtra(style, ctx as never, width / scale, height / scale, listener.frame, makePalette(hue, visualizerLight, theme), extraStateRef.current as never);
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       return;
@@ -994,6 +1076,22 @@ export function AudioVisualizer({
     onPlayPauseRef.current();
   }, [setupAudio]);
 
+  // A row tapped in the chart beside the deck presses its play key.
+  const pressesRef = useRef(0);
+  const presses = deck?.presses ?? 0;
+  useEffect(() => {
+    // Nothing plays before the card holds the track, which takes a commit.
+    if (!presses || presses === pressesRef.current || !isActiveClaim) return;
+    const timer = window.setTimeout(() => {
+      pressesRef.current = presses;
+      // With the deck out of view the song starts in the corner player, where
+      // its keys can be reached.
+      if (!isPoppedOutRef.current && !isPlayingRef.current && outOfView(canvasRef.current)) popOutRef.current();
+      else handlePlayPause();
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, [presses, isActiveClaim, handlePlayPause]);
+
   /**
    * Pop out — or dock back. Popping out hands the element and its analyser
    * chain over as they are (nothing reloads, nothing goes quiet), starts the
@@ -1064,16 +1162,11 @@ export function AudioVisualizer({
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!cornerOnScrollAway || !popoutTrack || !canvas || typeof IntersectionObserver === 'undefined') return;
-    const scrolledAway = () => {
-      const r = canvas.getBoundingClientRect();
-      if (!r.width || !r.height) return false;
-      return r.bottom <= 0 || r.top >= window.innerHeight || r.right <= 0 || r.left >= window.innerWidth;
-    };
     const observer = new IntersectionObserver(([entry]) => {
       if (entry.isIntersecting) return;
       const el = audioRef.current;
       if (!el || el.paused || !isPlayingRef.current || isPoppedOutRef.current) return;
-      if (!isActiveClaimRef.current || isFullscreenRef.current || document.hidden || !scrolledAway()) return;
+      if (!isActiveClaimRef.current || isFullscreenRef.current || document.hidden || !outOfView(canvas)) return;
       popOutRef.current();
     });
     observer.observe(canvas);
@@ -1081,6 +1174,22 @@ export function AudioVisualizer({
     // popoutTrack is rebuilt every render; only whether there is one matters.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [cornerOnScrollAway, !!popoutTrack, studioLayout]);
+
+  // The deck takes the song back once it is on screen again, or the corner
+  // player would sit on top of the same keys. A deck popped out by hand while
+  // in view stays out until it has been scrolled away.
+  const hasDeck = !!deck;
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!hasDeck || !isPoppedOut || !canvas || typeof IntersectionObserver === 'undefined') return;
+    let away = false;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) away = true;
+      else if (away && entry.intersectionRatio >= 0.5 && isPoppedOutRef.current) popOutRef.current();
+    }, { threshold: [0, 0.5] });
+    observer.observe(canvas);
+    return () => observer.disconnect();
+  }, [hasDeck, isPoppedOut]);
 
   // The corner player closed on this track — its X, or something else took
   // the session — without handing the element back. Let go of it: the engine
@@ -1206,15 +1315,19 @@ export function AudioVisualizer({
      whatever play state it had. */
   const SECONDS_PER_TURN = 1.8;
   const scratchRef = useRef<{ angle: number; pointerId: number; turned: number } | null>(null);
-  const angleIn = (el: HTMLElement, e: React.PointerEvent) => {
+  /** The pointer and the record the Vinyl style draws, in the same pixels. */
+  const onDisc = (el: HTMLElement, e: React.PointerEvent) => {
     const rect = el.getBoundingClientRect();
-    return Math.atan2(e.clientY - rect.top - rect.height / 2, e.clientX - rect.left - rect.width / 2);
+    const bleed = studioLayout && !deck && !isFullscreen ? STUDIO_BLEED : 0;
+    return { x: e.clientX - rect.left, y: e.clientY - rect.top, ...vinylDisc(rect.width, rect.height - bleed) };
+  };
+  const angleIn = (el: HTMLElement, e: React.PointerEvent) => {
+    const { x, y, cx, cy } = onDisc(el, e);
+    return Math.atan2(y - cy, x - cx);
   };
   const onRecord = (el: HTMLElement, e: React.PointerEvent) => {
-    const rect = el.getBoundingClientRect();
-    // Same disc size the Vinyl style draws, plus the rim.
-    const r = Math.min(rect.height * 0.37, rect.width * 0.28) * 1.1;
-    return Math.hypot(e.clientX - rect.left - rect.width / 2, e.clientY - rect.top - rect.height / 2) <= r;
+    const { x, y, cx, cy, r } = onDisc(el, e);
+    return Math.hypot(x - cx, y - cy) <= r * 1.06;
   };
   const beginPress = useCallback((el: HTMLElement, e: React.PointerEvent) => {
     if (style === 'vinyl' && onRecord(el, e)) {
@@ -1389,13 +1502,13 @@ export function AudioVisualizer({
   const stopBubble = (e: React.SyntheticEvent) => e.stopPropagation();
 
   if (studioLayout) return (
-    <div ref={rememberStudioHeight} data-no-swipe data-video-controls data-audio-player data-audio-studio data-material={isLightTheme ? 'light' : theme} data-audio-studio-fullscreen={isFullscreen || undefined} className={className} onClick={stopBubble}>
+    <div ref={rememberStudioHeight} data-no-swipe data-video-controls data-audio-player data-audio-studio data-audio-deck={deck ? '' : undefined} data-material={isLightTheme ? 'light' : theme} data-audio-studio-paper={(studioLayout && visualizerLight) || undefined} data-audio-studio-fullscreen={isFullscreen || undefined} className={className} onClick={stopBubble}>
       <div data-audio-studio-title>
-        {artworkUrl && !artworkUrl.split('?')[0].endsWith('/placeholder.svg') && <img data-audio-studio-cover src={artworkUrl} alt="" loading="lazy" onError={event => { event.currentTarget.hidden = true; }} />}
-        <div><strong>{displayTitle || popoutTrack?.title || t('audioPost.untitled')}</strong>
-        <span>{popoutTrack?.artist || t('audioPost.creator')}</span></div>
+        {!deck && coverOf(artworkUrl) && <img data-audio-studio-cover src={artworkUrl} alt="" loading="lazy" onError={event => { event.currentTarget.hidden = true; }} />}
+        <div>{deck?.kicker && <small data-audio-deck-kicker>{deck.kicker}</small>}<strong>{displayTitle || popoutTrack?.title || t('audioPost.untitled')}</strong>
+        {deck?.meta ? <div data-audio-deck-meta>{deck.meta}</div> : <span>{popoutTrack?.artist || t('audioPost.creator')}</span>}</div>
       </div>
-      <div data-audio-studio-motion data-keep-dark>
+      <div data-audio-studio-motion data-keep-dark={deck && !isFullscreen ? undefined : ''}>
       <canvas ref={canvasRef} width={canvasSize.w} height={canvasSize.h}
         style={{ touchAction: 'pan-y' }}
         onPointerDown={e => beginPress(e.currentTarget, e)}
@@ -1409,7 +1522,9 @@ export function AudioVisualizer({
         </div>}
       </div>
       <div data-audio-studio-deck>
-        <svg data-audio-studio-wave viewBox="0 0 600 32" preserveAspectRatio="none" aria-hidden="true">
+        {deck ? <svg data-audio-studio-wave viewBox="0 0 600 44" preserveAspectRatio="none" aria-hidden="true">
+          {deckBars.map((bar, index) => <rect key={index} x={index / deckBars.length * 600} y={22 - bar * 22} width={600 / deckBars.length * .6} height={bar * 44} rx="1.5" fill="currentColor" opacity={(index + .5) / deckBars.length <= displayRatio ? 1 : .32} />)}
+        </svg> : <svg data-audio-studio-wave viewBox="0 0 600 32" preserveAspectRatio="none" aria-hidden="true">
           {idleShape.map((peak, index) => {
             // sin(PI * n / n) can round to a hair below zero, and a negative base to
             // a fractional power is NaN, which blanked the last bar.
@@ -1417,16 +1532,21 @@ export function AudioVisualizer({
             const height = Math.max(2, peak * envelope * 30);
             return <rect key={index} x={index / idleShape.length * 600} y={32 - height} width={Math.max(1, 600 / idleShape.length * .45)} height={height} rx="1" fill={index / idleShape.length <= displayRatio ? 'currentColor' : 'currentColor'} opacity={index / idleShape.length <= displayRatio ? .95 : .35} />;
           })}
-        </svg>
+        </svg>}
         <div data-audio-studio-time><span>{formatTime(displayTime)}</span><span>{formatTime(duration)}</span></div>
         <input type="range" min={0} max={1000} step={1} value={Math.round(displayRatio * 1000)}
           aria-label={_copy('copy.67ae3405bcd4', { defaultValue: 'Seek' })}
           onChange={e => seekTo(Number(e.target.value) / 1000)} />
-        <div data-audio-studio-transport>
+        {deck ? <div data-audio-studio-transport>
+          <button type="button" data-audio-deck-key aria-label={t('music.previousSong', { defaultValue: 'Previous song' })} onClick={deck.onPrevious} disabled={!deck.onPrevious}><PreviousTrack /></button>
+          <button type="button" data-audio-studio-play onClick={handlePlayPause}>{isPlaying ? <GlassPause fill="currentColor" /> : <GlassPlay fill="currentColor" />}<span>{isPlaying ? t('audioPost.pause') : t('audioPost.play')}</span></button>
+          <button type="button" data-audio-deck-key aria-label={t('music.nextSong', { defaultValue: 'Next song' })} onClick={deck.onNext} disabled={!deck.onNext}><NextTrack /></button>
+          {deck.aside}
+        </div> : <div data-audio-studio-transport>
           <button type="button" aria-label={_copy("copy.3df2df39406e", { defaultValue: "−10 s" })} onClick={() => seekTo(duration ? (currentTime - 10) / duration : 0)}><RotateCcw /><small>10</small></button>
           <button type="button" data-audio-studio-play aria-label={isPlaying ? t('audioPost.pause') : t('audioPost.play')} onClick={handlePlayPause}>{isPlaying ? <GlassPause fill="currentColor" /> : <GlassPlay fill="currentColor" />}</button>
           <button type="button" aria-label={_copy("copy.71f45c5efe99", { defaultValue: "+10 s" })} onClick={() => seekTo(duration ? (currentTime + 10) / duration : 0)}><RotateCw /><small>10</small></button>
-        </div>
+        </div>}
       </div>
       <div data-audio-studio-options>
           {showStylePicker && (

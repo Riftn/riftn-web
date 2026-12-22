@@ -42,6 +42,15 @@ function readPins(key: string): string[] {
   return initialPaths;
 }
 
+/** Whether the menu was left folded or open; null until someone picks. */
+const COMPACT_KEY = 'immersive.desktop.compact';
+function readCompact(): boolean | null {
+  try {
+    const saved = localStorage.getItem(COMPACT_KEY);
+    return saved === null ? null : saved === 'true';
+  } catch { return null; }
+}
+
 export function ImmersiveNavigation(props: Props) {
   const { walletAddress } = useAuth();
   const storage = 'immersive.desktop.pins.' + (walletAddress || 'guest');
@@ -56,7 +65,7 @@ function Guide({ storage, onCreate, onSignOut, unread, messages }: Props & { sto
   const navigate = useNavigate();
   const [pins, setPins] = useState(() => readPins(storage));
   const [query, setQuery] = useState('');
-  const [compact, setCompact] = useState<boolean | null>(null);
+  const [compact, setCompact] = useState<boolean | null>(readCompact);
   const [narrow, setNarrow] = useState(() => window.innerWidth < 1312);
   const dialog = useRef<HTMLDialogElement>(null);
   const menu = useRef<HTMLElement>(null);
@@ -107,6 +116,11 @@ function Guide({ storage, onCreate, onSignOut, unread, messages }: Props & { sto
     return () => window.removeEventListener('keydown', shortcut);
   }, [kids]);
 
+  function toggleCompact() {
+    const next = !collapsed;
+    setCompact(next);
+    try { localStorage.setItem(COMPACT_KEY, String(next)); } catch { /* Keep this session. */ }
+  }
   function save(next: string[]) {
     setPins(next);
     try { localStorage.setItem(storage, JSON.stringify(next)); } catch { /* Keep this session. */ }
@@ -132,7 +146,7 @@ function Guide({ storage, onCreate, onSignOut, unread, messages }: Props & { sto
   }
 
   return <>
-    <ImmersiveHeader post={!kids && !home} guide={{ collapsed, toggle: () => setCompact(!collapsed), parent: parent ?? '/app', kids }}
+    <ImmersiveHeader post={!kids && !home} guide={{ collapsed, toggle: toggleCompact, parent: parent ?? '/app', kids }}
       onHome={() => {
         if (path === '/') window.dispatchEvent(new CustomEvent('home-refresh'));
         else navigate('/app');

@@ -82,6 +82,8 @@
 /* The picture is dark in every theme, so its button is always the bright one. */
 html[data-theme]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .show-hero :is([data-kit-button='primary'], [data-im-button='primary']) { background: #fff !important; color: #111114 !important; border-color: transparent !important; box-shadow: none !important; }
 html[data-theme='hazy']:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .show-hero [data-kit-button='primary'] { background: linear-gradient(90deg, #a391fc, #f39bff) !important; color: #160c2b !important; }
+/* Dark System turns page buttons into plain words (legacy-open.css). On a picture they stay solid. */
+html[data-theme='system']:not([data-colourful]):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .show-hero [data-kit-button='primary'] { padding-inline: 18px; background: #fff !important; color: #111114 !important; }
 @media (prefers-reduced-motion: reduce) { .show-slide, .show-dots i, .show-art, .show-art > img { transition: none; } }
 html[data-theme]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .show-hero :is([data-kit-button='primary'], [data-im-button='primary']) :is(svg, svg *) { color: inherit !important; }
 /* The flat themes have no boxes, so sections line up with the picture. */
