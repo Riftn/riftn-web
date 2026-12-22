@@ -647,6 +647,8 @@ html[data-theme='war'] [data-post-modal]::after {
   inset: 0;
   z-index: 1;
   pointer-events: none;
+  /* The sheet fills this box with its own colour by default, over the page. */
+  background-color: transparent;
   background-image:
     linear-gradient(rgb(var(--war-hud) / 0.6) 0 0),
     linear-gradient(rgb(var(--war-hud) / 0.6) 0 0),

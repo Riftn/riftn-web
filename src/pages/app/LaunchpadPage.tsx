@@ -46,7 +46,7 @@ export default function LaunchpadPage() {
   }, [tokens, search]);
   // Placeholders match how many coins this list had last time (none = the
   // empty note's size), so the activity box under it does not jump.
-  const placeholderCoins = useRememberedCount(`launchpad-coins:${filter}`, isLoading || isError ? null : tokens.length, 4, 4);
+  const placeholderCoins = useRememberedCount(`launchpad-coins:${filter}`, isLoading || isError ? null : tokens.length, 0, 4);
 
   return (
     <div className="min-h-screen">

@@ -25,6 +25,7 @@ import Plus from "@/components/ui/cut-icons/add";
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { Skeleton } from '@/components/ui/skeleton';
 import { useQuery } from '@tanstack/react-query';
 import { useLiveSpaces, useScheduledSpaces, useStage } from '@/contexts/StageContext';
 import { ChartDesk } from '@/components/app/music/ChartDesk';
@@ -150,7 +151,7 @@ export function StagesCarousel({ onOpenStages }: StagesCarouselProps) {
   // Recorded rooms, fetched only once we know there is nothing live to show
   // instead. Shares the ['past-stages'] key with the /stages page, so opening
   // "See all" from here does not refetch what this carousel already has.
-  const { data: pastSpaces = [] } = useQuery({
+  const { data: pastSpaces = [], isLoading: pastLoading } = useQuery({
     queryKey: ['past-stages'],
     enabled: liveSpaces.length === 0,
     queryFn: () => fetchStageRecordings(),
@@ -190,6 +191,12 @@ export function StagesCarousel({ onOpenStages }: StagesCarouselProps) {
               />
             ))}
           </SwipeableCarousel>
+        </div>
+      ) : liveSpaces.length === 0 && pastLoading ? (
+        // Hold the recordings' space, so "No live stages" never shows for a
+        // moment and then grows into a row of cards.
+        <div className="flex gap-3 overflow-hidden" aria-hidden>
+          {[0, 1].map(i => <Skeleton key={i} className="h-[322px] w-[260px] flex-shrink-0 rounded-xl" />)}
         </div>
       ) : liveSpaces.length === 0 ? (
         <button

@@ -163,15 +163,16 @@ export function ChartDesk<S extends string>({
         {sorts.map(option => <button key={option.value} type="button" aria-pressed={sort === option.value} onClick={() => onSort(option.value)}>{option.label}</button>)}
       </div>
       {isLoading ? (
-        <div data-listening-desk-layout aria-hidden>
-          <div data-listening-desk-player>
+        <div data-listening-desk-layout data-chart-compact={compact ? '' : undefined} aria-hidden>
+          {!compact && <div data-listening-desk-player>
             <Skeleton className="w-full rounded-xl" style={{ height: playerHeight ?? (thumbs === 'none' ? 500 : 340) }} />
-          </div>
+          </div>}
           <div data-listening-desk-tracks>
             <div data-listening-desk-scroll>
-              {Array.from({ length: 5 }).map((_, i) => (
-                <div key={i} className="flex items-center gap-3 px-2.5 py-3">
+              {Array.from({ length: compact ? 8 : 5 }).map((_, i) => (
+                <div key={i} className="flex min-h-[56px] items-center gap-3 px-2.5 py-2.5">
                   <Skeleton className="h-3 w-5" />
+                  {thumbs !== 'none' && <Skeleton className={thumbs === 'wide' ? 'h-9 w-16 shrink-0 rounded-lg' : 'size-11 shrink-0 rounded-lg'} />}
                   <div className="flex-1 space-y-1.5"><Skeleton className="h-3 w-3/4" /><Skeleton className="h-2.5 w-1/3" /></div>
                 </div>
               ))}

@@ -766,6 +766,14 @@ export function PageSection({
   );
 }
 
+/**
+ * Marks a page as still waiting for the first data that decides its shape, so
+ * its route placeholder stays up (CopyGate) instead of opening on a gap.
+ */
+export function PageBusy() {
+  return <div data-page-loading aria-hidden="true" className="h-px w-full -mb-px" />;
+}
+
 /** Rows on their way: a page's own list while it loads, the size of the rows it becomes. */
 export function PageRowsLoading({ rows = 6 }: { rows?: number }) {
   return (

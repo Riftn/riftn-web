@@ -88,7 +88,8 @@ import { PostPageLoading } from "@/components/app/QuietPostLoading";
 import { InboxRows } from '@/components/app/chat/ChatLoading';
 import { loadPostPage } from "@/lib/preload-post-page";
 import { SurfaceTransition } from "@/components/transitions/SurfaceTransition";
-import { loadAppLayout } from "@/lib/bottom-nav-code";
+import { MobileBottomNav, loadAppLayout } from "@/lib/bottom-nav-code";
+import { useIsTabletOrMobile } from "@/hooks/use-viewport-query";
 import { loadLayoutWithSidebar } from "@/lib/sidebar-code";
 
 const AppLayout = lazyWithRetry(() =>
@@ -431,14 +432,19 @@ const ConverterLoader = () => {
 };
 
 // riftn.com/chat waits in its own shape: the chat list beside an empty chat.
+// No fill of its own: the moving backgrounds stay in view while the list loads,
+// and on phones so does the bottom bar the list is about to draw.
 const ChatPageLoader = () => {
   const { t: copy } = _useCopy();
+  const phone = useIsTabletOrMobile();
+  const [listFirst] = useState(() => !window.location.search);
   return (
-    <div role="status" aria-label={copy('copy.dc380888c4e2', { defaultValue: 'Loading' })} data-startup-skeleton className="fixed inset-0 z-[70] flex h-[100dvh] overflow-hidden bg-background">
+    <div role="status" aria-label={copy('copy.dc380888c4e2', { defaultValue: 'Loading' })} data-startup-skeleton className="fixed inset-0 z-[70] flex h-[100dvh] overflow-hidden">
       <div aria-hidden="true" className="flex h-full w-full flex-col md:w-[clamp(18rem,30vw,26.5rem)] md:shrink-0 md:border-r md:border-white/[0.07]">
         <div className="px-3 pb-2 pt-3"><div className="theme-skeleton h-12 rounded-2xl" /></div>
         <InboxRows count={7} />
       </div>
+      {phone && listFirst && <Suspense fallback={null}><MobileBottomNav /></Suspense>}
     </div>
   );
 };
@@ -775,6 +781,8 @@ function AppContent() {
           {Object.entries(CONSOLIDATED_GUIDES).map(([from, to]) => (
             <Route key={from} path={`/guides/${from}`} element={<Navigate to={`/guides/${to}`} replace />} />
           ))}
+          {/* The list itself lives in the docs; the bare address was an empty page. */}
+          <Route path="/guides" element={<Navigate to="/docs/blog" replace />} />
           <Route path="/guides/best-decentralized-streaming-apps" element={<Suspense fallback={<DocsLoadingSkeleton pathname={loc.pathname} />}><BestDecentralizedStreaming /></Suspense>} />
 
           {/* Unified docs/blog surface. This pathless parent stays mounted for

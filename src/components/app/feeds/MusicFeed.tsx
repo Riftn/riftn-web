@@ -28,7 +28,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { useTabIndicator } from '@/hooks/use-tab-indicator';
 import { GlassIndicator } from '@/components/app/feeds/GlassIndicator';
 import stagesMicIcon from '@/assets/icons/stages-mic-icon.webp';
-import { MusicFeedSkeleton, MusicVideoCardSkeleton } from '@/components/app/feeds/FeedSkeletons';
+import { MusicVideoCardSkeleton } from '@/components/app/feeds/FeedSkeletons';
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { cn } from '@/lib/utils';
 import { FeedSearchResults } from '@/components/app/feeds/FeedSearchResults';
@@ -276,25 +276,20 @@ function RadioChart({ picks }: { picks: RadioStation[] }) {
 // All Section with all subsections
 function AllSection({
   radioStations,
-  isLoading,
   audioChart,
   videoChart,
   onOpenStages,
   wide = false,
 }: {
   radioStations: RadioStation[];
-  isLoading: boolean;
   audioChart: React.ReactNode;
   videoChart: React.ReactNode;
   onOpenStages: () => void;
   /** Wide feed: the four charts sit two by two across the width. */
   wide?: boolean;
 }) {
-  // Show full skeleton on initial load (no chart loaded yet and still fetching)
-  if (isLoading) {
-    return <MusicFeedSkeleton />;
-  }
-
+  // Every chart shows its own placeholder under its real title, so the page
+  // keeps its shape while the songs load.
   return (
     <div data-music-wide={wide ? '' : undefined} className={wide ? "space-y-10 pb-32 lg:space-y-0 lg:grid lg:grid-cols-2 lg:gap-x-6 lg:gap-y-10 [&>*]:min-w-0" : "space-y-10 pb-32"}>
       {audioChart}
@@ -613,7 +608,6 @@ export function MusicFeed({ showFilters = false, tab, tabRequest, searchQuery = 
         return (
           <AllSection
             radioStations={radioStations}
-            isLoading={isLoadingAudio && isLoadingVideoChart}
             audioChart={<AudioChart items={audioUploads} total={audioUploadsData?.total} isLoading={isLoadingAudio} sort={chartSort} onSort={setChartSort} />}
             videoChart={<MusicVideoChart items={videoChart} isLoading={isLoadingVideoChart} sort={videoChartSort} onSort={setVideoChartSort} />}
             onOpenStages={() => openStageModal('browse')}

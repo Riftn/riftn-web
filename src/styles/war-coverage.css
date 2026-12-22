@@ -81,8 +81,8 @@ html[data-theme='war'] [class*='!bg-white'] {
    LoginModal.tsx uses bg-white with text-black, so under War the label
    disappeared entirely and the sign-in flow looked broken.
 
-   War is dark end to end and has no light surfaces at all, so dark text is
-   never correct in it. That makes a blanket remap safe here in a way it would
+   War is dark end to end, so dark text is never correct in it, except on a
+   control that is told to stay white (the picked market chip). That makes a blanket remap safe here in a way it would
    not be in a theme that mixes light and dark regions.
 
    `!important` because these are utilities on the element itself, which
@@ -97,7 +97,7 @@ html[data-theme='war']
     .text-neutral-800,
     .text-slate-900,
     .text-gray-900
-  ) {
+  ):not([data-keep-white].bg-white) {
   color: rgb(var(--war-hud)) !important;
 }
 

@@ -23,7 +23,7 @@
  * @module components/app/profile/BadgeMuseum
  */
 
-import { useId, useState, type CSSProperties } from 'react';
+import { useId, useRef, useState, type CSSProperties } from 'react';
 import {
   Award,
   ChevronRight,
@@ -55,6 +55,7 @@ import { FanBadgeArt } from '@/components/app/fan-badge/FanBadgeArt';
 import { FanBadgeEntry } from '@/components/app/fan-badge/FanBadgeEntry';
 import { useMyFanBadge } from '@/hooks/use-fan-badge';
 import { useAppTheme } from '@/contexts/ThemeContext';
+import { useLateArrival } from '@/hooks/use-late-arrival';
 import { fanCountryName, isFanBadge, type FanBadge } from '@/lib/fan-badge';
 import '@/styles/badge-museum.css';
 
@@ -268,10 +269,13 @@ export function BadgeMuseumPanel({ address, className }: BadgeMuseumPanelProps) 
   const fanBadge = useShownFanBadge(address, data?.fanBadge);
   const colourful = useAppTheme().themeChoice === 'colourful';
 
-  if (!data || data.hidden) return null;
-  const earned = earnedByRarity(data.milestones);
-  const trophies = data.trophies ?? [];
-  if (!earned.length && !fanBadge && !trophies.length) return null;
+  const earned = earnedByRarity(data?.milestones ?? []);
+  const trophies = data?.trophies ?? [];
+  const shown = !!data && !data.hidden && (earned.length > 0 || !!fanBadge || trophies.length > 0);
+  const panelRef = useRef<HTMLElement>(null);
+  useLateArrival(panelRef, shown);
+
+  if (!shown) return null;
   const count = earned.length + trophies.length;
 
   const title = t('badgeMuseum.title', 'Badge Museum');
@@ -280,7 +284,7 @@ export function BadgeMuseumPanel({ address, className }: BadgeMuseumPanelProps) 
   // and the first four earned badges on the right.
   if (colourful) {
     return (
-      <section data-badge-museum-panel data-cf-museum aria-label={title} className={cn('mt-4', className)}>
+      <section ref={panelRef} data-badge-museum-panel data-cf-museum aria-label={title} className={cn('mt-4', className)}>
         <button
           type="button"
           data-badge-museum-open
@@ -312,7 +316,7 @@ export function BadgeMuseumPanel({ address, className }: BadgeMuseumPanelProps) 
   }
 
   return (
-    <section data-badge-museum-panel aria-label={title} className={cn('mt-4', className)}>
+    <section ref={panelRef} data-badge-museum-panel aria-label={title} className={cn('mt-4', className)}>
       <button
         type="button"
         data-badge-museum-open

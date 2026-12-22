@@ -66,6 +66,7 @@ import { HomeFeed } from '@/lib/home-feed-code';
 import { isPhoneWelcome, useWelcomeFocus, watchPhoneWelcome } from '@/hooks/use-welcome-focus';
 import { PhoneWelcomeShelf } from '@/lib/phone-welcome-code';
 import { FeedBodySkeleton } from '@/components/app/PageSkeletons';
+import { TabFeedSkeleton } from '@/components/app/feeds/FeedSkeletons';
 import { closeCommentsSplit } from '@/lib/comments-split';
 import { FeedSearchBar } from '@/components/app/navigation/FeedSearchBar';
 import { FeedSearchLens, useFeedSearchLens } from '@/components/app/navigation/FeedSearchLens';
@@ -1415,7 +1416,7 @@ export default function HomePage() {
         {shouldMountFeed('videos') && (
           <div className={isCollapsed ? 'pt-2' : undefined} style={{ display: deferredTab === 'videos' ? 'block' : 'none' }}>
             <CachedPageActiveContext.Provider value={pageActive && deferredTab === 'videos'}>
-            <Suspense fallback={<FeedBodySkeleton />}>
+            <Suspense fallback={<TabFeedSkeleton tab="videos" />}>
               <MemoVideosFeed topicsHost={activeTab === 'videos' ? topicsHost : null} showFilters={showVideosFilters} refreshKey={refreshKey} searchQuery={deferredTab === 'videos' ? searchQuery : ''} />
             </Suspense>
             </CachedPageActiveContext.Provider>
@@ -1440,7 +1441,7 @@ export default function HomePage() {
         {shouldMountFeed('images') && (
           <div className={isCollapsed && !(islandTopBar && isMobile) ? 'pt-2' : undefined} style={{ display: deferredTab === 'images' ? 'block' : 'none' }}>
             <CachedPageActiveContext.Provider value={pageActive && deferredTab === 'images'}>
-            <Suspense fallback={<FeedBodySkeleton />}>
+            <Suspense fallback={<TabFeedSkeleton tab="images" />}>
               <MemoImagesFeed
                 showCollage={showImagesCollage}
                 showFilters={showImagesFilters}
@@ -1457,7 +1458,7 @@ export default function HomePage() {
         {theme !== 'immersive' && shouldMountFeed('shorts') && (
           <div className={isCollapsed && !(islandTopBar && isMobile) ? 'pt-2' : undefined} style={{ display: deferredTab === 'shorts' ? 'block' : 'none' }}>
             <CachedPageActiveContext.Provider value={pageActive && deferredTab === 'shorts'}>
-            <Suspense fallback={<FeedBodySkeleton />}>
+            <Suspense fallback={<TabFeedSkeleton tab="shorts" />}>
               <MemoShortsFeed topicsHost={activeTab === 'shorts' ? topicsHost : null} showFilters={showShortsFilters} isRefreshing={isRefreshing} refreshKey={shortsRefreshKey} startShortId={startShortId} onStartShortConsumed={consumeStartShort} searchQuery={deferredTab === 'shorts' ? searchQuery : ''} />
             </Suspense>
             </CachedPageActiveContext.Provider>
@@ -1466,7 +1467,7 @@ export default function HomePage() {
         {shouldMountFeed('live') && (
           <div className={isCollapsed ? 'pt-2' : undefined} style={{ display: deferredTab === 'live' ? 'block' : 'none' }}>
             <CachedPageActiveContext.Provider value={pageActive && deferredTab === 'live'}>
-            <Suspense fallback={<FeedBodySkeleton />}>
+            <Suspense fallback={<TabFeedSkeleton tab="live" />}>
               <MemoLiveFeed isRefreshing={isRefreshing} showFilters={showLiveFilters} />
             </Suspense>
             </CachedPageActiveContext.Provider>
@@ -1475,7 +1476,7 @@ export default function HomePage() {
         {shouldMountFeed('music') && (
           <div className={isCollapsed ? 'pt-2' : undefined} style={{ display: deferredTab === 'music' ? 'block' : 'none' }}>
             <CachedPageActiveContext.Provider value={pageActive && deferredTab === 'music'}>
-            <Suspense fallback={<FeedBodySkeleton />}>
+            <Suspense fallback={<TabFeedSkeleton tab="music" />}>
               <MemoMusicFeed showFilters={showMusicFilters} refreshKey={refreshKey} searchQuery={deferredTab === 'music' ? searchQuery : ''} />
             </Suspense>
             </CachedPageActiveContext.Provider>

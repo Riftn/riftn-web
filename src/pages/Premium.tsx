@@ -163,7 +163,7 @@ export default function Premium() {
         </div>
         <h1 className="text-4xl sm:text-6xl font-bold tracking-tight leading-[1.05]">
           {t('premium.heroLineOne')}<br />
-          <span className="bg-gradient-to-r from-white via-white/80 to-white/40 bg-clip-text text-transparent">
+          <span className="bg-[linear-gradient(90deg,currentColor,color-mix(in_srgb,currentColor_40%,transparent))] bg-clip-text [-webkit-text-fill-color:transparent]">
             {t('premium.heroLineTwo')}
           </span>
         </h1>

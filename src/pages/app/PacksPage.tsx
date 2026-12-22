@@ -277,7 +277,7 @@ export default function PacksPage() {
       <section data-kit-section className="flex flex-col gap-2">
         <h2 className="text-sm font-medium text-white">{t('creatorPacks.popular')}</h2>
         {popular.isLoading ? (
-          <Loader2 className="w-4 h-4 animate-spin text-zinc-500" />
+          <div data-skeleton-group aria-hidden="true" className="h-[74px] animate-pulse rounded-xl bg-white/5" />
         ) : popular.data?.length ? (
           <div className="grid sm:grid-cols-2 gap-2">
             {popular.data.map((pack) => (

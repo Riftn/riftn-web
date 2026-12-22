@@ -32,7 +32,7 @@ import X from "@/components/ui/cut-icons/close";
 import { SuperPowerIcon } from '@/components/app/SuperPowerIcon';
 import { toast } from 'sonner';
 import { SEOHead } from '@/components/SEOHead';
-import { PageBody, PageIsland } from '@/components/app/page-kit/PageKit';
+import { PageBody, PageBusy, PageIsland } from '@/components/app/page-kit/PageKit';
 import { BadgeProgress } from '@/components/app/BadgeProgress';
 import { Button } from '@/components/ui/button';
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from '@/components/ui/drawer';
@@ -189,6 +189,7 @@ export default function SuperPowersPage() {
             clean ? 'px-1 py-2' : 'bg-zinc-950 p-4 sm:p-6',
           )}
         >
+          {powers.length === 0 && (loadingLadder || loadingStatus) && <PageBusy />}
           <SuperPowersOrbit
             powers={orbitPowers}
             selectedKey={selected?.power.key ?? null}
@@ -235,6 +236,9 @@ export default function SuperPowersPage() {
             }
           />
 
+          {!selected && (loadingLadder || loadingStatus) && (
+            <div data-skeleton-group aria-hidden="true" className="h-[161px] animate-pulse rounded-2xl bg-white/5 sm:h-[106px]" />
+          )}
           {selected && (() => {
             const { power, unlocked } = selected;
             const isTeamUp = power.key === 'team_up';
