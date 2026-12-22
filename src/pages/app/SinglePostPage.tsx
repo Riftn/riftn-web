@@ -1920,7 +1920,7 @@ function SinglePostPageContent({ inOverlay = false, overrideId, detailsOnly = fa
             portal, a transform animation, a body pointer-events fight and a
             second scroll container that everything else had to be re-wired to. */}
         {useStage ? renderStage() : isMobileView ? (
-          <div data-post-page data-glass-page ref={inOverlay ? undefined : postRootRef} className={cn('flex flex-col bg-black', videoChromeClearance)}>
+          <div data-post-page data-keep-bento data-glass-page ref={inOverlay ? undefined : postRootRef} className={cn('flex flex-col bg-black', videoChromeClearance)}>
             <div className="relative">
               {renderContent()}
             </div>
@@ -1929,7 +1929,7 @@ function SinglePostPageContent({ inOverlay = false, overrideId, detailsOnly = fa
           </div>
         ) : (
           /* Desktop: flush layout — top nav bar handles chrome, no floating back-button bento */
-          <div data-post-page data-watch-post={watchPost || undefined} ref={inOverlay ? undefined : postRootRef} className="flex flex-col">
+          <div data-post-page data-keep-bento data-watch-post={watchPost || undefined} ref={inOverlay ? undefined : postRootRef} className="flex flex-col">
             <div className={cn('px-2 sm:px-3', chromeClearance)}>
               <div className="w-full" data-immersive-watch={desktopWatch || undefined} data-scroller-post={sideComments || undefined}>
                 {/* One bento around the whole post — creator row included — with
@@ -2268,6 +2268,7 @@ function SinglePostPageContent({ inOverlay = false, overrideId, detailsOnly = fa
       <div
         ref={inOverlay ? undefined : postRootRef}
         data-post-page
+        data-keep-bento
         data-watch-post={watchLive || undefined}
         data-glass-page
         className={cn('flex flex-col', isLivePost && 'bg-black min-h-screen', isImmersiveImage && 'bg-black')}

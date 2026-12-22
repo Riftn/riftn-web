@@ -10341,6 +10341,17 @@
       },
       "micMusic": "Keep music and bass in my mic",
       "micMusicHint": "For playing or singing music near your mic. Use headphones, so viewers don't hear shared sound twice.",
+      "modes": {
+        "title": "Sound mode",
+        "titleHint": "Pick what you're doing and the levels are set for you.",
+        "talking": "Talking",
+        "gaming": "Gaming",
+        "music": "Music",
+        "talkingHint": "Your voice in front, everything else quiet.",
+        "gamingHint": "Game sound and your voice at full level.",
+        "musicHint": "Music starts lower and stays in the green. Want it louder? Drag the slider up."
+      },
+      "keptInGreen": "Kept in the green",
       "gateHint": "Silences your mic between words so keyboard clicks and fans stay off stream.",
       "hearShared": "Hear shared tab on this computer",
       "hearSharedLevelHint": "The game slider also changes how loud the tab is for you. Turn this off to silence it here while viewers still hear it.",

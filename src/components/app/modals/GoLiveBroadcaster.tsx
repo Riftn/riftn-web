@@ -71,6 +71,7 @@ import {
 } from '@/lib/studio/background';
 import { createGuestMixer } from '@/lib/livepeer/guest-mixer';
 import { createProgramOutput } from '@/lib/studio/program';
+import { MODE_LEVELS, channelCeiling, isSoundMode, type SoundMode } from '@/lib/studio/sound-modes';
 import { createAudioDesk, DESK_CHANNELS, type AudioDesk, type DeskChannel, type GateStrength } from '@/lib/studio/audio-desk';
 import {
   SCENES,
@@ -479,6 +480,7 @@ function loadDeskState(): DeskState {
     volume: { mic: 1, game: 1, clip: 1 },
     muted: { mic: false, game: false, clip: false },
     gate: 'off',
+    mode: null,
   };
   try {
     const raw = JSON.parse(window.localStorage.getItem(DESK_STORAGE_KEY) || 'null');
@@ -491,7 +493,7 @@ function loadDeskState(): DeskState {
     const gate: GateStrength = raw.gate === 'low' || raw.gate === 'high' ? raw.gate : 'off';
     // Mutes are not remembered: starting a stream muted by accident is worse
     // than re-muting a channel.
-    return { volume, muted: fallback.muted, gate };
+    return { volume, muted: fallback.muted, gate, mode: isSoundMode(raw.mode) ? raw.mode : null };
   } catch {
     return fallback;
   }
@@ -499,7 +501,7 @@ function loadDeskState(): DeskState {
 
 function saveDeskState(state: DeskState) {
   try {
-    window.localStorage.setItem(DESK_STORAGE_KEY, JSON.stringify({ volume: state.volume, gate: state.gate }));
+    window.localStorage.setItem(DESK_STORAGE_KEY, JSON.stringify({ volume: state.volume, gate: state.gate, mode: state.mode }));
   } catch {
     /* private mode: levels simply are not remembered */
   }
@@ -2407,6 +2409,26 @@ export function GoLiveBroadcaster({
     updateDesk((s) => ({ ...s, gate }));
   };
 
+  /** Talking, Gaming or Music: moves every slider to where the mode starts. */
+  const setSoundMode = (mode: SoundMode) => {
+    const levels = MODE_LEVELS[mode];
+    for (const c of DESK_CHANNELS) deskRef.current?.setVolume(c, levels[c]);
+    updateDesk((s) => ({ ...s, mode, volume: { ...levels } }));
+    // Music with nothing shared is played into the mic, where speech
+    // processing would strip it. Reopening the mic drops a voice effect, so a
+    // creator using one keeps the mic they have.
+    const musicMic = mode === 'music' && (micMusic || !systemAudioRef.current);
+    if (musicMic !== micMusic && effect === 'none') void changeMicMusic(musicMic);
+  };
+
+  // Music is held in the green until its slider goes past where it started.
+  useEffect(() => {
+    if (!desk) return;
+    for (const c of DESK_CHANNELS) {
+      desk.setCeiling(c, channelCeiling(deskState.mode, c, deskState.volume[c], micMusic));
+    }
+  }, [desk, micMusic, deskState.mode, deskState.volume]);
+
   // The noise gate would chop a song up between its notes.
   useEffect(() => {
     desk?.setGate(micMusic ? 'off' : deskState.gate);
@@ -3148,6 +3170,7 @@ export function GoLiveBroadcaster({
           <AudioPanel
             desk={desk}
             state={deskState}
+            onMode={setSoundMode}
             onVolume={setChannelVolume}
             onMute={setChannelMuted}
             onGate={setGate}

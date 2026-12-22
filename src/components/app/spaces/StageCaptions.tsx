@@ -160,7 +160,7 @@ export function StageCaptionsButton({ isSpeaker, spaceId, wallet, className, set
         {renderTrigger ? renderTrigger({ show, code: show && active ? active.code : null, label: t('stages.subtitles') }) : <Button
           size="lg"
           className={cn(
-            'relative rounded-xl w-12 h-12 shrink-0',
+            'relative rounded-[10px] w-11 h-11 p-0 shrink-0',
             show
               ? 'bg-white/20 hover:bg-white/30 text-white ring-2 ring-white/30'
               : 'bg-white/10 backdrop-blur-md border border-white/10 hover:bg-white/20 text-white',

@@ -9856,6 +9856,17 @@
       },
       "micMusic": "Muzîk û basê di mîkrofona min de biparêze",
       "micMusicHint": "Ji bo lêxistin an gotina stranan li nêzî mîkrofonê. Guhguhkan bi kar bîne da ku temaşevan dengê parvekirî du caran nebihîzin.",
+      "modes": {
+        "title": "Moda deng",
+        "titleHint": "Hilbijêre tu çi dikî û ast ji bo te tên danîn.",
+        "talking": "Axaftin",
+        "gaming": "Lîstik",
+        "music": "Muzîk",
+        "talkingHint": "Dengê te li pêş, her tiştê din nizm.",
+        "gamingHint": "Dengê lîstikê û dengê te di asta tam de.",
+        "musicHint": "Muzîk nizmtir dest pê dike û di kesk de dimîne. Bilindtir dixwazî? Şemitokê bilind bike."
+      },
+      "keptInGreen": "Di kesk de tê girtin",
       "gateHint": "Mîkrofona te di navbera peyvan de bêdeng dike da ku dengê klavyeyê û fanan nekeve weşanê.",
       "hearShared": "Dengê tabloya parvekirî li ser vê komputerê bibihîze",
       "hearSharedLevelHint": "Kontrola lîstikê dengê tabloyê ji bo te jî diguherîne. Vê bigire da ku li vir bêdeng bibe, lê temaşevan hîn jî bibihîzin.",

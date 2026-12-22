@@ -4,6 +4,7 @@ import { act, createElement } from 'react';
 import { createRoot } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { useTapGestures } from '@/hooks/use-tap-gestures';
+import { setDoubleTapReaction } from '@/lib/double-tap-reaction';
 import { TapReactionBurst } from '@/components/app/cards/TapReactionBurst';
 import {
   DOUBLE_TAP_LIKE_EVENT,
@@ -187,25 +188,34 @@ describe('the tap ladder', () => {
     act(() => void vi.advanceTimersByTime(80));
     tapAt(h);
 
-    expect(casts).toEqual([]);
-    expect(feedback.map((item) => item.reaction)).toEqual(['love']);
-    act(() => void vi.advanceTimersByTime(360));
+    // The heart button fills with the tap, not after a wait.
     expect(casts.map((c) => c.reaction)).toEqual(['love']);
-    act(() => void vi.advanceTimersByTime(500));
+    expect(feedback.map((item) => item.reaction)).toEqual(['love']);
+    act(() => void vi.advanceTimersByTime(860));
+    expect(casts).toHaveLength(1);
     expect(onSingleTap).not.toHaveBeenCalled();
   });
 
-  it('holds the like briefly so a third tap can replace it', () => {
-    const h = mountGesture({ postId: '7' });
-    tapAt(h);
-    act(() => void vi.advanceTimersByTime(80));
-    tapAt(h);
-    expect(casts).toHaveLength(0);
-    expect(feedback.map((item) => item.reaction)).toEqual(['love']);
-    act(() => void vi.advanceTimersByTime(359));
-    expect(casts).toHaveLength(0);
-    act(() => void vi.advanceTimersByTime(1));
-    expect(casts).toHaveLength(1);
+  it('holds a picked reaction briefly so a third tap can replace it', () => {
+    setDoubleTapReaction('hot');
+    try {
+      const h = mountGesture({ postId: '7' });
+      tapAt(h);
+      act(() => void vi.advanceTimersByTime(80));
+      tapAt(h);
+      expect(casts).toHaveLength(0);
+      expect(feedback.map((item) => item.reaction)).toEqual(['hot']);
+      act(() => void vi.advanceTimersByTime(359));
+      expect(casts).toHaveLength(0);
+      act(() => void vi.advanceTimersByTime(1));
+      expect(casts.map((c) => c.reaction)).toEqual(['hot']);
+
+      tapAt(h); tapAt(h); tapAt(h);
+      act(() => void vi.advanceTimersByTime(500));
+      expect(casts.map((c) => c.reaction)).toEqual(['hot', 'love']);
+    } finally {
+      setDoubleTapReaction('love');
+    }
   });
 
   it('casts only love on a third tap', () => {
@@ -247,7 +257,7 @@ describe('the tap ladder', () => {
     act(() => void vi.advanceTimersByTime(80));
     tapAt(h);
 
-    expect(casts).toEqual([]);
+    expect(casts).toHaveLength(1);
     expect(document.querySelector('[data-tap-reaction-burst="love"] .dehub-tap-reaction-main')).not.toBeNull();
 
     act(() => void vi.advanceTimersByTime(80));
@@ -317,7 +327,6 @@ describe('the tap ladder', () => {
 
     expect(onSingleTap).toHaveBeenCalledTimes(1);
     expect(onUndoSingleTap).toHaveBeenCalledTimes(1);
-    expect(casts).toEqual([]);
     act(() => void vi.advanceTimersByTime(360));
     expect(casts.map((c) => c.reaction)).toEqual(['love']);
   });
@@ -686,6 +695,7 @@ describe('central feed reaction area', () => {
   });
 
   it('drops a pending central reaction when a later outer tap opens the post', () => {
+    setDoubleTapReaction('hot');
     const onSingleTap = vi.fn();
     const h = mountGesture({ postId: '7', reactionArea: 'center', onSingleTap });
     tap(h); tap(h); tap(h, 30, 120);
@@ -693,6 +703,7 @@ describe('central feed reaction area', () => {
     act(() => void vi.advanceTimersByTime(1000));
     expect(onSingleTap).toHaveBeenCalledTimes(1);
     expect(casts).toEqual([]);
+    setDoubleTapReaction('love');
   });
 
   it('still rejects a scroll ending outside the center', () => {

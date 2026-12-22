@@ -33,6 +33,15 @@ import {
   type SourceSize,
 } from '@/lib/studio/sources';
 import { DESK_CHANNELS, MAX_VOLUME, type AudioDesk, type DeskChannel, type GateStrength } from '@/lib/studio/audio-desk';
+import {
+  AMBER_TOP_DB,
+  GREEN_TOP_DB,
+  SOUND_MODES,
+  keptInGreen,
+  meterPosition,
+  meterPositionOf,
+  type SoundMode,
+} from '@/lib/studio/sound-modes';
 import type { StudioSources } from './use-studio-sources';
 import type { BackgroundMode, BackgroundOptions } from '@/lib/studio/background';
 import { getNFTInfo } from '@/lib/api/dehub';
@@ -483,13 +492,20 @@ export function SourcesPanel({ sources, frameAspect, streamTokenId }: { sources:
 
 /* ───────────────────────── Audio ───────────────────────── */
 
+const GREEN_END = `${meterPosition(GREEN_TOP_DB) * 100}%`;
+const AMBER_END = `${meterPosition(AMBER_TOP_DB) * 100}%`;
+/** The colours sit still on the bar, so green only ever means quiet enough. */
+const METER_ZONES = `linear-gradient(90deg, #34d399 ${GREEN_END}, #fbbf24 ${GREEN_END} ${AMBER_END}, #ef4444 ${AMBER_END})`;
+
 function Meter({ desk, channel }: { desk: AudioDesk; channel: DeskChannel }) {
   const barRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     let raf = 0;
+    let shown = 0;
     const tick = () => {
-      const level = desk.level(channel);
-      if (barRef.current) barRef.current.style.width = `${Math.round(Math.min(1, level * 1.4) * 100)}%`;
+      // Up at once, down smoothly, so a short peak can be seen.
+      shown = Math.max(meterPositionOf(desk.level(channel)), shown - 0.02);
+      if (barRef.current) barRef.current.style.clipPath = `inset(0 ${((1 - shown) * 100).toFixed(1)}% 0 0 round 999px)`;
       raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
@@ -497,7 +513,7 @@ function Meter({ desk, channel }: { desk: AudioDesk; channel: DeskChannel }) {
   }, [desk, channel]);
   return (
     <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/10">
-      <div ref={barRef} className="h-full w-0 rounded-full bg-gradient-to-r from-emerald-400 via-amber-300 to-red-500" />
+      <div ref={barRef} className="h-full w-full" style={{ background: METER_ZONES, clipPath: 'inset(0 100% 0 0)' }} />
     </div>
   );
 }
@@ -527,11 +543,14 @@ export interface DeskState {
   volume: Record<DeskChannel, number>;
   muted: Record<DeskChannel, boolean>;
   gate: GateStrength;
+  /** The sound mode last picked, or null before the first pick. */
+  mode: SoundMode | null;
 }
 
 export function AudioPanel({
   desk,
   state,
+  onMode,
   onVolume,
   onMute,
   onGate,
@@ -544,6 +563,7 @@ export function AudioPanel({
 }: {
   desk: AudioDesk | null;
   state: DeskState;
+  onMode: (mode: SoundMode) => void;
   onVolume: (channel: DeskChannel, volume: number) => void;
   onMute: (channel: DeskChannel, muted: boolean) => void;
   onGate: (gate: GateStrength) => void;
@@ -557,13 +577,35 @@ export function AudioPanel({
 }) {
   const { t } = useTranslation();
   if (!desk) return <p className="text-sm text-white/60">{t('studioDeck.audio.unavailable')}</p>;
+  // In Music mode the shared sound is the music, so it comes first.
+  const music = state.mode === 'music';
+  const channels: readonly DeskChannel[] = music && desk.hasInput('game') ? ['game', 'mic', 'clip'] : DESK_CHANNELS;
+  const green = (channel: DeskChannel) => keptInGreen(state.mode, channel, state.volume[channel], micMusic);
   return (
     <div className="space-y-4">
+      <div className="space-y-2">
+        <div role="group" aria-label={t('studioDeck.audio.modes.title')} className="grid grid-cols-3 gap-2">
+          {SOUND_MODES.map((mode) => (
+            <button
+              key={mode}
+              type="button"
+              aria-pressed={state.mode === mode}
+              disabled={changingMic}
+              onClick={() => onMode(mode)}
+              className={cn(chip(state.mode === mode), 'min-h-11 min-w-0 truncate text-sm font-semibold')}
+            >
+              {t(`studioDeck.audio.modes.${mode}`)}
+            </button>
+          ))}
+        </div>
+        <p className="text-xs text-white/60">{t(`studioDeck.audio.modes.${state.mode ?? 'title'}Hint`)}</p>
+      </div>
       <Section title={t('studioDeck.audio.title')}>
         <div className="space-y-3">
-          {DESK_CHANNELS.map((channel) => {
+          {channels.map((channel) => {
             const present = desk.hasInput(channel);
             const muted = state.muted[channel];
+            const name = music && channel === 'game' ? t('studioDeck.audio.modes.music') : t(`studioDeck.audio.channels.${channel}`);
             return (
               <div key={channel} className={cn('space-y-1.5', !present && 'opacity-50')}>
                 <div className="flex items-center gap-2">
@@ -575,7 +617,7 @@ export function AudioPanel({
                   >
                     {muted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
                   </button>
-                  <span className="w-24 text-sm text-white">{t(`studioDeck.audio.channels.${channel}`)}</span>
+                  <span className="w-24 text-sm text-white">{name}</span>
                   <input
                     type="range"
                     min={0}
@@ -584,11 +626,14 @@ export function AudioPanel({
                     value={Math.round(state.volume[channel] * 100)}
                     onChange={(e) => onVolume(channel, Number(e.target.value) / 100)}
                     className="flex-1 accent-white"
-                    aria-label={t(`studioDeck.audio.channels.${channel}`)}
+                    aria-label={name}
                   />
                   <span className="w-10 text-right text-xs tabular-nums text-white/60">{Math.round(state.volume[channel] * 100)}%</span>
                 </div>
                 <Meter desk={desk} channel={channel} />
+                {present && green(channel) && (
+                  <p className="text-xs text-white/60">{t('studioDeck.audio.keptInGreen')}</p>
+                )}
                 {!present && <p className="text-[11px] text-white/40">{t(`studioDeck.audio.absent.${channel}`)}</p>}
                 {present && channel === 'game' && !sharedTabPlaysHere && (
                   <p className="text-[11px] text-white/50">{t('studioDeck.audio.gameViewersOnly')}</p>

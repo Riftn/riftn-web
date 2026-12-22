@@ -10347,6 +10347,17 @@
       },
       "micMusic": "Garder la musique et les basses dans mon micro",
       "micMusicHint": "Pour jouer ou chanter près de votre micro. Utilisez un casque pour que les spectateurs n’entendent pas deux fois le son partagé.",
+      "modes": {
+        "title": "Mode sonore",
+        "titleHint": "Choisissez ce que vous faites et les niveaux se règlent tout seuls.",
+        "talking": "Discussion",
+        "gaming": "Jeu",
+        "music": "Musique",
+        "talkingHint": "Votre voix devant, tout le reste en retrait.",
+        "gamingHint": "Le son du jeu et votre voix à plein niveau.",
+        "musicHint": "La musique démarre plus bas et reste dans le vert. Plus fort ? Montez le curseur."
+      },
+      "keptInGreen": "Reste dans le vert",
       "gateHint": "Coupe votre micro entre les mots pour que le clavier et les ventilateurs restent hors du live.",
       "hearShared": "Entendre l'onglet partagé sur cet ordinateur",
       "hearSharedLevelHint": "Le curseur du jeu change aussi le volume de l’onglet pour vous. Désactivez cette option pour le couper ici tout en le laissant audible pour les spectateurs.",

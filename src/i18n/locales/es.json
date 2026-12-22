@@ -10343,6 +10343,17 @@
       },
       "micMusic": "Mantener la música y los graves en mi micro",
       "micMusicHint": "Para tocar o cantar cerca del micro. Usa auriculares para que tus espectadores no oigan dos veces el sonido compartido.",
+      "modes": {
+        "title": "Modo de sonido",
+        "titleHint": "Elige qué vas a hacer y los niveles se ajustan solos.",
+        "talking": "Charla",
+        "gaming": "Juego",
+        "music": "Música",
+        "talkingHint": "Tu voz delante y todo lo demás bajito.",
+        "gamingHint": "El sonido del juego y tu voz al máximo nivel.",
+        "musicHint": "La música empieza más baja y se queda en verde. ¿La quieres más alta? Sube el control."
+      },
+      "keptInGreen": "Se mantiene en verde",
       "gateHint": "Silencia tu micro entre palabras para que el teclado y los ventiladores no se oigan.",
       "hearShared": "Escuchar la pestaña compartida en este ordenador",
       "hearSharedLevelHint": "El control del juego también cambia el volumen de la pestaña para ti. Desactívalo para silenciarla aquí mientras tus espectadores siguen oyéndola.",
