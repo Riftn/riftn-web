@@ -122,15 +122,15 @@ export function CharacterCreateModal({ open, onOpenChange, editing }: Props) {
         </DialogHeader>
         <div className="space-y-4">
           <div>
-            <label className="text-xs text-zinc-400 mb-1 block">{_copy("copy.dcd1d5223f73", { defaultValue: "Name" })}</label>
+            <label className="text-[13px] text-zinc-300 mb-1 block">{_copy("copy.dcd1d5223f73", { defaultValue: "Name" })}</label>
             <Input value={name} onChange={(e) => setName(e.target.value)} placeholder={_copy("copy.ec653e8e8748", { defaultValue: "Nova" })} />
             {slugPreview && (
-              <p className="text-[11px] text-zinc-500 mt-1">{_copy("copy.4063f4cd2b3c", { defaultValue: "Reference in prompts as " })}<span className="text-white">@{slugPreview}</span>
+              <p className="text-[12px] text-zinc-400 mt-1">{_copy("copy.4063f4cd2b3c", { defaultValue: "Reference in prompts as " })}<span className="text-white">@{slugPreview}</span>
               </p>
             )}
           </div>
           <div>
-            <label className="text-xs text-zinc-400 mb-1 block">{_copy("copy.6a5f3874d8ec", { defaultValue: "Description / persona" })}</label>
+            <label className="text-[13px] text-zinc-300 mb-1 block">{_copy("copy.6a5f3874d8ec", { defaultValue: "Description / persona" })}</label>
             <Textarea
               value={description}
               onChange={(e) => setDescription(e.target.value)}
@@ -138,20 +138,22 @@ export function CharacterCreateModal({ open, onOpenChange, editing }: Props) {
               placeholder={_copy("copy.4437ae0544b7", { defaultValue: "28yo, silver hair, leather jacket, cinematic noir lighting" })}
               className="resize-none"
             />
-            <p className="text-[11px] text-zinc-500 mt-1">{_copy("copy.78c705bd9058", { defaultValue: "Prepended to every prompt that references this character." })}</p>
+            <p className="text-[12px] text-zinc-400 mt-1">{_copy("copy.78c705bd9058", { defaultValue: "Prepended to every prompt that references this character." })}</p>
           </div>
           <div>
-            <label className="text-xs text-zinc-400 mb-2 block">{_copy("copy.8d840c4d4dc7", { defaultValue: "Reference images (" })}{refs.length}/{MAX_REFS}{_copy("copy.37e140ad64ef", { defaultValue: ") — first one is the video starting frame" })}</label>
+            <label className="text-[13px] text-zinc-300 mb-2 block">{_copy("copy.8d840c4d4dc7", { defaultValue: "Reference images (" })}{refs.length}/{MAX_REFS}{_copy("copy.37e140ad64ef", { defaultValue: ") — first one is the video starting frame" })}</label>
             <div className="flex flex-wrap gap-2 mb-2">
               {refs.map((url) => (
-                <div key={url} className="relative w-20 h-20 rounded-xl overflow-hidden border border-white/10 group">
+                <div key={url} className="relative w-24 h-24 rounded-xl overflow-hidden border border-white/10 group">
                   <img src={url} alt="" className="w-full h-full object-cover" />
                   <button
                     type="button"
                     onClick={() => setPrimaryUrl(url)}
-                    className={`absolute bottom-0.5 left-0.5 w-5 h-5 rounded-full flex items-center justify-center transition-colors ${
-                      primaryUrl === url ? 'bg-white text-black' : 'bg-black/70 text-white opacity-0 group-hover:opacity-100'
+                    className={`absolute bottom-1 left-1 w-7 h-7 rounded-lg flex items-center justify-center transition-colors ${
+                      primaryUrl === url ? 'bg-white text-black' : 'bg-black/70 text-white'
                     }`}
+                    aria-pressed={primaryUrl === url}
+                    aria-label={_copy("copy.f3268949fdec", { defaultValue: "Set as primary" })}
                     title={_copy("copy.f3268949fdec", { defaultValue: "Set as primary" })}
                   >
                     <Star className="w-3 h-3" fill={primaryUrl === url ? 'currentColor' : 'none'} />
@@ -159,14 +161,14 @@ export function CharacterCreateModal({ open, onOpenChange, editing }: Props) {
                   <button
                     type="button"
                     onClick={() => removeRef(url)}
-                    className="absolute top-0.5 right-0.5 w-5 h-5 rounded-full bg-black/80 flex items-center justify-center"
+                    className="absolute top-1 right-1 w-7 h-7 rounded-lg bg-black/80 flex items-center justify-center"
                   >
                     <X className="w-3 h-3 text-white" />
                   </button>
                 </div>
               ))}
               {refs.length < MAX_REFS && (
-                <label className="w-20 h-20 rounded-xl border border-dashed border-white/15 flex items-center justify-center cursor-pointer hover:border-white/30 transition-colors">
+                <label className="w-24 h-24 rounded-xl border border-dashed border-white/15 flex items-center justify-center cursor-pointer hover:border-white/30 transition-colors">
                   {uploading ? <Loader2 className="w-4 h-4 animate-spin text-white" /> : <Plus className="w-5 h-5 text-zinc-500" />}
                   <input
                     type="file"
@@ -179,10 +181,10 @@ export function CharacterCreateModal({ open, onOpenChange, editing }: Props) {
                 </label>
               )}
             </div>
-            <p className="text-[11px] text-zinc-500">{_copy("copy.a428fbbe6ad2", { defaultValue: "Upload 1–6 clear photos: front view, side view, different expressions. More angles = better consistency." })}</p>
+            <p className="text-[12px] text-zinc-400">{_copy("copy.a428fbbe6ad2", { defaultValue: "Upload 1–6 clear photos: front view, side view, different expressions. More angles = better consistency." })}</p>
           </div>
           <div>
-            <label className="text-xs text-zinc-400 mb-1 block">{_copy("copy.7448611d5f93", { defaultValue: "Visibility" })}</label>
+            <label className="text-[13px] text-zinc-300 mb-1 block">{_copy("copy.7448611d5f93", { defaultValue: "Visibility" })}</label>
             <div className="flex gap-2">
               {(['private', 'public'] as const).map((v) => (
                 <button
@@ -197,7 +199,7 @@ export function CharacterCreateModal({ open, onOpenChange, editing }: Props) {
                 </button>
               ))}
             </div>
-            <p className="text-[11px] text-zinc-500 mt-1">
+            <p className="text-[12px] text-zinc-400 mt-1">
               {visibility === 'public'
                 ? 'Anyone can reference this character with @' + (slugPreview || _copy("copy.cd03861f0ff8", { defaultValue: "slug" }))
                 : _copy("copy.f9e5b8d2da95", { defaultValue: "Only you can reference this character." })}

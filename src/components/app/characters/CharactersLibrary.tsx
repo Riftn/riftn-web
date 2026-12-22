@@ -1,7 +1,6 @@
-import { useTranslation as _useCopy } from 'react-i18next';
+import { useTranslation, useTranslation as _useCopy } from 'react-i18next';
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
 import { useMemo, useState } from 'react';
-import Users from "@/components/ui/cut-icons/communities";
 import Trash2 from "@/components/ui/cut-icons/delete";
 import Pencil from "@/components/ui/cut-icons/edit";
 import Copy from "@/components/ui/cut-icons/copy";
@@ -11,7 +10,9 @@ import Search from "@/components/ui/cut-icons/search";
 import Plus from "@/components/ui/cut-icons/add";
 
 import { Input } from '@/components/ui/input';
-import { LiquidGlassBubble2 } from '@/components/ui/liquid-glass-bubble-2';
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
+import { GlowTabs } from '@/components/app/page-kit/GlowTabs';
+import { KitButton } from '@/components/app/page-kit/PageKit';
 import { useAuth } from '@/contexts/AuthContext';
 import { toast } from 'sonner';
 import { useUserCharacters, useDeleteCharacter, type UserCharacter } from '@/hooks/use-user-characters';
@@ -20,15 +21,20 @@ import { AppState } from '@/components/app/AppState';
 
 type Filter = 'mine' | 'public';
 
-export function CharactersLibrary() {
+const mediaButton = 'flex h-9 w-9 items-center justify-center rounded-[10px] bg-black/60 text-white active:scale-[0.97]';
+
+/** `onUse` puts a character into the Creator page's composer. */
+export function CharactersLibrary({ onUse }: { onUse?: (character: UserCharacter) => void }) {
+  const { t } = useTranslation();
   const { t: _copy } = _useCopy();
-  const { walletAddress } = useAuth();
+  const { walletAddress, openLoginModal } = useAuth();
   const { data: characters = [], isLoading } = useUserCharacters();
   const del = useDeleteCharacter();
   const [query, setQuery] = useSurfaceDraft("components/app/characters/CharactersLibrary.tsx:query", '');
   const [filter, setFilter] = useState<Filter>('mine');
   const [createOpen, setCreateOpen] = useState(false);
   const [editing, setEditing] = useState<UserCharacter | null>(null);
+  const [deleting, setDeleting] = useState<UserCharacter | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
   const wallet = walletAddress?.toLowerCase();
@@ -58,7 +64,6 @@ export function CharactersLibrary() {
   };
 
   const handleDelete = async (c: UserCharacter) => {
-    if (!confirm(_copy("copy.1c00ceb37991", { defaultValue: "Delete character \"{{value1}}\"?", value1: c.name }))) return;
     try {
       await del.mutateAsync(c.id);
       toast.success(_copy("copy.05ac5243905f", { defaultValue: "Character deleted" }));
@@ -67,55 +72,46 @@ export function CharactersLibrary() {
     }
   };
 
+  const create = () => {
+    if (!walletAddress) { openLoginModal(); return; }
+    setEditing(null);
+    setCreateOpen(true);
+  };
+
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between gap-3 flex-wrap">
-        <div>
-          <h2 className="text-lg font-semibold text-white flex items-center gap-2">
-            <Users className="w-4 h-4" />{_copy("copy.d53c62edb14a", { defaultValue: " Characters" })}</h2>
-          <p className="text-xs text-zinc-500">{_copy("copy.79cdf0fb778e", { defaultValue: "Save people, mascots, or styles with reference photos. Use them in any image or video prompt with" })}{' '}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="min-w-0">
+          <h2 data-cr-heading>{t('creator.toolCharacters')}</h2>
+          <p className="mt-1 text-[13px] text-white/70">{_copy("copy.79cdf0fb778e", { defaultValue: "Save people, mascots, or styles with reference photos. Use them in any image or video prompt with" })}{' '}
             <span className="text-white">{_copy("copy.ef32a73d0f93", { defaultValue: "@name" })}</span>.
           </p>
         </div>
-        <LiquidGlassBubble2
-          onClick={() => { setEditing(null); setCreateOpen(true); }}
-          disabled={!walletAddress}
-          label={_copy("copy.4708d98a07eb", { defaultValue: "New character" })}
-          icon={<Plus className="w-4 h-4" />}
-          width="170px"
-        />
+        <KitButton onClick={create}><Plus className="h-4 w-4" />{_copy("copy.4708d98a07eb", { defaultValue: "New character" })}</KitButton>
       </div>
 
-      <div className="flex flex-col sm:flex-row gap-2">
-        <div className="relative flex-1">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-500" />
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+        <GlowTabs value={filter} onChange={setFilter} tabs={[
+          { id: 'mine', label: _copy("copy.5688d8c6e5d9", { defaultValue: "My characters" }) },
+          { id: 'public', label: _copy("copy.591935b15b1c", { defaultValue: "Public" }) },
+        ]} />
+        <div className="relative sm:ms-auto sm:w-72">
+          <Search className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-white/60" />
           <Input
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder={_copy("copy.ca569b663bd7", { defaultValue: "Search characters…" })}
-            className="pl-9 bg-white/5 border-white/10"
+            aria-label={_copy("copy.ca569b663bd7", { defaultValue: "Search characters…" })}
+            className="rounded-[10px] border-white/10 bg-white/5 ps-9"
           />
-        </div>
-        <div className="flex gap-1.5">
-          {(['mine', 'public'] as const).map((f) => (
-            <button
-              key={f}
-              onClick={() => setFilter(f)}
-              className={`px-3 py-2 rounded-lg text-xs capitalize border transition-colors ${
-                filter === f ? 'bg-white/15 border-white/30 text-white' : 'bg-white/5 border-white/10 text-zinc-400'
-              }`}
-            >
-              {f === 'mine' ? _copy("copy.5688d8c6e5d9", { defaultValue: "My characters" }) : _copy("copy.591935b15b1c", { defaultValue: "Public" })}
-            </button>
-          ))}
         </div>
       </div>
 
       {isLoading ? (
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
           {[0, 1, 2, 3].map((i) => (
-            <div key={i} className="aspect-[3/4] rounded-2xl theme-skeleton border border-white/5 animate-pulse" />
+            <div key={i} className="aspect-[3/4] rounded-xl theme-skeleton" />
           ))}
         </div>
       ) : filtered.length === 0 ? (
@@ -127,7 +123,7 @@ export function CharactersLibrary() {
           description={query ? _copy("copy.aae7b50a919a", { defaultValue: "Try a different name or description." }) : filter === 'mine' ? _copy("copy.d9a8544a6162", { defaultValue: "Create a character to get started." }) : undefined}
           kind={query ? 'search-empty' : 'empty'}
           size="section"
-          primaryAction={filter === 'mine' && !query ? { label: _copy("copy.4708d98a07eb", { defaultValue: "New character" }), onClick: () => setCreateOpen(true) } : undefined}
+          primaryAction={filter === 'mine' && !query ? { label: _copy("copy.4708d98a07eb", { defaultValue: "New character" }), onClick: create } : undefined}
         />
       ) : (
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
@@ -135,56 +131,48 @@ export function CharactersLibrary() {
             const isOwner = wallet && c.creator_wallet_address.toLowerCase() === wallet;
             const cover = c.primary_image_url || c.reference_image_urls[0];
             return (
-              <div
-                key={c.id}
-                data-media-scrim
-                className="group relative aspect-[3/4] rounded-2xl overflow-hidden border border-white/10 bg-black/60 backdrop-blur-[24px]"
-              >
-                {cover ? (
-                  <img src={cover} alt={c.name} className="absolute inset-0 w-full h-full object-cover" />
-                ) : (
-                  <div className="absolute inset-0 bg-zinc-800" />
-                )}
-                <div className="absolute inset-0 bg-gradient-to-t from-black via-black/30 to-transparent" />
-                <div className="absolute bottom-0 left-0 right-0 p-3 space-y-1.5">
-                  <div className="text-white font-semibold text-sm truncate">{c.name}</div>
-                  <button
-                    onClick={() => copyMention(c.slug, c.id)}
-                    className="text-[11px] text-zinc-300 hover:text-white flex items-center gap-1 truncate"
-                  >
-                    {copiedId === c.id ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
-                    @{c.slug}
-                  </button>
-                  {c.description && (
-                    <p className="text-[11px] text-zinc-400 line-clamp-2">{c.description}</p>
+              <article key={c.id} className="min-w-0">
+                <div data-on-media className="relative aspect-[3/4] overflow-hidden rounded-xl bg-white/5">
+                  {cover && <img src={cover} alt={c.name} loading="lazy" decoding="async" className="h-full w-full object-cover" />}
+                  {c.visibility === 'public' && (
+                    <span data-keep-dark className="absolute start-2 top-2 rounded-lg bg-black/60 px-2 py-1 text-[11px] font-semibold leading-none text-white">{_copy("copy.591935b15b1c", { defaultValue: "Public" })}</span>
                   )}
-                </div>
-                <div className="absolute top-2 right-2 flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
                   {isOwner && (
-                    <>
-                      <button
-                        onClick={() => { setEditing(c); setCreateOpen(true); }}
-                        className="w-7 h-7 rounded-lg bg-black/70 backdrop-blur-md border border-white/10 flex items-center justify-center text-white hover:bg-black/90"
-                      >
-                        <Pencil className="w-3.5 h-3.5" />
+                    // Always shown: phones have no hover to reveal them with.
+                    <div className="absolute end-2 top-2 flex gap-2">
+                      <button type="button" aria-label={t('common.edit')} title={t('common.edit')} onClick={() => { setEditing(c); setCreateOpen(true); }} className={mediaButton}>
+                        <Pencil className="h-4 w-4" />
                       </button>
-                      <button
-                        onClick={() => handleDelete(c)}
-                        className="w-7 h-7 rounded-lg bg-black/70 backdrop-blur-md border border-white/10 flex items-center justify-center text-white hover:bg-red-500/40"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
+                      <button type="button" aria-label={t('common.delete')} title={t('common.delete')} onClick={() => setDeleting(c)} className={mediaButton}>
+                        <Trash2 className="h-4 w-4" />
                       </button>
-                    </>
+                    </div>
                   )}
                 </div>
-                {c.visibility === 'public' && (
-                  <div className="absolute top-2 left-2 px-1.5 py-0.5 rounded-md bg-white/15 backdrop-blur-md border border-white/20 text-[10px] text-white">{_copy("copy.591935b15b1c", { defaultValue: "Public" })}</div>
-                )}
-              </div>
+                <h3 className="mt-2 truncate text-[14px] font-semibold text-white">{c.name}</h3>
+                <button type="button" onClick={() => copyMention(c.slug, c.id)} className="flex min-h-8 max-w-full items-center gap-1.5 text-[13px] text-white/70">
+                  {copiedId === c.id ? <Check className="h-3.5 w-3.5 shrink-0" /> : <Copy className="h-3.5 w-3.5 shrink-0" />}
+                  <span className="truncate">@{c.slug}</span>
+                </button>
+                {c.description && <p className="line-clamp-2 text-[13px] leading-snug text-white/70">{c.description}</p>}
+                {onUse && <div className="mt-2 grid"><KitButton variant="quiet" onClick={() => onUse(c)}>{t('skills.use')}</KitButton></div>}
+              </article>
             );
           })}
         </div>
       )}
+
+      <AlertDialog open={!!deleting} onOpenChange={(open) => { if (!open) setDeleting(null); }}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>{_copy("copy.1c00ceb37991", { defaultValue: "Delete character \"{{value1}}\"?", value1: deleting?.name ?? '' })}</AlertDialogTitle>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>{t('common.cancel')}</AlertDialogCancel>
+            <AlertDialogAction onClick={() => { if (deleting) void handleDelete(deleting); }}>{t('common.delete')}</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
 
       <CharacterCreateModal open={createOpen} onOpenChange={setCreateOpen} editing={editing} />
     </div>

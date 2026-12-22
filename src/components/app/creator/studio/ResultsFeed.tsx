@@ -133,8 +133,8 @@ export const ResultsFeed = memo(function ResultsFeed({ wallet, onAnimate, onMode
   return (
     <section className="w-full">
       <MeshThumbnailQueue jobs={jobs} wallet={wallet} />
-      <div className="mb-3 flex items-baseline justify-between gap-3 px-0.5">
-        <h2 className="text-[11px] font-semibold uppercase tracking-[0.16em] text-white/45">
+      <div className="mb-3 flex min-h-8 items-center justify-between gap-3">
+        <h2 data-cr-heading>
           {t('creator.yourGenerations')}
         </h2>
         {finishedCount > 0 && (
@@ -146,7 +146,7 @@ export const ResultsFeed = memo(function ResultsFeed({ wallet, onAnimate, onMode
               const ok = window.confirm(t('creator.clearLibraryConfirm', { count: finishedCount }));
               if (ok) clearFinished();
             }}
-            className="rounded-full px-2 py-0.5 text-[11px] font-medium text-white/50 transition hover:bg-white/10 hover:text-white"
+            className="min-h-8 rounded-lg px-2 text-[13px] font-medium text-white/70 transition hover:bg-white/10 hover:text-white"
           >
             {t('creator.clearLibrary')}
           </button>
@@ -168,17 +168,17 @@ export const ResultsFeed = memo(function ResultsFeed({ wallet, onAnimate, onMode
 
       {jobs.length === 0 && selectedFolderId && allJobs.length > 0 ? (
         <div className="rounded-2xl border border-dashed border-white/12 px-6 py-10 text-center">
-          <Clapperboard className="mx-auto h-6 w-6 text-white/25" />
+          <Clapperboard className="mx-auto h-6 w-6 text-white/60" />
           <p className="mt-3 text-sm font-medium text-white/70">{t('creatorFlow.foldersNoItems')}</p>
-          <p className="mx-auto mt-1 max-w-sm text-[13px] leading-relaxed text-white/40">
+          <p className="mx-auto mt-1 max-w-sm text-[13px] leading-relaxed text-white/65">
             {t('creatorFlow.foldersNoItemsHint')}
           </p>
         </div>
       ) : jobs.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-white/12 px-6 py-10 text-center">
-          <Clapperboard className="mx-auto h-6 w-6 text-white/25" />
+          <Clapperboard className="mx-auto h-6 w-6 text-white/60" />
           <p className="mt-3 text-sm font-medium text-white/70">{t('creator.nothingGeneratedYet')}</p>
-          <p className="mx-auto mt-1 max-w-sm text-[13px] leading-relaxed text-white/40">
+          <p className="mx-auto mt-1 max-w-sm text-[13px] leading-relaxed text-white/65">
             {t('creator.nothingGeneratedHint')}
           </p>
         </div>

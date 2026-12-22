@@ -93,10 +93,7 @@ function VendorLogo({ vendor }: { vendor: string }) {
   const meta = vendorMeta[vendor];
   return (
     <span
-      className="flex h-5 w-5 shrink-0 items-center justify-center rounded-md border border-white/10 bg-white/95 p-0.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.55)]"
-      style={{
-        boxShadow: `inset 0 1px 0 rgba(255,255,255,0.55), 0 0 10px ${meta?.color ?? '#ffffff'}66`,
-      }}
+      className="flex h-5 w-5 shrink-0 items-center justify-center rounded-md border border-white/10 bg-white/95 p-0.5"
     >
       {meta ? (
         <img
@@ -123,19 +120,17 @@ const KIND_KEYS: Record<string, string> = {
 
 function Chip({ model }: { model: ModelChip }) {
   const { t } = useTranslation();
-  const meta = vendorMeta[model.vendor] ?? { color: '#ffffff' };
-  const glow = `${meta.color}40`; // ~25% opacity glow
   return (
     <div
-      className="flex shrink-0 items-center gap-2 rounded-xl border border-white/10 bg-black/60 px-3 py-2 backdrop-blur-[24px]"
-      style={{ boxShadow: `inset 0 1px 0 rgba(255,255,255,0.06), 0 0 24px ${glow}` }}
+      data-cr-box
+      className="flex shrink-0 items-center gap-2 rounded-[10px] border border-white/10 bg-white/[0.06] px-3 py-2"
     >
       <VendorLogo vendor={model.vendor} />
       <div className="flex flex-col leading-none">
-        <span className="text-[11px] font-bold uppercase tracking-tight text-white">
+        <span className="text-[13px] font-semibold text-white">
           {model.name}
         </span>
-        <span className="mt-0.5 text-[9px] font-medium uppercase tracking-wider text-white/40">
+        <span className="mt-1 text-[12px] text-white/65">
           {model.vendor} · {t(KIND_KEYS[model.kind])}
         </span>
       </div>
@@ -149,7 +144,7 @@ export function ModelMarquee() {
   return (
     <div
       className={cn(
-        'relative overflow-hidden rounded-2xl border border-white/10 bg-black/40 py-3 backdrop-blur-[24px]',
+        'relative overflow-hidden py-1',
       )}
       style={{
         WebkitMaskImage:
@@ -158,7 +153,7 @@ export function ModelMarquee() {
           'linear-gradient(to right, transparent, black 6%, black 94%, transparent)',
       }}
     >
-      <div className="flex items-center gap-2 whitespace-nowrap animate-[model-marquee_60s_linear_infinite]">
+      <div className="flex items-center gap-2 whitespace-nowrap animate-[model-marquee_90s_linear_infinite] motion-reduce:animate-none">
         {doubled.map((m, i) => (
           <Chip key={`${m.name}-${i}`} model={m} />
         ))}

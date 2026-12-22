@@ -49,12 +49,12 @@ export function FolderBar() {
       <button
         type="button"
         onClick={() => selectFolder(null)}
-        className={cn('h-7 rounded-full border px-3 text-[11px] font-medium transition', selected === null ? 'border-white/40 bg-white/20 text-white' : 'border-white/10 bg-white/5 text-white/60 hover:border-white/25 hover:text-white')}
+        className={cn('h-8 rounded-lg border px-3 text-[13px] font-medium transition', selected === null ? 'border-white/40 bg-white/20 text-white' : 'border-white/10 bg-white/5 text-white/60 hover:border-white/25 hover:text-white')}
       >
         {t('creatorFlow.foldersAll')}
       </button>
       {folders.map((f) => (
-        <div key={f.id} className={cn('group flex h-7 items-center rounded-full border transition', selected === f.id ? 'border-white/40 bg-white/20 text-white' : 'border-white/10 bg-white/5 text-white/60 hover:border-white/25 hover:text-white')}>
+        <div key={f.id} className={cn('group flex h-8 items-center rounded-lg border transition', selected === f.id ? 'border-white/40 bg-white/20 text-white' : 'border-white/10 bg-white/5 text-white/60 hover:border-white/25 hover:text-white')}>
           {renaming === f.id ? (
             <input
               autoFocus
@@ -65,18 +65,18 @@ export function FolderBar() {
                 if (e.key === 'Enter') commitRename();
                 if (e.key === 'Escape') setRenaming(null);
               }}
-              className="w-28 bg-transparent px-3 text-[11px] text-white outline-none"
+              className="w-28 bg-transparent px-3 text-[13px] text-white outline-none"
             />
           ) : (
-            <button type="button" onClick={() => selectFolder(f.id)} className="flex items-center gap-1.5 pl-3 pr-1 text-[11px] font-medium">
+            <button type="button" onClick={() => selectFolder(f.id)} className="flex items-center gap-1.5 pl-3 pr-1 text-[13px] font-medium">
               <FolderIcon size={11} />
               {f.name}
-              <span className="text-[10px] tabular-nums opacity-60">{countFor(f.id)}</span>
+              <span className="text-[12px] tabular-nums opacity-60">{countFor(f.id)}</span>
             </button>
           )}
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <button type="button" aria-label={t('creatorFlow.flowOptions')} className="mr-1 flex h-5 w-5 items-center justify-center rounded-md opacity-0 transition hover:bg-white/10 group-hover:opacity-100 data-[state=open]:opacity-100">
+              <button type="button" aria-label={t('creatorFlow.flowOptions')} className="mr-1 flex h-5 w-5 items-center justify-center rounded-md transition hover:bg-white/10">
                 <MoreHorizontal size={12} />
               </button>
             </DropdownMenuTrigger>
@@ -93,7 +93,7 @@ export function FolderBar() {
         onClick={() => void create()}
         title={t('creatorFlow.foldersNew')}
         aria-label={t('creatorFlow.foldersNew')}
-        className="flex h-7 w-7 items-center justify-center rounded-lg border border-white/10 bg-white/5 text-white/60 transition hover:border-white/25 hover:text-white"
+        className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/10 bg-white/5 text-white/60 transition hover:border-white/25 hover:text-white"
       >
         <FolderPlus size={13} />
       </button>

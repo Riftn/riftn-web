@@ -216,7 +216,6 @@ const TAB_KEYS: Record<string, string> = {
   messages: 'settings.messages',
   assets: 'settings.assets',
   skills: 'settings.skills',
-  characters: 'settings.characters',
   support: 'settings.support',
 };
 
@@ -307,13 +306,11 @@ const tabs = [
   { icon: Wallet, value: 'assets', label: "settings.assets" },
   { icon: Share2, value: 'multipost', label: "multiPost.tab" },
   { icon: Sparkles, value: 'skills', get label() { return _translateCopy("copy.626facc50d5a", { defaultValue: "settings.skills" }); } },
-  { icon: Users, value: 'characters', get label() { return _translateCopy("copy.0b202be8ae82", { defaultValue: "settings.characters" }); } },
   { icon: LifeBuoy, value: 'support', label: "settings.support" },
 ];
 
 import { SkillsLibrary } from '@/components/app/skills/SkillsLibrary';
 import { MultiPostSettings } from '@/components/app/settings/MultiPostSettings';
-import { CharactersLibrary } from '@/components/app/characters/CharactersLibrary';
 
 import { SEOHead } from '@/components/SEOHead';
 import {
@@ -371,6 +368,14 @@ export default function SettingsPage({ initialTab }: { initialTab?: string } = {
   const immersiveSettings = useImmersivePage() && !initialTab;
   const settingsLocation = useLocation();
   const goToSettings = useNavigate();
+  // Characters moved to the Creator page; old links still land on them.
+  useEffect(() => {
+    if (initialTab) return;
+    const params = new URLSearchParams(settingsLocation.search);
+    if (/^(\/app)?\/settings\/?$/.test(settingsLocation.pathname) && (params.get('tab') === 'characters' || params.get('highlight') === 'characters')) {
+      goToSettings('/creator?tab=characters', { replace: true });
+    }
+  }, [initialTab, goToSettings, settingsLocation.pathname, settingsLocation.search]);
   const selectCategory = useCallback((value: string, anchor?: string) => {
     setActiveTab(value);
     if (!immersiveSettings) return;
@@ -665,7 +670,6 @@ export default function SettingsPage({ initialTab }: { initialTab?: string } = {
         {activeTab === 'assets' && <AssetsSettings />}
         {activeTab === 'multipost' && <MultiPostSettings />}
         {activeTab === 'skills' && <div data-setting-anchor="skills"><SkillsLibrary /></div>}
-        {activeTab === 'characters' && <div data-setting-anchor="characters"><CharactersLibrary /></div>}
         {activeTab === 'support' && <SupportSettings />}
       </div>
       </PageBody>

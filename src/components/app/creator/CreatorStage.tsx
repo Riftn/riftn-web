@@ -15,7 +15,6 @@ import { IMAGE_MODELS, getImageCostUsd } from '@/constants/image-models.constant
 import { VIDEO_MODELS, getVideoCostUsd } from '@/constants/video-models.constants';
 import { MODEL3D_MODELS, getModel3dCostUsd } from '@/constants/model3d-models.constants';
 import dehubCoin from '@/assets/dehub-coin.png';
-import { cn } from '@/lib/utils';
 import { useAppTheme } from '@/contexts/ThemeContext';
 import { isLightChoice } from '@/lib/theme-light';
 
@@ -74,7 +73,8 @@ function useStartingPrices() {
   return useMemo(() => {
     const toDhb = (usd: number) => Math.ceil(usd / DHB_USD_PEG);
     const image = Math.min(...Object.values(IMAGE_MODELS).map((m) => getImageCostUsd(m)));
-    const video = Math.min(...Object.values(VIDEO_MODELS).map((m) => getVideoCostUsd(m, m.minDuration)));
+    // Models quoted live carry no list price, so they can't set the "from".
+    const video = Math.min(...Object.values(VIDEO_MODELS).map((m) => getVideoCostUsd(m, m.minDuration)).filter((usd) => usd > 0));
     const model3d = Math.min(...Object.values(MODEL3D_MODELS).map((m) => getModel3dCostUsd(m, 'none')));
     return { image: toDhb(image), video: toDhb(video), model3d: toDhb(model3d) };
   }, []);
@@ -83,7 +83,7 @@ function useStartingPrices() {
 type Medium = 'image' | 'video' | 'audio' | '3d' | 'agents';
 
 /**
- * Five big tiles, one per medium, each with its theme icon and what it starts
+ * One tile per medium (a sideways row on phones), each with its theme icon and what it starts
  * at. Picking one switches the composer above and puts the cursor in it.
  */
 export function MediumDoors() {
@@ -115,95 +115,49 @@ export function MediumDoors() {
   };
 
   return (
-    <section className="px-3 pb-8 pt-4 sm:px-4">
-      <h2 className="mb-4 font-exo text-[22px] font-black tracking-tight text-white sm:text-[28px]">{t('creator.pickMedium')}</h2>
-      <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-5 lg:gap-3">
-        {doors.map((door) => (
-          <button
-            key={door.id}
-            type="button"
-            onClick={() => pick(door.id)}
-            aria-pressed={door.id !== 'agents' ? active === door.id : undefined}
-            className={cn(
-              'group flex min-h-[132px] flex-col justify-between gap-3 rounded-[22px] border bg-white/[0.06] p-4 text-left backdrop-blur-2xl backdrop-saturate-150 transition hover:-translate-y-0.5 hover:bg-white/[0.1] sm:min-h-[190px] sm:p-5',
-              active === door.id
-                ? 'border-white/80 shadow-[0_18px_40px_-20px_var(--cr-glow)]'
-                : 'border-white/12 shadow-[inset_0_1px_0_rgba(255,255,255,0.1)]',
-              door.id === 'agents' && 'col-span-2 sm:col-span-1',
-            )}
-          >
-            <ThemedIcon icon={door.icon} className="h-12 w-12 object-contain transition-transform group-hover:scale-105 sm:h-[72px] sm:w-[72px]" />
-            <span>
-              <span className="block font-exo text-[16px] font-black leading-none text-white sm:text-[19px]">{door.label}</span>
-              <span className="mt-2 flex items-center gap-1.5 text-[12.5px] text-white/60">
-                {door.price ? (
-                  <>
-                    <img src={dehubCoin} alt="" className="h-3.5 w-3.5" />
-                    {t('creator.fromDhb', { amount: door.price })}
-                  </>
-                ) : door.note}
-              </span>
+    <div role="group" aria-label={t('creator.pickMedium')} className="-mx-3 flex gap-2.5 overflow-x-auto px-3 pb-6 [scrollbar-width:none] sm:mx-0 sm:grid sm:grid-cols-5 sm:px-0 lg:gap-3">
+      {doors.map((door) => (
+        <button key={door.id} type="button" data-cr-tile data-cr-door onClick={() => pick(door.id)}
+          aria-pressed={door.id !== 'agents' ? active === door.id : undefined}>
+          <ThemedIcon icon={door.icon} className="h-10 w-10 object-contain sm:h-12 sm:w-12" />
+          <span>
+            <span data-cr-tile-title>{door.label}</span>
+            <span data-cr-tile-copy className="flex items-center gap-1">
+              {door.price ? <><img src={dehubCoin} alt="" className="h-3.5 w-3.5 shrink-0" />{t('creator.fromDhb', { amount: door.price })}</> : door.note}
             </span>
-          </button>
-        ))}
-      </div>
-    </section>
+          </span>
+        </button>
+      ))}
+    </div>
   );
 }
 
 /**
- * The tools bento: the editor as the big tile, then topping up DHB, agents,
- * Originals and the two assistant connectors.
+ * The head of the tools tab: the editor as the big tile, then topping up,
+ * agents and the two assistant connectors.
  */
 export function CreatorBento() {
   const { t } = useTranslation();
-  const tile = 'group relative flex flex-col justify-between gap-4 overflow-hidden rounded-[22px] border border-white/12 bg-white/[0.06] p-5 text-left shadow-[inset_0_1px_0_rgba(255,255,255,0.1)] backdrop-blur-2xl backdrop-saturate-150 transition hover:-translate-y-0.5 hover:bg-white/[0.1]';
-  const title = 'block font-exo text-[17px] font-black leading-tight text-white sm:text-[20px]';
-  const copy = 'mt-1.5 block text-[13px] leading-snug text-white/60';
-  const arrow = <ArrowUpRight aria-hidden className="absolute right-4 top-4 h-4 w-4 text-white/35 transition-colors group-hover:text-white" />;
+  const tiles: { to: string; icon: ThemeIconKey; title: string; copy: string; wide?: boolean }[] = [
+    { to: '/editor', icon: 'tv', title: t('creator.bentoEditorTitle'), copy: t('creator.bentoEditorCopy'), wide: true },
+    { to: '/buy', icon: 'buy', title: t('creator.bentoTopUpTitle'), copy: t('creator.bentoTopUpCopy') },
+    { to: '/app/agents', icon: 'assistant', title: t('creator.toolAgentFlows'), copy: t('creator.toolAgentFlowsDesc') },
+    { to: '/connect/chatgpt', icon: 'command', title: t('creator.insideChatgpt'), copy: t('creator.readChatgptGuide') },
+    { to: '/connect/claude', icon: 'features', title: t('creator.insideClaude'), copy: t('creator.readClaudeGuide') },
+  ];
 
   return (
-    <section className="grid grid-cols-2 gap-2.5 px-3 pb-8 sm:px-4 lg:grid-cols-4 lg:gap-3">
-      <Link to="/editor" className={cn(tile, 'col-span-2 min-h-[180px] lg:row-span-2 lg:min-h-[320px]')}>
-        {arrow}
-        <ThemedIcon icon="tv" className="h-14 w-14 object-contain sm:h-20 sm:w-20" />
-        <span>
-          <span className={title}>{t('creator.bentoEditorTitle')}</span>
-          <span className={copy}>{t('creator.bentoEditorCopy')}</span>
-        </span>
-      </Link>
-      <Link to="/buy" className={cn(tile, 'min-h-[150px]')}>
-        {arrow}
-        <ThemedIcon icon="buy" className="h-11 w-11 object-contain" />
-        <span>
-          <span className={title}>{t('creator.bentoTopUpTitle')}</span>
-          <span className={copy}>{t('creator.bentoTopUpCopy')}</span>
-        </span>
-      </Link>
-      <Link to="/app/agents" className={cn(tile, 'min-h-[150px]')}>
-        {arrow}
-        <ThemedIcon icon="assistant" className="h-11 w-11 object-contain" />
-        <span>
-          <span className={title}>{t('creator.navAgents')}</span>
-          <span className={copy}>{t('creator.toolAgentFlowsDesc')}</span>
-        </span>
-      </Link>
-      <Link to="/connect/chatgpt" className={cn(tile, 'min-h-[150px]')}>
-        {arrow}
-        <ThemedIcon icon="command" className="h-11 w-11 object-contain" />
-        <span>
-          <span className={title}>{t('creator.insideChatgpt')}</span>
-          <span className={copy}>{t('creator.readChatgptGuide')}</span>
-        </span>
-      </Link>
-      <Link to="/connect/claude" className={cn(tile, 'min-h-[150px]')}>
-        {arrow}
-        <ThemedIcon icon="features" className="h-11 w-11 object-contain" />
-        <span>
-          <span className={title}>{t('creator.insideClaude')}</span>
-          <span className={copy}>{t('creator.readClaudeGuide')}</span>
-        </span>
-      </Link>
-    </section>
+    <div className="grid grid-cols-2 gap-2.5 lg:grid-cols-4 lg:gap-3">
+      {tiles.map((tile) => (
+        <Link key={tile.to} to={tile.to} data-cr-tile className={tile.wide ? 'col-span-2 lg:row-span-2' : undefined}>
+          <ArrowUpRight aria-hidden data-cr-tile-arrow />
+          <ThemedIcon icon={tile.icon} className={tile.wide ? 'h-14 w-14 object-contain lg:h-20 lg:w-20' : 'h-10 w-10 object-contain'} />
+          <span>
+            <span data-cr-tile-title>{tile.title}</span>
+            <span data-cr-tile-copy>{tile.copy}</span>
+          </span>
+        </Link>
+      ))}
+    </div>
   );
 }

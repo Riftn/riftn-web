@@ -63,9 +63,9 @@
 
   [data-profile-pull-ring] {
     position: absolute;
-    inset: -6px;
-    width: calc(100% + 12px);
-    height: calc(100% + 12px);
+    inset: -1px;
+    width: calc(100% + 2px);
+    height: calc(100% + 2px);
     z-index: 2;
     overflow: visible;
     pointer-events: none;

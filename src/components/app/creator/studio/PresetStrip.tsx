@@ -76,34 +76,35 @@ export const PresetStrip = memo(function PresetStrip({ kind, activeId, onPick, a
 
   return (
     <div className="w-full">
-      <div className="mb-2 flex items-baseline justify-between gap-3 px-0.5">
-        <h2 className="text-[11px] font-semibold uppercase tracking-[0.16em] text-white/45">{t('creator.presets')}</h2>
+      <div className="mb-3 flex min-h-8 items-center justify-between gap-3">
+        <h2 data-cr-heading>{t('creator.presets')}</h2>
         {activeId && (
           <button
             type="button"
             onClick={() => onPick(null)}
-            className="rounded-full px-2 py-0.5 text-[11px] font-medium text-white/50 transition hover:bg-white/10 hover:text-white"
+            className="min-h-8 rounded-lg px-2 text-[13px] font-medium text-white/70 transition hover:bg-white/10 hover:text-white"
           >
             {t('creator.clearPreset')}
           </button>
         )}
       </div>
 
-      <input
+      {presets.length > 8 && <input
         type="search"
         value={query}
         onChange={(event) => setQuery(event.target.value)}
         aria-label={t('common.search')}
         placeholder={t('common.search')}
-        className="mb-2 w-full rounded-lg border border-white/10 bg-white/[0.04] px-3 py-2 text-sm text-white placeholder:text-white/40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white/50"
-      />
-      {!visiblePresets.length && <p role="status" className="py-3 text-sm text-white/45">{t('explorePage.noResults')}</p>}
+        className="mb-2 h-10 w-full rounded-[10px] border border-white/10 bg-white/[0.04] px-3 text-base text-white placeholder:text-white/60 focus-visible:outline-none sm:text-sm"
+      />}
+      {!visiblePresets.length && <p role="status" className="py-3 text-sm text-white/65">{t('explorePage.noResults')}</p>}
       <div className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {visiblePresets.map((preset) => {
           const active = preset.id === activeId;
           return (
             <button
               key={preset.id}
+              data-cr-box
               type="button"
               onClick={() => onPick(active ? null : preset)}
               aria-pressed={active}
@@ -120,13 +121,13 @@ export const PresetStrip = memo(function PresetStrip({ kind, activeId, onPick, a
                   <Check className="h-3 w-3 text-black" />
                 </span>
               )}
-              <span className="block text-[10px] font-semibold uppercase tracking-[0.14em] text-white/40">
+              <span className="block text-[12px] font-medium text-white/60">
                 {t(GROUP_KEYS[preset.group] ?? preset.group)}
               </span>
-              <span className="mt-1 block truncate pr-4 text-[13px] font-semibold text-white">
+              <span className="mt-1 block truncate pr-4 text-[14px] font-semibold text-white">
                 {t(preset.nameKey)}
               </span>
-              <span className="mt-0.5 block text-[11px] leading-snug text-white/45 line-clamp-2">
+              <span className="mt-0.5 block text-[12px] leading-snug text-white/65 line-clamp-2">
                 {t(preset.hintKey)}
               </span>
             </button>
