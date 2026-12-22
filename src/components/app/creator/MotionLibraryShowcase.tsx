@@ -3,6 +3,7 @@ import { formatCount } from '@/lib/format-count';
 import { useTranslation } from 'react-i18next';
 import '@/i18n/registerMotionLibrary';
 import { ArrowLeft, ArrowRight, Play } from 'lucide-react';
+import { KitButton } from '@/components/app/page-kit/PageKit';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import { loadFeaturedMotionClips, loadMotionCatalog, searchMotionClips, type MotionClip } from '@/lib/creator/motionLibrary';
 
@@ -36,9 +37,9 @@ function ClipPlayer({ clip }: { clip: MotionClip }) {
         className="min-h-11 min-w-0 flex-1 accent-white" onChange={event => { const value = Number(event.target.value); if (wipe.current) wipe.current.style.clipPath = `inset(0 ${100 - value}% 0 0)`; if (line.current) line.current.style.left = `${value}%`; }} /><span>{t('motionLibrary.remake')}</span>
     </label>}
     <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label={t('motionLibrary.versions')}>
-      <button type="button" aria-pressed={!compare && variant < 0} onClick={() => { setCompare(false); setVariant(-1); }} className="min-h-11 rounded-full border border-white/20 px-4 text-sm">{t('motionLibrary.original')}</button>
-      {clip.variants.map((_, index) => <button key={index} type="button" aria-pressed={!compare && variant === index} onClick={() => { setCompare(false); setVariant(index); }} className="min-h-11 rounded-full border border-white/20 px-4 text-sm">{t('motionLibrary.version', { count: index + 1 })}</button>)}
-      {!!clip.variants.length && <button type="button" aria-pressed={compare} onClick={() => setCompare(value => !value)} className="min-h-11 rounded-full border border-white/20 px-4 text-sm">{t('motionLibrary.compare')}</button>}
+      <button type="button" aria-pressed={!compare && variant < 0} onClick={() => { setCompare(false); setVariant(-1); }} className="min-h-11 rounded-[10px] border border-white/20 px-4 text-sm">{t('motionLibrary.original')}</button>
+      {clip.variants.map((_, index) => <button key={index} type="button" aria-pressed={!compare && variant === index} onClick={() => { setCompare(false); setVariant(index); }} className="min-h-11 rounded-[10px] border border-white/20 px-4 text-sm">{t('motionLibrary.version', { count: index + 1 })}</button>)}
+      {!!clip.variants.length && <button type="button" aria-pressed={compare} onClick={() => setCompare(value => !value)} className="min-h-11 rounded-[10px] border border-white/20 px-4 text-sm">{t('motionLibrary.compare')}</button>}
     </div>
   </div>;
 }
@@ -89,18 +90,18 @@ export function MotionLibraryShowcase({ onPick, onMaboroshi, variant = 'rail', e
         <DialogTitle className="pr-10 text-xl font-bold">{preview?.name ?? t('motionLibrary.title')}</DialogTitle>
         {preview ? <><ClipPlayer key={preview.id} clip={preview} />{actions(preview)}<button type="button" onClick={() => { setPreview(null); setLibrary(true); }} className="min-h-11 text-sm underline">{t('motionLibrary.back')}</button></> : <>
           <input type="search" data-search-surface value={query} onChange={event => { setQuery(event.target.value); setLimit(24); }} placeholder={t('motionLibrary.search')} aria-label={t('motionLibrary.search')} className="min-h-12 rounded-xl px-4 text-white placeholder:text-white/55" />
-          <div className="flex gap-2 overflow-x-auto pb-2">{categories.map(item => <button key={item} type="button" aria-pressed={item === category} onClick={() => { setCategory(item); setLimit(24); }} className={`min-h-11 shrink-0 rounded-full border border-white/20 px-4 text-sm ${item === category ? 'bg-white text-black' : ''}`}>{t(`motionLibrary.category${item}`)}</button>)}</div>
+          <div className="flex gap-2 overflow-x-auto pb-2">{categories.map(item => <button key={item} type="button" aria-pressed={item === category} onClick={() => { setCategory(item); setLimit(24); }} className={`min-h-11 shrink-0 rounded-[10px] border border-white/20 px-4 text-sm ${item === category ? 'bg-white text-black' : ''}`}>{t(`motionLibrary.category${item}`)}</button>)}</div>
           <p role="status" className="text-sm text-white/65">{t('motionLibrary.results', { count: results.length })}</p>
           <div className="grid grid-cols-2 gap-x-3 gap-y-6 md:grid-cols-3 lg:grid-cols-4">{results.slice(0, limit).map(card)}</div>
           {!results.length && <p className="py-8 text-white/65">{t('explorePage.noResults')}</p>}
-          {results.length > limit && <button type="button" onClick={() => setLimit(value => value + 24)} className="min-h-11 rounded-full border border-white/20 px-5">{t('common.loadMore')}</button>}
+          {results.length > limit && <button type="button" onClick={() => setLimit(value => value + 24)} className="min-h-11 rounded-[10px] border border-white/20 px-5">{t('common.loadMore')}</button>}
         </>}
       </DialogContent>
     </Dialog>
   </>;
   const [hero, setHero] = useState(0);
   const looks = clips.filter(clip => clip.variants.length && (category === 'All' || clip.category === category)).slice(0, 30);
-  const countLink = <button type="button" onClick={() => setLibrary(true)} className="min-h-11 text-[13px] font-bold text-white/60 [@media(hover:hover)]:hover:text-white">
+  const countLink = <button type="button" onClick={() => setLibrary(true)} className="min-h-11 text-[13px] font-semibold text-white/70 [@media(hover:hover)]:hover:text-white">
     {clips.length ? t('creator.looksCount', { count: total, formatted: formatCount(total), defaultValue: '{{formatted}} clips' }) : t('common.loading')}
   </button>;
   const chips = <div className="flex gap-1.5 overflow-x-auto pb-3 [scrollbar-width:none]">
@@ -109,28 +110,29 @@ export function MotionLibraryShowcase({ onPick, onMaboroshi, variant = 'rail', e
       className={`h-8 shrink-0 rounded-lg px-3 text-[13px] font-semibold ${item === category ? 'bg-white text-black' : 'border border-white/10 bg-white/[0.06] text-white'}`}>{t(`motionLibrary.category${item}`)}</button>)}
   </div>;
   const tile = (clip: MotionClip, index: number) => <button key={clip.id} type="button" onClick={() => setPreview(clip)} aria-label={t('motionLibrary.preview', { name: clip.name })}
-    data-on-media className={`group relative mb-2 block w-full break-inside-avoid overflow-hidden rounded-[10px] bg-white/5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white ${index % 3 === 0 ? 'aspect-[2/3]' : 'aspect-[4/5]'}`}>
+    data-on-media data-keep-dark className={`group relative mb-2 block w-full break-inside-avoid overflow-hidden rounded-[10px] bg-white/5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white ${index > 7 ? 'max-sm:hidden' : ''} ${index % 3 === 0 ? 'aspect-[2/3]' : 'aspect-[4/5]'}`}>
     <img src={clip.poster} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover transition-transform duration-300 motion-reduce:transition-none [@media(hover:hover)]:group-hover:scale-[1.03]" />
     <span aria-hidden className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-black/75 to-transparent" />
-    <span className="absolute start-1.5 top-1.5 rounded-md bg-black/60 px-[7px] py-[3px] text-[11px] font-bold text-white">{Math.ceil(clip.seconds)}s</span>
+    <span data-keep-dark className="absolute start-1.5 top-1.5 rounded-md bg-black/60 px-[7px] py-[3px] text-[11px] font-bold text-white">{Math.ceil(clip.seconds)}s</span>
     <span className="absolute inset-x-2 bottom-2 text-start">
       <span className="block truncate text-[12px] font-bold text-white">{clip.name}</span>
       <span className="block truncate text-[11px] font-semibold text-white/75">{t('creator.tapToUseLook', { defaultValue: 'Tap to use this look' })}</span>
     </span>
   </button>;
-  if (variant === 'grid') return <section data-motion-library="grid" className="mx-auto w-full max-w-[1040px] px-3 pb-2 pt-5 text-white sm:px-4">
-    <div className="flex items-center justify-between pb-2"><h2 className="text-[17px] font-extrabold">{t('creator.startFromLook', { defaultValue: 'Start from a look' })}</h2>{countLink}</div>
+  if (variant === 'grid') return <section data-motion-library="grid" className="mx-auto w-full max-w-[1072px] px-3 pb-2 pt-8 text-white sm:px-4">
+    <div className="flex items-center justify-between pb-2"><h2 data-cr-heading>{t('creator.startFromLook', { defaultValue: 'Start from a look' })}</h2>{countLink}</div>
     {error ? <div role="status"><p>{t('motionLibrary.failed')}</p><button type="button" onClick={() => setAttempt(value => value + 1)} className="mt-3 min-h-11 rounded-[10px] border border-white/20 px-5">{t('common.retry')}</button></div> : <>
       {chips}
       <div className="columns-2 gap-2 sm:columns-3 lg:columns-5">
-        {looks.length ? looks.map(tile) : [0, 1, 2, 3, 4, 5].map(n => <div key={n} aria-hidden className={`theme-skeleton mb-2 rounded-[10px] ${n % 3 === 0 ? 'aspect-[2/3]' : 'aspect-[4/5]'}`} />)}
+        {looks.length ? looks.slice(0, 15).map(tile) : [0, 1, 2, 3, 4, 5].map(n => <div key={n} aria-hidden className={`theme-skeleton mb-2 rounded-[10px] ${n % 3 === 0 ? 'aspect-[2/3]' : 'aspect-[4/5]'}`} />)}
       </div>
+      {total > 0 && <div className="mt-2 flex justify-center"><KitButton variant="quiet" onClick={() => setLibrary(true)}>{t('motionLibrary.browse', { count: total })}</KitButton></div>}
     </>}
     {dialog}
   </section>;
   if (variant === 'showroom') {
     const pick = looks.length ? looks[hero % Math.min(5, looks.length)] : undefined;
-    return <section data-motion-library="showroom" className="mx-auto w-full max-w-[1040px] px-3 pb-2 pt-5 text-white sm:px-4">
+    return <section data-motion-library="showroom" className="mx-auto w-full max-w-[1072px] px-3 pb-2 pt-8 text-white sm:px-4">
       <div data-on-media className="relative aspect-[4/5] overflow-hidden rounded-[16px] bg-white/5 sm:aspect-[16/8]">
         {pick && <img key={pick.id} src={pick.poster} alt="" decoding="async" className="absolute inset-0 h-full w-full object-cover" />}
         <span aria-hidden className="absolute inset-0 bg-gradient-to-t from-black/85 via-transparent to-black/30 sm:bg-gradient-to-r sm:from-black/80 sm:via-black/20 sm:to-transparent" />
@@ -145,7 +147,7 @@ export function MotionLibraryShowcase({ onPick, onMaboroshi, variant = 'rail', e
             className={`h-1.5 rounded-full transition-all ${index === hero ? 'w-[18px] bg-white' : 'w-1.5 bg-white/40'}`} />)}</div>
         </div>}
       </div>
-      <div className="flex items-center justify-between pb-2 pt-4"><h2 className="text-[17px] font-extrabold">{t('creator.trendingLooks', { defaultValue: 'Trending' })}</h2>{countLink}</div>
+      <div className="flex items-center justify-between pb-2 pt-4"><h2 data-cr-heading>{t('creator.trendingLooks', { defaultValue: 'Trending' })}</h2>{countLink}</div>
       <div className="flex gap-2 overflow-x-auto pb-3 [scrollbar-width:none]">
         {looks.slice(5, 20).map(clip => <button key={clip.id} data-on-media type="button" onClick={() => setPreview(clip)} aria-label={t('motionLibrary.preview', { name: clip.name })} className="relative h-[140px] w-[104px] shrink-0 overflow-hidden rounded-[10px] bg-white/5 sm:h-[200px] sm:w-[150px]">
           <img src={clip.poster} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover" />
@@ -159,7 +161,7 @@ export function MotionLibraryShowcase({ onPick, onMaboroshi, variant = 'rail', e
   return <section data-motion-library className="mx-auto w-full max-w-[1100px] px-3 py-10 text-white sm:px-4 sm:py-14">
     <h2 className="max-w-3xl font-exo text-[34px] font-black leading-[1.06] tracking-tight sm:text-[52px]">{t('motionLibrary.title')}</h2>
     <p className="mt-3 max-w-2xl text-base leading-relaxed text-white/65">{t('motionLibrary.intro')}</p>
-    {error ? <div role="status" className="mt-5"><p>{t('motionLibrary.failed')}</p><button type="button" onClick={() => setAttempt(value => value + 1)} className="mt-3 min-h-11 rounded-full border border-white/20 px-5">{t('common.retry')}</button></div> : !clips.length ? <div role="status">
+    {error ? <div role="status" className="mt-5"><p>{t('motionLibrary.failed')}</p><button type="button" onClick={() => setAttempt(value => value + 1)} className="mt-3 min-h-11 rounded-[10px] border border-white/20 px-5">{t('common.retry')}</button></div> : !clips.length ? <div role="status">
       <span className="sr-only">{t('common.loading')}</span>
       <div aria-hidden="true">
         <div className="my-5 h-11 theme-skeleton rounded-xl" />
@@ -181,7 +183,7 @@ export function MotionLibraryShowcase({ onPick, onMaboroshi, variant = 'rail', e
           onClick={() => { const node = rail.current; if (node) node.scrollBy({ left: direction * (getComputedStyle(node).direction === 'rtl' ? -1 : 1) * node.clientWidth * .85, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' }); }} className="flex h-11 w-11 items-center justify-center rounded-full border border-white/20">
           {direction < 0 ? <ArrowLeft className="h-4 w-4 rtl:rotate-180" /> : <ArrowRight className="h-4 w-4 rtl:rotate-180" />}</button>)}</div>
       </div>
-      <div className="mb-5 flex gap-2 overflow-x-auto pb-2">{categories.map(item => <button key={item} type="button" aria-pressed={item === category} onClick={() => setCategory(item)} className={`min-h-11 shrink-0 rounded-full border border-white/20 px-4 text-sm ${item === category ? 'bg-white text-black' : ''}`}>{t(`motionLibrary.category${item}`)}</button>)}</div>
+      <div className="mb-5 flex gap-2 overflow-x-auto pb-2">{categories.map(item => <button key={item} type="button" aria-pressed={item === category} onClick={() => setCategory(item)} className={`min-h-11 shrink-0 rounded-[10px] border border-white/20 px-4 text-sm ${item === category ? 'bg-white text-black' : ''}`}>{t(`motionLibrary.category${item}`)}</button>)}</div>
       {featured[0] && <div className="mb-6"><ClipPlayer key={featured[0].id} clip={featured[0]} /><div className="mt-3 max-w-md">{actions(featured[0])}</div></div>}
       <div ref={rail} role="region" aria-roledescription="carousel" aria-label={t('motionLibrary.title')} tabIndex={0} className="flex snap-x snap-mandatory gap-4 overflow-x-auto overscroll-x-contain pb-4">
         {featured.map(clip => <div key={clip.id} className="w-[76%] max-w-[310px] shrink-0 snap-start sm:w-[31%]">{card(clip)}</div>)}

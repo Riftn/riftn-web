@@ -201,9 +201,8 @@ export const SETTINGS_SEARCH_INDEX: SettingsSearchEntry[] = [
   { tab: 'assets', anchor: 'offers-made', label: 'Offers Made', labelKey: 'settings.offersMade', keywords: 'bids offers' },
   { tab: 'multipost', anchor: 'multipost', label: 'Multi-posting', labelKey: 'multiPost.title', keywords: 'cross post crosspost share x twitter youtube facebook instagram tiktok linkedin threads pinterest reddit schedule credits' },
 
-  // Skills & characters
+  // Skills
   { tab: 'skills', anchor: 'skills', label: 'Skills', labelKey: 'settings.skills', keywords: 'ai skills library' },
-  { tab: 'characters', anchor: 'characters', label: 'Characters', labelKey: 'settings.characters', keywords: 'ai characters personas' },
 
   // Support
   { tab: 'support', anchor: 'report-bug', label: 'Report a Bug', labelKey: 'settings.reportBug', keywords: 'bug issue feedback support help' },

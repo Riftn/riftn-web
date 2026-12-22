@@ -24,7 +24,7 @@ import { useCloseOnSurfaceSwitch, useSurfaceEpoch } from '@/hooks/use-surface-sw
 // Matches the liquid-glass button spec at the top of src/index.css:
 // bg-white/10 + backdrop-blur-xl + border-white/20, hover to /20 and /40.
 const CHIP_BASE =
-  'inline-flex shrink-0 items-center gap-1 rounded-full border border-white/20 bg-white/10 px-2 py-1.5 text-[12px] font-medium text-white/85 backdrop-blur-xl transition hover:border-white/40 hover:bg-white/20 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50 disabled:cursor-not-allowed disabled:opacity-40';
+  'inline-flex shrink-0 items-center gap-1 rounded-lg border border-white/20 bg-white/10 px-2 py-1.5 text-[12px] font-medium text-white/85 backdrop-blur-xl transition hover:border-white/40 hover:bg-white/20 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50 disabled:cursor-not-allowed disabled:opacity-40';
 
 export interface ChipOption<T extends string> {
   value: T;
@@ -253,7 +253,7 @@ export function CounterChip({
   return (
     <div
       className={cn(
-        'inline-flex shrink-0 items-center gap-0.5 rounded-full border border-white/20 bg-white/10 px-1 py-0.5 backdrop-blur-xl',
+        'inline-flex shrink-0 items-center gap-0.5 rounded-lg border border-white/20 bg-white/10 px-1 py-0.5 backdrop-blur-xl',
         disabled && 'opacity-40',
       )}
       role="group"
@@ -264,7 +264,7 @@ export function CounterChip({
         onClick={() => step(-1)}
         disabled={disabled || value <= min}
         aria-label={t('creator.decrease', { field: label.toLowerCase() })}
-        className={cn('rounded-full p-1.5 text-white/70 transition hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50 disabled:cursor-not-allowed disabled:opacity-30', displayUnit && editable && 'max-[400px]:hidden')}
+        className={cn('rounded-lg p-1.5 text-white/70 transition hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50 disabled:cursor-not-allowed disabled:opacity-30', displayUnit && editable && 'max-[400px]:hidden')}
       >
         <Minus className="h-3.5 w-3.5" />
       </button>
@@ -300,7 +300,7 @@ export function CounterChip({
         onClick={() => step(1)}
         disabled={disabled || value >= max}
         aria-label={t('creator.increase', { field: label.toLowerCase() })}
-        className={cn('rounded-full p-1.5 text-white/70 transition hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50 disabled:cursor-not-allowed disabled:opacity-30', displayUnit && editable && 'max-[400px]:hidden')}
+        className={cn('rounded-lg p-1.5 text-white/70 transition hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50 disabled:cursor-not-allowed disabled:opacity-30', displayUnit && editable && 'max-[400px]:hidden')}
       >
         <Plus className="h-3.5 w-3.5" />
       </button>

@@ -359,9 +359,9 @@ function PlanCard({ plan, billing, onSelect }: { plan: Plan; billing: Billing; o
             </div>
             <ul className="space-y-1.5">
               {group.items.map((item) => (
-                <li key={item.key + JSON.stringify(item.vars ?? {})} className="flex items-start gap-2 text-xs text-white/75">
+                <li key={item.key + JSON.stringify(item.vars ?? {})} className="flex items-start gap-2 text-xs">
                   <Check className="mt-0.5 h-3.5 w-3.5 flex-shrink-0 text-white/60" />
-                  <span>{t(item.key, item.vars)}</span>
+                  <span className="text-white/75">{t(item.key, item.vars)}</span>
                 </li>
               ))}
             </ul>

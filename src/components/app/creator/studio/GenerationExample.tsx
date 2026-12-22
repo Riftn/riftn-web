@@ -23,16 +23,16 @@ export function GenerationExample({ kind, model }: { kind: PresetKind; model?: s
 
   return (
     <>
-      <button type="button" onClick={() => setOpen(true)} aria-label={label}
-        className="mb-3 flex w-full items-center gap-3 overflow-hidden rounded-xl border border-white/10 bg-white/[0.04] p-2 text-left transition hover:bg-white/[0.08]">
+      <button type="button" data-cr-box onClick={() => setOpen(true)} aria-label={label}
+        className="mt-3 flex w-full max-w-[420px] items-center gap-3 overflow-hidden rounded-xl border border-white/10 bg-white/[0.04] p-2 text-left transition hover:bg-white/[0.08]">
         <span className="relative flex h-16 w-24 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-white/5">
           {!failed && (kind === 'image' || kind === '3d') && <img src={kind === '3d' ? examples['3d'].posterUrl : example.url} alt="" loading="lazy" decoding="async" onError={() => setFailed(true)} className="h-full w-full object-cover" />}
           {!failed && kind === 'video' && <video src={`${example.url}#t=0.1`} muted playsInline preload="metadata" onError={() => setFailed(true)} className="h-full w-full object-cover" />}
           {kind === 'audio' ? <Music2 className="h-5 w-5 text-white/60" /> : (failed || kind === 'video') && <Play className="absolute h-5 w-5 text-white drop-shadow" />}
         </span>
         <span className="min-w-0 flex-1">
-          <span className="block text-xs font-semibold text-white/85">{t('creator.exampleOutput')}</span>
-          <span className="mt-1 block truncate text-[11px] text-white/45">{example.model}</span>
+          <span className="block text-[13px] font-semibold text-white">{t('creator.exampleOutput')}</span>
+          <span className="mt-1 block truncate text-[12px] text-white/65">{example.model}</span>
         </span>
         {kind === '3d' ? <Box className="mr-2 h-4 w-4 text-white/50" /> : <Play className="mr-2 h-4 w-4 text-white/50" />}
       </button>

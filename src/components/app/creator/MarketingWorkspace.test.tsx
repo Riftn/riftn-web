@@ -3,7 +3,7 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { MarketingWorkspace } from './MarketingWorkspace';
 
-vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
+vi.mock('react-i18next', async (original) => ({ ...await original<typeof import('react-i18next')>(), useTranslation: () => ({ t: (key: string) => key }) }));
 vi.mock('./MarketingProductImport', () => ({ MarketingProductImport: () => null }));
 vi.mock('@/hooks/use-surface-draft', async () => {
   const { useState } = await import('react');

@@ -117,6 +117,7 @@ import { GenerationExample } from './GenerationExample';
 import { ReferenceAssets, type CreatorReferenceAsset } from './ReferenceAssets';
 import { remapAssetMentions } from '@/lib/creator/assetMentions';
 import { CREATOR_FAL_IMAGE_MODELS, CREATOR_FAL_VIDEO_MODELS, creatorFalImageAspects } from '../../../../../supabase/functions/_shared/creator-fal-catalog';
+import type { UserCharacter } from '@/hooks/use-user-characters';
 import { ResultsFeed } from './ResultsFeed';
 import { RecentGenerationsStrip } from './RecentGenerationsStrip';
 import { VoiceDesignDrawer } from './VoiceDesignDrawer';
@@ -443,7 +444,7 @@ function ModeToggle({
     <div
       role="group"
       aria-label={t('creator.whatToCreate')}
-      className="inline-flex shrink-0 items-center gap-0.5 rounded-full border border-white/20 bg-white/10 p-0.5 backdrop-blur-xl"
+      className="inline-flex shrink-0 items-center gap-0.5 rounded-[10px] border border-white/20 bg-white/10 p-0.5 backdrop-blur-xl"
     >
       {MODES.map((m) => {
         const Icon = m.icon;
@@ -457,7 +458,7 @@ function ModeToggle({
             title={t(m.labelKey)}
             onClick={() => onChange(m.id)}
             className={cn(
-              'inline-flex items-center gap-1.5 rounded-full text-[12px] font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50',
+              'inline-flex items-center gap-1.5 rounded-lg text-[12px] font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50',
               compact ? 'h-full w-7 justify-center sm:w-8' : 'h-full px-2.5',
               active ? 'bg-white text-black' : 'text-white/60 hover:bg-white/10 hover:text-white',
             )}
@@ -490,6 +491,10 @@ interface CreatorStudioProps {
   compactLead?: ReactNode;
   /** Shown before Create on wider screens (the balance chip). */
   compactTrail?: ReactNode;
+  /** The page tab that is open. The studio draws the ones it owns: explore and library. */
+  section?: string;
+  /** The page's tab row, drawn between the composer and the open tab. */
+  sectionTabs?: ReactNode;
 }
 
 export const CreatorStudio = memo(function CreatorStudio(props: CreatorStudioProps) {
@@ -498,7 +503,7 @@ export const CreatorStudio = memo(function CreatorStudio(props: CreatorStudioPro
   return <StudioDraftScope owner={walletAddress} scope={props.snapshotScope}>{storageKey => <CreatorStudioWorkspace {...props} generationDraft={draft} storageKey={storageKey} />}</StudioDraftScope>;
 });
 
-const CreatorStudioWorkspace = memo(function CreatorStudioWorkspace({ onOpenEditor, stickyTop = 60, embedded = false, generationDraft, generationDraftId, snapshotScope, onJobStarted, storageKey, onParkedChange, compactLead, compactTrail }: CreatorStudioProps & { storageKey: string }) {
+const CreatorStudioWorkspace = memo(function CreatorStudioWorkspace({ onOpenEditor, stickyTop = 60, embedded = false, generationDraft, generationDraftId, snapshotScope, onJobStarted, storageKey, onParkedChange, compactLead, compactTrail, section, sectionTabs }: CreatorStudioProps & { storageKey: string }) {
   const promptId = useId();
   const navigate = useNavigate();
   const scrollerTheme = String(useAppTheme().theme).startsWith('scroller');
@@ -1012,6 +1017,8 @@ const CreatorStudioWorkspace = memo(function CreatorStudioWorkspace({ onOpenEdit
     requestAnimationFrame(() => textareaRef.current?.focus());
   }, []);
 
+  const [pendingCharacter, setPendingCharacter] = useState<UserCharacter | null>(null);
+
   const pickMotionClip = useCallback((clip: MotionClip, workflow: 'swap' | 'motion') => {
     draftReferences.modified();
     const model = motionModel(clip, workflow);
@@ -1055,11 +1062,31 @@ const CreatorStudioWorkspace = memo(function CreatorStudioWorkspace({ onOpenEdit
         focusComposer();
       }
     };
+    // "Use" on a saved character: picture attached, looks written in.
+    const onCharacter = (e: Event) => {
+      const character = (e as CustomEvent<UserCharacter>).detail;
+      if (!character) return;
+      setMode((current) => current === 'video' ? current : 'image');
+      setPendingCharacter(character);
+      focusComposer();
+    };
+    window.addEventListener('creator:character', onCharacter);
     window.addEventListener('creator:preset', onPreset);
     window.addEventListener('creator:workflow', onWorkflow);
     window.addEventListener('creator:mode', onPick);
-    return () => { window.removeEventListener('creator:mode', onPick); window.removeEventListener('creator:workflow', onWorkflow); window.removeEventListener('creator:preset', onPreset); };
+    return () => { window.removeEventListener('creator:character', onCharacter); window.removeEventListener('creator:mode', onPick); window.removeEventListener('creator:workflow', onWorkflow); window.removeEventListener('creator:preset', onPreset); };
   }, [focusComposer, setPresetFor]);
+
+  // Runs once the mode switch has landed, so the picture joins the right prompt.
+  useEffect(() => {
+    if (!pendingCharacter || (mode !== 'image' && mode !== 'video')) return;
+    setPendingCharacter(null);
+    const url = pendingCharacter.primary_image_url || pendingCharacter.reference_image_urls[0];
+    if (url) void addAsset({ url, label: pendingCharacter.name, kind: 'image' });
+    const looks = pendingCharacter.description.trim();
+    const intro = `${pendingCharacter.name}${looks ? ` (${looks})` : ''}`;
+    if (!prompt.includes(intro)) editPrompt(`${prompt}${prompt && !prompt.endsWith(' ') ? ' ' : ''}${intro} `);
+  }, [pendingCharacter, mode, addAsset, prompt, editPrompt]);
 
   // `/creator?mode=video` (the app's medium tiles link here) opens on that mode.
   useEffect(() => {
@@ -1746,7 +1773,7 @@ const CreatorStudioWorkspace = memo(function CreatorStudioWorkspace({ onOpenEdit
       title={t('creator.expandPrompt')}
       className={cn(
         'shrink-0 items-center justify-center border border-white/20 bg-white/10 text-white/70 backdrop-blur-xl transition hover:border-white/40 hover:bg-white/20 hover:text-white disabled:cursor-not-allowed disabled:opacity-40',
-        compact ? 'hidden h-8 w-8 rounded-xl sm:inline-flex' : 'inline-flex h-10 w-10 rounded-full',
+        compact ? 'hidden h-8 w-8 rounded-xl sm:inline-flex' : 'inline-flex h-10 w-10 rounded-[10px]',
       )}
     >
       {enhancing ? <Loader2 className="h-4 w-4 animate-spin" /> : <Wand2 className="h-4 w-4" />}
@@ -1829,18 +1856,18 @@ const CreatorStudioWorkspace = memo(function CreatorStudioWorkspace({ onOpenEdit
       {/* Token Stage hero: a centred headline over the page's wall of
           community work (drawn by CreatorPage behind this section). */}
       {!embedded && <section className="relative px-3 pb-4 pt-5 text-center sm:px-4 sm:pb-6 sm:pt-16">
-        <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.07] py-1 pl-1 pr-3 text-[12.5px] font-semibold text-white/85 backdrop-blur-xl">
+        <span className="inline-flex items-center gap-2 rounded-[10px] border border-white/15 bg-white/[0.07] py-1 pl-1 pr-3 text-[12.5px] font-semibold text-white/85 backdrop-blur-xl">
           <ThemedIcon icon="features" className="h-6 w-6 object-contain" />
           {t('creator.heroKicker', { model: currentModelName })}
         </span>
         <h2 className="mx-auto mt-4 max-w-3xl text-balance font-exo text-[34px] font-black leading-[1.02] tracking-tight text-white sm:text-[56px]">
           {t('creator.heroTitle')}
         </h2>
-        <p className="mx-auto mt-3 max-w-xl text-[14px] text-white/60 sm:text-base">
+        <p className="mx-auto mt-3 max-w-xl text-[14px] text-white/75 sm:text-base">
           {t('creator.heroSubtitle')}
         </p>
         {runningCount > 0 && (
-          <span className="mt-4 inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.06] px-3 py-1.5 text-[12px] font-medium text-white/75 backdrop-blur-xl">
+          <span className="mt-4 inline-flex items-center gap-1.5 rounded-[10px] border border-white/15 bg-white/[0.06] px-3 py-1.5 text-[12px] font-medium text-white/75 backdrop-blur-xl">
             <Loader2 className="h-3.5 w-3.5 animate-spin" />
             {t('creator.countRunning', { count: runningCount })}
           </span>
@@ -1856,7 +1883,7 @@ const CreatorStudioWorkspace = memo(function CreatorStudioWorkspace({ onOpenEdit
         // The floating island: the page's bar hides and this dark pill takes
         // its place, holding the logo menu, the prompt and Create.
         <div data-creator-compact className="fixed inset-x-0 top-2 z-[55] px-2 sm:top-3 sm:px-4">
-          <div className="mx-auto flex max-w-[860px] items-center gap-2 rounded-[20px] border border-white/[0.12] bg-[#0a0b0c]/[0.96] p-1.5 shadow-[0_18px_50px_rgba(0,0,0,0.7)] backdrop-blur-xl">
+          <div className="mx-auto flex max-w-[860px] items-center gap-2 rounded-2xl border border-white/[0.12] bg-[#0a0b0c]/[0.96] p-1.5 shadow-[0_18px_50px_rgba(0,0,0,0.7)] backdrop-blur-xl">
             {compactLead}
             <button type="button" onClick={openComposer} aria-label={t('creator.promptLabel')} className="min-w-0 flex-1 truncate px-1 text-left text-sm text-white/70">
               {prompt || placeholder}
@@ -1871,7 +1898,7 @@ const CreatorStudioWorkspace = memo(function CreatorStudioWorkspace({ onOpenEdit
         <div
           ref={composerRef}
           data-creator-composer
-          className="mx-auto max-w-[1040px] rounded-[26px] border border-white/15 bg-white/[0.06] p-3 shadow-[inset_0_1px_0_rgba(255,255,255,0.14)] backdrop-blur-xl"
+          className="mx-auto max-w-[1040px] rounded-2xl border border-white/15 bg-white/[0.06] p-3 shadow-[inset_0_1px_0_rgba(255,255,255,0.14)] backdrop-blur-xl"
         >
           <>
 
@@ -1975,7 +2002,7 @@ const CreatorStudioWorkspace = memo(function CreatorStudioWorkspace({ onOpenEdit
                         aria-label={
                           t(mode === 'audio' ? 'creator.attachRecording' : 'creator.attachReferenceImage')
                         }
-                        className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/20 bg-white/10 text-white/70 backdrop-blur-xl transition hover:border-white/40 hover:bg-white/20 hover:text-white disabled:opacity-40"
+                        className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] border border-white/20 bg-white/10 text-white/70 backdrop-blur-xl transition hover:border-white/40 hover:bg-white/20 hover:text-white disabled:opacity-40"
                       >
                         {attaching ? (
                           <Loader2 className="h-4 w-4 animate-spin" />
@@ -2245,7 +2272,7 @@ const CreatorStudioWorkspace = memo(function CreatorStudioWorkspace({ onOpenEdit
 
                   {mode === 'video' && (
                     <>
-                      {activeVideoModel?.requiresVideoInput || effectMode ? <span className="inline-flex items-center rounded-full border border-white/15 px-3 text-xs text-white/65">{t(activeVideoModel?.referenceMode === 'extend' ? 'creator.extensionSeconds' : 'creator.referenceClipSeconds', { seconds: duration })}</span> : <CounterChip
+                      {activeVideoModel?.requiresVideoInput || effectMode ? <span className="inline-flex items-center rounded-[10px] border border-white/15 px-3 text-xs text-white/65">{t(activeVideoModel?.referenceMode === 'extend' ? 'creator.extensionSeconds' : 'creator.referenceClipSeconds', { seconds: duration })}</span> : <CounterChip
                         draftScope={`creator:duration:${videoModel}`}
                         label={t('creator.secondsUnit')}
                         singular={t('creator.secondUnit')}
@@ -2307,9 +2334,20 @@ const CreatorStudioWorkspace = memo(function CreatorStudioWorkspace({ onOpenEdit
         </div>
       </div>
 
+      {/* Above the hero's film, which is an absolute layer and would dim it. */}
+      {!embedded && <div className="relative mx-auto max-w-[1072px] px-3 sm:px-4">{sectionTabs}</div>}
+
+      {/* Hidden, not unmounted: the open filter and the loaded pictures survive
+          a trip to another tab. */}
+      <div hidden={!embedded && section !== undefined && section !== 'explore'}>
+        {!effectMode && <div className="mx-auto max-w-[1072px] px-3 sm:px-4">
+          <PresetStrip kind={mode} activeId={presetId} onPick={pickPreset} audioTask={audioTask} />
+          <GenerationExample kind={mode} model={mode === 'video' ? videoModel : undefined} />
+        </div>}
       {!embedded && <MotionLibraryShowcase variant={scrollerTheme ? 'showroom' : 'grid'} onPick={pickMotionClip} onMaboroshi={clip => navigate(`/creator/maboroshi?clip=${clip.id}`)} />}
       {!embedded && <ViralTemplateShowcase onPick={pickEffect} />}
-      <section className="px-3 pb-6 sm:px-4">
+      </div>
+      <section className="relative mx-auto max-w-[1072px] px-3 sm:px-4">
         {/* One input for both channels. The accept list and the handler follow
             the mode, so the picker offers recordings on the audio tasks that
             take one and pictures everywhere else. */}
@@ -2326,17 +2364,8 @@ const CreatorStudioWorkspace = memo(function CreatorStudioWorkspace({ onOpenEdit
           }}
         />
 
-        {!effectMode && <div className="mt-5">
-          <GenerationExample kind={mode} model={mode === 'video' ? videoModel : undefined} />
-          <PresetStrip
-            kind={mode}
-            activeId={presetId}
-            onPick={pickPreset}
-            audioTask={audioTask}
-          />
-        </div>}
-
-        <div className="mt-7">
+        {/* Always mounted: it owns the viewer the recent strip opens. */}
+        <div className="pb-8" hidden={!embedded && section !== undefined && section !== 'library'}>
           <ResultsFeed
             wallet={walletAddress}
             onAnimate={loadJob}
