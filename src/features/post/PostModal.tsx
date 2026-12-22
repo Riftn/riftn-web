@@ -24,7 +24,8 @@ import { ComicPagesEditor } from './components/ComicPagesEditor';
 import { ComicBorderPicker } from './components/ComicBorderPicker';
 import { getComicImageLimitForBadge } from '@/lib/post-image-allowance';
 import { useAuth } from '@/contexts/AuthContext';
-import { useQueryClient } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { postFilesReady } from '@/lib/api/dehub/post-files';
 import { preloadGoLive } from '@/lib/go-live-preload';
 import { CrossPostPicker } from './components/CrossPostPicker';
 import { CameraCaptureModal } from './components/CameraCaptureModal';
@@ -381,7 +382,14 @@ function PostModalForAccount({ lyricSongFile, isOpen, onClose, initialFiles, onF
 
   const comicMode = !articleMode && state.liveMode === null && state.postLayout === 'comic';
   // A file goes on a text or photo post of your own.
-  const takesFile = !articleMode && state.liveMode === null && !comicMode && !isQuoting && !computed.hasVideo && !computed.hasAudio;
+  const { data: filesReady = false } = useQuery({
+    queryKey: ['post-files-ready'],
+    queryFn: postFilesReady,
+    enabled: isOpen,
+    staleTime: 5 * 60_000,
+    retry: false,
+  });
+  const takesFile = filesReady && !articleMode && state.liveMode === null && !comicMode && !isQuoting && !computed.hasVideo && !computed.hasAudio;
   const comicLimit = getComicImageLimitForBadge(authUser?.badgeBalance, authUser?.username, authUser?.badgeLock);
 
   const selectPostMode = () => {

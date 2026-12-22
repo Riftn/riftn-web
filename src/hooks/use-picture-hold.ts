@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef } from 'react';
+import { swallowReleaseClick } from '@/lib/swallow-release-click';
 
 /** The same hold as the feed and the app. */
 export const PICTURE_HOLD_MS = 400;
@@ -31,6 +32,7 @@ export function usePictureHold(enabled: boolean, onHold: () => void) {
         timer: window.setTimeout(() => {
           press.current = null;
           fired.current = true;
+          swallowReleaseClick();
           act.current();
         }, PICTURE_HOLD_MS),
       };
