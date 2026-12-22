@@ -89,6 +89,8 @@ html[data-theme='war'] [data-story-shelf][data-avatars-only] [data-story-tile][d
   mask: linear-gradient(#000 0 0), linear-gradient(#000 0 0) 50% 100% / calc(var(--tag-width, 40px) + 4px) 18px no-repeat;
   mask-composite: exclude;
 }
+/* Tags hidden from the row's menu: whole faces, rings as before. */
+html [data-story-shelf][data-avatars-only][data-tags-hidden] [data-story-tile][data-activity] [data-st-avatar] { mask: none; }
 /* Word tags: solid is on now or new, soft is later or over. */
 [data-st-tag] {
   flex: none;

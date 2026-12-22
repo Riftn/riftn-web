@@ -132,10 +132,11 @@ function SlideLinkCard({ url, preview }: { url: string; preview: LinkPreviewData
   const favicon = getLinkPreviewFavicon(url);
   const [broken, setBroken] = useState(false);
   return (
-    <div data-reel-link-card data-no-swipe className="flex flex-col gap-4">
-      <a href={url} target="_blank" rel="noopener noreferrer nofollow" className="block overflow-hidden rounded-2xl border border-white/[0.16] transition-transform active:scale-[0.98]">
-        {image && !broken && <img src={image} alt="" onError={() => setBroken(true)} className="block aspect-[1.91/1] w-full object-cover" />}
-        <span className="block px-3.5 pb-3.5 pt-3">
+    <div data-reel-link-card data-no-swipe className="flex min-h-0 flex-col gap-4">
+      <a href={url} target="_blank" rel="noopener noreferrer nofollow" className="flex min-h-0 flex-col overflow-hidden rounded-2xl border border-white/[0.16] transition-transform active:scale-[0.98]">
+        {/* The picture gives way first, so the words never run up under the tabs. */}
+        {image && !broken && <img src={image} alt="" onError={() => setBroken(true)} className="block aspect-[1.91/1] min-h-0 w-full object-cover [@media(max-height:700px)]:hidden" />}
+        <span className="block shrink-0 px-3.5 pb-3.5 pt-3">
           <span className="flex items-center gap-2 text-[13px] text-white/65">
             {favicon && <img src={favicon} alt="" className="h-3.5 w-3.5 rounded-[3px]" />}
             {preview.siteName || hostOf(url)}
@@ -144,7 +145,7 @@ function SlideLinkCard({ url, preview }: { url: string; preview: LinkPreviewData
           {preview.description && <span className="mt-1 line-clamp-2 block text-[13px] leading-snug text-white/65">{preview.description}</span>}
         </span>
       </a>
-      <a href={url} target="_blank" rel="noopener noreferrer nofollow" className={cn(VIEWER_PILL, 'h-[52px] w-full rounded-[10px]')}>
+      <a href={url} target="_blank" rel="noopener noreferrer nofollow" className={cn(VIEWER_PILL, 'h-[52px] w-full shrink-0 rounded-[10px]')}>
         <ExternalLink className="h-4 w-4" />
         {t('shorts.openLink', { defaultValue: 'Open link' })}
       </a>
@@ -180,7 +181,7 @@ function QuoteChain({ short, quoted, words }: { short: ShortVideo; quoted: DeHub
           </span>
           {text && <span className="mt-1.5 line-clamp-4 block whitespace-pre-line text-[15px] leading-snug">{text}</span>}
           {(media.thumbnailUrl || media.hasVideo) && (
-            <span className="mt-2.5 block overflow-hidden rounded-[10px]">
+            <span className="mt-2.5 block overflow-hidden rounded-[10px] [@media(max-height:700px)]:hidden">
               <QuotedPostMedia post={quoted} className="aspect-[2/1] w-full" />
             </span>
           )}
@@ -289,18 +290,18 @@ function TextPoster({ short }: { short: ShortVideo }) {
       <PostBgLayer bg={bg} />
       {/* The shorts frame: 16px sides like the caption, clear of the top row
           and of the creator row + action row at the foot. */}
-      <div className="relative flex flex-col px-4 pb-[170px] pt-[84px]">
+      <div className="relative flex max-h-full flex-col px-4 pb-[170px] pt-[84px]">
         {mode === 'quote' && quoted ? (
           <QuoteChain
             short={short}
             quoted={quoted}
-            words={words ? <><p className="line-clamp-6 whitespace-pre-line break-words text-[24px] font-bold leading-[1.28] tracking-[-0.01em] [text-wrap:pretty]">{body}</p>{translateLine}</> : null}
+            words={words ? <><p className="line-clamp-6 [@media(max-height:700px)]:line-clamp-3 whitespace-pre-line break-words text-[24px] font-bold leading-[1.28] tracking-[-0.01em] [text-wrap:pretty]">{body}</p>{translateLine}</> : null}
           />
         ) : mode === 'link' && linkUrl && linkPreview ? (
-          <div className="flex flex-col gap-4">
+          <div className="flex min-h-0 flex-col gap-4">
             {linkText.length > 0 && (
-              <div>
-                <p className="line-clamp-5 whitespace-pre-line break-words text-[24px] font-bold leading-[1.28] tracking-[-0.01em] [text-wrap:pretty]">{cardWords}</p>
+              <div className="shrink-0">
+                <p className="line-clamp-5 [@media(max-height:700px)]:line-clamp-3 whitespace-pre-line break-words text-[24px] font-bold leading-[1.28] tracking-[-0.01em] [text-wrap:pretty]">{cardWords}</p>
                 {translateLine}
               </div>
             )}
@@ -310,7 +311,7 @@ function TextPoster({ short }: { short: ShortVideo }) {
           words ? <div className="mb-5"><p className="line-clamp-3 whitespace-pre-line break-words text-[15px] leading-snug text-white/70">{body}</p>{translateLine}</div> : null
         ) : null}
         {mode === 'poster' && <>
-        <span aria-hidden className="mb-2 select-none font-serif text-[64px] leading-[0.6] opacity-40">“</span>
+        <span aria-hidden className="mb-2 shrink-0 select-none font-serif text-[64px] leading-[0.6] opacity-40">“</span>
         {/* A long post scrolls in place, with no "more" to press and no
             scrollbar. `data-shorts-scrollable` hands the wheel and the swipe to
             the words while the pointer is on them, instead of the next post. */}
@@ -325,7 +326,7 @@ function TextPoster({ short }: { short: ShortVideo }) {
             maskImage: fade,
             WebkitMaskImage: fade,
           }}
-          className={cn('scrollbar-hide', scrolls ? 'overflow-y-auto' : 'overflow-hidden')}
+          className={cn('scrollbar-hide min-h-0', scrolls ? 'overflow-y-auto' : 'overflow-hidden')}
         >
           <p className={cn('whitespace-pre-line break-words font-semibold tracking-[-0.01em] [text-wrap:pretty]', posterSize(words.length))}>
             {body}
@@ -334,7 +335,7 @@ function TextPoster({ short }: { short: ShortVideo }) {
         </>}
         {mode === 'poster' && translateLine}
         {tokenId > 0 && !quoted && (
-          <div data-no-swipe className={cn('w-full max-w-[420px]', mode === 'poll' ? '' : 'mt-4')}>
+          <div data-no-swipe className={cn('w-full max-w-[420px] shrink-0', mode === 'poll' ? '' : 'mt-4')}>
             <PollCard tokenId={tokenId} variant="shorts" onPollState={onPollState} postTranslated={translation.isTranslated} />
           </div>
         )}
