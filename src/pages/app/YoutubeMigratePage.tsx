@@ -557,35 +557,12 @@ export default function YoutubeMigratePage() {
         image="https://riftn.com/og/migrate-youtube.jpg"
       />
 
-      {/* Sticky nav pill — the page's own header bento, pinned below the
-          mobile top bar and flush under the desktop chrome. The wrapper stays
-          transparent on purpose (see the swallow clip): the bento is the only
-          surface. */}
-      {immersive ? <PageIsland title={<><DownloadIcon className="inline size-5" /> {t('migrate.title')}</>}
-        subtitle={t('migrate.subtitle')} actions={<Link to="/converter">{t('migrate.justOne')}</Link>} />
-        : <div data-feed-nav-outer className="sticky top-11 lg:top-0 z-50 bg-black px-2 pt-1 pb-0 sm:px-3 lg:pt-2">
-        <div data-page-bento className="bg-zinc-900 rounded-2xl p-4 sm:p-6">
-          {/* Stacks under 640px. Side by side, the button ate half a phone's
-              width and left the title to truncate to "Migrate all f…" with the
-              subtitle in a four-line ribbon beside the icon. */}
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex items-center gap-3 min-w-0">
-              <div className="w-11 h-11 shrink-0 rounded-2xl bg-white/5 flex items-center justify-center">
-                <ArrowDownToLine className="w-5 h-5 text-white" />
-              </div>
-              <div className="min-w-0">
-                <h1 className="text-lg sm:text-xl font-bold text-white leading-tight">{t('migrate.title')}</h1>
-                <p className="text-sm text-zinc-500">
-                  {t('migrate.subtitle')}
-                </p>
-              </div>
-            </div>
-            <Button variant="glass" size="sm" asChild className="shrink-0 self-start sm:self-auto">
-              <Link to="/converter">{t('migrate.justOne')}</Link>
-            </Button>
-          </div>
-        </div>
-      </div>}
+      <PageIsland
+        backFallback="/app"
+        title={t('migrate.title')}
+        subtitle={t('migrate.subtitle')}
+        actions={<Link to="/converter" className="shrink-0 px-2 text-[13px] font-semibold">{t('migrate.justOne')}</Link>}
+      />
 
       <div data-feed-swallow-bounds>
 <div ref={contentRef} className="px-2 sm:px-3 pt-2 pb-3 flex flex-col gap-2 sm:gap-3">

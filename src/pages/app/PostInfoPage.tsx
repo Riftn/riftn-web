@@ -26,7 +26,7 @@ import Trash from "@/components/ui/cut-icons/delete";
 import Radio from "@/components/ui/cut-icons/live";
 import Coins from "@/components/ui/cut-icons/coins";
 
-import ArrowLeft from "@/components/ui/cut-icons/back";
+import { PageIsland } from '@/components/app/page-kit/PageKit';
 import { PostLikeIcon } from '@/components/app/cards/PostLikeIcon';
 import MessageSquare from "@/components/ui/cut-icons/messages";
 import User from "@/components/ui/cut-icons/profile";
@@ -357,18 +357,7 @@ export default function PostInfoPage() {
   if (isProcessing) {
     return (
       <div data-glass-page className="min-h-screen bg-black">
-        <div className="sticky top-11 lg:top-0 z-50 px-4 pt-1 pb-3 sm:px-4 sm:pt-3 sm:pb-3">
-          <div className="flex items-center gap-3 rounded-2xl bg-black/60 backdrop-blur-[24px] backdrop-saturate-[180%] px-3 py-2">
-            <button
-              data-swipe-back onClick={() => navigate(-1)}
-              className="p-2 rounded-xl hover:bg-white/10 transition-colors"
-              aria-label={_copy("copy.6aadac2f2b7a", { defaultValue: "Go back" })}
-            >
-              <ArrowLeft className="w-5 h-5 text-white" />
-            </button>
-            <h1 className="font-bold text-white">{t('postInfo.title')}</h1>
-          </div>
-        </div>
+        <PageIsland back backFallback="/app" title={t('postInfo.title')} />
         
         <div className="flex flex-col items-center justify-center p-8 text-center max-w-md mx-auto mt-16">
           {/* Animated processing indicator */}
@@ -407,18 +396,7 @@ export default function PostInfoPage() {
     // Cold open from a link: the page's shape right away, not a loader.
     return (
       <div data-glass-page className="min-h-screen bg-black">
-        <div className="sticky top-0 z-50 px-4 pt-0 pb-3 sm:px-4 sm:pt-3 sm:pb-3">
-          <div className="flex items-center gap-3 rounded-2xl bg-black/60 backdrop-blur-[24px] backdrop-saturate-[180%] px-3 py-2">
-            <button
-              data-swipe-back onClick={() => navigate(-1)}
-              className="p-2 rounded-xl hover:bg-white/10 transition-colors"
-              aria-label={_copy("copy.6aadac2f2b7a", { defaultValue: "Go back" })}
-            >
-              <ArrowLeft className="w-5 h-5 text-white" />
-            </button>
-            <h1 className="font-bold text-white flex-1 truncate">{t('postInfo.title')}</h1>
-          </div>
-        </div>
+        <PageIsland back backFallback="/app" title={t('postInfo.title')} />
         <div className="p-4 space-y-6" aria-busy="true">
           {[112, 80, 160, 96].map((h, i) => (
             <Skeleton key={i} className="w-full rounded-xl bg-white/5" style={{ height: h }} />
@@ -436,18 +414,7 @@ export default function PostInfoPage() {
   if (!nftInfo) {
     return (
       <div data-glass-page className="min-h-screen bg-black">
-        <div className="sticky top-11 lg:top-0 z-50 px-4 pt-1 pb-3 sm:px-4 sm:pt-3 sm:pb-3">
-          <div className="flex items-center gap-3 rounded-2xl bg-black/60 backdrop-blur-[24px] backdrop-saturate-[180%] px-3 py-2">
-            <button
-              data-swipe-back onClick={() => navigate(-1)}
-              className="p-2 rounded-xl hover:bg-white/10 transition-colors"
-              aria-label={_copy("copy.6aadac2f2b7a", { defaultValue: "Go back" })}
-            >
-              <ArrowLeft className="w-5 h-5 text-white" />
-            </button>
-            <h1 className="font-bold text-white">{t('postInfo.title')}</h1>
-          </div>
-        </div>
+        <PageIsland back backFallback="/app" title={t('postInfo.title')} />
         <div className="flex flex-col items-center justify-center p-8 text-center">
           <ThemedIcon icon="posts" alt="" className="w-16 h-16 object-contain mb-4 opacity-75" />
           <p className="text-white/60 mb-4">{(!fromOffer && error?.message) || t('postInfo.notFound')}</p>
@@ -491,16 +458,12 @@ export default function PostInfoPage() {
     <div data-glass-page className="min-h-screen bg-black">
       <SEOHead title={_copy("copy.f47d2472ba8f", { defaultValue: "Post #{{value1}} | Riftn", value1: nftInfo.tokenId })} description={_copy("copy.c3d7095600bf", { defaultValue: "On-chain post info for token #{{value1}} on Riftn. View mint transaction, creator wallet, and holders.", value1: nftInfo.tokenId })} url={`https://riftn.com/app/post/${postId}/info`} />
       {/* Header */}
-      <div className="sticky top-0 z-50 px-4 pt-0 pb-3 sm:px-4 sm:pt-3 sm:pb-3">
-        <div className="flex items-center gap-3 rounded-2xl bg-black/60 backdrop-blur-[24px] backdrop-saturate-[180%] px-3 py-2">
-          <button
-            data-swipe-back onClick={() => navigate(-1)}
-            className="p-2 rounded-xl hover:bg-white/10 transition-colors"
-            aria-label={_copy("copy.6aadac2f2b7a", { defaultValue: "Go back" })}
-          >
-            <ArrowLeft className="w-5 h-5 text-white" />
-          </button>
-          <h1 className="font-bold text-white flex-1 truncate">{t('postInfo.title')}</h1>
+      <PageIsland
+        back
+        backFallback="/app"
+        title={t('postInfo.title')}
+        actions={(
+          <>
           {postPath && (
             <Link
               to={postPath}
@@ -518,8 +481,9 @@ export default function PostInfoPage() {
               <Pencil className="w-4 h-4" />
             </button>
           )}
-        </div>
-      </div>
+          </>
+        )}
+      />
       
       <div>
         <div className="p-4 space-y-6">

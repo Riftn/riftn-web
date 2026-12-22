@@ -6,7 +6,7 @@ import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import Check from "@/components/ui/cut-icons/check";
 
-import ArrowLeft from "@/components/ui/cut-icons/back";
+import { PageIsland } from '@/components/app/page-kit/PageKit';
 
 import { useCreateJob } from '@/features/work/hooks/use-work';
 import { bountyPath } from '@/features/work/seo';
@@ -111,20 +111,15 @@ export default function WorkPostPage() {
   };
 
   return (
-    <div data-work-surface className="max-w-2xl mx-auto px-4 py-6">
+    <div data-work-surface className="max-w-2xl mx-auto pb-6">
       <SEOHead title={_copy("copy.c7be7197af61", { defaultValue: "Post a Bounty | Riftn Bounties" })} description={_copy("copy.69cdce44d541", { defaultValue: "Post a bounty on Riftn: social media tasks, clipping bounties, or fixed-price contracts paid in tokens or USDC." })} url="https://riftn.com/work/post" />
-      <button
-        onClick={() => navigate('/work')}
-        className="inline-flex items-center gap-2 text-sm text-white/60 hover:text-white mb-4"
-      >
-        <ArrowLeft className="w-4 h-4" /> {t('work.backToBounties')}
-      </button>
+      <PageIsland back onBack={() => navigate('/work')} title={t('work.postBounty')} />
+      <div className="px-3 pt-3">
 
       <div className="bg-black/60 backdrop-blur-[24px] border border-white/10 rounded-2xl p-6">
         <div className="mb-6 flex items-center gap-3">
           <ThemedIcon icon="bounties" alt="" className="w-12 h-12 shrink-0 object-contain" />
           <div>
-            <h1 className="text-xl font-bold text-white">{t('work.postBounty')}</h1>
             <p className="text-sm text-white/60">{t('work.stepOf', { step })}</p>
           </div>
         </div>
@@ -270,6 +265,7 @@ export default function WorkPostPage() {
             </div>
           </div>
         )}
+      </div>
       </div>
     </div>
   );

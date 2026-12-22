@@ -10,6 +10,7 @@ import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { Link, useParams } from 'react-router-dom';
 import { Columns2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { PageIsland } from '@/components/app/page-kit/PageKit';
 import { SEOHead } from '@/components/SEOHead';
 import { DeHubPageLoader } from '@/components/app/DeHubLoader';
 import { getNFTInfo } from '@/lib/api/dehub';
@@ -56,7 +57,7 @@ export default function DuetsPage() {
   const items = duets.data?.pages.flatMap(page => page.items) ?? [];
 
   return (
-    <div className="mx-auto flex max-w-3xl flex-col gap-5 px-4 py-6 text-white">
+    <div className="mx-auto max-w-3xl pb-6 text-white">
       <SEOHead
         title={`${title} | Riftn`}
         description={description}
@@ -71,11 +72,13 @@ export default function DuetsPage() {
           about: { '@type': 'VideoObject', name, url: `https://riftn.com/app/post/${postId}` },
         }}
       />
+      <PageIsland back backFallback={`/app/post/${postId}`} title={t('duet.pageHeading', 'Duets')} />
+      <div className="flex flex-col gap-5 px-3 pt-3">
       <Link to={`/app/post/${postId}`} className="flex items-center gap-3 rounded-2xl bg-white/5 p-3 hover:bg-white/10">
         {source.imageUrl && <img src={buildImageUrl(postId, source.imageUrl, 320)} alt="" className="h-20 w-14 shrink-0 rounded-lg object-cover" />}
         <div className="min-w-0">
-          <h1 className="truncate text-lg font-semibold">{t('duet.pageHeading', 'Duets')}</h1>
-          <p className="truncate text-sm text-zinc-400">{creator ? `${name} · @${creator}` : name}</p>
+          <p className="truncate font-semibold">{name}</p>
+          {creator && <p className="truncate text-sm text-zinc-400">@{creator}</p>}
         </div>
       </Link>
       {duets.isLoading ? <DeHubPageLoader /> : items.length === 0 ? (
@@ -102,6 +105,7 @@ export default function DuetsPage() {
           {t('duet.loadMore', 'Load more')}
         </Button>
       )}
+      </div>
     </div>
   );
 }
