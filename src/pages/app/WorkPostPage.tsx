@@ -113,7 +113,7 @@ export default function WorkPostPage() {
   return (
     <div data-work-surface className="max-w-2xl mx-auto pb-6">
       <SEOHead title={_copy("copy.c7be7197af61", { defaultValue: "Post a Bounty | Riftn Bounties" })} description={_copy("copy.69cdce44d541", { defaultValue: "Post a bounty on Riftn: social media tasks, clipping bounties, or fixed-price contracts paid in tokens or USDC." })} url="https://riftn.com/work/post" />
-      <PageIsland back onBack={() => navigate('/work')} title={t('work.postBounty')} />
+      <PageIsland back icon="bounties" onBack={() => navigate('/work')} title={t('work.postBounty')} />
       <div className="px-3 pt-3">
 
       <div className="bg-black/60 backdrop-blur-[24px] border border-white/10 rounded-2xl p-6">

@@ -387,7 +387,7 @@ html[data-theme='system']:not([data-system-tone='light']):not(#_):not(#_):not(#_
     & [data-kit-pill] > .h-9 { height: auto; min-height: 44px; }
     & [data-kit-pill] > .h-9:has(> [data-kit-pill-tabs-slot]) { flex-wrap: wrap; }
     & [data-kit-pill] span[data-kit-pill-lead] { display: none; }
-    & [data-kit-pill] button[data-kit-pill-lead] { min-height: 44px; margin-inline-start: -8px; padding-inline: 8px; }
+    & [data-kit-pill] button[data-kit-pill-lead] { width: 32px; min-width: 0; min-height: 44px; margin-inline-start: -8px; padding-inline: 8px; }
     & [data-kit-pill] > .h-9 > h1:is([data-kit-title], .sr-only:has(~ [data-kit-pill-tabs-slot])) {
       position: static;
       flex: 1 1 0;
@@ -407,7 +407,7 @@ html[data-theme='system']:not([data-system-tone='light']):not(#_):not(#_):not(#_
       color: #fff;
     }
     & [data-kit-pill] > .h-9 > :not(h1) h1[data-kit-title] { font-size: 24px; line-height: 44px; font-weight: 700; letter-spacing: -0.02em; }
-    & [data-kit-pill] > .h-9 > div:has(> button > h1[data-kit-title]) > button { padding-inline-start: 0; }
+    & [data-kit-pill] > .h-9 > div:has(> button > h1[data-kit-title]) > button { padding-inline-start: 0; gap: 6px; }
     & [data-kit-pill-actions] { margin-inline-end: -10px; }
     & [data-kit-pill-tabs-slot] { flex: 1 0 100%; order: 3; }
     & [data-kit-pill-tabs] { gap: 22px; }

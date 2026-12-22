@@ -357,7 +357,7 @@ export default function PostInfoPage() {
   if (isProcessing) {
     return (
       <div data-glass-page className="min-h-screen bg-black">
-        <PageIsland back backFallback="/app" title={t('postInfo.title')} />
+        <PageIsland back icon="posts" backFallback="/app" title={t('postInfo.title')} />
         
         <div className="flex flex-col items-center justify-center p-8 text-center max-w-md mx-auto mt-16">
           {/* Animated processing indicator */}
@@ -396,7 +396,7 @@ export default function PostInfoPage() {
     // Cold open from a link: the page's shape right away, not a loader.
     return (
       <div data-glass-page className="min-h-screen bg-black">
-        <PageIsland back backFallback="/app" title={t('postInfo.title')} />
+        <PageIsland back icon="posts" backFallback="/app" title={t('postInfo.title')} />
         <div className="p-4 space-y-6" aria-busy="true">
           {[112, 80, 160, 96].map((h, i) => (
             <Skeleton key={i} className="w-full rounded-xl bg-white/5" style={{ height: h }} />
@@ -414,7 +414,7 @@ export default function PostInfoPage() {
   if (!nftInfo) {
     return (
       <div data-glass-page className="min-h-screen bg-black">
-        <PageIsland back backFallback="/app" title={t('postInfo.title')} />
+        <PageIsland back icon="posts" backFallback="/app" title={t('postInfo.title')} />
         <div className="flex flex-col items-center justify-center p-8 text-center">
           <ThemedIcon icon="posts" alt="" className="w-16 h-16 object-contain mb-4 opacity-75" />
           <p className="text-white/60 mb-4">{(!fromOffer && error?.message) || t('postInfo.notFound')}</p>
@@ -461,6 +461,7 @@ export default function PostInfoPage() {
       <PageIsland
         back
         backFallback="/app"
+        icon="posts"
         title={t('postInfo.title')}
         actions={(
           <>

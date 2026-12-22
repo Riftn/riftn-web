@@ -143,7 +143,7 @@ export default function WorkJobDetailPage() {
         image={job.cover_image_url || 'https://riftn.com/og/work.jpg'}
         noindex={!isBountyIndexable(job)}
       />
-      <PageIsland back backFallback="/work" title={t('work.title')} />
+      <PageIsland back icon="bounties" backFallback="/work" title={t('work.title')} />
       <div className="px-3 pt-3">
 
       {/* Header */}

@@ -156,7 +156,7 @@ export default function WorkEditPage() {
         url={`${bountyUrl(job)}/edit`}
         noindex
       />
-      <PageIsland back onBack={() => navigate(bountyPath(job))} title={t('work.editTitle')} />
+      <PageIsland back icon="bounties" onBack={() => navigate(bountyPath(job))} title={t('work.editTitle')} />
       <div className="px-3 pt-3">
 
       <div className="bg-black/60 backdrop-blur-[24px] border border-white/10 rounded-2xl p-6">
