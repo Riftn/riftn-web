@@ -1,5 +1,6 @@
 import { useTranslation as _useCopy } from 'react-i18next';
 import { MediaControlIcon } from '@/components/app/video/MediaControlIcon';
+import { useBackCloses } from '@/lib/overlay-open';
 import { lockBodyScroll } from '@/lib/body-scroll-lock';
 /**
  * Fullscreen Image Viewer Component
@@ -207,6 +208,8 @@ export function FullscreenImageViewer({
 
   const scrollPrev = useCallback(() => emblaApi?.scrollPrev(), [emblaApi]);
   const scrollNext = useCallback(() => emblaApi?.scrollNext(), [emblaApi]);
+
+  useBackCloses(isOpen, onClose);
 
   // Close on escape key
   useEffect(() => {

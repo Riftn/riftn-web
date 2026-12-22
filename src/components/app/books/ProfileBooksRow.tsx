@@ -31,10 +31,7 @@ export default function ProfileBooksRow({ address }: { address: string }) {
   if (!books.length) return null;
   return (
     <section ref={rowRef} data-profile-books className="px-3 pb-2 pt-3">
-      <div className="mb-2 flex items-center justify-between gap-3">
-        <p className="text-[13px] font-semibold text-zinc-400">{tx('profileBooks')}</p>
-        <button type="button" onClick={() => navigate('/app/books')} className="shrink-0 text-[13px] font-semibold text-white">{tx('title')}</button>
-      </div>
+      <p className="mb-2 text-[13px] font-semibold text-zinc-400">{tx('profileBooks')}</p>
       <div className="no-scrollbar -mx-3 flex gap-3 overflow-x-auto px-3 pb-1">
         {books.map((b) => (
           <button key={b.id} type="button" onClick={() => navigate(`/app/book/${b.slug}`)} className="flex w-[clamp(168px,55%,224px)] shrink-0 items-center gap-2 break-words text-start">

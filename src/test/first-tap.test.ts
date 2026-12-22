@@ -51,6 +51,24 @@ describe('first-tap', () => {
     expect(late.defaultPrevented).toBe(true);
   });
 
+  it('drops it too when the press took the button away and it lands on the page underneath', () => {
+    const under = document.createElement('button');
+    const goBack = vi.fn();
+    under.addEventListener('click', goBack);
+    document.body.appendChild(under);
+    back.addEventListener('click', () => { uninstall(); root.remove(); });
+    pointer('pointerdown', back);
+    now += 60;
+    pointer('pointerup', back);
+    under.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, clientX: 11, clientY: 10 }));
+    expect(goBack).not.toHaveBeenCalled();
+    // The next tap there is its own.
+    pointer('pointerdown', under);
+    under.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, clientX: 11, clientY: 10 }));
+    expect(goBack).toHaveBeenCalledTimes(1);
+    under.remove();
+  });
+
   it('leaves drags, holds and mouse clicks alone', () => {
     pointer('pointerdown', back, 10, 10);
     pointer('pointermove', back, 10, 40);

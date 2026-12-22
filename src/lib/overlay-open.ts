@@ -110,6 +110,16 @@ function wireBack() {
   window.addEventListener('popstate', () => {
     if (ignoreNextPop) {
       ignoreNextPop = false;
+      settleViewers();
+      return;
+    }
+    const top = viewers[viewers.length - 1];
+    if (top && viewerDepth() < viewers.length) {
+      // The same trap as below: a new address is a move forward, not Back.
+      const stays = window.location.href !== viewerHref || top.current() === 'stays';
+      // Done with at once: it is still on screen while it animates out.
+      if (!stays) viewers.pop();
+      settleViewers();
       return;
     }
     if (entryPushed && openOverlayCount > 0) {
@@ -133,5 +143,62 @@ function wireBack() {
     // Landed on an entry left behind by a sheet that navigated away: step past
     // it so Back never looks like it did nothing.
     if (openOverlayCount === 0 && onSentinel()) window.history.back();
+    else settleViewers();
   });
+}
+
+/*
+ * Android Back closes the full-screen viewer
+ * ------------------------------------------
+ * The same for a video, replay or photo opened full screen over a page: it had
+ * no history entry either, so Back left the profile it was opened from. Kept
+ * apart from the sheets above because a viewer is not an overlay to the page
+ * chrome, and a sheet can open on top of one (or a photo on top of a sheet).
+ * Each entry carries how many viewers are up at that point.
+ */
+const VIEWERS = '__riftnViewers';
+type OnBack = () => void | 'stays';
+const viewers: { current: OnBack }[] = [];
+let viewerHref = '';
+
+function viewerDepth(): number {
+  const depth = (window.history.state as Record<string, unknown> | null)?.[VIEWERS];
+  return typeof depth === 'number' ? depth : 0;
+}
+
+/** Brings the history entries in line with the viewers that are open. */
+function settleViewers() {
+  // A step back is still on its way: this runs again once it lands.
+  if (ignoreNextPop) return;
+  const depth = viewerDepth();
+  if (viewers.length > depth) {
+    window.history.pushState({ ...(window.history.state ?? {}), [VIEWERS]: viewers.length }, '');
+    viewerHref = window.location.href;
+  } else if (viewers.length < depth && !entryPushed) {
+    ignoreNextPop = true;
+    window.history.back();
+  }
+}
+
+/**
+ * While `open`, Back on a phone calls `onBack` instead of leaving the page.
+ * `onBack` closes the viewer, or answers 'stays' when it only stepped back a
+ * level inside it (comments, fullscreen).
+ */
+export function useBackCloses(open: boolean, onBack: OnBack) {
+  const latest = React.useRef(onBack);
+  latest.current = onBack;
+  React.useEffect(() => {
+    if (!open || !touchScreen()) return;
+    wireBack();
+    viewers.push(latest);
+    queueMicrotask(settleViewers);
+    return () => {
+      const at = viewers.indexOf(latest);
+      if (at >= 0) viewers.splice(at, 1);
+      // After the tap that closed it, so a link followed from inside has
+      // already moved on and its page is not stepped back from.
+      queueMicrotask(settleViewers);
+    };
+  }, [open]);
 }

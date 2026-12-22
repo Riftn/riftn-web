@@ -62,8 +62,10 @@ interface Props {
 export function ImportDetailsDialog({ open, url, mediaKind, onCancel, onConfirm }: Props) {
   const { t } = useTranslation();
   const [loading, setLoading] = useState(false);
-  const [name, setName] = useSurfaceDraft("components/app/converter/ImportDetailsDialog.tsx:name", '');
-  const [description, setDescription] = useSurfaceDraft("components/app/converter/ImportDetailsDialog.tsx:description", '');
+  // One draft per link. Kept per page, the words of the last import filled the
+  // next one, because a saved draft wins over what the link says.
+  const [name, setName] = useSurfaceDraft("components/app/converter/ImportDetailsDialog.tsx:name", '', url);
+  const [description, setDescription] = useSurfaceDraft("components/app/converter/ImportDetailsDialog.tsx:description", '', url);
   const [rotation, setRotation] = useState<0 | 90 | 180 | 270>(0);
   const [preview, setPreview] = useState<ImportPreview | null>(null);
 
@@ -98,6 +100,13 @@ export function ImportDetailsDialog({ open, url, mediaKind, onCancel, onConfirm 
       cancelled = true;
     };
   }, [open, url, setDescription, setName]);
+
+  const confirm = () => {
+    // Sent, so importing this link again starts from its own words.
+    setName.clear();
+    setDescription.clear();
+    onConfirm({ name: name.trim(), description: description.trim(), rotation: mediaKind === 'video' ? rotation : 0 });
+  };
 
   const kindLabel = t(`converter.kind${mediaKind[0].toUpperCase()}${mediaKind.slice(1)}`);
 
@@ -173,7 +182,7 @@ export function ImportDetailsDialog({ open, url, mediaKind, onCancel, onConfirm 
           </Button>
           <Button
             variant="glass"
-            onClick={() => onConfirm({ name: name.trim(), description: description.trim(), rotation: mediaKind === 'video' ? rotation : 0 })}
+            onClick={confirm}
           >
             {t('converter.reviewConfirm')}
           </Button>

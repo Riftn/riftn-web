@@ -3631,6 +3631,7 @@
     "selectAllShown": "Seleccionar todo lo visible",
     "deselectAll": "Deseleccionar todo",
     "deleteSelection": "Eliminar ({{selected}})",
+    "olderLeft": "Eliminadas. Aún quedan notificaciones más antiguas. Selecciónalas para eliminarlas también.",
     "deleteSelectedError": "No se pudieron eliminar algunas notificaciones. Inténtalo de nuevo.",
     "groupNew": "Nuevas",
     "groupToday": "Hoy",
@@ -27335,7 +27336,7 @@
     "close": "Cerrar"
   },
   "exploreTopics": {"humor": "Humor", "life": "Vida"},
-  "profileCards": {"title": "En mi perfil", "level": "Mostrar mi nivel de streamer", "levelHint": "La tarjeta de nivel con tu XP, racha y cartas coleccionables. Solo tú la ves.", "pet": "Mostrar mi mascota de stream", "petHint": "La tarjeta de tu mascota bajo tu perfil, para todos los que lo visitan.", "hideFromProfile": "Ocultar de mi perfil", "hidden": "Oculto de tu perfil. Recupéralo en Ajustes > Privacidad.", "shown": "De vuelta en tu perfil"},
+  "profileCards": {"title": "En mi perfil", "books": "Mostrar mis libros", "booksHint": "Tus libros publicados en una fila bajo tu perfil, para todos los que lo visitan.", "level": "Mostrar mi nivel de streamer", "levelHint": "La tarjeta de nivel con tu XP, racha y cartas coleccionables. Solo tú la ves.", "pet": "Mostrar mi mascota de stream", "petHint": "La tarjeta de tu mascota bajo tu perfil, para todos los que lo visitan.", "hideFromProfile": "Ocultar de mi perfil", "hidden": "Oculto de tu perfil. Recupéralo en Ajustes > Privacidad.", "shown": "De vuelta en tu perfil"},
   "earnNft": {
     "howJackpotWin": "Ganó {{name}}",
     "howJackpotEntry": "Jugó {{name}}",
@@ -27804,6 +27805,7 @@
     "hoursLeft": "{{h}} h {{m}} min",
     "howReadersGet": "Cómo lo consiguen los lectores",
     "inDays": "en {{n}} días",
+    "addToLibrary": "Añadir a la biblioteca",
     "inLibrary": "En tu biblioteca",
     "justNow": "ahora mismo",
     "keepReading": "Seguir leyendo",

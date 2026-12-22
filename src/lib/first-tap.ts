@@ -9,8 +9,10 @@
  *
  * Inside `root`, a touch that goes down and up on the same button, without
  * moving or being held, presses that button on lift. The browser's own click,
- * if it still comes, is then dropped so nothing fires twice. Mouse, pen and
- * keyboard are untouched.
+ * if it still comes, is then dropped so nothing fires twice, wherever it
+ * lands: Close takes the viewer away at once, and the click that followed went
+ * to whatever was under it (the profile's own Back, so one tap went back
+ * twice). Mouse, pen and keyboard are untouched.
  */
 
 const BUTTON = 'button, [role="button"]';
@@ -29,10 +31,28 @@ function buttonOf(target: EventTarget | null, root: HTMLElement): HTMLElement | 
   return button;
 }
 
+/** On the window, because the press may have taken `root` off the page. */
+function dropLateClick(button: HTMLElement, x: number, y: number) {
+  const done = () => {
+    clearTimeout(timer);
+    window.removeEventListener('click', onClick, true);
+    window.removeEventListener('pointerdown', done, true);
+  };
+  const onClick = (e: MouseEvent) => {
+    const same = e.target instanceof Node && button.contains(e.target);
+    if (!same && Math.hypot(e.clientX - x, e.clientY - y) > TAP_SLOP_PX) return;
+    done();
+    e.preventDefault();
+    e.stopPropagation();
+  };
+  const timer = setTimeout(done, LATE_CLICK_MS);
+  window.addEventListener('click', onClick, true);
+  // A new touch is a new tap, with a click of its own.
+  window.addEventListener('pointerdown', done, true);
+}
+
 export function installFirstTap(root: HTMLElement): () => void {
   let press: { id: number; x: number; y: number; at: number; button: HTMLElement } | null = null;
-  let pressed: { button: HTMLElement; until: number } | null = null;
-  let pressing = false;
 
   const onDown = (e: PointerEvent) => {
     press = null;
@@ -53,30 +73,17 @@ export function installFirstTap(root: HTMLElement): () => void {
     if (performance.now() - start.at > TAP_MAX_MS) return;
     if (Math.hypot(e.clientX - start.x, e.clientY - start.y) > TAP_SLOP_PX) return;
     if (buttonOf(e.target, root) !== start.button) return;
-    pressed = { button: start.button, until: performance.now() + LATE_CLICK_MS };
-    pressing = true;
-    try { start.button.click(); } finally { pressing = false; }
+    start.button.click();
+    dropLateClick(start.button, e.clientX, e.clientY);
   };
-  const onClick = (e: MouseEvent) => {
-    if (pressing || !pressed) return;
-    const late = pressed;
-    if (performance.now() > late.until) { pressed = null; return; }
-    if (!(e.target instanceof Node) || !late.button.contains(e.target)) return;
-    pressed = null;
-    e.preventDefault();
-    e.stopPropagation();
-  };
-
   root.addEventListener('pointerdown', onDown, true);
   root.addEventListener('pointermove', onMove, true);
   root.addEventListener('pointercancel', onCancel, true);
   root.addEventListener('pointerup', onUp, true);
-  root.addEventListener('click', onClick, true);
   return () => {
     root.removeEventListener('pointerdown', onDown, true);
     root.removeEventListener('pointermove', onMove, true);
     root.removeEventListener('pointercancel', onCancel, true);
     root.removeEventListener('pointerup', onUp, true);
-    root.removeEventListener('click', onClick, true);
   };
 }

@@ -11,7 +11,7 @@ import { getAiScrapingPreference, mergeAiScrapingPreference, type AiScrapingPref
 import { getShowOnline, mergeShowOnline } from '@/lib/online-presence';
 import { getShowLastSeen, mergeShowLastSeen } from '@/lib/last-seen';
 import { getShowListening, mergeShowListening } from '@/lib/now-playing';
-import { STREAMER_LEVEL_VISIBILITY_KEY, streamerLevelShown } from '@/lib/profile-cards';
+import { BOOKS_ROW_VISIBILITY_KEY, STREAMER_LEVEL_VISIBILITY_KEY, booksRowShown, streamerLevelShown } from '@/lib/profile-cards';
 import { COLLECTED_VISIBILITY_KEY, collectedIsPublic } from '@/lib/market/collected';
 import { translateCopy as _translateCopy } from '@/i18n/copy';
 import { DEFAULT_LICENSE_KEY, getDefaultLicense, type PostLicense } from '@/lib/post-license';
@@ -134,6 +134,7 @@ export function usePrivacySettings({ refreshOnMount = true } = {}) {
       show_likes?: boolean;
       show_collected?: boolean;
       show_streamer_level?: boolean;
+      show_books?: boolean;
     }) => {
       let listUpdates: Record<string, string> = {};
       if (!walletAddress) throw new Error(_translateCopy("copy.76d1efbeed2d", { defaultValue: "Not authenticated" }));
@@ -217,6 +218,9 @@ export function usePrivacySettings({ refreshOnMount = true } = {}) {
       if (updates.show_streamer_level !== undefined) {
         customsUpdates[STREAMER_LEVEL_VISIBILITY_KEY] = updates.show_streamer_level ? 'shown' : 'hidden';
       }
+      if (updates.show_books !== undefined) {
+        customsUpdates[BOOKS_ROW_VISIBILITY_KEY] = updates.show_books ? 'shown' : 'hidden';
+      }
 
       let mergedCustoms: Record<string, string> | undefined;
       if (Object.keys(customsUpdates).length > 0) {
@@ -275,6 +279,7 @@ export function usePrivacySettings({ refreshOnMount = true } = {}) {
     show_likes?: boolean;
     show_collected?: boolean;
     show_streamer_level?: boolean;
+    show_books?: boolean;
   }) => {
     updateMutation.mutate(updates);
   };
@@ -296,6 +301,7 @@ export function usePrivacySettings({ refreshOnMount = true } = {}) {
     showLikes: likesArePublic(customs as Record<string, unknown> | undefined),
     showCollected: collectedIsPublic(customs as Record<string, unknown> | undefined),
     showStreamerLevel: streamerLevelShown(customs as Record<string, unknown> | undefined),
+    showBooks: booksRowShown(customs),
     defaultPostVisibility: (customs?.defaultPostVisibility as 'public' | 'private') ?? 'public',
     defaultLicense: getDefaultLicense(customs as Record<string, unknown> | undefined),
     defaultProfileTab: parseDefaultProfileTab(customs?.defaultProfileTab),
