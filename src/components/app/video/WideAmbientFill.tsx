@@ -141,7 +141,6 @@ export function WideAmbientFill({ videoRef, thumbnail, live }: WideAmbientFillPr
         height={27}
         className="absolute left-[-140px] top-[-140px] h-[calc(100%+280px)] w-[calc(100%+280px)] opacity-0 transition-opacity duration-700"
       />
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_70%_90%_at_50%_50%,transparent_40%,rgba(0,0,0,0.5))]" />
     </div>
   );
 }
