@@ -11,13 +11,13 @@ import Radio from "@/components/ui/cut-icons/live";
 import { toast } from 'sonner';
 import { useTranslation } from 'react-i18next';
 
-import { Link } from 'react-router-dom';
-import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import {
   SETTINGS_FIELD_CLASS,
-  SETTINGS_INLINE_ACTION_CLASS,
-  SETTINGS_LABEL_CLASS,
+  SettingsButton,
+  SettingsFieldLabel,
+  SettingsFold,
+  SettingsRow,
 } from './SettingsRow';
 import {
   getEncoderCredentials,
@@ -118,55 +118,50 @@ export function StreamKeySettings() {
     }
   };
 
+  const heading = t('settings.streamKey.section', 'Stream key');
   if (credentials === null) {
-    return (
-      <div className="flex items-center gap-2 text-sm text-zinc-400">
-        <Loader2 className="h-4 w-4 animate-spin" />
-        {t('common.loading', 'Loading…')}
-      </div>
-    );
+    return <SettingsRow icon={<Radio />} title={heading} description={t('common.loading', 'Loading…')} />;
   }
 
   if (!credentials.server || !credentials.streamKey) {
     return (
-      <p className="text-sm text-zinc-400">
-        {t(
+      <SettingsRow
+        icon={<Radio />}
+        title={heading}
+        description={t(
           'settings.streamKey.unavailable',
           'Streaming from an encoder is not available on your account right now.',
         )}
-      </p>
+      />
     );
   }
 
   return (
-    <div className="space-y-4">
-      <p className="flex items-start gap-2 text-sm text-zinc-400">
-        <Radio className="mt-0.5 h-4 w-4 shrink-0" />
-        <span>
-          {t(
-            'settings.streamKey.blurb',
-            'Paste these into OBS, your capture app or your console once. They never change — press Start in your encoder and Riftn creates the live post for you.',
-          )}
-        </span>
-      </p>
-
+    <SettingsFold
+      icon={<Radio />}
+      title={heading}
+      info={<p>{t(
+        'settings.streamKey.blurb',
+        'Paste these into OBS, your capture app or your console once. They never change — press Start in your encoder and Riftn creates the live post for you.',
+      )}</p>}
+    >
       <div>
-        <label className={SETTINGS_LABEL_CLASS}>{t('settings.streamKey.server', 'Server')}</label>
+        <SettingsFieldLabel>{t('settings.streamKey.server', 'Server')}</SettingsFieldLabel>
         <div className="flex gap-2">
           <Input value={credentials.server} readOnly className={`${SETTINGS_FIELD_CLASS} font-mono text-xs`} />
-          <Button
-            variant="outline"
-            className={SETTINGS_INLINE_ACTION_CLASS}
+          <SettingsButton field className="min-w-9"
             onClick={() => copy(credentials.server, 'server')}
             aria-label={t('settings.streamKey.copyServer', 'Copy server')}
           >
             {copied === 'server' ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
-          </Button>
+          </SettingsButton>
         </div>
       </div>
 
       <div>
-        <label className={SETTINGS_LABEL_CLASS}>{t('settings.streamKey.key', 'Stream key')}</label>
+        <SettingsFieldLabel info={<p>{t('settings.streamKey.keyWarning', 'Anyone holding this key can broadcast as you. Never show it on stream.')}</p>}>
+          {t('settings.streamKey.key', 'Stream key')}
+        </SettingsFieldLabel>
         <div className="flex gap-2">
           <Input
             value={credentials.streamKey}
@@ -174,9 +169,7 @@ export function StreamKeySettings() {
             type={revealed ? 'text' : 'password'}
             className={`${SETTINGS_FIELD_CLASS} font-mono text-xs`}
           />
-          <Button
-            variant="outline"
-            className={SETTINGS_INLINE_ACTION_CLASS}
+          <SettingsButton field className="min-w-9"
             onClick={() => setRevealed(v => !v)}
             aria-label={
               revealed
@@ -185,77 +178,46 @@ export function StreamKeySettings() {
             }
           >
             {revealed ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-          </Button>
-          <Button
-            variant="outline"
-            className={SETTINGS_INLINE_ACTION_CLASS}
+          </SettingsButton>
+          <SettingsButton field className="min-w-9"
             onClick={() => copy(credentials.streamKey, 'key')}
             aria-label={t('settings.streamKey.copyKey', 'Copy stream key')}
           >
             {copied === 'key' ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
-          </Button>
+          </SettingsButton>
         </div>
-        <p className="mt-1.5 text-xs text-zinc-500">
-          {t(
-            'settings.streamKey.keyWarning',
-            'Anyone holding this key can broadcast as you. Never show it on stream.',
-          )}
-        </p>
       </div>
 
       <div>
-        <label className={SETTINGS_LABEL_CLASS}>
+        <SettingsFieldLabel
+          htmlFor="settings-stream-title"
+          info={<p>{t('settings.streamKey.defaultTitleHint', 'Used when you go live from an encoder without setting a post up first.')}</p>}
+        >
           {t('settings.streamKey.defaultTitle', 'Default stream title')}
-        </label>
+        </SettingsFieldLabel>
         <div className="flex gap-2">
           <Input
+            id="settings-stream-title"
             value={title}
             onChange={e => setTitle(e.target.value)}
             onBlur={saveTitle}
+            onKeyDown={e => { if (e.key === 'Enter') e.currentTarget.blur(); }}
             maxLength={120}
             placeholder={t('settings.streamKey.defaultTitlePlaceholder', 'What your encoder streams are called')}
             className={SETTINGS_FIELD_CLASS}
           />
-          <Button
-            variant="outline"
-            className={SETTINGS_INLINE_ACTION_CLASS}
-            onClick={saveTitle}
-            disabled={savingTitle || title === credentials.defaultTitle}
-          >
-            {savingTitle ? <Loader2 className="h-4 w-4 animate-spin" /> : t('common.save', 'Save')}
-          </Button>
+          {savingTitle ? <Loader2 className="h-4 w-4 shrink-0 animate-spin self-center" /> : null}
         </div>
-        <p className="mt-1.5 text-xs text-zinc-500">
-          {t(
-            'settings.streamKey.defaultTitleHint',
-            'Used when you go live from an encoder without setting a post up first.',
-          )}
-        </p>
       </div>
 
-      <Button
-        variant="outline"
-        className={SETTINGS_INLINE_ACTION_CLASS}
-        onClick={rotate}
-        disabled={rotating}
-      >
+      <SettingsButton onClick={rotate} disabled={rotating}>
         {rotating ? (
-          <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+          <Loader2 className="h-4 w-4 animate-spin" />
         ) : (
-          <RefreshCw className="mr-2 h-4 w-4" />
+          <RefreshCw className="h-4 w-4" />
         )}
         {t('settings.streamKey.rotate', 'Reset stream key')}
-      </Button>
-
-      <div className="flex items-center justify-between gap-4 rounded-xl border border-zinc-700 p-3">
-        <div className="min-w-0">
-          <p className="text-sm font-medium text-white">{t('liveStudio.settingsLinkTitle')}</p>
-          <p className="mt-0.5 text-xs text-zinc-500">{t('liveStudio.settingsLinkBody')}</p>
-        </div>
-        <Button asChild variant="outline" className={SETTINGS_INLINE_ACTION_CLASS}>
-          <Link to="/live-studio">{t('liveStudio.open')}</Link>
-        </Button>
-      </div>
-    </div>
+      </SettingsButton>
+    </SettingsFold>
   );
 }

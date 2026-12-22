@@ -1,6 +1,6 @@
-import { Fragment, cloneElement, useContext, useEffect, useRef, useState, type ReactElement } from 'react';
+import { Fragment, cloneElement, useContext, useEffect, useRef, useState, type ReactElement, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { BadgeCheck, Check, ChevronDown } from 'lucide-react';
+import { BadgeCheck, Check, ChevronDown, ListPlus } from 'lucide-react';
 import { toast } from 'sonner';
 import { useQueryClient } from '@tanstack/react-query';
 import Plus from '@/components/ui/cut-icons/add';
@@ -28,7 +28,7 @@ import {
   type ProfileFieldPresetId,
 } from '@/lib/profile-field-presets';
 import { PROFILE_FIELD_ICONS } from '@/components/app/profile/profileFieldIcons';
-import { SETTINGS_HEADING_CLASS } from './SettingsRow';
+import { SettingsButton, SettingsRow } from './SettingsRow';
 import { AutoSaveStatus } from './AutoSaveStatus';
 import { useAutoSave, AUTO_SAVE_TYPING_MS } from '@/hooks/use-auto-save';
 
@@ -131,10 +131,7 @@ export function ProfileFieldsSetting() {
   });
 
   return (
-    <div data-setting-anchor="profile-fields" className="relative">
-      <h3 className={SETTINGS_HEADING_CLASS}>{t('profileFields.title')}</h3>
-      <AutoSaveStatus status={autoSave.status} onRetry={autoSave.retry} className="absolute right-0 top-0 h-6" />
-      <p className="-mt-2 mb-4 text-xs text-zinc-500">{t('profileFields.descriptionPresets', 'Add a website, pronouns or anything else. Links show with your socials.')}</p>
+    <div data-setting-anchor="profile-fields">
       <ProfileFieldsEditor
         rows={rows}
         onChange={(next) => {
@@ -142,6 +139,15 @@ export function ProfileFieldsSetting() {
           setRows(next);
         }}
         username={username}
+        header={(add) => (
+          <SettingsRow
+            icon={<ListPlus />}
+            title={t('profileFields.title')}
+            info={<p>{t('profileFields.descriptionPresets', 'Add a website, pronouns or anything else. Links show with your socials.')}</p>}
+            // The save state takes the button's place while there is one to show.
+            action={autoSave.status === 'idle' ? add : <AutoSaveStatus status={autoSave.status} onRetry={autoSave.retry} />}
+          />
+        )}
       />
       {missingLabel && (
         <p role="alert" className="mt-2 text-xs text-red-400">
@@ -158,10 +164,13 @@ export function ProfileFieldsEditor({
   rows,
   onChange,
   username,
+  header,
 }: {
   rows: FieldRow[];
   onChange: (next: FieldRow[] | ((prev: FieldRow[]) => FieldRow[])) => void;
   username: string;
+  /** Draws the row above the list, with the add button in it. */
+  header?: (add: ReactElement | null) => ReactNode;
 }) {
   const { t } = useTranslation();
   const focusKey = useRef<number | null>(null);
@@ -189,10 +198,23 @@ export function ProfileFieldsEditor({
   const showHint = rows.some((r) => r.preset !== 'cashapp' && !r.verifiedAt && fieldLink(normalizeFieldValue(r.preset, r.value)));
   const snippet = `<a rel="me" href="https://riftn.com/${username}">Riftn</a>`;
 
+  const addButton = rows.length < MAX_PROFILE_FIELDS ? (
+    <PresetChooser
+      onPick={add}
+      trigger={
+        <SettingsButton className={cn(!header && rows.length > 0 && 'mt-3')}>
+          <Plus className="size-4" />
+          {t('profileFields.add')}
+        </SettingsButton>
+      }
+    />
+  ) : null;
+
   return (
     <div>
+      {header?.(addButton)}
       {rows.length > 0 && (
-        <ul className="space-y-2">
+        <ul className={cn('space-y-2', header && 'mt-3')}>
           {rows.map((row, index) => (
             <li key={row.key} className="flex items-center gap-2">
               <div className="flex h-11 min-w-0 flex-1 items-center rounded-xl border border-white/10 bg-white/[0.04] transition-colors focus-within:border-white/25">
@@ -247,23 +269,7 @@ export function ProfileFieldsEditor({
           ))}
         </ul>
       )}
-      {rows.length < MAX_PROFILE_FIELDS && (
-        <PresetChooser
-          onPick={add}
-          trigger={
-            <button
-              type="button"
-              className={cn(
-                'flex h-10 items-center gap-1.5 rounded-full border border-white/10 pl-3 pr-4 text-sm font-medium text-zinc-200 transition-colors hover:bg-white/5 hover:text-white',
-                rows.length > 0 && 'mt-3',
-              )}
-            >
-              <Plus className="size-4" />
-              {t('profileFields.add')}
-            </button>
-          }
-        />
-      )}
+      {header ? null : addButton}
       {showHint && <p className="mt-3 break-all text-xs text-zinc-500">{t('profileFields.verifyHint', { snippet })}</p>}
     </div>
   );

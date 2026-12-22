@@ -8,10 +8,9 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { ThemedIcon } from '@/components/app/war/WarHudIcon';
 import {
+  SettingsButton,
   SettingsRow,
-  SETTINGS_CONTROL_CLASS,
   SETTINGS_FIELD_CLASS,
-  SETTINGS_INLINE_ACTION_CLASS,
 } from './SettingsRow';
 import {
   syncEmailLinkStatus,
@@ -40,6 +39,7 @@ export function EmailSignInSettings() {
   const [email, setEmail] = useSurfaceDraft("components/app/settings/EmailSignInSettings.tsx:email", '');
   const [code, setCode] = useState('');
   const [awaitingCode, setAwaitingCode] = useState(false);
+  const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
@@ -122,50 +122,31 @@ export function EmailSignInSettings() {
       <SettingsRow
         icon={<ThemedIcon icon="email" alt="" className="size-5 object-contain" />}
         title={t('settings.emailSignIn', 'Sign-in email')}
+        info={<p>{status?.source === 'phone'
+          ? t('settings.phoneEmailDesc', 'Add an email to sign in with either your phone or your email.')
+          : t('settings.emailSignInDesc', 'Attach an email address to sign in without your wallet.')}</p>}
         description={
           linked
-            ? t('settings.emailSignInLinked', 'Code login is active for {{email}}', {
-                email: status?.email ?? '',
-              })
+            ? status?.email
             : foreignLogin
-              ? status?.email
-                ? t('settings.emailSignInExisting', 'You already sign in with {{email}}', {
-                    email: status.email,
-                  })
-                : t(
-                    'settings.emailSignInExistingUnknown',
-                    'This account already signs in without a wallet.',
-                  )
-              : status?.source === 'phone'
-        ? t('settings.phoneEmailDesc', 'Add an email to sign in with either your phone or your email.')
-        : t(
-                  'settings.emailSignInDesc',
-                  'Attach an email address to sign in without your wallet.',
-                )
+              ? status?.email ?? t('settings.emailSignInExistingUnknown', 'This account already signs in without a wallet.')
+              : null
         }
         action={
           linked ? (
-            <Button
-              variant="outline"
-              size="sm"
-              disabled={busy}
-              className={SETTINGS_CONTROL_CLASS}
-              onClick={remove}
-            >
-              {busy ? (
-                <Loader2 className="w-3 h-3 animate-spin" />
-              ) : (
-                t('settings.emailSignInRemove', 'Remove')
-              )}
-            </Button>
+            <SettingsButton disabled={busy} onClick={remove}>
+              {busy ? <Loader2 className="w-3 h-3 animate-spin" /> : t('settings.emailSignInRemove', 'Remove')}
+            </SettingsButton>
           ) : loading ? (
             <Loader2 className="w-4 h-4 animate-spin text-zinc-500" />
+          ) : !foreignLogin && !open ? (
+            <SettingsButton onClick={() => setOpen(true)}>{t('settings.signInWays.add')}</SettingsButton>
           ) : null
         }
       />
 
-      {!linked && !foreignLogin && !loading && (
-        <div className="flex flex-col gap-2 pl-8 sm:flex-row sm:items-center">
+      {open && !linked && !foreignLogin && !loading && (
+        <div className="flex items-center gap-2 ps-8">
           {awaitingCode ? (
             <>
               <Input
@@ -175,13 +156,11 @@ export function EmailSignInSettings() {
                 placeholder="123456"
                 value={code}
                 onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))}
-                className={`${SETTINGS_FIELD_CLASS} w-full sm:w-28 sm:text-center`}
+                className={`${SETTINGS_FIELD_CLASS} min-w-0 flex-1 sm:max-w-28 sm:text-center`}
               />
               <div className="flex items-center gap-2">
-                <Button
-                  variant="outline"
+                <SettingsButton field
                   disabled={busy || code.length !== 6}
-                  className={SETTINGS_INLINE_ACTION_CLASS}
                   onClick={confirm}
                 >
                   {busy ? (
@@ -189,7 +168,7 @@ export function EmailSignInSettings() {
                   ) : (
                     t('settings.emailSignInConfirm', 'Confirm')
                   )}
-                </Button>
+                </SettingsButton>
                 <Button
                   variant="ghost"
                   disabled={busy}
@@ -206,17 +185,16 @@ export function EmailSignInSettings() {
           ) : (
             <>
               <Input
+                autoFocus
                 type="email"
                 autoComplete="email"
                 placeholder={_copy("copy.53e6cdc30765", { defaultValue: "you@example.com" })}
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className={`${SETTINGS_FIELD_CLASS} w-full sm:w-64`}
+                className={`${SETTINGS_FIELD_CLASS} min-w-0 flex-1 sm:max-w-64`}
               />
-              <Button
-                variant="outline"
+              <SettingsButton field
                 disabled={busy || !/.+@.+\..+/.test(email)}
-                className={SETTINGS_INLINE_ACTION_CLASS}
                 onClick={sendCode}
               >
                 {busy ? (
@@ -224,7 +202,7 @@ export function EmailSignInSettings() {
                 ) : (
                   t('settings.emailSignInSend', 'Send code')
                 )}
-              </Button>
+              </SettingsButton>
             </>
           )}
         </div>

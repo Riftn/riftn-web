@@ -29,11 +29,13 @@ import { useSurfaceDraft } from '@/hooks/use-surface-draft';
  */
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Award, ChevronDown, Loader2 } from "lucide-react";
+import { Award, Loader2 } from "lucide-react";
 import X from "@/components/ui/cut-icons/close";
 
 import { badgeImage } from '@/lib/staking-badges';
 import { Switch } from '@/components/ui/switch';
+import { SettingInfo } from './SettingInfo';
+import { SettingsButton, SettingsFold } from './SettingsRow';
 import {
   useBadgeDelegations,
   useGrantDelegation,
@@ -139,32 +141,10 @@ export function BadgeDelegationSection() {
   };
 
   return (
-    <details className="group/lending space-y-4">
-      <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-md text-sm font-medium text-zinc-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 [&::-webkit-details-marker]:hidden">
-        <Award aria-hidden="true" className="size-4 shrink-0" />
-        {t('settings.badgeDelegation')}
-        <ChevronDown aria-hidden="true" className="ms-auto size-4 shrink-0 group-open/lending:rotate-180" />
-      </summary>
-
-      {/* The standing no. First in the panel because it governs everything
-          below it, and because somebody arriving here from a notification about
-          a badge they did not ask for is looking for exactly this. */}
-      <div className="flex items-start justify-between gap-3 rounded-xl bg-zinc-800 p-3">
-        <div className="min-w-0">
-          <p className="text-sm text-white">{t('settings.badgeDelegationAccept')}</p>
-          <p className="mt-0.5 text-xs leading-4 text-zinc-500">
-            {t('settings.badgeDelegationAcceptHint')}
-          </p>
-        </div>
-        <Switch
-          checked={data.acceptsDelegations}
-          onCheckedChange={(next) => acceptance.mutate(next)}
-          disabled={acceptance.isPending}
-          aria-label={t('settings.badgeDelegationAccept')}
-        />
-      </div>
-
-      <p className="text-sm leading-5 text-zinc-500">
+    <SettingsFold
+      icon={<Award />}
+      title={t('settings.badgeDelegation')}
+      info={<p>
         {data.ownTier ? (
           <>
             {t('settings.badgeDelegationSlots', {
@@ -179,11 +159,27 @@ export function BadgeDelegationSection() {
         ) : (
           <>{t('settings.badgeDelegationNoBadge')}</>
         )}
-      </p>
+      </p>}
+    >
+      {/* The standing no. First in the panel because it governs everything
+          below it, and because somebody arriving here from a notification about
+          a badge they did not ask for is looking for exactly this. */}
+      <div className="flex min-h-9 items-center justify-between gap-3">
+        <span className="flex min-w-0 items-center gap-1.5 text-sm text-white">
+          <label htmlFor="settings-accept-badges" className="min-w-0">{t('settings.badgeDelegationAccept')}</label>
+          <SettingInfo label={t('settings.badgeDelegationAccept')}><p>{t('settings.badgeDelegationAcceptHint')}</p></SettingInfo>
+        </span>
+        <Switch
+          id="settings-accept-badges"
+          checked={data.acceptsDelegations}
+          onCheckedChange={(next) => acceptance.mutate(next)}
+          disabled={acceptance.isPending}
+        />
+      </div>
 
       {data.grantableTier && grantableTiers.length > 1 ? (
         <div className="space-y-2">
-          <p className="text-xs uppercase tracking-wide text-zinc-600">
+          <p className="text-sm text-zinc-400">
             {t('settings.badgeDelegationPickTier')}
           </p>
           <div
@@ -204,8 +200,8 @@ export function BadgeDelegationSection() {
                   disabled={!canGrant || grant.isPending}
                   className={`flex h-9 items-center gap-1.5 rounded-xl border px-3 text-sm transition-colors disabled:opacity-50 ${
                     selected
-                      ? 'border-white bg-white text-black'
-                      : 'border-zinc-700 bg-zinc-800 text-zinc-300 hover:border-zinc-500 hover:text-white'
+                      ? 'border-foreground bg-accent text-accent-foreground'
+                      : 'border-border bg-card text-card-foreground [@media(hover:hover)]:hover:bg-accent'
                   }`}
                 >
                   {src ? <img src={src} alt="" className="size-4 shrink-0" /> : null}
@@ -227,13 +223,9 @@ export function BadgeDelegationSection() {
             disabled={!canGrant || grant.isPending}
             className="h-10 min-w-0 flex-1 rounded-xl border border-zinc-700 bg-zinc-800 px-3 text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:ring-1 focus:ring-zinc-600 disabled:opacity-50"
           />
-          <button
-            type="submit"
-            disabled={!canSubmit}
-            className="flex h-10 shrink-0 items-center justify-center rounded-xl bg-white px-4 text-sm font-medium text-black transition-opacity hover:opacity-90 disabled:opacity-40"
-          >
+          <SettingsButton field type="submit" disabled={!canSubmit}>
             {grant.isPending ? <Loader2 className="size-4 animate-spin" /> : t('settings.badgeDelegationLend')}
-          </button>
+          </SettingsButton>
         </form>
       ) : null}
 
@@ -243,7 +235,7 @@ export function BadgeDelegationSection() {
 
       {data.granted.length ? (
         <div className="space-y-2">
-          <p className="text-xs uppercase tracking-wide text-zinc-600">
+          <p className="text-sm text-zinc-400">
             {t('settings.badgeDelegationWearing')}
           </p>
           {data.granted.map(entry => (
@@ -260,7 +252,7 @@ export function BadgeDelegationSection() {
 
       {data.received ? (
         <div className="space-y-2">
-          <p className="text-xs uppercase tracking-wide text-zinc-600">
+          <p className="text-sm text-zinc-400">
             {t('settings.badgeDelegationLentToYou')}
           </p>
           <DelegationRow
@@ -271,6 +263,6 @@ export function BadgeDelegationSection() {
           />
         </div>
       ) : null}
-    </details>
+    </SettingsFold>
   );
 }

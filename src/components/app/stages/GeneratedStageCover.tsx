@@ -12,7 +12,7 @@ import { useTranslation as _useCopy } from 'react-i18next';
  *
  * Sizes are in container units, so a 176px thumbnail and a full-width stage
  * page show the same composition at different scales. Under 300px the corner
- * tag, the host line and the dehub.io box drop out (index.css), which would
+ * tag, the host line and the web address box drop out (index.css), which would
  * otherwise be too small to read.
  *
  * The // tags are brand decoration, written like the App Store posters, and
@@ -109,9 +109,9 @@ export function GeneratedStageCover({
       <span
         aria-hidden
         className="absolute flex"
-        style={{ left: '4.4cqw', top: '4.2cqw', padding: '0.9cqw 1.4cqw', borderRadius: '0.9cqw', background: '#f4f4f5' }}
+        style={{ left: '4.4cqw', top: '4.2cqw', padding: '1cqw 1.8cqw', borderRadius: '0.9cqw', background: '#f4f4f5' }}
       >
-        <img alt="" src={`${KIT}/brand/wordmark-black-web.webp`} style={{ height: '2.2cqw', width: 'auto', display: 'block' }} />
+        <img alt="" src={`${KIT}/brand/riftn-logo-black.png`} style={{ height: '2.1cqw', width: 'auto', display: 'block' }} />
       </span>
       <span data-gsc-tags aria-hidden className="absolute" style={{ right: '4.4cqw', top: '4.2cqw', padding: '0.6cqw 1.3cqw', fontFamily: MONO, fontSize: '1.5cqw', color: 'rgba(255,255,255,0.82)' }}>
         <span style={corner({ left: 0, top: 0, borderLeftWidth: '0.13cqw', borderTopWidth: '0.13cqw' })} />

@@ -329,6 +329,10 @@ export function revealSettingAnchor(anchor: string): void {
       return;
     }
 
+    // A row that folds opens when search sends you to it.
+    const fold = el.querySelector<HTMLElement>('[data-setting-fold][aria-expanded="false"]');
+    if (fold?.closest('[data-setting-anchor]') === el) fold.click();
+
     scrollAnchorIntoView(el, !reducedMotion);
     // Tab content settles for a frame or two after mount (avatars, drawers,
     // the swallow clip re-measuring), which can leave the first scroll short.

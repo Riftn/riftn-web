@@ -37,7 +37,7 @@ app.post('/api/payments', async (req, res) => {
 app.post('/api/dehub-webhook', async (req, res) => {
   try {
     const { event, wallet, data } = await verifyDehubWebhook(req.body, { domain: DOMAIN });
-    console.log('DeHub event', event, wallet, data);
+    console.log('Riftn event', event, wallet, data);
     if (event === 'app_added' && NOTIFY_KEY) {
       await sendDehubNotification({
         key: NOTIFY_KEY,

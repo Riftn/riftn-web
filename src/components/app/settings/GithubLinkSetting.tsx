@@ -3,11 +3,10 @@ import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { BadgeCheck, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
-import { Button } from '@/components/ui/button';
 import { AuthContext } from '@/contexts/AuthContext';
 import { GithubMark } from '@/components/app/profile/GithubMark';
 import { githubLink, githubProfileUrl, type GithubLinkResult } from '@/lib/github-link';
-import { SETTINGS_INLINE_ACTION_CLASS, SETTINGS_LABEL_CLASS } from './SettingsRow';
+import { SettingsButton, SettingsRow } from './SettingsRow';
 
 const RESULTS: readonly GithubLinkResult[] = ['connected', 'taken', 'cancelled', 'failed'];
 
@@ -68,54 +67,34 @@ export function GithubLinkSetting({ address }: { address?: string } = {}) {
   };
 
   const data = status.data;
+  const linked = !!data?.connected && !!data.login;
   return (
-    <div id="github-link" data-setting-anchor="github-link">
-      <span className={SETTINGS_LABEL_CLASS}>GitHub</span>
-      <div className="flex min-w-0 items-center gap-3">
-        <div className="flex size-5 shrink-0 items-center justify-center text-zinc-500">
-          <GithubMark className="size-5" />
-        </div>
-        {status.isPending ? (
-          <div className="h-8 w-28 animate-pulse rounded-lg theme-skeleton" />
-        ) : data?.connected && data.login ? (
-          <div className="flex min-w-0 flex-1 items-center gap-2">
-            <a
-              href={githubProfileUrl(data.login)}
-              target="_blank"
-              rel="noopener noreferrer me"
-              className="flex min-w-0 items-center gap-1.5 text-sm text-white hover:underline"
-            >
-              <span className="truncate">@{data.login}</span>
-              <BadgeCheck className="size-4 shrink-0 text-emerald-400" aria-label={t('githubLink.verifiedAria')} />
-            </a>
-            <Button
-              type="button"
-              variant="outline"
-              className={`${SETTINGS_INLINE_ACTION_CLASS} ml-auto`}
-              disabled={busy}
-              onClick={() => void disconnect()}
-            >
-              {t('githubLink.disconnect')}
-            </Button>
-          </div>
-        ) : (
-          <Button
-            type="button"
-            variant="outline"
-            className={SETTINGS_INLINE_ACTION_CLASS}
-            disabled={busy || (data ? !data.available : status.isError)}
-            onClick={() => void connect()}
+    <div id="github-link">
+      <SettingsRow
+        anchor="github-link"
+        icon={<GithubMark className="size-5" />}
+        title="GitHub"
+        info={<p>{t('githubLink.hint')}</p>}
+        description={status.isPending ? t('common.loading') : linked ? (
+          <a
+            href={githubProfileUrl(data!.login!)}
+            target="_blank"
+            rel="noopener noreferrer me"
+            className="flex min-w-0 items-center gap-1.5 text-zinc-300 [@media(hover:hover)]:hover:underline"
           >
-            {busy ? <Loader2 className="mr-1.5 size-3.5 animate-spin" /> : null}
+            <span className="truncate">@{data!.login}</span>
+            <BadgeCheck className="size-4 shrink-0 text-emerald-400" aria-label={t('githubLink.verifiedAria')} />
+          </a>
+        ) : data && !data.available ? t('githubLink.unavailable') : null}
+        action={status.isPending ? null : linked ? (
+          <SettingsButton disabled={busy} onClick={() => void disconnect()}>{t('githubLink.disconnect')}</SettingsButton>
+        ) : (
+          <SettingsButton disabled={busy || (data ? !data.available : status.isError)} onClick={() => void connect()}>
+            {busy ? <Loader2 className="size-3.5 animate-spin" /> : null}
             {t('githubLink.connect')}
-          </Button>
+          </SettingsButton>
         )}
-      </div>
-      {!data?.connected && !status.isPending ? (
-        <p className="mt-2 pl-8 text-xs text-zinc-500">
-          {data && !data.available ? t('githubLink.unavailable') : t('githubLink.hint')}
-        </p>
-      ) : null}
+      />
     </div>
   );
 }

@@ -168,7 +168,7 @@ describe('the streaming guide', () => {
     // The comparison, the FAQ and the figures are all there.
     expect(html).toContain('<h2>The 6 best decentralized streaming apps</h2>');
     expect(html).toContain('<h3>Why are Theta and Livepeer not on this list?</h3>');
-    expect(html).toContain('src="https://riftn.com/guides/fig-streaming-rails-not-apps.jpg"');
+    expect(html).toContain('src="https://riftn.com/guides/fig-streaming-rails-not-apps-riftn.jpg"');
   });
 
   it('has one h1 and no h1 inside the sections', async () => {

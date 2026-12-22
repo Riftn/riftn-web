@@ -40,7 +40,7 @@ export const INTEREST_TOPICS: readonly InterestTopic[] = [
   { id: 'comedy', cover: '/login-stack/friends.jpg' },
   { id: 'film', cover: '/login-stack/898327456895946861.jpg' },
   { id: 'anime', cover: '/login-stack/693413673891637586.jpg' },
-  { id: 'cars', cover: '/media/68257c55-c4a8-4aef-9df6-e6cb7c25b28e.png' },
+  { id: 'cars', cover: '/media/interest-cars.jpg' },
   { id: 'podcast', cover: '/login-stack/bass.jpg' },
   { id: 'animals' },
   { id: 'tech' },

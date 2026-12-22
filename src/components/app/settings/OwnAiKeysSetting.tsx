@@ -1,8 +1,7 @@
 import { useCallback, useContext, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ChevronDown, KeyRound, Loader2 } from 'lucide-react';
+import { KeyRound, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
-import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { AuthContext } from '@/contexts/AuthContext';
 import {
@@ -13,7 +12,7 @@ import {
   type ProviderKeyRow,
   type ProviderKeyStatus,
 } from '@/lib/api/dehub/provider-keys';
-import { SETTINGS_FIELD_CLASS, SETTINGS_HEADING_CLASS, SETTINGS_INLINE_ACTION_CLASS } from './SettingsRow';
+import { SETTINGS_FIELD_CLASS, SettingsButton, SettingsFold } from './SettingsRow';
 
 /**
  * Settings → Profile → Your own AI keys.
@@ -31,9 +30,6 @@ export function OwnAiKeysSetting({ preview, previewEditing, previewShowAll }: { 
   const [draft, setDraft] = useState('');
   const [busy, setBusy] = useState<string | null>(null);
   const [showAll, setShowAll] = useState(!!previewShowAll);
-  // Folded by default so the provider list doesn't fill Settings; someone
-  // with a saved key (or the gallery preview) sees it open.
-  const [open, setOpen] = useState<boolean | null>(preview ? true : null);
 
   const load = useCallback(() => {
     listProviderKeys().then(setRows).catch(() => setRows([]));
@@ -88,110 +84,96 @@ export function OwnAiKeysSetting({ preview, previewEditing, previewShowAll }: { 
 
   const saved = (rows ?? []).filter(row => row.saved);
   const visible = showAll || saved.length === 0 ? rows ?? [] : saved;
-  const expanded = open ?? saved.length > 0;
+
+  if (rows === null) return null;
 
   return (
     <div data-setting-anchor="own-ai-keys" id="own-ai-keys">
-      <h3 className={SETTINGS_HEADING_CLASS}>
-        <KeyRound className="size-4" />
-        {t('ownKeys.title', 'Your own AI keys')}
-      </h3>
-      <p className="-mt-2 mb-3 text-xs text-zinc-500">
-        {t('ownKeys.description', 'Add a key from an AI provider and Creator tools run on your account instead. Riftn charges nothing for those jobs. Keys are encrypted and never shown again.')}
-      </p>
-      {rows === null ? (
-        <Loader2 className="size-4 animate-spin text-zinc-500" />
-      ) : !expanded ? (
-        <button type="button" aria-expanded={false} data-own-keys-toggle onClick={() => setOpen(true)}
-          className="flex w-full items-center justify-between rounded-xl border border-zinc-700 bg-zinc-800 px-3 py-2.5 text-sm text-white">
-          {t('ownKeys.showProviders', 'Show AI providers ({{count}})', { count: rows.length })}
-          <ChevronDown className="size-4 text-zinc-400" />
-        </button>
-      ) : (
-        <ul className="space-y-2">
-          {visible.map(row => (
-            <li key={row.id} className="rounded-xl border border-zinc-700 bg-zinc-800 px-3 py-2">
-              <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-                <div className="min-w-[9rem] flex-1">
-                  <p className="truncate text-sm text-white">
-                    {row.label}
-                    {row.saved ? <span className="ml-2 font-mono text-xs text-zinc-500">••••{row.saved.last4}</span> : null}
-                  </p>
-                  <p className="break-words text-[13px] leading-snug text-muted-foreground">
-                    {row.saved
-                      ? statusLabel(row.saved.status)
-                      : t(`ownKeys.providerDescriptions.${row.id}`, { defaultValue: row.powers })}
-                  </p>
-                </div>
-                <div className="flex shrink-0 items-center gap-2">
-                {busy === row.id ? <Loader2 className="size-4 animate-spin text-zinc-500" /> : null}
-                {row.saved ? (
-                  <>
-                    <Button type="button" variant="outline" className={SETTINGS_INLINE_ACTION_CLASS} disabled={!!busy}
-                      onClick={() => { setEditing(row.id); setDraft(''); }}>
-                      {t('ownKeys.replace', 'Replace')}
-                    </Button>
-                    {row.saved.status !== 'invalid' ? (
-                      <Button type="button" variant="outline" className={SETTINGS_INLINE_ACTION_CLASS} disabled={!!busy}
-                        onClick={() => void recheck(row)}>
-                        {t('ownKeys.check', 'Check')}
-                      </Button>
-                    ) : null}
-                    <Button type="button" variant="outline" className={SETTINGS_INLINE_ACTION_CLASS} disabled={!!busy}
-                      onClick={() => void remove(row)}>
-                      {t('ownKeys.remove', 'Remove')}
-                    </Button>
-                  </>
-                ) : editing !== row.id ? (
-                  <Button type="button" variant="outline" className={SETTINGS_INLINE_ACTION_CLASS} disabled={!!busy}
-                    onClick={() => { setEditing(row.id); setDraft(''); }}>
-                    {t('ownKeys.add', 'Add key')}
-                  </Button>
-                ) : null}
-                </div>
+    <SettingsFold
+      icon={<KeyRound />}
+      title={t('ownKeys.title', 'Your own AI keys')}
+      info={<p>{t('ownKeys.description', 'Add a key from an AI provider and Creator tools run on your account instead. Riftn charges nothing for those jobs. Keys are encrypted and never shown again.')}</p>}
+      description={saved.length ? saved.map(row => row.label).join(', ') : null}
+      defaultOpen={!!preview}
+    >
+      <ul className="space-y-4">
+        {visible.map(row => (
+          <li key={row.id}>
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+              <div className="min-w-[9rem] flex-1">
+                <p className="truncate text-sm text-white">
+                  {row.label}
+                  {row.saved ? <span className="ml-2 font-mono text-xs text-zinc-500">••••{row.saved.last4}</span> : null}
+                </p>
+                <p className="break-words text-[13px] leading-snug text-muted-foreground">
+                  {row.saved
+                    ? statusLabel(row.saved.status)
+                    : t(`ownKeys.providerDescriptions.${row.id}`, { defaultValue: row.powers })}
+                </p>
               </div>
-              {editing === row.id ? (
-                <form className="mt-2 flex items-center gap-2" onSubmit={event => { event.preventDefault(); void save(row); }}>
-                  <Input
-                    type="password"
-                    name={`own-key-${row.id}`}
-                    autoComplete="off"
-                    spellCheck={false}
-                    autoFocus
-                    value={draft}
-                    onChange={event => setDraft(event.target.value)}
-                    placeholder={t('ownKeys.paste', 'Paste your {{name}} key', { name: row.label })}
-                    className={`${SETTINGS_FIELD_CLASS} min-w-0 flex-1`}
-                  />
-                  <Button type="submit" className={SETTINGS_INLINE_ACTION_CLASS} disabled={!!busy || draft.trim().length < 8}>
-                    {t('ownKeys.save', 'Save')}
-                  </Button>
-                  <Button type="button" variant="outline" className={SETTINGS_INLINE_ACTION_CLASS} disabled={!!busy}
-                    onClick={() => { setEditing(null); setDraft(''); }}>
-                    {t('ownKeys.cancel', 'Cancel')}
-                  </Button>
-                </form>
+              <div className="flex shrink-0 items-center gap-2">
+              {busy === row.id ? <Loader2 className="size-4 animate-spin text-zinc-500" /> : null}
+              {row.saved ? (
+                <>
+                  <SettingsButton type="button" disabled={!!busy}
+                    onClick={() => { setEditing(row.id); setDraft(''); }}>
+                    {t('ownKeys.replace', 'Replace')}
+                  </SettingsButton>
+                  {row.saved.status !== 'invalid' ? (
+                    <SettingsButton type="button" disabled={!!busy}
+                      onClick={() => void recheck(row)}>
+                      {t('ownKeys.check', 'Check')}
+                    </SettingsButton>
+                  ) : null}
+                  <SettingsButton type="button" disabled={!!busy}
+                    onClick={() => void remove(row)}>
+                    {t('ownKeys.remove', 'Remove')}
+                  </SettingsButton>
+                </>
+              ) : editing !== row.id ? (
+                <SettingsButton type="button" disabled={!!busy}
+                  onClick={() => { setEditing(row.id); setDraft(''); }}>
+                  {t('ownKeys.add', 'Add key')}
+                </SettingsButton>
               ) : null}
-              {editing === row.id ? (
-                <a href={row.keysUrl} target="_blank" rel="noopener noreferrer" className="mt-1 inline-block text-xs text-zinc-400 underline">
-                  {t('ownKeys.getKey', 'Get a {{name}} key', { name: row.label })}
-                </a>
-              ) : null}
-            </li>
-          ))}
-        </ul>
-      )}
-      {rows && expanded ? (
-        <button type="button" aria-expanded data-own-keys-toggle className="mt-2 mr-4 inline-flex items-center gap-1 text-xs text-zinc-400 underline" onClick={() => setOpen(false)}>
-          {t('ownKeys.hideProviders', 'Hide AI providers')}
-          <ChevronDown className="size-3 rotate-180" />
-        </button>
-      ) : null}
-      {rows && expanded && saved.length > 0 && saved.length < rows.length ? (
-        <button type="button" className="mt-2 text-xs text-zinc-400 underline" onClick={() => setShowAll(v => !v)}>
+              </div>
+            </div>
+            {editing === row.id ? (
+              <form className="mt-2 flex items-center gap-2" onSubmit={event => { event.preventDefault(); void save(row); }}>
+                <Input
+                  type="password"
+                  name={`own-key-${row.id}`}
+                  autoComplete="off"
+                  spellCheck={false}
+                  autoFocus
+                  value={draft}
+                  onChange={event => setDraft(event.target.value)}
+                  placeholder={t('ownKeys.paste', 'Paste your {{name}} key', { name: row.label })}
+                  className={`${SETTINGS_FIELD_CLASS} min-w-0 flex-1`}
+                />
+                <SettingsButton type="submit" disabled={!!busy || draft.trim().length < 8}>
+                  {t('ownKeys.save', 'Save')}
+                </SettingsButton>
+                <SettingsButton type="button" disabled={!!busy}
+                  onClick={() => { setEditing(null); setDraft(''); }}>
+                  {t('ownKeys.cancel', 'Cancel')}
+                </SettingsButton>
+              </form>
+            ) : null}
+            {editing === row.id ? (
+              <a href={row.keysUrl} target="_blank" rel="noopener noreferrer" className="mt-1 inline-block text-xs text-zinc-400 underline">
+                {t('ownKeys.getKey', 'Get a {{name}} key', { name: row.label })}
+              </a>
+            ) : null}
+          </li>
+        ))}
+      </ul>
+      {saved.length > 0 && saved.length < rows.length ? (
+        <button type="button" className="min-h-11 text-sm text-zinc-400 underline" onClick={() => setShowAll(v => !v)}>
           {showAll ? t('ownKeys.showLess', 'Show only my keys') : t('ownKeys.addAnother', 'Add another provider')}
         </button>
       ) : null}
+    </SettingsFold>
     </div>
   );
 }

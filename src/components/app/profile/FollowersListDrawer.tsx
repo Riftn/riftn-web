@@ -62,6 +62,7 @@ import { ReportModal } from '@/components/app/modals/ReportModal';
 import { playFollowBackChime } from '@/lib/follow-back-chime';
 import { BadgedName } from '@/components/app/BadgedName';
 import { formatCount } from '@/lib/format-count';
+import type { BadgeLock } from '@/lib/staking-badges';
 import { profilePath } from '@/lib/profile-path';
 import { personName, personHandle } from '@/lib/person-name';
 
@@ -126,6 +127,8 @@ interface UserListItem {
   isPending?: boolean;
   /** Staked tokens for the badge — already zeroed when the holder opted out. */
   badgeBalance?: number | string | null;
+  /** The tier they locked in, which can outrank what the balance earns today. */
+  badgeLock?: BadgeLock | null;
   followedAt?: string;
   joinedAt?: string;
 }
@@ -154,6 +157,7 @@ function mapFollowListItem(item: FollowListItem): UserListItem {
     followsYou: item.followsYou,
     isPrivate: item.isPrivate,
     badgeBalance: item.hideBadgeAndBalance ? 0 : item.badgeBalance,
+    badgeLock: item.hideBadgeAndBalance ? null : item.badgeLock,
     followedAt: item.followedAt,
     joinedAt: item.createdAt,
   };
@@ -237,6 +241,7 @@ const NetworkRow = memo(function NetworkRow({ user, isNew, isSelf, showFollowsYo
           <BadgedName
             verified={user.isVerified}
             badgeBalance={user.badgeBalance}
+            badgeLock={user.badgeLock}
             username={user.username}
             className="block truncate text-[14px] font-semibold leading-5 text-white"
           >

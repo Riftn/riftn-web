@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>{{APP_NAME}}</title>
-  <!-- The card people see when your link is posted on DeHub (3:2 image). -->
+  <!-- The card people see when your link is posted on Riftn (3:2 image). -->
   <meta name="dehub:miniapp" content='{"version":"1","imageUrl":"https://YOUR-DOMAIN/card-3x2.png","button":{"title":"Open {{APP_NAME}}","action":{"url":"https://YOUR-DOMAIN/"}}}'>
   <script src="https://riftn.com/sdk/miniapp.js"></script>
   <style>
@@ -18,8 +18,8 @@
 <body>
   <main>
     <h1 id="hello">{{APP_NAME}}</h1>
-    <p id="status">Open this page inside DeHub to try it.</p>
-    <button id="share">Share to DeHub</button>
+    <p id="status">Open this page inside Riftn to try it.</p>
+    <button id="share">Share to Riftn</button>
     <button id="tip" class="secondary">Tip 10 DHB</button>
   </main>
   <script>
@@ -28,11 +28,11 @@
       if (!dehub.isInDehub()) return;
       const { user } = await dehub.context;
       document.getElementById('hello').textContent = user ? `Hi ${user.displayName || user.handle}` : 'Hi there';
-      status.textContent = user ? 'You are signed in with DeHub.' : 'Sign in on DeHub to tip.';
+      status.textContent = user ? 'You are signed in with Riftn.' : 'Sign in on Riftn to tip.';
       dehub.ready();
 
       document.getElementById('share').onclick = () =>
-        dehub.actions.composePost({ text: 'Trying {{APP_NAME}} on DeHub', embedUrl: location.href }).catch(() => {});
+        dehub.actions.composePost({ text: 'Trying {{APP_NAME}} on Riftn', embedUrl: location.href }).catch(() => {});
 
       document.getElementById('tip').onclick = async () => {
         try {

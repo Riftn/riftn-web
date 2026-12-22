@@ -3,9 +3,10 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { TwitchMirrorSettings } from '@/components/app/settings/TwitchMirrorSettings';
 
-const mocks = vi.hoisted(() => ({ status: vi.fn(), enable: vi.fn(), connect: vi.fn(), disconnect: vi.fn() }));
+const mocks = vi.hoisted(() => ({ status: vi.fn(), enable: vi.fn(), connect: vi.fn(), disconnect: vi.fn(), ok: vi.fn(), bad: vi.fn() }));
 vi.mock('@/lib/api/dehub/twitch-mirror', () => ({ twitchMirror: mocks }));
 vi.mock('@/contexts/AuthContext', () => ({ useAuth: () => ({ user: { address: '0xcreator' } }) }));
+vi.mock('sonner', () => ({ toast: { success: mocks.ok, error: mocks.bad } }));
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 
 function show() {
@@ -65,4 +66,13 @@ describe('Twitch mirroring controls', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('twitchMirror.failed');
     expect(screen.getByText('twitchMirror.connect')).toBeEnabled();
   });
+
+  it.each([['connected', 'ok', 'twitchMirror.connected'], ['failed', 'bad', 'twitchMirror.failed']] as const)(
+    'says once that the Twitch sign-in %s and tidies the address', async (result, tone, message) => {
+      mocks.status.mockResolvedValue({ available: true, connected: false });
+      window.history.replaceState(null, '', `/app/settings?tab=profile&twitch=${result}#twitch-mirror`);
+      show();
+      await waitFor(() => expect(mocks[tone]).toHaveBeenCalledWith(message));
+      expect(window.location.search).toBe('?tab=profile');
+    });
 });

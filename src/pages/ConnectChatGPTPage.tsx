@@ -4,10 +4,9 @@ import ArrowLeft from '@/components/ui/cut-icons/back';
 import { SEOHead } from '@/components/SEOHead';
 import AccountConnection from '@/components/AccountConnection';
 import ConnectChatGPTLink, { ChatGPTManualSteps } from '@/components/ConnectChatGPTLink';
-import ogImage from '@/assets/og-chatgpt.jpg';
 
 const PAGE_URL = 'https://riftn.com/connect/chatgpt';
-const OG_IMAGE = new URL(ogImage, PAGE_URL).href;
+const OG_IMAGE = 'https://riftn.com/og/connect-chatgpt.jpg';
 
 export default function ConnectChatGPTPage() {
   const { t } = useTranslation();

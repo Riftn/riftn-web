@@ -19,9 +19,8 @@ import { fetchTelegramLoginConfig, startTelegramLogin, TelegramPopupBlockedError
 import { EmailSignInSettings } from './EmailSignInSettings';
 import {
   SettingsRow,
-  SETTINGS_CONTROL_CLASS,
+  SettingsButton,
   SETTINGS_FIELD_CLASS,
-  SETTINGS_INLINE_ACTION_CLASS,
 } from './SettingsRow';
 
 const TelegramMark = () => (
@@ -107,16 +106,15 @@ export function SignInMethods() {
   const phoneReady = /^\+[1-9]\d{6,14}$/.test(toE164Phone(phone));
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-2">
       <div className="space-y-3">
         <SettingsRow
           icon={<Phone className="size-5" />}
           title={t('settings.signInWays.phone')}
-          description={methods?.phone ?? t(methods ? 'settings.signInWays.phoneDesc' : 'settings.signInWays.emailFirst')}
+          description={methods?.phone ?? (methods ? null : t('settings.signInWays.emailFirst'))}
+          info={<p>{t('settings.signInWays.phoneDesc')}</p>}
           action={methods?.phone ? active : methods && !phoneOpen ? (
-            <Button variant="outline" size="sm" className={SETTINGS_CONTROL_CLASS} onClick={() => setPhoneOpen(true)}>
-              {t('settings.signInWays.add')}
-            </Button>
+            <SettingsButton onClick={() => setPhoneOpen(true)}>{t('settings.signInWays.add')}</SettingsButton>
           ) : null}
         />
         {phoneOpen && !methods?.phone && (
@@ -141,12 +139,12 @@ export function SignInMethods() {
               />
             )}
             <div className="flex items-center gap-2">
-              <Button
-                type="submit" variant="outline" className={SETTINGS_INLINE_ACTION_CLASS}
+              <SettingsButton field
+                type="submit"
                 disabled={busy !== null || (codeSent ? code.length !== 6 : !phoneReady)}
               >
                 {busy === 'phone' ? spinner : t(codeSent ? 'settings.emailSignInConfirm' : 'settings.emailSignInSend')}
-              </Button>
+              </SettingsButton>
               <Button
                 type="button" variant="ghost" disabled={busy !== null}
                 className="h-10 shrink-0 rounded-xl px-3 text-zinc-400 hover:text-white"
@@ -167,18 +165,14 @@ export function SignInMethods() {
         title="Telegram"
         description={methods?.telegram?.name
           ? `@${methods.telegram.name}`
-          : t(methods ? 'settings.signInWays.telegramDesc' : 'settings.signInWays.emailFirst')}
+          : methods ? null : t('settings.signInWays.emailFirst')}
+        info={<p>{t('settings.signInWays.telegramDesc')}</p>}
         action={!methods ? null : methods.telegram && !methods.telegram.removable ? active : (
-          <Button
-            variant="outline" size="sm" disabled={busy !== null} className={SETTINGS_CONTROL_CLASS}
-            onClick={methods.telegram ? removeTelegram : addTelegram}
-          >
+          <SettingsButton disabled={busy !== null} onClick={methods.telegram ? removeTelegram : addTelegram}>
             {busy === 'telegram' ? spinner : t(methods.telegram ? 'settings.emailSignInRemove' : 'settings.signInWays.link')}
-          </Button>
+          </SettingsButton>
         )}
       />
-
-      <p className="text-sm text-zinc-500">{t('settings.signInWays.hint')}</p>
     </div>
   );
 }

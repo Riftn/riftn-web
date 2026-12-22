@@ -3,7 +3,7 @@
     "name": "{{APP_NAME}}",
     "homeUrl": "https://YOUR-DOMAIN/",
     "iconUrl": "https://YOUR-DOMAIN/icon-1024.png",
-    "subtitle": "Built on DeHub",
+    "subtitle": "Built on Riftn",
     "description": "Say what your app does in one or two sentences.",
     "category": "utility",
     "tags": ["starter"],

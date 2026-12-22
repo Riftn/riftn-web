@@ -11,7 +11,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import Check from "@/components/ui/cut-icons/check";
-import Users from "@/components/ui/cut-icons/communities";
 
 import Plus from "@/components/ui/cut-icons/add";
 import X from "@/components/ui/cut-icons/close";
@@ -21,6 +20,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useSelfBadge } from '@/hooks/use-self-badge-balance';
 import { buildAvatarUrl, deviceWidth } from '@/lib/media-url';
 import { ButtonLoader } from '@/components/app/DeHubLoader';
+import { SettingInfo } from './SettingInfo';
 import { SavedProfileName } from '@/components/app/profile/SavedProfileName';
 import { RemoveSavedProfileDialog } from '@/components/app/profile/RemoveSavedProfileDialog';
 import {
@@ -80,33 +80,27 @@ export function ProfilesSection({ onSelect }: { onSelect?: () => void } = {}) {
 
   return (
     <div>
-      {/* Same heading as every other section on the page; the description
-          and allowance sit under it as body copy rather than trailing the
-          title on one line. */}
-      <h3 className="mb-4 flex items-center gap-2 text-sm font-medium text-zinc-400">
-        <Users className="size-4" />
+      <h3 className="mb-4 flex items-center gap-1.5 text-sm font-medium text-zinc-400">
         {t('settings.profiles', 'Profiles')}
-      </h3>
-      {/* The allowance is stated whether or not it has been reached — finding
-          out only at the moment you are refused is what makes a limit feel
-          arbitrary. */}
-      <p className="mb-4 text-sm text-zinc-500">
-        {t('settings.profilesDesc', 'Accounts saved on this device')}
-        {' · '}
-        {t('settings.profilesUsed', '{{used}} of {{max}} used', {
-          used: profiles.length,
-          max: allowance.maxProfiles,
-        })}
-        {allowance.nextTierName && (
-          <>
-            {' · '}
-            {t('settings.profilesNextTier', '{{tier}} tier keeps {{count}}', {
+        {/* The allowance is stated whether or not it has been reached: finding
+            out only at the moment you are refused is what makes a limit feel
+            arbitrary. */}
+        <SettingInfo label={t('settings.profiles', 'Profiles')}>
+          <p>{t('settings.profilesDesc', 'Accounts saved on this device')}</p>
+          {allowance.nextTierName && (
+            <p>{t('settings.profilesNextTier', '{{tier}} tier keeps {{count}}', {
               tier: allowance.nextTierName,
               count: allowance.nextTierProfiles,
-            })}
-          </>
-        )}
-      </p>
+            })}</p>
+          )}
+        </SettingInfo>
+        <span className="ms-auto font-normal text-zinc-500">
+          {t('settings.profilesUsed', '{{used}} of {{max}} used', {
+            used: profiles.length,
+            max: allowance.maxProfiles,
+          })}
+        </span>
+      </h3>
 
       {/* One account per row, the same width as the Add profile button below:
           a two-up grid left a ragged half-row whenever the count was odd. */}

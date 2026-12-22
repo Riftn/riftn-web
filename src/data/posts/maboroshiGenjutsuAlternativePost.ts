@@ -38,7 +38,7 @@ Because the motion comes from real footage, the result moves like real footage. 
 
 ## The price comparison
 
-![Pay per clip with no subscription on Riftn Maboroshi](/media/maboroshi/fig-pay-per-clip.jpg)
+![Pay per clip with no subscription on Riftn Maboroshi](/media/maboroshi/fig-pay-per-clip-riftn.jpg)
 
 Higgsfield only publishes Genjutsu prices for a 15-second clip, so that is the length we compare on. Its figures come from its own Genjutsu launch page, checked September 2026, where it converts credits to dollars at about 5 cents a credit. Riftn's figures come straight from the Maboroshi price list.
 
@@ -71,7 +71,7 @@ A comparison that only shows the flattering rows is an advert, so here are the u
 
 Higgsfield does not publish how Genjutsu works. The open-source community worked it out anyway. Our starting point was the MIT-licensed **Genjutsu Open Source Workflow** by Sirio Berati, which showed that the effect is not one magic model. It is a chain of well-known open models feeding a reference-to-video model. We took that workflow, kept the parts that matter, replaced the parts that were not safe to run for real users, and turned it into a hosted product with payments, review steps and recovery.
 
-![Open the box: the open model chain behind Genjutsu-style editing](/media/maboroshi/fig-open-the-box.jpg)
+![Open the box: the open model chain behind Genjutsu-style editing](/media/maboroshi/fig-open-the-box-riftn.jpg)
 
 Here is the chain, in the order a clip goes through it.
 
@@ -113,11 +113,11 @@ On the Kling route, the original clip and one or two character images go to **Kl
 
 Both routes finish by restoring the **complete original audio track**, copied over untouched rather than re-encoded. The voice, the beat and the timing are exactly as you filmed them. This is the detail people notice first when they compare outputs.
 
-![Keep the sound: the original audio goes back on untouched](/media/maboroshi/fig-keep-the-sound.jpg)
+![Keep the sound: the original audio goes back on untouched](/media/maboroshi/fig-keep-the-sound-riftn.jpg)
 
 ### What we changed from the open-source version
 
-![Your clips only: private jobs and signed links that expire](/media/maboroshi/fig-your-clips-only.jpg)
+![Your clips only: private jobs and signed links that expire](/media/maboroshi/fig-your-clips-only-riftn.jpg)
 
 - **No public upload hosts.** The original workflow sent media through temporary public file hosts. Maboroshi keeps every file on Riftn and hands the models expiring signed links instead.
 - **Your clips are private.** Every job belongs to the account that made it. Nobody else can list it, see it or download it.
@@ -126,7 +126,7 @@ Both routes finish by restoring the **complete original audio track**, copied ov
 
 ## How to make your first swap
 
-![Make your first swap in Riftn Creator](/media/maboroshi/fig-first-swap.jpg)
+![Make your first swap in Riftn Creator](/media/maboroshi/fig-first-swap-riftn.jpg)
 
 1. Open [riftn.com/creator/maboroshi](/creator/maboroshi), or pick Maboroshi in the video model search inside [Riftn Creator](/creator).
 2. Browse the 180 looks if you want a starting direction. You can search and filter them before you even sign in.

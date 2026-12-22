@@ -1,6 +1,6 @@
 # {{APP_NAME}} server
 
-Checks what DeHub sends your app: sign-in tokens, payment receipts and webhooks, and sends notifications.
+Checks what Riftn sends your app: sign-in tokens, payment receipts and webhooks, and sends notifications.
 
 ```bash
 npm install

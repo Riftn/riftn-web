@@ -312,7 +312,7 @@ const Dapp = () => {
       </div>
       
       <div className="my-6">
-        <img src="/media/docs-hero-videos.png" alt={t('dapp.altHero')} width={1440} height={940} className="w-full h-auto rounded-lg border border-border shadow-sm" />
+        <img src="/media/docs-hero-videos-riftn.png" alt={t('dapp.altHero')} width={1440} height={940} className="w-full h-auto rounded-lg border border-border shadow-sm" />
       </div>
       
       {/* On-this-page quick nav. Frosted with the docs header's own recipe
@@ -375,7 +375,7 @@ const Dapp = () => {
           <p className="text-foreground/80 leading-relaxed mb-4 font-exo">{t('dapp.intro3')}</p>
           
           <div className="my-6">
-            <img src="/media/docs-connect-wallet.png" alt={t('dapp.altSignIn')} width={1440} height={940} loading="lazy" decoding="async" className="w-full h-auto rounded-lg border border-border shadow-sm" />
+            <img src="/media/docs-connect-wallet-riftn.png" alt={t('dapp.altSignIn')} width={1440} height={940} loading="lazy" decoding="async" className="w-full h-auto rounded-lg border border-border shadow-sm" />
             <p className="text-center text-sm text-muted-foreground mt-3 italic font-exo">{t('dapp.walletCaption')}</p>
           </div>
           
@@ -471,7 +471,7 @@ const Dapp = () => {
           <h2 className="text-2xl font-semibold text-foreground mb-4 font-exo">{t('dapp.feedsTitle')}</h2>
           <p className="text-foreground/80 leading-relaxed mb-4 font-exo">{t('dapp.feedsDesc')}</p>
           <p className="text-foreground/80 leading-relaxed mb-4 font-exo">{t('dapp.feedsDesc2')}</p>
-          <Shot src="/media/docs-feed-home.png" alt={t('dapp.altFeed')} />
+          <Shot src="/media/docs-feed-home-riftn.png" alt={t('dapp.altFeed')} />
           <h3 className="text-xl font-semibold text-foreground mb-3 font-exo">{t('dapp.keyFeatures')}</h3>
           <ul className="list-disc list-inside text-foreground/80 space-y-2 mb-4 font-exo">
             <li><strong>{t('dapp.feedsHome')}</strong> {t('dapp.feedsHomeDesc')}</li>
@@ -804,13 +804,13 @@ const Dapp = () => {
           </ul>
           
           <div className="my-6">
-            <img src="/media/docs-profile.png" alt={t('dapp.altProfile')} width={1440} height={940} loading="lazy" decoding="async" className="w-full h-auto rounded-lg border border-border shadow-sm" />
+            <img src="/media/docs-profile-riftn.png" alt={t('dapp.altProfile')} width={1440} height={940} loading="lazy" decoding="async" className="w-full h-auto rounded-lg border border-border shadow-sm" />
           </div>
         </section>
 
         <section id="top-up" className="scroll-mt-32">
           <h2 className="text-2xl font-semibold text-foreground mb-4 font-exo">{t('dapp.topUpTitle')}</h2>
-          <Shot src="/media/docs-buy.png" alt={t('dapp.topUpShotAlt')} />
+          <Shot src="/media/docs-buy-riftn.png" alt={t('dapp.topUpShotAlt')} />
           <p className="text-foreground/80 leading-relaxed mb-6 font-exo">{t('dapp.topUpDesc')}</p>
           
           <Card>
@@ -888,7 +888,7 @@ const Dapp = () => {
         </section>
 
         <div className="my-6">
-          <img src="/media/docs-explore.png" alt={t('dapp.altExplore')} width={1440} height={940} loading="lazy" decoding="async" className="w-full h-auto rounded-lg border border-border shadow-sm" />
+          <img src="/media/docs-explore-riftn.png" alt={t('dapp.altExplore')} width={1440} height={940} loading="lazy" decoding="async" className="w-full h-auto rounded-lg border border-border shadow-sm" />
         </div>
 
         <section id="badges" className="scroll-mt-32">
@@ -1801,7 +1801,7 @@ const Dapp = () => {
           </h2>
           <p className="text-foreground/80 leading-relaxed mb-4 font-exo">{t('dapp.communitiesDesc')}</p>
           <p className="text-foreground/80 leading-relaxed mb-4 font-exo">{t('dapp.communitiesDesc2')}</p>
-          <Shot src="/media/docs-communities.png" alt={t('dapp.altCommunities')} />
+          <Shot src="/media/docs-communities-riftn.png" alt={t('dapp.altCommunities')} />
           <h3 className="text-xl font-semibold text-foreground mb-3 font-exo">{t('dapp.keyFeatures')}</h3>
           <ul className="list-disc list-inside text-foreground/80 space-y-2 mb-4 font-exo">
             <li><strong>{t('dapp.communitiesB1')}</strong> {t('dapp.communitiesB1Desc')}</li>
@@ -1826,7 +1826,7 @@ const Dapp = () => {
           <p className="text-foreground/80 leading-relaxed mb-4 font-exo">{t('dapp.stagesDesc')}</p>
           <p className="text-foreground/80 leading-relaxed mb-4 font-exo">{t('dapp.stagesDesc2')}</p>
           <p className="text-foreground/80 leading-relaxed mb-4 font-exo">{t('dapp.stagesDesc3')}</p>
-          <Shot src="/media/docs-stages.png" alt={t('dapp.altStages')} />
+          <Shot src="/media/docs-stages-riftn.png" alt={t('dapp.altStages')} />
           <h3 className="text-xl font-semibold text-foreground mb-3 font-exo">{t('dapp.keyFeatures')}</h3>
           <ul className="list-disc list-inside text-foreground/80 space-y-2 mb-4 font-exo">
             <li><strong>{t('dapp.stagesB1')}</strong> {t('dapp.stagesB1Desc')}</li>
@@ -1851,8 +1851,8 @@ const Dapp = () => {
             <li><strong>{t('dapp.tvRadioB2')}</strong> {t('dapp.tvRadioB2Desc')}</li>
             <li><strong>{t('dapp.tvRadioB3')}</strong> {t('dapp.tvRadioB3Desc')}</li>
           </ul>
-          <Shot src="/media/docs-tv.png" alt={t('dapp.altTv')} />
-          <Shot src="/media/docs-music.png" alt={t('dapp.altMusic')} />
+          <Shot src="/media/docs-tv-riftn.png" alt={t('dapp.altTv')} />
+          <Shot src="/media/docs-music-riftn.png" alt={t('dapp.altMusic')} />
         </section>
 
                 <GuideSection
@@ -1902,8 +1902,8 @@ const Dapp = () => {
           </h2>
           <p className="text-foreground/80 leading-relaxed mb-4 font-exo">{t('dapp.walletHubDesc')}</p>
           <p className="text-foreground/80 leading-relaxed mb-4 font-exo">{t('dapp.walletHubDesc2')}</p>
-          <Shot src="/media/docs-wallet.png" alt={t('dapp.altWallet')} />
-          <Shot src="/media/docs-command-centre.png" alt={t('dapp.altCommandCentre')} />
+          <Shot src="/media/docs-wallet-riftn.png" alt={t('dapp.altWallet')} />
+          <Shot src="/media/docs-command-centre-riftn.png" alt={t('dapp.altCommandCentre')} />
           <h3 className="text-xl font-semibold text-foreground mb-3 font-exo">{t('dapp.keyFeatures')}</h3>
           <ul className="list-disc list-inside text-foreground/80 space-y-2 mb-4 font-exo">
             <li><strong>{t('dapp.walletHubB1')}</strong> {t('dapp.walletHubB1Desc')}</li>
@@ -1952,7 +1952,7 @@ const Dapp = () => {
           </h2>
           <p className="text-foreground/80 leading-relaxed mb-4 font-exo">{t('dapp.workDesc')}</p>
           <p className="text-foreground/80 leading-relaxed mb-4 font-exo">{t('dapp.workDesc2')}</p>
-          <Shot src="/media/docs-bounties.png" alt={t('dapp.altBounties')} />
+          <Shot src="/media/docs-bounties-riftn.png" alt={t('dapp.altBounties')} />
           <h3 className="text-xl font-semibold text-foreground mb-3 font-exo">{t('dapp.keyFeatures')}</h3>
           <ul className="list-disc list-inside text-foreground/80 space-y-2 mb-4 font-exo">
             <li><strong>{t('dapp.workB1')}</strong> {t('dapp.workB1Desc')}</li>
@@ -2003,7 +2003,7 @@ const Dapp = () => {
           </ul>
           <h3 className="text-xl font-semibold text-foreground mb-3 font-exo">{t('dapp.aiSuiteCreditsTitle')}</h3>
           <p className="text-foreground/80 leading-relaxed mb-4 font-exo">{t('dapp.aiSuiteCreditsDesc')}</p>
-          <Shot src="/media/docs-assistant.png" alt={t('dapp.altAssistant')} />
+          <Shot src="/media/docs-assistant-riftn.png" alt={t('dapp.altAssistant')} />
           {/* Full AI Toolkits reference, folded in from /docs/ai-toolkits */}
           <div className="mt-8">
             <AIToolkits />
@@ -2163,7 +2163,7 @@ const Dapp = () => {
 <section id="advertising" className="scroll-mt-32">
           <h2 className="text-2xl font-semibold text-foreground mb-4 font-exo">{t('dapp.adsPortalTitle')}</h2>
           <p className="text-foreground/80 leading-relaxed mb-4 font-exo">{t('dapp.adsPortalDesc')}</p>
-          <Shot src="/media/docs-ads.png" alt={t('dapp.altAds')} />
+          <Shot src="/media/docs-ads-riftn.png" alt={t('dapp.altAds')} />
           <p className="text-foreground/80 font-exo">
             <Link to="/docs/advertising" className="text-primary hover:underline inline-flex items-center gap-1">
               {t('dapp.adsPortalLink')} <ExternalLink className="w-3.5 h-3.5" />
@@ -2175,13 +2175,13 @@ const Dapp = () => {
           <h2 className="text-2xl font-semibold text-foreground mb-4 font-exo">{t('dapp.featureBoardTitle')}</h2>
           <p className="text-foreground/80 leading-relaxed mb-4 font-exo">{t('dapp.featureBoardDesc')}</p>
           <p className="text-foreground/80 leading-relaxed mb-4 font-exo">{t('dapp.featureBoardDesc2')}</p>
-          <Shot src="/media/docs-features.png" alt={t('dapp.altFeatures')} />
+          <Shot src="/media/docs-features-riftn.png" alt={t('dapp.altFeatures')} />
         </section>
 
         <section id="connect" className="scroll-mt-32">
           <h2 className="text-2xl font-semibold text-foreground mb-4 font-exo">{t('dapp.connectTitle')}</h2>
           <p className="text-foreground/80 leading-relaxed mb-4 font-exo">{t('dapp.connectDesc')}</p>
-          <Shot src="/media/docs-connect.png" alt={t('dapp.altConnect')} />
+          <Shot src="/media/docs-connect-riftn.png" alt={t('dapp.altConnect')} />
         </section>
 
         <GuideSection

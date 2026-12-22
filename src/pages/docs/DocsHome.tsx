@@ -40,7 +40,7 @@ const DocsHome = () => {
       bannerImage = '/media/b632bee7-0228-48be-b4ac-7ac0ab5e9994.png';
       bannerImageAlt = t('home.bannerAltHelmet');
     } else if (latestPost.slug === 'fresh-experience-revamped-app-feed-with-audio-replies-live-talk-spaces') {
-      bannerImage = '/media/eeb2e5c9-2347-4865-876e-31f38fe4412a.png';
+      bannerImage = '/media/app-feed-riftn.png';
       bannerImageAlt = t('home.bannerAltAppFeed');
     } else if (latestPost.slug === 'transparency-hub-dhbscancom-launches-for-contract-activity-tracking') {
       bannerImage = '/media/3b0272d6-6cae-4b9a-a303-5fdf970d17e7.png';

@@ -1665,6 +1665,7 @@
     "libraryPrompt": "Montre les dernières créations de ma bibliothèque Riftn."
   },
   "twitchMirror": {
+    "connected": "Twitch connecté",
     "title": "Rediffusion Twitch",
     "intro": "Diffusez sur Twitch comme d’habitude. Votre direct peut apparaître automatiquement sur Riftn, sans outil supplémentaire.",
     "unavailable": "La rediffusion Twitch n’est pas encore disponible.",
@@ -2145,6 +2146,10 @@
     "doubleTapReactionDesc": "Sur téléphone, appuyez deux fois sur une publication pour l'envoyer. Maintenez pour choisir une autre réaction.",
     "doubleTapReaction": "Réaction par double appui",
     "phoneEmailDesc": "Ajoute un e-mail pour te connecter avec ton téléphone ou ton e-mail.",
+    "moreInfo": "Plus d’infos",
+    "groupOnProfile": "Affiché sur votre profil",
+    "groupStreaming": "Diffusion en direct",
+    "groupApps": "Applis et outils",
     "signInWays": {
       "title": "Façons de se connecter",
       "phone": "Téléphone",

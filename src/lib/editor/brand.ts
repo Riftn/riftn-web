@@ -45,8 +45,8 @@ export function addBrandLogo(kit: BrandKit = useBrandStore.getState().kit): stri
 
 /** The official Riftn look: monochrome palette, Exo headings, Inter body, white wordmark. */
 export const DEHUB_BRAND_COLORS = ["#ffffff", "#c9ccd1", "#6b6f76", "#1a1b1e", "#000000"];
-const DEHUB_LOGO_URL = "/brand-kit/brand/wordmark-white.png";
-const DEHUB_LOGO_NAME = "dehub-wordmark-white.png";
+const DEHUB_LOGO_URL = "/brand-kit/brand/riftn-logo-white.png";
+const DEHUB_LOGO_NAME = "riftn-wordmark-white.png";
 
 /**
  * One click: load the Riftn brand into the kit (adding the wordmark to Media

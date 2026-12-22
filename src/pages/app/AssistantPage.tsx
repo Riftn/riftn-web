@@ -1779,7 +1779,7 @@ function AssistantPageForAccount() {
           id: (Date.now() + 1).toString(),
           role: 'assistant',
           content: t('assistant.officialLogo'),
-          imageUrl: dehubLogo
+          imageUrl: '/og-image.png'
         };
         setMessages(prev => [...prev, assistantMessage]);
         queueMessage(assistantMessage);
