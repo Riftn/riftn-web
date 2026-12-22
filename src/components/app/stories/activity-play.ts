@@ -39,7 +39,7 @@ export interface ActivityPlay {
   /** Short viewer count on a live's badge ("1.2K"). */
   crowd?: string | null;
   /** On-air stream: played muted-or-not right in the page. */
-  live?: { streamId: string; urls: string[] };
+  live?: { streamId: string; urls: string[]; tokenId?: number };
   /** A page of "Your year". */
   year?: YearSlide;
   show?: ActivityShow;

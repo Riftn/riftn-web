@@ -40,6 +40,8 @@ import { personName, personHandle } from '@/lib/person-name';
 export interface LiveNowItem {
   kind: 'stage' | 'stream';
   id: string;
+  /** The live's post number: its chat, hearts and tips all hang on this, not on `id`. */
+  tokenId?: number;
   title: string;
   wallet: string;
   username: string | null;
@@ -150,6 +152,7 @@ export function useLiveNowItems(): { items: LiveNowItem[]; open: (item: LiveNowI
         list.push({
           kind: 'stream',
           id,
+          tokenId: Number((raw as { tokenId?: unknown }).tokenId) || undefined,
           title: stream.title,
           at: raw.startedAt || raw.createdAt || null,
           wallet: String(stream.creatorId ?? ''),

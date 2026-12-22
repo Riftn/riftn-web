@@ -74,9 +74,11 @@ function LiveSlide({ play, cover, author, muted, onReady }: { play: ActivityPlay
   // Join live is one tap away: its code loads while the preview plays.
   useEffect(warmLiveRoom, []);
   const live = play.live!;
+  // The room is named after the post. Any other id reads the public chat.
   const chat = useQuery({
     queryKey: ['story-live-chat', live.streamId],
-    queryFn: async () => (await getLiveChatMessagePage(streamChatRoomId(live.streamId), { limit: 8 })).messages,
+    enabled: !!live.tokenId,
+    queryFn: async () => (await getLiveChatMessagePage(streamChatRoomId(live.tokenId!), { limit: 8 })).messages,
     refetchInterval: 4000,
     staleTime: 3000,
     retry: false,
