@@ -10,6 +10,8 @@
  * that hasn't happened yet the title flash is what's left.
  */
 
+import { readRingtone } from './ringtone-choice';
+
 /** Buzz, rest, buzz, long rest: the rhythm people read as a phone ringing. */
 const RING_BUZZ = [700, 300, 700];
 const RING_CYCLE_MS = 3000;
@@ -18,8 +20,43 @@ let incomingOut: GainNode | null = null;
 let buzzTimer: ReturnType<typeof setInterval> | null = null;
 let titleTimer: ReturnType<typeof setInterval> | null = null;
 let savedTitle: string | null = null;
+/** Stops the picked ringtone; null while the plain Riftn ring is the sound. */
+let stopPicked: (() => void) | null = null;
+let buzzes = true;
+
+/**
+ * Play the ringtone picked in Settings > Messages. Anything that goes wrong
+ * hands back to the Riftn ring, so a call never comes in silent.
+ */
+function startPicked(): void {
+  const saved = readRingtone();
+  buzzes = saved.pick !== 'own' || saved.own?.vibrate !== false;
+  if (saved.pick === 'riftn') return;
+  const ctx = audioContext();
+  if (!ctx) return;
+  let stopped = false;
+  let stopSound: (() => void) | null = null;
+  const stop = () => { stopped = true; stopSound?.(); };
+  const plain = () => {
+    if (stopped) return;
+    stop();
+    stopPicked = null;
+    ringAndBuzz();
+  };
+  stopPicked = stop;
+  void import('./ring-player').then(async player => {
+    const ring = await player.savedRing(ctx, saved);
+    if (stopped) return;
+    if (!ring) { plain(); return; }
+    stopSound = player.loopRing(ctx, ring, plain);
+  }).catch(plain);
+}
 
 function ringAndBuzz() {
+  if (buzzes) {
+    try { navigator.vibrate?.(RING_BUZZ); } catch { /* no motor */ }
+  }
+  if (stopPicked) return;
   // Use the phone double ring with its own output so stopping caller audio
   // cannot silence an incoming call.
   try {
@@ -33,11 +70,11 @@ function ringAndBuzz() {
       scheduleRingCycle(ctx, incomingOut, 'ringing', ctx.currentTime);
     }
   } catch { /* Vibration and the tab title still signal the call. */ }
-  try { navigator.vibrate?.(RING_BUZZ); } catch { /* no motor */ }
 }
 
 export function startCallRingtone(titleLine: string): void {
   if (typeof window === 'undefined' || buzzTimer) return;
+  startPicked();
   ringAndBuzz();
   buzzTimer = setInterval(ringAndBuzz, RING_CYCLE_MS);
   savedTitle = document.title;
@@ -55,6 +92,8 @@ export function stopCallRingtone(): void {
   buzzTimer = null;
   titleTimer = null;
   try { navigator.vibrate?.(0); } catch { /* nothing to stop */ }
+  stopPicked?.();
+  stopPicked = null;
   try { incomingOut?.disconnect(); } catch { /* already stopped */ }
   incomingOut = null;
   if (savedTitle !== null) {
@@ -78,7 +117,8 @@ let ringbackOut: GainNode | null = null;
 let ringbackKind: RingbackKind | null = null;
 let ringbackTimer: ReturnType<typeof setTimeout> | null = null;
 
-function audioContext(): AudioContext | null {
+/** The one audio context calls and ringtone previews share. */
+export function audioContext(): AudioContext | null {
   if (typeof window === 'undefined') return null;
   const Ctor = window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
   if (!Ctor) return null;

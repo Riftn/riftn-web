@@ -30,7 +30,7 @@ interface DmStatusResponse {
 }
 
 /** Who may ring you for a one-to-one call (backend src/dm/dm-call-privacy.ts). */
-export type WhoCanCall = 'everyone' | 'following' | 'nobody';
+export type WhoCanCall = 'everyone' | 'following' | 'chosen' | 'nobody';
 
 /**
  * Derives the WhoCanMessage value from the API's disables array, using the
@@ -85,7 +85,7 @@ export function useDmSettings() {
 
   const whoCanMessage = deriveWhoCanMessage(dmStatus?.disables);
   const messageFee = dmStatus?.perMessageFee ?? 0;
-  const whoCanCall: WhoCanCall = dmStatus?.callsFrom === 'following' || dmStatus?.callsFrom === 'nobody' ? dmStatus.callsFrom : 'everyone';
+  const whoCanCall: WhoCanCall = dmStatus?.callsFrom ?? 'everyone';
   const doNotDisturb = useDmMute();
 
   // Update DM status (who can message)
