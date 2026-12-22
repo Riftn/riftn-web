@@ -17,6 +17,8 @@ export interface AppTokensConfig {
   cryptoTopup?: boolean;
   /** The ads balance can be paid from the app balance. */
   adsTopup?: boolean;
+  /** Subscriptions and gifted subscriptions are paid from the app balance. */
+  subscriptions?: boolean;
 }
 
 export interface AppTokenPerson {

@@ -10054,6 +10054,8 @@
     "momentOpenFailed": "Impossible d’ouvrir cette story"
   },
   "subscriptions": {
+    "creatorPaidTokensNote": "Le créateur reçoit sa part tout de suite. Riftn garde une petite commission de plateforme.",
+    "priceChanged": "Le prix de cette offre vient de changer. Rouvrez-la pour voir le nouveau prix.",
     "subscribersOnly": "Abonnés uniquement",
     "creatorKeepsPost": "{{creator}} garde cette publication pour ses abonnés.",
     "creatorNoPlans": "{{creator}} n'a pas d'abonnement ouvert en ce moment.",

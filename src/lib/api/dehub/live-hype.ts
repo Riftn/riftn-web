@@ -58,10 +58,7 @@ export async function quoteSubscriptionGift(planId: string, target: GiftTarget, 
   };
 }
 
-export async function confirmSubscriptionGift(giftId: string, hash: string, chainId: number): Promise<GiftResult> {
-  const res: any = unwrap(
-    await apiCall('/api/plan/gift/confirm', { method: 'POST', body: { giftId, hash, chainId }, requiresAuth: true }),
-  );
+function giftResult(res: any, giftId: string): GiftResult {
   return {
     giftId: String(res?.giftId ?? giftId),
     status: res?.status ?? 'granted',
@@ -69,6 +66,21 @@ export async function confirmSubscriptionGift(giftId: string, hash: string, chai
     granted: Number(res?.granted) || 0,
     recipients: Array.isArray(res?.recipients) ? res.recipients.map(roomUser) : [],
   };
+}
+
+export async function confirmSubscriptionGift(giftId: string, hash: string, chainId: number): Promise<GiftResult> {
+  return giftResult(
+    unwrap(await apiCall('/api/plan/gift/confirm', { method: 'POST', body: { giftId, hash, chainId }, requiresAuth: true })),
+    giftId,
+  );
+}
+
+/** Pay for a quoted gift from the token balance. A retry never charges twice. */
+export async function payGiftWithTokens(giftId: string): Promise<GiftResult> {
+  return giftResult(
+    unwrap(await apiCall('/api/plan/gift/tokens', { method: 'POST', body: { giftId }, requiresAuth: true })),
+    giftId,
+  );
 }
 
 interface PendingGiftPayment {

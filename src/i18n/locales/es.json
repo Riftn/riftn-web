@@ -10050,6 +10050,8 @@
     "momentOpenFailed": "No se pudo abrir esa historia"
   },
   "subscriptions": {
+    "creatorPaidTokensNote": "El creador recibe su parte al momento. Riftn se queda con una pequeña comisión de plataforma.",
+    "priceChanged": "El precio de este plan acaba de cambiar. Ábrelo de nuevo para ver el nuevo precio.",
     "subscribersOnly": "Solo suscriptores",
     "creatorKeepsPost": "{{creator}} reserva esta publicación para sus suscriptores.",
     "creatorNoPlans": "{{creator}} no tiene ninguna suscripción abierta ahora mismo.",

@@ -183,7 +183,7 @@ export function ActivityRow({
               {e.commentId
                 ? <>{t('fractions.feed.onComment', { defaultValue: 'for a comment on' })}{' '}</>
                 : personFirst || ON_POST.has(e.verb) ? <>{t('fractions.feed.on', { defaultValue: 'on' })}{' '}</> : null}
-              <button type="button" onClick={() => open(e.item)} className="font-semibold text-white [@media(hover:hover)]:hover:underline">
+              <button type="button" onClick={() => open(e.item)} className="text-start font-semibold text-white [@media(hover:hover)]:hover:underline">
                 {itemTitle(e.item, t)}
               </button>
             </>
@@ -191,7 +191,7 @@ export function ActivityRow({
           {e.item2 ? (
             <>
               {' '}{t('fractions.feed.for', { defaultValue: 'for' })}{' '}
-              <button type="button" onClick={() => open(e.item2!)} className="font-semibold text-white [@media(hover:hover)]:hover:underline">
+              <button type="button" onClick={() => open(e.item2!)} className="text-start font-semibold text-white [@media(hover:hover)]:hover:underline">
                 {itemTitle(e.item2, t)}
               </button>
             </>

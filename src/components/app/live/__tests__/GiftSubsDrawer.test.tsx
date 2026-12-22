@@ -4,9 +4,14 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const mocks = vi.hoisted(() => ({
   quote: vi.fn(), confirm: vi.fn(), remember: vi.fn(), clear: vi.fn(), reconcile: vi.fn(), send: vi.fn(), toastTxError: vi.fn(),
+  payTokens: vi.fn(), navigate: vi.fn(), tokenPay: { on: false, balance: null as number | null, short: false },
 }));
 
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
+vi.mock('react-router-dom', () => ({ useNavigate: () => mocks.navigate }));
+vi.mock('@/hooks/use-token-checkout', () => ({ useTokenCheckout: () => mocks.tokenPay }));
+vi.mock('@/hooks/use-app-tokens', () => ({ APP_TOKENS_QUERY_KEY: 'app-tokens-me' }));
+vi.mock('@/lib/subscription-pricing', () => ({ DHB_PRELISTING_USD: 0.001, dhbForUsd: (usd: number, rate: number) => usd / rate }));
 vi.mock('sonner', () => ({ toast: { info: vi.fn(), success: vi.fn() } }));
 vi.mock('@/components/ui/drawer', () => ({
   Drawer: ({ open, children }: { open: boolean; children: React.ReactNode }) => (open ? <div>{children}</div> : null),
@@ -15,10 +20,11 @@ vi.mock('@/components/ui/drawer', () => ({
   DrawerTitle: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
 }));
 vi.mock('@/hooks/use-subscriptions', () => ({
+  tokenPayError: () => null,
   useCreatorPlans: () => ({ isLoading: false, plans: [{ id: 'plan1', name: 'Fan', price: 10, isPublished: true }] }),
 }));
 vi.mock('@/lib/api/dehub/live-hype', () => ({
-  quoteSubscriptionGift: mocks.quote, confirmSubscriptionGift: mocks.confirm,
+  quoteSubscriptionGift: mocks.quote, confirmSubscriptionGift: mocks.confirm, payGiftWithTokens: mocks.payTokens,
   rememberPendingGift: mocks.remember, clearPendingGift: mocks.clear, reconcilePendingGifts: mocks.reconcile,
 }));
 vi.mock('@/lib/wallet/send', () => ({ sendERC20Token: mocks.send }));
@@ -27,17 +33,18 @@ vi.mock('@/lib/contracts', () => ({ BASE_CHAIN_ID: 8453 }));
 
 import { GiftSubsDrawer } from '../GiftSubsDrawer';
 
-function open() {
+function open(button = 'liveHype.gift.send') {
   render(
     <QueryClientProvider client={new QueryClient()}>
       <GiftSubsDrawer open onOpenChange={() => {}} creatorAddress="0xcreator" streamId="stream1" />
     </QueryClientProvider>,
   );
-  fireEvent.click(screen.getByText('liveHype.gift.send'));
+  fireEvent.click(screen.getByText(button));
 }
 
 beforeEach(() => {
   vi.clearAllMocks();
+  mocks.tokenPay = { on: false, balance: null, short: false };
   mocks.reconcile.mockResolvedValue(undefined);
   mocks.quote.mockResolvedValue({
     giftId: 'g1', mode: 'random', count: 5, requested: 5, chainId: 8453,
@@ -87,5 +94,21 @@ describe('GiftSubsDrawer payment safety', () => {
     await waitFor(() => expect(mocks.clear).toHaveBeenCalledWith('g1'));
     expect(mocks.confirm).toHaveBeenCalledWith('g1', '0xok', 8453);
     expect(mocks.toastTxError).not.toHaveBeenCalled();
+  });
+
+  it('pays from the token balance without touching the wallet', async () => {
+    mocks.tokenPay = { on: true, balance: 90_000, short: false };
+    mocks.payTokens.mockResolvedValue({ giftId: 'g1', status: 'granted', count: 5, granted: 5, recipients: [] });
+    open();
+    await waitFor(() => expect(mocks.payTokens).toHaveBeenCalledWith('g1'));
+    expect(mocks.send).not.toHaveBeenCalled();
+    expect(mocks.toastTxError).not.toHaveBeenCalled();
+  });
+
+  it('opens the tokens page when the balance is short', () => {
+    mocks.tokenPay = { on: true, balance: 10, short: true };
+    open('badgeShowcase.buyTokens');
+    expect(mocks.navigate).toHaveBeenCalledWith('/app/buy');
+    expect(mocks.quote).not.toHaveBeenCalled();
   });
 });

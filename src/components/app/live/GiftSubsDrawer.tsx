@@ -2,13 +2,14 @@
  * Gift subscriptions from a live stream: one of the creator's plans for a
  * named person, or for N people picked at random from the stream's chat.
  *
- * The same three legs as subscribing yourself — the API fixes the recipients
- * and the price, the wallet sends the DHB, the API reads the transfer off the
- * chain and only then grants them — so a gift is never granted unpaid and a
- * paid one is never lost to a dropped confirmation.
+ * The API fixes the recipients and the price, takes it from the token balance
+ * and grants them in one call. Where that is off, the wallet sends the payment
+ * and the API reads it off the chain before granting, so a gift is never
+ * granted unpaid and a paid one is never lost to a dropped confirmation.
  */
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useNavigate } from 'react-router-dom';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { formatUnits } from 'ethers';
 import { Loader2 } from 'lucide-react';
@@ -17,11 +18,16 @@ import { toast } from 'sonner';
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from '@/components/ui/drawer';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { useCreatorPlans } from '@/hooks/use-subscriptions';
+import { TokenAmount } from '@/components/app/subscriptions/TokenAmount';
+import { APP_TOKENS_QUERY_KEY } from '@/hooks/use-app-tokens';
+import { tokenPayError, useCreatorPlans } from '@/hooks/use-subscriptions';
+import { useTokenCheckout } from '@/hooks/use-token-checkout';
+import { DHB_PRELISTING_USD, dhbForUsd } from '@/lib/subscription-pricing';
 import { isPlanPublished, planPrice, type SubscriptionPlan } from '@/lib/api/dehub/subscriptions';
 import {
   clearPendingGift,
   confirmSubscriptionGift,
+  payGiftWithTokens,
   quoteSubscriptionGift,
   reconcilePendingGifts,
   rememberPendingGift,
@@ -59,6 +65,14 @@ export function GiftSubsDrawer({ open, onOpenChange, creatorAddress, creatorName
 
   const unit = plan ? planPrice(plan) ?? 0 : 0;
   const n = mode === 'random' ? count : 1;
+  const navigate = useNavigate();
+  const cost = dhbForUsd(unit * n, DHB_PRELISTING_USD);
+  const tokenPay = useTokenCheckout(cost, open);
+  // The tokens page takes cards, bank and crypto.
+  const buyTokens = () => {
+    onOpenChange(false);
+    navigate('/app/buy');
+  };
 
   const gift = useMutation({
     mutationFn: async (): Promise<GiftResult> => {
@@ -68,9 +82,13 @@ export function GiftSubsDrawer({ open, onOpenChange, creatorAddress, creatorName
         String(plan.id || plan._id),
         mode === 'random' ? { count, streamId: streamId || '' } : { recipient: recipient.trim() },
       );
-      if (!quote.giftId || !quote.dhbToken || !quote.treasuryAddress) throw new Error(t('liveHype.gift.notReady'));
+      if (!quote.giftId || (!tokenPay.on && (!quote.dhbToken || !quote.treasuryAddress))) throw new Error(t('liveHype.gift.notReady'));
       if (quote.mode === 'random' && quote.count < quote.requested) {
         toast.info(t('liveHype.gift.fewer', { count: quote.count }));
+      }
+      if (tokenPay.on) {
+        setStage('recording');
+        return payGiftWithTokens(quote.giftId);
       }
       const chainId = (quote.chainId || BASE_CHAIN_ID) as ChainId;
       setStage('wallet');
@@ -113,8 +131,15 @@ export function GiftSubsDrawer({ open, onOpenChange, creatorAddress, creatorName
       toast.success(t('liveHype.gift.done', { count: result.granted || result.count }));
       onOpenChange(false);
     },
-    onError: (err: Error) => toastTxError(err, t('liveHype.gift.failed'), { context: 'subscribe' }),
-    onSettled: () => setStage('idle'),
+    onError: (err: Error) => {
+      const refused = tokenPayError(err);
+      if (refused) toast.error(refused);
+      else toastTxError(err, t('liveHype.gift.failed'), { context: 'subscribe' });
+    },
+    onSettled: () => {
+      setStage('idle');
+      void queryClient.invalidateQueries({ queryKey: [APP_TOKENS_QUERY_KEY] });
+    },
   });
 
   // Finish any earlier gift that was paid while its confirmation never landed.
@@ -155,10 +180,11 @@ export function GiftSubsDrawer({ open, onOpenChange, creatorAddress, creatorName
                         key={id}
                         type="button"
                         aria-pressed={!!selected}
+                        data-gift-pick
                         onClick={() => setPlanId(id)}
                         className={cn(
                           'flex items-center justify-between rounded-xl border px-3 py-2.5 text-left text-sm',
-                          selected ? 'border-white/60 bg-white/15 text-white' : 'border-white/10 bg-white/5 text-zinc-300 hover:bg-white/10',
+                          selected ? 'border-white bg-white text-zinc-900' : 'border-white/10 bg-white/5 text-zinc-300 hover:bg-white/10',
                         )}
                       >
                         <span className="truncate font-medium">{p.name}</span>
@@ -197,10 +223,11 @@ export function GiftSubsDrawer({ open, onOpenChange, creatorAddress, creatorName
                         key={c}
                         type="button"
                         aria-pressed={count === c}
+                        data-gift-pick
                         onClick={() => setCount(c)}
                         className={cn(
                           'rounded-lg border py-2 text-sm font-semibold tabular-nums',
-                          count === c ? 'border-white/60 bg-white/15 text-white' : 'border-white/10 bg-white/5 text-zinc-300',
+                          count === c ? 'border-white bg-white text-zinc-900' : 'border-white/10 bg-white/5 text-zinc-300',
                         )}
                       >
                         {c}
@@ -225,15 +252,38 @@ export function GiftSubsDrawer({ open, onOpenChange, creatorAddress, creatorName
                 </div>
               )}
 
+              {tokenPay.on && (
+                <div className="rounded-xl bg-white/5 border border-white/10 p-3 text-sm space-y-2" data-gift-tokens>
+                  <div className="flex justify-between text-zinc-400">
+                    <span>{t('subscriptions.youPayNow')}</span>
+                    <TokenAmount value={cost} className="font-medium text-white" />
+                  </div>
+                  {tokenPay.balance !== null && (
+                    <div className="flex justify-between text-zinc-400">
+                      <span>{t('ppvTopUp.yourBalance')}</span>
+                      <TokenAmount value={tokenPay.balance} className="text-white" />
+                    </div>
+                  )}
+                </div>
+              )}
+
               <Button
-                onClick={() => gift.mutate()}
-                disabled={!canSend}
+                onClick={() => (tokenPay.short ? buyTokens() : gift.mutate())}
+                disabled={tokenPay.short ? busy : !canSend}
                 className="w-full bg-white hover:bg-zinc-200 text-black py-5 font-semibold rounded-xl"
               >
-                {busy ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Gift className="w-4 h-4 mr-2" />}
-                {busy ? stageLabel : t('liveHype.gift.send', { count: n, price: (unit * n).toFixed(2) })}
+                {busy ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : !tokenPay.short && <Gift className="w-4 h-4 mr-2" />}
+                {busy ? stageLabel : tokenPay.short ? t('badgeShowcase.buyTokens') : t('liveHype.gift.send', { count: n, price: (unit * n).toFixed(2) })}
               </Button>
-              <p className="text-[11px] text-zinc-500">{t('liveHype.gift.payHint')}</p>
+              {!tokenPay.on ? (
+                <p className="text-[11px] text-zinc-500">{t('liveHype.gift.payHint')}</p>
+              ) : tokenPay.short ? (
+                <p className="text-xs text-zinc-400">{t('appTokens.errorInsufficient')}</p>
+              ) : (
+                <Button variant="ghost" className="w-full rounded-xl text-zinc-300 hover:text-white hover:bg-white/10" disabled={busy} onClick={buyTokens}>
+                  {t('agents.fee.otherCurrencies')}
+                </Button>
+              )}
             </>
           )}
           <Button variant="glass" className="w-full py-5 rounded-xl" disabled={busy} onClick={() => onOpenChange(false)}>
