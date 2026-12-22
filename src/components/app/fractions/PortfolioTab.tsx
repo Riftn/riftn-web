@@ -23,7 +23,7 @@ import { ThemedIcon } from "@/components/app/war/WarHudIcon";
 
 import { Button } from '@/components/ui/button';
 import { AppState } from '@/components/app/AppState';
-import { FractionThumb } from './FractionThumb';
+import { OwnedFractions } from './OwnedFractions';
 import { useAuth } from '@/contexts/AuthContext';
 import { hasDeletedPosition } from '@/lib/fraction-post-status';
 import { useFractionPortfolio, livePositions, type PortfolioPosition } from '@/hooks/use-fraction-portfolio';
@@ -32,7 +32,6 @@ import {
   useMyOffers,
   useCancelListing,
   useCancelOffer,
-  TOTAL_FRACTIONS,
   type FractionOffer,
 } from '@/hooks/use-fraction-marketplace';
 import { useOfferResponse } from '@/hooks/use-fraction-checkout';
@@ -42,61 +41,6 @@ import { SendFractionsDrawer } from './SendFractionsDrawer';
 import { SettlementRail } from './SettlementRail';
 import { toast } from 'sonner';
 import dehubCoin from '@/assets/dehub-coin.png';
-
-const positionActionClass =
-  "min-h-11 min-w-0 rounded-xl border border-foreground/20 px-1 py-1 text-center text-xs font-medium leading-tight text-foreground [overflow-wrap:anywhere] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring motion-safe:transition-transform motion-safe:hover:scale-[1.02] motion-safe:active:scale-[0.98]";
-
-function PositionCard({
-  position,
-  onSell,
-  onSend,
-  onOpen,
-}: {
-  position: PortfolioPosition;
-  onSell: () => void;
-  onSend: () => void;
-  onOpen: () => void;
-}) {
-  const { t } = useTranslation();
-  return (
-    <div className="flex min-w-0 flex-col overflow-hidden rounded-xl border border-white/10 bg-white/5">
-      <button type="button" onClick={onOpen} className="block w-full text-left">
-        <div className="aspect-square bg-white/5 relative overflow-hidden">
-          <FractionThumb
-            tokenId={String(position.tokenId)}
-            imageUrl={position.imageUrl}
-            title={position.title}
-            postType={position.postType}
-            width={300}
-          />
-          <span data-on-media className="absolute top-2 left-2 text-[10px] font-semibold bg-black/70 text-white/90 px-1.5 py-0.5 rounded backdrop-blur-sm">
-            {position.balance} / {TOTAL_FRACTIONS}
-          </span>
-          {position.isCreator && (
-            <span className="absolute top-2 right-2 text-[10px] font-semibold bg-white/90 text-black px-1.5 py-0.5 rounded">
-              {t('fractions.yours')}
-            </span>
-          )}
-        </div>
-        <div className="p-3 pb-1.5">
-          <h3 className="text-sm font-medium text-white truncate">
-            {position.title?.trim() || t('fractions.postNumber', { id: position.tokenId })}
-          </h3>
-          <FractionPostNumber title={position.title} tokenId={position.tokenId} />
-          <p className="text-xs text-zinc-400">{t('fractions.pctOfPost', { pct: position.percentage.toFixed(1) })}</p>
-        </div>
-      </button>
-      <div className="mt-auto grid grid-cols-2 gap-1.5 px-2 pb-2">
-        <button type="button" onClick={onSell} className={positionActionClass}>
-          {t('fractions.sell')}
-        </button>
-        <button type="button" onClick={onSend} data-send-fraction className={positionActionClass}>
-          {t('fractions.giftSend', 'Send')}
-        </button>
-      </div>
-    </div>
-  );
-}
 
 /**
  * `part`: the Market's Mine tab shows this in pieces. 'owned' is what you hold
@@ -253,21 +197,14 @@ export function PortfolioTab({ part = 'all' }: { part?: 'all' | 'owned' | 'liste
             </p>
           </div>
         ) : (
-          <>
-            {positions.length > 0 && (
-              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
-                {positions.map((position) => (
-                  <PositionCard
-                    key={`${position.chainId}-${position.tokenId}`}
-                    position={position}
-                    onSell={() => setSelling(position)}
-                    onSend={() => setSending(position)}
-                    onOpen={() => navigate(`/app/post/${position.tokenId}/info`)}
-                  />
-                ))}
-              </div>
-            )}
-          </>
+          <OwnedFractions
+            wallet={walletAddress}
+            positions={positions}
+            listings={activeListings}
+            onSell={setSelling}
+            onSend={setSending}
+            onOpen={(position) => navigate(`/app/post/${position.tokenId}/info`)}
+          />
         )}
       </section>
       )}

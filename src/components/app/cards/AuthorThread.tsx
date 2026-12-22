@@ -45,7 +45,8 @@ import { BadgedName } from '@/components/app/BadgedName';
 import { TranslatableText } from '../TranslatableText';
 import { DehubLinkEmbeds, useDehubLinks } from './DehubLinkEmbedsLazy';
 import { FeedLinkPreviews } from './FeedLinkPreviews';
-import { reactToComment, deleteComment, setThreadOrder, type ApiCommentResponse } from '@/lib/api/dehub';
+import { isContentModerator } from '@/lib/content-moderator';
+import { reactToComment, deleteComment, modDeleteComment, setThreadOrder, type ApiCommentResponse } from '@/lib/api/dehub';
 import { useDragReorder } from '@/hooks/use-drag-reorder';
 import { usePostStage } from '@/components/app/post-stage/post-stage-context';
 import {
@@ -110,6 +111,7 @@ function ThreadEntry({
 }) {
   const navigate = useNavigate();
   const { walletAddress, isAuthenticated } = useAuth();
+  const canDelete = isOwn || (isAuthenticated && isContentModerator(walletAddress));
   const [votes, setVotes] = useState<VoteOverride>({});
   const [removed, setRemoved] = useState(false);
   const [confirmingDelete, setConfirmingDelete] = useState(false);
@@ -216,7 +218,7 @@ function ThreadEntry({
     // the server refuses.
     setRemoved(true);
     try {
-      await deleteComment(entry.id);
+      await (isOwn ? deleteComment(entry.id) : modDeleteComment(entry.id));
       // An entry is by definition a comment nobody has replied to, so the
       // delete takes exactly one row off the post's count.
       emitCommentsDeleted(tokenId, 1);
@@ -350,7 +352,7 @@ function ThreadEntry({
           >
             <Share2 className="w-3.5 h-3.5" />
           </button>
-          {isOwn && (
+          {canDelete && (
             <button
               onClick={(e) => { e.stopPropagation(); setConfirmingDelete(true); }}
               className="text-white/70 hover:text-red-400 transition-colors"
@@ -365,7 +367,7 @@ function ThreadEntry({
     {/* A delete is permanent, so it is asked first. A sibling of the row
         rather than inside it: the dialog portals out, but React events still
         bubble through the portal, and the row's own click opens the entry. */}
-    {isOwn && (
+    {canDelete && (
       <AlertDialog open={confirmingDelete} onOpenChange={setConfirmingDelete}>
         <AlertDialogContent className="z-[10000] bg-black/80 backdrop-blur-[24px] border-white/10">
           <AlertDialogHeader>

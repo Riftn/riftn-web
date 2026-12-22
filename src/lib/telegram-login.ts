@@ -58,6 +58,8 @@ export type TelegramLoginOutcome =
   | { kind: 'redirected' }
   | { kind: 'cancelled' };
 
+export class TelegramPopupBlockedError extends Error {}
+
 const DISABLED: TelegramLoginConfig = { enabled: false, botId: null, botUsername: null };
 
 let configPromise: Promise<TelegramLoginConfig> | null = null;
@@ -173,7 +175,12 @@ const POPUP_POLL_MS = 2500;
  * bridge page reloads the app), or `cancelled` when the person closed the
  * popup without confirming.
  */
-export async function startTelegramLogin(botId: string, next?: string): Promise<TelegramLoginOutcome> {
+export async function startTelegramLogin(
+  botId: string,
+  next?: string,
+  /** Off when adding Telegram to an account: that must finish on this page. */
+  allowRedirect = true,
+): Promise<TelegramLoginOutcome> {
   const existing = await fetchTelegramSessionUser(botId);
   if (existing) return { kind: 'user', user: existing };
 
@@ -196,6 +203,7 @@ export async function startTelegramLogin(botId: string, next?: string): Promise<
     popup = null;
   }
   if (!popup) {
+    if (!allowRedirect) throw new TelegramPopupBlockedError();
     redirectToTelegramLogin(botId, next);
     return { kind: 'redirected' };
   }

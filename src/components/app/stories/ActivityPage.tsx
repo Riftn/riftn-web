@@ -1,7 +1,6 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { ChevronUp } from 'lucide-react';
 import type { StoryAuthor } from '@/lib/api/dehub/stories';
 import type { ActivityPlay, ActivityShow } from './activity-play';
 import { colors } from './activity';
@@ -27,21 +26,29 @@ const faceOf = (address: string, avatar?: string | null) =>
  * something coming up counts down, a replay plays, a mint shows the art and
  * price, an event its cover and who is going, a post its card.
  */
-export function ActivityPage({ play, cover, author, face, muted, onReady }: {
+/** The first few pages of a visit say that the picture opens; after that it is known. */
+let hinted = 0;
+const HINTS = 3;
+
+export function ActivityPage({ play, cover, author, face, muted, onReady, onVideo }: {
   play: ActivityPlay;
   cover: string | null;
   author: StoryAuthor;
   face?: string | null;
   muted: boolean;
   onReady: () => void;
+  /** Hands over a replay's own video, for the scrubber at the foot. */
+  onVideo?: (video: HTMLVideoElement | null) => void;
 }) {
   const { t } = useTranslation();
   const show = play.show;
+  const [hinting] = useState(() => hinted < HINTS);
+  useEffect(() => { if (!play.year) hinted += 1; }, [play.year]);
   const tint = colors[play.kind];
   const hint = play.kind === 'stream' || play.kind === 'stage' || play.kind === 'lobby'
-    ? t('stories.play.swipeJoin', { defaultValue: 'Swipe up to join' })
-    : play.kind === 'replay' ? t('stories.play.swipeWatch', { defaultValue: 'Swipe up to keep watching' })
-    : t('stories.play.swipeOpen', { defaultValue: 'Swipe up to open' });
+    ? t('stories.do.tapJoin', { defaultValue: 'Tap to join' })
+    : play.kind === 'replay' ? t('stories.do.tapWatch', { defaultValue: 'Tap to keep watching' })
+    : t('stories.do.tapOpen', { defaultValue: 'Tap to open' });
   if (play.year) {
     return <Suspense fallback={null}><YearPage slide={play.year} name={personName(author)} face={face} year={play.detail ?? ''} onReady={onReady} /></Suspense>;
   }
@@ -50,11 +57,11 @@ export function ActivityPage({ play, cover, author, face, muted, onReady }: {
       {play.live ? (
         <LiveSlide play={play} cover={cover} author={author} muted={muted} onReady={onReady} />
       ) : show ? (
-        <ShowSlide show={show} play={play} cover={cover} author={author} face={face} muted={muted} onReady={onReady} />
+        <ShowSlide show={show} play={play} cover={cover} author={author} face={face} muted={muted} onReady={onReady} onVideo={onVideo} />
       ) : (
         <CoverSlide play={play} cover={cover} face={face} onReady={onReady} />
       )}
-      <span data-sv-swipe-hint aria-hidden><ChevronUp />{hint}</span>
+      {hinting && <span data-sv-tap-hint aria-hidden>{hint}</span>}
     </div>
   );
 }
@@ -139,14 +146,14 @@ function Words({ play, detail }: { play: ActivityPlay; detail?: React.ReactNode 
   );
 }
 
-function ShowSlide({ show, play, cover, author, face, muted, onReady }: {
-  show: ActivityShow; play: ActivityPlay; cover: string | null; author: StoryAuthor; face?: string | null; muted: boolean; onReady: () => void;
+function ShowSlide({ show, play, cover, author, face, muted, onReady, onVideo }: {
+  show: ActivityShow; play: ActivityPlay; cover: string | null; author: StoryAuthor; face?: string | null; muted: boolean; onReady: () => void; onVideo?: (video: HTMLVideoElement | null) => void;
 }) {
   switch (show.type) {
     case 'stage': return <StageSlide spaceId={show.spaceId} play={play} onReady={onReady} />;
     case 'lobby': return <LobbySlide show={show} play={play} onReady={onReady} />;
     case 'countdown': return <CountdownSlide at={show.at} spaceId={show.spaceId} play={play} cover={cover} onReady={onReady} />;
-    case 'replay': return <ReplaySlide url={show.url} cover={cover} muted={muted} onReady={onReady} />;
+    case 'replay': return <ReplaySlide url={show.url} cover={cover} muted={muted} onReady={onReady} onVideo={onVideo} />;
     case 'mint': return <MintSlide postId={show.postId} price={show.price} play={play} cover={cover} onReady={onReady} />;
     case 'event': return <EventSlide eventId={show.eventId} place={show.place} going={show.going} play={play} cover={cover} onReady={onReady} />;
     case 'post': return <PostSlide text={show.text} video={show.video} play={play} cover={cover} author={author} face={face} muted={muted} onReady={onReady} />;
@@ -228,10 +235,9 @@ function CountdownSlide({ at, spaceId, play, cover, onReady }: { at: string; spa
   );
 }
 
-/** The replay itself plays, with its timeline under it. */
-function ReplaySlide({ url, cover, muted, onReady }: { url: string; cover: string | null; muted: boolean; onReady: () => void }) {
+/** The replay itself plays; its timeline is at the foot of the page. */
+function ReplaySlide({ url, cover, muted, onReady, onVideo }: { url: string; cover: string | null; muted: boolean; onReady: () => void; onVideo?: (video: HTMLVideoElement | null) => void }) {
   const ref = useRef<HTMLVideoElement>(null);
-  const [pos, setPos] = useState({ at: 0, of: 0 });
   useEffect(() => {
     const id = window.setTimeout(onReady, 4000);
     return () => window.clearTimeout(id);
@@ -253,27 +259,12 @@ function ReplaySlide({ url, cover, muted, onReady }: { url: string; cover: strin
     }
     return () => { hls?.destroy(); };
   }, [url]);
-  const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+  useEffect(() => {
+    onVideo?.(ref.current);
+    return () => onVideo?.(null);
+  }, [onVideo]);
   return (
-    <>
-      <video
-        ref={ref}
-        data-sv-media
-        poster={cover ?? undefined}
-        muted={muted}
-        autoPlay
-        playsInline
-        onPlaying={onReady}
-        onTimeUpdate={e => setPos({ at: e.currentTarget.currentTime, of: e.currentTarget.duration || 0 })}
-      />
-      {pos.of > 0 && (
-        <div data-sv-replay-bar aria-hidden>
-          <small>{clock(pos.at)}</small>
-          <span><i style={{ width: `${Math.min(100, (pos.at / pos.of) * 100)}%` }} /></span>
-          <small>{clock(pos.of)}</small>
-        </div>
-      )}
-    </>
+    <video ref={ref} data-sv-media poster={cover ?? undefined} muted={muted} autoPlay playsInline onPlaying={onReady} />
   );
 }
 
@@ -307,12 +298,14 @@ function EventSlide({ eventId, place, going, play, cover, onReady }: { eventId: 
         <span>{[play.detail, place].filter(Boolean).join(' · ')}</span>
         {count > 0 && (
           <span data-sv-going>
-            <span data-sv-going-faces>
-              {goingList.slice(0, 4).map(r => {
-                const pic = faceOf(r.wallet_address);
-                return <i key={r.id}>{pic && <img src={pic} alt="" draggable={false} />}</i>;
-              })}
-            </span>
+            {goingList.length > 0 && (
+              <span data-sv-going-faces>
+                {goingList.slice(0, 4).map(r => {
+                  const pic = faceOf(r.wallet_address);
+                  return <i key={r.id}>{pic && <img src={pic} alt="" draggable={false} />}</i>;
+                })}
+              </span>
+            )}
             {t('stories.play.going', { n: formatCount(count), defaultValue: '{{n}} going' })}
           </span>
         )}

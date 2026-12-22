@@ -68,6 +68,7 @@ import { useTranslation as useI18n } from 'react-i18next';
 import { PostAIChatLazy } from './PostAIChatLazy';
 import { ReportModal } from '../modals/ReportModal';
 import { DeletePostModal } from '../modals/DeletePostModal';
+import { ModeratorDeleteRow } from '@/components/app/post-menu/ModeratorDeleteRow';
 // Lazy, mounted on demand — see the note on the same pair in VideoCard.
 const MintChainSheet = lazy(() =>
   import('@/components/app/mint/MintChainSheet').then((m) => ({ default: m.MintChainSheet })),
@@ -689,6 +690,7 @@ const PostCardBody = memo(function PostCard({ post, postPage, threadSlot, onOpen
                   <Gift className="w-5 h-5" /> {t('postOptions.giftBoost', { defaultValue: 'Gift a boost' })}
                 </button>
               )}
+              <ModeratorDeleteRow isOwn={isOwnPost} tokenId={postTokenId} onSelect={() => { setShowOptionsDrawer(false); setTimeout(() => setShowDeleteModal(true), 300); }} />
               {isOwnPost && (
                 <>
                   <div className="border-t border-white/10 my-1" />
@@ -1221,6 +1223,7 @@ const PostCardBody = memo(function PostCard({ post, postPage, threadSlot, onOpen
 
       {/* Delete Post Modal */}
       <DeletePostModal
+        moderator={!isOwnPost}
         open={showDeleteModal}
         onOpenChange={setShowDeleteModal}
         tokenId={post.id}

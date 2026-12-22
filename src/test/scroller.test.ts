@@ -35,7 +35,7 @@ it('keeps LIVE to rooms that are on air right now', () => {
 
 it('keeps the profile drawer on filtered destinations and flat page tabs', () => {
   const drawer = read('components/app/profile/ScrollerProfileMenu.tsx');
-  expect(drawer).toContain("filterNavItems(NAV_ITEMS, '', t, canManageAgents(walletAddress))");
+  expect(drawer).toContain("filterNavItems(NAV_ITEMS, query, t, canManageAgents(walletAddress))");
   expect(drawer).toContain('useKidsModeLock()');
   expect(drawer).toContain('side="right"');
   expect(drawer).toContain('!w-[85vw]');

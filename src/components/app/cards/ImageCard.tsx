@@ -87,6 +87,7 @@ import { PostAIChatLazy } from './PostAIChatLazy';
 import { ReportModal } from '../modals/ReportModal';
 
 import { DeletePostModal } from '../modals/DeletePostModal';
+import { ModeratorDeleteRow } from '@/components/app/post-menu/ModeratorDeleteRow';
 // Lazy, mounted on demand — see the note on the same pair in VideoCard.
 const EditPostModal = lazy(() =>
   import('../modals/EditPostModal').then((m) => ({ default: m.EditPostModal }))
@@ -1410,6 +1411,7 @@ const ImageCardBody = memo(function ImageCard({ post, aboveFold = false, onOpenC
                   <UserX className="w-5 h-5" /> {t('photoTags.removeMe', { defaultValue: 'Remove me from this photo' })}
                 </button>
               )}
+              <ModeratorDeleteRow isOwn={isOwnPost} tokenId={postTokenId} onSelect={() => { setShowOptionsDrawer(false); setTimeout(() => setShowDeleteModal(true), 300); }} />
               {isOwnPost && (
                 <>
                   <div className="border-t border-white/10 my-1" />
@@ -1960,6 +1962,7 @@ const ImageCardBody = memo(function ImageCard({ post, aboveFold = false, onOpenC
 
       {/* Delete Post Modal */}
       <DeletePostModal
+        moderator={!isOwnPost}
         open={showDeleteModal}
         onOpenChange={setShowDeleteModal}
         tokenId={post.id}

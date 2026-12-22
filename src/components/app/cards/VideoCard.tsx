@@ -138,6 +138,7 @@ const TranscodingBadge = lazy(() => import('@/components/app/video/TranscodingBa
 import { PostAIChatLazy } from './PostAIChatLazy';
 import { ReportModal } from '../modals/ReportModal';
 import { DeletePostModal } from '../modals/DeletePostModal';
+import { ModeratorDeleteRow } from '@/components/app/post-menu/ModeratorDeleteRow';
 // Lazy, mounted on demand: both modals were statically imported by every feed
 // card, which put ~700 KB of source (the edit drawer's shop sheet, the boost
 // flow's payment code) in the entry chunk for every visitor. Same shape as
@@ -4233,6 +4234,7 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, inlineP
                 <Gift className="w-5 h-5" /> {t('postOptions.giftBoost', { defaultValue: 'Gift a boost' })}
               </button>
             )}
+            <ModeratorDeleteRow isOwn={isOwnPost} tokenId={videoTokenId} onSelect={() => { setShowOptionsDrawer(false); setShowDeleteModal(true); }} />
             {isOwnPost && (
               <>
                 <div className="border-t border-white/10 my-1" />
@@ -4266,6 +4268,7 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, inlineP
 
       {/* Delete Post Modal */}
       <DeletePostModal
+        moderator={!isOwnPost}
         open={showDeleteModal}
         onOpenChange={setShowDeleteModal}
         tokenId={video.id}

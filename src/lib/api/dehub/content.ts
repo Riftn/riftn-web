@@ -823,6 +823,14 @@ export async function deletePost(tokenId: number | string): Promise<{ result: bo
   });
 }
 
+/** Take down somebody else's post. The server refuses anyone who isn't a moderator. */
+export async function modDeletePost(tokenId: number | string): Promise<{ result: boolean }> {
+  return apiCall<{ result: boolean }>(`/api/mod-content/post/${tokenId}`, {
+    method: "DELETE",
+    requiresAuth: true,
+  });
+}
+
 // Token visibility
 
 export type TokenVisibility = 'public' | 'private' | 'unlisted';

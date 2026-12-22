@@ -33,6 +33,7 @@ import {
   callerIp,
   checkRateLimit,
 } from "../_shared/auth.ts";
+import { sessionForUser } from "../_shared/auth-user-session.ts";
 import { authDateIsFresh, decodeTgAuthResult, parseBotToken, verifyTelegramPayload } from "./verify.ts";
 
 // Same shape as the phone pair: supabase-js only surfaces a body on 2xx, so
@@ -141,6 +142,22 @@ serve(async (req) => {
     // app copies the picture at signup rather than hotlinking it forever.
     ...(photo.startsWith("https://") ? { avatar_url: photo, picture: photo } : {}),
   };
+
+  // Linked from Settings to an account that signs in another way: open that one.
+  const { data: linked, error: linkedError } = await supabaseAdmin
+    .from("login_telegram_links").select("user_id").eq("telegram_id", telegramId).maybeSingle();
+  // The table not being there yet means nobody has linked anything. Any other
+  // failure must stop here, or a linked person would be given a new account.
+  if (linkedError && !["42P01", "PGRST205"].includes(linkedError.code)) {
+    console.error("telegram-auth: link lookup failed", linkedError);
+    return errorResponse("Sign-in failed. Please try again.");
+  }
+  if (linked?.user_id) {
+    const session = await sessionForUser(supabaseAdmin, linked.user_id);
+    if (!session) return errorResponse("Sign-in failed. Please try again.");
+    console.log("telegram-auth: signed in to a linked account", { id: telegramId });
+    return jsonResponse({ session, profile: metadata });
+  }
 
   const { data: existingUserId, error: lookupError } = await supabaseAdmin.rpc("get_user_id_by_email", {
     p_email: syntheticEmail,

@@ -67,6 +67,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/contexts/AuthContext';
+import { isContentModerator } from '@/lib/content-moderator';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from '@/components/ui/drawer';
 import dehubCoin from '@/assets/dehub-coin.png';
@@ -198,6 +199,7 @@ export default function PostInfoPage() {
   // either signal so owner controls survive a missing/stale wallet context.
   const isOwner = result?.isOwner === true ||
     !!(walletAddress && result?.minter?.toLowerCase() === walletAddress.toLowerCase());
+  const canModerate = !isOwner && isContentModerator(walletAddress);
   // An old offer grants no access. Wait for the current viewer's post before mounting the market.
   const nftInfo = fromOffer && (!isFetchedAfterMount || error || !result || result.status !== 'minted' ||
     !fractionPostPath(result, postId, isOwner)) ? undefined : result;
@@ -738,6 +740,18 @@ export default function PostInfoPage() {
             </section>
           )}
 
+          {canModerate && onTab('overview') && (
+            <section className="bg-white/5 rounded-xl p-4 border border-white/10">
+              <button
+                onClick={() => setShowDeleteModal(true)}
+                className="flex items-center gap-3 w-full text-left text-red-400 hover:text-red-300 transition-colors"
+              >
+                <Trash className="w-4 h-4" />
+                <span className="font-medium">{t('postOptions.deletePost')}</span>
+              </button>
+            </section>
+          )}
+
           {/* Visibility Settings - Only shown to owner */}
           {isOwner && onTab('overview') && (
             <section className="bg-white/5 rounded-xl p-4 border border-white/10">
@@ -1095,8 +1109,9 @@ export default function PostInfoPage() {
         />
       )}
 
-      {isOwner && nftInfo && (
+      {(isOwner || canModerate) && nftInfo && (
         <DeletePostModal
+          moderator={!isOwner}
           open={showDeleteModal}
           onOpenChange={setShowDeleteModal}
           tokenId={nftInfo.tokenId}

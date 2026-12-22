@@ -105,6 +105,9 @@ html[data-theme='immersive'] [data-community-joined] {
   font-weight: 600;
 }
 
+/* The activity row keeps 14px to the feed buttons above, the same as to the first post below. */
+html[data-theme='immersive'] [data-home-feed-body] [data-story-shelf] { margin-top: 1px; }
+
 @media (min-width: 640px) {
   html[data-theme='immersive'] [data-home-feed-body] [data-story-shelf] { margin-bottom: 0; }
   html[data-theme='immersive'] [data-home-feed-body] [data-feed-view-list-grid] {

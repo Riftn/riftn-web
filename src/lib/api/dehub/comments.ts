@@ -438,6 +438,14 @@ export async function deleteComment(commentId: string | number): Promise<{ resul
   });
 }
 
+/** Take down somebody else's comment and its replies. Moderators only, checked on the server. */
+export async function modDeleteComment(commentId: string | number): Promise<{ result: boolean }> {
+  return apiCall<{ result: boolean }>(`/api/mod-content/comment/${Number(commentId)}`, {
+    method: "DELETE",
+    requiresAuth: true,
+  });
+}
+
 export async function recordCommentViews(commentIds: number[]): Promise<{ result: boolean; updated: number }> {
   return apiCall<{ result: boolean; updated: number }>("/api/comment_views", {
     method: "POST",

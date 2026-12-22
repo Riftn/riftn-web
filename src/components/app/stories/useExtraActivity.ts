@@ -96,6 +96,8 @@ export function useExtraActivity(viewer: string, enabled: boolean): { rows: Extr
       found.push({ kind: "mint", id, wallet: actor.address, name: actor.displayName || actor.username || actor.address,
         avatar: actor.avatarImageUrl, at: event.at, cover: event.item.image, title: event.item.name, tokenId: id, openPost: () => navigate("/app/post/" + id),
         price: event.amount != null && event.amount > 0 && event.symbol ? `${+event.amount.toFixed(4)} ${event.symbol}` : null,
+        nft: event.item.chainId != null && event.item.contract && event.item.tokenId
+          ? { chainId: event.item.chainId, contract: event.item.contract, tokenId: event.item.tokenId } : undefined,
         path: "/app/post/" + id + "/info", open: () => navigate("/app/post/" + id + "/info") });
     }
     for (const event of events.data || []) {

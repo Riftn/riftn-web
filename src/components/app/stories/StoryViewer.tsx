@@ -31,11 +31,13 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import Music from '@/components/ui/cut-icons/music';
 import { useAuth } from '@/contexts/AuthContext';
+import { isContentModerator } from '@/lib/content-moderator';
 import { buildAvatarUrl, buildAvatarCdnFallbackUrl } from '@/lib/media-url';
 import { formatCount } from '@/lib/format-count';
 import { useStoriesStore } from '@/store/storiesStore';
 import {
   deleteStory,
+  modDeleteStory,
   getStory,
   getStoryViewers,
   likeStory,
@@ -59,7 +61,7 @@ import { toggleFollowFor } from '@/hooks/use-follow';
 import '@/styles/live-audience.css';
 import { MomentComment, MomentHeart, MomentShare } from './moment-icons';
 import { ActivityPage } from './ActivityPage';
-import { ActivityToggleButton } from './ActivityToggleButton';
+import { ActivityControls, HeartKey, type ActivityFocus } from './ActivityControls';
 import { hideLabel, playLabel } from './activity-play';
 import { setActivityBarHidden, setActivityItemsHidden } from '@/lib/activity-shelf-preferences';
 import { useBlockAuthor } from '@/hooks/use-block-author';
@@ -148,6 +150,9 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
   const [progress, setProgress] = useState(0);
   const [held, setHeld] = useState(false);
   const [typing, setTyping] = useState(false);
+  // What the reader is doing with an activity's own controls at the foot.
+  const [focus, setFocus] = useState<ActivityFocus>(null);
+  const [replayVideo, setReplayVideo] = useState<HTMLVideoElement | null>(null);
   const [sheet, setSheet] = useState<null | 'viewers' | 'comments' | 'more' | 'report' | 'delete' | 'share' | 'share-dm' | 'translate'>(openComments ? 'comments' : null);
   const { language } = useUserLanguage();
   const [translation, setTranslation] = useState<{ id: string; loading: boolean; error: string | null; result: MomentTranslation | null } | null>(null);
@@ -222,7 +227,7 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
     staleTime: 60_000,
     retry: false,
   });
-  const paused = covered || held || typing || sending || sheet !== null || openingOriginal || !loaded;
+  const paused = covered || held || typing || focus !== null || sending || sheet !== null || openingOriginal || !loaded;
 
   const viewerRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -310,7 +315,7 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
     setOpeningOriginal(false);
     setReply('');
     setTyping(false);
-    return () => { originalRequest.current = null; };
+    return () => { originalRequest.current = null; setFocus(null); };
   }, [snapshot?.id]);
 
   useEffect(() => {
@@ -407,7 +412,9 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
   useEffect(() => {
     if (covered) return;
     const onKey = (e: KeyboardEvent) => {
-      if (typing) {
+      // A sheet over the page closes itself first.
+      if (focus === 'sheet' || e.defaultPrevented) return;
+      if (typing || focus === 'typing') {
         if (e.key === 'Escape') (document.activeElement as HTMLElement | null)?.blur();
         return;
       }
@@ -417,14 +424,15 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
         return;
       }
       if (sheet || openingOriginal || (e.target as HTMLElement | null)?.closest?.('button, a, input')) return;
-      if (e.key === 'ArrowRight') goItem(1);
+      if (e.key === 'Enter' && item?.activity) item.activity.main.run();
+      else if (e.key === 'ArrowRight') goItem(1);
       else if (e.key === 'ArrowLeft') goItem(-1);
       else if (e.key === ' ') { e.preventDefault(); setHeld(h => !h); }
       else if (e.key === 'm' || e.key === 'M') toggleMutedRef.current();
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [goItem, close, typing, sheet, openingOriginal, dismissSheet, covered]);
+  }, [goItem, close, typing, focus, item, sheet, openingOriginal, dismissSheet, covered]);
 
   // No page scroll behind the viewer (the post open over it scrolls as usual).
   useEffect(() => {
@@ -437,8 +445,8 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
   const press = useRef<{ x: number; y: number; t: number; timer: number; onViewers: boolean; onCard: boolean } | null>(null);
   const onPointerDown = (e: React.PointerEvent) => {
     const target = e.target as Element;
-    if (sheet || openingOriginal || typing || !e.isPrimary || e.button !== 0
-      || target.closest('button:not([data-sv-viewers-trigger], [data-sm-open]), input, a')) return;
+    if (sheet || openingOriginal || typing || focus === 'typing' || !e.isPrimary || e.button !== 0
+      || target.closest('button:not([data-sv-viewers-trigger], [data-sm-open]), input, a, [data-sv-slide]')) return;
     const timer = window.setTimeout(() => setHeld(true), HOLD_MS);
     press.current = { x: e.clientX, y: e.clientY, t: performance.now(), timer,
       onViewers: !!target.closest('[data-sv-viewers-trigger]'),
@@ -486,6 +494,13 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
       openLinkedPost();
       return;
     }
+    // The picture of a live, a stage, an event... opens its full page.
+    if (item?.activity && !item.activity.year) {
+      if (rel <= POST_EDGE) return goItem(-1);
+      if (rel >= 1 - POST_EDGE) return goItem(1);
+      if (!(e.target as Element).closest('[data-sv-reply]')) item.activity.main.run();
+      return;
+    }
     goItem(rel < 0.33 ? -1 : 1);
   };
 
@@ -493,7 +508,7 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
   const wheel = useRef({ sum: 0, at: 0 });
   const onWheel = (e: React.WheelEvent) => {
     const target = e.target as Element;
-    if (sheet || typing || openingOriginal || target.closest('[data-sv-sheet], input, textarea')) return;
+    if (sheet || typing || focus === 'typing' || openingOriginal || target.closest('[data-sv-sheet], input, textarea')) return;
     const now = performance.now();
     if (now - wheel.current.at > 300) wheel.current.sum = 0;
     wheel.current.at = now;
@@ -550,7 +565,7 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
   const removeMoment = async () => {
     if (!item) return;
     try {
-      await deleteStory(item.id);
+      await (own ? deleteStory(item.id) : modDeleteStory(item.id));
       changedRef.current = true;
       const remaining = entry.items.filter(it => it.id !== item.id);
       if (!remaining.length) return close();
@@ -822,6 +837,7 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
       data-stories
       data-story-viewer
       data-docked={docked ? 'true' : undefined}
+      data-under-sheet={focus === 'sheet' ? 'true' : undefined}
       data-keep-dark
       role="dialog"
       aria-modal="true"
@@ -862,7 +878,7 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
               </SharedMomentCard>
             </>
           ) : item.activity ? (
-            <ActivityPage play={item.activity} cover={item.posterUrl} author={a} face={face} muted={muted} onReady={setLoaded} />
+            <ActivityPage play={item.activity} cover={item.posterUrl} author={a} face={face} muted={muted} onReady={setLoaded} onVideo={setReplayVideo} />
           ) : media}
           {item.overlayUrl && <img data-sv-media src={item.overlayUrl} alt="" draggable={false} style={{ pointerEvents: 'none' }} />}
           {item.song && (
@@ -943,7 +959,7 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
             </small>
             )}
           </button>
-          {(item.type === 'video' && !item.muted) || item.song || item.activity?.live ? (
+          {(item.type === 'video' && !item.muted) || item.song || item.activity?.live || item.activity?.show?.type === 'replay' ? (
             <button type="button" data-sv-icon onClick={toggleMuted} aria-label={muted ? t('stages.unmute', { defaultValue: 'Unmute' }) : t('stages.mute', { defaultValue: 'Mute' })}>
               {muted ? <VolumeX className="w-[18px] h-[18px]" /> : <Volume2 className="w-[18px] h-[18px]" />}
             </button>
@@ -1006,28 +1022,26 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
 
         {item.activity ? (
           <div data-sv-reply style={sheet ? { visibility: 'hidden' } : undefined}>
-            {item.activity.toggle ? (
+            {item.activity.year ? (
               <>
-                <ActivityToggleButton key={item.id} toggle={item.activity.toggle} />
-                <button type="button" data-sv-cta data-sv-cta-second onClick={item.activity.main.run}>
-                  {item.activity.main.label}
+                <button type="button" data-sv-cta onClick={item.activity.main.run}>
                   {CTA_ICONS[item.activity.main.icon]}
+                  {item.activity.main.label}
                 </button>
+                {item.activity.second && (
+                  <button type="button" data-sv-cta data-sv-cta-second onClick={item.activity.second.run}>
+                    {item.activity.second.label}
+                    {CTA_ICONS[item.activity.second.icon]}
+                  </button>
+                )}
+                {item.activity.heart && <HeartKey key={item.id} tokenId={item.activity.heart} />}
               </>
             ) : (
-              <button type="button" data-sv-cta onClick={item.activity.main.run}>
-                {CTA_ICONS[item.activity.main.icon]}
-                {item.activity.main.label}
-              </button>
-            )}
-            {!item.activity.toggle && item.activity.second && (
-              <button type="button" data-sv-cta data-sv-cta-second onClick={item.activity.second.run}>
-                {item.activity.second.label}
-                {CTA_ICONS[item.activity.second.icon]}
-              </button>
-            )}
-            {item.activity.heart && (
-              <ActivityHeart key={item.id} tokenId={item.activity.heart} signedIn={isAuthenticated} onSignIn={openLoginModal} label={t('stories.like', { defaultValue: 'Like' })} />
+              <>
+                <button type="button" className="sr-only" onClick={item.activity.main.run}>{item.activity.main.label}</button>
+                <ActivityControls key={item.id} play={item.activity} author={a} face={face ?? null} own={own}
+                  following={entry.following} video={replayVideo} onFocus={setFocus} />
+              </>
             )}
           </div>
         ) : (
@@ -1160,6 +1174,9 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
                         <SheetButton onClick={() => muteAuthor(a.address)}>{t('stories.mute', { defaultValue: 'Mute' })}</SheetButton>
                       )}
                       <SheetButton danger onClick={() => setSheet('report')}>{t('stories.report', { defaultValue: 'Report' })}</SheetButton>
+                      {isAuthenticated && isContentModerator(walletAddress) && (
+                        <SheetButton danger onClick={() => setSheet('delete')}>{t('stories.deleteMoment', { defaultValue: 'Delete story' })}</SheetButton>
+                      )}
                     </>
                   )}
                   <SheetButton onClick={dismissSheet}>{t('common.cancel', { defaultValue: 'Cancel' })}</SheetButton>
@@ -1176,7 +1193,9 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
               {sheet === 'delete' && (
                 <div className="flex flex-col">
                   <p className="text-[15px] font-semibold mb-1">{t('stories.deleteTitle', { defaultValue: 'Delete this story?' })}</p>
-                  <p className="text-[13px] opacity-70 mb-3">{t('stories.deleteBody', { defaultValue: 'It goes from your day and your archive.' })}</p>
+                  <p className="text-[13px] opacity-70 mb-3">{own
+                    ? t('stories.deleteBody', { defaultValue: 'It goes from your day and your archive.' })
+                    : t('modDelete.storyBody', { defaultValue: "This removes someone else's story for everyone." })}</p>
                   <SheetButton danger onClick={removeMoment}>{t('common.delete', { defaultValue: 'Delete' })}</SheetButton>
                   <SheetButton onClick={() => setSheet(null)}>{t('common.cancel', { defaultValue: 'Cancel' })}</SheetButton>
                 </div>
@@ -1251,22 +1270,6 @@ const CTA_ICONS = {
   go: <ArrowRight aria-hidden />,
   share: <ShareIcon aria-hidden />,
 };
-
-/** The heart beside an activity's button: likes the post behind it. */
-function ActivityHeart({ tokenId, signedIn, onSignIn, label }: { tokenId: string; signedIn: boolean; onSignIn: () => void; label: string }) {
-  const [on, setOn] = useState(false);
-  const press = () => {
-    if (!signedIn) return onSignIn();
-    const next = !on;
-    setOn(next);
-    voteOnPost({ tokenId: Number(tokenId), voteType: 'for' }).catch(() => setOn(!next));
-  };
-  return (
-    <button type="button" data-sv-key data-on={on ? 'true' : 'false'} onClick={press} aria-label={label} aria-pressed={on}>
-      <MomentHeart className="w-[22px] h-[22px]" filled={on} />
-    </button>
-  );
-}
 
 function SheetButton({ children, onClick, danger }: { children: React.ReactNode; onClick: () => void; danger?: boolean }) {
   return (

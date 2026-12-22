@@ -49,7 +49,7 @@ export interface AuthContextType {
   connectWithEmail: (email: string) => Promise<{ alreadySent: boolean; retryInSeconds: number }>;
   cancelEmailMagicLink: () => void;
   verifyEmailOtp: (email: string, code: string) => Promise<void>;
-  connectWithSMS: (phone: string, proof: { deviceId: string; turnstileToken: string }) => Promise<void>;
+  connectWithSMS: (phone: string, proof: { deviceId: string; turnstileToken: string }, channel?: 'email') => Promise<void>;
   verifyPhoneOtp: (phone: string, code: string, addPasskey?: boolean) => Promise<void>;
   /**
    * Telegram login. Telegram is not a Supabase Auth provider, so this does not

@@ -139,3 +139,32 @@
   .night-hq section {border-radius:16px 16px 0 0;}
   .night-hq>nav button {min-height:38px;}
 }
+
+.night-hq .hq-ticker {
+  position:absolute;top:calc(var(--top) + 56px);left:50%;transform:translateX(-50%);
+  display:flex;align-items:center;gap:10px;width:max-content;max-width:min(92vw,680px);min-height:38px;padding:7px 14px;
+  font-size:13px;white-space:nowrap;border-radius:12px;background:#080f16db;border-color:#5dffa84d;animation:hq-in .5s ease-out;
+}
+.hq-ticker b { display:flex;gap:6px;font-weight:650; }
+.hq-ticker span { overflow:hidden;text-overflow:ellipsis;color:#d5dde0; }
+.hq-ticker small { color:#9fb4bd;font-size:12px; }
+.hq-ticker i { flex:none;width:9px;height:9px;border-radius:50%;background:#5dffa8;animation:hq-pulse 2s infinite; }
+.hq-ticker[data-stale] i { background:#ffd27a;animation:none; }
+.hq-board h3 { display:flex;gap:8px;margin:14px 4px 4px;font-size:13px;font-weight:600;color:#bad1db; }
+.hq-board h3 span { color:#fff; }
+.hq-board ul { list-style:none;margin:0;padding:0; }
+.hq-board li { display:flex;gap:12px;padding:11px 4px;border-bottom:1px solid #fff2; }
+.hq-board li > i { flex:none;width:9px;height:9px;margin-top:6px;border-radius:50%; }
+.hq-board li b { display:block;font-weight:500; }
+.hq-board li[data-fresh] { animation:hq-fresh 2.4s ease-out; }
+.hq-board li[data-fresh] > i { animation:hq-pulse 2s infinite; }
+@keyframes hq-pulse { 0% { box-shadow:0 0 0 0 #5dffa88c } 70%,100% { box-shadow:0 0 0 9px #5dffa800 } }
+@keyframes hq-fresh { from { background:#5dffa83d } to { background:#5dffa800 } }
+@keyframes hq-in { from { opacity:0 } to { opacity:1 } }
+@media(max-width:840px) { .night-hq .hq-ticker { top:calc(var(--top) + 100px); } }
+@media(max-height:520px) { .night-hq .hq-ticker { top:calc(var(--top) + 48px);max-width:54vw; } }
+@media(prefers-reduced-motion:reduce) { .hq-ticker,.hq-ticker i,.hq-board li,.hq-board li > i { animation:none!important } }
+@media(max-width:840px) and (min-height:521px) {
+  .night-hq section:has(.hq-board) { height:88%;max-height:88%; }
+  .night-hq section:has(.hq-board) textarea { min-height:46px;height:46px;flex:none; }
+}

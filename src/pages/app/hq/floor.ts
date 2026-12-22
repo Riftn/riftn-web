@@ -1,9 +1,9 @@
 export const desks = [
-  { name: 'Echo', role: 'Assistant', x: -2, z: 5, feed: 'Requests' },
-  { name: 'Mira', role: 'Frontend', x: 3, z: 3, feed: 'Queued' },
-  { name: 'Kai', role: 'Backend', x: -3, z: 0, feed: 'Code' },
-  { name: 'Juno', role: 'Video studio', x: 3, z: -2, feed: 'Shipped' },
-  { name: 'Atlas', role: 'CTO', x: -2, z: -5, feed: 'Overview' },
+  { name: 'Echo', role: 'Requests', x: -2, z: 5 },
+  { name: 'Mira', role: 'Web', x: 3, z: 3 },
+  { name: 'Kai', role: 'Mobile', x: -3, z: 0 },
+  { name: 'Juno', role: 'TV + Xbox', x: 3, z: -2 },
+  { name: 'Atlas', role: 'All work', x: -2, z: -5 },
 ] as const;
 
 export function walkable(x: number, z: number) {
