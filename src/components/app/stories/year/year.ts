@@ -36,7 +36,8 @@ export type YearSlide =
   | { type: 'badge'; steps: { tier: string; at: string | null }[] }
   | { type: 'games'; played: number; games: { name: string; cover: string; best: string }[] }
   | { type: 'tips'; sent: number; earned: number; people: number; months: number[] }
-  | { type: 'card'; stats: YearStat[]; tier: string | null; invite: string };
+  | { type: 'card'; stats: YearStat[]; tier: string | null; invite: string }
+  | { type: 'wishes'; next: number };
 
 export interface YearActions {
   share: (slide: YearSlide) => void;
@@ -54,7 +55,7 @@ export function yearEntry(author: StoryAuthor, year: number, slides: YearSlide[]
   };
   return {
     author, own: true, following: false, seen: false, latestAt: null,
-    items: slides.map((slide, i) => activityItem(author, `year:${year}:${i}`, null, null, {
+    items: slides.map((slide, i) => ({ ...activityItem(author, `year:${year}:${i}`, null, null, {
       kind: 'year',
       hideIds: [],
       detail: String(year),
@@ -65,7 +66,7 @@ export function yearEntry(author: StoryAuthor, year: number, slides: YearSlide[]
         run: () => actions.share(slide),
       },
       second: extra(slide),
-    })),
+    }), ...(slide.type === 'wishes' && { durationMs: 16_000 }) })),
   };
 }
 
@@ -180,5 +181,6 @@ export function yearSlides(data: YearData, me: { tier: string | null; hideBadge:
     tier: me.hideBadge ? null : me.tier,
     invite: me.invite,
   });
+  slides.push({ type: 'wishes', next: data.year + 1 });
   return slides;
 }

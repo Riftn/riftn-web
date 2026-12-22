@@ -52,6 +52,16 @@ function kindReason(kind: YearKind, value: number, t: TFunction): string {
   }
 }
 
+/** Both greetings, each as one line and as the two evenest halves of it. */
+export function yearWishes(t: TFunction): string[][] {
+  return [t('year.christmas', { defaultValue: 'Merry Christmas' }), t('year.newYear', { defaultValue: 'Happy New Year' })].map(text => {
+    const words = text.split(' ');
+    const halves = words.slice(1).map((_, i) => [words.slice(0, i + 1).join(' '), words.slice(i + 1).join(' ')]);
+    const longest = (lines: string[]) => Math.max(...lines.map(l => [...l].length));
+    return halves.sort((a, b) => longest(a) - longest(b))[0] ?? [text];
+  });
+}
+
 export function yearWords(slide: YearSlide, { t, locale, year, name, tier }: YearVoice): YearWords {
   const month = (m: number) => new Date(2026, m, 1).toLocaleDateString(locale, { month: 'long' });
   switch (slide.type) {
@@ -99,5 +109,6 @@ export function yearWords(slide: YearSlide, { t, locale, year, name, tier }: Yea
       : { title: t('year.tipsEarned', { defaultValue: 'People tipped you' }) };
     case 'kind': return { big: kindName(slide.kind, t), title: t('year.kindTitle', { defaultValue: 'is what you are on Riftn' }), detail: kindReason(slide.kind, slide.value, t) };
     case 'card': return { title: t('year.shareCard', { defaultValue: 'Share my year' }) };
+    case 'wishes': return { title: t('year.seeYou', { year: slide.next, name, defaultValue: 'See you in {{year}}, {{name}}' }) };
   }
 }

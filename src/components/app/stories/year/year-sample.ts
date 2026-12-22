@@ -33,4 +33,5 @@ export const SAMPLE_YEAR: YearSlide[] = [
   { type: 'tips', sent: 12400, earned: 31800, people: 23, months: [300, 500, 400, 900, 700, 1200, 1500, 1100, 900, 1600, 2300, 1000] },
   { type: 'kind', kind: 'owl', value: 64 },
   { type: 'card', stats: [{ kind: 'hours', value: 208 }, { kind: 'lives', value: 47 }, { kind: 'ideas', value: 6 }], tier: 'Dolphin', invite: 'https://riftn.com/r/MIRA2026' },
+  { type: 'wishes', next: 2027 },
 ];

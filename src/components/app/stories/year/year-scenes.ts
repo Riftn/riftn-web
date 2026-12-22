@@ -8,6 +8,8 @@ import type { YearSlide } from './year';
 const COMMON = /* glsl */ `
 #define P 6.2831853
 uniform float T;
+// A scene with colours of its own says here which one this spot has.
+vec3 hue=vec3(0);
 float h1(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float n2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h1(i),h1(i+vec2(1,0)),f.x),mix(h1(i+vec2(0,1)),h1(i+vec2(1,1)),f.x),f.y);}
 mat2 r2(float a){float c=cos(a),s=sin(a);return mat2(c,-s,s,c);}
@@ -360,6 +362,104 @@ float scene(vec2 u){
   return c*(smoothstep(0.,.16,r)+.25)+.012*exp(-r*5.)/(r+.04);
 }`;
 
+/** Fireworks over a snowy wood by a lake, under the northern lights. The one scene with colours of its own. */
+const WISHES = /* glsl */ `
+const float SHORE=-.30;
+vec3 paint(float k){k=floor(k*6.);return k<1.?vec3(1.,.74,.22):k<2.?vec3(1.,.22,.42):k<3.?vec3(.25,.85,1.):k<4.?vec3(.72,.42,1.):k<5.?vec3(.30,1.,.55):vec3(1.,.45,.85);}
+vec3 rocket(vec2 u,float slot,float wide){
+  float t=T*2.3+slot*.381,n=floor(t),k=fract(t),a=h1(vec2(n,slot*7.+1.)),b=h1(vec2(n+3.,slot*5.+2.)),e=h1(vec2(n+9.,slot*3.+4.));
+  vec2 o=vec2(((mod(slot*2.+floor(slot/3.),6.)+.2+.6*a)/6.-.5)*wide,.26+.50*b);
+  vec3 one=paint(e),two=paint(fract(e+.37));
+  if(k<.2){
+    float f=k/.2,y=mix(SHORE,o.y,1.-(1.-f)*(1.-f)),d=y-u.y;
+    float x=u.x-o.x-.012*sin(u.y*30.+slot);
+    return vec3(1.,.8,.5)*step(0.,d)*smoothstep(.007,.0,abs(x))*exp(-d*9.)*1.3;
+  }
+  float g=(k-.2)/.8,R0=(.30+.20*e)*(1.-exp(-4.6*g)),fade=pow(1.-g,1.4);
+  vec2 q=u-o;q.y+=.17*g*g;
+  float r=length(q),an=atan(q.y,q.x)/P+.5;
+  vec3 c=one*(.0016*exp(-g*9.)/(r*r+.0016)+.012*exp(-r*7.)*fade);
+  if(r>R0*1.25+.02)return c;
+  for(int s=0;s<3;s++){
+    float f=float(s),N=30.-8.*f,x=an*N+f*.37+e*5.,id=mod(floor(x),N),h=h1(vec2(id,n+f*13.+slot)),far=R0*(1.-.30*f)*(.80+.26*h);
+    float side=abs(fract(x)-.5-(h-.5)*.4)*P*r/N,tail=pow(smoothstep(far*(.05+.60*g),far,r),1.1)*step(r,far);
+    float glow=smoothstep(.0085,.001,side)*tail*(.35+.65*fade)+smoothstep(.018,.004,length(vec2(side,r-far)))*1.7;
+    float spark=g>.45?.35+1.3*step(.55,h1(vec2(id+f*40.,floor(T*90.)))):1.;
+    c+=mix(s==1?two:one,vec3(1),.35*exp(-g*5.)+.25*step(.8,h))*glow*fade*spark*1.5;
+  }
+  return c;
+}
+float tree(vec2 q,float tall){
+  float y=q.y/tall;
+  if(y<0.||y>1.)return 0.;
+  float tier=fract(y*5.),w=tall*.36*(1.-y)*(.55+.6*(1.-tier));
+  return step(abs(q.x),max(w,.003));
+}
+float scene(vec2 u){
+  float wide=max(size.x/min(size.x,size.y*.62),1.05),wet=0.;
+  if(u.y<SHORE){
+    wet=1.;
+    float d=SHORE-u.y;
+    u.x+=(n2(vec2(u.x*7.,d*60./(1.+d*4.)-T*7.))-.5)*(.02+.12*d);
+    u.y=SHORE+d*1.05;
+  }
+  vec3 c=vec3(0);
+  // The night itself: stars in three sizes, thickest along the milky way.
+  vec2 w=r2(.55)*(u-vec2(.05,.42));
+  float dust=fb(w*vec2(2.2,5.)+3.,5),way=exp(-w.y*w.y*13.)*smoothstep(.30,.75,dust);
+  c+=mix(vec3(.20,.30,.85),vec3(.62,.36,.95),n2(w*2.+5.))*(way*.16+.030*smoothstep(1.2,-.3,u.y));
+  c+=vec3(.16,.34,.95)*.13*exp(-max(u.y-SHORE,0.)*2.6);
+  for(int i=0;i<3;i++){
+    float f=float(i);vec2 g=floor(u*(74.+f*34.)+f*19.);float s=h1(g+f*3.);
+    c+=mix(vec3(.75,.85,1.),vec3(1.,.86,.66),h1(g+7.))*step(.9945-.016*way,s)*(.42-.09*f)*(.55+.45*sin(P*(T*3.+s*60.)));
+  }
+  // Northern lights hang in folds.
+  for(int i=0;i<2;i++){
+    float f=float(i),low=.02+.17*f+.10*sin(u.x*2.6+T*2.+f*2.)+.05*sin(u.x*6.-T*3.);
+    float up=u.y-low,fold=.25+.75*pow(n2(vec2(u.x*13.+sin(T*2.+u.x*3.)*2.,T*1.5+f*9.)),1.6);
+    c+=mix(vec3(.15,1.,.62),vec3(.55,.30,1.),smoothstep(.0,.42,up))*smoothstep(-.03,.03,up)*exp(-max(up,0.)*7.)*fold*(.34-.10*f);
+  }
+  float falling=fract(T*.55),sx=h1(vec2(floor(T*.55),4.));
+  if(falling<.12){vec2 q=r2(.42)*(u-vec2((sx-.3)*wide*.6-falling*5.*.5+.3,.86-falling*1.1));c+=vec3(.9,.95,1.)*smoothstep(.006,.0,abs(q.y))*step(0.,q.x)*exp(-q.x*9.)*1.2;}
+  for(int i=0;i<6;i++)c+=rocket(u,float(i),wide*.92);
+  // The far shore: snow on the hills, then the wood.
+  float hill=SHORE+.055+.09*fb(vec2(u.x*1.9+8.,1.),4);
+  if(u.y<hill)c=vec3(.42,.55,.95)*(.11+.30*smoothstep(.020,.0,hill-u.y)+.05*n2(u*vec2(30.,60.)));
+  for(int j=0;j<2;j++){
+    float f=float(j),n=9.+7.*(1.-f),x=u.x*n+f*3.3,id=floor(x),s=h1(vec2(id,f+3.));
+    float tall=(.10+.12*s)*(.75+.45*f);
+    vec2 q=vec2((fract(x)-.5+(s-.5)*.4)/n,u.y-SHORE-.045+.03*f);
+    if(tree(q,tall)>0.){
+      float snow=smoothstep(.55,.95,fract(q.y/tall*5.+.25*sin(q.x*300.)));
+      c=mix(vec3(.0,.012,.012),vec3(.40,.56,.95),snow*.55)*(.35+.65*f);
+    }
+  }
+  // Snow down to the water.
+  float bank=SHORE+.018+.012*sin(u.x*9.);
+  if(u.y<bank)c=vec3(.66,.78,1.)*(.15+.20*smoothstep(.012,.0,bank-u.y));
+  // One tree is dressed for Christmas.
+  vec2 q=vec2(u.x-max(.32,wide*.30),u.y-SHORE-.035);
+  if(abs(q.x)<.014&&q.y<=0.&&q.y>-.03)c=vec3(.5,.26,.10)*.35;
+  float tall=.40;
+  if(tree(q,tall)>0.){
+    vec2 g=floor(vec2(q.x*62.,q.y*46.));float s=h1(g+2.);
+    c=vec3(.02,.24,.10)*(.35+.9*fract(q.y/tall*5.));
+    c+=step(.70,s)*paint(fract(s*17.))*(.55+.75*step(.4,fract(s*9.+T*4.)));
+    c+=vec3(1.,.8,.35)*line(fract(q.y/tall*4.-q.x*3.2)-.5,.10)*.8;
+  }
+  vec2 st=q-vec2(0.,tall+.012);
+  float ray=length(st);
+  c+=vec3(1.,.86,.42)*(smoothstep(.030,.012,ray*(1.+.5*cos(atan(st.x,st.y)*5.)))*1.6+.0004/(ray*ray+.0012)*(.8+.2*sin(P*T*4.)));
+  if(wet>.5)c*=.85*(.55+.7*n2(vec2(u.x*16.,u.y*90.-T*9.)));
+  else for(int i=0;i<3;i++){
+    float f=float(i),n=13.+f*8.;vec2 g=u*n+vec2(sin(T*3.+f+u.y*4.)*.6,T*(9.+4.*f));float s=h1(floor(g)+f*11.);
+    c+=vec3(.8,.9,1.)*step(.93,s)*smoothstep(.16,.02,length(fract(g)-.5-(vec2(s,fract(s*7.))-.5)*.5))*(.7-.15*f);
+  }
+  float l=max(c.r,max(c.g,c.b));
+  hue=c/max(l,1e-4);
+  return l;
+}`;
+
 export interface World {
   scene: string;
   /** Dark, middle and bright, as hex. The middle one is the page's own colour. */
@@ -389,6 +489,7 @@ export const WORLDS: Record<YearSlide['type'], World> = {
   tips: { scene: COINS, tones: ['#2c1e00', '#ffd23f', '#fffbe6'], gain: 0.85 },
   kind: { scene: RING, tones: ['#2d0828', '#ff8bea', '#fff0fc'], gain: 1.15 },
   card: { scene: LIGHTSPEED, tones: ['#04240f', '#35f07a', '#eafff0'], gain: 1.9 },
+  wishes: { scene: WISHES, tones: ['#2b1c00', '#ffcf5c', '#fffaf0'], gain: 1.2 },
 };
 
 /** Asks the scene a few times inside each character, so thin things do not flicker. */
@@ -401,14 +502,15 @@ uniform float gain;
 ${COMMON}
 ${scene}
 void main(){
-  float c=0.;
+  float c=0.;vec3 own=vec3(0);
   for(int k=0;k<6;k++){
     vec2 j=vec2(fract(float(k)/6.+.08),fract(float(k)*.618+.3))-.5;
-    c+=min(scene(((gl_FragCoord.xy+j)/grid-.5)*size/min(size.x,size.y*.62)*lean.z+lean.xy),4.);
+    float s=min(scene(((gl_FragCoord.xy+j)/grid-.5)*size/min(size.x,size.y*.62)*lean.z+lean.xy),4.);
+    c+=s;own+=hue*(s+1e-3);
   }
   c=max(c/6.-.012,0.)*1.1;
   c=clamp((c*(2.51*c+.03))/(c*(2.43*c+.59)+.14),0.,1.);
-  O=vec4(vec3(pow(c,1./1.95)*gain),1.);
+  O=vec4(pow(c,1./1.95)*gain,own/max(max(own.r,max(own.g,own.b)),1e-5)*step(1e-5,own.r+own.g+own.b));
 }`;
 
 /** Turns each brightness into a character, and lays whatever the page marks over the scene in solid ones. */
@@ -465,13 +567,16 @@ void main(){
     // Words need quiet behind them: the scene sinks at the foot, and where a page starts with its title.
     float up=1.-mid2.y/size.y,dim=smoothstep(shade.x,shade.y,up)*(1.-.88*smoothstep(shade.z,shade.w,up));
     for(int i=0;i<8;i++)if(quiet[i].z>0.){vec2 o=max(max(quiet[i].xy-mid2,mid2-quiet[i].zw),0.);dim*=1.-.86*smoothstep(.20,.0,length(o)/k);}
-    float l=texelFetch(world,ivec2(id.x,int(grid.y)-1-id.y),0).r*dim;
+    vec4 spot=texelFetch(world,ivec2(id.x,int(grid.y)-1-id.y),0);
+    float l=spot.r*dim;
     float hd=length(mid2-finger)/k,td=length(mid2-tap.xy)/k;
     l+=.30*exp(-hd*hd*34.)*(.4+n)+exp(-pow((td-tap.z*1.7)*11.,2.))*max(1.-tap.z,0.)*step(.001,tap.z)*.8;
     l=clamp(l,0.,1.);
-    vec3 col=tone(l);
-    float haze=texture(world,vec2(px.x,size.y-px.y)/size).r*dim;
-    back=mid*haze*haze*.13+col*.07*l;
+    bool own=max(spot.g,max(spot.b,spot.a))>.5;
+    vec3 col=own?mix(spot.gba*min(l/.5,1.),vec3(1),smoothstep(.8,1.05,l)*.6):tone(l);
+    vec4 near=texture(world,vec2(px.x,size.y-px.y)/size);
+    float haze=near.r*dim;
+    back=(own?near.gba*.26:mid*.13)*haze*haze+col*.07*l;
     if(l<.03){g=n>.988?glyph(1.,0.,at):0.;ink=mid*.5;}
     else{ink=col*.92;g=wild?glyph(floor(h1(vec2(c.x*7.+c.y,floor(T*9.+z*13.)))*glyphs.y),2.,at):glyph(floor(l*glyphs.x+n*1.5-.5),l>.5?1.:0.,at);}
   }

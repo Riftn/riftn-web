@@ -6,7 +6,7 @@ import { badgeImage } from '@/lib/staking-badges';
 import type { YearSlide, YearStat } from './year';
 import { WORLDS } from './year-scenes';
 import { markBox, markDial, markPicture, markWord, MONO, monoReady, YearWorld, type Box, type Marks } from './year-world';
-import { hourName, spent, yearLabels, yearWords, type YearVoice } from './year-words';
+import { hourName, spent, yearLabels, yearWishes, yearWords, type YearVoice } from './year-words';
 
 const W = 1080;
 const H = 1350;
@@ -363,6 +363,29 @@ export async function drawYearSlide(slide: YearSlide, frame: YearFrame): Promise
       const size = 510;
       const mid = (PAD + 60 + y) / 2;
       [frame.year.slice(0, 2), frame.year.slice(2)].forEach((half, i) => back.marks.push(c => markWord(c, half, W / 2, mid + (i ? 1 : -1) * size * 0.4, `800 ${size}px ${DIGITS}`, 'center', '-0.06em')));
+      break;
+    }
+    case 'wishes': {
+      say();
+      // An ordinary space all but closes when the letters stand this tight.
+      const wishes = yearWishes(frame.t).map(lines => lines.map(l => l.replace(/ /g, '\u2002')));
+      const said = wishes.flat();
+      let size = 170;
+      ctx.save();
+      if ('letterSpacing' in ctx) ctx.letterSpacing = '-0.05em';
+      const widest = () => { ctx.font = `800 ${size}px ${DIGITS}`; return Math.max(...said.map(l => ctx.measureText(l).width)); };
+      while (size > 80 && widest() > W - PAD * 2) size -= 10;
+      ctx.restore();
+      // Room between the two greetings, none inside them.
+      let at = TOP + size * 0.55;
+      wishes.forEach(lines => {
+        for (const l of lines) {
+          const line = at;
+          back.marks.push(c => markWord(c, l, W / 2, line, `800 ${size}px ${DIGITS}`, 'center'));
+          at += size * 0.98;
+        }
+        at += size * 0.3;
+      });
       break;
     }
     case 'hours': {

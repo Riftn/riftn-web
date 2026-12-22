@@ -38,7 +38,7 @@ function readMarks(root: HTMLElement, t: number) {
       el.toggleAttribute('data-plain', size < SMALLEST);
       if (size < SMALLEST) return;
       const text = el.textContent ?? '';
-      draw.push(ctx => markWord(ctx, text, box[0], box[1] + box[3] / 2, `${css.fontWeight} ${size}px ${css.fontFamily}`, 'left', css.letterSpacing, t));
+      draw.push(ctx => markWord(ctx, text, box[0], box[1] + box[3] / 2, `${css.fontWeight} ${size}px ${css.fontFamily}`, 'left', css.letterSpacing, t - Number(el.dataset.wait ?? 0)));
     } else if (el.dataset.mark === 'bar') {
       const order = bars++;
       const lying = 'lying' in el.dataset;
