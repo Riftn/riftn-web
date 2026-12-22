@@ -26,7 +26,7 @@ import { AppState } from '@/components/app/AppState';
 import { OwnedFractions } from './OwnedFractions';
 import { useAuth } from '@/contexts/AuthContext';
 import { hasDeletedPosition } from '@/lib/fraction-post-status';
-import { useFractionPortfolio, livePositions, type PortfolioPosition } from '@/hooks/use-fraction-portfolio';
+import { useFractionPortfolio, livePositions, wholeDeletedPositions, type PortfolioPosition } from '@/hooks/use-fraction-portfolio';
 import {
   useMyListings,
   useMyOffers,
@@ -99,8 +99,10 @@ export function PortfolioTab({ part = 'all' }: { part?: 'all' | 'owned' | 'liste
   );
 
   // Fractions of a deleted post stay on-chain, but the post is gone, so the
-  // portfolio leaves them out entirely.
+  // portfolio leaves them out. The ones you hold all of wait under their own
+  // chip, where they can be deleted too.
   const positions = livePositions(allPositions);
+  const deletedPosts = wholeDeletedPositions(allPositions);
   const activeListings = listings.filter(l => l.status === 'active');
   const totalHeld = positions.reduce((sum, p) => sum + p.balance, 0);
   const showOwned = part !== 'listed';
@@ -188,7 +190,7 @@ export function PortfolioTab({ part = 'all' }: { part?: 'all' | 'owned' | 'liste
               primaryAction={{ label: t('common.retry'), onClick: () => void refetchPositions(), loading: positionsFetching }}
             />
           </div>
-        ) : positions.length === 0 ? (
+        ) : positions.length + deletedPosts.length === 0 ? (
           <div className="text-center py-12 rounded-xl border border-white/10 bg-white/5">
             <ImageIcon className="w-8 h-8 text-white/15 mx-auto mb-2" />
             <p className="text-white/40 text-sm">{t('fractions.noneHeldYet')}</p>
@@ -200,6 +202,7 @@ export function PortfolioTab({ part = 'all' }: { part?: 'all' | 'owned' | 'liste
           <OwnedFractions
             wallet={walletAddress}
             positions={positions}
+            deletedPosts={deletedPosts}
             listings={activeListings}
             onSell={setSelling}
             onSend={setSending}

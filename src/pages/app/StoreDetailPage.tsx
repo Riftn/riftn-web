@@ -217,7 +217,7 @@ export default function StoreDetailPage() {
             ))}
           </div>
         ) : (
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+          <div className="store-grid">
             {listings.map((listing: any) => (
               <StoreListingCard
                 key={listing.id}

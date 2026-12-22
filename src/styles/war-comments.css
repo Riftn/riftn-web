@@ -78,8 +78,7 @@ html[data-theme='war'] [data-comments-section] [data-comment-composer] {
   background-repeat: no-repeat;
 }
 
-/* Replying-to indicator. Was a bordered pill sitting directly on top of the
-   composer shell - the most literal reading of "two boxes". A rail carries
+/* Replying-to indicator: the first line inside the well. A rail carries
    "this is scoped to something" with no box at all. */
 html[data-theme='war'] [data-comments-section] [data-comment-reply-tag] {
   padding-left: 10px;
@@ -183,6 +182,12 @@ html[data-theme='war']
   top: 15px;
   transform: none;
 }
+/* Replying: the target takes the first line, so the prompt drops to the text. */
+html[data-theme='war']
+  [data-comments-section]
+  [data-comment-field][data-expanded]:has([data-comment-reply-tag])::before {
+  top: 43px;
+}
 html[data-theme='war']
   [data-comments-section]
   [data-comment-field]:focus-within::before {
@@ -208,6 +213,11 @@ html[data-theme='war']
 html[data-theme='war'] [data-comments-section] [data-comment-field] textarea {
   color: rgb(var(--war-sand) / 0.96) !important;
   caret-color: rgb(var(--war-hud));
+}
+
+/* No second fill inside the well. */
+html[data-theme='war'] [data-comments-section] [data-comment-field] textarea:not(#_) {
+  background: transparent !important;
 }
 
 /* The collapsed composer is a true one-line control. Keep its compact

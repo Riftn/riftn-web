@@ -16,6 +16,7 @@ import { getAccountInfo, getAccountByUsername } from '@/lib/api/dehub';
 import { extractAvatarPath } from '@/lib/media-url';
 import { escapeFilterValue } from '@/lib/postgrest-filter';
 import { MAX_FEATURE_ATTACHMENTS } from '@/lib/feature-attachments';
+import { waitingOptionsSince, type OptionComment } from '@/lib/request-options';
 import { collectWebDeviceInfo } from '@/lib/device-info';
 import { isNetworkError } from '@/lib/network-error';
 import i18n from '@/i18n';
@@ -153,6 +154,7 @@ const FEATURE_ROW_KEYS = [
   ['feature-requests'],
   ['feature-requests-shipped'],
   ['feature-requests-in-progress'],
+  ['feature-requests-options'],
   ['feature-requests-not-feasible'],
   ['feature-requests-private'],
   ['feature-request'],
@@ -406,6 +408,34 @@ export function useInProgressFeatures(authorWallet?: string) {
         if (raw) return JSON.parse(raw).ts;
       } catch {}
       return undefined;
+    },
+    staleTime: 60_000,
+    gcTime: 5 * 60_000,
+  });
+}
+
+/**
+ * "Options": requests waiting for someone to pick one of the choices
+ * @assistant posted, whichever of Prompts or Queued they sit in. Newest
+ * options first. One read covers it: only unfinished requests are looked at.
+ */
+export function useOptionFeatures() {
+  return useQuery({
+    queryKey: ['feature-requests-options'],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('feature_requests')
+        .select('*, comments:feature_request_comments(wallet_address, content, created_at)')
+        .not('status', 'in', '("completed","shipped","declined")')
+        .limit(500);
+      if (error) throw error;
+      const waiting: { row: FeatureRequest; since: string }[] = [];
+      for (const { comments, ...row } of (data ?? []) as unknown as (FeatureRequest & { comments: OptionComment[] | null })[]) {
+        const since = waitingOptionsSince(comments ?? []);
+        if (since) waiting.push({ row, since });
+      }
+      waiting.sort((a, b) => Date.parse(b.since) - Date.parse(a.since));
+      return normalizeRows(waiting.map(({ row }) => row));
     },
     staleTime: 60_000,
     gcTime: 5 * 60_000,

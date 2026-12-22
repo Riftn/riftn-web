@@ -1,6 +1,6 @@
 /* Arrange your posts: the drag grid a creator orders their profile with.
    Colours come from currentColor so every theme's sheet text carries through. */
-[data-profile-arrange] .pa-hint { font-size: 13px; line-height: 1.35; opacity: 0.7; color: inherit; }
+[data-profile-arrange] .pa-hint { font-size: 13px; line-height: 1.35; opacity: 0.8; color: inherit; }
 [data-profile-arrange] .pa-scroll { min-height: 120px; flex: 1 1 auto; overflow-y: auto; overscroll-behavior: contain; margin: 4px -4px 0; padding: 0 4px; }
 [data-profile-arrange] .pa-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; list-style: none; margin: 0; padding: 8px 2px 12px; }
 [data-profile-arrange] .pa-tile {
@@ -30,4 +30,23 @@
 @media (min-width: 768px) {
   [data-profile-arrange] .pa-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
   [data-profile-arrange] .pa-button--main { flex: none; min-width: 140px; }
+}
+/* Select posts: the same grid, with a tick on each post and a red Delete. */
+[data-profile-select] .pa-select-row { display: flex; align-items: center; justify-content: space-between; min-height: 32px; font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
+[data-profile-select] .pa-link { min-height: 44px; margin: -6px 0; padding: 0 2px; font-size: 14px; font-weight: 600; color: inherit; background: none; }
+[data-profile-select] .pa-link:disabled { opacity: 0.45; }
+[data-profile-select] .pa-tile--pick { display: block; width: 100%; padding: 0; color: inherit; text-align: start; cursor: pointer; }
+/* On the cell, because a clicked button loses its own outline. */
+[data-profile-select] .pa-cell { border-radius: 14px; }
+[data-profile-select] .pa-cell--on { outline: 2px solid currentColor; outline-offset: 1px; }
+[data-profile-select] .pa-tile--on .pa-tile-media { opacity: 0.72; }
+[data-profile-select] .pa-tick {
+  position: absolute; top: 6px; right: 6px; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center;
+  border: 2px solid #fff; background: rgba(0, 0, 0, 0.4); color: #111114;
+}
+[data-profile-select] .pa-tile--on .pa-tick { background: #fff; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.35); }
+[data-profile-select] .pa-ask { padding-top: 10px; font-size: 14px; font-weight: 600; text-align: center; }
+[data-profile-select] .pa-button--delete { background: #dc2626; border-color: transparent; color: #fff; font-variant-numeric: tabular-nums; }
+@media (min-width: 768px) {
+  [data-profile-select] .pa-grid--select { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 }

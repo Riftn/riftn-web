@@ -25,7 +25,7 @@ import SlidersHorizontal from "@/components/ui/cut-icons/settings";
 import X from "@/components/ui/cut-icons/close";
 import Check from "@/components/ui/cut-icons/check";
 import SortIcon from "@/components/ui/cut-icons/sort";
-import { ChevronDown, LayoutGrid, List } from "lucide-react";
+import { ChevronDown, CircleCheck, LayoutGrid, List } from "lucide-react";
 import { useProfileViewMode, useSetProfileViewMode } from '@/lib/profile-view-mode';
 
 import { AnimatePresence, motion } from 'framer-motion';
@@ -87,6 +87,8 @@ interface ProfileContentToolbarProps {
   hasCustomOrder?: boolean;
   /** Own profile: opens the sheet where the creator arranges their posts. */
   onArrange?: () => void;
+  /** Own profile: opens the sheet where the creator ticks posts to delete. */
+  onSelect?: () => void;
 }
 
 /**
@@ -139,6 +141,7 @@ export function ProfileContentToolbar({
   isLoading,
   hasCustomOrder = false,
   onArrange,
+  onSelect,
 }: ProfileContentToolbarProps) {
   const { t } = useTranslation();
   const isMobile = useIsMobile();
@@ -283,6 +286,18 @@ export function ProfileContentToolbar({
                           <SortIcon className="h-4 w-4" aria-hidden />
                         </button>
                       )}
+                      {onSelect && (
+                        <button
+                          type="button"
+                          role="menuitem"
+                          data-profile-select-open
+                          onClick={() => { setIsSortOpen(false); onSelect(); }}
+                          className="flex w-full items-center justify-between rounded-xl px-3 py-2 text-left text-sm font-normal opacity-80 transition-colors"
+                        >
+                          <span>{t('profile.select.button', 'Select posts')}</span>
+                          <CircleCheck className="h-4 w-4" aria-hidden />
+                        </button>
+                      )}
                     </div>
                   </PopoverContent>
                 </Popover>
@@ -364,6 +379,18 @@ className="relative flex h-9 flex-shrink-0 items-center gap-1.5 px-3 text-xs fon
 >
 <SortIcon className="h-[15px] w-[15px]" aria-hidden />
 {t('profile.arrangeButton', 'Arrange posts')}
+</button>
+)}
+{onSelect && (
+<button
+type="button"
+data-profile-sort-tab
+data-profile-select-open
+onClick={onSelect}
+className="relative flex h-9 flex-shrink-0 items-center gap-1.5 px-3 text-xs font-medium text-zinc-400 transition-colors hover:text-white"
+>
+<CircleCheck className="h-[15px] w-[15px]" aria-hidden />
+{t('profile.select.button', 'Select posts')}
 </button>
 )}
 {showViewToggle && <><span className="min-w-2 flex-1" /><ProfileViewToggle /></>}

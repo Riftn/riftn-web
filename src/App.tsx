@@ -288,6 +288,8 @@ const GuidePage = React.lazy(() => import("./pages/GuidePage"));
 const BestDecentralizedStreaming = React.lazy(() => import("./pages/BestDecentralizedStreaming"));
 const ComparePage = React.lazy(() => import("./pages/app/ComparePage"));
 const PromptLanding = React.lazy(() => import("./pages/PromptLanding"));
+const CompanyCareersPage = React.lazy(() => import("./pages/app/CompanyCareersPage"));
+const PostJobPage = React.lazy(() => import("./pages/app/PostJobPage"));
 const CommunityPage = React.lazy(() => import("./pages/app/CommunityPage"));
 const CommunityInvitePage = React.lazy(() => import("./pages/app/CommunityInvitePage"));
 const StoreDetailPage = React.lazy(() => import("./pages/app/StoreDetailPage"));
@@ -955,6 +957,9 @@ function AppContent() {
             <Route path="/" element={null} />
             {loc.pathname !== '/' && <>
             <Route path="/jobs" element={null} />
+            <Route path="/jobs/post" element={<Suspense fallback={<PageLoader />}><PostJobPage /></Suspense>} />
+            <Route path="/careers" element={<Navigate to="/jobs" replace />} />
+            <Route path="/careers/:slug" element={<Suspense fallback={<PageLoader />}><CompanyCareersPage /></Suspense>} />
             <Route path="/stats" element={null} />
             {/* Revenue & costs was parked here before it joined /stats. */}
             <Route path="/stats/money" element={<Navigate to="/stats" replace />} />

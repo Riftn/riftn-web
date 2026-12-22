@@ -83,6 +83,27 @@ export function useBrowseListings(category?: string, sort?: string, search?: str
   return { ...query, data: query.data?.pages.flat() };
 }
 
+/** Stores with something for sale, the fullest first. */
+export function useStoreRow() {
+  return useQuery({
+    queryKey: ['stores-with-listings'],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('stores')
+        .select('id, name, avatar_url, store_listings!inner(id)')
+        .eq('store_listings.status', 'active')
+        .order('created_at', { ascending: true })
+        .limit(60);
+      if (error) throw error;
+      return (data ?? [])
+        .map(({ store_listings, ...store }) => ({ ...store, products: store_listings.length }))
+        .sort((a, b) => b.products - a.products)
+        .slice(0, 24);
+    },
+    staleTime: 5 * 60_000,
+  });
+}
+
 export function useStoreById(storeId: string | undefined) {
   return useQuery({
     queryKey: ['store', storeId],

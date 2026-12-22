@@ -5,11 +5,15 @@
  * Hide from list keeps the post yours and only takes it out of sight: it waits
  * under Hidden, and leaves your profile's Cards tab too (one shared list).
  * Hold a card (or pick Select from its menu) to hide or sell several at once.
+ *
+ * Posts you deleted while holding all their fractions get a chip of their own,
+ * where the fractions can be deleted too.
  */
 import { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { Eye, EyeOff, ListChecks, Tag, X } from 'lucide-react';
+import Trash2 from '@/components/ui/cut-icons/delete';
 import Check from '@/components/ui/cut-icons/check';
 import MoreVertical from '@/components/ui/cut-icons/morevertical';
 import { PageTabs } from '@/components/app/page-kit/PageKit';
@@ -24,6 +28,7 @@ import { cardKey } from '@/lib/hidden-cards';
 import { filterOwned, type OwnedFilter } from '@/lib/owned-fractions';
 import { cn } from '@/lib/utils';
 import { BulkSellDrawer } from './BulkSellDrawer';
+import { DeleteFractionsDrawer } from './DeleteFractionsDrawer';
 import { FractionPostNumber } from './FractionPostNumber';
 import { FractionThumb } from './FractionThumb';
 
@@ -140,18 +145,53 @@ function PositionCard({
   );
 }
 
+function DeletedCard({ position, onDelete }: { position: PortfolioPosition; onDelete: () => void }) {
+  const { t } = useTranslation();
+  return (
+    <div data-deleted-post={position.tokenId} className="flex min-w-0 flex-col overflow-hidden rounded-xl border border-white/10 bg-white/5">
+      <div className="relative aspect-square overflow-hidden bg-white/5">
+        <div className="h-full w-full opacity-50 grayscale">
+          <FractionThumb tokenId={position.tokenId} imageUrl={position.imageUrl} title={position.title} postType={position.postType} width={300} />
+        </div>
+        <span data-on-media className="absolute left-2 top-2 rounded bg-black/70 px-1.5 py-0.5 text-[10px] font-semibold text-white/90">
+          {position.balance} / {TOTAL_FRACTIONS}
+        </span>
+      </div>
+      <div className="p-3 pb-2">
+        <h3 className="truncate text-sm font-medium text-white">{position.title?.trim() || t('fractions.postNumber', { id: position.tokenId })}</h3>
+        <p className="text-xs text-zinc-400">{t('fractions.delPostGone', { defaultValue: 'Post deleted' })}</p>
+      </div>
+      <div className="mt-auto px-2 pb-2">
+        <button
+          type="button"
+          onClick={onDelete}
+          className="flex min-h-11 w-full items-center justify-center gap-1.5 rounded-xl border border-red-500/30 bg-red-500/10 px-2 py-1 text-xs font-semibold leading-tight text-red-400 transition-transform active:scale-[0.98]"
+        >
+          <Trash2 className="h-4 w-4 shrink-0" />
+          {t('fractions.delFractions', { defaultValue: 'Delete fractions' })}
+        </button>
+      </div>
+    </div>
+  );
+}
+
 const BAR_BUTTON = 'flex h-10 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-3 text-[13px] font-semibold text-white transition-colors disabled:pointer-events-none disabled:opacity-40 [@media(hover:hover)]:hover:bg-white/10 [&>svg]:h-4 [&>svg]:w-4 [&>svg]:shrink-0';
 
-export function OwnedFractions({ wallet, positions, listings, onSell, onSend, onOpen }: {
+export function OwnedFractions({ wallet, positions, deletedPosts = [], listings, onSell, onSend, onOpen }: {
   wallet: string | null | undefined;
   positions: PortfolioPosition[];
+  /** Deleted posts you hold every fraction of. */
+  deletedPosts?: PortfolioPosition[];
   listings: FractionListing[];
   onSell: (position: PortfolioPosition) => void;
   onSend: (position: PortfolioPosition) => void;
   onOpen: (position: PortfolioPosition) => void;
 }) {
   const { t } = useTranslation();
-  const [filter, setFilter] = useState<OwnedFilter>('all');
+  const [chip, setFilter] = useState<OwnedFilter>('all');
+  const [deleting, setDeleting] = useState<PortfolioPosition | null>(null);
+  // The chip goes away with the last deleted post.
+  const filter = chip === 'deleted' && !deletedPosts.length ? 'all' : chip;
   /** Null = not selecting. */
   const [picked, setPicked] = useState<Set<string> | null>(null);
   const [selling, setSelling] = useState(false);
@@ -191,9 +231,17 @@ export function OwnedFractions({ wallet, positions, listings, onSell, onSend, on
           { id: 'music', label: t('fractions.ownMusic', { defaultValue: 'Music' }) },
           ...(earning ? [{ id: 'earning' as const, label: t('fractions.ownEarning', { defaultValue: 'With earnings' }) }] : []),
           { id: 'hidden', label: t('fractions.ownHidden', { defaultValue: 'Hidden' }), count: hiddenCount || undefined },
+          ...(deletedPosts.length ? [{ id: 'deleted' as const, label: t('fractions.delDeleted', { defaultValue: 'Deleted posts' }), count: deletedPosts.length }] : []),
         ]}
       />
-      {shown.length === 0 ? (
+      {filter === 'deleted' ? (
+        <>
+          <p className="text-[13px] text-zinc-400">{t('fractions.delDeletedHint', { defaultValue: 'These posts are gone, but you still hold all their fractions.' })}</p>
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+            {deletedPosts.map((position) => <DeletedCard key={cardKey(position)} position={position} onDelete={() => setDeleting(position)} />)}
+          </div>
+        </>
+      ) : shown.length === 0 ? (
         <div className="rounded-xl border border-white/10 bg-white/5 px-4 py-10 text-center" data-owned-empty={filter}>
           <p className="text-sm text-zinc-300">
             {inHidden ? t('fractions.ownNoneHidden', { defaultValue: 'Nothing hidden' }) : t('fractions.ownNoneMatch', { defaultValue: 'None of your fractions here' })}
@@ -248,6 +296,7 @@ export function OwnedFractions({ wallet, positions, listings, onSell, onSend, on
           </button>
         </div>
       )}
+      {wallet ? <DeleteFractionsDrawer wallet={wallet} position={deleting} onClose={() => setDeleting(null)} /> : null}
       <BulkSellDrawer
         open={selling}
         onOpenChange={setSelling}

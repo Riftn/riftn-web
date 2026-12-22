@@ -13,7 +13,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { getNotifications } from '@/lib/api/dehub/notifications';
 import { getMyPosts, searchNFTs } from '@/lib/api/dehub/feed';
 import { fetchCollected, type CollectedPage } from '@/lib/market/collected';
-import { fetchEditions } from '@/lib/api/dehub/collect';
+import { fetchDeletedPosts, fetchEditions } from '@/lib/api/dehub/collect';
 import { ownershipKind } from '@/lib/ownership-kind';
 import { DEHUB_CONTRACTS, getFractionBalance, getFractionBalances } from '@/lib/api/token-holders';
 import { fractionImageFor } from '@/lib/fraction-thumb';
@@ -43,6 +43,11 @@ export function livePositions(positions: PortfolioPosition[]): PortfolioPosition
   return positions.filter((p) => !p.postDeleted);
 }
 
+/** Posts that are gone while you still hold all 1,000 of their fractions. */
+export function wholeDeletedPositions(positions: PortfolioPosition[]): PortfolioPosition[] {
+  return positions.filter((p) => p.postDeleted && p.balance >= 1000);
+}
+
 interface Candidate {
   tokenId: string;
   chainId: number;
@@ -50,6 +55,7 @@ interface Candidate {
   imageUrl: string | null;
   postType: string | null;
   isCreator: boolean;
+  postDeleted?: boolean;
 }
 
 /**
@@ -100,6 +106,7 @@ async function resolveBalances(
       imageUrl: candidate.imageUrl,
       postType: candidate.postType,
       isCreator: candidate.isCreator,
+      ...(candidate.postDeleted ? { postDeleted: true } : {}),
     });
   }
 
@@ -118,6 +125,7 @@ async function markDeletedPosts(positions: PortfolioPosition[]): Promise<void> {
   const STEP = 8;
   for (let i = 0; i < positions.length; i += STEP) {
     await Promise.all(positions.slice(i, i + STEP).map(async (position) => {
+      if (position.postDeleted) return;
       try {
         const res = await fetch(`${DEHUB_API_REQUEST_BASE}/api/nft_info/${encodeURIComponent(position.tokenId)}`);
         const body = position.postType || !res.ok ? null : res.clone();
@@ -238,6 +246,24 @@ async function addWalletFractions(wallet: string, candidates: Map<string, Candid
   }
 }
 
+// Fractions outlive the post they came from. Your own deleted posts come from
+// the server with the title and picture they had.
+async function addDeletedPosts(candidates: Map<string, Candidate>) {
+  const deleted = await fetchDeletedPosts().catch(() => null);
+  for (const post of deleted?.items ?? []) {
+    const tokenId = String(post.tokenId);
+    candidates.set(positionKey(tokenId, post.chainId), {
+      tokenId,
+      chainId: Number(post.chainId) || 8453,
+      title: post.name || null,
+      imageUrl: fractionImageFor(post, 400) || null,
+      postType: post.postType || null,
+      isCreator: true,
+      postDeleted: true,
+    });
+  }
+}
+
 export function useFractionPortfolio(
   address: string | null | undefined,
   options: { enabled?: boolean; refreshOnMount?: boolean; includeWallet?: boolean } = {},
@@ -340,7 +366,10 @@ export function useFractionPortfolio(
       }
 
       const knownCount = candidates.size;
-      if (includeWallet) await addWalletFractions(key, candidates);
+      if (includeWallet) {
+        await addWalletFractions(key, candidates);
+        if (getAuthToken()) await addDeletedPosts(candidates);
+      }
       if (trades.error && ownListings.error && !gifts.length && candidates.size === knownCount) throw trades.error;
       return resolveBalances(Array.from(candidates.values()), key);
     },

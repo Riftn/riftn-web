@@ -89,6 +89,8 @@ import { postVideoSet } from '@/features/post/lib/video-set';
 // Only the creator on their own profile ever opens this, so it stays out of every visitor's download.
 const ProfileArrangeSheet = lazy(() => import('@/components/app/profile/ProfileArrangeSheet').then((m) => ({ default: m.ProfileArrangeSheet })));
 
+const ProfileSelectSheet = lazy(() => import('@/components/app/profile/ProfileSelectSheet').then((m) => ({ default: m.ProfileSelectSheet })));
+
 /** Tabs served by the creator's own /api/feed content query. */
 const CONTENT_BACKED_TABS: TabValue[] = ['home', 'posts', 'images', 'videos', 'articles'];
 
@@ -222,6 +224,7 @@ export default function ProfilePage() {
   const [profileAsk, setProfileAsk] = useState<ProfileAsk | null>(null);
   const [shareSheetOpen, setShareSheetOpen] = useState(false);
   const [arrangeOpen, setArrangeOpen] = useState(false);
+  const [selectOpen, setSelectOpen] = useState(false);
   const [createPlanModalOpen, setCreatePlanModalOpen] = useState(false);
   const [offerDrawerOpen, setOfferDrawerOpen] = useState(false);
   const [offerAmount, setOfferAmount] = useSurfaceDraft("pages/app/ProfilePage.tsx:offerAmount", '');
@@ -1032,6 +1035,7 @@ return () => rail.removeEventListener('wheel', onWheel);
             isLoading={data.isLoadingContent}
             hasCustomOrder={data.hasCustomOrder}
             onArrange={data.isViewingOwnProfile && data.profile?.walletAddress ? () => setArrangeOpen(true) : undefined}
+            onSelect={data.isViewingOwnProfile && data.profile?.walletAddress ? () => setSelectOpen(true) : undefined}
           />
         )}
         {activeTab === 'home' && data.apiProfile?.walletAddress ? (
@@ -1048,6 +1052,7 @@ return () => rail.removeEventListener('wheel', onWheel);
                 onSaved={(custom) => data.setContentSort(custom ? 'custom' : 'newest')}
               />
             )}
+            {selectOpen && <ProfileSelectSheet open={selectOpen} onOpenChange={setSelectOpen} address={data.profile.walletAddress} />}
           </Suspense>
         )}
         <ProfilePostBgContext.Provider value={postBg}>

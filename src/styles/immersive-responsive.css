@@ -39,9 +39,18 @@ html[data-theme='immersive'] :is([data-kit-button], [data-im-button]):not(#_):no
   min-height: 40px;
   padding-block: 8px;
 }
-html[data-theme='immersive'] :is([data-kit-tabs], [data-im-tabs], [data-immersive-header], [data-im-guide], [data-watch-discussion], [data-phone-home-bar]) :focus-visible {
+html[data-theme='immersive'] :is([data-kit-tabs], [data-im-tabs], [data-immersive-header], [data-im-guide], [data-watch-discussion], [data-phone-home-bar]) :focus-visible:not([data-comment-field] textarea) {
   outline: 2px solid currentColor;
   outline-offset: -3px;
+}
+/* Typing lights the whole box, not a square around the text inside it. */
+html[data-theme='immersive'] [data-comment-field]:has(textarea:focus-visible) { border-color: rgb(255 255 255 / 0.42) !important; }
+html[data-theme='immersive'][data-system-tone='light'] [data-comment-field]:has(textarea:focus-visible) { border-color: rgb(0 0 0 / 0.5) !important; }
+/* Bare tools until hovered: the light repaint matches their hover classes and
+   drew a grey tile behind each one, and a red microphone. */
+html[data-theme='immersive'][data-system-tone='light'] [data-comment-field] button:not(#_):not(#_):not(#_):not(:hover, [aria-expanded='true']) {
+  background-color: transparent !important;
+  color: var(--ink) !important;
 }
 html[data-theme='immersive'] :is([data-kit-tabs], [data-im-tabs]) {
   overscroll-behavior-inline: contain;

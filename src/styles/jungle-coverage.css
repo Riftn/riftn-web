@@ -551,3 +551,14 @@ html[data-theme='jungle'] [data-jungle-game-missing] p:last-child {
   line-height: 1.5;
   color: rgb(var(--jungle-sand));
 }
+
+/* The comment box is the well. Its textarea draws no second one inside it. */
+html[data-theme='jungle'] #app-root [data-comment-field] textarea:not(#_) {
+  background: transparent !important;
+  box-shadow: none !important;
+  color: rgb(var(--jungle-bone)) !important;
+  border-radius: 0 !important;
+}
+html[data-theme='jungle'] #app-root [data-comment-field]:has(textarea:focus-visible) {
+  border-color: rgb(var(--jungle-leaf-c) / 0.62) !important;
+}

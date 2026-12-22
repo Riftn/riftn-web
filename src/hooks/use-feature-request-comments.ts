@@ -218,6 +218,9 @@ export function useSubmitComment() {
     onSuccess: (data, variables) => {
       pingFeatureComments(variables.featureRequestId);
       queryClient.invalidateQueries({ queryKey: ['feature-request-comments', variables.featureRequestId] });
+      // An answer takes the request off Options, but only on the next look at the
+      // tab: the card must not vanish from under the reader who just replied.
+      queryClient.invalidateQueries({ queryKey: ['feature-requests-options'], refetchType: 'none' });
 
       // Tagging @assistant here gets an answer from the assistant itself, in
       // Riftn's own voice. This board is where the people who reported things

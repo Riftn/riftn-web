@@ -18,6 +18,7 @@ import { SoundtrackControl } from '@/components/app/cards/SoundtrackControl';
 import { withSoundWindow } from '@/lib/sound-window';
 import { NewGroupChannelSheet, type NewChatKind } from '@/components/app/chat/NewGroupChannelSheet';
 import { ProfileArrangeSheet, type ArrangeRow } from '@/components/app/profile/ProfileArrangeSheet';
+import { ProfileSelectSheet } from '@/components/app/profile/ProfileSelectSheet';
 import { OwnAiKeysSetting } from '@/components/app/settings/OwnAiKeysSetting';
 import { ResetWalletSettings, type ResetWalletReadiness } from '@/components/app/settings/ResetWalletSettings';
 import PersonalKeys from '@/components/PersonalKeys';
@@ -383,12 +384,17 @@ const ARRANGE_ROWS: ArrangeRow[] = [
 /** The sheet a creator drags their posts into order with (profile sort row, own profile). */
 function ProfileArrangeGallery() {
   const [open, setOpen] = useState(false);
+  const [selectOpen, setSelectOpen] = useState(false);
   return (
     <section data-profile-arrange-gallery className="mb-5">
       <button type="button" data-profile-arrange-gallery-open onClick={() => setOpen(true)} className="rounded-xl border border-white/15 px-4 py-2 text-sm font-medium">
         Arrange posts
       </button>
       <ProfileArrangeSheet open={open} onOpenChange={setOpen} address="" hasCustomOrder onSaved={() => {}} preview={ARRANGE_ROWS} />
+      <button type="button" data-profile-select-gallery-open onClick={() => setSelectOpen(true)} className="ml-2 rounded-xl border border-white/15 px-4 py-2 text-sm font-medium">
+        Select posts
+      </button>
+      <ProfileSelectSheet open={selectOpen} onOpenChange={setSelectOpen} address="" preview={ARRANGE_ROWS} />
     </section>
   );
 }

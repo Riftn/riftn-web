@@ -43,11 +43,19 @@ const PAGE_SIZE = 50;
 export const tokenIdOf = (id: string | undefined): number => Number(/(\d+)$/.exec(id ?? '')?.[1] ?? NaN);
 const plain = (text: string | undefined): string => (text ?? '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
 
+interface LoadRowsOptions {
+  /** How many posts to load at most. */
+  limit?: number;
+  /** Called with everything loaded so far after each page. */
+  onPage?: (rows: ArrangeRow[]) => void;
+}
+
 /** The creator's posts in the order the profile shows them now. */
-export async function loadArrangeRows(address: string, signal: AbortSignal): Promise<ArrangeRow[]> {
+export async function loadArrangeRows(address: string, signal: AbortSignal, { limit = Math.min(LOAD_LIMIT, PROFILE_ORDER_MAX), onPage }: LoadRowsOptions = {}): Promise<ArrangeRow[]> {
   const rows: ArrangeRow[] = [];
+  const seen = new Set<number>();
   const token = getAuthToken();
-  for (let page = 1; rows.length < LOAD_LIMIT; page += 1) {
+  for (let page = 1; rows.length < limit; page += 1) {
     const url = new URL('/api/feed', DEHUB_API_BASE);
     url.searchParams.set('page', String(page));
     url.searchParams.set('limit', String(PAGE_SIZE));
@@ -71,11 +79,12 @@ export async function loadArrangeRows(address: string, signal: AbortSignal): Pro
     mapped.posts.forEach((p) => byToken.set(tokenIdOf(p.id), { tokenId: tokenIdOf(p.id), title: plain(p.title || p.content), kind: 'text' }));
     for (const item of items) {
       const row = byToken.get(Number(item.tokenId));
-      if (row && !rows.some((r) => r.tokenId === row.tokenId)) rows.push(row);
+      if (row && !seen.has(row.tokenId)) { seen.add(row.tokenId); rows.push(row); }
     }
+    onPage?.(rows.slice(0, limit));
     if (!json.pagination?.hasMore || items.length === 0) break;
   }
-  return rows.slice(0, Math.min(LOAD_LIMIT, PROFILE_ORDER_MAX));
+  return rows.slice(0, limit);
 }
 
 const liftedClass = 'pa-tile--lifted';

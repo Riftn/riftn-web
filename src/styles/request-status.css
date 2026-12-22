@@ -60,6 +60,24 @@ html[data-theme='light'] .rq {
   text-overflow: ellipsis;
 }
 .rq-model-icon { width: 12px; height: 12px; flex: none; color: var(--rq-accent); }
+.rq-pick {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 24px;
+  padding: 0 8px;
+  border: 1px solid var(--rq-line);
+  border-radius: 8px;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--rq-ink);
+  white-space: nowrap;
+}
+.rq-pick::before { content: ''; position: absolute; inset: -10px 0; }
+.rq-pick:active { transform: scale(0.97); }
+.rq-pick-dot { width: 6px; height: 6px; border-radius: 999px; background: var(--rq-accent); flex: none; }
 .rq-dot { width: 6px; height: 6px; border-radius: 999px; background: var(--rq-muted); flex: none; }
 
 /* Track */

@@ -25,6 +25,7 @@ import { useFormDraft } from '@/hooks/use-form-draft';
 import { useTranslation as useI18n } from 'react-i18next';
 import { useFeedSwallowClip } from '@/hooks/use-feed-swallow-clip';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
+import { useQueryClient } from '@tanstack/react-query';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useTabIndicator } from '@/hooks/use-tab-indicator';
 import { GlassIndicator } from '@/components/app/feeds/GlassIndicator';
@@ -35,6 +36,7 @@ import Sparkles from "@/components/ui/cut-icons/assistant";
 import Trash2 from "@/components/ui/cut-icons/delete";
 import Pencil from "@/components/ui/cut-icons/edit";
 import QueuedIcon from "@/components/ui/cut-icons/clock";
+import OptionsIcon from "@/components/ui/cut-icons/help";
 import ShippedIcon from "@/components/ui/cut-icons/check";
 import BackToRequestsIcon from "@/components/ui/cut-icons/undo";
 import NotFeasibleIcon from "@/components/ui/cut-icons/blocked";
@@ -74,6 +76,7 @@ import {
   useFeatureRequest,
   useShippedFeatures,
   useInProgressFeatures,
+  useOptionFeatures,
   useNotFeasibleFeatures,
   useUserVotes,
   useFeatureCounts,
@@ -133,11 +136,12 @@ const CATEGORIES: { id: FeatureCategory | 'all'; labelKey: string }[] = [
   { id: 'other', labelKey: 'features.other' },
 ];
 
-type PageTab = 'requests' | 'shipping' | 'shipped';
+type PageTab = 'requests' | 'options' | 'shipping' | 'shipped';
 
 // The last chip in the Requests row, after "Other": requests the board owners
 // ruled out. It is a status view rather than a category, so it only exists on
 // the Requests tab and swaps the open list for the Not feasible one.
+const NO_ROWS: FeatureRequest[] = [];
 const NOT_FEASIBLE = 'not_feasible' as const;
 type CategoryChip = FeatureCategory | 'all' | typeof NOT_FEASIBLE;
 
@@ -324,6 +328,7 @@ function FeatureCard({
   defaultCommentsOpen = false,
   focusCommentId = null,
   scrollToComment,
+  offerPick = false,
 }: {
   feature: FeatureRequest;
   authorDisplayName?: string | null;
@@ -335,6 +340,8 @@ function FeatureCard({
   /** The comment that deep link was about, ringed once the thread is open. */
   focusCommentId?: string | null;
   scrollToComment?: (row: Element) => void;
+  /** On Options anyone may answer, so every card gets the button. */
+  offerPick?: boolean;
 }) {
   const { t: _copy } = _useCopy();
   const { t } = useI18n();
@@ -370,6 +377,9 @@ function FeatureCard({
   const canSetStatus = isFeatureStatusEditor(walletAddress);
   const { data: deviceInfoIds } = useFeatureDeviceInfoIds();
   const hasDeviceInfo = canSetStatus && !!deviceInfoIds?.has(feature.id);
+  // Choices from @assistant nobody has answered yet: the poster gets a nudge.
+  const { data: optionRows } = useOptionFeatures();
+  const awaitingPick = (offerPick || !!isAuthor) && !!optionRows?.some((row) => row.id === feature.id);
   const isQueued = feature.status === 'in_progress';
   const isShipped = feature.status === 'shipped' || feature.status === 'completed';
   const isNotFeasible = feature.status === 'declined';
@@ -757,6 +767,8 @@ function FeatureCard({
           earlyAccessUntil={feature.early_access_until}
           isPoster={!!isAuthor}
           shippedModel={feature.shipped_model}
+          awaitingPick={awaitingPick}
+          onPick={() => setShowComments(true)}
           categoryChip={
           <span className="text-zinc-300 text-[10px] font-medium px-2 py-0.5 rounded-lg bg-gradient-to-br from-white/15 via-white/8 to-white/3 backdrop-blur-xl border border-white/20 shadow-[0_2px_8px_rgba(0,0,0,0.15),inset_0_1px_0_rgba(255,255,255,0.3)]">
             {CATEGORY_LABELS[feature.category]}
@@ -1233,6 +1245,7 @@ function BuildBoard() {
   };
   const { pathname, hash, state, key: locationKey } = useLocation();
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const [activeTab, setActiveTab] = useState<PageTab>('requests');
   const [sort, setSort] = useState<FeatureSort>('newest');
   const [category, setCategory] = useState<CategoryChip>('all');
@@ -1242,8 +1255,10 @@ function BuildBoard() {
   // Not feasible only lives on the Requests tab; leaving it falls back to All.
   const openTab = useCallback((tab: PageTab) => {
     setActiveTab(tab);
+    // Requests answered since the last look leave the Options list now.
+    if (tab === 'options') void queryClient.refetchQueries({ queryKey: ['feature-requests-options'], stale: true });
     if (tab !== 'requests') setCategory((current) => (current === NOT_FEASIBLE ? 'all' : current));
-  }, []);
+  }, [queryClient]);
   // Sort and category chips share one scroll row, so both indicators measure
   // against the same layer. The tab is the layout-shift key for categories:
   // the sort chips in front of them only exist on the Prompts tab.
@@ -1311,7 +1326,7 @@ function BuildBoard() {
       setActiveTab('requests');
       setCategory(NOT_FEASIBLE);
     }
-    if (requestedTab === 'requests' || requestedTab === 'shipping' || requestedTab === 'shipped') {
+    if (requestedTab === 'requests' || requestedTab === 'options' || requestedTab === 'shipping' || requestedTab === 'shipped') {
       setActiveTab(requestedTab);
     }
   }, [searchParams, setSearchParams, handleSubmitClick, navigate, pathname, hash, state]);
@@ -1321,6 +1336,7 @@ function BuildBoard() {
   const allFeatures = useMemo(() => featuresData?.pages.flat() ?? [], [featuresData]);
   const { data: shippedFeatures, isLoading: isLoadingShipped, isLoadingError: isShippedLoadError, refetch: refetchShipped } = useShippedFeatures(authorWallet);
   const { data: inProgressFeatures, isLoading: isLoadingInProgress, isError: isErrorInProgress, refetch: refetchInProgress } = useInProgressFeatures(authorWallet);
+  const { data: optionFeatures, isLoading: isLoadingOptions, isLoadingError: isOptionsLoadError, refetch: refetchOptions } = useOptionFeatures();
   const { data: notFeasibleFeatures, isLoading: isLoadingNotFeasible, isError: isErrorNotFeasible, refetch: refetchNotFeasible } = useNotFeasibleFeatures(authorWallet);
 
   // A notification pins the linked request in its status section. The list query
@@ -1358,6 +1374,7 @@ function BuildBoard() {
     setCategory(focusedNotFeasible ? NOT_FEASIBLE : 'all');
   }, [focusedRequestId, focusedStatus, focusedTab, focusedNotFeasible, locationKey]);
 
+  // Options repeats rows that live on Prompts or Queued, so nothing is pinned there.
   const showFocusedRequest = !savedOnly && activeTab === focusedTab && showNotFeasible === focusedNotFeasible;
   const focusedId = showFocusedRequest ? focusedRequest?.id ?? null : null;
   const withoutFocused = useCallback(
@@ -1393,9 +1410,19 @@ function BuildBoard() {
       : rows,
     [sort],
   );
-  const visibleSaved = useMemo(() => savedRequestsForSection(
-    savedRows, savedIds, showNotFeasible ? 'declined' : activeTab, matchesFilters, sortRows,
-  ), [savedRows, savedIds, showNotFeasible, activeTab, matchesFilters, sortRows]);
+  const matchesPerson = useCallback(
+    (row: FeatureRequest) => !authorWallet || row.author_wallet_address.toLowerCase() === authorWallet.toLowerCase(),
+    [authorWallet],
+  );
+  const visibleOptions = useMemo(
+    () => sortRows((optionFeatures ?? []).filter(row => matchesPerson(row) && matchesFilters(row))),
+    [optionFeatures, matchesPerson, matchesFilters, sortRows],
+  );
+  const visibleSaved = useMemo(() => activeTab === 'options'
+    ? visibleOptions.filter(row => savedIds.includes(row.id))
+    : savedRequestsForSection(
+      savedRows, savedIds, showNotFeasible ? 'declined' : activeTab, matchesFilters, sortRows,
+    ), [savedRows, savedIds, showNotFeasible, activeTab, matchesFilters, sortRows, visibleOptions]);
   const privateByStatus = useMemo(() => {
     const groups: Record<ReturnType<typeof promptSection>, FeatureRequest[]> = {
       requests: [], shipping: [], shipped: [], declined: [],
@@ -1406,7 +1433,7 @@ function BuildBoard() {
     }
     return groups;
   }, [privateData, authorWallet]);
-  const privateRows = privateByStatus[showNotFeasible ? 'declined' : activeTab];
+  const privateRows = activeTab === 'options' ? NO_ROWS : privateByStatus[showNotFeasible ? 'declined' : activeTab];
   const privateRequests = useMemo(
     () => sortRows(privateRows.filter(row => row.id !== focusedId && matchesFilters(row))),
     [privateRows, focusedId, matchesFilters, sortRows],
@@ -1440,7 +1467,8 @@ function BuildBoard() {
   const renderedShipped = useMemo(() => visibleShipped.slice(0, shippedLimit), [visibleShipped, shippedLimit]);
   const visibleRequests = showNotFeasible ? visibleNotFeasible
     : activeTab === 'shipped' ? renderedShipped
-      : activeTab === 'shipping' ? visibleInProgress : features;
+      : activeTab === 'shipping' ? visibleInProgress
+        : activeTab === 'options' ? visibleOptions : features;
   const authorWallets = visibleRequests.map((feature) => feature.author_wallet_address);
   authorWallets.push(...privateRequests.map(row => row.author_wallet_address));
   if (focusedId && focusedRequest) authorWallets.push(focusedRequest.author_wallet_address);
@@ -1485,6 +1513,7 @@ function BuildBoard() {
     : (rows?.length ?? 0) + privateRows.length;
   const shippedCount = tabCount(shippedFeatures, privateByStatus.shipped);
   const inProgressCount = tabCount(inProgressFeatures, privateByStatus.shipping);
+  const optionsCount = tabCount(optionFeatures?.filter(matchesPerson), NO_ROWS);
 
 
   // Swallow the feature-request list at the sticky header bento's top edge under
@@ -1579,6 +1608,7 @@ function BuildBoard() {
         {/* Page Tabs: Requests / Shipping / Shipped */}
         {immersive ? <PageTabs<PageTab> value={activeTab} onChange={openTab} tabs={[
           { id: 'requests', label: t('features.prompts', 'Prompts'), count: remainingCount },
+          { id: 'options', label: t('features.options'), count: optionsCount, icon: <OptionsIcon className="size-4" /> },
           { id: 'shipping', label: t('features.queued', 'Queued'), count: inProgressCount, icon: <QueuedIcon className="size-4" /> },
           { id: 'shipped', label: t('features.shipped'), count: shippedCount, icon: <ShippedIcon className="size-4" /> },
         ]} /> : <div ref={pageTabLayerRef} role="tablist" aria-label={t('features.promptPageTitle', 'Build')} className="relative flex gap-1 bg-zinc-800/40 rounded-xl p-1 mb-3">
@@ -1587,6 +1617,7 @@ function BuildBoard() {
           <GlassIndicator rect={pageTabRect} borderRadius="0.5rem" className="left-0 top-0" enableTransition />
           {([
             { key: 'requests', label: t('features.prompts', 'Prompts'), count: remainingCount, icon: null },
+            { key: 'options', label: t('features.options'), count: optionsCount, icon: OptionsIcon },
             { key: 'shipping', label: t('features.queued', 'Queued'), count: inProgressCount, icon: Loader2 },
             { key: 'shipped', label: t('features.shipped'), count: shippedCount, icon: CheckCircle2 },
           ] as const).map(({ key, label, count, icon: TabIcon }) => {
@@ -1883,6 +1914,43 @@ function BuildBoard() {
                 <Plus className="w-4 h-4" />
                 {t('features.submitFeatureRequest')}
               </Button>
+            </div>
+          )}
+        </>
+      )}
+
+      {/* Options: choices nobody has answered yet */}
+      {activeTab === 'options' && (
+        <>
+          {isLoadingOptions ? (
+            <FeatureSkeletons />
+          ) : isOptionsLoadError ? (
+            <RequestLoadError retry={() => refetchOptions()} />
+          ) : visibleOptions.length > 0 ? (
+            <div className="space-y-3">
+              <p className="px-1 text-[13px] leading-snug text-zinc-400">{t('features.optionsIntro')}</p>
+              {visibleOptions.map((feature) => (
+                <SharedTranslationProvider key={feature.id}>
+                  <FeatureCard
+                    feature={feature}
+                    authorDisplayName={authorProfiles[feature.author_wallet_address]?.displayName}
+                    currentVote={userVotes?.[feature.id]}
+                    onVote={handleVote}
+                    voteDisabled={voteMutation.isPending}
+                    offerPick
+                  />
+                </SharedTranslationProvider>
+              ))}
+            </div>
+          ) : (
+            <div data-page-bento className="bg-zinc-900 rounded-2xl p-8 text-center">
+              <ThemedIcon icon="features" alt="" className="w-16 h-16 object-contain mx-auto mb-4 opacity-65" />
+              <h3 className="text-white font-semibold mb-1">
+                {isFiltering
+                  ? (search.trim() ? t('follow.noMatches', { query: search.trim() }) : t('filters.noMatches'))
+                  : t('features.optionsEmptyTitle')}
+              </h3>
+              {!isFiltering && <p className="text-zinc-500 text-sm">{t('features.optionsEmptyBody')}</p>}
             </div>
           )}
         </>
