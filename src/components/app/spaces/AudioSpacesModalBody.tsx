@@ -392,7 +392,7 @@ export function AudioSpacesModalBody() {
           hand-raise queue, screen share, soundboard, radio, TTS, captions — and
           those controls need the room. `currentSpace` is the same flag the live
           branch below renders on, so the width can never disagree with the view. */}
-      <DrawerContent column={!currentSpace} className="bg-black/60 backdrop-blur-[24px] backdrop-saturate-[180%] border-white/10 max-h-[90dvh] flex flex-col">
+      <DrawerContent column={!currentSpace} data-keep-dark={currentSpace ? '' : undefined} data-on-media={currentSpace ? '' : undefined} className="bg-black/60 backdrop-blur-[24px] backdrop-saturate-[180%] border-white/10 max-h-[90dvh] flex flex-col">
         {!currentSpace ? (
           <DrawerHeader className="border-b-0 p-3 pb-1">
             <div className="flex items-center justify-between">
@@ -1121,7 +1121,7 @@ export function AudioSpacesModalBody() {
 
         {/* Anchored Controls Bar — outside ScrollArea */}
         {currentSpace && (
-          <div className="relative shrink-0 p-3 bg-black/40 backdrop-blur-[24px]">
+          <div className="relative z-20 shrink-0 p-3 bg-black/40 backdrop-blur-[24px]">
             {/* Wraps rather than overflowing: a host on a narrow phone can have
                 mute, screen share, subtitles, minimise and leave all at once. */}
             <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-3 max-w-2xl mx-auto">

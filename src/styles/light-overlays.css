@@ -93,3 +93,46 @@ html:is([data-theme='light'], [data-system-tone='light']):not(#_):not(#_):not(#_
 html:is([data-theme='light'], [data-system-tone='light']) .arrival-look-preview .signin-rift__stage {
   visibility: visible;
 }
+
+/* A live Stage keeps its dark room on light themes ([data-keep-dark] on the
+   sheet). Initial tiles inside it were still repainted white, under white
+   letters. */
+html:is([data-theme='light'], [data-system-tone='light']):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-vaul-drawer][data-keep-dark] [data-avatar-fallback] {
+  background-color: #3f3f46 !important;
+  color: #fff !important;
+}
+/* Every theme: the emoji strip floats over the chat, so it never goes see-through. */
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-vaul-drawer] [data-stage-reaction-strip] {
+  background-color: rgba(9, 9, 11, 0.94) !important;
+  background-image: none !important;
+}
+
+/* Minimal Light: the same dark room. The theme's paper sheet, ink text and
+   pale washes are put back to the room's own inside the live Stage sheet. */
+html[data-theme='light']:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-vaul-drawer][data-keep-dark][data-on-media] {
+  background-color: rgba(10, 10, 12, 0.94) !important;
+  background-image: none !important;
+  border-color: rgba(255, 255, 255, 0.1) !important;
+  color: #fff !important;
+}
+html[data-theme='light']:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-vaul-drawer][data-keep-dark][data-on-media] :is(.text-white, .text-zinc-100, .text-zinc-200, .text-zinc-300, button, [role='button'], svg) {
+  color: #fff !important;
+}
+html[data-theme='light']:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-vaul-drawer][data-keep-dark][data-on-media] [class*='text-white/'] {
+  color: rgba(255, 255, 255, 0.72) !important;
+}
+html[data-theme='light']:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-vaul-drawer][data-keep-dark][data-on-media] [class*='bg-black/']:not(button):not([role='button']) {
+  background-color: rgba(0, 0, 0, 0.4) !important;
+  background-image: none !important;
+}
+html[data-theme='light']:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-vaul-drawer][data-keep-dark][data-on-media] [class*='bg-white/'] {
+  background-color: rgba(255, 255, 255, 0.1) !important;
+  background-image: none !important;
+}
+html[data-theme='light']:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-vaul-drawer][data-keep-dark][data-on-media] [class*='border-white/'] {
+  border-color: rgba(255, 255, 255, 0.12) !important;
+}
+/* Faces stay round inside the round voice lines, also on the square themes. */
+html:is([data-theme='light'], [data-theme='minimal']):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-vaul-drawer][data-keep-dark][data-on-media] :is(.rounded-full, .rounded-full img, .rounded-full [data-avatar-fallback]) {
+  border-radius: 9999px !important;
+}
