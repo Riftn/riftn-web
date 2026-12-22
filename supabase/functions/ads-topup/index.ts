@@ -36,6 +36,56 @@ const TREASURY = (Deno.env.get('ADS_TREASURY_ADDRESS') || '0xbf3039b0bb672b268e8
  */
 const CLAIM_WINDOW_MS = 60 * 60 * 1000;
 
+/** Only the Riftn API knows this secret; it holds the tokens and asks for the credit. */
+function internalCaller(req: Request): boolean {
+  const secret = Deno.env.get('INTERNAL_SERVICE_SECRET');
+  const got = req.headers.get('x-internal-secret') ?? '';
+  if (!secret || got.length !== secret.length) return false;
+  let diff = 0;
+  for (let i = 0; i < secret.length; i++) diff |= secret.charCodeAt(i) ^ got.charCodeAt(i);
+  return diff === 0;
+}
+
+/**
+ * Credit a top-up paid with in-app tokens. The API holds the tokens first and
+ * only spends them once this answers ok. `receipt` is its id for the payment,
+ * so asking twice credits once. `refused: true` is a firm no and sends the
+ * tokens back; anything else is asked again.
+ */
+// deno-lint-ignore no-explicit-any
+async function appTopUp(req: Request, supabase: any, body: Record<string, unknown>): Promise<Response> {
+  if (!internalCaller(req)) return jsonResponse({ error: 'Forbidden' }, 403);
+  if (body.action === 'app-check') return jsonResponse({ ok: true });
+
+  const wallet = String(body.wallet || '').toLowerCase();
+  const receipt = String(body.receipt || '');
+  const usd = Number(body.usd);
+  const tokens = Number(body.tokens);
+  if (!/^0x[a-f0-9]{40}$/.test(wallet) || !/^app:ads-[a-f0-9]{24}$/.test(receipt) ||
+      !Number.isFinite(usd) || usd <= 0 || tokens !== Math.round(usd * 1000)) {
+    return jsonResponse({ error: 'That top-up could not be read', refused: true }, 400);
+  }
+  const { data: paid, error: paidErr } = await supabase.from('ad_payments').select('id').eq('tx_hash', receipt).maybeSingle();
+  if (paidErr) throw paidErr;
+  if (paid) return jsonResponse({ ok: true, already: true });
+
+  const { data: account, error: accountErr } = await supabase
+    .from('ad_accounts').select('status').eq('wallet_address', wallet).maybeSingle();
+  if (accountErr) throw accountErr;
+  if (account && account.status !== 'active') {
+    return jsonResponse({ error: 'This ads account is suspended', refused: true }, 409);
+  }
+
+  const { data: balance, error } = await supabase.rpc('ads_topup_credit', {
+    p_wallet: wallet, p_tx_hash: receipt, p_chain: 'App', p_dhb: tokens, p_price: 0.001, p_usd: usd,
+  });
+  if (error) {
+    if (String(error.message || '').includes('TX_ALREADY_CREDITED')) return jsonResponse({ ok: true, already: true });
+    throw error;
+  }
+  return jsonResponse({ ok: true, balanceUsd: Number(balance) });
+}
+
 interface AlchemyTransfer {
   hash: string;
   value: number;
@@ -97,13 +147,16 @@ Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: adsCorsHeaders });
 
   try {
-    const { txHash, quote } = await req.json();
+    const body = await req.json();
+    const { txHash, quote } = body;
     const wallet = (req.headers.get('x-wallet-address') || '').toLowerCase();
 
     const supabase = createClient(
       Deno.env.get('SUPABASE_URL')!,
       Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!,
     );
+
+    if (body.action === 'app-check' || body.action === 'app-credit') return await appTopUp(req, supabase, body);
 
     // ---- quote mode --------------------------------------------------------
     // The client used to size a top-up off get-dhb-price, which pins DHB at

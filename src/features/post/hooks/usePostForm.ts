@@ -652,7 +652,8 @@ export function usePostForm(
   // out of posts for the day still leaves the draft path open.
   const quizIsValid = isQuizDraftValid(quiz);
   const hasContent = Boolean((articleMode || text.trim() || media.length > 0 || isLive || pollIsValid || quizIsValid) && !isGeneratingThumbnail);
-  const canPost = hasContent;
+  // Never post the sound someone just switched off: wait for the silent copy.
+  const canPost = hasContent && !media.some((m) => m.soundPending);
 
   // Actions
   const processImageFiles = useCallback((files: File[]) => {

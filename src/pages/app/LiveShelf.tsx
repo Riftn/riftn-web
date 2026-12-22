@@ -1,10 +1,47 @@
-import { useLayoutEffect, useMemo, useRef } from 'react';
+import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { useAuth } from '@/contexts/AuthContext';
 import { mapApiLiveStreamToLocal, useDeHubLive } from '@/hooks/use-dehub-feed';
 import { getBlockList } from '@/lib/api/dehub';
 import { liveSwipeRoomIds } from '@/lib/live/room-swipe';
+import { BadgedName } from '@/components/app/BadgedName';
+import { ShortAvatar } from '@/components/app/cards/ShortsReel';
+import { LiveTileBadge, LiveTileStats } from '@/components/app/cards/LiveReel';
+import { cdnImage, deviceWidth } from '@/lib/media-url';
+import type { LiveStream } from '@/types/feed.types';
+
+/** One stream or replay: the full picture, with who made it and its numbers along the bottom. */
+export function LiveShelfTile({ item }: { item: LiveStream }) {
+  const [failed, setFailed] = useState(false);
+  const picture = item.thumbnail && !failed ? item.thumbnail : '';
+  const name = item.streamer || item.creatorUsername || '';
+  return (
+    <Link to={`/app/post/${item.id}`} state={{ liveRoom: true }} title={item.title || undefined}
+      aria-label={[item.title, name].filter(Boolean).join(', ')} data-live-shelf-tile data-media-scrim
+      className="group relative min-w-0 snap-start overflow-hidden rounded-xl text-white" style={{ backgroundColor: '#111114' }}>
+      {picture ? (
+        <img alt="" src={cdnImage(picture, { width: deviceWidth(420) })} decoding="async" onError={() => setFailed(true)}
+          className="absolute inset-0 h-full w-full object-cover transition-transform duration-300 ease-out group-hover:scale-105 motion-reduce:transform-none" />
+      ) : item.avatar && (
+        <img alt="" src={cdnImage(item.avatar, { width: deviceWidth(120) })}
+          className="absolute inset-0 h-full w-full scale-125 object-cover opacity-60 blur-xl" />
+      )}
+      <span className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-transparent" />
+      <LiveTileBadge isLive={item.isLive} className="absolute left-3 top-3" />
+      <span className="absolute inset-x-3 bottom-3 flex items-center gap-2 [text-shadow:0_1px_2px_rgb(0_0_0/0.35)] [&>div:first-child]:h-7 [&>div:first-child]:w-7">
+        <ShortAvatar avatar={item.avatar} username={name} />
+        <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+          <BadgedName lookupId={item.creatorUsername || item.creatorId || name} username={item.creatorUsername || name}
+            wrapperClassName="text-[13px] leading-4" className="font-semibold">
+            {name}
+          </BadgedName>
+          <LiveTileStats stream={item} className="gap-3 leading-4 text-white/85" />
+        </span>
+      </span>
+    </Link>
+  );
+}
 
 export function LiveShelf({ current }: { current: string }) {
   const { isAuthenticated } = useAuth();
@@ -62,17 +99,7 @@ export function LiveShelf({ current }: { current: string }) {
     <div ref={shelf} data-watch-related
       className="mt-3 hidden grid-flow-col gap-3 overflow-x-auto snap-x [scrollbar-width:none] lg:grid">
       {items.map(item => (
-        <Link key={item.id} to={`/app/post/${item.id}`} state={{ liveRoom: true }}
-          className="relative min-w-0 snap-start overflow-hidden rounded-2xl border border-white/20 bg-black/50 text-white">
-          <img alt="" src={item.thumbnail || item.avatar}
-            className={item.thumbnail ? 'absolute inset-0 h-full w-full object-cover' : 'absolute left-1/2 top-1/2 h-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full'} />
-          <span className={`absolute left-2 top-2 rounded px-2 py-1 text-[10px] font-bold ${item.isLive ? 'bg-red-600' : 'bg-black/70'}`}>
-            {item.isLive ? 'LIVE' : 'REPLAY'}
-          </span>
-          <span className="absolute inset-x-0 bottom-0 truncate bg-gradient-to-t from-black/90 to-transparent px-3 pb-2 pt-6 text-sm font-semibold">
-            {item.streamer}
-          </span>
-        </Link>
+        <LiveShelfTile key={item.id} item={item} />
       ))}
     </div>
   );

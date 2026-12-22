@@ -45,6 +45,10 @@ export interface MediaFile {
   videoEdits?: PostVideoEdits;
   /** Video post: deletes itself this many seconds after it goes up. */
   destructSeconds?: number | null;
+  /** Video with its sound taken off: `file` is the silent copy, this is what brings it back. */
+  soundOriginal?: File;
+  /** The silent copy is being made; posting waits for it. */
+  soundPending?: boolean;
   /** Alt text: what the image or video shows, for people who cannot see it. */
   description?: string;
   /** Comic page caption, shown to everyone on the card. */

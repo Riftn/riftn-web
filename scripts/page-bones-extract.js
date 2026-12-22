@@ -1,16 +1,23 @@
 /**
  * Runs inside a loaded page (Playwright evaluate). Reads the real layout of
- * one cached page and returns its "bones": a grey bar for each line of text,
- * a block for each picture, video, icon and control, and a faint panel for
- * each card, all placed relative to the page's own box.
+ * one page and returns its "bones": a grey bar for each line of text, a block
+ * for each picture, video, icon and control, and a faint panel for each card,
+ * all placed relative to the box its placeholder is drawn in.
+ *
+ * `window.__bonesAnchor` (set by the init script in page-bones.mjs) is that
+ * box for a route page: the placeholder's parent, where it sat, and the
+ * elements beside it that are not part of the page.
  *
  * Kept as plain browser JavaScript with no imports: scripts/page-bones.mjs
  * reads this file and passes it to the browser as text.
  */
 (function extractPageBones(key, maxY) {
-  const root = document.querySelector('[data-cached-page="' + key + '"]');
+  const cached = document.querySelector('[data-cached-page="' + key + '"]');
+  const anchor = window.__bonesAnchor;
+  const root = cached || (anchor && anchor.parent.isConnected ? anchor.parent : null);
   if (!root) return null;
-  const R = root.getBoundingClientRect();
+  const R = cached ? root.getBoundingClientRect() : anchor.rect;
+  const beside = new Set(cached ? [] : anchor.beside);
   if (R.width < 50) return null;
   const W = R.width;
   const bones = [];
@@ -31,10 +38,10 @@
     bones.push([Math.round((x / W) * 1000), Math.round(y), Math.round((w / W) * 1000), Math.round(h),
       Math.round(Math.min(radius || 0, h / 2, w / 2)), kind]);
   };
-  const clipOf = (el) => {
+  const clipOf = (from) => {
     // The nearest scroll/clip box: bones never draw outside what the page shows.
     let box = null;
-    for (let p = el.parentElement; p && p !== root.parentElement; p = p.parentElement) {
+    for (let p = from; p && p !== root.parentElement; p = p.parentElement) {
       const s = getComputedStyle(p);
       if (s.overflowX !== 'visible' || s.overflowY !== 'visible') {
         const r = p.getBoundingClientRect();
@@ -50,7 +57,7 @@
     return { left, right, top, bottom, width: right - left, height: bottom - top };
   };
   const walk = (el, depthRadius) => {
-    if (el.nodeType !== 1) return;
+    if (el.nodeType !== 1 || beside.has(el)) return;
     const tag = el.tagName;
     if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'NOSCRIPT' || tag === 'TEMPLATE') return;
     const cs = getComputedStyle(el);
@@ -63,14 +70,19 @@
     }
     const r0 = el.getBoundingClientRect();
     const contents = cs.display === 'contents';
+    // Inside a closed <details>: laid out, never painted.
+    if (!contents && el.checkVisibility && !el.checkVisibility()) return;
     if (!contents) {
       if (r0.top - R.top > maxY || r0.bottom < R.top - 4) return;
       if (r0.width < 2 && r0.height < 2 && cs.overflow !== 'visible') return;
     }
-    const box = clipOf(el);
+    const box = clipOf(el.parentElement);
     const r = clipped(r0, box);
     if (!contents && (r.width <= 0 || r.height <= 0)) return;
-    const radius = parseFloat(cs.borderTopLeftRadius) || 0;
+    const bgAlpha = alpha(cs.backgroundColor);
+    // Avatars are rounded by a share of their size ("20%"), everything else in pixels.
+    const corner = cs.borderTopLeftRadius;
+    const radius = (parseFloat(corner) || 0) * (corner.split(' ')[0].endsWith('%') ? r.width / 100 : 1);
     const media = tag === 'IMG' || tag === 'VIDEO' || tag === 'CANVAS' || tag === 'IFRAME' || tag === 'svg' || tag === 'SVG' || tag === 'PICTURE';
     if (media) {
       // An icon keeps a soft corner; a picture keeps its own or its frame's.
@@ -78,8 +90,11 @@
       push(r, small ? Math.min(6, r.width / 3) : (radius || depthRadius), small ? 'i' : 'b');
       return;
     }
+    // A section card some themes draw and the one being measured does not.
+    if (!contents && bgAlpha <= 0.02 && el.hasAttribute('data-page-bento') && r.height >= 40) push(r, 16, 'c');
     const hasBgImage = cs.backgroundImage && cs.backgroundImage.includes('url(');
-    const bgA = alpha(cs.backgroundColor);
+    // A gradient in the page's flow is a card's fill; an absolute one is a shade over a picture.
+    const bgA = bgAlpha || (cs.position !== 'absolute' && cs.backgroundClip !== 'text' && /gradient/.test(cs.backgroundImage) ? 0.1 : 0);
     const borderA = parseFloat(cs.borderTopWidth) > 0 ? alpha(cs.borderTopColor) : 0;
     const control = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
     if (hasBgImage && !el.children.length) { push(r, radius, 'b'); return; }
@@ -97,9 +112,12 @@
       if (solid) return;
       if (cs.overflow !== 'visible') nextRadius = radius;
     }
+    let textBox;
     for (const node of el.childNodes) {
       if (node.nodeType === 3) {
         if (!node.nodeValue || !node.nodeValue.trim()) continue;
+        // A clamped paragraph lays out every line and shows the first few.
+        if (textBox === undefined) textBox = clipOf(el);
         const range = document.createRange();
         range.selectNodeContents(node);
         const fs = parseFloat(cs.fontSize) || 14;
@@ -113,7 +131,7 @@
         }
         for (const l of lines) {
           const mid = (l.top + l.bottom) / 2;
-          const bar = clipped({ left: l.left, right: l.right, top: mid - barH / 2, bottom: mid + barH / 2 }, box);
+          const bar = clipped({ left: l.left, right: l.right, top: mid - barH / 2, bottom: mid + barH / 2 }, textBox);
           bar.width = bar.right - bar.left; bar.height = bar.bottom - bar.top;
           if (bar.height < barH - 1) continue;
           push(bar, Math.min(barH / 2, 5), 't');
@@ -121,11 +139,16 @@
       } else walk(node, nextRadius);
     }
   };
-  walk(root, 0);
+  if (cached) walk(root, 0); else for (const child of root.children) walk(child, 0);
   // Text on the same line inside one parent run reads as one bar.
-  bones.sort((a, b) => (a[5] === 'p' ? 0 : a[5] === 's' ? 1 : 2) - (b[5] === 'p' ? 0 : b[5] === 's' ? 1 : 2) || a[1] - b[1] || a[0] - b[0]);
+  const layer = { c: 0, p: 0, s: 1 };
+  bones.sort((a, b) => (layer[a[5]] ?? 2) - (layer[b[5]] ?? 2) || a[1] - b[1] || a[0] - b[0]);
+  // A picture the page is written over is its backdrop, not a block on it.
+  const inside = (b, o) => b[0] >= o[0] - 5 && b[0] + b[2] <= o[0] + o[2] + 5 && b[1] >= o[1] && b[1] + b[3] <= o[1] + o[3];
+  const backdrop = (o) => o[5] === 'b' && (o[2] / 1000) * W * o[3] > W * maxY * 0.22 && bones.filter((b) => b[5] === 't' && inside(b, o)).length >= 5;
   const merged = [];
   for (const b of bones) {
+    if (backdrop(b)) continue;
     const last = merged[merged.length - 1];
     if (b[5] === 't' && last && last[5] === 't' && Math.abs(last[1] - b[1]) <= 2 && Math.abs(last[3] - b[3]) <= 2 && b[0] - (last[0] + last[2]) <= 8 && b[0] >= last[0]) {
       last[2] = Math.max(last[0] + last[2], b[0] + b[2]) - last[0];

@@ -21,7 +21,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Check, ChevronRight, Loader2, Shuffle, WandSparkles } from 'lucide-react';
 import { toast } from 'sonner';
 import { SEOHead } from '@/components/SEOHead';
-import { KitButton, PageBody, PageEmpty, PageIsland, PageSection } from '@/components/app/page-kit/PageKit';
+import { KitButton, PageBody, PageEmpty, PageIsland, PageRowsLoading, PageSection } from '@/components/app/page-kit/PageKit';
 import { Input } from '@/components/ui/input';
 import { useAuth } from '@/contexts/AuthContext';
 import { formatCount } from '@/lib/format-count';
@@ -313,7 +313,7 @@ export default function PlayCoinsPage() {
         <PageBody>
           <div className="flex flex-col gap-3">
             {isLoading ? (
-              <div data-page-loading className="flex justify-center py-16"><Loader2 className="h-6 w-6 animate-spin text-zinc-500" /></div>
+              <PageSection><PageRowsLoading /></PageSection>
             ) : null}
 
             {!wallet && !isLoading ? (

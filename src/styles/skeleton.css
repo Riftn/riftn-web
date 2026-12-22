@@ -37,10 +37,16 @@ html:is([data-theme="light"], [data-system-tone="light"], .light):not(#_):not(#_
   background: var(--skeleton-fill) !important;
 }
 
-.page-bones { position: relative; overflow: clip; contain: layout style; }
+.page-bones { position: relative; overflow: clip; contain: layout style; margin-inline: auto; }
 .page-bones > i { position: absolute; display: block; background: var(--skeleton-fill); }
-.page-bones > i:is(.p, .s) { background: var(--skeleton-surface); box-shadow: inset 0 0 0 1px var(--skeleton-surface); }
+.page-bones > i.c { display: none; }
+.page-bones > i:is(.p, .s, .c) { background: var(--skeleton-surface); box-shadow: inset 0 0 0 1px var(--skeleton-surface); }
+/* Section cards: System, Minimal and Scroller draw the page without them. */
+html:not(:is([data-theme="system"]:not([data-colourful]), [data-theme="minimal"], [data-theme="light"], [data-theme="scroller"], [data-theme="immersive"])) .page-bones > i.c { display: block; }
+/* These two have square corners everywhere. */
+html:is([data-theme="war"], [data-theme="minimal"], [data-theme="light"]) .page-bones > i { border-radius: 0 !important; }
 @media (prefers-reduced-motion: no-preference) {
+  .page-bones { animation: skeleton-in .12s ease-out both; }
   /* A page placeholder fades in only once a load has taken a moment (CopyGate SKELETON_APPEAR_MS). */
   [data-skeleton-appear] { animation: skeleton-in .12s ease-out both; animation-delay: var(--appear-delay, 120ms); }
   [data-skeleton-reveal="out"] { animation: skeleton-out .32s ease-out both; }

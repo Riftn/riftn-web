@@ -111,6 +111,10 @@ export interface AdCampaign {
   targeting: AdTargeting;
   frequency_cap: number;
   cta_url: string | null;
+  /** Two versions share the views, then the winner takes the budget. Absent until the database has it. */
+  ab_test?: boolean;
+  ab_started_at?: string | null;
+  ab_winner_id?: string | null;
   created_at: string;
   updated_at: string;
 }
@@ -150,7 +154,8 @@ export interface AdPayment {
   id: string;
   wallet_address: string;
   tx_hash: string;
-  chain: 'Base' | 'BNB';
+  /** App = paid from the Riftn balance, which has no chain transaction to look at. */
+  chain: 'Base' | 'BNB' | 'App';
   dhb_amount: number;
   dhb_price_usd: number;
   usd_value: number;

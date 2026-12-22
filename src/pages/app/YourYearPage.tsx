@@ -7,11 +7,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { Loader2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { SEOHead } from '@/components/SEOHead';
-import { KitButton, PageBody, PageEmpty, PageIsland, PageSection } from '@/components/app/page-kit/PageKit';
+import { KitButton, PageBody, PageEmpty, PageIsland, PageRowsLoading, PageSection } from '@/components/app/page-kit/PageKit';
 import { prepareYearSlide, shareYearCard } from '@/components/app/stories/year/year-card';
 import { yearEntry, yearSlides, type YearSlide } from '@/components/app/stories/year/year';
 import { useBadgeTierLabel } from '@/i18n/badge-tier-label';
@@ -92,7 +91,7 @@ export default function YourYearPage() {
   const title = t('year.pageTitle', { year: YEAR, defaultValue: 'Your {{year}}' });
   const body = () => {
     if (waiting || (own && !year.isError)) {
-      return <div data-page-loading className="flex justify-center py-16"><Loader2 className="h-6 w-6 animate-spin text-zinc-500" /></div>;
+      return <PageRowsLoading />;
     }
     if (!me) {
       return <PageEmpty icon="trophy" title={t('year.signIn', { year: YEAR, defaultValue: 'Sign in to see your {{year}}' })}

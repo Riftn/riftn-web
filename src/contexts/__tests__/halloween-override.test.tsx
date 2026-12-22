@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, act } from '@testing-library/react';
 import { screen } from '@testing-library/dom';
 
+vi.mock('@/lib/theme-curtain', () => ({ isSwitchingTheme: () => false, switchBehindCurtain: (_label: string, _ready: unknown, change: () => void) => change() }));
 vi.mock('@/contexts/UserPreferencesContext', () => ({
   useSyncedPreference: () => ({ push: () => undefined }),
 }));

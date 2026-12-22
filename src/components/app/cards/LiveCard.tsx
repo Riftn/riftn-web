@@ -266,7 +266,7 @@ export function LiveCard({ stream }: LiveCardProps) {
           isDisliked={stream.isDisliked}
           myReaction={stream.myReaction}
           reactionCounts={stream.reactionCounts}
-          likeCount={stream.likeCount}
+          likeCount={stream.isLive ? stream.likeCount : stream.postLikes ?? stream.likeCount}
           dislikeCount={stream.dislikeCount}
           commentCount={stream.commentCount}
         />

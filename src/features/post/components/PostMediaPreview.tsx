@@ -43,6 +43,7 @@ import { hasVideoEdits, svgMatrixValues, videoEditsMatrix, vignetteBackground, t
 import { isPaintingFile } from '@/lib/painting/engine';
 import { grabVideoFrame } from '../lib/video-frames';
 import { SuggestedCovers } from './SuggestedCovers';
+import { VideoSoundButton } from './VideoSoundButton';
 
 /**
  * The composer tile for a video: the shape of the picture after its turn and
@@ -315,6 +316,28 @@ export function PostMediaPreview({
   const dragIndex = useRef<number | null>(null);
   const [draggingIndex, setDraggingIndex] = useState<number | null>(null);
   const [dropIndex, setDropIndex] = useState<number | null>(null);
+
+  // Sound on / off for an attached video. Off makes a copy without the sound
+  // track on this device; on puts the first file back.
+  const mediaNow = useRef(media);
+  mediaNow.current = media;
+  const toggleVideoSound = async (m: MediaFile) => {
+    const patch = (values: Partial<MediaFile>) => {
+      const at = mediaNow.current.findIndex((item) => item.preview === m.preview);
+      if (at >= 0) onUpdateMedia?.(at, values);
+    };
+    if (m.soundPending) return;
+    if (m.soundOriginal) { patch({ file: m.soundOriginal, soundOriginal: undefined }); return; }
+    patch({ soundPending: true });
+    try {
+      const { silentVideoFile } = await import('../lib/camera-audio');
+      const silent = await silentVideoFile(m.file);
+      patch({ file: silent, soundOriginal: m.file, soundPending: false });
+    } catch {
+      patch({ soundPending: false });
+      toast.error(_copy('post.media.soundOffFailed', { defaultValue: "Couldn't take the sound off this video" }));
+    }
+  };
 
   const finishDrag = (event: React.PointerEvent, index: number) => {
     const target = document.elementFromPoint(event.clientX, event.clientY)?.closest('[data-photo-index]');
@@ -1076,6 +1099,7 @@ export function PostMediaPreview({
                         }}
                         src={m.preview} 
                         playsInline
+                        muted={!!(m.soundOriginal || m.soundPending)}
                         {...{"webkit-playsinline": ""}}
                         poster={videoTileGeometry(videoRatios[m.preview] ?? 1, m.videoEdits).placed ? undefined : m.thumbnail}
                         className={cn('pointer-events-none', videoTileGeometry(videoRatios[m.preview] ?? 1, m.videoEdits).placed ? 'absolute max-w-none object-cover' : 'w-full h-full object-contain rounded-2xl')}
@@ -1128,6 +1152,9 @@ export function PostMediaPreview({
                             {_copy("post.media.editVideo", { defaultValue: "Edit video" })}
                           </span>
                         </button>
+                      )}
+                      {onUpdateMedia && !processingVideos.has(index) && (
+                        <VideoSoundButton media={m} onToggle={() => { void toggleVideoSound(m); }} />
                       )}
                     </div>
 

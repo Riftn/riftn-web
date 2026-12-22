@@ -485,7 +485,7 @@
       "owner": "Selected persisted fields below, controlled parent state, or existing composer/project store"
     },
     {
-      "file": "src/components/app/ads/CampaignsTab.tsx",
+      "file": "src/components/app/ads/CampaignDetail.tsx",
       "inputs": [
         {
           "line": 433,
@@ -4338,52 +4338,52 @@
       "declaration": "const [manualHash, setManualHash] = useSurfaceDraft(\"components/app/ads/BillingTab.tsx:manualHash\", '');"
     },
     {
-      "file": "src/components/app/ads/CampaignsTab.tsx",
+      "file": "src/components/app/ads/CampaignDetail.tsx",
       "line": 423,
       "field": "daily",
       "setter": "setDaily",
       "owner": "useSurfaceDraft",
-      "declaration": "const [daily, setDaily] = useSurfaceDraft(\"src/components/app/ads/CampaignsTab.tsx:daily\", String(campaign.daily_budget_usd), campaign.id);"
+      "declaration": "const [daily, setDaily] = useSurfaceDraft(\"src/components/app/ads/CampaignDetail.tsx:daily\", String(campaign.daily_budget_usd), campaign.id);"
     },
     {
-      "file": "src/components/app/ads/CampaignsTab.tsx",
+      "file": "src/components/app/ads/CampaignDetail.tsx",
       "line": 424,
       "field": "total",
       "setter": "setTotal",
       "owner": "useSurfaceDraft",
-      "declaration": "const [total, setTotal] = useSurfaceDraft(\"src/components/app/ads/CampaignsTab.tsx:total\", String(campaign.total_budget_usd), campaign.id);"
+      "declaration": "const [total, setTotal] = useSurfaceDraft(\"src/components/app/ads/CampaignDetail.tsx:total\", String(campaign.total_budget_usd), campaign.id);"
     },
     {
-      "file": "src/components/app/ads/CampaignsTab.tsx",
+      "file": "src/components/app/ads/CampaignDetail.tsx",
       "line": 523,
       "field": "headline",
       "setter": "setHeadline",
       "owner": "useSurfaceDraft",
-      "declaration": "const [headline, setHeadline] = useSurfaceDraft(\"components/app/ads/CampaignsTab.tsx:headline\", '');"
+      "declaration": "const [headline, setHeadline] = useSurfaceDraft(\"components/app/ads/CampaignDetail.tsx:headline\", '');"
     },
     {
-      "file": "src/components/app/ads/CampaignsTab.tsx",
+      "file": "src/components/app/ads/CampaignDetail.tsx",
       "line": 524,
       "field": "body",
       "setter": "setBody",
       "owner": "useSurfaceDraft",
-      "declaration": "const [body, setBody] = useSurfaceDraft(\"components/app/ads/CampaignsTab.tsx:body\", '');"
+      "declaration": "const [body, setBody] = useSurfaceDraft(\"components/app/ads/CampaignDetail.tsx:body\", '');"
     },
     {
-      "file": "src/components/app/ads/CampaignsTab.tsx",
+      "file": "src/components/app/ads/CampaignDetail.tsx",
       "line": 525,
       "field": "ctaLabel",
       "setter": "setCtaLabel",
       "owner": "useSurfaceDraft",
-      "declaration": "const [ctaLabel, setCtaLabel] = useSurfaceDraft(\"components/app/ads/CampaignsTab.tsx:ctaLabel\", 'Learn more');"
+      "declaration": "const [ctaLabel, setCtaLabel] = useSurfaceDraft(\"components/app/ads/CampaignDetail.tsx:ctaLabel\", 'Learn more');"
     },
     {
-      "file": "src/components/app/ads/CampaignsTab.tsx",
+      "file": "src/components/app/ads/CampaignDetail.tsx",
       "line": 526,
       "field": "ctaUrl",
       "setter": "setCtaUrl",
       "owner": "useSurfaceDraft",
-      "declaration": "const [ctaUrl, setCtaUrl] = useSurfaceDraft(\"components/app/ads/CampaignsTab.tsx:ctaUrl\", '');"
+      "declaration": "const [ctaUrl, setCtaUrl] = useSurfaceDraft(\"components/app/ads/CampaignDetail.tsx:ctaUrl\", '');"
     },
     {
       "file": "src/components/app/ads/CampaignWizard.tsx",

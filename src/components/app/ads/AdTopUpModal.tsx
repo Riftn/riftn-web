@@ -36,7 +36,7 @@ export function AdTopUpModal({ open, onOpenChange, suggestedUsd, onCredited }: A
           <DialogTitle className="flex items-center gap-2 text-white">
             <Wallet className="w-5 h-5" />{_copy("copy.3c582d9835b7", { defaultValue: "Top up ads balance" })}</DialogTitle>
           <DialogDescription className="text-zinc-400">
-            {t('ads.payInTokensCreditedUsd')}
+            {t('ads.payHint', 'Pay in Tokens or $. Only views use it up, the rest stays in your ads balance.')}
           </DialogDescription>
         </DialogHeader>
 

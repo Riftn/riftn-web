@@ -156,6 +156,7 @@ export interface CampaignDraft {
   targeting: AdTargeting;
   frequency_cap?: number;
   cta_url?: string | null;
+  ab_test?: boolean;
   status?: 'draft' | 'pending_review';
 }
 
@@ -240,6 +241,38 @@ export function useAdCreatives(campaignId: string | undefined) {
   });
 }
 
+/** Every ad in these campaigns, oldest first. */
+export function useAllAdCreatives(campaignIds: string[]) {
+  const { walletAddress } = useAuth();
+  const wallet = walletAddress?.toLowerCase() ?? null;
+  return useQuery({
+    queryKey: ['ads', 'creatives', 'all', wallet, campaignIds.join(',')],
+    enabled: !!wallet && campaignIds.length > 0,
+    queryFn: async (): Promise<AdCreative[]> => {
+      const { data, error } = await withWalletHeader(
+        adsDb.from('ad_creatives').select('*').in('campaign_id', campaignIds).order('created_at'),
+        wallet,
+      );
+      if (error) throw error;
+      return (data as AdCreative[]) ?? [];
+    },
+  });
+}
+
+/** Whether the database can run A/B tests yet. Until then the switch stays out of sight. */
+export function useAbTestsReady(): boolean {
+  const { data } = useQuery({
+    queryKey: ['ads', 'ab-ready'],
+    staleTime: 10 * 60_000,
+    retry: false,
+    queryFn: async () => {
+      const { error } = await adsDb.from('ad_campaigns').select('ab_test').limit(1);
+      return !error;
+    },
+  });
+  return data === true;
+}
+
 const MEDIA_EXT: Record<string, string> = {
   'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'image/gif': 'gif',
   'video/mp4': 'mp4', 'video/webm': 'webm', 'video/quicktime': 'mov',
@@ -291,7 +324,7 @@ export function useCreateCreative() {
       if (error) throw error;
       return data as AdCreative;
     },
-    onSuccess: (d) => qc.invalidateQueries({ queryKey: keys.creatives(d.campaign_id) }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['ads', 'creatives'] }),
     onError: (e: Error) => toast.error(e.message),
   });
 }
@@ -309,7 +342,7 @@ export function useDeleteCreative() {
       if (error) throw error;
       return campaign_id;
     },
-    onSuccess: (campaignId) => qc.invalidateQueries({ queryKey: keys.creatives(campaignId) }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['ads', 'creatives'] }),
     onError: (e: Error) => toast.error(e.message),
   });
 }
@@ -319,14 +352,14 @@ export function useDeleteCreative() {
 // ---------------------------------------------------------------------------
 
 /**
- * /app/ads lives in PersistentPageCache (never unmounts), so stats polling
+ * /ads lives in PersistentPageCache (never unmounts), so stats polling
  * must stop when the user navigates away — otherwise one visit to the ads
  * portal leaves 30s Supabase polls running for the whole session. Reactive:
  * returning to the route restarts the interval.
  */
 function useIsAdsRouteActive(): boolean {
   const { pathname } = useLocation();
-  return pathname.replace(/\/+$/, '') === '/app/ads';
+  return /^\/(?:app\/)?ads$/.test(pathname.replace(/\/+$/, ''));
 }
 
 export function useCampaignStats(campaignId: string | undefined) {

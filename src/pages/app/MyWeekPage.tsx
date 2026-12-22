@@ -11,9 +11,8 @@ import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
-import { Loader2 } from 'lucide-react';
 import { SEOHead } from '@/components/SEOHead';
-import { KitButton, PageBody, PageEmpty, PageIsland, PageSection, PageTabs } from '@/components/app/page-kit/PageKit';
+import { KitButton, PageBody, PageEmpty, PageIsland, PageRowsLoading, PageSection, PageTabs } from '@/components/app/page-kit/PageKit';
 import { useAuth } from '@/contexts/AuthContext';
 import { formatCount } from '@/lib/format-count';
 import { getMyWeek, type WeekDay } from '@/lib/api/dehub/post-stats';
@@ -165,7 +164,7 @@ export default function MyWeekPage() {
                 />
               </PageSection>
             ) : isLoading ? (
-              <div data-page-loading className="flex justify-center py-16"><Loader2 className="h-6 w-6 animate-spin text-zinc-500" /></div>
+              <PageSection><PageRowsLoading /></PageSection>
             ) : isError || !data ? (
               <PageSection>
                 <PageEmpty

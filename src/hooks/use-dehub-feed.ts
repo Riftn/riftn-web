@@ -712,6 +712,8 @@ export function mapApiLiveStreamToLocal(stream: ApiLiveStream, index: number): L
     game: category || 'Just Chatting',
     viewers: formatViews(viewerCount).replace(' views', ''),
     watching: watchingNow == null ? '' : formatViews(watchingNow).replace(' views', ''),
+    postViews: stream.postViews,
+    postLikes: stream.postLikes,
     thumbnail,
     tags: [],
     isLive: isStreamLive(stream),
