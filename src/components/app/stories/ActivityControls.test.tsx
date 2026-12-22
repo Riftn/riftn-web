@@ -32,7 +32,7 @@ function draw(play: Partial<ActivityPlay>, video: HTMLVideoElement | null = null
   const view = render(ui);
   return { ...view, again: () => view.rerender(ui) };
 }
-const live: Partial<ActivityPlay> = { kind: 'stream', live: { streamId: '7', urls: ['x'] }, heart: '7' };
+const live: Partial<ActivityPlay> = { kind: 'stream', live: { streamId: '6b2a692a735fe7767824e663', urls: ['x'], tokenId: 7 }, heart: '7' };
 
 describe('the foot of an activity page', () => {
   beforeEach(() => { vi.clearAllMocks(); h.signedIn = true; Object.assign(h.stage, { currentSpace: null, myRole: null, hasRaisedHand: false }); });
@@ -49,6 +49,12 @@ describe('the foot of an activity page', () => {
     fireEvent.keyDown(field, { key: 'Enter' });
     await waitFor(() => expect(field).toHaveValue(''));
     expect(h.send).toHaveBeenCalledWith('hello');
+  });
+
+  it('never talks in the public chat when the live has no post number yet', () => {
+    draw({ kind: 'stream', live: { streamId: '6b2a692a735fe7767824e663', urls: ['x'] } });
+    expect(screen.queryByLabelText('Say something to Mira')).toBeNull();
+    expect(screen.getByText('Go')).toBeTruthy();
   });
 
   it('keeps the words when a comment does not go up', async () => {

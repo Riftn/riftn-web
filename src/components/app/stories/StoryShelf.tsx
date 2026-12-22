@@ -221,8 +221,8 @@ function VisibleStoryShelf({ dismissed, todayHidden, showCreateAboveActivity }: 
     kind: 'stream', hideIds: [liveKey(item)], title: item.title,
     detail: item.count ? t('stories.spot.watching', { n: item.count, defaultValue: '{{n}} watching' }) : null,
     crowd: item.count || null,
-    live: item.playbackUrls?.length ? { streamId: item.id, urls: item.playbackUrls } : undefined,
-    heart: /^\d+$/.test(item.id) ? item.id : undefined,
+    live: item.playbackUrls?.length ? { streamId: item.id, urls: item.playbackUrls, tokenId: item.tokenId } : undefined,
+    heart: item.tokenId ? String(item.tokenId) : undefined,
     main: { label: t('stories.play.joinLive', { defaultValue: 'Join live' }), icon: 'play', run: () => { leaveTo('/app/post/' + item.id); openLive(item); } },
   };
   const extraPlay = (row: Extra): ActivityPlay => {

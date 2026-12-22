@@ -3,7 +3,7 @@
  * =============
  * Everything of yours on the market: two big tabs, NFTs and Fractions, each
  * with the same four parts. Owned (what you hold, minus what you hid), Created
- * (what you minted), For sale (your open asks and auctions) and Earnings.
+ * (what you minted, with the same Hide from list), For sale (your open asks and auctions) and Earnings.
  *
  * Trades with a clock on them sit above every part, so a delivery window
  * cannot run out while you look at another one.
@@ -14,7 +14,10 @@ import { createPortal } from 'react-dom';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { Loader2 } from 'lucide-react';
+import { Eye, EyeOff, Loader2 } from 'lucide-react';
+import MoreVertical from '@/components/ui/cut-icons/morevertical';
+import { ChipRow, MarketChip } from '@/components/app/market/MarketChips';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { ThemedIcon } from '@/components/app/war/WarHudIcon';
 import { KitButton, PageEmpty, PageTabs } from '@/components/app/page-kit/PageKit';
 import { NftCard } from '@/components/app/nft-market/NftCard';
@@ -117,7 +120,8 @@ export function MyCollection({
   const { data: allPositions = [], isLoading: positionsLoading } = useFractionPortfolio(walletAddress, { enabled: signedIn, includeWallet: signedIn });
   const { data: allListings = [] } = useMyListings(signedIn ? walletAddress : null);
   const collected = useCollectedNfts(walletAddress, signedIn);
-  const { hidden } = useHiddenCards(signedIn ? walletAddress : null);
+  const { hidden, setHidden, saving } = useHiddenCards(signedIn ? walletAddress : null);
+  const [createdHidden, setCreatedHidden] = useState(false);
   // Same key as the market's Create tab, so both share one list.
   const creations = useQuery({
     queryKey: ['nft-creations', me],
@@ -190,6 +194,9 @@ export function MyCollection({
     }
     return out;
   }, [creations.data, positions, kind, t, onOpenNft, onOpenMaker, navigate]);
+
+  // What you hid from your list is out of sight here too, and waits under Hidden.
+  const createdShown = created.filter((c) => hidden.has(cardKey(c)) === createdHidden);
 
   if (!signedIn) {
     return (
@@ -271,21 +278,56 @@ export function MyCollection({
 
       {part === 'created' ? (
         (creations.isLoading || (kind === 'fractions' && positionsLoading)) && !created.length ? <Spinner /> : creations.isError && !created.length ? failed(creations) : created.length ? (
-          <div className={GRID} data-my-collection-grid>
-            {created.map((c, i) => (
-              <NftCard
-                key={c.key}
-                compact
-                index={i}
-                name={c.name}
-                image={c.image}
-                postTokenId={c.tokenId}
-                chainId={c.chainId}
-                priceLabel={c.label}
-                dimmed={c.dimmed}
-                onClick={c.open}
-              />
-            ))}
+          <div className="space-y-2.5">
+            <ChipRow>
+              <MarketChip on={!createdHidden} onClick={() => setCreatedHidden(false)}>{t('collected.all', { defaultValue: 'All' })}</MarketChip>
+              <MarketChip on={createdHidden} count={created.filter((c) => hidden.has(cardKey(c))).length} onClick={() => setCreatedHidden(true)}>{t('fractions.ownHidden', { defaultValue: 'Hidden' })}</MarketChip>
+            </ChipRow>
+            {createdShown.length ? (
+              <div className={GRID} data-my-collection-grid>
+                {createdShown.map((c, i) => (
+                  <div className="relative min-w-0" key={c.key}>
+                    <NftCard
+                      compact
+                      menuRoom
+                      index={i}
+                      name={c.name}
+                      image={c.image}
+                      postTokenId={c.tokenId}
+                      chainId={c.chainId}
+                      priceLabel={c.label}
+                      dimmed={c.dimmed}
+                      onClick={c.open}
+                    />
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <button
+                          type="button"
+                          data-created-menu
+                          data-on-media
+                          aria-label={t('fractions.ownMore', { name: c.name, defaultValue: 'More options for {{name}}' })}
+                          className="absolute bottom-0 end-0 flex h-11 w-9 items-center justify-center"
+                          style={{ color: '#fff' }}
+                        >
+                          <MoreVertical className="h-4 w-4" />
+                        </button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end">
+                        <DropdownMenuItem disabled={saving} onSelect={() => void setHidden(c, !createdHidden)}>
+                          {createdHidden ? <Eye className="mr-2 h-4 w-4" /> : <EyeOff className="mr-2 h-4 w-4" />}
+                          {createdHidden ? t('fractions.ownShow', { defaultValue: 'Show in list' }) : t('fractions.ownHide', { defaultValue: 'Hide from list' })}
+                        </DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <div className="rounded-xl border border-white/10 bg-white/5 px-4 py-10 text-center">
+                <p className="text-sm text-zinc-300">{createdHidden ? t('fractions.ownNoneHidden', { defaultValue: 'Nothing hidden' }) : t('fractions.ownNoneMatch', { defaultValue: 'None of your fractions here' })}</p>
+                {createdHidden ? <p className="mt-1 text-xs text-zinc-400">{t('fractions.ownNoneHiddenHint', { defaultValue: 'Posts you hide from this list wait here. They leave your profile too, and you still own them.' })}</p> : null}
+              </div>
+            )}
           </div>
         ) : (
           <PageEmpty

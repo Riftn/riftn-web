@@ -140,7 +140,7 @@ export function NftCard({
         ) : null}
         {compact ? (
           <div
-            className="pointer-events-none absolute inset-x-0 bottom-0 flex flex-col gap-0.5 px-2 pb-1.5 pt-6"
+            className={`pointer-events-none absolute inset-x-0 bottom-0 flex flex-col gap-0.5 pb-1.5 ps-2 pt-6 ${menuRoom ? 'pe-9' : 'pe-2'}`}
             style={{ background: 'linear-gradient(to top, rgba(0,0,0,0.82), rgba(0,0,0,0))', color: '#fff' }}
           >
             <span className="truncate text-[11.5px] font-semibold leading-tight">{label}</span>

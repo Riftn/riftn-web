@@ -49,7 +49,7 @@ interface Props {
 export function ActivityControls(props: Props) {
   const { play, author, face, own, following, video, onFocus } = props;
   const show = play.show;
-  if (play.live && play.kind === 'stream') return <LiveControl play={play} live={play.live} author={author} own={own} onFocus={onFocus} />;
+  if (play.live?.tokenId && play.kind === 'stream') return <LiveControl play={play} live={play.live} tokenId={play.live.tokenId} author={author} own={own} onFocus={onFocus} />;
   switch (show?.type) {
     case 'stage': return <StageControl spaceId={show.spaceId} play={play} onFocus={onFocus} />;
     case 'lobby': return <LobbyControl show={show} play={play} face={face} />;
@@ -182,13 +182,13 @@ function SayField({ placeholder, maxLength, onTyping, onSend, children }: {
 type SendLine = (text: string) => Promise<unknown>;
 
 /** In the live's chat room, from the first tap on the field. */
-function ChatRoom({ streamId, onReady }: { streamId: string; onReady: (send: SendLine | null) => void }) {
-  const { send } = useLiveChatMessages(streamChatRoomId(streamId), { pageSize: 8 });
+function ChatRoom({ tokenId, onReady }: { tokenId: number; onReady: (send: SendLine | null) => void }) {
+  const { send } = useLiveChatMessages(streamChatRoomId(tokenId), { pageSize: 8 });
   useEffect(() => { onReady(send); return () => onReady(null); }, [send, onReady]);
   return null;
 }
 
-function LiveControl({ play, live, author, own, onFocus }: { play: ActivityPlay; live: NonNullable<ActivityPlay['live']>; author: StoryAuthor; own: boolean; onFocus: Props['onFocus'] }) {
+function LiveControl({ play, live, tokenId, author, own, onFocus }: { play: ActivityPlay; live: NonNullable<ActivityPlay['live']>; tokenId: number; author: StoryAuthor; own: boolean; onFocus: Props['onFocus'] }) {
   const { t } = useTranslation();
   const { user, walletAddress, isAuthenticated, openLoginModal } = useAuth();
   const queryClient = useQueryClient();
@@ -209,7 +209,7 @@ function LiveControl({ play, live, author, own, onFocus }: { play: ActivityPlay;
   };
   return (
     <>
-      {inRoom && <ChatRoom streamId={live.streamId} onReady={setLine} />}
+      {inRoom && <ChatRoom tokenId={tokenId} onReady={setLine} />}
       <SayField
         placeholder={t('stories.do.sayTo', { name, defaultValue: 'Say something to {{name}}' })}
         maxLength={500}

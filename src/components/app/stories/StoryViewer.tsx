@@ -934,7 +934,7 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
               </SharedMomentCard>
             </>
           ) : item.activity ? (
-            <ActivityPage play={item.activity} cover={item.posterUrl} author={a} face={face} muted={muted} onReady={setLoaded} onVideo={setReplayVideo} />
+            <ActivityPage play={item.activity} cover={item.posterUrl} author={a} face={face} muted={muted || (own && !!item.activity.live)} onReady={setLoaded} onVideo={setReplayVideo} />
           ) : media}
           {item.overlayUrl && <img data-sv-media src={item.overlayUrl} alt="" draggable={false} style={{ pointerEvents: 'none' }} />}
           {item.song && (
@@ -993,7 +993,7 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
             )}
           </span>
           <button type="button" data-sv-who onClick={() => openProfile(a.address)}>
-            <b>{own && !item.activity?.year ? t('stories.yourDay', { defaultValue: 'Your day' }) : nameOf(a)}</b>
+            <b>{own && !item.activity ? t('stories.yourDay', { defaultValue: 'Your day' }) : nameOf(a)}</b>
             {item.activity ? (
               <small>
                 <span data-sv-activity-chip style={{ '--activity-dark': activityColors[item.activity.kind][0] } as React.CSSProperties}>{playLabel(item.activity.kind, t)}</span>
@@ -1040,7 +1040,7 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
               <span data-sv-tag>{t('stories.momentTag', { defaultValue: 'STORY' })}</span>
             </span>
           )}
-          {own && !item.activity?.year && (
+          {own && !item.activity && (
             <button type="button" data-sv-pill data-sv-viewers-trigger onClick={() => setSheet('viewers')} aria-label={t('stories.whoWatched', { defaultValue: 'Who watched' })}>
               <Eye className="w-3.5 h-3.5" />
               {viewsLabel}
