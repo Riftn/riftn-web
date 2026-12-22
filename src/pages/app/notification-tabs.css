@@ -54,7 +54,19 @@
 
 [data-notification-header] .notification-actions {
   border-inline-end: 1px solid color-mix(in srgb, currentColor 14%, transparent);
+  /* The line sits midway between the tick and the edge of the first tab
+     (its tile or underline). The row's own gap makes up the rest. */
   padding-inline-end: 6px;
+  margin-inline-end: 10px;
+}
+
+/* Scroller's tabs touch, so the line brings all of its own space. */
+[data-notification-header] [data-scroller-heading='desktop'] .notification-actions { padding-inline-end: 14px; margin-inline-end: 16px; }
+[data-notification-header] [data-scroller-heading='phone'] .notification-actions { padding-inline-end: 2px; margin-inline-end: 14px; }
+
+[data-notification-header] [data-im-heading] .notification-actions { padding-inline-end: 2px; margin-inline-end: 6px; }
+@media (min-width: 1024px) {
+  [data-notification-header] [data-im-heading] .notification-actions { padding-inline-end: 10px; margin-inline-end: 0; }
 }
 
 /* Only the selected category has a surface. Keep the toolbar hit areas. */
@@ -80,9 +92,13 @@
 
 [data-notification-header] [data-kit-pill] .notification-actions {
   gap: 0;
-  padding-inline-end: 2px;
-  margin-inline-end: 3px;
+  padding-inline-end: 0;
+  margin-inline-end: 10px;
 }
+
+/* Legacy dark: a wide row gap and an underline 8px into its tab on computers, words with no padding on phones. */
+html[data-theme='system']:not([data-system-tone='light']) [data-notification-header] [data-kit-island] .notification-actions { margin-inline-end: -16px; }
+html[data-theme='system']:not([data-system-tone='light']) [data-notification-header] [data-kit-pill] .notification-actions { margin-inline-end: 12px; }
 
 /* Keep the settings trigger a button box even in the kit's display:contents slot. */
 [data-notification-header] [data-kit-pill] :is([data-kit-pill-lead], .notification-actions button) {
