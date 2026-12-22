@@ -82,6 +82,15 @@ export default function Office({lists,errors,close,draft,open,embedded}: Props) 
   const totals=apps.map(app=>({app,open:live.data?.apps[app]?.open ?? 0,done:live.data?.apps[app]?.done ?? 0}));
   const openTotal=totals.reduce((sum,entry)=>sum+entry.open,0);
   const latest=newest(work);
+  // The team celebrates when something merges or goes live while you watch.
+  const finished=work.filter(item=>!isOpen(item)).map(item=>item.id+item.stage).join();
+  const seen=useRef<Set<string> | null>(null);
+  useEffect(()=>{
+    if(!live.data)return;
+    const all=finished.split(',').filter(Boolean);
+    if(seen.current && all.some(entry=>!seen.current!.has(entry)))game.current?.cheer();
+    seen.current=new Set(all);
+  },[finished,live.data]);
   const progress=t('hq.inProgress','In progress'), today=t('hq.today','Done in 24 hours');
   const code=work.length?work.map(item=>appNames[item.app]+' · '+steps[step(item)]+' · '+label(item)):[idle];
   const overview=[...(live.data?totals.map(({app,open,done})=>appNames[app]+' · '+progress+' '+formatCount(open)+' · '+today+' '+formatCount(done)):[idle]),
@@ -216,10 +225,11 @@ export default function Office({lists,errors,close,draft,open,embedded}: Props) 
           </svg><span/></button>}
       {!failed && <footer>
         <small>{t('hq.move','Drag to look · Move with arrows or WASD')}</small>
-        {near>=0 && <button onClick={()=>inspect(near)}>
+        <div>{near>=0 && <button onClick={()=>inspect(near)}>
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true">
             <path d="M3 10v4m4-8v12m5-15v18m5-14v10m4-7v4"/>
           </svg>{t('hq.talk','Talk to')} {desks[near].name} <kbd>E</kbd></button>}
+          <button className="hq-cheer" onClick={()=>game.current?.cheer()}>{t('hq.celebrate','Celebrate')} <kbd>C</kbd></button></div>
       </footer>}
     </>}
     {person && <section>
