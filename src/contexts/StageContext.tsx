@@ -34,6 +34,7 @@ import {
   withFreeStageRecording,
   type StageRecordingWindow,
 } from '@/lib/stage-recording-store';
+import { largestStoredBytes, savedRecordingStep } from '@/lib/stage-recording-keep';
 import { holdMicAudioSession } from '@/lib/audio-session';
 import {
   RECORDING_BITS_PER_SECOND,
@@ -1280,24 +1281,26 @@ export function StageProvider({ children }: { children: ReactNode }) {
               status?: string; recording_url?: string | null; host_wallet_address?: string | null;
             } | null;
             const old = Date.now() - meta.savedAt > SAVED_RECORDING_MAX_AGE_MS;
-            // Still on the air (the host may yet come back to it), unless it
-            // has been sitting here for days.
-            if (!row || row.status !== 'ended') {
-              if (old) await clearSavedRecording(meta.spaceId);
-              return;
+            const ended = !!row && row.status === 'ended';
+            const mine = ended && row?.host_wallet_address?.toLowerCase() === wallet;
+            const filed = !!row?.recording_url;
+            const saved = mine ? await loadSavedRecording(meta.spaceId) : null;
+            // Nothing readable under the entry: there is no copy to protect.
+            if (mine && !saved) { await clearSavedRecording(meta.spaceId); return; }
+            // A recording filed for the stage did not come from this copy:
+            // this browser clears it itself once its own upload is through.
+            // Weigh the two before either is let go.
+            let storedBytes: number | null = null;
+            if (saved && filed) {
+              const { data: listed, error: listError } = await supabase.storage
+                .from('stage-recordings')
+                .list(meta.spaceId, { limit: 200 });
+              if (!listError && listed) storedBytes = largestStoredBytes(listed);
             }
-            if (row.recording_url) {
-              await clearSavedRecording(meta.spaceId);
-              return;
-            }
-            // Another account in this browser hosted it: theirs to file when
-            // they are next signed in.
-            if (row.host_wallet_address?.toLowerCase() !== wallet) {
-              if (old) await clearSavedRecording(meta.spaceId);
-              return;
-            }
-            const saved = await loadSavedRecording(meta.spaceId);
-            if (!saved) { await clearSavedRecording(meta.spaceId); return; }
+            const savedBytes = saved ? saved.chunks.reduce((total, chunk) => total + chunk.size, 0) : 0;
+            const step = savedRecordingStep({ ended, mine, old, filed, savedBytes, storedBytes });
+            if (step === 'forget') await clearSavedRecording(meta.spaceId);
+            if (step !== 'upload' || !saved) return;
             const stored = await uploadRecordedStage(meta.spaceId, saved.chunks, saved.mimeType, saved.timeline, true);
             if (stored) await clearSavedRecording(meta.spaceId);
           });
