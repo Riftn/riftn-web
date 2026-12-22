@@ -15798,11 +15798,19 @@
     "videoNoteSending": "Sending video note...",
     "videoNoteFailedSend": "Couldn't send the video note",
     "shareGroups": "Groups",
+    "playOnce": {
+      "on": "Play once: on",
+      "button": "Play once",
+      "voice": "Voice note",
+      "videoNote": "Video note"
+    },
     "opened": {
       "photoA11y": "Photo, opened {{time}}",
       "videoA11y": "Video, opened {{time}}",
       "seenAt": "Seen {{time}}",
       "replyCamera": "Reply with the camera",
+      "quoteVoice": "Voice note · Opened",
+      "quoteVideoNote": "Video note · Opened",
       "quotePhoto": "Photo · Opened",
       "quoteVideo": "Video · Opened",
       "cameraTitle": "Reply to this photo",

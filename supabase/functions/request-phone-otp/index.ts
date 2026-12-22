@@ -17,7 +17,7 @@ import {
   maskPhone,
   otpSmsMessage,
 } from "../_shared/cloudtalk.ts";
-import { realEmail } from "../login-methods/methods.ts";
+import { realEmail } from "../_shared/login-methods.ts";
 import { sendTemplateEmail } from "../_shared/transactional-email-templates/send-email.ts";
 import {
   blockedPrefixes,

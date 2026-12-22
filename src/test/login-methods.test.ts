@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { describeMethods, maskPhone, realEmail, signUpTelegramId } from '../../supabase/functions/login-methods/methods';
+import { describeMethods, maskPhone, realEmail, signUpTelegramId } from '../../supabase/functions/_shared/login-methods';
 
 const confirmed = '2026-12-22T00:00:00Z';
 const link = { telegram_id: '88', username: 'ada' };

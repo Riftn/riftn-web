@@ -11,6 +11,7 @@ import { PAGES_WITHOUT_HOME_PATTERN } from "./src/lib/home-code-route";
 import { inlineStartupStyle } from "./src/lib/inline-startup-style";
 import { activateStyles, phoneStyleLoader, phoneStyles } from "./src/build/phone-styles";
 import { compactBootHead } from "./src/build/boot-html";
+import { releaseNote } from "./src/lib/release-note";
 
 /**
  * Serve /war-game/* with `Access-Control-Allow-Origin: *` in dev and preview.
@@ -90,8 +91,6 @@ function blogManifestPlugin() {
   };
 }
 
-const RIFTN_REPO = 'https://git.riftn.com/Riftn/riftn-web';
-
 /** Subject of the commit deploy tooling wraps a revision in; group 1 is the real sha. */
 const DEPLOY_WRAPPER_SUBJECT = /^Check Riftn [\w-]+ revision ([0-9a-f]{7,40})\b/i;
 
@@ -113,8 +112,8 @@ function git(args: string[]): string {
  * owner/branch" and puts the PR *title* in the body — so the readable sentence
  * and the PR number live in different places, and the subject alone would
  * surface branch names to users. Squash merges do the opposite and put both in
- * the subject as "title (#N)". Both shapes are handled; anything else (a direct
- * commit) keeps its subject and links to the commit instead of a PR.
+ * the subject as "title (#N)". Both shapes are handled. A release that carries
+ * several merges lists their titles in its body (see lib/release-note).
  *
  * Everything here degrades rather than throws. With no sha the toast disables
  * itself (see lib/version-check), which is the right failure: silence beats a
@@ -146,31 +145,18 @@ function resolveBuildVersion() {
   }
 
   const merge = subject.match(/^Merge pull request #(\d+)/);
-  const squash = subject.match(/\(#(\d+)\)\s*$/);
-  const pr = (merge && merge[1]) || (squash && squash[1]) || '';
-
   // Merge commits: first line of the body is the PR title. Fall back to the
   // subject if a merge was made with an empty body.
-  const headline = merge ? body.split('\n')[0].trim() || subject : subject;
-
-  // The headline is whatever the commit/PR title happened to be, unfiltered —
-  // and tooling that commits straight to main has shipped generic editor
-  // titles before. Those are internal, not for
-  // an end user's toast, so a match blanks the note rather than surfacing it;
-  // NewVersionToast already falls back to its generic copy when note is ''.
-  // Same for deploy wrapper subjects and anything carrying a raw commit hash:
-  // readers get the translated generic line instead of internal ids.
-  const clean =
-    !/lovable/i.test(headline) &&
-    !DEPLOY_WRAPPER_SUBJECT.test(headline) &&
-    !/\b[0-9a-f]{12,40}\b/i.test(headline);
+  const headline = merge ? body.split('\n')[0].trim() : subject;
 
   return {
     id: sha.slice(0, 8),
-    // One line in a toast — long commit subjects get clipped rather than
-    // pushing the Refresh button off a phone screen.
-    note: clean ? (headline.length > 140 ? `${headline.slice(0, 139)}…` : headline) : '',
-    url: pr ? `${RIFTN_REPO}/pulls/${pr}` : sha ? `${RIFTN_REPO}/commit/${sha}` : '',
+    // Release labels, commit ids, branch names and code names never reach
+    // readers: lib/release-note blanks them and the toast shows its generic line.
+    note: releaseNote(headline, body),
+    // The code lives in a private place, so a link there is a dead page for
+    // readers. Empty hides the toast's "What changed" button.
+    url: '',
   };
 }
 

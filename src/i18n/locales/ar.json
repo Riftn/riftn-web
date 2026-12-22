@@ -15836,11 +15836,19 @@
     "videoNoteSending": "جارٍ إرسال الرسالة المرئية...",
     "videoNoteFailedSend": "تعذّر إرسال الرسالة المرئية",
     "shareGroups": "المجموعات",
+    "playOnce": {
+      "on": "تشغيل مرة واحدة: مفعّل",
+      "button": "تشغيل مرة واحدة",
+      "voice": "ملاحظة صوتية",
+      "videoNote": "ملاحظة فيديو"
+    },
     "opened": {
       "photoA11y": "صورة، فُتحت {{time}}",
       "videoA11y": "فيديو، فُتح {{time}}",
       "seenAt": "شوهدت {{time}}",
       "replyCamera": "الرد بالكاميرا",
+      "quoteVoice": "ملاحظة صوتية · فُتحت",
+      "quoteVideoNote": "ملاحظة فيديو · فُتحت",
       "quotePhoto": "صورة · فُتحت",
       "quoteVideo": "فيديو · فُتح",
       "cameraTitle": "الرد على هذه الصورة",

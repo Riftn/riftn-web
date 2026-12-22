@@ -17,6 +17,8 @@ import { useTranslation as _useCopy } from 'react-i18next';
 import Play from '@/components/ui/cut-icons/play';
 import Pause from '@/components/ui/cut-icons/pause';
 import { cn } from '@/lib/utils';
+import { PlayOnceMark } from '@/components/app/chat/PlayOnce';
+import { useOneListen } from '@/hooks/use-one-listen';
 import { registerOffDocumentMedia } from '@/lib/pause-media-in';
 
 const BAR_COUNT = 56;
@@ -68,9 +70,15 @@ interface VoiceStripPlayerProps {
   /** Seconds, shown until the audio reports its own length. */
   duration?: number;
   className?: string;
+  /**
+   * A note that plays one time. 'mine' only shows the mark; 'theirs' also turns
+   * scrubbing off, and `onPlayed` runs when it ended or was left halfway.
+   */
+  once?: 'mine' | 'theirs';
+  onPlayed?: () => void;
 }
 
-export const VoiceStripPlayer = memo(function VoiceStripPlayer({ src, duration: durationHint, className }: VoiceStripPlayerProps) {
+export const VoiceStripPlayer = memo(function VoiceStripPlayer({ src, duration: durationHint, className, once, onPlayed }: VoiceStripPlayerProps) {
   const { t } = _useCopy();
   const fallback = useMemo(() => seeded(src, BAR_COUNT), [src]);
   const [peaks, setPeaks] = useState<number[]>(fallback);
@@ -84,6 +92,8 @@ export const VoiceStripPlayer = memo(function VoiceStripPlayer({ src, duration: 
   const svgRef = useRef<SVGSVGElement>(null);
   const dragging = useRef(false);
   const frame = useRef(0);
+  const sealed = once === 'theirs';
+  const listen = useOneListen(sealed, onPlayed);
 
   useEffect(() => setPeaks(fallback), [fallback]);
 
@@ -117,9 +127,9 @@ export const VoiceStripPlayer = memo(function VoiceStripPlayer({ src, duration: 
     audioRef.current = audio;
     const unregisterMedia = registerOffDocumentMedia(audio, () => rootRef.current);
     const onMeta = () => { if (Number.isFinite(audio.duration) && audio.duration > 0) setDuration(audio.duration); };
-    const onEnded = () => { setPlaying(false); setTime(0); audio.currentTime = 0; };
+    const onEnded = () => { setPlaying(false); setTime(0); audio.currentTime = 0; listen.finished(); };
     const onPause = () => setPlaying(false);
-    const onPlay = () => setPlaying(true);
+    const onPlay = () => { setPlaying(true); listen.started(); };
     audio.addEventListener('loadedmetadata', onMeta);
     audio.addEventListener('ended', onEnded);
     audio.addEventListener('pause', onPause);
@@ -132,7 +142,7 @@ export const VoiceStripPlayer = memo(function VoiceStripPlayer({ src, duration: 
       if (speaking === audio) speaking = null;
       audioRef.current = null;
     };
-  }, [src]);
+  }, [src, listen]);
 
   useEffect(() => {
     if (!playing) return;
@@ -168,14 +178,14 @@ export const VoiceStripPlayer = memo(function VoiceStripPlayer({ src, duration: 
   const seekTo = useCallback((clientX: number) => {
     const svg = svgRef.current;
     const a = audioRef.current;
-    if (!svg || !a) return;
+    if (!svg || !a || sealed) return;
     const rect = svg.getBoundingClientRect();
     const pos = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
     const len = Number.isFinite(a.duration) && a.duration > 0 ? a.duration : duration;
     if (!len) return;
     a.currentTime = pos * len;
     setTime(pos * len);
-  }, [duration]);
+  }, [duration, sealed]);
 
   const progress = duration > 0 ? Math.min(1, time / duration) : 0;
   const started = playing || time > 0;
@@ -217,7 +227,7 @@ export const VoiceStripPlayer = memo(function VoiceStripPlayer({ src, duration: 
         aria-valuemax={Math.round(duration)}
         aria-valuenow={Math.round(time)}
         tabIndex={0}
-        className="flex-1 min-w-0 h-[30px] cursor-pointer touch-none"
+        className={cn('flex-1 min-w-0 h-[30px]', !sealed && 'cursor-pointer touch-none')}
         onPointerDown={(e) => {
           e.stopPropagation();
           dragging.current = true;
@@ -232,7 +242,7 @@ export const VoiceStripPlayer = memo(function VoiceStripPlayer({ src, duration: 
         onPointerCancel={() => { dragging.current = false; }}
         onKeyDown={(e) => {
           const a = audioRef.current;
-          if (!a || !duration) return;
+          if (!a || !duration || sealed) return;
           if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
             e.preventDefault();
             a.currentTime = Math.max(0, Math.min(duration, a.currentTime + (e.key === 'ArrowRight' ? 2 : -2)));
@@ -264,7 +274,11 @@ export const VoiceStripPlayer = memo(function VoiceStripPlayer({ src, duration: 
       </svg>
 
       <span className="shrink-0 min-w-[30px] text-right text-[11px] font-mono tabular-nums text-white/55">{label}</span>
-      <button
+      {once ? (
+        <span className="shrink-0" title={t('dm.playOnce.button', { defaultValue: 'Play once' })}>
+          <PlayOnceMark className="h-[22px] w-[22px]" />
+        </span>
+      ) : <button
         type="button"
         data-glass-playback-control
         onClick={cycleRate}
@@ -275,7 +289,7 @@ export const VoiceStripPlayer = memo(function VoiceStripPlayer({ src, duration: 
         )}
       >
         {rate}x
-      </button>
+      </button>}
     </div>
   );
 });

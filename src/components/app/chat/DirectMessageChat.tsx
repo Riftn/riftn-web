@@ -57,8 +57,9 @@ import { MomentFace } from '@/components/app/stories/MomentFace';
 import { ChatInput, type ChatInputSendArgs } from './ChatInput';
 import { DmVideoBubble } from './DmVideo';
 import { RoundVideoNote } from './RoundVideoNote';
+import { OpenedNoteLine, PlayOnceMark } from './PlayOnce';
 import type { DmVideoOptions } from '@/lib/dm-video-options';
-import { isPrivatePhoto, isSeenOnce, type DmDestruct, type DmDestructChoice } from '@/lib/dm-destruct';
+import { isPrivatePhoto, isSeenOnce, seenOnceKind, seenOnceLabel, type DmDestruct, type DmDestructChoice } from '@/lib/dm-destruct';
 import { markDmMessageViewed } from '@/lib/api/dehub/dm';
 import { DmTimeLeft } from './DmTimeLeft';
 import { DmOpenTimerMedia } from './DmOpenTimerMedia';
@@ -284,12 +285,24 @@ function VoiceMessagePlayer({
   audioUrl,
   duration,
   isPending,
+  once,
+  messageId,
 }: {
   audioUrl?: string;
   duration?: number | null;
   isPending: boolean;
+  /** A note that plays one time: sent by me, or sent to me. */
+  once?: 'mine' | 'theirs';
+  messageId?: string;
 }) {
   const { t: _copy } = _useCopy();
+  const [played, setPlayed] = useState(false);
+  const onPlayed = useCallback(() => {
+    setPlayed(true);
+    if (messageId) void markDmMessageViewed(messageId).catch(() => undefined);
+  }, [messageId]);
+
+  if (played) return <OpenedNoteLine kind="voice" />;
 
   if (isPending) {
     return (
@@ -301,7 +314,7 @@ function VoiceMessagePlayer({
   }
 
   if (!audioUrl) return null;
-  return <VoiceStripPlayer src={audioUrl} duration={duration ?? undefined} className="min-w-[220px]" />;
+  return <VoiceStripPlayer src={audioUrl} duration={duration ?? undefined} once={once} onPlayed={onPlayed} className="min-w-[220px]" />;
 }
 
 /** Bubble size for an attachment of w×h, inside the 280×256 a plain image gets. */
@@ -404,6 +417,7 @@ function EncryptedMediaBody({
   const { t: _copy } = _useCopy();
   // A view-once photo sent to me is only opened on a tap, never drawn in the chat.
   const viewOnce = destruct?.mode === 'view' && !isOwn && media.kind === 'image';
+  const once = destruct?.mode === 'view' ? (isOwn ? 'mine' as const : 'theirs' as const) : undefined;
   const eager = (media.kind === 'image' && !viewOnce) || media.kind === 'audio';
   const { url, status, load, retry } = useDecryptedMedia(mediaUrl, media, { messageId, enabled: eager });
   const [viewOnceWaiting, setViewOnceWaiting] = useState(false);
@@ -454,7 +468,7 @@ function EncryptedMediaBody({
         </button>
       );
     }
-    return <VoiceMessagePlayer audioUrl={url} duration={voiceDuration ?? media.dur ?? null} isPending={uploading} />;
+    return <VoiceMessagePlayer audioUrl={url} duration={voiceDuration ?? media.dur ?? null} isPending={uploading} once={once} messageId={messageId} />;
   }
 
   if (media.kind === 'file') {
@@ -504,6 +518,18 @@ function EncryptedMediaBody({
             ? <RotateCcw className="h-4 w-4 flex-shrink-0 text-white/60" />
             : <Download className="h-4 w-4 flex-shrink-0 text-white/40 transition-colors group-hover:text-white/80" />}
       </button>
+    );
+  }
+
+  if (media.kind === 'video' && media.opts?.round && once && status !== 'error') {
+    return (
+      <RoundVideoNote
+        src={status === 'ready' ? url : undefined}
+        once={once}
+        loading={uploading || status === 'loading'}
+        onNeedSource={() => { if (!uploading) load(); }}
+        onPlayed={() => { void markDmMessageViewed(messageId).catch(() => undefined); }}
+      />
     );
   }
 
@@ -778,6 +804,10 @@ const MessageBubble = memo(function MessageBubble({
   // "can't be opened" line below stands in for it.
   const encMedia = message.encMedia;
   const encryptedPhotos = encMedia?.photos?.length ? [encMedia, ...encMedia.photos] : null;
+  // A voice or video note that plays one time: never forwarded or saved.
+  const playOnceNote = message.destruct?.mode === 'view' && ['voice', 'note'].includes(seenOnceKind(message));
+  const quotedKind = message.replyTo ? seenOnceKind(message.replyTo) : 'image';
+  const playOnce = message.destruct?.mode === 'view' ? (isOwnMessage ? 'mine' as const : 'theirs' as const) : undefined;
   const plainPhotos = !encMedia && !message.lock && !message.destruct && message.mediaUrls?.length > 1
     && message.mediaUrls.every(item => item.type === 'image' && !item.encrypted && item.url) ? message.mediaUrls : null;
   const isLockedMedia = !encMedia && !!primaryMedia?.encrypted;
@@ -1124,7 +1154,7 @@ const MessageBubble = memo(function MessageBubble({
       });
       holdActions.push({ key: 'translate-to', icon: menuIcons.translateTo, label: _copy('dmTranslateTo.short', { defaultValue: 'Languages' }), onSelect: () => { setPickerMounted(true); setPickerOpen(true); } });
     }
-    if (onForward && !privatePhoto) {
+    if (onForward && !privatePhoto && !playOnceNote) {
       menuActions.push({ key: 'forward', icon: menuIcons.forward, label: L.forward, onSelect: () => onForward(message), hint: 'F' });
       holdActions.push({ key: 'forward', icon: menuIcons.forward, label: L.forward, onSelect: () => onForward(message) });
     }
@@ -1138,7 +1168,7 @@ const MessageBubble = memo(function MessageBubble({
       menuActions.push({ key: 'mark-unread', icon: menuIcons.unread, label, onSelect: () => onMarkUnread(message), hint: 'U' });
       holdActions.push({ key: 'mark-unread', icon: menuIcons.unread, label, onSelect: () => onMarkUnread(message) });
     }
-    if (downloadTarget) {
+    if (downloadTarget && !playOnceNote) {
       menuActions.push({ key: 'download', icon: menuIcons.download, label: L.download, onSelect: () => void handleDownloadMedia() });
       holdActions.push({ key: 'download', icon: menuIcons.download, label: L.download, onSelect: () => void handleDownloadMedia() });
     }
@@ -1320,10 +1350,9 @@ const MessageBubble = memo(function MessageBubble({
               {isSeenOnce(message.replyTo.destruct) || isPrivatePhoto(message.replyTo) ? (
                 // A view-once / on-open photo is quoted by what it was, never the picture.
                 <span className="min-w-0 truncate inline-flex items-center gap-1">
-                  {message.replyTo.destruct?.kind === 'video' ? <Video className="w-3 h-3 flex-shrink-0" /> : <ImageIcon className="w-3 h-3 flex-shrink-0" />}
-                  {message.replyTo.destruct?.marker || message.replyTo.destruct?.openedAt
-                    ? (message.replyTo.destruct?.kind === 'video' ? tr('dm.opened.quoteVideo', { defaultValue: 'Video · Opened' }) : tr('dm.opened.quotePhoto', { defaultValue: 'Photo · Opened' }))
-                    : (message.replyTo.destruct?.kind === 'video' ? tr('dm.video', { defaultValue: 'Video' }) : tr('dm.photo', { defaultValue: 'Photo' }))}
+                  {quotedKind === 'voice' || quotedKind === 'note' ? <PlayOnceMark className="w-3.5 h-3.5" />
+                    : quotedKind === 'video' ? <Video className="w-3 h-3 flex-shrink-0" /> : <ImageIcon className="w-3 h-3 flex-shrink-0" />}
+                  {seenOnceLabel(quotedKind, !!(message.replyTo.destruct?.marker || message.replyTo.destruct?.openedAt))}
                 </span>
               ) : (
                 <span className="min-w-0 truncate">{localizeDmCallPreview(message.replyTo, tr) || message.replyTo.content || (message.replyTo.encMedia ? encryptedMediaLabel(message.replyTo.encMedia, _copy) : _copy("copy.2bc85f36b3e4", { defaultValue: "📎 Media" }))}</span>
@@ -1627,8 +1656,12 @@ const MessageBubble = memo(function MessageBubble({
                           />
                         )}
                       </DmOpenTimerMedia>
-                    ) : (primaryMedia?.type === 'video' || primaryMedia?.mimeType?.startsWith('video/')) && message.mediaOptions?.round && !message.destruct ? (
-                      <RoundVideoNote src={getMediaUrl(primaryMediaUrl) || primaryMediaUrl} />
+                    ) : (primaryMedia?.type === 'video' || primaryMedia?.mimeType?.startsWith('video/')) && message.mediaOptions?.round && (!message.destruct || message.destruct.mode === 'view') ? (
+                      <RoundVideoNote
+                        src={getMediaUrl(primaryMediaUrl) || primaryMediaUrl}
+                        once={playOnce}
+                        onPlayed={() => { void markDmMessageViewed(message._id).catch(() => undefined); }}
+                      />
                     ) : primaryMedia?.type === 'video' || primaryMedia?.mimeType?.startsWith('video/') ? (
                       withUploadVeil(<DmVideoBubble
                         messageId={message._id}
@@ -1699,6 +1732,8 @@ const MessageBubble = memo(function MessageBubble({
                 media={encMedia}
                 mediaUrl={primaryMediaUrl}
                 voiceDuration={message.voiceDuration}
+                isOwn={isOwnMessage}
+                destruct={message.destruct}
               />
             )}
             {message.msgType === 'voice' && !encMedia && !isLockedMedia && (
@@ -1706,6 +1741,8 @@ const MessageBubble = memo(function MessageBubble({
                 audioUrl={primaryMediaUrl ? (getMediaUrl(primaryMediaUrl) || primaryMediaUrl) : undefined}
                 duration={message.voiceDuration}
                 isPending={!primaryMediaUrl}
+                once={playOnce}
+                messageId={message._id}
               />
             )}
 
@@ -1721,7 +1758,17 @@ const MessageBubble = memo(function MessageBubble({
         )}
 
         {/* Deleted message */}
-        {message.isDeleted && message.destruct?.marker && (
+        {message.isDeleted && message.destruct?.marker && (message.destruct.kind === 'voice' || message.destruct.kind === 'note') && (
+          <div
+            data-dm-bubble={isOwnMessage ? 'me' : 'them'}
+            data-dm-bubble-first=""
+            data-dm-bubble-last=""
+            className={`inline-flex rounded-xl px-3.5 py-2 text-left ${isOwnMessage ? 'bg-white/[0.11] text-white rounded-br-sm' : 'border border-white/[0.16] text-zinc-100 rounded-bl-sm'}`}
+          >
+            <OpenedNoteLine kind={message.destruct.kind} />
+          </div>
+        )}
+        {message.isDeleted && message.destruct?.marker && message.destruct.kind !== 'voice' && message.destruct.kind !== 'note' && (
           // An opened view-once / on-open photo: the file is gone, the pill stays for both.
           <OpenedBubble kind={message.destruct.kind} mine={isOwnMessage} openedAt={message.destruct.openedAt} onCameraFile={cameraFile} />
         )}
@@ -2877,9 +2924,7 @@ export function DirectMessageChat({ conversation, onBack, fullscreen = false, in
       userName: sender?.displayName || sender?.username
         || _copy("copy.b512d97e7cbf", { defaultValue: "User" }),
       content: isSeenOnce(replyTarget.destruct)
-        ? (replyTarget.destruct?.kind === 'video' || replyTarget.encMedia?.kind === 'video'
-          ? tr('dm.opened.quoteVideo', { defaultValue: 'Video · Opened' })
-          : tr('dm.opened.quotePhoto', { defaultValue: 'Photo · Opened' }))
+        ? seenOnceLabel(seenOnceKind(replyTarget), true)
         : localizeDmCallPreview(replyTarget, tr) || replyTarget.content
         || (replyTarget.encMedia ? encryptedMediaLabel(replyTarget.encMedia, _copy) : replyTarget.msgType === 'voice' ? _copy("copy.e7d42aa1a046", { defaultValue: "🎤 Voice" }) : ''),
       timestamp: new Date(replyTarget.createdAt),
@@ -3250,8 +3295,7 @@ export function DirectMessageChat({ conversation, onBack, fullscreen = false, in
             sender: replyingTo.sender,
             destruct: {
               mode: replyingTo.destruct!.mode,
-              kind: replyingTo.destruct?.kind
-                ?? (replyingTo.encMedia?.kind === 'video' || replyingTo.mediaUrls?.[0]?.type === 'video' ? 'video' : 'image'),
+              kind: seenOnceKind(replyingTo),
               openedAt: replyingTo.destruct?.openedAt,
               marker: replyingTo.destruct?.marker,
             },
@@ -4202,6 +4246,7 @@ export function DirectMessageChat({ conversation, onBack, fullscreen = false, in
         onTypingActivity={onTypingActivity}
         allowLock
         videoNotes
+        playOnceNotes={!isGroupChat}
         replyTo={composerReplyTo}
         incomingFile={cameraFile}
         onCancelReply={() => setReplyTarget.complete(replyTarget, null)}

@@ -20,6 +20,8 @@
  * @module lib/version-check
  */
 
+import { isReaderNote } from '@/lib/release-note';
+
 export type BuildVersion = {
   /** Short commit sha of the deployed build. */
   id: string;
@@ -50,19 +52,6 @@ const RELOADED_KEY = 'version-reloaded-id';
  * that lives for days in a mobile browser then keeps drawing last week's pages.
  */
 let newerDeployId: string | null = null;
-
-/**
- * Deploy tooling has written notes like "Check Riftn web revision 10eb41cc…".
- * Those are internal ids, not a summary, so the toast drops them and shows its
- * translated generic line instead.
- */
-export function isReaderNote(note: string): boolean {
-  return (
-    !/^check riftn [\w-]+ revision\b/i.test(note) &&
-    !/\b[0-9a-f]{12,40}\b/i.test(note) &&
-    !/lovable/i.test(note)
-  );
-}
 
 async function fetchDeployedVersion(): Promise<BuildVersion | null> {
   try {

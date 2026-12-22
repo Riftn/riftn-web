@@ -47,7 +47,7 @@ html:is([data-theme='light'], [data-system-tone='light']) [data-story-shelf] {
 }
 [data-story-shelf]::-webkit-scrollbar { display: none; }
 [data-story-shelf] > [data-story-tile]:not([data-kind='create']) {
-  flex: 0 0 182px;
+  flex: 0 0 176px;
   min-width: 0;
   padding-inline-start: calc((var(--st-pill-height) - var(--st-avatar-size)) / 2 - 1px);
 }
@@ -91,9 +91,8 @@ html [data-story-shelf][data-avatars-only] [data-story-tile][data-activity] [dat
 }
 [data-st-tag='soft'] { background: var(--tag-soft); color: var(--tag-text); }
 [data-st-line]:has([data-st-tag]) { display: flex; align-items: center; gap: 5px; margin-top: 3px; line-height: 15px; }
-/* The time or count sits at the pill's right edge, as far from the round end as from the bottom. */
-[data-st-detail] { margin-inline-start: auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
-html [data-story-shelf]:not([data-avatars-only]) > [data-story-tile][data-activity] { gap: 7px; padding-inline-end: 18px; }
+[data-st-detail] { min-width: 0; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
+html [data-story-shelf]:not([data-avatars-only]) > [data-story-tile][data-activity] { padding-inline-end: 7px; }
 /* Faces only: the tag sits on the bottom of the face, inside the row's height. */
 [data-st-face-tag] {
   position: absolute;
