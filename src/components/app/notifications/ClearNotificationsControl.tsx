@@ -16,13 +16,16 @@ import { Button } from '@/components/ui/button';
 import Trash from '@/components/ui/cut-icons/delete';
 import { customNotificationKeys } from '@/hooks/use-custom-notifications';
 import { notificationKeys } from '@/hooks/use-notifications';
-import { clearAllNotifications } from '@/lib/api/dehub/notifications';
+import { clearAllNotifications, type DeHubNotification } from '@/lib/api/dehub/notifications';
+import { clearCutoff } from '@/lib/notification-cutoff';
 
 type Confirmation = { wallet: string; through: number };
 const focusRing = 'focus-visible:ring-[color:var(--nf-ink)] focus-visible:ring-offset-[color:var(--nf-surface)]';
 
-export function ClearNotificationsControl({ wallet, disabled, trigger, onCleared }: {
+export function ClearNotificationsControl({ wallet, rows, disabled, trigger, onCleared }: {
   wallet: string;
+  /** What the list holds, so the newest of it is always included. */
+  rows: readonly Pick<DeHubNotification, 'createdAt' | 'updatedAt'>[];
   disabled: boolean;
   /** Opens the same confirmation from somewhere else (the select bar). */
   trigger?: ReactElement;
@@ -59,7 +62,7 @@ export function ClearNotificationsControl({ wallet, disabled, trigger, onCleared
       onOpenChange={(open) => {
         if (submitting.current) return;
         if (open) mutation.reset();
-        setConfirmation(open ? { wallet, through: Date.now() } : null);
+        setConfirmation(open ? { wallet, through: clearCutoff(rows) } : null);
       }}
     >
       <AlertDialogTrigger asChild>

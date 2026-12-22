@@ -3820,6 +3820,7 @@
     "selectAllShown": "Alle getoonde meldingen selecteren",
     "deselectAll": "Alles deselecteren",
     "deleteSelection": "Verwijderen ({{selected}})",
+    "olderLeft": "Verwijderd. Er zijn nog oudere meldingen over. Selecteer ze om ze ook te verwijderen.",
     "deleteSelectedError": "Sommige meldingen konden niet worden verwijderd. Probeer het opnieuw.",
     "groupNew": "Nieuw",
     "groupToday": "Vandaag",
@@ -27583,7 +27584,7 @@
     "close": "Sluiten"
   },
   "exploreTopics": {"humor": "Humor", "life": "Leven"},
-  "profileCards": {"title": "Op mijn profiel", "level": "Mijn streamerniveau tonen", "levelHint": "De niveaukaart met je XP, reeks en verzamelkaarten. Alleen jij ziet hem.", "pet": "Mijn streamhuisdier tonen", "petHint": "De kaart van je huisdier onder je profiel, voor iedereen die langskomt.", "hideFromProfile": "Verbergen op mijn profiel", "hidden": "Verborgen op je profiel. Zet het terug via Instellingen > Privacy.", "shown": "Weer op je profiel"},
+  "profileCards": {"title": "Op mijn profiel", "books": "Mijn boeken tonen", "booksHint": "Je gepubliceerde boeken op een rij onder je profiel, voor iedereen die langskomt.", "level": "Mijn streamerniveau tonen", "levelHint": "De niveaukaart met je XP, reeks en verzamelkaarten. Alleen jij ziet hem.", "pet": "Mijn streamhuisdier tonen", "petHint": "De kaart van je huisdier onder je profiel, voor iedereen die langskomt.", "hideFromProfile": "Verbergen op mijn profiel", "hidden": "Verborgen op je profiel. Zet het terug via Instellingen > Privacy.", "shown": "Weer op je profiel"},
   "earnNft": {
     "howJackpotWin": "Won {{name}}",
     "howJackpotEntry": "Speelde {{name}}",
@@ -28052,6 +28053,7 @@
     "hoursLeft": "{{h}} u {{m}} min",
     "howReadersGet": "Hoe lezers het krijgen",
     "inDays": "over {{n}} dagen",
+    "addToLibrary": "Toevoegen aan bibliotheek",
     "inLibrary": "In je bibliotheek",
     "justNow": "zojuist",
     "keepReading": "Verder lezen",

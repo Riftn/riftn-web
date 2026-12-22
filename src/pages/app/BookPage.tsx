@@ -157,7 +157,7 @@ export default function BookPage() {
       <BookCover book={book} width={phone ? 132 : 150} rounded={8} className="shadow-[0_12px_32px_rgba(0,0,0,.35)]" />
       <div className="min-w-0 flex-1">
         <h1 className="text-[24px] font-bold leading-tight text-white" style={{ fontFamily: SERIF }}>{book.title}</h1>
-        <button type="button" onClick={() => book.author.username && navigate(`/${book.author.username}`)} className="mt-1 inline-flex items-center gap-1.5 text-[14px] text-zinc-300">
+        <button type="button" onClick={() => book.author.username && navigate(`/${book.author.username}`)} className="mt-1 inline-flex max-w-full items-center gap-1.5 text-start text-[14px] text-zinc-300">
           {!book.classic ? <PersonDot person={book.author} size={18} /> : null}
           {tx('by', { name: bookByline(book) })}
         </button>
@@ -184,7 +184,7 @@ export default function BookPage() {
           {!v?.isAuthor ? (
             <button type="button" data-kit-button="quiet" className="!h-auto min-h-[42px] w-full !py-2 leading-tight" onClick={follow}>
               {data?.inLibrary ? <BellRing className="h-4 w-4 shrink-0" /> : <Bell className="h-4 w-4 shrink-0" />}
-              {data?.inLibrary ? (book.mode === 'serial' ? tx('gettingChapters') : tx('inLibrary')) : book.mode === 'serial' ? tx('getNewChapters') : tx('inLibrary')}
+              {data?.inLibrary ? (book.mode === 'serial' ? tx('gettingChapters') : tx('inLibrary')) : book.mode === 'serial' ? tx('getNewChapters') : tx('addToLibrary')}
             </button>
           ) : null}
           {book.bookPrice && book.mode !== 'free' && !owned ? (
@@ -229,11 +229,11 @@ export default function BookPage() {
               <button
                 type="button"
                 onClick={() => (canOpen || c.access === 'early' || c.access === 'locked' ? readChapter(c.no) : undefined)}
-                className="flex w-full items-center gap-3 border-b py-3 text-left [@media(hover:hover)]:hover:bg-white/[0.03]"
+                className="flex w-full items-center gap-3 border-b py-3 text-start [@media(hover:hover)]:hover:bg-white/[0.03]"
                 style={HAIRLINE}
                 data-book-chapter-row
               >
-                <span className={cn('w-7 shrink-0 text-center text-[13px] font-semibold tabular-nums', current ? 'text-white' : 'text-zinc-500')}>{c.no}</span>
+                <span className={cn('w-6 shrink-0 text-start text-[13px] font-semibold tabular-nums', current ? 'text-white' : 'text-zinc-500')}>{c.no}</span>
                 <span className="min-w-0 flex-1">
                   <span className={cn('block truncate text-[15px]', c.access === 'scheduled' ? 'text-zinc-500' : 'text-white')}>{c.title}</span>
                   <span className="block truncate text-[12px] text-zinc-400">{chapterSub(c)}</span>

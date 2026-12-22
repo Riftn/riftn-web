@@ -118,7 +118,7 @@ import { useAuth as useAuthContext } from '@/contexts/AuthContext';
 import { useMatureContent } from '@/hooks/use-mature-content';
 import { useKidsMode } from '@/hooks/use-kids-mode';
 import { KidsModeDrawer } from '@/components/app/settings/KidsModeDrawer';
-import { Baby, Heart, RectangleHorizontal, ThumbsDown, UserCheck, Hash, PawPrint, Images, CreativeCommons, Phone } from 'lucide-react';
+import { Baby, BookOpen, Heart, RectangleHorizontal, ThumbsDown, UserCheck, Hash, PawPrint, Images, CreativeCommons, Phone } from 'lucide-react';
 import { CC_LICENSE_NAMES, POST_LICENSES, type PostLicense } from '@/lib/post-license';
 import { useShortsPhotos } from '@/lib/shorts-photos-pref';
 import { getMyPet, saveMyPet } from '@/lib/api/dehub/stream-pet';
@@ -2020,7 +2020,7 @@ function ActivityPrivacyToggle() {
 function PrivacySettings() {
   const { t: _copy } = _useCopy();
   const { t } = useTranslation();
-  const { showFollowersList, showFollowingList, hideFollowerCounts, isPrivate, hideBadgeAndBalance, defaultPostVisibility, defaultLicense, aiScraping, showOnline, showLastSeen, showListening, showDislikes, showLikes, showCollected, showStreamerLevel, updateSettings, isUpdating, isLoading } = usePrivacySettings();
+  const { showFollowersList, showFollowingList, hideFollowerCounts, isPrivate, hideBadgeAndBalance, defaultPostVisibility, defaultLicense, aiScraping, showOnline, showLastSeen, showListening, showDislikes, showLikes, showCollected, showStreamerLevel, showBooks, updateSettings, isUpdating, isLoading } = usePrivacySettings();
   const { option: walletUnlockInterval, setOption: setWalletUnlockInterval } = useWalletUnlockInterval();
   const [isUpdatingVisibility, setIsUpdatingVisibility] = useState(false);
   const { user } = useAuthContext();
@@ -2249,6 +2249,15 @@ function PrivacySettings() {
             description={t('profileCards.levelHint')}
             defaultChecked={showStreamerLevel}
             onCheckedChange={(checked) => updateSettings({ show_streamer_level: checked })}
+            disabled={isUpdating || isLoading}
+          />
+          <SettingToggle
+            icon={BookOpen}
+            anchor="show-books"
+            title={t('profileCards.books')}
+            description={t('profileCards.booksHint')}
+            defaultChecked={showBooks}
+            onCheckedChange={(checked) => updateSettings({ show_books: checked })}
             disabled={isUpdating || isLoading}
           />
           <StreamPetProfileToggle />

@@ -83,6 +83,7 @@ import { articleReadMinutes, mergeArticleTile, parseArticleTile, type ArticleTil
 import { buildFeedImageUrls as articleTileCover } from '@/lib/media-url';
 import { updateProfile, setPostBackground } from '@/lib/api/dehub';
 import { PROFILE_VIEW_DEFAULT_KEY, ProfileViewModeContext, parseProfileViewDefault, startingProfileView, useProfileViewState, type ProfileViewMode } from '@/lib/profile-view-mode';
+import { booksRowShown } from '@/lib/profile-cards';
 import { usePrivacySettings } from '@/hooks/use-privacy-settings';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { storedVideoAspect, storedVideoSizeShown } from '@/lib/video-aspect';
@@ -1061,7 +1062,7 @@ return () => rail.removeEventListener('wheel', onWheel);
             onSelect={data.isViewingOwnProfile && data.profile?.walletAddress ? () => setSelectOpen(true) : undefined}
           />
         )}
-        {activeTab === 'home' && data.apiProfile?.walletAddress ? (
+        {activeTab === 'home' && data.apiProfile?.walletAddress && booksRowShown(data.apiProfile.customs) ? (
           <Suspense fallback={null}><ProfileBooksRow address={data.apiProfile.walletAddress} /></Suspense>
         ) : null}
         {data.isViewingOwnProfile && data.profile?.walletAddress && (

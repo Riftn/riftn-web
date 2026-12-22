@@ -148,7 +148,7 @@ import { createWheelPager } from '@/lib/wheel-pager';
 import { swallowReleaseClick } from '@/lib/swallow-release-click';
 import { swipeStep } from '@/lib/swipe-step';
 import { commitsDismiss } from '@/lib/video-hold-gestures';
-import { useAnyOverlayOpen } from '@/lib/overlay-open';
+import { useAnyOverlayOpen, useBackCloses } from '@/lib/overlay-open';
 import { watchShortsEngagement, type ShortsEngagement } from '@/lib/shorts-engaged';
 import { UserMentionDropdown } from '@/components/app/mentions';
 import { usePostLinkCopyCount, useLinkCopyFloor, useTrackPostLinkCopy } from '@/hooks/use-link-copy-count';
@@ -1604,6 +1604,15 @@ export function ShortsViewer({ dedicatedShorts, onBrowse, scrollerHeader, onFeed
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [goToNext, goToPrev, onClose, isFullscreen, toggleFullscreen, showComments, toggleMute, mini.minimized, shareSheetOpen, sharePanelOpen, menuOpen, scrollerHeader]);
+
+  // Back steps out one level, like Escape. Not where the viewer IS the page
+  // (Scroller Home, the Shorts feed): there Back leaves it as usual.
+  useBackCloses(!scrollerHeader && !onBrowse && !mini.minimized, () => {
+    if (showComments) setShowComments(false);
+    else if (isFullscreen) toggleFullscreen();
+    else return onClose();
+    return 'stays';
+  });
 
   /**
    * The short a drag is heading for, already playing (silently) while it

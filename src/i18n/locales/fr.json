@@ -3631,6 +3631,7 @@
     "selectAllShown": "Sélectionner toutes les notifications affichées",
     "deselectAll": "Tout désélectionner",
     "deleteSelection": "Supprimer ({{selected}})",
+    "olderLeft": "Supprimées. Il reste des notifications plus anciennes. Sélectionnez-les pour les supprimer aussi.",
     "deleteSelectedError": "Certaines notifications n’ont pas pu être supprimées. Réessayez.",
     "groupNew": "Nouvelles",
     "groupToday": "Aujourd'hui",
@@ -27339,7 +27340,7 @@
     "close": "Fermer"
   },
   "exploreTopics": {"humor": "Humour", "life": "Vie"},
-  "profileCards": {"title": "Sur mon profil", "level": "Afficher mon niveau de streamer", "levelHint": "La carte de niveau avec ton XP, ta série et tes cartes à collectionner. Toi seul la vois.", "pet": "Afficher mon animal de stream", "petHint": "La carte de ton animal sous ton profil, visible par tous les visiteurs.", "hideFromProfile": "Masquer de mon profil", "hidden": "Masqué de ton profil. Remets-le dans Paramètres > Confidentialité.", "shown": "De retour sur ton profil"},
+  "profileCards": {"title": "Sur mon profil", "books": "Afficher mes livres", "booksHint": "Tes livres publiés sur une ligne sous ton profil, pour tous ceux qui le visitent.", "level": "Afficher mon niveau de streamer", "levelHint": "La carte de niveau avec ton XP, ta série et tes cartes à collectionner. Toi seul la vois.", "pet": "Afficher mon animal de stream", "petHint": "La carte de ton animal sous ton profil, visible par tous les visiteurs.", "hideFromProfile": "Masquer de mon profil", "hidden": "Masqué de ton profil. Remets-le dans Paramètres > Confidentialité.", "shown": "De retour sur ton profil"},
   "earnNft": {
     "howJackpotWin": "A gagné {{name}}",
     "howJackpotEntry": "A joué à {{name}}",
@@ -27808,6 +27809,7 @@
     "hoursLeft": "{{h}} h {{m}} min",
     "howReadersGet": "Comment les lecteurs y accèdent",
     "inDays": "dans {{n}} jours",
+    "addToLibrary": "Ajouter à la bibliothèque",
     "inLibrary": "Dans votre bibliothèque",
     "justNow": "à l'instant",
     "keepReading": "Continuer",

@@ -2601,6 +2601,9 @@ export default function NotificationsPage({ drawerOpen }: { drawerOpen?: boolean
       void queryClient.invalidateQueries({ queryKey: customNotificationKeys.all });
       if (deleted.size === selectedIds.length) {
         setSelection(null);
+        // Everything on screen went, and the next page slides up into its
+        // place: say so, or the delete reads as having missed some.
+        if (allShownSelected && hasNextPage) toast.info(t('notifications.olderLeft'));
       } else {
         setSelection(new Set(selectedIds.filter(id => !deleted.has(id))));
         toast.error(t('notifications.deleteSelectedError', { defaultValue: 'Some notifications could not be deleted. Try again.' }));
@@ -2709,6 +2712,7 @@ export default function NotificationsPage({ drawerOpen }: { drawerOpen?: boolean
           <ClearNotificationsControl
             key={pageWalletAddress}
             wallet={pageWalletAddress}
+            rows={allNotifications}
             disabled={markingAll || (!hasMoreUnfiltered && allNotifications.length === 0 && countableNotifications.length === 0 && totalUnread === 0)}
           />
         )}
@@ -2965,6 +2969,7 @@ export default function NotificationsPage({ drawerOpen }: { drawerOpen?: boolean
                 <ClearNotificationsControl
                   key={pageWalletAddress}
                   wallet={pageWalletAddress}
+                  rows={allNotifications}
                   disabled={false}
                   onCleared={() => setSelection(null)}
                   trigger={

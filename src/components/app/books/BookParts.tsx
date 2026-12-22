@@ -3,12 +3,13 @@
  * small avatars and time words. The same eight cover palettes are drawn by
  * the app (components/Books/BookCover.tsx) and the server's share cards.
  */
-import { useEffect, type CSSProperties, type ReactNode } from 'react';
+import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from '@/components/ui/drawer';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { useIsTabletOrMobile } from '@/hooks/use-viewport-query';
 import { cn } from '@/lib/utils';
+import { buildAvatarCdnFallbackUrl, buildAvatarUrl, deviceWidth } from '@/lib/media-url';
 import { BOOKS_COPY, type BooksCopyKey } from '@/lib/books-copy';
 import type { Book, BookPerson } from '@/lib/api/dehub/books';
 
@@ -157,8 +158,15 @@ export function ProgressBar({ value, className }: { value: number; className?: s
 export function PersonDot({ person, size = 18, className }: { person: BookPerson; size?: number; className?: string }) {
   const letter = (person.displayName || person.username || '?').replace(/^@/, '').charAt(0).toUpperCase();
   const hue = parseInt(person.address.slice(2, 8) || '0', 16) % 360;
-  return person.avatar ? (
-    <img src={person.avatar} alt="" className={cn('shrink-0 rounded-full object-cover', className)} style={{ width: size, height: size }} />
+  // The API answers a stored path ("avatars/0x….jpg"), not a link. A picture
+  // that will not load ends on the letter, never on an empty gap.
+  const [failed, setFailed] = useState<string[]>([]);
+  const src = person.avatar
+    ? [buildAvatarUrl(person.address, person.avatar, deviceWidth(size)), buildAvatarCdnFallbackUrl(person.address, person.avatar)]
+      .find((url): url is string => !!url && !failed.includes(url))
+    : undefined;
+  return src ? (
+    <img src={src} alt="" onError={() => setFailed((list) => [...list, src])} className={cn('shrink-0 rounded-full object-cover', className)} style={{ width: size, height: size }} />
   ) : (
     <span
       className={cn('flex shrink-0 items-center justify-center rounded-full text-[10px] font-bold text-white', className)}

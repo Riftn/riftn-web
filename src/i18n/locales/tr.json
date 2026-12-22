@@ -3631,6 +3631,7 @@
     "selectAllShown": "Gösterilenlerin tümünü seç",
     "deselectAll": "Tüm seçimleri kaldır",
     "deleteSelection": "Sil ({{selected}})",
+    "olderLeft": "Silindi. Hâlâ daha eski bildirimler var. Onları da silmek için seçin.",
     "deleteSelectedError": "Bazı bildirimler silinemedi. Tekrar deneyin.",
     "groupNew": "Yeni",
     "groupToday": "Bugün",
@@ -27342,7 +27343,7 @@
     "close": "Kapat"
   },
   "exploreTopics": {"humor": "Mizah", "life": "Hayat"},
-  "profileCards": {"title": "Profilimde", "level": "Yayıncı seviyemi göster", "levelHint": "XP, seri ve koleksiyon kartlarının olduğu seviye kartı. Sadece sen görürsün.", "pet": "Yayın evcil hayvanımı göster", "petHint": "Evcil hayvanının kartı profilinin altında, ziyaret eden herkese görünür.", "hideFromProfile": "Profilimden gizle", "hidden": "Profilinden gizlendi. Ayarlar > Gizlilik'ten geri getirebilirsin.", "shown": "Profiline geri eklendi"},
+  "profileCards": {"title": "Profilimde", "books": "Kitaplarımı göster", "booksHint": "Yayımladığın kitaplar profilinin altında bir sırada, ziyaret eden herkese görünür.", "level": "Yayıncı seviyemi göster", "levelHint": "XP, seri ve koleksiyon kartlarının olduğu seviye kartı. Sadece sen görürsün.", "pet": "Yayın evcil hayvanımı göster", "petHint": "Evcil hayvanının kartı profilinin altında, ziyaret eden herkese görünür.", "hideFromProfile": "Profilimden gizle", "hidden": "Profilinden gizlendi. Ayarlar > Gizlilik'ten geri getirebilirsin.", "shown": "Profiline geri eklendi"},
   "earnNft": {
     "howJackpotWin": "{{name}} kazandı",
     "howJackpotEntry": "{{name}} oynadı",
@@ -27811,6 +27812,7 @@
     "hoursLeft": "{{h}} sa {{m}} dk",
     "howReadersGet": "Okurlar nasıl ulaşır",
     "inDays": "{{n}} gün içinde",
+    "addToLibrary": "Kitaplığa ekle",
     "inLibrary": "Kitaplığında",
     "justNow": "az önce",
     "keepReading": "Devam et",
