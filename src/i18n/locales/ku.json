@@ -15681,11 +15681,19 @@
     "videoNoteSending": "Vîdyoya notê tê şandin...",
     "videoNoteFailedSend": "Nikarî notaya vîdyoyê bişîne",
     "shareGroups": "Kom",
+    "playOnce": {
+      "on": "Carekê lêxistin: vekirî",
+      "button": "Carekê lêxistin",
+      "voice": "Nota dengî",
+      "videoNote": "Nota vîdyoyê"
+    },
     "opened": {
       "photoA11y": "Wêne, vebû {{time}}",
       "videoA11y": "Vîdyo, vebû {{time}}",
       "seenAt": "Dîtin {{time}}",
       "replyCamera": "Bi kamerayê bersivê bide",
+      "quoteVoice": "Nota dengî · Vebû",
+      "quoteVideoNote": "Nota vîdyoyê · Vebû",
       "quotePhoto": "Wêne · Vebû",
       "quoteVideo": "Vîdyo · Vebû",
       "cameraTitle": "Bersivê bide vê wêneyê",

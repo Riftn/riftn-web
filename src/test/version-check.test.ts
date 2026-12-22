@@ -94,8 +94,14 @@ describe('update toast note', () => {
     expect(notify).toHaveBeenCalledWith({ id: 'new-build', note: '', url: '' });
   });
 
-  it('keeps a normal release title', () => {
-    expect(watcher.isReaderNote('Save videos from the server copy with a downloads tray (#5727)')).toBe(true);
-    expect(watcher.isReaderNote('Check Riftn web revision 10eb41cc')).toBe(false);
+  it('drops the label a published release carries', async () => {
+    fetchVersion.mockImplementationOnce(async () => ({
+      ok: true,
+      json: async () => ({ id: 'new-build', note: 'Publish Riftn web client updates through 2cd4f583a5 (#5884)', url: '' }),
+    }));
+    const notify = vi.fn();
+    stop = watcher.startVersionWatch(notify);
+    await flush();
+    expect(notify).toHaveBeenCalledWith({ id: 'new-build', note: '', url: '' });
   });
 });

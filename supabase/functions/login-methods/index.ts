@@ -20,8 +20,8 @@ import {
   jsonResponse,
   serviceClient,
 } from "../_shared/auth.ts";
-import { authDateIsFresh, decodeTgAuthResult, parseBotToken, verifyTelegramPayload } from "../telegram-auth/verify.ts";
-import { confirmedPhone, describeMethods, realEmail, signUpTelegramId, type TelegramLink } from "./methods.ts";
+import { authDateIsFresh, decodeTgAuthResult, parseBotToken, verifyTelegramPayload } from "../_shared/telegram-verify.ts";
+import { confirmedPhone, describeMethods, realEmail, signUpTelegramId, type TelegramLink } from "../_shared/login-methods.ts";
 
 // 200 with { error }, like the other sign-in functions: supabase-js only hands
 // the body to the client on 2xx.

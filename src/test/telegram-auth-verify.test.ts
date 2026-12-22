@@ -6,7 +6,7 @@ import {
   parseBotToken,
   signDataCheckString,
   verifyTelegramPayload,
-} from '../../supabase/functions/telegram-auth/verify';
+} from '../../supabase/functions/_shared/telegram-verify';
 import { sameOriginPath } from '../lib/safe-redirect';
 
 /** Shaped like a BotFather token; never issued, and only ever used here. */
