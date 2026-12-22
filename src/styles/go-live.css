@@ -31,22 +31,24 @@ html:not(#_):not(#_):not(#_):not(#_):not(#_) [data-golive-end-confirm]:hover { b
  * The composer's Go Live / Schedule button. The theme's glass button skin
  * painted over its red, so on dark it read as just another grey button and
  * on light the white words sat on a white pill (invisible).
+ * The light themes' solid-button rule is seven ids strong and turned it black,
+ * so this one is eight.
  */
-html:not(#_):not(#_):not(#_):not(#_):not(#_) [data-golive-cta] {
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-golive-cta] {
   background: rgb(220 38 38) !important;
   border-color: transparent !important;
   box-shadow: 0 6px 18px -6px rgb(220 38 38 / 0.6) !important;
   color: #fff !important;
 }
-html:not(#_):not(#_):not(#_):not(#_):not(#_) [data-golive-cta] :is(*, svg) { color: #fff !important; }
-html:not(#_):not(#_):not(#_):not(#_):not(#_) [data-golive-cta]:hover:not(:disabled) { background: rgb(239 68 68) !important; }
-html:not(#_):not(#_):not(#_):not(#_):not(#_) [data-golive-cta][data-scheduled] {
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-golive-cta] :is(*, svg) { color: #fff !important; }
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-golive-cta]:hover:not(:disabled) { background: rgb(239 68 68) !important; }
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-golive-cta][data-scheduled] {
   background: rgb(245 158 11) !important;
   box-shadow: 0 6px 18px -6px rgb(245 158 11 / 0.6) !important;
   color: #000 !important;
 }
-html:not(#_):not(#_):not(#_):not(#_):not(#_) [data-golive-cta][data-scheduled] :is(*, svg) { color: #000 !important; }
-html:not(#_):not(#_):not(#_):not(#_):not(#_) [data-golive-cta][data-scheduled]:hover:not(:disabled) { background: rgb(251 191 36) !important; }
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-golive-cta][data-scheduled] :is(*, svg) { color: #000 !important; }
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-golive-cta][data-scheduled]:hover:not(:disabled) { background: rgb(251 191 36) !important; }
 
 /*
  * Phone on-air: the whole screen is the picture, so every panel over it is

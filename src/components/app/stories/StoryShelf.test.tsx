@@ -1,6 +1,7 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { beforeAll, expect, it, vi } from 'vitest';
 import { expectedShelfSeat } from '@/lib/story-shelf-seat';
+import { ImmersiveDesktopContext } from '@/lib/feed-view-mode';
 import { StoryShelf } from './StoryShelf';
 import { useStoriesStore } from '@/store/storiesStore';
 import { setActivityBarHidden, setActivityItemsHidden } from '@/lib/activity-shelf-preferences';
@@ -102,6 +103,27 @@ it('keeps full pills up to twelve on desktop', () => {
   } finally {
     prefs.extra = 0;
     desktop = false;
+  }
+});
+
+it('keeps full pills up to 25 on Immersive desktop, and still six on phones', () => {
+  const tree = (key: string) => <ImmersiveDesktopContext.Provider key={key} value={{ mode: 'list', select: vi.fn(), post: false }}><StoryShelf /></ImmersiveDesktopContext.Provider>;
+  const busy = () => view.container.querySelector('[data-story-shelf]')?.hasAttribute('data-avatars-only');
+  desktop = true;
+  prefs.extra = 23;
+  const view = render(tree('25'));
+  try {
+    expect(busy()).toBe(false);
+    prefs.extra = 24;
+    view.rerender(tree('26'));
+    expect(busy()).toBe(true);
+    desktop = false;
+    prefs.extra = 5;
+    view.rerender(tree('phone'));
+    expect(busy()).toBe(true);
+  } finally {
+    desktop = false;
+    prefs.extra = 0;
   }
 });
 

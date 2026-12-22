@@ -100,7 +100,7 @@ html[data-theme="immersive"][data-system-tone="light"]:not([data-im-standalone])
     [data-media-nav="immersive"] a[data-nav-active] { color: var(--sl-ink) !important; }
     [data-media-nav="immersive"] [data-nav-create] {
       background: var(--sl-ink) !important;
-      color: white !important;
+      &, & svg { color: white !important; }
     }
     :is([data-im-guide], [data-im-directory]) :is(button, a),
     [data-im-title] h1, [data-im-section] > header h2, [data-im-empty] h2,

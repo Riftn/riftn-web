@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import { useCrossPostAccountCount } from './CrossPostPicker';
-import { Eye, Loader2, SpellCheck, MoveVertical, Palette, Paintbrush, ChevronLeft, Type, Hash, BarChart2, MonitorPlay, Cable, AlertTriangle, ScreenShare, GraduationCap, UserRound, Image as ImageIcon } from "lucide-react";
+import { Eye, Loader2, Save, SpellCheck, MoveVertical, Palette, Paintbrush, ChevronLeft, Type, Hash, BarChart2, MonitorPlay, Cable, AlertTriangle, ScreenShare, GraduationCap, UserRound, Image as ImageIcon } from "lucide-react";
 import BookOpen from "@/components/ui/cut-icons/docs";
 import Check from "@/components/ui/cut-icons/check";
 import More from "@/components/ui/cut-icons/more";
@@ -74,6 +74,10 @@ interface PostActionBarProps {
   onPost: () => void;
   /** Opens the post drawn by the real feed card. */
   onPreview?: () => void;
+  /** Live only: opens the drafts sheet from the tools row. */
+  onOpenDrafts?: () => void;
+  /** Live only: the letter count, shown beside the tools. */
+  charCounter?: React.ReactNode;
   canPost: boolean;
   isEnhancing: boolean;
   isPosting?: boolean;
@@ -140,6 +144,8 @@ export function PostActionBar({
   videoSuggest,
   onPost,
   onPreview,
+  onOpenDrafts,
+  charCounter,
   canPost,
   isEnhancing,
   isPosting,
@@ -394,6 +400,48 @@ export function PostActionBar({
     : hasImage ? _copy("copy.04136060b40f", { defaultValue: "Add image" }) : hasVideo ? _copy("copy.e9594fc595b1", { defaultValue: "Replace video" }) : _copy("copy.9f343703fd8d", { defaultValue: "Add image or video" });
   const showUploadBar = isPosting && (uploadProgress ?? 0) > 0;
 
+  const mainButton = (
+    <Button
+      // One button, one form. This used to branch to a second Go Live
+      // sheet that asked for the title, description and cover all over
+      // again — the composer already has them, and the mint provisions the
+      // stream, so going live is just posting a live post.
+      onClick={onPost}
+      data-golive-cta={isLive ? '' : undefined}
+      data-scheduled={isLive && isScheduled ? '' : undefined}
+      data-contrast-solid={isLive ? '' : undefined}
+      aria-label={isScheduled ? _copy("copy.f4830a1dae29", { defaultValue: "Schedule" }) : isLive ? _copy("copy.9e28dbaeb7ac", { defaultValue: "Go Live" }) : _copy("copy.a5554622c655", { defaultValue: "Post" })}
+      disabled={(!canPost && !isLive) || isPosting}
+      className={cn(
+        "rounded-xl font-semibold text-sm",
+        isLive ? "h-11 w-full disabled:opacity-80" : "h-9 px-3 sm:px-4 disabled:opacity-50",
+        isLive && !isScheduled
+          ? "bg-red-500 text-white hover:bg-red-600" 
+          : isScheduled
+            ? "bg-amber-500 text-black hover:bg-amber-400"
+            : "bg-white text-black hover:bg-zinc-200"
+      )}
+    >
+      {isLive ? (
+        // Live keeps its icon + words on every screen: while the stream is
+        // being set up the spinner takes the icon's place.
+        <span className="flex items-center gap-1.5">
+          {isPosting ? <Loader2 className="w-4 h-4 animate-spin" /> : isScheduled ? <Calendar className="w-4 h-4" /> : <Radio className="w-4 h-4" />}
+          <span>{isScheduled ? _copy("copy.f4830a1dae29", { defaultValue: "Schedule" }) : _copy("copy.9e28dbaeb7ac", { defaultValue: "Go Live" })}</span>
+        </span>
+      ) : isPosting ? (
+        <Loader2 className="w-4 h-4 animate-spin" />
+      ) : (
+        <>
+          <span className="hidden sm:inline">
+            {isScheduled ? _copy("copy.f4830a1dae29", { defaultValue: "Schedule" }) : _copy("copy.a5554622c655", { defaultValue: "Post" })}
+          </span>
+          {isScheduled ? <Calendar className="w-4 h-4 sm:hidden" /> : <Send className="w-4 h-4 sm:hidden" />}
+        </>
+      )}
+    </Button>
+  );
+
   return (
     <>
       {/* Two ways in, and they land on different steps. A provisioned stream
@@ -511,9 +559,9 @@ export function PostActionBar({
         </div>
       ) : null}
 
-    <div data-composer-action-bar className="flex shrink-0 items-center justify-between gap-1 border-t border-white/10 px-2 py-2 sm:gap-2 sm:px-4">
+    <div data-composer-action-bar className={cn("flex shrink-0 items-center justify-between gap-1 border-t border-white/10 px-2 py-2 sm:gap-2", isLive ? "flex-wrap" : "sm:px-4")}>
       {/* Keep Post in view even when attachments or a translated label leave less room for the tools. */}
-      <div data-vaul-no-drag className="flex min-w-0 items-center gap-0.5 overflow-x-auto overscroll-x-contain scrollbar-none [&>button]:shrink-0">
+      <div data-vaul-no-drag className="flex min-w-0 flex-1 items-center gap-0.5 overflow-x-auto overscroll-x-contain scrollbar-none [&>button]:shrink-0">
         <input ref={imageInputRef} type="file" accept="image/*" multiple onChange={onImageSelect} className="hidden" />
         <input ref={videoInputRef} type="file" accept="video/*" onChange={onVideoSelect} className="hidden" />
         <input ref={audioInputRef} type="file" accept="audio/mp3,audio/mpeg,audio/wav,audio/ogg,audio/m4a,audio/*" onChange={onAudioSelect} className="hidden" />
@@ -625,7 +673,7 @@ export function PostActionBar({
         
         {quoteMode ? (
           <button type="button" onClick={() => setLiveMode(isLive ? null : 'video')}
-            className={cn("p-2 hover:bg-white/10 rounded-xl transition-colors", isLive && "bg-white/20")}
+            className="p-2 hover:bg-white/10 rounded-xl transition-colors"
             aria-pressed={isLive} aria-label={_copy("copy.a9f690169703", { defaultValue: "Go live" })}>
             <Radio className="w-5 h-5 text-white" />
           </button>
@@ -639,10 +687,11 @@ export function PostActionBar({
                     setLiveMode(null);
                   }
                 }}
-                className={cn("p-2 hover:bg-white/10 rounded-xl transition-colors", isLive && "bg-white/20")}
+                className="p-2 hover:bg-white/10 rounded-xl transition-colors"
+                aria-pressed={isLive}
                 title={_copy("copy.a9f690169703", { defaultValue: "Go live" })}
               >
-                <Radio className={cn("w-5 h-5", isLive ? "text-white" : "text-white")} />
+                <Radio className="w-5 h-5 text-white" />
               </button>
             </PopoverTrigger>
             <PopoverContent data-modal-shield="" 
@@ -726,6 +775,18 @@ export function PostActionBar({
           onGifSelect={onInsertGif}
           triggerClassName="h-auto w-auto p-2 rounded-xl text-white backdrop-blur-none hover:bg-white/10 [&_svg]:size-5"
         />
+
+        {isLive && onOpenDrafts && (
+          <button
+            type="button"
+            aria-label={_copy('drafts.title')}
+            title={_copy('drafts.title')}
+            onClick={onOpenDrafts}
+            className="p-2 hover:bg-white/10 rounded-xl transition-colors"
+          >
+            <Save className="w-5 h-5 text-white" />
+          </button>
+        )}
 
         {(!isLive && (onTogglePoll || onToggleQuiz || onTagPeople || onToggleComic || onOpenPainting || onOpenFreeImages || onToggleContentWarning || extraTool)) && (
           <button
@@ -844,19 +905,20 @@ export function PostActionBar({
 
       <div className="flex shrink-0 items-center gap-1 sm:gap-2">
         {/* Enhance: Always use Drawer/Sheet on all devices */}
-        <Button
-          variant="outline"
-          size="sm"
+        {isLive && charCounter}
+        <button
+          type="button"
           aria-label={t("post.enhanceText")}
+          title={t("post.enhanceText")}
           aria-busy={isEnhancing}
           disabled={(!hasText && !videoSuggest) || isEnhancing}
           data-ai-menu
           onClick={() => setEnhanceSheetOpen(true)}
-          className="rounded-xl border-white/20 bg-white/5 text-white hover:bg-white/10 hover:text-white gap-1.5 text-xs px-3 h-8"
+          className="flex shrink-0 items-center gap-1.5 rounded-xl p-2 text-xs font-medium text-white transition-colors hover:bg-white/10 disabled:opacity-50"
         >
-          {isEnhancing ? <Loader2 className="w-3 h-3 animate-spin" /> : <Sparkles className="w-3 h-3" />}
-          <span className="hidden sm:inline">{isEnhancing ? _copy("copy.4a158b0341fe", { defaultValue: "Enhancing..." }) : 'AI'}</span>
-        </Button>
+          {isEnhancing ? <Loader2 className="w-5 h-5 animate-spin" /> : <Sparkles className="w-5 h-5" />}
+          {!isLive && <span className="hidden sm:inline">{isEnhancing ? _copy("copy.4a158b0341fe", { defaultValue: "Enhancing..." }) : 'AI'}</span>}
+        </button>
         
         <Drawer open={enhanceSheetOpen} onOpenChange={handleCloseEnhance}>
           <DrawerContent column glass className="border-t border-white/10 max-h-[90dvh]">
@@ -879,59 +941,21 @@ export function PostActionBar({
         </Drawer>
         
         {onPreview && !isLive && canPost && !isPosting && (
-          <Button
-            variant="outline"
-            size="sm"
+          <button
+            type="button"
             onClick={onPreview}
             aria-label={_copy("upload.preview.title", { defaultValue: "Preview" })}
-            className="rounded-xl border-white/20 bg-white/5 text-white hover:bg-white/10 hover:text-white gap-1.5 text-xs px-3 h-8"
+            className="flex shrink-0 items-center gap-1.5 rounded-xl p-2 text-xs font-medium text-white transition-colors hover:bg-white/10"
           >
-            <Eye className="w-3.5 h-3.5" />
+            <Eye className="w-5 h-5" />
             <span className="hidden sm:inline">{_copy("upload.preview.title", { defaultValue: "Preview" })}</span>
-          </Button>
+          </button>
         )}
 
-        <Button
-          // One button, one form. This used to branch to a second Go Live
-          // sheet that asked for the title, description and cover all over
-          // again — the composer already has them, and the mint provisions the
-          // stream, so going live is just posting a live post.
-          onClick={onPost}
-          data-golive-cta={isLive ? '' : undefined}
-          data-scheduled={isLive && isScheduled ? '' : undefined}
-          data-contrast-solid={isLive ? '' : undefined}
-          aria-label={isScheduled ? _copy("copy.f4830a1dae29", { defaultValue: "Schedule" }) : isLive ? _copy("copy.9e28dbaeb7ac", { defaultValue: "Go Live" }) : _copy("copy.a5554622c655", { defaultValue: "Post" })}
-          disabled={(!canPost && !isLive) || isPosting}
-          className={cn(
-            "rounded-xl px-3 h-8 sm:px-4 font-semibold disabled:opacity-50 text-sm",
-            isLive && "min-w-[6.5rem] disabled:opacity-80",
-            isLive && !isScheduled
-              ? "bg-red-500 text-white hover:bg-red-600" 
-              : isScheduled
-                ? "bg-amber-500 text-black hover:bg-amber-400"
-                : "bg-white text-black hover:bg-zinc-200"
-          )}
-        >
-          {isLive ? (
-            // Live keeps its icon + words on every screen and never changes
-            // width while the stream is being set up: the spinner takes the
-            // icon's place instead of collapsing the button.
-            <span className="flex items-center gap-1.5">
-              {isPosting ? <Loader2 className="w-4 h-4 animate-spin" /> : isScheduled ? <Calendar className="w-4 h-4" /> : <Radio className="w-4 h-4" />}
-              <span>{isScheduled ? _copy("copy.f4830a1dae29", { defaultValue: "Schedule" }) : _copy("copy.9e28dbaeb7ac", { defaultValue: "Go Live" })}</span>
-            </span>
-          ) : isPosting ? (
-            <Loader2 className="w-4 h-4 animate-spin" />
-          ) : (
-            <>
-              <span className="hidden sm:inline">
-                {isScheduled ? _copy("copy.f4830a1dae29", { defaultValue: "Schedule" }) : _copy("copy.a5554622c655", { defaultValue: "Post" })}
-              </span>
-              {isScheduled ? <Calendar className="w-4 h-4 sm:hidden" /> : <Send className="w-4 h-4 sm:hidden" />}
-            </>
-          )}
-        </Button>
+        {!isLive && mainButton}
       </div>
+      {/* Going live is the one thing this form is for, so it gets the full row. */}
+      {isLive && <div className="basis-full px-2 pt-1">{mainButton}</div>}
     </div>
     </>
   );
