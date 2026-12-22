@@ -12,7 +12,10 @@ export type Work = {
   startedAt: string;
   at: string;
 };
-export type Live = { asOf: string; apps: Record<App, { open: number; done: number }>; items: Work[] };
+/** The newest site version, and the newest update that has reached both iPhone and Android. */
+export type Release = { id: string; at?: string };
+export type Channel = 'site' | 'phones';
+export type Live = { asOf: string; releases?: Partial<Record<Channel, Release>>; apps: Record<App, { open: number; done: number }>; items: Work[] };
 export type Step = 'building' | 'review' | 'testing' | 'passed' | 'fixing' | 'merged' | 'live';
 
 /** The apps each desk looks after; Echo and Atlas see everything. */
@@ -34,6 +37,16 @@ export const covering = (items: Work[], chosen: readonly App[]) => items.filter(
 
 export const newest = (items: Work[]) =>
   items.reduce<Work | undefined>((best, work) => !best || Date.parse(work.at) > Date.parse(best.at) ? work : best, undefined);
+
+/** What went live since the last look. On the first look, only something from the last ten minutes counts. */
+export function landed(live: Live, seen: Set<string>, first: boolean): Channel[] {
+  return (['site', 'phones'] as const).filter(channel => {
+    const release = live.releases?.[channel];
+    if (!release || seen.has(channel + release.id)) return false;
+    seen.add(channel + release.id);
+    return first ? !!release.at && Date.parse(live.asOf) - Date.parse(release.at) < 10 * 60000 : [...seen].filter(id => id.startsWith(channel)).length > 1;
+  });
+}
 
 /** Measured against the feed's own clock, so a phone set wrong still reads right. */
 export function ago(at: string, now: string, language: string) {

@@ -9,7 +9,7 @@ import { useActivity } from '../useActivity';
 import { desks } from './floor';
 import { enter, type Screen } from './scene';
 import { briefing, type Evidence } from './briefing';
-import { ago, apps, beats, covering, isOpen, newest, step, tint, useLiveWork, type App, type Work } from './live';
+import { ago, apps, beats, covering, isOpen, landed, newest, step, tint, useLiveWork, type App, type Work } from './live';
 import { useDeskSpeech } from './useDeskSpeech';
 import './office.css';
 
@@ -30,6 +30,7 @@ export default function Office({lists,errors,close,draft,open,embedded}: Props) 
   const [near,setNear] = useState(0);
   const [section,setSection] = useState(-1);
   const [picked,setPicked] = useState('');
+  const [news,setNews] = useState('');
   const [desk,select] = useState(-1);
   const speech = useDeskSpeech(desk, i18n.resolvedLanguage || i18n.language || 'en');
   const [answer, setAnswer] = useState<{ lines: Evidence[]; text: string } | null>(null);
@@ -84,15 +85,15 @@ export default function Office({lists,errors,close,draft,open,embedded}: Props) 
   const totals=apps.map(app=>({app,open:live.data?.apps[app]?.open ?? 0,done:live.data?.apps[app]?.done ?? 0}));
   const openTotal=totals.reduce((sum,entry)=>sum+entry.open,0);
   const latest=newest(work);
-  // The team celebrates when something merges or goes live while you watch.
-  const finished=work.filter(item=>!isOpen(item)).map(item=>item.id+item.stage).join();
+  // The team dances when a new site version or phone update goes live, and only then.
   const seen=useRef<Set<string> | null>(null);
   useEffect(()=>{
     if(!live.data)return;
-    const all=finished.split(',').filter(Boolean);
-    if(seen.current && all.some(entry=>!seen.current!.has(entry)))game.current?.cheer();
-    seen.current=new Set(all);
-  },[finished,live.data]);
+    const first=!seen.current, news=landed(live.data,seen.current ??= new Set(),first).map(channel=>
+      channel==='site'?t('hq.siteLive','New site version live'):t('hq.phonesLive','New app update live on all phones'));
+    for(const line of news)game.current?.announce(line);
+    if(news.length)setNews(news.join('. '));
+  },[live.data,t]);
   const progress=t('hq.inProgress','In progress'), today=t('hq.today','Done in 24 hours');
   const code=work.length?work.map(item=>appNames[item.app]+' · '+steps[step(item)]+' · '+label(item)):[idle];
   const overview=[...(live.data?totals.map(({app,open,done})=>appNames[app]+' · '+progress+' '+formatCount(open)+' · '+today+' '+formatCount(done)):[idle]),
@@ -198,6 +199,7 @@ export default function Office({lists,errors,close,draft,open,embedded}: Props) 
   return createPortal(<dialog ref={modal} className="night-hq" aria-label="Riftn HQ"
     onCancel={e=>{e.preventDefault();if(desk>=0)select(-1);else close();}}>
     <div className="hq-world" ref={host}/>
+    <p className="sr-only" role="status">{news}</p>
     <header><strong><i aria-hidden="true"/>Riftn HQ</strong><button onClick={close}>{t('hq.leave','Exit HQ')} ×</button></header>
     {desk<0 && <>
       <nav aria-label={t('hq.travel','Visit a desk')}>{desks.map((d,i)=>

@@ -6,6 +6,7 @@ import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import { desks, nearby, walkable, route } from './floor';
 import { fitOut } from './atrium';
+import { airBanner } from './banner';
 import { at, confetti, ease, surface } from './kit';
 import { dances, person, type Move } from './people';
 import { glass, workWall, type Section } from './wall';
@@ -29,6 +30,7 @@ const front={x:0,z:-6.3};
 
 export function enter(host: HTMLElement, {proximity,inspect,...report}: Report) {
   const compact = matchMedia('(pointer:coarse)').matches || innerWidth<780;
+  // Less motion keeps your own view steady. The team still moves, or the room would look broken.
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const renderer = new T.WebGLRenderer({antialias:false,powerPreference:'high-performance'});
   const canvas = renderer.domElement;
@@ -97,7 +99,7 @@ export function enter(host: HTMLElement, {proximity,inspect,...report}: Report) 
   });
   const {gloss,orbit,behind}=fitOut(scene,sky,compact);
   const wall=workWall(scene,behind,compact);
-  const paper=confetti(scene);
+  const paper=confetti(scene), banner=airBanner(scene);
   const people=desks.map(({x,z},i)=>{
     const s=Math.sign(x), actor=person({...looks[i],shoe:'#e8eefb',glow:x<0?'#c096ff':'#83efff'},i*1.7);
     const post=at(x-s*.56,0,z-.609);
@@ -105,7 +107,7 @@ export function enter(host: HTMLElement, {proximity,inspect,...report}: Report) 
     scene.add(actor.root);
     // Round the back of the desk and into the aisle.
     const free=s*Math.min(1,Math.abs(x)-1.72), way=[at(post.x,0,z-1.32),at(free,0,z-1.32),at(free,0,z-.4)];
-    return {...actor,s,post,way,busy:false,state:'desk' as 'desk'|'out'|'party'|'home',leg:0,until:0,jam:0,again:5+i*3.7,move:dances[i],from:at()};
+    return {...actor,s,post,way,busy:false,state:'desk' as 'desk'|'out'|'party'|'home',leg:0,until:0,move:dances[i]};
   });
   const displays=desks.map(({x,z})=>{
     const display=surface(896,448);
@@ -145,16 +147,14 @@ export function enter(host: HTMLElement, {proximity,inspect,...report}: Report) 
   let focus=-1,remembered=false;
   const before=new T.Vector3(), rotation=new T.Euler();
   const cheer=()=>{
-    if(!still){
-      const ahead=at(0,0,-2.6).applyEuler(new T.Euler(0,camera.rotation.y,0)).add(camera.position);
-      paper.throwAt(ahead.setY(1.9),130,3.4);
-    }
+    const ahead=at(0,0,-2.6).applyEuler(new T.Euler(0,camera.rotation.y,0)).add(camera.position);
+    paper.throwAt(ahead.setY(1.9),130,3.4);
     // Everyone leaves the desk for the aisle, each with a dance of their own.
     const shuffle=Math.floor(Math.random()*dances.length);
     people.forEach((actor,i)=>{
       actor.move=dances[(shuffle+i)%dances.length];actor.until=clock+11+i*.4;
-      if(still||focus===i||actor.state==='out'||actor.state==='party')return;
-      if(actor.state==='desk'){actor.leg=0;actor.jam=0;}
+      if(focus===i||actor.state==='out'||actor.state==='party')return;
+      if(actor.state==='desk')actor.leg=0;
       actor.state='out';
     });
   };
@@ -289,11 +289,11 @@ export function enter(host: HTMLElement, {proximity,inspect,...report}: Report) 
       const next=nearby(p.x,p.z);
       if(last!==next){last=next;proximity(next);if(next>=0)hello[next]=1.5;}
     }
-    if(!still)orbit.rotation.y=time*.00018;
+    orbit.rotation.y=time*.00018;
     const active=focus>=0?focus:last;
     const current=desks[active];
     if(current && compact)lamps[0].light(current);
-    clock+=still?0:dt;
+    clock+=dt;
     people.forEach((actor,i)=>{
       const {root,s,post,way,act}=actor, here=root.position;
       hello[i]=Math.max(0,hello[i]-dt);
@@ -314,15 +314,11 @@ export function enter(host: HTMLElement, {proximity,inspect,...report}: Report) 
         heading=Math.atan2(p.x-here.x,p.z-here.z);
         if(clock>actor.until || focus===i)actor.state='home';
       }else{
-        // A quick jam at the desk now and then, more often with nothing to work on.
-        if(!still && !watched && clock>actor.again){actor.jam=clock+6;actor.again=clock+(actor.busy?26:13)+i;actor.move=dances[Math.floor(Math.random()*dances.length)];}
-        if(watched)actor.jam=Math.min(actor.jam,clock+.2);
-        if(clock<actor.jam)move=actor.move;
-        here.lerp(at(post.x,0,post.z-(move?.5:0)),still?1:ease(5,dt));
+        here.lerp(post,ease(5,dt));
       }
       const turn=heading-root.rotation.y;
-      root.rotation.y+=Math.atan2(Math.sin(turn),Math.cos(turn))*(still?1:ease(8,dt));
-      act({time:clock,dt,move,typing:actor.busy,groove:still?0:watched?.7:1,wave:!still && hello[i]>0 && !move,turn:s*.5,
+      root.rotation.y+=Math.atan2(Math.sin(turn),Math.cos(turn))*ease(8,dt);
+      act({time:clock,dt,move,typing:actor.busy,groove:watched?.7:1,wave:hello[i]>0 && !move,turn:s*.5,
         // Back to the keys while you watch, with a look up now and then.
         see:hello[i]>0||(watched && Math.sin(clock*.55+i)>.25)?root.worldToLocal(p.clone()):undefined});
     });
@@ -333,7 +329,7 @@ export function enter(host: HTMLElement, {proximity,inspect,...report}: Report) 
       glow.position.x=Math.sin(clock*1.1+i*Math.PI)*1.3;
     });
     wall.step(dt,clock,!atWall && !still && !holding);
-    paper.step(dt);
+    paper.step(dt);banner.step(dt,clock,camera,near);
     // Phones refresh shadows every other picture.
     odd=!odd;renderer.shadowMap.autoUpdate=!compact||odd;
     wall.render(renderer,camera);
@@ -342,6 +338,8 @@ export function enter(host: HTMLElement, {proximity,inspect,...report}: Report) 
   renderer.setAnimationLoop(frame);
   return {
     analog,cheer,
+    /** Something went live: a banner in the air, and everyone dances. */
+    announce(text:string){banner.say(text);cheer();},
     wall:toWall,leaveWall,
     slide(amount:number){wall.nudge(amount);report.wall(wall.section());},
     pause(value:boolean,index=-1){

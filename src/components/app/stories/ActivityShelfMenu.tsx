@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { Eye, EyeOff, Maximize2, MessageCircle, Minimize2, Play } from 'lucide-react';
+import { Eye, EyeOff, Maximize2, MessageCircle, Minimize2, Play, Tag } from 'lucide-react';
 import Plus from '@/components/ui/cut-icons/add';
 import { toast } from 'sonner';
 import { MessageMenu, type MessageMenuAction } from '@/components/app/chat/MessageMenu';
@@ -9,7 +9,7 @@ import Mic from '@/components/ui/cut-icons/mic';
 import { useAuth } from '@/contexts/AuthContext';
 import { useBlockAuthor } from '@/hooks/use-block-author';
 import { useMuteAuthor } from '@/hooks/use-mute-author';
-import { setActivityBarHidden, setActivityItemsHidden, setActivityView, useActivityShelfPreferences } from '@/lib/activity-shelf-preferences';
+import { setActivityBarHidden, setActivityItemsHidden, setActivityTagsHidden, setActivityView, useActivityShelfPreferences } from '@/lib/activity-shelf-preferences';
 
 export type ActivityTarget = {
   kind: 'story' | 'stage' | 'stream' | 'status' | 'activity';
@@ -34,7 +34,7 @@ export function ActivityShelfMenu({ request, onClose, bar = 'activity', compact 
   onModerated?: () => void;
 }) {
   const { t } = useTranslation();
-  const { statusesHidden } = useActivityShelfPreferences();
+  const { statusesHidden, tagsHidden } = useActivityShelfPreferences();
   const restoring = bar === 'status' && statusesHidden;
   const { isAuthenticated, walletAddress, openLoginModal } = useAuth();
   const { blockAuthor } = useBlockAuthor();
@@ -53,6 +53,13 @@ export function ActivityShelfMenu({ request, onClose, bar = 'activity', compact 
     label: compact ? t('stories.activity.expand', 'Expand activity info') : t('stories.activity.compact', 'Compact activity bar'),
     icon: compact ? <Maximize2 /> : <Minimize2 />,
     onSelect: () => setActivityView(compact ? 'full' : 'faces'),
+  });
+  // Only faces wear their tag on the picture; full pills say it in words.
+  if (bar === 'activity' && compact) actions.push({
+    key: 'tags',
+    label: tagsHidden ? t('stories.activity.showTags', 'Show tags') : t('stories.activity.hideTags', 'Hide tags'),
+    icon: <Tag />,
+    onSelect: () => setActivityTagsHidden(!tagsHidden),
   });
 
   if (target) {

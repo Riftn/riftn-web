@@ -71,6 +71,67 @@ html[data-theme='system']:not([data-system-tone='light']):not(#_):not(#_):not(#_
   & [data-msg-cards-tab][aria-selected='true']::after,
   & [data-profile-tab-beam] { box-shadow: none !important; }
 
+  /* Filter words: the market pages, Stores, Ads, Books and Files. */
+  & :is([role='group'], [role='tablist'], div):has(> :is([data-market-chip], [data-book-chip])),
+  & :is([data-files-filters], [data-market-pulse] > [role='tablist']) { gap: 20px; }
+  & :is([data-market-chip], [data-book-chip], [data-files-filters] > button, [data-market-pulse] > [role='tablist'] > button) {
+    position: relative;
+    padding-inline: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    color: var(--lo-mute) !important;
+    font-size: 14px;
+  }
+  & :is([data-market-chip][aria-pressed='true'], [data-book-chip][aria-pressed='true'], [data-files-filters] > button[data-selected='true'], [data-market-pulse] > [role='tablist'] > button[aria-selected='true']) { color: #fff !important; }
+  & :is([data-market-chip][aria-pressed='true'], [data-book-chip][aria-pressed='true'], [data-files-filters] > button[data-selected='true'], [data-market-pulse] > [role='tablist'] > button[aria-selected='true'])::before {
+    content: '';
+    position: absolute;
+    inset: auto 0 0;
+    height: 2px;
+    border-radius: 2px;
+    background: #fff;
+  }
+
+  /* Files on desktop: the chosen folder starts where the others do. */
+  & [data-main-panel] aside > nav.flex-col > button { padding-inline: 0; }
+
+  /* ── Stores, Ads, Careers ────────────────────────────────────────────── */
+  & .show-title { font-size: 24px; letter-spacing: -0.02em; }
+  & .show-words > [data-kit-button] { padding-inline: 0; }
+  & .show-page .careers-note[data-kit-section] { padding-bottom: 14px !important; }
+  @media (min-width: 1024px) {
+    & .show-title { font-size: 30px; line-height: 38px; }
+  }
+
+  & .show-hero { background: #000; }
+
+  /* An NFT card is its picture with the words under it, on one edge. */
+  & [data-main-panel] [data-nft-card] > .p-2\.5 { padding-inline: 0; }
+
+  /* Explore: open sections, and people as a cover with words under it. */
+  & [data-main-panel] section[data-explore-list-section].bg-zinc-900 { padding-inline: 0; border-radius: 0; background: transparent; }
+  & [data-follow-surface^='explore'] [data-follow-card] { --fc-pad: 0px; border-radius: 0; background: transparent !important; box-shadow: none !important; }
+  & [data-follow-surface^='explore'] [data-follow-card] [data-fc-cover] { border-radius: 12px; }
+  & [data-follow-surface^='explore'] [data-follow-card] [data-fc-avatar] { margin-inline-start: 12px; }
+  & [data-follow-surface^='explore'] [data-fc-follow] { padding-inline: 0; border: 0; background: transparent !important; box-shadow: none !important; backdrop-filter: none; text-shadow: none; }
+  & [data-main-panel] [data-fade-edges]:not(:where([data-cached-page='home'], [data-home-tabs]) *) > [data-no-swipe]:has(> button[aria-pressed]) { gap: 22px; }
+  &:not(#_) [data-main-panel] [data-fade-edges]:not(:where([data-cached-page='home'], [data-home-tabs]) *) > [data-no-swipe] > button[aria-pressed] { position: relative; padding-inline: 0 !important; border: 0 !important; color: var(--lo-mute); }
+  &:not(#_) [data-main-panel] [data-fade-edges]:not(:where([data-cached-page='home'], [data-home-tabs]) *) > [data-no-swipe] > button[aria-pressed='true'] { color: #fff; }
+  & [data-main-panel] [data-fade-edges]:not(:where([data-cached-page='home'], [data-home-tabs]) *) > [data-no-swipe] > button[aria-pressed='true']::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0;
+    height: 2px;
+    border-radius: 2px;
+    background: #fff;
+  }
+  & [data-main-panel] [data-discovery-surface]:not(:where([data-cached-page='home']) *) [data-tab-btn].text-zinc-500 { color: var(--lo-mute) !important; }
+
+  /* The shapes a page shows while it loads: no boxes there either. */
+  & .page-bones > i:is(.p, .s) { background: transparent; box-shadow: none; }
+
   /* ── Buttons: words, not blocks ──────────────────────────────────────── */
   & [data-kit-button] {
     padding-inline: 4px;
@@ -179,7 +240,7 @@ html[data-theme='system']:not([data-system-tone='light']):not(#_):not(#_):not(#_
     box-shadow: none !important;
   }
   & [data-main-panel] [data-book-chip]:not([data-active='true']) { color: var(--lo-mute) !important; }
-  & [data-main-panel] div:has(> [data-book-chip]) { gap: 20px; }
+  & [data-main-panel] div:has(> [data-book-chip]) { gap: 20px; margin-inline: 0; }
   & [data-main-panel] span.rounded-md:is([class*='bg-white/5'], [class*='bg-white/10']):not(:where([data-feed-item], [data-cached-page='home'], [data-home-tabs], [data-profile-header], [data-side-panel]:not([data-discovery-surface]), [role='dialog'], [data-vaul-drawer], [data-on-media], [data-keep-bento]) *):not([data-on-media], [data-feed-item], [data-home-tabs], [data-keep-bento]) { padding-inline: 0; background: transparent; }
 
   /* Notifications tabs: icons, with a line under the open one. */

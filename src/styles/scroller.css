@@ -469,6 +469,12 @@ html[data-theme="scroller"] [data-scroller-stack]:has([data-shorts-seek-slot]:no
 html[data-theme="scroller"] [data-scroller-home] [data-shorts-player] { -webkit-touch-callout: none; }
 html[data-theme="scroller"] [data-scroller-home] [data-shorts-player] img { -webkit-user-drag: none; }
 html[data-theme="scroller"] [data-scroller-dock] :is([data-reel-text] > div.relative, [data-reel-article]) { padding-right: 72px; }
+/* Words start under the feed tabs, never behind them. */
+@media (max-width: 767px) {
+  html[data-theme="scroller"] [data-scroller-dock] :is([data-reel-text] > div.relative, [data-reel-article]) { padding-top: calc(112px + env(safe-area-inset-top)); }
+  /* No caption or button row under a text post here, only its author. */
+  html[data-theme="scroller"] [data-scroller-dock] [data-reel-text] > div.relative { padding-bottom: 88px; }
+}
 html[data-theme="scroller"] [data-scroller-dock] [data-shorts-layout] {
   padding-bottom: calc(60px + env(safe-area-inset-bottom));
 }
