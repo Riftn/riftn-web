@@ -26,6 +26,10 @@ const PLATFORMS = [...ZERNIO_PLATFORMS, 'farcaster'] as const;
 // confirmation does not strand a transfer that already left the wallet.
 const PRICE_SLACK = 0.95;
 
+/** In-app tokens have one fixed price: 1,000 to the dollar. */
+const TOKEN_USD = 0.001;
+const tokensFor = (usd: number) => Math.ceil(Math.round((usd / TOKEN_USD) * 1e6) / 1e6);
+
 type Admin = ReturnType<typeof serviceClient>;
 
 interface Skip { accountId: string; platform: string; reason: string }
@@ -158,13 +162,14 @@ Deno.serve(async (req) => {
     if (action === 'quote') {
       const credits = Math.floor(Number(body.credits ?? body.posts));
       if (!Number.isFinite(credits) || credits < 1 || credits > MAX_TOPUP_CREDITS) return jsonResponse({ error: 'Invalid number of credits' }, 400);
-      const price = await getDhbPriceUsd();
-      if (!price) return jsonResponse({ error: 'Token price unavailable, try again shortly' }, 503);
+      const price = (await getDhbPriceUsd()) ?? TOKEN_USD;
       const usd = bundlePriceUsd(credits);
       return jsonResponse({
         credits,
         usd,
         discount: bundleDiscount(credits),
+        // What it costs from the in-app balance. Its presence tells clients they can pay that way.
+        tokens: tokensFor(usd),
         dhb: Math.ceil(usd / price),
         dhbPriceUsd: price,
         treasury: DHB_TREASURY,
@@ -175,12 +180,13 @@ Deno.serve(async (req) => {
       const credits = Math.floor(Number(body.credits ?? body.posts));
       const txHash = String(body.txHash ?? '');
       if (!Number.isFinite(credits) || credits < 1 || credits > MAX_TOPUP_CREDITS) return jsonResponse({ error: 'Invalid number of credits' }, 400);
-      const price = await getDhbPriceUsd();
-      if (!price) return jsonResponse({ error: 'Token price unavailable, try again shortly' }, 503);
+      const market = await getDhbPriceUsd();
       const usd = bundlePriceUsd(credits);
-      const minimumDhb = Math.floor((usd / price) * PRICE_SLACK);
-      const payment = await claimDhbPayment(txHash, wallet, minimumDhb, 'social', admin);
+      // With no market price only an in-app payment can be checked, and that one never needs it.
+      const minimumDhb = market ? Math.floor((usd / market) * PRICE_SLACK) : Infinity;
+      const payment = await claimDhbPayment(txHash, wallet, minimumDhb, 'social', admin, tokensFor(usd));
       if (!payment.ok) return jsonResponse({ error: payment.reason }, 402);
+      const price = payment.chain === 'App' ? TOKEN_USD : market!;
 
       const { data: balance, error } = await admin.rpc('social_credit_add', {
         p_wallet: wallet, p_tx_hash: payment.hash, p_chain: payment.chain, p_dhb: payment.dhb,

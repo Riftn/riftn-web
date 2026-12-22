@@ -33,6 +33,7 @@ import Mic from "@/components/ui/cut-icons/mic";
 
 import { Button } from '@/components/ui/button';
 import { toast } from 'sonner';
+import { toastTokensShort } from '@/lib/riftn-pay';
 import { cn } from '@/lib/utils';
 import {
   enableStageVoice,
@@ -136,6 +137,7 @@ export function StageVoiceSetup({ wallet, displayName, onReady, onCancel }: Stag
       });
       onReady();
     } catch (err) {
+      if (toastTokensShort(err)) return;
       const error = err as VoiceCloneError;
       if (error.paid) {
         // The transfer is on chain. Telling them to try again here would take

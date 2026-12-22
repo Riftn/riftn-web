@@ -84,6 +84,7 @@ export default function PayWithCoinSheet({
   onOpenChange,
   costDhb,
   walletDhb,
+  topUp = false,
   onFunded,
   preview,
   title,
@@ -107,6 +108,8 @@ export default function PayWithCoinSheet({
   onOpenChange: (open: boolean) => void;
   costDhb: number;
   walletDhb?: number;
+  /** Adding to the balance rather than covering a job: charge the whole amount, whatever is already there. */
+  topUp?: boolean;
   onFunded: () => void;
 }) {
   const { t } = useTranslation();
@@ -135,7 +138,7 @@ export default function PayWithCoinSheet({
 
   // What the coin has to cover: the job's dollar price less what the Studio
   // balance already holds, never under a cent.
-  const usdNeeded = Math.max(0.01, costDhb * USD_PER_DHB - (credits?.usd || 0));
+  const usdNeeded = Math.max(0.01, costDhb * USD_PER_DHB - (topUp ? 0 : credits?.usd || 0));
   const enough = (coin: TopUpCoin) => {
     const held = balances[coinKey(coin)];
     return held != null && held >= Number(coinAmountFor(coin, usdNeeded));

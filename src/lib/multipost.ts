@@ -18,7 +18,7 @@ export const PLATFORM_NAMES: Record<string, string> = {
 
 export interface SocialAccount { id: string; platform: string; username: string; pending?: boolean; approvalUrl?: string }
 export interface MultipostStatus { credits: number; accounts: SocialAccount[]; hasPaidAccess?: boolean }
-export interface CreditQuote { credits: number; usd: number; discount: number; dhb: number; treasury: string }
+export interface CreditQuote { credits: number; usd: number; discount: number; dhb: number; treasury: string; /** Price from the Tokens balance; missing until the server takes it. */ tokens?: number }
 
 export class MultipostError extends Error {
   constructor(message: string, public status?: number, public data?: Record<string, unknown>) { super(message); }
@@ -50,19 +50,19 @@ export async function startConnect(platform: string, redirectUrl: string): Promi
   return authUrl ?? null;
 }
 
-/** Pay DHB for `credits` and have them credited. Returns the new balance. */
+/** Pay for `credits` from the Tokens balance and have them credited. Returns the new number of credits. */
 export async function buyCredits(credits: number, wallet: string | null): Promise<number> {
   const quote = await quoteCredits(credits);
-  const { payDhb } = await import('@/lib/dhb-payment');
-  const payment = await payDhb(quote.dhb, quote.treasury, {
-    context: i18n.t('multiPost.payContext'),
-    expectedSigner: wallet,
+  if (!wallet) throw new Error(i18n.t('multiPost.signIn'));
+  const { payRiftn } = await import('@/lib/riftn-pay');
+  const payment = await payRiftn({
+    wallet, purpose: 'social', item: String(credits), amount: quote.tokens ?? quote.dhb, ready: quote.tokens !== undefined,
   });
-  // The indexer can trail the receipt by a few seconds.
   let lastError: unknown;
   for (let attempt = 0; attempt < 5; attempt++) {
     try {
       const res = await call<{ credits: number }>({ action: 'topup', credits, txHash: payment.txHash });
+      payment.done();
       return res.credits;
     } catch (err) {
       lastError = err;
@@ -154,6 +154,8 @@ export async function crossPost(input: CrossPostInput): Promise<void> {
       );
     }
   } catch (err) {
+    const { toastTokensShort } = await import('@/lib/riftn-pay');
+    if (toastTokensShort(err, toastId)) return;
     toast.error(i18n.t('multiPost.failedToast', { error: err instanceof Error ? err.message : String(err) }), { id: toastId });
   }
 }

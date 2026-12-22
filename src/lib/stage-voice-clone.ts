@@ -26,15 +26,11 @@
  *     books; the retry spends it instead of asking for more.
  *   * Turning it off and on again, forever, is free.
  *
- * `dhb-payment` is imported dynamically, never at the top. This module is
- * reached from AudioSpacesModalBody, which AppLayout pulls in statically — a
- * top-level import drags aa-utils, wagmi and RainbowKit into the entry chunk
- * and `scripts/check-entry-bundle.mjs` fails the build. Same reason
- * `use-stage-dubbing` and `use-ppv-payment` reach for it behind an await.
+ * Payment code is imported dynamically: this module is reached from
+ * AudioSpacesModalBody, which AppLayout pulls in statically.
  */
 
 import { supabase } from '@/integrations/supabase/client';
-import i18n from '@/i18n';
 import { ensureFreshToken } from '@/lib/api/dehub/core';
 import { translateCopy as _translateCopy } from '@/i18n/copy';
 
@@ -43,6 +39,8 @@ const FUNCTION = 'stage-voice-clone';
 export interface VoiceCloneStatus {
   priceDhb: number;
   treasury: string;
+  /** The server takes a payment from the Tokens balance. */
+  tokensReady?: boolean;
   /** Has a voice already — so no recording step, whatever is owed. */
   owned: boolean;
   /** Has paid before. Switching on and off is free from here on. */
@@ -197,13 +195,11 @@ export async function purchaseStageVoice(
     return submit(wallet, file, name, null);
   }
 
-  const { payDhb } = await import('@/lib/dhb-payment');
-  const { txHash } = await payDhb(status.priceDhb, status.treasury, {
-    context: 'Stage voice',
-    expectedSigner: wallet,
-    shortfallMessage: (amount, held) =>
-      i18n.t('tokenPayments.notEnoughForVoiceClone', { amount: amount.toLocaleString(), held: held.toLocaleString() }),
+  const { payRiftn } = await import('@/lib/riftn-pay');
+  const payment = await payRiftn({
+    wallet, purpose: 'voice-clone', item: 'voice', amount: status.priceDhb, ready: status.tokensReady === true,
   });
-
-  return submit(wallet, file, name, txHash);
+  const voice = await submit(wallet, file, name, payment.txHash);
+  payment.done();
+  return voice;
 }
