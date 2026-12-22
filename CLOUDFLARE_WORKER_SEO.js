@@ -9020,7 +9020,7 @@ async function handleRequest(request, env, ctx) {
     const { handleProfileShareImage } = await import('./server/post-share-image.js');
     return handleProfileShareImage(request, env, ctx, profileCard[1], fetchAccountInfo);
   }
-  const yearCard = pathname.match(/^\/_og\/year\/v[12]\/([A-Za-z0-9_][A-Za-z0-9_.-]{0,63})\/(2026)\.png$/);
+  const yearCard = pathname.match(/^\/_og\/year\/v[123]\/([A-Za-z0-9_][A-Za-z0-9_.-]{0,63})\/(2026)\.png$/);
   if (yearCard) {
     const { handleYearShareImage } = await import('./server/year-share-image.js');
     return handleYearShareImage(request, env, ctx, yearCard[1], yearCard[2], fetchAccountInfo, fetchShareBadgePrice);

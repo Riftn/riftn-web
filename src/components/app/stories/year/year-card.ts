@@ -4,8 +4,8 @@ import wordmark from '@/assets/riftn-wordmark-white.png';
 import { formatCount } from '@/lib/format-count';
 import { badgeImage } from '@/lib/staking-badges';
 import type { YearSlide, YearStat } from './year';
-import { artStill, CUT_ART, PAGE_ART } from './year-art';
-import { DIAL_HOURS, dialRays } from './year-shapes';
+import { WORLDS } from './year-scenes';
+import { markBox, markDial, markPicture, markWord, MONO, monoReady, YearWorld, type Box, type Marks } from './year-world';
 import { hourName, spent, yearLabels, yearWords, type YearVoice } from './year-words';
 
 const W = 1080;
@@ -61,66 +61,76 @@ function fit(ctx: CanvasRenderingContext2D, text: string, width: number): string
   return chars.join('').trimEnd() + '…';
 }
 
-/** Letters pulled together, where the browser can. */
-const tight = (ctx: CanvasRenderingContext2D, by: string) => { if ('letterSpacing' in ctx) ctx.letterSpacing = by; };
+/** Big digits keep the round face; everything read as text is set in the mono one. */
+const DIGITS = 'Manrope, system-ui, sans-serif';
+const fonts = () => Promise.all([monoReady(), document.fonts?.load(`800 40px ${DIGITS}`).catch(() => null)]);
 
-/** Text as a window onto a picture, as large as `most` and no wider than `width`. */
-function cutOut(ctx: CanvasRenderingContext2D, art: ImageBitmap | null, text: string, weight: number, most: number, x: number, y: number, width: number) {
-  const layer = document.createElement('canvas');
-  layer.width = W;
-  layer.height = H;
-  const c = layer.getContext('2d')!;
-  if (art) {
-    const tall = (art.height / art.width) * W;
-    c.drawImage(art, 0, (H - tall) / 2, W, tall);
-    // Laid over itself: brighter, with no filter for Safari to lack.
-    c.globalCompositeOperation = 'lighter';
-    c.globalAlpha = 0.35;
-    c.drawImage(art, 0, (H - tall) / 2, W, tall);
-    c.globalAlpha = 1;
-    c.globalCompositeOperation = 'destination-in';
-  }
-  c.textBaseline = 'middle';
-  if (x === W / 2) c.textAlign = 'center';
-  tight(c, '-0.075em');
-  c.fillStyle = '#fff';
-  let size = most;
-  do c.font = `${weight} ${size}px Manrope, system-ui, sans-serif`; while (c.measureText(text).width > width && (size -= 10) > 60);
-  c.fillText(text, x, y);
-  ctx.drawImage(layer, 0, 0);
-}
-
-/** The last page as a picture to post anywhere. */
-export async function drawYearCard(card: Extract<YearSlide, { type: 'card' }>, who: { name: string; face: string | null; year: number }, t: TFunction): Promise<File> {
+function sheet(): CanvasRenderingContext2D {
   const canvas = document.createElement('canvas');
   canvas.width = W;
   canvas.height = H;
   const ctx = canvas.getContext('2d')!;
-  const font = (weight: number, size: number) => { ctx.font = `${weight} ${size}px Manrope, system-ui, sans-serif`; };
-  const [art, face, mark, badge] = await Promise.all([
-    load(artStill('silk')), load(who.face), load(wordmark), load(card.tier ? badgeImage(card.tier) : null),
-    Promise.all([600, 700, 800].map(w => document.fonts?.load(`${w} 40px Manrope`).catch(() => null))),
-  ]);
-
-  ctx.fillStyle = '#000';
-  ctx.fillRect(0, 0, W, H);
   ctx.textBaseline = 'middle';
-  if (mark) ctx.drawImage(mark, PAD, PAD, (mark.width / mark.height) * 64, 64);
-  tight(ctx, '-0.075em');
-  cutOut(ctx, art, String(who.year), 800, 430, PAD - 20, 540, W - PAD * 2 + 30);
-  tight(ctx, '0em');
+  return ctx;
+}
+
+/** Pictures the marks are made of, and how the scene sits behind them. */
+interface Backdrop { marks: Marks['paint'][]; pics: Box[]; quiet: number; up: number; titled?: boolean }
+
+/** How wide the scene thinks the picture is, and its middle when moved `up`. */
+const SPAN = Math.min(W, H * 0.62);
+const middle = (up: number, above: number) => H / 2 - (up + above) * SPAN;
+
+let engine: YearWorld | null | undefined;
+/** The page's world with its marks, and the words on top. Without the engine the marks are plain shapes on black. */
+async function press(type: YearSlide['type'], { marks, pics, quiet, up, titled }: Backdrop, words: CanvasRenderingContext2D, name: string): Promise<File> {
+  const out = sheet();
+  out.fillStyle = '#000';
+  out.fillRect(0, 0, W, H);
+  const paint = (ctx: CanvasRenderingContext2D) => marks.forEach(m => m(ctx));
+  try {
+    engine ??= YearWorld.make();
+    if (!engine) throw new Error('No scene');
+    engine.aside = [0, up];
+    engine.shade = [0.17, Math.max(0.3, 1 - quiet / H + 0.12), titled ? 0.74 : 1.1, titled ? 0.84 : 1.2];
+    engine.setup(type, W, H, pics.length ? 9 : 10, 1);
+    engine.mark({ paint, pics });
+    engine.draw(0.3);
+    out.drawImage(engine.canvas, 0, 0);
+  } catch {
+    engine = null;
+    paint(out);
+  }
+  const top = out.createLinearGradient(0, 0, 0, 230);
+  top.addColorStop(0, 'rgba(0,0,0,0.85)');
+  top.addColorStop(1, 'rgba(0,0,0,0)');
+  out.fillStyle = top;
+  out.fillRect(0, 0, W, 230);
+  out.drawImage(words.canvas, 0, 0);
+  const blob = await new Promise<Blob | null>(done => out.canvas.toBlob(done, 'image/png'));
+  if (!blob) throw new Error('Picture not drawn');
+  return new File([blob], name, { type: 'image/png' });
+}
+
+/** The last page as a picture to post anywhere. */
+export async function drawYearCard(card: Extract<YearSlide, { type: 'card' }>, who: { name: string; face: string | null; year: number }, t: TFunction): Promise<File> {
+  const ctx = sheet();
+  const font = (weight: number, size: number) => { ctx.font = `${weight} ${size}px ${MONO}`; };
+  const [face, mark, badge] = await Promise.all([load(who.face), load(wordmark), load(card.tier ? badgeImage(card.tier) : null), fonts()]);
+  const colour = WORLDS.card.tones[1];
+  if (mark) ctx.drawImage(mark, PAD, PAD, (mark.width / mark.height) * 60, 60);
 
   const row = 830;
   ctx.save();
   ctx.beginPath();
-  ctx.roundRect(PAD, row - 56, 112, 112, 24);
+  ctx.roundRect(PAD, row - 56, 112, 112, 22);
   ctx.clip();
-  ctx.fillStyle = 'rgba(255,255,255,0.12)';
+  ctx.fillStyle = '#1c1c20';
   ctx.fillRect(PAD, row - 56, 112, 112);
   if (face) cover(ctx, face, PAD, row - 56, 112, 112);
   ctx.restore();
   ctx.fillStyle = '#fff';
-  font(700, 56);
+  font(800, 54);
   const name = fit(ctx, who.name, W - PAD * 2 - 112 - 32 - (badge ? 96 : 0));
   ctx.fillText(name, PAD + 144, row);
   if (badge) {
@@ -131,10 +141,10 @@ export async function drawYearCard(card: Extract<YearSlide, { type: 'card' }>, w
   const column = (W - PAD * 2) / 3;
   card.stats.forEach((s, i) => {
     ctx.fillStyle = '#fff';
-    font(800, 80);
+    font(700, 68);
     ctx.fillText(formatCount(s.value), PAD + column * i, 970);
     ctx.fillStyle = 'rgba(255,255,255,0.75)';
-    font(600, 34);
+    font(500, 29);
     ctx.fillText(fit(ctx, yearStatLabel(s.kind, t), column - 24), PAD + column * i, 1032);
   });
 
@@ -143,22 +153,23 @@ export async function drawYearCard(card: Extract<YearSlide, { type: 'card' }>, w
   const { n, dark } = qrModules(card.invite);
   ctx.fillStyle = '#fff';
   ctx.beginPath();
-  ctx.roundRect(PAD, 1114, 172, 172, 24);
+  ctx.rect(PAD, 1114, 172, 172);
   ctx.fill();
   ctx.fillStyle = '#0b0b0c';
   const unit = 172 / (n + 4);
   for (const [x, y] of dark) ctx.fillRect(PAD + (x + 2) * unit, 1114 + (y + 2) * unit, unit + 0.4, unit + 0.4);
   ctx.fillStyle = '#fff';
-  font(700, 46);
+  font(700, 40);
   const beside = PAD + 172 + 36;
   ctx.fillText(fit(ctx, t('year.join', { defaultValue: 'Join me on Riftn' }), W - beside - PAD), beside, 1172);
-  ctx.fillStyle = 'rgba(255,255,255,0.78)';
-  font(600, 36);
+  ctx.fillStyle = colour;
+  font(700, 32);
   ctx.fillText(fit(ctx, inviteText(card.invite), W - beside - PAD), beside, 1232);
 
-  const blob = await new Promise<Blob | null>(done => canvas.toBlob(done, 'image/png'));
-  if (!blob) throw new Error('Card not drawn');
-  return new File([blob], `riftn-${who.year}.png`, { type: 'image/png' });
+  return press('card', {
+    marks: [c => markWord(c, String(who.year), W / 2, 470, `800 440px ${DIGITS}`, 'center', '-0.06em')],
+    pics: [], quiet: 740, up: 0.08,
+  }, ctx, `riftn-${who.year}.png`);
 }
 
 /** Words over up to `most` lines, the last one cut short. */
@@ -203,37 +214,24 @@ export interface YearFrame extends YearVoice { face: string | null }
 
 /** Any page but the last as a picture to post, laid out like the page. */
 export async function drawYearSlide(slide: YearSlide, frame: YearFrame): Promise<File> {
-  const canvas = document.createElement('canvas');
-  canvas.width = W;
-  canvas.height = H;
-  const ctx = canvas.getContext('2d')!;
-  const font = (weight: number, size: number) => { ctx.font = `${weight} ${size}px Manrope, system-ui, sans-serif`; };
+  const ctx = sheet();
+  const font = (weight: number, size: number) => { ctx.font = `${weight} ${size}px ${MONO}`; };
+  const colour = WORLDS[slide.type].tones[1];
   const words = yearWords(slide, frame);
   const rows = slideRows(slide, frame.t).slice(0, slide.type === 'builds' ? 3 : 5);
   const totals = slideTotals(slide, frame.t);
-  const cut = CUT_ART[slide.type];
-  const page = PAGE_ART[slide.type];
   const lead = slide.type === 'fan' || slide.type === 'stayed' ? slide.avatar
     : slide.type === 'people' || slide.type === 'friends' ? slide.people[0].avatar
       : slide.type === 'post' ? slide.picture
         : slide.type === 'badge' ? badgeImage(slide.steps[slide.steps.length - 1].tier)
           : slide.type === 'games' ? slide.games[0]?.cover ?? null : null;
-  const [art, silk, face, mark, hero, ...faces] = await Promise.all([
-    load(page && artStill(page)), load(cut && artStill(cut)), load(frame.face), load(wordmark), load(lead), ...rows.map(p => load(p.avatar)),
-    Promise.all([600, 700, 800].map(w => document.fonts?.load(`${w} 40px Manrope`).catch(() => null))).then(() => null),
-  ]);
+  const [face, mark, hero, , ...faces] = await Promise.all([load(frame.face), load(wordmark), load(lead), fonts(), ...rows.map(p => load(p.avatar))]);
 
-  ctx.fillStyle = '#000';
-  ctx.fillRect(0, 0, W, H);
-  // The picture is as wide as the page, its middle raised where the page raises it too.
-  const middle = slide.type === 'hosted' ? 430 : slide.type === 'badge' ? 400 : slide.type === 'kind' ? 560 : slide.type === 'clock' ? 700 : slide.type === 'stayed' ? 650 : 600;
-  if (art) ctx.drawImage(art, 0, middle - 960, W, 1920);
-  const fade = (from: number, to: number, a: number, b: number) => {
-    const g = ctx.createLinearGradient(0, from, 0, to);
-    g.addColorStop(0, `rgba(0,0,0,${a})`);
-    g.addColorStop(1, `rgba(0,0,0,${b})`);
-    ctx.fillStyle = g;
-    ctx.fillRect(0, Math.min(from, to), W, Math.abs(to - from));
+  const back: Backdrop = { marks: [], pics: [], quiet: 0, up: slide.type === 'badge' ? 0.15 : 0.07 };
+  const photo = (img: ImageBitmap | null, box: Box) => {
+    if (!img) return;
+    back.pics.push(box);
+    back.marks.push(c => markPicture(c, img, box));
   };
   const tile = (img: ImageBitmap | null, x: number, y: number, size: number, round = size * 0.2) => {
     ctx.save();
@@ -246,24 +244,15 @@ export async function drawYearSlide(slide: YearSlide, frame: YearFrame): Promise
     ctx.restore();
   };
   const right = (text: string, y: number) => { ctx.textAlign = 'right'; ctx.fillText(text, W - PAD, y); ctx.textAlign = 'left'; };
-  if (slide.type === 'fan' && hero) cover(ctx, hero, 0, 0, W, 940);
-  if (art || slide.type === 'fan') {
-    const [end, dark] = slide.type === 'fan' ? [940, 1] : [1000, 0.86];
-    fade(420, end, 0, dark);
-    ctx.fillStyle = `rgba(0,0,0,${dark})`;
-    ctx.fillRect(0, end, W, H - end);
-    fade(0, 240, 0.6, 0);
-  }
 
   // From the bottom up, so the words sit where they do on the page.
   const foot = H - PAD - 32;
-  ctx.textBaseline = 'middle';
   tile(face, PAD, foot - 36, 72);
   ctx.fillStyle = '#fff';
-  font(700, 36);
+  font(700, 34);
   ctx.fillText(fit(ctx, frame.name, 480), PAD + 96, foot);
-  ctx.fillStyle = 'rgba(255,255,255,0.82)';
-  font(600, 34);
+  ctx.fillStyle = colour;
+  font(700, 32);
   right('riftn.com', foot);
 
   let y = foot - 104;
@@ -271,141 +260,139 @@ export async function drawYearSlide(slide: YearSlide, frame: YearFrame): Promise
     totals.forEach(([value, name], i) => {
       const x = PAD + ((W - PAD * 2) / 3) * i;
       ctx.fillStyle = '#fff';
-      font(800, 66);
-      ctx.fillText(value, x, y - 54);
-      ctx.fillStyle = 'rgba(255,255,255,0.8)';
-      font(600, 32);
+      font(700, 58);
+      ctx.fillText(value, x, y - 50);
+      ctx.fillStyle = 'rgba(255,255,255,0.84)';
+      font(500, 28);
       ctx.fillText(fit(ctx, name, (W - PAD * 2) / 3 - 20), x, y);
     });
-    y -= 164;
+    y -= 150;
   }
+  /** The big one, in characters as long as that can be read. */
+  const loud = (text: string, most: number) => {
+    let size = most;
+    const count = /^\d/.test(text);
+    ctx.save();
+    if ('letterSpacing' in ctx) ctx.letterSpacing = '-0.05em';
+    const set = () => { ctx.font = `800 ${size}px ${count || size >= 190 ? DIGITS : MONO}`; };
+    set();
+    while (size > 80 && ctx.measureText(text).width > W - PAD * 2) { size -= 10; set(); }
+    y -= size * 0.36;
+    if (size >= 190) {
+      const at = y;
+      back.marks.push(c => markWord(c, text, PAD - size * 0.03, at, `800 ${size}px ${DIGITS}`));
+    } else {
+      ctx.fillStyle = '#fff';
+      ctx.fillText(fit(ctx, text, W - PAD * 2), PAD, y);
+    }
+    ctx.restore();
+    y -= size * 0.36 + 40;
+  };
   const say = (big = words.big as number | string | null | undefined) => {
     if (words.detail) {
-      font(600, 38);
-      ctx.fillStyle = 'rgba(255,255,255,0.84)';
-      for (const l of lines(ctx, words.detail, W - PAD * 2, 2).reverse()) { ctx.fillText(l, PAD, y); y -= 52; }
+      font(500, 32);
+      ctx.fillStyle = 'rgba(255,255,255,0.86)';
+      for (const l of lines(ctx, words.detail, W - PAD * 2, 2).reverse()) { ctx.fillText(l, PAD, y); y -= 46; }
       y -= 14;
     }
     ctx.fillStyle = '#fff';
-    font(700, 60);
-    for (const l of lines(ctx, words.title, W - PAD * 2, 2).reverse()) { ctx.fillText(l, PAD, y); y -= 74; }
+    font(700, 50);
+    for (const l of lines(ctx, words.title, W - PAD * 2, 2).reverse()) { ctx.fillText(l, PAD, y); y -= 64; }
+    back.quiet = y;
     if (big === undefined || big === null) return;
-    const text = typeof big === 'number' ? formatCount(big) : big;
-    let size = slide.type === 'post' ? 200 : 320;
-    tight(ctx, '-0.05em');
-    font(800, size);
-    while (size > 90 && ctx.measureText(text).width > W - PAD * 2) font(800, (size -= 10));
-    y -= size * 0.36;
-    ctx.fillText(fit(ctx, text, W - PAD * 2), PAD - size * 0.03, y);
-    tight(ctx, '0em');
-    y -= size * 0.5;
+    const said = typeof big === 'number' ? [formatCount(big)] : big.length > 7 && big.split(' ').length === 2 ? big.split(' ').reverse() : [big];
+    y -= 10;
+    for (const l of said) loud(l, slide.type === 'post' ? 240 : said.length > 1 ? 300 : 430);
   };
   /** A list under the first of them. */
   const list = (from: number, plain = false) => {
     const rest = rows.slice(from);
     y -= rest.length * 96;
+    if (rest.length) {
+      ctx.fillStyle = 'rgba(0,0,0,0.78)';
+      ctx.fillRect(PAD - 24, y + 12, W - PAD * 2 + 48, rest.length * 96);
+    }
     rest.forEach((p, i) => {
       const mid = y + 96 * i + 60;
       if (!plain) tile(faces[i + from] as ImageBitmap | null, PAD, mid - 38, 76);
       ctx.fillStyle = 'rgba(255,255,255,0.18)';
-      ctx.fillRect(PAD, mid - 48, W - PAD * 2, 2);
+      if (i) ctx.fillRect(PAD, mid - 48, W - PAD * 2, 2);
       ctx.fillStyle = '#fff';
-      font(700, 40);
+      font(700, 34);
       ctx.fillText(fit(ctx, p.name, plain ? W - PAD * 2 : 600), PAD + (plain ? 0 : 104), mid);
-      ctx.fillStyle = 'rgba(255,255,255,0.85)';
-      font(600, 38);
+      ctx.fillStyle = 'rgba(255,255,255,0.86)';
+      font(600, 32);
       right(p.value, mid);
     });
     if (rest.length) y -= 30;
   };
   const first = () => {
-    ctx.fillStyle = '#fff';
-    font(700, 52);
+    ctx.fillStyle = colour;
+    font(700, 46);
     right(rows[0].value, y - 24);
     const room = W - PAD * 2 - ctx.measureText(rows[0].value).width - 40;
-    font(800, 110);
-    tight(ctx, '-0.04em');
+    ctx.fillStyle = '#fff';
+    font(800, 92);
+    if ('letterSpacing' in ctx) ctx.letterSpacing = '-0.05em';
     ctx.fillText(fit(ctx, rows[0].name, room), PAD, y - 34);
-    tight(ctx, '0em');
-    y -= 130;
+    if ('letterSpacing' in ctx) ctx.letterSpacing = '0em';
+    y -= 120;
+    back.quiet = y;
   };
   /** The words at the top of the page, for the ones that start with them. */
   const headline = () => {
-    font(700, 60);
+    back.titled = true;
+    font(700, 50);
     ctx.fillStyle = '#fff';
     const said = lines(ctx, words.title, W - PAD * 2, 2);
-    said.forEach((l, i) => ctx.fillText(l, PAD, TOP + 52 + i * 72));
-    return TOP + 52 + said.length * 72;
+    said.forEach((l, i) => ctx.fillText(l, PAD, TOP + 40 + i * 64));
+    return TOP + 40 + said.length * 64;
   };
 
   switch (slide.type) {
     case 'cover': {
       say(null);
-      const middleOf = (TOP + y) / 2;
-      cutOut(ctx, silk, frame.year.slice(0, 2), 800, 530, W / 2, middleOf - 190, W);
-      cutOut(ctx, silk, frame.year.slice(2), 800, 530, W / 2, middleOf + 220, W);
+      const size = 510;
+      const mid = (PAD + 60 + y) / 2;
+      [frame.year.slice(0, 2), frame.year.slice(2)].forEach((half, i) => back.marks.push(c => markWord(c, half, W / 2, mid + (i ? 1 : -1) * size * 0.4, `800 ${size}px ${DIGITS}`, 'center', '-0.06em')));
       break;
     }
     case 'hours': {
+      say(null);
       const most = Math.max(1, ...slide.months);
-      const wide = (W - PAD * 2 - 11 * 14) / 12;
-      const base = y;
+      const wide = (W - PAD * 2 - 11 * 16) / 12;
+      const base = y - 6;
       slide.months.forEach((v, i) => {
-        const h = Math.max(8, 400 * (v / most));
-        const x = PAD + i * (wide + 14);
-        ctx.save();
-        ctx.beginPath();
-        ctx.roundRect(x, base - h, wide, h, 14);
-        ctx.clip();
-        ctx.fillStyle = '#000';
-        ctx.fillRect(x, base - h, wide, h);
-        ctx.globalAlpha = v === most ? 1 : 0.55;
-        if (silk) ctx.drawImage(silk, PAD, base - 1200, W - PAD * 2, 1664);
-        ctx.restore();
+        const h = Math.max(12, 440 * (v / most));
+        back.marks.push(c => markBox(c, [PAD + i * (wide + 16), base - h, wide, h], v === most));
       });
-      y -= 480;
-      say();
+      back.marks.push(c => markWord(c, formatCount(slide.total), PAD - 10, 330, `800 380px ${DIGITS}`));
       break;
     }
     case 'clock': {
       say(null);
-      const [cx, cy, k] = [W / 2, middle - W * 0.17, (W * 0.86) / 400];
-      ctx.save();
-      ctx.translate(cx, cy);
-      ctx.scale(k, k);
-      ctx.lineCap = 'round';
-      for (const ray of dialRays(slide.hours, slide.peak)) {
-        ctx.strokeStyle = ray.peak ? '#fff' : 'rgba(255,255,255,0.62)';
-        ctx.lineWidth = ray.peak ? 9 : 5;
-        ctx.stroke(new Path2D(ray.d));
-      }
-      ctx.restore();
+      const [cx, cy, r] = [W / 2, middle(back.up, 0.17), SPAN * 0.3];
+      const text = String(words.big);
+      back.marks.push(c => markDial(c, cx, cy, r, slide.hours, slide.peak));
+      back.marks.push(c => markWord(c, text, cx, cy, `800 ${Math.max(100, (SPAN * 0.82) / text.length)}px ${DIGITS}`, 'center'));
       ctx.textAlign = 'center';
-      ctx.fillStyle = 'rgba(255,255,255,0.75)';
+      ctx.fillStyle = 'rgba(255,255,255,0.84)';
       font(600, 26);
-      for (const h of DIAL_HOURS) ctx.fillText(hourName(h.hour, frame.locale), cx + h.x * k, cy + (h.y - 4) * k);
-      ctx.fillStyle = '#fff';
-      font(800, 140);
-      tight(ctx, '-0.05em');
-      ctx.fillText(String(words.big), cx, cy);
-      tight(ctx, '0em');
+      for (const h of [0, 12]) ctx.fillText(hourName(h, frame.locale), cx, cy + (h ? 1 : -1) * r * 0.76);
       ctx.textAlign = 'left';
       break;
     }
     case 'streak': {
-      const across = 18;
-      const step = (W - PAD * 2 + 10) / across;
+      say(null);
+      const across = 20;
+      const step = (W - PAD * 2 + 16) / across;
       const days = Math.min(slide.days, across * 3);
       const deep = Math.ceil(days / across);
-      y -= deep * step;
-      ctx.fillStyle = '#fff';
-      for (let i = 0; i < days; i++) {
-        ctx.beginPath();
-        ctx.roundRect(PAD + (i % across) * step, y + 20 + Math.floor(i / across) * step, step - 10, step - 10, 12);
-        ctx.fill();
-      }
-      y -= 36;
-      say();
+      y -= deep * step - 20;
+      const from = y;
+      for (let i = 0; i < days; i++) back.marks.push(c => markBox(c, [PAD + (i % across) * step, from + Math.floor(i / across) * step, step - 18, step - 18], true));
+      y -= 40;
+      loud(formatCount(slide.days), 430);
       break;
     }
     case 'people': {
@@ -413,27 +400,18 @@ export async function drawYearSlide(slide: YearSlide, frame: YearFrame): Promise
       first();
       const top = headline();
       const size = Math.min(W - PAD * 2, y - top);
-      if (size > 160) tile(hero, (W - size) / 2, top, size, 44);
+      if (size > 160) photo(hero, [(W - size) / 2, top, size, size]);
       break;
     }
     case 'friends': {
       list(1);
       first();
       const top = headline();
-      const size = Math.min(430, y - top - 60);
+      const room = y - top;
+      const size = Math.min(500, room * 0.78);
       if (size > 140) {
-        const mid = (top + y) / 2;
-        for (const [img, x, turn] of [[face, W / 2 - size * 0.46, -6], [hero, W / 2 + size * 0.46, 5]] as const) {
-          ctx.save();
-          ctx.translate(x, mid + (turn > 0 ? 24 : -10));
-          ctx.rotate((turn * Math.PI) / 180);
-          ctx.fillStyle = '#000';
-          ctx.beginPath();
-          ctx.roundRect(-size / 2 - 10, -size / 2 - 10, size + 20, size + 20, size * 0.2 + 10);
-          ctx.fill();
-          tile(img, -size / 2, -size / 2, size);
-          ctx.restore();
-        }
+        photo(face, [PAD, top, size, size]);
+        photo(hero, [W - PAD - size, top + room - size, size, size]);
       }
       break;
     }
@@ -441,24 +419,26 @@ export async function drawYearSlide(slide: YearSlide, frame: YearFrame): Promise
       const top = headline() + 10;
       const each = Math.min(230, (y + 30 - top) / rows.length);
       const from = top + (y + 30 - top - each * rows.length) / 2;
+      back.quiet = y;
       rows.forEach((p, i) => {
         const at = from + each * i;
         const tall = each - 84;
         const wide = Math.max(tall, (W - PAD * 2) * p.share);
-        ctx.save();
-        ctx.beginPath();
-        ctx.roundRect(PAD, at, wide, tall, tall * 0.2);
-        ctx.clip();
-        if (silk) ctx.drawImage(silk, -i * 160, at - 300 - i * 260, 1400, 2489);
-        ctx.fillStyle = '#000';
-        ctx.fillRect(PAD + wide - tall - 8, at, tall + 8, tall);
-        ctx.restore();
-        tile(faces[i] as ImageBitmap | null, PAD + wide - tall, at, tall);
+        back.marks.push(c => markBox(c, [PAD, at, wide - tall, tall], i === 0));
+        tile(faces[i] as ImageBitmap | null, PAD + wide - tall, at, tall, 0);
+        ctx.fillStyle = 'rgba(0,0,0,0.72)';
+        ctx.fillRect(PAD, at + tall + 8, W - PAD * 2, 56);
         ctx.fillStyle = '#fff';
-        font(700, 36);
-        ctx.fillText(fit(ctx, p.name, 640), PAD, at + tall + 36);
-        right(p.value, at + tall + 36);
+        font(700, 34);
+        ctx.fillText(fit(ctx, p.name, 640), PAD, at + tall + 38);
+        right(p.value, at + tall + 38);
       });
+      break;
+    }
+    case 'fan': {
+      say(null);
+      loud(slide.name, 180);
+      photo(hero, [0, 0, W, y]);
       break;
     }
     case 'builds':
@@ -469,37 +449,37 @@ export async function drawYearSlide(slide: YearSlide, frame: YearFrame): Promise
       say();
   }
 
-  const room = y - TOP - 40;
+  const room = y - TOP - 30;
   if ((slide.type === 'post' || slide.type === 'games') && hero && room > 200) {
     const k = Math.min((W - PAD * 2) / hero.width, room / hero.height);
     const [w, h] = [hero.width * k, hero.height * k];
-    ctx.save();
-    ctx.beginPath();
-    ctx.roundRect((W - w) / 2, TOP + (room - h) / 2, w, h, 32);
-    ctx.clip();
-    ctx.drawImage(hero, (W - w) / 2, TOP + (room - h) / 2, w, h);
-    ctx.restore();
+    const [x, top] = [(W - w) / 2, TOP + (room - h) / 2];
+    ctx.fillStyle = '#000';
+    ctx.fillRect(x - 20, top - 20, w + 40, h + 40);
+    ctx.drawImage(hero, x, top, w, h);
   } else if (slide.type === 'badge' && hero) {
-    const size = 470;
-    const k = size / Math.max(hero.width, hero.height);
-    ctx.drawImage(hero, (W - hero.width * k) / 2, middle + W * 0.19 - hero.height * k, hero.width * k, hero.height * k);
+    const k = (SPAN * 0.6) / Math.max(hero.width, hero.height);
+    ctx.drawImage(hero, (W - hero.width * k) / 2, middle(back.up, -0.16) - hero.height * k * 0.94, hero.width * k, hero.height * k);
   } else if (slide.type === 'stayed') {
-    const size = 360;
-    ctx.fillStyle = '#fff';
+    const size = SPAN * 0.34;
+    const top = middle(back.up, 0.19) - size / 2;
     ctx.beginPath();
-    ctx.roundRect((W - size) / 2 - 8, middle - W * 0.19 - size / 2 - 8, size + 16, size + 16, size * 0.2 + 8);
+    ctx.roundRect((W - size) / 2 - 22, top - 22, size + 44, size + 44, size * 0.2 + 22);
+    ctx.fillStyle = '#000';
     ctx.fill();
-    tile(hero, (W - size) / 2, middle - W * 0.19 - size / 2, size);
+    ctx.beginPath();
+    ctx.roundRect((W - size) / 2 - 7, top - 7, size + 14, size + 14, size * 0.2 + 7);
+    ctx.fillStyle = colour;
+    ctx.fill();
+    tile(hero, (W - size) / 2, top, size);
   }
 
   if (mark) ctx.drawImage(mark, PAD, PAD, (mark.width / mark.height) * 60, 60);
   ctx.fillStyle = '#fff';
-  font(700, 48);
+  font(700, 44);
   right(frame.year, PAD + 30);
 
-  const blob = await new Promise<Blob | null>(done => canvas.toBlob(done, 'image/png'));
-  if (!blob) throw new Error('Slide not drawn');
-  return new File([blob], `riftn-${frame.year}-${slide.type}.png`, { type: 'image/png' });
+  return press(slide.type, back, ctx, `riftn-${frame.year}-${slide.type}.png`);
 }
 
 const drawn = new WeakMap<YearSlide, Promise<File | null>>();
