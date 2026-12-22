@@ -1,0 +1,102 @@
+.night-hq { position:fixed;inset:0;width:100vw;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;overflow:hidden;overscroll-behavior:none;
+  background:#3a2a36;color:#fff;font:15px/1.4 Manrope,system-ui,sans-serif;--glass:#1a151ea8;--line:#ffffff2e;--top:max(env(safe-area-inset-top),14px);--base:max(env(safe-area-inset-bottom),18px); }
+.night-hq::backdrop { background:#3a2a36; }
+.hq-world { position:absolute;inset:0;outline:none;touch-action:none;isolation:isolate;background:linear-gradient(#6d7fae,#d99aa6 45%,#ffbe8c 62%,#8a5f4c); }
+.hq-world::after { content:"";pointer-events:none;position:absolute;inset:0;background:linear-gradient(#1a101866,transparent 20%,transparent 76%,#1a10186b); }
+
+.night-hq button,.night-hq section,.night-hq>nav,.hq-help { background:var(--glass);border:1px solid var(--line);color:#fff;box-shadow:inset 0 1px #ffffff1f;backdrop-filter:blur(20px) saturate(1.4); }
+.night-hq button { cursor:pointer;min-height:42px;padding:10px 16px;border-radius:21px;touch-action:manipulation;transition:background .2s,transform .2s; }
+.night-hq button:hover { background:#3a323fc2; }
+.night-hq button:active { transform:scale(.97); }
+.night-hq button:focus-visible { outline:2px solid #fff;outline-offset:2px; }
+.night-hq button:disabled { opacity:.55; }
+
+.night-hq header,.hq-line,.night-hq nav { display:flex;align-items:center;justify-content:space-between;gap:8px; }
+.night-hq header { position:absolute;top:var(--top);left:18px;right:18px;pointer-events:none; }
+.night-hq header button { pointer-events:auto; }
+.night-hq header strong { display:flex;align-items:center;gap:12px;font-size:17px;font-weight:700;text-shadow:0 1px 8px #0009; }
+.night-hq header i { width:23px;height:15px;border:2px solid #fff;border-bottom:0;border-radius:2px 6px 0 0;transform:skew(-29deg); }
+.night-hq>nav { position:absolute;top:var(--top);left:50%;transform:translateX(-50%);max-width:98%;padding:4px;gap:2px;border-radius:25px; }
+.night-hq>nav button { background:none;border:0;box-shadow:none;backdrop-filter:none;color:#ffffffc4;padding:8px 16px;font-size:14px;white-space:nowrap; }
+.night-hq>nav button:is([aria-pressed=true],:hover) { background:#ffffff26;color:#fff; }
+.night-hq>nav button span { display:none; }
+
+.night-hq footer,.hq-help { position:absolute;bottom:var(--base);left:50%;transform:translateX(-50%); }
+.night-hq footer { display:grid;justify-items:center;gap:12px;width:max-content;max-width:94%;pointer-events:none; }
+.night-hq footer small { order:2;color:#fff;font-size:13px;text-shadow:0 1px 6px #000c; }
+.night-hq footer div { display:flex;flex-wrap:wrap;justify-content:center;gap:10px;pointer-events:auto; }
+.night-hq footer button { display:flex;align-items:center;justify-content:center;gap:12px;min-height:48px;padding:10px 20px;border-radius:24px;font-weight:600; }
+.night-hq footer .hq-talk { background:#fff;border-color:#fff;color:#241c26; }
+.night-hq footer .hq-talk:hover { background:#f3e9e2; }
+.night-hq kbd { border:1px solid currentColor;border-radius:7px;padding:2px 8px;font:600 12px Manrope,system-ui,sans-serif;opacity:.75; }
+.hq-help { width:max-content;max-width:90%;margin:0;padding:14px 18px;border-radius:20px; }
+
+.night-hq .hq-stick { display:grid;place-items:center;position:absolute;left:max(19px,env(safe-area-inset-left));bottom:var(--base);width:108px;height:108px;padding:0;border-radius:50%;touch-action:none;user-select:none;cursor:grab; }
+.night-hq .hq-stick:active { cursor:grabbing;transform:none; }
+.hq-stick svg { position:absolute;inset:0;width:100%;pointer-events:none;opacity:.7; }
+.hq-stick span { width:42px;height:42px;border-radius:50%;background:#ffffffd9;box-shadow:0 3px 14px #0006;transform:translate(var(--dx,0px),var(--dy,0px)); }
+
+.night-hq .hq-ticker { position:absolute;top:calc(var(--top) + 62px);left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:10px;width:max-content;max-width:min(92vw,680px);font-size:14px;white-space:nowrap;animation:hq-in .5s ease-out; }
+.hq-ticker b { display:flex;gap:6px;font-weight:650; }
+.hq-ticker span { overflow:hidden;text-overflow:ellipsis;color:#f1ebee; }
+.hq-ticker small { color:#d8ced5;font-size:13px; }
+.hq-ticker i { flex:none;width:9px;height:9px;border-radius:50%;background:#5dffa8;animation:hq-pulse 2s infinite; }
+.hq-ticker[data-stale] i { background:#ffd27a;animation:none; }
+
+.night-hq section { position:absolute;top:calc(var(--top) + 62px);right:18px;bottom:var(--base);width:min(94%,480px);display:flex;flex-direction:column;gap:12px;padding:20px;overflow:auto;border-radius:26px;background:#1c1620e0;box-shadow:inset 0 1px #ffffff1f,0 20px 60px #0005; }
+.night-hq section small { font-size:13px;color:#d8ced5; }
+.night-hq section nav { justify-content:start;flex-shrink:0;min-height:44px;overflow-x:auto;scrollbar-width:none; }
+.night-hq section button { background:#ffffff14;box-shadow:none;backdrop-filter:none; }
+.night-hq section nav button { min-height:38px;padding:7px 14px;font-size:14px;white-space:nowrap;border-color:transparent; }
+.night-hq section nav button[aria-pressed=true] { background:#fff;color:#241c26; }
+.hq-line { flex-wrap:wrap; }
+.hq-list { flex:1;overflow:auto;min-height:96px;overflow-wrap:anywhere; }
+.night-hq section .hq-list button,.hq-list p { display:block;width:100%;margin:0;padding:12px;text-align:start;background:none;border:0;border-bottom:1px solid #ffffff1f;border-radius:0; }
+.night-hq section .hq-list button:hover { background:#ffffff12; }
+.hq-answer { padding:14px;border-radius:18px;background:#ffffff12;border:1px solid var(--line); }
+.night-hq textarea { flex:none;width:100%;min-height:76px;resize:vertical;padding:12px;border:1px solid var(--line);border-radius:18px;background:#0003;color:#fff;font:inherit;font-size:16px; }
+.night-hq textarea::placeholder { color:#cfc4cc; }
+.night-hq section .hq-ask { background:#fff;color:#241c26;font-weight:600; }
+
+.hq-board h3 { display:flex;gap:8px;margin:14px 12px 4px;font-size:14px;font-weight:600;color:#d8ced5; }
+.hq-board h3 span { color:#fff; }
+.hq-board ul { list-style:none;margin:0;padding:0; }
+.hq-board li { display:flex;gap:12px;padding:12px;border-bottom:1px solid #ffffff1f; }
+.hq-board li > i { flex:none;width:9px;height:9px;margin-top:6px;border-radius:50%; }
+.hq-board li b { display:block;font-weight:500; }
+.hq-board li[data-fresh] { animation:hq-fresh 2.4s ease-out; }
+.hq-board li[data-fresh] > i { animation:hq-pulse 2s infinite; }
+@keyframes hq-pulse { 0% { box-shadow:0 0 0 0 #5dffa88c } 70%,100% { box-shadow:0 0 0 9px #5dffa800 } }
+@keyframes hq-fresh { from { background:#5dffa83d } to { background:#5dffa800 } }
+@keyframes hq-in { from { opacity:0 } to { opacity:1 } }
+
+@media(pointer:coarse),(max-width:760px) {
+  .night-hq footer { left:auto;right:max(16px,env(safe-area-inset-right));transform:none;max-width:calc(100% - 156px); }
+  .night-hq footer small,.night-hq kbd { display:none; }
+  .night-hq footer div { justify-content:end;gap:8px; }
+  .night-hq footer button { padding:10px 16px;font-size:14px; }
+}
+@media(max-width:1000px) {
+  .night-hq>nav { top:calc(var(--top) + 52px);max-width:calc(100vw - 24px);overflow-x:auto;scrollbar-width:none; }
+  .night-hq>nav button { padding:8px 13px; }
+  .night-hq .hq-ticker { top:calc(var(--top) + 112px); }
+}
+@media(max-width:840px) {
+  .night-hq section { top:auto;right:0;bottom:0;width:100%;max-height:68%;gap:8px;padding:16px 16px var(--base);border-radius:26px 26px 0 0; }
+  .night-hq section .hq-line button { padding:9px 12px;font-size:14px; }
+}
+@media(max-width:840px) and (min-height:521px) {
+  .night-hq section:has(.hq-board) { height:72%;max-height:72%; }
+  .night-hq section:has(.hq-board) textarea { min-height:48px;height:48px; }
+}
+@media(max-height:520px) {
+  .night-hq header strong { font-size:14px; }
+  .night-hq header i { display:none; }
+  .night-hq>nav { top:var(--top);max-width:54vw; }
+  .night-hq .hq-ticker { top:calc(var(--top) + 56px);max-width:54vw; }
+  .night-hq section { top:0;right:0;bottom:0;width:60%;max-height:none;border-radius:0; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .night-hq button { transition:none; }
+  .hq-ticker,.hq-ticker i,.hq-board li,.hq-board li > i { animation:none!important; }
+}

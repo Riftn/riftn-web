@@ -1,0 +1,450 @@
+/* This stylesheet remains loaded after a theme change. Keep every rule scoped. */
+html[data-theme='immersive'] {
+  --kit-chip-bg: #292929;
+  --kit-chip-ink: #f1f1f1;
+}
+html[data-theme='immersive'][data-system-tone='light'] {
+  --kit-chip-bg: #eee;
+  --kit-chip-ink: #171717;
+}
+
+html[data-theme='immersive'] :is([data-kit-section], [data-im-section]) > header {
+  flex-wrap: wrap;
+  row-gap: 8px;
+}
+html[data-theme='immersive'] :is([data-kit-section], [data-im-section]) > header > * {
+  max-width: 100%;
+}
+html[data-theme='immersive'] :is([data-kit-section], [data-im-section]) > header h2,
+html[data-theme='immersive'] :is([data-im-heading], [data-im-empty], [data-kit-empty], [data-profile-identity], .fvl-title) {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+html[data-theme='immersive'] [data-kit-section] > header h2,
+html[data-theme='immersive'] [data-kit-empty] > p:first-of-type {
+  font-size: 18px;
+  line-height: 23px;
+}
+html[data-theme='immersive'] [data-kit-eyebrow] { font-size: 12px; }
+html[data-theme='immersive'] [data-kit-empty] > p + p { font-size: 14px; line-height: 20px; }
+html[data-theme='immersive']:not([data-system-tone='light']) :is([data-kit-eyebrow], [data-kit-empty] > p + p) {
+  color: #aaa;
+}
+
+html[data-theme='immersive'] :is([data-kit-button], [data-im-button]):not(#_):not(#_) {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  max-width: 100%;
+  height: auto;
+  min-height: 40px;
+  padding-block: 8px;
+}
+html[data-theme='immersive'] :is([data-kit-tabs], [data-im-tabs], [data-immersive-header], [data-im-guide], [data-watch-discussion], [data-phone-home-bar]) :focus-visible:not([data-comment-field] textarea) {
+  outline: 2px solid currentColor;
+  outline-offset: -3px;
+}
+/* Typing lights the whole box, not a square around the text inside it. */
+html[data-theme='immersive'] [data-comment-field]:has(textarea:focus-visible) { border-color: rgb(255 255 255 / 0.42) !important; }
+html[data-theme='immersive'][data-system-tone='light'] [data-comment-field]:has(textarea:focus-visible) { border-color: rgb(0 0 0 / 0.5) !important; }
+/* Bare tools until hovered: the light repaint matches their hover classes and
+   drew a grey tile behind each one, and a red microphone. */
+html[data-theme='immersive'][data-system-tone='light'] [data-comment-field] button:not(#_):not(#_):not(#_):not(:hover, [aria-expanded='true']) {
+  background-color: transparent !important;
+  color: var(--ink) !important;
+}
+html[data-theme='immersive'] :is([data-kit-tabs], [data-im-tabs]) {
+  overscroll-behavior-inline: contain;
+  scroll-padding-inline: 8px;
+}
+
+/* Overlay copy stays light in either tone because it sits directly on media. */
+html[data-theme='immersive'] [data-tile-label] {
+  font-size: 12px;
+  line-height: 15px;
+  text-shadow: 0 1px 3px #000;
+}
+html[data-theme='immersive'] [data-tile-label='author'] {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+html[data-theme='immersive'] [data-tile-label='stats'] svg { width: 11px; height: 11px; }
+html[data-theme='immersive'] [data-tile-label='caption'] { right: 68px; }
+html[data-theme='immersive'] [data-tile-label='title'] { font-size: 14px; line-height: 18px; }
+
+@media (max-width: 1023px) {
+  html[data-theme='immersive'] [data-kit-title] { font-size: 16px; line-height: 20px; }
+  html[data-theme='immersive'] [data-kit-chip]:not(#_):not(#_) {
+    min-height: 36px;
+    font-size: 14px;
+  }
+  html[data-theme='immersive'] [data-kit-button]:not(#_):not(#_) { min-height: 44px; }
+  html[data-theme='immersive'] [data-profile-actions] {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    min-width: 0;
+    margin-right: 0;
+  }
+  /* Prevent focus zoom from displacing search results and comment sheets. */
+  html[data-theme='immersive'] :is([data-explore-pill-search], [data-comment-field], [data-search-surface]) :is(input, textarea) {
+    font-size: 16px;
+  }
+}
+
+/* A 400px tall aspect-video chart otherwise forces a 711px grid track. */
+html[data-theme='immersive'] :is([data-supply-grid], [data-press-grid]) > * {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+html[data-theme='immersive'] [data-supply-grid] [data-chart] { aspect-ratio: auto; }
+html[data-theme='immersive'] [data-press-outlet] { flex-wrap: wrap; }
+html[data-theme='immersive'] [data-press-grid] a {
+  max-width: 100%;
+  white-space: normal;
+  height: auto;
+  min-height: 44px;
+}
+
+html[data-theme='immersive'] [data-community-joined] {
+  flex: none;
+  background: #103d30 !important;
+  color: #d1fae5 !important;
+  padding: 3px 8px;
+  border-radius: 12px;
+  font-weight: 600;
+}
+
+/* The activity row keeps 14px to the feed buttons above, the same as to the first post below. */
+html[data-theme='immersive'] [data-home-feed-body] [data-story-shelf] { margin-top: 1px; }
+
+@media (min-width: 640px) {
+  html[data-theme='immersive'] [data-home-feed-body] [data-story-shelf] { margin-bottom: 0; }
+  html[data-theme='immersive'] [data-home-feed-body] [data-feed-view-list-grid] {
+    margin-top: 8px;
+    row-gap: 24px;
+  }
+  html[data-theme='immersive'] [data-home-feed-body] [data-feed-list-card] { gap: 9px; }
+  html[data-theme='immersive'] [data-home-feed-body] .fvl-title {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+    margin-bottom: 2px;
+    line-height: 1.3;
+  }
+  html[data-theme='immersive'] [data-home-feed-body] :is(.fvl-meta, .fvl-channel) {
+    font-size: 13px;
+    line-height: 18px;
+  }
+}
+@media (min-width: 640px) and (max-width: 1023px) {
+  html[data-theme='immersive'] [data-home-feed-body] [data-feed-view-list-grid] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 14px;
+  }
+  html[data-theme='immersive'] [data-home-feed-body] .fvl-thumb { aspect-ratio: 16 / 9; }
+}
+
+@layer immersive-pages {
+  @media (min-width: 1024px) {
+    /* 56px toolbar, 56px chip strip, then 24px to the media grid. */
+    html[data-theme='immersive'] [data-home-tabs] { padding-block: 12px !important; }
+    html[data-theme='immersive'] [data-im-guide] b { flex-shrink: 0; }
+    html[data-theme='immersive'] [data-im-guide]:not([data-compact]) > a:is([href="/app/messages"], [href="/app/profile"]) {
+      margin-top: 12px;
+      box-shadow: 0 -7px 0 -6px #444;
+    }
+    html[data-theme='immersive'] [data-channel-tabs] {
+      max-width: 100%;
+      overscroll-behavior-inline: contain;
+      overflow-x: auto !important;
+    }
+  }
+}
+
+/* Each chart keeps its own query and transport. Stack the track list when
+   the chart itself is narrow, even on a wide monitor with two charts. */
+html[data-theme='immersive'] [data-listening-desk] { container-type: inline-size; min-width: 0; }
+html[data-theme='immersive'] [data-listening-desk-tracks] { min-height: 260px; }
+html[data-theme='immersive'] [data-listening-desk] [data-audio-frame]:not([data-video-fullscreen]) {
+  height: clamp(196px, 42cqw, 300px) !important;
+  min-height: 0 !important;
+  aspect-ratio: auto !important;
+}
+html[data-theme='immersive'] [data-audio-player] [data-audio-button-row] {
+  flex-wrap: wrap;
+  justify-content: space-between;
+  background: linear-gradient(transparent, rgb(0 0 0 / .8));
+}
+html[data-theme='immersive'] [data-audio-button-row] [data-audio-style-picker] {
+  order: -1;
+  flex: 0 0 100%;
+  padding-block: 4px;
+}
+@container (max-width: 659px) {
+  html[data-theme='immersive'] [data-listening-desk-layout] { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+}
+
+/* The range covers the full seek target. Its transparent track lets gaps
+   between buffered ranges remain visible underneath the thumb. */
+html[data-theme='immersive'] [data-mini-timeline] { position: relative; height: 24px; }
+html[data-theme='immersive'] [data-mini-timeline] > div {
+  position: absolute;
+  inset: 10px 6px;
+  background: #52525b;
+  overflow: hidden;
+  border-radius: 4px;
+}
+html[data-theme='immersive'] [data-mini-timeline] :is(i,b) { position: absolute; inset: 0 auto 0 0; background: #a1a1aa; }
+html[data-theme='immersive'] [data-mini-timeline] b { background: #ff3656; }
+html[data-theme='immersive'] [data-mini-timeline] input {
+  position: relative;
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
+  margin: 0;
+  width: 100%;
+  height: 24px;
+}
+html[data-theme='immersive'] [data-mini-timeline] input::-webkit-slider-thumb {
+  appearance: none; width: 12px; height: 12px; background: #ff3656; border-radius: 50%;
+}
+html[data-theme='immersive'] [data-mini-timeline] input::-moz-range-thumb {
+  width: 12px; height: 12px; background: #ff3656; border: 0; border-radius: 50%;
+}
+html[data-theme='immersive'] [data-mini-tools] { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+html[data-theme='immersive'] [data-mini-tools] button {
+  position: relative; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%;
+}
+html[data-theme='immersive'] [data-mini-tools] button:is(:hover,:focus-visible) { background: #3f3f46; }
+html[data-theme='immersive'] [data-mini-tools] button span {
+  position: absolute; bottom: calc(100% + 28px); background: #18181b;
+  font-size: 12px; padding: 4px 8px; border-radius: 6px; visibility: hidden;
+  width: max-content; max-width: 140px; overflow-wrap: anywhere;
+}
+html[data-theme='immersive'] [data-mini-tools] button:nth-of-type(-n+2) span { left: 0; }
+html[data-theme='immersive'] [data-mini-tools] button:nth-last-of-type(-n+2) span { right: 0; }
+html[data-theme='immersive'] [data-mini-tools] button:is(:hover,:focus-visible) span { visibility: visible; }
+html[data-theme='immersive'] body:has([data-chat-dock-pill]) [data-mini-player] { bottom: 76px; }
+
+/* The docked chat floats over the page: a flat panel like the Immersive
+   menus, rows without boxes or lines, the header's red on unread counts. */
+html[data-theme='immersive'] [data-dm-dock-window] {
+  --dock-hover: rgb(255 255 255 / .08);
+  background: #181818 !important;
+  backdrop-filter: none !important;
+}
+html[data-theme='immersive'][data-system-tone='light'] [data-dm-dock-window] {
+  --dock-hover: #ededf0;
+  background: #fff !important;
+}
+html[data-theme='immersive'][data-theme] [data-dm-dock-window] [data-chat-list-row]:not(#_) {
+  background: transparent !important;
+  border-color: transparent !important;
+}
+html[data-theme='immersive'][data-theme] [data-dm-dock-window] [data-chat-list-row]:not(#_):is(:hover, :focus-visible) {
+  background: var(--dock-hover) !important;
+}
+html[data-theme='immersive'] [data-chat-inbox-dock] label input {
+  --search-fill: transparent;
+  --search-depth: none;
+}
+html[data-theme='immersive'][data-theme] [data-dm-dock-window] > .group:not(#_) > div,
+html[data-theme='immersive'][data-theme] [data-dm-dock-window] > .cursor-ew-resize:not(#_, :hover) { background: transparent !important; }
+html[data-theme='immersive'][data-theme] [data-chat-dock-pills]:not(#_):not(#_) { background: transparent !important; }
+html[data-theme='immersive'][data-theme] [data-chat-dock-pill]:not(#_) {
+  background: #181818 !important;
+  backdrop-filter: none !important;
+}
+html[data-theme='immersive'] [data-chat-dock-pill] img[src*='chat-bubble'] { filter: invert(1); }
+html[data-theme='immersive'][data-theme] [data-chat-dock-pill]:not(#_):hover { background: #2a2a2a !important; }
+html[data-theme='immersive'][data-theme] :is([data-dm-dock-window] [data-chat-list-row] .unread-count-chip, [data-chat-dock-pill] [data-count-badge]):not(#_) {
+  background: var(--unread-chip-bg) !important;
+  color: var(--unread-chip-fg) !important;
+}
+html[data-theme='immersive'][data-theme] [data-dm-dock-window] [data-chat-list-row] .unread-count-chip:not(#_) * { color: inherit !important; }
+
+/* PageKit uses the same controls on both sides of the desktop breakpoint. */
+@media (max-width: 1023px) {
+  html[data-theme='immersive'] {
+    [data-feed-island][data-im-toolbar] {
+      top: env(safe-area-inset-top) !important; height: 50px; width: 100%; border-radius: 0;
+    }
+    body:has([data-im-toolbar][aria-hidden=false]) [data-im-heading] { top: calc(50px + env(safe-area-inset-top)); }
+    [data-im-path=explore] [data-main-panel] { padding-top: env(safe-area-inset-top); }
+    [data-im-heading], [data-im-body] { width: 100%; min-width: 0; padding-inline: 12px !important; }
+    [data-im-heading] {
+      position: sticky; top: env(safe-area-inset-top); z-index: 40;
+      background: var(--background-color, #101010); padding-block: 6px 10px;
+    }
+    [data-im-title], [data-im-actions], [data-im-tabs], [data-im-section] > header {
+      display: flex; align-items: center; gap: 8px; min-width: 0; max-width: 100%;
+    }
+    [data-im-title], [data-im-section] > header { flex-wrap: wrap; }
+    [data-im-title] h1 { font-size: 20px; font-weight: 700; min-width: 0; max-width: 100%; }
+    [data-im-actions] { margin-inline-start: auto; overflow-x: auto; }
+    /* Keep both History actions beside the title even when the count wraps. */
+    [data-im-path=bookmarks] [data-im-title] {
+      display: grid; grid-template-columns: auto minmax(0, 1fr) auto; row-gap: 0;
+    }
+    [data-im-path=bookmarks] [data-im-title] > button { grid-area: 1 / 1 / 3 / 2; }
+    [data-im-path=bookmarks] [data-im-title] h1 { grid-area: 1 / 2; overflow-wrap: anywhere; }
+    [data-im-path=bookmarks] [data-im-subtitle] { grid-area: 2 / 2; margin: 0; overflow-wrap: anywhere; }
+    [data-im-path=bookmarks] [data-im-actions] { grid-area: 1 / 3 / 3 / 4; }
+    [data-im-title] button, [data-im-button] {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      min-height: 44px; min-width: 44px; flex: none;
+    }
+    [data-im-button], [data-im-tabs] > button, [data-im-heading] select {
+      background: var(--kit-chip-bg) !important; color: var(--kit-chip-ink) !important;
+      font-size: 14px; font-weight: 600; border-radius: 8px; padding: 8px 12px !important;
+    }
+    [data-im-tabs] {
+      overflow-x: auto; scroll-padding-inline: 8px; padding: 6px 0; scrollbar-width: thin;
+    }
+    [data-im-tabs] > button {
+      flex: none; white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; min-height: 40px;
+    }
+    [data-im-tabs] .sr-only { position: static; width: auto; height: auto; margin: 0; clip: auto; overflow: visible; }
+    [data-im-tabs] > button[aria-pressed=true], [data-im-button=primary] {
+      background: var(--kit-chip-ink) !important; color: var(--kit-chip-bg) !important;
+    }
+    [data-im-heading] select { max-width: 100%; margin-inline-start: 6px; }
+    [data-im-body] { padding-block: 8px calc(88px + env(safe-area-inset-bottom)) !important; }
+    [data-im-section], [data-im-empty] { min-width: 0; padding-block: 12px; }
+    [data-im-section] > header, [data-im-subtitle] { margin-bottom: 8px; }
+    [data-im-section] > header h2, [data-im-empty] h2 { font-size: 18px; font-weight: 650; }
+    [data-press-grid] { grid-template-columns: minmax(0, 1fr); max-width: 100%; }
+    [data-press-outlet] > *, [data-press-grid] a > * { min-width: 0; overflow-wrap: anywhere; }
+  }
+  html[data-theme='immersive'][data-system-tone='light'] [data-im-heading] { background: #fff; }
+}
+
+html[data-theme='immersive'] {
+  [data-im-reels] { min-height: 100dvh; padding-bottom: calc(72px + env(safe-area-inset-bottom)); }
+  [data-im-reels] > header { display: flex; align-items: center; gap: 12px; padding: 8px; }
+  [data-im-reels] > header h1 { flex: 1; font-weight: 700; }
+  [data-im-reels] > header button { padding: 10px; }
+  [data-im-reel-loading] { height: 85dvh; background: #101010; }
+  [data-im-reel] { background: #0f0f0f !important; color: white; }
+  [data-im-reel=desktop] [data-shorts-layout] { width: 100%; padding-block: 16px; }
+  [data-im-reel=desktop] [data-shorts-player] { max-width: calc(100% - 160px); border-radius: 14px; }
+  [data-im-thread] [data-shorts-layout] { padding-right: calc(min(34vw,420px) + 16px); }
+  [data-im-reel][data-im-thread] > button[aria-label] { right: min(34vw,420px); }
+  .im-reel-thread {
+    position: absolute; inset: 0 0 0 auto; width: min(34vw,420px); display: flex; flex-direction: column;
+    background: #181818; z-index: 30;
+  }
+  .im-reel-thread > header { display: flex; justify-content: space-between; padding: 16px; }
+  /* One 48px circle and a separate count. Keep the existing action target
+     and reaction anchor intact. Compact the gap before scrolling the rail. */
+  [data-im-reel] [data-shorts-actions][data-scroller-rail] {
+    display: flex; flex-direction: column; align-items: center;
+    gap: clamp(4px, calc(10dvh - 54px), 12px);
+    overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none;
+    color: white; text-shadow: 0 1px 3px #000;
+  }
+  .im-reel-actions { width: 60px; max-height: 100%; align-self: flex-end; }
+  [data-im-reel] [data-shorts-actions][data-im-covered] { visibility: hidden; pointer-events: none; }
+  [data-im-reel] [data-scroller-rail] > * { flex: none; }
+  [data-im-reel] [data-scroller-rail] > :is(button,[data-scroller-views]),
+  [data-im-reel] [data-scroller-rail] > span > button {
+    display: flex; align-items: center; flex-direction: column; justify-content: flex-start;
+    width: 52px; min-height: 48px; gap: 2px; color: white; padding: 0;
+  }
+  [data-im-reel] [data-scroller-rail] > :is(button,[data-scroller-views]) > :is(svg,[data-engaged-glyph]),
+  [data-im-reel] [data-scroller-rail] > span > button > :first-child {
+    box-sizing: border-box; width: 48px; height: 48px; flex: none;
+    padding: 11px; background: rgb(25 25 25 / 84%); border-radius: 50%;
+  }
+  [data-im-reel] [data-scroller-rail] button:hover > :first-child { background-color: #454545; }
+  [data-im-reel] [data-scroller-rail] :is(button,[data-scroller-views]) > span:last-child {
+    color: white; font-size: 12px; font-weight: 600; line-height: 16px;
+  }
+  /* 48px circle + 2px gap + 16px count + 12px between controls. */
+  [data-im-reel] [data-scroller-rail] > span { order: -3; }
+  [data-im-reel] [data-scroller-rail] > [data-shorts-comments] { order: -2; }
+  [data-im-reel] [data-scroller-rail] > [data-scroller-share] { order: -1; }
+  [data-im-reel] [data-scroller-rail] > [data-scroller-save] { order: 0; }
+  [data-im-reel] [data-scroller-rail] > [data-scroller-tip] { order: 1; }
+  [data-im-reel] [data-scroller-rail] > [data-shorts-info] { order: 2; }
+  [data-im-reel=phone] [data-shorts-actions][data-scroller-rail] {
+    right: max(12px, env(safe-area-inset-right)); width: 52px;
+  }
+  [data-im-reel=phone] div:has(> [data-shorts-seek-slot]) { padding-bottom: max(4px, env(safe-area-inset-bottom)); }
+  [data-im-reel=phone] div:has(> [data-shorts-seek-slot]) [data-scroller-rail] { bottom: 56px; max-height: calc(100dvh - 220px); }
+  /* Newer public players put a second 44px transport row below the timeline. */
+  [data-im-reel=phone] div:has(> [data-shorts-playback]) [data-scroller-rail] {
+    bottom: 100px; max-height: calc(100dvh - 264px);
+  }
+  [data-im-reel-nav] div:has(> [data-shorts-seek-slot]) { padding-bottom: 0; }
+  [data-im-reel-nav] [data-shorts-layout] { padding-bottom: calc(60px + env(safe-area-inset-bottom)); }
+}
+html[data-theme='immersive']:has([data-im-reel-nav]) [data-bottom-nav] {
+  z-index: 61; background: black; padding-block: 0 env(safe-area-inset-bottom);
+}
+
+html[data-theme='immersive'] {
+  [data-im-heading], [data-im-body], [data-im-title] > *, [data-im-build] [data-build-filters],
+  [data-im-body] [data-earnings-page], [data-im-body] [data-earnings-page] > * {
+    box-sizing: border-box; min-width: 0; max-width: 100%;
+  }
+  [data-im-heading] { --im-item: var(--kit-chip-bg); }
+  [data-im-tabs], [data-stats-sections], [data-chat-tabs] {
+    box-sizing: border-box; max-width: 100%; min-width: 0; flex-wrap: nowrap;
+    overflow-x: auto; overscroll-behavior-inline: contain; scroll-padding-inline: 12px;
+  }
+  [data-im-tabs] > button, [data-stats-sections] > a, [data-chat-tabs] > [data-chat-tab] {
+    flex: none; width: auto; min-width: max-content;
+  }
+  [data-phone-chat-tabs], [data-phone-chat-top] > div:has(> [data-chat-tabs]) {
+    min-width: 0; max-width: 100%; mask-image: none;
+  }
+  [data-phone-chat-top] [data-chat-tabs] { padding-inline: 12px 24px; }
+  [data-im-build] [data-im-title] img { width: 28px; height: 28px; }
+  [data-im-build] [data-im-title], [data-im-build] [data-build-filters] { margin-bottom: 6px; flex-wrap: wrap; }
+  [data-im-build] [data-im-tabs] { margin-block: 4px !important; }
+  [data-im-build] [data-build-filters] button { max-width: 100%; min-height: 36px; }
+  [data-im-balance] > div:first-child { flex-wrap: wrap; gap: 12px; }
+  [data-im-balance] > div:first-child > * { max-width: 100%; overflow-wrap: anywhere; }
+  [data-im-heading] > [data-im-title] > [data-im-actions] > a { white-space: normal; overflow-wrap: anywhere; }
+  [data-im-body] ul.snap-x { margin-inline: 0; max-width: 100%; scroll-padding-inline: 4px; }
+  [data-im-body] ul.snap-x > li { max-width: calc(100% - 8px); }
+  [data-supply-grid] { grid-template-columns: minmax(0, 1fr); }
+  :is([data-supply-grid],[data-press-grid]), :is([data-supply-grid],[data-press-grid]) > * > *,
+  [data-supply-grid] [data-chart], [data-press-grid] :is(.flex,a) {
+    box-sizing: border-box; min-width: 0; max-width: 100%; overflow-wrap: anywhere;
+  }
+  [data-supply-grid] [data-chart] { width: 100%; aspect-ratio: auto !important; }
+  [data-press-grid] a { white-space: normal !important; height: auto; }
+}
+@media (max-width: 639px) {
+  html[data-theme='immersive'] {
+    [data-im-build] [data-build-filters] > div { flex-basis: 100%; }
+    [data-im-heading]:has([data-im-subtitle]), [data-im-build] { position: relative; top: auto; }
+    [data-im-build] [data-im-title] { gap: 4px; }
+    [data-im-body] [data-earnings-page] :is(.overflow-x-auto,.flex) { min-width: 0; }
+    [data-im-body] [data-earnings-page] .overflow-x-auto:has(> [data-im-tabs]) { margin-inline: 0; padding-inline: 0; }
+  }
+}
+
+/* The selector is inside the heading, so the surrounding toolbar gap cannot
+   separate it from the title. Allow long translations to wrap. */
+html[data-theme='immersive'] [data-im-settings] [data-im-title] h1 {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+}
+html[data-theme='immersive'] [data-im-settings] [data-im-categories] {
+  margin-inline-start: 0;
+  max-width: 100%;
+}
+
+/* Create menu: flat like the docked chat, and clear of the 56px top bar when
+   the bar's own Create button opens it. */
+html[data-theme='immersive'][data-theme] [data-ask-layer] { --ask-sheet: #181818; }
+html[data-theme='immersive'][data-system-tone='light'] [data-ask-layer] { --ask-sheet: #fff; }
+@media (min-width: 1024px) {
+  html[data-theme='immersive'] [data-ask-menu] { top: max(var(--ask-top, 120px), 64px); }
+}
