@@ -226,7 +226,7 @@ function WalletAffiliatePage({ wallet }: { wallet: string | null }) {
         <AuthGate description={_copy("copy.ac2b28aec04a", { defaultValue: "You need a Riftn account to access the affiliate programme." })} />
       ) : (
         <>
-        <PageIsland className={scroller ? undefined : 'mx-auto max-w-5xl'} backFallback="/app" icon="affiliate" title={t('nav.affiliate')} subtitle={_copy("affiliate.headline", { defaultValue: "Earn {{l1}}% from everyone you invite, and {{l2}}% from everyone they invite.", l1: AFFILIATE_L1_COMMISSION_PCT, l2: AFFILIATE_L2_COMMISSION_PCT })} />
+        <PageIsland className={scroller ? undefined : 'mx-auto max-w-5xl'} backFallback="/app" title={t('nav.affiliate')} subtitle={_copy("affiliate.headline", { defaultValue: "Earn {{l1}}% from everyone you invite, and {{l2}}% from everyone they invite.", l1: AFFILIATE_L1_COMMISSION_PCT, l2: AFFILIATE_L2_COMMISSION_PCT })} />
         <PageBody className={scroller ? 'scroller-affiliate' : 'mx-auto max-w-5xl pt-3'}>
           <InviteCodeClaimCard className={scroller ? 'w-full' : 'mx-auto w-full max-w-2xl'} />
           <InvitePanel data-kit-section={immersive ? undefined : ''} data-im-section={immersive || undefined}
