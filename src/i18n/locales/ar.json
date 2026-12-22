@@ -10589,6 +10589,7 @@
     "coverTooLarge": "يجب أن يقل حجم صورة الغلاف عن 8 ميغابايت",
     "enterTitle": "يرجى إدخال عنوان للبث",
     "screenShareCancelled": "أُلغيت مشاركة الشاشة.",
+    "cancelled": "أُلغي البث المباشر",
     "shopItemsNotAttached_one": "{{count}} لا يمكن إرفاق عنصر المتجر — أضفه من لوحة المتجر.",
     "shopItemsNotAttached_other": "تعذّر إرفاق {{count}} منتج من المتجر — أضفها من لوحة المتجر.",
     "publishing": "جارٍ النشر في قاعدة البيانات اللامركزية...",

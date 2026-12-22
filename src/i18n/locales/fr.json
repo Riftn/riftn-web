@@ -10561,6 +10561,7 @@
     "coverTooLarge": "L'image de couverture doit faire moins de 8 Mo",
     "enterTitle": "Veuillez entrer un titre de flux",
     "screenShareCancelled": "Le partage d'écran a été annulé.",
+    "cancelled": "Direct annulé",
     "shopItemsNotAttached_one": "L'article de la boutique {{count}} n'a pas pu être attaché — ajoutez-le à partir du panneau de la boutique.",
     "shopItemsNotAttached_other": "Les articles de la boutique {{count}} n'ont pas pu être attachés — ajoutez-les à partir du panneau de la boutique.",
     "publishing": "Publication dans la base de données décentralisée...",

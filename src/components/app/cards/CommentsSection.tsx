@@ -186,6 +186,8 @@ export type { Comment, VoiceNote };
 
 interface CommentsSectionProps {
   watchPanel?: boolean;
+  /** Goes up each time the post's Comment button is pressed: focus the box. */
+  composerAsked?: number;
   tokenId: string;
   onClose: () => void;
   initialTab?: 'replies' | 'quotes' | 'reposts' | 'search';
@@ -1366,7 +1368,7 @@ function useFloatingPin(
   }, [on, barRef, slotRef, sectionRef]);
 }
 
-function CommentsSectionForAccount({ tokenId, onClose, initialTab, onSelectionChange, embedded = false, commentsDisabled = false, replyPolicy, forKids = false, postAuthorAddress, onDirtyChange, page = false, stage = false, stageCount, knownCount, onStageTabChange, placeholder, watchPanel = false }: CommentsSectionProps) {
+function CommentsSectionForAccount({ tokenId, onClose, initialTab, onSelectionChange, embedded = false, commentsDisabled = false, replyPolicy, forKids = false, postAuthorAddress, onDirtyChange, page = false, stage = false, stageCount, knownCount, onStageTabChange, placeholder, watchPanel = false, composerAsked = 0 }: CommentsSectionProps) {
   const displayStageCount = useCommentCount(stage || watchPanel ? tokenId : undefined, stageCount ?? knownCount ?? 0);
   // A kids post's thread is open to Kids Mode only. The post's own author is
   // exempt server-side, but they are also the one person who can always reach
@@ -1593,6 +1595,12 @@ function CommentsSectionForAccount({ tokenId, onClose, initialTab, onSelectionCh
     window.addEventListener(POST_STAGE_COMPOSE_EVENT, open);
     return () => window.removeEventListener(POST_STAGE_COMPOSE_EVENT, open);
   }, [stage]);
+  useEffect(() => {
+    const input = inputRef.current;
+    if (!composerAsked || !input) return;
+    input.focus({ preventScroll: true });
+    input.scrollIntoView?.({ block: 'nearest' });
+  }, [composerAsked]);
   // A restored draft opens the composer already expanded: the collapsed well is
   // one line tall, so anything longer would come back apparently truncated.
   const [isInputExpanded, setIsInputExpanded] = useState(() => Boolean(restoredDraft?.text));
@@ -3895,6 +3903,8 @@ function CommentsSectionForAccount({ tokenId, onClose, initialTab, onSelectionCh
                     // Collapse only if empty and no attachments
                     if (!newComment.trim() && !voiceNote && !commentImage && !commentGifUrl && !replyTo) {
                       setTimeout(() => {
+                        // Comment pressed again: the cursor is already back.
+                        if (document.activeElement === inputRef.current) return;
                         setIsInputExpanded(false);
                         if (inputRef.current) inputRef.current.style.height = '';
                         // Left empty: the phone post page puts the composer away

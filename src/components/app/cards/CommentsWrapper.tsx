@@ -64,6 +64,7 @@ interface CommentsWrapperProps {
   forceInline?: boolean;
   /** Keep the composer and header in view while the list scrolls beside a video. */
   watchPanel?: boolean;
+  composerAsked?: number;
   /** Phone post page ("Stage") — see CommentsSection `stage`. Inline only. */
   stage?: boolean;
   stageCount?: number;
@@ -274,7 +275,7 @@ function DiscardGuard({ onKeepWriting, onDiscard }: { onKeepWriting: () => void;
   );
 }
 
-export function CommentsWrapper({ open, onOpenChange, tokenId, initialTab, immersive = false, commentsDisabled = false, replyPolicy, forKids = false, postAuthorAddress, forceInline = false, watchPanel = false, stage = false, stageCount, knownCount, onStageTabChange }: CommentsWrapperProps) {
+export function CommentsWrapper({ open, onOpenChange, tokenId, initialTab, immersive = false, commentsDisabled = false, replyPolicy, forKids = false, postAuthorAddress, forceInline = false, watchPanel = false, composerAsked, stage = false, stageCount, knownCount, onStageTabChange }: CommentsWrapperProps) {
   // Inline, split and immersive layouts mount different thread trees.
   // Keep the committed selection local to this opening of this post. A
   // late exit from an older thread can only write to its own session.
@@ -450,6 +451,7 @@ export function CommentsWrapper({ open, onOpenChange, tokenId, initialTab, immer
             page={!watchPanel}
             embedded={watchPanel}
             watchPanel={watchPanel}
+            composerAsked={composerAsked}
             stage={stage}
             stageCount={stageCount}
             knownCount={knownCount}

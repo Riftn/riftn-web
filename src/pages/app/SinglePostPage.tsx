@@ -1082,6 +1082,10 @@ function SinglePostPageContent({ inOverlay = false, overrideId, detailsOnly = fa
   const [showPageComments, setShowPageComments] = useState(() => !desktopView() || !!focusCommentId || askedForComments.current);
   const [playback, setPlayback] = useState<PostPlayback | null>(null);
   const [watchClosed, setWatchClosed] = useState(false);
+  // Comment always opens the discussion and puts the cursor in the box. It
+  // used to flip it, so on a video post, where the discussion is already open,
+  // the first click took the box away.
+  const [composerAsked, setComposerAsked] = useState(0);
   const [postOptions, setPostOptions] = useState<(() => void) | null>(null);
   const registerPostOptions = useCallback((open: (() => void) | null) => setPostOptions(() => open), []);
   const [pageCommentsInitialTab, setPageCommentsInitialTab] = useState<'replies' | 'quotes' | 'reposts' | 'search' | undefined>();
@@ -1091,6 +1095,7 @@ function SinglePostPageContent({ inOverlay = false, overrideId, detailsOnly = fa
   useEffect(() => {
     setShowPageComments(!desktopView() || !!focusCommentId || askedForComments.current);
     setWatchClosed(false);
+    setComposerAsked(0);
     askedForComments.current = false;
     setPageCommentsInitialTab(undefined);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -1098,11 +1103,8 @@ function SinglePostPageContent({ inOverlay = false, overrideId, detailsOnly = fa
 
   const handleOpenPageComments = useCallback((tab?: 'replies' | 'quotes' | 'reposts' | 'search') => {
     setPageCommentsInitialTab(tab);
-    if (tab) {
-      setShowPageComments(true);
-      return;
-    }
-    setShowPageComments((open) => !open);
+    setShowPageComments(true);
+    if (!tab) setComposerAsked(asked => asked + 1);
   }, []);
   const [detailsExpanded, setDetailsExpanded] = useState(false);
   const retainedCommentsRef = useRef<HTMLDivElement>(null);
@@ -1570,7 +1572,8 @@ function SinglePostPageContent({ inOverlay = false, overrideId, detailsOnly = fa
   const openPageComments = useCallback((tab?: 'replies' | 'quotes' | 'reposts' | 'search') => {
     if (watchPost) {
       setPageCommentsInitialTab(tab);
-      setWatchClosed(closed => tab ? false : !closed);
+      setWatchClosed(false);
+      if (!tab) setComposerAsked(asked => asked + 1);
       return;
     }
     if (!splitComments) {
@@ -1726,6 +1729,7 @@ function SinglePostPageContent({ inOverlay = false, overrideId, detailsOnly = fa
       open={watchPost || showPageComments}
       onOpenChange={watchPost ? open => setWatchClosed(!open) : setShowPageComments}
       watchPanel={watchPost}
+      composerAsked={composerAsked}
       tokenId={String(id)}
       initialTab={pageCommentsInitialTab}
       commentsDisabled={!!(post as { commentsDisabled?: boolean }).commentsDisabled}
