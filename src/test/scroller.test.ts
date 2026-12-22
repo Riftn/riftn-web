@@ -24,11 +24,12 @@ it('uses the original artwork without replacing the media navigation or its moti
   expect(read('styles/immersive-pages.css')).not.toContain('[data-kit-island-icon]');
 });
 
-it('keeps LIVE to rooms that are on air right now', () => {
+it('opens LIVE on a room on air and carries on into the replays', () => {
   const room = { id: 'room', isLive: true, playbackUrl: 'room.m3u8' } as LiveStream;
   const replay = { id: 'new', isLive: false, replayUrl: 'new.mp4' } as LiveStream;
   const old = { ...replay, id: 'old', replayUrl: 'old.mp4' };
-  expect(scrollerRooms([room, replay, room])).toEqual([room]);
+  expect(scrollerRooms([replay, room, old, room, replay])).toEqual([room, replay, old]);
+  expect(scrollerRooms([room, { ...replay, isLocked: true }])).toEqual([room]);
   expect(scrollerRooms([{ ...room, isLocked: true }, replay, old, replay])).toEqual([]);
   expect(scrollerRooms([replay, old])).toEqual([]);
 });
@@ -348,7 +349,7 @@ it('keeps one Live entry on desktop: the brand button, not a second rail link', 
 it('moves the phone overlay with its own slide and gives photo songs the player row', () => {
   const viewer = read('components/app/cards/ShortsViewer.tsx');
   expect(viewer).toContain('data-shorts-overlay-slide');
-  expect(viewer).toMatch(/data-shorts-overlay-slide[\s\S]*?initial=\{\{ y: overlayEnterFrom \}\}[\s\S]*?style=\{\{ y: dragOffset \}\}[\s\S]*?phoneStack\(false\)/);
+  expect(viewer).toMatch(/<PagerSlide[^>]*?page=\{page\}[^>]*?data-shorts-overlay-slide[\s\S]*?style=\{\{ y: dragOffset \}\}[\s\S]*?phoneStack\(false\)/);
   expect(viewer).toContain('const phonePlayer = phoneVideo || (isMobile && photoSong)');
   expect(viewer).toContain('timeLayer={isActive && phonePlayer');
 });

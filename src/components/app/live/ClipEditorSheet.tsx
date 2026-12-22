@@ -10,15 +10,17 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import * as SliderPrimitive from '@radix-ui/react-slider';
-import { Loader2 } from 'lucide-react';
+import { Loader2, Play, Volume2, VolumeX } from 'lucide-react';
 import { toast } from 'sonner';
 import { Link } from 'react-router-dom';
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from '@/components/ui/drawer';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { MediaControlIcon } from '@/components/app/video/MediaControlIcon';
 import { useAuth } from '@/contexts/AuthContext';
+import { useQuietPage } from '@/hooks/use-quiet-page';
 import {
-  CLIP_MAX_S, CLIP_MIN_S, CLIP_WAIT_MS, liveClipLink, postLiveClip, renderLiveClip, waitForClip, type LiveClip,
+  CLIP_MAX_S, CLIP_MIN_S, CLIP_WAIT_MS, liveClipLink, postLiveClip, renderLiveClip, resumeLiveClip, waitForClip, type LiveClip,
 } from '@/lib/api/live-clips';
 
 interface Props {
@@ -67,6 +69,78 @@ export function clampRange(start: number, end: number, lo: number, hi: number, m
   return [roundedStart, roundedEnd];
 }
 
+/** The grabbed stretch, looping inside the pick. Tap to pause; its own sound button. */
+function TrimPreview({ src, start, end, videoRef }: { src: string; start: number; end: number; videoRef: React.RefObject<HTMLVideoElement> }) {
+  const { t } = useTranslation();
+  const [playing, setPlaying] = useState(false);
+  const [muted, setMuted] = useState(false);
+  const pick = useRef({ start, end });
+  pick.current = { start, end };
+
+  const play = useCallback(async () => {
+    const v = videoRef.current;
+    if (!v) return;
+    try {
+      await v.play();
+    } catch (e) {
+      // The grab took a few seconds, so the tap that asked for it no longer
+      // counts: Safari then only starts a silent video.
+      if ((e as Error)?.name !== 'NotAllowedError' || v.muted) return;
+      v.muted = true;
+      setMuted(true);
+      await v.play().catch(() => undefined);
+    }
+  }, [videoRef]);
+
+  const loop = (v: HTMLVideoElement) => {
+    if (v.currentTime < pick.current.start - 0.3 || v.currentTime > pick.current.end) v.currentTime = pick.current.start;
+  };
+
+  return (
+    <div data-on-media className="relative overflow-hidden rounded-lg bg-black">
+      <video
+        ref={videoRef}
+        src={src}
+        className="aspect-video w-full object-contain"
+        playsInline
+        preload="auto"
+        muted={muted}
+        onLoadedMetadata={(e) => {
+          e.currentTarget.currentTime = pick.current.start;
+          void play();
+        }}
+        onTimeUpdate={(e) => loop(e.currentTarget)}
+        onPlay={() => setPlaying(true)}
+        onPause={() => setPlaying(false)}
+        // The pick usually runs to the last frame, where the video stops by itself.
+        onEnded={(e) => {
+          e.currentTarget.currentTime = pick.current.start;
+          void play();
+        }}
+        onClick={(e) => (e.currentTarget.paused ? void play() : e.currentTarget.pause())}
+      />
+      {!playing && (
+        <span aria-hidden className="pointer-events-none absolute inset-0 flex items-center justify-center text-white">
+          <MediaControlIcon icon={Play} size={40} />
+        </span>
+      )}
+      <button
+        type="button"
+        onClick={() => {
+          const v = videoRef.current;
+          if (!v) return;
+          v.muted = !muted;
+          setMuted(!muted);
+        }}
+        aria-label={muted ? t('stages.unmute', 'Unmute') : t('stages.mute', 'Mute')}
+        className="absolute bottom-0 right-0 flex h-11 w-11 items-center justify-center text-white"
+      >
+        <MediaControlIcon icon={muted ? VolumeX : Volume2} />
+      </button>
+    </div>
+  );
+}
+
 export function ClipEditorSheet({ clip: initial, open, onOpenChange, onChange, startError, onRetry }: Props) {
   const { t } = useTranslation();
   const { walletAddress } = useAuth();
@@ -78,7 +152,7 @@ export function ClipEditorSheet({ clip: initial, open, onOpenChange, onChange, s
   // Bumped by Retry while the clip is still cutting, to wait for it again.
   const [attempt, setAttempt] = useState(0);
   const videoRef = useRef<HTMLVideoElement>(null);
-  const lastMoved = useRef<'start' | 'end'>('end');
+  const bodyRef = useRef<HTMLDivElement>(null);
 
   const update = useCallback((next: LiveClip) => {
     setClip(next);
@@ -104,6 +178,8 @@ export function ClipEditorSheet({ clip: initial, open, onOpenChange, onChange, s
     const controller = new AbortController();
     waitForClip(clipId, status, { signal: controller.signal, timeoutMs: CLIP_WAIT_MS[status] })
       .then((next) => {
+        // Closed or started over while the answer was on its way.
+        if (controller.signal.aborted) return;
         update(next);
         if (next.status === 'draft' && status === 'capturing') {
           setRange(clampRange(next.start ?? 0, next.end ?? next.windowEnd, next.windowStart, next.windowEnd, 'end'));
@@ -111,22 +187,13 @@ export function ClipEditorSheet({ clip: initial, open, onOpenChange, onChange, s
         if (next.status === 'draft' && status === 'rendering' && next.error) setError(next.error);
       })
       .catch((e: Error) => {
-        if (e.name !== 'AbortError') setError(e.message);
+        if (!controller.signal.aborted) setError(e.message);
       });
     return () => controller.abort();
   }, [open, clipId, status, update, attempt]);
 
-  // Loop the preview inside the picked stretch.
   const [start, end] = range;
-  useEffect(() => {
-    const v = videoRef.current;
-    if (!v || status !== 'draft') return;
-    const onTime = () => {
-      if (v.currentTime < start - 0.3 || v.currentTime > end) v.currentTime = start;
-    };
-    v.addEventListener('timeupdate', onTime);
-    return () => v.removeEventListener('timeupdate', onTime);
-  }, [start, end, status]);
+  useQuietPage(open && (status === 'draft' || status === 'ready'), bodyRef);
 
   const seekTo = (s: number) => {
     const v = videoRef.current;
@@ -136,7 +203,6 @@ export function ClipEditorSheet({ clip: initial, open, onOpenChange, onChange, s
   const onRange = (values: number[]) => {
     const [s, e] = values;
     const moved = s !== range[0] ? 'start' : 'end';
-    lastMoved.current = moved;
     const next = clampRange(s, e, clip!.windowStart, clip!.windowEnd, moved);
     setRange(next);
     seekTo(moved === 'start' ? next[0] : Math.max(next[0], next[1] - 2));
@@ -189,7 +255,15 @@ export function ClipEditorSheet({ clip: initial, open, onOpenChange, onChange, s
 
   const retry = () => {
     setError(null);
-    if (clip?.status === 'rendering' || (clip?.status === 'capturing' && !onRetry)) setAttempt((n) => n + 1);
+    if (clip?.status === 'rendering') {
+      // Starts the cut again if the server lost it; waits on if it is still going.
+      void resumeLiveClip(clip.id, start, end, title)
+        .then((next) => {
+          update(next);
+          setAttempt((n) => n + 1);
+        })
+        .catch((e: Error) => setError(e.message));
+    } else if (clip?.status === 'capturing' && !onRetry) setAttempt((n) => n + 1);
     else onRetry?.();
   };
   const canRetry = !!onRetry || clip?.status === 'rendering' || clip?.status === 'capturing';
@@ -218,17 +292,7 @@ export function ClipEditorSheet({ clip: initial, open, onOpenChange, onChange, s
     const length = end - start;
     body = (
       <div className="space-y-4">
-        <video
-          ref={videoRef}
-          src={clip.sourceUrl}
-          className="aspect-video w-full rounded-lg bg-black object-contain"
-          playsInline
-          autoPlay
-          muted={false}
-          controls={false}
-          onLoadedMetadata={() => seekTo(start)}
-          onClick={(e) => (e.currentTarget.paused ? e.currentTarget.play() : e.currentTarget.pause())}
-        />
+        <TrimPreview key={clip.sourceUrl} src={clip.sourceUrl} start={start} end={end} videoRef={videoRef} />
         <div>
           <SliderPrimitive.Root
             className="relative flex w-full touch-none select-none items-center py-3"
@@ -239,14 +303,14 @@ export function ClipEditorSheet({ clip: initial, open, onOpenChange, onChange, s
             onValueChange={onRange}
             minStepsBetweenThumbs={CLIP_MIN_S * 10}
           >
-            <SliderPrimitive.Track className="relative h-2 w-full grow overflow-hidden rounded-full bg-white/10">
-              <SliderPrimitive.Range className="absolute h-full rounded-full bg-primary" />
+            <SliderPrimitive.Track className="relative h-2 w-full grow overflow-hidden rounded-full bg-foreground/15">
+              <SliderPrimitive.Range className="absolute h-full rounded-full bg-foreground" />
             </SliderPrimitive.Track>
             {[t('liveClips.trimStart', 'Clip start'), t('liveClips.trimEnd', 'Clip end')].map((label) => (
               <SliderPrimitive.Thumb
                 key={label}
                 aria-label={label}
-                className="block h-5 w-5 rounded-full border-2 border-primary bg-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="relative block h-5 w-5 rounded-full before:absolute before:-inset-3 before:content-[''] border-2 border-foreground bg-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               />
             ))}
           </SliderPrimitive.Root>
@@ -310,7 +374,7 @@ export function ClipEditorSheet({ clip: initial, open, onOpenChange, onChange, s
             {clip?.kind === 'highlight' ? t('liveClips.highlightTitle', 'Highlight') : t('liveClips.title', 'Clip')}
           </DrawerTitle>
         </DrawerHeader>
-        <div className="max-h-[80vh] overflow-y-auto px-4 pb-6">
+        <div ref={bodyRef} className="max-h-[80vh] overflow-y-auto px-4 pb-6">
           {body}
           {error && !stuck && <p className="mt-3 text-center text-sm text-destructive">{error}</p>}
         </div>

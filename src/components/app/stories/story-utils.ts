@@ -31,7 +31,9 @@ export function localAge(iso: string | null | undefined, language: string | unde
 
 /** The moment to start on: the first one not watched yet, else the first. */
 export function startIndex(entry: ShelfEntry): number {
-  const i = entry.items.findIndex(it => !it.viewed);
+  // What the tile showed leads. A live, mint or replay in front is where to start.
+  if (entry.items[0]?.activity) return 0;
+  const i = entry.items.findIndex((x) => !x.activity && !x.viewed);
   return i < 0 ? 0 : i;
 }
 

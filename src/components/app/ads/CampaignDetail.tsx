@@ -165,7 +165,7 @@ export function CampaignDetail({ id, onBack }: { id: string; onBack: () => void 
   }
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
       {/* Header */}
       <div className="flex items-start justify-between gap-3">
         <div className="flex items-center gap-2 min-w-0">
@@ -225,7 +225,7 @@ export function CampaignDetail({ id, onBack }: { id: string; onBack: () => void 
           [t('ads.clicks'), `${formatCompact(totals.clicks)} · ${totals.ctr.toFixed(2)}%`],
           [t('ads.dailyBudgetShort'), `${formatUsd(campaign.daily_budget_usd)}/day`],
         ].map(([label, val]) => (
-          <div key={label} className="rounded-2xl border border-foreground/10 bg-foreground/[0.03] p-3.5">
+          <div key={label} data-page-bento className="rounded-xl bg-zinc-900 p-3.5">
             <p className="text-[11px] text-muted-foreground">{label}</p>
             <p className="text-base font-bold text-foreground">{val}</p>
           </div>
@@ -233,7 +233,7 @@ export function CampaignDetail({ id, onBack }: { id: string; onBack: () => void 
       </div>
 
       {/* Performance chart */}
-      <div className="rounded-2xl border border-foreground/10 bg-foreground/[0.03] p-4">
+      <div data-page-bento className="rounded-xl bg-zinc-900 p-4">
         <p className="text-sm font-semibold text-foreground mb-3">{t('ads.dailyPerformance')}</p>
         {trend.length === 0 ? (
           <p className="text-sm text-muted-foreground py-6 text-center">{t('ads.noDeliveryYet')}</p>
@@ -242,13 +242,13 @@ export function CampaignDetail({ id, onBack }: { id: string; onBack: () => void 
 
       {/* POVR tier breakdown */}
       {Object.keys(totals.byTier).length > 0 && (
-        <div className="rounded-2xl border border-foreground/10 bg-foreground/[0.03] p-4">
+        <div data-page-bento className="rounded-xl bg-zinc-900 p-4">
           <p className="text-sm font-semibold text-foreground mb-3">{t('ads.performanceByTier')}</p>
           <div className="space-y-2">
             {Object.entries(totals.byTier)
               .sort((a, b) => b[1].spend - a[1].spend)
               .map(([tier, v]) => (
-                <div key={tier} className="flex items-center justify-between gap-3 rounded-xl border border-foreground/10 px-3.5 py-2.5 text-sm">
+                <div key={tier} className="flex items-center justify-between gap-3 border-b border-foreground/10 py-2.5 text-sm last:border-b-0 last:pb-0">
                   <span className="font-medium text-foreground">{tierLabel(tier)}</span>
                   <span className="text-muted-foreground text-xs">
                     {formatCompact(v.impressions)}{_copy("copy.4a9c3a78d864", { defaultValue: " imp · " })}{formatCompact(v.clicks)}{_copy("copy.f12cc90aad82", { defaultValue: " clicks · " })}{formatUsd(v.spend)}
@@ -263,7 +263,7 @@ export function CampaignDetail({ id, onBack }: { id: string; onBack: () => void 
       <BudgetEditor campaign={campaign} />
 
       {/* Targeting */}
-      <div className="rounded-2xl border border-foreground/10 bg-foreground/[0.03] p-4">
+      <div data-page-bento className="rounded-xl bg-zinc-900 p-4">
         <div className="flex items-center justify-between mb-2">
           <p className="text-sm font-semibold text-foreground">{t('ads.targeting')}</p>
           <Button
@@ -292,7 +292,7 @@ export function CampaignDetail({ id, onBack }: { id: string; onBack: () => void 
       </div>
 
       {/* Creatives */}
-      <div className="rounded-2xl border border-foreground/10 bg-foreground/[0.03] p-4 space-y-3">
+      <div data-page-bento className="rounded-xl bg-zinc-900 p-4 space-y-3">
         <div className="flex items-center justify-between">
           <p className="text-sm font-semibold text-foreground">{t('ads.creatives')}</p>
           <Button size="sm" variant="ghost" className="text-muted-foreground hover:text-foreground" onClick={() => setAddingCreative((v) => !v)}>
@@ -364,7 +364,7 @@ function BudgetEditor({ campaign }: { campaign: { id: string; daily_budget_usd: 
   const dirty = Number(daily) !== Number(campaign.daily_budget_usd) || Number(total) !== Number(campaign.total_budget_usd);
 
   return (
-    <div className="rounded-2xl border border-foreground/10 bg-foreground/[0.03] p-4">
+    <div data-page-bento className="rounded-xl bg-zinc-900 p-4">
       <p className="text-sm font-semibold text-foreground mb-3">{t('ads.budget')}</p>
       <div className="grid grid-cols-2 gap-3">
         <div>

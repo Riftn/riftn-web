@@ -13,6 +13,7 @@ import Trash2 from "@/components/ui/cut-icons/delete";
 import Check from "@/components/ui/cut-icons/check";
 import MapPin from "@/components/ui/cut-icons/location";
 
+import type { ShopRecipient } from '@/lib/api/dehub/app-tokens';
 import { toast } from 'sonner';
 
 interface AddressFields {
@@ -28,7 +29,8 @@ interface AddressFields {
 const EMPTY: AddressFields = { full_name: '', address_line1: '', address_line2: '', city: '', state: '', postal_code: '', country: '' };
 
 interface Props {
-  onChange: (formatted: string) => void;
+  /** The address as one line, and the same address field by field. */
+  onChange: (formatted: string, recipient: ShopRecipient) => void;
 }
 
 export function ShippingAddressForm({ onChange }: Props) {
@@ -58,7 +60,15 @@ export function ShippingAddressForm({ onChange }: Props) {
   // Emit formatted address on change
   useEffect(() => {
     const parts = [fields.full_name, fields.address_line1, fields.address_line2, fields.city, fields.state, fields.postal_code, fields.country].filter(Boolean);
-    onChange(parts.join(', '));
+    onChange(parts.join(', '), {
+      name: fields.full_name.trim(),
+      address1: fields.address_line1.trim(),
+      address2: fields.address_line2.trim(),
+      city: fields.city.trim(),
+      state: fields.state.trim(),
+      zip: fields.postal_code.trim(),
+      country: fields.country.trim(),
+    });
   }, [fields]);
 
   // After save succeeds, auto-select the newly saved address

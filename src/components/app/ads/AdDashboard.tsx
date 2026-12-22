@@ -22,11 +22,11 @@ export function AdDashboard({ campaign, select, openInbox }: Props) {
   const notes = inbox.data?.pages.flatMap(page => page.notes) ?? [];
   const ctr = totals[0] ? (100 * totals[1] / totals[0]).toFixed(2) + '%' : '—';
   const ecpm = totals[0] ? showValue(2, 1000 * totals[2] / totals[0]) : '—';
-  return <section className="space-y-4 rounded-2xl border border-foreground/10 bg-foreground/[0.03] p-4 text-foreground">
+  return <section data-page-bento className="space-y-4 rounded-xl bg-zinc-900 p-4 text-white">
     <div className="flex flex-wrap items-center justify-between gap-3">
-      <h2 className="text-xl font-bold tracking-tight">{openInbox ? 'Performance' : 'Feedback'}</h2>
+      <h2 className="text-[15px] font-bold">{openInbox ? 'Performance' : 'Feedback'}</h2>
       <div className="flex max-w-full items-center gap-2">
-        <select aria-label="Campaign" className="min-w-0 max-w-56 rounded-xl border border-foreground/15 bg-background px-3 py-2 text-sm"
+        <select aria-label="Campaign" className="min-w-0 max-w-56 h-9 rounded-lg border border-foreground/15 bg-background px-3 text-sm text-foreground"
           value={campaign ?? ''} onChange={event => select(event.target.value || null)}>
           <option value="">All campaigns</option>
           {campaigns.data?.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}

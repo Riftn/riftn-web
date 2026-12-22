@@ -112,6 +112,36 @@ describe('createWheelPager', () => {
     expect(run(spin, {}, { wheelDeltaY: -120 }).steps).toEqual([[0, 'next']]);
   });
 
+  it('counts one roll of the mouse wheel as one short, however many notches', () => {
+    // An ordinary finger roll: eight notches over half a second.
+    const roll = Array.from({ length: 8 }, (_, i): [number, number] => [i * 65, 100]);
+    expect(run(roll, {}, { wheelDeltaY: -120 }).steps).toEqual([[0, 'next']]);
+    // A second roll after a short breath is a second short.
+    const two = [...roll, ...roll.map(([t, d]): [number, number] => [t + 700, d])];
+    expect(run(two, {}, { wheelDeltaY: -120 }).steps).toEqual([[0, 'next'], [700, 'next']]);
+    // Keeping it rolling carries on, at a pace the eye can follow.
+    const held = Array.from({ length: 50 }, (_, i): [number, number] => [i * 50, 100]);
+    expect(run(held, {}, { wheelDeltaY: -120 }).steps.map(([t]) => t)).toEqual([0, 700, 1400, 2100]);
+  });
+
+  it('keeps a swipe to one short when a busy page hands its events over in lumps', () => {
+    const swipe: Array<[number, number]> = [];
+    for (let i = 0; i < 125; i++) swipe.push([i * 16, Math.max(1, Math.round(i < 6 ? 20 + i * 15 : 95 * Math.exp(-(i - 6) / 30)))]);
+    // Every stall length, starting at every point of the tail.
+    for (const stall of [50, 100, 180, 240, 320, 450]) {
+      for (let from = 100; from < 1500; from += 16) {
+        const lumped: Array<[number, number]> = [];
+        let held = 0;
+        for (const [t, d] of swipe) {
+          if (t >= from && t < from + stall) { held += d; continue; }
+          lumped.push([t, d + held]);
+          held = 0;
+        }
+        expect(run(lumped).steps, `stall ${stall} at ${from}`).toHaveLength(1);
+      }
+    }
+  });
+
   it('rubber bands at the end of the list instead of paging', () => {
     const pager = createWheelPager();
     let r = pager.read({ deltaY: 40, timeStamp: 0 }, H, false, true);

@@ -5,11 +5,13 @@ import { formatCount } from '@/lib/format-count';
 import { cn } from '@/lib/utils';
 
 /** One filter chip on the Market page: white when picked, a quiet key when not. */
-export function MarketChip({ on, dot, count: total, onClick, children }: {
+export function MarketChip({ on, dot, count: total, onClick, label, children }: {
   on: boolean;
   /** A small colour dot in front of the label. */
   dot?: string;
   count?: number;
+  /** Says what it does when it shows no words. */
+  label?: string;
   onClick: () => void;
   children: ReactNode;
 }) {
@@ -19,6 +21,7 @@ export function MarketChip({ on, dot, count: total, onClick, children }: {
       data-market-chip
       data-keep-white={on || undefined}
       aria-pressed={on}
+      aria-label={label}
       onClick={onClick}
       className={cn(
         'relative inline-flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border px-3 text-[13px] font-semibold transition-colors after:absolute after:-inset-y-1.5 after:inset-x-0',

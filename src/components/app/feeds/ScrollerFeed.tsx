@@ -22,7 +22,9 @@ import { useUnifiedFeed } from '@/hooks/use-unified-feed';
 import { useDeHubLive, mapApiLiveStreamToLocal } from '@/hooks/use-dehub-feed';
 import { useVerticalOptOuts } from '@/hooks/use-stream-overlay';
 import { interleaveLive, isVerticalFeedLive, liveToShort } from '@/lib/live-shorts';
+import { holdSlides } from '@/lib/stable-slides';
 import { toReelShorts } from '@/lib/profile-reel';
+import type { ShortVideo } from '@/types/feed.types';
 import { ShortsViewer } from '../cards/ShortsViewer';
 import { ScrollerLogoMenu } from '../profile/ScrollerProfileMenu';
 import { ScrollerSkeleton } from './ScrollerSkeleton';
@@ -295,7 +297,7 @@ function ScrollerSource({ following, postType, select, menu, setMenu, openMenu, 
   // to the back, so the refreshed feed opens on posts not seen a moment ago.
   const [round, setRound] = useState(0);
   const seenTop = useRef(new Set<string>());
-  const slides = useMemo(() => {
+  const ranked = useMemo(() => {
     const rows = feed.data?.pages.flatMap(page => page.items || []) ?? [];
     const fresh = toReelShorts(rows.filter(item => item.postType !== 'live' && (following || publicPost(item))));
     const posts = seenTop.current.size
@@ -307,6 +309,15 @@ function ScrollerSource({ following, postType, select, menu, setMenu, openMenu, 
     return interleaveLive(posts, rooms);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [feed.data, publicPost, following, postType, candidates, off, round]);
+  // Background refreshes never move the posts someone is swiping through.
+  const watching = useRef<ShortVideo['id'] | null>(null);
+  const onCurrent = useCallback((id: ShortVideo['id']) => { watching.current = id; }, []);
+  const shown = useRef<{ round: number; slides: ShortVideo[] }>({ round, slides: [] });
+  const slides = useMemo(() => {
+    const held = shown.current.round === round ? holdSlides(shown.current.slides, ranked, watching.current) : ranked;
+    shown.current = { round, slides: held };
+    return held;
+  }, [ranked, round]);
   const pullRefresh = useCallback(() => {
     for (const slide of slides.slice(0, 10)) if (!slide.live) seenTop.current.add(slide.id);
     setRound(n => n + 1);
@@ -365,7 +376,7 @@ function ScrollerSource({ following, postType, select, menu, setMenu, openMenu, 
         t(following ? 'feed.followingEmptyTitle' : 'feed.emptyTitle', 'No posts yet')}</button>
     </div>, document.body);
   }
-  return <ShortsViewer key={round} onPullRefresh={pullRefresh} onFeedMenu={openMenu} feedOptions={options} menuOpen={menu} scrollerHeader={header} shorts={slides}
+  return <ShortsViewer key={round} onPullRefresh={pullRefresh} onCurrent={onCurrent} onFeedMenu={openMenu} feedOptions={options} menuOpen={menu} scrollerHeader={header} shorts={slides}
     initialIndex={0} onClose={onClose} hasMore={!!hasNextPage && !isError}
     isLoadingMore={isFetching} onLoadMore={() => void fetchNextPage()} />;
 }

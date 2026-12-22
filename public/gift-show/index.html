@@ -15,8 +15,8 @@ canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
 <canvas id="stage"></canvas>
 <script type="module">
 // The app draws tip gifts with this page in a see-through layer over a live.
-// It asks for one with window.riftnGift(key, { name, target, lift }).
-import { playGift, loadGiftArt, GIFT_SECONDS } from './engine.js?v=4';
+// It asks for one with window.riftnGift(key, { name, target, lift, calm }).
+import { playGift, loadGiftArt, GIFT_SECONDS } from './engine.js?v=5';
 const stage = document.getElementById('stage');
 const waiting = [];
 let playing = false;

@@ -19,13 +19,14 @@ export function useLiveRoomSwipe(enabled: boolean, streamId: string | undefined,
   const roomTokens = useMemo(() => {
     if (!enabled || !data || (signedIn && !blockList)) return new Map<string, string | number | undefined>();
     const blocked = new Set(blockList?.map(user => user.address.toLowerCase()));
-    return liveSwipeRoomTokens(data.pages.flatMap(page => page.data), blocked);
+    // On air first, then the latest replays, so there is always something below.
+    return liveSwipeRoomTokens(data.pages.flatMap(page => page.data), blocked, true);
   }, [blockList, data, enabled, signedIn]);
   const rooms = useMemo(() => [...roomTokens.keys()], [roomTokens]);
   const roomIndex = streamId ? rooms.indexOf(streamId) : -1;
-  const canSwitchRoom = roomIndex >= 0 && rooms.length > 1;
+  const canSwitchRoom = !!streamId && rooms.some(room => room !== streamId);
   const switching = useRef(false);
-  /** 'edge' when there is no live above or below: the viewer bounces instead of wrapping round. */
+  /** 'edge' when there is nothing above or below: the viewer bounces instead of wrapping round. */
   const switchRoom = useCallback((direction: 1 | -1, controlsHidden: boolean): 'moved' | 'edge' | 'none' => {
     if (!canSwitchRoom || switching.current) return 'none';
     const destination = liveSwipeNeighbour(rooms, roomIndex, direction);
@@ -36,7 +37,7 @@ export function useLiveRoomSwipe(enabled: boolean, streamId: string | undefined,
     warmPostData(roomTokens.get(destination));
     navigate(`/app/post/${destination}`, {
       replace: true,
-      state: { fromFeed: state?.fromFeed === true, liveRoom: true, liveControlsHidden: controlsHidden },
+      state: { fromFeed: state?.fromFeed === true, liveRoom: true, liveScrolled: true, liveControlsHidden: controlsHidden },
     });
     return 'moved';
   }, [canSwitchRoom, navigate, roomIndex, rooms, roomTokens, state]);

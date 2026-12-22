@@ -12,8 +12,9 @@
  * middle of a dimmed picture, with who sent it in a glass banner on top,
  * instead of in the bottom corner they were laid out for on a phone.
  *
- * One plays at a time, in the order they arrive. Nothing here takes a tap, and
- * anyone who asked for less motion gets the tip card alone.
+ * One plays at a time, in the order they arrive. Nothing here takes a tap.
+ * A gift plays in full for everyone, also on a device set to show less motion:
+ * with nothing on screen a paid gift reads as broken.
  */
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -92,7 +93,7 @@ export function GiftShow({ items, lift = 0, boxed = false, className }: {
     const fresh = items.filter(item => !seen.current.has(item.id));
     if (!fresh.length) return;
     for (const item of fresh) seen.current.add(item.id);
-    if (typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+    if (seen.current.size > 200) seen.current = new Set(items.map(item => item.id));
     for (const item of fresh) waiting.current.push(item);
     if (waiting.current.length > MAX_WAITING) waiting.current.splice(0, waiting.current.length - MAX_WAITING);
 
@@ -104,7 +105,8 @@ export function GiftShow({ items, lift = 0, boxed = false, className }: {
       // Held from here, so a second gift landing while the file loads waits its turn.
       const slot = { stop() {} };
       playing.current = slot;
-      void loadGiftEngine().then(mod => {
+      // One more try for a file that did not arrive: a dropped connection must not cost this gift.
+      void loadGiftEngine().then(mod => mod ?? new Promise<void>(r => setTimeout(r, 1200)).then(loadGiftEngine)).then(mod => {
         if (!alive.current || playing.current !== slot) return;
         const key = job.tier.key;
         if (!mod || !mod.GIFT_SECONDS[key]) { playing.current = null; return next(); }
@@ -119,7 +121,7 @@ export function GiftShow({ items, lift = 0, boxed = false, className }: {
           b.getAnimations().forEach(a => a.cancel());
           b.animate([{ opacity: 1, transform: 'translate(-50%, 0)' }, { opacity: 0, transform: 'translate(-50%, -8px)' }],
             { duration: 200, easing: 'cubic-bezier(0.45,0,0.1,1)', fill: 'forwards' });
-        }, Math.max(0, mod.GIFT_SECONDS[key] * 1000 - 450)) : undefined;
+        }, Math.max(0, (run.seconds || mod.GIFT_SECONDS[key]) * 1000 - 450)) : undefined;
         void run.done.then(() => {
           clearTimeout(leave);
           if (playing.current === slot) playing.current = null;

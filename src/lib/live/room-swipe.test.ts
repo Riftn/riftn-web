@@ -41,6 +41,7 @@ describe('live room swiping', () => {
     expect(liveSwipeNeighbour(rooms, 1, -1)).toBe('a');
     expect(liveSwipeNeighbour(rooms, 2, 1)).toBeNull();
     expect(liveSwipeNeighbour(rooms, 0, -1)).toBeNull();
-    expect(liveSwipeNeighbour(rooms, -1, 1)).toBeNull();
+    expect(liveSwipeNeighbour(rooms, -1, 1)).toBe('a');
+    expect(liveSwipeNeighbour(rooms, -1, -1)).toBeNull();
   });
 });

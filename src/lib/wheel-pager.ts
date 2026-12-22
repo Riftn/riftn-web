@@ -35,7 +35,11 @@ export interface WheelPagerOptions {
   quietMs?: number;
   /** Input after a step is ignored this long: the slide transition. */
   lockMs?: number;
-  /** A tail event this many times the tail's floor (twice running) is a new swipe. */
+  /** Mouse notches closer together than this belong to one roll of the wheel. */
+  rollGapMs?: number;
+  /** …which pages again only once it has kept rolling this long. */
+  rollRepeatMs?: number;
+  /** A tail this many times faster than its slowest (twice running) is a new swipe. */
   surgeFactor?: number;
   /** …and never below this many px. */
   surgeMinPx?: number;
@@ -76,6 +80,8 @@ export function createWheelPager(options: WheelPagerOptions = {}): WheelPager {
     flickMinPx = 60,
     quietMs = 220,
     lockMs = 350,
+    rollGapMs = 140,
+    rollRepeatMs = 700,
     surgeFactor = 2.5,
     surgeMinPx = 25,
   } = options;
@@ -90,20 +96,28 @@ export function createWheelPager(options: WheelPagerOptions = {}): WheelPager {
   let lastSign = 0;
   let lastAbs = 0;
   let lastNotch = 0;
+  let lastPace = 0;
+  let slowest = Infinity;
+  let lastStep = -Infinity;
+  let notched = false;
+  let notch = Infinity;
 
   const unlock = () => {
     locked = false;
     travel = 0;
     speed = 0;
     floor = Infinity;
+    slowest = Infinity;
     surge = 0;
   };
 
   const commit = (step: Exclude<WheelPagerStep, null>, t: number): WheelPagerResult => {
     locked = true;
+    lastStep = t;
     lockUntil = t + lockMs;
     travel = 0;
     floor = Infinity;
+    slowest = Infinity;
     surge = 0;
     return { offset: null, step };
   };
@@ -117,29 +131,51 @@ export function createWheelPager(options: WheelPagerOptions = {}): WheelPager {
       lastEvent = t;
       const sign = Math.sign(d);
       const abs = Math.abs(d);
+      // px per 60Hz frame. A busy page hands several wheel events over as one
+      // big one, so sizes alone make a fading tail look like a new swipe; the
+      // speed they add up to does not.
+      const pace = abs * 16 / Math.min(Math.max(gap, 16), quietMs);
+      // The same tail held up long enough to look like a pause.
+      const heldUpTail = locked && !notched && sign === lastSign && gap >= quietMs && gap < 600 &&
+        abs >= 40 && abs <= lastPace * (gap / 16) * 1.3;
+      if (heldUpTail) return { offset: null, step: null };
+      if (d) lastPace = pace;
 
       // A notched mouse wheel: every notch is a deliberate step, so it pages at
       // once (nothing to follow), one per transition.
-      if (isNotchedWheel(e, gap >= quietMs, lastNotch)) {
+      const handedOver = notched && notch >= 50 && gap < quietMs && !!e.wheelDeltaY && e.wheelDeltaY % 120 === 0 && abs % notch === 0;
+      if (handedOver || isNotchedWheel(e, gap >= quietMs, lastNotch)) {
         lastNotch = Math.abs(e.deltaY);
-        if (t < lockUntil || !d) return { offset: null, step: null };
+        // One roll of the wheel is several notches in quick succession. It
+        // moves one short; only a wheel kept rolling goes on to the next.
+        // A busy page hands over several notches as one event; count each.
+        if (d) notch = notched ? Math.min(notch, abs) : abs;
+        const notches = d ? Math.max(1, Math.round(abs / notch)) : 1;
+        const sameRoll = notched && sign === lastSign && gap / notches < rollGapMs && t - lastStep < rollRepeatMs;
+        notched = true;
+        if (d) lastSign = sign;
+        if (t < lockUntil || sameRoll || !d) return { offset: null, step: null };
         unlock();
         const step = d > 0 ? (canNext ? 'next' : null) : (canPrev ? 'prev' : null);
         return step ? commit(step, t) : { offset: 0, step: null };
       }
 
+      if (gap >= quietMs) notched = false;
       if (locked) {
         if (!d) return { offset: null, step: null };
-        if (t < lockUntil) { lastAbs = abs; return { offset: null, step: null }; }
+        if (t < lockUntil) { lastAbs = abs; lastSign = sign; return { offset: null, step: null }; }
         const fresh = gap >= quietMs ||
           (lastSign !== 0 && sign !== lastSign && abs >= surgeMinPx) ||
           (() => {
             // Inertia decays; a new swipe surges back up. Two events in a row
             // over the floor and not falling away, so a lone spike or a jitter
             // inside the tail does not count.
-            if (abs >= Math.max(floor * surgeFactor, surgeMinPx) && abs >= lastAbs * 0.8) surge++;
+            // It must be both bigger and faster than the tail was.
+            if (abs >= Math.max(floor * surgeFactor, surgeMinPx) && abs >= lastAbs * 0.8 &&
+              pace >= slowest * surgeFactor) surge++;
             else surge = 0;
             floor = Math.min(floor, abs);
+            slowest = Math.min(slowest, pace);
             lastAbs = abs;
             return surge >= 2;
           })();
@@ -181,6 +217,9 @@ export function createWheelPager(options: WheelPagerOptions = {}): WheelPager {
     reset() {
       unlock();
       lastEvent = -Infinity;
+      lastStep = -Infinity;
+      lastPace = 0;
+      notched = false;
       lockUntil = -Infinity;
       lastSign = 0;
     },

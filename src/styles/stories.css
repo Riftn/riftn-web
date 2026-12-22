@@ -186,7 +186,8 @@ html:is([data-theme='light'], [data-system-tone='light']) [data-story-tile] {
   object-fit: cover;
   background: rgb(127 127 135 / 0.25) content-box;
 }
-[data-story-tile][data-kind='person'][data-seen='true'] [data-st-avatar] { border-color: transparent; opacity: 0.8; }
+/* Already viewed: only the ring goes, for every kind. The word tag and the size stay. */
+[data-story-tile][data-seen='true'] [data-st-avatar] { border-color: transparent; }
 /* Close Friends: a green ring until it's watched. */
 [data-story-tile][data-close-friends][data-seen='false'] [data-st-avatar] { border-color: #22c55e; }
 [data-st-text] { display: flex; flex-direction: column; min-width: 0; flex: 1 1 auto; }
@@ -1749,6 +1750,7 @@ html:is([data-theme='hazy'], [data-theme='osaka'], [data-theme='jungle'], [data-
 [data-sv-page]:has([data-year-page]) [data-sv-timing] :is(i, [data-played='true']), [data-sv-page]:has([data-year-page]) [data-sv-timing] span[data-played='true'] { background: var(--year, #fff); }
 html:not(#_):not(#_):not(#_) [data-sv-page]:has([data-year-page]) [data-sv-cta]:not([data-sv-cta-second]) { background: var(--year, #fff) !important; border-radius: 0; font-size: 15px; transition: background-color 300ms ease, transform 120ms cubic-bezier(0.25, 0.8, 0.25, 1); }
 html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-sv-page]:has([data-year-page]) [data-sv-reply] > button[data-sv-cta-second] { border-radius: 0; background: #000 !important; box-shadow: inset 0 0 0 1px var(--year, #fff); }
+[data-sv-page]:has([data-year-page]) [data-sv-cta][data-year-save='icon'] { width: 44px; padding: 0; }
 
 /* Drawn by the scene, so the page keeps only their place. */
 [data-live] [data-mark='word']:not([data-plain]) { color: transparent !important; -webkit-text-fill-color: transparent !important; }
@@ -1892,6 +1894,8 @@ html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-sv-page]:has([data-ye
   [data-sv-page]:has([data-year-page]) :is([data-sv-timing], [data-sv-head]) { left: 40px; right: 40px; }
   [data-sv-page]:has([data-year-page]) [data-sv-reply] { position: absolute; grid-area: auto; margin: 0; left: var(--seat-x); top: var(--seat-y); right: auto; bottom: auto; width: var(--seat-w); padding: 0; white-space: nowrap; justify-content: center; }
   [data-sv-page]:has([data-year-page]) [data-sv-cta] { padding: 0 20px; }
+  [data-sv-page]:has([data-year-page]) [data-sv-cta]:not([data-sv-cta-second]) { flex-shrink: 0; flex-basis: auto; }
+  [data-sv-page]:has([data-year-page]) [data-sv-reply]:has([data-year-save='icon']) { justify-content: flex-start; }
   [data-year-seat] { display: block; flex: none; width: 320px; max-width: 100%; height: 44px; margin-top: 8px; }
   [data-year-page] [data-sv-activity-body], [data-year-page]:is([data-year-page='likers'], [data-year-page='friends'], [data-year-page='people']) [data-sv-activity-body] { inset: 72px 0 32px; padding: 0 40px; flex-direction: row; align-items: center; justify-content: center; gap: min(72px, 5cqw); }
   [data-year-said], [data-year-shown] { display: flex; flex-direction: column; gap: 22px; min-width: 0; max-height: 100%; }

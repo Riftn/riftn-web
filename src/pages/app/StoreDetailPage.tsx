@@ -19,7 +19,8 @@ import { ListingDetailDrawer } from '@/components/app/stores/ListingDetailDrawer
 import { ShareEntityDrawer } from '@/components/app/ShareEntityDrawer';
 import { dehubLinkFor } from '@/lib/dehub-links';
 import { SEOHead } from '@/components/SEOHead';
-import { IslandAction, KitButton, PageBody, PageEmpty, PageIsland } from '@/components/app/page-kit/PageKit';
+import { KitButton, PageEmpty } from '@/components/app/page-kit/PageKit';
+import { ShowAction, ShowHero, ShowPage, ShowShelf } from '@/components/app/page-kit/Showroom';
 import { storageImage, deviceWidth, isMdUp } from '@/lib/media-url';
 import { AppState } from '@/components/app/AppState';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
@@ -95,8 +96,7 @@ export default function StoreDetailPage() {
     return (
       <div className="min-h-screen">
         <SEOHead title={_copy("copy.9a01cfe1592a", { defaultValue: "{{value1}} | Riftn Stores", value1: t('common.somethingWentWrong') })} description={t('common.somethingWentWrong')} noindex />
-        <PageIsland back backFallback="/app/stores" icon="stores" title={t('stores.title')} />
-        <PageBody>
+        <ShowPage back backFallback="/app/stores" icon="stores" title={t('stores.title')}>
         <div className="py-12">
         <AppState
           kind="error"
@@ -106,7 +106,7 @@ export default function StoreDetailPage() {
           secondaryAction={{ label: t('common.goBack'), onClick: () => navigate(-1) }}
         />
         </div>
-        </PageBody>
+        </ShowPage>
       </div>
     );
   }
@@ -115,14 +115,13 @@ export default function StoreDetailPage() {
     return (
       <div className="min-h-screen">
         <SEOHead title={_copy("copy.9a01cfe1592a", { defaultValue: "{{value1}} | Riftn Stores", value1: t('stores.storeNotFound') })} description={t('stores.storeNotFound')} noindex />
-        <PageIsland back backFallback="/app/stores" icon="stores" title={t('stores.title')} />
-        <PageBody>
+        <ShowPage back backFallback="/app/stores" icon="stores" title={t('stores.title')}>
           <PageEmpty
             icon="stores"
             title={t('stores.storeNotFound')}
             action={<KitButton variant="quiet" data-swipe-back onClick={() => navigate(-1)}>{t('common.goBack')}</KitButton>}
           />
-        </PageBody>
+        </ShowPage>
       </div>
     );
   }
@@ -130,64 +129,48 @@ export default function StoreDetailPage() {
   return (
     <div className="min-h-screen">
       <SEOHead title={_copy("copy.9a01cfe1592a", { defaultValue: "{{value1}} | Riftn Stores", value1: store.name })} description={(store.description || _copy("copy.6730e5a02d90", { defaultValue: "Shop {{value1}} on Riftn. Peer-to-peer commerce paid in tokens or USDC.", value1: store.name })).slice(0, 155)} url={`https://riftn.com/app/stores/${store.id}`} />
-      <PageIsland
+      <h1 className="sr-only">{store.name || t('stores.store')}</h1>
+      <ShowPage
         back
         backFallback="/app/stores"
         icon="stores"
         title={store.name || t('stores.store')}
-        subtitle={t('stores.listingCount', { count: listings.length })}
         actions={
-          <IslandAction label={t('stores.shareStore')} onClick={() => setShareOpen(true)}>
-            <Share2 className="h-[18px] w-[18px]" />
-          </IslandAction>
+          <ShowAction label={t('stores.shareStore')} onClick={() => setShareOpen(true)}>
+            <Share2 />
+          </ShowAction>
         }
+      >
+      <ShowHero
+        label={store.name || t('stores.store')}
+        slides={[{
+          id: store.id,
+          cover: store.banner_url && failedBanner !== store.banner_url
+            ? <img src={storageImage(store.banner_url, deviceWidth(isMdUp() ? 1030 : 430))} alt="" fetchPriority="high" onError={() => setFailedBanner(store.banner_url)} />
+            : <EntityCover kind="store" source={{ id: store.id, title: store.name }} variant="scene" />,
+          content: (
+            <>
+              <Avatar className="h-14 w-14">
+                <AvatarImage src={store.avatar_url || undefined} alt="" className="object-cover" />
+                <AvatarFallback className="bg-white/10 text-xl font-bold text-white">{storeInitial}</AvatarFallback>
+              </Avatar>
+              <h2>{store.name || t('stores.store')}</h2>
+              {store.description && <p className="line-clamp-3">{store.description}</p>}
+              {takesMessages && (
+                <KitButton onClick={() => (isAuthenticated ? openDmDock({ address: store.wallet_address }) : openLoginModal())}>
+                  <MessageSquare className="h-4 w-4" />
+                  {t('stores.messageSeller')}
+                </KitButton>
+              )}
+            </>
+          ),
+        }]}
       />
 
-      <PageBody>
-      <section className="rounded-xl border border-white/[0.12] bg-white/[0.03] backdrop-blur-[24px] overflow-hidden relative">
-        <div className="aspect-[3/1] w-full bg-zinc-950">
-          {store.banner_url && failedBanner !== store.banner_url ? (
-            <img src={storageImage(store.banner_url, deviceWidth(isMdUp() ? 600 : 430))} className="w-full h-full object-cover" alt="" fetchPriority="high" onError={() => setFailedBanner(store.banner_url)} />
-          ) : <EntityCover kind="store" source={{ id: store.id, title: store.name }} variant="scene" />}
-        </div>
-
-        <div className="px-4 sm:px-6 pb-4">
-          <div className="relative -mt-10 sm:-mt-12">
-            <Avatar className="w-20 h-20 sm:w-24 sm:h-24">
-              <AvatarImage src={store.avatar_url || undefined} alt={store.name || ''} className="object-cover" />
-              <AvatarFallback className="bg-white/10 text-xl sm:text-2xl font-bold text-white">
-                {storeInitial}
-              </AvatarFallback>
-            </Avatar>
-          </div>
-
-          <div className="mt-3">
-            <h2 className="text-lg sm:text-xl font-bold text-white">{store.name || t('stores.store')}</h2>
-            <p className="text-xs text-zinc-400">{t('stores.listingCount', { count: listings.length })}</p>
-            {store.description && (
-              <p className="mt-2 text-sm text-white/80">{store.description}</p>
-            )}
-            {takesMessages && (
-              <KitButton
-                variant="quiet"
-                className="mt-3"
-                onClick={() => (isAuthenticated ? openDmDock({ address: store.wallet_address }) : openLoginModal())}
-              >
-                <MessageSquare className="mr-2 h-4 w-4" />
-                {t('stores.messageSeller')}
-              </KitButton>
-            )}
-          </div>
-        </div>
-      </section>
-
-      {/* Listings grid */}
-      <div className="px-2 sm:px-1">
-        <h2 className="text-sm font-semibold text-white mb-3">{t('stores.listings')}</h2>
         {listingsLoading ? (
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+          <div className="store-grid">
             {Array.from({ length: 4 }).map((_, i) => (
-              <div data-skeleton-group key={i} className="rounded-xl border border-white/10 bg-white/5 animate-pulse">
+              <div data-skeleton-group key={i} className="animate-pulse rounded-xl bg-white/5">
                 <div className="aspect-square bg-white/5" />
                 <div className="p-3 space-y-2">
                   <div className="h-3 bg-white/10 rounded w-3/4" />
@@ -199,23 +182,16 @@ export default function StoreDetailPage() {
         ) : listings.length === 0 ? (
           <p className="text-center py-12 text-zinc-400 text-sm">{t('stores.noListingsYet')}</p>
         ) : categoryGroups.length > 1 ? (
-          // Two or more categories: one row of cards per category, swiped sideways.
-          <div className="space-y-5">
+          // Two or more categories: one row of cards for each.
+          <>
             {categoryGroups.map(group => (
-              <section key={group.category}>
-                <h3 className="mb-2 text-xs font-semibold text-zinc-300">
-                  {t(CATEGORY_KEYS[group.category] ?? 'stores.catOther')} · {group.items.length}
-                </h3>
-                <div className="-mx-2 flex snap-x snap-mandatory gap-3 overflow-x-auto px-2 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-                  {group.items.map((listing: any) => (
-                    <div key={listing.id} className="w-[44%] shrink-0 snap-start sm:w-[30%]">
-                      <StoreListingCard listing={listing} onClick={() => setSelectedListing(listing)} />
-                    </div>
-                  ))}
-                </div>
-              </section>
+              <ShowShelf key={group.category} title={t(CATEGORY_KEYS[group.category] ?? 'stores.catOther')}>
+                {group.items.map((listing: any) => (
+                  <StoreListingCard key={listing.id} listing={listing} onClick={() => setSelectedListing(listing)} />
+                ))}
+              </ShowShelf>
             ))}
-          </div>
+          </>
         ) : (
           <div className="store-grid">
             {listings.map((listing: any) => (
@@ -227,9 +203,7 @@ export default function StoreDetailPage() {
             ))}
           </div>
         )}
-      </div>
-
-      </PageBody>
+      </ShowPage>
 
       <ListingDetailDrawer
         listing={selectedListing}

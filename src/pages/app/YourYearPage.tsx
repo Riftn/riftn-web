@@ -11,7 +11,7 @@ import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { SEOHead } from '@/components/SEOHead';
 import { KitButton, PageBody, PageEmpty, PageIsland, PageRowsLoading, PageSection } from '@/components/app/page-kit/PageKit';
-import { prepareYearSlide, shareYearCard } from '@/components/app/stories/year/year-card';
+import { prepareYearSlide, saveYearCard, shareYearCard } from '@/components/app/stories/year/year-card';
 import { yearEntry, yearSlides, type YearSlide } from '@/components/app/stories/year/year';
 import { useBadgeTierLabel } from '@/i18n/badge-tier-label';
 import { useAuth } from '@/contexts/AuthContext';
@@ -67,10 +67,11 @@ export default function YourYearPage() {
 
   useEffect(() => {
     if (!slides || opened || !me) return;
-    const share = async (slide: YearSlide) => {
+    const send = async (slide: YearSlide, keep: boolean) => {
       const ready = await prepareYearSlide(slide, { t, locale: i18n.language || 'en', year: String(YEAR), name, face, tier: tierLabel });
       if (!ready) return void toast.error(t('year.shareFailed', { defaultValue: "Couldn't make your picture. Try again." }));
-      const result = await shareYearCard(ready, t('year.shareText', { year: YEAR, defaultValue: 'My {{year}} on Riftn' }));
+      if (keep) saveYearCard(ready);
+      const result = keep ? 'saved' : await shareYearCard(ready, t('year.shareText', { year: YEAR, defaultValue: 'My {{year}} on Riftn' }));
       if (result === 'saved') toast.success(t('year.saved', { defaultValue: 'Your picture is saved' }));
     };
     const open = (path: string) => {
@@ -79,7 +80,7 @@ export default function YourYearPage() {
       navigate(path);
     };
     const author = { address: me, username: user?.username ?? null, displayName: user?.displayName ?? null, avatarImageUrl: user?.avatarImageUrl ?? null };
-    openViewer([yearEntry(author, YEAR, slides, { share: slide => void share(slide), open }, t)], 0, { item: 0 });
+    openViewer([yearEntry(author, YEAR, slides, { share: slide => void send(slide, false), save: slide => void send(slide, true), open }, t)], 0, { item: 0 });
     setOpened(true);
   }, [slides, opened, me, user, openViewer, closeViewer, navigate, t, i18n.language, name, face, tierLabel]);
 

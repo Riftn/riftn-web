@@ -22,15 +22,18 @@ function isOpenStream(stream: LiveStream): boolean {
   );
 }
 
-/** On-air rooms only, recent first, each room once. Ended broadcasts stay on the replay pages. */
+/** On-air rooms, recent first, then the latest replays, each once. Empty when nobody is on air. */
 export function scrollerRooms(streams: LiveStream[]) {
   const seen = new Set<string>();
-  return streams.filter(stream => {
+  const once = (stream: LiveStream) => {
     const id = stream.streamId || stream.id;
-    if (!id || seen.has(id) || !isVerticalFeedLive(stream)) return false;
+    if (!id || seen.has(id)) return false;
     seen.add(id);
     return true;
-  });
+  };
+  const onAir = streams.filter(stream => isVerticalFeedLive(stream) && once(stream));
+  if (!onAir.length) return [];
+  return onAir.concat(streams.filter(stream => !stream.isLive && !!stream.replayUrl && isOpenStream(stream) && once(stream)));
 }
 
 /** A live stream as a slide. The id is prefixed so it can never collide with a post's. */

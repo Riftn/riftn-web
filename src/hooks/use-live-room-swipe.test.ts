@@ -16,6 +16,8 @@ vi.mock('@/hooks/use-dehub-feed', () => ({
     { _id: 'a'.repeat(24), status: 'live', playbackId: 'first', tokenId: 1 },
     { _id: 'b'.repeat(24), status: 'live', playbackId: 'locked', tokenId: 2, isLocked: true },
     { _id: 'c'.repeat(24), status: 'live', playbackId: 'next', tokenId: 3 },
+    { _id: 'd'.repeat(24), status: 'ended', recording: { status: 'ready', url: 'd.mp4' }, tokenId: 4 },
+    { _id: 'e'.repeat(24), status: 'ended', recording: { status: 'failed' }, tokenId: 5 },
   ] }] } }),
 }));
 
@@ -29,4 +31,16 @@ it('starts only the selected public post before navigation and hands it off once
   expect(navigate).toHaveBeenCalledWith('/app/post/' + 'c'.repeat(24), expect.objectContaining({ replace: true }));
   expect(await loadPostData('3')).toEqual({ tokenId: '3' });
   expect(getNFTInfo).toHaveBeenCalledTimes(1);
+});
+
+it('carries on from the last live into the replays, and from a room that is not listed', () => {
+  const at = (streamId?: string) => renderHook(() => useLiveRoomSwipe(true, streamId, false)).result.current;
+  at('c'.repeat(24)).switchRoom(1, false);
+  expect(navigate).toHaveBeenLastCalledWith('/app/post/' + 'd'.repeat(24), expect.anything());
+  expect(at('d'.repeat(24)).switchRoom(1, false)).toBe('edge');
+  at('d'.repeat(24)).switchRoom(-1, false);
+  expect(navigate).toHaveBeenLastCalledWith('/app/post/' + 'c'.repeat(24), expect.anything());
+  at('b'.repeat(24)).switchRoom(1, false);
+  expect(navigate).toHaveBeenLastCalledWith('/app/post/' + 'a'.repeat(24), expect.anything());
+  expect(at(undefined).canSwitchRoom).toBe(false);
 });

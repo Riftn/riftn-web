@@ -5,7 +5,7 @@
 import { useEffect, useState } from 'react';
 
 /** Bump when public/gift-show/engine.js changes, so nobody plays a stale copy. */
-export const GIFT_SHOW_ENGINE = '/gift-show/engine.js?v=4';
+export const GIFT_SHOW_ENGINE = '/gift-show/engine.js?v=5';
 
 export interface GiftDrawOptions {
   name?: string;
@@ -13,13 +13,16 @@ export interface GiftDrawOptions {
   lift?: number;
   /** For a box inside a bigger picture: nothing is dimmed and the edges fade out. */
   boxed?: boolean;
+  /** One still picture that fades in and out, instead of the gift playing in full. */
+  calm?: boolean;
 }
 
 export interface GiftShowEngine {
   GIFT_SECONDS: Record<string, number>;
   loadGiftArt(): Promise<unknown>;
   drawGift(ctx: CanvasRenderingContext2D, key: string, seconds: number, w: number, h: number, opts?: GiftDrawOptions): void;
-  playGift(canvas: HTMLCanvasElement, key: string, opts?: GiftDrawOptions): { done: Promise<void>; stop(): void };
+  /** `seconds` is how long this one plays: the gift's own length, or the shorter still picture. */
+  playGift(canvas: HTMLCanvasElement, key: string, opts?: GiftDrawOptions): { done: Promise<void>; stop(): void; seconds: number };
 }
 
 let engine: Promise<GiftShowEngine | null> | null = null;
@@ -35,6 +38,11 @@ export function loadGiftEngine(): Promise<GiftShowEngine | null> {
       .catch(() => (engine = null));
   }
   return engine;
+}
+
+/** Fetches the drawing file and its art ahead of the first gift, so that one plays at once. */
+export function warmGiftEngine(): void {
+  void loadGiftEngine().then((mod) => mod?.loadGiftArt()).catch(() => undefined);
 }
 
 /** The engine if it is already here, for a frame that cannot wait. */

@@ -84,6 +84,7 @@ import { WatchDiscussion } from '@/components/app/post-stage/WatchDiscussion';
 import { ReplayTransport } from '@/components/app/video/ReplayTransport';
 import { LiveRoomOfflineContext, LiveWatchPanelContext, LiveViewerActionsProvider, ReplayChatOverlayContext } from '../live/live-viewer-actions';
 import { useLiveClip } from '../live/ClipButton';
+import type { ClipMoment } from '@/lib/api/live-clips';
 import { ReactingToChip } from '../remix/LazyReactionChips';
 import Scissors from '@/components/ui/cut-icons/trim';
 import { ShopBoardLazy } from '../live/ShopBoardLazy';
@@ -124,7 +125,7 @@ import { nativeLiveEdge, watchLiveProgress } from '@/lib/live/stall-watchdog';
 import { useAutoLight } from '@/lib/live/use-auto-light';
 import { keepLightCopy, lightChoice, lightCopyUrlFor, onLightChoice, setLightChoice, waitForLightCopy } from '@/lib/live/light-copy';
 import { NO_RELAY_CANDIDATE, firstWhepRoute, forgetWhepRouteBlocked, forgetWhepSilent, hasRealPicture, rememberWhepRouteBlocked, rememberWhepSilent, whepRecentlySilent, whepRouteBlocked, type WhepRoute } from '@/lib/live/whep-memory';
-import { behindForRatio, liveEdgeSnap, timeForBehind, timelineSnap, type TimeshiftSnap } from '@/lib/live/timeshift';
+import { BEHIND_LIVE_SEC, behindForRatio, liveEdgeSnap, timeForBehind, timelineSnap, type TimeshiftSnap } from '@/lib/live/timeshift';
 import { LiveTimelineBar, type LiveTimeshift } from '@/components/app/live/LiveTimeline';
 import { startOnKeyframe } from '@/lib/live/keyframe-start';
 import { trackEvent } from '@/lib/analytics';
@@ -146,6 +147,7 @@ import { useStreamGifts } from '@/hooks/use-stream-gifts';
 import { useGiftAnimations, type IncomingGift } from '@/hooks/use-gift-animations';
 import { TipCoinFlight } from '@/components/app/live/TipCoinFlight';
 import { GiftShow } from '@/components/app/live/GiftShow';
+import { warmGiftEngine } from '@/lib/live/gift-engine';
 import { bumpLiveLikes, useLiveLikes } from '@/lib/live/like-count';
 import { coinFlightPlan } from '@/lib/live/coin-flight';
 import { useStreamOverlay } from '@/hooks/use-stream-overlay';
@@ -285,6 +287,8 @@ type PlaybackError = 'reconnecting' | 'alternateSource' | 'connecting' | 'unavai
 // Android's HLS path is the one used by the playing feed preview. Keep the
 // post on that path too: WHEP can attach a track without producing a frame.
 const LIVE_SWIPE_HINT_KEY = 'riftn.liveSwipeHint';
+/** Parts of the desktop live page whose wheel is their own: the chat, lists, open sheets and boxes to type in. */
+const LIVE_WHEEL_KEEP = '[data-watch-discussion], [role="dialog"], [role="menu"], [role="listbox"], input, textarea';
 
 const preferAndroidHls = () =>
   typeof navigator !== 'undefined' && /Android/i.test(navigator.userAgent);
@@ -714,6 +718,16 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
     setReplayPlaying(false);
     setReplayClock(null);
   }, [streamEnded, stream.replayUrl]);
+  // Scrolled to, a replay starts by itself, muted, the way the next live does.
+  // Opened any other way it waits for Play.
+  const scrolledTo = !!swipeFeed || routeState?.liveScrolled === true;
+  const autoStarted = useRef<string | undefined>(undefined);
+  useEffect(() => {
+    const video = replayRef.current;
+    if (!scrolledTo || !replayKey || !playbackAllowed || !video || autoStarted.current === replayKey) return;
+    autoStarted.current = replayKey;
+    void video.play().catch(() => setReplayBuffering(false));
+  }, [scrolledTo, replayKey, playbackAllowed]);
   const toggleReplay = useCallback(() => {
     if (!visualActivity.isFeedPlaybackAllowed()) return;
     const el = replayRef.current;
@@ -750,14 +764,12 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
    * or locked — a free Short of it would give the paid part away. The server
    * refuses those too; this only keeps the button off them.
    */
-  // Clips are keyed by the numeric NFT tokenId; a fallback card carrying a
-  // 24-hex Mongo _id would only get a "tokenId required" error.
-  const clippable = /^\d+$/.test(stream.id ?? '') && !stream.isPPV && !stream.isLocked && (streamEnded ? !!stream.replayUrl : !!stream.isLive);
-  const getReplayTime = useCallback(
-    () => (streamEnded && replayRef.current ? replayRef.current.currentTime : undefined),
-    [streamEnded],
-  );
-  const liveClip = useLiveClip(stream.id, getReplayTime);
+  // Clips are keyed by the post's number. On the /api/live path `id` is the
+  // stream's own 24-hex id and the number is in `tokenId`.
+  const clipTokenId = [stream.tokenId, stream.id].map(String).find(id => /^\d+$/.test(id)) ?? '';
+  const clippable = !!clipTokenId && !externalUrl && !stream.isPPV && !stream.isLocked && (streamEnded ? !!stream.replayUrl : !!stream.isLive);
+  const clipMomentRef = useRef<() => ClipMoment>(() => ({}));
+  const liveClip = useLiveClip(clipTokenId, () => clipMomentRef.current());
   const containerRef = useRef<HTMLDivElement>(null);
   const { isFullscreen, toggleFullscreen } = useVideoFullscreen(videoRef, containerRef, { escapeAncestors: true });
   const desktop = useIsDesktopViewport();
@@ -797,11 +809,12 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
   // The post's id: on the /api/live path `id` is the stream's ObjectId.
   const editTokenId = stream.tokenId || (/^\d+$/.test(String(stream.id)) ? String(stream.id) : undefined);
   const { canSwitchRoom, switchRoom, hasNextRoom } = useLiveRoomSwipe(
-    (immersive || !!postPage) && !swipeFeed && !!stream.isLive && !streamEnded && !isOwnStream,
+    // Replays too. Only your own broadcast on air stays put.
+    (immersive || !!postPage) && !swipeFeed && !(isOwnStream && stream.isLive && !streamEnded),
     stream.streamId,
     isAuthenticated,
   );
-  // No live above or below: the picture gives a short bounce instead of wrapping round.
+  // Nothing above or below: the picture gives a short bounce instead of wrapping round.
   const bounceAtEdge = useCallback((direction: 1 | -1) => {
     const frame = containerRef.current;
     if (!frame?.animate || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
@@ -835,8 +848,10 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
       setHidden(!chromeHidden);
     }
   }, [bounceAtEdge, canSwitchRoom, chromeHidden, closeLiveViewer, immersive, keyboardOpen, rotation, setHidden, stream.isLive, streamEnded, switchRoom]);
-  // Desktop: the wheel and the up/down arrows over the player move between
-  // lives in the same order. One step per gesture, never while typing.
+  // Desktop: the wheel and the up/down arrows move between lives and replays
+  // in the same order. One step per gesture, never while typing. Off the
+  // picture the chat and the page scroll first; only a wheel with nothing left
+  // to scroll moves on.
   useEffect(() => {
     const frame = containerRef.current;
     if (!frame || immersive || !postPage || !canSwitchRoom) return;
@@ -847,8 +862,23 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
       travel = 0;
       if (switchRoom(direction, false) === 'edge') bounceAtEdge(direction);
     };
+    const page = frame.closest<HTMLElement>('[data-post-page]') ?? frame;
+    let scrolledAt = 0;
     const onWheel = (e: WheelEvent) => {
-      if (Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
+      if (e.ctrlKey || Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
+      const target = e.target as HTMLElement;
+      if (target.closest('[data-live-fullscreen-chat]')) return;
+      if (!frame.contains(target)) {
+        if (target.closest(LIVE_WHEEL_KEEP)) return;
+        const root = document.scrollingElement ?? document.documentElement;
+        const room = e.deltaY > 0 ? root.scrollHeight - root.clientHeight - root.scrollTop : root.scrollTop;
+        // The tail of the scroll that reached the end is not a new gesture.
+        if (room > 1 || Date.now() - scrolledAt < 400) {
+          scrolledAt = Date.now();
+          travel = 0;
+          return;
+        }
+      }
       e.preventDefault();
       if (Date.now() - lastStep < 700) return;
       travel += e.deltaY;
@@ -863,10 +893,10 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
       e.preventDefault();
       step(e.key === 'ArrowDown' ? 1 : -1);
     };
-    frame.addEventListener('wheel', onWheel, { passive: false });
+    page.addEventListener('wheel', onWheel, { passive: false });
     window.addEventListener('keydown', onKey);
     return () => {
-      frame.removeEventListener('wheel', onWheel);
+      page.removeEventListener('wheel', onWheel);
       window.removeEventListener('keydown', onKey);
     };
   }, [bounceAtEdge, canSwitchRoom, immersive, postPage, switchRoom]);
@@ -976,6 +1006,13 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
   useEffect(() => {
     if (stream.isLive && !streamEnded) warmTipTts();
   }, [stream.isLive, streamEnded]);
+  // The gift drawings too, for someone who opened the live (not a card passing
+  // in the feed), a moment after the picture has had its start.
+  useEffect(() => {
+    if (!stream.isLive || streamEnded || !(immersive || postPage)) return;
+    const timer = window.setTimeout(warmGiftEngine, 2500);
+    return () => window.clearTimeout(timer);
+  }, [stream.isLive, streamEnded, immersive, postPage]);
   const hlsRef = useRef<Hls | null>(null);
   const incidents = useMemo(() => liveIncidents((event, detail) => {
     void logToBackend({
@@ -1816,6 +1853,12 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
       togglePlay: () => togglePlayRef.current(),
     };
   }, [videoId, setPlaybackWanted]);
+  // A viewer who paused or rewound clips what they are looking at, not the edge.
+  clipMomentRef.current = () => {
+    if (streamEnded) return replayRef.current ? { at: replayRef.current.currentTime } : {};
+    const behind = timeshift.snapshot()?.behind ?? 0;
+    return behind > BEHIND_LIVE_SEC ? { behind: Math.round(behind) } : {};
+  };
 
   /**
    * Back from another tab or app: still the same player and the same room,
@@ -2061,6 +2104,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
         username: t('liveGift.you', 'You'),
         avatarImageUrl: user?.avatarImageUrl,
         address: walletAddress ?? undefined,
+        faceName: user?.displayName || user?.username,
         message: spokenMessage || undefined,
       }, true);
       // The sender hears their own message on the same beat as the celebration
@@ -2140,6 +2184,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
         username: t('liveGift.you', 'You'),
         avatarImageUrl: user?.avatarImageUrl,
         address: walletAddress ?? undefined,
+        faceName: user?.displayName || user?.username,
         message: spokenMessage || undefined,
       }, true);
       speakTipMessage(spokenMessage);

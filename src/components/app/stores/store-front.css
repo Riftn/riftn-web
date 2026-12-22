@@ -1,30 +1,9 @@
-/* The Stores page: banner, row of stores and product tiles. Ink comes from the
-   page (text-white), so light themes carry through. */
-.store-banners { display: flex; gap: 12px; }
-.store-banners[data-many] { overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
-.store-banners::-webkit-scrollbar { display: none; }
-.store-banner { position: relative; flex: 0 0 100%; aspect-ratio: 2 / 1; overflow: hidden; border-radius: 16px; background: #18181b; text-align: start; scroll-snap-align: start; }
-.store-banners[data-many] .store-banner { flex-basis: calc(100% - 48px); }
-.store-banner img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.store-banner-words { position: absolute; inset: auto 0 0; display: grid; gap: 2px; padding: 48px 16px 14px; color: #fff; background: linear-gradient(to top, rgb(0 0 0 / 0.78), transparent); }
-.store-banner-title { font-size: 20px; font-weight: 700; line-height: 1.25; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.store-banner-by { font-size: 13px; line-height: 1.4; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.store-heading { margin-bottom: 10px; font-size: 15px; font-weight: 600; }
-.store-row { display: flex; gap: 14px; margin: 0; padding: 0; list-style: none; overflow-x: auto; scrollbar-width: none; }
-.store-row::-webkit-scrollbar { display: none; }
-.store-row-link { display: grid; justify-items: center; gap: 6px; width: 72px; border-radius: 12px; }
-.store-row-logo { width: 72px; height: 72px; border-radius: 12px; }
-.store-row-logo img { border-radius: 12px; }
-.store-row-letter { border-radius: 12px; font-size: 20px; font-weight: 700; color: inherit; background: color-mix(in srgb, currentColor 12%, transparent); }
-.store-row-name { width: 100%; font-size: 12px; line-height: 1.35; text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Product cards. The picture and the words come from showroom.css. */
 .store-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 12px; }
-@media (min-width: 640px) { .store-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } .store-banner { aspect-ratio: 3 / 1; } .store-banner-title { font-size: 26px; } }
-@media (min-width: 1024px) { .store-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-.store-tile { width: 100%; text-align: start; }
-.store-tile-photo { position: relative; aspect-ratio: 1; overflow: hidden; border-radius: 12px; background: color-mix(in srgb, currentColor 7%, transparent); }
-.store-tile-photo > img { width: 100%; height: 100%; object-fit: cover; }
-@media (hover: hover) { .store-tile-photo > img { transition: transform 300ms ease-out; } .store-tile:hover .store-tile-photo > img { transform: scale(1.04); } }
-.store-tile-words { display: grid; gap: 2px; padding: 8px 2px 0; }
-.store-tile-name { font-size: 14px; font-weight: 600; line-height: 1.35; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.store-tile-muted { font-size: 12px; line-height: 1.4; opacity: 0.78; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.store-tile-price { display: flex; align-items: center; gap: 4px; font-size: 13px; font-weight: 600; line-height: 1.4; }
+@media (min-width: 640px) { .store-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 1024px) { .store-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px 12px; } }
+.store-tile-badge { position: absolute; top: 8px; padding: 3px 7px; border-radius: 6px; font-size: 11px; font-weight: 600; line-height: 1.3; color: #fff; background: rgb(0 0 0 / 0.7); }
+.store-tile-sold { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; color: #fff; background: rgb(0 0 0 / 0.6); }
+.store-tile-price { display: flex; flex-wrap: wrap; align-items: center; gap: 0 8px; margin-top: 2px; font-size: 14px; line-height: 1.4; font-variant-numeric: tabular-nums; }
+.store-tile-price > span { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; opacity: 0.8; }
+.store-tile-price img { width: 14px; height: 14px; }

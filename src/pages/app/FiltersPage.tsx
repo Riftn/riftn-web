@@ -71,7 +71,7 @@ export default function FiltersPage() {
               onChange={e => setQ(e.target.value.slice(0, 40))}
               placeholder={t('madeFilters.search', { defaultValue: 'Search filters' })}
               aria-label={t('madeFilters.search', { defaultValue: 'Search filters' })}
-              className="h-11 rounded-[10px] border border-white/10 bg-white/5 px-3 text-[16px] outline-none"
+              type="search" className="h-11 rounded-[10px] border border-white/10 bg-white/5 px-3 text-[16px] outline-none"
             />
           </div>
         </PageSection>

@@ -74,9 +74,12 @@ async function call<T>(body: Record<string, unknown>, signedIn: boolean): Promis
   return data as T;
 }
 
-/** Start a clip: grabs the last minute of a live stream, or opens the replay around `at`. */
-export async function captureLiveClip(tokenId: string | number, at?: number): Promise<LiveClip> {
-  return (await call<{ clip: LiveClip }>({ action: 'capture', tokenId: String(tokenId), at }, true)).clip;
+/** Where the viewer is: seconds into a replay, or seconds behind a live they have rewound. */
+export interface ClipMoment { at?: number; behind?: number }
+
+/** Start a clip: grabs the minute of a live the viewer just saw, or opens the replay around `at`. */
+export async function captureLiveClip(tokenId: string | number, moment: ClipMoment = {}): Promise<LiveClip> {
+  return (await call<{ clip: LiveClip }>({ action: 'capture', tokenId: String(tokenId), ...moment }, true)).clip;
 }
 
 export async function getLiveClip(id: string): Promise<LiveClip> {
@@ -105,6 +108,20 @@ export async function renderLiveClip(id: string, start: number, end: number, tit
     const clip = await getLiveClip(id).catch(() => null);
     if (clip && clip.status !== 'draft') return clip;
     return (await call<{ clip: LiveClip }>({ action: 'render', id, start, end, title }, true)).clip;
+  }
+}
+
+/**
+ * Retry on a cut that ran out of time. One the server gave up on (its worker
+ * restarted, say) starts again; one still running says so and is waited for.
+ */
+export async function resumeLiveClip(id: string, start: number, end: number, title: string): Promise<LiveClip> {
+  try {
+    return await renderLiveClip(id, start, end, title);
+  } catch (e) {
+    const clip = await getLiveClip(id).catch(() => null);
+    if (!clip || clip.status === 'draft') throw e;
+    return clip;
   }
 }
 

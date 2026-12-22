@@ -72,6 +72,7 @@ import { Drawer, DrawerContent, DrawerTitle } from '@/components/ui/drawer';
 import type { ChatReactionSummary } from '@/lib/api/dehub/chat-prefs';
 import { POST_LOOK_EVENT, type PostLook } from '@/lib/post-menu';
 import { PostMenuGate } from '@/components/app/post-menu/PostMenuGate';
+import { SentGiftGate } from '@/components/app/live/SentGiftGate';
 import { PostActionBar } from '@/features/post/components/PostActionBar';
 import { SuggestedCovers } from '@/features/post/components/SuggestedCovers';
 import { withHashtags, withoutHashtag, hasHashtag } from '@/features/post/hooks/useVideoSuggestions';
@@ -3446,7 +3447,7 @@ const YearStoryViewer = lazy(() => import('@/components/app/stories/StoryViewer'
 function YearGallery({ start }: { start: number }) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(true);
-  const entry = useMemo(() => yearEntry(SAMPLE_YEAR_AUTHOR, 2026, SAMPLE_YEAR, { share: () => {}, open: () => {} }, t), [t]);
+  const entry = useMemo(() => yearEntry(SAMPLE_YEAR_AUTHOR, 2026, SAMPLE_YEAR, { share: () => {}, save: () => {}, open: () => {} }, t), [t]);
   if (!open) return null;
   return <AuthContext.Provider value={GALLERY_AUTH}><Suspense fallback={null}><YearStoryViewer entries={[entry]} startAuthor={0} startItem={start} onClose={() => setOpen(false)} /></Suspense></AuthContext.Provider>;
 }
@@ -4518,6 +4519,7 @@ function PostBackgroundsGallery({ initialBg, initiallyOpen }: { initialBg: strin
       <AuthContext.Provider value={GALLERY_AUTH}>
         {/* The gallery sits outside the app shell, so it brings its own right-click menu. */}
         <PostMenuGate />
+        <SentGiftGate />
         <div
           ref={(el) => { hold.hostRef.current = el; }}
           {...hold.handlers}

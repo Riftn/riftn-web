@@ -12,7 +12,8 @@ import { Check, Copy, Link2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { SEOHead } from '@/components/SEOHead';
 import { AppState } from '@/components/app/AppState';
-import { KitButton, PageBody, PageEmpty, PageIsland, PageSection } from '@/components/app/page-kit/PageKit';
+import { KitButton, PageEmpty, PageSection } from '@/components/app/page-kit/PageKit';
+import { ShowPage } from '@/components/app/page-kit/Showroom';
 import { Field, InterviewNote } from '@/components/app/careers/CareersParts';
 import { JobForm } from '@/components/app/careers/JobForm';
 import { MyJobs } from '@/components/app/careers/MyJobs';
@@ -106,8 +107,8 @@ export default function PostJobPage() {
   return (
     <div className="min-h-screen">
       <SEOHead title={t('careers.postSeoTitle', 'Post a job on Riftn')} description={t('careers.hiringBody', 'Confirm your work email and your company gets its own Careers page with a link to share. Free.')} url="https://riftn.com/jobs/post" noindex />
-      <PageIsland back backFallback="/jobs" icon="careers" title={title} subtitle={theCompany?.name} />
-      <PageBody measure className="mx-auto space-y-3">
+      <h1 className="sr-only">{title}</h1>
+      <ShowPage back backFallback="/jobs" icon="careers" title={title} subtitle={theCompany?.name} className="max-w-2xl">
         {!isAuthenticated && (
           <PageEmpty
             icon="careers"
@@ -185,7 +186,7 @@ export default function PostJobPage() {
           </>
         )}
         {theCompany && <ShareLink link={`riftn.com/careers/${theCompany.slug}`} />}
-      </PageBody>
+      </ShowPage>
     </div>
   );
 }

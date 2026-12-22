@@ -20,6 +20,7 @@ export interface IncomingGift {
   username?: string;
   avatarImageUrl?: string;
   address?: string;
+  faceName?: string;
   message?: string;
 }
 
@@ -54,6 +55,7 @@ export function useGiftAnimations(options?: {
       username: gift.username,
       avatarUrl: gift.avatarImageUrl,
       address: gift.address,
+      faceName: gift.faceName,
       message: gift.message,
     };
 

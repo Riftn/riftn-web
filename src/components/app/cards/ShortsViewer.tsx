@@ -13,7 +13,7 @@ import { useMatureGate } from "./MatureContentGate";
  * Uses Framer Motion for smooth translateY animations.
  */
 
-import { useState, useRef, useEffect, useCallback, useMemo, useId, lazy, Suspense } from 'react';
+import { useState, useRef, useEffect, useLayoutEffect, useCallback, useMemo, useId, lazy, Suspense } from 'react';
 import { isClamped, onFontsSettled } from './FeedCaptionExpander';
 import {
   claimMediaSession,
@@ -64,7 +64,7 @@ import { Zap } from "lucide-react";
 import { ThemedIcon } from '@/components/app/war/WarHudIcon';
 import { useSuperpowers } from '@/hooks/use-superpowers';
 
-import { motion, AnimatePresence, PanInfo, useMotionValue, useTransform, animate } from 'framer-motion';
+import { motion, AnimatePresence, PanInfo, type HTMLMotionProps, type MotionValue, useMotionValue, useTransform, animate } from 'framer-motion';
 import { useTranslation as useContentTranslation, splitTranslatedTitleAndBody } from '../TranslatableText';
 import { useTranslation as useI18n } from 'react-i18next';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
@@ -145,6 +145,7 @@ import { getVideoPreferences, getPlaybackRateFor, setPlaybackRate as vpSetPlayba
 import { VideoVolumeControl } from '@/components/app/video/VideoVolumeControl';
 import { videoPlaybackManager } from '@/lib/video-playback-manager';
 import { createWheelPager } from '@/lib/wheel-pager';
+import { swipeStep } from '@/lib/swipe-step';
 import { commitsDismiss } from '@/lib/video-hold-gestures';
 import { useAnyOverlayOpen } from '@/lib/overlay-open';
 import { watchShortsEngagement, type ShortsEngagement } from '@/lib/shorts-engaged';
@@ -168,6 +169,8 @@ interface ShortsViewerProps {
   onFeedMenu?: () => void;
   /** Scroller Home: pulling down on the first slide loads a fresh set. */
   onPullRefresh?: () => void;
+  /** The slide now on screen, for a list that must hold still around it. */
+  onCurrent?: (id: ShortVideo['id']) => void;
   menuOpen?: boolean;
   feedOptions?: import('react').ReactNode;
   scrollerHeader?: import('react').ReactNode;
@@ -406,10 +409,16 @@ const SMOOTH_TRANSITION = {
   ease: [0.25, 0.1, 0.25, 1], // CSS ease-out equivalent
 } as const;
 
-// Desktop paging: a slightly springy settle (damping ratio ~0.85), so a wheel
-// or trackpad swipe lands with a little life instead of a flat tween. The page
-// and the drag offset share it, so their sum moves as one spring.
-const PAGE_SPRING = { type: 'spring', stiffness: 400, damping: 34, mass: 1 } as const;
+// Desktop paging: a critically damped spring, so a swipe lands without
+// running past the short and coming back. The page and the drag offset share
+// it, so their sum moves as one spring.
+const PAGE_SPRING = { type: 'spring', stiffness: 400, damping: 40, mass: 1 } as const;
+
+/** One page of the viewer, placed by the shared page position. */
+function PagerSlide({ page, index, style, ...rest }: { page: MotionValue<number>; index: number } & HTMLMotionProps<'div'>) {
+  const y = useTransform(page, (at) => `${(index - at) * 100}%`);
+  return <motion.div {...rest} style={{ ...style, y }} />;
+}
 
 /**
  * Phone release: the slide leaves at the finger's speed and eases to rest.
@@ -500,7 +509,7 @@ const SHARE_ROW =
  */
 const followAnswers = new Map<string, boolean>();
 
-export function ShortsViewer({ dedicatedShorts, onBrowse, scrollerHeader, onFeedMenu, onPullRefresh, feedOptions, menuOpen: filtersOpen, shorts: entries, initialIndex, onClose, onLoadMore, hasMore, isLoadingMore, reuseInitialVideo = false }: ShortsViewerProps) {
+export function ShortsViewer({ dedicatedShorts, onBrowse, scrollerHeader, onFeedMenu, onPullRefresh, onCurrent, feedOptions, menuOpen: filtersOpen, shorts: entries, initialIndex, onClose, onLoadMore, hasMore, isLoadingMore, reuseInitialVideo = false }: ShortsViewerProps) {
   const kidsMode = useKidsModeLock();
   // Kept by post, not by row: a feed that refetches hands over new rows, and
   // the post being watched must not go back under its cover.
@@ -524,18 +533,15 @@ export function ShortsViewer({ dedicatedShorts, onBrowse, scrollerHeader, onFeed
     return () => resumeMedia(paused);
   }, []);
   const [selection, setSelection] = useState(() => ({ id: shorts[initialIndex]?.id, index: initialIndex }));
-  const selectedIndex = shorts.findIndex(short => short.id === selection.id);
+  // The remembered place first: a list holding the same post twice must not
+  // send the viewer back to its first copy.
+  const selectedIndex = shorts[selection.index]?.id === selection.id
+    ? selection.index : shorts.findIndex(short => short.id === selection.id);
   const currentIndex = selectedIndex >= 0 ? selectedIndex : Math.min(selection.index, Math.max(0, shorts.length - 1));
   const [slideRatio, setSlideRatio] = useState<{ id: string | number; ratio: number } | null>(null);
   const selected = shorts[currentIndex];
-  // Where the phone overlay of a newly current short starts: where its slide
-  // starts (one page below on a swipe up, above on a swipe down). Settled once
-  // per page change, so later renders of the same page keep it.
-  const overlayPage = useRef<{ index: number; from: string | number }>({ index: currentIndex, from: 0 });
-  if (overlayPage.current.index !== currentIndex) {
-    overlayPage.current = { index: currentIndex, from: currentIndex > overlayPage.current.index ? '100%' : '-100%' };
-  }
-  const overlayEnterFrom = overlayPage.current.from;
+  const pageFrom = useRef({ index: currentIndex, from: currentIndex });
+  if (pageFrom.current.index !== currentIndex) pageFrom.current = { index: currentIndex, from: pageFrom.current.index };
   const aspect = slideRatio && selected?.id === slideRatio.id ? slideRatio.ratio : selected?.storedAspect;
   const immersiveReel = !scrollerHeader && isReel(theme, !!dedicatedShorts || !!selected?.isShort, aspect);
   const prefMuted = useMediaMuted();
@@ -581,7 +587,6 @@ export function ShortsViewer({ dedicatedShorts, onBrowse, scrollerHeader, onFeed
   }, [shortsVolume, setShortsVolume, toggleMute]);
   const [isTransitioning, setIsTransitioning] = useState(false);
   const transitioningRef = useRef(false);
-  const queuedStep = useRef<'next' | 'prev' | null>(null);
   useEffect(() => {
     if (!isTransitioning) return;
     const timer = setTimeout(() => {
@@ -590,7 +595,8 @@ export function ShortsViewer({ dedicatedShorts, onBrowse, scrollerHeader, onFeed
       setIsTransitioning(false);
     }, SMOOTH_TRANSITION.duration * 1000);
     return () => clearTimeout(timer);
-  }, [isTransitioning]);
+    // A swipe that lands during a page change starts its own full slide.
+  }, [isTransitioning, currentIndex]);
   const [showPlayIndicator, setShowPlayIndicator] = useState<'play' | 'pause' | null>(null);
   const [showComments, setShowComments] = useState(false);
   // The desktop Scroller panel stays open while you page, loading each post's thread.
@@ -641,11 +647,33 @@ export function ShortsViewer({ dedicatedShorts, onBrowse, scrollerHeader, onFeed
   // can put it back: a pause, or the chrome state from before the toggle.
   const lastVideoTap = useRef<{ kind: 'pause' } | { kind: 'chrome'; overlaysHidden: boolean; autoHidden: boolean } | null>(null);
 
+  // Which short sits in the frame, fractional while one page gives way to the
+  // next. Every slide and the overlay read it, so they cannot drift apart.
+  const page = useMotionValue(currentIndex);
+  // The list changed around the short being watched: same short, new place.
+  const placed = useRef({ id: selected?.id, index: currentIndex });
+  if (placed.current.index !== currentIndex && placed.current.id === selected?.id) {
+    const shift = currentIndex - placed.current.index;
+    page.jump(page.get() + shift);
+  }
+  placed.current = { id: selected?.id, index: currentIndex };
+
   // Drag state for visual feedback
   // Finger movement stays on the compositor, without rerendering every sheet,
   // caption and player at touch frequency.
   const dragOffset = useMotionValue(0);
-  const setDragOffset = useCallback((value: number) => dragOffset.set(value), [dragOffset]);
+  // Where the slides were when the finger caught them: a drag that starts
+  // while the last one is still settling carries on from there.
+  const dragBase = useRef(0);
+  const dragMoved = useRef(false);
+  const setDragOffset = useCallback((value: number) => {
+    // A finger that has not pulled the page yet leaves the settle running.
+    if (!value && !dragMoved.current) return;
+    dragMoved.current = true;
+    // The settle would keep writing its own positions under the finger.
+    dragOffset.stop();
+    dragOffset.set(dragBase.current + value);
+  }, [dragOffset]);
   // The curve the next phone page change and drag return share (see
   // releaseTransition). Their sum is the slide's position, so both must
   // run the same curve; anything that is not a flick uses the plain tween.
@@ -1022,12 +1050,17 @@ export function ShortsViewer({ dedicatedShorts, onBrowse, scrollerHeader, onFeed
     return () => clearTimeout(timer);
   }, [isTransitioning, currentIndex, windowCentre]);
   const visibleIndices = useMemo(() => {
-    const centre = Math.abs(currentIndex - windowCentre) <= 1 ? windowCentre : currentIndex;
-    const indices = [
-      centre - 1, // Previous
-      centre,     // Current
-      centre + 1, // Next
-    ];
+    const trail = Math.abs(currentIndex - windowCentre);
+    const centre = trail <= 1 ? windowCentre : currentIndex;
+    // Several quick swipes in a row: the slides still on their way out stay
+    // until the last one lands, or the frame would flash black behind it.
+    const indices = trail > 1 && trail <= 3
+      ? Array.from({ length: trail + 1 }, (_, i) => Math.min(currentIndex, windowCentre) + i)
+      : [
+        centre - 1, // Previous
+        centre,     // Current
+        centre + 1, // Next
+      ];
     if (!indices.includes(currentIndex)) indices.push(currentIndex);
     if (pointerPinnedIndex !== null && !indices.includes(pointerPinnedIndex)) {
       indices.push(pointerPinnedIndex);
@@ -1331,16 +1364,13 @@ export function ShortsViewer({ dedicatedShorts, onBrowse, scrollerHeader, onFeed
   const thumbMine = thumbDown ? myReaction === 'dislike' : isLiked;
 
   const goToNext = useCallback(() => {
-    if (minimizedRef.current) return;
-    if (isMobile && showComments) return;
-    if (transitioningRef.current) { queuedStep.current = 'next'; return; }
-    if (currentIndex < shorts.length - 1) {
-      transitioningRef.current = true;
-      setIsTransitioning(true);
-      const index = currentIndex + 1;
-      setSelection({ id: shorts[index].id, index });
-    }
-  }, [currentIndex, shorts, isTransitioning, isMobile, showComments]);
+    if (minimizedRef.current || (isMobile && showComments) || !(currentIndex < shorts.length - 1)) return false;
+    transitioningRef.current = true;
+    setIsTransitioning(true);
+    const index = currentIndex + 1;
+    setSelection({ id: shorts[index].id, index });
+    return true;
+  }, [currentIndex, shorts, isMobile, showComments]);
 
   // Load more when within 3 items of the end, however the viewer got there —
   // opened near the end, a swipe, a key, a wheel. It used to run only inside
@@ -1359,16 +1389,13 @@ export function ShortsViewer({ dedicatedShorts, onBrowse, scrollerHeader, onFeed
   }, [currentIndex, shorts.length, hasMore, isLoadingMore, onLoadMore]);
 
   const goToPrev = useCallback(() => {
-    if (minimizedRef.current) return;
-    if (isMobile && showComments) return;
-    if (transitioningRef.current) { queuedStep.current = 'prev'; return; }
-    if (currentIndex > 0) {
-      transitioningRef.current = true;
-      setIsTransitioning(true);
-      const index = currentIndex - 1;
-      setSelection({ id: shorts[index].id, index });
-    }
-  }, [currentIndex, shorts, isTransitioning, isMobile, showComments]);
+    if (minimizedRef.current || (isMobile && showComments) || !(currentIndex > 0)) return false;
+    transitioningRef.current = true;
+    setIsTransitioning(true);
+    const index = currentIndex - 1;
+    setSelection({ id: shorts[index].id, index });
+    return true;
+  }, [currentIndex, shorts, isMobile, showComments]);
 
   // Keep the wheel effect mounted once (below) while always calling the latest
   // navigation handlers. Re-subscribing whenever goToNext/goToPrev changed
@@ -1407,7 +1434,9 @@ export function ShortsViewer({ dedicatedShorts, onBrowse, scrollerHeader, onFeed
     const playedThrough = !!player && player.ended && player.currentTime > 0.5
       && (!Number.isFinite(player.duration) || player.currentTime >= player.duration - 0.75);
     if (!playedThrough || Date.now() - slideShownAtRef.current < 1500) return;
-    if (engagementRef.current?.isEngaged()) {
+    // A finger already moving the slide decides where it goes: paging on
+    // underneath it would turn one swipe into two.
+    if (engagementRef.current?.isEngaged() || dragOffset.get() !== 0) {
       if (player) {
         player.currentTime = 0;
         player.play().catch(() => {});
@@ -1415,19 +1444,23 @@ export function ShortsViewer({ dedicatedShorts, onBrowse, scrollerHeader, onFeed
       return;
     }
     goToNextRef.current();
-  }, []);
+  }, [dragOffset]);
   // Where the wheel can go right now, so a push past either end rubber bands.
   const wheelNavRef = useRef({ index: currentIndex, count: shorts.length });
   wheelNavRef.current = { index: currentIndex, count: shorts.length };
   const videoContainerRef = useRef(videoContainer);
   videoContainerRef.current = videoContainer;
-  useEffect(() => {
-    if (isTransitioning || !queuedStep.current) return;
-    const step = queuedStep.current;
-    queuedStep.current = null;
-    if (step === 'next') goToNextRef.current();
-    else goToPrevRef.current();
-  }, [isTransitioning]);
+  // Turn the page. The page and the push that turned it start in the same
+  // tick on the same curve, so their sum never moves back. Started apart, the
+  // push ran home while the page was still being drawn: the short slipped
+  // back, then moved again.
+  const release = useRef<{ velocity?: number } | null>(null);
+  useLayoutEffect(() => {
+    const curve = isMobile ? pageTransitionRef.current : PAGE_SPRING;
+    if (page.get() !== currentIndex) animate(page, currentIndex, curve);
+    if (release.current) animate(dragOffset, 0, { ...curve, ...release.current });
+    release.current = null;
+  }, [currentIndex, isMobile, page, dragOffset]);
 
   // Handle mouse wheel / trackpad scrolling.
   //
@@ -1487,18 +1520,33 @@ export function ShortsViewer({ dedicatedShorts, onBrowse, scrollerHeader, onFeed
       if (step) {
         // The short is already part way there under the fingers; the page
         // change and this offset settle on the same spring from where it is.
-        animate(dragOffset, 0, PAGE_SPRING);
-        if (step === 'next') goToNextRef.current();
-        else goToPrevRef.current();
+        // It keeps the push's speed, but only as much as the rest of the page
+        // can absorb: a hard flick used to throw it past the short and back.
+        const pushed = dragOffset.getVelocity();
+        const room = (frameHeight - Math.abs(dragOffset.get())) * 12;
+        dragOffset.stop();
+        release.current = { velocity: Math.max(-room, Math.min(room, pushed)) };
+        if (!(step === 'next' ? goToNextRef : goToPrevRef).current()) {
+          release.current = null;
+          animate(dragOffset, 0, SNAP_BACK_SPRING);
+        }
       } else if (offset !== null) {
         dragOffset.stop();
         dragOffset.set(offset);
       }
       if (settleTimer) clearTimeout(settleTimer);
-      settleTimer = setTimeout(() => {
+      const settle = (due: number) => {
+        // A busy page runs this late with the rest of the push still waiting
+        // behind it. Let those events in first, or the short jerks back
+        // under fingers that never stopped.
+        if (performance.now() - due > 40) {
+          settleTimer = setTimeout(settle, 60, performance.now() + 60);
+          return;
+        }
         settleTimer = undefined;
         if (wheelPagerRef.current!.settle()) animate(dragOffset, 0, SNAP_BACK_SPRING);
-      }, 160);
+      };
+      settleTimer = setTimeout(settle, 160, performance.now() + 160);
     };
 
     let settleTimer: ReturnType<typeof setTimeout> | undefined;
@@ -1631,7 +1679,7 @@ export function ShortsViewer({ dedicatedShorts, onBrowse, scrollerHeader, onFeed
     else stopPeek();
   }, [setDragOffset, mini.drag, dragLeaves, leaveY, currentIndex, shorts.length, startPeek, stopPeek]);
 
-  const handleDragEnd = useCallback((_: any, info: PanInfo) => {
+  const endDrag = useCallback((_: any, info: PanInfo) => {
     // Pick the release curve before anything animates: a page change carries
     // the flick across the rest of the page, a return carries it back to rest.
     if (isMobile) {
@@ -1639,19 +1687,18 @@ export function ShortsViewer({ dedicatedShorts, onBrowse, scrollerHeader, onFeed
       const dy = info.offset.y;
       const vy = info.velocity.y;
       const vertical = Math.abs(dy) >= Math.abs(info.offset.x);
-      const next = dy < -80 || vy < -300;
-      const prev = !next && (dy > 80 || vy > 300);
-      const target = currentIndex + (next ? 1 : prev ? -1 : 0);
-      const pages = vertical && (next || prev) && target >= 0 && target < shorts.length && !transitioningRef.current;
+      const step = swipeStep(dy, vy);
+      const target = currentIndex + step;
+      const pages = vertical && step !== 0 && target >= 0 && target < shorts.length;
       pageTransitionRef.current = pages
-        ? releaseTransition(next ? -vy : vy, height - Math.abs(dy))
+        ? releaseTransition(Math.abs(vy), height - Math.abs(dy))
         : releaseTransition(dy > 0 ? -vy : vy, Math.abs(dy));
     }
     // Whatever this drag turns out to be, a peek it started either becomes the
     // short being watched below or stops here.
     const pagesTo = (step: 1 | -1) => {
       const target = currentIndex + step;
-      const pages = !minimizedRef.current && !(isMobile && showComments) && !transitioningRef.current &&
+      const pages = !minimizedRef.current && !(isMobile && showComments) &&
         target >= 0 && target < shorts.length;
         if (pages) {
           // A quick flick can clear the velocity threshold before the first preview.
@@ -1661,23 +1708,23 @@ export function ShortsViewer({ dedicatedShorts, onBrowse, scrollerHeader, onFeed
     };
     if (_.type !== 'pointercancel' && _.type !== 'touchcancel' && !holdOwnsGesture.current &&
         Math.abs(info.offset.y) >= Math.abs(info.offset.x) && !(leaveY.get() > 0 || dragLeaves(info))) {
-      if (info.offset.y < -80 || info.velocity.y < -300) pagesTo(1);
+      const step = swipeStep(info.offset.y, info.velocity.y);
+      if (step === 1) pagesTo(1);
       else if (currentIndex === 0 && onPullRefresh && info.offset.y > 90) { stopPeek(); onPullRefresh(); }
-      else if (info.offset.y > 80 || info.velocity.y > 300) pagesTo(-1);
+      else if (step === -1) pagesTo(-1);
       else stopPeek();
     } else stopPeek();
-    resetDragOffset();
-    if (holdOwnsGesture.current) { mini.cancel(); return; }
+    if (holdOwnsGesture.current) { mini.cancel(); return false; }
     if (_.type === 'pointercancel' || _.type === 'touchcancel') {
       mini.cancel();
       animate(leaveY, 0, DISMISS_SPRING);
-      return;
+      return false;
     }
-    if (mini.finish(info)) return;
+    if (mini.finish(info)) return false;
     if (leaveY.get() > 0 || dragLeaves(info)) {
       if (dragLeaves(info) && commitsDismiss(info.offset.y, info.velocity.y, window.innerHeight)) leaveViewer('y');
       else animate(leaveY, 0, DISMISS_SPRING);
-      return;
+      return false;
     }
 
     // Restoring the caption must not consume a valid navigation flick.
@@ -1688,18 +1735,18 @@ export function ShortsViewer({ dedicatedShorts, onBrowse, scrollerHeader, onFeed
       }
     }
     
-    if (Math.abs(info.offset.x) > Math.abs(info.offset.y)) return;
-    // Navigate based on drag velocity and offset (the peek above reads the
-    // same thresholds).
-    const swipeThreshold = 80;
-    const velocityThreshold = 300;
-    
-    if (info.offset.y < -swipeThreshold || info.velocity.y < -velocityThreshold) {
-      goToNext();
-    } else if (info.offset.y > swipeThreshold || info.velocity.y > velocityThreshold) {
-      goToPrev();
-    }
-  }, [goToNext, goToPrev, isRestoreDrag, resetDragOffset, mini.finish, mini.cancel, dragLeaves, leaveY, leaveViewer, currentIndex, isMobile, showComments, shorts.length, startPeek, promotePeek, stopPeek, onPullRefresh, videoContainer]);
+    if (Math.abs(info.offset.x) > Math.abs(info.offset.y)) return false;
+    // The peek above reads the same rule.
+    const step = swipeStep(info.offset.y, info.velocity.y);
+    release.current = {};
+    if (step === 1 ? goToNext() : step === -1 && goToPrev()) return true;
+    release.current = null;
+    return false;
+  }, [goToNext, goToPrev, isRestoreDrag, mini.finish, mini.cancel, dragLeaves, leaveY, leaveViewer, currentIndex, isMobile, showComments, shorts.length, startPeek, promotePeek, stopPeek, onPullRefresh, videoContainer]);
+  // A turned page takes the offset with it; everything else gives it back.
+  const handleDragEnd = useCallback((event: MouseEvent | TouchEvent | PointerEvent, info: PanInfo) => {
+    if (!endDrag(event, info)) resetDragOffset();
+  }, [endDrag, resetDragOffset]);
 
   // Toggle play/pause - only shows indicator on explicit tap
   /**
@@ -2008,6 +2055,8 @@ export function ShortsViewer({ dedicatedShorts, onBrowse, scrollerHeader, onFeed
   // viewer instead of a new one per slide.
   const currentIndexRef = useRef(currentIndex);
   currentIndexRef.current = currentIndex;
+  const currentId = shorts[currentIndex]?.id;
+  useEffect(() => { if (currentId !== undefined) onCurrent?.(currentId); }, [currentId, onCurrent]);
 
   // `setAutoHidden(false)` on an already-false state is a no-op in React, so
   // this stays cheap even at mousemove rate — and so is re-pinning the index
@@ -2694,7 +2743,7 @@ export function ShortsViewer({ dedicatedShorts, onBrowse, scrollerHeader, onFeed
             dragElastic={0}
             dragMomentum={false}
             onDrag={handleDrag}
-            onDragStart={(event, info) => { setWindowCentre(currentIndex); mini.start(event, info); }}
+            onDragStart={(event, info) => { dragBase.current = dragOffset.get(); dragMoved.current = false; setWindowCentre(currentIndex); mini.start(event, info); }}
             onDragEnd={handleDragEnd}
           >
             {/* Render window of 3 videos (prev/current/next), plus the slide
@@ -2706,17 +2755,14 @@ export function ShortsViewer({ dedicatedShorts, onBrowse, scrollerHeader, onFeed
                 const isActive = index === currentIndex;
                 
                 return (
-                  <motion.div
+                  <PagerSlide
                     key={short.id}
+                    page={page}
+                    index={index}
                     // Lets the wheel handler recognise its own latched slide
                     // and keep it mounted — see visibleIndices.
                     data-shorts-slide={index}
                     className="absolute inset-0"
-                    initial={false}
-                    animate={{
-                      y: `${offset * 100}%`,
-                    }}
-                    transition={isMobile ? pageTransitionRef.current : PAGE_SPRING}
                     style={{ zIndex: isActive ? 2 : 1 }}
                   >
                     <motion.div
@@ -2781,7 +2827,7 @@ export function ShortsViewer({ dedicatedShorts, onBrowse, scrollerHeader, onFeed
                     />
                     )}
                     </motion.div>
-                  </motion.div>
+                  </PagerSlide>
                 );
               })}
             </AnimatePresence>
@@ -3154,14 +3200,13 @@ export function ShortsViewer({ dedicatedShorts, onBrowse, scrollerHeader, onFeed
                     their slide: they ride in with it from below (or above) on a
                     page change and follow the finger during a drag, instead of
                     swapping in over the old video while the next is still on
-                    its way. Same curve as the slide (pageTransitionRef). */}
-                <motion.div
+                    its way. Placed by the same value as the slide. */}
+                <PagerSlide
                   key={currentShort?.id ?? currentIndex}
+                  page={page}
+                  index={currentIndex}
                   data-shorts-overlay-slide
                   className="absolute inset-0 pointer-events-none"
-                  initial={{ y: overlayEnterFrom }}
-                  animate={{ y: 0 }}
-                  transition={pageTransitionRef.current}
                 >
                 <motion.div className="absolute inset-0 pointer-events-none" style={{ y: dragOffset }}>
                 {/* Bottom gradient overlay - fades from transparent to black */}
@@ -3174,7 +3219,7 @@ export function ShortsViewer({ dedicatedShorts, onBrowse, scrollerHeader, onFeed
                     strip under the action row stays free for the timeline seek. */}
                 {phoneStack(false)}
                 </motion.div>
-                </motion.div>
+                </PagerSlide>
               </motion.div>
             </>
           )}

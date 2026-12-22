@@ -42,6 +42,8 @@ export interface GiftCelebration {
   /** The sender's own picture and wallet, for the face on the tip. */
   avatarUrl?: string;
   address?: string;
+  /** Their real name, when `username` reads "You": the letter drawn for a sender with no picture. */
+  faceName?: string;
   message?: string;
 }
 

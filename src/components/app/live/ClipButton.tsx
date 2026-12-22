@@ -1,22 +1,22 @@
 /**
  * Clip: the viewer's button on a live stream and its replay.
  *
- * Live, it asks the function to grab the last minute; on a replay it opens the
- * editor around where the viewer is watching (`getReplayTime`). Signed-out
+ * Live, it asks the function to grab the last minute the viewer saw; on a replay
+ * it opens the editor around where they are watching (`getMoment`). Signed-out
  * viewers are sent to log in first — a clip is posted from their account.
  */
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import Scissors from '@/components/ui/cut-icons/trim';
 import { cn } from '@/lib/utils';
 import { useAuth } from '@/contexts/AuthContext';
-import { captureLiveClip, type LiveClip } from '@/lib/api/live-clips';
+import { captureLiveClip, type ClipMoment, type LiveClip } from '@/lib/api/live-clips';
 import { ClipEditorSheet } from './ClipEditorSheet';
 
 interface Props {
   tokenId: string | number;
-  /** Seconds into the replay, or undefined while live. */
-  getReplayTime?: () => number | undefined;
+  /** Where the viewer is in the replay, or how far behind a live they have rewound. */
+  getMoment?: () => ClipMoment;
   className?: string;
   iconClassName?: string;
   /** Write "Clip" next to the icon. */
@@ -28,12 +28,13 @@ interface Props {
  * runs from the menu row and `sheet` is rendered outside the menu, which
  * unmounts on select.
  */
-export function useLiveClip(tokenId: string | number, getReplayTime?: () => number | undefined) {
+export function useLiveClip(tokenId: string | number, getMoment?: () => ClipMoment) {
   const { t } = useTranslation();
   const { isAuthenticated, openLoginModal } = useAuth();
   const [open, setOpen] = useState(false);
   const [clip, setClip] = useState<LiveClip | null>(null);
-  const [busy, setBusy] = useState(false);
+  // A ref: a second tap can land before a state change has rendered.
+  const busy = useRef(false);
   const [startError, setStartError] = useState<string | null>(null);
 
   const start = async () => {
@@ -41,18 +42,22 @@ export function useLiveClip(tokenId: string | number, getReplayTime?: () => numb
       openLoginModal();
       return;
     }
-    if (busy) return;
-    setBusy(true);
+    // Closed and tapped again while the first grab is starting: show that one.
+    if (busy.current) {
+      setOpen(true);
+      return;
+    }
+    busy.current = true;
     setClip(null);
     setStartError(null);
     setOpen(true);
     try {
-      setClip(await captureLiveClip(tokenId, getReplayTime?.()));
+      setClip(await captureLiveClip(tokenId, getMoment?.()));
     } catch (e) {
       // The sheet stays open on the reason, with Retry, instead of spinning.
       setStartError((e as Error).message || t('liveClips.failed', 'This clip could not be made.'));
     } finally {
-      setBusy(false);
+      busy.current = false;
     }
   };
 
@@ -62,9 +67,9 @@ export function useLiveClip(tokenId: string | number, getReplayTime?: () => numb
   };
 }
 
-export function ClipButton({ tokenId, getReplayTime, className, iconClassName, withLabel }: Props) {
+export function ClipButton({ tokenId, getMoment, className, iconClassName, withLabel }: Props) {
   const { t } = useTranslation();
-  const { start, sheet } = useLiveClip(tokenId, getReplayTime);
+  const { start, sheet } = useLiveClip(tokenId, getMoment);
 
   return (
     <>

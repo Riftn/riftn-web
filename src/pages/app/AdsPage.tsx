@@ -21,14 +21,15 @@ import { toast } from 'sonner';
 import { SEOHead } from '@/components/SEOHead';
 import { useAuth } from '@/contexts/AuthContext';
 import { AdsAdvanced, type AdsLevel } from '@/components/app/ads/AdsAdvanced';
-import { AdsEasyView } from '@/components/app/ads/AdsEasyView';
+import { AdsEasyView, AdsWelcome } from '@/components/app/ads/AdsEasyView';
 import { AdTopUpModal } from '@/components/app/ads/AdTopUpModal';
 import { CampaignDetail } from '@/components/app/ads/CampaignDetail';
 import { PromoteDrawer } from '@/components/app/ads/PromoteDrawer';
 import { Switch } from '@/components/ui/switch';
 import { BillingTab } from '@/components/app/ads/BillingTab';
 import { CampaignWizard } from '@/components/app/ads/CampaignWizard';
-import { IslandAction, KitButton, PageBody, PageEmpty, PageIsland, PageSection, PageTabs, type PageTab } from '@/components/app/page-kit/PageKit';
+import { KitButton, PageSection, PageTabs, type PageTab } from '@/components/app/page-kit/PageKit';
+import { ShowAction, ShowPage } from '@/components/app/page-kit/Showroom';
 import { useAdRevenue, useUpdateCampaign } from '@/hooks/use-ads';
 import { formatUsd } from '@/lib/ads/povr';
 import { useAdsMode } from '@/lib/ads/pay-with';
@@ -46,6 +47,7 @@ export default function AdsPage() {
   const [promoting, setPromoting] = useState(false);
   const [mode, setMode] = useAdsMode();
   const advanced = mode === 'advanced';
+  const [slot, setSlot] = useState<HTMLDivElement | null>(null);
   const data = useAdsData();
   // Back from the card shop: finish paying, then send off the ad that waited.
   const [returned, setReturned] = useState(() => new URLSearchParams(window.location.search).has('packReceipt'));
@@ -90,6 +92,8 @@ export default function AdsPage() {
     { id: 'billing', label: t('ads.tabBilling'), icon: <Wallet className="size-4" /> },
   ];
 
+  const levels = isAuthenticated && advanced && !openId;
+
   return (
     <div className="min-h-screen">
       <SEOHead
@@ -97,29 +101,25 @@ export default function AdsPage() {
         description={_copy("copy.dac3d679946e", { defaultValue: "Launch POVR ad campaigns on Riftn: proof-of-view-and-rank advertising that targets verified badge holders, with campaigns paid in tokens." })}
       />
 
-      <PageIsland
-        className="max-w-4xl mx-auto"
+      <h1 className="sr-only">{t('ads.adsManager')}</h1>
+      <ShowPage
         icon="ads"
         title={t('ads.adsManager')}
         actions={
           isAuthenticated ? (
             <>
-              {advanced && (
-                <IslandAction label={t('ads.newCampaign')} onClick={() => setWizardOpen(true)}>
-                  <Plus className="h-[18px] w-[18px]" />
-                </IslandAction>
-              )}
               <label className="ads-advanced text-white">
                 {t('ads.advanced', 'Advanced')}
                 <Switch checked={advanced} onCheckedChange={(on) => setMode(on ? 'advanced' : 'easy')} />
               </label>
+              <ShowAction label={advanced ? t('ads.newCampaign') : t('ads.promotePost', 'Promote a post')} onClick={() => (advanced ? setWizardOpen(true) : setPromoting(true))}>
+                <Plus />
+              </ShowAction>
             </>
           ) : undefined
         }
-      />
-
-      {/* Content */}
-      <PageBody className="max-w-4xl mx-auto space-y-3">
+        tabs={levels ? <PageTabs variant="underline" value={tab} onChange={setTab} tabs={tabs} /> : undefined}
+      >
         {input && (!isAuthenticated || !ready) && (
           <PageSection className="text-white">
             {isAuthenticated ? (
@@ -130,29 +130,23 @@ export default function AdsPage() {
           </PageSection>
         )}
         {!isAuthenticated ? (
-          <PageEmpty
-            icon="ads"
-            title={t('ads.advertiseOnDehub')}
-            body={
-              <>{_copy("copy.c2bb07748c24", { defaultValue: "Target verified badge holders with POVR — proof-of-view-and-rank advertising. Connect your wallet to create your first campaign." })}</>
-            }
-          />
+          <AdsWelcome action={!input && <KitButton onClick={() => openLoginModal({ path: location.pathname + location.search })}>{t('ads.signInToGo', 'Sign in to continue')}</KitButton>} />
         ) : openId ? (
           <CampaignDetail id={openId} onBack={() => setOpenId(null)} />
         ) : (
-          <div className="ads-stack">
-            {advanced && <PageTabs value={tab} onChange={setTab} tabs={tabs} />}
+          <div className={advanced ? 'ads-stack' : 'show-body'}>
+            {levels ? <div ref={setSlot} className="empty:hidden" /> : null}
             {!advanced ? <AdsEasyView data={data} onOpen={setOpenId} onPromote={() => setPromoting(true)} />
               : tab === 'feedback' ? <AdDashboard campaign={campaign} select={select} />
                 : tab === 'billing' ? <BillingTab />
-                  : <AdsAdvanced level={tab} data={data} onOpen={setOpenId} onNew={() => setWizardOpen(true)} />}
-            <p className="ads-between ads-muted text-white px-1">
+                  : <AdsAdvanced controlSlot={slot} level={tab} data={data} onOpen={setOpenId} onNew={() => setWizardOpen(true)} />}
+            <p className="ads-between ads-muted">
               <Link className="underline underline-offset-4" to="/advertise">{t('ads.seePrices', 'See prices')}</Link>
               {!!revenue.data && <span>{t('ads.youEarned', { defaultValue: 'You earned {{amount}} from ads', amount: formatUsd(revenue.data) })}</span>}
             </p>
           </div>
         )}
-      </PageBody>
+      </ShowPage>
 
       <CampaignWizard key={prefill ? 'planned' : 'standard'} plan={prefill} open={wizardOpen}
         onOpenChange={open => { setWizardOpen(open); if (!open) setPrefill(undefined); }} onCreated={setOpenId} />

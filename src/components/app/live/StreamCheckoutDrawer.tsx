@@ -17,6 +17,7 @@ import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from '@/components/u
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import type { ShopRecipient } from '@/lib/api/dehub/app-tokens';
 import { ShippingAddressForm } from './ShippingAddressForm';
 import { Loader2, ShoppingCart, ImageIcon, Truck, AlertTriangle, PauseCircle } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
@@ -40,6 +41,7 @@ export function StreamCheckoutDrawer({ tokenId, product, open, onClose }: Props)
   const [quote, setQuote] = useState<ProductQuote | null>(null);
   const [quoteError, setQuoteError] = useState<string | null>(null);
   const [shippingAddress, setShippingAddress] = useState('');
+  const [recipient, setRecipient] = useState<ShopRecipient>();
   const [notes, setNotes] = useSurfaceDraft("components/app/live/StreamCheckoutDrawer.tsx:notes", '');
 
   const listing = product.store_listings;
@@ -81,6 +83,7 @@ export function StreamCheckoutDrawer({ tokenId, product, open, onClose }: Props)
       await buy.mutateAsync({
         quote,
         shippingAddress: shippingAddress.trim() || undefined,
+        recipient: needsShipping ? recipient : undefined,
         notes: notes.trim() || undefined,
       });
       onClose();
@@ -172,7 +175,7 @@ export function StreamCheckoutDrawer({ tokenId, product, open, onClose }: Props)
 
           {!isSelf && quote && !quote.paymentsFrozen && (
             <>
-              {needsShipping && <ShippingAddressForm onChange={setShippingAddress} />}
+              {needsShipping && <ShippingAddressForm onChange={(line, fields) => { setShippingAddress(line); setRecipient(fields); }} />}
               <div>
                 <Label>{t('live.noteToSeller')}</Label>
                 <Input

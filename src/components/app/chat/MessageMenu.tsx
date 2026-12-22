@@ -134,7 +134,13 @@ export function MessageMenu({ point, onClose, quickReactions, mine = [], onReact
       close();
     };
     const onScroll = (e: Event) => {
-      if (wrapRef.current?.contains(e.target as Node)) return;
+      const target = e.target;
+      if (wrapRef.current?.contains(target as Node)) return;
+      // A list elsewhere on the page, like the side chat, can scroll by itself.
+      if (target instanceof Element && point && target !== document.scrollingElement) {
+        const box = target.getBoundingClientRect();
+        if (point.x < box.left || point.x > box.right || point.y < box.top || point.y > box.bottom) return;
+      }
       close();
     };
     const onKey = (e: KeyboardEvent) => {
@@ -183,7 +189,7 @@ export function MessageMenu({ point, onClose, quickReactions, mine = [], onReact
       window.removeEventListener('blur', close);
       window.removeEventListener('keydown', onKey, true);
     };
-  }, [open, close, view, actions, focus, container]);
+  }, [open, point, close, view, actions, focus, container]);
 
   useEffect(() => {
     if (focus < 0) return;

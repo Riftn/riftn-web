@@ -544,6 +544,12 @@ export async function shareYearCard(file: File, text: string): Promise<'shared' 
       if (error instanceof DOMException && error.name === 'AbortError') return 'cancelled';
     }
   }
+  saveYearCard(file);
+  return 'saved';
+}
+
+/** The picture as a file on their device. */
+export function saveYearCard(file: File) {
   const url = URL.createObjectURL(file);
   const link = document.createElement('a');
   link.href = url;
@@ -552,5 +558,4 @@ export async function shareYearCard(file: File, text: string): Promise<'shared' 
   link.click();
   link.remove();
   window.setTimeout(() => URL.revokeObjectURL(url), 30_000);
-  return 'saved';
 }

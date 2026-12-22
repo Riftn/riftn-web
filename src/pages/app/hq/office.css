@@ -175,3 +175,21 @@
 @media(pointer:coarse),(max-width:760px) { .night-hq footer div { flex-direction:column-reverse;align-items:stretch; } }
 /* The page keeps a gutter for its scrollbar, which showed as a black strip beside the room. */
 html:has(.night-hq) { scrollbar-gutter:auto; }
+
+.night-hq>nav.hq-apps { top:calc(var(--top) + 54px); }
+.hq-apps b { font-weight:600;color:#81faff; }
+.night-hq footer.hq-slide { bottom:max(2vh,var(--base)); }
+.night-hq .hq-slide .hq-cheer { padding:10px 18px;min-width:46px; }
+.hq-pick {
+  position:absolute;left:50%;bottom:calc(var(--base) + 104px);transform:translateX(-50%);display:grid;gap:4px;margin:0;width:max-content;max-width:min(92vw,620px);
+  padding:14px 18px;border-radius:14px;background:#0a1226d9;border:1px solid #a9f4ff66;backdrop-filter:blur(18px);box-shadow:0 12px 44px #0008;animation:hq-in .3s ease-out;overflow-wrap:anywhere;
+}
+.hq-pick b { font-weight:600; }
+.hq-pick small { font-size:13px; }
+@media(max-width:840px) { .night-hq>nav.hq-apps { top:calc(var(--top) + 98px); } }
+@media(pointer:coarse),(max-width:760px) {
+  .night-hq footer.hq-slide { left:50%;right:auto;transform:translateX(-50%);max-width:94%; }
+  .night-hq footer.hq-slide div { flex-direction:row; }
+  .night-hq footer.hq-slide small { display:block; }
+}
+@media(max-height:520px) { .night-hq>nav.hq-apps { top:calc(var(--top) + 48px); } }

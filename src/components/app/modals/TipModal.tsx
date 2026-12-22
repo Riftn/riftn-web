@@ -62,9 +62,8 @@ import { getAccountInfo, registerTipMessage, bindTipMessage, cancelTipMessage, T
 import { emitTipMessageSent } from '@/lib/tip-events';
 import { Globe, Lock } from 'lucide-react';
 import { toast } from 'sonner';
-import { useGiftAnimations } from '@/hooks/use-gift-animations';
-import { coinFlightPlan } from '@/lib/live/coin-flight';
-import { noteSentGift } from '@/lib/live/sent-gifts';
+import { noteSentGift, playSentGift, warmSentGiftStage } from '@/lib/live/sent-gifts';
+import { DHB_PRELISTING_USD } from '@/lib/subscription-pricing';
 import { fundTipFromSource } from '@/lib/tip-funding-run';
 import type { TipFundingSource } from '@/lib/tip-funding';
 import usdcLogo from '@/assets/usdc-logo.png';
@@ -72,8 +71,6 @@ import usdtLogo from '@/assets/usdt-logo.png';
 
 // Reads wallet balances (wallet stack), so it loads with the open drawer.
 const TipPayWith = lazy(() => import('@/components/app/tips/TipPayWith'));
-// Only a tip on a live that is on air plays a gift.
-const SentGiftStage = lazy(() => import('@/components/app/live/SentGiftStage'));
 const CreatorSupportAd = lazy(() => import('@/components/app/tips/CreatorSupportAd'));
 
 const QUICK_AMOUNTS = [500, 1000, 5000, 10000, 25000, 50000, 100000, 1000000];
@@ -155,9 +152,8 @@ function TipModalBody({
   const appBalance = appTokens && appAccount ? Math.floor(Number(appAccount.balance) * 100) / 100 : null;
   /** One key per tip attempt, kept across a retry so the tip can't be paid twice. */
   const appTipKey = useRef<string | null>(null);
-  /** The gift just sent to a live, played over the screen it was sent from. */
-  const [giftStage, setGiftStage] = useState(false);
-  const { items: sentGifts, enqueue: playSentGift } = useGiftAnimations({ durationMs: (sent) => coinFlightPlan(sent).totalMs });
+  // A gift to a live plays over the whole window the moment it is paid: its stage is fetched as the sheet opens.
+  useEffect(() => { if (open && liveGift) warmSentGiftStage(); }, [open, liveGift]);
 
   // USDC/USDT: paid as is to the creator; the typed amount is in that token.
   const directToken = payWith?.direct ?? null;
@@ -220,6 +216,20 @@ function TipModalBody({
     chainId: tipChainId,
     tokenId: resolvedTokenId,
     commentId,
+    // A gift to a live paid in USDC or USDT plays the moment it is sent, at
+    // the size its dollars buy. The live itself hears of it from the chain.
+    onSubmitted: (txHash, paid) => {
+      if (!liveGift || !directToken || commentId) return;
+      noteSentGift(txHash);
+      playSentGift({
+        amount: Math.round(paid / DHB_PRELISTING_USD),
+        username: t('liveGift.you', 'You'),
+        avatarImageUrl: user?.avatarImageUrl,
+        address: walletAddress ?? undefined,
+        faceName: user?.displayName || user?.username,
+        message: messagePrivate ? undefined : message.trim() || undefined,
+      });
+    },
     onSuccess: afterTipSent,
     onConfirmed: afterTipConfirmed,
   });
@@ -252,13 +262,12 @@ function TipModalBody({
       // and comments' tip figures can be read back straight away.
       afterTipConfirmed(res.receipt);
       if (liveGift) {
-        // Stays up from the first gift: the art outlasts its place in the list.
-        setGiftStage(true);
         playSentGift({
           amount: paid,
           username: t('liveGift.you', 'You'),
           avatarImageUrl: user?.avatarImageUrl,
           address: walletAddress,
+          faceName: user?.displayName || user?.username,
           message: messagePrivate ? undefined : message.trim() || undefined,
         });
       }
@@ -409,7 +418,6 @@ function TipModalBody({
 
   return (
     <>
-    {giftStage && <Suspense fallback={null}><SentGiftStage items={sentGifts} /></Suspense>}
     <Drawer open={open} onOpenChange={onOpenChange}>
       <DrawerContent
         column

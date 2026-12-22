@@ -3,8 +3,8 @@ import { useSurfaceDraft } from '@/hooks/use-surface-draft';
 /**
  * Browse Tab
  * ===========
- * The shop front: a banner of new products, a row of stores, then every
- * product with category filters, search, sort and price range.
+ * The shop front: one large picture, the newest products, then a row for each
+ * store. Picking a category, a filter or a search shows one plain grid.
  */
 
 import { useState, useMemo } from 'react';
@@ -16,12 +16,15 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { PageTabs } from '@/components/app/page-kit/PageKit';
+import { ChipRow, MarketChip } from '@/components/app/market/MarketChips';
+import { KitButton, PageEmpty } from '@/components/app/page-kit/PageKit';
 import { useBrowseListings } from '@/hooks/use-stores';
+import { ShowShelf } from '@/components/app/page-kit/Showroom';
+import { shopRows, type ShopListing } from '@/lib/store-front';
 import { StoreFront } from './StoreFront';
 import { StoreListingCard } from './StoreListingCard';
 import { ListingDetailDrawer } from './ListingDetailDrawer';
-import { ThemedIcon } from '@/components/app/war/WarHudIcon';
+import Search from '@/components/ui/cut-icons/search';
 
 const CATEGORIES = [
   { value: 'all', labelKey: 'stores.catAll' },
@@ -46,7 +49,7 @@ const SORT_OPTIONS = [
   { value: 'price_desc', labelKey: 'stores.sortPriceDesc' },
 ];
 
-export function BrowseTab() {
+export function BrowseTab({ searching, onOpenStore }: { searching: boolean; onOpenStore: () => void }) {
   const { t } = useTranslation();
   const [category, setCategory] = useState('all');
   const [sort, setSort] = useState('newest');
@@ -86,187 +89,185 @@ export function BrowseTab() {
     setSort('newest');
   };
 
-  // The banner and the row of stores belong to the shop front, not to a search.
+  // The large picture and the rows belong to the shop front, not to a search.
   const front = category === 'all' && !search.trim() && !hasActiveFilters;
+  const rows = useMemo(() => shopRows(listings as ShopListing[]), [listings]);
 
   const priceLabel = hasPriceFilter
     ? `$${minPrice || '0'}${maxPrice ? ` – $${maxPrice}` : '+'}`
     : null;
 
-  return (
-    <div className="space-y-5 text-white">
-      <PageSearch path="/stores">
+  const searchBox = (
+    <PageSearch path="/stores">
       <div className="relative">
-        <ThemedIcon icon="search" alt="" className="absolute left-2.5 top-1/2 -translate-y-1/2 w-5 h-5 object-contain opacity-60 z-10" />
+        <Search className="absolute left-3 top-1/2 z-10 h-4 w-4 -translate-y-1/2 text-white/40" />
         <Input
           type="search"
           value={search}
           onChange={e => setSearch(e.target.value)}
           placeholder={t('stores.searchListings')}
-          className="pl-9 bg-black/60 backdrop-blur-2xl border-white/10 rounded-xl text-white placeholder:text-zinc-500"
+          autoFocus
+          className="h-11 border-white/10 bg-white/5 pl-9 text-white placeholder:text-white/40"
         />
       </div>
+    </PageSearch>
+  );
 
-      </PageSearch>
-      {front && <StoreFront listings={listings} onOpen={setSelectedListing} />}
-
+  const controls = (
+    <div className="grid gap-2.5">
       <div className="flex items-center gap-2">
-        <div className="min-w-0 flex-1">
-          <PageTabs value={category} onChange={setCategory} tabs={CATEGORIES.map(c => ({ id: c.value, label: t(c.labelKey) }))} />
-        </div>
-
-        {/* Filter/Sort button */}
-        <Popover open={filterOpen} onOpenChange={setFilterOpen}>
-          <PopoverTrigger asChild>
-            <button type="button" data-kit-button="quiet" className="relative shrink-0 !px-3" aria-label={t('stores.sortBy')}>
-              <SlidersHorizontal className="h-4 w-4" />
-              {hasActiveFilters && <span className="absolute end-1.5 top-1.5 h-1.5 w-1.5 rounded-full bg-current" />}
-            </button>
-          </PopoverTrigger>
-          <PopoverContent className="w-72 bg-black/80 backdrop-blur-2xl border-white/10 p-4 space-y-4" align="end">
-            {/* Sort */}
-            <div className="space-y-2">
-              <p className="text-[11px] font-semibold text-zinc-400 uppercase tracking-wider">{t('stores.sortBy')}</p>
-              <div className="flex flex-wrap gap-1.5">
-                {SORT_OPTIONS.map(o => (
-                  <button
-                    key={o.value}
-                    onClick={() => setSort(o.value)}
-                    className={`px-2.5 py-1.5 rounded-lg text-[11px] font-medium transition-colors ${
-                      sort === o.value
-                        ? 'bg-white/15 text-white'
-                        : 'bg-white/5 text-muted-foreground hover:bg-white/10'
-                    }`}
-                  >
-                    {t(o.labelKey)}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {/* Price range */}
-            <div className="space-y-2">
-              <p className="text-[11px] font-semibold text-zinc-400 uppercase tracking-wider">{t('stores.priceRange')}</p>
-              <div className="flex flex-wrap gap-1.5">
-                {PRICE_PRESETS.map(p => (
-                  <button
-                    key={p.labelKey}
-                    onClick={() => applyPreset(p)}
-                    className={`px-2 py-1.5 rounded-lg text-[10px] font-medium transition-colors ${
-                      minPrice === String(p.min) && (p.max === Infinity ? maxPrice === '' : maxPrice === String(p.max))
-                        ? 'bg-white/15 text-white'
-                        : 'bg-white/5 text-muted-foreground hover:bg-white/10'
-                    }`}
-                  >
-                    {t(p.labelKey)}
-                  </button>
-                ))}
-              </div>
-
-              {/* Custom inputs */}
-              <div className="flex items-center gap-2">
-                <div className="flex-1">
-                  <Label className="text-[10px] text-zinc-400">{t('stores.min')}</Label>
-                  <Input
-                    type="number"
-                    placeholder="0"
-                    value={minPrice}
-                    onChange={e => setMinPrice(e.target.value)}
-                    className="h-8 text-xs bg-white/5 border-white/10"
-                  />
-                </div>
-                <span className="text-zinc-500 mt-4">–</span>
-                <div className="flex-1">
-                  <Label className="text-[10px] text-zinc-400">{t('stores.max')}</Label>
-                  <Input
-                    type="number"
-                    placeholder={t('stores.anyPlaceholder')}
-                    value={maxPrice}
-                    onChange={e => setMaxPrice(e.target.value)}
-                    className="h-8 text-xs bg-white/5 border-white/10"
-                  />
-                </div>
-              </div>
-            </div>
-
-            {/* Actions */}
-            <div className="flex gap-2 pt-1">
-              <Button size="sm" variant="ghost" onClick={clearAll} className="flex-1 text-xs h-7 text-muted-foreground">
-                {t('stores.reset')}
-              </Button>
-              <Button size="sm" onClick={() => setFilterOpen(false)} className="flex-1 text-xs h-7">
-                {t('stores.done')}
-              </Button>
-            </div>
-          </PopoverContent>
-        </Popover>
-      </div>
-
-      {/* Active filter chips */}
-      {hasActiveFilters && (
-        <div className="flex items-center gap-2 flex-wrap">
-          {sort !== 'newest' && (
-            <button
-              onClick={() => setSort('newest')}
-              className="flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-white/10 text-white"
-            >
-              {t(SORT_OPTIONS.find(o => o.value === sort)?.labelKey ?? 'stores.sortNewest')}
-              <X className="w-3 h-3" />
-            </button>
-          )}
-          {hasPriceFilter && (
-            <button
-              onClick={clearPrice}
-              className="flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-white/10 text-white"
-            >
-              {priceLabel}
-              <X className="w-3 h-3" />
-            </button>
-          )}
-          <button onClick={clearAll} className="text-[11px] text-muted-foreground hover:text-white transition-colors">
-            {t('stores.clearAll')}
+        <ChipRow>
+          {CATEGORIES.map(c => (
+            <MarketChip key={c.value} on={category === c.value} onClick={() => setCategory(c.value)}>{t(c.labelKey)}</MarketChip>
+          ))}
+        </ChipRow>
+      <Popover open={filterOpen} onOpenChange={setFilterOpen}>
+        <PopoverTrigger asChild>
+          <button type="button" data-market-chip aria-label={t('stores.sortBy')} title={t('stores.sortBy')}
+            className="relative flex h-8 w-9 shrink-0 items-center justify-center rounded-lg border border-white/10 bg-white/5 text-zinc-300 transition-colors after:absolute after:-inset-y-1.5 after:inset-x-0 [@media(hover:hover)]:hover:text-white">
+            <SlidersHorizontal className="h-4 w-4" />
+            {hasActiveFilters && <span className="absolute end-1 top-1 h-1.5 w-1.5 rounded-full bg-current" />}
           </button>
-        </div>
-      )}
+        </PopoverTrigger>
+        <PopoverContent className="w-72 bg-black/80 backdrop-blur-2xl border-white/10 p-4 space-y-4" align="end">
+          {/* Sort */}
+          <div className="space-y-2">
+            <p className="text-[11px] font-semibold text-zinc-400 uppercase tracking-wider">{t('stores.sortBy')}</p>
+            <div className="flex flex-wrap gap-1.5">
+              {SORT_OPTIONS.map(o => (
+                <button
+                  key={o.value}
+                  onClick={() => setSort(o.value)}
+                  className={`px-2.5 py-1.5 rounded-lg text-[11px] font-medium transition-colors ${
+                    sort === o.value
+                      ? 'bg-white/15 text-white'
+                      : 'bg-white/5 text-muted-foreground hover:bg-white/10'
+                  }`}
+                >
+                  {t(o.labelKey)}
+                </button>
+              ))}
+            </div>
+          </div>
 
-      {/* Grid */}
+          {/* Price range */}
+          <div className="space-y-2">
+            <p className="text-[11px] font-semibold text-zinc-400 uppercase tracking-wider">{t('stores.priceRange')}</p>
+            <div className="flex flex-wrap gap-1.5">
+              {PRICE_PRESETS.map(p => (
+                <button
+                  key={p.labelKey}
+                  onClick={() => applyPreset(p)}
+                  className={`px-2 py-1.5 rounded-lg text-[10px] font-medium transition-colors ${
+                    minPrice === String(p.min) && (p.max === Infinity ? maxPrice === '' : maxPrice === String(p.max))
+                      ? 'bg-white/15 text-white'
+                      : 'bg-white/5 text-muted-foreground hover:bg-white/10'
+                  }`}
+                >
+                  {t(p.labelKey)}
+                </button>
+              ))}
+            </div>
+
+            {/* Custom inputs */}
+            <div className="flex items-center gap-2">
+              <div className="flex-1">
+                <Label className="text-[10px] text-zinc-400">{t('stores.min')}</Label>
+                <Input
+                  type="number"
+                  placeholder="0"
+                  value={minPrice}
+                  onChange={e => setMinPrice(e.target.value)}
+                  className="h-8 text-xs bg-white/5 border-white/10"
+                />
+              </div>
+              <span className="text-zinc-500 mt-4">–</span>
+              <div className="flex-1">
+                <Label className="text-[10px] text-zinc-400">{t('stores.max')}</Label>
+                <Input
+                  type="number"
+                  placeholder={t('stores.anyPlaceholder')}
+                  value={maxPrice}
+                  onChange={e => setMaxPrice(e.target.value)}
+                  className="h-8 text-xs bg-white/5 border-white/10"
+                />
+              </div>
+            </div>
+          </div>
+
+          {/* Actions */}
+          <div className="flex gap-2 pt-1">
+            <Button size="sm" variant="ghost" onClick={clearAll} className="flex-1 text-xs h-7 text-muted-foreground">
+              {t('stores.reset')}
+            </Button>
+            <Button size="sm" onClick={() => setFilterOpen(false)} className="flex-1 text-xs h-7">
+              {t('stores.done')}
+            </Button>
+          </div>
+        </PopoverContent>
+      </Popover>
+      </div>
+      {hasActiveFilters && (
+        <ChipRow>
+          {sort !== 'newest' && (
+            <MarketChip on onClick={() => setSort('newest')}>
+              {t(SORT_OPTIONS.find(o => o.value === sort)?.labelKey ?? 'stores.sortNewest')}<X className="h-3 w-3" />
+            </MarketChip>
+          )}
+          {hasPriceFilter && <MarketChip on onClick={clearPrice}>{priceLabel}<X className="h-3 w-3" /></MarketChip>}
+          <MarketChip on={false} onClick={clearAll}>{t('stores.clearAll')}</MarketChip>
+        </ChipRow>
+      )}
+    </div>
+  );
+  const card = (listing: ShopListing) => <StoreListingCard key={listing.id} listing={listing} onClick={() => setSelectedListing(listing)} />;
+
+  return (
+    <>
+      {searching && searchBox}
+      {front && !isLoading && <StoreFront listings={listings} onOpen={setSelectedListing} onOpenStore={onOpenStore} />}
+      {controls}
+
       {isLoading ? (
         <div className="store-grid">
           {Array.from({ length: 8 }).map((_, i) => (
             <div data-skeleton-group key={i} className="animate-pulse">
-              <div className="aspect-square rounded-xl bg-white/5" />
-              <div className="space-y-2 px-0.5 pt-2">
-                <div className="h-3 bg-white/10 rounded w-3/4" />
-                <div className="h-3 bg-white/10 rounded w-1/2" />
+              <div className="show-art" />
+              <div className="show-tile-words">
+                <div className="h-3 w-3/4 rounded bg-white/10" />
+                <div className="h-3 w-1/2 rounded bg-white/10" />
               </div>
             </div>
           ))}
         </div>
       ) : filteredListings.length === 0 ? (
-        <div className="text-center py-16 text-muted-foreground text-sm">
-          <ThemedIcon icon="stores" alt="" className="w-14 h-14 mx-auto mb-3 object-contain opacity-70" />
-          {hasPriceFilter ? t('stores.emptyPriceRange') : t('stores.emptyNoListings')}
-        </div>
-      ) : (
-        <div className="store-grid">
-          {filteredListings.map((listing: any) => (
-            <StoreListingCard
-              key={listing.id}
-              listing={listing}
-              onClick={() => setSelectedListing(listing)}
-            />
+        // The large picture already says it when there is nothing at all.
+        !front && <PageEmpty icon="stores" title={hasPriceFilter ? t('stores.emptyPriceRange') : t('stores.emptyNoListings')} />
+      ) : front && rows.shops.length > 0 ? (
+        <>
+          <ShowShelf title={t('stores.justDropped', { defaultValue: 'Just dropped' })}>{rows.fresh.map(card)}</ShowShelf>
+          {rows.shops.map((shop) => (
+            <ShowShelf key={shop.id} title={shop.name} to={`/stores/${shop.id}`}>{shop.listings.map(card)}</ShowShelf>
           ))}
-        </div>
+          {rows.rest.length > 0 && (
+            <section>
+              <h2 className="show-head mb-2.5">{t('stores.moreToSee', { defaultValue: 'More to see' })}</h2>
+              <div className="store-grid">{rows.rest.map(card)}</div>
+            </section>
+          )}
+        </>
+      ) : (
+        <div className="store-grid">{filteredListings.map(card)}</div>
       )}
 
-      {isError && <Button variant="outline" onClick={() => refetch()}>{t('common.retry')}</Button>}
-      {hasNextPage && <Button variant="outline" disabled={isFetching} onClick={() => fetchNextPage()}>{t('common.loadMore', { defaultValue: 'Load more' })}</Button>}
+      {isError && <KitButton variant="quiet" onClick={() => refetch()}>{t('common.retry')}</KitButton>}
+      {hasNextPage && <KitButton variant="quiet" disabled={isFetching} onClick={() => fetchNextPage()}>{t('common.loadMore', { defaultValue: 'Load more' })}</KitButton>}
 
       <ListingDetailDrawer
         listing={selectedListing}
         open={!!selectedListing}
         onClose={() => setSelectedListing(null)}
       />
-    </div>
+    </>
   );
 }
