@@ -215,22 +215,33 @@ describe('video tap zones', () => {
   });
 
   it('a tap outside the centre hides every button without pausing', () => {
-    const v = taps();
+    const v = taps({ setTimeout: (run: () => void) => { run(); return 1; } });
     v.handleVideoTap({ clientX: 40, clientY: 150 });
     expect(v.setOverlaysHidden).toHaveBeenCalledWith(true);
     expect(v.setIsPaused).not.toHaveBeenCalled();
   });
 
   it.each([{ overlaysHidden: true }, { autoHidden: true }])('the next outside tap brings them back: %o', (state) => {
-    const v = taps(state);
+    const v = taps({ ...state, setTimeout: (run: () => void) => { run(); return 1; } });
     v.handleVideoTap({ clientX: 380, clientY: 700 });
     expect(v.setOverlaysHidden).toHaveBeenCalledWith(false);
     expect(v.setAutoHidden).toHaveBeenCalledWith(false);
   });
 
-  it('a double tap puts the buttons back the way they were', () => {
+  it('a quick double tap never touches the buttons', () => {
     const v = taps();
     v.handleVideoTap({ clientX: 40, clientY: 150 });
+    v.undoVideoTap();
+    expect(v.setOverlaysHidden).not.toHaveBeenCalled();
+    expect(v.pendingPause.current).toBeNull();
+  });
+
+  it('a slow double tap puts the buttons back the way they were', () => {
+    const pending: Array<() => void> = [];
+    const v = taps({ setTimeout: (run: () => void) => { pending.push(run); return 1; } });
+    v.handleVideoTap({ clientX: 40, clientY: 150 });
+    pending[0]();
+    expect(v.setOverlaysHidden).toHaveBeenLastCalledWith(true);
     v.undoVideoTap();
     expect(v.setOverlaysHidden).toHaveBeenLastCalledWith(false);
   });

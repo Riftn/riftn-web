@@ -1903,6 +1903,16 @@ html[data-theme="winter"] {
   --glass-edge: var(--glass-edge-flat), 0 8px 28px rgb(0 10 24 / .26);
 }
 
+/* The mint form's box and rows: smoked, so the snow and trees stay behind the words. */
+html[data-theme="winter"] :is([data-nft-create-panel], [data-nft-create-text]) {
+  background: var(--glass-highlight), rgb(var(--glass-tint) / .62) !important;
+  backdrop-filter: blur(16px) saturate(140%);
+}
+/* Small print that sits straight on the scenery, with no panel behind it. */
+html[data-theme="winter"] [data-nft-create-note] {
+  text-shadow: 0 0 2px rgb(3 12 25 / .9), 0 1px 6px rgb(3 12 25 / .8);
+}
+
 /* Phones: Winter wears the same liquid glass as every other canvas theme.
    The clear frost above let the trees and snow show sharp through post text,
    the tab pill and the bottom bar, so phone posts, bentos and nav pills get
