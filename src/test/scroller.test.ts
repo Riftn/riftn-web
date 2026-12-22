@@ -220,7 +220,7 @@ it('uses one drawer for the current post and filters without removing the subtit
   const slide = read('components/app/cards/VideoSlide.tsx');
   expect(slide).toContain('timeLayer && clipDuration > 0 && createPortal');
   expect(slide).toContain('Math.ceil((1 - fraction) * clipDuration)');
-  expect(slide).toContain('onTimeTag?.(el.currentTime)');
+  expect(slide).toContain('onTimeTag?.(el.currentTime - clipOf(el).start)');
   expect(viewer).toContain("aria-label={t('videoPlayer.volume')} value={speakerSilent ? 0 : shortsVolume}");
   expect(viewer).toContain('filtersOpen || isLiveSlide ? feedOptions');
   expect(feed).toContain('feedOptions={options}');

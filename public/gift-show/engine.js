@@ -148,7 +148,7 @@ spartans:{D:6,amt:200000,name:'Spartans Army',f(t,o){scrim(o,'50,12,6');const NS
 party:{D:5.8,amt:300000,name:'Party Celebration',full:1,f(t,o){x.save();x.fillStyle=`rgba(10,6,30,${.42*o})`;x.fillRect(0,0,W,H);x.restore();
  x.save();x.globalCompositeOperation='lighter';const cols=['255,70,160','70,200,255','255,210,70','150,110,255'];for(let i=0;i<4;i++){const a=Math.sin(t*1.2+i*1.7)*.5+(i-1.5)*.32;x.globalAlpha=o*.3*u(t,.5,1.1);const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,`rgba(${cols[i]},.9)`);g.addColorStop(1,`rgba(${cols[i]},0)`);x.fillStyle=g;x.beginPath();x.moveTo(W/2,150);x.lineTo(W/2+Math.sin(a)*H-70,H);x.lineTo(W/2+Math.sin(a)*H+70,H);x.fill()}x.restore();
  const dy=lerp(-70,150,back(u(t,.15,.9),1.1))-inn(u(t,5,5.7))*260;disco(t,W/2,dy,44,o);
- for(const[px,dir,t0,s]of[[10,1,.7,1],[W-10,-1,.95,2],[10,1,2.3,3],[W-10,-1,2.55,4],[W/2,0,3.6,5]]){confetti(t,t0,px,dir?H-60:H-20,dir||(.0),dir?64:70,s,dir?58:1,dir?1.15:1.3);if(!dir)confetti(t,t0,px,H-20,-1,36,s+9,40,1.3),confetti(t,t0,px,H-20,1,36,s+19,40,1.3);glow(px,dir?H-70:H-30,200,'rgba(255,240,200,.9)',(1-u(t,t0,t0+.3))*(t>=t0))}
+ for(const[px,dir,t0,s]of[[10,1,.7,1],[W-10,-1,.95,2],[10,1,2.3,3],[W-10,-1,2.55,4],[W/2,0,3.6,5]]){if(dir)confetti(t,t0,px,H-60,dir,64,s,58,1.15);else for(const side of[-1,1])confetti(t,t0,px,H-20,side,70,s+(side<0?9:19),40,1.3);glow(px,dir?H-70:H-30,200,'rgba(255,240,200,.9)',(1-u(t,t0,t0+.3))*(t>=t0))}
  for(let i=0;i<10;i++)glint(rnd(i,1)*W,80+rnd(i,2)*500,8+rnd(i,3)*10,o*Math.max(0,Math.sin(t*3+i*2.1))**4,t+i)}},
 gold3:{D:4.4,amt:500000,name:'Golden Screen',full:1,f(t,o){pile(t,o,34,.6,3.4,4.4,0)}},
 gold10:{D:7.5,amt:750000,name:'Golden Screen',full:1,f(t,o){pile(t,o,96,.6,6.2,7.5,1)}},

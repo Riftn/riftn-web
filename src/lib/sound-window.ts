@@ -153,18 +153,15 @@ export function soundTimeFor(url: string | null | undefined, mediaTime: number):
   return window.start + (length > 0 ? mediaTime % length : mediaTime);
 }
 
-const bound = new WeakSet<HTMLMediaElement>();
-/** The song each element's listener chose to play in full, by its link. */
-const freed = new WeakMap<HTMLMediaElement, string>();
-
-/**
- * The listener moved through the song themselves: play it in full from here,
- * so a seek past the post's part is not pulled back to its start. Holds for
- * this song only; the element going on to another link is kept to its part.
- */
-export function releaseSoundWindow(el: HTMLMediaElement | null | undefined): void {
-  if (el) freed.set(el, el.currentSrc || el.src);
+/** What a post's clock and bar run over: its part of the song, or all of it. */
+export function soundPart(url: string | null | undefined, duration: number): { start: number; length: number } {
+  if (!(duration > 0) || !Number.isFinite(duration)) return { start: 0, length: 0 };
+  const window = soundWindow(url);
+  const start = window && window.start < duration ? window.start : 0;
+  return { start, length: Math.min(window?.end ?? duration, duration) - start };
 }
+
+const bound = new WeakSet<HTMLMediaElement>();
 
 /**
  * Keep `el` inside the post's part of the song: start there, and when it
@@ -176,9 +173,7 @@ export function releaseSoundWindow(el: HTMLMediaElement | null | undefined): voi
 export function bindSoundWindow(el: HTMLMediaElement | null | undefined): void {
   if (!el || bound.has(el)) return;
   bound.add(el);
-  const isFreed = () => freed.get(el) === (el.currentSrc || el.src);
   const keepInside = () => {
-    if (isFreed()) return;
     const window = soundWindow(el.currentSrc || el.src);
     if (!window) return;
     const t = el.currentTime;
@@ -193,7 +188,7 @@ export function bindSoundWindow(el: HTMLMediaElement | null | undefined): void {
   el.addEventListener('timeupdate', keepInside);
   el.addEventListener('ended', () => {
     const window = soundWindow(el.currentSrc || el.src);
-    if (!window || !el.loop || isFreed()) return;
+    if (!window || !el.loop) return;
     el.currentTime = window.start;
     el.play().catch(() => {});
   });
