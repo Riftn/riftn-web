@@ -400,7 +400,7 @@ const MEDIA_FAILURE_WINDOW_MS = 20_000;
  * spot) keeps publishing again for as long as the server holds the live open
  * (STREAM_GRACE_PERIOD_SECONDS in the API), every few seconds.
  */
-const DROP_RECONNECT_GRACE_MS = 90_000;
+const DROP_RECONNECT_GRACE_MS = 5 * 60_000;
 const DROP_RECONNECT_EVERY_MS = 3_000;
 
 /** Turns the DOM's terse permission errors into something a creator can act on. */
