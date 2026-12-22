@@ -40,6 +40,7 @@ import {
 } from '@/lib/engagement';
 import { SEOHead } from '@/components/SEOHead';
 import { getAiScrapingPreference } from '@/lib/ai-scraping';
+import { autoChaptersShown } from '@/lib/watch-chapters';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { CachedPageActiveContext } from '@/contexts/CachedPageActiveContext';
 import { useShortsEnabled } from '@/contexts/ShortsEnabledContext';
@@ -1947,7 +1948,7 @@ function SinglePostPageContent({ inOverlay = false, overrideId, detailsOnly = fa
                       {renderContent()}
                       {watchPost && postPlayback?.wide && postPlayback.player && (
                         <Suspense fallback={null}>
-                          <WatchChapters video={videoData} player={postPlayback.player} />
+                          <WatchChapters video={videoData} player={postPlayback.player} auto={autoChaptersShown((post as any).minterUser?.customs)} />
                         </Suspense>
                       )}
                       {watchPost && earnStrip}
