@@ -3255,6 +3255,13 @@ export function usePostForm(
       removeExtraVideo,
       moveExtraVideo,
       addExtraVideo: (file: File) => { void processVideoFile(file); },
+      /** Put another set of extra videos in place and hand back the one that was there. */
+      swapExtraVideos: (next: ExtraVideo[]): ExtraVideo[] => {
+        const previous = extraVideosRef.current;
+        extraVideosRef.current = next;
+        setExtraVideos(next);
+        return previous;
+      },
       updateMediaItem,
       setMediaDescription,
       setMediaCaption,

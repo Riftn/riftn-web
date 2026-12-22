@@ -11,6 +11,7 @@ import { MobileBottomNav } from '@/lib/bottom-nav-code';
 import '@/styles/nav-gold.css';
 import { PageIsland } from '@/components/app/page-kit/PageKit';
 import { scrollerPageKey, scrollerPageLayout, scrollerPageWidth } from '@/lib/scroller-pages';
+import { useOpenCreatePage } from '@/features/post/page/useOpenCreatePage';
 import { useImmersiveShellDesktop, useIsDesktopViewport } from '@/hooks/use-is-desktop';
 
 // The right rail (search, chat, trending, suggestions) renders only from lg up
@@ -410,6 +411,13 @@ function AppLayoutContent({ children }: AppLayoutContentProps) {
   // Track if we're on a post overlay route
   const { theme } = useAppTheme();
   const desktop = useImmersiveShellDesktop(theme === 'immersive');
+  // Immersive on a computer: the composer is a page, so opening it goes there.
+  const openCreatePage = useOpenCreatePage();
+  useEffect(() => {
+    if (desktop && isPostModalOpen && document.querySelector('[data-im-guide]')) openCreatePage();
+    // Only when it opens: leaving the page closes it (see PostModal).
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [desktop, isPostModalOpen]);
   const shortsEntry = immersiveShortsEntry(theme, location.pathname, location.search);
   const imPath = theme === 'immersive' ? immersivePath(location.pathname) : '/';
   const destination = React.useMemo(() => immersiveDestination(imPath), [imPath]);

@@ -21,17 +21,16 @@ export function PostFollowButton({ creatorId, name }: { creatorId: string; name:
     <button
       type="button"
       data-post-follow={isFollowing ? 'following' : 'follow'}
-      data-keep-dark={isFollowing ? undefined : ''}
       onClick={(event) => {
         event.stopPropagation();
         if (!walletAddress) { openLoginModal(); return; }
         void toggleFollowFor(queryClient, creatorId, isFollowing, { name });
       }}
       className={cn(
-        'h-8 shrink-0 rounded-lg border px-4 text-[13px] font-semibold transition-colors',
-        isFollowing
-          ? 'border-white/[0.14] bg-white/[0.06] text-white/85 hover:bg-white/[0.1]'
-          : 'border-white/30 bg-black/50 text-white hover:border-white/50 hover:bg-white/[0.06]',
+        // Colours and hairline: light-contrast.css. Level with the dots, which
+        // sit a little above the row's middle, with a full size tap target.
+        'relative h-6 shrink-0 -translate-y-[4px] rounded-md px-2 text-[12px] font-medium leading-none transition-colors',
+        "after:absolute after:-inset-2.5 after:content-['']",
         // Signed in, the seat waits for the answer instead of flashing Follow.
         walletAddress && !profile && known === undefined && 'invisible',
       )}

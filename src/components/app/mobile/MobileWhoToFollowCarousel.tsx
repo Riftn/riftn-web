@@ -32,7 +32,7 @@ import ChevronRight from "@/components/ui/cut-icons/next";
 
 import { useNavigate } from 'react-router-dom';
 import { AppState } from '@/components/app/AppState';
-import { FollowCoverCard, suggestionName } from '@/components/app/FollowCoverCard';
+import { FollowCardsPlaceholder, FollowCoverCard, suggestionName } from '@/components/app/FollowCoverCard';
 const SuggestionRows = lazy(() => import('@/components/app/explore/SuggestionRows'));
 import { AuthenticationError, getSuggestedAccounts, getRankedSuggestions, type SuggestedAccount } from '@/lib/api/dehub';
 import { useAuth } from '@/contexts/AuthContext';
@@ -227,14 +227,7 @@ export function MobileWhoToFollowCarousel({ surface = 'feed', rows }: MobileWhoT
   }
 
   if (isLoading) {
-    if (surface === 'explore') return null;
-    return (
-      <div data-discovery-section className="py-4">
-        <div className="flex items-center justify-center py-8">
-          <Loader2 className="w-5 h-5 text-zinc-500 animate-spin" />
-        </div>
-      </div>
-    );
+    return surface === 'explore' ? null : <FollowCardsPlaceholder />;
   }
 
   if (filteredSuggestions.length === 0) {

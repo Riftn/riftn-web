@@ -440,3 +440,11 @@ html[data-theme='immersive'] [data-im-settings] [data-im-categories] {
   margin-inline-start: 0;
   max-width: 100%;
 }
+
+/* Create menu: flat like the docked chat, and clear of the 56px top bar when
+   the bar's own Create button opens it. */
+html[data-theme='immersive'][data-theme] [data-ask-layer] { --ask-sheet: #181818; }
+html[data-theme='immersive'][data-system-tone='light'] [data-ask-layer] { --ask-sheet: #fff; }
+@media (min-width: 1024px) {
+  html[data-theme='immersive'] [data-ask-menu] { top: max(var(--ask-top, 120px), 64px); }
+}

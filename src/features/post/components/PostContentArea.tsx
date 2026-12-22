@@ -50,6 +50,10 @@ import { cleanAcronymMeaning, cleanPostLinkLabel, createPostAcronymRegex, create
 import { toast } from 'sonner';
 import { PostSelectionToolbar } from './PostSelectionToolbar';
 import { paintCashtags, clearCashtags } from '@/lib/cashtag-highlight';
+import { PageSlot, useComposerPage } from '../page/slots';
+import { WORDS_LABEL } from '../page/types';
+import { PlanButtons, TimingCards } from '../page/PageParts';
+import { MediaWork } from '../page/MediaWork';
 
 interface PostContentAreaProps {
   modeTabs?: React.ReactNode;
@@ -287,6 +291,7 @@ export function PostContentArea({
   useEffect(() => { emojiTarget.current = 'body'; }, []);
   const { t: _copy } = _useCopy();
   const t = _copy;
+  const page = useComposerPage();
   // The saved "Space my posts" gap: shown as a chip so a spaced post is never a surprise.
   const spacing = usePostSpacing(!liveMode);
   const isLive = liveMode !== null;
@@ -594,7 +599,10 @@ export function PostContentArea({
     return () => cancelAnimationFrame(frame);
   }, [isQuote, editorRef]);
 
-  const placeholder = quotedContent
+  const pageWords = page && WORDS_LABEL[page.type];
+  const placeholder = pageWords
+    ? _copy(pageWords[0], { defaultValue: pageWords[1] })
+    : quotedContent
     ? _copy('postStage.quoteHint', { defaultValue: 'Add your own words' })
     : (showTitle || hasVideo || hasAudio)
       ? _copy('postComposer.descriptionOptional', { defaultValue: 'Description (optional)' })
@@ -602,39 +610,7 @@ export function PostContentArea({
   const iconButton = "flex h-10 w-10 shrink-0 items-center justify-center text-white/70 transition-colors hover:text-white focus-visible:outline focus-visible:outline-2";
   const scheduleLabel = scheduledDate ? _copy("copy.559b3708d9b1", { defaultValue: "Edit schedule" }) : liveMode === 'townhall' ? _copy("copy.e6c671395de3", { defaultValue: "Schedule stage" }) : liveMode === 'video' ? _copy("copy.e8b72dfec3eb", { defaultValue: "Schedule livestream" }) : _copy("copy.f88c723a216b", { defaultValue: "Schedule post" });
 
-  return (
-    <>
-      <div className="flex shrink-0 items-center justify-between px-4 pt-4">
-        <Avatar className="h-10 w-10 shrink-0">
-          <AvatarImage src={userAvatarUrl || undefined} />
-          <AvatarFallback>{displayName.charAt(0).toUpperCase()}</AvatarFallback>
-        </Avatar>
-        {isQuote ? (
-          <span className="mx-3 min-w-0 flex-1 truncate font-semibold text-white">
-            {_copy('copy.6570c039b004', { defaultValue: 'Quote post' })}
-          </span>
-        ) : (
-          // Post / Livestream / Stages / Article share the top bar with the
-          // avatar and the X, so the text box starts right under it.
-          <div className="mx-2 min-w-0 flex-1">{modeTabs}</div>
-        )}
-        <DrawerClose className={iconButton} aria-label={_copy("copy.7d9eb7acb13e", { defaultValue: "Close" })}>
-          <X className="h-5 w-5" />
-        </DrawerClose>
-      </div>
-      {isQuote && modeTabs && <div className="px-4 pt-2 pb-1">{modeTabs}</div>}
-      <div 
-        // A live setup sheet keeps one height (PostModal); this box takes the
-        // room that is left, so switching Title or Category on adds a field
-        // inside it instead of growing the sheet.
-        className={cn("px-4 pt-1 pb-4 min-h-0 overflow-y-auto overscroll-contain [touch-action:pan-y] relative", isLive ? "flex-1" : "max-h-[60dvh]", isQuote && "min-h-[min(7rem,25dvh)] [@media(max-height:390px)]:min-h-14")}
-        data-post-editor
-        data-vaul-no-drag
-        onDragEnter={handleDragEnter}
-        onDragLeave={handleDragLeave}
-        onDragOver={handleDragOver}
-        onDrop={handleDrop}
-      >
+  const timingChips = (
         <div className="flex flex-wrap justify-end gap-2 empty:hidden">
           {/* Schedule indicator. A live has its own Now / Later row below. */}
           {scheduledDate && !isLive && (
@@ -662,8 +638,8 @@ export function PostContentArea({
             </button>
           ) : null)}
         </div>
-
-        {/* Drag overlay */}
+  );
+  const dragOverlay = (
         <AnimatePresence>
           {isDragging && (
             <motion.div
@@ -680,8 +656,8 @@ export function PostContentArea({
             </motion.div>
           )}
         </AnimatePresence>
-
-        {/* Recording overlay */}
+  );
+  const recordingOverlay = (
         <AnimatePresence>
           {isRecording && (
             <motion.div
@@ -715,10 +691,8 @@ export function PostContentArea({
             </motion.div>
           )}
         </AnimatePresence>
-        {/* One full-width editor below the avatar and control row. */}
-        <div className={cn("min-w-0", isQuote ? "mt-3" : "mt-2")}>
-            {/* Content warning: shown instead of the post until a viewer opens it. */}
-            {contentWarning !== null && contentWarning !== undefined && onContentWarningChange && (
+  );
+  const warningField = contentWarning !== null && contentWarning !== undefined && onContentWarningChange && (
               <div className="mb-2 flex items-center gap-2 rounded-xl border border-amber-400/30 bg-amber-400/10 px-3 py-2">
                 <AlertTriangle className="h-4 w-4 shrink-0 text-amber-300" aria-hidden="true" />
                 <input
@@ -732,9 +706,8 @@ export function PostContentArea({
                   className="w-full bg-transparent text-sm text-white outline-none placeholder:text-white/50"
                 />
               </div>
-            )}
-            {/* Title input - shown when title toggle is on OR video/audio */}
-            {(showTitle || hasVideo || hasAudio) && (
+            );
+  const titleField = (showTitle || hasVideo || hasAudio) && (
               <input
                 type="text"
                 value={titleText}
@@ -748,8 +721,10 @@ export function PostContentArea({
                 maxLength={140}
                 className="w-full bg-transparent text-white text-lg sm:text-xl font-medium resize-none outline-none mb-1 placeholder:text-white/50 sm:placeholder:text-white/70 caret-white"
               />
-            )}
-            <PostTextContextMenu fieldRef={editorRef} onFormat={formatSelection} onPasteText={pasteText}>
+            );
+  const editorField = (
+        <>
+        <PostTextContextMenu fieldRef={editorRef} onFormat={formatSelection} onPasteText={pasteText}>
             <div
               ref={editorRef}
               contentEditable
@@ -839,11 +814,9 @@ export function PostContentArea({
             />
             </PostTextContextMenu>
             <PostSelectionToolbar editorRef={editorRef} onFormat={formatSelection} onLink={linkSelection} onAcronym={acronymSelection} />
-        </div>
-
-        {/* Media preview follows the same full-width column as the editor. */}
-        <div>
-          {mediaSlot ?? <PostMediaPreview 
+        </>
+  );
+  const mediaField = mediaSlot ?? <PostMediaPreview 
             media={media} 
             onRemove={onRemoveMedia}
             onMove={onMoveMedia}
@@ -864,10 +837,178 @@ export function PostContentArea({
             onFullscreenChange={onMediaFullscreenChange}
             onEditorChange={onMediaEditorChange}
             draftVideo={draftVideo}
-          />}
-          {!mediaSlot && !isLive && !isQuote && media[0]?.type === 'video' && onAddExtraVideo && onRemoveExtraVideo && onMoveExtraVideo && (
+            renderPage={page && !isLive ? (api) => (
+              <MediaWork
+                api={api}
+                title={titleText}
+                onTitle={setTitleText}
+                extras={extraVideosField}
+              />
+            ) : undefined}
+          />;
+  const extraVideosField = !mediaSlot && !isLive && !isQuote && media[0]?.type === 'video' && onAddExtraVideo && onRemoveExtraVideo && onMoveExtraVideo && (
             <ExtraVideosStrip extras={extraVideos ?? []} onAdd={onAddExtraVideo} onRemove={onRemoveExtraVideo} onMove={onMoveExtraVideo} />
-          )}
+          );
+  const linkCards = (
+          <LinkPreviews 
+            text={text} 
+            hideAssetCards={hideAssetCards}
+            onHideAssetCardsChange={onHideAssetCardsChange}
+            hiddenUrls={hiddenLinkPreviews}
+            onHiddenUrlsChange={onHiddenLinkPreviewsChange}
+            onRemoveCommunityLink={() => {
+              // Remove community URL from text
+              const cleaned = text.replace(/https?:\/\/[^\s]*\/app\/communities\/[a-zA-Z0-9_-]+/g, '').trim();
+              setText(cleaned);
+            }}
+          />
+  );
+  const sheets = (
+    <>
+      {/* Schedule Sheet */}
+      <ScheduleSheet
+        isOpen={showSchedule}
+        onClose={() => setShowSchedule(false)}
+        scheduledDate={scheduledDate}
+        onSchedule={onSchedule}
+        title={liveMode === 'townhall' ? _copy("copy.e6c671395de3", { defaultValue: "Schedule stage" }) : liveMode === 'video' ? _copy("copy.e8b72dfec3eb", { defaultValue: "Schedule livestream" }) : _copy("copy.765608de66a0", { defaultValue: "Schedule Post" })}
+        minimumMinutes={liveMode === 'video' ? 30 : 0}
+        kind={liveMode === 'townhall' ? 'stage' : liveMode === 'video' ? 'live' : 'post'}
+        dripCount={dripCount}
+        dripGap={dripGap}
+        onDripChange={onDripChange}
+      />
+
+      {/* Drafts Sheet */}
+      <DraftsSheet
+        isOpen={draftsOpen}
+        onClose={() => onDraftsOpenChange(false)}
+        drafts={drafts}
+        onSaveDraft={onSaveDraft}
+        onLoadDraft={onLoadDraft}
+        onDeleteDraft={onDeleteDraft}
+        canSave={canSaveDraft}
+      />
+
+      {/* Ticker picker — tokens and stocks for a `$` being typed */}
+      <AssetPickerDropdown
+        isOpen={assetPicker.isOpen}
+        position={assetPicker.position}
+        results={assetResults}
+        loading={assetsLoading}
+        selectedIndex={assetPicker.selectedIndex}
+        onSelectedIndexChange={assetPicker.setSelectedIndex}
+        onSelect={assetPicker.handleSelect}
+      />
+
+      {/* User Mention Dropdown */}
+      <UserMentionDropdown
+        query={mention.query}
+        isOpen={mention.isOpen}
+        position={mention.position}
+        armed={mention.armed}
+        selectedIndex={mention.selectedIndex}
+        onSelectedIndexChange={mention.setSelectedIndex}
+        onSelect={mention.handleSelect}
+        onClose={mention.handleClose}
+      />
+    </>
+  );
+
+  // The create post page: the same parts, each sent to its place in the layout.
+  if (page) {
+    return (
+      <>
+        <PageSlot name="notes">
+          {timingChips}
+          {warningField}
+        </PageSlot>
+        <PageSlot name="title">{titleField}</PageSlot>
+        <PageSlot name="words">
+          <div data-post-editor className="relative">
+            {recordingOverlay}
+            {editorField}
+          </div>
+        </PageSlot>
+        <PageSlot name="links">{linkCards}</PageSlot>
+        <PageSlot name="quoted">{quotedContent}</PageSlot>
+        <PageSlot name="media">{mediaField}</PageSlot>
+        {isLive && (
+          <PageSlot name="timing">
+            <TimingCards
+              stage={liveMode === 'townhall'}
+              scheduledDate={scheduledDate}
+              onNow={() => onSchedule(null)}
+              onLater={() => setShowSchedule(true)}
+            />
+          </PageSlot>
+        )}
+        <PageSlot name="plan">
+          <PlanButtons
+            canSave={canSaveDraft}
+            onSave={onSaveDraft}
+            onSchedule={isLive ? undefined : () => setShowSchedule(true)}
+            scheduledDate={scheduledDate}
+          />
+        </PageSlot>
+        {sheets}
+      </>
+    );
+  }
+
+  return (
+    <>
+      <div className="flex shrink-0 items-center justify-between px-4 pt-4">
+        <Avatar className="h-10 w-10 shrink-0">
+          <AvatarImage src={userAvatarUrl || undefined} />
+          <AvatarFallback>{displayName.charAt(0).toUpperCase()}</AvatarFallback>
+        </Avatar>
+        {isQuote ? (
+          <span className="mx-3 min-w-0 flex-1 truncate font-semibold text-white">
+            {_copy('copy.6570c039b004', { defaultValue: 'Quote post' })}
+          </span>
+        ) : (
+          // Post / Livestream / Stages / Article share the top bar with the
+          // avatar and the X, so the text box starts right under it.
+          <div className="mx-2 min-w-0 flex-1">{modeTabs}</div>
+        )}
+        <DrawerClose className={iconButton} aria-label={_copy("copy.7d9eb7acb13e", { defaultValue: "Close" })}>
+          <X className="h-5 w-5" />
+        </DrawerClose>
+      </div>
+      {isQuote && modeTabs && <div className="px-4 pt-2 pb-1">{modeTabs}</div>}
+      <div 
+        // A live setup sheet keeps one height (PostModal); this box takes the
+        // room that is left, so switching Title or Category on adds a field
+        // inside it instead of growing the sheet.
+        className={cn("px-4 pt-1 pb-4 min-h-0 overflow-y-auto overscroll-contain [touch-action:pan-y] relative", isLive ? "flex-1" : "max-h-[60dvh]", isQuote && "min-h-[min(7rem,25dvh)] [@media(max-height:390px)]:min-h-14")}
+        data-post-editor
+        data-vaul-no-drag
+        onDragEnter={handleDragEnter}
+        onDragLeave={handleDragLeave}
+        onDragOver={handleDragOver}
+        onDrop={handleDrop}
+      >
+        {timingChips}
+
+        {/* Drag overlay */}
+        {dragOverlay}
+
+        {/* Recording overlay */}
+        {recordingOverlay}
+        {/* One full-width editor below the avatar and control row. */}
+        <div className={cn("min-w-0", isQuote ? "mt-3" : "mt-2")}>
+            {/* Content warning: shown instead of the post until a viewer opens it. */}
+            {warningField}
+            {/* Title input - shown when title toggle is on OR video/audio */}
+            {titleField}
+            {editorField}
+        </div>
+
+        {/* Media preview follows the same full-width column as the editor. */}
+        <div>
+          {mediaField}
+          {extraVideosField}
         </div>
 
         {isLive && (
@@ -921,18 +1062,7 @@ export function PostContentArea({
         )}
         {/* Link previews follow the same full-width column as the editor. */}
         <div>
-          <LinkPreviews 
-            text={text} 
-            hideAssetCards={hideAssetCards}
-            onHideAssetCardsChange={onHideAssetCardsChange}
-            hiddenUrls={hiddenLinkPreviews}
-            onHiddenUrlsChange={onHiddenLinkPreviewsChange}
-            onRemoveCommunityLink={() => {
-              // Remove community URL from text
-              const cleaned = text.replace(/https?:\/\/[^\s]*\/app\/communities\/[a-zA-Z0-9_-]+/g, '').trim();
-              setText(cleaned);
-            }}
-          />
+          {linkCards}
 
 
 
@@ -1002,53 +1132,7 @@ export function PostContentArea({
         <PostCharCounter count={charCount} max={maxChars} />
       </div>}
 
-      {/* Schedule Sheet */}
-      <ScheduleSheet
-        isOpen={showSchedule}
-        onClose={() => setShowSchedule(false)}
-        scheduledDate={scheduledDate}
-        onSchedule={onSchedule}
-        title={liveMode === 'townhall' ? _copy("copy.e6c671395de3", { defaultValue: "Schedule stage" }) : liveMode === 'video' ? _copy("copy.e8b72dfec3eb", { defaultValue: "Schedule livestream" }) : _copy("copy.765608de66a0", { defaultValue: "Schedule Post" })}
-        minimumMinutes={liveMode === 'video' ? 30 : 0}
-        kind={liveMode === 'townhall' ? 'stage' : liveMode === 'video' ? 'live' : 'post'}
-        dripCount={dripCount}
-        dripGap={dripGap}
-        onDripChange={onDripChange}
-      />
-
-      {/* Drafts Sheet */}
-      <DraftsSheet
-        isOpen={draftsOpen}
-        onClose={() => onDraftsOpenChange(false)}
-        drafts={drafts}
-        onSaveDraft={onSaveDraft}
-        onLoadDraft={onLoadDraft}
-        onDeleteDraft={onDeleteDraft}
-        canSave={canSaveDraft}
-      />
-
-      {/* Ticker picker — tokens and stocks for a `$` being typed */}
-      <AssetPickerDropdown
-        isOpen={assetPicker.isOpen}
-        position={assetPicker.position}
-        results={assetResults}
-        loading={assetsLoading}
-        selectedIndex={assetPicker.selectedIndex}
-        onSelectedIndexChange={assetPicker.setSelectedIndex}
-        onSelect={assetPicker.handleSelect}
-      />
-
-      {/* User Mention Dropdown */}
-      <UserMentionDropdown
-        query={mention.query}
-        isOpen={mention.isOpen}
-        position={mention.position}
-        armed={mention.armed}
-        selectedIndex={mention.selectedIndex}
-        onSelectedIndexChange={mention.setSelectedIndex}
-        onSelect={mention.handleSelect}
-        onClose={mention.handleClose}
-      />
+      {sheets}
     </>
   );
 }

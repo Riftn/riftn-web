@@ -1,5 +1,5 @@
 import { useTranslation as _useCopy } from 'react-i18next';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useQuery, useMutation, useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { createPoll, getPolls, POLL_BATCH_LIMIT, voteOnPoll, removePollVote, closePoll } from '@/lib/api/dehub';
 import { useAuth } from '@/contexts/AuthContext';
 import { toast } from 'sonner';
@@ -141,6 +141,21 @@ function fetchPollBatched(tokenId: number, viewer = ''): Promise<DeHubPoll | nul
   });
 }
 
+const POLL_STALE_MS = 5 * 60 * 1000;
+
+/** Ask about a whole feed page at once, before its cards are drawn: a poll found
+ *  later would push every post below it down. Joins the same batched request. */
+export function prefetchPolls(queryClient: QueryClient, tokenIds: readonly number[], viewer: string): void {
+  for (const tokenId of tokenIds) {
+    void queryClient.prefetchQuery({
+      queryKey: [POLLS_KEY, tokenId, viewer],
+      queryFn: () => fetchPollBatched(tokenId, viewer),
+      staleTime: POLL_STALE_MS,
+      retry: false,
+    });
+  }
+}
+
 export function usePoll(tokenId: number, enabled = true) {
   const { walletAddress } = useAuth();
   const viewer = walletAddress?.toLowerCase() ?? '';
@@ -151,7 +166,7 @@ export function usePoll(tokenId: number, enabled = true) {
     // `enabled` gate lets cards defer that probe until near the viewport, and
     // the batching above turns the probes that do fire into one request.
     enabled: !!tokenId && enabled,
-    staleTime: 5 * 60 * 1000,
+    staleTime: POLL_STALE_MS,
     retry: false,
   });
 }

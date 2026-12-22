@@ -128,6 +128,7 @@ import type { ShortVideo } from '@/types/feed.types';
 import { useQueryClient } from '@tanstack/react-query';
 import { useKidsModeLock } from '@/hooks/use-kids-mode';
 import { asViewerSlide, isVideoSlide, matureSlideForReveal } from '@/lib/short-video';
+import { useOpenedShorts } from '@/hooks/use-opened-shorts';
 import { VideoSlide } from './VideoSlide';
 import { tagVideoTime } from '@/lib/video-time-tag';
 import { RailBars } from './PhotoBars';
@@ -501,12 +502,15 @@ const followAnswers = new Map<string, boolean>();
 
 export function ShortsViewer({ dedicatedShorts, onBrowse, scrollerHeader, onFeedMenu, onPullRefresh, feedOptions, menuOpen: filtersOpen, shorts: entries, initialIndex, onClose, onLoadMore, hasMore, isLoadingMore, reuseInitialVideo = false }: ShortsViewerProps) {
   const kidsMode = useKidsModeLock();
-  const [revealed, setRevealed] = useState<ShortVideo | null>(null);
-  useEffect(() => { if (kidsMode) setRevealed(null); }, [kidsMode]);
+  // Kept by post, not by row: a feed that refetches hands over new rows, and
+  // the post being watched must not go back under its cover.
+  const { opened, opening, open: openEntry, showMature } = useOpenedShorts(kidsMode);
   const shorts = useMemo(() => entries.map(entry => {
-    if (!kidsMode && entry === revealed) return matureSlideForReveal(entry) ?? asViewerSlide(entry);
+    const shown = kidsMode ? undefined : opened.get(entry.id);
+    if (shown && shown !== true) return shown;
+    if (!kidsMode && (shown || showMature)) return matureSlideForReveal(asViewerSlide(entry)) ?? asViewerSlide(entry);
     return asViewerSlide(entry);
-  }), [entries, kidsMode, revealed]);
+  }), [entries, kidsMode, opened, showMature]);
   const { t: _copy } = _useCopy();
   const { t } = useI18n();
   const { theme } = useAppTheme();
@@ -2723,11 +2727,11 @@ export function ShortsViewer({ dedicatedShorts, onBrowse, scrollerHeader, onFeed
                     {short.live ? (
                       <LiveSwipeSlide stream={short.live} isActive={isActive && !menuOpen} onClose={onClose} onFilters={isMobile ? onFeedMenu : undefined} />
                     ) : short.reelPost ? (
-                      <PostSwipeSlide short={short} isActive={isActive} onReveal={() => {
+                      <PostSwipeSlide short={short} isActive={isActive} opening={opening === short.id} onReveal={() => {
                         if (!isActive || kidsMode) return;
-                        setRevealed(entries[index]);
+                        openEntry(short);
                         setIsPaused(false);
-                      }} />
+                      }} onUnlocked={() => { openEntry(short, true); setIsPaused(false); }} />
                     ) : (
                     <VideoSlide
                       short={short}

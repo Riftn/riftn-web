@@ -21,6 +21,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { QueryClientContext } from '@tanstack/react-query';
 import { preloadGoLive } from '@/lib/go-live-preload';
 import { useGlobalDropZone } from '@/hooks/use-global-drop-zone';
+import { isUploadPath } from '@/features/post/page/types';
 import { openStageModal } from '@/contexts/StageContext';
 import { useStoriesStore } from '@/store/storiesStore';
 import type { StoryAuthor } from '@/lib/api/dehub/stories';
@@ -51,7 +52,7 @@ const CLOSE_MS = 200;
  * The create menu and every flow it opens, shared by the ask bar (empty row)
  * and the Create tile (row with Moments or lives up).
  */
-function useCreateMenu() {
+function useCreateMenu(onPost?: () => void) {
   const { t } = useTranslation();
   const { walletAddress, user, isAuthenticated, openLoginModal } = useAuth();
   const { openPostModal } = useGlobalDropZone();
@@ -97,6 +98,14 @@ function useCreateMenu() {
 
   const pick = (kind: Kind) => {
     closeMenu();
+    // Immersive on a computer makes all of these on one page.
+    if (document.querySelector('[data-im-guide]') && nav?.navigator) {
+      const here = isUploadPath(window.location.pathname);
+      const to = `/app/upload?type=${kind === 'moment' ? 'story' : kind}`;
+      if (here) nav.navigator.replace(to, window.history.state?.usr);
+      else nav.navigator.push(to, { from: window.location.pathname + window.location.search });
+      return;
+    }
     if (kind === 'nft') {
       if (isAuthenticated) go('/fractions?tab=nfts&view=create&make=1');
       else openLoginModal();
@@ -106,7 +115,7 @@ function useCreateMenu() {
       if (isAuthenticated) openCreator();
       else openLoginModal();
     }
-    else if (kind === 'post') openPostModal();
+    else if (kind === 'post') (onPost ?? openPostModal)();
     else if (kind === 'live') { setLiveMounted(true); setLiveOpen(true); }
     else if (kind === 'stage') openStageModal('create');
     else if (kind === 'status') {
@@ -255,4 +264,25 @@ export function StoryCreateTile() {
       {elements}
     </>
   );
+}
+
+/**
+ * The same menu for a Create button that lives outside Home. Loaded on the
+ * first press; every new `press` opens or closes it under `anchor`.
+ */
+export function CreateMenu({ anchor, press, onPost, onOpenChange }: {
+  anchor: HTMLElement | null;
+  press: number;
+  onPost: () => void;
+  onOpenChange: (open: boolean) => void;
+}) {
+  const { menuOpen, toggle, elements } = useCreateMenu(onPost);
+  const handled = useRef(0);
+  useEffect(() => {
+    if (handled.current === press) return;
+    handled.current = press;
+    toggle(anchor);
+  }, [press, anchor, toggle]);
+  useEffect(() => { onOpenChange(menuOpen); }, [menuOpen, onOpenChange]);
+  return elements;
 }

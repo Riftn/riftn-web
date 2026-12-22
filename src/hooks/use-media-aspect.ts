@@ -26,6 +26,14 @@ export const getMeasuredMediaAspect = (url?: string | null) => url ? cache.get(u
 export function rememberPosterAspect(url: string, ratio: number) {
   if (Number.isFinite(ratio) && ratio > 0) cache.set(url, ratio);
 }
+/** Measure a poster ahead of its card, so the card is laid out once. Same small copy the card would probe. */
+export function warmPosterAspect(url: string): void {
+  if (cache.get(url) !== undefined) return;
+  const img = new Image();
+  img.decoding = 'async';
+  img.onload = () => { if (img.naturalWidth && img.naturalHeight) rememberPosterAspect(url, img.naturalWidth / img.naturalHeight); };
+  img.src = cdnImage(url, { width: ASPECT_PROBE_WIDTH });
+}
 const videoAspects = createMediaAspectCache(
   () => localStorage.getItem('video-aspects-v1'), value => localStorage.setItem('video-aspects-v1', value),
 );

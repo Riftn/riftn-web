@@ -64,7 +64,7 @@ const STICKER_SHAPES = ['→', '←', '↑', '↓', '↗', '↘', '➜', '○', 
 
 const uid = () => Math.random().toString(36).slice(2, 9);
 
-export function StoryCreator({ onClose, remixSource, postTokenId, postImageIndex }: { onClose: () => void; remixSource?: StoryRemixSource; postTokenId?: number; postImageIndex?: number }) {
+export function StoryCreator({ onClose, remixSource, postTokenId, postImageIndex, page = false }: { onClose: () => void; /** Laid out in place on the create post page instead of over everything. */ page?: boolean; remixSource?: StoryRemixSource; postTokenId?: number; postImageIndex?: number }) {
   const { t } = useTranslation();
   const refreshShelf = useRefreshStoryShelf();
   const { data: storyCapabilities } = useQuery({
@@ -100,12 +100,13 @@ export function StoryCreator({ onClose, remixSource, postTokenId, postImageIndex
   }, [postTokenId]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
+    if (page) return;
     const unlockScroll = lockBodyScroll('story-creator');
     return () => { unlockScroll(); };
-  }, []);
+  }, [page]);
 
   const body = (
-    <div data-stories data-story-creator data-keep-dark role="dialog" aria-modal="true" aria-label={remixLabel ?? (postTokenId != null ? t('stories.shareToMoment', { defaultValue: 'Share to Story' }) : t('stories.newMoment', { defaultValue: 'New story' }))}>
+    <div data-stories data-story-creator data-sc-page={page ? (media ? 'edit' : 'pick') : undefined} data-keep-dark={page ? undefined : ''} role={page ? 'group' : 'dialog'} aria-modal={page ? undefined : true} aria-label={remixLabel ?? (postTokenId != null ? t('stories.shareToMoment', { defaultValue: 'Share to Story' }) : t('stories.newMoment', { defaultValue: 'New story' }))}>
       {media ? (
         <Editor
           media={media}
@@ -118,7 +119,8 @@ export function StoryCreator({ onClose, remixSource, postTokenId, postImageIndex
             setMedia(null);
           }}
           onClose={onClose}
-          showClose={media.postTokenId == null}
+          page={page}
+          showClose={!page && media.postTokenId == null}
           onShared={() => refreshShelf()}
         />
       ) : postTokenId != null ? (
@@ -129,7 +131,7 @@ export function StoryCreator({ onClose, remixSource, postTokenId, postImageIndex
           </div>
         </div>
       ) : (
-        <Capture onPicked={setMedia} onClose={onClose} remixLabel={remixLabel} />
+        <Capture onPicked={setMedia} onClose={onClose} remixLabel={remixLabel} page={page} />
       )}
       <AlertDialog open={confirmDiscard} onOpenChange={setConfirmDiscard}>
         <AlertDialogContent className="z-[2147482300]" overlayClassName="z-[2147482200]" data-moment-discard>
@@ -153,7 +155,7 @@ export function StoryCreator({ onClose, remixSource, postTokenId, postImageIndex
       </AlertDialog>
     </div>
   );
-  return createPortal(body, document.body);
+  return page ? body : createPortal(body, document.body);
 }
 
 // ── Step 1: record or pick ──────────────────────────────────────────
@@ -166,7 +168,7 @@ const pickerTypes = new Map([
 ]);
 const pickerAccept = ['image/*', 'video/*', ...Array.from(pickerTypes.keys(), ext => `.${ext}`)].join(',');
 
-function Capture({ onPicked, onClose, remixLabel }: { onPicked: (m: Media) => void; onClose: () => void; remixLabel?: string }) {
+function Capture({ onPicked, onClose, remixLabel, page = false }: { onPicked: (m: Media) => void; onClose: () => void; remixLabel?: string; page?: boolean }) {
   const { t } = useTranslation();
   const videoRef = useRef<HTMLVideoElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
@@ -299,7 +301,7 @@ function Capture({ onPicked, onClose, remixLabel }: { onPicked: (m: Media) => vo
         )}
       </div>
       <div data-sc-top>
-        <button type="button" data-sc-btn data-sc-close onClick={onClose} aria-label={t('common.close', { defaultValue: 'Close' })}><Close className="w-5 h-5" /></button>
+        {!page && <button type="button" data-sc-btn data-sc-close onClick={onClose} aria-label={t('common.close', { defaultValue: 'Close' })}><Close className="w-5 h-5" /></button>}
         {remixLabel && <span data-sc-chip data-st-dark-glass className="min-w-0"><span className="truncate">{remixLabel}</span></span>}
         <span className="flex-1" />
         {camera === 'on' && (
@@ -309,11 +311,26 @@ function Capture({ onPicked, onClose, remixLabel }: { onPicked: (m: Media) => vo
         )}
       </div>
       <input ref={fileRef} type="file" accept={pickerAccept} className="hidden" onChange={e => onFile(e.target.files?.[0])} />
-      <div data-sc-bottom style={{ justifyContent: 'flex-start' }}>
-        <button type="button" data-sc-btn data-st-dark-glass onClick={() => fileRef.current?.click()} aria-label={t('stories.pick', { defaultValue: 'Pick from device' })}>
-          <Images className="w-5 h-5" />
+      {page ? (
+        <button
+          type="button"
+          className="cp-drop cp-zone cp-story-pick"
+          onClick={() => fileRef.current?.click()}
+          onDragOver={e => e.preventDefault()}
+          onDrop={e => { e.preventDefault(); onFile(e.dataTransfer.files?.[0]); }}
+        >
+          <Images />
+          <b>{t('createPage.empty.story', { defaultValue: 'Drop a photo or video here' })}</b>
+          <span>{t('createPage.empty.storyHint', { defaultValue: 'Or take one with the camera. Stories stay up for 24 hours' })}</span>
+          <span className="cp-btn" data-solid="" data-contrast-solid="">{t('createPage.choose', { defaultValue: 'Choose from this computer' })}</span>
         </button>
-      </div>
+      ) : (
+        <div data-sc-bottom style={{ justifyContent: 'flex-start' }}>
+          <button type="button" data-sc-btn data-st-dark-glass onClick={() => fileRef.current?.click()} aria-label={t('stories.pick', { defaultValue: 'Pick from device' })}>
+            <Images className="w-5 h-5" />
+          </button>
+        </div>
+      )}
       {camera === 'on' && !recording && (
         <span data-sc-hint>{t('stories.shutterHint', { defaultValue: 'Tap for photo, hold for video' })}</span>
       )}
@@ -353,12 +370,14 @@ function useStageBox(ref: React.RefObject<HTMLDivElement>) {
   return box;
 }
 
-function Editor({ media, onBack, onClose, showClose = true, onShared, remixSourceId, remixLabel, customLifetime, customAudience, customPhotoDuration }: {
+function Editor({ media, onBack, onClose, showClose = true, page = false, onShared, remixSourceId, remixLabel, customLifetime, customAudience, customPhotoDuration }: {
   media: Media;
   onBack: () => void;
   onClose: () => void;
   /** Off for a moment shared from a post: Back is the only way out there. */
   showClose?: boolean;
+  /** On the create post page the audience and Share stay in view beside the tools. */
+  page?: boolean;
   onShared: () => void;
   remixSourceId?: string;
   remixLabel?: string;
@@ -431,7 +450,7 @@ function Editor({ media, onBack, onClose, showClose = true, onShared, remixSourc
   const closeFriendsSave = useRef<number | null>(null);
   const isCloseFriends = audience === 'close_friends';
   useEffect(() => {
-    if (!customAudience || closeFriends !== null || (tool !== 'audience' && !isCloseFriends)) return;
+    if (!customAudience || closeFriends !== null || (!page && tool !== 'audience' && !isCloseFriends)) return;
     let alive = true;
     getCloseFriends().then(async ({ friends }) => {
       let list: DeHubUser[] = friends.map(f => ({ address: f.address, username: f.username ?? undefined, displayName: f.displayName ?? undefined } as DeHubUser));
@@ -443,7 +462,7 @@ function Editor({ media, onBack, onClose, showClose = true, onShared, remixSourc
       if (alive) setCloseFriendsList(list);
     }).catch(() => { if (alive) setCloseFriendsList([]); });
     return () => { alive = false; };
-  }, [customAudience, closeFriends, tool, isCloseFriends]);
+  }, [customAudience, closeFriends, tool, isCloseFriends, page]);
   const changeCloseFriends = (next: DeHubUser[]) => {
     setCloseFriendsList(next);
     if (closeFriendsSave.current) window.clearTimeout(closeFriendsSave.current);
@@ -566,7 +585,7 @@ function Editor({ media, onBack, onClose, showClose = true, onShared, remixSourc
   const [query, setQuery] = useState('');
   const [people, setPeople] = useState<DeHubUser[]>([]);
   useEffect(() => {
-    if (tool !== 'mention' && tool !== 'audience') return;
+    if (!page && tool !== 'mention' && tool !== 'audience') return;
     const q = query.trim().replace(/^@/, '');
     if (q.length < 2) { setPeople([]); return; }
     const id = window.setTimeout(() => {
@@ -813,9 +832,9 @@ function Editor({ media, onBack, onClose, showClose = true, onShared, remixSourc
         )}
       </div>
 
-      {!tool && (
-        <div data-sc-bottom>
-          <button
+      {(page || !tool) && (
+        <div data-sc-bottom data-sc-send={page ? '' : undefined}>
+          {!page && <button
             type="button"
             data-sc-chip
             data-st-dark-glass
@@ -823,7 +842,7 @@ function Editor({ media, onBack, onClose, showClose = true, onShared, remixSourc
           >
             {audience === 'everyone' ? <Globe2 className="w-4 h-4" /> : isCloseFriends ? <Star className="w-4 h-4 text-green-400" fill="currentColor" /> : <Users className="w-4 h-4" />}
             {audienceLabels[audience]}
-          </button>
+          </button>}
           {customLifetime ? (
             <button type="button" data-sc-chip data-st-dark-glass onClick={() => setTool('lifetime')} aria-label={`${lifetimeLabel}, ${lifetime}h`}>
               {lifetime}h
@@ -835,13 +854,15 @@ function Editor({ media, onBack, onClose, showClose = true, onShared, remixSourc
         </div>
       )}
 
-      {tool === 'audience' && (
-        <div data-sc-panel data-sc-text-panel className="max-h-[70dvh] overflow-y-auto">
+      {(page || tool === 'audience') && (
+        <div data-sc-panel data-sc-text-panel data-sc-audience className="max-h-[70dvh] overflow-y-auto">
           <div className="mb-2 flex items-center justify-between">
-            <strong>{t('settings.privacy', { defaultValue: 'Privacy' })}</strong>
-            <button type="button" data-sc-chip data-st-dark-glass onClick={() => { setQuery(''); setTool(null); }}>
-              {t('common.done', { defaultValue: 'Done' })}
-            </button>
+            <strong>{page ? t('createPage.story.who', { defaultValue: 'Who sees it' }) : t('settings.privacy', { defaultValue: 'Privacy' })}</strong>
+            {!page && (
+              <button type="button" data-sc-chip data-st-dark-glass onClick={() => { setQuery(''); setTool(null); }}>
+                {t('common.done', { defaultValue: 'Done' })}
+              </button>
+            )}
           </div>
           <div className="flex flex-wrap gap-2">
             {(Object.keys(audienceLabels) as StoryAudience[]).filter(mode => customAudience || mode === 'everyone' || mode === 'followers').map(mode => (
@@ -855,7 +876,7 @@ function Editor({ media, onBack, onClose, showClose = true, onShared, remixSourc
           </div>
           {isCloseFriends && (
             <>
-              <input value={query} onChange={e => setQuery(e.target.value)} placeholder={t('common.search', { defaultValue: 'Search' })}
+              <input value={tool === 'mention' ? '' : query} onFocus={() => { if (tool === 'mention') { setQuery(''); setTool(null); } }} onChange={e => setQuery(e.target.value)} placeholder={t('common.search', { defaultValue: 'Search' })}
                 aria-label={t('common.search', { defaultValue: 'Search' })} className="my-2 w-full rounded-full bg-white/10 px-4 py-2" />
               {closeFriends === null && <Loader2 className="my-2 size-5 animate-spin opacity-70" />}
               <div className="flex flex-wrap gap-2">
@@ -864,7 +885,7 @@ function Editor({ media, onBack, onClose, showClose = true, onShared, remixSourc
                     onClick={() => changeCloseFriends((closeFriends ?? []).filter(item => item.address !== user.address))}>{personHandle(user, personName(user))} ×</button>
                 ))}
               </div>
-              {people.filter(user => user.address && user.username && !(closeFriends ?? []).some(item => item.address?.toLowerCase() === user.address!.toLowerCase())).map(user => (
+              {tool !== 'mention' && people.filter(user => user.address && user.username && !(closeFriends ?? []).some(item => item.address?.toLowerCase() === user.address!.toLowerCase())).map(user => (
                 <button type="button" key={user.address} className="block py-2" disabled={(closeFriends?.length ?? 0) >= 500}
                   onClick={() => { changeCloseFriends([...(closeFriends ?? []), user]); setQuery(''); setPeople([]); }}>
                   {user.displayName} @{user.username}
@@ -874,13 +895,13 @@ function Editor({ media, onBack, onClose, showClose = true, onShared, remixSourc
           )}
           {restrictPeople && (
             <>
-              <input value={query} onChange={e => setQuery(e.target.value)} placeholder={t('common.search', { defaultValue: 'Search' })}
+              <input value={tool === 'mention' ? '' : query} onFocus={() => { if (tool === 'mention') { setQuery(''); setTool(null); } }} onChange={e => setQuery(e.target.value)} placeholder={t('common.search', { defaultValue: 'Search' })}
                 aria-label={t('common.search', { defaultValue: 'Search' })} className="my-2 w-full rounded-full bg-white/10 px-4 py-2" />
               {audiencePeople.map(user => (
                 <button key={user.address} type="button" data-sc-chip data-st-dark-glass
                   onClick={() => setAudiencePeople(current => current.filter(item => item.address !== user.address))}>@{user.username} ×</button>
               ))}
-              {people.filter(user => user.address && user.username && !audiencePeople.some(item => item.address === user.address)).map(user => (
+              {tool !== 'mention' && people.filter(user => user.address && user.username && !audiencePeople.some(item => item.address === user.address)).map(user => (
                 <button type="button" key={user.address} className="block py-2" disabled={audiencePeople.length >= 50}
                   onClick={() => { setAudiencePeople(current => [...current, user]); setQuery(''); setPeople([]); }}>
                   {user.displayName} @{user.username}
@@ -977,7 +998,7 @@ function Editor({ media, onBack, onClose, showClose = true, onShared, remixSourc
         </div>
       )}
 
-      {tool === 'effects' && (
+      {(tool === 'effects' || (page && !tool)) && (
         <div data-sc-panel data-st-dark-glass data-sc-effects onPointerDown={e => e.stopPropagation()}>
           <div className="flex items-center justify-between mb-2">
             <span className="text-white text-sm font-semibold">{t('stories.effects', { defaultValue: 'Effects' })}</span>
