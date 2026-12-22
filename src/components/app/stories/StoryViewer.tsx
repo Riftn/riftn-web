@@ -856,7 +856,7 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
       <div
         ref={pageRef}
         data-sv-page
-        style={drag ? { transform: `${window.innerWidth >= 768 ? 'translate(-50%, -50%) ' : ''}translate(${drag.x * 0.4}px, ${drag.y}px) scale(${1 - Math.min(0.15, drag.y / 1600)})`, transition: 'none' } : undefined}
+        style={drag ? { transform: `${window.innerWidth >= 768 && !item.activity?.year ? 'translate(-50%, -50%) ' : ''}translate(${drag.x * 0.4}px, ${drag.y}px) scale(${1 - Math.min(0.15, drag.y / 1600)})`, transition: 'none' } : undefined}
       >
         <div data-sv-media-frame ref={frameRef} data-fit={fit}>
           {linkedPostId != null ? (

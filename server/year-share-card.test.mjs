@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { pickYearPictures, renderYearCardSvg, yearCardData, yearPictureReads, yearShareImageUrl } from './year-share-card.js';
+import { pickYearPictures, renderYearCardSvg, yearCardData, yearFillSvg, yearPictureReads, yearShareImageUrl } from './year-share-card.js';
 
 const address = '0x9324840523a5d17dd12a2f11a9472e5a199c1937';
 const account = { username: 'ada', displayName: 'Ada <Vale>', address, avatarImageUrl: 'avatars/ada.jpg', badgeBalance: 0 };
@@ -49,12 +49,18 @@ test('one picture runs through the digits only when it is light enough', () => {
   assert.equal(yearPictureReads('a', row([() => 20])), false);
 });
 
-test('the card escapes the name and falls back to their own picture', () => {
+test('the digits take four pictures, one, or the green of the wrap up', () => {
+  assert.equal(yearFillSvg(['1', '2', '3', '4']).match(/<image /g).length, 4);
+  assert.equal(yearFillSvg(['1']).match(/<image /g).length, 1);
+  assert.match(yearFillSvg([]), /url\(#g\)/);
+});
+
+test('the card escapes the name and still shows the year without its layers', () => {
   const data = yearCardData(account, [], 2026);
-  const svg = renderYearCardSvg(data, { avatar: 'data:x' });
+  const svg = renderYearCardSvg(data, { avatar: 'data:x', back: 'data:back', ink: 'data:ink', fill: 'data:fill', look: 'avatar' });
   assert.match(svg, /data-pictures="avatar"/);
   assert.match(svg, /Ada &lt;Vale&gt;&apos;s year on Riftn|Ada&apos;s year on Riftn/);
-  assert.match(renderYearCardSvg(data, { avatar: 'data:x', art: 'data:silk' }), /data-pictures="art"/);
-  assert.match(renderYearCardSvg(data, { pictures: ['1', '2', '3', '4'] }), /data-pictures="posts"/);
-  assert.equal(yearShareImageUrl('ada', 2026), 'https://riftn.com/_og/year/v2/ada/2026.png');
+  assert.doesNotMatch(svg, />2<\/text>/);
+  assert.match(renderYearCardSvg(data, {}), />2<\/text>/);
+  assert.equal(yearShareImageUrl('ada', 2026), 'https://riftn.com/_og/year/v3/ada/2026.png');
 });
