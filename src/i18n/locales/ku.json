@@ -139,6 +139,8 @@
     "shareText": "Podcaster: pêşandana xwe bînin Riftnê. Beşan biweşînin, rasterast weşanê bikin û ji guhdarên xwe pere bistînin."
   },
   "collected": {
+    "showSpam": "{{value}} yên wekî spam veşartî nîşan bide",
+    "hideSpam": "NFTyên spam veşêre",
     "removeShown": "{{name}} ji berîka xwe derxe",
     "oldestFirst": "Kevirîn pêşî",
     "newestFirst": "Nûtirîn pêşî",
@@ -497,6 +499,7 @@
     "brightness": "Ronahî"
   },
   "chatBubble": {
+    "light": "Vekirî",
     "allTitle": "Rengê bilqê ji bo hemû sohbetan",
     "allHint": "Peyamên te di her sohbetê de reng dike. Rengê taybet ê sohbetekê hîn jî serdest e.",
     "resetTheme": "Vegerîne rengê bingehîn ê temayê",

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { ArrowLeft, ChevronRight } from 'lucide-react';
 import { toast } from 'sonner';
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from '@/components/ui/drawer';
 import { Input } from '@/components/ui/input';
@@ -8,43 +9,57 @@ import { Switch } from '@/components/ui/switch';
 import { Button } from '@/components/ui/button';
 import { AppState } from '@/components/app/AppState';
 import { GLASS_STYLES } from '@/constants/app.constants';
-import { useListPrintShopProduct, usePrintShop, usePrintShopActions, usePrintShopProducts } from '@/hooks/use-print-shop';
+import { useListPrintShopProduct, usePrintShops, usePrintShopActions, usePrintShopProducts } from '@/hooks/use-print-shop';
 import { stableListingId } from '@/lib/store-listing-id';
-import type { PrintShop, PrintShopRow } from '@/lib/api/dehub/print-shop';
-
-const PRINTFUL_STORES = 'https://www.printful.com/dashboard/store';
-const PRINTFUL_TOKENS = 'https://developers.printful.com/tokens';
+import { listingKey, SHOP_INFO } from '@/lib/shop-providers';
+import type { PrintShop, PrintShopRow, ShopProvider } from '@/lib/api/dehub/print-shop';
 
 const field = 'bg-white/5 border-white/10 text-white';
 const link = 'text-sm font-semibold text-white underline underline-offset-4';
 
+/** The seller's listings, to tell what is already in the store and at what price. */
+type Listed = { id: string; price: number }[];
+
 /** The button on My store. Hidden until the server knows about print shops. */
-export function PrintShopEntry({ storeId, listingIds }: { storeId: string; listingIds: string[] }) {
+export function PrintShopEntry({ storeId, listings }: { storeId: string; listings: Listed }) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
-  const { data: shop } = usePrintShop();
-  if (!shop) return null;
+  const [picked, setPicked] = useState<ShopProvider | null>(null);
+  const { data: shops } = usePrintShops();
+  if (!shops?.length) return null;
+  const shop = shops.length === 1 ? shops[0] : shops.find((s) => s.provider === picked);
+  const name = shop && SHOP_INFO[shop.provider].name;
+  const any = shops.some((s) => s.connected);
   return (
     <>
-      <Button variant="outline" onClick={() => setOpen(true)}>
-        {shop.connected ? t('printShop.manage') : t('printShop.connect')}
+      <Button variant="outline" onClick={() => { setPicked(null); setOpen(true); }}>
+        {any ? t('printShop.myShops') : t('printShop.connectShop')}
       </Button>
       <Drawer open={open} onOpenChange={setOpen}>
         <DrawerContent column className={GLASS_STYLES.drawer}>
-          <DrawerHeader>
-            <DrawerTitle className="text-white">{shop.connected ? t('printShop.manage') : t('printShop.title')}</DrawerTitle>
+          <DrawerHeader className="flex flex-row items-center gap-2 text-left">
+            {shop && shops.length > 1 && (
+              <button type="button" onClick={() => setPicked(null)} aria-label={t('common.back')} className="-ml-2.5 h-11 w-11 shrink-0 flex items-center justify-center text-white">
+                <ArrowLeft className="h-5 w-5 rtl:rotate-180" />
+              </button>
+            )}
+            <DrawerTitle className="text-white">
+              {!shop ? t('printShop.title') : shop.connected ? t('printShop.manage', { shop: name }) : t('printShop.connect', { shop: name })}
+            </DrawerTitle>
           </DrawerHeader>
           <div className="px-4 pb-6 space-y-5 max-h-[75vh] overflow-y-auto">
-            {shop.connected ? (
+            {!shop ? (
+              <Shops shops={shops} onPick={setPicked} />
+            ) : shop.connected ? (
               <>
-                {shop.managed ? <p className="text-sm text-zinc-300">{t('printShop.managed')}</p> : <Settings shop={shop} />}
-                <Products storeId={storeId} listingIds={listingIds} />
-                {!shop.managed && <Disconnect />}
+                {shop.managed ? <p className="text-sm text-zinc-300">{t('printShop.managed')}</p> : <Settings key={shop.provider} shop={shop} />}
+                <Products storeId={storeId} provider={shop.provider} listings={listings} />
+                {!shop.managed && <Disconnect provider={shop.provider} />}
               </>
             ) : shop.managed ? (
               <p className="text-sm text-zinc-300">{t('printShop.managed')}</p>
             ) : (
-              <Connect />
+              <Connect key={shop.provider} provider={shop.provider} />
             )}
           </div>
         </DrawerContent>
@@ -53,52 +68,82 @@ export function PrintShopEntry({ storeId, listingIds }: { storeId: string; listi
   );
 }
 
-function Connect() {
+function Shops({ shops, onPick }: { shops: PrintShop[]; onPick: (provider: ShopProvider) => void }) {
   const { t } = useTranslation();
-  const { connect } = usePrintShopActions();
-  const [key, setKey] = useState('');
-  const steps = [
-    { text: t('printShop.step1'), href: PRINTFUL_STORES, label: t('printShop.openPrintful') },
-    { text: t('printShop.step2') },
-    { text: t('printShop.step3'), href: PRINTFUL_TOKENS, label: t('printShop.openTokens') },
-  ];
+  return (
+    <div className="space-y-5">
+      <p className="text-sm text-zinc-300">{t('printShop.pick')}</p>
+      {[false, true].map((ownStock) => (
+        <section key={String(ownStock)}>
+          <h3 className="text-xs font-semibold text-zinc-300">{ownStock ? t('printShop.ownStock') : t('printShop.printed')}</h3>
+          <ul>
+            {shops.filter((s) => SHOP_INFO[s.provider].ownStock === ownStock).map((s) => (
+              <li key={s.provider} className="border-b border-white/10 last:border-0">
+                <button type="button" onClick={() => onPick(s.provider)} className="flex w-full min-h-14 items-center gap-3 text-left">
+                  <span className="flex-1 min-w-0">
+                    <span className="block text-sm font-semibold text-white">{SHOP_INFO[s.provider].name}</span>
+                    {s.connected && s.storeName && <span className="block truncate text-xs text-zinc-300">{s.storeName}</span>}
+                  </span>
+                  {s.connected && <span className="shrink-0 text-xs text-zinc-300">{s.enabled === false ? t('printShop.off') : t('printShop.on')}</span>}
+                  <ChevronRight className="h-4 w-4 shrink-0 text-zinc-300 rtl:rotate-180" aria-hidden />
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </div>
+  );
+}
+
+const moneyKey = (provider: ShopProvider) => (SHOP_INFO[provider].ownStock ? 'printShop.moneyOwn' : 'printShop.money');
+
+function Connect({ provider }: { provider: ShopProvider }) {
+  const { t } = useTranslation();
+  const { connect } = usePrintShopActions(provider);
+  const { name: shop, steps, fields, ownStock } = SHOP_INFO[provider];
+  const [typed, setTyped] = useState<Record<string, string>>({});
+  const ready = fields.every((f) => typed[f.name]?.trim());
   return (
     <form
       className="space-y-5"
       onSubmit={(e) => {
         e.preventDefault();
-        if (!key.trim() || connect.isPending) return;
-        connect.mutate(key.trim(), { onSuccess: () => setKey(''), onError: (err) => toast.error(err.message) });
+        if (!ready || connect.isPending) return;
+        connect.mutate(typed, { onSuccess: () => setTyped({}), onError: (err) => toast.error(err.message) });
       }}
     >
-      <p className="text-sm text-zinc-300">{t('printShop.body')}</p>
+      <p className="text-sm text-zinc-300">{t(ownStock ? 'printShop.bodyOwn' : 'printShop.body', { shop })}</p>
       <ol className="space-y-4">
         {steps.map((step, i) => (
           <li key={step.text} className="flex gap-3 text-sm text-white">
             <span className="w-4 shrink-0 font-semibold text-zinc-300 tabular-nums">{i + 1}</span>
             <span className="min-w-0 space-y-1.5">
-              <span className="block">{step.text}</span>
-              {step.href && <a href={step.href} target="_blank" rel="noopener noreferrer" className={link}>{step.label}</a>}
+              <span className="block">{t(`printShop.${step.text}`, { shop })}</span>
+              {step.href && <a href={step.href} target="_blank" rel="noopener noreferrer" className={link}>{t('printShop.openPrintful', { shop })}</a>}
             </span>
           </li>
         ))}
       </ol>
-      <div>
-        <Label htmlFor="print-shop-key" className="text-zinc-300 text-xs mb-1.5 block">{t('printShop.token')}</Label>
-        <Input
-          id="print-shop-key" type="password" autoComplete="off" data-1p-ignore data-lpignore="true" spellCheck={false}
-          value={key} onChange={(e) => setKey(e.target.value)} className={field}
-        />
-      </div>
-      <p className="text-sm text-zinc-300">{t('printShop.money')}</p>
-      <Button type="submit" className="w-full" disabled={!key.trim()} loading={connect.isPending}>{t('printShop.connect')}</Button>
+      {fields.map((f) => (
+        <div key={f.name}>
+          <Label htmlFor={`print-shop-${f.name}`} className="text-zinc-300 text-xs mb-1.5 block">{t(`printShop.${f.label}`, { shop })}</Label>
+          <Input
+            id={`print-shop-${f.name}`} type={f.secret ? 'password' : 'text'} autoComplete="off" autoCapitalize="none" data-1p-ignore data-lpignore="true"
+            spellCheck={false} value={typed[f.name] ?? ''} onChange={(e) => setTyped((was) => ({ ...was, [f.name]: e.target.value }))} className={field}
+          />
+        </div>
+      ))}
+      <p className="text-sm text-zinc-300">{t(moneyKey(provider), { shop })}</p>
+      <Button type="submit" className="w-full" disabled={!ready} loading={connect.isPending}>{t('printShop.connect', { shop })}</Button>
     </form>
   );
 }
 
 function Settings({ shop }: { shop: PrintShop }) {
   const { t } = useTranslation();
-  const { update } = usePrintShopActions();
+  const { update } = usePrintShopActions(shop.provider);
+  const { name, ownStock } = SHOP_INFO[shop.provider];
   const [daily, setDaily] = useState(String(shop.dailyLimitUsd ?? ''));
   const [weekly, setWeekly] = useState(String(shop.perPersonWeekly ?? ''));
   const changed = daily !== String(shop.dailyLimitUsd) || weekly !== String(shop.perPersonWeekly);
@@ -115,10 +160,10 @@ function Settings({ shop }: { shop: PrintShop }) {
           <Switch checked={!!shop.enabled} disabled={update.isPending} onCheckedChange={(enabled) => update.mutate({ enabled }, { onError })} />
         </label>
       </div>
-      <p className="text-sm text-zinc-300">{t('printShop.money')}</p>
+      <p className="text-sm text-zinc-300">{t(moneyKey(shop.provider), { shop: name })}</p>
       <div className="grid grid-cols-2 gap-3 items-end">
         <div>
-          <Label htmlFor="print-shop-daily" className="text-zinc-300 text-xs mb-1.5 block">{t('printShop.dailyLimit')}</Label>
+          <Label htmlFor="print-shop-daily" className="text-zinc-300 text-xs mb-1.5 block">{ownStock ? t('printShop.dailyOwn') : t('printShop.dailyLimit', { shop: name })}</Label>
           <Input id="print-shop-daily" inputMode="numeric" value={daily} onChange={(e) => setDaily(e.target.value.replace(/\D/g, ''))} className={field} />
         </div>
         <div>
@@ -146,13 +191,14 @@ function Settings({ shop }: { shop: PrintShop }) {
   );
 }
 
-function Products({ storeId, listingIds }: { storeId: string; listingIds: string[] }) {
+function Products({ storeId, provider, listings }: { storeId: string; provider: ShopProvider; listings: Listed }) {
   const { t } = useTranslation();
-  const { data, isPending, isError, error, refetch, isFetching, hasNextPage, fetchNextPage, isFetchingNextPage } = usePrintShopProducts(true);
+  const { name: shop, products: href } = SHOP_INFO[provider];
+  const { data, isPending, isError, error, refetch, isFetching, hasNextPage, fetchNextPage, isFetchingNextPage } = usePrintShopProducts(provider);
   const rows = useMemo(() => data?.pages.flatMap((page) => page.products) ?? [], [data]);
   return (
     <section className="space-y-3">
-      <h3 className="text-sm font-semibold text-white">{t('printShop.products')}</h3>
+      <h3 className="text-sm font-semibold text-white">{t('printShop.products', { shop })}</h3>
       {isPending ? (
         <ul className="space-y-3" aria-hidden>
           {[0, 1, 2].map((i) => <li key={i} className="h-14 rounded-lg bg-white/5 animate-pulse" />)}
@@ -161,12 +207,12 @@ function Products({ storeId, listingIds }: { storeId: string; listingIds: string
         <AppState kind="error" size="section" title={error.message} primaryAction={{ label: t('common.retry'), onClick: () => void refetch(), loading: isFetching }} />
       ) : rows.length === 0 ? (
         <div className="space-y-2">
-          <p className="text-sm text-zinc-300">{t('printShop.empty')}</p>
-          <a href={PRINTFUL_STORES} target="_blank" rel="noopener noreferrer" className={link}>{t('printShop.openPrintful')}</a>
+          <p className="text-sm text-zinc-300">{t('printShop.empty', { shop })}</p>
+          {href && <a href={href} target="_blank" rel="noopener noreferrer" className={link}>{t('printShop.openPrintful', { shop })}</a>}
         </div>
       ) : (
         <ul className="space-y-3">
-          {rows.map((row) => <ProductRow key={row.id} row={row} storeId={storeId} listingIds={listingIds} />)}
+          {rows.map((row) => <ProductRow key={row.id} row={row} storeId={storeId} provider={provider} listings={listings} />)}
         </ul>
       )}
       {hasNextPage && (
@@ -176,48 +222,68 @@ function Products({ storeId, listingIds }: { storeId: string; listingIds: string
   );
 }
 
-function ProductRow({ row, storeId, listingIds }: { row: PrintShopRow; storeId: string; listingIds: string[] }) {
+function ProductRow({ row, storeId, provider, listings }: { row: PrintShopRow; storeId: string; provider: ShopProvider; listings: Listed }) {
   const { t } = useTranslation();
-  const add = useListPrintShopProduct(storeId);
+  const add = useListPrintShopProduct(storeId, provider);
   const [listingId, setListingId] = useState('');
+  /** Set once the shop turned out to have no price. */
+  const [price, setPrice] = useState<string | null>(null);
   useEffect(() => {
     let live = true;
-    void stableListingId(storeId, `print-shop:${row.id}`).then((id) => { if (live) setListingId(id); });
+    void stableListingId(storeId, listingKey(provider, row.id)).then((id) => { if (live) setListingId(id); });
     return () => { live = false; };
-  }, [storeId, row.id]);
-  const listed = listingIds.includes(listingId);
+  }, [storeId, provider, row.id]);
+  const mine = listings.find((l) => l.id === listingId);
+  const listed = !!mine;
+  const submit = () => add.mutate({ productId: row.id, listed, price: Number(price) || undefined }, {
+    onSuccess: ({ ask }) => {
+      if (ask !== undefined) return setPrice(String(mine?.price ?? ask ?? ''));
+      setPrice(null);
+      toast.success(listed ? t('printShop.updated', { shop: SHOP_INFO[provider].name }) : t('printShop.added'));
+    },
+    onError: (err) => toast.error(err.message),
+  });
   return (
-    <li className="flex items-center gap-3">
-      <div className="w-14 h-14 rounded-lg overflow-hidden bg-white/10 shrink-0">
-        {row.image && <img src={row.image} alt="" loading="lazy" className="w-full h-full object-cover" />}
+    <li className="space-y-2">
+      <div className="flex items-center gap-3">
+        <div className="w-14 h-14 rounded-lg overflow-hidden bg-white/10 shrink-0">
+          {row.image && <img src={row.image} alt="" loading="lazy" className="w-full h-full object-cover" />}
+        </div>
+        <div className="flex-1 min-w-0">
+          <p className="text-sm font-medium text-white truncate">{row.title}</p>
+          <p className="text-xs text-zinc-300">{t('printShop.options', { n: row.options })}</p>
+        </div>
+        <Button
+          variant={listed ? 'secondary' : 'default'} disabled={!listingId || (price !== null && !(Number(price) > 0))} loading={add.isPending}
+          onClick={submit}
+        >
+          {listed ? t('printShop.update') : t('printShop.add')}
+        </Button>
       </div>
-      <div className="flex-1 min-w-0">
-        <p className="text-sm font-medium text-white truncate">{row.title}</p>
-        <p className="text-xs text-zinc-300">{t('printShop.options', { n: row.options })}</p>
-      </div>
-      <Button
-        variant={listed ? 'secondary' : 'default'} disabled={!listingId} loading={add.isPending}
-        onClick={() => add.mutate({ productId: row.id, listed }, {
-          onSuccess: () => toast.success(listed ? t('printShop.updated') : t('printShop.added')),
-          onError: (err) => toast.error(err.message),
-        })}
-      >
-        {listed ? t('printShop.update') : t('printShop.add')}
-      </Button>
+      {price !== null && (
+        <div>
+          <Label htmlFor={`print-shop-price-${row.id}`} className="text-zinc-300 text-xs mb-1.5 block">{t('printShop.price')}</Label>
+          <Input
+            id={`print-shop-price-${row.id}`} inputMode="decimal" autoFocus value={price} className={field}
+            onChange={(e) => setPrice(e.target.value.replace(',', '.').replace(/[^\d.]/g, ''))}
+          />
+        </div>
+      )}
     </li>
   );
 }
 
-function Disconnect() {
+function Disconnect({ provider }: { provider: ShopProvider }) {
   const { t } = useTranslation();
-  const { disconnect } = usePrintShopActions();
+  const { disconnect } = usePrintShopActions(provider);
+  const { name: shop } = SHOP_INFO[provider];
   return (
     <Button
       variant="secondary" className="w-full" loading={disconnect.isPending}
       onClick={() => {
-        if (!window.confirm(t('printShop.disconnectAsk'))) return;
+        if (!window.confirm(t('printShop.disconnectAsk', { shop }))) return;
         disconnect.mutate(undefined, {
-          onSuccess: () => toast.success(t('printShop.disconnected')),
+          onSuccess: () => toast.success(t('printShop.disconnected', { shop })),
           onError: (err) => toast.error(err.message),
         });
       }}

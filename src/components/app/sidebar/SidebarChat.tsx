@@ -64,6 +64,7 @@ import { QUICK_CHAT_REACTIONS } from '@/components/app/chat/reaction-options';
 import { ReactionGlyph, RollingCount, useReactionHost } from '@/components/app/chat/ReactionArrival';
 import { ChatReactorsDrawer } from '@/components/app/chat/ChatReactorsDrawer';
 import { MessageMenu, type MessageMenuAction } from '@/components/app/chat/MessageMenu';
+import { PUBLIC_CHAT_BUBBLE_ID, openBubblePicker } from '@/lib/chat-bubble-color';
 import { menuIcons, messageMenuMeta, keepBrowserMenu, useMenuPoint, MessageMoreButton, copyMediaWithToast } from '@/components/app/chat/message-menu-kit';
 import { copyableMediaUrl } from '@/lib/copy-media';
 import { LiveChatOnlineCount } from '@/components/app/chat/LiveChatOnlineCount';
@@ -491,6 +492,7 @@ export function SidebarChat({ isActive }: SidebarChatProps) {
       label: menuMsg.downvoted ? _copy('publicChat.removeDownvote', { defaultValue: 'Remove downvote' }) : _copy('publicChat.downvote', { defaultValue: 'Downvote' }),
       onSelect: () => (isAuthenticated ? toggleDownvote(menuMsg.id) : openLoginModal()),
     });
+    if (own) menuActions.push({ key: 'bubble-color', icon: menuIcons.bubble, label: _copy('chatBubble.title', { defaultValue: 'Bubble colour' }), onSelect: () => openBubblePicker(PUBLIC_CHAT_BUBBLE_ID) });
     if (own) menuActions.push({ key: 'delete', divided: true, destructive: true, icon: menuIcons.delete, label: _copy('copy.e2d0a54968ea', { defaultValue: 'Delete' }), onSelect: () => requestDelete(menuMsg.id, true) });
   }
   const lineMenu = menuPoint.mounted && menuMsg ? (

@@ -75,6 +75,7 @@ import { activityLabel, colors as activityColors } from './activity';
 import { personName } from '@/lib/person-name';
 import { setMediaMuted, useMediaMuted } from '@/lib/video-preferences';
 import { useYearSong } from './year/year-song';
+import { cubeFace, turnCube } from './story-cube';
 
 interface Props {
   entries: ShelfEntry[];
@@ -280,12 +281,16 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
     onClose();
   }, [onClose, refreshShelf]);
 
+  const pageRef = useRef<HTMLDivElement>(null);
+  /** The page being left, copied just before the next person's draws over it. */
+  const leavingFace = useRef<HTMLElement | null>(null);
   const goAuthor = useCallback((dir: 1 | -1) => {
     const next = authorIdx + dir;
     if (next < 0 || next >= entries.length) {
       if (dir === 1) close();
       return;
     }
+    leavingFace.current = cubeFace(pageRef.current);
     setAuthorIdx(next);
     setItemIdx(dir === 1 ? startIndex(entries[next]) : 0);
   }, [authorIdx, entries, close]);
@@ -298,22 +303,18 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
     setItemIdx(next);
   }, [entry, itemIdx, goAuthor]);
 
-  const pageRef = useRef<HTMLDivElement>(null);
   const previousAuthor = useRef(authorIdx);
   useLayoutEffect(() => {
     const direction = Math.sign(authorIdx - previousAuthor.current);
     previousAuthor.current = authorIdx;
     const page = pageRef.current;
+    const leaving = leavingFace.current;
+    leavingFace.current = null;
     if (!direction || !page?.animate) return;
     const motion = window.matchMedia?.('(prefers-reduced-motion: reduce)');
     if (motion?.matches) return;
 
-    // Individual translate leaves desktop centering and the drag transform intact.
-    const arrival = page.animate([
-      { translate: `${direction * 24}px 0`, opacity: 0.75 },
-      { translate: '0px 0', opacity: 1 },
-    ], { duration: 180, easing: 'ease-out' });
-    const cancel = () => arrival.cancel();
+    const cancel = turnCube(page, leaving, direction as 1 | -1);
     motion?.addEventListener?.('change', cancel);
     return () => {
       motion?.removeEventListener?.('change', cancel);

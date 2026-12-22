@@ -195,7 +195,7 @@ export function MyStoreTab({ createListingOpen = false, onCreateListingClose, cr
       {/* Content */}
       {subTab === "listings" && activeStore && (
         <div className="flex flex-wrap items-start gap-x-4 gap-y-2">
-          <PrintShopEntry key={`print-${activeStore.id}`} storeId={activeStore.id} listingIds={storeListings.map((l) => l.id)} />
+          <PrintShopEntry key={`print-${activeStore.id}`} storeId={activeStore.id} listings={storeListings} />
           <StoreImport key={activeStore.id} store={activeStore} listings={storeListings} />
         </div>
       )}

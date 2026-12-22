@@ -14,11 +14,12 @@ import { GlowTabs } from '@/components/app/page-kit/GlowTabs';
 import { NftCard } from '@/components/app/nft-market/NftCard';
 import type { NftSheetTarget } from '@/components/app/nft-market/NftSheet';
 import { Switch } from '@/components/ui/switch';
+import { formatCount } from '@/lib/format-count';
 import { useCollectedNfts } from '@/hooks/use-collected-nfts';
 import { usePrivacySettings } from '@/hooks/use-privacy-settings';
 import { useSyncedPreference } from '@/contexts/UserPreferencesContext';
 import { useMediaQuery } from '@/hooks/use-media-query';
-import { COLLECTED_CHAINS, COLLECTED_CHAIN_NAME, newestMintedFirst, oldestMintedFirst, outsideNftUrl, type CollectedNft, type CollectedSort } from '@/lib/market/collected';
+import { COLLECTED_CHAINS, COLLECTED_CHAIN_NAME, newestMintedFirst, isSpamNft, oldestMintedFirst, outsideNftUrl, type CollectedNft, type CollectedSort } from '@/lib/market/collected';
 
 const NftSheet = lazy(() => import('@/components/app/nft-market/NftSheet').then((m) => ({ default: m.NftSheet })));
 
@@ -142,10 +143,15 @@ export default function CollectedNfts({ address, own, showSwitch, quickRemove, m
   // Stays mounted after the first open so the sheet can play its close.
   const [sheetUsed, setSheetUsed] = useState(false);
 
-  const items = useMemo(
+  const held = useMemo(
     () => (skip?.size ? q.items.filter((n) => !n.riftnPost || !skip.has(`${n.chainId}:${n.tokenId}`)) : q.items),
     [q.items, skip],
   );
+  // Airdropped spam stays out of the grid until the owner asks to see it: the
+  // flag now and then catches a real collection, so it is never just dropped.
+  const [showSpam, setShowSpam] = useState(false);
+  const spamCount = useMemo(() => held.filter(isSpamNft).length, [held]);
+  const items = useMemo(() => (showSpam ? held : held.filter((n) => !isSpamNft(n))), [held, showSpam]);
   const chainsHeld = useMemo(
     () => COLLECTED_CHAINS.filter((c) => items.some((n) => n.chainId === c)),
     [items],
@@ -397,6 +403,16 @@ export default function CollectedNfts({ address, own, showSwitch, quickRemove, m
             {!moreLeft && q.isFetchingNextPage
               ? <Loader2 className="h-4 w-4 animate-spin" />
               : t('collected.more', { defaultValue: 'Show more' })}
+          </KitButton>
+        </div>
+      ) : null}
+
+      {own && spamCount > 0 && !q.isLoading ? (
+        <div className="flex justify-center">
+          <KitButton variant="quiet" data-spam-toggle aria-pressed={showSpam} onClick={() => setShowSpam((v) => !v)}>
+            {showSpam
+              ? t('collected.hideSpam', { defaultValue: 'Hide spam NFTs' })
+              : t('collected.showSpam', { value: formatCount(spamCount), defaultValue: 'Show {{value}} hidden as spam' })}
           </KitButton>
         </div>
       ) : null}
