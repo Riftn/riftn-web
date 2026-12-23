@@ -220,18 +220,6 @@ html[data-theme="osaka"] .article-pill svg { filter: drop-shadow(0 0 4px rgba(25
 html[data-theme="war"] .article-pill svg { color: var(--art-accent); filter: drop-shadow(0 0 3px rgba(79, 227, 224, 0.7)); }
 html[data-theme="hacker"] .article-pill svg { color: var(--art-accent); filter: drop-shadow(0 0 3px rgba(57, 255, 136, 0.7)); }
 
-.article-progress {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 3px;
-  z-index: 70;
-  background: var(--art-accent);
-  transform-origin: 0 50%;
-  pointer-events: none;
-}
-
 .article-toc a { color: var(--art-ink-3); display: block; padding: 4px 0 4px 10px; border-left: 2px solid var(--art-line); font-size: 14px; }
 .article-toc a:hover { color: var(--art-ink); }
 .article-toc a[data-active="true"] { color: var(--art-ink); border-left-color: var(--art-accent); }

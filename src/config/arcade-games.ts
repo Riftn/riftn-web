@@ -63,7 +63,7 @@ export interface ArcadeGameCredit {
    * saying nothing. `src/test/arcade.test.ts` asserts the shape when it is set.
    */
   url?: string;
-  /** Who wrote it, for the entries with no repository to name them. */
+  /** Who wrote it, as they sign their own work. */
   author?: string;
   /** SPDX-ish short name, or 'Proprietary' for the commissioned one. */
   licence: string;
@@ -521,16 +521,16 @@ export const ARCADE_GAMES: ArcadeGame[] = [
   },
   {
     slug: 'kings-gambit',
-    creator: 'riftn',
     slowHref: '/arcade/correspondence-chess',
     title: 'Crownfall',
     tagline: 'Live 3D chess beneath an eclipse.',
-    description: 'Challenge a player online, face the computer or share the board with a friend. Command ivory and blue steel in this Riftn original.',
+    description: "Challenge a player online, face the computer or share the board with a friend. Based on King's Gambit, the open-source 3D chess game by Alex Nguyen.",
     get action() { return _translateCopy("copy.436e61016e26", { defaultValue: "Play" }); },
     art: '/arcade/crownfall.svg',
     artAlt: 'Two kings beneath a golden eclipse over the spires of Crownfall',
     credit: {
       name: "King's Gambit",
+      author: 'Alex Nguyen',
       url: 'https://github.com/alexngdev99/rork-medieval-3d-chess',
       licence: 'MIT',
       licenceFile: 'LICENSE-KingsGambit',
