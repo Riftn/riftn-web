@@ -1,4 +1,4 @@
-import { useGameLobbies } from '@/hooks/use-game-lobbies';
+import { roomPlace, useGameLobbies } from '@/hooks/use-game-lobbies';
 import { lobbyFace, useLobbyDetails } from '@/components/app/arcade/LobbyDetails';
 import Globe from "@/components/ui/cut-icons/world";
 import ChevronDown from "@/components/ui/cut-icons/next";
@@ -241,7 +241,9 @@ export const WhatsHappening = memo(function WhatsHappening({ showCountrySelector
     const all = liveData?.pages.flatMap(page => page.data || []) ?? [];
     return all.map((stream, index) => mapApiLiveStreamToLocal(stream, index)).filter(s => s.isLive).slice(0, 10);
   }, [liveData]);
-  const lobbies = useGameLobbies(isVisibleInstance);
+  const rooms = useGameLobbies(isVisibleInstance);
+  // HQ lists everyone inside; here one row per floor is enough.
+  const lobbies = rooms.filter((room, i) => !room.hqFloor || rooms.findIndex(other => other.hqFloor === room.hqFloor) === i);
   const { select, details } = useLobbyDetails(lobbies);
   const hasAnyLive = lobbies.length > 0 || liveStreams.length > 0 || liveStages.length > 0;
 
@@ -322,7 +324,7 @@ export const WhatsHappening = memo(function WhatsHappening({ showCountrySelector
                     <img src={lobbyFace(room)} alt="" className="w-8 h-8 rounded-avatar object-cover" />
                   </span>
                   <span className="min-w-0 flex-1">
-                    <span className="block text-sm font-medium truncate">Chartopia</span>
+                    <span className="block text-sm font-medium truncate">{roomPlace(room).name}</span>
                     <span className="flex items-center gap-2 text-[11px] text-zinc-500">
                       <span className="truncate">{room.host}</span>
                       <span className="shrink-0"><span className="text-emerald-400">●</span> {_copy('arcade.lobbyLabel', { defaultValue: 'Lobby' })} · {room.players}/{room.max}</span>

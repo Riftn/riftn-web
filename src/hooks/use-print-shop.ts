@@ -2,7 +2,7 @@ import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tansta
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 import {
-  connectPrintShop, disconnectPrintShop, getPrintShopProduct, getPrintShopProducts, getPrintShops, updatePrintShop,
+  connectPrintShop, disconnectPrintShop, getPrintShopProduct, getPrintShopProducts, getPrintShops, getSiteKey, updatePrintShop,
   type PrintShop, type ShopProvider,
 } from '@/lib/api/dehub/print-shop';
 import { listingKey } from '@/lib/shop-providers';
@@ -35,6 +35,14 @@ export function usePrintShopActions(provider: ShopProvider) {
     update: useMutation({ mutationFn: (body: Parameters<typeof updatePrintShop>[1]) => updatePrintShop(provider, body), onSuccess }),
     disconnect: useMutation({ mutationFn: () => disconnectPrintShop(provider), onSuccess }),
   };
+}
+
+/** Asked for once, when the seller opens the screen. Kept out of memory after it. */
+export function useSiteKey(wanted: boolean) {
+  const { walletAddress } = useAuth();
+  return useQuery({
+    queryKey: ['site-key', walletAddress], queryFn: getSiteKey, enabled: wanted && !!walletAddress, retry: 1, gcTime: 0, staleTime: Infinity,
+  });
 }
 
 export function usePrintShopProducts(provider: ShopProvider) {

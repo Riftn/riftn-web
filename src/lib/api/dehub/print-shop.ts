@@ -1,7 +1,7 @@
 import { apiCall } from './core';
 
 /** The shops a seller can connect. Same shapes in riftn-mobile services/print-shop.service.ts. */
-export type ShopProvider = 'printful' | 'printify' | 'gelato' | 'woocommerce' | 'shopify';
+export type ShopProvider = 'printful' | 'printify' | 'gelato' | 'woocommerce' | 'shopify' | 'website';
 
 export interface PrintShop {
   provider: ShopProvider;
@@ -39,14 +39,21 @@ const path = (provider: ShopProvider) => (provider === 'printful' ? PRINTFUL : `
 
 const named = async (provider: ShopProvider, call: Promise<Omit<PrintShop, 'provider'>>): Promise<PrintShop> => ({ ...(await call), provider });
 
+const KNOWN: readonly string[] = ['printful', 'printify', 'gelato', 'woocommerce', 'shopify', 'website'] satisfies ShopProvider[];
+
 /** Printful first. The others show up once the server knows them. */
 export async function getPrintShops(): Promise<PrintShop[]> {
   const [printful, others] = await Promise.all([
     named('printful', apiCall<PrintShop>(PRINTFUL, { requiresAuth: true })),
-    apiCall<{ shops: PrintShop[] }>(LINKS, { requiresAuth: true }).then((r) => r.shops ?? [], () => []),
+    apiCall<{ shops: PrintShop[] }>(LINKS, { params: { sites: '1' }, requiresAuth: true }).then((r) => r.shops ?? [], () => []),
   ]);
-  return [printful, ...others];
+  // A shop newer than this version has no screen here.
+  return [printful, ...others.filter((s) => KNOWN.includes(s.provider))];
 }
+
+/** The key for a site the seller built, and what to tell whatever built it. */
+export const getSiteKey = () =>
+  apiCall<{ key: string; guide: string }>(`${LINKS}/website/key`, { method: 'POST', body: {}, requiresAuth: true });
 
 export const connectPrintShop = (provider: ShopProvider, keys: Record<string, string>) =>
   named(provider, apiCall<PrintShop>(path(provider), { method: 'POST', body: keys, requiresAuth: true, timeoutMs: 60_000 }));

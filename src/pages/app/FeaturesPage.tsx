@@ -1281,7 +1281,7 @@ function BuildBoard() {
     if (embedded) bridge?.postMessage('hq:exit');
     setOffice(false);
     const next = new URLSearchParams(searchParams);
-    next.delete('hq');
+    next.delete('hq'); next.delete('floor');
     if (searchParams.has('hq')) setSearchParams(next, { replace: true });
   };
   const { pathname, hash, state, key: locationKey } = useLocation();

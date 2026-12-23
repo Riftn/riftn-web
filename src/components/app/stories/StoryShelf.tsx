@@ -1,7 +1,7 @@
 import { byLatest, colors, detailOf, elapsed, isSoftTag, tagFills, tagWord, timeLeft, type ActivityKind, type Extra } from './activity';
 import { activityItem, groupFor, type ActivityPlay } from './activity-play';
 import { useExtraActivity } from './useExtraActivity';
-import { useGameLobbies } from '@/hooks/use-game-lobbies';
+import { roomPlace, useGameLobbies } from '@/hooks/use-game-lobbies';
 import { useIsDesktopViewport } from '@/hooks/use-is-desktop';
 import { isPhoneWelcome } from '@/hooks/use-welcome-focus';
 import { lobbyFace, useLobbyDetails } from '@/components/app/arcade/LobbyDetails';
@@ -283,11 +283,12 @@ function VisibleStoryShelf({ dismissed, todayHidden, showCreateAboveActivity }: 
     }
     for (const room of lobbies) {
       const author = authorOf(room.hostAddress, room.host.replace(/^@/, ''), lobbyFace(room));
+      const place = roomPlace(room), enter = room.hqFloor ? t('hq.enter', 'Enter HQ') : undefined;
       person(author).activity.push(activityItem(author, 'lobby:' + room.code, null, null, {
-        kind: 'lobby', hideIds: ['lobby:' + room.code], title: room.name || null, detail: room.players + '/' + room.max,
-        show: { type: 'lobby', game: 'Chartopia', players: room.players, max: room.max, cover: '/arcade/chartopia-brand-v1.webp',
-          seat: () => window.location.assign('/arcade/trenchstar?lobby=' + room.code) },
-        main: { label: t('stories.play.joinGame', { defaultValue: 'Join game' }), icon: 'game', run: () => { closeViewer(); select(room.code); } },
+        kind: 'lobby', hideIds: ['lobby:' + room.code], title: room.hqFloor ? null : room.name || null, detail: room.players + '/' + room.max,
+        show: { type: 'lobby', game: place.name, players: room.players, max: room.max, cover: place.cover, enter,
+          seat: () => window.location.assign(place.href) },
+        main: { label: enter ?? t('stories.play.joinGame', { defaultValue: 'Join game' }), icon: 'game', run: () => { closeViewer(); select(room.code); } },
       }));
     }
     for (const row of more) {
@@ -351,7 +352,7 @@ function VisibleStoryShelf({ dismissed, todayHidden, showCreateAboveActivity }: 
             })} />
         ))}
         {lobbyOne.map(room => (
-          <button key={room.code} type="button" data-story-tile data-kind="live" {...activityTag('lobby')} data-seen={viewed.has('lobby:' + room.code)} aria-label={`${room.host}, Chartopia, ${room.players}/${room.max}`} onClick={e => openPlaylist(room.hostAddress, e.currentTarget, viewing('lobby:' + room.code, () => select(room.code)))}
+          <button key={room.code} type="button" data-story-tile data-kind="live" {...activityTag('lobby')} data-seen={viewed.has('lobby:' + room.code)} aria-label={`${room.host}, ${roomPlace(room).name}, ${room.players}/${room.max}`} onClick={e => openPlaylist(room.hostAddress, e.currentTarget, viewing('lobby:' + room.code, () => select(room.code)))}
             {...menuEvents(event => openMenu(event, { kind: 'activity', ids: ['lobby:' + room.code], open: viewing('lobby:' + room.code, () => select(room.code)), creator: { address: room.hostAddress, name: room.host } }))}>
             <ShelfAvatar src={lobbyFace(room)} />
             {avatarsOnly && <FaceTag kind="lobby" />}
