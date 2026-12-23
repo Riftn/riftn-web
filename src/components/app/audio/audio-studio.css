@@ -124,7 +124,9 @@ html[data-theme] [data-audio-frame][data-video-fullscreen]:has([data-audio-studi
 @media (max-width:480px) { [data-audio-studio] { padding:10px; border-radius:24px; } [data-audio-studio-options] { gap:8px; } }
 @media (hover:hover) { [data-audio-studio] button:hover { filter:brightness(1.12); } }
 @media (prefers-reduced-transparency:reduce) { [data-audio-studio][data-material='glass'] { background:#0c3037; backdrop-filter:none; } }
-[data-listening-desk] { padding-bottom:24px; }
+[data-listening-desk] { padding-bottom:0; }
+[data-desk-minimise] { display:flex; align-items:center; gap:4px; min-height:36px; margin:0 0 4px auto; padding:0 10px; border-radius:99px; font-size:13px; font-weight:600; color:inherit; background:transparent; opacity:.8; }
+[data-desk-minimise]:hover { opacity:1; }
 /* Chart order tabs on the Immersive phone chart: the profile "Beam", a short
    glowing line in the tab's own ink under the selected tab, idle tabs at 60%. */
 [data-music-chart-kind] { display:flex; gap:4px; margin:0 0 6px; }
@@ -151,7 +153,7 @@ html[data-theme="minimal"] [data-audio-chart-sort] button[aria-pressed='true']::
 [data-listening-desk-player] [data-feed-item] { border:0 !important; box-shadow:none !important; padding:0 !important; background:transparent !important; }
 [data-desk-rank] { position:absolute; top:10px; left:10px; z-index:6; padding:5px 10px; border-radius:99px; background:#000000a6; color:#fff; font-size:11px; font-weight:600; letter-spacing:.2px; pointer-events:none; backdrop-filter:blur(10px); }
 [data-listening-desk-tracks] { position:relative; min-width:0; min-height:360px; }
-[data-listening-desk-scroll] { position:absolute; inset:0; overflow:auto; overscroll-behavior:contain; scrollbar-width:none; -ms-overflow-style:none; -webkit-mask-image:linear-gradient(180deg,#000 calc(100% - 48px),transparent); mask-image:linear-gradient(180deg,#000 calc(100% - 48px),transparent); padding-bottom:40px; }
+[data-listening-desk-scroll] { position:absolute; inset:0; overflow:auto; overscroll-behavior:contain; scrollbar-width:none; -ms-overflow-style:none; -webkit-mask-image:linear-gradient(180deg,#000 calc(100% - 28px),transparent); mask-image:linear-gradient(180deg,#000 calc(100% - 28px),transparent); padding-bottom:40px; }
 [data-listening-desk-scroll]::-webkit-scrollbar { display:none; }
 [data-listening-desk-layout][data-chart-compact] { grid-template-columns:minmax(0,1fr); }
 [data-listening-desk-layout][data-chart-compact] [data-listening-desk-tracks] { min-height:0; height:420px; }
@@ -202,7 +204,7 @@ html:is([data-theme="light"],[data-system-tone="light"]) [data-listening-desk-sc
 @media (hover:hover) { [data-radio-stage] button:hover { filter:brightness(1.1); } }
 @media (max-width:1400px) { [data-radio-stage-logo] { width:120px; height:120px; } [data-radio-stage-title] h3 { font-size:24px; } }
 /* Narrow screens stack the halves: the entry on top, then the list at a fixed height. */
-@media(max-width:1100px) { [data-listening-desk-layout] { grid-template-columns:minmax(0,1fr); gap:12px; } [data-desk-rank] { position:static; display:inline-flex; margin:0 0 8px; } [data-listening-desk-tracks] { min-height:0; height:340px; } [data-radio-stage] { min-height:0; height:auto; } [data-radio-stage-body] { gap:16px; padding:16px; } [data-radio-stage-logo] { width:112px; height:112px; border-radius:16px; } [data-radio-stage-title] h3 { font-size:22px; } }
+@media(max-width:1100px) { [data-listening-desk-layout] { grid-template-columns:minmax(0,1fr); gap:12px; } [data-desk-rank] { position:static; display:inline-flex; margin:0 0 8px; } [data-listening-desk-tracks] { min-height:0; height:352px; } [data-radio-stage] { min-height:0; height:auto; } [data-radio-stage-body] { gap:16px; padding:16px; } [data-radio-stage-logo] { width:112px; height:112px; border-radius:16px; } [data-radio-stage-title] h3 { font-size:22px; } }
 [data-audio-studio-motion] [data-audio-lyrics] { top:8px; bottom:52px; }
 [data-audio-studio-fullscreen] [data-audio-studio-motion] [data-audio-lyrics] { bottom:64px; }
 [data-audio-studio-options] button[data-audio-lyrics-toggle] { opacity:.7; border-radius:8px; }

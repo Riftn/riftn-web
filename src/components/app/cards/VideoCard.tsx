@@ -831,8 +831,6 @@ interface VideoCardProps {
   disableAutoplay?: boolean;
   /** When true, hides the action bar (votes, comments, tips etc.) — useful for carousel thumbnails */
   hideActions?: boolean;
-  /** Keep audio on this card even when it scrolls away (no hand-off to the corner player). */
-  playAudioInline?: boolean;
   /** The Music page's player: the song drawn as the deck, with nothing under it. */
   audioDeck?: AudioDeck;
   /** First few feed items — skip lazy loading so LCP thumbnail loads immediately */
@@ -870,7 +868,7 @@ function WideRailsRow({ enabled, rails, panel, children }: { enabled: boolean; r
   );
 }
 
-const VideoCardBody = memo(function VideoCard({ video, postPage = false, inlinePostCard = false, postCreator, onBack, isImmersive = false, disableAutoplay = false, hideActions = false, playAudioInline = false, audioDeck, aboveFold = false, deferMediaOnBoot = false, firstFeedPost = false, onOpenComments, onPostPlayback, replayPhase, onLiveEnded }: VideoCardProps) {
+const VideoCardBody = memo(function VideoCard({ video, postPage = false, inlinePostCard = false, postCreator, onBack, isImmersive = false, disableAutoplay = false, hideActions = false, audioDeck, aboveFold = false, deferMediaOnBoot = false, firstFeedPost = false, onOpenComments, onPostPlayback, replayPhase, onLiveEnded }: VideoCardProps) {
   const { previewHandoff, openAudienceProfile } = usePreviewAudienceProfile(
     video.id, video.title, video.creatorUsername ? `@${video.creatorUsername}` : video.channel, video.channelAvatar,
   );
@@ -1155,7 +1153,7 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, inlineP
 
   // Feed song cards move a playing track to the corner player when scrolled
   // away (see AudioVisualizer cornerOnScrollAway) instead of stopping it.
-  const audioToCorner = !!video.isAudio && !playAudioInline && !postPage && !isImmersive;
+  const audioToCorner = !!video.isAudio && !postPage && !isImmersive;
   const audioToCornerRef = useRef(audioToCorner);
   audioToCornerRef.current = audioToCorner;
 

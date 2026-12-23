@@ -158,6 +158,7 @@ function AudioChart({ items, total, isLoading, sort, onSort }: { items: VideoIte
   return (
     <ChartDesk
       compact
+      minimise
       searchLabel={_copy("copy.302b4ce5c73d", { defaultValue: "Audio Uploads" })}
       header={<SectionHeader icon={Disc3} title={_copy("copy.302b4ce5c73d", { defaultValue: "Audio Uploads" })} count={Math.max(total ?? 0, items.length)} />}
       sorts={[
@@ -176,7 +177,7 @@ function AudioChart({ items, total, isLoading, sort, onSort }: { items: VideoIte
       onSearchChange={setSearch}
       moreRows={videoRows(found.items, false)}
       isSearchingMore={found.isSearching}
-      renderSelected={id => { const item = find(id); return item ? <VideoCard key={item.id} video={item} hideActions playAudioInline /> : null; }}
+      renderSelected={id => { const item = find(id); return item ? <VideoCard key={item.id} video={item} hideActions /> : null; }}
     />
   );
 }
@@ -291,7 +292,7 @@ function AllSection({
   // Every chart shows its own placeholder under its real title, so the page
   // keeps its shape while the songs load.
   return (
-    <div data-music-wide={wide ? '' : undefined} className={wide ? "space-y-10 pb-32 lg:space-y-0 lg:grid lg:grid-cols-2 lg:gap-x-6 lg:gap-y-10 [&>*]:min-w-0" : "space-y-10 pb-32"}>
+    <div data-music-wide={wide ? '' : undefined} className={wide ? "space-y-7 pb-32 lg:space-y-0 lg:grid lg:grid-cols-2 lg:gap-x-6 lg:gap-y-10 [&>*]:min-w-0" : "space-y-7 pb-32"}>
       {audioChart}
       {videoChart}
       <div>

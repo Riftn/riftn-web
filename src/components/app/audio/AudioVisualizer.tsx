@@ -1,5 +1,6 @@
 import { translateCopy as _translateCopy } from '@/i18n/copy';
 import { useTranslation as _useCopy } from 'react-i18next';
+import { scratchBy, stopScratch } from '@/lib/vinyl-scratch-sound';
 import { useMediaVolume, useMediaMuted, setVolume, setMediaMuted as setSelfMuted } from '@/lib/video-preferences';
 import { videoPlaybackManager } from '@/lib/video-playback-manager';
 import * as React from 'react';
@@ -326,7 +327,8 @@ const formatTime = (seconds: number) => {
 function outOfView(el: HTMLElement | null): boolean {
   if (!el) return false;
   const r = el.getBoundingClientRect();
-  if (!r.width || !r.height) return !!el.closest('[data-music-lead][hidden]');
+  // Folded away on the Music page counts too: nothing else has its controls.
+  if (!r.width || !r.height) return !!el.closest('[data-music-lead][hidden], [data-listening-desk-player][hidden]');
   return r.bottom <= 0 || r.top >= window.innerHeight || r.right <= 0 || r.left >= window.innerWidth;
 }
 
@@ -1314,6 +1316,9 @@ export function AudioVisualizer({
      sideways scratches. A tap on the record still seeks. The song keeps
      whatever play state it had. */
   const SECONDS_PER_TURN = 1.8;
+  const scratchVolumeRef = useRef(0);
+  scratchVolumeRef.current = muted || selfMuted ? 0 : volume;
+  useEffect(() => stopScratch, []);
   const scratchRef = useRef<{ angle: number; pointerId: number; turned: number } | null>(null);
   /** The pointer and the record the Vinyl style draws, in the same pixels. */
   const onDisc = (el: HTMLElement, e: React.PointerEvent) => {
@@ -1350,6 +1355,7 @@ export function AudioVisualizer({
     scratch.angle = angle;
     if (!delta) return;
     scratch.turned += Math.abs(delta);
+    if (isPlayingRef.current) scratchBy(delta, scratchVolumeRef.current);
     const S = extraStateRef.current as { r?: number };
     S.r = (S.r || 0) + delta;
     const audio = ensureAudioElement();
@@ -1363,6 +1369,7 @@ export function AudioVisualizer({
     const scratch = scratchRef.current;
     if (!scratch) { endScrub(el, e); return; }
     scratchRef.current = null;
+    stopScratch();
     (extraStateRef.current as { held?: boolean }).held = false;
     try { el.releasePointerCapture(e.pointerId); } catch { /* already released */ }
     // A plain tap on the record still seeks, as it did before scratching.
@@ -1371,6 +1378,7 @@ export function AudioVisualizer({
   const cancelPress = useCallback(() => {
     if (scratchRef.current) {
       scratchRef.current = null;
+      stopScratch();
       (extraStateRef.current as { held?: boolean }).held = false;
       return;
     }
