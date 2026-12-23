@@ -669,6 +669,8 @@
     "sampleYou": "Teşekkürler 🙌"
   },
   "autoTranslate": {
+    "chatHeld": "Mesajları orijinal dilinde kalacak. Geri dönmek için iki mesajda Çevir'e dokun.",
+    "chatReleased": "Mesajları yeniden çevriliyor.",
     "title": "Otomatik çeviri",
     "desc": "Gönderileri, yorumları ve sohbetleri kendiliğinden dilinize çevirir. Kapalıyken istediğinizde Çevir'e dokunun.",
     "nudge": "İki kez orijinale döndünüz. Otomatik çeviri kapatılsın mı?",
@@ -4996,6 +4998,18 @@
     "walletWaitOpen": "{{wallet}} aç"
   },
   "careers": {
+    "picture": "Resim (isteğe bağlı)",
+    "addPicture": "Resim ekle",
+    "pictureUploading": "Yükleniyor...",
+    "changePicture": "Resmi değiştir",
+    "removePicture": "Kaldır",
+    "pictureHint": "Bağlantısı paylaşıldığında iş ilanı böyle görünür.",
+    "errPicture": "Bu resim kullanılamadı. Başka bir tane deneyin.",
+    "jobAt": "{{title}}, {{company}}",
+    "jobGone": "Bu ilan kapandı",
+    "jobGoneBody": "{{company}} şirketindeki diğer açık ilanlara bakın.",
+    "allJobs": "Tüm ilanları gör",
+    "jobLink": "Bağlantı",
     "workAtRiftn": "Riftn'de çalış",
     "interviewsOnVideo": "Görüşmeler Riftn videosunda yapılır.",
     "seeRoles": "Pozisyonları gör",
@@ -10918,6 +10932,7 @@
   },
   "live": {
     "swipeHint": "Sonraki canlı yayın için yukarı kaydır",
+    "tapForSound": "Ses için dokun",
     "chatJoined": "katıldı",
     "chatSentGift": "gönderdi",
     "streamChat": "Yayın sohbeti",

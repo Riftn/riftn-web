@@ -74,6 +74,7 @@ import { useMediaVolume, setVolume as vpSetVolume } from '@/lib/video-preference
 import { CommentsWrapper } from './CommentsWrapper';
 import { LiveEndedMedia } from './LiveEndedMedia';
 import { StreamShopPinnedCard } from '../live/StreamShop';
+import { rememberVisitorMute, useVisitorLiveSound } from '@/hooks/use-visitor-live-sound';
 import { ImmersiveLiveChrome } from '../live/ImmersiveLiveChrome';
 import { LiveAudienceProfileContext } from '../live/live-audience-profile';
 import { PASS_THROUGH_STYLE, VERTICAL_FRAME_STYLE, VERTICAL_WINDOW_STYLE, verticalCropStyle, type VerticalCrop } from '@/lib/live-overlay/vertical-crop';
@@ -800,7 +801,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
   const viewRef = useFeedViewTracking(stream.tokenId || stream.id);
   // Read here rather than below the presence hook: whether this viewer is the
   // creator decides whether presence runs at all.
-  const { isAuthenticated, walletAddress, openLoginModal, user } = useAuth();
+  const { isAuthenticated, isLoading: authLoading, walletAddress, openLoginModal, user } = useAuth();
   useEffect(() => { setGiftPayWith(null); }, [walletAddress, showGiftDrawer]);
   const isOwnStream = Boolean(
     walletAddress &&
@@ -2053,7 +2054,15 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
     video.muted = !isMuted;
     setIsMuted(!isMuted);
     videoPlaybackManager.globalMuted = !isMuted;
+    rememberVisitorMute(!isMuted);
   }, [isMuted]);
+
+  // A shared live opened without an account is heard as well as seen.
+  const tapForSound = useVisitorLiveSound(
+    startSurface !== 'card' && !authLoading && !isAuthenticated && !!stream.isLive && !streamEnded && isPlaying && !roomPreview,
+    isMuted,
+    toggleMute,
+  );
 
 
   // Muting the stream mutes the tip readings with it, and cuts one already
@@ -3216,7 +3225,15 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
             {...pictureHold.bind}
           />
         )}
-        {immersive && swipeHint && (
+        {tapForSound && (
+          <div data-keep-dark className={cn('pointer-events-none absolute inset-x-0 z-[41] flex justify-center px-6', immersive ? 'top-[30%]' : 'top-4')}>
+            <span role="status" className="flex items-center gap-2 rounded-full bg-black/65 px-4 py-2 text-sm font-medium text-white backdrop-blur-md">
+              <VolumeX className="h-4 w-4 shrink-0" aria-hidden />
+              {t('live.tapForSound')}
+            </span>
+          </div>
+        )}
+        {immersive && swipeHint && !tapForSound && (
           <div data-live-swipe-hint className="pointer-events-none absolute inset-x-0 top-[40%] z-[16] flex justify-center px-6">
             <span className="rounded-full bg-black/65 px-4 py-2 text-sm font-medium text-white backdrop-blur-md">
               {t('live.swipeHint')}
@@ -3308,6 +3325,14 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
             chromeHidden && clearedChat && rotation !== 'css' && 'z-[45] right-16'
           )}
         >
+          {/* A soft shade exactly as tall as the lines, so chat reads over a
+              bright or busy picture (a shared screen) and an empty room leaves
+              the picture alone. It fades out towards the picture's right side. */}
+          <div
+            aria-hidden
+            data-live-chat-shade
+            className="pointer-events-none absolute -inset-x-3 -top-12 bottom-0 -z-10 bg-[linear-gradient(to_top,rgb(0_0_0/0.75),rgb(0_0_0/0.66)_55%,rgb(0_0_0/0.58)_86%,transparent)] [mask-image:linear-gradient(to_right,#000_70%,rgb(0_0_0/0.35))] [-webkit-mask-image:linear-gradient(to_right,#000_70%,rgb(0_0_0/0.35))]"
+          />
           <LiveViewerActionsProvider
             value={
               // Chat opened over a cleared screen sits beside the round chat and

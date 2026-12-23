@@ -16,9 +16,13 @@ import { useTranslation } from 'react-i18next';
 import { Loader2, Mic, MicOff, PhoneOff, Video, VideoOff } from 'lucide-react';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
-import { costreamUid, getCoStream, leaveSeat, type CoStreamState } from '@/lib/live/costream-api';
+import { costreamUid, leaveSeat, readCoStream, type CoStreamState } from '@/lib/live/costream-api';
 import { joinCoStreamRtc, type CoStreamRtc, type RemoteMedia } from '@/lib/live/costream-rtc';
+import { createGuestDevices, type DeviceKind, type GuestDevices } from '@/lib/live/guest-devices';
+import { createLogger } from '@/lib/logger';
 import { participantLabel } from '@/hooks/use-costream-host';
+
+const logger = createLogger('CoStreamGuest');
 
 const SEAT_POLL_MS = 3000;
 
@@ -53,10 +57,15 @@ export function CoStreamGuestRoom({ roomId, wallet, onClose }: { roomId: string;
   const [camOn, setCamOn] = useState(true);
   const [connecting, setConnecting] = useState(true);
   const selfRef = useRef<HTMLVideoElement | null>(null);
-  const mediaRef = useRef<MediaStream | null>(null);
+  const [camTrack, setCamTrack] = useState<MediaStreamTrack | null>(null);
+  const [micTrack, setMicTrack] = useState<MediaStreamTrack | null>(null);
+  const devicesRef = useRef<GuestDevices | null>(null);
   const rtcRef = useRef<CoStreamRtc | null>(null);
   const closeRef = useRef(onClose);
   closeRef.current = onClose;
+  // Read through a ref: a language pack landing must not restart the camera.
+  const tRef = useRef(t);
+  tRef.current = t;
 
   const seat = state?.seats.find((s) => s.wallet === me) ?? null;
   const hostMuted = !!seat?.muted;
@@ -83,15 +92,21 @@ export function CoStreamGuestRoom({ roomId, wallet, onClose }: { roomId: string;
   useEffect(() => {
     let cancelled = false;
     let off: (() => void) | null = null;
+    const devices = createGuestDevices(
+      (constraints) => navigator.mediaDevices.getUserMedia(constraints),
+      () => {
+        if (cancelled) return;
+        setMicOn(devices.isOn('audio'));
+        setCamOn(devices.isOn('video'));
+        setCamTrack(devices.track('video'));
+        setMicTrack(devices.track('audio'));
+      },
+    );
+    devicesRef.current = devices;
     void (async () => {
       try {
-        const media = await navigator.mediaDevices.getUserMedia({
-          video: { width: { ideal: 1280 }, height: { ideal: 720 }, facingMode: 'user' },
-          audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
-        });
-        if (cancelled) { media.getTracks().forEach((tr) => tr.stop()); return; }
-        mediaRef.current = media;
-        if (selfRef.current) selfRef.current.srcObject = media;
+        await devices.open();
+        if (cancelled) return;
         const rtc = await joinCoStreamRtc(roomId, me);
         if (cancelled) { await rtc.leave(); return; }
         rtcRef.current = rtc;
@@ -99,7 +114,7 @@ export function CoStreamGuestRoom({ roomId, wallet, onClose }: { roomId: string;
         setConnecting(false);
       } catch (error) {
         if (cancelled) return;
-        toast.error(error instanceof Error && error.message ? error.message : t('costream.couldNotJoin', { defaultValue: 'Could not join the live' }));
+        toast.error(error instanceof Error && error.message ? error.message : tRef.current('costream.couldNotJoin', { defaultValue: 'Could not join the live' }));
         closeRef.current();
       }
     })();
@@ -108,27 +123,55 @@ export function CoStreamGuestRoom({ roomId, wallet, onClose }: { roomId: string;
       off?.();
       void rtcRef.current?.leave();
       rtcRef.current = null;
-      mediaRef.current?.getTracks().forEach((tr) => tr.stop());
-      mediaRef.current = null;
+      devices.close();
+      devicesRef.current = null;
     };
-  }, [roomId, me, t]);
+  }, [roomId, me]);
+
+  // A fresh stream per camera track: phones keep the last frame of a stopped
+  // one when the new track is slipped into the same stream.
+  useEffect(() => {
+    if (selfRef.current) selfRef.current.srcObject = camTrack ? new MediaStream([camTrack]) : null;
+  }, [camTrack]);
+
+  const toggle = (kind: DeviceKind) => {
+    const devices = devicesRef.current;
+    if (!devices) return;
+    void devices.set(kind, !devices.isOn(kind)).catch((error) => {
+      logger.warn('Could not turn a device on', error);
+      if (!devicesRef.current) return;
+      toast.error(t('square.cameraBlocked'));
+    });
+  };
 
   // The seat: muted, removed, room over.
   useEffect(() => {
     let cancelled = false;
+    let checking = false;
     const check = async () => {
-      const next = await getCoStream(roomId);
+      if (checking) return;
+      checking = true;
+      let next: CoStreamState | null;
+      try {
+        next = await readCoStream(roomId);
+      } catch (error) {
+        // Not an answer, so nothing changes. The next check asks again.
+        logger.warn('Seat check failed', error);
+        return;
+      } finally {
+        checking = false;
+      }
       if (cancelled) return;
       const mine = next?.seats.find((s) => s.wallet === me);
       if (!next || next.room.status !== 'active') {
         heldSeatRef.current = null;
-        toast.message(t('costream.ended', { defaultValue: 'The live has ended' }));
+        toast.message(tRef.current('costream.ended', { defaultValue: 'The live has ended' }));
         closeRef.current();
         return;
       }
       if (!mine || mine.status !== 'accepted') {
         heldSeatRef.current = null;
-        if (mine?.status === 'removed') toast.message(t('costream.removed', { defaultValue: 'The host took you off screen' }));
+        if (mine?.status === 'removed') toast.message(tRef.current('costream.removed', { defaultValue: 'The host took you off screen' }));
         closeRef.current();
         return;
       }
@@ -137,18 +180,17 @@ export function CoStreamGuestRoom({ roomId, wallet, onClose }: { roomId: string;
     void check();
     const timer = window.setInterval(() => void check(), SEAT_POLL_MS);
     return () => { cancelled = true; window.clearInterval(timer); };
-  }, [roomId, me, t]);
+  }, [roomId, me]);
 
   // What goes to the others. A host mute stops the microphone being sent at
   // all, not just left out of the mix, so the other guests stop hearing it too.
-  const sendAudio = micOn && !hostMuted;
+  const sendAudio = hostMuted ? null : micTrack;
   useEffect(() => {
     const rtc = rtcRef.current;
-    const media = mediaRef.current;
-    if (connecting || !rtc || !media) return;
-    void rtc.publish(camOn ? media.getVideoTracks()[0] ?? null : null, sendAudio ? media.getAudioTracks()[0] ?? null : null)
-      .catch(() => toast.error(t('costream.couldNotSend', { defaultValue: 'Could not send your camera' })));
-  }, [connecting, camOn, sendAudio, t]);
+    if (connecting || !rtc) return;
+    void rtc.publish(camTrack, sendAudio)
+      .catch(() => toast.error(tRef.current('costream.couldNotSend', { defaultValue: 'Could not send your camera' })));
+  }, [connecting, camTrack, sendAudio]);
 
   const leave = async () => {
     heldSeatRef.current = null;
@@ -211,7 +253,7 @@ export function CoStreamGuestRoom({ roomId, wallet, onClose }: { roomId: string;
       <div className="flex items-center justify-center gap-3 px-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-4">
         <button
           type="button"
-          onClick={() => setMicOn((v) => !v)}
+          onClick={() => toggle('audio')}
           disabled={hostMuted}
           aria-label={micOn ? t('costream.muteMe', { defaultValue: 'Mute microphone' }) : t('costream.unmuteMe', { defaultValue: 'Unmute microphone' })}
           className="flex h-12 w-12 items-center justify-center rounded-full border border-white/20 bg-white/10 disabled:opacity-50"
@@ -220,7 +262,7 @@ export function CoStreamGuestRoom({ roomId, wallet, onClose }: { roomId: string;
         </button>
         <button
           type="button"
-          onClick={() => setCamOn((v) => !v)}
+          onClick={() => toggle('video')}
           aria-label={camOn ? t('costream.cameraOff', { defaultValue: 'Turn camera off' }) : t('costream.cameraOn', { defaultValue: 'Turn camera on' })}
           className="flex h-12 w-12 items-center justify-center rounded-full border border-white/20 bg-white/10"
         >

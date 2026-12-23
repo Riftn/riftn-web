@@ -2206,6 +2206,9 @@ export function GoLiveBroadcaster({
     // audio; disabling it would take all of that off air with the voice.
     if (!rawMicStreamRef.current) return;
     const next = !micOn;
+    // The mic is the creator's again, so a scene that had muted it must not
+    // turn it back on when it ends.
+    sceneMutedMicRef.current = false;
     setRawMicEnabled(next);
     setMicOn(next);
   };
@@ -2472,16 +2475,32 @@ export function GoLiveBroadcaster({
     }
   };
 
+  const muteForScene = () => {
+    if (!micOn || !rawMicStreamRef.current) return;
+    sceneMutedMicRef.current = true;
+    setRawMicEnabled(false);
+    setMicOn(false);
+  };
+
   const sceneDefaults = (id: SceneId) => ({
     title: t(`studioDeck.scenes.names.${id}`),
     subtitle: SCENES[id].kind === 'card' ? t(`studioDeck.scenes.subtitles.${id}`) : undefined,
   });
 
   const sceneStartedAtRef = useRef(0);
-  const showCard = async (id: SceneId, customs: Partial<Record<SceneId, SceneCustom>>) => {
+  // Only the newest card change lands: a slow picture must not put back a card
+  // that has come down since, or an older wording over a newer one.
+  const cardTurnRef = useRef(0);
+  const showCard = async (id: SceneId, customs: Partial<Record<SceneId, SceneCustom>>, edit = false) => {
+    const turn = ++cardTurnRef.current;
     const custom = customs[id];
     const image = custom?.image ? await loadImage(custom.image).catch(() => null) : null;
-    program.setCard(cardForScene(id, custom, sceneDefaults(id), image, sceneStartedAtRef.current));
+    if (turn !== cardTurnRef.current) return;
+    program.setCard(cardForScene(id, custom, sceneDefaults(id), image, sceneStartedAtRef.current), { edit });
+  };
+  const takeCardDown = () => {
+    cardTurnRef.current += 1;
+    program.setCard(null);
   };
 
   // A screen-first broadcast has no camera to return to. Keep the current
@@ -2504,7 +2523,7 @@ export function GoLiveBroadcaster({
       if (SCENES[id].layout === 'screen-bubble' && captureModeRef.current === 'screen') {
         if (!(await requestStopScreenShare())) return;
       }
-      program.setCard(null);
+      takeCardDown();
       restoreSceneMic();
       setActiveScene(null);
     } finally {
@@ -2526,11 +2545,7 @@ export function GoLiveBroadcaster({
         sceneStartedAtRef.current = Date.now();
         await showCard(id, sceneCustoms);
         if (sceneMutesMic(id, sceneCustoms[id])) {
-          if (micOn && rawMicStreamRef.current) {
-            sceneMutedMicRef.current = true;
-            setRawMicEnabled(false);
-            setMicOn(false);
-          }
+          muteForScene();
         } else {
           restoreSceneMic();
         }
@@ -2543,9 +2558,11 @@ export function GoLiveBroadcaster({
           } else if (captureModeRef.current === 'card' && bubbleRef.current) await toggleCameraBubble();
         } else if (def.layout === 'screen-bubble') {
           if (captureModeRef.current === 'camera') await startScreenShare();
-          if (captureModeRef.current !== 'camera' && !bubbleRef.current) await toggleCameraBubble();
+          // The screen picker was closed: whatever was on air stays on air.
+          if (captureModeRef.current === 'camera') return;
+          if (!bubbleRef.current) await toggleCameraBubble();
         }
-        program.setCard(null);
+        takeCardDown();
         restoreSceneMic();
       }
       setActiveScene(id);
@@ -2559,7 +2576,15 @@ export function GoLiveBroadcaster({
     setSceneCustoms(next);
     if (!saveSceneCustoms(next)) toast.error(t('studioDeck.imageTooLarge'));
     // The card on air follows the edit.
-    if (activeScene === id && SCENES[id].kind === 'card') void showCard(id, next);
+    if (activeScene !== id || SCENES[id].kind !== 'card') return;
+    if (change.muteMic === true) muteForScene();
+    else if (change.muteMic === false) restoreSceneMic();
+    // A new length counts from now. Counted from when the card went up, a
+    // shorter one could already be over and drop the card on the spot.
+    if (change.countdownMinutes !== undefined && change.countdownMinutes !== activeCountdownMinutes) {
+      sceneStartedAtRef.current = Date.now();
+    }
+    void showCard(id, next, true);
   };
 
   // A countdown card comes down by itself at zero, so the picture returns

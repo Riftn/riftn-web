@@ -15,11 +15,12 @@ import { RiftnRoles } from '@/components/app/careers/RiftnRoles';
 import { useAuth } from '@/contexts/AuthContext';
 import { getAppliedJobs, getCompany, type Job } from '@/lib/api/dehub/careers';
 import { jobFacts } from '@/lib/careers';
+import { jobPath } from '@/lib/careers-links';
 
 /** Long posts open on a tap, so a page of jobs stays a list. */
 const PREVIEW = 220;
 
-function JobItem({ job, applied, onApply }: { job: Job; applied: boolean; onApply: () => void }) {
+function JobItem({ company, job, applied, onApply }: { company: string; job: Job; applied: boolean; onApply: () => void }) {
   const { t } = useTranslation();
   const long = job.description.length > PREVIEW;
   const [open, setOpen] = useState(false);
@@ -27,7 +28,7 @@ function JobItem({ job, applied, onApply }: { job: Job; applied: boolean; onAppl
     <li className="careers-job">
       <div className="careers-job-top">
         <div className="careers-row-text">
-          <h2 className="careers-job-title">{job.title}</h2>
+          <h2 className="careers-job-title"><Link to={jobPath(company, job)}>{job.title}</Link></h2>
           <p className="careers-muted">{jobFacts(t, job)}</p>
         </div>
         <KitButton variant={applied ? 'quiet' : 'primary'} disabled={applied} onClick={onApply}>
@@ -120,7 +121,7 @@ export default function CompanyCareersPage() {
               <PageSection flush>
                 <ul className="careers-list text-white">
                   {company.jobs.map((job) => (
-                    <JobItem key={job.id} job={job} applied={applied.includes(job.id)} onApply={() => (isAuthenticated ? setApplyTo(job) : openLoginModal())} />
+                    <JobItem key={job.id} company={company.slug} job={job} applied={applied.includes(job.id)} onApply={() => (isAuthenticated ? setApplyTo(job) : openLoginModal())} />
                   ))}
                 </ul>
               </PageSection>

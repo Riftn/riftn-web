@@ -29,6 +29,13 @@ export const customNotificationKeys = {
     [...customNotificationKeys.all, 'community-unread', walletAddress?.toLowerCase() ?? null] as const,
 };
 
+/** One-tap reactions, read apart from the rows that say something. */
+const CUSTOM_LIKE_TYPES = [
+  'feature_request_like', 'feature_request_comment_like',
+  'generation_like', 'generation_comment_like',
+  'governance_like', 'governance_comment_like',
+];
+
 interface CustomNotificationRow {
   id: string;
   recipient_address: string;
@@ -99,18 +106,29 @@ export function customNotificationListOptions(walletAddress: string | null | und
       // matches no rows — the query succeeds and returns an empty list, so the
       // Features and Communities tabs looked permanently empty rather than
       // broken. The explicit recipient filter is belt-and-braces alongside it.
-      const { data, error } = await withWalletHeader(
-        supabase
+      //
+      // Likes come in bursts: dozens on one evening filled the whole page and
+      // every reply and status change dropped off the bell. They get a page of
+      // their own, so they can only push out other likes.
+      const page = (likes: boolean) => {
+        const query = supabase
           .from('custom_notifications')
           .select('*')
-          .eq('recipient_address', walletAddress!.toLowerCase())
-          .order('created_at', { ascending: false })
-          .limit(100),
-        walletAddress!,
-      );
-
-      if (error) throw error;
-      return applyMarkedAllRead(client, walletAddress, (data as CustomNotificationRow[]).map(toDeHubNotification));
+          .eq('recipient_address', walletAddress!.toLowerCase());
+        return withWalletHeader(
+          (likes ? query.in('type', CUSTOM_LIKE_TYPES) : query.not('type', 'in', `(${CUSTOM_LIKE_TYPES.join(',')})`))
+            .order('created_at', { ascending: false })
+            .limit(likes ? 50 : 100),
+          walletAddress!,
+        );
+      };
+      const answers = await Promise.all([page(false), page(true)]);
+      const failed = answers.find((answer) => answer.error);
+      if (failed) throw failed.error;
+      const data = answers
+        .flatMap((answer) => (answer.data ?? []) as CustomNotificationRow[])
+        .sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at));
+      return applyMarkedAllRead(client, walletAddress, data.map(toDeHubNotification));
     },
     enabled: isAuthenticated && !!walletAddress,
     staleTime: 2 * 60 * 1000,

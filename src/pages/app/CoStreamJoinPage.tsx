@@ -20,8 +20,8 @@ import {
   acceptInvite,
   cancelRequest,
   declineInvite,
-  getCoStream,
   requestToJoin,
+  readCoStream,
   type CoStreamState,
 } from '@/lib/live/costream-api';
 import { participantLabel } from '@/hooks/use-costream-host';
@@ -39,7 +39,16 @@ export default function CoStreamJoinPage() {
   const [busy, setBusy] = useState(false);
   const [roomOpen, setRoomOpen] = useState(false);
 
-  const load = useCallback(async () => setState(await getCoStream(id)), [id]);
+  // One failed read must not turn an open room into "ended"; only a first read
+  // that fails has nothing better to show.
+  const load = useCallback(async () => {
+    try {
+      const next = await readCoStream(id);
+      setState(next);
+    } catch {
+      setState((current) => current ?? null);
+    }
+  }, [id]);
   const seat = me ? state?.seats.find((s) => s.wallet === me) ?? null : null;
   const waiting = seat?.status === 'requested' || seat?.status === 'invited';
 

@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { BadgeCheck, Info, Video } from 'lucide-react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { PageSection } from '@/components/app/page-kit/PageKit';
+import { companyCover } from '@/lib/careers-links';
 import { buildAvatarUrl } from '@/lib/media-url';
 import type { Company } from '@/lib/api/dehub/careers';
 import './careers.css';
@@ -22,16 +23,10 @@ export function CompanyLogo({ company }: { company: Pick<Company, 'name' | 'addr
   );
 }
 
-const COVER_ART = ['16', '14', '43', '11', '05', '21', '28'] as const;
-const COVER_TINTS = ['#4a35c9', '#9a4a17', '#0e6b57', '#1f5fa8', '#8a2f5f', '#3d4a63', '#8f2230'] as const;
-
 /** Artwork behind a company, always the same one for the same company. */
 export function CompanyCover({ slug }: { slug: string }) {
-  const seed = [...slug].reduce((sum, letter) => (sum * 31 + letter.charCodeAt(0)) % 9973, 7);
-  const ours = slug === RIFTN_SLUG;
-  const art = ours ? '16' : COVER_ART[seed % COVER_ART.length];
-  const tint = ours ? '#17171b' : COVER_TINTS[Math.floor(seed / COVER_ART.length) % COVER_TINTS.length];
-  return <span className="careers-cover" style={{ backgroundImage: `url(/brand-kit/bg/bg-${art}.jpg)`, backgroundColor: tint }} aria-hidden />;
+  const { art, tint } = companyCover(slug);
+  return <span className="careers-cover" style={{ backgroundImage: `url(${art})`, backgroundColor: tint }} aria-hidden />;
 }
 
 export function VerifiedTick() {

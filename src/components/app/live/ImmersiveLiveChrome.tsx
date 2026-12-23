@@ -302,7 +302,7 @@ export function ImmersiveLiveChrome({
       <div
         aria-hidden
         className={cn(
-          'pointer-events-none absolute inset-x-0 top-0 z-10 h-32 bg-gradient-to-b from-black/70 to-transparent transition-opacity duration-300',
+          'pointer-events-none absolute inset-x-0 top-0 z-10 h-44 bg-gradient-to-b from-black/75 via-black/55 via-55% to-transparent transition-opacity duration-300',
           hidden && 'opacity-0'
         )}
       />
@@ -361,6 +361,7 @@ export function ImmersiveLiveChrome({
         <div className="ml-auto flex shrink-0 items-center gap-0.5">
           <button
             type="button"
+            data-live-sound
             onClick={onToggleMute}
             aria-label={isMuted ? t('stages.unmute', 'Unmute') : t('stages.mute', 'Mute')}
             className={CIRCLE}

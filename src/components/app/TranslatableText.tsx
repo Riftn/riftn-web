@@ -1153,6 +1153,8 @@ export function useTranslation(
   // The reader can only request article text from its explicit Translate action.
   articleScope?: string,
   preview = '',
+  /** The reader keeps this person's messages as written (lib/dm-original-hold). */
+  keepOriginal = false,
 ) {
   const { t: _copy } = _useCopy();
   const { language: userLang } = useUserLanguage();
@@ -1407,8 +1409,19 @@ export function useTranslation(
     noteSpeakerLanguage(speaker, guessedLang);
   }, [auto, speaker, guessedLang, userLang]);
 
+  // The choice covers the lines already on screen, in both directions.
   useEffect(() => {
-    if (!auto || article) return;
+    if (!keepOriginal) return;
+    generationRef.current += 1;
+    inFlightRef.current = false;
+    shownByAutoRef.current = false;
+    setIsTranslated(false);
+    setIsLoading(false);
+    return () => { autoDoneRef.current = null; };
+  }, [keepOriginal]);
+
+  useEffect(() => {
+    if (!auto || article || keepOriginal) return;
     if (!autoEnabled) return;
     if (isTooShort) return;
     // A word or two of Latin script cannot be told apart from the reader's own
@@ -1465,7 +1478,7 @@ export function useTranslation(
       autoDoneRef.current = key;
       return translateRef.current(true);
     });
-  }, [text, userLang, isTooShort, auto, autoEnabled, nearScreen, nearRef, readLanguages, guessedLang, speakerLang, article]);
+  }, [text, userLang, isTooShort, auto, autoEnabled, nearScreen, nearRef, readLanguages, guessedLang, speakerLang, article, keepOriginal]);
 
   // "Don't translate <language>" (or the settings list) took this line's
   // language: every line on screen in it goes back to the original at once.

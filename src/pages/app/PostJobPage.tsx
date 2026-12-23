@@ -21,6 +21,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useDraftState } from '@/hooks/use-draft-state';
 import { confirmCompany, editJob, getMyCareers, postJob, sendWorkEmailCode, type JobDraft, type MyJob } from '@/lib/api/dehub/careers';
 import { EMPTY_JOB, careersError } from '@/lib/careers';
+import { nextJobSlug } from '@/lib/careers-links';
 import '@/components/app/careers/careers.css';
 
 function Steps({ step }: { step: 1 | 2 | 3 }) {
@@ -100,6 +101,11 @@ export default function PostJobPage() {
   const theCompany = mine?.company;
   const firstJob = !!theCompany && mine.jobs.length === 0;
   const showForm = !!theCompany && (writing || firstJob || !!editing);
+  // An edited job keeps its link until its title changes.
+  const saved = editing && mine?.jobs.find((job) => job.id === editing.id);
+  const slug = saved?.slug && saved.title === editing.title.trim()
+    ? saved.slug
+    : nextJobSlug((editing ?? draft).title, (mine?.jobs ?? []).filter((job) => job.id !== editing?.id));
   const readyToSend = company.name.trim().length >= 2 && /^\S+@\S+\.\S+$/.test(company.email.trim());
   const submitCompany = (event: FormEvent) => { event.preventDefault(); if (readyToSend && !send.isPending) send.mutate(); };
   const submitCode = (event: FormEvent) => { event.preventDefault(); if (code.length === 6 && !confirm.isPending) confirm.mutate(); };
@@ -166,6 +172,8 @@ export default function PostJobPage() {
         {theCompany && showForm && (
           <PageSection>
             <JobForm
+              company={theCompany}
+              slug={slug}
               job={editing ?? draft}
               onChange={(job) => (editing ? setEditing({ ...editing, ...job }) : setDraft(job))}
               onSubmit={() => save.mutate()}
@@ -178,7 +186,7 @@ export default function PostJobPage() {
         )}
         {theCompany && !showForm && (
           <>
-            <MyJobs jobs={mine.jobs} onEdit={(job) => { setEditing(job); window.scrollTo({ top: 0 }); }} />
+            <MyJobs company={theCompany.slug} jobs={mine.jobs} onEdit={(job) => { setEditing(job); window.scrollTo({ top: 0 }); }} />
             <div className="careers-actions pt-3">
               <KitButton variant="quiet" onClick={() => navigate(`/careers/${theCompany.slug}`)}>{t('careers.seePage', 'See your page')}</KitButton>
               <KitButton onClick={() => setWriting(true)}>{t('careers.postAnother', 'Post another job')}</KitButton>

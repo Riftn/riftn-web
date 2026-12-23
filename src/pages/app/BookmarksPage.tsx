@@ -1,5 +1,5 @@
 import { PageSearch } from '@/components/app/navigation/ImmersiveSearch';
-import { useImmersiveDesktop } from '@/lib/feed-view-mode';
+import { useImmersiveDesktop, useListColumns } from '@/lib/feed-view-mode';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
@@ -27,6 +27,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { VideoCard } from '@/components/app/cards/VideoCard';
 import { ImageCard } from '@/components/app/cards/ImageCard';
 import { PostCard } from '@/components/app/cards/PostCard';
+import { MasonrySegment } from '@/components/app/feeds/MasonrySegment';
 import type { FeedItem } from '@/types/feed.types';
 import bookmark3dIcon from '@/assets/icons/bookmark-3d-icon.webp';
 import { useTranslation } from 'react-i18next';
@@ -65,17 +66,20 @@ function canStartTabSwipe(target: EventTarget, surface: HTMLElement) {
 }
 
 function FeedItemRenderer({ item }: { item: FeedItem }) {
-  switch (item.type) {
-    case 'video':
-      return <VideoCard video={item} />;
-    case 'image':
-      return <ImageCard post={item} />;
-    case 'post':
-      return <PostCard post={item} />;
-    default:
-      return null;
-  }
+  const card = item.type === 'video' ? <VideoCard video={item} />
+    : item.type === 'image' ? <ImageCard post={item} />
+    : item.type === 'post' ? <PostCard post={item} />
+    : null;
+  if (!card) return null;
+  return (
+    <div data-feed-item data-cinematic={item.type} className="rounded-xl border border-white/[0.12] bg-white/[0.03] p-3">
+      {card}
+    </div>
+  );
 }
+
+/** Rough card heights for the wide layout, used until each card is measured. */
+const CARD_ESTIMATE: Partial<Record<FeedItem['type'], number>> = { video: 360, image: 520, post: 200 };
 
 function BookmarksSkeleton() {
   return (
@@ -105,6 +109,7 @@ export default function BookmarksPage() {
   const { t } = useTranslation();
   const [activeTab, setActiveTab] = useState<BookmarkType>('all');
   const immersive = useImmersiveDesktop();
+  const columns = useListColumns();
   const location = useLocation();
   const navigate = useNavigate();
   const params = new URLSearchParams(location.search);
@@ -145,6 +150,13 @@ export default function BookmarksPage() {
       });
     }
   }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
+
+  // Search and the type tabs narrow what is already loaded. With nothing left to
+  // show there is no list to scroll, so keep loading until something matches.
+  const searchingMore = bookmarks.length === 0 && !!hasNextPage && !isError;
+  useEffect(() => {
+    if (searchingMore) handleLoadMore();
+  }, [searchingMore, handleLoadMore]);
 
   useEffect(() => {
     const observer = new IntersectionObserver(
@@ -292,7 +304,7 @@ export default function BookmarksPage() {
         <div data-page-bento data-kit-section className="bg-zinc-900 p-3 sm:p-4">
           <BookmarkFoldersPanel />
         </div>
-      ) : isLoading ? (
+      ) : isLoading || searchingMore ? (
         <BookmarksSkeleton />
       ) : isError ? (
         <div data-page-bento data-kit-section className="bg-zinc-900 p-8 sm:p-12 flex flex-col items-center justify-center min-h-[400px]">
@@ -316,7 +328,14 @@ export default function BookmarksPage() {
         </div>
       ) : (
         <div data-kit-flat-skip data-bookmark-library className="space-y-4">
-          {bookmarks.map((item, index) => (
+          {immersive ? (
+            <MasonrySegment
+              colCount={columns}
+              gap={18}
+              items={bookmarks.map((item) => <FeedItemRenderer key={item.id} item={item} />)}
+              estimates={bookmarks.map((item) => CARD_ESTIMATE[item.type] ?? 320)}
+            />
+          ) : bookmarks.map((item, index) => (
             // Below-fold cards skip layout/paint until scrolled near
             <div
               key={item.id}

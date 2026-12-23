@@ -10,6 +10,8 @@ import { inviteImageUrl, resolveInviteProfile } from './server/invite-share-card
 import { passStyle, backgroundId, withPass } from './src/lib/guestPass.ts';
 import { stageShareImageUrl } from './server/stage-share-card.js';
 import { entityShareImageUrl } from './server/entity-share-card.js';
+import { jobCardFacts } from './server/job-share-card.js';
+import { findJob, jobCardUrl, jobPath } from './src/lib/careers-links.ts';
 import { yearShareImageUrl } from './server/year-share-card.js';
 import { publicThreadAllowed, applyPostShareImage, applyProfileShareImage, postShareImageUrl, profileShareImageUrl } from './server/post-share-card.js';
 import { readableSlug, listingPreview, proposalSummary, requestPreview, searchCopy, searchDocument } from './server/search-copy.js';
@@ -4319,8 +4321,8 @@ export function buildCompanyCareersHtml(company) {
   const description = jobs.length
     ? `Open jobs at ${name}: ${jobs.slice(0, 5).map((j) => j.title).join(', ')}. Apply with your Riftn account and interview on Riftn video.`
     : `Careers at ${name} on Riftn. No open jobs right now.`;
-  const list = jobs.map((j) => `<h2>${escHtml(j.title)}</h2>
-<p>${escHtml([j.location, j.workplace === 'onsite' ? 'On site' : j.workplace, String(j.employment || '').replace('_', ' '), j.salary].filter(Boolean).join(', '))}</p>
+  const list = jobs.map((j) => `<h2>${j.id ? `<a href="${APP_URL}${jobPath(company.slug, j)}">${escHtml(j.title)}</a>` : escHtml(j.title)}</h2>
+<p>${escHtml([jobCardFacts(j), j.salary].filter(Boolean).join(' · '))}</p>
 <p>${escHtml(truncate(j.description, 1200))}</p>`).join('\n');
   return entityHtml({
     canonicalUrl,
@@ -4340,6 +4342,43 @@ ${list}`,
       description,
       about: { '@type': 'Organization', name, ...(company.domain ? { url: `https://${company.domain}` } : {}) },
       isPartOf: { '@type': 'WebSite', name: 'Riftn', url: APP_URL },
+    },
+  });
+}
+
+const JOB_TYPES = { full_time: 'FULL_TIME', part_time: 'PART_TIME', contract: 'CONTRACTOR', internship: 'INTERN' };
+
+/** riftn.com/careers/<company>/<job>: one job. */
+export function buildJobHtml(company, job) {
+  const canonicalUrl = `${APP_URL}${jobPath(company.slug, job)}`;
+  const name = truncate(company.name, 60);
+  const facts = [jobCardFacts(job), job.salary].filter(Boolean).join(' · ');
+  const text = escHtml(job.description).replace(/\n+/g, '<br>');
+  const place = truncate(job.location, 80);
+  return entityHtml({
+    canonicalUrl,
+    title: `${job.title} at ${name} | Riftn`,
+    description: `${facts}. ${job.description}`,
+    image: jobCardUrl(company.slug, job),
+    heading: `${job.title} at ${name}`,
+    breadcrumb: `<a href="${APP_URL}">Riftn</a> › <a href="${APP_URL}/jobs">Careers</a> › <a href="${APP_URL}/careers/${company.slug}">${escHtml(name)}</a>`,
+    bodyHtml: `<p>${escHtml(facts)}</p>
+<p>${text}</p>`,
+    jsonLd: {
+      '@context': 'https://schema.org',
+      '@type': 'JobPosting',
+      title: job.title,
+      description: text,
+      url: canonicalUrl,
+      identifier: { '@type': 'PropertyValue', name, value: job.id },
+      datePosted: job.createdAt,
+      ...(job.expiresAt ? { validThrough: job.expiresAt } : {}),
+      ...(JOB_TYPES[job.employment] ? { employmentType: JOB_TYPES[job.employment] } : {}),
+      hiringOrganization: { '@type': 'Organization', name, ...(company.domain ? { sameAs: `https://${company.domain}` } : {}) },
+      ...(job.workplace === 'remote' ? { jobLocationType: 'TELECOMMUTE' } : {}),
+      ...(place && job.workplace !== 'remote' ? { jobLocation: { '@type': 'Place', address: { '@type': 'PostalAddress', addressLocality: place } } } : {}),
+      ...(place && job.workplace === 'remote' ? { applicantLocationRequirements: { '@type': 'AdministrativeArea', name: place } } : {}),
+      directApply: true,
     },
   });
 }
@@ -6565,6 +6604,8 @@ function shouldServeSSR(pathname) {
   if (/^\/app\/files\/?$/.test(pathname)) return true;
   if (/^\/f\/[A-Za-z0-9_-]{6,32}\/?$/.test(pathname)) return true;
   if (/^\/(?:app\/)?events\/\d+/.test(pathname)) return true;
+  // A company's jobs, and one job. `careers` is a reserved ROUTE_SEGMENT.
+  if (/^\/(?:app\/)?careers\/[^/]+(?:\/[^/]+)?\/?$/.test(pathname)) return true;
   // A co-stream invite link, rendered from PostgREST below.
   if (/^\/app\/live\/join\/[0-9a-fA-F-]{36}\/?$/.test(pathname)) return true;
   // A single governance proposal, rendered from PostgREST below.
@@ -9063,6 +9104,11 @@ async function handleRequest(request, env, ctx) {
     try { id = decodeURIComponent(id); } catch { /* keep raw; the query check rejects it */ }
     return handleEntityShareImage(request, env, ctx, entityCard[1], id, supabaseLookup);
   }
+  const jobCard = pathname.match(/^\/_og\/job\/v1\/([a-z0-9-]{1,80})~([a-z0-9-]{1,80})\.png$/);
+  if (jobCard) {
+    const { handleJobShareImage } = await import('./server/job-share-image.js');
+    return handleJobShareImage(request, env, ctx, jobCard[1], jobCard[2], (slug) => careersRead(`/companies/${slug}`));
+  }
   const blogCardMatch = pathname.match(/^\/_og\/blog-card\/([a-z0-9-]+)\.jpg$/);
   if (blogCardMatch) {
     const post = (await getBlogManifest(request, env)).get(blogCardMatch[1]);
@@ -9618,6 +9664,20 @@ async function handleRequest(request, env, ctx) {
       status: 200,
       headers: company.jobs?.length ? blogHeaders : { ...blogHeaders, 'X-Robots-Tag': 'noindex, follow' },
     }));
+  }
+
+  // One job. Links it had before a rename move to the current one.
+  const jobMatch = cleanPath.match(/^\/(?:app\/)?careers\/([a-z0-9-]{1,80})\/([a-z0-9-]{1,80})$/i);
+  if (jobMatch) {
+    const slug = jobMatch[1].toLowerCase();
+    if (slug === 'riftn') return redirect301(`${APP_URL}/careers/riftn`);
+    const company = await careersRead(`/companies/${encodeURIComponent(slug)}`);
+    if (!company) return entityMiss(company);
+    const job = findJob(company.jobs ?? [], jobMatch[2]);
+    if (!job) return entityNotFound();
+    const path = jobPath(company.slug, job);
+    if (path !== cleanPath.replace(/^\/app/, '')) return redirect301(`${APP_URL}${path}`);
+    return guard(new Response(buildJobHtml(company, job), { status: 200, headers: blogHeaders }));
   }
 
   // Stores and shop items. `?listing=<id>` is the item; the bare path is the
