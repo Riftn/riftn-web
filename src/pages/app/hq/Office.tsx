@@ -11,6 +11,10 @@ import { enter, type Screen } from './scene';
 import { briefing, type Evidence } from './briefing';
 import { ago, apps, beats, covering, isOpen, landed, newest, step, tint, useLiveWork, type App, type Work } from './live';
 import { useDeskSpeech } from './useDeskSpeech';
+import { useAuth } from '@/contexts/AuthContext';
+import { useKidsModeLock } from '@/hooks/use-kids-mode';
+import { HqChat } from './HqChat';
+import { useTogether } from './useTogether';
 import './office.css';
 
 type Row = { id: string; title: string; description: string; is_private?: boolean | null };
@@ -52,6 +56,8 @@ export default function Office({lists,errors,close,draft,open,embedded}: Props) 
   useEffect(()=>{
     const root=modal.current!;
     root.showModal();
+    // Keys walk and chat from the start, so the way out must not hold them.
+    root.focus();
     const surface=host.current!;
     const unavailable=()=>fail(true);
     surface.addEventListener('webglcontextlost',unavailable,true);
@@ -71,6 +77,10 @@ export default function Office({lists,errors,close,draft,open,embedded}: Props) 
     return ()=>clearInterval(timer);
   },[client]);
   useEffect(()=>game.current?.pause(desk>=0||failed,desk),[desk,failed]);
+  const {walletAddress,isAuthenticated,openLoginModal}=useAuth(), kids=useKidsModeLock();
+  const alone=failed||kids;
+  const together=useTogether({game,on:!alone,embedded,account:isAuthenticated?walletAddress??'':''});
+  const celebrate=()=>{game.current?.cheer();together.emote('dance');};
   const names=[t('hq.requests','Requests'),t('hq.queue','Queued'),t('hq.done','Shipped'),t('hq.live','Live now'),t('hq.summary','Overview')];
   const waiting=t('hq.loading','Loading…'), unavailable=t('hq.unavailable','Unavailable');
   const items=lists.map(list=>list?.filter(row=>!row.is_private).slice(0,16));
@@ -211,7 +221,7 @@ export default function Office({lists,errors,close,draft,open,embedded}: Props) 
       </div>
     </>;
   };
-  return createPortal(<dialog ref={modal} className="night-hq" aria-label="Riftn HQ"
+  return createPortal(<dialog ref={modal} className="night-hq" tabIndex={-1} aria-label="Riftn HQ"
     onCancel={e=>{e.preventDefault();if(desk>=0)select(-1);else close();}}>
     <div className="hq-world" ref={host}/>
     <p className="sr-only" role="status">{news}</p>
@@ -267,9 +277,13 @@ export default function Office({lists,errors,close,draft,open,embedded}: Props) 
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true">
             <path d="M3 10v4m4-8v12m5-15v18m5-14v10m4-7v4"/>
           </svg>{t('hq.talk','Talk to')} {desks[near].name} <kbd>E</kbd></button>}
-          <button className="hq-cheer" onClick={()=>game.current?.cheer()}>{t('hq.celebrate','Celebrate')} <kbd>C</kbd></button></div>
+          <button className="hq-cheer" onClick={celebrate}>{t('hq.celebrate','Celebrate')} <kbd>C</kbd></button></div>
       </footer>}
     </>}
+    {!alone && <HqChat together={together} hidden={desk>=0 || section>=0} voice={!embedded} signIn={()=>{
+      if(embedded){(window as Window & {ReactNativeWebView?:{postMessage:(message:string)=>void}}).ReactNativeWebView?.postMessage('hq:signin');return;}
+      close();openLoginModal({path:'/build?hq=1'});
+    }}/>}
     {person && <section>
       <div className="hq-line"><strong>{person.name} · {person.role}</strong><button onClick={()=>select(-1)}>{t('hq.back','Back')}</button></div>
       <nav>{desks.map((d,i)=><button key={d.name} aria-pressed={desk===i} onClick={()=>{

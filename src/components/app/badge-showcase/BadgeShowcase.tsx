@@ -41,6 +41,7 @@ import { badgeMotion, shortDhb } from '@/lib/badge-motion';
 import { fetchVoiceClonePrice } from '@/lib/stage-voice-clone';
 import { cn } from '@/lib/utils';
 import { useQuery } from '@tanstack/react-query';
+import { isAssistantHandle } from '@/lib/profile-path';
 import { fetchBadgeSource } from '@/lib/api/dehub/badges';
 import { buildAvatarUrl } from '@/lib/media-url';
 import { teamUpLink } from '@/lib/team-up-link';
@@ -184,7 +185,7 @@ export default function BadgeShowcase({ tier, promotedFrom, anchor, holder, onCl
           scale={scale}
           owned={owned}
           promotedTo={intro ? originIndex : null}
-          source={holder && promotedFrom === undefined && api.index === originIndex ? <BadgeSourceLine holder={holder} api={api} /> : null}
+          source={holder && !isAssistantHandle(holder) && promotedFrom === undefined && api.index === originIndex ? <BadgeSourceLine holder={holder} api={api} /> : null}
         />
       )}
     </ShowcaseShell>

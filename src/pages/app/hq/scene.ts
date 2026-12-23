@@ -10,6 +10,7 @@ import { fitOut } from './atrium';
 import { airBanner } from './banner';
 import { airy, at, confetti, crisp, ease, surface, wrap } from './kit';
 import { dances, person, type Move } from './people';
+import { visitors, type Spot } from './visitors';
 import { glass, workWall, type Section } from './wall';
 import skyline from './night.webp';
 
@@ -41,7 +42,8 @@ export function enter(host: HTMLElement, {proximity,inspect,...report}: Report) 
   const scene = new T.Scene();
   const camera = new T.PerspectiveCamera(60,1,.04,86);
   camera.rotation.order='YXZ';
-  camera.position.set(0,1.56,7.45);
+  // Everyone comes in by the same door, a step apart.
+  camera.position.set((Math.random()-.5)*1.6,1.56,7.3+Math.random());
   camera.rotation.set(-.064,0,0);
   scene.background=new T.Color(0x05101a);
   const composer=new EffectComposer(renderer,new T.WebGLRenderTarget(4,4,{type:T.HalfFloatType,samples:compact?2:4}));
@@ -101,7 +103,7 @@ export function enter(host: HTMLElement, {proximity,inspect,...report}: Report) 
   });
   const {gloss,orbit,behind}=fitOut(scene,sky,compact);
   const wall=workWall(scene,behind,compact);
-  const paper=confetti(scene), banner=airBanner(scene);
+  const paper=confetti(scene), banner=airBanner(scene), others=visitors(scene,compact);
   const people=desks.map(({x,z},i)=>{
     const s=Math.sign(x), actor=person({...looks[i],shoe:'#e8eefb',glow:x<0?'#c096ff':'#83efff'},i*1.7);
     const post=at(x-s*.56,0,z-.609);
@@ -346,17 +348,25 @@ export function enter(host: HTMLElement, {proximity,inspect,...report}: Report) 
       const far=T.MathUtils.smoothstep(headline.position.distanceTo(p),4.5,5.3);
       headline.material.opacity=far;headline.visible=far>.01;
     });
-    paper.step(dt);banner.step(dt,clock,camera,near);
+    others.step(dt,camera);paper.step(dt);banner.step(dt,clock,camera,near);
     // Phones refresh shadows every other picture.
     odd=!odd;renderer.shadowMap.autoUpdate=!compact||odd;
     wall.render(renderer,camera);
     gloss.next();composer.render(dt);
+    renderer.autoClear=false;renderer.render(others.signs,camera);renderer.autoClear=true;
   }
   renderer.setAnimationLoop(frame);
   return {
     analog,cheer,
     /** Something went live: a banner in the air, and everyone dances. */
-    announce(text:string){banner.say(text);cheer();},
+    announce(text:string){banner.say(text);cheer();others.dance(14);},
+    /** The other people in here. */
+    others,
+    party(id:string,kind:string){const spot=others.emote(id,kind);if(spot && kind==='dance')paper.throwAt(at(spot.x,1.9,spot.z),60,2.4);},
+    where():Spot{
+      const {x,z}=camera.position;
+      return [x,z,camera.rotation.y+Math.PI,Number(velocity.lengthSq()>.02||path.length>0),1];
+    },
     wall:toWall,leaveWall,
     slide(amount:number){wall.nudge(amount);report.wall(wall.section());},
     pause(value:boolean,index=-1){
@@ -412,7 +422,7 @@ export function enter(host: HTMLElement, {proximity,inspect,...report}: Report) 
     },
     dispose(){
       renderer.setAnimationLoop(null);controls.abort();observer.disconnect();
-      gloss.layer.getRenderTarget().dispose();wall.dispose();
+      gloss.layer.getRenderTarget().dispose();wall.dispose();others.dispose();
       const resources=new Set<{dispose():void}>([sky,env.map]);
       scene.traverse(o=>{
         if(o instanceof T.InstancedMesh||o instanceof T.SpotLight)resources.add(o);

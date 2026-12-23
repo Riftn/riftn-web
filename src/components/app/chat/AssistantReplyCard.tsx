@@ -20,7 +20,8 @@ import Sparkles from "@/components/ui/cut-icons/assistant";
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { renderTextWithLinks, useTranslation as useTextTranslation } from '../TranslatableText';
 import { Link } from 'react-router-dom';
-import { ASSISTANT_AVATAR as assistantAvatar } from '@/lib/assistant';
+import { ASSISTANT_AVATAR as assistantAvatar, ASSISTANT_USERNAME } from '@/lib/assistant';
+import { BadgeIcon } from '@/components/app/BadgeIcon';
 import { ASSISTANT_PROFILE_PATH } from '@/lib/profile-path';
 
 interface AssistantReplyCardProps {
@@ -89,7 +90,10 @@ export function AssistantReplyCard({ rowId, content, timestamp, replyToName, onR
         )}
 
         <div className="flex items-baseline gap-2">
-          <Link to={ASSISTANT_PROFILE_PATH} className="font-semibold text-white text-sm truncate hover:underline">{_copy("copy.a39a7ffad4a3", { defaultValue: "assistant" })}</Link>
+          <span className="inline-flex min-w-0 items-baseline gap-1 text-sm">
+            <Link to={ASSISTANT_PROFILE_PATH} className="font-semibold text-white truncate hover:underline">{_copy("copy.a39a7ffad4a3", { defaultValue: "assistant" })}</Link>
+            <BadgeIcon username={ASSISTANT_USERNAME} className="w-[1em] h-[1em]" />
+          </span>
           <span className="text-[10px] uppercase tracking-wide px-1.5 py-px rounded bg-primary/20 text-primary border border-primary/30">
             {_copy("copy.11fb682be0a0", { defaultValue: "AI" })}
           </span>

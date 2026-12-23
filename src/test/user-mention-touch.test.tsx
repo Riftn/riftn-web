@@ -31,6 +31,7 @@ vi.mock('@/components/app/AppState', () => ({ AppState: () => null }));
 vi.mock('@/lib/media-url', () => ({ buildAvatarUrl: () => null, storageImage: (u: string) => u }));
 vi.mock('@/lib/assistant', () => ({
   ASSISTANT_AVATAR: '',
+  ASSISTANT_USERNAME: 'assistant',
   isAssistantAddress: () => false,
 }));
 

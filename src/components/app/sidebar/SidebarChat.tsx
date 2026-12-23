@@ -55,7 +55,7 @@ import { CommunityMuteNotice, isCommunityMuted } from '../chat/CommunityMuteNoti
 import { useBuyAlerts, type BuyAlertMessage } from '@/hooks/use-buy-alerts';
 import { BuyAlertCard } from '../chat/BuyAlertCard';
 import { useBuyBotHidden } from '@/hooks/use-buy-bot-hidden';
-import { ASSISTANT_AVATAR as assistantAvatar, isAssistantAddress } from '@/lib/assistant';
+import { ASSISTANT_AVATAR as assistantAvatar, ASSISTANT_USERNAME, isAssistantAddress } from '@/lib/assistant';
 import { useAssistantReplies, useAssistantReplyEngine, type AssistantReply } from '@/hooks/use-assistant-replies';
 import Sparkles from "@/components/ui/cut-icons/assistant";
 
@@ -606,7 +606,10 @@ export function SidebarChat({ isActive }: SidebarChatProps) {
                           </div>
                         )}
                         <span className="inline-flex items-baseline gap-1.5">
-                          <button type="button" onClick={() => navigate(ASSISTANT_PROFILE_PATH)} className="text-xs font-semibold text-white hover:underline">{_copy("copy.a39a7ffad4a3", { defaultValue: "assistant" })}</button>
+                          <span className="inline-flex items-baseline gap-1 text-xs">
+                            <button type="button" onClick={() => navigate(ASSISTANT_PROFILE_PATH)} className="font-semibold text-white hover:underline">{_copy("copy.a39a7ffad4a3", { defaultValue: "assistant" })}</button>
+                            <BadgeIcon username={ASSISTANT_USERNAME} className="w-[1em] h-[1em]" />
+                          </span>
                           <span className="text-[8px] uppercase tracking-wide px-1 py-px rounded bg-primary/20 text-primary border border-primary/30">
                             AI
                           </span>
