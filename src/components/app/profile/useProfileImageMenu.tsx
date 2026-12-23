@@ -229,7 +229,7 @@ export function useProfileImageMenu({ kind, canEdit, imageUrl, hasImage, onFile,
       )}
       {canEdit && bannerFile && (
         <BannerCropDialog file={bannerFile} onCancel={() => setBannerFile(null)}
-          onApply={async cropped => { await onFile(cropped); setBannerFile(null); }} />
+          onApply={async cropped => { setBannerFile(null); await onFile(await prepareProfileImage(cropped, kind)); }} />
       )}
       {enabled && (
         <MessageMenu

@@ -49,6 +49,8 @@ interface Props {
   photos: StudioPhoto[];
   startIndex: number;
   startTab?: StudioTab;
+  /** Keeps every crop at this width / height (a profile banner); the shape chips go. */
+  lockRatio?: number;
   zIndex?: number;
   onClose: () => void;
   onDone: (results: StudioResult[]) => void;
@@ -163,7 +165,7 @@ function Slider({ value, min, max, onChange, label }: { value: number; min: numb
   );
 }
 
-export function PhotoStudio({ photos, startIndex, startTab = 'looks', zIndex, onClose, onDone, descriptions, onDescriptions }: Props) {
+export function PhotoStudio({ photos, startIndex, startTab = 'looks', lockRatio, zIndex, onClose, onDone, descriptions, onDescriptions }: Props) {
   const [alts, setAlts] = useState<string[]>(() => photos.map((_, i) => descriptions?.[i] ?? ''));
   const { t: _copy } = _useCopy();
   const [index, setIndex] = useState(startIndex);
@@ -261,7 +263,7 @@ export function PhotoStudio({ photos, startIndex, startTab = 'looks', zIndex, on
 
   // ── crop ──
   const ratioValue = (id: CropRatioId, tz = turned): number | null =>
-    id === 'original' ? tz.w / tz.h : RATIOS.find((r) => r.id === id)?.value ?? null;
+    lockRatio ?? (id === 'original' ? tz.w / tz.h : RATIOS.find((r) => r.id === id)?.value ?? null);
 
   const fitRect = (ratio: number | null, tz = turned) => {
     if (!ratio) return { x: 0, y: 0, w: 1, h: 1 };
@@ -274,6 +276,13 @@ export function PhotoStudio({ photos, startIndex, startTab = 'looks', zIndex, on
     return { x: (1 - w) / 2, y: (1 - h) / 2, w, h };
   };
 
+  // A held shape starts on the biggest crop that fits, once the picture is known.
+  useEffect(() => {
+    if (!pic || !lockRatio || photos[index].edits) return;
+    setEdits((e) => ({ ...e, crop: { ...e.crop, rect: fitRect(lockRatio, turnedSize(pic.full.naturalWidth, pic.full.naturalHeight, e.crop.quarter)) } }));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pic, lockRatio]);
+
   const pickRatio = (id: CropRatioId) =>
     setEdits((e) => ({ ...e, crop: { ...e.crop, ratio: id, rect: id === 'free' ? e.crop.rect : fitRect(ratioValue(id)) } }));
 
@@ -281,7 +290,7 @@ export function PhotoStudio({ photos, startIndex, startTab = 'looks', zIndex, on
     setEdits((e) => {
       const quarter = (e.crop.quarter + 1) % 4;
       const tz = turnedSize(W, H, quarter);
-      const r = e.crop.ratio === 'free' ? null : ratioValue(e.crop.ratio, tz);
+      const r = e.crop.ratio === 'free' && !lockRatio ? null : ratioValue(e.crop.ratio, tz);
       return { ...e, crop: { ...e.crop, quarter, rect: fitRect(r, tz) } };
     });
 
@@ -294,7 +303,7 @@ export function PhotoStudio({ photos, startIndex, startTab = 'looks', zIndex, on
     const r0 = { ...edits.crop.rect };
     const crop = edits.crop;
     const tz = turned;
-    const ratio = crop.ratio === 'free' ? null : ratioValue(crop.ratio);
+    const ratio = crop.ratio === 'free' && !lockRatio ? null : ratioValue(crop.ratio);
     const move = (e: PointerEvent) => {
       const dx = (e.clientX - x0) / box.w;
       const dy = (e.clientY - y0) / box.h;
@@ -714,7 +723,7 @@ export function PhotoStudio({ photos, startIndex, startTab = 'looks', zIndex, on
             </div>
             <div className="flex items-center gap-2">
               <div className="flex min-w-0 flex-1 gap-1.5 overflow-x-auto scrollbar-hide">
-                {RATIOS.map((r) => (
+                {(lockRatio ? [] : RATIOS).map((r) => (
                   <Chip
                     key={r.id}
                     on={edits.crop.ratio === r.id}
