@@ -15,6 +15,10 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useKidsModeLock } from '@/hooks/use-kids-mode';
 import { HqChat } from './HqChat';
 import { useTogether } from './useTogether';
+import { useSound } from './sound';
+import { useTeam } from './useTeam';
+import Volume from '@/components/ui/cut-icons/volume';
+import VolumeX from '@/components/ui/cut-icons/mute';
 import './office.css';
 
 type Row = { id: string; title: string; description: string; is_private?: boolean | null };
@@ -61,7 +65,7 @@ export default function Office({lists,errors,close,draft,open,embedded}: Props) 
     const surface=host.current!;
     const unavailable=()=>fail(true);
     surface.addEventListener('webglcontextlost',unavailable,true);
-    try { game.current=enter(surface,{proximity:setNear,inspect,wall:setSection,pick:setPicked}); } catch { fail(true); }
+    try { game.current=enter(surface,{proximity:setNear,inspect,wall:setSection,pick:setPicked,cheer:()=>party.current()}); } catch { fail(true); }
     return ()=>{
       surface.removeEventListener('webglcontextlost',unavailable,true);
       game.current?.dispose();game.current=null;root.close();
@@ -80,7 +84,12 @@ export default function Office({lists,errors,close,draft,open,embedded}: Props) 
   const {walletAddress,isAuthenticated,openLoginModal}=useAuth(), kids=useKidsModeLock();
   const alone=failed||kids;
   const together=useTogether({game,on:!alone,embedded,account:isAuthenticated?walletAddress??'':''});
-  const celebrate=()=>{game.current?.cheer();together.emote('dance');};
+  const sound=useSound(), busyDesks=useRef<boolean[]>([]);
+  const team=useTeam({game,sound,near:section<0?near:-1,desk,busy:busyDesks.current});
+  const cheering=(channels:string[])=>{void sound.play('/sounds/hq/high-voltage.mp3');void team.cheer(channels);};
+  const celebrate=()=>{game.current?.cheer();together.emote('dance');cheering([]);};
+  const party=useRef(celebrate);party.current=celebrate;
+  const launch=useRef(cheering);launch.current=cheering;
   const names=[t('hq.requests','Requests'),t('hq.queue','Queued'),t('hq.done','Shipped'),t('hq.live','Live now'),t('hq.summary','Overview')];
   const waiting=t('hq.loading','Loading…'), unavailable=t('hq.unavailable','Unavailable');
   const items=lists.map(list=>list?.filter(row=>!row.is_private).slice(0,16));
@@ -114,10 +123,10 @@ export default function Office({lists,errors,close,draft,open,embedded}: Props) 
   const seen=useRef<Set<string> | null>(null);
   useEffect(()=>{
     if(!live.data)return;
-    const first=!seen.current, news=landed(live.data,seen.current ??= new Set(),first).map(channel=>
+    const first=!seen.current, channels=landed(live.data,seen.current ??= new Set(),first), news=channels.map(channel=>
       channel==='site'?t('hq.siteLive','New site version live'):t('hq.phonesLive','New app update live on all phones'));
     for(const line of news)game.current?.announce(line);
-    if(news.length)setNews(news.join('. '));
+    if(news.length){setNews(news.join('. '));launch.current(channels);}
   },[live.data,t]);
   const progress=t('hq.inProgress','In progress'), today=t('hq.today','Done in 24 hours');
   const code=work.length?work.map(item=>appNames[item.app]+' · '+steps[step(item)]+' · '+label(item)):[idle];
@@ -137,6 +146,7 @@ export default function Office({lists,errors,close,draft,open,embedded}: Props) 
       })):[{text:idle}],
     };
   });
+  busyDesks.current=screens.map(({busy})=>busy);
   const signature=JSON.stringify(screens);
   useEffect(()=>{game.current?.update(JSON.parse(signature));},[signature]);
   // The back wall: everything still on its way out, up to fifty per app.
@@ -166,7 +176,7 @@ export default function Office({lists,errors,close,draft,open,embedded}: Props) 
     if (requestId) {
       const bridge = (window as Window & { ReactNativeWebView?: {postMessage:(s:string)=>void} }).ReactNativeWebView;
       bridge?.postMessage(JSON.stringify({type:'hq:reply',requestId,desk:person.name,text:text.slice(0,420)}));
-    } else speech.speak(text);
+    } else void team.tell(desk,'report').then(finished=>{ if(finished && sound.on)speech.speak(text); });
     requestAnimationFrame(()=>answerRef.current?.scrollIntoView({block:'nearest'}));
   };
   useEffect(()=>{
@@ -225,7 +235,9 @@ export default function Office({lists,errors,close,draft,open,embedded}: Props) 
     onCancel={e=>{e.preventDefault();if(desk>=0)select(-1);else close();}}>
     <div className="hq-world" ref={host}/>
     <p className="sr-only" role="status">{news}</p>
-    <header><strong><i aria-hidden="true"/>Riftn HQ</strong><button onClick={close}>{t('hq.leave','Exit HQ')} ×</button></header>
+    <header><strong><i aria-hidden="true"/>Riftn HQ</strong><div><button className="hq-sound" data-off={!sound.on || undefined} aria-label={sound.on?t('hq.soundOff','Turn sound off'):t('hq.soundOn','Turn sound on')} onClick={sound.toggle}>
+      {sound.on?<Volume aria-hidden="true"/>:<VolumeX aria-hidden="true"/>}</button>
+      <button onClick={close}>{t('hq.leave','Exit HQ')} ×</button></div></header>
     {desk<0 && <>
       <nav aria-label={t('hq.travel','Visit a desk')}>{desks.map((d,i)=>
         <button key={d.name} aria-pressed={section<0 && near===i} onClick={()=>visit(i)}><span aria-hidden="true">0{i+1}</span>{d.name}</button>)}
@@ -318,7 +330,7 @@ export default function Office({lists,errors,close,draft,open,embedded}: Props) 
         <>
           <textarea value={prompt} onChange={e=>write(e.target.value)} maxLength={1500} placeholder={t('hq.prompt','Describe a change for the team…')}/>
           {full && <small role="alert">{t('hq.full','Build is busy or the combined draft is too long. Shorten your message or try again.')}</small>}
-          <div className="hq-line"><HoldToTalkButton beforeStart={()=>{speech.stop();return false;}} disabled={prompt.length>=1500}
+          <div className="hq-line"><HoldToTalkButton beforeStart={()=>{speech.stop();sound.hush();return false;}} disabled={prompt.length>=1500}
             onText={text=>write(prev=>(prev+' '+text).trim().slice(0,1500))}/>
             <button className="hq-ask" onClick={()=>ask(prompt)}>{t('notifications.catchUp.ask')}</button>
             <button disabled={!prompt.trim()} onClick={()=>setFull(!draft(person.name+' · '+prompt.trim()))}>{t('hq.review','Review in Build')} →</button></div>

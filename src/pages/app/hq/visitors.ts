@@ -22,10 +22,24 @@ function label(width: number, height: number) {
   return { ctx, map, sprite, ratio: height / width };
 }
 
+/** Puts words into a speech bubble. */
+function write(bubble: ReturnType<typeof label>, text: string) {
+  const { ctx: g, map, sprite } = bubble;
+  g.clearRect(0, 0, 720, 260);
+  g.font = '600 44px Manrope,system-ui'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  const lines = wrap(g, text, 620, 4), tall = lines.length * 54 + 34, wide = Math.max(...lines.map(line => g.measureText(line).width)) + 64, top = 246 - tall;
+  g.fillStyle = '#f4f9ff'; g.beginPath(); g.roundRect(360 - wide / 2, top, wide, tall, 30); g.fill();
+  g.beginPath(); g.moveTo(344, 244); g.lineTo(376, 244); g.lineTo(360, 260); g.fill();
+  g.fillStyle = '#0a1530'; lines.forEach((line, i) => g.fillText(line, 360, top + 46 + i * 54));
+  map.needsUpdate = true; sprite.visible = true;
+}
+
 /** The other people in HQ: a robot each, with their name over it and what they say. */
 export function visitors(scene: T.Scene, compact: boolean) {
   const signs = new T.Scene();
   const here = new Map<string, ReturnType<typeof arrive>>();
+  /** The team's own speech, one bubble each. */
+  const team = new Map<number, { bubble: ReturnType<typeof label>; spot: T.Vector3; spoke: number }>();
 
   function arrive({ id, name, pose }: Visitor) {
     const seed = number(id), look = outfit(seed);
@@ -68,14 +82,13 @@ export function visitors(scene: T.Scene, compact: boolean) {
     say(id: string, text: string) {
       const visitor = here.get(id);
       if (!visitor) return;
-      const { ctx: g, map, sprite } = visitor.bubble;
-      g.clearRect(0, 0, 720, 260);
-      g.font = '600 44px Manrope,system-ui'; g.textAlign = 'center'; g.textBaseline = 'middle';
-      const lines = wrap(g, text, 620, 4), tall = lines.length * 54 + 34, wide = Math.max(...lines.map(line => g.measureText(line).width)) + 64, top = 246 - tall;
-      g.fillStyle = '#f4f9ff'; g.beginPath(); g.roundRect(360 - wide / 2, top, wide, tall, 30); g.fill();
-      g.beginPath(); g.moveTo(344, 244); g.lineTo(376, 244); g.lineTo(360, 260); g.fill();
-      g.fillStyle = '#0a1530'; lines.forEach((line, i) => g.fillText(line, 360, top + 46 + i * 54));
-      map.needsUpdate = true; sprite.visible = true; visitor.spoke = 7;
+write(visitor.bubble, text); visitor.spoke = 7;
+    },
+    /** One of the team says something, from wherever they are now. */
+    words(who: number, spot: T.Vector3, text: string, seconds: number) {
+      let voice = team.get(who);
+      if (!voice) { voice = { bubble: label(720, 260), spot, spoke: 0 }; signs.add(voice.bubble.sprite); team.set(who, voice); }
+      write(voice.bubble, text); voice.spoke = seconds;
     },
     emote(id: string, kind: string) {
       const visitor = here.get(id);
@@ -110,7 +123,18 @@ export function visitors(scene: T.Scene, compact: boolean) {
         bubble.sprite.visible = root.visible && shown > 0; bubble.sprite.material.opacity = shown;
         bubble.sprite.position.set(spot.x, 1.95 + size * tag.ratio, spot.z); bubble.sprite.scale.set(size * 1.7, size * 1.7 * bubble.ratio, 1);
       }
+      for (const voice of team.values()) {
+        const { bubble: { sprite, ratio }, spot } = voice, size = Math.max(0.8, Math.hypot(you.x - spot.x, you.z - spot.z) * (camera.aspect < 1 ? 0.31 : 0.36));
+        voice.spoke = Math.max(0, voice.spoke - dt);
+        const shown = Math.min(1, voice.spoke * 3);
+        sprite.visible = shown > 0; sprite.material.opacity = shown;
+        sprite.position.set(spot.x, 1.9, spot.z); sprite.scale.set(size, size * ratio, 1);
+      }
     },
-    dispose() { for (const id of [...here.keys()]) leave(id); },
+    dispose() {
+      for (const { bubble: { sprite, map } } of team.values()) { sprite.removeFromParent(); map.dispose(); sprite.material.dispose(); }
+      team.clear();
+      for (const id of [...here.keys()]) leave(id);
+    },
   };
 }
