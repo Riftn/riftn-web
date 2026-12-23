@@ -1,0 +1,200 @@
+import * as T from 'three';
+import { buildAvatarUrl } from '@/lib/media-url';
+import { airy, at, ease, lit, surface, wrap } from './kit';
+
+/** Where someone stands: across, along, which way they face, and whether they are on the move. */
+export type Spot = [x: number, z: number, heading: number, moving: number, walking: number];
+export type Visitor = { id: string; name: string; avatar?: string | null; pose: Spot };
+
+const number = (id: string) => [...id].reduce((sum, letter) => (sum * 31 + letter.charCodeAt(0)) % 100003, 7);
+
+/** How high a picture floats, and how big it is. */
+const HEIGHT = 1.42, RADIUS = 0.19;
+/** A raised hand, drawn on a 24 by 24 grid. */
+const HAND = 'M18 11V6a2 2 0 0 0-4 0M14 10V4a2 2 0 0 0-4 0v2M10 10.5V6a2 2 0 0 0-4 0v8M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15';
+
+/** Someone's profile picture, round. Until it loads, or without one: their first letter, or a plain figure for a guest. */
+function portrait(name: string, avatar: string | null | undefined, hue: number) {
+  const { ctx: g, map } = surface(256, 256);
+  const back = g.createLinearGradient(0, 0, 256, 256);
+  back.addColorStop(0, `hsl(${hue}, 58%, 56%)`); back.addColorStop(1, `hsl(${hue + 40}, 62%, 30%)`);
+  g.fillStyle = back; g.fillRect(0, 0, 256, 256);
+  g.fillStyle = '#ffffffeb';
+  if (name.startsWith('@')) {
+    g.font = '700 132px Manrope,system-ui'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText((Array.from(name)[1] ?? '').toUpperCase(), 128, 138);
+  } else {
+    g.beginPath(); g.arc(128, 104, 44, 0, 7); g.fill();
+    g.beginPath(); g.ellipse(128, 236, 82, 74, 0, 0, 7); g.fill();
+  }
+  const url = avatar && buildAvatarUrl(/0x[0-9a-f]{40}/i.exec(avatar)?.[0] ?? '', avatar, 256);
+  if (url) {
+    const picture = new Image();
+    picture.crossOrigin = 'anonymous';
+    picture.onload = () => {
+      const { width, height } = picture, side = Math.min(width, height);
+      g.fillStyle = '#0b1424'; g.fillRect(0, 0, 256, 256);
+      g.drawImage(picture, (width - side) / 2, (height - side) / 2, side, side, 0, 0, 256, 256);
+      map.needsUpdate = true;
+    };
+    picture.src = url;
+  }
+  return map;
+}
+
+/** The hand that comes up beside a picture when its owner waves. */
+function palm() {
+  const { ctx: g, map } = surface(128, 128), hand = new Path2D(HAND);
+  g.translate(10, 8); g.scale(4.5, 4.5);
+  g.fillStyle = '#12283a'; g.fill(hand);
+  g.strokeStyle = '#eaf8ff'; g.lineWidth = 1.9; g.lineCap = g.lineJoin = 'round'; g.stroke(hand);
+  return map;
+}
+
+/** A soft round light. */
+function glowing() {
+  const { ctx: g, map } = surface(64, 64), light = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+  light.addColorStop(0, '#fff'); light.addColorStop(1, '#fff0');
+  g.fillStyle = light; g.fillRect(0, 0, 64, 64);
+  return map;
+}
+
+/** A flat label that always faces you. */
+function label(width: number, height: number) {
+  const { ctx, map } = surface(width, height);
+  const sprite = new T.Sprite(new T.SpriteMaterial({ map, transparent: true, depthTest: false, depthWrite: false, toneMapped: false }));
+  sprite.center.set(0.5, 0);
+  return { ctx, map, sprite, ratio: height / width };
+}
+
+/** Puts words into a speech bubble. */
+function write(bubble: ReturnType<typeof label>, text: string) {
+  const { ctx: g, map, sprite } = bubble;
+  g.clearRect(0, 0, 720, 260);
+  g.font = '600 44px Manrope,system-ui'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  const lines = wrap(g, text, 620, 4), tall = lines.length * 54 + 34, wide = Math.max(...lines.map(line => g.measureText(line).width)) + 64, top = 246 - tall;
+  g.fillStyle = '#f4f9ff'; g.beginPath(); g.roundRect(360 - wide / 2, top, wide, tall, 30); g.fill();
+  g.beginPath(); g.moveTo(344, 244); g.lineTo(376, 244); g.lineTo(360, 260); g.fill();
+  g.fillStyle = '#0a1530'; lines.forEach((line, i) => g.fillText(line, 360, top + 46 + i * 54));
+  map.needsUpdate = true; sprite.visible = true;
+}
+
+/** The other people in HQ: their picture floating where they stand, with their name over it and what they say. */
+export function visitors(scene: T.Scene) {
+  const disc = new T.CircleGeometry(RADIUS, 48), ring = new T.TorusGeometry(RADIUS + 0.012, 0.011, 10, 64), flat = new T.PlaneGeometry(0.2, 0.2).translate(0, 0.1, 0);
+  const raised = palm(), light = glowing();
+  const signs = new T.Scene();
+  const here = new Map<string, ReturnType<typeof arrive>>();
+  /** The team's own speech, one bubble each. */
+  const team = new Map<number, { bubble: ReturnType<typeof label>; spot: T.Vector3; spoke: number }>();
+
+  function arrive({ id, name, avatar, pose }: Visitor) {
+    // Everyone gets a colour of their own, the same one on every screen.
+    const seed = number(id), hue = Math.round((seed * 137.508) % 360), glow = `hsl(${hue}, 100%, 82%)`;
+    const root = new T.Group(), body = new T.Group();
+    const face = new T.Mesh(disc, new T.MeshBasicMaterial({ map: portrait(name, avatar, hue) }));
+    const rim = airy(new T.Mesh(ring, lit(`hsl(${hue}, 100%, 72%)`, 1.5))) as T.Mesh;
+    // A little light on the floor shows where they really stand.
+    const pool = airy(new T.Mesh(disc, new T.MeshBasicMaterial({ map: light, color: glow, transparent: true, opacity: 0.5, depthWrite: false, blending: T.AdditiveBlending }))) as T.Mesh;
+    const hand = airy(new T.Mesh(flat, new T.MeshBasicMaterial({ map: raised, transparent: true, depthWrite: false }))) as T.Mesh;
+    pool.rotation.x = -Math.PI / 2; pool.position.y = 0.022; pool.scale.setScalar(1.7);
+    hand.position.set(RADIUS + 0.1, -0.09, 0.02); hand.visible = false;
+    body.add(face, rim, hand); root.add(body, pool);
+    root.position.set(pose[0], 0, pose[1]);
+    const tag = label(512, 96), bubble = label(720, 260);
+    const g = tag.ctx;
+    g.font = '700 46px Manrope,system-ui';
+    const [text] = wrap(g, name, 420, 1), room = g.measureText(text).width + 56;
+    g.fillStyle = '#071226d9'; g.beginPath(); g.roundRect(256 - room / 2, 8, room, 78, 39); g.fill();
+    g.strokeStyle = glow; g.lineWidth = 3; g.stroke();
+    g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, 256, 49);
+    tag.map.needsUpdate = true; bubble.sprite.visible = false;
+    scene.add(root); signs.add(tag.sprite, bubble.sprite);
+    return { root, body, hand, tag, bubble, goal: pose, clock: seed % 50, spoke: 0, dance: 0, wave: 0, lean: 0, grown: 0 };
+  }
+  function leave(id: string) {
+    const visitor = here.get(id);
+    if (!visitor) return;
+    here.delete(id);
+    const { root, tag, bubble } = visitor;
+    root.removeFromParent();
+    root.traverse(part => {
+      if (!(part instanceof T.Mesh)) return;
+      if (part.material.map !== raised && part.material.map !== light) part.material.map?.dispose();
+      part.material.dispose();
+    });
+    for (const { sprite, map } of [tag, bubble]) { sprite.removeFromParent(); map.dispose(); sprite.material.dispose(); }
+  }
+
+  return {
+    /** Names and speech, drawn on top of the finished picture so they stay easy to read. */
+    signs,
+    /** Everyone who is here now. Anyone missing from the list has left. */
+    all(list: Visitor[]) {
+      for (const id of [...here.keys()]) if (!list.some(visitor => visitor.id === id)) leave(id);
+      for (const visitor of list) if (!here.has(visitor.id)) here.set(visitor.id, arrive(visitor));
+    },
+    move(id: string, pose: Spot) { const visitor = here.get(id); if (visitor) visitor.goal = pose; },
+    say(id: string, text: string) {
+      const visitor = here.get(id);
+      if (!visitor) return;
+      write(visitor.bubble, text); visitor.spoke = 7;
+    },
+    /** One of the team says something, from wherever they are now. */
+    words(who: number, spot: T.Vector3, text: string, seconds: number) {
+      let voice = team.get(who);
+      if (!voice) { voice = { bubble: label(720, 260), spot, spoke: 0 }; signs.add(voice.bubble.sprite); team.set(who, voice); }
+      write(voice.bubble, text); voice.spoke = seconds;
+    },
+    emote(id: string, kind: string) {
+      const visitor = here.get(id);
+      if (!visitor) return;
+      if (kind === 'dance') visitor.dance = 9;
+      else visitor.wave = 2.4;
+      return visitor.root.position;
+    },
+    dance(seconds: number) { for (const visitor of here.values()) visitor.dance = seconds; },
+    step(dt: number, camera: T.PerspectiveCamera) {
+      const you = camera.position;
+      for (const visitor of here.values()) {
+        const { root, body, hand, tag, bubble, goal } = visitor, spot = root.position;
+        const gapX = goal[0] - spot.x, gapZ = goal[1] - spot.z, gap = Math.hypot(gapX, gapZ);
+        // Close the distance smoothly, or go straight there after a long jump.
+        const pull = gap > 5 ? 1 : ease(8, dt), pace = gap > 5 ? 0 : gap * pull / Math.max(dt, 0.001);
+        spot.x += gapX * pull; spot.z += gapZ * pull;
+        visitor.grown += (1 - visitor.grown) * ease(6, dt); root.scale.setScalar(visitor.grown);
+        visitor.clock += dt;
+        visitor.dance = Math.max(0, visitor.dance - dt); visitor.wave = Math.max(0, visitor.wave - dt); visitor.spoke = Math.max(0, visitor.spoke - dt);
+        // Pictures always face you, bob in the air, lean into a walk and bounce to a dance.
+        const beat = visitor.clock * 7, party = Math.min(1, visitor.dance), hello = Math.min(1, visitor.wave * 2.5);
+        const across = (gapX * Math.cos(camera.rotation.y) - gapZ * Math.sin(camera.rotation.y)) / Math.max(gap, 0.001);
+        visitor.lean += (-across * Math.min(0.3, pace * 0.12) - visitor.lean) * ease(6, dt);
+        body.rotation.set(0, Math.atan2(you.x - spot.x, you.z - spot.z), visitor.lean + party * Math.sin(beat) * 0.3 + hello * Math.sin(visitor.clock * 9) * 0.08);
+        body.position.y = HEIGHT + Math.sin(visitor.clock * 1.7) * 0.025 + party * Math.abs(Math.sin(beat)) * 0.13;
+        hand.visible = hello > 0; hand.scale.setScalar(Math.max(0.001, hello)); hand.rotation.z = Math.sin(visitor.clock * 11) * 0.42;
+        const away = Math.hypot(you.x - spot.x, you.z - spot.z);
+        // Nobody stands inside your eyes.
+        root.visible = away > 0.55;
+        const size = Math.max(0.62, away * 0.155);
+        tag.sprite.visible = root.visible; tag.sprite.position.set(spot.x, (body.position.y + RADIUS + 0.06) * visitor.grown, spot.z); tag.sprite.scale.set(size, size * tag.ratio, 1);
+        const shown = Math.min(1, visitor.spoke * 3);
+        bubble.sprite.visible = root.visible && shown > 0; bubble.sprite.material.opacity = shown;
+        bubble.sprite.position.set(spot.x, tag.sprite.position.y + 0.02 + size * tag.ratio, spot.z); bubble.sprite.scale.set(size * 1.7, size * 1.7 * bubble.ratio, 1);
+      }
+      for (const voice of team.values()) {
+        const { bubble: { sprite, ratio }, spot } = voice, size = Math.max(0.8, Math.hypot(you.x - spot.x, you.z - spot.z) * (camera.aspect < 1 ? 0.31 : 0.36));
+        voice.spoke = Math.max(0, voice.spoke - dt);
+        const shown = Math.min(1, voice.spoke * 3);
+        sprite.visible = shown > 0; sprite.material.opacity = shown;
+        sprite.position.set(spot.x, 1.9, spot.z); sprite.scale.set(size, size * ratio, 1);
+      }
+    },
+    dispose() {
+      for (const { bubble: { sprite, map } } of team.values()) { sprite.removeFromParent(); map.dispose(); sprite.material.dispose(); }
+      team.clear();
+      for (const id of [...here.keys()]) leave(id);
+      for (const shape of [disc, ring, flat]) shape.dispose();
+      raised.dispose(); light.dispose();
+    },
+  };
+}
