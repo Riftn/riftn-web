@@ -32,7 +32,7 @@ import { useTabIndicator } from '@/hooks/use-tab-indicator';
 import { GlassIndicator } from '@/components/app/feeds/GlassIndicator';
 import { bindMouseDrag } from '@/hooks/use-wheel-sideways';
 import { useScrollFadeMask } from '@/components/app/feeds/useScrollFadeMask';
-import { Loader2, CheckCircle2, MoreVertical, ImagePlus, Code2, Languages } from "lucide-react";
+import { Loader2, CheckCircle2, MoreVertical, ImagePlus, Code2, Languages, User } from "lucide-react";
 import Sparkles from "@/components/ui/cut-icons/assistant";
 import Trash2 from "@/components/ui/cut-icons/delete";
 import Pencil from "@/components/ui/cut-icons/edit";
@@ -1237,6 +1237,11 @@ function InfiniteScrollSentinel({ onIntersect, isFetching }: { onIntersect: () =
 // ──────────────────────────────────────────────────
 // Main Page
 // ──────────────────────────────────────────────────
+/** The line under a filter that is on: themes that draw no button box hid the state. */
+function FilterOnLine() {
+  return <span aria-hidden="true" data-filter-on-line="" className="pointer-events-none absolute inset-x-2.5 bottom-1 h-0.5 rounded-full bg-current" />;
+}
+
 export default function FeaturesPage() {
   const [params, setParams] = useSearchParams();
   if (params.get('tab') === 'git') {
@@ -1641,15 +1646,18 @@ function BuildBoard() {
           {wallet && (
             <Button type="button" variant="glass" aria-pressed={mineOnly}
               onClick={() => { setPerson(null); setSavedOnly(false); setMineOnly(previous => !previous); }}
-              className={cn("min-w-0 max-w-[40%] shrink rounded-xl px-2.5 sm:px-4", mineOnly && "bg-white/20 border-white/30")}>
+              className={cn("relative min-w-0 max-w-[40%] shrink gap-1.5 rounded-xl px-2.5 sm:px-4", mineOnly && "bg-white/20 border-white/30")}>
+              <User aria-hidden="true" className={cn("h-4 w-4 shrink-0", mineOnly && "fill-current")} />
               <span className="truncate">{t('features.myRequests', 'My prompts')}</span>
+              {mineOnly && <FilterOnLine />}
             </Button>
           )}
           <Button type="button" variant="glass" aria-pressed={savedOnly} data-build-saved-chip=""
             onClick={() => { setPerson(null); setMineOnly(false); setSavedOnly(previous => !previous); }}
-            className={cn("min-w-0 max-w-[32%] shrink gap-1.5 rounded-xl px-2.5 sm:px-4", savedOnly && "bg-white/20 border-white/30")}>
+            className={cn("relative min-w-0 max-w-[32%] shrink gap-1.5 rounded-xl px-2.5 sm:px-4", savedOnly && "bg-white/20 border-white/30")}>
             <Bookmark aria-hidden="true" className={cn("h-4 w-4 shrink-0", savedOnly && "fill-current")} />
             <span className="truncate">{t('features.savedFilter')}</span>
+            {savedOnly && <FilterOnLine />}
           </Button>
         </div>
 
