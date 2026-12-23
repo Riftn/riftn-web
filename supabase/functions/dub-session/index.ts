@@ -126,6 +126,7 @@ Deno.serve(async (req) => {
         pricePerMinuteDhb: perMinute,
         minimumDhb: perMinute * MIN_START_MINUTES,
         treasury: DHB_TREASURY,
+        tokensReady: true,
         clonedVoice: await hasClonedVoice(spaceId),
       });
     }
@@ -200,6 +201,7 @@ Deno.serve(async (req) => {
         minutes,
         pricePerMinuteDhb: perMinute,
         treasury: DHB_TREASURY,
+        tokensReady: true,
         clonedVoice: await hasClonedVoice(spaceId),
       });
     }
@@ -250,6 +252,7 @@ Deno.serve(async (req) => {
         minutes,
         owedDhb: minutes * Number(tab?.price_dhb_per_min ?? perMinute),
         treasury: DHB_TREASURY,
+        tokensReady: true,
         settled: !!tab?.settled_at,
       });
     }

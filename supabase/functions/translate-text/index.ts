@@ -299,12 +299,21 @@ Rules:
 const TARGET_LANGUAGE_RULES: Record<string, string> = {
   ku: `
 - "Good morning" and "GM" are "Roj Baş" in Kurdish.`,
+  es: `
+- "Town Hall" is a live meeting with the community: "Evento público en vivo". Use "Ayuntamiento" only for a city's own government or its building.`,
 };
 
 // Older cached Kurdish answers used other wordings for "good morning".
 const KURDISH_GOOD_MORNING = /(?<!\p{L})(?:sibeh|sibê|sibe|spêde|beyanî)\s+(?:a\s+)?baş(?!\p{L})/giu;
 
-function withSetPhrasing<T extends TranslateResponse>(result: T, target: string): T {
+// The title on its own ("Riftn Town Hall") carries no hint that it is a live
+// meeting, and answers cached before the rule above still name the city hall.
+const TOWN_HALL_TITLE = /^\W*(?:(?:riftn|dehub|weekly|the)\s+)*town\s?hall\W*$/iu;
+
+function withSetPhrasing<T extends TranslateResponse>(result: T, target: string, source: string): T {
+  if (target === 'es' && typeof result.translatedText === 'string' && TOWN_HALL_TITLE.test(source)) {
+    return { ...result, translatedText: result.translatedText.replace(/ayuntamiento/giu, 'Evento público en vivo') };
+  }
   if (target !== 'ku' || typeof result.translatedText !== 'string') return result;
   const translatedText = result.translatedText.replace(KURDISH_GOOD_MORNING, 'Roj Baş');
   return translatedText === result.translatedText ? result : { ...result, translatedText };
@@ -865,13 +874,13 @@ serve(async (req) => {
     const textHash = await getTextHash(text, namespace);
     const cacheKey = `${textHash}:${targetLang}:${sourceLang}`;
     const cached = translationCache.get(cacheKey);
-    if (cached) return json({ ...withSetPhrasing(cached, comparableTarget), cached: true });
+    if (cached) return json({ ...withSetPhrasing(cached, comparableTarget, text), cached: true });
 
     const loadTranslation = () => readCachedTranslation(textHash, targetLang, !isLocaleFill, acceptsCached);
     const persisted = await loadTranslation();
     if (persisted) {
       rememberInIsolate(cacheKey, persisted);
-      return json({ ...withSetPhrasing(persisted, comparableTarget), cached: true });
+      return json({ ...withSetPhrasing(persisted, comparableTarget, text), cached: true });
     }
 
     // Only a request about to reach a provider is counted. The limiter costs two
@@ -901,11 +910,11 @@ serve(async (req) => {
     const completed = await loadTranslation();
     if (completed) {
       rememberInIsolate(cacheKey, completed);
-      return json({ ...withSetPhrasing(completed, comparableTarget), cached: true });
+      return json({ ...withSetPhrasing(completed, comparableTarget, text), cached: true });
     }
 
     async function respond(answer: TranslateResponse, provider: string): Promise<Response> {
-      const result = withSetPhrasing(answer, comparableTarget);
+      const result = withSetPhrasing(answer, comparableTarget, text);
       if (result.translatedText.trim() !== text.trim()) {
         await writeCachedTranslation(textHash, targetLang, result, provider);
         rememberInIsolate(cacheKey, result);
