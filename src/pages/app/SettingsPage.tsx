@@ -19,6 +19,7 @@ import { useTabIndicator } from '@/hooks/use-tab-indicator';
 import { GlassIndicator } from '@/components/app/feeds/GlassIndicator';
 import { Shield, Palette, Clock, Globe, Sun, Wand2, Save, FileText, AtSign, Handshake, Loader2, Lamp, Bug, Bot, Film, Hand, Paintbrush, Gauge, FastForward, LifeBuoy, ChevronDown, ChevronRight } from "lucide-react";
 import Eye from "@/components/ui/cut-icons/visibility";
+import ReplyIcon from "@/components/ui/cut-icons/reply";
 import SettingsCog from "@/components/ui/cut-icons/settings-cog";
 import EyeOff from "@/components/ui/cut-icons/hidden";
 import Camera from "@/components/ui/cut-icons/camera";
@@ -2002,7 +2003,7 @@ function ActivityPrivacyToggle() {
 function PrivacySettings() {
   const { t: _copy } = _useCopy();
   const { t } = useTranslation();
-  const { showFollowersList, showFollowingList, hideFollowerCounts, isPrivate, hideBadgeAndBalance, defaultPostVisibility, defaultLicense, aiScraping, showOnline, showLastSeen, showListening, showDislikes, showLikes, showCollected, showStreamerLevel, showBooks, autoChapters, updateSettings, isUpdating, isLoading } = usePrivacySettings();
+  const { showFollowersList, showFollowingList, hideFollowerCounts, isPrivate, hideBadgeAndBalance, defaultPostVisibility, defaultLicense, aiScraping, showOnline, showLastSeen, showListening, showDislikes, showLikes, showReplies, showCollected, showStreamerLevel, showBooks, autoChapters, updateSettings, isUpdating, isLoading } = usePrivacySettings();
   const { option: walletUnlockInterval, setOption: setWalletUnlockInterval } = useWalletUnlockInterval();
   const [isUpdatingVisibility, setIsUpdatingVisibility] = useState(false);
   const { user } = useAuthContext();
@@ -2221,6 +2222,15 @@ function PrivacySettings() {
             description={t('settings.showDislikesDesc')}
             defaultChecked={showDislikes}
             onCheckedChange={(checked) => updateSettings({ show_dislikes: checked })}
+            disabled={isUpdating || isLoading}
+          />
+          <SettingToggle
+            icon={ReplyIcon}
+            anchor="show-replies"
+            title={t('settings.showReplies')}
+            description={t('settings.showRepliesDesc')}
+            defaultChecked={showReplies}
+            onCheckedChange={(checked) => updateSettings({ show_replies: checked })}
             disabled={isUpdating || isLoading}
           />
           <SettingToggle

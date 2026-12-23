@@ -51,6 +51,13 @@ export const FOLLOWING_LIST_VISIBILITY_KEY = 'followingListVisibility';
 /** Absent means private: everyone's likes start hidden. */
 export const LIKES_VISIBILITY_KEY = 'likesVisibility';
 
+/** Absent means public: replies show on the profile unless the owner hides them. */
+export const REPLIES_VISIBILITY_KEY = 'repliesVisibility';
+
+export function repliesArePublic(customs: Record<string, unknown> | null | undefined): boolean {
+  return customs?.[REPLIES_VISIBILITY_KEY] !== 'private';
+}
+
 export function likesArePublic(customs: Record<string, unknown> | null | undefined): boolean {
   return customs?.[LIKES_VISIBILITY_KEY] === 'public';
 }
@@ -133,6 +140,7 @@ export function usePrivacySettings({ refreshOnMount = true } = {}) {
       show_following_list?: boolean;
       show_follower_counts?: boolean;
       show_likes?: boolean;
+      show_replies?: boolean;
       show_collected?: boolean;
       show_streamer_level?: boolean;
       show_books?: boolean;
@@ -214,6 +222,9 @@ export function usePrivacySettings({ refreshOnMount = true } = {}) {
       if (updates.show_likes !== undefined) {
         customsUpdates[LIKES_VISIBILITY_KEY] = updates.show_likes ? 'public' : 'private';
       }
+      if (updates.show_replies !== undefined) {
+        customsUpdates[REPLIES_VISIBILITY_KEY] = updates.show_replies ? 'public' : 'private';
+      }
       if (updates.show_collected !== undefined) {
         customsUpdates[COLLECTED_VISIBILITY_KEY] = updates.show_collected ? 'public' : 'hidden';
       }
@@ -282,6 +293,7 @@ export function usePrivacySettings({ refreshOnMount = true } = {}) {
     show_following_list?: boolean;
     show_follower_counts?: boolean;
     show_likes?: boolean;
+    show_replies?: boolean;
     show_collected?: boolean;
     show_streamer_level?: boolean;
     show_books?: boolean;
@@ -305,6 +317,7 @@ export function usePrivacySettings({ refreshOnMount = true } = {}) {
     showFollowersList,
     showFollowingList,
     showLikes: likesArePublic(customs as Record<string, unknown> | undefined),
+    showReplies: repliesArePublic(customs as Record<string, unknown> | undefined),
     showCollected: collectedIsPublic(customs as Record<string, unknown> | undefined),
     showStreamerLevel: streamerLevelShown(customs as Record<string, unknown> | undefined),
     showBooks: booksRowShown(customs),

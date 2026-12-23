@@ -356,9 +356,12 @@ export async function getUserComments(
   address: string,
   page: number = 1,
   limit: number = 20,
+  /** Your own list: renew a lapsed sign-in first, or replies you keep private would look gone. */
+  own: boolean = false,
 ): Promise<UserCommentsResponse> {
   const response = await apiCall<any>(`/api/users/${encodeURIComponent(address)}/comments`, {
     params: { page, limit },
+    requiresAuth: own,
   });
   // Normalize: API may return { result: { items, pagination } }, an older
   // { result: { items, totalCount, hasMore } }, or { data, ... }

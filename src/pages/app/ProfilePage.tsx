@@ -1105,6 +1105,7 @@ return () => rail.removeEventListener('wheel', onWheel);
               isFollowing={data.isFollowing}
               isPending={data.isPending}
               isViewingOwnProfile={data.isViewingOwnProfile}
+              showReplies={data.showReplies}
               isContentFiltered={data.isContentFiltered}
               canReorderGrid={data.canReorderGrid}
               onGridReordered={() => data.setContentSort('custom')}
