@@ -31,6 +31,7 @@ import { ForwardMessageDialog } from './ForwardMessageDialog';
 import { TranslatableText, SharedTranslationContext } from '../TranslatableText';
 import { ChatInput, type ChatInputSendArgs } from './ChatInput';
 import { CreateTopicRoomModal } from './CreateTopicRoomModal';
+import { TipModalLazy } from '@/components/app/modals/TipModalLazy';
 import { canPickLine, PublicPickRow, usePublicChatPicking } from './PublicChatPicking';
 import { usePublicChatDelete } from './PublicChatDeleteDialog';
 import { useHiddenLines } from '@/lib/public-chat-hidden';
@@ -142,6 +143,7 @@ function toLocalMessage(msg: SupabaseLiveChatMessage): Message {
     reactions: msg.reactions,
     downvotes: msg.downvotes,
     downvoted: msg.downvoted,
+    tips: msg.tips,
     replyTo: msg.reply_to ? {
       id: msg.reply_to.id,
       content: msg.reply_to.content,
@@ -490,6 +492,14 @@ export function PublicChat({ onBack, embedded = false, phoneB = false, headerAct
   const handleCopyLink = useCallback((message: Message) => {
     copyChatMessageLink({ kind: 'public', roomId: selectedRoomId }, message.id);
   }, [selectedRoomId]);
+
+  // Tip whoever wrote a line. The sheet keeps the line while it closes.
+  const [tipLine, setTipLine] = useState<Message | null>(null);
+  const [tipOpen, setTipOpen] = useState(false);
+  const handleTip = useCallback((message: Message) => {
+    setTipLine(message);
+    setTipOpen(true);
+  }, []);
 
   // Forward a line to someone's DM: it lands there as a quote card.
   const [forwardLine, setForwardLine] = useState<Message | null>(null);
@@ -971,6 +981,11 @@ export function PublicChat({ onBack, embedded = false, phoneB = false, headerAct
         onDownvote={selectedRoomId === 'global' && !staff.includes(message.userId.toLowerCase())
           ? (isAuthenticated ? toggleDownvote : promptSignIn)
           : undefined}
+        lineActions
+        onSignIn={isAuthenticated ? undefined : promptSignIn}
+        onTip={selectedRoomId === 'global' && /^[0-9a-f]{24}$/i.test(message.id)
+          ? (isAuthenticated ? handleTip : promptSignIn)
+          : undefined}
       />
       )
       );
@@ -982,7 +997,7 @@ export function PublicChat({ onBack, embedded = false, phoneB = false, headerAct
           <PublicPickRow message={message} picked={picked} onToggle={togglePick}>{row}</PublicPickRow>
         </Fragment>
       );
-    }), [filteredMessages, buyBotHidden, hideBuyBot, isModerator, roomDetails?.moderators, walletAddress, handleBanUser, canBanSender, handleUnbanUser, handleDeleteMessage, handleEditMessage, isAuthenticated, addReaction, promptSignIn, removeReaction, handleReply, handleReplyPress, retrySend, discardSend, handleSeeMessages, handleCopyLink, replyTo, handleTogglePin, handleMoveToDebate, pinnedMessage?.id, unreadAnchor, selectedRoomId, staff, toggleDownvote, picked, startPick, togglePick]);
+    }), [filteredMessages, buyBotHidden, hideBuyBot, isModerator, roomDetails?.moderators, walletAddress, handleBanUser, canBanSender, handleUnbanUser, handleDeleteMessage, handleEditMessage, isAuthenticated, addReaction, promptSignIn, removeReaction, handleReply, handleReplyPress, retrySend, discardSend, handleSeeMessages, handleCopyLink, replyTo, handleTogglePin, handleMoveToDebate, pinnedMessage?.id, unreadAnchor, selectedRoomId, staff, toggleDownvote, handleTip, picked, startPick, togglePick]);
 
   return (
     <div data-page-bento data-bento-flat data-whale-active={whalesOn ? '' : undefined} className="flex flex-col h-full overflow-hidden overflow-x-hidden">
@@ -1396,6 +1411,13 @@ export function PublicChat({ onBack, embedded = false, phoneB = false, headerAct
       {/* Modals */}
       {deleteDialog}
       {picking.dialogs}
+      <TipModalLazy
+        open={tipOpen}
+        onOpenChange={setTipOpen}
+        chatMessageId={tipLine?.id}
+        creatorAddress={tipLine?.userId}
+        creatorName={tipLine?.userName}
+      />
       <ForwardMessageDialog
         open={!!forwardLine}
         onOpenChange={(open) => { if (!open) setForwardLine(null); }}

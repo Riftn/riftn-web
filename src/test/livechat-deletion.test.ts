@@ -18,7 +18,7 @@ vi.mock('@/lib/api/dehub/socket', () => {
     onLiveChatMessage: subscribe('message'), onMessageDeleted: subscribe('delete'),
     onRoomJoined: noop, onMessageEdited: noop, onLiveChatError: noop,
     onUserBanned: noop, onUserUnbanned: noop, onReactionUpdated: noop,
-    onStreamModeration: noop, onDownvoteUpdated: noop, onCommunityMuted: noop,
+    onStreamModeration: noop, onDownvoteUpdated: noop, onTipUpdated: subscribe('tip'), onCommunityMuted: noop,
   };
 });
 
@@ -51,4 +51,16 @@ it('keeps a confirmed deletion out of queued arrivals and stale viewer history',
     unmount();
     vi.useRealTimers();
   }
+});
+
+it('shows a tipped line its total from history and moves it live', async () => {
+  history.mockResolvedValue([
+    { id: 'a', content: 'first', createdAt: '2026-01-01T00:00:00Z', tips: 50 },
+    { id: 'b', content: 'second', createdAt: '2026-01-01T00:00:01Z' },
+  ]);
+  const { result, unmount } = renderHook(() => useLiveChatMessages('tips-room'));
+  await vi.waitFor(() => expect(result.current.messages.map((m) => m.tips)).toEqual([50, undefined]));
+  act(() => events.get('tip')!({ messageId: 'b', tips: 1200 }));
+  expect(result.current.messages.map((m) => m.tips)).toEqual([50, 1200]);
+  unmount();
 });

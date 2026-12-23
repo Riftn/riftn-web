@@ -15,7 +15,7 @@ import {
 import {
   getSocket, joinRoom, leaveRoom, emitSendMessage, waitForLiveChatSend,
   onLiveChatMessage, onRoomJoined, onMessageDeleted,
-  onUserBanned, onUserUnbanned, onReactionUpdated, onMessageEdited, onStreamModeration, onDownvoteUpdated, onCommunityMuted, emitDownvote,
+  onUserBanned, onUserUnbanned, onReactionUpdated, onMessageEdited, onStreamModeration, onDownvoteUpdated, onTipUpdated, onCommunityMuted, emitDownvote,
   emitAddReaction, emitRemoveReaction, emitEditMessage, emitDeleteMessage,
   onLiveChatError, debugSocketEvents,
 } from '@/lib/api/dehub/socket';
@@ -56,6 +56,8 @@ export interface SupabaseLiveChatMessage {
   /** Public Chat: how many people downvoted the line, and whether you did. */
   downvotes?: number;
   downvoted?: boolean;
+  /** Public Chat: Tokens the line has been tipped. */
+  tips?: number;
   reply_to?: {
     id: string;
     content: string;
@@ -157,11 +159,12 @@ function parseMovedToDebate(raw: unknown): SupabaseLiveChatMessage['moved_to_deb
   return { id, title: typeof r.title === 'string' ? r.title : '' };
 }
 
-/** Public Chat downvotes on a server line; nothing on other rooms' lines. */
-function parseDownvotes(raw: Record<string, unknown>): Pick<SupabaseLiveChatMessage, 'downvotes' | 'downvoted'> {
-  const out: Pick<SupabaseLiveChatMessage, 'downvotes' | 'downvoted'> = {};
+/** Public Chat downvotes and tips on a server line; nothing on other rooms' lines. */
+function parsePublicCounts(raw: Record<string, unknown>): Pick<SupabaseLiveChatMessage, 'downvotes' | 'downvoted' | 'tips'> {
+  const out: Pick<SupabaseLiveChatMessage, 'downvotes' | 'downvoted' | 'tips'> = {};
   if (raw.downvotes != null) out.downvotes = Math.max(0, Number(raw.downvotes) || 0);
   if (typeof raw.downvoted === 'boolean') out.downvoted = raw.downvoted;
+  if (Number(raw.tips) > 0) out.tips = Number(raw.tips);
   return out;
 }
 
@@ -193,7 +196,7 @@ function apiMsgToLocal(msg: LiveChatMessage & { gif?: { url?: string } }, roomId
     is_edited: Boolean((raw as any).isEdited ?? (raw as any).is_edited),
     created_at: msg.createdAt,
     reactions: parseReactions(msg.reactions || (raw as any).reactions),
-    ...parseDownvotes(raw),
+    ...parsePublicCounts(raw),
     reply_to: parseReplyTo((raw as any).replyTo || (raw as any).reply_to || (raw as any).parentMessage),
     audio_url: msg.audioUrl || (raw.audioUrl as string) || (raw.audio_url as string) || null,
     audio_duration: msg.audioDuration || (raw.audioDuration as number) || (raw.audio_duration as number) || null,
@@ -411,7 +414,7 @@ export function socketMsgToLocal(msg: unknown, roomId: string): SupabaseLiveChat
     is_edited: Boolean(m.isEdited ?? m.is_edited),
     created_at: (m.createdAt ?? m.created_at ?? new Date().toISOString()) as string,
     reactions: parseReactions(m.reactions),
-    ...parseDownvotes(m),
+    ...parsePublicCounts(m),
     reply_to: parseReplyTo(m.replyTo || m.reply_to || m.parentMessage),
     audio_url: (m.audioUrl ?? m.audio_url ?? null) as string | null,
     audio_duration: (m.audioDuration ?? m.audio_duration ?? null) as number | null,
@@ -948,6 +951,14 @@ export function useLiveChatMessages(roomId: string | null, options: LiveChatPagi
         return next;
       });
     });
+    // A line was tipped: its total moves for everyone in the room.
+    const unsubTip = onTipUpdated(roomId, ({ messageId, tips }) => {
+      setMessages((prev) => {
+        const next = prev.map((m) => (m.id === messageId ? { ...m, tips } : m));
+        cacheRoomMessages(roomId, next);
+        return next;
+      });
+    });
     const unsubCommunityMuted = onCommunityMuted(roomId, ({ until, message }) => {
       const at = Date.parse(until);
       if (!Number.isFinite(at)) return;
@@ -978,6 +989,7 @@ export function useLiveChatMessages(roomId: string | null, options: LiveChatPagi
       unsubUnbanned();
       unsubModerated();
       unsubDownvote();
+      unsubTip();
       unsubCommunityMuted();
       unsubDebug();
       socket.off('connect', onConnect);

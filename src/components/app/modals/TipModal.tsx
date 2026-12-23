@@ -90,6 +90,8 @@ interface TipModalProps {
   commentId?: string;
   /** Tipping a Build request: pays its poster. */
   requestId?: string;
+  /** Tipping a Public Chat line: pays whoever wrote it. */
+  chatMessageId?: string;
   /** Tipping a live that is on air: the quick amounts become the gift ladder. */
   liveGift?: boolean;
   /** The tip went through, in tokens. Not called for a tip paid in USDC or USDT. */
@@ -114,13 +116,14 @@ function TipModalBody({
   context,
   commentId,
   requestId,
+  chatMessageId,
   onTipped,
 }: TipModalProps) {
   const { t: _copy } = _useCopy();
   const { t } = useTranslation();
   const queryClient = useQueryClient();
   const { walletAddress, user } = useAuth();
-  const [amount, setAmount] = useSurfaceDraft("components/app/modals/TipModal.tsx:amount", '', JSON.stringify([creatorAddress, tokenId ?? requestId, commentId]));
+  const [amount, setAmount] = useSurfaceDraft("components/app/modals/TipModal.tsx:amount", '', JSON.stringify([creatorAddress, tokenId ?? requestId ?? chatMessageId, commentId]));
   // The message that goes with a post tip. Kept as a draft like a reply, so
   // closing the sheet doesn't lose it.
   const [message, setMessage] = useSurfaceDraft("components/app/modals/TipModal.tsx:message", '', JSON.stringify([creatorAddress, tokenId]));
@@ -248,6 +251,7 @@ function TipModalBody({
         tokenId: postId,
         commentId: commentId || undefined,
         requestId,
+        chatMessageId,
         to: creatorAddress,
         amount: toTokenAmount(dhb),
         key: appTipKey.current,
