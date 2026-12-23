@@ -4,7 +4,7 @@ import { asReaction, isPositiveReaction, reactionMeta, type PostReaction } from 
 /**
  * The reaction a phone double tap on a post sends (Settings > Appearance).
  * Kept on this device; the heart until the person picks another.
- * A mouse double click is untouched and keeps its own meaning.
+ * A mouse double click on a chat message sends it too (lib/dblclick-reply).
  */
 const key = 'riftn.posts.doubleTapReaction';
 export const DEFAULT_DOUBLE_TAP_REACTION: PostReaction = 'love';
@@ -50,7 +50,7 @@ export function setDoubleTapReaction(value: PostReaction) {
   catch { /* Keep the choice for this session. */ }
 }
 
-/** What a phone double tap on a chat message sends: the same pick, as its emoji. */
+/** What a double tap or double click on a chat message sends: the same pick, as its emoji. */
 export function chatDoubleTapEmoji(): string {
   return reactionMeta(getDoubleTapReaction()).emoji;
 }

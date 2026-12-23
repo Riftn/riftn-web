@@ -5,7 +5,7 @@ import { outsideImage } from '@/lib/outside-image';
 import { useSwipeReply } from '@/hooks/use-swipe-reply';
 import { useDoubleTap } from '@/hooks/use-double-tap';
 import { chatDoubleTapEmoji } from '@/lib/double-tap-reaction';
-import { dblClickReply } from '@/lib/dblclick-reply';
+import { dblClickReact } from '@/lib/dblclick-reply';
 import { useTranslation as _useCopy, Trans } from 'react-i18next';
 import { useDraftState } from '@/hooks/use-draft-state';
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
@@ -1046,7 +1046,7 @@ const MessageBubble = memo(function MessageBubble({
     : [];
   const canDoubleTap = allowDoubleTapLike && !!viewer && !!onReact && menuable && !selecting && !isOwnMessage
     && message.msgType === 'msg' && !message.undecryptable && !!textContent.trim();
-  // Phones: the reaction picked in Settings > Appearance (the heart by default).
+  // Double tap or double-click: the reaction picked in Settings > Appearance (the heart by default).
   const doubleTap = useDoubleTap(canDoubleTap ? () => {
     const emoji = chatDoubleTapEmoji();
     if (!myReactions.includes(emoji)) onReact(message._id, emoji);
@@ -1304,7 +1304,7 @@ const MessageBubble = memo(function MessageBubble({
     {menus}
     <div
       ref={rowRef}
-      onDoubleClick={(e) => dblClickReply(e, !selecting && onReply && (() => onReply(message)))}
+      onDoubleClick={(e) => dblClickReact(e, message.reactions, currentUserAddress, canDoubleTap && ((emoji) => onReact?.(message._id, emoji)))}
       id={`dm-msg-${message._id}`}
       data-chat-row
       data-cozy-first={cozy?.first ? '' : undefined}

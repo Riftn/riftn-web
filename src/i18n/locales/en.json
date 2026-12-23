@@ -2252,7 +2252,7 @@
     "heading": "Riftn Shorts"
   },
   "settings": {
-    "doubleTapReactionDesc": "On phones, double tap a post to send this. Hold to pick another reaction.",
+    "doubleTapReactionDesc": "Double tap a post or message on a phone, or double-click a message on a computer, to send this. Hold to pick another reaction.",
     "doubleTapReaction": "Double tap reaction",
     "phoneEmailDesc": "Add an email to sign in with either your phone or your email.",
     "moreInfo": "More info",
