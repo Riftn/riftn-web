@@ -9,6 +9,8 @@ import { useIsMobile } from '@/hooks/use-mobile';
 import '@/styles/chat-hold.css';
 import { Button } from '@/components/ui/button';
 import { ChatLinkTextarea } from '@/components/app/chat/ChatLinkTextarea';
+import { PastedGif } from '@/components/app/chat/PastedGif';
+import { pastedGif } from '@/lib/pasted-gif';
 import { Loader2, Wand2, MessageCircleQuestion, FileText, Play, Lock, EyeOff, Timer, Plus, Languages } from "lucide-react";
 import Sparkles from "@/components/ui/cut-icons/assistant";
 import Reply from "@/components/ui/cut-icons/reply";
@@ -233,6 +235,9 @@ export function ChatInput({ onSendMessage, onTypingActivity, onRecordingActivity
       packing.current = null;
     };
   }, [draftKey, allowDocuments]);
+  // A GIF pasted from "Copy media", shown above the box until it is sent.
+  const [gifUrl, setGifUrl] = useState<string | null>(null);
+  useEffect(() => setGifUrl(null), [draftKey]);
   const [docFile, setDocFile] = useState<File | null>(null);
   // A document can go out locked too: they pay to download it.
   const [docLockPrice, setDocLockPrice] = useState<number | null>(null);
@@ -377,7 +382,7 @@ export function ChatInput({ onSendMessage, onTypingActivity, onRecordingActivity
   const handleSend = async () => {
     if (packing.current || sendDisabled || isSendingFee || sendInFlight.current) return;
     const pendingFile = studioItems[0]?.file || imageFile || docFile || undefined;
-    const pendingType: ChatInputSendArgs['type'] = audioPreview ? 'voice' : pendingFile ? 'media' : 'msg';
+    const pendingType: ChatInputSendArgs['type'] = audioPreview ? 'voice' : pendingFile ? 'media' : gifUrl ? 'gif' : 'msg';
     if (pendingType === 'msg' && !message.trim()) return;
     if (canSend && !canSend({ type: pendingType, mediaFile: audioPreview ? audioPreview.file : pendingFile })) return;
     if (confirmBeforeSend && !(await confirmBeforeSend())) return;
@@ -481,6 +486,12 @@ export function ChatInput({ onSendMessage, onTypingActivity, onRecordingActivity
       clearDoc();
       setMessage.complete(message, '');
       resetComposerHeight();
+      return;
+    }
+
+    if (gifUrl) {
+      // A GIF has no caption: whatever is typed stays in the box.
+      if (await onSendMessage({ content: '', type: 'gif', gifUrl })) setGifUrl(null);
       return;
     }
 
@@ -724,6 +735,12 @@ export function ChatInput({ onSendMessage, onTypingActivity, onRecordingActivity
   // both — a rich copy brings its inline images along and the words are what
   // was meant.
   const handlePaste = (e: React.ClipboardEvent<HTMLTextAreaElement>) => {
+    const gif = pastedGif(e.clipboardData);
+    if (gif) {
+      e.preventDefault();
+      setGifUrl(gif);
+      return;
+    }
     if (e.clipboardData.getData('text/plain')) return;
     const file = e.clipboardData.files[0];
     if (!file) return;
@@ -924,10 +941,10 @@ export function ChatInput({ onSendMessage, onTypingActivity, onRecordingActivity
 
   const scheduleDraft = () => onScheduleClick?.({
     text: message.trim(),
-    hasAttachment: !!(studioItems.length || imageFile || docFile || audioPreview),
+    hasAttachment: !!(studioItems.length || imageFile || docFile || audioPreview || gifUrl),
     clear: () => { setMessage.complete(message, ''); resetComposerHeight(); },
   });
-  const hasSomethingToSend = !!(message.trim() || imageFile || docFile || audioPreview || studioItems.length);
+  const hasSomethingToSend = !!(message.trim() || imageFile || docFile || audioPreview || gifUrl || studioItems.length);
   const showVoiceAction = voiceAsPrimaryAction && !hasSomethingToSend && !isSendingFee;
   return (
     <>
@@ -1116,6 +1133,7 @@ export function ChatInput({ onSendMessage, onTypingActivity, onRecordingActivity
           <span>{t('common.cancel')}</span>
         </button>
       )}
+      {gifUrl && <PastedGif url={gifUrl} onRemove={() => setGifUrl(null)} />}
       {/* Document Preview */}
       {docFile && (
         <div className="mb-2 relative inline-flex items-center gap-2 px-3 py-2 bg-zinc-800 rounded-lg max-w-[260px]">

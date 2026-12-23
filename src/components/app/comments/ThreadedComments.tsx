@@ -42,6 +42,7 @@ import {
 } from '@/components/ui/alert-dialog';
 import { UserMentionDropdown } from '@/components/app/mentions';
 import { bringIntoView } from '@/lib/focus-scroll';
+import { pastedGif } from '@/lib/pasted-gif';
 import { EmojiGifPicker } from '@/components/app/chat/EmojiGifPicker';
 import { PostCommentRow, CommentCreatorContext } from '@/components/app/cards/CommentsSection';
 import { CommentLikersDrawer } from '@/components/app/cards/CommentLikersDrawer';
@@ -878,6 +879,8 @@ export function ThreadedComments<C extends ThreadedComment>({
               onPaste={media ? (e) => {
                 const files = e.clipboardData?.files;
                 const file = firstAttachableFile(files);
+                const gif = file || attachment ? null : pastedGif(e.clipboardData);
+                if (gif) { e.preventDefault(); setAttachment({ url: gif, type: 'gif', preview: gif }); }
                 if (!file) return;
                 if (canAddImages || !attachment) { e.preventDefault(); void attachFiles(files); }
               } : undefined}

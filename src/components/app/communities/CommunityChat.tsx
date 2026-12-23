@@ -71,6 +71,7 @@ import { ChatSearchBar, ChatSearchPanel, ChatSearchPill, rememberChatSearch, use
 import { searchCommunityChat } from '@/lib/community-chat-search';
 import { SEARCH_FILTERS } from '@/lib/community-search-filters';
 import { ChatLinkTextarea } from '@/components/app/chat/ChatLinkTextarea';
+import { pastedGif } from '@/lib/pasted-gif';
 import { Tooltip, TooltipTrigger, TooltipContent } from '@/components/ui/tooltip';
 import { AppState } from '@/components/app/AppState';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
@@ -1035,6 +1036,12 @@ export function CommunityChat({ communityId, community, membership, isMember, me
   };
   const handlePaste = (e: React.ClipboardEvent) => {
     if (!canSendMedia) return;
+    const gif = pastedGif(e.clipboardData);
+    if (gif) {
+      e.preventDefault();
+      handleGifSelect(gif);
+      return;
+    }
     const file = Array.from(e.clipboardData?.files || []).find(f => f.type.startsWith('image/'));
     if (!file) return;
     e.preventDefault();

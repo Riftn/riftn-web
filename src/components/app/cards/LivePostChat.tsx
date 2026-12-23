@@ -39,6 +39,8 @@ import Mic from "@/components/ui/cut-icons/mic";
 import X from "@/components/ui/cut-icons/close";
 
 import { ChatLinkTextarea } from '@/components/app/chat/ChatLinkTextarea';
+import { PastedGif } from '@/components/app/chat/PastedGif';
+import { pastedGif } from '@/lib/pasted-gif';
 import { StreamBotCommands } from './StreamBotCommands';
 import { UserMentionDropdown } from '@/components/app/mentions';
 import { useMention } from '@/hooks/use-mention';
@@ -390,7 +392,9 @@ export function LivePostChat({ tokenId, streamId: liveStreamId, totalViews, isOf
   // The send key stays mounted while it folds away.
   const [keyLeaving, setKeyLeaving] = useState(false);
   useEffect(() => { setPhoto(null); }, [streamId, replyTo?.id]);
-  const showSend = !isOffline && (typing || !!newMessage.trim() || !!photo);
+  // A pasted GIF, shown above the box until it is sent.
+  const [gifUrl, setGifUrl] = useState<string | null>(null);
+  const showSend = !isOffline && (typing || !!newMessage.trim() || !!photo || !!gifUrl);
   const wasShowingSendRef = useRef(showSend);
   useEffect(() => {
     if (wasShowingSendRef.current && !showSend) {
@@ -811,6 +815,12 @@ export function LivePostChat({ tokenId, streamId: liveStreamId, totalViews, isOf
       return;
     }
     if (!canPickEmoji || uploading) return;
+    if (gifUrl) {
+      // A GIF has no caption: whatever is typed stays in the box.
+      setGifUrl(null);
+      await handleGifSelect(gifUrl);
+      return;
+    }
     if (photo && replyTo) {
       setUploading(true);
       try {
@@ -1392,6 +1402,7 @@ export function LivePostChat({ tokenId, streamId: liveStreamId, totalViews, isOf
             with nothing left to send. A reply sits inside the box, on top of
             what you type. Nothing is ever on this row that the viewer is not
             about to use. */}
+        {gifUrl && !isOffline && <PastedGif url={gifUrl} onRemove={() => setGifUrl(null)} />}
         <div ref={composeRowRef} className="flex items-end gap-2">
         <div className="relative flex-1 min-w-0" data-live-composer={overlay ? '' : undefined}>
 
@@ -1445,6 +1456,10 @@ export function LivePostChat({ tokenId, streamId: liveStreamId, totalViews, isOf
               mention.handleInput(val, cursorPos ?? undefined);
             }}
             onKeyDown={handleKeyDown}
+            onPaste={(e) => {
+              const gif = canPickEmoji ? pastedGif(e.clipboardData) : null;
+              if (gif) { e.preventDefault(); setGifUrl(gif); }
+            }}
             onPointerDown={(e) => {
               // Signed out, the box used to sit there disabled and a click
               // did nothing. Now the click opens sign-in instead.
@@ -1533,10 +1548,10 @@ export function LivePostChat({ tokenId, streamId: liveStreamId, totalViews, isOf
                 type="button"
                 onPointerDown={(e) => e.preventDefault()}
                 onClick={handleSend}
-                disabled={uploading || (!newMessage.trim() && !photo) || !canPickEmoji}
+                disabled={uploading || (!newMessage.trim() && !photo && !gifUrl) || !canPickEmoji}
                 aria-label={t('tip.send', { defaultValue: 'Send' })}
                 data-keep-dark={overlay ? '' : undefined}
-                data-state={newMessage.trim() ? 'on' : 'off'}
+                data-state={newMessage.trim() || gifUrl ? 'on' : 'off'}
                 data-enter=""
                 data-leaving={showSend ? undefined : ''}
                 className="live-send-key"
