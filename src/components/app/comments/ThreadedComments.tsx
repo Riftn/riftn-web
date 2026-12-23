@@ -41,7 +41,7 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
 import { UserMentionDropdown } from '@/components/app/mentions';
-import { bringIntoView } from '@/lib/focus-scroll';
+import { bringIntoView, revealInList } from '@/lib/focus-scroll';
 import { pastedGif } from '@/lib/pasted-gif';
 import { EmojiGifPicker } from '@/components/app/chat/EmojiGifPicker';
 import { PostCommentRow, CommentCreatorContext } from '@/components/app/cards/CommentsSection';
@@ -362,6 +362,18 @@ export function ThreadedComments<C extends ThreadedComment>({
     scrollToComment(row);
   }, [focusCommentId, threads, expanded, scrollToComment]);
 
+  // The comment just sent, brought into view once it is drawn. Only the
+  // list's own box moves; the page stays where the reader left it.
+  const [justSent, setJustSent] = useState<string | null>(null);
+  useEffect(() => {
+    const list = listRef.current;
+    if (!justSent || !list) return;
+    const row = list.querySelector(`[data-comment-id="${CSS.escape(justSent)}"]`);
+    if (!row) return;
+    setJustSent(null);
+    revealInList(list, row);
+  }, [justSent, threads, expanded]);
+
   useEffect(() => () => {
     recorderRef.current?.stream.getTracks().forEach((track) => track.stop());
   }, []);
@@ -581,6 +593,7 @@ export function ThreadedComments<C extends ThreadedComment>({
         const extraParent = parent ?? savedRow;
         const root = extraParent ? extraParent.parent_id ?? extraParent.id : null;
         if (root) setExpanded((prev) => new Set(prev).add(root));
+        if (savedRow) setJustSent(savedRow.id);
         if (setText.complete(text, '')) setReplyTo.complete(parent, null);
         setAttachment(null);
         setExtraImages([]);

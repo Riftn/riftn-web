@@ -59,6 +59,22 @@ export function bringIntoView(el: Element): () => void {
   return hold(el, false);
 }
 
+/**
+ * Scrolls only `list` until `row` shows in it, and leaves the page alone.
+ * A row taller than the box shows from its top.
+ */
+export function revealInList(list: HTMLElement, row: Element) {
+  const box = list.getBoundingClientRect();
+  const at = row.getBoundingClientRect();
+  const gap = 8;
+  let by = 0;
+  if (at.top < box.top + gap || at.height > box.height - 2 * gap) by = at.top - box.top - gap;
+  else if (at.bottom > box.bottom - gap) by = at.bottom - box.bottom + gap;
+  if (Math.abs(by) < 1) return;
+  const still = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  list.scrollTo({ top: list.scrollTop + by, behavior: still ? 'auto' : 'smooth' });
+}
+
 function hold(el: Element, withFlash: boolean): () => void {
   if (active.has(el)) return () => {};
   active.add(el);
