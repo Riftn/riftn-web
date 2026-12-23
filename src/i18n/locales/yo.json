@@ -1047,7 +1047,7 @@
     "showDislikes": "Fi ohun tí kò wù mí hàn sí gbogbo ènìyàn",
     "showDislikesDesc": "Ẹnikẹ́ni lè ṣí tábìlì Àìfẹ́ràn lórí fáìlì rẹ. Nígbà tí èyí bá ti tán, ìwọ nìkan ló lè rí i.",
     "showLikes": "Fi àwọn ìfẹ́ràn mi han gbogbo ènìyàn",
-    "showLikesDesc": "Ẹnikẹ́ni lè ṣí táàbù Ìfẹ́ràn lórí àkọsílẹ̀ rẹ. Ó wà ní pípa ní àkọ́kọ́, nítorí náà ìwọ nìkan ló lè rí ohun tí o fẹ́ràn.",
+    "showLikesDesc": "Orúkọ rẹ máa ń hàn nígbà tí o bá fẹ́ràn àtẹ̀jáde kan tàbí tí o bá dáhùn sí i. Ẹnikẹ́ni lè ṣí táàbù Ìfẹ́ràn lórí àkọsílẹ̀ rẹ. Ó wà ní pípa ní àkọ́kọ́, nítorí náà ìwọ nìkan ló lè rí ohun tí o fẹ́ràn.",
     "showFollowersList": "Fi àwọn tí ń tẹ̀lé mi hàn",
     "showFollowersListDesc": "Jẹ́ kí ẹnikẹ́ni ṣí àkójọ olùtẹ̀lé rẹ. Nígbà tí èyí bá wà ní pípa, ìwọ nìkan ló lè rí i.",
     "showFollowingList": "Fi àwọn tí mo ń tẹ̀lé hàn",
@@ -9326,6 +9326,7 @@
     "empty": "Ko si awọn esi sibẹsibẹ",
     "emptyDescription": "Èsì sí iṣẹ́ yìí yóò farahàn níbí.",
     "anonymous": "{{count}} fẹràn lati ọdọ awọn ti o ni ami ami ailorukọ",
+    "privateLikes": "Àwọn ìfẹ́ràn ìkọ̀kọ̀: {{total}}",
     "labels": {
       "like": "Bíi",
       "love": "Ìfẹ́",

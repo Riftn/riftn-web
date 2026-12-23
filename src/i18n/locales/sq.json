@@ -1046,7 +1046,7 @@
     "showDislikes": "Tregoju të gjithëve mospëlqimet e mia",
     "showDislikesDesc": "Çdokush mund të hapë skedën \"Dislikes\" në profilin tënd. Kur kjo është e fikur, vetëm ju mund ta shihni atë.",
     "showLikes": "Shfaq pëlqimet e mia për të gjithë",
-    "showLikesDesc": "Kushdo mund të hapë skedën Pëlqimet në profilin tënd. Joaktive si parazgjedhje, që vetëm ti të shohësh çfarë ke pëlqyer.",
+    "showLikesDesc": "Emri yt shfaqet kur pëlqen një postim ose reagon ndaj tij. Kushdo mund të hapë skedën Pëlqimet në profilin tënd. Joaktive si parazgjedhje, që vetëm ti të shohësh çfarë ke pëlqyer.",
     "showFollowersList": "Shfaq kush më ndjek",
     "showFollowersListDesc": "Lejo këdo të hapë listën e ndjekësve të tu. Kur është joaktive, vetëm ti mund ta shohësh.",
     "showFollowingList": "Shfaq kë ndjek",
@@ -9324,6 +9324,7 @@
     "empty": "Ende nuk ka reagime",
     "emptyDescription": "Reagimet ndaj këtij postimi do të shfaqen këtu.",
     "anonymous": "{{count}} pëlqen nga mbajtësit anonimë të distinktivit",
+    "privateLikes": "Pëlqime private: {{total}}",
     "labels": {
       "like": "Më pëlqen",
       "love": "Dashuria",

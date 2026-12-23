@@ -1046,7 +1046,7 @@
     "showDislikes": "Vis mine misliker for alle",
     "showDislikesDesc": "Alle kan åpne fanen Misliker på profilen din. Når dette er av, kan bare du se den.",
     "showLikes": "Vis likerklikkene mine for alle",
-    "showLikesDesc": "Alle kan åpne Liker-fanen på profilen din. Av som standard, så bare du ser hva du har likt.",
+    "showLikesDesc": "Navnet ditt vises når du liker eller reagerer på et innlegg. Alle kan åpne Liker-fanen på profilen din. Av som standard, så bare du ser hva du har likt.",
     "showFollowersList": "Vis hvem som følger meg",
     "showFollowersListDesc": "La hvem som helst åpne følgerlisten din. Når dette er av, ser bare du den.",
     "showFollowingList": "Vis hvem jeg følger",
@@ -9324,6 +9324,7 @@
     "empty": "Ingen reaksjoner ennå",
     "emptyDescription": "Reaksjoner på dette innlegget vil vises her.",
     "anonymous": "{{count}} likerklikk fra anonyme merkeinnehavere",
+    "privateLikes": "Private likerklikk: {{total}}",
     "labels": {
       "like": "Liker",
       "love": "Kjærlighet",

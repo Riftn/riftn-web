@@ -1953,7 +1953,7 @@
     "showDislikes": "Nehezkirinên min nîşanî her kesî bide",
     "showDislikesDesc": "Her kes dikare beşa Nehezkirin a li ser profîla te veke. Dema ku ev girtî be, tenê tu dikarî wê bibînî.",
     "showLikes": "Ecibandinên min nîşanî her kesî bide",
-    "showLikesDesc": "Her kes dikare tabloya Ecibandinan li ser profîla te veke. Bi xwerû girtî ye, ji ber vê tenê tu dibînî ka te çi ecibandiye.",
+    "showLikesDesc": "Dema tu şandiyekê diecibînî an bertekê didî, navê te xuya dibe. Her kes dikare tabloya Ecibandinan li ser profîla te veke. Bi xwerû girtî ye, ji ber vê tenê tu dibînî ka te çi ecibandiye.",
     "showFollowersList": "Nîşan bide kî min dişopîne",
     "showFollowersListDesc": "Bihêle her kes lîsteya şopînerên te veke. Dema ev girtî be, tenê tu dikarî wê bibînî.",
     "showFollowingList": "Nîşan bide ez kê dişopînim",
@@ -11506,6 +11506,7 @@
     "empty": "Hîn bertek tune ne",
     "emptyDescription": "Bertekên li ser vê şandiyê dê li vir xuya bibin.",
     "anonymous": "{{count}} ecibandin ji xwediyên nîşanan ên bênav",
+    "privateLikes": "Ecibandinên taybet: {{total}}",
     "labels": {
       "like": "Biecibîne",
       "love": "Evîn",

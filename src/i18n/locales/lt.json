@@ -1041,7 +1041,7 @@
     "showDislikes": "Rodyti mano nemėgstamiausius visiems",
     "showDislikesDesc": "Bet kas gali atidaryti skirtuką „Nepatinka“ jūsų profilyje. Kai jis išjungtas, matote tik jūs.",
     "showLikes": "Rodyti mano patiktukus visiems",
-    "showLikesDesc": "Bet kas gali atidaryti skirtuką Patiktukai jūsų profilyje. Pagal numatytuosius nustatymus išjungta, todėl tik jūs matote, kas jums patiko.",
+    "showLikesDesc": "Jūsų vardas matomas, kai pažymite, kad įrašas patinka, arba į jį sureaguojate. Bet kas gali atidaryti skirtuką Patiktukai jūsų profilyje. Pagal numatytuosius nustatymus išjungta, todėl tik jūs matote, kas jums patiko.",
     "showFollowersList": "Rodyti, kas mane seka",
     "showFollowersListDesc": "Leisti bet kam atidaryti jūsų sekėjų sąrašą. Kai išjungta, jį matote tik jūs.",
     "showFollowingList": "Rodyti, ką aš seku",
@@ -9319,6 +9319,7 @@
     "empty": "Dar nėra jokių reakcijų",
     "emptyDescription": "Šio pranešimo reakcijos pasirodys čia.",
     "anonymous": "{{count}} patikimų iš anoniminio ženklo turėtojų",
+    "privateLikes": "Privatūs patiktukai: {{total}}",
     "labels": {
       "like": "Patinka",
       "love": "Meilė",

@@ -11,6 +11,10 @@ import { useTranslation as _useCopy } from 'react-i18next';
  * to anyone who doesn't own the post. So an empty `data` is ambiguous on its
  * own — always read `canViewLikers` before rendering "no reactions yet".
  *
+ * PRIVATE LIKES ARE COUNTED, NOT NAMED
+ * Likes are private until someone turns on "Show my likes to everyone", so the
+ * server sends most people as one number (`anonymousBadgeHolderCount`).
+ *
  * NEGATIVE REACTIONS ARE ANONYMOUS
  * The server never sends person rows for dislike/poo — not even to the author.
  * Those groups are skipped here rather than rendered as bare count headers;
@@ -139,7 +143,7 @@ export function ReactionInfoDrawer({ open, onOpenChange, tokenId }: ReactionInfo
             <div className="space-y-5">
               {anonymousCount > 0 ? (
                 <div className="rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm text-zinc-300">
-                  {t("reactionInfo.anonymous", { count: anonymousCount })}
+                  {t("reactionInfo.privateLikes", { total: formatCount(anonymousCount) })}
                 </div>
               ) : null}
               {groups.map(({ meta, total, people }) => (

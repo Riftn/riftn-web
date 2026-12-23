@@ -1084,7 +1084,7 @@
     "showDislikes": "Meine Dislikes allen zeigen",
     "showDislikesDesc": "Jeder kann den Tab „Dislikes“ in deinem Profil öffnen. Wenn das aus ist, siehst nur du ihn.",
     "showLikes": "Meine Likes allen zeigen",
-    "showLikesDesc": "Jeder kann den Likes-Tab in deinem Profil öffnen. Standardmäßig aus, also siehst nur du, was dir gefallen hat.",
+    "showLikesDesc": "Dein Name wird angezeigt, wenn du einen Beitrag likest oder darauf reagierst. Jeder kann den Likes-Tab in deinem Profil öffnen. Standardmäßig aus, also siehst nur du, was dir gefallen hat.",
     "showFollowersList": "Zeigen, wer mir folgt",
     "showFollowersListDesc": "Jeder kann deine Follower-Liste öffnen. Wenn das aus ist, siehst nur du sie.",
     "showFollowingList": "Zeigen, wem ich folge",
@@ -9391,6 +9391,7 @@
     "empty": "Noch keine Reaktionen",
     "emptyDescription": "Die Reaktionen auf diesen Beitrag werden hier angezeigt.",
     "anonymous": "{{count}} Likes von anonymen Badge-Inhabern",
+    "privateLikes": "Private Likes: {{total}}",
     "labels": {
       "like": "Gefällt mir",
       "love": "Liebe",

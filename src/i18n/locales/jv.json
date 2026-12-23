@@ -1048,7 +1048,7 @@
     "showDislikes": "Kanggo ngarani sakae saking ngisorake kanggo semuanya",
     "showDislikesDesc": "Sapa waé bisa mbukak tab Ora Seneng ing profilmu. Yèn iki dipatèni, mung kowé sing bisa ndeleng.",
     "showLikes": "Tuduhake senenganku marang kabeh wong",
-    "showLikesDesc": "Sapa wae bisa mbukak tab Seneng ing profil sampeyan. Gawane mati, dadi mung sampeyan sing bisa ndeleng apa sing sampeyan senengi.",
+    "showLikesDesc": "Jeneng sampeyan katon nalika sampeyan nyenengi utawa menehi reaksi marang kiriman. Sapa wae bisa mbukak tab Seneng ing profil sampeyan. Gawane mati, dadi mung sampeyan sing bisa ndeleng apa sing sampeyan senengi.",
     "showFollowersList": "Tuduhake sapa sing ngikuti aku",
     "showFollowersListDesc": "Idinake sapa wae mbukak dhaftar pengikut sampeyan. Yen iki mati, mung sampeyan sing bisa ndeleng.",
     "showFollowingList": "Tuduhake sapa sing tak ikuti",
@@ -9336,6 +9336,7 @@
     "empty": "Durung ana reaksi",
     "emptyDescription": "Reaksi kanggo kiriman iki bakal katon ing kene.",
     "anonymous": "{{count}} likes saka pemegang badge anonim",
+    "privateLikes": "Seneng pribadi: {{total}}",
     "labels": {
       "like": "Seneng",
       "love": "Tresna",

@@ -111,7 +111,7 @@ export function CommentLikersDrawer({ open, onOpenChange, commentId, loadPage = 
             <div className="space-y-2">
               {anonymousCount > 0 ? (
                 <div className="rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm text-zinc-300">
-                  {t('comments.anonymousLikes', { count: anonymousCount })}
+                  {t('reactionInfo.privateLikes', { total: formatCount(anonymousCount) })}
                 </div>
               ) : null}
               {rows.map((person) => {

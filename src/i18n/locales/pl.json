@@ -1066,7 +1066,7 @@
     "showDislikes": "Pokazuj wszystkim moje łapki w dół",
     "showDislikesDesc": "Każdy może otworzyć kartę „Nie lubię” na twoim profilu. Gdy to jest wyłączone, widzisz ją tylko ty.",
     "showLikes": "Pokazuj moje polubienia wszystkim",
-    "showLikesDesc": "Każdy może otworzyć kartę Polubienia na twoim profilu. Domyślnie wyłączone, więc tylko ty widzisz, co polubiłeś.",
+    "showLikesDesc": "Twoje imię jest widoczne, gdy polubisz post lub na niego zareagujesz. Każdy może otworzyć kartę Polubienia na twoim profilu. Domyślnie wyłączone, więc tylko ty widzisz, co polubiłeś.",
     "showFollowersList": "Pokazuj, kto mnie obserwuje",
     "showFollowersListDesc": "Pozwól każdemu otworzyć listę twoich obserwujących. Gdy wyłączone, widzisz ją tylko ty.",
     "showFollowingList": "Pokazuj, kogo obserwuję",
@@ -9346,6 +9346,7 @@
     "empty": "Brak reakcji",
     "emptyDescription": "Tutaj pojawią się reakcje na ten post.",
     "anonymous": "{{count}} polubienia anonimowych posiadaczy odznak",
+    "privateLikes": "Prywatne polubienia: {{total}}",
     "labels": {
       "like": "Polub",
       "love": "Miłość",
