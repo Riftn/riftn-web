@@ -81,14 +81,13 @@ export function ThemeFamilyPicker({ choices, choice, onChange }: Props) {
       </div>
       {family === 'system' && (
         <div ref={rail} role="group" aria-label={label('system')}
-          className="flex gap-1.5 overflow-x-auto pb-2">
+          className={desktop
+            ? 'flex gap-3 overflow-x-auto pb-2 [scrollbar-width:thin] [&>button]:w-36'
+            : 'flex gap-2.5 overflow-x-auto pb-2 scrollbar-hide'}>
           {styles.map(value => (
-            <button type="button" key={value} aria-pressed={base === value}
-              className={`shrink-0 rounded-full border px-3 py-2 text-sm font-medium ${base === value
-                ? 'border-white bg-white text-black' : 'border-white/10 bg-white/5 text-zinc-400 hover:text-white'}`}
-              onClick={() => onChange(toned(value))}>
-              {value === 'system' ? t('settings.shareIconClassic', 'Classic') : label(value)}
-            </button>
+            <ThemePreviewCard key={value} small desktop={desktop} value={toned(value)} available active={base === value}
+              label={value === 'system' ? t('settings.shareIconClassic', 'Classic') : label(value)}
+              onSelect={() => onChange(toned(value))} />
           ))}
         </div>
       )}

@@ -245,11 +245,13 @@ export function TopBuildersCard({ compact = false }: { compact?: boolean } = {})
                 aria-pressed={period === p}
                 onClick={() => { setPeriod(p); setOpenKey(null); setVisible(base); }}
                 className={cn(
-                  'rounded-full px-2.5 py-1 text-xs transition-colors',
+                  'relative rounded-full px-2.5 py-1 text-xs transition-colors',
                   period === p ? 'bg-white text-black' : 'text-zinc-400 hover:text-white',
                 )}
               >
                 {p === 'month' ? t('features.topBuilders.month', 'This month') : t('features.topBuilders.allTime', 'All time')}
+                {/* Themes that draw no pill still need to show which one is on. */}
+                {period === p && <span aria-hidden="true" className="pointer-events-none absolute inset-x-2.5 bottom-0 h-0.5 rounded-full bg-current" />}
               </button>
             ))}
           </div>
