@@ -105,7 +105,7 @@ export function enter(host: HTMLElement, {proximity,inspect,...report}: Report) 
   });
   const {gloss,orbit,behind}=fitOut(scene,sky,compact);
   const wall=workWall(scene,behind,compact);
-  const paper=confetti(scene), banner=airBanner(scene), others=visitors(scene,compact);
+  const paper=confetti(scene), banner=airBanner(scene), others=visitors(scene);
   const people=desks.map(({x,z},i)=>{
     const s=Math.sign(x), actor=person({...looks[i],shoe:'#e8eefb',glow:x<0?'#c096ff':'#83efff'},i*1.7);
     const post=at(x-s*.56,0,z-.609);
@@ -372,6 +372,8 @@ export function enter(host: HTMLElement, {proximity,inspect,...report}: Report) 
     /** The other people in here. */
     others,
     party(id:string,kind:string){const spot=others.emote(id,kind);if(spot && kind==='dance')paper.throwAt(at(spot.x,1.9,spot.z),60,2.4);},
+    /** You waved: the team looks up and waves back. */
+    wavedAt(){hello.fill(2.4);},
     where():Spot{
       const {x,z}=camera.position;
       return [x,z,camera.rotation.y+Math.PI,Number(velocity.lengthSq()>.02||path.length>0),1];

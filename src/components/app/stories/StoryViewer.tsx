@@ -1220,7 +1220,7 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
               )}
               {sheet === 'more' && item.activity && (
                 <div className="flex flex-col">
-                  <SheetButton onClick={() => hideCurrent(item.activity!.hideIds)}><EyeOff className="w-[18px] h-[18px]" />{hideLabel(item.activity.kind, t)}</SheetButton>
+                  <SheetButton onClick={() => hideCurrent(item.activity!.hideIds)}><EyeOff className="w-[18px] h-[18px]" />{hideLabel(item.activity.kind, t, item.activity.show)}</SheetButton>
                   <SheetButton onClick={() => { setActivityBarHidden(true); close(); }}><EyeOff className="w-[18px] h-[18px]" />{t('stories.activity.hideBar', { defaultValue: 'Hide activity bar' })}</SheetButton>
                   {!own && !entry.own && <SheetButton onClick={() => openProfile(a.address)}>{t('stories.viewProfile', { defaultValue: 'View profile' })}</SheetButton>}
                   {!own && !entry.own && isAuthenticated && <SheetButton onClick={() => muteAuthor(a.address)}>{t('stories.play.muteCreator', { defaultValue: 'Mute creator' })}</SheetButton>}

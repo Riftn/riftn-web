@@ -207,7 +207,7 @@ function LobbySlide({ show, play, onReady }: { show: Extract<ActivityShow, { typ
       <div data-sv-lobby>
         <b>{show.game}</b>
         {play.title && <span>{play.title}</span>}
-        <small>{t('stories.play.lobbyPlayers', { players: show.players, max: show.max, defaultValue: '{{players}} of {{max}} players · starts when full' })}</small>
+        <small>{show.enter ? `${t('hq.hereNow', 'In HQ now')} ${formatCount(show.players)}` : t('stories.play.lobbyPlayers', { players: show.players, max: show.max, defaultValue: '{{players}} of {{max}} players · starts when full' })}</small>
       </div>
     </>
   );

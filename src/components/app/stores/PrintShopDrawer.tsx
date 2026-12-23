@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ArrowLeft, ChevronRight } from 'lucide-react';
+import { ArrowLeft, Check, ChevronRight, Copy } from 'lucide-react';
 import { toast } from 'sonner';
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from '@/components/ui/drawer';
 import { Input } from '@/components/ui/input';
@@ -9,12 +9,13 @@ import { Switch } from '@/components/ui/switch';
 import { Button } from '@/components/ui/button';
 import { AppState } from '@/components/app/AppState';
 import { GLASS_STYLES } from '@/constants/app.constants';
-import { useListPrintShopProduct, usePrintShops, usePrintShopActions, usePrintShopProducts } from '@/hooks/use-print-shop';
+import { useListPrintShopProduct, usePrintShops, usePrintShopActions, usePrintShopProducts, useSiteKey } from '@/hooks/use-print-shop';
 import { stableListingId } from '@/lib/store-listing-id';
-import { listingKey, SHOP_INFO } from '@/lib/shop-providers';
+import { groupOf, listingKey, SHOP_GROUPS, SHOP_INFO, shopText } from '@/lib/shop-providers';
 import type { PrintShop, PrintShopRow, ShopProvider } from '@/lib/api/dehub/print-shop';
 
-const field = 'bg-white/5 border-white/10 text-white';
+// White on white can't be seen on Minimal Light.
+const field = 'bg-white/5 border-white/10 text-white [[data-theme=light]_&]:bg-black/[0.04] [[data-theme=light]_&]:border-black/25';
 const link = 'text-sm font-semibold text-white underline underline-offset-4';
 
 /** The seller's listings, to tell what is already in the store and at what price. */
@@ -44,10 +45,11 @@ export function PrintShopEntry({ storeId, listings }: { storeId: string; listing
               </button>
             )}
             <DrawerTitle className="text-white">
-              {!shop ? t('printShop.title') : shop.connected ? t('printShop.manage', { shop: name }) : t('printShop.connect', { shop: name })}
+              {!shop ? t('printShop.title') : t(shopText(shop.provider, shop.connected ? 'manage' : 'connect'), { shop: name })}
             </DrawerTitle>
           </DrawerHeader>
-          <div className="px-4 pb-6 space-y-5 max-h-[75vh] overflow-y-auto">
+          {/* A new screen starts at its top. */}
+          <div key={`${shop?.provider}-${shop?.connected}`} className="px-4 pb-6 space-y-5 max-h-[75vh] overflow-y-auto">
             {!shop ? (
               <Shops shops={shops} onPick={setPicked} />
             ) : shop.connected ? (
@@ -73,15 +75,15 @@ function Shops({ shops, onPick }: { shops: PrintShop[]; onPick: (provider: ShopP
   return (
     <div className="space-y-5">
       <p className="text-sm text-zinc-300">{t('printShop.pick')}</p>
-      {[false, true].map((ownStock) => (
-        <section key={String(ownStock)}>
-          <h3 className="text-xs font-semibold text-zinc-300">{ownStock ? t('printShop.ownStock') : t('printShop.printed')}</h3>
+      {SHOP_GROUPS.filter((group) => shops.some((s) => groupOf(s.provider) === group)).map((group) => (
+        <section key={group}>
+          <h3 className="text-xs font-semibold text-zinc-300">{t(`printShop.${group}`)}</h3>
           <ul>
-            {shops.filter((s) => SHOP_INFO[s.provider].ownStock === ownStock).map((s) => (
+            {shops.filter((s) => groupOf(s.provider) === group).map((s) => (
               <li key={s.provider} className="border-b border-white/10 last:border-0">
                 <button type="button" onClick={() => onPick(s.provider)} className="flex w-full min-h-14 items-center gap-3 text-left">
                   <span className="flex-1 min-w-0">
-                    <span className="block text-sm font-semibold text-white">{SHOP_INFO[s.provider].name}</span>
+                    <span className="block text-sm font-semibold text-white">{SHOP_INFO[s.provider].built ? t('printShop.siteOwn') : SHOP_INFO[s.provider].name}</span>
                     {s.connected && s.storeName && <span className="block truncate text-xs text-zinc-300">{s.storeName}</span>}
                   </span>
                   {s.connected && <span className="shrink-0 text-xs text-zinc-300">{s.enabled === false ? t('printShop.off') : t('printShop.on')}</span>}
@@ -101,7 +103,8 @@ const moneyKey = (provider: ShopProvider) => (SHOP_INFO[provider].ownStock ? 'pr
 function Connect({ provider }: { provider: ShopProvider }) {
   const { t } = useTranslation();
   const { connect } = usePrintShopActions(provider);
-  const { name: shop, steps, fields, ownStock } = SHOP_INFO[provider];
+  const { name: shop, steps, fields, ownStock, built } = SHOP_INFO[provider];
+  const site = useSiteKey(!!built);
   const [typed, setTyped] = useState<Record<string, string>>({});
   const ready = fields.every((f) => typed[f.name]?.trim());
   return (
@@ -113,7 +116,7 @@ function Connect({ provider }: { provider: ShopProvider }) {
         connect.mutate(typed, { onSuccess: () => setTyped({}), onError: (err) => toast.error(err.message) });
       }}
     >
-      <p className="text-sm text-zinc-300">{t(ownStock ? 'printShop.bodyOwn' : 'printShop.body', { shop })}</p>
+      <p className="text-sm text-zinc-300">{ownStock ? t(shopText(provider, 'bodyOwn'), { shop }) : t('printShop.body', { shop })}</p>
       <ol className="space-y-4">
         {steps.map((step, i) => (
           <li key={step.text} className="flex gap-3 text-sm text-white">
@@ -121,6 +124,7 @@ function Connect({ provider }: { provider: ShopProvider }) {
             <span className="min-w-0 space-y-1.5">
               <span className="block">{t(`printShop.${step.text}`, { shop })}</span>
               {step.href && <a href={step.href} target="_blank" rel="noopener noreferrer" className={link}>{t('printShop.openPrintful', { shop })}</a>}
+              {step.copy && <CopyButton what={step.copy} text={site.data?.[step.copy]} />}
             </span>
           </li>
         ))}
@@ -135,15 +139,51 @@ function Connect({ provider }: { provider: ShopProvider }) {
         </div>
       ))}
       <p className="text-sm text-zinc-300">{t(moneyKey(provider), { shop })}</p>
-      <Button type="submit" className="w-full" disabled={!ready} loading={connect.isPending}>{t('printShop.connect', { shop })}</Button>
+      {built && <p className="text-sm text-zinc-300">{t('printShop.siteLogins')}</p>}
+      {site.isError && (
+        <AppState kind="error" size="section" title={site.error.message} primaryAction={{ label: t('common.retry'), onClick: () => void site.refetch(), loading: site.isFetching }} />
+      )}
+      <Button type="submit" className="w-full" disabled={!ready} loading={connect.isPending}>{t(shopText(provider, 'submit'), { shop })}</Button>
     </form>
+  );
+}
+
+function CopyButton({ what, text }: { what: 'guide' | 'key'; text?: string }) {
+  const { t } = useTranslation();
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(text!);
+      toast.success(what === 'key' ? t('printShop.siteKeyCopied') : t('printShop.siteGuideCopied'));
+    } catch {
+      toast.error(t('printShop.siteCopyFailed'));
+    }
+  };
+  return (
+    <Button type="button" variant="secondary" disabled={!text} onClick={() => void copy()}>
+      <Copy aria-hidden />
+      {what === 'key' ? t('printShop.siteCopyKey') : t('printShop.siteCopyGuide')}
+    </Button>
+  );
+}
+
+/** What the site had to prove before it was connected. */
+function SiteChecks() {
+  const { t } = useTranslation();
+  const { data, hasNextPage } = usePrintShopProducts('website');
+  const found = data?.pages.reduce((n, page) => n + page.products.length, 0);
+  return (
+    <ul className="space-y-2 text-sm text-white">
+      {[t('printShop.siteYours'), t('printShop.siteFound', { n: found === undefined ? '…' : `${found}${hasNextPage ? '+' : ''}` }), t('printShop.siteTested')].map((line) => (
+        <li key={line} className="flex items-center gap-2.5"><Check className="h-4 w-4 shrink-0" aria-hidden />{line}</li>
+      ))}
+    </ul>
   );
 }
 
 function Settings({ shop }: { shop: PrintShop }) {
   const { t } = useTranslation();
   const { update } = usePrintShopActions(shop.provider);
-  const { name, ownStock } = SHOP_INFO[shop.provider];
+  const { name, ownStock, built } = SHOP_INFO[shop.provider];
   const [daily, setDaily] = useState(String(shop.dailyLimitUsd ?? ''));
   const [weekly, setWeekly] = useState(String(shop.perPersonWeekly ?? ''));
   const changed = daily !== String(shop.dailyLimitUsd) || weekly !== String(shop.perPersonWeekly);
@@ -152,14 +192,15 @@ function Settings({ shop }: { shop: PrintShop }) {
     <section className="space-y-4">
       <div className="flex items-center justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-sm font-semibold text-white truncate">{t('printShop.connected', { name: shop.storeName })}</p>
-          <p className="text-xs text-zinc-300">{t('printShop.tokenEnding', { hint: shop.keyHint })}</p>
+          <p className="text-sm font-semibold text-white [overflow-wrap:anywhere]">{t('printShop.connected', { name: shop.storeName })}</p>
+          <p className="text-xs text-zinc-300">{t(shopText(shop.provider, 'tokenEnding'), { hint: shop.keyHint })}</p>
         </div>
         <label className="flex items-center gap-2 text-sm text-white shrink-0">
           {t('printShop.takingOrders')}
           <Switch checked={!!shop.enabled} disabled={update.isPending} onCheckedChange={(enabled) => update.mutate({ enabled }, { onError })} />
         </label>
       </div>
+      {built && <SiteChecks />}
       <p className="text-sm text-zinc-300">{t(moneyKey(shop.provider), { shop: name })}</p>
       <div className="grid grid-cols-2 gap-3 items-end">
         <div>
@@ -198,7 +239,7 @@ function Products({ storeId, provider, listings }: { storeId: string; provider: 
   const rows = useMemo(() => data?.pages.flatMap((page) => page.products) ?? [], [data]);
   return (
     <section className="space-y-3">
-      <h3 className="text-sm font-semibold text-white">{t('printShop.products', { shop })}</h3>
+      <h3 className="text-sm font-semibold text-white">{t(shopText(provider, 'products'), { shop })}</h3>
       {isPending ? (
         <ul className="space-y-3" aria-hidden>
           {[0, 1, 2].map((i) => <li key={i} className="h-14 rounded-lg bg-white/5 animate-pulse" />)}
@@ -207,7 +248,7 @@ function Products({ storeId, provider, listings }: { storeId: string; provider: 
         <AppState kind="error" size="section" title={error.message} primaryAction={{ label: t('common.retry'), onClick: () => void refetch(), loading: isFetching }} />
       ) : rows.length === 0 ? (
         <div className="space-y-2">
-          <p className="text-sm text-zinc-300">{t('printShop.empty', { shop })}</p>
+          <p className="text-sm text-zinc-300">{t(shopText(provider, 'empty'), { shop })}</p>
           {href && <a href={href} target="_blank" rel="noopener noreferrer" className={link}>{t('printShop.openPrintful', { shop })}</a>}
         </div>
       ) : (
@@ -239,7 +280,7 @@ function ProductRow({ row, storeId, provider, listings }: { row: PrintShopRow; s
     onSuccess: ({ ask }) => {
       if (ask !== undefined) return setPrice(String(mine?.price ?? ask ?? ''));
       setPrice(null);
-      toast.success(listed ? t('printShop.updated', { shop: SHOP_INFO[provider].name }) : t('printShop.added'));
+      toast.success(listed ? t(shopText(provider, 'updated'), { shop: SHOP_INFO[provider].name }) : t('printShop.added'));
     },
     onError: (err) => toast.error(err.message),
   });
@@ -281,9 +322,9 @@ function Disconnect({ provider }: { provider: ShopProvider }) {
     <Button
       variant="secondary" className="w-full" loading={disconnect.isPending}
       onClick={() => {
-        if (!window.confirm(t('printShop.disconnectAsk', { shop }))) return;
+        if (!window.confirm(t(shopText(provider, 'disconnectAsk'), { shop }))) return;
         disconnect.mutate(undefined, {
-          onSuccess: () => toast.success(t('printShop.disconnected', { shop })),
+          onSuccess: () => toast.success(t(shopText(provider, 'disconnected'), { shop })),
           onError: (err) => toast.error(err.message),
         });
       }}

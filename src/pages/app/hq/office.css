@@ -160,6 +160,10 @@
 .hq-board li[data-fresh] > i { animation:hq-pulse 2s infinite; }
 @keyframes hq-pulse { 0% { box-shadow:0 0 0 0 #5dffa88c } 70%,100% { box-shadow:0 0 0 9px #5dffa800 } }
 @keyframes hq-fresh { from { background:#5dffa83d } to { background:#5dffa800 } }
+/* Your own hand, up in front of you. */
+.hq-hand { position:absolute;left:50%;bottom:36%;width:104px;height:104px;margin-left:-52px;pointer-events:none;transform-origin:50% 100%;color:#eaf8ff;filter:drop-shadow(0 0 14px #70e8ff99);animation:hq-wave 1.9s ease-in-out both; }
+.hq-hand svg { width:100%;height:100%;fill:#12283acc; }
+@keyframes hq-wave { 0% { opacity:0;transform:translateY(46px) rotate(0) } 16% { opacity:1;transform:translateY(0) rotate(-16deg) } 32% { transform:rotate(16deg) } 48% { transform:rotate(-16deg) } 64% { transform:rotate(16deg) } 80% { opacity:1;transform:rotate(0) } 100% { opacity:0;transform:translateY(30px) rotate(0) } }
 @keyframes hq-in { from { opacity:0 } to { opacity:1 } }
 @media(max-width:840px) { .night-hq .hq-ticker { top:calc(var(--top) + 100px); } }
 @media(max-height:520px) { .night-hq .hq-ticker { top:calc(var(--top) + 48px);max-width:54vw; } }
