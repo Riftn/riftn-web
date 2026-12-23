@@ -1044,7 +1044,7 @@
     "showDislikes": "Meniň ýigrenjimi hemmelere görkeziň",
     "showDislikesDesc": "Her kes öz profiliňde \"Ýagşylyklar\" tabyny açyp biler. Bu ýykylanda, ony diňe sen görýärsiň.",
     "showLikes": "Halanlarymy hemmelere görkez",
-    "showLikesDesc": "Islendik adam profiliňizdäki Halananlar bölümini açyp biler. Adaty ýagdaýda öçük, şonuň üçin näme halandygyňyzy diňe siz görýärsiňiz.",
+    "showLikesDesc": "Ýazgyny halanyňyzda ýa-da oňa reaksiýa bildireniňizde adyňyz görünýär. Islendik adam profiliňizdäki Halananlar bölümini açyp biler. Adaty ýagdaýda öçük, şonuň üçin näme halandygyňyzy diňe siz görýärsiňiz.",
     "showFollowersList": "Meni kimiň yzarlaýandygyny görkez",
     "showFollowersListDesc": "Islendik adama yzarlaýjylaryňyzyň sanawyny açmaga rugsat beriň. Bu öçük bolsa, ony diňe siz görüp bilersiňiz.",
     "showFollowingList": "Kimi yzarlaýandygymy görkez",
@@ -9322,6 +9322,7 @@
     "empty": "Hiç hili reaksiýa ýok",
     "emptyDescription": "Bu makala üçin jogaplar bu ýerde görkeziler.",
     "anonymous": "Gizlin nyşan eýelerinden {{count}} halanýan",
+    "privateLikes": "Gizlin halanlar: {{total}}",
     "labels": {
       "like": "Hoşgeldin",
       "love": "Söýgi",

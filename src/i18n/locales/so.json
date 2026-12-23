@@ -1046,7 +1046,7 @@
     "showDislikes": "Muuji nacaybka aan u qabo qof walba",
     "showDislikesDesc": "Qof kastaa wuxuu furi karaa tabka Nacaybka ee astaantaada. Marka tani dhammaato, waxaad arki kartaa oo keliya.",
     "showLikes": "Tus qof kasta waxyaabaha aan jeclaaday",
-    "showLikesDesc": "Qof kasta wuu furi karaa tabka Likes ee profile-kaaga. Caadi ahaan waa dansan yahay, adiga keliya ayaa arka waxaad jeclaatay.",
+    "showLikesDesc": "Magacaagu wuu muuqdaa markaad jeclaato qoraal ama aad ka falceliso. Qof kasta wuu furi karaa tabka Likes ee profile-kaaga. Caadi ahaan waa dansan yahay, adiga keliya ayaa arka waxaad jeclaatay.",
     "showFollowersList": "Tus cidda i raacda",
     "showFollowersListDesc": "U oggolow qof kasta inuu furo liiska kuwa ku raaca. Marka uu dansan yahay, adiga keliya ayaa arki kara.",
     "showFollowingList": "Tus cidda aan raaco",
@@ -9324,6 +9324,7 @@
     "empty": "Weli ma jiraan wax falcelin ah",
     "emptyDescription": "Jawaabaha qoraalkan ayaa ka soo muuqan doona halkan.",
     "anonymous": "{{count}} wuxuu jecel yahay milkiilayaasha calaamadaha aan la aqoon",
+    "privateLikes": "Likes gaar ah: {{total}}",
     "labels": {
       "like": "Sida",
       "love": "Jacayl",

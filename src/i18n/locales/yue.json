@@ -1067,7 +1067,7 @@
     "showDislikes": "向所有人展示我嘅唔鍾意",
     "showDislikesDesc": "任何人都可以打開你個人檔案嘅「唔鍾意」標籤。當呢個閂咗嗰陣，只有你先可以睇到佢。",
     "showLikes": "向所有人顯示我嘅讚好",
-    "showLikesDesc": "任何人都可以打開你個人檔案嘅讚好分頁。預設關閉，所以只有你睇到你讚好咗咩。",
+    "showLikesDesc": "你讚好或者回應帖子嗰陣會顯示你個名。任何人都可以打開你個人檔案嘅讚好分頁。預設關閉，所以只有你睇到你讚好咗咩。",
     "showFollowersList": "顯示邊個追蹤我",
     "showFollowersListDesc": "俾任何人打開你嘅追蹤者名單。關咗之後，只有你睇到。",
     "showFollowingList": "顯示我追蹤邊個",
@@ -9344,6 +9344,7 @@
     "empty": "仲未有反應",
     "emptyDescription": "呢個帖子嘅反應會喺呢度出現。",
     "anonymous": "{{count}} 讚好來自匿名徽章持有者",
+    "privateLikes": "私人讚好：{{total}}",
     "labels": {
       "like": "似",
       "love": "愛",

@@ -1048,7 +1048,7 @@
     "showDislikes": "Nemtetszéseim megjelenítése mindenkinek",
     "showDislikesDesc": "Bárki megnyithatja a profilod Nemtetszések lapját. Ha ki van kapcsolva, csak te látod.",
     "showLikes": "Kedveléseim megjelenítése mindenkinek",
-    "showLikesDesc": "Bárki megnyithatja a profilod Kedvelések lapját. Alapértelmezetten ki van kapcsolva, így csak te látod, mit kedveltél.",
+    "showLikesDesc": "A neved látszik, amikor kedvelsz egy bejegyzést vagy reagálsz rá. Bárki megnyithatja a profilod Kedvelések lapját. Alapértelmezetten ki van kapcsolva, így csak te látod, mit kedveltél.",
     "showFollowersList": "Követőim megjelenítése",
     "showFollowersListDesc": "Bárki megnyithatja a követőid listáját. Ha ki van kapcsolva, csak te látod.",
     "showFollowingList": "Követettjeim megjelenítése",
@@ -9340,6 +9340,7 @@
     "empty": "Még nincsenek reakciók",
     "emptyDescription": "A bejegyzésre adott reakciók itt jelennek meg.",
     "anonymous": "{{count}} kedveli a névtelen jelvénytulajdonosokat",
+    "privateLikes": "Privát kedvelések: {{total}}",
     "labels": {
       "like": "Tetszik",
       "love": "Szerelem",

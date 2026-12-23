@@ -1020,7 +1020,7 @@
     "showDislikes": "Make everybody see my dislike dem",
     "showDislikesDesc": "Anybody fit open di Dislikes tab fo your profile. If you off dis one, na only you go fit see am.",
     "showLikes": "Show ma like dem to everybody",
-    "showLikesDesc": "Anybody fit open di Likes tab fo ya profile. E dey off by default, so na only you fit see weti you like.",
+    "showLikesDesc": "Ya name dey show when you like or react to post. Anybody fit open di Likes tab fo ya profile. E dey off by default, so na only you fit see weti you like.",
     "showFollowersList": "Show who di follow me",
     "showFollowersListDesc": "Make anybody fit open ya follower list. When e off, na only you fit see am.",
     "showFollowingList": "Show who a di follow",
@@ -9285,6 +9285,7 @@
     "empty": "Nobodi don react yet",
     "emptyDescription": "Reactions to this post go show here.",
     "anonymous": "{{count}} likes from badge holders weh hide their name",
+    "privateLikes": "Private like dem: {{total}}",
     "labels": {
       "like": "Like",
       "love": "Lov",

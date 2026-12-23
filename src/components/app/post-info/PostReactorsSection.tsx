@@ -43,7 +43,7 @@ export function PostReactorsSection({ tokenId, photoUrl }: { tokenId: string | n
   const people = data?.data ?? [];
   const anonymousCount = data?.anonymousBadgeHolderCount ?? 0;
   const totalCount = data?.weightedTotalCount ?? data?.pagination?.totalCount ?? 0;
-  const hasMore = !!data?.pagination?.hasMore || anonymousCount > 0;
+  const hasMore = people.length > 0 && (!!data?.pagination?.hasMore || anonymousCount > 0);
 
   const profileHref = (person: PostLiker) =>
     person.username ? profilePath(person.username.replace('@', '')) : `/app/profile?id=${person.address}`;
@@ -106,6 +106,13 @@ export function PostReactorsSection({ tokenId, photoUrl }: { tokenId: string | n
               </Link>
             );
           })}
+
+          {/* Likes are private unless someone made theirs public: counted here, never named. */}
+          {anonymousCount > 0 && (
+            <p data-private-likes className="text-sm text-white/60">
+              {t('reactionInfo.privateLikes', { total: formatCount(anonymousCount) })}
+            </p>
+          )}
 
           {hasMore && (
             <button

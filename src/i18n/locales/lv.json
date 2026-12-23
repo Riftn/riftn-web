@@ -1041,7 +1041,7 @@
     "showDislikes": "Parādīt manas nepatikšanas visiem",
     "showDislikesDesc": "Ikviens var atvērt cilni \"Nepatīk\" jūsu profilā. Kad tas ir izslēgts, to var redzēt tikai jūs.",
     "showLikes": "Rādīt manus „Patīk” visiem",
-    "showLikesDesc": "Ikviens var atvērt cilni „Patīk” jūsu profilā. Pēc noklusējuma izslēgts, tāpēc tikai jūs redzat, kas jums patika.",
+    "showLikesDesc": "Jūsu vārds ir redzams, kad atzīmējat ierakstu ar „Patīk” vai reaģējat uz to. Ikviens var atvērt cilni „Patīk” jūsu profilā. Pēc noklusējuma izslēgts, tāpēc tikai jūs redzat, kas jums patika.",
     "showFollowersList": "Rādīt, kas man seko",
     "showFollowersListDesc": "Ļaut ikvienam atvērt jūsu sekotāju sarakstu. Kad tas ir izslēgts, to redzat tikai jūs.",
     "showFollowingList": "Rādīt, kam es sekoju",
@@ -9319,6 +9319,7 @@
     "empty": "Pagaidām nav atbilžu",
     "emptyDescription": "Reakcijas uz šo ziņu tiks parādītas šeit.",
     "anonymous": "{{count}} patīk no anonīmiem nozīmīšu īpašniekiem",
+    "privateLikes": "Privāti „Patīk”: {{total}}",
     "labels": {
       "like": "Patīk",
       "love": "Mīlestība",

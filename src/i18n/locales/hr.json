@@ -1046,7 +1046,7 @@
     "showDislikes": "Prikaži svima što mi se ne sviđa",
     "showDislikesDesc": "Svatko može otvoriti karticu Ne sviđa mi se na tvom profilu. Kad je ovo isključeno, samo ga vi možete vidjeti.",
     "showLikes": "Prikaži moje lajkove svima",
-    "showLikesDesc": "Svatko može otvoriti karticu Lajkovi na vašem profilu. Zadano isključeno, pa samo vi vidite što ste lajkali.",
+    "showLikesDesc": "Vaše se ime prikazuje kada lajkate objavu ili reagirate na nju. Svatko može otvoriti karticu Lajkovi na vašem profilu. Zadano isključeno, pa samo vi vidite što ste lajkali.",
     "showFollowersList": "Prikaži tko me prati",
     "showFollowersListDesc": "Dopustite svakome da otvori vaš popis pratitelja. Kada je ovo isključeno, samo ga vi možete vidjeti.",
     "showFollowingList": "Prikaži koga pratim",
@@ -9334,6 +9334,7 @@
     "empty": "Nema još reakcija",
     "emptyDescription": "Reakcije na ovu objavu pojavit će se ovdje.",
     "anonymous": "{{count}} sviđanja od anonimnih nositelja značke",
+    "privateLikes": "Privatni lajkovi: {{total}}",
     "labels": {
       "like": "Sviđa mi se",
       "love": "Volim",

@@ -1046,7 +1046,7 @@
     "showDislikes": "Vis mine dislikes for alle",
     "showDislikesDesc": "Alle kan åbne fanen Dislikes på din profil. Når dette er slået fra, kan kun du se den.",
     "showLikes": "Vis mine likes for alle",
-    "showLikesDesc": "Alle kan åbne fanen Likes på din profil. Fra som standard, så kun du kan se, hvad du har syntes godt om.",
+    "showLikesDesc": "Dit navn vises, når du liker eller reagerer på et opslag. Alle kan åbne fanen Likes på din profil. Fra som standard, så kun du kan se, hvad du har syntes godt om.",
     "showFollowersList": "Vis hvem der følger mig",
     "showFollowersListDesc": "Lad alle åbne din følgerliste. Når dette er slået fra, kan kun du se den.",
     "showFollowingList": "Vis hvem jeg følger",
@@ -9338,6 +9338,7 @@
     "empty": "Ingen reaktioner endnu",
     "emptyDescription": "Reaktioner på dette indlæg vises her.",
     "anonymous": "{{count}} synes godt om fra anonyme badgeholdere",
+    "privateLikes": "Private likes: {{total}}",
     "labels": {
       "like": "Synes godt om",
       "love": "Kærlighed",
