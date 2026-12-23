@@ -172,7 +172,7 @@ export function FilmReviews({
                 rows={3}
                 placeholder={_copy("copy.8797e70cda54", { defaultValue: "Say what you thought (optional)" })}
                 aria-label={_copy("copy.44237ef936d0", { defaultValue: "Your review" })}
-                className="mt-3 w-full resize-y rounded-lg border border-white/10 bg-white/[0.03] p-3 text-sm text-white placeholder:text-zinc-600 focus:border-white/30 focus:outline-none"
+                className="mt-3 w-full resize-y rounded-lg border border-white/10 bg-white/[0.03] p-3 text-sm text-white placeholder:text-zinc-600 focus:outline-none"
               />
 
               <div className="mt-3 flex items-center justify-between gap-3">

@@ -192,7 +192,7 @@ export default function CommunitiesPage() {
                   value={search}
                   onChange={e => setSearch(e.target.value)}
                   placeholder={tab === 'groups' ? t('dm.shareGroups') : t('communities.searchPlaceholder')}
-                  className="w-full h-10 pl-10 pr-4 bg-white/[0.04] border border-white/[0.08] rounded-xl text-white placeholder:text-zinc-600 outline-none focus:border-white/20 text-sm"
+                  className="w-full h-10 pl-10 pr-4 bg-white/[0.04] border border-white/[0.08] rounded-xl text-white placeholder:text-zinc-600 outline-none text-sm"
                 />
               </div>
           </PageSearch>

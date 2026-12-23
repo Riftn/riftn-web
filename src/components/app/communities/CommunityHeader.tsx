@@ -195,7 +195,7 @@ export function CommunityHeader({ community, canEdit, onOpenAbout }: CommunityHe
               <input
                 value={nameInput}
                 onChange={e => setNameInput(e.target.value)}
-                className="flex-1 bg-white/[0.06] border border-white/[0.1] rounded-lg px-2 py-1 text-xl font-bold text-white text-center outline-none focus:border-white/20"
+                className="flex-1 bg-white/[0.06] border border-white/[0.1] rounded-lg px-2 py-1 text-xl font-bold text-white text-center outline-none"
                 autoFocus
                 onKeyDown={e => {
                   if (e.key === 'Enter' && nameInput.trim()) {
@@ -258,7 +258,7 @@ export function CommunityHeader({ community, canEdit, onOpenAbout }: CommunityHe
               value={descInput}
               onChange={e => setDescInput(e.target.value)}
               rows={2}
-              className="flex-1 bg-white/[0.06] border border-white/[0.1] rounded-lg px-2.5 py-1.5 text-sm text-white placeholder:text-zinc-600 outline-none focus:border-white/20 resize-none"
+              className="flex-1 bg-white/[0.06] border border-white/[0.1] rounded-lg px-2.5 py-1.5 text-sm text-white placeholder:text-zinc-600 outline-none resize-none"
               placeholder={t('communities.communityDescription')}
               autoFocus
             />

@@ -140,7 +140,7 @@ html[data-theme='glass'] #app-root [data-search-bento] input {
   background: transparent !important; border: 0 !important; box-shadow: none !important; outline: none !important;
 }
 html[data-theme='glass'] [data-search-bento]:focus-within { filter: brightness(1.12); }
-html[data-theme='glass'] #app-root :is(input, textarea, select):not(.bg-transparent):not(.border-0):focus-visible {
+html[data-focus-keys][data-theme='glass'] #app-root :is(input, textarea, select):not(.bg-transparent):not(.border-0):focus-visible {
   border-color: rgb(225 255 255 / .75); box-shadow: none;
 }
 html[data-theme='glass'] [data-glass-bare-action] {

@@ -129,7 +129,7 @@ export function CreateCommunityModal({ open, onOpenChange }: CreateCommunityModa
                 onChange={e => setName(e.target.value)}
                 placeholder={t('communities.communityName')}
                 maxLength={50}
-                className="w-full h-10 px-3 bg-white/[0.04] border border-white/[0.08] rounded-xl text-white placeholder:text-zinc-600 outline-none focus:border-white/20 text-sm"
+                className="w-full h-10 px-3 bg-white/[0.04] border border-white/[0.08] rounded-xl text-white placeholder:text-zinc-600 outline-none text-sm"
               />
               {baseSlug && (
                 <p className="text-zinc-600 text-xs mt-1 pl-1">riftn.com/app/communities/{baseSlug}</p>
@@ -143,7 +143,7 @@ export function CreateCommunityModal({ open, onOpenChange }: CreateCommunityModa
             placeholder={t('communities.whatsItAbout')}
             maxLength={500}
             rows={3}
-            className="w-full px-3 py-2 bg-white/[0.04] border border-white/[0.08] rounded-xl text-white placeholder:text-zinc-600 outline-none focus:border-white/20 text-sm resize-none"
+            className="w-full px-3 py-2 bg-white/[0.04] border border-white/[0.08] rounded-xl text-white placeholder:text-zinc-600 outline-none text-sm resize-none"
           />
 
           <label className="flex items-center justify-between py-1 cursor-pointer">

@@ -42,7 +42,7 @@ type Draft = {
   tag: Tag | null;
 };
 
-const FIELD = 'h-11 w-full rounded-xl border border-white/10 bg-white/[0.04] px-3 text-base text-white placeholder:text-zinc-500 focus:border-white/25 focus:outline-none sm:text-sm';
+const FIELD = 'h-11 w-full rounded-xl border border-white/10 bg-white/[0.04] px-3 text-base text-white placeholder:text-zinc-500 focus:outline-none sm:text-sm';
 const pad = (n: number) => String(n).padStart(2, '0');
 
 const draftOf = (entry?: ExperienceEntry | null): Draft => {

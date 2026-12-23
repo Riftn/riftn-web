@@ -283,7 +283,7 @@ const CURVE_KEYS: Record<string, string> = {
   stealth: 'launchpad.curveStealth',
 };
 
-const inputCls = "w-full rounded-xl bg-white/5 border border-white/10 px-3 py-2.5 text-white placeholder:text-white/40 focus:outline-none focus:border-white/30 text-sm";
+const inputCls = "w-full rounded-xl bg-white/5 border border-white/10 px-3 py-2.5 text-white placeholder:text-white/40 focus:outline-none text-sm";
 
 function Field({ label, hint, children }: { label: string; hint?: string; children: React.ReactNode }) {
   return (

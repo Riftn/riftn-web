@@ -299,7 +299,7 @@ export function FreeAssetsPanel() {
             onChange={(event) => { if (event.target.value !== query) { session.current.cancel(); setPreview(null); setQuery(event.target.value); } }}
             placeholder={placeholder}
             aria-label={placeholder}
-            className="h-9 w-full rounded-lg border border-white/12 bg-white/[0.055] pl-8 pr-8 text-[12px] text-white outline-none placeholder:text-white/30 focus:border-white/35 focus:bg-white/[0.08]"
+            className="h-9 w-full rounded-lg border border-white/12 bg-white/[0.055] pl-8 pr-8 text-[12px] text-white outline-none placeholder:text-white/30 focus:bg-white/[0.08]"
           />
           {query ? (
             <button type="button" onClick={() => { session.current.cancel(); setPreview(null); setQuery.complete(query, ""); }} aria-label={_copy("copy.3b7ea51793e9", { defaultValue: "Clear search" })} className="absolute right-1.5 top-1/2 -translate-y-1/2 rounded p-1 text-white/35 hover:bg-white/10 hover:text-white">

@@ -157,7 +157,7 @@ export function EditorTopBar() {
         value={title}
         onChange={(e) => setTitle(e.target.value)}
         aria-label={_copy("copy.aa94205ac1b4", { defaultValue: "Project title" })}
-        className="mx-auto hidden w-64 max-w-[40vw] rounded-md bg-transparent px-2 py-1 text-center text-sm text-white/90 outline-none ring-1 ring-transparent transition focus:bg-white/5 focus:ring-white/20 sm:block"
+        className="mx-auto hidden w-64 max-w-[40vw] rounded-md bg-transparent px-2 py-1 text-center text-sm text-white/90 outline-none ring-1 ring-transparent transition focus:bg-white/5 sm:block"
       />
 
       {/* Wide screens get the labelled glass bubbles. */}

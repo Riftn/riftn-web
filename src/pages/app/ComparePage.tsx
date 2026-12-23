@@ -207,7 +207,7 @@ export default function ComparePage() {
         image="https://riftn.com/og/compare.jpg"
       />
       <PageIsland title={copy('title', 'Compare Riftn')} icon="glossary" back backFallback="/">
-        <input type="search" aria-label={copy('search', 'Search features')} placeholder={copy('search', 'Search features')} value={search} onChange={event => setQuery(event.target.value)} className="mt-1 w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-white placeholder:text-white/40 focus:border-white/30 focus:outline-none" />
+        <input type="search" aria-label={copy('search', 'Search features')} placeholder={copy('search', 'Search features')} value={search} onChange={event => setQuery(event.target.value)} className="mt-1 w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-white placeholder:text-white/40 focus:outline-none" />
       </PageIsland>
       <PageBody>
         <PageSection>

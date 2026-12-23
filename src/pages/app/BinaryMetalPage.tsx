@@ -396,7 +396,7 @@ export default function BinaryMetalPage() {
                 rows={2}
                 spellCheck={false}
                 placeholder={t('binaryMetal.placeholder', { defaultValue: 'Your words, your riff' })}
-                className="mt-3 w-full resize-none rounded-xl border border-white/15 bg-black/30 px-3 py-3 text-[16px] font-semibold leading-snug text-white placeholder:text-zinc-500 focus:border-white/40 focus:outline-none lg:text-[20px]"
+                className="mt-3 w-full resize-none rounded-xl border border-white/15 bg-black/30 px-3 py-3 text-[16px] font-semibold leading-snug text-white placeholder:text-zinc-500 focus:outline-none lg:text-[20px]"
               />
               <p className="mt-2 text-right text-[12px] tabular-nums text-zinc-500">{chars}/{maxChars}</p>
             </PageSection>

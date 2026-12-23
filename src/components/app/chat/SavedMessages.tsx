@@ -1,5 +1,5 @@
-import { useMemo, useState } from 'react';
-import { ArrowLeft, ArrowUp, Bookmark, Folder, FolderPlus, MoreHorizontal, Pencil, Pin, PinOff, Trash2 } from 'lucide-react';
+import { useMemo, useState, type ReactNode } from 'react';
+import { ArrowLeft, ArrowUp, Bookmark, ChevronDown, Folder, FolderPlus, MoreHorizontal, Pencil, Pin, PinOff, Trash2 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useQueryClient } from '@tanstack/react-query';
@@ -8,6 +8,9 @@ import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { SavedContextMenu, savedDropdownItems, type SavedMenuAction } from '@/components/app/chat/SavedMenu';
 import { formatCount } from '@/lib/format-count';
+import { buildAvatarUrl } from '@/lib/media-url';
+import { cn } from '@/lib/utils';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { SavedFolderPickList } from '@/components/app/chat/SavedFolderPicker';
 import { SavedMessageLine } from '@/components/app/chat/SavedMessageLine';
 import {
@@ -18,6 +21,12 @@ import {
 
 const ICON_BTN = 'flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-zinc-300 [@media(hover:hover)]:hover:bg-white/10 [@media(hover:hover)]:hover:text-white';
 const SECTION = 'flex items-center gap-1.5 px-1 pb-1.5 text-[12px] font-semibold text-zinc-300';
+/** The names (and the pinned block) this person folded away, kept on this device. */
+const CLOSED_KEY = 'riftn.savedClosed';
+const readClosed = (): string[] => {
+  try { const v = JSON.parse(localStorage.getItem(CLOSED_KEY) || '[]'); return Array.isArray(v) ? v.map(String) : []; }
+  catch { return []; }
+};
 const byName = (a: SavedFolder, b: SavedFolder) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base', numeric: true });
 
 /** The "Saved messages" chip in the chat tabs row. It opens the Saved messages page; it never filters the list. */
@@ -64,6 +73,12 @@ export function SavedMessagesView({ address, chats, onBack, onOpenChat, initialT
   const folder = folders.find(f => f.id === folderId) ?? null;
   const pinned = list.data?.pages[0]?.pinned ?? [];
   const [sortByDate, setSortByDate] = useState(false);
+  const [closed, setClosed] = useState(readClosed);
+  const toggleClosed = (id: string) => {
+    const next = closed.includes(id) ? closed.filter(c => c !== id) : [...closed, id];
+    setClosed(next);
+    try { localStorage.setItem(CLOSED_KEY, JSON.stringify(next)); } catch { /* storage off: folds last until you leave */ }
+  };
   const sentTime = (item: SavedMessage) =>
     Date.parse(item.message?.createdAt ?? '') || parseInt(item.messageId.slice(0, 8), 16) * 1000 || 0;
   const items = list.data?.pages.flatMap(page => page.items) ?? [];
@@ -216,6 +231,11 @@ export function SavedMessagesView({ address, chats, onBack, onOpenChat, initialT
   const back = () => { if (folderId) { setFolderId(null); setNaming(null); } else onBack(); };
   const groupId = (item: SavedMessage) => item.self ? 'saved' : item.conversationId;
   const chatName = (id: string) => id === 'saved' ? title : chats.find(chat => chat.id === id)?.name || t('dm.conversation', { defaultValue: 'Conversation' });
+  /** The other person's photo in a 1:1 chat; group chats and your own notes keep an icon or letter. */
+  const face = (id: string) => {
+    const from = items.find(item => groupId(item) === id && item.peer && item.message?.sender?.address?.toLowerCase() === item.peer.toLowerCase())?.message?.sender;
+    return from ? buildAvatarUrl(from.address, from.avatarImageUrl) : undefined;
+  };
   const empty = list.isSuccess && !items.length && !pinned.length;
 
   return (
@@ -286,8 +306,9 @@ export function SavedMessagesView({ address, chats, onBack, onOpenChat, initialT
           )}
           {!!pinned.length && (
             <section data-saved-pins className="mt-2">
-              <h3 className={SECTION}><Pin className="h-3.5 w-3.5" />{t('savedFolders.pinnedMessages', { defaultValue: 'Pinned messages' })}</h3>
-              {pinned.map(line)}
+              <GroupHead open={!closed.includes('pins')} onToggle={() => toggleClosed('pins')} count={pinned.length} icon={<Pin className="h-4 w-4" />}
+                name={t('savedFolders.pinnedMessages', { defaultValue: 'Pinned messages' })} />
+              {!closed.includes('pins') && pinned.map(line)}
             </section>
           )}
           {items.length > 0 && <button type="button" aria-pressed={sortByDate} className="my-1 min-h-10 text-sm text-foreground" onClick={() => setSortByDate(v => !v)}>
@@ -295,8 +316,9 @@ export function SavedMessagesView({ address, chats, onBack, onOpenChat, initialT
           </button>}
           {sortByDate ? [...items].sort((a, b) => sentTime(b) - sentTime(a)).map(line) : Array.from(new Set(items.map(groupId))).map(id =>
             <section key={id} data-saved-chat className="mt-3">
-              <h3 className="px-1 pb-1 text-[12px] font-semibold text-zinc-300">{chatName(id)}</h3>
-              {items.filter(item => groupId(item) === id).map(line)}
+              <GroupHead open={!closed.includes(id)} onToggle={() => toggleClosed(id)} count={items.filter(item => groupId(item) === id).length}
+                name={chatName(id)} photo={face(id)} icon={id === 'saved' ? <Bookmark className="h-4 w-4" /> : undefined} />
+              {!closed.includes(id) && items.filter(item => groupId(item) === id).map(line)}
             </section>)}
           {list.hasNextPage && <button type="button" className="px-3 py-2 text-left text-[14px] text-white" disabled={list.isFetchingNextPage} onClick={() => void list.fetchNextPage()}>{t('common.loadMore', { defaultValue: 'Load more' })}</button>}
         </div>
@@ -310,6 +332,24 @@ export function SavedMessagesView({ address, chats, onBack, onOpenChat, initialT
         </DialogContent>
       </Dialog>
     </div>
+  );
+}
+
+/** Who a block of saved messages is from: photo, bold name, how many. Tap it to fold the block away. */
+function GroupHead({ name, count, open, onToggle, photo, icon }: { name: string; count: number; open: boolean; onToggle: () => void; photo?: string; icon?: ReactNode }) {
+  return (
+    <h3>
+      <button type="button" data-saved-group aria-expanded={open} onClick={onToggle}
+        className="flex min-h-11 w-full items-center gap-2.5 border-b border-white/[0.1] px-1 py-1.5 text-start">
+        <Avatar className="h-7 w-7 shrink-0">
+          {photo && <AvatarImage src={photo} alt="" />}
+          <AvatarFallback className="bg-white/[0.1] text-[12px] font-semibold text-white">{icon ?? name.charAt(0).toUpperCase()}</AvatarFallback>
+        </Avatar>
+        <span className="min-w-0 truncate text-[16px] font-bold text-white">{name}</span>
+        <span className="text-[13px] text-zinc-400">{formatCount(count)}</span>
+        <ChevronDown className={cn('ms-auto h-[18px] w-[18px] shrink-0 text-zinc-400 transition-transform duration-200', !open && '-rotate-90 rtl:rotate-90')} />
+      </button>
+    </h3>
   );
 }
 

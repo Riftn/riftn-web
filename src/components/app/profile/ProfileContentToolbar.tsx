@@ -220,7 +220,7 @@ export function ProfileContentToolbar({
               }}
               placeholder={t('profile.searchThisChannel', 'Search this channel')}
               aria-label={t('profile.searchThisChannel', 'Search this channel')}
-              className="w-full h-9 pl-9 pr-9 rounded-xl bg-zinc-800 border border-zinc-700 text-sm text-white placeholder-zinc-500 focus:border-zinc-500 focus:outline-none transition-colors [&::-webkit-search-cancel-button]:hidden"
+              className="w-full h-9 pl-9 pr-9 rounded-xl bg-zinc-800 border border-zinc-700 text-sm text-white placeholder-zinc-500 focus:outline-none transition-colors [&::-webkit-search-cancel-button]:hidden"
             />
             <button
               type="button"

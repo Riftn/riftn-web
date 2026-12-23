@@ -1357,7 +1357,7 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream, ini
     </fieldset>
   );
 
-  const inputClass = "w-full h-12 px-4 text-base bg-zinc-800/50 border border-white/20 rounded-xl text-white placeholder:text-zinc-500 outline-none focus:border-white/50";
+  const inputClass = "w-full h-12 px-4 text-base bg-zinc-800/50 border border-white/20 rounded-xl text-white placeholder:text-zinc-500 outline-none";
 
   return (
     // Scrim-tap / drag dismissal is locked while the mint sequence runs: an

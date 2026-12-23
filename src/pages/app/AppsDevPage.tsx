@@ -346,7 +346,7 @@ function CloudAppRow({ app }: { app: CloudAppSummary }) {
   };
 
   const button = 'flex items-center gap-1.5 rounded-md bg-zinc-800 px-3 py-1.5 text-xs font-semibold text-white hover:bg-zinc-700 disabled:opacity-40';
-  const input = 'min-w-0 flex-1 rounded-lg bg-black/40 px-3 py-2 text-sm text-white ring-1 ring-white/10 placeholder:text-zinc-500 focus:outline-none focus:ring-white/30';
+  const input = 'min-w-0 flex-1 rounded-lg bg-black/40 px-3 py-2 text-sm text-white ring-1 ring-white/10 placeholder:text-zinc-500 focus:outline-none';
   return (
     <div className="space-y-2 rounded-xl bg-black/40 p-2.5 ring-1 ring-white/10">
       <div className="flex flex-wrap items-center gap-2">
@@ -485,7 +485,7 @@ function CloudHosting({ signedIn }: { signedIn: boolean }) {
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder={t('miniApps.dev.cloud.namePlaceholder')}
-                className="min-w-0 flex-1 rounded-lg bg-black/40 px-3 py-2 text-sm text-white ring-1 ring-white/10 placeholder:text-zinc-500 focus:outline-none focus:ring-white/30"
+                className="min-w-0 flex-1 rounded-lg bg-black/40 px-3 py-2 text-sm text-white ring-1 ring-white/10 placeholder:text-zinc-500 focus:outline-none"
               />
               <button
                 type="submit"
@@ -558,7 +558,7 @@ function SignInApps({ signedIn }: { signedIn: boolean }) {
     }
   };
 
-  const input = 'w-full rounded-lg bg-black/40 px-3 py-2 text-sm text-white ring-1 ring-white/10 placeholder:text-zinc-500 focus:outline-none focus:ring-white/30';
+  const input = 'w-full rounded-lg bg-black/40 px-3 py-2 text-sm text-white ring-1 ring-white/10 placeholder:text-zinc-500 focus:outline-none';
   return (
     <Section title={t('miniApps.dev.signin.title')}>
       <p className="text-xs leading-relaxed text-zinc-400">
@@ -758,7 +758,7 @@ export default function AppsDevPage() {
               autoCapitalize="off"
               autoCorrect="off"
               spellCheck={false}
-              className="min-w-0 flex-1 rounded-lg bg-black/60 px-3 py-2 font-mono text-sm text-white ring-1 ring-white/10 placeholder:text-zinc-600 focus:outline-none focus:ring-white/30"
+              className="min-w-0 flex-1 rounded-lg bg-black/60 px-3 py-2 font-mono text-sm text-white ring-1 ring-white/10 placeholder:text-zinc-600 focus:outline-none"
             />
             <div className="flex gap-2">
               {!isLocal ? (

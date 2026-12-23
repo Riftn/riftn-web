@@ -793,8 +793,8 @@ export function DesktopSidebar({ onPostClick, onSignOut }: DesktopSidebarProps) 
                         "w-full h-[38px] pl-9 pr-8 rounded-xl text-[14px] [@media(any-pointer:coarse)]:text-[16px] outline-none transition-colors",
                         desktopNavTextColor,
                         isLightTheme
-                          ? "bg-black/5 border border-black/10 placeholder:text-zinc-500 focus:border-black/25"
-                          : "bg-white/5 border border-white/10 placeholder:text-zinc-500 focus:border-white/30"
+                          ? "bg-black/5 border border-black/10 placeholder:text-zinc-500"
+                          : "bg-white/5 border border-white/10 placeholder:text-zinc-500"
                       )}
                     />
                     {navQuery && (
@@ -1067,8 +1067,8 @@ export function DesktopSidebar({ onPostClick, onSignOut }: DesktopSidebarProps) 
                         "w-full h-[38px] pl-9 pr-8 rounded-xl text-[14px] [@media(any-pointer:coarse)]:text-[16px] outline-none transition-colors",
                         desktopNavTextColor,
                         isLightTheme
-                          ? "bg-black/5 border border-black/10 placeholder:text-zinc-500 focus:border-black/25"
-                          : "bg-white/5 border border-white/10 placeholder:text-zinc-500 focus:border-white/30"
+                          ? "bg-black/5 border border-black/10 placeholder:text-zinc-500"
+                          : "bg-white/5 border border-white/10 placeholder:text-zinc-500"
                       )}
                     />
                     {navQuery && (

@@ -369,7 +369,7 @@ export function MembersTab({ community, membership }: MembersTabProps) {
                 onChange={event => setSearch(event.target.value)}
                 placeholder={t('communities.manage.searchMembers', { defaultValue: 'Search members' })}
                 aria-label={t('communities.manage.searchMembers', { defaultValue: 'Search members' })}
-                className="h-9 rounded-xl pl-8 bg-white/[0.04] border-white/[0.08] text-white text-sm placeholder:text-zinc-600 focus-visible:border-white/20"
+                className="h-9 rounded-xl pl-8 bg-white/[0.04] border-white/[0.08] text-white text-sm placeholder:text-zinc-600"
               />
             </div>
 

@@ -379,7 +379,7 @@ const GuidePage: React.FC = () => {
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder={t("guide.searchPlaceholder")}
-                className="w-full h-9 pl-9 pr-16 rounded-xl bg-white/5 border border-white/10 text-sm text-white placeholder:text-white/30 focus:outline-none focus:border-white/20 focus:bg-white/[0.08] transition-all"
+                className="w-full h-9 pl-9 pr-16 rounded-xl bg-white/5 border border-white/10 text-sm text-white placeholder:text-white/30 focus:outline-none focus:bg-white/[0.08] transition-all"
               />
               {searchQuery ? (
                 <button

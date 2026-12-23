@@ -392,7 +392,7 @@ html:is([data-theme='light'], [data-system-tone='light']) [data-st-glass] {
   cursor: pointer;
   touch-action: none;
 }
-[data-sv-timing] span:focus-within { outline: 2px solid white; outline-offset: 2px; }
+[data-focus-keys] [data-sv-timing] span:focus-within { outline: 2px solid white; outline-offset: 2px; }
 [data-sv-timing] span {
   position: relative;
   flex: 1;

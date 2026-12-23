@@ -386,7 +386,7 @@ function DefaultSidebar({ isOpen, onOpenChange }: AppSidebarProps) {
           aria-label={t('sidebar.searchMenu')}
           data-menu-search
           data-search-surface
-          className="w-full h-[42px] pl-10 pr-11 rounded-xl bg-white/5 border border-white/10 text-[16px] text-white caret-current placeholder:text-zinc-500 outline-none focus:border-white/30 transition-colors"
+          className="w-full h-[42px] pl-10 pr-11 rounded-xl bg-white/5 border border-white/10 text-[16px] text-white caret-current placeholder:text-zinc-500 outline-none transition-colors"
         />
         {(menuQuery || (tabsHeader && searchOpen)) && (
           <button

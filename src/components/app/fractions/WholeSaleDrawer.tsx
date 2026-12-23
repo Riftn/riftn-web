@@ -36,7 +36,7 @@ import { SendFractionsDrawer } from './SendFractionsDrawer';
 
 const BTN = 'w-full bg-white/10 hover:bg-white/20 text-white border border-white/20 disabled:opacity-40';
 const INPUT =
-  'w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 pr-12 text-white placeholder:text-white/30 outline-none focus:border-white/30 transition-colors [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none';
+  'w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 pr-12 text-white placeholder:text-white/30 outline-none transition-colors [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none';
 
 export const fmtTokens = (v: string | number | null | undefined) =>
   Number(v ?? 0).toLocaleString(undefined, { maximumFractionDigits: 2 });

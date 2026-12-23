@@ -51,7 +51,7 @@ function BulletItem({ icon, text }: { icon: React.ReactNode; text: string }) {
 
 function FormField({ label, required, children }: { label: string; required?: boolean; children: React.ReactNode }) {
   return (
-    <label className="block space-y-2 rounded-xl focus-within:ring-2 focus-within:ring-white/80">
+    <label className="block space-y-2 rounded-xl">
       <span className="block text-zinc-300 text-sm">
         {label}{required && <span className="text-red-400 ml-1">*</span>}
       </span>

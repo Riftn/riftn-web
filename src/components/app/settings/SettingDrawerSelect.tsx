@@ -100,7 +100,7 @@ export function SettingDrawerSelect({
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder={title}
                 autoFocus
-                className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white/5 border border-white/10 text-white text-sm placeholder:text-zinc-500 focus:outline-none focus:border-white/20"
+                className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white/5 border border-white/10 text-white text-sm placeholder:text-zinc-500 focus:outline-none"
               />
             </div>
           </div>

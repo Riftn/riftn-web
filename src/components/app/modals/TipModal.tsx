@@ -563,7 +563,7 @@ function TipModalBody({
                   </span>
                 ) : null}
               </div>
-              <div className="rounded-xl bg-white/5 border border-white/10 focus-within:border-white/25 transition-colors">
+              <div className="rounded-xl bg-white/5 border border-white/10 transition-colors">
                 <textarea
                   id="tip-message"
                   value={message}

@@ -255,7 +255,7 @@ export function ScheduledMessagesDrawer({ open, onOpenChange, dmId, peerAddress,
                         maxLength={5000}
                         autoFocus
                         aria-label={t('dmSchedule.editLabel', { defaultValue: 'Edit message' })}
-                        className="w-full resize-none rounded-xl border border-white/15 bg-black/20 px-3 py-2 text-base text-white outline-none placeholder:text-white/40 focus:border-white/30 md:text-sm"
+                        className="w-full resize-none rounded-xl border border-white/15 bg-black/20 px-3 py-2 text-base text-white outline-none placeholder:text-white/40 md:text-sm"
                       />
                       <div className="flex gap-2">
                         <button type="button" data-kit-button="quiet" className="flex-1" onClick={() => setEditingId(null)}>

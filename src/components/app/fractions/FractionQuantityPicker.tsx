@@ -40,7 +40,7 @@ export function FractionQuantityPicker({ value, max, onChange, disabled, note }:
           disabled={disabled}
           onChange={(e) => onChange(Math.min(max, Math.max(0, parseInt(e.target.value) || 0)))}
           aria-label={t('fractions.howMany')}
-          className="w-20 bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-white text-center outline-none focus:border-white/30 [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none"
+          className="w-20 bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-white text-center outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none"
         />
       </div>
       <div className="flex gap-2">

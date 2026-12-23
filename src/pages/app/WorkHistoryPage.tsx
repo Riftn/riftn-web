@@ -105,7 +105,7 @@ export default function WorkHistoryPage() {
                 onChange={(e) => setSearch(e.target.value)}
                 aria-label={t('work.searchYourBounties')}
                 placeholder={t('work.searchByTitle')}
-                className="w-full pl-10 pr-3 py-2 rounded-lg bg-white/5 border border-white/10 text-sm text-white placeholder:text-white/40 focus:outline-none focus:border-white/30"
+                className="w-full pl-10 pr-3 py-2 rounded-lg bg-white/5 border border-white/10 text-sm text-white placeholder:text-white/40 focus:outline-none"
               />
             </div>
             <select

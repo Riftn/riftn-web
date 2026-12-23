@@ -369,7 +369,7 @@ export function GeneratePanel() {
               ? _copy("copy.a931594a03cd", { defaultValue: "Describe the shot you want" })
               : _copy("copy.f0c4005c1962", { defaultValue: "Describe the image you want" })
         }
-        className="w-full resize-y rounded-xl border border-white/10 bg-black/40 px-3 py-2.5 text-[13px] leading-relaxed text-white outline-none transition placeholder:text-white/35 focus:border-white/30"
+        className="w-full resize-y rounded-xl border border-white/10 bg-black/40 px-3 py-2.5 text-[13px] leading-relaxed text-white outline-none transition placeholder:text-white/35"
       />
 
       {kind === 'voice' ? (

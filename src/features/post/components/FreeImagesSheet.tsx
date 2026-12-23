@@ -94,7 +94,7 @@ export function FreeImagesSheet({ open, onOpenChange, initialQuery, forArticleCo
           className="shrink-0 space-y-2 px-4 pt-3"
           onSubmit={(e) => { e.preventDefault(); if (query.trim()) setSubmitted(query.trim()); }}
         >
-          <div className="relative rounded-xl focus-within:ring-2 focus-within:ring-current">
+          <div className="relative rounded-xl">
             <Search aria-hidden="true" className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-white/70" />
             <Input
               data-search-surface

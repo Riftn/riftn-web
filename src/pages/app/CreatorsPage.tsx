@@ -150,45 +150,45 @@ function CreatorsPageInner() {
           <div className="bg-zinc-900/50 backdrop-blur-xl border border-white/10 rounded-2xl p-6 space-y-5">
             <div className="space-y-2">
               <Label htmlFor="x_username" className="text-zinc-300">{t('creators.xUsername', 'X (Twitter) Username')}</Label>
-              <Input id="x_username" name="x_username" placeholder={_copy("copy.93100fc44c0a", { defaultValue: "@username" })} value={formData.x_username} onChange={handleChange} className="bg-zinc-800/50 border-zinc-700 focus:border-zinc-500" />
+              <Input id="x_username" name="x_username" placeholder={_copy("copy.93100fc44c0a", { defaultValue: "@username" })} value={formData.x_username} onChange={handleChange} className="bg-zinc-800/50 border-zinc-700" />
             </div>
             <div className="space-y-2">
               <Label htmlFor="youtube_username" className="text-zinc-300">{t('creators.youtubeUsername', 'YouTube Username')}</Label>
-              <Input id="youtube_username" name="youtube_username" placeholder={_copy("copy.1a00975a0ac1", { defaultValue: "@channel" })} value={formData.youtube_username} onChange={handleChange} className="bg-zinc-800/50 border-zinc-700 focus:border-zinc-500" />
+              <Input id="youtube_username" name="youtube_username" placeholder={_copy("copy.1a00975a0ac1", { defaultValue: "@channel" })} value={formData.youtube_username} onChange={handleChange} className="bg-zinc-800/50 border-zinc-700" />
             </div>
             <div className="space-y-2">
               <Label htmlFor="twitch_username" className="text-zinc-300">{t('creators.twitchUsername', 'Twitch Username')}</Label>
-              <Input id="twitch_username" name="twitch_username" placeholder={_copy("copy.93100fc44c0a", { defaultValue: "@username" })} value={formData.twitch_username} onChange={handleChange} className="bg-zinc-800/50 border-zinc-700 focus:border-zinc-500" />
+              <Input id="twitch_username" name="twitch_username" placeholder={_copy("copy.93100fc44c0a", { defaultValue: "@username" })} value={formData.twitch_username} onChange={handleChange} className="bg-zinc-800/50 border-zinc-700" />
             </div>
             <div className="space-y-2">
               <Label htmlFor="instagram_username" className="text-zinc-300">{t('creators.instagramUsername', 'Instagram Username')}</Label>
-              <Input id="instagram_username" name="instagram_username" placeholder={_copy("copy.93100fc44c0a", { defaultValue: "@username" })} value={formData.instagram_username} onChange={handleChange} className="bg-zinc-800/50 border-zinc-700 focus:border-zinc-500" />
+              <Input id="instagram_username" name="instagram_username" placeholder={_copy("copy.93100fc44c0a", { defaultValue: "@username" })} value={formData.instagram_username} onChange={handleChange} className="bg-zinc-800/50 border-zinc-700" />
             </div>
             <div className="space-y-2">
               <Label htmlFor="tiktok_username" className="text-zinc-300">{t('creators.tiktokUsername', 'TikTok Username')}</Label>
-              <Input id="tiktok_username" name="tiktok_username" placeholder={_copy("copy.93100fc44c0a", { defaultValue: "@username" })} value={formData.tiktok_username} onChange={handleChange} className="bg-zinc-800/50 border-zinc-700 focus:border-zinc-500" />
+              <Input id="tiktok_username" name="tiktok_username" placeholder={_copy("copy.93100fc44c0a", { defaultValue: "@username" })} value={formData.tiktok_username} onChange={handleChange} className="bg-zinc-800/50 border-zinc-700" />
             </div>
             <div className="space-y-2">
               <Label htmlFor="other_socials" className="text-zinc-300">{t('creators.otherSocials', 'Other Usernames/Socials')}</Label>
-              <Textarea id="other_socials" name="other_socials" placeholder="" value={formData.other_socials} onChange={handleChange} className="bg-zinc-800/50 border-zinc-700 focus:border-zinc-500 min-h-[80px]" />
+              <Textarea id="other_socials" name="other_socials" placeholder="" value={formData.other_socials} onChange={handleChange} className="bg-zinc-800/50 border-zinc-700 min-h-[80px]" />
             </div>
             <div className="space-y-2">
               <Label htmlFor="total_follower_reach" className="text-zinc-300">
                 {t('creators.totalFollowerReach', 'Total Follower Reach')} <span className="text-red-400">*</span>
               </Label>
-              <Input id="total_follower_reach" name="total_follower_reach" placeholder={t('creators.followerReachPlaceholder', 'e.g., 500K across all platforms')} value={formData.total_follower_reach} onChange={handleChange} required className="bg-zinc-800/50 border-zinc-700 focus:border-zinc-500" />
+              <Input id="total_follower_reach" name="total_follower_reach" placeholder={t('creators.followerReachPlaceholder', 'e.g., 500K across all platforms')} value={formData.total_follower_reach} onChange={handleChange} required className="bg-zinc-800/50 border-zinc-700" />
             </div>
             <div className="space-y-2">
               <Label htmlFor="email" className="text-zinc-300">
                 {t('creators.emailOrTelegram', 'Email or Telegram ID to Contact')} <span className="text-red-400">*</span>
               </Label>
-              <Input id="email" name="email" placeholder={t('creators.emailPlaceholder', 'you@example.com or @username')} value={formData.email} onChange={handleChange} required className="bg-zinc-800/50 border-zinc-700 focus:border-zinc-500" />
+              <Input id="email" name="email" placeholder={t('creators.emailPlaceholder', 'you@example.com or @username')} value={formData.email} onChange={handleChange} required className="bg-zinc-800/50 border-zinc-700" />
             </div>
             <div className="space-y-2">
               <Label htmlFor="expected_compensation" className="text-zinc-300">
                 {t('creators.expectedCompensation', 'Expected Compensation')} <span className="text-red-400">*</span>
               </Label>
-              <Input id="expected_compensation" name="expected_compensation" placeholder={t('creators.compensationPlaceholder', 'e.g., $100/month')} value={formData.expected_compensation} onChange={handleChange} required className="bg-zinc-800/50 border-zinc-700 focus:border-zinc-500" />
+              <Input id="expected_compensation" name="expected_compensation" placeholder={t('creators.compensationPlaceholder', 'e.g., $100/month')} value={formData.expected_compensation} onChange={handleChange} required className="bg-zinc-800/50 border-zinc-700" />
             </div>
           </div>
 

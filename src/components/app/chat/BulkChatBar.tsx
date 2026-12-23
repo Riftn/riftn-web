@@ -139,7 +139,7 @@ function BulkReplyDialog({ open, onOpenChange, count, onSend }: {
           rows={4}
           maxLength={4000}
           placeholder={t('chatBulk.replyPlaceholder', 'Write a message…')}
-          className="w-full resize-none rounded-xl border border-white/10 bg-black/40 p-3 text-[15px] text-white outline-none placeholder:text-zinc-500 focus:border-white/30"
+          className="w-full resize-none rounded-xl border border-white/10 bg-black/40 p-3 text-[15px] text-white outline-none placeholder:text-zinc-500"
         />
         <div className="flex justify-end gap-2">
           <button type="button" onClick={() => onOpenChange(false)} disabled={sending} className="h-10 rounded-xl px-4 text-sm font-semibold text-zinc-300 hover:bg-white/10">

@@ -145,7 +145,7 @@ html:is([data-theme='light'], [data-system-tone='light']) .nft-pro .nft-pro-chec
   outline: none;
 }
 .nft-pro .nft-pro-input::placeholder { color: var(--np-muted2); }
-.nft-pro-input:focus-visible { border-color: var(--np-muted); }
+[data-focus-keys] .nft-pro-input:focus-visible { border-color: var(--np-muted); }
 @media (max-width: 767px) { .nft-pro .nft-pro-input { font-size: 16px; } }
 
 .nft-pro-sweep .nft-pro-range { accent-color: var(--np-ink); height: 28px; }

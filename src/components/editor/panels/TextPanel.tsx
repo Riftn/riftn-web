@@ -41,7 +41,7 @@ export function TextPanel() {
         <ScreenSwitch />
         {words.map((word, index) => <label key={word.id} className="block space-y-1">
           <span className="text-xs text-white/65">{_copy("editor.menu.editText")} {index + 1}</span>
-          <textarea disabled={word.locked} aria-label={`${_copy("editor.menu.editText")} ${index + 1}`} rows={word.fontSize >= 80 ? 3 : 2} value={word.text} onChange={e => updateTextClip(word.id, { text: e.target.value })} className="w-full resize-y rounded-lg border border-white/20 bg-white/5 px-3 py-2 text-sm text-white focus:border-white/60 focus:outline-none disabled:opacity-50" />
+          <textarea disabled={word.locked} aria-label={`${_copy("editor.menu.editText")} ${index + 1}`} rows={word.fontSize >= 80 ? 3 : 2} value={word.text} onChange={e => updateTextClip(word.id, { text: e.target.value })} className="w-full resize-y rounded-lg border border-white/20 bg-white/5 px-3 py-2 text-sm text-white focus:outline-none disabled:opacity-50" />
         </label>)}
       </section>}
       <PanelHeading>{_copy("copy.1b4d10038c32", { defaultValue: "Add text" })}</PanelHeading>

@@ -199,7 +199,7 @@ export function CreateEarnNftForm({ onBack, onDone, preview }: {
               rows={3}
               aria-label={t('nftCreate.text', { defaultValue: 'Text' })}
               placeholder={t('nftCreate.writeSomething', { defaultValue: 'Write something' })}
-              className="mt-3 block min-h-[96px] w-full box-border resize-y rounded-xl border border-white/[0.12] bg-white/[0.04] px-3 py-3 text-[16px] leading-[1.45] text-white placeholder:text-white/45 focus:border-white/30 focus:outline-none lg:text-[15px]"
+              className="mt-3 block min-h-[96px] w-full box-border resize-y rounded-xl border border-white/[0.12] bg-white/[0.04] px-3 py-3 text-[16px] leading-[1.45] text-white placeholder:text-white/45 focus:outline-none lg:text-[15px]"
             />
           </div>
 
@@ -222,7 +222,7 @@ export function CreateEarnNftForm({ onBack, onDone, preview }: {
                   disabled={busy}
                   aria-label={t('earnNft.postLink', { defaultValue: 'Post link' })}
                   placeholder={t('earnNft.postLinkPlaceholder', { defaultValue: 'Paste a link to one of your posts' })}
-                  className="mt-2 w-full box-border rounded-lg border border-white/15 bg-white/5 px-3 py-2.5 text-[16px] text-white placeholder:text-white/40 focus:border-white/40 focus:outline-none lg:text-[15px]"
+                  className="mt-2 w-full box-border rounded-lg border border-white/15 bg-white/5 px-3 py-2.5 text-[16px] text-white placeholder:text-white/40 focus:outline-none lg:text-[15px]"
                 />
               ) : (
                 <div className="mt-2 flex max-h-[232px] flex-col overflow-y-auto" role="radiogroup">
@@ -266,7 +266,7 @@ export function CreateEarnNftForm({ onBack, onDone, preview }: {
                 disabled={busy}
                 aria-label={t('nftCreate.copiesAmount', { defaultValue: 'How many copies' })}
                 aria-invalid={!copiesOk}
-                className="w-full box-border rounded-lg border border-white/15 bg-white/5 px-3 py-2.5 text-[16px] tabular-nums text-white placeholder:text-white/40 focus:border-white/40 focus:outline-none lg:text-[15px]"
+                className="w-full box-border rounded-lg border border-white/15 bg-white/5 px-3 py-2.5 text-[16px] tabular-nums text-white placeholder:text-white/40 focus:outline-none lg:text-[15px]"
               />
             </div>
             <div data-earn-create-row="earn" className="px-4 py-3">

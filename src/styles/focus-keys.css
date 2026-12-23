@@ -1,14 +1,25 @@
 /* Focus rings only while someone is moving with the keyboard (focus-keys.ts).
    After a tap or click, Radix returns focus to the trigger and Chrome marks it
-   :focus-visible, which drew a white ring on every pressed button. Text fields
-   keep their focus look, since you tap those to type. :not(#_) lifts this
-   above the theme rings (jungle, osaka, war use #app-root + !important), and
-   the ring variables cover Tailwind's focus-visible:ring-* utilities. */
-html:not([data-focus-keys]) :is(:focus-visible, :focus):not(input, textarea, select, [contenteditable='true'], [contenteditable='']):not(#_):not(#_) {
+   :focus-visible, which drew a white ring on every pressed button. Browsers
+   also mark every clicked text field :focus-visible, so fields are covered
+   too: the caret shows where you are typing. :not(#_) lifts this above the
+   theme rings (jungle, osaka, war use #app-root + !important), and the ring
+   variables cover Tailwind's focus-visible:ring-* utilities. */
+html:not([data-focus-keys]) :is(:focus-visible, :focus):not(#_):not(#_) {
   outline: none !important;
+}
+/* A field with its own resting ring-1 edge keeps it while focused. */
+html:not([data-focus-keys]) :is(:focus-visible, :focus):not(:is(input, textarea, select).ring-1):not(#_):not(#_) {
   --tw-ring-shadow: 0 0 #0000 !important;
   --tw-ring-offset-shadow: 0 0 #0000 !important;
 }
 html:not([data-focus-keys])[data-theme='war'] [data-filter-chip]:focus-visible:not(#_):not(#_) {
   box-shadow: none !important;
+}
+/* Tailwind's outline-none is a see-through outline, not a missing one. A field
+   that animates its styles (every field, with reduced motion on) faded into it
+   from the text colour, which flashed a solid white box for a frame on focus.
+   Starting from see-through leaves nothing to fade. */
+:where(input, textarea, select, button, a, [contenteditable], [role], [tabindex]):where(:not(:focus)) {
+  outline-color: transparent;
 }

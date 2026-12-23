@@ -170,14 +170,14 @@ export function FeedbackSection({ source }: { source?: 'converter' | 'migration'
               onChange={(e) => setBody(e.target.value.slice(0, bodyLimit))}
               rows={4}
               placeholder={t('stats.feedback.placeholder', 'In your own words…')}
-              className="w-full rounded-xl bg-zinc-950 border border-zinc-800 p-3 text-sm text-white placeholder:text-zinc-600 outline-none focus:border-zinc-600 resize-none"
+              className="w-full rounded-xl bg-zinc-950 border border-zinc-800 p-3 text-sm text-white placeholder:text-zinc-600 outline-none resize-none"
             />
 
             <input
               value={timeUsing}
               onChange={(e) => setTimeUsing(e.target.value.slice(0, 80))}
               placeholder={t('stats.feedback.timeUsingPlaceholder', 'How long have you been here? (optional)')}
-              className="mt-2 w-full rounded-xl bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm text-white placeholder:text-zinc-600 outline-none focus:border-zinc-600"
+              className="mt-2 w-full rounded-xl bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm text-white placeholder:text-zinc-600 outline-none"
             />
 
             <label className="mt-3 flex items-start gap-2 cursor-pointer">

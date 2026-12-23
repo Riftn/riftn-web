@@ -357,7 +357,7 @@ export function PosterConfigDialog({ open, onOpenChange, userPrompt, onConfirm }
             <label className="text-xs font-medium text-white/60 mb-2 block uppercase tracking-wider">{_copy("copy.e12e4ed58e74", { defaultValue: "Style Archetype" })}</label>
             <Select value={style} onValueChange={setStyle}>
               <SelectTrigger
-                className="w-full h-auto px-3 py-2.5 rounded-xl bg-white/5 border border-white/10 text-sm text-white hover:bg-white/[0.07] focus:ring-0 focus:ring-offset-0 focus:border-white/25 transition-colors [&>svg]:opacity-70 [&>svg]:ml-2"
+                className="w-full h-auto px-3 py-2.5 rounded-xl bg-white/5 border border-white/10 text-sm text-white hover:bg-white/[0.07] focus:ring-0 focus:ring-offset-0 transition-colors [&>svg]:opacity-70 [&>svg]:ml-2"
                 style={{ fontFamily: 'Manrope, sans-serif' }}
               >
                 <SelectValue placeholder={_copy("copy.cba3a8fc4421", { defaultValue: "Select style…" })} />
@@ -448,7 +448,7 @@ export function PosterConfigDialog({ open, onOpenChange, userPrompt, onConfirm }
               onChange={(e) => setTagline(e.target.value)}
               placeholder={_copy("copy.e61b27acb2aa", { defaultValue: "e.g. Own your feed. Own your future." })}
               maxLength={60}
-              className="w-full px-3 py-2.5 rounded-xl bg-white/5 border border-white/10 text-sm text-white placeholder:text-white/25 focus:outline-none focus:border-white/25 transition-colors"
+              className="w-full px-3 py-2.5 rounded-xl bg-white/5 border border-white/10 text-sm text-white placeholder:text-white/25 focus:outline-none transition-colors"
               style={{ fontFamily: 'Manrope, sans-serif', letterSpacing: '0.02em' }}
             />
           </div>
@@ -492,7 +492,7 @@ export function PosterConfigDialog({ open, onOpenChange, userPrompt, onConfirm }
               onChange={(e) => setExtraNotes(e.target.value)}
               placeholder={_copy("copy.15f104f92100", { defaultValue: "e.g. Add a subtle magenta glow. Show a hand holding a phone." })}
               rows={2}
-              className="w-full px-3 py-2.5 rounded-xl bg-white/5 border border-white/10 text-sm text-white placeholder:text-white/25 focus:outline-none focus:border-white/25 transition-colors resize-none"
+              className="w-full px-3 py-2.5 rounded-xl bg-white/5 border border-white/10 text-sm text-white placeholder:text-white/25 focus:outline-none transition-colors resize-none"
             />
           </div>
         </div>

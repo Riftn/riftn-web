@@ -254,7 +254,7 @@ export const NewMessageDrawer = forwardRef<NewMessageDrawerHandle, NewMessageDra
           </div>
 
           <div className="px-4">
-            <label className="flex items-center gap-2 h-11 px-3 rounded-xl bg-white/[0.07] border border-white/15 focus-within:border-white/30">
+            <label className="flex items-center gap-2 h-11 px-3 rounded-xl bg-white/[0.07] border border-white/15">
               <span className="text-sm font-semibold text-zinc-400">{t('messages.newDrawer.to', { defaultValue: 'To' })}</span>
               <input
                 ref={inputRef}
