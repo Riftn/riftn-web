@@ -3021,6 +3021,8 @@
     "messageFailed": "Mesajın eklenemedi. Bahşiş gönderilmedi.",
     "wallLabel": "Bahşiş mesajları",
     "railTitle": "Bahşişler",
+    "tippers_one": "{{shown}} kişi bahşiş verdi",
+    "tippers_other": "{{shown}} kişi bahşiş verdi",
     "railTotal": "{{amount}} token",
     "tokensUnit": "token"
   },

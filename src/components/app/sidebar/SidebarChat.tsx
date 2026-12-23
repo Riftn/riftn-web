@@ -1,4 +1,5 @@
 import { PublicAttachment } from '@/components/app/chat/PublicAttachment';
+import { ChatLinesLoading } from '@/components/app/chat/ChatLoading';
 import { outsideImage } from '@/lib/outside-image';
 import { FullscreenImageViewerLazy } from '@/components/app/cards/FullscreenImageViewerLazy';
 import CornerDownRight from "@/components/ui/cut-icons/reply";
@@ -42,7 +43,6 @@ import { useQueryClient } from '@tanstack/react-query';
 import { seedProfileCache } from '@/lib/profile-cache-seed';
 import { preloadRoute } from '@/lib/route-preload';
 import { expandChat, forgetChatOrigin } from '@/lib/chat-expand';
-import { Skeleton } from '@/components/ui/skeleton';
 import { AppState } from '@/components/app/AppState';
 import { VoiceRecorder } from '@/components/app/chat/VoiceRecorder';
 import { VoiceWaveformPlayer } from '../chat/VoiceWaveformPlayer';
@@ -545,21 +545,7 @@ export function SidebarChat({ isActive }: SidebarChatProps) {
             </p>
           )}
           {isLoading ? (
-            <>
-              {[...Array(4)].map((_, i) => (
-                <div
-                  key={i}
-                  className="flex items-start gap-2"
-                  style={{ paddingLeft: '10px', paddingRight: '10px' }}
-                >
-                  <Skeleton className="w-6 h-6 rounded-avatar bg-white/[0.06] flex-shrink-0" />
-                  <div className="space-y-1 flex-1 min-w-0">
-                    <Skeleton className="h-3 w-16 bg-white/[0.06]" />
-                    <Skeleton className="h-3 w-32 bg-white/[0.06]" />
-                  </div>
-                </div>
-              ))}
-            </>
+            <ChatLinesLoading size="side" />
           ) : mergedItems.length === 0 ? (
             <AppState icon="messages" title={_copy("copy.f42e0f66017d", { defaultValue: "No messages yet" })} description={_copy("copy.937510f750fd", { defaultValue: "Be the first to say hello." })} size="compact" className="h-full" />
           ) : (

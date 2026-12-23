@@ -1,4 +1,5 @@
 import { useTranslation as _useCopy } from 'react-i18next';
+import { ChatLinesLoading } from '@/components/app/chat/ChatLoading';
 /**
  * Go Live Broadcaster
  * ===================
@@ -3037,7 +3038,7 @@ export function GoLiveBroadcaster({
           picture, so the room is always in view and nothing jumps to show it. */}
       {!fullBleed && (openPanel === 'none' || openPanel === 'chat') && tokenId && (
         <div className="flex min-h-0 flex-1 flex-col [&>div]:mt-0 [&>div]:border-t-0 [&>div]:pt-0">
-          <Suspense fallback={<ChatSkeleton />}>
+          <Suspense fallback={<ChatLinesLoading size="live" />}>
             <LivePostChat tokenId={tokenId} streamId={streamId ?? undefined} isHost menuInDrawer />
           </Suspense>
         </div>
@@ -3075,9 +3076,7 @@ export function GoLiveBroadcaster({
         >
           <Suspense
             fallback={
-              <div className="flex items-center justify-center py-10">
-                <Loader2 className="h-5 w-5 animate-spin text-white/60" />
-              </div>
+              <ChatLinesLoading size="live" count={5} />
             }
           >
             {/* isHost: the same panel viewers see on the post page, plus the
@@ -3248,21 +3247,6 @@ export function GoLiveBroadcaster({
         onOpenChange={setConfirmEnd}
         onConfirm={() => void handleEnd()}
       />
-    </div>
-  );
-}
-
-/** The chat column's first frame: the shape of a quiet room, so nothing jumps when it loads. */
-function ChatSkeleton() {
-  return (
-    <div className="flex h-full min-h-[16rem] flex-col justify-end gap-3" aria-hidden>
-      {[72, 56, 84].map((w, i) => (
-        <div key={i} className="flex items-center gap-2">
-          <div className="size-6 shrink-0 animate-pulse rounded-full bg-white/10" />
-          <div className="h-3 animate-pulse rounded-full bg-white/10" style={{ width: `${w}%` }} />
-        </div>
-      ))}
-      <div className="mt-1 h-10 animate-pulse rounded-xl bg-white/[0.06]" />
     </div>
   );
 }

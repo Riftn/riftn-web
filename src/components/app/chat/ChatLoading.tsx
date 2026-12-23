@@ -1,3 +1,5 @@
+import type { CSSProperties } from 'react';
+
 const NAME_W = ['38%', '27%', '46%', '31%'];
 const LINE_W = ['64%', '78%', '52%', '70%'];
 
@@ -40,4 +42,42 @@ export function ThreadLoading() {
       ))}
     </div>
   );
+}
+
+/**
+ * Lines of a room while they load: Public Chat, a live, a stage, a group.
+ * Drawn with the boot page's own classes (.bskel-lines, index.html) and
+ * stacked from the newest line up, so the HTML, the page's code and the
+ * history all wait on one still picture. `size` is the room's own row.
+ */
+export function ChatLinesLoading({ size, count = 12, className = '', style }: { size?: 'room' | 'side' | 'live'; count?: number; className?: string; style?: CSSProperties }) {
+  return (
+    <div aria-hidden="true" data-chat-lines-loading data-size={size} style={style} className={`bskel-lines ${className}`}>
+      {Array.from({ length: count }, (_, i) => <i key={i}><b /><s><b /><b /><b /><b /></s></i>)}
+    </div>
+  );
+}
+
+/** A whole room (top bar, lines, message box) before its code has arrived. */
+export function ChatRoomLoading() {
+  return (
+    <div aria-hidden="true" className="bskel-thread">
+      <div className="bskel-thread-top"><b /><s><b /><b /></s></div>
+      <ChatLinesLoading />
+      <div className="bskel-thread-box"><b /></div>
+    </div>
+  );
+}
+
+/** /chat opens on the public room: its link, or signed out on a computer. Same test as the boot script in index.html. */
+export function opensPublicChat(): boolean {
+  const params = new URLSearchParams(window.location.search);
+  if (params.get('chat') === 'public') return true;
+  if (params.has('chat') || params.has('with') || params.has('room')) return false;
+  try {
+    return window.matchMedia('(min-width: 1024px)').matches &&
+      !localStorage.getItem('dehub_token') && !localStorage.getItem('dehub_refresh_token');
+  } catch {
+    return false;
+  }
 }

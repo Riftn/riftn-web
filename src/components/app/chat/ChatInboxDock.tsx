@@ -9,6 +9,7 @@
  */
 
 import { Suspense, lazy, useCallback, useEffect, useMemo, useState } from 'react';
+import { ChatLinesLoading, ThreadLoading } from '@/components/app/chat/ChatLoading';
 import { useTranslation } from 'react-i18next';
 import { Loader2, Minus } from 'lucide-react';
 import X from '@/components/ui/cut-icons/close';
@@ -122,7 +123,7 @@ function ChatInboxPanel() {
   let body: React.ReactNode;
   if (view.kind === 'dm') {
     body = (
-      <Suspense fallback={<Spinner />}>
+      <Suspense fallback={<ThreadLoading />}>
         <DirectMessageChat key={conversationIdentity(view.conversation)} dock dockBack conversation={view.conversation} onBack={toList} headerActions={controls} />
       </Suspense>
     );
@@ -130,7 +131,7 @@ function ChatInboxPanel() {
     body = <PublicChat onBack={toList} phoneB headerActions={controls} />;
   } else if (view.kind === 'room') {
     body = (
-      <Suspense fallback={<Spinner />}>
+      <Suspense fallback={<ChatLinesLoading size="room" />}>
         <RoomChatPane key={view.community.id} community={view.community} onBack={toList} headerActions={controls} />
       </Suspense>
     );

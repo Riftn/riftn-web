@@ -85,7 +85,7 @@ const DexPoolPage = React.lazy(() => import("@/pages/app/DexPoolPage"));
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { isPostPagePath } from "@/lib/post-page-path";
 import { PostPageLoading } from "@/components/app/QuietPostLoading";
-import { InboxRows } from '@/components/app/chat/ChatLoading';
+import { ChatRoomLoading, InboxRows, opensPublicChat } from '@/components/app/chat/ChatLoading';
 import { loadPostPage } from "@/lib/preload-post-page";
 import { SurfaceTransition } from "@/components/transitions/SurfaceTransition";
 import { MobileBottomNav, loadAppLayout } from "@/lib/bottom-nav-code";
@@ -438,12 +438,14 @@ const ChatPageLoader = () => {
   const { t: copy } = _useCopy();
   const phone = useIsTabletOrMobile();
   const [listFirst] = useState(() => !window.location.search);
+  const [room] = useState(opensPublicChat);
   return (
     <div role="status" aria-label={copy('copy.dc380888c4e2', { defaultValue: 'Loading' })} data-startup-skeleton className="fixed inset-0 z-[70] flex h-[100dvh] overflow-hidden">
-      <div aria-hidden="true" className="flex h-full w-full flex-col md:w-[clamp(18rem,30vw,26.5rem)] md:shrink-0 md:border-r md:border-white/[0.07]">
+      <div aria-hidden="true" className={`${room ? 'hidden md:flex' : 'flex'} h-full w-full flex-col md:w-[clamp(18rem,30vw,26.5rem)] md:shrink-0 md:border-r md:border-white/[0.07]`}>
         <div className="px-3 pb-2 pt-3"><div className="theme-skeleton h-12 rounded-2xl" /></div>
         <InboxRows count={7} />
       </div>
+      {room && <ChatRoomLoading />}
       {phone && listFirst && <Suspense fallback={null}><MobileBottomNav /></Suspense>}
     </div>
   );

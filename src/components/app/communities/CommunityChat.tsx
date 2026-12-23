@@ -1,4 +1,5 @@
 import { createPortal } from 'react-dom';
+import { ChatLinesLoading } from '@/components/app/chat/ChatLoading';
 import { outsideImage } from '@/lib/outside-image';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useHoldBottomNav } from '@/lib/bottom-nav-hold';
@@ -92,7 +93,6 @@ import { isCatchUpCommand } from '@/lib/community-recap';
 import { CHAT_LIMIT, PREVIEW_LIMIT, messagePreview, toolCopy } from '@/lib/community-tools';
 import { CommunityChatTools } from './CommunityChatTools';
 import { outgoing, quoteDraft, roomLabels } from '@/lib/community-extras';
-import { Skeleton } from '@/components/ui/skeleton';
 import { TranslatableText, SharedTranslationContext } from '../TranslatableText';
 import { useTranslation } from 'react-i18next';
 import { motion } from 'framer-motion';
@@ -1367,17 +1367,7 @@ export function CommunityChat({ communityId, community, membership, isMember, me
               </button>
             )}
             {isLoading ? (
-              <div className="space-y-3 py-2 px-3">
-                {[...Array(5)].map((_, i) => (
-                  <div key={i} className="flex items-start gap-2">
-                    <Skeleton className="w-7 h-7 rounded-avatar bg-white/[0.06]" />
-                    <div className="space-y-1 flex-1">
-                      <Skeleton className="h-3 w-20 bg-white/[0.06]" />
-                      <Skeleton className="h-3 w-40 bg-white/[0.06]" />
-                    </div>
-                  </div>
-                ))}
-              </div>
+              <ChatLinesLoading size="room" />
             ) : messages.length === 0 && historyError ? null : messages.length === 0 ? (
               <AppState
                 icon="messages"

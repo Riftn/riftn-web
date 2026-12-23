@@ -1,4 +1,5 @@
 import { articleRestrictions } from '@/lib/article-translation';
+import { ChatLinesLoading } from '@/components/app/chat/ChatLoading';
 import { peekPendingChatLink, setPendingChatLink } from '@/lib/chat-message-link-core';
 import { isReelVideo } from '@/lib/profile-reel';
 import { liveShareCopy } from '../../../server/live-share-copy.js';
@@ -1650,7 +1651,7 @@ function SinglePostPageContent({ inOverlay = false, overrideId, detailsOnly = fa
             immersive={isFullBleedLive}
             chatSlot={
               id ? (
-                <Suspense fallback={null}>
+                <Suspense fallback={<ChatLinesLoading size="live" />}>
                   {/* streamId is the ObjectId the live routes take; it resolves
                       the audience figure in the chat header, which without it
                       used to fall back to the platform-wide chat online count. */}

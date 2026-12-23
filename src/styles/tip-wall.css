@@ -1,81 +1,52 @@
-/* Coin rail (tipped comments) + the landing glow every new comment gets.
+/* Tips on a post: one line, the list it opens, and the landing glow every new
+   comment gets.
 
-   Glass colours come from currentColor, so the chips read on every theme
-   without a per-theme sheet; the gold stays gold everywhere. */
+   Glass colours come from currentColor, so they read on every theme without a
+   per-theme sheet; the gold stays gold everywhere. */
 
-.dh-tip-rail {
-  --tip-r: 12px;
-  --tip-pad: 4px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: 10px 0 8px;
-}
-html:is([data-theme="war"], [data-theme="hacker"]) .dh-tip-rail { --tip-r: 4px; }
+.dh-tip-line, .dh-tip-list { --tip-r: 8px; }
+html:is([data-theme="war"], [data-theme="hacker"]) :is(.dh-tip-line, .dh-tip-list) { --tip-r: 4px; }
 
-.dh-tip-rail-head {
-  display: flex; align-items: center; gap: 6px;
-  font-size: 12px; font-weight: 700; letter-spacing: 0.01em;
+.dh-tip-line {
+  display: flex; align-items: center; gap: 10px;
+  width: 100%; min-height: 44px; padding: 6px 0;
+  color: inherit; text-align: start;
+  font-size: 13px; line-height: 1.2;
+  border-radius: 10px;
 }
-.dh-tip-rail-total {
-  margin-left: auto;
-  font-variant-numeric: tabular-nums;
-  opacity: 0.7;
+.dh-tip-line:focus-visible { outline: 2px solid color-mix(in srgb, currentColor 60%, transparent); outline-offset: 2px; }
+.dh-tip-line-count { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dh-tip-line-total {
+  display: inline-flex; align-items: center; gap: 5px; flex: none;
+  margin-inline-start: auto;
+  font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums;
 }
-
-.dh-tip-rail-row {
-  display: flex;
-  gap: 6px;
-  overflow-x: auto;
-  scroll-snap-type: x proximity;
-  /* Lines up with the comment rows below; chips scroll under the edge. */
-  padding: 2px 0;
-  scrollbar-width: none;
-}
-.dh-tip-rail-row::-webkit-scrollbar { display: none; }
-
-.dh-tip-pill {
-  position: relative;
-  flex: 0 0 auto;
-  scroll-snap-align: start;
-  display: flex; align-items: center; gap: 7px;
-  max-width: 240px;
-  padding: var(--tip-pad) 10px var(--tip-pad) var(--tip-pad);
-  border-radius: var(--tip-r);
-  color: inherit; text-align: left;
-  background: color-mix(in srgb, currentColor 7%, transparent);
-  border: 1px solid color-mix(in srgb, currentColor 13%, transparent);
-  backdrop-filter: blur(18px) saturate(150%);
-  -webkit-backdrop-filter: blur(18px) saturate(150%);
-  transition: border-color 0.2s ease, background-color 0.2s ease;
-}
-.dh-tip-pill.is-top { border-color: color-mix(in srgb, currentColor 30%, transparent); }
-.dh-tip-pill.is-open {
-  background: color-mix(in srgb, currentColor 12%, transparent);
-  border-color: color-mix(in srgb, currentColor 65%, transparent);
-}
-.dh-tip-pill.is-silent { cursor: default; }
-.dh-tip-pill:focus-visible { outline: 2px solid color-mix(in srgb, currentColor 60%, transparent); outline-offset: 2px; }
-
-.dh-tip-pill-avatar {
+/* The sheet's close button sits at the far end, so its total stays by the title. */
+.dh-tip-sheet-title .dh-tip-line-total { margin-inline-start: 0; }
+.dh-tip-faces { display: flex; flex: none; padding-inline-end: 6px; }
+.dh-tip-faces .dh-tip-face { margin-inline-end: -6px; }
+.dh-tip-face {
   width: 26px; height: 26px; flex: none; object-fit: cover;
-  border-radius: max(0px, calc(var(--tip-r) - var(--tip-pad)));
+  border-radius: var(--tip-r);
   display: grid; place-items: center; font-size: 11px; font-weight: 700;
   background: color-mix(in srgb, currentColor 14%, transparent);
 }
-.dh-tip-pill-tag {
-  display: inline-flex; align-items: center; gap: 4px; flex: none;
-  height: 26px; padding: 0 7px 0 5px;
-  font-size: 12px; font-weight: 700; line-height: 1; white-space: nowrap;
-  font-variant-numeric: tabular-nums;
+
+.dh-tip-list { list-style: none; margin: 0; padding: 0; }
+.dh-tip-list > li { content-visibility: auto; contain-intrinsic-size: auto 48px; }
+.dh-tip-list-row {
+  display: flex; align-items: center; gap: 10px;
+  width: 100%; min-height: 48px; padding: 6px 14px;
+  color: inherit; text-align: start;
+  transition: background-color 0.2s ease;
 }
-.dh-tip-pill-coin { width: 15px; height: 15px; }
-.dh-tip-pill-text {
-  min-width: 0;
-  font-size: 13px; line-height: 1.2;
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-  opacity: 0.88;
-}
+.dh-tip-list-row:hover, .dh-tip-list-row:focus-visible, .dh-tip-list-row.is-open { background: color-mix(in srgb, currentColor 8%, transparent); outline: none; }
+.dh-tip-list-row .dh-tip-face { width: 32px; height: 32px; font-size: 13px; }
+.dh-tip-list-rank { min-width: 16px; font-size: 12px; font-weight: 700; opacity: 0.6; font-variant-numeric: tabular-nums; }
+.dh-tip-list-who { display: flex; flex-direction: column; min-width: 0; flex: 1; font-size: 13px; line-height: 1.35; }
+.dh-tip-list-name { font-weight: 600; }
+.dh-tip-list-said { font-size: 12px; opacity: 0.7; }
+.dh-tip-list-name, .dh-tip-list-said { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 /* The gold coin: a struck disc with Riftn's mark, used wherever a tip shows. */
 .dh-gold-coin {

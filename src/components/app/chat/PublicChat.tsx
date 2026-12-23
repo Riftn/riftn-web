@@ -1,4 +1,5 @@
 import { useReactionJump } from '@/hooks/use-reaction-jump';
+import { ChatLinesLoading } from '@/components/app/chat/ChatLoading';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useDraftState } from "@/hooks/use-draft-state";
 import { useState, useRef, useEffect, useLayoutEffect, useCallback, useMemo, useContext, Fragment, type ReactNode } from 'react';
@@ -48,7 +49,6 @@ import { validatePublicChatMedia } from '@/lib/public-chat-media';
 import { useAuth } from '@/contexts/AuthContext';
 import { usePublicTyping } from '@/hooks/use-public-typing';
 import { typingLine } from '@/lib/community-typing';
-import { Skeleton } from '@/components/ui/skeleton';
 import { toast } from 'sonner';
 import { wasShownToUser } from '@/lib/chat-refusal';
 import { useBuyAlerts, type BuyAlertMessage } from '@/hooks/use-buy-alerts';
@@ -1207,8 +1207,6 @@ export function PublicChat({ onBack, embedded = false, phoneB = false, headerAct
       <div className="relative flex-1">
         <div
           ref={scrollContainerRef}
-          data-public-chat-ready={isAuthenticated || roomsError || (!roomsLoading && (!rooms.length || apiMessages.length > 0))
-            ? '' : undefined}
           onScroll={(event) => {
             const el = event.currentTarget;
             const fromEnd = el.scrollHeight - el.clientHeight - el.scrollTop;
@@ -1242,17 +1240,7 @@ export function PublicChat({ onBack, embedded = false, phoneB = false, headerAct
           ) : !roomsLoading && rooms.length === 0 ? (
             <AppState icon="messages" title={_copy("copy.979975195132", { defaultValue: "No chat rooms available" })} description={_copy("copy.4449e5c90870", { defaultValue: "Check back later or create a room." })} size="section" className="h-full" />
           ) : isLoading ? (
-            <>
-              {[...Array(5)].map((_, i) => (
-                <div key={i} className="flex gap-3 py-2 px-4">
-                  <Skeleton className="w-8 h-8 rounded-avatar bg-zinc-800 flex-shrink-0" />
-                  <div className="space-y-1.5 flex-1 min-w-0">
-                    <Skeleton className="h-3 w-24 bg-zinc-800" />
-                    <Skeleton className="h-4 w-48 bg-zinc-800" />
-                  </div>
-                </div>
-              ))}
-            </>
+            <ChatLinesLoading />
           ) : historyError && apiMessages.length === 0 ? (
             <AppState
               icon="messages"
