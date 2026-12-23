@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type RefObject } from 'react';
 import type { Socket } from 'socket.io-client';
-import { DEHUB_API_BASE, getAuthToken } from '@/lib/api/dehub/core';
+import { DEHUB_API_BASE, getAuthToken, isTokenExpired, refreshTokenShared } from '@/lib/api/dehub/core';
 import { gameVoice, type VoiceRoster, type VoiceVolumes } from '@/lib/game-voice/game-voice';
 import type { enter } from './scene';
 import type { Spot, Visitor } from './visitors';
@@ -15,7 +15,11 @@ const KEEP = 60;
 /** The account's sign-in. Inside the app the page has none of its own, so it asks the app. */
 export function signIn(embedded: boolean, signal: AbortSignal): Promise<string> {
   const bridge = (window as Window & { ReactNativeWebView?: Bridge }).ReactNativeWebView;
-  if (!embedded || !bridge) return Promise.resolve(getAuthToken() ?? '');
+  if (!embedded || !bridge) {
+    // HQ stays open for hours, longer than a sign-in lasts, so renew one that has run out.
+    const renewed = getAuthToken() && isTokenExpired() ? refreshTokenShared().catch(() => null) : Promise.resolve(null);
+    return renewed.then(() => getAuthToken() ?? '');
+  }
   return new Promise(resolve => {
     const done = (token: string) => { clearTimeout(timer); resolve(token); };
     const timer = setTimeout(done, 2500, '');

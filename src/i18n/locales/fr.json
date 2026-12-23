@@ -4026,6 +4026,7 @@
     "followBack": "Suivre en retour"
   },
   "features": {
+    "tipsProgress": "{{shipped}} builds livrés sur {{needed}}. Les pourboires s'ouvrent pour toi à {{needed}}.",
     "pickAnOption": "Choisir une option",
     "options": "Options",
     "optionsIntro": "Ces idées ont des options à choisir. Réponds avec ton choix, tout le monde peut répondre.",
@@ -11076,6 +11077,10 @@
     }
   },
   "goLive": {
+    "resumeTitle": "Vous êtes toujours en direct",
+    "resumeBody": "La page a été actualisée. Continuez pour revenir à l'antenne. Vos spectateurs et le chat sont toujours là.",
+    "resumeScreenBody": "La page a été actualisée. Continuez et choisissez à nouveau votre écran. Vos spectateurs et le chat sont toujours là.",
+    "resumeCta": "Continuer le direct",
     "shareNoSound": "Aucun son n'est partagé. Pour l'ajouter, partagez à nouveau et activez le son dans la fenêtre du navigateur, ou partagez l'onglet en cours de lecture.",
     "devices": "Appareils pour ce direct",
     "micOff": "Micro coupé",

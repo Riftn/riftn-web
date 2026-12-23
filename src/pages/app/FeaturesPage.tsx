@@ -64,6 +64,9 @@ import { Button } from '@/components/ui/button';
 import { promptSection, featurePromptFields, FEATURE_PROMPT_MAX_LENGTH } from '@/lib/feature-prompt';
 import { CardHeader } from '@/components/app/cards/CardHeader';
 import { ActionBar } from '@/components/app/cards/ActionBar';
+import { TipModalLazy } from '@/components/app/modals/TipModalLazy';
+import { useRequestTips } from '@/hooks/use-request-tips';
+import { toast } from 'sonner';
 import { useAuth } from '@/contexts/AuthContext';
 import { cn } from '@/lib/utils';
 import { buildAvatarUrl, storageImage } from '@/lib/media-url';
@@ -349,6 +352,8 @@ function FeatureCard({
   const { isTranslated, isLoading: isTranslateLoading, error: translateError, handleTranslate, handleShowOriginal } = useSharedTranslationControl();
   const [showComments, setShowComments] = useState(defaultCommentsOpen);
   const [showMenu, setShowMenu] = useState(false);
+  const [tipOpen, setTipOpen] = useState(false);
+  const { tips, addTip } = useRequestTips(feature.id);
   const [isEditing, setIsEditing] = useState(false);
   const [editTitle, setEditTitle] = useSurfaceDraft("src/pages/app/FeaturesPage.tsx:editTitle", feature.title, feature.id);
   const [editDescription, setEditDescription] = useSurfaceDraft("src/pages/app/FeaturesPage.tsx:editDescription", feature.description, feature.id);
@@ -426,6 +431,13 @@ function FeatureCard({
   const handleDislike = useCallback(() => {
     onVote(feature.id, -1, currentVote);
   }, [feature.id, currentVote, onVote]);
+
+  // The poster's own button shows what came in; it has nobody to pay.
+  const handleTip = () => {
+    if (!isAuthenticated) openLoginModal();
+    else if (isAuthor) toast.info(t('tip.cannotTipSelf', "You can't tip yourself"));
+    else setTipOpen(true);
+  };
 
   const handleEdit = () => {
     setEditTitle(feature.title);
@@ -798,9 +810,23 @@ function FeatureCard({
           }}
         />
 
+        {/* Below the mark, only the poster sees how far along they are. */}
+        {isAuthor && tips?.shipped !== undefined && tips.shipped < tips.needed && (
+          <p data-request-tips-progress className="text-zinc-300 text-xs leading-relaxed">
+            {t('features.tipsProgress', {
+              defaultValue: '{{shipped}} of {{needed}} shipped builds. Tips open for you at {{needed}}.',
+              shipped: tips.shipped,
+              needed: tips.needed,
+            })}
+          </p>
+        )}
+
         <div className="pt-1">
           <ActionBar
             postId={feature.id}
+            onTip={tips?.open ? handleTip : undefined}
+            tipCount={tips?.total}
+            tipped={tips?.mine}
             // A request is not a post: share its own board link, and drop the
             // bookmark / pin / info buttons, which only know /app/post/<id>.
             shareUrl={feature.is_private === false && !privacyMutation.isPending
@@ -819,6 +845,14 @@ function FeatureCard({
             commentCount={feature.comment_count}
           />
         </div>
+        <TipModalLazy
+          open={tipOpen}
+          onOpenChange={setTipOpen}
+          requestId={feature.id}
+          creatorAddress={feature.author_wallet_address}
+          creatorName={displayName || handle}
+          onTipped={addTip}
+        />
           </>
         )}
 

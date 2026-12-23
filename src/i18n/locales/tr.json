@@ -4026,6 +4026,7 @@
     "followBack": "Takip Et"
   },
   "features": {
+    "tipsProgress": "{{needed}} yayınlanan istekten {{shipped}} tamam. Bahşişler {{needed}} olunca senin için açılır.",
     "pickAnOption": "Bir seçenek seç",
     "options": "Seçenekler",
     "optionsIntro": "Bu isteklerde aralarından seçim yapılacak seçenekler var. Seçimini yanıt olarak yaz, herkes yanıtlayabilir.",
@@ -11075,6 +11076,10 @@
     }
   },
   "goLive": {
+    "resumeTitle": "Hâlâ canlı yayındasın",
+    "resumeBody": "Sayfa yenilendi. Yayına dönmek için devam et. İzleyicilerin ve sohbet hâlâ orada.",
+    "resumeScreenBody": "Sayfa yenilendi. Devam et ve ekranını yeniden seç. İzleyicilerin ve sohbet hâlâ orada.",
+    "resumeCta": "Yayına devam et",
     "shareNoSound": "Ses paylaşılmıyor. Eklemek için yeniden paylaş ve tarayıcı penceresinde sesi aç ya da sesin çaldığı sekmeyi paylaş.",
     "devices": "Bu yayında kullanılacak cihazlar",
     "micOff": "Mikrofon kapalı",

@@ -17,6 +17,7 @@ import { installScrollFreezeWatchdog } from "./lib/scroll-freeze-watchdog";
 import { installOverlayClickGuard } from "./lib/overlay-click-guard";
 import { overlayRoot } from "./lib/overlay-root";
 import { installFocusKeys } from "./lib/focus-keys";
+import { installQuietTextareas } from "./lib/quiet-textarea";
 import { installScrollStopTap } from "./lib/scroll-stop-tap";
 import { installSupabaseInterceptor } from "./lib/supabase-interceptor";
 import { installImageOriginFallback } from "./lib/image-origin-fallback";
@@ -281,4 +282,5 @@ document.addEventListener('touchstart', () => {}, { passive: true });
 // See lib/scroll-stop-tap.ts.
 installScrollStopTap();
 
+installQuietTextareas();
 installFocusKeys();

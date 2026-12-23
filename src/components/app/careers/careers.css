@@ -23,6 +23,13 @@ html[data-theme]:not(#_):not(#_):not(#_) .careers-logo-letter { background: rgb(
 .careers-more { min-height: 44px; margin: 0 0 -10px; font-size: 13px; font-weight: 600; color: inherit; }
 .careers-note.careers-note { display: flex; align-items: center; gap: 12px; }
 .careers-note-title { font-size: 14px; font-weight: 600; }
+/* The interview note, folded behind the info button on the large picture. */
+.careers-info { display: grid; grid-template-rows: 0fr; margin-top: -8px; opacity: 0; transition: grid-template-rows 220ms ease, margin-top 220ms ease, opacity 220ms ease; }
+.careers-info[data-open] { grid-template-rows: 1fr; margin-top: 0; opacity: 1; }
+.careers-info > div { min-height: 0; overflow: hidden; visibility: hidden; transition: visibility 220ms; }
+.careers-info[data-open] > div { visibility: visible; }
+.careers-info-button { display: grid; place-items: center; width: 44px; height: 44px; color: #fff; }
+@media (prefers-reduced-motion: reduce) { .careers-info, .careers-info > div { transition: none; } }
 .careers-form { display: grid; gap: 16px; }
 .careers-field { display: grid; gap: 6px; }
 .careers-field-label { font-size: 13px; font-weight: 600; }

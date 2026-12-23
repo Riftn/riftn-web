@@ -4026,6 +4026,7 @@
     "followBack": "Seguir de vuelta"
   },
   "features": {
+    "tipsProgress": "{{shipped}} de {{needed}} builds publicados. Las propinas se abren para ti al llegar a {{needed}}.",
     "pickAnOption": "Elige una opción",
     "options": "Opciones",
     "optionsIntro": "Estas ideas tienen opciones para elegir. Responde con tu elección, cualquiera puede hacerlo.",
@@ -11072,6 +11073,10 @@
     }
   },
   "goLive": {
+    "resumeTitle": "Sigues en directo",
+    "resumeBody": "La página se ha recargado. Continúa para volver a emitir. Tus espectadores y el chat siguen ahí.",
+    "resumeScreenBody": "La página se ha recargado. Continúa y elige tu pantalla otra vez. Tus espectadores y el chat siguen ahí.",
+    "resumeCta": "Continuar el directo",
     "shareNoSound": "No se está compartiendo el sonido. Para añadirlo, comparte otra vez y activa el sonido en la ventana del navegador, o comparte la pestaña que está sonando.",
     "devices": "Dispositivos para esta transmisión",
     "micOff": "Micrófono apagado",
