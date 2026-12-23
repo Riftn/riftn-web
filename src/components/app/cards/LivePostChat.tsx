@@ -25,6 +25,7 @@ import { placeMessageMenu } from '@/components/app/chat/message-menu-position';
 import { menuIcons, messageMenuMeta, keepBrowserMenu, useMenuPoint, MessageMoreButton, copyMediaWithToast } from '@/components/app/chat/message-menu-kit';
 import { ReactionGlyph, RollingCount, useReactionHost } from '@/components/app/chat/ReactionArrival';
 import { copyableMediaUrl } from '@/lib/copy-media';
+import { useSaveGifAction } from '@/components/app/chat/SavedGifs';
 import { ChatReactorsDrawer } from '@/components/app/chat/ChatReactorsDrawer';
 import Eye from "@/components/ui/cut-icons/visibility";
 import Languages from "@/components/ui/cut-icons/language";
@@ -760,6 +761,7 @@ export function LivePostChat({ tokenId, streamId: liveStreamId, totalViews, isOf
   heldRef.current = !!held;
   // Right-click (or the "..." on hover) on a computer.
   const menuPoint = useMenuPoint();
+  const saveGifAction = useSaveGifAction();
   const [menuMsg, setMenuMsg] = useState<SupabaseLiveChatMessage | null>(null);
   useEffect(() => { setReplyTo(null); }, [streamId]);
   const messageHold = useHoldMenu((point, target) => {
@@ -965,6 +967,8 @@ export function LivePostChat({ tokenId, streamId: liveStreamId, totalViews, isOf
     if (canLinkMessage(menuMsg.id)) menuActions.push({ key: 'copy-link', icon: menuIcons.link, label: copyLinkLabel(), hint: 'L', onSelect: () => copyChatMessageLink({ kind: 'stream', tokenId }, menuMsg.id) });
     const menuMedia = menuMsg.message_type === 'image' && menuMsg.image_url ? copyableMediaUrl(getMediaUrl(menuMsg.image_url) || menuMsg.image_url)
       : menuMsg.message_type === 'gif' && (menuMsg.image_url || menuMsg.content) ? copyableMediaUrl(outsideImage(menuMsg.image_url || menuMsg.content)) : null;
+    const saveGif = saveGifAction(menuMsg.message_type === 'gif' ? copyableMediaUrl(menuMsg.image_url || menuMsg.content) : null);
+    if (saveGif) menuActions.push(saveGif);
     if (menuMedia) menuActions.push({ key: 'copy-media', icon: menuIcons.copyMedia, label: _copy('msgMenu.copyMedia', { defaultValue: 'Copy Media' }), onSelect: () => copyMediaWithToast(menuMedia, menuMsg.message_type === 'gif' ? 'gif' : 'image', _copy) });
     if (menuTranslate) menuActions.push(menuTranslate.isTranslated
       ? { key: 'original', icon: menuIcons.translate, label: _copy('chatHold.showOriginal', { defaultValue: 'Original' }), onSelect: () => menuTranslate.toggle() }

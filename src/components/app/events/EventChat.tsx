@@ -28,6 +28,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { PastedGif } from '@/components/app/chat/PastedGif';
 import { pastedGif } from '@/lib/pasted-gif';
 import { EmojiGifPicker } from '../chat/EmojiGifPicker';
+import { useSaveGifAction } from '../chat/SavedGifs';
 import { VoiceRecorder } from '../chat/VoiceRecorder';
 import { voiceRecordingFile } from '@/lib/voice-recording';
 import { VoiceWaveformPlayer } from '../chat/VoiceWaveformPlayer';
@@ -144,6 +145,7 @@ export function EventChat({ eventId, restricted }: EventChatProps) {
   const sendingRef = useRef(false);
   // A pasted GIF, shown above the box until it is sent.
   const [gifUrl, setGifUrl] = useState<string | null>(null);
+  const saveGifAction = useSaveGifAction();
   const handleSend = async () => {
     if (sendingRef.current) return;
     if (!isAuthenticated) { openLoginModal(); return; }
@@ -256,6 +258,7 @@ export function EventChat({ eventId, restricted }: EventChatProps) {
                 const name = personName(msg, _copy("copy.90395d452a30", { defaultValue: "Anon" }));
                 const handle = msg.username;
                 const goToProfile = handle ? () => navigate(profilePath(handle)) : undefined;
+                const saveGif = saveGifAction(msg.message_type === 'gif' ? msg.image_url : null);
 
                 return (
                   <div key={msg.id} className="group relative px-3">
@@ -315,6 +318,16 @@ export function EventChat({ eventId, restricted }: EventChatProps) {
                                 </button>
                               </TooltipTrigger>
                               <TooltipContent side="top">{t('events.edit')}</TooltipContent>
+                            </Tooltip>
+                          )}
+                          {saveGif && (
+                            <Tooltip>
+                              <TooltipTrigger asChild>
+                                <button onClick={saveGif.onSelect} aria-label={saveGif.label} className="p-0.5 text-zinc-500 hover:text-white transition-colors rounded [&>svg]:w-3.5 [&>svg]:h-3.5">
+                                  {saveGif.icon}
+                                </button>
+                              </TooltipTrigger>
+                              <TooltipContent side="top">{saveGif.label}</TooltipContent>
                             </Tooltip>
                           )}
                           <Tooltip>

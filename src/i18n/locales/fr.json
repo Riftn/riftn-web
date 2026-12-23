@@ -15672,6 +15672,15 @@
       "tippedYou": "vous a donné un pourboire {{amount}} jetons"
     }
   },
+  "savedGifs": {
+    "save": "Enregistrer le GIF",
+    "remove": "Retirer le GIF enregistré",
+    "added": "GIF enregistré",
+    "removed": "Retiré des GIF enregistrés",
+    "full": "Vous pouvez enregistrer {{max}} GIF. Retirez-en un d'abord.",
+    "tab": "Enregistrés",
+    "empty": "Aucun GIF enregistré. Appuyez longuement ou faites un clic droit sur un GIF dans un message ou un commentaire, puis choisissez Enregistrer le GIF."
+  },
   "emojiPicker": {
     "tabEmoji": "Emojis",
     "tabGif": "GIF",

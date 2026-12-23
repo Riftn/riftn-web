@@ -71,6 +71,7 @@ import { MessageMenu, type MessageMenuAction } from '@/components/app/chat/Messa
 import { PUBLIC_CHAT_BUBBLE_ID, openBubblePicker } from '@/lib/chat-bubble-color';
 import { menuIcons, messageMenuMeta, keepBrowserMenu, useMenuPoint, MessageMoreButton, copyMediaWithToast } from '@/components/app/chat/message-menu-kit';
 import { copyableMediaUrl } from '@/lib/copy-media';
+import { useSaveGifAction } from '@/components/app/chat/SavedGifs';
 import { LiveChatOnlineCount } from '@/components/app/chat/LiveChatOnlineCount';
 import { ChatTextSizeButton } from '@/components/app/chat/ChatTextSizeButton';
 import { ASSISTANT_PROFILE_PATH, profilePath } from '@/lib/profile-path';
@@ -475,6 +476,7 @@ export function SidebarChat({ isActive }: SidebarChatProps) {
 
   // Right-click a line: the same message menu as the full chat, with who reacted.
   const menuPoint = useMenuPoint();
+  const saveGifAction = useSaveGifAction();
   const [menuMsg, setMenuMsg] = useState<SupabaseLiveChatMessage | null>(null);
   const openLineMenu = (e: React.MouseEvent<HTMLDivElement>, msg: SupabaseLiveChatMessage) => {
     if (msg.client_key && msg.send_state === 'failed') return;
@@ -502,6 +504,8 @@ export function SidebarChat({ isActive }: SidebarChatProps) {
     );
     const sideMediaUrl = menuMsg.message_type === 'image' ? copyableMediaUrl(getMediaUrl(menuMsg.image_url) || menuMsg.image_url)
       : menuMsg.message_type === 'gif' ? copyableMediaUrl(menuMsg.image_url || menuMsg.content) : null;
+    const saveGif = saveGifAction(menuMsg.message_type === 'gif' ? sideMediaUrl : null);
+    if (saveGif) menuActions.push(saveGif);
     if (sideMediaUrl) menuActions.push({ key: 'copy-media', icon: menuIcons.copyMedia, label: _copy('msgMenu.copyMedia', { defaultValue: 'Copy Media' }), onSelect: () => copyMediaWithToast(sideMediaUrl, menuMsg.message_type === 'gif' ? 'gif' : 'image', _copy) });
     if (!own && roomId === 'global' && !staff.includes((menuMsg.sender_address || '').toLowerCase()) && !menuMsg.send_state) menuActions.push({
       key: 'downvote', divided: true, icon: menuIcons.downvote,

@@ -11,6 +11,8 @@ import { useTranslation } from 'react-i18next';
 import { AppState } from '@/components/app/AppState';
 import { EmojiPanel } from '@/components/app/emoji/EmojiPanel';
 import { PackGrid, PackStrip, StickerPanel, useGifPacks } from '@/components/app/packs/PackPickerParts';
+import { SavedGifsPanel } from './SavedGifs';
+import { useAuth } from '@/contexts/AuthContext';
 import { useKidsModeLock } from '@/hooks/use-kids-mode';
 
 // GIPHY public beta key (intended for client-side use)
@@ -79,6 +81,9 @@ export function EmojiGifPicker({ onEmojiSelect, onGifSelect, triggerClassName, t
   };
   const [activeTab, setActiveTab] = useState<'emoji' | 'sticker' | 'gif'>('emoji');
   const gifPacks = useGifPacks();
+  const { isAuthenticated } = useAuth();
+  const [savedOpen, setSavedOpen] = useState(false);
+  const showSaved = savedOpen && isAuthenticated;
   // Kids Mode: creator packs are unreviewed uploads, the same reason custom
   // emoji are hidden there — no Stickers tab and no GIF packs, GIPHY only.
   const kids = useKidsModeLock();
@@ -194,8 +199,10 @@ export function EmojiGifPicker({ onEmojiSelect, onGifSelect, triggerClassName, t
           <StickerPanel onSelect={handleGifClick} />
         ) : (
           <>
-            {!kids && <PackStrip kind="gif" packs={gifPacks.packs} active={gifPacks.active} onChange={gifPacks.setActive} leading="GIPHY" />}
-            {!kids && gifPacks.items ? (
+            {!kids && <PackStrip kind="gif" packs={gifPacks.packs} active={gifPacks.active} onChange={(id) => { setSavedOpen(false); gifPacks.setActive(id); }} leading="GIPHY" saved={isAuthenticated ? { on: showSaved, onOpen: () => setSavedOpen(true) } : undefined} />}
+            {!kids && showSaved ? (
+              <SavedGifsPanel onSelect={handleGifClick} />
+            ) : !kids && gifPacks.items ? (
               <div className="max-h-72 overflow-y-auto">
                 <PackGrid kind="gif" items={gifPacks.items} onSelect={handleGifClick} />
               </div>

@@ -15668,6 +15668,15 @@
       "tippedYou": "te dio una propina de {{amount}} tokens"
     }
   },
+  "savedGifs": {
+    "save": "Guardar GIF",
+    "remove": "Quitar GIF guardado",
+    "added": "GIF guardado",
+    "removed": "Quitado de tus GIF guardados",
+    "full": "Puedes guardar {{max}} GIF. Quita uno primero.",
+    "tab": "Guardados",
+    "empty": "Aún no tienes GIF guardados. Mantén pulsado o haz clic derecho en un GIF de un mensaje o comentario y elige Guardar GIF."
+  },
   "emojiPicker": {
     "tabEmoji": "Emoji",
     "tabGif": "GIF",

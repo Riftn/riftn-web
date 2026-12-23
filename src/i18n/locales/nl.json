@@ -15916,6 +15916,15 @@
       "tippedYou": "fooi gegeven {{amount}} tokens"
     }
   },
+  "savedGifs": {
+    "save": "GIF opslaan",
+    "remove": "Opgeslagen GIF verwijderen",
+    "added": "GIF opgeslagen",
+    "removed": "Verwijderd uit opgeslagen GIF's",
+    "full": "Je kunt {{max}} GIF's opslaan. Verwijder er eerst een.",
+    "tab": "Opgeslagen",
+    "empty": "Nog geen opgeslagen GIF's. Houd een GIF in een bericht of reactie ingedrukt of klik er met rechts op en kies GIF opslaan."
+  },
   "emojiPicker": {
     "tabEmoji": "Emoji",
     "tabGif": "Gif",

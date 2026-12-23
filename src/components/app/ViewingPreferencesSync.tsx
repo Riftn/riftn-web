@@ -40,6 +40,7 @@ import { NAV_ORDER_PREF_KEYS, sanitiseNavOrder, useNavOrder, writeNavOrder, type
 import { MENU_GROUP_MOVES_PREF_KEY, sanitiseMenuGroupMoves, useMenuGroupMoves, writeMenuGroupMoves } from '@/lib/menu-group-moves';
 import { MENU_GROUP_ORDER_PREF_KEY, sanitiseMenuGroupOrder, useMenuGroupOrder, writeMenuGroupOrder } from '@/lib/menu-group-order';
 import { MENU_FAVORITES_PREF_KEY, sanitiseMenuFavorites, useMenuFavorites, writeMenuFavorites } from '@/lib/menu-favorites';
+import { SAVED_GIFS_PREF_KEY, sanitiseSavedGifs, useSavedGifs, writeSavedGifs } from '@/lib/saved-gifs';
 import { RADIO_FAVORITES_PREF_KEY, sanitiseRadioFavorites, useRadioFavorites, writeRadioFavorites } from '@/lib/radio-favorites';
 
 // Renamed when the old pinned speeds were cleared (video-preferences
@@ -193,9 +194,18 @@ function useRadioFavoritesSync() {
   useSyncedPreference(RADIO_FAVORITES_PREF_KEY, favorites, apply, []);
 }
 
+/** Saved GIFs; written by Save GIF and the picker (SavedGifs), inbound only here. */
+function useSavedGifsSync() {
+  const gifs = useSavedGifs();
+  const apply = useCallback((value: unknown) => { writeSavedGifs(sanitiseSavedGifs(value)); }, []);
+  // They can come from private messages, so they leave the device on sign-out.
+  useSyncedPreference(SAVED_GIFS_PREF_KEY, gifs, apply, [], { resetOnLogout: true });
+}
+
 export function ViewingPreferencesSync() {
   useMenuGroupMovesSync();
   useRadioFavoritesSync();
+  useSavedGifsSync();
   useMenuGroupOrderSync();
   useMenuFavoritesSync();
   useNavOrderSync('menu');

@@ -14938,6 +14938,15 @@
       "tippedYou": "{{amount}} token bexşîş da te"
     }
   },
+  "savedGifs": {
+    "save": "GIF tomar bike",
+    "remove": "GIF a tomarkirî rake",
+    "added": "GIF hat tomarkirin",
+    "removed": "Ji GIFên tomarkirî hat rakirin",
+    "full": "Tu dikarî {{max}} GIF tomar bikî. Pêşî yekê rake.",
+    "tab": "Tomarkirî",
+    "empty": "Hîn GIFên tomarkirî tune ne. Li ser GIFekê di peyam an şîroveyekê de bigire an rast-klîk bike, paşê GIF tomar bike hilbijêre."
+  },
   "emojiPicker": {
     "tabEmoji": "Emojî",
     "tabGif": "GIF",

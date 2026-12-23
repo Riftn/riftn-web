@@ -8,7 +8,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Loader2 } from "lucide-react";
+import { Bookmark, Loader2 } from "lucide-react";
 import Plus from "@/components/ui/cut-icons/add";
 
 import { cn } from '@/lib/utils';
@@ -31,6 +31,7 @@ export function PackStrip({
   active,
   onChange,
   leading,
+  saved,
 }: {
   kind: PackKind;
   packs: CreatorPack[];
@@ -38,17 +39,34 @@ export function PackStrip({
   onChange: (id: string | null) => void;
   /** A first chip for the non-pack source (GIPHY), selected when `active` is null. */
   leading?: string;
+  /** The Saved chip, before every other source. While it is on, no other chip is. */
+  saved?: { on: boolean; onOpen: () => void };
 }) {
   const { t } = useTranslation();
   return (
     <div className="flex items-center gap-1 overflow-x-auto px-2 py-1.5 border-b border-white/10 [scrollbar-width:none]">
+      {saved && (
+        <button
+          type="button"
+          data-saved-gifs-tab
+          aria-pressed={saved.on}
+          onClick={saved.onOpen}
+          className={cn(
+            'flex h-8 flex-shrink-0 items-center gap-1.5 rounded-md px-2.5 text-[11px] font-semibold',
+            saved.on ? 'bg-white/15 text-white' : 'text-zinc-400 hover:bg-white/10',
+          )}
+        >
+          <Bookmark className="h-3.5 w-3.5 fill-current" />
+          {t('savedGifs.tab', { defaultValue: 'Saved' })}
+        </button>
+      )}
       {leading && (
         <button
           type="button"
           onClick={() => onChange(null)}
           className={cn(
             'h-8 px-2.5 rounded-md text-[11px] font-semibold flex-shrink-0',
-            active === null ? 'bg-white/15 text-white' : 'text-zinc-400 hover:bg-white/10',
+            active === null && !saved?.on ? 'bg-white/15 text-white' : 'text-zinc-400 hover:bg-white/10',
           )}
         >
           {leading}
@@ -63,7 +81,7 @@ export function PackStrip({
           onClick={() => onChange(p.id)}
           className={cn(
             'w-8 h-8 rounded-md flex-shrink-0 overflow-hidden p-0.5',
-            active === p.id ? 'bg-white/15 ring-1 ring-white/40' : 'hover:bg-white/10',
+            active === p.id && !saved?.on ? 'bg-white/15 ring-1 ring-white/40' : 'hover:bg-white/10',
           )}
         >
           <PackCover pack={p} className="w-full h-full" />

@@ -15675,6 +15675,15 @@
       "tippedYou": "sana {{amount}} jeton bahşiş verdi"
     }
   },
+  "savedGifs": {
+    "save": "GIF'i kaydet",
+    "remove": "Kayıtlı GIF'i kaldır",
+    "added": "GIF kaydedildi",
+    "removed": "Kayıtlı GIF'lerden kaldırıldı",
+    "full": "{{max}} GIF kaydedebilirsin. Önce birini kaldır.",
+    "tab": "Kayıtlı",
+    "empty": "Henüz kayıtlı GIF yok. Bir mesajdaki veya yorumdaki GIF'e basılı tut ya da sağ tıkla, sonra GIF'i kaydet'i seç."
+  },
   "emojiPicker": {
     "tabEmoji": "Emoji",
     "tabGif": "GIF",
