@@ -17,6 +17,7 @@ import { HqChat } from './HqChat';
 import { useTogether } from './useTogether';
 import { useSound } from './sound';
 import { useTeam } from './useTeam';
+import { askTeam } from './reply';
 import Volume from '@/components/ui/cut-icons/volume';
 import VolumeX from '@/components/ui/cut-icons/mute';
 import './office.css';
@@ -42,7 +43,8 @@ export default function Office({lists,errors,close,draft,open,embedded}: Props) 
   const [fresh,setFresh] = useState<string[]>([]);
   const [desk,select] = useState(-1);
   const speech = useDeskSpeech(desk, i18n.resolvedLanguage || i18n.language || 'en');
-  const [answer, setAnswer] = useState<{ lines: Evidence[]; text: string } | null>(null);
+  const [answer, setAnswer] = useState<{ lines: Evidence[]; text: string; audio?: ArrayBuffer | null; coming?: boolean } | null>(null);
+  const asked = useRef(0);
   const [failed,fail] = useState(false);
   const [prompt,write] = useState('');
   const [full,setFull] = useState(false);
@@ -54,7 +56,7 @@ export default function Office({lists,errors,close,draft,open,embedded}: Props) 
   const language = i18n.resolvedLanguage || i18n.language || 'en';
   function inspect(i:number) {
     if(i<0)return;
-    setAnswer(null);
+    asked.current++;setAnswer(null);
     setOnly(null);select(i);show(i===0?0:3);
   }
   useEffect(()=>{
@@ -161,7 +163,7 @@ export default function Office({lists,errors,close,draft,open,embedded}: Props) 
   const person=desks[desk];
   const feeds=[...rows,code,overview];
   const answerRef = useRef<HTMLDivElement>(null);
-  const ask = (question: string, requestId?: string) => {
+  const ask = (question: string, requestId?: string, robot = isAuthenticated && !embedded) => {
     if (!person) return;
     const evidence: Evidence[] = lists.flatMap((list,index) =>
       errors[index] ? [] : (list ?? []).filter(r => !r.is_private).map(r => ({
@@ -172,11 +174,27 @@ export default function Office({lists,errors,close,draft,open,embedded}: Props) 
     const empty = errors.some(Boolean) || live.isError ? unavailable :
       lists.includes(undefined) || live.isLoading ? waiting : t('filters.noMatches');
     const text = lines.length ? lines.map(line => names[line.feed] + ' · ' + line.title.slice(0,90)).join('. ') : empty;
-    setAnswer({lines:lines.map(({title,id,feed})=>({title,id,feed})),text});
-    if (requestId) {
+    const found = {lines:lines.map(({title,id,feed})=>({title,id,feed})),text};
+    const tellApp = (text: string, spoken: boolean) => {
       const bridge = (window as Window & { ReactNativeWebView?: {postMessage:(s:string)=>void} }).ReactNativeWebView;
-      bridge?.postMessage(JSON.stringify({type:'hq:reply',requestId,desk:person.name,text:text.slice(0,420)}));
-    } else void team.tell(desk,'report').then(finished=>{ if(finished && sound.on)speech.speak(text); });
+      bridge?.postMessage(JSON.stringify({type:'hq:reply',requestId,desk:person.name,text:text.slice(0,420),spoken}));
+    };
+    const mine = ++asked.current;
+    speech.stop();
+    if (robot && question.trim() && !kids) {
+      // The robot answers for itself, and the board is there when it can't.
+      setAnswer({lines:[],text:waiting,coming:true});
+      const coming = askTeam(desk,question.trim(),sound.on,embedded);
+      void team.answer(desk,coming);
+      void coming.then(reply => {
+        if (requestId) tellApp(reply.text ?? text,true);
+        if (mine === asked.current) setAnswer(reply.text ? {lines:[],text:reply.text,audio:reply.audio} : found);
+      });
+    } else {
+      setAnswer(found);
+      if (requestId) tellApp(text,false);
+      else void team.tell(desk,'report').then(finished=>{ if(finished && sound.on)speech.speak(text); });
+    }
     requestAnimationFrame(()=>answerRef.current?.scrollIntoView({block:'nearest'}));
   };
   useEffect(()=>{
@@ -190,7 +208,7 @@ export default function Office({lists,errors,close,draft,open,embedded}: Props) 
         const data = JSON.parse(raw);
         if (data?.type === 'hq:ask' && data.desk === person.name &&
             typeof data.requestId === 'string' && /^\d{1,18}$/.test(data.requestId) &&
-            typeof data.question === 'string') ask(data.question.slice(0,1500),data.requestId);
+            typeof data.question === 'string') ask(data.question.slice(0,1500),data.requestId,data.live === true);
       } catch { return; }
     };
     document.addEventListener('message',receive);
@@ -305,7 +323,7 @@ export default function Office({lists,errors,close,draft,open,embedded}: Props) 
         inspect(i);
         if(embedded)draft(d.name);
       }}>{d.name}</button>)}</nav>
-      <nav>{names.map((name,i)=><button key={i} aria-pressed={feed===i} onClick={()=>{speech.stop();setAnswer(null);show(i);}}>{name}</button>)}</nav>
+      <nav>{names.map((name,i)=><button key={i} aria-pressed={feed===i} onClick={()=>{speech.stop();asked.current++;setAnswer(null);show(i);}}>{name}</button>)}</nav>
       {answer ? <div className="hq-list hq-answer" ref={answerRef} aria-live="polite">
         <small>{person.name} · {t('messages.reply')}</small>
         {!answer.lines.length && <p>{answer.text}</p>}
@@ -316,7 +334,7 @@ export default function Office({lists,errors,close,draft,open,embedded}: Props) 
             <p key={i}>{label}</p>;
         })}
         {speech.unavailable && !embedded && <small>{t('debates.listen')} · {unavailable}</small>}
-        {!embedded && <button onClick={()=>speech.speaking?speech.stop():speech.speak(answer.text)}>
+        {!embedded && !answer.coming && <button onClick={()=>speech.speaking?speech.stop():answer.audio && sound.on?void team.speak(desk,answer.audio,answer.text):speech.speak(answer.text)}>
           {speech.speaking?t('prompt.stop'):t('debates.listen')}
         </button>}
       </div> : <>
@@ -328,10 +346,10 @@ export default function Office({lists,errors,close,draft,open,embedded}: Props) 
       </>}
       {embedded ? <button onClick={()=>draft(person.name)}>{t('hq.native','Start a voice or text draft')}</button> :
         <>
-          <textarea value={prompt} onChange={e=>write(e.target.value)} maxLength={1500} placeholder={t('hq.prompt','Describe a change for the team…')}/>
+          <textarea value={prompt} onChange={e=>write(e.target.value)} maxLength={1500} placeholder={t('hq.askOrDescribe','Ask {{name}} anything, or describe a change…',{name:person.name})}/>
           {full && <small role="alert">{t('hq.full','Build is busy or the combined draft is too long. Shorten your message or try again.')}</small>}
           <div className="hq-line"><HoldToTalkButton beforeStart={()=>{speech.stop();sound.hush();return false;}} disabled={prompt.length>=1500}
-            onText={text=>write(prev=>(prev+' '+text).trim().slice(0,1500))}/>
+            onText={text=>{const said=(prompt+' '+text).trim().slice(0,1500);write(said);ask(said);}}/>
             <button className="hq-ask" onClick={()=>ask(prompt)}>{t('notifications.catchUp.ask')}</button>
             <button disabled={!prompt.trim()} onClick={()=>setFull(!draft(person.name+' · '+prompt.trim()))}>{t('hq.review','Review in Build')} →</button></div>
         </>}

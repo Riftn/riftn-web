@@ -41,6 +41,13 @@ function machine(speaker: AudioContext, who: number, from: AudioNode, to: AudioN
   return () => wave?.stop();
 }
 
+/** How far to turn a fresh recording up or down so it is as loud as the saved ones. */
+function level(buffer: AudioBuffer) {
+  let sum = 0, heard = 0;
+  for (const value of buffer.getChannelData(0)) if (Math.abs(value) > 0.02) { sum += value * value; heard++; }
+  return heard ? Math.min(2.5, Math.max(0.3, 0.112 / Math.sqrt(sum / heard))) : 1;
+}
+
 /** HQ's sound: music and the team's voices, loaded when first needed, off for good once switched off. */
 export function useSound() {
   const [on, setOn] = useState(chosen);
@@ -70,15 +77,18 @@ export function useSound() {
     };
   }, [stop]);
 
-  /** The file, once everything is ready to play it. */
-  const ready = useCallback(async (url: string) => {
+  /** The file, or a recording that is already here, once everything is ready to play it. */
+  const ready = useCallback(async (from: string | ArrayBuffer) => {
     const speaker = context.current;
     if (!allowed.current || !speaker || document.hidden) return;
-    if (!files.current.has(url)) files.current.set(url, fetch(url).then(answer => {
-      if (!answer.ok) throw new Error('missing');
-      return answer.arrayBuffer();
-    }).then(data => speaker.decodeAudioData(data)));
-    const buffer = await files.current.get(url)!.catch(() => { files.current.delete(url); return null; });
+    let buffer: AudioBuffer | null;
+    if (typeof from === 'string') {
+      if (!files.current.has(from)) files.current.set(from, fetch(from).then(answer => {
+        if (!answer.ok) throw new Error('missing');
+        return answer.arrayBuffer();
+      }).then(data => speaker.decodeAudioData(data)));
+      buffer = await files.current.get(from)!.catch(() => { files.current.delete(from); return null; });
+    } else buffer = await speaker.decodeAudioData(from.slice(0)).catch(() => null);
     if (buffer && allowed.current && speaker.state === 'running' && !document.hidden) return { speaker, buffer };
   }, []);
 
@@ -94,13 +104,14 @@ export function useSound() {
   }, [ready]);
 
   /** One of the team speaks. `begin` gets the length just as it starts, and the promise ends with the line. */
-  const say = useCallback(async (who: number, url: string, begin?: (seconds: number) => void) => {
-    const found = await ready(url);
+  const say = useCallback(async (who: number, from: string | ArrayBuffer, begin?: (seconds: number) => void) => {
+    const found = await ready(from);
     if (!found) return false;
     hush();
     const { speaker, buffer } = found;
     const source = new AudioBufferSourceNode(speaker, { buffer });
-    const done = machine(speaker, who, source, speaker.destination);
+    const volume = new GainNode(speaker, { gain: typeof from === 'string' ? 1 : level(buffer) });
+    const done = machine(speaker, who, source.connect(volume), speaker.destination);
     // The music steps back while someone talks.
     song.current?.level.gain.setTargetAtTime(0.2, speaker.currentTime, 0.08);
     voice.current = source; begin?.(buffer.duration);

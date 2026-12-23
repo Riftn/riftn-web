@@ -1752,6 +1752,8 @@ export const NotificationItem = memo(function NotificationItem({
         if (selecting) return;
         warmTarget();
         if (!onSelect || !event.isPrimary || event.button !== 0) return;
+        // Holding in the reply box places the caret or pastes; it must not select the row.
+        if ((event.target as Element).closest?.('[data-feed-reply]')) return;
         cancelHold();
         hold.current = {
           x: event.clientX,

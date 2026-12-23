@@ -16,6 +16,9 @@ describe('Crownfall', () => {
       expect(read('crown/' + name).length).toBeGreaterThan(100);
     }
     expect(html).toContain('./index.html');
+    // Taps made while the game is still loading are kept for play.js.
+    expect(html.indexOf('./crown/early.js')).toBeLessThan(html.indexOf('./crown/rules.js'));
+    expect(read('crown/play.js')).toContain('CrownReady');
   });
 
   it('plays a checkmate and restores the final position from server FEN', () => {

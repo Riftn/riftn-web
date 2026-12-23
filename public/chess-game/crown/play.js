@@ -250,6 +250,7 @@
   $('view').onclick=()=>{angled=!angled;render()};
   $('stop').onclick=()=>online?choose('Resign this match?',{Resign:()=>send('resign'),'Keep playing':null}):
     choose(outcome||'Paused',{'Keep playing':null,Restart:()=>start(mode,{color:side}),'Main menu':home});
+  window.CrownReady?.();
   if(!online)return;
   $('menu').hidden=true;
   function receive(event){

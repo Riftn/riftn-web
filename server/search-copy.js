@@ -69,11 +69,11 @@ const titles = {
     tr: 'Jungle Trail | Riftn’da yağmur ormanını keşfedin',
   },
   '/arcade/kings-gambit': {
-    en: 'King’s Gambit | Play Cinematic 3D Chess on Riftn',
-    ar: 'كينغز جامبيت | الشطرنج ثلاثي الأبعاد على Riftn',
-    fr: 'King’s Gambit | Jeu d’échecs en 3D sur Riftn',
-    nl: 'King’s Gambit | Speel een partij 3D-schaak op Riftn',
-    tr: 'King’s Gambit | Riftn’da üç boyutlu satranç oynayın',
+    en: 'Crownfall | Play 3D Chess Online on Riftn',
+    ar: 'Crownfall | الشطرنج ثلاثي الأبعاد على Riftn',
+    fr: 'Crownfall | Jeu d’échecs en 3D sur Riftn',
+    nl: 'Crownfall | Speel een partij 3D-schaak op Riftn',
+    tr: 'Crownfall | Riftn’da üç boyutlu satranç oynayın',
   },
   '/arcade/spend': {
     en: 'SPEND! | Play the Dice Game on Riftn',
