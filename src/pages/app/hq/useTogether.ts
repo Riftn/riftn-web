@@ -13,7 +13,7 @@ type Snapshot = [id: string, ...pose: Spot][];
 const KEEP = 60;
 
 /** The account's sign-in. Inside the app the page has none of its own, so it asks the app. */
-function signIn(embedded: boolean, signal: AbortSignal): Promise<string> {
+export function signIn(embedded: boolean, signal: AbortSignal): Promise<string> {
   const bridge = (window as Window & { ReactNativeWebView?: Bridge }).ReactNativeWebView;
   if (!embedded || !bridge) return Promise.resolve(getAuthToken() ?? '');
   return new Promise(resolve => {
