@@ -146,6 +146,7 @@ export const SETTINGS_SEARCH_INDEX: SettingsSearchEntry[] = [
   { tab: 'privacy', anchor: 'auto-chapters', label: 'Automatic chapters on my videos', labelKey: 'settings.autoChapters', keywords: 'chapters video timestamps parts sections' },
   { tab: 'privacy', anchor: 'show-collected', label: 'Show my NFTs on my profile', labelKey: 'collected.settingsTitle', keywords: 'nft nfts collected collection wallet polygon profile tab public private hide' },
   { tab: 'privacy', anchor: 'show-likes', label: 'Show my likes to everyone', labelKey: 'settings.showLikes', keywords: 'likes liked posts thumbs up hearts profile tab public private hide' },
+  { tab: 'privacy', anchor: 'show-replies', label: 'Show my replies on my profile', labelKey: 'settings.showReplies', keywords: 'replies reply comments posts profile tab public private hide' },
   { tab: 'privacy', anchor: 'show-followers-list', label: 'Show who follows me', labelKey: 'settings.showFollowersList', keywords: 'followers list hide private who follows' },
   { tab: 'privacy', anchor: 'show-following-list', label: 'Show who I follow', labelKey: 'settings.showFollowingList', keywords: 'following list hide private who i follow' },
   { tab: 'privacy', anchor: 'show-streamer-level', label: 'Show my streamer level', labelKey: 'profileCards.level', keywords: 'streamer level xp streak cards live profile hide remove yayıncı seviye ilk ışık' },

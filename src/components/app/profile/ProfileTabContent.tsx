@@ -206,6 +206,8 @@ interface ProfileTabContentProps {
   isFollowing: boolean;
   isPending: boolean;
   isViewingOwnProfile: boolean | undefined;
+  /** Off on someone else's profile whose owner keeps their replies private. */
+  showReplies?: boolean;
   /** A sort or search from the channel toolbar is narrowing what's shown. */
   isContentFiltered?: boolean;
   /** Own profile, showing the order a drag would change: tiles carry a grip. */
@@ -244,6 +246,7 @@ export function ProfileTabContent({
   isFollowing,
   isPending,
   isViewingOwnProfile,
+  showReplies = true,
   isContentFiltered = false,
   canReorderGrid = false,
   onGridReordered,
@@ -282,15 +285,15 @@ export function ProfileTabContent({
     hasNextPage,
     isFetchingNextPage,
   } = useInfiniteQuery({
-    queryKey: ['user-comments', profileAddress],
-    queryFn: ({ pageParam = 1 }) => getUserComments(profileAddress, pageParam, 20),
+    queryKey: ['user-comments', profileAddress, !!isViewingOwnProfile],
+    queryFn: ({ pageParam = 1 }) => getUserComments(profileAddress, pageParam, 20, !!isViewingOwnProfile),
     getNextPageParam: (lastPage) => lastPage.has_more ? lastPage.page + 1 : undefined,
     initialPageParam: 1,
-    enabled: !!profileAddress && visitedTabs.current.has('posts'),
+    enabled: showReplies && !!profileAddress && visitedTabs.current.has('posts'),
     staleTime: 2 * 60 * 1000,
   });
 
-  const allComments = commentsData?.pages.flatMap(p => p.data) ?? [];
+  const allComments = showReplies ? commentsData?.pages.flatMap(p => p.data) ?? [] : [];
 
   // A post opened from this tab carries on through the same list.
   const feedOrigin = useMemo<ProfileFeedOrigin | null>(

@@ -8,6 +8,7 @@ import Radio from "@/components/ui/cut-icons/live";
 import PieChart from "@/components/ui/cut-icons/fractions";
 import Diamond from "@/components/ui/cut-icons/diamond";
 import { collectedIsPublic } from "@/lib/market/collected";
+import { repliesArePublic } from "@/hooks/use-privacy-settings";
 import { useCollectedNfts } from "@/hooks/use-collected-nfts";
 import { useCardBinder, useCardCount } from "@/hooks/use-card-binder";
 
@@ -505,13 +506,14 @@ export function useProfilePage({ activeTab = 'home' }: UseProfilePageOptions = {
     return () => clearTimeout(timer);
   }, [apiProfile?.walletAddress]);
 
+  const showReplies = !!isViewingOwnProfile || repliesArePublic(apiProfile?.customs as Record<string, unknown> | undefined);
   const { data: commentCountData } = useQuery({
     queryKey: ['user-comments-count', apiProfile?.walletAddress],
     queryFn: () => getUserComments(apiProfile!.walletAddress, 1, 1), // fetch only 1 item, we just need .total
-    enabled: commentCountEnabled && !!apiProfile?.walletAddress,
+    enabled: showReplies && commentCountEnabled && !!apiProfile?.walletAddress,
     staleTime: 5 * 60 * 1000,
   });
-  const commentCount = commentCountData?.total || commentCountData?.data?.length || 0;
+  const commentCount = showReplies ? commentCountData?.total || commentCountData?.data?.length || 0 : 0;
 
   const pinnedCount = isViewingOwnProfile && myPinnedIds ? myPinnedIds.length : pinsData?.items?.length ?? 0;
 
@@ -787,6 +789,7 @@ export function useProfilePage({ activeTab = 'home' }: UseProfilePageOptions = {
     refetchProfile,
     isOwnProfile,
     isViewingOwnProfile,
+    showReplies,
     setFollowStatus,
     // Badge
     badgeUrl,
