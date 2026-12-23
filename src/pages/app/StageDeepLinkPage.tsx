@@ -85,6 +85,7 @@ import {
   useStagePlayback,
 } from '@/lib/stage-playback';
 import { deleteStageRecordings } from '@/lib/stage-recording-delete';
+import { isNarratedRecording, showNarratedRecordingNotice } from '@/lib/stage-recording-toast';
 import { myStagesKeys } from '@/hooks/use-my-stages';
 import { cn } from '@/lib/utils';
 import stagesMicIcon from '@/assets/icons/stages-mic-icon.webp';
@@ -254,6 +255,12 @@ export default function StageDeepLinkPage() {
         navigate('/app', { replace: true });
       });
   }, [stage, isAuthenticated, isLoading]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const narratedStageId =
+    stage?.status === 'ended' && isNarratedRecording(stage.recording_url) ? stage.id : null;
+  useEffect(() => {
+    if (narratedStageId) showNarratedRecordingNotice(narratedStageId);
+  }, [narratedStageId]);
 
   const isScheduled = stage?.status === 'scheduled';
   const startsAt = stage?.scheduled_at ? new Date(stage.scheduled_at) : null;

@@ -78,7 +78,6 @@ const Flight = memo(({ item, slot, still, lift }: { item: GiftCelebration; slot:
       { opacity: 0, transform: still ? 'none' : 'translateY(10px)', offset: out },
       { opacity: 0, transform: still ? 'none' : 'translateY(10px)' },
     ], { duration: plan.totalMs, fill: 'both' })];
-    const timers: ReturnType<typeof setTimeout>[] = [];
     let frame = 0;
 
     if (!still) {
@@ -99,11 +98,19 @@ const Flight = memo(({ item, slot, still, lift }: { item: GiftCelebration; slot:
         }
         const delay = plan.leadMs + i * plan.stepMs;
         running.push((coin as HTMLElement).animate(frames, { duration: plan.flightMs, delay, easing: 'linear', fill: 'both' }));
-        // The face takes each coin with a small nudge.
-        if (to.el) timers.push(setTimeout(() => {
-          to.el?.animate([{ transform: 'scale(1.08)' }, { transform: 'scale(1)' }], { duration: 220, easing: TRAVEL });
-        }, delay + plan.flightMs));
       });
+      // The face swells as the coins arrive and settles after the last one. One
+      // move for all of them: a nudge per coin restarts before it has finished
+      // and makes the picture twitch.
+      if (to.el) {
+        const landing = (plan.coins - 1) * plan.stepMs + 320;
+        running.push(to.el.animate([
+          { transform: 'scale(1)', easing: ARRIVE },
+          { transform: 'scale(1.06)', offset: Math.min(0.4, 220 / landing) },
+          { transform: 'scale(1.06)', offset: Math.max(0.5, 1 - 260 / landing), easing: TRAVEL },
+          { transform: 'scale(1)' },
+        ], { duration: landing, delay: plan.leadMs + plan.flightMs - 60 }));
+      }
       // A big tip counts its amount up as the card settles.
       if (plan.big && amount.current) {
         const label = amount.current;
@@ -118,7 +125,6 @@ const Flight = memo(({ item, slot, still, lift }: { item: GiftCelebration; slot:
     }
     return () => {
       running.forEach(a => a.cancel());
-      timers.forEach(clearTimeout);
       if (frame) cancelAnimationFrame(frame);
     };
     // A tip's flight is fixed when it lands.

@@ -3,6 +3,7 @@ import { desks } from './floor';
 import { airy, bake, block, matte, polish as reflect, put, surface } from './kit';
 
 export function fitOut(scene:T.Scene, sky:T.Texture, compact:boolean) {
+  sky.anisotropy=16;
   const iron=0x202841, gold=0xc591ff, ice=0x45faff;
   // Brighter than white, so the tubes bloom.
   const neon=1.45;
