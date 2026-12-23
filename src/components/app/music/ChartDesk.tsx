@@ -19,6 +19,7 @@ import { readShape, writeShape } from '@/lib/remembered-shape';
 import { useTranslation } from 'react-i18next';
 import { Input } from '@/components/ui/input';
 import Play from '@/components/ui/cut-icons/play';
+import { ChevronDown } from 'lucide-react';
 import { AppState } from '@/components/app/AppState';
 import '@/components/app/audio/audio-studio.css';
 
@@ -51,6 +52,7 @@ export function ChartDesk<S extends string>({
   moreRows,
   isSearchingMore = false,
   compact = false,
+  minimise = false,
 }: {
   header: ReactNode;
   searchLabel?: string;
@@ -74,6 +76,8 @@ export function ChartDesk<S extends string>({
   isSearchingMore?: boolean;
   /** Songs start as a plain list; the player opens over the chosen row. */
   compact?: boolean;
+  /** A Minimise button over the open player, for charts whose song moves to the corner player. */
+  minimise?: boolean;
 }) {
   const { t } = useTranslation();
   const { theme } = useAppTheme();
@@ -92,7 +96,7 @@ export function ChartDesk<S extends string>({
     : chartMatches;
   const [selectedId, setSelectedId] = useState<string | null>(null);
   // Compact charts open the player on the first tap and keep it mounted
-  // after it folds away, so a playing song carries on.
+  // after it folds away: a playing song moves to the corner player.
   const [opened, setOpened] = useState(!compact);
   const [everOpened, setEverOpened] = useState(!compact);
   const pick = (id: string) => {
@@ -186,6 +190,12 @@ export function ChartDesk<S extends string>({
       ) : (
         <div data-listening-desk-layout data-chart-thumbs={thumbs} data-chart-compact={compact && !opened ? '' : undefined}>
           {everOpened && <div data-listening-desk-player ref={playerRef} hidden={!opened}>
+            {minimise && (
+              <button type="button" data-desk-minimise onClick={() => setOpened(false)}>
+                <ChevronDown className="h-4 w-4" aria-hidden />
+                {t('liveMini.minimise', { defaultValue: 'Minimise' })}
+              </button>
+            )}
             {renderSelected(selected.id, { next })}
           </div>}
           <div data-listening-desk-tracks><div data-listening-desk-scroll ref={scrollRef}>
