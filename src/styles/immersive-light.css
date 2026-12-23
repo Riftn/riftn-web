@@ -133,3 +133,34 @@ html[data-theme="immersive"][data-system-tone="light"]:not([data-im-standalone])
     }
   }
 }
+
+/* /creator is a page of its own with a near-black fill written inline, which
+   the palette above never reached: ink words sat on black. It takes the same
+   paper, ink and washes System Light gives it. Words and buttons over a
+   picture keep their white. */
+html[data-theme="immersive"][data-system-tone="light"]:not(#_):not(#_):not(#_) main[data-creator-page] {
+  --im-panel-fill: var(--sl-card);
+  background-color: var(--sl-page) !important;
+  color: var(--sl-ink) !important;
+
+  & :is(.text-white, [class*="text-white/"], .text-zinc-100, .text-zinc-200, .text-zinc-300):not([data-keep-dark], [data-keep-dark] *, [data-on-media], [data-on-media] *, [data-media-full] *, [data-media-scrim] *) {
+    color: var(--sl-ink) !important;
+  }
+  & :is(.text-zinc-400, .text-zinc-500, [class*="text-white/4"], [class*="text-white/5"], [class*="text-white/6"]):not([data-keep-dark] *, [data-on-media], [data-on-media] *, [data-media-full] *, [data-media-scrim] *) {
+    color: var(--sl-ink-2) !important;
+  }
+  & :is([class^="bg-white/"], [class*=" bg-white/"]):not([data-keep-dark] *, [data-on-media], [data-on-media] *, [data-media-full] *) {
+    background-color: rgb(11 11 13 / 0.045) !important;
+  }
+  & [class*="border-white/"]:not([data-keep-dark] *, [data-on-media], [data-on-media] *, [data-media-full] *) {
+    border-color: var(--sl-line) !important;
+  }
+  & :is(input, textarea)::placeholder { color: rgb(11 11 13 / 0.6) !important; }
+}
+/* The kit's selected key in the frame layer: ink with a white label. */
+@layer immersive-frame {
+  html[data-theme="immersive"][data-system-tone="light"] main[data-creator-page] button[aria-pressed="true"][class*="backdrop-blur"] {
+    background: var(--im-selection) !important;
+    color: var(--im-selection-ink) !important;
+  }
+}
