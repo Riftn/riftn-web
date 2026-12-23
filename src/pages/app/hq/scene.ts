@@ -123,7 +123,7 @@ export function enter(host: HTMLElement, {proximity,inspect,...report}: Report) 
     const sign=surface(448,230);
     const headline=new T.Mesh(screen.geometry,new T.MeshBasicMaterial({map:sign.map,transparent:true,opacity:0}));
     headline.position.copy(screen.position);headline.position.z+=.002;headline.visible=false;scene.add(airy(headline));
-    return {...display,sign,headline};
+    return {...display,sign,headline,far:0};
   });
   const marker=new T.Mesh(new T.RingGeometry(.19,.225,40),new T.MeshBasicMaterial({color:0x70ffff}));
   marker.rotation.x=-Math.PI/2;marker.visible=false;scene.add(marker);
@@ -346,9 +346,14 @@ export function enter(host: HTMLElement, {proximity,inspect,...report}: Report) 
       glow.position.x=Math.sin(clock*1.1+i*Math.PI)*1.3;
     });
     wall.step(dt,clock,!atWall && !still && !holding,camera.position.distanceTo(wall.pane.position));
-    displays.forEach(({headline})=>{
-      const far=T.MathUtils.smoothstep(headline.position.distanceTo(p),4.5,5.3);
-      headline.material.opacity=far;headline.visible=far>.01;
+    displays.forEach(display=>{
+      const {headline}=display, gap=headline.position.distanceTo(p);
+      // One face at a time: the screen dims to dark, then the other lights up. It never rests between the two.
+      const wide=gap>(display.far>.5?4.7:5.1), pace=dt/.35;
+      display.far=still?Number(wide):T.MathUtils.clamp(display.far+(wide?pace:-pace),0,1);
+      headline.material.opacity=Math.min(1,display.far*2);
+      headline.material.color.setScalar(Math.max(0,display.far*2-1));
+      headline.visible=display.far>0;
     });
     others.step(dt,camera);paper.step(dt);banner.step(dt,clock,camera,near);
     // Phones refresh shadows every other picture.
@@ -396,7 +401,8 @@ export function enter(host: HTMLElement, {proximity,inspect,...report}: Report) 
         const {title,count,rows}=screens[i], b=sign.ctx;
         b.fillStyle='#0b1c28';b.fillRect(0,0,448,230);
         b.fillStyle=desks[i].x<0?'#d3acff':'#78e0ef';b.fillRect(0,0,448,9);
-        b.font='800 72px Manrope,system-ui';b.fillStyle='#fff';b.fillText(title,24,90,count===undefined?400:290);
+        b.font='800 72px Manrope,system-ui';b.fillStyle='#fff';
+        b.fillText(title,24,90,count===undefined?400:376-b.measureText(count).width);
         if(count!==undefined){b.textAlign='right';b.fillStyle='#5dffa8';b.fillText(count,424,90);b.textAlign='left';}
         b.font='700 42px Manrope,system-ui';b.fillStyle='#dcebf2';
         wrap(b,rows[0]?.text??'',400,2).forEach((line,j)=>b.fillText(line,24,154+j*48));
@@ -406,7 +412,7 @@ export function enter(host: HTMLElement, {proximity,inspect,...report}: Report) 
         const grad=c.createLinearGradient(0,0,875,440);
         grad.addColorStop(0,'#142d39');grad.addColorStop(1,'#060d16');c.fillStyle=grad;c.fillRect(0,0,896,448);
         c.fillStyle=accent;c.font='600 24px Manrope,system-ui';c.fillText('R I F T N    /    0'+(i+1),42,53);
-        c.font='600 47px Manrope,system-ui';c.fillStyle='white';c.fillText(title,42,124,count===undefined?810:640);
+        c.font='600 47px Manrope,system-ui';c.fillStyle='white';c.fillText(title,42,124,count===undefined?810:750-c.measureText(count).width);
         if(count!==undefined){
           c.textAlign='right';c.fillText(count,852,124);
           c.fillStyle='#5dffa8';c.beginPath();c.arc(838-c.measureText(count).width-8,107,10,0,7);c.fill();
