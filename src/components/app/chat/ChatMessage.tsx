@@ -52,6 +52,7 @@ import { QUICK_CHAT_REACTIONS } from './reaction-options';
 import { ReactionGlyph, RollingCount, useReactionHost } from './ReactionArrival';
 import { ChatReactorsDrawer } from './ChatReactorsDrawer';
 import { SendStatus } from './SendStatus';
+import { ChatLineActions } from './ChatLineActions';
 import { FullscreenImageViewerLazy } from '@/components/app/cards/FullscreenImageViewerLazy';
 import { profilePath } from '@/lib/profile-path';
 import { stripBold } from '@/lib/bold-markup';
@@ -118,6 +119,8 @@ export interface Message {
   /** Public Chat: how many people downvoted it, and whether you did. */
   downvotes?: number;
   downvoted?: boolean;
+  /** Public Chat: Tokens the line has been tipped. */
+  tips?: number;
   /** Public Chat: a moderator moved this line's topic to this debate. */
   movedToDebate?: { id: string; title: string };
 }
@@ -157,6 +160,12 @@ interface ChatMessageProps {
   onDownvote?: (messageId: string) => void;
   /** Downvotes that hide a line (more than five). */
   downvotesToHide?: number;
+  /** Show Reply, Tip, Translate and More under the line. */
+  lineActions?: boolean;
+  /** Public Chat: tip whoever wrote this line. Never offered on your own line. */
+  onTip?: (message: Message) => void;
+  /** Signed out: Reply opens the sign-in sheet. */
+  onSignIn?: () => void;
 }
 
 /**
@@ -315,6 +324,9 @@ export const ChatMessage = memo(function ChatMessage({
   isPinned = false,
   onDownvote,
   downvotesToHide = 6,
+  lineActions = false,
+  onTip,
+  onSignIn,
 }: ChatMessageProps) {
   // Your own line carries a small ring while it is going out; when it lands
   // the ring stops in its fixed box, so the line never shifts.
@@ -537,6 +549,21 @@ export const ChatMessage = memo(function ChatMessage({
       toHide={downvotesToHide}
     />
   ) : null;
+  const quickReply = onReply ? () => onReply(message) : onSignIn;
+  const actionRow = lineActions && canHold && !isEditing ? (
+    <ChatLineActions
+      onReply={quickReply}
+      onTip={onTip && !isMine ? () => onTip(message) : undefined}
+      tips={message.tips}
+      onTranslate={canTranslate ? (isTranslated ? handleShowOriginal : translateUp) : undefined}
+      translated={isTranslated}
+      onMore={(button) => {
+        if (isTouchHold()) { setHoldOpen(true); return; }
+        const r = button.getBoundingClientRect();
+        menuPoint.openAt({ x: Math.round(r.left), y: Math.round(r.bottom + 4) });
+      }}
+    />
+  ) : null;
   const reactors = message.reactions ? { reactions: message.reactions, remoteMessageId: message.id } : null;
 
   // The sheet sits beside the row, not in it: its taps would otherwise bubble
@@ -647,7 +674,7 @@ export const ChatMessage = memo(function ChatMessage({
           <ModeratorBadge address={message.userId} moderators={moderators} />
 
           {/* Everything lives in the message menu (right-click, or this "..." for keyboard). */}
-          {canHold && !isEditing && (
+          {canHold && !isEditing && !lineActions && (
             <MessageMoreButton className="ml-auto self-center" onOpen={menuPoint.openAt} />
           )}
         </div>
@@ -681,6 +708,7 @@ export const ChatMessage = memo(function ChatMessage({
                 <span className="text-zinc-500 text-[10px] whitespace-nowrap">{formatDate(message.timestamp)} {formatMessageTime(message.timestamp)}{message.isEdited ? ` · ${_copy('msgMenu.edited', { defaultValue: 'edited' })}` : ''}</span>
                 {sendMark}
                 {downvoteControl}
+                {actionRow}
                 {isTranslateLoading && <Loader2 className="w-2.5 h-2.5 text-zinc-500 animate-spin" />}
                 {translateError && (
                   <span className="text-zinc-500 text-[10px]">{translateError}</span>
@@ -715,6 +743,7 @@ export const ChatMessage = memo(function ChatMessage({
               <span className="text-zinc-500 text-[10px] whitespace-nowrap">{formatDate(message.timestamp)} {formatMessageTime(message.timestamp)}{message.isEdited ? ` · ${_copy('msgMenu.edited', { defaultValue: 'edited' })}` : ''}</span>
                 {sendMark}
                 {downvoteControl}
+                {actionRow}
               {isTranslateLoading && <Loader2 className="w-2.5 h-2.5 text-zinc-500 animate-spin" />}
             </div>
           </div>
@@ -727,7 +756,7 @@ export const ChatMessage = memo(function ChatMessage({
               alt="GIF" 
               className="max-w-xs max-h-48 rounded-lg"
             />
-            {downvoteControl && <div className="flex items-center gap-1.5 mt-0.5">{downvoteControl}</div>}
+            {(downvoteControl || actionRow) && <div className="flex items-center gap-1.5 mt-0.5">{downvoteControl}{actionRow}</div>}
           </div>
         )}
 
@@ -738,6 +767,7 @@ export const ChatMessage = memo(function ChatMessage({
               <span className="text-zinc-500 text-[10px] whitespace-nowrap">{formatDate(message.timestamp)} {formatMessageTime(message.timestamp)}{message.isEdited ? ` · ${_copy('msgMenu.edited', { defaultValue: 'edited' })}` : ''}</span>
                 {sendMark}
                 {downvoteControl}
+                {actionRow}
             </div>
           </div>
         )}

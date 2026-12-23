@@ -451,6 +451,18 @@ export function onDownvoteUpdated(
   });
 }
 
+/** A Public Chat line was tipped: its new total, in Tokens. */
+export function onTipUpdated(
+  roomId: string | undefined,
+  cb: (data: { messageId: string; tips: number }) => void,
+): () => void {
+  return subscribe(roomId, ['livechat:tipUpdated'], (data: any) => {
+    const messageId = String(data?.messageId || '');
+    const tips = Number(data?.tips);
+    if (messageId && tips > 0) cb({ messageId, tips });
+  });
+}
+
 /** The community voted one of your lines out of Public Chat. */
 export function onCommunityMuted(
   roomId: string | undefined,
