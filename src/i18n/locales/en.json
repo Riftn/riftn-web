@@ -15666,6 +15666,15 @@
       "tippedYou": "tipped you {{amount}} tokens"
     }
   },
+  "savedGifs": {
+    "save": "Save GIF",
+    "remove": "Remove saved GIF",
+    "added": "GIF saved",
+    "removed": "Removed from saved GIFs",
+    "full": "You can save {{max}} GIFs. Remove one first.",
+    "tab": "Saved",
+    "empty": "No saved GIFs yet. Hold or right-click a GIF in a message or comment, then choose Save GIF."
+  },
   "emojiPicker": {
     "tabEmoji": "Emoji",
     "tabGif": "GIF",

@@ -71,7 +71,8 @@ import { ChatSearchBar, ChatSearchPanel, ChatSearchPill, rememberChatSearch, use
 import { searchCommunityChat } from '@/lib/community-chat-search';
 import { SEARCH_FILTERS } from '@/lib/community-search-filters';
 import { ChatLinkTextarea } from '@/components/app/chat/ChatLinkTextarea';
-import { pastedGif } from '@/lib/pasted-gif';
+import { gifLink, pastedGif } from '@/lib/pasted-gif';
+import { useSaveGifAction } from '../chat/SavedGifs';
 import { Tooltip, TooltipTrigger, TooltipContent } from '@/components/ui/tooltip';
 import { AppState } from '@/components/app/AppState';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
@@ -1163,6 +1164,7 @@ export function CommunityChat({ communityId, community, membership, isMember, me
     setMenuMounted(true);
     setMenu({ msg, point });
   });
+  const saveGifAction = useSaveGifAction();
   const lineActions = (msg: CommunityChatMessage | undefined, phone: boolean) => {
     const list: (MessageMenuAction & { prime?: boolean; secondary?: boolean })[] = [];
     if (!msg) return list;
@@ -1173,6 +1175,8 @@ export function CommunityChat({ communityId, community, membership, isMember, me
       label: phone ? _copy('chatHold.copy', { defaultValue: 'Copy' }) : _copy('msgMenu.copyText', { defaultValue: 'Copy Text' }), hint: 'C',
       onSelect: () => { void navigator.clipboard?.writeText(msg.content).then(() => toast.success(_copy('chatHold.copied', { defaultValue: 'Copied' })), () => undefined); },
     });
+    const saveGif = saveGifAction(msg.message_type === 'gif' ? msg.image_url || msg.content : gifLink(msg.image_url ?? ''));
+    if (saveGif) list.push(saveGif);
     if (community.slug && canLinkMessage(msg.id)) list.push({
       key: 'copy-link', icon: menuIcons.link, label: copyLinkLabel(), hint: 'L',
       onSelect: () => copyChatMessageLink({ kind: 'community', slug: community.slug }, msg.id),

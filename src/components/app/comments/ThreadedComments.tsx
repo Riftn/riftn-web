@@ -43,6 +43,7 @@ import {
 import { UserMentionDropdown } from '@/components/app/mentions';
 import { bringIntoView, revealInList } from '@/lib/focus-scroll';
 import { pastedGif } from '@/lib/pasted-gif';
+import { gifAsFile, isGiphyGif } from '@/lib/gif-file';
 import { EmojiGifPicker } from '@/components/app/chat/EmojiGifPicker';
 import { PostCommentRow, CommentCreatorContext } from '@/components/app/cards/CommentsSection';
 import { CommentLikersDrawer } from '@/components/app/cards/CommentLikersDrawer';
@@ -458,6 +459,11 @@ export function ThreadedComments<C extends ThreadedComment>({
       setUploading(false);
     }
   }, [media, isAuthenticated, openLoginModal, t]);
+
+  const attachGif = (url: string) => {
+    if (isGiphyGif(url)) { setAttachment({ url, type: 'gif', preview: url }); return; }
+    void gifAsFile(url).then(attachFile, () => toast.error(t('comments.attachUploadFailed')));
+  };
 
   /**
    * Several photos at once (paste, drop or the picker). The first fills the
@@ -893,7 +899,7 @@ export function ThreadedComments<C extends ThreadedComment>({
                 const files = e.clipboardData?.files;
                 const file = firstAttachableFile(files);
                 const gif = file || attachment ? null : pastedGif(e.clipboardData);
-                if (gif) { e.preventDefault(); setAttachment({ url: gif, type: 'gif', preview: gif }); }
+                if (gif) { e.preventDefault(); attachGif(gif); }
                 if (!file) return;
                 if (canAddImages || !attachment) { e.preventDefault(); void attachFiles(files); }
               } : undefined}
@@ -949,7 +955,7 @@ export function ThreadedComments<C extends ThreadedComment>({
                   onEmojiSelect={(emoji) => setText((current) => (current + emoji).slice(0, maxLength))}
                   onGifSelect={(gifUrl) => {
                     if (!isAuthenticated) { openLoginModal(); return; }
-                    setAttachment({ url: gifUrl, type: 'gif', preview: gifUrl });
+                    attachGif(gifUrl);
                   }}
                   triggerClassName="w-8 h-8 shrink-0 flex items-center justify-center rounded-lg bg-transparent text-zinc-400 hover:text-white hover:bg-white/[0.06] transition-colors"
                   iconClassName="w-4 h-4"

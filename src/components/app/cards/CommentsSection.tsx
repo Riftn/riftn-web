@@ -161,7 +161,9 @@ import { useSocialAvatar } from '@/hooks/use-social-avatar';
 import { ASSISTANT_AVATAR, mentionsAssistant, isAssistantAddress } from '@/lib/assistant';
 import { UserMentionDropdown } from '@/components/app/mentions';
 import { mapApiComment, type Comment, type VoiceNote } from '@/lib/comment-mapper';
-import { pastedGif } from '@/lib/pasted-gif';
+import { gifLink, pastedGif } from '@/lib/pasted-gif';
+import { gifAsFile, isCommentGif } from '@/lib/gif-file';
+import { useSaveGifAction } from '@/components/app/chat/SavedGifs';
 import { EmojiGifPicker } from '@/components/app/chat/EmojiGifPicker';
 import { compareThreadParts, hasUnresolvedParent, previewReplies, recordCreatorLifts } from '@/lib/comment-threading';
 import { usePostDiscussionSettings, useCommonGroundCompletion } from '@/hooks/use-post-discussion-settings';
@@ -640,6 +642,7 @@ const CommentItemBody = memo(function CommentItem({ comment, tokenId, onLike, on
   const { isAuthenticated, walletAddress } = useAuth();
   // On your own thread `onHide` already carries Delete.
   const canModerate = isAuthenticated && !isOwnComment && !onHide && !permalink && isContentModerator(walletAddress);
+  const saveGifAction = useSaveGifAction();
   const [threadSettingsOpen, setThreadSettingsOpen] = useState(false);
   const menuPoint = useMenuPoint();
   const hold = useHoldMenu((point, target) => {
@@ -655,6 +658,8 @@ const CommentItemBody = memo(function CommentItem({ comment, tokenId, onLike, on
   const holdActions: ChatHoldAction[] = [
     { key: 'reply', prime: true, icon: <Reply />, label: i18n.t('liveChat.reply', 'Reply'), onSelect: () => onReply(comment.id) },
   ];
+  const saveGif = saveGifAction(gifLink(comment.imageUrl ?? ''));
+  if (saveGif) holdActions.push(saveGif);
   if (comment.text) holdActions.push({ key: 'copy', icon: <Quote />, label: i18n.t('chatHold.copy', 'Copy'), onSelect: () => { void navigator.clipboard?.writeText(comment.text); toast.success(i18n.t('comments.textCopied')); } });
   if (canTranslate) holdActions.push(translation.isTranslated
     ? { key: 'original', icon: <RotateCcw />, label: i18n.t('chatHold.showOriginal', 'Original'), onSelect: () => { void translation.handleShowOriginal(); } }
@@ -2375,6 +2380,10 @@ function CommentsSectionForAccount({ tokenId, onClose, initialTab, onSelectionCh
   };
 
   const handleCommentGifSelect = (gifUrl: string) => {
+    if (!isCommentGif(gifUrl)) {
+      void gifAsFile(gifUrl).then(acceptCommentImage, () => toast.error(t('comments.attachUploadFailed')));
+      return;
+    }
     removeCommentImage();
     setCommentGifUrl(gifUrl);
     setIsInputExpanded(true);

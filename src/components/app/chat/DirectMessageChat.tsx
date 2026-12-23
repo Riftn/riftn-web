@@ -183,6 +183,7 @@ import { MessageMenu, type MessageMenuAction } from './MessageMenu';
 import { canLinkMessage, copyChatMessageLink, copyLinkLabel, useLinkedMessage } from '@/lib/chat-message-link';
 import { menuIcons, messageMenuMeta, keepBrowserMenu, useMenuPoint, MessageMoreButton, copyMediaWithToast } from './message-menu-kit';
 import { copyableMediaUrl } from '@/lib/copy-media';
+import { useSaveGifAction } from './SavedGifs';
 import { DmVoiceCallButton } from '@/components/app/chat/calls/DmVoiceCallButton';
 import { DmVideoCallButton } from '@/components/app/chat/calls/DmVideoCallButton';
 import { DmCallMenu } from '@/components/app/chat/calls/DmCallMenu';
@@ -1073,6 +1074,7 @@ const MessageBubble = memo(function MessageBubble({
       : 'image' as const;
     return { url, kind };
   })();
+  const saveGif = useSaveGifAction()(copyMediaTarget?.kind === 'gif' && !privatePhoto ? copyMediaTarget.url : null);
   const copyMediaNow = () => { if (copyMediaTarget) copyMediaWithToast(copyMediaTarget.url, copyMediaTarget.kind, _copy); };
   // Their line already in your language offers no Translate (your own line
   // still can, since that one translates out into theirs).
@@ -1145,6 +1147,10 @@ const MessageBubble = memo(function MessageBubble({
     if (onCopyLink && canLinkMessage(message._id)) {
       menuActions.push({ key: 'copy-link', icon: menuIcons.link, label: copyLinkLabel(), onSelect: () => onCopyLink(message), hint: 'L' });
       holdActions.push({ key: 'copy-link', icon: menuIcons.link, label: copyLinkLabel(), onSelect: () => onCopyLink(message) });
+    }
+    if (saveGif) {
+      menuActions.push(saveGif);
+      holdActions.push(saveGif);
     }
     if (copyMediaTarget) {
       menuActions.push({ key: 'copy-media', icon: menuIcons.copyMedia, label: _copy('msgMenu.copyMedia', { defaultValue: 'Copy Media' }), onSelect: copyMediaNow });

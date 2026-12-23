@@ -19,6 +19,7 @@ import { PUBLIC_CHAT_BUBBLE_ID, openBubblePicker } from '@/lib/chat-bubble-color
 import { copyLinkLabel } from '@/lib/chat-message-link';
 import { menuIcons, messageMenuMeta, keepBrowserMenu, useMenuPoint, MessageMoreButton, copyMediaWithToast } from './message-menu-kit';
 import { copyableMediaUrl } from '@/lib/copy-media';
+import { useSaveGifAction } from './SavedGifs';
 import Images from '@/components/ui/cut-icons/images';
 import { ShieldBan, Loader2, CornerDownRight, ThumbsDown } from "lucide-react";
 import ShieldCheck from "@/components/ui/cut-icons/security";
@@ -423,6 +424,7 @@ export const ChatMessage = memo(function ChatMessage({
   const [holdOpen, setHoldOpen] = useState(false);
   // Right-click with a mouse: the menu opens where the pointer is.
   const menuPoint = useMenuPoint();
+  const saveGifAction = useSaveGifAction();
   const authorLookup = holdOpen || menuPoint.mounted ? message.userId : undefined;
   const { data: author } = useDeHubProfile({ userId: authorLookup, address: currentUserAddress || undefined, enabled: !!authorLookup });
   const authorLocalTime = useProfileLocalTime(author?.customs?.publicTimeZone);
@@ -455,6 +457,7 @@ export const ChatMessage = memo(function ChatMessage({
   });
   // A photo or GIF can be copied as itself, not just its caption.
   const mediaUrl = (message.type === 'image' || message.type === 'gif') ? copyableMediaUrl(message.imageUrl) : null;
+  const saveGif = saveGifAction(message.type === 'gif' ? mediaUrl : null);
   const copyMediaNow = mediaUrl ? () => copyMediaWithToast(mediaUrl, message.type === 'gif' ? 'gif' : 'image', _copy) : null;
   if (onCopyLink) holdActions.push({ key: 'copy-link', icon: menuIcons.link, label: copyLinkLabel(), onSelect: () => onCopyLink(message) });
   if (onForward) holdActions.push({ key: 'forward', icon: menuIcons.forward, label: _copy('messages.forward', { defaultValue: 'Forward' }), onSelect: () => onForward(message) });
@@ -465,6 +468,7 @@ export const ChatMessage = memo(function ChatMessage({
       ? { key: 'original', icon: <Languages />, label: _copy('chatHold.showOriginal', { defaultValue: 'Original' }), onSelect: handleShowOriginal }
       : { key: 'translate', icon: <Languages />, label: _copy('chatHold.translate', { defaultValue: 'Translate' }), onSelect: translateUp },
   );
+  if (saveGif) holdActions.push(saveGif);
   if (copyMediaNow) holdActions.push({ key: 'copy-media', icon: <Images />, label: _copy('chatHold.copyMedia', { defaultValue: 'Copy media' }), onSelect: copyMediaNow });
   if (canEdit) holdActions.push({ key: 'edit', icon: <Pencil />, label: _copy('copy.464c4ffd019e', { defaultValue: 'Edit' }), onSelect: () => startEditing() });
   if (isMine) holdActions.push({ key: 'bubble-color', icon: menuIcons.bubble, label: _copy('chatBubble.title', { defaultValue: 'Bubble colour' }), onSelect: () => openBubblePicker(PUBLIC_CHAT_BUBBLE_ID) });
@@ -494,6 +498,7 @@ export const ChatMessage = memo(function ChatMessage({
   if (onCopyLink) menuActions.push({ key: 'copy-link', icon: menuIcons.link, label: copyLinkLabel(), onSelect: () => onCopyLink(message), hint: 'L' });
   if (onForward) menuActions.push({ key: 'forward', icon: menuIcons.forward, label: _copy('messages.forward', { defaultValue: 'Forward' }), onSelect: () => onForward(message), hint: 'F' });
   if (onSelect) menuActions.push({ key: 'select', icon: menuIcons.select, label: _copy('msgSelect.select', { defaultValue: 'Select' }), onSelect: () => onSelect(message), hint: 'S' });
+  if (saveGif) menuActions.push(saveGif);
   if (copyMediaNow) menuActions.push({ key: 'copy-media', icon: menuIcons.copyMedia, label: _copy('msgMenu.copyMedia', { defaultValue: 'Copy Media' }), onSelect: copyMediaNow });
   if (canTranslate) menuActions.push(
     isTranslated
