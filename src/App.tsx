@@ -333,6 +333,8 @@ const ConnectChatGPTPage = React.lazy(() => import("./pages/ConnectChatGPTPage")
 const ConnectClaudePage = React.lazy(() => import("./pages/ConnectClaudePage"));
 const AdvertisePage = lazyWithRetry(() => import('./pages/AdvertisePage'));
 const DownloadPage = React.lazy(() => import("./pages/DownloadPage"));
+// The town hall square: a 3D place anyone can walk into, standalone because it owns the viewport.
+const SquarePage = React.lazy(() => import("./pages/square/SquarePage"));
 const FullScreenChatPage = lazyWithRetry(() => import("./pages/app/FullScreenChatPage"));
 export const preloadFullScreenChat = () => FullScreenChatPage.preload();
 const StreamPage = React.lazy(() => import("./pages/StreamPage"));
@@ -923,6 +925,8 @@ function AppContent() {
               from inside it. */}
           <Route path="/advertise" element={<Suspense fallback={<PageLoader />}><AdvertisePage /></Suspense>} />
           <Route path="/download" element={<Suspense fallback={<PageLoader />}><DownloadPage /></Suspense>} />
+          <Route path="/square" element={<Suspense fallback={<PageLoader />}><SquarePage /></Suspense>} />
+          <Route path="/app/square" element={<Navigate to="/square" replace />} />
           <Route path="/app/download" element={<Navigate to="/download" replace />} />
           <Route path="/desktop" element={<Navigate to="/download?for=desktop" replace />} />
           <Route path="/apk" element={<Suspense fallback={<PageLoader />}><DownloadPage /></Suspense>} />

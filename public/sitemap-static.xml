@@ -2005,6 +2005,84 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://riftn.com/debates"/>
   </url>
   <url>
+    <loc>https://riftn.com/square</loc>
+    <lastmod>2026-12-23T00:00:00.000Z</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/square?hl=ar"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://riftn.com/square"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://riftn.com/square?hl=es"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://riftn.com/square?hl=fr"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://riftn.com/square?hl=nl"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://riftn.com/square?hl=tr"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://riftn.com/square"/>
+  </url>
+  <url>
+    <loc>https://riftn.com/square?hl=ar</loc>
+    <lastmod>2026-12-23T00:00:00.000Z</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/square?hl=ar"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://riftn.com/square"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://riftn.com/square?hl=es"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://riftn.com/square?hl=fr"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://riftn.com/square?hl=nl"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://riftn.com/square?hl=tr"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://riftn.com/square"/>
+  </url>
+  <url>
+    <loc>https://riftn.com/square?hl=es</loc>
+    <lastmod>2026-12-23T00:00:00.000Z</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/square?hl=ar"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://riftn.com/square"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://riftn.com/square?hl=es"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://riftn.com/square?hl=fr"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://riftn.com/square?hl=nl"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://riftn.com/square?hl=tr"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://riftn.com/square"/>
+  </url>
+  <url>
+    <loc>https://riftn.com/square?hl=fr</loc>
+    <lastmod>2026-12-23T00:00:00.000Z</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/square?hl=ar"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://riftn.com/square"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://riftn.com/square?hl=es"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://riftn.com/square?hl=fr"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://riftn.com/square?hl=nl"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://riftn.com/square?hl=tr"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://riftn.com/square"/>
+  </url>
+  <url>
+    <loc>https://riftn.com/square?hl=nl</loc>
+    <lastmod>2026-12-23T00:00:00.000Z</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/square?hl=ar"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://riftn.com/square"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://riftn.com/square?hl=es"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://riftn.com/square?hl=fr"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://riftn.com/square?hl=nl"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://riftn.com/square?hl=tr"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://riftn.com/square"/>
+  </url>
+  <url>
+    <loc>https://riftn.com/square?hl=tr</loc>
+    <lastmod>2026-12-23T00:00:00.000Z</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/square?hl=ar"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://riftn.com/square"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://riftn.com/square?hl=es"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://riftn.com/square?hl=fr"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://riftn.com/square?hl=nl"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://riftn.com/square?hl=tr"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://riftn.com/square"/>
+  </url>
+  <url>
     <loc>https://riftn.com/stages</loc>
     <lastmod>2026-08-04T00:00:00.000Z</lastmod>
     <changefreq>daily</changefreq>

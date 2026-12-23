@@ -1,5 +1,5 @@
 {
-  "version": "994fbe9f3a1e7ac6",
+  "version": "434650dfe4f80972",
   "routes": {
     "/": [
       "ar",
@@ -2465,6 +2465,13 @@
       "tr"
     ],
     "/shorts": [
+      "ar",
+      "es",
+      "fr",
+      "nl",
+      "tr"
+    ],
+    "/square": [
       "ar",
       "es",
       "fr",

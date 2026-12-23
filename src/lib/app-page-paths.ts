@@ -79,6 +79,7 @@ export const APP_PAGE_PATHS: readonly string[] = [
   '/creators',
   '/apk',
   '/download',
+  '/square',
   '/tv-app',
   '/podcasters',
   '/moderation',

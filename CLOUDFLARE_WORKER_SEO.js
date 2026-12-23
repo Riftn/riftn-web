@@ -198,7 +198,7 @@ const OG_CARD_ROUTES = new Set([
   'affiliate', 'premium', 'governance', 'leaderboard', 'dao', 'packs', 'filters', 'debates', 'nftmarket', 'tv-app', 'podcasters', 'moderation', 'jackpot',
   'top-100', 'music', 'tv', 'cinema',
   'glossary', 'bridge', 'agents', 'assistant',
-  'creators', 'jobs', 'apk', 'download', 'admin-manual',
+  'creators', 'jobs', 'apk', 'download', 'square', 'admin-manual',
   'raffle', 'stake', 'usernames', 'nfts',
   'arcade', 'arcade/kings-gambit', 'arcade/claude-of-duty', 'arcade/jungle-trail',
   'arcade/street-slayer',
@@ -1727,6 +1727,18 @@ const MARKETING_PAGES = {
 <p>It starts where a new account starts: signing in with an email, a social account, a passkey or a wallet, and the wallet Riftn creates for you with gas sponsored so the first follow, reaction and tip cost nothing. From there it walks the home feed and its filters, the video, shorts and music lanes, and the post composer, including what minting a post on-chain does and why it is optional.</p>
 <p>The second half is the parts people ask about: direct messages and group chats, live audio Stages, the wallet and how tokens moves in and out of it, staking for a badge and what each badge unlocks, and the governance page where token holders vote on what gets built. Each screen is shown as it looks in the app, with the controls labelled.</p>
 <p><a href="${APP_URL}/guide">Open the full visual guide</a> or start with the <a href="${APP_URL}/docs">documentation</a>.</p>`,
+  },
+  'square': {
+    title: 'Town Hall Square: Walk In and Host in Live 3D | Riftn',
+    description: 'Walk into a live 3D square with up to 1,000 people. Step up to a corner, turn your camera on and host a town hall as a giant hologram.',
+    heading: 'Town Hall Square',
+    bodyHtml: `<p>Town Hall Square is a live 3D place on Riftn. Walk in from your browser or the app, stand with other people, and listen to whoever is talking near you.</p>
+<h2>Listen in</h2>
+<p>Several town halls run at once, each on its own corner of the square. You hear the one you are standing at, and you can jump between them from the bar at the top. Up to 1,000 people share one square, and a second one opens when it fills up.</p>
+<h2>Host from your camera</h2>
+<p>Any free corner is yours. Step up, name your town hall and go live: you appear over the crowd as a giant hologram. Only you are shown, and the room behind you never leaves your device.</p>
+<h2>Take part</h2>
+<p>Chat with everyone in the square, wave, clap and dance, and change your look whenever you like. Listening needs no account.</p>`,
   },
   // The download page. It leads with the app for the visitor's device
   // (Windows .exe, Mac .dmg, Linux AppImage, Android APK, iPhone App Store);
