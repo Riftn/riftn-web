@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useImperativeHandle, useState, type MouseEvent, type PointerEvent, type Ref } from 'react';
+import { createPortal } from 'react-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
@@ -6,6 +7,7 @@ import More from '@/components/ui/cut-icons/more';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { KeepMenuItems, ReminderItems } from '@/components/app/notifications/NotificationKeepControls';
 import { useAuth } from '@/contexts/AuthContext';
+import { overlayRoot } from '@/lib/overlay-root';
 import type { KeepTarget, NotificationKeepActions } from '@/hooks/use-notification-keeps';
 import {
   mutedAccountsKey,
@@ -14,12 +16,16 @@ import {
   setNotificationTypeEnabled,
 } from '@/lib/notification-mute';
 
+export type OpenOptionsAt = ((x: number, y: number) => void) | null;
+
 /**
- * The ⋯ on a notification row: keep it for later or be reminded of it, mute this kind of notification, mute
- * notifications from this person, or (on a reply) mute the reply thread.
+ * The options of a notification row: keep it for later or be reminded of it,
+ * mute this kind of notification, mute notifications from this person, or (on
+ * a reply) mute the reply thread. Opened by its ⋯, or through `openAt` by a
+ * right click or a long press anywhere on the row.
  * Everything muted here is listed in Settings > Notifications to undo.
  */
-export function NotificationMuteMenu({ type, actorAddress, actorName, onThread, keepTarget, keepActions }: {
+export function NotificationMuteMenu({ type, actorAddress, actorName, onThread, keepTarget, keepActions, onSelect, openAt }: {
   type: string;
   actorAddress?: string | null;
   actorName?: string | null;
@@ -27,8 +33,14 @@ export function NotificationMuteMenu({ type, actorAddress, actorName, onThread, 
   keepTarget?: KeepTarget;
   /** Absent where a row can't be put aside. */
   keepActions?: NotificationKeepActions;
+  /** Start picking several, with this one picked. */
+  onSelect?: () => void;
+  /** Set to what opens the options at a point on screen, or null when there are none. */
+  openAt?: Ref<OpenOptionsAt>;
 }) {
   const [open, setOpen] = useState(false);
+  const [point, setPoint] = useState<{ x: number; y: number } | null>(null);
+  const [pointOpen, setPointOpen] = useState(false);
   const [pickingTime, setPickingTime] = useState(false);
   const { t } = useTranslation();
   const { walletAddress } = useAuth();
@@ -38,7 +50,14 @@ export function NotificationMuteMenu({ type, actorAddress, actorName, onThread, 
     actorAddress.toLowerCase() !== walletAddress?.toLowerCase();
   const canMute = !!key || canMuteActor || !!onThread;
   const canKeep = !!keepTarget && !!keepActions;
-  if (!walletAddress || (!canMute && !canKeep)) return null;
+  const available = !!walletAddress && (canMute || canKeep);
+  useImperativeHandle(openAt, () => (available ? (x, y) => {
+    setPickingTime(false);
+    setOpen(false);
+    setPoint({ x, y });
+    setPointOpen(true);
+  } : null) as OpenOptionsAt, [available]);
+  if (!available) return null;
 
   const prefsKey = ['account-notification-preferences', walletAddress.toLowerCase()];
   const typeLabel = key ? t(`notifications.muteType.${key}`) : '';
@@ -74,41 +93,70 @@ export function NotificationMuteMenu({ type, actorAddress, actorName, onThread, 
     }
   };
 
+  const items = (
+    <>
+      {canKeep && (pickingTime
+        ? <ReminderItems target={keepTarget} actions={keepActions} onDone={() => { setOpen(false); setPointOpen(false); }} />
+        : <KeepMenuItems target={keepTarget} actions={keepActions} onRemind={() => setPickingTime(true)} />)}
+      {canKeep && canMute && !pickingTime && <DropdownMenuSeparator />}
+      {!pickingTime && key && (
+        <DropdownMenuItem onSelect={() => void muteType(false)}>
+          {t('notifications.muteTypeAction', { type: typeLabel, defaultValue: 'Mute {{type}} notifications' })}
+        </DropdownMenuItem>
+      )}
+      {!pickingTime && canMuteActor && (
+        <DropdownMenuItem onSelect={() => void muteActor(true)}>
+          {t('notifications.muteActorAction', { name, defaultValue: 'Mute notifications from {{name}}' })}
+        </DropdownMenuItem>
+      )}
+      {!pickingTime && onThread && (
+        <DropdownMenuItem onSelect={onThread}>
+          {t('notifications.threadSettings', 'Thread notifications')}
+        </DropdownMenuItem>
+      )}
+      {!pickingTime && onSelect && (
+        <DropdownMenuItem data-notification-select onSelect={onSelect}>{t('notifications.select', 'Select')}</DropdownMenuItem>
+      )}
+    </>
+  );
+  // The menu's events still reach the row through React; it must not take
+  // them as a tap, a hold or a right click of its own.
+  const contentProps = {
+    className: 'min-w-[230px]',
+    onClick: (event: MouseEvent) => event.stopPropagation(),
+    onPointerDown: (event: PointerEvent) => event.stopPropagation(),
+    onContextMenu: (event: MouseEvent) => { event.preventDefault(); event.stopPropagation(); },
+  };
+
   return (
-    <DropdownMenu modal={false} open={open} onOpenChange={(next) => { setOpen(next); if (next) setPickingTime(false); }}>
-      <DropdownMenuTrigger asChild>
-        <button
-          type="button"
-          data-notification-mute-menu
-          onPointerDown={(event) => event.stopPropagation()}
-          onClick={(event) => event.stopPropagation()}
-          className="ml-1 inline-flex size-6 items-center justify-center rounded-full align-middle text-zinc-500 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring"
-          aria-label={t('notifications.moreOptions', 'Notification options')}
-        >
-          <More className="size-4" />
-        </button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" onClick={(event) => event.stopPropagation()} className="min-w-[230px]">
-        {canKeep && (pickingTime
-          ? <ReminderItems target={keepTarget} actions={keepActions} onDone={() => setOpen(false)} />
-          : <KeepMenuItems target={keepTarget} actions={keepActions} onRemind={() => setPickingTime(true)} />)}
-        {canKeep && canMute && !pickingTime && <DropdownMenuSeparator />}
-        {!pickingTime && key && (
-          <DropdownMenuItem onSelect={() => void muteType(false)}>
-            {t('notifications.muteTypeAction', { type: typeLabel, defaultValue: 'Mute {{type}} notifications' })}
-          </DropdownMenuItem>
-        )}
-        {!pickingTime && canMuteActor && (
-          <DropdownMenuItem onSelect={() => void muteActor(true)}>
-            {t('notifications.muteActorAction', { name, defaultValue: 'Mute notifications from {{name}}' })}
-          </DropdownMenuItem>
-        )}
-        {!pickingTime && onThread && (
-          <DropdownMenuItem onSelect={onThread}>
-            {t('notifications.threadSettings', 'Thread notifications')}
-          </DropdownMenuItem>
-        )}
-      </DropdownMenuContent>
-    </DropdownMenu>
+    <>
+      <DropdownMenu modal={false} open={open} onOpenChange={(next) => { setOpen(next); if (next) setPickingTime(false); }}>
+        <DropdownMenuTrigger asChild>
+          <button
+            type="button"
+            data-notification-mute-menu
+            onPointerDown={(event) => event.stopPropagation()}
+            onClick={(event) => event.stopPropagation()}
+            className="ml-1 inline-flex size-6 items-center justify-center rounded-full align-middle text-zinc-500 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring"
+            aria-label={t('notifications.moreOptions', 'Notification options')}
+          >
+            <More className="size-4" />
+          </button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end" {...contentProps}>{items}</DropdownMenuContent>
+      </DropdownMenu>
+      {point && (
+        <DropdownMenu key={`${point.x},${point.y}`} modal={false} open={pointOpen} onOpenChange={setPointOpen}>
+          {createPortal(
+            <DropdownMenuTrigger asChild>
+              <span aria-hidden="true" tabIndex={-1} className="pointer-events-none fixed size-0" style={{ left: point.x, top: point.y }} />
+            </DropdownMenuTrigger>,
+            overlayRoot() ?? document.body,
+          )}
+          {/* Below the pointer, never under it: letting go must not pick an item. */}
+          <DropdownMenuContent side="bottom" sideOffset={4} align="start" collisionPadding={8} {...contentProps}>{items}</DropdownMenuContent>
+        </DropdownMenu>
+      )}
+    </>
   );
 }
