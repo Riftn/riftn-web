@@ -1,4 +1,5 @@
 import { externalPlaylist, checkPlaylist } from '@/lib/external-playlist';
+import { ChatLinesLoading } from '@/components/app/chat/ChatLoading';
 import React, { useState, useEffect, useMemo, useRef, Suspense } from 'react';
 import { createPortal } from 'react-dom';
 import Gamepad from '@/components/ui/cut-icons/arcade';
@@ -1864,7 +1865,7 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream, ini
                           <EncoderEffects key={streamData.streamId} streamId={streamData.streamId} />
                         </Suspense>
                       )}
-                      <Suspense fallback={<div className="flex flex-1 items-center justify-center"><Loader2 className="h-5 w-5 animate-spin text-white/60" /></div>}>
+                      <Suspense fallback={<ChatLinesLoading size="live" className="min-h-0 flex-1" />}>
                         <LivePostChat tokenId={String(streamData.tokenId)} streamId={streamData.streamId ?? undefined} isHost menuInDrawer />
                       </Suspense>
                     </div>

@@ -1,4 +1,5 @@
 import { TokenAmount } from '@/components/app/DhbAmount';
+import { ChatLinesLoading } from '@/components/app/chat/ChatLoading';
 import { ppvTokenLabel } from '@/lib/token-label';
 import { useOwnPostForAcronyms } from '@/lib/acronym-edit';
 import { canShareToMoment, getStreamMomentTokenId } from '@/lib/moment-share';
@@ -2764,7 +2765,7 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, inlineP
   // The post's comments, or a stream's chat, beside the picture.
   const feedRoom = feedWatch || railsRoom ? (
     video.isLivePost ? (
-      <Suspense fallback={null}>
+      <Suspense fallback={<ChatLinesLoading size="live" />}>
         <LiveAudienceProfileContext.Provider value={openAudienceProfile}>
           <LiveWatchPanelContext.Provider value={true}>
             <LivePostChat tokenId={video.id} streamId={video.liveStreamId} isOffline={!video.isLiveNow} />
@@ -4036,7 +4037,7 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, inlineP
                  ever showed again. */
               showComments && (
                 <div className="mt-3" data-no-navigate onClick={(e) => e.stopPropagation()}>
-                  <Suspense fallback={null}>
+                  <Suspense fallback={<ChatLinesLoading size="live" count={6} />}>
                     <LiveAudienceProfileContext.Provider value={openAudienceProfile}>
                       <LivePostChat
                         tokenId={video.id}

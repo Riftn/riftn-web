@@ -10,6 +10,7 @@
  * stream next door costs a picture, not a player and a chat socket.
  */
 import { lazy, memo, Suspense, useEffect, useRef } from 'react';
+import { ChatLinesLoading } from '@/components/app/chat/ChatLoading';
 import { useTranslation } from 'react-i18next';
 import Eye from '@/components/ui/cut-icons/visibility';
 import { LiveStreamCard } from './LiveStreamCard';
@@ -70,7 +71,7 @@ export const LiveSwipeSlide = memo(function LiveSwipeSlide({ stream, isActive, o
           roomPreview={preview}
           swipeFeed={{ onClose, verticalCrop: crop, onFilters }}
           chatSlot={
-            <Suspense fallback={null}>
+            <Suspense fallback={<ChatLinesLoading size="live" count={5} />}>
               <LivePostChat tokenId={String(stream.tokenId ?? stream.id)} streamId={stream.streamId} overlay />
             </Suspense>
           }

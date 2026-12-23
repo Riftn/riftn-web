@@ -68,7 +68,7 @@ import { setMessagesGroupsShown, useMessagesGroupsShown } from '@/lib/messages-g
 import { PUBLIC_CHAT_TAB_ID } from '@/lib/api/dehub/chat-tabs';
 import { formatDistanceToNow } from 'date-fns';
 import { formatTimeAgo } from '@/lib/feed-utils';
-import { InboxRows, ThreadLoading } from '@/components/app/chat/ChatLoading';
+import { ChatLinesLoading, InboxRows, opensPublicChat, ThreadLoading } from '@/components/app/chat/ChatLoading';
 import { BadgedName } from '@/components/app/BadgedName';
 import { useDMRealtime } from '@/hooks/use-dm-realtime';
 import { conversationIdentity } from '@/lib/conversation-identity';
@@ -341,9 +341,11 @@ export default function MessagesPage({ fullscreen: standalone = false, immersive
   const [savedOpen, setSavedOpen] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
   const [savedDraft, setSavedDraft] = useState<{ owner: string; text: string } | null>(null);
-  // A direct public link can mount its room in the first render.
+  // A direct public link can mount its room in the first render, and so can a
+  // signed-out visit on a computer: waiting for the sign-in check first showed
+  // an empty "Pick a chat" pane between two loading states.
   const [showPublicChat, setShowPublicChat] = useState(() =>
-    new URLSearchParams(location.search).get('chat') === 'public',
+    new URLSearchParams(location.search).get('chat') === 'public' || (standalone && opensPublicChat()),
   );
   // A group, channel or community chat open in place (same chat as the
   // community page's Chat tab).
@@ -1360,13 +1362,13 @@ export default function MessagesPage({ fullscreen: standalone = false, immersive
 
   const roomPane = fullscreen && selectedRoom ? (
     <div className="h-full overflow-hidden pt-1">
-      <Suspense fallback={<ThreadLoading />}><RoomChatPane key={selectedRoom.id} community={selectedRoom} onBack={closeChat} /></Suspense>
+      <Suspense fallback={<ChatLinesLoading size="room" />}><RoomChatPane key={selectedRoom.id} community={selectedRoom} onBack={closeChat} /></Suspense>
     </div>
   ) : null;
   if (selectedRoom && !fullscreen) {
     return (
       <div style={keyboardStyle} className={`${mobileChatHeight} lg:h-[calc(100dvh-32px)] pt-1 pb-0 sm:pt-1 sm:pb-3 lg:pt-2 overflow-hidden`}>
-        <Suspense fallback={<ThreadLoading />}><RoomChatPane key={selectedRoom.id} community={selectedRoom} onBack={closeChat} /></Suspense>
+        <Suspense fallback={<ChatLinesLoading size="room" />}><RoomChatPane key={selectedRoom.id} community={selectedRoom} onBack={closeChat} /></Suspense>
         {notesSheetHost}
       </div>
     );

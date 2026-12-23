@@ -1,4 +1,5 @@
 import { useTranslation as _useCopy } from 'react-i18next';
+import { ChatLinesLoading } from '@/components/app/chat/ChatLoading';
 import { useDraftState } from '@/hooks/use-draft-state';
 import { dblClickReply } from '@/lib/dblclick-reply';
 /**
@@ -18,7 +19,7 @@ import { dblClickReply } from '@/lib/dblclick-reply';
  * @module components/app/chat/RealtimeChatPanel
  */
 
-import { useState, useRef, useEffect, useCallback, type ReactNode } from 'react';
+import { useState, useRef, useEffect, useCallback, type CSSProperties, type ReactNode } from 'react';
 import { Loader2, CornerDownRight, LogIn, ArrowDown, Languages, type LucideIcon } from "lucide-react";
 import Reply from "@/components/ui/cut-icons/reply";
 import Pencil from "@/components/ui/cut-icons/edit";
@@ -416,9 +417,7 @@ export function RealtimeChatPanel({
                 <p className="text-[11px] text-zinc-500">{error}</p>
               </div>
             ) : isLoading ? (
-              <div className="h-full flex items-center justify-center">
-                <Loader2 className="w-4 h-4 text-zinc-500 animate-spin" />
-              </div>
+              <ChatLinesLoading size="room" style={{ '--px': '0px' } as CSSProperties} />
             ) : messages.length === 0 ? (
               <div className="h-full flex flex-col items-center justify-center gap-1 text-center px-4">
                 <Icon className="w-5 h-5 text-zinc-700" />

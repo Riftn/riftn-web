@@ -1,4 +1,5 @@
 import { QuotedPostEmbed, RemovedQuoteNotice } from './QuotedPostEmbed';
+import { ChatLinesLoading } from '@/components/app/chat/ChatLoading';
 import { useTranslation as _useCopy } from 'react-i18next';
 /**
  * Live Card Component
@@ -297,7 +298,7 @@ export function LiveCard({ stream }: LiveCardProps) {
           A live post keeps one conversation; the comment button opens it. */}
       {showComments && (
         <div className="mt-3" data-no-navigate onClick={(e) => e.stopPropagation()}>
-          <Suspense fallback={null}>
+          <Suspense fallback={<ChatLinesLoading size="live" count={6} />}>
             <LiveAudienceProfileContext.Provider value={openAudienceProfile}>
               <LivePostChat tokenId={postId} streamId={stream.streamId} isOffline={!stream.isLive} />
             </LiveAudienceProfileContext.Provider>

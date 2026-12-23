@@ -90,13 +90,6 @@
                 .catch(function () { return null; })
                 .finally(function () { clearTimeout(timer); })
             };
-            if (params.get('chat') === 'public' && !params.has('msg') && !params.has('with') &&
-              window.matchMedia('(max-width: 767px)').matches) {
-              var history = window.__publicChatHistory.promise;
-              import('/chat-startup-preview.js').then(function (preview) {
-                return preview.showPublicChatPreview(history);
-              }).catch(function () {});
-            }
             return;
           }
           // Ordinary app routes still fetch the feed layout alongside the
@@ -835,7 +828,8 @@
          middle loading out of step with the sides. */
       .bskel-rail, .bskel-rrail { display: none; flex: none; }
       /* riftn.com/chat has no rails or feed: it waits as a chat list beside an
-         empty chat, the shape of FullScreenChatShell. The script before #root
+         empty chat, the shape of FullScreenChatShell, or beside the public room's
+         lines when that is what opens. The script before #root
          picks it. */
       .bskel-chat { display: none; position: fixed; inset: 0; }
       html:is([data-boot-chat],[data-boot-docs]) .bskel { display: none; }
@@ -941,6 +935,47 @@
       @media (min-width: 768px) {
         .bskel-chat-list { flex: none; width: clamp(18rem, 30vw, 26.5rem); border-right: 1px solid rgba(255,255,255,.07); }
       }
+      /* The Messages list waits in this quieter wash (skeleton.css), so the
+         boot does too and nothing changes shade when the page takes over. */
+      .bskel-chat, .bskel-lines, .bskel-thread { --bskel: rgba(255,255,255,.075); }
+      html:is([data-theme="light"], [data-system-tone="light"]) :is(.bskel-chat, .bskel-lines, .bskel-thread) { --bskel: rgba(11,11,13,.085); }
+      :is([data-keep-dark], [data-live-overlay]) .bskel-lines.bskel-lines { --bskel: rgba(255,255,255,.15); }
+      /* Chat lines while a chat loads. The one definition: the app draws these
+         same classes (chat/ChatLoading.tsx), so boot, page code and history all
+         wait on one picture. Rows stack from the newest line up, where the
+         real lines land. Sizes are ChatMessage's; data-size sets the others. */
+      .bskel-lines {
+        --av: 32px; --px: 16px; --py: 8px; --gap: 12px; --name: 24px; --time: 17px;
+        display: flex; flex-direction: column-reverse; height: 100%; overflow: hidden; pointer-events: none;
+      }
+      .bskel-lines[data-size="room"] { --av: 28px; --px: 12px; --gap: 8px; --name: 22px; --time: 0px; }
+      .bskel-lines[data-size="side"] { --av: 24px; --px: 10px; --py: 4px; --gap: 8px; --name: 20px; --time: 0px; }
+      .bskel-lines[data-size="live"] { --av: 24px; --px: 4px; --py: 6px; --gap: 8px; --name: 20px; --time: 0px; }
+      .bskel-lines > i { flex: none; display: flex; align-items: center; gap: var(--gap); padding: var(--py) var(--px); }
+      .bskel-lines[data-size] > i { align-items: flex-start; }
+      .bskel-lines b, .bskel-thread b { display: block; flex: none; background: var(--bskel); border-radius: 4px; }
+      .bskel-lines > i > b { width: var(--av); height: var(--av); border-radius: 20%; }
+      .bskel-lines s { flex: 1; min-width: 0; text-decoration: none; }
+      .bskel-lines s b { height: 12px; margin: 5px 0; width: var(--w, 58%); max-width: 26rem; }
+      .bskel-lines s b:first-child { margin: calc((var(--name) - 12px) / 2) 0; width: var(--n, 92px); }
+      .bskel-lines s b:nth-child(3) { display: none; width: 38%; }
+      .bskel-lines > i:nth-child(3n+2) s b:nth-child(3) { display: block; }
+      .bskel-lines s b:nth-child(4) { width: 84px; height: 8px; margin: calc((var(--time) - 8px) / 2) 0; }
+      .bskel-lines[data-size] s b:nth-child(4) { display: none; }
+      .bskel-lines > i:nth-child(4n+2) { --n: 64px; --w: 82%; }
+      .bskel-lines > i:nth-child(4n+3) { --n: 118px; --w: 44%; }
+      .bskel-lines > i:nth-child(4n) { --n: 78px; --w: 70%; }
+      .bskel-thread { flex: 1; min-width: 0; height: 100%; display: flex; flex-direction: column; }
+      .bskel-thread .bskel-lines { flex: 1; min-height: 0; height: auto; padding-bottom: 8px; }
+      .bskel-thread-top { flex: none; height: 77px; padding: 4px 16px 0; display: flex; align-items: center; gap: 12px; border-bottom: 1px solid var(--bskel); }
+      .bskel-thread-top > b { width: 20px; height: 20px; }
+      .bskel-thread-top s { display: grid; gap: 8px; text-decoration: none; }
+      .bskel-thread-top s b { width: 92px; height: 13px; }
+      .bskel-thread-top s b + b { width: 66px; height: 9px; }
+      .bskel-thread-box { flex: none; height: 113px; padding: 24px 16px; border-top: 1px solid var(--bskel); }
+      .bskel-thread-box b { width: 116px; height: 13px; }
+      html[data-boot-chat=""] .bskel-chat .bskel-thread { display: none; }
+      @media (max-width: 767px) { html[data-boot-chat="public"] .bskel-chat .bskel-chat-list { display: none; } }
       .bskel-wash { background: var(--bskel, rgba(255,255,255,.07)); border-radius: 4px; }
       .bskel-logo { height: 41px; margin-bottom: 8px; display: flex; align-items: center; gap: 8px; }
       .bskel-sidebar { height: calc(100dvh - 123px); padding: 10px; border-radius: 16px; background: var(--bskel-surface, #18181b); overflow: hidden; }
@@ -1213,7 +1248,15 @@
       try {
         var bootPath = location.pathname.replace(/\/+$/, '');
         if (bootPath === '' || bootPath === '/app') document.documentElement.setAttribute('data-boot-home', '');
-        if (bootPath === '/chat') document.documentElement.setAttribute('data-boot-chat', '');
+        if (bootPath === '/chat') {
+          // Same test as opensPublicChat (chat/ChatLoading.tsx): a public link, or
+          // a signed-out computer, opens on the room, so the room's shape waits.
+          var bootChat = new URLSearchParams(location.search);
+          document.documentElement.setAttribute('data-boot-chat', bootChat.get('chat') === 'public' ||
+            (!bootChat.has('chat') && !bootChat.has('with') && !bootChat.has('room') &&
+              window.matchMedia('(min-width: 1024px)').matches &&
+              !localStorage.getItem('dehub_token') && !localStorage.getItem('dehub_refresh_token')) ? 'public' : '');
+        }
         if (bootPath.toLowerCase() === '/arcade/gods-eye') document.documentElement.setAttribute('data-boot-globe', '');
         if (/^\/(?:docs|guides)(?:\/|$)/.test(bootPath)) {
           document.documentElement.setAttribute('data-boot-docs', /^\/(?:guides|docs\/blog)\/[^/]+$/.test(bootPath) ? 'article' : 'page');
@@ -1254,7 +1297,7 @@
           </div>
         </div></div>
       </div>
-    </div><div class="bskel-chat" aria-hidden="true"><div class="bskel-chat-list"><div class="bskel-chat-top"></div><div class="bskel-chat-row"></div><div class="bskel-chat-row"></div><div class="bskel-chat-row"></div><div class="bskel-chat-row"></div><div class="bskel-chat-row"></div><div class="bskel-chat-row"></div><div class="bskel-chat-row"></div></div></div><div class="bprof" aria-hidden="true"><div class="bprof-card"><i class="bprof-cover"></i><div class="bprof-body"><div class="bprof-top"><i class="bprof-avatar"></i><i class="bprof-follow"></i></div><i class="bprof-name"></i><i class="bprof-handle"></i><i class="bprof-line"></i><i class="bprof-line"></i><div class="bprof-stats"><i></i><i></i></div></div></div><div class="bprof-tabs"><div><i></i><i></i></div><div><i></i><i></i></div><div><i></i><i></i></div><div><i></i><i></i></div><div><i></i><i></i></div><div><i></i><i></i></div><div><i></i><i></i></div><div><i></i><i></i></div></div></div><div class="ssk bscroll" aria-hidden="true"><div class="ssk-menu"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="ssk-stage"><div class="ssk-card"><div class="ssk-author"><i></i><i></i><i></i></div></div><div class="ssk-rail"><i></i><i></i><i></i><i></i><i></i></div></div><div class="ssk-head"><i></i><i></i><i></i><i></i></div><div class="ssk-nav"><i></i><i></i><i></i><i></i><i></i></div></div><div class="bskel" aria-hidden="true">
+    </div><div class="bskel-chat" aria-hidden="true"><div class="bskel-chat-list"><div class="bskel-chat-top"></div><div class="bskel-chat-row"></div><div class="bskel-chat-row"></div><div class="bskel-chat-row"></div><div class="bskel-chat-row"></div><div class="bskel-chat-row"></div><div class="bskel-chat-row"></div><div class="bskel-chat-row"></div></div><div class="bskel-thread"><div class="bskel-thread-top"><b></b><s><b></b><b></b></s></div><div class="bskel-lines"><i><b></b><s><b></b><b></b><b></b><b></b></s></i><i><b></b><s><b></b><b></b><b></b><b></b></s></i><i><b></b><s><b></b><b></b><b></b><b></b></s></i><i><b></b><s><b></b><b></b><b></b><b></b></s></i><i><b></b><s><b></b><b></b><b></b><b></b></s></i><i><b></b><s><b></b><b></b><b></b><b></b></s></i><i><b></b><s><b></b><b></b><b></b><b></b></s></i><i><b></b><s><b></b><b></b><b></b><b></b></s></i><i><b></b><s><b></b><b></b><b></b><b></b></s></i><i><b></b><s><b></b><b></b><b></b><b></b></s></i><i><b></b><s><b></b><b></b><b></b><b></b></s></i><i><b></b><s><b></b><b></b><b></b><b></b></s></i></div><div class="bskel-thread-box"><b></b></div></div></div><div class="bprof" aria-hidden="true"><div class="bprof-card"><i class="bprof-cover"></i><div class="bprof-body"><div class="bprof-top"><i class="bprof-avatar"></i><i class="bprof-follow"></i></div><i class="bprof-name"></i><i class="bprof-handle"></i><i class="bprof-line"></i><i class="bprof-line"></i><div class="bprof-stats"><i></i><i></i></div></div></div><div class="bprof-tabs"><div><i></i><i></i></div><div><i></i><i></i></div><div><i></i><i></i></div><div><i></i><i></i></div><div><i></i><i></i></div><div><i></i><i></i></div><div><i></i><i></i></div><div><i></i><i></i></div></div></div><div class="ssk bscroll" aria-hidden="true"><div class="ssk-menu"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="ssk-stage"><div class="ssk-card"><div class="ssk-author"><i></i><i></i><i></i></div></div><div class="ssk-rail"><i></i><i></i><i></i><i></i><i></i></div></div><div class="ssk-head"><i></i><i></i><i></i><i></i></div><div class="ssk-nav"><i></i><i></i><i></i><i></i><i></i></div></div><div class="bskel" aria-hidden="true">
       <div class="bskel-rail">
         <div class="bskel-logo"><div class="bskel-wash" style="width:28px;height:28px"></div><div class="bskel-wash" style="width:135px;height:28px"></div></div>
         <div class="bskel-sidebar" data-desktop-sidebar-bento>

@@ -7623,7 +7623,7 @@ html[data-theme] [data-audio-backdrop]:has([data-audio-studio-placeholder]):not(
 
 /* Phones: the open chat slides in over the list instead of appearing. */
 @media (max-width: 767px) {
-  [data-fsc-chat-open] {
+  [data-fsc-chat-open]:not([data-fsc-chat-still]) {
     animation: fsc-slide-in 0.3s cubic-bezier(0.33, 1, 0.68, 1);
   }
 }

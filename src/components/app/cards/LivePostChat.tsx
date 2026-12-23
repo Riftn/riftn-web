@@ -1,4 +1,5 @@
 import { PublicAttachment } from '@/components/app/chat/PublicAttachment';
+import { ChatLinesLoading } from '@/components/app/chat/ChatLoading';
 import { formatMessageTime } from '@/i18n/date-locale';
 import { outsideImage } from '@/lib/outside-image';
 import { FullscreenImageViewerLazy } from '@/components/app/cards/FullscreenImageViewerLazy';
@@ -1059,11 +1060,9 @@ export function LivePostChat({ tokenId, streamId: liveStreamId, totalViews, isOf
             : watchPanel ? 'min-h-0 flex-1 space-y-1' : 'h-64 space-y-1 mb-3'
         )}
       >
-        {!tailOnly && !(emptyRoom && isOffline) && <p className="py-1.5 px-1 text-xs text-zinc-300">{_copy("copy.4ff3e008d45e", { defaultValue: "Live started" })}</p>}
+        {!tailOnly && !isLoading && !(emptyRoom && isOffline) && <p className="py-1.5 px-1 text-xs text-zinc-300">{_copy("copy.4ff3e008d45e", { defaultValue: "Live started" })}</p>}
         {isLoading ? (
-          <div className="flex items-center justify-center h-full">
-            <Loader2 className="w-5 h-5 animate-spin text-zinc-500" />
-          </div>
+          <ChatLinesLoading size="live" count={overlay ? 5 : 12} />
         ) : emptyRoom ? (
           <AppState
             icon="messages"
