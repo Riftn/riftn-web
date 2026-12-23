@@ -1,4 +1,5 @@
 export * from './staking-badge-rules';
+import { isAssistantAddress, ASSISTANT_USERNAME } from './assistant';
 import { activeBadgeScale, badgeThresholds, canonicalTierName, getBadgeName, tierIndex, toAmount, earnedTier, type BadgeContext } from './staking-badge-rules';
 // Import all badge images
 import TortoiseBadge from '@/assets/badges/Giant Tortoise.webp';
@@ -42,9 +43,19 @@ export function getBadgeUrl(
   username?: string | null,
   context?: BadgeContext,
 ): string | null {
+  if (wearsGoldBadge(username ?? context?.username)) return riftnGold;
   const badge = getBadgeName(badgeBalance, username, context);
   if (!badge) return null;
   return holderImage(badge, username ?? context?.username);
+}
+
+/**
+ * The assistant wears the gold Megalodon as artwork only. It is kept out of
+ * the tier rules, so its votes, views and allowances stay at what it holds.
+ */
+function wearsGoldBadge(holder?: string | null): boolean {
+  const id = holder?.trim().replace(/^@/, '').toLowerCase();
+  return id === ASSISTANT_USERNAME || isAssistantAddress(id);
 }
 
 function holderImage(tier: string, username?: string | null) {

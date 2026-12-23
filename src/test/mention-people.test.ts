@@ -5,6 +5,7 @@ vi.mock('@/lib/api/dehub/core', () => ({ apiCall: apiCallMock }));
 vi.mock('@/lib/media-url', () => ({ buildAvatarUrl: () => null }));
 vi.mock('@/lib/assistant', () => ({
   ASSISTANT_AVATAR: '',
+  ASSISTANT_USERNAME: 'assistant',
   isAssistantAddress: (address?: string) => address === '0xbot',
 }));
 

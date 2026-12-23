@@ -110,6 +110,19 @@ function work(pose: Pose, time: number, { seed, typing, groove, turn }: { seed: 
   });
 }
 
+/** On their feet with nothing to do: a slow sway, arms loose, a look around now and then. */
+function stand(pose: Pose, time: number, seed: number) {
+  const sway = Math.sin(time * 1.1 + seed), breath = Math.sin(time * 1.9 + seed) * 0.02, glance = Math.sin(time * 0.43 + seed * 3) * Math.sin(time * 0.19 + seed);
+  pose.hips.set(sway * 0.02, -0.012, 0);
+  set(pose, HIPS, 0, 0, sway * 0.03); set(pose, SPINE, 0.02, 0, sway * -0.04); set(pose, CHEST, 0.01 + breath, glance * 0.12, 0);
+  set(pose, NECK, 0, glance * 0.25, 0); set(pose, HEAD, 0.03, glance * 0.4, sway * 0.03);
+  sides.forEach(({ sign, clav, upper, lower, hand, thigh, shin, foot }, i) => {
+    set(pose, clav, 0, 0, 0); set(pose, upper, 0.06 + breath, 0, sign * (0.13 + breath)); set(pose, lower, -0.3 - sway * sign * 0.05, 0, 0); set(pose, hand, 0, 0, 0);
+    reach(pose, thigh, shin, foot, at(sign * 0.12, 0.08, i ? 0.04 : -0.02), at(sign * 0.2, 0, 1), new T.Quaternion().setFromEuler(spin.set(0, sign * 0.22, 0)));
+    for (let k = 0; k < 5; k++) pose.fingers[i * 5 + k] = 0.4 + Math.sin(time + k) * 0.04;
+  });
+}
+
 /** A figure with a full skeleton, fingers included. It types, grooves, dances, walks and waves. */
 export function person({ coat, trim, shoe, glow }: Look, seed = 0) {
   const root = new T.Group();
@@ -171,14 +184,15 @@ export function person({ coat, trim, shoe, glow }: Look, seed = 0) {
   }
 
   const wanted = new Pose(), shown = new Pose(), before = new Pose();
-  let doing: Move | 'work' = 'work', started = 0, fade = 1, waving = 0, looking = 0, fresh = true;
+  let doing: Move | 'work' | 'stand' = 'work', started = 0, fade = 1, waving = 0, looking = 0, fresh = true;
   return {
     root,
-    /** `see` is what the figure looks at, in its own space. */
-    act({ time, dt, move, typing, groove, wave, turn, see }: { time: number; dt: number; move?: Move; typing: boolean; groove: number; wave: boolean; turn: number; see?: T.Vector3 }) {
-      const now = move ?? 'work';
+    /** `see` is what the figure looks at, in its own space. `rest` stands instead of working. */
+    act({ time, dt, move, rest, typing, groove, wave, turn, see }: { time: number; dt: number; move?: Move; rest?: boolean; typing: boolean; groove: number; wave: boolean; turn: number; see?: T.Vector3 }) {
+      const now = move ?? (rest ? 'stand' : 'work');
       if (now !== doing) { before.copy(shown); doing = now; started = time; fade = 0; }
       if (now === 'work') work(wanted, time, { seed, typing, groove, turn });
+      else if (now === 'stand') stand(wanted, time, seed);
       else { play(wanted, now, time - started); wanted.fingers.fill(0.45 + Math.sin(time * 7 + seed) * 0.15); }
       looking += ((see && now === 'work' ? 1 : 0) - looking) * ease(5, dt);
       if (see && looking > 0.01) {
