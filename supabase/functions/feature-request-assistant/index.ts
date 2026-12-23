@@ -42,6 +42,7 @@ import {
 } from "../_shared/auth.ts";
 import {
   inventedClaim,
+  isRuleQuestion,
   plainBoardText,
   stripLeadingMentions,
   teamHandoffReply,
@@ -254,7 +255,7 @@ serve(async (req) => {
     // Last check before anything is posted under Riftn's name: a reply that
     // describes a money or moderation mechanism Riftn does not have is
     // replaced by a hand-off, whatever path wrote it.
-    const invented = inventedClaim(reply);
+    const invented = inventedClaim(reply, isRuleQuestion(mention.content));
     if (invented) {
       console.warn(`[feature-request-assistant] replaced a reply that described "${invented}"`);
       reply = teamHandoffReply(mention.content);

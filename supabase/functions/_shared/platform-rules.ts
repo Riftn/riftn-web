@@ -106,7 +106,7 @@ const INVENTED_MECHANISMS: RegExp[] = [
   /guarantee/i,
   /slash(ed|ing)/i,
   /legal team|our lawyers/i,
-  /(contract|technical) specs?|finaliz(ing|e) the|actively designing|we('| a)re designing|drafting the/i,
+  /(contract|technical) specs?/i,
   // Same ideas in the board's other languages
   /emanet|hazine|iade|parmak izi/i,
   /derdengeld|schatkist|terugbetaling|vingerafdruk/i,
@@ -115,12 +115,18 @@ const INVENTED_MECHANISMS: RegExp[] = [
   /treuhand|rückerstattung|fingerabdruck/i,
 ];
 
+/**
+ * "We're designing it" is invented when the question was about money or rules,
+ * and simply true when someone asks how their new page is coming along.
+ */
+const RULE_IN_THE_MAKING = /finaliz(ing|e) the|actively designing|we('| a)re designing|drafting the/i;
+
 const NEGATION = /\b(no|not|n't|never|without|none|nor|geen|niet|nooit|yok|değil|yoktur|sin|ni|pas|aucun|kein|keine|nicht|لا|ليس)\b|n't\b/i;
 
 /** The first invented mechanism this reply describes as real, or null. */
-export function inventedClaim(reply: string): string | null {
+export function inventedClaim(reply: string, aboutRules = true): string | null {
   const text = (reply || '').normalize('NFKC');
-  for (const re of INVENTED_MECHANISMS) {
+  for (const re of aboutRules ? [...INVENTED_MECHANISMS, RULE_IN_THE_MAKING] : INVENTED_MECHANISMS) {
     const global = new RegExp(re.source, re.flags.includes('g') ? re.flags : `${re.flags}g`);
     for (const m of text.matchAll(global)) {
       const before = text.slice(Math.max(0, (m.index ?? 0) - 40), m.index ?? 0);

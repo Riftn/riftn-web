@@ -92,3 +92,17 @@ describe('reply tidy', () => {
     expect(parseRuleAnswer('nope')).toBeNull();
   });
 });
+
+describe('waiting for a design is not a money question', () => {
+  const reply = "We're designing the Insights tab now, with the best posting times first.";
+
+  it('lets the reply through on an ordinary request', () => {
+    expect(isRuleQuestion('@assistant waiting for your designs')).toBe(false);
+    expect(inventedClaim(reply, false)).toBeNull();
+  });
+
+  it('still stops it when the question was about the rules', () => {
+    expect(inventedClaim(reply, true)).not.toBeNull();
+    expect(inventedClaim('Your funds sit in escrow.', false)).not.toBeNull();
+  });
+});
