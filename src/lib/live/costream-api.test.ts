@@ -2,7 +2,15 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
 
-vi.mock('@/integrations/supabase/client', () => ({ supabase: {} }));
+const answers: Record<string, { data: unknown; error: unknown }> = {};
+vi.mock('@/integrations/supabase/client', () => ({
+  supabase: {
+    from: (name: string) => {
+      const read = { select: () => read, eq: () => read, maybeSingle: async () => answers[name], order: async () => answers[name] };
+      return read;
+    },
+  },
+}));
 const filters: Array<[string, unknown]> = [];
 const query = {
   update: () => query,
@@ -11,7 +19,7 @@ const query = {
 };
 vi.mock('@/lib/supabase-wallet-client', () => ({ walletScopedClient: () => ({ from: () => query }) }));
 
-import { battlePhase, battleSides, BATTLE_RESULT_MS, costreamUid, reportBattleScores, type CoStreamState } from './costream-api';
+import { battlePhase, battleSides, BATTLE_RESULT_MS, costreamUid, readCoStream, reportBattleScores, type CoStreamState } from './costream-api';
 
 describe('reportBattleScores', () => {
   it('only writes onto the round the totals were counted for', async () => {
@@ -85,5 +93,20 @@ describe('battleSides', () => {
     const other = '0x2222222222222222222222222222222222222222';
     const sides = battleSides(state([seat(other, 'other-stream'), seat(GUEST, 'guest-stream')], { battle_guest_wallet: GUEST }));
     expect(sides?.guest.wallet).toBe(GUEST);
+  });
+});
+
+describe('readCoStream', () => {
+  const room = { id: 'r', status: 'active' };
+  it('throws when the room or its seats could not be read, so nobody is thrown out', async () => {
+    answers.live_costreams = { data: null, error: { message: 'network' } };
+    await expect(readCoStream('r')).rejects.toThrow('network');
+    answers.live_costreams = { data: room, error: null };
+    answers.live_costream_guests = { data: null, error: { message: 'network' } };
+    await expect(readCoStream('r')).rejects.toThrow('network');
+  });
+  it('answers null only when the room is really gone', async () => {
+    answers.live_costreams = { data: null, error: null };
+    expect(await readCoStream('r')).toBeNull();
   });
 });

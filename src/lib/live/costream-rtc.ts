@@ -11,6 +11,7 @@
 import { supabase } from '@/integrations/supabase/client';
 import { getAuthToken } from '@/lib/api/dehub/core';
 import { costreamChannel, costreamUid } from '@/lib/live/costream-api';
+import { createLocalPublisher } from '@/lib/live/local-publisher';
 import { createLogger } from '@/lib/logger';
 
 const logger = createLogger('CoStreamRtc');
@@ -62,8 +63,6 @@ export async function joinCoStreamRtc(roomId: string, wallet: string): Promise<C
   const volumes = new Map<number, number>();
   const listeners = new Set<() => void>();
   const notify = () => listeners.forEach((l) => { try { l(); } catch { /* listener's problem */ } });
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  let local: { video: any | null; audio: any | null } = { video: null, audio: null };
   let left = false;
   // Clones do not follow the original's mute. The broadcaster mutes by
   // flipping `enabled` on its own track, so the copies are kept in step.
@@ -118,36 +117,24 @@ export async function joinCoStreamRtc(roomId: string, wallet: string): Promise<C
 
   await client.join(data.appId, channelName, data.token, uid);
 
-  const unpublishLocal = async () => {
-    const tracks = [local.video, local.audio].filter(Boolean);
-    if (tracks.length) await client.unpublish(tracks).catch(() => undefined);
-    tracks.forEach((t) => { try { t.close(); } catch { /* closed */ } });
-    local = { video: null, audio: null };
-  };
+  const local = createLocalPublisher({
+    // Clones: Agora stops the track it is handed when it closes, and these
+    // belong to the broadcast.
+    create: (kind, source) => {
+      const copy = source.clone();
+      mirrored = [...mirrored.filter(([, old]) => old.readyState === 'live'), [source, copy]];
+      return kind === 'video'
+        ? AgoraRTC.createCustomVideoTrack({ mediaStreamTrack: copy })
+        : AgoraRTC.createCustomAudioTrack({ mediaStreamTrack: copy });
+    },
+    publish: (track) => client.publish([track]),
+    unpublish: (track) => client.unpublish([track]),
+  });
 
   return {
     async publish(video, audio) {
       if (left) return;
-      await unpublishLocal();
-      // Clones: Agora stops the track it is handed when it closes, and these
-      // belong to the broadcast.
-      mirrored = [];
-      const copy = (source: MediaStreamTrack) => {
-        const clone = source.clone();
-        mirrored.push([source, clone]);
-        return clone;
-      };
-      const next = {
-        video: video && video.readyState === 'live'
-          ? AgoraRTC.createCustomVideoTrack({ mediaStreamTrack: copy(video) })
-          : null,
-        audio: audio && audio.readyState === 'live'
-          ? AgoraRTC.createCustomAudioTrack({ mediaStreamTrack: copy(audio) })
-          : null,
-      };
-      local = next;
-      const tracks = [next.video, next.audio].filter(Boolean);
-      if (tracks.length) await client.publish(tracks);
+      await local.set({ video, audio });
     },
     remotes: () => [...remotes.values()],
     onChange(listener) {
@@ -162,8 +149,8 @@ export async function joinCoStreamRtc(roomId: string, wallet: string): Promise<C
       if (left) return;
       left = true;
       window.clearInterval(mirror);
+      await local.close();
       mirrored = [];
-      await unpublishLocal();
       remotes.forEach((r) => r.audioTrack?.stop?.());
       remotes.clear();
       client.removeAllListeners();

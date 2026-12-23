@@ -15,7 +15,7 @@ import { useSurfaceDraft } from '@/hooks/use-surface-draft';
  * Full-screen 1:1 direct message chat view.
  */
 
-import { useContext, useState, useRef, useEffect, useLayoutEffect, useCallback, useMemo, useReducer, memo, Fragment, type ReactNode } from 'react';
+import { useContext, useState, useRef, useEffect, useLayoutEffect, useCallback, useMemo, useReducer, useSyncExternalStore, memo, Fragment, type ReactNode } from 'react';
 import { DhbAmount, DhbCoin } from '@/components/app/DhbAmount';
 import { useQueryClient } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
@@ -39,6 +39,7 @@ import Download from "@/components/ui/cut-icons/download";
 
 import { TipGemIcon } from '@/components/app/cards/TipGemIcon';
 import { useTranslation as useI18n } from 'react-i18next';
+import i18next from 'i18next';
 import { useDmEncryption } from '@/hooks/use-dm-encryption';
 import { useDmTyping } from '@/hooks/use-dm-typing';
 import { dmTypingLabel } from '@/i18n/dm-typing-copy';
@@ -78,6 +79,8 @@ import { parseMomentMention, parseMomentReply } from '@/lib/moment-reply';
 import { findDehubLinks, stripDehubLinkMatches } from '@/lib/dehub-links';
 import { conversationIdentity } from '@/lib/conversation-identity';
 import { useTranslation, renderChatTextWithLinks } from '../TranslatableText';
+import { keepsOriginal, noteOriginalFlip, subscribeKeepsOriginal } from '@/lib/dm-original-hold';
+import { resetAutoOriginalStreak } from '@/lib/auto-translate-setting';
 import { useTranslateUp } from '@/hooks/use-translate-up';
 import { useOwnLineTranslate, usePickedTranslate } from './own-line-translate';
 import { TranslateLanguagePicker, TranslateLanguageSheet } from './TranslateLanguagePicker';
@@ -249,6 +252,12 @@ export type CozyGroupPos = { first: boolean; last: boolean };
 
 const COZY_GROUP_GAP_MS = 5 * 60_000;
 const COZY_GROUPABLE = new Set(['msg', 'media', 'gif']);
+
+/** Two flips the same way settle how one person's lines read; say so on the second. */
+function sayOriginalFlip(speaker: string | null | undefined, to: 'original' | 'translation') {
+  const change = noteOriginalFlip(speaker, to);
+  if (change) toast.success(i18next.t(change === 'held' ? 'autoTranslate.chatHeld' : 'autoTranslate.chatReleased'));
+}
 
 const COZY_POS: Record<string, CozyGroupPos> = {
   tt: { first: true, last: true },
@@ -949,6 +958,9 @@ const MessageBubble = memo(function MessageBubble({
     [sharedLink, message.content],
   );
   const textContent = momentReply?.text ?? (isPostShare ? shareCaption : (bodyContent || ''));
+  // Back to the original twice: this person's lines stay as they wrote them.
+  const speaker = isOwnMessage || sentPair ? null : message.sender?.address;
+  const originalsKept = useSyncExternalStore(subscribeKeepsOriginal, () => keepsOriginal(speaker));
   const {
     isTranslated: autoTranslated,
     translatedText: autoTranslatedText,
@@ -962,7 +974,7 @@ const MessageBubble = memo(function MessageBubble({
     // read as another language change. Sent as private text (never a training
     // tier), and the Auto-translate setting turns it off. Your own messages
     // stay as you wrote them.
-  } = useTranslation(textContent, isOwnMessage || sentPair ? false : 'chat', undefined, false, message.sender?.address);
+  } = useTranslation(textContent, isOwnMessage || sentPair ? false : 'chat', undefined, false, message.sender?.address, undefined, '', originalsKept);
   // A line that already went out in their language carries both versions, so
   // flipping is local: no translator call.
   // Your own line translates only when you ask (menu or the button under it),
@@ -996,8 +1008,13 @@ const MessageBubble = memo(function MessageBubble({
     pickedShowOriginal();
     if (sentPair) setPairFlipped(false);
     else if (ownLine) ownShowOriginal();
-    else autoShowOriginal();
-  }, [pickedShowOriginal, sentPair, ownLine, ownShowOriginal, autoShowOriginal]);
+    else {
+      // This person has a rule of their own, so the offer to switch it off everywhere stays away.
+      resetAutoOriginalStreak();
+      autoShowOriginal();
+      sayOriginalFlip(speaker, 'original');
+    }
+  }, [pickedShowOriginal, sentPair, ownLine, ownShowOriginal, autoShowOriginal, speaker]);
 
   // A contract address or a $TICKER in a plain message cards up the same way it
   // does in a post. Entity shares are left alone — they already have a card, and
@@ -1068,7 +1085,10 @@ const MessageBubble = memo(function MessageBubble({
   // Your own lines never join that, and a Translate on one only does that one.
   const theirs = !isOwnMessage && !sentPair;
   const translateUpAll = useTranslateUp('dm', message._id, message.createdAt, theirs && canTranslate && !isTranslated && !isTranslating, handleTranslate);
-  const translateUp = theirs ? translateUpAll : handleTranslate;
+  const translateUp = theirs ? () => {
+    translateUpAll();
+    sayOriginalFlip(speaker, 'translation');
+  } : handleTranslate;
   // What the flip on a line sent in their language does next.
   const pairToggleLabel = !sentPair ? ''
     : isOwnMessage

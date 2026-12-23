@@ -54,3 +54,33 @@ html[data-theme]:not(#_):not(#_):not(#_) .careers-logo-letter { background: rgb(
 /* The flat themes have no boxes, so rows line up with the page edge. */
 :is([data-theme='system'], [data-theme='system-light'], [data-theme='minimal'], [data-theme='light']) :is(.careers-row, .careers-job):not([role='dialog'] *),
 :is([data-theme='system'], [data-theme='system-light'], [data-theme='minimal'], [data-theme='light']) .careers-mine > header { padding-inline: 0; }
+.careers-about { font-size: 17px; font-weight: 700; line-height: 1.3; }
+.careers-job-link { display: flex; align-items: center; gap: 8px; max-width: 100%; min-height: 44px; font-size: 13px; font-weight: 600; text-align: start; color: inherit; overflow-wrap: anywhere; }
+.careers-job-link svg { width: 16px; height: 16px; flex: none; }
+/* The shared link's picture in small: words on the left, the picture fading in on the right. */
+.careers-card { position: relative; width: 100%; max-width: 420px; aspect-ratio: 1200 / 630; overflow: hidden; border-radius: 12px; background: #050506; color: #fff; }
+.careers-card > .careers-cover, .careers-card::after { position: absolute; inset: 0; }
+.careers-card > img { position: absolute; inset-block: 0; right: 0; width: 60%; height: 100%; object-fit: cover; mask-image: linear-gradient(90deg, transparent, #000 45%); }
+.careers-card::after { content: ''; background: linear-gradient(90deg, rgb(5 5 6 / 0.88), rgb(5 5 6 / 0.35) 60%, rgb(5 5 6 / 0.1)); }
+.careers-card-words { position: absolute; z-index: 1; inset: 16px 40% 16px 16px; display: flex; flex-direction: column; justify-content: flex-end; gap: 4px; font-size: 12px; line-height: 1.35; overflow-wrap: anywhere; }
+.careers-card-words > span:first-child { margin-bottom: auto; font-weight: 600; }
+.careers-card-words strong { font-size: 20px; line-height: 1.1; letter-spacing: -0.5px; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+.careers-post { display: grid; grid-template-columns: 112px 1fr; gap: 16px; align-items: center; padding-top: 12px; }
+.careers-post-picture { aspect-ratio: 1; overflow: hidden; border-radius: 12px; }
+.careers-post-picture img { width: 100%; height: 100%; object-fit: cover; }
+.careers-post-words { min-width: 0; }
+.careers-post-words h2 { font-size: 20px; font-weight: 700; line-height: 1.2; }
+.careers-post-words p { margin-top: 4px; font-size: 14px; line-height: 1.4; opacity: 0.85; }
+.careers-post-apply, .careers-post-more { grid-column: 1 / -1; }
+.careers-post-more { display: grid; gap: 12px; min-width: 0; }
+@media (min-width: 1024px) {
+  .careers-post { grid-template-columns: 380px 1fr; grid-template-rows: auto auto 1fr; gap: 16px 32px; align-items: start; }
+  .careers-post-picture { grid-row: 1 / 4; }
+  .careers-post-words h2 { font-size: 36px; line-height: 1.1; letter-spacing: -1px; }
+  .careers-post-words p { margin-top: 8px; font-size: 15px; }
+  .careers-post-apply, .careers-post-more { grid-column: 2; }
+  .careers-post-apply { justify-self: start; }
+}
+html[data-theme='minimal'] :is(.careers-post-picture, .careers-card) { border-radius: 0; }
+/* The one button on the page is a solid key on dark System too, as it is on the large pictures. */
+html[data-theme='system']:not([data-system-tone='light']):not([data-colourful]):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .careers-post-apply { padding-inline: 18px; background: #fff !important; color: #111114 !important; }

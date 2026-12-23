@@ -1,18 +1,14 @@
 import { useTranslation as _useCopy } from 'react-i18next';
-import { duetOfPost } from '@/lib/duet';
 import { useEffect, useState } from 'react';
 import { useInfiniteQuery, useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { getSavedPosts, getLikedPosts, getWatchHistory, clearWatchHistory, toggleSavePost, DeHubNFT, getMediaUrl, getNFTInfo } from '@/lib/api/dehub';
+import { getSavedPosts, getLikedPosts, getWatchHistory, clearWatchHistory, toggleSavePost, DeHubNFT, getNFTInfo } from '@/lib/api/dehub';
 import { useAuth } from '@/contexts/AuthContext';
 import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
-import { buildAvatarUrl, buildImageUrl, buildVideoUrl, buildHlsUrl, buildFeedImageUrls } from '@/lib/media-url';
-import { formatDuration, formatViews, formatTimeAgo } from '@/lib/feed-utils';
-import { resolveViewCount } from '@/lib/engagement';
-import type { VideoItem, ImagePost, TextPost, FeedItem } from '@/types/feed.types';
-import { translateCopy as _translateCopy } from '@/i18n/copy';
+import { mapToImagePost, mapToTextPost, mapToVideoItem, type UnifiedFeedItem } from '@/hooks/use-unified-feed';
+import { isReelVideo } from '@/lib/profile-reel';
+import type { FeedItem } from '@/types/feed.types';
 import { bumpSaveCount } from '@/hooks/use-post-save-count';
-import { postVideoSet } from '@/features/post/lib/video-set';
 
 export type BookmarkType = 'all' | 'liked' | 'history' | 'folders' | 'recent' | 'oldest' | 'ppv' | 'images' | 'videos' | 'music' | 'text';
 
@@ -24,230 +20,29 @@ function isMusicNFT(nft: DeHubNFT): boolean {
 
 const PAGE_SIZE = 20;
 
-// Helper functions (formatDuration, formatViews, formatTimeAgo) are now imported from @/lib/feed-utils
-
-// ============================================================================
-// MAPPERS - Convert DeHubNFT to feed card types
-// ============================================================================
-
-function detectPostType(nft: DeHubNFT): 'video' | 'image' | 'text' {
-  const postType = nft.postType || nft.media_type;
-  
-  if (postType === 'video' || nft.videoUrl) {
-    return 'video';
-  }
-  if (postType === 'image' || nft.imageUrl || nft.imageUrls?.length) {
-    return 'image';
-  }
-  return 'text';
-}
-
-function mapNFTToVideoItem(nft: DeHubNFT): VideoItem {
-  const id = String(nft.tokenId);
-  const thumbnail = buildImageUrl(nft.tokenId, nft.imageUrl || nft.thumbnail_url);
-  const videoUrl = buildVideoUrl(nft.tokenId);
-  const channelAvatar = nft.minterAvatarUrl 
-    ? buildAvatarUrl(nft.minter, nft.minterAvatarUrl) || 'user'
-    : 'user';
-  
-  return {
-    id,
-    type: 'video',
-    contentRating: nft.contentRating,
-    mediaDescriptions: nft.mediaDescriptions,
-    layout: nft.layout,
-    mediaCaptions: nft.mediaCaptions,
-    comicBorder: nft.comicBorder,
-    hideAssetCards: nft.hideAssetCards,
-    hiddenLinkPreviews: nft.hiddenLinkPreviews,
-    imageTags: nft.imageTags,
-    hasQuiz: nft.hasQuiz,
-    postFile: nft.postFile,
-    spoilerText: nft.spoilerText,
-    quotePolicy: nft.quotePolicy,
-    license: nft.license,
-    downloads: nft.downloads,
-    duetOf: duetOfPost(nft as any),
-    visibility: nft.visibility,
-    quoteRevoked: nft.quoteRevoked,
-    replyPolicy: nft.replyPolicy,
-    thumbnail,
-    videoUrl: videoUrl || nft.videoUrl,
-    hlsUrl: buildHlsUrl(nft.hlsUrl),
-    videoSet: postVideoSet(nft),
-    duration: formatDuration(nft.videoDuration || nft.duration),
-    title: nft.name || nft.title || nft.description?.split('\n')[0] || '',
-    channel: nft.minterDisplayName || nft.mintername || _translateCopy("copy.056823642989", { defaultValue: "Unknown Creator" }),
-    channelAvatar,
-    verified: false,
-    views: formatViews(resolveViewCount(nft)),
-    createdAt: nft.createdAt || nft.created_at,
-    uploadedAgo: formatTimeAgo(nft.createdAt || nft.created_at),
-    creatorId: nft.minter,
-    creatorUsername: nft.mintername,
-    creatorBadgeBalance: nft.minterUser?.hideBadgeAndBalance ? 0 : nft.minterUser?.badgeBalance,
-    creatorPaymentsDisabled: nft.minterUser?.hideBadgeAndBalance === true,
-    isLiked: nft.isLiked ?? false,
-    likeCount: nft.totalVotes?.for || nft.like_count || 0,
-    dislikeCount: nft.totalVotes?.against || 0,
-    commentCount: nft.commentCount || nft.comment_count || 0,
-    isPPV: nft.is_ppv || nft.streamInfo?.isPayPerView || false,
-    ppvPrice: nft.ppv_price || nft.streamInfo?.payPerViewAmount,
-    ppvPreviewReady: nft.ppvPreview?.ready === true,
-    ppvCurrency: nft.ppv_currency || nft.streamInfo?.payPerViewTokenSymbol || 'DHB',
-    isW2E: nft.is_w2e || nft.streamInfo?.isAddBounty || false,
-    bountyViews: nft.streamInfo?.addBountyFirstXViewers != null ? Number(nft.streamInfo.addBountyFirstXViewers) : undefined,
-    bountyComments: nft.streamInfo?.addBountyFirstXComments != null ? Number(nft.streamInfo.addBountyFirstXComments) : undefined,
-    bountyAmount: nft.streamInfo?.addBountyAmount,
-    bountyCurrency: nft.streamInfo?.addBountyTokenSymbol || 'DHB',
-    isLocked: nft.is_locked || nft.streamInfo?.isLockContent || false,
-    lockedPrice: nft.locked_price || nft.streamInfo?.lockContentAmount,
-    lockedCurrency: nft.locked_currency || nft.streamInfo?.lockContentTokenSymbol || 'DHB',
-    lockedTokenAddress: nft.streamInfo?.lockContentContractAddress,
-    lockedChainId: nft.streamInfo?.lockContentChainIds?.[0],
-    subscriberPlans: (nft as any).plansDetails,
-    isOwner: nft.isOwner ?? false,
-    isUnlocked: nft.isUnlocked ?? false,
-    chainId: nft.chainId,
-    totalTips: nft.totalTips ?? 0,
-  };
-}
-
-function mapNFTToImagePost(nft: DeHubNFT): ImagePost {
-  const id = String(nft.tokenId);
-  const imageUrls = buildFeedImageUrls(nft.imageUrls, undefined, (nft as { imageSizes?: unknown }).imageSizes);
-  const image = imageUrls?.[0] || buildImageUrl(nft.tokenId, nft.imageUrl || nft.thumbnail_url);
-  const avatar = nft.minterAvatarUrl 
-    ? buildAvatarUrl(nft.minter, nft.minterAvatarUrl) || 'user'
-    : 'user';
-  
-  return {
-    id,
-    type: 'image',
-    contentRating: nft.contentRating,
-    mediaDescriptions: nft.mediaDescriptions,
-    layout: nft.layout,
-    mediaCaptions: nft.mediaCaptions,
-    comicBorder: nft.comicBorder,
-    hideAssetCards: nft.hideAssetCards,
-    hiddenLinkPreviews: nft.hiddenLinkPreviews,
-    imageTags: nft.imageTags,
-    hasQuiz: nft.hasQuiz,
-    postFile: nft.postFile,
-    spoilerText: nft.spoilerText,
-    quotePolicy: nft.quotePolicy,
-    license: nft.license,
-    downloads: nft.downloads,
-    visibility: nft.visibility,
-    quoteRevoked: nft.quoteRevoked,
-    replyPolicy: nft.replyPolicy,
-    username: nft.mintername || nft.minterDisplayName || 'unknown',
-    verified: false,
-    avatar,
-    image,
-    imageUrls,
-    title: nft.name || nft.title,
-    description: nft.description,
-    likes: nft.totalVotes?.for || nft.like_count || 0,
-    dislikes: nft.totalVotes?.against || nft.dislike_count || 0,
-    caption: nft.description || nft.name || '',
-    comments: nft.commentCount || nft.comment_count || 0,
-    views: formatViews(resolveViewCount(nft)).replace(' views', ''),
-    createdAt: nft.createdAt || nft.created_at,
-    timeAgo: formatTimeAgo(nft.createdAt || nft.created_at),
-    creatorId: nft.minter,
-    creatorUsername: nft.mintername,
-    creatorBadgeBalance: nft.minterUser?.hideBadgeAndBalance ? 0 : nft.minterUser?.badgeBalance,
-    creatorPaymentsDisabled: nft.minterUser?.hideBadgeAndBalance === true,
-    isLiked: nft.isLiked ?? false,
-    isPPV: nft.is_ppv || nft.streamInfo?.isPayPerView || false,
-    ppvPrice: nft.ppv_price || nft.streamInfo?.payPerViewAmount,
-    ppvCurrency: nft.ppv_currency || nft.streamInfo?.payPerViewTokenSymbol || 'DHB',
-    isW2E: nft.is_w2e || nft.streamInfo?.isAddBounty || false,
-    isLocked: nft.is_locked || nft.streamInfo?.isLockContent || false,
-    lockedPrice: nft.locked_price || nft.streamInfo?.lockContentAmount,
-    lockedCurrency: nft.locked_currency || nft.streamInfo?.lockContentTokenSymbol || 'DHB',
-    lockedTokenAddress: nft.streamInfo?.lockContentContractAddress,
-    lockedChainId: nft.streamInfo?.lockContentChainIds?.[0],
-    subscriberPlans: (nft as any).plansDetails,
-    bountyViews: nft.streamInfo?.addBountyFirstXViewers != null ? Number(nft.streamInfo.addBountyFirstXViewers) : undefined,
-    bountyComments: nft.streamInfo?.addBountyFirstXComments != null ? Number(nft.streamInfo.addBountyFirstXComments) : undefined,
-    bountyAmount: nft.streamInfo?.addBountyAmount,
-    bountyCurrency: nft.streamInfo?.addBountyTokenSymbol || 'DHB',
-    isOwner: nft.isOwner ?? false,
-    isUnlocked: nft.isUnlocked ?? false,
-    chainId: nft.chainId,
-    totalTips: nft.totalTips ?? 0,
-  };
-}
-
-function mapNFTToTextPost(nft: DeHubNFT): TextPost {
-  const id = String(nft.tokenId);
-  const avatarUrl = nft.minterAvatarUrl 
-    ? buildAvatarUrl(nft.minter, nft.minterAvatarUrl) || nft.minter
-    : nft.minter;
-  
-  return {
-    id,
-    type: 'post',
-    contentRating: nft.contentRating,
-    mediaDescriptions: nft.mediaDescriptions,
-    layout: nft.layout,
-    mediaCaptions: nft.mediaCaptions,
-    comicBorder: nft.comicBorder,
-    hideAssetCards: nft.hideAssetCards,
-    hiddenLinkPreviews: nft.hiddenLinkPreviews,
-    imageTags: nft.imageTags,
-    hasQuiz: nft.hasQuiz,
-    postFile: nft.postFile,
-    spoilerText: nft.spoilerText,
-    allowLyricSongs: nft.streamInfo?.allowLyricSongs === true,
-    quotePolicy: nft.quotePolicy,
-    license: nft.license,
-    downloads: nft.downloads,
-    visibility: nft.visibility,
-    quoteRevoked: nft.quoteRevoked,
-    replyPolicy: nft.replyPolicy,
-    author: {
-      id: nft.minter,
-      name: nft.minterDisplayName || nft.mintername || _translateCopy("copy.b764cdc0eab7", { defaultValue: "Unknown" }),
-      handle: nft.mintername || nft.minter,
-      avatarSeed: avatarUrl,
-      verified: false,
-      badgeBalance: nft.minterUser?.hideBadgeAndBalance ? 0 : nft.minterUser?.badgeBalance,
-      paymentsDisabled: nft.minterUser?.hideBadgeAndBalance === true,
-    },
-    content: nft.description || nft.name || '',
-    createdAt: nft.createdAt || nft.created_at || (nft as any).mintedAt || (nft as any).minted_at || (nft as any).updatedAt || (nft as any).updated_at || '',
-    views: formatViews(resolveViewCount(nft)).replace(' views', ''),
-    stats: {
-      comments: nft.commentCount || nft.comment_count || 0,
-      reposts: (nft.totalReposts || nft.reposts || 0) + (nft.quotes || 0),
-      likes: nft.totalVotes?.for || nft.like_count || 0,
-      dislikes: nft.totalVotes?.against || nft.dislike_count || 0,
-    },
-    isLocked: nft.is_locked || nft.streamInfo?.isLockContent || false,
-    lockedPrice: nft.locked_price || nft.streamInfo?.lockContentAmount,
-    lockedCurrency: nft.locked_currency || nft.streamInfo?.lockContentTokenSymbol || 'DHB',
-    lockedTokenAddress: nft.streamInfo?.lockContentContractAddress,
-    lockedChainId: nft.streamInfo?.lockContentChainIds?.[0],
-    subscriberPlans: (nft as any).plansDetails,
-    isOwner: nft.isOwner ?? false,
-    isUnlocked: nft.isUnlocked ?? false,
-    totalTips: nft.totalTips ?? 0,
-  };
-}
-
-function mapNFTToFeedItem(nft: DeHubNFT): FeedItem {
-  const contentType = detectPostType(nft);
-  
-  switch (contentType) {
-    case 'video':
-      return mapNFTToVideoItem(nft);
+/**
+ * A saved post is drawn from the same mappers as Home, so it looks the way it
+ * did where it was saved: songs keep their player, articles their cover and
+ * title, quotes the quoted post, and people their names.
+ */
+export function bookmarkFeedItem(nft: DeHubNFT, index = 0): FeedItem {
+  const row = nft as unknown as UnifiedFeedItem;
+  const postType = (nft.postType || nft.media_type) as string | undefined;
+  switch (postType) {
+    case 'feed-images':
     case 'image':
-      return mapNFTToImagePost(nft);
+      return mapToImagePost(row, index);
+    case 'feed-simple':
+    case 'feed-all':
+    case 'text':
+    case 'article':
+      return mapToTextPost(row, index);
+    case undefined:
+    case '':
+      if (nft.videoUrl || isReelVideo(nft)) return mapToVideoItem(row, index);
+      return nft.imageUrls?.length || nft.imageUrl ? mapToImagePost(row, index) : mapToTextPost(row, index);
     default:
-      return mapNFTToTextPost(nft);
+      return mapToVideoItem(row, index);
   }
 }
 
@@ -376,7 +171,7 @@ export function useBookmarks(type: BookmarkType = 'all', searchQuery: string = '
   const musicIds = new Set(allNFTs.filter(isMusicNFT).map(n => String(n.tokenId)));
 
   // Map to feed items
-  let feedItems = allNFTs.map(mapNFTToFeedItem);
+  let feedItems = allNFTs.map(bookmarkFeedItem);
   
   // For PPV tab, mark all as unlocked (they're all purchased).
   // For other tabs, only unlock PPV items the user has actually purchased.

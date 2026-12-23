@@ -27,13 +27,16 @@ import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { ChevronLeft, Folder, FolderOpen, Globe, Loader2, ArrowUpDown, FolderInput } from "lucide-react";
+import { ChevronLeft, Folder, FolderOpen, Globe, Loader2, ArrowUpDown, FileText, FolderInput } from "lucide-react";
 import Link2 from "@/components/ui/cut-icons/link";
 import Pencil from "@/components/ui/cut-icons/edit";
 import Trash2 from "@/components/ui/cut-icons/delete";
 import Check from "@/components/ui/cut-icons/check";
 
 import X from "@/components/ui/cut-icons/close";
+import ImageIcon from "@/components/ui/cut-icons/images";
+import Music from "@/components/ui/cut-icons/music";
+import Video from "@/components/ui/cut-icons/video";
 
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
@@ -43,6 +46,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useBookmarkFolders } from '@/hooks/use-bookmark-folders';
 import { getFolderItems, addItemsToFolderBulk, removeItemFromFolder, publicPlaylistPath, type BookmarkFolder, type BookmarkFolderItem } from '@/lib/api/dehub';
 import { buildImageUrl, buildFeedImageUrls } from '@/lib/media-url';
+import { personName } from '@/lib/person-name';
 import { formatTimeAgo } from '@/lib/feed-utils';
 import { AppState } from '@/components/app/AppState';
 import { PlaylistPlayButtons } from '@/components/app/bookmarks/PlaylistPlayButtons';
@@ -61,7 +65,7 @@ const ITEMS_LIMIT = 100;
 
 function itemChannel(item: BookmarkFolderItem): string {
   const post = item.post as (BookmarkFolderItem['post'] & { minterDisplayName?: string; minterUsername?: string }) | undefined;
-  return post?.minterDisplayName || post?.minterUsername || post?.minter || _translateCopy("copy.b764cdc0eab7", { defaultValue: "Unknown" });
+  return personName({ displayName: post?.minterDisplayName, username: post?.minterUsername });
 }
 
 function itemThumbnail(item: BookmarkFolderItem): string | undefined {
@@ -69,6 +73,16 @@ function itemThumbnail(item: BookmarkFolderItem): string | undefined {
   if (!post) return undefined;
   const fromImages = buildFeedImageUrls(post.imageUrls, undefined, (post as { imageSizes?: unknown }).imageSizes)?.[0];
   return fromImages || buildImageUrl(post.tokenId, post.imageUrl);
+}
+
+/** What a post without a picture shows in the thumbnail's place. */
+function ItemGlyph({ postType }: { postType?: string }) {
+  const Icon = /audio/.test(postType ?? '') ? Music : /video|live/.test(postType ?? '') ? Video : /image/.test(postType ?? '') ? ImageIcon : FileText;
+  return (
+    <span className="flex h-10 w-16 shrink-0 items-center justify-center rounded-lg bg-white/[0.06] text-zinc-400" aria-hidden>
+      <Icon className="h-4 w-4" />
+    </span>
+  );
 }
 
 /**
@@ -115,7 +129,7 @@ function PublicControls({
       >
         <Globe className="w-4 h-4" />
         {!compact && folder.isPublic && (
-          <span className="text-[11px] font-semibold uppercase tracking-wide">{t('bookmarks.playlist.publicBadge')}</span>
+          <span className="hidden text-[11px] font-semibold uppercase tracking-wide sm:inline">{t('bookmarks.playlist.publicBadge')}</span>
         )}
       </button>
     </>
@@ -398,9 +412,16 @@ export function BookmarkFoldersPanel() {
         </button>
         <div className="flex-1 min-w-0">
           <p className="truncate font-semibold text-white">{openFolder.name}</p>
-          <p className="text-xs text-zinc-500">{items.length} {items.length === 1 ? _copy("copy.72231043bc18", { defaultValue: "post" }) : _copy("copy.a44f1b975171", { defaultValue: "posts" })}</p>
         </div>
         <PublicControls folder={openFolder} onToggle={togglePublic} onCopyLink={copyPlaylistLink} />
+      </div>
+
+      {/* Play all: music to the corner player, videos one after another,
+          in the order shown. */}
+      {!isLoadingItems && <PlaylistPlayButtons posts={sortedItems} />}
+
+      <div className="flex items-center justify-between gap-2">
+        <p className="text-xs text-zinc-500">{items.length} {items.length === 1 ? _copy("copy.72231043bc18", { defaultValue: "post" }) : _copy("copy.a44f1b975171", { defaultValue: "posts" })}</p>
         <Button
           size="sm"
           variant="ghost"
@@ -411,10 +432,6 @@ export function BookmarkFoldersPanel() {
           {SORT_LABELS[sort]}
         </Button>
       </div>
-
-      {/* Play all: music to the corner player, videos one after another,
-          in the order shown. */}
-      {!isLoadingItems && <PlaylistPlayButtons posts={sortedItems} />}
 
       {isLoadingItems ? (
         <div className="space-y-2">
@@ -461,7 +478,7 @@ export function BookmarkFoldersPanel() {
                       className="w-16 h-10 rounded-lg object-cover bg-zinc-800 shrink-0"
                     />
                   ) : (
-                    <div className="w-16 h-10 rounded-lg bg-zinc-800 shrink-0" />
+                    <ItemGlyph postType={item.post?.postType} />
                   )}
                   <span className="min-w-0">
                     <span className="block truncate text-sm text-white">{title}</span>

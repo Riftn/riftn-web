@@ -86,7 +86,8 @@ export interface ProgramOutput {
   unwrap: (session: WhipSession | null) => WhipSession | null;
   /** Forget the session (it was stopped). */
   release: () => void;
-  setCard: (card: ProgramCard | null) => void;
+  /** `edit` swaps the card that is up without a fade: a wording or colour change. */
+  setCard: (card: ProgramCard | null, options?: { edit?: boolean }) => void;
   setSources: (sources: ProgramSource[]) => void;
   setPainter: (painter: ProgramPainter | null) => void;
   isActive: () => boolean;
@@ -105,6 +106,21 @@ export function fadeProgress(startedAt: number, now: number, duration = CARD_FAD
   if (duration <= 0) return 1;
   const t = Math.min(1, Math.max(0, (now - startedAt) / duration));
   return t * t * (3 - 2 * t);
+}
+
+/**
+ * Which cards to paint, bottom first, and whether the live picture shows at
+ * all. One card replacing another covers it: the old one stays solid under the
+ * new one's fade, so the camera never shows between "Starting soon" and "Be
+ * right back".
+ */
+export function cardLayers<T>(card: T | null, previous: T | null, fade: number): { live: boolean; cards: Array<{ card: T; alpha: number }> } {
+  const cards: Array<{ card: T; alpha: number }> = [];
+  if (card) {
+    if (previous && fade < 1) cards.push({ card: previous, alpha: 1 });
+    cards.push({ card, alpha: fade });
+  } else if (previous) cards.push({ card: previous, alpha: 1 - fade });
+  return { live: !cards.some((c) => c.alpha >= 1), cards: cards.filter((c) => c.alpha > 0) };
 }
 
 /** "mm:ss" to a target, "0:00" once it has passed. */
@@ -280,11 +296,10 @@ export function createProgramOutput(): ProgramOutput {
 
     // The card fades in over the picture and back out of it.
     const fade = fadeProgress(cardChangedAt, now);
-    const shown = card ?? previousCard;
-    const cardAlpha = card ? fade : previousCard ? 1 - fade : 0;
-    if (!card && previousCard && fade >= 1) previousCard = null;
+    const { live, cards } = cardLayers(card, previousCard, fade);
+    if (previousCard && fade >= 1) previousCard = null;
 
-    if (cardAlpha < 1) {
+    if (live) {
       drawBase?.();
       for (const source of sources) {
         const r = pixelRect(source.rect, width, height);
@@ -298,10 +313,10 @@ export function createProgramOutput(): ProgramOutput {
         ctx.restore();
       }
     }
-    if (shown && cardAlpha > 0) {
+    for (const layer of cards) {
       ctx.save();
-      ctx.globalAlpha = cardAlpha;
-      drawCard(ctx, shown, width, height, now);
+      ctx.globalAlpha = layer.alpha;
+      drawCard(ctx, layer.card, width, height, now);
       ctx.restore();
     }
     if (painter) {
@@ -453,8 +468,13 @@ export function createProgramOutput(): ProgramOutput {
       wrapped = null;
       onSender = 'base';
     },
-    setCard: (next) => {
+    setCard: (next, options) => {
       if (next === card) return;
+      if (options?.edit && card && next) {
+        card = next;
+        void sync();
+        return;
+      }
       previousCard = card;
       card = next;
       cardChangedAt = performance.now();

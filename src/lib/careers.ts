@@ -1,10 +1,17 @@
 /** Shared rules and words for the Careers pages. */
 import type { TFunction } from 'i18next';
+import { DEHUB_CDN_BASE } from '@/lib/api/dehub/core';
 import type { Employment, JobDraft, Workplace } from '@/lib/api/dehub/careers';
+import { isJobPicture } from '@/lib/careers-links';
+import { cdnImage } from '@/lib/media-url';
 
 export const EMPTY_JOB: JobDraft = {
-  title: '', location: '', workplace: 'remote', employment: 'full_time', salary: '', description: '', riftnInterview: true,
+  title: '', location: '', workplace: 'remote', employment: 'full_time', salary: '', description: '', riftnInterview: true, imageUrl: '',
 };
+
+/** A job's picture, or null when it has none. */
+export const jobPictureUrl = (key: string | undefined, width: number): string | null =>
+  isJobPicture(key) ? cdnImage(`${DEHUB_CDN_BASE}${key}`, { width }) : null;
 
 /** The first thing to fix, or null when the job can go up. The API checks the same. */
 export function jobProblem(job: JobDraft): 'title' | 'location' | 'description' | null {
@@ -51,6 +58,7 @@ export function careersError(t: TFunction, error: unknown): string {
     case 'HAS_COMPANY': return t('careers.errHasCompany', 'This account already posts for another company.');
     case 'TOO_MANY_JOBS': return t('careers.errTooMany', 'You have the most open jobs allowed. Close one first.');
     case 'ALREADY_APPLIED': return t('careers.errApplied', 'You already applied for this job.');
+    case 'BAD_PICTURE': return t('careers.errPicture', 'That picture could not be used. Try another one.');
     case 'JOB_CLOSED': return t('careers.errClosed', 'This job is closed.');
     case 'OWN_JOB': return t('careers.errOwn', "This is your own company's job.");
     default: return t('careers.errGeneric', 'Something went wrong. Please try again.');

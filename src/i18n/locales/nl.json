@@ -669,6 +669,8 @@
     "sampleYou": "Bedankt 🙌"
   },
   "autoTranslate": {
+    "chatHeld": "Deze berichten blijven in de originele taal. Tik bij twee op Vertalen om terug te gaan.",
+    "chatReleased": "Deze berichten worden weer vertaald.",
     "title": "Automatisch vertalen",
     "desc": "Vertaalt posts, reacties en chats vanzelf naar jouw taal. Staat het uit, tik dan op Vertalen waar je wilt.",
     "nudge": "Je ging twee keer terug naar het origineel. Automatisch vertalen uitzetten?",
@@ -5185,6 +5187,18 @@
     "walletWaitOpen": "{{wallet}} openen"
   },
   "careers": {
+    "picture": "Afbeelding (optioneel)",
+    "addPicture": "Afbeelding toevoegen",
+    "pictureUploading": "Uploaden...",
+    "changePicture": "Afbeelding wijzigen",
+    "removePicture": "Verwijderen",
+    "pictureHint": "Zo ziet de vacature eruit als de link wordt gedeeld.",
+    "errPicture": "Die afbeelding kon niet worden gebruikt. Probeer een andere.",
+    "jobAt": "{{title}} bij {{company}}",
+    "jobGone": "Deze vacature is gesloten",
+    "jobGoneBody": "Bekijk wat er nog meer openstaat bij {{company}}.",
+    "allJobs": "Bekijk alle vacatures",
+    "jobLink": "Link",
     "workAtRiftn": "Werken bij Riftn",
     "interviewsOnVideo": "Gesprekken gaan via Riftn-video.",
     "seeRoles": "Bekijk functies",
@@ -11104,6 +11118,7 @@
   },
   "live": {
     "swipeHint": "Veeg omhoog voor de volgende live",
+    "tapForSound": "Tik voor geluid",
     "chatJoined": "is erbij gekomen",
     "chatSentGift": "heeft gestuurd",
     "streamChat": "Streamchat",

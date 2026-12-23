@@ -669,6 +669,8 @@
     "sampleYou": "Merci 🙌"
   },
   "autoTranslate": {
+    "chatHeld": "Ses messages restent dans la langue d’origine. Touche Traduire sur deux d’entre eux pour revenir.",
+    "chatReleased": "Ses messages sont de nouveau traduits.",
     "title": "Traduction automatique",
     "desc": "Traduit les publications, commentaires et discussions dans ta langue tout seul. Désactivée, touche Traduire quand tu veux.",
     "nudge": "Tu es revenu à l'original deux fois. Désactiver la traduction automatique ?",
@@ -5000,6 +5002,18 @@
     "walletWaitOpen": "Ouvrir {{wallet}}"
   },
   "careers": {
+    "picture": "Image (facultatif)",
+    "addPicture": "Ajouter une image",
+    "pictureUploading": "Envoi...",
+    "changePicture": "Changer l'image",
+    "removePicture": "Retirer",
+    "pictureHint": "Voici l'aperçu de l'offre quand son lien est partagé.",
+    "errPicture": "Cette image n'a pas pu être utilisée. Essayez-en une autre.",
+    "jobAt": "{{title}} chez {{company}}",
+    "jobGone": "Cette offre est fermée",
+    "jobGoneBody": "Voir les autres offres chez {{company}}.",
+    "allJobs": "Voir toutes les offres",
+    "jobLink": "Lien",
     "workAtRiftn": "Travailler chez Riftn",
     "interviewsOnVideo": "Les entretiens se font en vidéo sur Riftn.",
     "seeRoles": "Voir les postes",
@@ -10919,6 +10933,7 @@
   },
   "live": {
     "swipeHint": "Balaie vers le haut pour le live suivant",
+    "tapForSound": "Touche pour activer le son",
     "chatJoined": "a rejoint",
     "chatSentGift": "a envoyé",
     "streamChat": "Chat du direct",

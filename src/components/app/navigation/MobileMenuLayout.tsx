@@ -289,9 +289,24 @@ function FavoritesPage({ group, groups, columns, gridProps }: {
             data-menu-favorites-empty={empty || undefined}
             data-menu-favorites-edit
             aria-label={t('nav.favoritesEdit', 'Edit favorites')}
-            className="ml-auto flex size-11 items-center justify-center rounded-full text-zinc-100 hover:bg-white/10 focus-visible:ring-2 focus-visible:ring-white"
+            className={empty
+              // Nothing starred yet: say so where the icons go, not a bare pencil over an empty page.
+              ? 'flex min-h-60 w-full flex-col items-center justify-center rounded-xl px-6 pb-4 text-center text-zinc-100 focus-visible:ring-2 focus-visible:ring-white'
+              : 'ml-auto flex size-11 items-center justify-center rounded-full text-zinc-100 hover:bg-white/10 focus-visible:ring-2 focus-visible:ring-white'}
           >
-            <Pencil aria-hidden className="size-[18px]" strokeWidth={2} />
+            {empty ? (
+              <>
+                <Star aria-hidden className="size-8" strokeWidth={1.75} />
+                <span className="mt-3 text-base font-bold">{t('nav.favoritesEmptyTitle', 'Add your favorites')}</span>
+                <span className="mt-1.5 max-w-[300px] text-[13px] leading-5 text-zinc-400">{t('nav.favoritesEmptyHint')}</span>
+                <span className="mt-2 inline-flex min-h-11 items-center gap-2 px-3 text-sm font-semibold">
+                  <Pencil aria-hidden className="size-4" strokeWidth={2} />
+                  {t('nav.favoritesEdit', 'Edit favorites')}
+                </span>
+              </>
+            ) : (
+              <Pencil aria-hidden className="size-[18px]" strokeWidth={2} />
+            )}
           </button>
         </DialogTrigger>
         <DialogContent aria-describedby={undefined} className="z-[112]" overlayClassName="z-[111]">

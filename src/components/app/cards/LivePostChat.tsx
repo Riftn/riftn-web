@@ -61,6 +61,7 @@ import { useLiveChatMessages } from '@/hooks/use-livechat';
 import { useStreamAudience } from '@/hooks/use-stream-audience';
 import { useLiveAudience } from '@/hooks/use-live-audience';
 import { LiveAudienceSheet } from '@/components/app/live/LiveAudienceSheet';
+import { isAtEnd, useFollowNewest } from '@/hooks/use-follow-newest';
 import { useAuth } from '@/contexts/AuthContext';
 import { SendStatus } from '@/components/app/chat/SendStatus';
 import '@/styles/tip-wall.css';
@@ -586,8 +587,18 @@ export function LivePostChat({ tokenId, streamId: liveStreamId, totalViews, isOf
   // kept scrolling the held line out from under the finger.
   const heldRef = useRef(false);
   const lastAutoScrollRef = useRef(0);
+  const followingRef = useFollowNewest(messagesContainerRef);
+  // Watched by its newest line, not only by how many there are: a busy chat
+  // sits at its cap, where every new line drops an old one and the total
+  // stands still, and the list stopped moving as if it had frozen.
+  const newest = messages[messages.length - 1];
+  const newestKey = newest ? `${messages.length}:${newest.client_key ?? newest.id}` : null;
   useEffect(() => {
     if (heldRef.current) return;
+    // Someone reading back stays where they are, unless they just sent a line.
+    const mine = !!newest && !!walletAddress && newest.sender_address?.toLowerCase() === walletAddress.toLowerCase();
+    if (mine) followingRef.current = true;
+    else if (!followingRef.current) return;
     if (bottomRef.current) {
       requestAnimationFrame(() => {
         requestAnimationFrame(() => {
@@ -605,11 +616,12 @@ export function LivePostChat({ tokenId, streamId: liveStreamId, totalViews, isOf
         });
       });
     }
-  }, [messages.length]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [newestKey]);
   // Back at the newest line: draw only the tail again.
   const onListScroll = useCallback((e: UIEvent<HTMLDivElement>) => {
     const el = e.currentTarget;
-    const atEnd = el.scrollHeight - el.scrollTop - el.clientHeight < 48;
+    const atEnd = isAtEnd(el);
     if (!atEnd && el.scrollTop < el.clientHeight) setShowAllLines(true);
     else if (atEnd) setShowAllLines(false);
   }, []);
