@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { useState } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import Plus from "@/components/ui/cut-icons/add";
 
 import { useAuth } from '@/contexts/AuthContext';
@@ -9,8 +9,13 @@ import { EventPlanner } from '@/components/app/events/EventPlanner';
 import { EventCard } from '@/components/app/events/EventCard';
 import { CreateEventDrawer } from '@/components/app/events/CreateEventDrawer';
 import { EventDetailDrawer } from '@/components/app/events/EventDetailDrawer';
+import { NextEventHero } from '@/components/app/events/NextEventHero';
+import { EventTimeline } from '@/components/app/events/EventTimeline';
+import { useDeHubLive, DEFAULT_DEHUB_LIVE_QUERY_OPTIONS, mapApiLiveStreamToLocal } from '@/hooks/use-dehub-feed';
+import { useLiveSpacesUnordered, useScheduledSpaces } from '@/contexts/StageContext';
+import { buildTimeline, featuredEvent } from '@/lib/event-timeline';
 import { SEOHead } from '@/components/SEOHead';
-import { IslandAction, KitButton, PageBody, PageEmpty, PageIsland, PageTabs } from '@/components/app/page-kit/PageKit';
+import { IslandAction, KitButton, PageBody, PageEmpty, PageIsland, PageSection, PageTabs } from '@/components/app/page-kit/PageKit';
 
 type Filter = 'upcoming' | 'past' | 'my';
 
@@ -26,6 +31,11 @@ const FILTER_KEYS: Record<Filter, string> = {
   my: 'events.filterMine',
 };
 
+const NO_EVENTS: CommunityEvent[] = [];
+
+/** How often the counts and the list catch up by themselves. */
+const REFRESH_MS = 30_000;
+
 export default function EventsPage() {
   const { t, i18n } = useTranslation();
   const { isAuthenticated, openLoginModal, walletAddress } = useAuth();
@@ -33,7 +43,8 @@ export default function EventsPage() {
   const [createOpen, setCreateOpen] = useState(false);
   const [selectedEvent, setSelectedEvent] = useState<CommunityEvent | null>(null);
 
-  const { data: events = [], isLoading, isError, refetch } = useEvents(null, filter);
+  const onUpcoming = filter === 'upcoming';
+  const { data: events = [], isLoading, isError, refetch } = useEvents(null, filter, true, onUpcoming ? REFRESH_MS : false);
 
   const handleCreate = () => {
     if (!isAuthenticated) { openLoginModal(); return; }
@@ -73,9 +84,6 @@ export default function EventsPage() {
 
       {/* Events grid */}
       <PageBody measure className="mx-auto">
-        {filter === 'upcoming' && !isLoading && !isError && events.length > 0 && (
-          <EventPlanner key={isAuthenticated ? walletAddress ?? 'member' : 'guest'} events={events} language={i18n.language} />
-        )}
         {isLoading ? (
           <div className="space-y-3">
             {[1, 2, 3].map((i) => (
@@ -87,10 +95,14 @@ export default function EventsPage() {
             title={t('events.loadFailed')}
             action={<KitButton variant="quiet" onClick={() => refetch()}>{t('events.retry')}</KitButton>}
           />
+        ) : onUpcoming ? (
+          <Upcoming events={events} planner={events.length > 0 ? (
+            <EventPlanner key={isAuthenticated ? walletAddress ?? 'member' : 'guest'} events={events} language={i18n.language} />
+          ) : null} onOpen={setSelectedEvent} onCreate={handleCreate} />
         ) : events.length === 0 ? (
           <PageEmpty
             icon="events"
-            title={t(filter === 'upcoming' ? 'events.noUpcoming' : filter === 'past' ? 'events.noPast' : 'events.noneCreated')}
+            title={t(filter === 'past' ? 'events.noPast' : 'events.noneCreated')}
             action={<KitButton onClick={handleCreate}>{t('events.createEvent')}</KitButton>}
           />
         ) : (
@@ -113,5 +125,56 @@ export default function EventsPage() {
         onOpenChange={(open) => { if (!open) setSelectedEvent(null); }}
       />
     </div>
+  );
+}
+
+/**
+ * The next event up top, then one list of everything with a time: lives and
+ * Stages on now, planned Stages and events, and what just finished.
+ */
+function Upcoming({ events, planner, onOpen, onCreate }: {
+  events: CommunityEvent[];
+  planner: ReactNode;
+  onOpen: (event: CommunityEvent) => void;
+  onCreate: () => void;
+}) {
+  const { t } = useTranslation();
+  const { data: past = NO_EVENTS } = useEvents(null, 'past');
+  const { data: live } = useDeHubLive(DEFAULT_DEHUB_LIVE_QUERY_OPTIONS);
+  const liveStages = useLiveSpacesUnordered();
+  const plannedStages = useScheduledSpaces();
+  // Events move from "coming" to "on" to "over" while the page is open.
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const id = window.setInterval(() => setNow(Date.now()), REFRESH_MS);
+    return () => window.clearInterval(id);
+  }, []);
+
+  const streams = useMemo(
+    () => (live?.pages ?? []).flatMap(page => (page.data ?? []).map(mapApiLiveStreamToLocal)).filter(stream => stream.isLive),
+    [live],
+  );
+  const next = useMemo(() => featuredEvent(events, now), [events, now]);
+  const groups = useMemo(
+    // An event whose time came while this page was open is in the old list
+    // until the next refresh, so finished ones are taken from both.
+    () => buildTimeline({ events, past: [...past, ...events.filter(e => !past.some(p => p.id === e.id))], liveStages, plannedStages, streams, featuredId: next?.id, now }),
+    [events, past, liveStages, plannedStages, streams, next, now],
+  );
+
+  const host = (
+    <PageSection title={next ? t('events.hostTitle', { defaultValue: 'Host your own' }) : t('events.noUpcoming')}>
+      <p className="mb-3 text-[13px] leading-snug opacity-80">{t('events.hostBody', { defaultValue: 'A Stage talk, a live, a watch party or a meetup.' })}</p>
+      <KitButton variant={next ? 'quiet' : 'primary'} className="w-full" onClick={onCreate}>{t('events.createEvent')}</KitButton>
+    </PageSection>
+  );
+
+  return (
+    <>
+      {next ? <NextEventHero key={next.id} event={next} onOpen={() => onOpen(next)} onStarted={() => setNow(Date.now())} /> : host}
+      {planner ? <div data-kit-flat-skip className="pt-2">{planner}</div> : null}
+      <EventTimeline groups={groups} now={now} onOpenEvent={onOpen} />
+      {next ? host : null}
+    </>
   );
 }

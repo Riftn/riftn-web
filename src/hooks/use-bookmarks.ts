@@ -10,7 +10,7 @@ import { isReelVideo } from '@/lib/profile-reel';
 import type { FeedItem } from '@/types/feed.types';
 import { bumpSaveCount } from '@/hooks/use-post-save-count';
 
-export type BookmarkType = 'all' | 'liked' | 'history' | 'folders' | 'recent' | 'oldest' | 'ppv' | 'images' | 'videos' | 'music' | 'text';
+export type BookmarkType = 'all' | 'liked' | 'history' | 'folders' | 'ppv' | 'images' | 'videos' | 'music' | 'text';
 
 // Songs and other audio posts map to video cards, so they need their own check
 // to get a Music filter instead of sitting under Videos (Requests 12b1c9e0).
@@ -55,16 +55,16 @@ export function useBookmarks(type: BookmarkType = 'all', searchQuery: string = '
   const queryClient = useQueryClient();
 
   // Saved posts query with infinite scroll
-  const postOrder = sort ?? (type === 'recent' ? 'newest' : type === 'oldest' ? 'oldest' : undefined);
   const savedQuery = useInfiniteQuery({
-    queryKey: ['bookmarks', 'saved', postOrder ?? 'all'],
+    queryKey: ['bookmarks', 'saved', sort ?? 'all'],
     queryFn: async ({ pageParam = 1 }) => {
-      const response = await getSavedPosts(pageParam, PAGE_SIZE, postOrder);
+      const response = await getSavedPosts(pageParam, PAGE_SIZE, sort);
       const data = response.result || [];
       const hasMore = response.pagination?.hasMore ?? data.length >= PAGE_SIZE;
       return {
         items: data,
         nextPage: hasMore ? pageParam + 1 : undefined,
+        totalCount: response.pagination?.totalCount,
       };
     },
     getNextPageParam: (lastPage) => lastPage.nextPage,
@@ -241,7 +241,8 @@ export function useBookmarks(type: BookmarkType = 'all', searchQuery: string = '
 
   return {
     bookmarks: feedItems,
-    totalCount: allNFTs.length,
+    // Every saved post, not only the pages loaded so far.
+    totalCount: Math.max(allNFTs.length, (type === 'all' && savedQuery.data?.pages[0]?.totalCount) || 0),
     ...queryState,
   };
 }

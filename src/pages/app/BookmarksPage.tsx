@@ -5,17 +5,11 @@ import { useTranslation as _useCopy } from 'react-i18next';
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
 import { BrandIcon, ThemedIcon } from '@/components/app/war/WarHudIcon';
 import { useState, useEffect, useRef, useCallback, type TouchEvent } from 'react';
-import { ArrowDownWideNarrow, ArrowUpWideNarrow, FileText, Loader2, Ticket, FolderOpen } from "lucide-react";
-import LayoutGrid from "@/components/ui/cut-icons/apps";
-import Image from "@/components/ui/cut-icons/images";
-import Video from "@/components/ui/cut-icons/video";
-import Music from "@/components/ui/cut-icons/music";
+import { ChevronDown, Loader2 } from "lucide-react";
 import RefreshCw from "@/components/ui/cut-icons/refresh";
-import History from "@/components/ui/cut-icons/history";
 import Trash2 from "@/components/ui/cut-icons/delete";
 
 import Search from "@/components/ui/cut-icons/search";
-import { Heart } from "lucide-react";
 
 import { BookmarksEmptyContent } from '@/components/app/bookmarks/BookmarksEmptyContent';
 import { BookmarkFoldersPanel } from '@/components/app/bookmarks/BookmarkFoldersPanel';
@@ -32,22 +26,61 @@ import type { FeedItem } from '@/types/feed.types';
 import bookmark3dIcon from '@/assets/icons/bookmark-3d-icon.webp';
 import { useTranslation } from 'react-i18next';
 import { SEOHead } from '@/components/SEOHead';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { IslandAction, PageBody, PageIsland, PageTabs } from '@/components/app/page-kit/PageKit';
 import { SWIPE_BACK_EDGE } from '@/lib/swipe-back';
 
-const tabKeys = [
-  { labelKey: 'bookmarks.all', value: 'all' as BookmarkType, icon: LayoutGrid },
-  { labelKey: 'bookmarks.liked', value: 'liked' as BookmarkType, icon: Heart },
-  { labelKey: 'bookmarks.history', value: 'history' as BookmarkType, icon: History },
-  { labelKey: 'bookmarks.folders', value: 'folders' as BookmarkType, icon: FolderOpen },
-  { labelKey: 'profile.sortNewest', value: 'recent' as BookmarkType, icon: ArrowDownWideNarrow },
-  { labelKey: 'profile.sortOldest', value: 'oldest' as BookmarkType, icon: ArrowUpWideNarrow },
-  { labelKey: 'bookmarks.paidPpv', value: 'ppv' as BookmarkType, icon: Ticket },
-  { labelKey: 'bookmarks.images', value: 'images' as BookmarkType, icon: Image },
-  { labelKey: 'bookmarks.videos', value: 'videos' as BookmarkType, icon: Video },
-  { labelKey: 'bookmarks.music', value: 'music' as BookmarkType, icon: Music },
-  { labelKey: 'bookmarks.textPosts', value: 'text' as BookmarkType, icon: FileText },
+type LibraryTab = 'all' | 'folders' | 'liked' | 'history';
+type SavedKind = Exclude<BookmarkType, 'folders' | 'liked' | 'history'>;
+type SavedOrder = 'saved' | 'newest' | 'oldest';
+
+// Four places, always in view. What kind of post and in which order are two
+// small menus on Saved, not more tabs (Requests edd96c79).
+const TABS: { value: LibraryTab; labelKey: string }[] = [
+  { value: 'all', labelKey: 'bookmarks.saved' },
+  { value: 'folders', labelKey: 'bookmarks.folders' },
+  { value: 'liked', labelKey: 'bookmarks.liked' },
+  { value: 'history', labelKey: 'bookmarks.history' },
 ];
+const KINDS: { value: SavedKind; labelKey: string }[] = [
+  { value: 'all', labelKey: 'bookmarks.everything' },
+  { value: 'images', labelKey: 'bookmarks.images' },
+  { value: 'videos', labelKey: 'bookmarks.videos' },
+  { value: 'music', labelKey: 'bookmarks.music' },
+  { value: 'text', labelKey: 'bookmarks.textPosts' },
+  { value: 'ppv', labelKey: 'bookmarks.paid' },
+];
+const ORDERS: { value: SavedOrder; labelKey: string }[] = [
+  { value: 'saved', labelKey: 'bookmarks.lastSaved' },
+  { value: 'newest', labelKey: 'bookmarks.newestPosts' },
+  { value: 'oldest', labelKey: 'bookmarks.oldestPosts' },
+];
+
+function LibraryMenu<T extends string>({ label, options, value, onChange }: {
+  label: string;
+  options: { value: T; labelKey: string }[];
+  value: T;
+  onChange: (value: T) => void;
+}) {
+  const { t } = useTranslation();
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <button type="button" data-kit-button="quiet" className="inline-flex items-center gap-1.5" title={label}>
+          {t(options.find((option) => option.value === value)!.labelKey)}
+          <ChevronDown className="h-4 w-4" aria-hidden />
+        </button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="start" className="min-w-[180px]">
+        <DropdownMenuRadioGroup value={value} onValueChange={(next) => onChange(next as T)}>
+          {options.map((option) => (
+            <DropdownMenuRadioItem key={option.value} value={option.value}>{t(option.labelKey)}</DropdownMenuRadioItem>
+          ))}
+        </DropdownMenuRadioGroup>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
 
 const SWIPE_DISTANCE = 50;
 const SWIPE_RATIO = 1.5;
@@ -107,21 +140,28 @@ function BookmarksSkeleton() {
 export default function BookmarksPage() {
   const { t: _copy } = _useCopy();
   const { t } = useTranslation();
-  const [activeTab, setActiveTab] = useState<BookmarkType>('all');
+  const [tab, setTab] = useState<LibraryTab>('all');
+  const [kind, setKind] = useState<SavedKind>('all');
+  const [order, setOrder] = useState<SavedOrder>('saved');
+  const activeTab: BookmarkType = tab === 'all' ? kind : tab;
   const immersive = useImmersiveDesktop();
   const columns = useListColumns();
   const location = useLocation();
   const navigate = useNavigate();
-  const params = new URLSearchParams(location.search);
-  const order = immersive && params.get('order') === 'oldest' ? 'oldest' : 'newest';
-  function changeView(next: BookmarkType, sort: string = order) {
+  // Immersive desktop keeps the view in the address, so Back returns to it.
+  function changeView(next: BookmarkType, sort: SavedOrder = order) {
+    const params = new URLSearchParams(location.search);
     params.set('tab', next);
     params.set('order', sort);
     navigate({ pathname: location.pathname, search: params.toString() });
   }
   useEffect(() => {
     if (!immersive) return;
-    setActiveTab(tabKeys.find(tab => tab.value === new URLSearchParams(location.search).get('tab'))?.value ?? 'all');
+    const params = new URLSearchParams(location.search);
+    const view = params.get('tab');
+    setTab(TABS.find((entry) => entry.value === view)?.value ?? 'all');
+    setKind(KINDS.find((entry) => entry.value === view)?.value ?? 'all');
+    setOrder(ORDERS.find((entry) => entry.value === params.get('order'))?.value ?? 'saved');
   }, [immersive, location.search]);
   const swipeStart = useRef<{ id: number; x: number; y: number; rtl: boolean; horizontal: boolean } | null>(null);
   const clearHistory = useClearWatchHistory();
@@ -136,7 +176,7 @@ export default function BookmarksPage() {
     fetchNextPage,
     hasNextPage,
     isFetchingNextPage,
-  } = useBookmarks(activeTab, searchQuery, immersive && !['history', 'liked', 'folders', 'ppv'].includes(activeTab) ? order : undefined);
+  } = useBookmarks(activeTab, searchQuery, order === 'saved' ? undefined : order);
 
   // Infinite scroll observer
   const loadMoreRef = useRef<HTMLDivElement>(null);
@@ -210,7 +250,7 @@ export default function BookmarksPage() {
     const dx = touch.clientX - origin.x;
     if (Math.abs(dx) < SWIPE_DISTANCE || Math.abs(dx) < Math.abs(touch.clientY - origin.y) * SWIPE_RATIO) return;
     const step = (origin.rtl ? dx > 0 : dx < 0) ? 1 : -1;
-    setActiveTab((current) => tabKeys[tabKeys.findIndex((tab) => tab.value === current) + step]?.value ?? current);
+    setTab((current) => TABS[TABS.findIndex((entry) => entry.value === current) + step]?.value ?? current);
   };
 
   // Block access for unauthenticated users
@@ -227,7 +267,7 @@ export default function BookmarksPage() {
       <PageIsland
         icon={<BrandIcon src={bookmark3dIcon} alt={t('nav.bookmarks')} className="h-8 w-8 object-contain" />}
         title={t('bookmarks.title')}
-        subtitle={totalCount === 1 ? t('bookmarks.savedCount', { count: totalCount }) : t('bookmarks.savedCountPlural', { count: totalCount })}
+        subtitle={activeTab !== 'all' ? undefined : totalCount === 1 ? t('bookmarks.savedCount', { count: totalCount }) : t('bookmarks.savedCountPlural', { count: totalCount })}
         actions={
           <>
             {activeTab === 'history' && (
@@ -241,40 +281,38 @@ export default function BookmarksPage() {
                 <Trash2 className={`h-[18px] w-[18px] ${clearHistory.isPending ? 'opacity-50' : ''}`} />
               </IslandAction>
             )}
-            <IslandAction label={t('bookmarks.refresh')} onClick={() => refetch()}>
-              <RefreshCw className={`h-[18px] w-[18px] ${isLoading ? 'animate-spin' : ''}`} />
-            </IslandAction>
+            {/* Phones: the four tabs need the room. Tapping the open tab refreshes. */}
+            <span className="hidden sm:contents">
+              <IslandAction label={t('bookmarks.refresh')} onClick={() => refetch()}>
+                <RefreshCw className={`h-[18px] w-[18px] ${isLoading ? 'animate-spin' : ''}`} />
+              </IslandAction>
+            </span>
           </>
         }
         tabs={
           immersive ? (
             <div data-im-library-controls>
-              <PageTabs value={activeTab} onChange={id => changeView(id)}
-                tabs={tabKeys.filter(tab => ['all', 'liked', 'history', 'folders', 'ppv'].includes(tab.value))
-                  .map(tab => ({ id: tab.value, label: t(tab.labelKey) }))} />
-              <select aria-label={t('bookmarks.title')} value={['images', 'videos', 'music', 'text'].includes(activeTab) ? activeTab : 'all'}
-                onChange={event => changeView(event.target.value as BookmarkType)}>
-                {tabKeys.filter(tab => ['all', 'images', 'videos', 'music', 'text'].includes(tab.value))
-                  .map(tab => <option key={tab.value} value={tab.value}>{t(tab.labelKey)}</option>)}
-              </select>
-              {['all', 'images', 'videos', 'music', 'text'].includes(activeTab) &&
-                <select aria-label={t('profile.sortNewest')} value={order} onChange={event => changeView(activeTab, event.target.value)}>
-                  <option value="newest">{t('profile.sortNewest')}</option>
-                  <option value="oldest">{t('profile.sortOldest')}</option>
-                </select>}
+              <PageTabs value={tab} onChange={(id) => changeView(id)}
+                tabs={TABS.map((entry) => ({ id: entry.value, label: t(entry.labelKey) }))} />
+              {tab === 'all' && (
+                <select aria-label={t('bookmarks.typeMenu')} value={kind} onChange={(event) => changeView(event.target.value as SavedKind)}>
+                  {KINDS.map((entry) => <option key={entry.value} value={entry.value}>{t(entry.labelKey)}</option>)}
+                </select>
+              )}
+              {tab === 'all' && kind !== 'ppv' && (
+                <select aria-label={t('bookmarks.orderMenu')} value={order} onChange={(event) => changeView(kind, event.target.value as SavedOrder)}>
+                  {ORDERS.map((entry) => <option key={entry.value} value={entry.value}>{t(entry.labelKey)}</option>)}
+                </select>
+              )}
             </div>
-          ) : <PageTabs
-            value={activeTab}
-            onChange={setActiveTab}
-            followSelection
-            // Desktop: wrap onto a second line instead of scrolling, so no tab
-            // ends up past the island's right edge with no way to reach it.
-            className="lg:flex-wrap lg:overflow-visible"
-            tabs={tabKeys.map((tab) => {
-              const Icon = tab.icon;
-              return { id: tab.value, label: t(tab.labelKey), icon: <Icon className="h-4 w-4" /> };
-            })}
-          />
+          ) : (
+            <PageTabs
+              value={tab}
+              onChange={(next) => (next === tab ? void refetch() : setTab(next))}
+              followSelection
+              tabs={TABS.map((entry) => ({ id: entry.value, label: t(entry.labelKey) }))}
+            />
+          )
         }
       >
         {/* Search */}
@@ -300,6 +338,18 @@ export default function BookmarksPage() {
         onTouchEnd={handleSwipeEnd}
         onTouchCancel={() => { swipeStart.current = null; }}
       >
+      {tab === 'all' && !immersive && (
+        <div className="mb-3 flex flex-wrap items-center gap-2">
+          <LibraryMenu<SavedKind> label={t('bookmarks.typeMenu')} options={KINDS} value={kind} onChange={setKind} />
+          {/* Paid posts come from purchases, which have one order. */}
+          {kind !== 'ppv' && (
+            <LibraryMenu<SavedOrder> label={t('bookmarks.orderMenu')} options={ORDERS} value={order} onChange={setOrder} />
+          )}
+        </div>
+      )}
+      {tab === 'history' && (
+        <p className="mb-3 px-3 text-sm text-zinc-400">{t('bookmarks.historyNote')}</p>
+      )}
       {activeTab === 'folders' ? (
         <div data-page-bento data-kit-section className="bg-zinc-900 p-3 sm:p-4">
           <BookmarkFoldersPanel />

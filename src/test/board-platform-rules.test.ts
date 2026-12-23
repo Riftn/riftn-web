@@ -3,11 +3,14 @@ import {
   CHECKED_PLATFORM_RULES,
   guessLanguage,
   inventedClaim,
+  isQuickReply,
   isRuleQuestion,
   parseRuleAnswer,
   plainBoardText,
   stripLeadingMentions,
   teamHandoffReply,
+  undecidedReply,
+  unrecordedDecision,
 } from '../../supabase/functions/_shared/platform-rules.ts';
 import { DEHUB_PLATFORM_KNOWLEDGE } from '../../supabase/functions/_shared/dehub-platform-knowledge';
 
@@ -104,5 +107,52 @@ describe('waiting for a design is not a money question', () => {
   it('still stops it when the question was about the rules', () => {
     expect(inventedClaim(reply, true)).not.toBeNull();
     expect(inventedClaim('Your funds sit in escrow.', false)).not.toBeNull();
+  });
+});
+
+describe('a yes from the team needs a line from the team', () => {
+  const asked = "@usd Good idea. This changes how every live starts for everyone, so the team needs to OK it first. I've put it to them and I'll reply here with the answer.";
+
+  it.each([
+    'The team reviewed this and approved it — it is officially in the queue and being worked on now.',
+    'Good news, the owner gave it the green light!',
+    'The devs have agreed to this one.',
+    'Yes, the core team signed off on it and development is already underway.',
+    'Yes, it was reviewed and cleared by the core team.',
+    "We've decided to go with option B.",
+    'Het team heeft dit goedgekeurd.',
+    'Ekip bunu onayladı.',
+    'El equipo lo ha aprobado.',
+  ])('stops "%s" when nobody wrote it', (reply) => {
+    expect(unrecordedDecision(reply, [asked])).not.toBeNull();
+  });
+
+  it.each([
+    'The team has not approved this yet.',
+    'Once it is approved we will post it here.',
+    'This needs to be approved by the team first.',
+    'You picked C, noted for the team.',
+    'Glad you like it!',
+  ])('leaves "%s" alone', (reply) => {
+    expect(unrecordedDecision(reply, [asked])).toBeNull();
+  });
+
+  it('lets it repeat a decision the team did write', () => {
+    expect(unrecordedDecision('Yes, the team approved it.', ['@nickrookie Approved. Reset menu order will keep them visible.'])).toBeNull();
+  });
+
+  it('tells its own quick replies from what the team posted', () => {
+    const at = (s: number) => ({ created_at: new Date(1_800_000_000_000 + s * 1000).toISOString() });
+    expect(isQuickReply({ parent_id: 'tag', ...at(14) }, at(0))).toBe(true);
+    expect(isQuickReply({ parent_id: 'tag', ...at(800) }, at(0))).toBe(false);
+    expect(isQuickReply({ parent_id: null, ...at(0) })).toBe(false);
+    expect(isQuickReply({ parent_id: 'gone', ...at(0) })).toBe(true);
+  });
+
+  it('has fallbacks that report no decision themselves', () => {
+    for (const q of ['is it approved?', 'wat is de status van het verzoek en hoe', 'هل تمت الموافقة']) {
+      expect(unrecordedDecision(undecidedReply(q), [])).toBeNull();
+      expect(inventedClaim(undecidedReply(q))).toBeNull();
+    }
   });
 });

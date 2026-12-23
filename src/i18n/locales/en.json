@@ -500,6 +500,61 @@
     "untitled": "Post"
   },
   "debates": {
+    "ideasTitle": "Topic ideas",
+    "ideasMore": "Show others",
+    "ideasHint": "Tap one to fill in the form.",
+    "preview": "How it will look",
+    "you": "You",
+    "openSeat": "Open seat",
+    "howTitle": "How a debate works",
+    "how1": "Pick a topic and two sides",
+    "how1Body": "Argue one side, moderate, or just watch.",
+    "how2": "Someone takes the other side",
+    "how2Body": "Tap their face to challenge them.",
+    "how3": "You both go on a Stage",
+    "how3Body": "Now or at a time you pick. Listeners vote on who won.",
+    "ideas": {
+      "ai": {
+        "title": "Is AI a bigger opportunity or threat?",
+        "a": "Opportunity",
+        "b": "Threat"
+      },
+      "phones": {
+        "title": "Should phones be banned in schools?",
+        "a": "Ban them",
+        "b": "Allow them"
+      },
+      "work": {
+        "title": "Remote work or the office?",
+        "a": "Remote",
+        "b": "Office"
+      },
+      "crypto": {
+        "title": "Is crypto better as money or as an investment?",
+        "a": "Money",
+        "b": "Investment"
+      },
+      "social": {
+        "title": "Has social media made us closer or lonelier?",
+        "a": "Closer",
+        "b": "Lonelier"
+      },
+      "city": {
+        "title": "City life or country life?",
+        "a": "City",
+        "b": "Country"
+      },
+      "books": {
+        "title": "Paper books or e-books?",
+        "a": "Paper",
+        "b": "E-books"
+      },
+      "films": {
+        "title": "Films at the cinema or at home?",
+        "a": "Cinema",
+        "b": "Home"
+      }
+    },
     "title": "Debates",
     "metaTitle": "Debates: find someone to argue the other side | Riftn",
     "metaDescription": "Pick a topic, take a side and challenge someone on the other side to a live debate on a Riftn Stage. Optional moderator, time limit and audience votes.",
@@ -3587,6 +3642,15 @@
     "savedCountPlural": "{{count}} saved posts",
     "refresh": "Refresh bookmarks",
     "searchPlaceholder": "Search bookmarks...",
+    "saved": "Saved",
+    "everything": "Everything",
+    "paid": "Paid",
+    "typeMenu": "Type of post",
+    "orderMenu": "Order",
+    "lastSaved": "Last saved",
+    "newestPosts": "Newest posts",
+    "oldestPosts": "Oldest posts",
+    "historyNote": "Posts you have already seen, newest first. Only you can see this list.",
     "all": "All",
     "liked": "Liked",
     "history": "History",
@@ -6376,6 +6440,26 @@
     "chessOnlineIntro": "Live duels against other players. Wagers in Riftn tokens are coming."
   },
   "stats": {
+    "dev": {
+      "shippedTitle": "Requests shipped",
+      "shippedLast30": "{{n}} in the last 30 days",
+      "shippedChart": "Shipped per day",
+      "justShipped": "Just shipped",
+      "askedBy": "Asked for by {{name}}",
+      "openBuild": "Open Build",
+      "makers": "Top idea makers",
+      "makersHint": "Ideas shipped in the last 30 days",
+      "statusOk": "Everything is running",
+      "statusBad": "Something is not answering",
+      "statusChecking": "Checking",
+      "site": "Website",
+      "api": "API",
+      "mcp": "AI agent connection (MCP)",
+      "working": "Working · {{ms}} ms",
+      "down": "Not answering",
+      "checking": "Checking",
+      "latestRelease": "Latest release"
+    },
     "agents": {
       "title": "MCP agents",
       "open": "Open agents",
@@ -11161,6 +11245,26 @@
     "notEnoughTokensForBounty": "Not enough tokens. Need {{need}} tokens but have {{have}}."
   },
   "events": {
+    "today": "Today",
+    "yesterday": "Yesterday",
+    "tomorrow": "Tomorrow",
+    "remindMe": "Remind me",
+    "nextUp": "Next up",
+    "onNow": "On now",
+    "days": "Days",
+    "hours": "Hours",
+    "minutes": "Min",
+    "seconds": "Sec",
+    "now": "Now",
+    "wentCount": "{{n}} went",
+    "streamBy": "Live by {{name}}",
+    "stageBy": "Stage by {{name}}",
+    "eventBy": "by {{name}}",
+    "watch": "Watch",
+    "listen": "Listen",
+    "reminderOn": "Reminder on",
+    "hostTitle": "Host your own",
+    "hostBody": "A Stage talk, a live, a watch party or a meetup.",
     "coverUploadFailed": "Couldn't upload the picture. Try another one or remove it.",
     "removeCover": "Remove picture",
     "changeCover": "Change picture",

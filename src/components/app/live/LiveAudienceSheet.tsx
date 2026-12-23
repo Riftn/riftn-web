@@ -139,9 +139,15 @@ export function LiveAudienceSheet({ open, onOpenChange, audience, loading }: Pro
           <div className="mx-auto mt-2.5 h-1 w-10 shrink-0 rounded-full bg-white/25" />
           <div className="flex shrink-0 items-center gap-2 pl-[calc(1rem_+_env(safe-area-inset-left,0px))] pr-[calc(0.375rem_+_env(safe-area-inset-right,0px))] [overflow-wrap:anywhere]">
             <DrawerTitle className="min-w-0 flex-1 text-base font-extrabold" data-live-audience-ink>{t('liveAudience.whosHere', "Who's here")}</DrawerTitle>
-            <span className="flex min-w-0 max-w-[50%] items-center gap-1.5 text-[13px] font-semibold" data-live-audience-muted>
-              <Eye className="h-3.5 w-3.5 shrink-0" />
-              <span className="min-w-0">{t('liveAudience.watchingCount', { formatted: compact(audience?.watching ?? 0), defaultValue: '{{formatted}} watching' })}</span>
+            <span
+              role="img"
+              aria-label={t('liveAudience.watchingCount', { formatted: compact(audience?.watching ?? 0), defaultValue: '{{formatted}} watching' })}
+              title={t('liveAudience.watchingCount', { formatted: compact(audience?.watching ?? 0), defaultValue: '{{formatted}} watching' })}
+              className="flex min-w-0 max-w-[50%] items-center gap-1.5 text-[13px] font-semibold"
+              data-live-audience-muted
+            >
+              <Eye className="h-3.5 w-3.5 shrink-0" aria-hidden />
+              <span className="min-w-0">{compact(audience?.watching ?? 0)}</span>
             </span>
             <button
               type="button"

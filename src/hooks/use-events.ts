@@ -43,13 +43,14 @@ export interface EventRsvp {
 }
 
 // Fetch events, optionally filtered by community
-export function useEvents(communityId?: string | null, filter?: 'upcoming' | 'past' | 'my', enabled = true) {
+export function useEvents(communityId?: string | null, filter?: 'upcoming' | 'past' | 'my', enabled = true, refetchInterval: number | false = false) {
   const { walletAddress } = useAuth();
 
 
   return useQuery({
     queryKey: ['events', communityId ?? 'global', filter ?? 'all', walletAddress],
     enabled,
+    refetchInterval,
     queryFn: async () => {
       const now = new Date().toISOString();
       let query = supabase
