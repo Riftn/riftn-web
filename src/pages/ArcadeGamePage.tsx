@@ -416,6 +416,9 @@ export default function ArcadeGamePage() {
           operatingSystem: 'Any',
           playMode: game.online ? 'MultiPlayer' : 'SinglePlayer',
           offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+          ...(game.creator !== 'riftn' && game.credit.author
+            ? { creator: { '@type': 'Person', name: game.credit.author } }
+            : {}),
         }}
       />
 

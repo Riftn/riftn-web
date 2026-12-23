@@ -1319,7 +1319,7 @@ ${primaryNavHtml(`/${key}`)}
  *  result — that needs a SoftwareApplication co-type plus a rating or review,
  *  which a free browser game with no reviews cannot honestly supply — so it
  *  is never reported as an invalid item. Never co-type it. */
-function arcadeGameLd(art) {
+function arcadeGameLd(art, creator) {
   return {
     jsonLdType: 'VideoGame',
     jsonLdExtra: {
@@ -1329,6 +1329,7 @@ function arcadeGameLd(art) {
       operatingSystem: 'Any',
       playMode: 'SinglePlayer',
       offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+      ...(creator ? { creator: { '@type': 'Person', name: creator } } : {}),
     },
   };
 }
@@ -1498,7 +1499,7 @@ const MARKETING_PAGES = {
 <li><a href="${APP_URL}/arcade/faultline">Faultline</a>, a falling-crystal puzzle with a custom grid.</li>
 <li><a href="${APP_URL}/arcade/tide-crown">Tide Crown</a>, an island kingdom strategy game for one to four players, by @arnoud.</li>
 <li><a href="${APP_URL}/arcade/gods-eye">God's Eye</a>, a live spatial-intelligence globe where you can find the Riftn community across a 3D Earth.</li>
-<li><a href="${APP_URL}/arcade/kings-gambit">King's Gambit</a>, cinematic 3D chess with three rigged civilisations, four battlegrounds and three engine strengths.</li>
+<li><a href="${APP_URL}/arcade/kings-gambit">Crownfall</a>, 3D chess beneath an eclipse, based on King's Gambit by Alex Nguyen.</li>
 <li><a href="${APP_URL}/arcade/claude-of-duty">Riftoff</a>, a first-person shooter that generates every mesh, texture and sound on your machine as it loads.</li>
 <li><a href="${APP_URL}/arcade/jungle-trail">Jungle Trail</a>, a walk through a procedurally generated rainforest, with no score and no timer.</li>
 <li><a href="${APP_URL}/arcade/street-slayer">Street Slayer</a>, a side-scrolling beat 'em up down a neon-lit street, built for Riftn rather than found.</li>
@@ -1542,13 +1543,15 @@ const MARKETING_PAGES = {
 <p><a href="${APP_URL}/arcade/gods-eye">Open the globe</a> or <a href="${APP_URL}/arcade">see the whole arcade</a>.</p>`,
   },
   'arcade/kings-gambit': {
-    title: "King's Gambit | Riftn Arcade",
-    description: "Play King's Gambit on Riftn, cinematic 3D chess where three rigged civilisations march, strike and fall across a marble board. Free, in your browser, no install.",
-    heading: "King's Gambit: Cinematic 3D Chess",
-    ...arcadeGameLd('/arcade/kings-gambit.webp'),
-    bodyHtml: `<p>Chess with an army behind every piece. Three rigged civilisations, the Ivory Kingdom, the Sun Empire and the Grande Armée, march, strike and fall across a marble board in four battlegrounds.</p>
+    title: 'Crownfall | Riftn Arcade',
+    description: "Play Crownfall, 3D chess online, against the computer or with a friend. Based on King's Gambit by Alex Nguyen. Free, in your browser, no install.",
+    heading: 'Crownfall: 3D Chess Beneath An Eclipse',
+    ...arcadeGameLd('/arcade/kings-gambit.webp', 'Alex Nguyen'),
+    bodyHtml: `<p>Challenge a player online, face the computer at three strengths, or share the board with a friend.</p>
+<p>Based on the open-source <a href="https://github.com/alexngdev99/rork-medieval-3d-chess" rel="nofollow">King's Gambit</a> by Alex Nguyen (MIT). The original game is in the menu too.</p>
+<p>Chess with an army behind every piece. Three rigged civilisations, the Ivory Kingdom, the Sun Empire and the Grande Armée, march, strike and fall across a marble board in four battlegrounds.</p>
 <p>Full rules including castling, en passant and promotion; three engine strengths; a two-player hotseat; and an AI vs AI mode you can just sit and watch.</p>
-<p><a href="${APP_URL}/arcade/kings-gambit">Play King's Gambit</a> or <a href="${APP_URL}/arcade">see the whole arcade</a>.</p>`,
+<p><a href="${APP_URL}/arcade/kings-gambit">Play Crownfall</a> or <a href="${APP_URL}/arcade">see the whole arcade</a>.</p>`,
   },
   'arcade/claude-of-duty': {
     title: 'Riftoff | Riftn Arcade',

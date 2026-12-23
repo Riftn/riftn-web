@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { formatArticlePostDate, parsePostTimestamp } from '@/i18n/post-timestamp';
 import { toast } from 'sonner';
@@ -40,14 +39,13 @@ interface ArticleReaderProps {
 
 /**
  * An article on its own page: the cover with the title on it, reading time,
- * contents, the body set for reading, a reading-progress line along the top
- * and one glass pill for contents, text size, comments, tips and sharing.
+ * contents, the body set for reading and one glass pill for contents, text
+ * size, comments, tips and sharing.
  */
 export function ArticleReader({ title, body, coverUrl, createdAt, children, shareUrl, onComment, onTip }: ArticleReaderProps) {
   const { t, i18n } = useTranslation();
   const rootRef = useRef<HTMLElement>(null);
   const tocRef = useRef<HTMLDetailsElement>(null);
-  const barRef = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState<TextSize>(readSize);
   const [activeId, setActiveId] = useState<string | null>(null);
   const headings = useMemo(() => articleHeadings(body).filter(h => h.level <= 2), [body]);
@@ -56,17 +54,11 @@ export function ArticleReader({ title, body, coverUrl, createdAt, children, shar
   const dateLabel = date ? formatArticlePostDate(date, i18n.language) : null;
   const minutesLabel = t('articles.minRead', { count: minutes, defaultValue: '{{count}} min read' });
 
-  // Progress line and the current section, from one passive scroll listener.
+  // The current section, from one passive scroll listener.
   useEffect(() => {
     let frame = 0;
     const update = () => {
       frame = 0;
-      const el = rootRef.current;
-      if (!el) return;
-      const rect = el.getBoundingClientRect();
-      const total = rect.height - window.innerHeight * 0.6;
-      const done = total > 0 ? Math.min(1, Math.max(0, -rect.top / total)) : 1;
-      if (barRef.current) barRef.current.style.transform = `scaleX(${done})`;
       let current: string | null = null;
       for (const h of headings) {
         const node = document.getElementById(h.id);
@@ -126,8 +118,6 @@ export function ArticleReader({ title, body, coverUrl, createdAt, children, shar
 
   return (
     <article ref={rootRef} data-article data-size={size} className="relative">
-      {createPortal(<div data-article aria-hidden><div ref={barRef} className="article-progress" style={{ transform: 'scaleX(0)' }} /></div>, document.body)}
-
       {coverUrl ? (
         <div className="article-cover aspect-[4/3] sm:aspect-[1.91/1]">
           <img src={coverUrl} alt="" decoding="async" fetchPriority="high" />
