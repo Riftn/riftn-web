@@ -1,8 +1,9 @@
 import { existsSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { desks } from './floor';
-import { lines, talks } from './lines';
-import { draw } from './useTeam';
+import { lines, news, talks } from './lines';
+import type { Work } from './live';
+import { draw, facts, nextNews } from './useTeam';
 
 const recorded = (file: string) => existsSync('public/sounds/hq/voices/' + file + '.mp3');
 
@@ -19,7 +20,22 @@ describe('the HQ team talking', () => {
       ...lines.flatMap((moments, who) => Object.entries(moments).flatMap(([moment, said]) =>
         said.map((_, i) => desks[who].name.toLowerCase() + '/' + moment + '-' + i))),
       ...talks.flatMap((talk, i) => talk.map((_, turn) => 'talk-' + i + '-' + turn)),
+      ...news.flatMap(({ said }, i) => said.map((_, turn) => 'news-' + i + '-' + turn)),
     ].filter(file => !recorded(file));
     expect(missing).toEqual([]);
+  });
+
+  it('only shares news that is true of something on the board', () => {
+    const at = '2026-12-23T22:00:00Z', work = (id: string, over: Partial<Work>): Work => ({ id, app: 'web', title: id, stage: 'review', startedAt: at, at, ...over });
+    const known = facts([work('open', {}), work('live', { stage: 'released' }), work('phones', { app: 'mobile', stage: 'merged' }), work('secret', { title: null })], [['wish'], [], []]);
+    const told = new Map<string, number>(), heard = Array.from({ length: 80 }, () => nextNews(known, told)!);
+    expect(new Set(heard.map(({ title }) => title))).toEqual(new Set(['open', 'live', 'phones', 'wish']));
+    for (const { pick, title } of heard) {
+      const { about, far } = news[pick];
+      if (title === 'open' && about !== 'newest') expect([about, far]).toEqual(['web', 'open']);
+      if (title === 'live' && about !== 'newest') expect([about, far]).toEqual(['web', 'released']);
+      if (title === 'phones' && about !== 'newest') expect([about, far]).toEqual(['mobile', 'merged']);
+    }
+    expect(nextNews(facts([], [[], [], []]), told)).toBeUndefined();
   });
 });

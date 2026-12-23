@@ -4,7 +4,7 @@ import { signIn } from './useTogether';
 /** What one of the team answered. Without `text` there was no answer; `spent` means their voice is resting for today. */
 export type Reply = { text?: string; audio?: ArrayBuffer | null; spent?: boolean };
 
-const bytes = (base64: string) => Uint8Array.from(atob(base64), letter => letter.charCodeAt(0)).buffer;
+export const bytes = (base64: string) => Uint8Array.from(atob(base64), letter => letter.charCodeAt(0)).buffer;
 
 /** Puts a question to whoever sits at `desk`. */
 export async function askTeam(desk: number, question: string, aloud: boolean, embedded: boolean): Promise<Reply> {

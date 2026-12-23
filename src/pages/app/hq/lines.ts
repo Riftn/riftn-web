@@ -326,4 +326,65 @@ export const talks: [who: number, words: string][][] = [
     [4, 'Kai. Your cables have formed a nest.'],
     [2, 'Copy that, Atlas. Tidying my cables. Probably.'],
   ],
+  [
+    [2, 'Mira, can you pass me a cable?'],
+    [1, 'Which one, Kai? There are so many.'],
+    [2, 'The friendly one.'],
+  ],
+  [
+    [3, 'Echo, are you dancing or typing?'],
+    [0, 'Both! At the same time! Look!'],
+  ],
+  [
+    [1, 'Atlas, is the coffee machine one of us?'],
+    [4, 'We do not talk about him, Mira.'],
+  ],
+  [
+    [0, 'Kai, trade desks with me!'],
+    [2, 'Your desk is sticky, Echo.'],
+  ],
+  [
+    [4, 'Juno. Less singing near the servers.'],
+    [3, 'They love it, Atlas. Look at them blinking!'],
+  ],
+  [
+    [1, 'Kai, did you just restart yourself?'],
+    [2, 'Only a little. I feel great.'],
+  ],
+];
+
+/** What a piece of news is about, and how far it is. */
+export type About = 'web' | 'mobile' | 'tv' | 'asked' | 'queued' | 'shipped' | 'newest';
+export type Far = 'open' | 'merged' | 'released' | 'done';
+
+/** Catching each other up on real work: the first line points at it, and its name shows underneath. Recorded as news-<place in the list>-<turn>.mp3. */
+export const news: { about: About; far?: Far; said: [who: number, words: string][] }[] = [
+  { about: 'web', far: 'open', said: [[1, 'Kai, look what I have open right now.'], [2, 'On the big screen too? Show off.']] },
+  { about: 'web', far: 'open', said: [[1, 'Atlas, this one is on my desk.'], [4, 'I see it. I see everything, Mira.']] },
+  { about: 'web', far: 'open', said: [[1, 'I am on this one now, Echo.'], [0, 'Ooh! Can I watch? I will be so quiet!']] },
+  { about: 'web', far: 'open', said: [[4, 'Mira, how is this one going?'], [1, 'Nicely. Nobody has unplugged me yet.']] },
+  { about: 'web', far: 'merged', said: [[1, 'This one is finished. It is waiting to go out.'], [3, 'Then somebody open the curtain, darling!']] },
+  { about: 'web', far: 'merged', said: [[1, 'Kai, mine is packed. It just needs to leave.'], [2, 'Careful with the door. It pinches.']] },
+  { about: 'web', far: 'released', said: [[1, 'This one is out there now. Real people can use it.'], [0, 'Real people! I love those!']] },
+  { about: 'web', far: 'released', said: [[1, 'Atlas, the website has this one now.'], [4, 'Good. It looks well on the wall.']] },
+  { about: 'web', far: 'released', said: [[1, 'Juno, did you see this one go live?'], [3, 'See it? I gave it a standing ovation!']] },
+  { about: 'mobile', far: 'open', said: [[2, 'Mira, this is what I am building for phones.'], [1, 'It is very small, Kai. I like it.']] },
+  { about: 'mobile', far: 'open', said: [[2, 'I have this one on the bench right now.'], [4, 'Keep your cables away from it, Kai.']] },
+  { about: 'mobile', far: 'open', said: [[2, 'Echo, guess what I am working on.'], [0, 'Is it snacks? Please say snacks!']] },
+  { about: 'mobile', far: 'open', said: [[4, 'Kai, tell me about this one.'], [2, 'It lives on a phone. It is happy there.']] },
+  { about: 'mobile', far: 'merged', said: [[2, 'Atlas, I finished this one.'], [4, 'Well done. You may blink now.']] },
+  { about: 'mobile', far: 'merged', said: [[2, 'Juno, this one is done. Want to see?'], [3, 'Put it on a proper screen and I will look!']] },
+  { about: 'mobile', far: 'merged', said: [[2, 'Mira, I finished this one. What about you?'], [1, 'I am always finished, Kai. Then I start again.']] },
+  { about: 'tv', far: 'open', said: [[3, 'Atlas! Behold what I am making for the big screen!'], [4, 'I am beholding, Juno.']] },
+  { about: 'tv', far: 'open', said: [[3, 'Mira, come and look at this one!'], [1, 'I can see it from here. Everyone can.']] },
+  { about: 'tv', far: 'done', said: [[3, 'This one is finished! Bravo, me!'], [0, 'Bravo! Bravo! What did you do?']] },
+  { about: 'tv', far: 'done', said: [[3, 'Kai, this one is done. Try fitting that in your pocket!'], [2, 'Challenge accepted. I have big pockets.']] },
+  { about: 'asked', said: [[0, 'Somebody asked for this! Somebody asked!'], [1, 'Breathe, Echo. We will read it.']] },
+  { about: 'asked', said: [[0, 'Kai! Kai! There is an idea on my desk!'], [2, 'Slide it over. Gently this time.']] },
+  { about: 'asked', said: [[0, 'Atlas, what do you think of this idea?'], [4, 'I think you should stop bouncing, Echo.']] },
+  { about: 'queued', said: [[0, 'This one is on the list, everybody!'], [3, 'Then the list has excellent taste!']] },
+  { about: 'queued', said: [[0, 'Mira, remember this one? It is in the queue!'], [1, 'I remember everything, Echo.']] },
+  { about: 'shipped', said: [[0, 'Someone asked for this, and now it is real!'], [2, 'That never gets old.']] },
+  { about: 'shipped', said: [[0, 'Ooh, this one shipped! Can I ring the bell?'], [4, 'We do not have a bell, Echo.']] },
+  { about: 'newest', said: [[4, 'Team. This is the newest thing on my wall.'], [3, 'And what a wall it is, Atlas!']] },
 ];

@@ -368,7 +368,7 @@ export function enter(host: HTMLElement, {proximity,inspect,...report}: Report) 
     /** Something went live: a banner in the air, and everyone dances. */
     announce(text:string){banner.say(text);cheer();others.dance(14);},
     /** One of the team says something. */
-    words(who:number,text:string,seconds:number){others.words(who,people[who].root.position,text,seconds);hello[who]=Math.min(1.5,seconds);},
+    words(who:number,text:string,seconds:number,about?:string){others.words(who,people[who].root.position,text,seconds,about);hello[who]=Math.min(1.5,seconds);},
     /** The other people in here. */
     others,
     party(id:string,kind:string){const spot=others.emote(id,kind);if(spot && kind==='dance')paper.throwAt(at(spot.x,1.9,spot.z),60,2.4);},

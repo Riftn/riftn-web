@@ -1,6 +1,7 @@
 import * as T from 'three';
 import { buildAvatarUrl } from '@/lib/media-url';
 import { airy, at, ease, lit, surface, wrap } from './kit';
+import { lifts } from './bubbles';
 
 /** Where someone stands: across, along, which way they face, and whether they are on the move. */
 export type Spot = [x: number, z: number, heading: number, moving: number, walking: number];
@@ -59,24 +60,32 @@ function glowing() {
   return map;
 }
 
+const LARGE = '600 44px Manrope,system-ui', SMALL = '600 34px Manrope,system-ui';
+
 /** A flat label that always faces you. */
 function label(width: number, height: number) {
   const { ctx, map } = surface(width, height);
   const sprite = new T.Sprite(new T.SpriteMaterial({ map, transparent: true, depthTest: false, depthWrite: false, toneMapped: false }));
   sprite.center.set(0.5, 0);
-  return { ctx, map, sprite, ratio: height / width };
+  // `wide` and `tall` say how much of it is filled in, `since` who spoke first, and `lift` how far it has moved up to make room.
+  return { ctx, map, sprite, ratio: height / width, wide: 1, tall: 1, since: 0, lift: undefined as number | undefined };
 }
 
-/** Puts words into a speech bubble. */
-function write(bubble: ReturnType<typeof label>, text: string) {
+/** Puts words into a speech bubble, with the work they are about underneath. */
+function write(bubble: ReturnType<typeof label>, text: string, about = '') {
   const { ctx: g, map, sprite } = bubble;
   g.clearRect(0, 0, 720, 260);
-  g.font = '600 44px Manrope,system-ui'; g.textAlign = 'center'; g.textBaseline = 'middle';
-  const lines = wrap(g, text, 620, 4), tall = lines.length * 54 + 34, wide = Math.max(...lines.map(line => g.measureText(line).width)) + 64, top = 246 - tall;
+  g.font = LARGE; g.textAlign = 'center'; g.textBaseline = 'middle';
+  const lines = wrap(g, text, 620, about ? 2 : 4), widths = lines.map(line => g.measureText(line).width);
+  g.font = SMALL;
+  const notes = about ? wrap(g, about, 620, 2) : [], under = notes.length ? notes.length * 42 + 8 : 0;
+  const tall = lines.length * 54 + 34 + under, wide = Math.max(...widths, ...notes.map(line => g.measureText(line).width)) + 64, top = 246 - tall;
   g.fillStyle = '#f4f9ff'; g.beginPath(); g.roundRect(360 - wide / 2, top, wide, tall, 30); g.fill();
   g.beginPath(); g.moveTo(344, 244); g.lineTo(376, 244); g.lineTo(360, 260); g.fill();
-  g.fillStyle = '#0a1530'; lines.forEach((line, i) => g.fillText(line, 360, top + 46 + i * 54));
+  g.fillStyle = '#3558b8'; notes.forEach((line, i) => g.fillText(line, 360, top + 48 + lines.length * 54 + i * 42));
+  g.font = LARGE; g.fillStyle = '#0a1530'; lines.forEach((line, i) => g.fillText(line, 360, top + 46 + i * 54));
   map.needsUpdate = true; sprite.visible = true;
+  Object.assign(bubble, { wide: wide / 720, tall: (tall + 14) / 260, since: performance.now(), lift: undefined });
 }
 
 /** The other people in HQ: their picture floating where they stand, with their name over it and what they say. */
@@ -86,7 +95,7 @@ export function visitors(scene: T.Scene) {
   const signs = new T.Scene();
   const here = new Map<string, ReturnType<typeof arrive>>();
   /** The team's own speech, one bubble each. */
-  const team = new Map<number, { bubble: ReturnType<typeof label>; spot: T.Vector3; spoke: number }>();
+  const team = new Map<number, { bubble: ReturnType<typeof label>; spot: T.Vector3; spoke: number }>(), point = new T.Vector3();
 
   function arrive({ id, name, avatar, pose }: Visitor) {
     // Everyone gets a colour of their own, the same one on every screen.
@@ -108,7 +117,7 @@ export function visitors(scene: T.Scene) {
     g.fillStyle = '#071226d9'; g.beginPath(); g.roundRect(256 - room / 2, 8, room, 78, 39); g.fill();
     g.strokeStyle = glow; g.lineWidth = 3; g.stroke();
     g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, 256, 49);
-    tag.map.needsUpdate = true; bubble.sprite.visible = false;
+    tag.wide = room / 512; tag.map.needsUpdate = true; bubble.sprite.visible = false;
     scene.add(root); signs.add(tag.sprite, bubble.sprite);
     return { root, body, hand, tag, bubble, goal: pose, clock: seed % 50, spoke: 0, dance: 0, wave: 0, lean: 0, grown: 0 };
   }
@@ -126,6 +135,30 @@ export function visitors(scene: T.Scene) {
     for (const { sprite, map } of [tag, bubble]) { sprite.removeFromParent(); map.dispose(); sprite.material.dispose(); }
   }
 
+  /** Keeps bubbles on screen, and moves them up until every one of them can be read. */
+  function makeRoom(dt: number, camera: T.PerspectiveCamera) {
+    const talking = [...here.values(), ...team.values()].map(({ bubble }) => bubble).filter(({ sprite }) => sprite.visible).sort((a, b) => a.since - b.since);
+    if (!talking.length) return;
+    const [across, , , , , upward] = camera.projectionMatrix.elements;
+    const seen = ({ sprite, wide, tall }: ReturnType<typeof label>) => {
+      point.copy(sprite.position).applyMatrix4(camera.matrixWorldInverse);
+      const away = Math.max(0.1, -point.z);
+      return { ahead: point.z < 0, x: point.x * across / away, y: point.y * upward / away, width: sprite.scale.x * wide * across / away, height: sprite.scale.y * tall * upward / away, away };
+    };
+    const names = [...here.values()].filter(({ tag }) => tag.sprite.visible).map(({ tag }) => seen(tag)).filter(({ ahead }) => ahead);
+    const bubbles = talking.map(bubble => {
+      const box = seen(bubble), edge = 0.98 - box.width / 2, side = Math.max(-edge, Math.min(edge, box.x)) - box.x;
+      // Someone just off to the side still gets their whole bubble on screen.
+      if (box.ahead && edge > 0 && side) { box.x += side; bubble.sprite.position.addScaledVector(point.setFromMatrixColumn(camera.matrixWorld, 0), side * box.away / across); }
+      return { bubble, box };
+    }).filter(({ box }) => box.ahead);
+    lifts(names, bubbles.map(({ box }) => box), bubbles.map(({ bubble }) => bubble.lift), ease(5, dt)).forEach((lift, i) => {
+      const { bubble, box } = bubbles[i];
+      bubble.lift = lift;
+      bubble.sprite.position.addScaledVector(point.setFromMatrixColumn(camera.matrixWorld, 1), lift * box.away / upward);
+    });
+  }
+
   return {
     /** Names and speech, drawn on top of the finished picture so they stay easy to read. */
     signs,
@@ -141,10 +174,10 @@ export function visitors(scene: T.Scene) {
       write(visitor.bubble, text); visitor.spoke = 7;
     },
     /** One of the team says something, from wherever they are now. */
-    words(who: number, spot: T.Vector3, text: string, seconds: number) {
+    words(who: number, spot: T.Vector3, text: string, seconds: number, about?: string) {
       let voice = team.get(who);
       if (!voice) { voice = { bubble: label(720, 260), spot, spoke: 0 }; signs.add(voice.bubble.sprite); team.set(who, voice); }
-      write(voice.bubble, text); voice.spoke = seconds;
+      write(voice.bubble, text, about); voice.spoke = seconds;
     },
     emote(id: string, kind: string) {
       const visitor = here.get(id);
@@ -181,6 +214,7 @@ export function visitors(scene: T.Scene) {
         bubble.sprite.visible = root.visible && shown > 0; bubble.sprite.material.opacity = shown;
         bubble.sprite.position.set(spot.x, tag.sprite.position.y + 0.02 + size * tag.ratio, spot.z); bubble.sprite.scale.set(size * 1.7, size * 1.7 * bubble.ratio, 1);
       }
+      camera.updateMatrixWorld();
       for (const voice of team.values()) {
         const { bubble: { sprite, ratio }, spot } = voice, size = Math.max(0.8, Math.hypot(you.x - spot.x, you.z - spot.z) * (camera.aspect < 1 ? 0.31 : 0.36));
         voice.spoke = Math.max(0, voice.spoke - dt);
@@ -188,6 +222,7 @@ export function visitors(scene: T.Scene) {
         sprite.visible = shown > 0; sprite.material.opacity = shown;
         sprite.position.set(spot.x, 1.9, spot.z); sprite.scale.set(size, size * ratio, 1);
       }
+      makeRoom(dt, camera);
     },
     dispose() {
       for (const { bubble: { sprite, map } } of team.values()) { sprite.removeFromParent(); map.dispose(); sprite.material.dispose(); }

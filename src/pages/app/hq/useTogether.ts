@@ -38,10 +38,16 @@ export function signIn(embedded: boolean, signal: AbortSignal): Promise<string> 
   });
 }
 
+/** Something one of the team says, made just now, with its recording when there is one. */
+export type Turn = { who: number; text: string; audio?: string | null };
+
 /** Shares HQ with everyone else who has it open: where they stand, what they say, and their voices. */
-export function useTogether({ game, on, embedded, account }: {
+export function useTogether({ game, on, embedded, account, onTalk }: {
   game: RefObject<ReturnType<typeof enter> | null>; on: boolean; embedded: boolean; account: string;
+  /** The team has fresh news for everyone in HQ. */
+  onTalk: (turns: Turn[]) => void;
 }) {
+  const talk = useRef(onTalk); talk.current = onTalk;
   const [state, setState] = useState<'joining' | 'in' | 'moved'>('joining');
   const [guest, setGuest] = useState(true);
   const [me, setMe] = useState('');
@@ -93,6 +99,7 @@ export function useTogether({ game, on, embedded, account }: {
           return [...rest, { id: (old[old.length - 1]?.id ?? 0) + 0.001, from: id, name, text: '', wave: true }].slice(-KEEP);
         });
       });
+      socket.on('talk', ({ turns }: { turns: Turn[] }) => talk.current(turns));
       socket.on('past', hear);
       socket.on('chat', (said: Said) => { hear([said]); if (said.from !== mine) game.current?.others.say(said.from, said.text); });
       // The same account opened HQ somewhere else, and the newest one stays.

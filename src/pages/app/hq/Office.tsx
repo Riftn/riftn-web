@@ -14,12 +14,13 @@ import { useDeskSpeech } from './useDeskSpeech';
 import { useAuth } from '@/contexts/AuthContext';
 import { useKidsModeLock } from '@/hooks/use-kids-mode';
 import { HqChat } from './HqChat';
-import { useTogether } from './useTogether';
+import { useTogether, type Turn } from './useTogether';
 import { useSound } from './sound';
-import { useTeam } from './useTeam';
+import { facts, useTeam } from './useTeam';
 import { askTeam } from './reply';
 import Volume from '@/components/ui/cut-icons/volume';
 import VolumeX from '@/components/ui/cut-icons/mute';
+import Messages from '@/components/ui/cut-icons/messages';
 import './office.css';
 
 type Row = { id: string; title: string; description: string; is_private?: boolean | null };
@@ -85,9 +86,12 @@ export default function Office({lists,errors,close,draft,open,embedded}: Props) 
   useEffect(()=>game.current?.pause(desk>=0||failed,desk),[desk,failed]);
   const {walletAddress,isAuthenticated,openLoginModal}=useAuth(), kids=useKidsModeLock();
   const alone=failed||kids;
-  const together=useTogether({game,on:!alone,embedded,account:isAuthenticated?walletAddress??'':''});
+  const said=useRef<(turns:Turn[])=>void>(()=>undefined);
+  const together=useTogether({game,on:!alone,embedded,account:isAuthenticated?walletAddress??'':'',onTalk:turns=>said.current(turns)});
   const sound=useSound(), busyDesks=useRef<boolean[]>([]);
-  const team=useTeam({game,sound,near:section<0?near:-1,desk,busy:busyDesks.current});
+  const team=useTeam({game,sound,near:section<0?near:-1,desk,busy:busyDesks.current,
+    known:facts(live.data?.items??[],lists.map(list=>(list??[]).filter(row=>!row.is_private && row.title).slice(0,8).map(row=>row.title)))});
+  said.current=team.hear;
   const cheering=(channels:string[])=>{void sound.play('/sounds/hq/high-voltage.mp3');void team.cheer(channels);};
   const celebrate=()=>{game.current?.cheer();together.emote('dance');cheering([]);};
   const party=useRef(celebrate);party.current=celebrate;
@@ -255,6 +259,7 @@ export default function Office({lists,errors,close,draft,open,embedded}: Props) 
     <p className="sr-only" role="status">{news}</p>
     <header><strong><i aria-hidden="true"/>Riftn HQ</strong><div><button className="hq-sound" data-off={!sound.on || undefined} aria-label={sound.on?t('hq.soundOff','Turn sound off'):t('hq.soundOn','Turn sound on')} onClick={sound.toggle}>
       {sound.on?<Volume aria-hidden="true"/>:<VolumeX aria-hidden="true"/>}</button>
+      <button className="hq-sound hq-chatter" data-off={!team.chatty || undefined} aria-label={team.chatty?t('hq.chatterOff','Stop the team chatting'):t('hq.chatterOn','Let the team chat')} onClick={team.toggle}><Messages aria-hidden="true"/></button>
       <button onClick={close}>{t('hq.leave','Exit HQ')} ×</button></div></header>
     {desk<0 && <>
       <nav aria-label={t('hq.travel','Visit a desk')}>{desks.map((d,i)=>
