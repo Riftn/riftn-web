@@ -32,7 +32,7 @@ import { BLOCKED_POST_IDS } from '@/constants/post.constants';
 import { useAuth } from '@/contexts/AuthContext';
 import { hlsUrlFor, liveProviderOf, liveThumbnailFor, noteLatencyMode } from '@/lib/live-ingest';
 import { toStoryboard } from '@/lib/storyboard';
-import { storedVideoAspect, storedVideoSizeShown } from '@/lib/video-aspect';
+import { storedPostAspect, storedReplayAspect, storedVideoAspect } from '@/lib/video-aspect';
 import { translateCopy as _translateCopy } from '@/i18n/copy';
 import { postVideoSet } from '@/features/post/lib/video-set';
 
@@ -204,8 +204,7 @@ export function mapNFTToVideoItem(nft: DeHubNFT, index: number): VideoItem {
     videoSet: postVideoSet(nft),
     transcodingStatus: nft.transcodingStatus,
     storyboard: toStoryboard(nft.storyboard),
-    storedAspect: storedVideoAspect(nft.videoInfo),
-    storedAspectShown: storedVideoSizeShown(nft.videoInfo),
+    ...storedPostAspect(nft),
     audioUrl,
     audioDuration: isAudioPost ? (typeof duration === 'number' ? duration : 0) : undefined,
     isAudio: isAudioPost,
@@ -433,6 +432,9 @@ export function mapNFTToLiveStream(nft: DeHubNFT, index: number): LiveStream {
     thumbnail,
     tags: nft.tags || [],
     isLive: isStreamLive(nft.stream, nft.is_live ?? false),
+    frameAspect: storedVideoAspect(nft.stream?.frameSize),
+    replayAspect: storedReplayAspect(nft.stream),
+    capture: getMediaUrl(nft.stream?.thumbnail),
     creatorId,
     creatorUsername,
     creatorBadgeBalance: nft.minterUser?.hideBadgeAndBalance ? 0 : nft.minterUser?.badgeBalance,
@@ -718,6 +720,9 @@ export function mapApiLiveStreamToLocal(stream: ApiLiveStream, index: number): L
     thumbnail,
     tags: [],
     isLive: isStreamLive(stream),
+    frameAspect: storedVideoAspect((stream as any).frameSize),
+    replayAspect: storedReplayAspect(stream),
+    capture: rawThumbnail ? thumbnail : undefined,
     liveStatus: stream.status,
     streamId: id,
     externalHls: (stream as any).provider === 'external' ? (stream as any).streamUrl : undefined,

@@ -203,7 +203,7 @@ import { StitchAttribution } from './StitchAttribution';
 import { useBlockAuthor } from '@/hooks/use-block-author';
 import { useMuteAuthor } from '@/hooks/use-mute-author';
 import { useBlankPoster, BLANK_PROBE_WIDTH } from '@/hooks/use-blank-poster';
-import { useMediaAspect, getMeasuredMediaAspect, rememberPosterAspect, rememberVideoAspect, isWideVideoPost, fitReplayPoster, DEFAULT_ASPECT, THIN_MIN_RATIO } from '@/hooks/use-media-aspect';
+import { useMediaAspect, getMeasuredMediaAspect, knownLiveAspect, rememberPosterAspect, rememberVideoAspect, isWideVideoPost, fitReplayPoster, DEFAULT_ASPECT, THIN_MIN_RATIO } from '@/hooks/use-media-aspect';
 import { isFeedScrolling } from '@/lib/feed-scroll-activity';
 import { fitPortraitStream, useFeedFrameAspect } from '@/hooks/use-feed-frame-aspect';
 import { FEED_VIDEO_MIN_ASPECT, useFeedVideoShape } from '@/lib/feed-video-shape';
@@ -1841,6 +1841,11 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, inlineP
     }
   }, [setIntrinsicAspect]);
 
+  // On air: what a player last saw, unless the ingest has a newer frame.
+  const storedAspect = video.isLivePost && video.isLiveNow
+    ? knownLiveAspect({ streamId: video.liveStreamId, frameAspect: video.storedAspect, capture: thumbnail })
+    : video.storedAspect;
+  const storedAspectShown = video.storedAspectShown || (!!video.isLiveNow && !!storedAspect);
   /**
    * Real shape of the media, so a portrait clip shows portrait instead of being
    * cropped into a 16:9 slot. Falls back to the poster's ratio until the element
@@ -1854,10 +1859,10 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, inlineP
     intrinsicAspect,
     isImmersive || video.isLivePost ? THIN_MIN_RATIO : undefined,
     video.id,
-    video.storedAspect,
-    video.storedAspectShown,
+    storedAspect,
+    storedAspectShown,
   );
-  const resolvedVideoAspect = intrinsicAspect ?? (video.storedAspectShown ? video.storedAspect : null) ?? getMeasuredMediaAspect(thumbnail) ?? video.storedAspect ?? null;
+  const resolvedVideoAspect = intrinsicAspect ?? (storedAspectShown ? storedAspect : null) ?? getMeasuredMediaAspect(thumbnail) ?? storedAspect ?? null;
   // A new upload can be missing both poster and video dimensions. Reserve
   // a phone preview before playback and fit late footage inside it. A
   // portrait correction after a swipe can otherwise move the next row by
@@ -1932,7 +1937,7 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, inlineP
   // The row and its panel stay mounted while the player is full screen: the
   // panel keeps a half-written comment and the page keeps its height, so
   // leaving full screen lands on the same spot instead of a rebuilt card.
-  const widePost = !!onPostPlayback && isWideVideoPost(video.id, video.storedAspect, intrinsicAspect);
+  const widePost = !!onPostPlayback && isWideVideoPost(video.id, storedAspect, intrinsicAspect);
   const wideRails = wideRailsRow && !isFullscreen;
   const wideCentered = wideAmbient || wideRails;
   const wideMaxHeight = desktopFeedHug ? DESKTOP_FEED_MAX_HEIGHT : IMMERSIVE_MAX_MEDIA_HEIGHT;
@@ -1965,7 +1970,7 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, inlineP
   }, [postSlot]);
   const fitsPost = (ratio: number | null | undefined) =>
     postPage && !wholeInlineVideo && !isFullscreen && slotAspect > 0 && ratio != null && Math.abs(ratio / slotAspect - 1) < 0.02;
-  const fillVideo = fitsPost(intrinsicAspect ?? video.storedAspect);
+  const fillVideo = fitsPost(intrinsicAspect ?? storedAspect);
   const fillPoster = fitsPost(posterShape && posterShape.url === thumbnail ? posterShape.ratio : getMeasuredMediaAspect(thumbnail));
   // The base poster, loading effects and moving picture share the same fit.
   // Ambient shows the whole clip over its glow, unless the viewer picked a
@@ -1980,7 +1985,7 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, inlineP
     : isPhone ? 'object-cover' : wideCentered ? 'object-contain' : 'object-contain object-left';
   // The picture can sit on the left of a wider frame. Its controls follow it.
   const pictureOnLeft = pictureFit === 'object-contain object-left';
-  const pictureRatio = intrinsicAspect ?? video.storedAspect ?? mediaAspect;
+  const pictureRatio = intrinsicAspect ?? storedAspect ?? mediaAspect;
   const pictureCentre = pictureOnLeft && slotAspect > pictureRatio ? `${(50 * pictureRatio) / slotAspect}%` : undefined;
   const replayCover = !ambientStream && video.isLivePost && !video.isLiveNow && thumbnail && !isFullscreen
     && fitReplayPoster(measuredAspect, isPlaying, currentTime);
@@ -1998,7 +2003,7 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, inlineP
     src: mediaAttached && !isVideoNotReady ? playableVideoUrl : undefined,
     hlsSrc: ladderUrl,
     startLow: ladderStartsLow,
-    aspect: video.storedAspect,
+    aspect: storedAspect,
     // A cover of another shape stays off the element, which would letterbox
     // it: the picture behind the slot shows it filling the frame instead.
     poster: posterOffShape || (fillPoster && !fillVideo) ? undefined : thumbnail || undefined,

@@ -103,6 +103,8 @@ function WalletAffiliatePage({ wallet }: { wallet: string | null }) {
   const [format, setFormat] = useState<InviteLayout>("wide");
   const [design, setDesign] = useState<PassStyle>(DEFAULT_PASS);
   const [background, setBackground] = useState<Background>("cover");
+  const bgName = (id: Background) => t(`guestPass.bg.${id}`, { defaultValue: BACKGROUNDS.find(item => item.id === id)?.name });
+  const styleName = (id: PassStyle) => t(`guestPass.style.${id}`, { defaultValue: PASS_STYLES.find(item => item.id === id)?.name });
   const [showArt, setShowArt] = useState(true);
   const { push: saveBackground } = useSyncedPreference<Background>(
     BACKGROUND_KEY, background, value => setBackground(backgroundId(value)), "cover", { resetOnLogout: true },
@@ -276,33 +278,33 @@ function WalletAffiliatePage({ wallet }: { wallet: string | null }) {
                       <button key={String(art)} type="button" aria-pressed={showArt === art} onClick={() => setShowArt(art)}
                         className="rounded-lg py-2 text-sm text-white/65 aria-pressed:bg-white/10 aria-pressed:text-white">
                         {art ? t("stories.backdrop", "Background") : t("creator.style", "Style")}
-                        <span className="block text-xs opacity-70">{art ? BACKGROUNDS.find(item => item.id === background)?.name : PASS_STYLES.find(item => item.id === design)?.name}</span>
+                        <span className="block text-xs opacity-70">{art ? bgName(background) : styleName(design)}</span>
                       </button>
                     ))}
                   </div>
                   {showArt ? (
                     <div className="grid grid-cols-3 gap-2 min-[540px]:grid-cols-4">
-                      {BACKGROUNDS.map(({ id, name, icon }) => (
+                      {BACKGROUNDS.map(({ id, icon }) => (
                         <button key={id} type="button" aria-pressed={background === id}
                           onClick={() => { setBackground(id); saveBackground(id); }}
                           className="rounded-xl border border-white/15 bg-black/50 p-2 text-white/65 hover:border-white/50 aria-pressed:border-white aria-pressed:bg-white/10 aria-pressed:text-white">
                           <svg viewBox="0 0 32 32" className="mx-auto h-8 w-8" aria-hidden="true">
                             <path d={icon} fill="none" stroke="currentColor" strokeWidth="1.5" />
                           </svg>
-                          <span className="block text-[11px] font-semibold">{background === id ? "✓ " : ""}{name}</span>
+                          <span className="block text-[11px] font-semibold">{background === id ? "✓ " : ""}{bgName(id)}</span>
                         </button>
                       ))}
                     </div>
                   ) : (
                   <div role="group" aria-label={t("creator.style", "Style")} className="grid grid-cols-3 gap-2 min-[540px]:grid-cols-5">
-                    {PASS_STYLES.map(({ id, name, motif, dark }) => (
+                    {PASS_STYLES.map(({ id, motif, dark }) => (
                       <button key={id} type="button" aria-pressed={design === id}
                         onClick={() => { setDesign(id); push(id); }}
                         className="rounded-xl border border-white/15 p-1.5 text-white/65 transition-colors hover:border-white/50 aria-pressed:border-white aria-pressed:bg-white/10 aria-pressed:text-white">
                         <svg viewBox="0 0 80 32" aria-hidden="true" className={`w-full rounded-md ${dark ? "bg-black text-white" : "bg-neutral-200 text-black"}`}>
                           <path d={motif} stroke="currentColor" fill="none" strokeWidth="1.25" />
                         </svg>
-                        <span className="mt-1.5 block text-[11px] font-semibold">{design === id ? "✓ " : ""}{name}</span>
+                        <span className="mt-1.5 block text-[11px] font-semibold">{design === id ? "✓ " : ""}{styleName(id)}</span>
                       </button>
                     ))}
                   </div>

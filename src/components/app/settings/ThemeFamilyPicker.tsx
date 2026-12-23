@@ -29,7 +29,7 @@ export function ThemeFamilyPicker({ choices, choice, onChange }: Props) {
   const light = isLightChoice(choice);
   const twin = LIGHT_PAIRS[base];
   const toned = (value: string) => light ? LIGHT_PAIRS[value] ?? value : value;
-  const label = (value: string) => value === 'system' ? 'Legacy' : value === 'scroller' ? 'Scroller' : t('settings.' + value, value);
+  const label = (value: string) => value === 'system' ? 'Legacy' : t('settings.' + value, value);
   useEffect(() => {
     if (family === 'system' && choices.includes(base)) remember(base);
     const main = cards.current;

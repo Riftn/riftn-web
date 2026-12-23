@@ -231,6 +231,9 @@ html[data-theme='system']:not([data-system-tone='light'], [data-colourful]):not(
   & [data-main-panel] [data-discovery-surface]::before,
   & [data-main-panel] [data-discovery-surface]::after { display: none !important; }
   & [data-main-panel] .pack-card[aria-pressed='true'] { box-shadow: inset 0 -2px 0 #fff !important; }
+  /* A header that stays put has lost its box above, so the page has to be
+     solid behind it or the list scrolls through its words. */
+  & [data-main-panel] [data-feed-nav-outer]:has(> [data-page-bento]:not([data-kit-island], [data-feed-nav])) { background: #000 !important; }
   & [data-stats-sections] { padding-inline: 0; background: #000 !important; }
   /* The strip's own retry, shown when the community read fails. */
   & [data-stats-sections] ~ button[data-kit-button] { margin: 12px; }

@@ -231,7 +231,7 @@ export function LiveFeedPreview({ eager = false, urls, thumbnail, live, coverVar
     const el = videoRef.current;
     if (!el || (!onAspectChange && !streamId)) return;
     const measure = () => {
-      if (!el.videoWidth || !el.videoHeight) return;
+      if (!hasRealPicture(el)) return;
       const ratio = el.videoWidth / el.videoHeight;
       // Joining from here opens the room in this shape from the first frame.
       if (streamId) rememberLiveAspect(streamId, ratio);

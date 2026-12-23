@@ -1,4 +1,31 @@
 {
+  "guestPass": {
+    "style": {
+      "black-tie": "Siyah Papyon",
+      "steel": "Fırçalı Çelik",
+      "cut": "Çapraz Kesim",
+      "portal": "Geçit",
+      "engraved": "Gravür",
+      "frequency": "Frekans",
+      "spine": "Sırt",
+      "finder": "Vizör",
+      "box-office": "Gişe",
+      "echo": "Yankı"
+    },
+    "bg": {
+      "cover": "Kapak fotoğrafım",
+      "many": "Biz Çoğuz",
+      "legion": "Lejyon",
+      "ascii": "ASCII TV",
+      "rift": "Kırık",
+      "sound": "Tam Gaz",
+      "vortex": "Olay Ufku",
+      "reactor": "Nabız Motoru",
+      "shatterfall": "Cam Yağmuru",
+      "warp": "Işık Hızı",
+      "phase": "Faz Kayması"
+    }
+  },
   "callList": {
     "chosen": "Yalnızca seçtiğim kişiler",
     "chosenHelp": "Seni yalnızca listendeki kişiler arayabilir",
@@ -2578,6 +2605,7 @@
     "system": "Sistem",
     "systemLight": "Sistem Açık",
     "colourful": "Renkli",
+    "scroller": "Scroller",
     "immersive": "Sürükleyici",
     "cosmic": "Kozmik Pikseller",
     "glass": "Camsı",

@@ -293,6 +293,9 @@ export interface DeHubNFT {
     streamKey?: string;
     playbackId?: string;
     playbackUrl?: string;
+    thumbnail?: string;
+    /** Size of the broadcast's last captured frame. */
+    frameSize?: { w: number; h: number };
     startedAt?: string;
     endedAt?: string;
     scheduledFor?: string;

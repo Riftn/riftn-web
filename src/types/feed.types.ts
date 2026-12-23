@@ -441,6 +441,8 @@ export interface LiveStream extends BaseFeedItem {
   liveStatus?: string;
   /** Width/height of the broadcast's last captured frame. */
   frameAspect?: number;
+  /** Width/height the replay plays at, once the broadcast is over. */
+  replayAspect?: number;
   /** Address of that frame. `thumbnail` can be the post's cover instead. */
   capture?: string;
   type: 'live';

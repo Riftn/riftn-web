@@ -1,3 +1,5 @@
+import { hasStreamEnded } from '@/lib/live-status';
+
 /**
  * The clip's width/height as the backend probed it at upload (`videoInfo`),
  * so a feed card reserves the right frame before its poster or metadata has
@@ -25,4 +27,25 @@ export function storedVideoSizeShown(info: unknown): boolean {
   if (!info || typeof info !== 'object') return false;
   const { v } = info as { v?: unknown };
   return typeof v === 'number' && v >= 3 && storedVideoAspect(info) !== undefined;
+}
+
+/**
+ * The stored shape of a finished live's replay. The recording carries the size
+ * it plays at; older ones only have the last frame of the broadcast, which can
+ * be another shape because a broadcast can turn halfway.
+ */
+export function storedReplayAspect(stream: unknown): number | undefined {
+  const { recording, frameSize } = (stream ?? {}) as { recording?: { size?: unknown } | null; frameSize?: unknown };
+  return storedVideoAspect(recording?.size) ?? storedVideoAspect(frameSize);
+}
+
+/** The stored shape of any video post, so its card is laid out once. */
+export function storedPostAspect(post: { videoInfo?: unknown; stream?: unknown }): { storedAspect?: number; storedAspectShown: boolean } {
+  const stream = post.stream as { recording?: { size?: unknown } | null; frameSize?: unknown } | null | undefined;
+  if (stream && hasStreamEnded(stream)) {
+    return { storedAspect: storedReplayAspect(stream), storedAspectShown: !!storedVideoAspect(stream.recording?.size) };
+  }
+  const frame = storedVideoAspect(stream?.frameSize);
+  if (frame) return { storedAspect: frame, storedAspectShown: true };
+  return { storedAspect: storedVideoAspect(post.videoInfo), storedAspectShown: storedVideoSizeShown(post.videoInfo) };
 }

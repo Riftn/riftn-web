@@ -11,7 +11,7 @@ import type { DeHubNFT } from '@/lib/api/dehub';
 import { resolveDislikeCount, resolveLikeCount, resolveMyReaction, resolveReactionCounts, resolveViewCount } from '@/lib/engagement';
 import type { VideoItem, ImagePost, TextPost, FeedItem } from '@/types/feed.types';
 import { toStoryboard } from '@/lib/storyboard';
-import { storedVideoAspect, storedVideoSizeShown } from '@/lib/video-aspect';
+import { storedPostAspect } from '@/lib/video-aspect';
 import { translateCopy as _translateCopy } from '@/i18n/copy';
 import { postVideoSet } from '@/features/post/lib/video-set';
 
@@ -60,8 +60,7 @@ function mapNFTToVideoItem(nft: DeHubNFT): VideoItem {
     videoSet: postVideoSet(nft),
     transcodingStatus: nft.transcodingStatus,
     storyboard: toStoryboard(nft.storyboard),
-    storedAspect: storedVideoAspect(nft.videoInfo),
-    storedAspectShown: storedVideoSizeShown(nft.videoInfo),
+    ...storedPostAspect(nft),
     duration: formatDuration(nft.videoDuration || nft.duration),
     title: nft.name || nft.title || nft.description?.split('\n')[0] || '',
     description: nft.description || undefined,
