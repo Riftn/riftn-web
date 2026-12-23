@@ -219,7 +219,7 @@ html[data-theme='light'] [data-glass-editor] :is(.bg-neutral-950, .bg-neutral-95
 
 /* The rails and page strip use a pale wash here, but the shared text rules
    leave some labels white as if they were over dark media. */
-html[data-theme='light'] [data-glass-editor] :is(.bg-black\/60, .bg-black\/70) :is(.text-white\/45, .text-white\/55, .text-white\/65, .text-white\/75, .text-white\/85):not([data-keep-dark], [data-keep-dark] *, [data-on-media], [data-on-media] *) {
+html[data-theme='light'] [data-glass-editor] :is(.bg-black\/60, .bg-black\/70) :is(.text-white\/35, .text-white\/45, .text-white\/50, .text-white\/55, .text-white\/60, .text-white\/65, .text-white\/75, .text-white\/85, .text-white\/90):not([data-keep-dark], [data-keep-dark] *, [data-on-media], [data-on-media] *) {
   color: var(--ink-muted) !important;
 }
 
