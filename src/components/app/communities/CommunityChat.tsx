@@ -6,6 +6,7 @@ import { useHoldBottomNav } from '@/lib/bottom-nav-hold';
 import { useSwipeReply } from '@/hooks/use-swipe-reply';
 import { useDoubleTap } from '@/hooks/use-double-tap';
 import { chatDoubleTapEmoji } from '@/lib/double-tap-reaction';
+import { dblClickReact } from '@/lib/dblclick-reply';
 import { CachedPageActiveContext } from '@/contexts/CachedPageActiveContext';
 import { useDraftState } from '@/hooks/use-draft-state';
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
@@ -1485,6 +1486,7 @@ export function CommunityChat({ communityId, community, membership, isMember, me
                   <div
                     ref={(node) => { messageRefs.current[msg.id] = node; }}
                     data-cc-msg={msg.id}
+                    onDoubleClick={(e) => dblClickReact(e, msg.reactions, walletAddress, isMember && !isMine && !msg.send_state && ((emoji) => addReaction(msg.id, emoji)))}
                     className={`group relative flex gap-2 px-3 py-1 justify-start ${isMine ? 'flex-nowrap items-start' : 'flex-wrap items-end'}`}
                   >
                     {/* Your own lines read like Public Chat: your picture on the

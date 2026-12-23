@@ -2252,7 +2252,7 @@
     "heading": "Courts Riftn"
   },
   "settings": {
-    "doubleTapReactionDesc": "Sur téléphone, appuyez deux fois sur une publication pour l'envoyer. Maintenez pour choisir une autre réaction.",
+    "doubleTapReactionDesc": "Appuyez deux fois sur une publication ou un message sur téléphone, ou double-cliquez sur un message sur ordinateur, pour l'envoyer. Maintenez pour choisir une autre réaction.",
     "doubleTapReaction": "Réaction par double appui",
     "phoneEmailDesc": "Ajoute un e-mail pour te connecter avec ton téléphone ou ton e-mail.",
     "moreInfo": "Plus d’infos",

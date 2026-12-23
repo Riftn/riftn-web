@@ -10,7 +10,7 @@ import Copy from '@/components/ui/cut-icons/copy';
 import SearchIcon from '@/components/ui/cut-icons/search';
 import { useHoldMenu } from '@/hooks/use-hold-menu';
 import { useSwipeReply } from '@/hooks/use-swipe-reply';
-import { dblClickReply } from '@/lib/dblclick-reply';
+import { dblClickReact } from '@/lib/dblclick-reply';
 import { useDoubleTap } from '@/hooks/use-double-tap';
 import { chatDoubleTapEmoji } from '@/lib/double-tap-reaction';
 import { ChatHoldSheet, isTouchHold, type ChatHoldAction } from './ChatHoldSheet';
@@ -417,8 +417,8 @@ export const ChatMessage = memo(function ChatMessage({
   }, [message.id, message.reactions, currentUserAddress, onReact, onRemoveReaction]);
 
   // Phones: double tap someone else's line for the reaction picked in
-  // Settings > Appearance (the heart by default). A mouse double-click still
-  // starts a reply; hold still opens the full picker.
+  // Settings > Appearance (the heart by default). A mouse double-click sends
+  // the same one; hold still opens the full picker.
   const canDoubleTap = !!onReact && !isMine && !!currentUserAddress && !isEditing && !message.sendState;
   const doubleTap = useDoubleTap(canDoubleTap ? () => {
     const emoji = chatDoubleTapEmoji();
@@ -609,7 +609,7 @@ export const ChatMessage = memo(function ChatMessage({
     )}
     <div
       ref={rowRef}
-      onDoubleClick={(e) => dblClickReply(e, !isEditing && onReply && (() => onReply(message)))}
+      onDoubleClick={(e) => dblClickReact(e, message.reactions, currentUserAddress, canDoubleTap && ((emoji) => onReact?.(message.id, emoji)))}
       data-msg-menu-open={menuPoint.point ? '' : undefined}
       id={`chat-msg-${message.id}`}
       data-chat-row

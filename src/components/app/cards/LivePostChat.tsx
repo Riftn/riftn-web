@@ -96,7 +96,7 @@ import { canLinkMessage, copyChatMessageLink, copyLinkLabel, useLinkedMessage } 
 import { PUBLIC_CHAT_ACCEPT, validatePublicChatMedia } from '@/lib/public-chat-media';
 import { sendPublicChatImage } from '@/lib/public-chat-attachment';
 import { Flag, ImagePlus, Link2 } from 'lucide-react';
-import { dblClickReply } from '@/lib/dblclick-reply';
+import { dblClickReact } from '@/lib/dblclick-reply';
 import { stripBold } from '@/lib/bold-markup';
 import { personName } from '@/lib/person-name';
 import { PersonName } from '@/components/app/person/PersonName';
@@ -1194,7 +1194,7 @@ export function LivePostChat({ tokenId, streamId: liveStreamId, totalViews, isOf
                 id={chatMessageDomId(msg.id)}
                 ref={(el) => { if (el) messageRefs.current.set(msg.id, el); else messageRefs.current.delete(msg.id); }}
                 data-live-msg={msg.id}
-                onDoubleClick={(e) => dblClickReply(e, reply)}
+                onDoubleClick={(e) => dblClickReact(e, msg.reactions, walletAddress, canReply && editingId !== msg.id && !isMine(msg) && !msg.send_state && ((emoji) => addReaction(msg.id, emoji)))}
                 data-chat-row
                 className={`group py-1.5 px-1 rounded-lg transition-colors duration-700 ${isPinned ? 'bg-blue-400/5 border-l-2 border-blue-400/50 pl-2' : ''}${landClass(msg)}`}
               >
