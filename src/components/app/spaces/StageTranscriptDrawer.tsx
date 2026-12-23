@@ -314,7 +314,7 @@ export function StageTranscriptDrawer({ space, open, onOpenChange }: Props) {
 
   /* ────── transcript ────── */
   const { data: transcript, refetch } = useQuery<StageTranscript | null>({
-    queryKey: ['stage-transcript', stageId],
+    queryKey: ['stage-transcript', stageId, walletAddress ?? null],
     enabled: open && !!stageId,
     refetchInterval: (q) => {
       const s = (q.state.data as StageTranscript | null)?.status;
@@ -324,7 +324,7 @@ export function StageTranscriptDrawer({ space, open, onOpenChange }: Props) {
       // Stage and video transcripts share one table now. The columns are
       // aliased back to the names this drawer has always used, so only the
       // query moved.
-      const { data, error } = await supabase
+      const read = () => supabase
         .from('transcripts')
         .select(
           'id, stage_id:source_ref, status, source_language:source_lang, full_text, segments, ' +
@@ -332,8 +332,13 @@ export function StageTranscriptDrawer({ space, open, onOpenChange }: Props) {
           'privacy:visibility, attempts, error',
         )
         .eq('source_kind', 'stage')
-        .eq('source_ref', stageId!)
-        .maybeSingle();
+        .eq('source_ref', stageId!);
+      let { data, error } = await read().maybeSingle();
+      // A transcript the host made private shows up only for the host, so ask
+      // again as this wallet. Public ones never wait for a signature.
+      if (!error && !data && walletAddress) {
+        ({ data, error } = await withWalletHeader(read(), walletAddress).maybeSingle());
+      }
       if (error) throw error;
       return (data as unknown as StageTranscript) || null;
     },
