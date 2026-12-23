@@ -939,9 +939,10 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
   // A replay draws the overlay too, from the stream's own log (ReplayOverlayLayer).
   const { data: streamOverlay } = useStreamOverlay(stream.streamId, (!!stream.isLive && !streamEnded) || (streamEnded && !!stream.replayUrl));
   const [showChatOverlay, setShowChatOverlay] = useState(true);
-  // Desktop has the chat beside the picture. The creator's chat box joins the
-  // picture only in full screen, and not next to the full screen chat column.
-  const chatOnPicture = !desktop || immersive || (isFullscreen && !chatBeside);
+  // The creator's chat box joins the picture only where the live chat is out of
+  // sight: full screen without its chat column. A phone's live room already has
+  // the chat on the picture, and a second copy shows behind it.
+  const chatOnPicture = isFullscreen && !immersive && !chatBeside;
   const canToggleChatOverlay = chatOnPicture && !!stream.isLive && !streamEnded && !!stream.streamId && !!streamOverlay &&
     streamOverlay.version > 0 &&
     streamOverlay.widgets.some((widget) => widget.enabled && widget.kind === 'chat_box');
