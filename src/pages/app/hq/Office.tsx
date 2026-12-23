@@ -31,6 +31,7 @@ export default function Office({lists,errors,close,draft,open,embedded}: Props) 
   const [section,setSection] = useState(-1);
   const [picked,setPicked] = useState('');
   const [news,setNews] = useState('');
+  const [fresh,setFresh] = useState<string[]>([]);
   const [desk,select] = useState(-1);
   const speech = useDeskSpeech(desk, i18n.resolvedLanguage || i18n.language || 'en');
   const [answer, setAnswer] = useState<{ lines: Evidence[]; text: string } | null>(null);
@@ -84,7 +85,21 @@ export default function Office({lists,errors,close,draft,open,embedded}: Props) 
   const idle=live.data?t('hq.quiet','Nothing in progress right now'):live.isError?unavailable:waiting;
   const totals=apps.map(app=>({app,open:live.data?.apps[app]?.open ?? 0,done:live.data?.apps[app]?.done ?? 0}));
   const openTotal=totals.reduce((sum,entry)=>sum+entry.open,0);
-  const latest=newest(work);
+  // Work that has just gone live leads the wall and the ticker for a moment before it leaves.
+  const stages=useRef(new Map<string,Work['stage']>());
+  useEffect(()=>{
+    if(!live.data)return;
+    const gone=live.data.items.filter(({id,stage})=>stage==='released' && (stages.current.get(id) ?? stage)!=='released').map(({id})=>id);
+    stages.current=new Map(live.data.items.map(({id,stage})=>[id,stage]));
+    if(gone.length)setFresh(gone);
+  },[live.data]);
+  useEffect(()=>{
+    if(!fresh.length)return;
+    const timer=setTimeout(()=>setFresh([]),90000);
+    return ()=>clearTimeout(timer);
+  },[fresh]);
+  const launched=work.filter(item=>fresh.includes(item.id));
+  const latest=newest(launched) ?? newest(work);
   // The team dances when a new site version or phone update goes live, and only then.
   const seen=useRef<Set<string> | null>(null);
   useEffect(()=>{
@@ -116,9 +131,9 @@ export default function Office({lists,errors,close,draft,open,embedded}: Props) 
   useEffect(()=>{game.current?.update(JSON.parse(signature));},[signature]);
   // The back wall: everything still on its way out, up to fifty per app.
   const lots=apps.map(app=>{
-    const mine=work.filter(item=>item.app===app && item.stage!=='released'), open=mine.filter(isOpen);
+    const mine=work.filter(item=>item.app===app && item.stage!=='released'), open=mine.filter(isOpen), out=launched.filter(item=>item.app===app);
     return {name:appNames[app],count:progress+' '+formatCount(live.data?.apps[app]?.open ?? open.length),idle,
-      lines:[...open,...mine.filter(item=>!isOpen(item))].slice(0,50).map(item=>({id:item.id,text:label(item),note:steps[step(item)]+' · '+age(item),color:tint[step(item)]}))};
+      lines:[...out,...open,...mine.filter(item=>!isOpen(item))].slice(0,50).map(item=>({id:item.id,text:label(item),note:steps[step(item)]+(fresh.includes(item.id)?'':' · '+age(item)),color:tint[step(item)]}))};
   });
   const stocked=JSON.stringify(lots);
   useEffect(()=>{game.current?.stock(JSON.parse(stocked));},[stocked]);
@@ -210,7 +225,7 @@ export default function Office({lists,errors,close,draft,open,embedded}: Props) 
       {latest && section<0 && <button className="hq-ticker" key={latest.id+latest.at} data-stale={live.isError || undefined}
         aria-label={names[3]+' · '+progress+' '+formatCount(openTotal)} onClick={()=>inspect(4)}>
         <i aria-hidden="true"/><b>{live.isError?t('hq.reconnecting','Reconnecting'):names[3]} {openTotal>0 && formatCount(openTotal)}</b>
-        <span>{appNames[latest.app]} · {steps[step(latest)]} · {label(latest)}</span><small>{age(latest)}</small></button>}
+        <span>{appNames[latest.app]} · {steps[step(latest)]} · {label(latest)}</span>{!launched.length && <small>{age(latest)}</small>}</button>}
       {failed ? <p className="hq-help">{t('hq.no3d','3D unavailable. Choose a name to open their desk.')}</p> :
         section<0 && <button className="hq-stick" aria-label={t('hq.move','Drag to look · Move with arrows or WASD')}
           onPointerDown={e=>{

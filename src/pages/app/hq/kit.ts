@@ -16,6 +16,26 @@ export function surface(width: number, height: number) {
   return { ctx, map };
 }
 
+/** Breaks text into at most `most` lines that fit, with dots where it had to stop. */
+export function wrap(g: CanvasRenderingContext2D, text: string, room: number, most: number) {
+  const lines: string[] = [], fits = (line: string) => g.measureText(line).width <= room;
+  let line = '';
+  for (const word of text.split(/\s+/)) {
+    const longer = line ? line + ' ' + word : word;
+    if (!line || fits(longer)) { line = longer; continue; }
+    lines.push(line); line = word;
+  }
+  lines.push(line);
+  const cut = lines.length > most, kept = lines.slice(0, most);
+  return kept.map((full, i) => {
+    let part = full;
+    const dots = cut && i === most - 1;
+    if (!dots && fits(part)) return part;
+    while (part && !fits(part + '…')) part = part.slice(0, -1);
+    return part.trimEnd() + '…';
+  });
+}
+
 export const matte = (color: T.ColorRepresentation, roughness = 0.7, metalness = 0, more?: T.MeshStandardMaterialParameters) =>
   new T.MeshStandardMaterial({ color, roughness, metalness, ...more });
 export const lit = (color: string, power: number) => new T.MeshBasicMaterial({ color: new T.Color(color).multiplyScalar(power) });
@@ -24,6 +44,22 @@ export const block = (w: number, h: number, d: number, radius: number) =>
 
 /** Things that glow or let light through: they cast no shadow and take no contact shading. */
 export const airy = (object: T.Object3D) => { object.userData.airy = true; return object; };
+
+/** A last pass that brings back fine edges, most where the picture is soft and least where it is already crisp. */
+export const crisp = {
+  name: 'crisp',
+  uniforms: { tDiffuse: { value: null }, texel: { value: new T.Vector2(1, 1) }, amount: { value: 0.55 } },
+  vertexShader: 'varying vec2 at; void main() { at = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
+  fragmentShader: `uniform sampler2D tDiffuse; uniform vec2 texel; uniform float amount; varying vec2 at;
+    void main() {
+      vec3 e = texture2D(tDiffuse, at).rgb;
+      vec3 a = texture2D(tDiffuse, at + vec2(0., texel.y)).rgb, b = texture2D(tDiffuse, at - vec2(0., texel.y)).rgb;
+      vec3 c = texture2D(tDiffuse, at + vec2(texel.x, 0.)).rgb, d = texture2D(tDiffuse, at - vec2(texel.x, 0.)).rgb;
+      vec3 low = min(e, min(min(a, b), min(c, d))), high = max(e, max(max(a, b), max(c, d)));
+      vec3 w = -sqrt(clamp(min(low, 1. - high) / max(high, vec3(1e-3)), 0., 1.)) * mix(.125, .2, amount) * smoothstep(.03, .16, max(max(high.r - low.r, high.g - low.g), high.b - low.b));
+      gl_FragColor = vec4(clamp((e + (a + b + c + d) * w) / (1. + 4. * w), 0., 1.), 1.);
+    }`,
+};
 
 export function put(parent: T.Object3D, shape: T.BufferGeometry, material: T.Material | T.Material[], x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) {
   const mesh = new T.Mesh(shape, material);
@@ -60,7 +96,7 @@ export function bake(root: T.Object3D, deep = true) {
 
 /** A polished layer a hair above the floor with a soft reflection of the room. */
 export function polish(width: number, depth: number, strength: number, compact: boolean) {
-  const taps = compact ? 8 : 20;
+  const taps = compact ? 10 : 32;
   const layer = new Reflector(new T.PlaneGeometry(width, depth), {
     textureWidth: compact ? 384 : 1024, textureHeight: compact ? 384 : 640, multisample: 0, clipBias: 0.003, color: 0xdfe8ff,
     shader: {
@@ -69,7 +105,7 @@ export function polish(width: number, depth: number, strength: number, compact: 
       vertexShader: `uniform mat4 textureMatrix; varying vec4 spot; varying vec3 world;
         void main() { spot = textureMatrix * vec4(position, 1.); world = (modelMatrix * vec4(position, 1.)).xyz; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }`,
       fragmentShader: `uniform vec3 color; uniform sampler2D tDiffuse; uniform float strength; varying vec4 spot; varying vec3 world;
-        float noise(vec2 p) { return fract(sin(dot(p, vec2(12.99, 78.23))) * 43758.5); }
+        float noise(vec2 p) { return fract(52.9829189 * fract(dot(p, vec2(.06711056, .00583715)))); }
         void main() {
           vec2 uv = spot.xy / spot.w; vec3 sum = vec3(0.); float turn = noise(gl_FragCoord.xy) * 6.283;
           for (int i = 0; i < ${taps}; i++) {

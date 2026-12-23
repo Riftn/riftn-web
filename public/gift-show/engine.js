@@ -46,22 +46,32 @@ donut:svg(80,80,`<circle cx="40" cy="40" r="24" fill="none" stroke="#e2a868" str
 cookie:svg(80,80,`<defs><radialGradient id="g" cx=".38" cy=".32" r=".8"><stop offset="0" stop-color="#e6b06e"/><stop offset="1" stop-color="#a86a2c"/></radialGradient></defs><circle cx="40" cy="40" r="35" fill="url(#g)"/><circle cx="27" cy="28" r="5.500" fill="#3f2110"/><circle cx="50" cy="24" r="4.500" fill="#3f2110"/><circle cx="55" cy="46" r="6" fill="#3f2110"/><circle cx="34" cy="52" r="5" fill="#3f2110"/><circle cx="22" cy="44" r="3.500" fill="#3f2110"/><circle cx="46" cy="60" r="3.500" fill="#3f2110"/><circle cx="40" cy="38" r="3" fill="#3f2110"/>`),
 lips:svg(100,62,`<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff6aa2"/><stop offset=".55" stop-color="#f0206c"/><stop offset="1" stop-color="#a80f4a"/></linearGradient></defs><path d="M4 30C20 8 36 4 50 16C64 4 80 8 96 30C80 26 64 28 50 30C36 28 20 26 4 30Z" fill="url(#g)"/><path d="M4 30C20 34 36 34 50 32C64 34 80 34 96 30C84 52 66 59 50 59C34 59 16 52 4 30Z" fill="url(#g)"/><path d="M10 30C30 33 40 33 50 31C60 33 70 33 90 30" fill="none" stroke="#7a0a36" stroke-width="1.600"/><ellipse cx="38" cy="45" rx="14" ry="4.500" fill="rgba(255,255,255,.38)" transform="rotate(-6 38 45)"/><path d="M28 16Q34 11 42 14" fill="none" stroke="rgba(255,255,255,.5)" stroke-width="2.400" stroke-linecap="round"/>`),
 coin:new URL('./coin.png',import.meta.url).href};
-const IM={},SMALL={};let loading=null;
-/** Widest a small copy is drawn at, in screen pixels. */
-const SMALL_W=224;
+const IM={},COPY={};let loading=null;
+/** Widths a drawing is painted at ahead of use, in screen pixels. */
+const COPY_W=[224,448,896];
 /**
- * A drawing is redrawn from its shapes every time it is painted, and a gift can
- * paint dozens of small ones in a frame (the hearts that fly out of the Love
- * Heart). Each gets one small painted copy, so the end of a gift runs as
- * smoothly as its start. Bigger ones keep the sharp original.
+ * A drawing is redrawn from its shapes every time it is painted, which is what
+ * made a gift stutter while its big piece moved. Each is painted once at the
+ * size it is needed and that copy is moved instead. The small copies are made
+ * with the art; a bigger one the first time a gift needs it, and it is let go
+ * with the gift.
  */
-function smallCopy(k,i){try{const c=document.createElement('canvas');c.width=SMALL_W;c.height=Math.max(1,Math.round(SMALL_W*i.height/i.width));const g=c.getContext('2d');g.drawImage(i,0,0,c.width,c.height);SMALL[k]=c}catch{/* the original is drawn instead */}}
-function art(k,w){const s=SMALL[k];if(!s||!x.getTransform)return IM[k];const m=x.getTransform();return w*Math.hypot(m.a,m.b)<=SMALL_W?s:IM[k]}
+function copy(k,n){const i=IM[k],have=COPY[k]||(COPY[k]=[]);if(have[n])return have[n];try{const c=document.createElement('canvas');c.width=COPY_W[n];c.height=Math.max(1,Math.round(COPY_W[n]*i.height/i.width));const g=c.getContext('2d');g.drawImage(i,0,0,c.width,c.height);return have[n]=c}catch{return i/* the original is drawn instead */}}
+function art(k,w){if(!x.getTransform||typeof document==='undefined')return IM[k];const m=x.getTransform(),px=w*Math.hypot(m.a,m.b);const n=COPY_W.findIndex(v=>px<=v);return n<0?IM[k]:copy(k,n)}
+/** Lets go of the big copies between gifts. */
+function dropCopies(){for(const k in COPY)COPY[k].length=Math.min(1,COPY[k].length);FROST=null}
+/** A soft round light, painted once per colour. */
+const LIGHT={};let lights=0;
+function light(name,stops){if(LIGHT[name])return LIGHT[name];if(lights>=48){for(const k in LIGHT)delete LIGHT[k];lights=0}const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d'),v=g.createRadialGradient(128,128,0,128,128,128);for(const[at,col]of stops)v.addColorStop(at,col);g.fillStyle=v;g.fillRect(0,0,256,256);lights++;return LIGHT[name]=c}
+/** The knock of a hit, 0..1: it swells over a few frames and settles, so nothing jumps between two of them. */
+const knock=q=>q<0?0:q<.1?io(q/.1):1-out(u(q,.1,.6));
+/** A hit's shudder, `q` seconds after it: starts and ends at rest, slow enough for every frame to follow. */
+const shudder=(q,d)=>q<=0||q>=d?0:Math.sin(q*34)*(1-q/d)**2;
 /** Decodes the art once. Resolves when every picture is ready to draw. */
-export function loadGiftArt(){return loading||(loading=Promise.all(Object.entries(ART).map(([k,s])=>new Promise(r=>{const i=new Image();i.onload=()=>{IM[k]=i;smallCopy(k,i);r()};i.onerror=()=>r();i.src=s}))))}
+export function loadGiftArt(){return loading||(loading=Promise.all(Object.entries(ART).map(([k,s])=>new Promise(r=>{const i=new Image();i.onload=()=>{IM[k]=i;copy(k,0);r()};i.onerror=()=>r();i.src=s}))))}
 // ---- drawing kit
 function im(k,cx,cy,w,o=1,rot=0,sx=1,sy=1){if(o<=0||!IM[k])return;const i=art(k,w*Math.max(1,Math.abs(sx),Math.abs(sy))),h=w*IM[k].height/IM[k].width;x.save();x.globalAlpha*=cl(o);x.translate(cx,cy);if(rot)x.rotate(rot*Math.PI/180);x.scale(sx,sy);x.drawImage(i,-w/2,-h/2,w,h);x.restore()}
-function glow(cx,cy,r,col,o=1){if(o<=0||r<=0)return;x.save();x.globalCompositeOperation='lighter';x.globalAlpha=cl(o);const g=x.createRadialGradient(cx,cy,0,cx,cy,r);g.addColorStop(0,col);g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(cx-r,cy-r,r*2,r*2);x.restore()}
+function glow(cx,cy,r,col,o=1){if(o<=0||r<=0)return;x.save();x.globalCompositeOperation='lighter';x.globalAlpha=cl(o);x.drawImage(light(col,[[0,col],[1,'rgba(0,0,0,0)']]),cx-r,cy-r,r*2,r*2);x.restore()}
 function ell(cx,cy,rx,ry,col,o,lw=2){if(o<=0)return;x.save();x.globalCompositeOperation='lighter';x.globalAlpha=cl(o);x.strokeStyle=col;x.lineWidth=lw;x.beginPath();x.ellipse(cx,cy,rx,ry,0,0,7);x.stroke();x.restore()}
 function glint(cx,cy,s,o,rot=0,col='#fff'){if(o<=0||s<=0)return;x.save();x.globalCompositeOperation='lighter';x.globalAlpha=cl(o);x.translate(cx,cy);x.rotate(rot);x.fillStyle=col;for(let k=0;k<2;k++){x.beginPath();x.moveTo(0,-s);x.quadraticCurveTo(s*.08,-s*.08,s,0);x.quadraticCurveTo(s*.08,s*.08,0,s);x.quadraticCurveTo(-s*.08,s*.08,-s,0);x.quadraticCurveTo(-s*.08,-s*.08,0,-s);x.fill();x.rotate(Math.PI/4);x.scale(.5,.5)}x.restore();glow(cx,cy,s*1.2,'rgba(255,255,255,.7)',o*.6)}
 function rays(cx,cy,r,rot,col,o,n=14){if(o<=0)return;x.save();x.globalCompositeOperation='lighter';x.translate(cx,cy);x.rotate(rot);const g=x.createRadialGradient(0,0,r*.08,0,0,r);g.addColorStop(0,col);g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.globalAlpha=cl(o);for(let i=0;i<n;i++){const a=i/n*Math.PI*2,w=Math.PI/n*(.35+.3*rnd(i,9));x.beginPath();x.moveTo(0,0);x.arc(0,0,r,a-w,a+w);x.fill()}x.restore()}
@@ -78,7 +88,7 @@ function disco(t,cx,cy,r,o){if(o<=0)return;x.save();x.globalAlpha=o;x.strokeStyl
  x.save();x.globalCompositeOperation='lighter';for(let i=0;i<16;i++){const a=i/16*Math.PI*2+t*.7,d=120+rnd(i,1)*330,px=cx+Math.cos(a)*d,py=cy+60+Math.sin(a)*d*.9;x.globalAlpha=o*.22;x.fillStyle=['#ffd6f0','#d6f0ff','#fff3c2'][i%3];x.beginPath();x.ellipse(px,py,16,9,a,0,7);x.fill()}x.restore()}
 function bokeh(t,col,o,full){x.save();x.globalCompositeOperation='lighter';const y0=full?0:B-120;for(let i=0;i<(full?16:11);i++){const r=14+rnd(i,21)*34,px=((rnd(i,22)*W*1.4+t*(14+rnd(i,23)*26)*(i%2?1:-1))%(W+160)+W+160)%(W+160)-80,py=y0+rnd(i,24)*(H-y0)-Math.sin(t*.8+i)*14,a=o*(.10+.12*rnd(i,25))*(.6+.4*Math.sin(t*1.7+i*2));const g=x.createRadialGradient(px,py,r*.55,px,py,r);g.addColorStop(0,`rgba(${col},${a})`);g.addColorStop(.85,`rgba(${col},${a*1.25})`);g.addColorStop(1,`rgba(${col},0)`);x.fillStyle=g;x.beginPath();x.arc(px,py,r,0,7);x.fill()}x.restore()}
 function floorLight(cx,y,rx,col,o){if(o<=0)return;x.save();x.globalCompositeOperation='lighter';x.translate(cx,y);x.scale(1,.22);const g=x.createRadialGradient(0,0,0,0,0,rx);g.addColorStop(0,`rgba(${col},${.75*o})`);g.addColorStop(1,`rgba(${col},0)`);x.fillStyle=g;x.beginPath();x.arc(0,0,rx,0,7);x.fill();x.restore()}
-function refl(k,cx,fy,w,o,sx=1){const i=IM[k];if(!i||o<=0)return;const h=w*i.height/i.width;x.save();x.globalAlpha=cl(o*.22);x.translate(cx,fy+h*.36);x.scale(sx,-.72);x.drawImage(i,-w/2,-h/2,w,h);x.restore()}
+function refl(k,cx,fy,w,o,sx=1){if(!IM[k]||o<=0)return;const i=art(k,w);const h=w*i.height/i.width;x.save();x.globalAlpha=cl(o*.22);x.translate(cx,fy+h*.36);x.scale(sx,-.72);x.drawImage(i,-w/2,-h/2,w,h);x.restore()}
 function vign(o){if(BOXED)return;const g=x.createRadialGradient(W/2,H*.45,180,W/2,H*.45,560);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,`rgba(0,0,0,${.5*o})`);x.fillStyle=g;x.fillRect(0,0,W,H)}
 const FX={heart:['255,90,130',[.5,1.6]],chocolate:['255,190,110',[1.1]],bouquet:['255,170,205',[1.2]],crown:['255,215,110',[.7,3.35]],magicRing:['190,150,255',[1.5]],spartans:['255,140,80',[1.89,2.74,3.59]],party:['170,150,255',[.7,.95,2.3,2.55,3.6]],gold3:['255,215,110',[.5]],champagne:['255,225,150',[1.35,3.3]],supercar:['255,110,80',[1.15,3]],smokeOut:['120,255,160',[]],nice:['255,90,170',[1.2]],iceOut:['150,215,255',[1.25,6.7]],gold10:['255,215,110',[.5]],ultimate:['255,215,110',[1.02]]};
 // ---- the ten gifts
@@ -134,8 +144,8 @@ magicRing:{D:5,amt:100000,name:'Magic Ring',f(t,o){const cx=W-135,cy=H-180;scrim
  glint(dx,dy,10+4*Math.sin(t*5),o*u(t,2.2,2.5)*(1-u(t,4.3,4.8)),t*.9,'#eaf4ff');
  for(let i=0;i<14;i++){const a=i/14*Math.PI*2+t*1.1,d=86+Math.sin(t*2+i)*10,px=cx+Math.cos(a)*d*1.25,py=cy+10+Math.sin(a)*d*.42;const front=Math.sin(a)>0;glint(px,py,(front?7:4)+2*Math.sin(t*6+i),o*u(t,1.6,2.2)*(front?1:.45)*(1-u(t,4.2,4.8)),t+i,i%2?'#e9dcff':'#fff')}}},
 spartans:{D:6,amt:200000,name:'Spartans Army',f(t,o){scrim(o,'50,12,6');const NS=Math.ceil(W/56),y=H-136,inP=out(u(t,0,1.2)),outP=inn(u(t,4.8,5.9)),base=lerp(-NS*56-40,(W-NS*56)/2,inP)+outP*(W+80),walk=(inP<1||outP>0)?1:0;
- const TT=[1.75,2.6,3.45];let hit=0,sh=0;for(const T of TT){hit=Math.max(hit,Math.sin(out(u(t,T,T+.22))*Math.PI/2)*(1-io(u(t,T+.3,T+.62))));if(t>T+.14&&t<T+.5)sh=1-u(t,T+.14,T+.5)}
- x.save();x.translate(Math.sin(t*90)*5*sh,Math.cos(t*70)*3*sh);
+ const TT=[1.75,2.6,3.45];let hit=0,sh=0;for(const T of TT){hit=Math.max(hit,Math.sin(out(u(t,T,T+.22))*Math.PI/2)*(1-io(u(t,T+.3,T+.62))));sh+=shudder(t-T-.14,.45)}
+ x.save();x.translate(2*sh,3.5*sh);
  glow(W/2,H,280,'rgba(255,90,40,.5)',o*(.4+hit*.6));floorLight(W/2,y+40,330,'255,150,80',o*(.5+hit*.5));dust(t,20,'#ffb37a',o*.7);
  for(const s of TT.map(v=>v+.14)){const p=u(t,s,s+.8);if(p>0&&p<1){ell(W/2,y+20,60+out(p)*330,(60+out(p)*330)*.22,'#ffd0a0',(1-p)*.9,3);glow(W/2,y,240,'rgba(255,200,140,.7)',(1-u(t,s,s+.25)))}}
  for(const row of[1,0]){x.save();if(row){x.translate(W/2,y+36);x.scale(.74,.74);x.translate(-W/2+26,-(y+36)-30);}
@@ -167,7 +177,7 @@ iceOut:{D:8,amt:600000,name:'Ice Out',full:1,f(t,o){iceOut(t,o)}},
 nice:{D:8,amt:690000,name:'Nice',full:1,f(t,o){nice(t,o)}},
 gold10:{D:7.5,amt:750000,name:'Golden Screen',full:1,f(t,o){pile(t,o,96,.6,6.2,7.5,1)}},
 ultimate:{D:8.5,amt:1000000,name:'Ultimate Celebration',full:1,f(t,o){const cx=W/2,cy=H*.474;x.fillStyle=`rgba(4,3,12,${.62*o})`;x.fillRect(0,0,W,H);
- const land=u(t,.2,1.05),ty=lerp(H+150,cy,back(land,1.1)),sh=t>1&&t<1.4?(1-u(t,1,1.4)):0;x.save();x.translate(Math.sin(t*95)*6*sh,Math.cos(t*80)*4*sh);
+ const land=u(t,.2,1.05),ty=lerp(H+150,cy,back(land,1.1)),sh=shudder(t-1,.5);x.save();x.translate(3*sh,4*sh);
  for(const[t0,fx,fy,col]of[[1.5,80,190,'#ff6fa3'],[2,310,150,'#6fd0ff'],[2.6,195,110,'#ffd24a'],[3.3,70,300,'#a78bfa'],[3.9,325,290,'#3ddc97'],[4.6,195,170,'#ff8a3d'],[5.3,95,140,'#6fd0ff'],[5.9,300,210,'#ff6fa3']])firework(t,t0,fx*W/390,fy*H/844,col,46,125);
  rays(cx,cy-10,430,t*.35,'rgba(255,215,110,.5)',o*u(t,.9,1.5),16);rays(cx,cy-10,300,-t*.5,'rgba(255,240,190,.4)',o*u(t,.9,1.5),10);glow(cx,cy,260,'rgba(255,200,80,.7)',o*u(t,.8,1.3));
  for(let i=0;i<30;i++){const st=1.2+rnd(i,1)*4.4,p=(t-st)/(1.4+rnd(i,2)*.6);if(p<0||p>1)continue;coin(18+rnd(i,3)*(W-36)+Math.sin(p*5+i)*10,-30+p*p*(H+60)*.6+p*(H+60)*.4,(16+rnd(i,4)*18),o*(rnd(i,4)<.3?.6:1),Math.cos(p*13+i),p*200)}
@@ -187,7 +197,7 @@ function pile(t,o,N,t0,t1,D,heavy){x.fillStyle=`rgba(255,186,30,${(.2+.05*Math.s
  if(heavy){x.save();x.globalAlpha=o;x.lineWidth=5;const g=x.createLinearGradient((t*220)%780-390,0,(t*220)%780,H);g.addColorStop(0,'#b87400');g.addColorStop(.5,'#fff3b0');g.addColorStop(1,'#b87400');x.strokeStyle=g;x.strokeRect(2.5,2.5,W-5,H-5);x.restore();x.save();x.globalCompositeOperation='lighter';x.globalAlpha=o*(.35+.15*Math.sin(t*4));x.lineWidth=18;x.strokeStyle='rgba(255,200,60,.35)';x.strokeRect(0,0,W,H);x.restore()}
  const cx=W/2,cy=H*.39,ms=back(u(t,.25,.85),1.4)*(1-inn(u(t,heavy?3:2,heavy?3.5:2.45)));if(ms>0){rays(cx,cy,260,t*.6,'rgba(255,225,130,.55)',o*ms,14);glow(cx,cy,190,'rgba(255,210,90,.8)',o*ms);const sp=Math.cos(t*5.5);coin(cx,cy,150*ms,o,sp);glint(cx-40*sp,cy-44,22,o*Math.max(0,sp)**4,t)}
  const cols=Math.max(11,Math.round(W/35)),cw=W/cols;N=Math.round(N*cols/11);const hts=new Array(cols).fill(0),items=[];for(let i=0;i<N;i++){const col=Math.floor(rnd(i,1)*cols),land=t0+(i/N)*(t1-t0-.9)+rnd(i,2)*.3,fall=.75+rnd(i,3)*.25;const lvl=hts[col]++;items.push({i,col,land,fall,px:col*cw+cw/2+(rnd(i,4)-.5)*14,py:H-90-lvl*(heavy?13:13)-rnd(i,5)*6})}
- const leave=inn(u(t,D-.7,D-.05));for(const c of items){const p=(t-(c.land-c.fall))/c.fall;if(p<0)continue;const sz=34+rnd(c.i,6)*8;if(p<1){const yy=lerp(-40,c.py,p*p);for(let k=2;k>0;k--)coin(c.px,lerp(-40,c.py,Math.max(0,p-k*.04)**2),sz,o*.2,Math.cos(p*16+c.i));coin(c.px,yy,sz,o,Math.cos(p*16+c.i),p*120)}else{const q=t-c.land,bh=Math.abs(Math.sin(Math.min(q,.5)*Math.PI/.25))*10*Math.exp(-q*7);x.save();x.translate(c.px,c.py-bh+leave*(H-c.py+60));x.scale(1,.58);x.rotate((rnd(c.i,7)-.5)*.5);x.globalAlpha=o;x.fillStyle='#8f5a06';x.beginPath();x.arc(0,5,sz/2,0,7);x.fill();x.drawImage(IM.coin,-sz/2,-sz/2,sz,sz);x.restore();if(q<.25)glow(c.px,c.py,26,'rgba(255,240,180,.9)',(1-q/.25)*.8)}}
+ const leave=inn(u(t,D-.7,D-.05));for(const c of items){const p=(t-(c.land-c.fall))/c.fall;if(p<0)continue;const sz=34+rnd(c.i,6)*8;if(p<1){const yy=lerp(-40,c.py,p*p);for(let k=2;k>0;k--)coin(c.px,lerp(-40,c.py,Math.max(0,p-k*.04)**2),sz,o*.2,Math.cos(p*16+c.i));coin(c.px,yy,sz,o,Math.cos(p*16+c.i),p*120)}else{const q=t-c.land,bh=Math.abs(Math.sin(Math.min(q,.5)*Math.PI/.25))*10*Math.exp(-q*7);x.save();x.translate(c.px,c.py-bh+leave*(H-c.py+60));x.scale(1,.58);x.rotate((rnd(c.i,7)-.5)*.5);x.globalAlpha=o;x.fillStyle='#8f5a06';x.beginPath();x.arc(0,5,sz/2,0,7);x.fill();x.drawImage(art('coin',sz),-sz/2,-sz/2,sz,sz);x.restore();if(q<.25)glow(c.px,c.py,26,'rgba(255,240,180,.9)',(1-q/.25)*.8)}}
  for(let i=0;i<12;i++)glint(rnd(i,8)*W,H-20-rnd(i,9)*(heavy?170:90),7+rnd(i,10)*9,o*Math.max(0,Math.sin(t*3.2+i*1.3))**4*u(t,t0+.8,t0+1.6)*(1-leave),t+i,'#fff6c8')}
 
 /* The name band the bigger gifts carry. */
@@ -225,7 +235,7 @@ function champagne(t,o){const cx=W-128,fy=H-104,T=1.35,T2=3.3;scrim(o,'44,32,6')
 /* Supercar: drifts in on smoke, revs with fire from the pipes, then launches and leaves the road burning. */
 function supercar(t,o){const fy=H-92,cw=Math.min(250,W*.74),T=3,k=cw/220,carX=tb=>lerp(-cw,W/2,out(u(tb,0,1.15)))+inn(u(tb,T,T+.7))*(W+cw+PADX);
  scrim(o,'50,8,8');dust(t,18,'#ffb0a0',o*.6);
- const inP=u(t,0,1.15),go=u(t,T,T+.7),cxr=carX(t),rev=t>1.3&&t<T?1:0,pop=rev*Math.max(0,Math.sin((t-1.3)*Math.PI*2.4))**3,drift=(1-out(inP))*-.13+inn(go)*-.05,cy=fy-34+rev*Math.sin(t*70)*1.1*(.4+.6*pop);
+ const inP=u(t,0,1.15),go=u(t,T,T+.7),cxr=carX(t),rev=t>1.3&&t<T?1:0,pop=rev*Math.max(0,Math.sin((t-1.3)*Math.PI*2.4))**3,drift=(1-out(inP))*-.13+inn(go)*-.05,cy=fy-34+rev*Math.sin(t*36)*.9*(.4+.6*pop);
  floorLight(W/2,fy+18,330,'255,90,60',o*.6);x.save();x.globalAlpha=o*.55;x.fillStyle='rgba(0,0,0,.6)';x.fillRect(-PADX,fy+8,W+PADX*2,3);x.restore();
  const mk=o*(1-u(t,T+.9,T+2));if(mk>0){x.save();x.globalAlpha=mk*.55;x.strokeStyle='#0a0a0c';x.lineWidth=4;x.lineCap='round';for(const dy of[9,17]){x.beginPath();x.moveTo(-PADX,fy+dy);x.lineTo(Math.min(cxr-cw*.3,W/2-cw*.3),fy+dy);x.stroke()}x.restore()}
  if(go>0){const a=o*u(t,T,T+.25)*(1-u(t,T+1.3,T+2.9)),x1=Math.min(cxr-cw*.45,W+PADX);for(let i=0;i<34;i++){const px=W/2-cw*.3+i*18;if(px>x1)break;flame(px,fy+14,20,(16+rnd(i,2)*20)*(.7+.3*Math.sin(t*14+i*2.1)),t*9+i,a)}}
@@ -247,7 +257,7 @@ function smokeOut(t,o){const fill=u(t,.2,2.4),a=o*(1-u(t,6.5,7.6)),big=W>600?1.5
  const lz=a*u(t,1.1,1.7);if(lz>0){x.save();x.globalCompositeOperation='lighter';x.lineCap='round';for(let i=0;i<7;i++){const left=i%2,ox=i<4?(left?0:W):W*(.15+.7*rnd(i,91)),oy=i<4?0:H,base=i<4?(left?.95:Math.PI-.95):-Math.PI/2,ang=base+Math.sin(t*(.8+rnd(i,92)*.9)+i*1.7)*.55,col=i%3===2?'255,80,220':'90,255,140';
    for(const[lw,al]of[[16,.06],[6,.15],[1.6,.85]]){x.strokeStyle=`rgba(${col},${al*lz})`;x.lineWidth=lw;x.beginPath();x.moveTo(ox,oy);x.lineTo(ox+Math.cos(ang)*L,oy+Math.sin(ang)*L);x.stroke()}}x.restore()}
  for(let i=0;i<34;i++){const yy=(t*(.03+rnd(i,93)*.05)+rnd(i,94))%1,px=W*(rnd(i,95)*1.2-.1)+Math.sin(t*.6+i)*30,py=H*(1.1-yy*1.3*fill),r=(90+rnd(i,96)*110)*big*(.6+yy*.8),al=.34*a*fill*Math.sin(Math.min(1,yy*1.2)*Math.PI);if(al<=0)continue;
-  const g=x.createRadialGradient(px,py,0,px,py,r);g.addColorStop(0,`rgba(170,235,185,${al})`);g.addColorStop(.6,`rgba(120,190,140,${al*.5})`);g.addColorStop(1,'rgba(120,190,140,0)');x.fillStyle=g;x.fillRect(px-r,py-r,r*2,r*2)}
+  x.globalAlpha=cl(al);x.drawImage(light('smoke',[[0,'rgba(170,235,185,1)'],[.6,'rgba(120,190,140,.5)'],[1,'rgba(120,190,140,0)']]),px-r,py-r,r*2,r*2)}x.globalAlpha=1;
  for(let i=0;i<28;i++){const t0=1.9+rnd(i,97)*4.1,p=(t-t0)/(1.5+rnd(i,99)*.7);if(p<=0||p>=1)continue;imr(['pizza','donut','cookie'][i%3],W*(.06+((i*.618+.4)%1)*.88)+Math.sin(p*4+i)*14,lerp(-60,H+60,p),(46+rnd(i,100)*34)*big,a,rnd(i,101)*6+p*(rnd(i,102)-.5)*8)}
  ribbon(W/2,H*.82,back(u(t,1.4,2),1.2)*(1-u(t,6.2,6.55)),o,'#eafff0','#59d98a','#15703c','#06301a','SMOKE OUT');
  for(let i=0;i<10;i++)glint(rnd(i,103)*W,rnd(i,104)*H,7+rnd(i,105)*9,a*fill*Math.max(0,Math.sin(t*3+i*1.7))**4,t+i,'#d8ffe4')}
@@ -280,8 +290,9 @@ function ferns(p,o,deep){const N=Math.max(18,Math.round((W+H)/56)),reach=Math.mi
   x.strokeStyle=pass?`rgba(238,251,255,${.72*o})`:`rgba(120,200,255,${.22*o})`;x.lineWidth=pass?1:3.4;x.stroke()}
  x.restore();
  for(const[a,b,c,d2]of[[0,0,0,1],[0,H,0,-1],[0,0,1,0],[W,0,-1,0]]){const wd=reach*.1*p,g=x.createLinearGradient(a,b,a+c*wd,b+d2*wd);g.addColorStop(0,`rgba(226,246,255,${.55*o*p})`);g.addColorStop(1,'rgba(226,246,255,0)');x.fillStyle=g;x.fillRect(0,0,W,H)}}
-function frost(p,o){if(p<=0||o<=0)return;if(p<1||typeof document==='undefined'){ferns(p,o,false);return}
+function frost(p,o){if(p<=0||o<=0)return;
  if(!FROST||FROST.w!==W||FROST.h!==H){const c=document.createElement('canvas');c.width=Math.ceil(W*2);c.height=Math.ceil(H*2);const keep=x;x=c.getContext('2d');x.scale(2,2);ferns(1,1,true);x=keep;FROST={c,w:W,h:H}}
+ if(p<1){/* It creeps in from the edges: the finished ice, with a clear middle that closes. */const m=FROST.m||(FROST.m=document.createElement('canvas'));if(m.width!==Math.ceil(W)||m.height!==Math.ceil(H)){m.width=Math.ceil(W);m.height=Math.ceil(H)}const g=m.getContext('2d'),R=Math.hypot(W,H)/2,far=R*(1.05-.95*p);g.globalCompositeOperation='copy';g.drawImage(FROST.c,0,0,W,H);g.globalCompositeOperation='destination-out';const v=g.createRadialGradient(W/2,H/2,Math.max(0,far-R*.3),W/2,H/2,far);v.addColorStop(0,'#000');v.addColorStop(1,'rgba(0,0,0,0)');g.globalAlpha=1-u(p,.85,1);g.fillStyle=v;g.fillRect(0,0,W,H);g.globalAlpha=1;x.save();x.globalCompositeOperation='lighter';x.globalAlpha=cl(o);x.drawImage(m,0,0,W,H);x.restore();return}
  x.save();x.globalCompositeOperation='lighter';x.globalAlpha=cl(o);x.drawImage(FROST.c,0,0,W,H);x.restore()}
 function crack(cx,cy,i,q,o){const g=out(u(q,0,.18));if(g<=0||o<=0)return;const n=8,pts=[];x.save();x.lineJoin='round';x.lineCap='round';
  for(let pass=0;pass<2;pass++){x.beginPath();for(let r=0;r<n;r++){const a=r/n*Math.PI*2+rnd(i*9+r,21)*.6,L=(44+rnd(i*9+r,22)*96)*g;let px=cx,py=cy;x.moveTo(px,py);
@@ -290,8 +301,8 @@ function crack(cx,cy,i,q,o){const g=out(u(q,0,.18));if(g<=0||o<=0)return;const n
   x.strokeStyle=pass?`rgba(255,255,255,${.9*o})`:`rgba(90,180,255,${.4*o})`;x.lineWidth=pass?1.3:4;x.stroke()}
  x.restore()}
 function iceOut(t,o){const cx=W/2,cy=H*.4,TS=6.7,gone=1-u(t,TS,TS+.3),grow=out(u(t,0,1.3)),big=W>600?1.35:1,ND=14,FL=.5;
- let sh=0;for(let i=0;i<ND;i++){const q=t-(1.3+i*.34+rnd(i,11)*.1)-FL;if(q>=0&&q<.15)sh=Math.max(sh,1-q/.15)}if(t>=TS&&t<TS+.3)sh=Math.max(sh,1-u(t,TS,TS+.3));
- x.save();x.translate(Math.sin(t*95)*4*sh,Math.cos(t*80)*3*sh);
+ let sh=0;for(let i=0;i<ND;i++){const q=t-(1.3+i*.34+rnd(i,11)*.1)-FL;sh+=shudder(q,.3)*.45}sh+=shudder(t-TS,.45);
+ x.save();x.translate(2*sh,3*sh);
  x.fillStyle=`rgba(4,10,22,${.3*o*gone})`;x.fillRect(-8,-8,W+16,H+16);x.fillStyle=`rgba(60,150,235,${.16*o*grow*gone})`;x.fillRect(-8,-8,W+16,H+16);
  const v=x.createRadialGradient(cx,H*.45,Math.min(W,H)*.22,cx,H*.45,Math.hypot(W,H)*.6);v.addColorStop(0,'rgba(200,235,255,0)');v.addColorStop(1,`rgba(214,242,255,${.42*o*grow*gone})`);x.fillStyle=v;x.fillRect(-8,-8,W+16,H+16);
  frost(grow,o*gone);
@@ -332,7 +343,7 @@ function drawStage(g,key,t,w,h,opts){const k=opts.boxed?Math.min(h/270,w/300):h/
  const fx=CENTRED[key]?W/2:W-130,tx=w/2-fx*k;PADX=Math.abs(tx)/k+40;
  NAME=String(opts.name||'').toUpperCase().slice(0,14);TARGET=opts.target?{x:(opts.target.x-tx)/k,y:opts.target.y/k}:{x:(34-tx)/k,y:40/k};
  x.save();x.clearRect(0,0,w,h);
- const o=fd(t,0,g.D-.02,.4);const [tint,hits]=FX[key];let pn=0;for(const hh of hits)if(t>=hh)pn=Math.max(pn,1-out(u(t,hh,hh+.45)));
+ const o=fd(t,0,g.D-.02,.4);const [tint,hits]=FX[key];let pn=0;for(const hh of hits)if(t>=hh)pn=Math.max(pn,knock(t-hh));
  if(!BOXED){x.fillStyle=`rgba(0,0,0,${.42*o})`;x.fillRect(0,0,w,h);  const v=x.createRadialGradient(w/2,h*.5,h*.2,w/2,h*.5,Math.max(w,h)*.75);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,`rgba(0,0,0,${.4*o})`);x.fillStyle=v;x.fillRect(0,0,w,h);}
  const c=x.createRadialGradient(w/2,h*.55,0,w/2,h*.55,h*.7);c.addColorStop(0,`rgba(${tint},${.22*o})`);c.addColorStop(1,`rgba(${tint},0)`);x.fillStyle=c;x.fillRect(0,0,w,h);
  x.save();x.translate(tx,0);x.scale(k,k);const pz=1+pn*.03,py0=H-160;x.translate(fx,py0);x.scale(pz,pz);x.translate(-fx,-py0);g.f(t,o);x.restore();
@@ -360,7 +371,7 @@ function drawHalf(g,key,t,w,h,opts){const k=Math.min(h*.5/270,w/250);W=w/k;H=h/k
  const fx=CENTRED[key]?W/2:W-130,tx=w/2-fx*k;PADX=Math.abs(tx)/k+40;
  NAME=String(opts.name||'').toUpperCase().slice(0,14);TARGET=opts.target?{x:(opts.target.x-tx)/k,y:opts.target.y/k}:{x:(34-tx)/k,y:40/k};
  x.save();x.clearRect(0,0,w,h);
- const o=fd(t,0,g.D-.02,.4);const [tint,hits]=FX[key];let pn=0;for(const hh of hits)if(t>=hh)pn=Math.max(pn,1-out(u(t,hh,hh+.45)));
+ const o=fd(t,0,g.D-.02,.4);const [tint,hits]=FX[key];let pn=0;for(const hh of hits)if(t>=hh)pn=Math.max(pn,knock(t-hh));
  const shade=(col,a,from=.4)=>{const v=x.createLinearGradient(0,h*from,0,h);v.addColorStop(0,`rgba(${col},0)`);v.addColorStop(.35,`rgba(${col},${a*.45})`);v.addColorStop(1,`rgba(${col},${a})`);x.fillStyle=v;x.fillRect(0,h*from,w,h*(1-from))};
  shade('0,0,0',.4*o);shade(tint,.2*o,.45);
  x.save();x.translate(tx,(1-out(u(t,0,.5)))*h*.05);x.scale(k,k);const pz=1+pn*.03,py0=H-120;x.translate(fx,py0);x.scale(pz,pz);x.translate(-fx,-py0);g.f(t,o);x.restore();
@@ -372,7 +383,7 @@ function drawHalf(g,key,t,w,h,opts){const k=Math.min(h*.5/270,w/250);W=w/k;H=h/k
 function drawFull(g,key,t,w,h,opts){const s=Math.min(w/390,h/620);W=w/s;H=h/s;B=H-281;
  NAME=String(opts.name||'').toUpperCase().slice(0,14);
  x.save();x.scale(s,s);x.clearRect(0,0,W,H);
- const o=fd(t,0,g.D-.02,.4);const [tint,hits]=FX[key];let pn=0;for(const hh of hits)if(t>=hh)pn=Math.max(pn,1-out(u(t,hh,hh+.45)));
+ const o=fd(t,0,g.D-.02,.4);const [tint,hits]=FX[key];let pn=0;for(const hh of hits)if(t>=hh)pn=Math.max(pn,knock(t-hh));
  vign(o);
  x.save();const pz=1+pn*.035;x.translate(W/2,H/2);x.scale(pz,pz);x.translate(-W/2,-H/2);g.f(t,o);x.restore();
  bokeh(t,tint,o,true);for(const hh of hits)if(t>=hh&&t<hh+.22){x.fillStyle=`rgba(${tint},${.16*(1-u(t,hh,hh+.22))})`;x.fillRect(0,0,W,H)}
@@ -382,6 +393,11 @@ function drawFull(g,key,t,w,h,opts){const s=Math.min(w/390,h/620);W=w/s;H=h/s;B=
 const STILL={heart:1.4,chocolate:2,bouquet:2.1,crown:1.6,magicRing:2.4,spartans:2.8,party:1.9,gold3:1.4,champagne:2.1,supercar:2,smokeOut:3.6,nice:3.2,iceOut:3.6,gold10:1.4,ultimate:1.9};
 /** The most one frame moves a gift on, and the gap between frames that means the page was put away. */
 const STEP_MS=100,AWAY_MS=4000;
+/** The most pixels a gift is drawn with, a phone screen at full sharpness. A big window is drawn a little softer instead of slower. */
+const MAX_PIXELS=2.2e6;
+/** A device that cannot keep up at this gap between frames gets fewer pixels, down to EASE_MIN of them per side. */
+const SLOW_MS=21,EASE_FRAMES=14,EASE_MIN=.6;
+let ease=1;
 /** How long that still picture stays, fades included. */
 export const GIFT_STILL_SECONDS=2.8;
 
@@ -399,12 +415,15 @@ export function playGift(canvas,key,opts={}){let raf=0,stopped=false,finish;cons
  const calm=opts.calm===true;
  const seconds=calm?GIFT_STILL_SECONDS:g.D;
  // The drawing is let go once the gift ends, so a full-screen canvas does not sit in memory between gifts.
- const ctx=canvas.getContext('2d');const end=()=>{if(stopped)return;stopped=true;cancelAnimationFrame(raf);ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,canvas.width,canvas.height);if(calm)canvas.style.opacity='';canvas.width=canvas.height=1;finish()};
+ const ctx=canvas.getContext('2d');const end=()=>{if(stopped)return;stopped=true;cancelAnimationFrame(raf);ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,canvas.width,canvas.height);if(calm)canvas.style.opacity='';canvas.width=canvas.height=1;dropCopies();finish()};
  // The gift's own clock: it starts with the first frame that is drawn and never jumps. A busy
  // moment (a sheet closing, a slow phone) holds the gift for that moment instead of eating its
  // opening or skipping it. Only a long gap (the page was put away) ends it.
- loadGiftArt().then(()=>{if(stopped)return;let t=0,last=0,drawn='';const frame=now=>{if(stopped)return;const gap=last?now-last:0;last=now;if(gap>AWAY_MS)return end();t+=Math.min(gap,STEP_MS)/1000;if(t>=seconds)return end();
-  const box=canvas.getBoundingClientRect(),w=box.width||canvas.clientWidth,h=box.height||canvas.clientHeight;if(w>0&&h>0){const dpr=Math.min(2,window.devicePixelRatio||1),pw=Math.round(w*dpr),ph=Math.round(h*dpr);if(canvas.width!==pw||canvas.height!==ph){canvas.width=pw;canvas.height=ph}
-   if(calm){canvas.style.opacity=String(fd(t,0,seconds,.5));if(drawn!==pw+'x'+ph){drawn=pw+'x'+ph;ctx.setTransform(dpr,0,0,dpr,0,0);drawGift(ctx,key,STILL[key]??g.D/2,w,h,opts)}}
-   else{ctx.setTransform(dpr,0,0,dpr,0,0);drawGift(ctx,key,t,w,h,opts)}}raf=requestAnimationFrame(frame)};raf=requestAnimationFrame(frame)});
+ loadGiftArt().then(()=>{if(stopped)return;let t=0,last=0,drawn='',n=0,sum=0;
+ /* Settles how sharp this device can draw and stay smooth, and remembers it for the next gift. */
+ const pace=gap=>{if(calm||!gap||gap>STEP_MS)return;sum+=gap;if(++n<EASE_FRAMES)return;if(sum/n>SLOW_MS)ease=Math.max(EASE_MIN,ease*.8);n=sum=0};
+ const frame=now=>{if(stopped)return;const gap=last?now-last:0;last=now;if(gap>AWAY_MS)return end();t+=Math.min(gap,STEP_MS)/1000;pace(gap);if(t>=seconds)return end();
+  const box=canvas.getBoundingClientRect(),w=box.width||canvas.clientWidth,h=box.height||canvas.clientHeight;if(w>0&&h>0){const dpr=Math.min(2,window.devicePixelRatio||1,Math.sqrt(MAX_PIXELS/(w*h)))*ease,pw=Math.round(w*dpr),ph=Math.round(h*dpr);if(canvas.width!==pw||canvas.height!==ph){canvas.width=pw;canvas.height=ph}
+   if(calm){canvas.style.opacity=String(fd(t,0,seconds,.5));if(drawn!==pw+'x'+ph){drawn=pw+'x'+ph;ctx.setTransform(pw/w,0,0,ph/h,0,0);drawGift(ctx,key,STILL[key]??g.D/2,w,h,opts)}}
+   else{ctx.setTransform(pw/w,0,0,ph/h,0,0);drawGift(ctx,key,t,w,h,opts)}}raf=requestAnimationFrame(frame)};raf=requestAnimationFrame(frame)});
  return{done,stop:end,seconds}}

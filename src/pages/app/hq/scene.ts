@@ -1,13 +1,14 @@
 import * as T from 'three';
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
 import { GTAOPass } from 'three/examples/jsm/postprocessing/GTAOPass.js';
+import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import { desks, nearby, walkable, route } from './floor';
 import { fitOut } from './atrium';
 import { airBanner } from './banner';
-import { at, confetti, ease, surface } from './kit';
+import { airy, at, confetti, crisp, ease, surface, wrap } from './kit';
 import { dances, person, type Move } from './people';
 import { glass, workWall, type Section } from './wall';
 import skyline from './night.webp';
@@ -61,6 +62,7 @@ export function enter(host: HTMLElement, {proximity,inspect,...report}: Report) 
   }
   composer.addPass(new UnrealBloomPass(new T.Vector2(4,4),.38,.7,1));
   composer.addPass(new OutputPass());
+  const edges=new ShaderPass(crisp);composer.addPass(edges);
   const sky=new T.TextureLoader().load(skyline);
   sky.colorSpace=T.SRGBColorSpace;
   const env=surface(768,384);
@@ -113,7 +115,11 @@ export function enter(host: HTMLElement, {proximity,inspect,...report}: Report) 
     const display=surface(896,448);
     const screen=new T.Mesh(new T.PlaneGeometry(1.34,.687),new T.MeshBasicMaterial({map:display.map}));
     screen.position.set(x+Math.sign(x)*.54,1.38,z+.039);scene.add(screen);
-    return display;
+    // Seen from across the room a screen shows its headline, big enough to read.
+    const sign=surface(448,230);
+    const headline=new T.Mesh(screen.geometry,new T.MeshBasicMaterial({map:sign.map,transparent:true,opacity:0}));
+    headline.position.copy(screen.position);headline.position.z+=.002;headline.visible=false;scene.add(airy(headline));
+    return {...display,sign,headline};
   });
   const marker=new T.Mesh(new T.RingGeometry(.19,.225,40),new T.MeshBasicMaterial({color:0x70ffff}));
   marker.rotation.x=-Math.PI/2;marker.visible=false;scene.add(marker);
@@ -206,7 +212,7 @@ export function enter(host: HTMLElement, {proximity,inspect,...report}: Report) 
     const spot=touch(e), hit=ray.intersectObjects(targets,false)[0];
     if(hit && !atWall && (!spot || hit.distance<spot.distanceTo(camera.position))){inspect(hit.object.userData.index);return;}
     if(spot){
-      if(!atWall){toWall();return;}
+      if(!atWall){toWall(wall.app(spot));return;}
       const id=wall.find(spot)??'';
       wall.pick(id);report.pick(id);
       return;
@@ -230,27 +236,34 @@ export function enter(host: HTMLElement, {proximity,inspect,...report}: Report) 
   const resize=()=>{
     const {clientWidth:w,clientHeight:h}=host;
     if(!w||!h)return;
-    const ratio=Math.min(devicePixelRatio,compact?1.6:1.75,Math.sqrt((compact?1100000:2600000)/(w*h)))*sharpness;
+    // Never below the screen's own pixels up to a 1440p window; beyond that the picture is capped.
+    const ratio=Math.min(devicePixelRatio,2,Math.sqrt((compact?1500000:3700000)/(w*h)))*sharpness;
+    edges.uniforms.texel.value.set(1/(w*ratio),1/(h*ratio));
     renderer.setPixelRatio(ratio);renderer.setSize(w,h);composer.setPixelRatio(ratio);composer.setSize(w,h);
     camera.aspect=w/h;lens();
   };
   const observer=new ResizeObserver(resize);
   observer.observe(host);
   const moving=new T.Vector2();
-  let frameCount=0, measuredAt=0, odd=false;
+  let frameCount=0, measuredAt=0, odd=false, slow=0, settled=false, was=0;
   function frame(time:number) {
-    if(document.hidden){previous=time;measuredAt=0;return;}
+    if(document.hidden){previous=time;measuredAt=0;slow=0;return;}
     if(time-previous<(compact?29:11))return;
     if(!measuredAt){measuredAt=time;frameCount=0;}
     frameCount++;
     if(time-measuredAt>3000){
       const fps=1000*frameCount/(time-measuredAt);
       // The costliest extras go first when a device can't keep up.
-      if(fps<(compact?24:38)){
+      // Sharpness goes last and never far, and comes back if giving it up made no difference.
+      if(was){
+        if(fps<was*1.12){sharpness=Math.min(1,sharpness/.86);settled=true;resize();}
+        was=0;slow=0;
+      }else slow=fps<(compact?22:34)?slow+1:0;
+      if(slow>1 && !settled){
+        slow=0;
         if(contact?.enabled)contact.enabled=false;
-        else if(sharpness>.7){sharpness*=.82;resize();}
         else if(gloss.layer.visible)gloss.layer.visible=false;
-        else if(sharpness>.5){sharpness*=.82;resize();}
+        else if(sharpness>.75){was=fps;sharpness*=.86;resize();}
       }
       measuredAt=time;frameCount=0;
     }
@@ -328,7 +341,11 @@ export function enter(host: HTMLElement, {proximity,inspect,...report}: Report) 
       glow.intensity+=((dancing?22*beat:0)-glow.intensity)*ease(6,dt);
       glow.position.x=Math.sin(clock*1.1+i*Math.PI)*1.3;
     });
-    wall.step(dt,clock,!atWall && !still && !holding);
+    wall.step(dt,clock,!atWall && !still && !holding,camera.position.distanceTo(wall.pane.position));
+    displays.forEach(({headline})=>{
+      const far=T.MathUtils.smoothstep(headline.position.distanceTo(p),4.5,5.3);
+      headline.material.opacity=far;headline.visible=far>.01;
+    });
     paper.step(dt);banner.step(dt,clock,camera,near);
     // Phones refresh shadows every other picture.
     odd=!odd;renderer.shadowMap.autoUpdate=!compact||odd;
@@ -361,8 +378,15 @@ export function enter(host: HTMLElement, {proximity,inspect,...report}: Report) 
     },
     stock(sections:Section[]){wall.update(sections);},
     update(screens:Screen[]){
-      displays.forEach(({ctx:c,map},i)=>{
-        const {title,count,rows}=screens[i];
+      displays.forEach(({ctx:c,map,sign},i)=>{
+        const {title,count,rows}=screens[i], b=sign.ctx;
+        b.fillStyle='#0b1c28';b.fillRect(0,0,448,230);
+        b.fillStyle=desks[i].x<0?'#d3acff':'#78e0ef';b.fillRect(0,0,448,9);
+        b.font='800 72px Manrope,system-ui';b.fillStyle='#fff';b.fillText(title,24,90,count===undefined?400:290);
+        if(count!==undefined){b.textAlign='right';b.fillStyle='#5dffa8';b.fillText(count,424,90);b.textAlign='left';}
+        b.font='700 42px Manrope,system-ui';b.fillStyle='#dcebf2';
+        wrap(b,rows[0]?.text??'',400,2).forEach((line,j)=>b.fillText(line,24,154+j*48));
+        sign.map.needsUpdate=true;
         people[i].busy=screens[i].busy;
         const accent=desks[i].x<0?'#d3acff':'#78e0ef';
         const grad=c.createLinearGradient(0,0,875,440);

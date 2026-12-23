@@ -1,5 +1,5 @@
 import * as T from 'three';
-import { airy, ease, surface } from './kit';
+import { airy, ease, surface, wrap } from './kit';
 
 export type Line = { id: string; text: string; note: string; color: string };
 export type Section = { name: string; count: string; lines: Line[]; idle: string };
@@ -15,11 +15,11 @@ export function workWall(scene: T.Scene, behind: T.Object3D[], compact: boolean)
   const eye = new T.PerspectiveCamera();
   eye.layers.set(1);
   behind.forEach(object => object.traverse(o => o.layers.enable(1)));
-  const uniforms = { view: { value: view.texture }, size: { value: new T.Vector2(glass.width, glass.height) }, time: { value: 0 }, slide: { value: 0 } };
+  const uniforms = { view: { value: view.texture }, size: { value: new T.Vector2(glass.width, glass.height) }, time: { value: 0 }, slide: { value: 0 }, far: { value: 0 } };
   const pane = new T.Mesh(new T.PlaneGeometry(glass.width, glass.height), new T.ShaderMaterial({
     uniforms, transparent: true, depthWrite: false,
     vertexShader: 'varying vec2 spot; varying vec4 seen; varying vec3 world; void main() { spot = position.xy; world = (modelMatrix * vec4(position, 1.)).xyz; seen = projectionMatrix * modelViewMatrix * vec4(position, 1.); gl_Position = seen; }',
-    fragmentShader: `uniform sampler2D view; uniform vec2 size; uniform float time, slide; varying vec2 spot; varying vec4 seen; varying vec3 world;
+    fragmentShader: `uniform sampler2D view; uniform vec2 size; uniform float time, slide, far; varying vec2 spot; varying vec4 seen; varying vec3 world;
       float box(vec2 p) { vec2 q = abs(p) - size * .5 + .2; return length(max(q, 0.)) + min(max(q.x, q.y), 0.) - .2; }
       vec3 blurred(vec2 uv, float spread) {
         vec3 sum = vec3(0.);
@@ -39,10 +39,11 @@ export function workWall(scene: T.Scene, behind: T.Object3D[], compact: boolean)
         float glance = pow(1. - abs(ray.z), 2.);
         vec3 film = .5 + .5 * cos(6.283 * (vec3(0., .33, .62) + spot.x * .09 + spot.y * .16 + ray.x * .7 + time * .025 + slide * .06));
         // Strong light behind the glass is softened, so the words stay readable in front of it.
-        vec3 c = back * .62 / (1. + dot(back, vec3(.5, .9, .6)) * 1.9) + vec3(.01, .016, .042);
-        c += film * (.028 + glance * .1 + edge * .1);
+        vec3 c = back * mix(.42, .24, far) / (1. + dot(back, vec3(.5, .9, .6)) * 1.9) + vec3(.008, .013, .036);
+        c += film * (mix(.022, .01, far) + glance * .1 + edge * .1);
         c += vec3(.5, .8, 1.) * .05 * smoothstep(.25, 0., abs(fract((spot.x + spot.y * .55) * .11 - time * .03) - .5));
-        c += vec3(.3, .7, 1.) * .012 * sin(spot.y * 150. - time * 2.);
+        // Fine lines only while they are wide enough to draw cleanly.
+        c += vec3(.3, .7, 1.) * .012 * smoothstep(1.6, .5, fwidth(spot.y) * 150.) * sin(spot.y * 150. - time * 2.);
         c += (film * .5 + vec3(.35, .75, 1.)) * (smoothstep(-.022, -.006, d) * 1.05 + smoothstep(-.16, 0., d) * .1);
         gl_FragColor = vec4(c, smoothstep(0., -.012, d));
       }`,
@@ -57,13 +58,41 @@ export function workWall(scene: T.Scene, behind: T.Object3D[], compact: boolean)
   const columns = Array.from({ length: shown + 2 }, () => {
     const { ctx, map } = surface(wide, tall);
     const mesh = new T.Mesh(shape, new T.ShaderMaterial({
-      uniforms: { map: { value: map }, reach: { value: glass.width / 2 } }, transparent: true, depthWrite: false,
+      uniforms: { map: { value: map }, reach: { value: glass.width / 2 }, far: uniforms.far }, transparent: true, depthWrite: false,
       vertexShader: 'varying vec2 at; varying float side; void main() { at = uv; vec4 p = modelMatrix * vec4(position, 1.); side = p.x; gl_Position = projectionMatrix * viewMatrix * p; }',
-      fragmentShader: 'uniform sampler2D map; uniform float reach; varying vec2 at; varying float side; void main() { vec4 c = texture2D(map, at); gl_FragColor = vec4(c.rgb * 1.05, c.a * smoothstep(reach - .015, reach - .1, abs(side))); }',
+      fragmentShader: 'uniform sampler2D map; uniform float reach, far; varying vec2 at; varying float side; void main() { vec4 c = texture2D(map, at, -.6); gl_FragColor = vec4(c.rgb * 1.05, c.a * (1. - far) * smoothstep(reach - .015, reach - .1, abs(side))); }',
     }));
     mesh.renderOrder = 3; wall.add(airy(mesh));
     return { ctx, map, mesh, key: '' };
   });
+
+  // From across the room the lists are too small to read, so each app shows a big headline instead.
+  const posters = Array.from({ length: shown }, (_, i) => {
+    const { ctx, map } = surface(wide, tall);
+    const mesh = new T.Mesh(shape, new T.ShaderMaterial({
+      uniforms: { map: { value: map }, far: uniforms.far }, transparent: true, depthWrite: false,
+      vertexShader: 'varying vec2 at; void main() { at = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
+      fragmentShader: 'uniform sampler2D map; uniform float far; varying vec2 at; void main() { vec4 c = texture2D(map, at, -.6); gl_FragColor = vec4(c.rgb * 1.1, c.a * far); }',
+    }));
+    mesh.position.x = (i - (shown - 1) / 2) * columnWidth; mesh.renderOrder = 3; wall.add(airy(mesh));
+    return { g: ctx, map, mesh, key: '' };
+  });
+  function headline({ g, map }: typeof posters[number], { name, count, lines, idle }: Section, first: boolean) {
+    const left = 46, room = wide - left - 34;
+    g.clearRect(0, 0, wide, tall); g.textBaseline = 'alphabetic';
+    if (!first) { g.fillStyle = '#ffffff30'; g.fillRect(4, 70, 3, tall - 140); }
+    g.font = '800 148px Manrope,system-ui'; g.fillStyle = '#fff'; g.fillText(name, left, 186, room);
+    g.font = '700 66px Manrope,system-ui'; g.fillStyle = '#5dffa8'; g.fillText(count, left, 286, room);
+    let y = 350;
+    g.font = '700 62px Manrope,system-ui';
+    for (const { text, color } of lines.length ? lines.slice(0, 3) : [{ text: idle, color: '#8fb4ff' }]) {
+      g.fillStyle = color; g.beginPath(); g.roundRect(left, y + 14, 12, 184, 6); g.fill();
+      g.fillStyle = '#fff';
+      wrap(g, text, room - 40, 3).forEach((line, row) => g.fillText(line, left + 40, y + 62 + row * 64));
+      y += 230;
+    }
+    map.needsUpdate = true;
+  }
 
   let sections: Section[] = [], strip: { section: number; page: number; pages: number }[] = [], version = 0, picked = '';
   /** `spot` is the column in the middle of the glass. */
@@ -111,6 +140,10 @@ export function workWall(scene: T.Scene, behind: T.Object3D[], compact: boolean)
     update(fresh: Section[]) {
       const first = !strip.length;
       sections = fresh; version++;
+      posters.forEach((poster, i) => {
+        const section = fresh[i], key = section ? JSON.stringify([section.name, section.count, section.idle, section.lines.slice(0, 3)]) : '';
+        if (section && key !== poster.key) { poster.key = key; headline(poster, section, !i); }
+      });
       strip = fresh.flatMap(({ lines }, section) => { const pages = Math.max(1, Math.ceil(lines.length / rows)); return Array.from({ length: pages }, (_, page) => ({ section, page, pages })); });
       if (first) spot = goal = limits()[0]; else goal = snap(goal);
     },
@@ -128,8 +161,12 @@ export function workWall(scene: T.Scene, behind: T.Object3D[], compact: boolean)
       const row = Math.floor(((glass.height / 2 - (point.y - glass.y)) / glass.height * tall - head) / rowTall);
       return place && row >= 0 && row < rows ? sections[place.section].lines[place.page * rows + row]?.id : undefined;
     },
+    /** The app whose headline is at a point on the glass, while headlines show. */
+    app(point: T.Vector3) { return uniforms.far.value > 0.5 ? T.MathUtils.clamp(Math.floor((point.x + glass.width / 2) / columnWidth), 0, shown - 1) : undefined; },
     pick(id: string) { picked = id; },
-    step(dt: number, time: number, idle: boolean) {
+    step(dt: number, time: number, idle: boolean, away: number) {
+      const far = T.MathUtils.smoothstep(away, 5.2, 7.4);
+      uniforms.far.value = far; posters.forEach(({ mesh, key }) => { mesh.visible = far > 0.01 && !!key; });
       if (!strip.length) return;
       if (settle > 0 && (settle -= dt) <= 0) goal = snap(goal);
       // Left alone, it moves on to the next app by itself.
@@ -142,7 +179,7 @@ export function workWall(scene: T.Scene, behind: T.Object3D[], compact: boolean)
         const index = from + i, column = columns[((index % columns.length) + columns.length) % columns.length];
         column.mesh.position.x = (index - spot) * columnWidth;
         draw(column, index);
-        if (Math.abs(column.mesh.position.x) > (glass.width + columnWidth) / 2) column.mesh.visible = false;
+        if (far > 0.99 || Math.abs(column.mesh.position.x) > (glass.width + columnWidth) / 2) column.mesh.visible = false;
       }
     },
     /** Draws what is behind the glass, from where the visitor stands. */
@@ -154,6 +191,6 @@ export function workWall(scene: T.Scene, behind: T.Object3D[], compact: boolean)
       renderer.setRenderTarget(view); renderer.clear(); renderer.render(scene, eye); renderer.setRenderTarget(null);
       renderer.shadowMap.autoUpdate = shadows;
     },
-    dispose() { view.dispose(); columns.forEach(({ map }) => map.dispose()); },
+    dispose() { view.dispose(); [...columns, ...posters].forEach(({ map }) => map.dispose()); },
   };
 }

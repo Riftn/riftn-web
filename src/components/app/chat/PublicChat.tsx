@@ -1,4 +1,5 @@
 import { useReactionJump } from '@/hooks/use-reaction-jump';
+import { outsidePosition } from '@/lib/global-chat-reactions';
 import { ChatLinesLoading } from '@/components/app/chat/ChatLoading';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useDraftState } from "@/hooks/use-draft-state";
@@ -646,15 +647,16 @@ export function PublicChat({ onBack, embedded = false, phoneB = false, headerAct
     const container = scrollContainerRef.current;
     if (!container || !container.clientHeight || document.hidden) return 'unknown';
     const row = document.getElementById(chatMessageDomId(id));
-    if (!row || !container.contains(row)) return hasNewer ? 'unknown' : 'above';
+    if (!row || !container.contains(row)) return outsidePosition(id, lineIds[0], lineIds[lineIds.length - 1], hasNewer);
     const box = container.getBoundingClientRect();
     const rect = row.getBoundingClientRect();
     if (rect.bottom <= box.top) return 'above';
     return rect.top >= box.bottom ? 'below' : 'visible';
-  }, [hasNewer]);
+  }, [hasNewer, lineIds]);
+  const awayFromNewest = hasNewer || scrolledUp || unreadBelow > 0;
   const reaction = useReactionJump(isAuthenticated ? walletAddress : null, selectedRoomId,
     !messagesLoading && !isBanned && !whalesOn && !isSearchOpen && !historyError,
-    hiddenLines, reactionPosition, isConnected, id => apiMessages.some(m => m.id === id));
+    hiddenLines, reactionPosition, isConnected, id => apiMessages.some(m => m.id === id), !awayFromNewest);
   useEffect(() => {
     if (!reaction.index || messagesLoading) return;
     for (const m of apiMessages) {
@@ -1301,33 +1303,32 @@ export function PublicChat({ onBack, embedded = false, phoneB = false, headerAct
             onNewer={() => void openResult(activeHit - 1)}
           />
         )}
-        {!hasNewer && !showSearchList && !isSearchOpen && (() => {
+        {!showSearchList && !isSearchOpen && (() => {
           // Same control as DMs: up to the unread line until it has been seen,
           // then down to the newest, counting every line still below you.
-          const up = !!unreadAnchor && !unreadMarkerSeen && unreadMarkerAbove;
-          const below = unreadBelow;
-          const down = scrolledUp || below > 0;
+          const up = !hasNewer && !!unreadAnchor && !unreadMarkerSeen && unreadMarkerAbove;
           // Resting on the newest line there is nothing below, so the same
-          // button points up at a line of yours with a new reaction.
-          const toReaction = !up && !down && !!reaction.id;
+          // button points up at a line of yours with a new reaction. Each tap
+          // steps to the next one up; after the last it goes down again.
+          const toReaction = !up && (!awayFromNewest || reaction.running) && !!reaction.id;
           return (
             <UnreadJumpButton
-              show={up || down || toReaction}
+              show={up || awayFromNewest || toReaction || reaction.running}
               up={up || toReaction}
               reaction={toReaction}
-              count={below}
-              onClick={up ? jumpToUnreadMarker : toReaction ? jumpToReaction : jumpToNewest}
+              count={toReaction || hasNewer ? 0 : unreadBelow}
+              onClick={up ? jumpToUnreadMarker : toReaction ? jumpToReaction : hasNewer ? () => { reaction.cancel(); void goToLatest(); } : jumpToNewest}
               className="absolute bottom-3 right-3 z-10"
             />
           );
         })()}
-        {hasNewer && !showSearchList && (
+        {hasNewer && isSearchOpen && !showSearchList && (
           <button
             type="button"
             data-chat-latest
             onClick={() => { reaction.cancel(); void goToLatest(); }}
             className="absolute right-3 z-10 flex h-9 items-center gap-1.5 rounded-full bg-white pl-3 pr-2.5 text-xs font-semibold text-black shadow-[0_8px_24px_rgba(0,0,0,0.35)]"
-            style={{ bottom: isSearchOpen ? '3.75rem' : '0.75rem' }}
+            style={{ bottom: '3.75rem' }}
           >
             {_copy('chatSearch.latest', { defaultValue: 'Latest' })}
             <ChevronsDown className="h-4 w-4" />
