@@ -24,6 +24,8 @@ import { UserMentionDropdown } from '@/components/app/mentions';
 import { useMention } from '@/hooks/use-mention';
 import { TranslatableText, replaceLinksWithEmoji, SharedTranslationContext } from '../TranslatableText';
 
+import { PastedGif } from '@/components/app/chat/PastedGif';
+import { pastedGif } from '@/lib/pasted-gif';
 import { EmojiGifPicker } from '../chat/EmojiGifPicker';
 import { formatTimeAgo } from '@/lib/feed-utils';
 import { useLiveChatRooms, useLiveChatMessages, useLiveChatPresence, type SupabaseLiveChatMessage } from '@/hooks/use-livechat';
@@ -225,6 +227,8 @@ export function SidebarChat({ isActive }: SidebarChatProps) {
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const imageInputRef = useRef<HTMLInputElement>(null);
   const [imageFile, setImageFile] = useState<File | null>(null);
+  // A pasted GIF, shown above the box until it is sent.
+  const [gifUrl, setGifUrl] = useState<string | null>(null);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const mediaSendInFlight = useRef(false);
   const [uploadingImage, setUploadingImage] = useState(false);
@@ -380,6 +384,13 @@ export function SidebarChat({ isActive }: SidebarChatProps) {
   const handleSend = async () => {
     onTypingActivity(false);
     if (!isAuthenticated) { openLoginModal(); return; }
+    if (gifUrl) {
+      if (!roomId) return;
+      // A GIF has no caption: whatever is typed stays in the box.
+      setGifUrl(null);
+      await handleGifSelect(gifUrl);
+      return;
+    }
     const trimmed = newMessage.trim();
     if ((!trimmed && !imageFile) || !roomId || mediaSendInFlight.current) return;
     mediaSendInFlight.current = true;
@@ -790,6 +801,7 @@ export function SidebarChat({ isActive }: SidebarChatProps) {
         <div className="p-3"><CommunityMuteNotice mute={communityMute} className="text-xs" /></div>
       ) : (
       <div data-sidebar-chat-composer className="p-3">
+        {gifUrl && <PastedGif url={gifUrl} onRemove={() => setGifUrl(null)} />}
         {imagePreview && (
           <div className="relative mb-2 w-fit">
             {imageFile?.type.startsWith('image/') ? <img src={imagePreview} alt={imageFile?.name || ''} className="h-16 max-w-full rounded-lg object-contain" /> : <span className="break-all pr-6">{imageFile?.name}</span>}
@@ -827,6 +839,8 @@ export function SidebarChat({ isActive }: SidebarChatProps) {
             }}
             onKeyDown={handleKeyDown}
             onPaste={(event) => {
+              const gif = pastedGif(event.clipboardData);
+              if (gif) { event.preventDefault(); setGifUrl(gif); return; }
               // Pasting a picture attaches it, the same as the full-screen chat.
               const file = Array.from(event.clipboardData?.items ?? [])
                 .find((item) => item.kind === 'file')
@@ -870,7 +884,7 @@ export function SidebarChat({ isActive }: SidebarChatProps) {
               type="button"
               aria-label={_copy('dm.sendMessage', { defaultValue: 'Send message' })}
               onClick={(event) => {
-                if (!newMessage.trim() && !imageFile) {
+                if (!newMessage.trim() && !imageFile && !gifUrl) {
                   if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
                     event.currentTarget.animate(
                       [{ translate: '0' }, { translate: '-4px' }, { translate: '4px' }, { translate: '0' }],

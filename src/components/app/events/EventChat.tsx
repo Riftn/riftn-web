@@ -25,6 +25,8 @@ import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { Tooltip, TooltipTrigger, TooltipContent } from '@/components/ui/tooltip';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { PastedGif } from '@/components/app/chat/PastedGif';
+import { pastedGif } from '@/lib/pasted-gif';
 import { EmojiGifPicker } from '../chat/EmojiGifPicker';
 import { VoiceRecorder } from '../chat/VoiceRecorder';
 import { voiceRecordingFile } from '@/lib/voice-recording';
@@ -140,9 +142,17 @@ export function EventChat({ eventId, restricted }: EventChatProps) {
   }, [messages.length]);
 
   const sendingRef = useRef(false);
+  // A pasted GIF, shown above the box until it is sent.
+  const [gifUrl, setGifUrl] = useState<string | null>(null);
   const handleSend = async () => {
     if (sendingRef.current) return;
     if (!isAuthenticated) { openLoginModal(); return; }
+    if (gifUrl) {
+      // A GIF has no caption: whatever is typed stays in the box.
+      setGifUrl(null);
+      await handleGifSelect(gifUrl);
+      return;
+    }
     const trimmed = newMessage.trim();
     if (!trimmed) return;
     const replyToId = replyTo?.id;
@@ -376,6 +386,7 @@ export function EventChat({ eventId, restricted }: EventChatProps) {
         <div className="px-2 py-2">
           <div className="rounded-xl border border-white/[0.08] bg-white/[0.03] px-3 py-2 relative">
             <span className="absolute top-2 right-3 text-[10px] text-zinc-600">{newMessage.length}/500</span>
+            {gifUrl && <PastedGif url={gifUrl} onRemove={() => setGifUrl(null)} />}
             <Textarea
               ref={textareaRef}
               placeholder={t('events.typeMessage')}
@@ -392,6 +403,10 @@ export function EventChat({ eventId, restricted }: EventChatProps) {
                 });
               }}
               onKeyDown={handleKeyDown}
+              onPaste={(e) => {
+                const gif = pastedGif(e.clipboardData);
+                if (gif) { e.preventDefault(); setGifUrl(gif); }
+              }}
               maxLength={500}
               className="chat-text-input min-h-[36px] max-h-32 resize-none text-sm bg-transparent border-none text-white placeholder:text-zinc-500 p-0 pt-1 pr-12 focus-visible:ring-0 focus-visible:ring-offset-0 leading-[1.35]"
               rows={1}
@@ -404,7 +419,7 @@ export function EventChat({ eventId, restricted }: EventChatProps) {
                   onRecordingComplete={handleVoiceRecordingComplete}
                   disabled={!isAuthenticated}
                 />
-                <Button variant="ghost" size="icon" onClick={handleSend} disabled={!newMessage.trim()} className="h-8 w-8 text-zinc-400 hover:text-white hover:bg-zinc-700">
+                <Button variant="ghost" size="icon" onClick={handleSend} disabled={!newMessage.trim() && !gifUrl} className="h-8 w-8 text-zinc-400 hover:text-white hover:bg-zinc-700">
                   <Send className="w-5 h-5" />
                 </Button>
               </div>

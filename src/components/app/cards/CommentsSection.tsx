@@ -161,6 +161,7 @@ import { useSocialAvatar } from '@/hooks/use-social-avatar';
 import { ASSISTANT_AVATAR, mentionsAssistant, isAssistantAddress } from '@/lib/assistant';
 import { UserMentionDropdown } from '@/components/app/mentions';
 import { mapApiComment, type Comment, type VoiceNote } from '@/lib/comment-mapper';
+import { pastedGif } from '@/lib/pasted-gif';
 import { EmojiGifPicker } from '@/components/app/chat/EmojiGifPicker';
 import { compareThreadParts, hasUnresolvedParent, previewReplies, recordCreatorLifts } from '@/lib/comment-threading';
 import { usePostDiscussionSettings, useCommonGroundCompletion } from '@/hooks/use-post-discussion-settings';
@@ -2342,6 +2343,12 @@ function CommentsSectionForAccount({ tokenId, onClose, initialTab, onSelectionCh
   // the clipboard carries no text — a rich copy brings its images along and
   // the words are what was meant.
   const handleCommentPaste = (e: React.ClipboardEvent<HTMLTextAreaElement>) => {
+    const gif = pastedGif(e.clipboardData);
+    if (gif) {
+      e.preventDefault();
+      handleCommentGifSelect(gif);
+      return;
+    }
     if (e.clipboardData.getData('text/plain')) return;
     const file = firstAttachableFile(e.clipboardData.files);
     if (!file) return;

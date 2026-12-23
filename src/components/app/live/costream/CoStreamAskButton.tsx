@@ -4,7 +4,7 @@
  * Shows only while the host takes requests and the viewer has no other seat
  * state (invited and on-screen are the invite card's job).
  */
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Hand, Loader2, X } from 'lucide-react';
 import { toast } from 'sonner';
@@ -13,6 +13,9 @@ import './costream-invite.css';
 import { cn } from '@/lib/utils';
 import { cancelRequest, requestToJoin } from '@/lib/live/costream-api';
 import { useCoStreamViewer } from './use-costream-viewer';
+
+/** Rooms already pointed out, so leaving a live and coming back stays quiet. */
+const announced = new Set<string>();
 
 export function CoStreamAskButton({
   streamId,
@@ -33,6 +36,16 @@ export function CoStreamAskButton({
   const { user, isAuthenticated, openLoginModal } = useAuth();
   const { state, seat, me, refresh } = useCoStreamViewer(streamId, owner, preview);
   const [busy, setBusy] = useState(false);
+
+  // The square is only a hand among other icons, and it can appear long after
+  // the viewer came in: say once what it is for.
+  const openRoom = variant === 'square' && !preview && !seat && state?.room.status === 'active'
+    && state.room.accepting_requests && state.room.host_wallet !== me ? state.room.id : null;
+  useEffect(() => {
+    if (!openRoom || announced.has(openRoom)) return;
+    announced.add(openRoom);
+    toast(t('costream.seatsOpen', { defaultValue: 'Guest seats are open. Tap the hand to ask to join.' }));
+  }, [openRoom, t]);
 
   if (!state || state.room.status !== 'active') return null;
   const room = state.room;
