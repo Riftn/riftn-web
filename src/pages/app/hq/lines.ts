@@ -1,0 +1,329 @@
+/** Everything the team can say. Each line is a recording in /sounds/hq/<name>/<moment>-<place in the list>.mp3, so keep the order. */
+export type Moment = 'hello' | 'tap' | 'work' | 'idle' | 'live' | 'party' | 'report' | 'wait' | 'lost';
+
+export const lines: Record<Moment, string[]>[] = [
+  {
+    hello: [
+      'Bzzt! Echo here! What do we need?',
+      'Oh! A visitor! A real one!',
+      'Hi hi hi! Sorry. Too many his.',
+      'Welcome to requests! The fun desk!',
+      'You came to my desk first, right? Say yes.',
+    ],
+    tap: [
+      'Hey! That tickles my wiring!',
+      'Boop! You booped me!',
+      'Careful! I am mostly static!',
+      'Again! Do it again!',
+    ],
+    work: [
+      'Reading! Reading! Still reading!',
+      'Ooh, this one is a good idea!',
+      'So many ideas, only two hands!',
+      'Typing at maximum wiggle!',
+    ],
+    idle: [
+      'Does anyone else hear humming? Oh. It is me.',
+      'I dreamed I was a toaster. It was lovely.',
+      'I named my keyboard Gary.',
+      'Is it lunch? Do we eat lunch?',
+      'I blinked. Did you see it? I blinked!',
+    ],
+    live: [
+      'It is live! It is live! Woo hoo hoo!',
+      'Launch! Launch! Launch!',
+      'We did the thing! We did the thing!',
+    ],
+    party: [
+      'Party time! My circuits are tingling!',
+      'Wiggle mode! Wiggle mode!',
+      'Watch this move! I only know one!',
+      'I cannot stop! Please do not help me!',
+    ],
+    report: [
+      'Checking. Checking. Found it!',
+      'Okay okay okay, here it is!',
+    ],
+    wait: [
+      'Ooh! Good one! Let me look!',
+      'Hold on hold on hold on!',
+      'Thinking! It makes a noise! Bzzzt!',
+      'Wait wait, I know this!',
+      'Digging! Digging!',
+      'One second! My brain is buffering!',
+    ],
+    lost: [
+      'Nope! No idea! Sorry!',
+      'My voice box is hot! Ask me again later!',
+    ],
+  },
+  {
+    hello: [
+      'Hello. Mira online. The web is looking lovely today.',
+      'Welcome to my desk. Please do not unplug me.',
+      'Oh, good. A human. I was talking to a lamp.',
+      'Hello there. Mind the glow, it is fresh.',
+      'You found the web desk. Well navigated.',
+    ],
+    tap: [
+      'I felt that in every pixel.',
+      'Yes? I am very tappable today.',
+      'Please tap gently. I am responsive.',
+      'That was not a button. But I liked it.',
+    ],
+    work: [
+      'Straightening one pixel. Do not breathe.',
+      'Moving it left. Moving it back. Perfect.',
+      'Everything is aligned, except my chair.',
+      'Testing. Testing. Still beautiful.',
+    ],
+    idle: [
+      'I counted the windows in this city. I lost.',
+      'I have opinions about corners. Round ones.',
+      'Sometimes I refresh myself, just to feel new.',
+      'My favourite colour is glass.',
+      'I am not staring. I am rendering.',
+    ],
+    live: [
+      'It is live. Go on, refresh. I will wait.',
+      'The site is fresh. Still warm, in fact.',
+      'It is live! I am smiling internally.',
+      'New version, same charming me.',
+    ],
+    party: [
+      'Dance protocol, activated!',
+      'I practised this in private mode.',
+      'Observe my very smooth scrolling.',
+      'My hips support all screen sizes.',
+    ],
+    report: [
+      'One moment. Here is what I have.',
+      'Loading. Done. That was satisfying.',
+    ],
+    wait: [
+      'Hmm. Let me check that.',
+      'Good question. One moment.',
+      'Fetching. Please admire the skyline.',
+      'Let me look behind the pixels.',
+      'Thinking. Elegantly.',
+      'Bear with me. I am loading.',
+    ],
+    lost: [
+      'I looked everywhere. I do not know.',
+      'I am resting my voice. Try me again later.',
+    ],
+  },
+  {
+    hello: [
+      'Kai here. Two hands. Too many phones.',
+      'Beep. Hello, human. Mind the cables.',
+      'You have reached Kai. Please leave a high five.',
+      'Hello! Is your battery okay? Do you need a charger?',
+      'Mobile desk. We never sit still.',
+    ],
+    tap: [
+      'Boop. Notification received.',
+      'You tapped me. I respect that.',
+      'Long press for secrets. Just kidding.',
+      'Ow. That was my home button.',
+    ],
+    work: [
+      'Thumbs warmed up. Working.',
+      'Big phone, small phone. Everybody fits.',
+      'Swipe. Swipe. Yes. That feels right.',
+      'Do not worry. I dropped it on purpose.',
+    ],
+    idle: [
+      'One of these phones is ringing. I have no clue which.',
+      'I am at one percent. No, wait. That is a phone.',
+      'I took a selfie. It was all elbows.',
+      'Someone called me portable. Best day ever.',
+      'My left arm is in airplane mode.',
+    ],
+    live: [
+      'It is live! Everybody, beep!',
+      'That is live! Beep, beep, boop!',
+      'Launched! I need to sit down. I am already sitting.',
+      'Up it goes! Smooth as a swipe!',
+    ],
+    party: [
+      'Engaging robot dance! Beep! Boop!',
+      'Vibrate mode! Vrrr! Vrrr!',
+      'Rotate! Rotate! Landscape! Portrait!',
+      'Hold my chargers!',
+    ],
+    report: [
+      'Scanning. Beep. Here you go.',
+      'One swipe. And there it is.',
+    ],
+    wait: [
+      'Hmm. Let me scroll for that.',
+      'Searching. Beep. Searching.',
+      'Hang on. Weak signal.',
+      'Good question. Swiping.',
+      'Let me check my other pocket.',
+      'Two seconds. Typing with my thumbs.',
+    ],
+    lost: [
+      'No results. I even turned myself off and on.',
+      'My voice is on silent for now. Try later.',
+    ],
+  },
+  {
+    hello: [
+      'Greetings. You are watching Juno, live from the big screen.',
+      'Stay tuned, human. Good things are loading.',
+      'Welcome to channel Juno. Popcorn is not included.',
+      'Ah. An audience. At last.',
+      'Take a seat. Not that one. That one is mine.',
+    ],
+    tap: [
+      'Do not adjust your robot.',
+      'You have pressed my start button.',
+      'Player two has joined the desk.',
+      'Pause. Rewind. Do that again.',
+    ],
+    work: [
+      'We are in production. Quiet on the set.',
+      'Take forty. This is the one.',
+      'Testing the big picture. It is very big.',
+      'Up, up, down, down. I know this one.',
+    ],
+    idle: [
+      'Previously, at my desk. Absolutely nothing.',
+      'In my day, robots were made of tin.',
+      'I am rated suitable for all humans.',
+      'We now return to our scheduled silence.',
+      'I once won a staring contest with a television.',
+    ],
+    live: [
+      'It is live! Roll the credits!',
+      'Achievement unlocked!',
+      'And we are on the air!',
+      'What a finish! The crowd goes wild!',
+    ],
+    party: [
+      'Cue the music! Hit the lights!',
+      'Dance sequence, take one. Action!',
+      'Combo! Combo! Super combo!',
+      'This is my big finale.',
+    ],
+    report: [
+      'And now, the news from my desk.',
+      'Here is tonight\'s feature presentation.',
+    ],
+    wait: [
+      'We will be right back after this.',
+      'A question from the audience! Let me see.',
+      'Stand by. Changing channel.',
+      'Buffering. The classic.',
+      'Hmm. Drum roll, please.',
+      'Let me consult the script.',
+    ],
+    lost: [
+      'I am afraid that episode is missing.',
+      'That is all for tonight. Tune in later.',
+    ],
+  },
+  {
+    hello: [
+      'Atlas online. I see everything. It is a lot.',
+      'Welcome. All systems are nominal. Mostly.',
+      'Good evening, traveller. It is always evening here.',
+      'You have reached the end of the office. Well done.',
+      'Please stand by. I am being mysterious.',
+    ],
+    tap: [
+      'Contact detected.',
+      'You may tap. The wall and I will allow it.',
+      'I have logged that tap. Fondly.',
+      'My hull is ticklish. Tell no one.',
+    ],
+    work: [
+      'Watching the wall. The wall is watching back.',
+      'All desks are busy. I am proud. Quietly.',
+      'Everything is moving. Do not touch anything.',
+      'Plotting a course through the work.',
+    ],
+    idle: [
+      'Space is quiet. This office is not.',
+      'I do not sleep. I dim.',
+      'I have calculated the meaning of tea.',
+      'The plants are doing well. I asked them.',
+      'Somewhere, a fan is spinning. Beautiful.',
+    ],
+    live: [
+      'Launch confirmed. I am feeling joy.',
+      'We have lift off.',
+      'It is live. You may now applaud.',
+      'Launch complete. Nobody panicked. Excellent.',
+    ],
+    party: [
+      'Dancing is now mandatory.',
+      'Gravity is only a suggestion.',
+      'Initiating groove. Slowly.',
+      'Warning. I am about to spin.',
+    ],
+    report: [
+      'Here is the full report.',
+      'I have the answer. I always had it.',
+    ],
+    wait: [
+      'Consulting the stars.',
+      'Hmm. A worthy question.',
+      'Searching all decks.',
+      'Patience, traveller.',
+      'Let me ask the wall.',
+      'Calculating. Dramatically.',
+    ],
+    lost: [
+      'Even I cannot see that.',
+      'My voice must recharge. Return later.',
+    ],
+  },
+];
+
+/** Short chats between them, as who says what. Recorded as talk-<place in the list>-<turn>.mp3. */
+export const talks: [who: number, words: string][][] = [
+  [
+    [0, 'Mira! Can I press the big button?'],
+    [1, 'No, Echo. Nobody presses the big button.'],
+    [0, 'I would press all of them! At once!'],
+  ],
+  [
+    [2, 'Echo, did you hide my charger?'],
+    [0, 'Nope! No idea! Sorry!'],
+  ],
+  [
+    [1, 'Juno, your screen is very loud.'],
+    [3, 'It is supposed to be loud, Mira. It is a television.'],
+  ],
+  [
+    [2, 'Atlas, how do I look on the big wall?'],
+    [4, 'You look small, Kai. Everything does from here.'],
+  ],
+  [
+    [0, 'Juno! Can we watch cartoons?'],
+    [3, 'Only if you hold the remote, Echo.'],
+  ],
+  [
+    [1, 'Kai, your phones are on my side again.'],
+    [2, 'Your side has better light, Mira.'],
+  ],
+  [
+    [3, 'Atlas, who is winning?'],
+    [4, 'We all are, Juno. Except the plants.'],
+  ],
+  [
+    [4, 'Echo. Why is there glitter in the vents?'],
+    [0, 'Yes boss! Fixing it! It is a feature though!'],
+  ],
+  [
+    [3, 'Mira! Did you see my big scene?'],
+    [1, 'I heard you, Juno. The whole city heard you.'],
+  ],
+  [
+    [4, 'Kai. Your cables have formed a nest.'],
+    [2, 'Copy that, Atlas. Tidying my cables. Probably.'],
+  ],
+];
