@@ -540,7 +540,7 @@ export function UserMentionDropdown({
               placeholder={includeLinks
                 ? _copy('mentionLinks.placeholder', { defaultValue: 'Search people, communities, pages...' })
                 : _copy("copy.c45e9566dc3b", { defaultValue: "Search by username..." })}
-              className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white/[0.06] border border-white/[0.08] text-sm text-white placeholder:text-white/25 outline-none focus:border-white/20 focus:bg-white/[0.08] transition-all"
+              className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white/[0.06] border border-white/[0.08] text-sm text-white placeholder:text-white/25 outline-none focus:bg-white/[0.08] transition-all"
               autoComplete="off"
               autoCapitalize="off"
               spellCheck={false}

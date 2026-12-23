@@ -768,7 +768,7 @@ export function PhotoStudio({ photos, startIndex, startTab = 'looks', zIndex, on
               maxLength={1000}
               rows={3}
               placeholder={_copy('altText.placeholder', { defaultValue: 'Describe this photo' })}
-              className="w-full resize-none rounded-xl border border-white/15 bg-white/[0.06] px-3 py-2 text-sm text-white placeholder:text-white/40 focus:border-white/40 focus:outline-none"
+              className="w-full resize-none rounded-xl border border-white/15 bg-white/[0.06] px-3 py-2 text-sm text-white placeholder:text-white/40 focus:outline-none"
             />
             <p className="text-[11px] text-white/45">{_copy('altText.hint', { defaultValue: 'Say what is in it for people who cannot see it.' })}</p>
           </div>

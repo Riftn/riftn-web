@@ -484,7 +484,7 @@ export function RealtimeChatPanel({
                                   setEditingId(null);
                                 }
                               }}
-                              className="flex-1 text-xs text-white bg-white/5 border border-white/10 rounded px-1.5 py-0.5 outline-none focus:border-white/20"
+                              className="flex-1 text-xs text-white bg-white/5 border border-white/10 rounded px-1.5 py-0.5 outline-none"
                               maxLength={maxLength}
                             />
                             <button

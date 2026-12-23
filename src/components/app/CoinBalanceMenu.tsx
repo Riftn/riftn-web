@@ -284,7 +284,7 @@ export function CoinBalanceMenu({ balance, variant, onAuthRequired }: CoinBalanc
             placeholder="0"
             value={stakeAmount}
             onChange={(e) => setStakeAmount(e.target.value)}
-            className="pl-10 bg-white/5 border-white/10 text-white placeholder:text-zinc-400 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none focus:ring-0 focus:border-white/10 focus-visible:ring-0 focus-visible:ring-offset-0"
+            className="pl-10 bg-white/5 border-white/10 text-white placeholder:text-zinc-400 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none focus:ring-0 focus-visible:ring-0 focus-visible:ring-offset-0"
           />
         </div>
         <p className="text-xs text-zinc-400 mt-1">{_copy("copy.01b4b7133070", { defaultValue: "Available: {{value1}} coins", value1: balance.toLocaleString() })}</p>
@@ -462,7 +462,7 @@ export function WalletMenuContent({ balance, onClose }: WalletMenuContentProps) 
               placeholder="0"
               value={stakeAmount}
               onChange={(e) => setStakeAmount(e.target.value)}
-              className="pl-10 bg-white/5 border-white/10 text-white placeholder:text-zinc-400 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none focus:ring-0 focus:border-white/10 focus-visible:ring-0 focus-visible:ring-offset-0"
+              className="pl-10 bg-white/5 border-white/10 text-white placeholder:text-zinc-400 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none focus:ring-0 focus-visible:ring-0 focus-visible:ring-offset-0"
             />
           </div>
           <p className="text-xs text-zinc-400 mt-1">{_copy("copy.01b4b7133070", { defaultValue: "Available: {{value1}} coins", value1: balance.toLocaleString() })}</p>

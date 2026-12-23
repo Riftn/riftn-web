@@ -267,7 +267,7 @@ export function BookmarkFoldersPanel() {
             }}
             maxLength={40}
             placeholder={_copy("copy.489b9f7c7b08", { defaultValue: "New folder name" })}
-            className="flex-1 h-9 px-3 rounded-xl bg-zinc-800 border border-zinc-700 text-sm text-white placeholder-zinc-500 focus:border-zinc-500 focus:outline-none"
+            className="flex-1 h-9 px-3 rounded-xl bg-zinc-800 border border-zinc-700 text-sm text-white placeholder-zinc-500 focus:outline-none"
           />
           <Button
             size="sm"

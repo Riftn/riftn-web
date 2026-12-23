@@ -510,7 +510,7 @@ export function LoginProfileStep() {
 
   const months = Array.from({ length: 12 }, (_, i) => new Date(2000, i, 1).toLocaleString(i18n.language || undefined, { month: 'long' }));
   const thisYear = new Date().getFullYear();
-  const selectClass = 'h-14 w-full appearance-none rounded-2xl border border-white/15 bg-white/[0.06] px-4 text-[17px] font-semibold text-white outline-none focus:border-white/40';
+  const selectClass = 'h-14 w-full appearance-none rounded-2xl border border-white/15 bg-white/[0.06] px-4 text-[17px] font-semibold text-white outline-none';
 
   const body = (
     <>

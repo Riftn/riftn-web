@@ -45,7 +45,7 @@
 .ads-field { display: grid; gap: 6px; }
 .ads-field > span { font-size: 13px; font-weight: 600; }
 .ads-field > input { width: 100%; min-height: 44px; padding: 10px 12px; border-radius: 10px; font-size: 16px; color: inherit; background: color-mix(in srgb, currentColor 6%, transparent); border: 1px solid color-mix(in srgb, currentColor 16%, transparent); outline: none; }
-.ads-field > input:focus-visible { border-color: color-mix(in srgb, currentColor 55%, transparent); }
+[data-focus-keys] .ads-field > input:focus-visible { border-color: color-mix(in srgb, currentColor 55%, transparent); }
 .ads-posts { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 14px 12px; }
 .ads-posts > button { display: grid; gap: 6px; min-width: 0; font-size: 13px; text-align: start; }
 

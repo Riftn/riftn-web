@@ -162,7 +162,7 @@ export function SavedMessageLine({ item, pinned = false, onOpen, onPin, onMove, 
         )}
         <div className={cn('flex min-w-0 max-w-[78%] flex-col', mine ? 'items-end' : 'items-start')}>
           <span className="mb-1 flex max-w-full items-center gap-1.5 px-1 text-[12px] text-zinc-400">
-            <span className="truncate font-semibold text-zinc-200">{name}</span>
+            <span className="truncate text-[14px] font-bold text-white">{name}</span>
             <span className="shrink-0">{sentAt}</span>
             {pinned && <Pin data-saved-pinned className="h-3 w-3 shrink-0" aria-label={t('savedFolders.pinned', { defaultValue: 'Pinned' })} />}
           </span>

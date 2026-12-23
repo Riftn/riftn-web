@@ -186,7 +186,7 @@ export default function CinemaPage() {
                     onChange={(e) => setQuery(e.target.value)}
                     placeholder={searchType === 'movie' ? _copy("copy.27622a814d01", { defaultValue: "Search films…" }) : _copy("copy.216bb98220e8", { defaultValue: "Search series…" })}
                     aria-label={searchType === 'movie' ? _copy("copy.456b84e47d85", { defaultValue: "Search films" }) : _copy("copy.a3f60d7cdfdf", { defaultValue: "Search series" })}
-                    className="h-11 w-full rounded-xl border border-white/10 bg-white/[0.03] pl-10 pr-4 text-sm text-white placeholder:text-zinc-600 focus:border-white/30 focus:outline-none"
+                    className="h-11 w-full rounded-xl border border-white/10 bg-white/[0.03] pl-10 pr-4 text-sm text-white placeholder:text-zinc-600 focus:outline-none"
                   />
                 </div>
 

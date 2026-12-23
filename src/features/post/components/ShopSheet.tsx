@@ -68,7 +68,7 @@ interface ShopSheetProps {
 }
 
 const inputClass =
-  'w-full h-12 px-4 text-base bg-zinc-800/50 border border-white/20 rounded-xl text-white placeholder:text-zinc-500 outline-none focus:border-white/50';
+  'w-full h-12 px-4 text-base bg-zinc-800/50 border border-white/20 rounded-xl text-white placeholder:text-zinc-500 outline-none';
 
 /**
  * Is this something the server will accept?

@@ -188,7 +188,7 @@ export function BuyFractionDrawer({ listing, open, onOpenChange, onSuccess }: Bu
                 onChange={(e) =>
                   setQuantity(Math.min(available, Math.max(1, parseInt(e.target.value) || 1)))
                 }
-                className="w-20 bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-white text-center outline-none focus:border-white/30 [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none"
+                className="w-20 bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-white text-center outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none"
               />
             </div>
           </div>

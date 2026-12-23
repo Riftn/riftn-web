@@ -124,7 +124,7 @@ export function BulkSellDrawer({ positions, listings, open, onOpenChange, onDone
                 disabled={busy}
                 onChange={(e) => setPrice(e.target.value)}
                 placeholder="0.00"
-                className="w-full rounded-xl border border-white/10 bg-white/5 px-4 py-3 pr-12 text-base text-white outline-none transition-colors placeholder:text-white/40 focus:border-white/30 [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+                className="w-full rounded-xl border border-white/10 bg-white/5 px-4 py-3 pr-12 text-base text-white outline-none transition-colors placeholder:text-white/40 [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
               />
               <span className="absolute right-4 top-1/2 -translate-y-1/2"><DhbCoin /></span>
             </span>

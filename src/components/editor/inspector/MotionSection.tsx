@@ -207,7 +207,7 @@ export function MotionSection({ clip }: { clip: Clip }) {
                 </>
               )}
               <label className={cn(
-                "ml-0.5 flex w-[68px] shrink-0 items-center rounded border bg-white/5 pr-1.5 focus-within:ring-1 focus-within:ring-white/30",
+                "ml-0.5 flex w-[68px] shrink-0 items-center rounded border bg-white/5 pr-1.5",
                 here ? "border-sky-300/40" : "border-white/10",
               )}>
                 <MotionValue

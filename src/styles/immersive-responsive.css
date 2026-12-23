@@ -43,9 +43,9 @@ html[data-theme='immersive'] :is([data-kit-tabs], [data-im-tabs], [data-immersiv
   outline: 2px solid currentColor;
   outline-offset: -3px;
 }
-/* Typing lights the whole box, not a square around the text inside it. */
-html[data-theme='immersive'] [data-comment-field]:has(textarea:focus-visible) { border-color: rgb(255 255 255 / 0.42) !important; }
-html[data-theme='immersive'][data-system-tone='light'] [data-comment-field]:has(textarea:focus-visible) { border-color: rgb(0 0 0 / 0.5) !important; }
+/* Tabbing in lights the whole box, not a square around the text inside it. */
+html[data-focus-keys][data-theme='immersive'] [data-comment-field]:has(textarea:focus-visible) { border-color: rgb(255 255 255 / 0.42) !important; }
+html[data-focus-keys][data-theme='immersive'][data-system-tone='light'] [data-comment-field]:has(textarea:focus-visible) { border-color: rgb(0 0 0 / 0.5) !important; }
 /* Bare tools until hovered: the light repaint matches their hover classes and
    drew a grey tile behind each one, and a red microphone. */
 html[data-theme='immersive'][data-system-tone='light'] [data-comment-field] button:not(#_):not(#_):not(#_):not(:hover, [aria-expanded='true']) {

@@ -503,7 +503,7 @@ export const WhatsHappening = memo(function WhatsHappening({ showCountrySelector
                     placeholder={_copy("copy.5214b74bd87d", { defaultValue: "Search countries..." })}
                     value={countrySearch}
                     onChange={(e) => setCountrySearch(e.target.value)}
-                    className="w-full pl-7 pr-2 py-1.5 bg-zinc-700/50 border border-zinc-600/50 rounded-lg text-xs text-white placeholder:text-zinc-500 outline-none focus:border-zinc-500"
+                    className="w-full pl-7 pr-2 py-1.5 bg-zinc-700/50 border border-zinc-600/50 rounded-lg text-xs text-white placeholder:text-zinc-500 outline-none"
                     autoFocus
                   />
                 </div>

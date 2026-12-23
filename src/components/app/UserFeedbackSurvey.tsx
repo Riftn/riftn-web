@@ -276,7 +276,7 @@ function WalletSurvey({ walletAddress }: { walletAddress: string }) {
                     placeholder={currentQuestion.placeholder}
                     rows={4}
                     autoFocus
-                    className="w-full resize-none px-4 py-3 rounded-xl border bg-zinc-800/50 text-white text-sm border-zinc-700/50 placeholder:text-zinc-500 focus:outline-none focus:border-zinc-500"
+                    className="w-full resize-none px-4 py-3 rounded-xl border bg-zinc-800/50 text-white text-sm border-zinc-700/50 placeholder:text-zinc-500 focus:outline-none"
                   />
                 ) : (
                   <div className="flex flex-col gap-2">

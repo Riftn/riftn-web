@@ -28,7 +28,7 @@ html[data-system-tone='light'] [data-music-glow] img { opacity:.26; }
 [data-music-search] { position:relative; }
 [data-music-search] > svg { position:absolute; left:12px; top:50%; width:16px; height:16px; margin-top:-8px; z-index:1; color:var(--mp-soft); pointer-events:none; }
 [data-music-page] [data-music-search] input { width:100%; height:44px; padding:0 12px 0 36px; border:0; border-radius:10px; outline:none; background:var(--mp-quiet); color:var(--mp-ink); font-size:16px; }
-[data-music-search] input:focus-visible { box-shadow:inset 0 0 0 1px var(--mp-soft); }
+[data-focus-keys] [data-music-search] input:focus-visible { box-shadow:inset 0 0 0 1px var(--mp-soft); }
 [data-music-search] input::placeholder { color:var(--mp-soft); }
 [data-music-sorts] { display:flex; gap:18px; overflow-x:auto; scrollbar-width:none; }
 [data-music-sorts]::-webkit-scrollbar { display:none; }

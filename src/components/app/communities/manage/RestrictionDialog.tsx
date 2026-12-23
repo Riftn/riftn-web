@@ -166,7 +166,7 @@ export function RestrictionDialog({ community, membership, target, mode, open, o
                   placeholder={t('communities.manage.reasonPlaceholder', {
                     defaultValue: 'Only moderators see this',
                   })}
-                  className="mt-1.5 min-h-[72px] rounded-xl border-white/[0.08] bg-white/[0.04] text-white placeholder:text-zinc-600 resize-none focus-visible:border-white/20"
+                  className="mt-1.5 min-h-[72px] rounded-xl border-white/[0.08] bg-white/[0.04] text-white placeholder:text-zinc-600 resize-none"
                 />
                 <p className="text-zinc-500 text-xs mt-1 text-right">
                   {reason.length}/{REASON_MAX}

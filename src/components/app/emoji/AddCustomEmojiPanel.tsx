@@ -154,7 +154,7 @@ export function AddCustomEmojiPanel({ onDone }: { onDone: () => void }) {
     }
   };
 
-  const input = 'w-full min-w-0 h-8 px-2 rounded-md bg-white/5 border border-white/10 text-xs text-white placeholder:text-zinc-500 outline-none focus:border-white/30';
+  const input = 'w-full min-w-0 h-8 px-2 rounded-md bg-white/5 border border-white/10 text-xs text-white placeholder:text-zinc-500 outline-none';
 
   return (
     <div className="flex flex-col gap-2 min-w-0 px-3 py-2 text-xs text-zinc-300 break-words">

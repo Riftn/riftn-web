@@ -721,7 +721,7 @@ export function CreateNftPanel({ onOpen, start = null, startEarn = false, onEarn
                 data-nft-create-text
                 aria-label={t('nftCreate.text', { defaultValue: 'Text' })}
                 placeholder={t('nftCreate.writeSomething', { defaultValue: 'Write something' })}
-                className="mt-3 block min-h-[160px] w-full box-border resize-y rounded-xl border border-white/[0.12] bg-white/[0.04] px-3 py-3 text-[16px] leading-[1.45] text-white placeholder:text-white/70 focus:border-white/30 focus:outline-none lg:min-h-[180px] lg:text-[15px]"
+                className="mt-3 block min-h-[160px] w-full box-border resize-y rounded-xl border border-white/[0.12] bg-white/[0.04] px-3 py-3 text-[16px] leading-[1.45] text-white placeholder:text-white/70 focus:outline-none lg:min-h-[180px] lg:text-[15px]"
               />
               <div className="mt-2 flex items-center justify-between gap-3">
                 <KitButton
@@ -768,7 +768,7 @@ export function CreateNftPanel({ onOpen, start = null, startEarn = false, onEarn
                     disabled={busy}
                     aria-label={t('nftCreate.copiesAmount', { defaultValue: 'How many copies' })}
                     placeholder={t('nftCreate.otherPlaceholder', { defaultValue: 'Any number, like 250 or 50000' })}
-                    className="mt-2 w-full box-border rounded-lg border border-white/15 bg-white/5 px-3 py-2.5 text-[16px] tabular-nums text-white placeholder:text-white/40 focus:border-white/40 focus:outline-none lg:text-[15px]"
+                    className="mt-2 w-full box-border rounded-lg border border-white/15 bg-white/5 px-3 py-2.5 text-[16px] tabular-nums text-white placeholder:text-white/40 focus:outline-none lg:text-[15px]"
                     aria-invalid={!copies}
                   />
                 ) : null}

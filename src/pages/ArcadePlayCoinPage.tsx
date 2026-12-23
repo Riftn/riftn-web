@@ -250,7 +250,7 @@ function CoinGame({ symbol, wallet, data, onSignIn }: { symbol: string; wallet: 
     kind, level: 0, cost: SILLY_UPGRADES[kind].base, maxed: false, perTap: SILLY_UPGRADES[kind].perTap, perSecond: SILLY_UPGRADES[kind].perSecond,
   }))).filter((u) => u.kind in UPGRADE_ICONS);
 
-  const inputClass = 'rounded-lg bg-black/50 px-3 py-2 text-base text-white outline-none ring-1 ring-white/15 placeholder:text-zinc-500 focus:ring-2 focus:ring-white/40 sm:text-sm';
+  const inputClass = 'rounded-lg bg-black/50 px-3 py-2 text-base text-white outline-none ring-1 ring-white/15 placeholder:text-zinc-500 sm:text-sm';
 
   return (
     <div className="flex flex-col gap-3">

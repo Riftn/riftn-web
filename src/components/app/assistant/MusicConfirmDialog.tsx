@@ -139,7 +139,7 @@ export function MusicConfirmDialog({ open, onOpenChange, userPrompt, sourceLyric
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder={_copy("copy.e5b06b1da4c0", { defaultValue: "Leave blank for AI to decide" })}
-              className="w-full px-3 py-2.5 rounded-xl bg-white/5 border border-white/10 text-sm text-white placeholder:text-white/25 focus:outline-none focus:border-white/25 transition-colors"
+              className="w-full px-3 py-2.5 rounded-xl bg-white/5 border border-white/10 text-sm text-white placeholder:text-white/25 focus:outline-none transition-colors"
             />
           </div>
 
@@ -151,7 +151,7 @@ export function MusicConfirmDialog({ open, onOpenChange, userPrompt, sourceLyric
               value={style}
               onChange={(e) => setStyle(e.target.value)}
               placeholder={_copy("copy.e40d82148076", { defaultValue: "e.g. upbeat pop, chill lo-fi, dark trap" })}
-              className="w-full px-3 py-2.5 rounded-xl bg-white/5 border border-white/10 text-sm text-white placeholder:text-white/25 focus:outline-none focus:border-white/25 transition-colors"
+              className="w-full px-3 py-2.5 rounded-xl bg-white/5 border border-white/10 text-sm text-white placeholder:text-white/25 focus:outline-none transition-colors"
             />
           </div>
 
@@ -187,7 +187,7 @@ export function MusicConfirmDialog({ open, onOpenChange, userPrompt, sourceLyric
                 onChange={(e) => setLyrics(e.target.value)}
                 placeholder={_copy("copy.431bc73eb60b", { defaultValue: "[verse]\nYour lyrics here...\n\n[chorus]\nChorus lyrics..." })}
                 rows={5}
-                className="w-full px-3 py-2.5 pb-10 rounded-xl bg-white/5 border border-white/10 text-sm text-white placeholder:text-white/25 focus:outline-none focus:border-white/25 transition-colors resize-none"
+                className="w-full px-3 py-2.5 pb-10 rounded-xl bg-white/5 border border-white/10 text-sm text-white placeholder:text-white/25 focus:outline-none transition-colors resize-none"
               />
               {!sourceLyrics && <button
                 onClick={handleGenerateLyrics}

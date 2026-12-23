@@ -217,7 +217,7 @@ export function ProfileFieldsEditor({
         <ul className={cn('space-y-2', header && 'mt-3')}>
           {rows.map((row, index) => (
             <li key={row.key} className="flex items-center gap-2">
-              <div className="flex h-11 min-w-0 flex-1 items-center rounded-xl border border-white/10 bg-white/[0.04] transition-colors focus-within:border-white/25">
+              <div className="flex h-11 min-w-0 flex-1 items-center rounded-xl border border-white/10 bg-white/[0.04] transition-colors">
                 <PresetPicker
                   value={row.preset}
                   onPick={(preset) =>

@@ -74,7 +74,7 @@ html[data-theme] [data-cr-field]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_)
   outline: none;
   resize: vertical;
 }
-html[data-theme] [data-cr-field]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):focus { border-color: var(--cr-muted) !important; }
+html[data-focus-keys][data-theme] [data-cr-field]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):focus { border-color: var(--cr-muted) !important; }
 @media (min-width: 640px) {
   html[data-theme] [data-cr-field]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) { font-size: 14px; }
 }

@@ -409,7 +409,7 @@ type="search"
 value={modelSearch}
 onChange={(e) => setModelSearch(e.target.value)}
 placeholder={_copy("creator.searchModels", { defaultValue: "Search models" })}
-className="w-full bg-zinc-900/60 border border-zinc-700/50 rounded-lg px-2.5 py-1.5 text-xs text-white placeholder:text-zinc-500 focus:outline-none focus:border-zinc-500"
+className="w-full bg-zinc-900/60 border border-zinc-700/50 rounded-lg px-2.5 py-1.5 text-xs text-white placeholder:text-zinc-500 focus:outline-none"
 />
 </div>
 {VIDEO_MODEL_OPTIONS.filter((option) => {

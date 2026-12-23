@@ -761,7 +761,7 @@ export function DmMediaStudio({
                         maxLength={140}
                         onChange={(e) => patchText(pickedText.id, { text: e.target.value })}
                         placeholder={_copy('dmVideo.textPlaceholder', { defaultValue: 'Type here' })}
-                        className="min-h-9 min-w-0 flex-1 resize-none rounded-xl border border-white/15 bg-white/5 px-3 py-2 text-sm text-white placeholder:text-zinc-500 focus:border-white/40 focus:outline-none"
+                        className="min-h-9 min-w-0 flex-1 resize-none rounded-xl border border-white/15 bg-white/5 px-3 py-2 text-sm text-white placeholder:text-zinc-500 focus:outline-none"
                       />
                       <button
                         type="button"
@@ -1058,7 +1058,7 @@ export function DmMediaStudio({
                   maxLength={1000}
                   rows={3}
                   placeholder={isVideo ? _copy('altText.placeholderVideo', { defaultValue: 'Describe this video' }) : _copy('altText.placeholder', { defaultValue: 'Describe this photo' })}
-                  className="w-full resize-none rounded-xl border border-white/15 bg-white/[0.04] px-3 py-2 text-sm text-white placeholder:text-zinc-500 focus:border-white/40 focus:outline-none"
+                  className="w-full resize-none rounded-xl border border-white/15 bg-white/[0.04] px-3 py-2 text-sm text-white placeholder:text-zinc-500 focus:outline-none"
                 />
                 <p className="text-[11px] text-zinc-400">{_copy('altText.hint', { defaultValue: 'Say what is in it for people who cannot see it.' })}</p>
               </div>

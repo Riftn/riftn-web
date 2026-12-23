@@ -283,7 +283,7 @@ export function EventChat({ eventId, restricted }: EventChatProps) {
                                 if (e.key === 'Enter') { void commitDraftEdit(msg.id); }
                                 else if (e.key === 'Escape') setEditingId(null);
                               }}
-                              className="flex-1 text-xs text-white bg-white/5 border border-white/10 rounded px-1.5 py-0.5 outline-none focus:border-white/20" maxLength={500}
+                              className="flex-1 text-xs text-white bg-white/5 border border-white/10 rounded px-1.5 py-0.5 outline-none" maxLength={500}
                             />
                             <button onClick={() => { void commitDraftEdit(msg.id); }} className="p-0.5 text-emerald-400 hover:text-emerald-300"><Check className="w-3.5 h-3.5" /></button>
                             <button onClick={() => setEditingId(null)} className="p-0.5 text-zinc-500 hover:text-white"><X className="w-3.5 h-3.5" /></button>

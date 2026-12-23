@@ -197,7 +197,7 @@ export default function PackPage() {
   };
 
   const input =
-    'h-9 px-2 rounded-md bg-white/5 border border-white/10 text-sm text-white placeholder:text-zinc-500 outline-none focus:border-white/30';
+    'h-9 px-2 rounded-md bg-white/5 border border-white/10 text-sm text-white placeholder:text-zinc-500 outline-none';
 
   return (
     <div className="min-h-screen">

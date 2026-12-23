@@ -574,7 +574,7 @@ export function PostAccessToggles({
   const validBounty = [viewers, commenters, likes, follows].every(n => Number.isInteger(n) && n >= 0 && n <= 0xffffffff)
     && Number(tempW2eTotal) >= 1e-18 && Number.isFinite(totalBounty) && totalBounty > 0;
 
-  const inputClass = "w-full h-12 px-4 text-base bg-zinc-800/50 border border-white/20 rounded-xl text-white placeholder:text-zinc-500 outline-none focus:border-white/50";
+  const inputClass = "w-full h-12 px-4 text-base bg-zinc-800/50 border border-white/20 rounded-xl text-white placeholder:text-zinc-500 outline-none";
 
   // Shop board. The row is only rendered when the composer wired it up, so
   // surfaces that have not adopted it yet are unchanged.

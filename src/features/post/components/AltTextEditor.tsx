@@ -77,7 +77,7 @@ export function AltTextDialog({ open, onOpenChange, kind, previewSrc, initial, o
           onKeyDown={(e) => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) save(); }}
           placeholder={t('altText.placeholder')}
           rows={5}
-          className="w-full resize-none rounded-xl border border-white/15 bg-white/5 p-3 text-sm text-white outline-none focus:border-white/40"
+          className="w-full resize-none rounded-xl border border-white/15 bg-white/5 p-3 text-sm text-white outline-none"
         />
         <div className="flex items-center justify-between gap-3">
           <span className="text-xs text-white/50 tabular-nums">{draft.length} / {ALT_TEXT_MAX}</span>

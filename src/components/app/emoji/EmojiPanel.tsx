@@ -337,7 +337,7 @@ export function EmojiPanel({ onSelect, selected, className, autoFocus = true }: 
             }}
             placeholder={t('emojiPicker.searchEmoji')}
             aria-label={t('emojiPicker.searchEmoji')}
-            className="w-full h-8 pl-8 pr-7 rounded-md bg-white/5 border border-white/10 text-white text-sm placeholder:text-zinc-500 focus:outline-none focus:border-white/25"
+            className="w-full h-8 pl-8 pr-7 rounded-md bg-white/5 border border-white/10 text-white text-sm placeholder:text-zinc-500 focus:outline-none"
           />
           {query && (
             <button

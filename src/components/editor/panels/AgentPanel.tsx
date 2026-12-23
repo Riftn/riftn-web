@@ -357,7 +357,7 @@ export function AgentPanel() {
             ))}
           </div>
         )}
-        <div className="flex items-end gap-1.5 rounded-xl border border-white/15 bg-white/[0.04] p-1.5 focus-within:border-white/30">
+        <div className="flex items-end gap-1.5 rounded-xl border border-white/15 bg-white/[0.04] p-1.5">
           <textarea
             ref={inputRef}
             value={draft}

@@ -441,7 +441,7 @@ function BridgeQueue() {
           placeholder={_copy("copy.00b76d02e45c", { defaultValue: "Search by address, tx hash, chain..." })}
           value={search}
           onChange={(e) => handleSearch(e.target.value)}
-          className="w-full bg-white/[0.03] border border-white/10 rounded-xl pl-9 pr-3 py-2 text-xs text-white placeholder:text-white/25 focus:outline-none focus:border-white/20 transition-colors"
+          className="w-full bg-white/[0.03] border border-white/10 rounded-xl pl-9 pr-3 py-2 text-xs text-white placeholder:text-white/25 focus:outline-none transition-colors"
         />
       </div>
 

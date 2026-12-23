@@ -464,7 +464,7 @@ function NotePage({ entry, onSend, onTyping }: { entry: NoteEntry; onSend: (text
           maxLength={1000}
           placeholder={t('notes.replyTo', { defaultValue: 'Reply to {{name}}…', name })}
           aria-label={t('notes.replyTo', { defaultValue: 'Reply to {{name}}…', name })}
-          className="h-12 min-w-0 flex-1 rounded-[14px] border border-white/25 bg-black/20 px-4 text-[15px] text-white outline-none backdrop-blur-md focus:border-white/50"
+          className="h-12 min-w-0 flex-1 rounded-[14px] border border-white/25 bg-black/20 px-4 text-[15px] text-white outline-none backdrop-blur-md"
         />
         {text.trim() ? (
           <button type="submit" data-note-ink aria-label={t('notes.send', { defaultValue: 'Send' })} className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[14px] animate-in fade-in zoom-in-90 duration-150" style={{ background: '#fff', color: '#0b0b0c' }}>

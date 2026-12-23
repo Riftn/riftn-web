@@ -82,7 +82,7 @@ export default function LaunchpadPage() {
           <Search className="h-4 w-4 text-white/40 absolute left-3 top-1/2 -translate-y-1/2" />
           <input value={search} onChange={e => setSearch(e.target.value)}
             placeholder={t('launchpad.searchPlaceholder')}
-            className="w-full rounded-xl bg-white/5 border border-white/10 pl-9 pr-3 py-2 text-sm text-white placeholder:text-white/40 focus:outline-none focus:border-white/30" />
+            className="w-full rounded-xl bg-white/5 border border-white/10 pl-9 pr-3 py-2 text-sm text-white placeholder:text-white/40 focus:outline-none" />
         </div>
       </PageIsland>
 

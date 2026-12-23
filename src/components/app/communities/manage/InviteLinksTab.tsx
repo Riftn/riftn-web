@@ -305,7 +305,7 @@ export function InviteLinksTab({ community, membership }: InviteLinksTabProps) {
             onChange={e => setName(e.target.value)}
             maxLength={60}
             placeholder={t('communities.manage.invites.namePlaceholder', { defaultValue: 'e.g. Twitter drop' })}
-            className="w-full h-10 px-3 bg-white/[0.04] border border-white/[0.08] rounded-xl text-white placeholder:text-zinc-600 outline-none focus:border-white/20 text-sm"
+            className="w-full h-10 px-3 bg-white/[0.04] border border-white/[0.08] rounded-xl text-white placeholder:text-zinc-600 outline-none text-sm"
           />
         </div>
 

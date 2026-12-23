@@ -140,7 +140,7 @@ export function SelectChip<T extends string>({
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder={searchPlaceholderText}
                 aria-label={t('creator.searchField', { field: label.toLowerCase() })}
-                className="w-full rounded-lg border border-white/15 bg-white/[0.06] py-1.5 pl-8 pr-2.5 text-[13px] text-white outline-none transition placeholder:text-white/35 focus:border-white/35 focus:bg-white/[0.10]"
+                className="w-full rounded-lg border border-white/15 bg-white/[0.06] py-1.5 pl-8 pr-2.5 text-[13px] text-white outline-none transition placeholder:text-white/35 focus:bg-white/[0.10]"
               />
             </div>
           )}

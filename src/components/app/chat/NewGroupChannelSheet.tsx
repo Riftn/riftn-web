@@ -154,7 +154,7 @@ export function NewGroupChannelSheet({ kind, open, onOpenChange }: { kind: NewCh
                 ? t('communities.newChat.channelName', { defaultValue: 'Channel name' })
                 : t('communities.newChat.groupName', { defaultValue: 'Group name' })}
               maxLength={50}
-              className="flex-1 min-w-0 h-10 px-3 bg-white/[0.04] border border-white/[0.08] rounded-xl text-white placeholder:text-zinc-600 outline-none focus:border-white/20 text-sm"
+              className="flex-1 min-w-0 h-10 px-3 bg-white/[0.04] border border-white/[0.08] rounded-xl text-white placeholder:text-zinc-600 outline-none text-sm"
             />
           </div>
 
@@ -164,7 +164,7 @@ export function NewGroupChannelSheet({ kind, open, onOpenChange }: { kind: NewCh
             placeholder={t('communities.newChat.description', { defaultValue: 'What is it about? (optional)' })}
             maxLength={500}
             rows={2}
-            className="w-full px-3 py-2 bg-white/[0.04] border border-white/[0.08] rounded-xl text-white placeholder:text-zinc-600 outline-none focus:border-white/20 text-sm resize-none"
+            className="w-full px-3 py-2 bg-white/[0.04] border border-white/[0.08] rounded-xl text-white placeholder:text-zinc-600 outline-none text-sm resize-none"
           />
 
           <div>

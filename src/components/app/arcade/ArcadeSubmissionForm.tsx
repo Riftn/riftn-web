@@ -45,7 +45,7 @@ export function ArcadeSubmissionForm({ onClose }: Props) {
     }
   }
 
-  const field = 'w-full rounded-lg border border-white/10 bg-zinc-800 px-3 py-2.5 text-sm text-white placeholder:text-zinc-500 focus:border-white/40 focus:outline-none';
+  const field = 'w-full rounded-lg border border-white/10 bg-zinc-800 px-3 py-2.5 text-sm text-white placeholder:text-zinc-500 focus:outline-none';
 
   return (
     <div className="fixed inset-0 z-[100] overflow-y-auto px-3 py-8">

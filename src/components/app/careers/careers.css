@@ -31,7 +31,7 @@ html[data-theme]:not(#_):not(#_):not(#_) .careers-logo-letter { background: rgb(
   background: color-mix(in srgb, currentColor 6%, transparent); border: 1px solid color-mix(in srgb, currentColor 16%, transparent); outline: none;
 }
 .careers-field textarea { min-height: 140px; line-height: 1.5; resize: vertical; }
-.careers-field :is(input, textarea, select):focus-visible { border-color: color-mix(in srgb, currentColor 55%, transparent); }
+[data-focus-keys] .careers-field :is(input, textarea, select):focus-visible { border-color: color-mix(in srgb, currentColor 55%, transparent); }
 .careers-field select option { color: #111114; background: #fff; }
 .careers-pair { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); }
 .careers-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }

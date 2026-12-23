@@ -179,7 +179,7 @@ export function ProfileAskAiRows({ profile, isFollowing, onBack, onClose, onAsk 
           e.preventDefault();
           submit();
         }}
-        className="mt-1.5 flex items-center gap-2 pl-4 pr-1.5 py-1.5 rounded-full bg-white/[0.06] border border-white/15 focus-within:border-white/30"
+        className="mt-1.5 flex items-center gap-2 pl-4 pr-1.5 py-1.5 rounded-full bg-white/[0.06] border border-white/15"
       >
         <input
           value={question}
