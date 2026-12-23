@@ -1,7 +1,7 @@
 import './notification-tabs.css';
 import { fractionOfferPath } from '@/lib/fraction-post-path';
 import { ReplyThreadSettings } from '@/components/app/notifications/ReplyThreadSettings';
-import { NotificationMuteMenu } from '@/components/app/notifications/NotificationMuteMenu';
+import { NotificationMuteMenu, type OpenOptionsAt } from '@/components/app/notifications/NotificationMuteMenu';
 import { ForLaterButtons, ForLaterSection, ReminderNote } from '@/components/app/notifications/NotificationKeepControls';
 import { isInForLater, useNotificationKeeps, type KeptNotification, type NotificationKeepActions } from '@/hooks/use-notification-keeps';
 import { publicChatMentionPath } from '@/lib/chat-message-link-core';
@@ -1749,6 +1749,7 @@ export const NotificationItem = memo(function NotificationItem({
 
   const hold = useRef<{ timer: number; x: number; y: number } | null>(null);
   const held = useRef(false);
+  const openOptionsAt = useRef<OpenOptionsAt>(null);
   const cancelHold = useCallback(() => {
     if (!hold.current) return;
     window.clearTimeout(hold.current.timer);
@@ -1773,17 +1774,24 @@ export const NotificationItem = memo(function NotificationItem({
         held.current = false;
         if (selecting) return;
         warmTarget();
-        if (!onSelect || !event.isPrimary || event.button !== 0) return;
+        if (!event.isPrimary || event.button !== 0) return;
+        // A held finger opens the row's options (Select is one of them); a
+        // held mouse button picks the row, as right click has the options.
+        const touch = event.pointerType !== 'mouse';
+        if (!onSelect && !touch) return;
         // Holding in the reply box places the caret or pastes; it must not select the row.
         if ((event.target as Element).closest?.('[data-feed-reply]')) return;
         cancelHold();
+        const { clientX: x, clientY: y } = event;
         hold.current = {
-          x: event.clientX,
-          y: event.clientY,
+          x,
+          y,
           timer: window.setTimeout(() => {
             hold.current = null;
+            if (touch && openOptionsAt.current) openOptionsAt.current(x, y);
+            else if (onSelect) onSelect(bundle.allIds);
+            else return;
             held.current = true;
-            onSelect(bundle.allIds);
           }, 450),
         };
       }}
@@ -1795,10 +1803,16 @@ export const NotificationItem = memo(function NotificationItem({
       onPointerLeave={cancelHold}
       onPointerCancel={cancelHold}
       onContextMenu={(event) => {
-        if (onSelect && (held.current || hold.current)) event.preventDefault();
+        // Fields keep the browser's own menu, for paste and spelling.
+        if (selecting || (event.target as Element).closest?.('input, textarea, [contenteditable="true"], [data-feed-reply]')) return;
+        // A long press: the timer above answers it.
+        if (held.current || hold.current) { event.preventDefault(); return; }
+        if (!openOptionsAt.current) return;
+        event.preventDefault();
+        openOptionsAt.current(event.clientX, event.clientY);
       }}
       data-notification-row
-      data-notification-selectable={onSelect ? '' : undefined}
+      data-notification-selectable={onSelect || keepActions ? '' : undefined}
       data-notification-selected={selected ? '' : undefined}
       data-feed-row
       data-unread={isUnreadRow ? '' : undefined}
@@ -1964,6 +1978,8 @@ export const NotificationItem = memo(function NotificationItem({
               onThread={canOpenThreadSettings ? () => setThreadSettingsOpen(true) : undefined}
               keepTarget={keepTarget}
               keepActions={keepActions}
+              onSelect={onSelect ? () => onSelect(bundle.allIds) : undefined}
+              openAt={openOptionsAt}
             />
           )}
         </p>
