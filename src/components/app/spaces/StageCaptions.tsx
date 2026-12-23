@@ -143,7 +143,7 @@ export function StageCaptionsButton({ isSpeaker, spaceId, wallet, className, set
   const send = useSendCaptions();
   const language = useCaptionLanguage();
 
-  const dubbing = useStageDubbing(spaceId, wallet ?? null, setRoomVolume);
+  const dubbing = useStageDubbing(spaceId, wallet ?? null, setRoomVolume, show ? language : null);
   const dubQuote = dubbing.quote;
 
   function selectLanguage(code: string | null) {
@@ -270,7 +270,7 @@ export function StageCaptionsButton({ isSpeaker, spaceId, wallet, className, set
           timer and never silently — the whole point of running a tab is that
           the charge is a thing the listener does, not a thing that happens. */}
       <AlertDialog open={!!dubbing.bill} onOpenChange={(open) => { if (!open) dubbing.dismissBill(); }}>
-        <AlertDialogContent className={layerClassName}>
+        <AlertDialogContent className={cn('w-[calc(100%-2rem)] max-w-sm', layerClassName)} overlayClassName={layerClassName}>
           <AlertDialogHeader>
             <AlertDialogTitle>{t('stages.payForDubbing')}</AlertDialogTitle>
             {/* One sentence, one key. Splitting it around the styled spans put
@@ -282,6 +282,9 @@ export function StageCaptionsButton({ isSpeaker, spaceId, wallet, className, set
                 amount: dubbing.bill?.owedDhb,
               })}{' '}
               <DhbCoin />
+              {dubbing.bill && dubbing.bill.spaceId !== spaceId && (
+                <span className="mt-2 block">{t('stages.dubbingBillEarlier')}</span>
+              )}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

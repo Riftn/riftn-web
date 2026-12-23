@@ -72,7 +72,15 @@ export interface StageDubbing {
   dismissBill: () => void;
 }
 
-async function callDub<T>(body: Record<string, unknown>, wallet: string | null): Promise<{ data: T | null; error: string | null; code?: string }> {
+interface DubAnswer<T> {
+  data: T | null;
+  error: string | null;
+  code?: string;
+  /** Tabs that block a start, with the stage or call each one belongs to. */
+  unsettled?: Array<{ space_id: string }>;
+}
+
+async function callDub<T>(body: Record<string, unknown>, wallet: string | null): Promise<DubAnswer<T>> {
   try {
     const headers: Record<string, string> = {};
     if (wallet) {
@@ -82,10 +90,11 @@ async function callDub<T>(body: Record<string, unknown>, wallet: string | null):
       headers['x-wallet-address'] = wallet.toLowerCase();
     }
     const { data, error } = await supabase.functions.invoke('dub-session', { body, headers });
-    // supabase-js folds a non-2xx into `error` and still hands back the parsed
-    // body, which is where our own code and numbers live — so read both.
-    const payload = data as (T & { error?: string; code?: string }) | null;
-    if (payload?.error) return { data: null, error: payload.error, code: payload.code };
+    // On a non-2xx supabase-js nulls `data` and leaves the body, where our own
+    // code and numbers live, unread on `error.context`.
+    const payload = (error ? await error.context?.json?.().catch(() => null) : data) as
+      (T & { error?: string; code?: string; unsettled?: DubAnswer<T>['unsettled'] }) | null;
+    if (payload?.error) return { data: null, error: payload.error, code: payload.code, unsettled: payload.unsettled };
     if (error) return { data: null, error: error.message ?? _translateCopy("copy.cfce761befa8", { defaultValue: "Request failed" }) };
     return { data: payload as T, error: null };
   } catch {
@@ -98,6 +107,8 @@ export function useStageDubbing(
   wallet: string | null,
   /** Lowers everyone else under a dubbed line. Defaults to the stage's room volume; a call passes its own. */
   setRoomVolumeOverride?: (volume: number) => void,
+  /** The subtitle language on screen, null when none is or subtitles are hidden. */
+  reading: string | null = null,
 ): StageDubbing {
   const { t: _copy } = _useCopy();
   const language = useDubLanguage();
@@ -198,12 +209,16 @@ export function useStageDubbing(
 
   const tick = useCallback(async () => {
     const lang = languageRef.current;
-    if (!spaceId || !wallet || !lang) return;
+    const player = playerRef.current;
+    if (!spaceId || !wallet || !lang || !player) return;
 
-    const { data, error, code } = await callDub<{ token: string; minutes: number; owedDhb: number }>(
+    const { data, error } = await callDub<{ token: string; minutes: number; owedDhb: number }>(
       { action: 'tick', spaceId, language: lang },
       wallet,
     );
+
+    // Stopped while the server was answering.
+    if (playerRef.current !== player) return;
 
     if (error || !data?.token) {
       stop();
@@ -235,20 +250,18 @@ export function useStageDubbing(
           return;
         }
 
-        const { data, error, code } = await callDub<{ token: string; pricePerMinuteDhb: number }>(
+        const { data, error, code, unsettled } = await callDub<{ token: string; minutes?: number; pricePerMinuteDhb: number }>(
           { action: 'start', spaceId, language: lang },
           wallet,
         );
 
         if (error || !data?.token) {
-          if (code === 'UNSETTLED') {
-            // The refusal carries the open tab, so turn it into something the
-            // listener can act on. Without this the message was a dead end: the
-            // tab that blocks them is usually one the stage ended out from
-            // under, so there is no way back to the drawer that raised it and
-            // dubbing stays refused on every stage, forever.
-            await raiseOpenTab();
-          } else {
+          // The refusal names the open tab, so turn it into something the
+          // listener can act on. That tab is never this stage's: it is usually
+          // one that ended out from under them, so there is no way back to the
+          // drawer that raised it.
+          const blocking = code === 'UNSETTLED' ? unsettled?.[0]?.space_id : undefined;
+          if (!blocking || !(await raiseOpenTab(blocking))) {
             toast.error(error ?? _translateCopy("copy.9e0d7a17c5fa", { defaultValue: "Could not start dubbing." }));
           }
           return;
@@ -256,7 +269,8 @@ export function useStageDubbing(
 
         setDubToken(data.token);
         setDubLanguage(lang);
-        setMinutes(0);
+        // Not always 0: starting again on a tab that is still open costs a minute.
+        setMinutes(data.minutes ?? 0);
 
         playerRef.current?.stop();
         playerRef.current = new DubPlayer(
@@ -280,8 +294,19 @@ export function useStageDubbing(
         setStarting(false);
       }
     },
-    [spaceId, wallet, starting, quote, stop, tick, _copy],
+    [spaceId, wallet, starting, quote, stop, tick, raiseOpenTab, _copy],
   );
+
+  /**
+   * Speakers are told one language per listener, over the subtitle feed. Reading
+   * another one, or hiding subtitles, leaves the paid voice silent while the
+   * minutes run on, so either of them stops it.
+   */
+  useEffect(() => {
+    if (!language || !playerRef.current || reading === language) return;
+    stop();
+    toast.info(_copy("copy.6939708bb49a", { defaultValue: "Dubbing stopped." }));
+  }, [language, reading, stop, _copy]);
 
   const settle = useCallback(async () => {
     if (!bill || settling || !wallet) return;
@@ -296,7 +321,12 @@ export function useStageDubbing(
         setBill(null);
         return;
       }
-      if (tab && tab.owedDhb > 0 && tab.owedDhb !== bill.owedDhb) {
+      // Never send Tokens for a bill the server can't find: it could not close it.
+      if (!tab || tab.owedDhb <= 0) {
+        toast.error(_translateCopy("copy.4225d535fe99", { defaultValue: "Payment failed." }));
+        return;
+      }
+      if (tab.owedDhb !== bill.owedDhb) {
         setBill({ spaceId: bill.spaceId, minutes: tab.minutes, owedDhb: tab.owedDhb, tokensReady: tab.tokensReady });
         return;
       }

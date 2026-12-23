@@ -144,6 +144,8 @@ interface ChatMessageProps {
   onCopyLink?: (message: Message) => void;
   /** Public Chat: send this line to someone's DM as a quote card. */
   onForward?: (message: Message) => void;
+  /** Start picking several lines, this one first. */
+  onSelect?: (message: Message) => void;
   replying?: boolean;
   /** Moderators: pin or unpin this line for the room. */
   onTogglePin?: (message: Message) => void;
@@ -305,6 +307,7 @@ export const ChatMessage = memo(function ChatMessage({
   onSeeMessages,
   onCopyLink,
   onForward,
+  onSelect,
   replying,
   onTogglePin,
   onMoveToDebate,
@@ -455,6 +458,7 @@ export const ChatMessage = memo(function ChatMessage({
   const copyMediaNow = mediaUrl ? () => copyMediaWithToast(mediaUrl, message.type === 'gif' ? 'gif' : 'image', _copy) : null;
   if (onCopyLink) holdActions.push({ key: 'copy-link', icon: menuIcons.link, label: copyLinkLabel(), onSelect: () => onCopyLink(message) });
   if (onForward) holdActions.push({ key: 'forward', icon: menuIcons.forward, label: _copy('messages.forward', { defaultValue: 'Forward' }), onSelect: () => onForward(message) });
+  if (onSelect) holdActions.push({ key: 'select', icon: menuIcons.select, label: _copy('msgSelect.select', { defaultValue: 'Select' }), onSelect: () => onSelect(message) });
   if (onSeeMessages) holdActions.push({ key: 'their-messages', icon: <SearchIcon />, label: _copy('chatSearch.theirMessages', { defaultValue: 'Their messages' }), onSelect: () => onSeeMessages(message) });
   if (canTranslate) holdActions.push(
     isTranslated
@@ -489,6 +493,7 @@ export const ChatMessage = memo(function ChatMessage({
   if (message.content?.trim()) menuActions.push({ key: 'copy', icon: menuIcons.copy, label: _copy('msgMenu.copyText', { defaultValue: 'Copy Text' }), onSelect: copyText, hint: 'C' });
   if (onCopyLink) menuActions.push({ key: 'copy-link', icon: menuIcons.link, label: copyLinkLabel(), onSelect: () => onCopyLink(message), hint: 'L' });
   if (onForward) menuActions.push({ key: 'forward', icon: menuIcons.forward, label: _copy('messages.forward', { defaultValue: 'Forward' }), onSelect: () => onForward(message), hint: 'F' });
+  if (onSelect) menuActions.push({ key: 'select', icon: menuIcons.select, label: _copy('msgSelect.select', { defaultValue: 'Select' }), onSelect: () => onSelect(message), hint: 'S' });
   if (copyMediaNow) menuActions.push({ key: 'copy-media', icon: menuIcons.copyMedia, label: _copy('msgMenu.copyMedia', { defaultValue: 'Copy Media' }), onSelect: copyMediaNow });
   if (canTranslate) menuActions.push(
     isTranslated

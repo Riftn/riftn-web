@@ -7545,6 +7545,7 @@
     "payForDubbing": "Betalen voor nagesynchronisatie?",
     "dubbingBill_one": "Je hebt {{count}} minuut nagesynchroniseerde audio beluisterd. Dat bedraagt {{amount}}, verzonden vanuit je portemonnee in één transfer.",
     "dubbingBill_other": "Je hebt {{count}} minuten nagesynchroniseerde audio beluisterd. Dat bedraagt {{amount}}, verzonden vanuit je portemonnee in één transfer.",
+    "dubbingBillEarlier": "Dit is van een eerdere Stage of oproep. Betaal dit eerst, daarna kun je hier beginnen.",
     "notNow": "Niet nu",
     "paying": "Betalen…",
     "pay": "Betalen",

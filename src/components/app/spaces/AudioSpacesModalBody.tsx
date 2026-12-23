@@ -1229,6 +1229,8 @@ export function AudioSpacesModalBody() {
                 isSpeaker={myRole === 'host' || myRole === 'speaker'}
                 spaceId={currentSpace.id}
                 wallet={walletAddress}
+                // The room is a drawer: at the default layer its menu and bill open behind it.
+                layerClassName="z-[10000]"
               />
 
               {/* Leave/End Button */}
