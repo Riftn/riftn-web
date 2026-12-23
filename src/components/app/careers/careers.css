@@ -1,0 +1,56 @@
+/* Careers: company rows, job rows and the post a job steps. Colours come from
+   currentColor, so every theme's page text carries through. */
+.careers-logo { width: 48px; height: 48px; border-radius: 10px; flex: none; }
+.careers-logo img { border-radius: 10px; }
+.careers-logo-letter { border-radius: 10px; font-size: 17px; font-weight: 700; }
+.careers-tick { width: 16px; height: 16px; flex: none; color: #38bdf8; }
+.careers-muted { font-size: 13px; line-height: 1.4; color: inherit; opacity: 0.8; }
+.careers-list { list-style: none; margin: 0; padding: 0; }
+.careers-list > li + li { border-top: 1px solid color-mix(in srgb, currentColor 12%, transparent); }
+.careers-row { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 72px; padding: 12px 16px; text-align: start; color: inherit; }
+@media (hover: hover) { a.careers-row:hover { background: color-mix(in srgb, currentColor 5%, transparent); } }
+.careers-cover { display: block; width: 100%; height: 100%; background-position: center; background-size: cover; background-blend-mode: screen; }
+.careers-tile-logo { position: absolute; inset-inline-start: 12px; bottom: 12px; color: #fff; }
+.careers-tile-logo .careers-logo { width: 44px; height: 44px; }
+html[data-theme]:not(#_):not(#_):not(#_) .careers-logo-letter { background: rgb(0 0 0 / 0.55) !important; color: #fff !important; }
+.careers-row-text { flex: 1 1 auto; min-width: 0; }
+.careers-row-title { display: flex; align-items: center; gap: 5px; font-size: 15px; font-weight: 600; line-height: 1.3; }
+.careers-row-title > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.careers-job { padding: 14px 16px; }
+.careers-job-top { display: flex; align-items: center; gap: 12px; }
+.careers-job-title { font-size: 15px; font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; }
+.careers-job-text { margin-top: 10px; font-size: 14px; line-height: 1.55; white-space: pre-line; overflow-wrap: anywhere; }
+.careers-more { min-height: 44px; margin: 0 0 -10px; font-size: 13px; font-weight: 600; color: inherit; }
+.careers-note.careers-note { display: flex; align-items: center; gap: 12px; }
+.careers-note-title { font-size: 14px; font-weight: 600; }
+/* The interview note, folded behind the info button on the large picture. */
+.careers-info { display: grid; grid-template-rows: 0fr; margin-top: -8px; opacity: 0; transition: grid-template-rows 220ms ease, margin-top 220ms ease, opacity 220ms ease; }
+.careers-info[data-open] { grid-template-rows: 1fr; margin-top: 0; opacity: 1; }
+.careers-info > div { min-height: 0; overflow: hidden; visibility: hidden; transition: visibility 220ms; }
+.careers-info[data-open] > div { visibility: visible; }
+.careers-info-button { display: grid; place-items: center; width: 44px; height: 44px; color: #fff; }
+@media (prefers-reduced-motion: reduce) { .careers-info, .careers-info > div { transition: none; } }
+.careers-form { display: grid; gap: 16px; }
+.careers-field { display: grid; gap: 6px; }
+.careers-field-label { font-size: 13px; font-weight: 600; }
+.careers-field input, .careers-field textarea, .careers-field select {
+  width: 100%; min-height: 44px; padding: 10px 12px; border-radius: 10px; font-size: 16px; color: inherit;
+  background: color-mix(in srgb, currentColor 6%, transparent); border: 1px solid color-mix(in srgb, currentColor 16%, transparent); outline: none;
+}
+.careers-field textarea { min-height: 140px; line-height: 1.5; resize: vertical; }
+[data-focus-keys] .careers-field :is(input, textarea, select):focus-visible { border-color: color-mix(in srgb, currentColor 55%, transparent); }
+.careers-field select option { color: #111114; background: #fff; }
+.careers-pair { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); }
+.careers-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.careers-steps > span { height: 4px; border-radius: 2px; background: color-mix(in srgb, currentColor 18%, transparent); transition: background-color 200ms ease-out; }
+.careers-steps > span[data-on='true'] { background: currentColor; }
+.careers-link { display: flex; align-items: center; gap: 8px; min-width: 0; font-size: 16px; font-weight: 600; }
+.careers-link > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.careers-switch { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.careers-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.careers-actions > * { flex: 1 1 auto; }
+.careers-status { font-size: 12px; font-weight: 600; padding: 3px 8px; border-radius: 8px; background: color-mix(in srgb, currentColor 10%, transparent); white-space: nowrap; }
+
+/* The flat themes have no boxes, so rows line up with the page edge. */
+:is([data-theme='system'], [data-theme='system-light'], [data-theme='minimal'], [data-theme='light']) :is(.careers-row, .careers-job):not([role='dialog'] *),
+:is([data-theme='system'], [data-theme='system-light'], [data-theme='minimal'], [data-theme='light']) .careers-mine > header { padding-inline: 0; }
