@@ -5,7 +5,7 @@
  * keys. Ink is currentColor from text-white, so every theme's remap applies.
  */
 
-import { useEffect, useId, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
+import { useEffect, useId, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { cn } from '@/lib/utils';
 import { formatCount } from '@/lib/format-count';
@@ -25,6 +25,11 @@ const W = 300;
 const shade = (k: number) => (k ? (k === 1 ? 0.4 : 0.2) : 1);
 const PAD_TOP = 6;
 const PAD_BOTTOM = 2;
+/** Room above the line for a pinned 40px picture and its stem. */
+const PAD_PINS = 58;
+
+/** A 40px picture standing on one point of the line. */
+export interface ChartPin { index: number; node: ReactNode }
 
 const pctText = (pct: number) => {
   const a = Math.abs(pct);
@@ -135,6 +140,7 @@ export function TrendChart({
   fitMin = false,
   kind = 'area',
   legend,
+  pins,
   className,
 }: {
   points: TrendPoint[];
@@ -154,6 +160,8 @@ export function TrendChart({
   kind?: 'area' | 'bars';
   /** Show the legend; on by default when there is more than one line. */
   legend?: boolean;
+  /** Pictures standing on points of the line. */
+  pins?: ChartPin[];
   className?: string;
 }) {
   const { t } = useTranslation();
@@ -176,6 +184,7 @@ export function TrendChart({
   const n = points.length;
   if (!n) return null;
   const bars = kind === 'bars';
+  const padTop = pins?.length ? PAD_PINS : PAD_TOP;
   const stacked = points.map((p) => p.values.reduce<number[]>((acc, v, i) => [...acc, (acc[i - 1] ?? 0) + (Number.isFinite(v) ? v : 0)], []));
   const depth = Math.max(1, ...stacked.map((s) => s.length));
   const totals = stacked.map((s) => s[s.length - 1] ?? 0);
@@ -186,7 +195,7 @@ export function TrendChart({
   const max = hi > lo ? hi : lo + 1;
   const slot = W / n;
   const X = (i: number) => (bars ? (i + 0.5) * slot : n === 1 ? W / 2 : (i / (n - 1)) * W);
-  const Y = (v: number) => PAD_TOP + (height - PAD_TOP - PAD_BOTTOM) * (1 - (v - lo) / (max - lo));
+  const Y = (v: number) => padTop + (height - padTop - PAD_BOTTOM) * (1 - (v - lo) / (max - lo));
   const line = (vals: number[]) => vals.map((v, i) => `${i ? 'L' : 'M'}${X(i).toFixed(1)} ${Y(v).toFixed(1)}`).join(' ');
   const layer = (k: number) => stacked.map((s) => s[Math.min(k, s.length - 1)] ?? 0);
   const area = (k: number) => {
@@ -260,7 +269,7 @@ export function TrendChart({
             </linearGradient>
           </defs>
           {[0.25, 0.5, 0.75].map((f) => (
-            <line key={f} x1="0" x2={W} y1={PAD_TOP + (height - PAD_TOP - PAD_BOTTOM) * f} y2={PAD_TOP + (height - PAD_TOP - PAD_BOTTOM) * f} stroke="currentColor" strokeOpacity="0.1" vectorEffect="non-scaling-stroke" />
+            <line key={f} x1="0" x2={W} y1={padTop + (height - padTop - PAD_BOTTOM) * f} y2={padTop + (height - padTop - PAD_BOTTOM) * f} stroke="currentColor" strokeOpacity="0.1" vectorEffect="non-scaling-stroke" />
           ))}
           {bars
             ? stacked.map((s, i) => s.map((top, k) => {
@@ -290,6 +299,20 @@ export function TrendChart({
             <line x1={X(a)} x2={X(a)} y1="0" y2={height} stroke="currentColor" strokeOpacity="0.25" vectorEffect="non-scaling-stroke" />
           ) : null}
         </svg>
+        {pins?.filter((p) => p.index >= 0 && p.index < n).map((p) => {
+          const left = (X(p.index) / W) * 100;
+          const top = Y(totals[p.index]);
+          return (
+            <div key={p.index} aria-hidden className={cn('pointer-events-none transition-opacity', a != null && a !== p.index && 'opacity-40')} data-chart-pin>
+              <span className="absolute w-0.5 -translate-x-1/2 bg-current" style={{ left: `${left}%`, top: top - 10, height: 10 }} />
+              <span className="absolute block h-2 w-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-current" style={{ left: `${left}%`, top }} />
+              {/* The picture stays inside the chart at both ends; the stem keeps the real spot. */}
+              <span className="absolute block h-10 w-10 -translate-x-1/2 overflow-hidden rounded-[8px] ring-2 ring-current" style={{ left: `clamp(22px, ${left}%, calc(100% - 22px))`, top: top - 50 }}>
+                {p.node}
+              </span>
+            </div>
+          );
+        })}
         {!bars ? (
           <span aria-hidden className="pointer-events-none absolute h-1.5 w-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-current"
             style={{ left: `${(X(a ?? peak) / W) * 100}%`, top: Y(totals[a ?? peak]) }} />

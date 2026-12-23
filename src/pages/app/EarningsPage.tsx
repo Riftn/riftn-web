@@ -7,6 +7,9 @@
  * payment, with a CSV of every row. Same screen as the app's EarningsScreen,
  * from /api/earnings.
  *
+ * Overview opens with the graph (best posts pinned on it), what stood out, a
+ * month calendar and the top posts; the statement figures follow.
+ *
  * Views and likes stay on Your week (/app/week), linked from here.
  * Personal, so it is noindex; the share card is the Stats one.
  */
@@ -47,6 +50,8 @@ import {
 import { getMyAudience } from '@/lib/api/dehub/post-stats';
 import { AudienceWeeks } from '@/components/app/post-stats/AudienceWeeks';
 import { personName, personHandle, shortWallet } from '@/lib/person-name';
+import { DayRow, EarningsCalendar, StoodOut, TopPosts, chartPins } from '@/components/app/earnings/EarningsHighlights';
+import { monthRange } from '@/lib/earnings-insights';
 
 type Preset = 'today' | 'yesterday' | '7' | '30' | '90' | 'month' | 'year' | 'all' | 'custom';
 const PRESETS: Preset[] = ['today', 'yesterday', '7', '30', '90', 'month', 'year', 'all', 'custom'];
@@ -229,8 +234,97 @@ function SourceMix({ data, onPick }: { data: EarningsSummary; onPick: (s: Earnin
   );
 }
 
-function Overview({ data, previous, compare, onCompare, onSource }: {
+/** Money short enough for a calendar cell; the open day has the exact figure. */
+const cellMoney = (n: number, locale: string) => (n >= 1000 ? formatCount(n) : n.toLocaleString(locale, { maximumFractionDigits: n < 1 ? 2 : n < 10 ? 1 : 0 }));
+
+const bucketPost = (b: EarningsSummary['buckets'][number]) => (b.top?.post && !b.top.post.deleted ? b.top.post : null);
+
+/** Net earned as a line, with the posts behind the best days standing on it. */
+function HeroChart({ data, previous, locale }: { data: EarningsSummary; previous: EarningsSummary | null; locale: string }) {
+  const { t } = useTranslation();
+  if (data.buckets.length < 3 || !data.buckets.some((b) => b.net > 0)) return null;
+  const month = data.granularity === 'month';
+  const prev = previous && previous.granularity === data.granularity ? previous.buckets.slice(-data.buckets.length) : null;
+  return (
+    <div className="mt-2">
+      <TrendChart
+        height={190}
+        label={t('earnings.netEarned', 'Net earned')}
+        format={(n) => money(n, locale)}
+        parts={[t('earnings.netEarned', 'Net earned')]}
+        points={data.buckets.map((b) => ({ tick: bucketLabel(b.key, month, locale), title: bucketLabel(b.key, month, locale, true), values: [b.net] }))}
+        previous={prev ? prev.map((b) => b.net) : null}
+        previousTitles={prev ? prev.map((b) => bucketLabel(b.key, month, locale, true)) : undefined}
+        pins={chartPins(data.buckets.map((b) => ({ value: b.net, post: bucketPost(b) })))}
+      />
+    </div>
+  );
+}
+
+/** What one day's money came from: a line per source, with the post behind most of it. */
+function EarningsDay({ day, tz, locale }: { day: string; tz: string; locale: string }) {
+  const { t } = useTranslation();
+  const { walletAddress } = useAuth();
+  const range = { from: day, to: day };
+  const { data, isLoading, isError, refetch } = useQuery({
+    queryKey: ['earnings', walletAddress?.toLowerCase() ?? null, range, tz],
+    queryFn: () => getEarnings(range, tz),
+    staleTime: 60_000,
+  });
+  if (isLoading) return <PageRowsLoading />;
+  if (isError || !data) return <KitButton variant="quiet" onClick={() => void refetch()}>{t('common.retry', 'Retry')}</KitButton>;
+  return (
+    <ul>
+      {data.sources.filter((s) => s.gross > 0).sort((a, b) => b.net - a.net).map((s) => {
+        const top = data.topContent
+          .filter((c) => (c.sources[s.source] ?? 0) > 0 && c.post && !c.post.deleted)
+          .sort((a, b) => (b.sources[s.source] ?? 0) - (a.sources[s.source] ?? 0))[0]?.post ?? null;
+        return (
+          <DayRow
+            key={s.source}
+            post={top}
+            title={sourceLabel(t, s.source)}
+            sub={[t('earnings.payments', { defaultValue: '{{n}} payments', n: formatCount(s.count) }), top?.name?.trim()].filter(Boolean).join(' · ')}
+            value={money(s.net, locale)}
+            to={top ? `/app/post/${top.tokenId}` : undefined}
+          />
+        );
+      })}
+    </ul>
+  );
+}
+
+/** The month calendar keeps its own month, whatever range the page shows. */
+function Calendar({ tz, since, locale }: { tz: string; since: string | null; locale: string }) {
+  const { walletAddress } = useAuth();
+  const today = localDay(new Date());
+  const [month, setMonth] = useState(today.slice(0, 7));
+  const range = monthRange(month, today);
+  const { data, isLoading, isError, refetch } = useQuery({
+    queryKey: ['earnings', walletAddress?.toLowerCase() ?? null, range, tz],
+    queryFn: () => getEarnings(range, tz),
+    staleTime: 60_000,
+  });
+  return (
+    <EarningsCalendar
+      month={month}
+      onMonth={setMonth}
+      today={today}
+      firstMonth={since?.slice(0, 7)}
+      days={data?.buckets.map((b) => ({ date: b.key, value: b.net, post: bucketPost(b) }))}
+      loading={isLoading}
+      failed={isError}
+      onRetry={() => void refetch()}
+      format={(n) => money(n, locale)}
+      formatCell={(n) => cellMoney(n, locale)}
+      renderDay={(d) => <EarningsDay day={d.date} tz={tz} locale={locale} />}
+    />
+  );
+}
+
+function Overview({ data, previous, compare, onCompare, onSource, tz }: {
   data: EarningsSummary;
+  tz: string;
   /** The period before, fetched only while comparing. */
   previous: EarningsSummary | null;
   compare: boolean;
@@ -248,7 +342,27 @@ function Overview({ data, previous, compare, onCompare, onSource }: {
           <TokenAmount amount={money(data.totals.net, locale)} coinClassName="h-6 w-6" className="text-[30px] font-bold leading-9 tabular-nums text-white" />
           <ChartChange now={data.totals.net} before={data.previous?.net} format={(n) => money(n, locale)} />
         </div>
-        <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
+        <HeroChart data={data} previous={compare ? previous : null} locale={locale} />
+      </PageSection>
+      {data.granularity === 'day' ? (
+        <StoodOut
+          days={data.buckets.map((b) => ({ date: b.key, value: b.net, post: bucketPost(b) }))}
+          hours={data.payHours}
+          hoursOf="pay"
+          format={(n) => money(n, locale)}
+        />
+      ) : null}
+      <Calendar tz={tz} since={data.lifetime.since} locale={locale} />
+      <TopPosts
+        title={t('earningsView.topEarned', 'Posts that earned the most')}
+        posts={data.topContent.filter((c) => !c.post?.deleted).map((c) => ({
+          tokenId: c.tokenId, name: c.post?.name, postType: c.post?.postType, value: c.net,
+          to: c.post?.mine ? `/app/post/${c.tokenId}/info?tab=earnings` : `/app/post/${c.tokenId}`,
+        }))}
+        format={(n) => money(n, locale)}
+      />
+      <PageSection title={t('earningsView.breakdown', 'Breakdown')}>
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
           <Tile label={t('earnings.gross', 'Gross')} value={money(data.totals.gross, locale)} sub={t('earnings.payments', { defaultValue: '{{n}} payments', n: formatCount(data.totals.count) })} />
           <Tile label={t('earnings.fees', 'Riftn fees')} value={`${data.totals.fees ? '−' : ''}${money(data.totals.fees, locale)}`} sub={t('earnings.feesSub', 'by your badge tier')} />
           <Tile label={t('earnings.holders', 'To fraction holders')} value={`${data.totals.holders ? '−' : ''}${money(data.totals.holders, locale)}`} sub={t('earnings.holdersSub', 'their share of your posts')} />
@@ -802,7 +916,7 @@ export default function EarningsPage() {
                     />
                   </PageSection>
                 ) : tab === 'overview' ? (
-                  <Overview data={data} previous={previous.data ?? null} compare={compare} onCompare={setCompare} onSource={openSource} />
+                  <Overview data={data} previous={previous.data ?? null} compare={compare} onCompare={setCompare} onSource={openSource} tz={tz} />
                 ) : tab === 'sources' ? (
                   <Sources data={data} onSource={openSource} />
                 ) : tab === 'posts' ? (
