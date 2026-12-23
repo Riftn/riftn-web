@@ -1,0 +1,210 @@
+/* Home and Videos "List" view (FeedListCard). Ink and posters come from
+   tokens so the light themes and Osaka restyle the rows without per-row rules;
+   list cells carry no post frame (canvas themes add a glass pane below). */
+[data-feed-list-card] {
+  --fvl-ink: #fff;
+  --fvl-sub: rgba(255, 255, 255, 0.62);
+  --fvl-poster: rgba(255, 255, 255, 0.06);
+  --fvl-poster-ink: rgba(255, 255, 255, 0.92);
+  --fvl-press: rgba(255, 255, 255, 0.08);
+}
+html:is([data-theme='light'], [data-system-tone='light']) [data-feed-list-card] {
+  --fvl-ink: #0d0d12;
+  --fvl-sub: rgba(11, 11, 13, 0.76);
+  --fvl-poster: rgba(13, 13, 18, 0.05);
+  --fvl-poster-ink: #111114;
+  --fvl-press: rgba(13, 13, 18, 0.06);
+}
+html[data-theme='minimal'] [data-feed-list-card] { --fvl-sub: rgba(255, 255, 255, 0.7); }
+html[data-theme='osaka'] [data-feed-list-card] {
+  --fvl-poster: rgba(17, 14, 28, 0.78);
+  --fvl-poster-ink: #ffe3f1;
+}
+html[data-theme='hazy'] [data-feed-list-card] { --fvl-poster: rgba(255, 255, 255, 0.09); }
+
+.fvl-card { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+
+.fvl-thumb {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border: 0;
+  padding: 0;
+  border-radius: 12px;
+  background: var(--fvl-poster);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.15s ease-out;
+}
+.fvl-thumb:active { transform: scale(0.985); }
+.fvl-thumb:focus-visible { outline: 2px solid var(--fvl-ink); outline-offset: 2px; }
+
+.fvl-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.fvl-img--locked { filter: blur(18px) brightness(0.8); transform: scale(1.1); }
+.fvl-img--empty { background: var(--fvl-poster); }
+
+.fvl-poster {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px 20px;
+  background: var(--fvl-poster);
+}
+.fvl-poster-text {
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  color: var(--fvl-poster-ink);
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.35;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+@media (min-width: 640px) {
+  .fvl-poster-text { font-size: 20px; }
+}
+
+.fvl-chips {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  display: flex;
+  gap: 4px;
+  pointer-events: none;
+}
+.fvl-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.78);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.fvl-chip--live { background: #e5163f; letter-spacing: 0.02em; }
+.fvl-chip-icon { width: 12px; height: 12px; flex-shrink: 0; }
+
+.fvl-body { display: flex; align-items: flex-start; gap: 10px; min-width: 0; }
+.fvl-avatar {
+  flex-shrink: 0;
+  border: 0;
+  padding: 0;
+  background: none;
+  border-radius: 20%;
+  cursor: pointer;
+}
+.fvl-words {
+  display: flex;
+  flex: 1 1 auto;
+  min-width: 0;
+  flex-direction: column;
+  gap: 3px;
+  border: 0;
+  padding: 0;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+.fvl-title {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  color: var(--fvl-ink);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.fvl-meta {
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  color: var(--fvl-sub);
+  font-size: 12.5px;
+  line-height: 1.35;
+}
+.fvl-more {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  margin: -4px -6px 0 0;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--fvl-sub);
+  cursor: pointer;
+}
+.fvl-more:active { background: var(--fvl-press); }
+@media (hover: hover) {
+  .fvl-more:hover { background: var(--fvl-press); color: var(--fvl-ink); }
+}
+
+/* Grid view: the profile grid's tiles. List and Grid drop the desktop right
+   rail (AppLayout), so the tiles get the whole width. */
+@media (min-width: 1024px) {
+  [data-feed-view-grid] [data-profile-mixed-grid] { gap: 4px; }
+  [data-feed-view-grid][data-cols='3'] [data-profile-mixed-grid] { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (min-width: 1280px) {
+  [data-feed-view-grid][data-cols='3'] [data-profile-mixed-grid] { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+}
+[data-feed-view-grid][data-cols='4'] [data-profile-mixed-grid] { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+[data-feed-view-grid][data-cols='5'] [data-profile-mixed-grid] { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+@media (min-width: 1536px) {
+  [data-feed-view-grid][data-cols='5'] [data-profile-mixed-grid] { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+}
+
+/* List view: a video site's grid. One video a row on phones, then 2, 3 and 4
+   across as the screen widens (5 on very wide screens). Cells carry no post
+   frame: the thumbnail and words sit straight on the page. */
+[data-feed-view-list-grid] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px 16px;
+}
+@media (min-width: 768px) { [data-feed-view-list-grid] { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 16px; } }
+@media (min-width: 1024px) { [data-feed-view-list-grid] { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 1280px) { [data-feed-view-list-grid] { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (min-width: 2200px) { [data-feed-view-list-grid] { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+[data-feed-view-list-grid] > :not([data-feed-list-item]) { grid-column: 1 / -1; }
+[data-feed-view-list-grid] > [data-feed-item] { grid-column: auto; }
+
+/* Canvas themes: words over a live background need a pane, so each cell sits
+   on the same thin glass as a post. */
+html:is([data-theme='glass'], [data-theme='cosmic'], [data-theme='hazy'], [data-theme='swarms'], [data-theme='lavalamp'], [data-theme='winter'], [data-theme='war'], [data-theme='osaka'], [data-theme='jungle'], [data-theme='island'], [data-theme='hacker'], [data-theme='horror']) [data-feed-view-list-grid] { gap: 12px; }
+html:is([data-theme='glass'], [data-theme='cosmic'], [data-theme='hazy'], [data-theme='swarms'], [data-theme='lavalamp'], [data-theme='winter'], [data-theme='war'], [data-theme='osaka'], [data-theme='jungle'], [data-theme='island'], [data-theme='hacker'], [data-theme='horror']) [data-feed-list-item] {
+  padding: 12px;
+  border-radius: 16px;
+  background: var(--glass-highlight), rgb(var(--glass-tint) / var(--glass-thin));
+  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--glass-edge-flat);
+}
+
+/* Phones on the plain themes: the thumbnail runs edge to edge, like the video
+   apps; the words keep a 12px inset (feed padding 8 + 4). */
+@media (max-width: 639px) {
+  html:not(:is([data-theme='glass'], [data-theme='cosmic'], [data-theme='hazy'], [data-theme='swarms'], [data-theme='lavalamp'], [data-theme='winter'], [data-theme='war'], [data-theme='osaka'], [data-theme='jungle'], [data-theme='island'], [data-theme='hacker'], [data-theme='horror'])) [data-feed-list-item] .fvl-thumb {
+    width: calc(100% + 16px);
+    margin: 0 -8px;
+    border-radius: 0;
+  }
+  html:not(:is([data-theme='glass'], [data-theme='cosmic'], [data-theme='hazy'], [data-theme='swarms'], [data-theme='lavalamp'], [data-theme='winter'], [data-theme='war'], [data-theme='osaka'], [data-theme='jungle'], [data-theme='island'], [data-theme='hacker'], [data-theme='horror'])) [data-feed-list-item] .fvl-body {
+    padding: 0 4px;
+  }
+}
