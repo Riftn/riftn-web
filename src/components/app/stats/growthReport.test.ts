@@ -1,0 +1,62 @@
+import { describe, expect, it } from 'vitest';
+import { missionBoard } from './growthReport';
+
+describe('community missions', () => {
+  const data = {
+    fetchedAt: '2024-03-01T00:04:00Z',
+    totals: { registered: 4482, total: 6482 },
+    active: { daily: 40, monthly: 800 },
+    history: { days: [
+      { date: '2024-02-26', registered: 4000, total: 3000, activeDaily: 90, activeMonthly: 300 },
+      { date: '2024-02-27', registered: 4001, total: 4000, activeDaily: 120, activeMonthly: 400 },
+      { date: '2024-02-28', registered: 4002, total: 5200, activeDaily: 260, activeMonthly: 520 },
+      { date: '2024-02-29', registered: 4003, total: 6000, activeDaily: 210, activeMonthly: 760 },
+    ] },
+  };
+
+  it('reads the same active counts and member total as the detail tiles', () => {
+    const { missions } = missionBoard(data, { activeMonth: 12 });
+    const [daily, members, monthly, agents] = missions;
+    expect(daily.value).toBe(40);
+    expect(members.value).toBe(6482);
+    expect(monthly.value).toBe(800);
+    expect(agents.value).toBe(12);
+  });
+
+  it('opens the first rung not yet reached, counting past days, not only today', () => {
+    const [daily, members, monthly] = missionBoard(data).missions;
+    // 100, 200 and 250 were all crossed in the history; today is still at 40.
+    expect(daily.target).toBe(300);
+    expect(daily.stage).toBe(4);
+    expect(daily.remaining).toBe(260);
+    expect(daily.best).toEqual({ value: 260, date: '2024-02-28' });
+    expect(members.target).toBe(7500);
+    expect(monthly.target).toBe(1000);
+    expect(monthly.percent).toBe(80);
+  });
+
+  it('dates each finished rung from the history, or by month when the history starts above it', () => {
+    const { finished } = missionBoard(data);
+    const at = (key: string, target: number) => finished.find(f => f.key === key && f.target === target);
+    expect(at('activeDaily', 100)).toMatchObject({ date: '2024-02-27', month: false });
+    expect(at('activeDaily', 250)).toMatchObject({ date: '2024-02-28', month: false });
+    expect(at('registered', 2500)).toMatchObject({ date: '2024-02', month: true });
+    expect(at('registered', 5000)).toMatchObject({ date: '2024-02-28', month: false });
+    expect(at('activeMonthly', 750)).toMatchObject({ date: '2024-02-29', month: false });
+    expect(finished[0].date! >= finished[finished.length - 1].date!).toBe(true);
+  });
+
+  it('dates a rung crossed today, after the last snapshot', () => {
+    const { finished } = missionBoard({ ...data, totals: { registered: 4482, total: 7600 } });
+    expect(finished.find(f => f.key === 'registered' && f.target === 7500)).toMatchObject({ date: '2024-03-01', month: false });
+  });
+
+  it('leaves agent rungs undated and shows unavailable without counts', () => {
+    const board = missionBoard({ ...data, active: undefined }, { activeMonth: 30 });
+    expect(board.finished.filter(f => f.key === 'agents').map(f => f.date)).toEqual([null, null]);
+    expect(board.missions[3].target).toBe(50);
+    expect(board.missions[0].value).toBeNull();
+    expect(board.missions[0].percent).toBeNull();
+    expect(missionBoard(data).missions[3].value).toBeNull();
+  });
+});
