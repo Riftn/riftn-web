@@ -1,3 +1,4 @@
+import { isSameWording } from '@/lib/same-wording';
 import { hasUnexpectedHan } from '../../../supabase/functions/_shared/translation-target-script';
 import { stripTranslatorNote } from '../../../supabase/functions/_shared/translator-note';
 import { reportPostEvent } from '@/lib/api/dehub/post-stats';
@@ -746,13 +747,6 @@ function cacheTranslation(key: string, value: CachedTranslation) {
 // chunk. Re-exported here because this was its import path.
 export { autoTranslateEnabled, setAutoTranslateEnabled };
 
-// A translation that came back as the text it was given did not translate
-// anything — the body was already in the reader's language. Compared loosely
-// because providers normalise trailing whitespace.
-function isNoOpTranslation(translated: string, original: string): boolean {
-  return translated.trim() === original.trim();
-}
-
 // Provider junk that arrives dressed as a successful translation: MyMemory
 // answers some short queries out of its shared translation memory with API
 // boilerplate somebody else once fed it, and older server versions cached that
@@ -1244,7 +1238,7 @@ export function useTranslation(
       if ((article && !validArticleLines(text, cached.translated)) || looksLikeTranslationGarbage(cached.translated) || hasUnexpectedHan(text, cached.translated, targetLang)) {
         translationCache.delete(cacheKey);
         schedulePersist();
-      } else if (isOwnLanguage(cached.lang || cached.sourceLang, targetLang) || isNoOpTranslation(cached.translated, text)) {
+      } else if (isOwnLanguage(cached.lang || cached.sourceLang, targetLang) || isSameWording(text, cached.translated, targetLang)) {
         const alreadyInLanguage = inTargetLanguage(cached.lang || cached.sourceLang);
         if (silent || alreadyInLanguage) {
           setUnchanged(true);
@@ -1324,7 +1318,7 @@ export function useTranslation(
       // reader's language, which is most of them, every post looked translated
       // and none of them were.
       const sameLanguage = data.sameLanguage === true || isOwnLanguage(reported, targetLang);
-      if (sameLanguage || isNoOpTranslation(translated, text)) {
+      if (sameLanguage || isSameWording(text, translated, targetLang)) {
         const alreadyInLanguage = sameLanguage || inTargetLanguage(reported);
         const source = alreadyInLanguage ? targetLang : detected;
         if (silent || alreadyInLanguage) cacheTranslation(cacheKey, { translated: text, sourceLang: source });

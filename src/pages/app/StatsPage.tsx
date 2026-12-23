@@ -53,6 +53,7 @@ import { FinanceSection } from '@/components/app/stats/FinanceSection';
 import { GroupHeading, ShareRow, StatTile } from '@/components/app/stats/StatsPieces';
 import { Skeleton } from '@/components/ui/skeleton';
 import { USER_STATS_ENDPOINT, useUserStats } from '@/hooks/use-user-stats';
+import { DeveloperEcosystem } from '@/components/app/stats/DeveloperEcosystem';
 import { GrowthOverview } from '@/components/app/stats/GrowthOverview';
 import { useAgentStats } from '@/hooks/use-agent-stats';
 import { cn } from '@/lib/utils';
@@ -639,7 +640,7 @@ function CommunitySection({ range, custom, section }: { range: Range; custom: Da
       </div>
 
       </>}
-      {show('developers') && <>
+      {show('developers') && <DeveloperEcosystem>
       {/* Agents people have made at /app/agents that log in over MCP. Active
           means the agent called a tool in that window. */}
       {agentStats && (
@@ -676,8 +677,7 @@ function CommunitySection({ range, custom, section }: { range: Range; custom: Da
           </div>
         </>
       )}
-
-      </>}
+      </DeveloperEcosystem>}
       {show('community') && <>
       {/* The growth curve. Same currentColor treatment as the traffic chart, so
           every theme restyles it without a per-theme branch. */}

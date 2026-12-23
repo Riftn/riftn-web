@@ -6,11 +6,12 @@
  * Tap someone on the other side to challenge them; when they accept, a Stage
  * is set up with both of you as speakers, now or at a time they pick. Each
  * debate picks its own options: a moderator, a time limit, audience votes.
- * `?debate=<id>` opens one debate on its own.
+ * `?debate=<id>` opens one debate on its own. The start form is on the page;
+ * topic ideas fill it in, and until there is a debate it is open from the start.
  *
  * Rules live in supabase/migrations/20261130200000_debates_board.sql.
  */
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -18,12 +19,12 @@ import { toast } from 'sonner';
 import { SEOHead } from '@/components/SEOHead';
 import { KitButton, PageBody, PageEmpty, PageIsland, PageSection } from '@/components/app/page-kit/PageKit';
 import { ThemedIcon } from '@/components/app/war/WarHudIcon';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { useAuth } from '@/contexts/AuthContext';
-import { CreateDebateDialog } from '@/components/app/debates/CreateDebateDialog';
+import { DebateFace, type DebatePerson as Person } from '@/components/app/debates/DebateFace';
+import { DebateForm, useDebateDraft } from '@/components/app/debates/DebateForm';
+import { DebateHowItWorks, DebateIdeas } from '@/components/app/debates/DebateIdeas';
 import { formatCount } from '@/lib/format-count';
-import { buildAvatarCdnFallbackUrl, buildAvatarUrl } from '@/lib/media-url';
 import {
   answerChallenge, cancelChallenge, challengeDebater, loadDebateBoard,
   persistableAvatar, removeDebate, setDebateSide, voteDebate,
@@ -31,27 +32,15 @@ import {
 } from '@/lib/debates';
 import { personHandle, someone } from '@/lib/person-name';
 
+/** Two columns where the page is wide enough for them, one on phones. The form is the tall one, so it takes the second column. */
+const WIDE_PAIR = 'grid grid-cols-1 items-start gap-3 xl:grid-cols-2 xl:grid-rows-[auto_1fr] xl:[&>[data-debate-form]]:col-start-2 xl:[&>[data-debate-form]]:row-span-2 xl:[&>[data-debate-form]]:row-start-1';
+
 const PAGE_URL = 'https://riftn.com/debates';
 const OG_IMAGE = 'https://riftn.com/og/debates.jpg';
 const INPUT = 'h-11 w-full rounded-[10px] border border-white/10 bg-white/5 px-3 text-[16px] outline-none';
 
-type Person = { wallet: string; username: string | null; avatar: string | null };
-
 const nameOf = (p: Person) => personHandle(p, someone());
 const errorText = (e: unknown) => (e instanceof Error ? e.message : String(e));
-
-function Face({ person, size = 'h-9 w-9' }: { person: Person; size?: string }) {
-  const [failed, setFailed] = useState(false);
-  const src = failed
-    ? buildAvatarCdnFallbackUrl(person.wallet, person.avatar ?? undefined)
-    : (person.avatar ? buildAvatarUrl(person.wallet, person.avatar) || person.avatar : buildAvatarCdnFallbackUrl(person.wallet));
-  return (
-    <Avatar className={`${size} shrink-0`}>
-      {src ? <AvatarImage src={src} alt="" onError={() => setFailed(true)} /> : null}
-      <AvatarFallback className="bg-zinc-700 text-xs text-white">{nameOf(person).replace('@', '').charAt(0).toUpperCase()}</AvatarFallback>
-    </Avatar>
-  );
-}
 
 function share(url: string, title: string, copied: string) {
   const nav = navigator as Navigator & { share?: (d: ShareData) => Promise<void> };
@@ -138,7 +127,7 @@ function DebateCard({ debate, board, me, onAction, onChallenge, single }: {
               <button key={p.wallet} type="button" title={canChallenge ? t('debates.challengeWho', { defaultValue: 'Challenge {{name}}', name: nameOf(p) }) : nameOf(p)}
                 aria-label={canChallenge ? t('debates.challengeWho', { defaultValue: 'Challenge {{name}}', name: nameOf(p) }) : nameOf(p)}
                 className="rounded-[8px] transition-transform active:scale-95" onClick={() => canChallenge && onChallenge(debate, p)}>
-                <Face person={p} />
+                <DebateFace person={p} />
               </button>
             );
           })}
@@ -174,7 +163,7 @@ function DebateCard({ debate, board, me, onAction, onChallenge, single }: {
         {debate.moderator ? (
           <div className="flex flex-wrap items-center gap-2">
             <span className="text-[13px] font-semibold">{t('debates.moderators', { defaultValue: 'Moderators' })}</span>
-            {mods.slice(0, 8).map(p => <Face key={p.wallet} person={p} size="h-7 w-7" />)}
+            {mods.slice(0, 8).map(p => <DebateFace key={p.wallet} person={p} size="h-7 w-7" />)}
             {mine?.side === 'mod' ? (
               <button type="button" data-kit-chip data-size="sm" data-active="true" onClick={() => onAction(m => setDebateSide(m, debate.id, null))}>
                 {t('debates.leaveModerate', { defaultValue: 'Moderating · Leave' })}
@@ -196,11 +185,11 @@ function DebateCard({ debate, board, me, onAction, onChallenge, single }: {
           return (
             <div key={match.id} className="flex flex-col gap-2 border-t pt-3" style={{ borderColor: 'var(--kit-hairline, rgb(255 255 255 / 0.1))' }} data-debate-match={match.id}>
               <div className="flex items-center gap-2">
-                <Face person={a} size="h-7 w-7" />
+                <DebateFace person={a} size="h-7 w-7" />
                 <span className="min-w-0 truncate text-[13px] font-semibold">{nameOf(a)}</span>
                 <span className="shrink-0 text-[12px] opacity-70">{t('debates.vs', { defaultValue: 'vs' })}</span>
                 <span className="min-w-0 truncate text-[13px] font-semibold">{nameOf(b)}</span>
-                <Face person={b} size="h-7 w-7" />
+                <DebateFace person={b} size="h-7 w-7" />
                 <span className="ml-auto shrink-0 text-[12px] font-semibold" data-live={label.state === 'live' || undefined}>{label.text}</span>
               </div>
               <div className="flex flex-wrap items-center gap-2">
@@ -262,6 +251,18 @@ export default function DebatesPage() {
     ? { wallet: walletAddress.toLowerCase(), username: user?.username || null, avatar: persistableAvatar(user?.avatarImageUrl) }
     : null), [walletAddress, isAuthenticated, user?.username, user?.avatarImageUrl]);
   const [creating, setCreating] = useState(false);
+  const { draft, change } = useDebateDraft();
+  const formRef = useRef<HTMLDivElement>(null);
+  // Counts asks to see the form, so tapping a second idea scrolls back to it too.
+  const [showForm, setShowForm] = useState(0);
+  useEffect(() => {
+    const el = formRef.current;
+    if (!showForm || !el) return;
+    const { top } = el.getBoundingClientRect();
+    if (top >= 0 && top < window.innerHeight / 3) return;
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    el.scrollIntoView({ block: 'start', behavior: still ? 'auto' : 'smooth' });
+  }, [showForm]);
   const [challenge, setChallenge] = useState<{ debate: Debate; person: DebateVolunteer } | null>(null);
   const [timing, setTiming] = useState<DebateMatch | null>(null);
   const [busy, setBusy] = useState(false);
@@ -308,6 +309,30 @@ export default function DebatesPage() {
 
   const otherSideOf = (debate: Debate, person: DebateVolunteer) => (person.side === 'a' ? debate.side_b : debate.side_a);
 
+  const empty = !single && !query.isLoading && !board?.debates.length;
+  // Something typed keeps the form open even if a first debate arrives meanwhile.
+  const formOpen = creating || !!(draft.title || draft.sideA || draft.sideB);
+  const openForm = (topic?: { title: string; sideA: string; sideB: string }) => {
+    if (topic) change(topic);
+    setCreating(true);
+    setShowForm(n => n + 1);
+  };
+  const form = (
+    <div ref={formRef} data-debate-form data-kit-flat-skip className="scroll-mt-28">
+      <PageSection
+        title={t('debates.startTitle', { defaultValue: 'Start a debate' })}
+        action={empty ? undefined : (
+          <button type="button" data-kit-chip data-size="sm" onClick={() => { change({ title: '', sideA: '', sideB: '' }); setCreating(false); }}>
+            {t('common.cancel', { defaultValue: 'Cancel' })}
+          </button>
+        )}
+      >
+        <DebateForm draft={draft} change={change} me={me} preview onSignIn={() => signIn()}
+          onCreated={id => { setCreating(false); void refresh(); toast.success(t('debates.posted', { defaultValue: 'Debate posted' })); setParams({ debate: id }); }} />
+      </PageSection>
+    </div>
+  );
+
   return (
     <div className="min-h-screen">
       <SEOHead
@@ -332,17 +357,16 @@ export default function DebatesPage() {
           </PageSection>
         ) : (
           <PageSection>
-            <p className="mb-3 text-[14px] leading-snug opacity-80">
+            <p className="text-[14px] leading-snug opacity-80">
               {t('debates.intro', { defaultValue: 'Take a side on a topic, or tap someone on the other side to challenge them. When they accept, you both go on a Stage.' })}
             </p>
-            {/* the empty state below carries its own button */}
-            {board?.debates.length ? (
-              <KitButton onClick={() => (me ? setCreating(true) : signIn(() => setCreating(true)))}>
-                {t('debates.startTitle', { defaultValue: 'Start a debate' })}
-              </KitButton>
+            {!empty && !formOpen && !query.isLoading ? (
+              <KitButton className="mt-3" onClick={() => openForm()}>{t('debates.startTitle', { defaultValue: 'Start a debate' })}</KitButton>
             ) : null}
           </PageSection>
         )}
+
+        {!single && !empty && formOpen ? form : null}
 
         {waitingOnMe.length > 0 ? (
           <PageSection title={t('debates.waitingOnYou', { defaultValue: 'Challenges for you' })}>
@@ -355,7 +379,7 @@ export default function DebatesPage() {
                 return (
                   <div key={m.id} className="flex flex-col gap-2" data-debate-challenge={m.id}>
                     <div className="flex items-center gap-2">
-                      <Face person={challenger} />
+                      <DebateFace person={challenger} />
                       <p className="min-w-0 text-[13px] leading-snug">
                         {t('debates.challengedYou', { defaultValue: '{{name}} challenged you on “{{title}}”', name: nameOf(challenger), title: d?.title ?? '' })}
                       </p>
@@ -382,7 +406,7 @@ export default function DebatesPage() {
                   : { wallet: m.a_wallet, username: m.a_username, avatar: m.a_avatar };
                 return (
                   <div key={m.id} className="flex items-center gap-2">
-                    <Face person={other} size="h-8 w-8" />
+                    <DebateFace person={other} size="h-8 w-8" />
                     <p className="min-w-0 flex-1 truncate text-[13px]">
                       {t('debates.waitingFor', { defaultValue: 'Waiting for {{name}} · {{title}}', name: nameOf(other), title: d?.title ?? '' })}
                     </p>
@@ -398,23 +422,28 @@ export default function DebatesPage() {
 
         {query.isLoading ? (
           <PageSection><div className="h-48 animate-pulse rounded-[10px] bg-white/5" /></PageSection>
-        ) : !board?.debates.length ? (
+        ) : single && !board?.debates.length ? (
           <PageEmpty
             icon="debates"
-            title={single ? t('debates.gone', { defaultValue: 'This debate is gone' }) : t('debates.none', { defaultValue: 'No debates yet' })}
+            title={t('debates.gone', { defaultValue: 'This debate is gone' })}
             body={t('debates.noneBody', { defaultValue: 'Start one: pick a topic and its two sides.' })}
-            action={<KitButton onClick={() => (me ? setCreating(true) : signIn(() => setCreating(true)))}>{t('debates.startTitle', { defaultValue: 'Start a debate' })}</KitButton>}
+            action={<KitButton onClick={() => { setParams({}); openForm(); }}>{t('debates.startTitle', { defaultValue: 'Start a debate' })}</KitButton>}
           />
         ) : (
-          board.debates.map(d => (
+          board?.debates.map(d => (
             <DebateCard key={d.id} debate={d} board={board} me={me} single={!!single}
               onAction={run} onChallenge={(debate, person) => (me ? setChallenge({ debate, person }) : signIn())} />
           ))
         )}
-      </PageBody>
 
-      <CreateDebateDialog open={creating} onOpenChange={setCreating} me={me}
-        onCreated={id => { setCreating(false); void refresh(); toast.success(t('debates.posted', { defaultValue: 'Debate posted' })); setParams({ debate: id }); }} />
+        {single || query.isLoading ? null : (
+          <div className={WIDE_PAIR} data-kit-flat-skip>
+            <DebateIdeas onPick={openForm} />
+            {empty ? form : null}
+            <DebateHowItWorks />
+          </div>
+        )}
+      </PageBody>
 
       <Dialog open={!!challenge} onOpenChange={v => !v && setChallenge(null)}>
         <DialogContent className="max-w-sm">
