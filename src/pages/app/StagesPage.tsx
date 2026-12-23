@@ -43,6 +43,7 @@ import { useStageConfirm } from '@/components/app/spaces/StageConfirm';
 import { useAuth } from '@/contexts/AuthContext';
 import { ShareEntityDrawer } from '@/components/app/ShareEntityDrawer';
 import { stageRoomStyle } from '@/lib/stage-room-colour';
+import { SquareDoor } from '@/components/app/stages/SquareDoor';
 import { PastStagesList } from '@/components/app/stages/PastStagesList';
 import { PastStageCard } from '@/components/app/stages/PastStageCard';
 import { StageHostLink } from '@/components/app/stages/StageHostLink';
@@ -833,6 +834,7 @@ export default function StagesPage() {
       />
 
       <PageBody>
+        {activeTab === 'live' && <SquareDoor />}
         {activeTab === 'live'
           ? renderLive()
           : activeTab === 'upcoming'
