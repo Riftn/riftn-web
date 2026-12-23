@@ -31,6 +31,7 @@ import { ForwardMessageDialog } from './ForwardMessageDialog';
 import { TranslatableText, SharedTranslationContext } from '../TranslatableText';
 import { ChatInput, type ChatInputSendArgs } from './ChatInput';
 import { CreateTopicRoomModal } from './CreateTopicRoomModal';
+import { canPickLine, PublicPickRow, usePublicChatPicking } from './PublicChatPicking';
 import { usePublicChatDelete } from './PublicChatDeleteDialog';
 import { useHiddenLines } from '@/lib/public-chat-hidden';
 import { RoomSettingsModal } from './RoomSettingsModal';
@@ -895,6 +896,17 @@ export function PublicChat({ onBack, embedded = false, phoneB = false, headerAct
     }
   }, [debateLine, _copy]);
 
+  // Select, as in private chats: pick several lines, then act on them together.
+  const picking = usePublicChatPicking({
+    lines: filteredMessages,
+    roomId: selectedRoomId,
+    account: walletAddress,
+    canDeleteAny: isModerator,
+    deleteForEveryone: deleteMessage,
+  });
+  const { picked, startPick, togglePick, stopPicking } = picking;
+  useEffect(() => { if (isSearchOpen) stopPicking(); }, [isSearchOpen, stopPicking]);
+
   // Merge list-level room data with the richer single-room details
   const enrichedRoom = roomDetails || selectedRoom;
   const isLoading = (!selectedRoomId || messagesLoading) && apiMessages.length === 0;
@@ -951,6 +963,7 @@ export function PublicChat({ onBack, embedded = false, phoneB = false, headerAct
         onSeeMessages={handleSeeMessages}
         onCopyLink={canLinkMessage(message.id) ? handleCopyLink : undefined}
         onForward={isAuthenticated && /^[0-9a-f]{24}$/i.test(message.id) ? setForwardLine : undefined}
+        onSelect={isAuthenticated && canPickLine(message) ? startPick : undefined}
         replying={!!replyTo && replyTo.id === message.id}
         onTogglePin={isModerator ? handleTogglePin : undefined}
         onMoveToDebate={isModerator && selectedRoomId === 'global' && /^[0-9a-f]{24}$/i.test(message.id) && !message.movedToDebate ? handleMoveToDebate : undefined}
@@ -966,10 +979,10 @@ export function PublicChat({ onBack, embedded = false, phoneB = false, headerAct
           {unreadAnchor?.id === message.id && readDecidedRoom.current === selectedRoomId && (
             <UnreadMarker count={unreadAnchor.count} />
           )}
-          {row}
+          <PublicPickRow message={message} picked={picked} onToggle={togglePick}>{row}</PublicPickRow>
         </Fragment>
       );
-    }), [filteredMessages, buyBotHidden, hideBuyBot, isModerator, roomDetails?.moderators, walletAddress, handleBanUser, canBanSender, handleUnbanUser, handleDeleteMessage, handleEditMessage, isAuthenticated, addReaction, promptSignIn, removeReaction, handleReply, handleReplyPress, retrySend, discardSend, handleSeeMessages, handleCopyLink, replyTo, handleTogglePin, handleMoveToDebate, pinnedMessage?.id, unreadAnchor, selectedRoomId, staff, toggleDownvote]);
+    }), [filteredMessages, buyBotHidden, hideBuyBot, isModerator, roomDetails?.moderators, walletAddress, handleBanUser, canBanSender, handleUnbanUser, handleDeleteMessage, handleEditMessage, isAuthenticated, addReaction, promptSignIn, removeReaction, handleReply, handleReplyPress, retrySend, discardSend, handleSeeMessages, handleCopyLink, replyTo, handleTogglePin, handleMoveToDebate, pinnedMessage?.id, unreadAnchor, selectedRoomId, staff, toggleDownvote, picked, startPick, togglePick]);
 
   return (
     <div data-page-bento data-bento-flat data-whale-active={whalesOn ? '' : undefined} className="flex flex-col h-full overflow-hidden overflow-x-hidden">
@@ -1353,6 +1366,8 @@ export function PublicChat({ onBack, embedded = false, phoneB = false, headerAct
           <CommunityMuteNotice mute={communityMute} className="m-3" />
         ) : (
         <>
+        {picking.bar}
+        <div className={picked ? 'hidden' : undefined}>
         {typingText && (
           <p role="status" aria-live="polite" data-public-typing className="truncate px-4 pb-1 text-xs text-zinc-400">
             {typingText}
@@ -1372,6 +1387,7 @@ export function PublicChat({ onBack, embedded = false, phoneB = false, headerAct
           onIncomingLinkApplied={clearSharedLive}
           phoneB={phoneB}
         />
+        </div>
         </>
         )}
       </div>
@@ -1379,6 +1395,7 @@ export function PublicChat({ onBack, embedded = false, phoneB = false, headerAct
 
       {/* Modals */}
       {deleteDialog}
+      {picking.dialogs}
       <ForwardMessageDialog
         open={!!forwardLine}
         onOpenChange={(open) => { if (!open) setForwardLine(null); }}

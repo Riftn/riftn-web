@@ -7356,6 +7356,7 @@
     "payForDubbing": "¿Pagar el doblaje?",
     "dubbingBill_one": "Has escuchado {{count}} minuto de audio doblado. Suman {{amount}}, que salen de tu cartera en una sola transferencia.",
     "dubbingBill_other": "Has escuchado {{count}} minutos de audio doblado. Suman {{amount}}, que salen de tu cartera en una sola transferencia.",
+    "dubbingBillEarlier": "Es de un Stage o una llamada anterior. Págalo primero y luego podrás empezar aquí.",
     "notNow": "Ahora no",
     "paying": "Pagando…",
     "pay": "Pagar",

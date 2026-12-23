@@ -7355,6 +7355,7 @@
     "payForDubbing": "Pay for dubbing?",
     "dubbingBill_one": "You listened to {{count}} minute of dubbed audio. That comes to {{amount}}, sent from your wallet in one transfer.",
     "dubbingBill_other": "You listened to {{count}} minutes of dubbed audio. That comes to {{amount}}, sent from your wallet in one transfer.",
+    "dubbingBillEarlier": "This is from an earlier Stage or call. Pay it first, then you can start here.",
     "notNow": "Not now",
     "paying": "Paying…",
     "pay": "Pay",

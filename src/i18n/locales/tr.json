@@ -7359,6 +7359,7 @@
     "payForDubbing": "Dublaj için ödeme yapılsın mı?",
     "dubbingBill_one": "{{count}} dakika dublajlı ses dinlediniz. Toplam {{amount}} tutuyor ve cüzdanınızdan tek bir transferle gönderilir.",
     "dubbingBill_other": "{{count}} dakika dublajlı ses dinlediniz. Toplam {{amount}} tutuyor ve cüzdanınızdan tek bir transferle gönderilir.",
+    "dubbingBillEarlier": "Bu, önceki bir Stage veya aramadan kaldı. Önce bunu öde, sonra burada başlayabilirsin.",
     "notNow": "Şimdi değil",
     "paying": "Ödeniyor…",
     "pay": "Öde",

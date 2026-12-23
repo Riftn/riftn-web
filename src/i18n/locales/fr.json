@@ -7360,6 +7360,7 @@
     "payForDubbing": "Payer pour le doublage ?",
     "dubbingBill_one": "Vous avez écouté {{count}} minute d'audio doublé. Cela s'élève à {{amount}}, envoyé depuis votre portefeuille en un seul virement.",
     "dubbingBill_other": "Vous avez écouté {{count}} minutes d'audio doublé. Cela s'élève à {{amount}}, envoyé depuis votre portefeuille en un seul virement.",
+    "dubbingBillEarlier": "Cela vient d'un Stage ou d'un appel précédent. Payez-le d'abord, puis vous pourrez commencer ici.",
     "notNow": "Pas maintenant",
     "paying": "Paiement…",
     "pay": "Payer",
