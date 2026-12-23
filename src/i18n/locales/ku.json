@@ -1,4 +1,16 @@
 {
+  "hq": {
+    "live": "Niha zindî",
+    "isLive": "Zindî"
+  },
+  "createPage": {
+    "do": {
+      "live": "Zindî biweşîne"
+    },
+    "type": {
+      "live": "Zindî"
+    }
+  },
   "linkTv": {
     "nowOn": "Niha li ser {{device}}",
     "tipNow": "Bexşîş"
@@ -1815,6 +1827,7 @@
     "heading": "Kurte vîdyoyên Riftn"
   },
   "settings": {
+    "groupStreaming": "Weşana zindî",
     "doubleTapReactionDesc": "Li ser telefonan, du caran li postekê bixe da ku vê bişînî. Bigire da ku reaksiyoneke din hilbijêrî.",
     "doubleTapReaction": "Reaksiyona du caran lêxistin",
     "phoneEmailDesc": "E-nameyek zêde bike da ku bi telefon an jî bi e-nameya xwe têkevî.",
@@ -3490,6 +3503,7 @@
     }
   },
   "leaderboard": {
+    "live": "Zindî",
     "title": "Tabloyên serketinê",
     "subtitle": "Tabloyên serketinê dê di demek nêzîk de di dema rast de nû bibin.",
     "holdings": "Hebûn",
@@ -3891,6 +3905,9 @@
     "returnHome": "Vegere destpêkê"
   },
   "profile": {
+    "bell": {
+      "live": "Tenê weşanên zindî"
+    },
     "ownerQueue": {
       "scheduledEmpty": "Dema ku postekê çêdike, wî ji bo paşê plan bike; ew heta dema belavbûnê li vir dimîne. Tenê tu dikarî wê bibînî.",
       "scheduledEmptyTitle": "Tiştek nehat plan kirin",
@@ -5932,7 +5949,7 @@
       "button": "Zindî bibe",
       "playing": "Lîstik dike {{game}}",
       "backToGame": "Vegere lîstikê",
-      "live": "LIVE",
+      "live": "ZINDÎ",
       "showStream": "Weşanê zindî nîşan bide"
     },
     "riftnOriginals": "Orîjînalên Riftn",
@@ -9359,6 +9376,11 @@
     "shareTitle": "@{{handle}} li Riftn ji bo firotinê ye"
   },
   "stories": {
+    "play": {
+      "joinLive": "Tevlî weşana zindî bibe",
+      "liveNow": "Niha zindî",
+      "live": "ZINDÎ"
+    },
     "couldNotPrepare": "Çîroka te amade nehat kirin. Dîsa biceribîne.",
     "newMoment": "Çîroka nû",
     "pickPhotoOrVideo": "Wêneyek an vîdyoyek hilbijêre.",
@@ -9984,7 +10006,7 @@
     "seoDescription": "Hişyariyên bexşîşê, hişyariyên şopîneran, darikên armancê û tabloyên piştgirên herî jor li weşanên xwe yên zindî yên Riftn zêde bike. Ji bo her temaşevanî tê xêzkirin, ji her telefon, gerok, karta girtinê an kodkerê.",
     "signIn": "Têkeve da ku ji bo weşanên xwe hişyarî û wîdgetan saz bikî.",
     "intro": "Her tiştê ku tu li vir zêde dikî, ji bo her temaşevanî di sepana Riftn de li ser weşanên te xuya dibe — çi tu ji telefona xwe, ji gerokê, ji karta girtinê an ji kodkerekê zindî biweşînî.",
-    "open": "Live Studio veke",
+    "open": "Studyoya Zindî veke",
     "settingsLinkTitle": "Hişyarî û widget",
     "settingsLinkBody": "Hişyariyên bexşîşê, armanc û bêtir li ser weşanên te, di Live Studio de tên sazkirin.",
     "preview": "Pêşdîtin",
@@ -10489,6 +10511,8 @@
     }
   },
   "goLive": {
+    "resumeCta": "Weşana zindî bidomîne",
+    "resumeTitle": "Tu hîn jî zindî yî",
     "shareNoSound": "Deng nayê parvekirin. Ji bo lê zêdekirinê, dîsa parve bike û di pencereya gerokê de deng veke, an jî hilpekîna ku lê dixe parve bike.",
     "devices": "Amûrên ji bo vê weşanê",
     "micOff": "Mîkrofon girtî ye",
