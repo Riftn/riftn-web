@@ -153,7 +153,7 @@ import type { ServedAd } from '@/lib/ads/povr';
 import { useServedAds } from '@/hooks/use-ad-serving';
 import { SponsoredAdCard } from '@/components/app/cards/SponsoredAdCard';
 import { toStoryboard } from '@/lib/storyboard';
-import { storedVideoAspect, storedVideoSizeShown } from '@/lib/video-aspect';
+import { storedPostAspect, storedVideoAspect } from '@/lib/video-aspect';
 import { useFollowTag } from './FollowTagBar';
 import type { FeedFilterLineItem } from './FeedFilterLine';
 // Inside the filter panel: kept off the boot path.
@@ -625,8 +625,7 @@ function nftToFeedItem(pinnedPost: any): FeedItemType {
         videoUrl,
         hlsUrl: buildHlsUrl(pinnedPost.hlsUrl),
         videoSet: postVideoSet(pinnedPost),
-        storedAspect: storedVideoAspect(pinnedPost.videoInfo),
-        storedAspectShown: storedVideoSizeShown(pinnedPost.videoInfo),
+        ...storedPostAspect(pinnedPost),
         duration: formatDuration(pinnedPost.videoDuration || pinnedPost.duration || 0),
         title: pinnedPost.name || pinnedPost.description?.split('\n')[0] || '',
         channel: pinnedPost.minterDisplayName || pinnedPost.mintername || _translateCopy("copy.056823642989", { defaultValue: "Unknown Creator" }),

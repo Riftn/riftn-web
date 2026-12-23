@@ -215,3 +215,27 @@ it('opens a live in its known shape before the video loads', () => {
   rerender(view(9 / 16));
   expect(container.querySelector('[data-watch-split]')).toBeTruthy();
 });
+
+it('keeps the shape of a live while its player has no real picture, and follows a real turn', () => {
+  const { container } = render(
+    <div data-app-columns><main data-feed-item><div data-watch-body data-live-card>
+      <div data-media-full><video /></div>
+      <WatchDiscussion open streamKey="live:turning" streamAspect={16 / 9} label="Live Chat"><textarea /></WatchDiscussion>
+    </div></main></div>
+  );
+  const video = container.querySelector('video')!;
+  const show = (videoWidth: number, videoHeight: number) => {
+    Object.defineProperties(video, { videoWidth: { value: videoWidth, configurable: true }, videoHeight: { value: videoHeight, configurable: true } });
+    fireEvent(video, new Event('resize'));
+  };
+  const split = () => !!container.querySelector('[data-watch-split]');
+  show(2, 2);
+  expect(split()).toBe(false);
+  show(720, 1280);
+  expect(split()).toBe(true);
+  // The source is being swapped: hold the last real shape, not the first one.
+  show(0, 0);
+  expect(split()).toBe(true);
+  show(1280, 720);
+  expect(split()).toBe(false);
+});

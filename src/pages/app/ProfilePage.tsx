@@ -86,7 +86,7 @@ import { PROFILE_VIEW_DEFAULT_KEY, ProfileViewModeContext, parseProfileViewDefau
 import { booksRowShown } from '@/lib/profile-cards';
 import { usePrivacySettings } from '@/hooks/use-privacy-settings';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { storedVideoAspect, storedVideoSizeShown } from '@/lib/video-aspect';
+import { storedPostAspect } from '@/lib/video-aspect';
 import { checkUsernameAvailability } from '@/lib/api/dehub/auth';
 import { postVideoSet } from '@/features/post/lib/video-set';
 
@@ -124,8 +124,7 @@ function PinnedPostItem({ pin }: { pin: any }) {
           videoUrl: buildVideoUrl(post.tokenId),
           hlsUrl: buildHlsUrl(post.hlsUrl),
           videoSet: postVideoSet(post),
-          storedAspect: storedVideoAspect(post.videoInfo),
-          storedAspectShown: storedVideoSizeShown(post.videoInfo),
+          ...storedPostAspect(post),
           title: post.title || post.name || '',
           channel: post.minterDisplayName || post.minterUsername || creatorObj?.display_name || 'Unknown',
           channelAvatar: avatar, verified: false,

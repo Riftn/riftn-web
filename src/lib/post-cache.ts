@@ -101,6 +101,10 @@ function videoItemToNFT(video: VideoItem): Partial<DeHubNFT> {
           provider: liveSourceFromHlsUrl(video.livePlaybackUrls?.[0])?.provider,
           status: video.liveStatus,
           isActive: video.liveIsActive,
+          // The page opens in the shape the card had.
+          thumbnail: video.thumbnail,
+          frameSize: video.isLiveNow && video.storedAspect ? { w: video.storedAspect, h: 1 } : undefined,
+          ...video.liveReplayRecord,
         }
       : undefined,
     streamInfo: !isLivePost && video.isW2E ? {

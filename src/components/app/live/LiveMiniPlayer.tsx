@@ -46,6 +46,7 @@ import {
 import { LIVE_HLS_CONFIG, playsNativeHls, takeWarmLiveHls } from '@/lib/live/hls-standby';
 import { startOnKeyframe } from '@/lib/live/keyframe-start';
 import { hasStreamEnded } from '@/lib/live-status';
+import { knownLiveAspect, rememberLiveAspect } from '@/hooks/use-media-aspect';
 import { hasRealPicture } from '@/lib/live/whep-memory';
 import { nativeLiveEdge, watchLiveProgress } from '@/lib/live/stall-watchdog';
 import { BIG_EVENT_HLS_CONFIG, isBigEventPlayback } from '@/lib/live-ingest';
@@ -96,6 +97,9 @@ export function LiveMiniPlayer() {
   return <LiveMiniSession key={mini.streamId} mini={mini} />;
 }
 
+/** The window's shape: the broadcast's own, never thinner than a phone or wider than 16:9. */
+const windowAspect = (ratio: number) => Math.min(16 / 9, Math.max(9 / 16, ratio));
+
 function LiveMiniSession({ mini }: { mini: LiveMini }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -105,7 +109,7 @@ function LiveMiniSession({ mini }: { mini: LiveMini }) {
   const [hasPicture, setHasPicture] = useState(false);
   /** The browser would not start the sound by itself: the next tap brings it back. */
   const [soundHeld, setSoundHeld] = useState(false);
-  const [aspect, setAspect] = useState(16 / 9);
+  const [aspect, setAspect] = useState(() => windowAspect(knownLiveAspect({ streamId: mini.streamId }) ?? 16 / 9));
   const [pipAvailable, setPipAvailable] = useState(false);
   const wantPlayRef = useRef(!mini.paused);
   const modeRef = useRef(mini.mode);
@@ -444,9 +448,11 @@ function LiveMiniSession({ mini }: { mini: LiveMini }) {
 
   const onPicture = () => {
     const video = videoRef.current;
-    if (!video?.videoWidth || !video.videoHeight) return;
+    if (!video || !hasRealPicture(video)) return;
     setHasPicture(true);
-    setAspect(Math.min(16 / 9, Math.max(9 / 16, video.videoWidth / video.videoHeight)));
+    const ratio = video.videoWidth / video.videoHeight;
+    rememberLiveAspect(mini.streamId, ratio);
+    setAspect(windowAspect(ratio));
     setPipAvailable(canPictureInPicture(video));
   };
 

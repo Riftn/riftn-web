@@ -125,7 +125,7 @@ import { POST_STAGE_COMPOSE_EVENT, type PostStageValue } from '@/components/app/
 import { viewerShareUrl, postSharePath } from '@/lib/share-url';
 import { trackShare } from '@/lib/analytics';
 import { toStoryboard } from '@/lib/storyboard';
-import { storedVideoAspect, storedVideoSizeShown } from '@/lib/video-aspect';
+import { storedReplayAspect, storedVideoAspect, storedVideoSizeShown } from '@/lib/video-aspect';
 import { profilePath } from '@/lib/profile-path';
 import { displayPostTitle } from '@/lib/post-caption';
 
@@ -702,6 +702,7 @@ function toLiveStream(nft: DeHubNFT): LiveStream {
     isLive: deriveIsLive(nft),
     liveStatus: streamObj?.status,
     frameAspect: storedVideoAspect(streamObj?.frameSize),
+    replayAspect: storedReplayAspect(streamObj),
     capture: [streamObj?.thumbnail, nft.imageUrl].map((path) => getMediaUrl(path)).find(isLiveCapture),
     creatorId: resolvedAddress,
     creatorUsername: nft.minterUsername || nft.mintername || creatorObj?.username || ownerObj?.username,

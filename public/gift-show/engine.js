@@ -59,7 +59,7 @@ const COPY_W=[224,448,896];
 function copy(k,n){const i=IM[k],have=COPY[k]||(COPY[k]=[]);if(have[n])return have[n];try{const c=document.createElement('canvas');c.width=COPY_W[n];c.height=Math.max(1,Math.round(COPY_W[n]*i.height/i.width));const g=c.getContext('2d');g.drawImage(i,0,0,c.width,c.height);return have[n]=c}catch{return i/* the original is drawn instead */}}
 function art(k,w){if(!x.getTransform||typeof document==='undefined')return IM[k];const m=x.getTransform(),px=w*Math.hypot(m.a,m.b);const n=COPY_W.findIndex(v=>px<=v);return n<0?IM[k]:copy(k,n)}
 /** Lets go of the big copies between gifts. */
-function dropCopies(){for(const k in COPY)COPY[k].length=Math.min(1,COPY[k].length);FROST=null}
+function dropCopies(){for(const k in COPY)COPY[k].length=Math.min(1,COPY[k].length);FROST=null;SMOKE=null}
 /** A soft round light, painted once per colour. */
 const LIGHT={};let lights=0;
 function light(name,stops){if(LIGHT[name])return LIGHT[name];if(lights>=48){for(const k in LIGHT)delete LIGHT[k];lights=0}const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d'),v=g.createRadialGradient(128,128,0,128,128,128);for(const[at,col]of stops)v.addColorStop(at,col);g.fillStyle=v;g.fillRect(0,0,256,256);lights++;return LIGHT[name]=c}
@@ -252,12 +252,17 @@ function supercar(t,o){const fy=H-92,cw=Math.min(250,W*.74),T=3,k=cw/220,carX=tb
  for(let i=0;i<6;i++)glint(W/2+(rnd(i,11)-.5)*300,fy-40-rnd(i,12)*130,7+rnd(i,13)*9,o*Math.max(0,Math.sin(t*3.2+i*1.9))**4,t+i,'#ffe3d6')}
 
 /* Smoke Out: green smoke rolls up the screen, lasers sweep through it and snacks rain down. */
+let SMOKE=null;
 function smokeOut(t,o){const fill=u(t,.2,2.4),a=o*(1-u(t,6.5,7.6)),big=W>600?1.5:1,L=Math.hypot(W,H);
  x.fillStyle=`rgba(3,14,8,${.5*a*u(t,0,.8)})`;x.fillRect(0,0,W,H);
  const lz=a*u(t,1.1,1.7);if(lz>0){x.save();x.globalCompositeOperation='lighter';x.lineCap='round';for(let i=0;i<7;i++){const left=i%2,ox=i<4?(left?0:W):W*(.15+.7*rnd(i,91)),oy=i<4?0:H,base=i<4?(left?.95:Math.PI-.95):-Math.PI/2,ang=base+Math.sin(t*(.8+rnd(i,92)*.9)+i*1.7)*.55,col=i%3===2?'255,80,220':'90,255,140';
    for(const[lw,al]of[[16,.06],[6,.15],[1.6,.85]]){x.strokeStyle=`rgba(${col},${al*lz})`;x.lineWidth=lw;x.beginPath();x.moveTo(ox,oy);x.lineTo(ox+Math.cos(ang)*L,oy+Math.sin(ang)*L);x.stroke()}}x.restore()}
+ /* The smoke is soft, so it is painted at half size on its own sheet and laid over the picture in one go. */
+ const puff=light('smoke',[[0,'rgba(170,235,185,1)'],[.6,'rgba(120,190,140,.5)'],[1,'rgba(120,190,140,0)']]);let g=x;
+ try{const sw=Math.ceil(W/2),sh=Math.ceil(H/2);if(!SMOKE)SMOKE=document.createElement('canvas');if(SMOKE.width!==sw||SMOKE.height!==sh){SMOKE.width=sw;SMOKE.height=sh}g=SMOKE.getContext('2d');g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,sw,sh);g.setTransform(.5,0,0,.5,0,0)}catch{g=x/* painted straight onto the picture instead */}
  for(let i=0;i<34;i++){const yy=(t*(.03+rnd(i,93)*.05)+rnd(i,94))%1,px=W*(rnd(i,95)*1.2-.1)+Math.sin(t*.6+i)*30,py=H*(1.1-yy*1.3*fill),r=(90+rnd(i,96)*110)*big*(.6+yy*.8),al=.34*a*fill*Math.sin(Math.min(1,yy*1.2)*Math.PI);if(al<=0)continue;
-  x.globalAlpha=cl(al);x.drawImage(light('smoke',[[0,'rgba(170,235,185,1)'],[.6,'rgba(120,190,140,.5)'],[1,'rgba(120,190,140,0)']]),px-r,py-r,r*2,r*2)}x.globalAlpha=1;
+  g.globalAlpha=cl(al);g.drawImage(puff,px-r,py-r,r*2,r*2)}g.globalAlpha=1;
+ if(g!==x)x.drawImage(SMOKE,0,0,SMOKE.width*2,SMOKE.height*2);
  for(let i=0;i<28;i++){const t0=1.9+rnd(i,97)*4.1,p=(t-t0)/(1.5+rnd(i,99)*.7);if(p<=0||p>=1)continue;imr(['pizza','donut','cookie'][i%3],W*(.06+((i*.618+.4)%1)*.88)+Math.sin(p*4+i)*14,lerp(-60,H+60,p),(46+rnd(i,100)*34)*big,a,rnd(i,101)*6+p*(rnd(i,102)-.5)*8)}
  ribbon(W/2,H*.82,back(u(t,1.4,2),1.2)*(1-u(t,6.2,6.55)),o,'#eafff0','#59d98a','#15703c','#06301a','SMOKE OUT');
  for(let i=0;i<10;i++)glint(rnd(i,103)*W,rnd(i,104)*H,7+rnd(i,105)*9,a*fill*Math.max(0,Math.sin(t*3+i*1.7))**4,t+i,'#d8ffe4')}

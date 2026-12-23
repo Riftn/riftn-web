@@ -288,7 +288,8 @@ export const WhatsHappening = memo(function WhatsHappening({ showCountrySelector
 
       <div data-side-panel-content className="p-4 pt-3">
 
-      {/* Tab content */}
+      {/* Tab content. A tab out of view is clipped to this box, or its longer
+          list would let a short one scroll on into empty space. */}
       <div style={{ height: 320 }} className="relative overflow-y-auto overflow-x-hidden scrollbar-thin scrollbar-thumb-zinc-700 scrollbar-track-transparent">
         {/* Posts tab — shared component */}
         <div
@@ -296,7 +297,7 @@ export const WhatsHappening = memo(function WhatsHappening({ showCountrySelector
             'transition-opacity duration-150',
             activeTab === 'posts'
               ? 'opacity-100 relative z-10'
-              : 'opacity-0 pointer-events-none absolute inset-0'
+              : 'opacity-0 pointer-events-none absolute inset-0 overflow-hidden'
           )}
         >
           <TrendingTopicsList minHeight={0} />
@@ -308,7 +309,7 @@ export const WhatsHappening = memo(function WhatsHappening({ showCountrySelector
             'transition-opacity duration-150',
             activeTab === 'stages'
               ? 'opacity-100 relative z-10 flex flex-col h-full'
-              : 'opacity-0 pointer-events-none absolute inset-0 flex flex-col'
+              : 'opacity-0 pointer-events-none absolute inset-0 overflow-hidden flex flex-col'
           )}
         >
           {hasAnyLive ? (
@@ -416,7 +417,7 @@ export const WhatsHappening = memo(function WhatsHappening({ showCountrySelector
             'transition-opacity duration-150',
             activeTab === 'tickers'
               ? 'opacity-100 relative z-10'
-              : 'opacity-0 pointer-events-none absolute inset-0'
+              : 'opacity-0 pointer-events-none absolute inset-0 overflow-hidden'
           )}
         >
           {/* Period tabs */}

@@ -18,7 +18,7 @@ import { lazy, Suspense, useState, useCallback, useRef, useEffect, useMemo } fro
 import { getNFTInfo } from '@/lib/api/dehub/feed';
 import { useFeedFrameAspect } from '@/hooks/use-feed-frame-aspect';
 import { useIsDesktopViewport } from '@/hooks/use-is-desktop';
-import { fitReplayPoster, rememberVideoAspect, streamPostAspect, THIN_MIN_RATIO, useLiveShape, useMediaAspect } from '@/hooks/use-media-aspect';
+import { fitReplayPoster, rememberLiveAspect, rememberVideoAspect, streamPostAspect, THIN_MIN_RATIO, useLiveShape, useMediaAspect } from '@/hooks/use-media-aspect';
 import { useLiveReplay } from '@/hooks/use-live-replay';
 import { SEEK_JUMP_SECONDS } from '@/lib/video-hold-gestures';
 import { useLiveTapGestures, type LiveSeekFlash } from '@/hooks/use-live-tap-gestures';
@@ -572,7 +572,6 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
   const displayedGiftBalance = giftPayWith ? Number(fromWei(giftPayWith.balance, giftPayWith.decimals)) : dhbBalance;
   const [balanceLoading, setBalanceLoading] = useState(false);
   const videoRef = useRef<HTMLVideoElement | null>(null);
-  const [portraitLive, setPortraitLive] = useState(false);
   const [liveRatio, setLiveRatio] = useState(0);
   const [soundOnly, setSoundOnly] = useState(false);
   const checkLiveAudio = immersive && liveNow && !streamEnded && isPlaying && !playbackStatusUp && !liveRatio;
@@ -592,11 +591,17 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
     }, 1200);
     return () => window.clearTimeout(timer);
   }, [checkLiveAudio, stream.streamId]);
+  // The room opens in the shape already known for the broadcast and follows
+  // the picture from there, so nothing moves when the video starts.
+  const liveShape = useLiveShape(stream, (immersive || (!!postPage && !!chatSlot)) && !!stream.isLive && !streamEnded);
+  const shownRatio = liveRatio || liveShape || 0;
+  const portraitLive = shownRatio > 0 && shownRatio < 1;
   const updatePortrait = useCallback(() => {
     const video = videoRef.current;
-    setPortraitLive(!!video && video.videoWidth > 0 && video.videoHeight > video.videoWidth);
-    setLiveRatio(video?.videoWidth && video.videoHeight ? video.videoWidth / video.videoHeight : 0);
-  }, []);
+    const ratio = video && hasRealPicture(video) ? video.videoWidth / video.videoHeight : 0;
+    if (ratio && stream.streamId) rememberLiveAspect(stream.streamId, ratio);
+    setLiveRatio(ratio);
+  }, [stream.streamId]);
   const setLiveVideoRef = useCallback((video: HTMLVideoElement | null) => {
     videoRef.current?.removeEventListener('resize', updatePortrait);
     videoRef.current = video;
@@ -698,7 +703,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
   const replayKey = streamEnded && stream.replayUrl ? `replay:${stream.replayUrl}` : undefined;
   const [replaySize, setReplaySize] = useState<{ key: string; ratio: number }>();
   const measuredReplayAspect = useMediaAspect(replayKey ? stream.thumbnail : undefined,
-    replaySize && replaySize.key === replayKey ? replaySize.ratio : undefined, THIN_MIN_RATIO, replayKey);
+    replaySize && replaySize.key === replayKey ? replaySize.ratio : undefined, THIN_MIN_RATIO, replayKey, stream.replayAspect);
   const replayRef = useRef<HTMLVideoElement>(null);
   const replayFrameRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -795,7 +800,6 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
   const automatic = [stream.creatorUsername, stream.streamer].some(name =>
     name && caption?.toLowerCase() === name.trim().replace(/^@/, '').toLowerCase() + ' is live'
   );
-  const liveShape = useLiveShape(stream, watchRoom && !!stream.isLive && !streamEnded);
   const displayTitle = watchRoom && automatic ? '' : caption;
   // Records the view once the player has been on screen long enough to mean it.
   const viewRef = useFeedViewTracking(stream.tokenId || stream.id);
@@ -2636,8 +2640,9 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
 
   // A contained landscape picture leaves half the spare height below it.
   // Limit the whole conversation, including the composer, to that band.
-  const pictureRatio = streamEnded ? (replaySize?.key === replayKey ? replaySize?.ratio : 0) : liveRatio;
-  const coverAspect = watchRoom && replayKey && !pictureRatio ? streamPostAspect(replayKey) : measuredReplayAspect;
+  const pictureRatio = streamEnded ? (replaySize?.key === replayKey ? replaySize?.ratio : stream.replayAspect) : shownRatio;
+  const replayMeasured = !!replaySize && replaySize.key === replayKey;
+  const coverAspect = watchRoom && replayKey && !replayMeasured ? streamPostAspect(replayKey, stream.replayAspect) : measuredReplayAspect;
   const fillReplayPoster = stream.thumbnail && !isFullscreen && fitReplayPoster(coverAspect, replayPlaying, replayClock?.position);
   const roomLimit = pictureRatio && pictureRatio > 1 && !cropToVertical && rotation === 'none'
     ? `clamp(7.5rem, calc(50% - ${50 / pictureRatio}vw - 6px), 45%)`
@@ -2713,7 +2718,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
               }
             // On post pages the picture and chat share the same layout.
             // The feed keeps its independent replay aspect.
-            : watchRoom && replayKey && !pictureRatio && !isFullscreen
+            : watchRoom && replayKey && !replayMeasured && !isFullscreen
               ? { aspectRatio: coverAspect }
             : inlineReplay && replayAspect < 1
               ? { aspectRatio: replayAspect, width: `min(100%, calc(75svh * ${replayAspect}))` }
@@ -3424,7 +3429,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
           same slot while they are on screen. The player stays mounted. */}
       {watchRoom ? (
         !chatBeside && (
-          <WatchDiscussion open={roomOpen} streamKey={roomMediaKey} streamAspect={liveShape} label={t('live.streamChat', 'Stream Chat')}>
+          <WatchDiscussion open={roomOpen} streamKey={roomMediaKey} streamAspect={streamEnded ? stream.replayAspect : liveShape} label={t('live.streamChat', 'Stream Chat')}>
             <LiveWatchPanelContext.Provider value={true}>
               {chatSlot}
             </LiveWatchPanelContext.Provider>

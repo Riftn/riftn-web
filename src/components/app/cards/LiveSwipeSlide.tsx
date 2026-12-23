@@ -92,7 +92,9 @@ export const LiveSwipeSlide = memo(function LiveSwipeSlide({ stream, isActive, o
             </div>
           </div>
         ) : (
-          <img src={stream.thumbnail} alt="" className="absolute inset-0 h-full w-full object-cover" />
+          // Whole, like the player that takes over, so a wide stream does not
+          // open as a tall crop and then shrink.
+          <img src={stream.thumbnail} alt="" className="absolute inset-0 h-full w-full object-contain" />
         )
       )}
       <div className="absolute left-4 top-[max(1rem,env(safe-area-inset-top))] flex items-center gap-2">
