@@ -148,6 +148,21 @@ export function useCustomNotifications() {
   };
 }
 
+/** Named rows, however old: a row put aside has to outlive the bell's first page. */
+export async function fetchCustomNotificationsById(walletAddress: string, ids: string[]): Promise<DeHubNotification[]> {
+  if (!ids.length) return [];
+  const { data, error } = await withWalletHeader(
+    supabase
+      .from('custom_notifications')
+      .select('*')
+      .eq('recipient_address', walletAddress.toLowerCase())
+      .in('id', ids.map((id) => id.replace('custom_', ''))),
+    walletAddress,
+  );
+  if (error) throw error;
+  return ((data ?? []) as CustomNotificationRow[]).map(toDeHubNotification);
+}
+
 const REQUEST_HISTORY_PAGE_SIZE = 30;
 type RequestHistoryCursor = Pick<CustomNotificationRow, 'created_at' | 'id'>;
 

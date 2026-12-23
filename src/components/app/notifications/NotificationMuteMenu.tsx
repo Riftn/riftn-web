@@ -1,9 +1,12 @@
+import { useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import More from '@/components/ui/cut-icons/more';
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import { KeepMenuItems, ReminderItems } from '@/components/app/notifications/NotificationKeepControls';
 import { useAuth } from '@/contexts/AuthContext';
+import type { KeepTarget, NotificationKeepActions } from '@/hooks/use-notification-keeps';
 import {
   mutedAccountsKey,
   notificationMuteKey,
@@ -12,23 +15,30 @@ import {
 } from '@/lib/notification-mute';
 
 /**
- * The ⋯ on a notification row: mute this kind of notification, mute
+ * The ⋯ on a notification row: keep it for later or be reminded of it, mute this kind of notification, mute
  * notifications from this person, or (on a reply) mute the reply thread.
  * Everything muted here is listed in Settings > Notifications to undo.
  */
-export function NotificationMuteMenu({ type, actorAddress, actorName, onThread }: {
+export function NotificationMuteMenu({ type, actorAddress, actorName, onThread, keepTarget, keepActions }: {
   type: string;
   actorAddress?: string | null;
   actorName?: string | null;
   onThread?: () => void;
+  keepTarget?: KeepTarget;
+  /** Absent where a row can't be put aside. */
+  keepActions?: NotificationKeepActions;
 }) {
+  const [open, setOpen] = useState(false);
+  const [pickingTime, setPickingTime] = useState(false);
   const { t } = useTranslation();
   const { walletAddress } = useAuth();
   const queryClient = useQueryClient();
   const key = notificationMuteKey(type);
   const canMuteActor = !!actorAddress && /^0x[0-9a-f]{40}$/i.test(actorAddress) &&
     actorAddress.toLowerCase() !== walletAddress?.toLowerCase();
-  if (!walletAddress || (!key && !canMuteActor && !onThread)) return null;
+  const canMute = !!key || canMuteActor || !!onThread;
+  const canKeep = !!keepTarget && !!keepActions;
+  if (!walletAddress || (!canMute && !canKeep)) return null;
 
   const prefsKey = ['account-notification-preferences', walletAddress.toLowerCase()];
   const typeLabel = key ? t(`notifications.muteType.${key}`) : '';
@@ -65,7 +75,7 @@ export function NotificationMuteMenu({ type, actorAddress, actorName, onThread }
   };
 
   return (
-    <DropdownMenu modal={false}>
+    <DropdownMenu modal={false} open={open} onOpenChange={(next) => { setOpen(next); if (next) setPickingTime(false); }}>
       <DropdownMenuTrigger asChild>
         <button
           type="button"
@@ -79,17 +89,21 @@ export function NotificationMuteMenu({ type, actorAddress, actorName, onThread }
         </button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" onClick={(event) => event.stopPropagation()} className="min-w-[230px]">
-        {key && (
+        {canKeep && (pickingTime
+          ? <ReminderItems target={keepTarget} actions={keepActions} onDone={() => setOpen(false)} />
+          : <KeepMenuItems target={keepTarget} actions={keepActions} onRemind={() => setPickingTime(true)} />)}
+        {canKeep && canMute && !pickingTime && <DropdownMenuSeparator />}
+        {!pickingTime && key && (
           <DropdownMenuItem onSelect={() => void muteType(false)}>
             {t('notifications.muteTypeAction', { type: typeLabel, defaultValue: 'Mute {{type}} notifications' })}
           </DropdownMenuItem>
         )}
-        {canMuteActor && (
+        {!pickingTime && canMuteActor && (
           <DropdownMenuItem onSelect={() => void muteActor(true)}>
             {t('notifications.muteActorAction', { name, defaultValue: 'Mute notifications from {{name}}' })}
           </DropdownMenuItem>
         )}
-        {onThread && (
+        {!pickingTime && onThread && (
           <DropdownMenuItem onSelect={onThread}>
             {t('notifications.threadSettings', 'Thread notifications')}
           </DropdownMenuItem>

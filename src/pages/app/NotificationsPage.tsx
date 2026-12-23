@@ -2,6 +2,8 @@ import './notification-tabs.css';
 import { fractionOfferPath } from '@/lib/fraction-post-path';
 import { ReplyThreadSettings } from '@/components/app/notifications/ReplyThreadSettings';
 import { NotificationMuteMenu } from '@/components/app/notifications/NotificationMuteMenu';
+import { ForLaterButtons, ForLaterSection, ReminderNote } from '@/components/app/notifications/NotificationKeepControls';
+import { isInForLater, useNotificationKeeps, type KeptNotification, type NotificationKeepActions } from '@/hooks/use-notification-keeps';
 import { publicChatMentionPath } from '@/lib/chat-message-link-core';
 import { deleteNotificationIds } from '@/lib/delete-notifications';
 import { formatCount } from '@/lib/format-count';
@@ -1414,6 +1416,9 @@ export const NotificationItem = memo(function NotificationItem({
   selecting = false,
   selected = false,
   selectionDisabled = false,
+  keep,
+  keepActions,
+  inForLater = false,
 }: {
   notification: DeHubNotification;
   bundle: BundledNotification;
@@ -1424,6 +1429,11 @@ export const NotificationItem = memo(function NotificationItem({
   selecting?: boolean;
   selected?: boolean;
   selectionDisabled?: boolean;
+  /** This row put aside: kept for later, or with a reminder. */
+  keep?: KeptNotification;
+  keepActions?: NotificationKeepActions;
+  /** Drawn in For later, with Done and Remind me. */
+  inForLater?: boolean;
 }) {
   const { t: _copy } = _useCopy();
   const navigate = useNavigate();
@@ -1716,6 +1726,14 @@ export const NotificationItem = memo(function NotificationItem({
   
 
   const isUnreadRow = hasUnread && !isClosing;
+  const keepTarget = {
+    rows: bundle.allNotifications,
+    keep,
+    label: localizedNotificationContent(notification, t) ?? [
+      notification.actorUsername && `@${notification.actorUsername}`,
+      notificationDisplayText(notification.type, notification.content || '') || notification.tokenTitle,
+    ].filter(Boolean).join(': '),
+  };
 
   // The press is ~100ms ahead of the click, and the post page's chunk, the
   // comments chunk and the page pinned on the linked comment can all start
@@ -1944,9 +1962,13 @@ export const NotificationItem = memo(function NotificationItem({
               actorAddress={canonicalActors.length <= 1 ? notification.actorAddress : null}
               actorName={notification.actorUsername}
               onThread={canOpenThreadSettings ? () => setThreadSettingsOpen(true) : undefined}
+              keepTarget={keepTarget}
+              keepActions={keepActions}
             />
           )}
         </p>
+
+        <ReminderNote keep={keep} />
 
         {/* The comment itself, whole, with Reply / Like / Tip right here. */}
         {bundle.bundleType !== 'same-actor' && notificationHasComment(notification) && (
@@ -2119,6 +2141,8 @@ export const NotificationItem = memo(function NotificationItem({
             onFiled={setAppealRef}
           />
         )}
+
+        {inForLater && keepActions && <ForLaterButtons target={keepTarget} actions={keepActions} />}
       </div>
 
       {momentLink && (
@@ -2434,6 +2458,7 @@ export default function NotificationsPage({ drawerOpen }: { drawerOpen?: boolean
   const requestHistory = useRequestNotificationHistory(isNotificationListActive && isRequestsTab, filterTypeMap.features!);
   const requestPages = requestHistory.data?.pages;
   const { data: customUnreadCount } = useCustomUnreadCount();
+  const { keeps, ready: keepsReady, save: saveKeep, finish: finishKeep, seen: seeReminder, seenAll: seeAllReminders } = useNotificationKeeps(isNotificationListActive);
   const markCustomAsRead = useMarkCustomNotificationAsRead();
   const markAllCustomAsRead = useMarkAllCustomNotificationsAsRead();
   
@@ -2558,14 +2583,44 @@ export default function NotificationsPage({ drawerOpen }: { drawerOpen?: boolean
     });
   }, [activeTab, allNotifications, searchQuery, enrichedAvatars, t]);
 
+  // What was put aside sits above the All list and is left out of it below. On
+  // a type's own tab and in a search it stays where it was, so it can be found.
+  const forLater = useMemo(
+    () => (activeTab === 'all' && !searchQuery ? (keeps ?? []).filter(isInForLater) : []),
+    [activeTab, searchQuery, keeps],
+  );
+  const listedNotifications = useMemo(() => {
+    if (!forLater.length) return notifications;
+    const above = new Set(forLater.flatMap(keep => keep.ids));
+    return notifications.filter(n => !above.has(n.id));
+  }, [notifications, forLater]);
+  const keepByRow = useMemo(
+    () => new Map((keeps ?? []).flatMap(keep => keep.ids.map(id => [id, keep] as const))),
+    [keeps],
+  );
+  // Put aside means dealt with for now, so its unread dot goes too.
+  const keepActions = useMemo<NotificationKeepActions | undefined>(() => keepsReady ? {
+    save: (target, set) => {
+      for (const row of target.rows) if (!row.read) handleMarkAsRead(row.id);
+      return saveKeep(target, set);
+    },
+    finish: finishKeep,
+  } : undefined, [keepsReady, saveKeep, finishKeep, handleMarkAsRead]);
+  const forLaterRows = useMemo(() => forLater.map(keep => {
+    // A reminder that went off is new again until it is looked at.
+    const rows = keep.rows.map(row => ({ ...row, read: !keep.alert }));
+    return { keep, bundle: bundleNotifications(rows, new Map())[0] };
+  }), [forLater]);
+  const keptActors = useNotificationActors(useMemo(() => forLater.flatMap(keep => keep.rows), [forLater]), isAuthenticated && isNotificationListActive);
+
   // Bundling is O(n²) over ~130 rows; memoized so the avatar-enrichment
   // drip (one state update per resolved actor) doesn't recompute it every
   // render — it re-runs only when the list or avatar map actually changes.
   const bundledNotifications = useMemo(
     // Strictly newest first: unread rows keep their place in time and only
     // carry the unread dot (lifting them to the top read as a random order).
-    () => bundleNotifications(notifications.filter(n => n && n.id), enrichedAvatars),
-    [notifications, enrichedAvatars]
+    () => bundleNotifications(listedNotifications.filter(n => n && n.id), enrichedAvatars),
+    [listedNotifications, enrichedAvatars]
   );
 
   const selectableIds = bundledNotifications.flatMap(bundle => bundle.allIds);
@@ -2635,6 +2690,7 @@ export default function NotificationsPage({ drawerOpen }: { drawerOpen?: boolean
   const markingAll = markAllAsRead.isPending || markAllCustomAsRead.isPending;
   const handleMarkAllAsRead = () => {
     const wallet = pageWalletAddress;
+    seeAllReminders();
     void Promise.all([
       markAllAsRead.mutateAsync(undefined),
       wallet ? markAllCustomAsRead.mutateAsync() : undefined,
@@ -3085,7 +3141,29 @@ export default function NotificationsPage({ drawerOpen }: { drawerOpen?: boolean
         {!selection && !search && activeTab === 'all' && isAuthenticated && pageWalletAddress && (
           <CreatorTipCard key={`tip-${pageWalletAddress}`} wallet={pageWalletAddress} />
         )}
-        <div data-page-bento data-kit-section data-notification-list className="overflow-hidden">
+        <ForLaterSection keeps={forLater} inactive={selecting}>
+          {(keep) => {
+            const entry = forLaterRows.find(row => row.keep === keep);
+            return entry?.bundle && (
+              <NotificationItem
+                notification={entry.bundle.primary}
+                bundle={entry.bundle}
+                onMarkAsRead={seeReminder}
+                isMarkingAsRead={false}
+                enrichedAvatars={keptActors}
+                keep={keep}
+                keepActions={keepActions}
+                inForLater
+              />
+            );
+          }}
+        </ForLaterSection>
+        <div
+          data-page-bento data-kit-section data-notification-list
+          className="overflow-hidden"
+          // Everything is in For later: no empty box or "nothing yet" under it.
+          hidden={forLater.length > 0 && listedNotifications.length === 0 && !loadingRows && !showLoadMore}
+        >
           {loadingRows || (notifications.length === 0 && !isRequestsTab && (customLoading || isPlaceholderData)) ? (
             // Row skeletons that mirror the real list layout — a lone spinner
             // reads as "empty page" instead of "content on the way".
@@ -3139,6 +3217,8 @@ export default function NotificationsPage({ drawerOpen }: { drawerOpen?: boolean
                       selecting={selecting}
                       selected={bundle.allIds.some(id => selection?.has(id))}
                       selectionDisabled={isDeleting}
+                      keep={bundle.allIds.map(id => keepByRow.get(id)).find(Boolean)}
+                      keepActions={keepActions}
                     />
                   </div>
                 );
