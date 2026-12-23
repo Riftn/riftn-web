@@ -1,0 +1,172 @@
+/**
+ * The animation a tip gift plays over a live: a heart that bursts, a box of
+ * chocolates, a marching shield wall, a trophy with fireworks.
+ *
+ * Every gift has its own. On a phone the small ones fill the bottom half and
+ * fade out towards the top; the four biggest take the whole screen. They are drawn on one
+ * canvas by /gift-show/engine.js, the same file the app plays, so a gift looks
+ * the same everywhere. The file is fetched the first time a gift lands, never
+ * with the page.
+ *
+ * On a wide desktop player the small gifts play centre stage: big in the
+ * middle of a dimmed picture, with who sent it in a glass banner on top,
+ * instead of in the bottom corner they were laid out for on a phone.
+ *
+ * One plays at a time, in the order they arrive. Nothing here takes a tap.
+ * A gift plays in full for everyone, also on a device set to show less motion:
+ * with nothing on screen a paid gift reads as broken.
+ */
+import { useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { cn } from '@/lib/utils';
+import { loadGiftEngine } from '@/lib/live/gift-engine';
+import { TipperFace } from './TipperFace';
+import type { GiftCelebration } from '@/components/app/live/GiftAnimationOverlay';
+
+/** The most gifts waiting their turn. Older ones give way in a flood. */
+const MAX_WAITING = 3;
+
+/** A desktop-sized screen and a landscape player: room to play the gift centre stage. */
+function wideStage(canvas: HTMLElement): boolean {
+  if (typeof window === 'undefined' || !window.matchMedia?.('(min-width: 1024px)').matches) return false;
+  const r = canvas.getBoundingClientRect();
+  return r.width > r.height * 1.2;
+}
+
+/** The middle of the streamer's picture inside `canvas`, when it is on screen. */
+function streamerPoint(canvas: HTMLElement): { x: number; y: number } | undefined {
+  const base = canvas.getBoundingClientRect();
+  const scope = canvas.closest('[data-live-frame], [data-live-card]') ?? canvas.parentElement;
+  for (const el of Array.from(scope?.querySelectorAll<HTMLElement>('[data-live-streamer]') ?? [])) {
+    const r = el.getBoundingClientRect();
+    if (!r.width || !r.height) continue;
+    const row = r.width > 96;
+    return { x: (row ? r.left + 20 : r.left + r.width / 2) - base.left, y: r.top + r.height / 2 - base.top };
+  }
+  return undefined;
+}
+
+/** How far down the banner starts: below a site bar that floats over the top of the player. */
+function bannerTop(canvas: HTMLElement): number {
+  const rest = 16;
+  const frame = canvas.closest('[data-live-frame], [data-live-card]');
+  if (!frame) return rest;
+  const base = canvas.getBoundingClientRect();
+  let el = document.elementFromPoint?.(base.left + base.width / 2, base.top + rest + 24) ?? null;
+  if (!el || frame.contains(el)) return rest;
+  while (el && !['fixed', 'sticky'].includes(getComputedStyle(el).position)) el = el.parentElement;
+  if (!el || el.contains(frame)) return rest;
+  const below = el.getBoundingClientRect().bottom - base.top + 12;
+  return below < base.height * 0.3 ? Math.max(rest, below) : rest;
+}
+
+export function GiftShow({ items, lift = 0, boxed = false, className }: {
+  items: GiftCelebration[];
+  /** px covered at the foot of the player, which the small gifts clear. */
+  lift?: number;
+  /** Drawn in a box over a bigger picture (a stream overlay) instead of over a whole player. */
+  boxed?: boolean;
+  className?: string;
+}) {
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const seen = useRef(new Set<string>());
+  const waiting = useRef<GiftCelebration[]>([]);
+  const banner = useRef<HTMLDivElement>(null);
+  const [shown, setShown] = useState<GiftCelebration | null>(null);
+  const { t } = useTranslation();
+  const playing = useRef<{ stop(): void } | null>(null);
+  const alive = useRef(true);
+  const liftRef = useRef(lift);
+  liftRef.current = lift;
+
+  useEffect(() => {
+    alive.current = true;
+    return () => {
+      alive.current = false;
+      waiting.current = [];
+      playing.current?.stop();
+      playing.current = null;
+    };
+  }, []);
+
+  useEffect(() => {
+    const fresh = items.filter(item => !seen.current.has(item.id));
+    if (!fresh.length) return;
+    for (const item of fresh) seen.current.add(item.id);
+    if (seen.current.size > 200) seen.current = new Set(items.map(item => item.id));
+    for (const item of fresh) waiting.current.push(item);
+    if (waiting.current.length > MAX_WAITING) waiting.current.splice(0, waiting.current.length - MAX_WAITING);
+
+    const next = () => {
+      if (!alive.current || playing.current) return;
+      const job = waiting.current.shift();
+      const el = canvas.current;
+      if (!job || !el) return;
+      // Held from here, so a second gift landing while the file loads waits its turn.
+      const slot = { stop() {} };
+      playing.current = slot;
+      // One more try for a file that did not arrive: a dropped connection must not cost this gift.
+      void loadGiftEngine().then(mod => mod ?? new Promise<void>(r => setTimeout(r, 1200)).then(loadGiftEngine)).then(mod => {
+        if (!alive.current || playing.current !== slot) return;
+        const key = job.tier.key;
+        if (!mod || !mod.GIFT_SECONDS[key]) { playing.current = null; return next(); }
+        const stage = boxed || wideStage(el);
+        const run = mod.playGift(el, key, { name: job.username, target: boxed ? undefined : streamerPoint(el), lift: liftRef.current, boxed });
+        slot.stop = run.stop;
+        if (stage) setShown(job);
+        // The banner leaves with the last half second of the gift.
+        const leave = stage ? setTimeout(() => {
+          const b = banner.current;
+          if (!b) return;
+          b.getAnimations().forEach(a => a.cancel());
+          b.animate([{ opacity: 1, transform: 'translate(-50%, 0)' }, { opacity: 0, transform: 'translate(-50%, -8px)' }],
+            { duration: 200, easing: 'cubic-bezier(0.45,0,0.1,1)', fill: 'forwards' });
+        }, Math.max(0, (run.seconds || mod.GIFT_SECONDS[key]) * 1000 - 450)) : undefined;
+        void run.done.then(() => {
+          clearTimeout(leave);
+          if (playing.current === slot) playing.current = null;
+          next();
+        });
+      });
+    };
+    next();
+  }, [items, boxed]);
+
+  // Each centre-stage gift slides its banner in once.
+  useEffect(() => {
+    const b = banner.current;
+    if (!shown || !b) return;
+    if (!boxed && canvas.current) b.style.top = `${bannerTop(canvas.current)}px`;
+    b.getAnimations().forEach(a => a.cancel());
+    b.animate([{ opacity: 0, transform: 'translate(-50%, -8px)' }, { opacity: 1, transform: 'translate(-50%, 0)' }],
+      { duration: 280, delay: 120, easing: 'cubic-bezier(0.25,0.8,0.25,1)', fill: 'both' });
+  }, [shown, boxed]);
+
+  return (
+    <>
+      <canvas ref={canvas} aria-hidden data-live-gift-show className={cn('pointer-events-none absolute inset-0 z-30 h-full w-full', className)} />
+      <div
+        ref={banner}
+        aria-hidden
+        data-live-gift-banner
+        data-on-media
+        className="pointer-events-none absolute left-1/2 top-4 z-30 flex h-12 max-w-[calc(100%-1.5rem)] items-center gap-2.5 rounded-xl border border-white/15 bg-black/45 pl-2.5 pr-3.5 text-[15px] text-white opacity-0 backdrop-blur-md"
+        style={{ transform: 'translate(-50%, -8px)', willChange: 'transform, opacity' }}
+      >
+        {shown && (
+          <>
+            <TipperFace key={shown.id} item={shown} className="h-7 w-7" />
+            <span className="min-w-0 truncate">
+              {shown.username && <span className="font-semibold">{shown.username} · </span>}
+              <span className="text-white/80">{t(shown.tier.labelKey, shown.tier.name)}</span>
+              {boxed && shown.message && <span className="block truncate text-[13px] leading-4 text-white/90">{shown.message}</span>}
+            </span>
+            <span className="shrink-0 font-extrabold tabular-nums">{shown.amount.toLocaleString()}</span>
+          </>
+        )}
+      </div>
+    </>
+  );
+}
+
+export default GiftShow;
