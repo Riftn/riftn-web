@@ -1253,6 +1253,10 @@ function getNavigationLink(notification: DeHubNotification): string | null {
     case 'mention':
     case 'tip':
     case 'video_milestone':
+      // A tip on a Build request opens that request.
+      if (notification.type === 'tip' && typeof notification.metadata?.requestId === 'string') {
+        return `/build?request=${encodeURIComponent(notification.metadata.requestId)}`;
+      }
       return notification.tokenId ? `/app/post/${notification.tokenId}${commentSuffix}` : null;
     case 'fraction_offer':
       return fractionOfferPath(notification.tokenId, notification);

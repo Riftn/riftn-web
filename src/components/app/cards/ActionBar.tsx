@@ -202,6 +202,8 @@ interface ActionBarProps {
   tipCount?: number;
   /** Handler for tip action */
   onTip?: () => void;
+  /** This viewer has tipped it, where the caller knows (a Build request is not a post). */
+  tipped?: boolean;
   /** Handler for see engagements action */
   onSeeEngagements?: () => void;
   /** Whether voting buttons should be disabled (e.g. mutation pending) */
@@ -430,6 +432,7 @@ export function ActionBar({
   liveShare,
   tipCount,
   onTip,
+  tipped = false,
   onSeeEngagements,
   onShareAsImage,
   canShareToMoment,
@@ -892,7 +895,8 @@ export function ActionBar({
   const likeTray = useReactionTray(reactionsEnabled);
   reactionsEnabledRef.current = reactionsEnabled;
 
-  const viewerTipped = useViewerTippedPost(tokenId != null ? String(tokenId) : postId, walletAddress);
+  const tippedPost = useViewerTippedPost(tokenId != null ? String(tokenId) : postId, walletAddress);
+  const viewerTipped = tipped || tippedPost;
   // Lit like a liked thumb once this viewer has commented here.
   const [viewerCommented, commentBurst] = useViewerCommentedPost(tokenId != null ? String(tokenId) : postId, isAuthenticated ? walletAddress : null);
   // Bumps each time this viewer tips this post, replaying the gem's swirl.

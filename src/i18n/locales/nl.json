@@ -4215,6 +4215,7 @@
     "followBack": "Volg terug"
   },
   "features": {
+    "tipsProgress": "{{shipped}} van {{needed}} builds live. Fooien gaan voor je open bij {{needed}}.",
     "pickAnOption": "Kies een optie",
     "options": "Opties",
     "optionsIntro": "Bij deze ideeën kun je kiezen uit opties. Reageer met je keuze, iedereen mag antwoorden.",
@@ -11261,6 +11262,10 @@
     }
   },
   "goLive": {
+    "resumeTitle": "Je bent nog live",
+    "resumeBody": "De pagina is vernieuwd. Ga verder om weer in de uitzending te komen. Je kijkers en de chat zijn er nog.",
+    "resumeScreenBody": "De pagina is vernieuwd. Ga verder en kies je scherm opnieuw. Je kijkers en de chat zijn er nog.",
+    "resumeCta": "Live voortzetten",
     "shareNoSound": "Er wordt geen geluid gedeeld. Deel opnieuw en zet geluid aan in het venster van je browser, of deel het tabblad dat speelt.",
     "devices": "Apparaten voor deze uitzending",
     "micOff": "Microfoon uit",

@@ -89,7 +89,7 @@ describe('pre-live device choices', () => {
     expect(sheet).toContain("setStep('devices')");
     expect(sheet).toContain("step === 'devices' ? deviceChoices");
     expect(sheet).toContain("step === 'devices' ? () => startComposerStream() : handleStartStream");
-    expect(sheet).toContain('picked && (picked.camera || picked.mic)');
+    expect(sheet).toContain('!!picked && (picked.camera || picked.mic || ');
     expect(sheet).toContain("source === 'camera' && !cameraEnabled && !micEnabled");
     expect(sheet).toContain('cameraEnabled={cameraEnabled}');
     expect(sheet).toContain('micEnabled={micEnabled}');

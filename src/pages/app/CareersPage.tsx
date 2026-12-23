@@ -11,7 +11,7 @@ import Plus from '@/components/ui/cut-icons/add';
 import { SEOHead } from '@/components/SEOHead';
 import { KitButton } from '@/components/app/page-kit/PageKit';
 import { ShowAction, ShowHero, ShowLine, ShowPage, ShowShelf } from '@/components/app/page-kit/Showroom';
-import { CompanyCover, CompanyLogo, InterviewNote, RIFTN_SLUG, VerifiedTick } from '@/components/app/careers/CareersParts';
+import { CompanyCover, CompanyLogo, InterviewInfo, RIFTN_SLUG, VerifiedTick } from '@/components/app/careers/CareersParts';
 import { RIFTN_ROLES } from '@/components/app/careers/RiftnRoles';
 import { getCompanies } from '@/lib/api/dehub/careers';
 
@@ -46,7 +46,9 @@ export default function CareersPage() {
                 <CompanyLogo company="riftn" />
                 <h2>{t('careers.workAtRiftn', 'Work at Riftn')}</h2>
                 <p>{roles(RIFTN_ROLES)}. {t('careers.interviewsOnVideo', 'Interviews happen on Riftn video.')}</p>
-                <KitButton onClick={() => navigate(`/careers/${RIFTN_SLUG}`)}>{t('careers.seeRoles', 'See roles')}</KitButton>
+                <InterviewInfo>
+                  <KitButton onClick={() => navigate(`/careers/${RIFTN_SLUG}`)}>{t('careers.seeRoles', 'See roles')}</KitButton>
+                </InterviewInfo>
               </>
             ),
           }]}
@@ -73,7 +75,6 @@ export default function CareersPage() {
             {t('careers.hiringLine', 'Hiring? Get your own Careers page, free.')}
           </ShowLine>
         )}
-        <InterviewNote />
       </ShowPage>
     </div>
   );

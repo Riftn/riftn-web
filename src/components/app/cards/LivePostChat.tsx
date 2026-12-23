@@ -15,7 +15,7 @@ import { useSurfaceDraft } from '@/hooks/use-surface-draft';
  * Uses the livechat_messages table with realtime subscriptions.
  */
 
-import { useState, useRef, useEffect, useLayoutEffect, useCallback, useMemo, useContext, type ReactNode, type UIEvent } from 'react';
+import { memo, useState, useRef, useEffect, useLayoutEffect, useCallback, useMemo, useContext, type ReactNode, type UIEvent } from 'react';
 import { createPortal } from 'react-dom';
 import { cn } from '@/lib/utils';
 import { BadgeIcon } from '@/components/app/BadgeIcon';
@@ -270,6 +270,17 @@ const TIMEOUTS = [
   { seconds: 3600, key: 'timeout1h' },
 ] as const;
 
+/**
+ * The lines sit still for a keystroke: redrawing all of them for every letter
+ * made typing stutter on a computer that is busy broadcasting.
+ */
+const LinesWhileTyping = memo(
+  function LinesWhileTyping({ children }: { draft: string; rows: unknown; children: () => ReactNode }) {
+    return <>{children()}</>;
+  },
+  (before, after) => before.draft !== after.draft && before.rows === after.rows,
+);
+
 /** Lines drawn while the reader is at the newest one (see shownMessages). */
 const CHAT_TAIL_LINES = 80;
 
@@ -309,15 +320,32 @@ export function LivePostChat({ tokenId, streamId: liveStreamId, totalViews, isOf
   const [uploading, setUploading] = useState(false);
   const [replyTo, setReplyTo] = useState<SupabaseLiveChatMessage | null>(null);
   const boxHeightRef = useRef<number | null>(null);
+  const boxFitRef = useRef({ mode: '', length: 0, least: Infinity });
   useLayoutEffect(() => {
     const el = textareaRef.current;
     if (!el) return;
+    // Measuring means collapsing the box, which restyles the whole page several
+    // times: a tenth of a second for every letter. Most letters change nothing,
+    // so measure only when the words may need another height.
+    const fit = boxFitRef.current;
+    const mode = `${overlay}:${replyTo?.id ?? ''}`;
+    if (fit.mode !== mode) Object.assign(fit, { mode, least: Infinity });
+    else {
+      const longer = newMessage.length >= fit.length;
+      const height = boxHeightRef.current ?? 0;
+      fit.length = newMessage.length;
+      const full = longer && height >= 128;
+      const settled = longer || height <= fit.least;
+      if (full || (settled && el.scrollHeight <= el.clientHeight)) return;
+    }
+    fit.length = newMessage.length;
     const before = el.offsetHeight;
     const keepScroll = el.scrollTop;
     const atEnd = el.selectionStart === el.value.length;
     el.style.transition = 'none';
     el.style.height = 'auto';
     const target = Math.min(el.scrollHeight + (el.offsetHeight - el.clientHeight), 128);
+    fit.least = Math.min(fit.least, target);
     if (boxHeightRef.current === null || Math.abs(before - target) < 1) {
       el.style.height = `${target}px`;
       el.scrollTop = atEnd ? el.scrollHeight : keepScroll;
@@ -1074,7 +1102,7 @@ export function LivePostChat({ tokenId, streamId: liveStreamId, totalViews, isOf
             className={isOffline ? 'h-full' : 'h-[calc(100%-2.5rem)]'}
           />
         ) : (
-          shownMessages.map((msg) => {
+          <LinesWhileTyping draft={newMessage} rows={messages}>{() => shownMessages.map((msg) => {
             if (msg.message_type === 'system' && msg.id.startsWith('activity:report:')) {
               return (
                 <div key={msg.id} data-post-activity="report" className={`flex items-center gap-2 py-1 px-1 rounded-lg${landClass(msg)}`}>
@@ -1241,7 +1269,7 @@ export function LivePostChat({ tokenId, streamId: liveStreamId, totalViews, isOf
                 </LiveMessageBody>
               </div>
             );
-          })
+          })}</LinesWhileTyping>
         )}
         <div ref={bottomRef} />
       </div>
@@ -1427,7 +1455,9 @@ export function LivePostChat({ tokenId, streamId: liveStreamId, totalViews, isOf
               overlay
                 // One bottom row over the picture: a 44-tall box with 12 corners beside
                 // 44 round dark buttons (see live-audience.css), same fill and hairline.
-                ? 'min-h-[44px] rounded-xl border-white/[0.12] bg-[rgb(15_15_18/0.7)] py-[11px] pl-3 backdrop-blur-md placeholder:text-white/80'
+                // The broadcaster's is solid: blurring the live picture under it
+                // redrew the words on every frame.
+                ? cn(isHost ? 'bg-[rgb(15_15_18/0.92)]' : 'bg-[rgb(15_15_18/0.7)] backdrop-blur-md', 'min-h-[44px] rounded-xl border-white/[0.12] py-[11px] pl-3 placeholder:text-white/80')
                 : 'min-h-[46px] rounded-xl border-white/10 bg-white/5 py-3 placeholder:text-zinc-500'
             )}
             rows={1}

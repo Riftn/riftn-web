@@ -179,6 +179,9 @@ const OnlinePresenceHost = React.lazy(() => import('@/components/app/OnlinePrese
 const BrainrotFeedHost = React.lazy(() => import('@/components/app/BrainrotFeedHost'));
 const StoriesHost = React.lazy(() => import('@/components/app/stories/StoriesHost'));
 // Only while a team member is helping run someone's account (lib/team-session.ts).
+// Only after a refresh in the middle of a live.
+const LiveResumeHost = React.lazy(() => import('@/components/app/live/LiveResumeHost'));
+const liveWasLeft = (() => { try { return !!sessionStorage.getItem('riftn.live-resume'); } catch { return false; } })();
 const TeamSessionPill = React.lazy(() => import('@/components/app/TeamSessionPill'));
 const teamSessionLive = (() => { try { return !!localStorage.getItem('dehub_team_session'); } catch { return false; } })();
 import { useBrainrotEverOpened } from '@/lib/brainrot-feed';
@@ -867,6 +870,11 @@ function AppLayoutContent({ children }: AppLayoutContentProps) {
       <SignedInSession>
         <OnlinePresenceHost />
       </SignedInSession>
+      {liveWasLeft && (
+        <Suspense fallback={null}>
+          <LiveResumeHost />
+        </Suspense>
+      )}
       {teamSessionLive && (
         <Suspense fallback={null}>
           <TeamSessionPill />

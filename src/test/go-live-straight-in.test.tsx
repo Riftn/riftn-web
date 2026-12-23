@@ -68,6 +68,19 @@ it('takes the post down when it never got on air', async () => {
   expect(api.endStreamNow).not.toHaveBeenCalled();
 });
 
+it('keeps the post of a live continued after a refresh, even if it never gets back on air', async () => {
+  render(
+    <QueryClientProvider client={new QueryClient()}>
+      <MemoryRouter>
+        <GoLiveModal isOpen onClose={() => undefined} initialStream={{ ...stream, devices: { camera: false, mic: false }, resume: { screen: { getTracks: () => [] } as unknown as MediaStream, capture: false, startedAt: 1 } }} />
+      </MemoryRouter>
+    </QueryClientProvider>,
+  );
+  fireEvent.doubleClick(await screen.findByTestId('on-air'));
+  await waitFor(() => expect(api.endLiveStream).toHaveBeenCalledWith('s1'));
+  expect(api.deletePost).not.toHaveBeenCalled();
+});
+
 it('still asks first when no devices were picked (a scheduled stream)', async () => {
   open();
   expect(await screen.findByText('goLive.devices')).toBeInTheDocument();

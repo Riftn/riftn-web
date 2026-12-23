@@ -4026,6 +4026,7 @@
     "followBack": "Follow Back"
   },
   "features": {
+    "tipsProgress": "{{shipped}} of {{needed}} shipped builds. Tips open for you at {{needed}}.",
     "pickAnOption": "Pick an option",
     "options": "Options",
     "optionsIntro": "These builds have options to choose from. Reply with your pick, anyone can answer.",
@@ -11070,6 +11071,10 @@
     }
   },
   "goLive": {
+    "resumeTitle": "You are still live",
+    "resumeBody": "The page was refreshed. Continue to go back on air. Your viewers and chat are still there.",
+    "resumeScreenBody": "The page was refreshed. Continue and pick your screen again. Your viewers and chat are still there.",
+    "resumeCta": "Continue live",
     "shareNoSound": "No sound is being shared. To add it, share again and turn on sound in your browser's window, or share the tab that is playing.",
     "devices": "Devices to use for this broadcast",
     "micOff": "Microphone off",

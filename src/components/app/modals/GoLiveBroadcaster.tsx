@@ -16,9 +16,10 @@ import { ChatLinesLoading } from '@/components/app/chat/ChatLoading';
 import { LiveDot } from '@/components/app/live/LiveDot';
 import { displayPacerStats } from '@/lib/livepeer/display-frame-pacer';
 import { closeLiveMini } from '@/lib/live-mini';
+import { saveLiveResume } from '@/lib/live-resume';
 import { videoPlaybackManager } from '@/lib/video-playback-manager';
 import { visualActivity } from '@/lib/visual-activity';
-import { useState, useRef, useEffect, useLayoutEffect, useCallback, lazy, Suspense } from 'react';
+import { useState, useRef, useEffect, useLayoutEffect, useCallback, lazy, memo, Suspense } from 'react';
 import { useTranslation } from 'react-i18next';
 import { SwitchCamera, Cable, ScreenShare, ScreenShareOff, PictureInPicture2, Move, Wand2, Palette, Heart, Loader2, AlertTriangle, SignalLow, LayoutTemplate, Layers, SlidersHorizontal, ChevronLeft } from "lucide-react";
 import UserPlus from "@/components/ui/cut-icons/add-account";
@@ -129,7 +130,9 @@ import { keepAudioRunning } from '@/lib/studio/keep-audio-running';
 // The chat is a heavy component (mentions, voice notes, realtime) and most
 // broadcasts never open it, so it stays out of the broadcaster chunk.
 const LivePostChat = lazy(() =>
-  import('@/components/app/cards/LivePostChat').then((m) => ({ default: m.LivePostChat }))
+  // The console redraws every second (clock, meters); the chat, and the line
+  // being typed in it, must not.
+  import('@/components/app/cards/LivePostChat').then((m) => ({ default: memo(m.LivePostChat) }))
 );
 
 const logger = createLogger('GoLiveBroadcaster');
@@ -228,6 +231,8 @@ interface GoLiveBroadcasterProps {
    * id the viewers' side has too.
    */
   tokenId?: string;
+  /** When this live first went on air, for one continued after a refresh. */
+  startedAt?: number;
   /** Fired when the creator ends the broadcast; the parent runs API teardown. */
   onEnd: () => void;
   /**
@@ -519,6 +524,7 @@ export function GoLiveBroadcaster({
   captureCard = false,
   streamId,
   tokenId,
+  startedAt,
   onEnd,
   onLive,
   onSelfHostedUnreachable,
@@ -554,7 +560,7 @@ export function GoLiveBroadcaster({
   const [bubbleOn, setBubbleOn] = useState(false);
   const [bubbleCorner, setBubbleCorner] = useState<BubbleCorner>('bottom-right');
   const [hasMultipleCameras, setHasMultipleCameras] = useState(false);
-  const [elapsed, setElapsed] = useState(0);
+  const [elapsed, setElapsed] = useState(() => (startedAt ? Math.max(0, Math.round((Date.now() - startedAt) / 1000)) : 0));
   const [isEnding, setIsEnding] = useState(false);
   const [confirmEnd, setConfirmEnd] = useState(false);
   /*
@@ -2105,8 +2111,22 @@ export function GoLiveBroadcaster({
 
   // Closing the tab must end the stream, not strand it until Livepeer's
   // ingest timeout. pagehide fires on iOS where beforeunload does not.
+  // A refresh is not the end: what was on air is noted for this tab, and the
+  // reloaded page offers to continue it (see lib/live-resume).
+  const leavingRef = useRef<Parameters<typeof saveLiveResume>[0] | null>(null);
+  leavingRef.current = streamId && tokenId && !isEnding && (phase === 'live' || phase === 'reconnecting')
+    ? {
+        streamId,
+        tokenId,
+        source: captureMode === 'card' ? 'capture' : captureMode,
+        camera: videoOn && captureMode === 'camera',
+        mic: micOn && hasMic,
+        startedAt: Date.now() - elapsed * 1000,
+      }
+    : null;
   useEffect(() => {
     const onPageHide = () => {
+      if (leavingRef.current) saveLiveResume(leavingRef.current);
       void sessionRef.current?.stop();
       streamRef.current?.getTracks().forEach((t) => t.stop());
       micTrackRef.current?.stop();
@@ -2750,7 +2770,8 @@ export function GoLiveBroadcaster({
           'flex items-center gap-2',
           // Wraps on a computer, so the first button is never cut off.
           !fullBleed && 'flex-wrap justify-center',
-          // Floating over the picture, nothing behind them. The row can outgrow
+          // Floating over the picture on a soft shade, so they read on a black
+          // screen share as well as a bright one. The row can outgrow
           // a narrow phone once screen share, bubble and flip are all showing,
           // so it scrolls sideways rather than wrapping into the video.
           fullBleed &&
@@ -2758,7 +2779,7 @@ export function GoLiveBroadcaster({
             // does not. justify-center on an overflowing row pushes the start
             // off the left edge where no scroll reaches it, which hid the mic
             // and camera buttons on a phone.
-            'absolute inset-x-0 bottom-0 z-10 justify-start overflow-x-auto px-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-10 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden [&>:first-child]:ml-auto [&>:last-child]:mr-auto'
+            'absolute inset-x-0 bottom-0 z-10 bg-gradient-to-t from-black/80 via-black/50 to-transparent justify-start overflow-x-auto px-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-10 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden [&>:first-child]:ml-auto [&>:last-child]:mr-auto'
         )}
       >
         <ControlButton
@@ -3285,14 +3306,15 @@ function ControlButton({
       title={label}
       data-golive-tool={pressed ? 'open' : active ? 'on' : 'off'}
       className={cn(
-        'flex shrink-0 items-center justify-center rounded-xl transition-colors disabled:opacity-40',
+        'flex shrink-0 items-center justify-center rounded-xl transition-colors',
         floating
           ? cn(
-              'h-12 w-12 [filter:drop-shadow(0_1px_3px_rgb(0_0_0/0.9))]',
-              pressed ? 'bg-white/20 text-white' : active ? 'text-white active:text-white/70' : 'text-red-400 active:text-red-300'
+              // A control that can't be used right now still has to be seen.
+              'h-12 w-12 [filter:drop-shadow(0_1px_3px_rgb(0_0_0/0.9))] disabled:opacity-70 [&_svg]:size-6 [&_svg]:stroke-[2.25]',
+              pressed ? 'bg-white/25 text-white' : active ? 'text-white active:text-white/70' : 'text-red-300 active:text-red-200'
             )
           : cn(
-              'h-11 w-11 border',
+              'h-11 w-11 border disabled:opacity-40',
               pressed
                 ? 'border-white/60 bg-white/25 text-white'
                 : active

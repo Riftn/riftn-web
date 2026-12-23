@@ -155,6 +155,8 @@ interface GoLiveModalProps {
     provider?: string;
     /** Picked in the composer: go on air at once with these. */
     devices?: { camera: boolean; mic: boolean };
+    /** Already on air before the page was refreshed: back on at once. */
+    resume?: { screen: MediaStream | null; capture: boolean; startedAt: number };
   } | null;
 }
 
@@ -475,7 +477,13 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream, ini
       setCameraEnabled(picked.camera);
       setMicEnabled(picked.mic);
     }
-    if (picked && (picked.camera || picked.mic) && autoStartedRef.current !== initialStream.streamId) {
+    const resume = initialStream.resume;
+    // It aired before the refresh, so no way out of here may take its post down.
+    wentLiveRef.current = !!resume;
+    if (resume?.capture) setSource('capture');
+    if (resume?.screen) setScreenStream(resume.screen);
+    const hasInput = !!picked && (picked.camera || picked.mic || !!resume?.screen || !!resume?.capture);
+    if (picked && hasInput && autoStartedRef.current !== initialStream.streamId) {
       autoStartedRef.current = initialStream.streamId;
       startComposerStream(picked.camera, picked.mic);
       return;
@@ -486,9 +494,10 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream, ini
   }, [isOpen, initialStream, step]);
 
   const startComposerStream = (camera = cameraEnabled, mic = micEnabled) => {
-    if (!initialStream || (!camera && !mic)) return;
+    const resume = initialStream?.resume;
+    if (!initialStream || (!camera && !mic && !resume?.screen && !resume?.capture)) return;
     // Per launch: one that fails after an earlier success is still discarded.
-    wentLiveRef.current = false;
+    wentLiveRef.current = !!resume;
     setStep('broadcasting');
     // The title lives on the published post now, so a pending copy of it must
     // not resurface in the next go-live.
@@ -1778,6 +1787,7 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream, ini
                     captureCard={source === 'capture'}
                     streamId={streamData.streamId}
                     tokenId={String(streamData.tokenId)}
+                    startedAt={initialStream?.resume?.startedAt}
                     onEnd={handleEndStream}
                     onLive={handleOnAir}
                     // Every self-hosted route failed before any media: the
