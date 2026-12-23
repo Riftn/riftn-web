@@ -26,7 +26,9 @@ const looks=[
 
 type Report={proximity:(index:number)=>void;inspect:(index:number)=>void;
   /** The app the wall shows while you stand at it, or -1, and the piece of work you tapped. */
-  wall:(section:number)=>void;pick:(id:string)=>void};
+  wall:(section:number)=>void;pick:(id:string)=>void;
+  /** Someone pressed the celebrate key. */
+  cheer:()=>void};
 /** Where you stand to read the wall. */
 const front={x:0,z:-6.3};
 
@@ -171,7 +173,7 @@ export function enter(host: HTMLElement, {proximity,inspect,...report}: Report) 
     if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.code))e.preventDefault();
     if(atWall && (e.code==='ArrowLeft'||e.code==='ArrowRight')){wall.nudge(e.code==='ArrowLeft'?-1:1);report.wall(wall.section());return;}
     if(e.code==='KeyE' && !e.repeat && last>=0)inspect(last);
-    if(e.code==='KeyC' && !e.repeat)cheer();
+    if(e.code==='KeyC' && !e.repeat)report.cheer();
     keys.add(e.code);
   },options);
   window.addEventListener('keyup',e=>keys.delete(e.code),options);
@@ -360,6 +362,8 @@ export function enter(host: HTMLElement, {proximity,inspect,...report}: Report) 
     analog,cheer,
     /** Something went live: a banner in the air, and everyone dances. */
     announce(text:string){banner.say(text);cheer();others.dance(14);},
+    /** One of the team says something. */
+    words(who:number,text:string,seconds:number){others.words(who,people[who].root.position,text,seconds);hello[who]=Math.min(1.5,seconds);},
     /** The other people in here. */
     others,
     party(id:string,kind:string){const spot=others.emote(id,kind);if(spot && kind==='dance')paper.throwAt(at(spot.x,1.9,spot.z),60,2.4);},
