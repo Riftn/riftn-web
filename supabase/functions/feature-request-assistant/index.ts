@@ -42,9 +42,13 @@ import {
 } from "../_shared/auth.ts";
 import {
   inventedClaim,
+  isQuickReply,
+  isRuleQuestion,
   plainBoardText,
   stripLeadingMentions,
   teamHandoffReply,
+  undecidedReply,
+  unrecordedDecision,
 } from "../_shared/platform-rules.ts";
 
 /**
@@ -183,23 +187,32 @@ serve(async (req) => {
         .maybeSingle(),
       sb
         .from("feature_request_comments")
-        .select("wallet_address, username, content, created_at")
+        .select("id, parent_id, wallet_address, username, content, created_at")
         .eq("feature_request_id", mention.feature_request_id)
         .order("created_at", { ascending: false })
         .limit(THREAD_WINDOW),
     ]);
 
-    const thread = ((threadRows ?? []) as Array<{
+    const rows = (threadRows ?? []) as Array<{
+      id: string;
+      parent_id: string | null;
       wallet_address: string;
       username: string | null;
       content: string;
-    }>)
+      created_at: string;
+    }>;
+    const byId = new Map(rows.map((row) => [row.id, row]));
+    const thread = rows
       .slice()
       .reverse()
       .map((row) => ({
         author: row.username ? `@${row.username}` : row.wallet_address.slice(0, 8),
         content: row.content.slice(0, 600),
         isTeam: row.wallet_address.toLowerCase() === ASSISTANT_WALLET,
+        // The team and the automatic replies share one account. Only the
+        // first kind can say what was decided.
+        isQuickReply:
+          row.wallet_address.toLowerCase() === ASSISTANT_WALLET && isQuickReply(row, byId.get(row.parent_id ?? "")),
       }));
 
     const serviceSecret = Deno.env.get("ASSISTANT_SERVICE_SECRET");
@@ -254,10 +267,19 @@ serve(async (req) => {
     // Last check before anything is posted under Riftn's name: a reply that
     // describes a money or moderation mechanism Riftn does not have is
     // replaced by a hand-off, whatever path wrote it.
-    const invented = inventedClaim(reply);
+    const invented = inventedClaim(reply, isRuleQuestion(mention.content));
     if (invented) {
       console.warn(`[feature-request-assistant] replaced a reply that described "${invented}"`);
       reply = teamHandoffReply(mention.content);
+    }
+
+    // The same for a yes nobody gave: "the team approved this" needs a line
+    // from the team in this thread, or a request that is already live.
+    const teamLines = thread.filter((line) => line.isTeam && !line.isQuickReply).map((line) => line.content);
+    const decision = request?.status === "shipped" ? null : unrecordedDecision(reply, teamLines);
+    if (decision) {
+      console.warn(`[feature-request-assistant] replaced a reply that reported "${decision}" with no record of it`);
+      reply = undecidedReply(mention.content);
     }
 
     // A question the assistant could not fully answer goes back on the open

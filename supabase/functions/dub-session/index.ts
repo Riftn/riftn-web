@@ -101,6 +101,22 @@ async function unsettled(wallet: string): Promise<UnsettledTab[]> {
   return [...((stages as UnsettledTab[]) ?? []), ...callTabs];
 }
 
+/**
+ * The tab to bill: the open one, or the last one paid. A stage listened to
+ * again after paying has both, and asking for a single row then finds neither.
+ */
+function currentTab(spaceId: string, wallet: string) {
+  const store = tabStore(spaceId);
+  return serviceClient()
+    .from(store.table)
+    .select('minutes, price_dhb_per_min, settled_at')
+    .eq(store.column, spaceId)
+    .ilike('wallet_address', wallet)
+    .order('settled_at', { ascending: false, nullsFirst: true })
+    .limit(1)
+    .maybeSingle();
+}
+
 async function mintToken(spaceId: string, language: string): Promise<{ token: string; expiresAt: number }> {
   const expiresAt = Date.now() + BLOCK_SECONDS * 1000 + TOKEN_GRACE_MS;
   return { token: await signEntitlement({ s: spaceId, l: language, m: MODEL_ID, e: expiresAt }), expiresAt };
@@ -241,12 +257,7 @@ Deno.serve(async (req) => {
 
     if (action === 'bill') {
       if (!spaceId) return jsonResponse({ error: 'spaceId is required' }, 400);
-      const { data: tab } = await serviceClient()
-        .from(tabStore(spaceId).table)
-        .select('minutes, price_dhb_per_min, settled_at')
-        .eq(tabStore(spaceId).column, spaceId)
-        .ilike('wallet_address', wallet)
-        .maybeSingle();
+      const { data: tab } = await currentTab(spaceId, wallet);
       const minutes = tab?.settled_at ? 0 : Number(tab?.minutes ?? 0);
       return jsonResponse({
         minutes,
@@ -262,12 +273,7 @@ Deno.serve(async (req) => {
       const txHash = typeof body?.txHash === 'string' ? body.txHash : '';
 
       const admin = serviceClient();
-      const { data: tab } = await admin
-        .from(tabStore(spaceId).table)
-        .select('minutes, price_dhb_per_min, settled_at')
-        .eq(tabStore(spaceId).column, spaceId)
-        .ilike('wallet_address', wallet)
-        .maybeSingle();
+      const { data: tab } = await currentTab(spaceId, wallet);
 
       if (!tab) return jsonResponse({ error: 'Nothing to pay for.', code: 'NO_TAB' }, 404);
       if (tab.settled_at) return jsonResponse({ ok: true, alreadySettled: true, minutes: tab.minutes });
