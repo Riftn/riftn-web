@@ -1,0 +1,28 @@
+{
+  "extDescription": {
+    "message": "ಎಲ್ಲಿಂದಲಾದರೂ ಪೋಸ್ಟ್, ವೀಡಿಯೊ, ಲಿಂಕ್ ಮತ್ತು ಉಲ್ಲೇಖಗಳನ್ನು Riftn ಗೆ ಹಂಚಿಕೊಳ್ಳಿ ಮತ್ತು ನಿಮ್ಮ ಅಧಿಸೂಚನೆಗಳನ್ನು ನೋಡಿ."
+  },
+  "riftIt": {
+    "message": "Riftn ಗೆ"
+  },
+  "shareToRiftn": {
+    "message": "Riftn ನಲ್ಲಿ ಹಂಚಿಕೊಳ್ಳಿ"
+  },
+  "riftThisPage": {
+    "message": "ಈ ಪುಟ ಹಂಚಿಕೊಳ್ಳಿ"
+  },
+  "openRiftn": {
+    "message": "Riftn ತೆರೆಯಿರಿ"
+  },
+  "unread": {
+    "message": "$COUNT$ ಓದದ ಅಧಿಸೂಚನೆಗಳು",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "signIn": {
+    "message": "ಅಧಿಸೂಚನೆಗಳನ್ನು ನೋಡಲು riftn.com ನಲ್ಲಿ ಸೈನ್ ಇನ್ ಮಾಡಿ."
+  }
+}
