@@ -50,6 +50,10 @@ export interface AudioDesk {
   level: (channel: DeskChannel) => number;
   hasInput: (channel: DeskChannel) => boolean;
   resume: () => Promise<void>;
+  /** Joins the channel's track to the mix afresh, for one that went silent while still live. */
+  rejoin: (channel: DeskChannel) => void;
+  /** 'running' unless the browser has stopped the mix. */
+  state: () => string;
   close: () => void;
 }
 
@@ -353,6 +357,16 @@ export async function createAudioDesk(): Promise<AudioDesk> {
     },
     hasInput: (channel) => Boolean(strips[channel].source),
     resume: () => ctx.resume().catch(() => undefined),
+    rejoin: (channel) => {
+      const input = strips[channel].track;
+      if (!input || input.readyState !== 'live') return;
+      const node = ctx.createMediaStreamSource(new MediaStream([input]));
+      node.connect(channel === 'mic' ? micInput : strips[channel].gain);
+      detach(channel);
+      strips[channel].source = node;
+      strips[channel].track = input;
+    },
+    state: () => ctx.state,
     close: () => {
       DESK_CHANNELS.forEach(detach);
       track.stop();
