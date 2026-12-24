@@ -10,7 +10,7 @@ import type { JackpotPerson, JackpotProof } from '@/lib/jackpot';
 const BASE = '/api/jackpot/xmas-2026';
 export const JACKPOT_PATH = '/christmasjackpot';
 export const JACKPOT_KEY = 'jackpot:xmas-2026';
-export const JACKPOT_FACE = '/jackpot/face-v1.webp';
+export const JACKPOT_FACE = '/jackpot/face-v2.webp';
 export const JACKPOT_SCENE = '/jackpot/winter-v1.webp';
 /** Everyone pays the same, so the pot is this times the players. */
 const ENTRY = 1000;

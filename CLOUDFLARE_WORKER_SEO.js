@@ -7164,7 +7164,7 @@ async function handleTrafficSources(request, env) {
     await cache.put(cacheKey, response.clone());
     return response;
   } catch (err) {
-    return reply(502, { ok: false, reason: 'upstream_error', message: String((err && err.message) || err) });
+    return reply(502, { ok: false, reason: 'upstream_error', message: String((err && err.message) || err).replace(/[0-9a-f]{32}/gi, '…') });
   }
 }
 

@@ -54,6 +54,20 @@ describe('one day of traffic', () => {
     expect(out).toMatchObject({ counted: 5, networksChecked: false });
   });
 
+  it('leaves out every field the plan refuses, and asks for it only once', async () => {
+    const run = vi.fn(async (query: string) => {
+      for (const field of ['clientRefererHost', 'clientAsn']) {
+        if (query.includes(field)) throw new Error(`zone 'x' does not have access to the field '${field.toLowerCase()}' from the path`);
+      }
+      return { body: { data: { viewer: { zones: [{ total: [], rows: [row(5, CHROME)] }] } } } };
+    });
+    const day = trafficDay('2026-12-20', Date.parse('2026-12-21'))!;
+    expect(await readTrafficSources(day, ['plan'], run)).toMatchObject({ counted: 5, networksChecked: false, arrivalsChecked: false, arrivals: [] });
+    expect(run).toHaveBeenCalledTimes(3);
+    await readTrafficSources(day, ['plan'], run);
+    expect(run).toHaveBeenCalledTimes(4);
+  });
+
   it('passes a rate limit on instead of asking twice', async () => {
     const run = vi.fn(async () => { throw new Error('rate limiter budget depleted'); });
     await expect(readTrafficSources(trafficDay('2026-12-20', Date.parse('2026-12-21'))!, ['z'], run)).rejects.toThrow('budget');

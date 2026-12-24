@@ -98,7 +98,13 @@ export function trafficSource(row) {
 
 const PAGES = 'datetime_geq: $since, datetime_lt: $until, requestSource: "eyeball", edgeResponseContentTypeName: "html", edgeResponseStatus: 200';
 
-const query = (withNetwork) => `query RiftnTrafficSources($zoneTag: String!, $date: Date!, $since: Time!, $until: Time!) {
+// Not every plan may read these. The split still works without any of them.
+const OPTIONAL_FIELDS = ['clientRefererHost', 'clientAsn', 'verifiedBotCategory', 'clientCountryName'];
+const refused = new Map();
+
+const query = (missing) => {
+  const ask = (...fields) => fields.filter((field) => !missing.has(field)).join(' ');
+  return `query RiftnTrafficSources($zoneTag: String!, $date: Date!, $since: Time!, $until: Time!) {
   viewer {
     zones(filter: { zoneTag: $zoneTag }) {
       total: httpRequests1dGroups(limit: 1, filter: { date: $date }) { sum { pageViews } }
@@ -108,7 +114,7 @@ const query = (withNetwork) => `query RiftnTrafficSources($zoneTag: String!, $da
         orderBy: [count_DESC]
       ) {
         count
-        dimensions { userAgent verifiedBotCategory clientCountryName ${withNetwork ? 'clientAsn' : ''} }
+        dimensions { ${ask('userAgent', 'verifiedBotCategory', 'clientCountryName', 'clientAsn')} }
       }
       guides: httpRequestsAdaptiveGroups(
         limit: 2000
@@ -116,19 +122,20 @@ const query = (withNetwork) => `query RiftnTrafficSources($zoneTag: String!, $da
         orderBy: [count_DESC]
       ) {
         count
-        dimensions { userAgent verifiedBotCategory ${withNetwork ? 'clientAsn' : ''} }
+        dimensions { ${ask('userAgent', 'verifiedBotCategory', 'clientAsn')} }
       }
-      arrivals: httpRequestsAdaptiveGroups(
+      ${missing.has('clientRefererHost') ? '' : `arrivals: httpRequestsAdaptiveGroups(
         limit: 1000
         filter: { ${PAGES}, clientRefererHost_neq: "" }
         orderBy: [count_DESC]
       ) {
         count
         dimensions { clientRefererHost }
-      }
+      }`}
     }
   }
 }`;
+};
 
 /** A day the dataset can still answer for, or null. */
 export function trafficDay(value, now = Date.now()) {
@@ -151,10 +158,12 @@ export function summariseTraffic(date, zones) {
   let pageViews = 0;
   let counted = 0;
   let networksChecked = true;
+  let arrivalsChecked = true;
   let complete = true;
   for (const zone of zones) {
     pageViews += zone.total?.[0]?.sum?.pageViews || 0;
     if (!zone.withNetwork) networksChecked = false;
+    if (!zone.withReferrers) arrivalsChecked = false;
     if (zone.rows.length >= ROW_LIMIT) complete = false;
     for (const row of zone.rows) {
       const source = trafficSource(row.dimensions);
@@ -175,6 +184,7 @@ export function summariseTraffic(date, zones) {
     pageViews,
     counted,
     networksChecked,
+    arrivalsChecked,
     complete,
     sources: sorted(sources).map(([key, views]) => {
       const [group, name] = key.split('|');
@@ -190,18 +200,24 @@ export function summariseTraffic(date, zones) {
 export async function readTrafficSources(day, zoneTags, run) {
   const zones = await Promise.all(zoneTags.map(async (zoneTag) => {
     const variables = { zoneTag, date: day.date, since: day.since, until: day.until };
-    const read = async (withNetwork) => {
-      const { body } = await run(query(withNetwork), variables);
-      const zone = body?.data?.viewer?.zones?.[0];
-      if (!zone) throw new Error('zone not readable');
-      return { total: zone.total || [], rows: zone.rows || [], guides: zone.guides || [], arrivals: zone.arrivals || [], withNetwork };
-    };
-    // Not every plan may group by network. The split still works without it.
-    try {
-      return await read(true);
-    } catch (err) {
-      if (!/asn|field|argument|access/i.test(String(err?.message))) throw err;
-      return read(false);
+    // Kept between reads, so a field is only ever refused once.
+    const missing = refused.get(zoneTag) || new Set();
+    refused.set(zoneTag, missing);
+    for (;;) {
+      try {
+        const { body } = await run(query(missing), variables);
+        const zone = body?.data?.viewer?.zones?.[0];
+        if (!zone) throw new Error('zone not readable');
+        return {
+          total: zone.total || [], rows: zone.rows || [], guides: zone.guides || [], arrivals: zone.arrivals || [],
+          withNetwork: !missing.has('clientAsn'), withReferrers: !missing.has('clientRefererHost'),
+        };
+      } catch (err) {
+        const message = String(err?.message).toLowerCase();
+        const field = OPTIONAL_FIELDS.find((name) => !missing.has(name) && message.includes(name.toLowerCase()));
+        if (!field) throw err;
+        missing.add(field);
+      }
     }
   }));
   return summariseTraffic(day.date, zones);
