@@ -79,7 +79,7 @@ export function enter(host: HTMLElement, {proximity,inspect,...report}: Report) 
   composer.addPass(bloom);
   composer.addPass(new OutputPass());
   const edges=new ShaderPass(crisp);composer.addPass(edges);
-  let citySeen=false, drawn=0;
+  let citySeen=false, drawn=0, turn=0;
   const sky=new T.TextureLoader().load(skyline,({image})=>{mirror(image);citySeen=true;},undefined,()=>{citySeen=true;});
   sky.colorSpace=T.SRGBColorSpace;
   // What polished metal mirrors: the city outside, and the white strips inside.
@@ -402,8 +402,13 @@ export function enter(host: HTMLElement, {proximity,inspect,...report}: Report) 
     others.step(dt,camera);party.step(dt,canvas.width,canvas.height);
     if(messy && party.time>LENGTH+1.2){messy=false;tidy.begin();}
     tidy.step(dt);banner.step(dt,clock,camera,near);alert.step(dt,clock,near,still);
-    // Phones refresh shadows every other picture.
-    odd=!odd;renderer.shadowMap.autoUpdate=!compact||odd;
+    // One lamp redraws its shadows in each picture: the nearest every other time, the rest in turn. All of them at once cost more than the room itself.
+    odd=!odd;
+    if(drawn>3){
+      const [first,...rest]=lamps.map(({lamp})=>lamp).sort((a,b)=>a.position.distanceToSquared(p)-b.position.distanceToSquared(p));
+      for(const {shadow} of [first,...rest])shadow.autoUpdate=false;
+      if(odd)first.shadow.needsUpdate=true;else if(rest.length)rest[turn=(turn+1)%rest.length].shadow.needsUpdate=true;
+    }
     wall.render(renderer,camera);
     gloss.next();composer.render(dt);
     renderer.autoClear=false;renderer.render(others.signs,camera);renderer.autoClear=true;

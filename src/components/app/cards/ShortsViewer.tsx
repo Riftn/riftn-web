@@ -130,6 +130,7 @@ import { useKidsModeLock } from '@/hooks/use-kids-mode';
 import { asViewerSlide, isVideoSlide, matureSlideForReveal } from '@/lib/short-video';
 import { useOpenedShorts } from '@/hooks/use-opened-shorts';
 import { VideoSlide } from './VideoSlide';
+import { useShortsWhole } from '@/lib/shorts-whole-pref';
 import { tagVideoTime } from '@/lib/video-time-tag';
 import { RailBars } from './PhotoBars';
 import { postTileMenuProps } from '@/lib/post-menu';
@@ -544,6 +545,7 @@ export function ShortsViewer({ dedicatedShorts, onBrowse, scrollerHeader, onFeed
   const pageFrom = useRef({ index: currentIndex, from: currentIndex });
   if (pageFrom.current.index !== currentIndex) pageFrom.current = { index: currentIndex, from: pageFrom.current.index };
   const aspect = slideRatio && selected?.id === slideRatio.id ? slideRatio.ratio : selected?.storedAspect;
+  const [showWhole] = useShortsWhole();
   const immersiveReel = !scrollerHeader && isReel(theme, !!dedicatedShorts || !!selected?.isShort, aspect);
   const cssPlayerHeight = immersiveReel || (theme === 'immersive' && !scrollerHeader);
   const prefMuted = useMediaMuted();
@@ -2831,8 +2833,9 @@ export function ShortsViewer({ dedicatedShorts, onBrowse, scrollerHeader, onFeed
                       } : undefined}
                       showPlayIndicator={isActive ? showPlayIndicator : null}
                       // Phones fill the screen with upright clips; only wide ones
-                      // keep their stage. Desktop shows the whole frame.
-                      letterbox={!phoneStage}
+                      // keep their stage. Desktop shows the whole frame, and so
+                      // does a phone when Settings asks for it.
+                      letterbox={!phoneStage || showWhole}
                       phoneStage={phoneStage}
                       watchLayout={watchLayout && !short.isShort}
                       stageInsetTop={0}
