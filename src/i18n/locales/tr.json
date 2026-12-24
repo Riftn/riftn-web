@@ -1877,6 +1877,24 @@
     "statusOwed": "Borç",
     "portfolioHint": "Sana ödenen her gönderi kazancı payı"
   },
+  "supporters": {
+    "tab": "Destekçiler",
+    "top": "Zirve",
+    "topTipper": "En çok bahşiş veren, son 30 gün",
+    "tally": "Bahşiş: {{n}} · {{amount}} token",
+    "tips": "Bahşiş: {{n}}",
+    "latest": "Son bahşişler",
+    "seeAll": "Tümünü gör",
+    "onPost": "\"{{post}}\" gönderisinde · {{when}}",
+    "topSupporter": "En büyük destekçi",
+    "nameless": "Adının görünmesini istemiyor",
+    "tip": "Bahşiş",
+    "people": "Kişi: {{n}}",
+    "hint": "Fotoğraf ne kadar büyükse bahşiş o kadar çok. Görmek için birine dokun.",
+    "empty": "Bu sürede kimse bahşiş vermedi. Sana bahşiş verenler burada görünür.",
+    "loadFailed": "Destekçilerin yüklenemedi",
+    "onlyYou": "Bu sayfayı yalnızca sen görebilirsin."
+  },
   "earningsInsights": {
     "tab": "İçgörüler",
     "works": "Sende işe yarayanlar",
@@ -2444,6 +2462,8 @@
     "autoChaptersDesc": "Konuşma içeren videolarda oynatıcının altında bölümler çıkar. Açıklamaya yazdığın süreler her zaman görünür.",
     "showDislikes": "Beğenmediklerimi herkese göster",
     "showDislikesDesc": "Herkes profilindeki Beğenilmeyenler sekmesini açabilir. Bu kapalıyken yalnızca sen görebilirsin.",
+    "showTipName": "Bahşiş verdiğimde adımı göster",
+    "showTipNameDesc": "Bahşiş verdiğin kişiler kimden geldiğini görür. Kapatırsan kazançlarında, bildirimde ve bakiye geçmişlerinde \"Birisi\" yazar. Mesajla veya canlı yayında verdiğin bahşişte adın yine görünür.",
     "showLikes": "Beğenilerimi herkese göster",
     "showLikesDesc": "Bir gönderiyi beğendiğinde veya tepki verdiğinde adın görünür ve herkes profilindeki Beğeniler sekmesini açabilir. Varsayılan olarak kapalı, yani neyi beğendiğini yalnızca sen görürsün.",
     "showReplies": "Yanıtlarımı profilimde göster",

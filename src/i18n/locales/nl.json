@@ -1877,6 +1877,24 @@
     "statusOwed": "Openstaand",
     "portfolioHint": "Elk aandeel in postverdiensten dat jij kreeg"
   },
+  "supporters": {
+    "tab": "Supporters",
+    "top": "Top",
+    "topTipper": "Je grootste tipgever, laatste 30 dagen",
+    "tally": "Fooien: {{n}} · {{amount}} tokens",
+    "tips": "Fooien: {{n}}",
+    "latest": "Laatste fooien",
+    "seeAll": "Alles bekijken",
+    "onPost": "Bij \"{{post}}\" · {{when}}",
+    "topSupporter": "Grootste supporter",
+    "nameless": "Wil liever niet genoemd worden",
+    "tip": "Fooi",
+    "people": "Mensen: {{n}}",
+    "hint": "Een grotere foto betekent meer fooi. Tik er een aan om die te zien.",
+    "empty": "Niemand gaf fooi in deze periode. Wie je fooi geeft, zie je hier.",
+    "loadFailed": "Je supporters laden lukt niet",
+    "onlyYou": "Alleen jij ziet deze pagina."
+  },
   "earningsInsights": {
     "tab": "Inzichten",
     "works": "Wat voor jou werkt",
@@ -2444,6 +2462,8 @@
     "autoChaptersDesc": "Video's met spraak krijgen hoofdstukken onder de speler. Tijden die je in het bijschrift zet, blijven altijd zichtbaar.",
     "showDislikes": "Mijn dislikes aan iedereen tonen",
     "showDislikesDesc": "Iedereen kan het tabblad Dislikes op je profiel openen. Staat dit uit, dan zie alleen jij het.",
+    "showTipName": "Mijn naam tonen als ik fooi geef",
+    "showTipNameDesc": "Mensen die je fooi geeft, zien van wie die komt. Zet je dit uit, dan zien ze \"Iemand\" bij hun verdiensten, in de melding en in hun saldogeschiedenis. Een fooi met een bericht of tijdens een live toont nog steeds je naam.",
     "showLikes": "Mijn likes aan iedereen tonen",
     "showLikesDesc": "Je naam is te zien als je een post leuk vindt of erop reageert met een emoji, en iedereen kan het tabblad Likes op je profiel openen. Standaard uit, dus alleen jij ziet wat je leuk vond.",
     "showReplies": "Mijn reacties op mijn profiel tonen",
