@@ -18,7 +18,7 @@ function FestiveInviteCard({ toastId, onFlip }: { toastId: string | number; onFl
   return (
     <div data-festive-invite className="flex w-full flex-col gap-3 p-4 text-start text-white">
       <div className="flex items-start justify-between gap-3">
-        <span className={TITLE_CLASSES}>{t('winterDefault.invite', { defaultValue: "It's Christmas! Get festive?" })}</span>
+        <span className={TITLE_CLASSES}>{t('winterDefault.title', { defaultValue: 'Riftn has a new look for Christmas' })}</span>
         <button
           type="button"
           aria-label={t('common.close', { defaultValue: 'Close' })}

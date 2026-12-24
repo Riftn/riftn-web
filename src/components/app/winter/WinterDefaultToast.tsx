@@ -35,9 +35,9 @@ export function WinterDefaultToast() {
         void import('./FestiveInviteToast').then((m) => m.showFestiveInviteToast(themeChoice, setTheme)).catch(() => undefined);
         return;
       }
-      toast(t('winterDefault.title', { defaultValue: 'Winter Drops is on' }), {
+      toast(t('winterDefault.title', { defaultValue: 'Riftn has a new look for Christmas' }), {
         id: 'winter-default',
-        description: t('winterDefault.body', { defaultValue: 'Riftn has a new look for winter. Change it any time in Settings.' }),
+        description: t('winterDefault.body', { defaultValue: 'Winter Drops is on. Change it any time in Settings.' }),
         duration: STAY_MS,
         action: { label: t('winterDefault.turnOff', { defaultValue: 'Turn off' }), onClick: () => setTheme('system') },
       });
