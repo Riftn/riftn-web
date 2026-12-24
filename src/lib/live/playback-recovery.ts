@@ -46,6 +46,12 @@ export function liveIncidents(report: Report) {
   };
 }
 
+// A streamer whose connection drops is usually back within seconds. Keep
+// asking every two seconds for the first half minute, so viewers return as
+// soon as the stream does, and only then slow down.
+export const retryDelay = (failures: number) =>
+  failures < 14 ? Math.min(500 * 2 ** failures, 2000) : 8000;
+
 // The player can signal a fatal error, a stall and an ended event in the
 // same turn. Keep one retry and discard it if the picture starts moving.
 export function liveRetry(allowed: () => boolean) {
@@ -65,7 +71,7 @@ export function liveRetry(allowed: () => boolean) {
   return {
     get pending() { return !!pending; },
     get failures() { return failures; },
-    schedule(retry: () => void, delay = Math.min(500 * 2 ** Math.min(failures, 4), 8000)) {
+    schedule(retry: () => void, delay = retryDelay(failures)) {
       if (pending) return;
       failures++;
       pending = retry;
