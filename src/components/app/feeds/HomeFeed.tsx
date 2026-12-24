@@ -133,6 +133,7 @@ import { holdPostLanding, isPostLandingWaiting, onPostLandingBegin, releasePostL
 import { usePersistedFeedFilter, usePersistedContentFilters, clearPersistedFeedFilters } from '@/hooks/use-persisted-feed-filter';
 import { getMediaUrl, getNFTInfo, getCategories } from '@/lib/api/dehub';
 import { useBoostQueue } from '@/hooks/use-superpowers';
+import { useBoostHold } from '@/hooks/use-boost-hold';
 import type { DeHubCategory } from '@/lib/api/dehub';
 import { getCuratedCarouselStations, type RadioStation } from '@/lib/api/radio-browser';
 import { buildAvatarUrl, buildImageUrl, buildVideoUrl, buildHlsUrl, buildFeedImageUrls } from '@/lib/media-url';
@@ -1523,7 +1524,7 @@ function StandardHomeFeed({ active = true, shuffleKey, isRefreshing, showFilters
   // Boosts queue in the order they were booked: the oldest holds the top
   // slot, each later one sits three posts below the one before, and when the
   // oldest ends everything moves up. A newer boost never pushes an older one out.
-  const { data: boostQueue = [] } = useBoostQueue(isDefaultHomeView);
+  const { data: boostQueue = [], isLoading: isBoostQueueLoading } = useBoostQueue(isDefaultHomeView);
   const liveBoosts = useMemo(() => (isDefaultHomeView ? boostQueue : []), [isDefaultHomeView, boostQueue]);
   const boostSlot = liveBoosts[0];
 
@@ -1571,9 +1572,11 @@ function StandardHomeFeed({ active = true, shuffleKey, isRefreshing, showFilters
   );
   const boostedIds = useMemo(() => {
     const ids = new Set(queuedBoostIds);
-    if (isBoosted && boostedPostId) ids.add(boostedPostId);
+    // Only once its own card can be drawn: a boost whose post failed to load
+    // must not also take that post out of the feed.
+    if (isBoosted && boostedPostId && pinnedItem) ids.add(boostedPostId);
     return ids;
-  }, [queuedBoostIds, isBoosted, boostedPostId]);
+  }, [queuedBoostIds, isBoosted, boostedPostId, pinnedItem]);
 
   // ============================================================================
   // INTERLEAVED ITEMS (from three separate feeds)
@@ -2116,7 +2119,8 @@ function StandardHomeFeed({ active = true, shuffleKey, isRefreshing, showFilters
           eager={eager} estimatedHeight={LIST_CARD_ESTIMATE}
           vanishOnDislike={(item.data as any)?.id}
         >
-          <Suspense fallback={<div className="aspect-video w-full" />}>
+          {/* The room under the picture is the card's title and meta lines. */}
+          <Suspense fallback={<div className="w-full pb-[89px]"><div className="aspect-video w-full" /></div>}>
             <FeedListCard entry={item as FeedListItem} eager={eager} />
           </Suspense>
         </WindowedFeedItem>
@@ -2324,6 +2328,9 @@ function StandardHomeFeed({ active = true, shuffleKey, isRefreshing, showFilters
     : (singleFeed.data?.pages?.length);
   const hasCachedData = hasQueryData && items.length > 0;
   const isLoadingState = !hasQueryData && (isLoading || (pinnedPostId && isPinnedLoading));
+  // The first posts wait a moment for the boosted one, so it is there with them
+  // instead of dropping in on top and pushing the feed down.
+  const holdForBoost = useBoostHold(!!hasQueryData, !pinnedPostId && (isBoostQueueLoading || (isBoosted && isPinnedLoading)));
   /** A filter switch owns the column: cold boot still gets card skeletons. */
   const showFilterLoader = filterTransition.active && !isLoadingState;
 
@@ -2497,7 +2504,7 @@ function StandardHomeFeed({ active = true, shuffleKey, isRefreshing, showFilters
             <ModerateFeed />
           </div>
         </Suspense>
-      ) : (showFilterLoader || isLoadingState || isAutoRetrying) ? (
+      ) : (showFilterLoader || isLoadingState || isAutoRetrying || holdForBoost) ? (
         <FeedCardSkeletonList count={6} columns={colCount} />
       ) : (
         <>

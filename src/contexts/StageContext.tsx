@@ -411,6 +411,20 @@ function subscribeScheduledSpaces(cb: () => void) {
   return () => scheduledSpacesSubscribers.delete(cb);
 }
 
+/** The first read of both lists has finished, whether or not it worked. */
+let spacesAsked = false;
+
+function markSpacesAsked() {
+  if (spacesAsked) return;
+  spacesAsked = true;
+  liveSpacesSubscribers.forEach(cb => cb());
+}
+
+/** True until the live and upcoming lists have been read once. */
+export function useSpacesLoading(): boolean {
+  return useSyncExternalStore(subscribeLiveSpaces, () => !spacesAsked);
+}
+
 /** Upcoming (scheduled) stages, soonest first. */
 export function useScheduledSpaces(): AudioSpace[] {
   return useSyncExternalStore(subscribeScheduledSpaces, () => scheduledSpacesStore);
@@ -3368,8 +3382,7 @@ export function StageProvider({ children }: { children: ReactNode }) {
     // React commit. A provider removed before this task needs no connection.
     let stopWatching: (() => void) | undefined;
     const start = setTimeout(() => {
-      void refreshSpaces();
-      void refreshScheduledSpaces();
+      void Promise.all([refreshSpaces(), refreshScheduledSpaces()]).then(markSpacesAsked);
       stopWatching = watchStages(onSpaceChange, onJoin);
     }, 0);
     return () => {

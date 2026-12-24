@@ -279,8 +279,11 @@ html:is([data-theme='light'], [data-system-tone='light']) [data-story-tile] {
   border-radius: 2px;
   background: linear-gradient(90deg, var(--st-key) var(--st-upload-progress), rgb(127 127 135 / 0.3) var(--st-upload-progress));
 }
-/* Loading pill: a face and two bars. */
-[data-story-tile][data-st-loading] { flex: 0 0 150px; }
+/* The row's first pictures are on their way: every tile is still an empty seat,
+   in its final place, so they all appear at once. */
+html [data-story-shelf][data-faces-loading] [data-story-tile][data-activity] [data-st-avatar] { border-color: transparent; object-position: -200px 0; mask: none; }
+[data-story-shelf][data-faces-loading] [data-story-tile][data-activity] :is([data-st-face-tag], [data-st-text]) { visibility: hidden; }
+/* Loading pill: a face and two bars, as wide as the real one. */
 [data-story-tile][data-st-loading] [data-st-avatar] { border-color: transparent; }
 [data-story-tile][data-st-loading] [data-st-text] { gap: 6px; }
 [data-story-tile][data-st-loading] [data-st-text] > span { display: block; height: 8px; border-radius: 4px; background: rgb(127 127 135 / 0.2); width: 64px; }

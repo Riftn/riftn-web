@@ -40,8 +40,8 @@ export function shelfJackpot(proof: Proof, total: number, winner: JackpotPerson 
   }
 }
 
-export function useShelfJackpot(enabled: boolean): ShelfJackpot | null {
-  const { data } = useQuery({
+export function useShelfJackpot(enabled: boolean): { jackpot: ShelfJackpot | null; loading: boolean } {
+  const { data, isLoading } = useQuery({
     queryKey: ['shelf-jackpot'],
     enabled: enabled && Date.now() < LAST_ASK,
     retry: false,
@@ -60,5 +60,5 @@ export function useShelfJackpot(enabled: boolean): ShelfJackpot | null {
       return Date.parse(proof.drawAt) - Date.now() < 3 * 60_000 ? 10_000 : 60_000;
     },
   });
-  return enabled && data ? shelfJackpot(data.proof, data.total, data.winner, Date.now()) : null;
+  return { jackpot: enabled && data ? shelfJackpot(data.proof, data.total, data.winner, Date.now()) : null, loading: isLoading };
 }

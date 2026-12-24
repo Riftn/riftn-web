@@ -7,7 +7,7 @@ import { isHomeFeedRoute } from '@/lib/home-routes';
 
 export const STORY_SHELF_KEY = 'story-shelf';
 
-type ShelfData = Awaited<ReturnType<typeof getStoryShelf>> & { askedHosts?: string };
+export type StoryShelfData = Awaited<ReturnType<typeof getStoryShelf>> & { askedHosts?: string };
 
 /**
  * The Glass Shelf for whoever is reading: refreshed every minute while Home is on screen.
@@ -26,7 +26,7 @@ export function useStoryShelf(liveHosts: string, canSeeMature: boolean, enabled 
   const hostsRef = useRef(liveHosts);
   hostsRef.current = liveHosts;
   const viewer = isAuthenticated ? walletAddress?.toLowerCase() ?? null : null;
-  const query = useQuery<ShelfData>({
+  const query = useQuery<StoryShelfData>({
     queryKey: [STORY_SHELF_KEY, viewer, canSeeMature],
     queryFn: async () => {
       const askedHosts = hostsRef.current;
