@@ -8,8 +8,8 @@ import { markActivityViewed } from '@/lib/activity-viewed';
 import { setActivityBarHidden, setActivityItemsHidden, setActivityView } from '@/lib/activity-shelf-preferences';
 
 vi.mock('./useExtraActivity', () => ({ useExtraActivity: () => ({ rows: prefs.rows, jackpot: prefs.jackpot, openJackpot: vi.fn(), tv: prefs.tv, openTv: vi.fn(), loading: false }) }));
-vi.mock('@/hooks/use-game-lobbies', () => ({ useGameLobbies: () => [] }));
-const prefs = vi.hoisted(() => ({ storiesEnabled: true, hiddenBadge: false, extra: 0, rows: [] as unknown[], jackpot: null as unknown, tv: null as unknown, ownStory: false, onAir: false }));
+vi.mock('@/hooks/use-game-lobbies', () => ({ useGameLobbies: () => [], useGameLobbiesLoading: () => false }));
+const prefs = vi.hoisted(() => ({ storiesEnabled: true, fetching: false, hiddenBadge: false, extra: 0, rows: [] as unknown[], jackpot: null as unknown, tv: null as unknown, ownStory: false, onAir: false }));
 const actions = vi.hoisted(() => ({ openLive: vi.fn(), mute: vi.fn(), block: vi.fn() }));
 vi.mock('@/hooks/use-mute-author', () => ({ useMuteAuthor: () => ({ muteAuthor: actions.mute }) }));
 vi.mock('@/hooks/use-block-author', () => ({ useBlockAuthor: () => ({ blockAuthor: actions.block }) }));
@@ -32,7 +32,7 @@ vi.mock('@/components/app/feeds/LiveNowBar', () => ({
   faceUrlOf: () => null,
 }));
 vi.mock('@/hooks/use-story-shelf', () => ({
-  useStoryShelf: () => ({ data: { askedHosts: 'host', liveHosts: ['host', 'minter', 'late', 'soon', 'owner'], shelf: [...(prefs.ownStory ? [{
+  useStoryShelf: (hosts: string) => ({ isFetching: prefs.fetching, data: { askedHosts: hosts, liveHosts: ['host', 'minter', 'late', 'soon', 'owner'], shelf: [...(prefs.ownStory ? [{
     own: true, author: { address: 'owner', username: 'owner' }, latestAt: new Date().toISOString(),
     items: [{ id: 'mine', status: 'ready', type: 'photo', mediaUrl: '/mine.jpg' }],
   }] : []), {
@@ -246,6 +246,26 @@ it('hides the word tags from the menu while the row is faces only, and keeps the
     expect(screen.queryByRole('menuitem', { name: 'Hide tags' })).toBeNull();
   } finally {
     act(() => setActivityView('auto'));
+  }
+});
+
+it('draws the row once, when every list is in, then keeps it up while they refresh', () => {
+  localStorage.removeItem('riftn.activityRow');
+  prefs.fetching = true;
+  try {
+    const view = render(<StoryShelf />);
+    const tiles = () => view.container.querySelectorAll('[data-activity]').length;
+    expect(view.container.querySelectorAll('[data-st-loading]').length).toBeGreaterThan(0);
+    expect(tiles()).toBe(0);
+    prefs.fetching = false;
+    view.rerender(<StoryShelf />);
+    expect(view.container.querySelectorAll('[data-st-loading]')).toHaveLength(0);
+    expect(tiles()).toBe(2);
+    prefs.fetching = true;
+    view.rerender(<StoryShelf />);
+    expect(tiles()).toBe(2);
+  } finally {
+    prefs.fetching = false;
   }
 });
 

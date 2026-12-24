@@ -4,7 +4,7 @@ import { JACKPOT_PATH, useShelfJackpot, type ShelfJackpot } from "@/lib/jackpot-
 import { tvPath, useShelfTv, type ShelfTv } from "@/lib/shelf-tv";
 import { rankActivity, RIFTN_ACCOUNT, type Extra } from "./activity";
 import { useNavigate } from "react-router-dom";
-import { useScheduledSpaces } from "@/contexts/StageContext";
+import { useScheduledSpaces, useSpacesLoading } from "@/contexts/StageContext";
 import { useHomePostFilter } from "@/hooks/use-home-post-filter";
 import { useKidsModeLock } from "@/hooks/use-kids-mode";
 import { mapApiLiveStreamToLocal, useDeHubLive } from "@/hooks/use-dehub-feed";
@@ -29,31 +29,33 @@ interface Stream {
   endedAt?: string;
 }
 
-/** True once the browser has a quiet moment after the first paint. */
-function useQuietMoment() {
-  const [quiet, setQuiet] = useState(false);
+/** True once the browser has a quiet moment after the first paint, or at once when in a hurry. */
+function useQuietMoment(hurry: boolean) {
+  const [quiet, setQuiet] = useState(hurry);
   useEffect(() => {
+    if (hurry) return setQuiet(true);
     if (typeof window.requestIdleCallback === "function") {
       const id = window.requestIdleCallback(() => setQuiet(true), { timeout: 1500 });
       return () => window.cancelIdleCallback(id);
     }
     const id = window.setTimeout(() => setQuiet(true), 200);
     return () => window.clearTimeout(id);
-  }, []);
+  }, [hurry]);
   return quiet;
 }
 
-export function useExtraActivity(viewer: string, enabled: boolean): { rows: Extra[]; jackpot: ShelfJackpot | null; openJackpot: () => void; tv: ShelfTv | null; openTv: () => void; loading: boolean } {
+export function useExtraActivity(viewer: string, enabled: boolean, hurry = false): { rows: Extra[]; jackpot: ShelfJackpot | null; openJackpot: () => void; tv: ShelfTv | null; openTv: () => void; openRow: (row: Extra) => void; loading: boolean } {
   const kids = useKidsModeLock();
   const visible = useHomePostFilter();
   const active = enabled && !kids;
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const spaces = useScheduledSpaces();
+  const spacesLoading = useSpacesLoading();
   const live = useDeHubLive({ enabled: active });
-  // Mints, news and events are extras: they start after Home itself has
-  // settled instead of adding to its busiest moment.
-  const quiet = useQuietMoment();
+  // Mints, news and events are extras: with a row from last time on screen they
+  // start after Home itself has settled. Without one the row waits for them.
+  const quiet = useQuietMoment(hurry);
   const options = { enabled: active && quiet, staleTime: 120_000, retry: false };
   const market = useQuery({
     ...options, queryKey: ["shelf-mints", viewer],
@@ -63,7 +65,7 @@ export function useExtraActivity(viewer: string, enabled: boolean): { rows: Extr
     ...options, queryKey: ["shelf-official", viewer],
     queryFn: async () => (await searchNFTs({ creator_id: RIFTN_ACCOUNT, sortMode: "new", unit: 4 })).data,
   });
-  const jackpot = useShelfJackpot(active && quiet);
+  const { jackpot, loading: jackpotLoading } = useShelfJackpot(active && quiet);
   const tv = useShelfTv(active && quiet);
   const events = useEvents(null, "upcoming", active && quiet);
   // Up to 200 lives are read here, so only new data (or a new minute, which
@@ -124,5 +126,10 @@ export function useExtraActivity(viewer: string, enabled: boolean): { rows: Extr
     return rankActivity(found, Date.now());
   // eslint-disable-next-line react-hooks/exhaustive-deps -- a new minute starts and ends things
   }, [active, minute, spaces, live.data, market.data, events.data, official.data, visible, navigate, queryClient]);
-  return { rows, jackpot, openJackpot: () => navigate(JACKPOT_PATH), tv, openTv: () => { if (tv) navigate(tvPath(tv.id)); }, loading: active && (!quiet || live.isLoading || market.isLoading || events.isLoading || official.isLoading) };
+  // For a row kept from the last visit, which has no links of its own.
+  const openRow = (row: Extra) => {
+    const same = rows.find(({ kind, id }) => kind === row.kind && id === row.id);
+    if (same) same.open(); else if (row.path) navigate(row.path);
+  };
+  return { rows, openRow, jackpot, openJackpot: () => navigate(JACKPOT_PATH), tv, openTv: () => { if (tv) navigate(tvPath(tv.id)); }, loading: active && (!quiet || spacesLoading || live.isLoading || market.isLoading || events.isLoading || official.isLoading || jackpotLoading || !tv) };
 }

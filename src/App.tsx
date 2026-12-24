@@ -642,6 +642,7 @@ if (typeof window !== "undefined") {
       sortOrder: "desc",
       status: "all",
     }).catch(() => {});
+    import("@/lib/boost-warmup").then(({ warmBoost }) => warmBoost(queryClient)).catch(() => {});
   }
 }
 

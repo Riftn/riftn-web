@@ -8,6 +8,7 @@ import { cn } from '@/lib/utils';
 import { DeHubPageLoader } from '@/components/app/DeHubLoader';
 import { FeedCardSkeletonList } from '@/components/app/cards/FeedCardSkeleton';
 import { FEED_TABS } from '@/constants/app.constants';
+import { expectedRowLook } from '@/lib/activity-first-paint';
 import { expectedShelfSeat, isShelfPath } from '@/lib/story-shelf-seat';
 import { ScrollerSkeleton, scrollerHomeLoading } from './feeds/ScrollerSkeleton';
 import { useShortsEnabled } from '@/contexts/ShortsEnabledContext';
@@ -106,13 +107,13 @@ export function ShelfSeatSkeleton() {
   if (seat === 'none') return null;
   const ask = <div data-shelf-seat="ask" aria-hidden="true" className="home-skeleton-block h-12 mt-[2px] mb-3 rounded-xl" />;
   if (seat === 'ask') return ask;
+  const { faces, count, create } = expectedRowLook(window.matchMedia?.('(min-width: 1024px)').matches ?? false);
   return (
     <>
       {seat === 'both' && ask}
-      <div data-shelf-seat="row" aria-hidden="true" className="flex gap-2 overflow-hidden py-[2px] mb-[10px]">
-        <div className="home-skeleton-block flex-none w-[52px] h-[52px] rounded-[17px]" />
-        {[0, 1, 2, 3].map(index => (
-          <div key={index} className="home-skeleton-block flex-none w-[72px] h-[76px] rounded-[17px]" />
+      <div data-shelf-seat="row" aria-hidden="true" className={cn('flex gap-[6px] md:gap-2 overflow-hidden pb-[2px] mb-3', faces ? 'pt-[6px] lg:mb-[14px]' : 'pt-[2px]')}>
+        {Array.from({ length: create ? count + 1 : count }, (_, index) => (
+          <div key={index} className={cn('home-skeleton-block flex-none h-[52px] rounded-full', faces || (create && index === 0) ? 'w-[52px]' : 'w-[176px]')} />
         ))}
       </div>
     </>

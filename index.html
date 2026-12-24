@@ -342,6 +342,10 @@
           var shelfSeat = localStorage.getItem('dehub.shelfShown');
           if (!/^\/(app)?\/?$/.test(location.pathname) || shelfSeat === '0') d.dataset.bootShelf = 'off';
           else if (shelfSeat === 'ask' || shelfSeat === 'both') d.dataset.bootShelf = shelfSeat;
+          // Round faces or full pills (src/lib/activity-first-paint.ts).
+          var rowLook = localStorage.getItem('riftn.activityLook');
+          if (rowLook ? rowLook.indexOf('pills') === 0 : window.matchMedia('(min-width: 1024px)').matches) d.dataset.bootLook = 'pills';
+          if (rowLook && /:1$/.test(rowLook)) d.dataset.bootCreate = '';
 
           // Use the CSS breakpoint without forcing layout after the theme writes.
           if (location.pathname === '/' && window.matchMedia('(min-width: 768px)').matches) {
@@ -1020,9 +1024,12 @@
       .bskel-tabs span { width: 16px; height: 16px; }
       html[data-shorts-enabled="false"] .bskel-shorts { display: none; }
       .bskel-island { display: none; }
-      .bskel-shelf { display: none; gap: 8px; overflow: hidden; padding: 2px 0; margin: 0 0 10px; }
-      .bskel-shelf > div { flex: none; width: 72px; height: 76px; border-radius: 17px; }
-      .bskel-shelf > div:first-child { width: 52px; height: 52px; }
+      .bskel-shelf { display: none; gap: 6px; overflow: hidden; padding: 6px 0 2px; margin: 0 0 12px; column-span: all; }
+      .bskel-shelf > div { flex: none; width: 52px; height: 52px; border-radius: 50%; }
+      html[data-boot-look="pills"] .bskel-shelf { padding-top: 2px; }
+      html[data-boot-look="pills"] .bskel-shelf > div { width: 176px; border-radius: 26px; }
+      html[data-boot-create] .bskel-shelf > div:first-child { width: 52px; border-radius: 50%; }
+      html:not([data-boot-shelf="off"]):not([data-boot-chat]) .bskel-shelf { display: flex; }
       html[data-boot-shelf="ask"] .bskel-shelf { padding: 0; margin: 2px 0 12px; }
       html[data-boot-shelf="ask"] .bskel-shelf > div:first-child { flex: 1 1 auto; width: auto; height: 48px; border-radius: 12px; }
       html[data-boot-shelf="ask"] .bskel-shelf > div + div { display: none; }
@@ -1066,13 +1073,14 @@
         html[data-feed-loading] :is(.bskel-wash, .home-skeleton-block) { animation: none; }
       }
       @media (max-width: 1023px) {
-        html:not([data-boot-shelf="off"]):not([data-boot-chat]) .bskel-shelf { display: flex; }
         html[data-boot-shelf="both"] .bskel-feed::before {
           content: ""; display: block; height: 48px; margin: 2px 0 12px;
           border-radius: 12px; background: var(--bskel, rgba(255,255,255,.06));
         }
         html[data-theme="immersive"] .bskel-main { padding-top: 0; }
         html[data-theme="immersive"] .bskel-tabs { display: none; }
+        /* The row sits under the floating top buttons, as the real one does. */
+        html[data-theme="immersive"]:not([data-boot-shelf="off"]) .bskel-shelf { margin: calc(env(safe-area-inset-top, 0px) + 101px) 0 8px; }
         html[data-theme="immersive"] .bskel-island { position: fixed; top: calc(env(safe-area-inset-top, 0px) + 6px); left: 50%; transform: translateX(-50%); width: 148px; height: 44px; display: flex; align-items: center; justify-content: space-between; padding: 0 10px; border: 1px solid rgba(255,255,255,.12); border-radius: 16px; background: rgba(16,16,18,.9); z-index: 120; }
       }
       @media (max-width: 639px) {
@@ -1083,6 +1091,7 @@
         html[data-theme="immersive"] .bskel-feed-card :is(.bskel-header,.bskel-caption,.bskel-actions) { margin-left: 16px; margin-right: 16px; }
         html[data-theme="immersive"] .bskel-media { border-radius: 0; }
       }
+      @media (min-width: 768px) { .bskel-shelf { gap: 8px; } }
       @media (min-width: 640px) {
         .bskel-tabs { margin: 4px 12px 13px; }
         .bskel-card, .bskel-post { margin: 0 12px 12px; }
@@ -1101,6 +1110,7 @@
         .bskel-main { padding-top: 0; }
         .bskel-tabs { margin-top: 8px; }
         .bskel-card { height: 360px; }
+        html:not([data-boot-look="pills"]) .bskel-shelf { margin-bottom: 14px; }
         html[data-sidebar-collapsed="true"] .bskel { max-width: none; }
         html[data-sidebar-collapsed="true"] .bskel-rail { width: 60px; padding: 8px; }
         html[data-sidebar-collapsed="true"] .bskel-navrow::after,
@@ -1215,10 +1225,7 @@
         html[data-theme="immersive"]:not([data-boot-post]) .bskel-tabs > div:first-child { width: 34px; }
         html[data-theme="immersive"]:not([data-boot-post]) .bskel-tabs .bskel-wash { display: none; }
         html[data-theme="immersive"] .bskel-card { display: none; }
-        html[data-theme="immersive"]:not([data-boot-shelf="off"]) .bskel-shelf { display: flex; grid-column: 1 / -1; height: 76px; gap: 8px; margin: -2px 0 -22px; }
-        html[data-theme="immersive"] .bskel-shelf > div { flex: none; width: 72px; height: 76px; border-radius: 17px; }
-        html[data-theme="immersive"] .bskel-shelf > div:first-child { width: 52px; height: 52px; }
-        html[data-theme="immersive"] .bskel-shelf > div:nth-child(n+5) { display: none; }
+        html[data-theme="immersive"]:not([data-boot-shelf="off"]) .bskel-shelf { display: flex; grid-column: 1 / -1; height: 56px; padding: 2px 0; margin: -6px 0 -16px; }
         html[data-theme="immersive"] .bskel-feed { display: grid; grid-template-columns: repeat(var(--boot-im-cols, 3), minmax(0, 1fr)); gap: 36px 16px; padding: 0; column-count: auto; }
         html[data-theme="immersive"] .bskel-feed-card { display: flex; flex-direction: column; margin: 0; padding: 0; border: 0; border-radius: 0; background: transparent; }
         html[data-theme="immersive"] .bskel-feed-card :is(.bskel-caption, .bskel-actions, .bskel-menu) { display: none; }
@@ -1335,7 +1342,7 @@
         <div class="bskel-post-loader"><div class="bskel-wash bskel-avatar"></div><div class="bskel-wash"></div></div>
         <div class="bskel-card" data-home-intro-slot></div>
         <div class="bskel-feed">
-          <div class="bskel-shelf" aria-hidden="true"><div class="bskel-wash"></div><div class="bskel-wash"></div><div class="bskel-wash"></div><div class="bskel-wash"></div><div class="bskel-wash"></div></div>
+          <div class="bskel-shelf" aria-hidden="true"><div class="bskel-wash"></div><div class="bskel-wash"></div><div class="bskel-wash"></div><div class="bskel-wash"></div><div class="bskel-wash"></div><div class="bskel-wash"></div><div class="bskel-wash"></div><div class="bskel-wash"></div><div class="bskel-wash"></div><div class="bskel-wash"></div><div class="bskel-wash"></div></div>
           <div class="bskel-feed-card" data-feed-item data-skeleton-first>
             <div class="bskel-header"><div class="bskel-wash bskel-avatar"></div><div class="bskel-identity"><div class="bskel-wash"></div><div class="bskel-wash"></div></div><div class="bskel-wash bskel-menu"></div></div>
             <div class="bskel-wash bskel-media"></div>
