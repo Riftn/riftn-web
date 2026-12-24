@@ -435,7 +435,8 @@ export default function FullWalletPage() {
         </Button>
       )}
 
-      {/* Search */}
+      {/* Search and tokens share one pane on the scene themes, so rows never sit on the bare scene. */}
+      <div data-scene-pane className="space-y-3">
       <div className="relative">
         <Search aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-500" />
         <Input
@@ -481,6 +482,7 @@ export default function FullWalletPage() {
       >
         <Plus className="w-4 h-4" />
       </button>
+      </div>
 
       {/* NFTs held on every chain, Polygon included (Requests b4faaa3c). */}
       {walletAddress ? (

@@ -1896,7 +1896,8 @@ export default function MessagesPage({ fullscreen: standalone = false, immersive
 
             {/* Error State */}
             {inboxError && (
-              <AppState
+              <div data-scene-pane="inset">
+                <AppState
                 icon="messages"
                 title={t('messages.failedToLoad')}
                 description={_copy("copy.be26771e6ef9", { defaultValue: "Your conversations are still safe. Try loading them again." })}
@@ -1907,18 +1908,21 @@ export default function MessagesPage({ fullscreen: standalone = false, immersive
                   if (membershipsFailed) void refetchMemberships();
                 } }}
               />
+              </div>
             )}
 
 
 
             {/* Empty state */}
             {!guest && !inboxLoading && !inboxError && !searchQuery.trim() && liveConversations.length === 0 && groupChats.length === 0 && (
-              <AppState
+              <div data-scene-pane="inset">
+                <AppState
                 icon="messages"
                 title={t('messages.noConversationsYet', 'No conversations yet')}
                 description={_copy("copy.31dfdb14602d", { defaultValue: "Start a conversation and it will appear here." })}
                 size="drawer"
               />
+              </div>
             )}
 
 

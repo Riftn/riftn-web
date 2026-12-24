@@ -40,6 +40,13 @@ describe('Glass coverage', () => {
     expect(css).toContain("html[data-theme='glass'] [data-kit-body]:not(:has([data-kit-section], [data-page-bento]))");
     expect(css).toContain("html[data-theme='glass'] [data-music-sections]");
     expect(source('src/components/app/feeds/MusicFeed.tsx')).toContain('data-music-sections');
+    const kit = source('src/styles/page-kit.css');
+    const others = "html:is([data-theme='cosmic'], [data-theme='hazy'], [data-theme='swarms'], [data-theme='lavalamp'], [data-theme='winter'], [data-theme='war'], [data-theme='osaka'], [data-theme='jungle'], [data-theme='island'], [data-theme='hacker'], [data-theme='horror'])";
+    expect(kit).toContain(`${others} [data-kit-body]:not(:has([data-kit-section], [data-page-bento]))`);
+    expect(kit).toContain(`${others} [data-music-sections]`);
+    expect(kit).toContain(`${others} :is([data-scene-pane], .show-body > :is(section:not(.show-hero), .store-grid, .show-line))`);
+    expect(css).toContain("html[data-theme='glass'] :is([data-scene-pane], .show-body > :is(section:not(.show-hero), .store-grid, .show-line))");
+    expect(source('src/pages/app/FullWalletPage.tsx')).toContain('data-scene-pane');
   });
   it('keeps the SuperPowers intro button at full button height', () => {
     expect(source('src/pages/app/SuperPowersPage.tsx')).toContain("cn(POWER_ACTION, 'w-fit flex-none self-start')");

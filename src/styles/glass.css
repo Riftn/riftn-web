@@ -401,3 +401,11 @@ html[data-theme='glass'] [data-music-sections] {
   html[data-theme='glass'] [data-kit-body]:not(:has([data-kit-section], [data-page-bento])) { margin-inline: 8px; width: auto; padding-inline: 8px; }
   html[data-theme='glass'] [data-music-sections] { margin-inline: 4px; }
 }
+
+/* Stores and Careers rows, the Wallet token list and the Messages empty and
+   error states are not a kit body: the same pane (sizes in page-kit.css). */
+html[data-theme='glass'] :is([data-scene-pane], .show-body > :is(section:not(.show-hero), .store-grid, .show-line)) {
+  background: linear-gradient(180deg, rgb(var(--glass-tint) / .58), rgb(var(--glass-tint) / .5));
+  border-radius: var(--glass-r-bento);
+  box-shadow: inset 0 0 0 1px rgb(225 255 255 / .12), inset 0 1px 1px rgb(255 255 255 / .28);
+}

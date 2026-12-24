@@ -36,7 +36,7 @@ export function transakConfig(env: (name: string) => string | undefined): Transa
     apiKey,
     apiSecret,
     env: env("TRANSAK_ENV") === "staging" ? "staging" : "production",
-    referrerDomain: env("TRANSAK_REFERRER_DOMAIN")?.trim() || "dehub.io",
+    referrerDomain: env("TRANSAK_REFERRER_DOMAIN")?.trim() || "riftn.com",
   };
 }
 
@@ -146,10 +146,13 @@ export function isTransakUrl(url: unknown): url is string {
   }
 }
 
-export async function createWidgetUrl(cfg: TransakConfig, accessToken: string, widgetParams: object): Promise<string> {
+export async function createWidgetUrl(cfg: TransakConfig, accessToken: string, widgetParams: object, userIp: string): Promise<string> {
   const res = await fetch(`${HOSTS[cfg.env].gateway}/api/v2/auth/session`, {
     method: "POST",
-    headers: { accept: "application/json", "content-type": "application/json", "access-token": accessToken },
+    headers: {
+      accept: "application/json", "content-type": "application/json",
+      "access-token": accessToken, "x-api-key": cfg.apiKey, "x-user-ip": userIp,
+    },
     body: JSON.stringify({ widgetParams }),
     signal: AbortSignal.timeout(15000),
   });
