@@ -85,7 +85,7 @@ export default function Office({lists,errors,close,draft,open,embedded}: Props) 
     const surface=host.current!;
     const unavailable=()=>fail(true);
     surface.addEventListener('webglcontextlost',unavailable,true);
-    try { game.current=enter(surface,{proximity:setNear,inspect,turn:i=>turnTo.current(i),wall:setSection,pick:setPicked,cheer:()=>party.current(),ready:()=>setReady(true)}); } catch { fail(true); }
+    try { game.current=enter(surface,{proximity:setNear,inspect,turn:i=>turnTo.current(i),wall:setSection,pick:setPicked,cheer:()=>party.current(),key:i=>keyed.current(i),ready:()=>setReady(true)}); } catch { fail(true); }
     return ()=>{
       surface.removeEventListener('webglcontextlost',unavailable,true);
       game.current?.dispose();game.current=null;root.close();
@@ -110,6 +110,13 @@ export default function Office({lists,errors,close,draft,open,embedded}: Props) 
   const together=useTogether({game,on:!alone,embedded,account:isAuthenticated?walletAddress??'':'',
     onTalk:turns=>heard.current.onTalk(turns),onParty:who=>heard.current.onParty(who),onCue:cue=>heard.current.onCue(cue)});
   const sound=useSound(), busyDesks=useRef<boolean[]>([]);
+  const keyed=useRef(sound.tap);keyed.current=sound.tap;
+  const {around}=sound;
+  useEffect(()=>{
+    if(arriving)return;
+    const timer=setInterval(()=>{const heard=game.current?.heard();if(heard)around(heard);},120);
+    return ()=>clearInterval(timer);
+  },[around,arriving]);
   const team=useTeam({game,sound,near:section<0 && !arriving?near:-1,desk,busy:busyDesks.current,
     known:facts(live.data?.items??[],lists.map(list=>(list??[]).filter(row=>!row.is_private && row.title).slice(0,8).map(({id,title})=>({id,title})))),
     alarm,crowd:together.people.length>0,lead:together.cue});

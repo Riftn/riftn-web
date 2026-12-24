@@ -93,6 +93,8 @@ export function visitors(scene: T.Scene) {
   const disc = new T.CircleGeometry(RADIUS, 48), ring = new T.TorusGeometry(RADIUS + 0.012, 0.011, 10, 64), flat = new T.PlaneGeometry(0.2, 0.2).translate(0, 0.1, 0);
   const raised = palm(), light = glowing();
   const signs = new T.Scene();
+  // Never seen: it readies the graphics card for the first words.
+  const first = label(8, 8); first.sprite.visible = false; signs.add(first.sprite);
   const here = new Map<string, ReturnType<typeof arrive>>();
   /** The team's own speech, one bubble each. */
   const team = new Map<number, { bubble: ReturnType<typeof label>; spot: T.Vector3; spoke: number }>(), point = new T.Vector3();

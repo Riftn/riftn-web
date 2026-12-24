@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { openedVideoMuted } from '@/lib/video-preferences';
 import { away } from './away';
+import { deskSounds, type Heard } from './desk-sounds';
 
 const CHOICE = 'riftn.hqSound';
 
@@ -66,11 +67,12 @@ export function useSound() {
   const song = useRef<{ source: AudioBufferSourceNode; level: GainNode } | null>(null);
   const voice = useRef<AudioBufferSourceNode | null>(null);
   const files = useRef(new Map<string, Promise<AudioBuffer>>()), kept = useRef(new Map<string, ArrayBuffer>());
+  const room = useRef<ReturnType<typeof deskSounds> | null>(null);
   const siren = useRef<{ level: GainNode; stop: () => void } | null>(null);
 
   const hush = useCallback(() => { voice.current?.stop(); voice.current = null; }, []);
   const quiet = useCallback(() => { siren.current?.stop(); siren.current = null; }, []);
-  const stop = useCallback(() => { song.current?.source.stop(); song.current = null; quiet(); hush(); }, [hush, quiet]);
+  const stop = useCallback(() => { song.current?.source.stop(); song.current = null; quiet(); hush(); room.current?.stop(); room.current = null; }, [hush, quiet]);
 
   useEffect(() => {
     // Browsers only allow sound after a tap or a key.
@@ -104,13 +106,16 @@ export function useSound() {
 
   const play = useCallback(async (url: string) => {
     if (song.current) return;
+    const asked = performance.now();
     const found = await ready(url);
     if (!found || song.current) return;
     const { speaker, buffer } = found;
     const source = new AudioBufferSourceNode(speaker, { buffer }), level = new GainNode(speaker, { gain: voice.current ? 0.2 : 0.5 });
     source.connect(level).connect(speaker.destination);
     source.onended = () => { if (song.current?.source === source) song.current = null; };
-    song.current = { source, level }; source.start();
+    song.current = { source, level };
+    // The party did not wait for the download, so the song joins it where it is now.
+    source.start(0, Math.min(buffer.duration, (performance.now() - asked) / 1000));
   }, [ready]);
 
   /** Fetches recordings before they are needed, for when there may be nowhere left to fetch them from. */
@@ -161,11 +166,21 @@ export function useSound() {
     });
   }, [hush, ready]);
 
+  /** The computers around you, from where you are. Call it a few times a second. */
+  const around = useCallback((heard: Heard[]) => {
+    const speaker = context.current;
+    if (!allowed.current || !speaker || speaker.state !== 'running' || away()) return;
+    room.current ??= deskSounds(speaker, speaker.destination);
+    // Without a picture there is no one walking past the desks.
+    room.current.from(heard, document.hidden ? 0 : siren.current ? 0.3 : song.current ? 0.35 : voice.current ? 0.55 : 1);
+  }, []);
+  const tap = useCallback((who: number) => room.current?.tap(who), []);
+
   const toggle = useCallback(() => {
     const next = !allowed.current;
     allowed.current = next; setOn(next);
     try { localStorage.setItem(CHOICE, next ? 'on' : 'off'); } catch { /* This visit only. */ }
     if (!next) stop();
   }, [stop]);
-  return useMemo(() => ({ on, toggle, play, say, hush, keep, wail, quiet }), [on, toggle, play, say, hush, keep, wail, quiet]);
+  return useMemo(() => ({ on, toggle, play, say, hush, keep, wail, quiet, around, tap }), [on, toggle, play, say, hush, keep, wail, quiet, around, tap]);
 }

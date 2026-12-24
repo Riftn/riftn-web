@@ -40,6 +40,12 @@ const flat = sides.map(({ sign }) => {
 });
 const hash = (n: number) => { const s = Math.sin(n * 127.1) * 43758.5453; return s - Math.floor(s); };
 
+/** The rhythm of someone's fingers: bursts of typing with short pauses to read, and how many keys each hand has struck. */
+function rhythm(time: number, seed: number) {
+  const pace = 5.2 + hash(seed) * 1.4;
+  return { flow: T.MathUtils.smoothstep(Math.sin(time * 0.9 + seed * 5) + Math.sin(time * 0.37 + seed), -0.9, -0.5), counts: [0, 1].map(i => time * pace + i * 0.5 + seed * 7) };
+}
+
 /** At the desk: planted feet, hands on the keys, and a body that can't quite sit still. */
 function work(pose: Pose, time: number, { seed, typing, groove, turn }: { seed: number; typing: boolean; groove: number; turn: number }) {
   const beat = time * 1.8 * Math.PI + seed, sway = Math.sin(beat / 2) * groove, nod = Math.cos(beat) * groove;
@@ -51,13 +57,12 @@ function work(pose: Pose, time: number, { seed, typing, groove, turn }: { seed: 
   // Eyes on the screen, with a glance at the keys now and then.
   const glance = T.MathUtils.smoothstep(Math.sin(time * 0.7 + seed * 2), 0.55, 0.9);
   set(pose, HEAD, 0.04 + glance * 0.22 + nod * 0.08, turn * 0.6 * (1 - glance), sway * 0.09);
+  const { flow: typed, counts } = rhythm(time, seed), flow = typing ? typed : 0;
   sides.forEach(({ sign, clav, upper, lower, hand, thigh, shin, foot }, i) => {
     const tap = i ? Math.max(0, nod) * 0.2 : 0;
     set(pose, clav, 0, 0, sign * 0.05 * Math.max(0, sign * sway));
     reach(pose, thigh, shin, foot, at(sign * 0.13, 0.08 + tap * 0.12, i ? 0.07 : -0.03), at(sign * 0.25, 0, 1), new T.Quaternion().setFromEuler(spin.set(tap, sign * 0.2, 0)));
-    // Bursts of typing, and short pauses to read.
-    const flow = typing ? T.MathUtils.smoothstep(Math.sin(time * 0.9 + seed * 5) + Math.sin(time * 0.37 + seed), -0.9, -0.5) : 0;
-    const pace = 5.2 + hash(seed) * 1.4, count = time * pace + i * 0.5 + seed * 7, stroke = Math.floor(count), press = Math.sin(Math.PI * Math.min(1, (count - stroke) * 1.5)) * flow;
+    const count = counts[i], stroke = Math.floor(count), press = Math.sin(Math.PI * Math.min(1, (count - stroke) * 1.5)) * flow;
     const finger = Math.floor(hash(stroke + i * 31) * 5), settle = T.MathUtils.smoothstep(count - stroke, 0, 0.6);
     const drift = (T.MathUtils.lerp(hash(stroke - 1 + i * 57), hash(stroke + i * 57), settle) - 0.5) * flow, row = (T.MathUtils.lerp(hash(stroke - 1 + i * 91), hash(stroke + i * 91), settle) - 0.5) * flow;
     reach(pose, upper, lower, hand, at(sign * 0.125 + drift * 0.07, 0.99 - press * 0.007 + (1 - flow) * 0.004, 0.255 + row * 0.045), at(sign * 0.9, -0.7, -0.35), flat[i]);
@@ -160,8 +165,14 @@ export function person({ coat, trim, shoe, glow }: Look, seed = 0) {
 
   const wanted = new Pose(), shown = new Pose(), before = new Pose();
   let doing: Move | 'work' | 'stand' | 'panic' = 'work', started = 0, fade = 1, waving = 0, looking = 0, fresh = true;
+  const struck = [0, 0];
   return {
     root,
+    /** How many keys went down since the last picture, by hands that are really on the keys. */
+    keys(time: number, typing: boolean) {
+      const { flow, counts } = rhythm(time, seed), busy = typing && doing === 'work' && fade > 0.7 && waving < 0.4 && flow > 0.5;
+      return counts.reduce((sum, count, i) => { const stroke = Math.floor(count), hit = busy && stroke > struck[i]; struck[i] = stroke; return sum + Number(hit); }, 0);
+    },
     /** `see` is what the figure looks at, in its own space. `rest` stands instead of working. `alarm` is for emergencies: faster steps, or arms in the air. */
     act({ time, dt, move, rest, alarm, typing, groove, wave, turn, see }: { time: number; dt: number; move?: Move; rest?: boolean; alarm?: boolean; typing: boolean; groove: number; wave: boolean; turn: number; see?: T.Vector3 }) {
       const now = move ?? (rest ? alarm ? 'panic' : 'stand' : 'work');
