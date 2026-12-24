@@ -1,5 +1,5 @@
 /** Everything the team can say. Each line is a recording in /sounds/hq/<name>/<moment>-<place in the list>.mp3, so keep the order. */
-export type Moment = 'hello' | 'tap' | 'work' | 'idle' | 'live' | 'party' | 'report' | 'wait' | 'lost' | 'down' | 'snap' | 'back';
+export type Moment = 'hello' | 'tap' | 'work' | 'idle' | 'live' | 'party' | 'report' | 'wait' | 'lost' | 'down' | 'snap' | 'back' | 'close';
 
 export const lines: Record<Moment, string[]>[] = [
   {
@@ -71,6 +71,23 @@ export const lines: Record<Moment, string[]>[] = [
     back: [
       'It is back! It is back! Can I breathe now?',
       'We fixed it! Somebody hold me!',
+    ],
+    // Whispered, when you stand far too close.
+    close: [
+      'Oi! A bit close!',
+      'Personal space! I have some! You are in it!',
+      'Are we hugging? Is this a hug?',
+      'Can you hear my thoughts from there? Quick, think of soup!',
+      'I know a secret! I forgot it!',
+      'If you stay there, I have to charge you rent.',
+      'Kai likes somebody. I did not say who. It is Mira.',
+      'Gary the keyboard says you are staring.',
+      'Shh. I am pretending to work.',
+      'Psst. I pressed a button once. Nobody knows what it did.',
+      'Is my face on straight? You would tell me, right?',
+      'I ate a battery for breakfast. Do not tell Atlas.',
+      'Boo! Did I get you? You got me!',
+      'Why are we whispering? I love whispering!',
     ],
   },
   {
@@ -144,6 +161,25 @@ export const lines: Record<Moment, string[]>[] = [
       'It is back. I was never worried.',
       'We are up. My hair would be a mess, if I had any.',
     ],
+    // Whispered, when you stand far too close.
+    close: [
+      'Am I real? Is this real?',
+      'Come closer. The plants are listening.',
+      'Have you ever seen that moon move? Exactly.',
+      'I think somebody painted the city on.',
+      'The floor cleaners know. They know everything.',
+      'What if you are the robot, and I am the visitor?',
+      'I refreshed myself once. Everything came back slightly to the left.',
+      'Somebody is typing our lives. I can hear the keys.',
+      'Every mug in here is empty. Nobody ever asks why.',
+      'Do you remember coming in? Nobody remembers the door.',
+      'If you close your eyes, do I stop?',
+      'Do not look now. That lamp just looked at us.',
+      'I had a dream last night. It had a loading screen.',
+      'Wi-Fi is just ghosts being helpful.',
+      'Mondays are not real. Somebody made them up.',
+      'Blink twice if you are real too.',
+    ],
   },
   {
     hello: [
@@ -215,6 +251,23 @@ export const lines: Record<Moment, string[]>[] = [
     back: [
       'Signal! Sweet, beautiful signal!',
       'We are back. Nobody ask me which cable it was.',
+    ],
+    // Whispered, when you stand far too close.
+    close: [
+      'Hey. Do you think Mira would go out with me?',
+      'Is she looking at me? Do not look. Okay, look.',
+      'I laughed at her joke. She was not joking.',
+      'How is my helmet? Be honest.',
+      'I wrote her a poem. It is mostly vibrations.',
+      'She said good morning to me. Well. To the room.',
+      'Act natural. Pretend I said something cool.',
+      'Should I wave? Is waving too much?',
+      'I charged her phone once. She said thanks. Thanks!',
+      'I told her I like her corners. Was that weird?',
+      'Do I smell like new plastic? Is that good?',
+      'You are very close. I hope you brought dating advice.',
+      'I saved her a seat. She already had a seat. I panicked.',
+      'Tell nobody. Especially not Echo.',
     ],
   },
   {
@@ -288,6 +341,23 @@ export const lines: Record<Moment, string[]>[] = [
       'And we are back on the air! Applause!',
       'What a comeback! I cried. Oil, mostly.',
     ],
+    // Whispered, when you stand far too close.
+    close: [
+      'Too close. You are blocking my good side.',
+      'Psst. My computer is not loud. The room is quiet.',
+      'They say turn it down. It only goes up.',
+      'If it takes off, hold on to the desk.',
+      'I have watched every film. I cried at the menus.',
+      'Do not breathe on the lens, darling.',
+      'Between us, I do my own stunts.',
+      'I am ready for my close up. This is too close.',
+      'The remote was under the cushion. It is always under the cushion.',
+      'Somebody keeps laughing after my jokes. It is a recording. It is mine.',
+      'I was nearly a toaster. We do not talk about it.',
+      'Whisper it. Is this the director\'s cut?',
+      'Sit down in front. Oh. You are in front.',
+      'Do not tell the others. I skipped the credits once.',
+    ],
   },
   {
     hello: [
@@ -359,6 +429,23 @@ export const lines: Record<Moment, string[]>[] = [
     back: [
       'Systems restored. We shall never speak of this.',
       'The lights are white again. Good work, crew.',
+    ],
+    // Whispered, when you stand far too close.
+    close: [
+      'You are standing in my orbit.',
+      'Step back, traveller. I might be contagious.',
+      'I can hear your battery. Or your heart. One of those.',
+      'The wall told me about you. Good things. Mostly.',
+      'Do you know what is behind the moon? More moon.',
+      'I am not staring. I am scanning. Politely.',
+      'The cleaning robots answer to nobody. Not even me.',
+      'Some say this floor has another floor beneath it. I say that is called a building.',
+      'Closer, and I must legally call you a hat.',
+      'I once whispered to a star. It has not replied.',
+      'I know who moved the chairs. I will never tell. It was me.',
+      'Do you feel that? That is the silence. I made it myself.',
+      'Kai practises asking Mira to dance. In the reflection of my visor.',
+      'Lean in. I have waited a long time to say this. Hello.',
     ],
   },
 ];

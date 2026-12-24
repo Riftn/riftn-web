@@ -82,7 +82,7 @@ export const CREATOR_FAL_VIDEO_MODELS: Record<string, CreatorFalVideoModel> = {
       id: 'pixverse-effects', name: 'PixVerse Effects', vendor: 'PixVerse', emoji: '🎬', tier: 'standard',
       description: 'Viral effects, character transformations and dances from one photo',
       family: 'pixverseeffects', falTextModel: 'fal-ai/pixverse/v5.5/effects', falImageModel: 'fal-ai/pixverse/v5.5/effects',
-      minDuration: 5, maxDuration: 5, defaultDuration: 5, allowedDurations: [5], perSecondCostUsd: 0.04,
+      minDuration: 5, maxDuration: 5, defaultDuration: 5, allowedDurations: [5], perSecondCostUsd: 0.0534,
       resolutions: ['720p'], aspectRatios: ['16:9', '9:16', '1:1'],
     }), supports: ['image-to-video'],
   },
@@ -164,7 +164,7 @@ export const CREATOR_FAL_VIDEO_MODELS: Record<string, CreatorFalVideoModel> = {
     id: 'gemini-omni', name: 'Gemini Omni', vendor: 'Google', emoji: '✨', tier: 'premium',
     description: 'Google video generation with synchronized sound',
     family: 'omni', falTextModel: 'google/gemini-omni-flash', falImageModel: 'google/gemini-omni-flash/image-to-video',
-    minDuration: 3, maxDuration: 10, defaultDuration: 8, perSecondCostUsd: 0.125,
+    minDuration: 3, maxDuration: 10, defaultDuration: 8, perSecondCostUsd: 0.13,
     resolutions: ['720p'], aspectRatios: ['16:9', '9:16'], hasAudio: true,
   }),
   'minimax-h3': video({
@@ -347,13 +347,13 @@ export const CREATOR_FAL_IMAGE_MODELS: Record<string, CreatorFalImageModel> = {
   },
   'flux-2-klein-4b': {
     id: 'flux-2-klein-4b', name: 'FLUX.2 Klein 4B', vendor: 'Black Forest Labs', emoji: '🎨', tier: 'fast',
-    description: 'Fast generation and edits with multiple references', baseCostUsd: 0.01, supportsEdit: true,
+    description: 'Fast generation and edits with multiple references', baseCostUsd: 0.03, supportsEdit: true, maxReferenceImages: 2,
     text: 'fal-ai/flux-2/klein/4b', edit: 'fal-ai/flux-2/klein/4b/edit', editUsesPlural: true,
     sizing: 'image_size', exactImageSize: true,
   },
   'flux-2-klein-9b': {
     id: 'flux-2-klein-9b', name: 'FLUX.2 Klein 9B', vendor: 'Black Forest Labs', emoji: '🎨', tier: 'standard',
-    description: 'Sharper text, realism and reference image editing', baseCostUsd: 0.011, supportsEdit: true,
+    description: 'Sharper text, realism and reference image editing', baseCostUsd: 0.033, supportsEdit: true, maxReferenceImages: 2,
     text: 'fal-ai/flux-2/klein/9b', edit: 'fal-ai/flux-2/klein/9b/edit', editUsesPlural: true,
     sizing: 'image_size', exactImageSize: true,
   },

@@ -96,8 +96,8 @@ export interface AudioTaskSpec {
   tips?: string[];
 }
 
-/** Markup percentage (20% = 1.2x cost), matching image, video and 3D. */
-export const AUDIO_GENERATION_MARKUP = 0.2;
+/** A 25% margin (price = cost / 0.75), matching image, video and 3D. */
+export const AUDIO_GENERATION_MARKUP = 1 / 3;
 
 export const AUDIO_TASKS: Record<AudioTask, AudioTaskSpec> = {
   speech: {

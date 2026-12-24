@@ -1,6 +1,6 @@
 import * as T from 'three';
 import { desks } from './floor';
-import { cityJoins } from './lightshow';
+import { skyline } from './skyline';
 import { station } from './station';
 import { turned } from './screens';
 import { airy, bake, block, matte, polish as reflect, put, surface } from './kit';
@@ -62,41 +62,8 @@ export function fitOut(scene:T.Scene, sky:T.Texture, compact:boolean) {
   const ground=new T.Mesh(plane,new T.MeshStandardMaterial({map:polish.map,metalness:.2,roughness:.62,emissiveMap:polish.map,emissive:0x888888}));
   ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
   const gloss=reflect(15,18,.55,compact);scene.add(gloss.layer);
-  const outside:ReturnType<typeof sign>[]=[];
-  for(let i=0;i<4;i++){
-    const a=i*Math.PI/2;
-    outside[i]=sign(-Math.sin(a)*22,2,-Math.cos(a)*22,44.1,22,sky,a);
-    cityJoins(outside[i].material);
-  }
-  // Straight up there is only night sky.
-  const above=surface(1024,1024), n=above.ctx, night=n.createRadialGradient(512,512,60,512,512,620);
-  night.addColorStop(0,'#04080f');night.addColorStop(1,'#071c28');n.fillStyle=night;n.fillRect(0,0,1024,1024);
-  for(let i=0;i<420;i++){
-    n.fillStyle=`rgba(225,236,255,${.15+Math.random()*.75})`;n.beginPath();n.arc(Math.random()*1024,Math.random()*1024,.4+Math.random()*.9,0,7);n.fill();
-  }
-  sign(0,13,0,44.1,44.1,above.map).rotation.x=Math.PI/2;
+  const view=skyline(scene,sky,compact);
   station(scene,{part,glow});
-  // Suspended orbital display beyond the observation glass.
-  const orbit=new T.Group();
-  orbit.position.set(0,7.7,-16.5);orbit.scale.setScalar(1.75);
-  scene.add(orbit);
-  const points=new Float32Array(5400*3);
-  for(let i=0;i<5400;i++){
-    const y=1-2*(i+.5)/5400,a=i*2.399963;
-    const r=Math.sqrt(1-y*y)*(1+.04*Math.sin(10*y+4*a));
-    points.set([r*Math.cos(a),y,r*Math.sin(a)],i*3);
-  }
-  const field=new T.BufferGeometry();
-  field.setAttribute('position',new T.BufferAttribute(points,3));
-  const globe=new T.Points(field,new T.PointsMaterial({color:white,size:.036,transparent:true,
-    opacity:.86,depthWrite:false,blending:T.AdditiveBlending}));
-  globe.scale.setScalar(1.86);orbit.add(airy(globe));
-  for(let i=0;i<5;i++){
-    const arc=new T.Mesh(new T.TorusGeometry(2.2+i*.27,i===0?.042:.014,6,112,Math.PI*(1.3+i*.15)),
-      new T.MeshBasicMaterial({color:new T.Color(white).multiplyScalar(neon)}));
-    arc.rotation.set(.95+i*.09,.3,i*.75);orbit.add(airy(arc));
-  }
-  glow(0,7.7,-15.6,12,12,0xbfd0ff,.3);
   const fittings=new T.Group();scene.add(fittings);
   const top=matte(0x1b2440,.3,.35), brew=matte(0x2a170d,.25);
   const violet=matte(0x7a5cc4,.3), teal=matte(0x2f8f9c,.3), shade=matte(0xc4cad3,.16,1), trim=matte(0xc4cad3,.16,1);
@@ -199,7 +166,7 @@ export function fitOut(scene:T.Scene, sky:T.Texture, compact:boolean) {
     mesh.frustumCulled=false;scene.add(mesh);
   }
   bake(fittings);
-  return {gloss,orbit,behind:[outside[0],orbit]};
+  return {gloss,view};
 }
 
 type Blade={x:number;z:number;turn:number;reach:number;height:number;tone:number};

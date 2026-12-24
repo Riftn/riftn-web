@@ -3,12 +3,12 @@ import { BlogPost as BlogPostType } from '@/types/blog';
 export const creatorVsHiggsfieldPost: BlogPostType = {
   id: 'dehub-creator-vs-higgsfield-ai-credits',
   slug: 'dehub-creator-vs-higgsfield-ai-credits',
-  title: 'Riftn Creator vs Higgsfield: Same Models, Fairer Credits, Cheaper Veo (2026)',
+  title: 'Riftn Creator vs Higgsfield: Same Models, Credits That Never Expire (2026)',
   excerpt: 'Veo 3.1, Seedance, Kling and Nano Banana in one studio, priced per job in DHB, with credit that never expires and a free allowance that accrues instead of vanishing at midnight. Here is the honest head-to-head.',
   content: `
 If you make AI video, you have probably priced up Higgsfield. It is the best-known all-in-one AI studio, it carries the frontier models, and its adverts are everywhere. This guide is the honest head-to-head: what [Riftn Creator](/creator) runs, what it costs next to Higgsfield's published 2026 pricing, and why the biggest difference between the two is not any single price, it is what happens to your unused credit at the end of the month.
 
-The one-line version: Riftn Creator runs the same class of frontier models, Veo 3.1, Seedance 2.5, Kling 3.0, Nano Banana Pro, priced per job in DHB at a fixed peg, with credit that **never expires**, a free daily allowance that **accrues while you are away**, and premium video that comes out **13–42% cheaper** than Higgsfield's best rate. The longer version has real numbers, and a section on where Higgsfield is genuinely cheaper, because a comparison that only shows the flattering rows is an advert, not a guide.
+The one-line version: Riftn Creator runs the same frontier models, priced per job in DHB, with credit that **never expires**, a free daily allowance that **accrues while you are away**, and **no subscription** needed. The longer version has real numbers, and says plainly where Higgsfield is cheaper.
 
 ### What Riftn Creator actually is
 
@@ -31,7 +31,7 @@ Most AI studios sell you an abstract credit. A video is 7 credits here, 58 credi
 
 Riftn prices in **DHB, pegged at 1,000 DHB = $1 of generation**. That gives you four things the credit-bundle model does not:
 
-- **One price for everyone.** A Veo 3.1 Fast clip costs 423 DHB whether you are on a plan, topped up once months ago, or running on the free allowance. Nobody gets a worse rate for being small.
+- **One price for everyone.** An 8-second Veo 3.1 Fast clip costs 1,600 DHB whether you are on a plan, topped up once months ago, or running on the free allowance. Nobody gets a worse rate for being small.
 - **The quote is the charge.** Every job shows its exact price before you run it, and the number you see is the number debited, the platform prices each job server-side, so there is no gap between the label and the bill.
 - **A job that fails to start refunds itself.** If the provider rejects a job after you have been charged, the debit comes straight back automatically.
 - **A real ledger.** Every charge and refund is a visible line item, so you can always reconcile what you spent against what you made.
@@ -52,38 +52,36 @@ To keep this fair, the Higgsfield numbers below use its **best published rate**:
 
 **Veo 3.1, 8-second video with audio:**
 
-- Riftn: 1,658 DHB = **$1.66**
-- Higgsfield: 58 credits = **$1.91**
-- Riftn is ~13% cheaper, and you do not need a $99 subscription to get that rate
+- Riftn: 4,267 DHB = **$4.27**, no plan needed
+- Higgsfield: 58 credits = **$1.91** on the $99 plan
 
 **Veo 3.1 Fast, 8-second video with audio:**
 
-- Riftn: 423 DHB = **$0.42**
-- Higgsfield: 22 credits = **$0.73**
-- Riftn is ~42% cheaper
+- Riftn: 1,600 DHB = **$1.60**, no plan needed
+- Higgsfield: 22 credits = **$0.73** on the $99 plan
 
 **Nano Banana Pro image:**
 
-- Riftn: 108 DHB = **$0.108**, the same for everyone
-- Higgsfield: about 2 credits, which is $0.066 on Ultra but roughly **$0.15 on the $15 Starter plan**, the same image, more than double the price, depending on which tier you bought
+- Riftn: 200 DHB = **$0.20**, the same for everyone
+- Higgsfield: about 2 credits, which is $0.066 on Ultra and roughly **$0.15 on the $15 Starter plan**
 
-That last row is the credit-bundle model in one line: Higgsfield's headline rates only exist at the top of its ladder. And at the bottom of ours, entry image models start at **7 DHB, seven-tenths of a cent per image**.
+Riftn bills Veo by the second, so a 4-second clip costs half of the figures above. Entry image models start at **8 DHB, less than a cent per image**.
 
 ### Where Higgsfield is genuinely cheaper
 
-Here is the part a sales page would skip. On its big plans, Higgsfield's bundled rates for some volume models, Kling 3.0 at 720p, Seedance 2.0, Nano Banana Pro at Ultra volume, work out cheaper per generation than ours. If your entire workflow is bulk-generating on those two or three models, and you reliably burn a full 3,000-credit allowance every single month, price both platforms honestly before you choose.
+Here is the part a sales page would skip. On its big plans, Higgsfield's bundled rates are cheaper per generation than ours, on Veo as well as on volume models such as Kling 3.0 and Seedance 2.0. If you reliably burn a full 3,000-credit allowance every single month, Higgsfield will cost you less.
 
 But notice the load-bearing clause: **reliably burn the full allowance**. Higgsfield's advertised per-credit value only exists at 100% utilisation, because unused credits expire worthless. Use 2,000 of your 3,000 credits and your real cost per credit just went up 50%. Riftn credit cannot be wasted by a quiet month, whatever you do not spend is still yours, at full value, indefinitely. For most creators, whose output moves with deadlines and ideas rather than a billing cycle, that difference is worth more than any single row of the price table.
 
 ### What a monthly plan buys
 
-Plans on Riftn bundle a monthly DHB allowance with workspace features, on annual billing the bundled DHB works out cheaper than topping the same amount up yourself, and the per-job prices above never change, so no tier quietly devalues your credit. What the two flagships buy each month (one is priced in pounds, one in dollars, £99 is more money than $99, and the fine print covers that, but even converted, Riftn Ultra buys about a fifth more full Veo 3.1 per dollar):
+Plans on Riftn bundle a monthly DHB allowance with workspace features, and every tier pays the same price per job, so no tier quietly devalues your credit. What the two flagships buy each month:
 
-**Riftn Ultra, £99/month billed annually, 130,000 DHB:**
+**Riftn Ultra, $99/month billed annually, 80,000 DHB:**
 
-- 78 Veo 3.1 videos, or
-- 307 Veo 3.1 Fast videos, or
-- 1,203 Nano Banana Pro images, or any mix, and the leftover rolls on forever
+- 18 Veo 3.1 videos of 8 seconds, or
+- 50 Veo 3.1 Fast videos of 8 seconds, or
+- 400 Nano Banana Pro images, or any mix, and the leftover rolls on forever
 
 **Higgsfield Ultra, $99/month billed annually, 3,000 credits:**
 
@@ -91,9 +89,7 @@ Plans on Riftn bundle a monthly DHB allowance with workspace features, on annual
 - 136 Veo 3.1 Fast videos, or
 - about 1,500 Nano Banana Pro images, use it or lose it at the next billing date
 
-On premium video, the expensive stuff, the reason most people subscribe to either platform, Riftn Ultra buys **half again more Veo 3.1** and better than twice the Veo Fast.
-
-At the entry level, Riftn Creator is **£19/month, or £15 billed annually, for 23,000 DHB**, 54 Veo 3.1 Fast videos, 13 full Veo 3.1 videos, or 212 Nano Banana Pro images, with every model unlocked. Higgsfield's $15 Starter buys 200 credits, does not include Veo at all, and limits you to selected models. Team (£65/seat billed annually, 88,000 DHB pooled) and Scale (£150/seat billed annually, 210,000 DHB pooled) cover workspaces, both with the same flat per-job pricing.
+At the entry level, Riftn Creator is **$19/month, or $15 billed annually, for 12,000 DHB** a month on the annual plan, with every model unlocked. Higgsfield's $15 Starter buys 200 credits and does not include Veo at all. Team ($65/seat billed annually, 52,000 DHB pooled) and Scale ($150/seat billed annually, 120,000 DHB pooled) cover workspaces, both with the same per-job pricing.
 
 No plan is required for any of it: you can top up any amount of DHB whenever you like and pay as you go at exactly the same rates.
 
@@ -103,11 +99,11 @@ The quietest difference is what happens after the render finishes. Higgsfield ma
 
 ### The fine print
 
-Provider prices move, and when they do, Riftn's per-job quotes move with them, the quote you see at the moment you generate is always the charge. The generation peg is fixed at 1,000 DHB = $1, so your credit's generation value does not swing with the market. Higgsfield's figures in this guide come from its published pricing as of August 2026, using its best annual rate; it has restructured its tiers more than once this year, so check its live pricing page when you compare. Riftn plan prices are in GBP; Higgsfield's are in USD.
+Provider prices move, and when they do, Riftn's per-job quotes move with them, the quote you see at the moment you generate is always the charge. The generation peg is fixed at 1,000 DHB = $1, so your credit's generation value does not swing with the market. Higgsfield's figures in this guide come from its published pricing as of August 2026, using its best annual rate; it has restructured its tiers more than once this year, so check its live pricing page when you compare. Riftn prices were last checked on 24 December 2026.
 
 ### Try it with nobody's money
 
-Every Riftn account starts with **1,400 DHB free on day one**, the 1,000 starter plus the first daily 400, and no card is required. That is a Veo 3.1 Fast video with change to spare, or a stack of premium images, and the daily 400 keeps arriving and banking either way. Head to [riftn.com/creator](/creator), sign in, and make something.
+Every Riftn account starts with **1,400 DHB free on day one**, the 1,000 starter plus the first daily 400, and no card is required. That is a 4-second Veo 3.1 Fast video with credit left over, or a stack of premium images, and the daily 400 keeps arriving and banking either way. Head to [riftn.com/creator](/creator), sign in, and make something.
   `,
   bannerImage: '/media/ai-creator-studio-banner-r2.jpg',
   bannerImageAlt: 'Riftn Creator, AI credits that never expire, with Veo, Seedance and Kling live',
@@ -120,5 +116,5 @@ Every Riftn account starts with **1,400 DHB free on day one**, the 1,000 starter
   featured: true,
   status: 'published',
   seoTitle: 'Riftn Creator vs Higgsfield 2026: Pricing, Credits & Models Compared | Riftn',
-  seoDescription: 'Riftn Creator vs Higgsfield in 2026: Veo 3.1 Fast at $0.42, credits that never expire, and 400 DHB free daily. Full price comparison across video, image and plan tiers.',
+  seoDescription: 'Riftn Creator vs Higgsfield in 2026: credits that never expire, no plan needed, and 400 DHB free daily. Full price comparison across video, image and plan tiers.',
 };

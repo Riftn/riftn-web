@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { desks, nearby, walkable, route } from './floor';
+import { desks, nearby, tooClose, walkable, route } from './floor';
 
 describe('HQ navigation', () => {
   it('starts within talking distance of Echo', () => {
@@ -38,4 +38,12 @@ it('walks down the aisle from spawn and routes around workstations',()=>{
   const path=route({x:-2,z:7},{x:-2,z:3});
   expect(path.length).toBeGreaterThan(1);
   expect(path.at(-1)).toMatchObject({x:-2,z:3});
+});
+
+it('only counts as too close once you lean over the desk', () => {
+  const seats = desks.map(({ x, z }) => ({ x: x - Math.sign(x) * .56, z: z - .61 }));
+  desks.forEach(({ x, z }, i) => {
+    expect(tooClose(x, z + 2.45, seats)).toBe(-1);
+    expect(tooClose(seats[i].x, z + 1.05, seats)).toBe(i);
+  });
 });

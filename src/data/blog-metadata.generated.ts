@@ -444,7 +444,7 @@ export const blogPostsMetadata: BlogPost[] = [
   {
     "id": "dehub-creator-vs-higgsfield-ai-credits",
     "slug": "dehub-creator-vs-higgsfield-ai-credits",
-    "title": "Riftn Creator vs Higgsfield: Same Models, Fairer Credits, Cheaper Veo (2026)",
+    "title": "Riftn Creator vs Higgsfield: Same Models, Credits That Never Expire (2026)",
     "excerpt": "Veo 3.1, Seedance, Kling and Nano Banana in one studio, priced per job in DHB, with credit that never expires and a free allowance that accrues instead of vanishing at midnight. Here is the honest head-to-head.",
     "content": "",
     "bannerImage": "/media/ai-creator-studio-banner-r2.jpg",
@@ -467,7 +467,7 @@ export const blogPostsMetadata: BlogPost[] = [
     "featured": true,
     "status": "published",
     "seoTitle": "Riftn Creator vs Higgsfield 2026: Pricing, Credits & Models Compared | Riftn",
-    "seoDescription": "Riftn Creator vs Higgsfield in 2026: Veo 3.1 Fast at $0.42, credits that never expire, and 400 DHB free daily. Full price comparison across video, image and plan tiers."
+    "seoDescription": "Riftn Creator vs Higgsfield in 2026: credits that never expire, no plan needed, and 400 DHB free daily. Full price comparison across video, image and plan tiers."
   },
   {
     "id": "how-to-buy-dhb-token-uk",

@@ -3,17 +3,19 @@
  *
  * Every wallet gets a handful of images on the cheapest models without a DHB
  * transfer, so trying the studio does not start with a wallet signature. The
- * allowance is small and the models are the ones that cost us $0.02 or less,
- * so a farmed wallet is worth pennies; a per-IP cap sits on top.
+ * allowance is small and the models are the cheap ones, so a farmed
+ * wallet is worth pennies; a per-IP cap sits on top.
  */
 import { serviceClient } from './auth.ts';
 import { IMAGE_COST_USD, type JobKind } from './ai-pricing.ts';
 
 export const FREE_IMAGE_LIMIT = 5;
 const FREE_MAX_COST_USD = 0.02;
+/** Starter models that stay free although they cost a little more than that. */
+const FREE_STARTERS = ['gemini-3.1-flash-image', 'gemini-2.5-flash', 'qwen-image', 'grok-imagine', 'flux-2-klein-4b', 'flux-2-klein-9b'];
 
 export const FREE_IMAGE_MODELS = Object.entries(IMAGE_COST_USD)
-  .filter(([, cost]) => cost <= FREE_MAX_COST_USD)
+  .filter(([id, cost]) => cost <= FREE_MAX_COST_USD || FREE_STARTERS.includes(id))
   .map(([id]) => id);
 
 export function freeEligible(kind: JobKind, modelId: string, quantity = 1): boolean {

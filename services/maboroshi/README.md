@@ -103,8 +103,8 @@ The root-owned `/etc/dehub-maboroshi.env` needs these variables:
 - `MABOROSHI_HD_MICROS_PER_SECOND`: price per billable final second.
 - `MABOROSHI_MESH_PYTHON`: isolated mesh interpreter.
 
-Retail tariffs are $1 per preparation, $0.16 per billable draft second
-and $0.85 per billable final second. Billable seconds include all input video
+Retail tariffs are $1 per preparation, $0.177 per billable draft second
+and $0.932 per billable final second, a 25% margin over fal's $0.132 and $0.698. Billable seconds include all input video
 durations plus the output (source duration rounded up, minimum four seconds),
 rounded up. Every stage requires
 the displayed quote to match the server's current quote before credit debit.

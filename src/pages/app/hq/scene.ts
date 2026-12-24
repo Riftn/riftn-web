@@ -6,7 +6,7 @@ import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import { luck } from './luck';
-import { desks, nearby, walkable, route } from './floor';
+import { desks, nearby, tooClose, walkable, route } from './floor';
 import { fitOut } from './atrium';
 import { redAlert, type Status } from './alarm';
 import { airBanner } from './banner';
@@ -57,7 +57,7 @@ export function enter(host: HTMLElement, {proximity,inspect,...report}: Report) 
   renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
   renderer.toneMapping=T.NeutralToneMapping;renderer.toneMappingExposure=1.12;
   const scene = new T.Scene();
-  const camera = new T.PerspectiveCamera(60,1,.04,86);
+  const camera = new T.PerspectiveCamera(60,1,.04,420);
   camera.rotation.order='YXZ';
   // Everyone comes in by the same door, a step apart.
   camera.position.set((Math.random()-.5)*1.6,1.56,7.3+Math.random());
@@ -122,8 +122,8 @@ export function enter(host: HTMLElement, {proximity,inspect,...report}: Report) 
     },desk};
   });
   lamps.forEach(({light,desk})=>light(desk));
-  const {gloss,orbit,behind}=fitOut(scene,sky,compact);
-  const wall=workWall(scene,behind,compact);
+  const {gloss,view}=fitOut(scene,sky,compact);
+  const wall=workWall(scene,view.behind,compact);
   const banner=airBanner(scene), others=visitors(scene);
   const people=desks.map(({x,z},i)=>{
     const s=Math.sign(x), actor=person({...looks[i],shoe:'#e8eefb',glow:'#ffffff'},i*1.7);
@@ -166,7 +166,7 @@ export function enter(host: HTMLElement, {proximity,inspect,...report}: Report) 
   const stop=()=>{ path=[];marker.visible=false;keys.clear();analog.set(0,0);velocity.set(0,0); };
   const controls=new AbortController();
   const options={signal:controls.signal};
-  const hello=desks.map(()=>0);
+  const hello=desks.map(()=>0), leaning=desks.map(()=>0);
   let alarm=false;
   let clock=0, atWall=false, near=0, holding=false;
   const glide={time:1,from:at(),yaw:0,pitch:0};
@@ -295,7 +295,7 @@ export function enter(host: HTMLElement, {proximity,inspect,...report}: Report) 
     clock+=dt;
     people.forEach((actor,i)=>{
       const {root,s,post,way,act}=actor, here=root.position;
-      hello[i]=Math.max(0,hello[i]-dt);
+      hello[i]=Math.max(0,hello[i]-dt);leaning[i]=Math.max(0,leaning[i]-dt);
       const watched=i===active && actor.state==='desk';
       // At work they turn a little towards the big screen.
       let move:Move|undefined, heading=actor.state==='desk' && !watched?s*.24:0;
@@ -426,7 +426,7 @@ export function enter(host: HTMLElement, {proximity,inspect,...report}: Report) 
       const next=nearby(p.x,p.z);
       if(last!==next){last=next;proximity(next);if(next>=0)hello[next]=1.5;}
     }
-    orbit.rotation.y=time*.00018;
+    view.step(time/1000,canvas.height);
     const active=focus>=0?focus:last;
     const current=desks[active];
     if(current && compact)lamps[0].light(current);
@@ -436,7 +436,7 @@ export function enter(host: HTMLElement, {proximity,inspect,...report}: Report) 
       const upset=alarm && actor.state==='desk' && Math.sin(clock*.8+i*2.4)>.55 && focus!==i;
       act({time:clock,dt:Math.min(.5,behind),move,alarm,rest:actor.state==='rush'||upset,typing:actor.busy||alarm,groove:watched?.7:1,wave:hello[i]>0 && !move,turn:s*.5,
         // Back to the keys while you watch, with a look up now and then.
-        see:hello[i]>0||(watched && Math.sin(clock*.55+i)>.25)?root.worldToLocal(p.clone()):undefined});
+        see:hello[i]>0||leaning[i]>0||(watched && Math.sin(clock*.55+i)>.25)?root.worldToLocal(p.clone()):undefined});
       for(let n=Math.min(2,actor.keys(clock,actor.busy||alarm));n>0;n--)report.key(i);
     });
     wall.step(dt,clock,!atWall && !still && !holding,camera.position.distanceTo(wall.pane.position));
@@ -473,9 +473,9 @@ export function enter(host: HTMLElement, {proximity,inspect,...report}: Report) 
     },
     /** What the sign over the wall says. */
     status(rows:Status){alert.write(rows);},
-    /** One of the team says something. */
-    words(who:number,text:string,seconds:number,about?:string){
-      hello[who]=Math.min(1.5,seconds);
+    /** One of the team says something, to the room with a wave or `quiet`, just looking at you. */
+    words(who:number,text:string,seconds:number,about?:string,quiet=false){
+      if(quiet)leaning[who]=seconds;else hello[who]=Math.min(1.5,seconds);
       // Nothing is drawn on another tab, so bubbles would pile up until you are back.
       if(document.hidden)missed.set(who,{text,until:performance.now()+seconds*1000,about});
       else others.words(who,people[who].root.position,text,seconds,about);
@@ -492,6 +492,8 @@ export function enter(host: HTMLElement, {proximity,inspect,...report}: Report) 
     },
     /** How every desk sounds from where you are. */
     heard:()=>desks.map(desk=>hearing({x:camera.position.x,z:camera.position.z,turn:camera.rotation.y},desk)),
+    /** Whose face you are in, wherever they are standing, or -1. */
+    close:()=>atWall||focus>=0?-1:tooClose(camera.position.x,camera.position.z,people.map(({root})=>root.position)),
     wall:toWall,leaveWall,
     slide(amount:number){wall.nudge(amount);report.wall(wall.section());},
     pause(value:boolean,index=-1){

@@ -16,8 +16,8 @@ it('extends in either direction with a bounded four-second addition and a full s
       const size = request.input.resolution as { width: number; height: number };
       expect(size.width * size.height).toBe(1280 * 720);
       expect(model.baseCostUsd).toBeGreaterThanOrEqual(Math.ceil(size.width * size.height * 121 / 1000000) * 0.0024075);
-      expect(quotePriceDhb('video', id, { durationSeconds: 4 })).toBe(324);
-      expect(getVideoCostUsd(VIDEO_MODELS[id], 4)).toBeCloseTo(0.324);
+      expect(quotePriceDhb('video', id, { durationSeconds: 4 })).toBe(360);
+      expect(getVideoCostUsd(VIDEO_MODELS[id], 4)).toBeCloseTo(0.36);
       expect(snapVideoDuration(VIDEO_MODELS[id], 30)).toBe(4);
     }
     for (const invalid of [{ videoUrls: [] }, { videoUrls: ['a', 'b'] }, { sourceImage: 'image' }, { endFrameUrl: 'image' }, { duration: 30 }, { resolution: '1080p' }, { aspectRatio: '1:1' }, { audioUrls: ['sound'] }, { seed: 2 }]) {

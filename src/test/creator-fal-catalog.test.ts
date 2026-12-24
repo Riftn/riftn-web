@@ -42,7 +42,7 @@ describe('creator fal video requests', () => {
     it(`${model.name} accepts the options exposed by the creator`, () => {
       if (model.family === 'avatar') {
         expect(() => buildCreatorFalVideoRequest(model.id, { prompt: 'Speak' })).toThrow('reviewed inline');
-        expect(quotePriceDhb('video', model.id, { durationSeconds: 5 })).toBe(338);
+        expect(quotePriceDhb('video', model.id, { durationSeconds: 5 })).toBe(375);
         return;
       }
       const durations = model.allowedDurations ?? [model.minDuration, model.defaultDuration, model.maxDuration];
@@ -78,7 +78,7 @@ describe('creator fal video requests', () => {
     expect(full.input).not.toHaveProperty('image_url');
     const draft = buildCreatorFalVideoRequest('flux-3-draft', { prompt: 'An unfolding scene', duration: '20s' });
     expect(draft.input).not.toHaveProperty('resolution');
-    expect(quotePriceDhb('video', 'flux-3-draft', { durationSeconds: 20 })).toBe(1440);
+    expect(quotePriceDhb('video', 'flux-3-draft', { durationSeconds: 20 })).toBe(1600);
   });
 
   it('uses Ray multi-keyframes for 10-second image animation', () => {
@@ -101,8 +101,8 @@ describe('creator fal image requests', () => {
       expect(size.width * size.height).toBeLessThanOrEqual(1_000_000);
       expect(model.baseCostUsd).toBeGreaterThanOrEqual(Math.ceil(size.width * size.height / 1_000_000) * 0.10);
     }
-    expect(quotePriceDhb('image', model.id)).toBe(120);
-    expect(quotePriceDhb('image', model.id, { quantity: 4 })).toBe(480);
+    expect(quotePriceDhb('image', model.id)).toBe(134);
+    expect(quotePriceDhb('image', model.id, { quantity: 4 })).toBe(536);
   });
   for (const model of Object.values(CREATOR_FAL_IMAGE_MODELS)) {
     it(`${model.name} sends only documented fields`, () => {
@@ -135,8 +135,8 @@ describe('creator fal image requests', () => {
     const request = buildCreatorFalImageRequest('bria-expand', '', 'https://media/source.jpg', '16:9');
     expect(request.input).toEqual({ image_url: 'https://media/source.jpg', canvas_size: [1280, 720], aspect_ratio: '16:9' });
     assertContract(request);
-    expect(quotePriceDhb('image', 'bria-expand')).toBe(48);
-    expect(quotePriceDhb('image', 'bria-expand', { quantity: 3 })).toBe(144);
+    expect(quotePriceDhb('image', 'bria-expand')).toBe(54);
+    expect(quotePriceDhb('image', 'bria-expand', { quantity: 3 })).toBe(162);
     expect(creatorFalImageResult('bria-expand', { image: { url: 'https://media/expanded.png' } })).toBe('https://media/expanded.png');
     expect(creatorFalImageResult('flux-schnell', { images: [{ url: 'https://media/generated.png' }] })).toBe('https://media/generated.png');
     expect(() => creatorFalImageResult('bria-expand', { images: [{ url: 'https://media/wrong-shape.png' }] })).toThrow('no image');

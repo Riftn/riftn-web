@@ -31,35 +31,22 @@ export const imageModelSupportsEdit = (model: ImageModel): boolean =>
   model.supportsEdit !== false;
 
 /**
- * Markup percentage for image generation (20% = 1.2x cost). Display only —
+ * Markup for image generation: a 25% margin, price = cost / 0.75. Display only,
  * the server quotes the real charge from supabase/functions/_shared/ai-pricing.ts,
  * so keep the two in step by hand.
  */
-export const IMAGE_GENERATION_MARKUP = 0.2; // 20% markup
-
-/**
- * Per-model markup bands, mirroring MARKUP_OVERRIDES in ai-pricing.ts. The
- * image paywall quotes its DHB figure from the server, so this only keeps
- * the USD sub-labels honest — but a mismatch here still reads as a wrong
- * price to anyone comparing the picker against their ledger.
- */
-export const IMAGE_MARKUP_OVERRIDES: Record<string, number> = {
-  'z-image-turbo': 0.1,
-  'gemini-3.1-flash-image': 0.1,
-};
+export const IMAGE_GENERATION_MARKUP = 1 / 3;
 
 /**
  * Calculate the final cost in USD with markup
  */
 export const getImageCostUsd = (model: ImageModel): number => {
-  if (isVeniceImage(model.id)) return model.baseCostUsd;
-  const markup = IMAGE_MARKUP_OVERRIDES[model.id] ?? IMAGE_GENERATION_MARKUP;
-  return model.baseCostUsd * (1 + markup);
+  return model.baseCostUsd * (1 + IMAGE_GENERATION_MARKUP);
 };
 
 export const IMAGE_MODELS: Record<string, ImageModel> = {
   ...Object.fromEntries(Object.entries(VENICE_IMAGE_MODELS).map(([id, model]) => [id, {
-    id, name: model.name, description: 'Venice provider cost · zero Riftn markup',
+    id, name: model.name, description: 'Live Venice quote',
     emoji: '◈', tier: 'fast' as const, baseCostUsd: model.baseCostUsd, supportsEdit: false,
   }])),
   ...CREATOR_FAL_IMAGE_MODELS,
@@ -73,7 +60,7 @@ export const IMAGE_MODELS: Record<string, ImageModel> = {
     get description() { return _translateCopy("copy.f4af9ded2e84", { defaultValue: "Fast, balanced quality" }); },
     emoji: '⚡',
     tier: 'fast',
-    baseCostUsd: 0.02,
+    baseCostUsd: 0.067,
   },
   'gemini-3.1-flash-image': {
     id: 'gemini-3.1-flash-image',
@@ -81,7 +68,7 @@ export const IMAGE_MODELS: Record<string, ImageModel> = {
     get description() { return _translateCopy("copy.7a403d743104", { defaultValue: "Fast brand image generation" }); },
     emoji: '🍌',
     tier: 'fast',
-    baseCostUsd: 0.01,
+    baseCostUsd: 0.067,
   },
   'gemini-3-pro-image': {
     id: 'gemini-3-pro-image',
@@ -89,7 +76,7 @@ export const IMAGE_MODELS: Record<string, ImageModel> = {
     get description() { return _translateCopy("copy.cdb1f3a5c747", { defaultValue: "Latest, highest quality" }); },
     emoji: '✨',
     tier: 'premium',
-    baseCostUsd: 0.08,
+    baseCostUsd: 0.134,
   },
   'grok-2-image': {
     id: 'grok-2-image',
@@ -97,7 +84,7 @@ export const IMAGE_MODELS: Record<string, ImageModel> = {
     get description() { return _translateCopy("copy.e7f08f1acc2a", { defaultValue: "xAI image generation" }); },
     emoji: '🔮',
     tier: 'premium',
-    baseCostUsd: 0.06,
+    baseCostUsd: 0.07,
   },
 
   // ─────────────────────────────────────────────────────────────────────────
@@ -114,8 +101,7 @@ export const IMAGE_MODELS: Record<string, ImageModel> = {
     get description() { return _translateCopy("copy.674c9031cb7a", { defaultValue: "Best-in-class text and diagrams" }); },
     emoji: '🍌',
     tier: 'premium',
-    // kie.ai rate at 2K, matching where generate-image now runs it.
-    baseCostUsd: 0.09,
+    baseCostUsd: 0.15,
   },
   'nano-banana-2': {
     id: 'nano-banana-2',
@@ -123,8 +109,7 @@ export const IMAGE_MODELS: Record<string, ImageModel> = {
     get description() { return _translateCopy("copy.6e8213cac3d3", { defaultValue: "Fast, photoreal, very versatile" }); },
     emoji: '🍌',
     tier: 'standard',
-    // kie.ai rate at 2K, matching where generate-image now runs it.
-    baseCostUsd: 0.06,
+    baseCostUsd: 0.12,
   },
   'seedream-v4.5': {
     id: 'seedream-v4.5',
@@ -132,8 +117,7 @@ export const IMAGE_MODELS: Record<string, ImageModel> = {
     get description() { return _translateCopy("copy.85cad149b522", { defaultValue: "Precise control and transformations" }); },
     emoji: '🌊',
     tier: 'standard',
-    // kie.ai flat rate, matching where generate-image now runs it.
-    baseCostUsd: 0.0325,
+    baseCostUsd: 0.04,
   },
   'flux-2-pro': {
     id: 'flux-2-pro',
@@ -141,8 +125,7 @@ export const IMAGE_MODELS: Record<string, ImageModel> = {
     get description() { return _translateCopy("copy.a52e8253b78b", { defaultValue: "Exceptional prompt adherence" }); },
     emoji: '⚡',
     tier: 'standard',
-    // kie.ai rate at 1K, matching where generate-image now runs it.
-    baseCostUsd: 0.025,
+    baseCostUsd: 0.045,
   },
   'flux-kontext-max': {
     id: 'flux-kontext-max',
@@ -204,7 +187,7 @@ export const IMAGE_MODELS: Record<string, ImageModel> = {
     get description() { return _translateCopy("copy.fc6ec390be63", { defaultValue: "Cheapest solid all-rounder" }); },
     emoji: '🪶',
     tier: 'fast',
-    baseCostUsd: 0.02,
+    baseCostUsd: 0.03,
   },
   'grok-imagine': {
     id: 'grok-imagine',
@@ -212,7 +195,7 @@ export const IMAGE_MODELS: Record<string, ImageModel> = {
     get description() { return _translateCopy("copy.0459220de3f8", { defaultValue: "Expressive, high-contrast, bold" }); },
     emoji: '🔮',
     tier: 'fast',
-    baseCostUsd: 0.02,
+    baseCostUsd: 0.022,
   },
 };
 

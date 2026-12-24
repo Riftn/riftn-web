@@ -71,34 +71,22 @@ export interface VideoModel {
 }
 
 /**
- * Markup percentage for video generation (20% = 1.2x cost). Display only —
- * the server quotes the real charge from supabase/functions/_shared/ai-pricing.ts,
- * so keep the two in step by hand.
+ * Markup for video generation: a 25% margin, price = cost / 0.75. Mirrors
+ * MARKUP in supabase/functions/_shared/ai-pricing.ts, which sets the real
+ * charge. VideoPaywallModal prices its confirm screen from here, so the two
+ * must match.
  */
-export const VIDEO_GENERATION_MARKUP = 0.2; // 20% markup
-
-/**
- * Per-model markup bands, mirroring MARKUP_OVERRIDES in ai-pricing.ts. This
- * mirror is load-bearing, not cosmetic: VideoPaywallModal prices its confirm
- * screen and its can-afford check from these constants, so a band applied on
- * the server alone would show a price ~8% under the debit and wave through
- * users the server then rejects with 402.
- */
-export const VIDEO_MARKUP_OVERRIDES: Record<string, number> = {
-  'veo-3.1-fast': 0.3,
-  'veo-3.1': 0.3,
-};
+export const VIDEO_GENERATION_MARKUP = 1 / 3;
 
 /**
  * Calculate the final cost in USD with markup
  */
 export const getVideoCostUsd = (model: VideoModel, durationSeconds?: number): number => {
   if (isVeniceVideo(model.id)) return model.baseCostUsd;
-  const markup = VIDEO_MARKUP_OVERRIDES[model.id] ?? VIDEO_GENERATION_MARKUP;
   if (model.perSecondCostUsd && durationSeconds) {
-    return model.perSecondCostUsd * durationSeconds * (1 + markup);
+    return model.perSecondCostUsd * durationSeconds * (1 + VIDEO_GENERATION_MARKUP);
   }
-  return model.baseCostUsd * (1 + markup);
+  return model.baseCostUsd * (1 + VIDEO_GENERATION_MARKUP);
 };
 
 /**
@@ -116,7 +104,7 @@ export const getVideoResolutions = (model: VideoModel | undefined): string[] =>
 
 export const VIDEO_MODELS: Record<string, VideoModel> = {
   ...Object.fromEntries(Object.entries(VENICE_VIDEO_MODELS).map(([id, model]) => [id, {
-    id, name: model.name, description: 'Live Venice quote · zero Riftn markup',
+    id, name: model.name, description: 'Live Venice quote',
     supports: [model.imageRequired ? 'image-to-video' as const : 'text-to-video' as const],
     duration: '5–15s', tier: 'standard' as const, emoji: '◈', baseCostUsd: 0,
     defaultDuration: 5, minDuration: 5, maxDuration: 15, allowedDurations: [5, 10, 15],
@@ -133,11 +121,8 @@ export const VIDEO_MODELS: Record<string, VideoModel> = {
     duration: '4-30s',
     tier: 'premium',
     emoji: '🌊',
-    // kie.ai's 720p rate, where this now renders. 480p is roughly half, but
-    // the composer is charged on the ceiling so a resolution switch can never
-    // go underwater.
-    baseCostUsd: 1.575,
-    perSecondCostUsd: 0.315,
+    baseCostUsd: 2.365,
+    perSecondCostUsd: 0.473,
     defaultDuration: 5,
     minDuration: 4,
     maxDuration: 30,
@@ -159,7 +144,6 @@ export const VIDEO_MODELS: Record<string, VideoModel> = {
         _translateCopy("copy.32cba4a53adb", { defaultValue: "🖼️ Attach an image to animate it, or set a start and end frame" }),
         _translateCopy("copy.bb59f9125f09", { defaultValue: "👤 Reference images hold a character or product across the clip" }),
         _translateCopy("copy.e41c2119f8fc", { defaultValue: "🔊 Audio is generated jointly with the picture, so lip sync lands" }),
-        _translateCopy("copy.9c72701f5a0a", { defaultValue: "📺 720p is the ceiling — 480p halves the cost" }),
       ];
     },
   },
@@ -171,7 +155,8 @@ export const VIDEO_MODELS: Record<string, VideoModel> = {
     duration: '5-10s',
     tier: 'premium',
     emoji: '🎬',
-    baseCostUsd: 1.10,
+    baseCostUsd: 0.7,
+    perSecondCostUsd: 0.14,
     hasAudio: true,
     minDuration: 5,
     maxDuration: 10,
@@ -199,7 +184,7 @@ export const VIDEO_MODELS: Record<string, VideoModel> = {
     duration: '5s',
     tier: 'premium',
     emoji: '✨',
-    baseCostUsd: 0.65,
+    baseCostUsd: 0.9,
     aspectRatios: ['16:9', '9:16', '1:1', '3:4', '4:3'],
     get tips() {
       return [
@@ -218,7 +203,8 @@ export const VIDEO_MODELS: Record<string, VideoModel> = {
     duration: '5-10s',
     tier: 'premium',
     emoji: '🚀',
-    baseCostUsd: 0.50,
+    baseCostUsd: 0.5,
+    perSecondCostUsd: 0.05,
     minDuration: 5,
     maxDuration: 10,
     // Replicate takes 5 or 10 only and rejects anything between.
@@ -242,7 +228,7 @@ export const VIDEO_MODELS: Record<string, VideoModel> = {
     duration: '6s',
     tier: 'standard',
     emoji: '⚡',
-    baseCostUsd: 0.22,
+    baseCostUsd: 0.5,
     get tips() {
       return [
         _translateCopy("copy.bfb11ed80e67", { defaultValue: "⚡ Fast generation at an affordable price" }),
@@ -280,7 +266,8 @@ export const VIDEO_MODELS: Record<string, VideoModel> = {
     duration: '2-12s',
     tier: 'premium',
     emoji: '🌊',
-    baseCostUsd: 0.65,
+    baseCostUsd: 0.6,
+    perSecondCostUsd: 0.12,
     hasAudio: true,
     minDuration: 2,
     maxDuration: 12,
@@ -307,9 +294,8 @@ export const VIDEO_MODELS: Record<string, VideoModel> = {
     duration: '4-15s',
     tier: 'premium',
     emoji: '🌊',
-    // kie.ai's 720p rate, where this now renders.
-    baseCostUsd: 0.825,
-    perSecondCostUsd: 0.165,
+    baseCostUsd: 1.517,
+    perSecondCostUsd: 0.3034,
     defaultDuration: 5,
     minDuration: 4,
     maxDuration: 15,
@@ -375,13 +361,9 @@ export const VIDEO_MODELS: Record<string, VideoModel> = {
   // ─────────────────────────────────────────────────────────────────────────
   // Expanded catalogue.
   //
-  // Every price below is the rate of the provider the job actually runs on —
-  // kie.ai where generate-video routes there (Veo, Kling, Seedance, Wan),
-  // fal.ai for the rest — expressed on the basis that provider bills. Where
-  // billing is per second the model carries perSecondCostUsd, so a 15s render
-  // is not sold at the 5s price; the Veos are flat per video on kie, so they
-  // deliberately carry no perSecondCostUsd. The default 20% markup — or the
-  // model's VIDEO_MARKUP_OVERRIDES band — is applied on top by getVideoCostUsd.
+  // Every price below is the provider's own rate at the dearest tier offered
+  // here. Where billing is per second the model carries perSecondCostUsd, so a
+  // 15s render is not sold at the 5s price.
   // ─────────────────────────────────────────────────────────────────────────
   'veo-3.1': {
     id: 'veo-3.1',
@@ -391,8 +373,8 @@ export const VIDEO_MODELS: Record<string, VideoModel> = {
     duration: '4-8s',
     tier: 'premium',
     emoji: '🎥',
-    // kie.ai bills Veo flat per video, so there is no perSecondCostUsd here.
-    baseCostUsd: 1.275,
+    baseCostUsd: 1.6,
+    perSecondCostUsd: 0.4,
     defaultDuration: 4,
     minDuration: 4,
     maxDuration: 8,
@@ -406,7 +388,6 @@ export const VIDEO_MODELS: Record<string, VideoModel> = {
       return [
         _translateCopy("copy.a46573483313", { defaultValue: "🎥 The most convincing realism available, with native audio" }),
         _translateCopy("copy.2a0b2a2c6dc1", { defaultValue: "🖼️ Attach an image to animate it" }),
-        _translateCopy("copy.ef7a51cc6c7f", { defaultValue: "💸 One flat price whatever the length — 8s costs the same as 4s" }),
         _translateCopy("copy.bba4b4b1c9c1", { defaultValue: "📺 Worth running at 1080p" }),
       ];
     },
@@ -414,13 +395,13 @@ export const VIDEO_MODELS: Record<string, VideoModel> = {
   'veo-3.1-fast': {
     id: 'veo-3.1-fast',
     name: 'Veo 3.1 Fast',
-    get description() { return _translateCopy("copy.d593de2ed999", { defaultValue: "Veo look, a quarter of the price" }); },
+    get description() { return _translateCopy("copy.6e8213cac3d3", { defaultValue: "Fast, photoreal, very versatile" }); },
     supports: ['text-to-video', 'image-to-video'],
     duration: '4-8s',
     tier: 'standard',
     emoji: '⚡',
-    // kie.ai bills Veo flat per video, so there is no perSecondCostUsd here.
-    baseCostUsd: 0.325,
+    baseCostUsd: 0.6,
+    perSecondCostUsd: 0.15,
     defaultDuration: 4,
     minDuration: 4,
     maxDuration: 8,
@@ -446,9 +427,8 @@ export const VIDEO_MODELS: Record<string, VideoModel> = {
     duration: '3-15s',
     tier: 'premium',
     emoji: '🎞️',
-    // kie.ai's pro-with-audio rate, where this now renders.
-    baseCostUsd: 0.675,
-    perSecondCostUsd: 0.135,
+    baseCostUsd: 0.84,
+    perSecondCostUsd: 0.168,
     defaultDuration: 5,
     minDuration: 3,
     maxDuration: 15,
@@ -473,9 +453,8 @@ export const VIDEO_MODELS: Record<string, VideoModel> = {
     duration: '3-15s',
     tier: 'standard',
     emoji: '🎬',
-    // kie.ai's std-with-audio rate, where this now renders.
-    baseCostUsd: 0.5,
-    perSecondCostUsd: 0.1,
+    baseCostUsd: 0.63,
+    perSecondCostUsd: 0.126,
     defaultDuration: 5,
     minDuration: 3,
     maxDuration: 15,
@@ -499,9 +478,8 @@ export const VIDEO_MODELS: Record<string, VideoModel> = {
     duration: '5s or 10s',
     tier: 'standard',
     emoji: '🌪️',
-    // kie.ai's rate: $0.21 for 5s at the same $0.042/s throughout.
-    baseCostUsd: 0.21,
-    perSecondCostUsd: 0.042,
+    baseCostUsd: 0.35,
+    perSecondCostUsd: 0.07,
     defaultDuration: 5,
     minDuration: 5,
     maxDuration: 10,
@@ -563,9 +541,8 @@ export const VIDEO_MODELS: Record<string, VideoModel> = {
     duration: '5-10s',
     tier: 'premium',
     emoji: '🎭',
-    // kie.ai's 1080p ceiling — 720p renders cost us a third less than this.
-    baseCostUsd: 0.525,
-    perSecondCostUsd: 0.105,
+    baseCostUsd: 0.75,
+    perSecondCostUsd: 0.15,
     defaultDuration: 5,
     minDuration: 5,
     maxDuration: 15,
@@ -591,9 +568,8 @@ export const VIDEO_MODELS: Record<string, VideoModel> = {
     duration: '5-10s',
     tier: 'standard',
     emoji: '🌈',
-    // kie.ai's 1080p ceiling — 720p renders cost us 40% less than this.
-    baseCostUsd: 0.5,
-    perSecondCostUsd: 0.1,
+    baseCostUsd: 0.75,
+    perSecondCostUsd: 0.15,
     defaultDuration: 5,
     minDuration: 5,
     maxDuration: 10,
@@ -618,7 +594,8 @@ export const VIDEO_MODELS: Record<string, VideoModel> = {
     duration: '5s',
     tier: 'fast',
     emoji: '✨',
-    baseCostUsd: 0.2,
+    baseCostUsd: 0.4,
+    perSecondCostUsd: 0.08,
     defaultDuration: 5,
     minDuration: 5,
     maxDuration: 9,
@@ -630,7 +607,6 @@ export const VIDEO_MODELS: Record<string, VideoModel> = {
       return [
         _translateCopy("copy.753106470b0a", { defaultValue: "✨ Great for abstract, surreal and nature scenes" }),
         _translateCopy("copy.2a0b2a2c6dc1", { defaultValue: "🖼️ Attach an image to animate it" }),
-        _translateCopy("copy.7e59061caf0d", { defaultValue: "💰 A quarter the price of full Ray 2" }),
       ];
     },
   },
@@ -642,7 +618,7 @@ export const VIDEO_MODELS: Record<string, VideoModel> = {
     duration: '5-8s',
     tier: 'standard',
     emoji: '🎨',
-    baseCostUsd: 0.2,
+    baseCostUsd: 0.4,
     defaultDuration: 5,
     minDuration: 5,
     maxDuration: 8,
@@ -655,7 +631,6 @@ export const VIDEO_MODELS: Record<string, VideoModel> = {
       return [
         _translateCopy("copy.5bbdbab529c3", { defaultValue: "🎨 The one to reach for on anime and illustrated looks" }),
         _translateCopy("copy.2a0b2a2c6dc1", { defaultValue: "🖼️ Attach an image to animate it" }),
-        _translateCopy("copy.2ae698f884fb", { defaultValue: "⏱️ 8s costs double 5s" }),
       ];
     },
   },
