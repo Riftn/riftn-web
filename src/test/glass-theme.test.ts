@@ -39,6 +39,8 @@ describe('Glass coverage', () => {
     const css = source('src/styles/glass.css');
     expect(css).toContain("html[data-theme='glass'] [data-kit-body]:not(:has([data-kit-section], [data-page-bento]))");
     expect(css).toContain("html[data-theme='glass'] [data-music-sections]");
+    expect(css).toContain('background: var(--glass-pane);');
+    expect(css).not.toContain('rgb(var(--glass-tint) / .58)');
     expect(source('src/components/app/feeds/MusicFeed.tsx')).toContain('data-music-sections');
   });
   it('frosts the phone bottom bar so page text does not read through it', () => {

@@ -82,12 +82,13 @@ export function HqChat({ together: { state, guest, own, people, lines, waves, sa
     {status && <p role="status">{status}</p>}
     {who ? <ul className="hq-said">
       <li><b>{t('hq.you', 'You')}</b></li>
-      {people.map(({ id, name }) => {
+      {people.slice(0, 100).map(({ id, name }) => {
         const speaker = heard.get(name);
         return <li key={id} data-talking={(speaker?.speaking && !speaker.muted) || undefined}><b>{name}</b>
           {voice && speaker?.here && <button aria-pressed={speaker.muted} aria-label={speaker.muted ? t('arcade.voice.unmutePlayer', { defaultValue: 'Unmute {{name}}', name }) : t('arcade.voice.mutePlayer', { defaultValue: 'Mute {{name}}', name })}
             onClick={() => gameVoice.toggleMute(speaker.uid)}>{speaker.muted ? '🔇︎' : '🔊︎'}</button>}</li>;
       })}
+      {people.length > 100 && <li>+{formatCount(people.length - 100)}</li>}
     </ul> : <ul className="hq-said" ref={list} aria-live="polite">
       {!lines.length && !status && <li className="hq-hush">{people.length ? t('hq.sayHi', 'Say hi to everyone here') : t('hq.alone', 'Nobody else is here yet')}</li>}
       {lines.map(line => <li key={line.id} data-mine={own(line) || undefined} data-sending={line.sending || undefined}>{line.did ? <b>{act(line)}</b> :

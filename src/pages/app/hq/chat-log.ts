@@ -23,7 +23,7 @@ export function hear(lines: Said[], heard: Heard[], mine: ReadonlySet<string>): 
   const all = [...lines];
   for (const { id: no, from, name, text } of heard) {
     if (all.some(line => line.no === no && line.text === text)) continue;
-    const own = mine.has(from) ? all.findIndex(line => line.no === undefined && !line.did && line.text === text) : -1;
+    const own = mine.has(from) ? all.findIndex(line => line.no === undefined && !line.did && (!line.from || mine.has(line.from)) && line.text === text) : -1;
     if (own >= 0) all[own] = { ...all[own], no, sending: false };
     else all.push({ id: next(all), no, from, name, text });
   }
@@ -33,6 +33,10 @@ export function hear(lines: Said[], heard: Heard[], mine: ReadonlySet<string>): 
 /** Your words, on screen before anyone else has them. */
 export const write = (lines: Said[], from: string, text: string): Said[] =>
   [...lines, { id: next(lines), from, name: '', text, sending: true }].slice(-KEEP);
+
+/** An answer from one of the team. Only you asked, so only you see it. */
+export const note = (lines: Said[], name: string, text: string): Said[] =>
+  [...lines, { id: next(lines), from: 'team ' + name, name, text }].slice(-KEEP);
 
 /** The oldest line of yours saying `text` that is still on its way has arrived, or was turned down. */
 export function settle(lines: Said[], text: string, arrived: boolean): Said[] {

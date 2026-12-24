@@ -9,11 +9,11 @@ const wagmi = vi.hoisted(() => ({ disconnectAsync: vi.fn(async () => {}) }));
 const setWagmiAuthIntent = vi.hoisted(() => vi.fn());
 const dismiss = vi.hoisted(() => vi.fn());
 
-vi.mock('wagmi', () => ({
-  useAccount: () => ({ isConnected: true, address: '0xe7129f5f15b381b67cc6cf53defa9071ca670f1f', connector: { id: 'trust', name: 'Trust' } }),
-  useDisconnect: () => ({ disconnectAsync: wagmi.disconnectAsync }),
-  useConnectors: () => [],
-  useConnect: () => ({ connectAsync: vi.fn() }),
+vi.mock('@/lib/wallet-runtime', () => ({
+  useWalletRuntime: () => ({
+    isConnected: true, address: '0xe7129f5f15b381b67cc6cf53defa9071ca670f1f', connector: { id: 'trust', name: 'Trust' },
+    connectors: [], connectAsync: vi.fn(), disconnectAsync: wagmi.disconnectAsync,
+  }),
 }));
 vi.mock('sonner', () => ({ toast: Object.assign(vi.fn(), { dismiss, error: vi.fn(), success: vi.fn() }) }));
 vi.mock('@/components/app/WagmiScope', () => ({ WagmiScope: ({ children }: { children: ReactNode }) => <>{children}</> }));
@@ -22,13 +22,9 @@ vi.mock('@/contexts/AuthContext', async () => ({
   useAuth: () => ({ isConnecting: false, isAuthenticated: false, supabaseUserId: null, setWagmiAuthIntent }),
 }));
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (_key: string, fallback?: string) => fallback ?? _key }) }));
-vi.mock('@/lib/login-probes', () => ({
-  loginProbesSnapshot: () => ({ telegram: false, passkey: false }),
-  resolveLoginProbes: async () => ({ telegram: false, passkey: false }),
-}));
-vi.mock('@/lib/wagmi', () => ({ clearWagmiStorage: vi.fn() }));
+vi.mock('@/lib/passkey-support', () => ({ usePasskeySupport: () => false }));
 vi.mock('../LoginSavedProfiles', () => ({ LoginSavedProfiles: () => null }));
-vi.mock('../LoginWalletsStep', () => ({ LoginWalletsStep: () => <button>Continue</button> }));
+vi.mock('../LoginWalletsStep', () => ({ warmWalletKit: vi.fn(), LoginWalletsStep: () => <button>Continue</button> }));
 
 afterEach(() => { cleanup(); vi.clearAllMocks(); });
 

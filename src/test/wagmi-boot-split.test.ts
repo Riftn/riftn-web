@@ -39,6 +39,7 @@ describe('wagmi boot split', () => {
       'src/App.tsx',
       'src/components/app/WalletProviders.tsx',
       'src/contexts/AuthProvider.tsx',
+      'src/components/app/login/LoginWalletKit.tsx',
       'src/components/app/login/LoginWalletsStep.tsx',
       'src/components/app/login/LoginModalBody.tsx',
       'src/components/app/wallet-setup/ConnectLinkedWalletBody.tsx',
@@ -58,7 +59,7 @@ describe('wagmi boot split', () => {
     const linked = read('src/components/app/wallet-setup/ConnectLinkedWalletBody.tsx');
     expect(linked.indexOf('ensureWalletConnectors()')).toBeLessThan(linked.indexOf('connectorMatchesWallet(c, wallet)'));
 
-    const step = read('src/components/app/login/LoginWalletsStep.tsx');
+    const step = read('src/components/app/login/LoginWalletKit.tsx');
     expect(step).toContain('connectorsReady');
     expect(step.indexOf('if (!connectorsReady)')).toBeLessThan(step.indexOf('<RainbowKitProvider'));
   });
@@ -96,9 +97,26 @@ describe('wagmi boot split', () => {
     expect(read('src/components/app/WalletProviders.tsx')).toContain("import('@/components/app/WagmiRuntime')");
   });
 
+  // The sheet's options once waited for the wallet code to download and run
+  // (2.8 s on the home page) because its body imported wagmi.
+  it('the sign-in options and what they do never import wagmi or wait for it', () => {
+    for (const f of [
+      'src/components/app/LoginModal.tsx',
+      'src/components/app/login/LoginOptions.tsx',
+      'src/components/app/login/LoginModalBody.tsx',
+      'src/components/app/login/LoginWalletsStep.tsx',
+    ]) {
+      const src = read(f);
+      expect(src, f).not.toMatch(HEAVY);
+      expect(src, f).not.toMatch(/^import (?!type )[^;]*from 'wagmi[^']*'/m);
+      expect(src, f).not.toMatch(/^import (?!type )[^;]*from '(@\/lib\/wagmi|@\/components\/app\/WagmiScope|\.\/LoginWalletKit)'/m);
+    }
+    expect(read('src/components/app/LoginModal.tsx')).not.toContain("import('@/lib/wagmi-wallets')");
+  });
+
   it('the surfaces that call wagmi hooks provide their own WagmiScope', () => {
     for (const f of [
-      'src/components/app/login/LoginModalBody.tsx',
+      'src/components/app/login/LoginWalletsStep.tsx',
       'src/components/app/wallet-setup/ConnectLinkedWalletBody.tsx',
       'src/components/app/settings/EnsHandleSettings.tsx',
     ]) {

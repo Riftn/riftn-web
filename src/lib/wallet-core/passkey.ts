@@ -155,19 +155,7 @@ function classifyWebAuthnError(err: unknown): Error {
  * ID / Touch ID / Windows Hello / Android biometric case). Enrolment verifies
  * PRF for real and throws PasskeyUnsupportedError if the answer is no.
  */
-export async function isBiometricUnlockAvailable(): Promise<boolean> {
-  try {
-    if (typeof window === "undefined") return false;
-    if (!window.PublicKeyCredential || !navigator.credentials?.create) return false;
-    // Non-secure contexts have no WebAuthn at all (localhost counts as secure).
-    if (!window.isSecureContext) return false;
-    const fn = window.PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable;
-    if (typeof fn !== "function") return false;
-    return await window.PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable();
-  } catch {
-    return false;
-  }
-}
+export { isBiometricUnlockAvailable } from '@/lib/passkey-support';
 
 /** Best-effort human label so a user can tell their enrolled devices apart. */
 export function describeThisDevice(): string {

@@ -16,7 +16,7 @@ import { gear, sharedGear } from './gear';
 import { cleaners } from './cleaners';
 import { BEAT, fixtures, LENGTH } from './lightshow';
 import { breaks, dances, person, type Move } from './people';
-import { hearing } from './desk-sounds';
+import { hearing, voiceFrom } from './desk-sounds';
 import { visitors, type Spot } from './visitors';
 import { glass, workWall, type Section } from './wall';
 import skyline from './night.webp';
@@ -131,7 +131,7 @@ export function enter(host: HTMLElement, {proximity,inspect,...report}: Report) 
     scene.add(actor.root);
     // Round the back of the desk and into the aisle.
     const free=s*Math.min(1,Math.abs(x)-1.72), way=[at(post.x,0,z-1.32),at(free,0,z-1.32),at(free,0,z-.4)];
-    return {...actor,s,post,way,busy:false,state:'desk' as 'desk'|'out'|'party'|'home'|'rush',leg:0,until:0,goal:at(),pause:0,routine:[dances[i]],began:0,move:undefined as Move|undefined,moment:undefined as Move|undefined,rest:6+i*5+Math.random()*9};
+    return {...actor,s,post,way,busy:false,state:'desk' as 'desk'|'out'|'party'|'home'|'rush',leg:0,until:0,goal:at(),pause:0,routine:[dances[i]],began:0,move:undefined as Move|undefined,moment:undefined as Move|undefined,answer:undefined as {move:Move;left:number}|undefined,rest:6+i*5+Math.random()*9};
   });
   const displays=desks.map((desk,i)=>deskScreen(scene,desk,compact));
   const tech=new T.Group(), common=sharedGear();scene.add(tech);
@@ -333,6 +333,8 @@ export function enter(host: HTMLElement, {proximity,inspect,...report}: Report) 
           actor.rest=actor.moment?3.4:11+Math.random()*22;
         }else if(alarm||watched)actor.moment=undefined;
         move=actor.moment;
+        // Somebody said something to them: that comes before anything else but an emergency, and they turn to you for it.
+        if(actor.answer && !alarm){move=actor.answer.move;heading=focus===i?0:Math.atan2(p.x-here.x,p.z-here.z);if((actor.answer.left-=dt)<=0)actor.answer=undefined;}
         // Echo, Kai and Juno can't sit still in an emergency.
         if(alarm && (i===0||i===2||i===3) && focus!==i && clock>actor.until){actor.state='out';actor.leg=0;}
       }
@@ -474,11 +476,14 @@ export function enter(host: HTMLElement, {proximity,inspect,...report}: Report) 
     status(rows:Status){alert.write(rows);},
     /** One of the team says something, to the room with a wave or `quiet`, just looking at you. */
     words(who:number,text:string,seconds:number,about?:string,quiet=false){
+      if(!text){missed.delete(who);others.words(who,people[who].root.position,'',0);return;}
       if(quiet)leaning[who]=seconds;else hello[who]=Math.min(1.5,seconds);
       // Nothing is drawn on another tab, so bubbles would pile up until you are back.
       if(document.hidden)missed.set(who,{text,until:performance.now()+seconds*1000,about});
       else others.words(who,people[who].root.position,text,seconds,about);
     },
+    /** One of the team answers with a gesture. Someone on their way somewhere, or dancing, keeps doing that. */
+    gesture(who:number,move:Move,seconds=2.8){const actor=people[who];if(actor.state==='desk' && !still)actor.answer={move,left:seconds};},
     /** The other people in here. */
     others,
     /** Someone else waved, or started the dancing. */
@@ -491,6 +496,8 @@ export function enter(host: HTMLElement, {proximity,inspect,...report}: Report) 
     },
     /** How every desk sounds from where you are. */
     heard:()=>desks.map(desk=>hearing({x:camera.position.x,z:camera.position.z,turn:camera.rotation.y},desk)),
+    /** How each of their voices reaches you, from wherever they are standing. */
+    voices:()=>people.map(({root})=>voiceFrom({x:camera.position.x,z:camera.position.z,turn:camera.rotation.y},root.position)),
     /** Whose face you are in, wherever they are standing, or -1. */
     close:()=>atWall||focus>=0?-1:tooClose(camera.position.x,camera.position.z,people.map(({root})=>root.position)),
     wall:toWall,leaveWall,

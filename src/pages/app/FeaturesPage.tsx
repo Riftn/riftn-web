@@ -1261,6 +1261,21 @@ export default function FeaturesPage() {
 const loadOffice = () => import('./hq/Office');
 const NightOffice = lazy(loadOffice);
 
+/** One request inside HQ: the same card as on the board, so everything you can do here you can do there. */
+function OfficeRequest({ id, vote, voting }: { id: string; vote: (id: string, voteType: 1 | -1, currentVote: number | undefined) => void; voting: boolean }) {
+  const { t } = useI18n();
+  const { data: feature, isLoading, isError, refetch } = useFeatureRequest(id);
+  const { data: votes } = useUserVotes();
+  if (isLoading) return <p role="status">{t('hq.loading', 'Loading…')}</p>;
+  if (isError) return <RequestLoadError retry={() => { void refetch(); }} />;
+  if (!feature) return <p>{t('hq.empty', 'No matching requests')}</p>;
+  return (
+    <SharedTranslationProvider key={id}>
+      <FeatureCard feature={feature} currentVote={votes?.[id]} onVote={vote} voteDisabled={voting} defaultCommentsOpen />
+    </SharedTranslationProvider>
+  );
+}
+
 function BuildBoard() {
   const immersive = useImmersivePage();
   const scroller = useAppTheme().theme === 'scroller';
@@ -1606,7 +1621,7 @@ function BuildBoard() {
         <Suspense fallback={createPortal(<Arrival loaded={0.4} leave={leaveOffice} />, document.body)}>
           <NightOffice lists={[featuresData ? allFeatures : undefined, inProgressFeatures, shippedFeatures]}
             errors={[isError, isErrorInProgress, isShippedLoadError]} close={leaveOffice} embedded={embedded}
-            open={id => { setOffice(false); setSearchParams({feature:id}); }}
+            request={id => <OfficeRequest id={id} vote={handleVote} voting={voteMutation.isPending} />}
             draft={value => {
               if (embedded) { bridge?.postMessage('hq:draft:' + value); return true; }
               if (!receiveDraft.current?.(value)) return false;

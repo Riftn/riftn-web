@@ -88,6 +88,10 @@ function write(bubble: ReturnType<typeof label>, text: string, about = '') {
   Object.assign(bubble, { wide: wide / 720, tall: (tall + 14) / 260, since: performance.now(), lift: undefined });
 }
 
+/** This many get their picture, name and words drawn. Past that, the ones further off are a light with a colour of their own. */
+const CLOSE_UP = 12, CROWD = 1000;
+const hueOf = (id: string) => Math.round((number(id) * 137.508) % 360);
+
 /** The other people in HQ: their picture floating where they stand, with their name over it and what they say. */
 export function visitors(scene: T.Scene) {
   const disc = new T.CircleGeometry(RADIUS, 48), ring = new T.TorusGeometry(RADIUS + 0.012, 0.011, 10, 64), flat = new T.PlaneGeometry(0.2, 0.2).translate(0, 0.1, 0);
@@ -96,12 +100,20 @@ export function visitors(scene: T.Scene) {
   // Never seen: it readies the graphics card for the first words.
   const first = label(8, 8); first.sprite.visible = false; signs.add(first.sprite);
   const here = new Map<string, ReturnType<typeof arrive>>();
+  /** Everyone on the floor, drawn close up or not, with where they stand now. */
+  const everyone = new Map<string, { visitor: Visitor; goal: Spot; x: number; z: number; colour: T.Color; aside: [number, number] }>();
+  // The whole crowd in two draws, whatever its size: small lights at waist height, so a full house never blocks the view.
+  const crowd = airy(new T.InstancedMesh(new T.PlaneGeometry(0.26, 0.26), new T.MeshBasicMaterial({ map: light, transparent: true, depthWrite: false, blending: T.AdditiveBlending, toneMapped: false }), CROWD)) as T.InstancedMesh;
+  const pools = airy(new T.InstancedMesh(new T.CircleGeometry(RADIUS, 12).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ map: light, transparent: true, opacity: 0.16, depthWrite: false, blending: T.AdditiveBlending }), CROWD)) as T.InstancedMesh;
+  for (const each of [crowd, pools]) { each.count = 0; each.frustumCulled = false; each.visible = false; each.instanceMatrix.setUsage(T.DynamicDrawUsage); scene.add(each); }
+  const place = new T.Matrix4(), turned = new T.Quaternion(), size = new T.Vector3(), up = new T.Vector3(0, 1, 0);
+  let chosen = 0, time = 0;
   /** The team's own speech, one bubble each. */
   const team = new Map<number, { bubble: ReturnType<typeof label>; spot: T.Vector3; spoke: number }>(), point = new T.Vector3();
 
   function arrive({ id, name, avatar, pose }: Visitor) {
     // Everyone gets a colour of their own, the same one on every screen.
-    const seed = number(id), hue = Math.round((seed * 137.508) % 360), glow = `hsl(${hue}, 100%, 82%)`;
+    const seed = number(id), hue = hueOf(id), glow = `hsl(${hue}, 100%, 82%)`;
     const root = new T.Group(), body = new T.Group();
     const face = new T.Mesh(disc, new T.MeshBasicMaterial({ map: portrait(name, avatar, hue) }));
     const rim = airy(new T.Mesh(ring, lit(`hsl(${hue}, 100%, 72%)`, 1.5))) as T.Mesh;
@@ -135,6 +147,41 @@ export function visitors(scene: T.Scene) {
       part.material.dispose();
     });
     for (const { sprite, map } of [tag, bubble]) { sprite.removeFromParent(); map.dispose(); sprite.material.dispose(); }
+  }
+
+  /** Who is near enough to be drawn close up. Someone already there keeps the place until another is clearly nearer. */
+  function choose(you: T.Vector3) {
+    const far = (id: string, x: number, z: number) => Math.hypot(you.x - x, you.z - z) - (here.has(id) ? 0.8 : 0);
+    const near = everyone.size <= CLOSE_UP ? [...everyone.values()] :
+      [...everyone.values()].map(person => ({ person, away: far(person.visitor.id, person.x, person.z) })).sort((a, b) => a.away - b.away).slice(0, CLOSE_UP).map(({ person }) => person);
+    const ids = new Set(near.map(({ visitor }) => visitor.id));
+    for (const id of [...here.keys()]) if (!ids.has(id)) leave(id);
+    for (const { visitor, goal, x, z } of near) if (!here.has(visitor.id)) {
+      const come = arrive({ ...visitor, pose: [x, z, goal[2], goal[3], goal[4]] });
+      come.goal = goal; here.set(visitor.id, come);
+    }
+  }
+  function drawCrowd(dt: number, camera: T.PerspectiveCamera) {
+    let n = 0;
+    if (everyone.size > here.size) for (const [id, person] of everyone) {
+      const gapX = person.goal[0] - person.x, gapZ = person.goal[1] - person.z, pull = Math.hypot(gapX, gapZ) > 5 ? 1 : ease(3, dt);
+      person.x += gapX * pull; person.z += gapZ * pull;
+      if (here.has(id) || n >= CROWD) continue;
+      // People who come in stand on the same spot, so in a crowd everyone keeps a little to their own side.
+      const x = person.x + person.aside[0], z = person.z + person.aside[1];
+      const away = Math.hypot(camera.position.x - x, camera.position.z - z);
+      if (away < 1) continue;
+      turned.setFromAxisAngle(up, Math.atan2(camera.position.x - x, camera.position.z - z));
+      crowd.setMatrixAt(n, place.compose(point.set(x, 0.78 + person.aside[1] * 0.12 + Math.sin(time * 1.7 + person.aside[0] * 9) * 0.04, z), turned, size.setScalar(1)));
+      pools.setMatrixAt(n, place.makeTranslation(x, 0.022, z));
+      crowd.setColorAt(n, person.colour); pools.setColorAt(n, person.colour); n++;
+    }
+    for (const each of [crowd, pools]) {
+      each.count = n; each.visible = n > 0;
+      if (!n) continue;
+      each.instanceMatrix.needsUpdate = true;
+      if (each.instanceColor) each.instanceColor.needsUpdate = true;
+    }
   }
 
   /** Keeps bubbles on screen, and moves them up until every one of them can be read. */
@@ -171,10 +218,19 @@ export function visitors(scene: T.Scene) {
     signs,
     /** Everyone who is here now. Anyone missing from the list has left. */
     all(list: Visitor[]) {
-      for (const id of [...here.keys()]) if (!list.some(visitor => visitor.id === id)) leave(id);
-      for (const visitor of list) if (!here.has(visitor.id)) here.set(visitor.id, arrive(visitor));
+      const ids = new Set(list.map(({ id }) => id));
+      for (const id of [...everyone.keys()]) if (!ids.has(id)) { everyone.delete(id); leave(id); }
+      for (const visitor of list) if (!everyone.has(visitor.id)) {
+        const seed = number(visitor.id), turn = seed * 2.399, off = 0.25 + (seed % 97) / 97;
+        everyone.set(visitor.id, { visitor, goal: visitor.pose, x: visitor.pose[0], z: visitor.pose[1], colour: new T.Color(`hsl(${hueOf(visitor.id)}, 85%, 68%)`), aside: [Math.cos(turn) * off, Math.sin(turn) * off] });
+      }
+      chosen = 0;
     },
-    move(id: string, pose: Spot) { const visitor = here.get(id); if (visitor) visitor.goal = pose; },
+    move(id: string, pose: Spot) {
+      const person = everyone.get(id), visitor = here.get(id);
+      if (person) person.goal = pose;
+      if (visitor) visitor.goal = pose;
+    },
     say(id: string, text: string) {
       const visitor = here.get(id);
       if (!visitor) return;
@@ -183,6 +239,8 @@ export function visitors(scene: T.Scene) {
     /** One of the team says something, from wherever they are now. */
     words(who: number, spot: T.Vector3, text: string, seconds: number, about?: string) {
       let voice = team.get(who);
+      // Cut short: the bubble goes with the voice.
+      if (!text) { if (voice) voice.spoke = Math.min(voice.spoke, 0.3); return; }
       if (!voice) { voice = { bubble: label(720, 260), spot, spoke: 0 }; signs.add(voice.bubble.sprite); team.set(who, voice); }
       write(voice.bubble, text, about); voice.spoke = seconds;
     },
@@ -197,8 +255,13 @@ export function visitors(scene: T.Scene) {
     step(dt: number, camera: T.PerspectiveCamera) {
       const you = camera.position;
       camera.updateMatrixWorld();
+      time += dt;
+      if ((chosen -= dt) <= 0) { chosen = 0.5; choose(you); }
+      drawCrowd(dt, camera);
       /** How far in front of you something is, which sets how big it looks. */
       const depth = (spot: T.Vector3) => Math.max(0.3, -point.set(spot.x, you.y, spot.z).applyMatrix4(camera.matrixWorldInverse).z);
+      // In a crowd pictures get smaller, so there is room between them.
+      const full = 1 - 0.45 * Math.min(1, Math.max(0, everyone.size - CLOSE_UP) / 60);
       for (const visitor of here.values()) {
         const { root, body, hand, tag, bubble, goal } = visitor, spot = root.position;
         const gapX = goal[0] - spot.x, gapZ = goal[1] - spot.z, gap = Math.hypot(gapX, gapZ);
@@ -208,7 +271,7 @@ export function visitors(scene: T.Scene) {
         visitor.grown += (1 - visitor.grown) * ease(6, dt); 
         const away = Math.hypot(you.x - spot.x, you.z - spot.z);
         // Someone right beside you shrinks instead of filling the screen.
-        root.scale.setScalar(visitor.grown * Math.min(1, 0.25 + away * 0.45));
+        root.scale.setScalar(visitor.grown * Math.min(1, 0.25 + away * 0.45) * full);
         visitor.clock += dt;
         visitor.dance = Math.max(0, visitor.dance - dt); visitor.wave = Math.max(0, visitor.wave - dt); visitor.spoke = Math.max(0, visitor.spoke - dt);
         // Pictures always face you, bob in the air, lean into a walk and bounce to a dance.
@@ -242,6 +305,8 @@ export function visitors(scene: T.Scene) {
       for (const { bubble: { sprite, map } } of team.values()) { sprite.removeFromParent(); map.dispose(); sprite.material.dispose(); }
       team.clear();
       for (const id of [...here.keys()]) leave(id);
+      everyone.clear();
+      for (const each of [crowd, pools]) { each.removeFromParent(); each.geometry.dispose(); (each.material as T.Material).dispose(); each.dispose(); }
       for (const shape of [disc, ring, flat]) shape.dispose();
       raised.dispose(); light.dispose();
     },

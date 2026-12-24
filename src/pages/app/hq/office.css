@@ -246,3 +246,28 @@ html:has(.night-hq) { scrollbar-gutter:auto; }
 .hq-alert i { background:#ff6a5e;animation:none; }
 .hq-alert span { font-variant-numeric:tabular-nums;color:#ffd9d4; }
 .hq-alert small { color:#ffd9d4; }
+
+.hq-more { white-space:pre-line;color:#d5e2ee; }
+.hq-said span { white-space:pre-line; }
+.hq-listed {
+  position:absolute;left:50%;top:calc(var(--top) + 106px);transform:translateX(-50%);z-index:4;display:flex;align-items:center;gap:12px;width:max-content;max-width:min(92vw,560px);
+  padding:10px 12px 10px 16px;border-radius:14px;background:#0a1226f7;border:1px solid #5dffa866;box-shadow:0 12px 44px #0008;animation:hq-in .3s ease-out;
+}
+.hq-listed p { margin:0;font-size:14px;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden; }
+.hq-listed p b { font-weight:600; }
+.hq-listed div { display:flex;gap:8px;flex:none; }
+.night-hq .hq-listed button { min-height:36px;padding:4px 12px;border-radius:10px;font-size:13px;box-shadow:none; }
+.night-hq .hq-listed .hq-listed-close { border:0;background:none;padding:0 6px;font-size:18px; }
+.night-hq .hq-pick button { justify-self:start;min-height:36px;margin-top:6px;padding:4px 14px;border-radius:10px;font-size:14px; }
+@media(max-width:840px) { .hq-listed { top:calc(var(--top) + 148px);flex-wrap:wrap; } .hq-listed .hq-listed-close { margin-left:auto; } .night-hq .hq-apps button { white-space:nowrap;padding-inline:9px; } }
+/* A request opened in the room. The page behind stays out of sight, and its menus and sheets come over the room. */
+.hq-request {
+  position:fixed;z-index:46;right:3%;top:calc(max(env(safe-area-inset-top),14px) + 54px);bottom:max(env(safe-area-inset-bottom),18px);width:min(94%,620px);display:flex;flex-direction:column;gap:12px;padding:16px;
+  border-radius:20px;background:#0a1018;border:1px solid #e6f4ff30;box-shadow:0 20px 70px #000a;color:#fff;animation:hq-in .25s ease-out;
+}
+.hq-request > div:first-child { display:flex;align-items:center;justify-content:space-between; }
+.hq-request > div:first-child button { min-height:40px;padding:6px 16px;border-radius:12px;border:1px solid #7aeeee66;color:#dff6ff;font-size:14px; }
+.hq-request > div:last-child { flex:1;min-height:0;overflow:auto;overscroll-behavior:contain; }
+.night-hq[open]:not(:modal) { z-index:45; }
+html:has(.night-hq[open]:not(:modal)) #root { visibility:hidden; }
+html:has(.night-hq[open]:not(:modal)) #root [data-sonner-toaster] { visibility:visible; }

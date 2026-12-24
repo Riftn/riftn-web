@@ -279,3 +279,9 @@ export function cacheImageForNavigation(queryClient: QueryClient, post: ImagePos
 export function cacheTextPostForNavigation(queryClient: QueryClient, post: TextPost): void {
   seedPostCache(queryClient, post.id, applyVoteCache(post.id, textPostToNFT(post)), post.articleSlug);
 }
+
+/** A post already read from the API: opens drawn from what is here, then fills in. */
+export function cacheNftForNavigation(queryClient: QueryClient, post: DeHubNFT): void {
+  const id = String(post.tokenId);
+  seedPostCache(queryClient, id, applyVoteCache(id, post));
+}
