@@ -1,0 +1,144 @@
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { ActivityControls } from './ActivityControls';
+import type { ActivityPlay } from './activity-play';
+
+const h = vi.hoisted(() => ({
+  signedIn: true, login: vi.fn(), send: vi.fn(), comment: vi.fn(), rsvp: vi.fn(), room: vi.fn(),
+  stage: { currentSpace: null as null | { id: string }, myRole: null as null | string, hasRaisedHand: false, joinSpace: vi.fn(), raiseHand: vi.fn(), lowerHand: vi.fn() },
+}));
+vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (_k: string, o: Record<string, string>) => String(o?.defaultValue ?? _k).replace(/\{\{(\w+)\}\}/g, (_m, k) => String(o[k])) }) }));
+vi.mock('@/contexts/AuthContext', () => ({ useAuth: () => ({ isAuthenticated: h.signedIn, openLoginModal: h.login, walletAddress: '0xme', user: { username: 'me' } }) }));
+vi.mock('@/contexts/StageContext', () => ({ useStage: () => h.stage }));
+vi.mock('@/hooks/use-livechat', () => ({ useLiveChatMessages: (room: string) => { h.room(room); return { send: h.send }; } }));
+vi.mock('@/hooks/use-events', () => ({ useEventRsvp: () => ({ data: null }), useToggleRsvp: () => ({ mutate: h.rsvp, isPending: false }) }));
+vi.mock('@/hooks/use-stage-reminders', () => ({ useStageReminder: () => ({ hasReminder: false, toggleReminder: vi.fn(), isToggling: false }) }));
+vi.mock('@/hooks/use-notify-when-live', () => ({ useNotifyWhenLive: () => vi.fn() }));
+vi.mock('@/lib/api/dehub/comments', () => ({ postComment: h.comment }));
+vi.mock('@/lib/api/dehub/social', () => ({ voteOnPost: vi.fn(async () => ({})) }));
+vi.mock('@/components/app/modals/TipModalLazy', () => ({ TipModalLazy: () => null }));
+
+const run = vi.fn();
+const onFocus = vi.fn();
+const author = { address: '0xa', username: 'mira', displayName: 'Mira', avatarImageUrl: null };
+function draw(play: Partial<ActivityPlay>, video: HTMLVideoElement | null = null) {
+  const ui = (
+    <QueryClientProvider client={new QueryClient()}>
+      <ActivityControls play={{ kind: 'post', hideIds: [], main: { label: 'Go', icon: 'go', run }, ...play } as ActivityPlay}
+        author={author} face={null} own={false} following={false} video={video} onFocus={onFocus} />
+    </QueryClientProvider>
+  );
+  const view = render(ui);
+  return { ...view, again: () => view.rerender(ui) };
+}
+const live: Partial<ActivityPlay> = { kind: 'stream', live: { streamId: '6b2a692a735fe7767824e663', urls: ['x'], tokenId: 7 }, heart: '7' };
+
+describe('the foot of an activity page', () => {
+  beforeEach(() => { vi.clearAllMocks(); h.signedIn = true; Object.assign(h.stage, { currentSpace: null, myRole: null, hasRaisedHand: false }); });
+
+  it('joins the live chat only once the field is used, and says it there', async () => {
+    h.send.mockResolvedValue(undefined);
+    draw(live);
+    const field = screen.getByLabelText('Say something to Mira');
+    expect(h.room).not.toHaveBeenCalled();
+    fireEvent.focus(field);
+    expect(h.room).toHaveBeenCalledWith('stream:7');
+    expect(onFocus).toHaveBeenLastCalledWith('typing');
+    fireEvent.change(field, { target: { value: ' hello ' } });
+    fireEvent.keyDown(field, { key: 'Enter' });
+    await waitFor(() => expect(field).toHaveValue(''));
+    expect(h.send).toHaveBeenCalledWith('hello');
+  });
+
+  it('never talks in the public chat when the live has no post number yet', () => {
+    draw({ kind: 'stream', live: { streamId: '6b2a692a735fe7767824e663', urls: ['x'] } });
+    expect(screen.queryByLabelText('Say something to Mira')).toBeNull();
+    expect(screen.getByText('Go')).toBeTruthy();
+  });
+
+  it('keeps the words when a comment does not go up', async () => {
+    h.comment.mockRejectedValue(new Error('no'));
+    draw({ show: { type: 'post' }, heart: '9' });
+    const field = screen.getByLabelText('Add a comment');
+    fireEvent.change(field, { target: { value: 'nice' } });
+    fireEvent.click(screen.getByLabelText('Send'));
+    await waitFor(() => expect(h.comment).toHaveBeenCalledWith('9', 'nice'));
+    expect(field).toHaveValue('nice');
+  });
+
+  it('asks a signed-out reader to sign in', () => {
+    h.signedIn = false;
+    draw(live);
+    fireEvent.click(screen.getByLabelText('Say something to Mira'));
+    expect(h.login).toHaveBeenCalled();
+  });
+
+  it('joins the stage, then puts the hand up', async () => {
+    h.stage.joinSpace.mockResolvedValue(true);
+    const view = draw({ kind: 'stage', show: { type: 'stage', spaceId: 's1' } });
+    fireEvent.click(screen.getByText('Ask to speak'));
+    expect(h.stage.joinSpace).toHaveBeenCalledWith('s1');
+    expect(h.stage.raiseHand).not.toHaveBeenCalled();
+    Object.assign(h.stage, { currentSpace: { id: 's1' }, myRole: 'listener' });
+    view.unmount();
+    draw({ kind: 'stage', show: { type: 'stage', spaceId: 's1' } });
+    fireEvent.click(screen.getByText('Ask to speak'));
+    await waitFor(() => expect(h.stage.raiseHand).toHaveBeenCalledTimes(1));
+  });
+
+  it('opens the full page from the same white key on every kind', () => {
+    const kinds: [Partial<ActivityPlay>, string][] = [
+      [live, 'Join'], [{ kind: 'stage', show: { type: 'stage', spaceId: 's1' } }, 'Join'], [{ kind: 'replay', show: { type: 'replay', url: 'x' } }, 'Watch'],
+      [{ kind: 'mint', show: { type: 'mint', postId: '1', price: '0.02 ETH' } }, 'Collect'], [{ kind: 'event', toggle: { type: 'rsvp', eventId: 'e' } }, 'Open'],
+      [{ show: { type: 'post' }, heart: '9' }, 'Open'], [{ kind: 'scheduledStage', toggle: { type: 'stageReminder', spaceId: 's1' } }, 'Open'],
+      [{ kind: 'scheduledLive', toggle: { type: 'notifyLive', creator: '0xa' } }, 'Open'],
+    ];
+    kinds.forEach(([play, word], i) => {
+      const view = draw(play);
+      fireEvent.click(screen.getByRole('button', { name: word }));
+      expect(run).toHaveBeenCalledTimes(i + 1);
+      view.unmount();
+    });
+  });
+
+  it('shows the price of a mint, or the way to its post when it has none', () => {
+    const view = draw({ kind: 'mint', show: { type: 'mint', postId: '1', price: '0.02 ETH' } });
+    expect(screen.getByText('0.02 ETH')).toBeTruthy();
+    view.unmount();
+    const post = vi.fn();
+    draw({ kind: 'mint', show: { type: 'mint', postId: '1' }, second: { label: 'Go to post', icon: 'go', run: post } });
+    fireEvent.click(screen.getByText('Go to post'));
+    expect(post).toHaveBeenCalled();
+  });
+
+  it('answers an event with Going, Maybe or Can’t', () => {
+    draw({ kind: 'event', toggle: { type: 'rsvp', eventId: 'e' } });
+    fireEvent.click(screen.getByText('Maybe'));
+    expect(h.rsvp).toHaveBeenCalledWith({ eventId: 'e', status: 'interested' }, expect.anything());
+    fireEvent.click(screen.getByText("Can't"));
+    expect(h.rsvp).toHaveBeenLastCalledWith({ eventId: 'e', status: 'remove' }, expect.anything());
+  });
+
+  it('moves the replay to the moment picked', () => {
+    const video = document.createElement('video');
+    Object.defineProperty(video, 'duration', { value: 100 });
+    video.play = vi.fn(async () => {});
+    draw({ kind: 'replay', show: { type: 'replay', url: 'x' } }, video);
+    fireEvent.change(screen.getByRole('slider'), { target: { value: '40' } });
+    expect(video.currentTime).toBe(40);
+    expect(onFocus).toHaveBeenLastCalledWith('hold');
+  });
+
+  it('takes the next seat, unless the lobby is full', () => {
+    const seat = vi.fn();
+    const show = { type: 'lobby' as const, game: 'G', players: 3, max: 8, cover: '', seat };
+    const view = draw({ kind: 'lobby', show });
+    fireEvent.click(screen.getByRole('button', { name: 'Join' }));
+    expect(seat).toHaveBeenCalled();
+    view.unmount();
+    draw({ kind: 'lobby', show: { ...show, players: 8 } });
+    expect(screen.getByText('Lobby full')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Join' })).toBeDisabled();
+  });
+});
