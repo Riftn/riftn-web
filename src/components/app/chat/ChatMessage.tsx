@@ -54,7 +54,8 @@ import { ChatReactorsDrawer } from './ChatReactorsDrawer';
 import { SendStatus } from './SendStatus';
 import { ChatLineActions } from './ChatLineActions';
 import { FullscreenImageViewerLazy } from '@/components/app/cards/FullscreenImageViewerLazy';
-import { profilePath } from '@/lib/profile-path';
+import { ASSISTANT_PROFILE_PATH, profilePath } from '@/lib/profile-path';
+import { ASSISTANT_AVATAR, ASSISTANT_USERNAME } from '@/lib/assistant';
 import { stripBold } from '@/lib/bold-markup';
 import { formatCount } from '@/lib/format-count';
 import { ThemedIcon } from '@/components/app/war/WarHudIcon';
@@ -166,6 +167,8 @@ interface ChatMessageProps {
   onTip?: (message: Message) => void;
   /** Signed out: Reply opens the sign-in sheet. */
   onSignIn?: () => void;
+  /** A line from @assistant: its own picture, name and AI chip. Everything else works as on any line. */
+  assistant?: boolean;
 }
 
 /**
@@ -327,6 +330,7 @@ export const ChatMessage = memo(function ChatMessage({
   lineActions = false,
   onTip,
   onSignIn,
+  assistant = false,
 }: ChatMessageProps) {
   // Your own line carries a small ring while it is going out; when it lands
   // the ring stops in its fixed box, so the line never shifts.
@@ -396,7 +400,12 @@ export const ChatMessage = memo(function ChatMessage({
     return `${dd}/${mm}/${yy}`;
   };
 
+  const senderName = assistant ? _copy('copy.a39a7ffad4a3', { defaultValue: 'assistant' }) : message.userName;
   const handleProfileClick = () => {
+    if (assistant) {
+      navigate(ASSISTANT_PROFILE_PATH);
+      return;
+    }
     if (message.userHandle) {
       seedProfileCache(queryClient, { address: message.userId, username: message.userHandle, displayName: message.userName, avatarUrl: message.userAvatar }, currentUserAddress || undefined);
       navigate(profilePath(message.userHandle));
@@ -426,7 +435,7 @@ export const ChatMessage = memo(function ChatMessage({
     if (!mine) onReact?.(message.id, emoji);
   } : undefined);
 
-  const isClickable = !!message.userHandle;
+  const isClickable = assistant || !!message.userHandle;
 
   // Hold the line on a phone: a sheet with reactions and actions. Safari never
   // shows the hover buttons on a tap and a long press there only selected the
@@ -437,7 +446,7 @@ export const ChatMessage = memo(function ChatMessage({
   // Right-click with a mouse: the menu opens where the pointer is.
   const menuPoint = useMenuPoint();
   const saveGifAction = useSaveGifAction();
-  const authorLookup = holdOpen || menuPoint.mounted ? message.userId : undefined;
+  const authorLookup = !assistant && (holdOpen || menuPoint.mounted) ? message.userId : undefined;
   const { data: author } = useDeHubProfile({ userId: authorLookup, address: currentUserAddress || undefined, enabled: !!authorLookup });
   const authorLocalTime = useProfileLocalTime(author?.customs?.publicTimeZone);
   const localTimeLabel = localTimeLine(_copy as never, authorLocalTime, author?.customs?.publicTimeZone) || undefined;
@@ -572,7 +581,7 @@ export const ChatMessage = memo(function ChatMessage({
     <ChatHoldSheet
       open={holdOpen}
       onOpenChange={setHoldOpen}
-      preview={{ sender: message.userName, text: message.type === 'text' ? chatDisplayText : message.type }}
+      preview={{ sender: senderName, text: message.type === 'text' ? chatDisplayText : message.type }}
       quickReactions={onReact ? QUICK_CHAT_REACTIONS.slice(0, 6) : null}
       mine={mineReactions}
       onReact={handleQuickReact}
@@ -626,9 +635,9 @@ export const ChatMessage = memo(function ChatMessage({
         className={`flex-shrink-0 ${isClickable ? 'cursor-pointer' : 'cursor-default'}`}
       >
         <ChatAvatar
-          src={message.userAvatar}
-          address={message.userId}
-          name={message.userName}
+          src={assistant ? ASSISTANT_AVATAR : message.userAvatar}
+          address={assistant ? undefined : message.userId}
+          name={senderName}
           className="w-8 h-8"
         />
       </button>
@@ -666,11 +675,22 @@ export const ChatMessage = memo(function ChatMessage({
               disabled={!isClickable}
               className={`font-semibold text-white text-sm truncate ${isClickable ? 'hover:underline cursor-pointer' : 'cursor-default'}`}
             >
-              {message.userName}
+              {senderName}
             </button>
-            <StakingBadgeInline badgeBalance={message.badgeBalance} badgeLock={message.badgeLock} username={message.userHandle} />
-            <ChatPetBadge address={message.userId} fit />
+            {assistant ? (
+              <BadgeIcon username={ASSISTANT_USERNAME} className="w-[1em] h-[1em]" />
+            ) : (
+              <>
+                <StakingBadgeInline badgeBalance={message.badgeBalance} badgeLock={message.badgeLock} username={message.userHandle} />
+                <ChatPetBadge address={message.userId} fit />
+              </>
+            )}
           </span>
+          {assistant && (
+            <span className="text-[10px] uppercase tracking-wide px-1.5 py-px rounded bg-white/10 text-zinc-300 border border-white/15">
+              {_copy('copy.11fb682be0a0', { defaultValue: 'AI' })}
+            </span>
+          )}
           <ModeratorBadge address={message.userId} moderators={moderators} />
 
           {/* Everything lives in the message menu (right-click, or this "..." for keyboard). */}

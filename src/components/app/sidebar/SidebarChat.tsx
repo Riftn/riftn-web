@@ -95,7 +95,7 @@ import { personName } from '@/lib/person-name';
 /** Lines the side chat opens on, and reads back per press of Load older. */
 const SIDE_CHAT_PAGE = 30;
 
-function SidebarMessageBody({ content, onEditAt }: { content: string; onEditAt?: (caret: number | null) => void }) {
+function SidebarMessageBody({ content, onEditAt, className }: { content: string; onEditAt?: (caret: number | null) => void; className?: string }) {
   const { links, displayText } = useDehubLinks(content);
   return (
     <>
@@ -105,7 +105,7 @@ function SidebarMessageBody({ content, onEditAt }: { content: string; onEditAt?:
           className={cn(onEditAt && 'cursor-text')}
           onClick={onEditAt ? editOnClick((caret) => onEditAt(displayText === content ? caret : null)) : undefined}
         >
-          <TranslatableText text={displayText} className="chat-body text-xs text-zinc-300 break-words" as="p" auto="chat" />
+          <TranslatableText text={displayText} className={cn('chat-body text-xs text-zinc-300 break-words', className)} as="p" auto="chat" />
         </div>
       )}
       <DehubLinkEmbeds links={links} compact />
@@ -507,7 +507,7 @@ export function SidebarChat({ isActive }: SidebarChatProps) {
     const saveGif = saveGifAction(menuMsg.message_type === 'gif' ? sideMediaUrl : null);
     if (saveGif) menuActions.push(saveGif);
     if (sideMediaUrl) menuActions.push({ key: 'copy-media', icon: menuIcons.copyMedia, label: _copy('msgMenu.copyMedia', { defaultValue: 'Copy Media' }), onSelect: () => copyMediaWithToast(sideMediaUrl, menuMsg.message_type === 'gif' ? 'gif' : 'image', _copy) });
-    if (!own && roomId === 'global' && !staff.includes((menuMsg.sender_address || '').toLowerCase()) && !menuMsg.send_state) menuActions.push({
+    if (!own && roomId === 'global' && !isAssistantAddress(menuMsg.sender_address) && !staff.includes((menuMsg.sender_address || '').toLowerCase()) && !menuMsg.send_state) menuActions.push({
       key: 'downvote', divided: true, icon: menuIcons.downvote,
       label: menuMsg.downvoted ? _copy('publicChat.removeDownvote', { defaultValue: 'Remove downvote' }) : _copy('publicChat.downvote', { defaultValue: 'Downvote' }),
       onSelect: () => (isAuthenticated ? toggleDownvote(menuMsg.id) : openLoginModal()),
@@ -597,14 +597,21 @@ export function SidebarChat({ isActive }: SidebarChatProps) {
                     : null;
 
               if (assistantView) {
+                // A real line takes reactions and the menu like anyone's; a
+                // reply that only exists on this screen can't.
+                const line = item.type === 'message' ? item.data : null;
                 return (
                   <div
                     key={assistantView.id}
                     data-message-id={assistantView.id}
+                    data-assistant-row
+                    data-msg-menu-open={line && menuPoint.point && menuMsg?.id === line.id ? '' : undefined}
+                    onContextMenu={line ? (e) => openLineMenu(e, line) : undefined}
+                    onDoubleClick={line ? (e) => dblClickReact(e, line.reactions, walletAddress, isAuthenticated && ((emoji) => addReaction(line.id, emoji))) : undefined}
                     className="group relative"
                     style={{ paddingLeft: '10px', paddingRight: '10px' }}
                   >
-                    <div className="flex items-start gap-2">
+                    <div className="relative flex items-start gap-2">
                       <button type="button" onClick={() => navigate(ASSISTANT_PROFILE_PATH)} className="flex-shrink-0" aria-label={_copy("copy.a39a7ffad4a3", { defaultValue: "assistant" })}>
                       <Avatar className="w-6 h-6 flex-shrink-0">
                         <AvatarImage src={assistantAvatar} alt={_copy("copy.a39a7ffad4a3", { defaultValue: "assistant" })} />
@@ -625,13 +632,31 @@ export function SidebarChat({ isActive }: SidebarChatProps) {
                             <button type="button" onClick={() => navigate(ASSISTANT_PROFILE_PATH)} className="font-semibold text-white hover:underline">{_copy("copy.a39a7ffad4a3", { defaultValue: "assistant" })}</button>
                             <BadgeIcon username={ASSISTANT_USERNAME} className="w-[1em] h-[1em]" />
                           </span>
-                          <span className="text-[8px] uppercase tracking-wide px-1 py-px rounded bg-primary/20 text-primary border border-primary/30">
+                          <span className="text-[8px] uppercase tracking-wide px-1 py-px rounded bg-white/10 text-zinc-300 border border-white/15">
                             AI
                           </span>
                           <span className="text-zinc-600 text-[10px]">{formatTimeAgo(assistantView.at)}</span>
                         </span>
-                        <p className="chat-body text-xs text-zinc-300 break-words whitespace-pre-wrap">{assistantView.content}</p>
+                        <SidebarMessageBody content={assistantView.content} className="whitespace-pre-wrap" />
+                        {line && (
+                          <SidebarReactions
+                            reactions={line.reactions ?? {}}
+                            currentUserAddress={walletAddress || undefined}
+                            onReact={addReaction}
+                            onRemoveReaction={removeReaction}
+                            messageId={line.id}
+                          />
+                        )}
                       </div>
+                      {line && (
+                        <div data-sidebar-chat-actions className="pointer-events-none absolute right-0 top-0 z-10 rounded-l-md bg-zinc-900/90 pl-0.5 opacity-0 backdrop-blur-sm transition-opacity group-hover:pointer-events-auto group-hover:opacity-100 group-focus-within:pointer-events-auto group-focus-within:opacity-100">
+                          <MessageMoreButton
+                            plain
+                            className="h-5 w-5"
+                            onOpen={(point) => { setMenuMsg(line); menuPoint.openAt(point); }}
+                          />
+                        </div>
+                      )}
                     </div>
                   </div>
                 );
