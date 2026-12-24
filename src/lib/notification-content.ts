@@ -120,7 +120,9 @@ export function localizedNotificationContent(
       ? t('notifications.badgeTierDown', { tier: item.metadata.tier })
       : t('notifications.badgeTierLost');
   }
-  const name = item.actor?.displayName || item.actorUsername || item.actor?.username || item.latestActorNames?.[0] || item.actorAddress;
+  const name = item.actor?.displayName || item.actorUsername || item.actor?.username || item.latestActorNames?.[0] || item.actorAddress
+    // Somebody who tips without their name.
+    || (item.type === 'tip' ? t('liveOverlay.someone', { defaultValue: 'Someone' }) : '');
   if (!name) return null;
   const count = item.aggregatedCount ?? 1;
   const multipleActors = count > 1 && (item.type === 'following' || new Set(item.latestActorNames).size > 1);

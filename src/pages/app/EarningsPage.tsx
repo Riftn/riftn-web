@@ -51,13 +51,14 @@ import { getMyAudience } from '@/lib/api/dehub/post-stats';
 import { AudienceWeeks } from '@/components/app/post-stats/AudienceWeeks';
 import { personName, personHandle, shortWallet } from '@/lib/person-name';
 import { DayRow, EarningsCalendar, StoodOut, TopPosts, UsualKey, chartPins, useSwings } from '@/components/app/earnings/EarningsHighlights';
+import { SupportersTab, TippersOverview } from '@/components/app/earnings/Supporters';
 import { InsightsTab } from '@/components/app/earnings/InsightsTab';
 import { monthRange } from '@/lib/earnings-insights';
 
 type Preset = 'today' | 'yesterday' | '7' | '30' | '90' | 'month' | 'year' | 'all' | 'custom';
 const PRESETS: Preset[] = ['today', 'yesterday', '7', '30', '90', 'month', 'year', 'all', 'custom'];
-type Tab = 'overview' | 'insights' | 'sources' | 'posts' | 'transactions' | 'audience' | 'compare';
-const TABS: readonly Tab[] = ['overview', 'insights', 'sources', 'posts', 'transactions', 'audience', 'compare'];
+type Tab = 'overview' | 'supporters' | 'insights' | 'sources' | 'posts' | 'transactions' | 'audience' | 'compare';
+const TABS: readonly Tab[] = ['overview', 'supporters', 'insights', 'sources', 'posts', 'transactions', 'audience', 'compare'];
 
 function deviceTimeZone(): string {
   try {
@@ -349,6 +350,7 @@ function Overview({ data, previous, compare, onCompare, onSource, tz }: {
         </div>
         <HeroChart data={data} previous={compare ? previous : null} locale={locale} />
       </PageSection>
+      <TippersOverview onAll={() => onSource('tips')} />
       {data.granularity === 'day' ? (
         <StoodOut
           days={data.buckets.map((b) => ({ date: b.key, value: b.net, post: bucketPost(b) }))}
@@ -849,6 +851,7 @@ export default function EarningsPage() {
 
   const tabs = [
     { id: 'overview' as const, label: t('earnings.tabOverview', 'Overview') },
+    { id: 'supporters' as const, label: t('supporters.tab', 'Supporters') },
     { id: 'insights' as const, label: t('earningsInsights.tab', 'Insights') },
     { id: 'sources' as const, label: t('earnings.tabSources', 'Sources') },
     { id: 'posts' as const, label: t('earnings.tabPosts', 'Posts') },
@@ -886,6 +889,8 @@ export default function EarningsPage() {
                   action={<KitButton onClick={() => void connect()}>{t('myWeek.signInAction', 'Sign in')}</KitButton>}
                 />
               </PageSection>
+            ) : tab === 'supporters' ? (
+              <SupportersTab />
             ) : tab === 'insights' ? (
               <InsightsTab tz={tz} />
             ) : tab === 'audience' ? (

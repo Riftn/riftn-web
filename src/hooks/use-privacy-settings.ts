@@ -54,6 +54,13 @@ export const LIKES_VISIBILITY_KEY = 'likesVisibility';
 /** Absent means public: replies show on the profile unless the owner hides them. */
 export const REPLIES_VISIBILITY_KEY = 'repliesVisibility';
 
+/** Absent means public: 'hidden' shows the tipper as "Someone" to the people they tip. */
+export const TIP_NAME_VISIBILITY_KEY = 'tipNameVisibility';
+
+export function tipNameShown(customs: Record<string, unknown> | null | undefined): boolean {
+  return customs?.[TIP_NAME_VISIBILITY_KEY] !== 'hidden';
+}
+
 export function repliesArePublic(customs: Record<string, unknown> | null | undefined): boolean {
   return customs?.[REPLIES_VISIBILITY_KEY] !== 'private';
 }
@@ -141,6 +148,7 @@ export function usePrivacySettings({ refreshOnMount = true } = {}) {
       show_follower_counts?: boolean;
       show_likes?: boolean;
       show_replies?: boolean;
+      show_tip_name?: boolean;
       show_collected?: boolean;
       show_streamer_level?: boolean;
       show_books?: boolean;
@@ -225,6 +233,9 @@ export function usePrivacySettings({ refreshOnMount = true } = {}) {
       if (updates.show_replies !== undefined) {
         customsUpdates[REPLIES_VISIBILITY_KEY] = updates.show_replies ? 'public' : 'private';
       }
+      if (updates.show_tip_name !== undefined) {
+        customsUpdates[TIP_NAME_VISIBILITY_KEY] = updates.show_tip_name ? 'public' : 'hidden';
+      }
       if (updates.show_collected !== undefined) {
         customsUpdates[COLLECTED_VISIBILITY_KEY] = updates.show_collected ? 'public' : 'hidden';
       }
@@ -294,6 +305,7 @@ export function usePrivacySettings({ refreshOnMount = true } = {}) {
     show_follower_counts?: boolean;
     show_likes?: boolean;
     show_replies?: boolean;
+    show_tip_name?: boolean;
     show_collected?: boolean;
     show_streamer_level?: boolean;
     show_books?: boolean;
@@ -318,6 +330,7 @@ export function usePrivacySettings({ refreshOnMount = true } = {}) {
     showFollowingList,
     showLikes: likesArePublic(customs as Record<string, unknown> | undefined),
     showReplies: repliesArePublic(customs as Record<string, unknown> | undefined),
+    showTipName: tipNameShown(customs as Record<string, unknown> | undefined),
     showCollected: collectedIsPublic(customs as Record<string, unknown> | undefined),
     showStreamerLevel: streamerLevelShown(customs as Record<string, unknown> | undefined),
     showBooks: booksRowShown(customs),

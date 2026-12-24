@@ -11,6 +11,9 @@ describe('notification content', () => {
     instance.init({ lng: language, fallbackLng: 'en', resources: { en: { translation: en }, tr: { translation: tr } } });
     return instance.t.bind(instance);
   };
+  it('says Someone for a tip whose sender is not named', () => {
+    expect(localizedNotificationContent({ type: 'tip', content: 'x', amount: 25 } as never, translate('en'))).toMatch(/^Someone .*25/);
+  });
   it('keeps the original request as a normal follow only after that request is accepted', () => {
     const row = {
       _id: 'original', id: 'original', actorUsername: 'Araf', type: 'follow_request',

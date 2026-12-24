@@ -2003,7 +2003,7 @@ function ActivityPrivacyToggle() {
 function PrivacySettings() {
   const { t: _copy } = _useCopy();
   const { t } = useTranslation();
-  const { showFollowersList, showFollowingList, hideFollowerCounts, isPrivate, hideBadgeAndBalance, defaultPostVisibility, defaultLicense, aiScraping, showOnline, showLastSeen, showListening, showDislikes, showLikes, showReplies, showCollected, showStreamerLevel, showBooks, autoChapters, updateSettings, isUpdating, isLoading } = usePrivacySettings();
+  const { showFollowersList, showFollowingList, hideFollowerCounts, isPrivate, hideBadgeAndBalance, defaultPostVisibility, defaultLicense, aiScraping, showOnline, showLastSeen, showListening, showDislikes, showLikes, showReplies, showTipName, showCollected, showStreamerLevel, showBooks, autoChapters, updateSettings, isUpdating, isLoading } = usePrivacySettings();
   const { option: walletUnlockInterval, setOption: setWalletUnlockInterval } = useWalletUnlockInterval();
   const [isUpdatingVisibility, setIsUpdatingVisibility] = useState(false);
   const { user } = useAuthContext();
@@ -2213,6 +2213,15 @@ function PrivacySettings() {
             description={t('settings.showLikesDesc')}
             defaultChecked={showLikes}
             onCheckedChange={(checked) => updateSettings({ show_likes: checked })}
+            disabled={isUpdating || isLoading}
+          />
+          <SettingToggle
+            icon={Coins}
+            anchor="tip-name"
+            title={t('settings.showTipName')}
+            description={t('settings.showTipNameDesc')}
+            defaultChecked={showTipName}
+            onCheckedChange={(checked) => updateSettings({ show_tip_name: checked })}
             disabled={isUpdating || isLoading}
           />
           <SettingToggle
