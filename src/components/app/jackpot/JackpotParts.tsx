@@ -111,7 +111,7 @@ export function PersonAvatar({ person, size, ring }: { person: JackpotPerson; si
 const ORNAMENT_RINGS = ['#e5484d', '#3fb77a', GOLD, '#f5f5f5'];
 
 // The countdown ticks four times a second. Only repaint a bauble if its finish changes.
-const GlassBauble = memo(function GlassBauble({ gold, index }: { gold: boolean; index: number }) {
+export const GlassBauble = memo(function GlassBauble({ gold, index }: { gold: boolean; index: number }) {
   const id = useId().replace(/[^a-zA-Z0-9]/g, "");
   const [light, enamel, shade] = gold
     ? ["#fff3af", "#ffba32", "#93430d"]

@@ -23,6 +23,7 @@ import { personName } from '@/lib/person-name';
 import type { ActivityPlay, ActivityShow, ActivityToggle } from './activity-play';
 import { MomentHeart, MomentShare } from './moment-icons';
 
+const JackpotControl = lazy(() => import('@/components/app/jackpot/JackpotControl').then(m => ({ default: m.JackpotControl })));
 const NftSheet = lazy(() => import('@/components/app/nft-market/NftSheet').then(m => ({ default: m.NftSheet })));
 
 /**
@@ -55,6 +56,7 @@ export function ActivityControls(props: Props) {
     case 'lobby': return <LobbyControl show={show} play={play} face={face} />;
     case 'replay': return <ReplayControl video={video} onFocus={onFocus} />;
     case 'mint': return <MintControl show={show} play={play} onFocus={onFocus} />;
+    case 'jackpot': return <><Suspense fallback={<span className="flex-1" />}><JackpotControl onPress={play.main.run} fallback={play.main.label} /></Suspense>{play.share && <ShareKey path={play.share} />}</>;
     case 'post': if (play.heart) return <PostControl tokenId={play.heart} share={play.share} onFocus={onFocus} />;
   }
   switch (play.toggle?.type) {

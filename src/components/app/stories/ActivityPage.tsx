@@ -16,6 +16,7 @@ import { formatCount } from '@/lib/format-count';
 import { warmLiveRoom } from '@/lib/preload-post-page';
 
 const YearPage = lazy(() => import('./year/YearPage').then(m => ({ default: m.YearPage })));
+const JackpotSlide = lazy(() => import('@/components/app/jackpot/JackpotSlide').then(m => ({ default: m.JackpotSlide })));
 const LiveFeedPreview = lazy(() => import('@/components/app/cards/LiveFeedPreview').then(m => ({ default: m.LiveFeedPreview })));
 
 const faceOf = (address: string, avatar?: string | null) =>
@@ -161,6 +162,7 @@ function ShowSlide({ show, play, cover, author, face, muted, onReady, onVideo }:
     case 'replay': return <ReplaySlide url={show.url} cover={cover} muted={muted} onReady={onReady} onVideo={onVideo} />;
     case 'mint': return <MintSlide postId={show.postId} price={show.price} play={play} cover={cover} onReady={onReady} />;
     case 'event': return <EventSlide eventId={show.eventId} place={show.place} going={show.going} play={play} cover={cover} onReady={onReady} />;
+    case 'jackpot': return <Suspense fallback={null}><JackpotSlide onReady={onReady} /></Suspense>;
     case 'post': return <PostSlide text={show.text} video={show.video} play={play} cover={cover} author={author} face={face} muted={muted} onReady={onReady} />;
   }
 }

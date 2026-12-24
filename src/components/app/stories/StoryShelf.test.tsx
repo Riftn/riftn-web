@@ -7,9 +7,9 @@ import { useStoriesStore } from '@/store/storiesStore';
 import { markActivityViewed } from '@/lib/activity-viewed';
 import { setActivityBarHidden, setActivityItemsHidden, setActivityView } from '@/lib/activity-shelf-preferences';
 
-vi.mock('./useExtraActivity', () => ({ useExtraActivity: () => ({ rows: prefs.rows, loading: false }) }));
+vi.mock('./useExtraActivity', () => ({ useExtraActivity: () => ({ rows: prefs.rows, jackpot: prefs.jackpot, openJackpot: vi.fn(), loading: false }) }));
 vi.mock('@/hooks/use-game-lobbies', () => ({ useGameLobbies: () => [] }));
-const prefs = vi.hoisted(() => ({ storiesEnabled: true, hiddenBadge: false, extra: 0, rows: [] as unknown[], ownStory: false, onAir: false }));
+const prefs = vi.hoisted(() => ({ storiesEnabled: true, hiddenBadge: false, extra: 0, rows: [] as unknown[], jackpot: null as unknown, ownStory: false, onAir: false }));
 const actions = vi.hoisted(() => ({ openLive: vi.fn(), mute: vi.fn(), block: vi.fn() }));
 vi.mock('@/hooks/use-mute-author', () => ({ useMuteAuthor: () => ({ muteAuthor: actions.mute }) }));
 vi.mock('@/hooks/use-block-author', () => ({ useBlockAuthor: () => ({ blockAuthor: actions.block }) }));
@@ -285,6 +285,24 @@ it('shows your own live as your tile, with your Moments behind it', () => {
   } finally {
     prefs.ownStory = false;
     prefs.onAir = false;
+  }
+});
+
+it('shows the jackpot after what is on air: the prize and the clock, then who won', () => {
+  const open = { phase: 'open', prize: 49000, players: 49, drawAt: new Date(Date.now() + 22.5 * 36e5).toISOString() };
+  prefs.jackpot = open;
+  try {
+    const view = render(<StoryShelf />);
+    const tile = () => view.container.querySelector('[data-activity="jackpot"]');
+    expect(tile()).toHaveTextContent('49,000 tokens');
+    expect(tile()).toHaveTextContent('in 22h');
+    prefs.jackpot = { ...open, phase: 'won', winner: { address: '0x1', username: 'lucky', displayName: 'Lucky' } };
+    view.rerender(<StoryShelf />);
+    expect(tile()).toHaveTextContent('Lucky');
+    expect(tile()).toHaveTextContent('49,000');
+    expect(tile()).not.toHaveTextContent('in ');
+  } finally {
+    prefs.jackpot = null;
   }
 });
 

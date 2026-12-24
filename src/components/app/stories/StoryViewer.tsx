@@ -222,7 +222,8 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
   const followState = entry && followStates[entry.author.address.toLowerCase()];
   const { isFollowing: followOverride } = useFollow(entry?.author.address);
   const following = !!me && (followOverride ?? followState?.isFollowing ?? entry?.following ?? false);
-  const canFollow = !own && !entry?.own && !following && (!me || followOverride === false || (!!followState && !followState.isFollowRequestPending));
+  const house = item?.activity?.house;
+  const canFollow = !own && !house && !entry?.own && !following && (!me || followOverride === false || (!!followState && !followState.isFollowRequestPending));
   const audience = useInfiniteQuery({
     queryKey: ['moment-viewers', item?.id, me],
     queryFn: ({ pageParam }) => getStoryViewers(item!.id, pageParam),
@@ -683,6 +684,9 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
     navigate(`/app/profile?id=${address}`);
   };
 
+  // A person's face opens their profile, Riftn's own page opens itself.
+  const openAuthor = () => (house ? item!.activity!.main.run() : openProfile(entry!.author.address));
+
   const openFilter = (id: string) => {
     close();
     navigate(`/filter/${id}`);
@@ -809,7 +813,7 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
       }
     }
   };
-  const face = a.avatarImageUrl ? buildAvatarUrl(a.address, a.avatarImageUrl) : buildAvatarCdnFallbackUrl(a.address, undefined);
+  const face = house ? house.face : a.avatarImageUrl ? buildAvatarUrl(a.address, a.avatarImageUrl) : buildAvatarCdnFallbackUrl(a.address, undefined);
   const nextEntry = entries[authorIdx + 1];
   const size = videoSize?.id === item.id ? videoSize : item;
   const fit = item.type === 'video' && (!size.width || !size.height)
@@ -985,7 +989,7 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
             face with Follow as a small glass +, name and age, then bare icons. */}
         <div data-sv-head>
           <span data-sv-face>
-            <button type="button" onClick={() => openProfile(a.address)} aria-label={nameOf(a)}>
+            <button type="button" onClick={openAuthor} aria-label={nameOf(a)}>
               {face ? <img src={face} alt="" /> : <span />}
             </button>
             {canFollow && (
@@ -994,7 +998,7 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
               </button>
             )}
           </span>
-          <button type="button" data-sv-who onClick={() => openProfile(a.address)}>
+          <button type="button" data-sv-who onClick={openAuthor}>
             <b>{own && !item.activity ? t('stories.yourDay', { defaultValue: 'Your day' }) : nameOf(a)}</b>
             {item.activity ? (
               <small>
@@ -1222,9 +1226,9 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
                 <div className="flex flex-col">
                   <SheetButton onClick={() => hideCurrent(item.activity!.hideIds)}><EyeOff className="w-[18px] h-[18px]" />{hideLabel(item.activity.kind, t, item.activity.show)}</SheetButton>
                   <SheetButton onClick={() => { setActivityBarHidden(true); close(); }}><EyeOff className="w-[18px] h-[18px]" />{t('stories.activity.hideBar', { defaultValue: 'Hide activity bar' })}</SheetButton>
-                  {!own && !entry.own && <SheetButton onClick={() => openProfile(a.address)}>{t('stories.viewProfile', { defaultValue: 'View profile' })}</SheetButton>}
-                  {!own && !entry.own && isAuthenticated && <SheetButton onClick={() => muteAuthor(a.address)}>{t('stories.play.muteCreator', { defaultValue: 'Mute creator' })}</SheetButton>}
-                  {!own && !entry.own && isAuthenticated && <SheetButton danger onClick={() => { setSheet(null); void blockAuthor(a.address, nameOf(a), () => hideCurrent(item.activity!.hideIds)); }}>{t('stories.play.blockCreator', { defaultValue: 'Block creator' })}</SheetButton>}
+                  {!own && !entry.own && !house && <SheetButton onClick={() => openProfile(a.address)}>{t('stories.viewProfile', { defaultValue: 'View profile' })}</SheetButton>}
+                  {!own && !entry.own && !house && isAuthenticated && <SheetButton onClick={() => muteAuthor(a.address)}>{t('stories.play.muteCreator', { defaultValue: 'Mute creator' })}</SheetButton>}
+                  {!own && !entry.own && !house && isAuthenticated && <SheetButton danger onClick={() => { setSheet(null); void blockAuthor(a.address, nameOf(a), () => hideCurrent(item.activity!.hideIds)); }}>{t('stories.play.blockCreator', { defaultValue: 'Block creator' })}</SheetButton>}
                   <SheetButton onClick={dismissSheet}>{t('common.cancel', { defaultValue: 'Cancel' })}</SheetButton>
                 </div>
               )}
@@ -1292,13 +1296,13 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
             const e = entries[authorIdx + step];
             if (!e) return null;
             const first = e.items[startIndex(e)] ?? e.items[0];
-            const peekFace = e.author.avatarImageUrl ? buildAvatarUrl(e.author.address, e.author.avatarImageUrl) : buildAvatarCdnFallbackUrl(e.author.address, undefined);
+            const peekFace = first?.activity?.house ? first.activity.house.face : e.author.avatarImageUrl ? buildAvatarUrl(e.author.address, e.author.avatarImageUrl) : buildAvatarCdnFallbackUrl(e.author.address, undefined);
             const kind = first?.activity?.kind ?? 'moment';
             const cover = first?.posterUrl || (first?.type === 'photo' ? first.mediaUrl : null);
             const detail = first?.activity ? first.activity.detail : first ? (ageLabel(first.createdAt) === 'now' ? localAge(first.createdAt, i18n.language) : t('stories.agoLabel', { time: ageLabel(first.createdAt), defaultValue: '{{time}} ago' })) : null;
             return (
               <button
-                key={e.author.address}
+                key={first?.activity?.house ? first.id : e.author.address}
                 type="button"
                 data-sv-peek={step}
                 data-seen={e.seen ? 'true' : undefined}
